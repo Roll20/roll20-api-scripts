@@ -20,7 +20,7 @@ const TRANSLATION = {
     migrated:
       'Actualizado desde la versión 1.0. Se han conservado tus ajustes y tu lista de ventaja, y tus macros antiguas siguen funcionando.',
     reconciled:
-      'Sincronizado con el mapa: fichas concentradas encontradas: {added}; entradas antiguas eliminadas: {dropped}.',
+      'Sincronizado con el mapa: fichas en concentración encontradas: {added}; entradas antiguas eliminadas: {dropped}.',
     settingChanged: '{setting} ahora es {value}.',
     confirmReset:
       '¿Devolver todos los ajustes a sus valores por defecto y vaciar la lista de ventaja? Los marcadores de concentración del mapa se mantienen.',
@@ -63,7 +63,7 @@ const TRANSLATION = {
   },
   advantage: {
     intro:
-      'Los personajes en Activado hacen sus salvaciones de concentración con ventaja, como con la dote Lanzador de guerra. Se aplica a las salvaciones automáticas.',
+      'Los personajes marcados como Activado hacen sus salvaciones de concentración con ventaja, como con la dote Lanzador de guerra. Esto se aplica a las salvaciones automáticas.',
     none: 'No hay personajes en esta partida.',
   },
   buttons: {
@@ -79,7 +79,7 @@ const TRANSLATION = {
     concentrate: 'Concentrarse en…',
     toggle: 'Alternar',
     journal: 'Reconstruir documentos',
-    deck: 'Command Deck',
+    deck: 'Panel de comandos',
     hideReady: 'Ocultar al cargar',
   },
   prompts: {
@@ -115,7 +115,7 @@ const TRANSLATION = {
     },
     bar: {
       label: 'Barra de PG',
-      desc: 'La barra de la ficha que guarda los puntos de golpe. El daño en ella pide una salvación de concentración.',
+      desc: 'La barra de la ficha que guarda los puntos de golpe. El daño que recibe provoca una salvación de concentración.',
     },
     send_reminder_to: {
       label: 'Enviar aviso a',
@@ -128,7 +128,7 @@ const TRANSLATION = {
     },
     auto_roll_save: {
       label: 'Salvación automática',
-      desc: 'Tira la salvación en cuanto una ficha concentrada recibe daño. Si está desactivado, el aviso trae los botones Tirar y Ventaja.',
+      desc: 'Tira la salvación en cuanto una ficha que se está concentrando recibe daño. Si está desactivado, el aviso trae los botones Tirar y Ventaja.',
     },
     show_roll_button: {
       label: 'Botón de tirada',
@@ -165,7 +165,7 @@ const TRANSLATION = {
     advantageMenu: 'Elige qué personajes hacen las salvaciones de concentración con ventaja.',
     toggleAdvantage: 'Activa o desactiva la ventaja de un personaje.',
     roll: 'Tira una salvación desde el botón Tirar o Ventaja de un aviso.',
-    journal: 'Reconstruye los documentos de Ayuda y Command Deck.',
+    journal: 'Reconstruye los documentos de ayuda y del panel de comandos.',
     reset: 'Devuelve todos los ajustes a sus valores por defecto.',
     help: 'Muestra esta lista.',
     footer:
@@ -194,7 +194,7 @@ const TRANSLATION = {
       'El marcador de estado «{marker}» no es uno de los marcadores de esta partida. Elige otro en los ajustes.',
   },
   deck: {
-    subtitle: 'Command Deck',
+    subtitle: 'Panel de comandos',
     selected: 'Fichas seleccionadas',
     selectedDesc: 'Selecciona antes la ficha del lanzador de conjuros.',
     table: 'La mesa',
@@ -213,8 +213,8 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Inicio rápido',
       steps: [
-        'Selecciona la ficha del lanzador de conjuros y escribe !concentration seguido del conjuro, por ejemplo !concentration Bless.',
-        'Cambia los puntos de golpe de la ficha en la burbuja de su barra. Se tira una salvación con CD 10, o la mitad del daño si es mayor.',
+        'Selecciona la ficha del lanzador de conjuros y escribe !concentration seguido del conjuro, por ejemplo !concentration Bendición.',
+        'Cambia los puntos de golpe de la ficha en la burbuja de su barra. Se tira una salvación con CD 10, o igual a la mitad del daño si esta es mayor.',
         'Vuelve a ejecutar el mismo comando, o quita el marcador, para terminar la concentración.',
         'Escribe !concentration sin nada seleccionado para abrir los ajustes.',
       ],
@@ -222,9 +222,9 @@ const TRANSLATION = {
     concentrating: {
       heading: 'Concentrarse',
       points: [
-        'Nombrar otro conjuro cambia la concentración a ese conjuro, igual que al lanzar un nuevo conjuro de concentración.',
+        'Nombrar otro conjuro traslada la concentración a ese conjuro, igual que al lanzar un nuevo conjuro de concentración.',
         'Poner el marcador a mano en una ficha inicia la concentración sin conjuro; quitarlo, o borrar la ficha, la termina.',
-        'Una nueva ficha vinculada de un personaje concentrado recibe el marcador, y una ficha pegada que lleva el marcador queda registrada.',
+        'Una nueva ficha vinculada de un personaje que se está concentrando recibe el marcador, y una ficha pegada que lleva el marcador queda registrada.',
         'Las fichas de un mismo personaje con la barra de puntos de golpe vinculada comparten la concentración. Las fichas sin vincular, como una banda de goblins de una sola hoja, se concentran cada una por su cuenta.',
         'Todos ven un mensaje cuando la concentración empieza, cambia o termina, salvo que Enviar aviso a diga otra cosa.',
       ],
@@ -275,7 +275,7 @@ const TRANSLATION = {
       points: [
         'Los ajustes, la lista de ventaja y todos los comandos siguen funcionando.',
         'Los mensajes indican ahora cuándo termina la concentración, y en qué conjuro.',
-        'Las fichas que ya llevan el marcador se recogen al arrancar.',
+        'Las fichas que ya llevan el marcador se detectan al arrancar.',
       ],
     },
     troubleshooting: {

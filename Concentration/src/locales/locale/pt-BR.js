@@ -114,7 +114,7 @@ const TRANSLATION = {
     },
     bar: {
       label: 'Barra de PV',
-      desc: 'A barra do token que guarda os pontos de vida. Dano nela pede um teste de concentração.',
+      desc: 'A barra do token que guarda os pontos de vida. Dano nessa barra provoca um teste de concentração.',
     },
     send_reminder_to: {
       label: 'Enviar lembrete para',
@@ -157,14 +157,14 @@ const TRANSLATION = {
   help: {
     menu: 'Sem nada selecionado (Mestre): abre as configurações. Com tokens selecionados: inicia ou encerra a concentração.',
     toggle:
-      'Os tokens selecionados começam a se concentrar em uma magia. Informe outra magia para trocar; execute de novo para encerrar.',
+      'Os tokens selecionados começam a se concentrar em uma magia. Informe outra magia para trocar; execute o comando de novo para encerrar.',
     end: 'Encerra a concentração dos tokens selecionados.',
     status: 'Lista quem está se concentrando, com botões Encerrar.',
     config: 'Altera uma configuração, por exemplo config auto_roll_save|false.',
     advantageMenu: 'Escolhe quais personagens fazem os testes de concentração com vantagem.',
     toggleAdvantage: 'Liga ou desliga a vantagem de um personagem.',
     roll: 'Rola um teste pelo botão Rolar ou Vantagem de um lembrete.',
-    journal: 'Recria os folhetos de Ajuda e Painel de comandos.',
+    journal: 'Recria os folhetos de ajuda e do painel de comandos.',
     reset: 'Volta todas as configurações ao padrão.',
     help: 'Mostra esta lista.',
     footer:
@@ -185,7 +185,7 @@ const TRANSLATION = {
   hints: {
     noSelection: 'Selecione o token do conjurador e execute o comando de novo.',
     rollExpired:
-      'Os botões funcionam uma vez só e por 10 minutos. Cause dano ao token de novo para receber um novo.',
+      'Os botões funcionam uma só vez e por 10 minutos. Cause dano ao token de novo para gerar um novo.',
     unknownSetting: 'Digite o comando sem nada selecionado para ver as configurações.',
   },
   warnings: {
@@ -212,14 +212,14 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Início rápido',
       steps: [
-        'Selecione o token do conjurador e digite !concentration seguido da magia, por exemplo !concentration Bless.',
-        'Altere os pontos de vida do token na bolha da barra. Um teste é rolado com CD 10, ou metade do dano se for maior.',
+        'Selecione o token do conjurador e digite !concentration seguido da magia, por exemplo !concentration Bênção.',
+        'Altere os pontos de vida do token na bolha da barra. Um teste é rolado com CD 10, ou igual à metade do dano se ela for maior.',
         'Execute o mesmo comando de novo, ou tire o marcador, para encerrar a concentração.',
         'Digite !concentration sem nada selecionado para abrir as configurações.',
       ],
     },
     concentrating: {
-      heading: 'Concentração',
+      heading: 'Concentrando-se',
       points: [
         'Informar outra magia troca a concentração para ela, como acontece ao conjurar uma nova magia de concentração.',
         'Colocar o marcador à mão em um token inicia a concentração sem magia; tirá-lo, ou apagar o token, a encerra.',
@@ -231,7 +231,7 @@ const TRANSLATION = {
     saves: {
       heading: 'Testes de concentração',
       points: [
-        'A CD é 10 ou metade do dano sofrido, o que for maior, até CD 30.',
+        'A CD é 10 ou metade do dano sofrido, o que for maior, até no máximo CD 30.',
         'O modificador vem do Atributo de bônus na ficha do personagem; um valor ausente conta como 0.',
         'Teste automático rola na hora. Quando desligado, o lembrete tem os botões Rolar e Vantagem para o jogador ou o Mestre.',
         'Uma falha no teste encerra a concentração. Com Encerrar com 0 PV ligado, cair para 0 pontos de vida a encerra sem teste.',
@@ -281,7 +281,7 @@ const TRANSLATION = {
       heading: 'Solução de problemas',
       points: [
         'Nenhum teste quando os pontos de vida caem: confira se o token tem o marcador e se Barra de PV é a barra que você alterou. Dano de outros Mods, como o AlterBars, é percebido em até 2 segundos após o comando deles.',
-        'O modificador é 0: confira o Atributo de bônus com a ficha do personagem.',
+        'O modificador é 0: compare o Atributo de bônus com a ficha do personagem.',
         'Magias conjuradas pela ficha não são detectadas: ligue o Modo de depuração, conjure a magia de novo e leia o console da API.',
         'Dois personagens têm o mesmo nome: a detecção usa o primeiro que encontrar. Dê nomes únicos aos personagens.',
       ],

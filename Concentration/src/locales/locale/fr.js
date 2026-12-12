@@ -20,7 +20,7 @@ const TRANSLATION = {
     migrated:
       'Mise à niveau depuis la version 1.0 effectuée. Vos réglages et votre liste d’avantages ont été conservés, et vos anciennes macros fonctionnent toujours.',
     reconciled:
-      'Synchronisé avec la carte : jetons concentrés trouvés : {added} ; anciennes entrées supprimées : {dropped}.',
+      'Synchronisé avec la carte : jetons en concentration trouvés : {added} ; anciennes entrées supprimées : {dropped}.',
     settingChanged: '{setting} vaut désormais {value}.',
     confirmReset:
       'Remettre tous les réglages par défaut et vider la liste d’avantages ? Les marqueurs de concentration présents sur la carte restent en place.',
@@ -63,7 +63,7 @@ const TRANSLATION = {
   },
   advantage: {
     intro:
-      'Les personnages réglés sur Activé font leurs jets de sauvegarde de concentration avec avantage, comme avec le don Mage de guerre. Cela s’applique aux jets automatiques.',
+      'Les personnages réglés sur Activé effectuent leurs jets de sauvegarde de concentration avec avantage, comme avec le don Mage de guerre. Cela vaut pour les jets automatiques.',
     none: 'Il n’y a aucun personnage dans cette partie.',
   },
   buttons: {
@@ -79,7 +79,7 @@ const TRANSLATION = {
     concentrate: 'Se concentrer sur…',
     toggle: 'Basculer',
     journal: 'Recréer les documents',
-    deck: 'Command Deck',
+    deck: 'Tableau de commandes',
     hideReady: 'Masquer au chargement',
   },
   prompts: {
@@ -128,7 +128,7 @@ const TRANSLATION = {
     },
     auto_roll_save: {
       label: 'Jet de sauvegarde auto.',
-      desc: 'Lance le jet de sauvegarde dès qu’un jeton concentré subit des dégâts. Sinon, le rappel propose les boutons Lancer et Avantage.',
+      desc: 'Lance le jet de sauvegarde dès qu’un jeton en concentration subit des dégâts. Sinon, le rappel propose les boutons Lancer et Avantage.',
     },
     show_roll_button: {
       label: 'Bouton de jet',
@@ -163,10 +163,10 @@ const TRANSLATION = {
     status: 'Liste ceux qui se concentrent, avec des boutons Fin.',
     config: 'Modifie un réglage, par exemple config auto_roll_save|false.',
     advantageMenu:
-      'Choisit les personnages qui font leurs jets de sauvegarde de concentration avec avantage.',
+      'Choisit les personnages qui effectuent leurs jets de sauvegarde de concentration avec avantage.',
     toggleAdvantage: 'Active ou désactive l’avantage pour un personnage.',
     roll: 'Lance un jet de sauvegarde depuis le bouton Lancer ou Avantage d’un rappel.',
-    journal: 'Recrée les documents Aide et Command Deck.',
+    journal: 'Recrée les documents d’aide et le tableau de commandes.',
     reset: 'Remet tous les réglages par défaut.',
     help: 'Affiche cette liste.',
     footer:
@@ -177,7 +177,7 @@ const TRANSLATION = {
     noSelection: 'Sélectionnez d’abord un jeton.',
     notYours: 'Vous ne pouvez modifier la concentration que des jetons que vous contrôlez.',
     gmOnly: 'Seul le MJ peut utiliser cette commande.',
-    notConcentrating: 'Ce jeton n’est pas concentré.',
+    notConcentrating: 'Ce jeton n’est pas en concentration.',
     unknownSetting: 'Il n’existe aucun réglage nommé « {key} ».',
     badSettingValue: '« {value} » n’est pas une valeur valide pour {key}.',
     rollExpired: 'Ce bouton a expiré.',
@@ -195,7 +195,7 @@ const TRANSLATION = {
       'Le marqueur d’état « {marker} » ne fait pas partie des marqueurs de cette partie. Choisissez-en un autre dans les réglages.',
   },
   deck: {
-    subtitle: 'Command Deck',
+    subtitle: 'Tableau de commandes',
     selected: 'Jetons sélectionnés',
     selectedDesc: 'Sélectionnez d’abord le jeton du lanceur de sorts.',
     table: 'La table',
@@ -209,13 +209,13 @@ const TRANSLATION = {
     subtitle: 'Marqueurs, rappels et jets de sauvegarde de concentration pour D&D 5e',
     overview: {
       heading: 'Présentation',
-      body: 'Concentration suit qui se concentre sur quel sort. Il place un marqueur sur le jeton du lanceur de sorts, lance (ou demande) un jet de sauvegarde de Constitution quand ce jeton subit des dégâts, et prévient la table quand la concentration prend fin.',
+      body: 'Concentration indique qui se concentre sur quel sort. Il place un marqueur sur le jeton du lanceur de sorts, lance (ou demande) un jet de sauvegarde de Constitution quand ce jeton subit des dégâts, et prévient la table quand la concentration prend fin.',
     },
     quickStart: {
       heading: 'Démarrage rapide',
       steps: [
-        'Sélectionnez le jeton du lanceur de sorts et tapez !concentration suivi du sort, par exemple !concentration Bless.',
-        'Modifiez les points de vie du jeton dans la bulle de sa barre. Un jet de sauvegarde est lancé contre un DD de 10, ou de la moitié des dégâts si c’est plus élevé.',
+        'Sélectionnez le jeton du lanceur de sorts et tapez !concentration suivi du sort, par exemple !concentration Bénédiction.',
+        'Modifiez les points de vie du jeton dans la bulle de sa barre. Un jet de sauvegarde est lancé contre un DD de 10, ou de la moitié des dégâts si ce nombre est plus élevé.',
         'Relancez la même commande, ou retirez le marqueur, pour mettre fin à la concentration.',
         'Tapez !concentration sans rien sélectionner pour ouvrir les réglages.',
       ],
@@ -225,7 +225,7 @@ const TRANSLATION = {
       points: [
         'Nommer un autre sort y transfère la concentration, comme le fait le lancement d’un nouveau sort de concentration.',
         'Poser le marqueur à la main sur un jeton démarre une concentration sans sort ; le retirer, ou supprimer le jeton, y met fin.',
-        'Un nouveau jeton lié d’un personnage concentré reçoit le marqueur, et un jeton collé qui porte le marqueur est suivi.',
+        'Un nouveau jeton lié d’un personnage en concentration reçoit le marqueur, et un jeton collé qui porte le marqueur est suivi.',
         'Les jetons d’un même personnage dont la barre de points de vie est liée partagent la concentration. Les jetons non liés, comme une bande de gobelins issue d’une seule fiche, se concentrent chacun de leur côté.',
         'Tout le monde voit un message quand la concentration commence, change ou prend fin, sauf si Envoyer le rappel à en décide autrement.',
       ],
@@ -233,9 +233,9 @@ const TRANSLATION = {
     saves: {
       heading: 'Jets de sauvegarde de concentration',
       points: [
-        'Le DD est de 10 ou de la moitié des dégâts subis, la valeur la plus élevée étant retenue, jusqu’à DD 30.',
+        'Le DD est égal à 10 ou à la moitié des dégâts subis, selon la valeur la plus élevée, avec un maximum de 30.',
         'Le modificateur vient de l’Attribut de bonus de la fiche du personnage ; une valeur absente compte pour 0.',
-        'Jet de sauvegarde auto. lance le jet immédiatement. Désactivé, le rappel propose les boutons Lancer et Avantage au joueur ou au MJ.',
+        'Jet de sauvegarde auto. lance le jet immédiatement. S’il est désactivé, le rappel propose les boutons Lancer et Avantage au joueur ou au MJ.',
         'Un jet de sauvegarde raté met fin à la concentration. Avec Fin à 0 PV activé, tomber à 0 point de vie y met fin sans jet de sauvegarde.',
         'Le Menu Avantage donne à un personnage l’avantage aux jets de sauvegarde automatiques, comme le don Mage de guerre (War Caster).',
       ],
@@ -297,7 +297,7 @@ const TRANSLATION = {
       switch: 'Cliquez sur un code pour passer à cette langue.',
     },
     credits: {
-      heading: 'Remerciements',
+      heading: 'Crédits',
       original: 'Mod d’origine par',
       maintainer: 'Maintenu par',
       support: 'Signalez bugs et idées sur le forum Mod de Roll20 ou sur GitHub.',

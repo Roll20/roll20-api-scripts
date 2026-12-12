@@ -14,13 +14,13 @@ const TRANSLATION = {
   },
   ready: {
     body: 'Concentration {version} is klaar.',
-    hint: 'Zet “{setting}” aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+    hint: 'Wil je elke keer dat de API-sandbox start een kort klaar-bericht zien? Zet dan “{setting}” aan bij Instellingen.',
   },
   messages: {
     migrated:
       'Bijgewerkt vanaf versie 1.0. Je instellingen en de voordeellijst zijn bewaard, en je oude macro’s werken nog steeds.',
     reconciled:
-      'Bijgewerkt met de kaart: {added} concentrerende tokens gevonden, {dropped} oude vermeldingen verwijderd.',
+      'Gelijkgetrokken met de kaart: {added} concentrerende tokens gevonden, {dropped} oude vermeldingen verwijderd.',
     settingChanged: '{setting} staat nu op {value}.',
     confirmReset:
       'Alle instellingen terugzetten naar de standaardwaarden en de voordeellijst leegmaken? Concentratiemarkers op de kaart blijven staan.',
@@ -62,7 +62,7 @@ const TRANSLATION = {
   },
   advantage: {
     intro:
-      'Personages die op Aan staan, doen hun concentratieworpen met voordeel, zoals met de feat War Caster. Dit geldt voor automatische reddingsworpen.',
+      'Personages die op Aan staan, doen hun concentratieworpen met voordeel, zoals met de feat War Caster. Dit geldt voor automatisch gegooide reddingsworpen.',
     none: 'Er zijn geen personages in dit spel.',
   },
   buttons: {
@@ -78,7 +78,7 @@ const TRANSLATION = {
     concentrate: 'Concentreren op…',
     toggle: 'Aan/uit',
     journal: 'Handouts opnieuw maken',
-    deck: 'Command Deck',
+    deck: 'Commandopaneel',
     hideReady: 'Verbergen bij laden',
   },
   prompts: {
@@ -130,7 +130,7 @@ const TRANSLATION = {
       desc: 'Gooi de reddingsworp zodra een concentrerend token schade krijgt. Staat dit uit, dan heeft de herinnering de knoppen Gooien en Voordeel.',
     },
     show_roll_button: {
-      label: 'Gooiknoppen',
+      label: 'Worpknoppen',
       desc: 'Zet de knoppen Gooien en Voordeel in de herinnering als Worp automatisch uit staat.',
     },
     end_at_zero: {
@@ -164,7 +164,7 @@ const TRANSLATION = {
     advantageMenu: 'Kiezen welke personages concentratieworpen met voordeel doen.',
     toggleAdvantage: 'Voordeel voor één personage aan- of uitzetten.',
     roll: 'Een reddingsworp doen via de knop Gooien of Voordeel van een herinnering.',
-    journal: 'De handouts Help en Command Deck opnieuw maken.',
+    journal: 'De handouts Help en Commandopaneel opnieuw maken.',
     reset: 'Alle instellingen terugzetten naar de standaardwaarden.',
     help: 'Deze lijst tonen.',
     footer:
@@ -180,7 +180,7 @@ const TRANSLATION = {
     badSettingValue: '“{value}” is geen geldige waarde voor {key}.',
     rollExpired: 'Die knop is verlopen.',
     unknownCharacter: 'Dat personage bestaat niet meer.',
-    internal: 'Er ging iets mis. De API-console heeft de details.',
+    internal: 'Er ging iets mis. De details staan in de API-console.',
   },
   hints: {
     noSelection: 'Selecteer het token van de spreukwerper en voer het commando opnieuw uit.',
@@ -193,7 +193,7 @@ const TRANSLATION = {
       'De statusmarker “{marker}” is geen marker van dit spel. Kies een andere bij de instellingen.',
   },
   deck: {
-    subtitle: 'Command Deck',
+    subtitle: 'Commandopaneel',
     selected: 'Geselecteerde tokens',
     selectedDesc: 'Selecteer eerst het token van de spreukwerper.',
     table: 'Aan tafel',
@@ -207,7 +207,7 @@ const TRANSLATION = {
     subtitle: 'Concentratiemarkers, herinneringen en reddingsworpen voor D&D 5e',
     overview: {
       heading: 'Overzicht',
-      body: 'Concentration houdt bij wie zich op welke spreuk concentreert. Het zet een marker op het token van de spreukwerper, gooit een Constitutie-reddingsworp (of vraagt erom) als dat token schade krijgt, en laat de tafel weten wanneer de concentratie eindigt.',
+      body: 'Concentration houdt bij wie zich op welke spreuk concentreert. Het zet een marker op het token van de spreukwerper, gooit een Constitutie-reddingsworp (of vraagt erom) als dat token schade krijgt, en laat de groep weten wanneer de concentratie eindigt.',
     },
     quickStart: {
       heading: 'Snel aan de slag',
@@ -221,8 +221,8 @@ const TRANSLATION = {
     concentrating: {
       heading: 'Concentreren',
       points: [
-        'Een andere spreuk noemen verplaatst de concentratie naar die spreuk, net als het casten van een nieuwe concentratiespreuk.',
-        'De marker met de hand op een token zetten start concentratie zonder spreuk; de marker weghalen of het token verwijderen stopt die.',
+        'Noem je een andere spreuk, dan gaat de concentratie naar die spreuk over, net als wanneer je een nieuwe concentratiespreuk cast.',
+        'Zet je de marker met de hand op een token, dan begint de concentratie zonder spreuk; haal je de marker weg of verwijder je het token, dan stopt ze.',
         'Een nieuw gekoppeld token van een concentrerend personage krijgt de marker, en een geplakt token met de marker wordt gevolgd.',
         'Tokens van één personage met een gekoppelde hitpointbalk delen de concentratie. Niet-gekoppelde tokens, zoals een groep goblins van één sheet, concentreren zich elk apart.',
         'Iedereen ziet een bericht als de concentratie begint, wisselt of eindigt, tenzij Herinnering naar iets anders zegt.',
@@ -231,10 +231,10 @@ const TRANSLATION = {
     saves: {
       heading: 'Concentratieworpen',
       points: [
-        'De DC is 10 of de helft van de opgelopen schade, wat het hoogst is, tot maximaal DC 30.',
+        'De DC is 10 of de helft van de opgelopen schade, welke van de twee hoger is, tot maximaal DC 30.',
         'De modifier komt uit het Bonusattribuut op de sheet van het personage; een ontbrekende waarde telt als 0.',
         'Worp automatisch gooit meteen. Staat dit uit, dan heeft de herinnering de knoppen Gooien en Voordeel voor de speler of de SL.',
-        'Een mislukte reddingsworp stopt de concentratie. Met Stoppen bij 0 HP aan stopt die zonder reddingsworp bij 0 hitpoints.',
+        'Een mislukte reddingsworp stopt de concentratie. Staat Stoppen bij 0 HP aan, dan stopt de concentratie zonder reddingsworp zodra het token op 0 hitpoints komt.',
         'Het Voordeelmenu geeft een personage voordeel op automatische reddingsworpen, zoals de feat War Caster doet.',
       ],
     },
@@ -291,7 +291,7 @@ const TRANSLATION = {
       body: 'Concentration is vertaald in de talen hieronder. Kies er een met de instelling Taal.',
       colCode: 'Code',
       colName: 'Taal',
-      colNative: 'Eigen naam',
+      colNative: 'Naam in eigen taal',
       switch: 'Klik op een code om naar die taal over te schakelen.',
     },
     credits: {

@@ -20,7 +20,7 @@ const TRANSLATION = {
     migrated:
       'Actualitzat des de la versió 1.0. S’han conservat la configuració i la llista d’avantatge, i les macros antigues continuen funcionant.',
     reconciled:
-      'Sincronitzat amb el mapa: testimonis concentrats trobats: {added}; entrades antigues eliminades: {dropped}.',
+      'Sincronitzat amb el mapa: testimonis en concentració trobats: {added}; entrades antigues eliminades: {dropped}.',
     settingChanged: '{setting} ara és {value}.',
     confirmReset:
       'Vols tornar tota la configuració als valors per defecte i buidar la llista d’avantatge? Els marcadors de concentració del mapa es mantenen.',
@@ -62,7 +62,7 @@ const TRANSLATION = {
   },
   advantage: {
     intro:
-      'Els personatges en Activat fan les salvacions de concentració amb avantatge, com amb la dot Llançador de guerra. S’aplica a les salvacions automàtiques.',
+      'Els personatges marcats com a Activat fan les salvacions de concentració amb avantatge, com amb la dot Llançador de guerra. Això s’aplica a les salvacions automàtiques.',
     none: 'No hi ha cap personatge en aquesta partida.',
   },
   buttons: {
@@ -114,7 +114,7 @@ const TRANSLATION = {
     },
     bar: {
       label: 'Barra de PV',
-      desc: 'La barra del testimoni que conté els punts de vida. El dany que hi rep demana una salvació de concentració.',
+      desc: 'La barra del testimoni que conté els punts de vida. El dany que rep provoca una salvació de concentració.',
     },
     send_reminder_to: {
       label: 'Envia l’avís a',
@@ -127,7 +127,7 @@ const TRANSLATION = {
     },
     auto_roll_save: {
       label: 'Salvació automàtica',
-      desc: 'Tira la salvació tan bon punt un testimoni concentrat rep dany. Si està desactivat, l’avís porta els botons Tira i Avantatge.',
+      desc: 'Tira la salvació tan bon punt un testimoni que es concentra rep dany. Si està desactivat, l’avís porta els botons Tira i Avantatge.',
     },
     show_roll_button: {
       label: 'Botó de tirada',
@@ -164,7 +164,7 @@ const TRANSLATION = {
     advantageMenu: 'Tria quins personatges fan les salvacions de concentració amb avantatge.',
     toggleAdvantage: 'Activa o desactiva l’avantatge d’un personatge.',
     roll: 'Tira una salvació des del botó Tira o Avantatge d’un avís.',
-    journal: 'Refà els documents Ajuda i Tauler d’ordres.',
+    journal: 'Refà els documents d’ajuda i del tauler d’ordres.',
     reset: 'Torna tota la configuració als valors per defecte.',
     help: 'Mostra aquesta llista.',
     footer:
@@ -212,8 +212,8 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Inici ràpid',
       steps: [
-        'Selecciona el testimoni del llançador d’encanteris i escriu !concentration seguit de l’encanteri, per exemple !concentration Bless.',
-        'Canvia els punts de vida del testimoni a la bombolla de la seva barra. Es tira una salvació amb CD 10, o la meitat del dany si és més alta.',
+        'Selecciona el testimoni del llançador d’encanteris i escriu !concentration seguit de l’encanteri, per exemple !concentration Benedicció.',
+        'Canvia els punts de vida del testimoni a la bombolla de la seva barra. Es tira una salvació amb CD 10, o igual a la meitat del dany si aquesta és més alta.',
         'Torna a executar la mateixa ordre, o treu el marcador, per acabar la concentració.',
         'Escriu !concentration sense res seleccionat per obrir la configuració.',
       ],
@@ -223,7 +223,7 @@ const TRANSLATION = {
       points: [
         'Anomenar un altre encanteri hi passa la concentració, igual que llançar un nou encanteri de concentració.',
         'Posar el marcador a mà en un testimoni comença la concentració sense encanteri; treure’l, o esborrar el testimoni, l’acaba.',
-        'Un nou testimoni vinculat d’un personatge concentrat rep el marcador, i un testimoni enganxat que porta el marcador queda registrat.',
+        'Un nou testimoni vinculat d’un personatge que es concentra rep el marcador, i un testimoni enganxat que porta el marcador queda registrat.',
         'Els testimonis d’un mateix personatge amb la barra de punts de vida vinculada comparteixen la concentració. Els testimonis no vinculats, com una colla de goblins d’una sola fitxa, es concentren cadascun pel seu compte.',
         'Tothom veu un missatge quan la concentració comença, canvia o s’acaba, tret que Envia l’avís a indiqui una altra cosa.',
       ],
@@ -231,7 +231,7 @@ const TRANSLATION = {
     saves: {
       heading: 'Salvacions de concentració',
       points: [
-        'La CD és 10 o la meitat del dany rebut, el valor més alt, fins a un màxim de CD 30.',
+        'La CD és 10 o la meitat del dany rebut, el que sigui més alt, fins a un màxim de CD 30.',
         'El modificador surt de l’Atribut de bonificació de la fitxa del personatge; si no hi ha valor, compta com a 0.',
         'Salvació automàtica tira de seguida. Si està desactivat, l’avís porta els botons Tira i Avantatge per al jugador o el GM.',
         'Una salvació fallada acaba la concentració. Amb Acaba a 0 PV activat, caure a 0 punts de vida l’acaba sense salvació.',
@@ -274,7 +274,7 @@ const TRANSLATION = {
       points: [
         'La configuració, la llista d’avantatge i totes les ordres continuen funcionant.',
         'Ara els missatges diuen quan s’acaba la concentració, i en quin encanteri.',
-        'Els testimonis que ja porten el marcador es recullen en arrencar.',
+        'Els testimonis que ja porten el marcador es detecten en arrencar.',
       ],
     },
     troubleshooting: {

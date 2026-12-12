@@ -2,12 +2,12 @@ const TRANSLATION = {
   titles: {
     menu: 'Keskittymisen asetukset',
     help: 'Keskittymisen komennot',
-    status: 'Kuka keskittyy',
+    status: 'Kuka keskittyy?',
     advantage: 'Etu keskittymisen pelastusheittoihin',
-    reset: 'Concentrationin nollaus',
+    reset: 'Keskittymisen nollaus',
     concentration: 'Keskittyminen',
     save: 'Keskittymisen pelastusheitto',
-    check: 'Keskittymisen tarkistus',
+    check: 'Keskittymisheitto',
   },
   welcome: {
     body: 'Concentration {version} on valmis. Aloita valitsemalla loitsijan nappula ja kirjoittamalla {command} ja minkä tahansa loitsun nimi. Asetukset löytyvät valikosta.',
@@ -46,7 +46,7 @@ const TRANSLATION = {
     dc: 'DC',
     dcValue: 'DC {dc}',
     modifier: 'Muunnin',
-    roll: 'Heitä',
+    roll: 'Heitto',
     advantageRoll: '{first} ja {second} (etu)',
     success: 'Onnistui',
     failure: 'Epäonnistui',
@@ -62,7 +62,7 @@ const TRANSLATION = {
   },
   advantage: {
     intro:
-      'Hahmot, joilla on Päällä, heittävät keskittymisen pelastusheitot edulla, kuten Sotaloitsija-erikoiskyvyllä. Tämä koskee automaattisia pelastusheittoja.',
+      'Hahmot, joiden asetus on Päällä, heittävät keskittymisen pelastusheitot edulla, kuten Sotaloitsija-erikoiskyvyllä. Tämä koskee automaattisesti heitettäviä pelastusheittoja.',
     none: 'Tässä pelissä ei ole hahmoja.',
   },
   buttons: {
@@ -127,11 +127,11 @@ const TRANSLATION = {
     },
     auto_roll_save: {
       label: 'Automaattinen pelastusheitto',
-      desc: 'Heittää pelastusheiton heti, kun keskittyvä nappula ottaa vahinkoa. Kun asetus on pois, muistutuksessa on Heitä- ja Etu-painikkeet.',
+      desc: 'Heittää pelastusheiton heti, kun keskittyvä nappula ottaa vahinkoa. Kun asetus on pois päältä, muistutuksessa on Heitä- ja Etu-painikkeet.',
     },
     show_roll_button: {
       label: 'Heitä-painike',
-      desc: 'Lisää muistutukseen Heitä- ja Etu-painikkeet, kun Automaattinen pelastusheitto -asetus on pois.',
+      desc: 'Lisää muistutukseen Heitä- ja Etu-painikkeet, kun Automaattinen pelastusheitto -asetus on pois päältä.',
     },
     end_at_zero: {
       label: 'Lopeta 0 HP:ssa',
@@ -161,12 +161,13 @@ const TRANSLATION = {
     end: 'Lopettaa valittujen nappuloiden keskittymisen.',
     status: 'Luettelee keskittyvät Lopeta-painikkeineen.',
     config: 'Muuttaa asetusta, esimerkiksi config auto_roll_save|false.',
-    advantageMenu: 'Valitse, mitkä hahmot heittävät keskittymisen pelastusheitot edulla.',
+    advantageMenu:
+      'Avaa valikon, josta valitaan, mitkä hahmot heittävät keskittymisen pelastusheitot edulla.',
     toggleAdvantage: 'Kytkee edun päälle tai pois yhdeltä hahmolta.',
     roll: 'Heittää pelastusheiton muistutuksen Heitä- tai Etu-painikkeesta.',
     journal: 'Luo Ohje- ja Komentotaulu-monisteet uudelleen.',
     reset: 'Palauttaa kaikki asetukset oletuksiin.',
-    help: 'Näytä tämä luettelo.',
+    help: 'Näyttää tämän luettelon.',
     footer: 'Täydelliset ohjeet ovat monisteessa ”{help}”; painikkeet ovat monisteessa ”{deck}”.',
     playerFooter: 'Valitse ensin nappulasi.',
   },
@@ -194,7 +195,7 @@ const TRANSLATION = {
     subtitle: 'Komentotaulu',
     selected: 'Valitut nappulat',
     selectedDesc: 'Valitse ensin loitsijan nappula.',
-    table: 'Pöytä',
+    table: 'Pöydän ääressä',
     tableDesc: 'Katso, kuka keskittyy ja kenellä on etu pelastusheittoihin.',
     tools: 'Työkalut',
     toolsDesc: 'Asetukset, komentoluettelo ja monisteet.',
@@ -205,7 +206,7 @@ const TRANSLATION = {
     subtitle: 'Keskittymismerkit, muistutukset ja pelastusheitot D&D 5e:hen',
     overview: {
       heading: 'Yleiskatsaus',
-      body: 'Concentration pitää kirjaa siitä, kuka keskittyy mihinkin loitsuun. Se lisää merkin loitsijan nappulaan, heittää (tai pyytää) Kestävyyden pelastusheiton, kun nappula ottaa vahinkoa, ja kertoo pöydälle, kun keskittyminen päättyy.',
+      body: 'Concentration pitää kirjaa siitä, kuka keskittyy mihinkin loitsuun. Se lisää merkin loitsijan nappulaan, heittää (tai pyytää) Kestävyyden pelastusheiton, kun nappula ottaa vahinkoa, ja kertoo ryhmälle, kun keskittyminen päättyy.',
     },
     quickStart: {
       heading: 'Pikaopas',
@@ -219,8 +220,8 @@ const TRANSLATION = {
     concentrating: {
       heading: 'Keskittyminen',
       points: [
-        'Toisen loitsun nimeäminen siirtää keskittymisen siihen, aivan kuin uuden keskittymisloitsun loitsiminen.',
-        'Merkin lisääminen nappulaan käsin aloittaa keskittymisen ilman loitsua; merkin poistaminen tai nappulan poistaminen lopettaa sen.',
+        'Jos annat toisen loitsun nimen, keskittyminen siirtyy siihen, aivan kuin loitsisit uuden keskittymisloitsun.',
+        'Jos lisäät merkin nappulaan käsin, keskittyminen alkaa ilman loitsua; jos poistat merkin tai koko nappulan, keskittyminen päättyy.',
         'Keskittyvän hahmon uusi linkitetty nappula saa merkin, ja liitetty nappula, jossa merkki on, otetaan seurantaan.',
         'Saman hahmon nappulat, joilla on linkitetty osumapistepalkki, jakavat keskittymisen. Linkittämättömät nappulat, kuten saman lomakkeen goblinlauma, keskittyvät kukin erikseen.',
         'Kaikki näkevät viestin, kun keskittyminen alkaa, vaihtuu tai päättyy, ellei Muistutuksen vastaanottaja -asetus määrää toisin.',
@@ -231,15 +232,15 @@ const TRANSLATION = {
       points: [
         'DC on 10 tai puolet saadusta vahingosta, kumpi on suurempi, enintään DC 30.',
         'Muunnin tulee hahmolomakkeelta Bonusattribuutti-asetuksen nimeämästä attribuutista; puuttuva arvo lasketaan nollaksi.',
-        'Automaattinen pelastusheitto heittää heti. Kun se on pois, muistutuksessa on Heitä- ja Etu-painikkeet pelaajalle tai pelinjohtajalle.',
-        'Epäonnistunut pelastusheitto lopettaa keskittymisen. Kun Lopeta 0 HP:ssa on päällä, putoaminen 0 osumapisteeseen lopettaa sen ilman pelastusheittoa.',
-        'Etuvalikko antaa hahmolle edun automaattisiin pelastusheittoihin, kuten Sotaloitsija (War Caster) -erikoiskyky.',
+        'Automaattinen pelastusheitto heittää heti. Kun se on pois päältä, muistutuksessa on Heitä- ja Etu-painikkeet pelaajalle tai pelinjohtajalle.',
+        'Epäonnistunut pelastusheitto lopettaa keskittymisen. Kun Lopeta 0 HP:ssa on päällä, keskittyminen päättyy ilman pelastusheittoa, jos nappula putoaa 0 osumapisteeseen.',
+        'Etuvalikko antaa hahmolle edun automaattisiin pelastusheittoihin, kuten Sotaloitsija-erikoiskyky.',
       ],
     },
     automatic: {
       heading: 'Lomakkeelta loitsitut loitsut',
       points: [
-        'Kun Autom. keskittymismerkki on päällä, keskittymisloitsun loitsiminen D&D 5e 2014 (OGL)- tai 2024-lomakkeelta lisää merkin.',
+        'Kun Autom. keskittymismerkki on päällä, nappula saa merkin, kun keskittymisloitsu loitsitaan D&D 5e 2014 (OGL)- tai 2024-lomakkeelta.',
         'Merkitään loitsijan nappulat sivulla, jota hahmon pelaajat katsovat; jos siellä ei ole yhtään, merkitään nappulat millä tahansa sivulla.',
         'Vain pelinjohtajan, toisen Modin tai hahmon pelaajan kortit lasketaan. Saman loitsun loitsiminen uudelleen ei muuta mitään.',
         'D&D 2024 -kortti, joka vain mainitsee keskittymisen tekstissään, kuten Sotaloitsija-erikoiskyky, voi aloittaa keskittymisen mutta ei koskaan korvaa loitsua.',

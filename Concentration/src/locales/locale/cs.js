@@ -2,9 +2,9 @@ const TRANSLATION = {
   titles: {
     menu: 'Nastavení soustředění',
     help: 'Příkazy soustředění',
-    status: 'Kdo se soustředí',
+    status: 'Kdo se soustředí?',
     advantage: 'Výhoda na záchranné hody na soustředění',
-    reset: 'Obnovit soustředění',
+    reset: 'Obnovení výchozího nastavení',
     concentration: 'Soustředění',
     save: 'Záchranný hod na soustředění',
     check: 'Ověření soustředění',
@@ -20,7 +20,7 @@ const TRANSLATION = {
     migrated:
       'Aktualizováno z verze 1.0. Tvoje nastavení i seznam výhod zůstaly zachovány a stará makra dál fungují.',
     reconciled:
-      'Synchronizováno s mapou: nalezené soustředěné žetony: {added}, odstraněné staré záznamy: {dropped}.',
+      'Synchronizováno s mapou: nalezené soustředící se žetony: {added}, odstraněné staré záznamy: {dropped}.',
     settingChanged: '{setting} je nyní {value}.',
     confirmReset:
       'Vrátit všechna nastavení na výchozí hodnoty a vymazat seznam výhod? Značky soustředění na mapě zůstanou.',
@@ -71,7 +71,7 @@ const TRANSLATION = {
     status: 'Stav',
     advantageMenu: 'Nabídka výhod',
     help: 'Nápověda',
-    reset: 'Obnovit',
+    reset: 'Obnovit výchozí',
     confirmReset: 'Obnovit nastavení',
     end: 'Ukončit',
     menu: 'Nabídka',
@@ -127,7 +127,7 @@ const TRANSLATION = {
     },
     auto_roll_save: {
       label: 'Automatický hod',
-      desc: 'Hodí záchranný hod hned, jak soustředěný žeton utrpí zranění. Když je vypnuto, má připomínka tlačítka Hodit a Výhoda.',
+      desc: 'Hodí záchranný hod hned, jak soustředící se žeton utrpí zranění. Když je vypnuto, má připomínka tlačítka Hodit a Výhoda.',
     },
     show_roll_button: {
       label: 'Tlačítko hodu',
@@ -161,7 +161,8 @@ const TRANSLATION = {
     end: 'Ukončí soustředění vybraných žetonů.',
     status: 'Vypíše, kdo se soustředí, s tlačítky Ukončit.',
     config: 'Změní nastavení, například config auto_roll_save|false.',
-    advantageMenu: 'Vyber, které postavy si házejí na soustředění s výhodou.',
+    advantageMenu:
+      'Umožní vybrat, které postavy si házejí záchranné hody na soustředění s výhodou.',
     toggleAdvantage: 'Zapne nebo vypne výhodu pro jednu postavu.',
     roll: 'Hodí záchranný hod z tlačítka Hodit nebo Výhoda v připomínce.',
     journal: 'Znovu vytvoří materiály Nápověda a Panel příkazů.',
@@ -204,7 +205,7 @@ const TRANSLATION = {
     subtitle: 'Značky soustředění, připomínky a záchranné hody pro D&D 5e',
     overview: {
       heading: 'Přehled',
-      body: 'Concentration sleduje, kdo se soustředí na které kouzlo. Dá značku na žeton sesilatele, hodí (nebo si vyžádá) záchranný hod na Odolnost, když tento žeton utrpí zranění, a oznámí stolu, když soustředění skončí.',
+      body: 'Concentration sleduje, kdo se soustředí na které kouzlo. Dá značku na žeton sesilatele, hodí (nebo si vyžádá) záchranný hod na Odolnost, když tento žeton utrpí zranění, a oznámí družině, když soustředění skončí.',
     },
     quickStart: {
       heading: 'Rychlý start',
@@ -218,9 +219,9 @@ const TRANSLATION = {
     concentrating: {
       heading: 'Soustředění',
       points: [
-        'Uvedení jiného kouzla na něj přepne soustředění, stejně jako seslání nového kouzla se soustředěním.',
-        'Ruční přidání značky na žeton zahájí soustředění bez kouzla; její sundání nebo smazání žetonu ho ukončí.',
-        'Nový propojený žeton soustředěné postavy dostane značku a vložený žeton se značkou se začne sledovat.',
+        'Když uvedeš jiné kouzlo, soustředění se přepne na něj, stejně jako při seslání nového kouzla vyžadujícího soustředění.',
+        'Když na žeton ručně přidáš značku, soustředění začne bez kouzla; sundáním značky nebo smazáním žetonu skončí.',
+        'Nový propojený žeton soustředící se postavy dostane značku a vložený žeton se značkou se začne sledovat.',
         'Žetony jedné postavy s propojenou lištou životů sdílejí soustředění. Nepropojené žetony, třeba smečka goblinů z jednoho deníku, se soustředí každý zvlášť.',
         'Když soustředění začne, přepne se nebo skončí, všichni uvidí zprávu, pokud Posílat připomínky neříká jinak.',
       ],
@@ -231,14 +232,14 @@ const TRANSLATION = {
         'SO je 10, nebo polovina utrpěného zranění, podle toho, co je vyšší, nejvýše SO 30.',
         'Oprava se bere z deníku postavy podle nastavení Atribut bonusu; chybějící hodnota se počítá jako 0.',
         'Automatický hod hází okamžitě. Když je vypnutý, má připomínka tlačítka Hodit a Výhoda pro hráče nebo PJ.',
-        'Neúspěšný záchranný hod ukončí soustředění. Se zapnutým Konec při 0 životů ho pokles na 0 životů ukončí bez hodu.',
-        'Nabídka výhod dává postavě výhodu na automatické hody, stejně jako odbornost Válečný sesilatel (War Caster).',
+        'Neúspěšný záchranný hod ukončí soustředění. Je-li zapnuto Konec při 0 životů, soustředění skončí bez hodu, jakmile žeton klesne na 0 životů.',
+        'Nabídka výhod dává postavě výhodu na automatické hody, stejně jako odbornost Válečný sesilatel.',
       ],
     },
     automatic: {
       heading: 'Kouzla seslaná z deníku',
       points: [
-        'Když je zapnutá Automatická značka, seslání kouzla se soustředěním z deníku D&D 5e 2014 (OGL) nebo 2024 přidá značku.',
+        'Když je zapnutá Automatická značka, žeton dostane značku, jakmile je z deníku D&D 5e 2014 (OGL) nebo 2024 sesláno kouzlo vyžadující soustředění.',
         'Označí se žetony sesilatele na stránce, kterou si prohlíží; když tam žádné nejsou, tak žetony na kterékoli stránce.',
         'Počítají se jen karty od PJ, jiného Modu nebo některého z hráčů postavy. Nové seslání stejného kouzla nic nemění.',
         'Karta D&D 2024, která soustředění jen zmiňuje v textu, třeba odbornost Válečný sesilatel, může zahájit soustředění, ale nikdy nenahradí kouzlo.',
@@ -288,7 +289,7 @@ const TRANSLATION = {
       body: 'Concentration je přeložen do níže uvedených jazyků. Vyber jeden v nastavení Jazyk.',
       colCode: 'Kód',
       colName: 'Jazyk',
-      colNative: 'Původní název',
+      colNative: 'Název v jazyce',
       switch: 'Kliknutím na kód přepneš na daný jazyk.',
     },
     credits: {

@@ -10,17 +10,17 @@ const TRANSLATION = {
     check: 'Konsentrasiegooi',
   },
   welcome: {
-    body: 'Concentration {version} is gereed. Kies om te begin ’n spreukwerper se token en tik {command} met enige towerspreuk se naam. Die kieslys het die instellings.',
+    body: 'Concentration {version} is gereed. Om te begin, kies ’n spreukwerper se token en tik {command} met die naam van enige towerspreuk. Die instellings is in die kieslys.',
   },
   ready: {
     body: 'Concentration {version} is gereed.',
-    hint: 'Skakel “{setting}” in Instellings aan om elke keer as die API-sandbox begin ’n kort gereed-kaart te sien.',
+    hint: 'Wil jy elke keer as die API-sandbox begin ’n kort gereed-kaart sien? Skakel dan “{setting}” in Instellings aan.',
   },
   messages: {
     migrated:
       'Opgegradeer van weergawe 1.0. Jou instellings en voordeellys is behou, en jou ou makro’s werk steeds.',
     reconciled:
-      'Bygewerk met die kaart: {added} konsentrerende tokens gevind, {dropped} ou inskrywings verwyder.',
+      'Met die kaart gesinkroniseer: {added} konsentrerende tokens gevind, {dropped} ou inskrywings verwyder.',
     settingChanged: '{setting} is nou {value}.',
     confirmReset:
       'Stel elke instelling terug na sy verstekwaarde en maak die voordeellys skoon? Konsentrasiemerkers op die kaart bly staan.',
@@ -180,7 +180,7 @@ const TRANSLATION = {
     badSettingValue: '“{value}” is nie ’n geldige waarde vir {key} nie.',
     rollExpired: 'Daardie knoppie het verval.',
     unknownCharacter: 'Daardie karakter bestaan nie meer nie.',
-    internal: 'Iets het verkeerd geloop. Die API-konsole het die besonderhede.',
+    internal: 'Iets het verkeerd geloop. Die besonderhede is in die API-konsole.',
   },
   hints: {
     noSelection: 'Kies die spreukwerper se token en voer die opdrag dan weer uit.',
@@ -196,7 +196,7 @@ const TRANSLATION = {
     subtitle: 'Opdragpaneel',
     selected: 'Gekose tokens',
     selectedDesc: 'Kies eers die spreukwerper se token.',
-    table: 'Die tafel',
+    table: 'Aan die tafel',
     tableDesc: 'Sien wie konsentreer, en wie voordeel op hul reddingsgooie het.',
     tools: 'Gereedskap',
     toolsDesc: 'Instellings, die opdraglys en die uitdeelstukke.',
@@ -207,7 +207,7 @@ const TRANSLATION = {
     subtitle: 'Konsentrasiemerkers, herinneringe en reddingsgooie vir D&D 5e',
     overview: {
       heading: 'Oorsig',
-      body: 'Concentration hou boek van wie op watter towerspreuk konsentreer. Dit sit ’n merker op die spreukwerper se token, gooi (of vra vir) ’n Gestel-reddingsgooi wanneer daardie token skade kry, en laat die tafel weet wanneer konsentrasie eindig.',
+      body: 'Concentration hou boek van wie op watter towerspreuk konsentreer. Dit sit ’n merker op die spreukwerper se token, gooi (of vra vir) ’n Gestel-reddingsgooi wanneer daardie token skade kry, en laat die groep weet wanneer konsentrasie eindig.',
     },
     quickStart: {
       heading: 'Vinnige begin',
@@ -231,17 +231,17 @@ const TRANSLATION = {
     saves: {
       heading: 'Konsentrasiegooie',
       points: [
-        'Die DC is 10 of die helfte van die skade, watter ook al hoër is, tot DC 30.',
+        'Die DC is 10 of die helfte van die skade, watter ook al die hoogste is, tot hoogstens DC 30.',
         'Die wysiger kom van die Bonuskenmerk op die karakter se blad; ’n ontbrekende waarde tel as 0.',
         'Outo-reddingsgooi gooi dadelik. As dit af is, het die herinnering Gooi- en Voordeel-knoppies vir die speler of GM.',
-        '’n Mislukte reddingsgooi beëindig konsentrasie. Met Eindig by 0 HP aan, beëindig ’n val tot 0 trefpunte dit sonder ’n reddingsgooi.',
+        '’n Mislukte reddingsgooi beëindig konsentrasie. As Eindig by 0 HP aan is, eindig konsentrasie sonder ’n reddingsgooi sodra die token tot 0 trefpunte sak.',
         'Die Voordeelkieslys gee ’n karakter voordeel op outomatiese reddingsgooie, soos die War Caster-prestasie doen.',
       ],
     },
     automatic: {
       heading: 'Towerspreuke van ’n karakterblad',
       points: [
-        'Met Outo-merker aan, sit die uitspreek van ’n konsentrasiespreuk van ’n D&D 5e 2014 (OGL)- of 2024-karakterblad die merker by.',
+        'As Outo-merker aan is, kry die token die merker sodra ’n konsentrasiespreuk van ’n D&D 5e 2014 (OGL)- of 2024-karakterblad af uitgespreek word.',
         'Die spreukwerper se tokens op die bladsy wat hulle bekyk, kry die merker; as daar geen is nie, kry tokens op enige bladsy dit.',
         'Net kaarte van die GM, ’n ander Mod of een van die karakter se spelers tel. Om dieselfde towerspreuk weer uit te spreek, verander niks nie.',
         '’n D&D 2024-kaart wat konsentrasie net in sy teks noem, soos die War Caster-prestasie, kan konsentrasie begin, maar vervang nooit ’n towerspreuk nie.',
@@ -252,7 +252,7 @@ const TRANSLATION = {
       heading: 'Spelers',
       points: [
         'Spelers kan konsentrasie begin en beëindig vir tokens wat hulle beheer, en Gooi- en Voordeel-knoppies op hul eie reddingsgooie gebruik.',
-        'Met Stuur herinnering na op Karakter, word boodskappe na die karakter se spelers en die GM gefluister.',
+        'As Stuur herinnering na op Karakter gestel is, word boodskappe na die karakter se spelers en die GM gefluister.',
       ],
     },
     commands: {
@@ -291,7 +291,7 @@ const TRANSLATION = {
       body: 'Concentration is in die tale hieronder vertaal. Kies een met die Taal-instelling.',
       colCode: 'Kode',
       colName: 'Taal',
-      colNative: 'Eie naam',
+      colNative: 'Naam in eie taal',
       switch: 'Klik op ’n kode om na daardie taal oor te skakel.',
     },
     credits: {

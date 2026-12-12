@@ -10,11 +10,11 @@ const TRANSLATION = {
     check: 'Koncentrationsslag',
   },
   welcome: {
-    body: 'Concentration {version} er klar. Vælg en besværgelseskasters token, og skriv {command} med navnet på en besværgelse for at komme i gang. Menuen har indstillingerne.',
+    body: 'Concentration {version} er klar. Vælg en besværgelseskasters token, og skriv {command} med navnet på en besværgelse for at komme i gang. Indstillingerne finder du i menuen.',
   },
   ready: {
     body: 'Concentration {version} er klar.',
-    hint: 'Slå »{setting}« til under Indstillinger for at se et kort klar-kort, hver gang API-sandboxen starter.',
+    hint: 'Slå »{setting}« til under Indstillinger for at få en kort klar-besked, hver gang API-sandboxen starter.',
   },
   messages: {
     migrated:
@@ -63,7 +63,7 @@ const TRANSLATION = {
   },
   advantage: {
     intro:
-      'Karakterer, der står på Til, slår deres koncentrationsslag med fordel, som med featen War Caster. Det gælder automatiske redningsslag.',
+      'Karakterer, der står på Til, slår deres koncentrationsslag med fordel, som med featen War Caster. Det gælder de automatiske redningsslag.',
     none: 'Der er ingen karakterer i dette spil.',
   },
   buttons: {
@@ -152,7 +152,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Vis klar-beskeden ved indlæsning',
-      desc: 'Hvisk et kort kort med knapperne Menu, Hjælp og Status til GM, hver gang API-sandboxen starter.',
+      desc: 'Hvisk en kort besked med knapperne Menu, Hjælp og Status til GM, hver gang API-sandboxen starter.',
     },
   },
   help: {
@@ -180,7 +180,7 @@ const TRANSLATION = {
     badSettingValue: '»{value}« er ikke en gyldig værdi for {key}.',
     rollExpired: 'Den knap er udløbet.',
     unknownCharacter: 'Den karakter findes ikke længere.',
-    internal: 'Noget gik galt. API-konsollen har detaljerne.',
+    internal: 'Noget gik galt. Detaljerne står i API-konsollen.',
   },
   hints: {
     noSelection: 'Vælg besværgelseskasterens token, og kør så kommandoen igen.',
@@ -195,7 +195,7 @@ const TRANSLATION = {
     subtitle: 'Kommandopanel',
     selected: 'Valgte tokens',
     selectedDesc: 'Vælg besværgelseskasterens token først.',
-    table: 'Bordet',
+    table: 'Ved bordet',
     tableDesc: 'Se, hvem der koncentrerer sig, og hvem der har fordel på deres redningsslag.',
     tools: 'Værktøjer',
     toolsDesc: 'Indstillinger, kommandolisten og handoutene.',
@@ -206,7 +206,7 @@ const TRANSLATION = {
     subtitle: 'Koncentrationsmarkører, påmindelser og redningsslag til D&D 5e',
     overview: {
       heading: 'Overblik',
-      body: 'Concentration holder styr på, hvem der koncentrerer sig om hvilken besværgelse. Den sætter en markør på besværgelseskasterens token, slår (eller beder om) et redningsslag på Konstitution, når den token tager skade, og fortæller bordet, når koncentrationen slutter.',
+      body: 'Concentration holder styr på, hvem der koncentrerer sig om hvilken besværgelse. Den sætter en markør på besværgelseskasterens token, slår (eller beder om) et redningsslag på Konstitution, når den token tager skade, og giver gruppen besked, når koncentrationen slutter.',
     },
     quickStart: {
       heading: 'Kom hurtigt i gang',
@@ -221,7 +221,7 @@ const TRANSLATION = {
       heading: 'Koncentration',
       points: [
         'Nævner du en anden besværgelse, flyttes koncentrationen til den, ligesom når man kaster en ny koncentrationsbesværgelse.',
-        'Sætter du markøren på en token i hånden, starter koncentration uden besværgelse; fjerner du den, eller sletter du tokenen, slutter den.',
+        'Sætter du markøren på en token med hånden, starter koncentration uden besværgelse; fjerner du den, eller sletter du tokenen, slutter den.',
         'En ny forbundet token for en karakter, der koncentrerer sig, får markøren, og en indsat token med markøren bliver fulgt.',
         'Tokens for én karakter med en forbundet livspointbjælke deler koncentration. Uforbundne tokens, såsom en flok goblins fra ét ark, koncentrerer sig hver for sig.',
         'Alle ser en besked, når koncentration starter, skifter eller slutter, medmindre Send påmindelse til siger noget andet.',
@@ -233,14 +233,14 @@ const TRANSLATION = {
         'DC er 10 eller halvdelen af den modtagne skade, alt efter hvad der er højest, op til DC 30.',
         'Modifikatoren kommer fra Bonusattribut på karakterens ark; en manglende værdi tæller som 0.',
         'Auto-redningsslag slår med det samme. Når den er slået fra, har påmindelsen knapperne Slå og Fordel til spilleren eller GM.',
-        'Et mislykket redningsslag afslutter koncentrationen. Med Afslut ved 0 HP slået til afslutter et fald til 0 livspoint den uden redningsslag.',
+        'Et mislykket redningsslag afslutter koncentrationen. Er Afslut ved 0 HP slået til, slutter koncentrationen uden redningsslag, når tokenen falder til 0 livspoint.',
         'Fordelsmenu giver en karakter fordel på automatiske redningsslag, som featen War Caster gør.',
       ],
     },
     automatic: {
       heading: 'Besværgelser kastet fra et ark',
       points: [
-        'Med Auto-markør slået til sætter en koncentrationsbesværgelse kastet fra et ark til D&D 5e 2014 (OGL) eller 2024 markøren på.',
+        'Er Auto-markør slået til, får tokenen markøren, når en koncentrationsbesværgelse kastes fra et ark til D&D 5e 2014 (OGL) eller 2024.',
         'Besværgelseskasterens tokens på den side, de ser på, får markøren; er der ingen, får tokens på en vilkårlig side den.',
         'Kun kort fra GM, en anden Mod eller en af karakterens spillere tæller. At kaste den samme besværgelse igen ændrer intet.',
         'Et kort fra D&D 2024, der kun nævner koncentration i teksten, såsom featen War Caster, kan starte koncentration, men erstatter aldrig en besværgelse.',
@@ -290,7 +290,7 @@ const TRANSLATION = {
       body: 'Concentration er oversat til sprogene nedenfor. Vælg et med indstillingen Sprog.',
       colCode: 'Kode',
       colName: 'Sprog',
-      colNative: 'Eget navn',
+      colNative: 'Navn på sproget',
       switch: 'Klik på en kode for at skifte til det sprog.',
     },
     credits: {

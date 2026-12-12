@@ -63,7 +63,7 @@ const TRANSLATION = {
   },
   advantage: {
     intro:
-      'Charaktere auf „An“ legen ihre Rettungswürfe für Konzentration mit Vorteil ab, wie mit dem Talent Kriegszauberer. Das gilt für automatische Rettungswürfe.',
+      'Charaktere, die auf „An“ stehen, legen ihre Rettungswürfe für Konzentration mit Vorteil ab, wie mit dem Talent Kriegszauberer. Das gilt für automatisch gewürfelte Rettungswürfe.',
     none: 'In diesem Spiel gibt es keine Charaktere.',
   },
   buttons: {
@@ -79,7 +79,7 @@ const TRANSLATION = {
     concentrate: 'Konzentrieren auf…',
     toggle: 'Umschalten',
     journal: 'Handouts neu erstellen',
-    deck: 'Command Deck',
+    deck: 'Befehlsdeck',
     hideReady: 'Beim Laden ausblenden',
   },
   prompts: {
@@ -111,7 +111,7 @@ const TRANSLATION = {
     },
     statusmarker: {
       label: 'Statusmarker',
-      desc: 'Der Marker auf dem Spielstein, der Konzentration anzeigt. Eigene Token-Marker sind möglich.',
+      desc: 'Der Marker auf dem Spielstein, der Konzentration anzeigt. Eigene Statusmarker sind möglich.',
     },
     bar: {
       label: 'TP-Leiste',
@@ -131,7 +131,7 @@ const TRANSLATION = {
       desc: 'Den Rettungswurf würfeln, sobald ein konzentrierender Spielstein Schaden nimmt. Wenn aus, hat die Erinnerung die Schaltflächen „Würfeln“ und „Vorteil“.',
     },
     show_roll_button: {
-      label: 'Würfeln-Schaltflächen',
+      label: 'Wurf-Schaltflächen',
       desc: 'Die Schaltflächen „Würfeln“ und „Vorteil“ zur Erinnerung hinzufügen, wenn „Auto-Rettungswurf“ aus ist.',
     },
     end_at_zero: {
@@ -158,14 +158,14 @@ const TRANSLATION = {
   help: {
     menu: 'Ohne Auswahl (SL): die Einstellungen öffnen. Mit ausgewählten Spielsteinen: die Konzentration beginnen oder beenden.',
     toggle:
-      'Mit den ausgewählten Spielsteinen die Konzentration auf einen Zauber beginnen. Ein anderer Zauber wechselt, derselbe Befehl noch einmal beendet sie.',
+      'Mit den ausgewählten Spielsteinen die Konzentration auf einen Zauber beginnen. Nenne einen anderen Zauber, um zu wechseln; derselbe Befehl noch einmal beendet sie.',
     end: 'Die Konzentration der ausgewählten Spielsteine beenden.',
     status: 'Auflisten, wer sich konzentriert, mit Schaltflächen „Beenden“.',
     config: 'Eine Einstellung ändern, zum Beispiel config auto_roll_save|false.',
     advantageMenu: 'Wählen, welche Charaktere Rettungswürfe für Konzentration mit Vorteil ablegen.',
     toggleAdvantage: 'Vorteil für einen Charakter an- oder ausschalten.',
     roll: 'Einen Rettungswurf über die Schaltfläche „Würfeln“ oder „Vorteil“ einer Erinnerung würfeln.',
-    journal: 'Die Handouts Hilfe und Command Deck neu erstellen.',
+    journal: 'Die Handouts „Hilfe“ und „Befehlsdeck“ neu erstellen.',
     reset: 'Alle Einstellungen auf die Standardwerte zurücksetzen.',
     help: 'Diese Liste zeigen.',
     footer:
@@ -194,7 +194,7 @@ const TRANSLATION = {
       'Der Statusmarker „{marker}“ gehört nicht zu den Markern dieses Spiels. Wähle in den Einstellungen einen anderen.',
   },
   deck: {
-    subtitle: 'Command Deck',
+    subtitle: 'Befehlsdeck',
     selected: 'Ausgewählte Spielsteine',
     selectedDesc: 'Wähle zuerst den Spielstein des Zauberwirkers aus.',
     table: 'Am Spieltisch',
@@ -208,7 +208,7 @@ const TRANSLATION = {
     subtitle: 'Konzentrationsmarker, Erinnerungen und Rettungswürfe für D&D 5e',
     overview: {
       heading: 'Überblick',
-      body: 'Concentration hält fest, wer sich auf welchen Zauber konzentriert. Es setzt einen Marker auf den Spielstein des Zauberwirkers, würfelt einen Rettungswurf auf Konstitution (oder fordert ihn an), wenn dieser Spielstein Schaden nimmt, und sagt dem Tisch Bescheid, wenn die Konzentration endet.',
+      body: 'Concentration hält fest, wer sich auf welchen Zauber konzentriert. Es setzt einen Marker auf den Spielstein des Zauberwirkers, würfelt einen Rettungswurf auf Konstitution (oder fordert ihn an), wenn dieser Spielstein Schaden nimmt, und gibt der Runde Bescheid, wenn die Konzentration endet.',
     },
     quickStart: {
       heading: 'Schnellstart',
@@ -222,7 +222,7 @@ const TRANSLATION = {
     concentrating: {
       heading: 'Konzentration halten',
       points: [
-        'Ein anderer Zauber verlegt die Konzentration auf ihn, so wie das Wirken eines neuen Konzentrationszaubers.',
+        'Wer einen anderen Zauber nennt, wechselt die Konzentration auf diesen, genau wie beim Wirken eines neuen Konzentrationszaubers.',
         'Wer den Marker von Hand auf einen Spielstein setzt, beginnt die Konzentration ohne Zauber; den Marker zu entfernen oder den Spielstein zu löschen, beendet sie.',
         'Ein neuer verknüpfter Spielstein eines konzentrierenden Charakters bekommt den Marker, und ein eingefügter Spielstein mit Marker wird mitverfolgt.',
         'Spielsteine eines Charakters mit verknüpfter Trefferpunkteleiste teilen sich die Konzentration. Nicht verknüpfte Spielsteine, etwa eine Horde Goblins von einem Bogen, konzentrieren sich jeder für sich.',
@@ -236,7 +236,7 @@ const TRANSLATION = {
         'Der Modifikator kommt aus dem „Bonusattribut“ auf dem Bogen des Charakters; ein fehlender Wert zählt als 0.',
         '„Auto-Rettungswurf“ würfelt sofort. Ist er aus, hat die Erinnerung die Schaltflächen „Würfeln“ und „Vorteil“ für den Spieler oder die SL.',
         'Ein misslungener Rettungswurf beendet die Konzentration. Mit „Ende bei 0 TP“ an endet sie bei 0 Trefferpunkten ohne Rettungswurf.',
-        'Das „Vorteilsmenü“ gibt einem Charakter Vorteil auf automatische Rettungswürfe, wie es das Talent Kriegszauberer (War Caster) tut.',
+        'Das „Vorteilsmenü“ gibt einem Charakter Vorteil auf automatische Rettungswürfe, wie es das Talent Kriegszauberer tut.',
       ],
     },
     automatic: {
@@ -292,14 +292,14 @@ const TRANSLATION = {
       body: 'Concentration ist in die folgenden Sprachen übersetzt. Wähle eine mit der Einstellung „Sprache“.',
       colCode: 'Code',
       colName: 'Sprache',
-      colNative: 'Eigener Name',
+      colNative: 'Eigenbezeichnung',
       switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
     },
     credits: {
       heading: 'Mitwirkende',
       original: 'Original-Mod von',
       maintainer: 'Gepflegt von',
-      support: 'Melde Fehler und Ideen im Roll20-Mod-Forum oder auf GitHub.',
+      support: 'Melde Fehler und Vorschläge im Roll20-Mod-Forum oder auf GitHub.',
     },
     footer: 'Schaltflächen für jede Aktion stehen im Handout „{deck}“.',
   },

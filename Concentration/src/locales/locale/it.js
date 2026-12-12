@@ -14,13 +14,13 @@ const TRANSLATION = {
   },
   ready: {
     body: 'Concentration {version} è pronto.',
-    hint: 'Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell’API, attiva «{setting}» nelle Impostazioni.',
+    hint: 'Per vedere un breve riquadro di avvio ogni volta che parte la sandbox dell’API, attiva «{setting}» nelle Impostazioni.',
   },
   messages: {
     migrated:
       'Aggiornato dalla versione 1.0. Le impostazioni e l’elenco dei vantaggi sono stati mantenuti, e le vecchie macro funzionano ancora.',
     reconciled:
-      'Sincronizzato con la mappa: pedine concentrate trovate: {added}; voci vecchie rimosse: {dropped}.',
+      'Sincronizzato con la mappa: pedine in concentrazione trovate: {added}; voci vecchie rimosse: {dropped}.',
     settingChanged: '{setting} ora è {value}.',
     confirmReset:
       'Riportare tutte le impostazioni ai valori predefiniti e svuotare l’elenco dei vantaggi? Gli indicatori di concentrazione sulla mappa restano.',
@@ -28,12 +28,12 @@ const TRANSLATION = {
     journal: 'Dispense ricreate: {help} e {deck}.',
   },
   notices: {
-    started: '{name} ora è concentrato su {spell}.',
-    startedNoSpell: '{name} ora è concentrato.',
-    switched: '{name} smette di concentrarsi su {old} e ora è concentrato su {spell}.',
-    switchedNoSpell: '{name} ora è concentrato.',
-    ended: '{name} non è più concentrato su {spell}.',
-    endedNoSpell: '{name} non è più concentrato.',
+    started: '{name} ora si concentra su {spell}.',
+    startedNoSpell: '{name} ora si concentra.',
+    switched: '{name} smette di concentrarsi su {old} e ora si concentra su {spell}.',
+    switchedNoSpell: '{name} ora si concentra.',
+    ended: '{name} non si concentra più su {spell}.',
+    endedNoSpell: '{name} non si concentra più.',
     lost: '{name} perde la concentrazione su {spell}.',
     lostNoSpell: '{name} perde la concentrazione.',
     kept: '{name} mantiene la concentrazione su {spell}.',
@@ -53,7 +53,7 @@ const TRANSLATION = {
     failure: 'Fallimento',
   },
   menu: {
-    concentratingCount: 'Concentrati ora: {count}',
+    concentratingCount: 'In concentrazione: {count}',
     settings: 'Impostazioni',
     footer:
       'Digita {command} per tornare qui. Tutti i pulsanti sono anche nella dispensa «{deck}».',
@@ -79,7 +79,7 @@ const TRANSLATION = {
     concentrate: 'Concentrati su…',
     toggle: 'Attiva/disattiva',
     journal: 'Ricrea le dispense',
-    deck: 'Command Deck',
+    deck: 'Plancia comandi',
     hideReady: 'Nascondi al caricamento',
   },
   prompts: {
@@ -128,7 +128,7 @@ const TRANSLATION = {
     },
     auto_roll_save: {
       label: 'Tiro salvezza auto',
-      desc: 'Tira il tiro salvezza appena una pedina concentrata subisce danni. Se è disattivo, il promemoria ha i pulsanti Tira e Vantaggio.',
+      desc: 'Effettua il tiro salvezza appena una pedina in concentrazione subisce danni. Se è disattivo, il promemoria ha i pulsanti Tira e Vantaggio.',
     },
     show_roll_button: {
       label: 'Pulsante di tiro',
@@ -152,7 +152,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Mostra il messaggio di pronto al caricamento',
-      desc: 'Sussurra al Master una breve scheda con i pulsanti Menu, Aiuto e Stato ogni volta che parte la sandbox dell’API.',
+      desc: 'Sussurra al Master un breve riquadro con i pulsanti Menu, Aiuto e Stato ogni volta che parte la sandbox dell’API.',
     },
   },
   help: {
@@ -166,7 +166,7 @@ const TRANSLATION = {
       'Sceglie quali personaggi effettuano i tiri salvezza di concentrazione con vantaggio.',
     toggleAdvantage: 'Attiva o disattiva il vantaggio per un personaggio.',
     roll: 'Effettua un tiro salvezza dal pulsante Tira o Vantaggio di un promemoria.',
-    journal: 'Ricrea le dispense Aiuto e Command Deck.',
+    journal: 'Ricrea le dispense di aiuto e della plancia comandi.',
     reset: 'Riporta tutte le impostazioni ai valori predefiniti.',
     help: 'Mostra questo elenco.',
     footer:
@@ -177,7 +177,7 @@ const TRANSLATION = {
     noSelection: 'Seleziona prima una pedina.',
     notYours: 'Puoi cambiare la concentrazione solo delle pedine che controlli.',
     gmOnly: 'Solo il Master può usare quel comando.',
-    notConcentrating: 'Quella pedina non è concentrata.',
+    notConcentrating: 'Quella pedina non è in concentrazione.',
     unknownSetting: 'Non esiste un’impostazione chiamata «{key}».',
     badSettingValue: '«{value}» non è un valore valido per {key}.',
     rollExpired: 'Quel pulsante è scaduto.',
@@ -195,7 +195,7 @@ const TRANSLATION = {
       'L’indicatore di stato «{marker}» non è tra gli indicatori di questa partita. Scegline un altro nelle impostazioni.',
   },
   deck: {
-    subtitle: 'Command Deck',
+    subtitle: 'Plancia comandi',
     selected: 'Pedine selezionate',
     selectedDesc: 'Seleziona prima la pedina dell’incantatore.',
     table: 'Il tavolo',
@@ -209,12 +209,12 @@ const TRANSLATION = {
     subtitle: 'Indicatori, promemoria e tiri salvezza di concentrazione per D&D 5e',
     overview: {
       heading: 'Panoramica',
-      body: 'Concentration tiene traccia di chi è concentrato su quale incantesimo. Mette un indicatore sulla pedina dell’incantatore, tira (o chiede) un tiro salvezza su Costituzione quando quella pedina subisce danni e avvisa il tavolo quando la concentrazione termina.',
+      body: 'Concentration tiene traccia di chi si concentra su quale incantesimo. Mette un indicatore sulla pedina dell’incantatore, tira (o chiede) un tiro salvezza su Costituzione quando quella pedina subisce danni e avvisa il tavolo quando la concentrazione termina.',
     },
     quickStart: {
       heading: 'Guida rapida',
       steps: [
-        'Seleziona la pedina dell’incantatore e digita !concentration seguito dall’incantesimo, per esempio !concentration Bless.',
+        'Seleziona la pedina dell’incantatore e digita !concentration seguito dall’incantesimo, per esempio !concentration Benedizione.',
         'Cambia i punti ferita della pedina nella bolla della sua barra. Viene effettuato un tiro salvezza con CD 10, o pari a metà dei danni se è più alta.',
         'Ripeti lo stesso comando, o togli l’indicatore, per terminare la concentrazione.',
         'Digita !concentration senza nulla selezionato per aprire le impostazioni.',
@@ -225,15 +225,15 @@ const TRANSLATION = {
       points: [
         'Indicare un altro incantesimo sposta la concentrazione su di esso, come quando si lancia un nuovo incantesimo a concentrazione.',
         'Mettere a mano l’indicatore su una pedina avvia la concentrazione senza incantesimo; toglierlo, o eliminare la pedina, la termina.',
-        'Una nuova pedina collegata di un personaggio concentrato riceve l’indicatore, e una pedina incollata che porta l’indicatore viene tracciata.',
-        'Le pedine di uno stesso personaggio con la barra dei punti ferita collegata condividono la concentrazione. Le pedine non collegate, come un branco di goblin da un’unica scheda, si concentrano ciascuna per conto proprio.',
+        'Una nuova pedina collegata di un personaggio in concentrazione riceve l’indicatore, e una pedina incollata che porta l’indicatore viene seguita.',
+        'Le pedine di uno stesso personaggio con la barra dei punti ferita collegata condividono la concentrazione. Le pedine non collegate, come una banda di goblin da un’unica scheda, si concentrano ciascuna per conto proprio.',
         'Tutti vedono un messaggio quando la concentrazione inizia, cambia o termina, a meno che Invia promemoria a non dica diversamente.',
       ],
     },
     saves: {
       heading: 'Tiri salvezza di concentrazione',
       points: [
-        'La CD è 10 o la metà dei danni subiti, il valore più alto, fino a CD 30.',
+        'La CD è 10 o la metà dei danni subiti, il valore più alto tra i due, fino a un massimo di CD 30.',
         'Il modificatore viene dall’Attributo bonus sulla scheda del personaggio; un valore mancante conta come 0.',
         'Tiro salvezza auto tira subito. Se è disattivo, il promemoria ha i pulsanti Tira e Vantaggio per il giocatore o il Master.',
         'Un tiro salvezza fallito termina la concentrazione. Con Termina a 0 PF attivo, scendere a 0 punti ferita la termina senza tiro salvezza.',
@@ -245,8 +245,8 @@ const TRANSLATION = {
       points: [
         'Con Indicatore auto. conc. attivo, lanciare un incantesimo a concentrazione da una scheda di D&D 5e 2014 (OGL) o 2024 aggiunge l’indicatore.',
         'Vengono contrassegnate le pedine dell’incantatore nella pagina che sta guardando; se non ce ne sono, quelle in qualsiasi pagina.',
-        'Contano solo le schede inviate dal Master, da un’altra Mod o da uno dei giocatori del personaggio. Lanciare di nuovo lo stesso incantesimo non cambia nulla.',
-        'Una scheda di D&D 2024 che cita la concentrazione solo nel testo, come il talento Incantatore da Guerra, può avviare la concentrazione ma non sostituisce mai un incantesimo.',
+        'Contano solo i riquadri inviati dal Master, da un’altra Mod o da uno dei giocatori del personaggio. Lanciare di nuovo lo stesso incantesimo non cambia nulla.',
+        'Un riquadro di D&D 2024 che cita la concentrazione solo nel testo, come il talento Incantatore da Guerra, può avviare la concentrazione ma non sostituisce mai un incantesimo.',
         'Le schede di D&D 2024 potrebbero richiedere il server API Experimental. Attiva Modalità debug per vedere perché un incantesimo è stato rilevato o no.',
       ],
     },
@@ -266,7 +266,7 @@ const TRANSLATION = {
     settings: {
       heading: 'Impostazioni',
       intro:
-        'Cambia le impostazioni con i pulsanti della scheda delle impostazioni, o con config <key>|<value>. Alcune si possono impostare anche nella pagina della Mod.',
+        'Cambia le impostazioni con i pulsanti del riquadro delle impostazioni, o con config <key>|<value>. Alcune si possono impostare anche nella pagina della Mod.',
       colKey: 'Chiave',
       colName: 'Nome',
       colDesc: 'Cosa fa',
@@ -297,7 +297,7 @@ const TRANSLATION = {
       switch: 'Fai clic su un codice per passare a quella lingua.',
     },
     credits: {
-      heading: 'Riconoscimenti',
+      heading: 'Crediti',
       original: 'Mod originale di',
       maintainer: 'Mantenuto da',
       support: 'Segnala bug e idee sul forum delle Mod di Roll20 o su GitHub.',

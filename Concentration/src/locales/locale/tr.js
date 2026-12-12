@@ -1,7 +1,7 @@
 const TRANSLATION = {
   titles: {
-    menu: 'Konsantrasyon Ayarları',
-    help: 'Konsantrasyon Komutları',
+    menu: 'Concentration Ayarları',
+    help: 'Concentration Komutları',
     status: 'Kim Konsantre Oluyor',
     advantage: 'Konsantrasyon Kurtarma Zarlarında Avantaj',
     reset: "Concentration'ı Sıfırla",
@@ -20,7 +20,7 @@ const TRANSLATION = {
     migrated:
       '1.0 sürümünden yükseltildi. Ayarlarınız ve avantaj listeniz korundu, eski makrolarınız da çalışmaya devam ediyor.',
     reconciled:
-      'Haritayla eşitlendi: bulunan konsantre jetonlar: {added}, kaldırılan eski kayıtlar: {dropped}.',
+      'Haritayla eşitlendi: bulunan konsantrasyondaki jetonlar: {added}, kaldırılan eski kayıtlar: {dropped}.',
     settingChanged: '{setting} artık: {value}.',
     confirmReset:
       'Tüm ayarlar varsayılanlarına döndürülsün ve avantaj listesi temizlensin mi? Haritadaki konsantrasyon işaretleri yerinde kalır.',
@@ -31,7 +31,7 @@ const TRANSLATION = {
     started: '{name} artık {spell} büyüsüne konsantre oluyor.',
     startedNoSpell: '{name} artık konsantre oluyor.',
     switched:
-      '{name}, {old} büyüsüne konsantrasyonu bırakıyor ve artık {spell} büyüsüne konsantre oluyor.',
+      '{name}, {old} büyüsüne konsantre olmayı bırakıyor ve artık {spell} büyüsüne konsantre oluyor.',
     switchedNoSpell: '{name} artık konsantre oluyor.',
     ended: '{name} artık {spell} büyüsüne konsantre olmuyor.',
     endedNoSpell: '{name} artık konsantre olmuyor.',
@@ -48,7 +48,7 @@ const TRANSLATION = {
     dc: 'DC',
     dcValue: 'DC {dc}',
     modifier: 'Değiştirici',
-    roll: 'At',
+    roll: 'Atış',
     advantageRoll: '{first} ve {second} (avantaj)',
     success: 'Başarılı',
     failure: 'Başarısız',
@@ -79,7 +79,7 @@ const TRANSLATION = {
     concentrate: 'Konsantre ol…',
     toggle: 'Aç/Kapat',
     journal: 'Notları Yeniden Oluştur',
-    deck: 'Komut Destesi',
+    deck: 'Komut Paneli',
     hideReady: 'Yüklemede gizle',
   },
   prompts: {
@@ -158,7 +158,7 @@ const TRANSLATION = {
   help: {
     menu: 'Hiçbir şey seçili değilken (GM): ayarları açar. Jetonlar seçiliyken: konsantrasyonu başlatır ya da bitirir.',
     toggle:
-      'Seçili jetonlarla bir büyüye konsantre olmaya başlar. Değiştirmek için başka bir büyü adı verin; bitirmek için yeniden çalıştırın.',
+      'Seçili jetonlar bir büyüye konsantre olmaya başlar. Değiştirmek için başka bir büyü adı verin; bitirmek için yeniden çalıştırın.',
     end: 'Seçili jetonların konsantrasyonunu bitirir.',
     status: 'Kimin konsantre olduğunu Bitir düğmeleriyle listeler.',
     config: 'Bir ayarı değiştirir, örneğin config auto_roll_save|false.',
@@ -166,7 +166,7 @@ const TRANSLATION = {
       'Hangi karakterlerin konsantrasyon kurtarma zarlarını avantajla atacağını seçin.',
     toggleAdvantage: 'Bir karakter için avantajı açar ya da kapatır.',
     roll: 'Bir hatırlatmanın At ya da Avantaj düğmesinden kurtarma zarı atar.',
-    journal: 'Yardım ve Komut Destesi notlarını yeniden oluşturur.',
+    journal: 'Yardım ve Komut Paneli notlarını yeniden oluşturur.',
     reset: 'Tüm ayarları varsayılanlarına döndürür.',
     help: 'Bu listeyi gösterir.',
     footer: 'Tam açıklamalar "{help}" notunda; düğmeler "{deck}" notunda.',
@@ -194,7 +194,7 @@ const TRANSLATION = {
       '"{marker}" durum işareti bu oyunun işaretlerinden biri değil. Ayarlardan başka bir tane seçin.',
   },
   deck: {
-    subtitle: 'Komut Destesi',
+    subtitle: 'Komut Paneli',
     selected: 'Seçili Jetonlar',
     selectedDesc: 'Önce büyücünün jetonunu seçin.',
     table: 'Masa',
@@ -213,14 +213,14 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Hızlı başlangıç',
       steps: [
-        'Büyücünün jetonunu seçin ve !concentration ardından büyünün adını yazın, örneğin !concentration Bless.',
+        'Büyücünün jetonunu seçin ve !concentration ardından büyünün adını yazın, örneğin !concentration Kutsama.',
         'Jetonun can puanlarını çubuk balonundan değiştirin. Kurtarma zarı DC 10 ile atılır; hasarın yarısı daha yüksekse o değer kullanılır.',
         'Konsantrasyonu bitirmek için aynı komutu yeniden çalıştırın ya da işareti kaldırın.',
         'Ayarları açmak için hiçbir şey seçmeden !concentration yazın.',
       ],
     },
     concentrating: {
-      heading: 'Konsantrasyon',
+      heading: 'Konsantre olmak',
       points: [
         'Başka bir büyü adı vermek, yeni bir konsantrasyon büyüsü yapmak gibi, konsantrasyonu o büyüye geçirir.',
         'İşareti bir jetona elle koymak, büyü olmadan konsantrasyonu başlatır; işareti kaldırmak ya da jetonu silmek onu bitirir.',

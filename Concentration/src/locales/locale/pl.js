@@ -2,11 +2,11 @@ const TRANSLATION = {
   titles: {
     menu: 'Ustawienia koncentracji',
     help: 'Polecenia koncentracji',
-    status: 'Kto się koncentruje',
+    status: 'Kto się koncentruje?',
     advantage: 'Ułatwienie w rzutach na koncentrację',
-    reset: 'Reset koncentracji',
+    reset: 'Resetowanie koncentracji',
     concentration: 'Koncentracja',
-    save: 'Rzut na koncentrację',
+    save: 'Rzut obronny na koncentrację',
     check: 'Test koncentracji',
   },
   welcome: {
@@ -62,7 +62,7 @@ const TRANSLATION = {
   },
   advantage: {
     intro:
-      'Postacie ustawione na Wł. wykonują rzuty na koncentrację z ułatwieniem, jak przy atucie Wojenny czarodziej. Dotyczy to rzutów automatycznych.',
+      'Postacie ustawione na Wł. wykonują rzuty na koncentrację z ułatwieniem, jak przy atucie Wojenny czarodziej. Dotyczy to rzutów wykonywanych automatycznie.',
     none: 'W tej grze nie ma żadnych postaci.',
   },
   buttons: {
@@ -161,7 +161,7 @@ const TRANSLATION = {
     end: 'Kończy koncentrację zaznaczonych żetonów.',
     status: 'Pokazuje, kto się koncentruje, z przyciskami Zakończ.',
     config: 'Zmienia ustawienie, na przykład config auto_roll_save|false.',
-    advantageMenu: 'Wybierz, które postacie wykonują rzuty na koncentrację z ułatwieniem.',
+    advantageMenu: 'Pozwala wybrać, które postacie wykonują rzuty na koncentrację z ułatwieniem.',
     toggleAdvantage: 'Włącza lub wyłącza ułatwienie dla jednej postaci.',
     roll: 'Wykonuje rzut z przycisku Rzuć lub Ułatwienie w przypomnieniu.',
     journal: 'Odtwarza notatki Pomoc i Panel poleceń.',
@@ -195,7 +195,7 @@ const TRANSLATION = {
     subtitle: 'Panel poleceń',
     selected: 'Zaznaczone żetony',
     selectedDesc: 'Najpierw zaznacz żeton rzucającego.',
-    table: 'Stół',
+    table: 'Przy stole',
     tableDesc: 'Zobacz, kto się koncentruje i kto ma ułatwienie w rzutach.',
     tools: 'Narzędzia',
     toolsDesc: 'Ustawienia, lista poleceń i notatki.',
@@ -206,7 +206,7 @@ const TRANSLATION = {
     subtitle: 'Znaczniki koncentracji, przypomnienia i rzuty obronne w D&D 5e',
     overview: {
       heading: 'Przegląd',
-      body: 'Concentration śledzi, kto koncentruje się na jakim zaklęciu. Umieszcza znacznik na żetonie rzucającego, wykonuje (lub prosi o) rzut obronny na Kondycję, gdy ten żeton otrzyma obrażenia, i informuje stół, gdy koncentracja się kończy.',
+      body: 'Concentration śledzi, kto koncentruje się na jakim zaklęciu. Umieszcza znacznik na żetonie rzucającego, wykonuje (lub prosi o) rzut obronny na Kondycję, gdy ten żeton otrzyma obrażenia, i informuje drużynę, gdy koncentracja się kończy.',
     },
     quickStart: {
       heading: 'Szybki start',
@@ -220,8 +220,8 @@ const TRANSLATION = {
     concentrating: {
       heading: 'Koncentracja',
       points: [
-        'Podanie innego zaklęcia przenosi na nie koncentrację, tak jak rzucenie nowego zaklęcia wymagającego koncentracji.',
-        'Ręczne nałożenie znacznika na żeton rozpoczyna koncentrację bez zaklęcia; zdjęcie go lub usunięcie żetonu ją kończy.',
+        'Jeśli podasz inne zaklęcie, koncentracja przechodzi na nie, tak jak po rzuceniu nowego zaklęcia wymagającego koncentracji.',
+        'Jeśli ręcznie nałożysz znacznik na żeton, koncentracja zaczyna się bez zaklęcia; zdjęcie znacznika lub usunięcie żetonu ją kończy.',
         'Nowy powiązany żeton koncentrującej się postaci dostaje znacznik, a wklejony żeton ze znacznikiem jest śledzony.',
         'Żetony jednej postaci z powiązanym paskiem punktów wytrzymałości dzielą koncentrację. Niepowiązane żetony, na przykład gromada goblinów z jednej karty, koncentrują się osobno.',
         'Wszyscy widzą wiadomość, gdy koncentracja się zaczyna, zmienia lub kończy, chyba że Wysyłaj przypomnienia do mówi inaczej.',
@@ -232,15 +232,15 @@ const TRANSLATION = {
       points: [
         'ST wynosi 10 lub połowę otrzymanych obrażeń, zależnie od tego, która wartość jest wyższa, maksymalnie ST 30.',
         'Modyfikator pochodzi z Atrybutu premii na karcie postaci; brak wartości liczy się jako 0.',
-        'Automatyczny rzut rzuca od razu. Gdy jest wyłączony, przypomnienie ma przyciski Rzuć i Ułatwienie dla gracza lub MG.',
-        'Nieudany rzut kończy koncentrację. Gdy Koniec przy 0 PW jest włączony, spadek do 0 punktów wytrzymałości kończy ją bez rzutu.',
-        'Menu ułatwień daje postaci ułatwienie w rzutach automatycznych, tak jak atut Wojenny czarodziej (War Caster).',
+        'Automatyczny rzut wykonuje rzut od razu. Gdy jest wyłączony, przypomnienie ma przyciski Rzuć i Ułatwienie dla gracza lub MG.',
+        'Nieudany rzut kończy koncentrację. Gdy Koniec przy 0 PW jest włączony, koncentracja kończy się bez rzutu, jeśli żeton spadnie do 0 punktów wytrzymałości.',
+        'Menu ułatwień daje postaci ułatwienie w rzutach automatycznych, tak jak atut Wojenny czarodziej.',
       ],
     },
     automatic: {
       heading: 'Zaklęcia rzucane z karty postaci',
       points: [
-        'Gdy Auto znacznik koncentracji jest włączony, rzucenie zaklęcia wymagającego koncentracji z karty postaci D&D 5e 2014 (OGL) lub 2024 dodaje znacznik.',
+        'Gdy Auto znacznik koncentracji jest włączony, żeton dostaje znacznik, kiedy z karty postaci D&D 5e 2014 (OGL) lub 2024 zostanie rzucone zaklęcie wymagające koncentracji.',
         'Oznaczane są żetony rzucającego na stronie, którą ogląda; jeśli ich tam nie ma, to żetony na dowolnej stronie.',
         'Liczą się tylko karty od MG, innego Moda lub jednego z graczy postaci. Ponowne rzucenie tego samego zaklęcia niczego nie zmienia.',
         'Karta D&D 2024, która tylko wspomina o koncentracji w tekście, na przykład atut Wojenny czarodziej, może rozpocząć koncentrację, ale nigdy nie zastępuje zaklęcia.',

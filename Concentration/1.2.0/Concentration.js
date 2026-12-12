@@ -5,7 +5,7 @@
  * Name: Concentration
  * Script: Concentration.js
  * Version: 1.2.0
- * Built: 2026-12-12T04:55:57.086Z
+ * Built: 2026-12-12T05:10:23.778Z
  */
 const ConcentrationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ConcentrationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Concentration';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T04:55:57.086Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T05:10:23.778Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -783,17 +783,17 @@ const ConcentrationMod = (() => {
       check: 'Konsentrasiegooi',
     },
     welcome: {
-      body: 'Concentration {version} is gereed. Kies om te begin ’n spreukwerper se token en tik {command} met enige towerspreuk se naam. Die kieslys het die instellings.',
+      body: 'Concentration {version} is gereed. Om te begin, kies ’n spreukwerper se token en tik {command} met die naam van enige towerspreuk. Die instellings is in die kieslys.',
     },
     ready: {
       body: 'Concentration {version} is gereed.',
-      hint: 'Skakel “{setting}” in Instellings aan om elke keer as die API-sandbox begin ’n kort gereed-kaart te sien.',
+      hint: 'Wil jy elke keer as die API-sandbox begin ’n kort gereed-kaart sien? Skakel dan “{setting}” in Instellings aan.',
     },
     messages: {
       migrated:
         'Opgegradeer van weergawe 1.0. Jou instellings en voordeellys is behou, en jou ou makro’s werk steeds.',
       reconciled:
-        'Bygewerk met die kaart: {added} konsentrerende tokens gevind, {dropped} ou inskrywings verwyder.',
+        'Met die kaart gesinkroniseer: {added} konsentrerende tokens gevind, {dropped} ou inskrywings verwyder.',
       settingChanged: '{setting} is nou {value}.',
       confirmReset:
         'Stel elke instelling terug na sy verstekwaarde en maak die voordeellys skoon? Konsentrasiemerkers op die kaart bly staan.',
@@ -953,7 +953,7 @@ const ConcentrationMod = (() => {
       badSettingValue: '“{value}” is nie ’n geldige waarde vir {key} nie.',
       rollExpired: 'Daardie knoppie het verval.',
       unknownCharacter: 'Daardie karakter bestaan nie meer nie.',
-      internal: 'Iets het verkeerd geloop. Die API-konsole het die besonderhede.',
+      internal: 'Iets het verkeerd geloop. Die besonderhede is in die API-konsole.',
     },
     hints: {
       noSelection: 'Kies die spreukwerper se token en voer die opdrag dan weer uit.',
@@ -969,7 +969,7 @@ const ConcentrationMod = (() => {
       subtitle: 'Opdragpaneel',
       selected: 'Gekose tokens',
       selectedDesc: 'Kies eers die spreukwerper se token.',
-      table: 'Die tafel',
+      table: 'Aan die tafel',
       tableDesc: 'Sien wie konsentreer, en wie voordeel op hul reddingsgooie het.',
       tools: 'Gereedskap',
       toolsDesc: 'Instellings, die opdraglys en die uitdeelstukke.',
@@ -980,7 +980,7 @@ const ConcentrationMod = (() => {
       subtitle: 'Konsentrasiemerkers, herinneringe en reddingsgooie vir D&D 5e',
       overview: {
         heading: 'Oorsig',
-        body: 'Concentration hou boek van wie op watter towerspreuk konsentreer. Dit sit ’n merker op die spreukwerper se token, gooi (of vra vir) ’n Gestel-reddingsgooi wanneer daardie token skade kry, en laat die tafel weet wanneer konsentrasie eindig.',
+        body: 'Concentration hou boek van wie op watter towerspreuk konsentreer. Dit sit ’n merker op die spreukwerper se token, gooi (of vra vir) ’n Gestel-reddingsgooi wanneer daardie token skade kry, en laat die groep weet wanneer konsentrasie eindig.',
       },
       quickStart: {
         heading: 'Vinnige begin',
@@ -1004,17 +1004,17 @@ const ConcentrationMod = (() => {
       saves: {
         heading: 'Konsentrasiegooie',
         points: [
-          'Die DC is 10 of die helfte van die skade, watter ook al hoër is, tot DC 30.',
+          'Die DC is 10 of die helfte van die skade, watter ook al die hoogste is, tot hoogstens DC 30.',
           'Die wysiger kom van die Bonuskenmerk op die karakter se blad; ’n ontbrekende waarde tel as 0.',
           'Outo-reddingsgooi gooi dadelik. As dit af is, het die herinnering Gooi- en Voordeel-knoppies vir die speler of GM.',
-          '’n Mislukte reddingsgooi beëindig konsentrasie. Met Eindig by 0 HP aan, beëindig ’n val tot 0 trefpunte dit sonder ’n reddingsgooi.',
+          '’n Mislukte reddingsgooi beëindig konsentrasie. As Eindig by 0 HP aan is, eindig konsentrasie sonder ’n reddingsgooi sodra die token tot 0 trefpunte sak.',
           'Die Voordeelkieslys gee ’n karakter voordeel op outomatiese reddingsgooie, soos die War Caster-prestasie doen.',
         ],
       },
       automatic: {
         heading: 'Towerspreuke van ’n karakterblad',
         points: [
-          'Met Outo-merker aan, sit die uitspreek van ’n konsentrasiespreuk van ’n D&D 5e 2014 (OGL)- of 2024-karakterblad die merker by.',
+          'As Outo-merker aan is, kry die token die merker sodra ’n konsentrasiespreuk van ’n D&D 5e 2014 (OGL)- of 2024-karakterblad af uitgespreek word.',
           'Die spreukwerper se tokens op die bladsy wat hulle bekyk, kry die merker; as daar geen is nie, kry tokens op enige bladsy dit.',
           'Net kaarte van die GM, ’n ander Mod of een van die karakter se spelers tel. Om dieselfde towerspreuk weer uit te spreek, verander niks nie.',
           '’n D&D 2024-kaart wat konsentrasie net in sy teks noem, soos die War Caster-prestasie, kan konsentrasie begin, maar vervang nooit ’n towerspreuk nie.',
@@ -1025,7 +1025,7 @@ const ConcentrationMod = (() => {
         heading: 'Spelers',
         points: [
           'Spelers kan konsentrasie begin en beëindig vir tokens wat hulle beheer, en Gooi- en Voordeel-knoppies op hul eie reddingsgooie gebruik.',
-          'Met Stuur herinnering na op Karakter, word boodskappe na die karakter se spelers en die GM gefluister.',
+          'As Stuur herinnering na op Karakter gestel is, word boodskappe na die karakter se spelers en die GM gefluister.',
         ],
       },
       commands: {
@@ -1064,7 +1064,7 @@ const ConcentrationMod = (() => {
         body: 'Concentration is in die tale hieronder vertaal. Kies een met die Taal-instelling.',
         colCode: 'Kode',
         colName: 'Taal',
-        colNative: 'Eie naam',
+        colNative: 'Naam in eie taal',
         switch: 'Klik op ’n kode om na daardie taal oor te skakel.',
       },
       credits: {
@@ -1099,7 +1099,7 @@ const ConcentrationMod = (() => {
       migrated:
         'Actualitzat des de la versió 1.0. S’han conservat la configuració i la llista d’avantatge, i les macros antigues continuen funcionant.',
       reconciled:
-        'Sincronitzat amb el mapa: testimonis concentrats trobats: {added}; entrades antigues eliminades: {dropped}.',
+        'Sincronitzat amb el mapa: testimonis en concentració trobats: {added}; entrades antigues eliminades: {dropped}.',
       settingChanged: '{setting} ara és {value}.',
       confirmReset:
         'Vols tornar tota la configuració als valors per defecte i buidar la llista d’avantatge? Els marcadors de concentració del mapa es mantenen.',
@@ -1141,7 +1141,7 @@ const ConcentrationMod = (() => {
     },
     advantage: {
       intro:
-        'Els personatges en Activat fan les salvacions de concentració amb avantatge, com amb la dot Llançador de guerra. S’aplica a les salvacions automàtiques.',
+        'Els personatges marcats com a Activat fan les salvacions de concentració amb avantatge, com amb la dot Llançador de guerra. Això s’aplica a les salvacions automàtiques.',
       none: 'No hi ha cap personatge en aquesta partida.',
     },
     buttons: {
@@ -1193,7 +1193,7 @@ const ConcentrationMod = (() => {
       },
       bar: {
         label: 'Barra de PV',
-        desc: 'La barra del testimoni que conté els punts de vida. El dany que hi rep demana una salvació de concentració.',
+        desc: 'La barra del testimoni que conté els punts de vida. El dany que rep provoca una salvació de concentració.',
       },
       send_reminder_to: {
         label: 'Envia l’avís a',
@@ -1206,7 +1206,7 @@ const ConcentrationMod = (() => {
       },
       auto_roll_save: {
         label: 'Salvació automàtica',
-        desc: 'Tira la salvació tan bon punt un testimoni concentrat rep dany. Si està desactivat, l’avís porta els botons Tira i Avantatge.',
+        desc: 'Tira la salvació tan bon punt un testimoni que es concentra rep dany. Si està desactivat, l’avís porta els botons Tira i Avantatge.',
       },
       show_roll_button: {
         label: 'Botó de tirada',
@@ -1243,7 +1243,7 @@ const ConcentrationMod = (() => {
       advantageMenu: 'Tria quins personatges fan les salvacions de concentració amb avantatge.',
       toggleAdvantage: 'Activa o desactiva l’avantatge d’un personatge.',
       roll: 'Tira una salvació des del botó Tira o Avantatge d’un avís.',
-      journal: 'Refà els documents Ajuda i Tauler d’ordres.',
+      journal: 'Refà els documents d’ajuda i del tauler d’ordres.',
       reset: 'Torna tota la configuració als valors per defecte.',
       help: 'Mostra aquesta llista.',
       footer:
@@ -1291,8 +1291,8 @@ const ConcentrationMod = (() => {
       quickStart: {
         heading: 'Inici ràpid',
         steps: [
-          'Selecciona el testimoni del llançador d’encanteris i escriu !concentration seguit de l’encanteri, per exemple !concentration Bless.',
-          'Canvia els punts de vida del testimoni a la bombolla de la seva barra. Es tira una salvació amb CD 10, o la meitat del dany si és més alta.',
+          'Selecciona el testimoni del llançador d’encanteris i escriu !concentration seguit de l’encanteri, per exemple !concentration Benedicció.',
+          'Canvia els punts de vida del testimoni a la bombolla de la seva barra. Es tira una salvació amb CD 10, o igual a la meitat del dany si aquesta és més alta.',
           'Torna a executar la mateixa ordre, o treu el marcador, per acabar la concentració.',
           'Escriu !concentration sense res seleccionat per obrir la configuració.',
         ],
@@ -1302,7 +1302,7 @@ const ConcentrationMod = (() => {
         points: [
           'Anomenar un altre encanteri hi passa la concentració, igual que llançar un nou encanteri de concentració.',
           'Posar el marcador a mà en un testimoni comença la concentració sense encanteri; treure’l, o esborrar el testimoni, l’acaba.',
-          'Un nou testimoni vinculat d’un personatge concentrat rep el marcador, i un testimoni enganxat que porta el marcador queda registrat.',
+          'Un nou testimoni vinculat d’un personatge que es concentra rep el marcador, i un testimoni enganxat que porta el marcador queda registrat.',
           'Els testimonis d’un mateix personatge amb la barra de punts de vida vinculada comparteixen la concentració. Els testimonis no vinculats, com una colla de goblins d’una sola fitxa, es concentren cadascun pel seu compte.',
           'Tothom veu un missatge quan la concentració comença, canvia o s’acaba, tret que Envia l’avís a indiqui una altra cosa.',
         ],
@@ -1310,7 +1310,7 @@ const ConcentrationMod = (() => {
       saves: {
         heading: 'Salvacions de concentració',
         points: [
-          'La CD és 10 o la meitat del dany rebut, el valor més alt, fins a un màxim de CD 30.',
+          'La CD és 10 o la meitat del dany rebut, el que sigui més alt, fins a un màxim de CD 30.',
           'El modificador surt de l’Atribut de bonificació de la fitxa del personatge; si no hi ha valor, compta com a 0.',
           'Salvació automàtica tira de seguida. Si està desactivat, l’avís porta els botons Tira i Avantatge per al jugador o el GM.',
           'Una salvació fallada acaba la concentració. Amb Acaba a 0 PV activat, caure a 0 punts de vida l’acaba sense salvació.',
@@ -1353,7 +1353,7 @@ const ConcentrationMod = (() => {
         points: [
           'La configuració, la llista d’avantatge i totes les ordres continuen funcionant.',
           'Ara els missatges diuen quan s’acaba la concentració, i en quin encanteri.',
-          'Els testimonis que ja porten el marcador es recullen en arrencar.',
+          'Els testimonis que ja porten el marcador es detecten en arrencar.',
         ],
       },
       troubleshooting: {
@@ -1422,7 +1422,7 @@ const ConcentrationMod = (() => {
       keptNoSpell: '{name} 維持專注。',
       zeroHp: '{name} 的生命值降到 0，失去對 {spell} 的專注。',
       zeroHpNoSpell: '{name} 的生命值降到 0，失去專注。',
-      checkNeeded: '{name} 必須進行體質豁免檢定才能維持專注：{dc}。',
+      checkNeeded: '{name} 必須通過體質豁免檢定（{dc}）才能維持專注。',
     },
     save: {
       dc: 'DC',
@@ -1453,7 +1453,7 @@ const ConcentrationMod = (() => {
       advantageMenu: '優勢選單',
       help: '說明',
       reset: '重設',
-      confirmReset: '重設設定',
+      confirmReset: '重設所有設定',
       end: '結束',
       menu: '選單',
       concentrate: '專注於…',
@@ -1590,7 +1590,7 @@ const ConcentrationMod = (() => {
         heading: '快速上手',
         steps: [
           '選取施法者的標記，輸入 !concentration 再加上法術名稱，例如 !concentration Bless。',
-          '在標記的數值泡泡中修改生命值。豁免的 DC 為 10 或傷害的一半，取較高者。',
+          '在標記的數值條泡泡中修改生命值。系統會擲豁免，DC 為 10 或所受傷害的一半，取較高者。',
           '再執行一次相同的指令，或移除狀態圖示，即可結束專注。',
           '在未選取任何東西的情況下輸入 !concentration，即可開啟設定。',
         ],
@@ -1601,7 +1601,7 @@ const ConcentrationMod = (() => {
           '指定另一個法術名稱，專注就會切換到該法術，就像施放新的專注法術一樣。',
           '手動在標記上加上狀態圖示，會開始沒有指定法術的專注；移除圖示或刪除標記即結束。',
           '專注中角色的新連結標記會自動加上狀態圖示，貼上的標記若帶有該圖示也會被追蹤。',
-          '生命值條有連結的同一角色的標記會共享專注。未連結的標記（例如用同一張角色卡放出的一群哥布林）則各自專注。',
+          '生命值條有連結的同一角色的標記會共享專注。未連結的標記（例如用同一張角色卡建立的一群哥布林）則各自專注。',
           '專注開始、切換或結束時，所有人都會看到訊息，除非「提醒對象」另有設定。',
         ],
       },
@@ -1651,7 +1651,7 @@ const ConcentrationMod = (() => {
         points: [
           '設定、優勢清單和所有指令都照樣能用。',
           '現在訊息會說明專注何時結束，以及結束的是哪個法術。',
-          '已帶有狀態圖示的標記會在啟動時被接手追蹤。',
+          '已帶有狀態圖示的標記會在啟動時自動納入追蹤。',
         ],
       },
       troubleshooting: {
@@ -1685,9 +1685,9 @@ const ConcentrationMod = (() => {
     titles: {
       menu: 'Nastavení soustředění',
       help: 'Příkazy soustředění',
-      status: 'Kdo se soustředí',
+      status: 'Kdo se soustředí?',
       advantage: 'Výhoda na záchranné hody na soustředění',
-      reset: 'Obnovit soustředění',
+      reset: 'Obnovení výchozího nastavení',
       concentration: 'Soustředění',
       save: 'Záchranný hod na soustředění',
       check: 'Ověření soustředění',
@@ -1703,7 +1703,7 @@ const ConcentrationMod = (() => {
       migrated:
         'Aktualizováno z verze 1.0. Tvoje nastavení i seznam výhod zůstaly zachovány a stará makra dál fungují.',
       reconciled:
-        'Synchronizováno s mapou: nalezené soustředěné žetony: {added}, odstraněné staré záznamy: {dropped}.',
+        'Synchronizováno s mapou: nalezené soustředící se žetony: {added}, odstraněné staré záznamy: {dropped}.',
       settingChanged: '{setting} je nyní {value}.',
       confirmReset:
         'Vrátit všechna nastavení na výchozí hodnoty a vymazat seznam výhod? Značky soustředění na mapě zůstanou.',
@@ -1754,7 +1754,7 @@ const ConcentrationMod = (() => {
       status: 'Stav',
       advantageMenu: 'Nabídka výhod',
       help: 'Nápověda',
-      reset: 'Obnovit',
+      reset: 'Obnovit výchozí',
       confirmReset: 'Obnovit nastavení',
       end: 'Ukončit',
       menu: 'Nabídka',
@@ -1810,7 +1810,7 @@ const ConcentrationMod = (() => {
       },
       auto_roll_save: {
         label: 'Automatický hod',
-        desc: 'Hodí záchranný hod hned, jak soustředěný žeton utrpí zranění. Když je vypnuto, má připomínka tlačítka Hodit a Výhoda.',
+        desc: 'Hodí záchranný hod hned, jak soustředící se žeton utrpí zranění. Když je vypnuto, má připomínka tlačítka Hodit a Výhoda.',
       },
       show_roll_button: {
         label: 'Tlačítko hodu',
@@ -1844,7 +1844,8 @@ const ConcentrationMod = (() => {
       end: 'Ukončí soustředění vybraných žetonů.',
       status: 'Vypíše, kdo se soustředí, s tlačítky Ukončit.',
       config: 'Změní nastavení, například config auto_roll_save|false.',
-      advantageMenu: 'Vyber, které postavy si házejí na soustředění s výhodou.',
+      advantageMenu:
+        'Umožní vybrat, které postavy si házejí záchranné hody na soustředění s výhodou.',
       toggleAdvantage: 'Zapne nebo vypne výhodu pro jednu postavu.',
       roll: 'Hodí záchranný hod z tlačítka Hodit nebo Výhoda v připomínce.',
       journal: 'Znovu vytvoří materiály Nápověda a Panel příkazů.',
@@ -1888,7 +1889,7 @@ const ConcentrationMod = (() => {
       subtitle: 'Značky soustředění, připomínky a záchranné hody pro D&D 5e',
       overview: {
         heading: 'Přehled',
-        body: 'Concentration sleduje, kdo se soustředí na které kouzlo. Dá značku na žeton sesilatele, hodí (nebo si vyžádá) záchranný hod na Odolnost, když tento žeton utrpí zranění, a oznámí stolu, když soustředění skončí.',
+        body: 'Concentration sleduje, kdo se soustředí na které kouzlo. Dá značku na žeton sesilatele, hodí (nebo si vyžádá) záchranný hod na Odolnost, když tento žeton utrpí zranění, a oznámí družině, když soustředění skončí.',
       },
       quickStart: {
         heading: 'Rychlý start',
@@ -1902,9 +1903,9 @@ const ConcentrationMod = (() => {
       concentrating: {
         heading: 'Soustředění',
         points: [
-          'Uvedení jiného kouzla na něj přepne soustředění, stejně jako seslání nového kouzla se soustředěním.',
-          'Ruční přidání značky na žeton zahájí soustředění bez kouzla; její sundání nebo smazání žetonu ho ukončí.',
-          'Nový propojený žeton soustředěné postavy dostane značku a vložený žeton se značkou se začne sledovat.',
+          'Když uvedeš jiné kouzlo, soustředění se přepne na něj, stejně jako při seslání nového kouzla vyžadujícího soustředění.',
+          'Když na žeton ručně přidáš značku, soustředění začne bez kouzla; sundáním značky nebo smazáním žetonu skončí.',
+          'Nový propojený žeton soustředící se postavy dostane značku a vložený žeton se značkou se začne sledovat.',
           'Žetony jedné postavy s propojenou lištou životů sdílejí soustředění. Nepropojené žetony, třeba smečka goblinů z jednoho deníku, se soustředí každý zvlášť.',
           'Když soustředění začne, přepne se nebo skončí, všichni uvidí zprávu, pokud Posílat připomínky neříká jinak.',
         ],
@@ -1915,14 +1916,14 @@ const ConcentrationMod = (() => {
           'SO je 10, nebo polovina utrpěného zranění, podle toho, co je vyšší, nejvýše SO 30.',
           'Oprava se bere z deníku postavy podle nastavení Atribut bonusu; chybějící hodnota se počítá jako 0.',
           'Automatický hod hází okamžitě. Když je vypnutý, má připomínka tlačítka Hodit a Výhoda pro hráče nebo PJ.',
-          'Neúspěšný záchranný hod ukončí soustředění. Se zapnutým Konec při 0 životů ho pokles na 0 životů ukončí bez hodu.',
-          'Nabídka výhod dává postavě výhodu na automatické hody, stejně jako odbornost Válečný sesilatel (War Caster).',
+          'Neúspěšný záchranný hod ukončí soustředění. Je-li zapnuto Konec při 0 životů, soustředění skončí bez hodu, jakmile žeton klesne na 0 životů.',
+          'Nabídka výhod dává postavě výhodu na automatické hody, stejně jako odbornost Válečný sesilatel.',
         ],
       },
       automatic: {
         heading: 'Kouzla seslaná z deníku',
         points: [
-          'Když je zapnutá Automatická značka, seslání kouzla se soustředěním z deníku D&D 5e 2014 (OGL) nebo 2024 přidá značku.',
+          'Když je zapnutá Automatická značka, žeton dostane značku, jakmile je z deníku D&D 5e 2014 (OGL) nebo 2024 sesláno kouzlo vyžadující soustředění.',
           'Označí se žetony sesilatele na stránce, kterou si prohlíží; když tam žádné nejsou, tak žetony na kterékoli stránce.',
           'Počítají se jen karty od PJ, jiného Modu nebo některého z hráčů postavy. Nové seslání stejného kouzla nic nemění.',
           'Karta D&D 2024, která soustředění jen zmiňuje v textu, třeba odbornost Válečný sesilatel, může zahájit soustředění, ale nikdy nenahradí kouzlo.',
@@ -1972,7 +1973,7 @@ const ConcentrationMod = (() => {
         body: 'Concentration je přeložen do níže uvedených jazyků. Vyber jeden v nastavení Jazyk.',
         colCode: 'Kód',
         colName: 'Jazyk',
-        colNative: 'Původní název',
+        colNative: 'Název v jazyce',
         switch: 'Kliknutím na kód přepneš na daný jazyk.',
       },
       credits: {
@@ -1997,11 +1998,11 @@ const ConcentrationMod = (() => {
       check: 'Koncentrationsslag',
     },
     welcome: {
-      body: 'Concentration {version} er klar. Vælg en besværgelseskasters token, og skriv {command} med navnet på en besværgelse for at komme i gang. Menuen har indstillingerne.',
+      body: 'Concentration {version} er klar. Vælg en besværgelseskasters token, og skriv {command} med navnet på en besværgelse for at komme i gang. Indstillingerne finder du i menuen.',
     },
     ready: {
       body: 'Concentration {version} er klar.',
-      hint: 'Slå »{setting}« til under Indstillinger for at se et kort klar-kort, hver gang API-sandboxen starter.',
+      hint: 'Slå »{setting}« til under Indstillinger for at få en kort klar-besked, hver gang API-sandboxen starter.',
     },
     messages: {
       migrated:
@@ -2051,7 +2052,7 @@ const ConcentrationMod = (() => {
     },
     advantage: {
       intro:
-        'Karakterer, der står på Til, slår deres koncentrationsslag med fordel, som med featen War Caster. Det gælder automatiske redningsslag.',
+        'Karakterer, der står på Til, slår deres koncentrationsslag med fordel, som med featen War Caster. Det gælder de automatiske redningsslag.',
       none: 'Der er ingen karakterer i dette spil.',
     },
     buttons: {
@@ -2140,7 +2141,7 @@ const ConcentrationMod = (() => {
       },
       showReadyMessage: {
         label: 'Vis klar-beskeden ved indlæsning',
-        desc: 'Hvisk et kort kort med knapperne Menu, Hjælp og Status til GM, hver gang API-sandboxen starter.',
+        desc: 'Hvisk en kort besked med knapperne Menu, Hjælp og Status til GM, hver gang API-sandboxen starter.',
       },
     },
     help: {
@@ -2168,7 +2169,7 @@ const ConcentrationMod = (() => {
       badSettingValue: '»{value}« er ikke en gyldig værdi for {key}.',
       rollExpired: 'Den knap er udløbet.',
       unknownCharacter: 'Den karakter findes ikke længere.',
-      internal: 'Noget gik galt. API-konsollen har detaljerne.',
+      internal: 'Noget gik galt. Detaljerne står i API-konsollen.',
     },
     hints: {
       noSelection: 'Vælg besværgelseskasterens token, og kør så kommandoen igen.',
@@ -2184,7 +2185,7 @@ const ConcentrationMod = (() => {
       subtitle: 'Kommandopanel',
       selected: 'Valgte tokens',
       selectedDesc: 'Vælg besværgelseskasterens token først.',
-      table: 'Bordet',
+      table: 'Ved bordet',
       tableDesc: 'Se, hvem der koncentrerer sig, og hvem der har fordel på deres redningsslag.',
       tools: 'Værktøjer',
       toolsDesc: 'Indstillinger, kommandolisten og handoutene.',
@@ -2195,7 +2196,7 @@ const ConcentrationMod = (() => {
       subtitle: 'Koncentrationsmarkører, påmindelser og redningsslag til D&D 5e',
       overview: {
         heading: 'Overblik',
-        body: 'Concentration holder styr på, hvem der koncentrerer sig om hvilken besværgelse. Den sætter en markør på besværgelseskasterens token, slår (eller beder om) et redningsslag på Konstitution, når den token tager skade, og fortæller bordet, når koncentrationen slutter.',
+        body: 'Concentration holder styr på, hvem der koncentrerer sig om hvilken besværgelse. Den sætter en markør på besværgelseskasterens token, slår (eller beder om) et redningsslag på Konstitution, når den token tager skade, og giver gruppen besked, når koncentrationen slutter.',
       },
       quickStart: {
         heading: 'Kom hurtigt i gang',
@@ -2210,7 +2211,7 @@ const ConcentrationMod = (() => {
         heading: 'Koncentration',
         points: [
           'Nævner du en anden besværgelse, flyttes koncentrationen til den, ligesom når man kaster en ny koncentrationsbesværgelse.',
-          'Sætter du markøren på en token i hånden, starter koncentration uden besværgelse; fjerner du den, eller sletter du tokenen, slutter den.',
+          'Sætter du markøren på en token med hånden, starter koncentration uden besværgelse; fjerner du den, eller sletter du tokenen, slutter den.',
           'En ny forbundet token for en karakter, der koncentrerer sig, får markøren, og en indsat token med markøren bliver fulgt.',
           'Tokens for én karakter med en forbundet livspointbjælke deler koncentration. Uforbundne tokens, såsom en flok goblins fra ét ark, koncentrerer sig hver for sig.',
           'Alle ser en besked, når koncentration starter, skifter eller slutter, medmindre Send påmindelse til siger noget andet.',
@@ -2222,14 +2223,14 @@ const ConcentrationMod = (() => {
           'DC er 10 eller halvdelen af den modtagne skade, alt efter hvad der er højest, op til DC 30.',
           'Modifikatoren kommer fra Bonusattribut på karakterens ark; en manglende værdi tæller som 0.',
           'Auto-redningsslag slår med det samme. Når den er slået fra, har påmindelsen knapperne Slå og Fordel til spilleren eller GM.',
-          'Et mislykket redningsslag afslutter koncentrationen. Med Afslut ved 0 HP slået til afslutter et fald til 0 livspoint den uden redningsslag.',
+          'Et mislykket redningsslag afslutter koncentrationen. Er Afslut ved 0 HP slået til, slutter koncentrationen uden redningsslag, når tokenen falder til 0 livspoint.',
           'Fordelsmenu giver en karakter fordel på automatiske redningsslag, som featen War Caster gør.',
         ],
       },
       automatic: {
         heading: 'Besværgelser kastet fra et ark',
         points: [
-          'Med Auto-markør slået til sætter en koncentrationsbesværgelse kastet fra et ark til D&D 5e 2014 (OGL) eller 2024 markøren på.',
+          'Er Auto-markør slået til, får tokenen markøren, når en koncentrationsbesværgelse kastes fra et ark til D&D 5e 2014 (OGL) eller 2024.',
           'Besværgelseskasterens tokens på den side, de ser på, får markøren; er der ingen, får tokens på en vilkårlig side den.',
           'Kun kort fra GM, en anden Mod eller en af karakterens spillere tæller. At kaste den samme besværgelse igen ændrer intet.',
           'Et kort fra D&D 2024, der kun nævner koncentration i teksten, såsom featen War Caster, kan starte koncentration, men erstatter aldrig en besværgelse.',
@@ -2279,7 +2280,7 @@ const ConcentrationMod = (() => {
         body: 'Concentration er oversat til sprogene nedenfor. Vælg et med indstillingen Sprog.',
         colCode: 'Kode',
         colName: 'Sprog',
-        colNative: 'Eget navn',
+        colNative: 'Navn på sproget',
         switch: 'Klik på en kode for at skifte til det sprog.',
       },
       credits: {
@@ -2308,13 +2309,13 @@ const ConcentrationMod = (() => {
     },
     ready: {
       body: 'Concentration {version} is klaar.',
-      hint: 'Zet “{setting}” aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+      hint: 'Wil je elke keer dat de API-sandbox start een kort klaar-bericht zien? Zet dan “{setting}” aan bij Instellingen.',
     },
     messages: {
       migrated:
         'Bijgewerkt vanaf versie 1.0. Je instellingen en de voordeellijst zijn bewaard, en je oude macro’s werken nog steeds.',
       reconciled:
-        'Bijgewerkt met de kaart: {added} concentrerende tokens gevonden, {dropped} oude vermeldingen verwijderd.',
+        'Gelijkgetrokken met de kaart: {added} concentrerende tokens gevonden, {dropped} oude vermeldingen verwijderd.',
       settingChanged: '{setting} staat nu op {value}.',
       confirmReset:
         'Alle instellingen terugzetten naar de standaardwaarden en de voordeellijst leegmaken? Concentratiemarkers op de kaart blijven staan.',
@@ -2356,7 +2357,7 @@ const ConcentrationMod = (() => {
     },
     advantage: {
       intro:
-        'Personages die op Aan staan, doen hun concentratieworpen met voordeel, zoals met de feat War Caster. Dit geldt voor automatische reddingsworpen.',
+        'Personages die op Aan staan, doen hun concentratieworpen met voordeel, zoals met de feat War Caster. Dit geldt voor automatisch gegooide reddingsworpen.',
       none: 'Er zijn geen personages in dit spel.',
     },
     buttons: {
@@ -2372,7 +2373,7 @@ const ConcentrationMod = (() => {
       concentrate: 'Concentreren op…',
       toggle: 'Aan/uit',
       journal: 'Handouts opnieuw maken',
-      deck: 'Command Deck',
+      deck: 'Commandopaneel',
       hideReady: 'Verbergen bij laden',
     },
     prompts: {
@@ -2424,7 +2425,7 @@ const ConcentrationMod = (() => {
         desc: 'Gooi de reddingsworp zodra een concentrerend token schade krijgt. Staat dit uit, dan heeft de herinnering de knoppen Gooien en Voordeel.',
       },
       show_roll_button: {
-        label: 'Gooiknoppen',
+        label: 'Worpknoppen',
         desc: 'Zet de knoppen Gooien en Voordeel in de herinnering als Worp automatisch uit staat.',
       },
       end_at_zero: {
@@ -2458,7 +2459,7 @@ const ConcentrationMod = (() => {
       advantageMenu: 'Kiezen welke personages concentratieworpen met voordeel doen.',
       toggleAdvantage: 'Voordeel voor één personage aan- of uitzetten.',
       roll: 'Een reddingsworp doen via de knop Gooien of Voordeel van een herinnering.',
-      journal: 'De handouts Help en Command Deck opnieuw maken.',
+      journal: 'De handouts Help en Commandopaneel opnieuw maken.',
       reset: 'Alle instellingen terugzetten naar de standaardwaarden.',
       help: 'Deze lijst tonen.',
       footer:
@@ -2474,7 +2475,7 @@ const ConcentrationMod = (() => {
       badSettingValue: '“{value}” is geen geldige waarde voor {key}.',
       rollExpired: 'Die knop is verlopen.',
       unknownCharacter: 'Dat personage bestaat niet meer.',
-      internal: 'Er ging iets mis. De API-console heeft de details.',
+      internal: 'Er ging iets mis. De details staan in de API-console.',
     },
     hints: {
       noSelection: 'Selecteer het token van de spreukwerper en voer het commando opnieuw uit.',
@@ -2487,7 +2488,7 @@ const ConcentrationMod = (() => {
         'De statusmarker “{marker}” is geen marker van dit spel. Kies een andere bij de instellingen.',
     },
     deck: {
-      subtitle: 'Command Deck',
+      subtitle: 'Commandopaneel',
       selected: 'Geselecteerde tokens',
       selectedDesc: 'Selecteer eerst het token van de spreukwerper.',
       table: 'Aan tafel',
@@ -2501,7 +2502,7 @@ const ConcentrationMod = (() => {
       subtitle: 'Concentratiemarkers, herinneringen en reddingsworpen voor D&D 5e',
       overview: {
         heading: 'Overzicht',
-        body: 'Concentration houdt bij wie zich op welke spreuk concentreert. Het zet een marker op het token van de spreukwerper, gooit een Constitutie-reddingsworp (of vraagt erom) als dat token schade krijgt, en laat de tafel weten wanneer de concentratie eindigt.',
+        body: 'Concentration houdt bij wie zich op welke spreuk concentreert. Het zet een marker op het token van de spreukwerper, gooit een Constitutie-reddingsworp (of vraagt erom) als dat token schade krijgt, en laat de groep weten wanneer de concentratie eindigt.',
       },
       quickStart: {
         heading: 'Snel aan de slag',
@@ -2515,8 +2516,8 @@ const ConcentrationMod = (() => {
       concentrating: {
         heading: 'Concentreren',
         points: [
-          'Een andere spreuk noemen verplaatst de concentratie naar die spreuk, net als het casten van een nieuwe concentratiespreuk.',
-          'De marker met de hand op een token zetten start concentratie zonder spreuk; de marker weghalen of het token verwijderen stopt die.',
+          'Noem je een andere spreuk, dan gaat de concentratie naar die spreuk over, net als wanneer je een nieuwe concentratiespreuk cast.',
+          'Zet je de marker met de hand op een token, dan begint de concentratie zonder spreuk; haal je de marker weg of verwijder je het token, dan stopt ze.',
           'Een nieuw gekoppeld token van een concentrerend personage krijgt de marker, en een geplakt token met de marker wordt gevolgd.',
           'Tokens van één personage met een gekoppelde hitpointbalk delen de concentratie. Niet-gekoppelde tokens, zoals een groep goblins van één sheet, concentreren zich elk apart.',
           'Iedereen ziet een bericht als de concentratie begint, wisselt of eindigt, tenzij Herinnering naar iets anders zegt.',
@@ -2525,10 +2526,10 @@ const ConcentrationMod = (() => {
       saves: {
         heading: 'Concentratieworpen',
         points: [
-          'De DC is 10 of de helft van de opgelopen schade, wat het hoogst is, tot maximaal DC 30.',
+          'De DC is 10 of de helft van de opgelopen schade, welke van de twee hoger is, tot maximaal DC 30.',
           'De modifier komt uit het Bonusattribuut op de sheet van het personage; een ontbrekende waarde telt als 0.',
           'Worp automatisch gooit meteen. Staat dit uit, dan heeft de herinnering de knoppen Gooien en Voordeel voor de speler of de SL.',
-          'Een mislukte reddingsworp stopt de concentratie. Met Stoppen bij 0 HP aan stopt die zonder reddingsworp bij 0 hitpoints.',
+          'Een mislukte reddingsworp stopt de concentratie. Staat Stoppen bij 0 HP aan, dan stopt de concentratie zonder reddingsworp zodra het token op 0 hitpoints komt.',
           'Het Voordeelmenu geeft een personage voordeel op automatische reddingsworpen, zoals de feat War Caster doet.',
         ],
       },
@@ -2585,7 +2586,7 @@ const ConcentrationMod = (() => {
         body: 'Concentration is vertaald in de talen hieronder. Kies er een met de instelling Taal.',
         colCode: 'Code',
         colName: 'Taal',
-        colNative: 'Eigen naam',
+        colNative: 'Naam in eigen taal',
         switch: 'Klik op een code om naar die taal over te schakelen.',
       },
       credits: {
@@ -2905,12 +2906,12 @@ const ConcentrationMod = (() => {
     titles: {
       menu: 'Keskittymisen asetukset',
       help: 'Keskittymisen komennot',
-      status: 'Kuka keskittyy',
+      status: 'Kuka keskittyy?',
       advantage: 'Etu keskittymisen pelastusheittoihin',
-      reset: 'Concentrationin nollaus',
+      reset: 'Keskittymisen nollaus',
       concentration: 'Keskittyminen',
       save: 'Keskittymisen pelastusheitto',
-      check: 'Keskittymisen tarkistus',
+      check: 'Keskittymisheitto',
     },
     welcome: {
       body: 'Concentration {version} on valmis. Aloita valitsemalla loitsijan nappula ja kirjoittamalla {command} ja minkä tahansa loitsun nimi. Asetukset löytyvät valikosta.',
@@ -2949,7 +2950,7 @@ const ConcentrationMod = (() => {
       dc: 'DC',
       dcValue: 'DC {dc}',
       modifier: 'Muunnin',
-      roll: 'Heitä',
+      roll: 'Heitto',
       advantageRoll: '{first} ja {second} (etu)',
       success: 'Onnistui',
       failure: 'Epäonnistui',
@@ -2965,7 +2966,7 @@ const ConcentrationMod = (() => {
     },
     advantage: {
       intro:
-        'Hahmot, joilla on Päällä, heittävät keskittymisen pelastusheitot edulla, kuten Sotaloitsija-erikoiskyvyllä. Tämä koskee automaattisia pelastusheittoja.',
+        'Hahmot, joiden asetus on Päällä, heittävät keskittymisen pelastusheitot edulla, kuten Sotaloitsija-erikoiskyvyllä. Tämä koskee automaattisesti heitettäviä pelastusheittoja.',
       none: 'Tässä pelissä ei ole hahmoja.',
     },
     buttons: {
@@ -3030,11 +3031,11 @@ const ConcentrationMod = (() => {
       },
       auto_roll_save: {
         label: 'Automaattinen pelastusheitto',
-        desc: 'Heittää pelastusheiton heti, kun keskittyvä nappula ottaa vahinkoa. Kun asetus on pois, muistutuksessa on Heitä- ja Etu-painikkeet.',
+        desc: 'Heittää pelastusheiton heti, kun keskittyvä nappula ottaa vahinkoa. Kun asetus on pois päältä, muistutuksessa on Heitä- ja Etu-painikkeet.',
       },
       show_roll_button: {
         label: 'Heitä-painike',
-        desc: 'Lisää muistutukseen Heitä- ja Etu-painikkeet, kun Automaattinen pelastusheitto -asetus on pois.',
+        desc: 'Lisää muistutukseen Heitä- ja Etu-painikkeet, kun Automaattinen pelastusheitto -asetus on pois päältä.',
       },
       end_at_zero: {
         label: 'Lopeta 0 HP:ssa',
@@ -3064,12 +3065,13 @@ const ConcentrationMod = (() => {
       end: 'Lopettaa valittujen nappuloiden keskittymisen.',
       status: 'Luettelee keskittyvät Lopeta-painikkeineen.',
       config: 'Muuttaa asetusta, esimerkiksi config auto_roll_save|false.',
-      advantageMenu: 'Valitse, mitkä hahmot heittävät keskittymisen pelastusheitot edulla.',
+      advantageMenu:
+        'Avaa valikon, josta valitaan, mitkä hahmot heittävät keskittymisen pelastusheitot edulla.',
       toggleAdvantage: 'Kytkee edun päälle tai pois yhdeltä hahmolta.',
       roll: 'Heittää pelastusheiton muistutuksen Heitä- tai Etu-painikkeesta.',
       journal: 'Luo Ohje- ja Komentotaulu-monisteet uudelleen.',
       reset: 'Palauttaa kaikki asetukset oletuksiin.',
-      help: 'Näytä tämä luettelo.',
+      help: 'Näyttää tämän luettelon.',
       footer: 'Täydelliset ohjeet ovat monisteessa ”{help}”; painikkeet ovat monisteessa ”{deck}”.',
       playerFooter: 'Valitse ensin nappulasi.',
     },
@@ -3098,7 +3100,7 @@ const ConcentrationMod = (() => {
       subtitle: 'Komentotaulu',
       selected: 'Valitut nappulat',
       selectedDesc: 'Valitse ensin loitsijan nappula.',
-      table: 'Pöytä',
+      table: 'Pöydän ääressä',
       tableDesc: 'Katso, kuka keskittyy ja kenellä on etu pelastusheittoihin.',
       tools: 'Työkalut',
       toolsDesc: 'Asetukset, komentoluettelo ja monisteet.',
@@ -3109,7 +3111,7 @@ const ConcentrationMod = (() => {
       subtitle: 'Keskittymismerkit, muistutukset ja pelastusheitot D&D 5e:hen',
       overview: {
         heading: 'Yleiskatsaus',
-        body: 'Concentration pitää kirjaa siitä, kuka keskittyy mihinkin loitsuun. Se lisää merkin loitsijan nappulaan, heittää (tai pyytää) Kestävyyden pelastusheiton, kun nappula ottaa vahinkoa, ja kertoo pöydälle, kun keskittyminen päättyy.',
+        body: 'Concentration pitää kirjaa siitä, kuka keskittyy mihinkin loitsuun. Se lisää merkin loitsijan nappulaan, heittää (tai pyytää) Kestävyyden pelastusheiton, kun nappula ottaa vahinkoa, ja kertoo ryhmälle, kun keskittyminen päättyy.',
       },
       quickStart: {
         heading: 'Pikaopas',
@@ -3123,8 +3125,8 @@ const ConcentrationMod = (() => {
       concentrating: {
         heading: 'Keskittyminen',
         points: [
-          'Toisen loitsun nimeäminen siirtää keskittymisen siihen, aivan kuin uuden keskittymisloitsun loitsiminen.',
-          'Merkin lisääminen nappulaan käsin aloittaa keskittymisen ilman loitsua; merkin poistaminen tai nappulan poistaminen lopettaa sen.',
+          'Jos annat toisen loitsun nimen, keskittyminen siirtyy siihen, aivan kuin loitsisit uuden keskittymisloitsun.',
+          'Jos lisäät merkin nappulaan käsin, keskittyminen alkaa ilman loitsua; jos poistat merkin tai koko nappulan, keskittyminen päättyy.',
           'Keskittyvän hahmon uusi linkitetty nappula saa merkin, ja liitetty nappula, jossa merkki on, otetaan seurantaan.',
           'Saman hahmon nappulat, joilla on linkitetty osumapistepalkki, jakavat keskittymisen. Linkittämättömät nappulat, kuten saman lomakkeen goblinlauma, keskittyvät kukin erikseen.',
           'Kaikki näkevät viestin, kun keskittyminen alkaa, vaihtuu tai päättyy, ellei Muistutuksen vastaanottaja -asetus määrää toisin.',
@@ -3135,15 +3137,15 @@ const ConcentrationMod = (() => {
         points: [
           'DC on 10 tai puolet saadusta vahingosta, kumpi on suurempi, enintään DC 30.',
           'Muunnin tulee hahmolomakkeelta Bonusattribuutti-asetuksen nimeämästä attribuutista; puuttuva arvo lasketaan nollaksi.',
-          'Automaattinen pelastusheitto heittää heti. Kun se on pois, muistutuksessa on Heitä- ja Etu-painikkeet pelaajalle tai pelinjohtajalle.',
-          'Epäonnistunut pelastusheitto lopettaa keskittymisen. Kun Lopeta 0 HP:ssa on päällä, putoaminen 0 osumapisteeseen lopettaa sen ilman pelastusheittoa.',
-          'Etuvalikko antaa hahmolle edun automaattisiin pelastusheittoihin, kuten Sotaloitsija (War Caster) -erikoiskyky.',
+          'Automaattinen pelastusheitto heittää heti. Kun se on pois päältä, muistutuksessa on Heitä- ja Etu-painikkeet pelaajalle tai pelinjohtajalle.',
+          'Epäonnistunut pelastusheitto lopettaa keskittymisen. Kun Lopeta 0 HP:ssa on päällä, keskittyminen päättyy ilman pelastusheittoa, jos nappula putoaa 0 osumapisteeseen.',
+          'Etuvalikko antaa hahmolle edun automaattisiin pelastusheittoihin, kuten Sotaloitsija-erikoiskyky.',
         ],
       },
       automatic: {
         heading: 'Lomakkeelta loitsitut loitsut',
         points: [
-          'Kun Autom. keskittymismerkki on päällä, keskittymisloitsun loitsiminen D&D 5e 2014 (OGL)- tai 2024-lomakkeelta lisää merkin.',
+          'Kun Autom. keskittymismerkki on päällä, nappula saa merkin, kun keskittymisloitsu loitsitaan D&D 5e 2014 (OGL)- tai 2024-lomakkeelta.',
           'Merkitään loitsijan nappulat sivulla, jota hahmon pelaajat katsovat; jos siellä ei ole yhtään, merkitään nappulat millä tahansa sivulla.',
           'Vain pelinjohtajan, toisen Modin tai hahmon pelaajan kortit lasketaan. Saman loitsun loitsiminen uudelleen ei muuta mitään.',
           'D&D 2024 -kortti, joka vain mainitsee keskittymisen tekstissään, kuten Sotaloitsija-erikoiskyky, voi aloittaa keskittymisen mutta ei koskaan korvaa loitsua.',
@@ -3228,7 +3230,7 @@ const ConcentrationMod = (() => {
       migrated:
         'Mise à niveau depuis la version 1.0 effectuée. Vos réglages et votre liste d’avantages ont été conservés, et vos anciennes macros fonctionnent toujours.',
       reconciled:
-        'Synchronisé avec la carte : jetons concentrés trouvés : {added} ; anciennes entrées supprimées : {dropped}.',
+        'Synchronisé avec la carte : jetons en concentration trouvés : {added} ; anciennes entrées supprimées : {dropped}.',
       settingChanged: '{setting} vaut désormais {value}.',
       confirmReset:
         'Remettre tous les réglages par défaut et vider la liste d’avantages ? Les marqueurs de concentration présents sur la carte restent en place.',
@@ -3271,7 +3273,7 @@ const ConcentrationMod = (() => {
     },
     advantage: {
       intro:
-        'Les personnages réglés sur Activé font leurs jets de sauvegarde de concentration avec avantage, comme avec le don Mage de guerre. Cela s’applique aux jets automatiques.',
+        'Les personnages réglés sur Activé effectuent leurs jets de sauvegarde de concentration avec avantage, comme avec le don Mage de guerre. Cela vaut pour les jets automatiques.',
       none: 'Il n’y a aucun personnage dans cette partie.',
     },
     buttons: {
@@ -3287,7 +3289,7 @@ const ConcentrationMod = (() => {
       concentrate: 'Se concentrer sur…',
       toggle: 'Basculer',
       journal: 'Recréer les documents',
-      deck: 'Command Deck',
+      deck: 'Tableau de commandes',
       hideReady: 'Masquer au chargement',
     },
     prompts: {
@@ -3336,7 +3338,7 @@ const ConcentrationMod = (() => {
       },
       auto_roll_save: {
         label: 'Jet de sauvegarde auto.',
-        desc: 'Lance le jet de sauvegarde dès qu’un jeton concentré subit des dégâts. Sinon, le rappel propose les boutons Lancer et Avantage.',
+        desc: 'Lance le jet de sauvegarde dès qu’un jeton en concentration subit des dégâts. Sinon, le rappel propose les boutons Lancer et Avantage.',
       },
       show_roll_button: {
         label: 'Bouton de jet',
@@ -3371,10 +3373,10 @@ const ConcentrationMod = (() => {
       status: 'Liste ceux qui se concentrent, avec des boutons Fin.',
       config: 'Modifie un réglage, par exemple config auto_roll_save|false.',
       advantageMenu:
-        'Choisit les personnages qui font leurs jets de sauvegarde de concentration avec avantage.',
+        'Choisit les personnages qui effectuent leurs jets de sauvegarde de concentration avec avantage.',
       toggleAdvantage: 'Active ou désactive l’avantage pour un personnage.',
       roll: 'Lance un jet de sauvegarde depuis le bouton Lancer ou Avantage d’un rappel.',
-      journal: 'Recrée les documents Aide et Command Deck.',
+      journal: 'Recrée les documents d’aide et le tableau de commandes.',
       reset: 'Remet tous les réglages par défaut.',
       help: 'Affiche cette liste.',
       footer:
@@ -3385,7 +3387,7 @@ const ConcentrationMod = (() => {
       noSelection: 'Sélectionnez d’abord un jeton.',
       notYours: 'Vous ne pouvez modifier la concentration que des jetons que vous contrôlez.',
       gmOnly: 'Seul le MJ peut utiliser cette commande.',
-      notConcentrating: 'Ce jeton n’est pas concentré.',
+      notConcentrating: 'Ce jeton n’est pas en concentration.',
       unknownSetting: 'Il n’existe aucun réglage nommé « {key} ».',
       badSettingValue: '« {value} » n’est pas une valeur valide pour {key}.',
       rollExpired: 'Ce bouton a expiré.',
@@ -3403,7 +3405,7 @@ const ConcentrationMod = (() => {
         'Le marqueur d’état « {marker} » ne fait pas partie des marqueurs de cette partie. Choisissez-en un autre dans les réglages.',
     },
     deck: {
-      subtitle: 'Command Deck',
+      subtitle: 'Tableau de commandes',
       selected: 'Jetons sélectionnés',
       selectedDesc: 'Sélectionnez d’abord le jeton du lanceur de sorts.',
       table: 'La table',
@@ -3417,13 +3419,13 @@ const ConcentrationMod = (() => {
       subtitle: 'Marqueurs, rappels et jets de sauvegarde de concentration pour D&D 5e',
       overview: {
         heading: 'Présentation',
-        body: 'Concentration suit qui se concentre sur quel sort. Il place un marqueur sur le jeton du lanceur de sorts, lance (ou demande) un jet de sauvegarde de Constitution quand ce jeton subit des dégâts, et prévient la table quand la concentration prend fin.',
+        body: 'Concentration indique qui se concentre sur quel sort. Il place un marqueur sur le jeton du lanceur de sorts, lance (ou demande) un jet de sauvegarde de Constitution quand ce jeton subit des dégâts, et prévient la table quand la concentration prend fin.',
       },
       quickStart: {
         heading: 'Démarrage rapide',
         steps: [
-          'Sélectionnez le jeton du lanceur de sorts et tapez !concentration suivi du sort, par exemple !concentration Bless.',
-          'Modifiez les points de vie du jeton dans la bulle de sa barre. Un jet de sauvegarde est lancé contre un DD de 10, ou de la moitié des dégâts si c’est plus élevé.',
+          'Sélectionnez le jeton du lanceur de sorts et tapez !concentration suivi du sort, par exemple !concentration Bénédiction.',
+          'Modifiez les points de vie du jeton dans la bulle de sa barre. Un jet de sauvegarde est lancé contre un DD de 10, ou de la moitié des dégâts si ce nombre est plus élevé.',
           'Relancez la même commande, ou retirez le marqueur, pour mettre fin à la concentration.',
           'Tapez !concentration sans rien sélectionner pour ouvrir les réglages.',
         ],
@@ -3433,7 +3435,7 @@ const ConcentrationMod = (() => {
         points: [
           'Nommer un autre sort y transfère la concentration, comme le fait le lancement d’un nouveau sort de concentration.',
           'Poser le marqueur à la main sur un jeton démarre une concentration sans sort ; le retirer, ou supprimer le jeton, y met fin.',
-          'Un nouveau jeton lié d’un personnage concentré reçoit le marqueur, et un jeton collé qui porte le marqueur est suivi.',
+          'Un nouveau jeton lié d’un personnage en concentration reçoit le marqueur, et un jeton collé qui porte le marqueur est suivi.',
           'Les jetons d’un même personnage dont la barre de points de vie est liée partagent la concentration. Les jetons non liés, comme une bande de gobelins issue d’une seule fiche, se concentrent chacun de leur côté.',
           'Tout le monde voit un message quand la concentration commence, change ou prend fin, sauf si Envoyer le rappel à en décide autrement.',
         ],
@@ -3441,9 +3443,9 @@ const ConcentrationMod = (() => {
       saves: {
         heading: 'Jets de sauvegarde de concentration',
         points: [
-          'Le DD est de 10 ou de la moitié des dégâts subis, la valeur la plus élevée étant retenue, jusqu’à DD 30.',
+          'Le DD est égal à 10 ou à la moitié des dégâts subis, selon la valeur la plus élevée, avec un maximum de 30.',
           'Le modificateur vient de l’Attribut de bonus de la fiche du personnage ; une valeur absente compte pour 0.',
-          'Jet de sauvegarde auto. lance le jet immédiatement. Désactivé, le rappel propose les boutons Lancer et Avantage au joueur ou au MJ.',
+          'Jet de sauvegarde auto. lance le jet immédiatement. S’il est désactivé, le rappel propose les boutons Lancer et Avantage au joueur ou au MJ.',
           'Un jet de sauvegarde raté met fin à la concentration. Avec Fin à 0 PV activé, tomber à 0 point de vie y met fin sans jet de sauvegarde.',
           'Le Menu Avantage donne à un personnage l’avantage aux jets de sauvegarde automatiques, comme le don Mage de guerre (War Caster).',
         ],
@@ -3505,7 +3507,7 @@ const ConcentrationMod = (() => {
         switch: 'Cliquez sur un code pour passer à cette langue.',
       },
       credits: {
-        heading: 'Remerciements',
+        heading: 'Crédits',
         original: 'Mod d’origine par',
         maintainer: 'Maintenu par',
         support: 'Signalez bugs et idées sur le forum Mod de Roll20 ou sur GitHub.',
@@ -3580,7 +3582,7 @@ const ConcentrationMod = (() => {
     },
     advantage: {
       intro:
-        'Charaktere auf „An“ legen ihre Rettungswürfe für Konzentration mit Vorteil ab, wie mit dem Talent Kriegszauberer. Das gilt für automatische Rettungswürfe.',
+        'Charaktere, die auf „An“ stehen, legen ihre Rettungswürfe für Konzentration mit Vorteil ab, wie mit dem Talent Kriegszauberer. Das gilt für automatisch gewürfelte Rettungswürfe.',
       none: 'In diesem Spiel gibt es keine Charaktere.',
     },
     buttons: {
@@ -3596,7 +3598,7 @@ const ConcentrationMod = (() => {
       concentrate: 'Konzentrieren auf…',
       toggle: 'Umschalten',
       journal: 'Handouts neu erstellen',
-      deck: 'Command Deck',
+      deck: 'Befehlsdeck',
       hideReady: 'Beim Laden ausblenden',
     },
     prompts: {
@@ -3628,7 +3630,7 @@ const ConcentrationMod = (() => {
       },
       statusmarker: {
         label: 'Statusmarker',
-        desc: 'Der Marker auf dem Spielstein, der Konzentration anzeigt. Eigene Token-Marker sind möglich.',
+        desc: 'Der Marker auf dem Spielstein, der Konzentration anzeigt. Eigene Statusmarker sind möglich.',
       },
       bar: {
         label: 'TP-Leiste',
@@ -3648,7 +3650,7 @@ const ConcentrationMod = (() => {
         desc: 'Den Rettungswurf würfeln, sobald ein konzentrierender Spielstein Schaden nimmt. Wenn aus, hat die Erinnerung die Schaltflächen „Würfeln“ und „Vorteil“.',
       },
       show_roll_button: {
-        label: 'Würfeln-Schaltflächen',
+        label: 'Wurf-Schaltflächen',
         desc: 'Die Schaltflächen „Würfeln“ und „Vorteil“ zur Erinnerung hinzufügen, wenn „Auto-Rettungswurf“ aus ist.',
       },
       end_at_zero: {
@@ -3675,7 +3677,7 @@ const ConcentrationMod = (() => {
     help: {
       menu: 'Ohne Auswahl (SL): die Einstellungen öffnen. Mit ausgewählten Spielsteinen: die Konzentration beginnen oder beenden.',
       toggle:
-        'Mit den ausgewählten Spielsteinen die Konzentration auf einen Zauber beginnen. Ein anderer Zauber wechselt, derselbe Befehl noch einmal beendet sie.',
+        'Mit den ausgewählten Spielsteinen die Konzentration auf einen Zauber beginnen. Nenne einen anderen Zauber, um zu wechseln; derselbe Befehl noch einmal beendet sie.',
       end: 'Die Konzentration der ausgewählten Spielsteine beenden.',
       status: 'Auflisten, wer sich konzentriert, mit Schaltflächen „Beenden“.',
       config: 'Eine Einstellung ändern, zum Beispiel config auto_roll_save|false.',
@@ -3683,7 +3685,7 @@ const ConcentrationMod = (() => {
         'Wählen, welche Charaktere Rettungswürfe für Konzentration mit Vorteil ablegen.',
       toggleAdvantage: 'Vorteil für einen Charakter an- oder ausschalten.',
       roll: 'Einen Rettungswurf über die Schaltfläche „Würfeln“ oder „Vorteil“ einer Erinnerung würfeln.',
-      journal: 'Die Handouts Hilfe und Command Deck neu erstellen.',
+      journal: 'Die Handouts „Hilfe“ und „Befehlsdeck“ neu erstellen.',
       reset: 'Alle Einstellungen auf die Standardwerte zurücksetzen.',
       help: 'Diese Liste zeigen.',
       footer:
@@ -3713,7 +3715,7 @@ const ConcentrationMod = (() => {
         'Der Statusmarker „{marker}“ gehört nicht zu den Markern dieses Spiels. Wähle in den Einstellungen einen anderen.',
     },
     deck: {
-      subtitle: 'Command Deck',
+      subtitle: 'Befehlsdeck',
       selected: 'Ausgewählte Spielsteine',
       selectedDesc: 'Wähle zuerst den Spielstein des Zauberwirkers aus.',
       table: 'Am Spieltisch',
@@ -3727,7 +3729,7 @@ const ConcentrationMod = (() => {
       subtitle: 'Konzentrationsmarker, Erinnerungen und Rettungswürfe für D&D 5e',
       overview: {
         heading: 'Überblick',
-        body: 'Concentration hält fest, wer sich auf welchen Zauber konzentriert. Es setzt einen Marker auf den Spielstein des Zauberwirkers, würfelt einen Rettungswurf auf Konstitution (oder fordert ihn an), wenn dieser Spielstein Schaden nimmt, und sagt dem Tisch Bescheid, wenn die Konzentration endet.',
+        body: 'Concentration hält fest, wer sich auf welchen Zauber konzentriert. Es setzt einen Marker auf den Spielstein des Zauberwirkers, würfelt einen Rettungswurf auf Konstitution (oder fordert ihn an), wenn dieser Spielstein Schaden nimmt, und gibt der Runde Bescheid, wenn die Konzentration endet.',
       },
       quickStart: {
         heading: 'Schnellstart',
@@ -3741,7 +3743,7 @@ const ConcentrationMod = (() => {
       concentrating: {
         heading: 'Konzentration halten',
         points: [
-          'Ein anderer Zauber verlegt die Konzentration auf ihn, so wie das Wirken eines neuen Konzentrationszaubers.',
+          'Wer einen anderen Zauber nennt, wechselt die Konzentration auf diesen, genau wie beim Wirken eines neuen Konzentrationszaubers.',
           'Wer den Marker von Hand auf einen Spielstein setzt, beginnt die Konzentration ohne Zauber; den Marker zu entfernen oder den Spielstein zu löschen, beendet sie.',
           'Ein neuer verknüpfter Spielstein eines konzentrierenden Charakters bekommt den Marker, und ein eingefügter Spielstein mit Marker wird mitverfolgt.',
           'Spielsteine eines Charakters mit verknüpfter Trefferpunkteleiste teilen sich die Konzentration. Nicht verknüpfte Spielsteine, etwa eine Horde Goblins von einem Bogen, konzentrieren sich jeder für sich.',
@@ -3755,7 +3757,7 @@ const ConcentrationMod = (() => {
           'Der Modifikator kommt aus dem „Bonusattribut“ auf dem Bogen des Charakters; ein fehlender Wert zählt als 0.',
           '„Auto-Rettungswurf“ würfelt sofort. Ist er aus, hat die Erinnerung die Schaltflächen „Würfeln“ und „Vorteil“ für den Spieler oder die SL.',
           'Ein misslungener Rettungswurf beendet die Konzentration. Mit „Ende bei 0 TP“ an endet sie bei 0 Trefferpunkten ohne Rettungswurf.',
-          'Das „Vorteilsmenü“ gibt einem Charakter Vorteil auf automatische Rettungswürfe, wie es das Talent Kriegszauberer (War Caster) tut.',
+          'Das „Vorteilsmenü“ gibt einem Charakter Vorteil auf automatische Rettungswürfe, wie es das Talent Kriegszauberer tut.',
         ],
       },
       automatic: {
@@ -3811,14 +3813,14 @@ const ConcentrationMod = (() => {
         body: 'Concentration ist in die folgenden Sprachen übersetzt. Wähle eine mit der Einstellung „Sprache“.',
         colCode: 'Code',
         colName: 'Sprache',
-        colNative: 'Eigener Name',
+        colNative: 'Eigenbezeichnung',
         switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
       },
       credits: {
         heading: 'Mitwirkende',
         original: 'Original-Mod von',
         maintainer: 'Gepflegt von',
-        support: 'Melde Fehler und Ideen im Roll20-Mod-Forum oder auf GitHub.',
+        support: 'Melde Fehler und Vorschläge im Roll20-Mod-Forum oder auf GitHub.',
       },
       footer: 'Schaltflächen für jede Aktion stehen im Handout „{deck}“.',
     },
@@ -3826,8 +3828,8 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$d = {
     titles: {
-      menu: 'Ρυθμίσεις συγκέντρωσης',
-      help: 'Εντολές συγκέντρωσης',
+      menu: 'Ρυθμίσεις του Concentration',
+      help: 'Εντολές του Concentration',
       status: 'Ποιος έχει συγκέντρωση',
       advantage: 'Πλεονέκτημα στις σωτήριες ρίψεις συγκέντρωσης',
       reset: 'Επαναφορά του Concentration',
@@ -3836,7 +3838,7 @@ const ConcentrationMod = (() => {
       check: 'Έλεγχος συγκέντρωσης',
     },
     welcome: {
-      body: 'Το Concentration {version} είναι έτοιμο. Για να ξεκινήσετε, επιλέξτε το πιόνι ενός ξορκιστή και πληκτρολογήστε {command} με το όνομα οποιουδήποτε ξορκιού. Οι ρυθμίσεις βρίσκονται στο μενού.',
+      body: 'Το Concentration {version} είναι έτοιμο. Για να ξεκινήσετε, επιλέξτε το πιόνι ενός χαρακτήρα που ρίχνει ξόρκια και πληκτρολογήστε {command} με το όνομα οποιουδήποτε ξορκιού. Οι ρυθμίσεις βρίσκονται στο μενού.',
     },
     ready: {
       body: 'Το Concentration {version} είναι έτοιμο.',
@@ -3941,7 +3943,7 @@ const ConcentrationMod = (() => {
       },
       bar: {
         label: 'Μπάρα HP',
-        desc: 'Η μπάρα του πιονιού με τους πόντους ζωής. Ζημιά σε αυτήν απαιτεί σωτήρια ρίψη συγκέντρωσης.',
+        desc: 'Η μπάρα του πιονιού με τους πόντους ζωής. Η ζημιά σε αυτήν προκαλεί σωτήρια ρίψη συγκέντρωσης.',
       },
       send_reminder_to: {
         label: 'Αποστολή υπενθύμισης σε',
@@ -3984,7 +3986,7 @@ const ConcentrationMod = (() => {
     help: {
       menu: 'Χωρίς επιλογή (GM): ανοίγει τις ρυθμίσεις. Με επιλεγμένα πιόνια: ξεκινά ή τερματίζει τη συγκέντρωση.',
       toggle:
-        'Ξεκινά συγκέντρωση σε ένα ξόρκι για τα επιλεγμένα πιόνια. Δώστε άλλο ξόρκι για αλλαγή· εκτελέστε την ξανά για τερματισμό.',
+        'Ξεκινά συγκέντρωση σε ένα ξόρκι για τα επιλεγμένα πιόνια. Δώστε άλλο ξόρκι για αλλαγή· εκτελέστε ξανά την εντολή για τερματισμό.',
       end: 'Τερματίζει τη συγκέντρωση των επιλεγμένων πιονιών.',
       status: 'Δείχνει ποιος έχει συγκέντρωση, με κουμπιά Τέλος.',
       config: 'Αλλάζει μια ρύθμιση, για παράδειγμα config auto_roll_save|false.',
@@ -3992,7 +3994,7 @@ const ConcentrationMod = (() => {
         'Επιλέξτε ποιοι χαρακτήρες ρίχνουν τις σωτήριες ρίψεις συγκέντρωσης με πλεονέκτημα.',
       toggleAdvantage: 'Ενεργοποιεί ή απενεργοποιεί το πλεονέκτημα για έναν χαρακτήρα.',
       roll: 'Ρίχνει σωτήρια ρίψη από το κουμπί Ρίψη ή Πλεονέκτημα μιας υπενθύμισης.',
-      journal: 'Δημιουργεί ξανά τα φυλλάδια Βοήθειας και Πίνακα εντολών.',
+      journal: 'Δημιουργεί ξανά τα φυλλάδια βοήθειας και πίνακα εντολών.',
       reset: 'Επαναφέρει κάθε ρύθμιση στην προεπιλογή της.',
       help: 'Εμφανίζει αυτή τη λίστα.',
       footer:
@@ -4011,7 +4013,8 @@ const ConcentrationMod = (() => {
       internal: 'Κάτι πήγε στραβά. Οι λεπτομέρειες βρίσκονται στην κονσόλα του API.',
     },
     hints: {
-      noSelection: 'Επιλέξτε το πιόνι του ξορκιστή και εκτελέστε ξανά την εντολή.',
+      noSelection:
+        'Επιλέξτε το πιόνι του χαρακτήρα που ρίχνει το ξόρκι και εκτελέστε ξανά την εντολή.',
       rollExpired:
         'Τα κουμπιά λειτουργούν μία φορά και για 10 λεπτά. Προκαλέστε ξανά ζημιά στο πιόνι για νέο κουμπί.',
       unknownSetting:
@@ -4024,12 +4027,12 @@ const ConcentrationMod = (() => {
     deck: {
       subtitle: 'Πίνακας εντολών',
       selected: 'Επιλεγμένα πιόνια',
-      selectedDesc: 'Επιλέξτε πρώτα το πιόνι του ξορκιστή.',
+      selectedDesc: 'Επιλέξτε πρώτα το πιόνι του χαρακτήρα που ρίχνει το ξόρκι.',
       table: 'Το τραπέζι',
       tableDesc:
         'Δείτε ποιος έχει συγκέντρωση και ποιος έχει πλεονέκτημα στις σωτήριες ρίψεις του.',
       tools: 'Εργαλεία',
-      toolsDesc: 'Ρυθμίσεις, η λίστα εντολών και τα φυλλάδια.',
+      toolsDesc: 'Οι ρυθμίσεις, η λίστα εντολών και τα φυλλάδια.',
       footer: 'Πλήρεις οδηγίες υπάρχουν στο φυλλάδιο «{help}».',
     },
     handout: {
@@ -4037,12 +4040,12 @@ const ConcentrationMod = (() => {
       subtitle: 'Δείκτες, υπενθυμίσεις και σωτήριες ρίψεις συγκέντρωσης για το D&D 5e',
       overview: {
         heading: 'Επισκόπηση',
-        body: 'Το Concentration καταγράφει ποιος συγκεντρώνεται σε ποιο ξόρκι. Βάζει έναν δείκτη στο πιόνι του ξορκιστή, ρίχνει (ή ζητά) σωτήρια ρίψη Σύστασης όταν το πιόνι δέχεται ζημιά, και ενημερώνει το τραπέζι όταν τελειώνει η συγκέντρωση.',
+        body: 'Το Concentration καταγράφει ποιος συγκεντρώνεται σε ποιο ξόρκι. Βάζει έναν δείκτη στο πιόνι του χαρακτήρα που ρίχνει το ξόρκι, ρίχνει (ή ζητά) σωτήρια ρίψη Σύστασης όταν το πιόνι δέχεται ζημιά, και ενημερώνει το τραπέζι όταν τελειώνει η συγκέντρωση.',
       },
       quickStart: {
         heading: 'Γρήγορη εκκίνηση',
         steps: [
-          'Επιλέξτε το πιόνι του ξορκιστή και πληκτρολογήστε !concentration και μετά το ξόρκι, για παράδειγμα !concentration Bless.',
+          'Επιλέξτε το πιόνι του χαρακτήρα που ρίχνει το ξόρκι και πληκτρολογήστε !concentration και μετά το ξόρκι, για παράδειγμα !concentration Ευλογία.',
           'Αλλάξτε τους πόντους ζωής του πιονιού στο συννεφάκι της μπάρας του. Γίνεται σωτήρια ρίψη με DC 10 ή το μισό της ζημιάς, αν αυτό είναι μεγαλύτερο.',
           'Εκτελέστε ξανά την ίδια εντολή ή αφαιρέστε τον δείκτη για να τερματίσετε τη συγκέντρωση.',
           'Πληκτρολογήστε !concentration χωρίς επιλεγμένο πιόνι για να ανοίξετε τις ρυθμίσεις.',
@@ -4072,7 +4075,7 @@ const ConcentrationMod = (() => {
         heading: 'Ξόρκια από το φύλλο',
         points: [
           'Με το Αυτόματος δείκτης συγκ. σε Ναι, όταν ρίχνεται ξόρκι συγκέντρωσης από φύλλο D&D 5e 2014 (OGL) ή 2024, προστίθεται ο δείκτης.',
-          'Σημαδεύονται τα πιόνια του ξορκιστή στη σελίδα που βλέπουν οι παίκτες του· αν δεν υπάρχουν εκεί, σημαδεύονται τα πιόνια του σε οποιαδήποτε σελίδα.',
+          'Σημαδεύονται τα πιόνια του χαρακτήρα στη σελίδα που βλέπουν οι παίκτες του· αν δεν υπάρχουν εκεί, σημαδεύονται τα πιόνια του σε οποιαδήποτε σελίδα.',
           'Μετρούν μόνο κάρτες από τον GM, από άλλο Mod ή από κάποιον παίκτη του χαρακτήρα. Αν ριχτεί ξανά το ίδιο ξόρκι, δεν αλλάζει τίποτα.',
           'Μια κάρτα D&D 2024 που απλώς αναφέρει τη συγκέντρωση στο κείμενό της, όπως το προσόν Πολεμικός Μάγος, μπορεί να ξεκινήσει συγκέντρωση αλλά δεν αντικαθιστά ποτέ ένα ξόρκι.',
           'Τα φύλλα D&D 2024 μπορεί να χρειάζονται τον διακομιστή Experimental API. Ενεργοποιήστε τη Λειτουργία αποσφαλμάτωσης για να δείτε γιατί ένα ξόρκι εντοπίστηκε ή όχι.',
@@ -4125,7 +4128,7 @@ const ConcentrationMod = (() => {
         switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
       },
       credits: {
-        heading: 'Ευχαριστίες',
+        heading: 'Συντελεστές',
         original: 'Αρχικό Mod από',
         maintainer: 'Συντήρηση από',
         support: 'Αναφέρετε σφάλματα και ιδέες στο φόρουμ Mod του Roll20 ή στο GitHub.',
@@ -4212,8 +4215,8 @@ const ConcentrationMod = (() => {
       concentrate: 'להתרכז ב…',
       toggle: 'החלפה',
       journal: 'בנייה מחדש של דפי המידע',
-      deck: 'חפיסת פקודות',
-      hideReady: 'הסתר בטעינה',
+      deck: 'לוח פקודות',
+      hideReady: 'הסתרה בטעינה',
     },
     prompts: {
       spell: 'לחש',
@@ -4265,7 +4268,7 @@ const ConcentrationMod = (() => {
       },
       show_roll_button: {
         label: 'כפתור הטלה',
-        desc: 'הוספת כפתורי הטלה ויתרון לתזכורת כשהטלת הצלה אוטומטית כבויה.',
+        desc: 'הוספת כפתורי "הטלה" ו"יתרון" לתזכורת כשההגדרה "הטלת הצלה אוטומטית" כבויה.',
       },
       end_at_zero: {
         label: 'סיום ב-0 HP',
@@ -4281,10 +4284,10 @@ const ConcentrationMod = (() => {
       },
       support_mode: {
         label: 'מצב תמיכה',
-        desc: 'כמה מצב ניפוי באגים כותב: בסיסי (קצר) או מפורט.',
+        desc: 'כמה ההגדרה "מצב ניפוי באגים" כותבת: בסיסי (קצר) או מפורט.',
       },
       showReadyMessage: {
-        label: 'הצג את הודעת המוכנות בטעינה',
+        label: 'הצגת הודעת מוכנות בטעינה',
         desc: 'לוחש ל-GM כרטיס קצר עם הכפתורים תפריט, עזרה ומצב בכל הפעלה של ארגז החול של ה-API.',
       },
     },
@@ -4298,7 +4301,7 @@ const ConcentrationMod = (() => {
       advantageMenu: 'בחירת הדמויות שמטילות הטלות הצלה לריכוז ביתרון.',
       toggleAdvantage: 'הפעלה או כיבוי של יתרון לדמות אחת.',
       roll: 'הטלת הצלה מכפתור הטלה או יתרון שבתזכורת.',
-      journal: 'בנייה מחדש של דפי המידע עזרה וחפיסת פקודות.',
+      journal: 'בנייה מחדש של דפי המידע "עזרה" ו"לוח פקודות".',
       reset: 'החזרת כל ההגדרות לברירת המחדל.',
       help: 'הצגת הרשימה הזו.',
       footer: 'ההוראות המלאות נמצאות בדף המידע "{help}"; הכפתורים נמצאים בדף המידע "{deck}".',
@@ -4317,14 +4320,15 @@ const ConcentrationMod = (() => {
     },
     hints: {
       noSelection: 'בחרו את האסימון של מטיל הלחש, ואז הריצו שוב את הפקודה.',
-      rollExpired: 'כפתורים עובדים פעם אחת ולמשך 10 דקות. גרמו שוב נזק לאסימון כדי לקבל כפתור חדש.',
+      rollExpired:
+        'כל כפתור עובד פעם אחת בלבד, ותוקפו 10 דקות. גרמו שוב נזק לאסימון כדי לקבל כפתור חדש.',
       unknownSetting: 'הקלידו את הפקודה בלי לבחור דבר כדי לראות את ההגדרות.',
     },
     warnings: {
       unknownMarker: 'סמן המצב "{marker}" אינו אחד מהסמנים של המשחק הזה. בחרו סמן אחר בהגדרות.',
     },
     deck: {
-      subtitle: 'חפיסת פקודות',
+      subtitle: 'לוח פקודות',
       selected: 'אסימונים נבחרים',
       selectedDesc: 'בחרו קודם את האסימון של מטיל הלחש.',
       table: 'השולחן',
@@ -4355,24 +4359,24 @@ const ConcentrationMod = (() => {
           'ציון לחש אחר מעביר אליו את הריכוז, כמו הטלת לחש ריכוז חדש.',
           'הנחת הסמן על אסימון ידנית מתחילה ריכוז בלי לחש; הסרתו, או מחיקת האסימון, מסיימת אותו.',
           'אסימון מקושר חדש של דמות מתרכזת מקבל את הסמן, ואסימון מודבק שנושא את הסמן נכנס למעקב.',
-          'אסימונים של אותה דמות עם פס נקודות פגיעה מקושר חולקים ריכוז. אסימונים לא מקושרים, כמו להקת גובלינים מגיליון אחד, מתרכזים כל אחד בנפרד.',
-          'כולם רואים הודעה כשריכוז מתחיל, מתחלף או מסתיים, אלא אם שליחת תזכורת אל קובעת אחרת.',
+          'אסימונים של אותה דמות עם פס נקודות פגיעה מקושר חולקים ריכוז. אסימונים לא מקושרים, כמו חבורת גובלינים מגיליון אחד, מתרכזים כל אחד בנפרד.',
+          'כולם רואים הודעה כשריכוז מתחיל, מתחלף או מסתיים, אלא אם ההגדרה "שליחת תזכורת אל" קובעת אחרת.',
         ],
       },
       saves: {
         heading: 'הטלות הצלה לריכוז',
         points: [
           'ה-DC הוא 10 או מחצית הנזק שנספג, הגבוה מביניהם, עד DC 30.',
-          'המתאם מגיע מתכונת בונוס שבגיליון הדמות; ערך חסר נחשב 0.',
-          'הטלת הצלה אוטומטית מטילה מיד. כשהיא כבויה, בתזכורת יש כפתורי הטלה ויתרון עבור השחקן או ה-GM.',
-          'הטלת הצלה כושלת מסיימת את הריכוז. כשסיום ב-0 HP פועל, ירידה ל-0 נקודות פגיעה מסיימת אותו בלי הטלת הצלה.',
-          'תפריט יתרון נותן לדמות יתרון בהטלות הצלה אוטומטיות, כמו ההישג מטיל קרב (War Caster).',
+          'המתאם נלקח מגיליון הדמות לפי ההגדרה "תכונת בונוס"; ערך חסר נחשב 0.',
+          'כשההגדרה "הטלת הצלה אוטומטית" פועלת, ההטלה מתבצעת מיד. כשהיא כבויה, בתזכורת יש כפתורי "הטלה" ו"יתרון" עבור השחקן או ה-GM.',
+          'הטלת הצלה כושלת מסיימת את הריכוז. כשההגדרה "סיום ב-0 HP" פועלת, ירידה ל-0 נקודות פגיעה מסיימת אותו בלי הטלת הצלה.',
+          '"תפריט יתרון" נותן לדמות יתרון בהטלות הצלה אוטומטיות, כמו ההישג מטיל קרב (War Caster).',
         ],
       },
       automatic: {
         heading: 'לחשים שמוטלים מהגיליון',
         points: [
-          'כשסמן ריכוז אוטומטי פועל, הטלת לחש ריכוז מגיליון D&D 5e 2014 (OGL) או 2024 מוסיפה את הסמן.',
+          'כשההגדרה "סמן ריכוז אוטומטי" פועלת, הטלת לחש ריכוז מגיליון D&D 5e 2014 (OGL) או 2024 מוסיפה את הסמן.',
           'מסומנים האסימונים של מטיל הלחש בדף שהשחקנים שלו צופים בו; אם אין כאלה, מסומנים האסימונים שלו בכל דף.',
           'נספרים רק כרטיסים מה-GM, מ-Mod אחר או מאחד השחקנים של הדמות. הטלה חוזרת של אותו לחש לא משנה דבר.',
           'כרטיס D&D 2024 שרק מזכיר ריכוז בטקסט שלו, כמו ההישג מטיל קרב, יכול להתחיל ריכוז אבל לעולם לא מחליף לחש.',
@@ -4383,7 +4387,7 @@ const ConcentrationMod = (() => {
         heading: 'שחקנים',
         points: [
           'שחקנים יכולים להתחיל ולסיים ריכוז לאסימונים שבשליטתם, ולהשתמש בכפתורי הטלה ויתרון בהטלות ההצלה שלהם.',
-          'כששליחת תזכורת אל מוגדרת ל"דמות", ההודעות נלחשות לשחקני הדמות ול-GM.',
+          'כשההגדרה "שליחת תזכורת אל" מוגדרת ל"דמות", ההודעות נלחשות לשחקני הדמות ול-GM.',
         ],
       },
       commands: {
@@ -4411,18 +4415,18 @@ const ConcentrationMod = (() => {
       troubleshooting: {
         heading: 'פתרון בעיות',
         points: [
-          'אין הטלת הצלה כשנקודות הפגיעה יורדות: ודאו שלאסימון יש את הסמן ושפס HP הוא הפס ששיניתם. נזק מ-Mods אחרים, כמו AlterBars, נקלט תוך 2 שניות מהפקודה שלהם.',
-          'המתאם הוא 0: בדקו את תכונת בונוס מול גיליון הדמות.',
+          'אין הטלת הצלה כשנקודות הפגיעה יורדות: ודאו שלאסימון יש את הסמן ושההגדרה "פס HP" מצביעה על הפס ששיניתם. נזק מ-Mods אחרים, כמו AlterBars, נקלט תוך 2 שניות מהפקודה שלהם.',
+          'המתאם הוא 0: בדקו את ההגדרה "תכונת בונוס" מול גיליון הדמות.',
           'לחשים שמוטלים מהגיליון לא מזוהים: הפעילו את מצב ניפוי באגים, הטילו שוב את הלחש וקראו את מסוף ה-API.',
           'לשתי דמויות יש אותו שם: הזיהוי משתמש בהתאמה הראשונה. תנו לדמויות שמות ייחודיים.',
         ],
       },
       languages: {
         heading: 'שפות',
-        body: 'Concentration מתורגם לשפות שלהלן. בחרו שפה בהגדרה שפה.',
+        body: 'Concentration מתורגם לשפות שלהלן. בחרו שפה בהגדרה "שפה".',
         colCode: 'קוד',
         colName: 'שפה',
-        colNative: 'שם מקורי',
+        colNative: 'שם בשפת המקור',
         switch: 'לחצו על קוד כדי לעבור לשפה זו.',
       },
       credits: {
@@ -4437,21 +4441,21 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$b = {
     titles: {
-      menu: 'Koncentráció beállítások',
-      help: 'Koncentráció parancsok',
+      menu: 'Koncentráció – beállítások',
+      help: 'Koncentráció – parancsok',
       status: 'Ki koncentrál',
       advantage: 'Előny a koncentrációs mentődobásokra',
       reset: 'Koncentráció visszaállítása',
       concentration: 'Koncentráció',
       save: 'Koncentrációs mentődobás',
-      check: 'Koncentráció ellenőrzés',
+      check: 'Koncentrációs próba',
     },
     welcome: {
       body: 'A Concentration {version} készen áll. Kezdésként jelöld ki a varázslat használójának tokenjét, és írd be: {command} egy tetszőleges varázslat nevével. A beállításokat a menüben találod.',
     },
     ready: {
       body: 'A Concentration {version} készen áll.',
-      hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+      hint: 'Ha az API-homokozó minden indulásakor szeretnél egy rövid készenléti kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
     },
     messages: {
       migrated:
@@ -4471,14 +4475,14 @@ const ConcentrationMod = (() => {
       switchedNoSpell: '{name} mostantól koncentrál.',
       ended: '{name} már nem koncentrál erre: {spell}.',
       endedNoSpell: '{name} már nem koncentrál.',
-      lost: '{name} elveszíti a koncentrációt ezen: {spell}.',
-      lostNoSpell: '{name} elveszíti a koncentrációt.',
+      lost: '{name} koncentrációja megszakad: {spell}.',
+      lostNoSpell: '{name} koncentrációja megszakad.',
       kept: '{name} tovább koncentrál erre: {spell}.',
       keptNoSpell: '{name} tovább koncentrál.',
-      zeroHp: '{name} 0 életerőpontra csökken, és elveszíti a koncentrációt ezen: {spell}.',
-      zeroHpNoSpell: '{name} 0 életerőpontra csökken, és elveszíti a koncentrációt.',
+      zeroHp: '{name} 0 életerőpontra esik, és megszakad a koncentrációja: {spell}.',
+      zeroHpNoSpell: '{name} 0 életerőpontra esik, és megszakad a koncentrációja.',
       checkNeeded:
-        '{name} csak sikeres Állóképesség mentődobással tarthatja meg a koncentrációt: {dc}.',
+        '{name} csak sikeres Állóképesség-mentődobással ({dc}) tarthatja meg a koncentrációját.',
     },
     save: {
       dc: 'NF',
@@ -4507,7 +4511,7 @@ const ConcentrationMod = (() => {
       roll: 'Dobás',
       advantage: 'Előny',
       status: 'Állapot',
-      advantageMenu: 'Előny menü',
+      advantageMenu: 'Előnymenü',
       help: 'Súgó',
       reset: 'Visszaállítás',
       confirmReset: 'Beállítások visszaállítása',
@@ -4551,7 +4555,7 @@ const ConcentrationMod = (() => {
         desc: 'A koncentrációt mutató tokenjelölő. Egyéni tokenjelölők is használhatók.',
       },
       bar: {
-        label: 'ÉP sáv',
+        label: 'ÉP-sáv',
         desc: 'Az életerőpontokat tartalmazó tokensáv. Az ezen elszenvedett sebzés koncentrációs mentődobást vált ki.',
       },
       send_reminder_to: {
@@ -4560,7 +4564,7 @@ const ConcentrationMod = (() => {
       },
       auto_add_concentration_marker: {
         label: 'Automatikus jelölő',
-        desc: 'Felteszi a jelölőt, amikor egy koncentrációs varázslatot karakterlapról varázsolnak.',
+        desc: 'Felteszi a jelölőt, amikor egy koncentrációs varázslatot karakterlapról használnak.',
         hint: 'D&D 5e 2014 (OGL) és 2024 karakterlapok.',
       },
       auto_roll_save: {
@@ -4568,7 +4572,7 @@ const ConcentrationMod = (() => {
         desc: 'Azonnal dob, amint egy koncentráló token sebzést szenved. Kikapcsolva az emlékeztetőn Dobás és Előny gomb van.',
       },
       show_roll_button: {
-        label: 'Dobás gomb',
+        label: 'Dobásgomb',
         desc: 'Dobás és Előny gombot tesz az emlékeztetőre, ha az Automatikus dobás ki van kapcsolva.',
       },
       end_at_zero: {
@@ -4576,7 +4580,7 @@ const ConcentrationMod = (() => {
         desc: 'Mentődobás nélkül véget vet a koncentrációnak, ha a token 0 életerőpontra csökken.',
       },
       bonus_attribute: {
-        label: 'Bónusz attribútum',
+        label: 'Bónuszattribútum',
         desc: 'A karakterlap attribútuma, amely hozzáadódik a koncentrációs mentődobásokhoz. A constitution_save_mod a D&D 5e 2014 és 2024 lapokon működik.',
       },
       debug: {
@@ -4588,8 +4592,8 @@ const ConcentrationMod = (() => {
         desc: 'Mennyit ír a Hibakereső mód: Alap (röviden) vagy Részletes.',
       },
       showReadyMessage: {
-        label: 'Kész üzenet megjelenítése betöltéskor',
-        desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Állapot gombokkal.',
+        label: 'Készenléti kártya betöltéskor',
+        desc: 'Az API-homokozó minden indulásakor rövid kártyát suttog a KM-nek Menü, Súgó és Állapot gombokkal.',
       },
     },
     help: {
@@ -4658,7 +4662,7 @@ const ConcentrationMod = (() => {
       concentrating: {
         heading: 'Koncentrálás',
         points: [
-          'Másik varázslat megadása átváltja rá a koncentrációt, ahogy egy új koncentrációs varázslat elvarázslása is.',
+          'Másik varázslat megadása átváltja rá a koncentrációt, ahogy egy új koncentrációs varázslat használata is.',
           'Ha kézzel teszed fel a jelölőt egy tokenre, az varázslat nélküli koncentrációt indít; a levétele vagy a token törlése befejezi.',
           'Egy koncentráló karakter új, összekapcsolt tokenje megkapja a jelölőt, a beillesztett, jelölőt viselő tokent pedig követi a Mod.',
           'Egy karakter összekapcsolt ÉP-sávú tokenjei közösen koncentrálnak. A nem összekapcsolt tokenek, például egy lapról készült goblincsapat, külön-külön koncentrálnak.',
@@ -4669,18 +4673,18 @@ const ConcentrationMod = (() => {
         heading: 'Koncentrációs mentődobások',
         points: [
           'Az NF 10 vagy az elszenvedett sebzés fele, amelyik nagyobb, legfeljebb NF 30.',
-          'A módosító a karakterlapról jön, a Bónusz attribútum beállítás szerint; a hiányzó érték 0-nak számít.',
+          'A módosító a karakterlapról jön, a Bónuszattribútum beállítás szerint; a hiányzó érték 0-nak számít.',
           'Az Automatikus dobás azonnal dob. Kikapcsolva az emlékeztetőn Dobás és Előny gomb van a játékosnak vagy a KM-nek.',
           'A sikertelen mentődobás véget vet a koncentrációnak. Ha a Vége 0 ÉP-nál be van kapcsolva, a 0 életerőpontra csökkenés mentődobás nélkül véget vet neki.',
-          'Az Előny menü előnyt ad egy karakternek az automatikus mentődobásokra, ahogy a Harci varázsló (War Caster) adottság.',
+          'Az Előnymenü előnyt ad egy karakternek az automatikus mentődobásokra, ahogy a Harci varázsló (War Caster) adottság.',
         ],
       },
       automatic: {
-        heading: 'Karakterlapról varázsolt varázslatok',
+        heading: 'Karakterlapról használt varázslatok',
         points: [
-          'Ha az Automatikus jelölő be van kapcsolva, egy koncentrációs varázslat D&D 5e 2014 (OGL) vagy 2024 karakterlapról történő elvarázslása felteszi a jelölőt.',
+          'Ha az Automatikus jelölő be van kapcsolva, a jelölő felkerül, amikor egy D&D 5e 2014 (OGL) vagy 2024 karakterlapról koncentrációs varázslatot használnak.',
           'A varázslat használójának tokenjei azon az oldalon kapnak jelölőt, amelyet éppen néz; ha ott nincs, akkor bármely oldalon.',
-          'Csak a KM, egy másik Mod vagy a karakter valamelyik játékosa által küldött kártyák számítanak. Ugyanannak a varázslatnak az újbóli elvarázslása nem változtat semmin.',
+          'Csak a KM, egy másik Mod vagy a karakter valamelyik játékosa által küldött kártyák számítanak. Ugyanannak a varázslatnak az ismételt használata nem változtat semmin.',
           'Egy D&D 2024 kártya, amely csak a szövegében említi a koncentrációt, például a Harci varázsló adottság, indíthat koncentrációt, de varázslatot sosem vált le.',
           'A D&D 2024 lapokhoz Experimental API-szerver kellhet. Kapcsold be a Hibakereső módot, hogy lásd, miért ismerte fel (vagy nem) a varázslatot.',
         ],
@@ -4710,16 +4714,16 @@ const ConcentrationMod = (() => {
         heading: 'Frissítés az 1.0-s verzióról',
         points: [
           'A beállítások, az előnylista és minden parancs továbbra is működik.',
-          'Az üzenetek most megmondják, mikor ér véget a koncentráció, és melyik varázslaton.',
+          'Az üzenetek már jelzik, mikor ér véget a koncentráció, és melyik varázslatra vonatkozott.',
           'A már jelölőt viselő tokeneket induláskor átveszi.',
         ],
       },
       troubleshooting: {
         heading: 'Hibaelhárítás',
         points: [
-          'Nincs mentődobás, amikor csökken az ÉP: ellenőrizd, hogy a tokenen van-e jelölő, és hogy az ÉP sáv az a sáv-e, amelyet módosítottál. A más Modokból, például az AlterBarsból érkező sebzést a parancsuk után 2 másodpercen belül észleli.',
-          'A módosító 0: vesd össze a Bónusz attribútum beállítást a karakterlappal.',
-          'A karakterlapról varázsolt varázslatokat nem ismeri fel: kapcsold be a Hibakereső módot, varázsold el újra a varázslatot, és olvasd el az API-konzolt.',
+          'Nincs mentődobás, amikor csökken az ÉP: ellenőrizd, hogy a tokenen van-e jelölő, és hogy az ÉP-sáv az a sáv-e, amelyet módosítottál. A más Modokból, például az AlterBarsból érkező sebzést a parancsuk után 2 másodpercen belül észleli.',
+          'A módosító 0: vesd össze a Bónuszattribútum beállítást a karakterlappal.',
+          'A karakterlapról használt varázslatokat nem ismeri fel: kapcsold be a Hibakereső módot, használd újra a varázslatot, és olvasd el az API-konzolt.',
           'Két karakter neve azonos: a felismerés az első egyezést használja. Adj a karaktereknek egyedi nevet.',
         ],
       },
@@ -4757,13 +4761,13 @@ const ConcentrationMod = (() => {
     },
     ready: {
       body: 'Concentration {version} è pronto.',
-      hint: 'Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell’API, attiva «{setting}» nelle Impostazioni.',
+      hint: 'Per vedere un breve riquadro di avvio ogni volta che parte la sandbox dell’API, attiva «{setting}» nelle Impostazioni.',
     },
     messages: {
       migrated:
         'Aggiornato dalla versione 1.0. Le impostazioni e l’elenco dei vantaggi sono stati mantenuti, e le vecchie macro funzionano ancora.',
       reconciled:
-        'Sincronizzato con la mappa: pedine concentrate trovate: {added}; voci vecchie rimosse: {dropped}.',
+        'Sincronizzato con la mappa: pedine in concentrazione trovate: {added}; voci vecchie rimosse: {dropped}.',
       settingChanged: '{setting} ora è {value}.',
       confirmReset:
         'Riportare tutte le impostazioni ai valori predefiniti e svuotare l’elenco dei vantaggi? Gli indicatori di concentrazione sulla mappa restano.',
@@ -4771,12 +4775,12 @@ const ConcentrationMod = (() => {
       journal: 'Dispense ricreate: {help} e {deck}.',
     },
     notices: {
-      started: '{name} ora è concentrato su {spell}.',
-      startedNoSpell: '{name} ora è concentrato.',
-      switched: '{name} smette di concentrarsi su {old} e ora è concentrato su {spell}.',
-      switchedNoSpell: '{name} ora è concentrato.',
-      ended: '{name} non è più concentrato su {spell}.',
-      endedNoSpell: '{name} non è più concentrato.',
+      started: '{name} ora si concentra su {spell}.',
+      startedNoSpell: '{name} ora si concentra.',
+      switched: '{name} smette di concentrarsi su {old} e ora si concentra su {spell}.',
+      switchedNoSpell: '{name} ora si concentra.',
+      ended: '{name} non si concentra più su {spell}.',
+      endedNoSpell: '{name} non si concentra più.',
       lost: '{name} perde la concentrazione su {spell}.',
       lostNoSpell: '{name} perde la concentrazione.',
       kept: '{name} mantiene la concentrazione su {spell}.',
@@ -4796,7 +4800,7 @@ const ConcentrationMod = (() => {
       failure: 'Fallimento',
     },
     menu: {
-      concentratingCount: 'Concentrati ora: {count}',
+      concentratingCount: 'In concentrazione: {count}',
       settings: 'Impostazioni',
       footer:
         'Digita {command} per tornare qui. Tutti i pulsanti sono anche nella dispensa «{deck}».',
@@ -4822,7 +4826,7 @@ const ConcentrationMod = (() => {
       concentrate: 'Concentrati su…',
       toggle: 'Attiva/disattiva',
       journal: 'Ricrea le dispense',
-      deck: 'Command Deck',
+      deck: 'Plancia comandi',
       hideReady: 'Nascondi al caricamento',
     },
     prompts: {
@@ -4871,7 +4875,7 @@ const ConcentrationMod = (() => {
       },
       auto_roll_save: {
         label: 'Tiro salvezza auto',
-        desc: 'Tira il tiro salvezza appena una pedina concentrata subisce danni. Se è disattivo, il promemoria ha i pulsanti Tira e Vantaggio.',
+        desc: 'Effettua il tiro salvezza appena una pedina in concentrazione subisce danni. Se è disattivo, il promemoria ha i pulsanti Tira e Vantaggio.',
       },
       show_roll_button: {
         label: 'Pulsante di tiro',
@@ -4895,7 +4899,7 @@ const ConcentrationMod = (() => {
       },
       showReadyMessage: {
         label: 'Mostra il messaggio di pronto al caricamento',
-        desc: 'Sussurra al Master una breve scheda con i pulsanti Menu, Aiuto e Stato ogni volta che parte la sandbox dell’API.',
+        desc: 'Sussurra al Master un breve riquadro con i pulsanti Menu, Aiuto e Stato ogni volta che parte la sandbox dell’API.',
       },
     },
     help: {
@@ -4909,7 +4913,7 @@ const ConcentrationMod = (() => {
         'Sceglie quali personaggi effettuano i tiri salvezza di concentrazione con vantaggio.',
       toggleAdvantage: 'Attiva o disattiva il vantaggio per un personaggio.',
       roll: 'Effettua un tiro salvezza dal pulsante Tira o Vantaggio di un promemoria.',
-      journal: 'Ricrea le dispense Aiuto e Command Deck.',
+      journal: 'Ricrea le dispense di aiuto e della plancia comandi.',
       reset: 'Riporta tutte le impostazioni ai valori predefiniti.',
       help: 'Mostra questo elenco.',
       footer:
@@ -4920,7 +4924,7 @@ const ConcentrationMod = (() => {
       noSelection: 'Seleziona prima una pedina.',
       notYours: 'Puoi cambiare la concentrazione solo delle pedine che controlli.',
       gmOnly: 'Solo il Master può usare quel comando.',
-      notConcentrating: 'Quella pedina non è concentrata.',
+      notConcentrating: 'Quella pedina non è in concentrazione.',
       unknownSetting: 'Non esiste un’impostazione chiamata «{key}».',
       badSettingValue: '«{value}» non è un valore valido per {key}.',
       rollExpired: 'Quel pulsante è scaduto.',
@@ -4938,7 +4942,7 @@ const ConcentrationMod = (() => {
         'L’indicatore di stato «{marker}» non è tra gli indicatori di questa partita. Scegline un altro nelle impostazioni.',
     },
     deck: {
-      subtitle: 'Command Deck',
+      subtitle: 'Plancia comandi',
       selected: 'Pedine selezionate',
       selectedDesc: 'Seleziona prima la pedina dell’incantatore.',
       table: 'Il tavolo',
@@ -4952,12 +4956,12 @@ const ConcentrationMod = (() => {
       subtitle: 'Indicatori, promemoria e tiri salvezza di concentrazione per D&D 5e',
       overview: {
         heading: 'Panoramica',
-        body: 'Concentration tiene traccia di chi è concentrato su quale incantesimo. Mette un indicatore sulla pedina dell’incantatore, tira (o chiede) un tiro salvezza su Costituzione quando quella pedina subisce danni e avvisa il tavolo quando la concentrazione termina.',
+        body: 'Concentration tiene traccia di chi si concentra su quale incantesimo. Mette un indicatore sulla pedina dell’incantatore, tira (o chiede) un tiro salvezza su Costituzione quando quella pedina subisce danni e avvisa il tavolo quando la concentrazione termina.',
       },
       quickStart: {
         heading: 'Guida rapida',
         steps: [
-          'Seleziona la pedina dell’incantatore e digita !concentration seguito dall’incantesimo, per esempio !concentration Bless.',
+          'Seleziona la pedina dell’incantatore e digita !concentration seguito dall’incantesimo, per esempio !concentration Benedizione.',
           'Cambia i punti ferita della pedina nella bolla della sua barra. Viene effettuato un tiro salvezza con CD 10, o pari a metà dei danni se è più alta.',
           'Ripeti lo stesso comando, o togli l’indicatore, per terminare la concentrazione.',
           'Digita !concentration senza nulla selezionato per aprire le impostazioni.',
@@ -4968,15 +4972,15 @@ const ConcentrationMod = (() => {
         points: [
           'Indicare un altro incantesimo sposta la concentrazione su di esso, come quando si lancia un nuovo incantesimo a concentrazione.',
           'Mettere a mano l’indicatore su una pedina avvia la concentrazione senza incantesimo; toglierlo, o eliminare la pedina, la termina.',
-          'Una nuova pedina collegata di un personaggio concentrato riceve l’indicatore, e una pedina incollata che porta l’indicatore viene tracciata.',
-          'Le pedine di uno stesso personaggio con la barra dei punti ferita collegata condividono la concentrazione. Le pedine non collegate, come un branco di goblin da un’unica scheda, si concentrano ciascuna per conto proprio.',
+          'Una nuova pedina collegata di un personaggio in concentrazione riceve l’indicatore, e una pedina incollata che porta l’indicatore viene seguita.',
+          'Le pedine di uno stesso personaggio con la barra dei punti ferita collegata condividono la concentrazione. Le pedine non collegate, come una banda di goblin da un’unica scheda, si concentrano ciascuna per conto proprio.',
           'Tutti vedono un messaggio quando la concentrazione inizia, cambia o termina, a meno che Invia promemoria a non dica diversamente.',
         ],
       },
       saves: {
         heading: 'Tiri salvezza di concentrazione',
         points: [
-          'La CD è 10 o la metà dei danni subiti, il valore più alto, fino a CD 30.',
+          'La CD è 10 o la metà dei danni subiti, il valore più alto tra i due, fino a un massimo di CD 30.',
           'Il modificatore viene dall’Attributo bonus sulla scheda del personaggio; un valore mancante conta come 0.',
           'Tiro salvezza auto tira subito. Se è disattivo, il promemoria ha i pulsanti Tira e Vantaggio per il giocatore o il Master.',
           'Un tiro salvezza fallito termina la concentrazione. Con Termina a 0 PF attivo, scendere a 0 punti ferita la termina senza tiro salvezza.',
@@ -4988,8 +4992,8 @@ const ConcentrationMod = (() => {
         points: [
           'Con Indicatore auto. conc. attivo, lanciare un incantesimo a concentrazione da una scheda di D&D 5e 2014 (OGL) o 2024 aggiunge l’indicatore.',
           'Vengono contrassegnate le pedine dell’incantatore nella pagina che sta guardando; se non ce ne sono, quelle in qualsiasi pagina.',
-          'Contano solo le schede inviate dal Master, da un’altra Mod o da uno dei giocatori del personaggio. Lanciare di nuovo lo stesso incantesimo non cambia nulla.',
-          'Una scheda di D&D 2024 che cita la concentrazione solo nel testo, come il talento Incantatore da Guerra, può avviare la concentrazione ma non sostituisce mai un incantesimo.',
+          'Contano solo i riquadri inviati dal Master, da un’altra Mod o da uno dei giocatori del personaggio. Lanciare di nuovo lo stesso incantesimo non cambia nulla.',
+          'Un riquadro di D&D 2024 che cita la concentrazione solo nel testo, come il talento Incantatore da Guerra, può avviare la concentrazione ma non sostituisce mai un incantesimo.',
           'Le schede di D&D 2024 potrebbero richiedere il server API Experimental. Attiva Modalità debug per vedere perché un incantesimo è stato rilevato o no.',
         ],
       },
@@ -5009,7 +5013,7 @@ const ConcentrationMod = (() => {
       settings: {
         heading: 'Impostazioni',
         intro:
-          'Cambia le impostazioni con i pulsanti della scheda delle impostazioni, o con config <key>|<value>. Alcune si possono impostare anche nella pagina della Mod.',
+          'Cambia le impostazioni con i pulsanti del riquadro delle impostazioni, o con config <key>|<value>. Alcune si possono impostare anche nella pagina della Mod.',
         colKey: 'Chiave',
         colName: 'Nome',
         colDesc: 'Cosa fa',
@@ -5040,7 +5044,7 @@ const ConcentrationMod = (() => {
         switch: 'Fai clic su un codice per passare a quella lingua.',
       },
       credits: {
-        heading: 'Riconoscimenti',
+        heading: 'Crediti',
         original: 'Mod originale di',
         maintainer: 'Mantenuto da',
         support: 'Segnala bug e idee sul forum delle Mod di Roll20 o su GitHub.',
@@ -5079,20 +5083,20 @@ const ConcentrationMod = (() => {
       journal: 'ハンドアウトを作り直しました：{help}、{deck}。',
     },
     notices: {
-      started: '{name} は {spell} に精神集中しています。',
-      startedNoSpell: '{name} は精神集中しています。',
-      switched: '{name} は {old} への精神集中をやめ、{spell} に精神集中しています。',
-      switchedNoSpell: '{name} は精神集中しています。',
+      started: '{name} は {spell} への精神集中を始めました。',
+      startedNoSpell: '{name} は精神集中を始めました。',
+      switched: '{name} は {old} への精神集中をやめ、{spell} に精神集中を切り替えました。',
+      switchedNoSpell: '{name} は精神集中を始めました。',
       ended: '{name} は {spell} への精神集中を終えました。',
       endedNoSpell: '{name} は精神集中を終えました。',
-      lost: '{name} は {spell} への精神集中が途切れました。',
+      lost: '{name} の {spell} への精神集中が途切れました。',
       lostNoSpell: '{name} の精神集中が途切れました。',
       kept: '{name} は {spell} への精神集中を維持しています。',
       keptNoSpell: '{name} は精神集中を維持しています。',
       zeroHp: '{name} はヒット・ポイントが 0 になり、{spell} への精神集中が途切れました。',
       zeroHpNoSpell: '{name} はヒット・ポイントが 0 になり、精神集中が途切れました。',
       checkNeeded:
-        '{name} は精神集中を維持するために耐久力セーヴィング・スローを行う必要があります：{dc}。',
+        '{name} は精神集中を維持するため、耐久力セーヴィング・スロー（{dc}）を行う必要があります。',
     },
     save: {
       dc: '難易度',
@@ -5114,7 +5118,7 @@ const ConcentrationMod = (() => {
     },
     advantage: {
       intro:
-        'オンにしたキャラクターは、ウォー・キャスター特技と同じように、精神集中セーヴを有利でロールします。自動ロールのセーヴに適用されます。',
+        'オンにしたキャラクターは、特技《ウォー・キャスター》と同じように、精神集中セーヴを有利でロールします。自動ロールのセーヴに適用されます。',
       none: 'このゲームにはキャラクターがいません。',
     },
     buttons: {
@@ -5294,8 +5298,8 @@ const ConcentrationMod = (() => {
         points: [
           '「集中マーカー自動追加」がオンなら、D&D 5e 2014（OGL）または 2024 のシートから精神集中の呪文を発動するとマーカーが付きます。',
           '術者が見ているページにあるトークンにマーカーが付きます。そこになければ、どのページのトークンでも付きます。',
-          '数えるのは GM、他の Mod、またはそのキャラクターのプレイヤーからのカードだけです。同じ呪文をもう一度発動しても何も変わりません。',
-          '《ウォー・キャスター》特技のように、本文で精神集中に触れているだけの D&D 2024 のカードは、精神集中を開始することはあっても、呪文を置き換えることはありません。',
+          '対象になるのは GM、他の Mod、またはそのキャラクターのプレイヤーからのカードだけです。同じ呪文をもう一度発動しても何も変わりません。',
+          '特技《ウォー・キャスター》のように、本文で精神集中に触れているだけの D&D 2024 のカードは、精神集中を開始することはあっても、呪文を置き換えることはありません。',
           'D&D 2024 のシートには Experimental API サーバーが必要な場合があります。呪文が検出された理由、されなかった理由は「デバッグ・モード」をオンにすると確認できます。',
         ],
       },
@@ -5331,7 +5335,7 @@ const ConcentrationMod = (() => {
       troubleshooting: {
         heading: 'トラブルシューティング',
         points: [
-          'ヒット・ポイントが減ってもセーヴが出ない：トークンにマーカーが付いているか、「HP バー」が変更したバーと一致しているかを確認してください。AlterBars など他の Mod によるダメージは、そのコマンドから 2 秒以内に検知されます。',
+          'ヒット・ポイントが減ってもセーヴが行われない：トークンにマーカーが付いているか、「HP バー」が変更したバーと一致しているかを確認してください。AlterBars など他の Mod によるダメージは、そのコマンドから 2 秒以内に検知されます。',
           '修正値が 0 になる：「ボーナス属性」をキャラクター・シートと照らし合わせて確認してください。',
           'シートから発動した呪文が検出されない：「デバッグ・モード」をオンにして呪文をもう一度発動し、API コンソールを確認してください。',
           '2 人のキャラクターが同じ名前：検出では最初に一致したキャラクターが使われます。キャラクターには別々の名前を付けてください。',
@@ -5385,10 +5389,10 @@ const ConcentrationMod = (() => {
       journal: '핸드아웃을 다시 만들었습니다: {help}, {deck}.',
     },
     notices: {
-      started: '{name}이(가) {spell}에 집중합니다.',
-      startedNoSpell: '{name}이(가) 집중합니다.',
-      switched: '{name}이(가) {old}에 대한 집중을 멈추고 {spell}에 집중합니다.',
-      switchedNoSpell: '{name}이(가) 집중합니다.',
+      started: '{name}이(가) 이제 {spell}에 집중합니다.',
+      startedNoSpell: '{name}이(가) 이제 집중합니다.',
+      switched: '{name}이(가) {old}에 대한 집중을 멈추고 이제 {spell}에 집중합니다.',
+      switchedNoSpell: '{name}이(가) 이제 집중합니다.',
       ended: '{name}이(가) 더 이상 {spell}에 집중하지 않습니다.',
       endedNoSpell: '{name}이(가) 더 이상 집중하지 않습니다.',
       lost: '{name}의 {spell} 집중이 깨졌습니다.',
@@ -5397,7 +5401,7 @@ const ConcentrationMod = (() => {
       keptNoSpell: '{name}이(가) 집중을 유지합니다.',
       zeroHp: '{name}의 히트 포인트가 0이 되어 {spell} 집중이 깨졌습니다.',
       zeroHpNoSpell: '{name}의 히트 포인트가 0이 되어 집중이 깨졌습니다.',
-      checkNeeded: '{name}은(는) 집중을 유지하려면 건강 내성 굴림을 해야 합니다: {dc}.',
+      checkNeeded: '{name}은(는) 집중을 유지하려면 건강 내성 굴림({dc})을 해야 합니다.',
     },
     save: {
       dc: 'DC',
@@ -5435,7 +5439,7 @@ const ConcentrationMod = (() => {
       concentrate: '집중할 주문…',
       toggle: '전환',
       journal: '핸드아웃 다시 만들기',
-      deck: '명령 덱',
+      deck: '명령 패널',
       hideReady: '불러올 때 숨기기',
     },
     prompts: {
@@ -5483,12 +5487,12 @@ const ConcentrationMod = (() => {
         hint: 'D&D 5e 2014 (OGL) 및 2024 시트.',
       },
       auto_roll_save: {
-        label: '내성 자동 굴림',
+        label: '자동 내성 굴림',
         desc: '집중 중인 토큰이 피해를 입으면 바로 내성 굴림을 합니다. 꺼져 있으면 알림에 굴림 버튼과 이점 버튼이 붙습니다.',
       },
       show_roll_button: {
         label: '굴림 버튼',
-        desc: '내성 자동 굴림이 꺼져 있을 때 알림에 굴림 버튼과 이점 버튼을 붙입니다.',
+        desc: '자동 내성 굴림이 꺼져 있을 때 알림에 굴림 버튼과 이점 버튼을 붙입니다.',
       },
       end_at_zero: {
         label: 'HP 0에서 종료',
@@ -5514,14 +5518,14 @@ const ConcentrationMod = (() => {
     help: {
       menu: '아무것도 선택하지 않았을 때 (GM): 설정을 엽니다. 토큰을 선택했을 때: 집중을 시작하거나 끝냅니다.',
       toggle:
-        '선택한 토큰으로 주문에 집중을 시작합니다. 다른 주문 이름을 주면 전환되고, 다시 실행하면 끝납니다.',
+        '선택한 토큰으로 주문에 집중을 시작합니다. 다른 주문 이름을 지정하면 전환되고, 다시 실행하면 끝납니다.',
       end: '선택한 토큰의 집중을 끝냅니다.',
       status: '집중 중인 캐릭터를 종료 버튼과 함께 보여 줍니다.',
       config: '설정을 바꿉니다. 예: config auto_roll_save|false.',
       advantageMenu: '집중 내성 굴림을 이점으로 굴릴 캐릭터를 고릅니다.',
       toggleAdvantage: '캐릭터 한 명의 이점을 켜거나 끕니다.',
       roll: '알림의 굴림 또는 이점 버튼으로 내성 굴림을 합니다.',
-      journal: '도움말 핸드아웃과 명령 덱 핸드아웃을 다시 만듭니다.',
+      journal: '도움말 핸드아웃과 명령 패널 핸드아웃을 다시 만듭니다.',
       reset: '모든 설정을 기본값으로 되돌립니다.',
       help: '이 목록을 보여 줍니다.',
       footer: '자세한 설명은 "{help}" 핸드아웃에, 버튼은 "{deck}" 핸드아웃에 있습니다.',
@@ -5549,7 +5553,7 @@ const ConcentrationMod = (() => {
         '상태 마커 "{marker}"은(는) 이 게임의 마커가 아닙니다. 설정에서 다른 마커를 고르세요.',
     },
     deck: {
-      subtitle: '명령 덱',
+      subtitle: '명령 패널',
       selected: '선택한 토큰',
       selectedDesc: '먼저 시전자의 토큰을 선택하세요.',
       table: '테이블',
@@ -5577,7 +5581,7 @@ const ConcentrationMod = (() => {
       concentrating: {
         heading: '집중',
         points: [
-          '다른 주문 이름을 주면, 새 집중 주문을 시전할 때처럼 집중이 그 주문으로 바뀝니다.',
+          '다른 주문 이름을 지정하면, 새 집중 주문을 시전할 때처럼 집중이 그 주문으로 바뀝니다.',
           '토큰에 직접 마커를 붙이면 주문 없이 집중이 시작되고, 마커를 떼거나 토큰을 지우면 끝납니다.',
           '집중 중인 캐릭터에 연결된 새 토큰에는 마커가 붙고, 마커가 붙은 채로 붙여 넣은 토큰도 추적합니다.',
           '히트 포인트 바가 연결된 같은 캐릭터의 토큰들은 집중을 공유합니다. 시트 하나로 만든 고블린 무리처럼 연결되지 않은 토큰은 각자 따로 집중합니다.',
@@ -5589,7 +5593,7 @@ const ConcentrationMod = (() => {
         points: [
           'DC는 10과 받은 피해의 절반 중 높은 쪽이며, 최대 DC 30입니다.',
           '수정치는 캐릭터 시트의 보너스 속성에서 가져옵니다. 값이 없으면 0으로 계산합니다.',
-          '내성 자동 굴림은 바로 굴립니다. 꺼져 있으면 알림에 플레이어나 GM을 위한 굴림 버튼과 이점 버튼이 붙습니다.',
+          '자동 내성 굴림을 켜면 바로 굴립니다. 꺼져 있으면 알림에 플레이어나 GM을 위한 굴림 버튼과 이점 버튼이 붙습니다.',
           '내성 굴림에 실패하면 집중이 끝납니다. HP 0에서 종료가 켜져 있으면 히트 포인트가 0이 될 때 내성 굴림 없이 끝납니다.',
           '이점 메뉴로 전쟁 시전자(War Caster) 재주처럼 캐릭터의 자동 내성 굴림에 이점을 줄 수 있습니다.',
         ],
@@ -5664,11 +5668,11 @@ const ConcentrationMod = (() => {
     titles: {
       menu: 'Ustawienia koncentracji',
       help: 'Polecenia koncentracji',
-      status: 'Kto się koncentruje',
+      status: 'Kto się koncentruje?',
       advantage: 'Ułatwienie w rzutach na koncentrację',
-      reset: 'Reset koncentracji',
+      reset: 'Resetowanie koncentracji',
       concentration: 'Koncentracja',
-      save: 'Rzut na koncentrację',
+      save: 'Rzut obronny na koncentrację',
       check: 'Test koncentracji',
     },
     welcome: {
@@ -5724,7 +5728,7 @@ const ConcentrationMod = (() => {
     },
     advantage: {
       intro:
-        'Postacie ustawione na Wł. wykonują rzuty na koncentrację z ułatwieniem, jak przy atucie Wojenny czarodziej. Dotyczy to rzutów automatycznych.',
+        'Postacie ustawione na Wł. wykonują rzuty na koncentrację z ułatwieniem, jak przy atucie Wojenny czarodziej. Dotyczy to rzutów wykonywanych automatycznie.',
       none: 'W tej grze nie ma żadnych postaci.',
     },
     buttons: {
@@ -5823,7 +5827,7 @@ const ConcentrationMod = (() => {
       end: 'Kończy koncentrację zaznaczonych żetonów.',
       status: 'Pokazuje, kto się koncentruje, z przyciskami Zakończ.',
       config: 'Zmienia ustawienie, na przykład config auto_roll_save|false.',
-      advantageMenu: 'Wybierz, które postacie wykonują rzuty na koncentrację z ułatwieniem.',
+      advantageMenu: 'Pozwala wybrać, które postacie wykonują rzuty na koncentrację z ułatwieniem.',
       toggleAdvantage: 'Włącza lub wyłącza ułatwienie dla jednej postaci.',
       roll: 'Wykonuje rzut z przycisku Rzuć lub Ułatwienie w przypomnieniu.',
       journal: 'Odtwarza notatki Pomoc i Panel poleceń.',
@@ -5857,7 +5861,7 @@ const ConcentrationMod = (() => {
       subtitle: 'Panel poleceń',
       selected: 'Zaznaczone żetony',
       selectedDesc: 'Najpierw zaznacz żeton rzucającego.',
-      table: 'Stół',
+      table: 'Przy stole',
       tableDesc: 'Zobacz, kto się koncentruje i kto ma ułatwienie w rzutach.',
       tools: 'Narzędzia',
       toolsDesc: 'Ustawienia, lista poleceń i notatki.',
@@ -5868,7 +5872,7 @@ const ConcentrationMod = (() => {
       subtitle: 'Znaczniki koncentracji, przypomnienia i rzuty obronne w D&D 5e',
       overview: {
         heading: 'Przegląd',
-        body: 'Concentration śledzi, kto koncentruje się na jakim zaklęciu. Umieszcza znacznik na żetonie rzucającego, wykonuje (lub prosi o) rzut obronny na Kondycję, gdy ten żeton otrzyma obrażenia, i informuje stół, gdy koncentracja się kończy.',
+        body: 'Concentration śledzi, kto koncentruje się na jakim zaklęciu. Umieszcza znacznik na żetonie rzucającego, wykonuje (lub prosi o) rzut obronny na Kondycję, gdy ten żeton otrzyma obrażenia, i informuje drużynę, gdy koncentracja się kończy.',
       },
       quickStart: {
         heading: 'Szybki start',
@@ -5882,8 +5886,8 @@ const ConcentrationMod = (() => {
       concentrating: {
         heading: 'Koncentracja',
         points: [
-          'Podanie innego zaklęcia przenosi na nie koncentrację, tak jak rzucenie nowego zaklęcia wymagającego koncentracji.',
-          'Ręczne nałożenie znacznika na żeton rozpoczyna koncentrację bez zaklęcia; zdjęcie go lub usunięcie żetonu ją kończy.',
+          'Jeśli podasz inne zaklęcie, koncentracja przechodzi na nie, tak jak po rzuceniu nowego zaklęcia wymagającego koncentracji.',
+          'Jeśli ręcznie nałożysz znacznik na żeton, koncentracja zaczyna się bez zaklęcia; zdjęcie znacznika lub usunięcie żetonu ją kończy.',
           'Nowy powiązany żeton koncentrującej się postaci dostaje znacznik, a wklejony żeton ze znacznikiem jest śledzony.',
           'Żetony jednej postaci z powiązanym paskiem punktów wytrzymałości dzielą koncentrację. Niepowiązane żetony, na przykład gromada goblinów z jednej karty, koncentrują się osobno.',
           'Wszyscy widzą wiadomość, gdy koncentracja się zaczyna, zmienia lub kończy, chyba że Wysyłaj przypomnienia do mówi inaczej.',
@@ -5894,15 +5898,15 @@ const ConcentrationMod = (() => {
         points: [
           'ST wynosi 10 lub połowę otrzymanych obrażeń, zależnie od tego, która wartość jest wyższa, maksymalnie ST 30.',
           'Modyfikator pochodzi z Atrybutu premii na karcie postaci; brak wartości liczy się jako 0.',
-          'Automatyczny rzut rzuca od razu. Gdy jest wyłączony, przypomnienie ma przyciski Rzuć i Ułatwienie dla gracza lub MG.',
-          'Nieudany rzut kończy koncentrację. Gdy Koniec przy 0 PW jest włączony, spadek do 0 punktów wytrzymałości kończy ją bez rzutu.',
-          'Menu ułatwień daje postaci ułatwienie w rzutach automatycznych, tak jak atut Wojenny czarodziej (War Caster).',
+          'Automatyczny rzut wykonuje rzut od razu. Gdy jest wyłączony, przypomnienie ma przyciski Rzuć i Ułatwienie dla gracza lub MG.',
+          'Nieudany rzut kończy koncentrację. Gdy Koniec przy 0 PW jest włączony, koncentracja kończy się bez rzutu, jeśli żeton spadnie do 0 punktów wytrzymałości.',
+          'Menu ułatwień daje postaci ułatwienie w rzutach automatycznych, tak jak atut Wojenny czarodziej.',
         ],
       },
       automatic: {
         heading: 'Zaklęcia rzucane z karty postaci',
         points: [
-          'Gdy Auto znacznik koncentracji jest włączony, rzucenie zaklęcia wymagającego koncentracji z karty postaci D&D 5e 2014 (OGL) lub 2024 dodaje znacznik.',
+          'Gdy Auto znacznik koncentracji jest włączony, żeton dostaje znacznik, kiedy z karty postaci D&D 5e 2014 (OGL) lub 2024 zostanie rzucone zaklęcie wymagające koncentracji.',
           'Oznaczane są żetony rzucającego na stronie, którą ogląda; jeśli ich tam nie ma, to żetony na dowolnej stronie.',
           'Liczą się tylko karty od MG, innego Moda lub jednego z graczy postaci. Ponowne rzucenie tego samego zaklęcia niczego nie zmienia.',
           'Karta D&D 2024, która tylko wspomina o koncentracji w tekście, na przykład atut Wojenny czarodziej, może rozpocząć koncentrację, ale nigdy nie zastępuje zaklęcia.',
@@ -6030,7 +6034,7 @@ const ConcentrationMod = (() => {
     },
     advantage: {
       intro:
-        'As personagens definidas como Ativado fazem os testes de concentração com vantagem, como com o talento Conjurador de Guerra. Aplica-se aos testes automáticos.',
+        'As personagens definidas como Ativado fazem os testes de concentração com vantagem, como com o talento Conjurador de Guerra. Isto aplica-se aos testes automáticos.',
       none: 'Não há personagens neste jogo.',
     },
     buttons: {
@@ -6082,7 +6086,7 @@ const ConcentrationMod = (() => {
       },
       bar: {
         label: 'Barra de PV',
-        desc: 'A barra do token que guarda os pontos de vida. O dano nessa barra pede um teste de concentração.',
+        desc: 'A barra do token que guarda os pontos de vida. O dano nessa barra provoca um teste de concentração.',
       },
       send_reminder_to: {
         label: 'Enviar lembrete a',
@@ -6125,14 +6129,14 @@ const ConcentrationMod = (() => {
     help: {
       menu: 'Sem nada selecionado (GM): abre as definições. Com tokens selecionados: inicia ou termina a concentração.',
       toggle:
-        'Os tokens selecionados começam a concentrar-se numa magia. Indique outra magia para mudar; execute-o de novo para terminar.',
+        'Os tokens selecionados começam a concentrar-se numa magia. Indique outra magia para mudar; execute o comando de novo para terminar.',
       end: 'Termina a concentração dos tokens selecionados.',
       status: 'Lista quem está a concentrar-se, com botões Terminar.',
       config: 'Altera uma definição, por exemplo config auto_roll_save|false.',
       advantageMenu: 'Escolhe que personagens fazem os testes de concentração com vantagem.',
       toggleAdvantage: 'Ativa ou desativa a vantagem de uma personagem.',
       roll: 'Lança um teste a partir do botão Lançar ou Vantagem de um lembrete.',
-      journal: 'Reconstrói os folhetos Ajuda e Painel de comandos.',
+      journal: 'Reconstrói os folhetos de ajuda e do painel de comandos.',
       reset: 'Repõe todas as definições nos valores predefinidos.',
       help: 'Mostra esta lista.',
       footer:
@@ -6180,14 +6184,14 @@ const ConcentrationMod = (() => {
       quickStart: {
         heading: 'Início rápido',
         steps: [
-          'Selecione o token do conjurador e escreva !concentration seguido da magia, por exemplo !concentration Bless.',
-          'Altere os pontos de vida do token na bolha da barra. É lançado um teste com CD 10, ou metade do dano se for maior.',
+          'Selecione o token do conjurador e escreva !concentration seguido da magia, por exemplo !concentration Bênção.',
+          'Altere os pontos de vida do token na bolha da barra. É lançado um teste com CD 10, ou igual a metade do dano se esta for maior.',
           'Execute o mesmo comando outra vez, ou retire o marcador, para terminar a concentração.',
           'Escreva !concentration sem nada selecionado para abrir as definições.',
         ],
       },
       concentrating: {
-        heading: 'Concentração',
+        heading: 'Concentrar-se',
         points: [
           'Indicar outra magia passa a concentração para essa magia, tal como lançar uma nova magia de concentração.',
           'Pôr o marcador à mão num token inicia a concentração sem magia; retirá-lo, ou apagar o token, termina-a.',
@@ -6199,7 +6203,7 @@ const ConcentrationMod = (() => {
       saves: {
         heading: 'Testes de concentração',
         points: [
-          'A CD é 10 ou metade do dano sofrido, o que for maior, até CD 30.',
+          'A CD é 10 ou metade do dano sofrido, o que for maior, até um máximo de CD 30.',
           'O modificador vem do Atributo de bónus na ficha da personagem; um valor em falta conta como 0.',
           'Teste automático lança de imediato. Quando desativado, o lembrete tem os botões Lançar e Vantagem para o jogador ou o GM.',
           'Um teste falhado termina a concentração. Com Terminar a 0 PV ativado, descer a 0 pontos de vida termina-a sem teste.',
@@ -6389,7 +6393,7 @@ const ConcentrationMod = (() => {
       },
       bar: {
         label: 'Barra de PV',
-        desc: 'A barra do token que guarda os pontos de vida. Dano nela pede um teste de concentração.',
+        desc: 'A barra do token que guarda os pontos de vida. Dano nessa barra provoca um teste de concentração.',
       },
       send_reminder_to: {
         label: 'Enviar lembrete para',
@@ -6432,14 +6436,14 @@ const ConcentrationMod = (() => {
     help: {
       menu: 'Sem nada selecionado (Mestre): abre as configurações. Com tokens selecionados: inicia ou encerra a concentração.',
       toggle:
-        'Os tokens selecionados começam a se concentrar em uma magia. Informe outra magia para trocar; execute de novo para encerrar.',
+        'Os tokens selecionados começam a se concentrar em uma magia. Informe outra magia para trocar; execute o comando de novo para encerrar.',
       end: 'Encerra a concentração dos tokens selecionados.',
       status: 'Lista quem está se concentrando, com botões Encerrar.',
       config: 'Altera uma configuração, por exemplo config auto_roll_save|false.',
       advantageMenu: 'Escolhe quais personagens fazem os testes de concentração com vantagem.',
       toggleAdvantage: 'Liga ou desliga a vantagem de um personagem.',
       roll: 'Rola um teste pelo botão Rolar ou Vantagem de um lembrete.',
-      journal: 'Recria os folhetos de Ajuda e Painel de comandos.',
+      journal: 'Recria os folhetos de ajuda e do painel de comandos.',
       reset: 'Volta todas as configurações ao padrão.',
       help: 'Mostra esta lista.',
       footer:
@@ -6460,7 +6464,7 @@ const ConcentrationMod = (() => {
     hints: {
       noSelection: 'Selecione o token do conjurador e execute o comando de novo.',
       rollExpired:
-        'Os botões funcionam uma vez só e por 10 minutos. Cause dano ao token de novo para receber um novo.',
+        'Os botões funcionam uma só vez e por 10 minutos. Cause dano ao token de novo para gerar um novo.',
       unknownSetting: 'Digite o comando sem nada selecionado para ver as configurações.',
     },
     warnings: {
@@ -6487,14 +6491,14 @@ const ConcentrationMod = (() => {
       quickStart: {
         heading: 'Início rápido',
         steps: [
-          'Selecione o token do conjurador e digite !concentration seguido da magia, por exemplo !concentration Bless.',
-          'Altere os pontos de vida do token na bolha da barra. Um teste é rolado com CD 10, ou metade do dano se for maior.',
+          'Selecione o token do conjurador e digite !concentration seguido da magia, por exemplo !concentration Bênção.',
+          'Altere os pontos de vida do token na bolha da barra. Um teste é rolado com CD 10, ou igual à metade do dano se ela for maior.',
           'Execute o mesmo comando de novo, ou tire o marcador, para encerrar a concentração.',
           'Digite !concentration sem nada selecionado para abrir as configurações.',
         ],
       },
       concentrating: {
-        heading: 'Concentração',
+        heading: 'Concentrando-se',
         points: [
           'Informar outra magia troca a concentração para ela, como acontece ao conjurar uma nova magia de concentração.',
           'Colocar o marcador à mão em um token inicia a concentração sem magia; tirá-lo, ou apagar o token, a encerra.',
@@ -6506,7 +6510,7 @@ const ConcentrationMod = (() => {
       saves: {
         heading: 'Testes de concentração',
         points: [
-          'A CD é 10 ou metade do dano sofrido, o que for maior, até CD 30.',
+          'A CD é 10 ou metade do dano sofrido, o que for maior, até no máximo CD 30.',
           'O modificador vem do Atributo de bônus na ficha do personagem; um valor ausente conta como 0.',
           'Teste automático rola na hora. Quando desligado, o lembrete tem os botões Rolar e Vantagem para o jogador ou o Mestre.',
           'Uma falha no teste encerra a concentração. Com Encerrar com 0 PV ligado, cair para 0 pontos de vida a encerra sem teste.',
@@ -6556,7 +6560,7 @@ const ConcentrationMod = (() => {
         heading: 'Solução de problemas',
         points: [
           'Nenhum teste quando os pontos de vida caem: confira se o token tem o marcador e se Barra de PV é a barra que você alterou. Dano de outros Mods, como o AlterBars, é percebido em até 2 segundos após o comando deles.',
-          'O modificador é 0: confira o Atributo de bônus com a ficha do personagem.',
+          'O modificador é 0: compare o Atributo de bônus com a ficha do personagem.',
           'Magias conjuradas pela ficha não são detectadas: ligue o Modo de depuração, conjure a magia de novo e leia o console da API.',
           'Dois personagens têm o mesmo nome: a detecção usa o primeiro que encontrar. Dê nomes únicos aos personagens.',
         ],
@@ -6623,7 +6627,7 @@ const ConcentrationMod = (() => {
       zeroHp: '{name} опускается до 0 хитов и теряет концентрацию на заклинании «{spell}».',
       zeroHpNoSpell: '{name} опускается до 0 хитов и теряет концентрацию.',
       checkNeeded:
-        '{name} должен совершить спасбросок Телосложения, чтобы сохранить концентрацию: {dc}.',
+        '{name} должен совершить спасбросок Телосложения ({dc}), чтобы сохранить концентрацию.',
     },
     save: {
       dc: 'Сл',
@@ -6733,7 +6737,7 @@ const ConcentrationMod = (() => {
         desc: 'Сколько пишет Режим отладки: Базовый (кратко) или Подробный.',
       },
       showReadyMessage: {
-        label: 'Показывать сообщение о готовности при загрузке',
+        label: 'Показывать карточку готовности при загрузке',
         desc: 'При каждом запуске песочницы API шептать Мастеру короткую карточку с кнопками Меню, Справка и Состояние.',
       },
     },
@@ -6807,7 +6811,7 @@ const ConcentrationMod = (() => {
           'Если указать другое заклинание, концентрация переключится на него, как при сотворении нового заклинания с концентрацией.',
           'Маркер, поставленный на токен вручную, начинает концентрацию без заклинания; если его снять или удалить токен, она завершится.',
           'Новый связанный токен концентрирующегося персонажа получает маркер, а вставленный токен с маркером начинает отслеживаться.',
-          'Токены одного персонажа со связанной полосой хитов концентрируются вместе. Несвязанные токены, например стая гоблинов с одного листа, концентрируются каждый сам по себе.',
+          'Токены одного персонажа со связанной полосой хитов концентрируются вместе. Несвязанные токены, например банда гоблинов с одного листа, концентрируются каждый сам по себе.',
           'Все видят сообщение, когда концентрация начинается, переключается или заканчивается, если настройка Кому напоминать не задаёт иное.',
         ],
       },
@@ -6856,14 +6860,14 @@ const ConcentrationMod = (() => {
         heading: 'Переход с версии 1.0',
         points: [
           'Настройки, список преимуществ и все команды продолжают работать.',
-          'Сообщения теперь сообщают, когда заканчивается концентрация и на каком заклинании.',
+          'Теперь в сообщениях указано, когда заканчивается концентрация и на каком заклинании.',
           'Токены, на которых уже есть маркер, подхватываются при запуске.',
         ],
       },
       troubleshooting: {
         heading: 'Устранение неполадок',
         points: [
-          'Нет спасброска при потере хитов: проверьте, что на токене есть маркер и что Полоса хитов — та полоса, которую вы меняли. Урон от других Модов, например AlterBars, замечается в течение 2 секунд после их команды.',
+          'Нет спасброска при потере хитов: проверьте, что на токене есть маркер и что Полоса хитов — та полоса, которую вы меняли. Урон от других Модов, например AlterBars, учитывается в течение 2 секунд после их команды.',
           'Модификатор равен 0: сверьте настройку Атрибут бонуса с листом персонажа.',
           'Заклинания из листа не распознаются: включите Режим отладки, сотворите заклинание ещё раз и прочитайте консоль API.',
           'У двух персонажей одинаковое имя: распознавание берёт первое совпадение. Дайте персонажам уникальные имена.',
@@ -6909,7 +6913,7 @@ const ConcentrationMod = (() => {
       migrated:
         'Actualizado desde la versión 1.0. Se han conservado tus ajustes y tu lista de ventaja, y tus macros antiguas siguen funcionando.',
       reconciled:
-        'Sincronizado con el mapa: fichas concentradas encontradas: {added}; entradas antiguas eliminadas: {dropped}.',
+        'Sincronizado con el mapa: fichas en concentración encontradas: {added}; entradas antiguas eliminadas: {dropped}.',
       settingChanged: '{setting} ahora es {value}.',
       confirmReset:
         '¿Devolver todos los ajustes a sus valores por defecto y vaciar la lista de ventaja? Los marcadores de concentración del mapa se mantienen.',
@@ -6952,7 +6956,7 @@ const ConcentrationMod = (() => {
     },
     advantage: {
       intro:
-        'Los personajes en Activado hacen sus salvaciones de concentración con ventaja, como con la dote Lanzador de guerra. Se aplica a las salvaciones automáticas.',
+        'Los personajes marcados como Activado hacen sus salvaciones de concentración con ventaja, como con la dote Lanzador de guerra. Esto se aplica a las salvaciones automáticas.',
       none: 'No hay personajes en esta partida.',
     },
     buttons: {
@@ -6968,7 +6972,7 @@ const ConcentrationMod = (() => {
       concentrate: 'Concentrarse en…',
       toggle: 'Alternar',
       journal: 'Reconstruir documentos',
-      deck: 'Command Deck',
+      deck: 'Panel de comandos',
       hideReady: 'Ocultar al cargar',
     },
     prompts: {
@@ -7004,7 +7008,7 @@ const ConcentrationMod = (() => {
       },
       bar: {
         label: 'Barra de PG',
-        desc: 'La barra de la ficha que guarda los puntos de golpe. El daño en ella pide una salvación de concentración.',
+        desc: 'La barra de la ficha que guarda los puntos de golpe. El daño que recibe provoca una salvación de concentración.',
       },
       send_reminder_to: {
         label: 'Enviar aviso a',
@@ -7017,7 +7021,7 @@ const ConcentrationMod = (() => {
       },
       auto_roll_save: {
         label: 'Salvación automática',
-        desc: 'Tira la salvación en cuanto una ficha concentrada recibe daño. Si está desactivado, el aviso trae los botones Tirar y Ventaja.',
+        desc: 'Tira la salvación en cuanto una ficha que se está concentrando recibe daño. Si está desactivado, el aviso trae los botones Tirar y Ventaja.',
       },
       show_roll_button: {
         label: 'Botón de tirada',
@@ -7054,7 +7058,7 @@ const ConcentrationMod = (() => {
       advantageMenu: 'Elige qué personajes hacen las salvaciones de concentración con ventaja.',
       toggleAdvantage: 'Activa o desactiva la ventaja de un personaje.',
       roll: 'Tira una salvación desde el botón Tirar o Ventaja de un aviso.',
-      journal: 'Reconstruye los documentos de Ayuda y Command Deck.',
+      journal: 'Reconstruye los documentos de ayuda y del panel de comandos.',
       reset: 'Devuelve todos los ajustes a sus valores por defecto.',
       help: 'Muestra esta lista.',
       footer:
@@ -7083,7 +7087,7 @@ const ConcentrationMod = (() => {
         'El marcador de estado «{marker}» no es uno de los marcadores de esta partida. Elige otro en los ajustes.',
     },
     deck: {
-      subtitle: 'Command Deck',
+      subtitle: 'Panel de comandos',
       selected: 'Fichas seleccionadas',
       selectedDesc: 'Selecciona antes la ficha del lanzador de conjuros.',
       table: 'La mesa',
@@ -7102,8 +7106,8 @@ const ConcentrationMod = (() => {
       quickStart: {
         heading: 'Inicio rápido',
         steps: [
-          'Selecciona la ficha del lanzador de conjuros y escribe !concentration seguido del conjuro, por ejemplo !concentration Bless.',
-          'Cambia los puntos de golpe de la ficha en la burbuja de su barra. Se tira una salvación con CD 10, o la mitad del daño si es mayor.',
+          'Selecciona la ficha del lanzador de conjuros y escribe !concentration seguido del conjuro, por ejemplo !concentration Bendición.',
+          'Cambia los puntos de golpe de la ficha en la burbuja de su barra. Se tira una salvación con CD 10, o igual a la mitad del daño si esta es mayor.',
           'Vuelve a ejecutar el mismo comando, o quita el marcador, para terminar la concentración.',
           'Escribe !concentration sin nada seleccionado para abrir los ajustes.',
         ],
@@ -7111,9 +7115,9 @@ const ConcentrationMod = (() => {
       concentrating: {
         heading: 'Concentrarse',
         points: [
-          'Nombrar otro conjuro cambia la concentración a ese conjuro, igual que al lanzar un nuevo conjuro de concentración.',
+          'Nombrar otro conjuro traslada la concentración a ese conjuro, igual que al lanzar un nuevo conjuro de concentración.',
           'Poner el marcador a mano en una ficha inicia la concentración sin conjuro; quitarlo, o borrar la ficha, la termina.',
-          'Una nueva ficha vinculada de un personaje concentrado recibe el marcador, y una ficha pegada que lleva el marcador queda registrada.',
+          'Una nueva ficha vinculada de un personaje que se está concentrando recibe el marcador, y una ficha pegada que lleva el marcador queda registrada.',
           'Las fichas de un mismo personaje con la barra de puntos de golpe vinculada comparten la concentración. Las fichas sin vincular, como una banda de goblins de una sola hoja, se concentran cada una por su cuenta.',
           'Todos ven un mensaje cuando la concentración empieza, cambia o termina, salvo que Enviar aviso a diga otra cosa.',
         ],
@@ -7164,7 +7168,7 @@ const ConcentrationMod = (() => {
         points: [
           'Los ajustes, la lista de ventaja y todos los comandos siguen funcionando.',
           'Los mensajes indican ahora cuándo termina la concentración, y en qué conjuro.',
-          'Las fichas que ya llevan el marcador se recogen al arrancar.',
+          'Las fichas que ya llevan el marcador se detectan al arrancar.',
         ],
       },
       troubleshooting: {
@@ -7206,11 +7210,11 @@ const ConcentrationMod = (() => {
       check: 'Koncentrationsslag',
     },
     welcome: {
-      body: 'Concentration {version} är redo. Välj en besvärjares token och skriv {command} med namnet på en besvärjelse för att börja. Menyn har inställningarna.',
+      body: 'Concentration {version} är redo. Välj en besvärjares token och skriv {command} med namnet på en besvärjelse för att börja. Inställningarna finns i menyn.',
     },
     ready: {
       body: 'Concentration {version} är redo.',
-      hint: 'Slå på ”{setting}” under Inställningar för att se ett kort klar-kort varje gång API-sandboxen startar.',
+      hint: 'Slå på ”{setting}” under Inställningar för att få ett kort klar-meddelande varje gång API-sandboxen startar.',
     },
     messages: {
       migrated:
@@ -7259,7 +7263,7 @@ const ConcentrationMod = (() => {
     },
     advantage: {
       intro:
-        'Rollpersoner som står på På slår sina koncentrationsslag med fördel, som med featen War Caster. Det gäller automatiska räddningsslag.',
+        'Rollpersoner som är inställda på På slår sina koncentrationsslag med fördel, som med featen War Caster. Det gäller räddningsslag som slås automatiskt.',
       none: 'Det finns inga rollpersoner i det här spelet.',
     },
     buttons: {
@@ -7348,7 +7352,7 @@ const ConcentrationMod = (() => {
       },
       showReadyMessage: {
         label: 'Visa klar-meddelandet vid laddning',
-        desc: 'Viskar ett kort kort med knapparna Meny, Hjälp och Status till GM varje gång API-sandboxen startar.',
+        desc: 'Viskar ett kort meddelande med knapparna Meny, Hjälp och Status till GM varje gång API-sandboxen startar.',
       },
     },
     help: {
@@ -7377,7 +7381,7 @@ const ConcentrationMod = (() => {
       badSettingValue: '”{value}” är inte ett giltigt värde för {key}.',
       rollExpired: 'Den knappen har gått ut.',
       unknownCharacter: 'Den rollpersonen finns inte längre.',
-      internal: 'Något gick fel. API-konsolen har detaljerna.',
+      internal: 'Något gick fel. Detaljerna finns i API-konsolen.',
     },
     hints: {
       noSelection: 'Välj besvärjarens token och kör sedan kommandot igen.',
@@ -7392,7 +7396,7 @@ const ConcentrationMod = (() => {
       subtitle: 'Kommandopanel',
       selected: 'Valda tokens',
       selectedDesc: 'Välj besvärjarens token först.',
-      table: 'Spelbordet',
+      table: 'Vid bordet',
       tableDesc: 'Se vem som koncentrerar sig och vem som har fördel på sina räddningsslag.',
       tools: 'Verktyg',
       toolsDesc: 'Inställningar, kommandolistan och handouterna.',
@@ -7403,7 +7407,7 @@ const ConcentrationMod = (() => {
       subtitle: 'Koncentrationsmarkörer, påminnelser och räddningsslag för D&D 5e',
       overview: {
         heading: 'Översikt',
-        body: 'Concentration håller reda på vem som koncentrerar sig på vilken besvärjelse. Den sätter en markör på besvärjarens token, slår (eller ber om) ett räddningsslag för Tålighet när den token tar skada, och berättar för bordet när koncentrationen tar slut.',
+        body: 'Concentration håller reda på vem som koncentrerar sig på vilken besvärjelse. Den sätter en markör på besvärjarens token, slår (eller ber om) ett räddningsslag för Tålighet när den token tar skada, och meddelar gruppen när koncentrationen tar slut.',
       },
       quickStart: {
         heading: 'Snabbstart',
@@ -7430,14 +7434,14 @@ const ConcentrationMod = (() => {
           'DC är 10 eller halva den skada som tagits, beroende på vilket som är högst, upp till DC 30.',
           'Modifikatorn kommer från Bonusattribut i rollpersonens rollformulär; ett värde som saknas räknas som 0.',
           'Autoslå räddningsslag slår direkt. När det är av har påminnelsen knapparna Slå och Fördel för spelaren eller GM.',
-          'Ett misslyckat räddningsslag avslutar koncentrationen. Med Avsluta vid 0 HP på avslutar ett fall till 0 träffpoäng den utan räddningsslag.',
+          'Ett misslyckat räddningsslag avslutar koncentrationen. Är Avsluta vid 0 HP på avslutas koncentrationen utan räddningsslag när token sjunker till 0 träffpoäng.',
           'Fördelsmeny ger en rollperson fördel på automatiska räddningsslag, som featen War Caster gör.',
         ],
       },
       automatic: {
         heading: 'Besvärjelser från rollformuläret',
         points: [
-          'Med Automarkör på sätter en koncentrationsbesvärjelse kastad från ett rollformulär för D&D 5e 2014 (OGL) eller 2024 ut markören.',
+          'Är Automarkör på får token markören när en koncentrationsbesvärjelse kastas från ett rollformulär för D&D 5e 2014 (OGL) eller 2024.',
           'Besvärjarens tokens på den sida de tittar på får markören; finns det inga där får tokens på valfri sida den.',
           'Bara kort från GM, en annan Mod eller någon av rollpersonens spelare räknas. Att kasta samma besvärjelse igen ändrar ingenting.',
           'Ett kort från D&D 2024 som bara nämner koncentration i texten, som featen War Caster, kan starta koncentration men ersätter aldrig en besvärjelse.',
@@ -7487,7 +7491,7 @@ const ConcentrationMod = (() => {
         body: 'Concentration är översatt till språken nedan. Välj ett med inställningen Språk.',
         colCode: 'Kod',
         colName: 'Språk',
-        colNative: 'Eget namn',
+        colNative: 'Namn på språket',
         switch: 'Klicka på en kod för att byta till det språket.',
       },
       credits: {
@@ -7502,8 +7506,8 @@ const ConcentrationMod = (() => {
 
   const TRANSLATION$1 = {
     titles: {
-      menu: 'Konsantrasyon Ayarları',
-      help: 'Konsantrasyon Komutları',
+      menu: 'Concentration Ayarları',
+      help: 'Concentration Komutları',
       status: 'Kim Konsantre Oluyor',
       advantage: 'Konsantrasyon Kurtarma Zarlarında Avantaj',
       reset: "Concentration'ı Sıfırla",
@@ -7522,7 +7526,7 @@ const ConcentrationMod = (() => {
       migrated:
         '1.0 sürümünden yükseltildi. Ayarlarınız ve avantaj listeniz korundu, eski makrolarınız da çalışmaya devam ediyor.',
       reconciled:
-        'Haritayla eşitlendi: bulunan konsantre jetonlar: {added}, kaldırılan eski kayıtlar: {dropped}.',
+        'Haritayla eşitlendi: bulunan konsantrasyondaki jetonlar: {added}, kaldırılan eski kayıtlar: {dropped}.',
       settingChanged: '{setting} artık: {value}.',
       confirmReset:
         'Tüm ayarlar varsayılanlarına döndürülsün ve avantaj listesi temizlensin mi? Haritadaki konsantrasyon işaretleri yerinde kalır.',
@@ -7533,7 +7537,7 @@ const ConcentrationMod = (() => {
       started: '{name} artık {spell} büyüsüne konsantre oluyor.',
       startedNoSpell: '{name} artık konsantre oluyor.',
       switched:
-        '{name}, {old} büyüsüne konsantrasyonu bırakıyor ve artık {spell} büyüsüne konsantre oluyor.',
+        '{name}, {old} büyüsüne konsantre olmayı bırakıyor ve artık {spell} büyüsüne konsantre oluyor.',
       switchedNoSpell: '{name} artık konsantre oluyor.',
       ended: '{name} artık {spell} büyüsüne konsantre olmuyor.',
       endedNoSpell: '{name} artık konsantre olmuyor.',
@@ -7550,7 +7554,7 @@ const ConcentrationMod = (() => {
       dc: 'DC',
       dcValue: 'DC {dc}',
       modifier: 'Değiştirici',
-      roll: 'At',
+      roll: 'Atış',
       advantageRoll: '{first} ve {second} (avantaj)',
       success: 'Başarılı',
       failure: 'Başarısız',
@@ -7581,7 +7585,7 @@ const ConcentrationMod = (() => {
       concentrate: 'Konsantre ol…',
       toggle: 'Aç/Kapat',
       journal: 'Notları Yeniden Oluştur',
-      deck: 'Komut Destesi',
+      deck: 'Komut Paneli',
       hideReady: 'Yüklemede gizle',
     },
     prompts: {
@@ -7660,7 +7664,7 @@ const ConcentrationMod = (() => {
     help: {
       menu: 'Hiçbir şey seçili değilken (GM): ayarları açar. Jetonlar seçiliyken: konsantrasyonu başlatır ya da bitirir.',
       toggle:
-        'Seçili jetonlarla bir büyüye konsantre olmaya başlar. Değiştirmek için başka bir büyü adı verin; bitirmek için yeniden çalıştırın.',
+        'Seçili jetonlar bir büyüye konsantre olmaya başlar. Değiştirmek için başka bir büyü adı verin; bitirmek için yeniden çalıştırın.',
       end: 'Seçili jetonların konsantrasyonunu bitirir.',
       status: 'Kimin konsantre olduğunu Bitir düğmeleriyle listeler.',
       config: 'Bir ayarı değiştirir, örneğin config auto_roll_save|false.',
@@ -7668,7 +7672,7 @@ const ConcentrationMod = (() => {
         'Hangi karakterlerin konsantrasyon kurtarma zarlarını avantajla atacağını seçin.',
       toggleAdvantage: 'Bir karakter için avantajı açar ya da kapatır.',
       roll: 'Bir hatırlatmanın At ya da Avantaj düğmesinden kurtarma zarı atar.',
-      journal: 'Yardım ve Komut Destesi notlarını yeniden oluşturur.',
+      journal: 'Yardım ve Komut Paneli notlarını yeniden oluşturur.',
       reset: 'Tüm ayarları varsayılanlarına döndürür.',
       help: 'Bu listeyi gösterir.',
       footer: 'Tam açıklamalar "{help}" notunda; düğmeler "{deck}" notunda.',
@@ -7696,7 +7700,7 @@ const ConcentrationMod = (() => {
         '"{marker}" durum işareti bu oyunun işaretlerinden biri değil. Ayarlardan başka bir tane seçin.',
     },
     deck: {
-      subtitle: 'Komut Destesi',
+      subtitle: 'Komut Paneli',
       selected: 'Seçili Jetonlar',
       selectedDesc: 'Önce büyücünün jetonunu seçin.',
       table: 'Masa',
@@ -7715,14 +7719,14 @@ const ConcentrationMod = (() => {
       quickStart: {
         heading: 'Hızlı başlangıç',
         steps: [
-          'Büyücünün jetonunu seçin ve !concentration ardından büyünün adını yazın, örneğin !concentration Bless.',
+          'Büyücünün jetonunu seçin ve !concentration ardından büyünün adını yazın, örneğin !concentration Kutsama.',
           'Jetonun can puanlarını çubuk balonundan değiştirin. Kurtarma zarı DC 10 ile atılır; hasarın yarısı daha yüksekse o değer kullanılır.',
           'Konsantrasyonu bitirmek için aynı komutu yeniden çalıştırın ya da işareti kaldırın.',
           'Ayarları açmak için hiçbir şey seçmeden !concentration yazın.',
         ],
       },
       concentrating: {
-        heading: 'Konsantrasyon',
+        heading: 'Konsantre olmak',
         points: [
           'Başka bir büyü adı vermek, yeni bir konsantrasyon büyüsü yapmak gibi, konsantrasyonu o büyüye geçirir.',
           'İşareti bir jetona elle koymak, büyü olmadan konsantrasyonu başlatır; işareti kaldırmak ya da jetonu silmek onu bitirir.',
@@ -7850,7 +7854,7 @@ const ConcentrationMod = (() => {
       keptNoSpell: '{name} утримує концентрацію.',
       zeroHp: '{name} опускається до 0 хітів і втрачає концентрацію на заклинанні «{spell}».',
       zeroHpNoSpell: '{name} опускається до 0 хітів і втрачає концентрацію.',
-      checkNeeded: '{name} має зробити рятівний кидок Статури, щоб утримати концентрацію: {dc}.',
+      checkNeeded: '{name} має зробити рятівний кидок Статури ({dc}), щоб утримати концентрацію.',
     },
     save: {
       dc: 'КС',
@@ -7888,7 +7892,7 @@ const ConcentrationMod = (() => {
       toggle: 'Перемкнути',
       journal: 'Створити матеріали заново',
       deck: 'Панель команд',
-      hideReady: 'Сховати під час завантаження',
+      hideReady: 'Сховати при завантаженні',
     },
     prompts: {
       spell: 'Заклинання',
@@ -7931,7 +7935,7 @@ const ConcentrationMod = (() => {
       },
       auto_add_concentration_marker: {
         label: 'Автомаркер концентрації',
-        desc: 'Ставити маркер, коли заклинання з концентрацією створено з аркуша персонажа.',
+        desc: 'Ставити маркер, коли заклинання з концентрацією накладено з аркуша персонажа.',
         hint: 'Аркуші D&D 5e 2014 (OGL) і 2024.',
       },
       auto_roll_save: {
@@ -7959,7 +7963,7 @@ const ConcentrationMod = (() => {
         desc: 'Скільки пише Режим налагодження: Базовий (коротко) або Докладний.',
       },
       showReadyMessage: {
-        label: 'Показувати повідомлення про готовність під час завантаження',
+        label: 'Показувати картку готовності при завантаженні',
         desc: 'Під час кожного запуску пісочниці API шепотіти Майстрові коротку картку з кнопками Меню, Довідка та Стан.',
       },
     },
@@ -8029,10 +8033,10 @@ const ConcentrationMod = (() => {
       concentrating: {
         heading: 'Концентрація',
         points: [
-          'Якщо вказати інше заклинання, концентрація перемкнеться на нього, як під час створення нового заклинання з концентрацією.',
+          'Якщо вказати інше заклинання, концентрація перемкнеться на нього, як під час накладання нового заклинання з концентрацією.',
           'Маркер, поставлений на токен вручну, починає концентрацію без заклинання; якщо його зняти або видалити токен, вона завершиться.',
           'Новий зв’язаний токен персонажа, що концентрується, отримує маркер, а вставлений токен із маркером починає відстежуватися.',
-          'Токени одного персонажа зі зв’язаною смугою хітів концентруються разом. Незв’язані токени, як-от зграя гоблінів з одного аркуша, концентруються кожен окремо.',
+          'Токени одного персонажа зі зв’язаною смугою хітів концентруються разом. Незв’язані токени, як-от ватага гоблінів з одного аркуша, концентруються кожен окремо.',
           'Усі бачать повідомлення, коли концентрація починається, перемикається або закінчується, якщо налаштування Кому нагадувати не визначає інше.',
         ],
       },
@@ -8049,9 +8053,9 @@ const ConcentrationMod = (() => {
       automatic: {
         heading: 'Заклинання з аркуша персонажа',
         points: [
-          'Якщо ввімкнено Автомаркер концентрації, створення заклинання з концентрацією з аркуша D&D 5e 2014 (OGL) або 2024 ставить маркер.',
+          'Якщо ввімкнено Автомаркер концентрації, накладання заклинання з концентрацією з аркуша D&D 5e 2014 (OGL) або 2024 ставить маркер.',
           'Маркер отримують токени заклинача на сторінці, яку він переглядає; якщо там їх немає — токени на будь-якій сторінці.',
-          'Враховуються лише картки від Майстра, іншого Моду або одного з гравців персонажа. Повторне створення того самого заклинання нічого не змінює.',
+          'Враховуються лише картки від Майстра, іншого Моду або одного з гравців персонажа. Повторне накладання того самого заклинання нічого не змінює.',
           'Картка D&D 2024, яка лише згадує концентрацію в тексті, наприклад риса «Бойовий заклинач», може почати концентрацію, але ніколи не замінює заклинання.',
           'Аркушам D&D 2024 може знадобитися сервер API Experimental. Увімкніть Режим налагодження, щоб побачити, чому заклинання було чи не було розпізнано.',
         ],
@@ -8081,16 +8085,16 @@ const ConcentrationMod = (() => {
         heading: 'Перехід з версії 1.0',
         points: [
           'Налаштування, список переваг і всі команди й далі працюють.',
-          'Повідомлення тепер кажуть, коли закінчується концентрація і на якому заклинанні.',
+          'Тепер повідомлення вказують, коли закінчується концентрація і на якому заклинанні.',
           'Токени, на яких уже є маркер, підхоплюються під час запуску.',
         ],
       },
       troubleshooting: {
         heading: 'Усунення несправностей',
         points: [
-          'Немає рятівного кидка при втраті хітів: перевірте, що на токені є маркер і що Смуга хітів — це та смуга, яку ви змінювали. Шкоду від інших Модів, наприклад AlterBars, помічено протягом 2 секунд після їхньої команди.',
+          'Немає рятівного кидка при втраті хітів: перевірте, що на токені є маркер і що Смуга хітів — це та смуга, яку ви змінювали. Шкоду від інших Модів, наприклад AlterBars, буде помічено протягом 2 секунд після їхньої команди.',
           'Модифікатор дорівнює 0: звірте налаштування Атрибут бонусу з аркушем персонажа.',
-          'Заклинання з аркуша не розпізнаються: увімкніть Режим налагодження, створіть заклинання ще раз і прочитайте консоль API.',
+          'Заклинання з аркуша не розпізнаються: увімкніть Режим налагодження, накладіть заклинання ще раз і прочитайте консоль API.',
           'Два персонажі мають однакове ім’я: розпізнавання бере перший збіг. Дайте персонажам унікальні імена.',
         ],
       },

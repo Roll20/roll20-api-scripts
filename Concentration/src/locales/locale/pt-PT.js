@@ -62,7 +62,7 @@ const TRANSLATION = {
   },
   advantage: {
     intro:
-      'As personagens definidas como Ativado fazem os testes de concentração com vantagem, como com o talento Conjurador de Guerra. Aplica-se aos testes automáticos.',
+      'As personagens definidas como Ativado fazem os testes de concentração com vantagem, como com o talento Conjurador de Guerra. Isto aplica-se aos testes automáticos.',
     none: 'Não há personagens neste jogo.',
   },
   buttons: {
@@ -114,7 +114,7 @@ const TRANSLATION = {
     },
     bar: {
       label: 'Barra de PV',
-      desc: 'A barra do token que guarda os pontos de vida. O dano nessa barra pede um teste de concentração.',
+      desc: 'A barra do token que guarda os pontos de vida. O dano nessa barra provoca um teste de concentração.',
     },
     send_reminder_to: {
       label: 'Enviar lembrete a',
@@ -157,14 +157,14 @@ const TRANSLATION = {
   help: {
     menu: 'Sem nada selecionado (GM): abre as definições. Com tokens selecionados: inicia ou termina a concentração.',
     toggle:
-      'Os tokens selecionados começam a concentrar-se numa magia. Indique outra magia para mudar; execute-o de novo para terminar.',
+      'Os tokens selecionados começam a concentrar-se numa magia. Indique outra magia para mudar; execute o comando de novo para terminar.',
     end: 'Termina a concentração dos tokens selecionados.',
     status: 'Lista quem está a concentrar-se, com botões Terminar.',
     config: 'Altera uma definição, por exemplo config auto_roll_save|false.',
     advantageMenu: 'Escolhe que personagens fazem os testes de concentração com vantagem.',
     toggleAdvantage: 'Ativa ou desativa a vantagem de uma personagem.',
     roll: 'Lança um teste a partir do botão Lançar ou Vantagem de um lembrete.',
-    journal: 'Reconstrói os folhetos Ajuda e Painel de comandos.',
+    journal: 'Reconstrói os folhetos de ajuda e do painel de comandos.',
     reset: 'Repõe todas as definições nos valores predefinidos.',
     help: 'Mostra esta lista.',
     footer:
@@ -212,14 +212,14 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Início rápido',
       steps: [
-        'Selecione o token do conjurador e escreva !concentration seguido da magia, por exemplo !concentration Bless.',
-        'Altere os pontos de vida do token na bolha da barra. É lançado um teste com CD 10, ou metade do dano se for maior.',
+        'Selecione o token do conjurador e escreva !concentration seguido da magia, por exemplo !concentration Bênção.',
+        'Altere os pontos de vida do token na bolha da barra. É lançado um teste com CD 10, ou igual a metade do dano se esta for maior.',
         'Execute o mesmo comando outra vez, ou retire o marcador, para terminar a concentração.',
         'Escreva !concentration sem nada selecionado para abrir as definições.',
       ],
     },
     concentrating: {
-      heading: 'Concentração',
+      heading: 'Concentrar-se',
       points: [
         'Indicar outra magia passa a concentração para essa magia, tal como lançar uma nova magia de concentração.',
         'Pôr o marcador à mão num token inicia a concentração sem magia; retirá-lo, ou apagar o token, termina-a.',
@@ -231,7 +231,7 @@ const TRANSLATION = {
     saves: {
       heading: 'Testes de concentração',
       points: [
-        'A CD é 10 ou metade do dano sofrido, o que for maior, até CD 30.',
+        'A CD é 10 ou metade do dano sofrido, o que for maior, até um máximo de CD 30.',
         'O modificador vem do Atributo de bónus na ficha da personagem; um valor em falta conta como 0.',
         'Teste automático lança de imediato. Quando desativado, o lembrete tem os botões Lançar e Vantagem para o jogador ou o GM.',
         'Um teste falhado termina a concentração. Com Terminar a 0 PV ativado, descer a 0 pontos de vida termina-a sem teste.',

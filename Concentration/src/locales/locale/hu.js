@@ -1,20 +1,20 @@
 const TRANSLATION = {
   titles: {
-    menu: 'Koncentráció beállítások',
-    help: 'Koncentráció parancsok',
+    menu: 'Koncentráció – beállítások',
+    help: 'Koncentráció – parancsok',
     status: 'Ki koncentrál',
     advantage: 'Előny a koncentrációs mentődobásokra',
     reset: 'Koncentráció visszaállítása',
     concentration: 'Koncentráció',
     save: 'Koncentrációs mentődobás',
-    check: 'Koncentráció ellenőrzés',
+    check: 'Koncentrációs próba',
   },
   welcome: {
     body: 'A Concentration {version} készen áll. Kezdésként jelöld ki a varázslat használójának tokenjét, és írd be: {command} egy tetszőleges varázslat nevével. A beállításokat a menüben találod.',
   },
   ready: {
     body: 'A Concentration {version} készen áll.',
-    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+    hint: 'Ha az API-homokozó minden indulásakor szeretnél egy rövid készenléti kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
   },
   messages: {
     migrated:
@@ -34,14 +34,14 @@ const TRANSLATION = {
     switchedNoSpell: '{name} mostantól koncentrál.',
     ended: '{name} már nem koncentrál erre: {spell}.',
     endedNoSpell: '{name} már nem koncentrál.',
-    lost: '{name} elveszíti a koncentrációt ezen: {spell}.',
-    lostNoSpell: '{name} elveszíti a koncentrációt.',
+    lost: '{name} koncentrációja megszakad: {spell}.',
+    lostNoSpell: '{name} koncentrációja megszakad.',
     kept: '{name} tovább koncentrál erre: {spell}.',
     keptNoSpell: '{name} tovább koncentrál.',
-    zeroHp: '{name} 0 életerőpontra csökken, és elveszíti a koncentrációt ezen: {spell}.',
-    zeroHpNoSpell: '{name} 0 életerőpontra csökken, és elveszíti a koncentrációt.',
+    zeroHp: '{name} 0 életerőpontra esik, és megszakad a koncentrációja: {spell}.',
+    zeroHpNoSpell: '{name} 0 életerőpontra esik, és megszakad a koncentrációja.',
     checkNeeded:
-      '{name} csak sikeres Állóképesség mentődobással tarthatja meg a koncentrációt: {dc}.',
+      '{name} csak sikeres Állóképesség-mentődobással ({dc}) tarthatja meg a koncentrációját.',
   },
   save: {
     dc: 'NF',
@@ -70,7 +70,7 @@ const TRANSLATION = {
     roll: 'Dobás',
     advantage: 'Előny',
     status: 'Állapot',
-    advantageMenu: 'Előny menü',
+    advantageMenu: 'Előnymenü',
     help: 'Súgó',
     reset: 'Visszaállítás',
     confirmReset: 'Beállítások visszaállítása',
@@ -114,7 +114,7 @@ const TRANSLATION = {
       desc: 'A koncentrációt mutató tokenjelölő. Egyéni tokenjelölők is használhatók.',
     },
     bar: {
-      label: 'ÉP sáv',
+      label: 'ÉP-sáv',
       desc: 'Az életerőpontokat tartalmazó tokensáv. Az ezen elszenvedett sebzés koncentrációs mentődobást vált ki.',
     },
     send_reminder_to: {
@@ -123,7 +123,7 @@ const TRANSLATION = {
     },
     auto_add_concentration_marker: {
       label: 'Automatikus jelölő',
-      desc: 'Felteszi a jelölőt, amikor egy koncentrációs varázslatot karakterlapról varázsolnak.',
+      desc: 'Felteszi a jelölőt, amikor egy koncentrációs varázslatot karakterlapról használnak.',
       hint: 'D&D 5e 2014 (OGL) és 2024 karakterlapok.',
     },
     auto_roll_save: {
@@ -131,7 +131,7 @@ const TRANSLATION = {
       desc: 'Azonnal dob, amint egy koncentráló token sebzést szenved. Kikapcsolva az emlékeztetőn Dobás és Előny gomb van.',
     },
     show_roll_button: {
-      label: 'Dobás gomb',
+      label: 'Dobásgomb',
       desc: 'Dobás és Előny gombot tesz az emlékeztetőre, ha az Automatikus dobás ki van kapcsolva.',
     },
     end_at_zero: {
@@ -139,7 +139,7 @@ const TRANSLATION = {
       desc: 'Mentődobás nélkül véget vet a koncentrációnak, ha a token 0 életerőpontra csökken.',
     },
     bonus_attribute: {
-      label: 'Bónusz attribútum',
+      label: 'Bónuszattribútum',
       desc: 'A karakterlap attribútuma, amely hozzáadódik a koncentrációs mentődobásokhoz. A constitution_save_mod a D&D 5e 2014 és 2024 lapokon működik.',
     },
     debug: {
@@ -151,8 +151,8 @@ const TRANSLATION = {
       desc: 'Mennyit ír a Hibakereső mód: Alap (röviden) vagy Részletes.',
     },
     showReadyMessage: {
-      label: 'Kész üzenet megjelenítése betöltéskor',
-      desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Állapot gombokkal.',
+      label: 'Készenléti kártya betöltéskor',
+      desc: 'Az API-homokozó minden indulásakor rövid kártyát suttog a KM-nek Menü, Súgó és Állapot gombokkal.',
     },
   },
   help: {
@@ -220,7 +220,7 @@ const TRANSLATION = {
     concentrating: {
       heading: 'Koncentrálás',
       points: [
-        'Másik varázslat megadása átváltja rá a koncentrációt, ahogy egy új koncentrációs varázslat elvarázslása is.',
+        'Másik varázslat megadása átváltja rá a koncentrációt, ahogy egy új koncentrációs varázslat használata is.',
         'Ha kézzel teszed fel a jelölőt egy tokenre, az varázslat nélküli koncentrációt indít; a levétele vagy a token törlése befejezi.',
         'Egy koncentráló karakter új, összekapcsolt tokenje megkapja a jelölőt, a beillesztett, jelölőt viselő tokent pedig követi a Mod.',
         'Egy karakter összekapcsolt ÉP-sávú tokenjei közösen koncentrálnak. A nem összekapcsolt tokenek, például egy lapról készült goblincsapat, külön-külön koncentrálnak.',
@@ -231,18 +231,18 @@ const TRANSLATION = {
       heading: 'Koncentrációs mentődobások',
       points: [
         'Az NF 10 vagy az elszenvedett sebzés fele, amelyik nagyobb, legfeljebb NF 30.',
-        'A módosító a karakterlapról jön, a Bónusz attribútum beállítás szerint; a hiányzó érték 0-nak számít.',
+        'A módosító a karakterlapról jön, a Bónuszattribútum beállítás szerint; a hiányzó érték 0-nak számít.',
         'Az Automatikus dobás azonnal dob. Kikapcsolva az emlékeztetőn Dobás és Előny gomb van a játékosnak vagy a KM-nek.',
         'A sikertelen mentődobás véget vet a koncentrációnak. Ha a Vége 0 ÉP-nál be van kapcsolva, a 0 életerőpontra csökkenés mentődobás nélkül véget vet neki.',
-        'Az Előny menü előnyt ad egy karakternek az automatikus mentődobásokra, ahogy a Harci varázsló (War Caster) adottság.',
+        'Az Előnymenü előnyt ad egy karakternek az automatikus mentődobásokra, ahogy a Harci varázsló (War Caster) adottság.',
       ],
     },
     automatic: {
-      heading: 'Karakterlapról varázsolt varázslatok',
+      heading: 'Karakterlapról használt varázslatok',
       points: [
-        'Ha az Automatikus jelölő be van kapcsolva, egy koncentrációs varázslat D&D 5e 2014 (OGL) vagy 2024 karakterlapról történő elvarázslása felteszi a jelölőt.',
+        'Ha az Automatikus jelölő be van kapcsolva, a jelölő felkerül, amikor egy D&D 5e 2014 (OGL) vagy 2024 karakterlapról koncentrációs varázslatot használnak.',
         'A varázslat használójának tokenjei azon az oldalon kapnak jelölőt, amelyet éppen néz; ha ott nincs, akkor bármely oldalon.',
-        'Csak a KM, egy másik Mod vagy a karakter valamelyik játékosa által küldött kártyák számítanak. Ugyanannak a varázslatnak az újbóli elvarázslása nem változtat semmin.',
+        'Csak a KM, egy másik Mod vagy a karakter valamelyik játékosa által küldött kártyák számítanak. Ugyanannak a varázslatnak az ismételt használata nem változtat semmin.',
         'Egy D&D 2024 kártya, amely csak a szövegében említi a koncentrációt, például a Harci varázsló adottság, indíthat koncentrációt, de varázslatot sosem vált le.',
         'A D&D 2024 lapokhoz Experimental API-szerver kellhet. Kapcsold be a Hibakereső módot, hogy lásd, miért ismerte fel (vagy nem) a varázslatot.',
       ],
@@ -272,16 +272,16 @@ const TRANSLATION = {
       heading: 'Frissítés az 1.0-s verzióról',
       points: [
         'A beállítások, az előnylista és minden parancs továbbra is működik.',
-        'Az üzenetek most megmondják, mikor ér véget a koncentráció, és melyik varázslaton.',
+        'Az üzenetek már jelzik, mikor ér véget a koncentráció, és melyik varázslatra vonatkozott.',
         'A már jelölőt viselő tokeneket induláskor átveszi.',
       ],
     },
     troubleshooting: {
       heading: 'Hibaelhárítás',
       points: [
-        'Nincs mentődobás, amikor csökken az ÉP: ellenőrizd, hogy a tokenen van-e jelölő, és hogy az ÉP sáv az a sáv-e, amelyet módosítottál. A más Modokból, például az AlterBarsból érkező sebzést a parancsuk után 2 másodpercen belül észleli.',
-        'A módosító 0: vesd össze a Bónusz attribútum beállítást a karakterlappal.',
-        'A karakterlapról varázsolt varázslatokat nem ismeri fel: kapcsold be a Hibakereső módot, varázsold el újra a varázslatot, és olvasd el az API-konzolt.',
+        'Nincs mentődobás, amikor csökken az ÉP: ellenőrizd, hogy a tokenen van-e jelölő, és hogy az ÉP-sáv az a sáv-e, amelyet módosítottál. A más Modokból, például az AlterBarsból érkező sebzést a parancsuk után 2 másodpercen belül észleli.',
+        'A módosító 0: vesd össze a Bónuszattribútum beállítást a karakterlappal.',
+        'A karakterlapról használt varázslatokat nem ismeri fel: kapcsold be a Hibakereső módot, használd újra a varázslatot, és olvasd el az API-konzolt.',
         'Két karakter neve azonos: a felismerés az első egyezést használja. Adj a karaktereknek egyedi nevet.',
       ],
     },

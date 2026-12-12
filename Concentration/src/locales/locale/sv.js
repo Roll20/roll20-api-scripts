@@ -10,11 +10,11 @@ const TRANSLATION = {
     check: 'Koncentrationsslag',
   },
   welcome: {
-    body: 'Concentration {version} är redo. Välj en besvärjares token och skriv {command} med namnet på en besvärjelse för att börja. Menyn har inställningarna.',
+    body: 'Concentration {version} är redo. Välj en besvärjares token och skriv {command} med namnet på en besvärjelse för att börja. Inställningarna finns i menyn.',
   },
   ready: {
     body: 'Concentration {version} är redo.',
-    hint: 'Slå på ”{setting}” under Inställningar för att se ett kort klar-kort varje gång API-sandboxen startar.',
+    hint: 'Slå på ”{setting}” under Inställningar för att få ett kort klar-meddelande varje gång API-sandboxen startar.',
   },
   messages: {
     migrated:
@@ -63,7 +63,7 @@ const TRANSLATION = {
   },
   advantage: {
     intro:
-      'Rollpersoner som står på På slår sina koncentrationsslag med fördel, som med featen War Caster. Det gäller automatiska räddningsslag.',
+      'Rollpersoner som är inställda på På slår sina koncentrationsslag med fördel, som med featen War Caster. Det gäller räddningsslag som slås automatiskt.',
     none: 'Det finns inga rollpersoner i det här spelet.',
   },
   buttons: {
@@ -152,7 +152,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Visa klar-meddelandet vid laddning',
-      desc: 'Viskar ett kort kort med knapparna Meny, Hjälp och Status till GM varje gång API-sandboxen startar.',
+      desc: 'Viskar ett kort meddelande med knapparna Meny, Hjälp och Status till GM varje gång API-sandboxen startar.',
     },
   },
   help: {
@@ -181,7 +181,7 @@ const TRANSLATION = {
     badSettingValue: '”{value}” är inte ett giltigt värde för {key}.',
     rollExpired: 'Den knappen har gått ut.',
     unknownCharacter: 'Den rollpersonen finns inte längre.',
-    internal: 'Något gick fel. API-konsolen har detaljerna.',
+    internal: 'Något gick fel. Detaljerna finns i API-konsolen.',
   },
   hints: {
     noSelection: 'Välj besvärjarens token och kör sedan kommandot igen.',
@@ -196,7 +196,7 @@ const TRANSLATION = {
     subtitle: 'Kommandopanel',
     selected: 'Valda tokens',
     selectedDesc: 'Välj besvärjarens token först.',
-    table: 'Spelbordet',
+    table: 'Vid bordet',
     tableDesc: 'Se vem som koncentrerar sig och vem som har fördel på sina räddningsslag.',
     tools: 'Verktyg',
     toolsDesc: 'Inställningar, kommandolistan och handouterna.',
@@ -207,7 +207,7 @@ const TRANSLATION = {
     subtitle: 'Koncentrationsmarkörer, påminnelser och räddningsslag för D&D 5e',
     overview: {
       heading: 'Översikt',
-      body: 'Concentration håller reda på vem som koncentrerar sig på vilken besvärjelse. Den sätter en markör på besvärjarens token, slår (eller ber om) ett räddningsslag för Tålighet när den token tar skada, och berättar för bordet när koncentrationen tar slut.',
+      body: 'Concentration håller reda på vem som koncentrerar sig på vilken besvärjelse. Den sätter en markör på besvärjarens token, slår (eller ber om) ett räddningsslag för Tålighet när den token tar skada, och meddelar gruppen när koncentrationen tar slut.',
     },
     quickStart: {
       heading: 'Snabbstart',
@@ -234,14 +234,14 @@ const TRANSLATION = {
         'DC är 10 eller halva den skada som tagits, beroende på vilket som är högst, upp till DC 30.',
         'Modifikatorn kommer från Bonusattribut i rollpersonens rollformulär; ett värde som saknas räknas som 0.',
         'Autoslå räddningsslag slår direkt. När det är av har påminnelsen knapparna Slå och Fördel för spelaren eller GM.',
-        'Ett misslyckat räddningsslag avslutar koncentrationen. Med Avsluta vid 0 HP på avslutar ett fall till 0 träffpoäng den utan räddningsslag.',
+        'Ett misslyckat räddningsslag avslutar koncentrationen. Är Avsluta vid 0 HP på avslutas koncentrationen utan räddningsslag när token sjunker till 0 träffpoäng.',
         'Fördelsmeny ger en rollperson fördel på automatiska räddningsslag, som featen War Caster gör.',
       ],
     },
     automatic: {
       heading: 'Besvärjelser från rollformuläret',
       points: [
-        'Med Automarkör på sätter en koncentrationsbesvärjelse kastad från ett rollformulär för D&D 5e 2014 (OGL) eller 2024 ut markören.',
+        'Är Automarkör på får token markören när en koncentrationsbesvärjelse kastas från ett rollformulär för D&D 5e 2014 (OGL) eller 2024.',
         'Besvärjarens tokens på den sida de tittar på får markören; finns det inga där får tokens på valfri sida den.',
         'Bara kort från GM, en annan Mod eller någon av rollpersonens spelare räknas. Att kasta samma besvärjelse igen ändrar ingenting.',
         'Ett kort från D&D 2024 som bara nämner koncentration i texten, som featen War Caster, kan starta koncentration men ersätter aldrig en besvärjelse.',
@@ -291,7 +291,7 @@ const TRANSLATION = {
       body: 'Concentration är översatt till språken nedan. Välj ett med inställningen Språk.',
       colCode: 'Kod',
       colName: 'Språk',
-      colNative: 'Eget namn',
+      colNative: 'Namn på språket',
       switch: 'Klicka på en kod för att byta till det språket.',
     },
     credits: {
