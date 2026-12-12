@@ -15,109 +15,115 @@ import {
   button,
   buildSectionLabel,
 } from './messages.js';
-import { t, keepBlockLtr } from './i18n.js';
+import { t } from './i18n.js';
 
-/**
- * The command reference, shown in the chat help and the Help handout.
- * Help text is in English for all locales: it is technical documentation
- * whose command words only make sense in English.
- *
- * Each section: [title, note or '', [[command, description], ...]].
- */
-export const HELP_SECTIONS = [
+// The command reference: [section key, has a note, [[command, description key], ...]].
+// The commands stay in English, as they are typed; the rest is translated.
+const REFERENCE = [
+  ['movement', true, [[`${COMMAND} --move <direction>`, 'move']]],
+  ['facing', false, [[`${COMMAND} --face <direction>`, 'face']]],
   [
-    'Movement',
-    `Directions: ${DIRECTIONS.join(', ')} (or full names: north, northeast, etc.)`,
-    [[`${COMMAND} --move <direction>`, 'Move the selected token one step.']],
-  ],
-  ['Facing', '', [[`${COMMAND} --face <direction>`, 'Rotate the token without moving it.']]],
-  [
-    'State',
-    `States: ${ALLOWED_STATES.join(', ')}`,
+    'state',
+    true,
     [
-      [`${COMMAND} --state <state>`, 'Set the token movement or action state.'],
-      [`${COMMAND} --action <action>`, 'Alias for state. Also accepts: spellcast, mage-hand.'],
+      [`${COMMAND} --state <state>`, 'state'],
+      [`${COMMAND} --action <action>`, 'action'],
     ],
   ],
-  ['Menu', '', [[`${COMMAND} --menu`, 'Open the A.D.A.M. control deck for the selected token.']]],
+  ['menu', false, [[`${COMMAND} --menu`, 'menu']]],
   [
-    'Configuration (GM)',
-    '',
+    'config',
+    false,
     [
-      [`${COMMAND} --config`, 'Show the current settings.'],
-      [`${COMMAND} --config grid-size <n>`, 'Pixels per grid square (default: 70).'],
-      [`${COMMAND} --config move-distance <n>`, 'Squares per move step (default: 1).'],
-      [`${COMMAND} --config auto-face <on|off>`, 'Rotate the token on move (default: on).'],
-      [`${COMMAND} --config humour <on|off>`, 'Easter egg responses (default: on).'],
-      [`${COMMAND} --config language <locale>`, 'Output language (e.g. fr, de, ja).'],
-      [
-        `${COMMAND} --config profile-creation-mode <mode>`,
-        'Who can create profiles: gm-only (default), gm-approved, all-users.',
-      ],
-      [`${COMMAND} --config reset`, 'Reset all settings to factory defaults.'],
+      [`${COMMAND} --config`, 'show'],
+      [`${COMMAND} --config grid-size <n>`, 'gridSize'],
+      [`${COMMAND} --config move-distance <n>`, 'moveDistance'],
+      [`${COMMAND} --config auto-face <on|off>`, 'autoFace'],
+      [`${COMMAND} --config humour <on|off>`, 'humour'],
+      [`${COMMAND} --config language <locale>`, 'language'],
+      [`${COMMAND} --config profile-creation-mode <mode>`, 'profileCreationMode'],
+      [`${COMMAND} --config reset`, 'reset'],
     ],
   ],
   [
-    'Animated Token Profiles',
-    'Profiles map token state + facing direction to rollable token side numbers.',
+    'profiles',
+    true,
     [
-      [`${COMMAND} --profile list`, 'List all configured profiles.'],
-      [`${COMMAND} --profile show`, 'Show the profile assigned to the selected token.'],
-      [`${COMMAND} --profile create <id> <displayName>`, 'Create a new empty profile.'],
-      [
-        `${COMMAND} --profile edit-side <id> <state> <north|south> <n>`,
-        'Set a side mapping in a profile.',
-      ],
-      [`${COMMAND} --profile rename <id> <name>`, 'Rename a profile.'],
-      [`${COMMAND} --profile delete <id>`, 'Delete a profile.'],
-      [`${COMMAND} --profile assign <id>`, 'Assign a profile to the selected token.'],
-      [`${COMMAND} --profile remove`, 'Remove the profile from the selected token.'],
+      [`${COMMAND} --profile list`, 'list'],
+      [`${COMMAND} --profile show`, 'show'],
+      [`${COMMAND} --profile create <id> <displayName>`, 'create'],
+      [`${COMMAND} --profile edit-side <id> <state> <north|south> <n>`, 'editSide'],
+      [`${COMMAND} --profile rename <id> <name>`, 'rename'],
+      [`${COMMAND} --profile delete <id>`, 'delete'],
+      [`${COMMAND} --profile assign <id>`, 'assign'],
+      [`${COMMAND} --profile remove`, 'remove'],
     ],
   ],
   [
-    'GM-approved draft workflow',
-    '',
+    'drafts',
+    false,
     [
-      [`${COMMAND} --profile draft <id> <name>`, 'Submit a profile draft for GM review.'],
-      [
-        `${COMMAND} --profile draft-side <id> <state> <north|south> <n>`,
-        'Add a side mapping to a draft.',
-      ],
-      [`${COMMAND} --profile review`, 'List pending drafts (GM only).'],
-      [`${COMMAND} --profile approve <id>`, 'Approve a draft (GM only).'],
-      [`${COMMAND} --profile reject <id>`, 'Reject a draft (GM only).'],
+      [`${COMMAND} --profile draft <id> <name>`, 'draft'],
+      [`${COMMAND} --profile draft-side <id> <state> <north|south> <n>`, 'draftSide'],
+      [`${COMMAND} --profile review`, 'review'],
+      [`${COMMAND} --profile approve <id>`, 'approve'],
+      [`${COMMAND} --profile reject <id>`, 'reject'],
     ],
   ],
   [
-    'Info',
-    '',
+    'info',
+    false,
     [
-      [`${COMMAND} --version`, 'Show version info.'],
-      [`${COMMAND} --credits`, 'Show credits.'],
-      [`${COMMAND} --help`, 'Show this help.'],
-      [`${COMMAND} --install-macro`, 'Install the ADAM-Menu macro (GM only).'],
+      [`${COMMAND} --version`, 'version'],
+      [`${COMMAND} --credits`, 'credits'],
+      [`${COMMAND} --help`, 'help'],
+      [`${COMMAND} --install-macro`, 'installMacro'],
     ],
   ],
   [
-    'Easter Egg Alias',
-    '',
+    'simon',
+    false,
     [
-      ['!simon says move <direction>', `Same as ${COMMAND} --move.`],
-      ['!simon says state <state>', `Same as ${COMMAND} --state.`],
-      ['!simon says face <direction>', `Same as ${COMMAND} --face.`],
-      ['!simon says action <action>', `Same as ${COMMAND} --action.`],
+      ['!simon says move <direction>', 'move'],
+      ['!simon says state <state>', 'state'],
+      ['!simon says face <direction>', 'face'],
+      ['!simon says action <action>', 'action'],
     ],
   ],
   [
-    'Journal Command Deck',
-    'Use Roll20 journal entries as control panels. Example button commands:',
+    'journal',
+    true,
     [
-      [`${COMMAND} --move n`, 'Move north.'],
-      [`${COMMAND} --move nw`, 'Move north-west.'],
-      [`${COMMAND} --menu`, 'Open the control deck.'],
+      [`${COMMAND} --move n`, 'moveN'],
+      [`${COMMAND} --move nw`, 'moveNw'],
+      [`${COMMAND} --menu`, 'menu'],
     ],
   ],
 ];
+
+// Words put into the notes and descriptions
+const REFERENCE_VARS = {
+  directions: DIRECTIONS.join(', '),
+  states: ALLOWED_STATES.join(', '),
+  command: COMMAND,
+};
+
+/**
+ * Returns the command reference in a language, for the chat help and the
+ * Help handout.
+ *
+ * @param {string} lang Locale code.
+ * @returns {Array<[string, string, Array<[string, string]>]>} Each section's
+ *   title, note ('' for none) and commands with their descriptions.
+ */
+export function helpSections(lang) {
+  const say = (key) => t(`reference.${key}`, lang, REFERENCE_VARS);
+  return REFERENCE.map(([section, hasNote, rows]) => [
+    say(`${section}.title`),
+    hasNote ? say(`${section}.note`) : '',
+    rows.map(([command, key]) => [command, say(`${section}.${key}`)]),
+  ]);
+}
 
 /**
  * Returns the link that opens the Help handout, or '' when it is missing.
@@ -143,12 +149,12 @@ export function showHelp(msg, isGM = false) {
     `<div><strong>A.D.A.M.</strong> — ${t('info.subtitle', language)} v${ADAM_VERSION}</div>`,
     buildNote(`${t('info.updatedLabel', language)}: ${ADAM_LAST_UPDATED}`),
   ];
-  const sections = HELP_SECTIONS.flatMap(([title, note, commands]) => [
+  const sections = helpSections(language).flatMap(([title, note, commands]) => [
     buildSectionLabel(title),
     note ? buildNote(note) : '',
     ...commands.map(([command, description]) => buildCommandHelp(command, description)),
   ]);
-  parts.push(keepBlockLtr(sections.join(''), language));
+  parts.push(sections.join(''));
   const url = isGM ? helpHandoutUrl() : '';
   if (url) {
     parts.push(buildButtonGrid([button(t('buttons.helpHandout', language), url)], 1));

@@ -5,14 +5,14 @@
  * Name: ADAM
  * Script: ADAM.js
  * Version: 1.0.0
- * Built: 2026-12-11T00:16:09.684Z
+ * Built: 2026-12-12T03:24:03.524Z
  */
 const ADAMMod = (() => {
   'use strict';
 
   const SCRIPT_NAME = 'ADAM';
   const ADAM_VERSION = '1.0.0';
-  const ADAM_LAST_UPDATED = '2026-12-11T00:16:09.684Z';
+  const ADAM_LAST_UPDATED = '2026-12-12T03:24:03.524Z';
 
   // House colours shared by MidNiteShadow7's Mods: the dark-slate layout from
   // GMEyesOnly, with ADAM's own teal as the accent and button colour.
@@ -938,9 +938,9 @@ const ADAMMod = (() => {
       accessDeniedReset: 'Slegs die SL kan die instellings terugstel.',
       unknownCommand:
         "Onbekende opdrag. Probeer <code>!adam --help</code> vir 'n lys van beskikbare opdragte.",
-      moveFailed: 'Beweging het misluk.',
+      moveFailed: 'Die skuif het misluk.',
       gridSizeInvalid: "Roostergrootte moet 'n heelgetal tussen 10 en 1000 (pixels) wees.",
-      moveDistanceInvalid: "Skuifafstand moet 'n heelgetal tussen 1 en 20 (blokke) wees.",
+      moveDistanceInvalid: "Skuifafstand moet 'n heelgetal tussen 1 en 20 (blokkies) wees.",
       autoFaceInvalid: 'Die waarde vir outomaties draai moet on of off wees.',
       humourInvalid: 'Die waarde vir humor moet on of off wees.',
       langInvalid: 'Ongeldige taal. Ondersteun: {locales}',
@@ -977,7 +977,7 @@ const ADAMMod = (() => {
       profileNotOwned:
         'Profiel <strong>{id}</strong> behoort nie aan jou nie en jy kan dit nie wysig nie.',
       profileModeRequiresDraft:
-        "Om profiele te skep, is SL-goedkeuring in hierdie speletjie nodig. Gebruik <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> om 'n konsep in te dien.",
+        "Om profiele te skep, is SL-goedkeuring in hierdie spel nodig. Gebruik <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> om 'n konsep in te dien.",
       profileAssignNoControl: 'Jy kan persoonlike profiele net aan tokens toewys wat jy beheer.',
       profileAssignNotOwned:
         "Jy kan net jou eie profiele aan tokens toewys wat jy beheer. Profiel <strong>{id}</strong> behoort aan 'n ander speler.",
@@ -1024,9 +1024,9 @@ const ADAMMod = (() => {
     },
     settings: {
       gridSize: 'Roostergrootte',
-      gridSizeDesc: '{size}px per blok',
+      gridSizeDesc: '{size}px per blokkie',
       moveDistance: 'Skuifafstand',
-      moveDistanceDesc: '{squares} blok(ke) — {pixels}px per skuif',
+      moveDistanceDesc: '{squares} blokkie(s) — {pixels}px per skuif',
       autoFace: 'Draai outomaties by beweging',
       humour: 'Humor (paaseiers)',
       language: 'Taal',
@@ -1035,7 +1035,7 @@ const ADAMMod = (() => {
       off: 'Af',
       showReadyMessage: {
         label: 'Wys die gereed-boodskap by laai',
-        desc: "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
+        desc: "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandbak begin.",
       },
       moreInHelp: 'Die Hulp-handout lys elke opdrag en instelling.',
     },
@@ -1069,13 +1069,13 @@ const ADAMMod = (() => {
         walk: 'Loop',
         dash: 'Hardloop',
         sneak: 'Sluip',
-        rage: 'Woede',
-        spellcasting: 'Towerspreuk',
-        help: 'Hulp',
+        rage: 'Raserny',
+        spellcasting: 'Toor',
+        help: 'Help',
       },
     },
     info: {
-      subtitle: 'Geanimeerde rigting en beweging',
+      subtitle: 'Animated Direction And Movement',
       versionLabel: 'Weergawe',
       updatedLabel: 'Opgedateer',
       creditsBody:
@@ -1092,7 +1092,7 @@ const ADAMMod = (() => {
     },
     ready: {
       body: '<strong>A.D.A.M. {version}</strong> is gereed.',
-      hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+      hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandbak begin \'n kort gereed-kaart te sien.',
     },
     welcome: {
       body: "<strong>A.D.A.M. {version}</strong> is gereed. Kies 'n token en maak die kieslys oop om dit te skuif, te draai en te animeer, of installeer die ADAM-Menu-makro vir jou spelers.",
@@ -1102,7 +1102,7 @@ const ADAMMod = (() => {
         'A.D.A.M. skuif, draai en animeer tokens met kletsopdragte, die beheerpaneel-kieslys of knoppies in jou eie joernaalinskrywings.',
       commands: {
         heading: 'Opdragte',
-        note: 'Opdragte en hul beskrywings is in elke taal in Engels.',
+        note: 'Tik die opdragte presies soos hulle hier staan: hul woorde bly in elke taal Engels.',
         colCommand: 'Opdrag',
         colDescription: 'Wat dit doen',
       },
@@ -1120,6 +1120,83 @@ const ADAMMod = (() => {
         colCode: 'Kode',
         colName: 'Taal',
         colNative: 'Eie naam',
+      },
+    },
+    names: {
+      token: 'Token',
+      unknownToken: 'Onbekende token',
+    },
+    reference: {
+      movement: {
+        title: 'Beweging',
+        note: 'Rigtings: {directions} (of volle name: north, northeast, ens.)',
+        move: 'Skuif die gekose token een blokkie.',
+      },
+      facing: {
+        title: 'Kykrigting',
+        face: 'Draai die token sonder om dit te skuif.',
+      },
+      state: {
+        title: 'Toestand',
+        note: 'Toestande: {states}',
+        state: 'Stel die token se bewegings- of aksietoestand.',
+        action: "'n Ander naam vir --state. Aanvaar ook spellcast en mage-hand.",
+      },
+      menu: {
+        title: 'Kieslys',
+        menu: 'Maak die A.D.A.M.-beheerpaneel vir die gekose token oop.',
+      },
+      config: {
+        title: 'Instellings (SL)',
+        show: 'Wys die huidige instellings.',
+        gridSize: 'Pixels per roosterblokkie (verstek: 70).',
+        moveDistance: 'Blokkies per skuif (verstek: 1).',
+        autoFace: 'Draai die token wanneer dit beweeg (verstek: on).',
+        humour: 'Paaseier-antwoorde (verstek: on).',
+        language: 'Taal van die boodskappe (byvoorbeeld fr, de, ja).',
+        profileCreationMode: 'Wie profiele kan skep: gm-only (verstek), gm-approved of all-users.',
+        reset: 'Stel elke instelling terug na sy verstekwaarde.',
+      },
+      profiles: {
+        title: 'Geanimeerde tokenprofiele',
+        note: "'n Profiel koppel 'n token se toestand en kykrigting aan die kante van 'n token uit 'n rollable table.",
+        list: 'Lys al die profiele.',
+        show: 'Wys die profiel van die gekose token.',
+        create: "Skep 'n nuwe, leë profiel.",
+        editSide: "Kies die kant wat vir 'n toestand en kykrigting gewys word.",
+        rename: "Hernoem 'n profiel.",
+        delete: "Vee 'n profiel uit.",
+        assign: "Gee die gekose token 'n profiel.",
+        remove: 'Haal die profiel van die gekose token af.',
+      },
+      drafts: {
+        title: 'Konsepte vir SL-goedkeuring',
+        draft: "Stuur 'n profielkonsep vir die SL om te hersien.",
+        draftSide: "Kies in 'n konsep die kant wat vir 'n toestand en kykrigting gewys word.",
+        review: 'Lys die konsepte wat op hersiening wag (slegs SL).',
+        approve: "Keur 'n konsep goed (slegs SL).",
+        reject: "Keur 'n konsep af (slegs SL).",
+      },
+      info: {
+        title: 'Inligting',
+        version: 'Wys die weergawe.',
+        credits: 'Wys die erkennings.',
+        help: 'Wys hierdie hulp.',
+        installMacro: 'Installeer die ADAM-Menu-makro (slegs SL).',
+      },
+      simon: {
+        title: 'Paaseier-alias',
+        move: 'Dieselfde as {command} --move.',
+        state: 'Dieselfde as {command} --state.',
+        face: 'Dieselfde as {command} --face.',
+        action: 'Dieselfde as {command} --action.',
+      },
+      journal: {
+        title: 'Knoppiepanele in die joernaal',
+        note: 'Sit knoppies in jou eie joernaalinskrywings om knoppiepanele te maak. Byvoorbeeld:',
+        moveN: 'Skuif noord.',
+        moveNw: 'Skuif noordwes.',
+        menu: 'Maak die beheerpaneel oop.',
       },
     },
   };
@@ -1168,7 +1245,7 @@ const ADAMMod = (() => {
       pendingDrafts: 'Esborranys de perfil pendents',
       profileCreationMode: 'Mode de creació de perfils',
       draftNotification: 'Esborrany de perfil pendent',
-      welcome: 'Benvingut a A.D.A.M.',
+      welcome: 'Us donem la benvinguda a A.D.A.M.',
     },
     errors: {
       noTokenSelected:
@@ -1250,13 +1327,13 @@ const ADAMMod = (() => {
       profileApproveConflict:
         "Ja existeix un perfil actiu anomenat <strong>{id}</strong>. Suprimeix-lo abans d'aprovar aquest esborrany.",
       macroExists: 'Ja existeix una macro anomenada «<strong>{name}</strong>».',
-      showReadyMessageInvalid: 'El valor del missatge de preparat ha de ser on o off.',
+      showReadyMessageInvalid: 'El valor del missatge «a punt» ha de ser on o off.',
       simonUnknown:
         'Simon no sap com fer això: <em>{command}</em><br><br>Prova: <code>!simon says move n</code>',
     },
     confirm: {
       facing: '<strong>{token}</strong> ara mira cap a <strong>{direction}</strong>.',
-      stateSet: "L'estat de <strong>{token}</strong> s'ha establert a <strong>{state}</strong>.",
+      stateSet: "L'estat de <strong>{token}</strong> ara és <strong>{state}</strong>.",
       actionSet:
         '<strong>{token}</strong> acció: <strong>{action}</strong> → estat: <strong>{state}</strong>.',
       profileAssigned: 'Perfil <strong>{id}</strong> assignat a <strong>{token}</strong>.',
@@ -1288,7 +1365,7 @@ const ADAMMod = (() => {
       on: 'Activat',
       off: 'Desactivat',
       showReadyMessage: {
-        label: 'Mostra el missatge de preparat en carregar',
+        label: 'Mostra el missatge «a punt» en carregar',
         desc: "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
       },
       moreInHelp: "El document d'Ajuda recull totes les ordres i opcions de configuració.",
@@ -1323,13 +1400,13 @@ const ADAMMod = (() => {
         walk: 'Caminar',
         dash: 'Córrer',
         sneak: 'Sigil',
-        rage: 'Ràbia',
-        spellcasting: 'Llançar conjur',
-        help: 'Ajuda',
+        rage: 'Fúria',
+        spellcasting: 'Conjurar',
+        help: 'Ajudar',
       },
     },
     info: {
-      subtitle: 'Direcció i moviment animats',
+      subtitle: 'Animated Direction And Movement',
       versionLabel: 'Versió',
       updatedLabel: 'Actualitzat',
       creditsBody:
@@ -1356,13 +1433,13 @@ const ADAMMod = (() => {
         'A.D.A.M. mou, gira i anima fitxes amb ordres de xat, el menú del tauler de control o botons a les teves pròpies entrades del diari.',
       commands: {
         heading: 'Ordres',
-        note: 'Les ordres i les seves descripcions són en anglès en tots els idiomes.',
+        note: 'Escriu les ordres exactament com es mostren: les seves paraules són en anglès en tots els idiomes.',
         colCommand: 'Ordre',
         colDescription: 'Què fa',
       },
       settings: {
         heading: 'Configuració',
-        body: "Només el DJ pot canviar la configuració. La majoria d'opcions també es poden definir a les opcions One-Click del Mod.",
+        body: 'Només el DJ pot canviar la configuració. La majoria també es poden definir a les opcions One-Click del Mod.',
         colSetting: 'Opció',
         colCommand: 'Ordre',
         colDefault: 'Per defecte',
@@ -1370,10 +1447,88 @@ const ADAMMod = (() => {
       languages: {
         heading: 'Idiomes',
         body: "Tria l'idioma amb !adam --config language <codi>.",
-        switch: 'Fes clic en un codi per canviar a aquella llengua.',
+        switch: 'Fes clic en un codi per canviar a aquest idioma.',
         colCode: 'Codi',
         colName: 'Idioma',
         colNative: 'Nom original',
+      },
+    },
+    names: {
+      token: 'Fitxa',
+      unknownToken: 'Fitxa desconeguda',
+    },
+    reference: {
+      movement: {
+        title: 'Moviment',
+        note: 'Direccions: {directions} (o noms complets: north, northeast, etc.)',
+        move: 'Mou la fitxa seleccionada una casella.',
+      },
+      facing: {
+        title: 'Orientació',
+        face: 'Gira la fitxa sense moure-la.',
+      },
+      state: {
+        title: 'Estat',
+        note: 'Estats: {states}',
+        state: "Estableix l'estat de moviment o d'acció de la fitxa.",
+        action: 'Un altre nom per a --state. També accepta spellcast i mage-hand.',
+      },
+      menu: {
+        title: 'Menú',
+        menu: "Obre el tauler de control d'A.D.A.M. per a la fitxa seleccionada.",
+      },
+      config: {
+        title: 'Configuració (DJ)',
+        show: 'Mostra la configuració actual.',
+        gridSize: 'Píxels per casella de la graella (per defecte: 70).',
+        moveDistance: 'Caselles per moviment (per defecte: 1).',
+        autoFace: 'Gira la fitxa quan es mou (per defecte: on).',
+        humour: 'Respostes amb ous de Pasqua (per defecte: on).',
+        language: 'Idioma dels missatges (per exemple fr, de, ja).',
+        profileCreationMode:
+          'Qui pot crear perfils: gm-only (per defecte), gm-approved o all-users.',
+        reset: 'Torna totes les opcions als valors per defecte.',
+      },
+      profiles: {
+        title: 'Perfils de fitxa animada',
+        note: "Un perfil vincula l'estat i l'orientació d'una fitxa a les cares d'una fitxa de taula aleatòria (rollable table).",
+        list: 'Mostra tots els perfils.',
+        show: 'Mostra el perfil de la fitxa seleccionada.',
+        create: 'Crea un perfil nou i buit.',
+        editSide: 'Tria la cara que es mostra per a un estat i una orientació.',
+        rename: "Canvia el nom d'un perfil.",
+        delete: 'Suprimeix un perfil.',
+        assign: 'Assigna un perfil a la fitxa seleccionada.',
+        remove: 'Treu el perfil de la fitxa seleccionada.',
+      },
+      drafts: {
+        title: "Esborranys per a l'aprovació del DJ",
+        draft: 'Envia un esborrany de perfil perquè el revisi el DJ.',
+        draftSide: 'Tria la cara que es mostra per a un estat i una orientació en un esborrany.',
+        review: 'Mostra els esborranys pendents de revisió (només DJ).',
+        approve: 'Aprova un esborrany (només DJ).',
+        reject: 'Rebutja un esborrany (només DJ).',
+      },
+      info: {
+        title: 'Informació',
+        version: 'Mostra la versió.',
+        credits: 'Mostra els crèdits.',
+        help: 'Mostra aquesta ajuda.',
+        installMacro: 'Instal·la la macro ADAM-Menu (només DJ).',
+      },
+      simon: {
+        title: "Àlies d'ou de Pasqua",
+        move: 'El mateix que {command} --move.',
+        state: 'El mateix que {command} --state.',
+        face: 'El mateix que {command} --face.',
+        action: 'El mateix que {command} --action.',
+      },
+      journal: {
+        title: 'Panells de botons al diari',
+        note: 'Posa botons a les teves pròpies entrades del diari per fer panells de botons. Per exemple:',
+        moveN: 'Mou cap al nord.',
+        moveNw: 'Mou cap al nord-oest.',
+        menu: 'Obre el tauler de control.',
       },
     },
   };
@@ -1389,7 +1544,7 @@ const ADAMMod = (() => {
       invalidState: '無效的狀態',
       missingAction: '缺少動作',
       invalidAction: '無效的動作',
-      accessDenied: '拒絕存取',
+      accessDenied: '權限不足',
       invalidValue: '無效的值',
       unknownCommand: '未知的指令',
       moveError: '移動錯誤',
@@ -1407,9 +1562,9 @@ const ADAMMod = (() => {
       adamsMenu: 'A.D.A.M. 控制面板',
       adamsHelp: 'A.D.A.M. 說明',
       adamsSettings: 'A.D.A.M. 設定',
-      profiles: '已設定的設定檔',
+      profiles: '已建立的設定檔',
       tokenProfile: '標記設定檔',
-      success: '成功',
+      success: '完成',
       langSet: '已設定語言',
       langInvalid: '無效的語言',
       profileCreated: '已建立設定檔',
@@ -1418,7 +1573,7 @@ const ADAMMod = (() => {
       profileRenamed: '已重新命名設定檔',
       draftSubmitted: '已提交草稿',
       draftApproved: '已核准草稿',
-      draftRejected: '已拒絕草稿',
+      draftRejected: '已退回草稿',
       pendingDrafts: '待審核的設定檔草稿',
       profileCreationMode: '設定檔建立模式',
       draftNotification: '設定檔草稿待審核',
@@ -1430,25 +1585,25 @@ const ADAMMod = (() => {
       noTokenSelectedPersistent: '真佩服你的毅力。請先選取一個標記。',
       tokenNotFound: '找不到所選的標記。',
       missingDirection:
-        '請提供方向。範例：<code>!adam --move n</code><br><em>方向：n、ne、e、se、s、sw、w、nw</em>',
+        '請指定方向。範例：<code>!adam --move n</code><br><em>方向：n、ne、e、se、s、sw、w、nw</em>',
       invalidDirection:
         '未知的方向：<strong>{value}</strong><br><br>有效值：n、ne、e、se、s、sw、w、nw（或完整名稱，例如 north、northeast）',
-      missingState: '請提供狀態。<br>有效值：{states}',
+      missingState: '請指定狀態。<br>有效值：{states}',
       invalidState: '未知的狀態：<strong>{value}</strong><br><br>有效值：{states}',
-      missingAction: '請提供動作。範例：help、spellcast、rage、dash、sneak、idle、combat',
-      invalidAction: '未知的動作：<strong>{value}</strong><br><br>已知的動作：{actions}',
+      missingAction: '請指定動作。範例：help、spellcast、rage、dash、sneak、idle、combat',
+      invalidAction: '未知的動作：<strong>{value}</strong><br><br>可用的動作：{actions}',
       accessDeniedConfig: '只有 GM 可以變更設定。',
       accessDeniedProfileAssign: '只有 GM 可以指派設定檔。',
       accessDeniedProfileRemove: '只有 GM 可以移除設定檔。',
       accessDeniedMacro: '只有 GM 可以安裝巨集。',
       accessDeniedReset: '只有 GM 可以重設設定。',
-      unknownCommand: '未知的指令。請輸入 <code>!adam --help</code> 查看可用指令的清單。',
+      unknownCommand: '未知的指令。請輸入 <code>!adam --help</code> 查看可用的指令。',
       moveFailed: '移動失敗。',
       gridSizeInvalid: '網格大小必須是 10 到 1000 之間的整數（像素）。',
       moveDistanceInvalid: '移動距離必須是 1 到 20 之間的整數（格）。',
-      autoFaceInvalid: '自動轉向的值必須是：on 或 off。',
-      humourInvalid: '幽默的值必須是：on 或 off。',
-      langInvalid: '無效的語系。支援：{locales}',
+      autoFaceInvalid: '移動時自動轉向的值必須是 on 或 off。',
+      humourInvalid: '幽默的值必須是 on 或 off。',
+      langInvalid: '無效的語言。支援的語言：{locales}',
       profileUsage:
         '用法：<code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
       profileAssignUsage: '用法：<code>!adam --profile assign &lt;profileId&gt;</code>',
@@ -1457,7 +1612,7 @@ const ADAMMod = (() => {
       profileUnknownSub:
         '未知的設定檔子指令：<strong>{sub}</strong><br><br>有效值：list、show、create、edit-side、rename、delete、assign、remove、draft、draft-side、review、approve、reject',
       profileIdInvalid:
-        '無效的設定檔 ID：<strong>{id}</strong>。只能使用字母、數字、連字號和底線（最多 50 個字元）。',
+        '無效的設定檔 ID：<strong>{id}</strong>。只能使用英文字母、數字、連字號和底線（最多 50 個字元）。',
       profileAlreadyExists:
         '設定檔 <strong>{id}</strong> 已存在。請使用 <code>!adam --profile edit-side</code> 修改，或先將其刪除。',
       profileNotFound: '找不到設定檔 <strong>{id}</strong>。',
@@ -1477,8 +1632,8 @@ const ADAMMod = (() => {
       profileGmOnly: '只有 GM 可以建立設定檔。',
       profileEditGmOnly: '只有 GM 可以修改此設定檔。',
       profileDeleteGmOnly: '只有 GM 可以刪除此設定檔。',
-      profileGlobalReadOnly: '設定檔 <strong>{id}</strong> 是全域設定檔，只有 GM 可以修改。',
-      profileNotOwned: '你不是設定檔 <strong>{id}</strong> 的擁有者，因此無法修改。',
+      profileGlobalReadOnly: '設定檔 <strong>{id}</strong> 是共用設定檔，只有 GM 可以修改。',
+      profileNotOwned: '設定檔 <strong>{id}</strong> 不屬於你，因此無法修改。',
       profileModeRequiresDraft:
         '在此遊戲中，建立設定檔需要 GM 核准。請使用 <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> 提交草稿。',
       profileAssignNoControl: '你只能將個人設定檔指派給你控制的標記。',
@@ -1487,16 +1642,16 @@ const ADAMMod = (() => {
       profileCreationModeInvalid: '無效的設定檔建立模式。有效值：gm-only、gm-approved、all-users。',
       profileReviewGmOnly: '只有 GM 可以審核待審核的草稿。',
       profileApproveGmOnly: '只有 GM 可以核准設定檔草稿。',
-      profileRejectGmOnly: '只有 GM 可以拒絕設定檔草稿。',
-      invalidAnimSet: '動畫組必須是：north 或 south。',
-      invalidSideNumber: '面編號必須是正整數（1 或以上）。',
+      profileRejectGmOnly: '只有 GM 可以退回設定檔草稿。',
+      invalidAnimSet: '動畫組必須是 north 或 south。',
+      invalidSideNumber: '面的編號必須是 1 或以上的整數。',
       noDrafts: '沒有待審核的設定檔草稿。',
       profileDraftConflict: '<strong>{id}</strong> 已有一份待審核的草稿，且屬於其他玩家。',
       profileDraftNotGmApproved: '只有在設定檔建立模式為 <code>gm-approved</code> 時才能提交草稿。',
       profileApproveConflict:
         '已有名為 <strong>{id}</strong> 的啟用中設定檔。請先將其刪除，再核准此草稿。',
       macroExists: '名為「<strong>{name}</strong>」的巨集已存在。',
-      showReadyMessageInvalid: '顯示就緒訊息的值必須是：on 或 off。',
+      showReadyMessageInvalid: '載入時顯示就緒訊息的值必須是 on 或 off。',
       simonUnknown:
         'Simon 不知道怎麼做：<em>{command}</em><br><br>試試看：<code>!simon says move n</code>',
     },
@@ -1513,10 +1668,10 @@ const ADAMMod = (() => {
       profileDeleted: '已刪除設定檔 <strong>{id}</strong>。',
       profileDraftSubmitted: '設定檔 <strong>{id}</strong> 的草稿已提交，等待 GM 核准。',
       profileDraftApproved: '設定檔草稿 <strong>{id}</strong> 已核准，並加入啟用中的設定檔。',
-      profileDraftRejected: '設定檔草稿 <strong>{id}</strong> 已被拒絕。',
-      macroInstalled: '已建立全域巨集「<strong>{name}</strong>」，所有玩家都看得到。',
+      profileDraftRejected: '設定檔草稿 <strong>{id}</strong> 已被退回。',
+      macroInstalled: '已建立共用巨集「<strong>{name}</strong>」，所有玩家都看得到。',
       configUpdated: '設定已更新。',
-      settingsReset: '<strong>設定已重設為原廠預設值。</strong>',
+      settingsReset: '<strong>所有設定已恢復為預設值。</strong>',
       langSet: '語言已設為 {locale}。',
     },
     settings: {
@@ -1546,7 +1701,7 @@ const ADAMMod = (() => {
       personal: '個人',
       owner: '擁有者',
       submittedBy: '提交者',
-      approveHint: '使用 !adam --profile approve &lt;id&gt; 核准，或使用 reject &lt;id&gt; 拒絕。',
+      approveHint: '使用 !adam --profile approve &lt;id&gt; 核准，或使用 reject &lt;id&gt; 退回。',
     },
     menu: {
       title: 'A.D.A.M. 控制面板',
@@ -1563,7 +1718,7 @@ const ADAMMod = (() => {
         idle: '待機',
         combat: '戰鬥',
         walk: '行走',
-        dash: '衝刺',
+        dash: '疾走',
         sneak: '潛行',
         rage: '狂暴',
         spellcasting: '施法',
@@ -1571,7 +1726,7 @@ const ADAMMod = (() => {
       },
     },
     info: {
-      subtitle: '方向與移動動畫',
+      subtitle: 'Animated Direction And Movement',
       versionLabel: '版本',
       updatedLabel: '更新日期',
       creditsBody:
@@ -1591,20 +1746,20 @@ const ADAMMod = (() => {
       hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
     },
     welcome: {
-      body: '<strong>A.D.A.M. {version}</strong> 已就緒。選取一個標記並打開選單，即可移動、轉向及播放動畫，或為玩家安裝 ADAM-Menu 巨集。',
+      body: '<strong>A.D.A.M. {version}</strong> 已就緒。選取一個標記並開啟選單，即可移動、轉向及播放動畫，也可以為玩家安裝 ADAM-Menu 巨集。',
     },
     handout: {
       intro:
-        'A.D.A.M. 透過聊天指令、控制面板選單，或你自己日誌條目中的按鈕，來移動、轉向標記並播放動畫。',
+        'A.D.A.M. 透過聊天指令、控制面板選單，或你自己日誌條目中的按鈕，來移動標記、讓標記轉向並播放動畫。',
       commands: {
         heading: '指令',
-        note: '在所有語言中，指令及其說明都以英文顯示。',
+        note: '請完全照所示輸入指令：無論使用哪種語言，指令中的字詞都維持英文。',
         colCommand: '指令',
         colDescription: '功能',
       },
       settings: {
         heading: '設定',
-        body: '只有 GM 可以變更設定。大多數設定也可以在模組的一鍵安裝選項中設定。',
+        body: '只有 GM 可以變更設定。大多數設定也可以在模組的 One-Click 選項中設定。',
         colSetting: '設定',
         colCommand: '指令',
         colDefault: '預設值',
@@ -1616,6 +1771,83 @@ const ADAMMod = (() => {
         colCode: '代碼',
         colName: '語言',
         colNative: '原文名稱',
+      },
+    },
+    names: {
+      token: '標記',
+      unknownToken: '未知的標記',
+    },
+    reference: {
+      movement: {
+        title: '移動',
+        note: '方向：{directions}（或完整名稱：north、northeast 等）',
+        move: '將所選標記移動一步。',
+      },
+      facing: {
+        title: '面向',
+        face: '讓標記轉向，但不移動。',
+      },
+      state: {
+        title: '狀態',
+        note: '狀態：{states}',
+        state: '設定標記的移動或動作狀態。',
+        action: '--state 的另一個名稱。也接受 spellcast 和 mage-hand。',
+      },
+      menu: {
+        title: '選單',
+        menu: '開啟所選標記的 A.D.A.M. 控制面板。',
+      },
+      config: {
+        title: '設定（GM）',
+        show: '顯示目前的設定。',
+        gridSize: '每個網格的像素數（預設：70）。',
+        moveDistance: '每次移動的格數（預設：1）。',
+        autoFace: '標記移動時自動轉向（預設：on）。',
+        humour: '彩蛋回覆（預設：on）。',
+        language: '訊息使用的語言（例如 fr、de、ja）。',
+        profileCreationMode: '誰可以建立設定檔：gm-only（預設）、gm-approved 或 all-users。',
+        reset: '將所有設定恢復為預設值。',
+      },
+      profiles: {
+        title: '動畫標記設定檔',
+        note: '設定檔會將標記的狀態和面向，對應到可擲表格標記的各個面。',
+        list: '列出所有設定檔。',
+        show: '顯示所選標記的設定檔。',
+        create: '建立一個新的空白設定檔。',
+        editSide: '選擇某個狀態和面向要顯示的面。',
+        rename: '重新命名設定檔。',
+        delete: '刪除設定檔。',
+        assign: '為所選標記指派設定檔。',
+        remove: '移除所選標記的設定檔。',
+      },
+      drafts: {
+        title: '送交 GM 核准的草稿',
+        draft: '提交設定檔草稿給 GM 審核。',
+        draftSide: '在草稿中選擇某個狀態和面向要顯示的面。',
+        review: '列出等待審核的草稿（僅限 GM）。',
+        approve: '核准草稿（僅限 GM）。',
+        reject: '退回草稿（僅限 GM）。',
+      },
+      info: {
+        title: '資訊',
+        version: '顯示版本。',
+        credits: '顯示製作人員。',
+        help: '顯示此說明。',
+        installMacro: '安裝 ADAM-Menu 巨集（僅限 GM）。',
+      },
+      simon: {
+        title: '彩蛋別名',
+        move: '與 {command} --move 相同。',
+        state: '與 {command} --state 相同。',
+        face: '與 {command} --face 相同。',
+        action: '與 {command} --action 相同。',
+      },
+      journal: {
+        title: '日誌中的控制面板',
+        note: '在你自己的日誌條目中放入按鈕，就能做出控制面板。例如：',
+        moveN: '往北移動。',
+        moveNw: '往西北移動。',
+        menu: '開啟控制面板。',
       },
     },
   };
@@ -1641,14 +1873,14 @@ const ADAMMod = (() => {
       profileAssigned: 'Profil přiřazen',
       profileRemoved: 'Profil odebrán',
       unknownProfile: 'Neznámý profil',
-      configuration: 'Konfigurace',
+      configuration: 'Nastavení',
       settingsReset: 'Nastavení obnoveno',
       scriptReady: 'Mod připraven',
       versionInfo: 'Informace o verzi',
       creditsTitle: 'Autoři',
-      adamsMenu: 'A.D.A.M. Ovládací panel',
-      adamsHelp: 'A.D.A.M. Nápověda',
-      adamsSettings: 'A.D.A.M. Nastavení',
+      adamsMenu: 'Ovládací panel A.D.A.M.',
+      adamsHelp: 'Nápověda A.D.A.M.',
+      adamsSettings: 'Nastavení A.D.A.M.',
       profiles: 'Nastavené profily',
       tokenProfile: 'Profil tokenu',
       success: 'Hotovo',
@@ -1681,7 +1913,7 @@ const ADAMMod = (() => {
       missingAction:
         'Zadejte prosím akci. Příklady: help, spellcast, rage, dash, sneak, idle, combat',
       invalidAction: 'Neznámá akce: <strong>{value}</strong><br><br>Známé akce: {actions}',
-      accessDeniedConfig: 'Konfiguraci může měnit pouze PJ.',
+      accessDeniedConfig: 'Nastavení může měnit pouze PJ.',
       accessDeniedProfileAssign: 'Profily může přiřazovat pouze PJ.',
       accessDeniedProfileRemove: 'Profily může odebírat pouze PJ.',
       accessDeniedMacro: 'Makra může instalovat pouze PJ.',
@@ -1727,9 +1959,9 @@ const ADAMMod = (() => {
       profileNotOwned: 'Profil <strong>{id}</strong> vám nepatří a nemůžete jej upravovat.',
       profileModeRequiresDraft:
         'V této hře vyžaduje vytvoření profilu schválení PJ. Koncept odešlete pomocí <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
-      profileAssignNoControl: 'Osobní profily můžete přiřadit pouze tokenům, které ovládáte.',
+      profileAssignNoControl: 'Osobní profily můžete přiřazovat pouze tokenům, které ovládáte.',
       profileAssignNotOwned:
-        'Své vlastní profily můžete přiřadit pouze tokenům, které ovládáte. Profil <strong>{id}</strong> patří jinému hráči.',
+        'Své vlastní profily můžete přiřazovat pouze tokenům, které ovládáte. Profil <strong>{id}</strong> patří jinému hráči.',
       profileCreationModeInvalid:
         'Neplatný režim vytváření profilů. Platné: gm-only, gm-approved, all-users.',
       profileReviewGmOnly: 'Čekající koncepty může procházet pouze PJ.',
@@ -1747,7 +1979,7 @@ const ADAMMod = (() => {
       macroExists: 'Makro s názvem „<strong>{name}</strong>“ již existuje.',
       showReadyMessageInvalid: 'Hodnota zprávy o připravenosti musí být on nebo off.',
       simonUnknown:
-        'Simon neví, jak udělat: <em>{command}</em><br><br>Zkuste: <code>!simon says move n</code>',
+        'Simon neumí: <em>{command}</em><br><br>Zkuste: <code>!simon says move n</code>',
     },
     confirm: {
       facing: '<strong>{token}</strong> je nyní natočen směrem <strong>{direction}</strong>.',
@@ -1774,9 +2006,9 @@ const ADAMMod = (() => {
       gridSize: 'Velikost mřížky',
       gridSizeDesc: '{size}px na políčko',
       moveDistance: 'Vzdálenost pohybu',
-      moveDistanceDesc: '{squares} políček — {pixels}px na pohyb',
+      moveDistanceDesc: 'Políček: {squares} — {pixels}px na pohyb',
       autoFace: 'Automatické natočení při pohybu',
-      humour: 'Humor (velikonoční vajíčka)',
+      humour: 'Humor (easter eggy)',
       language: 'Jazyk',
       profileCreationMode: 'Režim vytváření profilů',
       on: 'Zapnuto',
@@ -1801,7 +2033,7 @@ const ADAMMod = (() => {
         'Použijte !adam --profile approve &lt;id&gt; ke schválení nebo reject &lt;id&gt; k zamítnutí.',
     },
     menu: {
-      title: 'A.D.A.M. Ovládací panel',
+      title: 'Ovládací panel A.D.A.M.',
       movement: 'Pohyb',
       facing: 'Natočení',
       state: 'Stav',
@@ -1812,22 +2044,22 @@ const ADAMMod = (() => {
       help: 'Nápověda',
       config: 'Nastavení',
       states: {
-        idle: 'Nečinnost',
+        idle: 'Klid',
         combat: 'Boj',
         walk: 'Chůze',
         dash: 'Sprint',
         sneak: 'Plížení',
         rage: 'Zuřivost',
-        spellcasting: 'Sesílání kouzel',
+        spellcasting: 'Kouzlení',
         help: 'Pomoc',
       },
     },
     info: {
-      subtitle: 'Animovaný směr a pohyb',
+      subtitle: 'Animated Direction And Movement',
       versionLabel: 'Verze',
       updatedLabel: 'Aktualizováno',
       creditsBody:
-        'A.D.A.M.<br>Animated Direction And Movement<br><br>Pohání SIMON.<br>Rozhodně se nejmenuje Simon.',
+        'A.D.A.M.<br>Animated Direction And Movement<br><br>Pohání ho SIMON.<br>A rozhodně se nejmenuje Simon.',
       ready: 'MOD PŘIPRAVEN',
     },
     buttons: {
@@ -1850,13 +2082,13 @@ const ADAMMod = (() => {
         'A.D.A.M. pohybuje tokeny, natáčí je a animuje pomocí příkazů v chatu, nabídky ovládacího panelu nebo tlačítek ve vašich vlastních položkách deníku.',
       commands: {
         heading: 'Příkazy',
-        note: 'Příkazy a jejich popisy jsou ve všech jazycích anglicky.',
+        note: 'Příkazy pište přesně tak, jak jsou uvedeny: jejich slova zůstávají ve všech jazycích anglicky.',
         colCommand: 'Příkaz',
         colDescription: 'Co dělá',
       },
       settings: {
         heading: 'Nastavení',
-        body: 'Nastavení může měnit pouze PJ. Většinu lze nastavit i v možnostech One-Click daného Modu.',
+        body: 'Nastavení může měnit pouze PJ. Většinu lze nastavit i v možnostech One-Click tohoto Modu.',
         colSetting: 'Nastavení',
         colCommand: 'Příkaz',
         colDefault: 'Výchozí',
@@ -1867,7 +2099,85 @@ const ADAMMod = (() => {
         switch: 'Kliknutím na kód přepnete na daný jazyk.',
         colCode: 'Kód',
         colName: 'Jazyk',
-        colNative: 'Původní název',
+        colNative: 'Vlastní název',
+      },
+    },
+    names: {
+      token: 'Token',
+      unknownToken: 'Neznámý token',
+    },
+    reference: {
+      movement: {
+        title: 'Pohyb',
+        note: 'Směry: {directions} (nebo celé názvy: north, northeast atd.)',
+        move: 'Posune vybraný token o jeden krok.',
+      },
+      facing: {
+        title: 'Natočení',
+        face: 'Natočí token, aniž by se pohnul.',
+      },
+      state: {
+        title: 'Stav',
+        note: 'Stavy: {states}',
+        state: 'Nastaví tokenu stav pohybu nebo akce.',
+        action: 'Jiný název pro --state. Přijímá také spellcast a mage-hand.',
+      },
+      menu: {
+        title: 'Nabídka',
+        menu: 'Otevře ovládací panel A.D.A.M. pro vybraný token.',
+      },
+      config: {
+        title: 'Nastavení (PJ)',
+        show: 'Zobrazí aktuální nastavení.',
+        gridSize: 'Počet pixelů na políčko mřížky (výchozí: 70).',
+        moveDistance: 'Počet políček na jeden pohyb (výchozí: 1).',
+        autoFace: 'Natáčí token při pohybu (výchozí: on).',
+        humour: 'Vtipné odpovědi a easter eggy (výchozí: on).',
+        language: 'Jazyk zpráv (například fr, de, ja).',
+        profileCreationMode:
+          'Kdo smí vytvářet profily: gm-only (výchozí), gm-approved nebo all-users.',
+        reset: 'Vrátí všechna nastavení na výchozí hodnoty.',
+      },
+      profiles: {
+        title: 'Profily animovaných tokenů',
+        note: 'Profil propojuje stav a natočení tokenu se stranami tokenu z náhodné tabulky.',
+        list: 'Vypíše všechny profily.',
+        show: 'Zobrazí profil vybraného tokenu.',
+        create: 'Vytvoří nový, prázdný profil.',
+        editSide: 'Vybere stranu zobrazenou pro daný stav a natočení.',
+        rename: 'Přejmenuje profil.',
+        delete: 'Smaže profil.',
+        assign: 'Přiřadí vybranému tokenu profil.',
+        remove: 'Odebere profil z vybraného tokenu.',
+      },
+      drafts: {
+        title: 'Koncepty ke schválení PJ',
+        draft: 'Odešle koncept profilu PJ ke kontrole.',
+        draftSide: 'Vybere v konceptu stranu zobrazenou pro daný stav a natočení.',
+        review: 'Vypíše koncepty čekající na kontrolu (pouze PJ).',
+        approve: 'Schválí koncept (pouze PJ).',
+        reject: 'Zamítne koncept (pouze PJ).',
+      },
+      info: {
+        title: 'Informace',
+        version: 'Zobrazí verzi.',
+        credits: 'Zobrazí autory.',
+        help: 'Zobrazí tuto nápovědu.',
+        installMacro: 'Nainstaluje makro ADAM-Menu (pouze PJ).',
+      },
+      simon: {
+        title: 'Vtipný alias',
+        move: 'Totéž co {command} --move.',
+        state: 'Totéž co {command} --state.',
+        face: 'Totéž co {command} --face.',
+        action: 'Totéž co {command} --action.',
+      },
+      journal: {
+        title: 'Ovládací panely v deníku',
+        note: 'Vložte tlačítka do svých položek deníku a vytvořte si z nich ovládací panely. Například:',
+        moveN: 'Pohyb na sever.',
+        moveNw: 'Pohyb na severozápad.',
+        menu: 'Otevře ovládací panel.',
       },
     },
   };
@@ -2000,7 +2310,7 @@ const ADAMMod = (() => {
       macroExists: "Der findes allerede en makro ved navn '<strong>{name}</strong>'.",
       showReadyMessageInvalid: 'Værdien for klar-beskeden skal være on eller off.',
       simonUnknown:
-        'Simon ved ikke, hvordan man: <em>{command}</em><br><br>Prøv: <code>!simon says move n</code>',
+        'Simon ved ikke, hvordan man gør det her: <em>{command}</em><br><br>Prøv: <code>!simon says move n</code>',
     },
     confirm: {
       facing: '<strong>{token}</strong> vender nu mod <strong>{direction}</strong>.',
@@ -2037,7 +2347,7 @@ const ADAMMod = (() => {
       off: 'Fra',
       showReadyMessage: {
         label: 'Vis klar-beskeden ved indlæsning',
-        desc: 'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+        desc: 'Hvisker et lille kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
       },
       moreInHelp: 'Hjælp-handoutet viser alle kommandoer og indstillinger.',
     },
@@ -2057,10 +2367,10 @@ const ADAMMod = (() => {
     menu: {
       title: 'A.D.A.M. Kontrolpanel',
       movement: 'Bevægelse',
-      facing: 'Vender mod',
+      facing: 'Retning',
       state: 'Tilstand',
       stateLabel: 'Tilstand',
-      facingLabel: 'Vender mod',
+      facingLabel: 'Retning',
       profileLabel: 'Profil',
       noProfile: 'Ingen profil',
       help: 'Hjælp',
@@ -2070,14 +2380,14 @@ const ADAMMod = (() => {
         combat: 'Kamp',
         walk: 'Gå',
         dash: 'Spurt',
-        sneak: 'Snig',
+        sneak: 'Snige',
         rage: 'Raseri',
         spellcasting: 'Besværgelse',
-        help: 'Hjælp',
+        help: 'Hjælpe',
       },
     },
     info: {
-      subtitle: 'Animeret retning og bevægelse',
+      subtitle: 'Animated Direction And Movement',
       versionLabel: 'Version',
       updatedLabel: 'Opdateret',
       creditsBody:
@@ -2094,7 +2404,7 @@ const ADAMMod = (() => {
     },
     ready: {
       body: '<strong>A.D.A.M. {version}</strong> er klar.',
-      hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+      hint: 'Slå "{setting}" til under Indstillinger for at se et lille klar-kort, hver gang API-sandkassen starter.',
     },
     welcome: {
       body: '<strong>A.D.A.M. {version}</strong> er klar. Vælg et token, og åbn menuen for at flytte, vende og animere det, eller installer makroen ADAM-Menu til dine spillere.',
@@ -2104,7 +2414,7 @@ const ADAMMod = (() => {
         'A.D.A.M. flytter, vender og animerer tokens med chatkommandoer, kontrolpanelets menu eller knapper i dine egne journalposter.',
       commands: {
         heading: 'Kommandoer',
-        note: 'Kommandoer og deres beskrivelser er på engelsk på alle sprog.',
+        note: 'Skriv kommandoerne præcis, som de står her: ordene i dem er engelske på alle sprog.',
         colCommand: 'Kommando',
         colDescription: 'Hvad den gør',
       },
@@ -2122,6 +2432,84 @@ const ADAMMod = (() => {
         colCode: 'Kode',
         colName: 'Sprog',
         colNative: 'Eget navn',
+      },
+    },
+    names: {
+      token: 'Token',
+      unknownToken: 'Ukendt token',
+    },
+    reference: {
+      movement: {
+        title: 'Bevægelse',
+        note: 'Retninger: {directions} (eller fulde navne: north, northeast osv.)',
+        move: 'Flytter det valgte token ét felt.',
+      },
+      facing: {
+        title: 'Retning',
+        face: 'Vender tokenet uden at flytte det.',
+      },
+      state: {
+        title: 'Tilstand',
+        note: 'Tilstande: {states}',
+        state: 'Sætter tokenets bevægelses- eller handlingstilstand.',
+        action: 'Et andet navn for --state. Tager også spellcast og mage-hand.',
+      },
+      menu: {
+        title: 'Menu',
+        menu: 'Åbner A.D.A.M.-kontrolpanelet for det valgte token.',
+      },
+      config: {
+        title: 'Indstillinger (SL)',
+        show: 'Viser de nuværende indstillinger.',
+        gridSize: 'Pixels pr. gitterfelt (standard: 70).',
+        moveDistance: 'Felter pr. flytning (standard: 1).',
+        autoFace: 'Vender tokenet, når det flytter sig (standard: on).',
+        humour: 'Svar med påskeæg (standard: on).',
+        language: 'Sproget i beskederne (for eksempel fr, de, ja).',
+        profileCreationMode:
+          'Hvem der må oprette profiler: gm-only (standard), gm-approved eller all-users.',
+        reset: 'Sætter alle indstillinger tilbage til standard.',
+      },
+      profiles: {
+        title: 'Animerede token-profiler',
+        note: 'En profil knytter et tokens tilstand og retning til siderne på et token fra en rollable table.',
+        list: 'Viser alle profiler.',
+        show: 'Viser profilen for det valgte token.',
+        create: 'Opretter en ny, tom profil.',
+        editSide: 'Vælger den side, der vises for en tilstand og retning.',
+        rename: 'Omdøber en profil.',
+        delete: 'Sletter en profil.',
+        assign: 'Giver det valgte token en profil.',
+        remove: 'Fjerner profilen fra det valgte token.',
+      },
+      drafts: {
+        title: 'Udkast til SL’s godkendelse',
+        draft: 'Sender et profiludkast, som SL skal gennemgå.',
+        draftSide: 'Vælger den side, der vises for en tilstand og retning i et udkast.',
+        review: 'Viser de udkast, der venter på gennemgang (kun SL).',
+        approve: 'Godkender et udkast (kun SL).',
+        reject: 'Afviser et udkast (kun SL).',
+      },
+      info: {
+        title: 'Oplysninger',
+        version: 'Viser versionen.',
+        credits: 'Viser krediteringerne.',
+        help: 'Viser denne hjælp.',
+        installMacro: 'Installerer makroen ADAM-Menu (kun SL).',
+      },
+      simon: {
+        title: 'Påskeæg-alias',
+        move: 'Det samme som {command} --move.',
+        state: 'Det samme som {command} --state.',
+        face: 'Det samme som {command} --face.',
+        action: 'Det samme som {command} --action.',
+      },
+      journal: {
+        title: 'Knappaneler i journalen',
+        note: 'Sæt knapper i dine egne journalposter for at lave knappaneler. For eksempel:',
+        moveN: 'Flytter mod nord.',
+        moveNw: 'Flytter mod nordvest.',
+        menu: 'Åbner kontrolpanelet.',
       },
     },
   };
@@ -2145,7 +2533,7 @@ const ADAMMod = (() => {
       macroInstalled: 'Macro geïnstalleerd',
       invalidUsage: 'Ongeldig gebruik',
       profileAssigned: 'Profiel toegewezen',
-      profileRemoved: 'Profiel verwijderd',
+      profileRemoved: 'Profiel losgekoppeld',
       unknownProfile: 'Onbekend profiel',
       configuration: 'Configuratie',
       settingsReset: 'Instellingen teruggezet',
@@ -2189,7 +2577,7 @@ const ADAMMod = (() => {
       invalidAction: 'Onbekende actie: <strong>{value}</strong><br><br>Bekende acties: {actions}',
       accessDeniedConfig: 'Alleen de SL kan de configuratie wijzigen.',
       accessDeniedProfileAssign: 'Alleen de SL kan profielen toewijzen.',
-      accessDeniedProfileRemove: 'Alleen de SL kan profielen verwijderen.',
+      accessDeniedProfileRemove: 'Alleen de SL kan profielen loskoppelen.',
       accessDeniedMacro: "Alleen de SL kan macro's installeren.",
       accessDeniedReset: 'Alleen de SL kan de instellingen terugzetten.',
       unknownCommand:
@@ -2254,7 +2642,7 @@ const ADAMMod = (() => {
       profileApproveConflict:
         'Er bestaat al een actief profiel met de naam <strong>{id}</strong>. Verwijder dat eerst voordat je dit concept goedkeurt.',
       macroExists: "Er bestaat al een macro met de naam '<strong>{name}</strong>'.",
-      showReadyMessageInvalid: 'De waarde voor het klaar-bericht moet on of off zijn.',
+      showReadyMessageInvalid: 'De waarde voor het klaarbericht moet on of off zijn.',
       simonUnknown:
         'Simon weet niet hoe hij dit moet doen: <em>{command}</em><br><br>Probeer: <code>!simon says move n</code>',
     },
@@ -2264,7 +2652,7 @@ const ADAMMod = (() => {
       actionSet:
         '<strong>{token}</strong> actie: <strong>{action}</strong> → status: <strong>{state}</strong>.',
       profileAssigned: 'Profiel <strong>{id}</strong> toegewezen aan <strong>{token}</strong>.',
-      profileRemoved: 'Profiel verwijderd van <strong>{token}</strong>.',
+      profileRemoved: 'Profiel losgekoppeld van <strong>{token}</strong>.',
       profileCreated: 'Profiel <strong>{id}</strong> aangemaakt.',
       profileSideSet: 'Profiel <strong>{id}</strong>: {state}/{animSet} → zijde {number}.',
       profileRenamed: 'Profiel <strong>{id}</strong> hernoemd naar <strong>{name}</strong>.',
@@ -2292,10 +2680,10 @@ const ADAMMod = (() => {
       on: 'Aan',
       off: 'Uit',
       showReadyMessage: {
-        label: 'Klaar-bericht tonen bij laden',
+        label: 'Klaarbericht tonen bij laden',
         desc: 'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
       },
-      moreInHelp: 'Het Help-handout bevat alle commando’s en instellingen.',
+      moreInHelp: 'De Help-handout bevat alle commando’s en instellingen.',
     },
     profiles: {
       none: 'Er zijn geen geanimeerde tokenprofielen geconfigureerd.',
@@ -2327,13 +2715,13 @@ const ADAMMod = (() => {
         walk: 'Lopen',
         dash: 'Sprinten',
         sneak: 'Sluipen',
-        rage: 'Woede',
-        spellcasting: 'Spreuk',
+        rage: 'Razernij',
+        spellcasting: 'Toveren',
         help: 'Helpen',
       },
     },
     info: {
-      subtitle: 'Geanimeerde richting en beweging',
+      subtitle: 'Animated Direction And Movement',
       versionLabel: 'Versie',
       updatedLabel: 'Bijgewerkt',
       creditsBody:
@@ -2350,7 +2738,7 @@ const ADAMMod = (() => {
     },
     ready: {
       body: '<strong>A.D.A.M. {version}</strong> is klaar.',
-      hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+      hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaarkaart te zien.',
     },
     welcome: {
       body: '<strong>A.D.A.M. {version}</strong> is klaar. Selecteer een token en open het menu om het te verplaatsen, te draaien en te animeren, of installeer de ADAM-Menu-macro voor je spelers.',
@@ -2360,7 +2748,7 @@ const ADAMMod = (() => {
         'A.D.A.M. verplaatst, draait en animeert tokens met chatcommando’s, het menu van het bedieningspaneel of knoppen in je eigen journaalitems.',
       commands: {
         heading: 'Commando’s',
-        note: 'Commando’s en hun beschrijvingen zijn in elke taal in het Engels.',
+        note: 'Typ de commando’s precies zoals ze hier staan: de woorden ervan blijven in elke taal Engels.',
         colCommand: 'Commando',
         colDescription: 'Wat het doet',
       },
@@ -2378,6 +2766,85 @@ const ADAMMod = (() => {
         colCode: 'Code',
         colName: 'Taal',
         colNative: 'Eigen naam',
+      },
+    },
+    names: {
+      token: 'Token',
+      unknownToken: 'Onbekend token',
+    },
+    reference: {
+      movement: {
+        title: 'Beweging',
+        note: 'Richtingen: {directions} (of voluit: north, northeast, enz.)',
+        move: 'Verplaatst het geselecteerde token één vakje.',
+      },
+      facing: {
+        title: 'Kijkrichting',
+        face: 'Draait het token zonder het te verplaatsen.',
+      },
+      state: {
+        title: 'Status',
+        note: 'Statussen: {states}',
+        state: 'Stelt de bewegings- of actiestatus van het token in.',
+        action: 'Andere naam voor --state. Accepteert ook spellcast en mage-hand.',
+      },
+      menu: {
+        title: 'Menu',
+        menu: 'Opent het A.D.A.M.-bedieningspaneel voor het geselecteerde token.',
+      },
+      config: {
+        title: 'Instellingen (SL)',
+        show: 'Toont de huidige instellingen.',
+        gridSize: 'Pixels per rastervakje (standaard: 70).',
+        moveDistance: 'Vakjes per verplaatsing (standaard: 1).',
+        autoFace: 'Draait het token mee als het beweegt (standaard: on).',
+        humour: 'Antwoorden met paaseieren (standaard: on).',
+        language: 'Taal van de berichten (bijvoorbeeld fr, de, ja).',
+        profileCreationMode:
+          'Wie profielen mag aanmaken: gm-only (standaard), gm-approved of all-users.',
+        reset: 'Zet alle instellingen terug naar de standaardwaarden.',
+      },
+      profiles: {
+        title: 'Geanimeerde tokenprofielen',
+        note: 'Een profiel koppelt de status en kijkrichting van een token aan de zijden van een token uit een rollable table.',
+        list: 'Toont alle profielen.',
+        show: 'Toont het profiel van het geselecteerde token.',
+        create: 'Maakt een nieuw, leeg profiel aan.',
+        editSide: 'Kiest de zijde die bij een status en kijkrichting wordt getoond.',
+        rename: 'Geeft een profiel een andere naam.',
+        delete: 'Verwijdert een profiel.',
+        assign: 'Geeft het geselecteerde token een profiel.',
+        remove: 'Koppelt het profiel los van het geselecteerde token.',
+      },
+      drafts: {
+        title: 'Concepten ter goedkeuring door de SL',
+        draft: 'Dient een profielconcept in dat de SL beoordeelt.',
+        draftSide:
+          'Kiest in een concept de zijde die bij een status en kijkrichting wordt getoond.',
+        review: 'Toont de concepten die op beoordeling wachten (alleen SL).',
+        approve: 'Keurt een concept goed (alleen SL).',
+        reject: 'Wijst een concept af (alleen SL).',
+      },
+      info: {
+        title: 'Informatie',
+        version: 'Toont de versie.',
+        credits: 'Toont de credits.',
+        help: 'Toont deze hulp.',
+        installMacro: 'Installeert de ADAM-Menu-macro (alleen SL).',
+      },
+      simon: {
+        title: 'Paasei-alias',
+        move: 'Hetzelfde als {command} --move.',
+        state: 'Hetzelfde als {command} --state.',
+        face: 'Hetzelfde als {command} --face.',
+        action: 'Hetzelfde als {command} --action.',
+      },
+      journal: {
+        title: 'Knoppenpanelen in het journaal',
+        note: 'Zet knoppen in je eigen journaalitems om knoppenpanelen te maken. Bijvoorbeeld:',
+        moveN: 'Naar het noorden.',
+        moveNw: 'Naar het noordwesten.',
+        menu: 'Opent het bedieningspaneel.',
       },
     },
   };
@@ -2612,7 +3079,7 @@ const ADAMMod = (() => {
         'A.D.A.M. moves, turns and animates tokens with chat commands, the control deck menu or buttons in your own journal entries.',
       commands: {
         heading: 'Commands',
-        note: 'Commands and their descriptions are in English in every language.',
+        note: 'Type the commands exactly as shown: their words stay in English in every language.',
         colCommand: 'Command',
         colDescription: 'What it does',
       },
@@ -2630,6 +3097,84 @@ const ADAMMod = (() => {
         colCode: 'Code',
         colName: 'Language',
         colNative: 'Native name',
+      },
+    },
+    names: {
+      token: 'Token',
+      unknownToken: 'Unknown token',
+    },
+    reference: {
+      movement: {
+        title: 'Movement',
+        note: 'Directions: {directions} (or full names: north, northeast, etc.)',
+        move: 'Move the selected token one step.',
+      },
+      facing: {
+        title: 'Facing',
+        face: 'Turn the token without moving it.',
+      },
+      state: {
+        title: 'State',
+        note: 'States: {states}',
+        state: "Set the token's movement or action state.",
+        action: 'Another name for --state. Also accepts spellcast and mage-hand.',
+      },
+      menu: {
+        title: 'Menu',
+        menu: 'Open the A.D.A.M. control deck for the selected token.',
+      },
+      config: {
+        title: 'Settings (GM)',
+        show: 'Show the current settings.',
+        gridSize: 'Pixels per grid square (default: 70).',
+        moveDistance: 'Squares per move (default: 1).',
+        autoFace: 'Turn the token when it moves (default: on).',
+        humour: 'Easter egg replies (default: on).',
+        language: 'Language of the messages (for example fr, de, ja).',
+        profileCreationMode:
+          'Who can create profiles: gm-only (default), gm-approved or all-users.',
+        reset: 'Put every setting back to its default.',
+      },
+      profiles: {
+        title: 'Animated token profiles',
+        note: "A profile links a token's state and facing to the sides of a rollable table token.",
+        list: 'List every profile.',
+        show: 'Show the profile of the selected token.',
+        create: 'Create a new, empty profile.',
+        editSide: 'Choose the side shown for a state and facing.',
+        rename: 'Rename a profile.',
+        delete: 'Delete a profile.',
+        assign: 'Give the selected token a profile.',
+        remove: 'Take the profile off the selected token.',
+      },
+      drafts: {
+        title: 'Drafts for GM approval',
+        draft: 'Send a profile draft for the GM to review.',
+        draftSide: 'Choose the side shown for a state and facing in a draft.',
+        review: 'List the drafts waiting for review (GM only).',
+        approve: 'Approve a draft (GM only).',
+        reject: 'Reject a draft (GM only).',
+      },
+      info: {
+        title: 'Information',
+        version: 'Show the version.',
+        credits: 'Show the credits.',
+        help: 'Show this help.',
+        installMacro: 'Install the ADAM-Menu macro (GM only).',
+      },
+      simon: {
+        title: 'Easter egg alias',
+        move: 'The same as {command} --move.',
+        state: 'The same as {command} --state.',
+        face: 'The same as {command} --face.',
+        action: 'The same as {command} --action.',
+      },
+      journal: {
+        title: 'Control panels in the journal',
+        note: 'Put buttons in your own journal entries to make control panels. For example:',
+        moveN: 'Move north.',
+        moveNw: 'Move north-west.',
+        menu: 'Open the control deck.',
       },
     },
     easter: {
@@ -2656,7 +3201,7 @@ const ADAMMod = (() => {
       invalidState: 'Virheellinen tila',
       missingAction: 'Toiminto puuttuu',
       invalidAction: 'Virheellinen toiminto',
-      accessDenied: 'Pääsy estetty',
+      accessDenied: 'Ei oikeuksia',
       invalidValue: 'Virheellinen arvo',
       unknownCommand: 'Tuntematon komento',
       moveError: 'Siirtovirhe',
@@ -2664,19 +3209,19 @@ const ADAMMod = (() => {
       macroInstalled: 'Makro asennettu',
       invalidUsage: 'Virheellinen käyttö',
       profileAssigned: 'Profiili liitetty',
-      profileRemoved: 'Profiili poistettu',
+      profileRemoved: 'Profiili irrotettu',
       unknownProfile: 'Tuntematon profiili',
-      configuration: 'Määritykset',
+      configuration: 'Asetukset',
       settingsReset: 'Asetukset palautettu',
       scriptReady: 'Modi valmis',
       versionInfo: 'Versiotiedot',
       creditsTitle: 'Tekijät',
-      adamsMenu: 'A.D.A.M. Ohjauspaneeli',
-      adamsHelp: 'A.D.A.M. Ohje',
-      adamsSettings: 'A.D.A.M. Asetukset',
+      adamsMenu: 'A.D.A.M.-ohjauspaneeli',
+      adamsHelp: 'A.D.A.M.-ohje',
+      adamsSettings: 'A.D.A.M.-asetukset',
       profiles: 'Määritetyt profiilit',
       tokenProfile: 'Tokenin profiili',
-      success: 'Onnistui',
+      success: 'Valmis',
       langSet: 'Kieli asetettu',
       langInvalid: 'Virheellinen kieli',
       profileCreated: 'Profiili luotu',
@@ -2686,48 +3231,48 @@ const ADAMMod = (() => {
       draftSubmitted: 'Luonnos lähetetty',
       draftApproved: 'Luonnos hyväksytty',
       draftRejected: 'Luonnos hylätty',
-      pendingDrafts: 'Odottavat profiililuonnokset',
+      pendingDrafts: 'Hyväksyntää odottavat profiililuonnokset',
       profileCreationMode: 'Profiilien luontitila',
-      draftNotification: 'Profiililuonnos odottaa',
-      welcome: 'A.D.A.M. toivottaa tervetulleeksi',
+      draftNotification: 'Profiililuonnos odottaa hyväksyntää',
+      welcome: 'Tervetuloa käyttämään A.D.A.M.:ia',
     },
     errors: {
       noTokenSelected:
         'Tokenia ei ole valittu. Valitse ensin token ja napsauta sitten suuntapainiketta.',
       noTokenSelectedStill: 'Tokenia ei ole vieläkään valittu.',
-      noTokenSelectedPersistent: 'Ihailen sinnikkyyttäsi. Valitse ensin token.',
+      noTokenSelectedPersistent: 'Sinnikkyytesi on ihailtavaa. Valitse silti ensin token.',
       tokenNotFound: 'Valittua tokenia ei löytynyt.',
       missingDirection:
         'Anna suunta. Esimerkki: <code>!adam --move n</code><br><em>Suunnat: n, ne, e, se, s, sw, w, nw</em>',
       invalidDirection:
-        'Tuntematon suunta: <strong>{value}</strong><br><br>Kelvolliset: n, ne, e, se, s, sw, w, nw (tai koko nimet, kuten north, northeast)',
-      missingState: 'Anna tila.<br>Kelvolliset: {states}',
-      invalidState: 'Tuntematon tila: <strong>{value}</strong><br><br>Kelvolliset: {states}',
+        'Tuntematon suunta: <strong>{value}</strong><br><br>Sallitut arvot: n, ne, e, se, s, sw, w, nw (tai koko nimet, kuten north, northeast)',
+      missingState: 'Anna tila.<br>Sallitut arvot: {states}',
+      invalidState: 'Tuntematon tila: <strong>{value}</strong><br><br>Sallitut arvot: {states}',
       missingAction: 'Anna toiminto. Esimerkkejä: help, spellcast, rage, dash, sneak, idle, combat',
       invalidAction:
         'Tuntematon toiminto: <strong>{value}</strong><br><br>Tunnetut toiminnot: {actions}',
-      accessDeniedConfig: 'Vain pelinjohtaja voi muuttaa määrityksiä.',
+      accessDeniedConfig: 'Vain pelinjohtaja voi muuttaa asetuksia.',
       accessDeniedProfileAssign: 'Vain pelinjohtaja voi liittää profiileja.',
-      accessDeniedProfileRemove: 'Vain pelinjohtaja voi poistaa profiileja.',
-      accessDeniedMacro: 'Vain pelinjohtaja voi asentaa makroja.',
+      accessDeniedProfileRemove: 'Vain pelinjohtaja voi irrottaa profiileja.',
+      accessDeniedMacro: 'Vain pelinjohtaja voi asentaa makron.',
       accessDeniedReset: 'Vain pelinjohtaja voi palauttaa asetukset.',
       unknownCommand:
-        'Tuntematon komento. Kokeile <code>!adam --help</code> nähdäksesi luettelon käytettävissä olevista komennoista.',
+        'Tuntematon komento. Kirjoita <code>!adam --help</code>, niin näet käytettävissä olevat komennot.',
       moveFailed: 'Siirto epäonnistui.',
       gridSizeInvalid: 'Ruudukon koon on oltava kokonaisluku väliltä 10–1000 (pikseliä).',
       moveDistanceInvalid: 'Siirtomatkan on oltava kokonaisluku väliltä 1–20 (ruutua).',
       autoFaceInvalid: 'Automaattisen kääntymisen arvon on oltava on tai off.',
       humourInvalid: 'Huumorin arvon on oltava on tai off.',
-      langInvalid: 'Virheellinen kieli. Tuetut: {locales}',
+      langInvalid: 'Virheellinen kieli. Tuetut kielet: {locales}',
       profileUsage:
         'Käyttö: <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
       profileAssignUsage: 'Käyttö: <code>!adam --profile assign &lt;profileId&gt;</code>',
       profileUnknown:
         'Profiilia <strong>{id}</strong> ei ole olemassa. Näet käytettävissä olevat profiilit komennolla <code>!adam --profile list</code>.',
       profileUnknownSub:
-        'Tuntematon profiilin alikomento: <strong>{sub}</strong><br><br>Kelvolliset: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
+        'Tuntematon profiilin alikomento: <strong>{sub}</strong><br><br>Sallitut arvot: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
       profileIdInvalid:
-        'Virheellinen profiilin tunniste: <strong>{id}</strong>. Käytä vain kirjaimia, numeroita, yhdysmerkkejä ja alaviivoja (enintään 50 merkkiä).',
+        'Virheellinen profiilin tunniste: <strong>{id}</strong>. Käytä vain kirjaimia a–z, numeroita, yhdysmerkkejä ja alaviivoja (enintään 50 merkkiä).',
       profileAlreadyExists:
         'Profiili <strong>{id}</strong> on jo olemassa. Muokkaa sitä komennolla <code>!adam --profile edit-side</code> tai poista se ensin.',
       profileNotFound: 'Profiilia <strong>{id}</strong> ei löytynyt.',
@@ -2743,35 +3288,35 @@ const ADAMMod = (() => {
       profileDraftSideUsage:
         'Käyttö: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
       profileDraftNotFound:
-        'Profiilille <strong>{id}</strong> ei löytynyt odottavaa luonnosta. Lähetä luonnos komennolla <code>!adam --profile draft</code>.',
+        'Profiilille <strong>{id}</strong> ei löytynyt hyväksyntää odottavaa luonnosta. Lähetä luonnos komennolla <code>!adam --profile draft</code>.',
       profileGmOnly: 'Vain pelinjohtaja voi luoda profiileja.',
       profileEditGmOnly: 'Vain pelinjohtaja voi muokata tätä profiilia.',
       profileDeleteGmOnly: 'Vain pelinjohtaja voi poistaa tämän profiilin.',
       profileGlobalReadOnly:
-        'Profiili <strong>{id}</strong> on yleinen profiili, ja vain pelinjohtaja voi muokata sitä.',
+        'Profiili <strong>{id}</strong> on yhteinen profiili, ja vain pelinjohtaja voi muokata sitä.',
       profileNotOwned: 'Profiili <strong>{id}</strong> ei ole sinun, joten et voi muokata sitä.',
       profileModeRequiresDraft:
-        'Tässä pelissä profiilien luominen vaatii pelinjohtajan hyväksynnän. Lähetä luonnos komennolla <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
+        'Tässä pelissä profiilin luominen vaatii pelinjohtajan hyväksynnän. Lähetä luonnos komennolla <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
       profileAssignNoControl:
         'Voit liittää henkilökohtaisia profiileja vain tokeneihin, joita hallitset.',
       profileAssignNotOwned:
         'Voit liittää omia profiilejasi vain tokeneihin, joita hallitset. Profiili <strong>{id}</strong> kuuluu toiselle pelaajalle.',
       profileCreationModeInvalid:
-        'Virheellinen profiilien luontitila. Kelvolliset: gm-only, gm-approved, all-users.',
-      profileReviewGmOnly: 'Vain pelinjohtaja voi tarkastaa odottavat luonnokset.',
+        'Virheellinen profiilien luontitila. Sallitut arvot: gm-only, gm-approved, all-users.',
+      profileReviewGmOnly: 'Vain pelinjohtaja voi tarkastaa hyväksyntää odottavat luonnokset.',
       profileApproveGmOnly: 'Vain pelinjohtaja voi hyväksyä profiililuonnoksia.',
       profileRejectGmOnly: 'Vain pelinjohtaja voi hylätä profiililuonnoksia.',
       invalidAnimSet: 'Animaatiosarjan on oltava north tai south.',
-      invalidSideNumber: 'Puolen numeron on oltava positiivinen kokonaisluku (1 tai suurempi).',
-      noDrafts: 'Ei odottavia profiililuonnoksia.',
+      invalidSideNumber: 'Puolen numeron on oltava kokonaisluku, vähintään 1.',
+      noDrafts: 'Hyväksyntää odottavia profiililuonnoksia ei ole.',
       profileDraftConflict:
-        'Profiilille <strong>{id}</strong> on jo odottava luonnos, ja se kuuluu toiselle pelaajalle.',
+        'Profiilille <strong>{id}</strong> on jo hyväksyntää odottava luonnos, ja se kuuluu toiselle pelaajalle.',
       profileDraftNotGmApproved:
         'Luonnoksia voi lähettää vain, kun profiilien luontitila on <code>gm-approved</code>.',
       profileApproveConflict:
-        'Aktiivinen profiili nimeltä <strong>{id}</strong> on jo olemassa. Poista se ennen tämän luonnoksen hyväksymistä.',
+        'Aktiivinen profiili nimeltä <strong>{id}</strong> on jo olemassa. Poista se ennen kuin hyväksyt tämän luonnoksen.',
       macroExists: 'Makro nimeltä ”<strong>{name}</strong>” on jo olemassa.',
-      showReadyMessageInvalid: 'Valmis-viestin arvon on oltava on tai off.',
+      showReadyMessageInvalid: 'Valmis-viestin näyttämisen arvon on oltava on tai off.',
       simonUnknown:
         'Simon ei osaa tehdä tätä: <em>{command}</em><br><br>Kokeile: <code>!simon says move n</code>',
     },
@@ -2782,21 +3327,20 @@ const ADAMMod = (() => {
         '<strong>{token}</strong> toiminto: <strong>{action}</strong> → tila: <strong>{state}</strong>.',
       profileAssigned:
         'Profiili <strong>{id}</strong> liitettiin tokeniin <strong>{token}</strong>.',
-      profileRemoved: 'Profiili poistettiin tokenista <strong>{token}</strong>.',
-      profileCreated: 'Profiili <strong>{id}</strong> luotu.',
+      profileRemoved: 'Profiili irrotettiin tokenista <strong>{token}</strong>.',
+      profileCreated: 'Profiili <strong>{id}</strong> luotiin.',
       profileSideSet: 'Profiili <strong>{id}</strong>: {state}/{animSet} → puoli {number}.',
-      profileRenamed:
-        'Profiili <strong>{id}</strong> nimettiin uudelleen: <strong>{name}</strong>.',
-      profileDeleted: 'Profiili <strong>{id}</strong> poistettu.',
+      profileRenamed: 'Profiilin <strong>{id}</strong> uusi nimi on <strong>{name}</strong>.',
+      profileDeleted: 'Profiili <strong>{id}</strong> poistettiin.',
       profileDraftSubmitted:
         'Profiilin <strong>{id}</strong> luonnos lähetettiin pelinjohtajan hyväksyttäväksi.',
       profileDraftApproved:
         'Profiililuonnos <strong>{id}</strong> hyväksyttiin ja lisättiin aktiivisiin profiileihin.',
-      profileDraftRejected: 'Profiililuonnos <strong>{id}</strong> on hylätty.',
+      profileDraftRejected: 'Profiililuonnos <strong>{id}</strong> hylättiin.',
       macroInstalled:
-        'Yleinen makro ”<strong>{name}</strong>” on luotu, ja se näkyy kaikille pelaajille.',
+        'Yhteinen makro ”<strong>{name}</strong>” on luotu, ja se näkyy kaikille pelaajille.',
       configUpdated: 'Asetukset päivitetty.',
-      settingsReset: '<strong>Asetukset palautettiin tehdasasetuksiin.</strong>',
+      settingsReset: '<strong>Kaikki asetukset palautettiin oletusarvoihin.</strong>',
       langSet: 'Kieleksi asetettiin {locale}.',
     },
     settings: {
@@ -2804,7 +3348,7 @@ const ADAMMod = (() => {
       gridSizeDesc: '{size}px ruutua kohden',
       moveDistance: 'Siirtomatka',
       moveDistanceDesc: '{squares} ruutu(a) — {pixels}px siirtoa kohden',
-      autoFace: 'Automaattinen kääntyminen liikkuessa',
+      autoFace: 'Käänny automaattisesti liikkuessa',
       humour: 'Huumori (pääsiäismunat)',
       language: 'Kieli',
       profileCreationMode: 'Profiilien luontitila',
@@ -2814,10 +3358,10 @@ const ADAMMod = (() => {
         label: 'Näytä valmis-viesti latauksessa',
         desc: 'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
       },
-      moreInHelp: 'Ohje-moniste luettelee kaikki komennot ja asetukset.',
+      moreInHelp: 'Ohjemoniste luettelee kaikki komennot ja asetukset.',
     },
     profiles: {
-      none: 'Animoituja token-profiileja ei ole määritetty.',
+      none: 'Animoitujen tokenien profiileja ei ole määritetty.',
       noProfile: 'Valitulle tokenille ei ole liitetty profiilia.',
       id: 'Profiilin tunniste',
       displayName: 'Näyttönimi',
@@ -2830,7 +3374,7 @@ const ADAMMod = (() => {
         'Hyväksy komennolla !adam --profile approve &lt;id&gt; tai hylkää komennolla reject &lt;id&gt;.',
     },
     menu: {
-      title: 'A.D.A.M. Ohjauspaneeli',
+      title: 'A.D.A.M.-ohjauspaneeli',
       movement: 'Liike',
       facing: 'Katsesuunta',
       state: 'Tila',
@@ -2852,7 +3396,7 @@ const ADAMMod = (() => {
       },
     },
     info: {
-      subtitle: 'Animoitu suunta ja liike',
+      subtitle: 'Animated Direction And Movement',
       versionLabel: 'Versio',
       updatedLabel: 'Päivitetty',
       creditsBody:
@@ -2865,7 +3409,7 @@ const ADAMMod = (() => {
       settings: 'Asetukset',
       hideReady: 'Piilota latauksessa',
       installMacro: 'Asenna makro',
-      helpHandout: 'Avaa Ohje-moniste',
+      helpHandout: 'Avaa ohjemoniste',
     },
     ready: {
       body: '<strong>A.D.A.M. {version}</strong> on valmis.',
@@ -2876,10 +3420,10 @@ const ADAMMod = (() => {
     },
     handout: {
       intro:
-        'A.D.A.M. siirtää, kääntää ja animoi tokeneita chat-komennoilla, ohjauspaneelin valikolla tai omien päiväkirjamerkintöjesi painikkeilla.',
+        'A.D.A.M. siirtää, kääntää ja animoi tokeneita chat-komennoilla, ohjauspaneelin valikolla tai omiin päiväkirjamerkintöihisi lisätyillä painikkeilla.',
       commands: {
         heading: 'Komennot',
-        note: 'Komennot ja niiden kuvaukset ovat englanniksi kaikilla kielillä.',
+        note: 'Kirjoita komennot täsmälleen niin kuin ne näkyvät: niiden sanat pysyvät englanniksi kaikilla kielillä.',
         colCommand: 'Komento',
         colDescription: 'Mitä se tekee',
       },
@@ -2899,6 +3443,85 @@ const ADAMMod = (() => {
         colNative: 'Nimi omalla kielellä',
       },
     },
+    names: {
+      token: 'Token',
+      unknownToken: 'Tuntematon token',
+    },
+    reference: {
+      movement: {
+        title: 'Liike',
+        note: 'Suunnat: {directions} (tai koko nimet: north, northeast jne.)',
+        move: 'Siirtää valittua tokenia yhden askeleen.',
+      },
+      facing: {
+        title: 'Katsesuunta',
+        face: 'Kääntää tokenia siirtämättä sitä.',
+      },
+      state: {
+        title: 'Tila',
+        note: 'Tilat: {states}',
+        state: 'Asettaa tokenin liike- tai toimintatilan.',
+        action: 'Toinen nimi valinnalle --state. Hyväksyy myös arvot spellcast ja mage-hand.',
+      },
+      menu: {
+        title: 'Valikko',
+        menu: 'Avaa valitun tokenin A.D.A.M.-ohjauspaneelin.',
+      },
+      config: {
+        title: 'Asetukset (pelinjohtaja)',
+        show: 'Näyttää nykyiset asetukset.',
+        gridSize: 'Pikseliä ruudukon ruutua kohden (oletus: 70).',
+        moveDistance: 'Ruutuja siirtoa kohden (oletus: 1).',
+        autoFace: 'Kääntää tokenin, kun se liikkuu (oletus: on).',
+        humour: 'Pääsiäismunavastaukset (oletus: on).',
+        language: 'Viestien kieli (esimerkiksi fr, de, ja).',
+        profileCreationMode:
+          'Kuka voi luoda profiileja: gm-only (oletus), gm-approved tai all-users.',
+        reset: 'Palauttaa kaikki asetukset oletusarvoihin.',
+      },
+      profiles: {
+        title: 'Animoitujen tokenien profiilit',
+        note: 'Profiili yhdistää tokenin tilan ja katsesuunnan rollable table -tokenin puoliin.',
+        list: 'Luettelee kaikki profiilit.',
+        show: 'Näyttää valitun tokenin profiilin.',
+        create: 'Luo uuden, tyhjän profiilin.',
+        editSide: 'Valitsee puolen, joka näytetään tietyllä tilalla ja katsesuunnalla.',
+        rename: 'Nimeää profiilin uudelleen.',
+        delete: 'Poistaa profiilin.',
+        assign: 'Liittää valittuun tokeniin profiilin.',
+        remove: 'Irrottaa profiilin valitusta tokenista.',
+      },
+      drafts: {
+        title: 'Luonnokset pelinjohtajan hyväksyttäviksi',
+        draft: 'Lähettää profiililuonnoksen pelinjohtajan tarkastettavaksi.',
+        draftSide:
+          'Valitsee luonnokseen puolen, joka näytetään tietyllä tilalla ja katsesuunnalla.',
+        review: 'Luettelee tarkastusta odottavat luonnokset (vain pelinjohtaja).',
+        approve: 'Hyväksyy luonnoksen (vain pelinjohtaja).',
+        reject: 'Hylkää luonnoksen (vain pelinjohtaja).',
+      },
+      info: {
+        title: 'Tiedot',
+        version: 'Näyttää version.',
+        credits: 'Näyttää tekijät.',
+        help: 'Näyttää tämän ohjeen.',
+        installMacro: 'Asentaa ADAM-Menu-makron (vain pelinjohtaja).',
+      },
+      simon: {
+        title: 'Pääsiäismuna-alias',
+        move: 'Sama kuin {command} --move.',
+        state: 'Sama kuin {command} --state.',
+        face: 'Sama kuin {command} --face.',
+        action: 'Sama kuin {command} --action.',
+      },
+      journal: {
+        title: 'Ohjauspaneelit päiväkirjassa',
+        note: 'Lisää painikkeita omiin päiväkirjamerkintöihisi, niin saat ohjauspaneeleita. Esimerkiksi:',
+        moveN: 'Liiku pohjoiseen.',
+        moveNw: 'Liiku luoteeseen.',
+        menu: 'Avaa ohjauspaneeli.',
+      },
+    },
   };
 
   const TRANSLATION$f = {
@@ -2916,13 +3539,13 @@ const ADAMMod = (() => {
       invalidValue: 'Valeur invalide',
       unknownCommand: 'Commande inconnue',
       moveError: 'Erreur de déplacement',
-      macroExists: 'Macro existante',
+      macroExists: 'Macro déjà existante',
       macroInstalled: 'Macro installée',
-      invalidUsage: 'Utilisation invalide',
+      invalidUsage: 'Syntaxe incorrecte',
       profileAssigned: 'Profil attribué',
       profileRemoved: 'Profil retiré',
       unknownProfile: 'Profil inconnu',
-      configuration: 'Configuration',
+      configuration: 'Réglages',
       settingsReset: 'Réglages réinitialisés',
       scriptReady: 'Mod prêt',
       versionInfo: 'Informations de version',
@@ -2932,114 +3555,114 @@ const ADAMMod = (() => {
       adamsSettings: 'Réglages A.D.A.M.',
       profiles: 'Profils configurés',
       tokenProfile: 'Profil du jeton',
-      success: 'Succès',
-      langSet: 'Langue définie',
+      success: 'C’est fait',
+      langSet: 'Langue modifiée',
       langInvalid: 'Langue invalide',
       profileCreated: 'Profil créé',
       profileUpdated: 'Profil mis à jour',
       profileDeleted: 'Profil supprimé',
       profileRenamed: 'Profil renommé',
-      draftSubmitted: 'Brouillon soumis',
+      draftSubmitted: 'Brouillon envoyé',
       draftApproved: 'Brouillon approuvé',
-      draftRejected: 'Brouillon rejeté',
+      draftRejected: 'Brouillon refusé',
       pendingDrafts: 'Brouillons de profil en attente',
-      profileCreationMode: 'Mode de création de profil',
+      profileCreationMode: 'Création de profils',
       draftNotification: 'Brouillon de profil en attente',
       welcome: 'Bienvenue dans A.D.A.M.',
     },
     errors: {
       noTokenSelected:
-        "Aucun jeton sélectionné. Sélectionnez d'abord un jeton, puis cliquez sur un bouton de direction.",
+        'Aucun jeton sélectionné. Sélectionnez d’abord un jeton, puis cliquez sur une direction.',
       noTokenSelectedStill: 'Toujours aucun jeton sélectionné.',
-      noTokenSelectedPersistent: "J'admire votre persévérance. Sélectionnez d'abord un jeton.",
+      noTokenSelectedPersistent: 'J’admire votre persévérance. Sélectionnez d’abord un jeton.',
       tokenNotFound: 'Le jeton sélectionné est introuvable.',
       missingDirection:
         'Indiquez une direction. Exemple : <code>!adam --move n</code><br><em>Directions : n, ne, e, se, s, sw, w, nw</em>',
       invalidDirection:
-        'Direction inconnue : <strong>{value}</strong><br><br>Valeurs valides : n, ne, e, se, s, sw, w, nw (ou les noms complets, comme north, northeast)',
-      missingState: 'Indiquez un état.<br>Valeurs valides : {states}',
-      invalidState: 'État inconnu : <strong>{value}</strong><br><br>Valeurs valides : {states}',
+        'Direction inconnue : <strong>{value}</strong><br><br>Valeurs possibles : n, ne, e, se, s, sw, w, nw (ou en toutes lettres, comme north, northeast)',
+      missingState: 'Indiquez un état.<br>Valeurs possibles : {states}',
+      invalidState: 'État inconnu : <strong>{value}</strong><br><br>Valeurs possibles : {states}',
       missingAction:
         'Indiquez une action. Exemples : help, spellcast, rage, dash, sneak, idle, combat',
       invalidAction:
         'Action inconnue : <strong>{value}</strong><br><br>Actions connues : {actions}',
-      accessDeniedConfig: 'Seul le MJ peut modifier la configuration.',
+      accessDeniedConfig: 'Seul le MJ peut modifier les réglages.',
       accessDeniedProfileAssign: 'Seul le MJ peut attribuer des profils.',
       accessDeniedProfileRemove: 'Seul le MJ peut retirer des profils.',
       accessDeniedMacro: 'Seul le MJ peut installer la macro.',
       accessDeniedReset: 'Seul le MJ peut réinitialiser les réglages.',
       unknownCommand:
-        'Commande inconnue. Essayez <code>!adam --help</code> pour la liste des commandes disponibles.',
+        'Commande inconnue. Tapez <code>!adam --help</code> pour voir la liste des commandes.',
       moveFailed: 'Le déplacement a échoué.',
       gridSizeInvalid:
         'La taille de la grille doit être un nombre entier compris entre 10 et 1000 (pixels).',
       moveDistanceInvalid:
         'La distance de déplacement doit être un nombre entier compris entre 1 et 20 (cases).',
-      autoFaceInvalid: "La valeur de l'orientation automatique doit être : on ou off.",
-      humourInvalid: "La valeur de l'humour doit être : on ou off.",
-      langInvalid: 'Langue invalide. Langues prises en charge : {locales}',
+      autoFaceInvalid: 'L’orientation automatique accepte seulement on ou off.',
+      humourInvalid: 'L’humour accepte seulement on ou off.',
+      langInvalid: 'Langue invalide. Langues disponibles : {locales}',
       profileUsage:
-        'Utilisation : <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
-      profileAssignUsage: 'Utilisation : <code>!adam --profile assign &lt;profileId&gt;</code>',
+        'Syntaxe : <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
+      profileAssignUsage: 'Syntaxe : <code>!adam --profile assign &lt;profileId&gt;</code>',
       profileUnknown:
-        "Le profil <strong>{id}</strong> n'existe pas. Utilisez <code>!adam --profile list</code> pour voir les profils disponibles.",
+        'Le profil <strong>{id}</strong> n’existe pas. Tapez <code>!adam --profile list</code> pour voir les profils disponibles.',
       profileUnknownSub:
-        'Sous-commande de profil inconnue : <strong>{sub}</strong><br><br>Valeurs valides : list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
+        'Sous-commande de profil inconnue : <strong>{sub}</strong><br><br>Valeurs possibles : list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
       profileIdInvalid:
-        "ID de profil invalide : <strong>{id}</strong>. Utilisez uniquement des lettres, des chiffres, des traits d'union et des tirets bas (50 caractères maximum).",
+        'ID de profil invalide : <strong>{id}</strong>. Utilisez uniquement des lettres, des chiffres, des traits d’union et des tirets bas (50 caractères maximum).',
       profileAlreadyExists:
-        "Le profil <strong>{id}</strong> existe déjà. Utilisez <code>!adam --profile edit-side</code> pour le modifier, ou supprimez-le d'abord.",
+        'Le profil <strong>{id}</strong> existe déjà. Modifiez-le avec <code>!adam --profile edit-side</code> ou supprimez-le d’abord.',
       profileNotFound: 'Profil <strong>{id}</strong> introuvable.',
       profileCreateUsage:
-        'Utilisation : <code>!adam --profile create &lt;profileId&gt; &lt;displayName&gt;</code>',
+        'Syntaxe : <code>!adam --profile create &lt;profileId&gt; &lt;displayName&gt;</code>',
       profileEditSideUsage:
-        'Utilisation : <code>!adam --profile edit-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
+        'Syntaxe : <code>!adam --profile edit-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
       profileRenameUsage:
-        'Utilisation : <code>!adam --profile rename &lt;profileId&gt; &lt;displayName&gt;</code>',
-      profileDeleteUsage: 'Utilisation : <code>!adam --profile delete &lt;profileId&gt;</code>',
+        'Syntaxe : <code>!adam --profile rename &lt;profileId&gt; &lt;displayName&gt;</code>',
+      profileDeleteUsage: 'Syntaxe : <code>!adam --profile delete &lt;profileId&gt;</code>',
       profileDraftUsage:
-        'Utilisation : <code>!adam --profile draft &lt;profileId&gt; &lt;displayName&gt;</code>',
+        'Syntaxe : <code>!adam --profile draft &lt;profileId&gt; &lt;displayName&gt;</code>',
       profileDraftSideUsage:
-        'Utilisation : <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
+        'Syntaxe : <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
       profileDraftNotFound:
-        'Aucun brouillon en attente pour <strong>{id}</strong>. Soumettez-en un avec <code>!adam --profile draft</code>.',
+        'Aucun brouillon en attente pour <strong>{id}</strong>. Envoyez-en un avec <code>!adam --profile draft</code>.',
       profileGmOnly: 'Seul le MJ peut créer des profils.',
       profileEditGmOnly: 'Seul le MJ peut modifier ce profil.',
       profileDeleteGmOnly: 'Seul le MJ peut supprimer ce profil.',
       profileGlobalReadOnly:
-        'Le profil <strong>{id}</strong> est un profil global et ne peut être modifié que par le MJ.',
+        'Le profil <strong>{id}</strong> est un profil global : seul le MJ peut le modifier.',
       profileNotOwned:
-        'Le profil <strong>{id}</strong> ne vous appartient pas et vous ne pouvez pas le modifier.',
+        'Le profil <strong>{id}</strong> ne vous appartient pas : vous ne pouvez pas le modifier.',
       profileModeRequiresDraft:
-        "Dans cette partie, la création de profil nécessite l'approbation du MJ. Utilisez <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> pour soumettre un brouillon.",
+        'Dans cette partie, les nouveaux profils doivent être approuvés par le MJ. Envoyez un brouillon avec <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
       profileAssignNoControl:
-        "Vous ne pouvez attribuer des profils personnels qu'aux jetons que vous contrôlez.",
+        'Vous ne pouvez attribuer des profils personnels qu’aux jetons que vous contrôlez.',
       profileAssignNotOwned:
-        "Vous ne pouvez attribuer vos propres profils qu'aux jetons que vous contrôlez. Le profil <strong>{id}</strong> appartient à un autre joueur.",
+        'Vous ne pouvez attribuer que vos propres profils, et seulement aux jetons que vous contrôlez. Le profil <strong>{id}</strong> appartient à un autre joueur.',
       profileCreationModeInvalid:
-        'Mode de création de profil invalide. Valeurs valides : gm-only, gm-approved, all-users.',
+        'Mode de création de profils invalide. Valeurs possibles : gm-only, gm-approved, all-users.',
       profileReviewGmOnly: 'Seul le MJ peut examiner les brouillons en attente.',
       profileApproveGmOnly: 'Seul le MJ peut approuver les brouillons de profil.',
-      profileRejectGmOnly: 'Seul le MJ peut rejeter les brouillons de profil.',
-      invalidAnimSet: "Le jeu d'animation doit être : north ou south.",
-      invalidSideNumber: 'Le numéro de face doit être un entier positif (1 ou plus).',
+      profileRejectGmOnly: 'Seul le MJ peut refuser les brouillons de profil.',
+      invalidAnimSet: 'Le jeu d’animation doit être north ou south.',
+      invalidSideNumber: 'Le numéro de face doit être un nombre entier positif (1 ou plus).',
       noDrafts: 'Aucun brouillon de profil en attente.',
       profileDraftConflict:
-        'Un brouillon en attente pour <strong>{id}</strong> existe déjà et appartient à un autre joueur.',
+        'Un brouillon en attente existe déjà pour <strong>{id}</strong> et appartient à un autre joueur.',
       profileDraftNotGmApproved:
-        'La soumission de brouillons n’est possible que si le mode de création de profil est <code>gm-approved</code>.',
+        'On ne peut envoyer de brouillons que si le mode de création de profils est <code>gm-approved</code>.',
       profileApproveConflict:
         'Un profil actif nommé <strong>{id}</strong> existe déjà. Supprimez-le avant d’approuver ce brouillon.',
       macroExists: 'Une macro nommée « <strong>{name}</strong> » existe déjà.',
-      showReadyMessageInvalid: 'La valeur du message « prêt » doit être : on ou off.',
+      showReadyMessageInvalid: 'Le message « prêt » accepte seulement on ou off.',
       simonUnknown:
-        'Simon ne sait pas faire : <em>{command}</em><br><br>Essayez : <code>!simon says move n</code>',
+        'Simon ne sait pas faire ça : <em>{command}</em><br><br>Essayez : <code>!simon says move n</code>',
     },
     confirm: {
-      facing: '<strong>{token}</strong> est maintenant orienté vers <strong>{direction}</strong>.',
-      stateSet: "L'état de <strong>{token}</strong> est défini sur <strong>{state}</strong>.",
+      facing: '<strong>{token}</strong> regarde maintenant vers <strong>{direction}</strong>.',
+      stateSet: 'État de <strong>{token}</strong> : <strong>{state}</strong>.',
       actionSet:
-        '<strong>{token}</strong> action : <strong>{action}</strong> → état : <strong>{state}</strong>.',
+        '<strong>{token}</strong> – action : <strong>{action}</strong> → état : <strong>{state}</strong>.',
       profileAssigned: 'Profil <strong>{id}</strong> attribué à <strong>{token}</strong>.',
       profileRemoved: 'Profil retiré de <strong>{token}</strong>.',
       profileCreated: 'Profil <strong>{id}</strong> créé.',
@@ -3047,45 +3670,45 @@ const ADAMMod = (() => {
       profileRenamed: 'Profil <strong>{id}</strong> renommé en <strong>{name}</strong>.',
       profileDeleted: 'Profil <strong>{id}</strong> supprimé.',
       profileDraftSubmitted:
-        "Brouillon du profil <strong>{id}</strong> soumis à l'approbation du MJ.",
+        'Brouillon du profil <strong>{id}</strong> envoyé au MJ pour approbation.',
       profileDraftApproved:
         'Brouillon de profil <strong>{id}</strong> approuvé et ajouté aux profils actifs.',
-      profileDraftRejected: 'Le brouillon du profil <strong>{id}</strong> a été rejeté.',
+      profileDraftRejected: 'Le brouillon du profil <strong>{id}</strong> a été refusé.',
       macroInstalled:
         'La macro globale « <strong>{name}</strong> » a été créée et est visible par tous les joueurs.',
-      configUpdated: 'Réglages mis à jour.',
-      settingsReset: '<strong>Réglages réinitialisés aux valeurs par défaut.</strong>',
-      langSet: 'Langue définie sur {locale}.',
+      configUpdated: 'Réglages enregistrés.',
+      settingsReset: '<strong>Tous les réglages ont repris leurs valeurs par défaut.</strong>',
+      langSet: 'Langue réglée sur {locale}.',
     },
     settings: {
       gridSize: 'Taille de la grille',
       gridSizeDesc: '{size} px par case',
       moveDistance: 'Distance de déplacement',
       moveDistanceDesc: '{squares} case(s) — {pixels} px par déplacement',
-      autoFace: 'Orientation automatique au déplacement',
+      autoFace: 'Orientation automatique en se déplaçant',
       humour: 'Humour (easter eggs)',
       language: 'Langue',
-      profileCreationMode: 'Mode de création de profil',
+      profileCreationMode: 'Création de profils',
       on: 'Activé',
       off: 'Désactivé',
       showReadyMessage: {
         label: 'Afficher le message « prêt » au chargement',
-        desc: "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l'API.",
+        desc: 'Chuchote au MJ une petite carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l’API.',
       },
-      moreInHelp: "Le document d'aide liste toutes les commandes et tous les réglages.",
+      moreInHelp: 'Le document d’aide liste toutes les commandes et tous les réglages.',
     },
     profiles: {
-      none: "Aucun profil de jeton animé n'est configuré.",
-      noProfile: "Aucun profil n'est attribué au jeton sélectionné.",
+      none: 'Aucun profil de jeton animé n’est configuré.',
+      noProfile: 'Aucun profil n’est attribué au jeton sélectionné.',
       id: 'ID du profil',
-      displayName: "Nom d'affichage",
+      displayName: 'Nom affiché',
       mappedStates: 'États associés',
       noneValue: '(aucun)',
       personal: 'personnel',
       owner: 'Propriétaire',
-      submittedBy: 'soumis par',
+      submittedBy: 'envoyé par',
       approveHint:
-        'Utilisez !adam --profile approve &lt;id&gt; pour approuver ou reject &lt;id&gt; pour rejeter.',
+        'Tapez !adam --profile approve &lt;id&gt; pour approuver ou reject &lt;id&gt; pour refuser.',
     },
     menu: {
       title: 'Pupitre de commande A.D.A.M.',
@@ -3102,19 +3725,19 @@ const ADAMMod = (() => {
         idle: 'Repos',
         combat: 'Combat',
         walk: 'Marche',
-        dash: 'Course',
+        dash: 'Foncer',
         sneak: 'Discrétion',
         rage: 'Rage',
-        spellcasting: 'Incantation',
+        spellcasting: 'Lancer un sort',
         help: 'Aider',
       },
     },
     info: {
-      subtitle: 'Direction et mouvement animés',
+      subtitle: 'Animated Direction And Movement',
       versionLabel: 'Version',
       updatedLabel: 'Mis à jour',
       creditsBody:
-        'A.D.A.M.<br>Direction et mouvement animés<br><br>Propulsé par SIMON.<br>Qui ne s’appelle surtout pas Simon.',
+        'A.D.A.M.<br>Animated Direction And Movement<br><br>Propulsé par SIMON.<br>Qui ne s’appelle surtout pas Simon.',
       ready: 'MOD PRÊT',
     },
     buttons: {
@@ -3123,27 +3746,27 @@ const ADAMMod = (() => {
       settings: 'Réglages',
       hideReady: 'Masquer au chargement',
       installMacro: 'Installer la macro',
-      helpHandout: "Ouvrir le document d'aide",
+      helpHandout: 'Ouvrir le document d’aide',
     },
     ready: {
       body: '<strong>A.D.A.M. {version}</strong> est prêt.',
-      hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
+      hint: 'Pour voir une petite carte « prêt » à chaque démarrage du bac à sable de l’API, activez « {setting} » dans les Réglages.',
     },
     welcome: {
-      body: "<strong>A.D.A.M. {version}</strong> est prêt. Sélectionnez un jeton et ouvrez le menu pour le déplacer, l'orienter et l'animer, ou installez la macro ADAM-Menu pour vos joueurs.",
+      body: '<strong>A.D.A.M. {version}</strong> est prêt. Sélectionnez un jeton et ouvrez le menu pour le déplacer, l’orienter et l’animer, ou installez la macro ADAM-Menu pour vos joueurs.',
     },
     handout: {
       intro:
-        'A.D.A.M. déplace, oriente et anime les jetons grâce aux commandes de chat, au menu du pupitre de commande ou aux boutons de vos propres entrées de journal.',
+        'A.D.A.M. déplace, oriente et anime les jetons grâce aux commandes de chat, au pupitre de commande ou à des boutons placés dans vos propres entrées de journal.',
       commands: {
         heading: 'Commandes',
-        note: 'Les commandes et leurs descriptions sont en anglais dans toutes les langues.',
+        note: 'Tapez les commandes exactement comme indiqué : leurs mots restent en anglais dans toutes les langues.',
         colCommand: 'Commande',
         colDescription: 'Effet',
       },
       settings: {
         heading: 'Réglages',
-        body: 'Seul le MJ peut modifier les réglages. La plupart peuvent aussi être définis dans les options One-Click du Mod.',
+        body: 'Seul le MJ peut modifier les réglages. La plupart se règlent aussi dans les options One-Click du Mod.',
         colSetting: 'Réglage',
         colCommand: 'Commande',
         colDefault: 'Par défaut',
@@ -3154,7 +3777,85 @@ const ADAMMod = (() => {
         switch: 'Cliquez sur un code pour passer à cette langue.',
         colCode: 'Code',
         colName: 'Langue',
-        colNative: 'Nom natif',
+        colNative: 'Nom d’origine',
+      },
+    },
+    names: {
+      token: 'Jeton',
+      unknownToken: 'Jeton inconnu',
+    },
+    reference: {
+      movement: {
+        title: 'Déplacement',
+        note: 'Directions : {directions} (ou en toutes lettres : north, northeast, etc.)',
+        move: 'Fait avancer le jeton sélectionné d’un pas.',
+      },
+      facing: {
+        title: 'Orientation',
+        face: 'Tourne le jeton sans le déplacer.',
+      },
+      state: {
+        title: 'État',
+        note: 'États : {states}',
+        state: 'Règle l’état de déplacement ou d’action du jeton.',
+        action: 'Autre nom de --state. Accepte aussi spellcast et mage-hand.',
+      },
+      menu: {
+        title: 'Menu',
+        menu: 'Ouvre le pupitre de commande A.D.A.M. pour le jeton sélectionné.',
+      },
+      config: {
+        title: 'Réglages (MJ)',
+        show: 'Affiche les réglages actuels.',
+        gridSize: 'Pixels par case de la grille (par défaut : 70).',
+        moveDistance: 'Cases par déplacement (par défaut : 1).',
+        autoFace: 'Tourne le jeton dans le sens de son déplacement (par défaut : on).',
+        humour: 'Réponses easter eggs (par défaut : on).',
+        language: 'Langue des messages (par exemple fr, de, ja).',
+        profileCreationMode:
+          'Qui peut créer des profils : gm-only (par défaut), gm-approved ou all-users.',
+        reset: 'Remet tous les réglages à leur valeur par défaut.',
+      },
+      profiles: {
+        title: 'Profils de jetons animés',
+        note: 'Un profil relie l’état et l’orientation d’un jeton aux faces d’un jeton de table aléatoire.',
+        list: 'Liste tous les profils.',
+        show: 'Affiche le profil du jeton sélectionné.',
+        create: 'Crée un nouveau profil vide.',
+        editSide: 'Choisit la face affichée pour un état et une orientation.',
+        rename: 'Renomme un profil.',
+        delete: 'Supprime un profil.',
+        assign: 'Attribue un profil au jeton sélectionné.',
+        remove: 'Retire le profil du jeton sélectionné.',
+      },
+      drafts: {
+        title: 'Brouillons à faire approuver par le MJ',
+        draft: 'Envoie un brouillon de profil au MJ pour examen.',
+        draftSide: 'Choisit, dans un brouillon, la face affichée pour un état et une orientation.',
+        review: 'Liste les brouillons en attente d’examen (MJ seulement).',
+        approve: 'Approuve un brouillon (MJ seulement).',
+        reject: 'Refuse un brouillon (MJ seulement).',
+      },
+      info: {
+        title: 'Informations',
+        version: 'Affiche la version.',
+        credits: 'Affiche les crédits.',
+        help: 'Affiche cette aide.',
+        installMacro: 'Installe la macro ADAM-Menu (MJ seulement).',
+      },
+      simon: {
+        title: 'Alias easter egg',
+        move: 'Identique à {command} --move.',
+        state: 'Identique à {command} --state.',
+        face: 'Identique à {command} --face.',
+        action: 'Identique à {command} --action.',
+      },
+      journal: {
+        title: 'Panneaux de commande dans le journal',
+        note: 'Placez des boutons dans vos propres entrées de journal pour vous créer des panneaux de commande. Par exemple :',
+        moveN: 'Aller vers le nord.',
+        moveNw: 'Aller vers le nord-ouest.',
+        menu: 'Ouvrir le pupitre de commande.',
       },
     },
   };
@@ -3164,23 +3865,23 @@ const ADAMMod = (() => {
       error: 'Fehler',
       noTokenSelected: 'Kein Token ausgewählt',
       tokenError: 'Token-Fehler',
-      missingDirection: 'Fehlende Richtung',
+      missingDirection: 'Richtung fehlt',
       invalidDirection: 'Ungültige Richtung',
-      missingState: 'Fehlender Zustand',
+      missingState: 'Zustand fehlt',
       invalidState: 'Ungültiger Zustand',
-      missingAction: 'Fehlende Aktion',
+      missingAction: 'Aktion fehlt',
       invalidAction: 'Ungültige Aktion',
       accessDenied: 'Zugriff verweigert',
       invalidValue: 'Ungültiger Wert',
       unknownCommand: 'Unbekannter Befehl',
       moveError: 'Bewegungsfehler',
-      macroExists: 'Makro vorhanden',
+      macroExists: 'Makro schon vorhanden',
       macroInstalled: 'Makro installiert',
-      invalidUsage: 'Ungültige Verwendung',
+      invalidUsage: 'Falsche Verwendung',
       profileAssigned: 'Profil zugewiesen',
       profileRemoved: 'Profil entfernt',
       unknownProfile: 'Unbekanntes Profil',
-      configuration: 'Konfiguration',
+      configuration: 'Einstellungen',
       settingsReset: 'Einstellungen zurückgesetzt',
       scriptReady: 'Mod bereit',
       versionInfo: 'Versionsinfo',
@@ -3188,10 +3889,10 @@ const ADAMMod = (() => {
       adamsMenu: 'A.D.A.M.-Steuerpult',
       adamsHelp: 'A.D.A.M.-Hilfe',
       adamsSettings: 'A.D.A.M.-Einstellungen',
-      profiles: 'Konfigurierte Profile',
+      profiles: 'Eingerichtete Profile',
       tokenProfile: 'Token-Profil',
-      success: 'Erfolg',
-      langSet: 'Sprache festgelegt',
+      success: 'Erledigt',
+      langSet: 'Sprache geändert',
       langInvalid: 'Ungültige Sprache',
       profileCreated: 'Profil erstellt',
       profileUpdated: 'Profil aktualisiert',
@@ -3200,52 +3901,53 @@ const ADAMMod = (() => {
       draftSubmitted: 'Entwurf eingereicht',
       draftApproved: 'Entwurf genehmigt',
       draftRejected: 'Entwurf abgelehnt',
-      pendingDrafts: 'Ausstehende Profilentwürfe',
-      profileCreationMode: 'Profilerstellungsmodus',
-      draftNotification: 'Profilentwurf ausstehend',
+      pendingDrafts: 'Offene Profilentwürfe',
+      profileCreationMode: 'Wer darf Profile erstellen?',
+      draftNotification: 'Neuer Profilentwurf',
       welcome: 'Willkommen bei A.D.A.M.',
     },
     errors: {
       noTokenSelected:
-        'Kein Token ausgewählt. Wähle zuerst einen Token aus und klicke dann auf eine Richtungsschaltfläche.',
+        'Kein Token ausgewählt. Wähle zuerst einen Token aus und klicke dann auf eine Richtung.',
       noTokenSelectedStill: 'Immer noch kein Token ausgewählt.',
       noTokenSelectedPersistent:
-        'Ich bewundere deine Beharrlichkeit. Wähle zuerst einen Token aus.',
+        'Ich bewundere deine Hartnäckigkeit. Wähle zuerst einen Token aus.',
       tokenNotFound: 'Der ausgewählte Token wurde nicht gefunden.',
       missingDirection:
         'Bitte gib eine Richtung an. Beispiel: <code>!adam --move n</code><br><em>Richtungen: n, ne, e, se, s, sw, w, nw</em>',
       invalidDirection:
-        'Unbekannte Richtung: <strong>{value}</strong><br><br>Gültig: n, ne, e, se, s, sw, w, nw (oder ausgeschriebene Namen wie north, northeast)',
-      missingState: 'Bitte gib einen Zustand an.<br>Gültig: {states}',
-      invalidState: 'Unbekannter Zustand: <strong>{value}</strong><br><br>Gültig: {states}',
+        'Unbekannte Richtung: <strong>{value}</strong><br><br>Möglich sind: n, ne, e, se, s, sw, w, nw (oder ausgeschrieben, etwa north, northeast)',
+      missingState: 'Bitte gib einen Zustand an.<br>Möglich sind: {states}',
+      invalidState: 'Unbekannter Zustand: <strong>{value}</strong><br><br>Möglich sind: {states}',
       missingAction:
         'Bitte gib eine Aktion an. Beispiele: help, spellcast, rage, dash, sneak, idle, combat',
       invalidAction:
         'Unbekannte Aktion: <strong>{value}</strong><br><br>Bekannte Aktionen: {actions}',
-      accessDeniedConfig: 'Nur die SL kann die Konfiguration ändern.',
+      accessDeniedConfig: 'Nur die SL kann die Einstellungen ändern.',
       accessDeniedProfileAssign: 'Nur die SL kann Profile zuweisen.',
       accessDeniedProfileRemove: 'Nur die SL kann Profile entfernen.',
       accessDeniedMacro: 'Nur die SL kann das Makro installieren.',
       accessDeniedReset: 'Nur die SL kann die Einstellungen zurücksetzen.',
       unknownCommand:
-        'Unbekannter Befehl. Mit <code>!adam --help</code> erhältst du eine Liste der verfügbaren Befehle.',
-      moveFailed: 'Die Bewegung ist fehlgeschlagen.',
-      gridSizeInvalid: 'Die Rastergröße muss eine Ganzzahl zwischen 10 und 1000 (Pixel) sein.',
-      moveDistanceInvalid: 'Die Bewegungsweite muss eine Ganzzahl zwischen 1 und 20 (Felder) sein.',
-      autoFaceInvalid: 'Der Wert für automatisches Ausrichten muss on oder off sein.',
-      humourInvalid: 'Der Wert für Humor muss on oder off sein.',
-      langInvalid: 'Ungültige Sprache. Unterstützt: {locales}',
+        'Unbekannter Befehl. Mit <code>!adam --help</code> bekommst du eine Liste aller Befehle.',
+      moveFailed: 'Die Bewegung hat nicht geklappt.',
+      gridSizeInvalid: 'Die Rastergröße muss eine ganze Zahl zwischen 10 und 1000 (Pixel) sein.',
+      moveDistanceInvalid:
+        'Die Bewegungsweite muss eine ganze Zahl zwischen 1 und 20 (Felder) sein.',
+      autoFaceInvalid: 'Für automatisches Ausrichten gilt nur on oder off.',
+      humourInvalid: 'Für Humor gilt nur on oder off.',
+      langInvalid: 'Ungültige Sprache. Verfügbar: {locales}',
       profileUsage:
         'Verwendung: <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
       profileAssignUsage: 'Verwendung: <code>!adam --profile assign &lt;profileId&gt;</code>',
       profileUnknown:
-        'Das Profil <strong>{id}</strong> existiert nicht. Mit <code>!adam --profile list</code> siehst du die verfügbaren Profile.',
+        'Das Profil <strong>{id}</strong> gibt es nicht. Mit <code>!adam --profile list</code> siehst du alle Profile.',
       profileUnknownSub:
-        'Unbekannter Profil-Unterbefehl: <strong>{sub}</strong><br><br>Gültig: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
+        'Unbekannter Profil-Unterbefehl: <strong>{sub}</strong><br><br>Möglich sind: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
       profileIdInvalid:
-        'Ungültige Profil-ID: <strong>{id}</strong>. Verwende nur Buchstaben, Ziffern, Bindestriche und Unterstriche (höchstens 50 Zeichen).',
+        'Ungültige Profil-ID: <strong>{id}</strong>. Erlaubt sind nur Buchstaben, Ziffern, Binde- und Unterstriche (höchstens 50 Zeichen).',
       profileAlreadyExists:
-        'Das Profil <strong>{id}</strong> existiert bereits. Verwende <code>!adam --profile edit-side</code>, um es zu ändern, oder lösche es zuerst.',
+        'Das Profil <strong>{id}</strong> gibt es schon. Ändere es mit <code>!adam --profile edit-side</code> oder lösche es zuerst.',
       profileNotFound: 'Profil <strong>{id}</strong> nicht gefunden.',
       profileCreateUsage:
         'Verwendung: <code>!adam --profile create &lt;profileId&gt; &lt;displayName&gt;</code>',
@@ -3259,7 +3961,7 @@ const ADAMMod = (() => {
       profileDraftSideUsage:
         'Verwendung: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
       profileDraftNotFound:
-        'Für <strong>{id}</strong> wurde kein ausstehender Entwurf gefunden. Reiche einen mit <code>!adam --profile draft</code> ein.',
+        'Für <strong>{id}</strong> gibt es keinen offenen Entwurf. Reiche einen mit <code>!adam --profile draft</code> ein.',
       profileGmOnly: 'Nur die SL kann Profile erstellen.',
       profileEditGmOnly: 'Nur die SL kann dieses Profil ändern.',
       profileDeleteGmOnly: 'Nur die SL kann dieses Profil löschen.',
@@ -3268,35 +3970,34 @@ const ADAMMod = (() => {
       profileNotOwned:
         'Das Profil <strong>{id}</strong> gehört dir nicht, daher kannst du es nicht ändern.',
       profileModeRequiresDraft:
-        'In diesem Spiel muss die SL neue Profile genehmigen. Verwende <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>, um einen Entwurf einzureichen.',
-      profileAssignNoControl:
-        'Du kannst persönliche Profile nur Tokens zuweisen, die du kontrollierst.',
+        'In dieser Runde muss die SL neue Profile genehmigen. Reiche mit <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> einen Entwurf ein.',
+      profileAssignNoControl: 'Du kannst persönliche Profile nur Tokens zuweisen, die du steuerst.',
       profileAssignNotOwned:
-        'Du kannst deine eigenen Profile nur Tokens zuweisen, die du kontrollierst. Das Profil <strong>{id}</strong> gehört einem anderen Spieler.',
+        'Du kannst nur deine eigenen Profile zuweisen, und nur Tokens, die du steuerst. Das Profil <strong>{id}</strong> gehört jemand anderem.',
       profileCreationModeInvalid:
-        'Ungültiger Profilerstellungsmodus. Gültig: gm-only, gm-approved, all-users.',
-      profileReviewGmOnly: 'Nur die SL kann ausstehende Entwürfe prüfen.',
+        'Ungültiger Wert dafür, wer Profile erstellen darf. Möglich sind: gm-only, gm-approved, all-users.',
+      profileReviewGmOnly: 'Nur die SL kann offene Entwürfe prüfen.',
       profileApproveGmOnly: 'Nur die SL kann Profilentwürfe genehmigen.',
       profileRejectGmOnly: 'Nur die SL kann Profilentwürfe ablehnen.',
       invalidAnimSet: 'Der Animationssatz muss north oder south sein.',
-      invalidSideNumber: 'Die Seitennummer muss eine positive Ganzzahl sein (1 oder größer).',
-      noDrafts: 'Keine ausstehenden Profilentwürfe.',
+      invalidSideNumber: 'Die Seitennummer muss eine positive ganze Zahl sein (ab 1).',
+      noDrafts: 'Keine offenen Profilentwürfe.',
       profileDraftConflict:
-        'Ein ausstehender Entwurf für <strong>{id}</strong> existiert bereits und gehört einem anderen Spieler.',
+        'Für <strong>{id}</strong> gibt es schon einen offenen Entwurf, und der gehört jemand anderem.',
       profileDraftNotGmApproved:
-        'Entwürfe können nur eingereicht werden, wenn der Profilerstellungsmodus <code>gm-approved</code> ist.',
+        'Entwürfe lassen sich nur einreichen, wenn die Profilerstellung auf <code>gm-approved</code> steht.',
       profileApproveConflict:
-        'Ein aktives Profil namens <strong>{id}</strong> existiert bereits. Lösche es, bevor du diesen Entwurf genehmigst.',
-      macroExists: 'Ein Makro namens „<strong>{name}</strong>“ existiert bereits.',
-      showReadyMessageInvalid: 'Der Wert für die Bereit-Meldung muss on oder off sein.',
+        'Ein aktives Profil namens <strong>{id}</strong> gibt es schon. Lösche es, bevor du diesen Entwurf genehmigst.',
+      macroExists: 'Ein Makro namens „<strong>{name}</strong>“ gibt es schon.',
+      showReadyMessageInvalid: 'Für die Bereit-Meldung gilt nur on oder off.',
       simonUnknown:
-        'Simon weiß nicht, wie man das macht: <em>{command}</em><br><br>Versuch es mit: <code>!simon says move n</code>',
+        'Simon weiß nicht, wie das geht: <em>{command}</em><br><br>Versuch es mit: <code>!simon says move n</code>',
     },
     confirm: {
       facing: '<strong>{token}</strong> blickt jetzt nach <strong>{direction}</strong>.',
-      stateSet: 'Zustand von <strong>{token}</strong> auf <strong>{state}</strong> gesetzt.',
+      stateSet: 'Zustand von <strong>{token}</strong> ist jetzt <strong>{state}</strong>.',
       actionSet:
-        '<strong>{token}</strong> Aktion: <strong>{action}</strong> → Zustand: <strong>{state}</strong>.',
+        '<strong>{token}</strong> – Aktion: <strong>{action}</strong> → Zustand: <strong>{state}</strong>.',
       profileAssigned: 'Profil <strong>{id}</strong> wurde <strong>{token}</strong> zugewiesen.',
       profileRemoved: 'Profil von <strong>{token}</strong> entfernt.',
       profileCreated: 'Profil <strong>{id}</strong> erstellt.',
@@ -3304,15 +4005,15 @@ const ADAMMod = (() => {
       profileRenamed: 'Profil <strong>{id}</strong> wurde in <strong>{name}</strong> umbenannt.',
       profileDeleted: 'Profil <strong>{id}</strong> gelöscht.',
       profileDraftSubmitted:
-        'Entwurf für Profil <strong>{id}</strong> zur Genehmigung durch die SL eingereicht.',
+        'Entwurf für das Profil <strong>{id}</strong> wurde der SL zur Genehmigung geschickt.',
       profileDraftApproved:
         'Profilentwurf <strong>{id}</strong> genehmigt und zu den aktiven Profilen hinzugefügt.',
       profileDraftRejected: 'Der Profilentwurf <strong>{id}</strong> wurde abgelehnt.',
       macroInstalled:
         'Das globale Makro „<strong>{name}</strong>“ wurde erstellt und ist für alle Spieler sichtbar.',
-      configUpdated: 'Einstellungen aktualisiert.',
-      settingsReset: '<strong>Einstellungen auf Werkseinstellungen zurückgesetzt.</strong>',
-      langSet: 'Sprache auf {locale} festgelegt.',
+      configUpdated: 'Einstellungen gespeichert.',
+      settingsReset: '<strong>Alle Einstellungen auf die Standardwerte zurückgesetzt.</strong>',
+      langSet: 'Sprache auf {locale} umgestellt.',
     },
     settings: {
       gridSize: 'Rastergröße',
@@ -3322,17 +4023,17 @@ const ADAMMod = (() => {
       autoFace: 'Beim Bewegen automatisch ausrichten',
       humour: 'Humor (Easter Eggs)',
       language: 'Sprache',
-      profileCreationMode: 'Profilerstellungsmodus',
+      profileCreationMode: 'Wer darf Profile erstellen?',
       on: 'An',
       off: 'Aus',
       showReadyMessage: {
         label: 'Bereit-Meldung beim Laden zeigen',
-        desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
+        desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Optionen.',
       },
-      moreInHelp: 'Das Hilfe-Handout listet alle Befehle und Einstellungen auf.',
+      moreInHelp: 'Im Hilfe-Handout stehen alle Befehle und Einstellungen.',
     },
     profiles: {
-      none: 'Es sind keine animierten Token-Profile konfiguriert.',
+      none: 'Es sind keine Profile für animierte Tokens eingerichtet.',
       noProfile: 'Dem ausgewählten Token ist kein Profil zugewiesen.',
       id: 'Profil-ID',
       displayName: 'Anzeigename',
@@ -3342,7 +4043,7 @@ const ADAMMod = (() => {
       owner: 'Besitzer',
       submittedBy: 'eingereicht von',
       approveHint:
-        'Verwende !adam --profile approve &lt;id&gt; zum Genehmigen oder reject &lt;id&gt; zum Ablehnen.',
+        'Genehmige mit !adam --profile approve &lt;id&gt; oder lehne mit reject &lt;id&gt; ab.',
     },
     menu: {
       title: 'A.D.A.M.-Steuerpult',
@@ -3354,7 +4055,7 @@ const ADAMMod = (() => {
       profileLabel: 'Profil',
       noProfile: 'Kein Profil',
       help: 'Hilfe',
-      config: 'Einstellungen',
+      config: 'Optionen',
       states: {
         idle: 'Ruhe',
         combat: 'Kampf',
@@ -3367,36 +4068,36 @@ const ADAMMod = (() => {
       },
     },
     info: {
-      subtitle: 'Animierte Richtung und Bewegung',
+      subtitle: 'Animated Direction And Movement',
       versionLabel: 'Version',
       updatedLabel: 'Aktualisiert',
       creditsBody:
-        'A.D.A.M.<br>Animierte Richtung und Bewegung<br><br>Angetrieben von SIMON.<br>Heißt ganz sicher nicht Simon.',
+        'A.D.A.M.<br>Animated Direction And Movement<br><br>Angetrieben von SIMON.<br>Heißt ganz bestimmt nicht Simon.',
       ready: 'MOD BEREIT',
     },
     buttons: {
       menu: 'Menü',
       help: 'Hilfe',
-      settings: 'Einstellungen',
+      settings: 'Optionen',
       hideReady: 'Beim Laden ausblenden',
       installMacro: 'Makro installieren',
       helpHandout: 'Hilfe-Handout öffnen',
     },
     ready: {
       body: '<strong>A.D.A.M. {version}</strong> ist bereit.',
-      hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
+      hint: 'Wenn du bei jedem Start der API-Sandbox eine kurze Bereit-Karte sehen willst, schalte „{setting}“ in den Einstellungen ein.',
     },
     welcome: {
       body: '<strong>A.D.A.M. {version}</strong> ist bereit. Wähle einen Token aus und öffne das Menü, um ihn zu bewegen, auszurichten und zu animieren, oder installiere das Makro ADAM-Menu für deine Spieler.',
     },
     handout: {
       intro:
-        'A.D.A.M. bewegt, dreht und animiert Tokens per Chatbefehl, über das Steuerpult-Menü oder über Schaltflächen in deinen eigenen Journaleinträgen.',
+        'A.D.A.M. bewegt, dreht und animiert Tokens per Chatbefehl, über das Steuerpult oder über Schaltflächen in deinen eigenen Journaleinträgen.',
       commands: {
         heading: 'Befehle',
-        note: 'Befehle und ihre Beschreibungen sind in jeder Sprache auf Englisch.',
+        note: 'Gib die Befehle genau so ein, wie sie hier stehen: Ihre Wörter bleiben in jeder Sprache Englisch.',
         colCommand: 'Befehl',
-        colDescription: 'Funktion',
+        colDescription: 'Was er macht',
       },
       settings: {
         heading: 'Einstellungen',
@@ -3411,7 +4112,86 @@ const ADAMMod = (() => {
         switch: 'Klicke auf einen Code, um zu dieser Sprache zu wechseln.',
         colCode: 'Code',
         colName: 'Sprache',
-        colNative: 'Eigener Name',
+        colNative: 'Eigenname',
+      },
+    },
+    names: {
+      token: 'Token',
+      unknownToken: 'Unbekannter Token',
+    },
+    reference: {
+      movement: {
+        title: 'Bewegung',
+        note: 'Richtungen: {directions} (oder ausgeschrieben: north, northeast usw.)',
+        move: 'Bewegt den ausgewählten Token einen Schritt weiter.',
+      },
+      facing: {
+        title: 'Blickrichtung',
+        face: 'Dreht den Token, ohne ihn zu bewegen.',
+      },
+      state: {
+        title: 'Zustand',
+        note: 'Zustände: {states}',
+        state: 'Setzt den Bewegungs- oder Aktionszustand des Tokens.',
+        action: 'Anderer Name für --state. Versteht außerdem spellcast und mage-hand.',
+      },
+      menu: {
+        title: 'Menü',
+        menu: 'Öffnet das A.D.A.M.-Steuerpult für den ausgewählten Token.',
+      },
+      config: {
+        title: 'Einstellungen (SL)',
+        show: 'Zeigt die aktuellen Einstellungen.',
+        gridSize: 'Pixel pro Rasterfeld (Standard: 70).',
+        moveDistance: 'Felder pro Bewegung (Standard: 1).',
+        autoFace: 'Dreht den Token beim Bewegen in die Laufrichtung (Standard: on).',
+        humour: 'Antworten mit Easter Eggs (Standard: on).',
+        language: 'Sprache der Meldungen (zum Beispiel fr, de, ja).',
+        profileCreationMode:
+          'Wer Profile erstellen darf: gm-only (Standard), gm-approved oder all-users.',
+        reset: 'Setzt alle Einstellungen auf ihre Standardwerte zurück.',
+      },
+      profiles: {
+        title: 'Profile für animierte Tokens',
+        note: 'Ein Profil verknüpft Zustand und Blickrichtung eines Tokens mit den Seiten eines Rollable-Table-Tokens.',
+        list: 'Listet alle Profile auf.',
+        show: 'Zeigt das Profil des ausgewählten Tokens.',
+        create: 'Erstellt ein neues, leeres Profil.',
+        editSide: 'Legt fest, welche Seite für einen Zustand und eine Blickrichtung gezeigt wird.',
+        rename: 'Benennt ein Profil um.',
+        delete: 'Löscht ein Profil.',
+        assign: 'Weist dem ausgewählten Token ein Profil zu.',
+        remove: 'Entfernt das Profil vom ausgewählten Token.',
+      },
+      drafts: {
+        title: 'Entwürfe zur Genehmigung durch die SL',
+        draft: 'Schickt der SL einen Profilentwurf zur Prüfung.',
+        draftSide:
+          'Legt in einem Entwurf fest, welche Seite für einen Zustand und eine Blickrichtung gezeigt wird.',
+        review: 'Listet die Entwürfe auf, die auf Prüfung warten (nur SL).',
+        approve: 'Genehmigt einen Entwurf (nur SL).',
+        reject: 'Lehnt einen Entwurf ab (nur SL).',
+      },
+      info: {
+        title: 'Informationen',
+        version: 'Zeigt die Version.',
+        credits: 'Zeigt die Credits.',
+        help: 'Zeigt diese Hilfe.',
+        installMacro: 'Installiert das Makro ADAM-Menu (nur SL).',
+      },
+      simon: {
+        title: 'Easter-Egg-Alias',
+        move: 'Dasselbe wie {command} --move.',
+        state: 'Dasselbe wie {command} --state.',
+        face: 'Dasselbe wie {command} --face.',
+        action: 'Dasselbe wie {command} --action.',
+      },
+      journal: {
+        title: 'Steuerfelder im Journal',
+        note: 'Lege Schaltflächen in deinen eigenen Journaleinträgen an und baue dir so Steuerfelder. Zum Beispiel:',
+        moveN: 'Nach Norden bewegen.',
+        moveNw: 'Nach Nordwesten bewegen.',
+        menu: 'Steuerpult öffnen.',
       },
     },
   };
@@ -3427,17 +4207,17 @@ const ADAMMod = (() => {
       invalidState: 'Μη έγκυρη κατάσταση',
       missingAction: 'Λείπει η ενέργεια',
       invalidAction: 'Μη έγκυρη ενέργεια',
-      accessDenied: 'Δεν επιτρέπεται η πρόσβαση',
+      accessDenied: 'Άρνηση πρόσβασης',
       invalidValue: 'Μη έγκυρη τιμή',
       unknownCommand: 'Άγνωστη εντολή',
       moveError: 'Σφάλμα μετακίνησης',
-      macroExists: 'Η μακροεντολή υπάρχει',
+      macroExists: 'Η μακροεντολή υπάρχει ήδη',
       macroInstalled: 'Η μακροεντολή εγκαταστάθηκε',
       invalidUsage: 'Μη έγκυρη χρήση',
       profileAssigned: 'Το προφίλ ανατέθηκε',
       profileRemoved: 'Το προφίλ αφαιρέθηκε',
       unknownProfile: 'Άγνωστο προφίλ',
-      configuration: 'Διαμόρφωση',
+      configuration: 'Ρυθμίσεις',
       settingsReset: 'Επαναφορά ρυθμίσεων',
       scriptReady: 'Το Mod είναι έτοιμο',
       versionInfo: 'Πληροφορίες έκδοσης',
@@ -3478,11 +4258,11 @@ const ADAMMod = (() => {
         'Δώστε μια ενέργεια. Παραδείγματα: help, spellcast, rage, dash, sneak, idle, combat',
       invalidAction:
         'Άγνωστη ενέργεια: <strong>{value}</strong><br><br>Γνωστές ενέργειες: {actions}',
-      accessDeniedConfig: 'Μόνο ο ΑΠ μπορεί να αλλάξει τη διαμόρφωση.',
-      accessDeniedProfileAssign: 'Μόνο ο ΑΠ μπορεί να αναθέσει προφίλ.',
-      accessDeniedProfileRemove: 'Μόνο ο ΑΠ μπορεί να αφαιρέσει προφίλ.',
-      accessDeniedMacro: 'Μόνο ο ΑΠ μπορεί να εγκαταστήσει τη μακροεντολή.',
-      accessDeniedReset: 'Μόνο ο ΑΠ μπορεί να επαναφέρει τις ρυθμίσεις.',
+      accessDeniedConfig: 'Μόνο ο Αφηγητής μπορεί να αλλάξει τις ρυθμίσεις.',
+      accessDeniedProfileAssign: 'Μόνο ο Αφηγητής μπορεί να αναθέσει προφίλ.',
+      accessDeniedProfileRemove: 'Μόνο ο Αφηγητής μπορεί να αφαιρέσει προφίλ.',
+      accessDeniedMacro: 'Μόνο ο Αφηγητής μπορεί να εγκαταστήσει τη μακροεντολή.',
+      accessDeniedReset: 'Μόνο ο Αφηγητής μπορεί να επαναφέρει τις ρυθμίσεις.',
       unknownCommand:
         'Άγνωστη εντολή. Δοκιμάστε <code>!adam --help</code> για μια λίστα με τις διαθέσιμες εντολές.',
       moveFailed: 'Η μετακίνηση απέτυχε.',
@@ -3518,24 +4298,24 @@ const ADAMMod = (() => {
         'Χρήση: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
       profileDraftNotFound:
         'Δεν βρέθηκε εκκρεμές πρόχειρο για το <strong>{id}</strong>. Υποβάλετε ένα με <code>!adam --profile draft</code>.',
-      profileGmOnly: 'Μόνο ο ΑΠ μπορεί να δημιουργήσει προφίλ.',
-      profileEditGmOnly: 'Μόνο ο ΑΠ μπορεί να τροποποιήσει αυτό το προφίλ.',
-      profileDeleteGmOnly: 'Μόνο ο ΑΠ μπορεί να διαγράψει αυτό το προφίλ.',
+      profileGmOnly: 'Μόνο ο Αφηγητής μπορεί να δημιουργήσει προφίλ.',
+      profileEditGmOnly: 'Μόνο ο Αφηγητής μπορεί να τροποποιήσει αυτό το προφίλ.',
+      profileDeleteGmOnly: 'Μόνο ο Αφηγητής μπορεί να διαγράψει αυτό το προφίλ.',
       profileGlobalReadOnly:
-        'Το προφίλ <strong>{id}</strong> είναι καθολικό προφίλ και μπορεί να τροποποιηθεί μόνο από τον ΑΠ.',
+        'Το προφίλ <strong>{id}</strong> είναι καθολικό προφίλ και μπορεί να τροποποιηθεί μόνο από τον Αφηγητή.',
       profileNotOwned:
         'Το προφίλ <strong>{id}</strong> δεν σας ανήκει και δεν μπορείτε να το τροποποιήσετε.',
       profileModeRequiresDraft:
-        'Σε αυτό το παιχνίδι η δημιουργία προφίλ απαιτεί έγκριση του ΑΠ. Χρησιμοποιήστε <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> για να υποβάλετε ένα πρόχειρο.',
+        'Σε αυτό το παιχνίδι η δημιουργία προφίλ απαιτεί έγκριση του Αφηγητή. Χρησιμοποιήστε <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> για να υποβάλετε ένα πρόχειρο.',
       profileAssignNoControl: 'Μπορείτε να αναθέσετε προσωπικά προφίλ μόνο σε πιόνια που ελέγχετε.',
       profileAssignNotOwned:
         'Μπορείτε να αναθέσετε τα δικά σας προφίλ μόνο σε πιόνια που ελέγχετε. Το προφίλ <strong>{id}</strong> ανήκει σε άλλον παίκτη.',
       profileCreationModeInvalid:
         'Μη έγκυρη λειτουργία δημιουργίας προφίλ. Έγκυρες: gm-only, gm-approved, all-users.',
-      profileReviewGmOnly: 'Μόνο ο ΑΠ μπορεί να ελέγξει τα εκκρεμή πρόχειρα.',
-      profileApproveGmOnly: 'Μόνο ο ΑΠ μπορεί να εγκρίνει πρόχειρα προφίλ.',
-      profileRejectGmOnly: 'Μόνο ο ΑΠ μπορεί να απορρίψει πρόχειρα προφίλ.',
-      invalidAnimSet: 'Το σετ κίνησης πρέπει να είναι: north ή south.',
+      profileReviewGmOnly: 'Μόνο ο Αφηγητής μπορεί να ελέγξει τα εκκρεμή πρόχειρα.',
+      profileApproveGmOnly: 'Μόνο ο Αφηγητής μπορεί να εγκρίνει πρόχειρα προφίλ.',
+      profileRejectGmOnly: 'Μόνο ο Αφηγητής μπορεί να απορρίψει πρόχειρα προφίλ.',
+      invalidAnimSet: 'Το σετ κινήσεων πρέπει να είναι: north ή south.',
       invalidSideNumber: 'Ο αριθμός πλευράς πρέπει να είναι θετικός ακέραιος (1 ή μεγαλύτερος).',
       noDrafts: 'Δεν υπάρχουν εκκρεμή πρόχειρα προφίλ.',
       profileDraftConflict:
@@ -3547,7 +4327,7 @@ const ADAMMod = (() => {
       macroExists: 'Υπάρχει ήδη μακροεντολή με το όνομα «<strong>{name}</strong>».',
       showReadyMessageInvalid: 'Η τιμή του μηνύματος ετοιμότητας πρέπει να είναι: on ή off.',
       simonUnknown:
-        'Ο Simon δεν ξέρει πώς να κάνει: <em>{command}</em><br><br>Δοκιμάστε: <code>!simon says move n</code>',
+        'Ο Simon δεν ξέρει να κάνει: <em>{command}</em><br><br>Δοκιμάστε: <code>!simon says move n</code>',
     },
     confirm: {
       facing: 'Το <strong>{token}</strong> κοιτάζει τώρα προς <strong>{direction}</strong>.',
@@ -3561,7 +4341,7 @@ const ADAMMod = (() => {
       profileRenamed: 'Το προφίλ <strong>{id}</strong> μετονομάστηκε σε <strong>{name}</strong>.',
       profileDeleted: 'Το προφίλ <strong>{id}</strong> διαγράφηκε.',
       profileDraftSubmitted:
-        'Το πρόχειρο για το προφίλ <strong>{id}</strong> υποβλήθηκε για έγκριση από τον ΑΠ.',
+        'Το πρόχειρο για το προφίλ <strong>{id}</strong> υποβλήθηκε για έγκριση από τον Αφηγητή.',
       profileDraftApproved:
         'Το πρόχειρο προφίλ <strong>{id}</strong> εγκρίθηκε και προστέθηκε στα ενεργά προφίλ.',
       profileDraftRejected: 'Το πρόχειρο προφίλ <strong>{id}</strong> απορρίφθηκε.',
@@ -3584,7 +4364,7 @@ const ADAMMod = (() => {
       off: 'Ανενεργό',
       showReadyMessage: {
         label: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
-        desc: 'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
+        desc: 'Ψιθυρίζει στον Αφηγητή μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
       },
       moreInHelp: 'Το έγγραφο Βοήθειας παραθέτει κάθε εντολή και ρύθμιση.',
     },
@@ -3619,7 +4399,7 @@ const ADAMMod = (() => {
         dash: 'Τρέξιμο',
         sneak: 'Αθόρυβη κίνηση',
         rage: 'Οργή',
-        spellcasting: 'Ξόρκι',
+        spellcasting: 'Μαγεία',
         help: 'Βοήθεια',
       },
     },
@@ -3628,7 +4408,7 @@ const ADAMMod = (() => {
       versionLabel: 'Έκδοση',
       updatedLabel: 'Ενημερώθηκε',
       creditsBody:
-        'A.D.A.M.<br>Animated Direction And Movement<br><br>Με την ισχύ του SIMON.<br>Σίγουρα δεν τον λένε Simon.',
+        'A.D.A.M.<br>Animated Direction And Movement<br><br>Τον κινεί ο SIMON.<br>Σίγουρα δεν τον λένε Simon.',
       ready: 'ΤΟ MOD ΕΙΝΑΙ ΕΤΟΙΜΟ',
     },
     buttons: {
@@ -3651,13 +4431,13 @@ const ADAMMod = (() => {
         'Το A.D.A.M. μετακινεί, στρέφει και ζωντανεύει πιόνια με εντολές στη συνομιλία, με το μενού του πίνακα ελέγχου ή με κουμπιά στις δικές σας καταχωρίσεις ημερολογίου.',
       commands: {
         heading: 'Εντολές',
-        note: 'Οι εντολές και οι περιγραφές τους είναι στα Αγγλικά σε κάθε γλώσσα.',
+        note: 'Πληκτρολογήστε τις εντολές ακριβώς όπως φαίνονται: οι λέξεις τους μένουν στα Αγγλικά σε κάθε γλώσσα.',
         colCommand: 'Εντολή',
         colDescription: 'Τι κάνει',
       },
       settings: {
         heading: 'Ρυθμίσεις',
-        body: 'Μόνο ο ΑΠ μπορεί να αλλάξει τις ρυθμίσεις. Οι περισσότερες ορίζονται επίσης στις επιλογές One-Click του Mod.',
+        body: 'Μόνο ο Αφηγητής μπορεί να αλλάξει τις ρυθμίσεις. Οι περισσότερες ορίζονται επίσης στις επιλογές One-Click του Mod.',
         colSetting: 'Ρύθμιση',
         colCommand: 'Εντολή',
         colDefault: 'Προεπιλογή',
@@ -3665,10 +4445,89 @@ const ADAMMod = (() => {
       languages: {
         heading: 'Γλώσσες',
         body: 'Επιλέξτε τη γλώσσα με !adam --config language <code>.',
-        switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
+        switch: 'Κάντε κλικ σε έναν κωδικό για να περάσετε σε αυτή τη γλώσσα.',
         colCode: 'Κωδικός',
         colName: 'Γλώσσα',
-        colNative: 'Εγγενές όνομα',
+        colNative: 'Τοπική ονομασία',
+      },
+    },
+    names: {
+      token: 'Πιόνι',
+      unknownToken: 'Άγνωστο πιόνι',
+    },
+    reference: {
+      movement: {
+        title: 'Κίνηση',
+        note: 'Κατευθύνσεις: {directions} (ή πλήρη ονόματα: north, northeast κ.λπ.)',
+        move: 'Μετακινεί το επιλεγμένο πιόνι κατά ένα βήμα.',
+      },
+      facing: {
+        title: 'Προσανατολισμός',
+        face: 'Στρέφει το πιόνι χωρίς να το μετακινήσει.',
+      },
+      state: {
+        title: 'Κατάσταση',
+        note: 'Καταστάσεις: {states}',
+        state: 'Ορίζει την κατάσταση κίνησης ή ενέργειας του πιονιού.',
+        action: 'Άλλο όνομα για το --state. Δέχεται επίσης spellcast και mage-hand.',
+      },
+      menu: {
+        title: 'Μενού',
+        menu: 'Ανοίγει τον πίνακα ελέγχου του A.D.A.M. για το επιλεγμένο πιόνι.',
+      },
+      config: {
+        title: 'Ρυθμίσεις (Αφηγητής)',
+        show: 'Εμφανίζει τις τρέχουσες ρυθμίσεις.',
+        gridSize: 'Pixel ανά τετράγωνο του πλέγματος (προεπιλογή: 70).',
+        moveDistance: 'Τετράγωνα ανά μετακίνηση (προεπιλογή: 1).',
+        autoFace: 'Στρέφει το πιόνι όταν κινείται (προεπιλογή: on).',
+        humour: 'Αστείες απαντήσεις, κρυφές εκπλήξεις (προεπιλογή: on).',
+        language: 'Γλώσσα των μηνυμάτων (για παράδειγμα fr, de, ja).',
+        profileCreationMode:
+          'Ποιος μπορεί να δημιουργεί προφίλ: gm-only (προεπιλογή), gm-approved ή all-users.',
+        reset: 'Επαναφέρει όλες τις ρυθμίσεις στις προεπιλογές.',
+      },
+      profiles: {
+        title: 'Προφίλ κινούμενων πιονιών',
+        note: 'Ένα προφίλ συνδέει την κατάσταση και τον προσανατολισμό ενός πιονιού με τις πλευρές ενός πιονιού από πίνακα ζαριών.',
+        list: 'Εμφανίζει όλα τα προφίλ.',
+        show: 'Εμφανίζει το προφίλ του επιλεγμένου πιονιού.',
+        create: 'Δημιουργεί ένα νέο, κενό προφίλ.',
+        editSide: 'Επιλέγει την πλευρά που φαίνεται για μια κατάσταση και έναν προσανατολισμό.',
+        rename: 'Μετονομάζει ένα προφίλ.',
+        delete: 'Διαγράφει ένα προφίλ.',
+        assign: 'Αναθέτει ένα προφίλ στο επιλεγμένο πιόνι.',
+        remove: 'Αφαιρεί το προφίλ από το επιλεγμένο πιόνι.',
+      },
+      drafts: {
+        title: 'Πρόχειρα για έγκριση από τον Αφηγητή',
+        draft: 'Στέλνει ένα πρόχειρο προφίλ στον Αφηγητή για έλεγχο.',
+        draftSide:
+          'Επιλέγει σε ένα πρόχειρο την πλευρά που φαίνεται για μια κατάσταση και έναν προσανατολισμό.',
+        review: 'Εμφανίζει τα πρόχειρα που περιμένουν έλεγχο (μόνο ο Αφηγητής).',
+        approve: 'Εγκρίνει ένα πρόχειρο (μόνο ο Αφηγητής).',
+        reject: 'Απορρίπτει ένα πρόχειρο (μόνο ο Αφηγητής).',
+      },
+      info: {
+        title: 'Πληροφορίες',
+        version: 'Εμφανίζει την έκδοση.',
+        credits: 'Εμφανίζει τους συντελεστές.',
+        help: 'Εμφανίζει αυτή τη βοήθεια.',
+        installMacro: 'Εγκαθιστά τη μακροεντολή ADAM-Menu (μόνο ο Αφηγητής).',
+      },
+      simon: {
+        title: 'Αστείο ψευδώνυμο',
+        move: 'Το ίδιο με το {command} --move.',
+        state: 'Το ίδιο με το {command} --state.',
+        face: 'Το ίδιο με το {command} --face.',
+        action: 'Το ίδιο με το {command} --action.',
+      },
+      journal: {
+        title: 'Πίνακες ελέγχου στο ημερολόγιο',
+        note: 'Βάλτε κουμπιά στις δικές σας καταχωρίσεις ημερολογίου για να φτιάξετε πίνακες ελέγχου. Για παράδειγμα:',
+        moveN: 'Κίνηση βόρεια.',
+        moveNw: 'Κίνηση βορειοδυτικά.',
+        menu: 'Ανοίγει τον πίνακα ελέγχου.',
       },
     },
   };
@@ -3684,17 +4543,17 @@ const ADAMMod = (() => {
       invalidState: 'מצב לא תקין',
       missingAction: 'חסרה פעולה',
       invalidAction: 'פעולה לא תקינה',
-      accessDenied: 'הגישה נדחתה',
+      accessDenied: 'אין הרשאה',
       invalidValue: 'ערך לא תקין',
       unknownCommand: 'פקודה לא מוכרת',
       moveError: 'שגיאת תנועה',
-      macroExists: 'המאקרו קיים',
+      macroExists: 'המאקרו כבר קיים',
       macroInstalled: 'המאקרו הותקן',
-      invalidUsage: 'שימוש לא תקין',
+      invalidUsage: 'שימוש שגוי',
       profileAssigned: 'הפרופיל הוקצה',
       profileRemoved: 'הפרופיל הוסר',
       unknownProfile: 'פרופיל לא מוכר',
-      configuration: 'תצורה',
+      configuration: 'הגדרות',
       settingsReset: 'ההגדרות אופסו',
       scriptReady: 'המוד מוכן',
       versionInfo: 'פרטי גרסה',
@@ -3703,26 +4562,26 @@ const ADAMMod = (() => {
       adamsHelp: 'עזרה ל-A.D.A.M.',
       adamsSettings: 'הגדרות A.D.A.M.',
       profiles: 'פרופילים מוגדרים',
-      tokenProfile: 'פרופיל טוקן',
-      success: 'הצלחה',
+      tokenProfile: 'פרופיל הטוקן',
+      success: 'בוצע',
       langSet: 'השפה הוגדרה',
       langInvalid: 'שפה לא תקינה',
       profileCreated: 'הפרופיל נוצר',
       profileUpdated: 'הפרופיל עודכן',
       profileDeleted: 'הפרופיל נמחק',
       profileRenamed: 'שם הפרופיל שונה',
-      draftSubmitted: 'הטיוטה הוגשה',
+      draftSubmitted: 'הטיוטה נשלחה',
       draftApproved: 'הטיוטה אושרה',
       draftRejected: 'הטיוטה נדחתה',
-      pendingDrafts: 'טיוטות פרופיל ממתינות',
+      pendingDrafts: 'טיוטות פרופיל שממתינות לאישור',
       profileCreationMode: 'מצב יצירת פרופילים',
-      draftNotification: 'טיוטת פרופיל ממתינה',
+      draftNotification: 'טיוטת פרופיל ממתינה לאישור',
       welcome: 'ברוכים הבאים ל-A.D.A.M.',
     },
     errors: {
       noTokenSelected: 'לא נבחר טוקן. בחרו קודם טוקן, ואז לחצו על כפתור כיוון.',
       noTokenSelectedStill: 'עדיין לא נבחר טוקן.',
-      noTokenSelectedPersistent: 'אני מעריך את ההתמדה שלכם. בחרו קודם טוקן.',
+      noTokenSelectedPersistent: 'ההתמדה שלכם מעוררת הערכה. אבל קודם בחרו טוקן.',
       tokenNotFound: 'הטוקן שנבחר לא נמצא.',
       missingDirection:
         'ציינו כיוון. דוגמה: <code>!adam --move n</code><br><em>כיוונים: n, ne, e, se, s, sw, w, nw</em>',
@@ -3732,17 +4591,18 @@ const ADAMMod = (() => {
       invalidState: 'מצב לא מוכר: <strong>{value}</strong><br><br>ערכים תקינים: {states}',
       missingAction: 'ציינו פעולה. דוגמאות: help, spellcast, rage, dash, sneak, idle, combat',
       invalidAction: 'פעולה לא מוכרת: <strong>{value}</strong><br><br>פעולות מוכרות: {actions}',
-      accessDeniedConfig: 'רק המנחה יכול לשנות את התצורה.',
+      accessDeniedConfig: 'רק המנחה יכול לשנות את ההגדרות.',
       accessDeniedProfileAssign: 'רק המנחה יכול להקצות פרופילים.',
       accessDeniedProfileRemove: 'רק המנחה יכול להסיר פרופילים.',
       accessDeniedMacro: 'רק המנחה יכול להתקין את המאקרו.',
       accessDeniedReset: 'רק המנחה יכול לאפס את ההגדרות.',
-      unknownCommand: 'פקודה לא מוכרת. נסו את <code>!adam --help</code> לרשימת הפקודות הזמינות.',
+      unknownCommand:
+        'פקודה לא מוכרת. הקלידו <code>!adam --help</code> כדי לראות את רשימת הפקודות הזמינות.',
       moveFailed: 'התנועה נכשלה.',
       gridSizeInvalid: 'גודל הרשת חייב להיות מספר שלם בין 10 ל-1000 (פיקסלים).',
       moveDistanceInvalid: 'מרחק התנועה חייב להיות מספר שלם בין 1 ל-20 (משבצות).',
-      autoFaceInvalid: 'ערך הפנייה האוטומטית חייב להיות: on או off.',
-      humourInvalid: 'ערך ההומור חייב להיות: on או off.',
+      autoFaceInvalid: 'ערך הפנייה האוטומטית חייב להיות on או off.',
+      humourInvalid: 'ערך ההומור חייב להיות on או off.',
       langInvalid: 'שפה לא תקינה. שפות נתמכות: {locales}',
       profileUsage:
         'שימוש: <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
@@ -3752,7 +4612,7 @@ const ADAMMod = (() => {
       profileUnknownSub:
         'פקודת משנה לא מוכרת לפרופיל: <strong>{sub}</strong><br><br>ערכים תקינים: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
       profileIdInvalid:
-        'מזהה פרופיל לא תקין: <strong>{id}</strong>. השתמשו רק באותיות, ספרות, מקפים וקווים תחתונים (עד 50 תווים).',
+        'מזהה פרופיל לא תקין: <strong>{id}</strong>. השתמשו רק באותיות לועזיות, ספרות, מקפים וקווים תחתונים (עד 50 תווים).',
       profileAlreadyExists:
         'הפרופיל <strong>{id}</strong> כבר קיים. השתמשו ב-<code>!adam --profile edit-side</code> כדי לשנות אותו, או מחקו אותו קודם.',
       profileNotFound: 'הפרופיל <strong>{id}</strong> לא נמצא.',
@@ -3768,35 +4628,36 @@ const ADAMMod = (() => {
       profileDraftSideUsage:
         'שימוש: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
       profileDraftNotFound:
-        'לא נמצאה טיוטה ממתינה עבור <strong>{id}</strong>. הגישו טיוטה עם <code>!adam --profile draft</code>.',
+        'לא נמצאה טיוטה שממתינה לאישור עבור <strong>{id}</strong>. שלחו טיוטה עם <code>!adam --profile draft</code>.',
       profileGmOnly: 'רק המנחה יכול ליצור פרופילים.',
       profileEditGmOnly: 'רק המנחה יכול לשנות את הפרופיל הזה.',
       profileDeleteGmOnly: 'רק המנחה יכול למחוק את הפרופיל הזה.',
       profileGlobalReadOnly:
-        'הפרופיל <strong>{id}</strong> הוא פרופיל גלובלי, ורק המנחה יכול לשנות אותו.',
-      profileNotOwned: 'הפרופיל <strong>{id}</strong> אינו שלכם ואינכם יכולים לשנות אותו.',
+        'הפרופיל <strong>{id}</strong> הוא פרופיל משותף, ורק המנחה יכול לשנות אותו.',
+      profileNotOwned: 'הפרופיל <strong>{id}</strong> אינו שלכם, ולכן אי אפשר לשנות אותו.',
       profileModeRequiresDraft:
-        'במשחק הזה יצירת פרופיל דורשת אישור של המנחה. השתמשו ב-<code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> כדי להגיש טיוטה.',
+        'במשחק הזה יצירת פרופיל דורשת אישור של המנחה. השתמשו ב-<code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> כדי לשלוח טיוטה.',
       profileAssignNoControl: 'אפשר להקצות פרופילים אישיים רק לטוקנים שבשליטתכם.',
       profileAssignNotOwned:
         'אפשר להקצות את הפרופילים שלכם רק לטוקנים שבשליטתכם. הפרופיל <strong>{id}</strong> שייך לשחקן אחר.',
       profileCreationModeInvalid:
         'מצב יצירת פרופילים לא תקין. ערכים תקינים: gm-only, gm-approved, all-users.',
-      profileReviewGmOnly: 'רק המנחה יכול לסקור טיוטות ממתינות.',
+      profileReviewGmOnly: 'רק המנחה יכול לעבור על טיוטות שממתינות לאישור.',
       profileApproveGmOnly: 'רק המנחה יכול לאשר טיוטות פרופיל.',
       profileRejectGmOnly: 'רק המנחה יכול לדחות טיוטות פרופיל.',
-      invalidAnimSet: 'סט האנימציה חייב להיות: north או south.',
-      invalidSideNumber: 'מספר הצד חייב להיות מספר שלם חיובי (1 ומעלה).',
-      noDrafts: 'אין טיוטות פרופיל ממתינות.',
-      profileDraftConflict: 'טיוטה ממתינה עבור <strong>{id}</strong> כבר קיימת ושייכת לשחקן אחר.',
+      invalidAnimSet: 'סט האנימציה חייב להיות north או south.',
+      invalidSideNumber: 'מספר הצד חייב להיות מספר שלם, 1 ומעלה.',
+      noDrafts: 'אין טיוטות פרופיל שממתינות לאישור.',
+      profileDraftConflict:
+        'כבר קיימת טיוטה שממתינה לאישור עבור <strong>{id}</strong>, והיא שייכת לשחקן אחר.',
       profileDraftNotGmApproved:
-        'אפשר להגיש טיוטות רק כאשר מצב יצירת הפרופילים הוא <code>gm-approved</code>.',
+        'אפשר לשלוח טיוטות רק כאשר מצב יצירת הפרופילים הוא <code>gm-approved</code>.',
       profileApproveConflict:
-        'פרופיל פעיל בשם <strong>{id}</strong> כבר קיים. מחקו אותו לפני שתאשרו את הטיוטה הזו.',
+        'כבר קיים פרופיל פעיל בשם <strong>{id}</strong>. מחקו אותו לפני שתאשרו את הטיוטה הזו.',
       macroExists: 'מאקרו בשם "<strong>{name}</strong>" כבר קיים.',
-      showReadyMessageInvalid: 'ערך הודעת המוכנות חייב להיות: on או off.',
+      showReadyMessageInvalid: 'ערך הצגת הודעת המוכנות חייב להיות on או off.',
       simonUnknown:
-        'סיימון לא יודע איך: <em>{command}</em><br><br>נסו: <code>!simon says move n</code>',
+        'Simon לא יודע איך: <em>{command}</em><br><br>נסו: <code>!simon says move n</code>',
     },
     confirm: {
       facing: '<strong>{token}</strong> פונה עכשיו לכיוון <strong>{direction}</strong>.',
@@ -3809,12 +4670,13 @@ const ADAMMod = (() => {
       profileSideSet: 'פרופיל <strong>{id}</strong>: {state}/{animSet} → צד {number}.',
       profileRenamed: 'שם הפרופיל <strong>{id}</strong> שונה ל-<strong>{name}</strong>.',
       profileDeleted: 'הפרופיל <strong>{id}</strong> נמחק.',
-      profileDraftSubmitted: 'טיוטה לפרופיל <strong>{id}</strong> הוגשה לאישור המנחה.',
+      profileDraftSubmitted: 'טיוטה לפרופיל <strong>{id}</strong> נשלחה לאישור המנחה.',
       profileDraftApproved: 'טיוטת הפרופיל <strong>{id}</strong> אושרה ונוספה לפרופילים הפעילים.',
       profileDraftRejected: 'טיוטת הפרופיל <strong>{id}</strong> נדחתה.',
-      macroInstalled: 'המאקרו הגלובלי "<strong>{name}</strong>" נוצר והוא גלוי לכל השחקנים.',
+      macroInstalled:
+        'המאקרו המשותף "<strong>{name}</strong>" נוצר, וכל השחקנים יכולים לראות אותו.',
       configUpdated: 'ההגדרות עודכנו.',
-      settingsReset: '<strong>ההגדרות אופסו לברירות המחדל.</strong>',
+      settingsReset: '<strong>כל ההגדרות חזרו לברירות המחדל.</strong>',
       langSet: 'השפה הוגדרה ל-{locale}.',
     },
     settings: {
@@ -3826,16 +4688,16 @@ const ADAMMod = (() => {
       humour: 'הומור (ביצי פסחא)',
       language: 'שפה',
       profileCreationMode: 'מצב יצירת פרופילים',
-      on: 'פעיל',
+      on: 'פועל',
       off: 'כבוי',
       showReadyMessage: {
-        label: 'הצג את הודעת המוכנות בטעינה',
-        desc: 'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
+        label: 'הצגת הודעת מוכנות בטעינה',
+        desc: 'שולח למנחה בלחישה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל פעם שארגז החול של ה-API מופעל.',
       },
       moreInHelp: 'דף העזרה מפרט את כל הפקודות וההגדרות.',
     },
     profiles: {
-      none: 'לא הוגדרו פרופילים של טוקנים מונפשים.',
+      none: 'לא הוגדרו פרופילים לטוקנים מונפשים.',
       noProfile: 'לטוקן שנבחר לא הוקצה פרופיל.',
       id: 'מזהה פרופיל',
       displayName: 'שם תצוגה',
@@ -3843,7 +4705,7 @@ const ADAMMod = (() => {
       noneValue: '(אין)',
       personal: 'אישי',
       owner: 'בעלים',
-      submittedBy: 'הוגש על ידי',
+      submittedBy: 'נשלח על ידי',
       approveHint:
         'השתמשו ב-!adam --profile approve &lt;id&gt; כדי לאשר, או ב-reject &lt;id&gt; כדי לדחות.',
     },
@@ -3866,38 +4728,38 @@ const ADAMMod = (() => {
         sneak: 'התגנבות',
         rage: 'זעם',
         spellcasting: 'הטלת לחש',
-        help: 'עזרה',
+        help: 'סיוע',
       },
     },
     info: {
-      subtitle: 'כיוון ותנועה מונפשים',
+      subtitle: 'Animated Direction And Movement',
       versionLabel: 'גרסה',
       updatedLabel: 'עודכן',
       creditsBody:
-        'A.D.A.M.<br>כיוון ותנועה מונפשים<br><br>מופעל על ידי SIMON.<br>בהחלט לא נקרא סיימון.',
+        'A.D.A.M.<br>Animated Direction And Movement<br><br>מופעל על ידי SIMON.<br>ממש לא נקרא Simon.',
       ready: 'המוד מוכן',
     },
     buttons: {
       menu: 'תפריט',
       help: 'עזרה',
       settings: 'הגדרות',
-      hideReady: 'הסתר בטעינה',
-      installMacro: 'התקן מאקרו',
-      helpHandout: 'פתח את דף העזרה',
+      hideReady: 'הסתרה בטעינה',
+      installMacro: 'התקנת מאקרו',
+      helpHandout: 'פתיחת דף העזרה',
     },
     ready: {
       body: '<strong>A.D.A.M. {version}</strong> מוכן.',
-      hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
+      hint: 'כדי לראות כרטיס מוכנות קצר בכל פעם שארגז החול של ה-API מופעל, הפעילו את "{setting}" בהגדרות.',
     },
     welcome: {
-      body: '<strong>A.D.A.M. {version}</strong> מוכן. בחרו טוקן ופתחו את התפריט כדי להזיז אותו, לסובב אותו ולהנפיש אותו, או התקינו את המאקרו ADAM-Menu עבור השחקנים שלכם.',
+      body: '<strong>A.D.A.M. {version}</strong> מוכן. בחרו טוקן ופתחו את התפריט כדי להזיז אותו, לסובב אותו ולהנפיש אותו, או התקינו את המאקרו ADAM-Menu בשביל השחקנים שלכם.',
     },
     handout: {
       intro:
         'A.D.A.M. מזיז, מסובב ומנפיש טוקנים באמצעות פקודות צ׳אט, תפריט לוח הבקרה או כפתורים ברשומות היומן שלכם.',
       commands: {
         heading: 'פקודות',
-        note: 'הפקודות והתיאורים שלהן מופיעים באנגלית בכל השפות.',
+        note: 'הקלידו את הפקודות בדיוק כפי שהן מופיעות: המילים שלהן נשארות באנגלית בכל השפות.',
         colCommand: 'פקודה',
         colDescription: 'מה היא עושה',
       },
@@ -3911,10 +4773,88 @@ const ADAMMod = (() => {
       languages: {
         heading: 'שפות',
         body: 'בחרו את השפה עם !adam --config language <code>.',
-        switch: 'לחצו על קוד כדי לעבור לשפה זו.',
+        switch: 'לחצו על קוד כדי לעבור לשפה הזו.',
         colCode: 'קוד',
         colName: 'שפה',
-        colNative: 'שם מקורי',
+        colNative: 'שם בשפת המקור',
+      },
+    },
+    names: {
+      token: 'טוקן',
+      unknownToken: 'טוקן לא מוכר',
+    },
+    reference: {
+      movement: {
+        title: 'תנועה',
+        note: 'כיוונים: {directions} (או שמות מלאים: north, northeast וכו׳)',
+        move: 'מזיז את הטוקן שנבחר צעד אחד.',
+      },
+      facing: {
+        title: 'כיוון פנייה',
+        face: 'מסובב את הטוקן בלי להזיז אותו.',
+      },
+      state: {
+        title: 'מצב',
+        note: 'מצבים: {states}',
+        state: 'קובע את מצב התנועה או הפעולה של הטוקן.',
+        action: 'שם נוסף לאפשרות --state. מקבל גם spellcast ו-mage-hand.',
+      },
+      menu: {
+        title: 'תפריט',
+        menu: 'פותח את לוח הבקרה של A.D.A.M. לטוקן שנבחר.',
+      },
+      config: {
+        title: 'הגדרות (מנחה)',
+        show: 'מציג את ההגדרות הנוכחיות.',
+        gridSize: 'פיקסלים למשבצת ברשת (ברירת מחדל: 70).',
+        moveDistance: 'משבצות לכל תנועה (ברירת מחדל: 1).',
+        autoFace: 'מסובב את הטוקן כשהוא זז (ברירת מחדל: on).',
+        humour: 'תשובות ביצי פסחא (ברירת מחדל: on).',
+        language: 'שפת ההודעות (לדוגמה fr, de, ja).',
+        profileCreationMode:
+          'מי יכול ליצור פרופילים: gm-only (ברירת מחדל), gm-approved או all-users.',
+        reset: 'מחזיר את כל ההגדרות לברירת המחדל.',
+      },
+      profiles: {
+        title: 'פרופילים לטוקנים מונפשים',
+        note: 'פרופיל מקשר את המצב וכיוון הפנייה של טוקן לצדדים של טוקן טבלה מתגלגלת (rollable table).',
+        list: 'מציג את כל הפרופילים.',
+        show: 'מציג את הפרופיל של הטוקן שנבחר.',
+        create: 'יוצר פרופיל חדש וריק.',
+        editSide: 'בוחר איזה צד יוצג למצב ולכיוון פנייה.',
+        rename: 'משנה את שם הפרופיל.',
+        delete: 'מוחק פרופיל.',
+        assign: 'מקצה פרופיל לטוקן שנבחר.',
+        remove: 'מסיר את הפרופיל מהטוקן שנבחר.',
+      },
+      drafts: {
+        title: 'טיוטות לאישור המנחה',
+        draft: 'שולח טיוטת פרופיל לבדיקת המנחה.',
+        draftSide: 'בוחר איזה צד יוצג למצב ולכיוון פנייה בטיוטה.',
+        review: 'מציג את הטיוטות שממתינות לבדיקה (מנחה בלבד).',
+        approve: 'מאשר טיוטה (מנחה בלבד).',
+        reject: 'דוחה טיוטה (מנחה בלבד).',
+      },
+      info: {
+        title: 'מידע',
+        version: 'מציג את הגרסה.',
+        credits: 'מציג את הקרדיטים.',
+        help: 'מציג את העזרה הזו.',
+        installMacro: 'מתקין את המאקרו ADAM-Menu (מנחה בלבד).',
+      },
+      simon: {
+        title: 'כינוי ביצת פסחא',
+        move: 'כמו {command} --move.',
+        state: 'כמו {command} --state.',
+        face: 'כמו {command} --face.',
+        action: 'כמו {command} --action.',
+      },
+      journal: {
+        title: 'לוחות בקרה ביומן',
+        note: 'הוסיפו כפתורים לרשומות היומן שלכם כדי ליצור לוחות בקרה. לדוגמה:',
+        moveN: 'תנועה צפונה.',
+        moveNw: 'תנועה לצפון-מערב.',
+        menu: 'פתיחת לוח הבקרה.',
       },
     },
   };
@@ -3940,7 +4880,7 @@ const ADAMMod = (() => {
       profileAssigned: 'Profil hozzárendelve',
       profileRemoved: 'Profil eltávolítva',
       unknownProfile: 'Ismeretlen profil',
-      configuration: 'Konfiguráció',
+      configuration: 'Beállítások',
       settingsReset: 'Beállítások visszaállítva',
       scriptReady: 'A mod kész',
       versionInfo: 'Verzióinformáció',
@@ -3950,7 +4890,7 @@ const ADAMMod = (() => {
       adamsSettings: 'A.D.A.M. beállítások',
       profiles: 'Beállított profilok',
       tokenProfile: 'Tokenprofil',
-      success: 'Siker',
+      success: 'Sikerült',
       langSet: 'Nyelv beállítva',
       langInvalid: 'Érvénytelen nyelv',
       profileCreated: 'Profil létrehozva',
@@ -3967,7 +4907,7 @@ const ADAMMod = (() => {
     },
     errors: {
       noTokenSelected:
-        'Nincs kijelölt token. Előbb jelölj ki egy tokent, majd kattints egy irány gombra.',
+        'Nincs kijelölt token. Előbb jelölj ki egy tokent, majd kattints egy iránygombra.',
       noTokenSelectedStill: 'Még mindig nincs kijelölt token.',
       noTokenSelectedPersistent: 'Csodálom a kitartásodat. Előbb jelölj ki egy tokent.',
       tokenNotFound: 'A kijelölt token nem található.',
@@ -3981,7 +4921,7 @@ const ADAMMod = (() => {
         'Adj meg egy műveletet. Példák: help, spellcast, rage, dash, sneak, idle, combat',
       invalidAction:
         'Ismeretlen művelet: <strong>{value}</strong><br><br>Ismert műveletek: {actions}',
-      accessDeniedConfig: 'A konfigurációt csak a KM módosíthatja.',
+      accessDeniedConfig: 'A beállításokat csak a KM módosíthatja.',
       accessDeniedProfileAssign: 'Profilt csak a KM rendelhet hozzá.',
       accessDeniedProfileRemove: 'Profilt csak a KM távolíthat el.',
       accessDeniedMacro: 'A makrót csak a KM telepítheti.',
@@ -4047,9 +4987,9 @@ const ADAMMod = (() => {
       profileApproveConflict:
         'Már létezik <strong>{id}</strong> nevű aktív profil. A vázlat jóváhagyása előtt töröld.',
       macroExists: 'Már létezik „<strong>{name}</strong>” nevű makró.',
-      showReadyMessageInvalid: 'A kész üzenet értéke csak on vagy off lehet.',
+      showReadyMessageInvalid: 'A „kész” üzenet értéke csak on vagy off lehet.',
       simonUnknown:
-        'Simon nem tudja, hogyan kell: <em>{command}</em><br><br>Próbáld így: <code>!simon says move n</code>',
+        'Simon nem tudja, hogyan kell ezt: <em>{command}</em><br><br>Próbáld így: <code>!simon says move n</code>',
     },
     confirm: {
       facing: '<strong>{token}</strong> most erre néz: <strong>{direction}</strong>.',
@@ -4087,9 +5027,9 @@ const ADAMMod = (() => {
       off: 'Ki',
       showReadyMessage: {
         label: 'Kész üzenet megjelenítése betöltéskor',
-        desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+        desc: 'Az API-homokozó minden indításakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
       },
-      moreInHelp: 'A Súgó handout minden parancsot és beállítást felsorol.',
+      moreInHelp: 'A Súgó jegyzet minden parancsot és beállítást felsorol.',
     },
     profiles: {
       none: 'Nincs beállított animált tokenprofil.',
@@ -4121,18 +5061,18 @@ const ADAMMod = (() => {
         walk: 'Járás',
         dash: 'Futás',
         sneak: 'Lopakodás',
-        rage: 'Düh',
+        rage: 'Dühöngés',
         spellcasting: 'Varázslás',
         help: 'Segítség',
       },
     },
     info: {
-      subtitle: 'Animált irány és mozgás',
+      subtitle: 'Animated Direction And Movement',
       versionLabel: 'Verzió',
       updatedLabel: 'Frissítve',
       creditsBody:
-        'A.D.A.M.<br>Animált irány és mozgás<br><br>A motor: SIMON.<br>Egészen biztosan nem Simonnak hívják.',
-      ready: 'MOD KÉSZ',
+        'A.D.A.M.<br>Animated Direction And Movement<br><br>Hajtóereje: SIMON.<br>És egészen biztosan nem Simonnak hívják.',
+      ready: 'A MOD KÉSZ',
     },
     buttons: {
       menu: 'Menü',
@@ -4140,11 +5080,11 @@ const ADAMMod = (() => {
       settings: 'Beállítások',
       hideReady: 'Elrejtés betöltéskor',
       installMacro: 'Makró telepítése',
-      helpHandout: 'Súgó handout megnyitása',
+      helpHandout: 'Súgó jegyzet megnyitása',
     },
     ready: {
       body: 'Az <strong>A.D.A.M. {version}</strong> készen áll.',
-      hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+      hint: 'Ha az API-homokozó minden indításakor szeretnél egy rövid „kész” kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
     },
     welcome: {
       body: 'Az <strong>A.D.A.M. {version}</strong> készen áll. Jelölj ki egy tokent, és nyisd meg a menüt, hogy mozgasd, fordítsd és animáld, vagy telepítsd az ADAM-Menu makrót a játékosaidnak.',
@@ -4154,7 +5094,7 @@ const ADAMMod = (() => {
         'Az A.D.A.M. csetparancsokkal, a vezérlőpult menüjével vagy a saját naplóbejegyzéseidben lévő gombokkal mozgatja, fordítja és animálja a tokeneket.',
       commands: {
         heading: 'Parancsok',
-        note: 'A parancsok és leírásuk minden nyelven angolul szerepelnek.',
+        note: 'A parancsokat pontosan úgy írd be, ahogy itt látod: a szavaik minden nyelven angolok maradnak.',
         colCommand: 'Parancs',
         colDescription: 'Mit csinál',
       },
@@ -4168,10 +5108,89 @@ const ADAMMod = (() => {
       languages: {
         heading: 'Nyelvek',
         body: 'A nyelvet a !adam --config language <code> paranccsal választhatod ki.',
-        switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
+        switch: 'Kattints egy kódra, hogy arra a nyelvre válts.',
         colCode: 'Kód',
         colName: 'Nyelv',
-        colNative: 'Saját név',
+        colNative: 'Eredeti név',
+      },
+    },
+    names: {
+      token: 'Token',
+      unknownToken: 'Ismeretlen token',
+    },
+    reference: {
+      movement: {
+        title: 'Mozgás',
+        note: 'Irányok: {directions} (vagy teljes nevek: north, northeast stb.)',
+        move: 'Egy lépéssel arrébb viszi a kijelölt tokent.',
+      },
+      facing: {
+        title: 'Nézési irány',
+        face: 'Elfordítja a tokent anélkül, hogy elmozdítaná.',
+      },
+      state: {
+        title: 'Állapot',
+        note: 'Állapotok: {states}',
+        state: 'Beállítja a token mozgási vagy cselekvési állapotát.',
+        action: 'A --state másik neve. A spellcast és a mage-hand értéket is elfogadja.',
+      },
+      menu: {
+        title: 'Menü',
+        menu: 'Megnyitja az A.D.A.M. vezérlőpultját a kijelölt tokenhez.',
+      },
+      config: {
+        title: 'Beállítások (KM)',
+        show: 'Megmutatja a jelenlegi beállításokat.',
+        gridSize: 'Pixel rácsmezőnként (alapértelmezés: 70).',
+        moveDistance: 'Mező lépésenként (alapértelmezés: 1).',
+        autoFace: 'Mozgáskor elfordítja a tokent (alapértelmezés: on).',
+        humour: 'Tréfás easter egg válaszok (alapértelmezés: on).',
+        language: 'Az üzenetek nyelve (például fr, de, ja).',
+        profileCreationMode:
+          'Ki hozhat létre profilt: gm-only (alapértelmezés), gm-approved vagy all-users.',
+        reset: 'Minden beállítást visszaállít az alapértékre.',
+      },
+      profiles: {
+        title: 'Animált tokenprofilok',
+        note: 'A profil a token állapotát és nézési irányát egy dobótáblás token oldalaihoz köti.',
+        list: 'Felsorolja az összes profilt.',
+        show: 'Megmutatja a kijelölt token profilját.',
+        create: 'Új, üres profilt hoz létre.',
+        editSide: 'Kiválasztja, melyik oldal látszik egy állapotnál és nézési iránynál.',
+        rename: 'Átnevezi a profilt.',
+        delete: 'Törli a profilt.',
+        assign: 'Profilt rendel a kijelölt tokenhez.',
+        remove: 'Leveszi a profilt a kijelölt tokenről.',
+      },
+      drafts: {
+        title: 'Vázlatok a KM jóváhagyására',
+        draft: 'Profilvázlatot küld be a KM-nek átnézésre.',
+        draftSide:
+          'Kiválasztja a vázlatban, melyik oldal látszik egy állapotnál és nézési iránynál.',
+        review: 'Felsorolja az átnézésre váró vázlatokat (csak KM).',
+        approve: 'Jóváhagy egy vázlatot (csak KM).',
+        reject: 'Elutasít egy vázlatot (csak KM).',
+      },
+      info: {
+        title: 'Információ',
+        version: 'Megmutatja a verziót.',
+        credits: 'Megmutatja a készítőket.',
+        help: 'Megmutatja ezt a súgót.',
+        installMacro: 'Telepíti az ADAM-Menu makrót (csak KM).',
+      },
+      simon: {
+        title: 'Tréfás álnév',
+        move: 'Ugyanaz, mint a {command} --move.',
+        state: 'Ugyanaz, mint a {command} --state.',
+        face: 'Ugyanaz, mint a {command} --face.',
+        action: 'Ugyanaz, mint a {command} --action.',
+      },
+      journal: {
+        title: 'Vezérlőpultok a naplóban',
+        note: 'Tegyél gombokat a saját naplóbejegyzéseidbe, és máris vezérlőpultjaid lesznek. Például:',
+        moveN: 'Lépés északra.',
+        moveNw: 'Lépés északnyugatra.',
+        menu: 'Megnyitja a vezérlőpultot.',
       },
     },
   };
@@ -4193,22 +5212,22 @@ const ADAMMod = (() => {
       moveError: 'Errore di movimento',
       macroExists: 'Macro già esistente',
       macroInstalled: 'Macro installata',
-      invalidUsage: 'Uso non valido',
+      invalidUsage: 'Sintassi errata',
       profileAssigned: 'Profilo assegnato',
       profileRemoved: 'Profilo rimosso',
       unknownProfile: 'Profilo sconosciuto',
-      configuration: 'Configurazione',
+      configuration: 'Impostazioni',
       settingsReset: 'Impostazioni ripristinate',
-      scriptReady: 'Mod pronto',
+      scriptReady: 'Mod pronta',
       versionInfo: 'Informazioni sulla versione',
       creditsTitle: 'Riconoscimenti',
       adamsMenu: 'Pannello di controllo A.D.A.M.',
-      adamsHelp: 'Aiuto A.D.A.M.',
-      adamsSettings: 'Impostazioni A.D.A.M.',
+      adamsHelp: 'Guida di A.D.A.M.',
+      adamsSettings: 'Impostazioni di A.D.A.M.',
       profiles: 'Profili configurati',
       tokenProfile: 'Profilo del token',
       success: 'Fatto',
-      langSet: 'Lingua impostata',
+      langSet: 'Lingua cambiata',
       langInvalid: 'Lingua non valida',
       profileCreated: 'Profilo creato',
       profileUpdated: 'Profilo aggiornato',
@@ -4217,101 +5236,101 @@ const ADAMMod = (() => {
       draftSubmitted: 'Bozza inviata',
       draftApproved: 'Bozza approvata',
       draftRejected: 'Bozza rifiutata',
-      pendingDrafts: 'Bozze di profilo in sospeso',
-      profileCreationMode: 'Modalità di creazione dei profili',
-      draftNotification: 'Bozza di profilo in sospeso',
-      welcome: 'Benvenuto in A.D.A.M.',
+      pendingDrafts: 'Bozze di profilo in attesa',
+      profileCreationMode: 'Creazione dei profili',
+      draftNotification: 'Bozza di profilo in attesa',
+      welcome: 'Benvenuti in A.D.A.M.',
     },
     errors: {
       noTokenSelected:
-        'Nessun token selezionato. Seleziona prima un token, poi fai clic su un pulsante di direzione.',
+        'Nessun token selezionato. Seleziona prima un token, poi fai clic su una direzione.',
       noTokenSelectedStill: 'Ancora nessun token selezionato.',
       noTokenSelectedPersistent: 'Ammiro la tua tenacia. Seleziona prima un token.',
       tokenNotFound: 'Impossibile trovare il token selezionato.',
       missingDirection:
         'Indica una direzione. Esempio: <code>!adam --move n</code><br><em>Direzioni: n, ne, e, se, s, sw, w, nw</em>',
       invalidDirection:
-        'Direzione sconosciuta: <strong>{value}</strong><br><br>Valori validi: n, ne, e, se, s, sw, w, nw (o nomi completi come north, northeast)',
-      missingState: 'Indica uno stato.<br>Valori validi: {states}',
-      invalidState: 'Stato sconosciuto: <strong>{value}</strong><br><br>Valori validi: {states}',
+        'Direzione sconosciuta: <strong>{value}</strong><br><br>Valori ammessi: n, ne, e, se, s, sw, w, nw (o il nome per esteso, come north, northeast)',
+      missingState: 'Indica uno stato.<br>Valori ammessi: {states}',
+      invalidState: 'Stato sconosciuto: <strong>{value}</strong><br><br>Valori ammessi: {states}',
       missingAction: "Indica un'azione. Esempi: help, spellcast, rage, dash, sneak, idle, combat",
       invalidAction:
         'Azione sconosciuta: <strong>{value}</strong><br><br>Azioni conosciute: {actions}',
-      accessDeniedConfig: 'Solo il GM può modificare la configurazione.',
+      accessDeniedConfig: 'Solo il GM può modificare le impostazioni.',
       accessDeniedProfileAssign: 'Solo il GM può assegnare i profili.',
       accessDeniedProfileRemove: 'Solo il GM può rimuovere i profili.',
       accessDeniedMacro: 'Solo il GM può installare la macro.',
       accessDeniedReset: 'Solo il GM può ripristinare le impostazioni.',
       unknownCommand:
-        'Comando sconosciuto. Prova <code>!adam --help</code> per un elenco dei comandi disponibili.',
+        "Comando sconosciuto. Scrivi <code>!adam --help</code> per vedere l'elenco dei comandi.",
       moveFailed: 'Movimento non riuscito.',
       gridSizeInvalid:
-        'La dimensione della griglia deve essere un numero intero compreso tra 10 e 1000 (pixel).',
+        'La dimensione della griglia deve essere un numero intero tra 10 e 1000 (pixel).',
       moveDistanceInvalid:
-        'La distanza di movimento deve essere un numero intero compreso tra 1 e 20 (quadretti).',
-      autoFaceInvalid: "Il valore dell'orientamento automatico deve essere: on oppure off.",
-      humourInvalid: "Il valore dell'umorismo deve essere: on oppure off.",
-      langInvalid: 'Lingua non valida. Lingue supportate: {locales}',
+        'La distanza di movimento deve essere un numero intero tra 1 e 20 (caselle).',
+      autoFaceInvalid: "L'orientamento automatico accetta solo on oppure off.",
+      humourInvalid: "L'umorismo accetta solo on oppure off.",
+      langInvalid: 'Lingua non valida. Lingue disponibili: {locales}',
       profileUsage:
-        'Uso: <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
-      profileAssignUsage: 'Uso: <code>!adam --profile assign &lt;profileId&gt;</code>',
+        'Sintassi: <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
+      profileAssignUsage: 'Sintassi: <code>!adam --profile assign &lt;profileId&gt;</code>',
       profileUnknown:
-        'Il profilo <strong>{id}</strong> non esiste. Usa <code>!adam --profile list</code> per vedere i profili disponibili.',
+        'Il profilo <strong>{id}</strong> non esiste. Scrivi <code>!adam --profile list</code> per vedere i profili disponibili.',
       profileUnknownSub:
-        'Sottocomando di profilo sconosciuto: <strong>{sub}</strong><br><br>Valori validi: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
+        'Sottocomando di profilo sconosciuto: <strong>{sub}</strong><br><br>Valori ammessi: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
       profileIdInvalid:
         'ID profilo non valido: <strong>{id}</strong>. Usa solo lettere, numeri, trattini e trattini bassi (massimo 50 caratteri).',
       profileAlreadyExists:
-        'Il profilo <strong>{id}</strong> esiste già. Usa <code>!adam --profile edit-side</code> per modificarlo, oppure eliminalo prima.',
+        'Il profilo <strong>{id}</strong> esiste già. Modificalo con <code>!adam --profile edit-side</code> oppure eliminalo prima.',
       profileNotFound: 'Profilo <strong>{id}</strong> non trovato.',
       profileCreateUsage:
-        'Uso: <code>!adam --profile create &lt;profileId&gt; &lt;displayName&gt;</code>',
+        'Sintassi: <code>!adam --profile create &lt;profileId&gt; &lt;displayName&gt;</code>',
       profileEditSideUsage:
-        'Uso: <code>!adam --profile edit-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
+        'Sintassi: <code>!adam --profile edit-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
       profileRenameUsage:
-        'Uso: <code>!adam --profile rename &lt;profileId&gt; &lt;displayName&gt;</code>',
-      profileDeleteUsage: 'Uso: <code>!adam --profile delete &lt;profileId&gt;</code>',
+        'Sintassi: <code>!adam --profile rename &lt;profileId&gt; &lt;displayName&gt;</code>',
+      profileDeleteUsage: 'Sintassi: <code>!adam --profile delete &lt;profileId&gt;</code>',
       profileDraftUsage:
-        'Uso: <code>!adam --profile draft &lt;profileId&gt; &lt;displayName&gt;</code>',
+        'Sintassi: <code>!adam --profile draft &lt;profileId&gt; &lt;displayName&gt;</code>',
       profileDraftSideUsage:
-        'Uso: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
+        'Sintassi: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
       profileDraftNotFound:
-        'Nessuna bozza in sospeso trovata per <strong>{id}</strong>. Inviane una con <code>!adam --profile draft</code>.',
+        'Nessuna bozza in attesa per <strong>{id}</strong>. Inviane una con <code>!adam --profile draft</code>.',
       profileGmOnly: 'Solo il GM può creare profili.',
       profileEditGmOnly: 'Solo il GM può modificare questo profilo.',
       profileDeleteGmOnly: 'Solo il GM può eliminare questo profilo.',
       profileGlobalReadOnly:
-        'Il profilo <strong>{id}</strong> è un profilo globale e può essere modificato solo dal GM.',
-      profileNotOwned: 'Il profilo <strong>{id}</strong> non è tuo e non puoi modificarlo.',
+        'Il profilo <strong>{id}</strong> è un profilo globale e solo il GM può modificarlo.',
+      profileNotOwned: 'Il profilo <strong>{id}</strong> non è tuo, quindi non puoi modificarlo.',
       profileModeRequiresDraft:
-        "In questa partita la creazione dei profili richiede l'approvazione del GM. Usa <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> per inviare una bozza.",
+        'In questa partita i nuovi profili devono essere approvati dal GM. Invia una bozza con <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
       profileAssignNoControl: 'Puoi assegnare profili personali solo ai token che controlli.',
       profileAssignNotOwned:
-        'Puoi assegnare i tuoi profili solo ai token che controlli. Il profilo <strong>{id}</strong> appartiene a un altro giocatore.',
+        'Puoi assegnare solo i tuoi profili, e solo ai token che controlli. Il profilo <strong>{id}</strong> appartiene a un altro giocatore.',
       profileCreationModeInvalid:
-        'Modalità di creazione dei profili non valida. Valori validi: gm-only, gm-approved, all-users.',
-      profileReviewGmOnly: 'Solo il GM può esaminare le bozze in sospeso.',
+        'Modalità di creazione dei profili non valida. Valori ammessi: gm-only, gm-approved, all-users.',
+      profileReviewGmOnly: 'Solo il GM può esaminare le bozze in attesa.',
       profileApproveGmOnly: 'Solo il GM può approvare le bozze di profilo.',
       profileRejectGmOnly: 'Solo il GM può rifiutare le bozze di profilo.',
-      invalidAnimSet: 'Il set di animazione deve essere: north oppure south.',
-      invalidSideNumber: 'Il numero della faccia deve essere un intero positivo (1 o maggiore).',
-      noDrafts: 'Nessuna bozza di profilo in sospeso.',
+      invalidAnimSet: 'Il set di animazione deve essere north oppure south.',
+      invalidSideNumber: 'Il numero della faccia deve essere un intero positivo (da 1 in su).',
+      noDrafts: 'Nessuna bozza di profilo in attesa.',
       profileDraftConflict:
-        'Una bozza in sospeso per <strong>{id}</strong> esiste già e appartiene a un altro giocatore.',
+        'Esiste già una bozza in attesa per <strong>{id}</strong> e appartiene a un altro giocatore.',
       profileDraftNotGmApproved:
-        "L'invio di bozze è disponibile solo quando la modalità di creazione dei profili è <code>gm-approved</code>.",
+        'Si possono inviare bozze solo quando la modalità di creazione dei profili è <code>gm-approved</code>.',
       profileApproveConflict:
         'Esiste già un profilo attivo chiamato <strong>{id}</strong>. Eliminalo prima di approvare questa bozza.',
       macroExists: 'Esiste già una macro chiamata «<strong>{name}</strong>».',
-      showReadyMessageInvalid: 'Il valore del messaggio di pronto deve essere: on oppure off.',
+      showReadyMessageInvalid: 'Il messaggio di avvio accetta solo on oppure off.',
       simonUnknown:
         'Simon non sa come fare: <em>{command}</em><br><br>Prova: <code>!simon says move n</code>',
     },
     confirm: {
-      facing: '<strong>{token}</strong> ora è rivolto verso <strong>{direction}</strong>.',
-      stateSet: 'Stato di <strong>{token}</strong> impostato su <strong>{state}</strong>.',
+      facing: '<strong>{token}</strong> ora guarda verso <strong>{direction}</strong>.',
+      stateSet: 'Stato di <strong>{token}</strong>: <strong>{state}</strong>.',
       actionSet:
-        '<strong>{token}</strong> azione: <strong>{action}</strong> → stato: <strong>{state}</strong>.',
+        '<strong>{token}</strong> – azione: <strong>{action}</strong> → stato: <strong>{state}</strong>.',
       profileAssigned: 'Profilo <strong>{id}</strong> assegnato a <strong>{token}</strong>.',
       profileRemoved: 'Profilo rimosso da <strong>{token}</strong>.',
       profileCreated: 'Profilo <strong>{id}</strong> creato.',
@@ -4319,45 +5338,45 @@ const ADAMMod = (() => {
       profileRenamed: 'Profilo <strong>{id}</strong> rinominato in <strong>{name}</strong>.',
       profileDeleted: 'Profilo <strong>{id}</strong> eliminato.',
       profileDraftSubmitted:
-        "Bozza del profilo <strong>{id}</strong> inviata per l'approvazione del GM.",
+        'Bozza del profilo <strong>{id}</strong> inviata al GM per l’approvazione.',
       profileDraftApproved:
         'Bozza del profilo <strong>{id}</strong> approvata e aggiunta ai profili attivi.',
       profileDraftRejected: 'La bozza del profilo <strong>{id}</strong> è stata rifiutata.',
       macroInstalled:
         'La macro globale «<strong>{name}</strong>» è stata creata ed è visibile a tutti i giocatori.',
-      configUpdated: 'Impostazioni aggiornate.',
-      settingsReset: '<strong>Impostazioni ripristinate ai valori predefiniti.</strong>',
+      configUpdated: 'Impostazioni salvate.',
+      settingsReset: '<strong>Tutte le impostazioni sono tornate ai valori predefiniti.</strong>',
       langSet: 'Lingua impostata su {locale}.',
     },
     settings: {
       gridSize: 'Dimensione della griglia',
-      gridSizeDesc: '{size}px per quadretto',
+      gridSizeDesc: '{size} px per casella',
       moveDistance: 'Distanza di movimento',
-      moveDistanceDesc: '{squares} quadretto/i — {pixels}px per movimento',
-      autoFace: 'Orientamento automatico al movimento',
+      moveDistanceDesc: '{squares} casella/e — {pixels} px per movimento',
+      autoFace: 'Orientamento automatico nel movimento',
       humour: 'Umorismo (easter egg)',
       language: 'Lingua',
-      profileCreationMode: 'Modalità di creazione dei profili',
+      profileCreationMode: 'Creazione dei profili',
       on: 'Attivo',
       off: 'Disattivo',
       showReadyMessage: {
-        label: 'Mostra il messaggio di pronto al caricamento',
-        desc: "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
+        label: 'Mostra il messaggio di avvio al caricamento',
+        desc: "Sussurra al GM una breve scheda con i pulsanti Menu, Guida e Opzioni ogni volta che si avvia la sandbox dell'API.",
       },
-      moreInHelp: "L'handout di Aiuto elenca tutti i comandi e le impostazioni.",
+      moreInHelp: "L'handout della guida elenca tutti i comandi e le impostazioni.",
     },
     profiles: {
       none: 'Nessun profilo di token animato configurato.',
       noProfile: 'Al token selezionato non è assegnato alcun profilo.',
       id: 'ID profilo',
       displayName: 'Nome visualizzato',
-      mappedStates: 'Stati mappati',
+      mappedStates: 'Stati associati',
       noneValue: '(nessuno)',
       personal: 'personale',
       owner: 'Proprietario',
       submittedBy: 'inviato da',
       approveHint:
-        'Usa !adam --profile approve &lt;id&gt; per approvare o reject &lt;id&gt; per rifiutare.',
+        'Scrivi !adam --profile approve &lt;id&gt; per approvare o reject &lt;id&gt; per rifiutare.',
     },
     menu: {
       title: 'Pannello di controllo A.D.A.M.',
@@ -4368,54 +5387,54 @@ const ADAMMod = (() => {
       facingLabel: 'Orientamento',
       profileLabel: 'Profilo',
       noProfile: 'Nessun profilo',
-      help: 'Aiuto',
-      config: 'Impostazioni',
+      help: 'Guida',
+      config: 'Opzioni',
       states: {
-        idle: 'Inattivo',
+        idle: 'Fermo',
         combat: 'Combattimento',
-        walk: 'Camminata',
-        dash: 'Scatto',
+        walk: 'Camminare',
+        dash: 'Scattare',
         sneak: 'Furtività',
         rage: 'Ira',
-        spellcasting: 'Incantesimo',
-        help: 'Aiuto',
+        spellcasting: 'Lanciare incantesimo',
+        help: 'Aiutare',
       },
     },
     info: {
-      subtitle: 'Direzione e movimento animati',
+      subtitle: 'Animated Direction And Movement',
       versionLabel: 'Versione',
       updatedLabel: 'Aggiornato',
       creditsBody:
-        'A.D.A.M.<br>Direzione e movimento animati<br><br>Alimentato da SIMON.<br>Che di sicuro non si chiama Simon.',
-      ready: 'MOD PRONTO',
+        'A.D.A.M.<br>Animated Direction And Movement<br><br>Alimentato da SIMON.<br>Che di sicuro non si chiama Simon.',
+      ready: 'MOD PRONTA',
     },
     buttons: {
       menu: 'Menu',
-      help: 'Aiuto',
-      settings: 'Impostazioni',
+      help: 'Guida',
+      settings: 'Opzioni',
       hideReady: 'Nascondi al caricamento',
       installMacro: 'Installa la macro',
-      helpHandout: "Apri l'handout di Aiuto",
+      helpHandout: "Apri l'handout della guida",
     },
     ready: {
-      body: '<strong>A.D.A.M. {version}</strong> è pronto.',
-      hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+      body: '<strong>A.D.A.M. {version}</strong> è pronta.',
+      hint: "Per vedere una breve scheda ogni volta che si avvia la sandbox dell'API, attiva «{setting}» nelle impostazioni.",
     },
     welcome: {
-      body: '<strong>A.D.A.M. {version}</strong> è pronto. Seleziona un token e apri il menu per muoverlo, orientarlo e animarlo, oppure installa la macro ADAM-Menu per i tuoi giocatori.',
+      body: '<strong>A.D.A.M. {version}</strong> è pronta. Seleziona un token e apri il menu per muoverlo, orientarlo e animarlo, oppure installa la macro ADAM-Menu per i tuoi giocatori.',
     },
     handout: {
       intro:
-        'A.D.A.M. muove, ruota e anima i token con comandi in chat, con il menu del pannello di controllo o con pulsanti nelle tue voci del diario.',
+        'A.D.A.M. muove, gira e anima i token con comandi in chat, con il pannello di controllo o con pulsanti nelle tue voci del diario.',
       commands: {
         heading: 'Comandi',
-        note: 'I comandi e le loro descrizioni sono in inglese in tutte le lingue.',
+        note: 'Scrivi i comandi esattamente come sono indicati: le loro parole restano in inglese in tutte le lingue.',
         colCommand: 'Comando',
         colDescription: 'Cosa fa',
       },
       settings: {
         heading: 'Impostazioni',
-        body: 'Solo il GM può modificare le impostazioni. La maggior parte si può impostare anche nelle opzioni One-Click del Mod.',
+        body: 'Solo il GM può modificare le impostazioni. La maggior parte si può impostare anche nelle opzioni One-Click della Mod.',
         colSetting: 'Impostazione',
         colCommand: 'Comando',
         colDefault: 'Predefinito',
@@ -4426,7 +5445,85 @@ const ADAMMod = (() => {
         switch: 'Fai clic su un codice per passare a quella lingua.',
         colCode: 'Codice',
         colName: 'Lingua',
-        colNative: 'Nome nativo',
+        colNative: 'Nome originale',
+      },
+    },
+    names: {
+      token: 'Token',
+      unknownToken: 'Token sconosciuto',
+    },
+    reference: {
+      movement: {
+        title: 'Movimento',
+        note: 'Direzioni: {directions} (o il nome per esteso: north, northeast, ecc.)',
+        move: 'Sposta il token selezionato di un passo.',
+      },
+      facing: {
+        title: 'Orientamento',
+        face: 'Gira il token senza spostarlo.',
+      },
+      state: {
+        title: 'Stato',
+        note: 'Stati: {states}',
+        state: 'Imposta lo stato di movimento o di azione del token.',
+        action: 'Altro nome di --state. Accetta anche spellcast e mage-hand.',
+      },
+      menu: {
+        title: 'Menu',
+        menu: 'Apre il pannello di controllo di A.D.A.M. per il token selezionato.',
+      },
+      config: {
+        title: 'Impostazioni (GM)',
+        show: 'Mostra le impostazioni attuali.',
+        gridSize: 'Pixel per casella della griglia (predefinito: 70).',
+        moveDistance: 'Caselle per movimento (predefinito: 1).',
+        autoFace: 'Gira il token nella direzione in cui si muove (predefinito: on).',
+        humour: 'Risposte easter egg (predefinito: on).',
+        language: 'Lingua dei messaggi (per esempio fr, de, ja).',
+        profileCreationMode:
+          'Chi può creare profili: gm-only (predefinito), gm-approved o all-users.',
+        reset: 'Riporta tutte le impostazioni ai valori predefiniti.',
+      },
+      profiles: {
+        title: 'Profili dei token animati',
+        note: 'Un profilo collega lo stato e l’orientamento di un token alle facce di un token da tabella casuale.',
+        list: 'Elenca tutti i profili.',
+        show: 'Mostra il profilo del token selezionato.',
+        create: 'Crea un nuovo profilo vuoto.',
+        editSide: 'Sceglie la faccia mostrata per uno stato e un orientamento.',
+        rename: 'Rinomina un profilo.',
+        delete: 'Elimina un profilo.',
+        assign: 'Assegna un profilo al token selezionato.',
+        remove: 'Toglie il profilo dal token selezionato.',
+      },
+      drafts: {
+        title: 'Bozze da far approvare al GM',
+        draft: 'Invia una bozza di profilo al GM perché la esamini.',
+        draftSide: 'Sceglie, in una bozza, la faccia mostrata per uno stato e un orientamento.',
+        review: 'Elenca le bozze in attesa di esame (solo GM).',
+        approve: 'Approva una bozza (solo GM).',
+        reject: 'Rifiuta una bozza (solo GM).',
+      },
+      info: {
+        title: 'Informazioni',
+        version: 'Mostra la versione.',
+        credits: 'Mostra i riconoscimenti.',
+        help: 'Mostra questa guida.',
+        installMacro: 'Installa la macro ADAM-Menu (solo GM).',
+      },
+      simon: {
+        title: 'Alias easter egg',
+        move: 'Uguale a {command} --move.',
+        state: 'Uguale a {command} --state.',
+        face: 'Uguale a {command} --face.',
+        action: 'Uguale a {command} --action.',
+      },
+      journal: {
+        title: 'Pannelli di controllo nel diario',
+        note: 'Metti dei pulsanti nelle tue voci del diario per crearti dei pannelli di controllo. Per esempio:',
+        moveN: 'Muovi a nord.',
+        moveNw: 'Muovi a nord-ovest.',
+        menu: 'Apri il pannello di controllo.',
       },
     },
   };
@@ -4446,9 +5543,9 @@ const ADAMMod = (() => {
       invalidValue: '無効な値',
       unknownCommand: '不明なコマンド',
       moveError: '移動エラー',
-      macroExists: 'マクロは既に存在します',
+      macroExists: 'マクロが既に存在',
       macroInstalled: 'マクロをインストールしました',
-      invalidUsage: '無効な使い方',
+      invalidUsage: '使い方の誤り',
       profileAssigned: 'プロファイルを割り当てました',
       profileRemoved: 'プロファイルを外しました',
       unknownProfile: '不明なプロファイル',
@@ -4460,9 +5557,9 @@ const ADAMMod = (() => {
       adamsMenu: 'A.D.A.M. コントロールデッキ',
       adamsHelp: 'A.D.A.M. ヘルプ',
       adamsSettings: 'A.D.A.M. 設定',
-      profiles: '設定済みプロファイル',
+      profiles: '設定済みのプロファイル',
       tokenProfile: 'トークンのプロファイル',
-      success: '成功',
+      success: '完了',
       langSet: '言語を設定しました',
       langInvalid: '無効な言語',
       profileCreated: 'プロファイルを作成しました',
@@ -4472,49 +5569,49 @@ const ADAMMod = (() => {
       draftSubmitted: '下書きを提出しました',
       draftApproved: '下書きを承認しました',
       draftRejected: '下書きを却下しました',
-      pendingDrafts: '保留中のプロファイル下書き',
+      pendingDrafts: '承認待ちのプロファイル下書き',
       profileCreationMode: 'プロファイル作成モード',
-      draftNotification: 'プロファイル下書きが保留中',
+      draftNotification: 'プロファイル下書きが承認待ち',
       welcome: 'A.D.A.M. へようこそ',
     },
     errors: {
       noTokenSelected:
         'トークンが選択されていません。先にトークンを選択してから、方向ボタンをクリックしてください。',
       noTokenSelectedStill: 'まだトークンが選択されていません。',
-      noTokenSelectedPersistent: 'その粘り強さには感服します。まずトークンを選択してください。',
+      noTokenSelectedPersistent: 'その粘り強さには感服します。まずはトークンを選択してください。',
       tokenNotFound: '選択したトークンが見つかりませんでした。',
       missingDirection:
         '方向を指定してください。例: <code>!adam --move n</code><br><em>方向: n, ne, e, se, s, sw, w, nw</em>',
       invalidDirection:
-        '不明な方向: <strong>{value}</strong><br><br>有効な値: n, ne, e, se, s, sw, w, nw (または north, northeast などの完全な名前)',
+        '不明な方向: <strong>{value}</strong><br><br>有効な値: n, ne, e, se, s, sw, w, nw (または north、northeast などの完全な名前)',
       missingState: '状態を指定してください。<br>有効な値: {states}',
       invalidState: '不明な状態: <strong>{value}</strong><br><br>有効な値: {states}',
       missingAction:
         'アクションを指定してください。例: help, spellcast, rage, dash, sneak, idle, combat',
       invalidAction:
-        '不明なアクション: <strong>{value}</strong><br><br>既知のアクション: {actions}',
-      accessDeniedConfig: '設定を変更できるのは GM のみです。',
-      accessDeniedProfileAssign: 'プロファイルを割り当てられるのは GM のみです。',
-      accessDeniedProfileRemove: 'プロファイルを外せるのは GM のみです。',
-      accessDeniedMacro: 'マクロをインストールできるのは GM のみです。',
-      accessDeniedReset: '設定をリセットできるのは GM のみです。',
+        '不明なアクション: <strong>{value}</strong><br><br>使えるアクション: {actions}',
+      accessDeniedConfig: '設定を変更できるのは GM だけです。',
+      accessDeniedProfileAssign: 'プロファイルを割り当てられるのは GM だけです。',
+      accessDeniedProfileRemove: 'プロファイルを外せるのは GM だけです。',
+      accessDeniedMacro: 'マクロをインストールできるのは GM だけです。',
+      accessDeniedReset: '設定をリセットできるのは GM だけです。',
       unknownCommand:
-        '不明なコマンドです。使用できるコマンドの一覧は <code>!adam --help</code> で確認してください。',
-      moveFailed: '移動に失敗しました。',
+        '不明なコマンドです。使えるコマンドの一覧は <code>!adam --help</code> で確認してください。',
+      moveFailed: '移動できませんでした。',
       gridSizeInvalid: 'グリッドサイズは 10 から 1000 (ピクセル) までの整数で指定してください。',
       moveDistanceInvalid: '移動距離は 1 から 20 (マス) までの整数で指定してください。',
-      autoFaceInvalid: '自動向き変更の値は on または off で指定してください。',
-      humourInvalid: 'ユーモアの値は on または off で指定してください。',
-      langInvalid: '無効なロケールです。対応ロケール: {locales}',
+      autoFaceInvalid: '移動時の自動向き変更は on または off で指定してください。',
+      humourInvalid: 'ユーモアは on または off で指定してください。',
+      langInvalid: '無効な言語です。対応している言語: {locales}',
       profileUsage:
         '使い方: <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
       profileAssignUsage: '使い方: <code>!adam --profile assign &lt;profileId&gt;</code>',
       profileUnknown:
-        'プロファイル <strong>{id}</strong> は存在しません。使用できるプロファイルは <code>!adam --profile list</code> で確認してください。',
+        'プロファイル <strong>{id}</strong> は存在しません。使えるプロファイルは <code>!adam --profile list</code> で確認してください。',
       profileUnknownSub:
         '不明なプロファイルのサブコマンド: <strong>{sub}</strong><br><br>有効な値: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
       profileIdInvalid:
-        '無効なプロファイル ID: <strong>{id}</strong>。英字、数字、ハイフン、アンダースコアのみ使用できます (最大 50 文字)。',
+        '無効なプロファイル ID: <strong>{id}</strong>。半角英字、数字、ハイフン、アンダースコアだけを使ってください (最大 50 文字)。',
       profileAlreadyExists:
         'プロファイル <strong>{id}</strong> は既に存在します。変更するには <code>!adam --profile edit-side</code> を使うか、先に削除してください。',
       profileNotFound: 'プロファイル <strong>{id}</strong> が見つかりません。',
@@ -4530,62 +5627,62 @@ const ADAMMod = (() => {
       profileDraftSideUsage:
         '使い方: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
       profileDraftNotFound:
-        '<strong>{id}</strong> の保留中の下書きは見つかりません。<code>!adam --profile draft</code> で提出してください。',
-      profileGmOnly: 'プロファイルを作成できるのは GM のみです。',
-      profileEditGmOnly: 'このプロファイルを変更できるのは GM のみです。',
-      profileDeleteGmOnly: 'このプロファイルを削除できるのは GM のみです。',
+        '<strong>{id}</strong> の承認待ちの下書きはありません。<code>!adam --profile draft</code> で提出してください。',
+      profileGmOnly: 'プロファイルを作成できるのは GM だけです。',
+      profileEditGmOnly: 'このプロファイルを変更できるのは GM だけです。',
+      profileDeleteGmOnly: 'このプロファイルを削除できるのは GM だけです。',
       profileGlobalReadOnly:
-        'プロファイル <strong>{id}</strong> はグローバルプロファイルのため、GM のみが変更できます。',
+        'プロファイル <strong>{id}</strong> は共通プロファイルのため、GM だけが変更できます。',
       profileNotOwned:
-        'プロファイル <strong>{id}</strong> はあなたの所有ではないため、変更できません。',
+        'プロファイル <strong>{id}</strong> はあなたのものではないため、変更できません。',
       profileModeRequiresDraft:
         'このゲームでは、プロファイルの作成に GM の承認が必要です。<code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> で下書きを提出してください。',
       profileAssignNoControl:
-        '個人プロファイルは、自分が操作できるトークンにのみ割り当てられます。',
+        '個人プロファイルは、自分が操作できるトークンにだけ割り当てられます。',
       profileAssignNotOwned:
-        '自分のプロファイルは、自分が操作できるトークンにのみ割り当てられます。プロファイル <strong>{id}</strong> は別のプレイヤーのものです。',
+        '自分のプロファイルは、自分が操作できるトークンにだけ割り当てられます。プロファイル <strong>{id}</strong> は別のプレイヤーのものです。',
       profileCreationModeInvalid:
         '無効なプロファイル作成モードです。有効な値: gm-only, gm-approved, all-users',
-      profileReviewGmOnly: '保留中の下書きを確認できるのは GM のみです。',
-      profileApproveGmOnly: 'プロファイルの下書きを承認できるのは GM のみです。',
-      profileRejectGmOnly: 'プロファイルの下書きを却下できるのは GM のみです。',
+      profileReviewGmOnly: '承認待ちの下書きを確認できるのは GM だけです。',
+      profileApproveGmOnly: 'プロファイルの下書きを承認できるのは GM だけです。',
+      profileRejectGmOnly: 'プロファイルの下書きを却下できるのは GM だけです。',
       invalidAnimSet: 'アニメーションセットは north または south で指定してください。',
-      invalidSideNumber: 'サイド番号は正の整数 (1 以上) で指定してください。',
-      noDrafts: '保留中のプロファイル下書きはありません。',
+      invalidSideNumber: '面の番号は 1 以上の整数で指定してください。',
+      noDrafts: '承認待ちのプロファイル下書きはありません。',
       profileDraftConflict:
-        '<strong>{id}</strong> の保留中の下書きは既に存在し、別のプレイヤーのものです。',
+        '<strong>{id}</strong> の承認待ちの下書きが既にあり、別のプレイヤーのものです。',
       profileDraftNotGmApproved:
-        '下書きを提出できるのは、プロファイル作成モードが <code>gm-approved</code> の場合のみです。',
+        '下書きを提出できるのは、プロファイル作成モードが <code>gm-approved</code> のときだけです。',
       profileApproveConflict:
         '<strong>{id}</strong> という名前の有効なプロファイルが既に存在します。この下書きを承認する前に、そのプロファイルを削除してください。',
       macroExists: '「<strong>{name}</strong>」という名前のマクロは既に存在します。',
       showReadyMessageInvalid:
-        '読み込み時の準備完了メッセージの値は on または off で指定してください。',
+        '読み込み時の準備完了メッセージは on または off で指定してください。',
       simonUnknown:
-        'Simon は次のやり方を知りません: <em>{command}</em><br><br>試してみてください: <code>!simon says move n</code>',
+        'Simon にはそのやり方がわかりません: <em>{command}</em><br><br>こう試してみてください: <code>!simon says move n</code>',
     },
     confirm: {
       facing: '<strong>{token}</strong> は <strong>{direction}</strong> を向きました。',
-      stateSet: '<strong>{token}</strong> の状態を <strong>{state}</strong> に設定しました。',
+      stateSet: '<strong>{token}</strong> の状態を <strong>{state}</strong> にしました。',
       actionSet:
         '<strong>{token}</strong> のアクション: <strong>{action}</strong> → 状態: <strong>{state}</strong>。',
       profileAssigned:
         'プロファイル <strong>{id}</strong> を <strong>{token}</strong> に割り当てました。',
       profileRemoved: '<strong>{token}</strong> からプロファイルを外しました。',
       profileCreated: 'プロファイル <strong>{id}</strong> を作成しました。',
-      profileSideSet: 'プロファイル <strong>{id}</strong>: {state}/{animSet} → サイド {number}。',
+      profileSideSet: 'プロファイル <strong>{id}</strong>: {state}/{animSet} → 面 {number}。',
       profileRenamed:
         'プロファイル <strong>{id}</strong> の名前を <strong>{name}</strong> に変更しました。',
       profileDeleted: 'プロファイル <strong>{id}</strong> を削除しました。',
       profileDraftSubmitted:
-        'プロファイル <strong>{id}</strong> の下書きを GM の承認待ちとして提出しました。',
+        'プロファイル <strong>{id}</strong> の下書きを提出しました。GM の承認を待っています。',
       profileDraftApproved:
         'プロファイルの下書き <strong>{id}</strong> を承認し、有効なプロファイルに追加しました。',
       profileDraftRejected: 'プロファイルの下書き <strong>{id}</strong> を却下しました。',
       macroInstalled:
-        'グローバルマクロ「<strong>{name}</strong>」を作成しました。すべてのプレイヤーに表示されます。',
+        '共通マクロ「<strong>{name}</strong>」を作成しました。すべてのプレイヤーが使えます。',
       configUpdated: '設定を更新しました。',
-      settingsReset: '<strong>設定を初期値にリセットしました。</strong>',
+      settingsReset: '<strong>設定を初期値に戻しました。</strong>',
       langSet: '言語を {locale} に設定しました。',
     },
     settings: {
@@ -4593,7 +5690,7 @@ const ADAMMod = (() => {
       gridSizeDesc: '1 マスあたり {size}px',
       moveDistance: '移動距離',
       moveDistanceDesc: '{squares} マス — 1 回の移動につき {pixels}px',
-      autoFace: '移動時に自動で向きを変更',
+      autoFace: '移動時に自動で向きを変える',
       humour: 'ユーモア (イースターエッグ)',
       language: '言語',
       profileCreationMode: 'プロファイル作成モード',
@@ -4601,9 +5698,9 @@ const ADAMMod = (() => {
       off: 'オフ',
       showReadyMessage: {
         label: '読み込み時に準備完了メッセージを表示',
-        desc: 'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
+        desc: 'API サンドボックスが起動するたびに、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にウィスパーで送ります。',
       },
-      moreInHelp: 'すべてのコマンドと設定はヘルプのハンドアウトに載っています。',
+      moreInHelp: 'すべてのコマンドと設定は、ヘルプのハンドアウトに載っています。',
     },
     profiles: {
       none: 'アニメーショントークンのプロファイルは設定されていません。',
@@ -4633,7 +5730,7 @@ const ADAMMod = (() => {
         idle: '待機',
         combat: '戦闘',
         walk: '歩行',
-        dash: 'ダッシュ',
+        dash: '早足',
         sneak: '忍び足',
         rage: '激怒',
         spellcasting: '呪文発動',
@@ -4641,7 +5738,7 @@ const ADAMMod = (() => {
       },
     },
     info: {
-      subtitle: '向きと移動のアニメーション',
+      subtitle: 'Animated Direction And Movement',
       versionLabel: 'バージョン',
       updatedLabel: '更新日',
       creditsBody:
@@ -4661,20 +5758,20 @@ const ADAMMod = (() => {
       hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
     },
     welcome: {
-      body: '<strong>A.D.A.M. {version}</strong> の準備ができました。トークンを選択してメニューを開くと、移動・向きの変更・アニメーションができます。プレイヤー用に ADAM-Menu マクロをインストールすることもできます。',
+      body: '<strong>A.D.A.M. {version}</strong> の準備ができました。トークンを選択してメニューを開くと、移動、向きの変更、アニメーションができます。プレイヤー用に ADAM-Menu マクロをインストールすることもできます。',
     },
     handout: {
       intro:
-        'A.D.A.M. は、チャットコマンド、コントロールデッキのメニュー、または自分のジャーナル項目に置いたボタンで、トークンを移動・回転・アニメーションさせます。',
+        'A.D.A.M. は、チャットコマンド、コントロールデッキのメニュー、または自分のジャーナル項目に置いたボタンで、トークンを移動、回転、アニメーションさせます。',
       commands: {
         heading: 'コマンド',
-        note: 'コマンドとその説明は、どの言語でも英語で表示されます。',
+        note: 'コマンドは表示どおりに入力してください。コマンドの単語は、どの言語でも英語のままです。',
         colCommand: 'コマンド',
         colDescription: '機能',
       },
       settings: {
         heading: '設定',
-        body: '設定を変更できるのは GM のみです。ほとんどの設定は Mod のワンクリック設定でも変更できます。',
+        body: '設定を変更できるのは GM だけです。ほとんどの設定は Mod のワンクリック設定でも変更できます。',
         colSetting: '設定',
         colCommand: 'コマンド',
         colDefault: '初期値',
@@ -4682,10 +5779,88 @@ const ADAMMod = (() => {
       languages: {
         heading: '言語',
         body: '!adam --config language <code> で言語を選びます。',
-        switch: 'コードをクリックするとその言語に切り替わります。',
+        switch: 'コードをクリックすると、その言語に切り替わります。',
         colCode: 'コード',
         colName: '言語',
-        colNative: '現地語名',
+        colNative: '現地語での名前',
+      },
+    },
+    names: {
+      token: 'トークン',
+      unknownToken: '不明なトークン',
+    },
+    reference: {
+      movement: {
+        title: '移動',
+        note: '方向: {directions} (または north、northeast などの完全な名前)',
+        move: '選択したトークンを 1 歩移動させます。',
+      },
+      facing: {
+        title: '向き',
+        face: 'トークンを移動させずに向きだけを変えます。',
+      },
+      state: {
+        title: '状態',
+        note: '状態: {states}',
+        state: 'トークンの移動やアクションの状態を設定します。',
+        action: '--state の別名です。spellcast と mage-hand も使えます。',
+      },
+      menu: {
+        title: 'メニュー',
+        menu: '選択したトークンの A.D.A.M. コントロールデッキを開きます。',
+      },
+      config: {
+        title: '設定 (GM)',
+        show: '現在の設定を表示します。',
+        gridSize: 'グリッド 1 マスあたりのピクセル数 (初期値: 70)。',
+        moveDistance: '1 回の移動で進むマス数 (初期値: 1)。',
+        autoFace: '移動したときにトークンの向きを変えます (初期値: on)。',
+        humour: 'イースターエッグの返答 (初期値: on)。',
+        language: 'メッセージの言語 (例: fr、de、ja)。',
+        profileCreationMode:
+          'プロファイルを作成できる人: gm-only (初期値)、gm-approved、all-users。',
+        reset: 'すべての設定を初期値に戻します。',
+      },
+      profiles: {
+        title: 'アニメーショントークンのプロファイル',
+        note: 'プロファイルは、トークンの状態と向きを、ローラブルテーブルトークンの面に結び付けます。',
+        list: 'すべてのプロファイルを一覧表示します。',
+        show: '選択したトークンのプロファイルを表示します。',
+        create: '空のプロファイルを新しく作成します。',
+        editSide: '状態と向きごとに表示する面を選びます。',
+        rename: 'プロファイルの名前を変更します。',
+        delete: 'プロファイルを削除します。',
+        assign: '選択したトークンにプロファイルを割り当てます。',
+        remove: '選択したトークンからプロファイルを外します。',
+      },
+      drafts: {
+        title: 'GM の承認を受ける下書き',
+        draft: 'プロファイルの下書きを GM の確認に回します。',
+        draftSide: '下書きで、状態と向きごとに表示する面を選びます。',
+        review: '確認待ちの下書きを一覧表示します (GM のみ)。',
+        approve: '下書きを承認します (GM のみ)。',
+        reject: '下書きを却下します (GM のみ)。',
+      },
+      info: {
+        title: '情報',
+        version: 'バージョンを表示します。',
+        credits: 'クレジットを表示します。',
+        help: 'このヘルプを表示します。',
+        installMacro: 'ADAM-Menu マクロをインストールします (GM のみ)。',
+      },
+      simon: {
+        title: 'イースターエッグの別名',
+        move: '{command} --move と同じです。',
+        state: '{command} --state と同じです。',
+        face: '{command} --face と同じです。',
+        action: '{command} --action と同じです。',
+      },
+      journal: {
+        title: 'ジャーナルに置くコントロールパネル',
+        note: '自分のジャーナル項目にボタンを置くと、コントロールパネルを作れます。例:',
+        moveN: '北へ移動します。',
+        moveNw: '北西へ移動します。',
+        menu: 'コントロールデッキを開きます。',
       },
     },
   };
@@ -4695,17 +5870,17 @@ const ADAMMod = (() => {
       error: '오류',
       noTokenSelected: '선택된 토큰 없음',
       tokenError: '토큰 오류',
-      missingDirection: '방향 누락',
+      missingDirection: '방향 없음',
       invalidDirection: '잘못된 방향',
-      missingState: '상태 누락',
+      missingState: '상태 없음',
       invalidState: '잘못된 상태',
-      missingAction: '행동 누락',
+      missingAction: '행동 없음',
       invalidAction: '잘못된 행동',
-      accessDenied: '접근 거부',
+      accessDenied: '권한 없음',
       invalidValue: '잘못된 값',
       unknownCommand: '알 수 없는 명령어',
       moveError: '이동 오류',
-      macroExists: '매크로가 이미 있음',
+      macroExists: '이미 있는 매크로',
       macroInstalled: '매크로 설치됨',
       invalidUsage: '잘못된 사용법',
       profileAssigned: '프로필 할당됨',
@@ -4721,7 +5896,7 @@ const ADAMMod = (() => {
       adamsSettings: 'A.D.A.M. 설정',
       profiles: '설정된 프로필',
       tokenProfile: '토큰 프로필',
-      success: '성공',
+      success: '완료',
       langSet: '언어 설정됨',
       langInvalid: '잘못된 언어',
       profileCreated: '프로필 생성됨',
@@ -4730,47 +5905,48 @@ const ADAMMod = (() => {
       profileRenamed: '프로필 이름 변경됨',
       draftSubmitted: '초안 제출됨',
       draftApproved: '초안 승인됨',
-      draftRejected: '초안 거부됨',
-      pendingDrafts: '대기 중인 프로필 초안',
+      draftRejected: '초안 거절됨',
+      pendingDrafts: '승인 대기 중인 프로필 초안',
       profileCreationMode: '프로필 생성 모드',
-      draftNotification: '프로필 초안 대기 중',
+      draftNotification: '프로필 초안 승인 대기 중',
       welcome: 'A.D.A.M.에 오신 것을 환영합니다',
     },
     errors: {
       noTokenSelected: '선택된 토큰이 없습니다. 먼저 토큰을 선택한 다음 방향 버튼을 클릭하세요.',
       noTokenSelectedStill: '아직도 선택된 토큰이 없습니다.',
-      noTokenSelectedPersistent: '그 끈기에 감탄했습니다. 먼저 토큰을 선택하세요.',
+      noTokenSelectedPersistent: '그 끈기는 정말 대단하네요. 먼저 토큰을 선택하세요.',
       tokenNotFound: '선택한 토큰을 찾을 수 없습니다.',
       missingDirection:
         '방향을 지정하세요. 예: <code>!adam --move n</code><br><em>방향: n, ne, e, se, s, sw, w, nw</em>',
       invalidDirection:
-        '알 수 없는 방향: <strong>{value}</strong><br><br>유효한 값: n, ne, e, se, s, sw, w, nw (또는 north, northeast 같은 전체 이름)',
-      missingState: '상태를 지정하세요.<br>유효한 값: {states}',
-      invalidState: '알 수 없는 상태: <strong>{value}</strong><br><br>유효한 값: {states}',
+        '알 수 없는 방향: <strong>{value}</strong><br><br>사용할 수 있는 값: n, ne, e, se, s, sw, w, nw (또는 north, northeast 같은 전체 이름)',
+      missingState: '상태를 지정하세요.<br>사용할 수 있는 값: {states}',
+      invalidState: '알 수 없는 상태: <strong>{value}</strong><br><br>사용할 수 있는 값: {states}',
       missingAction: '행동을 지정하세요. 예: help, spellcast, rage, dash, sneak, idle, combat',
-      invalidAction: '알 수 없는 행동: <strong>{value}</strong><br><br>알려진 행동: {actions}',
-      accessDeniedConfig: '설정 변경은 GM만 할 수 있습니다.',
+      invalidAction:
+        '알 수 없는 행동: <strong>{value}</strong><br><br>사용할 수 있는 행동: {actions}',
+      accessDeniedConfig: '설정은 GM만 바꿀 수 있습니다.',
       accessDeniedProfileAssign: '프로필 할당은 GM만 할 수 있습니다.',
       accessDeniedProfileRemove: '프로필 해제는 GM만 할 수 있습니다.',
       accessDeniedMacro: '매크로 설치는 GM만 할 수 있습니다.',
       accessDeniedReset: '설정 초기화는 GM만 할 수 있습니다.',
       unknownCommand:
-        '알 수 없는 명령어입니다. 사용 가능한 명령어 목록은 <code>!adam --help</code>로 확인하세요.',
+        '알 수 없는 명령어입니다. 사용할 수 있는 명령어 목록은 <code>!adam --help</code>로 확인하세요.',
       moveFailed: '이동하지 못했습니다.',
       gridSizeInvalid: '그리드 크기는 10에서 1000 사이의 정수(픽셀)여야 합니다.',
       moveDistanceInvalid: '이동 거리는 1에서 20 사이의 정수(칸)여야 합니다.',
-      autoFaceInvalid: '자동 방향 전환 값은 on 또는 off여야 합니다.',
+      autoFaceInvalid: '이동 시 자동 방향 전환 값은 on 또는 off여야 합니다.',
       humourInvalid: '유머 값은 on 또는 off여야 합니다.',
-      langInvalid: '잘못된 로캘입니다. 지원되는 로캘: {locales}',
+      langInvalid: '지원하지 않는 언어입니다. 지원 언어: {locales}',
       profileUsage:
         '사용법: <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
       profileAssignUsage: '사용법: <code>!adam --profile assign &lt;profileId&gt;</code>',
       profileUnknown:
-        '<strong>{id}</strong> 프로필이 없습니다. 사용 가능한 프로필은 <code>!adam --profile list</code>로 확인하세요.',
+        '<strong>{id}</strong> 프로필이 없습니다. 사용할 수 있는 프로필은 <code>!adam --profile list</code>로 확인하세요.',
       profileUnknownSub:
-        '알 수 없는 프로필 하위 명령어: <strong>{sub}</strong><br><br>유효한 값: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
+        '알 수 없는 프로필 하위 명령어: <strong>{sub}</strong><br><br>사용할 수 있는 값: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
       profileIdInvalid:
-        '잘못된 프로필 ID: <strong>{id}</strong>. 영문자, 숫자, 하이픈, 밑줄만 사용할 수 있습니다(최대 50자).',
+        '잘못된 프로필 ID: <strong>{id}</strong>. 영문자, 숫자, 하이픈, 밑줄만 쓸 수 있습니다(최대 50자).',
       profileAlreadyExists:
         '<strong>{id}</strong> 프로필이 이미 있습니다. 수정하려면 <code>!adam --profile edit-side</code>를 사용하거나 먼저 삭제하세요.',
       profileNotFound: '<strong>{id}</strong> 프로필을 찾을 수 없습니다.',
@@ -4786,40 +5962,40 @@ const ADAMMod = (() => {
       profileDraftSideUsage:
         '사용법: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
       profileDraftNotFound:
-        '<strong>{id}</strong>에 대해 대기 중인 초안이 없습니다. <code>!adam --profile draft</code>로 제출하세요.',
+        '<strong>{id}</strong>의 승인 대기 중인 초안이 없습니다. <code>!adam --profile draft</code>로 제출하세요.',
       profileGmOnly: '프로필 생성은 GM만 할 수 있습니다.',
       profileEditGmOnly: '이 프로필은 GM만 수정할 수 있습니다.',
       profileDeleteGmOnly: '이 프로필은 GM만 삭제할 수 있습니다.',
       profileGlobalReadOnly:
-        '<strong>{id}</strong> 프로필은 전역 프로필이므로 GM만 수정할 수 있습니다.',
-      profileNotOwned: '<strong>{id}</strong> 프로필의 소유자가 아니므로 수정할 수 없습니다.',
+        '<strong>{id}</strong> 프로필은 공용 프로필이므로 GM만 수정할 수 있습니다.',
+      profileNotOwned: '<strong>{id}</strong> 프로필은 내 프로필이 아니므로 수정할 수 없습니다.',
       profileModeRequiresDraft:
         '이 게임에서는 프로필을 만들려면 GM의 승인이 필요합니다. <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>로 초안을 제출하세요.',
       profileAssignNoControl: '개인 프로필은 내가 조종하는 토큰에만 할당할 수 있습니다.',
       profileAssignNotOwned:
         '내 프로필은 내가 조종하는 토큰에만 할당할 수 있습니다. <strong>{id}</strong> 프로필은 다른 플레이어의 것입니다.',
       profileCreationModeInvalid:
-        '잘못된 프로필 생성 모드입니다. 유효한 값: gm-only, gm-approved, all-users',
-      profileReviewGmOnly: '대기 중인 초안은 GM만 검토할 수 있습니다.',
+        '잘못된 프로필 생성 모드입니다. 사용할 수 있는 값: gm-only, gm-approved, all-users',
+      profileReviewGmOnly: '승인 대기 중인 초안은 GM만 검토할 수 있습니다.',
       profileApproveGmOnly: '프로필 초안은 GM만 승인할 수 있습니다.',
-      profileRejectGmOnly: '프로필 초안은 GM만 거부할 수 있습니다.',
+      profileRejectGmOnly: '프로필 초안은 GM만 거절할 수 있습니다.',
       invalidAnimSet: '애니메이션 세트는 north 또는 south여야 합니다.',
-      invalidSideNumber: '면 번호는 양의 정수(1 이상)여야 합니다.',
-      noDrafts: '대기 중인 프로필 초안이 없습니다.',
+      invalidSideNumber: '면 번호는 1 이상의 정수여야 합니다.',
+      noDrafts: '승인 대기 중인 프로필 초안이 없습니다.',
       profileDraftConflict:
-        '<strong>{id}</strong>에 대해 대기 중인 초안이 이미 있으며, 다른 플레이어의 것입니다.',
+        '<strong>{id}</strong>의 승인 대기 중인 초안이 이미 있으며, 다른 플레이어의 것입니다.',
       profileDraftNotGmApproved:
-        '초안 제출은 프로필 생성 모드가 <code>gm-approved</code>일 때만 사용할 수 있습니다.',
+        '초안은 프로필 생성 모드가 <code>gm-approved</code>일 때만 제출할 수 있습니다.',
       profileApproveConflict:
-        '<strong>{id}</strong>라는 이름의 활성 프로필이 이미 있습니다. 이 초안을 승인하기 전에 먼저 삭제하세요.',
-      macroExists: "'<strong>{name}</strong>'라는 이름의 매크로가 이미 있습니다.",
-      showReadyMessageInvalid: '준비 메시지 표시 값은 on 또는 off여야 합니다.',
+        '<strong>{id}</strong>(이)라는 이름의 활성 프로필이 이미 있습니다. 이 초안을 승인하기 전에 먼저 삭제하세요.',
+      macroExists: "'<strong>{name}</strong>'(이)라는 이름의 매크로가 이미 있습니다.",
+      showReadyMessageInvalid: '불러올 때 준비 메시지 표시 값은 on 또는 off여야 합니다.',
       simonUnknown:
         'Simon은 이걸 할 줄 모릅니다: <em>{command}</em><br><br>이렇게 해 보세요: <code>!simon says move n</code>',
     },
     confirm: {
       facing: '<strong>{token}</strong>이(가) 이제 <strong>{direction}</strong> 방향을 바라봅니다.',
-      stateSet: '<strong>{token}</strong>의 상태를 <strong>{state}</strong>(으)로 설정했습니다.',
+      stateSet: '<strong>{token}</strong>의 상태를 <strong>{state}</strong>(으)로 바꿨습니다.',
       actionSet:
         '<strong>{token}</strong> 행동: <strong>{action}</strong> → 상태: <strong>{state}</strong>.',
       profileAssigned: '<strong>{id}</strong> 프로필을 <strong>{token}</strong>에 할당했습니다.',
@@ -4829,12 +6005,13 @@ const ADAMMod = (() => {
       profileRenamed:
         '<strong>{id}</strong> 프로필의 이름을 <strong>{name}</strong>(으)로 바꿨습니다.',
       profileDeleted: '<strong>{id}</strong> 프로필을 삭제했습니다.',
-      profileDraftSubmitted: '<strong>{id}</strong> 프로필 초안을 GM 승인을 위해 제출했습니다.',
+      profileDraftSubmitted:
+        '<strong>{id}</strong> 프로필 초안을 제출했습니다. GM의 승인을 기다립니다.',
       profileDraftApproved:
-        '<strong>{id}</strong> 프로필 초안이 승인되어 활성 프로필에 추가되었습니다.',
-      profileDraftRejected: '<strong>{id}</strong> 프로필 초안이 거부되었습니다.',
+        '<strong>{id}</strong> 프로필 초안을 승인해 활성 프로필에 추가했습니다.',
+      profileDraftRejected: '<strong>{id}</strong> 프로필 초안을 거절했습니다.',
       macroInstalled:
-        "전역 매크로 '<strong>{name}</strong>'을(를) 만들었습니다. 모든 플레이어가 볼 수 있습니다.",
+        "공용 매크로 '<strong>{name}</strong>'을(를) 만들었습니다. 모든 플레이어가 볼 수 있습니다.",
       configUpdated: '설정을 업데이트했습니다.',
       settingsReset: '<strong>설정을 기본값으로 초기화했습니다.</strong>',
       langSet: '언어를 {locale}(으)로 설정했습니다.',
@@ -4843,18 +6020,18 @@ const ADAMMod = (() => {
       gridSize: '그리드 크기',
       gridSizeDesc: '한 칸당 {size}px',
       moveDistance: '이동 거리',
-      moveDistanceDesc: '{squares}칸 — 이동당 {pixels}px',
+      moveDistanceDesc: '{squares}칸 — 한 번 이동할 때 {pixels}px',
       autoFace: '이동 시 자동 방향 전환',
       humour: '유머 (이스터 에그)',
       language: '언어',
       profileCreationMode: '프로필 생성 모드',
-      on: '켜기',
-      off: '끄기',
+      on: '켜짐',
+      off: '꺼짐',
       showReadyMessage: {
         label: '불러올 때 준비 메시지 표시',
         desc: 'API 샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 짧은 카드를 GM에게 귓속말로 보냅니다.',
       },
-      moreInHelp: '모든 명령어와 설정은 도움말 핸드아웃에 있습니다.',
+      moreInHelp: '모든 명령어와 설정은 도움말 핸드아웃에 나와 있습니다.',
     },
     profiles: {
       none: '설정된 애니메이션 토큰 프로필이 없습니다.',
@@ -4867,7 +6044,7 @@ const ADAMMod = (() => {
       owner: '소유자',
       submittedBy: '제출자',
       approveHint:
-        '승인하려면 !adam --profile approve &lt;id&gt;, 거부하려면 reject &lt;id&gt;를 사용하세요.',
+        '승인하려면 !adam --profile approve &lt;id&gt;, 거절하려면 reject &lt;id&gt;를 사용하세요.',
     },
     menu: {
       title: 'A.D.A.M. 컨트롤 데크',
@@ -4892,11 +6069,11 @@ const ADAMMod = (() => {
       },
     },
     info: {
-      subtitle: '방향과 이동 애니메이션',
+      subtitle: 'Animated Direction And Movement',
       versionLabel: '버전',
       updatedLabel: '업데이트',
       creditsBody:
-        'A.D.A.M.<br>Animated Direction And Movement<br><br>SIMON 기반.<br>절대 Simon이라는 이름이 아닙니다.',
+        'A.D.A.M.<br>Animated Direction And Movement<br><br>SIMON으로 움직입니다.<br>절대 Simon이라는 이름이 아닙니다.',
       ready: '모드 준비 완료',
     },
     buttons: {
@@ -4908,18 +6085,18 @@ const ADAMMod = (() => {
       helpHandout: '도움말 핸드아웃 열기',
     },
     ready: {
-      body: '<strong>A.D.A.M. {version}</strong> 준비 완료.',
+      body: '<strong>A.D.A.M. {version}</strong>이(가) 준비되었습니다.',
       hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
     },
     welcome: {
-      body: '<strong>A.D.A.M. {version}</strong> 준비 완료. 토큰을 선택하고 메뉴를 열어 이동, 방향 전환, 애니메이션을 하거나, 플레이어를 위해 ADAM-Menu 매크로를 설치하세요.',
+      body: '<strong>A.D.A.M. {version}</strong>이(가) 준비되었습니다. 토큰을 선택하고 메뉴를 열어 이동, 방향 전환, 애니메이션을 하거나, 플레이어를 위해 ADAM-Menu 매크로를 설치하세요.',
     },
     handout: {
       intro:
         'A.D.A.M.은 채팅 명령어, 컨트롤 데크 메뉴, 또는 직접 만든 저널 항목의 버튼으로 토큰을 이동하고, 돌리고, 애니메이션합니다.',
       commands: {
         heading: '명령어',
-        note: '명령어와 설명은 모든 언어에서 영어로 표시됩니다.',
+        note: '명령어는 표시된 그대로 입력하세요. 명령어의 단어는 어느 언어에서나 영어 그대로입니다.',
         colCommand: '명령어',
         colDescription: '기능',
       },
@@ -4936,7 +6113,84 @@ const ADAMMod = (() => {
         switch: '코드를 클릭하면 그 언어로 바뀝니다.',
         colCode: '코드',
         colName: '언어',
-        colNative: '고유 이름',
+        colNative: '현지어 이름',
+      },
+    },
+    names: {
+      token: '토큰',
+      unknownToken: '알 수 없는 토큰',
+    },
+    reference: {
+      movement: {
+        title: '이동',
+        note: '방향: {directions} (또는 north, northeast 같은 전체 이름)',
+        move: '선택한 토큰을 한 번 이동합니다.',
+      },
+      facing: {
+        title: '방향',
+        face: '토큰을 움직이지 않고 방향만 돌립니다.',
+      },
+      state: {
+        title: '상태',
+        note: '상태: {states}',
+        state: '토큰의 이동 상태나 행동 상태를 설정합니다.',
+        action: '--state의 다른 이름입니다. spellcast와 mage-hand도 쓸 수 있습니다.',
+      },
+      menu: {
+        title: '메뉴',
+        menu: '선택한 토큰의 A.D.A.M. 컨트롤 데크를 엽니다.',
+      },
+      config: {
+        title: '설정 (GM)',
+        show: '현재 설정을 보여 줍니다.',
+        gridSize: '그리드 한 칸의 픽셀 수(기본값: 70).',
+        moveDistance: '한 번 이동할 때의 칸 수(기본값: 1).',
+        autoFace: '토큰이 이동할 때 방향을 돌립니다(기본값: on).',
+        humour: '이스터 에그 답변(기본값: on).',
+        language: '메시지 언어(예: fr, de, ja).',
+        profileCreationMode: '프로필을 만들 수 있는 사람: gm-only(기본값), gm-approved, all-users.',
+        reset: '모든 설정을 기본값으로 되돌립니다.',
+      },
+      profiles: {
+        title: '애니메이션 토큰 프로필',
+        note: '프로필은 토큰의 상태와 방향을 롤러블 테이블 토큰의 면에 연결합니다.',
+        list: '모든 프로필을 나열합니다.',
+        show: '선택한 토큰의 프로필을 보여 줍니다.',
+        create: '빈 프로필을 새로 만듭니다.',
+        editSide: '상태와 방향마다 보여 줄 면을 고릅니다.',
+        rename: '프로필 이름을 바꿉니다.',
+        delete: '프로필을 삭제합니다.',
+        assign: '선택한 토큰에 프로필을 할당합니다.',
+        remove: '선택한 토큰에서 프로필을 해제합니다.',
+      },
+      drafts: {
+        title: 'GM 승인용 초안',
+        draft: '프로필 초안을 GM에게 보내 검토를 받습니다.',
+        draftSide: '초안에서 상태와 방향마다 보여 줄 면을 고릅니다.',
+        review: '검토를 기다리는 초안을 나열합니다(GM 전용).',
+        approve: '초안을 승인합니다(GM 전용).',
+        reject: '초안을 거절합니다(GM 전용).',
+      },
+      info: {
+        title: '정보',
+        version: '버전을 보여 줍니다.',
+        credits: '크레딧을 보여 줍니다.',
+        help: '이 도움말을 보여 줍니다.',
+        installMacro: 'ADAM-Menu 매크로를 설치합니다(GM 전용).',
+      },
+      simon: {
+        title: '이스터 에그 별칭',
+        move: '{command} --move와 같습니다.',
+        state: '{command} --state와 같습니다.',
+        face: '{command} --face와 같습니다.',
+        action: '{command} --action과 같습니다.',
+      },
+      journal: {
+        title: '저널의 컨트롤 패널',
+        note: '직접 만든 저널 항목에 버튼을 넣으면 컨트롤 패널을 만들 수 있습니다. 예:',
+        moveN: '북쪽으로 이동합니다.',
+        moveNw: '북서쪽으로 이동합니다.',
+        menu: '컨트롤 데크를 엽니다.',
       },
     },
   };
@@ -4972,7 +6226,7 @@ const ADAMMod = (() => {
       adamsSettings: 'A.D.A.M. – Ustawienia',
       profiles: 'Skonfigurowane profile',
       tokenProfile: 'Profil tokena',
-      success: 'Sukces',
+      success: 'Gotowe',
       langSet: 'Ustawiono język',
       langInvalid: 'Nieprawidłowy język',
       profileCreated: 'Profil utworzony',
@@ -5067,7 +6321,7 @@ const ADAMMod = (() => {
       profileApproveConflict:
         'Aktywny profil o nazwie <strong>{id}</strong> już istnieje. Usuń go przed zatwierdzeniem tego szkicu.',
       macroExists: 'Makro o nazwie „<strong>{name}</strong>” już istnieje.',
-      showReadyMessageInvalid: 'Wartość pokazywania komunikatu gotowości musi wynosić: on lub off.',
+      showReadyMessageInvalid: 'Wartość komunikatu gotowości musi wynosić: on lub off.',
       simonUnknown:
         'Simon nie wie, jak to zrobić: <em>{command}</em><br><br>Spróbuj: <code>!simon says move n</code>',
     },
@@ -5135,22 +6389,22 @@ const ADAMMod = (() => {
       help: 'Pomoc',
       config: 'Ustawienia',
       states: {
-        idle: 'Bezczynność',
+        idle: 'Spoczynek',
         combat: 'Walka',
         walk: 'Chód',
         dash: 'Sprint',
         sneak: 'Skradanie',
         rage: 'Szał',
-        spellcasting: 'Rzucanie czarów',
+        spellcasting: 'Rzucanie czaru',
         help: 'Pomoc',
       },
     },
     info: {
-      subtitle: 'Animowany kierunek i ruch',
+      subtitle: 'Animated Direction And Movement',
       versionLabel: 'Wersja',
-      updatedLabel: 'Aktualizacja',
+      updatedLabel: 'Zaktualizowano',
       creditsBody:
-        'A.D.A.M.<br>Animated Direction And Movement<br><br>Napędzany przez SIMON.<br>Zdecydowanie nie nazywa się Simon.',
+        'A.D.A.M.<br>Animated Direction And Movement<br><br>Napędza go SIMON.<br>I na pewno nie nazywa się Simon.',
       ready: 'MOD GOTOWY',
     },
     buttons: {
@@ -5173,7 +6427,7 @@ const ADAMMod = (() => {
         'A.D.A.M. przesuwa, obraca i animuje tokeny za pomocą poleceń czatu, menu panelu sterowania lub przycisków w twoich własnych wpisach dziennika.',
       commands: {
         heading: 'Polecenia',
-        note: 'Polecenia i ich opisy są w każdym języku po angielsku.',
+        note: 'Wpisuj polecenia dokładnie tak, jak są podane: ich słowa w każdym języku pozostają po angielsku.',
         colCommand: 'Polecenie',
         colDescription: 'Działanie',
       },
@@ -5187,10 +6441,88 @@ const ADAMMod = (() => {
       languages: {
         heading: 'Języki',
         body: 'Wybierz język poleceniem !adam --config language <code>.',
-        switch: 'Kliknij kod, aby przełączyć na ten język.',
+        switch: 'Kliknij kod, aby przełączyć się na ten język.',
         colCode: 'Kod',
         colName: 'Język',
         colNative: 'Nazwa rodzima',
+      },
+    },
+    names: {
+      token: 'Token',
+      unknownToken: 'Nieznany token',
+    },
+    reference: {
+      movement: {
+        title: 'Ruch',
+        note: 'Kierunki: {directions} (lub pełne nazwy: north, northeast itd.)',
+        move: 'Przesuwa wybrany token o jeden krok.',
+      },
+      facing: {
+        title: 'Kierunek',
+        face: 'Obraca token bez przesuwania go.',
+      },
+      state: {
+        title: 'Stan',
+        note: 'Stany: {states}',
+        state: 'Ustawia stan ruchu lub akcji tokena.',
+        action: 'Inna nazwa --state. Przyjmuje też spellcast i mage-hand.',
+      },
+      menu: {
+        title: 'Menu',
+        menu: 'Otwiera panel sterowania A.D.A.M. dla wybranego tokena.',
+      },
+      config: {
+        title: 'Ustawienia (MG)',
+        show: 'Pokazuje bieżące ustawienia.',
+        gridSize: 'Liczba pikseli na pole siatki (domyślnie: 70).',
+        moveDistance: 'Liczba pól na jeden ruch (domyślnie: 1).',
+        autoFace: 'Obraca token, gdy się porusza (domyślnie: on).',
+        humour: 'Żartobliwe odpowiedzi – easter eggi (domyślnie: on).',
+        language: 'Język komunikatów (np. fr, de, ja).',
+        profileCreationMode:
+          'Kto może tworzyć profile: gm-only (domyślnie), gm-approved lub all-users.',
+        reset: 'Przywraca wszystkie ustawienia domyślne.',
+      },
+      profiles: {
+        title: 'Profile animowanych tokenów',
+        note: 'Profil łączy stan i kierunek tokena ze stronami tokena z tabeli losowej.',
+        list: 'Wyświetla wszystkie profile.',
+        show: 'Pokazuje profil wybranego tokena.',
+        create: 'Tworzy nowy, pusty profil.',
+        editSide: 'Wybiera stronę pokazywaną dla danego stanu i kierunku.',
+        rename: 'Zmienia nazwę profilu.',
+        delete: 'Usuwa profil.',
+        assign: 'Przypisuje profil do wybranego tokena.',
+        remove: 'Odłącza profil od wybranego tokena.',
+      },
+      drafts: {
+        title: 'Szkice do zatwierdzenia przez MG',
+        draft: 'Przesyła szkic profilu do przejrzenia przez MG.',
+        draftSide: 'Wybiera w szkicu stronę pokazywaną dla danego stanu i kierunku.',
+        review: 'Wyświetla szkice czekające na przejrzenie (tylko MG).',
+        approve: 'Zatwierdza szkic (tylko MG).',
+        reject: 'Odrzuca szkic (tylko MG).',
+      },
+      info: {
+        title: 'Informacje',
+        version: 'Pokazuje wersję.',
+        credits: 'Pokazuje twórców.',
+        help: 'Pokazuje tę pomoc.',
+        installMacro: 'Instaluje makro ADAM-Menu (tylko MG).',
+      },
+      simon: {
+        title: 'Żartobliwy alias',
+        move: 'To samo co {command} --move.',
+        state: 'To samo co {command} --state.',
+        face: 'To samo co {command} --face.',
+        action: 'To samo co {command} --action.',
+      },
+      journal: {
+        title: 'Panele sterowania w dzienniku',
+        note: 'Umieść przyciski we własnych wpisach dziennika, aby zrobić z nich panele sterowania. Na przykład:',
+        moveN: 'Ruch na północ.',
+        moveNw: 'Ruch na północny zachód.',
+        menu: 'Otwiera panel sterowania.',
       },
     },
   };
@@ -5200,11 +6532,11 @@ const ADAMMod = (() => {
       error: 'Erro',
       noTokenSelected: 'Nenhum token selecionado',
       tokenError: 'Erro de token',
-      missingDirection: 'Direção em falta',
+      missingDirection: 'Falta a direção',
       invalidDirection: 'Direção inválida',
-      missingState: 'Estado em falta',
+      missingState: 'Falta o estado',
       invalidState: 'Estado inválido',
-      missingAction: 'Ação em falta',
+      missingAction: 'Falta a ação',
       invalidAction: 'Ação inválida',
       accessDenied: 'Acesso negado',
       invalidValue: 'Valor inválido',
@@ -5212,7 +6544,7 @@ const ADAMMod = (() => {
       moveError: 'Erro de movimento',
       macroExists: 'A macro já existe',
       macroInstalled: 'Macro instalada',
-      invalidUsage: 'Utilização inválida',
+      invalidUsage: 'Sintaxe incorreta',
       profileAssigned: 'Perfil atribuído',
       profileRemoved: 'Perfil retirado',
       unknownProfile: 'Perfil desconhecido',
@@ -5226,8 +6558,8 @@ const ADAMMod = (() => {
       adamsSettings: 'A.D.A.M. – Definições',
       profiles: 'Perfis configurados',
       tokenProfile: 'Perfil do token',
-      success: 'Sucesso',
-      langSet: 'Idioma definido',
+      success: 'Feito',
+      langSet: 'Idioma alterado',
       langInvalid: 'Idioma inválido',
       profileCreated: 'Perfil criado',
       profileUpdated: 'Perfil atualizado',
@@ -5237,145 +6569,146 @@ const ADAMMod = (() => {
       draftApproved: 'Rascunho aprovado',
       draftRejected: 'Rascunho rejeitado',
       pendingDrafts: 'Rascunhos de perfil pendentes',
-      profileCreationMode: 'Modo de criação de perfis',
+      profileCreationMode: 'Criação de perfis',
       draftNotification: 'Rascunho de perfil pendente',
       welcome: 'Bem-vindo ao A.D.A.M.',
     },
     errors: {
       noTokenSelected:
-        'Nenhum token selecionado. Selecione primeiro um token e depois clique num botão de direção.',
+        'Nenhum token selecionado. Selecione primeiro um token e depois clique numa direção.',
       noTokenSelectedStill: 'Continua sem nenhum token selecionado.',
       noTokenSelectedPersistent: 'Admiro a sua persistência. Selecione primeiro um token.',
       tokenNotFound: 'Não foi possível encontrar o token selecionado.',
       missingDirection:
         'Indique uma direção. Exemplo: <code>!adam --move n</code><br><em>Direções: n, ne, e, se, s, sw, w, nw</em>',
       invalidDirection:
-        'Direção desconhecida: <strong>{value}</strong><br><br>Válidas: n, ne, e, se, s, sw, w, nw (ou nomes completos como north, northeast)',
-      missingState: 'Indique um estado.<br>Válidos: {states}',
-      invalidState: 'Estado desconhecido: <strong>{value}</strong><br><br>Válidos: {states}',
+        'Direção desconhecida: <strong>{value}</strong><br><br>Valores possíveis: n, ne, e, se, s, sw, w, nw (ou o nome completo, como north, northeast)',
+      missingState: 'Indique um estado.<br>Valores possíveis: {states}',
+      invalidState:
+        'Estado desconhecido: <strong>{value}</strong><br><br>Valores possíveis: {states}',
       missingAction: 'Indique uma ação. Exemplos: help, spellcast, rage, dash, sneak, idle, combat',
       invalidAction:
         'Ação desconhecida: <strong>{value}</strong><br><br>Ações conhecidas: {actions}',
-      accessDeniedConfig: 'Só o GM pode alterar as definições.',
-      accessDeniedProfileAssign: 'Só o GM pode atribuir perfis.',
-      accessDeniedProfileRemove: 'Só o GM pode retirar perfis.',
-      accessDeniedMacro: 'Só o GM pode instalar macros.',
-      accessDeniedReset: 'Só o GM pode repor as definições.',
+      accessDeniedConfig: 'Só o Mestre pode alterar as definições.',
+      accessDeniedProfileAssign: 'Só o Mestre pode atribuir perfis.',
+      accessDeniedProfileRemove: 'Só o Mestre pode retirar perfis.',
+      accessDeniedMacro: 'Só o Mestre pode instalar a macro.',
+      accessDeniedReset: 'Só o Mestre pode repor as definições.',
       unknownCommand:
-        'Comando desconhecido. Experimente <code>!adam --help</code> para ver a lista de comandos disponíveis.',
-      moveFailed: 'O movimento falhou.',
+        'Comando desconhecido. Escreva <code>!adam --help</code> para ver a lista de comandos.',
+      moveFailed: 'Não foi possível mover.',
       gridSizeInvalid: 'O tamanho da grelha tem de ser um número inteiro entre 10 e 1000 (píxeis).',
       moveDistanceInvalid:
         'A distância de movimento tem de ser um número inteiro entre 1 e 20 (quadrados).',
-      autoFaceInvalid: 'O valor de orientação automática tem de ser: on ou off.',
-      humourInvalid: 'O valor de humor tem de ser: on ou off.',
-      langInvalid: 'Código de idioma inválido. Suportados: {locales}',
+      autoFaceInvalid: 'A orientação automática só aceita on ou off.',
+      humourInvalid: 'O humor só aceita on ou off.',
+      langInvalid: 'Idioma inválido. Idiomas disponíveis: {locales}',
       profileUsage:
-        'Utilização: <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
-      profileAssignUsage: 'Utilização: <code>!adam --profile assign &lt;profileId&gt;</code>',
+        'Sintaxe: <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
+      profileAssignUsage: 'Sintaxe: <code>!adam --profile assign &lt;profileId&gt;</code>',
       profileUnknown:
-        'O perfil <strong>{id}</strong> não existe. Utilize <code>!adam --profile list</code> para ver os perfis disponíveis.',
+        'O perfil <strong>{id}</strong> não existe. Escreva <code>!adam --profile list</code> para ver os perfis disponíveis.',
       profileUnknownSub:
-        'Subcomando de perfil desconhecido: <strong>{sub}</strong><br><br>Válidos: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
+        'Subcomando de perfil desconhecido: <strong>{sub}</strong><br><br>Valores possíveis: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
       profileIdInvalid:
         'ID de perfil inválido: <strong>{id}</strong>. Utilize apenas letras, números, hífenes e sublinhados (máximo de 50 caracteres).',
       profileAlreadyExists:
-        'O perfil <strong>{id}</strong> já existe. Utilize <code>!adam --profile edit-side</code> para o modificar ou elimine-o primeiro.',
+        'O perfil <strong>{id}</strong> já existe. Altere-o com <code>!adam --profile edit-side</code> ou elimine-o primeiro.',
       profileNotFound: 'Perfil <strong>{id}</strong> não encontrado.',
       profileCreateUsage:
-        'Utilização: <code>!adam --profile create &lt;profileId&gt; &lt;displayName&gt;</code>',
+        'Sintaxe: <code>!adam --profile create &lt;profileId&gt; &lt;displayName&gt;</code>',
       profileEditSideUsage:
-        'Utilização: <code>!adam --profile edit-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
+        'Sintaxe: <code>!adam --profile edit-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
       profileRenameUsage:
-        'Utilização: <code>!adam --profile rename &lt;profileId&gt; &lt;displayName&gt;</code>',
-      profileDeleteUsage: 'Utilização: <code>!adam --profile delete &lt;profileId&gt;</code>',
+        'Sintaxe: <code>!adam --profile rename &lt;profileId&gt; &lt;displayName&gt;</code>',
+      profileDeleteUsage: 'Sintaxe: <code>!adam --profile delete &lt;profileId&gt;</code>',
       profileDraftUsage:
-        'Utilização: <code>!adam --profile draft &lt;profileId&gt; &lt;displayName&gt;</code>',
+        'Sintaxe: <code>!adam --profile draft &lt;profileId&gt; &lt;displayName&gt;</code>',
       profileDraftSideUsage:
-        'Utilização: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
+        'Sintaxe: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
       profileDraftNotFound:
-        'Não foi encontrado nenhum rascunho pendente para <strong>{id}</strong>. Envie um com <code>!adam --profile draft</code>.',
-      profileGmOnly: 'Só o GM pode criar perfis.',
-      profileEditGmOnly: 'Só o GM pode modificar este perfil.',
-      profileDeleteGmOnly: 'Só o GM pode eliminar este perfil.',
+        'Não há nenhum rascunho pendente para <strong>{id}</strong>. Envie um com <code>!adam --profile draft</code>.',
+      profileGmOnly: 'Só o Mestre pode criar perfis.',
+      profileEditGmOnly: 'Só o Mestre pode alterar este perfil.',
+      profileDeleteGmOnly: 'Só o Mestre pode eliminar este perfil.',
       profileGlobalReadOnly:
-        'O perfil <strong>{id}</strong> é um perfil global e só pode ser modificado pelo GM.',
-      profileNotOwned: 'Não é o dono do perfil <strong>{id}</strong> e não o pode modificar.',
+        'O perfil <strong>{id}</strong> é um perfil global e só o Mestre o pode alterar.',
+      profileNotOwned: 'O perfil <strong>{id}</strong> não é seu, por isso não o pode alterar.',
       profileModeRequiresDraft:
-        'Neste jogo, a criação de perfis requer a aprovação do GM. Utilize <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> para enviar um rascunho.',
-      profileAssignNoControl: 'Só pode atribuir perfis pessoais a tokens que controla.',
+        'Neste jogo, os perfis novos precisam da aprovação do Mestre. Envie um rascunho com <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
+      profileAssignNoControl: 'Só pode atribuir perfis pessoais aos tokens que controla.',
       profileAssignNotOwned:
-        'Só pode atribuir os seus próprios perfis a tokens que controla. O perfil <strong>{id}</strong> pertence a outro jogador.',
+        'Só pode atribuir os seus próprios perfis, e só aos tokens que controla. O perfil <strong>{id}</strong> pertence a outro jogador.',
       profileCreationModeInvalid:
-        'Modo de criação de perfis inválido. Válidos: gm-only, gm-approved, all-users.',
-      profileReviewGmOnly: 'Só o GM pode rever rascunhos pendentes.',
-      profileApproveGmOnly: 'Só o GM pode aprovar rascunhos de perfil.',
-      profileRejectGmOnly: 'Só o GM pode rejeitar rascunhos de perfil.',
-      invalidAnimSet: 'O conjunto de animação tem de ser: north ou south.',
-      invalidSideNumber: 'O número do lado tem de ser um número inteiro positivo (1 ou superior).',
+        'Modo de criação de perfis inválido. Valores possíveis: gm-only, gm-approved, all-users.',
+      profileReviewGmOnly: 'Só o Mestre pode rever os rascunhos pendentes.',
+      profileApproveGmOnly: 'Só o Mestre pode aprovar rascunhos de perfil.',
+      profileRejectGmOnly: 'Só o Mestre pode rejeitar rascunhos de perfil.',
+      invalidAnimSet: 'O conjunto de animação tem de ser north ou south.',
+      invalidSideNumber: 'O número da face tem de ser um número inteiro positivo (1 ou mais).',
       noDrafts: 'Não há rascunhos de perfil pendentes.',
       profileDraftConflict:
         'Já existe um rascunho pendente para <strong>{id}</strong> e pertence a outro jogador.',
       profileDraftNotGmApproved:
-        'O envio de rascunhos só está disponível quando o modo de criação de perfis é <code>gm-approved</code>.',
+        'Só é possível enviar rascunhos quando o modo de criação de perfis é <code>gm-approved</code>.',
       profileApproveConflict:
         'Já existe um perfil ativo chamado <strong>{id}</strong>. Elimine-o antes de aprovar este rascunho.',
-      macroExists: "Já existe uma macro chamada '<strong>{name}</strong>'.",
-      showReadyMessageInvalid: 'O valor de mostrar a mensagem de pronto tem de ser: on ou off.',
+      macroExists: 'Já existe uma macro chamada «<strong>{name}</strong>».',
+      showReadyMessageInvalid: 'A mensagem de pronto só aceita on ou off.',
       simonUnknown:
         'O Simon não sabe fazer isto: <em>{command}</em><br><br>Experimente: <code>!simon says move n</code>',
     },
     confirm: {
       facing: '<strong>{token}</strong> está agora virado para <strong>{direction}</strong>.',
-      stateSet: 'Estado de <strong>{token}</strong> definido como <strong>{state}</strong>.',
+      stateSet: 'Estado de <strong>{token}</strong>: <strong>{state}</strong>.',
       actionSet:
         '<strong>{token}</strong> – ação: <strong>{action}</strong> → estado: <strong>{state}</strong>.',
       profileAssigned: 'Perfil <strong>{id}</strong> atribuído a <strong>{token}</strong>.',
       profileRemoved: 'Perfil retirado de <strong>{token}</strong>.',
       profileCreated: 'Perfil <strong>{id}</strong> criado.',
-      profileSideSet: 'Perfil <strong>{id}</strong>: {state}/{animSet} → lado {number}.',
+      profileSideSet: 'Perfil <strong>{id}</strong>: {state}/{animSet} → face {number}.',
       profileRenamed: 'Perfil <strong>{id}</strong> renomeado para <strong>{name}</strong>.',
       profileDeleted: 'Perfil <strong>{id}</strong> eliminado.',
       profileDraftSubmitted:
-        'Rascunho do perfil <strong>{id}</strong> enviado para aprovação do GM.',
+        'Rascunho do perfil <strong>{id}</strong> enviado ao Mestre para aprovação.',
       profileDraftApproved:
         'Rascunho de perfil <strong>{id}</strong> aprovado e adicionado aos perfis ativos.',
-      profileDraftRejected: 'O rascunho de perfil <strong>{id}</strong> foi rejeitado.',
+      profileDraftRejected: 'O rascunho do perfil <strong>{id}</strong> foi rejeitado.',
       macroInstalled:
-        "A macro global '<strong>{name}</strong>' foi criada e está visível para todos os jogadores.",
-      configUpdated: 'Definições atualizadas.',
-      settingsReset: '<strong>As definições foram repostas para os valores de fábrica.</strong>',
-      langSet: 'Idioma definido como {locale}.',
+        'A macro global «<strong>{name}</strong>» foi criada e está visível para todos os jogadores.',
+      configUpdated: 'Definições guardadas.',
+      settingsReset: '<strong>Todas as definições voltaram aos valores predefinidos.</strong>',
+      langSet: 'Idioma alterado para {locale}.',
     },
     settings: {
       gridSize: 'Tamanho da grelha',
-      gridSizeDesc: '{size}px por quadrado',
+      gridSizeDesc: '{size} px por quadrado',
       moveDistance: 'Distância de movimento',
-      moveDistanceDesc: '{squares} quadrado(s) — {pixels}px por movimento',
+      moveDistanceDesc: '{squares} quadrado(s) — {pixels} px por movimento',
       autoFace: 'Orientação automática ao mover',
       humour: 'Humor (easter eggs)',
       language: 'Idioma',
-      profileCreationMode: 'Modo de criação de perfis',
+      profileCreationMode: 'Criação de perfis',
       on: 'Ligado',
       off: 'Desligado',
       showReadyMessage: {
         label: 'Mostrar a mensagem de pronto ao carregar',
-        desc: 'Sussurra ao GM um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+        desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
       },
-      moreInHelp: 'O folheto de Ajuda lista todos os comandos e definições.',
+      moreInHelp: 'O folheto de ajuda lista todos os comandos e definições.',
     },
     profiles: {
       none: 'Não há perfis de token animado configurados.',
       noProfile: 'O token selecionado não tem nenhum perfil atribuído.',
       id: 'ID do perfil',
-      displayName: 'Nome a mostrar',
-      mappedStates: 'Estados mapeados',
+      displayName: 'Nome visível',
+      mappedStates: 'Estados associados',
       noneValue: '(nenhum)',
       personal: 'pessoal',
       owner: 'Dono',
       submittedBy: 'enviado por',
       approveHint:
-        'Utilize !adam --profile approve &lt;id&gt; para aprovar ou reject &lt;id&gt; para rejeitar.',
+        'Escreva !adam --profile approve &lt;id&gt; para aprovar ou reject &lt;id&gt; para rejeitar.',
     },
     menu: {
       title: 'A.D.A.M. – Painel de controlo',
@@ -5392,19 +6725,19 @@ const ADAMMod = (() => {
         idle: 'Parado',
         combat: 'Combate',
         walk: 'Andar',
-        dash: 'Corrida',
-        sneak: 'Furtivo',
+        dash: 'Disparada',
+        sneak: 'Furtividade',
         rage: 'Fúria',
         spellcasting: 'Conjurar',
         help: 'Ajudar',
       },
     },
     info: {
-      subtitle: 'Direção e movimento animados',
+      subtitle: 'Animated Direction And Movement',
       versionLabel: 'Versão',
       updatedLabel: 'Atualizado',
       creditsBody:
-        'A.D.A.M.<br>Animated Direction And Movement<br><br>Movido a SIMON.<br>Definitivamente não se chama Simon.',
+        'A.D.A.M.<br>Animated Direction And Movement<br><br>Movido a SIMON.<br>Que, garantidamente, não se chama Simon.',
       ready: 'MOD PRONTO',
     },
     buttons: {
@@ -5413,27 +6746,27 @@ const ADAMMod = (() => {
       settings: 'Definições',
       hideReady: 'Ocultar ao carregar',
       installMacro: 'Instalar macro',
-      helpHandout: 'Abrir o folheto de Ajuda',
+      helpHandout: 'Abrir o folheto de ajuda',
     },
     ready: {
       body: '<strong>A.D.A.M. {version}</strong> está pronto.',
-      hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
+      hint: 'Para ver um cartão curto sempre que a sandbox da API arrancar, ative «{setting}» nas Definições.',
     },
     welcome: {
       body: '<strong>A.D.A.M. {version}</strong> está pronto. Selecione um token e abra o menu para o mover, orientar e animar, ou instale a macro ADAM-Menu para os seus jogadores.',
     },
     handout: {
       intro:
-        'O A.D.A.M. move, roda e anima tokens com comandos de chat, o menu do painel de controlo ou botões nas suas próprias entradas do diário.',
+        'O A.D.A.M. move, roda e anima tokens com comandos de chat, com o painel de controlo ou com botões nas suas próprias entradas do diário.',
       commands: {
         heading: 'Comandos',
-        note: 'Os comandos e as suas descrições estão em inglês em todos os idiomas.',
+        note: 'Escreva os comandos exatamente como aparecem: as palavras deles ficam em inglês em todos os idiomas.',
         colCommand: 'Comando',
         colDescription: 'O que faz',
       },
       settings: {
         heading: 'Definições',
-        body: 'Só o GM pode alterar as definições. A maioria também pode ser definida nas opções One-Click do Mod.',
+        body: 'Só o Mestre pode alterar as definições. A maioria também se pode definir nas opções One-Click do Mod.',
         colSetting: 'Definição',
         colCommand: 'Comando',
         colDefault: 'Predefinição',
@@ -5444,7 +6777,85 @@ const ADAMMod = (() => {
         switch: 'Clique num código para mudar para esse idioma.',
         colCode: 'Código',
         colName: 'Idioma',
-        colNative: 'Nome nativo',
+        colNative: 'Nome original',
+      },
+    },
+    names: {
+      token: 'Token',
+      unknownToken: 'Token desconhecido',
+    },
+    reference: {
+      movement: {
+        title: 'Movimento',
+        note: 'Direções: {directions} (ou o nome completo: north, northeast, etc.)',
+        move: 'Move o token selecionado um passo.',
+      },
+      facing: {
+        title: 'Orientação',
+        face: 'Roda o token sem o mover.',
+      },
+      state: {
+        title: 'Estado',
+        note: 'Estados: {states}',
+        state: 'Define o estado de movimento ou de ação do token.',
+        action: 'Outro nome para --state. Aceita também spellcast e mage-hand.',
+      },
+      menu: {
+        title: 'Menu',
+        menu: 'Abre o painel de controlo do A.D.A.M. para o token selecionado.',
+      },
+      config: {
+        title: 'Definições (Mestre)',
+        show: 'Mostra as definições atuais.',
+        gridSize: 'Píxeis por quadrado da grelha (predefinição: 70).',
+        moveDistance: 'Quadrados por movimento (predefinição: 1).',
+        autoFace: 'Roda o token na direção em que se move (predefinição: on).',
+        humour: 'Respostas com easter eggs (predefinição: on).',
+        language: 'Idioma das mensagens (por exemplo fr, de, ja).',
+        profileCreationMode:
+          'Quem pode criar perfis: gm-only (predefinição), gm-approved ou all-users.',
+        reset: 'Repõe todas as definições nos valores predefinidos.',
+      },
+      profiles: {
+        title: 'Perfis de token animado',
+        note: 'Um perfil liga o estado e a orientação de um token às faces de um token de tabela aleatória.',
+        list: 'Lista todos os perfis.',
+        show: 'Mostra o perfil do token selecionado.',
+        create: 'Cria um perfil novo e vazio.',
+        editSide: 'Escolhe a face mostrada para um estado e uma orientação.',
+        rename: 'Muda o nome de um perfil.',
+        delete: 'Elimina um perfil.',
+        assign: 'Atribui um perfil ao token selecionado.',
+        remove: 'Retira o perfil do token selecionado.',
+      },
+      drafts: {
+        title: 'Rascunhos para aprovação do Mestre',
+        draft: 'Envia um rascunho de perfil ao Mestre para revisão.',
+        draftSide: 'Escolhe, num rascunho, a face mostrada para um estado e uma orientação.',
+        review: 'Lista os rascunhos à espera de revisão (só o Mestre).',
+        approve: 'Aprova um rascunho (só o Mestre).',
+        reject: 'Rejeita um rascunho (só o Mestre).',
+      },
+      info: {
+        title: 'Informações',
+        version: 'Mostra a versão.',
+        credits: 'Mostra os créditos.',
+        help: 'Mostra esta ajuda.',
+        installMacro: 'Instala a macro ADAM-Menu (só o Mestre).',
+      },
+      simon: {
+        title: 'Alias easter egg',
+        move: 'O mesmo que {command} --move.',
+        state: 'O mesmo que {command} --state.',
+        face: 'O mesmo que {command} --face.',
+        action: 'O mesmo que {command} --action.',
+      },
+      journal: {
+        title: 'Painéis de controlo no diário',
+        note: 'Coloque botões nas suas próprias entradas do diário para criar painéis de controlo. Por exemplo:',
+        moveN: 'Mover para norte.',
+        moveNw: 'Mover para noroeste.',
+        menu: 'Abrir o painel de controlo.',
       },
     },
   };
@@ -5454,11 +6865,11 @@ const ADAMMod = (() => {
       error: 'Erro',
       noTokenSelected: 'Nenhum token selecionado',
       tokenError: 'Erro de token',
-      missingDirection: 'Direção ausente',
+      missingDirection: 'Falta a direção',
       invalidDirection: 'Direção inválida',
-      missingState: 'Estado ausente',
+      missingState: 'Falta o estado',
       invalidState: 'Estado inválido',
-      missingAction: 'Ação ausente',
+      missingAction: 'Falta a ação',
       invalidAction: 'Ação inválida',
       accessDenied: 'Acesso negado',
       invalidValue: 'Valor inválido',
@@ -5466,7 +6877,7 @@ const ADAMMod = (() => {
       moveError: 'Erro de movimento',
       macroExists: 'A macro já existe',
       macroInstalled: 'Macro instalada',
-      invalidUsage: 'Uso inválido',
+      invalidUsage: 'Sintaxe incorreta',
       profileAssigned: 'Perfil atribuído',
       profileRemoved: 'Perfil removido',
       unknownProfile: 'Perfil desconhecido',
@@ -5480,8 +6891,8 @@ const ADAMMod = (() => {
       adamsSettings: 'A.D.A.M. – Configurações',
       profiles: 'Perfis configurados',
       tokenProfile: 'Perfil do token',
-      success: 'Sucesso',
-      langSet: 'Idioma definido',
+      success: 'Pronto',
+      langSet: 'Idioma alterado',
       langInvalid: 'Idioma inválido',
       profileCreated: 'Perfil criado',
       profileUpdated: 'Perfil atualizado',
@@ -5491,146 +6902,146 @@ const ADAMMod = (() => {
       draftApproved: 'Rascunho aprovado',
       draftRejected: 'Rascunho rejeitado',
       pendingDrafts: 'Rascunhos de perfil pendentes',
-      profileCreationMode: 'Modo de criação de perfis',
+      profileCreationMode: 'Criação de perfis',
       draftNotification: 'Rascunho de perfil pendente',
-      welcome: 'Bem-vindo ao A.D.A.M.',
+      welcome: 'Boas-vindas ao A.D.A.M.',
     },
     errors: {
       noTokenSelected:
-        'Nenhum token selecionado. Selecione um token primeiro e depois clique em um botão de direção.',
+        'Nenhum token selecionado. Selecione um token primeiro e depois clique em uma direção.',
       noTokenSelectedStill: 'Ainda nenhum token selecionado.',
       noTokenSelectedPersistent: 'Admiro sua persistência. Selecione um token primeiro.',
       tokenNotFound: 'Não foi possível encontrar o token selecionado.',
       missingDirection:
         'Informe uma direção. Exemplo: <code>!adam --move n</code><br><em>Direções: n, ne, e, se, s, sw, w, nw</em>',
       invalidDirection:
-        'Direção desconhecida: <strong>{value}</strong><br><br>Válidas: n, ne, e, se, s, sw, w, nw (ou nomes completos como north, northeast)',
-      missingState: 'Informe um estado.<br>Válidos: {states}',
-      invalidState: 'Estado desconhecido: <strong>{value}</strong><br><br>Válidos: {states}',
+        'Direção desconhecida: <strong>{value}</strong><br><br>Valores possíveis: n, ne, e, se, s, sw, w, nw (ou o nome completo, como north, northeast)',
+      missingState: 'Informe um estado.<br>Valores possíveis: {states}',
+      invalidState:
+        'Estado desconhecido: <strong>{value}</strong><br><br>Valores possíveis: {states}',
       missingAction: 'Informe uma ação. Exemplos: help, spellcast, rage, dash, sneak, idle, combat',
       invalidAction:
         'Ação desconhecida: <strong>{value}</strong><br><br>Ações conhecidas: {actions}',
-      accessDeniedConfig: 'Só o GM pode alterar as configurações.',
-      accessDeniedProfileAssign: 'Só o GM pode atribuir perfis.',
-      accessDeniedProfileRemove: 'Só o GM pode remover perfis.',
-      accessDeniedMacro: 'Só o GM pode instalar macros.',
-      accessDeniedReset: 'Só o GM pode redefinir as configurações.',
+      accessDeniedConfig: 'Só o Mestre pode alterar as configurações.',
+      accessDeniedProfileAssign: 'Só o Mestre pode atribuir perfis.',
+      accessDeniedProfileRemove: 'Só o Mestre pode remover perfis.',
+      accessDeniedMacro: 'Só o Mestre pode instalar a macro.',
+      accessDeniedReset: 'Só o Mestre pode redefinir as configurações.',
       unknownCommand:
-        'Comando desconhecido. Tente <code>!adam --help</code> para ver a lista de comandos disponíveis.',
-      moveFailed: 'O movimento falhou.',
+        'Comando desconhecido. Digite <code>!adam --help</code> para ver a lista de comandos.',
+      moveFailed: 'Não foi possível mover.',
       gridSizeInvalid: 'O tamanho da grade deve ser um número inteiro entre 10 e 1000 (pixels).',
       moveDistanceInvalid:
         'A distância de movimento deve ser um número inteiro entre 1 e 20 (quadrados).',
-      autoFaceInvalid: 'O valor de orientação automática deve ser: on ou off.',
-      humourInvalid: 'O valor de humor deve ser: on ou off.',
-      langInvalid: 'Código de idioma inválido. Suportados: {locales}',
+      autoFaceInvalid: 'A orientação automática só aceita on ou off.',
+      humourInvalid: 'O humor só aceita on ou off.',
+      langInvalid: 'Idioma inválido. Idiomas disponíveis: {locales}',
       profileUsage:
-        'Uso: <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
-      profileAssignUsage: 'Uso: <code>!adam --profile assign &lt;profileId&gt;</code>',
+        'Sintaxe: <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
+      profileAssignUsage: 'Sintaxe: <code>!adam --profile assign &lt;profileId&gt;</code>',
       profileUnknown:
-        'O perfil <strong>{id}</strong> não existe. Use <code>!adam --profile list</code> para ver os perfis disponíveis.',
+        'O perfil <strong>{id}</strong> não existe. Digite <code>!adam --profile list</code> para ver os perfis disponíveis.',
       profileUnknownSub:
-        'Subcomando de perfil desconhecido: <strong>{sub}</strong><br><br>Válidos: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
+        'Subcomando de perfil desconhecido: <strong>{sub}</strong><br><br>Valores possíveis: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
       profileIdInvalid:
         'ID de perfil inválido: <strong>{id}</strong>. Use apenas letras, números, hifens e sublinhados (máximo de 50 caracteres).',
       profileAlreadyExists:
-        'O perfil <strong>{id}</strong> já existe. Use <code>!adam --profile edit-side</code> para modificá-lo ou exclua-o primeiro.',
+        'O perfil <strong>{id}</strong> já existe. Altere-o com <code>!adam --profile edit-side</code> ou exclua-o primeiro.',
       profileNotFound: 'Perfil <strong>{id}</strong> não encontrado.',
       profileCreateUsage:
-        'Uso: <code>!adam --profile create &lt;profileId&gt; &lt;displayName&gt;</code>',
+        'Sintaxe: <code>!adam --profile create &lt;profileId&gt; &lt;displayName&gt;</code>',
       profileEditSideUsage:
-        'Uso: <code>!adam --profile edit-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
+        'Sintaxe: <code>!adam --profile edit-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
       profileRenameUsage:
-        'Uso: <code>!adam --profile rename &lt;profileId&gt; &lt;displayName&gt;</code>',
-      profileDeleteUsage: 'Uso: <code>!adam --profile delete &lt;profileId&gt;</code>',
+        'Sintaxe: <code>!adam --profile rename &lt;profileId&gt; &lt;displayName&gt;</code>',
+      profileDeleteUsage: 'Sintaxe: <code>!adam --profile delete &lt;profileId&gt;</code>',
       profileDraftUsage:
-        'Uso: <code>!adam --profile draft &lt;profileId&gt; &lt;displayName&gt;</code>',
+        'Sintaxe: <code>!adam --profile draft &lt;profileId&gt; &lt;displayName&gt;</code>',
       profileDraftSideUsage:
-        'Uso: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
+        'Sintaxe: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
       profileDraftNotFound:
-        'Nenhum rascunho pendente encontrado para <strong>{id}</strong>. Envie um com <code>!adam --profile draft</code>.',
-      profileGmOnly: 'Só o GM pode criar perfis.',
-      profileEditGmOnly: 'Só o GM pode modificar este perfil.',
-      profileDeleteGmOnly: 'Só o GM pode excluir este perfil.',
+        'Nenhum rascunho pendente para <strong>{id}</strong>. Envie um com <code>!adam --profile draft</code>.',
+      profileGmOnly: 'Só o Mestre pode criar perfis.',
+      profileEditGmOnly: 'Só o Mestre pode alterar este perfil.',
+      profileDeleteGmOnly: 'Só o Mestre pode excluir este perfil.',
       profileGlobalReadOnly:
-        'O perfil <strong>{id}</strong> é um perfil global e só pode ser modificado pelo GM.',
-      profileNotOwned: 'Você não é o dono do perfil <strong>{id}</strong> e não pode modificá-lo.',
+        'O perfil <strong>{id}</strong> é um perfil global e só o Mestre pode alterá-lo.',
+      profileNotOwned: 'O perfil <strong>{id}</strong> não é seu, então você não pode alterá-lo.',
       profileModeRequiresDraft:
-        'Neste jogo, a criação de perfis requer aprovação do GM. Use <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> para enviar um rascunho.',
-      profileAssignNoControl: 'Você só pode atribuir perfis pessoais a tokens que você controla.',
+        'Neste jogo, perfis novos precisam da aprovação do Mestre. Envie um rascunho com <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
+      profileAssignNoControl: 'Você só pode atribuir perfis pessoais aos tokens que controla.',
       profileAssignNotOwned:
-        'Você só pode atribuir seus próprios perfis a tokens que você controla. O perfil <strong>{id}</strong> pertence a outro jogador.',
+        'Você só pode atribuir seus próprios perfis, e só aos tokens que controla. O perfil <strong>{id}</strong> pertence a outro jogador.',
       profileCreationModeInvalid:
-        'Modo de criação de perfis inválido. Válidos: gm-only, gm-approved, all-users.',
-      profileReviewGmOnly: 'Só o GM pode revisar rascunhos pendentes.',
-      profileApproveGmOnly: 'Só o GM pode aprovar rascunhos de perfil.',
-      profileRejectGmOnly: 'Só o GM pode rejeitar rascunhos de perfil.',
-      invalidAnimSet: 'O conjunto de animação deve ser: north ou south.',
-      invalidSideNumber: 'O número do lado deve ser um número inteiro positivo (1 ou maior).',
+        'Modo de criação de perfis inválido. Valores possíveis: gm-only, gm-approved, all-users.',
+      profileReviewGmOnly: 'Só o Mestre pode revisar os rascunhos pendentes.',
+      profileApproveGmOnly: 'Só o Mestre pode aprovar rascunhos de perfil.',
+      profileRejectGmOnly: 'Só o Mestre pode rejeitar rascunhos de perfil.',
+      invalidAnimSet: 'O conjunto de animação deve ser north ou south.',
+      invalidSideNumber: 'O número da face deve ser um número inteiro positivo (1 ou mais).',
       noDrafts: 'Nenhum rascunho de perfil pendente.',
       profileDraftConflict:
         'Já existe um rascunho pendente para <strong>{id}</strong>, e ele pertence a outro jogador.',
       profileDraftNotGmApproved:
-        'O envio de rascunhos só está disponível quando o modo de criação de perfis é <code>gm-approved</code>.',
+        'Só é possível enviar rascunhos quando o modo de criação de perfis é <code>gm-approved</code>.',
       profileApproveConflict:
         'Já existe um perfil ativo chamado <strong>{id}</strong>. Exclua-o antes de aprovar este rascunho.',
-      macroExists: "Já existe uma macro chamada '<strong>{name}</strong>'.",
-      showReadyMessageInvalid: 'O valor de mostrar a mensagem de pronto deve ser: on ou off.',
+      macroExists: 'Já existe uma macro chamada "<strong>{name}</strong>".',
+      showReadyMessageInvalid: 'A mensagem de pronto só aceita on ou off.',
       simonUnknown:
         'Simon não sabe fazer isso: <em>{command}</em><br><br>Tente: <code>!simon says move n</code>',
     },
     confirm: {
       facing: '<strong>{token}</strong> agora está virado para <strong>{direction}</strong>.',
-      stateSet: 'Estado de <strong>{token}</strong> definido como <strong>{state}</strong>.',
+      stateSet: 'Estado de <strong>{token}</strong>: <strong>{state}</strong>.',
       actionSet:
         '<strong>{token}</strong> – ação: <strong>{action}</strong> → estado: <strong>{state}</strong>.',
       profileAssigned: 'Perfil <strong>{id}</strong> atribuído a <strong>{token}</strong>.',
       profileRemoved: 'Perfil removido de <strong>{token}</strong>.',
       profileCreated: 'Perfil <strong>{id}</strong> criado.',
-      profileSideSet: 'Perfil <strong>{id}</strong>: {state}/{animSet} → lado {number}.',
+      profileSideSet: 'Perfil <strong>{id}</strong>: {state}/{animSet} → face {number}.',
       profileRenamed: 'Perfil <strong>{id}</strong> renomeado para <strong>{name}</strong>.',
       profileDeleted: 'Perfil <strong>{id}</strong> excluído.',
       profileDraftSubmitted:
-        'Rascunho do perfil <strong>{id}</strong> enviado para aprovação do GM.',
+        'Rascunho do perfil <strong>{id}</strong> enviado ao Mestre para aprovação.',
       profileDraftApproved:
         'Rascunho de perfil <strong>{id}</strong> aprovado e adicionado aos perfis ativos.',
-      profileDraftRejected: 'O rascunho de perfil <strong>{id}</strong> foi rejeitado.',
+      profileDraftRejected: 'O rascunho do perfil <strong>{id}</strong> foi rejeitado.',
       macroInstalled:
-        "A macro global '<strong>{name}</strong>' foi criada e está visível para todos os jogadores.",
-      configUpdated: 'Configurações atualizadas.',
-      settingsReset:
-        '<strong>As configurações foram redefinidas para os padrões de fábrica.</strong>',
-      langSet: 'Idioma definido como {locale}.',
+        'A macro global "<strong>{name}</strong>" foi criada e está visível para todos os jogadores.',
+      configUpdated: 'Configurações salvas.',
+      settingsReset: '<strong>Todas as configurações voltaram ao padrão.</strong>',
+      langSet: 'Idioma alterado para {locale}.',
     },
     settings: {
       gridSize: 'Tamanho da grade',
-      gridSizeDesc: '{size}px por quadrado',
+      gridSizeDesc: '{size} px por quadrado',
       moveDistance: 'Distância de movimento',
-      moveDistanceDesc: '{squares} quadrado(s) — {pixels}px por movimento',
+      moveDistanceDesc: '{squares} quadrado(s) — {pixels} px por movimento',
       autoFace: 'Orientação automática ao mover',
       humour: 'Humor (easter eggs)',
       language: 'Idioma',
-      profileCreationMode: 'Modo de criação de perfis',
+      profileCreationMode: 'Criação de perfis',
       on: 'Ligado',
       off: 'Desligado',
       showReadyMessage: {
         label: 'Mostrar a mensagem de pronto ao carregar',
-        desc: 'Sussurra ao GM um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
+        desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Opções sempre que o sandbox da API inicia.',
       },
-      moreInHelp: 'O handout de Ajuda lista todos os comandos e configurações.',
+      moreInHelp: 'O handout de ajuda lista todos os comandos e configurações.',
     },
     profiles: {
       none: 'Nenhum perfil de token animado configurado.',
       noProfile: 'O token selecionado não tem perfil atribuído.',
       id: 'ID do perfil',
       displayName: 'Nome de exibição',
-      mappedStates: 'Estados mapeados',
+      mappedStates: 'Estados associados',
       noneValue: '(nenhum)',
       personal: 'pessoal',
       owner: 'Dono',
       submittedBy: 'enviado por',
       approveHint:
-        'Use !adam --profile approve &lt;id&gt; para aprovar ou reject &lt;id&gt; para rejeitar.',
+        'Digite !adam --profile approve &lt;id&gt; para aprovar ou reject &lt;id&gt; para rejeitar.',
     },
     menu: {
       title: 'A.D.A.M. – Painel de controle',
@@ -5642,53 +7053,53 @@ const ADAMMod = (() => {
       profileLabel: 'Perfil',
       noProfile: 'Sem perfil',
       help: 'Ajuda',
-      config: 'Configurações',
+      config: 'Opções',
       states: {
         idle: 'Parado',
         combat: 'Combate',
-        walk: 'Andar',
+        walk: 'Caminhar',
         dash: 'Disparada',
-        sneak: 'Furtivo',
+        sneak: 'Furtividade',
         rage: 'Fúria',
         spellcasting: 'Conjurar',
         help: 'Ajudar',
       },
     },
     info: {
-      subtitle: 'Direção e movimento animados',
+      subtitle: 'Animated Direction And Movement',
       versionLabel: 'Versão',
       updatedLabel: 'Atualizado',
       creditsBody:
-        'A.D.A.M.<br>Animated Direction And Movement<br><br>Movido a SIMON.<br>Definitivamente não se chama Simon.',
+        'A.D.A.M.<br>Animated Direction And Movement<br><br>Movido a SIMON.<br>Que com certeza não se chama Simon.',
       ready: 'MOD PRONTO',
     },
     buttons: {
       menu: 'Menu',
       help: 'Ajuda',
-      settings: 'Configurações',
+      settings: 'Opções',
       hideReady: 'Ocultar ao carregar',
       installMacro: 'Instalar macro',
-      helpHandout: 'Abrir o handout de Ajuda',
+      helpHandout: 'Abrir o handout de ajuda',
     },
     ready: {
       body: '<strong>A.D.A.M. {version}</strong> está pronto.',
-      hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
+      hint: 'Para ver um cartão curto sempre que o sandbox da API iniciar, ative "{setting}" nas Configurações.',
     },
     welcome: {
       body: '<strong>A.D.A.M. {version}</strong> está pronto. Selecione um token e abra o menu para movê-lo, orientá-lo e animá-lo, ou instale a macro ADAM-Menu para seus jogadores.',
     },
     handout: {
       intro:
-        'O A.D.A.M. move, gira e anima tokens com comandos de chat, o menu do painel de controle ou botões nas suas próprias entradas do diário.',
+        'O A.D.A.M. move, gira e anima tokens com comandos de chat, com o painel de controle ou com botões nas suas próprias entradas do diário.',
       commands: {
         heading: 'Comandos',
-        note: 'Os comandos e suas descrições ficam em inglês em todos os idiomas.',
+        note: 'Digite os comandos exatamente como aparecem: as palavras deles ficam em inglês em todos os idiomas.',
         colCommand: 'Comando',
         colDescription: 'O que faz',
       },
       settings: {
         heading: 'Configurações',
-        body: 'Só o GM pode alterar as configurações. A maioria também pode ser definida nas opções One-Click do Mod.',
+        body: 'Só o Mestre pode alterar as configurações. A maioria também pode ser definida nas opções One-Click do Mod.',
         colSetting: 'Configuração',
         colCommand: 'Comando',
         colDefault: 'Padrão',
@@ -5699,7 +7110,84 @@ const ADAMMod = (() => {
         switch: 'Clique em um código para mudar para esse idioma.',
         colCode: 'Código',
         colName: 'Idioma',
-        colNative: 'Nome nativo',
+        colNative: 'Nome original',
+      },
+    },
+    names: {
+      token: 'Token',
+      unknownToken: 'Token desconhecido',
+    },
+    reference: {
+      movement: {
+        title: 'Movimento',
+        note: 'Direções: {directions} (ou o nome completo: north, northeast, etc.)',
+        move: 'Move o token selecionado um passo.',
+      },
+      facing: {
+        title: 'Orientação',
+        face: 'Gira o token sem movê-lo.',
+      },
+      state: {
+        title: 'Estado',
+        note: 'Estados: {states}',
+        state: 'Define o estado de movimento ou de ação do token.',
+        action: 'Outro nome para --state. Também aceita spellcast e mage-hand.',
+      },
+      menu: {
+        title: 'Menu',
+        menu: 'Abre o painel de controle do A.D.A.M. para o token selecionado.',
+      },
+      config: {
+        title: 'Configurações (Mestre)',
+        show: 'Mostra as configurações atuais.',
+        gridSize: 'Pixels por quadrado da grade (padrão: 70).',
+        moveDistance: 'Quadrados por movimento (padrão: 1).',
+        autoFace: 'Gira o token na direção em que ele se move (padrão: on).',
+        humour: 'Respostas com easter eggs (padrão: on).',
+        language: 'Idioma das mensagens (por exemplo fr, de, ja).',
+        profileCreationMode: 'Quem pode criar perfis: gm-only (padrão), gm-approved ou all-users.',
+        reset: 'Volta todas as configurações ao padrão.',
+      },
+      profiles: {
+        title: 'Perfis de token animado',
+        note: 'Um perfil liga o estado e a orientação de um token às faces de um token de tabela aleatória.',
+        list: 'Lista todos os perfis.',
+        show: 'Mostra o perfil do token selecionado.',
+        create: 'Cria um perfil novo e vazio.',
+        editSide: 'Escolhe a face mostrada para um estado e uma orientação.',
+        rename: 'Renomeia um perfil.',
+        delete: 'Exclui um perfil.',
+        assign: 'Atribui um perfil ao token selecionado.',
+        remove: 'Remove o perfil do token selecionado.',
+      },
+      drafts: {
+        title: 'Rascunhos para aprovação do Mestre',
+        draft: 'Envia um rascunho de perfil para o Mestre revisar.',
+        draftSide: 'Escolhe, em um rascunho, a face mostrada para um estado e uma orientação.',
+        review: 'Lista os rascunhos aguardando revisão (só o Mestre).',
+        approve: 'Aprova um rascunho (só o Mestre).',
+        reject: 'Rejeita um rascunho (só o Mestre).',
+      },
+      info: {
+        title: 'Informações',
+        version: 'Mostra a versão.',
+        credits: 'Mostra os créditos.',
+        help: 'Mostra esta ajuda.',
+        installMacro: 'Instala a macro ADAM-Menu (só o Mestre).',
+      },
+      simon: {
+        title: 'Alias easter egg',
+        move: 'O mesmo que {command} --move.',
+        state: 'O mesmo que {command} --state.',
+        face: 'O mesmo que {command} --face.',
+        action: 'O mesmo que {command} --action.',
+      },
+      journal: {
+        title: 'Painéis de controle no diário',
+        note: 'Coloque botões nas suas próprias entradas do diário para criar painéis de controle. Por exemplo:',
+        moveN: 'Mover para o norte.',
+        moveNw: 'Mover para o noroeste.',
+        menu: 'Abrir o painel de controle.',
       },
     },
   };
@@ -5721,7 +7209,7 @@ const ADAMMod = (() => {
       moveError: 'Ошибка перемещения',
       macroExists: 'Макрос уже существует',
       macroInstalled: 'Макрос установлен',
-      invalidUsage: 'Неверное использование',
+      invalidUsage: 'Неверный синтаксис',
       profileAssigned: 'Профиль назначен',
       profileRemoved: 'Профиль снят',
       unknownProfile: 'Неизвестный профиль',
@@ -5764,11 +7252,11 @@ const ADAMMod = (() => {
       missingAction: 'Укажите действие. Примеры: help, spellcast, rage, dash, sneak, idle, combat',
       invalidAction:
         'Неизвестное действие: <strong>{value}</strong><br><br>Известные действия: {actions}',
-      accessDeniedConfig: 'Менять настройки может только ведущий.',
-      accessDeniedProfileAssign: 'Назначать профили может только ведущий.',
-      accessDeniedProfileRemove: 'Снимать профили может только ведущий.',
-      accessDeniedMacro: 'Устанавливать макросы может только ведущий.',
-      accessDeniedReset: 'Сбрасывать настройки может только ведущий.',
+      accessDeniedConfig: 'Менять настройки может только Мастер.',
+      accessDeniedProfileAssign: 'Назначать профили может только Мастер.',
+      accessDeniedProfileRemove: 'Снимать профили может только Мастер.',
+      accessDeniedMacro: 'Устанавливать макросы может только Мастер.',
+      accessDeniedReset: 'Сбрасывать настройки может только Мастер.',
       unknownCommand:
         'Неизвестная команда. Введите <code>!adam --help</code>, чтобы увидеть список доступных команд.',
       moveFailed: 'Не удалось переместить токен.',
@@ -5802,23 +7290,23 @@ const ADAMMod = (() => {
         'Использование: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
       profileDraftNotFound:
         'Для <strong>{id}</strong> нет черновика на рассмотрении. Отправьте его командой <code>!adam --profile draft</code>.',
-      profileGmOnly: 'Создавать профили может только ведущий.',
-      profileEditGmOnly: 'Изменять этот профиль может только ведущий.',
-      profileDeleteGmOnly: 'Удалять этот профиль может только ведущий.',
+      profileGmOnly: 'Создавать профили может только Мастер.',
+      profileEditGmOnly: 'Изменять этот профиль может только Мастер.',
+      profileDeleteGmOnly: 'Удалять этот профиль может только Мастер.',
       profileGlobalReadOnly:
-        'Профиль <strong>{id}</strong> — глобальный, изменять его может только ведущий.',
+        'Профиль <strong>{id}</strong> — глобальный, изменять его может только Мастер.',
       profileNotOwned: 'Вы не владелец профиля <strong>{id}</strong> и не можете его изменять.',
       profileModeRequiresDraft:
-        'В этой игре для создания профиля нужно одобрение ведущего. Отправьте черновик командой <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
+        'В этой игре для создания профиля нужно одобрение Мастера. Отправьте черновик командой <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
       profileAssignNoControl:
         'Личные профили можно назначать только токенам, которыми вы управляете.',
       profileAssignNotOwned:
         'Свои профили можно назначать только токенам, которыми вы управляете. Профиль <strong>{id}</strong> принадлежит другому игроку.',
       profileCreationModeInvalid:
         'Неверный режим создания профилей. Допустимо: gm-only, gm-approved, all-users.',
-      profileReviewGmOnly: 'Просматривать черновики на рассмотрении может только ведущий.',
-      profileApproveGmOnly: 'Одобрять черновики профилей может только ведущий.',
-      profileRejectGmOnly: 'Отклонять черновики профилей может только ведущий.',
+      profileReviewGmOnly: 'Просматривать черновики на рассмотрении может только Мастер.',
+      profileApproveGmOnly: 'Одобрять черновики профилей может только Мастер.',
+      profileRejectGmOnly: 'Отклонять черновики профилей может только Мастер.',
       invalidAnimSet: 'Набор анимаций должен быть: north или south.',
       invalidSideNumber: 'Номер стороны должен быть целым положительным числом (1 или больше).',
       noDrafts: 'Нет черновиков профилей на рассмотрении.',
@@ -5845,7 +7333,7 @@ const ADAMMod = (() => {
       profileRenamed: 'Профиль <strong>{id}</strong> переименован в <strong>{name}</strong>.',
       profileDeleted: 'Профиль <strong>{id}</strong> удалён.',
       profileDraftSubmitted:
-        'Черновик профиля <strong>{id}</strong> отправлен ведущему на одобрение.',
+        'Черновик профиля <strong>{id}</strong> отправлен Мастеру на одобрение.',
       profileDraftApproved:
         'Черновик профиля <strong>{id}</strong> одобрен и добавлен в активные профили.',
       profileDraftRejected: 'Черновик профиля <strong>{id}</strong> отклонён.',
@@ -5867,9 +7355,9 @@ const ADAMMod = (() => {
       off: 'Выкл.',
       showReadyMessage: {
         label: 'Показывать сообщение о готовности при загрузке',
-        desc: 'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
+        desc: 'При каждом запуске песочницы API шепчет Мастеру короткую карточку с кнопками Меню, Справка и Настройки.',
       },
-      moreInHelp: 'В раздаточном материале «Справка» перечислены все команды и настройки.',
+      moreInHelp: 'Все команды и настройки перечислены в раздаточном материале со справкой.',
     },
     profiles: {
       none: 'Профили анимированных токенов не настроены.',
@@ -5898,11 +7386,11 @@ const ADAMMod = (() => {
       states: {
         idle: 'Покой',
         combat: 'Бой',
-        walk: 'Шаг',
+        walk: 'Ходьба',
         dash: 'Рывок',
         sneak: 'Скрытность',
         rage: 'Ярость',
-        spellcasting: 'Заклинание',
+        spellcasting: 'Колдовство',
         help: 'Помощь',
       },
     },
@@ -5934,13 +7422,13 @@ const ADAMMod = (() => {
         'A.D.A.M. перемещает, поворачивает и анимирует токены командами в чате, через меню пульта управления или кнопками в ваших собственных записях журнала.',
       commands: {
         heading: 'Команды',
-        note: 'Команды и их описания на всех языках даны на английском.',
+        note: 'Вводите команды точно так, как они написаны: их слова на любом языке остаются английскими.',
         colCommand: 'Команда',
         colDescription: 'Что делает',
       },
       settings: {
         heading: 'Настройки',
-        body: 'Менять настройки может только ведущий. Большинство из них также можно задать в параметрах One-Click мода.',
+        body: 'Менять настройки может только Мастер. Большинство из них также можно задать в параметрах One-Click мода.',
         colSetting: 'Настройка',
         colCommand: 'Команда',
         colDefault: 'По умолчанию',
@@ -5951,7 +7439,85 @@ const ADAMMod = (() => {
         switch: 'Нажмите на код, чтобы переключиться на этот язык.',
         colCode: 'Код',
         colName: 'Язык',
-        colNative: 'Родное название',
+        colNative: 'Самоназвание',
+      },
+    },
+    names: {
+      token: 'Токен',
+      unknownToken: 'Неизвестный токен',
+    },
+    reference: {
+      movement: {
+        title: 'Движение',
+        note: 'Направления: {directions} (или полные названия: north, northeast и т. д.)',
+        move: 'Переместить выбранный токен на один шаг.',
+      },
+      facing: {
+        title: 'Поворот',
+        face: 'Повернуть токен, не перемещая его.',
+      },
+      state: {
+        title: 'Состояние',
+        note: 'Состояния: {states}',
+        state: 'Задать токену состояние движения или действия.',
+        action: 'Другое имя для --state. Также принимает spellcast и mage-hand.',
+      },
+      menu: {
+        title: 'Меню',
+        menu: 'Открыть пульт управления A.D.A.M. для выбранного токена.',
+      },
+      config: {
+        title: 'Настройки (Мастер)',
+        show: 'Показать текущие настройки.',
+        gridSize: 'Пикселей в клетке сетки (по умолчанию: 70).',
+        moveDistance: 'Клеток за одно перемещение (по умолчанию: 1).',
+        autoFace: 'Поворачивать токен при движении (по умолчанию: on).',
+        humour: 'Шуточные ответы-пасхалки (по умолчанию: on).',
+        language: 'Язык сообщений (например, fr, de, ja).',
+        profileCreationMode:
+          'Кто может создавать профили: gm-only (по умолчанию), gm-approved или all-users.',
+        reset: 'Вернуть все настройки к значениям по умолчанию.',
+      },
+      profiles: {
+        title: 'Профили анимированных токенов',
+        note: 'Профиль связывает состояние и поворот токена со сторонами токена из случайной таблицы.',
+        list: 'Показать все профили.',
+        show: 'Показать профиль выбранного токена.',
+        create: 'Создать новый пустой профиль.',
+        editSide: 'Выбрать сторону, которая показывается для состояния и поворота.',
+        rename: 'Переименовать профиль.',
+        delete: 'Удалить профиль.',
+        assign: 'Назначить профиль выбранному токену.',
+        remove: 'Снять профиль с выбранного токена.',
+      },
+      drafts: {
+        title: 'Черновики на одобрение Мастера',
+        draft: 'Отправить черновик профиля Мастеру на рассмотрение.',
+        draftSide: 'Выбрать сторону для состояния и поворота в черновике.',
+        review: 'Показать черновики, ждущие рассмотрения (только Мастер).',
+        approve: 'Одобрить черновик (только Мастер).',
+        reject: 'Отклонить черновик (только Мастер).',
+      },
+      info: {
+        title: 'Сведения',
+        version: 'Показать версию.',
+        credits: 'Показать авторов.',
+        help: 'Показать эту справку.',
+        installMacro: 'Установить макрос ADAM-Menu (только Мастер).',
+      },
+      simon: {
+        title: 'Шуточный псевдоним',
+        move: 'То же, что {command} --move.',
+        state: 'То же, что {command} --state.',
+        face: 'То же, что {command} --face.',
+        action: 'То же, что {command} --action.',
+      },
+      journal: {
+        title: 'Панели управления в журнале',
+        note: 'Добавьте кнопки в свои записи журнала, и получатся панели управления. Например:',
+        moveN: 'Шаг на север.',
+        moveNw: 'Шаг на северо-запад.',
+        menu: 'Открыть пульт управления.',
       },
     },
   };
@@ -5973,7 +7539,7 @@ const ADAMMod = (() => {
       moveError: 'Error de movimiento',
       macroExists: 'La macro ya existe',
       macroInstalled: 'Macro instalada',
-      invalidUsage: 'Uso no válido',
+      invalidUsage: 'Uso incorrecto',
       profileAssigned: 'Perfil asignado',
       profileRemoved: 'Perfil quitado',
       unknownProfile: 'Perfil desconocido',
@@ -5988,7 +7554,7 @@ const ADAMMod = (() => {
       profiles: 'Perfiles configurados',
       tokenProfile: 'Perfil del token',
       success: 'Hecho',
-      langSet: 'Idioma establecido',
+      langSet: 'Idioma cambiado',
       langInvalid: 'Idioma no válido',
       profileCreated: 'Perfil creado',
       profileUpdated: 'Perfil actualizado',
@@ -5998,22 +7564,23 @@ const ADAMMod = (() => {
       draftApproved: 'Borrador aprobado',
       draftRejected: 'Borrador rechazado',
       pendingDrafts: 'Borradores de perfil pendientes',
-      profileCreationMode: 'Modo de creación de perfiles',
+      profileCreationMode: 'Creación de perfiles',
       draftNotification: 'Borrador de perfil pendiente',
-      welcome: 'Bienvenido a A.D.A.M.',
+      welcome: 'Te damos la bienvenida a A.D.A.M.',
     },
     errors: {
       noTokenSelected:
-        'No hay ningún token seleccionado. Selecciona primero un token y luego haz clic en un botón de dirección.',
+        'No hay ningún token seleccionado. Selecciona primero un token y luego haz clic en una dirección.',
       noTokenSelectedStill: 'Sigue sin haber ningún token seleccionado.',
-      noTokenSelectedPersistent: 'Admiro tu persistencia. Selecciona primero un token.',
-      tokenNotFound: 'No se encontró el token seleccionado.',
+      noTokenSelectedPersistent: 'Admiro tu insistencia. Selecciona primero un token.',
+      tokenNotFound: 'No se encuentra el token seleccionado.',
       missingDirection:
         'Indica una dirección. Ejemplo: <code>!adam --move n</code><br><em>Direcciones: n, ne, e, se, s, sw, w, nw</em>',
       invalidDirection:
-        'Dirección desconocida: <strong>{value}</strong><br><br>Válidas: n, ne, e, se, s, sw, w, nw (o nombres completos como north, northeast)',
-      missingState: 'Indica un estado.<br>Válidos: {states}',
-      invalidState: 'Estado desconocido: <strong>{value}</strong><br><br>Válidos: {states}',
+        'Dirección desconocida: <strong>{value}</strong><br><br>Valores posibles: n, ne, e, se, s, sw, w, nw (o el nombre completo, como north, northeast)',
+      missingState: 'Indica un estado.<br>Valores posibles: {states}',
+      invalidState:
+        'Estado desconocido: <strong>{value}</strong><br><br>Valores posibles: {states}',
       missingAction:
         'Indica una acción. Ejemplos: help, spellcast, rage, dash, sneak, idle, combat',
       invalidAction:
@@ -6021,30 +7588,30 @@ const ADAMMod = (() => {
       accessDeniedConfig: 'Solo el DJ puede cambiar los ajustes.',
       accessDeniedProfileAssign: 'Solo el DJ puede asignar perfiles.',
       accessDeniedProfileRemove: 'Solo el DJ puede quitar perfiles.',
-      accessDeniedMacro: 'Solo el DJ puede instalar macros.',
+      accessDeniedMacro: 'Solo el DJ puede instalar la macro.',
       accessDeniedReset: 'Solo el DJ puede restablecer los ajustes.',
       unknownCommand:
-        'Comando desconocido. Prueba <code>!adam --help</code> para ver la lista de comandos disponibles.',
-      moveFailed: 'No se pudo mover.',
+        'Comando desconocido. Escribe <code>!adam --help</code> para ver la lista de comandos.',
+      moveFailed: 'No se ha podido mover.',
       gridSizeInvalid:
         'El tamaño de la cuadrícula debe ser un número entero entre 10 y 1000 (píxeles).',
       moveDistanceInvalid:
         'La distancia de movimiento debe ser un número entero entre 1 y 20 (casillas).',
-      autoFaceInvalid: 'El valor de orientación automática debe ser: on u off.',
-      humourInvalid: 'El valor de humor debe ser: on u off.',
-      langInvalid: 'Idioma no válido. Compatibles: {locales}',
+      autoFaceInvalid: 'La orientación automática solo admite on u off.',
+      humourInvalid: 'El humor solo admite on u off.',
+      langInvalid: 'Idioma no válido. Idiomas disponibles: {locales}',
       profileUsage:
         'Uso: <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
       profileAssignUsage: 'Uso: <code>!adam --profile assign &lt;profileId&gt;</code>',
       profileUnknown:
-        'El perfil <strong>{id}</strong> no existe. Usa <code>!adam --profile list</code> para ver los perfiles disponibles.',
+        'El perfil <strong>{id}</strong> no existe. Escribe <code>!adam --profile list</code> para ver los perfiles disponibles.',
       profileUnknownSub:
-        'Subcomando de perfil desconocido: <strong>{sub}</strong><br><br>Válidos: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
+        'Subcomando de perfil desconocido: <strong>{sub}</strong><br><br>Valores posibles: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
       profileIdInvalid:
         'ID de perfil no válido: <strong>{id}</strong>. Usa solo letras, números, guiones y guiones bajos (máximo 50 caracteres).',
       profileAlreadyExists:
-        'El perfil <strong>{id}</strong> ya existe. Usa <code>!adam --profile edit-side</code> para modificarlo, o elimínalo primero.',
-      profileNotFound: 'No se encontró el perfil <strong>{id}</strong>.',
+        'El perfil <strong>{id}</strong> ya existe. Modifícalo con <code>!adam --profile edit-side</code> o elimínalo primero.',
+      profileNotFound: 'No se encuentra el perfil <strong>{id}</strong>.',
       profileCreateUsage:
         'Uso: <code>!adam --profile create &lt;profileId&gt; &lt;displayName&gt;</code>',
       profileEditSideUsage:
@@ -6063,69 +7630,69 @@ const ADAMMod = (() => {
       profileDeleteGmOnly: 'Solo el DJ puede eliminar este perfil.',
       profileGlobalReadOnly:
         'El perfil <strong>{id}</strong> es un perfil global y solo el DJ puede modificarlo.',
-      profileNotOwned: 'El perfil <strong>{id}</strong> no es tuyo y no puedes modificarlo.',
+      profileNotOwned: 'El perfil <strong>{id}</strong> no es tuyo, así que no puedes modificarlo.',
       profileModeRequiresDraft:
-        'En esta partida, crear perfiles requiere la aprobación del DJ. Usa <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> para enviar un borrador.',
+        'En esta partida, los perfiles nuevos necesitan la aprobación del DJ. Envía un borrador con <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
       profileAssignNoControl: 'Solo puedes asignar perfiles personales a los tokens que controlas.',
       profileAssignNotOwned:
-        'Solo puedes asignar tus propios perfiles a los tokens que controlas. El perfil <strong>{id}</strong> pertenece a otro jugador.',
+        'Solo puedes asignar tus propios perfiles, y solo a los tokens que controlas. El perfil <strong>{id}</strong> es de otro jugador.',
       profileCreationModeInvalid:
-        'Modo de creación de perfiles no válido. Válidos: gm-only, gm-approved, all-users.',
+        'Modo de creación de perfiles no válido. Valores posibles: gm-only, gm-approved, all-users.',
       profileReviewGmOnly: 'Solo el DJ puede revisar los borradores pendientes.',
       profileApproveGmOnly: 'Solo el DJ puede aprobar borradores de perfil.',
       profileRejectGmOnly: 'Solo el DJ puede rechazar borradores de perfil.',
-      invalidAnimSet: 'El conjunto de animación debe ser: north o south.',
-      invalidSideNumber: 'El número de cara debe ser un número entero positivo (1 o mayor).',
+      invalidAnimSet: 'El conjunto de animación debe ser north o south.',
+      invalidSideNumber: 'El número de cara debe ser un número entero positivo (1 o más).',
       noDrafts: 'No hay borradores de perfil pendientes.',
       profileDraftConflict:
-        'Ya existe un borrador pendiente para <strong>{id}</strong> y pertenece a otro jugador.',
+        'Ya hay un borrador pendiente para <strong>{id}</strong> y es de otro jugador.',
       profileDraftNotGmApproved:
         'Solo se pueden enviar borradores cuando el modo de creación de perfiles es <code>gm-approved</code>.',
       profileApproveConflict:
         'Ya existe un perfil activo llamado <strong>{id}</strong>. Elimínalo antes de aprobar este borrador.',
-      macroExists: "Ya existe una macro llamada '<strong>{name}</strong>'.",
-      showReadyMessageInvalid: 'El valor del mensaje de listo debe ser: on u off.',
+      macroExists: 'Ya existe una macro llamada «<strong>{name}</strong>».',
+      showReadyMessageInvalid: 'El mensaje de listo solo admite on u off.',
       simonUnknown:
-        'Simon no sabe hacer: <em>{command}</em><br><br>Prueba: <code>!simon says move n</code>',
+        'Simon no sabe hacer esto: <em>{command}</em><br><br>Prueba: <code>!simon says move n</code>',
     },
     confirm: {
       facing: '<strong>{token}</strong> ahora mira hacia <strong>{direction}</strong>.',
-      stateSet: 'Estado de <strong>{token}</strong> establecido en <strong>{state}</strong>.',
+      stateSet: 'Estado de <strong>{token}</strong>: <strong>{state}</strong>.',
       actionSet:
-        '<strong>{token}</strong> acción: <strong>{action}</strong> → estado: <strong>{state}</strong>.',
+        '<strong>{token}</strong> – acción: <strong>{action}</strong> → estado: <strong>{state}</strong>.',
       profileAssigned: 'Perfil <strong>{id}</strong> asignado a <strong>{token}</strong>.',
       profileRemoved: 'Perfil quitado de <strong>{token}</strong>.',
       profileCreated: 'Perfil <strong>{id}</strong> creado.',
       profileSideSet: 'Perfil <strong>{id}</strong>: {state}/{animSet} → cara {number}.',
-      profileRenamed: 'Perfil <strong>{id}</strong> renombrado a <strong>{name}</strong>.',
+      profileRenamed: 'Perfil <strong>{id}</strong> renombrado como <strong>{name}</strong>.',
       profileDeleted: 'Perfil <strong>{id}</strong> eliminado.',
       profileDraftSubmitted:
-        'Borrador del perfil <strong>{id}</strong> enviado para la aprobación del DJ.',
+        'Borrador del perfil <strong>{id}</strong> enviado al DJ para su aprobación.',
       profileDraftApproved:
         'Borrador de perfil <strong>{id}</strong> aprobado y añadido a los perfiles activos.',
-      profileDraftRejected: 'El borrador de perfil <strong>{id}</strong> ha sido rechazado.',
+      profileDraftRejected: 'El borrador del perfil <strong>{id}</strong> ha sido rechazado.',
       macroInstalled:
-        "Se ha creado la macro global '<strong>{name}</strong>' y es visible para todos los jugadores.",
-      configUpdated: 'Ajustes actualizados.',
-      settingsReset: '<strong>Ajustes restablecidos a los valores de fábrica.</strong>',
-      langSet: 'Idioma establecido en {locale}.',
+        'Se ha creado la macro global «<strong>{name}</strong>», visible para todos los jugadores.',
+      configUpdated: 'Ajustes guardados.',
+      settingsReset: '<strong>Todos los ajustes han vuelto a sus valores predeterminados.</strong>',
+      langSet: 'Idioma cambiado a {locale}.',
     },
     settings: {
       gridSize: 'Tamaño de la cuadrícula',
-      gridSizeDesc: '{size}px por casilla',
+      gridSizeDesc: '{size} px por casilla',
       moveDistance: 'Distancia de movimiento',
-      moveDistanceDesc: '{squares} casilla(s) — {pixels}px por movimiento',
+      moveDistanceDesc: '{squares} casilla(s) — {pixels} px por movimiento',
       autoFace: 'Orientación automática al moverse',
       humour: 'Humor (huevos de Pascua)',
       language: 'Idioma',
-      profileCreationMode: 'Modo de creación de perfiles',
+      profileCreationMode: 'Creación de perfiles',
       on: 'Activado',
       off: 'Desactivado',
       showReadyMessage: {
         label: 'Mostrar el mensaje de listo al cargar',
         desc: 'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
       },
-      moreInHelp: 'El documento de Ayuda recoge todos los comandos y ajustes.',
+      moreInHelp: 'El documento de ayuda recoge todos los comandos y ajustes.',
     },
     profiles: {
       none: 'No hay perfiles de token animado configurados.',
@@ -6138,7 +7705,7 @@ const ADAMMod = (() => {
       owner: 'Propietario',
       submittedBy: 'enviado por',
       approveHint:
-        'Usa !adam --profile approve &lt;id&gt; para aprobar o reject &lt;id&gt; para rechazar.',
+        'Escribe !adam --profile approve &lt;id&gt; para aprobar o reject &lt;id&gt; para rechazar.',
     },
     menu: {
       title: 'A.D.A.M. – Panel de control',
@@ -6152,7 +7719,7 @@ const ADAMMod = (() => {
       help: 'Ayuda',
       config: 'Ajustes',
       states: {
-        idle: 'Inactivo',
+        idle: 'Quieto',
         combat: 'Combate',
         walk: 'Caminar',
         dash: 'Correr',
@@ -6167,7 +7734,7 @@ const ADAMMod = (() => {
       versionLabel: 'Versión',
       updatedLabel: 'Actualizado',
       creditsBody:
-        'A.D.A.M.<br>Animated Direction And Movement<br><br>Funciona con SIMON.<br>Que definitivamente no se llama Simon.',
+        'A.D.A.M.<br>Animated Direction And Movement<br><br>Funciona con SIMON.<br>Que, desde luego, no se llama Simon.',
       ready: 'MOD LISTO',
     },
     buttons: {
@@ -6176,7 +7743,7 @@ const ADAMMod = (() => {
       settings: 'Ajustes',
       hideReady: 'Ocultar al cargar',
       installMacro: 'Instalar macro',
-      helpHandout: 'Abrir el documento de Ayuda',
+      helpHandout: 'Abrir el documento de ayuda',
     },
     ready: {
       body: '<strong>A.D.A.M. {version}</strong> está listo.',
@@ -6187,10 +7754,10 @@ const ADAMMod = (() => {
     },
     handout: {
       intro:
-        'A.D.A.M. mueve, gira y anima tokens con comandos de chat, con el menú del panel de control o con botones en tus propias entradas del diario.',
+        'A.D.A.M. mueve, gira y anima tokens con comandos de chat, con el panel de control o con botones en tus propias entradas del diario.',
       commands: {
         heading: 'Comandos',
-        note: 'Los comandos y sus descripciones están en inglés en todos los idiomas.',
+        note: 'Escribe los comandos tal como aparecen: sus palabras se quedan en inglés en todos los idiomas.',
         colCommand: 'Comando',
         colDescription: 'Qué hace',
       },
@@ -6207,7 +7774,86 @@ const ADAMMod = (() => {
         switch: 'Haz clic en un código para cambiar a ese idioma.',
         colCode: 'Código',
         colName: 'Idioma',
-        colNative: 'Nombre nativo',
+        colNative: 'Nombre propio',
+      },
+    },
+    names: {
+      token: 'Token',
+      unknownToken: 'Token desconocido',
+    },
+    reference: {
+      movement: {
+        title: 'Movimiento',
+        note: 'Direcciones: {directions} (o el nombre completo: north, northeast, etc.)',
+        move: 'Mueve el token seleccionado un paso.',
+      },
+      facing: {
+        title: 'Orientación',
+        face: 'Gira el token sin moverlo.',
+      },
+      state: {
+        title: 'Estado',
+        note: 'Estados: {states}',
+        state: 'Fija el estado de movimiento o de acción del token.',
+        action: 'Otro nombre de --state. También admite spellcast y mage-hand.',
+      },
+      menu: {
+        title: 'Menú',
+        menu: 'Abre el panel de control de A.D.A.M. para el token seleccionado.',
+      },
+      config: {
+        title: 'Ajustes (DJ)',
+        show: 'Muestra los ajustes actuales.',
+        gridSize: 'Píxeles por casilla de la cuadrícula (predeterminado: 70).',
+        moveDistance: 'Casillas por movimiento (predeterminado: 1).',
+        autoFace: 'Gira el token hacia donde se mueve (predeterminado: on).',
+        humour: 'Respuestas con huevos de Pascua (predeterminado: on).',
+        language: 'Idioma de los mensajes (por ejemplo fr, de, ja).',
+        profileCreationMode:
+          'Quién puede crear perfiles: gm-only (predeterminado), gm-approved o all-users.',
+        reset: 'Devuelve todos los ajustes a su valor predeterminado.',
+      },
+      profiles: {
+        title: 'Perfiles de token animado',
+        note: 'Un perfil vincula el estado y la orientación de un token con las caras de un token de tabla aleatoria.',
+        list: 'Lista todos los perfiles.',
+        show: 'Muestra el perfil del token seleccionado.',
+        create: 'Crea un perfil nuevo y vacío.',
+        editSide: 'Elige la cara que se muestra para un estado y una orientación.',
+        rename: 'Cambia el nombre de un perfil.',
+        delete: 'Elimina un perfil.',
+        assign: 'Asigna un perfil al token seleccionado.',
+        remove: 'Quita el perfil del token seleccionado.',
+      },
+      drafts: {
+        title: 'Borradores para que los apruebe el DJ',
+        draft: 'Envía un borrador de perfil al DJ para que lo revise.',
+        draftSide:
+          'Elige, en un borrador, la cara que se muestra para un estado y una orientación.',
+        review: 'Lista los borradores pendientes de revisión (solo el DJ).',
+        approve: 'Aprueba un borrador (solo el DJ).',
+        reject: 'Rechaza un borrador (solo el DJ).',
+      },
+      info: {
+        title: 'Información',
+        version: 'Muestra la versión.',
+        credits: 'Muestra los créditos.',
+        help: 'Muestra esta ayuda.',
+        installMacro: 'Instala la macro ADAM-Menu (solo el DJ).',
+      },
+      simon: {
+        title: 'Alias de huevo de Pascua',
+        move: 'Lo mismo que {command} --move.',
+        state: 'Lo mismo que {command} --state.',
+        face: 'Lo mismo que {command} --face.',
+        action: 'Lo mismo que {command} --action.',
+      },
+      journal: {
+        title: 'Paneles de control en el diario',
+        note: 'Pon botones en tus propias entradas del diario para crear paneles de control. Por ejemplo:',
+        moveN: 'Mover al norte.',
+        moveNw: 'Mover al noroeste.',
+        menu: 'Abrir el panel de control.',
       },
     },
   };
@@ -6338,7 +7984,7 @@ const ADAMMod = (() => {
       macroExists: "Ett makro med namnet '<strong>{name}</strong>' finns redan.",
       showReadyMessageInvalid: 'Värdet för klar-meddelandet måste vara: on eller off.',
       simonUnknown:
-        'Simon vet inte hur man: <em>{command}</em><br><br>Prova: <code>!simon says move n</code>',
+        'Simon vet inte hur man gör det här: <em>{command}</em><br><br>Prova: <code>!simon says move n</code>',
     },
     confirm: {
       facing: '<strong>{token}</strong> är nu vänd mot <strong>{direction}</strong>.',
@@ -6375,9 +8021,9 @@ const ADAMMod = (() => {
       off: 'Av',
       showReadyMessage: {
         label: 'Visa klar-meddelandet vid laddning',
-        desc: 'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
+        desc: 'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
       },
-      moreInHelp: 'Hjälp-utdelningen listar alla kommandon och inställningar.',
+      moreInHelp: 'Hjälp-handouten listar alla kommandon och inställningar.',
     },
     profiles: {
       none: 'Inga animerade tokenprofiler är konfigurerade.',
@@ -6428,11 +8074,11 @@ const ADAMMod = (() => {
       settings: 'Inställningar',
       hideReady: 'Dölj vid laddning',
       installMacro: 'Installera makro',
-      helpHandout: 'Öppna Hjälp-utdelningen',
+      helpHandout: 'Öppna Hjälp-handouten',
     },
     ready: {
       body: '<strong>A.D.A.M. {version}</strong> är redo.',
-      hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+      hint: 'Slå på "{setting}" under Inställningar för att se ett litet klar-kort varje gång API-sandlådan startar.',
     },
     welcome: {
       body: '<strong>A.D.A.M. {version}</strong> är redo. Välj en token och öppna menyn för att flytta, vända och animera den, eller installera makrot ADAM-Menu åt dina spelare.',
@@ -6442,13 +8088,13 @@ const ADAMMod = (() => {
         'A.D.A.M. flyttar, vänder och animerar tokens med chattkommandon, kontrollpanelens meny eller knappar i dina egna journalposter.',
       commands: {
         heading: 'Kommandon',
-        note: 'Kommandona och deras beskrivningar är på engelska på alla språk.',
+        note: 'Skriv kommandona exakt som de står här: orden i dem är engelska på alla språk.',
         colCommand: 'Kommando',
         colDescription: 'Vad det gör',
       },
       settings: {
         heading: 'Inställningar',
-        body: 'Endast SL kan ändra inställningarna. De flesta kan även ställas in i modens One-Click-alternativ.',
+        body: 'Endast SL kan ändra inställningarna. De flesta kan även ställas in i Modens One-Click-alternativ.',
         colSetting: 'Inställning',
         colCommand: 'Kommando',
         colDefault: 'Standard',
@@ -6460,6 +8106,84 @@ const ADAMMod = (() => {
         colCode: 'Kod',
         colName: 'Språk',
         colNative: 'Eget namn',
+      },
+    },
+    names: {
+      token: 'Token',
+      unknownToken: 'Okänd token',
+    },
+    reference: {
+      movement: {
+        title: 'Förflyttning',
+        note: 'Riktningar: {directions} (eller fullständiga namn: north, northeast osv.)',
+        move: 'Flyttar den valda token en ruta.',
+      },
+      facing: {
+        title: 'Riktning',
+        face: 'Vänder token utan att flytta den.',
+      },
+      state: {
+        title: 'Tillstånd',
+        note: 'Tillstånd: {states}',
+        state: 'Ställer in tokens förflyttnings- eller handlingstillstånd.',
+        action: 'Ett annat namn för --state. Godtar även spellcast och mage-hand.',
+      },
+      menu: {
+        title: 'Meny',
+        menu: 'Öppnar A.D.A.M:s kontrollpanel för den valda token.',
+      },
+      config: {
+        title: 'Inställningar (SL)',
+        show: 'Visar de aktuella inställningarna.',
+        gridSize: 'Pixlar per ruta i rutnätet (standard: 70).',
+        moveDistance: 'Rutor per förflyttning (standard: 1).',
+        autoFace: 'Vänder token när den flyttas (standard: on).',
+        humour: 'Svar med påskägg (standard: on).',
+        language: 'Språk för meddelandena (till exempel fr, de, ja).',
+        profileCreationMode:
+          'Vem som får skapa profiler: gm-only (standard), gm-approved eller all-users.',
+        reset: 'Återställer alla inställningar till standard.',
+      },
+      profiles: {
+        title: 'Animerade tokenprofiler',
+        note: 'En profil kopplar en tokens tillstånd och riktning till sidorna på en token från en rollable table.',
+        list: 'Listar alla profiler.',
+        show: 'Visar profilen för den valda token.',
+        create: 'Skapar en ny, tom profil.',
+        editSide: 'Väljer vilken sida som visas för ett tillstånd och en riktning.',
+        rename: 'Byter namn på en profil.',
+        delete: 'Raderar en profil.',
+        assign: 'Ger den valda token en profil.',
+        remove: 'Tar bort profilen från den valda token.',
+      },
+      drafts: {
+        title: 'Utkast för godkännande av SL',
+        draft: 'Skickar ett profilutkast till SL för granskning.',
+        draftSide: 'Väljer vilken sida som visas för ett tillstånd och en riktning i ett utkast.',
+        review: 'Listar utkasten som väntar på granskning (endast SL).',
+        approve: 'Godkänner ett utkast (endast SL).',
+        reject: 'Avvisar ett utkast (endast SL).',
+      },
+      info: {
+        title: 'Info',
+        version: 'Visar versionen.',
+        credits: 'Visar medverkande.',
+        help: 'Visar den här hjälpen.',
+        installMacro: 'Installerar makrot ADAM-Menu (endast SL).',
+      },
+      simon: {
+        title: 'Påskäggsalias',
+        move: 'Samma som {command} --move.',
+        state: 'Samma som {command} --state.',
+        face: 'Samma som {command} --face.',
+        action: 'Samma som {command} --action.',
+      },
+      journal: {
+        title: 'Knappaneler i journalen',
+        note: 'Lägg knappar i dina egna journalposter för att göra knappaneler. Till exempel:',
+        moveN: 'Flyttar norrut.',
+        moveNw: 'Flyttar mot nordväst.',
+        menu: 'Öppnar kontrollpanelen.',
       },
     },
   };
@@ -6480,8 +8204,8 @@ const ADAMMod = (() => {
       unknownCommand: 'Bilinmeyen Komut',
       moveError: 'Hareket Hatası',
       macroExists: 'Makro Zaten Var',
-      macroInstalled: 'Makro Yüklendi',
-      invalidUsage: 'Geçersiz Kullanım',
+      macroInstalled: 'Makro Kuruldu',
+      invalidUsage: 'Hatalı Kullanım',
       profileAssigned: 'Profil Atandı',
       profileRemoved: 'Profil Kaldırıldı',
       unknownProfile: 'Bilinmeyen Profil',
@@ -6491,11 +8215,11 @@ const ADAMMod = (() => {
       versionInfo: 'Sürüm Bilgisi',
       creditsTitle: 'Emeği Geçenler',
       adamsMenu: 'A.D.A.M. Kontrol Paneli',
-      adamsHelp: 'A.D.A.M. Yardım',
-      adamsSettings: 'A.D.A.M. Ayarlar',
-      profiles: 'Yapılandırılmış Profiller',
+      adamsHelp: 'A.D.A.M. Yardımı',
+      adamsSettings: 'A.D.A.M. Ayarları',
+      profiles: 'Tanımlı Profiller',
       tokenProfile: 'Token Profili',
-      success: 'Tamam',
+      success: 'Başarılı',
       langSet: 'Dil Ayarlandı',
       langInvalid: 'Geçersiz Dil',
       profileCreated: 'Profil Oluşturuldu',
@@ -6505,23 +8229,23 @@ const ADAMMod = (() => {
       draftSubmitted: 'Taslak Gönderildi',
       draftApproved: 'Taslak Onaylandı',
       draftRejected: 'Taslak Reddedildi',
-      pendingDrafts: 'Bekleyen Profil Taslakları',
+      pendingDrafts: 'Onay Bekleyen Profil Taslakları',
       profileCreationMode: 'Profil Oluşturma Modu',
-      draftNotification: 'Profil Taslağı Bekliyor',
+      draftNotification: 'Onay Bekleyen Profil Taslağı',
       welcome: "A.D.A.M.'a Hoş Geldiniz",
     },
     errors: {
       noTokenSelected:
         'Token seçilmedi. Lütfen önce bir token seçin, ardından bir yön düğmesine tıklayın.',
       noTokenSelectedStill: 'Hâlâ token seçilmedi.',
-      noTokenSelectedPersistent: 'Azminize hayranım. Önce bir token seçin.',
+      noTokenSelectedPersistent: 'Azminize hayran kaldım. Önce bir token seçin.',
       tokenNotFound: 'Seçilen token bulunamadı.',
       missingDirection:
         'Lütfen bir yön belirtin. Örnek: <code>!adam --move n</code><br><em>Yönler: n, ne, e, se, s, sw, w, nw</em>',
       invalidDirection:
-        'Bilinmeyen yön: <strong>{value}</strong><br><br>Geçerli: n, ne, e, se, s, sw, w, nw (veya north, northeast gibi tam adlar)',
-      missingState: 'Lütfen bir durum belirtin.<br>Geçerli: {states}',
-      invalidState: 'Bilinmeyen durum: <strong>{value}</strong><br><br>Geçerli: {states}',
+        'Bilinmeyen yön: <strong>{value}</strong><br><br>Geçerli değerler: n, ne, e, se, s, sw, w, nw (veya north, northeast gibi tam adlar)',
+      missingState: 'Lütfen bir durum belirtin.<br>Geçerli değerler: {states}',
+      invalidState: 'Bilinmeyen durum: <strong>{value}</strong><br><br>Geçerli değerler: {states}',
       missingAction:
         'Lütfen bir eylem belirtin. Örnekler: help, spellcast, rage, dash, sneak, idle, combat',
       invalidAction:
@@ -6529,27 +8253,27 @@ const ADAMMod = (() => {
       accessDeniedConfig: 'Ayarları yalnızca GM değiştirebilir.',
       accessDeniedProfileAssign: 'Profilleri yalnızca GM atayabilir.',
       accessDeniedProfileRemove: 'Profilleri yalnızca GM kaldırabilir.',
-      accessDeniedMacro: 'Makroları yalnızca GM yükleyebilir.',
+      accessDeniedMacro: 'Makroyu yalnızca GM kurabilir.',
       accessDeniedReset: 'Ayarları yalnızca GM sıfırlayabilir.',
       unknownCommand:
-        'Bilinmeyen komut. Kullanılabilir komutların listesi için <code>!adam --help</code> komutunu deneyin.',
+        'Bilinmeyen komut. Kullanılabilir komutların listesi için <code>!adam --help</code> yazın.',
       moveFailed: 'Hareket başarısız oldu.',
       gridSizeInvalid: 'Izgara boyutu 10 ile 1000 (piksel) arasında bir tam sayı olmalıdır.',
       moveDistanceInvalid: 'Hareket mesafesi 1 ile 20 (kare) arasında bir tam sayı olmalıdır.',
-      autoFaceInvalid: 'Otomatik yönelme değeri şunlardan biri olmalıdır: on veya off.',
-      humourInvalid: 'Mizah değeri şunlardan biri olmalıdır: on veya off.',
-      langInvalid: 'Geçersiz dil. Desteklenenler: {locales}',
+      autoFaceInvalid: 'Otomatik yönelme değeri on veya off olmalıdır.',
+      humourInvalid: 'Mizah değeri on veya off olmalıdır.',
+      langInvalid: 'Geçersiz dil. Desteklenen diller: {locales}',
       profileUsage:
         'Kullanım: <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
       profileAssignUsage: 'Kullanım: <code>!adam --profile assign &lt;profileId&gt;</code>',
       profileUnknown:
-        '<strong>{id}</strong> profili yok. Kullanılabilir profilleri görmek için <code>!adam --profile list</code> komutunu kullanın.',
+        '<strong>{id}</strong> adlı bir profil yok. Kullanılabilir profilleri görmek için <code>!adam --profile list</code> komutunu kullanın.',
       profileUnknownSub:
-        'Bilinmeyen profil alt komutu: <strong>{sub}</strong><br><br>Geçerli: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
+        'Bilinmeyen profil alt komutu: <strong>{sub}</strong><br><br>Geçerli değerler: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
       profileIdInvalid:
-        'Geçersiz profil kimliği: <strong>{id}</strong>. Yalnızca harf, rakam, kısa çizgi ve alt çizgi kullanın (en fazla 50 karakter).',
+        'Geçersiz profil kimliği: <strong>{id}</strong>. Yalnızca İngilizce harf, rakam, kısa çizgi ve alt çizgi kullanın (en fazla 50 karakter).',
       profileAlreadyExists:
-        '<strong>{id}</strong> profili zaten var. Değiştirmek için <code>!adam --profile edit-side</code> komutunu kullanın ya da önce silin.',
+        '<strong>{id}</strong> profili zaten var. Değiştirmek için <code>!adam --profile edit-side</code> komutunu kullanın ya da önce profili silin.',
       profileNotFound: '<strong>{id}</strong> profili bulunamadı.',
       profileCreateUsage:
         'Kullanım: <code>!adam --profile create &lt;profileId&gt; &lt;displayName&gt;</code>',
@@ -6563,14 +8287,14 @@ const ADAMMod = (() => {
       profileDraftSideUsage:
         'Kullanım: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
       profileDraftNotFound:
-        '<strong>{id}</strong> için bekleyen taslak bulunamadı. <code>!adam --profile draft</code> komutuyla bir taslak gönderin.',
+        '<strong>{id}</strong> için onay bekleyen taslak bulunamadı. <code>!adam --profile draft</code> komutuyla bir taslak gönderin.',
       profileGmOnly: 'Profilleri yalnızca GM oluşturabilir.',
       profileEditGmOnly: 'Bu profili yalnızca GM değiştirebilir.',
       profileDeleteGmOnly: 'Bu profili yalnızca GM silebilir.',
       profileGlobalReadOnly:
-        '<strong>{id}</strong> genel bir profildir ve yalnızca GM tarafından değiştirilebilir.',
+        '<strong>{id}</strong> ortak bir profildir ve yalnızca GM tarafından değiştirilebilir.',
       profileNotOwned:
-        '<strong>{id}</strong> profilinin sahibi değilsiniz ve onu değiştiremezsiniz.',
+        '<strong>{id}</strong> profili size ait değil, bu yüzden onu değiştiremezsiniz.',
       profileModeRequiresDraft:
         'Bu oyunda profil oluşturmak GM onayı gerektirir. Taslak göndermek için <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> komutunu kullanın.',
       profileAssignNoControl:
@@ -6578,23 +8302,23 @@ const ADAMMod = (() => {
       profileAssignNotOwned:
         'Kendi profillerinizi yalnızca kontrol ettiğiniz tokenlere atayabilirsiniz. <strong>{id}</strong> profili başka bir oyuncuya ait.',
       profileCreationModeInvalid:
-        'Geçersiz profil oluşturma modu. Geçerli: gm-only, gm-approved, all-users.',
-      profileReviewGmOnly: 'Bekleyen taslakları yalnızca GM inceleyebilir.',
+        'Geçersiz profil oluşturma modu. Geçerli değerler: gm-only, gm-approved, all-users.',
+      profileReviewGmOnly: 'Onay bekleyen taslakları yalnızca GM inceleyebilir.',
       profileApproveGmOnly: 'Profil taslaklarını yalnızca GM onaylayabilir.',
       profileRejectGmOnly: 'Profil taslaklarını yalnızca GM reddedebilir.',
-      invalidAnimSet: 'Animasyon seti şunlardan biri olmalıdır: north veya south.',
-      invalidSideNumber: 'Yüz numarası pozitif bir tam sayı (1 veya daha büyük) olmalıdır.',
-      noDrafts: 'Bekleyen profil taslağı yok.',
+      invalidAnimSet: 'Animasyon seti north veya south olmalıdır.',
+      invalidSideNumber: 'Yüz numarası 1 veya daha büyük bir tam sayı olmalıdır.',
+      noDrafts: 'Onay bekleyen profil taslağı yok.',
       profileDraftConflict:
-        '<strong>{id}</strong> için bekleyen bir taslak zaten var ve başka bir oyuncuya ait.',
+        '<strong>{id}</strong> için onay bekleyen bir taslak zaten var ve başka bir oyuncuya ait.',
       profileDraftNotGmApproved:
-        'Taslak gönderimi yalnızca profil oluşturma modu <code>gm-approved</code> olduğunda kullanılabilir.',
+        'Taslaklar yalnızca profil oluşturma modu <code>gm-approved</code> olduğunda gönderilebilir.',
       profileApproveConflict:
-        '<strong>{id}</strong> adlı etkin bir profil zaten var. Bu taslağı onaylamadan önce onu silin.',
+        '<strong>{id}</strong> adlı etkin bir profil zaten var. Bu taslağı onaylamadan önce o profili silin.',
       macroExists: "'<strong>{name}</strong>' adlı bir makro zaten var.",
-      showReadyMessageInvalid: 'Hazır mesajı değeri şunlardan biri olmalıdır: on veya off.',
+      showReadyMessageInvalid: 'Hazır mesajını gösterme değeri on veya off olmalıdır.',
       simonUnknown:
-        'Simon bunu yapmayı bilmiyor: <em>{command}</em><br><br>Deneyin: <code>!simon says move n</code>',
+        'Simon bunu nasıl yapacağını bilmiyor: <em>{command}</em><br><br>Şunu deneyin: <code>!simon says move n</code>',
     },
     confirm: {
       facing: '<strong>{token}</strong> artık <strong>{direction}</strong> yönüne bakıyor.',
@@ -6604,18 +8328,17 @@ const ADAMMod = (() => {
       profileAssigned: '<strong>{id}</strong> profili <strong>{token}</strong> tokenine atandı.',
       profileRemoved: 'Profil <strong>{token}</strong> tokeninden kaldırıldı.',
       profileCreated: '<strong>{id}</strong> profili oluşturuldu.',
-      profileSideSet: 'Profil <strong>{id}</strong>: {state}/{animSet} → yüz {number}.',
-      profileRenamed:
-        '<strong>{id}</strong> profili <strong>{name}</strong> olarak yeniden adlandırıldı.',
+      profileSideSet: '<strong>{id}</strong> profili: {state}/{animSet} → {number}. yüz.',
+      profileRenamed: '<strong>{id}</strong> profilinin yeni adı: <strong>{name}</strong>.',
       profileDeleted: '<strong>{id}</strong> profili silindi.',
       profileDraftSubmitted: '<strong>{id}</strong> profil taslağı GM onayına gönderildi.',
       profileDraftApproved:
         '<strong>{id}</strong> profil taslağı onaylandı ve etkin profillere eklendi.',
       profileDraftRejected: '<strong>{id}</strong> profil taslağı reddedildi.',
       macroInstalled:
-        "Genel makro '<strong>{name}</strong>' oluşturuldu ve tüm oyuncular tarafından görülebilir.",
+        "Ortak makro '<strong>{name}</strong>' oluşturuldu ve tüm oyuncular tarafından görülebiliyor.",
       configUpdated: 'Ayarlar güncellendi.',
-      settingsReset: '<strong>Ayarlar fabrika varsayılanlarına sıfırlandı.</strong>',
+      settingsReset: '<strong>Tüm ayarlar varsayılan değerlerine döndürüldü.</strong>',
       langSet: 'Dil {locale} olarak ayarlandı.',
     },
     settings: {
@@ -6623,21 +8346,21 @@ const ADAMMod = (() => {
       gridSizeDesc: 'Kare başına {size}px',
       moveDistance: 'Hareket Mesafesi',
       moveDistanceDesc: '{squares} kare — hareket başına {pixels}px',
-      autoFace: 'Harekette Otomatik Yönelme',
-      humour: 'Mizah (Sürprizler)',
+      autoFace: 'Hareket Ederken Otomatik Yönelme',
+      humour: 'Mizah (Sürpriz Yanıtlar)',
       language: 'Dil',
       profileCreationMode: 'Profil Oluşturma Modu',
       on: 'Açık',
       off: 'Kapalı',
       showReadyMessage: {
-        label: 'Yüklemede hazır mesajını göster',
-        desc: "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
+        label: 'Yüklenirken hazır mesajını göster',
+        desc: "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeleri olan kısa bir kart fısıldar.",
       },
-      moreInHelp: 'Yardım belgesinde tüm komutlar ve ayarlar listelenir.',
+      moreInHelp: 'Tüm komutlar ve ayarlar Yardım belgesinde listelenir.',
     },
     profiles: {
-      none: 'Yapılandırılmış animasyonlu token profili yok.',
-      noProfile: 'Seçilen tokene atanmış profil yok.',
+      none: 'Tanımlı bir animasyonlu token profili yok.',
+      noProfile: 'Seçilen tokene atanmış bir profil yok.',
       id: 'Profil Kimliği',
       displayName: 'Görünen Ad',
       mappedStates: 'Eşlenen Durumlar',
@@ -6660,7 +8383,7 @@ const ADAMMod = (() => {
       help: 'Yardım',
       config: 'Ayarlar',
       states: {
-        idle: 'Beklemede',
+        idle: 'Bekleme',
         combat: 'Savaş',
         walk: 'Yürüme',
         dash: 'Atılma',
@@ -6673,7 +8396,7 @@ const ADAMMod = (() => {
     info: {
       subtitle: 'Animated Direction And Movement',
       versionLabel: 'Sürüm',
-      updatedLabel: 'Güncellendi',
+      updatedLabel: 'Güncelleme',
       creditsBody:
         'A.D.A.M.<br>Animated Direction And Movement<br><br>SIMON ile çalışır.<br>Adı kesinlikle Simon değil.',
       ready: 'MOD HAZIR',
@@ -6682,8 +8405,8 @@ const ADAMMod = (() => {
       menu: 'Menü',
       help: 'Yardım',
       settings: 'Ayarlar',
-      hideReady: 'Yüklemede gizle',
-      installMacro: 'Makroyu yükle',
+      hideReady: 'Yüklenirken gizle',
+      installMacro: 'Makroyu kur',
       helpHandout: 'Yardım belgesini aç',
     },
     ready: {
@@ -6691,14 +8414,14 @@ const ADAMMod = (() => {
       hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
     },
     welcome: {
-      body: '<strong>A.D.A.M. {version}</strong> hazır. Bir token seçip hareket ettirmek, döndürmek ve canlandırmak için menüyü açın ya da oyuncularınız için ADAM-Menu makrosunu yükleyin.',
+      body: '<strong>A.D.A.M. {version}</strong> hazır. Bir tokeni hareket ettirmek, döndürmek ve canlandırmak için onu seçip menüyü açın ya da oyuncularınız için ADAM-Menu makrosunu kurun.',
     },
     handout: {
       intro:
         'A.D.A.M. tokenleri sohbet komutlarıyla, kontrol paneli menüsüyle veya kendi günlük girdilerinizdeki düğmelerle hareket ettirir, döndürür ve canlandırır.',
       commands: {
         heading: 'Komutlar',
-        note: 'Komutlar ve açıklamaları her dilde İngilizcedir.',
+        note: 'Komutları tam olarak gösterildiği gibi yazın: komutlardaki sözcükler her dilde İngilizce kalır.',
         colCommand: 'Komut',
         colDescription: 'Ne yapar',
       },
@@ -6715,7 +8438,85 @@ const ADAMMod = (() => {
         switch: 'O dile geçmek için bir koda tıklayın.',
         colCode: 'Kod',
         colName: 'Dil',
-        colNative: 'Yerel ad',
+        colNative: 'Kendi dilindeki adı',
+      },
+    },
+    names: {
+      token: 'Token',
+      unknownToken: 'Bilinmeyen token',
+    },
+    reference: {
+      movement: {
+        title: 'Hareket',
+        note: 'Yönler: {directions} (veya tam adlar: north, northeast vb.)',
+        move: 'Seçili tokeni bir adım hareket ettirir.',
+      },
+      facing: {
+        title: 'Bakış Yönü',
+        face: 'Tokeni hareket ettirmeden döndürür.',
+      },
+      state: {
+        title: 'Durum',
+        note: 'Durumlar: {states}',
+        state: 'Tokenin hareket veya eylem durumunu ayarlar.',
+        action: '--state için başka bir ad. spellcast ve mage-hand değerlerini de kabul eder.',
+      },
+      menu: {
+        title: 'Menü',
+        menu: 'Seçili token için A.D.A.M. kontrol panelini açar.',
+      },
+      config: {
+        title: 'Ayarlar (GM)',
+        show: 'Geçerli ayarları gösterir.',
+        gridSize: 'Izgara karesi başına piksel (varsayılan: 70).',
+        moveDistance: 'Hareket başına kare sayısı (varsayılan: 1).',
+        autoFace: 'Token hareket edince onu döndürür (varsayılan: on).',
+        humour: 'Sürpriz esprili yanıtlar (varsayılan: on).',
+        language: 'Mesajların dili (örneğin fr, de, ja).',
+        profileCreationMode:
+          'Profilleri kimin oluşturabileceği: gm-only (varsayılan), gm-approved veya all-users.',
+        reset: 'Tüm ayarları varsayılan değerlerine döndürür.',
+      },
+      profiles: {
+        title: 'Animasyonlu token profilleri',
+        note: 'Profil, bir tokenin durumunu ve bakış yönünü bir rollable table tokeninin yüzlerine bağlar.',
+        list: 'Tüm profilleri listeler.',
+        show: 'Seçili tokenin profilini gösterir.',
+        create: 'Yeni, boş bir profil oluşturur.',
+        editSide: 'Bir durum ve bakış yönü için gösterilecek yüzü seçer.',
+        rename: 'Bir profili yeniden adlandırır.',
+        delete: 'Bir profili siler.',
+        assign: 'Seçili tokene bir profil atar.',
+        remove: 'Seçili tokenin profilini kaldırır.',
+      },
+      drafts: {
+        title: 'GM onayı için taslaklar',
+        draft: 'GM incelesin diye bir profil taslağı gönderir.',
+        draftSide: 'Taslakta bir durum ve bakış yönü için gösterilecek yüzü seçer.',
+        review: 'İnceleme bekleyen taslakları listeler (yalnızca GM).',
+        approve: 'Bir taslağı onaylar (yalnızca GM).',
+        reject: 'Bir taslağı reddeder (yalnızca GM).',
+      },
+      info: {
+        title: 'Bilgi',
+        version: 'Sürümü gösterir.',
+        credits: 'Emeği geçenleri gösterir.',
+        help: 'Bu yardımı gösterir.',
+        installMacro: 'ADAM-Menu makrosunu kurar (yalnızca GM).',
+      },
+      simon: {
+        title: 'Sürpriz takma ad',
+        move: '{command} --move ile aynı.',
+        state: '{command} --state ile aynı.',
+        face: '{command} --face ile aynı.',
+        action: '{command} --action ile aynı.',
+      },
+      journal: {
+        title: 'Günlükte kontrol panelleri',
+        note: 'Kontrol panelleri yapmak için kendi günlük girdilerinize düğmeler koyun. Örneğin:',
+        moveN: 'Kuzeye hareket et.',
+        moveNw: 'Kuzeybatıya hareket et.',
+        menu: 'Kontrol panelini aç.',
       },
     },
   };
@@ -6737,7 +8538,7 @@ const ADAMMod = (() => {
       moveError: 'Помилка переміщення',
       macroExists: 'Макрос уже існує',
       macroInstalled: 'Макрос встановлено',
-      invalidUsage: 'Неправильне використання',
+      invalidUsage: 'Неправильний синтаксис',
       profileAssigned: 'Профіль призначено',
       profileRemoved: 'Профіль знято',
       unknownProfile: 'Невідомий профіль',
@@ -6780,11 +8581,11 @@ const ADAMMod = (() => {
       invalidState: 'Невідомий стан: <strong>{value}</strong><br><br>Допустимі: {states}',
       missingAction: 'Вкажіть дію. Приклади: help, spellcast, rage, dash, sneak, idle, combat',
       invalidAction: 'Невідома дія: <strong>{value}</strong><br><br>Відомі дії: {actions}',
-      accessDeniedConfig: 'Змінювати налаштування може лише ведучий.',
-      accessDeniedProfileAssign: 'Призначати профілі може лише ведучий.',
-      accessDeniedProfileRemove: 'Знімати профілі може лише ведучий.',
-      accessDeniedMacro: 'Встановлювати макроси може лише ведучий.',
-      accessDeniedReset: 'Скидати налаштування може лише ведучий.',
+      accessDeniedConfig: 'Змінювати налаштування може лише Майстер.',
+      accessDeniedProfileAssign: 'Призначати профілі може лише Майстер.',
+      accessDeniedProfileRemove: 'Знімати профілі може лише Майстер.',
+      accessDeniedMacro: 'Встановлювати макроси може лише Майстер.',
+      accessDeniedReset: 'Скидати налаштування може лише Майстер.',
       unknownCommand:
         'Невідома команда. Введіть <code>!adam --help</code>, щоб переглянути список доступних команд.',
       moveFailed: 'Не вдалося перемістити токен.',
@@ -6818,22 +8619,22 @@ const ADAMMod = (() => {
         'Використання: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
       profileDraftNotFound:
         'Для <strong>{id}</strong> немає чернетки на розгляді. Надішліть її командою <code>!adam --profile draft</code>.',
-      profileGmOnly: 'Створювати профілі може лише ведучий.',
-      profileEditGmOnly: 'Змінювати цей профіль може лише ведучий.',
-      profileDeleteGmOnly: 'Видаляти цей профіль може лише ведучий.',
+      profileGmOnly: 'Створювати профілі може лише Майстер.',
+      profileEditGmOnly: 'Змінювати цей профіль може лише Майстер.',
+      profileDeleteGmOnly: 'Видаляти цей профіль може лише Майстер.',
       profileGlobalReadOnly:
-        'Профіль <strong>{id}</strong> — глобальний, змінювати його може лише ведучий.',
+        'Профіль <strong>{id}</strong> — глобальний, змінювати його може лише Майстер.',
       profileNotOwned: 'Ви не власник профілю <strong>{id}</strong> і не можете його змінювати.',
       profileModeRequiresDraft:
-        'У цій грі для створення профілю потрібне схвалення ведучого. Надішліть чернетку командою <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
+        'У цій грі для створення профілю потрібне схвалення Майстра. Надішліть чернетку командою <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
       profileAssignNoControl: 'Особисті профілі можна призначати лише токенам, якими ви керуєте.',
       profileAssignNotOwned:
         'Власні профілі можна призначати лише токенам, якими ви керуєте. Профіль <strong>{id}</strong> належить іншому гравцеві.',
       profileCreationModeInvalid:
         'Неправильний режим створення профілів. Допустимі: gm-only, gm-approved, all-users.',
-      profileReviewGmOnly: 'Переглядати чернетки на розгляді може лише ведучий.',
-      profileApproveGmOnly: 'Схвалювати чернетки профілів може лише ведучий.',
-      profileRejectGmOnly: 'Відхиляти чернетки профілів може лише ведучий.',
+      profileReviewGmOnly: 'Переглядати чернетки на розгляді може лише Майстер.',
+      profileApproveGmOnly: 'Схвалювати чернетки профілів може лише Майстер.',
+      profileRejectGmOnly: 'Відхиляти чернетки профілів може лише Майстер.',
       invalidAnimSet: 'Набір анімацій має бути: north або south.',
       invalidSideNumber: 'Номер сторони має бути цілим додатним числом (1 або більше).',
       noDrafts: 'Немає чернеток профілів на розгляді.',
@@ -6860,7 +8661,7 @@ const ADAMMod = (() => {
       profileRenamed: 'Профіль <strong>{id}</strong> перейменовано на <strong>{name}</strong>.',
       profileDeleted: 'Профіль <strong>{id}</strong> видалено.',
       profileDraftSubmitted:
-        'Чернетку профілю <strong>{id}</strong> надіслано ведучому на схвалення.',
+        'Чернетку профілю <strong>{id}</strong> надіслано Майстрові на схвалення.',
       profileDraftApproved:
         'Чернетку профілю <strong>{id}</strong> схвалено та додано до активних профілів.',
       profileDraftRejected: 'Чернетку профілю <strong>{id}</strong> відхилено.',
@@ -6883,9 +8684,9 @@ const ADAMMod = (() => {
       off: 'Вимк.',
       showReadyMessage: {
         label: 'Показувати повідомлення про готовність під час завантаження',
-        desc: 'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Налаштування.',
+        desc: 'Під час кожного запуску пісочниці API шепоче Майстрові коротку картку з кнопками Меню, Довідка та Налаштування.',
       },
-      moreInHelp: 'У роздатковому матеріалі «Довідка» наведено всі команди й налаштування.',
+      moreInHelp: 'Усі команди й налаштування наведено в роздатковому матеріалі з довідкою.',
     },
     profiles: {
       none: 'Профілі анімованих токенів не налаштовано.',
@@ -6914,11 +8715,11 @@ const ADAMMod = (() => {
       states: {
         idle: 'Спокій',
         combat: 'Бій',
-        walk: 'Крок',
+        walk: 'Ходьба',
         dash: 'Ривок',
         sneak: 'Скритність',
         rage: 'Лють',
-        spellcasting: 'Закляття',
+        spellcasting: 'Чаклування',
         help: 'Допомога',
       },
     },
@@ -6950,13 +8751,13 @@ const ADAMMod = (() => {
         'A.D.A.M. переміщує, повертає й анімує токени командами в чаті, через меню пульта керування або кнопками у ваших власних записах журналу.',
       commands: {
         heading: 'Команди',
-        note: 'Команди та їхні описи всіма мовами подано англійською.',
+        note: 'Вводьте команди точно так, як їх написано: їхні слова будь-якою мовою залишаються англійськими.',
         colCommand: 'Команда',
         colDescription: 'Що робить',
       },
       settings: {
         heading: 'Налаштування',
-        body: 'Змінювати налаштування може лише ведучий. Більшість із них також можна задати в параметрах One-Click мода.',
+        body: 'Змінювати налаштування може лише Майстер. Більшість із них також можна задати в параметрах One-Click мода.',
         colSetting: 'Налаштування',
         colCommand: 'Команда',
         colDefault: 'Типово',
@@ -6967,7 +8768,85 @@ const ADAMMod = (() => {
         switch: 'Натисніть код, щоб перейти на цю мову.',
         colCode: 'Код',
         colName: 'Мова',
-        colNative: 'Рідна назва',
+        colNative: 'Власна назва',
+      },
+    },
+    names: {
+      token: 'Токен',
+      unknownToken: 'Невідомий токен',
+    },
+    reference: {
+      movement: {
+        title: 'Рух',
+        note: 'Напрямки: {directions} (або повні назви: north, northeast тощо)',
+        move: 'Перемістити вибраний токен на один крок.',
+      },
+      facing: {
+        title: 'Поворот',
+        face: 'Повернути токен, не переміщуючи його.',
+      },
+      state: {
+        title: 'Стан',
+        note: 'Стани: {states}',
+        state: 'Задати токену стан руху або дії.',
+        action: 'Інша назва для --state. Також приймає spellcast і mage-hand.',
+      },
+      menu: {
+        title: 'Меню',
+        menu: 'Відкрити пульт керування A.D.A.M. для вибраного токена.',
+      },
+      config: {
+        title: 'Налаштування (Майстер)',
+        show: 'Показати поточні налаштування.',
+        gridSize: 'Пікселів у клітинці сітки (типово: 70).',
+        moveDistance: 'Клітинок за одне переміщення (типово: 1).',
+        autoFace: 'Повертати токен під час руху (типово: on).',
+        humour: 'Жартівливі відповіді-пасхалки (типово: on).',
+        language: 'Мова повідомлень (наприклад, fr, de, ja).',
+        profileCreationMode:
+          'Хто може створювати профілі: gm-only (типово), gm-approved або all-users.',
+        reset: 'Повернути всі налаштування до типових значень.',
+      },
+      profiles: {
+        title: 'Профілі анімованих токенів',
+        note: "Профіль пов'язує стан і поворот токена зі сторонами токена з випадкової таблиці.",
+        list: 'Показати всі профілі.',
+        show: 'Показати профіль вибраного токена.',
+        create: 'Створити новий порожній профіль.',
+        editSide: 'Вибрати сторону, яку показано для стану й повороту.',
+        rename: 'Перейменувати профіль.',
+        delete: 'Видалити профіль.',
+        assign: 'Призначити профіль вибраному токену.',
+        remove: 'Зняти профіль із вибраного токена.',
+      },
+      drafts: {
+        title: 'Чернетки на схвалення Майстра',
+        draft: 'Надіслати чернетку профілю Майстрові на розгляд.',
+        draftSide: 'Вибрати сторону для стану й повороту в чернетці.',
+        review: 'Показати чернетки, що чекають на розгляд (лише Майстер).',
+        approve: 'Схвалити чернетку (лише Майстер).',
+        reject: 'Відхилити чернетку (лише Майстер).',
+      },
+      info: {
+        title: 'Відомості',
+        version: 'Показати версію.',
+        credits: 'Показати авторів.',
+        help: 'Показати цю довідку.',
+        installMacro: 'Встановити макрос ADAM-Menu (лише Майстер).',
+      },
+      simon: {
+        title: 'Жартівливий псевдонім',
+        move: 'Те саме, що {command} --move.',
+        state: 'Те саме, що {command} --state.',
+        face: 'Те саме, що {command} --face.',
+        action: 'Те саме, що {command} --action.',
+      },
+      journal: {
+        title: 'Панелі керування в журналі',
+        note: 'Додайте кнопки у власні записи журналу, і вийдуть панелі керування. Наприклад:',
+        moveN: 'Крок на північ.',
+        moveNw: 'Крок на північний захід.',
+        menu: 'Відкрити пульт керування.',
       },
     },
   };
@@ -7329,17 +9208,6 @@ const ADAMMod = (() => {
   }
 
   /**
-   * Keeps a block of English, such as the command reference, left to right.
-   *
-   * @param {string} html Trusted HTML.
-   * @param {string} locale Locale code of the text around it.
-   * @returns {string} HTML, unchanged for left-to-right locales.
-   */
-  function keepBlockLtr(html, locale) {
-    return isRtlLocale(locale) ? `<div style="direction:ltr;text-align:left">${html}</div>` : html;
-  }
-
-  /**
    * Keeps the chat commands shown in a message or handout left to right, so a
    * right-to-left language does not move a command's "!" to its far end. Other
    * languages get the HTML back unchanged.
@@ -7393,7 +9261,7 @@ const ADAMMod = (() => {
    * @param {object} [vars] Interpolation variables mapped to {placeholder} names.
    * @returns {string} Translated and interpolated string. Returns the key when not found.
    */
-  function t(key, locale, vars = {}) {
+  function t$1(key, locale, vars = {}) {
     const lang = getLocale(locale);
     const parts = key.split('.');
     let value = getNestedValue(TRANSLATIONS[lang], parts);
@@ -7960,8 +9828,8 @@ const ADAMMod = (() => {
    * @param {string} [lang] Locale code of the text, when it is not the language in use.
    * @returns {void}
    */
-  function whisperSenderError(msgObj, html, header = 'Error', lang = getSettings().language) {
-    whisperHtml(msgObj, buildError(header, html, lang));
+  function whisperSenderError(msgObj, html, header = '', lang = getSettings().language) {
+    whisperHtml(msgObj, buildError(header || t('titles.error', lang), html, lang));
   }
 
   /**
@@ -8000,107 +9868,113 @@ const ADAMMod = (() => {
     whisperGMHtml(buildSuccess(html, header));
   }
 
-  /**
-   * The command reference, shown in the chat help and the Help handout.
-   * Help text is in English for all locales: it is technical documentation
-   * whose command words only make sense in English.
-   *
-   * Each section: [title, note or '', [[command, description], ...]].
-   */
-  const HELP_SECTIONS = [
+  // The command reference: [section key, has a note, [[command, description key], ...]].
+  // The commands stay in English, as they are typed; the rest is translated.
+  const REFERENCE = [
+    ['movement', true, [[`${COMMAND} --move <direction>`, 'move']]],
+    ['facing', false, [[`${COMMAND} --face <direction>`, 'face']]],
     [
-      'Movement',
-      `Directions: ${DIRECTIONS.join(', ')} (or full names: north, northeast, etc.)`,
-      [[`${COMMAND} --move <direction>`, 'Move the selected token one step.']],
-    ],
-    ['Facing', '', [[`${COMMAND} --face <direction>`, 'Rotate the token without moving it.']]],
-    [
-      'State',
-      `States: ${ALLOWED_STATES.join(', ')}`,
+      'state',
+      true,
       [
-        [`${COMMAND} --state <state>`, 'Set the token movement or action state.'],
-        [`${COMMAND} --action <action>`, 'Alias for state. Also accepts: spellcast, mage-hand.'],
+        [`${COMMAND} --state <state>`, 'state'],
+        [`${COMMAND} --action <action>`, 'action'],
       ],
     ],
-    ['Menu', '', [[`${COMMAND} --menu`, 'Open the A.D.A.M. control deck for the selected token.']]],
+    ['menu', false, [[`${COMMAND} --menu`, 'menu']]],
     [
-      'Configuration (GM)',
-      '',
+      'config',
+      false,
       [
-        [`${COMMAND} --config`, 'Show the current settings.'],
-        [`${COMMAND} --config grid-size <n>`, 'Pixels per grid square (default: 70).'],
-        [`${COMMAND} --config move-distance <n>`, 'Squares per move step (default: 1).'],
-        [`${COMMAND} --config auto-face <on|off>`, 'Rotate the token on move (default: on).'],
-        [`${COMMAND} --config humour <on|off>`, 'Easter egg responses (default: on).'],
-        [`${COMMAND} --config language <locale>`, 'Output language (e.g. fr, de, ja).'],
-        [
-          `${COMMAND} --config profile-creation-mode <mode>`,
-          'Who can create profiles: gm-only (default), gm-approved, all-users.',
-        ],
-        [`${COMMAND} --config reset`, 'Reset all settings to factory defaults.'],
+        [`${COMMAND} --config`, 'show'],
+        [`${COMMAND} --config grid-size <n>`, 'gridSize'],
+        [`${COMMAND} --config move-distance <n>`, 'moveDistance'],
+        [`${COMMAND} --config auto-face <on|off>`, 'autoFace'],
+        [`${COMMAND} --config humour <on|off>`, 'humour'],
+        [`${COMMAND} --config language <locale>`, 'language'],
+        [`${COMMAND} --config profile-creation-mode <mode>`, 'profileCreationMode'],
+        [`${COMMAND} --config reset`, 'reset'],
       ],
     ],
     [
-      'Animated Token Profiles',
-      'Profiles map token state + facing direction to rollable token side numbers.',
+      'profiles',
+      true,
       [
-        [`${COMMAND} --profile list`, 'List all configured profiles.'],
-        [`${COMMAND} --profile show`, 'Show the profile assigned to the selected token.'],
-        [`${COMMAND} --profile create <id> <displayName>`, 'Create a new empty profile.'],
-        [
-          `${COMMAND} --profile edit-side <id> <state> <north|south> <n>`,
-          'Set a side mapping in a profile.',
-        ],
-        [`${COMMAND} --profile rename <id> <name>`, 'Rename a profile.'],
-        [`${COMMAND} --profile delete <id>`, 'Delete a profile.'],
-        [`${COMMAND} --profile assign <id>`, 'Assign a profile to the selected token.'],
-        [`${COMMAND} --profile remove`, 'Remove the profile from the selected token.'],
+        [`${COMMAND} --profile list`, 'list'],
+        [`${COMMAND} --profile show`, 'show'],
+        [`${COMMAND} --profile create <id> <displayName>`, 'create'],
+        [`${COMMAND} --profile edit-side <id> <state> <north|south> <n>`, 'editSide'],
+        [`${COMMAND} --profile rename <id> <name>`, 'rename'],
+        [`${COMMAND} --profile delete <id>`, 'delete'],
+        [`${COMMAND} --profile assign <id>`, 'assign'],
+        [`${COMMAND} --profile remove`, 'remove'],
       ],
     ],
     [
-      'GM-approved draft workflow',
-      '',
+      'drafts',
+      false,
       [
-        [`${COMMAND} --profile draft <id> <name>`, 'Submit a profile draft for GM review.'],
-        [
-          `${COMMAND} --profile draft-side <id> <state> <north|south> <n>`,
-          'Add a side mapping to a draft.',
-        ],
-        [`${COMMAND} --profile review`, 'List pending drafts (GM only).'],
-        [`${COMMAND} --profile approve <id>`, 'Approve a draft (GM only).'],
-        [`${COMMAND} --profile reject <id>`, 'Reject a draft (GM only).'],
+        [`${COMMAND} --profile draft <id> <name>`, 'draft'],
+        [`${COMMAND} --profile draft-side <id> <state> <north|south> <n>`, 'draftSide'],
+        [`${COMMAND} --profile review`, 'review'],
+        [`${COMMAND} --profile approve <id>`, 'approve'],
+        [`${COMMAND} --profile reject <id>`, 'reject'],
       ],
     ],
     [
-      'Info',
-      '',
+      'info',
+      false,
       [
-        [`${COMMAND} --version`, 'Show version info.'],
-        [`${COMMAND} --credits`, 'Show credits.'],
-        [`${COMMAND} --help`, 'Show this help.'],
-        [`${COMMAND} --install-macro`, 'Install the ADAM-Menu macro (GM only).'],
+        [`${COMMAND} --version`, 'version'],
+        [`${COMMAND} --credits`, 'credits'],
+        [`${COMMAND} --help`, 'help'],
+        [`${COMMAND} --install-macro`, 'installMacro'],
       ],
     ],
     [
-      'Easter Egg Alias',
-      '',
+      'simon',
+      false,
       [
-        ['!simon says move <direction>', `Same as ${COMMAND} --move.`],
-        ['!simon says state <state>', `Same as ${COMMAND} --state.`],
-        ['!simon says face <direction>', `Same as ${COMMAND} --face.`],
-        ['!simon says action <action>', `Same as ${COMMAND} --action.`],
+        ['!simon says move <direction>', 'move'],
+        ['!simon says state <state>', 'state'],
+        ['!simon says face <direction>', 'face'],
+        ['!simon says action <action>', 'action'],
       ],
     ],
     [
-      'Journal Command Deck',
-      'Use Roll20 journal entries as control panels. Example button commands:',
+      'journal',
+      true,
       [
-        [`${COMMAND} --move n`, 'Move north.'],
-        [`${COMMAND} --move nw`, 'Move north-west.'],
-        [`${COMMAND} --menu`, 'Open the control deck.'],
+        [`${COMMAND} --move n`, 'moveN'],
+        [`${COMMAND} --move nw`, 'moveNw'],
+        [`${COMMAND} --menu`, 'menu'],
       ],
     ],
   ];
+
+  // Words put into the notes and descriptions
+  const REFERENCE_VARS = {
+    directions: DIRECTIONS.join(', '),
+    states: ALLOWED_STATES.join(', '),
+    command: COMMAND,
+  };
+
+  /**
+   * Returns the command reference in a language, for the chat help and the
+   * Help handout.
+   *
+   * @param {string} lang Locale code.
+   * @returns {Array<[string, string, Array<[string, string]>]>} Each section's
+   *   title, note ('' for none) and commands with their descriptions.
+   */
+  function helpSections(lang) {
+    const say = (key) => t$1(`reference.${key}`, lang, REFERENCE_VARS);
+    return REFERENCE.map(([section, hasNote, rows]) => [
+      say(`${section}.title`),
+      hasNote ? say(`${section}.note`) : '',
+      rows.map(([command, key]) => [command, say(`${section}.${key}`)]),
+    ]);
+  }
 
   /**
    * Returns the link that opens the Help handout, or '' when it is missing.
@@ -8123,20 +9997,20 @@ const ADAMMod = (() => {
   function showHelp(msg, isGM = false) {
     const { language } = getSettings();
     const parts = [
-      `<div><strong>A.D.A.M.</strong> — ${t('info.subtitle', language)} v${ADAM_VERSION}</div>`,
-      buildNote(`${t('info.updatedLabel', language)}: ${ADAM_LAST_UPDATED}`),
+      `<div><strong>A.D.A.M.</strong> — ${t$1('info.subtitle', language)} v${ADAM_VERSION}</div>`,
+      buildNote(`${t$1('info.updatedLabel', language)}: ${ADAM_LAST_UPDATED}`),
     ];
-    const sections = HELP_SECTIONS.flatMap(([title, note, commands]) => [
+    const sections = helpSections(language).flatMap(([title, note, commands]) => [
       buildSectionLabel(title),
       note ? buildNote(note) : '',
       ...commands.map(([command, description]) => buildCommandHelp(command, description)),
     ]);
-    parts.push(keepBlockLtr(sections.join(''), language));
+    parts.push(sections.join(''));
     const url = isGM ? helpHandoutUrl() : '';
     if (url) {
-      parts.push(buildButtonGrid([button(t('buttons.helpHandout', language), url)], 1));
+      parts.push(buildButtonGrid([button(t$1('buttons.helpHandout', language), url)], 1));
     }
-    whisperSender(msg, parts.join(''), t('titles.adamsHelp', language));
+    whisperSender(msg, parts.join(''), t$1('titles.adamsHelp', language));
   }
 
   /**
@@ -8149,8 +10023,8 @@ const ADAMMod = (() => {
     const { language } = getSettings();
     whisperSender(
       msg,
-      `<strong>A.D.A.M.</strong> — ${t('info.subtitle', language)}<br><br>${t('info.versionLabel', language)}: ${ADAM_VERSION}<br>${t('info.updatedLabel', language)}: ${ADAM_LAST_UPDATED}`,
-      t('titles.versionInfo', language)
+      `<strong>A.D.A.M.</strong> — ${t$1('info.subtitle', language)}<br><br>${t$1('info.versionLabel', language)}: ${ADAM_VERSION}<br>${t$1('info.updatedLabel', language)}: ${ADAM_LAST_UPDATED}`,
+      t$1('titles.versionInfo', language)
     );
   }
 
@@ -8162,7 +10036,7 @@ const ADAMMod = (() => {
    */
   function showCredits(msg) {
     const { language } = getSettings();
-    whisperSender(msg, t('info.creditsBody', language), t('titles.creditsTitle', language));
+    whisperSender(msg, t$1('info.creditsBody', language), t$1('titles.creditsTitle', language));
   }
 
   const DIRECTION_LABELS = {
@@ -8224,44 +10098,44 @@ const ADAMMod = (() => {
     const tokenState = getTokenState(tokenId);
     const profileId = getTokenProfileId(tokenId);
     const profile = getTokenProfile(tokenId);
-    const tokenName = getSafeTokenName(token, 'Unknown Token');
+    const tokenName = getSafeTokenName(token, t$1('names.unknownToken', language));
     const facing = tokenState.currentDirection || 's';
 
     const stateButtons = ALLOWED_STATES.map((s) => {
-      return button(t('menu.states.' + s, language), `${COMMAND} --state ${s}`, {
+      return button(t$1('menu.states.' + s, language), `${COMMAND} --state ${s}`, {
         primary: tokenState.currentState === s,
       });
     });
 
     const profileValue = profileId
       ? escapeHtml(profile?.displayName || profileId)
-      : `<em>${t('menu.noProfile', language)}</em>`;
+      : `<em>${t$1('menu.noProfile', language)}</em>`;
 
     const menuHtml = [
       `<div style="text-align:center;font-weight:bold;margin-bottom:2px">${tokenName}</div>`,
       buildRow(
-        t('menu.stateLabel', language),
-        `<strong>${escapeHtml(t('menu.states.' + tokenState.currentState, language))}</strong>`
+        t$1('menu.stateLabel', language),
+        `<strong>${escapeHtml(t$1('menu.states.' + tokenState.currentState, language))}</strong>`
       ),
-      buildRow(t('menu.facingLabel', language), `<strong>${facing.toUpperCase()}</strong>`),
-      buildRow(t('menu.profileLabel', language), profileValue),
-      buildSectionLabel(t('menu.movement', language)),
+      buildRow(t$1('menu.facingLabel', language), `<strong>${facing.toUpperCase()}</strong>`),
+      buildRow(t$1('menu.profileLabel', language), profileValue),
+      buildSectionLabel(t$1('menu.movement', language)),
       buildCompass('move', ''),
-      buildSectionLabel(t('menu.facing', language)),
+      buildSectionLabel(t$1('menu.facing', language)),
       buildCompass('face', facing),
-      buildSectionLabel(t('menu.state', language)),
+      buildSectionLabel(t$1('menu.state', language)),
       // Two columns: at four, a label such as "Spellcast" broke mid-word (live check).
       buildButtonGrid(stateButtons, 2),
       buildButtonGrid(
         [
-          button(t('menu.help', language), `${COMMAND} --help`),
-          button(t('menu.config', language), `${COMMAND} --config`),
+          button(t$1('menu.help', language), `${COMMAND} --help`),
+          button(t$1('menu.config', language), `${COMMAND} --config`),
         ],
         2
       ),
     ].join('');
 
-    whisperSender(msg, menuHtml, t('titles.adamsMenu', language));
+    whisperSender(msg, menuHtml, t$1('titles.adamsMenu', language));
   }
 
   /**
@@ -8340,7 +10214,7 @@ const ADAMMod = (() => {
       const count = incrementNoTokenCount(msg.playerid);
       const { humour, language } = getSettings();
       const body = buildNoTokenMessage(count, humour, language);
-      whisperSenderError(msg, body, t('titles.noTokenSelected', language));
+      whisperSenderError(msg, body, t$1('titles.noTokenSelected', language));
       return null;
     }
 
@@ -8349,8 +10223,8 @@ const ADAMMod = (() => {
       const { language } = getSettings();
       whisperSenderError(
         msg,
-        t('errors.tokenNotFound', language),
-        t('titles.tokenError', language)
+        t$1('errors.tokenNotFound', language),
+        t$1('titles.tokenError', language)
       );
       return null;
     }
@@ -8369,15 +10243,15 @@ const ADAMMod = (() => {
    */
   function buildNoTokenMessage(count, humour, language) {
     if (!humour) {
-      return t('errors.noTokenSelected', language);
+      return t$1('errors.noTokenSelected', language);
     }
     if (count >= NO_TOKEN_SELECTED_FUNNY_THRESHOLD_2) {
-      return t('errors.noTokenSelectedPersistent', language);
+      return t$1('errors.noTokenSelectedPersistent', language);
     }
     if (count >= NO_TOKEN_SELECTED_FUNNY_THRESHOLD_1) {
-      return t('errors.noTokenSelectedStill', language);
+      return t$1('errors.noTokenSelectedStill', language);
     }
-    return t('errors.noTokenSelected', language);
+    return t$1('errors.noTokenSelected', language);
   }
 
   /**
@@ -8399,23 +10273,23 @@ const ADAMMod = (() => {
 
     // Two consecutive west moves — Beyoncé: Irreplaceable
     if (last2[0] === 'w' && last2[1] === 'w') {
-      return t('easter.toTheLeft', 'en-US');
+      return t$1('easter.toTheLeft', 'en-US');
     }
 
     if (last4.length === 4) {
       // N → E → S → W full circle
       if (last4[0] === 'n' && last4[1] === 'e' && last4[2] === 's' && last4[3] === 'w') {
-        return t('easter.notGoingAnywhere', 'en-US');
+        return t$1('easter.notGoingAnywhere', 'en-US');
       }
 
       // E → W → E → W zigzag
       if (last4[0] === 'e' && last4[1] === 'w' && last4[2] === 'e' && last4[3] === 'w') {
-        return t('easter.areWeThereYet', 'en-US');
+        return t$1('easter.areWeThereYet', 'en-US');
       }
 
       // W → E → W → E zigzag (opposite direction)
       if (last4[0] === 'w' && last4[1] === 'e' && last4[2] === 'w' && last4[3] === 'e') {
-        return t('easter.areWeThereYet', 'en-US');
+        return t$1('easter.areWeThereYet', 'en-US');
       }
     }
 
@@ -8431,13 +10305,13 @@ const ADAMMod = (() => {
    */
   function checkStateEasterEgg(newState, result) {
     if (newState === 'sneak' && result.sneakCount >= SNEAK_SPAM_THRESHOLD) {
-      return t('easter.sneakSpam', 'en-US');
+      return t$1('easter.sneakSpam', 'en-US');
     }
     if (newState === 'help' && result.helpCount >= HELP_SPAM_THRESHOLD) {
-      return t('easter.helpSpam', 'en-US');
+      return t$1('easter.helpSpam', 'en-US');
     }
     if (result.wasAlreadyRaging) {
-      return t('easter.rageRage', 'en-US');
+      return t$1('easter.rageRage', 'en-US');
     }
     return null;
   }
@@ -8484,7 +10358,7 @@ const ADAMMod = (() => {
    */
   function whisperSimonResponse(msg) {
     if (!getSettings().humour) return;
-    whisperSender(msg, t('easter.simonResponse', 'en-US'), '', 'en-US');
+    whisperSender(msg, t$1('easter.simonResponse', 'en-US'), '', 'en-US');
   }
 
   /**
@@ -8495,7 +10369,7 @@ const ADAMMod = (() => {
    * @returns {void}
    */
   function whisperSimonNoSays(msg) {
-    whisperSender(msg, t('easter.simonNoSays', 'en-US'), '', 'en-US');
+    whisperSender(msg, t$1('easter.simonNoSays', 'en-US'), '', 'en-US');
   }
 
   // The GM-only Help handout, in the house handout style (from GMEyesOnly): a
@@ -8608,7 +10482,7 @@ const ADAMMod = (() => {
    * @returns {string} Text.
    */
   function defaultText(value, lang) {
-    if (typeof value === 'boolean') return t(value ? 'settings.on' : 'settings.off', lang);
+    if (typeof value === 'boolean') return t$1(value ? 'settings.on' : 'settings.off', lang);
     return String(value);
   }
 
@@ -8631,21 +10505,24 @@ const ADAMMod = (() => {
    */
   function buildHelpHtml(locale) {
     const lang = getLocale(locale);
-    const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
+    const h = (key, vars) => escapeHtml(t$1(`handout.${key}`, lang, vars));
 
-    const commands = HELP_SECTIONS.map(([title, note, rows]) => {
-      const noteHtml = note ? `<p style="${STYLE.note}">${escapeHtml(note)}</p>` : '';
-      const list = table(
-        [h('commands.colCommand'), h('commands.colDescription')],
-        rows.map(([command, description]) => [code(command), escapeHtml(description)])
-      );
-      return `<h3 style="${STYLE.h3}">${escapeHtml(title)}</h3>${noteHtml}${list}`;
-    }).join('');
+    const commands = helpSections(lang)
+      .map(([title, note, rows]) => {
+        const noteHtml = note ? `<p style="${STYLE.note}">${escapeHtml(note)}</p>` : '';
+        const list = table(
+          [h('commands.colCommand'), h('commands.colDescription')],
+          rows.map(([command, description]) => [code(command, lang), escapeHtml(description)]),
+          lang
+        );
+        return `<h3 style="${STYLE.h3}">${escapeHtml(title)}</h3>${noteHtml}${list}`;
+      })
+      .join('');
 
     const settings = table(
       [h('settings.colSetting'), h('settings.colCommand'), h('settings.colDefault')],
       SETTINGS_ROWS.map(([labelKey, option, key]) => [
-        escapeHtml(t(labelKey, lang)),
+        escapeHtml(t$1(labelKey, lang)),
         code(`${COMMAND} --config ${option}`, lang),
         escapeHtml(defaultText(FACTORY_DEFAULTS[key], lang)),
       ]),
@@ -8665,7 +10542,7 @@ const ADAMMod = (() => {
     const { name, profile, github } = AUTHOR_LINKS;
     const intro = [
       `<div style="${STYLE.outer}${getDirectionStyle(lang)}">`,
-      handoutHeader('A.D.A.M.', `${t('info.subtitle', lang)} • v${ADAM_VERSION}`),
+      handoutHeader('A.D.A.M.', `${t$1('info.subtitle', lang)} • v${ADAM_VERSION}`),
       `<p style="${STYLE.p}">${h('intro')}</p>`,
       `<h2 style="${STYLE.h2}">${h('commands.heading')}</h2>`,
       `<p style="${STYLE.note}">${h('commands.note')}</p>`,
@@ -8680,8 +10557,7 @@ const ADAMMod = (() => {
       `<div style="${STYLE.footer}">A.D.A.M. v${ADAM_VERSION} • <a href="${profile}" style="${STYLE.link}">${name}</a> • <a href="${github}" style="${STYLE.link}">GitHub</a></div>`,
       '</div>',
     ].join('');
-    // The command reference is in English for every language
-    return keepCodeLtr(intro, lang) + keepBlockLtr(commands, lang) + keepCodeLtr(rest, lang);
+    return keepCodeLtr(intro + commands + rest, lang);
   }
 
   /**
@@ -8911,7 +10787,7 @@ const ADAMMod = (() => {
    * @returns {{label: string, value?: string, buttons?: object[]}} Row for buildButtonRows.
    */
   function onOffRow(label, option, value, lang, isGM) {
-    const text = t(value ? 'settings.on' : 'settings.off', lang);
+    const text = t$1(value ? 'settings.on' : 'settings.off', lang);
     if (!isGM) return { label, value: `<strong>${escapeHtml(text)}</strong>` };
     const command = `${COMMAND} --config ${option} ${value ? 'off' : 'on'}`;
     return { label, buttons: [button(text, command, { primary: value })] };
@@ -8934,22 +10810,22 @@ const ADAMMod = (() => {
     const rows = [
       buildButtonRows([
         textRow(
-          t('settings.gridSize', lang),
-          t('settings.gridSizeDesc', lang, { size: s.gridSize })
+          t$1('settings.gridSize', lang),
+          t$1('settings.gridSizeDesc', lang, { size: s.gridSize })
         ),
         textRow(
-          t('settings.moveDistance', lang),
-          t('settings.moveDistanceDesc', lang, {
+          t$1('settings.moveDistance', lang),
+          t$1('settings.moveDistanceDesc', lang, {
             squares: s.moveDistance,
             pixels: s.gridSize * s.moveDistance,
           })
         ),
-        onOffRow(t('settings.autoFace', lang), 'auto-face', s.autoFace, lang, isGM),
-        onOffRow(t('settings.humour', lang), 'humour', s.humour, lang, isGM),
-        textRow(t('settings.language', lang), s.language),
-        textRow(t('settings.profileCreationMode', lang), s.profileCreationMode),
+        onOffRow(t$1('settings.autoFace', lang), 'auto-face', s.autoFace, lang, isGM),
+        onOffRow(t$1('settings.humour', lang), 'humour', s.humour, lang, isGM),
+        textRow(t$1('settings.language', lang), s.language),
+        textRow(t$1('settings.profileCreationMode', lang), s.profileCreationMode),
         onOffRow(
-          t('settings.showReadyMessage.label', lang),
+          t$1('settings.showReadyMessage.label', lang),
           'show-ready-message',
           s.showReadyMessage,
           lang,
@@ -8960,12 +10836,12 @@ const ADAMMod = (() => {
     const helpUrl = helpHandoutUrl();
     if (isGM && helpUrl) {
       rows.push(
-        buildNote(t('settings.moreInHelp', lang)),
-        buildButtonGrid([button(t('buttons.help', lang), helpUrl)], 1)
+        buildNote(t$1('settings.moreInHelp', lang)),
+        buildButtonGrid([button(t$1('buttons.help', lang), helpUrl)], 1)
       );
     }
 
-    whisperSender(msg, rows.join(''), t('titles.adamsSettings', lang));
+    whisperSender(msg, rows.join(''), t$1('titles.adamsSettings', lang));
   }
 
   /**
@@ -8980,8 +10856,8 @@ const ADAMMod = (() => {
     const resetLang = getSettings().language;
     whisperSenderSuccess(
       msg,
-      t('confirm.settingsReset', resetLang),
-      t('titles.settingsReset', resetLang)
+      t$1('confirm.settingsReset', resetLang),
+      t$1('titles.settingsReset', resetLang)
     );
     showSettingsCard(msg, true);
   }
@@ -9008,8 +10884,8 @@ const ADAMMod = (() => {
         const [errorKey, titleKey] = option.error;
         whisperSenderError(
           msg,
-          t(errorKey, language, { locales: keepLtr(SUPPORTED_LOCALE_LIST, language) }),
-          t(titleKey, language),
+          t$1(errorKey, language, { locales: keepLtr(SUPPORTED_LOCALE_LIST, language) }),
+          t$1(titleKey, language),
           language
         );
       }
@@ -9035,8 +10911,8 @@ const ADAMMod = (() => {
     if (!isGM) {
       whisperSenderError(
         msg,
-        t('errors.accessDeniedConfig', language),
-        t('titles.accessDenied', language)
+        t$1('errors.accessDeniedConfig', language),
+        t$1('titles.accessDenied', language)
       );
       return false;
     }
@@ -9052,14 +10928,14 @@ const ADAMMod = (() => {
       updateHelpHandout();
       whisperSenderSuccess(
         msg,
-        t('confirm.langSet', newLang, { locale: newLang }),
-        t('titles.langSet', newLang)
+        t$1('confirm.langSet', newLang, { locale: newLang }),
+        t$1('titles.langSet', newLang)
       );
     } else if (changed.length > 0) {
       whisperSenderSuccess(
         msg,
-        t('confirm.configUpdated', newLang),
-        t('titles.configuration', newLang)
+        t$1('confirm.configUpdated', newLang),
+        t$1('titles.configuration', newLang)
       );
     }
     showSettingsCard(msg, isGM);
@@ -9120,7 +10996,7 @@ const ADAMMod = (() => {
    */
   function fail(msg, errorKey, titleKey, vars) {
     const { language } = getSettings();
-    whisperSenderError(msg, t(errorKey, language, vars), t(titleKey, language));
+    whisperSenderError(msg, t$1(errorKey, language, vars), t$1(titleKey, language));
     return false;
   }
 
@@ -9135,7 +11011,7 @@ const ADAMMod = (() => {
    */
   function succeed(msg, confirmKey, titleKey, vars) {
     const { language } = getSettings();
-    whisperSenderSuccess(msg, t(confirmKey, language, vars), t(titleKey, language));
+    whisperSenderSuccess(msg, t$1(confirmKey, language, vars), t$1(titleKey, language));
     return true;
   }
 
@@ -9247,16 +11123,16 @@ const ADAMMod = (() => {
     const { language } = getSettings();
     const profiles = listProfiles();
     if (profiles.length === 0) {
-      whisperSender(msg, t('profiles.none', language), t('titles.profiles', language));
+      whisperSender(msg, t$1('profiles.none', language), t$1('titles.profiles', language));
       return true;
     }
     const items = profiles
       .map((p) => {
-        const ownerTag = p.ownerId ? ` <em>(${t('profiles.personal', language)})</em>` : '';
+        const ownerTag = p.ownerId ? ` <em>(${t$1('profiles.personal', language)})</em>` : '';
         return `&bull; <strong>${escapeHtml(p.id)}</strong> — ${escapeHtml(p.displayName)}${ownerTag}`;
       })
       .join('<br>');
-    whisperSender(msg, items, t('titles.profiles', language));
+    whisperSender(msg, items, t$1('titles.profiles', language));
     return true;
   }
 
@@ -9274,22 +11150,22 @@ const ADAMMod = (() => {
     const profileId = getTokenProfileId(tokenId);
     const profile = getTokenProfile(tokenId);
     if (!profile) {
-      whisperSender(msg, t('profiles.noProfile', language), t('titles.tokenProfile', language));
+      whisperSender(msg, t$1('profiles.noProfile', language), t$1('titles.tokenProfile', language));
       return true;
     }
-    const none = t('profiles.noneValue', language);
+    const none = t$1('profiles.noneValue', language);
     const stateList = Object.keys(isRecord(profile.states) ? profile.states : {})
       .map(escapeHtml)
       .join(', ');
     const ownerLine = profile.ownerId
-      ? `<br><strong>${t('profiles.owner', language)}:</strong> ${escapeHtml(playerName(profile.ownerId, profile.ownerId))}`
+      ? `<br><strong>${t$1('profiles.owner', language)}:</strong> ${escapeHtml(playerName(profile.ownerId, profile.ownerId))}`
       : '';
     whisperSender(
       msg,
-      `<strong>${t('profiles.id', language)}:</strong> ${escapeHtml(profileId)}<br>` +
-        `<strong>${t('profiles.displayName', language)}:</strong> ${escapeHtml(profile.displayName) || none}<br>` +
-        `<strong>${t('profiles.mappedStates', language)}:</strong> ${stateList || none}${ownerLine}`,
-      t('titles.tokenProfile', language)
+      `<strong>${t$1('profiles.id', language)}:</strong> ${escapeHtml(profileId)}<br>` +
+        `<strong>${t$1('profiles.displayName', language)}:</strong> ${escapeHtml(profile.displayName) || none}<br>` +
+        `<strong>${t$1('profiles.mappedStates', language)}:</strong> ${stateList || none}${ownerLine}`,
+      t$1('titles.tokenProfile', language)
     );
     return true;
   }
@@ -9430,7 +11306,7 @@ const ADAMMod = (() => {
     }
     return succeed(msg, 'confirm.profileAssigned', 'titles.profileAssigned', {
       id: escapeHtml(id),
-      token: getSafeTokenName(token, 'Token'),
+      token: getSafeTokenName(token, t$1('names.token', getSettings().language)),
     });
   }
 
@@ -9449,7 +11325,7 @@ const ADAMMod = (() => {
     }
     removeTokenProfile(token.get('_id'));
     return succeed(msg, 'confirm.profileRemoved', 'titles.profileRemoved', {
-      token: getSafeTokenName(token, 'Token'),
+      token: getSafeTokenName(token, t$1('names.token', getSettings().language)),
     });
   }
 
@@ -9465,11 +11341,11 @@ const ADAMMod = (() => {
   function notifyGmsOfDraft(profileId, submitterName) {
     const { language } = getSettings();
     const body = [
-      `<strong>${t('profiles.id', language)}:</strong> ${escapeHtml(profileId)}<br>`,
-      `<strong>${t('profiles.submittedBy', language)}:</strong> ${escapeHtml(submitterName)}<br>`,
-      `<em>${t('profiles.approveHint', language)}</em>`,
+      `<strong>${t$1('profiles.id', language)}:</strong> ${escapeHtml(profileId)}<br>`,
+      `<strong>${t$1('profiles.submittedBy', language)}:</strong> ${escapeHtml(submitterName)}<br>`,
+      `<em>${t$1('profiles.approveHint', language)}</em>`,
     ].join('');
-    whisperGMCard(body, t('titles.draftNotification', language));
+    whisperGMCard(body, t$1('titles.draftNotification', language));
   }
 
   /**
@@ -9570,17 +11446,17 @@ const ADAMMod = (() => {
     const { language } = getSettings();
     const drafts = listDrafts();
     if (drafts.length === 0) {
-      whisperSender(msg, t('errors.noDrafts', language), t('titles.pendingDrafts', language));
+      whisperSender(msg, t$1('errors.noDrafts', language), t$1('titles.pendingDrafts', language));
       return true;
     }
     const items = drafts
       .map(
         (d) =>
           `&bull; <strong>${escapeHtml(d.profileId)}</strong> — ${escapeHtml(d.displayName)}` +
-          ` <em>(${t('profiles.submittedBy', language)}: ${escapeHtml(playerName(d.submittedBy, d.submittedBy))})</em>`
+          ` <em>(${t$1('profiles.submittedBy', language)}: ${escapeHtml(playerName(d.submittedBy, d.submittedBy))})</em>`
       )
       .join('<br>');
-    whisperSender(msg, items, t('titles.pendingDrafts', language));
+    whisperSender(msg, items, t$1('titles.pendingDrafts', language));
     return true;
   }
 
@@ -9689,8 +11565,8 @@ const ADAMMod = (() => {
     if (!result.found || !result.value) {
       whisperSenderError(
         msg,
-        t('errors.missingDirection', language),
-        t('titles.missingDirection', language)
+        t$1('errors.missingDirection', language),
+        t$1('titles.missingDirection', language)
       );
       return false;
     }
@@ -9699,8 +11575,8 @@ const ADAMMod = (() => {
     if (!direction) {
       whisperSenderError(
         msg,
-        t('errors.invalidDirection', language, { value: escapeHtml(result.value) }),
-        t('titles.invalidDirection', language)
+        t$1('errors.invalidDirection', language, { value: escapeHtml(result.value) }),
+        t$1('titles.invalidDirection', language)
       );
       return false;
     }
@@ -9710,7 +11586,11 @@ const ADAMMod = (() => {
 
     const { moved, moveHistory } = moveToken(token, direction);
     if (!moved) {
-      whisperSenderError(msg, t('errors.moveFailed', language), t('titles.moveError', language));
+      whisperSenderError(
+        msg,
+        t$1('errors.moveFailed', language),
+        t$1('titles.moveError', language)
+      );
       return false;
     }
 
@@ -9733,8 +11613,8 @@ const ADAMMod = (() => {
     if (!result.found || !result.value) {
       whisperSenderError(
         msg,
-        t('errors.missingDirection', language),
-        t('titles.missingDirection', language)
+        t$1('errors.missingDirection', language),
+        t$1('titles.missingDirection', language)
       );
       return false;
     }
@@ -9743,8 +11623,8 @@ const ADAMMod = (() => {
     if (!direction) {
       whisperSenderError(
         msg,
-        t('errors.invalidDirection', language, { value: escapeHtml(result.value) }),
-        t('titles.invalidDirection', language)
+        t$1('errors.invalidDirection', language, { value: escapeHtml(result.value) }),
+        t$1('titles.invalidDirection', language)
       );
       return false;
     }
@@ -9754,10 +11634,10 @@ const ADAMMod = (() => {
 
     faceToken(token, direction);
 
-    const tokenName = getSafeTokenName(token, 'Token');
+    const tokenName = getSafeTokenName(token, t$1('names.token', getSettings().language));
     whisperSender(
       msg,
-      t('confirm.facing', language, { token: tokenName, direction: direction.toUpperCase() })
+      t$1('confirm.facing', language, { token: tokenName, direction: direction.toUpperCase() })
     );
     return true;
   }
@@ -9777,8 +11657,8 @@ const ADAMMod = (() => {
     if (!result.found || !result.value) {
       whisperSenderError(
         msg,
-        t('errors.missingState', language, { states: ALLOWED_STATES.join(', ') }),
-        t('titles.missingState', language)
+        t$1('errors.missingState', language, { states: ALLOWED_STATES.join(', ') }),
+        t$1('titles.missingState', language)
       );
       return false;
     }
@@ -9787,11 +11667,11 @@ const ADAMMod = (() => {
     if (!ALLOWED_STATES.includes(normalized)) {
       whisperSenderError(
         msg,
-        t('errors.invalidState', language, {
+        t$1('errors.invalidState', language, {
           value: escapeHtml(result.value),
           states: ALLOWED_STATES.join(', '),
         }),
-        t('titles.invalidState', language)
+        t$1('titles.invalidState', language)
       );
       return false;
     }
@@ -9801,9 +11681,9 @@ const ADAMMod = (() => {
 
     const tokenId = token.get('_id');
     const updateResult = updateTokenState(tokenId, token, normalized);
-    const tokenName = getSafeTokenName(token, 'Token');
+    const tokenName = getSafeTokenName(token, t$1('names.token', getSettings().language));
 
-    whisperSender(msg, t('confirm.stateSet', language, { token: tokenName, state: normalized }));
+    whisperSender(msg, t$1('confirm.stateSet', language, { token: tokenName, state: normalized }));
     whisperStateEasterEgg(msg, normalized, updateResult);
     return true;
   }
@@ -9824,8 +11704,8 @@ const ADAMMod = (() => {
     if (!result.found || !result.value) {
       whisperSenderError(
         msg,
-        t('errors.missingAction', language),
-        t('titles.missingAction', language)
+        t$1('errors.missingAction', language),
+        t$1('titles.missingAction', language)
       );
       return false;
     }
@@ -9838,11 +11718,11 @@ const ADAMMod = (() => {
     if (!mappedState) {
       whisperSenderError(
         msg,
-        t('errors.invalidAction', language, {
+        t$1('errors.invalidAction', language, {
           value: escapeHtml(result.value),
           actions: Object.keys(ACTION_STATE_MAP).join(', '),
         }),
-        t('titles.invalidAction', language)
+        t$1('titles.invalidAction', language)
       );
       return false;
     }
@@ -9852,11 +11732,15 @@ const ADAMMod = (() => {
 
     const tokenId = token.get('_id');
     const updateResult = updateTokenState(tokenId, token, mappedState);
-    const tokenName = getSafeTokenName(token, 'Token');
+    const tokenName = getSafeTokenName(token, t$1('names.token', getSettings().language));
 
     whisperSender(
       msg,
-      t('confirm.actionSet', language, { token: tokenName, action: normalized, state: mappedState })
+      t$1('confirm.actionSet', language, {
+        token: tokenName,
+        action: normalized,
+        state: mappedState,
+      })
     );
     whisperStateEasterEgg(msg, mappedState, updateResult);
     return true;
@@ -9891,8 +11775,8 @@ const ADAMMod = (() => {
     if (!isGM) {
       whisperSenderError(
         msg,
-        t('errors.accessDeniedMacro', language),
-        t('titles.accessDenied', language)
+        t$1('errors.accessDeniedMacro', language),
+        t$1('titles.accessDenied', language)
       );
       return false;
     }
@@ -9901,8 +11785,8 @@ const ADAMMod = (() => {
     if (existing.length > 0) {
       whisperSenderError(
         msg,
-        t('errors.macroExists', language, { name: macroName }),
-        t('titles.macroExists', language)
+        t$1('errors.macroExists', language, { name: macroName }),
+        t$1('titles.macroExists', language)
       );
       return false;
     }
@@ -9913,8 +11797,8 @@ const ADAMMod = (() => {
       isvisibleto: 'all',
     });
     whisperGMSuccess(
-      t('confirm.macroInstalled', language, { name: macroName }),
-      t('titles.macroInstalled', language)
+      t$1('confirm.macroInstalled', language, { name: macroName }),
+      t$1('titles.macroInstalled', language)
     );
     return true;
   }
@@ -9930,7 +11814,7 @@ const ADAMMod = (() => {
    */
   function handleVersion(msg) {
     if (Math.random() < VERSION_EASTER_EGG_CHANCE && getSettings().humour) {
-      whisperSender(msg, t('easter.versionEgg', 'en-US', { version: ADAM_VERSION }), '', 'en-US');
+      whisperSender(msg, t$1('easter.versionEgg', 'en-US', { version: ADAM_VERSION }), '', 'en-US');
     } else {
       showVersion(msg);
     }
@@ -9950,8 +11834,8 @@ const ADAMMod = (() => {
       const { language } = getSettings();
       whisperSenderError(
         msg,
-        t('errors.accessDeniedReset', language),
-        t('titles.accessDenied', language)
+        t$1('errors.accessDeniedReset', language),
+        t$1('titles.accessDenied', language)
       );
       return false;
     }
@@ -10003,8 +11887,8 @@ const ADAMMod = (() => {
     const { language } = getSettings();
     whisperSenderError(
       msg,
-      t('errors.unknownCommand', language),
-      t('titles.unknownCommand', language)
+      t$1('errors.unknownCommand', language),
+      t$1('titles.unknownCommand', language)
     );
   }
 
@@ -10053,8 +11937,8 @@ const ADAMMod = (() => {
       const { language } = getSettings();
       whisperSenderError(
         msg,
-        t('errors.simonUnknown', language, { command: escapeHtml(rest) }),
-        t('titles.unknownCommand', language)
+        t$1('errors.simonUnknown', language, { command: escapeHtml(rest) }),
+        t$1('titles.unknownCommand', language)
       );
       return;
     }
@@ -10079,7 +11963,7 @@ const ADAMMod = (() => {
    * @returns {object} Button for buildButtonGrid.
    */
   function helpButton(lang) {
-    return button(t('buttons.help', lang), helpHandoutUrl() || `${COMMAND} --help`);
+    return button(t$1('buttons.help', lang), helpHandoutUrl() || `${COMMAND} --help`);
   }
 
   /**
@@ -10090,13 +11974,13 @@ const ADAMMod = (() => {
   function buildReadyBody() {
     const lang = getSettings().language;
     return [
-      `<div>${t('ready.body', lang, { version: ADAM_VERSION })}</div>`,
+      `<div>${t$1('ready.body', lang, { version: ADAM_VERSION })}</div>`,
       buildButtonGrid(
         [
-          button(t('buttons.menu', lang), `${COMMAND} --menu`, { primary: true }),
+          button(t$1('buttons.menu', lang), `${COMMAND} --menu`, { primary: true }),
           helpButton(lang),
-          button(t('buttons.settings', lang), `${COMMAND} --config`),
-          button(t('buttons.hideReady', lang), `${COMMAND} --config show-ready-message off`),
+          button(t$1('buttons.settings', lang), `${COMMAND} --config`),
+          button(t$1('buttons.hideReady', lang), `${COMMAND} --config show-ready-message off`),
         ],
         2
       ),
@@ -10111,17 +11995,19 @@ const ADAMMod = (() => {
   function buildWelcomeBody() {
     const lang = getSettings().language;
     return [
-      `<div>${t('welcome.body', lang, { version: ADAM_VERSION })}</div>`,
+      `<div>${t$1('welcome.body', lang, { version: ADAM_VERSION })}</div>`,
       buildButtonGrid(
         [
-          button(t('buttons.menu', lang), `${COMMAND} --menu`, { primary: true }),
-          button(t('buttons.installMacro', lang), `${COMMAND} --install-macro`, { primary: true }),
+          button(t$1('buttons.menu', lang), `${COMMAND} --menu`, { primary: true }),
+          button(t$1('buttons.installMacro', lang), `${COMMAND} --install-macro`, {
+            primary: true,
+          }),
           helpButton(lang),
-          button(t('buttons.settings', lang), `${COMMAND} --config`),
+          button(t$1('buttons.settings', lang), `${COMMAND} --config`),
         ],
         2
       ),
-      buildNote(t('ready.hint', lang, { setting: t('settings.showReadyMessage.label', lang) })),
+      buildNote(t$1('ready.hint', lang, { setting: t$1('settings.showReadyMessage.label', lang) })),
     ].join('');
   }
 
@@ -10137,11 +12023,11 @@ const ADAMMod = (() => {
     const lang = getSettings().language;
     if (!notices.installed) {
       notices.installed = true;
-      whisperGMCard(buildWelcomeBody(), t('titles.welcome', lang));
+      whisperGMCard(buildWelcomeBody(), t$1('titles.welcome', lang));
       return 'welcome';
     }
     if (getSettings().showReadyMessage) {
-      whisperGMCard(buildReadyBody(), t('titles.scriptReady', lang));
+      whisperGMCard(buildReadyBody(), t$1('titles.scriptReady', lang));
       return 'ready';
     }
     return '';

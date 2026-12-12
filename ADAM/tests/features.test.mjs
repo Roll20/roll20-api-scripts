@@ -518,7 +518,7 @@ test('right to left: no markup is put inside a tag', () => {
   }
 });
 
-test('right to left: the English easter eggs and command reference run left to right', () => {
+test('right to left: the English easter eggs run left to right', () => {
   const api = game({ random: 0.01, state: { ADAM: { settings: { language: 'he' } } } });
   const tok = api.token('Hero', { left: 315, top: 315 });
   api.command('!adam --move w', [tok]);
@@ -526,10 +526,19 @@ test('right to left: the English easter eggs and command reference run left to r
     api.command(command, [tok]);
     assert.doesNotMatch(api.chat.at(-1).text, /direction:/, command);
   }
+});
+
+test('right to left: the command reference is translated, with its commands left to right', () => {
+  const api = game({ state: { ADAM: { settings: { language: 'he' } } } });
   api.command('!adam --help');
-  const block = '<div style="direction:ltr;text-align:left">';
-  assert.ok(api.chat.at(-1).text.includes(block));
-  assert.ok(api.handout('ADAM - Help').get('notes').includes(`${block}<h3`));
+  const help = api.chat.at(-1).text;
+  const notes = api.handout('ADAM - Help').get('notes');
+  for (const html of [help, notes]) {
+    assert.doesNotMatch(html, /direction:ltr;text-align:left">/);
+    assert.doesNotMatch(html, /Move the selected token one step/);
+  }
+  assert.ok(help.includes(`<span style="${LTR}">!adam --move &lt;direction&gt;</span>`));
+  assert.match(notes, new RegExp(`<span style="[^"]*${LTR}">!adam --move &lt;direction&gt;<`));
 });
 
 test('right to left: the Help handout turns its headings and keeps commands as they are', () => {

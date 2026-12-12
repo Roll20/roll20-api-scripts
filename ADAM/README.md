@@ -218,7 +218,7 @@ Humour responses can be disabled with `!adam --config humour off`.
 
 ## Languages
 
-Chat messages and the Help handout come in 24 languages; the command reference stays in English. Choose one with `!adam --config language <code>`, the **Language** One-Click option, or by clicking its code in the Languages table of the **ADAM - Help** handout.
+Chat messages, the command reference and the Help handout come in 24 languages; the commands themselves are typed in English in every language. Choose one with `!adam --config language <code>`, the **Language** One-Click option, or by clicking its code in the Languages table of the **ADAM - Help** handout.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |

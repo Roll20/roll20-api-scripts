@@ -392,7 +392,7 @@ function profileAssign(msg, { id, isGM }) {
   }
   return succeed(msg, 'confirm.profileAssigned', 'titles.profileAssigned', {
     id: escapeHtml(id),
-    token: getSafeTokenName(token, 'Token'),
+    token: getSafeTokenName(token, t('names.token', getSettings().language)),
   });
 }
 
@@ -411,7 +411,7 @@ function profileRemove(msg, { isGM }) {
   }
   removeTokenProfile(token.get('_id'));
   return succeed(msg, 'confirm.profileRemoved', 'titles.profileRemoved', {
-    token: getSafeTokenName(token, 'Token'),
+    token: getSafeTokenName(token, t('names.token', getSettings().language)),
   });
 }
 

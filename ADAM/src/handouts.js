@@ -24,7 +24,7 @@ import {
   HANDOUT_ICON,
   HANDOUT_ICON_PATH,
 } from './constants.js';
-import { HELP_SECTIONS } from './help.js';
+import { helpSections } from './help.js';
 import { escapeHtml } from './messages.js';
 import { getSettings } from './state.js';
 import {
@@ -32,7 +32,6 @@ import {
   getDirectionStyle,
   getLocale,
   isRtlLocale,
-  keepBlockLtr,
   keepCodeLtr,
   keepLtr,
   LOCALE_DEFINITIONS,
@@ -167,14 +166,17 @@ export function buildHelpHtml(locale) {
   const lang = getLocale(locale);
   const h = (key, vars) => escapeHtml(t(`handout.${key}`, lang, vars));
 
-  const commands = HELP_SECTIONS.map(([title, note, rows]) => {
-    const noteHtml = note ? `<p style="${STYLE.note}">${escapeHtml(note)}</p>` : '';
-    const list = table(
-      [h('commands.colCommand'), h('commands.colDescription')],
-      rows.map(([command, description]) => [code(command), escapeHtml(description)])
-    );
-    return `<h3 style="${STYLE.h3}">${escapeHtml(title)}</h3>${noteHtml}${list}`;
-  }).join('');
+  const commands = helpSections(lang)
+    .map(([title, note, rows]) => {
+      const noteHtml = note ? `<p style="${STYLE.note}">${escapeHtml(note)}</p>` : '';
+      const list = table(
+        [h('commands.colCommand'), h('commands.colDescription')],
+        rows.map(([command, description]) => [code(command, lang), escapeHtml(description)]),
+        lang
+      );
+      return `<h3 style="${STYLE.h3}">${escapeHtml(title)}</h3>${noteHtml}${list}`;
+    })
+    .join('');
 
   const settings = table(
     [h('settings.colSetting'), h('settings.colCommand'), h('settings.colDefault')],
@@ -214,8 +216,7 @@ export function buildHelpHtml(locale) {
     `<div style="${STYLE.footer}">A.D.A.M. v${ADAM_VERSION} • <a href="${profile}" style="${STYLE.link}">${name}</a> • <a href="${github}" style="${STYLE.link}">GitHub</a></div>`,
     '</div>',
   ].join('');
-  // The command reference is in English for every language
-  return keepCodeLtr(intro, lang) + keepBlockLtr(commands, lang) + keepCodeLtr(rest, lang);
+  return keepCodeLtr(intro + commands + rest, lang);
 }
 
 /**

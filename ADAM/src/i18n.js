@@ -101,17 +101,6 @@ export function keepLtr(html, locale) {
 }
 
 /**
- * Keeps a block of English, such as the command reference, left to right.
- *
- * @param {string} html Trusted HTML.
- * @param {string} locale Locale code of the text around it.
- * @returns {string} HTML, unchanged for left-to-right locales.
- */
-export function keepBlockLtr(html, locale) {
-  return isRtlLocale(locale) ? `<div style="direction:ltr;text-align:left">${html}</div>` : html;
-}
-
-/**
  * Keeps the chat commands shown in a message or handout left to right, so a
  * right-to-left language does not move a command's "!" to its far end. Other
  * languages get the HTML back unchanged.

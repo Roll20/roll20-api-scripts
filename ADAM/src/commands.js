@@ -125,7 +125,7 @@ function handleFace(msg, content) {
 
   faceToken(token, direction);
 
-  const tokenName = getSafeTokenName(token, 'Token');
+  const tokenName = getSafeTokenName(token, t('names.token', getSettings().language));
   whisperSender(
     msg,
     t('confirm.facing', language, { token: tokenName, direction: direction.toUpperCase() })
@@ -172,7 +172,7 @@ function handleState(msg, content) {
 
   const tokenId = token.get('_id');
   const updateResult = updateTokenState(tokenId, token, normalized);
-  const tokenName = getSafeTokenName(token, 'Token');
+  const tokenName = getSafeTokenName(token, t('names.token', getSettings().language));
 
   whisperSender(msg, t('confirm.stateSet', language, { token: tokenName, state: normalized }));
   whisperStateEasterEgg(msg, normalized, updateResult);
@@ -223,7 +223,7 @@ function handleAction(msg, content) {
 
   const tokenId = token.get('_id');
   const updateResult = updateTokenState(tokenId, token, mappedState);
-  const tokenName = getSafeTokenName(token, 'Token');
+  const tokenName = getSafeTokenName(token, t('names.token', getSettings().language));
 
   whisperSender(
     msg,

@@ -72,7 +72,7 @@ export function showTokenMenu(msg, token) {
   const tokenState = getTokenState(tokenId);
   const profileId = getTokenProfileId(tokenId);
   const profile = getTokenProfile(tokenId);
-  const tokenName = getSafeTokenName(token, 'Unknown Token');
+  const tokenName = getSafeTokenName(token, t('names.unknownToken', language));
   const facing = tokenState.currentDirection || 's';
 
   const stateButtons = ALLOWED_STATES.map((s) => {

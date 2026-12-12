@@ -565,8 +565,8 @@ export function whisperSender(msgObj, html, header = '', lang = getSettings().la
  * @param {string} [lang] Locale code of the text, when it is not the language in use.
  * @returns {void}
  */
-export function whisperSenderError(msgObj, html, header = 'Error', lang = getSettings().language) {
-  whisperHtml(msgObj, buildError(header, html, lang));
+export function whisperSenderError(msgObj, html, header = '', lang = getSettings().language) {
+  whisperHtml(msgObj, buildError(header || t('titles.error', lang), html, lang));
 }
 
 /**
