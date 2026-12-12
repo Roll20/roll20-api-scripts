@@ -93,7 +93,7 @@ const TRANSLATION = {
     sendTo: {
       everyone: 'Alla',
       character: 'Rollperson',
-      gm: 'GM',
+      gm: 'SL',
     },
     supportMode: {
       basic: 'Enkel',
@@ -119,7 +119,7 @@ const TRANSLATION = {
     },
     send_reminder_to: {
       label: 'Skicka påminnelse till',
-      desc: 'Vem som ser koncentrationsmeddelanden och räddningsslag: alla, GM eller rollpersonens spelare (GM får en kopia).',
+      desc: 'Vem som ser koncentrationsmeddelanden och räddningsslag: alla, SL eller rollpersonens spelare (SL får en kopia).',
     },
     auto_add_concentration_marker: {
       label: 'Automarkör',
@@ -152,11 +152,11 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Visa klar-meddelandet vid laddning',
-      desc: 'Viskar ett kort meddelande med knapparna Meny, Hjälp och Status till GM varje gång API-sandboxen startar.',
+      desc: 'Viskar ett kort meddelande med knapparna Meny, Hjälp och Status till SL varje gång API-sandboxen startar.',
     },
   },
   help: {
-    menu: 'Utan något valt (GM): öppna inställningarna. Med valda tokens: börja eller avsluta koncentration.',
+    menu: 'Utan något valt (SL): öppna inställningarna. Med valda tokens: börja eller avsluta koncentration.',
     toggle:
       'Låt de valda tokens koncentrera sig på en besvärjelse. Ange en annan besvärjelse för att byta; kör kommandot igen för att avsluta.',
     end: 'Avsluta koncentrationen för de valda tokens.',
@@ -175,7 +175,7 @@ const TRANSLATION = {
   errors: {
     noSelection: 'Välj en token först.',
     notYours: 'Du kan bara ändra koncentration för tokens du styr.',
-    gmOnly: 'Bara GM kan använda det kommandot.',
+    gmOnly: 'Bara SL kan använda det kommandot.',
     notConcentrating: 'Den token koncentrerar sig inte.',
     unknownSetting: 'Det finns ingen inställning som heter ”{key}”.',
     badSettingValue: '”{value}” är inte ett giltigt värde för {key}.',
@@ -233,7 +233,7 @@ const TRANSLATION = {
       points: [
         'DC är 10 eller halva den skada som tagits, beroende på vilket som är högst, upp till DC 30.',
         'Modifikatorn kommer från Bonusattribut i rollpersonens rollformulär; ett värde som saknas räknas som 0.',
-        'Autoslå räddningsslag slår direkt. När det är av har påminnelsen knapparna Slå och Fördel för spelaren eller GM.',
+        'Autoslå räddningsslag slår direkt. När det är av har påminnelsen knapparna Slå och Fördel för spelaren eller SL.',
         'Ett misslyckat räddningsslag avslutar koncentrationen. Är Avsluta vid 0 HP på avslutas koncentrationen utan räddningsslag när token sjunker till 0 träffpoäng.',
         'Fördelsmeny ger en rollperson fördel på automatiska räddningsslag, som featen War Caster gör.',
       ],
@@ -243,7 +243,7 @@ const TRANSLATION = {
       points: [
         'Är Automarkör på får token markören när en koncentrationsbesvärjelse kastas från ett rollformulär för D&D 5e 2014 (OGL) eller 2024.',
         'Besvärjarens tokens på den sida de tittar på får markören; finns det inga där får tokens på valfri sida den.',
-        'Bara kort från GM, en annan Mod eller någon av rollpersonens spelare räknas. Att kasta samma besvärjelse igen ändrar ingenting.',
+        'Bara kort från SL, en annan Mod eller någon av rollpersonens spelare räknas. Att kasta samma besvärjelse igen ändrar ingenting.',
         'Ett kort från D&D 2024 som bara nämner koncentration i texten, som featen War Caster, kan starta koncentration men ersätter aldrig en besvärjelse.',
         'Rollformulär för D&D 2024 kan behöva API-servern Experimental. Slå på Felsökningsläge för att se varför en besvärjelse upptäcktes eller inte.',
       ],
@@ -252,7 +252,7 @@ const TRANSLATION = {
       heading: 'Spelare',
       points: [
         'Spelare kan börja och avsluta koncentration för tokens de styr, och använda knapparna Slå och Fördel på sina egna räddningsslag.',
-        'När Skicka påminnelse till står på Rollperson viskas meddelanden till rollpersonens spelare och till GM.',
+        'När Skicka påminnelse till står på Rollperson viskas meddelanden till rollpersonens spelare och till SL.',
       ],
     },
     commands: {

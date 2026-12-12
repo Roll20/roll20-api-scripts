@@ -10,7 +10,7 @@ const TRANSLATION = {
     check: 'Prova de concentració',
   },
   welcome: {
-    body: 'Concentration {version} està a punt. Per començar, selecciona el testimoni d’un llançador d’encanteris i escriu {command} seguit del nom d’un encanteri. Al menú hi ha la configuració.',
+    body: 'Concentration {version} està a punt. Per començar, selecciona la fitxa d’un llançador d’encanteris i escriu {command} seguit del nom d’un encanteri. Al menú hi ha la configuració.',
   },
   ready: {
     body: 'Concentration {version} està a punt.',
@@ -20,7 +20,7 @@ const TRANSLATION = {
     migrated:
       'Actualitzat des de la versió 1.0. S’han conservat la configuració i la llista d’avantatge, i les macros antigues continuen funcionant.',
     reconciled:
-      'Sincronitzat amb el mapa: testimonis en concentració trobats: {added}; entrades antigues eliminades: {dropped}.',
+      'Sincronitzat amb el mapa: fitxes en concentració trobades: {added}; entrades antigues eliminades: {dropped}.',
     settingChanged: '{setting} ara és {value}.',
     confirmReset:
       'Vols tornar tota la configuració als valors per defecte i buidar la llista d’avantatge? Els marcadors de concentració del mapa es mantenen.',
@@ -92,7 +92,7 @@ const TRANSLATION = {
     sendTo: {
       everyone: 'Tothom',
       character: 'Personatge',
-      gm: 'GM',
+      gm: 'DJ',
     },
     supportMode: {
       basic: 'Bàsic',
@@ -110,24 +110,24 @@ const TRANSLATION = {
     },
     statusmarker: {
       label: 'Marcador d’estat',
-      desc: 'El marcador de testimoni que indica la concentració. Es poden fer servir marcadors de testimoni personalitzats.',
+      desc: 'El marcador de fitxa que indica la concentració. Es poden fer servir marcadors de fitxa personalitzats.',
     },
     bar: {
       label: 'Barra de PV',
-      desc: 'La barra del testimoni que conté els punts de vida. El dany que rep provoca una salvació de concentració.',
+      desc: 'La barra de la fitxa que conté els punts de vida. El dany que rep provoca una salvació de concentració.',
     },
     send_reminder_to: {
       label: 'Envia l’avís a',
-      desc: 'Qui veu els missatges i les salvacions de concentració: tothom, el GM o els jugadors del personatge (el GM en rep una còpia).',
+      desc: 'Qui veu els missatges i les salvacions de concentració: tothom, el DJ o els jugadors del personatge (el DJ en rep una còpia).',
     },
     auto_add_concentration_marker: {
       label: 'Marcador auto. de conc.',
-      desc: 'Posa el marcador quan es llança un encanteri de concentració des d’una fitxa.',
+      desc: 'Posa el marcador quan es llança un encanteri de concentració des d’un full de personatge.',
       hint: 'Fitxes de D&D 5e 2014 (OGL) i 2024.',
     },
     auto_roll_save: {
       label: 'Salvació automàtica',
-      desc: 'Tira la salvació tan bon punt un testimoni que es concentra rep dany. Si està desactivat, l’avís porta els botons Tira i Avantatge.',
+      desc: 'Tira la salvació tan bon punt una fitxa que es concentra rep dany. Si està desactivat, l’avís porta els botons Tira i Avantatge.',
     },
     show_roll_button: {
       label: 'Botó de tirada',
@@ -135,11 +135,11 @@ const TRANSLATION = {
     },
     end_at_zero: {
       label: 'Acaba a 0 PV',
-      desc: 'Acaba la concentració sense salvació quan un testimoni cau a 0 punts de vida.',
+      desc: 'Acaba la concentració sense salvació quan una fitxa cau a 0 punts de vida.',
     },
     bonus_attribute: {
       label: 'Atribut de bonificació',
-      desc: 'L’atribut de la fitxa que se suma a les salvacions de concentració. constitution_save_mod funciona a les fitxes de D&D 5e 2014 i 2024.',
+      desc: 'L’atribut del full de personatge que se suma a les salvacions de concentració. constitution_save_mod funciona als fulls de personatge de D&D 5e 2014 i 2024.',
     },
     debug: {
       label: 'Mode de depuració',
@@ -151,14 +151,14 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Mostra el missatge de preparat en carregar',
-      desc: 'Xiuxiueja al GM una targeta breu amb els botons Menú, Ajuda i Estat cada vegada que s’inicia el sandbox de l’API.',
+      desc: 'Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Estat cada vegada que s’inicia el sandbox de l’API.',
     },
   },
   help: {
-    menu: 'Sense res seleccionat (GM): obre la configuració. Amb testimonis seleccionats: comença o acaba la concentració.',
+    menu: 'Sense res seleccionat (DJ): obre la configuració. Amb fitxes seleccionades: comença o acaba la concentració.',
     toggle:
-      'Els testimonis seleccionats es concentren en un encanteri. Anomena un altre encanteri per canviar-hi; torna a executar l’ordre per acabar.',
-    end: 'Acaba la concentració dels testimonis seleccionats.',
+      'Les fitxes seleccionades es concentren en un encanteri. Anomena un altre encanteri per canviar-hi; torna a executar l’ordre per acabar.',
+    end: 'Acaba la concentració de les fitxes seleccionades.',
     status: 'Mostra qui s’està concentrant, amb botons Acaba.',
     config: 'Canvia un paràmetre, per exemple config auto_roll_save|false.',
     advantageMenu: 'Tria quins personatges fan les salvacions de concentració amb avantatge.',
@@ -169,13 +169,13 @@ const TRANSLATION = {
     help: 'Mostra aquesta llista.',
     footer:
       'Les instruccions completes són al document «{help}»; els botons, al document «{deck}».',
-    playerFooter: 'Primer selecciona el teu testimoni.',
+    playerFooter: 'Primer selecciona la teva fitxa.',
   },
   errors: {
-    noSelection: 'Primer selecciona un testimoni.',
-    notYours: 'Només pots canviar la concentració dels testimonis que controles.',
-    gmOnly: 'Només el GM pot fer servir aquesta ordre.',
-    notConcentrating: 'Aquest testimoni no s’està concentrant.',
+    noSelection: 'Primer selecciona una fitxa.',
+    notYours: 'Només pots canviar la concentració de les fitxes que controles.',
+    gmOnly: 'Només el DJ pot fer servir aquesta ordre.',
+    notConcentrating: 'Aquesta fitxa no s’està concentrant.',
     unknownSetting: 'No hi ha cap paràmetre anomenat «{key}».',
     badSettingValue: '«{value}» no és un valor vàlid per a {key}.',
     rollExpired: 'Aquest botó ha caducat.',
@@ -183,9 +183,9 @@ const TRANSLATION = {
     internal: 'Alguna cosa ha anat malament. La consola de l’API té els detalls.',
   },
   hints: {
-    noSelection: 'Selecciona el testimoni del llançador d’encanteris i torna a executar l’ordre.',
+    noSelection: 'Selecciona la fitxa del llançador d’encanteris i torna a executar l’ordre.',
     rollExpired:
-      'Els botons funcionen un sol cop i durant 10 minuts. Torna a fer mal al testimoni per obtenir-ne un de nou.',
+      'Els botons funcionen un sol cop i durant 10 minuts. Torna a fer mal a la fitxa per obtenir-ne un de nou.',
     unknownSetting: 'Escriu l’ordre sense res seleccionat per veure la configuració.',
   },
   warnings: {
@@ -194,8 +194,8 @@ const TRANSLATION = {
   },
   deck: {
     subtitle: 'Tauler d’ordres',
-    selected: 'Testimonis seleccionats',
-    selectedDesc: 'Primer selecciona el testimoni del llançador d’encanteris.',
+    selected: 'Fitxes seleccionades',
+    selectedDesc: 'Primer selecciona la fitxa del llançador d’encanteris.',
     table: 'La taula',
     tableDesc: 'Mira qui s’està concentrant i qui té avantatge a les salvacions.',
     tools: 'Eines',
@@ -207,13 +207,13 @@ const TRANSLATION = {
     subtitle: 'Marcadors, avisos i salvacions de concentració per a D&D 5e',
     overview: {
       heading: 'Visió general',
-      body: 'Concentration porta el compte de qui es concentra en quin encanteri. Posa un marcador al testimoni del llançador d’encanteris, tira (o demana) una salvació de Constitució quan aquest testimoni rep dany i avisa la taula quan s’acaba la concentració.',
+      body: 'Concentration porta el compte de qui es concentra en quin encanteri. Posa un marcador a la fitxa del llançador d’encanteris, tira (o demana) una salvació de Constitució quan aquesta fitxa rep dany i avisa la taula quan s’acaba la concentració.',
     },
     quickStart: {
       heading: 'Inici ràpid',
       steps: [
-        'Selecciona el testimoni del llançador d’encanteris i escriu !concentration seguit de l’encanteri, per exemple !concentration Benedicció.',
-        'Canvia els punts de vida del testimoni a la bombolla de la seva barra. Es tira una salvació amb CD 10, o igual a la meitat del dany si aquesta és més alta.',
+        'Selecciona la fitxa del llançador d’encanteris i escriu !concentration seguit de l’encanteri, per exemple !concentration Benedicció.',
+        'Canvia els punts de vida de la fitxa a la bombolla de la seva barra. Es tira una salvació amb CD 10, o igual a la meitat del dany si aquesta és més alta.',
         'Torna a executar la mateixa ordre, o treu el marcador, per acabar la concentració.',
         'Escriu !concentration sense res seleccionat per obrir la configuració.',
       ],
@@ -222,9 +222,9 @@ const TRANSLATION = {
       heading: 'Concentrar-se',
       points: [
         'Anomenar un altre encanteri hi passa la concentració, igual que llançar un nou encanteri de concentració.',
-        'Posar el marcador a mà en un testimoni comença la concentració sense encanteri; treure’l, o esborrar el testimoni, l’acaba.',
-        'Un nou testimoni vinculat d’un personatge que es concentra rep el marcador, i un testimoni enganxat que porta el marcador queda registrat.',
-        'Els testimonis d’un mateix personatge amb la barra de punts de vida vinculada comparteixen la concentració. Els testimonis no vinculats, com una colla de goblins d’una sola fitxa, es concentren cadascun pel seu compte.',
+        'Posar el marcador a mà en una fitxa comença la concentració sense encanteri; treure’l, o esborrar la fitxa, l’acaba.',
+        'Una nova fitxa vinculada d’un personatge que es concentra rep el marcador, i una fitxa enganxada que porta el marcador queda registrada.',
+        'Les fitxes d’un mateix personatge amb la barra de punts de vida vinculada comparteixen la concentració. Les fitxes no vinculades, com una colla de goblins d’un sol full de personatge, es concentren cadascuna pel seu compte.',
         'Tothom veu un missatge quan la concentració comença, canvia o s’acaba, tret que Envia l’avís a indiqui una altra cosa.',
       ],
     },
@@ -232,27 +232,27 @@ const TRANSLATION = {
       heading: 'Salvacions de concentració',
       points: [
         'La CD és 10 o la meitat del dany rebut, el que sigui més alt, fins a un màxim de CD 30.',
-        'El modificador surt de l’Atribut de bonificació de la fitxa del personatge; si no hi ha valor, compta com a 0.',
-        'Salvació automàtica tira de seguida. Si està desactivat, l’avís porta els botons Tira i Avantatge per al jugador o el GM.',
+        'El modificador surt de l’Atribut de bonificació del full de personatge; si no hi ha valor, compta com a 0.',
+        'Salvació automàtica tira de seguida. Si està desactivat, l’avís porta els botons Tira i Avantatge per al jugador o el DJ.',
         'Una salvació fallada acaba la concentració. Amb Acaba a 0 PV activat, caure a 0 punts de vida l’acaba sense salvació.',
         'El Menú d’avantatge dona a un personatge avantatge a les salvacions automàtiques, com fa la dot Llançador de guerra (War Caster).',
       ],
     },
     automatic: {
-      heading: 'Encanteris llançats des d’una fitxa',
+      heading: 'Encanteris llançats des d’un full de personatge',
       points: [
-        'Amb Marcador auto. de conc. activat, llançar un encanteri de concentració des d’una fitxa de D&D 5e 2014 (OGL) o 2024 hi posa el marcador.',
-        'Es marquen els testimonis del llançador d’encanteris a la pàgina que està mirant; si no n’hi ha cap, els de qualsevol pàgina.',
-        'Només compten les targetes del GM, d’un altre Mod o d’un dels jugadors del personatge. Tornar a llançar el mateix encanteri no canvia res.',
+        'Amb Marcador auto. de conc. activat, llançar un encanteri de concentració des d’un full de personatge de D&D 5e 2014 (OGL) o 2024 hi posa el marcador.',
+        'Es marquen les fitxes del llançador d’encanteris a la pàgina que està mirant; si no n’hi ha cap, les de qualsevol pàgina.',
+        'Només compten les targetes del DJ, d’un altre Mod o d’un dels jugadors del personatge. Tornar a llançar el mateix encanteri no canvia res.',
         'Una targeta de D&D 2024 que només esmenta la concentració al text, com la dot Llançador de guerra, pot començar la concentració però mai no substitueix un encanteri.',
-        'Les fitxes de D&D 2024 poden necessitar el servidor de l’API Experimental. Activa Mode de depuració per veure per què s’ha detectat o no un encanteri.',
+        'Els fulls de personatge de D&D 2024 poden necessitar el servidor de l’API Experimental. Activa Mode de depuració per veure per què s’ha detectat o no un encanteri.',
       ],
     },
     players: {
       heading: 'Jugadors',
       points: [
-        'Els jugadors poden començar i acabar la concentració dels testimonis que controlen, i fer servir els botons Tira i Avantatge a les seves salvacions.',
-        'Amb Envia l’avís a en Personatge, els missatges es xiuxiuegen als jugadors del personatge i al GM.',
+        'Els jugadors poden començar i acabar la concentració de les fitxes que controlen, i fer servir els botons Tira i Avantatge a les seves salvacions.',
+        'Amb Envia l’avís a en Personatge, els missatges es xiuxiuegen als jugadors del personatge i al DJ.',
       ],
     },
     commands: {
@@ -274,15 +274,15 @@ const TRANSLATION = {
       points: [
         'La configuració, la llista d’avantatge i totes les ordres continuen funcionant.',
         'Ara els missatges diuen quan s’acaba la concentració, i en quin encanteri.',
-        'Els testimonis que ja porten el marcador es detecten en arrencar.',
+        'Les fitxes que ja porten el marcador es detecten en arrencar.',
       ],
     },
     troubleshooting: {
       heading: 'Resolució de problemes',
       points: [
-        'No hi ha salvació quan baixen els punts de vida: comprova que el testimoni porta el marcador i que Barra de PV és la barra que has canviat. El dany d’altres Mods, com AlterBars, es detecta en els 2 segons següents a la seva ordre.',
-        'El modificador és 0: compara l’Atribut de bonificació amb la fitxa del personatge.',
-        'No es detecten els encanteris llançats des de la fitxa: activa Mode de depuració, torna a llançar l’encanteri i llegeix la consola de l’API.',
+        'No hi ha salvació quan baixen els punts de vida: comprova que la fitxa porta el marcador i que Barra de PV és la barra que has canviat. El dany d’altres Mods, com AlterBars, es detecta en els 2 segons següents a la seva ordre.',
+        'El modificador és 0: compara l’Atribut de bonificació amb el full de personatge.',
+        'No es detecten els encanteris llançats des del full de personatge: activa Mode de depuració, torna a llançar l’encanteri i llegeix la consola de l’API.',
         'Dos personatges tenen el mateix nom: la detecció fa servir la primera coincidència. Dona a cada personatge un nom únic.',
       ],
     },

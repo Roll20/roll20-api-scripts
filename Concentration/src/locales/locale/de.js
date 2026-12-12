@@ -10,7 +10,7 @@ const TRANSLATION = {
     check: 'Konzentrationswurf',
   },
   welcome: {
-    body: 'Concentration {version} ist bereit. Wähle zum Start den Spielstein eines Zauberwirkers aus und tippe {command} mit einem beliebigen Zaubernamen. Im Menü findest du die Einstellungen.',
+    body: 'Concentration {version} ist bereit. Wähle zum Start das Token eines Zauberwirkers aus und tippe {command} mit einem beliebigen Zaubernamen. Im Menü findest du die Einstellungen.',
   },
   ready: {
     body: 'Concentration {version} ist bereit.',
@@ -20,7 +20,7 @@ const TRANSLATION = {
     migrated:
       'Von Version 1.0 aktualisiert. Deine Einstellungen und die Vorteilsliste bleiben erhalten, und deine alten Makros funktionieren weiter.',
     reconciled:
-      'Mit der Karte abgeglichen: {added} konzentrierende Spielsteine gefunden, {dropped} alte Einträge entfernt.',
+      'Mit der Karte abgeglichen: {added} konzentrierende Tokens gefunden, {dropped} alte Einträge entfernt.',
     settingChanged: '{setting} steht jetzt auf {value}.',
     confirmReset:
       'Alle Einstellungen auf die Standardwerte zurücksetzen und die Vorteilsliste leeren? Konzentrationsmarker auf der Karte bleiben erhalten.',
@@ -79,7 +79,7 @@ const TRANSLATION = {
     concentrate: 'Konzentrieren auf…',
     toggle: 'Umschalten',
     journal: 'Handouts neu erstellen',
-    deck: 'Befehlsdeck',
+    deck: 'Command Deck',
     hideReady: 'Beim Laden ausblenden',
   },
   prompts: {
@@ -111,11 +111,11 @@ const TRANSLATION = {
     },
     statusmarker: {
       label: 'Statusmarker',
-      desc: 'Der Marker auf dem Spielstein, der Konzentration anzeigt. Eigene Statusmarker sind möglich.',
+      desc: 'Der Marker auf dem Token, der Konzentration anzeigt. Eigene Statusmarker sind möglich.',
     },
     bar: {
       label: 'TP-Leiste',
-      desc: 'Die Leiste des Spielsteins mit den Trefferpunkten. Schaden daran verlangt einen Rettungswurf für Konzentration.',
+      desc: 'Die Leiste des Tokens mit den Trefferpunkten. Schaden daran verlangt einen Rettungswurf für Konzentration.',
     },
     send_reminder_to: {
       label: 'Erinnerung senden an',
@@ -128,7 +128,7 @@ const TRANSLATION = {
     },
     auto_roll_save: {
       label: 'Auto-Rettungswurf',
-      desc: 'Den Rettungswurf würfeln, sobald ein konzentrierender Spielstein Schaden nimmt. Wenn aus, hat die Erinnerung die Schaltflächen „Würfeln“ und „Vorteil“.',
+      desc: 'Den Rettungswurf würfeln, sobald ein konzentrierendes Token Schaden nimmt. Wenn aus, hat die Erinnerung die Schaltflächen „Würfeln“ und „Vorteil“.',
     },
     show_roll_button: {
       label: 'Wurf-Schaltflächen',
@@ -136,7 +136,7 @@ const TRANSLATION = {
     },
     end_at_zero: {
       label: 'Ende bei 0 TP',
-      desc: 'Die Konzentration ohne Rettungswurf beenden, wenn ein Spielstein auf 0 Trefferpunkte fällt.',
+      desc: 'Die Konzentration ohne Rettungswurf beenden, wenn ein Token auf 0 Trefferpunkte fällt.',
     },
     bonus_attribute: {
       label: 'Bonusattribut',
@@ -156,27 +156,27 @@ const TRANSLATION = {
     },
   },
   help: {
-    menu: 'Ohne Auswahl (SL): die Einstellungen öffnen. Mit ausgewählten Spielsteinen: die Konzentration beginnen oder beenden.',
+    menu: 'Ohne Auswahl (SL): die Einstellungen öffnen. Mit ausgewählten Tokens: die Konzentration beginnen oder beenden.',
     toggle:
-      'Mit den ausgewählten Spielsteinen die Konzentration auf einen Zauber beginnen. Nenne einen anderen Zauber, um zu wechseln; derselbe Befehl noch einmal beendet sie.',
-    end: 'Die Konzentration der ausgewählten Spielsteine beenden.',
+      'Mit den ausgewählten Tokens die Konzentration auf einen Zauber beginnen. Nenne einen anderen Zauber, um zu wechseln; derselbe Befehl noch einmal beendet sie.',
+    end: 'Die Konzentration der ausgewählten Tokens beenden.',
     status: 'Auflisten, wer sich konzentriert, mit Schaltflächen „Beenden“.',
     config: 'Eine Einstellung ändern, zum Beispiel config auto_roll_save|false.',
     advantageMenu: 'Wählen, welche Charaktere Rettungswürfe für Konzentration mit Vorteil ablegen.',
     toggleAdvantage: 'Vorteil für einen Charakter an- oder ausschalten.',
     roll: 'Einen Rettungswurf über die Schaltfläche „Würfeln“ oder „Vorteil“ einer Erinnerung würfeln.',
-    journal: 'Die Handouts „Hilfe“ und „Befehlsdeck“ neu erstellen.',
+    journal: 'Die Handouts „Hilfe“ und „Command Deck“ neu erstellen.',
     reset: 'Alle Einstellungen auf die Standardwerte zurücksetzen.',
     help: 'Diese Liste zeigen.',
     footer:
       'Die vollständige Anleitung steht im Handout „{help}“, die Schaltflächen stehen im Handout „{deck}“.',
-    playerFooter: 'Wähle zuerst deinen Spielstein aus.',
+    playerFooter: 'Wähle zuerst dein Token aus.',
   },
   errors: {
-    noSelection: 'Wähle zuerst einen Spielstein aus.',
-    notYours: 'Du kannst die Konzentration nur für Spielsteine ändern, die du steuerst.',
+    noSelection: 'Wähle zuerst ein Token aus.',
+    notYours: 'Du kannst die Konzentration nur für Tokens ändern, die du steuerst.',
     gmOnly: 'Nur die SL kann diesen Befehl verwenden.',
-    notConcentrating: 'Dieser Spielstein konzentriert sich nicht.',
+    notConcentrating: 'Dieses Token konzentriert sich nicht.',
     unknownSetting: 'Es gibt keine Einstellung namens „{key}“.',
     badSettingValue: '„{value}“ ist kein gültiger Wert für {key}.',
     rollExpired: 'Diese Schaltfläche ist abgelaufen.',
@@ -184,9 +184,9 @@ const TRANSLATION = {
     internal: 'Etwas ist schiefgelaufen. Die API-Konsole zeigt die Details.',
   },
   hints: {
-    noSelection: 'Wähle den Spielstein des Zauberwirkers aus und führe den Befehl dann erneut aus.',
+    noSelection: 'Wähle das Token des Zauberwirkers aus und führe den Befehl dann erneut aus.',
     rollExpired:
-      'Schaltflächen funktionieren einmal und 10 Minuten lang. Füge dem Spielstein erneut Schaden zu, um eine neue zu bekommen.',
+      'Schaltflächen funktionieren einmal und 10 Minuten lang. Füge dem Token erneut Schaden zu, um eine neue zu bekommen.',
     unknownSetting: 'Tippe den Befehl ohne Auswahl, um die Einstellungen zu sehen.',
   },
   warnings: {
@@ -194,9 +194,9 @@ const TRANSLATION = {
       'Der Statusmarker „{marker}“ gehört nicht zu den Markern dieses Spiels. Wähle in den Einstellungen einen anderen.',
   },
   deck: {
-    subtitle: 'Befehlsdeck',
-    selected: 'Ausgewählte Spielsteine',
-    selectedDesc: 'Wähle zuerst den Spielstein des Zauberwirkers aus.',
+    subtitle: 'Command Deck',
+    selected: 'Ausgewählte Tokens',
+    selectedDesc: 'Wähle zuerst das Token des Zauberwirkers aus.',
     table: 'Am Spieltisch',
     tableDesc: 'Sieh nach, wer sich konzentriert und wer Vorteil auf seine Rettungswürfe hat.',
     tools: 'Werkzeuge',
@@ -208,13 +208,13 @@ const TRANSLATION = {
     subtitle: 'Konzentrationsmarker, Erinnerungen und Rettungswürfe für D&D 5e',
     overview: {
       heading: 'Überblick',
-      body: 'Concentration hält fest, wer sich auf welchen Zauber konzentriert. Es setzt einen Marker auf den Spielstein des Zauberwirkers, würfelt einen Rettungswurf auf Konstitution (oder fordert ihn an), wenn dieser Spielstein Schaden nimmt, und gibt der Runde Bescheid, wenn die Konzentration endet.',
+      body: 'Concentration hält fest, wer sich auf welchen Zauber konzentriert. Es setzt einen Marker auf das Token des Zauberwirkers, würfelt einen Rettungswurf auf Konstitution (oder fordert ihn an), wenn dieses Token Schaden nimmt, und gibt der Runde Bescheid, wenn die Konzentration endet.',
     },
     quickStart: {
       heading: 'Schnellstart',
       steps: [
-        'Wähle den Spielstein des Zauberwirkers aus und tippe !concentration, gefolgt vom Zauber, zum Beispiel !concentration Bless.',
-        'Ändere die Trefferpunkte des Spielsteins in der Blase seiner Leiste. Gewürfelt wird gegen SG 10 oder gegen die Hälfte des Schadens, wenn das mehr ist.',
+        'Wähle das Token des Zauberwirkers aus und tippe !concentration, gefolgt vom Zauber, zum Beispiel !concentration Bless.',
+        'Ändere die Trefferpunkte des Tokens in der Blase seiner Leiste. Gewürfelt wird gegen SG 10 oder gegen die Hälfte des Schadens, wenn das mehr ist.',
         'Führe denselben Befehl erneut aus oder entferne den Marker, um die Konzentration zu beenden.',
         'Tippe !concentration ohne Auswahl, um die Einstellungen zu öffnen.',
       ],
@@ -223,9 +223,9 @@ const TRANSLATION = {
       heading: 'Konzentration halten',
       points: [
         'Wer einen anderen Zauber nennt, wechselt die Konzentration auf diesen, genau wie beim Wirken eines neuen Konzentrationszaubers.',
-        'Wer den Marker von Hand auf einen Spielstein setzt, beginnt die Konzentration ohne Zauber; den Marker zu entfernen oder den Spielstein zu löschen, beendet sie.',
-        'Ein neuer verknüpfter Spielstein eines konzentrierenden Charakters bekommt den Marker, und ein eingefügter Spielstein mit Marker wird mitverfolgt.',
-        'Spielsteine eines Charakters mit verknüpfter Trefferpunkteleiste teilen sich die Konzentration. Nicht verknüpfte Spielsteine, etwa eine Horde Goblins von einem Bogen, konzentrieren sich jeder für sich.',
+        'Wer den Marker von Hand auf ein Token setzt, beginnt die Konzentration ohne Zauber; den Marker zu entfernen oder das Token zu löschen, beendet sie.',
+        'Ein neues verknüpftes Token eines konzentrierenden Charakters bekommt den Marker, und ein eingefügtes Token mit Marker wird mitverfolgt.',
+        'Tokens eines Charakters mit verknüpfter Trefferpunkteleiste teilen sich die Konzentration. Nicht verknüpfte Tokens, etwa eine Horde Goblins von einem Bogen, konzentrieren sich jedes für sich.',
         'Alle sehen eine Nachricht, wenn die Konzentration beginnt, wechselt oder endet, es sei denn, „Erinnerung senden an“ ist anders eingestellt.',
       ],
     },
@@ -243,7 +243,7 @@ const TRANSLATION = {
       heading: 'Vom Bogen gewirkte Zauber',
       points: [
         'Mit „Auto-Marker setzen“ an setzt das Wirken eines Konzentrationszaubers von einem Bogen für D&D 5e 2014 (OGL) oder 2024 den Marker.',
-        'Markiert werden die Spielsteine des Zauberwirkers auf der Seite, die er gerade ansieht; gibt es dort keine, die auf einer beliebigen Seite.',
+        'Markiert werden die Tokens des Zauberwirkers auf der Seite, die er gerade ansieht; gibt es dort keine, die auf einer beliebigen Seite.',
         'Es zählen nur Karten der SL, eines anderen Mods oder eines Spielers des Charakters. Denselben Zauber erneut zu wirken, ändert nichts.',
         'Eine Karte aus D&D 2024, die Konzentration nur im Text erwähnt, etwa das Talent Kriegszauberer, kann Konzentration beginnen, ersetzt aber nie einen Zauber.',
         'Bögen für D&D 2024 brauchen eventuell den Experimental-API-Server. Schalte den „Debug-Modus“ ein, um zu sehen, warum ein Zauber erkannt wurde oder nicht.',
@@ -252,7 +252,7 @@ const TRANSLATION = {
     players: {
       heading: 'Spieler',
       points: [
-        'Spieler können die Konzentration für Spielsteine, die sie steuern, beginnen und beenden und bei ihren eigenen Rettungswürfen die Schaltflächen „Würfeln“ und „Vorteil“ nutzen.',
+        'Spieler können die Konzentration für Tokens, die sie steuern, beginnen und beenden und bei ihren eigenen Rettungswürfen die Schaltflächen „Würfeln“ und „Vorteil“ nutzen.',
         'Steht „Erinnerung senden an“ auf „Charakter“, werden Nachrichten den Spielern des Charakters und der SL zugeflüstert.',
       ],
     },
@@ -275,13 +275,13 @@ const TRANSLATION = {
       points: [
         'Einstellungen, die Vorteilsliste und alle Befehle funktionieren weiter.',
         'Nachrichten sagen jetzt, wann die Konzentration endet und auf welchen Zauber.',
-        'Spielsteine, die den Marker schon tragen, werden beim Start erkannt.',
+        'Tokens, die den Marker schon tragen, werden beim Start erkannt.',
       ],
     },
     troubleshooting: {
       heading: 'Fehlerbehebung',
       points: [
-        'Kein Rettungswurf, wenn die Trefferpunkte sinken: Prüfe, ob der Spielstein den Marker hat und ob „TP-Leiste“ die Leiste ist, die du geändert hast. Schaden durch andere Mods wie AlterBars wird innerhalb von 2 Sekunden nach deren Befehl bemerkt.',
+        'Kein Rettungswurf, wenn die Trefferpunkte sinken: Prüfe, ob das Token den Marker hat und ob „TP-Leiste“ die Leiste ist, die du geändert hast. Schaden durch andere Mods wie AlterBars wird innerhalb von 2 Sekunden nach deren Befehl bemerkt.',
         'Der Modifikator ist 0: Vergleiche das „Bonusattribut“ mit dem Bogen des Charakters.',
         'Vom Bogen gewirkte Zauber werden nicht erkannt: Schalte den „Debug-Modus“ ein, wirke den Zauber erneut und lies die API-Konsole.',
         'Zwei Charaktere haben denselben Namen: Die Erkennung nimmt den ersten Treffer. Gib Charakteren eindeutige Namen.',

@@ -79,7 +79,7 @@ const TRANSLATION = {
     concentrate: 'Se concentrer sur…',
     toggle: 'Basculer',
     journal: 'Recréer les documents',
-    deck: 'Tableau de commandes',
+    deck: 'Panneau de commandes',
     hideReady: 'Masquer au chargement',
   },
   prompts: {
@@ -166,7 +166,7 @@ const TRANSLATION = {
       'Choisit les personnages qui effectuent leurs jets de sauvegarde de concentration avec avantage.',
     toggleAdvantage: 'Active ou désactive l’avantage pour un personnage.',
     roll: 'Lance un jet de sauvegarde depuis le bouton Lancer ou Avantage d’un rappel.',
-    journal: 'Recrée les documents d’aide et le tableau de commandes.',
+    journal: 'Recrée les documents d’aide et le panneau de commandes.',
     reset: 'Remet tous les réglages par défaut.',
     help: 'Affiche cette liste.',
     footer:
@@ -195,7 +195,7 @@ const TRANSLATION = {
       'Le marqueur d’état « {marker} » ne fait pas partie des marqueurs de cette partie. Choisissez-en un autre dans les réglages.',
   },
   deck: {
-    subtitle: 'Tableau de commandes',
+    subtitle: 'Panneau de commandes',
     selected: 'Jetons sélectionnés',
     selectedDesc: 'Sélectionnez d’abord le jeton du lanceur de sorts.',
     table: 'La table',

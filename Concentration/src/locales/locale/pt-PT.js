@@ -92,7 +92,7 @@ const TRANSLATION = {
     sendTo: {
       everyone: 'Todos',
       character: 'Personagem',
-      gm: 'GM',
+      gm: 'Mestre',
     },
     supportMode: {
       basic: 'Básico',
@@ -118,7 +118,7 @@ const TRANSLATION = {
     },
     send_reminder_to: {
       label: 'Enviar lembrete a',
-      desc: 'Quem vê as mensagens e os testes de concentração: todos, o GM ou os jogadores da personagem (o GM recebe uma cópia).',
+      desc: 'Quem vê as mensagens e os testes de concentração: todos, o Mestre ou os jogadores da personagem (o Mestre recebe uma cópia).',
     },
     auto_add_concentration_marker: {
       label: 'Marcador auto. de conc.',
@@ -151,11 +151,11 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Mostrar a mensagem de pronto ao carregar',
-      desc: 'Sussurra ao GM um cartão curto com os botões Menu, Ajuda e Estado sempre que a sandbox da API arranca.',
+      desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Estado sempre que a sandbox da API arranca.',
     },
   },
   help: {
-    menu: 'Sem nada selecionado (GM): abre as definições. Com tokens selecionados: inicia ou termina a concentração.',
+    menu: 'Sem nada selecionado (Mestre): abre as definições. Com tokens selecionados: inicia ou termina a concentração.',
     toggle:
       'Os tokens selecionados começam a concentrar-se numa magia. Indique outra magia para mudar; execute o comando de novo para terminar.',
     end: 'Termina a concentração dos tokens selecionados.',
@@ -174,7 +174,7 @@ const TRANSLATION = {
   errors: {
     noSelection: 'Selecione primeiro um token.',
     notYours: 'Só pode alterar a concentração dos tokens que controla.',
-    gmOnly: 'Só o GM pode usar esse comando.',
+    gmOnly: 'Só o Mestre pode usar esse comando.',
     notConcentrating: 'Esse token não está a concentrar-se.',
     unknownSetting: 'Não existe nenhuma definição chamada «{key}».',
     badSettingValue: '«{value}» não é um valor válido para {key}.',
@@ -233,7 +233,7 @@ const TRANSLATION = {
       points: [
         'A CD é 10 ou metade do dano sofrido, o que for maior, até um máximo de CD 30.',
         'O modificador vem do Atributo de bónus na ficha da personagem; um valor em falta conta como 0.',
-        'Teste automático lança de imediato. Quando desativado, o lembrete tem os botões Lançar e Vantagem para o jogador ou o GM.',
+        'Teste automático lança de imediato. Quando desativado, o lembrete tem os botões Lançar e Vantagem para o jogador ou o Mestre.',
         'Um teste falhado termina a concentração. Com Terminar a 0 PV ativado, descer a 0 pontos de vida termina-a sem teste.',
         'O Menu de vantagem dá a uma personagem vantagem nos testes automáticos, tal como o talento Conjurador de Guerra (War Caster).',
       ],
@@ -243,7 +243,7 @@ const TRANSLATION = {
       points: [
         'Com Marcador auto. de conc. ativado, lançar uma magia de concentração a partir de uma ficha de D&D 5e 2014 (OGL) ou 2024 coloca o marcador.',
         'São marcados os tokens do conjurador na página que está a ver; se não houver nenhum, os de qualquer página.',
-        'Só contam os cartões do GM, de outro Mod ou de um dos jogadores da personagem. Lançar a mesma magia outra vez não muda nada.',
+        'Só contam os cartões do Mestre, de outro Mod ou de um dos jogadores da personagem. Lançar a mesma magia outra vez não muda nada.',
         'Um cartão de D&D 2024 que só menciona concentração no texto, como o talento Conjurador de Guerra, pode iniciar a concentração, mas nunca substitui uma magia.',
         'As fichas de D&D 2024 podem precisar do servidor de API Experimental. Ative o Modo de depuração para ver porque é que uma magia foi ou não detetada.',
       ],
@@ -252,7 +252,7 @@ const TRANSLATION = {
       heading: 'Jogadores',
       points: [
         'Os jogadores podem iniciar e terminar a concentração dos tokens que controlam, e usar os botões Lançar e Vantagem nos seus próprios testes.',
-        'Com Enviar lembrete a definido como Personagem, as mensagens são sussurradas aos jogadores da personagem e ao GM.',
+        'Com Enviar lembrete a definido como Personagem, as mensagens são sussurradas aos jogadores da personagem e ao Mestre.',
       ],
     },
     commands: {

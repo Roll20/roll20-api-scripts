@@ -78,7 +78,7 @@ const TRANSLATION = {
     concentrate: '집중할 주문…',
     toggle: '전환',
     journal: '핸드아웃 다시 만들기',
-    deck: '명령 패널',
+    deck: '명령 덱',
     hideReady: '불러올 때 숨기기',
   },
   prompts: {
@@ -164,7 +164,7 @@ const TRANSLATION = {
     advantageMenu: '집중 내성 굴림을 이점으로 굴릴 캐릭터를 고릅니다.',
     toggleAdvantage: '캐릭터 한 명의 이점을 켜거나 끕니다.',
     roll: '알림의 굴림 또는 이점 버튼으로 내성 굴림을 합니다.',
-    journal: '도움말 핸드아웃과 명령 패널 핸드아웃을 다시 만듭니다.',
+    journal: '도움말 핸드아웃과 명령 덱 핸드아웃을 다시 만듭니다.',
     reset: '모든 설정을 기본값으로 되돌립니다.',
     help: '이 목록을 보여 줍니다.',
     footer: '자세한 설명은 "{help}" 핸드아웃에, 버튼은 "{deck}" 핸드아웃에 있습니다.',
@@ -192,7 +192,7 @@ const TRANSLATION = {
       '상태 마커 "{marker}"은(는) 이 게임의 마커가 아닙니다. 설정에서 다른 마커를 고르세요.',
   },
   deck: {
-    subtitle: '명령 패널',
+    subtitle: '명령 덱',
     selected: '선택한 토큰',
     selectedDesc: '먼저 시전자의 토큰을 선택하세요.',
     table: '테이블',

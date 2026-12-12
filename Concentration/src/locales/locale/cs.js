@@ -25,7 +25,7 @@ const TRANSLATION = {
     confirmReset:
       'Vrátit všechna nastavení na výchozí hodnoty a vymazat seznam výhod? Značky soustředění na mapě zůstanou.',
     reset: 'Nastavení byla vrácena na výchozí hodnoty.',
-    journal: 'Materiály znovu vytvořeny: {help} a {deck}.',
+    journal: 'Podklady znovu vytvořeny: {help} a {deck}.',
   },
   notices: {
     started: '{name} se nyní soustředí na kouzlo {spell}.',
@@ -55,7 +55,7 @@ const TRANSLATION = {
   menu: {
     concentratingCount: 'Právě se soustředí: {count}',
     settings: 'Nastavení',
-    footer: 'Napiš {command} a vrátíš se sem. Všechna tlačítka jsou i v materiálu „{deck}“.',
+    footer: 'Napiš {command} a vrátíš se sem. Všechna tlačítka jsou i v podkladu „{deck}“.',
   },
   status: {
     none: 'Nikdo se nesoustředí.',
@@ -77,7 +77,7 @@ const TRANSLATION = {
     menu: 'Nabídka',
     concentrate: 'Soustředit se na…',
     toggle: 'Přepnout',
-    journal: 'Znovu vytvořit materiály',
+    journal: 'Znovu vytvořit podklady',
     deck: 'Panel příkazů',
     hideReady: 'Skrýt při načtení',
   },
@@ -102,7 +102,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Jazyk',
-      desc: 'Jazyk zpráv v chatu a materiálů.',
+      desc: 'Jazyk zpráv v chatu a podkladů.',
     },
     command: {
       label: 'Příkaz',
@@ -165,10 +165,10 @@ const TRANSLATION = {
       'Umožní vybrat, které postavy si házejí záchranné hody na soustředění s výhodou.',
     toggleAdvantage: 'Zapne nebo vypne výhodu pro jednu postavu.',
     roll: 'Hodí záchranný hod z tlačítka Hodit nebo Výhoda v připomínce.',
-    journal: 'Znovu vytvoří materiály Nápověda a Panel příkazů.',
+    journal: 'Znovu vytvoří podklady Nápověda a Panel příkazů.',
     reset: 'Vrátí všechna nastavení na výchozí hodnoty.',
     help: 'Ukáže tento seznam.',
-    footer: 'Úplný návod je v materiálu „{help}“; tlačítka jsou v materiálu „{deck}“.',
+    footer: 'Úplný návod je v podkladu „{help}“; tlačítka jsou v podkladu „{deck}“.',
     playerFooter: 'Nejdřív vyber svůj žeton.',
   },
   errors: {
@@ -197,8 +197,8 @@ const TRANSLATION = {
     table: 'U stolu',
     tableDesc: 'Kdo se soustředí a kdo má na záchranné hody výhodu.',
     tools: 'Nástroje',
-    toolsDesc: 'Nastavení, seznam příkazů a materiály.',
-    footer: 'Úplný návod je v materiálu „{help}“.',
+    toolsDesc: 'Nastavení, seznam příkazů a podklady.',
+    footer: 'Úplný návod je v podkladu „{help}“.',
   },
   handout: {
     versionLabel: 'Verze',
@@ -298,7 +298,7 @@ const TRANSLATION = {
       maintainer: 'Správce:',
       support: 'Chyby a nápady hlas na fóru Modů Roll20 nebo na GitHubu.',
     },
-    footer: 'Tlačítka pro všechny akce jsou v materiálu „{deck}“.',
+    footer: 'Tlačítka pro všechny akce jsou v podkladu „{deck}“.',
   },
 };
 

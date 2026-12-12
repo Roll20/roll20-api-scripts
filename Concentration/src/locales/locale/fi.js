@@ -10,7 +10,7 @@ const TRANSLATION = {
     check: 'Keskittymisheitto',
   },
   welcome: {
-    body: 'Concentration {version} on valmis. Aloita valitsemalla loitsijan nappula ja kirjoittamalla {command} ja minkä tahansa loitsun nimi. Asetukset löytyvät valikosta.',
+    body: 'Concentration {version} on valmis. Aloita valitsemalla loitsijan token ja kirjoittamalla {command} ja minkä tahansa loitsun nimi. Asetukset löytyvät valikosta.',
   },
   ready: {
     body: 'Concentration {version} on valmis.',
@@ -20,7 +20,7 @@ const TRANSLATION = {
     migrated:
       'Päivitetty versiosta 1.0. Asetuksesi ja etuluettelosi säilyivät, ja vanhat makrosi toimivat yhä.',
     reconciled:
-      'Tilanne tarkistettu kartalta: keskittyviä nappuloita löytyi {added}, vanhoja merkintöjä poistettiin {dropped}.',
+      'Tilanne tarkistettu kartalta: keskittyviä tokeneita löytyi {added}, vanhoja merkintöjä poistettiin {dropped}.',
     settingChanged: '{setting}: nyt {value}.',
     confirmReset:
       'Palautetaanko kaikki asetukset oletuksiin ja tyhjennetäänkö etuluettelo? Kartalla olevat keskittymismerkit jäävät paikoilleen.',
@@ -78,7 +78,7 @@ const TRANSLATION = {
     concentrate: 'Keskity…',
     toggle: 'Vaihda',
     journal: 'Luo monisteet uudelleen',
-    deck: 'Komentotaulu',
+    deck: 'Komentopaneeli',
     hideReady: 'Piilota latauksessa',
   },
   prompts: {
@@ -92,7 +92,7 @@ const TRANSLATION = {
     sendTo: {
       everyone: 'Kaikki',
       character: 'Hahmo',
-      gm: 'PJ',
+      gm: 'Pelinjohtaja',
     },
     supportMode: {
       basic: 'Perus',
@@ -127,7 +127,7 @@ const TRANSLATION = {
     },
     auto_roll_save: {
       label: 'Automaattinen pelastusheitto',
-      desc: 'Heittää pelastusheiton heti, kun keskittyvä nappula ottaa vahinkoa. Kun asetus on pois päältä, muistutuksessa on Heitä- ja Etu-painikkeet.',
+      desc: 'Heittää pelastusheiton heti, kun keskittyvä token ottaa vahinkoa. Kun asetus on pois päältä, muistutuksessa on Heitä- ja Etu-painikkeet.',
     },
     show_roll_button: {
       label: 'Heitä-painike',
@@ -135,7 +135,7 @@ const TRANSLATION = {
     },
     end_at_zero: {
       label: 'Lopeta 0 HP:ssa',
-      desc: 'Lopettaa keskittymisen ilman pelastusheittoa, kun nappula putoaa 0 osumapisteeseen.',
+      desc: 'Lopettaa keskittymisen ilman pelastusheittoa, kun token putoaa 0 osumapisteeseen.',
     },
     bonus_attribute: {
       label: 'Bonusattribuutti',
@@ -155,27 +155,27 @@ const TRANSLATION = {
     },
   },
   help: {
-    menu: 'Kun mitään ei ole valittu (PJ): avaa asetukset. Kun nappuloita on valittu: aloittaa tai lopettaa keskittymisen.',
+    menu: 'Kun mitään ei ole valittu (pelinjohtaja): avaa asetukset. Kun tokeneita on valittu: aloittaa tai lopettaa keskittymisen.',
     toggle:
-      'Aloittaa valittujen nappuloiden keskittymisen loitsuun. Anna toisen loitsun nimi vaihtaaksesi; suorita uudelleen lopettaaksesi.',
-    end: 'Lopettaa valittujen nappuloiden keskittymisen.',
+      'Aloittaa valittujen tokenien keskittymisen loitsuun. Anna toisen loitsun nimi vaihtaaksesi; suorita uudelleen lopettaaksesi.',
+    end: 'Lopettaa valittujen tokenien keskittymisen.',
     status: 'Luettelee keskittyvät Lopeta-painikkeineen.',
     config: 'Muuttaa asetusta, esimerkiksi config auto_roll_save|false.',
     advantageMenu:
       'Avaa valikon, josta valitaan, mitkä hahmot heittävät keskittymisen pelastusheitot edulla.',
     toggleAdvantage: 'Kytkee edun päälle tai pois yhdeltä hahmolta.',
     roll: 'Heittää pelastusheiton muistutuksen Heitä- tai Etu-painikkeesta.',
-    journal: 'Luo Ohje- ja Komentotaulu-monisteet uudelleen.',
+    journal: 'Luo Ohje- ja Komentopaneeli-monisteet uudelleen.',
     reset: 'Palauttaa kaikki asetukset oletuksiin.',
     help: 'Näyttää tämän luettelon.',
     footer: 'Täydelliset ohjeet ovat monisteessa ”{help}”; painikkeet ovat monisteessa ”{deck}”.',
-    playerFooter: 'Valitse ensin nappulasi.',
+    playerFooter: 'Valitse ensin tokenisi.',
   },
   errors: {
-    noSelection: 'Valitse ensin nappula.',
-    notYours: 'Voit muuttaa keskittymistä vain hallitsemillesi nappuloille.',
+    noSelection: 'Valitse ensin token.',
+    notYours: 'Voit muuttaa keskittymistä vain hallitsemillesi tokeneille.',
     gmOnly: 'Vain pelinjohtaja voi käyttää tätä komentoa.',
-    notConcentrating: 'Tämä nappula ei keskity.',
+    notConcentrating: 'Tämä token ei keskity.',
     unknownSetting: 'Asetusta ”{key}” ei ole.',
     badSettingValue: '”{value}” ei ole kelvollinen arvo asetukselle {key}.',
     rollExpired: 'Tämä painike on vanhentunut.',
@@ -183,18 +183,18 @@ const TRANSLATION = {
     internal: 'Jokin meni pieleen. Tiedot löytyvät API-konsolista.',
   },
   hints: {
-    noSelection: 'Valitse loitsijan nappula ja suorita komento uudelleen.',
+    noSelection: 'Valitse loitsijan token ja suorita komento uudelleen.',
     rollExpired:
-      'Painikkeet toimivat kerran ja 10 minuutin ajan. Saat uuden aiheuttamalla nappulalle vahinkoa uudelleen.',
+      'Painikkeet toimivat kerran ja 10 minuutin ajan. Saat uuden aiheuttamalla tokenille vahinkoa uudelleen.',
     unknownSetting: 'Näet asetukset kirjoittamalla komennon, kun mitään ei ole valittu.',
   },
   warnings: {
     unknownMarker: 'Tilamerkki ”{marker}” ei ole tämän pelin merkkejä. Valitse toinen asetuksista.',
   },
   deck: {
-    subtitle: 'Komentotaulu',
-    selected: 'Valitut nappulat',
-    selectedDesc: 'Valitse ensin loitsijan nappula.',
+    subtitle: 'Komentopaneeli',
+    selected: 'Valitut tokenit',
+    selectedDesc: 'Valitse ensin loitsijan token.',
     table: 'Pöydän ääressä',
     tableDesc: 'Katso, kuka keskittyy ja kenellä on etu pelastusheittoihin.',
     tools: 'Työkalut',
@@ -206,13 +206,13 @@ const TRANSLATION = {
     subtitle: 'Keskittymismerkit, muistutukset ja pelastusheitot D&D 5e:hen',
     overview: {
       heading: 'Yleiskatsaus',
-      body: 'Concentration pitää kirjaa siitä, kuka keskittyy mihinkin loitsuun. Se lisää merkin loitsijan nappulaan, heittää (tai pyytää) Kestävyyden pelastusheiton, kun nappula ottaa vahinkoa, ja kertoo ryhmälle, kun keskittyminen päättyy.',
+      body: 'Concentration pitää kirjaa siitä, kuka keskittyy mihinkin loitsuun. Se lisää merkin loitsijan tokeniin, heittää (tai pyytää) Kestävyyden pelastusheiton, kun token ottaa vahinkoa, ja kertoo ryhmälle, kun keskittyminen päättyy.',
     },
     quickStart: {
       heading: 'Pikaopas',
       steps: [
-        'Valitse loitsijan nappula ja kirjoita !concentration ja loitsun nimi, esimerkiksi !concentration Bless.',
-        'Muuta nappulan osumapisteitä sen palkin kuplasta. Pelastusheiton DC on 10 tai puolet vahingosta, jos se on suurempi.',
+        'Valitse loitsijan token ja kirjoita !concentration ja loitsun nimi, esimerkiksi !concentration Bless.',
+        'Muuta tokenin osumapisteitä sen palkin kuplasta. Pelastusheiton DC on 10 tai puolet vahingosta, jos se on suurempi.',
         'Lopeta keskittyminen suorittamalla sama komento uudelleen tai poistamalla merkki.',
         'Avaa asetukset kirjoittamalla !concentration, kun mitään ei ole valittu.',
       ],
@@ -221,9 +221,9 @@ const TRANSLATION = {
       heading: 'Keskittyminen',
       points: [
         'Jos annat toisen loitsun nimen, keskittyminen siirtyy siihen, aivan kuin loitsisit uuden keskittymisloitsun.',
-        'Jos lisäät merkin nappulaan käsin, keskittyminen alkaa ilman loitsua; jos poistat merkin tai koko nappulan, keskittyminen päättyy.',
-        'Keskittyvän hahmon uusi linkitetty nappula saa merkin, ja liitetty nappula, jossa merkki on, otetaan seurantaan.',
-        'Saman hahmon nappulat, joilla on linkitetty osumapistepalkki, jakavat keskittymisen. Linkittämättömät nappulat, kuten saman lomakkeen goblinlauma, keskittyvät kukin erikseen.',
+        'Jos lisäät merkin tokeniin käsin, keskittyminen alkaa ilman loitsua; jos poistat merkin tai koko tokenin, keskittyminen päättyy.',
+        'Keskittyvän hahmon uusi linkitetty token saa merkin, ja liitetty token, jossa merkki on, otetaan seurantaan.',
+        'Saman hahmon tokenit, joilla on linkitetty osumapistepalkki, jakavat keskittymisen. Linkittämättömät tokenit, kuten saman lomakkeen goblinlauma, keskittyvät kukin erikseen.',
         'Kaikki näkevät viestin, kun keskittyminen alkaa, vaihtuu tai päättyy, ellei Muistutuksen vastaanottaja -asetus määrää toisin.',
       ],
     },
@@ -233,15 +233,15 @@ const TRANSLATION = {
         'DC on 10 tai puolet saadusta vahingosta, kumpi on suurempi, enintään DC 30.',
         'Muunnin tulee hahmolomakkeelta Bonusattribuutti-asetuksen nimeämästä attribuutista; puuttuva arvo lasketaan nollaksi.',
         'Automaattinen pelastusheitto heittää heti. Kun se on pois päältä, muistutuksessa on Heitä- ja Etu-painikkeet pelaajalle tai pelinjohtajalle.',
-        'Epäonnistunut pelastusheitto lopettaa keskittymisen. Kun Lopeta 0 HP:ssa on päällä, keskittyminen päättyy ilman pelastusheittoa, jos nappula putoaa 0 osumapisteeseen.',
+        'Epäonnistunut pelastusheitto lopettaa keskittymisen. Kun Lopeta 0 HP:ssa on päällä, keskittyminen päättyy ilman pelastusheittoa, jos token putoaa 0 osumapisteeseen.',
         'Etuvalikko antaa hahmolle edun automaattisiin pelastusheittoihin, kuten Sotaloitsija-erikoiskyky.',
       ],
     },
     automatic: {
       heading: 'Lomakkeelta loitsitut loitsut',
       points: [
-        'Kun Autom. keskittymismerkki on päällä, nappula saa merkin, kun keskittymisloitsu loitsitaan D&D 5e 2014 (OGL)- tai 2024-lomakkeelta.',
-        'Merkitään loitsijan nappulat sivulla, jota hahmon pelaajat katsovat; jos siellä ei ole yhtään, merkitään nappulat millä tahansa sivulla.',
+        'Kun Autom. keskittymismerkki on päällä, token saa merkin, kun keskittymisloitsu loitsitaan D&D 5e 2014 (OGL)- tai 2024-lomakkeelta.',
+        'Merkitään loitsijan tokenit sivulla, jota hahmon pelaajat katsovat; jos siellä ei ole yhtään, merkitään tokenit millä tahansa sivulla.',
         'Vain pelinjohtajan, toisen Modin tai hahmon pelaajan kortit lasketaan. Saman loitsun loitsiminen uudelleen ei muuta mitään.',
         'D&D 2024 -kortti, joka vain mainitsee keskittymisen tekstissään, kuten Sotaloitsija-erikoiskyky, voi aloittaa keskittymisen mutta ei koskaan korvaa loitsua.',
         'D&D 2024 -lomakkeet voivat vaatia Experimental API -palvelimen. Ota Vianetsintätila käyttöön nähdäksesi, miksi loitsu tunnistettiin tai jäi tunnistamatta.',
@@ -250,7 +250,7 @@ const TRANSLATION = {
     players: {
       heading: 'Pelaajat',
       points: [
-        'Pelaajat voivat aloittaa ja lopettaa keskittymisen hallitsemillaan nappuloilla sekä käyttää Heitä- ja Etu-painikkeita omissa pelastusheitoissaan.',
+        'Pelaajat voivat aloittaa ja lopettaa keskittymisen hallitsemillaan tokeneilla sekä käyttää Heitä- ja Etu-painikkeita omissa pelastusheitoissaan.',
         'Kun Muistutuksen vastaanottaja on Hahmo, viestit kuiskataan hahmon pelaajille ja pelinjohtajalle.',
       ],
     },
@@ -279,7 +279,7 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Vianmääritys',
       points: [
-        'Pelastusheittoa ei tule, kun osumapisteet laskevat: tarkista, että nappulassa on merkki ja että HP-palkki on se palkki, jota muutit. Muiden Modien, kuten AlterBarsin, aiheuttama vahinko huomataan 2 sekunnin kuluessa niiden komennosta.',
+        'Pelastusheittoa ei tule, kun osumapisteet laskevat: tarkista, että tokenissa on merkki ja että HP-palkki on se palkki, jota muutit. Muiden Modien, kuten AlterBarsin, aiheuttama vahinko huomataan 2 sekunnin kuluessa niiden komennosta.',
         'Muunnin on 0: vertaa Bonusattribuutti-asetusta hahmolomakkeeseen.',
         'Lomakkeelta loitsittuja loitsuja ei tunnisteta: ota Vianetsintätila käyttöön, loitsi loitsu uudelleen ja lue API-konsoli.',
         'Kahdella hahmolla on sama nimi: tunnistus käyttää ensimmäistä osumaa. Anna hahmoille yksilölliset nimet.',

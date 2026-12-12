@@ -10,7 +10,7 @@ const TRANSLATION = {
     check: 'Konsantrasyon Kontrolü',
   },
   welcome: {
-    body: 'Concentration {version} hazır. Başlamak için bir büyücünün jetonunu seçin ve {command} komutunu herhangi bir büyü adıyla yazın. Ayarlar menüde.',
+    body: 'Concentration {version} hazır. Başlamak için bir büyücünün tokenini seçin ve {command} komutunu herhangi bir büyü adıyla yazın. Ayarlar menüde.',
   },
   ready: {
     body: 'Concentration {version} hazır.',
@@ -20,12 +20,12 @@ const TRANSLATION = {
     migrated:
       '1.0 sürümünden yükseltildi. Ayarlarınız ve avantaj listeniz korundu, eski makrolarınız da çalışmaya devam ediyor.',
     reconciled:
-      'Haritayla eşitlendi: bulunan konsantrasyondaki jetonlar: {added}, kaldırılan eski kayıtlar: {dropped}.',
+      'Haritayla eşitlendi: bulunan konsantrasyondaki tokenler: {added}, kaldırılan eski kayıtlar: {dropped}.',
     settingChanged: '{setting} artık: {value}.',
     confirmReset:
       'Tüm ayarlar varsayılanlarına döndürülsün ve avantaj listesi temizlensin mi? Haritadaki konsantrasyon işaretleri yerinde kalır.',
     reset: 'Ayarlar varsayılanlarına döndürüldü.',
-    journal: 'Notlar yeniden oluşturuldu: {help} ve {deck}.',
+    journal: 'Belgeler yeniden oluşturuldu: {help} ve {deck}.',
   },
   notices: {
     started: '{name} artık {spell} büyüsüne konsantre oluyor.',
@@ -56,7 +56,7 @@ const TRANSLATION = {
   menu: {
     concentratingCount: 'Şu an konsantre olan: {count}',
     settings: 'Ayarlar',
-    footer: 'Buraya dönmek için {command} yazın. Her düğme "{deck}" notunda da var.',
+    footer: 'Buraya dönmek için {command} yazın. Her düğme "{deck}" belgesinde da var.',
   },
   status: {
     none: 'Kimse konsantre olmuyor.',
@@ -78,7 +78,7 @@ const TRANSLATION = {
     menu: 'Menü',
     concentrate: 'Konsantre ol…',
     toggle: 'Aç/Kapat',
-    journal: 'Notları Yeniden Oluştur',
+    journal: 'Belgeleri Yeniden Oluştur',
     deck: 'Komut Paneli',
     hideReady: 'Yüklemede gizle',
   },
@@ -103,7 +103,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Dil',
-      desc: 'Sohbet mesajlarının ve notların dili.',
+      desc: 'Sohbet mesajlarının ve belgelerin dili.',
     },
     command: {
       label: 'Komut',
@@ -111,11 +111,11 @@ const TRANSLATION = {
     },
     statusmarker: {
       label: 'Durum İşareti',
-      desc: 'Konsantrasyonu gösteren jeton işareti. Özel jeton işaretleri de kullanılabilir.',
+      desc: 'Konsantrasyonu gösteren token işareti. Özel token işaretleri de kullanılabilir.',
     },
     bar: {
       label: 'HP Çubuğu',
-      desc: 'Can puanlarını tutan jeton çubuğu. Bu çubuktaki hasar bir konsantrasyon kurtarma zarı gerektirir.',
+      desc: 'Can puanlarını tutan token çubuğu. Bu çubuktaki hasar bir konsantrasyon kurtarma zarı gerektirir.',
     },
     send_reminder_to: {
       label: 'Hatırlatma Alıcısı',
@@ -128,7 +128,7 @@ const TRANSLATION = {
     },
     auto_roll_save: {
       label: 'Otomatik Kurtarma Zarı',
-      desc: 'Konsantre olan bir jeton hasar aldığı anda kurtarma zarını atar. Kapalıyken hatırlatmada At ve Avantaj düğmeleri bulunur.',
+      desc: 'Konsantre olan bir token hasar aldığı anda kurtarma zarını atar. Kapalıyken hatırlatmada At ve Avantaj düğmeleri bulunur.',
     },
     show_roll_button: {
       label: 'At Düğmesi',
@@ -136,7 +136,7 @@ const TRANSLATION = {
     },
     end_at_zero: {
       label: "0 HP'de Bitir",
-      desc: 'Bir jeton 0 can puanına düştüğünde konsantrasyonu kurtarma zarı olmadan bitirir.',
+      desc: 'Bir token 0 can puanına düştüğünde konsantrasyonu kurtarma zarı olmadan bitirir.',
     },
     bonus_attribute: {
       label: 'Bonus Niteliği',
@@ -156,27 +156,27 @@ const TRANSLATION = {
     },
   },
   help: {
-    menu: 'Hiçbir şey seçili değilken (GM): ayarları açar. Jetonlar seçiliyken: konsantrasyonu başlatır ya da bitirir.',
+    menu: 'Hiçbir şey seçili değilken (GM): ayarları açar. Tokenler seçiliyken: konsantrasyonu başlatır ya da bitirir.',
     toggle:
-      'Seçili jetonlar bir büyüye konsantre olmaya başlar. Değiştirmek için başka bir büyü adı verin; bitirmek için yeniden çalıştırın.',
-    end: 'Seçili jetonların konsantrasyonunu bitirir.',
+      'Seçili tokenler bir büyüye konsantre olmaya başlar. Değiştirmek için başka bir büyü adı verin; bitirmek için yeniden çalıştırın.',
+    end: 'Seçili tokenlerin konsantrasyonunu bitirir.',
     status: 'Kimin konsantre olduğunu Bitir düğmeleriyle listeler.',
     config: 'Bir ayarı değiştirir, örneğin config auto_roll_save|false.',
     advantageMenu:
       'Hangi karakterlerin konsantrasyon kurtarma zarlarını avantajla atacağını seçin.',
     toggleAdvantage: 'Bir karakter için avantajı açar ya da kapatır.',
     roll: 'Bir hatırlatmanın At ya da Avantaj düğmesinden kurtarma zarı atar.',
-    journal: 'Yardım ve Komut Paneli notlarını yeniden oluşturur.',
+    journal: 'Yardım ve Komut Paneli belgelerini yeniden oluşturur.',
     reset: 'Tüm ayarları varsayılanlarına döndürür.',
     help: 'Bu listeyi gösterir.',
-    footer: 'Tam açıklamalar "{help}" notunda; düğmeler "{deck}" notunda.',
-    playerFooter: 'Önce jetonunuzu seçin.',
+    footer: 'Tam açıklamalar "{help}" belgesinde; düğmeler "{deck}" belgesinde.',
+    playerFooter: 'Önce tokeninizi seçin.',
   },
   errors: {
-    noSelection: 'Önce bir jeton seçin.',
-    notYours: 'Yalnızca kontrol ettiğiniz jetonların konsantrasyonunu değiştirebilirsiniz.',
+    noSelection: 'Önce bir token seçin.',
+    notYours: 'Yalnızca kontrol ettiğiniz tokenlerin konsantrasyonunu değiştirebilirsiniz.',
     gmOnly: 'Bu komutu yalnızca GM kullanabilir.',
-    notConcentrating: 'Bu jeton konsantre olmuyor.',
+    notConcentrating: 'Bu token konsantre olmuyor.',
     unknownSetting: '"{key}" adında bir ayar yok.',
     badSettingValue: '"{value}", {key} için geçerli bir değer değil.',
     rollExpired: 'Bu düğmenin süresi doldu.',
@@ -184,9 +184,9 @@ const TRANSLATION = {
     internal: 'Bir şeyler ters gitti. Ayrıntılar API konsolunda.',
   },
   hints: {
-    noSelection: 'Büyücünün jetonunu seçin, ardından komutu yeniden çalıştırın.',
+    noSelection: 'Büyücünün tokenini seçin, ardından komutu yeniden çalıştırın.',
     rollExpired:
-      'Düğmeler bir kez ve 10 dakika boyunca çalışır. Yeni bir düğme için jetona yeniden hasar verin.',
+      'Düğmeler bir kez ve 10 dakika boyunca çalışır. Yeni bir düğme için tokene yeniden hasar verin.',
     unknownSetting: 'Ayarları görmek için hiçbir şey seçmeden komutu yazın.',
   },
   warnings: {
@@ -195,26 +195,26 @@ const TRANSLATION = {
   },
   deck: {
     subtitle: 'Komut Paneli',
-    selected: 'Seçili Jetonlar',
-    selectedDesc: 'Önce büyücünün jetonunu seçin.',
+    selected: 'Seçili Tokenler',
+    selectedDesc: 'Önce büyücünün tokenini seçin.',
     table: 'Masa',
     tableDesc: 'Kimin konsantre olduğunu ve kimin kurtarma zarlarında avantajı olduğunu görün.',
     tools: 'Araçlar',
-    toolsDesc: 'Ayarlar, komut listesi ve notlar.',
-    footer: 'Tam açıklamalar "{help}" notunda.',
+    toolsDesc: 'Ayarlar, komut listesi ve belgeler.',
+    footer: 'Tam açıklamalar "{help}" belgesinde.',
   },
   handout: {
     versionLabel: 'Sürüm',
     subtitle: 'D&D 5e için konsantrasyon işaretleri, hatırlatmalar ve kurtarma zarları',
     overview: {
       heading: 'Genel bakış',
-      body: 'Concentration, kimin hangi büyüye konsantre olduğunu takip eder. Büyücünün jetonuna bir işaret koyar, o jeton hasar aldığında bir Dayanıklılık kurtarma zarı atar (ya da ister) ve konsantrasyon bittiğinde masaya haber verir.',
+      body: 'Concentration, kimin hangi büyüye konsantre olduğunu takip eder. Büyücünün tokenine bir işaret koyar, o token hasar aldığında bir Dayanıklılık kurtarma zarı atar (ya da ister) ve konsantrasyon bittiğinde masaya haber verir.',
     },
     quickStart: {
       heading: 'Hızlı başlangıç',
       steps: [
-        'Büyücünün jetonunu seçin ve !concentration ardından büyünün adını yazın, örneğin !concentration Kutsama.',
-        'Jetonun can puanlarını çubuk balonundan değiştirin. Kurtarma zarı DC 10 ile atılır; hasarın yarısı daha yüksekse o değer kullanılır.',
+        'Büyücünün tokenini seçin ve !concentration ardından büyünün adını yazın, örneğin !concentration Kutsama.',
+        'Tokenin can puanlarını çubuk balonundan değiştirin. Kurtarma zarı DC 10 ile atılır; hasarın yarısı daha yüksekse o değer kullanılır.',
         'Konsantrasyonu bitirmek için aynı komutu yeniden çalıştırın ya da işareti kaldırın.',
         'Ayarları açmak için hiçbir şey seçmeden !concentration yazın.',
       ],
@@ -223,9 +223,9 @@ const TRANSLATION = {
       heading: 'Konsantre olmak',
       points: [
         'Başka bir büyü adı vermek, yeni bir konsantrasyon büyüsü yapmak gibi, konsantrasyonu o büyüye geçirir.',
-        'İşareti bir jetona elle koymak, büyü olmadan konsantrasyonu başlatır; işareti kaldırmak ya da jetonu silmek onu bitirir.',
-        'Konsantre olan bir karakterin yeni bağlı jetonu işareti alır; işareti taşıyan yapıştırılmış bir jeton da takip edilir.',
-        'Can puanı çubuğu bağlı olan aynı karakterin jetonları konsantrasyonu paylaşır. Tek bir kağıttan gelen bir goblin sürüsü gibi bağlı olmayan jetonlar her biri kendi başına konsantre olur.',
+        'İşareti bir tokene elle koymak, büyü olmadan konsantrasyonu başlatır; işareti kaldırmak ya da tokeni silmek onu bitirir.',
+        'Konsantre olan bir karakterin yeni bağlı tokeni işareti alır; işareti taşıyan yapıştırılmış bir token da takip edilir.',
+        'Can puanı çubuğu bağlı olan aynı karakterin tokenleri konsantrasyonu paylaşır. Tek bir kağıttan gelen bir goblin sürüsü gibi bağlı olmayan tokenler her biri kendi başına konsantre olur.',
         'Hatırlatma Alıcısı aksini söylemedikçe, konsantrasyon başladığında, değiştiğinde ya da bittiğinde herkes bir mesaj görür.',
       ],
     },
@@ -243,7 +243,7 @@ const TRANSLATION = {
       heading: 'Karakter kağıdından yapılan büyüler',
       points: [
         'Otomatik Kons. İşareti açıkken, D&D 5e 2014 (OGL) ya da 2024 kağıdından bir konsantrasyon büyüsü yapmak işareti ekler.',
-        'Büyücünün, oyuncularının görüntülediği sayfadaki jetonları işaretlenir; orada jeton yoksa herhangi bir sayfadaki jetonları işaretlenir.',
+        'Büyücünün, oyuncularının görüntülediği sayfadaki tokenleri işaretlenir; orada token yoksa herhangi bir sayfadaki tokenleri işaretlenir.',
         'Yalnızca GM, başka bir Mod ya da karakterin oyuncularından birinden gelen kartlar sayılır. Aynı büyüyü yeniden yapmak hiçbir şeyi değiştirmez.',
         'Metninde yalnızca konsantrasyondan söz eden bir D&D 2024 kartı (örneğin Savaş Büyücüsü yeteneği) konsantrasyonu başlatabilir, ama asla bir büyünün yerini almaz.',
         'D&D 2024 kağıtları Experimental API sunucusunu gerektirebilir. Bir büyünün neden algılandığını ya da algılanmadığını görmek için Hata Ayıklama Modu ayarını açın.',
@@ -252,7 +252,7 @@ const TRANSLATION = {
     players: {
       heading: 'Oyuncular',
       points: [
-        'Oyuncular, kontrol ettikleri jetonlar için konsantrasyonu başlatıp bitirebilir ve kendi kurtarma zarlarında At ve Avantaj düğmelerini kullanabilir.',
+        'Oyuncular, kontrol ettikleri tokenler için konsantrasyonu başlatıp bitirebilir ve kendi kurtarma zarlarında At ve Avantaj düğmelerini kullanabilir.',
         "Hatırlatma Alıcısı Karakter olarak ayarlandığında mesajlar karakterin oyuncularına ve GM'ye fısıldanır.",
       ],
     },
@@ -275,13 +275,13 @@ const TRANSLATION = {
       points: [
         'Ayarlar, avantaj listesi ve tüm komutlar çalışmaya devam eder.',
         'Mesajlar artık konsantrasyonun ne zaman ve hangi büyüde bittiğini söyler.',
-        'İşareti zaten taşıyan jetonlar başlangıçta algılanır.',
+        'İşareti zaten taşıyan tokenler başlangıçta algılanır.',
       ],
     },
     troubleshooting: {
       heading: 'Sorun giderme',
       points: [
-        "Can puanı düştüğünde kurtarma zarı atılmıyor: jetonda işaret olduğunu ve HP Çubuğu ayarının değiştirdiğiniz çubuk olduğunu kontrol edin. AlterBars gibi diğer Mod'ların verdiği hasar, komutlarından sonraki 2 saniye içinde fark edilir.",
+        "Can puanı düştüğünde kurtarma zarı atılmıyor: tokende işaret olduğunu ve HP Çubuğu ayarının değiştirdiğiniz çubuk olduğunu kontrol edin. AlterBars gibi diğer Mod'ların verdiği hasar, komutlarından sonraki 2 saniye içinde fark edilir.",
         'Değiştirici 0: Bonus Niteliği ayarını karakter kağıdıyla karşılaştırın.',
         'Kağıttan yapılan büyüler algılanmıyor: Hata Ayıklama Modu ayarını açın, büyüyü yeniden yapın ve API konsolunu okuyun.',
         'İki karakterin adı aynı: algılama ilk eşleşmeyi kullanır. Karakterlere benzersiz adlar verin.',
@@ -301,7 +301,7 @@ const TRANSLATION = {
       maintainer: 'Bakımını yapan:',
       support: "Hataları ve fikirleri Roll20 Mod forumunda ya da GitHub'da bildirin.",
     },
-    footer: 'Her işlemin düğmesi "{deck}" notunda.',
+    footer: 'Her işlemin düğmesi "{deck}" belgesinde.',
   },
 };
 

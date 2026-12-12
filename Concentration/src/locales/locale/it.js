@@ -10,7 +10,7 @@ const TRANSLATION = {
     check: 'Prova di concentrazione',
   },
   welcome: {
-    body: 'Concentration {version} è pronto. Per iniziare, seleziona la pedina di un incantatore e digita {command} seguito dal nome di un incantesimo. Nel menu trovi le impostazioni.',
+    body: 'Concentration {version} è pronto. Per iniziare, seleziona il token di un incantatore e digita {command} seguito dal nome di un incantesimo. Nel menu trovi le impostazioni.',
   },
   ready: {
     body: 'Concentration {version} è pronto.',
@@ -20,7 +20,7 @@ const TRANSLATION = {
     migrated:
       'Aggiornato dalla versione 1.0. Le impostazioni e l’elenco dei vantaggi sono stati mantenuti, e le vecchie macro funzionano ancora.',
     reconciled:
-      'Sincronizzato con la mappa: pedine in concentrazione trovate: {added}; voci vecchie rimosse: {dropped}.',
+      'Sincronizzato con la mappa: token in concentrazione trovati: {added}; voci vecchie rimosse: {dropped}.',
     settingChanged: '{setting} ora è {value}.',
     confirmReset:
       'Riportare tutte le impostazioni ai valori predefiniti e svuotare l’elenco dei vantaggi? Gli indicatori di concentrazione sulla mappa restano.',
@@ -79,7 +79,7 @@ const TRANSLATION = {
     concentrate: 'Concentrati su…',
     toggle: 'Attiva/disattiva',
     journal: 'Ricrea le dispense',
-    deck: 'Plancia comandi',
+    deck: 'Pannello comandi',
     hideReady: 'Nascondi al caricamento',
   },
   prompts: {
@@ -93,7 +93,7 @@ const TRANSLATION = {
     sendTo: {
       everyone: 'Tutti',
       character: 'Personaggio',
-      gm: 'Master',
+      gm: 'GM',
     },
     supportMode: {
       basic: 'Base',
@@ -111,15 +111,15 @@ const TRANSLATION = {
     },
     statusmarker: {
       label: 'Indicatore di stato',
-      desc: 'L’indicatore della pedina che mostra la concentrazione. Si possono usare indicatori personalizzati.',
+      desc: 'L’indicatore del token che mostra la concentrazione. Si possono usare indicatori personalizzati.',
     },
     bar: {
       label: 'Barra dei PF',
-      desc: 'La barra della pedina che contiene i punti ferita. I danni su questa barra richiedono un tiro salvezza di concentrazione.',
+      desc: 'La barra del token che contiene i punti ferita. I danni su questa barra richiedono un tiro salvezza di concentrazione.',
     },
     send_reminder_to: {
       label: 'Invia promemoria a',
-      desc: 'Chi vede i messaggi e i tiri salvezza di concentrazione: tutti, il Master o i giocatori del personaggio (il Master ne riceve una copia).',
+      desc: 'Chi vede i messaggi e i tiri salvezza di concentrazione: tutti, il GM o i giocatori del personaggio (il GM ne riceve una copia).',
     },
     auto_add_concentration_marker: {
       label: 'Indicatore auto. conc.',
@@ -128,7 +128,7 @@ const TRANSLATION = {
     },
     auto_roll_save: {
       label: 'Tiro salvezza auto',
-      desc: 'Effettua il tiro salvezza appena una pedina in concentrazione subisce danni. Se è disattivo, il promemoria ha i pulsanti Tira e Vantaggio.',
+      desc: 'Effettua il tiro salvezza appena un token in concentrazione subisce danni. Se è disattivo, il promemoria ha i pulsanti Tira e Vantaggio.',
     },
     show_roll_button: {
       label: 'Pulsante di tiro',
@@ -136,7 +136,7 @@ const TRANSLATION = {
     },
     end_at_zero: {
       label: 'Termina a 0 PF',
-      desc: 'Termina la concentrazione senza tiro salvezza quando una pedina scende a 0 punti ferita.',
+      desc: 'Termina la concentrazione senza tiro salvezza quando un token scende a 0 punti ferita.',
     },
     bonus_attribute: {
       label: 'Attributo bonus',
@@ -152,32 +152,32 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Mostra il messaggio di pronto al caricamento',
-      desc: 'Sussurra al Master un breve riquadro con i pulsanti Menu, Aiuto e Stato ogni volta che parte la sandbox dell’API.',
+      desc: 'Sussurra al GM un breve riquadro con i pulsanti Menu, Aiuto e Stato ogni volta che parte la sandbox dell’API.',
     },
   },
   help: {
-    menu: 'Senza nulla selezionato (Master): apre le impostazioni. Con pedine selezionate: avvia o termina la concentrazione.',
+    menu: 'Senza nulla selezionato (GM): apre le impostazioni. Con token selezionati: avvia o termina la concentrazione.',
     toggle:
-      'Le pedine selezionate si concentrano su un incantesimo. Indica un altro incantesimo per cambiare; ripeti il comando per terminare.',
-    end: 'Termina la concentrazione delle pedine selezionate.',
+      'I token selezionati si concentrano su un incantesimo. Indica un altro incantesimo per cambiare; ripeti il comando per terminare.',
+    end: 'Termina la concentrazione dei token selezionati.',
     status: 'Elenca chi si sta concentrando, con i pulsanti Termina.',
     config: 'Cambia un’impostazione, per esempio config auto_roll_save|false.',
     advantageMenu:
       'Sceglie quali personaggi effettuano i tiri salvezza di concentrazione con vantaggio.',
     toggleAdvantage: 'Attiva o disattiva il vantaggio per un personaggio.',
     roll: 'Effettua un tiro salvezza dal pulsante Tira o Vantaggio di un promemoria.',
-    journal: 'Ricrea le dispense di aiuto e della plancia comandi.',
+    journal: 'Ricrea le dispense di aiuto e del pannello comandi.',
     reset: 'Riporta tutte le impostazioni ai valori predefiniti.',
     help: 'Mostra questo elenco.',
     footer:
       'Le istruzioni complete sono nella dispensa «{help}»; i pulsanti sono nella dispensa «{deck}».',
-    playerFooter: 'Seleziona prima la tua pedina.',
+    playerFooter: 'Seleziona prima il tuo token.',
   },
   errors: {
-    noSelection: 'Seleziona prima una pedina.',
-    notYours: 'Puoi cambiare la concentrazione solo delle pedine che controlli.',
-    gmOnly: 'Solo il Master può usare quel comando.',
-    notConcentrating: 'Quella pedina non è in concentrazione.',
+    noSelection: 'Seleziona prima un token.',
+    notYours: 'Puoi cambiare la concentrazione solo dei token che controlli.',
+    gmOnly: 'Solo il GM può usare quel comando.',
+    notConcentrating: 'Quel token non è in concentrazione.',
     unknownSetting: 'Non esiste un’impostazione chiamata «{key}».',
     badSettingValue: '«{value}» non è un valore valido per {key}.',
     rollExpired: 'Quel pulsante è scaduto.',
@@ -185,9 +185,9 @@ const TRANSLATION = {
     internal: 'Qualcosa è andato storto. La console dell’API ha i dettagli.',
   },
   hints: {
-    noSelection: 'Seleziona la pedina dell’incantatore, poi ripeti il comando.',
+    noSelection: 'Seleziona il token dell’incantatore, poi ripeti il comando.',
     rollExpired:
-      'I pulsanti funzionano una sola volta e per 10 minuti. Infliggi di nuovo danni alla pedina per averne uno nuovo.',
+      'I pulsanti funzionano una sola volta e per 10 minuti. Infliggi di nuovo danni al token per averne uno nuovo.',
     unknownSetting: 'Digita il comando senza nulla selezionato per vedere le impostazioni.',
   },
   warnings: {
@@ -195,9 +195,9 @@ const TRANSLATION = {
       'L’indicatore di stato «{marker}» non è tra gli indicatori di questa partita. Scegline un altro nelle impostazioni.',
   },
   deck: {
-    subtitle: 'Plancia comandi',
-    selected: 'Pedine selezionate',
-    selectedDesc: 'Seleziona prima la pedina dell’incantatore.',
+    subtitle: 'Pannello comandi',
+    selected: 'Token selezionati',
+    selectedDesc: 'Seleziona prima il token dell’incantatore.',
     table: 'Il tavolo',
     tableDesc: 'Guarda chi si sta concentrando e chi ha vantaggio ai tiri salvezza.',
     tools: 'Strumenti',
@@ -209,13 +209,13 @@ const TRANSLATION = {
     subtitle: 'Indicatori, promemoria e tiri salvezza di concentrazione per D&D 5e',
     overview: {
       heading: 'Panoramica',
-      body: 'Concentration tiene traccia di chi si concentra su quale incantesimo. Mette un indicatore sulla pedina dell’incantatore, tira (o chiede) un tiro salvezza su Costituzione quando quella pedina subisce danni e avvisa il tavolo quando la concentrazione termina.',
+      body: 'Concentration tiene traccia di chi si concentra su quale incantesimo. Mette un indicatore sul token dell’incantatore, tira (o chiede) un tiro salvezza su Costituzione quando quel token subisce danni e avvisa il tavolo quando la concentrazione termina.',
     },
     quickStart: {
       heading: 'Guida rapida',
       steps: [
-        'Seleziona la pedina dell’incantatore e digita !concentration seguito dall’incantesimo, per esempio !concentration Benedizione.',
-        'Cambia i punti ferita della pedina nella bolla della sua barra. Viene effettuato un tiro salvezza con CD 10, o pari a metà dei danni se è più alta.',
+        'Seleziona il token dell’incantatore e digita !concentration seguito dall’incantesimo, per esempio !concentration Benedizione.',
+        'Cambia i punti ferita del token nella bolla della sua barra. Viene effettuato un tiro salvezza con CD 10, o pari a metà dei danni se è più alta.',
         'Ripeti lo stesso comando, o togli l’indicatore, per terminare la concentrazione.',
         'Digita !concentration senza nulla selezionato per aprire le impostazioni.',
       ],
@@ -224,9 +224,9 @@ const TRANSLATION = {
       heading: 'Concentrarsi',
       points: [
         'Indicare un altro incantesimo sposta la concentrazione su di esso, come quando si lancia un nuovo incantesimo a concentrazione.',
-        'Mettere a mano l’indicatore su una pedina avvia la concentrazione senza incantesimo; toglierlo, o eliminare la pedina, la termina.',
-        'Una nuova pedina collegata di un personaggio in concentrazione riceve l’indicatore, e una pedina incollata che porta l’indicatore viene seguita.',
-        'Le pedine di uno stesso personaggio con la barra dei punti ferita collegata condividono la concentrazione. Le pedine non collegate, come una banda di goblin da un’unica scheda, si concentrano ciascuna per conto proprio.',
+        'Mettere a mano l’indicatore su un token avvia la concentrazione senza incantesimo; toglierlo, o eliminare il token, la termina.',
+        'Un nuovo token collegato di un personaggio in concentrazione riceve l’indicatore, e un token incollato che porta l’indicatore viene seguito.',
+        'I token di uno stesso personaggio con la barra dei punti ferita collegata condividono la concentrazione. I token non collegati, come una banda di goblin da un’unica scheda, si concentrano ciascuno per conto proprio.',
         'Tutti vedono un messaggio quando la concentrazione inizia, cambia o termina, a meno che Invia promemoria a non dica diversamente.',
       ],
     },
@@ -235,7 +235,7 @@ const TRANSLATION = {
       points: [
         'La CD è 10 o la metà dei danni subiti, il valore più alto tra i due, fino a un massimo di CD 30.',
         'Il modificatore viene dall’Attributo bonus sulla scheda del personaggio; un valore mancante conta come 0.',
-        'Tiro salvezza auto tira subito. Se è disattivo, il promemoria ha i pulsanti Tira e Vantaggio per il giocatore o il Master.',
+        'Tiro salvezza auto tira subito. Se è disattivo, il promemoria ha i pulsanti Tira e Vantaggio per il giocatore o il GM.',
         'Un tiro salvezza fallito termina la concentrazione. Con Termina a 0 PF attivo, scendere a 0 punti ferita la termina senza tiro salvezza.',
         'Il Menu vantaggio dà a un personaggio vantaggio ai tiri salvezza automatici, come il talento Incantatore da Guerra (War Caster).',
       ],
@@ -244,8 +244,8 @@ const TRANSLATION = {
       heading: 'Incantesimi lanciati da una scheda',
       points: [
         'Con Indicatore auto. conc. attivo, lanciare un incantesimo a concentrazione da una scheda di D&D 5e 2014 (OGL) o 2024 aggiunge l’indicatore.',
-        'Vengono contrassegnate le pedine dell’incantatore nella pagina che sta guardando; se non ce ne sono, quelle in qualsiasi pagina.',
-        'Contano solo i riquadri inviati dal Master, da un’altra Mod o da uno dei giocatori del personaggio. Lanciare di nuovo lo stesso incantesimo non cambia nulla.',
+        'Vengono contrassegnati i token dell’incantatore nella pagina che sta guardando; se non ce ne sono, quelli in qualsiasi pagina.',
+        'Contano solo i riquadri inviati dal GM, da un’altra Mod o da uno dei giocatori del personaggio. Lanciare di nuovo lo stesso incantesimo non cambia nulla.',
         'Un riquadro di D&D 2024 che cita la concentrazione solo nel testo, come il talento Incantatore da Guerra, può avviare la concentrazione ma non sostituisce mai un incantesimo.',
         'Le schede di D&D 2024 potrebbero richiedere il server API Experimental. Attiva Modalità debug per vedere perché un incantesimo è stato rilevato o no.',
       ],
@@ -253,8 +253,8 @@ const TRANSLATION = {
     players: {
       heading: 'Giocatori',
       points: [
-        'I giocatori possono avviare e terminare la concentrazione delle pedine che controllano, e usare i pulsanti Tira e Vantaggio per i propri tiri salvezza.',
-        'Con Invia promemoria a impostato su Personaggio, i messaggi vengono sussurrati ai giocatori del personaggio e al Master.',
+        'I giocatori possono avviare e terminare la concentrazione dei token che controllano, e usare i pulsanti Tira e Vantaggio per i propri tiri salvezza.',
+        'Con Invia promemoria a impostato su Personaggio, i messaggi vengono sussurrati ai giocatori del personaggio e al GM.',
       ],
     },
     commands: {
@@ -276,13 +276,13 @@ const TRANSLATION = {
       points: [
         'Le impostazioni, l’elenco dei vantaggi e tutti i comandi continuano a funzionare.',
         'Ora i messaggi dicono quando termina la concentrazione, e su quale incantesimo.',
-        'Le pedine che hanno già l’indicatore vengono riconosciute all’avvio.',
+        'I token che hanno già l’indicatore vengono riconosciuti all’avvio.',
       ],
     },
     troubleshooting: {
       heading: 'Risoluzione dei problemi',
       points: [
-        'Nessun tiro salvezza quando i punti ferita scendono: controlla che la pedina abbia l’indicatore e che Barra dei PF sia la barra che hai cambiato. I danni inflitti da altre Mod, come AlterBars, vengono rilevati entro 2 secondi dal loro comando.',
+        'Nessun tiro salvezza quando i punti ferita scendono: controlla che il token abbia l’indicatore e che Barra dei PF sia la barra che hai cambiato. I danni inflitti da altre Mod, come AlterBars, vengono rilevati entro 2 secondi dal loro comando.',
         'Il modificatore è 0: confronta l’Attributo bonus con la scheda del personaggio.',
         'Gli incantesimi lanciati dalla scheda non vengono rilevati: attiva Modalità debug, lancia di nuovo l’incantesimo e leggi la console dell’API.',
         'Due personaggi hanno lo stesso nome: il rilevamento usa la prima corrispondenza. Dai ai personaggi nomi unici.',

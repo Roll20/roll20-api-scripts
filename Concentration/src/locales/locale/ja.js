@@ -79,7 +79,7 @@ const TRANSLATION = {
     concentrate: '精神集中する呪文…',
     toggle: '切り替え',
     journal: 'ハンドアウト再作成',
-    deck: 'コマンド・デッキ',
+    deck: 'コマンドデッキ',
     hideReady: '読み込み時に隠す',
   },
   prompts: {
@@ -165,7 +165,7 @@ const TRANSLATION = {
     advantageMenu: '精神集中セーヴを有利でロールするキャラクターを選びます。',
     toggleAdvantage: 'キャラクター 1 人の有利をオンまたはオフにします。',
     roll: '通知の「ロール」または「有利」ボタンからセーヴをロールします。',
-    journal: '「ヘルプ」と「コマンド・デッキ」のハンドアウトを作り直します。',
+    journal: '「ヘルプ」と「コマンドデッキ」のハンドアウトを作り直します。',
     reset: 'すべての設定を初期値に戻します。',
     help: 'この一覧を表示します。',
     footer: '詳しい説明は「{help}」ハンドアウトに、ボタンは「{deck}」ハンドアウトにあります。',
@@ -193,7 +193,7 @@ const TRANSLATION = {
       'ステータス・マーカー「{marker}」はこのゲームのマーカーにありません。設定で別のマーカーを選んでください。',
   },
   deck: {
-    subtitle: 'コマンド・デッキ',
+    subtitle: 'コマンドデッキ',
     selected: '選択中のトークン',
     selectedDesc: '先に術者のトークンを選択してください。',
     table: 'テーブル',

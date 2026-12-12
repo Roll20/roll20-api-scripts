@@ -78,7 +78,7 @@ const TRANSLATION = {
     concentrate: 'Concentreren op…',
     toggle: 'Aan/uit',
     journal: 'Handouts opnieuw maken',
-    deck: 'Commandopaneel',
+    deck: 'Command Deck',
     hideReady: 'Verbergen bij laden',
   },
   prompts: {
@@ -92,7 +92,7 @@ const TRANSLATION = {
     sendTo: {
       everyone: 'Iedereen',
       character: 'Personage',
-      gm: 'SL',
+      gm: 'GM',
     },
     supportMode: {
       basic: 'Basis',
@@ -118,7 +118,7 @@ const TRANSLATION = {
     },
     send_reminder_to: {
       label: 'Herinnering naar',
-      desc: 'Wie concentratieberichten en reddingsworpen ziet: iedereen, de SL of de spelers van het personage (de SL krijgt een kopie).',
+      desc: 'Wie concentratieberichten en reddingsworpen ziet: iedereen, de GM of de spelers van het personage (de GM krijgt een kopie).',
     },
     auto_add_concentration_marker: {
       label: 'Marker automatisch',
@@ -151,11 +151,11 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Klaar-bericht tonen bij laden',
-      desc: 'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Status.',
+      desc: 'Fluistert de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Status.',
     },
   },
   help: {
-    menu: 'Zonder selectie (SL): de instellingen openen. Met geselecteerde tokens: concentratie starten of stoppen.',
+    menu: 'Zonder selectie (GM): de instellingen openen. Met geselecteerde tokens: concentratie starten of stoppen.',
     toggle:
       'De geselecteerde tokens laten concentreren op een spreuk. Noem een andere spreuk om te wisselen; voer het opnieuw uit om te stoppen.',
     end: 'De concentratie van de geselecteerde tokens stoppen.',
@@ -164,7 +164,7 @@ const TRANSLATION = {
     advantageMenu: 'Kiezen welke personages concentratieworpen met voordeel doen.',
     toggleAdvantage: 'Voordeel voor één personage aan- of uitzetten.',
     roll: 'Een reddingsworp doen via de knop Gooien of Voordeel van een herinnering.',
-    journal: 'De handouts Help en Commandopaneel opnieuw maken.',
+    journal: 'De handouts Help en Command Deck opnieuw maken.',
     reset: 'Alle instellingen terugzetten naar de standaardwaarden.',
     help: 'Deze lijst tonen.',
     footer:
@@ -174,7 +174,7 @@ const TRANSLATION = {
   errors: {
     noSelection: 'Selecteer eerst een token.',
     notYours: 'Je kunt de concentratie alleen wijzigen voor tokens die je bestuurt.',
-    gmOnly: 'Alleen de SL kan dat commando gebruiken.',
+    gmOnly: 'Alleen de GM kan dat commando gebruiken.',
     notConcentrating: 'Dat token concentreert zich niet.',
     unknownSetting: 'Er is geen instelling met de naam “{key}”.',
     badSettingValue: '“{value}” is geen geldige waarde voor {key}.',
@@ -193,7 +193,7 @@ const TRANSLATION = {
       'De statusmarker “{marker}” is geen marker van dit spel. Kies een andere bij de instellingen.',
   },
   deck: {
-    subtitle: 'Commandopaneel',
+    subtitle: 'Command Deck',
     selected: 'Geselecteerde tokens',
     selectedDesc: 'Selecteer eerst het token van de spreukwerper.',
     table: 'Aan tafel',
@@ -233,7 +233,7 @@ const TRANSLATION = {
       points: [
         'De DC is 10 of de helft van de opgelopen schade, welke van de twee hoger is, tot maximaal DC 30.',
         'De modifier komt uit het Bonusattribuut op de sheet van het personage; een ontbrekende waarde telt als 0.',
-        'Worp automatisch gooit meteen. Staat dit uit, dan heeft de herinnering de knoppen Gooien en Voordeel voor de speler of de SL.',
+        'Worp automatisch gooit meteen. Staat dit uit, dan heeft de herinnering de knoppen Gooien en Voordeel voor de speler of de GM.',
         'Een mislukte reddingsworp stopt de concentratie. Staat Stoppen bij 0 HP aan, dan stopt de concentratie zonder reddingsworp zodra het token op 0 hitpoints komt.',
         'Het Voordeelmenu geeft een personage voordeel op automatische reddingsworpen, zoals de feat War Caster doet.',
       ],
@@ -243,7 +243,7 @@ const TRANSLATION = {
       points: [
         'Met Marker automatisch aan zet het casten van een concentratiespreuk vanaf een sheet voor D&D 5e 2014 (OGL) of 2024 de marker neer.',
         'De tokens van de spreukwerper op de pagina die hij bekijkt krijgen de marker; zijn daar geen, dan de tokens op een willekeurige pagina.',
-        'Alleen kaarten van de SL, een andere Mod of een van de spelers van het personage tellen mee. Dezelfde spreuk opnieuw casten verandert niets.',
+        'Alleen kaarten van de GM, een andere Mod of een van de spelers van het personage tellen mee. Dezelfde spreuk opnieuw casten verandert niets.',
         'Een kaart uit D&D 2024 die concentratie alleen in de tekst noemt, zoals de feat War Caster, kan concentratie starten maar vervangt nooit een spreuk.',
         'Sheets voor D&D 2024 hebben mogelijk de Experimental API-server nodig. Zet Debugmodus aan om te zien waarom een spreuk wel of niet werd herkend.',
       ],
@@ -252,7 +252,7 @@ const TRANSLATION = {
       heading: 'Spelers',
       points: [
         'Spelers kunnen concentratie starten en stoppen voor tokens die ze besturen, en de knoppen Gooien en Voordeel gebruiken bij hun eigen reddingsworpen.',
-        'Staat Herinnering naar op Personage, dan worden berichten gefluisterd naar de spelers van het personage en naar de SL.',
+        'Staat Herinnering naar op Personage, dan worden berichten gefluisterd naar de spelers van het personage en naar de GM.',
       ],
     },
     commands: {
