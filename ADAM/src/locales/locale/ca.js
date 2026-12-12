@@ -42,7 +42,7 @@ const TRANSLATION = {
     pendingDrafts: 'Esborranys de perfil pendents',
     profileCreationMode: 'Mode de creació de perfils',
     draftNotification: 'Esborrany de perfil pendent',
-    welcome: 'Benvingut a A.D.A.M.',
+    welcome: 'Us donem la benvinguda a A.D.A.M.',
   },
   errors: {
     noTokenSelected:
@@ -124,13 +124,13 @@ const TRANSLATION = {
     profileApproveConflict:
       "Ja existeix un perfil actiu anomenat <strong>{id}</strong>. Suprimeix-lo abans d'aprovar aquest esborrany.",
     macroExists: 'Ja existeix una macro anomenada «<strong>{name}</strong>».',
-    showReadyMessageInvalid: 'El valor del missatge de preparat ha de ser on o off.',
+    showReadyMessageInvalid: 'El valor del missatge «a punt» ha de ser on o off.',
     simonUnknown:
       'Simon no sap com fer això: <em>{command}</em><br><br>Prova: <code>!simon says move n</code>',
   },
   confirm: {
     facing: '<strong>{token}</strong> ara mira cap a <strong>{direction}</strong>.',
-    stateSet: "L'estat de <strong>{token}</strong> s'ha establert a <strong>{state}</strong>.",
+    stateSet: "L'estat de <strong>{token}</strong> ara és <strong>{state}</strong>.",
     actionSet:
       '<strong>{token}</strong> acció: <strong>{action}</strong> → estat: <strong>{state}</strong>.',
     profileAssigned: 'Perfil <strong>{id}</strong> assignat a <strong>{token}</strong>.',
@@ -162,7 +162,7 @@ const TRANSLATION = {
     on: 'Activat',
     off: 'Desactivat',
     showReadyMessage: {
-      label: 'Mostra el missatge de preparat en carregar',
+      label: 'Mostra el missatge «a punt» en carregar',
       desc: "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
     },
     moreInHelp: "El document d'Ajuda recull totes les ordres i opcions de configuració.",
@@ -197,13 +197,13 @@ const TRANSLATION = {
       walk: 'Caminar',
       dash: 'Córrer',
       sneak: 'Sigil',
-      rage: 'Ràbia',
-      spellcasting: 'Llançar conjur',
-      help: 'Ajuda',
+      rage: 'Fúria',
+      spellcasting: 'Conjurar',
+      help: 'Ajudar',
     },
   },
   info: {
-    subtitle: 'Direcció i moviment animats',
+    subtitle: 'Animated Direction And Movement',
     versionLabel: 'Versió',
     updatedLabel: 'Actualitzat',
     creditsBody:
@@ -230,13 +230,13 @@ const TRANSLATION = {
       'A.D.A.M. mou, gira i anima fitxes amb ordres de xat, el menú del tauler de control o botons a les teves pròpies entrades del diari.',
     commands: {
       heading: 'Ordres',
-      note: 'Les ordres i les seves descripcions són en anglès en tots els idiomes.',
+      note: 'Escriu les ordres exactament com es mostren: les seves paraules són en anglès en tots els idiomes.',
       colCommand: 'Ordre',
       colDescription: 'Què fa',
     },
     settings: {
       heading: 'Configuració',
-      body: "Només el DJ pot canviar la configuració. La majoria d'opcions també es poden definir a les opcions One-Click del Mod.",
+      body: 'Només el DJ pot canviar la configuració. La majoria també es poden definir a les opcions One-Click del Mod.',
       colSetting: 'Opció',
       colCommand: 'Ordre',
       colDefault: 'Per defecte',
@@ -244,10 +244,87 @@ const TRANSLATION = {
     languages: {
       heading: 'Idiomes',
       body: "Tria l'idioma amb !adam --config language <codi>.",
-      switch: 'Fes clic en un codi per canviar a aquella llengua.',
+      switch: 'Fes clic en un codi per canviar a aquest idioma.',
       colCode: 'Codi',
       colName: 'Idioma',
       colNative: 'Nom original',
+    },
+  },
+  names: {
+    token: 'Fitxa',
+    unknownToken: 'Fitxa desconeguda',
+  },
+  reference: {
+    movement: {
+      title: 'Moviment',
+      note: 'Direccions: {directions} (o noms complets: north, northeast, etc.)',
+      move: 'Mou la fitxa seleccionada una casella.',
+    },
+    facing: {
+      title: 'Orientació',
+      face: 'Gira la fitxa sense moure-la.',
+    },
+    state: {
+      title: 'Estat',
+      note: 'Estats: {states}',
+      state: "Estableix l'estat de moviment o d'acció de la fitxa.",
+      action: 'Un altre nom per a --state. També accepta spellcast i mage-hand.',
+    },
+    menu: {
+      title: 'Menú',
+      menu: "Obre el tauler de control d'A.D.A.M. per a la fitxa seleccionada.",
+    },
+    config: {
+      title: 'Configuració (DJ)',
+      show: 'Mostra la configuració actual.',
+      gridSize: 'Píxels per casella de la graella (per defecte: 70).',
+      moveDistance: 'Caselles per moviment (per defecte: 1).',
+      autoFace: 'Gira la fitxa quan es mou (per defecte: on).',
+      humour: 'Respostes amb ous de Pasqua (per defecte: on).',
+      language: 'Idioma dels missatges (per exemple fr, de, ja).',
+      profileCreationMode: 'Qui pot crear perfils: gm-only (per defecte), gm-approved o all-users.',
+      reset: 'Torna totes les opcions als valors per defecte.',
+    },
+    profiles: {
+      title: 'Perfils de fitxa animada',
+      note: "Un perfil vincula l'estat i l'orientació d'una fitxa a les cares d'una fitxa de taula aleatòria (rollable table).",
+      list: 'Mostra tots els perfils.',
+      show: 'Mostra el perfil de la fitxa seleccionada.',
+      create: 'Crea un perfil nou i buit.',
+      editSide: 'Tria la cara que es mostra per a un estat i una orientació.',
+      rename: "Canvia el nom d'un perfil.",
+      delete: 'Suprimeix un perfil.',
+      assign: 'Assigna un perfil a la fitxa seleccionada.',
+      remove: 'Treu el perfil de la fitxa seleccionada.',
+    },
+    drafts: {
+      title: "Esborranys per a l'aprovació del DJ",
+      draft: 'Envia un esborrany de perfil perquè el revisi el DJ.',
+      draftSide: 'Tria la cara que es mostra per a un estat i una orientació en un esborrany.',
+      review: 'Mostra els esborranys pendents de revisió (només DJ).',
+      approve: 'Aprova un esborrany (només DJ).',
+      reject: 'Rebutja un esborrany (només DJ).',
+    },
+    info: {
+      title: 'Informació',
+      version: 'Mostra la versió.',
+      credits: 'Mostra els crèdits.',
+      help: 'Mostra aquesta ajuda.',
+      installMacro: 'Instal·la la macro ADAM-Menu (només DJ).',
+    },
+    simon: {
+      title: "Àlies d'ou de Pasqua",
+      move: 'El mateix que {command} --move.',
+      state: 'El mateix que {command} --state.',
+      face: 'El mateix que {command} --face.',
+      action: 'El mateix que {command} --action.',
+    },
+    journal: {
+      title: 'Panells de botons al diari',
+      note: 'Posa botons a les teves pròpies entrades del diari per fer panells de botons. Per exemple:',
+      moveN: 'Mou cap al nord.',
+      moveNw: 'Mou cap al nord-oest.',
+      menu: 'Obre el tauler de control.',
     },
   },
 };

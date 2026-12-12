@@ -17,7 +17,7 @@ const TRANSLATION = {
     macroInstalled: 'Macro geïnstalleerd',
     invalidUsage: 'Ongeldig gebruik',
     profileAssigned: 'Profiel toegewezen',
-    profileRemoved: 'Profiel verwijderd',
+    profileRemoved: 'Profiel losgekoppeld',
     unknownProfile: 'Onbekend profiel',
     configuration: 'Configuratie',
     settingsReset: 'Instellingen teruggezet',
@@ -61,7 +61,7 @@ const TRANSLATION = {
     invalidAction: 'Onbekende actie: <strong>{value}</strong><br><br>Bekende acties: {actions}',
     accessDeniedConfig: 'Alleen de SL kan de configuratie wijzigen.',
     accessDeniedProfileAssign: 'Alleen de SL kan profielen toewijzen.',
-    accessDeniedProfileRemove: 'Alleen de SL kan profielen verwijderen.',
+    accessDeniedProfileRemove: 'Alleen de SL kan profielen loskoppelen.',
     accessDeniedMacro: "Alleen de SL kan macro's installeren.",
     accessDeniedReset: 'Alleen de SL kan de instellingen terugzetten.',
     unknownCommand:
@@ -126,7 +126,7 @@ const TRANSLATION = {
     profileApproveConflict:
       'Er bestaat al een actief profiel met de naam <strong>{id}</strong>. Verwijder dat eerst voordat je dit concept goedkeurt.',
     macroExists: "Er bestaat al een macro met de naam '<strong>{name}</strong>'.",
-    showReadyMessageInvalid: 'De waarde voor het klaar-bericht moet on of off zijn.',
+    showReadyMessageInvalid: 'De waarde voor het klaarbericht moet on of off zijn.',
     simonUnknown:
       'Simon weet niet hoe hij dit moet doen: <em>{command}</em><br><br>Probeer: <code>!simon says move n</code>',
   },
@@ -136,7 +136,7 @@ const TRANSLATION = {
     actionSet:
       '<strong>{token}</strong> actie: <strong>{action}</strong> → status: <strong>{state}</strong>.',
     profileAssigned: 'Profiel <strong>{id}</strong> toegewezen aan <strong>{token}</strong>.',
-    profileRemoved: 'Profiel verwijderd van <strong>{token}</strong>.',
+    profileRemoved: 'Profiel losgekoppeld van <strong>{token}</strong>.',
     profileCreated: 'Profiel <strong>{id}</strong> aangemaakt.',
     profileSideSet: 'Profiel <strong>{id}</strong>: {state}/{animSet} → zijde {number}.',
     profileRenamed: 'Profiel <strong>{id}</strong> hernoemd naar <strong>{name}</strong>.',
@@ -164,10 +164,10 @@ const TRANSLATION = {
     on: 'Aan',
     off: 'Uit',
     showReadyMessage: {
-      label: 'Klaar-bericht tonen bij laden',
+      label: 'Klaarbericht tonen bij laden',
       desc: 'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
     },
-    moreInHelp: 'Het Help-handout bevat alle commando’s en instellingen.',
+    moreInHelp: 'De Help-handout bevat alle commando’s en instellingen.',
   },
   profiles: {
     none: 'Er zijn geen geanimeerde tokenprofielen geconfigureerd.',
@@ -199,13 +199,13 @@ const TRANSLATION = {
       walk: 'Lopen',
       dash: 'Sprinten',
       sneak: 'Sluipen',
-      rage: 'Woede',
-      spellcasting: 'Spreuk',
+      rage: 'Razernij',
+      spellcasting: 'Toveren',
       help: 'Helpen',
     },
   },
   info: {
-    subtitle: 'Geanimeerde richting en beweging',
+    subtitle: 'Animated Direction And Movement',
     versionLabel: 'Versie',
     updatedLabel: 'Bijgewerkt',
     creditsBody:
@@ -222,7 +222,7 @@ const TRANSLATION = {
   },
   ready: {
     body: '<strong>A.D.A.M. {version}</strong> is klaar.',
-    hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+    hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaarkaart te zien.',
   },
   welcome: {
     body: '<strong>A.D.A.M. {version}</strong> is klaar. Selecteer een token en open het menu om het te verplaatsen, te draaien en te animeren, of installeer de ADAM-Menu-macro voor je spelers.',
@@ -232,7 +232,7 @@ const TRANSLATION = {
       'A.D.A.M. verplaatst, draait en animeert tokens met chatcommando’s, het menu van het bedieningspaneel of knoppen in je eigen journaalitems.',
     commands: {
       heading: 'Commando’s',
-      note: 'Commando’s en hun beschrijvingen zijn in elke taal in het Engels.',
+      note: 'Typ de commando’s precies zoals ze hier staan: de woorden ervan blijven in elke taal Engels.',
       colCommand: 'Commando',
       colDescription: 'Wat het doet',
     },
@@ -250,6 +250,84 @@ const TRANSLATION = {
       colCode: 'Code',
       colName: 'Taal',
       colNative: 'Eigen naam',
+    },
+  },
+  names: {
+    token: 'Token',
+    unknownToken: 'Onbekend token',
+  },
+  reference: {
+    movement: {
+      title: 'Beweging',
+      note: 'Richtingen: {directions} (of voluit: north, northeast, enz.)',
+      move: 'Verplaatst het geselecteerde token één vakje.',
+    },
+    facing: {
+      title: 'Kijkrichting',
+      face: 'Draait het token zonder het te verplaatsen.',
+    },
+    state: {
+      title: 'Status',
+      note: 'Statussen: {states}',
+      state: 'Stelt de bewegings- of actiestatus van het token in.',
+      action: 'Andere naam voor --state. Accepteert ook spellcast en mage-hand.',
+    },
+    menu: {
+      title: 'Menu',
+      menu: 'Opent het A.D.A.M.-bedieningspaneel voor het geselecteerde token.',
+    },
+    config: {
+      title: 'Instellingen (SL)',
+      show: 'Toont de huidige instellingen.',
+      gridSize: 'Pixels per rastervakje (standaard: 70).',
+      moveDistance: 'Vakjes per verplaatsing (standaard: 1).',
+      autoFace: 'Draait het token mee als het beweegt (standaard: on).',
+      humour: 'Antwoorden met paaseieren (standaard: on).',
+      language: 'Taal van de berichten (bijvoorbeeld fr, de, ja).',
+      profileCreationMode:
+        'Wie profielen mag aanmaken: gm-only (standaard), gm-approved of all-users.',
+      reset: 'Zet alle instellingen terug naar de standaardwaarden.',
+    },
+    profiles: {
+      title: 'Geanimeerde tokenprofielen',
+      note: 'Een profiel koppelt de status en kijkrichting van een token aan de zijden van een token uit een rollable table.',
+      list: 'Toont alle profielen.',
+      show: 'Toont het profiel van het geselecteerde token.',
+      create: 'Maakt een nieuw, leeg profiel aan.',
+      editSide: 'Kiest de zijde die bij een status en kijkrichting wordt getoond.',
+      rename: 'Geeft een profiel een andere naam.',
+      delete: 'Verwijdert een profiel.',
+      assign: 'Geeft het geselecteerde token een profiel.',
+      remove: 'Koppelt het profiel los van het geselecteerde token.',
+    },
+    drafts: {
+      title: 'Concepten ter goedkeuring door de SL',
+      draft: 'Dient een profielconcept in dat de SL beoordeelt.',
+      draftSide: 'Kiest in een concept de zijde die bij een status en kijkrichting wordt getoond.',
+      review: 'Toont de concepten die op beoordeling wachten (alleen SL).',
+      approve: 'Keurt een concept goed (alleen SL).',
+      reject: 'Wijst een concept af (alleen SL).',
+    },
+    info: {
+      title: 'Informatie',
+      version: 'Toont de versie.',
+      credits: 'Toont de credits.',
+      help: 'Toont deze hulp.',
+      installMacro: 'Installeert de ADAM-Menu-macro (alleen SL).',
+    },
+    simon: {
+      title: 'Paasei-alias',
+      move: 'Hetzelfde als {command} --move.',
+      state: 'Hetzelfde als {command} --state.',
+      face: 'Hetzelfde als {command} --face.',
+      action: 'Hetzelfde als {command} --action.',
+    },
+    journal: {
+      title: 'Knoppenpanelen in het journaal',
+      note: 'Zet knoppen in je eigen journaalitems om knoppenpanelen te maken. Bijvoorbeeld:',
+      moveN: 'Naar het noorden.',
+      moveNw: 'Naar het noordwesten.',
+      menu: 'Opent het bedieningspaneel.',
     },
   },
 };

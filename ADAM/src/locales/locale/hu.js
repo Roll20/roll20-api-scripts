@@ -19,7 +19,7 @@ const TRANSLATION = {
     profileAssigned: 'Profil hozzárendelve',
     profileRemoved: 'Profil eltávolítva',
     unknownProfile: 'Ismeretlen profil',
-    configuration: 'Konfiguráció',
+    configuration: 'Beállítások',
     settingsReset: 'Beállítások visszaállítva',
     scriptReady: 'A mod kész',
     versionInfo: 'Verzióinformáció',
@@ -29,7 +29,7 @@ const TRANSLATION = {
     adamsSettings: 'A.D.A.M. beállítások',
     profiles: 'Beállított profilok',
     tokenProfile: 'Tokenprofil',
-    success: 'Siker',
+    success: 'Sikerült',
     langSet: 'Nyelv beállítva',
     langInvalid: 'Érvénytelen nyelv',
     profileCreated: 'Profil létrehozva',
@@ -46,7 +46,7 @@ const TRANSLATION = {
   },
   errors: {
     noTokenSelected:
-      'Nincs kijelölt token. Előbb jelölj ki egy tokent, majd kattints egy irány gombra.',
+      'Nincs kijelölt token. Előbb jelölj ki egy tokent, majd kattints egy iránygombra.',
     noTokenSelectedStill: 'Még mindig nincs kijelölt token.',
     noTokenSelectedPersistent: 'Csodálom a kitartásodat. Előbb jelölj ki egy tokent.',
     tokenNotFound: 'A kijelölt token nem található.',
@@ -60,7 +60,7 @@ const TRANSLATION = {
       'Adj meg egy műveletet. Példák: help, spellcast, rage, dash, sneak, idle, combat',
     invalidAction:
       'Ismeretlen művelet: <strong>{value}</strong><br><br>Ismert műveletek: {actions}',
-    accessDeniedConfig: 'A konfigurációt csak a KM módosíthatja.',
+    accessDeniedConfig: 'A beállításokat csak a KM módosíthatja.',
     accessDeniedProfileAssign: 'Profilt csak a KM rendelhet hozzá.',
     accessDeniedProfileRemove: 'Profilt csak a KM távolíthat el.',
     accessDeniedMacro: 'A makrót csak a KM telepítheti.',
@@ -124,9 +124,9 @@ const TRANSLATION = {
     profileApproveConflict:
       'Már létezik <strong>{id}</strong> nevű aktív profil. A vázlat jóváhagyása előtt töröld.',
     macroExists: 'Már létezik „<strong>{name}</strong>” nevű makró.',
-    showReadyMessageInvalid: 'A kész üzenet értéke csak on vagy off lehet.',
+    showReadyMessageInvalid: 'A „kész” üzenet értéke csak on vagy off lehet.',
     simonUnknown:
-      'Simon nem tudja, hogyan kell: <em>{command}</em><br><br>Próbáld így: <code>!simon says move n</code>',
+      'Simon nem tudja, hogyan kell ezt: <em>{command}</em><br><br>Próbáld így: <code>!simon says move n</code>',
   },
   confirm: {
     facing: '<strong>{token}</strong> most erre néz: <strong>{direction}</strong>.',
@@ -163,9 +163,9 @@ const TRANSLATION = {
     off: 'Ki',
     showReadyMessage: {
       label: 'Kész üzenet megjelenítése betöltéskor',
-      desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+      desc: 'Az API-homokozó minden indításakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
     },
-    moreInHelp: 'A Súgó handout minden parancsot és beállítást felsorol.',
+    moreInHelp: 'A Súgó jegyzet minden parancsot és beállítást felsorol.',
   },
   profiles: {
     none: 'Nincs beállított animált tokenprofil.',
@@ -197,18 +197,18 @@ const TRANSLATION = {
       walk: 'Járás',
       dash: 'Futás',
       sneak: 'Lopakodás',
-      rage: 'Düh',
+      rage: 'Dühöngés',
       spellcasting: 'Varázslás',
       help: 'Segítség',
     },
   },
   info: {
-    subtitle: 'Animált irány és mozgás',
+    subtitle: 'Animated Direction And Movement',
     versionLabel: 'Verzió',
     updatedLabel: 'Frissítve',
     creditsBody:
-      'A.D.A.M.<br>Animált irány és mozgás<br><br>A motor: SIMON.<br>Egészen biztosan nem Simonnak hívják.',
-    ready: 'MOD KÉSZ',
+      'A.D.A.M.<br>Animated Direction And Movement<br><br>Hajtóereje: SIMON.<br>És egészen biztosan nem Simonnak hívják.',
+    ready: 'A MOD KÉSZ',
   },
   buttons: {
     menu: 'Menü',
@@ -216,11 +216,11 @@ const TRANSLATION = {
     settings: 'Beállítások',
     hideReady: 'Elrejtés betöltéskor',
     installMacro: 'Makró telepítése',
-    helpHandout: 'Súgó handout megnyitása',
+    helpHandout: 'Súgó jegyzet megnyitása',
   },
   ready: {
     body: 'Az <strong>A.D.A.M. {version}</strong> készen áll.',
-    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+    hint: 'Ha az API-homokozó minden indításakor szeretnél egy rövid „kész” kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
   },
   welcome: {
     body: 'Az <strong>A.D.A.M. {version}</strong> készen áll. Jelölj ki egy tokent, és nyisd meg a menüt, hogy mozgasd, fordítsd és animáld, vagy telepítsd az ADAM-Menu makrót a játékosaidnak.',
@@ -230,7 +230,7 @@ const TRANSLATION = {
       'Az A.D.A.M. csetparancsokkal, a vezérlőpult menüjével vagy a saját naplóbejegyzéseidben lévő gombokkal mozgatja, fordítja és animálja a tokeneket.',
     commands: {
       heading: 'Parancsok',
-      note: 'A parancsok és leírásuk minden nyelven angolul szerepelnek.',
+      note: 'A parancsokat pontosan úgy írd be, ahogy itt látod: a szavaik minden nyelven angolok maradnak.',
       colCommand: 'Parancs',
       colDescription: 'Mit csinál',
     },
@@ -244,10 +244,88 @@ const TRANSLATION = {
     languages: {
       heading: 'Nyelvek',
       body: 'A nyelvet a !adam --config language <code> paranccsal választhatod ki.',
-      switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
+      switch: 'Kattints egy kódra, hogy arra a nyelvre válts.',
       colCode: 'Kód',
       colName: 'Nyelv',
-      colNative: 'Saját név',
+      colNative: 'Eredeti név',
+    },
+  },
+  names: {
+    token: 'Token',
+    unknownToken: 'Ismeretlen token',
+  },
+  reference: {
+    movement: {
+      title: 'Mozgás',
+      note: 'Irányok: {directions} (vagy teljes nevek: north, northeast stb.)',
+      move: 'Egy lépéssel arrébb viszi a kijelölt tokent.',
+    },
+    facing: {
+      title: 'Nézési irány',
+      face: 'Elfordítja a tokent anélkül, hogy elmozdítaná.',
+    },
+    state: {
+      title: 'Állapot',
+      note: 'Állapotok: {states}',
+      state: 'Beállítja a token mozgási vagy cselekvési állapotát.',
+      action: 'A --state másik neve. A spellcast és a mage-hand értéket is elfogadja.',
+    },
+    menu: {
+      title: 'Menü',
+      menu: 'Megnyitja az A.D.A.M. vezérlőpultját a kijelölt tokenhez.',
+    },
+    config: {
+      title: 'Beállítások (KM)',
+      show: 'Megmutatja a jelenlegi beállításokat.',
+      gridSize: 'Pixel rácsmezőnként (alapértelmezés: 70).',
+      moveDistance: 'Mező lépésenként (alapértelmezés: 1).',
+      autoFace: 'Mozgáskor elfordítja a tokent (alapértelmezés: on).',
+      humour: 'Tréfás easter egg válaszok (alapértelmezés: on).',
+      language: 'Az üzenetek nyelve (például fr, de, ja).',
+      profileCreationMode:
+        'Ki hozhat létre profilt: gm-only (alapértelmezés), gm-approved vagy all-users.',
+      reset: 'Minden beállítást visszaállít az alapértékre.',
+    },
+    profiles: {
+      title: 'Animált tokenprofilok',
+      note: 'A profil a token állapotát és nézési irányát egy dobótáblás token oldalaihoz köti.',
+      list: 'Felsorolja az összes profilt.',
+      show: 'Megmutatja a kijelölt token profilját.',
+      create: 'Új, üres profilt hoz létre.',
+      editSide: 'Kiválasztja, melyik oldal látszik egy állapotnál és nézési iránynál.',
+      rename: 'Átnevezi a profilt.',
+      delete: 'Törli a profilt.',
+      assign: 'Profilt rendel a kijelölt tokenhez.',
+      remove: 'Leveszi a profilt a kijelölt tokenről.',
+    },
+    drafts: {
+      title: 'Vázlatok a KM jóváhagyására',
+      draft: 'Profilvázlatot küld be a KM-nek átnézésre.',
+      draftSide: 'Kiválasztja a vázlatban, melyik oldal látszik egy állapotnál és nézési iránynál.',
+      review: 'Felsorolja az átnézésre váró vázlatokat (csak KM).',
+      approve: 'Jóváhagy egy vázlatot (csak KM).',
+      reject: 'Elutasít egy vázlatot (csak KM).',
+    },
+    info: {
+      title: 'Információ',
+      version: 'Megmutatja a verziót.',
+      credits: 'Megmutatja a készítőket.',
+      help: 'Megmutatja ezt a súgót.',
+      installMacro: 'Telepíti az ADAM-Menu makrót (csak KM).',
+    },
+    simon: {
+      title: 'Tréfás álnév',
+      move: 'Ugyanaz, mint a {command} --move.',
+      state: 'Ugyanaz, mint a {command} --state.',
+      face: 'Ugyanaz, mint a {command} --face.',
+      action: 'Ugyanaz, mint a {command} --action.',
+    },
+    journal: {
+      title: 'Vezérlőpultok a naplóban',
+      note: 'Tegyél gombokat a saját naplóbejegyzéseidbe, és máris vezérlőpultjaid lesznek. Például:',
+      moveN: 'Lépés északra.',
+      moveNw: 'Lépés északnyugatra.',
+      menu: 'Megnyitja a vezérlőpultot.',
     },
   },
 };

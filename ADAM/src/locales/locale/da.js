@@ -123,7 +123,7 @@ const TRANSLATION = {
     macroExists: "Der findes allerede en makro ved navn '<strong>{name}</strong>'.",
     showReadyMessageInvalid: 'Værdien for klar-beskeden skal være on eller off.',
     simonUnknown:
-      'Simon ved ikke, hvordan man: <em>{command}</em><br><br>Prøv: <code>!simon says move n</code>',
+      'Simon ved ikke, hvordan man gør det her: <em>{command}</em><br><br>Prøv: <code>!simon says move n</code>',
   },
   confirm: {
     facing: '<strong>{token}</strong> vender nu mod <strong>{direction}</strong>.',
@@ -160,7 +160,7 @@ const TRANSLATION = {
     off: 'Fra',
     showReadyMessage: {
       label: 'Vis klar-beskeden ved indlæsning',
-      desc: 'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+      desc: 'Hvisker et lille kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
     },
     moreInHelp: 'Hjælp-handoutet viser alle kommandoer og indstillinger.',
   },
@@ -180,10 +180,10 @@ const TRANSLATION = {
   menu: {
     title: 'A.D.A.M. Kontrolpanel',
     movement: 'Bevægelse',
-    facing: 'Vender mod',
+    facing: 'Retning',
     state: 'Tilstand',
     stateLabel: 'Tilstand',
-    facingLabel: 'Vender mod',
+    facingLabel: 'Retning',
     profileLabel: 'Profil',
     noProfile: 'Ingen profil',
     help: 'Hjælp',
@@ -193,14 +193,14 @@ const TRANSLATION = {
       combat: 'Kamp',
       walk: 'Gå',
       dash: 'Spurt',
-      sneak: 'Snig',
+      sneak: 'Snige',
       rage: 'Raseri',
       spellcasting: 'Besværgelse',
-      help: 'Hjælp',
+      help: 'Hjælpe',
     },
   },
   info: {
-    subtitle: 'Animeret retning og bevægelse',
+    subtitle: 'Animated Direction And Movement',
     versionLabel: 'Version',
     updatedLabel: 'Opdateret',
     creditsBody:
@@ -217,7 +217,7 @@ const TRANSLATION = {
   },
   ready: {
     body: '<strong>A.D.A.M. {version}</strong> er klar.',
-    hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+    hint: 'Slå "{setting}" til under Indstillinger for at se et lille klar-kort, hver gang API-sandkassen starter.',
   },
   welcome: {
     body: '<strong>A.D.A.M. {version}</strong> er klar. Vælg et token, og åbn menuen for at flytte, vende og animere det, eller installer makroen ADAM-Menu til dine spillere.',
@@ -227,7 +227,7 @@ const TRANSLATION = {
       'A.D.A.M. flytter, vender og animerer tokens med chatkommandoer, kontrolpanelets menu eller knapper i dine egne journalposter.',
     commands: {
       heading: 'Kommandoer',
-      note: 'Kommandoer og deres beskrivelser er på engelsk på alle sprog.',
+      note: 'Skriv kommandoerne præcis, som de står her: ordene i dem er engelske på alle sprog.',
       colCommand: 'Kommando',
       colDescription: 'Hvad den gør',
     },
@@ -245,6 +245,84 @@ const TRANSLATION = {
       colCode: 'Kode',
       colName: 'Sprog',
       colNative: 'Eget navn',
+    },
+  },
+  names: {
+    token: 'Token',
+    unknownToken: 'Ukendt token',
+  },
+  reference: {
+    movement: {
+      title: 'Bevægelse',
+      note: 'Retninger: {directions} (eller fulde navne: north, northeast osv.)',
+      move: 'Flytter det valgte token ét felt.',
+    },
+    facing: {
+      title: 'Retning',
+      face: 'Vender tokenet uden at flytte det.',
+    },
+    state: {
+      title: 'Tilstand',
+      note: 'Tilstande: {states}',
+      state: 'Sætter tokenets bevægelses- eller handlingstilstand.',
+      action: 'Et andet navn for --state. Tager også spellcast og mage-hand.',
+    },
+    menu: {
+      title: 'Menu',
+      menu: 'Åbner A.D.A.M.-kontrolpanelet for det valgte token.',
+    },
+    config: {
+      title: 'Indstillinger (SL)',
+      show: 'Viser de nuværende indstillinger.',
+      gridSize: 'Pixels pr. gitterfelt (standard: 70).',
+      moveDistance: 'Felter pr. flytning (standard: 1).',
+      autoFace: 'Vender tokenet, når det flytter sig (standard: on).',
+      humour: 'Svar med påskeæg (standard: on).',
+      language: 'Sproget i beskederne (for eksempel fr, de, ja).',
+      profileCreationMode:
+        'Hvem der må oprette profiler: gm-only (standard), gm-approved eller all-users.',
+      reset: 'Sætter alle indstillinger tilbage til standard.',
+    },
+    profiles: {
+      title: 'Animerede token-profiler',
+      note: 'En profil knytter et tokens tilstand og retning til siderne på et token fra en rollable table.',
+      list: 'Viser alle profiler.',
+      show: 'Viser profilen for det valgte token.',
+      create: 'Opretter en ny, tom profil.',
+      editSide: 'Vælger den side, der vises for en tilstand og retning.',
+      rename: 'Omdøber en profil.',
+      delete: 'Sletter en profil.',
+      assign: 'Giver det valgte token en profil.',
+      remove: 'Fjerner profilen fra det valgte token.',
+    },
+    drafts: {
+      title: 'Udkast til SL’s godkendelse',
+      draft: 'Sender et profiludkast, som SL skal gennemgå.',
+      draftSide: 'Vælger den side, der vises for en tilstand og retning i et udkast.',
+      review: 'Viser de udkast, der venter på gennemgang (kun SL).',
+      approve: 'Godkender et udkast (kun SL).',
+      reject: 'Afviser et udkast (kun SL).',
+    },
+    info: {
+      title: 'Oplysninger',
+      version: 'Viser versionen.',
+      credits: 'Viser krediteringerne.',
+      help: 'Viser denne hjælp.',
+      installMacro: 'Installerer makroen ADAM-Menu (kun SL).',
+    },
+    simon: {
+      title: 'Påskeæg-alias',
+      move: 'Det samme som {command} --move.',
+      state: 'Det samme som {command} --state.',
+      face: 'Det samme som {command} --face.',
+      action: 'Det samme som {command} --action.',
+    },
+    journal: {
+      title: 'Knappaneler i journalen',
+      note: 'Sæt knapper i dine egne journalposter for at lave knappaneler. For eksempel:',
+      moveN: 'Flytter mod nord.',
+      moveNw: 'Flytter mod nordvest.',
+      menu: 'Åbner kontrolpanelet.',
     },
   },
 };

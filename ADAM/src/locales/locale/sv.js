@@ -123,7 +123,7 @@ const TRANSLATION = {
     macroExists: "Ett makro med namnet '<strong>{name}</strong>' finns redan.",
     showReadyMessageInvalid: 'Värdet för klar-meddelandet måste vara: on eller off.',
     simonUnknown:
-      'Simon vet inte hur man: <em>{command}</em><br><br>Prova: <code>!simon says move n</code>',
+      'Simon vet inte hur man gör det här: <em>{command}</em><br><br>Prova: <code>!simon says move n</code>',
   },
   confirm: {
     facing: '<strong>{token}</strong> är nu vänd mot <strong>{direction}</strong>.',
@@ -160,9 +160,9 @@ const TRANSLATION = {
     off: 'Av',
     showReadyMessage: {
       label: 'Visa klar-meddelandet vid laddning',
-      desc: 'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
+      desc: 'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
     },
-    moreInHelp: 'Hjälp-utdelningen listar alla kommandon och inställningar.',
+    moreInHelp: 'Hjälp-handouten listar alla kommandon och inställningar.',
   },
   profiles: {
     none: 'Inga animerade tokenprofiler är konfigurerade.',
@@ -213,11 +213,11 @@ const TRANSLATION = {
     settings: 'Inställningar',
     hideReady: 'Dölj vid laddning',
     installMacro: 'Installera makro',
-    helpHandout: 'Öppna Hjälp-utdelningen',
+    helpHandout: 'Öppna Hjälp-handouten',
   },
   ready: {
     body: '<strong>A.D.A.M. {version}</strong> är redo.',
-    hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+    hint: 'Slå på "{setting}" under Inställningar för att se ett litet klar-kort varje gång API-sandlådan startar.',
   },
   welcome: {
     body: '<strong>A.D.A.M. {version}</strong> är redo. Välj en token och öppna menyn för att flytta, vända och animera den, eller installera makrot ADAM-Menu åt dina spelare.',
@@ -227,13 +227,13 @@ const TRANSLATION = {
       'A.D.A.M. flyttar, vänder och animerar tokens med chattkommandon, kontrollpanelens meny eller knappar i dina egna journalposter.',
     commands: {
       heading: 'Kommandon',
-      note: 'Kommandona och deras beskrivningar är på engelska på alla språk.',
+      note: 'Skriv kommandona exakt som de står här: orden i dem är engelska på alla språk.',
       colCommand: 'Kommando',
       colDescription: 'Vad det gör',
     },
     settings: {
       heading: 'Inställningar',
-      body: 'Endast SL kan ändra inställningarna. De flesta kan även ställas in i modens One-Click-alternativ.',
+      body: 'Endast SL kan ändra inställningarna. De flesta kan även ställas in i Modens One-Click-alternativ.',
       colSetting: 'Inställning',
       colCommand: 'Kommando',
       colDefault: 'Standard',
@@ -245,6 +245,84 @@ const TRANSLATION = {
       colCode: 'Kod',
       colName: 'Språk',
       colNative: 'Eget namn',
+    },
+  },
+  names: {
+    token: 'Token',
+    unknownToken: 'Okänd token',
+  },
+  reference: {
+    movement: {
+      title: 'Förflyttning',
+      note: 'Riktningar: {directions} (eller fullständiga namn: north, northeast osv.)',
+      move: 'Flyttar den valda token en ruta.',
+    },
+    facing: {
+      title: 'Riktning',
+      face: 'Vänder token utan att flytta den.',
+    },
+    state: {
+      title: 'Tillstånd',
+      note: 'Tillstånd: {states}',
+      state: 'Ställer in tokens förflyttnings- eller handlingstillstånd.',
+      action: 'Ett annat namn för --state. Godtar även spellcast och mage-hand.',
+    },
+    menu: {
+      title: 'Meny',
+      menu: 'Öppnar A.D.A.M:s kontrollpanel för den valda token.',
+    },
+    config: {
+      title: 'Inställningar (SL)',
+      show: 'Visar de aktuella inställningarna.',
+      gridSize: 'Pixlar per ruta i rutnätet (standard: 70).',
+      moveDistance: 'Rutor per förflyttning (standard: 1).',
+      autoFace: 'Vänder token när den flyttas (standard: on).',
+      humour: 'Svar med påskägg (standard: on).',
+      language: 'Språk för meddelandena (till exempel fr, de, ja).',
+      profileCreationMode:
+        'Vem som får skapa profiler: gm-only (standard), gm-approved eller all-users.',
+      reset: 'Återställer alla inställningar till standard.',
+    },
+    profiles: {
+      title: 'Animerade tokenprofiler',
+      note: 'En profil kopplar en tokens tillstånd och riktning till sidorna på en token från en rollable table.',
+      list: 'Listar alla profiler.',
+      show: 'Visar profilen för den valda token.',
+      create: 'Skapar en ny, tom profil.',
+      editSide: 'Väljer vilken sida som visas för ett tillstånd och en riktning.',
+      rename: 'Byter namn på en profil.',
+      delete: 'Raderar en profil.',
+      assign: 'Ger den valda token en profil.',
+      remove: 'Tar bort profilen från den valda token.',
+    },
+    drafts: {
+      title: 'Utkast för godkännande av SL',
+      draft: 'Skickar ett profilutkast till SL för granskning.',
+      draftSide: 'Väljer vilken sida som visas för ett tillstånd och en riktning i ett utkast.',
+      review: 'Listar utkasten som väntar på granskning (endast SL).',
+      approve: 'Godkänner ett utkast (endast SL).',
+      reject: 'Avvisar ett utkast (endast SL).',
+    },
+    info: {
+      title: 'Info',
+      version: 'Visar versionen.',
+      credits: 'Visar medverkande.',
+      help: 'Visar den här hjälpen.',
+      installMacro: 'Installerar makrot ADAM-Menu (endast SL).',
+    },
+    simon: {
+      title: 'Påskäggsalias',
+      move: 'Samma som {command} --move.',
+      state: 'Samma som {command} --state.',
+      face: 'Samma som {command} --face.',
+      action: 'Samma som {command} --action.',
+    },
+    journal: {
+      title: 'Knappaneler i journalen',
+      note: 'Lägg knappar i dina egna journalposter för att göra knappaneler. Till exempel:',
+      moveN: 'Flyttar norrut.',
+      moveNw: 'Flyttar mot nordväst.',
+      menu: 'Öppnar kontrollpanelen.',
     },
   },
 };

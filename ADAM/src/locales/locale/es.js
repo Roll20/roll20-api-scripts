@@ -15,7 +15,7 @@ const TRANSLATION = {
     moveError: 'Error de movimiento',
     macroExists: 'La macro ya existe',
     macroInstalled: 'Macro instalada',
-    invalidUsage: 'Uso no válido',
+    invalidUsage: 'Uso incorrecto',
     profileAssigned: 'Perfil asignado',
     profileRemoved: 'Perfil quitado',
     unknownProfile: 'Perfil desconocido',
@@ -30,7 +30,7 @@ const TRANSLATION = {
     profiles: 'Perfiles configurados',
     tokenProfile: 'Perfil del token',
     success: 'Hecho',
-    langSet: 'Idioma establecido',
+    langSet: 'Idioma cambiado',
     langInvalid: 'Idioma no válido',
     profileCreated: 'Perfil creado',
     profileUpdated: 'Perfil actualizado',
@@ -40,52 +40,52 @@ const TRANSLATION = {
     draftApproved: 'Borrador aprobado',
     draftRejected: 'Borrador rechazado',
     pendingDrafts: 'Borradores de perfil pendientes',
-    profileCreationMode: 'Modo de creación de perfiles',
+    profileCreationMode: 'Creación de perfiles',
     draftNotification: 'Borrador de perfil pendiente',
-    welcome: 'Bienvenido a A.D.A.M.',
+    welcome: 'Te damos la bienvenida a A.D.A.M.',
   },
   errors: {
     noTokenSelected:
-      'No hay ningún token seleccionado. Selecciona primero un token y luego haz clic en un botón de dirección.',
+      'No hay ningún token seleccionado. Selecciona primero un token y luego haz clic en una dirección.',
     noTokenSelectedStill: 'Sigue sin haber ningún token seleccionado.',
-    noTokenSelectedPersistent: 'Admiro tu persistencia. Selecciona primero un token.',
-    tokenNotFound: 'No se encontró el token seleccionado.',
+    noTokenSelectedPersistent: 'Admiro tu insistencia. Selecciona primero un token.',
+    tokenNotFound: 'No se encuentra el token seleccionado.',
     missingDirection:
       'Indica una dirección. Ejemplo: <code>!adam --move n</code><br><em>Direcciones: n, ne, e, se, s, sw, w, nw</em>',
     invalidDirection:
-      'Dirección desconocida: <strong>{value}</strong><br><br>Válidas: n, ne, e, se, s, sw, w, nw (o nombres completos como north, northeast)',
-    missingState: 'Indica un estado.<br>Válidos: {states}',
-    invalidState: 'Estado desconocido: <strong>{value}</strong><br><br>Válidos: {states}',
+      'Dirección desconocida: <strong>{value}</strong><br><br>Valores posibles: n, ne, e, se, s, sw, w, nw (o el nombre completo, como north, northeast)',
+    missingState: 'Indica un estado.<br>Valores posibles: {states}',
+    invalidState: 'Estado desconocido: <strong>{value}</strong><br><br>Valores posibles: {states}',
     missingAction: 'Indica una acción. Ejemplos: help, spellcast, rage, dash, sneak, idle, combat',
     invalidAction:
       'Acción desconocida: <strong>{value}</strong><br><br>Acciones conocidas: {actions}',
     accessDeniedConfig: 'Solo el DJ puede cambiar los ajustes.',
     accessDeniedProfileAssign: 'Solo el DJ puede asignar perfiles.',
     accessDeniedProfileRemove: 'Solo el DJ puede quitar perfiles.',
-    accessDeniedMacro: 'Solo el DJ puede instalar macros.',
+    accessDeniedMacro: 'Solo el DJ puede instalar la macro.',
     accessDeniedReset: 'Solo el DJ puede restablecer los ajustes.',
     unknownCommand:
-      'Comando desconocido. Prueba <code>!adam --help</code> para ver la lista de comandos disponibles.',
-    moveFailed: 'No se pudo mover.',
+      'Comando desconocido. Escribe <code>!adam --help</code> para ver la lista de comandos.',
+    moveFailed: 'No se ha podido mover.',
     gridSizeInvalid:
       'El tamaño de la cuadrícula debe ser un número entero entre 10 y 1000 (píxeles).',
     moveDistanceInvalid:
       'La distancia de movimiento debe ser un número entero entre 1 y 20 (casillas).',
-    autoFaceInvalid: 'El valor de orientación automática debe ser: on u off.',
-    humourInvalid: 'El valor de humor debe ser: on u off.',
-    langInvalid: 'Idioma no válido. Compatibles: {locales}',
+    autoFaceInvalid: 'La orientación automática solo admite on u off.',
+    humourInvalid: 'El humor solo admite on u off.',
+    langInvalid: 'Idioma no válido. Idiomas disponibles: {locales}',
     profileUsage:
       'Uso: <code>!adam --profile &lt;list|show|create|edit-side|rename|delete|assign|remove&gt;</code>',
     profileAssignUsage: 'Uso: <code>!adam --profile assign &lt;profileId&gt;</code>',
     profileUnknown:
-      'El perfil <strong>{id}</strong> no existe. Usa <code>!adam --profile list</code> para ver los perfiles disponibles.',
+      'El perfil <strong>{id}</strong> no existe. Escribe <code>!adam --profile list</code> para ver los perfiles disponibles.',
     profileUnknownSub:
-      'Subcomando de perfil desconocido: <strong>{sub}</strong><br><br>Válidos: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
+      'Subcomando de perfil desconocido: <strong>{sub}</strong><br><br>Valores posibles: list, show, create, edit-side, rename, delete, assign, remove, draft, draft-side, review, approve, reject',
     profileIdInvalid:
       'ID de perfil no válido: <strong>{id}</strong>. Usa solo letras, números, guiones y guiones bajos (máximo 50 caracteres).',
     profileAlreadyExists:
-      'El perfil <strong>{id}</strong> ya existe. Usa <code>!adam --profile edit-side</code> para modificarlo, o elimínalo primero.',
-    profileNotFound: 'No se encontró el perfil <strong>{id}</strong>.',
+      'El perfil <strong>{id}</strong> ya existe. Modifícalo con <code>!adam --profile edit-side</code> o elimínalo primero.',
+    profileNotFound: 'No se encuentra el perfil <strong>{id}</strong>.',
     profileCreateUsage:
       'Uso: <code>!adam --profile create &lt;profileId&gt; &lt;displayName&gt;</code>',
     profileEditSideUsage:
@@ -104,69 +104,69 @@ const TRANSLATION = {
     profileDeleteGmOnly: 'Solo el DJ puede eliminar este perfil.',
     profileGlobalReadOnly:
       'El perfil <strong>{id}</strong> es un perfil global y solo el DJ puede modificarlo.',
-    profileNotOwned: 'El perfil <strong>{id}</strong> no es tuyo y no puedes modificarlo.',
+    profileNotOwned: 'El perfil <strong>{id}</strong> no es tuyo, así que no puedes modificarlo.',
     profileModeRequiresDraft:
-      'En esta partida, crear perfiles requiere la aprobación del DJ. Usa <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> para enviar un borrador.',
+      'En esta partida, los perfiles nuevos necesitan la aprobación del DJ. Envía un borrador con <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
     profileAssignNoControl: 'Solo puedes asignar perfiles personales a los tokens que controlas.',
     profileAssignNotOwned:
-      'Solo puedes asignar tus propios perfiles a los tokens que controlas. El perfil <strong>{id}</strong> pertenece a otro jugador.',
+      'Solo puedes asignar tus propios perfiles, y solo a los tokens que controlas. El perfil <strong>{id}</strong> es de otro jugador.',
     profileCreationModeInvalid:
-      'Modo de creación de perfiles no válido. Válidos: gm-only, gm-approved, all-users.',
+      'Modo de creación de perfiles no válido. Valores posibles: gm-only, gm-approved, all-users.',
     profileReviewGmOnly: 'Solo el DJ puede revisar los borradores pendientes.',
     profileApproveGmOnly: 'Solo el DJ puede aprobar borradores de perfil.',
     profileRejectGmOnly: 'Solo el DJ puede rechazar borradores de perfil.',
-    invalidAnimSet: 'El conjunto de animación debe ser: north o south.',
-    invalidSideNumber: 'El número de cara debe ser un número entero positivo (1 o mayor).',
+    invalidAnimSet: 'El conjunto de animación debe ser north o south.',
+    invalidSideNumber: 'El número de cara debe ser un número entero positivo (1 o más).',
     noDrafts: 'No hay borradores de perfil pendientes.',
     profileDraftConflict:
-      'Ya existe un borrador pendiente para <strong>{id}</strong> y pertenece a otro jugador.',
+      'Ya hay un borrador pendiente para <strong>{id}</strong> y es de otro jugador.',
     profileDraftNotGmApproved:
       'Solo se pueden enviar borradores cuando el modo de creación de perfiles es <code>gm-approved</code>.',
     profileApproveConflict:
       'Ya existe un perfil activo llamado <strong>{id}</strong>. Elimínalo antes de aprobar este borrador.',
-    macroExists: "Ya existe una macro llamada '<strong>{name}</strong>'.",
-    showReadyMessageInvalid: 'El valor del mensaje de listo debe ser: on u off.',
+    macroExists: 'Ya existe una macro llamada «<strong>{name}</strong>».',
+    showReadyMessageInvalid: 'El mensaje de listo solo admite on u off.',
     simonUnknown:
-      'Simon no sabe hacer: <em>{command}</em><br><br>Prueba: <code>!simon says move n</code>',
+      'Simon no sabe hacer esto: <em>{command}</em><br><br>Prueba: <code>!simon says move n</code>',
   },
   confirm: {
     facing: '<strong>{token}</strong> ahora mira hacia <strong>{direction}</strong>.',
-    stateSet: 'Estado de <strong>{token}</strong> establecido en <strong>{state}</strong>.',
+    stateSet: 'Estado de <strong>{token}</strong>: <strong>{state}</strong>.',
     actionSet:
-      '<strong>{token}</strong> acción: <strong>{action}</strong> → estado: <strong>{state}</strong>.',
+      '<strong>{token}</strong> – acción: <strong>{action}</strong> → estado: <strong>{state}</strong>.',
     profileAssigned: 'Perfil <strong>{id}</strong> asignado a <strong>{token}</strong>.',
     profileRemoved: 'Perfil quitado de <strong>{token}</strong>.',
     profileCreated: 'Perfil <strong>{id}</strong> creado.',
     profileSideSet: 'Perfil <strong>{id}</strong>: {state}/{animSet} → cara {number}.',
-    profileRenamed: 'Perfil <strong>{id}</strong> renombrado a <strong>{name}</strong>.',
+    profileRenamed: 'Perfil <strong>{id}</strong> renombrado como <strong>{name}</strong>.',
     profileDeleted: 'Perfil <strong>{id}</strong> eliminado.',
     profileDraftSubmitted:
-      'Borrador del perfil <strong>{id}</strong> enviado para la aprobación del DJ.',
+      'Borrador del perfil <strong>{id}</strong> enviado al DJ para su aprobación.',
     profileDraftApproved:
       'Borrador de perfil <strong>{id}</strong> aprobado y añadido a los perfiles activos.',
-    profileDraftRejected: 'El borrador de perfil <strong>{id}</strong> ha sido rechazado.',
+    profileDraftRejected: 'El borrador del perfil <strong>{id}</strong> ha sido rechazado.',
     macroInstalled:
-      "Se ha creado la macro global '<strong>{name}</strong>' y es visible para todos los jugadores.",
-    configUpdated: 'Ajustes actualizados.',
-    settingsReset: '<strong>Ajustes restablecidos a los valores de fábrica.</strong>',
-    langSet: 'Idioma establecido en {locale}.',
+      'Se ha creado la macro global «<strong>{name}</strong>», visible para todos los jugadores.',
+    configUpdated: 'Ajustes guardados.',
+    settingsReset: '<strong>Todos los ajustes han vuelto a sus valores predeterminados.</strong>',
+    langSet: 'Idioma cambiado a {locale}.',
   },
   settings: {
     gridSize: 'Tamaño de la cuadrícula',
-    gridSizeDesc: '{size}px por casilla',
+    gridSizeDesc: '{size} px por casilla',
     moveDistance: 'Distancia de movimiento',
-    moveDistanceDesc: '{squares} casilla(s) — {pixels}px por movimiento',
+    moveDistanceDesc: '{squares} casilla(s) — {pixels} px por movimiento',
     autoFace: 'Orientación automática al moverse',
     humour: 'Humor (huevos de Pascua)',
     language: 'Idioma',
-    profileCreationMode: 'Modo de creación de perfiles',
+    profileCreationMode: 'Creación de perfiles',
     on: 'Activado',
     off: 'Desactivado',
     showReadyMessage: {
       label: 'Mostrar el mensaje de listo al cargar',
       desc: 'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
     },
-    moreInHelp: 'El documento de Ayuda recoge todos los comandos y ajustes.',
+    moreInHelp: 'El documento de ayuda recoge todos los comandos y ajustes.',
   },
   profiles: {
     none: 'No hay perfiles de token animado configurados.',
@@ -179,7 +179,7 @@ const TRANSLATION = {
     owner: 'Propietario',
     submittedBy: 'enviado por',
     approveHint:
-      'Usa !adam --profile approve &lt;id&gt; para aprobar o reject &lt;id&gt; para rechazar.',
+      'Escribe !adam --profile approve &lt;id&gt; para aprobar o reject &lt;id&gt; para rechazar.',
   },
   menu: {
     title: 'A.D.A.M. – Panel de control',
@@ -193,7 +193,7 @@ const TRANSLATION = {
     help: 'Ayuda',
     config: 'Ajustes',
     states: {
-      idle: 'Inactivo',
+      idle: 'Quieto',
       combat: 'Combate',
       walk: 'Caminar',
       dash: 'Correr',
@@ -208,7 +208,7 @@ const TRANSLATION = {
     versionLabel: 'Versión',
     updatedLabel: 'Actualizado',
     creditsBody:
-      'A.D.A.M.<br>Animated Direction And Movement<br><br>Funciona con SIMON.<br>Que definitivamente no se llama Simon.',
+      'A.D.A.M.<br>Animated Direction And Movement<br><br>Funciona con SIMON.<br>Que, desde luego, no se llama Simon.',
     ready: 'MOD LISTO',
   },
   buttons: {
@@ -217,7 +217,7 @@ const TRANSLATION = {
     settings: 'Ajustes',
     hideReady: 'Ocultar al cargar',
     installMacro: 'Instalar macro',
-    helpHandout: 'Abrir el documento de Ayuda',
+    helpHandout: 'Abrir el documento de ayuda',
   },
   ready: {
     body: '<strong>A.D.A.M. {version}</strong> está listo.',
@@ -228,10 +228,10 @@ const TRANSLATION = {
   },
   handout: {
     intro:
-      'A.D.A.M. mueve, gira y anima tokens con comandos de chat, con el menú del panel de control o con botones en tus propias entradas del diario.',
+      'A.D.A.M. mueve, gira y anima tokens con comandos de chat, con el panel de control o con botones en tus propias entradas del diario.',
     commands: {
       heading: 'Comandos',
-      note: 'Los comandos y sus descripciones están en inglés en todos los idiomas.',
+      note: 'Escribe los comandos tal como aparecen: sus palabras se quedan en inglés en todos los idiomas.',
       colCommand: 'Comando',
       colDescription: 'Qué hace',
     },
@@ -248,7 +248,85 @@ const TRANSLATION = {
       switch: 'Haz clic en un código para cambiar a ese idioma.',
       colCode: 'Código',
       colName: 'Idioma',
-      colNative: 'Nombre nativo',
+      colNative: 'Nombre propio',
+    },
+  },
+  names: {
+    token: 'Token',
+    unknownToken: 'Token desconocido',
+  },
+  reference: {
+    movement: {
+      title: 'Movimiento',
+      note: 'Direcciones: {directions} (o el nombre completo: north, northeast, etc.)',
+      move: 'Mueve el token seleccionado un paso.',
+    },
+    facing: {
+      title: 'Orientación',
+      face: 'Gira el token sin moverlo.',
+    },
+    state: {
+      title: 'Estado',
+      note: 'Estados: {states}',
+      state: 'Fija el estado de movimiento o de acción del token.',
+      action: 'Otro nombre de --state. También admite spellcast y mage-hand.',
+    },
+    menu: {
+      title: 'Menú',
+      menu: 'Abre el panel de control de A.D.A.M. para el token seleccionado.',
+    },
+    config: {
+      title: 'Ajustes (DJ)',
+      show: 'Muestra los ajustes actuales.',
+      gridSize: 'Píxeles por casilla de la cuadrícula (predeterminado: 70).',
+      moveDistance: 'Casillas por movimiento (predeterminado: 1).',
+      autoFace: 'Gira el token hacia donde se mueve (predeterminado: on).',
+      humour: 'Respuestas con huevos de Pascua (predeterminado: on).',
+      language: 'Idioma de los mensajes (por ejemplo fr, de, ja).',
+      profileCreationMode:
+        'Quién puede crear perfiles: gm-only (predeterminado), gm-approved o all-users.',
+      reset: 'Devuelve todos los ajustes a su valor predeterminado.',
+    },
+    profiles: {
+      title: 'Perfiles de token animado',
+      note: 'Un perfil vincula el estado y la orientación de un token con las caras de un token de tabla aleatoria.',
+      list: 'Lista todos los perfiles.',
+      show: 'Muestra el perfil del token seleccionado.',
+      create: 'Crea un perfil nuevo y vacío.',
+      editSide: 'Elige la cara que se muestra para un estado y una orientación.',
+      rename: 'Cambia el nombre de un perfil.',
+      delete: 'Elimina un perfil.',
+      assign: 'Asigna un perfil al token seleccionado.',
+      remove: 'Quita el perfil del token seleccionado.',
+    },
+    drafts: {
+      title: 'Borradores para que los apruebe el DJ',
+      draft: 'Envía un borrador de perfil al DJ para que lo revise.',
+      draftSide: 'Elige, en un borrador, la cara que se muestra para un estado y una orientación.',
+      review: 'Lista los borradores pendientes de revisión (solo el DJ).',
+      approve: 'Aprueba un borrador (solo el DJ).',
+      reject: 'Rechaza un borrador (solo el DJ).',
+    },
+    info: {
+      title: 'Información',
+      version: 'Muestra la versión.',
+      credits: 'Muestra los créditos.',
+      help: 'Muestra esta ayuda.',
+      installMacro: 'Instala la macro ADAM-Menu (solo el DJ).',
+    },
+    simon: {
+      title: 'Alias de huevo de Pascua',
+      move: 'Lo mismo que {command} --move.',
+      state: 'Lo mismo que {command} --state.',
+      face: 'Lo mismo que {command} --face.',
+      action: 'Lo mismo que {command} --action.',
+    },
+    journal: {
+      title: 'Paneles de control en el diario',
+      note: 'Pon botones en tus propias entradas del diario para crear paneles de control. Por ejemplo:',
+      moveN: 'Mover al norte.',
+      moveNw: 'Mover al noroeste.',
+      menu: 'Abrir el panel de control.',
     },
   },
 };

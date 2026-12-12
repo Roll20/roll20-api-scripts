@@ -66,9 +66,9 @@ const TRANSLATION = {
     accessDeniedReset: 'Slegs die SL kan die instellings terugstel.',
     unknownCommand:
       "Onbekende opdrag. Probeer <code>!adam --help</code> vir 'n lys van beskikbare opdragte.",
-    moveFailed: 'Beweging het misluk.',
+    moveFailed: 'Die skuif het misluk.',
     gridSizeInvalid: "Roostergrootte moet 'n heelgetal tussen 10 en 1000 (pixels) wees.",
-    moveDistanceInvalid: "Skuifafstand moet 'n heelgetal tussen 1 en 20 (blokke) wees.",
+    moveDistanceInvalid: "Skuifafstand moet 'n heelgetal tussen 1 en 20 (blokkies) wees.",
     autoFaceInvalid: 'Die waarde vir outomaties draai moet on of off wees.',
     humourInvalid: 'Die waarde vir humor moet on of off wees.',
     langInvalid: 'Ongeldige taal. Ondersteun: {locales}',
@@ -105,7 +105,7 @@ const TRANSLATION = {
     profileNotOwned:
       'Profiel <strong>{id}</strong> behoort nie aan jou nie en jy kan dit nie wysig nie.',
     profileModeRequiresDraft:
-      "Om profiele te skep, is SL-goedkeuring in hierdie speletjie nodig. Gebruik <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> om 'n konsep in te dien.",
+      "Om profiele te skep, is SL-goedkeuring in hierdie spel nodig. Gebruik <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> om 'n konsep in te dien.",
     profileAssignNoControl: 'Jy kan persoonlike profiele net aan tokens toewys wat jy beheer.',
     profileAssignNotOwned:
       "Jy kan net jou eie profiele aan tokens toewys wat jy beheer. Profiel <strong>{id}</strong> behoort aan 'n ander speler.",
@@ -152,9 +152,9 @@ const TRANSLATION = {
   },
   settings: {
     gridSize: 'Roostergrootte',
-    gridSizeDesc: '{size}px per blok',
+    gridSizeDesc: '{size}px per blokkie',
     moveDistance: 'Skuifafstand',
-    moveDistanceDesc: '{squares} blok(ke) — {pixels}px per skuif',
+    moveDistanceDesc: '{squares} blokkie(s) — {pixels}px per skuif',
     autoFace: 'Draai outomaties by beweging',
     humour: 'Humor (paaseiers)',
     language: 'Taal',
@@ -163,7 +163,7 @@ const TRANSLATION = {
     off: 'Af',
     showReadyMessage: {
       label: 'Wys die gereed-boodskap by laai',
-      desc: "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
+      desc: "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandbak begin.",
     },
     moreInHelp: 'Die Hulp-handout lys elke opdrag en instelling.',
   },
@@ -197,13 +197,13 @@ const TRANSLATION = {
       walk: 'Loop',
       dash: 'Hardloop',
       sneak: 'Sluip',
-      rage: 'Woede',
-      spellcasting: 'Towerspreuk',
-      help: 'Hulp',
+      rage: 'Raserny',
+      spellcasting: 'Toor',
+      help: 'Help',
     },
   },
   info: {
-    subtitle: 'Geanimeerde rigting en beweging',
+    subtitle: 'Animated Direction And Movement',
     versionLabel: 'Weergawe',
     updatedLabel: 'Opgedateer',
     creditsBody:
@@ -220,7 +220,7 @@ const TRANSLATION = {
   },
   ready: {
     body: '<strong>A.D.A.M. {version}</strong> is gereed.',
-    hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+    hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandbak begin \'n kort gereed-kaart te sien.',
   },
   welcome: {
     body: "<strong>A.D.A.M. {version}</strong> is gereed. Kies 'n token en maak die kieslys oop om dit te skuif, te draai en te animeer, of installeer die ADAM-Menu-makro vir jou spelers.",
@@ -230,7 +230,7 @@ const TRANSLATION = {
       'A.D.A.M. skuif, draai en animeer tokens met kletsopdragte, die beheerpaneel-kieslys of knoppies in jou eie joernaalinskrywings.',
     commands: {
       heading: 'Opdragte',
-      note: 'Opdragte en hul beskrywings is in elke taal in Engels.',
+      note: 'Tik die opdragte presies soos hulle hier staan: hul woorde bly in elke taal Engels.',
       colCommand: 'Opdrag',
       colDescription: 'Wat dit doen',
     },
@@ -248,6 +248,83 @@ const TRANSLATION = {
       colCode: 'Kode',
       colName: 'Taal',
       colNative: 'Eie naam',
+    },
+  },
+  names: {
+    token: 'Token',
+    unknownToken: 'Onbekende token',
+  },
+  reference: {
+    movement: {
+      title: 'Beweging',
+      note: 'Rigtings: {directions} (of volle name: north, northeast, ens.)',
+      move: 'Skuif die gekose token een blokkie.',
+    },
+    facing: {
+      title: 'Kykrigting',
+      face: 'Draai die token sonder om dit te skuif.',
+    },
+    state: {
+      title: 'Toestand',
+      note: 'Toestande: {states}',
+      state: 'Stel die token se bewegings- of aksietoestand.',
+      action: "'n Ander naam vir --state. Aanvaar ook spellcast en mage-hand.",
+    },
+    menu: {
+      title: 'Kieslys',
+      menu: 'Maak die A.D.A.M.-beheerpaneel vir die gekose token oop.',
+    },
+    config: {
+      title: 'Instellings (SL)',
+      show: 'Wys die huidige instellings.',
+      gridSize: 'Pixels per roosterblokkie (verstek: 70).',
+      moveDistance: 'Blokkies per skuif (verstek: 1).',
+      autoFace: 'Draai die token wanneer dit beweeg (verstek: on).',
+      humour: 'Paaseier-antwoorde (verstek: on).',
+      language: 'Taal van die boodskappe (byvoorbeeld fr, de, ja).',
+      profileCreationMode: 'Wie profiele kan skep: gm-only (verstek), gm-approved of all-users.',
+      reset: 'Stel elke instelling terug na sy verstekwaarde.',
+    },
+    profiles: {
+      title: 'Geanimeerde tokenprofiele',
+      note: "'n Profiel koppel 'n token se toestand en kykrigting aan die kante van 'n token uit 'n rollable table.",
+      list: 'Lys al die profiele.',
+      show: 'Wys die profiel van die gekose token.',
+      create: "Skep 'n nuwe, leë profiel.",
+      editSide: "Kies die kant wat vir 'n toestand en kykrigting gewys word.",
+      rename: "Hernoem 'n profiel.",
+      delete: "Vee 'n profiel uit.",
+      assign: "Gee die gekose token 'n profiel.",
+      remove: 'Haal die profiel van die gekose token af.',
+    },
+    drafts: {
+      title: 'Konsepte vir SL-goedkeuring',
+      draft: "Stuur 'n profielkonsep vir die SL om te hersien.",
+      draftSide: "Kies in 'n konsep die kant wat vir 'n toestand en kykrigting gewys word.",
+      review: 'Lys die konsepte wat op hersiening wag (slegs SL).',
+      approve: "Keur 'n konsep goed (slegs SL).",
+      reject: "Keur 'n konsep af (slegs SL).",
+    },
+    info: {
+      title: 'Inligting',
+      version: 'Wys die weergawe.',
+      credits: 'Wys die erkennings.',
+      help: 'Wys hierdie hulp.',
+      installMacro: 'Installeer die ADAM-Menu-makro (slegs SL).',
+    },
+    simon: {
+      title: 'Paaseier-alias',
+      move: 'Dieselfde as {command} --move.',
+      state: 'Dieselfde as {command} --state.',
+      face: 'Dieselfde as {command} --face.',
+      action: 'Dieselfde as {command} --action.',
+    },
+    journal: {
+      title: 'Knoppiepanele in die joernaal',
+      note: 'Sit knoppies in jou eie joernaalinskrywings om knoppiepanele te maak. Byvoorbeeld:',
+      moveN: 'Skuif noord.',
+      moveNw: 'Skuif noordwes.',
+      menu: 'Maak die beheerpaneel oop.',
     },
   },
 };
