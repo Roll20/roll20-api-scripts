@@ -5,7 +5,7 @@
  * Name: DeathTracker
  * Script: DeathTracker.js
  * Version: 1.1.0
- * Built: 2026-12-12T06:16:35.990Z
+ * Built: 2026-12-12T06:36:15.566Z
  */
 const DeathTrackerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const DeathTrackerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'DeathTracker';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T06:16:35.990Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T06:36:15.566Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -12018,6 +12018,10 @@ const DeathTrackerMod = (() => {
     }
     if (key === 'language') {
       return LOCALE_DEFINITIONS.find((d) => d.code === value)?.nativeName || value;
+    }
+    if (key === 'successFields' || key === 'failureFields') {
+      // A space after each comma lets a narrow button wrap between the fields
+      return splitList(value).join(', ');
     }
     return toText(value);
   }
