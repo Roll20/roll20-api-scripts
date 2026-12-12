@@ -212,7 +212,7 @@ test('the theme texts follow a change of language at once', async () => {
   const { api } = startGerman('pathfinder', THEMES.pathfinder);
   const trap = addTrap(api, { config: { attack: 5, attackVs: 'touch AC' } });
   api.command('!itsatrap trapmaker', [trap]);
-  assert.match(api.allChat(), new RegExp(`${OPEN}\\+5 vs ${OPEN}touch AC${CLOSE}${CLOSE}`));
+  assert.match(api.allChat(), new RegExp(`${OPEN}\\+5 gegen ${OPEN}Berührungs-RK${CLOSE}${CLOSE}`));
   api.command('!itsatrap lang en-US');
   api.clearChat();
   api.command('!itsatrap trapmaker', [trap]);
@@ -226,9 +226,13 @@ test('a translated choice shows its label and saves the English value', () => {
   api.command('!itsatrap trapmaker', [trap]);
   const chat = api.allChat();
   // Roll20's "label,value" options: the label is German, the value English.
-  assert.ok(chat.includes(`|${OPEN}touch AC${CLOSE},touch AC`), 'AC type');
-  assert.ok(chat.includes(`|${OPEN}none${CLOSE},none|${OPEN}fort${CLOSE},fort`), 'saves');
-  assert.ok(chat.includes(`|${OPEN}Auto-detect${CLOSE},Auto-detect|Roll20|`), 'sheet');
+  assert.ok(chat.includes(`|${OPEN}Berührungs-RK${CLOSE},touch AC`), 'AC type');
+  assert.match(
+    chat,
+    new RegExp(`\\|${OPEN}[^${CLOSE}|]+${CLOSE},none\\|${OPEN}ZÄH${CLOSE},fort`),
+    'saves'
+  );
+  assert.ok(chat.includes(`|${OPEN}Automatisch erkennen${CLOSE},Auto-detect|Roll20|`), 'sheet');
   api.command(`!itsatrap theme ${trap.id} attack&&4&&touch AC`);
   api.command(`!itsatrap theme ${trap.id} enablePassivePerception&&yes`);
   const saved = JSON.parse(trap.get('gmnotes'));
@@ -255,8 +259,8 @@ test('5E steps saved in English are shown and checked in German', () => {
   api.command(`!itsatrap theme ${trap.id} removeStep&&9`);
   api.command('!itsatrap trapmaker', [trap]);
   const chat = api.allChat().replaceAll('&quot;', '"');
-  assert.match(chat, new RegExp(`${OPEN}"kick" is not a step`));
-  assert.match(chat, new RegExp(`${OPEN}There is no step 9`));
+  assert.match(chat, new RegExp(`${OPEN}„kick“ ist kein Schritt`));
+  assert.match(chat, new RegExp(`${OPEN}Es gibt keinen Schritt 9`));
   assert.deepEqual(englishIn(chat), []);
 });
 
