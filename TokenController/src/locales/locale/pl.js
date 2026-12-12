@@ -16,9 +16,9 @@ const TRANSLATION = {
     migrated:
       'Zaktualizowano z wersji 4. Zachowane trasy: {routes}. Zachowane patrolujące żetony: {patrols}. Twoje stare makra i polecenia !tc nadal działają.',
     removedGuide:
-      'Stara ulotka „TokenController Usage Guide”, widoczna dla graczy, została zastąpiona ulotką Help dostępną tylko dla GM.',
+      'Stary materiał „TokenController Usage Guide”, widoczny dla graczy, został zastąpiony materiałem Help dostępnym tylko dla MG.',
     pruned: 'Zapomniane patrole, których żetony już nie istnieją: {count}.',
-    readyHint: 'Wpisz !tokencontroller, aby otworzyć menu, albo otwórz ulotkę Command Deck.',
+    readyHint: 'Wpisz !tokencontroller, aby otworzyć menu, albo otwórz materiał Panel poleceń.',
     combatStarted: {
       pause: 'Walka się rozpoczęła: patrole są wstrzymane do czasu jej zakończenia.',
       step: 'Walka się rozpoczęła: patrole poruszają się o jeden krok w każdej turze.',
@@ -57,7 +57,7 @@ const TRANSLATION = {
     markerReset: 'Odesłane na miejsca startowe przez znacznik zatrzymania: {tokens}.',
   },
   errors: {
-    noTokens: 'Nie wybrano tokenów.',
+    noTokens: 'Nie wybrano żetonów.',
     noRouteName: 'Nie podano nazwy trasy.',
     routeNotFound: 'Nie ma trasy o nazwie „{name}”.',
     routeExists: 'Istnieje już trasa o nazwie „{name}”.',
@@ -74,7 +74,7 @@ const TRANSLATION = {
     drawingEmpty: 'Wybrany rysunek ma za mało punktów, aby można było po nim podążać.',
     usageRoute: 'Podaj trasę, opcję i wartość.',
     unknownRouteOption: 'Nie ma opcji trasy o nazwie „{option}”.',
-    selectOneToken: 'Wybierz dokładnie jeden token.',
+    selectOneToken: 'Wybierz dokładnie jeden żeton.',
     badRouteValue: '„{value}” nie jest prawidłową wartością dla {option}.',
     usageRename: 'Podaj trasę i jej nową nazwę.',
     usageCopy: 'Podaj trasę i nazwę kopii.',
@@ -104,7 +104,7 @@ const TRANSLATION = {
     calibrateNeedsTokens: 'Wybierz jeden lub dwa żetony przyciągnięte do środków komórek.',
     calibrateFailed: 'Nie udało się skalibrować siatki za pomocą wybranych żetonów.',
     unknownCommand: 'Nieznane polecenie „{command}”.',
-    gmOnly: 'Tylko GM może używać TokenController.',
+    gmOnly: 'Tylko MG może używać TokenController.',
     internal: 'Coś poszło nie tak. Szczegóły znajdują się w konsoli API.',
   },
   hints: {
@@ -131,7 +131,7 @@ const TRANSLATION = {
     calibrateFailed:
       'Upewnij się, że żetony stoją w sąsiednich komórkach tego samego wiersza (a na stronach Hex (H) tej samej kolumny).',
     unknownCommand: 'Wpisz !tokencontroller help, aby wyświetlić listę poleceń.',
-    tokenLocked: 'Najpierw odblokuj token.',
+    tokenLocked: 'Najpierw odblokuj żeton.',
     tokenMarked: 'Usuń znacznik albo zmień ustawienie „Znaczniki zatrzymania”.',
     outsideArea: 'Najpierw przesuń żetony do wnętrza obszaru albo włącz dla trasy „Losowy start”.',
     selectOneArea:
@@ -180,8 +180,8 @@ const TRANSLATION = {
     },
     combatDetection: {
       tracker: 'Licznik tur',
-      manual: 'Przełącznik GM',
-      both: 'Licznik tur lub przełącznik GM',
+      manual: 'Przełącznik MG',
+      both: 'Licznik tur lub przełącznik MG',
     },
     combatBehaviour: {
       pause: 'Pauza',
@@ -309,7 +309,7 @@ const TRANSLATION = {
   settings: {
     showReadyMessage: {
       label: 'Pokazuj komunikat gotowości przy wczytaniu',
-      desc: 'Przy każdym uruchomieniu piaskownicy API wysyła GM szeptem krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
+      desc: 'Przy każdym uruchomieniu piaskownicy API wysyła MG szeptem krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
     },
     interval: {
       label: 'Interwał',
@@ -377,7 +377,7 @@ const TRANSLATION = {
     },
     language: {
       label: 'Język',
-      desc: 'Język menu, komunikatów i ulotek.',
+      desc: 'Język menu, komunikatów i materiałów.',
     },
   },
   status: {
@@ -402,7 +402,7 @@ const TRANSLATION = {
     lock: 'Unieruchom wybrane żetony w miejscu lub je zwolnij.',
     leader: 'Ustaw wybrany żeton jako lidera, za którym będą podążać inne.',
     follow: 'Spraw, aby wybrane żetony podążały za liderem lub za żetonem podanym z nazwy.',
-    unfollow: 'Zatrzymaj śledzenie wybranych tokenów.',
+    unfollow: 'Zatrzymaj śledzenie wybranych żetonów.',
     add: 'Utwórz trasę na podstawie kodu kroku, np. U2R2D2L2.',
     edit: 'Zmień kod etapu trasy.',
     draw: 'Utwórz trasę biegnącą wzdłuż wybranego rysunku na tej stronie.',
@@ -423,10 +423,10 @@ const TRANSLATION = {
     set: 'Zmień ustawienie lub pokaż wszystkie ustawienia.',
     calibrate: 'Wyrównaj siatkę do żetonów przyciągniętych do środków komórek lub usuń kalibrację.',
     status: 'Pokaż, co robi Mod i jak widzi tę stronę.',
-    journal: 'Utwórz od nowa ulotki Help i Command Deck.',
+    journal: 'Utwórz od nowa materiały Help i Panel poleceń.',
     help: 'Pokaż tę listę.',
     footer:
-      'Pełne instrukcje są w ulotce „{help}”; przyciski w „{deck}”. {legacy} nadal działają z poleceniami wersji 4.',
+      'Pełne instrukcje są w materiale „{help}”; przyciski w „{deck}”. {legacy} nadal działają z poleceniami wersji 4.',
   },
   args: {
     route: 'trasa',
@@ -465,7 +465,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Szybki start',
       steps: [
-        'Otwórz ulotkę Command Deck albo wpisz !tokencontroller, aby wyświetlić menu.',
+        'Otwórz materiał Panel poleceń albo wpisz !tokencontroller, aby wyświetlić menu.',
         'Kliknij Przykłady, aby dodać gotowe trasy, lub Kod kroku, aby wpisać własne (na przykład U2R2D2L2).',
         'Wybierz jeden lub więcej żetonów i kliknij Start obok trasy.',
         'Wybierz żeton i kliknij Stop, aby go zatrzymać, lub Resetuj, aby odesłać go tam, gdzie zaczął.',
@@ -490,7 +490,7 @@ const TRANSLATION = {
       face: 'Obrót w danym kierunku bez ruchu (wymaga ustawienia „Obróć żetony”).',
       wait: 'Czekanie przez jeden krok lub podaną liczbę kroków.',
       stealth:
-        'Przeniesienie żetonu między warstwą żetonów a warstwą GM, tak aby zniknął i pojawił się ponownie.',
+        'Przeniesienie żetonu między warstwą żetonów a warstwą MG, tak aby zniknął i pojawił się ponownie.',
     },
     routeOptions: {
       heading: 'Opcje trasy',
@@ -539,8 +539,8 @@ const TRANSLATION = {
     commands: {
       heading: 'Polecenia',
       intro:
-        'Tylko GM może używać tych poleceń. Trasy można podawać z nazwy albo przez ich #id z przycisków menu. Gdy polecenie przyjmuje dwie nazwy, nazwy ze spacjami ujmij w "cudzysłów".',
-      mods: 'Te polecenia mogą wysyłać również inne Mody, na przykład ScriptCards. Nie mogą one zaznaczać żetonów, więc wskazują je przez --ids, po którym następują identyfikatory żetonów oddzielone średnikami: !tc stop --ids ID1;ID2. Odpowiedzi trafiają do GM.',
+        'Tylko MG może używać tych poleceń. Trasy można podawać z nazwy albo przez ich #id z przycisków menu. Gdy polecenie przyjmuje dwie nazwy, nazwy ze spacjami ujmij w "cudzysłów".',
+      mods: 'Te polecenia mogą wysyłać również inne Mody, na przykład ScriptCards. Nie mogą one zaznaczać żetonów, więc wskazują je przez --ids, po którym następują identyfikatory żetonów oddzielone średnikami: !tc stop --ids ID1;ID2. Odpowiedzi trafiają do MG.',
       colCommand: 'Polecenie',
       colDesc: 'Co to robi',
     },
@@ -560,7 +560,7 @@ const TRANSLATION = {
         'Polecenia !tc i !token-control oraz makra T-Cntrl_ nadal działają. Tabela przedstawia nowe polecenia.',
         'Wersja 4 wysyłała całe menu po każdej akcji; wersja 5 zamiast tego wysyła krótką odpowiedź.',
         'Ustawienie Pixels Per Unit zniknęło: rozmiar komórki jest odczytywany z każdej strony. HTML Builder nie jest już potrzebny.',
-        'Stara ulotka Usage Guide, widoczna dla każdego gracza, została zastąpiona tą ulotką dostępną tylko dla GM.',
+        'Stary materiał Usage Guide, widoczny dla każdego gracza, został zastąpiony tym materiałem dostępnym tylko dla MG.',
       ],
       colV4: 'Wersja 4',
       colV5: 'Wersja 5',
@@ -589,7 +589,7 @@ const TRANSLATION = {
       maintainer: 'Wersja 5 obsługiwana przez',
       support: 'Zgłaszaj błędy i pomysły na forum Modów Roll20 lub na GitHubie.',
     },
-    footer: 'Przyciski do każdej akcji znajdują się w ulotce „{deck}”.',
+    footer: 'Przyciski do każdej akcji znajdują się w materiale „{deck}”.',
   },
   deck: {
     subtitle: 'Panel poleceń',
@@ -597,7 +597,7 @@ const TRANSLATION = {
     createDesc: 'Twórz trasy z kodu kroku, z rysunku lub nagrywając ruch żetonu.',
     selectedDesc: 'Zablokuj żetony lub spraw, aby podążały za liderem.',
     toolsDesc: 'Walka, ustawienia i narzędzia siatki.',
-    footer: 'Pełne instrukcje znajdują się w ulotce „{help}”.',
+    footer: 'Pełne instrukcje znajdują się w materiale „{help}”.',
   },
 };
 

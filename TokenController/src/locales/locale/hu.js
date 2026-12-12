@@ -16,10 +16,10 @@ const TRANSLATION = {
     migrated:
       'Frissítve a 4-es verzióról. Megtartott útvonalak: {routes}. Megtartott járőröző tokenek: {patrols}. A régi makrók és a !tc parancsok továbbra is működnek.',
     removedGuide:
-      'A régi „TokenController Usage Guide” tájékoztatót, amelyet a játékosok is láthattak, a csak a GM számára látható Súgó tájékoztató váltotta fel.',
+      'A régi „TokenController Usage Guide” segédanyagot, amelyet a játékosok is láthattak, a csak a KM számára látható Súgó segédanyag váltotta fel.',
     pruned: 'Törölt járőrözések, mert a tokenjeik már nem léteznek: {count}.',
     readyHint:
-      'Írja be a !tokencontroller parancsot a menühöz, vagy nyissa meg a Command Deck tájékoztatót.',
+      'Írja be a !tokencontroller parancsot a menühöz, vagy nyissa meg a Parancspult segédanyagot.',
     combatStarted: {
       pause: 'A harc elkezdődött: a járőrözés szünetel, amíg véget nem ér.',
       step: 'A harc elkezdődött: a járőrök minden körben egy lépést tesznek.',
@@ -53,7 +53,7 @@ const TRANSLATION = {
     calibrated: 'A rács kalibrálva ehhez az oldalhoz (cellaméret × {scale}).',
     paused: 'Minden járőr megállt.',
     resumed: 'A járőrözés újraindult.',
-    journalRebuilt: 'Átépített tájékoztatók: {help} és {deck}.',
+    journalRebuilt: 'Átépített segédanyagok: {help} és {deck}.',
     markerStopped: 'Stop jelző állította meg: {tokens}.',
     markerReset: 'Stop jelző miatt visszaküldve a kiindulási helyükre: {tokens}.',
   },
@@ -107,7 +107,7 @@ const TRANSLATION = {
     calibrateNeedsTokens: 'Jelöljön ki egy vagy két, cellaközépre igazított tokent.',
     calibrateFailed: 'A kiválasztott tokenek nem használhatók a rács kalibrálásához.',
     unknownCommand: 'Ismeretlen „{command}” parancs.',
-    gmOnly: 'Csak a GM használhatja a TokenControllert.',
+    gmOnly: 'Csak a KM használhatja a TokenControllert.',
     internal: 'Valami hiba történt. A részletek az API-konzolban láthatók.',
   },
   hints: {
@@ -188,8 +188,8 @@ const TRANSLATION = {
     },
     combatDetection: {
       tracker: 'Körkövető',
-      manual: 'GM kapcsoló',
-      both: 'Körkövető vagy GM kapcsoló',
+      manual: 'KM kapcsoló',
+      both: 'Körkövető vagy KM kapcsoló',
     },
     combatBehaviour: {
       pause: 'Szünet',
@@ -318,7 +318,7 @@ const TRANSLATION = {
   settings: {
     showReadyMessage: {
       label: 'Kész üzenet megjelenítése betöltéskor',
-      desc: 'Az API-homokozó minden indulásakor suttogva küld a GM-nek egy rövid kártyát a Menü, Súgó és Beállítások gombokkal.',
+      desc: 'Az API-homokozó minden indulásakor suttogva küld a KM-nek egy rövid kártyát a Menü, Súgó és Beállítások gombokkal.',
     },
     interval: {
       label: 'Intervallum',
@@ -386,7 +386,7 @@ const TRANSLATION = {
     },
     language: {
       label: 'Nyelv',
-      desc: 'A menük, üzenetek és tájékoztatók nyelve.',
+      desc: 'A menük, üzenetek és segédanyagok nyelve.',
     },
   },
   status: {
@@ -435,10 +435,10 @@ const TRANSLATION = {
     calibrate:
       'Igazítsa be a rácsot cellaközépre igazított tokenek alapján, vagy törölje a kalibrálást.',
     status: 'Mutassa meg, mit csinál a Mod, és hogyan látja ezt az oldalt.',
-    journal: 'Építse újra a Súgó és a Command Deck tájékoztatót.',
+    journal: 'Építse újra a Súgó és a Parancspult segédanyagot.',
     help: 'Mutasd ezt a listát.',
     footer:
-      'A teljes útmutató a(z) „{help}” tájékoztatóban található; a gombok itt: „{deck}”. {legacy} továbbra is működik a 4-es verzió parancsaival.',
+      'A teljes útmutató a(z) „{help}” segédanyagban található; a gombok itt: „{deck}”. {legacy} továbbra is működik a 4-es verzió parancsaival.',
   },
   args: {
     route: 'útvonal',
@@ -477,7 +477,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Gyors kezdés',
       steps: [
-        'Nyissa meg a Command Deck tájékoztatót, vagy írja be a !tokencontroller parancsot a menühöz.',
+        'Nyissa meg a Parancspult segédanyagot, vagy írja be a !tokencontroller parancsot a menühöz.',
         'Kattintson a Példák gombra néhány kész útvonal hozzáadásához, vagy a Lépéskód gombra a saját útvonala beírásához (például U2R2D2L2).',
         'Válasszon ki egy vagy több tokent, és kattintson az Indítás gombra az útvonal mellett.',
         'Válasszon ki egy tokent, és kattintson a Leállítás gombra a leállításához, vagy a Visszaállítás gombra, ha vissza szeretné küldeni oda, ahonnan indult.',
@@ -502,7 +502,7 @@ const TRANSLATION = {
       face: 'Fordulás egy irányba mozgás nélkül (a „Tokenek forgatása” beállítás szükséges hozzá).',
       wait: 'Várakozás egy lépésig, vagy a megadott számú lépésig.',
       stealth:
-        'A token áthelyezése a token réteg és a GM réteg között, így eltűnik, majd újra megjelenik.',
+        'A token áthelyezése a token réteg és a KM réteg között, így eltűnik, majd újra megjelenik.',
     },
     routeOptions: {
       heading: 'Útvonal opciók',
@@ -552,8 +552,8 @@ const TRANSLATION = {
     commands: {
       heading: 'Parancsok',
       intro:
-        'Ezeket a parancsokat csak a GM-ek használhatják. Az útvonalakra a nevükkel vagy a menügombokban látható #id-jükkel lehet hivatkozni. Ha egy parancs két nevet kap, a szóközt tartalmazó neveket tegye „idézőjelbe”.',
-      mods: 'Más Modok is küldhetik ezeket a parancsokat, például a ScriptCardsból. Ezek nem tudnak tokeneket kijelölni, ezért a --ids után pontosvesszővel elválasztott tokenazonosítókkal adják meg őket: !tc stop --ids ID1;ID2. A válaszok a GM-hez mennek.',
+        'Ezeket a parancsokat csak a KM-ek használhatják. Az útvonalakra a nevükkel vagy a menügombokban látható #id-jükkel lehet hivatkozni. Ha egy parancs két nevet kap, a szóközt tartalmazó neveket tegye „idézőjelbe”.',
+      mods: 'Más Modok is küldhetik ezeket a parancsokat, például a ScriptCardsból. Ezek nem tudnak tokeneket kijelölni, ezért a --ids után pontosvesszővel elválasztott tokenazonosítókkal adják meg őket: !tc stop --ids ID1;ID2. A válaszok a KM-hez mennek.',
       colCommand: 'Parancs',
       colDesc: 'Mit csinál',
     },
@@ -573,7 +573,7 @@ const TRANSLATION = {
         'A !tc és !token-control parancsok és a T-Cntrl_ makrók továbbra is működnek. A táblázat az új parancsokat mutatja.',
         'A 4-es verzió minden művelet után elküldte a teljes menüt; az 5-ös verzió helyette rövid választ küld.',
         'A Pixels Per Unit beállítás megszűnt: a cellaméret minden oldalról származik. A HTML Builderre már nincs szükség.',
-        'A régi használati útmutatót, amelyet minden játékos láthatott, ez a csak GM-nek szánt tájékoztató váltja fel.',
+        'A régi használati útmutatót, amelyet minden játékos láthatott, ez a csak KM-nek szánt segédanyag váltja fel.',
       ],
       colV4: '4-es verzió',
       colV5: '5-ös verzió',
@@ -602,7 +602,7 @@ const TRANSLATION = {
       maintainer: 'Az 5-ös verzió karbantartója:',
       support: 'Jelentse be a hibákat és ötleteket a Roll20 Mod fórumon vagy a GitHubon.',
     },
-    footer: 'Minden művelet gombja a „{deck}” tájékoztatóban található.',
+    footer: 'Minden művelet gombja a „{deck}” segédanyagban található.',
   },
   deck: {
     subtitle: 'Parancspult',
@@ -611,7 +611,7 @@ const TRANSLATION = {
     createDesc: 'Útvonalakat készíthet lépéskódból, rajzból vagy egy token felvételével.',
     selectedDesc: 'Zárolja a tokeneket, vagy állítsa be, hogy kövessenek egy vezetőt.',
     toolsDesc: 'Harc, beállítások és rácseszközök.',
-    footer: 'A teljes utasítás a „{help}” tájékoztatóban található.',
+    footer: 'A teljes utasítás a „{help}” segédanyagban található.',
   },
 };
 

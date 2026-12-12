@@ -16,9 +16,9 @@ const TRANSLATION = {
     migrated:
       "Geüpgraded vanaf versie 4. Behouden routes: {routes}. Behouden patrouillerende tokens: {patrols}. Uw oude macro's en !tc-commando's werken nog steeds.",
     removedGuide:
-      'De oude hand-out "TokenController Usage Guide", die spelers konden zien, is vervangen door de Help-hand-out die alleen de GM kan zien.',
+      'De oude handout "TokenController Usage Guide", die spelers konden zien, is vervangen door de Help-handout die alleen de GM kan zien.',
     pruned: 'Patrouilles verwijderd omdat hun tokens niet meer bestaan: {count}.',
-    readyHint: 'Typ !tokencontroller voor het menu of open de hand-out Command Deck.',
+    readyHint: 'Typ !tokencontroller voor het menu of open de handout Command Deck.',
     combatStarted: {
       pause: 'Het gevecht is begonnen: patrouilles zijn gepauzeerd tot het gevecht voorbij is.',
       step: 'Het gevecht is begonnen: patrouilles zetten elke beurt één stap.',
@@ -52,7 +52,7 @@ const TRANSLATION = {
     calibrated: 'Raster gekalibreerd voor deze pagina (celgrootte × {scale}).',
     paused: 'Alle patrouilles stopten.',
     resumed: 'De patrouilles werden hervat.',
-    journalRebuilt: 'Hand-outs herbouwd: {help} en {deck}.',
+    journalRebuilt: 'Handouts herbouwd: {help} en {deck}.',
     markerStopped: 'Gestopt door een stopmarkering: {tokens}.',
     markerReset: 'Door een stopmarkering teruggestuurd naar waar ze begonnen: {tokens}.',
   },
@@ -383,7 +383,7 @@ const TRANSLATION = {
     },
     language: {
       label: 'Taal',
-      desc: "Taal voor menu's, berichten en hand-outs.",
+      desc: "Taal voor menu's, berichten en handouts.",
     },
   },
   status: {
@@ -431,10 +431,10 @@ const TRANSLATION = {
     calibrate:
       'Lijn het raster uit met tokens die op het midden van een cel staan, of verwijder de kalibratie.',
     status: 'Laat zien wat de Mod doet en hoe hij deze pagina ziet.',
-    journal: 'Maak de hand-outs Help en Command Deck opnieuw aan.',
+    journal: 'Maak de handouts Help en Command Deck opnieuw aan.',
     help: 'Laat deze lijst zien.',
     footer:
-      'Volledige instructies staan in de hand-out "{help}"; knoppen staan in "{deck}". {legacy} werken nog steeds met de commando\'s van versie 4.',
+      'Volledige instructies staan in de handout "{help}"; knoppen staan in "{deck}". {legacy} werken nog steeds met de commando\'s van versie 4.',
   },
   args: {
     route: 'route',
@@ -473,7 +473,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Snel beginnen',
       steps: [
-        'Open de hand-out Command Deck of typ !tokencontroller voor het menu.',
+        'Open de handout Command Deck of typ !tokencontroller voor het menu.',
         'Klik op Voorbeelden om enkele kant-en-klare routes toe te voegen, of op Stapcode om uw eigen routes te typen (bijvoorbeeld U2R2D2L2).',
         'Selecteer een of meerdere tokens en klik op Starten naast een route.',
         'Selecteer een token en klik op Stoppen om het te stoppen, of op Terugzetten om het terug te sturen naar waar het begon.',
@@ -568,7 +568,7 @@ const TRANSLATION = {
         "De commando's !tc en !token-control en de macro's T-Cntrl_ blijven werken. De tabel toont de nieuwe commando's.",
         'Versie 4 stuurde na elke actie het hele menu; versie 5 stuurt in plaats daarvan een kort antwoord.',
         'De instelling Pixels Per Unit is verdwenen: de celgrootte komt van elke pagina. HTML Builder is niet langer nodig.',
-        'De oude hand-out Usage Guide, die elke speler kon zien, is vervangen door deze hand-out die alleen de GM kan zien.',
+        'De oude handout Usage Guide, die elke speler kon zien, is vervangen door deze handout die alleen de GM kan zien.',
       ],
       colV4: 'Versie 4',
       colV5: 'Versie 5',
@@ -597,15 +597,15 @@ const TRANSLATION = {
       maintainer: 'Versie 5 onderhouden door',
       support: 'Meld bugs en ideeën op het Roll20 Mod-forum of op GitHub.',
     },
-    footer: 'Knoppen voor elke actie staan in de hand-out "{deck}".',
+    footer: 'Knoppen voor elke actie staan in de handout "{deck}".',
   },
   deck: {
-    subtitle: 'Opdrachtenpaneel',
+    subtitle: 'Command Deck',
     patrolsDesc: 'Patrouilles starten, stoppen en pauzeren. Selecteer eerst tokens.',
     createDesc: 'Maak routes van een stapcode, een tekening of door een token op te nemen.',
     selectedDesc: 'Vergrendel tokens of laat ze een leider volgen.',
     toolsDesc: 'Gevechten, instellingen en rastertools.',
-    footer: 'Volledige instructies staan in de hand-out "{help}".',
+    footer: 'Volledige instructies staan in de handout "{help}".',
   },
 };
 

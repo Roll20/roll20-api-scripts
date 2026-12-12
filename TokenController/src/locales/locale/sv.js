@@ -16,9 +16,9 @@ const TRANSLATION = {
     migrated:
       'Uppgraderad från version 4. Bevarade rutter: {routes}. Bevarade patrullerande tokens: {patrols}. Dina gamla makron och !tc-kommandon fungerar fortfarande.',
     removedGuide:
-      'Den gamla handouten "TokenController Usage Guide", som spelarna kunde se, har ersatts av Hjälp-handouten som bara GM kan se.',
+      'Den gamla handouten "TokenController Usage Guide", som spelarna kunde se, har ersatts av Hjälp-handouten som bara SL kan se.',
     pruned: 'Patruller som glömts bort eftersom deras tokens inte längre finns: {count}.',
-    readyHint: 'Skriv !tokencontroller för att öppna menyn, eller öppna Command Deck-handouten.',
+    readyHint: 'Skriv !tokencontroller för att öppna menyn, eller öppna Kommandopanel-handouten.',
     combatStarted: {
       pause: 'Striden har börjat: patruller pausas tills den tar slut.',
       step: 'Striden har börjat: patruller går ett steg varje tur.',
@@ -102,7 +102,7 @@ const TRANSLATION = {
     calibrateNeedsTokens: 'Välj en eller två tokens som är fästa i mitten av en cell.',
     calibrateFailed: 'De valda tokens kunde inte användas för att kalibrera rutnätet.',
     unknownCommand: 'Okänt kommando "{command}".',
-    gmOnly: 'Endast GM kan använda TokenController.',
+    gmOnly: 'Endast SL kan använda TokenController.',
     internal: 'Något gick fel. Detaljer finns i API-konsolen.',
   },
   hints: {
@@ -180,8 +180,8 @@ const TRANSLATION = {
     },
     combatDetection: {
       tracker: 'Turordningslista',
-      manual: 'GM-omkopplare',
-      both: 'Turordningslista eller GM-omkopplare',
+      manual: 'SL-omkopplare',
+      both: 'Turordningslista eller SL-omkopplare',
     },
     combatBehaviour: {
       pause: 'Paus',
@@ -309,7 +309,7 @@ const TRANSLATION = {
   settings: {
     showReadyMessage: {
       label: 'Visa klar-meddelandet vid laddning',
-      desc: 'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till GM varje gång API-sandlådan startar.',
+      desc: 'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
     },
     interval: {
       label: 'Intervall',
@@ -425,7 +425,7 @@ const TRANSLATION = {
     calibrate:
       'Rikta in rutnätet efter tokens som är fästa i mitten av en cell, eller ta bort kalibreringen.',
     status: 'Visa vad Mod:en gör och hur den uppfattar den här sidan.',
-    journal: 'Bygg om handouterna Hjälp och Command Deck.',
+    journal: 'Bygg om handouterna Hjälp och Kommandopanel.',
     help: 'Visa den här listan.',
     footer:
       'Fullständiga instruktioner finns i "{help}"-handouten; knapparna finns i "{deck}". {legacy} fungerar fortfarande med version 4-kommandona.',
@@ -467,7 +467,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Snabbstart',
       steps: [
-        'Öppna Command Deck-handouten eller skriv !tokencontroller för menyn.',
+        'Öppna Kommandopanel-handouten eller skriv !tokencontroller för menyn.',
         'Klicka på Exempel för att lägga till några färdiga rutter, eller Stegkod för att skriva din egen (till exempel U2R2D2L2).',
         'Välj en eller flera tokens och klicka på Starta bredvid en rutt.',
         'Välj en token och klicka på Stoppa för att stoppa den, eller Återställ för att skicka tillbaka den dit den började.',
@@ -492,7 +492,7 @@ const TRANSLATION = {
       face: 'Vrid tokenen mot en riktning utan att flytta den (kräver "Vrid tokens").',
       wait: 'Vänta ett steg, eller det givna antalet steg.',
       stealth:
-        'Flytta tokenen mellan tokenlagret och GM-lagret så att den försvinner och dyker upp igen.',
+        'Flytta tokenen mellan tokenlagret och SL-lagret så att den försvinner och dyker upp igen.',
     },
     routeOptions: {
       heading: 'Ruttalternativ',
@@ -541,8 +541,8 @@ const TRANSLATION = {
     commands: {
       heading: 'Kommandon',
       intro:
-        'Bara GM kan använda dessa kommandon. Rutter kan anges med namn eller med sitt #id från menyknapparna. Sätt namn med mellanslag inom "citattecken" när ett kommando tar två namn.',
-      mods: 'Andra Mods kan också skicka dessa kommandon, till exempel från ScriptCards. De kan inte välja tokens, så de namnger dem med --ids följt av token-ID:n separerade med semikolon: !tc stop --ids ID1;ID2. Svaren går till GM.',
+        'Bara SL kan använda dessa kommandon. Rutter kan anges med namn eller med sitt #id från menyknapparna. Sätt namn med mellanslag inom "citattecken" när ett kommando tar två namn.',
+      mods: 'Andra Mods kan också skicka dessa kommandon, till exempel från ScriptCards. De kan inte välja tokens, så de namnger dem med --ids följt av token-ID:n separerade med semikolon: !tc stop --ids ID1;ID2. Svaren går till SL.',
       colCommand: 'Kommando',
       colDesc: 'Vad den gör',
     },
@@ -562,7 +562,7 @@ const TRANSLATION = {
         'Kommandona !tc och !token-control och T-Cntrl_-makron fortsätter att fungera. Tabellen visar de nya kommandona.',
         'Version 4 skickade hela menyn efter varje åtgärd; version 5 skickar ett kort svar istället.',
         'Inställningen Pixels Per Unit finns inte längre: cellstorleken hämtas från varje sida. HTML Builder behövs inte längre.',
-        'Den gamla handouten Usage Guide, som alla spelare kunde se, har ersatts av den här handouten som bara GM kan se.',
+        'Den gamla handouten Usage Guide, som alla spelare kunde se, har ersatts av den här handouten som bara SL kan se.',
       ],
       colV4: 'Version 4',
       colV5: 'Version 5',

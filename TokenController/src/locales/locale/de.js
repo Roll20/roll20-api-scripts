@@ -16,7 +16,7 @@ const TRANSLATION = {
     migrated:
       'Von Version 4 aktualisiert. Übernommene Routen: {routes}. Übernommene patrouillierende Token: {patrols}. Ihre alten Makros und !tc-Befehle funktionieren weiterhin.',
     removedGuide:
-      'Das alte Handout „TokenController Usage Guide“, das die Spieler sehen konnten, wurde durch das Hilfe-Handout ersetzt, das nur der GM sieht.',
+      'Das alte Handout „TokenController Usage Guide“, das die Spieler sehen konnten, wurde durch das Hilfe-Handout ersetzt, das nur die SL sieht.',
     pruned: 'Vergessene Patrouillen, deren Token nicht mehr existieren: {count}.',
     readyHint:
       'Geben Sie !tokencontroller ein, um das Menü zu öffnen, oder öffnen Sie das Handout „Command Deck“.',
@@ -111,7 +111,7 @@ const TRANSLATION = {
     calibrateFailed:
       'Die ausgewählten Token konnten nicht zur Kalibrierung des Rasters verwendet werden.',
     unknownCommand: 'Unbekannter Befehl „{command}“.',
-    gmOnly: 'Nur der GM kann TokenController verwenden.',
+    gmOnly: 'Nur die SL kann TokenController verwenden.',
     internal: 'Etwas ist schiefgelaufen. Details stehen in der API-Konsole.',
   },
   hints: {
@@ -196,8 +196,8 @@ const TRANSLATION = {
     },
     combatDetection: {
       tracker: 'Turn-Tracker',
-      manual: 'GM-Schalter',
-      both: 'Turn-Tracker oder GM-Schalter',
+      manual: 'SL-Schalter',
+      both: 'Turn-Tracker oder SL-Schalter',
     },
     combatBehaviour: {
       pause: 'Pause',
@@ -326,7 +326,7 @@ const TRANSLATION = {
   settings: {
     showReadyMessage: {
       label: 'Bereit-Meldung beim Laden zeigen',
-      desc: 'Flüstert dem GM bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen „Menü“, „Hilfe“ und „Einstellungen“.',
+      desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen „Menü“, „Hilfe“ und „Einstellungen“.',
     },
     interval: {
       label: 'Intervall',
@@ -510,7 +510,7 @@ const TRANSLATION = {
       face: 'In eine Richtung drehen, ohne sich zu bewegen (erfordert „Token drehen“).',
       wait: 'Einen Schritt oder die angegebene Anzahl von Schritten warten.',
       stealth:
-        'Den Token zwischen der Token-Ebene und der GM-Ebene wechseln lassen, sodass er verschwindet und wieder auftaucht.',
+        'Den Token zwischen der Token-Ebene und der SL-Ebene wechseln lassen, sodass er verschwindet und wieder auftaucht.',
     },
     routeOptions: {
       heading: 'Routenoptionen',
@@ -560,7 +560,7 @@ const TRANSLATION = {
       heading: 'Befehle',
       intro:
         'Nur GMs können diese Befehle verwenden. Routen können mit ihrem Namen oder mit ihrer #id aus den Menüschaltflächen angegeben werden. Setzen Sie Namen mit Leerzeichen in "Anführungszeichen", wenn ein Befehl zwei Namen erwartet.',
-      mods: 'Auch andere Mods können diese Befehle senden, zum Beispiel aus ScriptCards. Da sie keine Token auswählen können, geben sie sie mit --ids an, gefolgt von Token-IDs, getrennt durch Semikolons: !tc stop --ids ID1;ID2. Antworten gehen an den GM.',
+      mods: 'Auch andere Mods können diese Befehle senden, zum Beispiel aus ScriptCards. Da sie keine Token auswählen können, geben sie sie mit --ids an, gefolgt von Token-IDs, getrennt durch Semikolons: !tc stop --ids ID1;ID2. Antworten gehen an die SL.',
       colCommand: 'Befehl',
       colDesc: 'Was es bewirkt',
     },
@@ -580,7 +580,7 @@ const TRANSLATION = {
         'Die Befehle !tc und !token-control sowie die T-Cntrl_-Makros funktionieren weiterhin. Die Tabelle zeigt die neuen Befehle.',
         'Version 4 sendete nach jeder Aktion das gesamte Menü; Version 5 sendet stattdessen eine kurze Antwort.',
         'Die Einstellung „Pixel pro Einheit“ entfällt: Die Zellgröße kommt von jeder Seite. HTML Builder wird nicht mehr benötigt.',
-        'Das alte Handout „Usage Guide“, das jeder Spieler sehen konnte, wird durch dieses Handout ersetzt, das nur der GM sieht.',
+        'Das alte Handout „Usage Guide“, das jeder Spieler sehen konnte, wird durch dieses Handout ersetzt, das nur die SL sieht.',
       ],
       colV4: 'Version 4',
       colV5: 'Version 5',
@@ -612,7 +612,7 @@ const TRANSLATION = {
     footer: 'Schaltflächen für jede Aktion finden Sie im Handout „{deck}“.',
   },
   deck: {
-    subtitle: 'Kommandozentrale',
+    subtitle: 'Command Deck',
     patrolsDesc: 'Starten, stoppen und pausieren Sie Patrouillen. Wählen Sie zuerst Token aus.',
     createDesc:
       'Erstellen Sie Routen anhand eines Schrittcodes, einer Zeichnung oder durch Aufzeichnen eines Tokens.',

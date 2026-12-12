@@ -16,9 +16,9 @@ const TRANSLATION = {
     migrated:
       'Päivitetty versiosta 4. Säilytetyt reitit: {routes}. Säilytetyt partioivat tokenit: {patrols}. Vanhat makrot ja !tc-komennot toimivat edelleen.',
     removedGuide:
-      'Vanha "TokenController Usage Guide" -moniste, jonka pelaajat näkivät, on korvattu Ohje-monisteella, jonka vain GM näkee.',
+      'Vanha "TokenController Usage Guide" -moniste, jonka pelaajat näkivät, on korvattu Ohje-monisteella, jonka vain pelinjohtaja näkee.',
     pruned: 'Partioita unohdettu, koska niiden tokeneita ei enää ole: {count}.',
-    readyHint: 'Kirjoita !tokencontroller avataksesi valikon tai avaa Command Deck -moniste.',
+    readyHint: 'Kirjoita !tokencontroller avataksesi valikon tai avaa Komentopaneeli-moniste.',
     combatStarted: {
       pause: 'Taistelu on alkanut: partiot keskeytetään, kunnes se päättyy.',
       step: 'Taistelu on alkanut: partiot liikkuvat yhden askeleen joka vuorolla.',
@@ -104,7 +104,7 @@ const TRANSLATION = {
     calibrateNeedsTokens: 'Valitse yksi tai kaksi tokenia, jotka on kohdistettu ruutujen keskelle.',
     calibrateFailed: 'Valittuja tokeneita ei voitu käyttää ruudukon kalibrointiin.',
     unknownCommand: 'Tuntematon komento "{command}".',
-    gmOnly: 'Vain GM voi käyttää TokenControlleria.',
+    gmOnly: 'Vain pelinjohtaja voi käyttää TokenControlleria.',
     internal: 'Jotain meni pieleen. Yksityiskohdat ovat API-konsolissa.',
   },
   hints: {
@@ -182,8 +182,8 @@ const TRANSLATION = {
     },
     combatDetection: {
       tracker: 'Vuoroseuranta',
-      manual: 'GM-kytkin',
-      both: 'Vuoroseuranta tai GM-kytkin',
+      manual: 'Pelinjohtajan kytkin',
+      both: 'Vuoroseuranta tai pelinjohtajan kytkin',
     },
     combatBehaviour: {
       pause: 'Tauko',
@@ -311,7 +311,7 @@ const TRANSLATION = {
   settings: {
     showReadyMessage: {
       label: 'Näytä valmis-viesti latauksessa',
-      desc: 'Kuiskaa GM:lle lyhyt kortti, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun API-hiekkalaatikko käynnistyy.',
+      desc: 'Kuiskaa pelinjohtajalle lyhyt kortti, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun API-hiekkalaatikko käynnistyy.',
     },
     interval: {
       label: 'Intervalli',
@@ -426,7 +426,7 @@ const TRANSLATION = {
     calibrate:
       'Kohdista ruudukko ruutujen keskelle kohdistettujen tokenien avulla tai poista kalibrointi.',
     status: 'Näytä, mitä Mod tekee ja miten se näkee tämän sivun.',
-    journal: 'Rakenna Ohje- ja Command Deck -monisteet uudelleen.',
+    journal: 'Rakenna Ohje- ja Komentopaneeli-monisteet uudelleen.',
     help: 'Näytä tämä luettelo.',
     footer:
       'Täydelliset ohjeet ovat monisteessa "{help}"; painikkeet ovat monisteessa "{deck}". {legacy} toimivat edelleen version 4 komennoilla.',
@@ -468,7 +468,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Pika-aloitus',
       steps: [
-        'Avaa Command Deck -moniste tai kirjoita !tokencontroller avataksesi valikon.',
+        'Avaa Komentopaneeli-moniste tai kirjoita !tokencontroller avataksesi valikon.',
         'Napsauta Esimerkit lisätäksesi valmiita reittejä tai Vaihekoodi kirjoittaaksesi oman (esimerkiksi U2R2D2L2).',
         'Valitse yksi tai useampi token ja napsauta reitin vieressä Aloita.',
         'Valitse token ja napsauta Pysäytä pysäyttääksesi sen tai Palauta lähettääksesi sen takaisin lähtöpaikkaansa.',
@@ -493,7 +493,7 @@ const TRANSLATION = {
       face: 'Käänny katsomaan suuntaan liikkumatta (vaatii asetuksen "Käännä tokeneita").',
       wait: 'Odota yksi askel tai annettu määrä askelia.',
       stealth:
-        'Siirrä token token-kerroksen ja GM-kerroksen välillä, jolloin se katoaa ja ilmestyy uudelleen.',
+        'Siirrä token token-kerroksen ja pelinjohtajan kerroksen välillä, jolloin se katoaa ja ilmestyy uudelleen.',
     },
     routeOptions: {
       heading: 'Reittivaihtoehdot',
@@ -543,8 +543,8 @@ const TRANSLATION = {
     commands: {
       heading: 'Komennot',
       intro:
-        'Vain GM:t voivat käyttää näitä komentoja. Reitteihin voi viitata nimellä tai valikkopainikkeiden #id:llä. Laita välilyöntejä sisältävät nimet "lainausmerkkeihin", kun komento ottaa kaksi nimeä.',
-      mods: 'Myös muut Modit voivat lähettää näitä komentoja, esimerkiksi ScriptCardsista. Ne eivät voi valita tokeneita, joten ne nimeävät tokenit --ids-valitsimella, jota seuraavat puolipisteillä erotetut token-ID:t: !tc stop --ids ID1;ID2. Vastaukset menevät GM:lle.',
+        'Vain pelinjohtajat voivat käyttää näitä komentoja. Reitteihin voi viitata nimellä tai valikkopainikkeiden #id:llä. Laita välilyöntejä sisältävät nimet "lainausmerkkeihin", kun komento ottaa kaksi nimeä.',
+      mods: 'Myös muut Modit voivat lähettää näitä komentoja, esimerkiksi ScriptCardsista. Ne eivät voi valita tokeneita, joten ne nimeävät tokenit --ids-valitsimella, jota seuraavat puolipisteillä erotetut token-ID:t: !tc stop --ids ID1;ID2. Vastaukset menevät pelinjohtajalle.',
       colCommand: 'Komento',
       colDesc: 'Mitä se tekee',
     },
@@ -564,7 +564,7 @@ const TRANSLATION = {
         '!tc- ja !token-control-komennot ja T-Cntrl_-makrot jatkavat toimintaansa. Taulukko näyttää uudet komennot.',
         'Versio 4 lähetti koko valikon jokaisen toiminnon jälkeen; versio 5 lähettää sen sijaan lyhyen vastauksen.',
         'Pixels Per Unit -asetus on poissa: solun koko tulee jokaiselta sivulta. HTML Builder -ohjelmaa ei enää tarvita.',
-        'Vanha Usage Guide -moniste, jonka jokainen pelaaja näki, on korvattu tällä monisteella, jonka vain GM näkee.',
+        'Vanha Usage Guide -moniste, jonka jokainen pelaaja näki, on korvattu tällä monisteella, jonka vain pelinjohtaja näkee.',
       ],
       colV4: 'Versio 4',
       colV5: 'Versio 5',

@@ -53,7 +53,7 @@ const TRANSLATION = {
     calibrated: 'このページのグリッドを校正しました (セルサイズ × {scale})。',
     paused: 'すべてのパトロールが停止されました。',
     resumed: 'パトロールが再開されました。',
-    journalRebuilt: '再構築された配布資料: {help} および {deck}。',
+    journalRebuilt: '再構築されたハンドアウト: {help} および {deck}。',
     markerStopped: 'ストップマーカーで停止しました: {tokens}。',
     markerReset: 'ストップマーカーにより開始位置に戻されたトークン: {tokens}。',
   },

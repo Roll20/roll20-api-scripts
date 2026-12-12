@@ -19,6 +19,7 @@ Followers in single file keep room for tokens bigger than a square, and TokenCon
 - The ready message no longer appears at every sandbox start unless the new setting is on. Notices about an upgrade from version 4 or patrols that were dropped still appear.
 - Chat cards and handouts use the look shared by MidNiteShadow7's Mods: the TokenController icon in every card header, the same dark-slate colours with TokenController's own amber accent, section labels that match the handouts, and buttons of equal height. Each message sets its own background and text colour, so it reads the same in Roll20's light and dark modes.
 - Buttons line up and share one size in every chat card and in the Command Deck and Help handouts. Menu buttons sit in a grid of equal columns, and a button left on its own on the last row takes the whole row. In the settings and route cards, and the menu's route list, each button has a fixed width with the same right edge, so they form one straight column; long values wrap inside the button instead of widening it or being cut short. Every button in a card has the same height, set from its longest label. The language buttons in the Help handout are all the same width.
+- Each language now uses one word for token, Command Deck, handout and GM, the same word as MidNiteShadow7's other Mods: for example "token" in Portuguese (not "ficha"), "πιόνι" in Greek, "SL" in German and "мастер" in Russian. German and Dutch keep the name Command Deck. The handouts keep their English names, so existing games find them as before.
 
 ### Fixed
 

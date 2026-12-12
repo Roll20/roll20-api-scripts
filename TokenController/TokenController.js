@@ -5,7 +5,7 @@
  * Name: TokenController
  * Script: TokenController.js
  * Version: 5.1.0
- * Built: 2026-12-12T03:43:44.053Z
+ * Built: 2026-12-12T14:30:18.426Z
  */
 const TokenControllerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const TokenControllerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'TokenController';
   const SCRIPT_VERSION = '5.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T03:43:44.053Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T14:30:18.426Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -241,7 +241,7 @@ const TokenControllerMod = (() => {
       removedGuide:
         'Die ou "TokenController Usage Guide"-uitdeelstuk, wat spelers kon sien, is vervang deur die Help-uitdeelstuk wat net die GM kan sien.',
       pruned: 'Patrollies vergeet omdat hul tokens nie meer bestaan nie: {count}.',
-      readyHint: 'Tik !tokencontroller vir die kieslys, of maak die Command Deck-uitdeelstuk oop.',
+      readyHint: 'Tik !tokencontroller vir die kieslys, of maak die Opdragpaneel-uitdeelstuk oop.',
       combatStarted: {
         pause: 'Geveg het begin: patrollies word onderbreek totdat dit eindig.',
         step: 'Geveg het begin: patrollies beweeg een stap elke beurt.',
@@ -256,13 +256,13 @@ const TokenControllerMod = (() => {
       exportHint: 'Kopieer die teks hieronder en plak dit na {command} in enige spel.',
       imported: '{added} roetes ingevoer; {skipped} oorgeslaan (naam reeds gebruik of ongeldig).',
       started: '{tokens} het begin op "{name}".',
-      stopped: 'Tekens gestop: {count}.',
+      stopped: 'Tokens gestop: {count}.',
       reset: 'Tokens teruggestuur na waar hulle begin het: {count}.',
       locked: 'Gesluit: {tokens} ({mode}).',
       unlocked: 'Ontsluit: {tokens}.',
       leaderSet: '{token} is die leier. Kies die volgelinge en klik op Volg.',
       following: 'Volg nou {leader} ({mode}): {tokens}.',
-      unfollowed: 'Tekens volg nie meer nie: {count}.',
+      unfollowed: 'Tokens volg nie meer nie: {count}.',
       noRecordings: 'Niks word aangeteken nie.',
       recordingCancelled: 'Opname "{name}" is gekanselleer.',
       languages: 'Ondersteunde tale: {list}',
@@ -295,7 +295,7 @@ const TokenControllerMod = (() => {
       drawingEmpty: 'Die geselekteerde tekening het te min punte om te volg.',
       usageRoute: "Gee 'n roete, 'n opsie en 'n waarde.",
       unknownRouteOption: 'Daar is geen roete-opsie genaamd "{option}" nie.',
-      selectOneToken: 'Kies presies een teken.',
+      selectOneToken: 'Kies presies een token.',
       badRouteValue: '"{value}" is nie \'n geldige waarde vir {option} nie.',
       usageRename: "Gee 'n roete en sy nuwe naam.",
       usageCopy: "Gee 'n roete en 'n naam vir die kopie.",
@@ -329,7 +329,7 @@ const TokenControllerMod = (() => {
       internal: 'Iets het verkeerd geloop. Besonderhede is in die API-konsole.',
     },
     hints: {
-      noTokens: 'Kies eers die tekens op die kaart.',
+      noTokens: 'Kies eers die tokens op die kaart.',
       noRouteName: 'Byvoorbeeld: !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: 'Tik !tokencontroller list om alle roetes te sien.',
       code: {
@@ -352,7 +352,7 @@ const TokenControllerMod = (() => {
       calibrateFailed:
         'Maak seker dat die tokens in naburige selle van dieselfde ry is (kolom op Hex (H) bladsye).',
       unknownCommand: 'Tik !tokencontroller help vir die lys opdragte.',
-      tokenLocked: 'Ontsluit eers die teken.',
+      tokenLocked: 'Ontsluit eers die token.',
       tokenMarked: 'Verwyder die merker, of verander die Stopmerkers-instelling.',
       outsideArea:
         'Skuif die tokens eers na binne die area, of skakel Ewekansige begin vir die roete aan.',
@@ -619,14 +619,14 @@ const TokenControllerMod = (() => {
     },
     help: {
       menu: 'Wys die spyskaart.',
-      start: "Plaas die geselekteerde tekens op 'n roete.",
+      start: "Plaas die geselekteerde tokens op 'n roete.",
       stop: "Stop die geselekteerde tokens (patrollies en volg), elke token op 'n roete, of all (almal).",
       reset: 'Stuur tokens terug na waar hulle begin het en stop hulle.',
       pause: 'Onderbreek of hervat elke patrollie.',
       lock: 'Hou die geselekteerde tokens in plek, of laat hulle los.',
       leader: 'Maak die geselekteerde token die leier wat gevolg word.',
       follow: "Laat die geselekteerde tokens die leier volg, of 'n token wat by naam gegee word.",
-      unfollow: 'Stop die geselekteerde tekens wat volg.',
+      unfollow: 'Stop die geselekteerde tokens wat volg.',
       add: "Skep 'n roete vanaf 'n stapkode, soos U2R2D2L2.",
       edit: "Verander 'n roete se stapkode.",
       draw: "Skep 'n roete wat die geselekteerde tekening op hierdie bladsy volg.",
@@ -649,7 +649,7 @@ const TokenControllerMod = (() => {
       calibrate:
         'Belyn die rooster met tokens wat in die middel van selle vasgesnap is, of verwyder die kalibrasie.',
       status: 'Wys wat die Mod doen en hoe dit hierdie bladsy sien.',
-      journal: 'Herbou die Help- en Command Deck-uitdeelstukke.',
+      journal: 'Herbou die Help- en Opdragpaneel-uitdeelstukke.',
       help: 'Wys hierdie lys.',
       footer:
         'Volledige instruksies is in die "{help}"-uitdeelstuk; knoppies is in "{deck}". {legacy} werk steeds met die weergawe 4-opdragte.',
@@ -691,7 +691,7 @@ const TokenControllerMod = (() => {
       quickStart: {
         heading: 'Vinnige Begin',
         steps: [
-          'Maak die Command Deck-uitdeelstuk oop, of tik !tokencontroller vir die kieslys.',
+          'Maak die Opdragpaneel-uitdeelstuk oop, of tik !tokencontroller vir die kieslys.',
           "Klik Voorbeelde om 'n paar klaargemaakte roetes by te voeg, of Stapkode om jou eie in te tik (byvoorbeeld U2R2D2L2).",
           "Kies een of meer tokens en klik Begin langs 'n roete.",
           "Kies 'n token en klik Stop om dit te stop, of Herstel om dit terug te stuur na waar dit begin het.",
@@ -845,9 +845,9 @@ const TokenControllerMod = (() => {
       migrated:
         'Actualitzat des de la versió 4. Rutes conservades: {routes}. Fitxes en patrulla conservades: {patrols}. Les vostres macros antigues i les ordres !tc continuen funcionant.',
       removedGuide:
-        'El fullet antic "TokenController Usage Guide", que els jugadors podien veure, s\'ha substituït pel fullet d\'Ajuda, que només veu el GM.',
+        'El document antic "TokenController Usage Guide", que els jugadors podien veure, s\'ha substituït pel document d\'Ajuda, que només veu el DJ.',
       pruned: 'Patrulles eliminades perquè les seves fitxes ja no existeixen: {count}.',
-      readyHint: 'Escriviu !tokencontroller per obrir el menú o obriu el fullet Command Deck.',
+      readyHint: "Escriviu !tokencontroller per obrir el menú o obriu el document Tauler d'ordres.",
       combatStarted: {
         pause: 'El combat ha començat: les patrulles queden en pausa fins que acabi.',
         step: 'El combat ha començat: les patrulles es mouen un pas cada torn.',
@@ -882,7 +882,7 @@ const TokenControllerMod = (() => {
       calibrated: 'Quadrícula calibrada per a aquesta pàgina (mida de cel·la × {scale}).',
       paused: 'Totes les patrulles es van aturar.',
       resumed: 'Es van reprendre les patrulles.',
-      journalRebuilt: 'Fullets reconstruïts: {help} i {deck}.',
+      journalRebuilt: 'Documents reconstruïts: {help} i {deck}.',
       markerStopped: "Aturat per un marcador d'aturada: {tokens}.",
       markerReset: "Retornades al punt de partida per un marcador d'aturada: {tokens}.",
     },
@@ -904,7 +904,7 @@ const TokenControllerMod = (() => {
       drawingEmpty: 'El dibuix seleccionat té massa pocs punts per poder-lo seguir.',
       usageRoute: 'Doneu una ruta, una opció i un valor.',
       unknownRouteOption: 'No hi ha cap opció de ruta anomenada "{option}".',
-      selectOneToken: 'Seleccioneu exactament un testimoni.',
+      selectOneToken: 'Seleccioneu exactament una fitxa.',
       badRouteValue: '"{value}" no és un valor vàlid per a {option}.',
       usageRename: 'Doneu una ruta i el seu nou nom.',
       usageCopy: 'Doneu una ruta i un nom per a la còpia.',
@@ -915,7 +915,7 @@ const TokenControllerMod = (() => {
       selectOneArea:
         'Seleccioneu exactament un dibuix tancat (un polígon, rectangle, el·lipse o forma tancada a mà alçada).',
       areaTooSmall: 'El dibuix seleccionat necessita almenys tres cantonades per formar una àrea.',
-      idsNotFound: 'Cap testimoni no té aquests identificadors: {ids}.',
+      idsNotFound: 'Cap fitxa no té aquests identificadors: {ids}.',
       routeOnOtherPage: '{tokens} no poden començar: "{name}" es va dibuixar en una altra pàgina.',
       startOnOtherPage:
         '{tokens} no poden començar: l\'inici fix de "{name}" és en una altra pàgina.',
@@ -934,7 +934,7 @@ const TokenControllerMod = (() => {
       calibrateFailed:
         "Les fitxes seleccionades no s'han pogut utilitzar per calibrar la quadrícula.",
       unknownCommand: 'Ordre desconeguda "{command}".',
-      gmOnly: 'Només el GM pot utilitzar TokenController.',
+      gmOnly: 'Només el DJ pot utilitzar TokenController.',
       internal: "Alguna cosa ha fallat. Trobareu els detalls a la consola de l'API.",
     },
     hints: {
@@ -963,7 +963,7 @@ const TokenControllerMod = (() => {
       calibrateFailed:
         'Assegureu-vos que les fitxes siguin en cel·les veïnes de la mateixa fila (columna a les pàgines Hex (H)).',
       unknownCommand: "Escriviu !tokencontroller help per veure la llista d'ordres.",
-      tokenLocked: 'Desbloquegeu primer el testimoni.',
+      tokenLocked: 'Desbloquegeu primer la fitxa.',
       tokenMarked: "Traieu el marcador o canvieu el paràmetre Marcadors d'aturada.",
       outsideArea: "Moveu primer les fitxes dins de l'àrea o activeu Inici aleatori a la ruta.",
       selectOneArea:
@@ -1012,8 +1012,8 @@ const TokenControllerMod = (() => {
       },
       combatDetection: {
         tracker: 'Seguidor de torns',
-        manual: 'Interruptor del GM',
-        both: 'Seguidor de torns o interruptor del GM',
+        manual: 'Interruptor del DJ',
+        both: 'Seguidor de torns o interruptor del DJ',
       },
       combatBehaviour: {
         pause: 'Pausa',
@@ -1142,7 +1142,7 @@ const TokenControllerMod = (() => {
     settings: {
       showReadyMessage: {
         label: 'Mostra el missatge de preparat en carregar',
-        desc: "Xiuxiueja al GM una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
+        desc: "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
       },
       interval: {
         label: 'Interval',
@@ -1210,7 +1210,7 @@ const TokenControllerMod = (() => {
       },
       language: {
         label: 'Idioma',
-        desc: 'Idioma per a menús, missatges i fullets.',
+        desc: 'Idioma per a menús, missatges i documents.',
       },
     },
     status: {
@@ -1257,10 +1257,10 @@ const TokenControllerMod = (() => {
       calibrate:
         'Alineeu la quadrícula amb fitxes ajustades al centre de les cel·les, o elimineu el calibratge.',
       status: 'Mostreu què fa el Mod i com veu aquesta pàgina.',
-      journal: 'Torneu a crear els fullets Ajuda i Command Deck.',
+      journal: "Torneu a crear els documents Ajuda i Tauler d'ordres.",
       help: 'Mostra aquesta llista.',
       footer:
-        'Les instruccions completes són al fullet "{help}"; els botons són a "{deck}". {legacy} continuen funcionant amb les ordres de la versió 4.',
+        'Les instruccions completes són al document "{help}"; els botons són a "{deck}". {legacy} continuen funcionant amb les ordres de la versió 4.',
     },
     args: {
       route: 'ruta',
@@ -1299,7 +1299,7 @@ const TokenControllerMod = (() => {
       quickStart: {
         heading: 'Inici ràpid',
         steps: [
-          'Obriu el fullet Command Deck o escriviu !tokencontroller per obrir el menú.',
+          "Obriu el document Tauler d'ordres o escriviu !tokencontroller per obrir el menú.",
           "Feu clic a Exemples per afegir algunes rutes ja fetes, o a Codi de pas per escriure'n una de vostra (per exemple, U2R2D2L2).",
           "Seleccioneu una o més fitxes i feu clic a Inicia al costat d'una ruta.",
           'Seleccioneu una fitxa i feu clic a Atura per aturar-la, o a Restableix per tornar-la al punt de partida.',
@@ -1324,7 +1324,7 @@ const TokenControllerMod = (() => {
         face: "Gira cap a una direcció sense moure's (cal Gireu les fitxes).",
         wait: 'Espera un pas, o el nombre de passos indicat.',
         stealth:
-          'Mou la fitxa entre la capa de fitxes i la capa del GM, de manera que desapareix i torna a aparèixer.',
+          'Mou la fitxa entre la capa de fitxes i la capa del DJ, de manera que desapareix i torna a aparèixer.',
       },
       routeOptions: {
         heading: 'Opcions de ruta',
@@ -1373,8 +1373,8 @@ const TokenControllerMod = (() => {
       commands: {
         heading: 'Ordres',
         intro:
-          'Només els GM poden utilitzar aquestes ordres. Podeu referir-vos a les rutes pel nom o pel seu #id dels botons del menú. Poseu els noms amb espais entre "cometes" quan una ordre porta dos noms.',
-        mods: 'Altres Mods també poden enviar aquestes ordres, per exemple des de ScriptCards. Com que no poden seleccionar fitxes, les indiquen amb --ids seguit dels ID de les fitxes separats per punt i coma: !tc stop --ids ID1;ID2. Les respostes van al GM.',
+          'Només els DJ poden utilitzar aquestes ordres. Podeu referir-vos a les rutes pel nom o pel seu #id dels botons del menú. Poseu els noms amb espais entre "cometes" quan una ordre porta dos noms.',
+        mods: 'Altres Mods també poden enviar aquestes ordres, per exemple des de ScriptCards. Com que no poden seleccionar fitxes, les indiquen amb --ids seguit dels ID de les fitxes separats per punt i coma: !tc stop --ids ID1;ID2. Les respostes van al DJ.',
         colCommand: 'Ordre',
         colDesc: 'Què fa',
       },
@@ -1394,7 +1394,7 @@ const TokenControllerMod = (() => {
           'Les ordres !tc i !token-control i les macros T-Cntrl_ continuen funcionant. La taula mostra les noves ordres.',
           'La versió 4 enviava tot el menú després de cada acció; la versió 5 envia una resposta breu.',
           'El paràmetre Pixels Per Unit ha desaparegut: la mida de la cel·la es llegeix de cada pàgina. HTML Builder ja no és necessari.',
-          "L'antic fullet Usage Guide, que tots els jugadors podien veure, s'ha substituït per aquest fullet que només veu el GM.",
+          "L'antic document Usage Guide, que tots els jugadors podien veure, s'ha substituït per aquest document que només veu el DJ.",
         ],
         colV4: 'Versió 4',
         colV5: 'Versió 5',
@@ -1423,7 +1423,7 @@ const TokenControllerMod = (() => {
         maintainer: 'Versió 5 mantinguda per',
         support: "Informeu d'errors i idees al fòrum de Mods de Roll20 o a GitHub.",
       },
-      footer: 'Els botons per a cada acció són al fullet "{deck}".',
+      footer: 'Els botons per a cada acció són al document "{deck}".',
     },
     deck: {
       subtitle: "Tauler d'ordres",
@@ -1431,7 +1431,7 @@ const TokenControllerMod = (() => {
       createDesc: "Creeu rutes a partir d'un codi de pas, d'un dibuix o enregistrant una fitxa.",
       selectedDesc: 'Bloquegeu fitxes o feu que segueixin un líder.',
       toolsDesc: 'Eines de combat, configuració i quadrícula.',
-      footer: 'Les instruccions completes són al fullet "{help}".',
+      footer: 'Les instruccions completes són al document "{help}".',
     },
   };
 
@@ -1442,7 +1442,7 @@ const TokenControllerMod = (() => {
       help: 'TokenController指令',
       export: '路線匯出',
       routes: '路線',
-      tokens: '受控令牌',
+      tokens: '受控指示物',
       status: 'TokenController 狀態',
     },
     ready: {
@@ -1451,10 +1451,10 @@ const TokenControllerMod = (() => {
     },
     messages: {
       migrated:
-        '已從版本 4 升級。保留的路線：{routes}。保留的巡邏令牌：{patrols}。舊的巨集和 !tc 指令仍可照常使用。',
+        '已從版本 4 升級。保留的路線：{routes}。保留的巡邏指示物：{patrols}。舊的巨集和 !tc 指令仍可照常使用。',
       removedGuide:
         '舊的「TokenController Usage Guide」講義玩家也看得到，現已由僅限 GM 的說明講義取代。',
-      pruned: '因令牌已不存在而移除的巡邏：{count}。',
+      pruned: '因指示物已不存在而移除的巡邏：{count}。',
       readyHint: '輸入 !tokencontroller 開啟選單，或打開「指令面板」講義。',
       combatStarted: {
         pause: '戰鬥開始：巡邏將暫停，直到戰鬥結束。',
@@ -1462,21 +1462,21 @@ const TokenControllerMod = (() => {
       },
       combatEnded: '戰鬥結束：巡邏繼續。',
       routeAdded: '新增了路線「{name}」({mode})。',
-      routeUpdated: '路線「{name}」已更新。路線上的令牌會沿新路線繼續移動。',
-      confirmRemove: '要移除路線「{name}」嗎？將停止的令牌：{count}。',
-      routeRemoved: '路線「{name}」已移除。已停止的令牌：{count}。',
+      routeUpdated: '路線「{name}」已更新。路線上的指示物會沿新路線繼續移動。',
+      confirmRemove: '要移除路線「{name}」嗎？將停止的指示物：{count}。',
+      routeRemoved: '路線「{name}」已移除。已停止的指示物：{count}。',
       routeRenamed: '路線“{from}”重新命名為“{to}”。',
       examplesAdded: '新增的範例路線：{count}。',
       exportHint: '複製下方文字，在任何遊戲中貼到 {command} 後面。',
       imported: '已匯入 {added} 條路線；略過 {skipped} 條（名稱已被使用或無效）。',
       started: '{tokens} 從「{name}」開始。',
-      stopped: '令牌已停止：{count}。',
-      reset: '已回到起點的令牌：{count}。',
+      stopped: '指示物已停止：{count}。',
+      reset: '已回到起點的指示物：{count}。',
       locked: '鎖定：{tokens} ({mode})。',
       unlocked: '已解鎖：{tokens}。',
       leaderSet: '{token} 是領導者。請選取跟隨者，然後點擊「跟隨」。',
       following: '現在跟隨 {leader}（{mode}）：{tokens}。',
-      unfollowed: '令牌不再遵循：{count}。',
+      unfollowed: '指示物不再遵循：{count}。',
       noRecordings: '沒有記錄任何內容。',
       recordingCancelled: '錄製“{name}”已取消。',
       languages: '支援的語言：{list}',
@@ -1489,7 +1489,7 @@ const TokenControllerMod = (() => {
       resumed: '巡邏恢復了。',
       journalRebuilt: '重建講義：{help} 和 {deck}。',
       markerStopped: '由停止標記停止：{tokens}。',
-      markerReset: '因停止標記而回到起點的令牌：{tokens}。',
+      markerReset: '因停止標記而回到起點的指示物：{tokens}。',
     },
     errors: {
       noTokens: '未選擇任何標記。',
@@ -1508,7 +1508,7 @@ const TokenControllerMod = (() => {
       drawingEmpty: '所選繪圖的點太少，無法沿著它移動。',
       usageRoute: '給予一條路線、一個選項和一個值。',
       unknownRouteOption: '沒有名為「{option}」的路線選項。',
-      selectOneToken: '僅選擇一個令牌。',
+      selectOneToken: '僅選擇一個指示物。',
       badRouteValue: '「{value}」不是 {option} 的有效值。',
       usageRename: '給予一條路線及其新名稱。',
       usageCopy: '指定副本的路線和名稱。',
@@ -1518,22 +1518,22 @@ const TokenControllerMod = (() => {
       outsideArea: '{tokens} 無法開始：它們位於「{name}」之外。',
       selectOneArea: '請只選取一個封閉的繪圖（多邊形、矩形、橢圓或封閉的手繪形狀）。',
       areaTooSmall: '所選繪圖至少需要三個角才能構成區域。',
-      idsNotFound: '沒有令牌具有以下 ID：{ids}。',
+      idsNotFound: '沒有指示物具有以下 ID：{ids}。',
       routeOnOtherPage: '{tokens} 無法開始：「{name}」是在其他頁面繪製的。',
       startOnOtherPage: '{tokens} 無法開始：「{name}」的固定起點位於其他頁面。',
-      routeFull: '{tokens} 無法開始：「{name}」上已有 {max} 個令牌。',
+      routeFull: '{tokens} 無法開始：「{name}」上已有 {max} 個指示物。',
       noPage: '找不到該頁面。',
       emptyTrack: '{tokens} 無法開始：「{name}」沒有任何移動。',
-      leaderNotFound: '在此頁面找不到名為「{name}」的令牌。',
+      leaderNotFound: '在此頁面找不到名為「{name}」的指示物。',
       noLeader: '目前還沒有領導者。',
-      followLoop: '{tokens} 無法跟隨正在跟隨自己的令牌。',
+      followLoop: '{tokens} 無法跟隨正在跟隨自己的指示物。',
       alreadyRecording: '{token} 已被記錄。',
-      recordingTokenGone: '錄製「{name}」所用的令牌已不存在。',
+      recordingTokenGone: '錄製「{name}」所用的指示物已不存在。',
       recordingEmpty: '尚未記錄任何內容。',
       unknownSetting: '沒有名為「{key}」的設定。',
       badSettingValue: '「{value}」不是 {key} 的有效值。',
-      calibrateNeedsTokens: '請選取一個或兩個對齊在格子中心的令牌。',
-      calibrateFailed: '無法用所選令牌校準網格。',
+      calibrateNeedsTokens: '請選取一個或兩個對齊在格子中心的指示物。',
+      calibrateFailed: '無法用所選指示物校準網格。',
       unknownCommand: '未知指令“{command}”。',
       gmOnly: '只有GM可以使用TokenController。',
       internal: '發生錯誤。詳細資訊請查看 API 主控台。',
@@ -1551,26 +1551,26 @@ const TokenControllerMod = (() => {
         '用繪圖工具畫出路線並選取它（如果點不到細線，可拖曳框選它），然後再試一次。',
       usageRoute: '選項：mode, interval, max, random, walls, start。',
       routeOnOtherPage: '繪製的路線只能在繪製它的頁面上使用。',
-      startOnOtherPage: '請清除固定起點，或先將令牌移到該頁面。',
+      startOnOtherPage: '請清除固定起點，或先將指示物移到該頁面。',
       noLeader: '選取領導者並點擊「領導者」，或指定其名稱：!tokencontroller follow 名稱',
-      leaderNotFound: '請使用與地圖上顯示完全相同的令牌名稱，或使用令牌 ID。',
+      leaderNotFound: '請使用與地圖上顯示完全相同的指示物名稱，或使用指示物 ID。',
       badJson: '請原封不動地貼上 !tokencontroller export（或 v4 的 exportpaths）產生的文字。',
       unknownSetting: '輸入 !tokencontroller set 以查看所有設定。',
-      calibrateNeedsTokens: '一個令牌可對齊網格；同一列相鄰格子中的兩個令牌還能校正格子大小。',
-      calibrateFailed: '請確認令牌位於同一列的相鄰格子中（六角形 (H) 頁面則為同一欄）。',
+      calibrateNeedsTokens: '一個指示物可對齊網格；同一列相鄰格子中的兩個指示物還能校正格子大小。',
+      calibrateFailed: '請確認指示物位於同一列的相鄰格子中（六角形 (H) 頁面則為同一欄）。',
       unknownCommand: '輸入 !tokencontroller help 以查看指令清單。',
-      tokenLocked: '先解鎖令牌。',
+      tokenLocked: '先解鎖指示物。',
       tokenMarked: '請移除該標記，或變更「停止標記」設定。',
-      outsideArea: '請先將令牌移到區域內，或為該路線開啟「隨機開始」。',
+      outsideArea: '請先將指示物移到區域內，或為該路線開啟「隨機開始」。',
       selectOneArea: '用繪圖工具畫出區域並選取它（如果點不到細線，可拖曳框選它），然後再試一次。',
-      idsNotFound: '在 --ids 後面輸入令牌 ID，以分號分隔。',
+      idsNotFound: '在 --ids 後面輸入指示物 ID，以分號分隔。',
     },
     warnings: {
-      idsNotFound: '找不到具有這些 ID 的令牌，因此已略過：{ids}。',
+      idsNotFound: '找不到具有這些 ID 的指示物，因此已略過：{ids}。',
       offPage: '部分路線超出頁面（步驟：{count}）。這些步驟會被略過。',
       combatTrackerOnly: '「戰鬥偵測」設為「回合追蹤器」，因此在變更設定前，此開關不會有作用。',
       unitPx:
-        '版本 5 會從每個頁面讀取格子大小，因此不再使用舊的「每單位像素」設定。如果令牌沒有對齊，請使用 !tokencontroller calibrate。',
+        '版本 5 會從每個頁面讀取格子大小，因此不再使用舊的「每單位像素」設定。如果指示物沒有對齊，請使用 !tokencontroller calibrate。',
     },
     values: {
       on: '開啟',
@@ -1637,8 +1637,8 @@ const TokenControllerMod = (() => {
         turn: '遇牆折返',
       },
       wallCheck: {
-        centre: '令牌的中心',
-        width: '整個令牌',
+        centre: '指示物的中心',
+        width: '整個指示物',
       },
       oneWayWalls: {
         block: '阻擋',
@@ -1650,7 +1650,7 @@ const TokenControllerMod = (() => {
       },
     },
     menu: {
-      statusRunning: '巡邏令牌：{patrols}。路線：{routes}。',
+      statusRunning: '巡邏指示物：{patrols}。路線：{routes}。',
       statusPaused: '所有巡邏都暫停了。',
       statusCombat: {
         pause: '戰鬥中：巡邏暫停。',
@@ -1659,7 +1659,7 @@ const TokenControllerMod = (() => {
       routes: '路線',
       noRoutes: '還沒有路線。請新增、繪製或錄製一條路線，或加入範例。',
       create: '新路線',
-      selected: '已選令牌',
+      selected: '已選指示物',
       tools: '工具',
       recordings: '錄製',
       patrols: '巡邏',
@@ -1710,7 +1710,7 @@ const TokenControllerMod = (() => {
       name: '路線名稱',
       code: '步驟代碼',
       interval: '每步毫秒數（0 = 預設值）',
-      maxTokens: '同時最多令牌數（0 = 無限制）',
+      maxTokens: '同時最多指示物數（0 = 無限制）',
       newName: '新名稱',
       route: '路線名稱',
     },
@@ -1721,16 +1721,16 @@ const TokenControllerMod = (() => {
       path: '路徑',
       mode: '模式',
       interval: '間隔',
-      maxTokens: '最多令牌數',
+      maxTokens: '最多指示物數',
       randomStart: '隨機開始',
       walls: '牆壁',
       start: '固定起點',
-      tokens: '令牌',
+      tokens: '指示物',
     },
     record: {
       title: '正在錄製“{name}”',
       intro:
-        '正在錄製 {token}（目前已移動：{count}）。點擊箭頭，或在地圖上拖曳令牌；每次移動都會被記錄。',
+        '正在錄製 {token}（目前已移動：{count}）。點擊箭頭，或在地圖上拖曳指示物；每次移動都會被記錄。',
     },
     settings: {
       showReadyMessage: {
@@ -1746,8 +1746,8 @@ const TokenControllerMod = (() => {
         desc: 'cell 每步移動一格；segment 一次移動一整步（例如 U3），就像版本 4 一樣。',
       },
       facing: {
-        label: '轉動令牌',
-        desc: '讓令牌面向前進方向：off（不轉動），或令牌圖案原本朝向的方向（up、down、left、right）。',
+        label: '轉動指示物',
+        desc: '讓指示物面向前進方向：off（不轉動），或指示物圖案原本朝向的方向（up、down、left、right）。',
       },
       combatDetection: {
         label: '戰鬥偵測',
@@ -1759,11 +1759,11 @@ const TokenControllerMod = (() => {
       },
       lockMode: {
         label: '鎖定模式',
-        desc: '「鎖定」固定令牌的方式：native（使用 Roll20 本身的位置鎖，任何人都無法拖曳）、revert（撤銷移動）或 freeze（停止巡邏與跟隨，但仍可拖曳）。',
+        desc: '「鎖定」固定指示物的方式：native（使用 Roll20 本身的位置鎖，任何人都無法拖曳）、revert（撤銷移動）或 freeze（停止巡邏與跟隨，但仍可拖曳）。',
       },
       lockMarker: {
         label: '鎖定標記',
-        desc: '顯示在已鎖定令牌上的狀態標記，或 none（不顯示）。玩家看得到標記。',
+        desc: '顯示在已鎖定指示物上的狀態標記，或 none（不顯示）。玩家看得到標記。',
       },
       followMode: {
         label: '跟隨模式',
@@ -1771,15 +1771,15 @@ const TokenControllerMod = (() => {
       },
       manualMove: {
         label: '拖曳巡邏隊',
-        desc: '拖曳巡邏中的令牌時：continue（從放下的位置繼續路線）或 stop（結束巡邏）。',
+        desc: '拖曳巡邏中的指示物時：continue（從放下的位置繼續路線）或 stop（結束巡邏）。',
       },
       stopMarkers: {
         label: '停止標記',
-        desc: '會讓令牌離開路線並停止跟隨的狀態標記，以分號分隔（例如 dead;red），或 none（無）。帶有這些標記之一的領導者，其跟隨者也會停止。',
+        desc: '會讓指示物離開路線並停止跟隨的狀態標記，以分號分隔（例如 dead;red），或 none（無）。帶有這些標記之一的領導者，其跟隨者也會停止。',
       },
       markerAction: {
         label: '停止標記的動作',
-        desc: '巡邏中的令牌被加上停止標記時的動作：stop（停在原處）或 reset（回到起點）。',
+        desc: '巡邏中的指示物被加上停止標記時的動作：stop（停在原處）或 reset（回到起點）。',
       },
       wallMode: {
         label: '牆壁',
@@ -1787,19 +1787,19 @@ const TokenControllerMod = (() => {
       },
       wallCheck: {
         label: '牆壁檢查',
-        desc: 'centre：只有令牌的中心不能碰到牆壁。width：整個令牌都不能碰到牆壁，因此大型令牌無法擠過狹窄的縫隙。',
+        desc: 'centre：只有指示物的中心不能碰到牆壁。width：整個指示物都不能碰到牆壁，因此大型指示物無法擠過狹窄的縫隙。',
       },
       oneWayWalls: {
         label: '單向牆',
-        desc: '單向牆是否阻擋令牌（block）或允許通過（pass）。',
+        desc: '單向牆是否阻擋指示物（block）或允許通過（pass）。',
       },
       transparentWalls: {
         label: '透明牆',
-        desc: '可透光的透明牆是否阻擋令牌（block）或允許通過（pass）。',
+        desc: '可透光的透明牆是否阻擋指示物（block）或允許通過（pass）。',
       },
       buttonStep: {
         label: '每次點擊的格數',
-        desc: '錄製用箭頭每次移動令牌的距離。',
+        desc: '錄製用箭頭每次移動指示物的距離。',
       },
       language: {
         label: '語言',
@@ -1808,9 +1808,9 @@ const TokenControllerMod = (() => {
     },
     status: {
       routes: '路線',
-      patrols: '巡邏令牌',
-      followers: '跟隨中的令牌',
-      locked: '鎖定的令牌',
+      patrols: '巡邏指示物',
+      followers: '跟隨中的指示物',
+      locked: '鎖定的指示物',
       recordings: '錄製',
       paused: '已暫停',
       combat: '戰鬥',
@@ -1822,31 +1822,31 @@ const TokenControllerMod = (() => {
     help: {
       menu: '顯示選單。',
       start: '將選定的標記放置在路線上。',
-      stop: '停止所選令牌（巡邏與跟隨）、某條路線上的所有令牌，或全部（all）。',
-      reset: '讓令牌回到起點並停止。',
+      stop: '停止所選指示物（巡邏與跟隨）、某條路線上的所有指示物，或全部（all）。',
+      reset: '讓指示物回到起點並停止。',
       pause: '暫停或恢復每次巡邏。',
-      lock: '將所選令牌固定在原地，或解除固定。',
-      leader: '將所選令牌設為要跟隨的領導者。',
-      follow: '讓所選令牌跟隨領導者，或跟隨以名稱指定的令牌。',
-      unfollow: '停止以下選定的令牌。',
+      lock: '將所選指示物固定在原地，或解除固定。',
+      leader: '將所選指示物設為要跟隨的領導者。',
+      follow: '讓所選指示物跟隨領導者，或跟隨以名稱指定的指示物。',
+      unfollow: '停止以下選定的指示物。',
       add: '以步驟代碼（例如 U2R2D2L2）建立路線。',
       edit: '更改路線的步驟代碼。',
       draw: '建立一條沿著此頁面上所選繪圖的路線。',
-      bounce: '建立一條路線，讓令牌在所選的封閉繪圖內四處遊走，碰到邊緣就反彈。',
-      record: '用按鈕移動或拖曳所選令牌來錄製路線。',
+      bounce: '建立一條路線，讓指示物在所選的封閉繪圖內四處遊走，碰到邊緣就反彈。',
+      record: '用按鈕移動或拖曳所選指示物來錄製路線。',
       route: '變更路線選項：mode, interval, max, random, walls, start。',
       show: '顯示路線的詳細資訊和按鈕。',
       rename: '重命名路線。',
       copy: '以新名稱複製路線。',
       remove: '刪除一條路線（首先詢問）。',
-      ids: '改為對具有這些 ID 的令牌執行，而不是所選令牌，讓 ScriptCards 等其他 Mod 也能控制令牌。remove --ids 只會讓令牌離開路線，絕不會刪除路線。',
-      list: '列出路線或受控令牌。',
+      ids: '改為對具有這些 ID 的指示物執行，而不是所選指示物，讓 ScriptCards 等其他 Mod 也能控制指示物。remove --ids 只會讓指示物離開路線，絕不會刪除路線。',
+      list: '列出路線或受控指示物。',
       examples: '新增範例路線。',
       export: '將路線顯示為文字，以便複製到其他遊戲。',
       import: '從導出文字新增路由。',
       combat: '手動開啟或關閉戰鬥。',
       set: '更改設定或顯示所有設定。',
-      calibrate: '以對齊格子中心的令牌來校準網格，或移除校準。',
+      calibrate: '以對齊格子中心的指示物來校準網格，或移除校準。',
       status: '顯示 Mod 目前在做什麼，以及它如何判讀此頁面。',
       journal: '重建說明與「指令面板」講義。',
       help: '顯示此清單。',
@@ -1885,25 +1885,25 @@ const TokenControllerMod = (() => {
       subtitle: '適用於 Jumpgate 與 Legacy 遊戲的巡邏、跟隨者與鎖定',
       overview: {
         heading: '概述',
-        body: 'TokenController 會替您移動令牌。讓守衛沿巡邏路線走動、讓馬車跟隨車夫，或把雕像鎖定在原地。路線可以輸入步驟代碼、描摹地圖上的繪圖，或移動令牌來錄製。路線適用於方格、六角形、等軸測、二軸測及無網格頁面。',
+        body: 'TokenController 會替您移動指示物。讓守衛沿巡邏路線走動、讓馬車跟隨車夫，或把雕像鎖定在原地。路線可以輸入步驟代碼、描摹地圖上的繪圖，或移動指示物來錄製。路線適用於方格、六角形、等軸測、二軸測及無網格頁面。',
       },
       quickStart: {
         heading: '快速入門',
         steps: [
           '打開「指令面板」講義，或輸入 !tokencontroller 開啟選單。',
           '點擊「範例」加入一些現成路線，或點擊「步驟代碼」自行輸入（例如 U2R2D2L2）。',
-          '選取一個或多個令牌，然後點擊路線旁的「開始」。',
-          '選取令牌後點擊「停止」讓它停下，或點擊「重置」讓它回到起點。',
+          '選取一個或多個指示物，然後點擊路線旁的「開始」。',
+          '選取指示物後點擊「停止」讓它停下，或點擊「重置」讓它回到起點。',
         ],
       },
       routes: {
         heading: '建立路線',
         points: [
           '步驟代碼：輸入 U2R2D2L2 之類的移動。代碼不綁定地圖上的位置，因此同一條路線在任何地方都能使用。',
-          '從繪圖：用繪圖工具畫出直線、多邊形、手繪形狀、矩形或橢圓，選取它並點擊「從繪圖」。令牌會沿著它行走，但僅限於該頁面。之後可以刪除該繪圖。',
-          '錄製：選取一個令牌並點擊「錄製」。用箭頭按鈕移動它，或在地圖上拖曳（會依循 Roll20 的路徑點），然後點擊「儲存」。在方格網格上，錄製結果會變成可編輯的步驟代碼。',
+          '從繪圖：用繪圖工具畫出直線、多邊形、手繪形狀、矩形或橢圓，選取它並點擊「從繪圖」。指示物會沿著它行走，但僅限於該頁面。之後可以刪除該繪圖。',
+          '錄製：選取一個指示物並點擊「錄製」。用箭頭按鈕移動它，或在地圖上拖曳（會依循 Roll20 的路徑點），然後點擊「儲存」。在方格網格上，錄製結果會變成可編輯的步驟代碼。',
           '「循環」路線會從頭再走一次；「來回」路線會沿原路折返；「一次」路線走到終點就停止。新路線若終點與起點相同則為循環，否則為來回。',
-          '彈跳區：在區域周圍畫出一個封閉形狀，選取它並點擊「彈跳區」。在此路線上開始的令牌會直線移動，碰到邊緣（以及牆壁，除非路線忽略牆壁）就反彈，每次反彈都會隨機偏轉一點。「隨機開始」會把每個令牌放在區域內的隨機格子中。',
+          '彈跳區：在區域周圍畫出一個封閉形狀，選取它並點擊「彈跳區」。在此路線上開始的指示物會直線移動，碰到邊緣（以及牆壁，除非路線忽略牆壁）就反彈，每次反彈都會隨機偏轉一點。「隨機開始」會把每個指示物放在區域內的隨機格子中。',
         ],
       },
       codes: {
@@ -1912,9 +1912,9 @@ const TokenControllerMod = (() => {
         move: '向上、向下、向左或向右移動一個儲存格。',
         diagonal: '沿對角線移動。',
         distance: '方向後面的數字表示移動的格數。',
-        face: '原地轉向某個方向而不移動（需要開啟「轉動令牌」）。',
+        face: '原地轉向某個方向而不移動（需要開啟「轉動指示物」）。',
         wait: '等待一步，或指定的步數。',
-        stealth: '將令牌在令牌圖層與 GM 圖層之間移動，使其消失後再出現。',
+        stealth: '將指示物在指示物圖層與 GM 圖層之間移動，使其消失後再出現。',
       },
       routeOptions: {
         heading: '路線選項',
@@ -1922,24 +1922,24 @@ const TokenControllerMod = (() => {
         colMeaning: '意義',
         mode: 'loop（環形）、pingpong（來回）或 once（一次）。',
         interval: '此路線每步的毫秒數；設為 0 則使用全域的「間隔」設定。',
-        max: '路線上同時可容納的最多令牌數；設為 0 表示無限制。',
-        random: 'on：每個令牌從路線上的隨機位置開始。',
+        max: '路線上同時可容納的最多指示物數；設為 0 表示無限制。',
+        random: 'on：每個指示物從路線上的隨機位置開始。',
         walls:
           'ignore（穿過牆壁）、hold（在牆壁和關閉的門前等待）、turn（折返）或 default（使用「牆壁」設定）。',
-        start: 'set：令牌開始時會跳到所選令牌的位置。clear：令牌從所在位置開始。',
+        start: 'set：指示物開始時會跳到所選指示物的位置。clear：指示物從所在位置開始。',
       },
       tokens: {
-        heading: '控制令牌',
+        heading: '控制指示物',
         points: [
-          '一個令牌同時只能在一條路線上。在另一條路線上開始，會取代原本的路線。',
-          '「停止」會讓令牌留在原處。「重置」會將它們放回開始前的位置，並回到原來的圖層。',
-          '「鎖定」會將令牌固定在原地。已鎖定的令牌在解鎖前不會巡邏或跟隨。',
-          '跟隨：選取領導者並點擊「領導者」，再選取跟隨者並點擊「跟隨」。也可以輸入領導者的名稱：!tokencontroller follow 地精首領。跟隨者會跟隨巡邏中的令牌、您拖曳的令牌，以及 TokenMod 移動的令牌。',
+          '一個指示物同時只能在一條路線上。在另一條路線上開始，會取代原本的路線。',
+          '「停止」會讓指示物留在原處。「重置」會將它們放回開始前的位置，並回到原來的圖層。',
+          '「鎖定」會將指示物固定在原地。已鎖定的指示物在解鎖前不會巡邏或跟隨。',
+          '跟隨：選取領導者並點擊「領導者」，再選取跟隨者並點擊「跟隨」。也可以輸入領導者的名稱：!tokencontroller follow 地精首領。跟隨者會跟隨巡邏中的指示物、您拖曳的指示物，以及 TokenMod 移動的指示物。',
           '跟隨者也可以跟隨其他跟隨者，形成一條鏈或一列縱隊。',
-          '排成一列時，每個跟隨者會與前方令牌保持足夠距離以免碰到，距離依各自較長的一邊計算，因此大於一格的馬車和汽車不會重疊。',
-          '拖曳巡邏中的令牌後，巡邏會從放下的位置繼續，除非「拖曳巡邏隊」設為 stop。',
+          '排成一列時，每個跟隨者會與前方指示物保持足夠距離以免碰到，距離依各自較長的一邊計算，因此大於一格的馬車和汽車不會重疊。',
+          '拖曳巡邏中的指示物後，巡邏會從放下的位置繼續，除非「拖曳巡邏隊」設為 stop。',
           '牆壁：開啟「牆壁」設定後，巡邏與跟隨者不會穿過動態光照牆壁或關閉的門窗；打開的門窗則可通過。可為路線設定自己的 walls 選項（例如鬼魂可用 ignore）。',
-          '停止標記：被加上這些狀態標記之一（例如 dead）的令牌會離開路線並停止跟隨；若是領導者被加上，其跟隨者也會停止。使用 !tokencontroller set stopMarkers dead;red 來設定。由其他 Mod 加上標記時也同樣有效。',
+          '停止標記：被加上這些狀態標記之一（例如 dead）的指示物會離開路線並停止跟隨；若是領導者被加上，其跟隨者也會停止。使用 !tokencontroller set stopMarkers dead;red 來設定。由其他 Mod 加上標記時也同樣有效。',
         ],
       },
       grids: {
@@ -1948,7 +1948,7 @@ const TokenControllerMod = (() => {
           '格子大小與網格類型是從各頁面讀取的，因此不同頁面可以使用不同的網格。',
           'U 和 D 永遠表示螢幕的上和下。在六角形網格上，沒有正好對應相鄰格的移動會以鋸齒狀前進；在等軸測和二軸測網格上，斜向移動會穿過一個菱形。',
           '關閉對齊網格的頁面會以每步 70 像素移動，不對齊網格。',
-          '如果令牌偏離網格，請將一個令牌對齊到格子中心，選取它並點擊「校準」。選取同一列相鄰格子中的兩個令牌，還可以校正格子大小。',
+          '如果指示物偏離網格，請將一個指示物對齊到格子中心，選取它並點擊「校準」。選取同一列相鄰格子中的兩個指示物，還可以校正格子大小。',
         ],
       },
       combat: {
@@ -1963,7 +1963,7 @@ const TokenControllerMod = (() => {
         heading: '指令',
         intro:
           '只有 GM 可以使用這些指令。路線可以用名稱指定，或用選單按鈕上的 #id 指定。當指令需要兩個名稱時，請將含空格的名稱放在 "引號" 中。',
-        mods: '其他 Mod（例如 ScriptCards）也可以傳送這些指令。它們無法選取令牌，因此使用 --ids 加上以分號分隔的令牌 ID 來指定：!tc stop --ids ID1;ID2。回覆會傳給 GM。',
+        mods: '其他 Mod（例如 ScriptCards）也可以傳送這些指令。它們無法選取指示物，因此使用 --ids 加上以分號分隔的指示物 ID 來指定：!tc stop --ids ID1;ID2。回覆會傳給 GM。',
         colCommand: '指令',
         colDesc: '作用',
       },
@@ -1978,7 +1978,7 @@ const TokenControllerMod = (() => {
       upgrading: {
         heading: '從版本 4 升級',
         points: [
-          '路徑、巡邏令牌、鎖定、跟隨者和未完成的草稿都會保留。草稿會變成名稱以「(draft)」結尾的路線。',
+          '路徑、巡邏指示物、鎖定、跟隨者和未完成的草稿都會保留。草稿會變成名稱以「(draft)」結尾的路線。',
           '版本 4 的設定會保留：間隔、子步驟、旋轉、戰鬥巡邏和每次點擊的單位數。',
           '!tc 和 !token-control 指令以及 T-Cntrl_ 巨集仍可繼續使用。下表列出新的指令。',
           '版本 4 在每次操作後都會傳送整個選單；版本 5 則改為傳送簡短回覆。',
@@ -1991,8 +1991,8 @@ const TokenControllerMod = (() => {
       troubleshooting: {
         heading: '故障排除',
         points: [
-          '令牌不移動：請檢查「狀態」。巡邏在暫停時、鎖定時，以及「戰鬥行為」設為「暫停」的戰鬥中都會等待。',
-          '令牌移動距離錯誤：頁面的網格大小或對齊設定可能已變更；請試試「校準」。',
+          '指示物不移動：請檢查「狀態」。巡邏在暫停時、鎖定時，以及「戰鬥行為」設為「暫停」的戰鬥中都會等待。',
+          '指示物移動距離錯誤：頁面的網格大小或對齊設定可能已變更；請試試「校準」。',
           '繪製的路線無法開始：繪製的路線只能在繪製它的頁面上使用。',
           '其他 Mod 移動領導者時，跟隨者不會移動：只有 TokenMod 會回報其移動。其他 Mod 可以呼叫 TokenController.ObserveTokenChange。',
           '請到 Roll20 論壇回報問題，並附上 API 主控台中的訊息。',
@@ -2016,9 +2016,9 @@ const TokenControllerMod = (() => {
     },
     deck: {
       subtitle: '指令面板',
-      patrolsDesc: '開始、停止和暫停巡邏。請先選取令牌。',
-      createDesc: '以步驟代碼、繪圖或錄製令牌的移動來建立路線。',
-      selectedDesc: '鎖定令牌，或讓它們跟隨領導者。',
+      patrolsDesc: '開始、停止和暫停巡邏。請先選取指示物。',
+      createDesc: '以步驟代碼、繪圖或錄製指示物的移動來建立路線。',
+      selectedDesc: '鎖定指示物，或讓它們跟隨領導者。',
       toolsDesc: '戰鬥、設定和網格工具。',
       footer: '完整說明請見「{help}」講義。',
     },
@@ -2031,7 +2031,7 @@ const TokenControllerMod = (() => {
       help: 'Příkazy TokenController',
       export: 'Export trasy',
       routes: 'Trasy',
-      tokens: 'Ovládané tokeny',
+      tokens: 'Ovládané žetony',
       status: 'Stav TokenController',
     },
     ready: {
@@ -2040,33 +2040,33 @@ const TokenControllerMod = (() => {
     },
     messages: {
       migrated:
-        'Aktualizace z verze 4 dokončena. Zachované trasy: {routes}. Zachované hlídkující tokeny: {patrols}. Vaše stará makra a příkazy !tc dál fungují.',
+        'Aktualizace z verze 4 dokončena. Zachované trasy: {routes}. Zachované hlídkující žetony: {patrols}. Vaše stará makra a příkazy !tc dál fungují.',
       removedGuide:
-        'Starý leták „TokenController Usage Guide“, který viděli i hráči, byl nahrazen letákem Help určeným jen pro GM.',
-      pruned: 'Zapomenuté hlídky, jejichž tokeny už neexistují: {count}.',
-      readyHint: 'Zadejte !tokencontroller pro nabídku nebo otevřete leták Command Deck.',
+        'Starý podklad „TokenController Usage Guide“, který viděli i hráči, byl nahrazen podkladem Help určeným jen pro PJ.',
+      pruned: 'Zapomenuté hlídky, jejichž žetony už neexistují: {count}.',
+      readyHint: 'Zadejte !tokencontroller pro nabídku nebo otevřete podklad Panel příkazů.',
       combatStarted: {
         pause: 'Boj začal: hlídky jsou pozastaveny, dokud neskončí.',
         step: 'Boj začal: hlídky se v každém tahu posunou o jeden krok.',
       },
       combatEnded: 'Boj je u konce: hlídky pokračují.',
       routeAdded: 'Byla přidána trasa „{name}“ ({mode}).',
-      routeUpdated: 'Trasa „{name}“ byla aktualizována. Tokeny na ní pokračují po nové trase.',
-      confirmRemove: 'Odstranit trasu „{name}“? Počet tokenů, které se zastaví: {count}.',
-      routeRemoved: 'Trasa „{name}“ byla odstraněna. Tokeny zastaveny: {count}.',
+      routeUpdated: 'Trasa „{name}“ byla aktualizována. Žetony na ní pokračují po nové trase.',
+      confirmRemove: 'Odstranit trasu „{name}“? Počet žetonů, které se zastaví: {count}.',
+      routeRemoved: 'Trasa „{name}“ byla odstraněna. Žetony zastaveny: {count}.',
       routeRenamed: 'Trasa „{from}“ byla přejmenována na „{to}“.',
       examplesAdded: 'Příklad přidaných tras: {count}.',
       exportHint: 'Zkopírujte níže uvedený text a vložte jej za {command} v jakékoli hře.',
       imported:
         'Importováno tras: {added}; přeskočeno: {skipped} (název už existuje nebo je neplatný).',
       started: '{tokens} začalo dne „{name}“.',
-      stopped: 'Tokeny zastaveny: {count}.',
-      reset: 'Tokeny vrácené na místo, kde začaly: {count}.',
+      stopped: 'Žetony zastaveny: {count}.',
+      reset: 'Žetony vrácené na místo, kde začaly: {count}.',
       locked: 'Uzamčeno: {tokens} ({mode}).',
       unlocked: 'Odemčeno: {tokens}.',
       leaderSet: '{token} je vůdce. Vyberte následovníky a klikněte na Následovat.',
       following: 'Nyní následují vůdce {leader} ({mode}): {tokens}.',
-      unfollowed: 'Tokeny již nenásledují: {count}.',
+      unfollowed: 'Žetony již nenásledují: {count}.',
       noRecordings: 'Nic se nezaznamenává.',
       recordingCancelled: 'Nahrávání „{name}“ bylo zrušeno.',
       languages: 'Podporované jazyky: {list}',
@@ -2082,7 +2082,7 @@ const TokenControllerMod = (() => {
       markerReset: 'Vráceny na místo, kde začaly, kvůli značce zastavení: {tokens}.',
     },
     errors: {
-      noTokens: 'Nejsou vybrány žádné tokeny.',
+      noTokens: 'Nejsou vybrány žádné žetony.',
       noRouteName: 'Není uveden název trasy.',
       routeNotFound: 'Neexistuje žádná trasa s názvem „{name}“.',
       routeExists: 'Trasa s názvem „{name}“ již existuje.',
@@ -2099,7 +2099,7 @@ const TokenControllerMod = (() => {
       drawingEmpty: 'Vybraná kresba má příliš málo bodů, aby se podle ní dalo jít.',
       usageRoute: 'Uveďte trasu, možnost a hodnotu.',
       unknownRouteOption: 'Neexistuje žádná možnost trasy s názvem „{option}“.',
-      selectOneToken: 'Vyberte přesně jeden token.',
+      selectOneToken: 'Vyberte přesně jeden žeton.',
       badRouteValue: '„{value}“ není platná hodnota pro {option}.',
       usageRename: 'Uveďte trasu a její nový název.',
       usageCopy: 'Uveďte trasu a název kopie.',
@@ -2110,24 +2110,24 @@ const TokenControllerMod = (() => {
       selectOneArea:
         'Vyberte právě jednu uzavřenou kresbu (mnohoúhelník, obdélník, elipsu nebo uzavřený volný tvar).',
       areaTooSmall: 'Vybraná kresba potřebuje k vytvoření oblasti alespoň tři rohy.',
-      idsNotFound: 'Žádné tokeny nemají tato ID: {ids}.',
+      idsNotFound: 'Žádné žetony nemají tato ID: {ids}.',
       routeOnOtherPage: '{tokens} nelze spustit: trasa „{name}“ byla nakreslena na jiné stránce.',
       startOnOtherPage: '{tokens} nelze spustit: pevný start trasy „{name}“ je na jiné stránce.',
-      routeFull: '{tokens} nelze spustit: „{name}“ již má {max} tokenů.',
+      routeFull: '{tokens} nelze spustit: „{name}“ již má {max} žetonů.',
       noPage: 'Stránku se nepodařilo najít.',
       emptyTrack: '{tokens} nelze spustit: „{name}“ nemá žádné pohyby.',
-      leaderNotFound: 'Na této stránce nebyl nalezen žádný token s názvem „{name}“.',
+      leaderNotFound: 'Na této stránce nebyl nalezen žádný žeton s názvem „{name}“.',
       noLeader: 'Zatím není žádný vůdce.',
-      followLoop: '{tokens} nemohou následovat token, který sám následuje je.',
+      followLoop: '{tokens} nemohou následovat žeton, který sám následuje je.',
       alreadyRecording: '{token} se již nahrává.',
-      recordingTokenGone: 'Token nahrávky „{name}“ už neexistuje.',
+      recordingTokenGone: 'Žeton nahrávky „{name}“ už neexistuje.',
       recordingEmpty: 'Zatím nebylo nic zaznamenáno.',
       unknownSetting: 'Neexistuje žádné nastavení s názvem „{key}“.',
       badSettingValue: '„{value}“ není platná hodnota pro {key}.',
-      calibrateNeedsTokens: 'Vyberte jeden nebo dva tokeny přichycené ke středům buněk.',
-      calibrateFailed: 'Vybrané tokeny nebylo možné použít ke kalibraci mřížky.',
+      calibrateNeedsTokens: 'Vyberte jeden nebo dva žetony přichycené ke středům buněk.',
+      calibrateFailed: 'Vybrané žetony nebylo možné použít ke kalibraci mřížky.',
       unknownCommand: 'Neznámý příkaz "{command}".',
-      gmOnly: 'TokenController může používat pouze GM.',
+      gmOnly: 'TokenController může používat pouze PJ.',
       internal: 'Něco se pokazilo. Podrobnosti jsou v konzole API.',
     },
     hints: {
@@ -2144,32 +2144,32 @@ const TokenControllerMod = (() => {
         'Nakreslete trasu pomocí kreslicího nástroje, vyberte ji (přetáhněte rámeček kolem tenkého obrysu, pokud jej kliknutím minete), a zkuste to znovu.',
       usageRoute: 'Možnosti: mode, interval, max, random, walls, start.',
       routeOnOtherPage: 'Nakreslené trasy fungují pouze na stránce, na které byly nakresleny.',
-      startOnOtherPage: 'Vymažte pevný start, nebo nejdřív přesuňte token na tu stránku.',
+      startOnOtherPage: 'Vymažte pevný start, nebo nejdřív přesuňte žeton na tu stránku.',
       noLeader:
         'Vyberte vůdce a klikněte na Vůdce, nebo zadejte jeho jméno: !tokencontroller follow Jméno',
-      leaderNotFound: 'Použijte jméno tokenu přesně tak, jak je zobrazeno na mapě, nebo jeho ID.',
+      leaderNotFound: 'Použijte jméno žetonu přesně tak, jak je zobrazeno na mapě, nebo jeho ID.',
       badJson: 'Vložte přesně text z !tokencontroller export (nebo z exportpaths ve verzi 4).',
       unknownSetting: 'Chcete-li zobrazit všechna nastavení, zadejte !tokencontroller set.',
       calibrateNeedsTokens:
-        'Jeden token srovná mřížku; dva tokeny v sousedních buňkách jedné řady navíc určí velikost buňky.',
+        'Jeden žeton srovná mřížku; dva žetony v sousedních buňkách jedné řady navíc určí velikost buňky.',
       calibrateFailed:
-        'Zkontrolujte, že tokeny stojí v sousedních buňkách téže řady (na stránkách Hex (H) téhož sloupce).',
+        'Zkontrolujte, že žetony stojí v sousedních buňkách téže řady (na stránkách Hex (H) téhož sloupce).',
       unknownCommand: 'Pro seznam příkazů napište !tokencontroller help.',
-      tokenLocked: 'Nejprve odemkněte token.',
+      tokenLocked: 'Nejprve odemkněte žeton.',
       tokenMarked: 'Odstraňte značku, nebo změňte nastavení „Značky zastavení“.',
       outsideArea:
-        'Nejprve přesuňte tokeny dovnitř oblasti, nebo pro trasu zapněte „Náhodný start“.',
+        'Nejprve přesuňte žetony dovnitř oblasti, nebo pro trasu zapněte „Náhodný start“.',
       selectOneArea:
         'Nakreslete oblast pomocí kreslicího nástroje, vyberte ji (přetáhněte rámeček kolem tenkého obrysu, pokud jej kliknutím minete), a zkuste to znovu.',
-      idsNotFound: 'ID tokenů uveďte za --ids oddělené středníky.',
+      idsNotFound: 'ID žetonů uveďte za --ids oddělené středníky.',
     },
     warnings: {
-      idsNotFound: 'Žádné tokeny nemají tato ID, takže byly přeskočeny: {ids}.',
+      idsNotFound: 'Žádné žetony nemají tato ID, takže byly přeskočeny: {ids}.',
       offPage: 'Část trasy vede mimo stránku (kroky: {count}). Tyto kroky jsou přeskočeny.',
       combatTrackerOnly:
         '„Detekce boje“ je nastavena na pořadí tahů, takže tento přepínač nemá žádný účinek, dokud to nezměníte.',
       unitPx:
-        'Verze 5 čte velikost buňky z každé stránky, takže staré nastavení Pixels Per Unit se už nepoužívá. Pokud tokeny nesedí na mřížku, použijte !tokencontroller calibrate.',
+        'Verze 5 čte velikost buňky z každé stránky, takže staré nastavení Pixels Per Unit se už nepoužívá. Pokud žetony nesedí na mřížku, použijte !tokencontroller calibrate.',
     },
     values: {
       on: 'Zapnuto',
@@ -2205,8 +2205,8 @@ const TokenControllerMod = (() => {
       },
       combatDetection: {
         tracker: 'Pořadí tahů',
-        manual: 'GM spínač',
-        both: 'Pořadí tahů nebo GM spínač',
+        manual: 'Spínač PJ',
+        both: 'Pořadí tahů nebo spínač PJ',
       },
       combatBehaviour: {
         pause: 'Pauza',
@@ -2236,8 +2236,8 @@ const TokenControllerMod = (() => {
         turn: 'U stěn se otočit zpět',
       },
       wallCheck: {
-        centre: 'Střed tokenu',
-        width: 'Celý token',
+        centre: 'Střed žetonu',
+        width: 'Celý žeton',
       },
       oneWayWalls: {
         block: 'Blokovat',
@@ -2249,7 +2249,7 @@ const TokenControllerMod = (() => {
       },
     },
     menu: {
-      statusRunning: 'Hlídkující tokeny: {patrols}. Trasy: {routes}.',
+      statusRunning: 'Hlídkující žetony: {patrols}. Trasy: {routes}.',
       statusPaused: 'Všechny hlídky jsou pozastaveny.',
       statusCombat: {
         pause: 'V boji: hlídky jsou pozastaveny.',
@@ -2259,7 +2259,7 @@ const TokenControllerMod = (() => {
       noRoutes:
         'Zatím žádné trasy. Přidejte, nakreslete nebo nahrajte trasu, případně přidejte příklady.',
       create: 'Nová trasa',
-      selected: 'Vybrané tokeny',
+      selected: 'Vybrané žetony',
       tools: 'Nástroje',
       recordings: 'Nahrávky',
       patrols: 'Hlídky',
@@ -2310,7 +2310,7 @@ const TokenControllerMod = (() => {
       name: 'Název trasy',
       code: 'Krokový kód',
       interval: 'Milisekundy na krok (0 = výchozí)',
-      maxTokens: 'Nejvíce tokenů najednou (0 = bez omezení)',
+      maxTokens: 'Nejvíce žetonů najednou (0 = bez omezení)',
       newName: 'Nové jméno',
       route: 'Název trasy',
     },
@@ -2321,21 +2321,21 @@ const TokenControllerMod = (() => {
       path: 'Cesta',
       mode: 'Režim',
       interval: 'Interval',
-      maxTokens: 'Nejvíce tokenů',
+      maxTokens: 'Nejvíce žetonů',
       randomStart: 'Náhodný start',
       walls: 'Stěny',
       start: 'Pevný start',
-      tokens: 'Tokeny',
+      tokens: 'Žetony',
     },
     record: {
       title: 'Nahrávání „{name}“',
       intro:
-        'Nahrávání {token} (dosud pohybů: {count}). Klikejte na šipky nebo táhněte token po mapě; každý pohyb se zaznamená.',
+        'Nahrávání {token} (dosud pohybů: {count}). Klikejte na šipky nebo táhněte žeton po mapě; každý pohyb se zaznamená.',
     },
     settings: {
       showReadyMessage: {
         label: 'Zobrazit zprávu o připravenosti při načtení',
-        desc: 'Při každém spuštění sandboxu API pošle GM šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
+        desc: 'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
       },
       interval: {
         label: 'Interval',
@@ -2343,11 +2343,11 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Pohyb',
-        desc: 'cell posouvá token o jednu buňku za krok; segment posune celý krok (například U3) najednou, jako ve verzi 4.',
+        desc: 'cell posouvá žeton o jednu buňku za krok; segment posune celý krok (například U3) najednou, jako ve verzi 4.',
       },
       facing: {
-        label: 'Otáčet tokeny',
-        desc: 'Otáčet tokeny čelem ve směru pohybu: off (neotáčet), nebo podle toho, kam hledí obrázek tokenu: up (nahoru), down (dolů), left (doleva) nebo right (doprava).',
+        label: 'Otáčet žetony',
+        desc: 'Otáčet žetony čelem ve směru pohybu: off (neotáčet), nebo podle toho, kam hledí obrázek žetonu: up (nahoru), down (dolů), left (doleva) nebo right (doprava).',
       },
       combatDetection: {
         label: 'Detekce boje',
@@ -2359,11 +2359,11 @@ const TokenControllerMod = (() => {
       },
       lockMode: {
         label: 'Režim uzamčení',
-        desc: 'Jak tlačítko Zamknout drží token: native (vlastní zámek polohy Roll20, takže ho nikdo nemůže přetáhnout), revert (pohyby se vracejí zpět) nebo freeze (token přestane hlídkovat a následovat, ale dá se dál přetahovat).',
+        desc: 'Jak tlačítko Zamknout drží žeton: native (vlastní zámek polohy Roll20, takže ho nikdo nemůže přetáhnout), revert (pohyby se vracejí zpět) nebo freeze (žeton přestane hlídkovat a následovat, ale dá se dál přetahovat).',
       },
       lockMarker: {
         label: 'Značka zámku',
-        desc: 'Stavová značka zobrazená na uzamčených tokenech, nebo none (žádná). Značky vidí i hráči.',
+        desc: 'Stavová značka zobrazená na uzamčených žetonech, nebo none (žádná). Značky vidí i hráči.',
       },
       followMode: {
         label: 'Režim sledování',
@@ -2371,15 +2371,15 @@ const TokenControllerMod = (() => {
       },
       manualMove: {
         label: 'Tažení hlídky',
-        desc: 'Když přetáhnete hlídkující token: continue (trasa pokračuje z místa, kam jste ho pustili) nebo stop (hlídka skončí).',
+        desc: 'Když přetáhnete hlídkující žeton: continue (trasa pokračuje z místa, kam jste ho pustili) nebo stop (hlídka skončí).',
       },
       stopMarkers: {
         label: 'Značky zastavení',
-        desc: 'Stavové značky, které token stáhnou z trasy a ukončí jeho následování, oddělené středníky (například dead;red), nebo none (žádné). Zastaví se i následovníci vůdce, který má některou z těchto značek.',
+        desc: 'Stavové značky, které žeton stáhnou z trasy a ukončí jeho následování, oddělené středníky (například dead;red), nebo none (žádné). Zastaví se i následovníci vůdce, který má některou z těchto značek.',
       },
       markerAction: {
         label: 'Akce značky zastavení',
-        desc: 'Co udělá hlídkující token, když dostane značku zastavení: stop (zůstane, kde je) nebo reset (vrátí se tam, kde začal).',
+        desc: 'Co udělá hlídkující žeton, když dostane značku zastavení: stop (zůstane, kde je) nebo reset (vrátí se tam, kde začal).',
       },
       wallMode: {
         label: 'Stěny',
@@ -2387,30 +2387,30 @@ const TokenControllerMod = (() => {
       },
       wallCheck: {
         label: 'Kontrola stěny',
-        desc: 'centre: od stěn se musí držet jen střed tokenu. width: celý token, takže velký token se neprotáhne úzkou mezerou.',
+        desc: 'centre: od stěn se musí držet jen střed žetonu. width: celý žeton, takže velký žeton se neprotáhne úzkou mezerou.',
       },
       oneWayWalls: {
         label: 'Jednosměrné stěny',
-        desc: 'Zda jednosměrné stěny zastavují tokeny (block), nebo ne (pass).',
+        desc: 'Zda jednosměrné stěny zastavují žetony (block), nebo ne (pass).',
       },
       transparentWalls: {
         label: 'Průhledné stěny',
-        desc: 'Zda průhledné stěny, které propouštějí světlo, zastavují tokeny (block), nebo ne (pass).',
+        desc: 'Zda průhledné stěny, které propouštějí světlo, zastavují žetony (block), nebo ne (pass).',
       },
       buttonStep: {
         label: 'Počet buněk na kliknutí',
-        desc: 'O kolik posunou token šipky při nahrávání.',
+        desc: 'O kolik posunou žeton šipky při nahrávání.',
       },
       language: {
         label: 'Jazyk',
-        desc: 'Jazyk pro nabídky, zprávy a letáky.',
+        desc: 'Jazyk pro nabídky, zprávy a podklady.',
       },
     },
     status: {
       routes: 'Trasy',
-      patrols: 'Hlídkující tokeny',
+      patrols: 'Hlídkující žetony',
       followers: 'Následovníci',
-      locked: 'Uzamčené tokeny',
+      locked: 'Uzamčené žetony',
       recordings: 'Nahrávky',
       paused: 'Pozastaveno',
       combat: 'Boj',
@@ -2422,38 +2422,38 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Ukaž menu.',
       start: 'Umístěte vybrané žetony na trasu.',
-      stop: 'Zastavte vybrané tokeny (hlídky i následování), všechny tokeny na trase nebo všechny (all).',
-      reset: 'Vraťte tokeny tam, kde začaly, a zastavte je.',
+      stop: 'Zastavte vybrané žetony (hlídky i následování), všechny žetony na trase nebo všechny (all).',
+      reset: 'Vraťte žetony tam, kde začaly, a zastavte je.',
       pause: 'Pozastavit nebo obnovit každou hlídku.',
-      lock: 'Udržte vybrané tokeny na místě, nebo je uvolněte.',
-      leader: 'Nastavte vybraný token jako vůdce, kterého budou ostatní následovat.',
-      follow: 'Nechte vybrané tokeny následovat vůdce nebo token zadaný jménem.',
-      unfollow: 'Zastavte sledování vybraných tokenů.',
+      lock: 'Udržte vybrané žetony na místě, nebo je uvolněte.',
+      leader: 'Nastavte vybraný žeton jako vůdce, kterého budou ostatní následovat.',
+      follow: 'Nechte vybrané žetony následovat vůdce nebo žeton zadaný jménem.',
+      unfollow: 'Zastavte sledování vybraných žetonů.',
       add: 'Vytvořte trasu z krokového kódu, například U2R2D2L2.',
       edit: 'Změňte kód kroku trasy.',
       draw: 'Vytvořte trasu podle vybrané kresby na této stránce.',
       bounce:
-        'Vytvořte trasu, na níž tokeny bloudí uvnitř vybrané uzavřené kresby a odrážejí se od jejích okrajů.',
-      record: 'Zaznamenejte trasu přesunutím vybraného tokenu pomocí tlačítek nebo přetažením.',
+        'Vytvořte trasu, na níž žetony bloudí uvnitř vybrané uzavřené kresby a odrážejí se od jejích okrajů.',
+      record: 'Zaznamenejte trasu přesunutím vybraného žetonu pomocí tlačítek nebo přetažením.',
       route: 'Změňte možnost trasy: mode, interval, max, random, walls nebo start.',
       show: 'Zobrazit podrobnosti o trase a tlačítka.',
       rename: 'Přejmenujte trasu.',
       copy: 'Zkopírujte trasu pod novým názvem.',
       remove: 'Odebrat trasu (nejprve se zeptá).',
-      ids: 'Pracujte s tokeny s těmito ID místo s vybranými, aby tokeny mohly ovládat i jiné Mody, například ScriptCards. remove --ids stáhne tokeny z jejich tras; trasu nikdy neodstraní.',
-      list: 'Vypište trasy nebo ovládané tokeny.',
+      ids: 'Pracujte s žetony s těmito ID místo s vybranými, aby žetony mohly ovládat i jiné Mody, například ScriptCards. remove --ids stáhne žetony z jejich tras; trasu nikdy neodstraní.',
+      list: 'Vypište trasy nebo ovládané žetony.',
       examples: 'Přidejte ukázkové trasy.',
       export: 'Zobrazte trasy jako text ke zkopírování do jiné hry.',
       import: 'Přidejte trasy z exportovaného textu.',
       combat: 'Zapněte nebo vypněte boj ručně.',
       set: 'Změňte nastavení nebo zobrazte všechna nastavení.',
       calibrate:
-        'Srovnejte mřížku podle tokenů přichycených ke středům buněk, nebo kalibraci odstraňte.',
+        'Srovnejte mřížku podle žetonů přichycených ke středům buněk, nebo kalibraci odstraňte.',
       status: 'Zobrazte, co Mod dělá a jak vidí tuto stránku.',
-      journal: 'Znovu vytvořte letáky Help a Command Deck.',
+      journal: 'Znovu vytvořte podklady Help a Panel příkazů.',
       help: 'Zobrazit tento seznam.',
       footer:
-        'Úplné pokyny jsou v letáku „{help}“; tlačítka jsou v „{deck}“. {legacy} stále funguje s příkazy verze 4.',
+        'Úplné pokyny jsou v podkladu „{help}“; tlačítka jsou v „{deck}“. {legacy} stále funguje s příkazy verze 4.',
     },
     args: {
       route: 'trasa',
@@ -2487,25 +2487,25 @@ const TokenControllerMod = (() => {
       subtitle: 'Hlídky, následovníci a zámky pro hry Jumpgate a Legacy',
       overview: {
         heading: 'Přehled',
-        body: 'TokenController za vás pohybuje tokeny. Dejte strážnému hlídkovou trasu, nechte vůz následovat svého kočího nebo zamkněte sochu na místě. Trasy lze zadat krokovým kódem, obkreslit podle kresby na mapě nebo nahrát pohybem tokenu. Trasy fungují na čtvercových, šestiúhelníkových, izometrických, dimetrických i bezmřížkových stránkách.',
+        body: 'TokenController za vás pohybuje žetony. Dejte strážnému hlídkovou trasu, nechte vůz následovat svého kočího nebo zamkněte sochu na místě. Trasy lze zadat krokovým kódem, obkreslit podle kresby na mapě nebo nahrát pohybem žetonu. Trasy fungují na čtvercových, šestiúhelníkových, izometrických, dimetrických i bezmřížkových stránkách.',
       },
       quickStart: {
         heading: 'Rychlý start',
         steps: [
-          'Otevřete leták Command Deck nebo pro nabídku napište !tokencontroller.',
+          'Otevřete podklad Panel příkazů nebo pro nabídku napište !tokencontroller.',
           'Klikněte na Příklady, chcete-li přidat nějaké hotové trasy, nebo na Krokový kód a zadejte svůj vlastní (například U2R2D2L2).',
-          'Vyberte jeden nebo více tokenů a klikněte na Spustit vedle trasy.',
-          'Vyberte token a klikněte na Zastavit, chcete-li jej zastavit, nebo na Resetovat, chcete-li jej poslat zpět tam, kde začal.',
+          'Vyberte jeden nebo více žetonů a klikněte na Spustit vedle trasy.',
+          'Vyberte žeton a klikněte na Zastavit, chcete-li jej zastavit, nebo na Resetovat, chcete-li jej poslat zpět tam, kde začal.',
         ],
       },
       routes: {
         heading: 'Vytváření tras',
         points: [
           'Krokový kód: zadejte pohyby jako U2R2D2L2. Kódy nejsou vázány na místo na mapě, takže stejná trasa funguje kdekoli.',
-          'Z kresby: nástroji pro kreslení nakreslete čáru, mnohoúhelník, volný tvar, obdélník nebo elipsu, vyberte ji a klikněte na Z kresby. Tokeny po ní chodí, a to jen na té stránce. Kresbu pak můžete smazat.',
-          'Nahrát: vyberte token a klikněte na Nahrát. Pohybujte jím tlačítky se šipkami nebo ho táhněte po mapě (trasové body Roll20 se dodrží) a pak klikněte na Uložit. Na čtvercové mřížce se z nahrávky stane krokový kód, který můžete upravit.',
+          'Z kresby: nástroji pro kreslení nakreslete čáru, mnohoúhelník, volný tvar, obdélník nebo elipsu, vyberte ji a klikněte na Z kresby. Žetony po ní chodí, a to jen na té stránce. Kresbu pak můžete smazat.',
+          'Nahrát: vyberte žeton a klikněte na Nahrát. Pohybujte jím tlačítky se šipkami nebo ho táhněte po mapě (trasové body Roll20 se dodrží) a pak klikněte na Uložit. Na čtvercové mřížce se z nahrávky stane krokový kód, který můžete upravit.',
           'Trasy v režimu „Smyčka“ začínají znovu od začátku; trasy v režimu „Sem a tam“ se vracejí stejnou cestou zpět; trasy v režimu „Jednou“ se na konci zastaví. Nové trasy, které končí tam, kde začínají, běží ve smyčce; ostatní chodí sem a tam.',
-          'Oblast odrážení: nakreslete kolem oblasti uzavřený tvar, vyberte ho a klikněte na Oblast odrážení. Tokeny spuštěné na této trase se pohybují v přímých liniích a odrážejí se od jejích okrajů (a od stěn, pokud je trasa neignoruje), přičemž pokaždé trochu náhodně změní směr. „Náhodný start“ umístí každý token do náhodné buňky oblasti.',
+          'Oblast odrážení: nakreslete kolem oblasti uzavřený tvar, vyberte ho a klikněte na Oblast odrážení. Žetony spuštěné na této trase se pohybují v přímých liniích a odrážejí se od jejích okrajů (a od stěn, pokud je trasa neignoruje), přičemž pokaždé trochu náhodně změní směr. „Náhodný start“ umístí každý žeton do náhodné buňky oblasti.',
         ],
       },
       codes: {
@@ -2513,10 +2513,10 @@ const TokenControllerMod = (() => {
         colMeaning: 'Význam',
         move: 'Pohyb nahoru, dolů, doleva nebo doprava o jednu buňku.',
         diagonal: 'Pohybujte se diagonálně.',
-        distance: 'Číslo za směrem určuje, o kolik buněk se token posune.',
-        face: 'Otočí token daným směrem bez pohybu (vyžaduje nastavení „Otáčet tokeny“).',
+        distance: 'Číslo za směrem určuje, o kolik buněk se žeton posune.',
+        face: 'Otočí žeton daným směrem bez pohybu (vyžaduje nastavení „Otáčet žetony“).',
         wait: 'Počká jeden krok nebo zadaný počet kroků.',
-        stealth: 'Přesune token mezi vrstvou tokenů a vrstvou GM, takže zmizí a znovu se objeví.',
+        stealth: 'Přesune žeton mezi vrstvou žetonů a vrstvou PJ, takže zmizí a znovu se objeví.',
       },
       routeOptions: {
         heading: 'Možnosti trasy',
@@ -2524,25 +2524,25 @@ const TokenControllerMod = (() => {
         colMeaning: 'Význam',
         mode: 'loop (smyčka), pingpong (sem a tam) nebo once (jednou).',
         interval: 'Milisekundy na krok pro tuto trasu nebo 0 pro globální interval.',
-        max: 'Kolik tokenů nejvýše může být na trase najednou, nebo 0 bez omezení.',
-        random: 'on: každý token začne v náhodném bodě trasy.',
+        max: 'Kolik žetonů nejvýše může být na trase najednou, nebo 0 bez omezení.',
+        random: 'on: každý žeton začne v náhodném bodě trasy.',
         walls:
           'ignore (procházet stěnami), hold (čekat u stěn a zavřených dveří), turn (otočit se zpět) nebo default (použít nastavení „Stěny“).',
         start:
-          'set: tokeny při spuštění skočí na pozici vybraného tokenu. clear: začnou tam, kde stojí.',
+          'set: žetony při spuštění skočí na pozici vybraného žetonu. clear: začnou tam, kde stojí.',
       },
       tokens: {
-        heading: 'Ovládání tokenů',
+        heading: 'Ovládání žetonů',
         points: [
-          'Token může být vždy jen na jedné trase. Spuštění na jiné trase nahradí tu první.',
-          'Zastavit nechá tokeny tam, kde jsou. Resetovat je vrátí tam, kde byly před začátkem, na jejich původní vrstvu.',
-          'Zamknout drží token na místě. Zamčené tokeny nehlídkují ani nenásledují, dokud nejsou odemčeny.',
-          'Následování: vyberte vůdce a klikněte na Vůdce, pak vyberte následovníky a klikněte na Následovat. Jméno vůdce můžete také napsat: !tokencontroller follow Náčelník goblinů. Následovníci následují tokeny, které hlídkují, tokeny, které táhnete, i tokeny posunuté TokenModem.',
+          'Žeton může být vždy jen na jedné trase. Spuštění na jiné trase nahradí tu první.',
+          'Zastavit nechá žetony tam, kde jsou. Resetovat je vrátí tam, kde byly před začátkem, na jejich původní vrstvu.',
+          'Zamknout drží žeton na místě. Zamčené žetony nehlídkují ani nenásledují, dokud nejsou odemčeny.',
+          'Následování: vyberte vůdce a klikněte na Vůdce, pak vyberte následovníky a klikněte na Následovat. Jméno vůdce můžete také napsat: !tokencontroller follow Náčelník goblinů. Následovníci následují žetony, které hlídkují, žetony, které táhnete, i žetony posunuté TokenModem.',
           'Následovníci mohou následovat jiné následovníky a vytvořit tak řetěz nebo kolonu.',
-          'V režimu „Husí pochod“ zůstává každý následovník tak daleko, aby se nedotýkal tokenu před sebou (rozhoduje delší strana každého z nich), takže se vozy a auta větší než jedna buňka nepřekrývají.',
-          'Přetažení hlídkujícího tokenu nechá hlídku pokračovat z místa, kam ho pustíte, pokud „Tažení hlídky“ není nastaveno na „Zastavit hlídku“.',
+          'V režimu „Husí pochod“ zůstává každý následovník tak daleko, aby se nedotýkal žetonu před sebou (rozhoduje delší strana každého z nich), takže se vozy a auta větší než jedna buňka nepřekrývají.',
+          'Přetažení hlídkujícího žetonu nechá hlídku pokračovat z místa, kam ho pustíte, pokud „Tažení hlídky“ není nastaveno na „Zastavit hlídku“.',
           'Stěny: když je nastavení „Stěny“ zapnuté, hlídky a následovníci neprocházejí stěnami dynamického osvětlení ani zavřenými dveřmi a okny; otevřenými dveřmi a okny projdou. Trase můžete dát vlastní volbu walls (například ignore pro ducha).',
-          'Značky zastavení: token, který získá jednu z těchto stavových značek (například dead), opustí svou trasu a přestane následovat a následovníci vůdce, který ji získá, se zastaví také. Nastavte je pomocí !tokencontroller set stopMarkers dead;red. Funguje to i tehdy, když značku přidá jiný Mod.',
+          'Značky zastavení: žeton, který získá jednu z těchto stavových značek (například dead), opustí svou trasu a přestane následovat a následovníci vůdce, který ji získá, se zastaví také. Nastavte je pomocí !tokencontroller set stopMarkers dead;red. Funguje to i tehdy, když značku přidá jiný Mod.',
         ],
       },
       grids: {
@@ -2551,7 +2551,7 @@ const TokenControllerMod = (() => {
           'Velikost buňky a typ mřížky se čte z každé stránky, takže různé stránky mohou používat různé mřížky.',
           'U a D vždy znamenají nahoru a dolů po obrazovce. Na šestiúhelníkových mřížkách jdou pohyby bez odpovídajícího souseda cik-cak; na izometrických a dimetrických mřížkách přechází úhlopříčný krok přes jeden kosočtverec.',
           'Stránky s vypnutým přichytáváním se pohybují v krocích po 70 pixelech bez zarovnání do mřížky.',
-          'Pokud tokeny ujíždějí z mřížky, přichyťte token do středu buňky, vyberte ho a klikněte na Kalibrovat. Když vyberete dva tokeny v sousedních buňkách jedné řady, upraví se i velikost buňky.',
+          'Pokud žetony ujíždějí z mřížky, přichyťte žeton do středu buňky, vyberte ho a klikněte na Kalibrovat. Když vyberete dva žetony v sousedních buňkách jedné řady, upraví se i velikost buňky.',
         ],
       },
       combat: {
@@ -2565,8 +2565,8 @@ const TokenControllerMod = (() => {
       commands: {
         heading: 'Příkazy',
         intro:
-          'Tyto příkazy mohou používat pouze GM. Trasy lze pojmenovat nebo na ně odkazovat pomocí #id z tlačítek nabídky. Pokud má příkaz dvě jména, vložte jména s mezerami do "uvozovek".',
-        mods: 'Tyto příkazy mohou posílat i jiné Mody, například ScriptCards. Ty nemohou vybírat tokeny, takže je určují pomocí --ids a ID tokenů oddělených středníky: !tc stop --ids ID1;ID2. Odpovědi dostane GM.',
+          'Tyto příkazy mohou používat pouze PJ. Trasy lze pojmenovat nebo na ně odkazovat pomocí #id z tlačítek nabídky. Pokud má příkaz dvě jména, vložte jména s mezerami do "uvozovek".',
+        mods: 'Tyto příkazy mohou posílat i jiné Mody, například ScriptCards. Ty nemohou vybírat žetony, takže je určují pomocí --ids a ID žetonů oddělených středníky: !tc stop --ids ID1;ID2. Odpovědi dostane PJ.',
         colCommand: 'Příkaz',
         colDesc: 'Co to dělá',
       },
@@ -2581,12 +2581,12 @@ const TokenControllerMod = (() => {
       upgrading: {
         heading: 'Upgrade z verze 4',
         points: [
-          'Cesty, hlídkující tokeny, zámky, následovníci a rozpracované návrhy zůstanou zachovány. Z návrhů se stanou trasy končící na „(draft)“.',
+          'Cesty, hlídkující žetony, zámky, následovníci a rozpracované návrhy zůstanou zachovány. Z návrhů se stanou trasy končící na „(draft)“.',
           'Vaše nastavení verze 4 jsou zachována: interval, dílčí kroky, rotace, bojová hlídka a jednotky na kliknutí.',
           'Příkazy !tc a !token-control a makra T-Cntrl_ nadále fungují. V tabulce jsou uvedeny nové příkazy.',
           'Verze 4 posílala po každé akci celou nabídku; verze 5 místo toho pošle krátkou odpověď.',
           'Nastavení Pixels Per Unit zmizelo: velikost buňky se bere z každé stránky. HTML Builder už není potřeba.',
-          'Starý leták Usage Guide, který mohl vidět každý hráč, je nahrazen tímto letákem určeným pouze pro GM.',
+          'Starý podklad Usage Guide, který mohl vidět každý hráč, je nahrazen tímto podkladem určeným pouze pro PJ.',
         ],
         colV4: 'Verze 4',
         colV5: 'Verze 5',
@@ -2594,8 +2594,8 @@ const TokenControllerMod = (() => {
       troubleshooting: {
         heading: 'Odstraňování problémů',
         points: [
-          'Tokeny se nepohybují: zkontrolujte Stav. Hlídky čekají při pauze, při uzamčení a v boji, když je Chování v boji nastaveno na Pauza.',
-          'Tokeny se pohybují o špatnou vzdálenost: velikost mřížky stránky nebo přichytávání se mohly změnit; zkuste Kalibrovat.',
+          'Žetony se nepohybují: zkontrolujte Stav. Hlídky čekají při pauze, při uzamčení a v boji, když je Chování v boji nastaveno na Pauza.',
+          'Žetony se pohybují o špatnou vzdálenost: velikost mřížky stránky nebo přichytávání se mohly změnit; zkuste Kalibrovat.',
           'Nakreslená trasa se nespustí: nakreslené trasy fungují pouze na stránce, na které byly nakresleny.',
           'Následovníci se nehýbou, když vůdcem pohne jiný Mod: své pohyby hlásí jen TokenMod. Ostatní Mody mohou volat TokenController.ObserveTokenChange.',
           'Nahlaste problémy na fóru Roll20 se všemi zprávami z konzole API.',
@@ -2615,15 +2615,15 @@ const TokenControllerMod = (() => {
         maintainer: 'Verzi 5 spravuje',
         support: 'Chyby a nápady hlaste na fóru Roll20 o Modech nebo na GitHubu.',
       },
-      footer: 'Tlačítka pro každou akci jsou v letáku „{deck}“.',
+      footer: 'Tlačítka pro každou akci jsou v podkladu „{deck}“.',
     },
     deck: {
       subtitle: 'Velitelský panel',
-      patrolsDesc: 'Spusťte, zastavte a pozastavte hlídky. Nejprve vyberte tokeny.',
-      createDesc: 'Vytvářejte trasy z krokového kódu, z kresby nebo nahráním pohybu tokenu.',
-      selectedDesc: 'Zamkněte tokeny, nebo je nechte následovat vůdce.',
+      patrolsDesc: 'Spusťte, zastavte a pozastavte hlídky. Nejprve vyberte žetony.',
+      createDesc: 'Vytvářejte trasy z krokového kódu, z kresby nebo nahráním pohybu žetonu.',
+      selectedDesc: 'Zamkněte žetony, nebo je nechte následovat vůdce.',
       toolsDesc: 'Nástroje pro boj, nastavení a mřížku.',
-      footer: 'Úplné pokyny jsou v letáku „{help}“.',
+      footer: 'Úplné pokyny jsou v podkladu „{help}“.',
     },
   };
 
@@ -2645,10 +2645,9 @@ const TokenControllerMod = (() => {
       migrated:
         'Opgraderet fra version 4. Ruter bevaret: {routes}. Patruljerende tokens bevaret: {patrols}. Dine gamle makroer og !tc-kommandoer virker stadig.',
       removedGuide:
-        'Det gamle uddelingsark "TokenController Usage Guide", som spillerne kunne se, er erstattet af Hjælp-uddelingsarket, som kun GM kan se.',
+        'Det gamle handout "TokenController Usage Guide", som spillerne kunne se, er erstattet af Hjælp-handoutet, som kun GM kan se.',
       pruned: 'Patruljer glemt, fordi deres tokens ikke længere eksisterer: {count}.',
-      readyHint:
-        'Skriv !tokencontroller for at åbne menuen, eller åbn uddelingsarket Command Deck.',
+      readyHint: 'Skriv !tokencontroller for at åbne menuen, eller åbn Kommandopanel-handoutet.',
       combatStarted: {
         pause: 'Kampen er startet: patruljer er sat på pause, indtil den slutter.',
         step: 'Kampen er startet: patruljer flytter sig ét trin i hver tur.',
@@ -3006,7 +3005,7 @@ const TokenControllerMod = (() => {
       },
       language: {
         label: 'Sprog',
-        desc: 'Sprog til menuer, beskeder og uddelingsark.',
+        desc: 'Sprog til menuer, beskeder og handouts.',
       },
     },
     status: {
@@ -3053,10 +3052,10 @@ const TokenControllerMod = (() => {
       calibrate:
         'Ret gitteret ind efter tokens, der er snappet til midten af en celle, eller fjern kalibreringen.',
       status: "Vis, hvad Mod'en laver, og hvordan den ser denne side.",
-      journal: 'Genopbyg uddelingsarkene Hjælp og Command Deck.',
+      journal: 'Genopbyg Hjælp- og Kommandopanel-handoutsene.',
       help: 'Vis denne liste.',
       footer:
-        'Den fulde vejledning står i uddelingsarket "{help}"; knapperne er i "{deck}". {legacy} virker stadig med kommandoerne fra version 4.',
+        'Den fulde vejledning står i handoutet "{help}"; knapperne er i "{deck}". {legacy} virker stadig med kommandoerne fra version 4.',
     },
     args: {
       route: 'rute',
@@ -3095,7 +3094,7 @@ const TokenControllerMod = (() => {
       quickStart: {
         heading: 'Hurtig start',
         steps: [
-          'Åbn uddelingsarket Command Deck, eller skriv !tokencontroller for at åbne menuen.',
+          'Åbn Kommandopanel-handoutet, eller skriv !tokencontroller for at åbne menuen.',
           'Klik på Eksempler for at tilføje nogle færdige ruter eller Trinkode for at indtaste din egen (for eksempel U2R2D2L2).',
           'Vælg et eller flere tokens, og klik på Start ud for en rute.',
           'Vælg et token, og klik på Stop for at stoppe det, eller Nulstil for at sende det tilbage til, hvor det startede.',
@@ -3190,7 +3189,7 @@ const TokenControllerMod = (() => {
           'Kommandoerne !tc og !token-control og T-Cntrl_-makroerne bliver ved med at fungere. Tabellen viser de nye kommandoer.',
           'Version 4 sendte hele menuen efter hver handling; version 5 sender i stedet et kort svar.',
           'Indstillingen Pixels Per Unit er væk: cellestørrelsen kommer fra hver side. HTML Builder er ikke længere nødvendig.',
-          'Det gamle uddelingsark Usage Guide, som alle spillere kunne se, er erstattet af dette uddelingsark, som kun GM kan se.',
+          'Det gamle handout Usage Guide, som alle spillere kunne se, er erstattet af dette handout, som kun GM kan se.',
         ],
         colV4: 'Version 4',
         colV5: 'Version 5',
@@ -3219,7 +3218,7 @@ const TokenControllerMod = (() => {
         maintainer: 'Version 5 vedligeholdes af',
         support: 'Rapporter fejl og ideer på Roll20 Mod-forummet eller på GitHub.',
       },
-      footer: 'Knapper til alle handlinger findes i uddelingsarket "{deck}".',
+      footer: 'Knapper til alle handlinger findes i handoutet "{deck}".',
     },
     deck: {
       subtitle: 'Kommandopanel',
@@ -3227,7 +3226,7 @@ const TokenControllerMod = (() => {
       createDesc: 'Lav ruter ud fra en trinkode, en tegning eller ved at optage et token.',
       selectedDesc: 'Lås tokens, eller få dem til at følge en leder.',
       toolsDesc: 'Kamp-, indstillinger og gitterværktøjer.',
-      footer: 'Den fulde vejledning står i uddelingsarket "{help}".',
+      footer: 'Den fulde vejledning står i handoutet "{help}".',
     },
   };
 
@@ -3249,9 +3248,9 @@ const TokenControllerMod = (() => {
       migrated:
         "Geüpgraded vanaf versie 4. Behouden routes: {routes}. Behouden patrouillerende tokens: {patrols}. Uw oude macro's en !tc-commando's werken nog steeds.",
       removedGuide:
-        'De oude hand-out "TokenController Usage Guide", die spelers konden zien, is vervangen door de Help-hand-out die alleen de GM kan zien.',
+        'De oude handout "TokenController Usage Guide", die spelers konden zien, is vervangen door de Help-handout die alleen de GM kan zien.',
       pruned: 'Patrouilles verwijderd omdat hun tokens niet meer bestaan: {count}.',
-      readyHint: 'Typ !tokencontroller voor het menu of open de hand-out Command Deck.',
+      readyHint: 'Typ !tokencontroller voor het menu of open de handout Command Deck.',
       combatStarted: {
         pause: 'Het gevecht is begonnen: patrouilles zijn gepauzeerd tot het gevecht voorbij is.',
         step: 'Het gevecht is begonnen: patrouilles zetten elke beurt één stap.',
@@ -3286,7 +3285,7 @@ const TokenControllerMod = (() => {
       calibrated: 'Raster gekalibreerd voor deze pagina (celgrootte × {scale}).',
       paused: 'Alle patrouilles stopten.',
       resumed: 'De patrouilles werden hervat.',
-      journalRebuilt: 'Hand-outs herbouwd: {help} en {deck}.',
+      journalRebuilt: 'Handouts herbouwd: {help} en {deck}.',
       markerStopped: 'Gestopt door een stopmarkering: {tokens}.',
       markerReset: 'Door een stopmarkering teruggestuurd naar waar ze begonnen: {tokens}.',
     },
@@ -3618,7 +3617,7 @@ const TokenControllerMod = (() => {
       },
       language: {
         label: 'Taal',
-        desc: "Taal voor menu's, berichten en hand-outs.",
+        desc: "Taal voor menu's, berichten en handouts.",
       },
     },
     status: {
@@ -3666,10 +3665,10 @@ const TokenControllerMod = (() => {
       calibrate:
         'Lijn het raster uit met tokens die op het midden van een cel staan, of verwijder de kalibratie.',
       status: 'Laat zien wat de Mod doet en hoe hij deze pagina ziet.',
-      journal: 'Maak de hand-outs Help en Command Deck opnieuw aan.',
+      journal: 'Maak de handouts Help en Command Deck opnieuw aan.',
       help: 'Laat deze lijst zien.',
       footer:
-        'Volledige instructies staan in de hand-out "{help}"; knoppen staan in "{deck}". {legacy} werken nog steeds met de commando\'s van versie 4.',
+        'Volledige instructies staan in de handout "{help}"; knoppen staan in "{deck}". {legacy} werken nog steeds met de commando\'s van versie 4.',
     },
     args: {
       route: 'route',
@@ -3708,7 +3707,7 @@ const TokenControllerMod = (() => {
       quickStart: {
         heading: 'Snel beginnen',
         steps: [
-          'Open de hand-out Command Deck of typ !tokencontroller voor het menu.',
+          'Open de handout Command Deck of typ !tokencontroller voor het menu.',
           'Klik op Voorbeelden om enkele kant-en-klare routes toe te voegen, of op Stapcode om uw eigen routes te typen (bijvoorbeeld U2R2D2L2).',
           'Selecteer een of meerdere tokens en klik op Starten naast een route.',
           'Selecteer een token en klik op Stoppen om het te stoppen, of op Terugzetten om het terug te sturen naar waar het begon.',
@@ -3803,7 +3802,7 @@ const TokenControllerMod = (() => {
           "De commando's !tc en !token-control en de macro's T-Cntrl_ blijven werken. De tabel toont de nieuwe commando's.",
           'Versie 4 stuurde na elke actie het hele menu; versie 5 stuurt in plaats daarvan een kort antwoord.',
           'De instelling Pixels Per Unit is verdwenen: de celgrootte komt van elke pagina. HTML Builder is niet langer nodig.',
-          'De oude hand-out Usage Guide, die elke speler kon zien, is vervangen door deze hand-out die alleen de GM kan zien.',
+          'De oude handout Usage Guide, die elke speler kon zien, is vervangen door deze handout die alleen de GM kan zien.',
         ],
         colV4: 'Versie 4',
         colV5: 'Versie 5',
@@ -3832,15 +3831,15 @@ const TokenControllerMod = (() => {
         maintainer: 'Versie 5 onderhouden door',
         support: 'Meld bugs en ideeën op het Roll20 Mod-forum of op GitHub.',
       },
-      footer: 'Knoppen voor elke actie staan in de hand-out "{deck}".',
+      footer: 'Knoppen voor elke actie staan in de handout "{deck}".',
     },
     deck: {
-      subtitle: 'Opdrachtenpaneel',
+      subtitle: 'Command Deck',
       patrolsDesc: 'Patrouilles starten, stoppen en pauzeren. Selecteer eerst tokens.',
       createDesc: 'Maak routes van een stapcode, een tekening of door een token op te nemen.',
       selectedDesc: 'Vergrendel tokens of laat ze een leider volgen.',
       toolsDesc: 'Gevechten, instellingen en rastertools.',
-      footer: 'Volledige instructies staan in de hand-out "{help}".',
+      footer: 'Volledige instructies staan in de handout "{help}".',
     },
   };
 
@@ -4462,9 +4461,9 @@ const TokenControllerMod = (() => {
       migrated:
         'Päivitetty versiosta 4. Säilytetyt reitit: {routes}. Säilytetyt partioivat tokenit: {patrols}. Vanhat makrot ja !tc-komennot toimivat edelleen.',
       removedGuide:
-        'Vanha "TokenController Usage Guide" -moniste, jonka pelaajat näkivät, on korvattu Ohje-monisteella, jonka vain GM näkee.',
+        'Vanha "TokenController Usage Guide" -moniste, jonka pelaajat näkivät, on korvattu Ohje-monisteella, jonka vain pelinjohtaja näkee.',
       pruned: 'Partioita unohdettu, koska niiden tokeneita ei enää ole: {count}.',
-      readyHint: 'Kirjoita !tokencontroller avataksesi valikon tai avaa Command Deck -moniste.',
+      readyHint: 'Kirjoita !tokencontroller avataksesi valikon tai avaa Komentopaneeli-moniste.',
       combatStarted: {
         pause: 'Taistelu on alkanut: partiot keskeytetään, kunnes se päättyy.',
         step: 'Taistelu on alkanut: partiot liikkuvat yhden askeleen joka vuorolla.',
@@ -4551,7 +4550,7 @@ const TokenControllerMod = (() => {
         'Valitse yksi tai kaksi tokenia, jotka on kohdistettu ruutujen keskelle.',
       calibrateFailed: 'Valittuja tokeneita ei voitu käyttää ruudukon kalibrointiin.',
       unknownCommand: 'Tuntematon komento "{command}".',
-      gmOnly: 'Vain GM voi käyttää TokenControlleria.',
+      gmOnly: 'Vain pelinjohtaja voi käyttää TokenControlleria.',
       internal: 'Jotain meni pieleen. Yksityiskohdat ovat API-konsolissa.',
     },
     hints: {
@@ -4631,8 +4630,8 @@ const TokenControllerMod = (() => {
       },
       combatDetection: {
         tracker: 'Vuoroseuranta',
-        manual: 'GM-kytkin',
-        both: 'Vuoroseuranta tai GM-kytkin',
+        manual: 'Pelinjohtajan kytkin',
+        both: 'Vuoroseuranta tai pelinjohtajan kytkin',
       },
       combatBehaviour: {
         pause: 'Tauko',
@@ -4760,7 +4759,7 @@ const TokenControllerMod = (() => {
     settings: {
       showReadyMessage: {
         label: 'Näytä valmis-viesti latauksessa',
-        desc: 'Kuiskaa GM:lle lyhyt kortti, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun API-hiekkalaatikko käynnistyy.',
+        desc: 'Kuiskaa pelinjohtajalle lyhyt kortti, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun API-hiekkalaatikko käynnistyy.',
       },
       interval: {
         label: 'Intervalli',
@@ -4875,7 +4874,7 @@ const TokenControllerMod = (() => {
       calibrate:
         'Kohdista ruudukko ruutujen keskelle kohdistettujen tokenien avulla tai poista kalibrointi.',
       status: 'Näytä, mitä Mod tekee ja miten se näkee tämän sivun.',
-      journal: 'Rakenna Ohje- ja Command Deck -monisteet uudelleen.',
+      journal: 'Rakenna Ohje- ja Komentopaneeli-monisteet uudelleen.',
       help: 'Näytä tämä luettelo.',
       footer:
         'Täydelliset ohjeet ovat monisteessa "{help}"; painikkeet ovat monisteessa "{deck}". {legacy} toimivat edelleen version 4 komennoilla.',
@@ -4917,7 +4916,7 @@ const TokenControllerMod = (() => {
       quickStart: {
         heading: 'Pika-aloitus',
         steps: [
-          'Avaa Command Deck -moniste tai kirjoita !tokencontroller avataksesi valikon.',
+          'Avaa Komentopaneeli-moniste tai kirjoita !tokencontroller avataksesi valikon.',
           'Napsauta Esimerkit lisätäksesi valmiita reittejä tai Vaihekoodi kirjoittaaksesi oman (esimerkiksi U2R2D2L2).',
           'Valitse yksi tai useampi token ja napsauta reitin vieressä Aloita.',
           'Valitse token ja napsauta Pysäytä pysäyttääksesi sen tai Palauta lähettääksesi sen takaisin lähtöpaikkaansa.',
@@ -4942,7 +4941,7 @@ const TokenControllerMod = (() => {
         face: 'Käänny katsomaan suuntaan liikkumatta (vaatii asetuksen "Käännä tokeneita").',
         wait: 'Odota yksi askel tai annettu määrä askelia.',
         stealth:
-          'Siirrä token token-kerroksen ja GM-kerroksen välillä, jolloin se katoaa ja ilmestyy uudelleen.',
+          'Siirrä token token-kerroksen ja pelinjohtajan kerroksen välillä, jolloin se katoaa ja ilmestyy uudelleen.',
       },
       routeOptions: {
         heading: 'Reittivaihtoehdot',
@@ -4992,8 +4991,8 @@ const TokenControllerMod = (() => {
       commands: {
         heading: 'Komennot',
         intro:
-          'Vain GM:t voivat käyttää näitä komentoja. Reitteihin voi viitata nimellä tai valikkopainikkeiden #id:llä. Laita välilyöntejä sisältävät nimet "lainausmerkkeihin", kun komento ottaa kaksi nimeä.',
-        mods: 'Myös muut Modit voivat lähettää näitä komentoja, esimerkiksi ScriptCardsista. Ne eivät voi valita tokeneita, joten ne nimeävät tokenit --ids-valitsimella, jota seuraavat puolipisteillä erotetut token-ID:t: !tc stop --ids ID1;ID2. Vastaukset menevät GM:lle.',
+          'Vain pelinjohtajat voivat käyttää näitä komentoja. Reitteihin voi viitata nimellä tai valikkopainikkeiden #id:llä. Laita välilyöntejä sisältävät nimet "lainausmerkkeihin", kun komento ottaa kaksi nimeä.',
+        mods: 'Myös muut Modit voivat lähettää näitä komentoja, esimerkiksi ScriptCardsista. Ne eivät voi valita tokeneita, joten ne nimeävät tokenit --ids-valitsimella, jota seuraavat puolipisteillä erotetut token-ID:t: !tc stop --ids ID1;ID2. Vastaukset menevät pelinjohtajalle.',
         colCommand: 'Komento',
         colDesc: 'Mitä se tekee',
       },
@@ -5013,7 +5012,7 @@ const TokenControllerMod = (() => {
           '!tc- ja !token-control-komennot ja T-Cntrl_-makrot jatkavat toimintaansa. Taulukko näyttää uudet komennot.',
           'Versio 4 lähetti koko valikon jokaisen toiminnon jälkeen; versio 5 lähettää sen sijaan lyhyen vastauksen.',
           'Pixels Per Unit -asetus on poissa: solun koko tulee jokaiselta sivulta. HTML Builder -ohjelmaa ei enää tarvita.',
-          'Vanha Usage Guide -moniste, jonka jokainen pelaaja näki, on korvattu tällä monisteella, jonka vain GM näkee.',
+          'Vanha Usage Guide -moniste, jonka jokainen pelaaja näki, on korvattu tällä monisteella, jonka vain pelinjohtaja näkee.',
         ],
         colV4: 'Versio 4',
         colV5: 'Versio 5',
@@ -5072,9 +5071,10 @@ const TokenControllerMod = (() => {
       migrated:
         'Mise à niveau depuis la version 4. Itinéraires conservés : {routes}. Jetons en patrouille conservés : {patrols}. Vos anciennes macros et commandes !tc fonctionnent toujours.',
       removedGuide:
-        "L'ancien document « TokenController Usage Guide », que les joueurs pouvaient voir, a été remplacé par le document d'aide réservé au GM.",
+        "L'ancien document « TokenController Usage Guide », que les joueurs pouvaient voir, a été remplacé par le document d'aide réservé au MJ.",
       pruned: "Patrouilles oubliées car leurs jetons n'existent plus : {count}.",
-      readyHint: 'Tapez !tokencontroller pour ouvrir le menu, ou ouvrez le document Command Deck.',
+      readyHint:
+        'Tapez !tokencontroller pour ouvrir le menu, ou ouvrez le document Panneau de commandes.',
       combatStarted: {
         pause: "Le combat a commencé : les patrouilles sont en pause jusqu'à la fin du combat.",
         step: "Le combat a commencé : les patrouilles avancent d'une étape à chaque tour.",
@@ -5244,8 +5244,8 @@ const TokenControllerMod = (() => {
       },
       combatDetection: {
         tracker: 'Suivi des tours',
-        manual: 'Interrupteur GM',
-        both: 'Suivi des tours ou interrupteur GM',
+        manual: 'Interrupteur MJ',
+        both: 'Suivi des tours ou interrupteur MJ',
       },
       combatBehaviour: {
         pause: 'Pause',
@@ -5374,7 +5374,7 @@ const TokenControllerMod = (() => {
     settings: {
       showReadyMessage: {
         label: 'Afficher le message « prêt » au chargement',
-        desc: "Chuchote au GM une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
+        desc: "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
       },
       interval: {
         label: 'Intervalle',
@@ -5490,7 +5490,7 @@ const TokenControllerMod = (() => {
       calibrate:
         'Alignez la grille sur des jetons placés au centre des cellules, ou supprimez le calibrage.',
       status: 'Affichez ce que fait le Mod et comment il perçoit cette page.',
-      journal: "Recréez les documents d'aide et Command Deck.",
+      journal: "Recréez les documents d'aide et du Panneau de commandes.",
       help: 'Montrez cette liste.',
       footer:
         'Les instructions complètes se trouvent dans le document « {help} » ; les boutons sont dans « {deck} ». {legacy} fonctionnent toujours avec les commandes de la version 4.',
@@ -5532,7 +5532,7 @@ const TokenControllerMod = (() => {
       quickStart: {
         heading: 'Démarrage rapide',
         steps: [
-          'Ouvrez le document Command Deck ou tapez !tokencontroller pour le menu.',
+          'Ouvrez le document Panneau de commandes ou tapez !tokencontroller pour le menu.',
           "Cliquez sur Exemples pour ajouter des itinéraires prêts à l'emploi ou sur Code d'étape pour saisir le vôtre (par exemple U2R2D2L2).",
           "Sélectionnez un ou plusieurs jetons et cliquez sur Démarrer à côté d'un itinéraire.",
           "Sélectionnez un jeton et cliquez sur Arrêter pour l'arrêter, ou sur Réinitialiser pour le renvoyer à son point de départ.",
@@ -5557,7 +5557,7 @@ const TokenControllerMod = (() => {
         face: 'Se tourner vers une direction sans bouger (nécessite « Tourner les jetons »).',
         wait: "Attendre une étape, ou le nombre d'étapes indiqué.",
         stealth:
-          "Faire passer le jeton du calque des jetons au calque GM et inversement, pour qu'il disparaisse et réapparaisse.",
+          "Faire passer le jeton du calque des jetons au calque MJ et inversement, pour qu'il disparaisse et réapparaisse.",
       },
       routeOptions: {
         heading: "Options d'itinéraire",
@@ -5606,8 +5606,8 @@ const TokenControllerMod = (() => {
       commands: {
         heading: 'Commandes',
         intro:
-          'Seuls les GM peuvent utiliser ces commandes. Les itinéraires peuvent être désignés par leur nom, ou par leur #id depuis les boutons du menu. Mettez les noms contenant des espaces entre "guillemets" lorsqu\'une commande attend deux noms.',
-        mods: "D'autres Mods peuvent aussi envoyer ces commandes, par exemple depuis ScriptCards. Comme ils ne peuvent pas sélectionner de jetons, ils les désignent avec --ids suivi des ID de jetons séparés par des points-virgules : !tc stop --ids ID1;ID2. Les réponses vont au GM.",
+          'Seuls les MJ peuvent utiliser ces commandes. Les itinéraires peuvent être désignés par leur nom, ou par leur #id depuis les boutons du menu. Mettez les noms contenant des espaces entre "guillemets" lorsqu\'une commande attend deux noms.',
+        mods: "D'autres Mods peuvent aussi envoyer ces commandes, par exemple depuis ScriptCards. Comme ils ne peuvent pas sélectionner de jetons, ils les désignent avec --ids suivi des ID de jetons séparés par des points-virgules : !tc stop --ids ID1;ID2. Les réponses vont au MJ.",
         colCommand: 'Commande',
         colDesc: 'Ce que ça fait',
       },
@@ -5627,7 +5627,7 @@ const TokenControllerMod = (() => {
           'Les commandes !tc et !token-control et les macros T-Cntrl_ continuent de fonctionner. Le tableau montre les nouvelles commandes.',
           "La version 4 envoyait l'intégralité du menu après chaque action ; la version 5 envoie une courte réponse à la place.",
           "Le paramètre Pixels par unité a disparu : la taille des cellules provient de chaque page. HTML Builder n'est plus nécessaire.",
-          "L'ancien document Usage Guide, que tous les joueurs pouvaient voir, est remplacé par ce document réservé au GM.",
+          "L'ancien document Usage Guide, que tous les joueurs pouvaient voir, est remplacé par ce document réservé au MJ.",
         ],
         colV4: 'Version 4',
         colV5: 'Version 5',
@@ -5688,7 +5688,7 @@ const TokenControllerMod = (() => {
       migrated:
         'Von Version 4 aktualisiert. Übernommene Routen: {routes}. Übernommene patrouillierende Token: {patrols}. Ihre alten Makros und !tc-Befehle funktionieren weiterhin.',
       removedGuide:
-        'Das alte Handout „TokenController Usage Guide“, das die Spieler sehen konnten, wurde durch das Hilfe-Handout ersetzt, das nur der GM sieht.',
+        'Das alte Handout „TokenController Usage Guide“, das die Spieler sehen konnten, wurde durch das Hilfe-Handout ersetzt, das nur die SL sieht.',
       pruned: 'Vergessene Patrouillen, deren Token nicht mehr existieren: {count}.',
       readyHint:
         'Geben Sie !tokencontroller ein, um das Menü zu öffnen, oder öffnen Sie das Handout „Command Deck“.',
@@ -5784,7 +5784,7 @@ const TokenControllerMod = (() => {
       calibrateFailed:
         'Die ausgewählten Token konnten nicht zur Kalibrierung des Rasters verwendet werden.',
       unknownCommand: 'Unbekannter Befehl „{command}“.',
-      gmOnly: 'Nur der GM kann TokenController verwenden.',
+      gmOnly: 'Nur die SL kann TokenController verwenden.',
       internal: 'Etwas ist schiefgelaufen. Details stehen in der API-Konsole.',
     },
     hints: {
@@ -5869,8 +5869,8 @@ const TokenControllerMod = (() => {
       },
       combatDetection: {
         tracker: 'Turn-Tracker',
-        manual: 'GM-Schalter',
-        both: 'Turn-Tracker oder GM-Schalter',
+        manual: 'SL-Schalter',
+        both: 'Turn-Tracker oder SL-Schalter',
       },
       combatBehaviour: {
         pause: 'Pause',
@@ -5999,7 +5999,7 @@ const TokenControllerMod = (() => {
     settings: {
       showReadyMessage: {
         label: 'Bereit-Meldung beim Laden zeigen',
-        desc: 'Flüstert dem GM bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen „Menü“, „Hilfe“ und „Einstellungen“.',
+        desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen „Menü“, „Hilfe“ und „Einstellungen“.',
       },
       interval: {
         label: 'Intervall',
@@ -6183,7 +6183,7 @@ const TokenControllerMod = (() => {
         face: 'In eine Richtung drehen, ohne sich zu bewegen (erfordert „Token drehen“).',
         wait: 'Einen Schritt oder die angegebene Anzahl von Schritten warten.',
         stealth:
-          'Den Token zwischen der Token-Ebene und der GM-Ebene wechseln lassen, sodass er verschwindet und wieder auftaucht.',
+          'Den Token zwischen der Token-Ebene und der SL-Ebene wechseln lassen, sodass er verschwindet und wieder auftaucht.',
       },
       routeOptions: {
         heading: 'Routenoptionen',
@@ -6233,7 +6233,7 @@ const TokenControllerMod = (() => {
         heading: 'Befehle',
         intro:
           'Nur GMs können diese Befehle verwenden. Routen können mit ihrem Namen oder mit ihrer #id aus den Menüschaltflächen angegeben werden. Setzen Sie Namen mit Leerzeichen in "Anführungszeichen", wenn ein Befehl zwei Namen erwartet.',
-        mods: 'Auch andere Mods können diese Befehle senden, zum Beispiel aus ScriptCards. Da sie keine Token auswählen können, geben sie sie mit --ids an, gefolgt von Token-IDs, getrennt durch Semikolons: !tc stop --ids ID1;ID2. Antworten gehen an den GM.',
+        mods: 'Auch andere Mods können diese Befehle senden, zum Beispiel aus ScriptCards. Da sie keine Token auswählen können, geben sie sie mit --ids an, gefolgt von Token-IDs, getrennt durch Semikolons: !tc stop --ids ID1;ID2. Antworten gehen an die SL.',
         colCommand: 'Befehl',
         colDesc: 'Was es bewirkt',
       },
@@ -6253,7 +6253,7 @@ const TokenControllerMod = (() => {
           'Die Befehle !tc und !token-control sowie die T-Cntrl_-Makros funktionieren weiterhin. Die Tabelle zeigt die neuen Befehle.',
           'Version 4 sendete nach jeder Aktion das gesamte Menü; Version 5 sendet stattdessen eine kurze Antwort.',
           'Die Einstellung „Pixel pro Einheit“ entfällt: Die Zellgröße kommt von jeder Seite. HTML Builder wird nicht mehr benötigt.',
-          'Das alte Handout „Usage Guide“, das jeder Spieler sehen konnte, wird durch dieses Handout ersetzt, das nur der GM sieht.',
+          'Das alte Handout „Usage Guide“, das jeder Spieler sehen konnte, wird durch dieses Handout ersetzt, das nur die SL sieht.',
         ],
         colV4: 'Version 4',
         colV5: 'Version 5',
@@ -6285,7 +6285,7 @@ const TokenControllerMod = (() => {
       footer: 'Schaltflächen für jede Aktion finden Sie im Handout „{deck}“.',
     },
     deck: {
-      subtitle: 'Kommandozentrale',
+      subtitle: 'Command Deck',
       patrolsDesc: 'Starten, stoppen und pausieren Sie Patrouillen. Wählen Sie zuerst Token aus.',
       createDesc:
         'Erstellen Sie Routen anhand eines Schrittcodes, einer Zeichnung oder durch Aufzeichnen eines Tokens.',
@@ -6302,7 +6302,7 @@ const TokenControllerMod = (() => {
       help: 'Εντολές TokenController',
       export: 'Εξαγωγή διαδρομής',
       routes: 'Διαδρομές',
-      tokens: 'Ελεγχόμενα διακριτικά',
+      tokens: 'Ελεγχόμενα πιόνια',
       status: 'Κατάσταση TokenController',
     },
     ready: {
@@ -6311,21 +6311,21 @@ const TokenControllerMod = (() => {
     },
     messages: {
       migrated:
-        'Αναβαθμίστηκε από την έκδοση 4. Διαδρομές που διατηρήθηκαν: {routes}. Διακριτικά σε περιπολία που διατηρήθηκαν: {patrols}. Οι παλιές σας μακροεντολές και οι εντολές !tc εξακολουθούν να λειτουργούν.',
+        'Αναβαθμίστηκε από την έκδοση 4. Διαδρομές που διατηρήθηκαν: {routes}. Πιόνια σε περιπολία που διατηρήθηκαν: {patrols}. Οι παλιές σας μακροεντολές και οι εντολές !tc εξακολουθούν να λειτουργούν.',
       removedGuide:
         'Το παλιό φυλλάδιο "TokenController Usage Guide", το οποίο μπορούσαν να δουν οι παίκτες, αντικαταστάθηκε από το φυλλάδιο Βοήθειας μόνο για GM.',
-      pruned: 'Περιπολίες που διαγράφηκαν επειδή τα διακριτικά τους δεν υπάρχουν πλέον: {count}.',
-      readyHint: 'Πληκτρολογήστε !tokencontroller για το μενού ή ανοίξτε το φυλλάδιο Command Deck.',
+      pruned: 'Περιπολίες που διαγράφηκαν επειδή τα πιόνια τους δεν υπάρχουν πλέον: {count}.',
+      readyHint:
+        'Πληκτρολογήστε !tokencontroller για το μενού ή ανοίξτε το φυλλάδιο του Πίνακα εντολών.',
       combatStarted: {
         pause: 'Η μάχη ξεκίνησε: οι περιπολίες σταματούν μέχρι να τελειώσει.',
         step: 'Η μάχη ξεκίνησε: οι περιπολίες κινούνται ένα βήμα σε κάθε γύρο.',
       },
       combatEnded: 'Ο αγώνας τελείωσε: οι περιπολίες συνεχίζονται.',
       routeAdded: 'Προστέθηκε η διαδρομή "{name}" ({mode}).',
-      routeUpdated:
-        'Η διαδρομή "{name}" ενημερώθηκε. Τα διακριτικά της συνεχίζουν με τη νέα διαδρομή.',
-      confirmRemove: 'Αφαίρεση της διαδρομής "{name}"; Διακριτικά της που θα σταματήσουν: {count}.',
-      routeRemoved: 'Η διαδρομή "{name}" αφαιρέθηκε. Διακριτικά που σταμάτησαν: {count}.',
+      routeUpdated: 'Η διαδρομή "{name}" ενημερώθηκε. Τα πιόνια της συνεχίζουν με τη νέα διαδρομή.',
+      confirmRemove: 'Αφαίρεση της διαδρομής "{name}"; Πιόνια της που θα σταματήσουν: {count}.',
+      routeRemoved: 'Η διαδρομή "{name}" αφαιρέθηκε. Πιόνια που σταμάτησαν: {count}.',
       routeRenamed: 'Η διαδρομή "{from}" μετονομάστηκε σε "{to}".',
       examplesAdded: 'Παραδείγματα διαδρομών που προστέθηκαν: {count}.',
       exportHint:
@@ -6333,14 +6333,14 @@ const TokenControllerMod = (() => {
       imported:
         'Εισήχθησαν {added} διαδρομές· παραλείφθηκαν {skipped} (το όνομα χρησιμοποιείται ήδη ή δεν είναι έγκυρο).',
       started: 'Το {tokens} ξεκίνησε στις "{name}".',
-      stopped: 'Τα διακριτικά σταμάτησαν: {count}.',
-      reset: 'Διακριτικά που επέστρεψαν στο σημείο εκκίνησής τους: {count}.',
+      stopped: 'Τα πιόνια σταμάτησαν: {count}.',
+      reset: 'Πιόνια που επέστρεψαν στο σημείο εκκίνησής τους: {count}.',
       locked: 'Κλειδωμένο: {tokens} ({mode}).',
       unlocked: 'Ξεκλείδωτο: {tokens}.',
       leaderSet:
         'Ο {token} είναι ο αρχηγός. Επιλέξτε τους ακόλουθους και κάντε κλικ στο «Ακολούθησε».',
       following: 'Νέοι ακόλουθοι του {leader} ({mode}): {tokens}.',
-      unfollowed: 'Τα διακριτικά που δεν ακολουθούν πλέον: {count}.',
+      unfollowed: 'Τα πιόνια που δεν ακολουθούν πλέον: {count}.',
       noRecordings: 'Δεν καταγράφεται τίποτα.',
       recordingCancelled: 'Η εγγραφή "{name}" ακυρώθηκε.',
       languages: 'Υποστηριζόμενες γλώσσες: {list}',
@@ -6356,7 +6356,7 @@ const TokenControllerMod = (() => {
       markerReset: 'Επέστρεψαν στο σημείο εκκίνησής τους λόγω δείκτη διακοπής: {tokens}.',
     },
     errors: {
-      noTokens: 'Δεν επιλέχθηκαν διακριτικά.',
+      noTokens: 'Δεν επιλέχθηκαν πιόνια.',
       noRouteName: 'Δεν δόθηκε όνομα διαδρομής.',
       routeNotFound: 'Δεν υπάρχει διαδρομή που να ονομάζεται "{name}".',
       routeExists: 'Υπάρχει ήδη μια διαδρομή που ονομάζεται "{name}".',
@@ -6373,7 +6373,7 @@ const TokenControllerMod = (() => {
       drawingEmpty: 'Το επιλεγμένο σχέδιο έχει πολύ λίγα σημεία για να ακολουθηθεί.',
       usageRoute: 'Δώστε μια διαδρομή, μια επιλογή και μια αξία.',
       unknownRouteOption: 'Δεν υπάρχει επιλογή διαδρομής με το όνομα "{option}".',
-      selectOneToken: 'Επιλέξτε ακριβώς ένα διακριτικό.',
+      selectOneToken: 'Επιλέξτε ακριβώς ένα πιόνι.',
       badRouteValue: 'Το "{value}" δεν είναι έγκυρη τιμή για {option}.',
       usageRename: 'Δώστε μια διαδρομή και το νέο της όνομα.',
       usageCopy: 'Δώστε μια διαδρομή και ένα όνομα για το αντίγραφο.',
@@ -6386,33 +6386,33 @@ const TokenControllerMod = (() => {
         'Επιλέξτε ακριβώς ένα κλειστό σχέδιο (πολύγωνο, ορθογώνιο, έλλειψη ή κλειστό σχήμα ελεύθερου χεριού).',
       areaTooSmall:
         'Το επιλεγμένο σχέδιο χρειάζεται τουλάχιστον τρεις γωνίες για να δημιουργήσει μια περιοχή.',
-      idsNotFound: 'Κανένα διακριτικό δεν έχει αυτά τα αναγνωριστικά: {ids}.',
+      idsNotFound: 'Κανένα πιόνι δεν έχει αυτά τα αναγνωριστικά: {ids}.',
       routeOnOtherPage:
         '{tokens}: δεν μπορούν να ξεκινήσουν, γιατί η διαδρομή "{name}" σχεδιάστηκε σε άλλη σελίδα.',
       startOnOtherPage:
         '{tokens}: δεν μπορούν να ξεκινήσουν, γιατί η σταθερή εκκίνηση της διαδρομής "{name}" βρίσκεται σε άλλη σελίδα.',
       routeFull:
-        '{tokens}: δεν μπορούν να ξεκινήσουν, γιατί η διαδρομή "{name}" έχει ήδη {max} διακριτικά.',
+        '{tokens}: δεν μπορούν να ξεκινήσουν, γιατί η διαδρομή "{name}" έχει ήδη {max} πιόνια.',
       noPage: 'Δεν ήταν δυνατή η εύρεση της σελίδας.',
       emptyTrack:
         '{tokens}: δεν μπορούν να ξεκινήσουν, γιατί η διαδρομή "{name}" δεν έχει κινήσεις.',
-      leaderNotFound: 'Δεν βρέθηκε κανένα διακριτικό με το όνομα "{name}" σε αυτήν τη σελίδα.',
+      leaderNotFound: 'Δεν βρέθηκε κανένα πιόνι με το όνομα "{name}" σε αυτήν τη σελίδα.',
       noLeader: 'Δεν υπάρχει ακόμη αρχηγός.',
-      followLoop: '{tokens}: δεν μπορούν να ακολουθήσουν ένα διακριτικό που τα ακολουθεί.',
+      followLoop: '{tokens}: δεν μπορούν να ακολουθήσουν ένα πιόνι που τα ακολουθεί.',
       alreadyRecording: 'Το {token} καταγράφεται ήδη.',
-      recordingTokenGone: 'Το διακριτικό για την εγγραφή "{name}" δεν υπάρχει πλέον.',
+      recordingTokenGone: 'Το πιόνι για την εγγραφή "{name}" δεν υπάρχει πλέον.',
       recordingEmpty: 'Δεν έχει καταγραφεί τίποτα ακόμα.',
       unknownSetting: 'Δεν υπάρχει ρύθμιση με το όνομα "{key}".',
       badSettingValue: 'Το "{value}" δεν είναι έγκυρη τιμή για {key}.',
-      calibrateNeedsTokens: 'Επιλέξτε ένα ή δύο διακριτικά προσκολλημένα στο κέντρο κελιών.',
+      calibrateNeedsTokens: 'Επιλέξτε ένα ή δύο πιόνια προσκολλημένα στο κέντρο κελιών.',
       calibrateFailed:
-        'Τα επιλεγμένα διακριτικά δεν μπορούσαν να χρησιμοποιηθούν για τη βαθμονόμηση του πλέγματος.',
+        'Τα επιλεγμένα πιόνια δεν μπορούσαν να χρησιμοποιηθούν για τη βαθμονόμηση του πλέγματος.',
       unknownCommand: 'Άγνωστη εντολή "{command}".',
       gmOnly: 'Μόνο ο GM μπορεί να χρησιμοποιήσει το TokenController.',
       internal: 'Κάτι πήγε στραβά. Οι λεπτομέρειες βρίσκονται στην κονσόλα API.',
     },
     hints: {
-      noTokens: 'Επιλέξτε πρώτα τα διακριτικά στον χάρτη.',
+      noTokens: 'Επιλέξτε πρώτα τα πιόνια στον χάρτη.',
       noRouteName: 'Για παράδειγμα: !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: 'Πληκτρολογήστε !tokencontroller list για να δείτε όλες τις διαδρομές.',
       code: {
@@ -6427,35 +6427,34 @@ const TokenControllerMod = (() => {
       routeOnOtherPage:
         'Οι σχεδιασμένες διαδρομές λειτουργούν μόνο στη σελίδα στην οποία σχεδιάστηκαν.',
       startOnOtherPage:
-        'Διαγράψτε τη σταθερή εκκίνηση ή μετακινήστε πρώτα το διακριτικό σε αυτήν τη σελίδα.',
+        'Διαγράψτε τη σταθερή εκκίνηση ή μετακινήστε πρώτα το πιόνι σε αυτήν τη σελίδα.',
       noLeader:
         'Επιλέξτε τον αρχηγό και κάντε κλικ στο «Αρχηγός» ή δώστε το όνομά του: !tokencontroller follow Όνομα',
       leaderNotFound:
-        'Χρησιμοποιήστε το όνομα του διακριτικού ακριβώς όπως φαίνεται στον χάρτη ή το αναγνωριστικό του.',
+        'Χρησιμοποιήστε το όνομα του πιονιού ακριβώς όπως φαίνεται στον χάρτη ή το αναγνωριστικό του.',
       badJson: 'Επικολλήστε ακριβώς το κείμενο από το !tokencontroller export (ή v4 exportpaths).',
       unknownSetting: 'Πληκτρολογήστε !tokencontroller set για να δείτε όλες τις ρυθμίσεις.',
       calibrateNeedsTokens:
-        'Ένα διακριτικό ευθυγραμμίζει το πλέγμα· δύο διακριτικά σε γειτονικά κελιά μιας σειράς καθορίζουν επιπλέον και το μέγεθος του κελιού.',
+        'Ένα πιόνι ευθυγραμμίζει το πλέγμα· δύο πιόνια σε γειτονικά κελιά μιας σειράς καθορίζουν επιπλέον και το μέγεθος του κελιού.',
       calibrateFailed:
-        'Βεβαιωθείτε ότι τα διακριτικά βρίσκονται σε γειτονικά κελιά της ίδιας σειράς (στήλη στις σελίδες Hex (H)).',
+        'Βεβαιωθείτε ότι τα πιόνια βρίσκονται σε γειτονικά κελιά της ίδιας σειράς (στήλη στις σελίδες Hex (H)).',
       unknownCommand: 'Πληκτρολογήστε !tokencontroller help για τη λίστα των εντολών.',
-      tokenLocked: 'Ξεκλειδώστε πρώτα το διακριτικό.',
+      tokenLocked: 'Ξεκλειδώστε πρώτα το πιόνι.',
       tokenMarked: 'Αφαιρέστε το δείκτη ή αλλάξτε τη ρύθμιση «Δείκτες διακοπής».',
       outsideArea:
-        'Μετακινήστε πρώτα τα διακριτικά μέσα στην περιοχή ή ενεργοποιήστε την «Τυχαία εκκίνηση» για τη διαδρομή.',
+        'Μετακινήστε πρώτα τα πιόνια μέσα στην περιοχή ή ενεργοποιήστε την «Τυχαία εκκίνηση» για τη διαδρομή.',
       selectOneArea:
         'Σχεδιάστε την περιοχή με ένα εργαλείο σχεδίασης, επιλέξτε την (αν το κλικ δεν πιάνει ένα λεπτό περίγραμμα, σύρετε ένα πλαίσιο γύρω του) και δοκιμάστε ξανά.',
-      idsNotFound: 'Δώστε αναγνωριστικά διακριτικών μετά το --ids, διαχωρισμένα με ερωτηματικά.',
+      idsNotFound: 'Δώστε αναγνωριστικά πιονιών μετά το --ids, διαχωρισμένα με ερωτηματικά.',
     },
     warnings: {
-      idsNotFound:
-        'Κανένα διακριτικό δεν έχει αυτά τα αναγνωριστικά, επομένως παραλείφθηκαν: {ids}.',
+      idsNotFound: 'Κανένα πιόνι δεν έχει αυτά τα αναγνωριστικά, επομένως παραλείφθηκαν: {ids}.',
       offPage:
         'Μέρος της διαδρομής βγαίνει έξω από τη σελίδα (βήματα: {count}). Αυτά τα βήματα παραλείπονται.',
       combatTrackerOnly:
         'Η «Ανίχνευση Μάχης» έχει οριστεί στην παρακολούθηση γύρων, επομένως αυτός ο διακόπτης δεν έχει κανένα αποτέλεσμα μέχρι να τον αλλάξετε.',
       unitPx:
-        'Η έκδοση 5 διαβάζει το μέγεθος κελιού από κάθε σελίδα, επομένως η παλιά ρύθμιση Pixels Per Unit δεν χρησιμοποιείται πλέον. Εάν τα διακριτικά δεν ευθυγραμμίζονται, χρησιμοποιήστε !tokencontroller calibrate.',
+        'Η έκδοση 5 διαβάζει το μέγεθος κελιού από κάθε σελίδα, επομένως η παλιά ρύθμιση Pixels Per Unit δεν χρησιμοποιείται πλέον. Εάν τα πιόνια δεν ευθυγραμμίζονται, χρησιμοποιήστε !tokencontroller calibrate.',
     },
     values: {
       on: 'Ενεργό',
@@ -6522,8 +6521,8 @@ const TokenControllerMod = (() => {
         turn: 'Αναστροφή στους τοίχους',
       },
       wallCheck: {
-        centre: 'Κέντρο του διακριτικού',
-        width: 'Ολόκληρο το διακριτικό',
+        centre: 'Κέντρο του πιονιού',
+        width: 'Ολόκληρο το πιόνι',
       },
       oneWayWalls: {
         block: 'Αποκλεισμός',
@@ -6535,7 +6534,7 @@ const TokenControllerMod = (() => {
       },
     },
     menu: {
-      statusRunning: 'Διακριτικά σε περιπολία: {patrols}. Διαδρομές: {routes}.',
+      statusRunning: 'Πιόνια σε περιπολία: {patrols}. Διαδρομές: {routes}.',
       statusPaused: 'Όλες οι περιπολίες είναι σε παύση.',
       statusCombat: {
         pause: 'Σε μάχη: οι περιπολίες διακόπτονται.',
@@ -6545,7 +6544,7 @@ const TokenControllerMod = (() => {
       noRoutes:
         'Δεν υπάρχουν ακόμη διαδρομές. Προσθέστε, σχεδιάστε ή καταγράψτε μία, ή προσθέστε τα παραδείγματα.',
       create: 'Νέα Διαδρομή',
-      selected: 'Επιλεγμένα διακριτικά',
+      selected: 'Επιλεγμένα πιόνια',
       tools: 'Εργαλεία',
       recordings: 'Εγγραφές',
       patrols: 'Περιπολίες',
@@ -6596,7 +6595,7 @@ const TokenControllerMod = (() => {
       name: 'Όνομα διαδρομής',
       code: 'Κωδικός βήματος',
       interval: 'Χιλιοστά του δευτερολέπτου ανά βήμα (0 = προεπιλογή)',
-      maxTokens: 'Μέγιστος αριθμός διακριτικών ταυτόχρονα (0 = χωρίς όριο)',
+      maxTokens: 'Μέγιστος αριθμός πιονιών ταυτόχρονα (0 = χωρίς όριο)',
       newName: 'Νέο όνομα',
       route: 'Όνομα διαδρομής',
     },
@@ -6607,16 +6606,16 @@ const TokenControllerMod = (() => {
       path: 'Μονοπάτι',
       mode: 'Λειτουργία',
       interval: 'Διάστημα',
-      maxTokens: 'Μέγιστα διακριτικά',
+      maxTokens: 'Μέγιστα πιόνια',
       randomStart: 'Τυχαία εκκίνηση',
       walls: 'Τοίχοι',
       start: 'Σταθερή εκκίνηση',
-      tokens: 'Διακριτικά',
+      tokens: 'Πιόνια',
     },
     record: {
       title: 'Εγγραφή "{name}"',
       intro:
-        'Εγγραφή του {token} (κινήσεις μέχρι στιγμής: {count}). Κάντε κλικ στα βέλη ή σύρετε το διακριτικό στον χάρτη· κάθε κίνηση καταγράφεται.',
+        'Εγγραφή του {token} (κινήσεις μέχρι στιγμής: {count}). Κάντε κλικ στα βέλη ή σύρετε το πιόνι στον χάρτη· κάθε κίνηση καταγράφεται.',
     },
     settings: {
       showReadyMessage: {
@@ -6632,8 +6631,8 @@ const TokenControllerMod = (() => {
         desc: 'cell: ένα κελί ανά βήμα· segment: ολόκληρο το βήμα (για παράδειγμα U3) με τη μία, όπως στην έκδοση 4.',
       },
       facing: {
-        label: 'Στροφή διακριτικών',
-        desc: 'Στρέφει τα διακριτικά προς την κατεύθυνση όπου κινούνται: off (χωρίς στροφή) ή η κατεύθυνση που κοιτάζει η εικόνα του διακριτικού: up (πάνω), down (κάτω), left (αριστερά) ή right (δεξιά).',
+        label: 'Στροφή πιονιών',
+        desc: 'Στρέφει τα πιόνια προς την κατεύθυνση όπου κινούνται: off (χωρίς στροφή) ή η κατεύθυνση που κοιτάζει η εικόνα του πιονιού: up (πάνω), down (κάτω), left (αριστερά) ή right (δεξιά).',
       },
       combatDetection: {
         label: 'Ανίχνευση Μάχης',
@@ -6645,11 +6644,11 @@ const TokenControllerMod = (() => {
       },
       lockMode: {
         label: 'Λειτουργία κλειδώματος',
-        desc: 'Πώς το «Κλείδωμα» κρατά ένα διακριτικό: native (το ίδιο το κλείδωμα θέσης του Roll20, ώστε κανείς να μην μπορεί να το σύρει), revert (οι κινήσεις αναιρούνται) ή freeze (σταματά να περιπολεί και να ακολουθεί, αλλά μπορεί ακόμη να συρθεί).',
+        desc: 'Πώς το «Κλείδωμα» κρατά ένα πιόνι: native (το ίδιο το κλείδωμα θέσης του Roll20, ώστε κανείς να μην μπορεί να το σύρει), revert (οι κινήσεις αναιρούνται) ή freeze (σταματά να περιπολεί και να ακολουθεί, αλλά μπορεί ακόμη να συρθεί).',
       },
       lockMarker: {
         label: 'Δείκτης κλειδώματος',
-        desc: 'Ο δείκτης κατάστασης που εμφανίζεται στα κλειδωμένα διακριτικά ή none (κανένας). Οι παίκτες βλέπουν τους δείκτες.',
+        desc: 'Ο δείκτης κατάστασης που εμφανίζεται στα κλειδωμένα πιόνια ή none (κανένας). Οι παίκτες βλέπουν τους δείκτες.',
       },
       followMode: {
         label: 'Λειτουργία ακολούθησης',
@@ -6657,15 +6656,15 @@ const TokenControllerMod = (() => {
       },
       manualMove: {
         label: 'Σύρσιμο περιπολίας',
-        desc: 'Όταν σύρετε ένα διακριτικό σε περιπολία: continue (η διαδρομή συνεχίζεται από εκεί που το αφήσατε) ή stop (η περιπολία τελειώνει).',
+        desc: 'Όταν σύρετε ένα πιόνι σε περιπολία: continue (η διαδρομή συνεχίζεται από εκεί που το αφήσατε) ή stop (η περιπολία τελειώνει).',
       },
       stopMarkers: {
         label: 'Δείκτες διακοπής',
-        desc: 'Δείκτες κατάστασης που βγάζουν ένα διακριτικό από τη διαδρομή του και σταματούν την ακολούθηση, χωρισμένοι με ερωτηματικό (για παράδειγμα dead;red), ή none (κανένας). Σταματούν επίσης οι ακόλουθοι ενός αρχηγού που έχει έναν από αυτούς τους δείκτες.',
+        desc: 'Δείκτες κατάστασης που βγάζουν ένα πιόνι από τη διαδρομή του και σταματούν την ακολούθηση, χωρισμένοι με ερωτηματικό (για παράδειγμα dead;red), ή none (κανένας). Σταματούν επίσης οι ακόλουθοι ενός αρχηγού που έχει έναν από αυτούς τους δείκτες.',
       },
       markerAction: {
         label: 'Ενέργεια δείκτη διακοπής',
-        desc: 'Τι κάνει ένα διακριτικό περιπολίας όταν λαμβάνει δείκτη διακοπής: stop (μένει εκεί που είναι) ή reset (επιστρέφει στο σημείο που ξεκίνησε).',
+        desc: 'Τι κάνει ένα πιόνι περιπολίας όταν λαμβάνει δείκτη διακοπής: stop (μένει εκεί που είναι) ή reset (επιστρέφει στο σημείο που ξεκίνησε).',
       },
       wallMode: {
         label: 'Τοίχοι',
@@ -6673,19 +6672,19 @@ const TokenControllerMod = (() => {
       },
       wallCheck: {
         label: 'Έλεγχος τοίχου',
-        desc: 'centre: μόνο το κέντρο του διακριτικού πρέπει να μην ακουμπά τοίχους. width: ολόκληρο το διακριτικό, οπότε ένα μεγάλο διακριτικό δεν χωράει από ένα στενό άνοιγμα.',
+        desc: 'centre: μόνο το κέντρο του πιονιού πρέπει να μην ακουμπά τοίχους. width: ολόκληρο το πιόνι, οπότε ένα μεγάλο πιόνι δεν χωράει από ένα στενό άνοιγμα.',
       },
       oneWayWalls: {
         label: 'Μονόδρομοι τοίχοι',
-        desc: 'Αν οι μονόδρομοι τοίχοι σταματούν τα διακριτικά (block) ή όχι (pass).',
+        desc: 'Αν οι μονόδρομοι τοίχοι σταματούν τα πιόνια (block) ή όχι (pass).',
       },
       transparentWalls: {
         label: 'Διαφανείς τοίχοι',
-        desc: 'Αν οι διαφανείς τοίχοι, που αφήνουν το φως να περνά, σταματούν τα διακριτικά (block) ή όχι (pass).',
+        desc: 'Αν οι διαφανείς τοίχοι, που αφήνουν το φως να περνά, σταματούν τα πιόνια (block) ή όχι (pass).',
       },
       buttonStep: {
         label: 'Κελιά ανά κλικ',
-        desc: 'Πόσο μακριά μετακινούν τα βέλη εγγραφής ένα διακριτικό.',
+        desc: 'Πόσο μακριά μετακινούν τα βέλη εγγραφής ένα πιόνι.',
       },
       language: {
         label: 'Γλώσσα',
@@ -6694,9 +6693,9 @@ const TokenControllerMod = (() => {
     },
     status: {
       routes: 'Διαδρομές',
-      patrols: 'Διακριτικά σε περιπολία',
-      followers: 'Διακριτικά που ακολουθούν',
-      locked: 'Κλειδωμένα διακριτικά',
+      patrols: 'Πιόνια σε περιπολία',
+      followers: 'Πιόνια που ακολουθούν',
+      locked: 'Κλειδωμένα πιόνια',
       recordings: 'Εγγραφές',
       paused: 'Σε παύση',
       combat: 'Μάχη',
@@ -6707,38 +6706,37 @@ const TokenControllerMod = (() => {
     },
     help: {
       menu: 'Εμφάνιση του μενού.',
-      start: 'Τοποθετήστε τα επιλεγμένα διακριτικά σε μια διαδρομή.',
-      stop: 'Σταματήστε τα επιλεγμένα διακριτικά (περιπολία και ακολούθηση), όλα τα διακριτικά μιας διαδρομής ή all (όλα).',
-      reset: 'Επιστρέψτε τα διακριτικά στο σημείο εκκίνησής τους και σταματήστε τα.',
+      start: 'Τοποθετήστε τα επιλεγμένα πιόνια σε μια διαδρομή.',
+      stop: 'Σταματήστε τα επιλεγμένα πιόνια (περιπολία και ακολούθηση), όλα τα πιόνια μιας διαδρομής ή all (όλα).',
+      reset: 'Επιστρέψτε τα πιόνια στο σημείο εκκίνησής τους και σταματήστε τα.',
       pause: 'Παύση ή συνέχιση κάθε περιπολίας.',
-      lock: 'Κρατήστε τα επιλεγμένα διακριτικά στη θέση τους ή αφήστε τα.',
-      leader: 'Ορίστε το επιλεγμένο διακριτικό ως αρχηγό που θα ακολουθούν οι άλλοι.',
+      lock: 'Κρατήστε τα επιλεγμένα πιόνια στη θέση τους ή αφήστε τα.',
+      leader: 'Ορίστε το επιλεγμένο πιόνι ως αρχηγό που θα ακολουθούν οι άλλοι.',
       follow:
-        'Κάντε τα επιλεγμένα διακριτικά να ακολουθούν τον αρχηγό ή ένα διακριτικό που δίνετε με το όνομά του.',
-      unfollow: 'Σταματήστε τα επιλεγμένα διακριτικά που ακολουθούν.',
+        'Κάντε τα επιλεγμένα πιόνια να ακολουθούν τον αρχηγό ή ένα πιόνι που δίνετε με το όνομά του.',
+      unfollow: 'Σταματήστε τα επιλεγμένα πιόνια που ακολουθούν.',
       add: 'Δημιουργήστε μια διαδρομή από έναν κωδικό βήματος, όπως το U2R2D2L2.',
       edit: 'Αλλάξτε τον κωδικό βήματος μιας διαδρομής.',
       draw: 'Δημιουργήστε μια διαδρομή που ακολουθεί το επιλεγμένο σχέδιο σε αυτήν τη σελίδα.',
       bounce:
-        'Δημιουργήστε μια διαδρομή στην οποία τα διακριτικά περιπλανώνται μέσα στο επιλεγμένο κλειστό σχέδιο, αναπηδώντας από τις άκρες του.',
-      record:
-        'Καταγράψτε μια διαδρομή μετακινώντας το επιλεγμένο διακριτικό με κουμπιά ή σύροντάς το.',
+        'Δημιουργήστε μια διαδρομή στην οποία τα πιόνια περιπλανώνται μέσα στο επιλεγμένο κλειστό σχέδιο, αναπηδώντας από τις άκρες του.',
+      record: 'Καταγράψτε μια διαδρομή μετακινώντας το επιλεγμένο πιόνι με κουμπιά ή σύροντάς το.',
       route: 'Αλλάξτε μια επιλογή διαδρομής: mode, interval, max, random, walls ή start.',
       show: 'Εμφάνιση των λεπτομερειών και των κουμπιών μιας διαδρομής.',
       rename: 'Μετονομάστε μια διαδρομή.',
       copy: 'Αντιγράψτε μια διαδρομή με νέο όνομα.',
       remove: 'Κατάργηση διαδρομής (ρωτά πρώτα).',
-      ids: 'Ενεργήστε στα διακριτικά με αυτά τα αναγνωριστικά αντί για τα επιλεγμένα, ώστε άλλα Mod, όπως το ScriptCards, να μπορούν να ελέγχουν διακριτικά. Το remove --ids βγάζει τα διακριτικά από τις διαδρομές τους· δεν αφαιρεί ποτέ διαδρομή.',
-      list: 'Εμφανίστε τη λίστα των διαδρομών ή των διακριτικών που ελέγχονται.',
+      ids: 'Ενεργήστε στα πιόνια με αυτά τα αναγνωριστικά αντί για τα επιλεγμένα, ώστε άλλα Mod, όπως το ScriptCards, να μπορούν να ελέγχουν πιόνια. Το remove --ids βγάζει τα πιόνια από τις διαδρομές τους· δεν αφαιρεί ποτέ διαδρομή.',
+      list: 'Εμφανίστε τη λίστα των διαδρομών ή των πιονιών που ελέγχονται.',
       examples: 'Προσθέστε τα παραδείγματα διαδρομών.',
       export: 'Εμφανίστε τις διαδρομές ως κείμενο για αντιγραφή σε άλλο παιχνίδι.',
       import: 'Προσθήκη διαδρομών από κείμενο εξαγωγής.',
       combat: 'Ενεργοποιήστε ή απενεργοποιήστε τη μάχη με το χέρι.',
       set: 'Αλλάξτε μια ρύθμιση ή εμφανίστε όλες τις ρυθμίσεις.',
       calibrate:
-        'Ευθυγραμμίστε το πλέγμα με διακριτικά προσκολλημένα στο κέντρο κελιών ή καταργήστε τη βαθμονόμηση.',
+        'Ευθυγραμμίστε το πλέγμα με πιόνια προσκολλημένα στο κέντρο κελιών ή καταργήστε τη βαθμονόμηση.',
       status: 'Δείτε τι κάνει το Mod και πώς αντιλαμβάνεται αυτήν τη σελίδα.',
-      journal: 'Αναδημιουργήστε τα φυλλάδια Βοήθειας και Command Deck.',
+      journal: 'Αναδημιουργήστε τα φυλλάδια Βοήθειας και Πίνακα εντολών.',
       help: 'Εμφάνιση αυτής της λίστας.',
       footer:
         'Πλήρεις οδηγίες υπάρχουν στο φυλλάδιο "{help}"· τα κουμπιά βρίσκονται στο "{deck}". Τα {legacy} λειτουργούν ακόμη με τις εντολές της έκδοσης 4.',
@@ -6775,25 +6773,25 @@ const TokenControllerMod = (() => {
       subtitle: 'Περιπολίες, ακόλουθοι και κλειδώματα για παιχνίδια Jumpgate και Legacy',
       overview: {
         heading: 'Επισκόπηση',
-        body: 'Το TokenController μετακινεί διακριτικά για εσάς. Δώστε σε έναν φρουρό μια διαδρομή περιπολίας, βάλτε μια άμαξα να ακολουθεί τον αμαξά της ή κλειδώστε ένα άγαλμα στη θέση του. Μια διαδρομή μπορεί να πληκτρολογηθεί ως κωδικός βήματος, να αποτυπωθεί από ένα σχέδιο στον χάρτη ή να καταγραφεί μετακινώντας ένα διακριτικό. Οι διαδρομές λειτουργούν σε σελίδες με τετράγωνο, εξαγωνικό, ισομετρικό ή διμετρικό πλέγμα, αλλά και χωρίς πλέγμα.',
+        body: 'Το TokenController μετακινεί πιόνια για εσάς. Δώστε σε έναν φρουρό μια διαδρομή περιπολίας, βάλτε μια άμαξα να ακολουθεί τον αμαξά της ή κλειδώστε ένα άγαλμα στη θέση του. Μια διαδρομή μπορεί να πληκτρολογηθεί ως κωδικός βήματος, να αποτυπωθεί από ένα σχέδιο στον χάρτη ή να καταγραφεί μετακινώντας ένα πιόνι. Οι διαδρομές λειτουργούν σε σελίδες με τετράγωνο, εξαγωνικό, ισομετρικό ή διμετρικό πλέγμα, αλλά και χωρίς πλέγμα.',
       },
       quickStart: {
         heading: 'Γρήγορη εκκίνηση',
         steps: [
-          'Ανοίξτε το φυλλάδιο Command Deck ή πληκτρολογήστε !tokencontroller για το μενού.',
+          'Ανοίξτε το φυλλάδιο του Πίνακα εντολών ή πληκτρολογήστε !tokencontroller για το μενού.',
           'Κάντε κλικ στο «Παραδείγματα» για να προσθέσετε μερικές έτοιμες διαδρομές ή στο «Κωδικός βήματος» για να πληκτρολογήσετε τη δική σας (για παράδειγμα U2R2D2L2).',
-          'Επιλέξτε ένα ή περισσότερα διακριτικά και κάντε κλικ στο «Έναρξη» δίπλα σε μια διαδρομή.',
-          'Επιλέξτε ένα διακριτικό και κάντε κλικ στο «Στοπ» για να το σταματήσετε ή στο «Επαναφορά» για να το στείλετε πίσω στο σημείο που ξεκίνησε.',
+          'Επιλέξτε ένα ή περισσότερα πιόνια και κάντε κλικ στο «Έναρξη» δίπλα σε μια διαδρομή.',
+          'Επιλέξτε ένα πιόνι και κάντε κλικ στο «Στοπ» για να το σταματήσετε ή στο «Επαναφορά» για να το στείλετε πίσω στο σημείο που ξεκίνησε.',
         ],
       },
       routes: {
         heading: 'Δημιουργία Διαδρομών',
         points: [
           'Κωδικός βήματος: πληκτρολογήστε κινήσεις όπως U2R2D2L2. Οι κωδικοί δεν συνδέονται με ένα μέρος στο χάρτη, επομένως η ίδια διαδρομή λειτουργεί οπουδήποτε.',
-          'Από το σχέδιο: σχεδιάστε μια γραμμή, πολύγωνο, σχήμα ελεύθερου χεριού, ορθογώνιο ή έλλειψη με τα εργαλεία σχεδίασης, επιλέξτε το και κάντε κλικ στο «Από το σχέδιο». Τα διακριτικά κινούνται κατά μήκος του, μόνο σε αυτήν τη σελίδα. Μπορείτε να διαγράψετε το σχέδιο μετά.',
-          'Εγγραφή: επιλέξτε ένα διακριτικό και κάντε κλικ στο «Εγγραφή». Μετακινήστε το με τα κουμπιά-βέλη ή σύρετέ το στον χάρτη (τα ενδιάμεσα σημεία του Roll20 τηρούνται) και μετά κάντε κλικ στο «Αποθήκευση». Σε τετράγωνα πλέγματα η εγγραφή γίνεται κωδικός βήματος που μπορείτε να επεξεργαστείτε.',
+          'Από το σχέδιο: σχεδιάστε μια γραμμή, πολύγωνο, σχήμα ελεύθερου χεριού, ορθογώνιο ή έλλειψη με τα εργαλεία σχεδίασης, επιλέξτε το και κάντε κλικ στο «Από το σχέδιο». Τα πιόνια κινούνται κατά μήκος του, μόνο σε αυτήν τη σελίδα. Μπορείτε να διαγράψετε το σχέδιο μετά.',
+          'Εγγραφή: επιλέξτε ένα πιόνι και κάντε κλικ στο «Εγγραφή». Μετακινήστε το με τα κουμπιά-βέλη ή σύρετέ το στον χάρτη (τα ενδιάμεσα σημεία του Roll20 τηρούνται) και μετά κάντε κλικ στο «Αποθήκευση». Σε τετράγωνα πλέγματα η εγγραφή γίνεται κωδικός βήματος που μπορείτε να επεξεργαστείτε.',
           'Οι κυκλικές διαδρομές ξεκινούν ξανά από την αρχή· οι διαδρομές μπρος-πίσω γυρίζουν από τον δρόμο που ήρθαν· οι διαδρομές μίας φοράς σταματούν στο τέλος. Οι νέες διαδρομές που τελειώνουν εκεί που ξεκινούν γίνονται κυκλικές· οι υπόλοιπες πηγαίνουν μπρος-πίσω.',
-          'Περιοχή αναπήδησης: σχεδιάστε ένα κλειστό σχήμα γύρω από την περιοχή, επιλέξτε το και κάντε κλικ στο «Περιοχή αναπήδησης». Τα διακριτικά που ξεκινούν σε αυτήν κινούνται σε ευθείες γραμμές και αναπηδούν στα όριά της (και στους τοίχους, εκτός αν η διαδρομή τους αγνοεί), αλλάζοντας λίγο κατεύθυνση τυχαία κάθε φορά. Η «Τυχαία εκκίνηση» τοποθετεί κάθε διακριτικό σε ένα τυχαίο κελί της περιοχής.',
+          'Περιοχή αναπήδησης: σχεδιάστε ένα κλειστό σχήμα γύρω από την περιοχή, επιλέξτε το και κάντε κλικ στο «Περιοχή αναπήδησης». Τα πιόνια που ξεκινούν σε αυτήν κινούνται σε ευθείες γραμμές και αναπηδούν στα όριά της (και στους τοίχους, εκτός αν η διαδρομή τους αγνοεί), αλλάζοντας λίγο κατεύθυνση τυχαία κάθε φορά. Η «Τυχαία εκκίνηση» τοποθετεί κάθε πιόνι σε ένα τυχαίο κελί της περιοχής.',
         ],
       },
       codes: {
@@ -6802,10 +6800,10 @@ const TokenControllerMod = (() => {
         move: 'Μετακίνηση πάνω, κάτω, αριστερά ή δεξιά, ένα κελί.',
         diagonal: 'Μετακινηθείτε διαγώνια.',
         distance: 'Ένας αριθμός μετά από μια κατεύθυνση μετακινεί τόσα κελιά.',
-        face: 'Στροφή προς μια κατεύθυνση χωρίς κίνηση (χρειάζεται τη ρύθμιση «Στροφή διακριτικών»).',
+        face: 'Στροφή προς μια κατεύθυνση χωρίς κίνηση (χρειάζεται τη ρύθμιση «Στροφή πιονιών»).',
         wait: 'Αναμονή για ένα βήμα ή για όσα βήματα δοθούν.',
         stealth:
-          'Μετακίνηση του διακριτικού μεταξύ του επιπέδου διακριτικών και του επιπέδου GM, ώστε να εξαφανίζεται και να εμφανίζεται ξανά.',
+          'Μετακίνηση του πιονιού μεταξύ του επιπέδου πιονιών και του επιπέδου GM, ώστε να εξαφανίζεται και να εμφανίζεται ξανά.',
       },
       routeOptions: {
         heading: 'Επιλογές διαδρομής',
@@ -6814,25 +6812,25 @@ const TokenControllerMod = (() => {
         mode: 'loop (βρόχος), pingpong (πηγαινοέρχομαι) ή once (μια φορά).',
         interval:
           'Χιλιοστά του δευτερολέπτου ανά βήμα για αυτήν τη διαδρομή ή 0 για το γενικό διάστημα.',
-        max: 'Ο μέγιστος αριθμός διακριτικών που μπορούν να βρίσκονται ταυτόχρονα στη διαδρομή ή 0 για κανένα όριο.',
-        random: 'on: κάθε διακριτικό ξεκινά από ένα τυχαίο σημείο κατά μήκος της διαδρομής.',
+        max: 'Ο μέγιστος αριθμός πιονιών που μπορούν να βρίσκονται ταυτόχρονα στη διαδρομή ή 0 για κανένα όριο.',
+        random: 'on: κάθε πιόνι ξεκινά από ένα τυχαίο σημείο κατά μήκος της διαδρομής.',
         walls:
           'ignore (περνούν μέσα από τοίχους), hold (περιμένουν σε τοίχους και κλειστές πόρτες), turn (κάνουν αναστροφή) ή default (ισχύει η ρύθμιση «Τοίχοι»).',
         start:
-          'set: τα διακριτικά μεταπηδούν στη θέση του επιλεγμένου διακριτικού όταν ξεκινούν. clear: ξεκινούν από εκεί που στέκονται.',
+          'set: τα πιόνια μεταπηδούν στη θέση του επιλεγμένου πιονιού όταν ξεκινούν. clear: ξεκινούν από εκεί που στέκονται.',
       },
       tokens: {
-        heading: 'Έλεγχος διακριτικών',
+        heading: 'Έλεγχος πιονιών',
         points: [
-          'Ένα διακριτικό βρίσκεται σε μία διαδρομή τη φορά. Η εκκίνηση σε άλλη διαδρομή αντικαθιστά την πρώτη.',
-          'Το «Στοπ» αφήνει τα διακριτικά εκεί που είναι. Το «Επαναφορά» τα γυρίζει εκεί που ήταν πριν ξεκινήσουν, στο αρχικό τους επίπεδο.',
-          'Το «Κλείδωμα» κρατά ένα διακριτικό στη θέση του. Τα κλειδωμένα διακριτικά δεν περιπολούν ούτε ακολουθούν μέχρι να ξεκλειδωθούν.',
-          'Ακολούθηση: επιλέξτε τον αρχηγό και κάντε κλικ στο «Αρχηγός», μετά επιλέξτε τους ακόλουθους και κάντε κλικ στο «Ακολούθησε». Μπορείτε επίσης να πληκτρολογήσετε το όνομα του αρχηγού: !tokencontroller follow Αρχηγός Γκόμπλιν. Οι ακόλουθοι ακολουθούν διακριτικά που περιπολούν, διακριτικά που σύρετε και διακριτικά που μετακινεί το TokenMod.',
+          'Ένα πιόνι βρίσκεται σε μία διαδρομή τη φορά. Η εκκίνηση σε άλλη διαδρομή αντικαθιστά την πρώτη.',
+          'Το «Στοπ» αφήνει τα πιόνια εκεί που είναι. Το «Επαναφορά» τα γυρίζει εκεί που ήταν πριν ξεκινήσουν, στο αρχικό τους επίπεδο.',
+          'Το «Κλείδωμα» κρατά ένα πιόνι στη θέση του. Τα κλειδωμένα πιόνια δεν περιπολούν ούτε ακολουθούν μέχρι να ξεκλειδωθούν.',
+          'Ακολούθηση: επιλέξτε τον αρχηγό και κάντε κλικ στο «Αρχηγός», μετά επιλέξτε τους ακόλουθους και κάντε κλικ στο «Ακολούθησε». Μπορείτε επίσης να πληκτρολογήσετε το όνομα του αρχηγού: !tokencontroller follow Αρχηγός Γκόμπλιν. Οι ακόλουθοι ακολουθούν πιόνια που περιπολούν, πιόνια που σύρετε και πιόνια που μετακινεί το TokenMod.',
           'Οι ακόλουθοι μπορούν να ακολουθήσουν άλλους ακόλουθους, φτιάχνοντας μια αλυσίδα ή μια στήλη.',
-          'Στη λειτουργία «Σε μία γραμμή», κάθε ακόλουθος μένει αρκετά πίσω ώστε να μην ακουμπά το διακριτικό μπροστά του, με βάση τη μεγαλύτερη πλευρά του καθενός, ώστε άμαξες και οχήματα μεγαλύτερα από ένα τετράγωνο να μην επικαλύπτονται.',
-          'Όταν σύρετε ένα διακριτικό σε περιπολία, η περιπολία συνεχίζει από εκεί που το αφήνετε, εκτός αν η ρύθμιση «Σύρσιμο περιπολίας» έχει οριστεί σε «Διακοπή περιπολίας».',
+          'Στη λειτουργία «Σε μία γραμμή», κάθε ακόλουθος μένει αρκετά πίσω ώστε να μην ακουμπά το πιόνι μπροστά του, με βάση τη μεγαλύτερη πλευρά του καθενός, ώστε άμαξες και οχήματα μεγαλύτερα από ένα τετράγωνο να μην επικαλύπτονται.',
+          'Όταν σύρετε ένα πιόνι σε περιπολία, η περιπολία συνεχίζει από εκεί που το αφήνετε, εκτός αν η ρύθμιση «Σύρσιμο περιπολίας» έχει οριστεί σε «Διακοπή περιπολίας».',
           'Τοίχοι: με τη ρύθμιση «Τοίχοι» ενεργή, οι περιπολίες και οι ακόλουθοι δεν περνούν μέσα από τοίχους δυναμικού φωτισμού ή κλειστές πόρτες και παράθυρα· οι ανοιχτές πόρτες και τα ανοιχτά παράθυρα τους αφήνουν να περάσουν. Δώστε σε μια διαδρομή τη δική της επιλογή walls (για παράδειγμα ignore για ένα φάντασμα).',
-          'Δείκτες διακοπής: ένα διακριτικό που παίρνει έναν από αυτούς τους δείκτες κατάστασης (για παράδειγμα dead) φεύγει από τη διαδρομή του και σταματά να ακολουθεί, και σταματούν και όσοι ακολουθούν έναν αρχηγό που παίρνει έναν τέτοιο δείκτη. Ρυθμίστε τους με το !tokencontroller set stopMarkers dead;red. Αυτό λειτουργεί και όταν τον δείκτη τον προσθέτει άλλο Mod.',
+          'Δείκτες διακοπής: ένα πιόνι που παίρνει έναν από αυτούς τους δείκτες κατάστασης (για παράδειγμα dead) φεύγει από τη διαδρομή του και σταματά να ακολουθεί, και σταματούν και όσοι ακολουθούν έναν αρχηγό που παίρνει έναν τέτοιο δείκτη. Ρυθμίστε τους με το !tokencontroller set stopMarkers dead;red. Αυτό λειτουργεί και όταν τον δείκτη τον προσθέτει άλλο Mod.',
         ],
       },
       grids: {
@@ -6841,7 +6839,7 @@ const TokenControllerMod = (() => {
           'Το μέγεθος του κελιού και ο τύπος πλέγματος διαβάζονται από κάθε σελίδα, επομένως διαφορετικές σελίδες μπορούν να χρησιμοποιούν διαφορετικά πλέγματα.',
           'Το U και το D σημαίνουν πάντα πάνω και κάτω στην οθόνη. Σε εξαγωνικά πλέγματα, οι κινήσεις χωρίς αντίστοιχο γειτονικό κελί γίνονται ζιγκ-ζαγκ· σε ισομετρικά και διμετρικά πλέγματα, οι διαγώνιες κινήσεις διασχίζουν έναν ρόμβο.',
           'Σε σελίδες με απενεργοποιημένη προσκόλληση, οι κινήσεις γίνονται σε βήματα των 70 pixel χωρίς ευθυγράμμιση σε πλέγμα.',
-          'Αν τα διακριτικά ξεφεύγουν από το πλέγμα, προσκολλήστε ένα διακριτικό στο κέντρο ενός κελιού, επιλέξτε το και κάντε κλικ στο «Βαθμονόμηση». Επιλέξτε δύο διακριτικά σε γειτονικά κελιά μιας σειράς για να καθορίσετε και το μέγεθος του κελιού.',
+          'Αν τα πιόνια ξεφεύγουν από το πλέγμα, προσκολλήστε ένα πιόνι στο κέντρο ενός κελιού, επιλέξτε το και κάντε κλικ στο «Βαθμονόμηση». Επιλέξτε δύο πιόνια σε γειτονικά κελιά μιας σειράς για να καθορίσετε και το μέγεθος του κελιού.',
         ],
       },
       combat: {
@@ -6856,7 +6854,7 @@ const TokenControllerMod = (() => {
         heading: 'Εντολές',
         intro:
           'Μόνο οι GM μπορούν να χρησιμοποιούν αυτές τις εντολές. Μια διαδρομή δηλώνεται με το όνομά της ή με το #id της από τα κουμπιά του μενού. Βάλτε σε "εισαγωγικά" τα ονόματα με κενά όταν μια εντολή δέχεται δύο ονόματα.',
-        mods: 'Άλλα Mod μπορούν επίσης να στέλνουν αυτές τις εντολές, για παράδειγμα από το ScriptCards. Δεν μπορούν να επιλέξουν διακριτικά, οπότε τα δηλώνουν με --ids ακολουθούμενο από αναγνωριστικά διακριτικών χωρισμένα με ερωτηματικό: !tc stop --ids ID1;ID2. Οι απαντήσεις πηγαίνουν στον GM.',
+        mods: 'Άλλα Mod μπορούν επίσης να στέλνουν αυτές τις εντολές, για παράδειγμα από το ScriptCards. Δεν μπορούν να επιλέξουν πιόνια, οπότε τα δηλώνουν με --ids ακολουθούμενο από αναγνωριστικά πιονιών χωρισμένα με ερωτηματικό: !tc stop --ids ID1;ID2. Οι απαντήσεις πηγαίνουν στον GM.',
         colCommand: 'Εντολή',
         colDesc: 'Τι κάνει',
       },
@@ -6871,7 +6869,7 @@ const TokenControllerMod = (() => {
       upgrading: {
         heading: 'Αναβάθμιση από την έκδοση 4',
         points: [
-          'Διατηρούνται τα μονοπάτια, τα διακριτικά σε περιπολία, τα κλειδώματα, οι ακόλουθοι και τα ημιτελή προσχέδια. Τα προσχέδια γίνονται διαδρομές με κατάληξη "(draft)".',
+          'Διατηρούνται τα μονοπάτια, τα πιόνια σε περιπολία, τα κλειδώματα, οι ακόλουθοι και τα ημιτελή προσχέδια. Τα προσχέδια γίνονται διαδρομές με κατάληξη "(draft)".',
           'Οι ρυθμίσεις της έκδοσης 4 διατηρούνται: διάστημα, δευτερεύοντα βήματα, περιστροφή, περιπολία μάχης και μονάδες ανά κλικ.',
           'Οι εντολές !tc και !token-control και οι μακροεντολές T-Cntrl_ συνεχίζουν να λειτουργούν. Ο πίνακας δείχνει τις νέες εντολές.',
           'Η έκδοση 4 έστελνε ολόκληρο το μενού μετά από κάθε ενέργεια. Η έκδοση 5 στέλνει μια σύντομη απάντηση.',
@@ -6884,8 +6882,8 @@ const TokenControllerMod = (() => {
       troubleshooting: {
         heading: 'Αντιμετώπιση προβλημάτων',
         points: [
-          'Τα διακριτικά δεν μετακινούνται: ελέγξτε την «Κατάσταση». Οι περιπολίες περιμένουν όταν είναι σε παύση, όταν είναι κλειδωμένες και στη μάχη όταν η «Συμπεριφορά μάχης» είναι «Παύση».',
-          'Τα διακριτικά μετακινούνται σε λάθος απόσταση: το μέγεθος πλέγματος ή η προσκόλληση της σελίδας μπορεί να έχει αλλάξει· δοκιμάστε τη «Βαθμονόμηση».',
+          'Τα πιόνια δεν μετακινούνται: ελέγξτε την «Κατάσταση». Οι περιπολίες περιμένουν όταν είναι σε παύση, όταν είναι κλειδωμένες και στη μάχη όταν η «Συμπεριφορά μάχης» είναι «Παύση».',
+          'Τα πιόνια μετακινούνται σε λάθος απόσταση: το μέγεθος πλέγματος ή η προσκόλληση της σελίδας μπορεί να έχει αλλάξει· δοκιμάστε τη «Βαθμονόμηση».',
           'Μια σχεδιασμένη διαδρομή δεν θα ξεκινήσει: οι διαδρομές που έχουν σχεδιαστεί λειτουργούν μόνο στη σελίδα στην οποία σχεδιάστηκαν.',
           'Οι ακόλουθοι δεν μετακινούνται όταν ένα άλλο Mod μετακινεί τον αρχηγό: μόνο το TokenMod αναφέρει τις κινήσεις του. Άλλα Mod μπορούν να καλέσουν το TokenController.ObserveTokenChange.',
           'Αναφέρετε προβλήματα στο φόρουμ Roll20 με τυχόν μηνύματα από την κονσόλα API.',
@@ -6910,10 +6908,10 @@ const TokenControllerMod = (() => {
     deck: {
       subtitle: 'Πίνακας εντολών',
       patrolsDesc:
-        'Ξεκινήστε, σταματήστε και θέστε σε παύση τις περιπολίες. Επιλέξτε πρώτα διακριτικά.',
+        'Ξεκινήστε, σταματήστε και θέστε σε παύση τις περιπολίες. Επιλέξτε πρώτα πιόνια.',
       createDesc:
-        'Δημιουργήστε διαδρομές από κωδικό βήματος, από σχέδιο ή με εγγραφή ενός διακριτικού.',
-      selectedDesc: 'Κλειδώστε τα διακριτικά ή κάντε τα να ακολουθούν έναν αρχηγό.',
+        'Δημιουργήστε διαδρομές από κωδικό βήματος, από σχέδιο ή με εγγραφή ενός πιονιού.',
+      selectedDesc: 'Κλειδώστε τα πιόνια ή κάντε τα να ακολουθούν έναν αρχηγό.',
       toolsDesc: 'Μάχη, ρυθμίσεις και εργαλεία πλέγματος.',
       footer: 'Πλήρεις οδηγίες βρίσκονται στο φυλλάδιο "{help}".',
     },
@@ -6937,9 +6935,9 @@ const TokenControllerMod = (() => {
       migrated:
         'שודרג מגרסה 4. מסלולים שנשמרו: {routes}. אסימוני סיור שנשמרו: {patrols}. פקודות המאקרו הישנות שלך ופקודות !tc עדיין פועלות.',
       removedGuide:
-        'דף המידע הישן "TokenController Usage Guide", שהשחקנים יכלו לראות, הוחלף בדף העזרה שרק ה-GM רואה.',
+        'דף המידע הישן "TokenController Usage Guide", שהשחקנים יכלו לראות, הוחלף בדף העזרה שרק המנחה רואה.',
       pruned: 'סיורים שנמחקו כי האסימונים שלהם כבר לא קיימים: {count}.',
-      readyHint: 'הקלד !tokencontroller כדי לפתוח את התפריט, או פתח את דף המידע Command Deck.',
+      readyHint: 'הקלד !tokencontroller כדי לפתוח את התפריט, או פתח את דף המידע של לוח הפקודות.',
       combatStarted: {
         pause: 'הקרב התחיל: הסיורים מושהים עד שיסתיים.',
         step: 'הקרב התחיל: הסיורים זזים צעד אחד בכל תור.',
@@ -7020,7 +7018,7 @@ const TokenControllerMod = (() => {
       calibrateNeedsTokens: 'בחר אסימון אחד או שניים שהוצמדו למרכזי תאים.',
       calibrateFailed: 'לא ניתן היה להשתמש באסימונים שנבחרו כדי לכייל את הרשת.',
       unknownCommand: 'פקודה לא ידועה "{command}".',
-      gmOnly: 'רק ה-GM יכול להשתמש ב-TokenController.',
+      gmOnly: 'רק המנחה יכול להשתמש ב-TokenController.',
       internal: 'משהו השתבש. הפרטים נמצאים במסוף ה-API.',
     },
     hints: {
@@ -7095,8 +7093,8 @@ const TokenControllerMod = (() => {
       },
       combatDetection: {
         tracker: 'מעקב תורות',
-        manual: 'מתג GM',
-        both: 'מעקב תורות או מתג GM',
+        manual: 'מתג המנחה',
+        both: 'מעקב תורות או מתג המנחה',
       },
       combatBehaviour: {
         pause: 'השהיה',
@@ -7224,7 +7222,7 @@ const TokenControllerMod = (() => {
     settings: {
       showReadyMessage: {
         label: 'הצג את הודעת המוכנות בטעינה',
-        desc: 'שולח ל-GM בלחישה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
+        desc: 'שולח למנחה בלחישה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
       },
       interval: {
         label: 'מרווח',
@@ -7337,7 +7335,7 @@ const TokenControllerMod = (() => {
       set: 'שנה הגדרה או הצג את כל ההגדרות.',
       calibrate: 'יישר את הרשת לפי אסימונים שמוצמדים למרכזי תאים, או הסר את הכיול.',
       status: 'הצג מה ה-Mod עושה ואיך הוא רואה את העמוד הזה.',
-      journal: 'בנה מחדש את דף העזרה ואת דף המידע Command Deck.',
+      journal: 'בנה מחדש את דף העזרה ואת דף המידע של לוח הפקודות.',
       help: 'הצג רשימה זו.',
       footer:
         'ההוראות המלאות נמצאות בדף המידע "{help}"; הכפתורים נמצאים ב-"{deck}". {legacy} עדיין עובדים עם פקודות גרסה 4.',
@@ -7379,7 +7377,7 @@ const TokenControllerMod = (() => {
       quickStart: {
         heading: 'התחלה מהירה',
         steps: [
-          'פתח את דף המידע Command Deck, או הקלד !tokencontroller כדי לפתוח את התפריט.',
+          'פתח את דף המידע של לוח הפקודות, או הקלד !tokencontroller כדי לפתוח את התפריט.',
           'לחץ על "דוגמאות" כדי להוסיף כמה מסלולים מוכנים, או על "קוד שלב" כדי להקליד מסלול משלך (לדוגמה U2R2D2L2).',
           'בחר אסימון אחד או יותר ולחץ על "התחל" ליד מסלול.',
           'בחר אסימון ולחץ על "עצור" כדי לעצור אותו, או על "אפס" כדי להחזיר אותו לנקודת ההתחלה שלו.',
@@ -7403,7 +7401,7 @@ const TokenControllerMod = (() => {
         distance: 'מספר אחרי כיוון קובע בכמה תאים לזוז.',
         face: 'פנייה לכיוון מסוים מבלי לזוז (דורש את ההגדרה "סיבוב אסימונים").',
         wait: 'המתנה של צעד אחד, או של מספר הצעדים שצוין.',
-        stealth: 'העברת האסימון בין שכבת האסימונים לשכבת ה-GM, כך שהוא נעלם ומופיע שוב.',
+        stealth: 'העברת האסימון בין שכבת האסימונים לשכבת המנחה, כך שהוא נעלם ומופיע שוב.',
       },
       routeOptions: {
         heading: 'אפשרויות מסלול',
@@ -7452,8 +7450,8 @@ const TokenControllerMod = (() => {
       commands: {
         heading: 'פקודות',
         intro:
-          'רק ה-GM יכולים להשתמש בפקודות האלה. אפשר להתייחס למסלולים לפי השם שלהם או לפי ה-#id שלהם מכפתורי התפריט. כשפקודה מקבלת שני שמות, שים שמות עם רווחים ב"מרכאות".',
-        mods: 'גם Mods אחרים יכולים לשלוח את הפקודות האלה, למשל מ-ScriptCards. הם לא יכולים לבחור אסימונים, ולכן הם מציינים אותם עם --ids ואחריו מזהי אסימונים מופרדים בנקודה-פסיק: !tc stop --ids ID1;ID2. התשובות נשלחות ל-GM.',
+          'רק המנחה יכול להשתמש בפקודות האלה. אפשר להתייחס למסלולים לפי השם שלהם או לפי ה-#id שלהם מכפתורי התפריט. כשפקודה מקבלת שני שמות, שים שמות עם רווחים ב"מרכאות".',
+        mods: 'גם Mods אחרים יכולים לשלוח את הפקודות האלה, למשל מ-ScriptCards. הם לא יכולים לבחור אסימונים, ולכן הם מציינים אותם עם --ids ואחריו מזהי אסימונים מופרדים בנקודה-פסיק: !tc stop --ids ID1;ID2. התשובות נשלחות למנחה.',
         colCommand: 'פקודה',
         colDesc: 'מה זה עושה',
       },
@@ -7473,7 +7471,7 @@ const TokenControllerMod = (() => {
           'הפקודות !tc ו-!token-control ופקודות המאקרו T-Cntrl_ ממשיכות לעבוד. הטבלה מציגה את הפקודות החדשות.',
           'גרסה 4 שלחה את כל התפריט לאחר כל פעולה; גרסה 5 שולחת תשובה קצרה במקום זאת.',
           'ההגדרה Pixels Per Unit בוטלה: גודל התא נלקח מכל עמוד. אין עוד צורך ב-HTML Builder.',
-          'דף המידע הישן Usage Guide, שכל שחקן יכול היה לראות, הוחלף בדף המידע הזה, שרק ה-GM רואה.',
+          'דף המידע הישן Usage Guide, שכל שחקן יכול היה לראות, הוחלף בדף המידע הזה, שרק המנחה רואה.',
         ],
         colV4: 'גרסה 4',
         colV5: 'גרסה 5',
@@ -7532,10 +7530,10 @@ const TokenControllerMod = (() => {
       migrated:
         'Frissítve a 4-es verzióról. Megtartott útvonalak: {routes}. Megtartott járőröző tokenek: {patrols}. A régi makrók és a !tc parancsok továbbra is működnek.',
       removedGuide:
-        'A régi „TokenController Usage Guide” tájékoztatót, amelyet a játékosok is láthattak, a csak a GM számára látható Súgó tájékoztató váltotta fel.',
+        'A régi „TokenController Usage Guide” segédanyagot, amelyet a játékosok is láthattak, a csak a KM számára látható Súgó segédanyag váltotta fel.',
       pruned: 'Törölt járőrözések, mert a tokenjeik már nem léteznek: {count}.',
       readyHint:
-        'Írja be a !tokencontroller parancsot a menühöz, vagy nyissa meg a Command Deck tájékoztatót.',
+        'Írja be a !tokencontroller parancsot a menühöz, vagy nyissa meg a Parancspult segédanyagot.',
       combatStarted: {
         pause: 'A harc elkezdődött: a járőrözés szünetel, amíg véget nem ér.',
         step: 'A harc elkezdődött: a járőrök minden körben egy lépést tesznek.',
@@ -7570,7 +7568,7 @@ const TokenControllerMod = (() => {
       calibrated: 'A rács kalibrálva ehhez az oldalhoz (cellaméret × {scale}).',
       paused: 'Minden járőr megállt.',
       resumed: 'A járőrözés újraindult.',
-      journalRebuilt: 'Átépített tájékoztatók: {help} és {deck}.',
+      journalRebuilt: 'Átépített segédanyagok: {help} és {deck}.',
       markerStopped: 'Stop jelző állította meg: {tokens}.',
       markerReset: 'Stop jelző miatt visszaküldve a kiindulási helyükre: {tokens}.',
     },
@@ -7624,7 +7622,7 @@ const TokenControllerMod = (() => {
       calibrateNeedsTokens: 'Jelöljön ki egy vagy két, cellaközépre igazított tokent.',
       calibrateFailed: 'A kiválasztott tokenek nem használhatók a rács kalibrálásához.',
       unknownCommand: 'Ismeretlen „{command}” parancs.',
-      gmOnly: 'Csak a GM használhatja a TokenControllert.',
+      gmOnly: 'Csak a KM használhatja a TokenControllert.',
       internal: 'Valami hiba történt. A részletek az API-konzolban láthatók.',
     },
     hints: {
@@ -7707,8 +7705,8 @@ const TokenControllerMod = (() => {
       },
       combatDetection: {
         tracker: 'Körkövető',
-        manual: 'GM kapcsoló',
-        both: 'Körkövető vagy GM kapcsoló',
+        manual: 'KM kapcsoló',
+        both: 'Körkövető vagy KM kapcsoló',
       },
       combatBehaviour: {
         pause: 'Szünet',
@@ -7837,7 +7835,7 @@ const TokenControllerMod = (() => {
     settings: {
       showReadyMessage: {
         label: 'Kész üzenet megjelenítése betöltéskor',
-        desc: 'Az API-homokozó minden indulásakor suttogva küld a GM-nek egy rövid kártyát a Menü, Súgó és Beállítások gombokkal.',
+        desc: 'Az API-homokozó minden indulásakor suttogva küld a KM-nek egy rövid kártyát a Menü, Súgó és Beállítások gombokkal.',
       },
       interval: {
         label: 'Intervallum',
@@ -7905,7 +7903,7 @@ const TokenControllerMod = (() => {
       },
       language: {
         label: 'Nyelv',
-        desc: 'A menük, üzenetek és tájékoztatók nyelve.',
+        desc: 'A menük, üzenetek és segédanyagok nyelve.',
       },
     },
     status: {
@@ -7954,10 +7952,10 @@ const TokenControllerMod = (() => {
       calibrate:
         'Igazítsa be a rácsot cellaközépre igazított tokenek alapján, vagy törölje a kalibrálást.',
       status: 'Mutassa meg, mit csinál a Mod, és hogyan látja ezt az oldalt.',
-      journal: 'Építse újra a Súgó és a Command Deck tájékoztatót.',
+      journal: 'Építse újra a Súgó és a Parancspult segédanyagot.',
       help: 'Mutasd ezt a listát.',
       footer:
-        'A teljes útmutató a(z) „{help}” tájékoztatóban található; a gombok itt: „{deck}”. {legacy} továbbra is működik a 4-es verzió parancsaival.',
+        'A teljes útmutató a(z) „{help}” segédanyagban található; a gombok itt: „{deck}”. {legacy} továbbra is működik a 4-es verzió parancsaival.',
     },
     args: {
       route: 'útvonal',
@@ -7996,7 +7994,7 @@ const TokenControllerMod = (() => {
       quickStart: {
         heading: 'Gyors kezdés',
         steps: [
-          'Nyissa meg a Command Deck tájékoztatót, vagy írja be a !tokencontroller parancsot a menühöz.',
+          'Nyissa meg a Parancspult segédanyagot, vagy írja be a !tokencontroller parancsot a menühöz.',
           'Kattintson a Példák gombra néhány kész útvonal hozzáadásához, vagy a Lépéskód gombra a saját útvonala beírásához (például U2R2D2L2).',
           'Válasszon ki egy vagy több tokent, és kattintson az Indítás gombra az útvonal mellett.',
           'Válasszon ki egy tokent, és kattintson a Leállítás gombra a leállításához, vagy a Visszaállítás gombra, ha vissza szeretné küldeni oda, ahonnan indult.',
@@ -8021,7 +8019,7 @@ const TokenControllerMod = (() => {
         face: 'Fordulás egy irányba mozgás nélkül (a „Tokenek forgatása” beállítás szükséges hozzá).',
         wait: 'Várakozás egy lépésig, vagy a megadott számú lépésig.',
         stealth:
-          'A token áthelyezése a token réteg és a GM réteg között, így eltűnik, majd újra megjelenik.',
+          'A token áthelyezése a token réteg és a KM réteg között, így eltűnik, majd újra megjelenik.',
       },
       routeOptions: {
         heading: 'Útvonal opciók',
@@ -8071,8 +8069,8 @@ const TokenControllerMod = (() => {
       commands: {
         heading: 'Parancsok',
         intro:
-          'Ezeket a parancsokat csak a GM-ek használhatják. Az útvonalakra a nevükkel vagy a menügombokban látható #id-jükkel lehet hivatkozni. Ha egy parancs két nevet kap, a szóközt tartalmazó neveket tegye „idézőjelbe”.',
-        mods: 'Más Modok is küldhetik ezeket a parancsokat, például a ScriptCardsból. Ezek nem tudnak tokeneket kijelölni, ezért a --ids után pontosvesszővel elválasztott tokenazonosítókkal adják meg őket: !tc stop --ids ID1;ID2. A válaszok a GM-hez mennek.',
+          'Ezeket a parancsokat csak a KM-ek használhatják. Az útvonalakra a nevükkel vagy a menügombokban látható #id-jükkel lehet hivatkozni. Ha egy parancs két nevet kap, a szóközt tartalmazó neveket tegye „idézőjelbe”.',
+        mods: 'Más Modok is küldhetik ezeket a parancsokat, például a ScriptCardsból. Ezek nem tudnak tokeneket kijelölni, ezért a --ids után pontosvesszővel elválasztott tokenazonosítókkal adják meg őket: !tc stop --ids ID1;ID2. A válaszok a KM-hez mennek.',
         colCommand: 'Parancs',
         colDesc: 'Mit csinál',
       },
@@ -8092,7 +8090,7 @@ const TokenControllerMod = (() => {
           'A !tc és !token-control parancsok és a T-Cntrl_ makrók továbbra is működnek. A táblázat az új parancsokat mutatja.',
           'A 4-es verzió minden művelet után elküldte a teljes menüt; az 5-ös verzió helyette rövid választ küld.',
           'A Pixels Per Unit beállítás megszűnt: a cellaméret minden oldalról származik. A HTML Builderre már nincs szükség.',
-          'A régi használati útmutatót, amelyet minden játékos láthatott, ez a csak GM-nek szánt tájékoztató váltja fel.',
+          'A régi használati útmutatót, amelyet minden játékos láthatott, ez a csak KM-nek szánt segédanyag váltja fel.',
         ],
         colV4: '4-es verzió',
         colV5: '5-ös verzió',
@@ -8121,7 +8119,7 @@ const TokenControllerMod = (() => {
         maintainer: 'Az 5-ös verzió karbantartója:',
         support: 'Jelentse be a hibákat és ötleteket a Roll20 Mod fórumon vagy a GitHubon.',
       },
-      footer: 'Minden művelet gombja a „{deck}” tájékoztatóban található.',
+      footer: 'Minden művelet gombja a „{deck}” segédanyagban található.',
     },
     deck: {
       subtitle: 'Parancspult',
@@ -8130,7 +8128,7 @@ const TokenControllerMod = (() => {
       createDesc: 'Útvonalakat készíthet lépéskódból, rajzból vagy egy token felvételével.',
       selectedDesc: 'Zárolja a tokeneket, vagy állítsa be, hogy kövessenek egy vezetőt.',
       toolsDesc: 'Harc, beállítások és rácseszközök.',
-      footer: 'A teljes utasítás a „{help}” tájékoztatóban található.',
+      footer: 'A teljes utasítás a „{help}” segédanyagban található.',
     },
   };
 
@@ -8155,7 +8153,7 @@ const TokenControllerMod = (() => {
         'La vecchia dispensa «TokenController Usage Guide», che i giocatori potevano vedere, è stata sostituita dalla dispensa di Aiuto riservata al GM.',
       pruned: 'Pattuglie dimenticate perché i loro token non esistono più: {count}.',
       readyHint:
-        'Digita !tokencontroller per aprire il menu, oppure apri la dispensa Command Deck.',
+        'Digita !tokencontroller per aprire il menu, oppure apri la dispensa del Pannello comandi.',
       combatStarted: {
         pause:
           'Il combattimento è iniziato: le pattuglie restano in pausa fino alla fine del combattimento.',
@@ -8567,7 +8565,7 @@ const TokenControllerMod = (() => {
       calibrate:
         'Allinea la griglia con token agganciati al centro delle celle, o rimuovi la calibrazione.',
       status: 'Mostra cosa sta facendo il Mod e come vede questa pagina.',
-      journal: 'Ricrea le dispense Aiuto e Command Deck.',
+      journal: 'Ricrea le dispense Aiuto e Pannello comandi.',
       help: 'Mostra questo elenco.',
       footer:
         'Le istruzioni complete sono nella dispensa «{help}»; i pulsanti sono in «{deck}». {legacy} funzionano ancora con i comandi della versione 4.',
@@ -8609,7 +8607,7 @@ const TokenControllerMod = (() => {
       quickStart: {
         heading: 'Avvio rapido',
         steps: [
-          'Apri la dispensa Command Deck o digita !tokencontroller per aprire il menu.',
+          'Apri la dispensa del Pannello comandi o digita !tokencontroller per aprire il menu.',
           'Fai clic su Esempi per aggiungere alcuni percorsi già pronti o su Codice passo per digitarne uno tuo (ad esempio U2R2D2L2).',
           'Seleziona uno o più token e fai clic su Avvia accanto a un percorso.',
           'Seleziona un token e fai clic su Ferma per fermarlo, o su Reimposta per riportarlo al punto di partenza.',
@@ -8801,7 +8799,7 @@ const TokenControllerMod = (() => {
       calibrated: 'このページのグリッドを校正しました (セルサイズ × {scale})。',
       paused: 'すべてのパトロールが停止されました。',
       resumed: 'パトロールが再開されました。',
-      journalRebuilt: '再構築された配布資料: {help} および {deck}。',
+      journalRebuilt: '再構築されたハンドアウト: {help} および {deck}。',
       markerStopped: 'ストップマーカーで停止しました: {tokens}。',
       markerReset: 'ストップマーカーにより開始位置に戻されたトークン: {tokens}。',
     },
@@ -9972,9 +9970,9 @@ const TokenControllerMod = (() => {
       migrated:
         'Zaktualizowano z wersji 4. Zachowane trasy: {routes}. Zachowane patrolujące żetony: {patrols}. Twoje stare makra i polecenia !tc nadal działają.',
       removedGuide:
-        'Stara ulotka „TokenController Usage Guide”, widoczna dla graczy, została zastąpiona ulotką Help dostępną tylko dla GM.',
+        'Stary materiał „TokenController Usage Guide”, widoczny dla graczy, został zastąpiony materiałem Help dostępnym tylko dla MG.',
       pruned: 'Zapomniane patrole, których żetony już nie istnieją: {count}.',
-      readyHint: 'Wpisz !tokencontroller, aby otworzyć menu, albo otwórz ulotkę Command Deck.',
+      readyHint: 'Wpisz !tokencontroller, aby otworzyć menu, albo otwórz materiał Panel poleceń.',
       combatStarted: {
         pause: 'Walka się rozpoczęła: patrole są wstrzymane do czasu jej zakończenia.',
         step: 'Walka się rozpoczęła: patrole poruszają się o jeden krok w każdej turze.',
@@ -10013,7 +10011,7 @@ const TokenControllerMod = (() => {
       markerReset: 'Odesłane na miejsca startowe przez znacznik zatrzymania: {tokens}.',
     },
     errors: {
-      noTokens: 'Nie wybrano tokenów.',
+      noTokens: 'Nie wybrano żetonów.',
       noRouteName: 'Nie podano nazwy trasy.',
       routeNotFound: 'Nie ma trasy o nazwie „{name}”.',
       routeExists: 'Istnieje już trasa o nazwie „{name}”.',
@@ -10030,7 +10028,7 @@ const TokenControllerMod = (() => {
       drawingEmpty: 'Wybrany rysunek ma za mało punktów, aby można było po nim podążać.',
       usageRoute: 'Podaj trasę, opcję i wartość.',
       unknownRouteOption: 'Nie ma opcji trasy o nazwie „{option}”.',
-      selectOneToken: 'Wybierz dokładnie jeden token.',
+      selectOneToken: 'Wybierz dokładnie jeden żeton.',
       badRouteValue: '„{value}” nie jest prawidłową wartością dla {option}.',
       usageRename: 'Podaj trasę i jej nową nazwę.',
       usageCopy: 'Podaj trasę i nazwę kopii.',
@@ -10061,7 +10059,7 @@ const TokenControllerMod = (() => {
       calibrateNeedsTokens: 'Wybierz jeden lub dwa żetony przyciągnięte do środków komórek.',
       calibrateFailed: 'Nie udało się skalibrować siatki za pomocą wybranych żetonów.',
       unknownCommand: 'Nieznane polecenie „{command}”.',
-      gmOnly: 'Tylko GM może używać TokenController.',
+      gmOnly: 'Tylko MG może używać TokenController.',
       internal: 'Coś poszło nie tak. Szczegóły znajdują się w konsoli API.',
     },
     hints: {
@@ -10089,7 +10087,7 @@ const TokenControllerMod = (() => {
       calibrateFailed:
         'Upewnij się, że żetony stoją w sąsiednich komórkach tego samego wiersza (a na stronach Hex (H) tej samej kolumny).',
       unknownCommand: 'Wpisz !tokencontroller help, aby wyświetlić listę poleceń.',
-      tokenLocked: 'Najpierw odblokuj token.',
+      tokenLocked: 'Najpierw odblokuj żeton.',
       tokenMarked: 'Usuń znacznik albo zmień ustawienie „Znaczniki zatrzymania”.',
       outsideArea:
         'Najpierw przesuń żetony do wnętrza obszaru albo włącz dla trasy „Losowy start”.',
@@ -10139,8 +10137,8 @@ const TokenControllerMod = (() => {
       },
       combatDetection: {
         tracker: 'Licznik tur',
-        manual: 'Przełącznik GM',
-        both: 'Licznik tur lub przełącznik GM',
+        manual: 'Przełącznik MG',
+        both: 'Licznik tur lub przełącznik MG',
       },
       combatBehaviour: {
         pause: 'Pauza',
@@ -10268,7 +10266,7 @@ const TokenControllerMod = (() => {
     settings: {
       showReadyMessage: {
         label: 'Pokazuj komunikat gotowości przy wczytaniu',
-        desc: 'Przy każdym uruchomieniu piaskownicy API wysyła GM szeptem krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
+        desc: 'Przy każdym uruchomieniu piaskownicy API wysyła MG szeptem krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
       },
       interval: {
         label: 'Interwał',
@@ -10336,7 +10334,7 @@ const TokenControllerMod = (() => {
       },
       language: {
         label: 'Język',
-        desc: 'Język menu, komunikatów i ulotek.',
+        desc: 'Język menu, komunikatów i materiałów.',
       },
     },
     status: {
@@ -10361,7 +10359,7 @@ const TokenControllerMod = (() => {
       lock: 'Unieruchom wybrane żetony w miejscu lub je zwolnij.',
       leader: 'Ustaw wybrany żeton jako lidera, za którym będą podążać inne.',
       follow: 'Spraw, aby wybrane żetony podążały za liderem lub za żetonem podanym z nazwy.',
-      unfollow: 'Zatrzymaj śledzenie wybranych tokenów.',
+      unfollow: 'Zatrzymaj śledzenie wybranych żetonów.',
       add: 'Utwórz trasę na podstawie kodu kroku, np. U2R2D2L2.',
       edit: 'Zmień kod etapu trasy.',
       draw: 'Utwórz trasę biegnącą wzdłuż wybranego rysunku na tej stronie.',
@@ -10383,10 +10381,10 @@ const TokenControllerMod = (() => {
       calibrate:
         'Wyrównaj siatkę do żetonów przyciągniętych do środków komórek lub usuń kalibrację.',
       status: 'Pokaż, co robi Mod i jak widzi tę stronę.',
-      journal: 'Utwórz od nowa ulotki Help i Command Deck.',
+      journal: 'Utwórz od nowa materiały Help i Panel poleceń.',
       help: 'Pokaż tę listę.',
       footer:
-        'Pełne instrukcje są w ulotce „{help}”; przyciski w „{deck}”. {legacy} nadal działają z poleceniami wersji 4.',
+        'Pełne instrukcje są w materiale „{help}”; przyciski w „{deck}”. {legacy} nadal działają z poleceniami wersji 4.',
     },
     args: {
       route: 'trasa',
@@ -10425,7 +10423,7 @@ const TokenControllerMod = (() => {
       quickStart: {
         heading: 'Szybki start',
         steps: [
-          'Otwórz ulotkę Command Deck albo wpisz !tokencontroller, aby wyświetlić menu.',
+          'Otwórz materiał Panel poleceń albo wpisz !tokencontroller, aby wyświetlić menu.',
           'Kliknij Przykłady, aby dodać gotowe trasy, lub Kod kroku, aby wpisać własne (na przykład U2R2D2L2).',
           'Wybierz jeden lub więcej żetonów i kliknij Start obok trasy.',
           'Wybierz żeton i kliknij Stop, aby go zatrzymać, lub Resetuj, aby odesłać go tam, gdzie zaczął.',
@@ -10450,7 +10448,7 @@ const TokenControllerMod = (() => {
         face: 'Obrót w danym kierunku bez ruchu (wymaga ustawienia „Obróć żetony”).',
         wait: 'Czekanie przez jeden krok lub podaną liczbę kroków.',
         stealth:
-          'Przeniesienie żetonu między warstwą żetonów a warstwą GM, tak aby zniknął i pojawił się ponownie.',
+          'Przeniesienie żetonu między warstwą żetonów a warstwą MG, tak aby zniknął i pojawił się ponownie.',
       },
       routeOptions: {
         heading: 'Opcje trasy',
@@ -10499,8 +10497,8 @@ const TokenControllerMod = (() => {
       commands: {
         heading: 'Polecenia',
         intro:
-          'Tylko GM może używać tych poleceń. Trasy można podawać z nazwy albo przez ich #id z przycisków menu. Gdy polecenie przyjmuje dwie nazwy, nazwy ze spacjami ujmij w "cudzysłów".',
-        mods: 'Te polecenia mogą wysyłać również inne Mody, na przykład ScriptCards. Nie mogą one zaznaczać żetonów, więc wskazują je przez --ids, po którym następują identyfikatory żetonów oddzielone średnikami: !tc stop --ids ID1;ID2. Odpowiedzi trafiają do GM.',
+          'Tylko MG może używać tych poleceń. Trasy można podawać z nazwy albo przez ich #id z przycisków menu. Gdy polecenie przyjmuje dwie nazwy, nazwy ze spacjami ujmij w "cudzysłów".',
+        mods: 'Te polecenia mogą wysyłać również inne Mody, na przykład ScriptCards. Nie mogą one zaznaczać żetonów, więc wskazują je przez --ids, po którym następują identyfikatory żetonów oddzielone średnikami: !tc stop --ids ID1;ID2. Odpowiedzi trafiają do MG.',
         colCommand: 'Polecenie',
         colDesc: 'Co to robi',
       },
@@ -10520,7 +10518,7 @@ const TokenControllerMod = (() => {
           'Polecenia !tc i !token-control oraz makra T-Cntrl_ nadal działają. Tabela przedstawia nowe polecenia.',
           'Wersja 4 wysyłała całe menu po każdej akcji; wersja 5 zamiast tego wysyła krótką odpowiedź.',
           'Ustawienie Pixels Per Unit zniknęło: rozmiar komórki jest odczytywany z każdej strony. HTML Builder nie jest już potrzebny.',
-          'Stara ulotka Usage Guide, widoczna dla każdego gracza, została zastąpiona tą ulotką dostępną tylko dla GM.',
+          'Stary materiał Usage Guide, widoczny dla każdego gracza, został zastąpiony tym materiałem dostępnym tylko dla MG.',
         ],
         colV4: 'Wersja 4',
         colV5: 'Wersja 5',
@@ -10549,7 +10547,7 @@ const TokenControllerMod = (() => {
         maintainer: 'Wersja 5 obsługiwana przez',
         support: 'Zgłaszaj błędy i pomysły na forum Modów Roll20 lub na GitHubie.',
       },
-      footer: 'Przyciski do każdej akcji znajdują się w ulotce „{deck}”.',
+      footer: 'Przyciski do każdej akcji znajdują się w materiale „{deck}”.',
     },
     deck: {
       subtitle: 'Panel poleceń',
@@ -10557,7 +10555,7 @@ const TokenControllerMod = (() => {
       createDesc: 'Twórz trasy z kodu kroku, z rysunku lub nagrywając ruch żetonu.',
       selectedDesc: 'Zablokuj żetony lub spraw, aby podążały za liderem.',
       toolsDesc: 'Walka, ustawienia i narzędzia siatki.',
-      footer: 'Pełne instrukcje znajdują się w ulotce „{help}”.',
+      footer: 'Pełne instrukcje znajdują się w materiale „{help}”.',
     },
   };
 
@@ -10568,7 +10566,7 @@ const TokenControllerMod = (() => {
       help: 'Comandos TokenController',
       export: 'Exportação de rota',
       routes: 'Rotas',
-      tokens: 'Fichas controladas',
+      tokens: 'Tokens controlados',
       status: 'Estado do TokenController',
     },
     ready: {
@@ -10577,27 +10575,28 @@ const TokenControllerMod = (() => {
     },
     messages: {
       migrated:
-        'Atualizado a partir da versão 4. Rotas mantidas: {routes}. Fichas em patrulha mantidas: {patrols}. As suas macros antigas e os comandos !tc continuam a funcionar.',
+        'Atualizado a partir da versão 4. Rotas mantidas: {routes}. Tokens em patrulha mantidos: {patrols}. As suas macros antigas e os comandos !tc continuam a funcionar.',
       removedGuide:
-        'O antigo folheto "TokenController Usage Guide", que os jogadores podiam ver, foi substituído pelo folheto de Ajuda, visível apenas para o GM.',
-      pruned: 'Patrulhas removidas porque as respetivas fichas já não existem: {count}.',
-      readyHint: 'Escreva !tokencontroller para abrir o menu ou abra o folheto Command Deck.',
+        'O antigo folheto "TokenController Usage Guide", que os jogadores podiam ver, foi substituído pelo folheto de Ajuda, visível apenas para o Mestre.',
+      pruned: 'Patrulhas removidas porque os respetivos tokens já não existem: {count}.',
+      readyHint:
+        'Escreva !tokencontroller para abrir o menu ou abra o folheto do Painel de comandos.',
       combatStarted: {
         pause: 'O combate começou: as patrulhas ficam em pausa até ao fim do combate.',
         step: 'O combate começou: as patrulhas avançam um passo a cada turno.',
       },
       combatEnded: 'O combate terminou: as patrulhas continuam.',
       routeAdded: 'Adicionado o percurso "{name}" ({mode}).',
-      routeUpdated: 'Rota "{name}" atualizada. As fichas nesta rota continuam com a nova rota.',
-      confirmRemove: 'Remover a rota "{name}"? Fichas nesta rota que vão parar: {count}.',
-      routeRemoved: 'Rota "{name}" removida. Fichas paradas: {count}.',
+      routeUpdated: 'Rota "{name}" atualizada. Os tokens nesta rota continuam com a nova rota.',
+      confirmRemove: 'Remover a rota "{name}"? Tokens nesta rota que vão parar: {count}.',
+      routeRemoved: 'Rota "{name}" removida. Tokens parados: {count}.',
       routeRenamed: 'Rota "{from}" renomeada para "{to}".',
       examplesAdded: 'Rotas de exemplo adicionadas: {count}.',
       exportHint: 'Copie o texto abaixo e cole-o depois de {command} em qualquer jogo.',
       imported: 'Importadas {added} rotas; ignoradas {skipped} (nome já usado ou inválido).',
       started: '{tokens} começou em "{name}".',
       stopped: 'Tokens parados: {count}.',
-      reset: 'Fichas devolvidas ao ponto de partida: {count}.',
+      reset: 'Tokens devolvidos ao ponto de partida: {count}.',
       locked: 'Bloqueado: {tokens} ({mode}).',
       unlocked: 'Desbloqueado: {tokens}.',
       leaderSet: '{token} é o líder. Selecione os seguidores e clique em Seguir.',
@@ -10615,7 +10614,7 @@ const TokenControllerMod = (() => {
       resumed: 'As patrulhas foram retomadas.',
       journalRebuilt: 'Apostilas reconstruídas: {help} e {deck}.',
       markerStopped: 'Parado por um marcador de paragem: {tokens}.',
-      markerReset: 'Devolvidas ao ponto de partida por um marcador de paragem: {tokens}.',
+      markerReset: 'Devolvidos ao ponto de partida por um marcador de paragem: {tokens}.',
     },
     errors: {
       noTokens: 'Nenhum token selecionado.',
@@ -10650,21 +10649,21 @@ const TokenControllerMod = (() => {
       idsNotFound: 'Nenhum token possui estes IDs: {ids}.',
       routeOnOtherPage: '{tokens} não podem iniciar: "{name}" foi desenhada noutra página.',
       startOnOtherPage: '{tokens} não podem iniciar: o início fixo de "{name}" está noutra página.',
-      routeFull: '{tokens} não podem iniciar: "{name}" já tem {max} fichas.',
+      routeFull: '{tokens} não podem iniciar: "{name}" já tem {max} tokens.',
       noPage: 'A página não foi encontrada.',
       emptyTrack: '{tokens} não podem iniciar: "{name}" não tem movimentos.',
-      leaderNotFound: 'Não foi encontrada nenhuma ficha chamada "{name}" nesta página.',
+      leaderNotFound: 'Não foi encontrado nenhum token chamado "{name}" nesta página.',
       noLeader: 'Ainda não há líder.',
-      followLoop: '{tokens} não podem seguir uma ficha que os segue.',
+      followLoop: '{tokens} não podem seguir um token que os segue.',
       alreadyRecording: '{token} já está a ser gravado.',
-      recordingTokenGone: 'A ficha da gravação "{name}" já não existe.',
+      recordingTokenGone: 'O token da gravação "{name}" já não existe.',
       recordingEmpty: 'Nada foi registado ainda.',
       unknownSetting: 'Não existe nenhuma configuração chamada "{key}".',
       badSettingValue: '"{value}" não é um valor válido para {key}.',
-      calibrateNeedsTokens: 'Selecione uma ou duas fichas encaixadas no centro das células.',
-      calibrateFailed: 'Não foi possível usar as fichas selecionadas para calibrar a grelha.',
+      calibrateNeedsTokens: 'Selecione um ou dois tokens encaixados no centro das células.',
+      calibrateFailed: 'Não foi possível usar os tokens selecionados para calibrar a grelha.',
       unknownCommand: 'Comando desconhecido "{command}".',
-      gmOnly: 'Apenas o GM pode utilizar o TokenController.',
+      gmOnly: 'Apenas o Mestre pode utilizar o TokenController.',
       internal: 'Algo correu mal. Os detalhes estão na consola da API.',
     },
     hints: {
@@ -10681,31 +10680,31 @@ const TokenControllerMod = (() => {
         'Desenhe a rota com uma ferramenta de desenho, selecione-a (arraste uma caixa à volta de um contorno fino se não a conseguir selecionar com um clique) e tente novamente.',
       usageRoute: 'Opções: mode, interval, max, random, walls, start.',
       routeOnOtherPage: 'As rotas desenhadas funcionam apenas na página em que foram desenhadas.',
-      startOnOtherPage: 'Limpe o início fixo ou mova primeiro a ficha para essa página.',
+      startOnOtherPage: 'Limpe o início fixo ou mova primeiro o token para essa página.',
       noLeader:
         'Selecione o líder e clique em Líder, ou indique o nome dele: !tokencontroller follow Nome',
-      leaderNotFound: 'Use o nome da ficha exatamente como aparece no mapa, ou o ID da ficha.',
+      leaderNotFound: 'Use o nome do token exatamente como aparece no mapa, ou o ID do token.',
       badJson: 'Cole exatamente o texto de !tokencontroller export (ou v4 exportpaths).',
       unknownSetting: 'Escreva !tokencontroller set para ver todas as definições.',
       calibrateNeedsTokens:
-        'Uma ficha alinha a grelha; duas fichas em células vizinhas de uma linha também fixam o tamanho da célula.',
+        'Um token alinha a grelha; dois tokens em células vizinhas de uma linha também fixam o tamanho da célula.',
       calibrateFailed:
-        'Certifique-se de que as fichas estão em células vizinhas da mesma linha (coluna nas páginas Hex (H)).',
+        'Certifique-se de que os tokens estão em células vizinhas da mesma linha (coluna nas páginas Hex (H)).',
       unknownCommand: 'Escreva !tokencontroller help para ver a lista de comandos.',
       tokenLocked: 'Desbloqueie o token primeiro.',
       tokenMarked: 'Remova o marcador ou altere a definição Marcadores de paragem.',
-      outsideArea: 'Mova primeiro as fichas para dentro da área ou ative Início aleatório na rota.',
+      outsideArea: 'Mova primeiro os tokens para dentro da área ou ative Início aleatório na rota.',
       selectOneArea:
         'Desenhe a área com uma ferramenta de desenho, selecione-a (arraste uma caixa à volta de um contorno fino se não a conseguir selecionar com um clique) e tente novamente.',
-      idsNotFound: 'Indique os IDs das fichas a seguir a --ids, separados por ponto e vírgula.',
+      idsNotFound: 'Indique os IDs dos tokens a seguir a --ids, separados por ponto e vírgula.',
     },
     warnings: {
-      idsNotFound: 'Nenhuma ficha tem estes IDs, pelo que foram ignorados: {ids}.',
+      idsNotFound: 'Nenhum token tem estes IDs, pelo que foram ignorados: {ids}.',
       offPage: 'Parte da rota sai da página (passos: {count}). Esses passos são ignorados.',
       combatTrackerOnly:
         'A Deteção de combate está definida para o rastreador de turnos, pelo que este interruptor não tem qualquer efeito até que a altere.',
       unitPx:
-        'A versão 5 lê o tamanho da célula de cada página, pelo que a antiga definição Pixels Per Unit já não é usada. Se as fichas não ficarem alinhadas, use !tokencontroller calibrate.',
+        'A versão 5 lê o tamanho da célula de cada página, pelo que a antiga definição Pixels Per Unit já não é usada. Se os tokens não ficarem alinhados, use !tokencontroller calibrate.',
     },
     values: {
       on: 'Ligado',
@@ -10741,8 +10740,8 @@ const TokenControllerMod = (() => {
       },
       combatDetection: {
         tracker: 'Rastreador de turnos',
-        manual: 'Interruptor do GM',
-        both: 'Rastreador de turnos ou interruptor do GM',
+        manual: 'Interruptor do Mestre',
+        both: 'Rastreador de turnos ou interruptor do Mestre',
       },
       combatBehaviour: {
         pause: 'Pausa',
@@ -10772,8 +10771,8 @@ const TokenControllerMod = (() => {
         turn: 'Voltar para trás nas paredes',
       },
       wallCheck: {
-        centre: 'Centro da ficha',
-        width: 'Ficha inteira',
+        centre: 'Centro do token',
+        width: 'Token inteiro',
       },
       oneWayWalls: {
         block: 'Bloquear',
@@ -10785,7 +10784,7 @@ const TokenControllerMod = (() => {
       },
     },
     menu: {
-      statusRunning: 'Fichas em patrulha: {patrols}. Rotas: {routes}.',
+      statusRunning: 'Tokens em patrulha: {patrols}. Rotas: {routes}.',
       statusPaused: 'Todas as patrulhas estão em pausa.',
       statusCombat: {
         pause: 'Em combate: as patrulhas são pausadas.',
@@ -10795,7 +10794,7 @@ const TokenControllerMod = (() => {
       noRoutes:
         'Ainda não há rotas. Adicione uma, desenhe uma, registe uma ou acrescente os exemplos.',
       create: 'Nova rota',
-      selected: 'Fichas selecionadas',
+      selected: 'Tokens selecionados',
       tools: 'Ferramentas',
       recordings: 'Gravações',
       patrols: 'Patrulhas',
@@ -10846,7 +10845,7 @@ const TokenControllerMod = (() => {
       name: 'Nome da rota',
       code: 'Código da etapa',
       interval: 'Milissegundos por passo (0 = padrão)',
-      maxTokens: 'Máximo de fichas ao mesmo tempo (0 = sem limite)',
+      maxTokens: 'Máximo de tokens ao mesmo tempo (0 = sem limite)',
       newName: 'Novo nome',
       route: 'Nome da rota',
     },
@@ -10857,21 +10856,21 @@ const TokenControllerMod = (() => {
       path: 'Percurso',
       mode: 'Modo',
       interval: 'Intervalo',
-      maxTokens: 'Máximo de fichas',
+      maxTokens: 'Máximo de tokens',
       randomStart: 'Início aleatório',
       walls: 'Paredes',
       start: 'Início fixo',
-      tokens: 'Fichas',
+      tokens: 'Tokens',
     },
     record: {
       title: 'A gravar "{name}"',
       intro:
-        'A gravar {token} (movimentos até agora: {count}). Clique nas setas ou arraste a ficha no mapa; cada movimento é gravado.',
+        'A gravar {token} (movimentos até agora: {count}). Clique nas setas ou arraste o token no mapa; cada movimento é gravado.',
     },
     settings: {
       showReadyMessage: {
         label: 'Mostrar a mensagem de pronto ao carregar',
-        desc: 'Sussurra ao GM um pequeno cartão com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+        desc: 'Sussurra ao Mestre um pequeno cartão com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
       },
       interval: {
         label: 'Intervalo',
@@ -10882,8 +10881,8 @@ const TokenControllerMod = (() => {
         desc: 'cell move uma célula por passo; segment move um passo inteiro (como U3) de uma só vez, como fazia a versão 4.',
       },
       facing: {
-        label: 'Virar fichas',
-        desc: 'Vira as fichas na direção para onde vão: off, ou o lado para onde a imagem da ficha está virada (up, down, left ou right).',
+        label: 'Virar tokens',
+        desc: 'Vira os tokens na direção para onde vão: off, ou o lado para onde a imagem do token está virada (up, down, left ou right).',
       },
       combatDetection: {
         label: 'Deteção de combate',
@@ -10895,11 +10894,11 @@ const TokenControllerMod = (() => {
       },
       lockMode: {
         label: 'Modo de bloqueio',
-        desc: 'Como Bloquear segura uma ficha: native (o bloqueio de posição do próprio Roll20, para que ninguém a possa arrastar), revert (os movimentos são desfeitos) ou freeze (deixa de patrulhar e de seguir, mas ainda pode ser arrastada).',
+        desc: 'Como Bloquear segura um token: native (o bloqueio de posição do próprio Roll20, para que ninguém o possa arrastar), revert (os movimentos são desfeitos) ou freeze (deixa de patrulhar e de seguir, mas ainda pode ser arrastado).',
       },
       lockMarker: {
         label: 'Marcador de bloqueio',
-        desc: 'Marcador de estado mostrado nas fichas bloqueadas, ou none (nenhum). Os jogadores conseguem ver os marcadores.',
+        desc: 'Marcador de estado mostrado nos tokens bloqueados, ou none (nenhum). Os jogadores conseguem ver os marcadores.',
       },
       followMode: {
         label: 'Modo Seguir',
@@ -10907,15 +10906,15 @@ const TokenControllerMod = (() => {
       },
       manualMove: {
         label: 'Arrastar uma patrulha',
-        desc: 'Ao arrastar uma ficha em patrulha: continue (a rota continua a partir do sítio onde a largou) ou stop (a patrulha termina).',
+        desc: 'Ao arrastar um token em patrulha: continue (a rota continua a partir do sítio onde o largou) ou stop (a patrulha termina).',
       },
       stopMarkers: {
         label: 'Marcadores de paragem',
-        desc: 'Marcadores de estado que tiram uma ficha da sua rota e a fazem deixar de seguir, separados por ponto e vírgula (por exemplo dead;red), ou none (nenhum). Os seguidores de um líder com um destes marcadores também param.',
+        desc: 'Marcadores de estado que tiram um token da sua rota e o fazem deixar de seguir, separados por ponto e vírgula (por exemplo dead;red), ou none (nenhum). Os seguidores de um líder com um destes marcadores também param.',
       },
       markerAction: {
         label: 'Ação do marcador de paragem',
-        desc: 'O que faz uma ficha em patrulha quando recebe um marcador de paragem: stop (fica onde está) ou reset (volta ao ponto de partida).',
+        desc: 'O que faz um token em patrulha quando recebe um marcador de paragem: stop (fica onde está) ou reset (volta ao ponto de partida).',
       },
       wallMode: {
         label: 'Paredes',
@@ -10923,19 +10922,19 @@ const TokenControllerMod = (() => {
       },
       wallCheck: {
         label: 'Verificação de parede',
-        desc: 'centre: só o centro da ficha tem de ficar afastado das paredes. width: a ficha inteira também, pelo que uma ficha grande não passa por uma abertura estreita.',
+        desc: 'centre: só o centro do token tem de ficar afastado das paredes. width: o token inteiro também, pelo que um token grande não passa por uma abertura estreita.',
       },
       oneWayWalls: {
         label: 'Paredes Unidirecionais',
-        desc: 'Se as paredes unidirecionais param as fichas (block) ou não (pass).',
+        desc: 'Se as paredes unidirecionais param os tokens (block) ou não (pass).',
       },
       transparentWalls: {
         label: 'Paredes transparentes',
-        desc: 'Se as paredes transparentes, que deixam passar a luz, param as fichas (block) ou não (pass).',
+        desc: 'Se as paredes transparentes, que deixam passar a luz, param os tokens (block) ou não (pass).',
       },
       buttonStep: {
         label: 'Células por clique',
-        desc: 'A distância a que as setas de gravação movem uma ficha.',
+        desc: 'A distância a que as setas de gravação movem um token.',
       },
       language: {
         label: 'Idioma',
@@ -10944,9 +10943,9 @@ const TokenControllerMod = (() => {
     },
     status: {
       routes: 'Rotas',
-      patrols: 'Fichas em patrulha',
-      followers: 'Fichas seguidoras',
-      locked: 'Fichas bloqueadas',
+      patrols: 'Tokens em patrulha',
+      followers: 'Tokens seguidores',
+      locked: 'Tokens bloqueados',
       recordings: 'Gravações',
       paused: 'Pausado',
       combat: 'Combate',
@@ -10958,35 +10957,35 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Mostre o menu.',
       start: 'Coloque os tokens selecionados numa rota.',
-      stop: 'Pare as fichas selecionadas (patrulhas e seguimento), todas as fichas de uma rota ou all (todas).',
-      reset: 'Devolva as fichas ao ponto de partida e pare-as.',
+      stop: 'Pare os tokens selecionados (patrulhas e seguimento), todos os tokens de uma rota ou all (todos).',
+      reset: 'Devolva os tokens ao ponto de partida e pare-os.',
       pause: 'Faça uma pausa ou retome cada patrulha.',
-      lock: 'Mantenha as fichas selecionadas no lugar ou liberte-as.',
-      leader: 'Escolha a ficha selecionada como líder a seguir.',
-      follow: 'Faça com que as fichas selecionadas sigam o líder ou uma ficha indicada pelo nome.',
+      lock: 'Mantenha os tokens selecionados no lugar ou liberte-os.',
+      leader: 'Escolha o token selecionado como líder a seguir.',
+      follow: 'Faça com que os tokens selecionados sigam o líder ou um token indicado pelo nome.',
       unfollow: 'Pare os tokens selecionados a seguir.',
       add: 'Crie uma rota a partir de um código da etapa, como U2R2D2L2.',
       edit: 'Altere o código de etapa de uma rota.',
       draw: 'Crie uma rota que siga o desenho selecionado nesta página.',
       bounce:
-        'Crie uma rota em que as fichas vagueiam dentro do desenho fechado selecionado, ressaltando nas bordas.',
-      record: 'Grave uma rota movendo a ficha selecionada com botões ou arrastando-a.',
+        'Crie uma rota em que os tokens vagueiam dentro do desenho fechado selecionado, ressaltando nas bordas.',
+      record: 'Grave uma rota movendo o token selecionado com botões ou arrastando-o.',
       route: 'Altere uma opção de rota: mode, interval, max, random, walls ou start.',
       show: 'Mostrar detalhes e botões de uma rota.',
       rename: 'Renomeie uma rota.',
       copy: 'Copie uma rota com um novo nome.',
       remove: 'Remover uma rota (pergunta primeiro).',
-      ids: 'Atue sobre as fichas com estes IDs em vez das selecionadas, para que outros Mods, como o ScriptCards, possam controlar fichas. remove --ids retira as fichas das suas rotas; nunca remove uma rota.',
-      list: 'Liste as rotas ou as fichas que estão a ser controladas.',
+      ids: 'Atue sobre os tokens com estes IDs em vez dos selecionados, para que outros Mods, como o ScriptCards, possam controlar tokens. remove --ids retira os tokens das suas rotas; nunca remove uma rota.',
+      list: 'Liste as rotas ou os tokens que estão a ser controlados.',
       examples: 'Adicione as rotas de exemplo.',
       export: 'Mostre as rotas como texto para copiar para outro jogo.',
       import: 'Adicione rotas do texto de exportação.',
       combat: 'Ative ou desative o combate manualmente.',
       set: 'Altere uma definição ou mostre todas as definições.',
       calibrate:
-        'Alinhe a grelha com fichas encaixadas no centro das células ou remova a calibração.',
+        'Alinhe a grelha com tokens encaixados no centro das células ou remova a calibração.',
       status: 'Mostre o que o Mod está a fazer e como vê esta página.',
-      journal: 'Reconstrua os folhetos de Ajuda e Command Deck.',
+      journal: 'Reconstrua os folhetos de Ajuda e do Painel de comandos.',
       help: 'Mostre esta lista.',
       footer:
         'As instruções completas estão no folheto "{help}"; os botões estão em "{deck}". {legacy} continuam a funcionar com os comandos da versão 4.',
@@ -11023,25 +11022,25 @@ const TokenControllerMod = (() => {
       subtitle: 'Patrulhas, seguidores e bloqueios para jogos Jumpgate e Legacy',
       overview: {
         heading: 'Visão geral',
-        body: 'O TokenController move as fichas por si. Dê a um guarda uma rota de patrulha, faça uma carroça seguir o condutor ou fixe uma estátua no lugar. As rotas podem ser escritas como um código da etapa, traçadas a partir de um desenho no mapa ou gravadas movendo uma ficha. As rotas funcionam em páginas com grelha quadrada, hexagonal, isométrica ou dimétrica e em páginas sem grelha.',
+        body: 'O TokenController move os tokens por si. Dê a um guarda uma rota de patrulha, faça uma carroça seguir o condutor ou fixe uma estátua no lugar. As rotas podem ser escritas como um código da etapa, traçadas a partir de um desenho no mapa ou gravadas movendo um token. As rotas funcionam em páginas com grelha quadrada, hexagonal, isométrica ou dimétrica e em páginas sem grelha.',
       },
       quickStart: {
         heading: 'Início rápido',
         steps: [
-          'Abra o folheto Command Deck ou escreva !tokencontroller para abrir o menu.',
+          'Abra o folheto do Painel de comandos ou escreva !tokencontroller para abrir o menu.',
           'Clique em Exemplos para adicionar algumas rotas já prontas ou em Código da etapa para escrever a sua (por exemplo, U2R2D2L2).',
-          'Selecione uma ou mais fichas e clique em Iniciar junto a uma rota.',
-          'Selecione uma ficha e clique em Parar para a parar, ou em Repor para a fazer voltar ao ponto de partida.',
+          'Selecione um ou mais tokens e clique em Iniciar junto a uma rota.',
+          'Selecione um token e clique em Parar para o parar, ou em Repor para o fazer voltar ao ponto de partida.',
         ],
       },
       routes: {
         heading: 'Criar rotas',
         points: [
           'Código da etapa: escreva movimentos como U2R2D2L2. Os códigos não estão ligados a um local do mapa, pelo que a mesma rota funciona em qualquer lugar.',
-          'Do desenho: desenhe uma linha, polígono, forma à mão livre, retângulo ou elipse com as ferramentas de desenho, selecione-o e clique em Do desenho. As fichas percorrem-no, apenas nessa página. Pode apagar o desenho depois.',
-          'Gravar: selecione uma ficha e clique em Gravar. Mova-a com os botões de seta ou arraste-a no mapa (os pontos de passagem do Roll20 são seguidos) e clique em Guardar. Nas grelhas quadradas, a gravação passa a ser um código da etapa que pode editar.',
+          'Do desenho: desenhe uma linha, polígono, forma à mão livre, retângulo ou elipse com as ferramentas de desenho, selecione-o e clique em Do desenho. Os tokens percorrem-no, apenas nessa página. Pode apagar o desenho depois.',
+          'Gravar: selecione um token e clique em Gravar. Mova-o com os botões de seta ou arraste-o no mapa (os pontos de passagem do Roll20 são seguidos) e clique em Guardar. Nas grelhas quadradas, a gravação passa a ser um código da etapa que pode editar.',
           'As rotas em Ciclo recomeçam do início; as rotas em Vai e volta regressam pelo caminho por onde vieram; as rotas em Uma vez param no fim. As rotas novas que terminam onde começam ficam em Ciclo; as outras ficam em Vai e volta.',
-          'Área de ressalto: desenhe uma forma fechada à volta da área, selecione-a e clique em Área de ressalto. As fichas iniciadas nela deslocam-se em linha reta e ressaltam nas bordas (e nas paredes, a menos que a rota as ignore), mudando um pouco de direção ao acaso de cada vez. Início aleatório coloca cada ficha numa célula aleatória da área.',
+          'Área de ressalto: desenhe uma forma fechada à volta da área, selecione-a e clique em Área de ressalto. Os tokens iniciados nela deslocam-se em linha reta e ressaltam nas bordas (e nas paredes, a menos que a rota as ignore), mudando um pouco de direção ao acaso de cada vez. Início aleatório coloca cada token numa célula aleatória da área.',
         ],
       },
       codes: {
@@ -11050,10 +11049,10 @@ const TokenControllerMod = (() => {
         move: 'Mover para cima, para baixo, para a esquerda ou para a direita, uma célula.',
         diagonal: 'Mova-se na diagonal.',
         distance: 'Um número a seguir a uma direção indica quantas células se move.',
-        face: 'Vira-se para uma direção sem se mover (requer Virar fichas).',
+        face: 'Vira-se para uma direção sem se mover (requer Virar tokens).',
         wait: 'Espera um passo, ou o número de passos indicado.',
         stealth:
-          'Move a ficha entre a camada de fichas e a camada do GM, para que desapareça e volte a aparecer.',
+          'Move o token entre a camada de tokens e a camada do Mestre, para que desapareça e volte a aparecer.',
       },
       routeOptions: {
         heading: 'Opções de rota',
@@ -11061,25 +11060,25 @@ const TokenControllerMod = (() => {
         colMeaning: 'Significado',
         mode: 'loop (laço), pingpong (vai e volta) ou once (uma vez).',
         interval: 'Milissegundos por passo para esta rota ou 0 para o intervalo global.',
-        max: 'O número máximo de fichas que podem estar na rota ao mesmo tempo, ou 0 para não haver limite.',
-        random: 'on: cada ficha começa num ponto aleatório da rota.',
+        max: 'O número máximo de tokens que podem estar na rota ao mesmo tempo, ou 0 para não haver limite.',
+        random: 'on: cada token começa num ponto aleatório da rota.',
         walls:
           'ignore (atravessar paredes), hold (esperar nas paredes e portas fechadas), turn (voltar atrás) ou default (utilizar a definição Paredes).',
         start:
-          'set: as fichas saltam para a posição da ficha selecionada quando são iniciadas. clear: começam onde estão.',
+          'set: os tokens saltam para a posição do token selecionado quando são iniciados. clear: começam onde estão.',
       },
       tokens: {
-        heading: 'Controlar fichas',
+        heading: 'Controlar tokens',
         points: [
-          'Uma ficha só está numa rota de cada vez. Iniciá-la noutra rota substitui a primeira.',
-          'Parar deixa as fichas onde estão. Repor coloca-as onde estavam antes de começarem, na sua camada original.',
-          'Bloquear mantém uma ficha no lugar. As fichas bloqueadas não patrulham nem seguem até serem desbloqueadas.',
-          'Seguir: selecione o líder e clique em Líder, depois selecione os seguidores e clique em Seguir. Também pode escrever o nome do líder: !tokencontroller follow Chefe Goblin. Os seguidores seguem fichas em patrulha, fichas que arrasta e fichas movidas pelo TokenMod.',
+          'Um token só está numa rota de cada vez. Iniciá-lo noutra rota substitui a primeira.',
+          'Parar deixa os tokens onde estão. Repor coloca-os onde estavam antes de começarem, na sua camada original.',
+          'Bloquear mantém um token no lugar. Os tokens bloqueados não patrulham nem seguem até serem desbloqueados.',
+          'Seguir: selecione o líder e clique em Líder, depois selecione os seguidores e clique em Seguir. Também pode escrever o nome do líder: !tokencontroller follow Chefe Goblin. Os seguidores seguem tokens em patrulha, tokens que arrasta e tokens movidos pelo TokenMod.',
           'Os seguidores podem seguir outros seguidores, formando uma corrente ou coluna.',
-          'Em fila indiana, cada seguidor fica suficientemente atrás para não tocar na ficha da frente, medido pelo lado maior de cada uma, para que carroças e carros maiores do que uma célula não se sobreponham.',
-          'Arrastar uma ficha em patrulha faz a patrulha continuar a partir do sítio onde a largou, a menos que Arrastar uma patrulha esteja definido como Parar a patrulha.',
+          'Em fila indiana, cada seguidor fica suficientemente atrás para não tocar no token da frente, medido pelo lado maior de cada um, para que carroças e carros maiores do que uma célula não se sobreponham.',
+          'Arrastar um token em patrulha faz a patrulha continuar a partir do sítio onde o largou, a menos que Arrastar uma patrulha esteja definido como Parar a patrulha.',
           'Paredes: com a definição Paredes ativada, as patrulhas e os seguidores não atravessam paredes de iluminação dinâmica nem portas e janelas fechadas; as portas e janelas abertas deixam-nos passar. Dê a uma rota a sua própria opção walls (por exemplo, ignore para um fantasma).',
-          'Marcadores de paragem: uma ficha que recebe um destes marcadores de estado (por exemplo, dead) sai da sua rota e deixa de seguir, e os seguidores de um líder que receba um deles também param. Defina-os com !tokencontroller set stopMarkers dead;red. Também funciona quando é outro Mod a adicionar o marcador.',
+          'Marcadores de paragem: um token que recebe um destes marcadores de estado (por exemplo, dead) sai da sua rota e deixa de seguir, e os seguidores de um líder que receba um deles também param. Defina-os com !tokencontroller set stopMarkers dead;red. Também funciona quando é outro Mod a adicionar o marcador.',
         ],
       },
       grids: {
@@ -11087,8 +11086,8 @@ const TokenControllerMod = (() => {
         points: [
           'O tamanho da célula e o tipo de grelha são lidos em cada página, pelo que páginas diferentes podem utilizar grelhas diferentes.',
           'U e D significam sempre para cima e para baixo no ecrã. Nas grelhas hexagonais, os movimentos sem vizinho correspondente fazem ziguezague; nas grelhas isométricas e dimétricas, as diagonais atravessam um losango.',
-          'Nas páginas com o encaixe desativado, as fichas movem-se em passos de 70 píxeis sem se alinharem com uma grelha.',
-          'Se as fichas se desviarem da grelha, encaixe uma ficha no centro de uma célula, selecione-a e clique em Calibrar. Selecione duas fichas em células vizinhas de uma linha para fixar também o tamanho da célula.',
+          'Nas páginas com o encaixe desativado, os tokens movem-se em passos de 70 píxeis sem se alinharem com uma grelha.',
+          'Se os tokens se desviarem da grelha, encaixe um token no centro de uma célula, selecione-o e clique em Calibrar. Selecione dois tokens em células vizinhas de uma linha para fixar também o tamanho da célula.',
         ],
       },
       combat: {
@@ -11103,7 +11102,7 @@ const TokenControllerMod = (() => {
         heading: 'Comandos',
         intro:
           'Apenas os GMs podem usar estes comandos. As rotas podem ser nomeadas ou referenciadas pelo seu #id nos botões do menu. Coloque nomes com espaços entre “aspas” quando um comando recebe dois nomes.',
-        mods: 'Outros Mods também podem enviar estes comandos, por exemplo a partir do ScriptCards. Como não podem selecionar fichas, indicam-nas com --ids seguido dos IDs das fichas separados por ponto e vírgula: !tc stop --ids ID1;ID2. As respostas vão para o GM.',
+        mods: 'Outros Mods também podem enviar estes comandos, por exemplo a partir do ScriptCards. Como não podem selecionar tokens, indicam-nos com --ids seguido dos IDs dos tokens separados por ponto e vírgula: !tc stop --ids ID1;ID2. As respostas vão para o Mestre.',
         colCommand: 'Comando',
         colDesc: 'O que faz',
       },
@@ -11118,12 +11117,12 @@ const TokenControllerMod = (() => {
       upgrading: {
         heading: 'Atualização da versão 4',
         points: [
-          'Os caminhos, as fichas em patrulha, os bloqueios, os seguidores e os rascunhos inacabados são mantidos. Os rascunhos passam a ser rotas cujo nome termina em "(draft)".',
+          'Os caminhos, os tokens em patrulha, os bloqueios, os seguidores e os rascunhos inacabados são mantidos. Os rascunhos passam a ser rotas cujo nome termina em "(draft)".',
           'As suas definições da versão 4 são mantidas: intervalo, subpassos, rotação, patrulha em combate e unidades por clique.',
           'Os comandos !tc e !token-control e as macros T-Cntrl_ continuam a funcionar. A tabela mostra os novos comandos.',
           'A versão 4 enviava o menu completo após cada ação; a versão 5 envia uma resposta curta.',
           'A definição Pixels Per Unit desapareceu: o tamanho da célula vem de cada página. O HTML Builder já não é necessário.',
-          'O antigo folheto Usage Guide, que todos os jogadores podiam ver, foi substituído por este folheto visível apenas para o GM.',
+          'O antigo folheto Usage Guide, que todos os jogadores podiam ver, foi substituído por este folheto visível apenas para o Mestre.',
         ],
         colV4: 'Versão 4',
         colV5: 'Versão 5',
@@ -11131,8 +11130,8 @@ const TokenControllerMod = (() => {
       troubleshooting: {
         heading: 'Solução de problemas',
         points: [
-          'As fichas não se movem: veja o Estado. As patrulhas esperam enquanto estão em pausa ou bloqueadas, e em combate quando Comportamento de Combate está em Pausa.',
-          'As fichas movem-se a distância errada: o tamanho da grelha ou o encaixe da página podem ter mudado; experimente Calibrar.',
+          'Os tokens não se movem: veja o Estado. As patrulhas esperam enquanto estão em pausa ou bloqueadas, e em combate quando Comportamento de Combate está em Pausa.',
+          'Os tokens movem-se a distância errada: o tamanho da grelha ou o encaixe da página podem ter mudado; experimente Calibrar.',
           'Uma rota desenhada não arranca: as rotas desenhadas só funcionam na página em que foram desenhadas.',
           'Os seguidores não se movem quando outro Mod move o líder: apenas o TokenMod reporta os seus movimentos. Outros Mods podem chamar TokenController.ObserveTokenChange.',
           'Comunique problemas no fórum do Roll20, com as mensagens que aparecerem na consola da API.',
@@ -11156,9 +11155,9 @@ const TokenControllerMod = (() => {
     },
     deck: {
       subtitle: 'Painel de comandos',
-      patrolsDesc: 'Inicie, pare e pause patrulhas. Selecione primeiro as fichas.',
-      createDesc: 'Crie rotas a partir de um código da etapa, de um desenho ou gravando uma ficha.',
-      selectedDesc: 'Bloqueie fichas ou faça-as seguir um líder.',
+      patrolsDesc: 'Inicie, pare e pause patrulhas. Selecione primeiro os tokens.',
+      createDesc: 'Crie rotas a partir de um código da etapa, de um desenho ou gravando um token.',
+      selectedDesc: 'Bloqueie tokens ou faça-os seguir um líder.',
       toolsDesc: 'Combate, configurações e ferramentas de grelha.',
       footer: 'As instruções completas estão no folheto "{help}".',
     },
@@ -11171,7 +11170,7 @@ const TokenControllerMod = (() => {
       help: 'Comandos TokenController',
       export: 'Exportação de rota',
       routes: 'Rotas',
-      tokens: 'Fichas controladas',
+      tokens: 'Tokens controlados',
       status: 'Status do TokenController',
     },
     ready: {
@@ -11180,27 +11179,28 @@ const TokenControllerMod = (() => {
     },
     messages: {
       migrated:
-        'Atualizado da versão 4. Rotas mantidas: {routes}. Fichas em patrulha mantidas: {patrols}. Suas macros antigas e os comandos !tc continuam funcionando.',
+        'Atualizado da versão 4. Rotas mantidas: {routes}. Tokens em patrulha mantidos: {patrols}. Suas macros antigas e os comandos !tc continuam funcionando.',
       removedGuide:
-        'O antigo folheto "TokenController Usage Guide", que os jogadores podiam ver, foi substituído pelo folheto de Ajuda, visível só para o GM.',
-      pruned: 'Patrulhas removidas porque suas fichas não existem mais: {count}.',
-      readyHint: 'Digite !tokencontroller para abrir o menu ou abra o folheto Command Deck.',
+        'O antigo folheto "TokenController Usage Guide", que os jogadores podiam ver, foi substituído pelo folheto de Ajuda, visível só para o Mestre.',
+      pruned: 'Patrulhas removidas porque seus tokens não existem mais: {count}.',
+      readyHint:
+        'Digite !tokencontroller para abrir o menu ou abra o folheto do Painel de comandos.',
       combatStarted: {
         pause: 'O combate começou: as patrulhas ficam pausadas até o combate terminar.',
         step: 'O combate começou: as patrulhas avançam uma etapa a cada turno.',
       },
       combatEnded: 'O combate acabou: as patrulhas continuam.',
       routeAdded: 'Rota "{name}" adicionada ({mode}).',
-      routeUpdated: 'Rota "{name}" atualizada. As fichas nessa rota continuam com a nova rota.',
-      confirmRemove: 'Remover a rota "{name}"? Fichas nessa rota que vão parar: {count}.',
-      routeRemoved: 'Rota "{name}" removida. Fichas paradas: {count}.',
+      routeUpdated: 'Rota "{name}" atualizada. Os tokens nessa rota continuam com a nova rota.',
+      confirmRemove: 'Remover a rota "{name}"? Tokens nessa rota que vão parar: {count}.',
+      routeRemoved: 'Rota "{name}" removida. Tokens parados: {count}.',
       routeRenamed: 'Rota "{from}" renomeada para "{to}".',
       examplesAdded: 'Rotas de exemplo adicionadas: {count}.',
       exportHint: 'Copie o texto abaixo e cole depois de {command} em qualquer jogo.',
       imported: '{added} rotas importadas; {skipped} ignoradas (nome já usado ou inválido).',
       started: '{tokens} começou em "{name}".',
       stopped: 'Tokens parados: {count}.',
-      reset: 'Fichas devolvidas ao ponto de partida: {count}.',
+      reset: 'Tokens devolvidos ao ponto de partida: {count}.',
       locked: 'Bloqueado: {tokens} ({mode}).',
       unlocked: 'Desbloqueado: {tokens}.',
       leaderSet: '{token} é o líder. Selecione os seguidores e clique em Seguir.',
@@ -11218,7 +11218,7 @@ const TokenControllerMod = (() => {
       resumed: 'As patrulhas foram retomadas.',
       journalRebuilt: 'Apostilas reconstruídas: {help} e {deck}.',
       markerStopped: 'Parado por um marcador de parada: {tokens}.',
-      markerReset: 'Devolvidas ao ponto de partida por um marcador de parada: {tokens}.',
+      markerReset: 'Devolvidos ao ponto de partida por um marcador de parada: {tokens}.',
     },
     errors: {
       noTokens: 'Nenhum token selecionado.',
@@ -11253,21 +11253,21 @@ const TokenControllerMod = (() => {
       routeOnOtherPage: '{tokens} não podem iniciar: "{name}" foi desenhada em outra página.',
       startOnOtherPage:
         '{tokens} não podem iniciar: o início fixo de "{name}" está em outra página.',
-      routeFull: '{tokens} não podem iniciar: "{name}" já tem {max} fichas.',
+      routeFull: '{tokens} não podem iniciar: "{name}" já tem {max} tokens.',
       noPage: 'A página não foi encontrada.',
       emptyTrack: '{tokens} não podem iniciar: "{name}" não tem movimentos.',
-      leaderNotFound: 'Nenhuma ficha chamada "{name}" foi encontrada nesta página.',
+      leaderNotFound: 'Nenhum token chamado "{name}" foi encontrado nesta página.',
       noLeader: 'Ainda não há líder.',
-      followLoop: '{tokens} não podem seguir uma ficha que os segue.',
+      followLoop: '{tokens} não podem seguir um token que os segue.',
       alreadyRecording: '{token} já está sendo gravado.',
-      recordingTokenGone: 'A ficha da gravação "{name}" não existe mais.',
+      recordingTokenGone: 'O token da gravação "{name}" não existe mais.',
       recordingEmpty: 'Nada foi registrado ainda.',
       unknownSetting: 'Não há configuração chamada "{key}".',
       badSettingValue: '"{value}" não é um valor válido para {key}.',
-      calibrateNeedsTokens: 'Selecione uma ou duas fichas encaixadas no centro das células.',
-      calibrateFailed: 'Não foi possível usar as fichas selecionadas para calibrar a grade.',
+      calibrateNeedsTokens: 'Selecione um ou dois tokens encaixados no centro das células.',
+      calibrateFailed: 'Não foi possível usar os tokens selecionados para calibrar a grade.',
       unknownCommand: 'Comando desconhecido "{command}".',
-      gmOnly: 'Somente o GM pode usar o TokenController.',
+      gmOnly: 'Somente o Mestre pode usar o TokenController.',
       internal: 'Algo deu errado. Os detalhes estão no console da API.',
     },
     hints: {
@@ -11284,31 +11284,31 @@ const TokenControllerMod = (() => {
         'Desenhe a rota com uma ferramenta de desenho, selecione-a (arraste uma caixa ao redor de um contorno fino se o clique não pegar) e tente novamente.',
       usageRoute: 'Opções: mode, interval, max, random, walls, start.',
       routeOnOtherPage: 'As rotas desenhadas funcionam apenas na página em que foram desenhadas.',
-      startOnOtherPage: 'Limpe o início fixo ou mova a ficha para essa página primeiro.',
+      startOnOtherPage: 'Limpe o início fixo ou mova o token para essa página primeiro.',
       noLeader:
         'Selecione o líder e clique em Líder, ou informe o nome dele: !tokencontroller follow Nome',
-      leaderNotFound: 'Use o nome da ficha exatamente como aparece no mapa, ou o ID da ficha.',
+      leaderNotFound: 'Use o nome do token exatamente como aparece no mapa, ou o ID do token.',
       badJson: 'Cole exatamente o texto de !tokencontroller export (ou v4 exportpaths).',
       unknownSetting: 'Digite !tokencontroller set para ver todas as configurações.',
       calibrateNeedsTokens:
-        'Uma ficha alinha a grade; duas fichas em células vizinhas de uma linha também fixam o tamanho da célula.',
+        'Um token alinha a grade; dois tokens em células vizinhas de uma linha também fixam o tamanho da célula.',
       calibrateFailed:
-        'Verifique se as fichas estão em células vizinhas da mesma linha (coluna nas páginas Hex (H)).',
+        'Verifique se os tokens estão em células vizinhas da mesma linha (coluna nas páginas Hex (H)).',
       unknownCommand: 'Digite !tokencontroller help para ver a lista de comandos.',
       tokenLocked: 'Desbloqueie o token primeiro.',
       tokenMarked: 'Remova o marcador ou altere a configuração Marcadores de parada.',
-      outsideArea: 'Mova as fichas para dentro da área primeiro ou ative Início aleatório na rota.',
+      outsideArea: 'Mova os tokens para dentro da área primeiro ou ative Início aleatório na rota.',
       selectOneArea:
         'Desenhe a área com uma ferramenta de desenho, selecione-a (arraste uma caixa ao redor de um contorno fino se o clique não pegar) e tente novamente.',
-      idsNotFound: 'Informe os IDs das fichas depois de --ids, separados por ponto e vírgula.',
+      idsNotFound: 'Informe os IDs dos tokens depois de --ids, separados por ponto e vírgula.',
     },
     warnings: {
-      idsNotFound: 'Nenhuma ficha tem esses IDs, então eles foram ignorados: {ids}.',
+      idsNotFound: 'Nenhum token tem esses IDs, então eles foram ignorados: {ids}.',
       offPage: 'Parte da rota sai da página (etapas: {count}). Essas etapas são ignoradas.',
       combatTrackerOnly:
         'A Detecção de Combate está definida para o rastreador de turnos, então este interruptor não terá efeito até que você mude isso.',
       unitPx:
-        'A versão 5 lê o tamanho da célula de cada página, então a antiga configuração Pixels Per Unit não é mais usada. Se as fichas não ficarem alinhadas, use !tokencontroller calibrate.',
+        'A versão 5 lê o tamanho da célula de cada página, então a antiga configuração Pixels Per Unit não é mais usada. Se os tokens não ficarem alinhados, use !tokencontroller calibrate.',
     },
     values: {
       on: 'Ligado',
@@ -11344,8 +11344,8 @@ const TokenControllerMod = (() => {
       },
       combatDetection: {
         tracker: 'Rastreador de turnos',
-        manual: 'Interruptor do GM',
-        both: 'Rastreador de turnos ou interruptor do GM',
+        manual: 'Interruptor do Mestre',
+        both: 'Rastreador de turnos ou interruptor do Mestre',
       },
       combatBehaviour: {
         pause: 'Pausa',
@@ -11375,8 +11375,8 @@ const TokenControllerMod = (() => {
         turn: 'Dar meia-volta nas paredes',
       },
       wallCheck: {
-        centre: 'Centro da ficha',
-        width: 'Ficha inteira',
+        centre: 'Centro do token',
+        width: 'Token inteiro',
       },
       oneWayWalls: {
         block: 'Bloquear',
@@ -11388,7 +11388,7 @@ const TokenControllerMod = (() => {
       },
     },
     menu: {
-      statusRunning: 'Fichas em patrulha: {patrols}. Rotas: {routes}.',
+      statusRunning: 'Tokens em patrulha: {patrols}. Rotas: {routes}.',
       statusPaused: 'Todas as patrulhas estão pausadas.',
       statusCombat: {
         pause: 'Em combate: as patrulhas são pausadas.',
@@ -11398,7 +11398,7 @@ const TokenControllerMod = (() => {
       noRoutes:
         'Ainda não há rotas. Adicione uma, desenhe uma, registre uma ou adicione os exemplos.',
       create: 'Nova rota',
-      selected: 'Fichas selecionadas',
+      selected: 'Tokens selecionados',
       tools: 'Ferramentas',
       recordings: 'Gravações',
       patrols: 'Patrulhas',
@@ -11449,7 +11449,7 @@ const TokenControllerMod = (() => {
       name: 'Nome da rota',
       code: 'Código da etapa',
       interval: 'Milissegundos por etapa (0 = padrão)',
-      maxTokens: 'Máximo de fichas ao mesmo tempo (0 = sem limite)',
+      maxTokens: 'Máximo de tokens ao mesmo tempo (0 = sem limite)',
       newName: 'Novo nome',
       route: 'Nome da rota',
     },
@@ -11460,21 +11460,21 @@ const TokenControllerMod = (() => {
       path: 'Caminho',
       mode: 'Modo',
       interval: 'Intervalo',
-      maxTokens: 'Máximo de fichas',
+      maxTokens: 'Máximo de tokens',
       randomStart: 'Início aleatório',
       walls: 'Paredes',
       start: 'Início fixo',
-      tokens: 'Fichas',
+      tokens: 'Tokens',
     },
     record: {
       title: 'Gravando "{name}"',
       intro:
-        'Gravando {token} (movimentos até agora: {count}). Clique nas setas ou arraste a ficha no mapa; cada movimento é gravado.',
+        'Gravando {token} (movimentos até agora: {count}). Clique nas setas ou arraste o token no mapa; cada movimento é gravado.',
     },
     settings: {
       showReadyMessage: {
         label: 'Mostrar a mensagem de pronto ao carregar',
-        desc: 'Sussurra ao GM um pequeno cartão com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
+        desc: 'Sussurra ao Mestre um pequeno cartão com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
       },
       interval: {
         label: 'Intervalo',
@@ -11485,8 +11485,8 @@ const TokenControllerMod = (() => {
         desc: 'cell move uma célula por etapa; segment move uma etapa inteira (como U3) de uma só vez, como fazia a versão 4.',
       },
       facing: {
-        label: 'Virar fichas',
-        desc: 'Vira as fichas na direção para onde estão indo: off, ou o lado para onde a imagem da ficha está voltada (up, down, left ou right).',
+        label: 'Virar tokens',
+        desc: 'Vira os tokens na direção para onde estão indo: off, ou o lado para onde a imagem do token está voltada (up, down, left ou right).',
       },
       combatDetection: {
         label: 'Detecção de Combate',
@@ -11498,11 +11498,11 @@ const TokenControllerMod = (() => {
       },
       lockMode: {
         label: 'Modo de bloqueio',
-        desc: 'Como Bloquear segura uma ficha: native (o bloqueio de posição do próprio Roll20, para que ninguém possa arrastá-la), revert (os movimentos são desfeitos) ou freeze (ela para de patrulhar e seguir, mas ainda pode ser arrastada).',
+        desc: 'Como Bloquear segura um token: native (o bloqueio de posição do próprio Roll20, para que ninguém possa arrastá-lo), revert (os movimentos são desfeitos) ou freeze (ele para de patrulhar e seguir, mas ainda pode ser arrastado).',
       },
       lockMarker: {
         label: 'Marcador de bloqueio',
-        desc: 'Marcador de status mostrado nas fichas bloqueadas, ou none (nenhum). Os jogadores podem ver os marcadores.',
+        desc: 'Marcador de status mostrado nos tokens bloqueados, ou none (nenhum). Os jogadores podem ver os marcadores.',
       },
       followMode: {
         label: 'Modo Seguir',
@@ -11510,15 +11510,15 @@ const TokenControllerMod = (() => {
       },
       manualMove: {
         label: 'Arrastar uma patrulha',
-        desc: 'Ao arrastar uma ficha em patrulha: continue (a rota continua de onde você a soltou) ou stop (a patrulha termina).',
+        desc: 'Ao arrastar um token em patrulha: continue (a rota continua de onde você a soltou) ou stop (a patrulha termina).',
       },
       stopMarkers: {
         label: 'Marcadores de parada',
-        desc: 'Marcadores de status que tiram uma ficha da rota e a fazem parar de seguir, separados por ponto e vírgula (por exemplo dead;red), ou none (nenhum). Os seguidores de um líder com um desses marcadores também param.',
+        desc: 'Marcadores de status que tiram um token da rota e o fazem parar de seguir, separados por ponto e vírgula (por exemplo dead;red), ou none (nenhum). Os seguidores de um líder com um desses marcadores também param.',
       },
       markerAction: {
         label: 'Ação do marcador de parada',
-        desc: 'O que uma ficha em patrulha faz quando recebe um marcador de parada: stop (fica onde está) ou reset (volta para o ponto de partida).',
+        desc: 'O que um token em patrulha faz quando recebe um marcador de parada: stop (fica onde está) ou reset (volta para o ponto de partida).',
       },
       wallMode: {
         label: 'Paredes',
@@ -11526,19 +11526,19 @@ const TokenControllerMod = (() => {
       },
       wallCheck: {
         label: 'Verificação de parede',
-        desc: 'centre: só o centro da ficha precisa ficar longe das paredes. width: a ficha inteira também, então uma ficha grande não consegue passar por uma abertura estreita.',
+        desc: 'centre: só o centro do token precisa ficar longe das paredes. width: o token inteiro também, então um token grande não consegue passar por uma abertura estreita.',
       },
       oneWayWalls: {
         label: 'Paredes Unidirecionais',
-        desc: 'Se as paredes unidirecionais param as fichas (block) ou não (pass).',
+        desc: 'Se as paredes unidirecionais param os tokens (block) ou não (pass).',
       },
       transparentWalls: {
         label: 'Paredes transparentes',
-        desc: 'Se as paredes transparentes, que deixam a luz passar, param as fichas (block) ou não (pass).',
+        desc: 'Se as paredes transparentes, que deixam a luz passar, param os tokens (block) ou não (pass).',
       },
       buttonStep: {
         label: 'Células por clique',
-        desc: 'Quanto as setas de gravação movem uma ficha.',
+        desc: 'Quanto as setas de gravação movem um token.',
       },
       language: {
         label: 'Idioma',
@@ -11547,9 +11547,9 @@ const TokenControllerMod = (() => {
     },
     status: {
       routes: 'Rotas',
-      patrols: 'Fichas em patrulha',
-      followers: 'Fichas seguidoras',
-      locked: 'Fichas bloqueadas',
+      patrols: 'Tokens em patrulha',
+      followers: 'Tokens seguidores',
+      locked: 'Tokens bloqueados',
       recordings: 'Gravações',
       paused: 'Pausado',
       combat: 'Combate',
@@ -11561,35 +11561,35 @@ const TokenControllerMod = (() => {
     help: {
       menu: 'Mostre o cardápio.',
       start: 'Coloque os tokens selecionados em uma rota.',
-      stop: 'Pare as fichas selecionadas (patrulhas e seguimento), todas as fichas de uma rota ou all (todas).',
-      reset: 'Leve as fichas de volta ao ponto de partida e pare-as.',
+      stop: 'Pare os tokens selecionados (patrulhas e seguimento), todos os tokens de uma rota ou all (todos).',
+      reset: 'Leve os tokens de volta ao ponto de partida e pare-os.',
       pause: 'Pause ou retome cada patrulha.',
-      lock: 'Mantenha as fichas selecionadas no lugar ou libere-as.',
-      leader: 'Escolha a ficha selecionada como líder a ser seguido.',
-      follow: 'Faça com que as fichas selecionadas sigam o líder ou uma ficha indicada pelo nome.',
+      lock: 'Mantenha os tokens selecionados no lugar ou libere-os.',
+      leader: 'Escolha o token selecionado como líder a ser seguido.',
+      follow: 'Faça com que os tokens selecionados sigam o líder ou um token indicado pelo nome.',
       unfollow: 'Pare os tokens selecionados a seguir.',
       add: 'Crie uma rota a partir de um código da etapa, como U2R2D2L2.',
       edit: 'Altere o código de etapa de uma rota.',
       draw: 'Crie uma rota que siga o desenho selecionado nesta página.',
       bounce:
-        'Crie uma rota em que as fichas vagam dentro do desenho fechado selecionado, rebatendo nas bordas.',
-      record: 'Grave uma rota movendo a ficha selecionada com botões ou arrastando-a.',
+        'Crie uma rota em que os tokens vagam dentro do desenho fechado selecionado, rebatendo nas bordas.',
+      record: 'Grave uma rota movendo o token selecionado com botões ou arrastando-o.',
       route: 'Altere uma opção de rota: mode, interval, max, random, walls ou start.',
       show: 'Mostrar detalhes e botões de uma rota.',
       rename: 'Renomeie uma rota.',
       copy: 'Copie uma rota com um novo nome.',
       remove: 'Remover uma rota (pergunta primeiro).',
-      ids: 'Atue sobre as fichas com esses IDs em vez das selecionadas, para que outros Mods, como o ScriptCards, possam controlar fichas. remove --ids tira as fichas de suas rotas; nunca remove uma rota.',
-      list: 'Liste as rotas ou as fichas que estão sendo controladas.',
+      ids: 'Atue sobre os tokens com esses IDs em vez dos selecionados, para que outros Mods, como o ScriptCards, possam controlar tokens. remove --ids tira os tokens de suas rotas; nunca remove uma rota.',
+      list: 'Liste as rotas ou os tokens que estão sendo controlados.',
       examples: 'Adicione as rotas de exemplo.',
       export: 'Mostre rotas como texto para copiar em outro jogo.',
       import: 'Adicione rotas do texto de exportação.',
       combat: 'Ative ou desative o combate manualmente.',
       set: 'Altere uma configuração ou mostre todas as configurações.',
       calibrate:
-        'Alinhe a grade com fichas encaixadas no centro das células ou remova a calibração.',
+        'Alinhe a grade com tokens encaixados no centro das células ou remova a calibração.',
       status: 'Mostre o que o Mod está fazendo e como ele vê esta página.',
-      journal: 'Reconstrua os folhetos de Ajuda e Command Deck.',
+      journal: 'Reconstrua os folhetos de Ajuda e do Painel de comandos.',
       help: 'Mostre esta lista.',
       footer:
         'As instruções completas estão no folheto "{help}"; os botões estão em "{deck}". {legacy} continuam funcionando com os comandos da versão 4.',
@@ -11626,25 +11626,25 @@ const TokenControllerMod = (() => {
       subtitle: 'Patrulhas, seguidores e bloqueios para jogos Jumpgate e Legacy',
       overview: {
         heading: 'Visão geral',
-        body: 'O TokenController move as fichas para você. Dê a um guarda uma rota de patrulha, faça uma carroça seguir o condutor ou fixe uma estátua no lugar. As rotas podem ser digitadas como um código da etapa, traçadas a partir de um desenho no mapa ou gravadas movendo uma ficha. As rotas funcionam em páginas com grade quadrada, hexagonal, isométrica ou dimétrica e em páginas sem grade.',
+        body: 'O TokenController move os tokens para você. Dê a um guarda uma rota de patrulha, faça uma carroça seguir o condutor ou fixe uma estátua no lugar. As rotas podem ser digitadas como um código da etapa, traçadas a partir de um desenho no mapa ou gravadas movendo um token. As rotas funcionam em páginas com grade quadrada, hexagonal, isométrica ou dimétrica e em páginas sem grade.',
       },
       quickStart: {
         heading: 'Início rápido',
         steps: [
-          'Abra o folheto Command Deck ou digite !tokencontroller para abrir o menu.',
+          'Abra o folheto do Painel de comandos ou digite !tokencontroller para abrir o menu.',
           'Clique em Exemplos para adicionar algumas rotas prontas ou em Código da etapa para digitar a sua (por exemplo, U2R2D2L2).',
-          'Selecione uma ou mais fichas e clique em Iniciar ao lado de uma rota.',
-          'Selecione uma ficha e clique em Parar para pará-la, ou em Redefinir para levá-la de volta ao ponto de partida.',
+          'Selecione um ou mais tokens e clique em Iniciar ao lado de uma rota.',
+          'Selecione um token e clique em Parar para pará-lo, ou em Redefinir para levá-lo de volta ao ponto de partida.',
         ],
       },
       routes: {
         heading: 'Criando rotas',
         points: [
           'Código da etapa: digite movimentos como U2R2D2L2. Os códigos não estão vinculados a um local no mapa, portanto, a mesma rota funciona em qualquer lugar.',
-          'Do desenho: desenhe uma linha, polígono, forma à mão livre, retângulo ou elipse com as ferramentas de desenho, selecione-o e clique em Do desenho. As fichas andam ao longo dele, apenas nessa página. Você pode apagar o desenho depois.',
-          'Gravar: selecione uma ficha e clique em Gravar. Mova-a com os botões de seta ou arraste-a no mapa (os waypoints do Roll20 são seguidos) e clique em Salvar. Em grades quadradas, a gravação vira um código da etapa que você pode editar.',
+          'Do desenho: desenhe uma linha, polígono, forma à mão livre, retângulo ou elipse com as ferramentas de desenho, selecione-o e clique em Do desenho. Os tokens andam ao longo dele, apenas nessa página. Você pode apagar o desenho depois.',
+          'Gravar: selecione um token e clique em Gravar. Mova-o com os botões de seta ou arraste-o no mapa (os waypoints do Roll20 são seguidos) e clique em Salvar. Em grades quadradas, a gravação vira um código da etapa que você pode editar.',
           'Rotas em Ciclo recomeçam do início; rotas em Vai e volta voltam pelo caminho por onde vieram; rotas em Uma vez param no fim. Rotas novas que terminam onde começam ficam em Ciclo; as outras ficam em Vai e volta.',
-          'Área de rebote: desenhe uma forma fechada ao redor da área, selecione-a e clique em Área de rebote. As fichas iniciadas nela andam em linha reta e rebatem nas bordas (e nas paredes, a menos que a rota as ignore), mudando um pouco de direção ao acaso a cada vez. Início aleatório coloca cada ficha em uma célula aleatória da área.',
+          'Área de rebote: desenhe uma forma fechada ao redor da área, selecione-a e clique em Área de rebote. Os tokens iniciados nela andam em linha reta e rebatem nas bordas (e nas paredes, a menos que a rota as ignore), mudando um pouco de direção ao acaso a cada vez. Início aleatório coloca cada token em uma célula aleatória da área.',
         ],
       },
       codes: {
@@ -11653,10 +11653,10 @@ const TokenControllerMod = (() => {
         move: 'Mova para cima, para baixo, para a esquerda ou para a direita, uma célula.',
         diagonal: 'Mova-se na diagonal.',
         distance: 'Um número depois de uma direção indica quantas células mover.',
-        face: 'Vira para uma direção sem se mover (precisa de Virar fichas).',
+        face: 'Vira para uma direção sem se mover (precisa de Virar tokens).',
         wait: 'Espera uma etapa, ou o número de etapas indicado.',
         stealth:
-          'Move a ficha entre a camada de fichas e a camada do GM, para que ela desapareça e reapareça.',
+          'Move o token entre a camada de tokens e a camada do Mestre, para que ele desapareça e reapareça.',
       },
       routeOptions: {
         heading: 'Opções de rota',
@@ -11664,25 +11664,25 @@ const TokenControllerMod = (() => {
         colMeaning: 'Significado',
         mode: 'loop (laço), pingpong (vai e volta) ou once (uma vez).',
         interval: 'Milissegundos por etapa para esta rota ou 0 para o intervalo global.',
-        max: 'O número máximo de fichas que podem estar na rota ao mesmo tempo, ou 0 para sem limite.',
-        random: 'on: cada ficha começa em um ponto aleatório da rota.',
+        max: 'O número máximo de tokens que podem estar na rota ao mesmo tempo, ou 0 para sem limite.',
+        random: 'on: cada token começa em um ponto aleatório da rota.',
         walls:
           'ignore (atravessar paredes), hold (esperar nas paredes e portas fechadas), turn (dar meia-volta) ou default (usar a configuração Paredes).',
         start:
-          'set: as fichas pulam para a posição da ficha selecionada quando são iniciadas. clear: elas começam onde estão.',
+          'set: os tokens pulam para a posição do token selecionado quando são iniciados. clear: eles começam onde estão.',
       },
       tokens: {
-        heading: 'Controlando fichas',
+        heading: 'Controlando tokens',
         points: [
-          'Uma ficha fica em uma rota de cada vez. Iniciá-la em outra rota substitui a primeira.',
-          'Parar deixa as fichas onde estão. Redefinir as coloca de volta onde estavam antes de começarem, na camada original.',
-          'Bloquear mantém uma ficha no lugar. As fichas bloqueadas não patrulham nem seguem até serem desbloqueadas.',
-          'Seguir: selecione o líder e clique em Líder, depois selecione os seguidores e clique em Seguir. Você também pode digitar o nome do líder: !tokencontroller follow Chefe Goblin. Os seguidores seguem fichas em patrulha, fichas que você arrasta e fichas movidas pelo TokenMod.',
+          'Um token fica em uma rota de cada vez. Iniciá-lo em outra rota substitui a primeira.',
+          'Parar deixa os tokens onde estão. Redefinir os coloca de volta onde estavam antes de começarem, na camada original.',
+          'Bloquear mantém um token no lugar. Os tokens bloqueados não patrulham nem seguem até serem desbloqueados.',
+          'Seguir: selecione o líder e clique em Líder, depois selecione os seguidores e clique em Seguir. Você também pode digitar o nome do líder: !tokencontroller follow Chefe Goblin. Os seguidores seguem tokens em patrulha, tokens que você arrasta e tokens movidos pelo TokenMod.',
           'Os seguidores podem seguir outros seguidores, formando uma corrente ou coluna.',
-          'Em fila indiana, cada seguidor fica atrás o bastante para não encostar na ficha da frente, medido pelo lado maior de cada uma, para que carroças e carros maiores que uma célula não se sobreponham.',
-          'Arrastar uma ficha em patrulha faz a patrulha continuar de onde você a soltou, a menos que Arrastar uma patrulha esteja definido como Parar a patrulha.',
+          'Em fila indiana, cada seguidor fica atrás o bastante para não encostar no token da frente, medido pelo lado maior de cada um, para que carroças e carros maiores que uma célula não se sobreponham.',
+          'Arrastar um token em patrulha faz a patrulha continuar de onde você a soltou, a menos que Arrastar uma patrulha esteja definido como Parar a patrulha.',
           'Paredes: com a configuração Paredes ativada, patrulhas e seguidores não atravessam paredes de iluminação dinâmica nem portas e janelas fechadas; portas e janelas abertas os deixam passar. Dê a uma rota sua própria opção walls (por exemplo, ignore para um fantasma).',
-          'Marcadores de parada: uma ficha que recebe um desses marcadores de status (por exemplo, dead) sai da rota e para de seguir, e os seguidores de um líder que receba um deles também param. Defina-os com !tokencontroller set stopMarkers dead;red. Isso também funciona quando outro Mod adiciona o marcador.',
+          'Marcadores de parada: um token que recebe um desses marcadores de status (por exemplo, dead) sai da rota e para de seguir, e os seguidores de um líder que receba um deles também param. Defina-os com !tokencontroller set stopMarkers dead;red. Isso também funciona quando outro Mod adiciona o marcador.',
         ],
       },
       grids: {
@@ -11690,8 +11690,8 @@ const TokenControllerMod = (() => {
         points: [
           'O tamanho da célula e o tipo de grade são lidos em cada página, portanto, páginas diferentes podem usar grades diferentes.',
           'U e D sempre significam para cima e para baixo na tela. Em grades hexagonais, movimentos sem vizinho correspondente fazem zigue-zague; em grades isométricas e dimétricas, as diagonais atravessam um losango.',
-          'Em páginas com o encaixe desativado, as fichas se movem em etapas de 70 pixels sem se alinhar a uma grade.',
-          'Se as fichas saírem da grade, encaixe uma ficha no centro de uma célula, selecione-a e clique em Calibrar. Selecione duas fichas em células vizinhas de uma linha para fixar também o tamanho da célula.',
+          'Em páginas com o encaixe desativado, os tokens se movem em etapas de 70 pixels sem se alinhar a uma grade.',
+          'Se os tokens saírem da grade, encaixe um token no centro de uma célula, selecione-o e clique em Calibrar. Selecione dois tokens em células vizinhas de uma linha para fixar também o tamanho da célula.',
         ],
       },
       combat: {
@@ -11706,7 +11706,7 @@ const TokenControllerMod = (() => {
         heading: 'Comandos',
         intro:
           'Somente GMs podem usar esses comandos. As rotas podem ser nomeadas ou referenciadas por seu #id nos botões do menu. Coloque nomes com espaços entre “aspas” quando um comando leva dois nomes.',
-        mods: 'Outros Mods também podem enviar esses comandos, por exemplo a partir do ScriptCards. Como não podem selecionar fichas, eles as indicam com --ids seguido dos IDs das fichas separados por ponto e vírgula: !tc stop --ids ID1;ID2. As respostas vão para o GM.',
+        mods: 'Outros Mods também podem enviar esses comandos, por exemplo a partir do ScriptCards. Como não podem selecionar tokens, eles as indicam com --ids seguido dos IDs dos tokens separados por ponto e vírgula: !tc stop --ids ID1;ID2. As respostas vão para o Mestre.',
         colCommand: 'Comando',
         colDesc: 'O que isso faz',
       },
@@ -11721,12 +11721,12 @@ const TokenControllerMod = (() => {
       upgrading: {
         heading: 'Atualização da versão 4',
         points: [
-          'Caminhos, fichas em patrulha, bloqueios, seguidores e rascunhos inacabados são mantidos. Os rascunhos viram rotas cujo nome termina em "(draft)".',
+          'Caminhos, tokens em patrulha, bloqueios, seguidores e rascunhos inacabados são mantidos. Os rascunhos viram rotas cujo nome termina em "(draft)".',
           'Suas configurações da versão 4 são mantidas: intervalo, subetapas, rotação, patrulha de combate e unidades por clique.',
           'Os comandos !tc e !token-control e as macros T-Cntrl_ continuam funcionando. A tabela mostra os novos comandos.',
           'A versão 4 enviava o menu completo após cada ação; a versão 5 envia uma resposta curta.',
           'A configuração Pixels Per Unit desapareceu: o tamanho da célula vem de cada página. O HTML Builder não é mais necessário.',
-          'O antigo folheto Usage Guide, que todos os jogadores podiam ver, foi substituído por este folheto visível só para o GM.',
+          'O antigo folheto Usage Guide, que todos os jogadores podiam ver, foi substituído por este folheto visível só para o Mestre.',
         ],
         colV4: 'Versão 4',
         colV5: 'Versão 5',
@@ -11734,8 +11734,8 @@ const TokenControllerMod = (() => {
       troubleshooting: {
         heading: 'Solução de problemas',
         points: [
-          'As fichas não se movem: confira o Status. As patrulhas esperam enquanto estão pausadas ou bloqueadas, e em combate quando o Comportamento de Combate está em Pausa.',
-          'As fichas se movem a distância errada: o tamanho da grade ou o encaixe da página pode ter mudado; tente Calibrar.',
+          'Os tokens não se movem: confira o Status. As patrulhas esperam enquanto estão pausadas ou bloqueadas, e em combate quando o Comportamento de Combate está em Pausa.',
+          'Os tokens se movem a distância errada: o tamanho da grade ou o encaixe da página pode ter mudado; tente Calibrar.',
           'Uma rota desenhada não inicia: rotas desenhadas só funcionam na página em que foram desenhadas.',
           'Os seguidores não se movem quando outro Mod move o líder: apenas o TokenMod relata seus movimentos. Outros Mods podem chamar TokenController.ObserveTokenChange.',
           'Informe problemas no fórum do Roll20, junto com as mensagens que aparecerem no console da API.',
@@ -11759,9 +11759,9 @@ const TokenControllerMod = (() => {
     },
     deck: {
       subtitle: 'Painel de comandos',
-      patrolsDesc: 'Inicie, pare e pause patrulhas. Selecione as fichas primeiro.',
-      createDesc: 'Crie rotas a partir de um código da etapa, de um desenho ou gravando uma ficha.',
-      selectedDesc: 'Bloqueie fichas ou faça-as seguir um líder.',
+      patrolsDesc: 'Inicie, pare e pause patrulhas. Selecione os tokens primeiro.',
+      createDesc: 'Crie rotas a partir de um código da etapa, de um desenho ou gravando um token.',
+      selectedDesc: 'Bloqueie tokens ou faça-os seguir um líder.',
       toolsDesc: 'Combate, configurações e ferramentas de grade.',
       footer: 'As instruções completas estão no folheto "{help}".',
     },
@@ -11774,7 +11774,7 @@ const TokenControllerMod = (() => {
       help: 'Команды TokenController',
       export: 'Экспорт маршрута',
       routes: 'Маршруты',
-      tokens: 'Управляемые жетоны',
+      tokens: 'Управляемые токены',
       status: 'Состояние TokenController',
     },
     ready: {
@@ -11783,12 +11783,12 @@ const TokenControllerMod = (() => {
     },
     messages: {
       migrated:
-        'Обновлено с версии 4. Сохранено маршрутов: {routes}. Сохранено патрулирующих жетонов: {patrols}. Ваши старые макросы и команды !tc по-прежнему работают.',
+        'Обновлено с версии 4. Сохранено маршрутов: {routes}. Сохранено патрулирующих токенов: {patrols}. Ваши старые макросы и команды !tc по-прежнему работают.',
       removedGuide:
-        'Старый раздаточный материал «TokenController Usage Guide», который видели игроки, заменён раздаточным материалом Help, доступным только GM.',
-      pruned: 'Забыты патрули, жетонов которых больше нет: {count}.',
+        'Старый раздаточный материал «TokenController Usage Guide», который видели игроки, заменён раздаточным материалом Help, доступным только мастеру.',
+      pruned: 'Забыты патрули, токенов которых больше нет: {count}.',
       readyHint:
-        'Введите !tokencontroller, чтобы открыть меню, или откройте раздаточный материал Command Deck.',
+        'Введите !tokencontroller, чтобы открыть меню, или откройте раздаточный материал «Панель команд».',
       combatStarted: {
         pause: 'Бой начался: патрулирование приостановлено до его окончания.',
         step: 'Бой начался: патрули каждый ход передвигаются на один шаг.',
@@ -11796,9 +11796,9 @@ const TokenControllerMod = (() => {
       combatEnded: 'Бой окончен: патрули продолжаются.',
       routeAdded: 'Добавлен маршрут «{name}» ({mode}).',
       routeUpdated:
-        'Маршрут «{name}» обновлен. Жетоны на нем продолжают движение по новому маршруту.',
-      confirmRemove: 'Удалить маршрут «{name}»? Остановится жетонов: {count}.',
-      routeRemoved: 'Маршрут «{name}» удалён. Остановлено жетонов: {count}.',
+        'Маршрут «{name}» обновлен. Токены на нем продолжают движение по новому маршруту.',
+      confirmRemove: 'Удалить маршрут «{name}»? Остановится токенов: {count}.',
+      routeRemoved: 'Маршрут «{name}» удалён. Остановлено токенов: {count}.',
       routeRenamed: 'Маршрут «{from}» переименован в «{to}».',
       examplesAdded: 'Добавлены примеры маршрутов: {count}.',
       exportHint: 'Скопируйте текст ниже и вставьте его после {command} в любой игре.',
@@ -11806,7 +11806,7 @@ const TokenControllerMod = (() => {
         'Импортировано маршрутов: {added}; пропущено: {skipped} (название уже занято или недопустимо).',
       started: '{tokens} началось в "{name}".',
       stopped: 'Токены остановлены: {count}.',
-      reset: 'Жетонов возвращено на исходные места: {count}.',
+      reset: 'Токенов возвращено на исходные места: {count}.',
       locked: 'Закреплено: {tokens} ({mode}).',
       unlocked: 'Откреплено: {tokens}.',
       leaderSet: '{token} теперь лидер. Выберите последователей и нажмите «Следовать».',
@@ -11844,12 +11844,12 @@ const TokenControllerMod = (() => {
       drawingEmpty: 'В выбранном рисунке слишком мало точек, чтобы по нему двигаться.',
       usageRoute: 'Укажите маршрут, опцию и значение.',
       unknownRouteOption: 'Параметра маршрута «{option}» не существует.',
-      selectOneToken: 'Выберите ровно один жетон.',
+      selectOneToken: 'Выберите ровно один токен.',
       badRouteValue: '«{value}» не является допустимым значением для {option}.',
       usageRename: 'Дайте маршрут и его новое имя.',
       usageCopy: 'Укажите маршрут и имя копии.',
       badJson: 'Это не текст экспорта маршрута.',
-      tokenLocked: '{tokens} не может запуститься: жетон закреплён.',
+      tokenLocked: '{tokens} не может запуститься: токен закреплён.',
       tokenMarked: 'Невозможно запустить {tokens}: на них стоит стоп-маркер.',
       outsideArea: 'Невозможно запустить {tokens}: они находятся за пределами области «{name}».',
       selectOneArea:
@@ -11862,25 +11862,25 @@ const TokenControllerMod = (() => {
       startOnOtherPage:
         'Невозможно запустить {tokens}: фиксированный старт маршрута «{name}» находится на другой странице.',
       routeFull:
-        'Невозможно запустить {tokens}: на маршруте «{name}» уже достигнут максимум жетонов ({max}).',
+        'Невозможно запустить {tokens}: на маршруте «{name}» уже достигнут максимум токенов ({max}).',
       noPage: 'Страница не найдена.',
       emptyTrack: 'Невозможно запустить {tokens}: в маршруте «{name}» нет перемещений.',
-      leaderNotFound: 'На этой странице не найден жетон с именем «{name}».',
+      leaderNotFound: 'На этой странице не найден токен с именем «{name}».',
       noLeader: 'Лидера пока нет.',
-      followLoop: '{tokens} не могут следовать за жетоном, который следует за ними.',
+      followLoop: '{tokens} не могут следовать за токеном, который следует за ними.',
       alreadyRecording: '{token} уже записывается.',
-      recordingTokenGone: 'Жетон для записи «{name}» больше не существует.',
+      recordingTokenGone: 'Токен для записи «{name}» больше не существует.',
       recordingEmpty: 'Еще ничего не записано.',
       unknownSetting: 'Нет настройки под названием «{key}».',
       badSettingValue: '«{value}» не является допустимым значением для {key}.',
-      calibrateNeedsTokens: 'Выберите один или два жетона, привязанных к центрам ячеек.',
-      calibrateFailed: 'Не удалось откалибровать сетку по выбранным жетонам.',
+      calibrateNeedsTokens: 'Выберите один или два токена, привязанных к центрам ячеек.',
+      calibrateFailed: 'Не удалось откалибровать сетку по выбранным токенам.',
       unknownCommand: 'Неизвестная команда «{command}».',
-      gmOnly: 'Только GM может использовать TokenController.',
+      gmOnly: 'Только мастер может использовать TokenController.',
       internal: 'Что-то пошло не так. Подробности в консоли API.',
     },
     hints: {
-      noTokens: 'Сначала выберите жетоны на карте.',
+      noTokens: 'Сначала выберите токены на карте.',
       noRouteName: 'Например: !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: 'Введите !tokencontroller list, чтобы просмотреть все маршруты.',
       code: {
@@ -11894,33 +11894,33 @@ const TokenControllerMod = (() => {
       usageRoute: 'Параметры: mode, interval, max, random, walls, start.',
       routeOnOtherPage:
         'Нарисованные маршруты работают только на той странице, на которой они были нарисованы.',
-      startOnOtherPage: 'Очистите фиксированный старт или сначала перенесите жетон на ту страницу.',
+      startOnOtherPage: 'Очистите фиксированный старт или сначала перенесите токен на ту страницу.',
       noLeader:
         'Выберите лидера и нажмите «Лидер» или укажите его имя: !tokencontroller follow Имя',
-      leaderNotFound: 'Укажите имя жетона точно так, как оно показано на карте, или его ID.',
+      leaderNotFound: 'Укажите имя токена точно так, как оно показано на карте, или его ID.',
       badJson:
         'Вставьте без изменений текст из !tokencontroller export (или exportpaths версии 4).',
       unknownSetting: 'Введите !tokencontroller set, чтобы увидеть все настройки.',
       calibrateNeedsTokens:
-        'Один жетон выравнивает сетку; два жетона в соседних ячейках одной строки также задают размер ячейки.',
+        'Один токен выравнивает сетку; два токена в соседних ячейках одной строки также задают размер ячейки.',
       calibrateFailed:
-        'Убедитесь, что жетоны стоят в соседних ячейках одной строки (а на страницах Hex (H) одного столбца).',
+        'Убедитесь, что токены стоят в соседних ячейках одной строки (а на страницах Hex (H) одного столбца).',
       unknownCommand: 'Введите !tokencontroller help для получения списка команд.',
-      tokenLocked: 'Сначала открепите жетон.',
+      tokenLocked: 'Сначала открепите токен.',
       tokenMarked: 'Удалите маркер или измените настройку «Стоп-маркеры».',
       outsideArea:
-        'Сначала переместите жетоны внутрь области или включите для маршрута «Случайный старт».',
+        'Сначала переместите токены внутрь области или включите для маршрута «Случайный старт».',
       selectOneArea:
         'Нарисуйте область инструментом рисования, выделите её (если по тонкому контуру не удаётся попасть щелчком, обведите его рамкой), затем повторите попытку.',
-      idsNotFound: 'Укажите ID жетонов после --ids через точку с запятой.',
+      idsNotFound: 'Укажите ID токенов после --ids через точку с запятой.',
     },
     warnings: {
-      idsNotFound: 'Жетонов с такими ID нет, поэтому они пропущены: {ids}.',
+      idsNotFound: 'Токенов с такими ID нет, поэтому они пропущены: {ids}.',
       offPage: 'Часть маршрута выходит за пределы страницы (шаги: {count}). Эти шаги пропускаются.',
       combatTrackerOnly:
         '«Определение боя» настроено на трекер ходов, поэтому этот переключатель не будет действовать, пока вы его не измените.',
       unitPx:
-        'Версия 5 считывает размер ячейки с каждой страницы, поэтому старая настройка Pixels Per Unit больше не используется. Если жетоны не попадают в сетку, используйте !tokencontroller calibrate.',
+        'Версия 5 считывает размер ячейки с каждой страницы, поэтому старая настройка Pixels Per Unit больше не используется. Если токены не попадают в сетку, используйте !tokencontroller calibrate.',
     },
     values: {
       on: 'Включено',
@@ -11956,8 +11956,8 @@ const TokenControllerMod = (() => {
       },
       combatDetection: {
         tracker: 'Трекер ходов',
-        manual: 'Переключатель GM',
-        both: 'Трекер ходов или переключатель GM',
+        manual: 'Переключатель мастера',
+        both: 'Трекер ходов или переключатель мастера',
       },
       combatBehaviour: {
         pause: 'Пауза',
@@ -11987,8 +11987,8 @@ const TokenControllerMod = (() => {
         turn: 'Поворачивать назад у стен',
       },
       wallCheck: {
-        centre: 'Центр жетона',
-        width: 'Весь жетон',
+        centre: 'Центр токена',
+        width: 'Весь токен',
       },
       oneWayWalls: {
         block: 'Блокировать',
@@ -12000,7 +12000,7 @@ const TokenControllerMod = (() => {
       },
     },
     menu: {
-      statusRunning: 'Патрулирующие жетоны: {patrols}. Маршруты: {routes}.',
+      statusRunning: 'Патрулирующие токены: {patrols}. Маршруты: {routes}.',
       statusPaused: 'Все патрули приостановлены.',
       statusCombat: {
         pause: 'В бою: патрулирование приостановлено.',
@@ -12010,7 +12010,7 @@ const TokenControllerMod = (() => {
       noRoutes:
         'Маршрутов пока нет. Добавьте, нарисуйте или запишите маршрут либо добавьте примеры.',
       create: 'Новый маршрут',
-      selected: 'Выбранные жетоны',
+      selected: 'Выбранные токены',
       tools: 'Инструменты',
       recordings: 'Записи',
       patrols: 'Патрули',
@@ -12061,7 +12061,7 @@ const TokenControllerMod = (() => {
       name: 'Название маршрута',
       code: 'Код шага',
       interval: 'Миллисекунды на шаг (0 = по умолчанию)',
-      maxTokens: 'Максимум жетонов одновременно (0 = без ограничений)',
+      maxTokens: 'Максимум токенов одновременно (0 = без ограничений)',
       newName: 'Новое имя',
       route: 'Название маршрута',
     },
@@ -12072,21 +12072,21 @@ const TokenControllerMod = (() => {
       path: 'Путь',
       mode: 'Режим',
       interval: 'Интервал',
-      maxTokens: 'Максимум жетонов',
+      maxTokens: 'Максимум токенов',
       randomStart: 'Случайный старт',
       walls: 'Стены',
       start: 'Фиксированный старт',
-      tokens: 'Жетоны',
+      tokens: 'Токены',
     },
     record: {
       title: 'Запись "{name}"',
       intro:
-        'Запись {token} (перемещений: {count}). Нажимайте стрелки или перетаскивайте жетон по карте; каждое перемещение записывается.',
+        'Запись {token} (перемещений: {count}). Нажимайте стрелки или перетаскивайте токен по карте; каждое перемещение записывается.',
     },
     settings: {
       showReadyMessage: {
         label: 'Показывать сообщение о готовности при загрузке',
-        desc: 'При каждом запуске песочницы API шёпотом отправляет GM короткую карточку с кнопками «Меню», «Справка» и «Настройки».',
+        desc: 'При каждом запуске песочницы API шёпотом отправляет мастеру короткую карточку с кнопками «Меню», «Справка» и «Настройки».',
       },
       interval: {
         label: 'Интервал',
@@ -12094,11 +12094,11 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Движение',
-        desc: 'cell перемещает жетон на одну ячейку за шаг; segment проходит весь шаг (например, U3) сразу, как в версии 4.',
+        desc: 'cell перемещает токен на одну ячейку за шаг; segment проходит весь шаг (например, U3) сразу, как в версии 4.',
       },
       facing: {
-        label: 'Поворот жетонов',
-        desc: 'Поворачивать жетоны в сторону движения: off (не поворачивать) или с учётом того, куда смотрит изображение жетона: up (вверх), down (вниз), left (влево) или right (вправо).',
+        label: 'Поворот токенов',
+        desc: 'Поворачивать токены в сторону движения: off (не поворачивать) или с учётом того, куда смотрит изображение токена: up (вверх), down (вниз), left (влево) или right (вправо).',
       },
       combatDetection: {
         label: 'Определение боя',
@@ -12110,11 +12110,11 @@ const TokenControllerMod = (() => {
       },
       lockMode: {
         label: 'Режим закрепления',
-        desc: 'Как «Закрепить» удерживает жетон: native (собственная блокировка позиции Roll20, никто не сможет его перетащить), revert (перемещения отменяются) или freeze (жетон перестаёт патрулировать и следовать, но его всё ещё можно перетаскивать).',
+        desc: 'Как «Закрепить» удерживает токен: native (собственная блокировка позиции Roll20, никто не сможет его перетащить), revert (перемещения отменяются) или freeze (токен перестаёт патрулировать и следовать, но его всё ещё можно перетаскивать).',
       },
       lockMarker: {
         label: 'Маркер закрепления',
-        desc: 'Маркер состояния на закреплённых жетонах или none (нет). Игроки видят маркеры.',
+        desc: 'Маркер состояния на закреплённых токенах или none (нет). Игроки видят маркеры.',
       },
       followMode: {
         label: 'Режим следования',
@@ -12122,15 +12122,15 @@ const TokenControllerMod = (() => {
       },
       manualMove: {
         label: 'Перетаскивание патруля',
-        desc: 'Когда вы перетаскиваете патрулирующий жетон: continue (маршрут продолжается с того места, куда вы его поставили) или stop (патрулирование прекращается).',
+        desc: 'Когда вы перетаскиваете патрулирующий токен: continue (маршрут продолжается с того места, куда вы его поставили) или stop (патрулирование прекращается).',
       },
       stopMarkers: {
         label: 'Стоп-маркеры',
-        desc: 'Маркеры состояния через точку с запятой (например, dead;red), которые снимают жетон с маршрута и прекращают следование, или none (нет). Последователи лидера с одним из этих маркеров тоже останавливаются.',
+        desc: 'Маркеры состояния через точку с запятой (например, dead;red), которые снимают токен с маршрута и прекращают следование, или none (нет). Последователи лидера с одним из этих маркеров тоже останавливаются.',
       },
       markerAction: {
         label: 'Действие стоп-маркера',
-        desc: 'Что делает патрулирующий жетон, получив стоп-маркер: stop (остаётся на месте) или reset (возвращается туда, откуда начал).',
+        desc: 'Что делает патрулирующий токен, получив стоп-маркер: stop (остаётся на месте) или reset (возвращается туда, откуда начал).',
       },
       wallMode: {
         label: 'Стены',
@@ -12138,19 +12138,19 @@ const TokenControllerMod = (() => {
       },
       wallCheck: {
         label: 'Проверка стены',
-        desc: 'centre: держаться подальше от стен должен только центр жетона. width: весь жетон, поэтому большой жетон не протиснется в узкий проход.',
+        desc: 'centre: держаться подальше от стен должен только центр токена. width: весь токен, поэтому большой токен не протиснется в узкий проход.',
       },
       oneWayWalls: {
         label: 'Односторонние стены',
-        desc: 'Останавливают ли односторонние стены жетоны (block) или нет (pass).',
+        desc: 'Останавливают ли односторонние стены токены (block) или нет (pass).',
       },
       transparentWalls: {
         label: 'Прозрачные стены',
-        desc: 'Останавливают ли жетоны прозрачные стены, пропускающие свет (block), или нет (pass).',
+        desc: 'Останавливают ли токены прозрачные стены, пропускающие свет (block), или нет (pass).',
       },
       buttonStep: {
         label: 'Ячейок на клик',
-        desc: 'На сколько стрелки записи перемещают жетон.',
+        desc: 'На сколько стрелки записи перемещают токен.',
       },
       language: {
         label: 'Язык',
@@ -12159,9 +12159,9 @@ const TokenControllerMod = (() => {
     },
     status: {
       routes: 'Маршруты',
-      patrols: 'Патрулирующие жетоны',
+      patrols: 'Патрулирующие токены',
       followers: 'Следующие за лидером',
-      locked: 'Закреплённые жетоны',
+      locked: 'Закреплённые токены',
       recordings: 'Записи',
       paused: 'Приостановлено',
       combat: 'Бой',
@@ -12172,38 +12172,38 @@ const TokenControllerMod = (() => {
     },
     help: {
       menu: 'Покажите меню.',
-      start: 'Поместите выбранные жетоны на маршрут.',
-      stop: 'Останавливает выбранные жетоны (патрулирование и следование), все жетоны на маршруте или all (все).',
-      reset: 'Возвращает жетоны на исходные места и останавливает их.',
+      start: 'Поместите выбранные токены на маршрут.',
+      stop: 'Останавливает выбранные токены (патрулирование и следование), все токены на маршруте или all (все).',
+      reset: 'Возвращает токены на исходные места и останавливает их.',
       pause: 'Приостанавливайте или возобновляйте каждое патрулирование.',
-      lock: 'Удерживает выбранные жетоны на месте или освобождает их.',
-      leader: 'Назначает выбранный жетон лидером, за которым будут следовать.',
+      lock: 'Удерживает выбранные токены на месте или освобождает их.',
+      leader: 'Назначает выбранный токен лидером, за которым будут следовать.',
       follow:
-        'Заставляет выбранные жетоны следовать за лидером или за жетоном, указанным по имени.',
+        'Заставляет выбранные токены следовать за лидером или за токеном, указанным по имени.',
       unfollow: 'Остановить выбранные токены.',
       add: 'Создаёт маршрут из кода шага, например U2R2D2L2.',
       edit: 'Измените код шага маршрута.',
       draw: 'Создаёт маршрут вдоль выбранного рисунка на этой странице.',
       bounce:
-        'Создаёт маршрут, по которому жетоны бродят внутри выбранного замкнутого рисунка, отскакивая от его краёв.',
+        'Создаёт маршрут, по которому токены бродят внутри выбранного замкнутого рисунка, отскакивая от его краёв.',
       record:
-        'Записывает маршрут, пока вы перемещаете выбранный жетон кнопками или перетаскиванием.',
+        'Записывает маршрут, пока вы перемещаете выбранный токен кнопками или перетаскиванием.',
       route: 'Изменяет параметр маршрута: mode, interval, max, random, walls или start.',
       show: 'Отображение сведений о маршруте и кнопок.',
       rename: 'Переименуйте маршрут.',
       copy: 'Скопируйте маршрут под новым именем.',
       remove: 'Удалить маршрут (сначала спрашивает).',
-      ids: 'Работает с жетонами с этими ID вместо выбранных, чтобы жетонами могли управлять другие скрипты Mod, например ScriptCards. remove --ids снимает жетоны с их маршрутов; сам маршрут при этом никогда не удаляется.',
-      list: 'Показывает список маршрутов или управляемых жетонов.',
+      ids: 'Работает с токенами с этими ID вместо выбранных, чтобы токенами могли управлять другие скрипты Mod, например ScriptCards. remove --ids снимает токены с их маршрутов; сам маршрут при этом никогда не удаляется.',
+      list: 'Показывает список маршрутов или управляемых токенов.',
       examples: 'Добавьте примеры маршрутов.',
       export: 'Показывает маршруты в виде текста для копирования в другую игру.',
       import: 'Добавьте маршруты из текста экспорта.',
       combat: 'Включайте и выключайте бой вручную.',
       set: 'Измените настройку или отобразите все настройки.',
       calibrate:
-        'Выравнивает сетку по жетонам, привязанным к центрам ячеек, или удаляет калибровку.',
+        'Выравнивает сетку по токенам, привязанным к центрам ячеек, или удаляет калибровку.',
       status: 'Показывает, что делает Mod и как он видит эту страницу.',
-      journal: 'Пересоздаёт раздаточные материалы Help и Command Deck.',
+      journal: 'Пересоздаёт раздаточные материалы Help и «Панель команд».',
       help: 'Покажите этот список.',
       footer:
         'Полные инструкции находятся в раздаточном материале «{help}», кнопки в «{deck}». {legacy} по-прежнему работают с командами версии 4.',
@@ -12240,25 +12240,25 @@ const TokenControllerMod = (() => {
       subtitle: 'Патрули, последователи и закрепление для игр Jumpgate и Legacy',
       overview: {
         heading: 'Обзор',
-        body: 'TokenController перемещает жетоны за вас. Задайте стражнику маршрут патрулирования, пусть повозка следует за возницей, или закрепите статую на месте. Маршруты можно ввести кодом шага, обвести по рисунку на карте или записать, перемещая жетон. Маршруты работают на страницах с квадратной, шестиугольной, изометрической и диметрической сеткой, а также без сетки.',
+        body: 'TokenController перемещает токены за вас. Задайте стражнику маршрут патрулирования, пусть повозка следует за возницей, или закрепите статую на месте. Маршруты можно ввести кодом шага, обвести по рисунку на карте или записать, перемещая токен. Маршруты работают на страницах с квадратной, шестиугольной, изометрической и диметрической сеткой, а также без сетки.',
       },
       quickStart: {
         heading: 'Быстрый старт',
         steps: [
-          'Откройте раздаточный материал Command Deck или введите !tokencontroller, чтобы открыть меню.',
+          'Откройте раздаточный материал «Панель команд» или введите !tokencontroller, чтобы открыть меню.',
           'Нажмите «Примеры», чтобы добавить готовые маршруты, или «Код шага», чтобы ввести свой собственный (например, U2R2D2L2).',
-          'Выберите один или несколько жетонов и нажмите «Начать» рядом с маршрутом.',
-          'Выберите жетон и нажмите «Стоп», чтобы остановить его, или «Сбросить», чтобы вернуть его туда, откуда он начал.',
+          'Выберите один или несколько токенов и нажмите «Начать» рядом с маршрутом.',
+          'Выберите токен и нажмите «Стоп», чтобы остановить его, или «Сбросить», чтобы вернуть его туда, откуда он начал.',
         ],
       },
       routes: {
         heading: 'Создание маршрутов',
         points: [
           'Код шага: введите перемещения, например U2R2D2L2. Коды не привязаны к месту на карте, поэтому один и тот же маршрут работает где угодно.',
-          'Из рисунка: инструментами рисования нарисуйте линию, многоугольник, фигуру от руки, прямоугольник или эллипс, выделите рисунок и нажмите «Из рисунка». Жетоны ходят вдоль него, только на этой странице. Потом рисунок можно удалить.',
-          'Запись: выберите жетон и нажмите «Запись». Перемещайте его кнопками со стрелками или перетаскивайте по карте (путевые точки Roll20 учитываются), затем нажмите «Сохранить». На квадратной сетке запись превращается в код шага, который можно редактировать.',
+          'Из рисунка: инструментами рисования нарисуйте линию, многоугольник, фигуру от руки, прямоугольник или эллипс, выделите рисунок и нажмите «Из рисунка». Токены ходят вдоль него, только на этой странице. Потом рисунок можно удалить.',
+          'Запись: выберите токен и нажмите «Запись». Перемещайте его кнопками со стрелками или перетаскивайте по карте (путевые точки Roll20 учитываются), затем нажмите «Сохранить». На квадратной сетке запись превращается в код шага, который можно редактировать.',
           'Маршруты в режиме «По кругу» начинаются заново с начала; маршруты в режиме «Туда и обратно» возвращаются тем же путём; маршруты в режиме «Один раз» останавливаются в конце. Новые маршруты, которые заканчиваются там же, где начинаются, идут по кругу; остальные ходят туда и обратно.',
-          'Область отскока: нарисуйте вокруг области замкнутую фигуру, выделите её и нажмите «Область отскока». Жетоны, запущенные на этом маршруте, движутся по прямым и отскакивают от её краёв (и от стен, если маршрут их не игнорирует), каждый раз немного случайно меняя направление. «Случайный старт» ставит каждый жетон в случайную ячейку области.',
+          'Область отскока: нарисуйте вокруг области замкнутую фигуру, выделите её и нажмите «Область отскока». Токены, запущенные на этом маршруте, движутся по прямым и отскакивают от её краёв (и от стен, если маршрут их не игнорирует), каждый раз немного случайно меняя направление. «Случайный старт» ставит каждый токен в случайную ячейку области.',
         ],
       },
       codes: {
@@ -12267,10 +12267,10 @@ const TokenControllerMod = (() => {
         move: 'Перемещение вверх, вниз, влево или вправо на одну ячейку.',
         diagonal: 'Двигайтесь по диагонали.',
         distance: 'Число после направления задаёт, на сколько ячеек сдвинуться.',
-        face: 'Повернуться в нужную сторону, не двигаясь (нужна настройка «Поворот жетонов»).',
+        face: 'Повернуться в нужную сторону, не двигаясь (нужна настройка «Поворот токенов»).',
         wait: 'Ждать один шаг или заданное число шагов.',
         stealth:
-          'Перемещать жетон между слоем жетонов и слоем GM, чтобы он исчезал и появлялся снова.',
+          'Перемещать токен между слоем токенов и слоем мастера, чтобы он исчезал и появлялся снова.',
       },
       routeOptions: {
         heading: 'Параметры маршрута',
@@ -12278,25 +12278,25 @@ const TokenControllerMod = (() => {
         colMeaning: 'Значение',
         mode: 'loop (петля), pingpong (взад и вперед) или once (один раз).',
         interval: 'Миллисекунды на шаг для этого маршрута или 0 для глобального интервала.',
-        max: 'Максимальное количество жетонов, которые могут находиться на маршруте одновременно, или 0 без ограничений.',
-        random: 'on: каждый жетон начинает в случайной точке маршрута.',
+        max: 'Максимальное количество токенов, которые могут находиться на маршруте одновременно, или 0 без ограничений.',
+        random: 'on: каждый токен начинает в случайной точке маршрута.',
         walls:
           'ignore (проходить сквозь стены), hold (ждать у стен и закрытых дверей), turn (поворачивать назад) или default (использовать настройку «Стены»).',
         start:
-          'set: при запуске жетоны перескакивают на позицию выбранного жетона. clear: они начинают там, где стоят.',
+          'set: при запуске токены перескакивают на позицию выбранного токена. clear: они начинают там, где стоят.',
       },
       tokens: {
-        heading: 'Управление жетонами',
+        heading: 'Управление токенами',
         points: [
-          'Жетон может быть только на одном маршруте одновременно. Запуск на другом маршруте заменяет первый.',
-          '«Стоп» оставляет жетоны там, где они есть. «Сбросить» возвращает их туда, где они были до начала, на исходный слой.',
-          '«Закрепить» удерживает жетон на месте. Закреплённые жетоны не патрулируют и не следуют, пока их не открепят.',
-          'Следование: выберите лидера и нажмите «Лидер», затем выберите последователей и нажмите «Следовать». Можно также ввести имя лидера: !tokencontroller follow Босс гоблинов. Последователи следуют за патрулирующими жетонами, за жетонами, которые вы перетаскиваете, и за жетонами, которые перемещает TokenMod.',
+          'Токен может быть только на одном маршруте одновременно. Запуск на другом маршруте заменяет первый.',
+          '«Стоп» оставляет токены там, где они есть. «Сбросить» возвращает их туда, где они были до начала, на исходный слой.',
+          '«Закрепить» удерживает токен на месте. Закреплённые токены не патрулируют и не следуют, пока их не открепят.',
+          'Следование: выберите лидера и нажмите «Лидер», затем выберите последователей и нажмите «Следовать». Можно также ввести имя лидера: !tokencontroller follow Босс гоблинов. Последователи следуют за патрулирующими токенами, за токенами, которые вы перетаскиваете, и за токенами, которые перемещает TokenMod.',
           'Последователи могут следовать за другими последователями, образуя цепочку или колонну.',
-          'В режиме «Колонна по одному» каждый последователь держится достаточно далеко, чтобы не задевать жетон впереди (учитывается длинная сторона каждого), поэтому повозки и машины больше одной ячейки не перекрываются.',
-          'Если перетащить патрулирующий жетон, патруль продолжится с того места, куда вы его поставили, если только для настройки «Перетаскивание патруля» не выбрано «Остановить патруль».',
+          'В режиме «Колонна по одному» каждый последователь держится достаточно далеко, чтобы не задевать токен впереди (учитывается длинная сторона каждого), поэтому повозки и машины больше одной ячейки не перекрываются.',
+          'Если перетащить патрулирующий токен, патруль продолжится с того места, куда вы его поставили, если только для настройки «Перетаскивание патруля» не выбрано «Остановить патруль».',
           'Стены: при включённой настройке «Стены» патрули и последователи не проходят сквозь стены динамического освещения, закрытые двери и окна; открытые двери и окна их пропускают. Можно задать маршруту собственный параметр walls (например, ignore для призрака).',
-          'Стоп-маркеры: жетон, получивший один из этих маркеров состояния (например, dead), покидает свой маршрут и перестаёт следовать, а последователи лидера, получившего такой маркер, тоже останавливаются. Задайте их командой !tokencontroller set stopMarkers dead;red. Это работает и тогда, когда маркер добавляет другой Mod.',
+          'Стоп-маркеры: токен, получивший один из этих маркеров состояния (например, dead), покидает свой маршрут и перестаёт следовать, а последователи лидера, получившего такой маркер, тоже останавливаются. Задайте их командой !tokencontroller set stopMarkers dead;red. Это работает и тогда, когда маркер добавляет другой Mod.',
         ],
       },
       grids: {
@@ -12304,8 +12304,8 @@ const TokenControllerMod = (() => {
         points: [
           'Размер ячейки и тип сетки считываются с каждой страницы, поэтому на разных страницах могут использоваться разные сетки.',
           'U и D всегда означают вверх и вниз по экрану. На шестиугольной сетке перемещения без подходящего соседа идут зигзагом; на изометрической и диметрической сетках диагональ пересекает один ромб.',
-          'На страницах с отключённой привязкой жетоны движутся шагами по 70 пикселей без выравнивания по сетке.',
-          'Если жетоны съезжают с сетки, привяжите жетон к центру ячейки, выберите его и нажмите «Калибровать». Выберите два жетона в соседних ячейках одной строки, чтобы заодно задать размер ячейки.',
+          'На страницах с отключённой привязкой токены движутся шагами по 70 пикселей без выравнивания по сетке.',
+          'Если токены съезжают с сетки, привяжите токен к центру ячейки, выберите его и нажмите «Калибровать». Выберите два токена в соседних ячейках одной строки, чтобы заодно задать размер ячейки.',
         ],
       },
       combat: {
@@ -12319,8 +12319,8 @@ const TokenControllerMod = (() => {
       commands: {
         heading: 'Команды',
         intro:
-          'Использовать эти команды может только GM. Маршрут можно указать по имени или по #id из кнопок меню. Если команда принимает два имени, заключайте имена с пробелами в "кавычки".',
-        mods: 'Эти команды могут отправлять и другие скрипты Mod, например ScriptCards. Они не умеют выделять жетоны, поэтому указывают их через --ids, после чего идут ID жетонов через точку с запятой: !tc stop --ids ID1;ID2. Ответы получает GM.',
+          'Использовать эти команды может только мастер. Маршрут можно указать по имени или по #id из кнопок меню. Если команда принимает два имени, заключайте имена с пробелами в "кавычки".',
+        mods: 'Эти команды могут отправлять и другие скрипты Mod, например ScriptCards. Они не умеют выделять токены, поэтому указывают их через --ids, после чего идут ID токенов через точку с запятой: !tc stop --ids ID1;ID2. Ответы получает мастер.',
         colCommand: 'Команда',
         colDesc: 'Что делает',
       },
@@ -12335,12 +12335,12 @@ const TokenControllerMod = (() => {
       upgrading: {
         heading: 'Обновление с версии 4',
         points: [
-          'Пути, патрулирующие жетоны, закрепления, последователи и незаконченные черновики сохраняются. Черновики становятся маршрутами с окончанием «(draft)».',
+          'Пути, патрулирующие токены, закрепления, последователи и незаконченные черновики сохраняются. Черновики становятся маршрутами с окончанием «(draft)».',
           'Сохраняются ваши настройки версии 4: интервал, подшаги, поворот, боевой патруль и единицы на клик.',
           'Команды !tc и !token-control и макросы T-Cntrl_ продолжают работать. В таблице показаны новые команды.',
           'Версия 4 присылала всё меню после каждого действия; версия 5 вместо этого присылает короткий ответ.',
           'Настройки Pixels Per Unit больше нет: размер ячейки берётся из каждой страницы. HTML Builder больше не нужен.',
-          'Старый раздаточный материал Usage Guide, который видели все игроки, заменён этим раздаточным материалом, доступным только GM.',
+          'Старый раздаточный материал Usage Guide, который видели все игроки, заменён этим раздаточным материалом, доступным только мастеру.',
         ],
         colV4: 'Версия 4',
         colV5: 'Версия 5',
@@ -12348,8 +12348,8 @@ const TokenControllerMod = (() => {
       troubleshooting: {
         heading: 'Поиск неисправностей',
         points: [
-          'Жетоны не двигаются: проверьте «Статус». Патрули ждут, пока они на паузе или закреплены, а также в бою, если для настройки «Поведение в бою» выбрано «Пауза».',
-          'Жетоны перемещаются не на то расстояние: возможно, изменились размер сетки страницы или привязка; попробуйте «Калибровать».',
+          'Токены не двигаются: проверьте «Статус». Патрули ждут, пока они на паузе или закреплены, а также в бою, если для настройки «Поведение в бою» выбрано «Пауза».',
+          'Токены перемещаются не на то расстояние: возможно, изменились размер сетки страницы или привязка; попробуйте «Калибровать».',
           'Нарисованный маршрут не запускается: нарисованные маршруты работают только на той странице, на которой они были нарисованы.',
           'Последователи не двигаются, когда лидера перемещает другой Mod: о своих перемещениях сообщает только TokenMod. Другие скрипты Mod могут вызывать TokenController.ObserveTokenChange.',
           'Сообщайте о проблемах на форуме Roll20, приложив все сообщения из консоли API.',
@@ -12375,9 +12375,9 @@ const TokenControllerMod = (() => {
     deck: {
       subtitle: 'Панель команд',
       patrolsDesc:
-        'Начинайте, останавливайте и приостанавливайте патрулирование. Сначала выберите жетоны.',
-      createDesc: 'Создавайте маршруты из кода шага, по рисунку или записывая перемещения жетона.',
-      selectedDesc: 'Закрепите жетоны или заставьте их следовать за лидером.',
+        'Начинайте, останавливайте и приостанавливайте патрулирование. Сначала выберите токены.',
+      createDesc: 'Создавайте маршруты из кода шага, по рисунку или записывая перемещения токена.',
+      selectedDesc: 'Закрепите токены или заставьте их следовать за лидером.',
       toolsDesc: 'Бой, настройки и инструменты сетки.',
       footer: 'Полные инструкции приведены в раздаточном материале «{help}».',
     },
@@ -12401,9 +12401,10 @@ const TokenControllerMod = (() => {
       migrated:
         'Actualizado desde la versión 4. Rutas conservadas: {routes}. Fichas en patrulla conservadas: {patrols}. Sus antiguas macros y comandos !tc siguen funcionando.',
       removedGuide:
-        'El antiguo folleto «TokenController Usage Guide», que los jugadores podían ver, se ha sustituido por el folleto de Ayuda, visible solo para el GM.',
+        'El antiguo documento «TokenController Usage Guide», que los jugadores podían ver, se ha sustituido por el documento de Ayuda, visible solo para el DJ.',
       pruned: 'Patrullas olvidadas porque sus fichas ya no existen: {count}.',
-      readyHint: 'Escriba !tokencontroller para abrir el menú o abra el folleto Command Deck.',
+      readyHint:
+        'Escriba !tokencontroller para abrir el menú o abra el documento Panel de comandos.',
       combatStarted: {
         pause: 'El combate ha comenzado: las patrullas quedan en pausa hasta que termine.',
         step: 'El combate ha comenzado: las patrullas avanzan un paso en cada turno.',
@@ -12420,13 +12421,13 @@ const TokenControllerMod = (() => {
       imported:
         'Se importaron {added} rutas; se omitieron {skipped} (nombre ya usado o no válido).',
       started: '{tokens} comenzó el "{name}".',
-      stopped: 'Tokens detenidos: {count}.',
+      stopped: 'Fichas detenidas: {count}.',
       reset: 'Fichas devueltas a su punto de partida: {count}.',
       locked: 'Bloqueado: {tokens} ({mode}).',
       unlocked: 'Desbloqueado: {tokens}.',
       leaderSet: '{token} es el líder. Seleccione los seguidores y haga clic en Seguir.',
       following: 'Ahora siguen a {leader} ({mode}): {tokens}.',
-      unfollowed: 'Los tokens ya no siguen: {count}.',
+      unfollowed: 'Las fichas ya no siguen: {count}.',
       noRecordings: 'No se está grabando nada.',
       recordingCancelled: 'Grabación "{name}" cancelada.',
       languages: 'Idiomas admitidos: {list}',
@@ -12442,7 +12443,7 @@ const TokenControllerMod = (() => {
       markerReset: 'Devueltas a su punto de partida por un marcador de parada: {tokens}.',
     },
     errors: {
-      noTokens: 'No hay tokens seleccionados.',
+      noTokens: 'No hay fichas seleccionadas.',
       noRouteName: 'No se ha proporcionado ningún nombre de ruta.',
       routeNotFound: 'No existe ninguna ruta llamada "{name}".',
       routeExists: 'Ya existe una ruta llamada "{name}".',
@@ -12470,7 +12471,7 @@ const TokenControllerMod = (() => {
       selectOneArea:
         'Seleccione exactamente un dibujo cerrado (un polígono, un rectángulo, una elipse o un bucle a mano alzada).',
       areaTooSmall: 'El dibujo seleccionado necesita al menos tres esquinas para formar un área.',
-      idsNotFound: 'Ningún token tiene estos ID: {ids}.',
+      idsNotFound: 'Ninguna ficha tiene estos ID: {ids}.',
       routeOnOtherPage: 'No se puede iniciar {tokens}: «{name}» se dibujó en otra página.',
       startOnOtherPage:
         'No se puede iniciar {tokens}: el inicio fijo de «{name}» está en otra página.',
@@ -12488,7 +12489,7 @@ const TokenControllerMod = (() => {
       calibrateNeedsTokens: 'Seleccione una o dos fichas ajustadas al centro de las celdas.',
       calibrateFailed: 'No se pudieron usar las fichas seleccionadas para calibrar la cuadrícula.',
       unknownCommand: 'Comando desconocido "{command}".',
-      gmOnly: 'Sólo el GM puede usar TokenController.',
+      gmOnly: 'Sólo el DJ puede usar TokenController.',
       internal: 'Algo ha fallado. Los detalles están en la consola de la API.',
     },
     hints: {
@@ -12518,7 +12519,7 @@ const TokenControllerMod = (() => {
       calibrateFailed:
         'Asegúrese de que las fichas estén en celdas vecinas de la misma fila (de la misma columna en las páginas Hex (H)).',
       unknownCommand: 'Escriba !tokencontroller help para obtener la lista de comandos.',
-      tokenLocked: 'Desbloquea el token primero.',
+      tokenLocked: 'Desbloquea la ficha primero.',
       tokenMarked: 'Quite el marcador o cambie el ajuste «Marcadores de parada».',
       outsideArea:
         'Mueva primero las fichas dentro del área o active «Inicio aleatorio» para la ruta.',
@@ -12568,8 +12569,8 @@ const TokenControllerMod = (() => {
       },
       combatDetection: {
         tracker: 'Rastreador de turnos',
-        manual: 'Interruptor del GM',
-        both: 'Rastreador de turnos o interruptor del GM',
+        manual: 'Interruptor del DJ',
+        both: 'Rastreador de turnos o interruptor del DJ',
       },
       combatBehaviour: {
         pause: 'Pausa',
@@ -12697,7 +12698,7 @@ const TokenControllerMod = (() => {
     settings: {
       showReadyMessage: {
         label: 'Mostrar el mensaje de listo al cargar',
-        desc: 'Susurra al GM una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
+        desc: 'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
       },
       interval: {
         label: 'Intervalo',
@@ -12765,7 +12766,7 @@ const TokenControllerMod = (() => {
       },
       language: {
         label: 'Idioma',
-        desc: 'Idioma para menús, mensajes y folletos.',
+        desc: 'Idioma para menús, mensajes y documentos.',
       },
     },
     status: {
@@ -12791,7 +12792,7 @@ const TokenControllerMod = (() => {
       leader: 'Elija la ficha seleccionada como líder al que seguir.',
       follow:
         'Haga que las fichas seleccionadas sigan al líder o a una ficha indicada por su nombre.',
-      unfollow: 'Detenga el seguimiento de los tokens seleccionados.',
+      unfollow: 'Detenga el seguimiento de las fichas seleccionadas.',
       add: 'Cree una ruta a partir de un código de paso, como U2R2D2L2.',
       edit: 'Cambiar el código de paso de una ruta.',
       draw: 'Cree una ruta que siga el dibujo seleccionado en esta página.',
@@ -12813,10 +12814,10 @@ const TokenControllerMod = (() => {
       calibrate:
         'Alinee la cuadrícula con fichas ajustadas al centro de las celdas o quite la calibración.',
       status: 'Muestre qué está haciendo el Mod y cómo ve esta página.',
-      journal: 'Vuelva a crear los folletos de Ayuda y Command Deck.',
+      journal: 'Vuelva a crear los documentos de Ayuda y del Panel de comandos.',
       help: 'Muestra esta lista.',
       footer:
-        'Las instrucciones completas están en el folleto «{help}»; los botones están en «{deck}». {legacy} siguen funcionando con los comandos de la versión 4.',
+        'Las instrucciones completas están en el documento «{help}»; los botones están en «{deck}». {legacy} siguen funcionando con los comandos de la versión 4.',
     },
     args: {
       route: 'ruta',
@@ -12855,7 +12856,7 @@ const TokenControllerMod = (() => {
       quickStart: {
         heading: 'Inicio rápido',
         steps: [
-          'Abra el folleto Command Deck o escriba !tokencontroller para abrir el menú.',
+          'Abra el documento Panel de comandos o escriba !tokencontroller para abrir el menú.',
           'Haga clic en Ejemplos para añadir algunas rutas ya preparadas, o en Código de paso para escribir una propia (por ejemplo, U2R2D2L2).',
           'Seleccione una o más fichas y haga clic en Iniciar junto a una ruta.',
           'Seleccione una ficha y haga clic en Detener para detenerla, o en Restablecer para devolverla a su punto de partida.',
@@ -12880,7 +12881,7 @@ const TokenControllerMod = (() => {
         face: 'Girarse para mirar en una dirección sin moverse (requiere «Girar fichas»).',
         wait: 'Esperar un paso o el número de pasos indicado.',
         stealth:
-          'Mover la ficha entre la capa de fichas y la capa del GM, para que desaparezca y reaparezca.',
+          'Mover la ficha entre la capa de fichas y la capa del DJ, para que desaparezca y reaparezca.',
       },
       routeOptions: {
         heading: 'Opciones de ruta',
@@ -12929,8 +12930,8 @@ const TokenControllerMod = (() => {
       commands: {
         heading: 'Comandos',
         intro:
-          'Solo los GM pueden usar estos comandos. Las rutas se pueden indicar por su nombre o por su #id desde los botones del menú. Ponga entre "comillas" los nombres con espacios cuando un comando reciba dos nombres.',
-        mods: 'Otros Mods también pueden enviar estos comandos, por ejemplo desde ScriptCards. Como no pueden seleccionar fichas, las indican con --ids seguido de los ID de las fichas separados por punto y coma: !tc stop --ids ID1;ID2. Las respuestas van al GM.',
+          'Solo los DJ pueden usar estos comandos. Las rutas se pueden indicar por su nombre o por su #id desde los botones del menú. Ponga entre "comillas" los nombres con espacios cuando un comando reciba dos nombres.',
+        mods: 'Otros Mods también pueden enviar estos comandos, por ejemplo desde ScriptCards. Como no pueden seleccionar fichas, las indican con --ids seguido de los ID de las fichas separados por punto y coma: !tc stop --ids ID1;ID2. Las respuestas van al DJ.',
         colCommand: 'Comando',
         colDesc: 'Qué hace',
       },
@@ -12950,7 +12951,7 @@ const TokenControllerMod = (() => {
           'Los comandos !tc y !token-control y las macros T-Cntrl_ siguen funcionando. La tabla muestra los nuevos comandos.',
           'La versión 4 enviaba el menú completo después de cada acción; la versión 5 envía en su lugar una respuesta breve.',
           'El ajuste Píxeles por unidad ya no existe: el tamaño de celda se toma de cada página. HTML Builder ya no es necesario.',
-          'El antiguo folleto Usage Guide, que todos los jugadores podían ver, se sustituye por este folleto solo para el GM.',
+          'El antiguo documento Usage Guide, que todos los jugadores podían ver, se sustituye por este documento solo para el DJ.',
         ],
         colV4: 'Versión 4',
         colV5: 'Versión 5',
@@ -12979,7 +12980,7 @@ const TokenControllerMod = (() => {
         maintainer: 'Versión 5 mantenida por',
         support: 'Comunique errores e ideas en el foro de Mods de Roll20 o en GitHub.',
       },
-      footer: 'Los botones de todas las acciones están en el folleto «{deck}».',
+      footer: 'Los botones de todas las acciones están en el documento «{deck}».',
     },
     deck: {
       subtitle: 'Panel de comandos',
@@ -12987,7 +12988,7 @@ const TokenControllerMod = (() => {
       createDesc: 'Cree rutas a partir de un código de paso, de un dibujo o grabando una ficha.',
       selectedDesc: 'Bloquee fichas o haga que sigan a un líder.',
       toolsDesc: 'Combate, escenarios y herramientas de cuadrícula.',
-      footer: 'Las instrucciones completas están en el folleto «{help}».',
+      footer: 'Las instrucciones completas están en el documento «{help}».',
     },
   };
 
@@ -13009,9 +13010,9 @@ const TokenControllerMod = (() => {
       migrated:
         'Uppgraderad från version 4. Bevarade rutter: {routes}. Bevarade patrullerande tokens: {patrols}. Dina gamla makron och !tc-kommandon fungerar fortfarande.',
       removedGuide:
-        'Den gamla handouten "TokenController Usage Guide", som spelarna kunde se, har ersatts av Hjälp-handouten som bara GM kan se.',
+        'Den gamla handouten "TokenController Usage Guide", som spelarna kunde se, har ersatts av Hjälp-handouten som bara SL kan se.',
       pruned: 'Patruller som glömts bort eftersom deras tokens inte längre finns: {count}.',
-      readyHint: 'Skriv !tokencontroller för att öppna menyn, eller öppna Command Deck-handouten.',
+      readyHint: 'Skriv !tokencontroller för att öppna menyn, eller öppna Kommandopanel-handouten.',
       combatStarted: {
         pause: 'Striden har börjat: patruller pausas tills den tar slut.',
         step: 'Striden har börjat: patruller går ett steg varje tur.',
@@ -13096,7 +13097,7 @@ const TokenControllerMod = (() => {
       calibrateNeedsTokens: 'Välj en eller två tokens som är fästa i mitten av en cell.',
       calibrateFailed: 'De valda tokens kunde inte användas för att kalibrera rutnätet.',
       unknownCommand: 'Okänt kommando "{command}".',
-      gmOnly: 'Endast GM kan använda TokenController.',
+      gmOnly: 'Endast SL kan använda TokenController.',
       internal: 'Något gick fel. Detaljer finns i API-konsolen.',
     },
     hints: {
@@ -13174,8 +13175,8 @@ const TokenControllerMod = (() => {
       },
       combatDetection: {
         tracker: 'Turordningslista',
-        manual: 'GM-omkopplare',
-        both: 'Turordningslista eller GM-omkopplare',
+        manual: 'SL-omkopplare',
+        both: 'Turordningslista eller SL-omkopplare',
       },
       combatBehaviour: {
         pause: 'Paus',
@@ -13303,7 +13304,7 @@ const TokenControllerMod = (() => {
     settings: {
       showReadyMessage: {
         label: 'Visa klar-meddelandet vid laddning',
-        desc: 'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till GM varje gång API-sandlådan startar.',
+        desc: 'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
       },
       interval: {
         label: 'Intervall',
@@ -13419,7 +13420,7 @@ const TokenControllerMod = (() => {
       calibrate:
         'Rikta in rutnätet efter tokens som är fästa i mitten av en cell, eller ta bort kalibreringen.',
       status: 'Visa vad Mod:en gör och hur den uppfattar den här sidan.',
-      journal: 'Bygg om handouterna Hjälp och Command Deck.',
+      journal: 'Bygg om handouterna Hjälp och Kommandopanel.',
       help: 'Visa den här listan.',
       footer:
         'Fullständiga instruktioner finns i "{help}"-handouten; knapparna finns i "{deck}". {legacy} fungerar fortfarande med version 4-kommandona.',
@@ -13461,7 +13462,7 @@ const TokenControllerMod = (() => {
       quickStart: {
         heading: 'Snabbstart',
         steps: [
-          'Öppna Command Deck-handouten eller skriv !tokencontroller för menyn.',
+          'Öppna Kommandopanel-handouten eller skriv !tokencontroller för menyn.',
           'Klicka på Exempel för att lägga till några färdiga rutter, eller Stegkod för att skriva din egen (till exempel U2R2D2L2).',
           'Välj en eller flera tokens och klicka på Starta bredvid en rutt.',
           'Välj en token och klicka på Stoppa för att stoppa den, eller Återställ för att skicka tillbaka den dit den började.',
@@ -13486,7 +13487,7 @@ const TokenControllerMod = (() => {
         face: 'Vrid tokenen mot en riktning utan att flytta den (kräver "Vrid tokens").',
         wait: 'Vänta ett steg, eller det givna antalet steg.',
         stealth:
-          'Flytta tokenen mellan tokenlagret och GM-lagret så att den försvinner och dyker upp igen.',
+          'Flytta tokenen mellan tokenlagret och SL-lagret så att den försvinner och dyker upp igen.',
       },
       routeOptions: {
         heading: 'Ruttalternativ',
@@ -13535,8 +13536,8 @@ const TokenControllerMod = (() => {
       commands: {
         heading: 'Kommandon',
         intro:
-          'Bara GM kan använda dessa kommandon. Rutter kan anges med namn eller med sitt #id från menyknapparna. Sätt namn med mellanslag inom "citattecken" när ett kommando tar två namn.',
-        mods: 'Andra Mods kan också skicka dessa kommandon, till exempel från ScriptCards. De kan inte välja tokens, så de namnger dem med --ids följt av token-ID:n separerade med semikolon: !tc stop --ids ID1;ID2. Svaren går till GM.',
+          'Bara SL kan använda dessa kommandon. Rutter kan anges med namn eller med sitt #id från menyknapparna. Sätt namn med mellanslag inom "citattecken" när ett kommando tar två namn.',
+        mods: 'Andra Mods kan också skicka dessa kommandon, till exempel från ScriptCards. De kan inte välja tokens, så de namnger dem med --ids följt av token-ID:n separerade med semikolon: !tc stop --ids ID1;ID2. Svaren går till SL.',
         colCommand: 'Kommando',
         colDesc: 'Vad den gör',
       },
@@ -13556,7 +13557,7 @@ const TokenControllerMod = (() => {
           'Kommandona !tc och !token-control och T-Cntrl_-makron fortsätter att fungera. Tabellen visar de nya kommandona.',
           'Version 4 skickade hela menyn efter varje åtgärd; version 5 skickar ett kort svar istället.',
           'Inställningen Pixels Per Unit finns inte längre: cellstorleken hämtas från varje sida. HTML Builder behövs inte längre.',
-          'Den gamla handouten Usage Guide, som alla spelare kunde se, har ersatts av den här handouten som bara GM kan se.',
+          'Den gamla handouten Usage Guide, som alla spelare kunde se, har ersatts av den här handouten som bara SL kan se.',
         ],
         colV4: 'Version 4',
         colV5: 'Version 5',
@@ -13604,7 +13605,7 @@ const TokenControllerMod = (() => {
       help: 'TokenController Komutları',
       export: 'Rota Dışa Aktarma',
       routes: 'Rotalar',
-      tokens: 'Kontrol edilen jetonlar',
+      tokens: 'Kontrol edilen tokenler',
       status: 'TokenController Durumu',
     },
     ready: {
@@ -13613,20 +13614,20 @@ const TokenControllerMod = (() => {
     },
     messages: {
       migrated:
-        "Sürüm 4'ten yükseltildi. Korunan rotalar: {routes}. Korunan devriye jetonları: {patrols}. Eski makrolarınız ve !tc komutlarınız hâlâ çalışıyor.",
+        "Sürüm 4'ten yükseltildi. Korunan rotalar: {routes}. Korunan devriye tokenleri: {patrols}. Eski makrolarınız ve !tc komutlarınız hâlâ çalışıyor.",
       removedGuide:
-        'Oyuncuların görebildiği eski "TokenController Usage Guide" broşürünün yerini, yalnızca GM\'nin görebildiği Yardım broşürü aldı.',
-      pruned: 'Jetonları artık olmadığı için silinen devriyeler: {count}.',
-      readyHint: 'Menü için !tokencontroller yazın veya Command Deck broşürünü açın.',
+        'Oyuncuların görebildiği eski "TokenController Usage Guide" belgesinin yerini, yalnızca GM\'nin görebildiği Yardım belgesi aldı.',
+      pruned: 'Tokenleri artık olmadığı için silinen devriyeler: {count}.',
+      readyHint: 'Menü için !tokencontroller yazın veya Komut Paneli belgesini açın.',
       combatStarted: {
         pause: 'Savaş başladı: devriyeler savaş bitene kadar duraklatıldı.',
         step: 'Savaş başladı: devriyeler her sırada bir adım ilerliyor.',
       },
       combatEnded: 'Savaş bitti: devriyeler devam ediyor.',
       routeAdded: '"{name}" rotası eklendi ({mode}).',
-      routeUpdated: '"{name}" rotası güncellendi. Üzerindeki jetonlar yeni rotayla devam ediyor.',
-      confirmRemove: '"{name}" rotası kaldırılsın mı? Üzerinde duracak jetonlar: {count}.',
-      routeRemoved: '"{name}" rotası kaldırıldı. Durdurulan jetonlar: {count}.',
+      routeUpdated: '"{name}" rotası güncellendi. Üzerindeki tokenler yeni rotayla devam ediyor.',
+      confirmRemove: '"{name}" rotası kaldırılsın mı? Üzerinde duracak tokenler: {count}.',
+      routeRemoved: '"{name}" rotası kaldırıldı. Durdurulan tokenler: {count}.',
       routeRenamed: '"{from}" rotasının adı "{to}" olarak değiştirildi.',
       examplesAdded: 'Örnek rotalar eklendi: {count}.',
       exportHint:
@@ -13634,12 +13635,12 @@ const TokenControllerMod = (() => {
       imported:
         '{added} rota içe aktarıldı; {skipped} rota atlandı (ad zaten kullanılıyor veya geçersiz).',
       started: '{tokens} "{name}" tarihinde başladı.',
-      stopped: 'Jetonlar durduruldu: {count}.',
-      reset: 'Başladıkları yere dönen jetonlar: {count}.',
+      stopped: 'Tokenler durduruldu: {count}.',
+      reset: 'Başladıkları yere dönen tokenler: {count}.',
       locked: 'Kilitli: {tokens} ({mode}).',
       unlocked: 'Kilit açıldı: {tokens}.',
       leaderSet: '{token} artık lider. Takipçileri seçin ve Takip et düğmesine tıklayın.',
-      following: '{leader} jetonunu artık takip edenler ({mode}): {tokens}.',
+      following: '{leader} tokenini artık takip edenler ({mode}): {tokens}.',
       unfollowed: 'Tokenlar artık takip edilmiyor: {count}.',
       noRecordings: 'Hiçbir şey kaydedilmiyor.',
       recordingCancelled: '"{name}" kaydı iptal edildi.',
@@ -13656,7 +13657,7 @@ const TokenControllerMod = (() => {
       markerReset: 'Durdurma işaretçisi nedeniyle başladıkları yere geri gönderilenler: {tokens}.',
     },
     errors: {
-      noTokens: 'Hiçbir jeton seçilmedi.',
+      noTokens: 'Hiçbir token seçilmedi.',
       noRouteName: 'Rota adı verilmedi.',
       routeNotFound: '"{name}" adında bir rota yok.',
       routeExists: 'Zaten "{name}" adında bir rota var.',
@@ -13673,7 +13674,7 @@ const TokenControllerMod = (() => {
       drawingEmpty: 'Seçilen çizimde takip edilecek çok az nokta var.',
       usageRoute: 'Bir rota, bir seçenek ve bir değer verin.',
       unknownRouteOption: '"{option}" adında bir rota seçeneği yoktur.',
-      selectOneToken: 'Tam olarak bir jeton seçin.',
+      selectOneToken: 'Tam olarak bir token seçin.',
       badRouteValue: '"{value}", {option} için geçerli bir değer değil.',
       usageRename: 'Bir rota ve yeni adını verin.',
       usageCopy: 'Kopya için bir rota ve ad verin.',
@@ -13684,29 +13685,29 @@ const TokenControllerMod = (() => {
       selectOneArea:
         'Tam olarak bir kapalı çizim seçin (çokgen, dikdörtgen, elips veya kapalı serbest şekil).',
       areaTooSmall: 'Seçilen çizimin alan oluşturabilmesi için en az üç köşeye ihtiyacı vardır.',
-      idsNotFound: 'Şu kimliklere sahip jeton yok: {ids}.',
+      idsNotFound: 'Şu kimliklere sahip token yok: {ids}.',
       routeOnOtherPage: '{tokens} başlatılamıyor: "{name}" başka bir sayfada çizilmiş.',
       startOnOtherPage:
         '{tokens} başlatılamıyor: "{name}" rotasının sabit başlangıcı başka bir sayfada.',
-      routeFull: '{tokens} başlatılamıyor: "{name}" rotasında zaten {max} jeton var.',
+      routeFull: '{tokens} başlatılamıyor: "{name}" rotasında zaten {max} token var.',
       noPage: 'Sayfa bulunamadı.',
       emptyTrack: '{tokens} başlatılamıyor: "{name}" rotasında hiç hareket yok.',
-      leaderNotFound: 'Bu sayfada "{name}" adında bir jeton bulunamadı.',
+      leaderNotFound: 'Bu sayfada "{name}" adında bir token bulunamadı.',
       noLeader: 'Henüz bir lider yok.',
-      followLoop: '{tokens} kendilerini takip eden bir jetonu takip edemez.',
+      followLoop: '{tokens} kendilerini takip eden bir tokeni takip edemez.',
       alreadyRecording: '{token} zaten kaydediliyor.',
-      recordingTokenGone: '"{name}" kaydının jetonu artık yok.',
+      recordingTokenGone: '"{name}" kaydının tokeni artık yok.',
       recordingEmpty: 'Henüz hiçbir şey kaydedilmedi.',
       unknownSetting: '"{key}" adında bir ayar yoktur.',
       badSettingValue: '"{value}", {key} için geçerli bir değer değil.',
-      calibrateNeedsTokens: 'Hücre merkezlerine yapışmış bir veya iki jeton seçin.',
-      calibrateFailed: 'Seçilen jetonlar ızgarayı kalibre etmek için kullanılamadı.',
+      calibrateNeedsTokens: 'Hücre merkezlerine yapışmış bir veya iki token seçin.',
+      calibrateFailed: 'Seçilen tokenler ızgarayı kalibre etmek için kullanılamadı.',
       unknownCommand: 'Bilinmeyen komut "{command}".',
       gmOnly: "TokenController'ı yalnızca GM kullanabilir.",
       internal: 'Bir şeyler ters gitti. Ayrıntılar API konsolundadır.',
     },
     hints: {
-      noTokens: 'Önce haritadaki jetonları seçin.',
+      noTokens: 'Önce haritadaki tokenleri seçin.',
       noRouteName: 'Örneğin: !tokencontroller add Nöbetçi Turu U2R2D2L2',
       routeNotFound: 'Tüm rotaları görmek için !tokencontroller list yazın.',
       code: {
@@ -13719,33 +13720,33 @@ const TokenControllerMod = (() => {
         'Rotayı bir çizim aracıyla çizin, seçin (ince bir çizgiye tıklayarak seçemiyorsanız etrafına bir kutu sürükleyin), sonra tekrar deneyin.',
       usageRoute: 'Seçenekler: mode, interval, max, random, walls, start.',
       routeOnOtherPage: 'Çizilen rotalar yalnızca çizildikleri sayfada çalışır.',
-      startOnOtherPage: 'Sabit başlangıcı temizleyin veya önce jetonu o sayfaya taşıyın.',
+      startOnOtherPage: 'Sabit başlangıcı temizleyin veya önce tokeni o sayfaya taşıyın.',
       noLeader:
         'Lideri seçip Lider düğmesine tıklayın veya adını verin: !tokencontroller follow Ad',
       leaderNotFound:
-        'Jetonun adını haritada göründüğü gibi birebir kullanın ya da jeton kimliğini verin.',
+        'Tokenin adını haritada göründüğü gibi birebir kullanın ya da token kimliğini verin.',
       badJson: '!tokencontroller export (veya v4 exportpaths) metnini tam olarak yapıştırın.',
       unknownSetting: 'Tüm ayarları görmek için !tokencontroller set yazın.',
       calibrateNeedsTokens:
-        'Tek bir jeton ızgarayı hizalar; bir satırda komşu hücrelerdeki iki jeton hücre boyutunu da ayarlar.',
+        'Tek bir token ızgarayı hizalar; bir satırda komşu hücrelerdeki iki token hücre boyutunu da ayarlar.',
       calibrateFailed:
-        'Jetonların aynı satırda (Altıgen (H) sayfalarda aynı sütunda) komşu hücrelerde olduğundan emin olun.',
+        'Tokenlerin aynı satırda (Altıgen (H) sayfalarda aynı sütunda) komşu hücrelerde olduğundan emin olun.',
       unknownCommand: 'Komutların listesi için !tokencontroller help yazın.',
-      tokenLocked: 'Önce jetonun kilidini açın.',
+      tokenLocked: 'Önce tokenin kilidini açın.',
       tokenMarked: 'İşaretçiyi kaldırın veya Durdurma işaretçileri ayarını değiştirin.',
       outsideArea:
-        'Önce jetonları alanın içine taşıyın veya rota için Rastgele başlangıç seçeneğini açın.',
+        'Önce tokenleri alanın içine taşıyın veya rota için Rastgele başlangıç seçeneğini açın.',
       selectOneArea:
         'Alanı bir çizim aracıyla çizin, seçin (ince bir çizgiye tıklayarak seçemiyorsanız etrafına bir kutu sürükleyin), sonra tekrar deneyin.',
-      idsNotFound: 'Jeton kimliklerini --ids sonrasında noktalı virgülle ayırarak verin.',
+      idsNotFound: 'Token kimliklerini --ids sonrasında noktalı virgülle ayırarak verin.',
     },
     warnings: {
-      idsNotFound: 'Bu kimliklere sahip jeton yok, bu yüzden atlandılar: {ids}.',
+      idsNotFound: 'Bu kimliklere sahip token yok, bu yüzden atlandılar: {ids}.',
       offPage: 'Rotanın bir kısmı sayfanın dışına çıkıyor (adımlar: {count}). Bu adımlar atlanır.',
       combatTrackerOnly:
         'Savaş Tespiti sıra takipçisine ayarlı, bu yüzden siz ayarı değiştirene kadar bu anahtarın hiçbir etkisi olmaz.',
       unitPx:
-        'Sürüm 5 hücre boyutunu her sayfadan okur, bu yüzden eski Pixels Per Unit ayarı artık kullanılmaz. Jetonlar ızgaraya oturmuyorsa !tokencontroller calibrate komutunu kullanın.',
+        'Sürüm 5 hücre boyutunu her sayfadan okur, bu yüzden eski Pixels Per Unit ayarı artık kullanılmaz. Tokenler ızgaraya oturmuyorsa !tokencontroller calibrate komutunu kullanın.',
     },
     values: {
       on: 'Açık',
@@ -13812,8 +13813,8 @@ const TokenControllerMod = (() => {
         turn: 'Duvarlarda geri dön',
       },
       wallCheck: {
-        centre: 'Jetonun merkezi',
-        width: 'Bütün jeton',
+        centre: 'Tokenin merkezi',
+        width: 'Bütün token',
       },
       oneWayWalls: {
         block: 'Engelle',
@@ -13825,7 +13826,7 @@ const TokenControllerMod = (() => {
       },
     },
     menu: {
-      statusRunning: 'Devriye gezen jetonlar: {patrols}. Rotalar: {routes}.',
+      statusRunning: 'Devriye gezen tokenler: {patrols}. Rotalar: {routes}.',
       statusPaused: 'Tüm devriyeler duraklatıldı.',
       statusCombat: {
         pause: 'Savaşta: devriyeler duraklatıldı.',
@@ -13834,7 +13835,7 @@ const TokenControllerMod = (() => {
       routes: 'Rotalar',
       noRoutes: 'Henüz rota yok. Bir rota ekleyin, çizin ya da kaydedin veya örnekleri ekleyin.',
       create: 'Yeni Rota',
-      selected: 'Seçili jetonlar',
+      selected: 'Seçili tokenler',
       tools: 'Aletler',
       recordings: 'Kayıtlar',
       patrols: 'Devriyeler',
@@ -13885,7 +13886,7 @@ const TokenControllerMod = (() => {
       name: 'Rota adı',
       code: 'Adım kodu',
       interval: 'Adım başına milisaniye (0 = varsayılan)',
-      maxTokens: 'Aynı anda en fazla jeton (0 = sınır yok)',
+      maxTokens: 'Aynı anda en fazla token (0 = sınır yok)',
       newName: 'Yeni isim',
       route: 'Rota adı',
     },
@@ -13896,16 +13897,16 @@ const TokenControllerMod = (() => {
       path: 'Yol',
       mode: 'Mod',
       interval: 'Aralık',
-      maxTokens: 'En fazla jeton',
+      maxTokens: 'En fazla token',
       randomStart: 'Rastgele başlangıç',
       walls: 'Duvarlar',
       start: 'Sabit başlangıç',
-      tokens: 'Jetonlar',
+      tokens: 'Tokenler',
     },
     record: {
       title: '"{name}" kaydediliyor',
       intro:
-        '{token} kaydediliyor (şu ana kadarki hareketler: {count}). Oklara tıklayın veya jetonu harita üzerinde sürükleyin; her hareket kaydedilir.',
+        '{token} kaydediliyor (şu ana kadarki hareketler: {count}). Oklara tıklayın veya tokeni harita üzerinde sürükleyin; her hareket kaydedilir.',
     },
     settings: {
       showReadyMessage: {
@@ -13921,8 +13922,8 @@ const TokenControllerMod = (() => {
         desc: "cell: her adımda bir hücre ilerler; segment: sürüm 4'te olduğu gibi bütün bir adımı (örneğin U3) tek seferde atar.",
       },
       facing: {
-        label: 'Jetonları Döndür',
-        desc: 'Jetonları gittikleri yöne çevirir: off (döndürme) veya jeton resminin baktığı yön: up (yukarı), down (aşağı), left (sola) ya da right (sağa).',
+        label: 'Tokenleri Döndür',
+        desc: 'Tokenleri gittikleri yöne çevirir: off (döndürme) veya token resminin baktığı yön: up (yukarı), down (aşağı), left (sola) ya da right (sağa).',
       },
       combatDetection: {
         label: 'Savaş Tespiti',
@@ -13934,11 +13935,11 @@ const TokenControllerMod = (() => {
       },
       lockMode: {
         label: 'Kilit Modu',
-        desc: "Kilitle bir jetonu nasıl tutar: native (Roll20'nin kendi konum kilidi, böylece kimse sürükleyemez), revert (hareketler geri alınır) veya freeze (devriye gezmeyi ve takip etmeyi bırakır ama yine de sürüklenebilir).",
+        desc: "Kilitle bir tokeni nasıl tutar: native (Roll20'nin kendi konum kilidi, böylece kimse sürükleyemez), revert (hareketler geri alınır) veya freeze (devriye gezmeyi ve takip etmeyi bırakır ama yine de sürüklenebilir).",
       },
       lockMarker: {
         label: 'Kilit İşaretleyici',
-        desc: 'Kilitli jetonlarda gösterilen durum işaretçisi veya none (hiçbiri). Oyuncular işaretçileri görebilir.',
+        desc: 'Kilitli tokenlerde gösterilen durum işaretçisi veya none (hiçbiri). Oyuncular işaretçileri görebilir.',
       },
       followMode: {
         label: 'Takip Modu',
@@ -13946,15 +13947,15 @@ const TokenControllerMod = (() => {
       },
       manualMove: {
         label: 'Devriyeyi sürükleme',
-        desc: 'Devriye gezen bir jetonu sürüklediğinizde: continue (rota bıraktığınız yerden devam eder) veya stop (devriye biter).',
+        desc: 'Devriye gezen bir tokeni sürüklediğinizde: continue (rota bıraktığınız yerden devam eder) veya stop (devriye biter).',
       },
       stopMarkers: {
         label: 'Durdurma işaretçileri',
-        desc: 'Bir jetonu rotasından çıkaran ve takip etmesini durduran, noktalı virgülle ayrılmış durum işaretçileri (örneğin dead;red) veya none (hiçbiri). Bu işaretçilerden birine sahip bir liderin takipçileri de durur.',
+        desc: 'Bir tokeni rotasından çıkaran ve takip etmesini durduran, noktalı virgülle ayrılmış durum işaretçileri (örneğin dead;red) veya none (hiçbiri). Bu işaretçilerden birine sahip bir liderin takipçileri de durur.',
       },
       markerAction: {
         label: 'Durdurma işaretçisi eylemi',
-        desc: 'Devriye gezen bir jeton durdurma işaretçisi aldığında ne yapar: stop (olduğu yerde kalır) veya reset (başladığı yere geri döner).',
+        desc: 'Devriye gezen bir token durdurma işaretçisi aldığında ne yapar: stop (olduğu yerde kalır) veya reset (başladığı yere geri döner).',
       },
       wallMode: {
         label: 'Duvarlar',
@@ -13962,30 +13963,30 @@ const TokenControllerMod = (() => {
       },
       wallCheck: {
         label: 'Duvar Kontrolü',
-        desc: 'centre: jetonun yalnızca ortasının duvarlardan uzak durması gerekir. width: jetonun tamamının uzak durması gerekir, bu yüzden büyük bir jeton dar bir aralıktan sıkışarak geçemez.',
+        desc: 'centre: tokenin yalnızca ortasının duvarlardan uzak durması gerekir. width: tokenin tamamının uzak durması gerekir, bu yüzden büyük bir token dar bir aralıktan sıkışarak geçemez.',
       },
       oneWayWalls: {
         label: 'Tek Yönlü Duvarlar',
-        desc: 'Tek yönlü duvarların jetonları durdurup (block) durdurmayacağı (pass).',
+        desc: 'Tek yönlü duvarların tokenleri durdurup (block) durdurmayacağı (pass).',
       },
       transparentWalls: {
         label: 'Şeffaf Duvarlar',
-        desc: 'Işığı geçiren şeffaf duvarların jetonları durdurup (block) durdurmayacağı (pass).',
+        desc: 'Işığı geçiren şeffaf duvarların tokenleri durdurup (block) durdurmayacağı (pass).',
       },
       buttonStep: {
         label: 'Tıklama Başına Hücre Sayısı',
-        desc: 'Kayıt oklarının jetonu ne kadar uzağa taşıdığı.',
+        desc: 'Kayıt oklarının tokeni ne kadar uzağa taşıdığı.',
       },
       language: {
         label: 'Dil',
-        desc: 'Menüler, mesajlar ve broşürler için dil.',
+        desc: 'Menüler, mesajlar ve belgeler için dil.',
       },
     },
     status: {
       routes: 'Rotalar',
-      patrols: 'Devriye gezen jetonlar',
-      followers: 'Takip eden jetonlar',
-      locked: 'Kilitli jetonlar',
+      patrols: 'Devriye gezen tokenler',
+      followers: 'Takip eden tokenler',
+      locked: 'Kilitli tokenler',
       recordings: 'Kayıtlar',
       paused: 'Duraklatıldı',
       combat: 'Savaş',
@@ -13996,40 +13997,40 @@ const TokenControllerMod = (() => {
     },
     help: {
       menu: 'Menüyü göster.',
-      start: 'Seçilen jetonları bir rotaya yerleştirin.',
-      stop: 'Seçili jetonları (devriye ve takip), bir rotadaki her jetonu veya all ile tümünü durdurun.',
-      reset: 'Jetonları başladıkları yere döndürün ve durdurun.',
+      start: 'Seçilen tokenleri bir rotaya yerleştirin.',
+      stop: 'Seçili tokenleri (devriye ve takip), bir rotadaki her tokeni veya all ile tümünü durdurun.',
+      reset: 'Tokenleri başladıkları yere döndürün ve durdurun.',
       pause: 'Her devriyeyi duraklatın veya devam ettirin.',
-      lock: 'Seçilen jetonları yerinde tutun veya bırakın.',
-      leader: 'Seçili jetonu takip edilecek lider yapın.',
+      lock: 'Seçilen tokenleri yerinde tutun veya bırakın.',
+      leader: 'Seçili tokeni takip edilecek lider yapın.',
       follow:
-        'Seçilen jetonların lideri veya isme göre verilen bir jetonu takip etmesini sağlayın.',
-      unfollow: 'Seçilen jetonların takibini durdurun.',
+        'Seçilen tokenlerin lideri veya isme göre verilen bir tokeni takip etmesini sağlayın.',
+      unfollow: 'Seçilen tokenlerin takibini durdurun.',
       add: 'U2R2D2L2 gibi bir adım kodundan rota oluşturun.',
       edit: 'Bir rotanın adım kodunu değiştirin.',
       draw: 'Bu sayfada seçilen çizimi takip eden bir rota oluşturun.',
       bounce:
-        'Jetonların seçili kapalı çizimin içinde dolaşıp kenarlarından sektiği bir rota oluşturun.',
-      record: 'Seçilen jetonu düğmelerle hareket ettirerek veya sürükleyerek bir rota kaydedin.',
+        'Tokenlerin seçili kapalı çizimin içinde dolaşıp kenarlarından sektiği bir rota oluşturun.',
+      record: 'Seçilen tokeni düğmelerle hareket ettirerek veya sürükleyerek bir rota kaydedin.',
       route: 'Bir rota seçeneğini değiştirin: mode, interval, max, random, walls veya start.',
       show: 'Bir rotanın ayrıntılarını ve düğmelerini gösterin.',
       rename: 'Bir rotayı yeniden adlandırın.',
       copy: 'Bir rotayı yeni bir adla kopyalayın.',
       remove: 'Bir rotayı kaldırın (önce sorar).',
-      ids: 'Seçili jetonlar yerine bu kimliklere sahip jetonlar üzerinde işlem yapın; böylece ScriptCards gibi diğer Modlar da jetonları kontrol edebilir. remove --ids jetonları rotalarından çıkarır; hiçbir zaman rota silmez.',
-      list: 'Rotaları veya kontrol edilen jetonları listeleyin.',
+      ids: 'Seçili tokenler yerine bu kimliklere sahip tokenler üzerinde işlem yapın; böylece ScriptCards gibi diğer Modlar da tokenleri kontrol edebilir. remove --ids tokenleri rotalarından çıkarır; hiçbir zaman rota silmez.',
+      list: 'Rotaları veya kontrol edilen tokenleri listeleyin.',
       examples: 'Örnek rotaları ekleyin.',
       export: 'Başka bir oyuna kopyalamak için rotaları metin olarak gösterin.',
       import: 'Dışa aktarma metninden rota ekleyin.',
       combat: 'Savaşı elle açın veya kapatın.',
       set: 'Bir ayarı değiştirin veya tüm ayarları gösterin.',
       calibrate:
-        'Izgarayı hücre merkezlerine yapışmış jetonlarla hizalayın veya kalibrasyonu kaldırın.',
+        'Izgarayı hücre merkezlerine yapışmış tokenlerle hizalayın veya kalibrasyonu kaldırın.',
       status: 'Modun ne yaptığını ve bu sayfayı nasıl gördüğünü gösterin.',
-      journal: 'Yardım ve Command Deck broşürlerini yeniden oluşturun.',
+      journal: 'Yardım ve Komut Paneli belgelerini yeniden oluşturun.',
       help: 'Bu listeyi göster.',
       footer:
-        'Talimatların tamamı "{help}" broşüründe; düğmeler "{deck}" broşüründe. {legacy} sürüm 4 komutlarıyla hâlâ çalışır.',
+        'Talimatların tamamı "{help}" belgesinde; düğmeler "{deck}" belgesinde. {legacy} sürüm 4 komutlarıyla hâlâ çalışır.',
     },
     args: {
       route: 'rota',
@@ -14063,25 +14064,25 @@ const TokenControllerMod = (() => {
       subtitle: 'Jumpgate ve Legacy oyunları için devriyeler, takipçiler ve kilitler',
       overview: {
         heading: 'Genel Bakış',
-        body: 'TokenController jetonları sizin yerinize hareket ettirir. Bir muhafıza devriye rotası verin, bir arabanın sürücüsünü takip etmesini sağlayın veya bir heykeli yerine kilitleyin. Rotalar adım kodu olarak yazılabilir, haritadaki bir çizimden çıkarılabilir veya bir jeton hareket ettirilerek kaydedilebilir. Rotalar kare, altıgen, izometrik, dimetrik ve ızgarasız sayfalarda çalışır.',
+        body: 'TokenController tokenleri sizin yerinize hareket ettirir. Bir muhafıza devriye rotası verin, bir arabanın sürücüsünü takip etmesini sağlayın veya bir heykeli yerine kilitleyin. Rotalar adım kodu olarak yazılabilir, haritadaki bir çizimden çıkarılabilir veya bir token hareket ettirilerek kaydedilebilir. Rotalar kare, altıgen, izometrik, dimetrik ve ızgarasız sayfalarda çalışır.',
       },
       quickStart: {
         heading: 'Hızlı Başlangıç',
         steps: [
-          'Command Deck broşürünü açın veya menü için !tokencontroller yazın.',
+          'Komut Paneli belgesini açın veya menü için !tokencontroller yazın.',
           "Bazı hazır rotalar eklemek için Örnekler'e veya kendi rotanızı yazmak için Adım Kodu'na (örneğin U2R2D2L2) tıklayın.",
-          "Bir veya daha fazla jeton seçin ve rotanın yanındaki Başlat'a tıklayın.",
-          "Bir jeton seçin ve durdurmak için Durdur'a veya başladığı yere geri göndermek için Sıfırla'ya tıklayın.",
+          "Bir veya daha fazla token seçin ve rotanın yanındaki Başlat'a tıklayın.",
+          "Bir token seçin ve durdurmak için Durdur'a veya başladığı yere geri göndermek için Sıfırla'ya tıklayın.",
         ],
       },
       routes: {
         heading: 'Rota Oluşturma',
         points: [
           'Adım kodu: U2R2D2L2 gibi hareketleri yazın. Kodlar haritada belirli bir yere bağlı değildir, bu yüzden aynı rota her yerde çalışır.',
-          'Çizimden: çizim araçlarıyla bir çizgi, çokgen, serbest şekil, dikdörtgen veya elips çizin, seçin ve Çizimden düğmesine tıklayın. Jetonlar yalnızca o sayfada, çizim boyunca yürür. Çizimi sonradan silebilirsiniz.',
-          'Kayıt al: Bir jeton seçin ve "Kayıt al" düğmesine tıklayın. Ok düğmeleriyle hareket ettirin veya harita üzerinde sürükleyin (Roll20 yol noktaları takip edilir), ardından Kaydet\'e tıklayın. Kare ızgaralarda kayıt, düzenleyebileceğiniz bir adım koduna dönüşür.',
+          'Çizimden: çizim araçlarıyla bir çizgi, çokgen, serbest şekil, dikdörtgen veya elips çizin, seçin ve Çizimden düğmesine tıklayın. Tokenler yalnızca o sayfada, çizim boyunca yürür. Çizimi sonradan silebilirsiniz.',
+          'Kayıt al: Bir token seçin ve "Kayıt al" düğmesine tıklayın. Ok düğmeleriyle hareket ettirin veya harita üzerinde sürükleyin (Roll20 yol noktaları takip edilir), ardından Kaydet\'e tıklayın. Kare ızgaralarda kayıt, düzenleyebileceğiniz bir adım koduna dönüşür.',
           'Döngü rotaları yeniden baştan başlar; İleri geri rotaları geldikleri yoldan geri döner; Bir kez rotaları sonda durur. Başladığı yerde biten yeni rotalar Döngü olur; diğerleri İleri geri gider.',
-          'Sıçrama Alanı: alanın çevresine kapalı bir şekil çizin, seçin ve Sıçrama Alanı düğmesine tıklayın. Bu alanda başlatılan jetonlar düz çizgiler halinde ilerler, kenarlarından (ve rota duvarları yok saymıyorsa duvarlardan) seker ve her seferinde rastgele biraz yön değiştirir. Rastgele başlangıç, her jetonu alanın rastgele bir hücresine yerleştirir.',
+          'Sıçrama Alanı: alanın çevresine kapalı bir şekil çizin, seçin ve Sıçrama Alanı düğmesine tıklayın. Bu alanda başlatılan tokenler düz çizgiler halinde ilerler, kenarlarından (ve rota duvarları yok saymıyorsa duvarlardan) seker ve her seferinde rastgele biraz yön değiştirir. Rastgele başlangıç, her tokeni alanın rastgele bir hücresine yerleştirir.',
         ],
       },
       codes: {
@@ -14089,11 +14090,11 @@ const TokenControllerMod = (() => {
         colMeaning: 'Anlam',
         move: 'Yukarı, aşağı, sola veya sağa bir hücre hareket ettirin.',
         diagonal: 'Çapraz olarak hareket edin.',
-        distance: 'Yönden sonra gelen sayı, jetonu o kadar hücre ilerletir.',
-        face: 'Hareket etmeden bir yöne dönün ("Jetonları Döndür" ayarını gerektirir).',
+        distance: 'Yönden sonra gelen sayı, tokeni o kadar hücre ilerletir.',
+        face: 'Hareket etmeden bir yöne dönün ("Tokenleri Döndür" ayarını gerektirir).',
         wait: 'Bir adım ya da belirtilen sayıda adım bekler.',
         stealth:
-          'Jetonu jeton katmanı ile GM katmanı arasında taşır; böylece kaybolur ve yeniden görünür.',
+          'Tokeni token katmanı ile GM katmanı arasında taşır; böylece kaybolur ve yeniden görünür.',
       },
       routeOptions: {
         heading: 'Rota Seçenekleri',
@@ -14101,25 +14102,25 @@ const TokenControllerMod = (() => {
         colMeaning: 'Anlam',
         mode: 'loop (döngü), pingpong (i̇leri geri) veya once (bir kere).',
         interval: 'Bu rota için adım başına milisaniye veya genel aralık için 0.',
-        max: 'Rotada aynı anda bulunabilecek en fazla jeton sayısı; sınır yoksa 0.',
-        random: 'on: her jeton rota boyunca rastgele bir noktada başlar.',
+        max: 'Rotada aynı anda bulunabilecek en fazla token sayısı; sınır yoksa 0.',
+        random: 'on: her token rota boyunca rastgele bir noktada başlar.',
         walls:
           'ignore (duvarlardan geçer), hold (duvarlarda ve kapalı kapılarda bekler), turn (geri döner) veya default (Duvarlar ayarı kullanılır).',
         start:
-          'set: jetonlar başladıklarında seçili jetonun konumuna atlar. clear: durdukları yerden başlarlar.',
+          'set: tokenler başladıklarında seçili tokenin konumuna atlar. clear: durdukları yerden başlarlar.',
       },
       tokens: {
-        heading: 'Jetonları kontrol etme',
+        heading: 'Tokenleri kontrol etme',
         points: [
-          'Bir jeton aynı anda yalnızca bir rotada olur. Onu başka bir rotada başlatmak ilk rotanın yerini alır.',
-          'Durdur, jetonları oldukları yerde bırakır. Sıfırla, onları başlamadan önceki konumlarına, orijinal katmanlarına geri getirir.',
-          'Kilitle, jetonu yerinde tutar. Kilitli jetonlar, kilidi açılana kadar devriye gezmez veya takip etmez.',
-          "Takip et: lideri seçip Lider düğmesine tıklayın, ardından takipçileri seçip Takip et düğmesine tıklayın. Liderin adını da yazabilirsiniz: !tokencontroller follow Goblin Şef. Takipçiler devriye gezen jetonları, sürüklediğiniz jetonları ve TokenMod'un taşıdığı jetonları takip eder.",
+          'Bir token aynı anda yalnızca bir rotada olur. Onu başka bir rotada başlatmak ilk rotanın yerini alır.',
+          'Durdur, tokenleri oldukları yerde bırakır. Sıfırla, onları başlamadan önceki konumlarına, orijinal katmanlarına geri getirir.',
+          'Kilitle, tokeni yerinde tutar. Kilitli tokenler, kilidi açılana kadar devriye gezmez veya takip etmez.',
+          "Takip et: lideri seçip Lider düğmesine tıklayın, ardından takipçileri seçip Takip et düğmesine tıklayın. Liderin adını da yazabilirsiniz: !tokencontroller follow Goblin Şef. Takipçiler devriye gezen tokenleri, sürüklediğiniz tokenleri ve TokenMod'un taşıdığı tokenleri takip eder.",
           'Takipçiler diğer takipçileri takip ederek bir zincir veya sütun oluşturabilirler.',
-          'Tek sırada her takipçi, öndeki jetona değmeyecek kadar geride kalır; mesafe her birinin uzun kenarına göre belirlenir, böylece bir kareden büyük arabalar ve otomobiller üst üste binmez.',
-          'Devriye gezen bir jetonu sürüklerseniz, Devriyeyi sürükleme ayarı Devriyeyi durdur olarak ayarlanmadıkça devriye bıraktığınız yerden devam eder.',
+          'Tek sırada her takipçi, öndeki tokene değmeyecek kadar geride kalır; mesafe her birinin uzun kenarına göre belirlenir, böylece bir kareden büyük arabalar ve otomobiller üst üste binmez.',
+          'Devriye gezen bir tokeni sürüklerseniz, Devriyeyi sürükleme ayarı Devriyeyi durdur olarak ayarlanmadıkça devriye bıraktığınız yerden devam eder.',
           'Duvarlar: Duvarlar ayarı açıkken devriyeler ve takipçiler dinamik aydınlatma duvarlarından veya kapalı kapı ve pencerelerden geçmez; açık kapı ve pencerelerden geçebilirler. Bir rotaya kendi walls seçeneğini verin (örneğin bir hayalet için ignore).',
-          'Durdurma işaretçileri: Bu durum işaretçilerinden birini (örneğin dead) alan bir jeton rotasını bırakır ve takip etmeyi keser; böyle bir işaretçi alan liderin takipçileri de durur. Bunları !tokencontroller set stopMarkers dead;red ile ayarlayın. Bu, işaretçiyi başka bir Mod eklediğinde de çalışır.',
+          'Durdurma işaretçileri: Bu durum işaretçilerinden birini (örneğin dead) alan bir token rotasını bırakır ve takip etmeyi keser; böyle bir işaretçi alan liderin takipçileri de durur. Bunları !tokencontroller set stopMarkers dead;red ile ayarlayın. Bu, işaretçiyi başka bir Mod eklediğinde de çalışır.',
         ],
       },
       grids: {
@@ -14128,7 +14129,7 @@ const TokenControllerMod = (() => {
           'Hücre boyutu ve ızgara türü her sayfadan okunur, böylece farklı sayfalar farklı ızgaralar kullanabilir.',
           'U ve D her zaman ekranda yukarı ve aşağı anlamına gelir. Altıgen ızgaralarda tam karşılığı olan komşu hücre yoksa hareket zikzak çizer; izometrik ve dimetrik ızgaralarda çapraz hareketler bir eşkenar dörtgeni geçer.',
           'Izgaraya yapışmanın kapalı olduğu sayfalarda hareket, ızgaraya hizalanmadan 70 piksellik adımlarla olur.',
-          'Jetonlar ızgaradan kayarsa, bir jetonu hücre merkezine yapıştırın, seçin ve Kalibre et düğmesine tıklayın. Hücre boyutunu da sabitlemek için bir satırın komşu hücrelerindeki iki jetonu seçin.',
+          'Tokenler ızgaradan kayarsa, bir tokeni hücre merkezine yapıştırın, seçin ve Kalibre et düğmesine tıklayın. Hücre boyutunu da sabitlemek için bir satırın komşu hücrelerindeki iki tokeni seçin.',
         ],
       },
       combat: {
@@ -14143,7 +14144,7 @@ const TokenControllerMod = (() => {
         heading: 'Komutlar',
         intro:
           'Bu komutları yalnızca GM\'ler kullanabilir. Rotalara adlarıyla ya da menü düğmelerindeki #id\'leriyle başvurulabilir. Bir komut iki ad aldığında boşluk içeren adları "tırnak" içine alın.',
-        mods: "Diğer Modlar da bu komutları gönderebilir, örneğin ScriptCards'tan. Jeton seçemedikleri için jetonları --ids ve ardından noktalı virgülle ayrılmış jeton kimlikleriyle belirtirler: !tc stop --ids ID1;ID2. Yanıtlar GM'ye gider.",
+        mods: "Diğer Modlar da bu komutları gönderebilir, örneğin ScriptCards'tan. Token seçemedikleri için tokenleri --ids ve ardından noktalı virgülle ayrılmış token kimlikleriyle belirtirler: !tc stop --ids ID1;ID2. Yanıtlar GM'ye gider.",
         colCommand: 'Komut',
         colDesc: 'Ne işe yarar',
       },
@@ -14158,12 +14159,12 @@ const TokenControllerMod = (() => {
       upgrading: {
         heading: "Sürüm 4'ten yükseltme",
         points: [
-          'Yollar, devriye jetonları, kilitler, takipçiler ve tamamlanmamış taslaklar saklanır. Taslaklar "(draft)" ile biten rotalara dönüşür.',
+          'Yollar, devriye tokenleri, kilitler, takipçiler ve tamamlanmamış taslaklar saklanır. Taslaklar "(draft)" ile biten rotalara dönüşür.',
           'Sürüm 4 ayarlarınız korunur: aralık, alt adımlar, döndürme, savaş devriyesi ve tıklama başına birim.',
           '!tc ve !token-control komutları ve T-Cntrl_ makroları çalışmaya devam eder. Tablo yeni komutları göstermektedir.',
           'Sürüm 4 her işlemden sonra tüm menüyü gönderiyordu; sürüm 5 bunun yerine kısa bir yanıt gönderir.',
           "Pixels Per Unit ayarı kaldırıldı: hücre boyutu her sayfadan okunur. HTML Builder'a artık gerek yok.",
-          "Her oyuncunun görebileceği eski Kullanım Kılavuzu broşürünün yerini yalnızca GM'ye özel broşür aldı.",
+          "Her oyuncunun görebileceği eski Kullanım Kılavuzu belgesinin yerini yalnızca GM'ye özel belge aldı.",
         ],
         colV4: 'Sürüm 4',
         colV5: 'Sürüm 5',
@@ -14171,8 +14172,8 @@ const TokenControllerMod = (() => {
       troubleshooting: {
         heading: 'Sorun giderme',
         points: [
-          "Jetonlar hareket etmiyor: Durum'u kontrol edin. Devriyeler duraklatıldığında, kilitliyken ve Savaş Davranışı Duraklat olarak ayarlıysa savaş sırasında bekler.",
-          "Jetonlar yanlış mesafede hareket ediyor: sayfanın ızgara boyutu veya ızgaraya yapışma ayarı değişmiş olabilir; Kalibre et'i deneyin.",
+          "Tokenler hareket etmiyor: Durum'u kontrol edin. Devriyeler duraklatıldığında, kilitliyken ve Savaş Davranışı Duraklat olarak ayarlıysa savaş sırasında bekler.",
+          "Tokenler yanlış mesafede hareket ediyor: sayfanın ızgara boyutu veya ızgaraya yapışma ayarı değişmiş olabilir; Kalibre et'i deneyin.",
           'Çizilen bir rota başlamayacaktır: Çizilen rotalar yalnızca çizildikleri sayfada çalışır.',
           "Başka bir Mod lideri hareket ettirdiğinde takipçiler hareket etmez: yalnızca TokenMod hareketlerini bildirir. Diğer Modlar TokenController.ObserveTokenChange'i çağırabilir.",
           'Sorunları, API konsolundaki mesajlarla birlikte Roll20 forumunda bildirin.',
@@ -14192,15 +14193,15 @@ const TokenControllerMod = (() => {
         maintainer: 'Sürüm 5 bakımı:',
         support: "Hataları ve fikirleri Roll20 Mod forumunda veya GitHub'da bildirin.",
       },
-      footer: 'Her eyleme ilişkin düğmeler "{deck}" broşüründe yer almaktadır.',
+      footer: 'Her eyleme ilişkin düğmeler "{deck}" belgesinde yer almaktadır.',
     },
     deck: {
       subtitle: 'Komut paneli',
-      patrolsDesc: 'Devriyeleri başlatın, durdurun ve duraklatın. Önce jetonları seçin.',
-      createDesc: 'Bir adım kodundan, bir çizimden veya bir jeton kaydederek rotalar oluşturun.',
-      selectedDesc: 'Jetonları kilitleyin veya bir lideri takip etmelerini sağlayın.',
+      patrolsDesc: 'Devriyeleri başlatın, durdurun ve duraklatın. Önce tokenleri seçin.',
+      createDesc: 'Bir adım kodundan, bir çizimden veya bir token kaydederek rotalar oluşturun.',
+      selectedDesc: 'Tokenleri kilitleyin veya bir lideri takip etmelerini sağlayın.',
       toolsDesc: 'Savaş, ayarlar ve ızgara araçları.',
-      footer: 'Talimatların tamamı "{help}" broşüründe yer almaktadır.',
+      footer: 'Talimatların tamamı "{help}" belgesinde yer almaktadır.',
     },
   };
 
@@ -14211,7 +14212,7 @@ const TokenControllerMod = (() => {
       help: 'Команди TokenController',
       export: 'Експорт маршруту',
       routes: 'Маршрути',
-      tokens: 'Керовані жетони',
+      tokens: 'Керовані токени',
       status: 'Статус TokenController',
     },
     ready: {
@@ -14220,12 +14221,12 @@ const TokenControllerMod = (() => {
     },
     messages: {
       migrated:
-        'Оновлено з версії 4. Збережено маршрутів: {routes}. Збережено жетонів у патрулі: {patrols}. Ваші старі макроси та команди !tc і далі працюють.',
+        'Оновлено з версії 4. Збережено маршрутів: {routes}. Збережено токенів у патрулі: {patrols}. Ваші старі макроси та команди !tc і далі працюють.',
       removedGuide:
-        'Старий роздатковий матеріал «TokenController Usage Guide», який бачили гравці, замінено роздатковим матеріалом Help, доступним лише GM.',
-      pruned: 'Забуто патрулі, жетонів яких більше не існує: {count}.',
+        'Старий роздатковий матеріал «TokenController Usage Guide», який бачили гравці, замінено роздатковим матеріалом Help, доступним лише майстру.',
+      pruned: 'Забуто патрулі, токенів яких більше не існує: {count}.',
       readyHint:
-        'Введіть !tokencontroller, щоб відкрити меню, або відкрийте роздатковий матеріал Command Deck.',
+        'Введіть !tokencontroller, щоб відкрити меню, або відкрийте роздатковий матеріал «Панель команд».',
       combatStarted: {
         pause: 'Бій почався: патрулювання призупинено до його закінчення.',
         step: 'Бій почався: патрулі щоходу пересуваються на один крок.',
@@ -14233,9 +14234,9 @@ const TokenControllerMod = (() => {
       combatEnded: 'Бій закінчено: патрулювання продовжується.',
       routeAdded: 'Додано маршрут "{name}" ({mode}).',
       routeUpdated:
-        'Маршрут «{name}» оновлено. Жетони на ньому продовжують рух за новим маршрутом.',
-      confirmRemove: 'Видалити маршрут «{name}»? Зупиниться жетонів: {count}.',
-      routeRemoved: 'Маршрут «{name}» видалено. Зупинено жетонів: {count}.',
+        'Маршрут «{name}» оновлено. Токени на ньому продовжують рух за новим маршрутом.',
+      confirmRemove: 'Видалити маршрут «{name}»? Зупиниться токенів: {count}.',
+      routeRemoved: 'Маршрут «{name}» видалено. Зупинено токенів: {count}.',
       routeRenamed: 'Маршрут "{from}" перейменовано на "{to}".',
       examplesAdded: 'Додано приклади маршрутів: {count}.',
       exportHint: 'Скопіюйте текст нижче та вставте його після {command} у будь-якій грі.',
@@ -14243,7 +14244,7 @@ const TokenControllerMod = (() => {
         'Імпортовано маршрутів: {added}; пропущено: {skipped} (назва вже зайнята або недійсна).',
       started: '{tokens} почався на "{name}".',
       stopped: 'Токени зупинено: {count}.',
-      reset: 'Жетонів повернуто на початкові місця: {count}.',
+      reset: 'Токенів повернуто на початкові місця: {count}.',
       locked: 'Заблоковано: {tokens} ({mode}).',
       unlocked: 'Розблоковано: {tokens}.',
       leaderSet: '{token} тепер лідер. Виберіть послідовників і натисніть «Слідувати».',
@@ -14281,7 +14282,7 @@ const TokenControllerMod = (() => {
       drawingEmpty: 'У вибраному малюнку замало точок, щоб рухатися за ним.',
       usageRoute: 'Вкажіть маршрут, варіант і значення.',
       unknownRouteOption: 'Параметра маршруту «{option}» не існує.',
-      selectOneToken: 'Виберіть рівно один жетон.',
+      selectOneToken: 'Виберіть рівно один токен.',
       badRouteValue: '«{value}» не є допустимим значенням для {option}.',
       usageRename: 'Дайте маршрут і його нову назву.',
       usageCopy: 'Вкажіть маршрут і назву копії.',
@@ -14298,25 +14299,25 @@ const TokenControllerMod = (() => {
       startOnOtherPage:
         'Неможливо запустити {tokens}: фіксований початок маршруту «{name}» розташований на іншій сторінці.',
       routeFull:
-        'Неможливо запустити {tokens}: на маршруті «{name}» уже досягнуто максимуму жетонів ({max}).',
+        'Неможливо запустити {tokens}: на маршруті «{name}» уже досягнуто максимуму токенів ({max}).',
       noPage: 'Сторінку не вдалося знайти.',
       emptyTrack: 'Неможливо запустити {tokens}: у маршруті «{name}» немає переміщень.',
-      leaderNotFound: 'На цій сторінці не знайдено жетона з іменем «{name}».',
+      leaderNotFound: 'На цій сторінці не знайдено токена з іменем «{name}».',
       noLeader: 'Лідера ще немає.',
-      followLoop: '{tokens} не можуть іти за жетоном, який іде за ними.',
+      followLoop: '{tokens} не можуть іти за токеном, який іде за ними.',
       alreadyRecording: '{token} вже записується.',
-      recordingTokenGone: 'Жетона для запису «{name}» більше не існує.',
+      recordingTokenGone: 'Токена для запису «{name}» більше не існує.',
       recordingEmpty: 'Ще нічого не записано.',
       unknownSetting: 'Немає параметра під назвою "{key}".',
       badSettingValue: '«{value}» не є допустимим значенням для {key}.',
-      calibrateNeedsTokens: 'Виберіть один або два жетони, прив’язані до центрів клітинок.',
-      calibrateFailed: 'Не вдалося відкалібрувати сітку за вибраними жетонами.',
+      calibrateNeedsTokens: 'Виберіть один або два токени, прив’язані до центрів клітинок.',
+      calibrateFailed: 'Не вдалося відкалібрувати сітку за вибраними токенами.',
       unknownCommand: 'Невідома команда "{command}".',
-      gmOnly: 'Тільки GM може використовувати TokenController.',
+      gmOnly: 'Тільки майстер може використовувати TokenController.',
       internal: 'Щось пішло не так. Деталі в консолі API.',
     },
     hints: {
-      noTokens: 'Спочатку виберіть жетони на карті.',
+      noTokens: 'Спочатку виберіть токени на карті.',
       noRouteName: 'Наприклад: !tokencontroller add Guard Walk U2R2D2L2',
       routeNotFound: 'Введіть !tokencontroller list, щоб переглянути всі маршрути.',
       code: {
@@ -14329,33 +14330,33 @@ const TokenControllerMod = (() => {
         'Намалюйте маршрут інструментом малювання, виділіть його (якщо не вдається влучити клацанням у тонкий контур, обведіть його рамкою), а потім спробуйте ще раз.',
       usageRoute: 'Параметри: mode, interval, max, random, walls, start.',
       routeOnOtherPage: 'Намальовані маршрути працюють лише на сторінці, на якій вони намальовані.',
-      startOnOtherPage: 'Очистіть фіксований початок або спочатку перенесіть жетон на ту сторінку.',
+      startOnOtherPage: 'Очистіть фіксований початок або спочатку перенесіть токен на ту сторінку.',
       noLeader:
         'Виберіть лідера й натисніть «Лідер» або вкажіть його ім’я: !tokencontroller follow Ім’я',
-      leaderNotFound: 'Вкажіть ім’я жетона точно так, як воно показане на карті, або його ID.',
+      leaderNotFound: 'Вкажіть ім’я токена точно так, як воно показане на карті, або його ID.',
       badJson: 'Вставте без змін текст із !tokencontroller export (або exportpaths версії 4).',
       unknownSetting: 'Введіть !tokencontroller set, щоб переглянути всі налаштування.',
       calibrateNeedsTokens:
-        'Один жетон вирівнює сітку; два жетони в сусідніх клітинках одного рядка також задають розмір клітинки.',
+        'Один токен вирівнює сітку; два токени в сусідніх клітинках одного рядка також задають розмір клітинки.',
       calibrateFailed:
-        'Переконайтеся, що жетони стоять у сусідніх клітинках одного рядка (а на сторінках Hex (H) одного стовпця).',
+        'Переконайтеся, що токени стоять у сусідніх клітинках одного рядка (а на сторінках Hex (H) одного стовпця).',
       unknownCommand: 'Введіть !tokencontroller help для списку команд.',
       tokenLocked: 'Спочатку розблокуйте маркер.',
       tokenMarked: 'Видаліть маркер або змініть параметр «Маркери зупинки».',
       outsideArea:
-        'Спочатку перемістіть жетони всередину області або ввімкніть для маршруту «Випадковий початок».',
+        'Спочатку перемістіть токени всередину області або ввімкніть для маршруту «Випадковий початок».',
       selectOneArea:
         'Намалюйте область інструментом малювання, виділіть її (якщо не вдається влучити клацанням у тонкий контур, обведіть його рамкою), а потім спробуйте ще раз.',
-      idsNotFound: 'Вкажіть ID жетонів після --ids через крапку з комою.',
+      idsNotFound: 'Вкажіть ID токенів після --ids через крапку з комою.',
     },
     warnings: {
-      idsNotFound: 'Жетонів із такими ID немає, тому їх пропущено: {ids}.',
+      idsNotFound: 'Токенів із такими ID немає, тому їх пропущено: {ids}.',
       offPage:
         'Частина маршруту проходить поза сторінкою (кроки: {count}). Ці кроки пропускаються.',
       combatTrackerOnly:
         '«Виявлення бою» встановлено на трекер ходів, тому цей перемикач не діє, доки ви його не зміните.',
       unitPx:
-        'Версія 5 зчитує розмір клітинки з кожної сторінки, тому старе налаштування Pixels Per Unit більше не використовується. Якщо жетони не збігаються із сіткою, використайте !tokencontroller calibrate.',
+        'Версія 5 зчитує розмір клітинки з кожної сторінки, тому старе налаштування Pixels Per Unit більше не використовується. Якщо токени не збігаються із сіткою, використайте !tokencontroller calibrate.',
     },
     values: {
       on: 'Увімкнено',
@@ -14391,8 +14392,8 @@ const TokenControllerMod = (() => {
       },
       combatDetection: {
         tracker: 'Трекер ходів',
-        manual: 'Перемикач GM',
-        both: 'Трекер ходів або перемикач GM',
+        manual: 'Перемикач майстра',
+        both: 'Трекер ходів або перемикач майстра',
       },
       combatBehaviour: {
         pause: 'Пауза',
@@ -14422,8 +14423,8 @@ const TokenControllerMod = (() => {
         turn: 'Повертати назад біля стін',
       },
       wallCheck: {
-        centre: 'Центр жетона',
-        width: 'Увесь жетон',
+        centre: 'Центр токена',
+        width: 'Увесь токен',
       },
       oneWayWalls: {
         block: 'Блокувати',
@@ -14435,7 +14436,7 @@ const TokenControllerMod = (() => {
       },
     },
     menu: {
-      statusRunning: 'Жетони в патрулі: {patrols}. Маршрути: {routes}.',
+      statusRunning: 'Токени в патрулі: {patrols}. Маршрути: {routes}.',
       statusPaused: 'Усі патрулі призупинені.',
       statusCombat: {
         pause: 'У бою: патрулювання призупинено.',
@@ -14444,7 +14445,7 @@ const TokenControllerMod = (() => {
       routes: 'Маршрути',
       noRoutes: 'Маршрутів ще немає. Додайте, намалюйте чи запишіть маршрут або додайте приклади.',
       create: 'Новий маршрут',
-      selected: 'Вибрані жетони',
+      selected: 'Вибрані токени',
       tools: 'Інструменти',
       recordings: 'Записи',
       patrols: 'Патрулі',
@@ -14495,7 +14496,7 @@ const TokenControllerMod = (() => {
       name: 'Назва маршруту',
       code: 'Код кроку',
       interval: 'Мілісекунди на крок (0 = за умовчанням)',
-      maxTokens: 'Найбільше жетонів одночасно (0 = без обмежень)',
+      maxTokens: 'Найбільше токенів одночасно (0 = без обмежень)',
       newName: 'Нова назва',
       route: 'Назва маршруту',
     },
@@ -14506,21 +14507,21 @@ const TokenControllerMod = (() => {
       path: 'Шлях',
       mode: 'Режим',
       interval: 'Інтервал',
-      maxTokens: 'Найбільше жетонів',
+      maxTokens: 'Найбільше токенів',
       randomStart: 'Випадковий початок',
       walls: 'Стіни',
       start: 'Фіксований початок',
-      tokens: 'Жетони',
+      tokens: 'Токени',
     },
     record: {
       title: 'Запис "{name}"',
       intro:
-        'Запис {token} (переміщень: {count}). Натискайте стрілки або перетягуйте жетон по карті; кожне переміщення записується.',
+        'Запис {token} (переміщень: {count}). Натискайте стрілки або перетягуйте токен по карті; кожне переміщення записується.',
     },
     settings: {
       showReadyMessage: {
         label: 'Показувати повідомлення про готовність під час завантаження',
-        desc: 'Під час кожного запуску пісочниці API надсилає GM пошепки коротку картку з кнопками «Меню», «Довідка» та «Налаштування».',
+        desc: 'Під час кожного запуску пісочниці API надсилає майстру пошепки коротку картку з кнопками «Меню», «Довідка» та «Налаштування».',
       },
       interval: {
         label: 'Інтервал',
@@ -14528,11 +14529,11 @@ const TokenControllerMod = (() => {
       },
       movement: {
         label: 'Рух',
-        desc: 'cell пересуває жетон на одну клітинку за крок; segment проходить увесь крок (наприклад, U3) одразу, як у версії 4.',
+        desc: 'cell пересуває токен на одну клітинку за крок; segment проходить увесь крок (наприклад, U3) одразу, як у версії 4.',
       },
       facing: {
-        label: 'Поворот жетонів',
-        desc: 'Повертати жетони в напрямку руху: off (не повертати) або з урахуванням того, куди дивиться зображення жетона: up (угору), down (униз), left (ліворуч) або right (праворуч).',
+        label: 'Поворот токенів',
+        desc: 'Повертати токени в напрямку руху: off (не повертати) або з урахуванням того, куди дивиться зображення токена: up (угору), down (униз), left (ліворуч) або right (праворуч).',
       },
       combatDetection: {
         label: 'Виявлення бою',
@@ -14544,11 +14545,11 @@ const TokenControllerMod = (() => {
       },
       lockMode: {
         label: 'Режим блокування',
-        desc: 'Як «Заблокувати» утримує жетон: native (власне блокування позиції Roll20, тож ніхто не може його перетягнути), revert (переміщення скасовуються) або freeze (жетон припиняє патрулювати й слідувати, але його досі можна перетягувати).',
+        desc: 'Як «Заблокувати» утримує токен: native (власне блокування позиції Roll20, тож ніхто не може його перетягнути), revert (переміщення скасовуються) або freeze (токен припиняє патрулювати й слідувати, але його досі можна перетягувати).',
       },
       lockMarker: {
         label: 'Маркер блокування',
-        desc: 'Маркер статусу на заблокованих жетонах або none (немає). Гравці бачать маркери.',
+        desc: 'Маркер статусу на заблокованих токенах або none (немає). Гравці бачать маркери.',
       },
       followMode: {
         label: 'Режим слідування',
@@ -14556,15 +14557,15 @@ const TokenControllerMod = (() => {
       },
       manualMove: {
         label: 'Перетягування патруля',
-        desc: 'Коли ви перетягуєте жетон у патрулі: continue (маршрут продовжується з місця, куди ви його поставили) або stop (патрулювання припиняється).',
+        desc: 'Коли ви перетягуєте токен у патрулі: continue (маршрут продовжується з місця, куди ви його поставили) або stop (патрулювання припиняється).',
       },
       stopMarkers: {
         label: 'Маркери зупинки',
-        desc: 'Маркери статусу через крапку з комою (наприклад, dead;red), які знімають жетон із маршруту й припиняють його слідування, або none (немає). Послідовники лідера з одним із цих маркерів теж зупиняються.',
+        desc: 'Маркери статусу через крапку з комою (наприклад, dead;red), які знімають токен із маршруту й припиняють його слідування, або none (немає). Послідовники лідера з одним із цих маркерів теж зупиняються.',
       },
       markerAction: {
         label: 'Дія маркера зупинки',
-        desc: 'Що робить жетон у патрулі, коли отримує маркер зупинки: stop (залишається на місці) або reset (повертається туди, звідки почав).',
+        desc: 'Що робить токен у патрулі, коли отримує маркер зупинки: stop (залишається на місці) або reset (повертається туди, звідки почав).',
       },
       wallMode: {
         label: 'Стіни',
@@ -14572,19 +14573,19 @@ const TokenControllerMod = (() => {
       },
       wallCheck: {
         label: 'Перевірка стіни',
-        desc: 'centre: триматися подалі від стін має лише центр жетона. width: увесь жетон, тож великий жетон не протиснеться крізь вузький прохід.',
+        desc: 'centre: триматися подалі від стін має лише центр токена. width: увесь токен, тож великий токен не протиснеться крізь вузький прохід.',
       },
       oneWayWalls: {
         label: 'Односторонні стіни',
-        desc: 'Чи зупиняють односторонні стіни жетони (block) чи ні (pass).',
+        desc: 'Чи зупиняють односторонні стіни токени (block) чи ні (pass).',
       },
       transparentWalls: {
         label: 'Прозорі стіни',
-        desc: 'Чи зупиняють жетони прозорі стіни, що пропускають світло (block), чи ні (pass).',
+        desc: 'Чи зупиняють токени прозорі стіни, що пропускають світло (block), чи ні (pass).',
       },
       buttonStep: {
         label: 'Клітинки за клік',
-        desc: 'На скільки стрілки запису пересувають жетон.',
+        desc: 'На скільки стрілки запису пересувають токен.',
       },
       language: {
         label: 'Мова',
@@ -14593,9 +14594,9 @@ const TokenControllerMod = (() => {
     },
     status: {
       routes: 'Маршрути',
-      patrols: 'Жетони в патрулі',
-      followers: 'Жетони, що слідують',
-      locked: 'Заблоковані жетони',
+      patrols: 'Токени в патрулі',
+      followers: 'Токени, що слідують',
+      locked: 'Заблоковані токени',
       recordings: 'Записи',
       paused: 'Призупинено',
       combat: 'Бій',
@@ -14606,36 +14607,36 @@ const TokenControllerMod = (() => {
     },
     help: {
       menu: 'Показати меню.',
-      start: 'Покладіть вибрані жетони на маршрут.',
-      stop: 'Зупиняє вибрані жетони (патрулювання та слідування), усі жетони на маршруті або all (усі).',
-      reset: 'Повертає жетони на початкові місця й зупиняє їх.',
+      start: 'Покладіть вибрані токени на маршрут.',
+      stop: 'Зупиняє вибрані токени (патрулювання та слідування), усі токени на маршруті або all (усі).',
+      reset: 'Повертає токени на початкові місця й зупиняє їх.',
       pause: 'Призупинити або відновити кожне патрулювання.',
-      lock: 'Утримує вибрані жетони на місці або звільняє їх.',
-      leader: 'Призначає вибраний жетон лідером, за яким ітимуть інші.',
-      follow: 'Змушує вибрані жетони йти за лідером або за жетоном, указаним за ім’ям.',
+      lock: 'Утримує вибрані токени на місці або звільняє їх.',
+      leader: 'Призначає вибраний токен лідером, за яким ітимуть інші.',
+      follow: 'Змушує вибрані токени йти за лідером або за токеном, указаним за ім’ям.',
       unfollow: 'Зупинити наступні вибрані токени.',
       add: 'Створює маршрут із коду кроку, наприклад U2R2D2L2.',
       edit: 'Змінити код кроку маршруту.',
       draw: 'Створює маршрут уздовж вибраного малюнка на цій сторінці.',
       bounce:
-        'Створює маршрут, яким жетони блукають усередині вибраного замкненого малюнка, відскакуючи від його країв.',
-      record: 'Записує маршрут, поки ви пересуваєте вибраний жетон кнопками або перетягуванням.',
+        'Створює маршрут, яким токени блукають усередині вибраного замкненого малюнка, відскакуючи від його країв.',
+      record: 'Записує маршрут, поки ви пересуваєте вибраний токен кнопками або перетягуванням.',
       route: 'Змінює параметр маршруту: mode, interval, max, random, walls або start.',
       show: 'Показати деталі маршруту та кнопки.',
       rename: 'Перейменувати маршрут.',
       copy: 'Скопіюйте маршрут під новою назвою.',
       remove: 'Видалити маршрут (спочатку запитує).',
-      ids: 'Діє на жетони з цими ID замість вибраних, щоб жетонами могли керувати інші скрипти Mod, наприклад ScriptCards. remove --ids знімає жетони з їхніх маршрутів; сам маршрут ніколи не видаляється.',
-      list: 'Показує список маршрутів або керованих жетонів.',
+      ids: 'Діє на токени з цими ID замість вибраних, щоб токенами могли керувати інші скрипти Mod, наприклад ScriptCards. remove --ids знімає токени з їхніх маршрутів; сам маршрут ніколи не видаляється.',
+      list: 'Показує список маршрутів або керованих токенів.',
       examples: 'Додайте приклади маршрутів.',
       export: 'Показує маршрути як текст для копіювання в іншу гру.',
       import: 'Додайте маршрути з тексту експорту.',
       combat: 'Вмикайте або вимикайте бій вручну.',
       set: 'Змінити налаштування або показати всі налаштування.',
       calibrate:
-        'Вирівнює сітку за жетонами, прив’язаними до центрів клітинок, або скасовує калібрування.',
+        'Вирівнює сітку за токенами, прив’язаними до центрів клітинок, або скасовує калібрування.',
       status: 'Показує, що робить Mod і як він бачить цю сторінку.',
-      journal: 'Створює заново роздаткові матеріали Help і Command Deck.',
+      journal: 'Створює заново роздаткові матеріали Help і «Панель команд».',
       help: 'Покажіть цей список.',
       footer:
         'Повні інструкції наведено в роздатковому матеріалі «{help}», кнопки в «{deck}». {legacy} і далі працюють із командами версії 4.',
@@ -14672,25 +14673,25 @@ const TokenControllerMod = (() => {
       subtitle: 'Патрулі, послідовники та блокування для ігор Jumpgate і Legacy',
       overview: {
         heading: 'Огляд',
-        body: 'TokenController пересуває жетони замість вас. Дайте вартовому маршрут патрулювання, нехай віз їде за візником, або закріпіть статую на місці. Маршрути можна ввести кодом кроку, обвести за малюнком на карті або записати, пересуваючи жетон. Маршрути працюють на сторінках із квадратною, шестикутною, ізометричною та диметричною сіткою, а також без сітки.',
+        body: 'TokenController пересуває токени замість вас. Дайте вартовому маршрут патрулювання, нехай віз їде за візником, або закріпіть статую на місці. Маршрути можна ввести кодом кроку, обвести за малюнком на карті або записати, пересуваючи токен. Маршрути працюють на сторінках із квадратною, шестикутною, ізометричною та диметричною сіткою, а також без сітки.',
       },
       quickStart: {
         heading: 'Швидкий старт',
         steps: [
-          'Відкрийте роздатковий матеріал Command Deck або введіть !tokencontroller, щоб відкрити меню.',
+          'Відкрийте роздатковий матеріал «Панель команд» або введіть !tokencontroller, щоб відкрити меню.',
           'Натисніть «Приклади», щоб додати кілька готових маршрутів, або «Код кроку», щоб ввести власний (наприклад, U2R2D2L2).',
-          'Виберіть один або кілька жетонів і натисніть «Почати» поруч із маршрутом.',
-          'Виберіть жетон і натисніть «Зупинити», щоб зупинити його, або «Скинути», щоб повернути його туди, звідки він почав.',
+          'Виберіть один або кілька токенів і натисніть «Почати» поруч із маршрутом.',
+          'Виберіть токен і натисніть «Зупинити», щоб зупинити його, або «Скинути», щоб повернути його туди, звідки він почав.',
         ],
       },
       routes: {
         heading: 'Створення маршрутів',
         points: [
           'Код кроку: введіть переміщення, наприклад U2R2D2L2. Коди не прив’язані до місця на карті, тому той самий маршрут працює будь-де.',
-          'З малюнка: інструментами малювання намалюйте лінію, багатокутник, фігуру від руки, прямокутник або еліпс, виділіть малюнок і натисніть «З малюнка». Жетони ходять уздовж нього, лише на цій сторінці. Потім малюнок можна видалити.',
-          'Запис: виберіть жетон і натисніть «Записати». Пересувайте його кнопками зі стрілками або перетягуйте по карті (проміжні точки Roll20 враховуються), а потім натисніть «Зберегти». На квадратній сітці запис перетворюється на код кроку, який можна редагувати.',
+          'З малюнка: інструментами малювання намалюйте лінію, багатокутник, фігуру від руки, прямокутник або еліпс, виділіть малюнок і натисніть «З малюнка». Токени ходять уздовж нього, лише на цій сторінці. Потім малюнок можна видалити.',
+          'Запис: виберіть токен і натисніть «Записати». Пересувайте його кнопками зі стрілками або перетягуйте по карті (проміжні точки Roll20 враховуються), а потім натисніть «Зберегти». На квадратній сітці запис перетворюється на код кроку, який можна редагувати.',
           'Маршрути в режимі «По колу» починаються спочатку; маршрути в режимі «Туди й назад» повертаються тим самим шляхом; маршрути в режимі «Один раз» зупиняються в кінці. Нові маршрути, що закінчуються там, де починаються, ідуть по колу; решта ходить туди й назад.',
-          'Область відскоку: намалюйте навколо області замкнену фігуру, виділіть її та натисніть «Область відскоку». Жетони, запущені на цьому маршруті, рухаються прямими лініями й відскакують від її країв (і від стін, якщо маршрут їх не ігнорує), щоразу трохи випадково змінюючи напрямок. «Випадковий початок» ставить кожен жетон у випадкову клітинку області.',
+          'Область відскоку: намалюйте навколо області замкнену фігуру, виділіть її та натисніть «Область відскоку». Токени, запущені на цьому маршруті, рухаються прямими лініями й відскакують від її країв (і від стін, якщо маршрут їх не ігнорує), щоразу трохи випадково змінюючи напрямок. «Випадковий початок» ставить кожен токен у випадкову клітинку області.',
         ],
       },
       codes: {
@@ -14699,10 +14700,10 @@ const TokenControllerMod = (() => {
         move: 'Переміщення вгору, вниз, вліво або вправо на одну клітинку.',
         diagonal: 'Рухайтеся по діагоналі.',
         distance: 'Число після напрямку задає, на скільки клітинок зрушити.',
-        face: 'Повернутися в потрібний бік, не рухаючись (потрібне налаштування «Поворот жетонів»).',
+        face: 'Повернутися в потрібний бік, не рухаючись (потрібне налаштування «Поворот токенів»).',
         wait: 'Чекати один крок або вказану кількість кроків.',
         stealth:
-          'Переміщувати жетон між шаром жетонів і шаром GM, щоб він зникав і знову з’являвся.',
+          'Переміщувати токен між шаром токенів і шаром майстра, щоб він зникав і знову з’являвся.',
       },
       routeOptions: {
         heading: 'Параметри маршруту',
@@ -14710,25 +14711,25 @@ const TokenControllerMod = (() => {
         colMeaning: 'Значення',
         mode: 'loop (петля), pingpong (вперед і назад) або once (один раз).',
         interval: 'Мілісекунди на крок для цього маршруту або 0 для глобального інтервалу.',
-        max: 'Максимальна кількість жетонів, які можуть бути на маршруті одночасно, або 0 без обмежень.',
-        random: 'on: кожен жетон починає з випадкової точки маршруту.',
+        max: 'Максимальна кількість токенів, які можуть бути на маршруті одночасно, або 0 без обмежень.',
+        random: 'on: кожен токен починає з випадкової точки маршруту.',
         walls:
           'ignore (проходити крізь стіни), hold (чекати біля стін і зачинених дверей), turn (повертати назад) або default (використовувати налаштування «Стіни»).',
         start:
-          'set: під час запуску жетони перескакують на позицію вибраного жетона. clear: вони починають там, де стоять.',
+          'set: під час запуску токени перескакують на позицію вибраного токена. clear: вони починають там, де стоять.',
       },
       tokens: {
-        heading: 'Керування жетонами',
+        heading: 'Керування токенами',
         points: [
-          'Жетон може бути лише на одному маршруті одночасно. Запуск на іншому маршруті замінює перший.',
-          '«Зупинити» залишає жетони там, де вони є. «Скинути» повертає їх туди, де вони були до початку, на початковий шар.',
-          '«Заблокувати» утримує жетон на місці. Заблоковані жетони не патрулюють і не слідують, доки їх не розблокують.',
-          'Слідування: виберіть лідера й натисніть «Лідер», потім виберіть послідовників і натисніть «Слідувати». Можна також ввести ім’я лідера: !tokencontroller follow Ватажок гоблінів. Послідовники йдуть за жетонами, які патрулюють, за жетонами, які ви перетягуєте, і за жетонами, які пересуває TokenMod.',
+          'Токен може бути лише на одному маршруті одночасно. Запуск на іншому маршруті замінює перший.',
+          '«Зупинити» залишає токени там, де вони є. «Скинути» повертає їх туди, де вони були до початку, на початковий шар.',
+          '«Заблокувати» утримує токен на місці. Заблоковані токени не патрулюють і не слідують, доки їх не розблокують.',
+          'Слідування: виберіть лідера й натисніть «Лідер», потім виберіть послідовників і натисніть «Слідувати». Можна також ввести ім’я лідера: !tokencontroller follow Ватажок гоблінів. Послідовники йдуть за токенами, які патрулюють, за токенами, які ви перетягуєте, і за токенами, які пересуває TokenMod.',
           'Послідовники можуть іти за іншими послідовниками, утворюючи ланцюжок або колону.',
-          'У режимі «Колона по одному» кожен послідовник тримається достатньо далеко, щоб не зачіпати жетон попереду (враховується довша сторона кожного), тож вози й машини, більші за одну клітинку, не перекриваються.',
-          'Якщо перетягнути жетон у патрулі, патрулювання продовжиться з місця, куди ви його поставили, якщо тільки для налаштування «Перетягування патруля» не вибрано «Зупинити патруль».',
+          'У режимі «Колона по одному» кожен послідовник тримається достатньо далеко, щоб не зачіпати токен попереду (враховується довша сторона кожного), тож вози й машини, більші за одну клітинку, не перекриваються.',
+          'Якщо перетягнути токен у патрулі, патрулювання продовжиться з місця, куди ви його поставили, якщо тільки для налаштування «Перетягування патруля» не вибрано «Зупинити патруль».',
           'Стіни: коли налаштування «Стіни» ввімкнене, патрулі та послідовники не проходять крізь стіни динамічного освітлення, зачинені двері та вікна; відчинені двері та вікна їх пропускають. Можна задати маршруту власний параметр walls (наприклад, ignore для привида).',
-          'Маркери зупинки: жетон, який отримує один із цих маркерів статусу (наприклад, dead), залишає свій маршрут і припиняє слідувати; так само зупиняються послідовники лідера, який отримав такий маркер. Задайте їх командою !tokencontroller set stopMarkers dead;red. Це працює й тоді, коли маркер додає інший Mod.',
+          'Маркери зупинки: токен, який отримує один із цих маркерів статусу (наприклад, dead), залишає свій маршрут і припиняє слідувати; так само зупиняються послідовники лідера, який отримав такий маркер. Задайте їх командою !tokencontroller set stopMarkers dead;red. Це працює й тоді, коли маркер додає інший Mod.',
         ],
       },
       grids: {
@@ -14736,8 +14737,8 @@ const TokenControllerMod = (() => {
         points: [
           'Розмір комірки та тип сітки зчитуються з кожної сторінки, тому різні сторінки можуть використовувати різні сітки.',
           'U та D завжди означають угору та вниз по екрану. На шестикутній сітці переміщення без відповідного сусіда йдуть зигзагом; на ізометричній і диметричній сітках діагональ перетинає один ромб.',
-          'На сторінках із вимкненою прив’язкою жетони рухаються кроками по 70 пікселів без вирівнювання за сіткою.',
-          'Якщо жетони зсуваються із сітки, прив’яжіть жетон до центру клітинки, виберіть його та натисніть «Калібрувати». Виберіть два жетони в сусідніх клітинках одного рядка, щоб заразом задати розмір клітинки.',
+          'На сторінках із вимкненою прив’язкою токени рухаються кроками по 70 пікселів без вирівнювання за сіткою.',
+          'Якщо токени зсуваються із сітки, прив’яжіть токен до центру клітинки, виберіть його та натисніть «Калібрувати». Виберіть два токени в сусідніх клітинках одного рядка, щоб заразом задати розмір клітинки.',
         ],
       },
       combat: {
@@ -14751,8 +14752,8 @@ const TokenControllerMod = (() => {
       commands: {
         heading: 'Команди',
         intro:
-          'Користуватися цими командами може лише GM. Маршрут можна вказати за назвою або за #id з кнопок меню. Якщо команда приймає дві назви, беріть назви з пробілами в "лапки".',
-        mods: 'Ці команди можуть надсилати й інші скрипти Mod, наприклад ScriptCards. Вони не вміють виділяти жетони, тому вказують їх через --ids, після якого йдуть ID жетонів через крапку з комою: !tc stop --ids ID1;ID2. Відповіді отримує GM.',
+          'Користуватися цими командами може лише майстер. Маршрут можна вказати за назвою або за #id з кнопок меню. Якщо команда приймає дві назви, беріть назви з пробілами в "лапки".',
+        mods: 'Ці команди можуть надсилати й інші скрипти Mod, наприклад ScriptCards. Вони не вміють виділяти токени, тому вказують їх через --ids, після якого йдуть ID токенів через крапку з комою: !tc stop --ids ID1;ID2. Відповіді отримує майстер.',
         colCommand: 'Команда',
         colDesc: 'Що робить',
       },
@@ -14767,12 +14768,12 @@ const TokenControllerMod = (() => {
       upgrading: {
         heading: 'Оновлення з версії 4',
         points: [
-          'Шляхи, жетони в патрулі, блокування, послідовники та незавершені чернетки зберігаються. Чернетки стають маршрутами, що закінчуються на «(draft)».',
+          'Шляхи, токени в патрулі, блокування, послідовники та незавершені чернетки зберігаються. Чернетки стають маршрутами, що закінчуються на «(draft)».',
           'Ваші налаштування версії 4 зберігаються: інтервал, підкроки, поворот, бойове патрулювання та одиниці за клік.',
           'Команди !tc і !token-control і макроси T-Cntrl_ продовжують працювати. У таблиці показано нові команди.',
           'Версія 4 надсилала все меню після кожної дії; версія 5 натомість надсилає коротку відповідь.',
           'Налаштування Pixels Per Unit більше немає: розмір клітинки береться з кожної сторінки. HTML Builder більше не потрібен.',
-          'Старий роздатковий матеріал Usage Guide, який бачив кожен гравець, замінено цим роздатковим матеріалом лише для GM.',
+          'Старий роздатковий матеріал Usage Guide, який бачив кожен гравець, замінено цим роздатковим матеріалом лише для майстра.',
         ],
         colV4: 'Версія 4',
         colV5: 'Версія 5',
@@ -14780,8 +14781,8 @@ const TokenControllerMod = (() => {
       troubleshooting: {
         heading: 'Усунення несправностей',
         points: [
-          'Жетони не рухаються: перевірте «Статус». Патрулі чекають, поки вони на паузі чи заблоковані, а також у бою, якщо для налаштування «Поведінка в бою» вибрано «Пауза».',
-          'Жетони переміщуються на неправильну відстань: можливо, змінився розмір сітки сторінки або прив’язка; спробуйте «Калібрувати».',
+          'Токени не рухаються: перевірте «Статус». Патрулі чекають, поки вони на паузі чи заблоковані, а також у бою, якщо для налаштування «Поведінка в бою» вибрано «Пауза».',
+          'Токени переміщуються на неправильну відстань: можливо, змінився розмір сітки сторінки або прив’язка; спробуйте «Калібрувати».',
           'Намальований маршрут не запускається: намальовані маршрути працюють лише на сторінці, на якій їх намальовано.',
           'Послідовники не рухаються, коли лідера пересуває інший Mod: про свої переміщення повідомляє лише TokenMod. Інші скрипти Mod можуть викликати TokenController.ObserveTokenChange.',
           'Повідомляйте про проблеми на форумі Roll20, додавши всі повідомлення з консолі API.',
@@ -14806,9 +14807,9 @@ const TokenControllerMod = (() => {
     },
     deck: {
       subtitle: 'Панель команд',
-      patrolsDesc: 'Запускайте, зупиняйте та призупиняйте патрулі. Спочатку виберіть жетони.',
-      createDesc: 'Створюйте маршрути з коду кроку, з малюнка або записуючи переміщення жетона.',
-      selectedDesc: 'Заблокуйте жетони або змусьте їх слідувати за лідером.',
+      patrolsDesc: 'Запускайте, зупиняйте та призупиняйте патрулі. Спочатку виберіть токени.',
+      createDesc: 'Створюйте маршрути з коду кроку, з малюнка або записуючи переміщення токена.',
+      selectedDesc: 'Заблокуйте токени або змусьте їх слідувати за лідером.',
       toolsDesc: 'Бої, налаштування та інструменти сітки.',
       footer: 'Повні інструкції наведено в роздатковому матеріалі «{help}».',
     },

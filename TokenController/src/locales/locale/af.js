@@ -18,7 +18,7 @@ const TRANSLATION = {
     removedGuide:
       'Die ou "TokenController Usage Guide"-uitdeelstuk, wat spelers kon sien, is vervang deur die Help-uitdeelstuk wat net die GM kan sien.',
     pruned: 'Patrollies vergeet omdat hul tokens nie meer bestaan nie: {count}.',
-    readyHint: 'Tik !tokencontroller vir die kieslys, of maak die Command Deck-uitdeelstuk oop.',
+    readyHint: 'Tik !tokencontroller vir die kieslys, of maak die Opdragpaneel-uitdeelstuk oop.',
     combatStarted: {
       pause: 'Geveg het begin: patrollies word onderbreek totdat dit eindig.',
       step: 'Geveg het begin: patrollies beweeg een stap elke beurt.',
@@ -33,13 +33,13 @@ const TRANSLATION = {
     exportHint: 'Kopieer die teks hieronder en plak dit na {command} in enige spel.',
     imported: '{added} roetes ingevoer; {skipped} oorgeslaan (naam reeds gebruik of ongeldig).',
     started: '{tokens} het begin op "{name}".',
-    stopped: 'Tekens gestop: {count}.',
+    stopped: 'Tokens gestop: {count}.',
     reset: 'Tokens teruggestuur na waar hulle begin het: {count}.',
     locked: 'Gesluit: {tokens} ({mode}).',
     unlocked: 'Ontsluit: {tokens}.',
     leaderSet: '{token} is die leier. Kies die volgelinge en klik op Volg.',
     following: 'Volg nou {leader} ({mode}): {tokens}.',
-    unfollowed: 'Tekens volg nie meer nie: {count}.',
+    unfollowed: 'Tokens volg nie meer nie: {count}.',
     noRecordings: 'Niks word aangeteken nie.',
     recordingCancelled: 'Opname "{name}" is gekanselleer.',
     languages: 'Ondersteunde tale: {list}',
@@ -72,7 +72,7 @@ const TRANSLATION = {
     drawingEmpty: 'Die geselekteerde tekening het te min punte om te volg.',
     usageRoute: "Gee 'n roete, 'n opsie en 'n waarde.",
     unknownRouteOption: 'Daar is geen roete-opsie genaamd "{option}" nie.',
-    selectOneToken: 'Kies presies een teken.',
+    selectOneToken: 'Kies presies een token.',
     badRouteValue: '"{value}" is nie \'n geldige waarde vir {option} nie.',
     usageRename: "Gee 'n roete en sy nuwe naam.",
     usageCopy: "Gee 'n roete en 'n naam vir die kopie.",
@@ -106,7 +106,7 @@ const TRANSLATION = {
     internal: 'Iets het verkeerd geloop. Besonderhede is in die API-konsole.',
   },
   hints: {
-    noTokens: 'Kies eers die tekens op die kaart.',
+    noTokens: 'Kies eers die tokens op die kaart.',
     noRouteName: 'Byvoorbeeld: !tokencontroller add Guard Walk U2R2D2L2',
     routeNotFound: 'Tik !tokencontroller list om alle roetes te sien.',
     code: {
@@ -129,7 +129,7 @@ const TRANSLATION = {
     calibrateFailed:
       'Maak seker dat die tokens in naburige selle van dieselfde ry is (kolom op Hex (H) bladsye).',
     unknownCommand: 'Tik !tokencontroller help vir die lys opdragte.',
-    tokenLocked: 'Ontsluit eers die teken.',
+    tokenLocked: 'Ontsluit eers die token.',
     tokenMarked: 'Verwyder die merker, of verander die Stopmerkers-instelling.',
     outsideArea:
       'Skuif die tokens eers na binne die area, of skakel Ewekansige begin vir die roete aan.',
@@ -395,14 +395,14 @@ const TRANSLATION = {
   },
   help: {
     menu: 'Wys die spyskaart.',
-    start: "Plaas die geselekteerde tekens op 'n roete.",
+    start: "Plaas die geselekteerde tokens op 'n roete.",
     stop: "Stop die geselekteerde tokens (patrollies en volg), elke token op 'n roete, of all (almal).",
     reset: 'Stuur tokens terug na waar hulle begin het en stop hulle.',
     pause: 'Onderbreek of hervat elke patrollie.',
     lock: 'Hou die geselekteerde tokens in plek, of laat hulle los.',
     leader: 'Maak die geselekteerde token die leier wat gevolg word.',
     follow: "Laat die geselekteerde tokens die leier volg, of 'n token wat by naam gegee word.",
-    unfollow: 'Stop die geselekteerde tekens wat volg.',
+    unfollow: 'Stop die geselekteerde tokens wat volg.',
     add: "Skep 'n roete vanaf 'n stapkode, soos U2R2D2L2.",
     edit: "Verander 'n roete se stapkode.",
     draw: "Skep 'n roete wat die geselekteerde tekening op hierdie bladsy volg.",
@@ -425,7 +425,7 @@ const TRANSLATION = {
     calibrate:
       'Belyn die rooster met tokens wat in die middel van selle vasgesnap is, of verwyder die kalibrasie.',
     status: 'Wys wat die Mod doen en hoe dit hierdie bladsy sien.',
-    journal: 'Herbou die Help- en Command Deck-uitdeelstukke.',
+    journal: 'Herbou die Help- en Opdragpaneel-uitdeelstukke.',
     help: 'Wys hierdie lys.',
     footer:
       'Volledige instruksies is in die "{help}"-uitdeelstuk; knoppies is in "{deck}". {legacy} werk steeds met die weergawe 4-opdragte.',
@@ -467,7 +467,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Vinnige Begin',
       steps: [
-        'Maak die Command Deck-uitdeelstuk oop, of tik !tokencontroller vir die kieslys.',
+        'Maak die Opdragpaneel-uitdeelstuk oop, of tik !tokencontroller vir die kieslys.',
         "Klik Voorbeelde om 'n paar klaargemaakte roetes by te voeg, of Stapkode om jou eie in te tik (byvoorbeeld U2R2D2L2).",
         "Kies een of meer tokens en klik Begin langs 'n roete.",
         "Kies 'n token en klik Stop om dit te stop, of Herstel om dit terug te stuur na waar dit begin het.",

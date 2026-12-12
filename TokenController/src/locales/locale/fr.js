@@ -16,9 +16,10 @@ const TRANSLATION = {
     migrated:
       'Mise à niveau depuis la version 4. Itinéraires conservés : {routes}. Jetons en patrouille conservés : {patrols}. Vos anciennes macros et commandes !tc fonctionnent toujours.',
     removedGuide:
-      "L'ancien document « TokenController Usage Guide », que les joueurs pouvaient voir, a été remplacé par le document d'aide réservé au GM.",
+      "L'ancien document « TokenController Usage Guide », que les joueurs pouvaient voir, a été remplacé par le document d'aide réservé au MJ.",
     pruned: "Patrouilles oubliées car leurs jetons n'existent plus : {count}.",
-    readyHint: 'Tapez !tokencontroller pour ouvrir le menu, ou ouvrez le document Command Deck.',
+    readyHint:
+      'Tapez !tokencontroller pour ouvrir le menu, ou ouvrez le document Panneau de commandes.',
     combatStarted: {
       pause: "Le combat a commencé : les patrouilles sont en pause jusqu'à la fin du combat.",
       step: "Le combat a commencé : les patrouilles avancent d'une étape à chaque tour.",
@@ -185,8 +186,8 @@ const TRANSLATION = {
     },
     combatDetection: {
       tracker: 'Suivi des tours',
-      manual: 'Interrupteur GM',
-      both: 'Suivi des tours ou interrupteur GM',
+      manual: 'Interrupteur MJ',
+      both: 'Suivi des tours ou interrupteur MJ',
     },
     combatBehaviour: {
       pause: 'Pause',
@@ -315,7 +316,7 @@ const TRANSLATION = {
   settings: {
     showReadyMessage: {
       label: 'Afficher le message « prêt » au chargement',
-      desc: "Chuchote au GM une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
+      desc: "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
     },
     interval: {
       label: 'Intervalle',
@@ -431,7 +432,7 @@ const TRANSLATION = {
     calibrate:
       'Alignez la grille sur des jetons placés au centre des cellules, ou supprimez le calibrage.',
     status: 'Affichez ce que fait le Mod et comment il perçoit cette page.',
-    journal: "Recréez les documents d'aide et Command Deck.",
+    journal: "Recréez les documents d'aide et du Panneau de commandes.",
     help: 'Montrez cette liste.',
     footer:
       'Les instructions complètes se trouvent dans le document « {help} » ; les boutons sont dans « {deck} ». {legacy} fonctionnent toujours avec les commandes de la version 4.',
@@ -473,7 +474,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Démarrage rapide',
       steps: [
-        'Ouvrez le document Command Deck ou tapez !tokencontroller pour le menu.',
+        'Ouvrez le document Panneau de commandes ou tapez !tokencontroller pour le menu.',
         "Cliquez sur Exemples pour ajouter des itinéraires prêts à l'emploi ou sur Code d'étape pour saisir le vôtre (par exemple U2R2D2L2).",
         "Sélectionnez un ou plusieurs jetons et cliquez sur Démarrer à côté d'un itinéraire.",
         "Sélectionnez un jeton et cliquez sur Arrêter pour l'arrêter, ou sur Réinitialiser pour le renvoyer à son point de départ.",
@@ -498,7 +499,7 @@ const TRANSLATION = {
       face: 'Se tourner vers une direction sans bouger (nécessite « Tourner les jetons »).',
       wait: "Attendre une étape, ou le nombre d'étapes indiqué.",
       stealth:
-        "Faire passer le jeton du calque des jetons au calque GM et inversement, pour qu'il disparaisse et réapparaisse.",
+        "Faire passer le jeton du calque des jetons au calque MJ et inversement, pour qu'il disparaisse et réapparaisse.",
     },
     routeOptions: {
       heading: "Options d'itinéraire",
@@ -547,8 +548,8 @@ const TRANSLATION = {
     commands: {
       heading: 'Commandes',
       intro:
-        'Seuls les GM peuvent utiliser ces commandes. Les itinéraires peuvent être désignés par leur nom, ou par leur #id depuis les boutons du menu. Mettez les noms contenant des espaces entre "guillemets" lorsqu\'une commande attend deux noms.',
-      mods: "D'autres Mods peuvent aussi envoyer ces commandes, par exemple depuis ScriptCards. Comme ils ne peuvent pas sélectionner de jetons, ils les désignent avec --ids suivi des ID de jetons séparés par des points-virgules : !tc stop --ids ID1;ID2. Les réponses vont au GM.",
+        'Seuls les MJ peuvent utiliser ces commandes. Les itinéraires peuvent être désignés par leur nom, ou par leur #id depuis les boutons du menu. Mettez les noms contenant des espaces entre "guillemets" lorsqu\'une commande attend deux noms.',
+      mods: "D'autres Mods peuvent aussi envoyer ces commandes, par exemple depuis ScriptCards. Comme ils ne peuvent pas sélectionner de jetons, ils les désignent avec --ids suivi des ID de jetons séparés par des points-virgules : !tc stop --ids ID1;ID2. Les réponses vont au MJ.",
       colCommand: 'Commande',
       colDesc: 'Ce que ça fait',
     },
@@ -568,7 +569,7 @@ const TRANSLATION = {
         'Les commandes !tc et !token-control et les macros T-Cntrl_ continuent de fonctionner. Le tableau montre les nouvelles commandes.',
         "La version 4 envoyait l'intégralité du menu après chaque action ; la version 5 envoie une courte réponse à la place.",
         "Le paramètre Pixels par unité a disparu : la taille des cellules provient de chaque page. HTML Builder n'est plus nécessaire.",
-        "L'ancien document Usage Guide, que tous les joueurs pouvaient voir, est remplacé par ce document réservé au GM.",
+        "L'ancien document Usage Guide, que tous les joueurs pouvaient voir, est remplacé par ce document réservé au MJ.",
       ],
       colV4: 'Version 4',
       colV5: 'Version 5',

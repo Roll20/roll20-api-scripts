@@ -16,9 +16,9 @@ const TRANSLATION = {
     migrated:
       'Actualitzat des de la versió 4. Rutes conservades: {routes}. Fitxes en patrulla conservades: {patrols}. Les vostres macros antigues i les ordres !tc continuen funcionant.',
     removedGuide:
-      'El fullet antic "TokenController Usage Guide", que els jugadors podien veure, s\'ha substituït pel fullet d\'Ajuda, que només veu el GM.',
+      'El document antic "TokenController Usage Guide", que els jugadors podien veure, s\'ha substituït pel document d\'Ajuda, que només veu el DJ.',
     pruned: 'Patrulles eliminades perquè les seves fitxes ja no existeixen: {count}.',
-    readyHint: 'Escriviu !tokencontroller per obrir el menú o obriu el fullet Command Deck.',
+    readyHint: "Escriviu !tokencontroller per obrir el menú o obriu el document Tauler d'ordres.",
     combatStarted: {
       pause: 'El combat ha començat: les patrulles queden en pausa fins que acabi.',
       step: 'El combat ha començat: les patrulles es mouen un pas cada torn.',
@@ -53,7 +53,7 @@ const TRANSLATION = {
     calibrated: 'Quadrícula calibrada per a aquesta pàgina (mida de cel·la × {scale}).',
     paused: 'Totes les patrulles es van aturar.',
     resumed: 'Es van reprendre les patrulles.',
-    journalRebuilt: 'Fullets reconstruïts: {help} i {deck}.',
+    journalRebuilt: 'Documents reconstruïts: {help} i {deck}.',
     markerStopped: "Aturat per un marcador d'aturada: {tokens}.",
     markerReset: "Retornades al punt de partida per un marcador d'aturada: {tokens}.",
   },
@@ -75,7 +75,7 @@ const TRANSLATION = {
     drawingEmpty: 'El dibuix seleccionat té massa pocs punts per poder-lo seguir.',
     usageRoute: 'Doneu una ruta, una opció i un valor.',
     unknownRouteOption: 'No hi ha cap opció de ruta anomenada "{option}".',
-    selectOneToken: 'Seleccioneu exactament un testimoni.',
+    selectOneToken: 'Seleccioneu exactament una fitxa.',
     badRouteValue: '"{value}" no és un valor vàlid per a {option}.',
     usageRename: 'Doneu una ruta i el seu nou nom.',
     usageCopy: 'Doneu una ruta i un nom per a la còpia.',
@@ -86,7 +86,7 @@ const TRANSLATION = {
     selectOneArea:
       'Seleccioneu exactament un dibuix tancat (un polígon, rectangle, el·lipse o forma tancada a mà alçada).',
     areaTooSmall: 'El dibuix seleccionat necessita almenys tres cantonades per formar una àrea.',
-    idsNotFound: 'Cap testimoni no té aquests identificadors: {ids}.',
+    idsNotFound: 'Cap fitxa no té aquests identificadors: {ids}.',
     routeOnOtherPage: '{tokens} no poden començar: "{name}" es va dibuixar en una altra pàgina.',
     startOnOtherPage:
       '{tokens} no poden començar: l\'inici fix de "{name}" és en una altra pàgina.',
@@ -105,7 +105,7 @@ const TRANSLATION = {
     calibrateFailed:
       "Les fitxes seleccionades no s'han pogut utilitzar per calibrar la quadrícula.",
     unknownCommand: 'Ordre desconeguda "{command}".',
-    gmOnly: 'Només el GM pot utilitzar TokenController.',
+    gmOnly: 'Només el DJ pot utilitzar TokenController.',
     internal: "Alguna cosa ha fallat. Trobareu els detalls a la consola de l'API.",
   },
   hints: {
@@ -134,7 +134,7 @@ const TRANSLATION = {
     calibrateFailed:
       'Assegureu-vos que les fitxes siguin en cel·les veïnes de la mateixa fila (columna a les pàgines Hex (H)).',
     unknownCommand: "Escriviu !tokencontroller help per veure la llista d'ordres.",
-    tokenLocked: 'Desbloquegeu primer el testimoni.',
+    tokenLocked: 'Desbloquegeu primer la fitxa.',
     tokenMarked: "Traieu el marcador o canvieu el paràmetre Marcadors d'aturada.",
     outsideArea: "Moveu primer les fitxes dins de l'àrea o activeu Inici aleatori a la ruta.",
     selectOneArea:
@@ -183,8 +183,8 @@ const TRANSLATION = {
     },
     combatDetection: {
       tracker: 'Seguidor de torns',
-      manual: 'Interruptor del GM',
-      both: 'Seguidor de torns o interruptor del GM',
+      manual: 'Interruptor del DJ',
+      both: 'Seguidor de torns o interruptor del DJ',
     },
     combatBehaviour: {
       pause: 'Pausa',
@@ -313,7 +313,7 @@ const TRANSLATION = {
   settings: {
     showReadyMessage: {
       label: 'Mostra el missatge de preparat en carregar',
-      desc: "Xiuxiueja al GM una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
+      desc: "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
     },
     interval: {
       label: 'Interval',
@@ -381,7 +381,7 @@ const TRANSLATION = {
     },
     language: {
       label: 'Idioma',
-      desc: 'Idioma per a menús, missatges i fullets.',
+      desc: 'Idioma per a menús, missatges i documents.',
     },
   },
   status: {
@@ -428,10 +428,10 @@ const TRANSLATION = {
     calibrate:
       'Alineeu la quadrícula amb fitxes ajustades al centre de les cel·les, o elimineu el calibratge.',
     status: 'Mostreu què fa el Mod i com veu aquesta pàgina.',
-    journal: 'Torneu a crear els fullets Ajuda i Command Deck.',
+    journal: "Torneu a crear els documents Ajuda i Tauler d'ordres.",
     help: 'Mostra aquesta llista.',
     footer:
-      'Les instruccions completes són al fullet "{help}"; els botons són a "{deck}". {legacy} continuen funcionant amb les ordres de la versió 4.',
+      'Les instruccions completes són al document "{help}"; els botons són a "{deck}". {legacy} continuen funcionant amb les ordres de la versió 4.',
   },
   args: {
     route: 'ruta',
@@ -470,7 +470,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Inici ràpid',
       steps: [
-        'Obriu el fullet Command Deck o escriviu !tokencontroller per obrir el menú.',
+        "Obriu el document Tauler d'ordres o escriviu !tokencontroller per obrir el menú.",
         "Feu clic a Exemples per afegir algunes rutes ja fetes, o a Codi de pas per escriure'n una de vostra (per exemple, U2R2D2L2).",
         "Seleccioneu una o més fitxes i feu clic a Inicia al costat d'una ruta.",
         'Seleccioneu una fitxa i feu clic a Atura per aturar-la, o a Restableix per tornar-la al punt de partida.',
@@ -495,7 +495,7 @@ const TRANSLATION = {
       face: "Gira cap a una direcció sense moure's (cal Gireu les fitxes).",
       wait: 'Espera un pas, o el nombre de passos indicat.',
       stealth:
-        'Mou la fitxa entre la capa de fitxes i la capa del GM, de manera que desapareix i torna a aparèixer.',
+        'Mou la fitxa entre la capa de fitxes i la capa del DJ, de manera que desapareix i torna a aparèixer.',
     },
     routeOptions: {
       heading: 'Opcions de ruta',
@@ -544,8 +544,8 @@ const TRANSLATION = {
     commands: {
       heading: 'Ordres',
       intro:
-        'Només els GM poden utilitzar aquestes ordres. Podeu referir-vos a les rutes pel nom o pel seu #id dels botons del menú. Poseu els noms amb espais entre "cometes" quan una ordre porta dos noms.',
-      mods: 'Altres Mods també poden enviar aquestes ordres, per exemple des de ScriptCards. Com que no poden seleccionar fitxes, les indiquen amb --ids seguit dels ID de les fitxes separats per punt i coma: !tc stop --ids ID1;ID2. Les respostes van al GM.',
+        'Només els DJ poden utilitzar aquestes ordres. Podeu referir-vos a les rutes pel nom o pel seu #id dels botons del menú. Poseu els noms amb espais entre "cometes" quan una ordre porta dos noms.',
+      mods: 'Altres Mods també poden enviar aquestes ordres, per exemple des de ScriptCards. Com que no poden seleccionar fitxes, les indiquen amb --ids seguit dels ID de les fitxes separats per punt i coma: !tc stop --ids ID1;ID2. Les respostes van al DJ.',
       colCommand: 'Ordre',
       colDesc: 'Què fa',
     },
@@ -565,7 +565,7 @@ const TRANSLATION = {
         'Les ordres !tc i !token-control i les macros T-Cntrl_ continuen funcionant. La taula mostra les noves ordres.',
         'La versió 4 enviava tot el menú després de cada acció; la versió 5 envia una resposta breu.',
         'El paràmetre Pixels Per Unit ha desaparegut: la mida de la cel·la es llegeix de cada pàgina. HTML Builder ja no és necessari.',
-        "L'antic fullet Usage Guide, que tots els jugadors podien veure, s'ha substituït per aquest fullet que només veu el GM.",
+        "L'antic document Usage Guide, que tots els jugadors podien veure, s'ha substituït per aquest document que només veu el DJ.",
       ],
       colV4: 'Versió 4',
       colV5: 'Versió 5',
@@ -594,7 +594,7 @@ const TRANSLATION = {
       maintainer: 'Versió 5 mantinguda per',
       support: "Informeu d'errors i idees al fòrum de Mods de Roll20 o a GitHub.",
     },
-    footer: 'Els botons per a cada acció són al fullet "{deck}".',
+    footer: 'Els botons per a cada acció són al document "{deck}".',
   },
   deck: {
     subtitle: "Tauler d'ordres",
@@ -602,7 +602,7 @@ const TRANSLATION = {
     createDesc: "Creeu rutes a partir d'un codi de pas, d'un dibuix o enregistrant una fitxa.",
     selectedDesc: 'Bloquegeu fitxes o feu que segueixin un líder.',
     toolsDesc: 'Eines de combat, configuració i quadrícula.',
-    footer: 'Les instruccions completes són al fullet "{help}".',
+    footer: 'Les instruccions completes són al document "{help}".',
   },
 };
 

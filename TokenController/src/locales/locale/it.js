@@ -18,7 +18,8 @@ const TRANSLATION = {
     removedGuide:
       'La vecchia dispensa «TokenController Usage Guide», che i giocatori potevano vedere, è stata sostituita dalla dispensa di Aiuto riservata al GM.',
     pruned: 'Pattuglie dimenticate perché i loro token non esistono più: {count}.',
-    readyHint: 'Digita !tokencontroller per aprire il menu, oppure apri la dispensa Command Deck.',
+    readyHint:
+      'Digita !tokencontroller per aprire il menu, oppure apri la dispensa del Pannello comandi.',
     combatStarted: {
       pause:
         'Il combattimento è iniziato: le pattuglie restano in pausa fino alla fine del combattimento.',
@@ -429,7 +430,7 @@ const TRANSLATION = {
     calibrate:
       'Allinea la griglia con token agganciati al centro delle celle, o rimuovi la calibrazione.',
     status: 'Mostra cosa sta facendo il Mod e come vede questa pagina.',
-    journal: 'Ricrea le dispense Aiuto e Command Deck.',
+    journal: 'Ricrea le dispense Aiuto e Pannello comandi.',
     help: 'Mostra questo elenco.',
     footer:
       'Le istruzioni complete sono nella dispensa «{help}»; i pulsanti sono in «{deck}». {legacy} funzionano ancora con i comandi della versione 4.',
@@ -471,7 +472,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Avvio rapido',
       steps: [
-        'Apri la dispensa Command Deck o digita !tokencontroller per aprire il menu.',
+        'Apri la dispensa del Pannello comandi o digita !tokencontroller per aprire il menu.',
         'Fai clic su Esempi per aggiungere alcuni percorsi già pronti o su Codice passo per digitarne uno tuo (ad esempio U2R2D2L2).',
         'Seleziona uno o più token e fai clic su Avvia accanto a un percorso.',
         'Seleziona un token e fai clic su Ferma per fermarlo, o su Reimposta per riportarlo al punto di partenza.',

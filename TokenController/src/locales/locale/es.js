@@ -16,9 +16,9 @@ const TRANSLATION = {
     migrated:
       'Actualizado desde la versión 4. Rutas conservadas: {routes}. Fichas en patrulla conservadas: {patrols}. Sus antiguas macros y comandos !tc siguen funcionando.',
     removedGuide:
-      'El antiguo folleto «TokenController Usage Guide», que los jugadores podían ver, se ha sustituido por el folleto de Ayuda, visible solo para el GM.',
+      'El antiguo documento «TokenController Usage Guide», que los jugadores podían ver, se ha sustituido por el documento de Ayuda, visible solo para el DJ.',
     pruned: 'Patrullas olvidadas porque sus fichas ya no existen: {count}.',
-    readyHint: 'Escriba !tokencontroller para abrir el menú o abra el folleto Command Deck.',
+    readyHint: 'Escriba !tokencontroller para abrir el menú o abra el documento Panel de comandos.',
     combatStarted: {
       pause: 'El combate ha comenzado: las patrullas quedan en pausa hasta que termine.',
       step: 'El combate ha comenzado: las patrullas avanzan un paso en cada turno.',
@@ -34,13 +34,13 @@ const TRANSLATION = {
     exportHint: 'Copie el texto de abajo y péguelo después de {command} en cualquier partida.',
     imported: 'Se importaron {added} rutas; se omitieron {skipped} (nombre ya usado o no válido).',
     started: '{tokens} comenzó el "{name}".',
-    stopped: 'Tokens detenidos: {count}.',
+    stopped: 'Fichas detenidas: {count}.',
     reset: 'Fichas devueltas a su punto de partida: {count}.',
     locked: 'Bloqueado: {tokens} ({mode}).',
     unlocked: 'Desbloqueado: {tokens}.',
     leaderSet: '{token} es el líder. Seleccione los seguidores y haga clic en Seguir.',
     following: 'Ahora siguen a {leader} ({mode}): {tokens}.',
-    unfollowed: 'Los tokens ya no siguen: {count}.',
+    unfollowed: 'Las fichas ya no siguen: {count}.',
     noRecordings: 'No se está grabando nada.',
     recordingCancelled: 'Grabación "{name}" cancelada.',
     languages: 'Idiomas admitidos: {list}',
@@ -56,7 +56,7 @@ const TRANSLATION = {
     markerReset: 'Devueltas a su punto de partida por un marcador de parada: {tokens}.',
   },
   errors: {
-    noTokens: 'No hay tokens seleccionados.',
+    noTokens: 'No hay fichas seleccionadas.',
     noRouteName: 'No se ha proporcionado ningún nombre de ruta.',
     routeNotFound: 'No existe ninguna ruta llamada "{name}".',
     routeExists: 'Ya existe una ruta llamada "{name}".',
@@ -84,7 +84,7 @@ const TRANSLATION = {
     selectOneArea:
       'Seleccione exactamente un dibujo cerrado (un polígono, un rectángulo, una elipse o un bucle a mano alzada).',
     areaTooSmall: 'El dibujo seleccionado necesita al menos tres esquinas para formar un área.',
-    idsNotFound: 'Ningún token tiene estos ID: {ids}.',
+    idsNotFound: 'Ninguna ficha tiene estos ID: {ids}.',
     routeOnOtherPage: 'No se puede iniciar {tokens}: «{name}» se dibujó en otra página.',
     startOnOtherPage:
       'No se puede iniciar {tokens}: el inicio fijo de «{name}» está en otra página.',
@@ -102,7 +102,7 @@ const TRANSLATION = {
     calibrateNeedsTokens: 'Seleccione una o dos fichas ajustadas al centro de las celdas.',
     calibrateFailed: 'No se pudieron usar las fichas seleccionadas para calibrar la cuadrícula.',
     unknownCommand: 'Comando desconocido "{command}".',
-    gmOnly: 'Sólo el GM puede usar TokenController.',
+    gmOnly: 'Sólo el DJ puede usar TokenController.',
     internal: 'Algo ha fallado. Los detalles están en la consola de la API.',
   },
   hints: {
@@ -132,7 +132,7 @@ const TRANSLATION = {
     calibrateFailed:
       'Asegúrese de que las fichas estén en celdas vecinas de la misma fila (de la misma columna en las páginas Hex (H)).',
     unknownCommand: 'Escriba !tokencontroller help para obtener la lista de comandos.',
-    tokenLocked: 'Desbloquea el token primero.',
+    tokenLocked: 'Desbloquea la ficha primero.',
     tokenMarked: 'Quite el marcador o cambie el ajuste «Marcadores de parada».',
     outsideArea:
       'Mueva primero las fichas dentro del área o active «Inicio aleatorio» para la ruta.',
@@ -182,8 +182,8 @@ const TRANSLATION = {
     },
     combatDetection: {
       tracker: 'Rastreador de turnos',
-      manual: 'Interruptor del GM',
-      both: 'Rastreador de turnos o interruptor del GM',
+      manual: 'Interruptor del DJ',
+      both: 'Rastreador de turnos o interruptor del DJ',
     },
     combatBehaviour: {
       pause: 'Pausa',
@@ -311,7 +311,7 @@ const TRANSLATION = {
   settings: {
     showReadyMessage: {
       label: 'Mostrar el mensaje de listo al cargar',
-      desc: 'Susurra al GM una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
+      desc: 'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
     },
     interval: {
       label: 'Intervalo',
@@ -379,7 +379,7 @@ const TRANSLATION = {
     },
     language: {
       label: 'Idioma',
-      desc: 'Idioma para menús, mensajes y folletos.',
+      desc: 'Idioma para menús, mensajes y documentos.',
     },
   },
   status: {
@@ -405,7 +405,7 @@ const TRANSLATION = {
     leader: 'Elija la ficha seleccionada como líder al que seguir.',
     follow:
       'Haga que las fichas seleccionadas sigan al líder o a una ficha indicada por su nombre.',
-    unfollow: 'Detenga el seguimiento de los tokens seleccionados.',
+    unfollow: 'Detenga el seguimiento de las fichas seleccionadas.',
     add: 'Cree una ruta a partir de un código de paso, como U2R2D2L2.',
     edit: 'Cambiar el código de paso de una ruta.',
     draw: 'Cree una ruta que siga el dibujo seleccionado en esta página.',
@@ -427,10 +427,10 @@ const TRANSLATION = {
     calibrate:
       'Alinee la cuadrícula con fichas ajustadas al centro de las celdas o quite la calibración.',
     status: 'Muestre qué está haciendo el Mod y cómo ve esta página.',
-    journal: 'Vuelva a crear los folletos de Ayuda y Command Deck.',
+    journal: 'Vuelva a crear los documentos de Ayuda y del Panel de comandos.',
     help: 'Muestra esta lista.',
     footer:
-      'Las instrucciones completas están en el folleto «{help}»; los botones están en «{deck}». {legacy} siguen funcionando con los comandos de la versión 4.',
+      'Las instrucciones completas están en el documento «{help}»; los botones están en «{deck}». {legacy} siguen funcionando con los comandos de la versión 4.',
   },
   args: {
     route: 'ruta',
@@ -469,7 +469,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Inicio rápido',
       steps: [
-        'Abra el folleto Command Deck o escriba !tokencontroller para abrir el menú.',
+        'Abra el documento Panel de comandos o escriba !tokencontroller para abrir el menú.',
         'Haga clic en Ejemplos para añadir algunas rutas ya preparadas, o en Código de paso para escribir una propia (por ejemplo, U2R2D2L2).',
         'Seleccione una o más fichas y haga clic en Iniciar junto a una ruta.',
         'Seleccione una ficha y haga clic en Detener para detenerla, o en Restablecer para devolverla a su punto de partida.',
@@ -494,7 +494,7 @@ const TRANSLATION = {
       face: 'Girarse para mirar en una dirección sin moverse (requiere «Girar fichas»).',
       wait: 'Esperar un paso o el número de pasos indicado.',
       stealth:
-        'Mover la ficha entre la capa de fichas y la capa del GM, para que desaparezca y reaparezca.',
+        'Mover la ficha entre la capa de fichas y la capa del DJ, para que desaparezca y reaparezca.',
     },
     routeOptions: {
       heading: 'Opciones de ruta',
@@ -543,8 +543,8 @@ const TRANSLATION = {
     commands: {
       heading: 'Comandos',
       intro:
-        'Solo los GM pueden usar estos comandos. Las rutas se pueden indicar por su nombre o por su #id desde los botones del menú. Ponga entre "comillas" los nombres con espacios cuando un comando reciba dos nombres.',
-      mods: 'Otros Mods también pueden enviar estos comandos, por ejemplo desde ScriptCards. Como no pueden seleccionar fichas, las indican con --ids seguido de los ID de las fichas separados por punto y coma: !tc stop --ids ID1;ID2. Las respuestas van al GM.',
+        'Solo los DJ pueden usar estos comandos. Las rutas se pueden indicar por su nombre o por su #id desde los botones del menú. Ponga entre "comillas" los nombres con espacios cuando un comando reciba dos nombres.',
+      mods: 'Otros Mods también pueden enviar estos comandos, por ejemplo desde ScriptCards. Como no pueden seleccionar fichas, las indican con --ids seguido de los ID de las fichas separados por punto y coma: !tc stop --ids ID1;ID2. Las respuestas van al DJ.',
       colCommand: 'Comando',
       colDesc: 'Qué hace',
     },
@@ -564,7 +564,7 @@ const TRANSLATION = {
         'Los comandos !tc y !token-control y las macros T-Cntrl_ siguen funcionando. La tabla muestra los nuevos comandos.',
         'La versión 4 enviaba el menú completo después de cada acción; la versión 5 envía en su lugar una respuesta breve.',
         'El ajuste Píxeles por unidad ya no existe: el tamaño de celda se toma de cada página. HTML Builder ya no es necesario.',
-        'El antiguo folleto Usage Guide, que todos los jugadores podían ver, se sustituye por este folleto solo para el GM.',
+        'El antiguo documento Usage Guide, que todos los jugadores podían ver, se sustituye por este documento solo para el DJ.',
       ],
       colV4: 'Versión 4',
       colV5: 'Versión 5',
@@ -593,7 +593,7 @@ const TRANSLATION = {
       maintainer: 'Versión 5 mantenida por',
       support: 'Comunique errores e ideas en el foro de Mods de Roll20 o en GitHub.',
     },
-    footer: 'Los botones de todas las acciones están en el folleto «{deck}».',
+    footer: 'Los botones de todas las acciones están en el documento «{deck}».',
   },
   deck: {
     subtitle: 'Panel de comandos',
@@ -601,7 +601,7 @@ const TRANSLATION = {
     createDesc: 'Cree rutas a partir de un código de paso, de un dibujo o grabando una ficha.',
     selectedDesc: 'Bloquee fichas o haga que sigan a un líder.',
     toolsDesc: 'Combate, escenarios y herramientas de cuadrícula.',
-    footer: 'Las instrucciones completas están en el folleto «{help}».',
+    footer: 'Las instrucciones completas están en el documento «{help}».',
   },
 };
 

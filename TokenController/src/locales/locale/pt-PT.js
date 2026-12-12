@@ -5,7 +5,7 @@ const TRANSLATION = {
     help: 'Comandos TokenController',
     export: 'Exportação de rota',
     routes: 'Rotas',
-    tokens: 'Fichas controladas',
+    tokens: 'Tokens controlados',
     status: 'Estado do TokenController',
   },
   ready: {
@@ -14,27 +14,28 @@ const TRANSLATION = {
   },
   messages: {
     migrated:
-      'Atualizado a partir da versão 4. Rotas mantidas: {routes}. Fichas em patrulha mantidas: {patrols}. As suas macros antigas e os comandos !tc continuam a funcionar.',
+      'Atualizado a partir da versão 4. Rotas mantidas: {routes}. Tokens em patrulha mantidos: {patrols}. As suas macros antigas e os comandos !tc continuam a funcionar.',
     removedGuide:
-      'O antigo folheto "TokenController Usage Guide", que os jogadores podiam ver, foi substituído pelo folheto de Ajuda, visível apenas para o GM.',
-    pruned: 'Patrulhas removidas porque as respetivas fichas já não existem: {count}.',
-    readyHint: 'Escreva !tokencontroller para abrir o menu ou abra o folheto Command Deck.',
+      'O antigo folheto "TokenController Usage Guide", que os jogadores podiam ver, foi substituído pelo folheto de Ajuda, visível apenas para o Mestre.',
+    pruned: 'Patrulhas removidas porque os respetivos tokens já não existem: {count}.',
+    readyHint:
+      'Escreva !tokencontroller para abrir o menu ou abra o folheto do Painel de comandos.',
     combatStarted: {
       pause: 'O combate começou: as patrulhas ficam em pausa até ao fim do combate.',
       step: 'O combate começou: as patrulhas avançam um passo a cada turno.',
     },
     combatEnded: 'O combate terminou: as patrulhas continuam.',
     routeAdded: 'Adicionado o percurso "{name}" ({mode}).',
-    routeUpdated: 'Rota "{name}" atualizada. As fichas nesta rota continuam com a nova rota.',
-    confirmRemove: 'Remover a rota "{name}"? Fichas nesta rota que vão parar: {count}.',
-    routeRemoved: 'Rota "{name}" removida. Fichas paradas: {count}.',
+    routeUpdated: 'Rota "{name}" atualizada. Os tokens nesta rota continuam com a nova rota.',
+    confirmRemove: 'Remover a rota "{name}"? Tokens nesta rota que vão parar: {count}.',
+    routeRemoved: 'Rota "{name}" removida. Tokens parados: {count}.',
     routeRenamed: 'Rota "{from}" renomeada para "{to}".',
     examplesAdded: 'Rotas de exemplo adicionadas: {count}.',
     exportHint: 'Copie o texto abaixo e cole-o depois de {command} em qualquer jogo.',
     imported: 'Importadas {added} rotas; ignoradas {skipped} (nome já usado ou inválido).',
     started: '{tokens} começou em "{name}".',
     stopped: 'Tokens parados: {count}.',
-    reset: 'Fichas devolvidas ao ponto de partida: {count}.',
+    reset: 'Tokens devolvidos ao ponto de partida: {count}.',
     locked: 'Bloqueado: {tokens} ({mode}).',
     unlocked: 'Desbloqueado: {tokens}.',
     leaderSet: '{token} é o líder. Selecione os seguidores e clique em Seguir.',
@@ -52,7 +53,7 @@ const TRANSLATION = {
     resumed: 'As patrulhas foram retomadas.',
     journalRebuilt: 'Apostilas reconstruídas: {help} e {deck}.',
     markerStopped: 'Parado por um marcador de paragem: {tokens}.',
-    markerReset: 'Devolvidas ao ponto de partida por um marcador de paragem: {tokens}.',
+    markerReset: 'Devolvidos ao ponto de partida por um marcador de paragem: {tokens}.',
   },
   errors: {
     noTokens: 'Nenhum token selecionado.',
@@ -87,21 +88,21 @@ const TRANSLATION = {
     idsNotFound: 'Nenhum token possui estes IDs: {ids}.',
     routeOnOtherPage: '{tokens} não podem iniciar: "{name}" foi desenhada noutra página.',
     startOnOtherPage: '{tokens} não podem iniciar: o início fixo de "{name}" está noutra página.',
-    routeFull: '{tokens} não podem iniciar: "{name}" já tem {max} fichas.',
+    routeFull: '{tokens} não podem iniciar: "{name}" já tem {max} tokens.',
     noPage: 'A página não foi encontrada.',
     emptyTrack: '{tokens} não podem iniciar: "{name}" não tem movimentos.',
-    leaderNotFound: 'Não foi encontrada nenhuma ficha chamada "{name}" nesta página.',
+    leaderNotFound: 'Não foi encontrado nenhum token chamado "{name}" nesta página.',
     noLeader: 'Ainda não há líder.',
-    followLoop: '{tokens} não podem seguir uma ficha que os segue.',
+    followLoop: '{tokens} não podem seguir um token que os segue.',
     alreadyRecording: '{token} já está a ser gravado.',
-    recordingTokenGone: 'A ficha da gravação "{name}" já não existe.',
+    recordingTokenGone: 'O token da gravação "{name}" já não existe.',
     recordingEmpty: 'Nada foi registado ainda.',
     unknownSetting: 'Não existe nenhuma configuração chamada "{key}".',
     badSettingValue: '"{value}" não é um valor válido para {key}.',
-    calibrateNeedsTokens: 'Selecione uma ou duas fichas encaixadas no centro das células.',
-    calibrateFailed: 'Não foi possível usar as fichas selecionadas para calibrar a grelha.',
+    calibrateNeedsTokens: 'Selecione um ou dois tokens encaixados no centro das células.',
+    calibrateFailed: 'Não foi possível usar os tokens selecionados para calibrar a grelha.',
     unknownCommand: 'Comando desconhecido "{command}".',
-    gmOnly: 'Apenas o GM pode utilizar o TokenController.',
+    gmOnly: 'Apenas o Mestre pode utilizar o TokenController.',
     internal: 'Algo correu mal. Os detalhes estão na consola da API.',
   },
   hints: {
@@ -118,31 +119,31 @@ const TRANSLATION = {
       'Desenhe a rota com uma ferramenta de desenho, selecione-a (arraste uma caixa à volta de um contorno fino se não a conseguir selecionar com um clique) e tente novamente.',
     usageRoute: 'Opções: mode, interval, max, random, walls, start.',
     routeOnOtherPage: 'As rotas desenhadas funcionam apenas na página em que foram desenhadas.',
-    startOnOtherPage: 'Limpe o início fixo ou mova primeiro a ficha para essa página.',
+    startOnOtherPage: 'Limpe o início fixo ou mova primeiro o token para essa página.',
     noLeader:
       'Selecione o líder e clique em Líder, ou indique o nome dele: !tokencontroller follow Nome',
-    leaderNotFound: 'Use o nome da ficha exatamente como aparece no mapa, ou o ID da ficha.',
+    leaderNotFound: 'Use o nome do token exatamente como aparece no mapa, ou o ID do token.',
     badJson: 'Cole exatamente o texto de !tokencontroller export (ou v4 exportpaths).',
     unknownSetting: 'Escreva !tokencontroller set para ver todas as definições.',
     calibrateNeedsTokens:
-      'Uma ficha alinha a grelha; duas fichas em células vizinhas de uma linha também fixam o tamanho da célula.',
+      'Um token alinha a grelha; dois tokens em células vizinhas de uma linha também fixam o tamanho da célula.',
     calibrateFailed:
-      'Certifique-se de que as fichas estão em células vizinhas da mesma linha (coluna nas páginas Hex (H)).',
+      'Certifique-se de que os tokens estão em células vizinhas da mesma linha (coluna nas páginas Hex (H)).',
     unknownCommand: 'Escreva !tokencontroller help para ver a lista de comandos.',
     tokenLocked: 'Desbloqueie o token primeiro.',
     tokenMarked: 'Remova o marcador ou altere a definição Marcadores de paragem.',
-    outsideArea: 'Mova primeiro as fichas para dentro da área ou ative Início aleatório na rota.',
+    outsideArea: 'Mova primeiro os tokens para dentro da área ou ative Início aleatório na rota.',
     selectOneArea:
       'Desenhe a área com uma ferramenta de desenho, selecione-a (arraste uma caixa à volta de um contorno fino se não a conseguir selecionar com um clique) e tente novamente.',
-    idsNotFound: 'Indique os IDs das fichas a seguir a --ids, separados por ponto e vírgula.',
+    idsNotFound: 'Indique os IDs dos tokens a seguir a --ids, separados por ponto e vírgula.',
   },
   warnings: {
-    idsNotFound: 'Nenhuma ficha tem estes IDs, pelo que foram ignorados: {ids}.',
+    idsNotFound: 'Nenhum token tem estes IDs, pelo que foram ignorados: {ids}.',
     offPage: 'Parte da rota sai da página (passos: {count}). Esses passos são ignorados.',
     combatTrackerOnly:
       'A Deteção de combate está definida para o rastreador de turnos, pelo que este interruptor não tem qualquer efeito até que a altere.',
     unitPx:
-      'A versão 5 lê o tamanho da célula de cada página, pelo que a antiga definição Pixels Per Unit já não é usada. Se as fichas não ficarem alinhadas, use !tokencontroller calibrate.',
+      'A versão 5 lê o tamanho da célula de cada página, pelo que a antiga definição Pixels Per Unit já não é usada. Se os tokens não ficarem alinhados, use !tokencontroller calibrate.',
   },
   values: {
     on: 'Ligado',
@@ -178,8 +179,8 @@ const TRANSLATION = {
     },
     combatDetection: {
       tracker: 'Rastreador de turnos',
-      manual: 'Interruptor do GM',
-      both: 'Rastreador de turnos ou interruptor do GM',
+      manual: 'Interruptor do Mestre',
+      both: 'Rastreador de turnos ou interruptor do Mestre',
     },
     combatBehaviour: {
       pause: 'Pausa',
@@ -209,8 +210,8 @@ const TRANSLATION = {
       turn: 'Voltar para trás nas paredes',
     },
     wallCheck: {
-      centre: 'Centro da ficha',
-      width: 'Ficha inteira',
+      centre: 'Centro do token',
+      width: 'Token inteiro',
     },
     oneWayWalls: {
       block: 'Bloquear',
@@ -222,7 +223,7 @@ const TRANSLATION = {
     },
   },
   menu: {
-    statusRunning: 'Fichas em patrulha: {patrols}. Rotas: {routes}.',
+    statusRunning: 'Tokens em patrulha: {patrols}. Rotas: {routes}.',
     statusPaused: 'Todas as patrulhas estão em pausa.',
     statusCombat: {
       pause: 'Em combate: as patrulhas são pausadas.',
@@ -232,7 +233,7 @@ const TRANSLATION = {
     noRoutes:
       'Ainda não há rotas. Adicione uma, desenhe uma, registe uma ou acrescente os exemplos.',
     create: 'Nova rota',
-    selected: 'Fichas selecionadas',
+    selected: 'Tokens selecionados',
     tools: 'Ferramentas',
     recordings: 'Gravações',
     patrols: 'Patrulhas',
@@ -283,7 +284,7 @@ const TRANSLATION = {
     name: 'Nome da rota',
     code: 'Código da etapa',
     interval: 'Milissegundos por passo (0 = padrão)',
-    maxTokens: 'Máximo de fichas ao mesmo tempo (0 = sem limite)',
+    maxTokens: 'Máximo de tokens ao mesmo tempo (0 = sem limite)',
     newName: 'Novo nome',
     route: 'Nome da rota',
   },
@@ -294,21 +295,21 @@ const TRANSLATION = {
     path: 'Percurso',
     mode: 'Modo',
     interval: 'Intervalo',
-    maxTokens: 'Máximo de fichas',
+    maxTokens: 'Máximo de tokens',
     randomStart: 'Início aleatório',
     walls: 'Paredes',
     start: 'Início fixo',
-    tokens: 'Fichas',
+    tokens: 'Tokens',
   },
   record: {
     title: 'A gravar "{name}"',
     intro:
-      'A gravar {token} (movimentos até agora: {count}). Clique nas setas ou arraste a ficha no mapa; cada movimento é gravado.',
+      'A gravar {token} (movimentos até agora: {count}). Clique nas setas ou arraste o token no mapa; cada movimento é gravado.',
   },
   settings: {
     showReadyMessage: {
       label: 'Mostrar a mensagem de pronto ao carregar',
-      desc: 'Sussurra ao GM um pequeno cartão com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+      desc: 'Sussurra ao Mestre um pequeno cartão com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
     },
     interval: {
       label: 'Intervalo',
@@ -319,8 +320,8 @@ const TRANSLATION = {
       desc: 'cell move uma célula por passo; segment move um passo inteiro (como U3) de uma só vez, como fazia a versão 4.',
     },
     facing: {
-      label: 'Virar fichas',
-      desc: 'Vira as fichas na direção para onde vão: off, ou o lado para onde a imagem da ficha está virada (up, down, left ou right).',
+      label: 'Virar tokens',
+      desc: 'Vira os tokens na direção para onde vão: off, ou o lado para onde a imagem do token está virada (up, down, left ou right).',
     },
     combatDetection: {
       label: 'Deteção de combate',
@@ -332,11 +333,11 @@ const TRANSLATION = {
     },
     lockMode: {
       label: 'Modo de bloqueio',
-      desc: 'Como Bloquear segura uma ficha: native (o bloqueio de posição do próprio Roll20, para que ninguém a possa arrastar), revert (os movimentos são desfeitos) ou freeze (deixa de patrulhar e de seguir, mas ainda pode ser arrastada).',
+      desc: 'Como Bloquear segura um token: native (o bloqueio de posição do próprio Roll20, para que ninguém o possa arrastar), revert (os movimentos são desfeitos) ou freeze (deixa de patrulhar e de seguir, mas ainda pode ser arrastado).',
     },
     lockMarker: {
       label: 'Marcador de bloqueio',
-      desc: 'Marcador de estado mostrado nas fichas bloqueadas, ou none (nenhum). Os jogadores conseguem ver os marcadores.',
+      desc: 'Marcador de estado mostrado nos tokens bloqueados, ou none (nenhum). Os jogadores conseguem ver os marcadores.',
     },
     followMode: {
       label: 'Modo Seguir',
@@ -344,15 +345,15 @@ const TRANSLATION = {
     },
     manualMove: {
       label: 'Arrastar uma patrulha',
-      desc: 'Ao arrastar uma ficha em patrulha: continue (a rota continua a partir do sítio onde a largou) ou stop (a patrulha termina).',
+      desc: 'Ao arrastar um token em patrulha: continue (a rota continua a partir do sítio onde o largou) ou stop (a patrulha termina).',
     },
     stopMarkers: {
       label: 'Marcadores de paragem',
-      desc: 'Marcadores de estado que tiram uma ficha da sua rota e a fazem deixar de seguir, separados por ponto e vírgula (por exemplo dead;red), ou none (nenhum). Os seguidores de um líder com um destes marcadores também param.',
+      desc: 'Marcadores de estado que tiram um token da sua rota e o fazem deixar de seguir, separados por ponto e vírgula (por exemplo dead;red), ou none (nenhum). Os seguidores de um líder com um destes marcadores também param.',
     },
     markerAction: {
       label: 'Ação do marcador de paragem',
-      desc: 'O que faz uma ficha em patrulha quando recebe um marcador de paragem: stop (fica onde está) ou reset (volta ao ponto de partida).',
+      desc: 'O que faz um token em patrulha quando recebe um marcador de paragem: stop (fica onde está) ou reset (volta ao ponto de partida).',
     },
     wallMode: {
       label: 'Paredes',
@@ -360,19 +361,19 @@ const TRANSLATION = {
     },
     wallCheck: {
       label: 'Verificação de parede',
-      desc: 'centre: só o centro da ficha tem de ficar afastado das paredes. width: a ficha inteira também, pelo que uma ficha grande não passa por uma abertura estreita.',
+      desc: 'centre: só o centro do token tem de ficar afastado das paredes. width: o token inteiro também, pelo que um token grande não passa por uma abertura estreita.',
     },
     oneWayWalls: {
       label: 'Paredes Unidirecionais',
-      desc: 'Se as paredes unidirecionais param as fichas (block) ou não (pass).',
+      desc: 'Se as paredes unidirecionais param os tokens (block) ou não (pass).',
     },
     transparentWalls: {
       label: 'Paredes transparentes',
-      desc: 'Se as paredes transparentes, que deixam passar a luz, param as fichas (block) ou não (pass).',
+      desc: 'Se as paredes transparentes, que deixam passar a luz, param os tokens (block) ou não (pass).',
     },
     buttonStep: {
       label: 'Células por clique',
-      desc: 'A distância a que as setas de gravação movem uma ficha.',
+      desc: 'A distância a que as setas de gravação movem um token.',
     },
     language: {
       label: 'Idioma',
@@ -381,9 +382,9 @@ const TRANSLATION = {
   },
   status: {
     routes: 'Rotas',
-    patrols: 'Fichas em patrulha',
-    followers: 'Fichas seguidoras',
-    locked: 'Fichas bloqueadas',
+    patrols: 'Tokens em patrulha',
+    followers: 'Tokens seguidores',
+    locked: 'Tokens bloqueados',
     recordings: 'Gravações',
     paused: 'Pausado',
     combat: 'Combate',
@@ -395,35 +396,35 @@ const TRANSLATION = {
   help: {
     menu: 'Mostre o menu.',
     start: 'Coloque os tokens selecionados numa rota.',
-    stop: 'Pare as fichas selecionadas (patrulhas e seguimento), todas as fichas de uma rota ou all (todas).',
-    reset: 'Devolva as fichas ao ponto de partida e pare-as.',
+    stop: 'Pare os tokens selecionados (patrulhas e seguimento), todos os tokens de uma rota ou all (todos).',
+    reset: 'Devolva os tokens ao ponto de partida e pare-os.',
     pause: 'Faça uma pausa ou retome cada patrulha.',
-    lock: 'Mantenha as fichas selecionadas no lugar ou liberte-as.',
-    leader: 'Escolha a ficha selecionada como líder a seguir.',
-    follow: 'Faça com que as fichas selecionadas sigam o líder ou uma ficha indicada pelo nome.',
+    lock: 'Mantenha os tokens selecionados no lugar ou liberte-os.',
+    leader: 'Escolha o token selecionado como líder a seguir.',
+    follow: 'Faça com que os tokens selecionados sigam o líder ou um token indicado pelo nome.',
     unfollow: 'Pare os tokens selecionados a seguir.',
     add: 'Crie uma rota a partir de um código da etapa, como U2R2D2L2.',
     edit: 'Altere o código de etapa de uma rota.',
     draw: 'Crie uma rota que siga o desenho selecionado nesta página.',
     bounce:
-      'Crie uma rota em que as fichas vagueiam dentro do desenho fechado selecionado, ressaltando nas bordas.',
-    record: 'Grave uma rota movendo a ficha selecionada com botões ou arrastando-a.',
+      'Crie uma rota em que os tokens vagueiam dentro do desenho fechado selecionado, ressaltando nas bordas.',
+    record: 'Grave uma rota movendo o token selecionado com botões ou arrastando-o.',
     route: 'Altere uma opção de rota: mode, interval, max, random, walls ou start.',
     show: 'Mostrar detalhes e botões de uma rota.',
     rename: 'Renomeie uma rota.',
     copy: 'Copie uma rota com um novo nome.',
     remove: 'Remover uma rota (pergunta primeiro).',
-    ids: 'Atue sobre as fichas com estes IDs em vez das selecionadas, para que outros Mods, como o ScriptCards, possam controlar fichas. remove --ids retira as fichas das suas rotas; nunca remove uma rota.',
-    list: 'Liste as rotas ou as fichas que estão a ser controladas.',
+    ids: 'Atue sobre os tokens com estes IDs em vez dos selecionados, para que outros Mods, como o ScriptCards, possam controlar tokens. remove --ids retira os tokens das suas rotas; nunca remove uma rota.',
+    list: 'Liste as rotas ou os tokens que estão a ser controlados.',
     examples: 'Adicione as rotas de exemplo.',
     export: 'Mostre as rotas como texto para copiar para outro jogo.',
     import: 'Adicione rotas do texto de exportação.',
     combat: 'Ative ou desative o combate manualmente.',
     set: 'Altere uma definição ou mostre todas as definições.',
     calibrate:
-      'Alinhe a grelha com fichas encaixadas no centro das células ou remova a calibração.',
+      'Alinhe a grelha com tokens encaixados no centro das células ou remova a calibração.',
     status: 'Mostre o que o Mod está a fazer e como vê esta página.',
-    journal: 'Reconstrua os folhetos de Ajuda e Command Deck.',
+    journal: 'Reconstrua os folhetos de Ajuda e do Painel de comandos.',
     help: 'Mostre esta lista.',
     footer:
       'As instruções completas estão no folheto "{help}"; os botões estão em "{deck}". {legacy} continuam a funcionar com os comandos da versão 4.',
@@ -460,25 +461,25 @@ const TRANSLATION = {
     subtitle: 'Patrulhas, seguidores e bloqueios para jogos Jumpgate e Legacy',
     overview: {
       heading: 'Visão geral',
-      body: 'O TokenController move as fichas por si. Dê a um guarda uma rota de patrulha, faça uma carroça seguir o condutor ou fixe uma estátua no lugar. As rotas podem ser escritas como um código da etapa, traçadas a partir de um desenho no mapa ou gravadas movendo uma ficha. As rotas funcionam em páginas com grelha quadrada, hexagonal, isométrica ou dimétrica e em páginas sem grelha.',
+      body: 'O TokenController move os tokens por si. Dê a um guarda uma rota de patrulha, faça uma carroça seguir o condutor ou fixe uma estátua no lugar. As rotas podem ser escritas como um código da etapa, traçadas a partir de um desenho no mapa ou gravadas movendo um token. As rotas funcionam em páginas com grelha quadrada, hexagonal, isométrica ou dimétrica e em páginas sem grelha.',
     },
     quickStart: {
       heading: 'Início rápido',
       steps: [
-        'Abra o folheto Command Deck ou escreva !tokencontroller para abrir o menu.',
+        'Abra o folheto do Painel de comandos ou escreva !tokencontroller para abrir o menu.',
         'Clique em Exemplos para adicionar algumas rotas já prontas ou em Código da etapa para escrever a sua (por exemplo, U2R2D2L2).',
-        'Selecione uma ou mais fichas e clique em Iniciar junto a uma rota.',
-        'Selecione uma ficha e clique em Parar para a parar, ou em Repor para a fazer voltar ao ponto de partida.',
+        'Selecione um ou mais tokens e clique em Iniciar junto a uma rota.',
+        'Selecione um token e clique em Parar para o parar, ou em Repor para o fazer voltar ao ponto de partida.',
       ],
     },
     routes: {
       heading: 'Criar rotas',
       points: [
         'Código da etapa: escreva movimentos como U2R2D2L2. Os códigos não estão ligados a um local do mapa, pelo que a mesma rota funciona em qualquer lugar.',
-        'Do desenho: desenhe uma linha, polígono, forma à mão livre, retângulo ou elipse com as ferramentas de desenho, selecione-o e clique em Do desenho. As fichas percorrem-no, apenas nessa página. Pode apagar o desenho depois.',
-        'Gravar: selecione uma ficha e clique em Gravar. Mova-a com os botões de seta ou arraste-a no mapa (os pontos de passagem do Roll20 são seguidos) e clique em Guardar. Nas grelhas quadradas, a gravação passa a ser um código da etapa que pode editar.',
+        'Do desenho: desenhe uma linha, polígono, forma à mão livre, retângulo ou elipse com as ferramentas de desenho, selecione-o e clique em Do desenho. Os tokens percorrem-no, apenas nessa página. Pode apagar o desenho depois.',
+        'Gravar: selecione um token e clique em Gravar. Mova-o com os botões de seta ou arraste-o no mapa (os pontos de passagem do Roll20 são seguidos) e clique em Guardar. Nas grelhas quadradas, a gravação passa a ser um código da etapa que pode editar.',
         'As rotas em Ciclo recomeçam do início; as rotas em Vai e volta regressam pelo caminho por onde vieram; as rotas em Uma vez param no fim. As rotas novas que terminam onde começam ficam em Ciclo; as outras ficam em Vai e volta.',
-        'Área de ressalto: desenhe uma forma fechada à volta da área, selecione-a e clique em Área de ressalto. As fichas iniciadas nela deslocam-se em linha reta e ressaltam nas bordas (e nas paredes, a menos que a rota as ignore), mudando um pouco de direção ao acaso de cada vez. Início aleatório coloca cada ficha numa célula aleatória da área.',
+        'Área de ressalto: desenhe uma forma fechada à volta da área, selecione-a e clique em Área de ressalto. Os tokens iniciados nela deslocam-se em linha reta e ressaltam nas bordas (e nas paredes, a menos que a rota as ignore), mudando um pouco de direção ao acaso de cada vez. Início aleatório coloca cada token numa célula aleatória da área.',
       ],
     },
     codes: {
@@ -487,10 +488,10 @@ const TRANSLATION = {
       move: 'Mover para cima, para baixo, para a esquerda ou para a direita, uma célula.',
       diagonal: 'Mova-se na diagonal.',
       distance: 'Um número a seguir a uma direção indica quantas células se move.',
-      face: 'Vira-se para uma direção sem se mover (requer Virar fichas).',
+      face: 'Vira-se para uma direção sem se mover (requer Virar tokens).',
       wait: 'Espera um passo, ou o número de passos indicado.',
       stealth:
-        'Move a ficha entre a camada de fichas e a camada do GM, para que desapareça e volte a aparecer.',
+        'Move o token entre a camada de tokens e a camada do Mestre, para que desapareça e volte a aparecer.',
     },
     routeOptions: {
       heading: 'Opções de rota',
@@ -498,25 +499,25 @@ const TRANSLATION = {
       colMeaning: 'Significado',
       mode: 'loop (laço), pingpong (vai e volta) ou once (uma vez).',
       interval: 'Milissegundos por passo para esta rota ou 0 para o intervalo global.',
-      max: 'O número máximo de fichas que podem estar na rota ao mesmo tempo, ou 0 para não haver limite.',
-      random: 'on: cada ficha começa num ponto aleatório da rota.',
+      max: 'O número máximo de tokens que podem estar na rota ao mesmo tempo, ou 0 para não haver limite.',
+      random: 'on: cada token começa num ponto aleatório da rota.',
       walls:
         'ignore (atravessar paredes), hold (esperar nas paredes e portas fechadas), turn (voltar atrás) ou default (utilizar a definição Paredes).',
       start:
-        'set: as fichas saltam para a posição da ficha selecionada quando são iniciadas. clear: começam onde estão.',
+        'set: os tokens saltam para a posição do token selecionado quando são iniciados. clear: começam onde estão.',
     },
     tokens: {
-      heading: 'Controlar fichas',
+      heading: 'Controlar tokens',
       points: [
-        'Uma ficha só está numa rota de cada vez. Iniciá-la noutra rota substitui a primeira.',
-        'Parar deixa as fichas onde estão. Repor coloca-as onde estavam antes de começarem, na sua camada original.',
-        'Bloquear mantém uma ficha no lugar. As fichas bloqueadas não patrulham nem seguem até serem desbloqueadas.',
-        'Seguir: selecione o líder e clique em Líder, depois selecione os seguidores e clique em Seguir. Também pode escrever o nome do líder: !tokencontroller follow Chefe Goblin. Os seguidores seguem fichas em patrulha, fichas que arrasta e fichas movidas pelo TokenMod.',
+        'Um token só está numa rota de cada vez. Iniciá-lo noutra rota substitui a primeira.',
+        'Parar deixa os tokens onde estão. Repor coloca-os onde estavam antes de começarem, na sua camada original.',
+        'Bloquear mantém um token no lugar. Os tokens bloqueados não patrulham nem seguem até serem desbloqueados.',
+        'Seguir: selecione o líder e clique em Líder, depois selecione os seguidores e clique em Seguir. Também pode escrever o nome do líder: !tokencontroller follow Chefe Goblin. Os seguidores seguem tokens em patrulha, tokens que arrasta e tokens movidos pelo TokenMod.',
         'Os seguidores podem seguir outros seguidores, formando uma corrente ou coluna.',
-        'Em fila indiana, cada seguidor fica suficientemente atrás para não tocar na ficha da frente, medido pelo lado maior de cada uma, para que carroças e carros maiores do que uma célula não se sobreponham.',
-        'Arrastar uma ficha em patrulha faz a patrulha continuar a partir do sítio onde a largou, a menos que Arrastar uma patrulha esteja definido como Parar a patrulha.',
+        'Em fila indiana, cada seguidor fica suficientemente atrás para não tocar no token da frente, medido pelo lado maior de cada um, para que carroças e carros maiores do que uma célula não se sobreponham.',
+        'Arrastar um token em patrulha faz a patrulha continuar a partir do sítio onde o largou, a menos que Arrastar uma patrulha esteja definido como Parar a patrulha.',
         'Paredes: com a definição Paredes ativada, as patrulhas e os seguidores não atravessam paredes de iluminação dinâmica nem portas e janelas fechadas; as portas e janelas abertas deixam-nos passar. Dê a uma rota a sua própria opção walls (por exemplo, ignore para um fantasma).',
-        'Marcadores de paragem: uma ficha que recebe um destes marcadores de estado (por exemplo, dead) sai da sua rota e deixa de seguir, e os seguidores de um líder que receba um deles também param. Defina-os com !tokencontroller set stopMarkers dead;red. Também funciona quando é outro Mod a adicionar o marcador.',
+        'Marcadores de paragem: um token que recebe um destes marcadores de estado (por exemplo, dead) sai da sua rota e deixa de seguir, e os seguidores de um líder que receba um deles também param. Defina-os com !tokencontroller set stopMarkers dead;red. Também funciona quando é outro Mod a adicionar o marcador.',
       ],
     },
     grids: {
@@ -524,8 +525,8 @@ const TRANSLATION = {
       points: [
         'O tamanho da célula e o tipo de grelha são lidos em cada página, pelo que páginas diferentes podem utilizar grelhas diferentes.',
         'U e D significam sempre para cima e para baixo no ecrã. Nas grelhas hexagonais, os movimentos sem vizinho correspondente fazem ziguezague; nas grelhas isométricas e dimétricas, as diagonais atravessam um losango.',
-        'Nas páginas com o encaixe desativado, as fichas movem-se em passos de 70 píxeis sem se alinharem com uma grelha.',
-        'Se as fichas se desviarem da grelha, encaixe uma ficha no centro de uma célula, selecione-a e clique em Calibrar. Selecione duas fichas em células vizinhas de uma linha para fixar também o tamanho da célula.',
+        'Nas páginas com o encaixe desativado, os tokens movem-se em passos de 70 píxeis sem se alinharem com uma grelha.',
+        'Se os tokens se desviarem da grelha, encaixe um token no centro de uma célula, selecione-o e clique em Calibrar. Selecione dois tokens em células vizinhas de uma linha para fixar também o tamanho da célula.',
       ],
     },
     combat: {
@@ -540,7 +541,7 @@ const TRANSLATION = {
       heading: 'Comandos',
       intro:
         'Apenas os GMs podem usar estes comandos. As rotas podem ser nomeadas ou referenciadas pelo seu #id nos botões do menu. Coloque nomes com espaços entre “aspas” quando um comando recebe dois nomes.',
-      mods: 'Outros Mods também podem enviar estes comandos, por exemplo a partir do ScriptCards. Como não podem selecionar fichas, indicam-nas com --ids seguido dos IDs das fichas separados por ponto e vírgula: !tc stop --ids ID1;ID2. As respostas vão para o GM.',
+      mods: 'Outros Mods também podem enviar estes comandos, por exemplo a partir do ScriptCards. Como não podem selecionar tokens, indicam-nos com --ids seguido dos IDs dos tokens separados por ponto e vírgula: !tc stop --ids ID1;ID2. As respostas vão para o Mestre.',
       colCommand: 'Comando',
       colDesc: 'O que faz',
     },
@@ -555,12 +556,12 @@ const TRANSLATION = {
     upgrading: {
       heading: 'Atualização da versão 4',
       points: [
-        'Os caminhos, as fichas em patrulha, os bloqueios, os seguidores e os rascunhos inacabados são mantidos. Os rascunhos passam a ser rotas cujo nome termina em "(draft)".',
+        'Os caminhos, os tokens em patrulha, os bloqueios, os seguidores e os rascunhos inacabados são mantidos. Os rascunhos passam a ser rotas cujo nome termina em "(draft)".',
         'As suas definições da versão 4 são mantidas: intervalo, subpassos, rotação, patrulha em combate e unidades por clique.',
         'Os comandos !tc e !token-control e as macros T-Cntrl_ continuam a funcionar. A tabela mostra os novos comandos.',
         'A versão 4 enviava o menu completo após cada ação; a versão 5 envia uma resposta curta.',
         'A definição Pixels Per Unit desapareceu: o tamanho da célula vem de cada página. O HTML Builder já não é necessário.',
-        'O antigo folheto Usage Guide, que todos os jogadores podiam ver, foi substituído por este folheto visível apenas para o GM.',
+        'O antigo folheto Usage Guide, que todos os jogadores podiam ver, foi substituído por este folheto visível apenas para o Mestre.',
       ],
       colV4: 'Versão 4',
       colV5: 'Versão 5',
@@ -568,8 +569,8 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Solução de problemas',
       points: [
-        'As fichas não se movem: veja o Estado. As patrulhas esperam enquanto estão em pausa ou bloqueadas, e em combate quando Comportamento de Combate está em Pausa.',
-        'As fichas movem-se a distância errada: o tamanho da grelha ou o encaixe da página podem ter mudado; experimente Calibrar.',
+        'Os tokens não se movem: veja o Estado. As patrulhas esperam enquanto estão em pausa ou bloqueadas, e em combate quando Comportamento de Combate está em Pausa.',
+        'Os tokens movem-se a distância errada: o tamanho da grelha ou o encaixe da página podem ter mudado; experimente Calibrar.',
         'Uma rota desenhada não arranca: as rotas desenhadas só funcionam na página em que foram desenhadas.',
         'Os seguidores não se movem quando outro Mod move o líder: apenas o TokenMod reporta os seus movimentos. Outros Mods podem chamar TokenController.ObserveTokenChange.',
         'Comunique problemas no fórum do Roll20, com as mensagens que aparecerem na consola da API.',
@@ -593,9 +594,9 @@ const TRANSLATION = {
   },
   deck: {
     subtitle: 'Painel de comandos',
-    patrolsDesc: 'Inicie, pare e pause patrulhas. Selecione primeiro as fichas.',
-    createDesc: 'Crie rotas a partir de um código da etapa, de um desenho ou gravando uma ficha.',
-    selectedDesc: 'Bloqueie fichas ou faça-as seguir um líder.',
+    patrolsDesc: 'Inicie, pare e pause patrulhas. Selecione primeiro os tokens.',
+    createDesc: 'Crie rotas a partir de um código da etapa, de um desenho ou gravando um token.',
+    selectedDesc: 'Bloqueie tokens ou faça-os seguir um líder.',
     toolsDesc: 'Combate, configurações e ferramentas de grelha.',
     footer: 'As instruções completas estão no folheto "{help}".',
   },

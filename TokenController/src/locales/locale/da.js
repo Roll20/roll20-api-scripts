@@ -16,9 +16,9 @@ const TRANSLATION = {
     migrated:
       'Opgraderet fra version 4. Ruter bevaret: {routes}. Patruljerende tokens bevaret: {patrols}. Dine gamle makroer og !tc-kommandoer virker stadig.',
     removedGuide:
-      'Det gamle uddelingsark "TokenController Usage Guide", som spillerne kunne se, er erstattet af Hjælp-uddelingsarket, som kun GM kan se.',
+      'Det gamle handout "TokenController Usage Guide", som spillerne kunne se, er erstattet af Hjælp-handoutet, som kun GM kan se.',
     pruned: 'Patruljer glemt, fordi deres tokens ikke længere eksisterer: {count}.',
-    readyHint: 'Skriv !tokencontroller for at åbne menuen, eller åbn uddelingsarket Command Deck.',
+    readyHint: 'Skriv !tokencontroller for at åbne menuen, eller åbn Kommandopanel-handoutet.',
     combatStarted: {
       pause: 'Kampen er startet: patruljer er sat på pause, indtil den slutter.',
       step: 'Kampen er startet: patruljer flytter sig ét trin i hver tur.',
@@ -374,7 +374,7 @@ const TRANSLATION = {
     },
     language: {
       label: 'Sprog',
-      desc: 'Sprog til menuer, beskeder og uddelingsark.',
+      desc: 'Sprog til menuer, beskeder og handouts.',
     },
   },
   status: {
@@ -421,10 +421,10 @@ const TRANSLATION = {
     calibrate:
       'Ret gitteret ind efter tokens, der er snappet til midten af en celle, eller fjern kalibreringen.',
     status: "Vis, hvad Mod'en laver, og hvordan den ser denne side.",
-    journal: 'Genopbyg uddelingsarkene Hjælp og Command Deck.',
+    journal: 'Genopbyg Hjælp- og Kommandopanel-handoutsene.',
     help: 'Vis denne liste.',
     footer:
-      'Den fulde vejledning står i uddelingsarket "{help}"; knapperne er i "{deck}". {legacy} virker stadig med kommandoerne fra version 4.',
+      'Den fulde vejledning står i handoutet "{help}"; knapperne er i "{deck}". {legacy} virker stadig med kommandoerne fra version 4.',
   },
   args: {
     route: 'rute',
@@ -463,7 +463,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Hurtig start',
       steps: [
-        'Åbn uddelingsarket Command Deck, eller skriv !tokencontroller for at åbne menuen.',
+        'Åbn Kommandopanel-handoutet, eller skriv !tokencontroller for at åbne menuen.',
         'Klik på Eksempler for at tilføje nogle færdige ruter eller Trinkode for at indtaste din egen (for eksempel U2R2D2L2).',
         'Vælg et eller flere tokens, og klik på Start ud for en rute.',
         'Vælg et token, og klik på Stop for at stoppe det, eller Nulstil for at sende det tilbage til, hvor det startede.',
@@ -557,7 +557,7 @@ const TRANSLATION = {
         'Kommandoerne !tc og !token-control og T-Cntrl_-makroerne bliver ved med at fungere. Tabellen viser de nye kommandoer.',
         'Version 4 sendte hele menuen efter hver handling; version 5 sender i stedet et kort svar.',
         'Indstillingen Pixels Per Unit er væk: cellestørrelsen kommer fra hver side. HTML Builder er ikke længere nødvendig.',
-        'Det gamle uddelingsark Usage Guide, som alle spillere kunne se, er erstattet af dette uddelingsark, som kun GM kan se.',
+        'Det gamle handout Usage Guide, som alle spillere kunne se, er erstattet af dette handout, som kun GM kan se.',
       ],
       colV4: 'Version 4',
       colV5: 'Version 5',
@@ -586,7 +586,7 @@ const TRANSLATION = {
       maintainer: 'Version 5 vedligeholdes af',
       support: 'Rapporter fejl og ideer på Roll20 Mod-forummet eller på GitHub.',
     },
-    footer: 'Knapper til alle handlinger findes i uddelingsarket "{deck}".',
+    footer: 'Knapper til alle handlinger findes i handoutet "{deck}".',
   },
   deck: {
     subtitle: 'Kommandopanel',
@@ -594,7 +594,7 @@ const TRANSLATION = {
     createDesc: 'Lav ruter ud fra en trinkode, en tegning eller ved at optage et token.',
     selectedDesc: 'Lås tokens, eller få dem til at følge en leder.',
     toolsDesc: 'Kamp-, indstillinger og gitterværktøjer.',
-    footer: 'Den fulde vejledning står i uddelingsarket "{help}".',
+    footer: 'Den fulde vejledning står i handoutet "{help}".',
   },
 };
 
