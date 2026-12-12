@@ -1,6 +1,6 @@
 // Checks translations against en-US: the same keys, the same array lengths, the
-// same {placeholders} and --flags, and no characters that break Roll20 queries
-// in prompts.*. Usage: node scripts/check-locale.mjs [code ...] (all when none).
+// same {placeholders} and --flags, no text left in English, and no characters
+// that break Roll20 queries in prompts.*. Usage: node scripts/check-locale.mjs [code ...] (all when none).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,6 +19,96 @@ const tokens = (s) =>
   [...String(s).matchAll(/\{\w+\}|--[a-z-]+|!creaturegen|CGen_\w+/g)]
     .map((m) => m[0])
     .sort((x, y) => x.localeCompare(y));
+
+// Words every language keeps in English: names, abbreviations and commands.
+const KEPT =
+  /\{\w+\}|--?[a-z-]+|!creaturegen|CGen_\w+|\b(?:CreatureGen|Roll20|Pathfinder|Archives of Nethys|d20pfsrd|Hero Lab|Paizo|pf1-roll20|pf1-community|Mod|Aura|[A-Z]{2,4}|[A-Z][a-z]{0,2}|hp)\b/g;
+
+// Texts that are the same word in that language as in English, checked by
+// hand (Import, Token, Menu, Initiative, Combat, Regeneration and so on).
+const SAME = {
+  af: ['check.was', 'cards.plus'],
+  ca: ['sections.general', 'check.columns.status', 'abilities.fort', 'cards.fort', 'cards.combat'],
+  cs: ['titles.import', 'cards.plus', 'deck.importTitle'],
+  da: [
+    'titles.import',
+    'menu.version',
+    'sections.token',
+    'choices.profile.custom',
+    'buttons.menu',
+    'abilities.init',
+    'cards.plus',
+    'cards.regeneration',
+    'deck.importTitle',
+  ],
+  de: [
+    'titles.import',
+    'menu.version',
+    'sections.token',
+    'abilities.init',
+    'cards.init',
+    'cards.plus',
+    'cards.regeneration',
+    'deck.importTitle',
+    'handout.languages.colCode',
+  ],
+  el: ['sections.token', 'choices.profile.custom'],
+  es: ['sections.general', 'abilities.fort', 'cards.fort'],
+  fi: ['cards.plus'],
+  fr: [
+    'titles.import',
+    'menu.version',
+    'buttons.menu',
+    'abilities.init',
+    'cards.init',
+    'cards.perception',
+    'cards.plus',
+    'cards.concentration',
+    'cards.combat',
+    'handout.languages.colCode',
+  ],
+  it: ['buttons.menu'],
+  nl: [
+    'titles.import',
+    'sections.token',
+    'choices.cardStyle.compact',
+    'choices.profile.custom',
+    'buttons.menu',
+    'check.was',
+    'abilities.init',
+    'cards.meleeTitle',
+    'cards.melee',
+    'cards.plus',
+    'handout.languages.colCode',
+    'handout.credits.title',
+  ],
+  pl: ['titles.import', 'choices.profile.custom', 'buttons.menu', 'deck.importTitle'],
+  'pt-BR': ['sections.token', 'buttons.menu', 'abilities.fort', 'cards.fort'],
+  'pt-PT': ['sections.token', 'buttons.menu', 'abilities.fort', 'cards.fort'],
+  sv: [
+    'titles.import',
+    'menu.version',
+    'sections.token',
+    'choices.profile.custom',
+    'abilities.init',
+    'abilities.statblock',
+    'cards.attack',
+    'cards.plus',
+    'cards.regeneration',
+    'deck.importTitle',
+  ],
+};
+
+/**
+ * Says whether a translation is still the English text, beyond kept words.
+ *
+ * @param {string} a The en-US text.
+ * @param {string} b The translation.
+ * @returns {boolean} True when it still needs translating.
+ */
+function stillEnglish(a, b) {
+  return a === b && /\p{L}{2,}/u.test(a.replace(KEPT, ''));
+}
 
 const en = await load('en-US');
 const codes = process.argv.slice(2).length
@@ -71,6 +161,8 @@ function walkObject(a, b, where, problems) {
   }
 }
 
+let code = '';
+
 function checkText(a, b, where, problems) {
   if (typeof b !== 'string' || b.trim() === '') {
     problems.push(`${where}: missing`);
@@ -79,13 +171,16 @@ function checkText(a, b, where, problems) {
   if (tokens(a).join(' ') !== tokens(b).join(' ')) {
     problems.push(`${where}: placeholders ${tokens(a).join(' ')} became ${tokens(b).join(' ')}`);
   }
+  if (stillEnglish(a, b) && !SAME[code]?.includes(where)) {
+    problems.push(`${where}: still in English`);
+  }
   if (where.startsWith('prompts.') && /[|,{}]/.test(b)) {
     problems.push(`${where}: has | , { or } which break Roll20 queries`);
   }
 }
 
 let failed = 0;
-for (const code of codes) {
+for (code of codes) {
   const problems = [];
   let loc;
   try {

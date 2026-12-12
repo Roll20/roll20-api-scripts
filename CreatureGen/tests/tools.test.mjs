@@ -285,21 +285,30 @@ describe('developer scripts', { concurrency: 6 }, () => {
 
   test('the translation check names everything wrong with a translation', async (t) => {
     const en = locale({
-      menu: { title: 'Menu', hello: 'Hello {name}' },
+      menu: { title: 'Menu', hello: 'Hello {name}', left: 'Import selected tokens', cr: 'CR {cr}' },
       steps: ['One', 'Two'],
       group: { a: 'A' },
       prompts: { name: 'Name' },
+      buttons: { menu: 'Menu' },
     });
     const bad = locale({
-      menu: { title: ' ', hello: 'Bonjour {nom}', extra: 'x' },
+      menu: {
+        title: ' ',
+        hello: 'Bonjour {nom}',
+        left: 'Import selected tokens',
+        cr: 'CR {cr}',
+        extra: 'x',
+      },
       steps: ['Un'],
       prompts: { name: 'Nom|Autre' },
+      buttons: { menu: 'Menu' },
     });
     const files = { [`${LOCALES}/en-US.js`]: en, [`${LOCALES}/fr.js`]: bad };
     const done = await run(t, 'check-locale.mjs', ['fr'], { files });
     assert.equal(done.status, 1);
     for (const problem of [
-      'fr: 6 problems',
+      'fr: 7 problems',
+      'menu.left: still in English',
       'menu.title: missing',
       'menu.hello: placeholders {name} became {nom}',
       'menu.extra: not in en-US',
