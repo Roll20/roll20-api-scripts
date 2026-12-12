@@ -13,7 +13,6 @@ import {
   COLOR_MUTED,
   COLOR_TEXT,
   COMMAND,
-  DECK_TITLE,
   DEFAULT_SETTINGS,
   HANDOUT_DECK_NAME,
   HANDOUT_HELP_NAME,
@@ -217,7 +216,7 @@ export function buildDeckHtml(locale) {
     `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_BODY_PX)}`;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    ${handoutHeader(SCRIPT_NAME, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
+    ${handoutHeader(SCRIPT_NAME, `${tr('deck.title')} • v${SCRIPT_VERSION}`)}
     ${group('deck.menuTitle', 'deck.menuDesc', [btn('menu', ''), btn('status', 'status all', true), btn('checkPage', 'check all', true), btn('settings', 'settings', true), btn('help', 'help', true)])}
     ${group('deck.selectedTitle', 'deck.selectedDesc', [btn('check', 'check'), btn('stable', 'stable'), btn('restore', 'restore'), btn('clear', 'clear', true)])}
     ${group('deck.roleTitle', 'deck.roleDesc', [btn('pc', 'pc'), btn('npc', 'npc'), btn('auto', 'auto', true)])}

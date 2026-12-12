@@ -171,6 +171,7 @@ export default {
     ids: 'Add --ids id1,id2 to work on tokens by ID instead of the selection.',
   },
   deck: {
+    title: 'Command Deck',
     menuTitle: 'Menu',
     menuDesc: 'The menu, status, settings and help.',
     selectedTitle: 'Selected tokens',
