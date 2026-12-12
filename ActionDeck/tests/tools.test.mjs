@@ -30,6 +30,34 @@ test('every translation matches en-US', async () => {
   }
 });
 
+// What stays English in every language: names, typed words and code.
+const KEPT =
+  /Roll20|ActionDeck|RowForge|ScriptCards|Jumpgate|Legacy|Beacon|Pathfinder|GitHub|JSON|MidNiteShadow7|%%[^%]*%%|\{\w+\}|--?[a-z][\w-]*|!\w+|`[^`]*`|<[^>]*>|https?:\S+|&\w+;/g;
+// Words that are the same in English and in some of the languages.
+const SHARED_WORDS = new Set(
+  'Actions Arcana Cantrips Charisma Code Constitution Crit Deck Decks Details Drink Elixirs Fortitude Initiative Intelligence Intimidation Items Macro Macros Master Menu Miss Nature No Packs Perception Poisons Reflex Religion Section Version'.split(
+    ' '
+  )
+);
+
+test('no translation leaves English text by mistake', async () => {
+  const load = async (file) => (await import(pathToFileURL(path.join(LOCALES, file)).href)).default;
+  const leaves = (value, at = '') =>
+    typeof value === 'string'
+      ? [[at, value]]
+      : Object.entries(value).flatMap(([k, v]) => leaves(v, at ? `${at}.${k}` : k));
+  const english = new Map(leaves(await load('en-US.js')));
+  for (const file of fs.readdirSync(LOCALES).filter((f) => f !== 'en-US.js')) {
+    const left = leaves(await load(file))
+      .filter(([at, text]) => text === english.get(at))
+      .filter(([, text]) =>
+        (text.replace(KEPT, ' ').match(/[A-Za-z]{2,}/g) || []).some((w) => !SHARED_WORDS.has(w))
+      )
+      .map(([at]) => at);
+    assert.deepEqual(left, [], file);
+  }
+});
+
 test('the locale checker reports each kind of mistake', () => {
   const en = { a: 'Hi {name}', list: ['x', 'y'], prompts: { label: 'Name' }, deep: { b: 'B' } };
   const good = { a: 'Salut {name}', list: ['u', 'v'], prompts: { label: 'Nom' }, deep: { b: 'C' } };
