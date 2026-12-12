@@ -545,11 +545,41 @@ function buildHandoutHtml(locale) {
   return isRtlLocale(lang) ? commandsLeftToRight(html) : html;
 }
 
-// A command or option inside a sentence, such as "--classify pc|npc|ignored":
-// from "!condition-tracker" or "--" up to the next letter of another script,
-// without the punctuation that ends the sentence.
-const COMMAND_RUN =
-  /(?:!condition-tracker|--[a-z])[\x20-\x3B\x3D\x3F-\x7E]*?(?=[\s.,:)]*(?:[^\x20-\x7E]|$))/g;
+// The start of a command or option inside a sentence, such as "--classify".
+const COMMAND_START = /!condition-tracker|--[a-z]/g;
+// Punctuation that ends a sentence rather than the command before it.
+const SENTENCE_END = new Set([' ', '.', ',', ':', ')']);
+
+/**
+ * Whether a character can be part of a command: printable ASCII, but not the
+ * angle brackets of a tag.
+ *
+ * @param {string} ch One character.
+ * @returns {boolean} True when the command goes on.
+ */
+const isCommandChar = (ch) => ch >= ' ' && ch <= '~' && ch !== '<' && ch !== '>';
+
+/**
+ * Puts left-to-right marks round each command in a piece of text: from
+ * "!condition-tracker" or "--" up to the next letter of another script,
+ * without the punctuation that ends the sentence.
+ *
+ * @param {string} text Text between two tags.
+ * @returns {string} The same text with the commands marked.
+ */
+function markCommands(text) {
+  let out = '';
+  let from = 0;
+  for (const match of text.matchAll(COMMAND_START)) {
+    if (match.index < from) continue; // inside the command just marked
+    let end = match.index + match[0].length;
+    while (end < text.length && isCommandChar(text[end])) end += 1;
+    while (SENTENCE_END.has(text[end - 1])) end -= 1;
+    out += `${text.slice(from, match.index)}\u200E${text.slice(match.index, end)}\u200E`;
+    from = end;
+  }
+  return out + text.slice(from);
+}
 
 /**
  * Makes commands and options inside right-to-left sentences read left to
@@ -561,10 +591,8 @@ const COMMAND_RUN =
  */
 function commandsLeftToRight(html) {
   return html
-    .split(/(<[^>]*>)/)
-    .map((part) =>
-      part.startsWith('<') ? part : part.replaceAll(COMMAND_RUN, (run) => `\u200E${run}\u200E`)
-    )
+    .split(/(<[^<>]*>)/)
+    .map((part) => (part.startsWith('<') ? part : markCommands(part)))
     .join('');
 }
 
