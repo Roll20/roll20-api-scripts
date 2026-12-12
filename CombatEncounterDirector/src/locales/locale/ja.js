@@ -77,7 +77,7 @@ const TRANSLATION = {
     invalidHpPercent: 'HP のパーセントは 1 ～ 1000 にしてください (入力:「{value}」)。例: 150',
     invalidAcModifier: 'AC 修正値は -10 ～ +10 にしてください (入力:「{value}」)。例: +2',
     damageScalingRemoved:
-      'ダメージ スケーリングはトークンに何も変更を加えなかったため、バージョン 1.0.2 で削除されました。プリセットは HP と AC のみをスケールするようになりました。クリーチャーの攻撃を強くしたい場合は、ダメージロールを自分で調整してください。',
+      'ダメージのスケーリングはトークンを何も変えていなかったため、バージョン 1.0.2 で削除しました。プリセットで変わるのは HP と AC だけです。クリーチャーの攻撃を強くしたい場合は、ダメージロールをご自分で調整してください。',
     invalidDuplicateCount: '複製数は 1 ～ 50 にしてください (入力:「{value}」)。例: 3',
     invalidEncounterName:
       '無効な遭遇名:「{name}」。名前に使えるのは文字、数字、スペース、ハイフン、アンダースコアです (最大 64 文字)。',
@@ -91,6 +91,8 @@ const TRANSLATION = {
     bloodNotInstalled: 'Blood and Honor Mod がインストールされていません。',
     invalidClearBlood: '無効な血痕設定: "{value}"。',
     invalidClearBloodHint: '有効なオプション: {options}',
+    directorConflict:
+      '別の Mod も {legacy} を使っているため、Combat Encounter Director はこのコマンドに応答しなくなりました。マクロを {command} に変更してください。',
   },
   confirm: {
     scalingPresetPending:
@@ -98,8 +100,7 @@ const TRANSLATION = {
     journalsRebuilt: 'Command Deck とステータスジャーナルを再生成しました。',
     deckUpdated: 'Command Deck を「{view}」表示で再生成しました。',
     reportCleared: 'レポートをクリアしました。',
-    scriptReadyHint:
-      '操作パネルは Combat Encounter Director - Command Deck ジャーナルを開いてください。',
+    scriptReadyHint: '操作パネルは {handout} ジャーナルを開いてください。',
     langSet: '言語を {locale} に設定しました。',
   },
   labels: {
@@ -139,6 +140,7 @@ const TRANSLATION = {
       '画像が Roll20 ライブラリにありません — ライブラリに追加するか、トークン画像を手動で設定してください。',
     bloodRemoved: '血痕を消去しました',
     clearBlood: '血痕を消去',
+    hpSetTo: '{hp} に固定',
   },
   ui: {
     menu: 'メニュー',
@@ -207,7 +209,7 @@ const TRANSLATION = {
     customScalingDesc:
       '選択したトークンにすぐ適用します。トークンを選択していない場合は値を保持するので、その後「選択中にスケーリングを適用」を使ってください。',
     bossToolsDesc:
-      '選択したトークンに役割のプリセットを適用します。Minion は能力値を下げ、Boss と Legendary は上げます。',
+      '選択したトークンに役割のプリセットを適用します。ミニオンは能力値を下げ、ボスとレジェンダリーは上げます。',
     reinforcementsDesc: '選択したトークンをマップ上で複製し、重複する名前に自動で番号を付けます。',
     layerVisibilityDesc:
       '選択したトークンをレイヤー間で移動したり、プレイヤーへの表示を切り替えたりします。',
@@ -259,6 +261,59 @@ const TRANSLATION = {
     hpCol: 'HP',
     acCol: 'AC',
     presetCol: 'プリセット',
+    deleted: '[削除済み]',
+    placeholder: '{command} を実行すると、このレポートに内容が入ります。',
+    statusHandout: 'ステータス',
+  },
+  presets: {
+    solo: 'ソロ',
+    duo: 'デュオ',
+    small: '少人数パーティー',
+    standard: '標準パーティー',
+    large: '大人数パーティー',
+    convention: 'コンベンション卓',
+    massive: '超大人数卓',
+    minion: 'ミニオン',
+    elite: 'エリート',
+    boss: 'ボス',
+    legendary: 'レジェンダリー',
+  },
+  chat: {
+    error: 'エラー:',
+    example: '例: {command}',
+  },
+  help: {
+    scaleByPreset: 'プリセットでスケーリング',
+    scaleByPartySize: 'パーティー人数でスケーリング',
+    setHp: 'HP を % で設定',
+    setAcModifier: 'AC修正値を設定',
+    applyPendingScaling: '保留中のスケーリングを適用',
+    bossPreset: 'ボスのプリセット',
+    eliteMinion: 'エリート / ミニオン',
+    legendary: 'レジェンダリー',
+    duplicateTokens: 'トークンを複製',
+    autonumberTokens: 'トークンに番号を付ける',
+    moveToGmLayer: 'GMレイヤーへ移動',
+    moveToTokenLayer: 'トークンレイヤーへ移動',
+    hideSelected: '選択中を隠す',
+    revealSelected: '選択中を公開',
+    revealById: 'ID で公開（他の Mod からも可）',
+    savePositions: '位置を保存',
+    restorePositions: '位置を復元',
+    saveEncounter: '遭遇を保存',
+    loadEncounter: '遭遇を読み込む',
+    listEncounters: '遭遇の一覧',
+    resetSelected: '選択中をリセット',
+    resetPage: 'ページをリセット',
+    resetAll: 'すべてリセット',
+    clearBlood: '血痕を消去（Blood and Honor）',
+    clearBloodSetting: '血痕消去の設定',
+    reportRefresh: 'レポートを更新',
+    reportChanged: '変更したトークンのレポート',
+    config: '設定',
+    setLanguage: '言語を設定',
+    readyMessageAtLoad: '読み込み時の準備完了メッセージ',
+    rebuildJournals: 'ジャーナルを再構築',
   },
 };
 

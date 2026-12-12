@@ -8,16 +8,17 @@ import {
   textHtml,
 } from './chat.js';
 import {
+  BOSS_PRESETS,
   COLOR_CHANGED,
   COLOR_MUTED,
   COLOR_TEXT,
   HANDOUT_ICON,
-  JOURNAL_STATUS_NAME,
   LAYER_GM,
   LAYER_MAP,
   LAYER_TOKEN,
 } from './constants.js';
-import { t } from './i18n.js';
+import { findHandout, handoutName, nameHandout } from './handouts.js';
+import { presetName, t } from './i18n.js';
 import { filterTokenRecords, getConfig, getTokenRecord } from './state.js';
 import { getSelectedTokens } from './tokens.js';
 import {
@@ -79,7 +80,7 @@ function buildTokenRow(record, token, lang) {
   const name = token ? textHtml(getTokenName(token)) : `<em style="color:${COLOR_MUTED}">—</em>`;
   const layer = token
     ? layerLabel(token.get('layer'), lang)
-    : `<em style="color:${COLOR_MUTED}">[deleted]</em>`;
+    : `<em style="color:${COLOR_MUTED}">${textHtml(t('report.deleted', lang))}</em>`;
 
   const hpChanged = record.hpModifier !== 100;
   const acChanged = record.acModifier !== 0;
@@ -95,7 +96,7 @@ function buildTokenRow(record, token, lang) {
     : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
   const presetCell = record.preset
-    ? `<td style="${TD_CHANGED_STYLE}">${textHtml(record.preset)}</td>`
+    ? `<td style="${TD_CHANGED_STYLE}">${textHtml(Object.hasOwn(BOSS_PRESETS, record.preset) ? presetName(BOSS_PRESETS[record.preset], lang) : record.preset)}</td>`
     : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
   return [
@@ -200,13 +201,14 @@ function buildSummaryRow(label, value, valueColor) {
  * @returns {void}
  */
 export function updateStatusHandout(content) {
-  const existing = findObjs({ type: 'handout', name: JOURNAL_STATUS_NAME })[0];
+  const existing = findHandout('status');
   if (existing) {
+    nameHandout(existing, 'status');
     existing.set('notes', content);
     ensureHandoutIcon(existing);
   } else {
     createObj('handout', {
-      name: JOURNAL_STATUS_NAME,
+      name: handoutName('status'),
       notes: content,
       avatar: HANDOUT_ICON,
     });

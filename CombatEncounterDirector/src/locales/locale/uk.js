@@ -91,6 +91,8 @@ const TRANSLATION = {
     bloodNotInstalled: 'Мод Blood and Honor не встановлено.',
     invalidClearBlood: 'Недопустиме налаштування крові: "{value}".',
     invalidClearBloodHint: 'Дійсні варіанти: {options}',
+    directorConflict:
+      'Інший Mod теж використовує {legacy}, тому Combat Encounter Director більше на нього не відповідає. Змініть макроси на {command}.',
   },
   confirm: {
     scalingPresetPending:
@@ -98,7 +100,7 @@ const TRANSLATION = {
     journalsRebuilt: 'Command Deck і журнал стану перебудовано.',
     deckUpdated: 'Command Deck перебудовано з виглядом {view}.',
     reportCleared: 'Звіт очищено.',
-    scriptReadyHint: 'Панель керування — у журналі Combat Encounter Director - Command Deck.',
+    scriptReadyHint: 'Панель керування — у журналі {handout}.',
     langSet: 'Вибрано мову {locale}.',
   },
   labels: {
@@ -138,6 +140,7 @@ const TRANSLATION = {
       'Зображення немає в бібліотеці Roll20 — додайте його до своєї бібліотеки або задайте зображення токена вручну.',
     bloodRemoved: 'Кров прибрано',
     clearBlood: 'Прибрати кров',
+    hpSetTo: 'Встановлено на {hp}',
   },
   ui: {
     menu: 'Меню',
@@ -206,7 +209,7 @@ const TRANSLATION = {
     customScalingDesc:
       'Одразу застосовується до вибраних токенів. Якщо токени не вибрано, значення зберігаються; потім натисніть «Застосувати масштабування до вибраного».',
     bossToolsDesc:
-      'Застосуйте пресети ролей до вибраних токенів — Minion зменшує характеристики, Boss і Legendary підвищують їх.',
+      'Застосуйте пресети ролей до вибраних токенів — Посіпака зменшує характеристики, Бос і Легендарний підвищують їх.',
     reinforcementsDesc:
       'Копіюйте вибрані токени на карті та автоматично нумеруйте повторювані назви.',
     layerVisibilityDesc:
@@ -261,6 +264,59 @@ const TRANSLATION = {
     hpCol: 'ОЗ',
     acCol: 'КБ',
     presetCol: 'Пресет',
+    deleted: '[видалено]',
+    placeholder: 'Виконайте {command}, щоб заповнити цей звіт.',
+    statusHandout: 'Стан',
+  },
+  presets: {
+    solo: 'Соло',
+    duo: 'Дует',
+    small: 'Мала група',
+    standard: 'Звичайна група',
+    large: 'Велика група',
+    convention: 'Стіл на конвенті',
+    massive: 'Величезний стіл',
+    minion: 'Посіпака',
+    elite: 'Еліта',
+    boss: 'Бос',
+    legendary: 'Легендарний',
+  },
+  chat: {
+    error: 'Помилка:',
+    example: 'Приклад: {command}',
+  },
+  help: {
+    scaleByPreset: 'Масштабувати за пресетом',
+    scaleByPartySize: 'Масштабувати за розміром групи',
+    setHp: 'Задати ОЗ у %',
+    setAcModifier: 'Задати модифікатор КБ',
+    applyPendingScaling: 'Застосувати відкладене масштабування',
+    bossPreset: 'Пресет боса',
+    eliteMinion: 'Еліта / Посіпака',
+    legendary: 'Легендарний',
+    duplicateTokens: 'Дублювати токени',
+    autonumberTokens: 'Пронумерувати токени',
+    moveToGmLayer: 'Перемістити на шар ведучого',
+    moveToTokenLayer: 'Перемістити на шар токенів',
+    hideSelected: 'Приховати вибране',
+    revealSelected: 'Розкрити вибране',
+    revealById: 'Розкрити за ID (і з інших Mod)',
+    savePositions: 'Зберегти позиції',
+    restorePositions: 'Відновити позиції',
+    saveEncounter: 'Зберегти сутичку',
+    loadEncounter: 'Завантажити сутичку',
+    listEncounters: 'Список сутичок',
+    resetSelected: 'Скинути вибране',
+    resetPage: 'Скинути сторінку',
+    resetAll: 'Скинути все',
+    clearBlood: 'Прибрати кров (Blood and Honor)',
+    clearBloodSetting: 'Налаштування прибирання крові',
+    reportRefresh: 'Оновити звіт',
+    reportChanged: 'Звіт про змінені токени',
+    config: 'Налаштування',
+    setLanguage: 'Задати мову',
+    readyMessageAtLoad: 'Повідомлення про готовність під час завантаження',
+    rebuildJournals: 'Перебудувати журнали',
   },
 };
 

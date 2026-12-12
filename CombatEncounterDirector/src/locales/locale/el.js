@@ -96,14 +96,15 @@ const TRANSLATION = {
     bloodNotInstalled: 'Το Mod Blood and Honor δεν είναι εγκατεστημένο.',
     invalidClearBlood: 'Μη έγκυρη ρύθμιση αίματος: "{value}".',
     invalidClearBloodHint: 'Έγκυρες επιλογές: {options}',
+    directorConflict:
+      'Ένα άλλο Mod χρησιμοποιεί επίσης το {legacy}, οπότε το Combat Encounter Director δεν απαντά πλέον σε αυτό. Αλλάξτε τις μακροεντολές σας ώστε να χρησιμοποιούν το {command}.',
   },
   confirm: {
     scalingPresetPending: 'Επιλέξτε token και κάντε κλικ στο «Εφαρμογή κλιμάκωσης στα επιλεγμένα».',
     journalsRebuilt: 'Το Command Deck και το ημερολόγιο κατάστασης δημιουργήθηκαν ξανά.',
     deckUpdated: 'Το Command Deck δημιουργήθηκε ξανά με την προβολή {view}.',
     reportCleared: 'Η αναφορά εκκαθαρίστηκε.',
-    scriptReadyHint:
-      'Ανοίξτε το ημερολόγιο Combat Encounter Director - Command Deck για τον πίνακα ελέγχου.',
+    scriptReadyHint: 'Ανοίξτε το ημερολόγιο {handout} για τον πίνακα ελέγχου.',
     langSet: 'Η γλώσσα ορίστηκε σε {locale}.',
   },
   labels: {
@@ -143,6 +144,7 @@ const TRANSLATION = {
       'Η εικόνα δεν βρίσκεται στη βιβλιοθήκη Roll20 — προσθέστε τη στη βιβλιοθήκη σας ή ορίστε την εικόνα του token χειροκίνητα.',
     bloodRemoved: 'Το αίμα αφαιρέθηκε',
     clearBlood: 'Αφαίρεση αίματος',
+    hpSetTo: 'Ορίζονται σε {hp}',
   },
   ui: {
     menu: 'Μενού',
@@ -212,7 +214,7 @@ const TRANSLATION = {
     customScalingDesc:
       'Εφαρμόζεται αμέσως στα επιλεγμένα token. Αν δεν έχουν επιλεγεί token, οι τιμές κρατούνται· έπειτα πατήστε «Εφαρμογή κλιμάκωσης στα επιλεγμένα».',
     bossToolsDesc:
-      'Εφαρμόστε προεπιλογές ρόλων στα επιλεγμένα token — το Minion μειώνει τα στατιστικά, τα Boss και Legendary τα αυξάνουν.',
+      'Εφαρμόστε προεπιλογές ρόλων στα επιλεγμένα token — το Τσιράκι μειώνει τα στατιστικά, ενώ ο Boss και ο Θρυλικός τα αυξάνουν.',
     reinforcementsDesc:
       'Αντιγράψτε τα επιλεγμένα token στον χάρτη και αριθμήστε αυτόματα τα ονόματα που επαναλαμβάνονται.',
     layerVisibilityDesc:
@@ -246,7 +248,7 @@ const TRANSLATION = {
     clearBlood_always: 'Πάντα',
     clearBlood_off: 'Ποτέ',
     clearBloodDesc:
-      'Μετά από επαναφορά σελίδας, πλήρη επαναφορά ή φόρτωση συνάντησης: πρόταση αφαίρεσης του αίματος του Blood and Honor, αφαίρεση πάντα ή καμία ενέργεια.',
+      'Μετά από επαναφορά σελίδας, πλήρη επαναφορά ή φόρτωση συνάντησης: ρωτά αν θα αφαιρεθεί το αίμα του Blood and Honor, το αφαιρεί πάντα ή το αφήνει.',
   },
   ready: {
     body: 'Το Combat Encounter Director {version} είναι έτοιμο.',
@@ -269,6 +271,59 @@ const TRANSLATION = {
     hpCol: 'ΠΖ',
     acCol: 'ΚΘ',
     presetCol: 'Προεπιλογή',
+    deleted: '[διαγράφηκε]',
+    placeholder: 'Εκτελέστε {command} για να συμπληρωθεί αυτή η αναφορά.',
+    statusHandout: 'Κατάσταση',
+  },
+  presets: {
+    solo: 'Σόλο',
+    duo: 'Ντουέτο',
+    small: 'Μικρή ομάδα',
+    standard: 'Κανονική ομάδα',
+    large: 'Μεγάλη ομάδα',
+    convention: 'Τραπέζι εκδήλωσης',
+    massive: 'Τεράστιο τραπέζι',
+    minion: 'Τσιράκι',
+    elite: 'Επίλεκτος',
+    boss: 'Boss',
+    legendary: 'Θρυλικός',
+  },
+  chat: {
+    error: 'Σφάλμα:',
+    example: 'Παράδειγμα: {command}',
+  },
+  help: {
+    scaleByPreset: 'Κλιμάκωση με προεπιλογή',
+    scaleByPartySize: 'Κλιμάκωση κατά μέγεθος ομάδας',
+    setHp: 'Ορισμός ΠΖ σε %',
+    setAcModifier: 'Ορισμός τροποποιητή ΚΘ',
+    applyPendingScaling: 'Εφαρμογή εκκρεμούς κλιμάκωσης',
+    bossPreset: 'Προεπιλογή Boss',
+    eliteMinion: 'Επίλεκτος / Τσιράκι',
+    legendary: 'Θρυλικός',
+    duplicateTokens: 'Αντιγραφή token',
+    autonumberTokens: 'Αρίθμηση token',
+    moveToGmLayer: 'Μετακίνηση στο επίπεδο ΑΠ',
+    moveToTokenLayer: 'Μετακίνηση στο επίπεδο token',
+    hideSelected: 'Απόκρυψη επιλεγμένων',
+    revealSelected: 'Αποκάλυψη επιλεγμένων',
+    revealById: 'Αποκάλυψη με ID (και από άλλα Mods)',
+    savePositions: 'Αποθήκευση θέσεων',
+    restorePositions: 'Επαναφορά θέσεων',
+    saveEncounter: 'Αποθήκευση συνάντησης',
+    loadEncounter: 'Φόρτωση συνάντησης',
+    listEncounters: 'Λίστα συναντήσεων',
+    resetSelected: 'Επαναφορά επιλεγμένων',
+    resetPage: 'Επαναφορά σελίδας',
+    resetAll: 'Επαναφορά όλων',
+    clearBlood: 'Αφαίρεση αίματος (Blood and Honor)',
+    clearBloodSetting: 'Ρύθμιση αφαίρεσης αίματος',
+    reportRefresh: 'Ανανέωση αναφοράς',
+    reportChanged: 'Αναφορά αλλαγμένων token',
+    config: 'Ρυθμίσεις',
+    setLanguage: 'Ορισμός γλώσσας',
+    readyMessageAtLoad: 'Μήνυμα ετοιμότητας κατά τη φόρτωση',
+    rebuildJournals: 'Ανακατασκευή ημερολογίων',
   },
 };
 

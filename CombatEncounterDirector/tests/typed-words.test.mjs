@@ -16,6 +16,9 @@ const TYPED = {
   'errors.encounterNotFoundHint': ['!ced encounter list'],
   'errors.invalidEncounterNameHint': ['!ced encounter save goblin-ambush'],
   'ready.welcome': ['{command}'],
+  'errors.directorConflict': ['{legacy}', '{command}'],
+  'chat.example': ['{command}'],
+  'report.placeholder': ['{command}'],
 };
 
 // The hints that list words, and the command the words go after.
@@ -118,6 +121,6 @@ test('the !director warning names the command that is taken, and the one to use'
   api.ready();
   api.command('!director help');
   const card = api.lastChat().replaceAll(/<[^>]*>/g, '');
-  assert.match(card, /Another script is using !director\./);
-  assert.match(card, /use !ced to access Combat Encounter Director/);
+  assert.match(card, /Another Mod also uses !director,/);
+  assert.match(card, /Change your macros to use !ced\./);
 });

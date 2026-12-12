@@ -95,6 +95,8 @@ const TRANSLATION = {
     bloodNotInstalled: "Le Mod Blood and Honor n'est pas installé.",
     invalidClearBlood: 'Réglage du sang non valide : "{value}".',
     invalidClearBloodHint: 'Options valides : {options}',
+    directorConflict:
+      "Un autre Mod utilise aussi {legacy} : Combat Encounter Director n'y répond donc plus. Modifiez vos macros pour utiliser {command}.",
   },
   confirm: {
     scalingPresetPending:
@@ -102,8 +104,7 @@ const TRANSLATION = {
     journalsRebuilt: 'Le Command Deck et le journal d’état ont été régénérés.',
     deckUpdated: "Le Command Deck a été régénéré à l'aide de la vue {view}.",
     reportCleared: 'Rapport effacé.',
-    scriptReadyHint:
-      'Ouvrez le journal Combat Encounter Director - Command Deck pour le panneau de contrôle.',
+    scriptReadyHint: 'Ouvrez le journal {handout} pour le panneau de contrôle.',
     langSet: 'Langue définie sur {locale}.',
   },
   labels: {
@@ -143,6 +144,7 @@ const TRANSLATION = {
       "Image absente de la bibliothèque Roll20 : ajoutez-la à votre bibliothèque ou définissez l'image du jeton manuellement.",
     bloodRemoved: 'Sang effacé',
     clearBlood: 'Effacer le sang',
+    hpSetTo: 'Fixés à {hp}',
   },
   ui: {
     menu: 'Menu',
@@ -212,7 +214,7 @@ const TRANSLATION = {
     customScalingDesc:
       "S'applique immédiatement aux jetons sélectionnés. Sans sélection, les valeurs sont gardées en attente : utilisez ensuite « Appliquer la mise à l'échelle à la sélection ».",
     bossToolsDesc:
-      'Appliquez des préréglages de rôle aux jetons sélectionnés : Minion réduit les statistiques, Boss et Legendary les augmentent.',
+      'Appliquez des préréglages de rôle aux jetons sélectionnés : Sbire réduit les statistiques, Boss et Légendaire les augmentent.',
     reinforcementsDesc:
       'Dupliquez les jetons sélectionnés sur la carte et numérotez automatiquement les noms de jetons répétés.',
     layerVisibilityDesc:
@@ -270,6 +272,59 @@ const TRANSLATION = {
     hpCol: 'PV',
     acCol: 'CA',
     presetCol: 'Préréglage',
+    deleted: '[supprimé]',
+    placeholder: 'Lancez {command} pour remplir ce rapport.',
+    statusHandout: 'État',
+  },
+  presets: {
+    solo: 'Solo',
+    duo: 'Duo',
+    small: 'Petit groupe',
+    standard: 'Groupe standard',
+    large: 'Grand groupe',
+    convention: 'Table de convention',
+    massive: 'Table géante',
+    minion: 'Sbire',
+    elite: 'Élite',
+    boss: 'Boss',
+    legendary: 'Légendaire',
+  },
+  chat: {
+    error: 'Erreur :',
+    example: 'Exemple : {command}',
+  },
+  help: {
+    scaleByPreset: "Mettre à l'échelle avec un préréglage",
+    scaleByPartySize: "Mettre à l'échelle selon la taille du groupe",
+    setHp: 'Fixer le % de PV',
+    setAcModifier: 'Fixer le modificateur de CA',
+    applyPendingScaling: "Appliquer la mise à l'échelle en attente",
+    bossPreset: 'Préréglage de boss',
+    eliteMinion: 'Élite / Sbire',
+    legendary: 'Légendaire',
+    duplicateTokens: 'Dupliquer les jetons',
+    autonumberTokens: 'Numéroter les jetons',
+    moveToGmLayer: 'Déplacer vers le calque MJ',
+    moveToTokenLayer: 'Déplacer vers le calque des jetons',
+    hideSelected: 'Cacher la sélection',
+    revealSelected: 'Révéler la sélection',
+    revealById: 'Révéler par ID (aussi depuis les Mods)',
+    savePositions: 'Enregistrer les positions',
+    restorePositions: 'Restaurer les positions',
+    saveEncounter: 'Enregistrer une rencontre',
+    loadEncounter: 'Charger une rencontre',
+    listEncounters: 'Liste des rencontres',
+    resetSelected: 'Réinitialiser la sélection',
+    resetPage: 'Réinitialiser la page',
+    resetAll: 'Tout réinitialiser',
+    clearBlood: 'Effacer le sang (Blood and Honor)',
+    clearBloodSetting: "Réglage d'effacement du sang",
+    reportRefresh: 'Actualiser le rapport',
+    reportChanged: 'Rapport des jetons modifiés',
+    config: 'Réglages',
+    setLanguage: 'Changer de langue',
+    readyMessageAtLoad: 'Message « prêt » au chargement',
+    rebuildJournals: 'Reconstruire les journaux',
   },
 };
 

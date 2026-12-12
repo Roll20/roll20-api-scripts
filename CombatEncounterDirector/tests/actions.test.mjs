@@ -427,8 +427,8 @@ test('the status report lists the tracked tokens of the page and what changed', 
   const html = notes(api, STATUS);
   const rows = [...html.matchAll(/<tr[^>]*>(.*?)<\/tr>/g)].map((m) => plain(m[1]).trim());
   const row = (name) => rows.find((r) => r.startsWith(name));
-  assert.equal(row('Ogre'), 'Ogre &lt;king&gt; Token Layer 300% +2 boss');
-  assert.equal(row('Rat'), 'Rat GM Layer = 1 -2 minion');
+  assert.equal(row('Ogre'), 'Ogre &lt;king&gt; Token Layer 300% +2 Boss');
+  assert.equal(row('Rat'), 'Rat GM Layer = 1 -2 Minion');
   assert.equal(row('Orc'), 'Orc Map Layer — — —');
   assert.equal(row('Odd'), 'Odd walls — — —');
   assert.equal(row('—'), '— [deleted] — — —');
@@ -568,7 +568,7 @@ test('a player cannot use !director either', () => {
 test('!director is left to the Director Mod when that is installed', () => {
   const api = start({ state: { DIRECTOR_STATE: {} } });
   const orc = token(api, 'Orc');
-  assert.match(say(api, '!director boss boss', [orc]), /Command Conflict Detected/);
+  assert.match(say(api, '!director boss boss', [orc]), /Another Mod also uses !director/);
   assert.equal(stats(orc), '40/40 15');
   say(api, '!ced boss boss', [orc]);
   assert.equal(stats(orc), '120/120 17');
@@ -647,4 +647,60 @@ test('an encounter cannot be called __proto__, but any other built-in name is on
   assert.match(say(api, '!ced encounter load constructor'), /"constructor" not found/);
   say(api, '!ced encounter save constructor');
   assert.match(say(api, '!ced encounter load constructor'), /Restored 1/);
+});
+
+test("the Status handout takes the GM's language and is found again under any earlier name", () => {
+  const api = start();
+  const names = () =>
+    api
+      .ofType('handout')
+      .map((h) => h.get('name'))
+      .sort((a, b) => a.localeCompare(b));
+  const orc = token(api, 'Orc');
+  say(api, '!ced boss boss', [orc]);
+
+  say(api, '!ced config language fr');
+  say(api, '!ced report refresh');
+  assert.deepEqual(names(), [DECK, 'Combat Encounter Director - État']);
+  assert.match(notes(api, 'Combat Encounter Director - État'), /Orc.*Boss/);
+
+  say(api, '!ced config language de');
+  assert.deepEqual(names(), [DECK, STATUS]);
+  say(api, '!ced journal rebuild');
+  assert.deepEqual(names(), [DECK, STATUS]);
+
+  say(api, '!ced config language ja');
+  say(api, '!ced report refresh');
+  assert.deepEqual(names(), [DECK, 'Combat Encounter Director - ステータス']);
+  assert.match(notes(api, 'Combat Encounter Director - ステータス'), /Orc.*ボス/);
+});
+
+test('handouts made before 1.1.0 are found and renamed, not made again', () => {
+  const api = createSandbox({
+    state: { CombatEncounterDirector: { config: { language: 'es' } } },
+  });
+  api.add('handout', { name: 'Combat Encounter Director', notes: 'old deck' });
+  api.add('handout', { name: STATUS, notes: 'old report' });
+  api.ready();
+  const names = api
+    .ofType('handout')
+    .map((h) => h.get('name'))
+    .sort((a, b) => a.localeCompare(b));
+  assert.deepEqual(names, [DECK, 'Combat Encounter Director - Estado']);
+  assert.notEqual(notes(api, DECK), 'old deck');
+});
+
+test("preset names, help lines and error prefixes come in the GM's language", () => {
+  const api = start({ state: { CombatEncounterDirector: { config: { language: 'de' } } } });
+  const orc = token(api, 'Orc');
+  assert.match(plain(say(api, '!ced scale preset large', [orc])), /Große Gruppe/);
+  assert.match(plain(say(api, '!ced boss minion', [orc])), /Scherge.*Auf 1 gesetzt/);
+  assert.match(
+    plain(say(api, '!ced help')),
+    /Nach Voreinstellung skalieren\s*!ced scale preset standard/
+  );
+  assert.match(plain(say(api, '!ced scale hp lots')), /^.*Fehler: .*Beispiel: !ced scale hp 150/);
+  orc.remove();
+  say(api, '!ced report refresh');
+  assert.match(notes(api, STATUS), /\[gelöscht\]/);
 });

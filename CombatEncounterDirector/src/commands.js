@@ -43,7 +43,14 @@ import {
   loadEncounter,
   saveEncounter,
 } from './encounters.js';
-import { getCodeDirectionStyle, t, normalizeLocale, SUPPORTED_LOCALE_LIST } from './i18n.js';
+import { handoutName, renameStatusHandout } from './handouts.js';
+import {
+  getCodeDirectionStyle,
+  normalizeLocale,
+  presetName,
+  SUPPORTED_LOCALE_LIST,
+  t,
+} from './i18n.js';
 import { installControlPanelHandout, installStatusHandout } from './journals.js';
 import {
   clearStatusReport,
@@ -283,8 +290,7 @@ export function handleLegacyInput(msg) {
     // Another mod owns !director — just notify the GM and bail out.
     whisperWarning(
       playerId,
-      `⚠️ Command Conflict Detected — Another script is using !director. ` +
-        `Please update your macros to use !ced to access Combat Encounter Director.`
+      t('errors.directorConflict', locale(), { legacy: LEGACY_COMMAND, command: COMMAND })
     );
     return;
   }
@@ -439,7 +445,7 @@ function handleScalePreset(msg, playerId, lang, presetKey) {
       playerId,
       t('titles.scalingApplied', lang),
       [
-        buildRow(t('labels.preset', lang), preset.label),
+        buildRow(t('labels.preset', lang), presetName(preset, lang)),
         buildRow(t('labels.hp', lang), `${preset.hp}%`),
         buildRow(t('labels.ac', lang), formatMod(preset.ac)),
         buildDivider(),
@@ -480,7 +486,7 @@ function handleScaleParty(msg, playerId, lang, partySizeRaw) {
     whisperError(
       playerId,
       t('errors.invalidPartySize', lang, { value: partySizeRaw }),
-      `Example: ${COMMAND} scale party 6`
+      t('chat.example', lang, { command: `${COMMAND} scale party 6` })
     );
     return;
   }
@@ -495,7 +501,7 @@ function handleScaleParty(msg, playerId, lang, partySizeRaw) {
       playerId,
       t('titles.scalingApplied', lang),
       [
-        buildRow(t('labels.nearestPreset', lang), preset.label),
+        buildRow(t('labels.nearestPreset', lang), presetName(preset, lang)),
         buildRow(t('labels.hp', lang), `${preset.hp}%`),
         buildRow(t('labels.ac', lang), formatMod(preset.ac)),
         buildDivider(),
@@ -509,7 +515,7 @@ function handleScaleParty(msg, playerId, lang, partySizeRaw) {
     playerId,
     t('titles.partySize', lang, { size: parsed.value }),
     [
-      buildRow(t('labels.nearestPreset', lang), preset.label),
+      buildRow(t('labels.nearestPreset', lang), presetName(preset, lang)),
       buildRow(t('labels.hp', lang), `${preset.hp}%`),
       buildRow(t('labels.ac', lang), formatMod(preset.ac)),
       buildDivider(),
@@ -537,7 +543,7 @@ function handleScaleHp(msg, playerId, lang, hpRaw) {
     whisperError(
       playerId,
       t('errors.invalidHpPercent', lang, { value: hpRaw }),
-      `Example: ${COMMAND} scale hp 150`
+      t('chat.example', lang, { command: `${COMMAND} scale hp 150` })
     );
     return;
   }
@@ -561,7 +567,7 @@ function handleScaleAc(msg, playerId, lang, acRaw) {
     whisperError(
       playerId,
       t('errors.invalidAcModifier', lang, { value: acRaw }),
-      `Example: ${COMMAND} scale ac +2`
+      t('chat.example', lang, { command: `${COMMAND} scale ac +2` })
     );
     return;
   }
@@ -684,11 +690,11 @@ function handleBoss(msg, args, playerId) {
 
   whisper(
     playerId,
-    t('titles.bossPreset', lang, { preset: preset.label }),
+    t('titles.bossPreset', lang, { preset: presetName(preset, lang) }),
     [
       buildRow(
         t('labels.hp', lang),
-        preset.hpMode === 'set' ? `Set to ${preset.hp}` : `${preset.hp}%`
+        preset.hpMode === 'set' ? t('labels.hpSetTo', lang, { hp: preset.hp }) : `${preset.hp}%`
       ),
       buildRow(t('labels.acModifier', lang), preset.ac >= 0 ? `+${preset.ac}` : String(preset.ac)),
       buildDivider(),
@@ -741,7 +747,7 @@ function handleReinforceDuplicate(msg, playerId, lang, countRaw) {
     whisperError(
       playerId,
       t('errors.invalidDuplicateCount', lang, { value: countRaw }),
-      `Example: ${COMMAND} reinforce duplicate 3`
+      t('chat.example', lang, { command: `${COMMAND} reinforce duplicate 3` })
     );
     return;
   }
@@ -1458,6 +1464,7 @@ function handleConfig(args, playerId) {
       setConfig({ language: normalized });
       // Rewrite the Command Deck in the new language, on the view the GM was using
       installControlPanelHandout(getDeckView());
+      renameStatusHandout();
       // Use the NEW language for the confirmation so the GM sees it's working.
       whisper(
         playerId,
@@ -1584,7 +1591,7 @@ export function showMainMenu(playerId) {
     playerId,
     SCRIPT_NAME,
     [
-      `<div style="font-size:0.85em;margin-bottom:4px">v${escapeHtml(SCRIPT_VERSION)} — ${escapeHtml(t('confirm.scriptReadyHint', lang))}</div>`,
+      `<div style="font-size:0.85em;margin-bottom:4px">v${escapeHtml(SCRIPT_VERSION)} — ${escapeHtml(t('confirm.scriptReadyHint', lang, { handout: handoutName('panel', lang) }))}</div>`,
       buildDivider(),
       buildSectionLabel(t('ui.quickActions', lang)),
       buildButtonGrid([
@@ -1616,37 +1623,37 @@ export function showMainMenu(playerId) {
 export function showHelp(playerId) {
   const lang = locale();
   const cmds = [
-    ['Scale by preset', `${COMMAND} scale preset standard`],
-    ['Scale by party size', `${COMMAND} scale party 6`],
-    ['Set HP %', `${COMMAND} scale hp 150`],
-    ['Set AC modifier', `${COMMAND} scale ac +2`],
-    ['Apply pending scaling', `${COMMAND} scale apply`],
-    ['Boss preset', `${COMMAND} boss boss`],
-    ['Elite / Minion', `${COMMAND} boss elite`],
-    ['Legendary', `${COMMAND} boss legendary`],
-    ['Duplicate tokens', `${COMMAND} reinforce duplicate 3`],
-    ['Auto-number tokens', `${COMMAND} reinforce enumerate`],
-    ['Move to GM layer', `${COMMAND} layer gm`],
-    ['Move to token layer', `${COMMAND} layer token`],
-    ['Hide selected', `${COMMAND} hide`],
-    ['Reveal selected', `${COMMAND} reveal`],
-    ['Reveal by ID (also from Mods)', `${COMMAND} reveal --ids id1,id2`],
-    ['Save positions', `${COMMAND} position save`],
-    ['Restore positions', `${COMMAND} position restore`],
-    ['Save encounter', `${COMMAND} encounter save name`],
-    ['Load encounter', `${COMMAND} encounter load name`],
-    ['List encounters', `${COMMAND} encounter list`],
-    ['Reset selected', `${COMMAND} reset selected`],
-    ['Reset page', `${COMMAND} reset page`],
-    ['Reset all', `${COMMAND} reset all`],
-    ['Clear blood (Blood and Honor)', `${COMMAND} blood clear page`],
-    ['Clear blood setting', `${COMMAND} config clear-blood ask`],
-    ['Report refresh', `${COMMAND} report refresh`],
-    ['Report changed', `${COMMAND} report changed`],
-    ['Config', `${COMMAND} config`],
-    ['Set language', `${COMMAND} config language fr`],
-    ['Ready message at load', `${COMMAND} config ready-message on`],
-    ['Rebuild journals', `${COMMAND} journal rebuild`],
+    [t('help.scaleByPreset', lang), `${COMMAND} scale preset standard`],
+    [t('help.scaleByPartySize', lang), `${COMMAND} scale party 6`],
+    [t('help.setHp', lang), `${COMMAND} scale hp 150`],
+    [t('help.setAcModifier', lang), `${COMMAND} scale ac +2`],
+    [t('help.applyPendingScaling', lang), `${COMMAND} scale apply`],
+    [t('help.bossPreset', lang), `${COMMAND} boss boss`],
+    [t('help.eliteMinion', lang), `${COMMAND} boss elite`],
+    [t('help.legendary', lang), `${COMMAND} boss legendary`],
+    [t('help.duplicateTokens', lang), `${COMMAND} reinforce duplicate 3`],
+    [t('help.autonumberTokens', lang), `${COMMAND} reinforce enumerate`],
+    [t('help.moveToGmLayer', lang), `${COMMAND} layer gm`],
+    [t('help.moveToTokenLayer', lang), `${COMMAND} layer token`],
+    [t('help.hideSelected', lang), `${COMMAND} hide`],
+    [t('help.revealSelected', lang), `${COMMAND} reveal`],
+    [t('help.revealById', lang), `${COMMAND} reveal --ids id1,id2`],
+    [t('help.savePositions', lang), `${COMMAND} position save`],
+    [t('help.restorePositions', lang), `${COMMAND} position restore`],
+    [t('help.saveEncounter', lang), `${COMMAND} encounter save name`],
+    [t('help.loadEncounter', lang), `${COMMAND} encounter load name`],
+    [t('help.listEncounters', lang), `${COMMAND} encounter list`],
+    [t('help.resetSelected', lang), `${COMMAND} reset selected`],
+    [t('help.resetPage', lang), `${COMMAND} reset page`],
+    [t('help.resetAll', lang), `${COMMAND} reset all`],
+    [t('help.clearBlood', lang), `${COMMAND} blood clear page`],
+    [t('help.clearBloodSetting', lang), `${COMMAND} config clear-blood ask`],
+    [t('help.reportRefresh', lang), `${COMMAND} report refresh`],
+    [t('help.reportChanged', lang), `${COMMAND} report changed`],
+    [t('help.config', lang), `${COMMAND} config`],
+    [t('help.setLanguage', lang), `${COMMAND} config language fr`],
+    [t('help.readyMessageAtLoad', lang), `${COMMAND} config ready-message on`],
+    [t('help.rebuildJournals', lang), `${COMMAND} journal rebuild`],
   ];
 
   const direction = getCodeDirectionStyle(lang);

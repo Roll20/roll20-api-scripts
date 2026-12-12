@@ -9,7 +9,9 @@ import { createSandbox } from './roll20-stub.mjs';
 
 const LTR = 'direction:ltr;text-align:left;unicode-bidi:embed;display:inline-block;';
 const DECK = 'Combat Encounter Director - Command Deck';
-const STATUS = 'Combat Encounter Director - Status';
+// The Status handout is named in the GM's language; the Command Deck keeps its
+// English name in every language.
+const STATUS = (name) => name.startsWith('Combat Encounter Director - ') && name !== DECK;
 
 const ltr = (html) => `<span style="${LTR}">${html}</span>`;
 
@@ -49,11 +51,11 @@ function start(language) {
   return { api, tokens, say };
 }
 
-/** A handout's notes. */
+/** A handout's notes, found by its name or by a test of its name. */
 const notes = (api, name) =>
   api
     .ofType('handout')
-    .find((h) => h.get('name') === name)
+    .find((h) => (typeof name === 'function' ? name(h.get('name')) : h.get('name') === name))
     .get('notes');
 
 // A spread of cards, warnings and errors, some with tokens selected.
@@ -107,10 +109,13 @@ test('both Hebrew handouts run right to left, in every card they hold', () => {
   }
 });
 
-test('the first Status handout runs right to left too, with its English line left alone', () => {
+test('the first Status handout runs right to left too, with its command left to right', () => {
   const html = notes(start('he').api, STATUS);
   assert.match(html, /direction:rtl;text-align:right;"/);
-  assert.match(html, /embed;display:inline-block;">Run <strong>/);
+  assert.match(
+    html,
+    /<strong><span style="[^"]*embed;display:inline-block;">!ced report refresh<\/span><\/strong>/
+  );
 });
 
 test('a Hebrew value sits on the left, opposite its label', () => {

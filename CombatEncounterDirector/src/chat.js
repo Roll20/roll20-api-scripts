@@ -20,7 +20,7 @@ import {
   HANDOUT_ICON,
   SCRIPT_NAME,
 } from './constants.js';
-import { getDirectionStyle, isRtl, keepCodeLtr, keepLtr, needsLtr } from './i18n.js';
+import { getDirectionStyle, isRtl, keepCodeLtr, keepLtr, needsLtr, t } from './i18n.js';
 import { getConfig } from './state.js';
 import { escapeHtml } from './utils.js';
 
@@ -231,9 +231,10 @@ export function whisperError(playerId, message, hint) {
   const hintHtml = hint
     ? `<div style="margin-top:3px;font-size:0.9em">${textHtml(hint)}</div>`
     : '';
+  const lang = getConfig().language;
   const html = keepCodeLtr(
-    `<div style="${directed(style)}"><strong>Error:</strong> ${textHtml(message)}${hintHtml}</div>`,
-    getConfig().language
+    `<div style="${directed(style)}"><strong>${textHtml(t('chat.error', lang))}</strong> ${textHtml(message)}${hintHtml}</div>`,
+    lang
   );
   sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
     noarchive: true,

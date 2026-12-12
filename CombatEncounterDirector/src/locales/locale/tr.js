@@ -94,6 +94,8 @@ const TRANSLATION = {
     bloodNotInstalled: 'Blood and Honor Modu yüklü değil.',
     invalidClearBlood: 'Geçersiz kan ayarı: "{value}".',
     invalidClearBloodHint: 'Geçerli seçenekler: {options}',
+    directorConflict:
+      'Başka bir Mod da {legacy} komutunu kullanıyor, bu yüzden Combat Encounter Director artık ona yanıt vermiyor. Makrolarınızı {command} kullanacak şekilde değiştirin.',
   },
   confirm: {
     scalingPresetPending:
@@ -101,7 +103,7 @@ const TRANSLATION = {
     journalsRebuilt: 'Command Deck ve durum günlüğü yeniden oluşturuldu.',
     deckUpdated: 'Command Deck, {view} görünümüyle yeniden oluşturuldu.',
     reportCleared: 'Rapor temizlendi.',
-    scriptReadyHint: 'Kontrol paneli için Combat Encounter Director - Command Deck günlüğünü açın.',
+    scriptReadyHint: 'Kontrol paneli için {handout} günlüğünü açın.',
     langSet: 'Dil {locale} olarak ayarlandı.',
   },
   labels: {
@@ -141,6 +143,7 @@ const TRANSLATION = {
       'Resim Roll20 Kitaplığında değil — kitaplığınıza ekleyin veya jeton resmini elle ayarlayın.',
     bloodRemoved: 'Kan temizlendi',
     clearBlood: 'Kanı temizle',
+    hpSetTo: '{hp} olarak ayarlanır',
   },
   ui: {
     menu: 'Menü',
@@ -209,7 +212,7 @@ const TRANSLATION = {
     customScalingDesc:
       'Seçilen jetonlara hemen uygulanır. Jeton seçili değilse değerler hazırda bekler; ardından "Seçilenlere Ölçeklendirme Uygula" düğmesini kullanın.',
     bossToolsDesc:
-      'Seçilen jetonlara rol ön ayarları uygulayın — Minion değerleri düşürür, Boss ve Legendary yükseltir.',
+      'Seçilen jetonlara rol ön ayarları uygulayın — Minyon değerleri düşürür, Boss ve Efsanevi yükseltir.',
     reinforcementsDesc:
       'Seçilen jetonları haritada çoğaltın ve tekrarlanan jeton adlarını otomatik olarak numaralandırın.',
     layerVisibilityDesc:
@@ -243,7 +246,7 @@ const TRANSLATION = {
     clearBlood_always: 'Her zaman',
     clearBlood_off: 'Asla',
     clearBloodDesc:
-      'Sayfa sıfırlama, tam sıfırlama veya karşılaşma yüklemeden sonra: Blood and Honor kanını temizlemeyi öner, her zaman temizle veya olduğu gibi bırak.',
+      'Sayfa sıfırlandıktan, her şey sıfırlandıktan veya bir karşılaşma yüklendikten sonra: Blood and Honor kanını temizlemeyi sorar, her zaman temizler ya da olduğu gibi bırakır.',
   },
   ready: {
     body: 'Combat Encounter Director {version} hazır.',
@@ -266,6 +269,59 @@ const TRANSLATION = {
     hpCol: 'CP',
     acCol: 'ZS',
     presetCol: 'Ön ayar',
+    deleted: '[silindi]',
+    placeholder: 'Bu raporu doldurmak için {command} komutunu çalıştırın.',
+    statusHandout: 'Durum',
+  },
+  presets: {
+    solo: 'Solo',
+    duo: 'İkili',
+    small: 'Küçük Grup',
+    standard: 'Standart Grup',
+    large: 'Büyük Grup',
+    convention: 'Etkinlik Masası',
+    massive: 'Dev Masa',
+    minion: 'Minyon',
+    elite: 'Seçkin',
+    boss: 'Boss',
+    legendary: 'Efsanevi',
+  },
+  chat: {
+    error: 'Hata:',
+    example: 'Örnek: {command}',
+  },
+  help: {
+    scaleByPreset: 'Ön ayara göre ölçeklendir',
+    scaleByPartySize: 'Grup büyüklüğüne göre ölçeklendir',
+    setHp: 'CP yüzdesini ayarla',
+    setAcModifier: 'ZS değiştiricisini ayarla',
+    applyPendingScaling: 'Bekleyen ölçeklendirmeyi uygula',
+    bossPreset: 'Boss ön ayarı',
+    eliteMinion: 'Seçkin / Minyon',
+    legendary: 'Efsanevi',
+    duplicateTokens: 'Jetonları çoğalt',
+    autonumberTokens: 'Jetonları numaralandır',
+    moveToGmLayer: 'GM katmanına taşı',
+    moveToTokenLayer: 'Jeton katmanına taşı',
+    hideSelected: 'Seçilenleri gizle',
+    revealSelected: 'Seçilenleri göster',
+    revealById: "Kimliğe göre göster (başka Mod'lardan da)",
+    savePositions: 'Konumları kaydet',
+    restorePositions: 'Konumları geri yükle',
+    saveEncounter: 'Karşılaşmayı kaydet',
+    loadEncounter: 'Karşılaşmayı yükle',
+    listEncounters: 'Karşılaşmaları listele',
+    resetSelected: 'Seçilenleri sıfırla',
+    resetPage: 'Sayfayı sıfırla',
+    resetAll: 'Tümünü sıfırla',
+    clearBlood: 'Kanı temizle (Blood and Honor)',
+    clearBloodSetting: 'Kan temizleme ayarı',
+    reportRefresh: 'Raporu yenile',
+    reportChanged: 'Değişen jetonların raporu',
+    config: 'Ayarlar',
+    setLanguage: 'Dili ayarla',
+    readyMessageAtLoad: 'Yüklemede hazır mesajı',
+    rebuildJournals: 'Günlükleri yeniden oluştur',
   },
 };
 

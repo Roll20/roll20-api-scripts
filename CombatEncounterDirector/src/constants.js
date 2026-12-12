@@ -53,33 +53,33 @@ export const LAYER_MAP = 'map';
 export const VALID_LAYERS = new Set([LAYER_TOKEN, LAYER_GM, LAYER_MAP]);
 
 /**
- * Party-size scaling presets.
+ * Party-size scaling presets. Their names are in the translations, under presets.
  *
  * hp is a percentage of the base value.
  * ac is a flat modifier added to base AC.
  */
 export const PARTY_PRESETS = {
-  solo: { label: 'Solo', partySize: 1, hp: 25, ac: -2 },
-  duo: { label: 'Duo', partySize: 2, hp: 50, ac: -1 },
-  small: { label: 'Small Party', partySize: 3, hp: 75, ac: 0 },
-  standard: { label: 'Standard Party', partySize: 4, hp: 100, ac: 0 },
-  large: { label: 'Large Party', partySize: 6, hp: 140, ac: 1 },
-  convention: { label: 'Convention Table', partySize: 10, hp: 200, ac: 2 },
-  massive: { label: 'Massive Table', partySize: 20, hp: 300, ac: 3 },
+  solo: { key: 'solo', partySize: 1, hp: 25, ac: -2 },
+  duo: { key: 'duo', partySize: 2, hp: 50, ac: -1 },
+  small: { key: 'small', partySize: 3, hp: 75, ac: 0 },
+  standard: { key: 'standard', partySize: 4, hp: 100, ac: 0 },
+  large: { key: 'large', partySize: 6, hp: 140, ac: 1 },
+  convention: { key: 'convention', partySize: 10, hp: 200, ac: 2 },
+  massive: { key: 'massive', partySize: 20, hp: 300, ac: 3 },
 };
 
 /**
- * Boss-type presets.
+ * Boss-type presets. Their names are in the translations, under presets.
  *
  * For 'set' hpMode the hp value replaces the token's HP directly.
  * For 'percent' hpMode the hp value is a percentage of original max HP.
  * ac is a flat modifier added to original AC.
  */
 export const BOSS_PRESETS = {
-  minion: { label: 'Minion', hpMode: 'set', hp: 1, ac: -2 },
-  elite: { label: 'Elite', hpMode: 'percent', hp: 150, ac: 1 },
-  boss: { label: 'Boss', hpMode: 'percent', hp: 300, ac: 2 },
-  legendary: { label: 'Legendary', hpMode: 'percent', hp: 500, ac: 3 },
+  minion: { key: 'minion', hpMode: 'set', hp: 1, ac: -2 },
+  elite: { key: 'elite', hpMode: 'percent', hp: 150, ac: 1 },
+  boss: { key: 'boss', hpMode: 'percent', hp: 300, ac: 2 },
+  legendary: { key: 'legendary', hpMode: 'percent', hp: 500, ac: 3 },
 };
 
 export const VALID_BOSS_PRESETS = new Set(Object.keys(BOSS_PRESETS));

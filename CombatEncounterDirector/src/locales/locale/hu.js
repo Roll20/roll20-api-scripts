@@ -94,6 +94,8 @@ const TRANSLATION = {
     bloodNotInstalled: 'A Blood and Honor mod nincs telepítve.',
     invalidClearBlood: 'Érvénytelen vérbeállítás: "{value}".',
     invalidClearBloodHint: 'Érvényes lehetőségek: {options}',
+    directorConflict:
+      'Egy másik Mod is a(z) {legacy} parancsot használja, ezért a Combat Encounter Director már nem válaszol rá. Írd át a makróidat erre: {command}.',
   },
   confirm: {
     scalingPresetPending:
@@ -101,8 +103,7 @@ const TRANSLATION = {
     journalsRebuilt: 'A Command Deck és az állapotnapló újraépült.',
     deckUpdated: 'A Command Deck a(z) {view} nézettel újraépült.',
     reportCleared: 'Jelentés törölve.',
-    scriptReadyHint:
-      'A vezérlőpulthoz nyisd meg a Combat Encounter Director - Command Deck naplót.',
+    scriptReadyHint: 'A vezérlőpulthoz nyisd meg a {handout} naplót.',
     langSet: 'A nyelv mostantól: {locale}.',
   },
   labels: {
@@ -142,6 +143,7 @@ const TRANSLATION = {
       'A kép nincs a Roll20-könyvtárban – add hozzá a könyvtáradhoz, vagy állítsd be kézzel a token képét.',
     bloodRemoved: 'Vér eltávolítva',
     clearBlood: 'Vér eltávolítása',
+    hpSetTo: 'Beállítva: {hp}',
   },
   ui: {
     menu: 'Menü',
@@ -150,7 +152,7 @@ const TRANSLATION = {
     on: 'Be',
     off: 'Ki',
     showReadyMessageDesc:
-      'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+      'Az API-homokozó minden indulásakor rövid kártyát suttog a KM-nek a Menü, Súgó és Beállítások gombokkal.',
     languageSwitch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
     applyScalingButton: 'Méretezés alkalmazása a kijelöltekre',
     partyScaling: 'Csapatméretezés',
@@ -211,7 +213,7 @@ const TRANSLATION = {
     customScalingDesc:
       'Azonnal érvényes a kijelölt tokenekre. Ha nincs kijelölt token, az értékek eltárolódnak; utána kattints a „Méretezés alkalmazása a kijelöltekre” gombra.',
     bossToolsDesc:
-      'Szerep-előbeállítások a kijelölt tokenekre – a Minion csökkenti, a Boss és a Legendary növeli az értékeket.',
+      'Szerep-előbeállítások a kijelölt tokenekre – a Csatlós csökkenti, a Boss és a Legendás növeli az értékeket.',
     reinforcementsDesc:
       'Kijelölt tokenek másolása a térképen, az ismétlődő nevek automatikus számozásával.',
     layerVisibilityDesc:
@@ -252,7 +254,7 @@ const TRANSLATION = {
     body: 'A Combat Encounter Director {version} készen áll.',
     welcome:
       'Köszönjük, hogy telepítetted a Combat Encounter Directort. Nyisd meg a Command Deck naplót az összes vezérlőért, vagy írd be a gyorsmenühöz: {command}.',
-    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+    hint: 'Ha az API-homokozó minden indulásakor látni szeretnél egy rövid kész-kártyát, kapcsold be a Beállításokban ezt: „{setting}”.',
   },
   report: {
     summary: 'Összegzés',
@@ -269,6 +271,59 @@ const TRANSLATION = {
     hpCol: 'ÉP',
     acCol: 'VO',
     presetCol: 'Előbeállítás',
+    deleted: '[törölve]',
+    placeholder: 'A jelentés kitöltéséhez futtasd ezt: {command}.',
+    statusHandout: 'Állapot',
+  },
+  presets: {
+    solo: 'Szóló',
+    duo: 'Duó',
+    small: 'Kis csapat',
+    standard: 'Átlagos csapat',
+    large: 'Nagy csapat',
+    convention: 'Rendezvényasztal',
+    massive: 'Óriási asztal',
+    minion: 'Csatlós',
+    elite: 'Elit',
+    boss: 'Boss',
+    legendary: 'Legendás',
+  },
+  chat: {
+    error: 'Hiba:',
+    example: 'Példa: {command}',
+  },
+  help: {
+    scaleByPreset: 'Méretezés előbeállítással',
+    scaleByPartySize: 'Méretezés csapatméret szerint',
+    setHp: 'ÉP % beállítása',
+    setAcModifier: 'VO-módosító beállítása',
+    applyPendingScaling: 'Függő méretezés alkalmazása',
+    bossPreset: 'Boss-előbeállítás',
+    eliteMinion: 'Elit / Csatlós',
+    legendary: 'Legendás',
+    duplicateTokens: 'Tokenek másolása',
+    autonumberTokens: 'Tokenek számozása',
+    moveToGmLayer: 'Áthelyezés a KM-rétegre',
+    moveToTokenLayer: 'Áthelyezés a tokenrétegre',
+    hideSelected: 'Kijelöltek elrejtése',
+    revealSelected: 'Kijelöltek felfedése',
+    revealById: 'Felfedés azonosító alapján (más Modokból is)',
+    savePositions: 'Pozíciók mentése',
+    restorePositions: 'Pozíciók visszaállítása',
+    saveEncounter: 'Találkozás mentése',
+    loadEncounter: 'Találkozás betöltése',
+    listEncounters: 'Találkozások listája',
+    resetSelected: 'Kijelöltek visszaállítása',
+    resetPage: 'Oldal visszaállítása',
+    resetAll: 'Összes visszaállítása',
+    clearBlood: 'Vér eltávolítása (Blood and Honor)',
+    clearBloodSetting: 'Vér eltávolításának beállítása',
+    reportRefresh: 'Jelentés frissítése',
+    reportChanged: 'Jelentés a módosított tokenekről',
+    config: 'Beállítások',
+    setLanguage: 'Nyelv beállítása',
+    readyMessageAtLoad: 'Kész üzenet betöltéskor',
+    rebuildJournals: 'Naplók újraépítése',
   },
 };
 

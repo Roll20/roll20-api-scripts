@@ -96,6 +96,8 @@ const TRANSLATION = {
     bloodNotInstalled: 'Der Mod Blood and Honor ist nicht installiert.',
     invalidClearBlood: 'Ungültige Blut-Einstellung: „{value}“.',
     invalidClearBloodHint: 'Gültige Optionen: {options}',
+    directorConflict:
+      'Ein anderer Mod verwendet ebenfalls {legacy}, daher reagiert Combat Encounter Director nicht mehr darauf. Stellen Sie Ihre Makros auf {command} um.',
   },
   confirm: {
     scalingPresetPending:
@@ -103,8 +105,7 @@ const TRANSLATION = {
     journalsRebuilt: 'Command Deck und Statusjournal wurden neu generiert.',
     deckUpdated: 'Das Command Deck wurde mit der Ansicht {view} neu generiert.',
     reportCleared: 'Bericht gelöscht.',
-    scriptReadyHint:
-      'Öffnen Sie das Journal „Combat Encounter Director - Command Deck“ für das Bedienfeld.',
+    scriptReadyHint: 'Öffnen Sie das Journal „{handout}“ für das Bedienfeld.',
     langSet: 'Die Sprache ist auf {locale} eingestellt.',
   },
   labels: {
@@ -144,6 +145,7 @@ const TRANSLATION = {
       'Bild nicht in der Roll20-Bibliothek – fügen Sie es Ihrer Bibliothek hinzu oder legen Sie das Token-Bild manuell fest.',
     bloodRemoved: 'Blut entfernt',
     clearBlood: 'Blut entfernen',
+    hpSetTo: 'Auf {hp} gesetzt',
   },
   ui: {
     menu: 'Menü',
@@ -213,7 +215,7 @@ const TRANSLATION = {
     customScalingDesc:
       'Gilt sofort für ausgewählte Token. Sind keine Token ausgewählt, werden die Werte vorgemerkt; wenden Sie sie dann mit „Skalierung auf Auswahl anwenden“ an.',
     bossToolsDesc:
-      'Wenden Sie Rollen-Voreinstellungen auf ausgewählte Token an – Minion verringert die Werte, Boss und Legendary erhöhen sie.',
+      'Wenden Sie Rollen-Voreinstellungen auf ausgewählte Token an – Scherge senkt die Werte, Boss und Legendär erhöhen sie.',
     reinforcementsDesc:
       'Duplizieren Sie ausgewählte Token auf der Karte und nummerieren Sie wiederholte Token-Namen automatisch.',
     layerVisibilityDesc:
@@ -248,7 +250,7 @@ const TRANSLATION = {
     clearBlood_always: 'Immer',
     clearBlood_off: 'Nie',
     clearBloodDesc:
-      'Nach dem Zurücksetzen einer Seite, dem Zurücksetzen von allem oder dem Laden einer Begegnung: Entfernen des Bluts von Blood and Honor anbieten, es immer entfernen oder es belassen.',
+      'Nach dem Zurücksetzen einer Seite oder aller Token oder nach dem Laden einer Begegnung: fragen, ob das Blut von Blood and Honor entfernt werden soll, es immer entfernen oder liegen lassen.',
   },
   ready: {
     body: 'Combat Encounter Director {version} ist bereit.',
@@ -271,6 +273,59 @@ const TRANSLATION = {
     hpCol: 'TP',
     acCol: 'RK',
     presetCol: 'Voreinstellung',
+    deleted: '[gelöscht]',
+    placeholder: 'Führen Sie {command} aus, um diesen Bericht zu füllen.',
+    statusHandout: 'Status',
+  },
+  presets: {
+    solo: 'Solo',
+    duo: 'Duo',
+    small: 'Kleine Gruppe',
+    standard: 'Normale Gruppe',
+    large: 'Große Gruppe',
+    convention: 'Convention-Tisch',
+    massive: 'Riesiger Tisch',
+    minion: 'Scherge',
+    elite: 'Elite',
+    boss: 'Boss',
+    legendary: 'Legendär',
+  },
+  chat: {
+    error: 'Fehler:',
+    example: 'Beispiel: {command}',
+  },
+  help: {
+    scaleByPreset: 'Nach Voreinstellung skalieren',
+    scaleByPartySize: 'Nach Gruppengröße skalieren',
+    setHp: 'TP in % festlegen',
+    setAcModifier: 'RK-Modifikator festlegen',
+    applyPendingScaling: 'Vorgemerkte Skalierung anwenden',
+    bossPreset: 'Boss-Voreinstellung',
+    eliteMinion: 'Elite / Scherge',
+    legendary: 'Legendär',
+    duplicateTokens: 'Token duplizieren',
+    autonumberTokens: 'Token automatisch nummerieren',
+    moveToGmLayer: 'Auf die SL-Ebene verschieben',
+    moveToTokenLayer: 'Auf die Token-Ebene verschieben',
+    hideSelected: 'Auswahl verstecken',
+    revealSelected: 'Auswahl aufdecken',
+    revealById: 'Nach ID aufdecken (auch aus Mods)',
+    savePositions: 'Positionen speichern',
+    restorePositions: 'Positionen wiederherstellen',
+    saveEncounter: 'Begegnung speichern',
+    loadEncounter: 'Begegnung laden',
+    listEncounters: 'Begegnungen auflisten',
+    resetSelected: 'Auswahl zurücksetzen',
+    resetPage: 'Seite zurücksetzen',
+    resetAll: 'Alle zurücksetzen',
+    clearBlood: 'Blut entfernen (Blood and Honor)',
+    clearBloodSetting: 'Einstellung zum Blutentfernen',
+    reportRefresh: 'Bericht aktualisieren',
+    reportChanged: 'Bericht über geänderte Token',
+    config: 'Einstellungen',
+    setLanguage: 'Sprache festlegen',
+    readyMessageAtLoad: 'Bereit-Meldung beim Laden',
+    rebuildJournals: 'Journale neu erstellen',
   },
 };
 

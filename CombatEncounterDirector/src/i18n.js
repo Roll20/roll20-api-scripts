@@ -94,6 +94,17 @@ export function t(key, locale, vars = {}) {
 }
 
 /**
+ * Names a party or boss preset in a language.
+ *
+ * @param {{key: string}} preset Preset from PARTY_PRESETS or BOSS_PRESETS.
+ * @param {string} locale Locale code.
+ * @returns {string} Preset name.
+ */
+export function presetName(preset, locale) {
+  return t(`presets.${preset.key}`, locale);
+}
+
+/**
  * Says whether a locale is written from right to left.
  *
  * @param {string} locale Locale code.

@@ -5,7 +5,8 @@
 // the full reference, so the cards open that, and Help shows the command list.
 
 import { button, buildButtonGrid, buildNote, whisper } from './chat.js';
-import { COMMAND, JOURNAL_PANEL_NAME, SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
+import { COMMAND, SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
+import { findHandout } from './handouts.js';
 import { t } from './i18n.js';
 import { ensureState, getConfig } from './state.js';
 import { escapeHtml } from './utils.js';
@@ -18,7 +19,7 @@ import { escapeHtml } from './utils.js';
  * @returns {string} HTML anchor.
  */
 function commandDeckButton(lang) {
-  const handout = findObjs({ type: 'handout', name: JOURNAL_PANEL_NAME })[0];
+  const handout = findHandout('panel');
   const target = handout
     ? `http://journal.roll20.net/handout/${handout.id}`
     : `${COMMAND} journal rebuild`;

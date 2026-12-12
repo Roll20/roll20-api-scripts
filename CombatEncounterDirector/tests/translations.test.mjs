@@ -10,6 +10,26 @@ import { TRANSLATIONS } from '../src/locales/index.js';
 // Languages whose players write HP and AC as they are in English.
 const ENGLISH_STATS = new Set(['en-US', 'ja', 'ko', 'zh-TW']);
 
+// Words that some languages use as they are in English, so a text that is
+// still the English one is not taken as untranslated when it has only these.
+const SHARED_WORDS = new Set([
+  'Boss',
+  'Code',
+  'Command',
+  'Deck',
+  'Duo',
+  'Elite',
+  'Error',
+  'Menu',
+  'Minion',
+  'Minions',
+  'Name',
+  'Preset',
+  'Solo',
+  'Status',
+  'Token',
+]);
+
 // Labels that name the same thing, so must be the same word.
 const SAME = [
   ['labels.hp', 'report.hpCol'],
@@ -53,15 +73,32 @@ for (const [code, texts] of Object.entries(flat)) {
     }
   });
 
-  test(`${code}: the hint names the control panel's handout as it is called`, () => {
-    assert.ok(
-      texts['confirm.scriptReadyHint'].includes('Combat Encounter Director - Command Deck')
-    );
+  test(`${code}: has every English text, and nothing else`, () => {
+    assert.deepEqual(Object.keys(texts).sort(), Object.keys(flat['en-US']).sort());
+  });
+
+  test(`${code}: the boss presets go by the same names everywhere`, () => {
+    const name = (key) => texts[`presets.${key}`];
+    for (const key of ['minion', 'boss', 'legendary']) {
+      assert.ok(texts['ui.bossToolsDesc'].includes(name(key)), `ui.bossToolsDesc: ${name(key)}`);
+    }
+    assert.equal(texts['help.eliteMinion'], `${name('elite')} / ${name('minion')}`);
+    assert.equal(texts['help.legendary'], name('legendary'));
   });
 
   test(`${code}: the texts keep the English placeholders`, () => {
     for (const [key, text] of Object.entries(texts)) {
       assert.deepEqual(placeholders(text), placeholders(flat['en-US'][key]), key);
+    }
+  });
+
+  if (code === 'en-US') continue;
+
+  test(`${code}: no English is left untranslated, other than words the language shares`, () => {
+    for (const [key, text] of Object.entries(texts)) {
+      if (text !== flat['en-US'][key]) continue;
+      const words = text.replaceAll(/\{\w+\}|![\w-]+/g, '').match(/\p{Script=Latin}{3,}/gu) ?? [];
+      for (const word of words) assert.ok(SHARED_WORDS.has(word), `${key}: ${text}`);
     }
   });
 

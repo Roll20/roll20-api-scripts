@@ -11,8 +11,6 @@ import {
   DEFAULT_DECK_VIEW,
   DUPLICATE_OPTIONS,
   HANDOUT_ICON,
-  JOURNAL_PANEL_NAME,
-  JOURNAL_STATUS_NAME,
   PARTY_PRESETS,
   SCRIPT_NAME,
   SCRIPT_VERSION,
@@ -31,7 +29,8 @@ import {
   textHtml,
 } from './chat.js';
 import { bloodInstalled } from './blood.js';
-import { isRtl, keepLtr, LOCALE_DEFINITIONS, t } from './i18n.js';
+import { isRtl, keepLtr, LOCALE_DEFINITIONS, presetName, t } from './i18n.js';
+import { findHandout, handoutName, nameHandout } from './handouts.js';
 import { getConfig } from './state.js';
 import { resolvePartyPresetBySize } from './scaling.js';
 import { ensureHandoutIcon, escapeHtml, roundAtLeastOne } from './utils.js';
@@ -163,10 +162,10 @@ function buildDeckTabs(activeView, lang) {
  */
 function buildQuickActionsSection(lang) {
   const partyPresetButtons = Object.entries(PARTY_PRESETS).map(([key, preset]) =>
-    button(preset.label, `${COMMAND} scale preset ${key}`, { primary: true })
+    button(presetName(preset, lang), `${COMMAND} scale preset ${key}`, { primary: true })
   );
   const bossPresetButtons = Object.entries(BOSS_PRESETS).map(([key, preset]) =>
-    button(preset.label, `${COMMAND} boss ${key}`, { primary: true })
+    button(presetName(preset, lang), `${COMMAND} boss ${key}`, { primary: true })
   );
 
   return [
@@ -187,7 +186,7 @@ function buildQuickActionsSection(lang) {
  */
 function buildPartyScalingSection(lang) {
   const presetButtons = Object.entries(PARTY_PRESETS).map(([key, preset]) =>
-    button(preset.label, `${COMMAND} scale preset ${key}`, { primary: true })
+    button(presetName(preset, lang), `${COMMAND} scale preset ${key}`, { primary: true })
   );
   const sizeButtons = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20].map((size) =>
     button(String(size), `${COMMAND} scale party ${size}`)
@@ -239,7 +238,7 @@ function buildCustomScalingSection(lang) {
  */
 function buildBossToolsSection(lang) {
   const bossButtons = Object.entries(BOSS_PRESETS).map(([key, preset]) =>
-    button(preset.label, `${COMMAND} boss ${key}`, { primary: true })
+    button(presetName(preset, lang), `${COMMAND} boss ${key}`, { primary: true })
   );
 
   return [
@@ -635,7 +634,7 @@ function buildPresetReferenceSection(lang) {
       t('ui.presetExample', lang),
     ],
     Object.values(PARTY_PRESETS).map((preset) => [
-      textHtml(preset.label),
+      textHtml(presetName(preset, lang)),
       textHtml(sizes.get(preset) || ''),
       ...presetCells(preset, lang),
     ])
@@ -643,7 +642,7 @@ function buildPresetReferenceSection(lang) {
   const bossTable = buildTable(
     [t('labels.preset', lang), t('ui.presetChanges', lang), t('ui.presetExample', lang)],
     Object.values(BOSS_PRESETS).map((preset) => [
-      textHtml(preset.label),
+      textHtml(presetName(preset, lang)),
       ...presetCells(preset, lang),
     ])
   );
@@ -754,31 +753,22 @@ export function buildCommandDeck(view = DEFAULT_DECK_VIEW) {
 // ---------------------------------------------------------------------------
 
 /**
- * Creates or updates the Command Deck handout.
- * Migrates the old 'Combat Encounter Director' handout name if found.
+ * Creates or updates the Command Deck handout, named in the GM's language.
+ * Finds it under any name it had before: English, another language or the
+ * Mod's name alone.
  *
  * @param {string} [view] Deck view to render. Defaults to DEFAULT_DECK_VIEW.
  * @returns {void}
  */
 export function installControlPanelHandout(view = DEFAULT_DECK_VIEW) {
   const html = buildCommandDeck(view);
-
-  // Migrate old journal name from before the Command Deck rename.
-  const OLD_PANEL_NAME = 'Combat Encounter Director';
-  const legacy = findObjs({ type: 'handout', name: OLD_PANEL_NAME })[0];
-  if (legacy) {
-    legacy.set('name', JOURNAL_PANEL_NAME);
-    legacy.set('notes', html);
-    ensureHandoutIcon(legacy);
-    return;
-  }
-
-  const existing = findObjs({ type: 'handout', name: JOURNAL_PANEL_NAME })[0];
+  const existing = findHandout('panel');
   if (existing) {
+    nameHandout(existing, 'panel');
     existing.set('notes', html);
     ensureHandoutIcon(existing);
   } else {
-    createObj('handout', { name: JOURNAL_PANEL_NAME, notes: html, avatar: HANDOUT_ICON });
+    createObj('handout', { name: handoutName('panel'), notes: html, avatar: HANDOUT_ICON });
   }
 }
 
@@ -788,14 +778,17 @@ export function installControlPanelHandout(view = DEFAULT_DECK_VIEW) {
  * @returns {void}
  */
 export function installStatusHandout() {
+  const lang = getConfig().language;
+  const command = `<strong>${COMMAND} report refresh</strong>`;
   const placeholder = buildHandoutCard(
-    t('report.summary', getConfig().language),
-    `<div style="color:${COLOR_MUTED};font-style:italic">${keepLtr('Run <strong>!ced report refresh</strong> to populate this report.', getConfig().language)}</div>`
+    t('report.summary', lang),
+    `<div style="color:${COLOR_MUTED};font-style:italic">${keepLtr(escapeHtml(t('report.placeholder', lang)).replace('{command}', command), lang)}</div>`
   );
-  const existing = findObjs({ type: 'handout', name: JOURNAL_STATUS_NAME })[0];
+  const existing = findHandout('status');
   if (existing) {
+    nameHandout(existing, 'status');
     ensureHandoutIcon(existing);
   } else {
-    createObj('handout', { name: JOURNAL_STATUS_NAME, notes: placeholder, avatar: HANDOUT_ICON });
+    createObj('handout', { name: handoutName('status'), notes: placeholder, avatar: HANDOUT_ICON });
   }
 }
