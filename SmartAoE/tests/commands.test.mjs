@@ -169,6 +169,22 @@ test('an AoE that cannot be placed costs nothing', async () => {
   assert.equal(g.caster.get('statusmarkers'), '');
 });
 
+test('two AoEs cast at the same moment cannot both take the last use', async () => {
+  for (const sheet of [false, true]) {
+    const g = sheet ? await wizardWith({}, { ki: 1 }) : await wizardWith({ ki: [1, 5] });
+    const command = `${BURST} --resource|ki,1,Ki`;
+    const from = g.api.chat.length;
+    await Promise.all([aoe(g, command), aoe(g, command)]);
+    const chat = g.api.chatSince(from);
+    const left = sheet ? g.api.sheets.get(g.ch.id).ki : attribute(g, 'ki').get('current');
+    assert.equal(left, 0, `sheet: ${sheet}`);
+    assert.equal(links(g).length, 1);
+    assert.equal(g.api.ofType('graphic').filter((o) => o.get('name') === 'AoEControlToken').length, 1);
+    assert.equal(chat.match(/Ki reduced by 1/g).length, 1);
+    assert.match(chat, /Not enough Ki! Current Ki = 0/);
+  }
+});
+
 test('a resource that runs out while the AoE is being drawn is not overspent', async () => {
   const g = await wizardWith({ ki: [1, 5] });
   const { createObj } = g.api.sandbox;

@@ -204,6 +204,27 @@ const priceResource = async function (oTok, o, whisperResource) {
   return { charID, resource, newVal, spent };
 };
 
+/** The spend that is running or waiting for each character's resource, so two spends never overlap. */
+const resourceQueues = new Map();
+
+/**
+ * Runs a resource's look-and-spend once every earlier one for the same resource has finished, so two AoEs cast at
+ * the same moment cannot both take the last use: the second sees what the first left.
+ *
+ * @param {string} key - Character id and resource name.
+ * @param {Function} run - Resolves to the spend's result.
+ * @returns {Promise<boolean>} What run resolved to.
+ */
+const queueResource = function (key, run) {
+  const result = (resourceQueues.get(key) ?? Promise.resolve()).then(run);
+  const settled = result.catch(() => false);
+  resourceQueues.set(key, settled);
+  settled.then(() => {
+    if (resourceQueues.get(key) === settled) resourceQueues.delete(key);
+  });
+  return result;
+};
+
 /**
  * Makes the resource functions for one AoE.
  *
@@ -211,24 +232,26 @@ const priceResource = async function (oTok, o, whisperResource) {
  * @param {object} o - AoE options.
  * @param {string} whisperString - Whisper prefix for the caller.
  * @returns {{check: Function, spend: Function}} Both resolve to false when the AoE must not be made (the reason is
- *   whispered). check spends nothing; spend looks at the value again, in case it has changed since.
+ *   whispered). check spends nothing; spend looks at the value again, in case it has changed since, and waits for
+ *   any other spend of the same resource to finish first.
  */
 const resourceFor = function (oTok, o, whisperString) {
   const whisperResource = (msgText, isError = false) => (isError ? sayError : sayLine)(whisperString, msgText);
   const price = () => priceResource(oTok, o, whisperResource);
   return {
     check: async () => (await price()) !== undefined,
-    spend: async () => {
-      const cost = await price();
-      if (cost?.resource === undefined) {
-        return cost !== undefined; //nothing to spend, or not enough
-      }
-      if (!(await writeResource(cost.charID, cost.resource, cost.newVal, o, whisperResource))) {
-        return false;
-      }
-      whisperResource(cost.spent);
-      return true;
-    },
+    spend: () =>
+      queueResource(`${oTok.get('represents')}|${o.resourceName.toLowerCase()}`, async () => {
+        const cost = await price();
+        if (cost?.resource === undefined) {
+          return cost !== undefined; //nothing to spend, or not enough
+        }
+        if (!(await writeResource(cost.charID, cost.resource, cost.newVal, o, whisperResource))) {
+          return false;
+        }
+        whisperResource(cost.spent);
+        return true;
+      }),
   };
 };
 
