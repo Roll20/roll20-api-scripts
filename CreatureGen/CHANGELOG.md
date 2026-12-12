@@ -26,6 +26,7 @@ Tokens for the same creature share one journal, and CreatureGen gets the house l
 - Chat cards and handouts use the dark slate colours shared by MidNiteShadow7's Mods, keeping CreatureGen's purple accent and buttons. Every button in a chat card or handout now lines up with its neighbours: menu, action and Command Deck buttons sit in grids of equal columns, the settings card's buttons share one width, height and right edge, and long values wrap inside the button instead of widening it or being cut short.
 - The **Start-up message** setting (`startupMessage`, on by default) is replaced by **Show the ready message at load**, off by default.
 - The statblock reader no longer uses regular expressions that could backtrack on long lines; it reads statblocks exactly as before.
+- Each translation uses one word for token, Command Deck, handout and GM, the same word as every other MidNiteShadow7 Mod in that language.
 
 ### Fixed
 

@@ -260,7 +260,7 @@ export default {
     legacyDesign:
       'Vzhledy karet z verze 1.32 jsou pryč. Zvolte úplné nebo kompaktní karty útoků v nastavení: {command}',
     debugGone: 'Ladicí záznam z verze 1.32 je pryč. Problémy se zapisují do konzole Modů.',
-    handoutsRebuilt: 'Podklady s nápovědou a Command Deck byly znovu vytvořeny.',
+    handoutsRebuilt: 'Podklady s nápovědou a panelem příkazů byly znovu vytvořeny.',
     templateMade:
       'Podklad „{name}“ byl vytvořen ze šablony {sheet} a zvolen v nastavení. Odkomentujte a upravte řádky, které chcete: pozdější řádky nahrazují dřívější.',
     templateNotes: [
@@ -318,7 +318,7 @@ export default {
       'Zkopíruje vestavěnou šablonu listu postavy (pf1-roll20 nebo pf1-community) do podkladu, který můžete upravit, a zvolí ji v nastavení.',
     check:
       'Zkontroluje šablonu listu postavy, aniž by cokoli zapsal: porovná ji s vlastními postavami hry a u vybraných žetonů ukáže hodnoty, které by jejich statbloky zapsaly. Úplná zpráva se uloží do podkladu „CreatureGen - Check“.',
-    deck: 'Znovu vytvoří podklady s nápovědou a Command Deck.',
+    deck: 'Znovu vytvoří podklady s nápovědou a panelem příkazů.',
     help: 'Zobrazí tento seznam.',
     act: 'Co spouštějí schopnosti tvora. Nemusíte to psát.',
   },

@@ -12,13 +12,13 @@ export default {
   },
   menu: {
     intro:
-      'Wklej blok statystyk Pathfinder do notatek MG tokena, zaznacz token, a potem go zaimportuj.',
+      'Wklej blok statystyk Pathfinder do notatek MG żetonu, zaznacz żeton, a potem go zaimportuj.',
     version: 'Wersja {version}',
     settingsTitle: 'Ustawienia i pomoc',
   },
   sections: {
     general: 'Ogólne',
-    token: 'Tokeny',
+    token: 'Żetony',
     cards: 'Rzuty i karty',
   },
   settings: {
@@ -27,11 +27,11 @@ export default {
     acBar: 'Pasek Klasy Pancerza',
     hitPoints: 'Punkty wytrzymałości',
     playersSeeHp: 'Gracze widzą punkty wytrzymałości',
-    showName: 'Pokazuj nazwę tokena',
-    resize: 'Dopasuj rozmiar tokenów do stwora',
-    vision: 'Nadaj tokenom widzenie',
-    defaultToken: 'Ustaw domyślny token',
-    shareJournals: 'Tokeny o tej samej nazwie',
+    showName: 'Pokazuj nazwę żetonu',
+    resize: 'Dopasuj rozmiar żetonów do stwora',
+    vision: 'Nadaj żetonom widzenie',
+    defaultToken: 'Ustaw domyślny żeton',
+    shareJournals: 'Żetony o tej samej nazwie',
     rollsTo: 'Rzuty trafiają do',
     cardStyle: 'Karty ataków',
     critConfirm: 'Rzucaj na potwierdzenie krytyków',
@@ -46,12 +46,12 @@ export default {
     },
     hitPoints: {
       average: 'Średnia (jak w opisie)',
-      roll: 'Rzut dla każdego tokena',
+      roll: 'Rzut dla każdego żetonu',
     },
     shareJournals: {
       match: 'Wspólny, gdy blok statystyk się zgadza',
       name: 'Jeden dziennik na nazwę',
-      never: 'Dziennik dla każdego tokena',
+      never: 'Dziennik dla każdego żetonu',
     },
     rollsTo: {
       gm: 'Mistrz Gry',
@@ -68,7 +68,7 @@ export default {
     },
     profile: {
       none: 'Brak (tylko atrybuty CGen_)',
-      custom: '{name} (handout)',
+      custom: '{name} (notatka)',
     },
   },
   buttons: {
@@ -78,13 +78,13 @@ export default {
     back: 'Wstecz',
     settings: 'Ustawienia',
     help: 'Polecenia',
-    helpHandout: 'Handout z pomocą',
-    importSelected: 'Importuj zaznaczone tokeny',
+    helpHandout: 'Notatka z pomocą',
+    importSelected: 'Importuj zaznaczone żetony',
     copyTemplate: 'Dostosuj szablon karty',
     check: 'Sprawdź szablon karty',
     checkReport: 'Pełny raport ze sprawdzenia',
     importNamed: 'Importuj z nazwą',
-    importHandout: 'Importuj z handoutu',
+    importHandout: 'Importuj z notatki',
     update: 'Aktualizuj zaznaczone dzienniki',
     showPlayers: 'Pokaż graczom',
     hideReady: 'Ukryj przy wczytaniu',
@@ -95,7 +95,7 @@ export default {
       'Nie wybrano szablonu karty, więc zapisywane są tylko atrybuty CGen_. Działają z każdą kartą.',
     template: 'Szablon: {name} (atrybutów: {count}).',
     missing:
-      'Brakuje handoutu szablonu „{name}”, więc import zapisuje tylko atrybuty CGen_. Wybierz inny szablon albo utwórz handout ponownie.',
+      'Brakuje notatki szablonu „{name}”, więc import zapisuje tylko atrybuty CGen_. Wybierz inny szablon albo utwórz notatkę ponownie.',
     sheets: 'Porównano z postaciami, których nie utworzył CreatureGen: {count}.',
     found: 'Te postacie używają karty {names}.',
     wrongSheet:
@@ -111,27 +111,27 @@ export default {
     suggest:
       'Szablon {name} ({key}) lepiej pasuje do kart w tej grze: jest tu {share}% jego atrybutów.',
     selectHint:
-      'Zaznacz tokeny z blokami statystyk, aby zobaczyć, co każdy by zapisał. Sprawdzenie niczego nie zapisuje.',
+      'Zaznacz żetony z blokami statystyk, aby zobaczyć, co każdy by zapisał. Sprawdzenie niczego nie zapisuje.',
     values: 'wartości: {count}',
     noValues: 'blok statystyk odczytany; zostałyby zapisane tylko atrybuty CGen_',
     empty: 'puste: {count} (brak w bloku statystyk)',
     wouldMake: 'import utworzyłby dziennik',
     wouldJoin: 'import połączyłby go z dziennikiem {name}',
     wouldJoinDiffers: 'import połączyłby go z dziennikiem {name}, którego blok statystyk się różni',
-    moreTokens: 'Oraz kolejne tokeny: {count}. Zobacz pełny raport.',
+    moreTokens: 'Oraz kolejne żetony: {count}. Zobacz pełny raport.',
     skipped: 'pominięte umiejętności, których karta nie ma: {count}',
     changes: 'aktualizacja zmieniłaby: {count}',
     sections: {
       problems: 'Do sprawdzenia ({count})',
       template: 'Szablon',
       sheets: 'Karty w tej grze',
-      tokens: 'Zaznaczone tokeny (próba na sucho)',
+      tokens: 'Zaznaczone żetony (próba na sucho)',
     },
     more: 'i jeszcze {count}',
     problems: 'Rzeczy do sprawdzenia: {count}. Niczego nie zapisano.',
     clean: 'Nie znaleziono problemów. Niczego nie zapisano.',
     footer:
-      'Utworzone przez !creaturegen check. To próba na sucho: na postaciach nic nie zmieniono. Uruchom ponownie, aby odświeżyć ten handout.',
+      'Utworzone przez !creaturegen check. To próba na sucho: na postaciach nic nie zmieniono. Uruchom ponownie, aby odświeżyć tę notatkę.',
     was: 'było {value}',
     columns: {
       attribute: 'Atrybut',
@@ -150,7 +150,7 @@ export default {
   },
   prompts: {
     name: 'Nazwa stwora',
-    handout: 'Nazwa handoutu',
+    handout: 'Nazwa notatki',
     template: 'Karta wyjściowa',
     templateName: 'Nazwa twojego szablonu',
     templateDefault: 'Moja karta',
@@ -247,22 +247,22 @@ export default {
   },
   messages: {
     readyHint:
-      'Wklej blok statystyk Pathfinder do notatek MG tokena, zaznacz token i wpisz {command}.',
+      'Wklej blok statystyk Pathfinder do notatek MG żetonu, zaznacz żeton i wpisz {command}.',
     legacyState: 'Usunięto ustawienia pozostawione przez CreatureGen 1.32. Wygląd kart jest teraz ustawieniem.',
     addedToTurnOrder: 'Dodano do kolejności tur: {count}.',
     importSummary: 'Utworzono lub zaktualizowano: {made}. Nieudane: {failed}.',
     importSummaryLinked: 'Utworzono: {made}. Połączono z istniejącym dziennikiem: {linked}. Nieudane: {failed}.',
     linked: '(połączono z istniejącym dziennikiem)',
     linkedDiffers:
-      'Blok statystyk tego tokena różni się od bloku statystyk dziennika, więc nie został użyty. Aby zmienić dziennik, edytuj blok statystyk w jego notatkach MG i zaktualizuj dziennik.',
+      'Blok statystyk tego żetonu różni się od bloku statystyk dziennika, więc nie został użyty. Aby zmienić dziennik, edytuj blok statystyk w jego notatkach MG i zaktualizuj dziennik.',
     updated: '(zaktualizowano)',
-    unnamedToken: 'Token bez nazwy',
+    unnamedToken: 'Żeton bez nazwy',
     legacyDesign:
       'Wyglądy kart z wersji 1.32 zniknęły. Wybierz pełne lub zwięzłe karty ataków w ustawieniach: {command}',
     debugGone: 'Dziennik debugowania z wersji 1.32 zniknął. Problemy są zapisywane w konsoli Mod.',
-    handoutsRebuilt: 'Handouty pomocy i Command Deck zostały utworzone od nowa.',
+    handoutsRebuilt: 'Notatki pomocy i panelu poleceń zostały utworzone od nowa.',
     templateMade:
-      'Utworzono handout „{name}” z szablonu {sheet} i wybrano go w ustawieniach. Odkomentuj i zmień wybrane wiersze: późniejsze wiersze zastępują wcześniejsze.',
+      'Utworzono notatkę „{name}” z szablonu {sheet} i wybrano ją w ustawieniach. Odkomentuj i zmień wybrane wiersze: późniejsze wiersze zastępują wcześniejsze.',
     templateNotes: [
       'Ten szablon zaczyna od wbudowanego (wiersz extends poniżej).',
       'Aby zmienić, dokąd trafia wartość, skopiuj jej wiersz pod wiersz extends bez znaku # i zmień atrybut.',
@@ -275,7 +275,7 @@ export default {
     noName: 'Nie znaleziono nazwy stwora.',
     missing: 'Nie znaleziono w bloku statystyk: {field}.',
     profileMissing:
-      'Nie znaleziono handoutu szablonu karty dla „{name}”, więc zapisano tylko atrybuty CGen_.',
+      'Nie znaleziono notatki szablonu karty dla „{name}”, więc zapisano tylko atrybuty CGen_.',
     profileLines: 'Niezrozumiałe wiersze w szablonie karty „{name}”: {lines}',
     pressParse:
       'Karta Pathfinder Community: otwórz każdy nowy dziennik, przejdź do zakładki NPC i naciśnij „Parse”, aby wypełnić kartę z pól bloku statystyk. Pozostaw zaznaczone „Manual Recalc after Parse”: przeliczenie karty liczy punkty wytrzymałości od nowa według połowy kości i gubi sumę z bloku statystyk.',
@@ -286,67 +286,67 @@ export default {
     unknownCommandHint: 'Wpisz {command}, aby zobaczyć listę poleceń.',
     badSetting: 'To ustawienie lub wartość jest nieprawidłowe: {key} {value}',
     badSettingHint: 'Otwórz ustawienia poleceniem {command}.',
-    selectTokens: 'Najpierw zaznacz jeden lub więcej tokenów.',
+    selectTokens: 'Najpierw zaznacz jeden lub więcej żetonów.',
     noStatblock: 'W notatkach MG nie znaleziono bloku statystyk.',
     noStatblockHandout: 'W notatkach ani w notatkach MG nie znaleziono bloku statystyk.',
-    noHandout: 'Nie ma handoutu o nazwie „{name}”.',
+    noHandout: 'Nie ma notatki o nazwie „{name}”.',
     noTemplate: 'Nie ma wbudowanego szablonu karty o nazwie „{name}”. Wybierz jeden z: {sheets}',
-    templateExists: 'Handout „{name}” już istnieje. Nadaj swojemu szablonowi inną nazwę.',
-    handoutName: 'Podaj nazwę handoutu po --from-handout.',
+    templateExists: 'Notatka „{name}” już istnieje. Nadaj swojemu szablonowi inną nazwę.',
+    handoutName: 'Podaj nazwę notatki po --from-handout.',
     noPlayer: 'Nie ma gracza o nazwie „{name}”.',
-    notLinked: 'Ten token nie reprezentuje dziennika.',
+    notLinked: 'Ten żeton nie reprezentuje dziennika.',
     notCreatureGen: 'Ten dziennik nie został utworzony przez CreatureGen.',
     noCharacter: 'Ten dziennik już nie istnieje.',
     notYours: 'Nie kontrolujesz tego stwora.',
     noCreatureData: 'Ten dziennik nie ma danych CreatureGen 2.',
-    noCreatureDataHint: 'Zaznacz jego token i wpisz {command}, aby go odtworzyć.',
+    noCreatureDataHint: 'Zaznacz jego żeton i wpisz {command}, aby go odtworzyć.',
     unknownAction: 'Nieznana akcja stwora: {action}',
     noSuchAttack: 'Tego ataku nie ma u tego stwora.',
     noFlavour: 'Ten stwór nie ma opisu.',
   },
   help: {
     import:
-      'Importuje blok statystyk z notatek MG każdego zaznaczonego tokena: tworzy dziennik i konfiguruje token. Gdy nic nie jest zaznaczone, pokazuje menu.',
-    name: 'Nadaje nowemu dziennikowi tę nazwę (tylko jeden token).',
+      'Importuje blok statystyk z notatek MG każdego zaznaczonego żetonu: tworzy dziennik i konfiguruje żeton. Gdy nic nie jest zaznaczone, pokazuje menu.',
+    name: 'Nadaje nowemu dziennikowi tę nazwę (tylko jeden żeton).',
     player: 'Tworzy stwora dla tego gracza: trafia do jego dziennika, a gracz go kontroluje.',
-    fromHandout: 'Importuje blok statystyk z handoutu. Zaznaczony token również zostaje dla niego skonfigurowany.',
+    fromHandout: 'Importuje blok statystyk z notatki. Zaznaczony żeton również zostaje dla niego skonfigurowany.',
     update:
-      'Odtwarza dzienniki zaznaczonych tokenów z ich edytowanych bloków statystyk, zachowując nazwę każdego dziennika, odnośniki i twoje własne zdolności.',
+      'Odtwarza dzienniki zaznaczonych żetonów z ich edytowanych bloków statystyk, zachowując nazwę każdego dziennika, odnośniki i twoje własne zdolności.',
     menu: 'Pokazuje menu.',
     config: 'Pokazuje ustawienia albo zmienia jedno z nich.',
     template:
-      'Kopiuje wbudowany szablon karty (pf1-roll20 lub pf1-community) do handoutu, który możesz zmieniać, i wybiera go w ustawieniach.',
+      'Kopiuje wbudowany szablon karty (pf1-roll20 lub pf1-community) do notatki, którą możesz zmieniać, i wybiera go w ustawieniach.',
     check:
-      'Sprawdza szablon karty bez zapisywania czegokolwiek: porównuje go z postaciami w grze, a dla zaznaczonych tokenów pokazuje wartości, które zapisałyby ich bloki statystyk. Pełny raport trafia do handoutu „CreatureGen - Check”.',
-    deck: 'Tworzy od nowa handouty pomocy i Command Deck.',
+      'Sprawdza szablon karty bez zapisywania czegokolwiek: porównuje go z postaciami w grze, a dla zaznaczonych żetonów pokazuje wartości, które zapisałyby ich bloki statystyk. Pełny raport trafia do notatki „CreatureGen - Check”.',
+    deck: 'Tworzy od nowa notatki pomocy i panelu poleceń.',
     help: 'Pokazuje tę listę.',
     act: 'To, co uruchamiają zdolności stwora. Nie trzeba tego wpisywać.',
   },
   deck: {
     importTitle: 'Import',
-    importDesc: 'Zaznacz tokeny z blokiem statystyk w notatkach MG.',
+    importDesc: 'Zaznacz żetony z blokiem statystyk w notatkach MG.',
     updateTitle: 'Aktualizacja',
-    updateDesc: 'Zaznacz tokeny, których bloki statystyk w dziennikach edytowałeś.',
+    updateDesc: 'Zaznacz żetony, których bloki statystyk w dziennikach edytowałeś.',
     templatesTitle: 'Szablony karty',
     templatesDesc: 'Skopiuj wbudowany szablon, aby go zmienić, albo sprawdź wybrany bez zapisywania czegokolwiek.',
     menuTitle: 'Menu i ustawienia',
     menuDesc: 'Menu, ustawienia i lista poleceń.',
-    footer: 'Wszystko jest wyjaśnione w handoucie „{help}”.',
+    footer: 'Wszystko jest wyjaśnione w notatce „{help}”.',
   },
   handout: {
-    subtitle: 'Z bloków statystyk Pathfinder do tokenów gotowych do walki • v{version}',
+    subtitle: 'Z bloków statystyk Pathfinder do żetonów gotowych do walki • v{version}',
     intro:
-      'CreatureGen odczytuje blok statystyk Pathfinder (pierwsza edycja), tworzy dziennik z jego atrybutami i zdolnościami oraz konfiguruje token: nazwę, punkty wytrzymałości, Klasę Pancerza, rozmiar i widzenie.',
+      'CreatureGen odczytuje blok statystyk Pathfinder (pierwsza edycja), tworzy dziennik z jego atrybutami i zdolnościami oraz konfiguruje żeton: nazwę, punkty wytrzymałości, Klasę Pancerza, rozmiar i widzenie.',
     quickStart: {
       title: 'Szybki start',
       steps: [
         'Skopiuj blok statystyk z Archives of Nethys, pliku PDF lub Hero Lab, od wiersza z nazwą w dół.',
-        'Połóż token na mapie, otwórz jego ustawienia i wklej blok statystyk do notatek MG.',
-        'Zaznacz token i wpisz !creaturegen.',
-        'Używaj zdolności tokena: Inic, Wytr, Ref, Wola, Ataki, Umiejętn., Czary i Specjalne.',
+        'Połóż żeton na mapie, otwórz jego ustawienia i wklej blok statystyk do notatek MG.',
+        'Zaznacz żeton i wpisz !creaturegen.',
+        'Używaj zdolności żetonu: Inic, Wytr, Ref, Wola, Ataki, Umiejętn., Czary i Specjalne.',
       ],
       shared:
-        'Zaznacz kilka tokenów, aby zaimportować je wszystkie naraz. Tokeny tego samego stwora mają wspólny dziennik, a każdy zachowuje własne punkty wytrzymałości. Aktualizacja wspólnego dziennika zmienia go dla wszystkich jego tokenów. Sposób współdzielenia dzienników zmienisz w pozycji Tokeny o tej samej nazwie w ustawieniach.',
+        'Zaznacz kilka żetonów, aby zaimportować je wszystkie naraz. Żetony tego samego stwora mają wspólny dziennik, a każdy zachowuje własne punkty wytrzymałości. Aktualizacja wspólnego dziennika zmienia go dla wszystkich jego żetonów. Sposób współdzielenia dzienników zmienisz w pozycji Żetony o tej samej nazwie w ustawieniach.',
     },
     statblocks: {
       title: 'Bloki statystyk',
@@ -355,7 +355,7 @@ export default {
         'Odczytywane są układy z Archives of Nethys, d20pfsrd, plików PDF Paizo i Hero Lab, niezależnie od wielkości liter (DEFENSE lub Defense).',
         'Wiersze zawinięte przez plik PDF lub Hero Lab są z powrotem łączone.',
         'Notatki MG mogą być zwykłym tekstem, tekstem sformatowanym lub sformatowane jako kod.',
-        'Blok statystyk może też pochodzić z handoutu: !creaturegen --from-handout, a po nim nazwa handoutu, odczytuje notatki handoutu, a jeśli ich nie ma, jego notatki MG.',
+        'Blok statystyk może też pochodzić z notatki: !creaturegen --from-handout, a po nim nazwa notatki, odczytuje jej treść, a jeśli jej nie ma, jej notatki MG.',
       ],
     },
     commands: {
@@ -368,7 +368,7 @@ export default {
       intro:
         'Każda zdolność to krótkie polecenie Mod, które wskazuje dziennik po jego ID, więc zmiana nazwy dziennika jest bezpieczna. Mod rzuca kośćmi i rysuje kartę.',
       items: [
-        'Inic rzuca na inicjatywę i dodaje zaznaczone tokeny do kolejności tur.',
+        'Inic rzuca na inicjatywę i dodaje zaznaczone żetony do kolejności tur.',
         'Wytr, Ref i Wola rzucają rzuty obronne, a poniżej pokazują ewentualne premie warunkowe.',
         'Ataki wymieniają każdą opcję ataku. Wybranie jednej rzuca każdy atak w niej, z obrażeniami, zagrożeniami krytycznymi, rzutami na potwierdzenie i obrażeniami krytycznymi.',
         'Umiejętn. wymieniają umiejętności i testy atrybutów oraz łączą atuty z zasadami.',
@@ -383,24 +383,24 @@ export default {
       default: 'Domyślnie',
       does: 'Co robi',
       rows: {
-        language: 'Język kart, nazw zdolności i handoutów.',
+        language: 'Język kart, nazw zdolności i notatek.',
         hpBar: 'Pasek pokazujący punkty wytrzymałości albo żaden.',
         acBar: 'Pasek pokazujący Klasę Pancerza albo żaden.',
         hitPoints:
-          'Używa punktów wytrzymałości z bloku statystyk albo rzuca na nie dla każdego tokena, także dla tokenów przeciągniętych później z dziennika.',
+          'Używa punktów wytrzymałości z bloku statystyk albo rzuca na nie dla każdego żetonu, także dla żetonów przeciągniętych później z dziennika.',
         playersSeeHp: 'Pozwala graczom widzieć pasek punktów wytrzymałości.',
-        showName: 'Pokazuje nazwę stwora pod jego tokenem.',
-        resize: 'Ustala rozmiar tokena według przestrzeni lub rozmiaru stwora.',
-        vision: 'Nadaje tokenowi widzenie, z widzeniem w ciemności według jego zmysłów. Widzenie w słabym świetle ustawia jego mnożnik światła na 200%, więc przy każdym świetle widzi dwa razy dalej.',
-        defaultToken: 'Zapisuje token jako domyślny token dziennika.',
+        showName: 'Pokazuje nazwę stwora pod jego żetonem.',
+        resize: 'Ustala rozmiar żetonu według przestrzeni lub rozmiaru stwora.',
+        vision: 'Nadaje żetonowi widzenie, z widzeniem w ciemności według jego zmysłów. Widzenie w słabym świetle ustawia jego mnożnik światła na 200%, więc przy każdym świetle widzi dwa razy dalej.',
+        defaultToken: 'Zapisuje żeton jako domyślny żeton dziennika.',
         shareJournals:
-          'Czy tokeny tego samego stwora mają wspólny dziennik. match: gdy nazwa i blok statystyk się zgadzają. name: jeden dziennik na nazwę; pierwszy dziennik zostaje zachowany, a token z innym blokiem statystyk jest konfigurowany według niego. never: dziennik dla każdego tokena.',
+          'Czy żetony tego samego stwora mają wspólny dziennik. match: gdy nazwa i blok statystyk się zgadzają. name: jeden dziennik na nazwę; pierwszy dziennik zostaje zachowany, a żeton z innym blokiem statystyk jest konfigurowany według niego. never: dziennik dla każdego żetonu.',
         rollsTo: 'Czy rzuty są szeptane do MG, czy pokazywane wszystkim.',
         cardStyle: 'Pełne karty ataków albo jeden wiersz na atak.',
         critConfirm: 'Rzuca na potwierdzenie przy zagrożeniu krytycznym.',
         links: 'Dokąd prowadzą odnośniki z nazw czarów, atutów i umiejętności.',
         profile:
-          'Które pola karty postaci wypełniać dodatkowo: wbudowany szablon albo twój własny handout z szablonem.',
+          'Które pola karty postaci wypełniać dodatkowo: wbudowany szablon albo twoja własna notatka z szablonem.',
         showReadyMessage:
           'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
       },
@@ -414,11 +414,11 @@ export default {
         'Pathfinder Community (pf1-community): wypełnia pola importu bloku statystyk NPC. Otwórz zakładkę NPC dziennika i naciśnij „Parse”, aby obliczyć sumy. CreatureGen zaznacza „Manual Recalc after Parse”, ponieważ przeliczenie karty liczy punkty wytrzymałości od nowa według połowy kości i gubi sumę z bloku statystyk. Późniejsze naciśnięcie własnego przycisku „Recalc” karty działa tak samo.',
       ],
       custom:
-        'Aby zmienić szablon albo wypełniać inną kartę, utwórz własny: naciśnij Dostosuj szablon karty w menu albo wpisz !creaturegen template pf1-roll20 Moja karta. Powstaje handout o nazwie „{prefix}”, po której następuje jego nazwa. Każdy wiersz to pole stwora, znak równości i atrybut karty:',
+        'Aby zmienić szablon albo wypełniać inną kartę, utwórz własny: naciśnij Dostosuj szablon karty w menu albo wpisz !creaturegen template pf1-roll20 Moja karta. Powstaje notatka o nazwie „{prefix}”, po której następuje jego nazwa. Każdy wiersz to pole stwora, znak równości i atrybut karty:',
       rules:
         'Dodaj |max, aby zapisać maksimum atrybutu. Wartość w cudzysłowie jest zapisywana dosłownie. „extends” w pierwszym wierszu zaczyna od wbudowanego szablonu, a późniejszy wiersz dla tego samego atrybutu zastępuje wcześniejszy. „skip” pomija atrybut. skill:Stealth to premia jednej umiejętności; umiejętność, której stwór nie ma, pozostaje nietknięta. Wiersze zaczynające się od # to notatki.',
       check:
-        'Aby przetestować szablon przed importem, naciśnij Sprawdź szablon karty w menu albo wpisz !creaturegen check. Niczego nie zapisuje. Porównuje szablon z atrybutami postaci, których nie utworzył CreatureGen, i wskazuje nazwy, których żadna z nich nie ma, pola, które karta oblicza formułą, oraz wbudowany szablon, który pasuje lepiej. Najpierw zaznacz tokeny, aby zobaczyć każdą wartość, którą zapisałyby ich bloki statystyk, i co zmieniłaby aktualizacja.',
+        'Aby przetestować szablon przed importem, naciśnij Sprawdź szablon karty w menu albo wpisz !creaturegen check. Niczego nie zapisuje. Porównuje szablon z atrybutami postaci, których nie utworzył CreatureGen, i wskazuje nazwy, których żadna z nich nie ma, pola, które karta oblicza formułą, oraz wbudowany szablon, który pasuje lepiej. Najpierw zaznacz żetony, aby zobaczyć każdą wartość, którą zapisałyby ich bloki statystyk, i co zmieniłaby aktualizacja.',
       fields: 'Pola stwora:',
     },
     languages: {
@@ -433,7 +433,7 @@ export default {
       title: 'Aktualizacja z wersji 1.32',
       items: [
         'Dzienniki utworzone przez wersję 1.32 zachowują atrybuty CGen_, więc korzystające z nich makra nadal działają.',
-        'Zaznacz token z wersji 1.32 i wpisz !creaturegen --update, aby zastąpić jego stare zdolności nowymi. Zdolności dodane przez ciebie zostają zachowane.',
+        'Zaznacz żeton z wersji 1.32 i wpisz !creaturegen --update, aby zastąpić jego stare zdolności nowymi. Zdolności dodane przez ciebie zostają zachowane.',
         'Stare opcje nadal działają: -name, -player i -help. -set-design i -set-attack kierują teraz do ustawień.',
         'cgen_tmp.js i cgen_confirm.js nie są już potrzebne: potwierdzanie krytyków jest wbudowane.',
       ],
@@ -442,7 +442,7 @@ export default {
       title: 'Rozwiązywanie problemów',
       items: [
         'Nie znaleziono bloku statystyk: notatki MG muszą zaczynać się od wiersza z nazwą stwora i jego SW. Sprawdź, czy przy wklejaniu zachowały się podziały wierszy.',
-        'Na kartach brakuje sekcji: blok statystyk może używać nagłówka, którego CreatureGen nie zna. Zaznacz token i uruchom !creaturegen check, aby zobaczyć, co zostało odczytane.',
+        'Na kartach brakuje sekcji: blok statystyk może używać nagłówka, którego CreatureGen nie zna. Zaznacz żeton i uruchom !creaturegen check, aby zobaczyć, co zostało odczytane.',
         'Własne pola karty pozostają puste: wybierz szablon karty w ustawieniach, a potem zaktualizuj dziennik poleceniem !creaturegen --update. Uruchom !creaturegen check, aby porównać szablon z kartami w twojej grze.',
         'Sumy na karcie Pathfinder Community są błędne: naciśnij „Parse” w zakładce NPC przy zaznaczonym „Manual Recalc after Parse”.',
       ],
@@ -454,6 +454,6 @@ export default {
       fixes: 'Późniejsze poprawki: Dan Power (przedrostek CGen_, 2016) i Riley D. (2017).',
       ogl: 'Bloki statystyk Pathfinder to Open Game Content na licencji Open Game Licence; Pathfinder jest znakiem towarowym Paizo Inc.',
     },
-    footer: 'Przyciski znajdują się w handoucie „{deck}”.',
+    footer: 'Przyciski znajdują się w notatce „{deck}”.',
   },
 };

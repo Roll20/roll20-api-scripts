@@ -12,13 +12,13 @@ export default {
   },
   menu: {
     intro:
-      '把 Pathfinder 數據區塊貼到標記的 GM 筆記中，選取該標記，然後匯入。',
+      '把 Pathfinder 數據區塊貼到指示物的 GM 筆記中，選取該指示物，然後匯入。',
     version: '版本 {version}',
     settingsTitle: '設定與說明',
   },
   sections: {
     general: '一般',
-    token: '標記',
+    token: '指示物',
     cards: '擲骰與卡片',
   },
   settings: {
@@ -27,11 +27,11 @@ export default {
     acBar: '防禦等級條',
     hitPoints: '生命值',
     playersSeeHp: '玩家可見生命值',
-    showName: '顯示標記名稱',
-    resize: '依生物體型調整標記大小',
-    vision: '給予標記視野',
-    defaultToken: '設為預設標記',
-    shareJournals: '同名標記',
+    showName: '顯示指示物名稱',
+    resize: '依生物體型調整指示物大小',
+    vision: '給予指示物視野',
+    defaultToken: '設為預設指示物',
+    shareJournals: '同名指示物',
     rollsTo: '擲骰結果傳給',
     cardStyle: '攻擊卡片',
     critConfirm: '擲重擊確認',
@@ -46,12 +46,12 @@ export default {
     },
     hitPoints: {
       average: '平均值（依數據區塊）',
-      roll: '每個標記各自擲骰',
+      roll: '每個指示物各自擲骰',
     },
     shareJournals: {
       match: '數據區塊相同時共用',
       name: '每個名稱一個日誌',
-      never: '每個標記一個日誌',
+      never: '每個指示物一個日誌',
     },
     rollsTo: {
       gm: 'GM',
@@ -79,7 +79,7 @@ export default {
     settings: '設定',
     help: '指令',
     helpHandout: '說明講義',
-    importSelected: '匯入選取的標記',
+    importSelected: '匯入選取的指示物',
     copyTemplate: '自訂角色卡範本',
     check: '檢查角色卡範本',
     checkReport: '完整檢查報告',
@@ -111,21 +111,21 @@ export default {
     suggest:
       '{name} 範本（{key}）更符合本遊戲的角色卡：其 {share}% 的屬性都存在。',
     selectHint:
-      '選取含有數據區塊的標記，即可查看每個標記會寫入什麼。檢查不會寫入任何內容。',
+      '選取含有數據區塊的指示物，即可查看每個指示物會寫入什麼。檢查不會寫入任何內容。',
     values: '{count} 個數值',
     noValues: '已讀取數據區塊；只會寫入 CGen_ 屬性',
     empty: '{count} 個空白（數據區塊中沒有）',
     wouldMake: '匯入會建立日誌',
     wouldJoin: '匯入會將它連結到日誌「{name}」',
     wouldJoinDiffers: '匯入會將它連結到日誌「{name}」，但其數據區塊不同',
-    moreTokens: '另有 {count} 個標記：請見完整報告。',
+    moreTokens: '另有 {count} 個指示物：請見完整報告。',
     skipped: '{count} 個它沒有的技能保持不變',
     changes: '更新會變更 {count} 項',
     sections: {
       problems: '待檢查（{count}）',
       template: '範本',
       sheets: '本遊戲的角色卡',
-      tokens: '選取的標記（試執行）',
+      tokens: '選取的指示物（試執行）',
     },
     more: '以及另外 {count} 個',
     problems: '待檢查項目：{count}。未寫入任何內容。',
@@ -247,20 +247,20 @@ export default {
   },
   messages: {
     readyHint:
-      '把 Pathfinder 數據區塊貼到標記的 GM 筆記中，選取該標記，然後輸入 {command}。',
+      '把 Pathfinder 數據區塊貼到指示物的 GM 筆記中，選取該指示物，然後輸入 {command}。',
     legacyState: '已移除 CreatureGen 1.32 遺留的設定。卡片樣式現在是一項設定。',
     addedToTurnOrder: '已加入回合順序：{count}。',
     importSummary: '已建立或更新：{made}。失敗：{failed}。',
     importSummaryLinked: '已建立：{made}。已連結到現有日誌：{linked}。失敗：{failed}。',
     linked: '（已連結到現有日誌）',
     linkedDiffers:
-      '此標記的數據區塊與日誌的不同，因此未被使用。若要變更日誌，請編輯日誌 GM 筆記中的數據區塊，然後更新它。',
+      '此指示物的數據區塊與日誌的不同，因此未被使用。若要變更日誌，請編輯日誌 GM 筆記中的數據區塊，然後更新它。',
     updated: '（已更新）',
-    unnamedToken: '未命名標記',
+    unnamedToken: '未命名指示物',
     legacyDesign:
       '1.32 的卡片樣式已移除。請在設定中選擇完整或精簡攻擊卡片：{command}',
     debugGone: '1.32 的除錯記錄已移除。問題會寫入 Mod 主控台。',
-    handoutsRebuilt: '已重建說明講義與 Command Deck 講義。',
+    handoutsRebuilt: '已重建說明講義與 指令面板講義。',
     templateMade:
       '已從 {sheet} 範本建立講義「{name}」，並在設定中選用。取消註解並修改你需要的行：後面的行會取代前面的行。',
     templateNotes: [
@@ -286,7 +286,7 @@ export default {
     unknownCommandHint: '輸入 {command} 查看指令清單。',
     badSetting: '該設定或數值無效：{key} {value}',
     badSettingHint: '用 {command} 開啟設定。',
-    selectTokens: '請先選取一個或多個標記。',
+    selectTokens: '請先選取一個或多個指示物。',
     noStatblock: '在它的 GM 筆記中找不到數據區塊。',
     noStatblockHandout: '在它的筆記或 GM 筆記中找不到數據區塊。',
     noHandout: '沒有名為「{name}」的講義。',
@@ -294,39 +294,39 @@ export default {
     templateExists: '講義「{name}」已存在。請為你的範本取另一個名稱。',
     handoutName: '請在 --from-handout 後面提供講義名稱。',
     noPlayer: '沒有名為「{name}」的玩家。',
-    notLinked: '此標記未代表任何日誌。',
+    notLinked: '此指示物未代表任何日誌。',
     notCreatureGen: '此日誌不是由 CreatureGen 建立的。',
     noCharacter: '該日誌已不存在。',
     notYours: '你無法控制該生物。',
     noCreatureData: '此日誌沒有 CreatureGen 2 資料。',
-    noCreatureDataHint: '選取它的標記並輸入 {command} 以重建。',
+    noCreatureDataHint: '選取它的指示物並輸入 {command} 以重建。',
     unknownAction: '未知的生物動作：{action}',
     noSuchAttack: '此生物沒有該攻擊。',
     noFlavour: '此生物沒有描述。',
   },
   help: {
     import:
-      '匯入每個選取標記 GM 筆記中的數據區塊：建立日誌並設定標記。未選取任何標記時，顯示選單。',
-    name: '為新日誌指定此名稱（僅限一個標記）。',
+      '匯入每個選取指示物 GM 筆記中的數據區塊：建立日誌並設定指示物。未選取任何指示物時，顯示選單。',
+    name: '為新日誌指定此名稱（僅限一個指示物）。',
     player: '為此玩家建立生物：生物放入該玩家的日誌，並由其控制。',
-    fromHandout: '匯入講義中的數據區塊。選取的標記也會一併設定。',
+    fromHandout: '匯入講義中的數據區塊。選取的指示物也會一併設定。',
     update:
-      '依編輯後的數據區塊重建選取標記的日誌，保留每個日誌的名稱、連結以及你自己加的能力。',
+      '依編輯後的數據區塊重建選取指示物的日誌，保留每個日誌的名稱、連結以及你自己加的能力。',
     menu: '顯示選單。',
     config: '顯示設定，或變更其中一項。',
     template:
       '把內建角色卡範本（pf1-roll20 或 pf1-community）複製到可修改的講義中，並在設定中選用。',
     check:
-      '檢查角色卡範本而不寫入任何內容：與本遊戲的既有角色比較，並針對選取的標記列出其數據區塊會寫入的數值。完整報告會放在「CreatureGen - Check」講義中。',
-    deck: '重建說明講義與 Command Deck 講義。',
+      '檢查角色卡範本而不寫入任何內容：與本遊戲的既有角色比較，並針對選取的指示物列出其數據區塊會寫入的數值。完整報告會放在「CreatureGen - Check」講義中。',
+    deck: '重建說明講義與 指令面板講義。',
     help: '顯示此清單。',
     act: '生物能力所執行的指令。你不需要自己輸入。',
   },
   deck: {
     importTitle: '匯入',
-    importDesc: '選取 GM 筆記中含有數據區塊的標記。',
+    importDesc: '選取 GM 筆記中含有數據區塊的指示物。',
     updateTitle: '更新',
-    updateDesc: '選取其日誌數據區塊已被你編輯過的標記。',
+    updateDesc: '選取其日誌數據區塊已被你編輯過的指示物。',
     templatesTitle: '角色卡範本',
     templatesDesc: '複製內建範本以修改，或在不寫入任何內容的情況下檢查目前選用的範本。',
     menuTitle: '選單與設定',
@@ -334,19 +334,19 @@ export default {
     footer: '所有說明都在「{help}」講義中。',
   },
   handout: {
-    subtitle: '把 Pathfinder 數據區塊變成可戰鬥的標記 • v{version}',
+    subtitle: '把 Pathfinder 數據區塊變成可戰鬥的指示物 • v{version}',
     intro:
-      'CreatureGen 會讀取 Pathfinder（第一版）數據區塊，建立含有其屬性與能力的日誌，並設定它的標記：名稱、生命值、防禦等級、體型與視野。',
+      'CreatureGen 會讀取 Pathfinder（第一版）數據區塊，建立含有其屬性與能力的日誌，並設定它的指示物：名稱、生命值、防禦等級、體型與視野。',
     quickStart: {
       title: '快速入門',
       steps: [
         '從 Archives of Nethys、PDF 或 Hero Lab 複製數據區塊，從名稱那一行開始往下。',
-        '把標記放到地圖上，打開它的設定，將數據區塊貼到 GM 筆記中。',
-        '選取該標記並輸入 !creaturegen。',
-        '使用標記的能力：先攻、強韌、反射、意志、攻擊、技能、法術與特殊。',
+        '把指示物放到地圖上，打開它的設定，將數據區塊貼到 GM 筆記中。',
+        '選取該指示物並輸入 !creaturegen。',
+        '使用指示物的能力：先攻、強韌、反射、意志、攻擊、技能、法術與特殊。',
       ],
       shared:
-        '選取多個標記即可一次全部匯入。同一生物的標記共用一個日誌，並各自保留自己的生命值。更新共用的日誌會套用到它的所有標記。設定中的「同名標記」決定日誌如何共用。',
+        '選取多個指示物即可一次全部匯入。同一生物的指示物共用一個日誌，並各自保留自己的生命值。更新共用的日誌會套用到它的所有指示物。設定中的「同名指示物」決定日誌如何共用。',
     },
     statblocks: {
       title: '數據區塊',
@@ -368,7 +368,7 @@ export default {
       intro:
         '每個能力都是一條簡短的 Mod 指令，以 ID 指定日誌，因此重新命名日誌是安全的。Mod 會擲骰並繪製卡片。',
       items: [
-        '先攻：擲先攻，並把選取的標記加入回合順序。',
+        '先攻：擲先攻，並把選取的指示物加入回合順序。',
         '強韌、反射與意志：擲豁免，並在下方顯示任何條件加值。',
         '攻擊：列出每個攻擊選項。選擇其中一項會擲出其中的每次攻擊，包括傷害、重擊威脅、確認擲骰與重擊傷害。',
         '技能：列出技能與屬性檢定，並將專長連結到規則。',
@@ -387,14 +387,14 @@ export default {
         hpBar: '顯示生命值的條，或不使用。',
         acBar: '顯示防禦等級的條，或不使用。',
         hitPoints:
-          '使用數據區塊的生命值，或為每個標記擲骰，包括之後從日誌拖出的標記。',
+          '使用數據區塊的生命值，或為每個指示物擲骰，包括之後從日誌拖出的指示物。',
         playersSeeHp: '讓玩家看見生命值條。',
-        showName: '在標記下方顯示生物名稱。',
-        resize: '依生物的佔位或體型設定標記大小。',
-        vision: '給予標記視野，並依其感官加上黑暗視覺。微光視覺會把它的光線倍率設為 200%，在任何光線下都能看到兩倍遠。',
-        defaultToken: '將標記儲存為日誌的預設標記。',
+        showName: '在指示物下方顯示生物名稱。',
+        resize: '依生物的佔位或體型設定指示物大小。',
+        vision: '給予指示物視野，並依其感官加上黑暗視覺。微光視覺會把它的光線倍率設為 200%，在任何光線下都能看到兩倍遠。',
+        defaultToken: '將指示物儲存為日誌的預設指示物。',
         shareJournals:
-          '同一生物的標記是否共用一個日誌。match：名稱與數據區塊都相同時。name：每個名稱一個日誌；保留第一個日誌，數據區塊不同的標記會依它設定。never：每個標記一個日誌。',
+          '同一生物的指示物是否共用一個日誌。match：名稱與數據區塊都相同時。name：每個名稱一個日誌；保留第一個日誌，數據區塊不同的指示物會依它設定。never：每個指示物一個日誌。',
         rollsTo: '擲骰結果是密語給 GM 還是展示給所有人。',
         cardStyle: '完整的攻擊卡片，或每次攻擊一行。',
         critConfirm: '出現重擊威脅時擲確認骰。',
@@ -418,7 +418,7 @@ export default {
       rules:
         '加上 |max 可寫入屬性的最大值。加上引號的數值會原樣寫入。第一行的「extends」以內建範本為基礎，之後同一屬性的行會取代前面的行。「skip」會略過屬性。skill:Stealth 是單一技能的加值；生物沒有的技能則保持不變。以 # 開頭的行是註解。',
       check:
-        '要在匯入前測試範本，請在選單中按「檢查角色卡範本」，或輸入 !creaturegen check。它不會寫入任何內容。它會把範本與非 CreatureGen 建立之角色上的屬性比較，指出沒有任何角色擁有的名稱、角色卡以公式計算的欄位，以及更合適的內建範本。先選取標記，即可查看其數據區塊會寫入的每個數值，以及更新會變更什麼。',
+        '要在匯入前測試範本，請在選單中按「檢查角色卡範本」，或輸入 !creaturegen check。它不會寫入任何內容。它會把範本與非 CreatureGen 建立之角色上的屬性比較，指出沒有任何角色擁有的名稱、角色卡以公式計算的欄位，以及更合適的內建範本。先選取指示物，即可查看其數據區塊會寫入的每個數值，以及更新會變更什麼。',
       fields: '生物欄位：',
     },
     languages: {
@@ -433,7 +433,7 @@ export default {
       title: '從 1.32 升級',
       items: [
         '由 1.32 建立的日誌會保留 CGen_ 屬性，因此使用這些屬性的巨集仍可運作。',
-        '選取 1.32 的標記並輸入 !creaturegen --update，即可用新能力取代舊能力。你自己加入的能力會保留。',
+        '選取 1.32 的指示物並輸入 !creaturegen --update，即可用新能力取代舊能力。你自己加入的能力會保留。',
         '舊選項仍可使用：-name、-player 與 -help。-set-design 與 -set-attack 現在會導向設定。',
         '不再需要 cgen_tmp.js 與 cgen_confirm.js：重擊確認已內建。',
       ],
@@ -442,7 +442,7 @@ export default {
       title: '疑難排解',
       items: [
         '找不到數據區塊：GM 筆記必須以生物的名稱行與 CR 開頭。請確認貼上時保留了換行。',
-        '卡片上缺少某個段落：數據區塊可能使用了 CreatureGen 不認得的標題。選取標記並執行 !creaturegen check，查看讀取到的內容。',
+        '卡片上缺少某個段落：數據區塊可能使用了 CreatureGen 不認得的標題。選取指示物並執行 !creaturegen check，查看讀取到的內容。',
         '角色卡自己的欄位仍是空的：在設定中選擇角色卡範本，然後以 !creaturegen --update 更新日誌。執行 !creaturegen check 可將範本與你遊戲中的角色卡比較。',
         'Pathfinder Community 角色卡的總值錯誤：在勾選「Manual Recalc after Parse」的情況下，於 NPC 分頁按下「Parse」。',
       ],

@@ -5,7 +5,7 @@
  * Name: CreatureGen
  * Script: CreatureGen.js
  * Version: 2.1.0
- * Built: 2026-12-12T05:08:08.665Z
+ * Built: 2026-12-12T12:53:46.722Z
  * ------------------------------------------------
  * Copyright (C) 2015 Ken L. (CreatureGen 1.0 to 1.32), with contributions by
  * Andy W., Shu Zong C., Carlos R. L. Rodrigues and Dan Power.
@@ -26,7 +26,7 @@ const CreatureGenMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'CreatureGen';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T05:08:08.665Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T12:53:46.722Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -641,13 +641,13 @@ const CreatureGenMod = (() => {
     },
     menu: {
       intro:
-        'Plak ’n Pathfinder-statblok in ’n speelstuk se SL-notas, kies die speelstuk en voer dit dan in.',
+        'Plak ’n Pathfinder-statblok in ’n token se GM-notas, kies die token en voer dit dan in.',
       version: 'Weergawe {version}',
       settingsTitle: 'Instellings en hulp',
     },
     sections: {
       general: 'Algemeen',
-      token: 'Speelstukke',
+      token: 'Tokens',
       cards: 'Rolle en kaarte',
     },
     settings: {
@@ -656,11 +656,11 @@ const CreatureGenMod = (() => {
       acBar: 'Pantserklasbalk',
       hitPoints: 'Lewenspunte',
       playersSeeHp: 'Spelers sien lewenspunte',
-      showName: 'Wys speelstuk se naam',
-      resize: 'Pas speelstukke by die wese se grootte aan',
-      vision: 'Gee speelstukke sig',
-      defaultToken: 'Stel die verstekspeelstuk',
-      shareJournals: 'Speelstukke met dieselfde naam',
+      showName: 'Wys token se naam',
+      resize: 'Pas tokens by die wese se grootte aan',
+      vision: 'Gee tokens sig',
+      defaultToken: 'Stel die verstektoken',
+      shareJournals: 'Tokens met dieselfde naam',
       rollsTo: 'Rolle gaan na',
       cardStyle: 'Aanvalkaarte',
       critConfirm: 'Rol kritieke bevestigings',
@@ -675,15 +675,15 @@ const CreatureGenMod = (() => {
       },
       hitPoints: {
         average: 'Gemiddeld (soos geskryf)',
-        roll: 'Rol vir elke speelstuk',
+        roll: 'Rol vir elke token',
       },
       shareJournals: {
         match: 'Deel as die statblok ooreenstem',
         name: 'Een joernaal per naam',
-        never: '’n Joernaal vir elke speelstuk',
+        never: '’n Joernaal vir elke token',
       },
       rollsTo: {
-        gm: 'Die SL',
+        gm: 'Die GM',
         public: 'Almal',
       },
       cardStyle: {
@@ -708,7 +708,7 @@ const CreatureGenMod = (() => {
       settings: 'Instellings',
       help: 'Opdragte',
       helpHandout: 'Hulp-uitdeelstuk',
-      importSelected: 'Voer gekose speelstukke in',
+      importSelected: 'Voer gekose tokens in',
       copyTemplate: 'Pas ’n bladsjabloon aan',
       check: 'Kontroleer die bladsjabloon',
       checkReport: 'Volledige kontroleverslag',
@@ -741,21 +741,21 @@ const CreatureGenMod = (() => {
       suggest:
         'Die {name}-sjabloon ({key}) pas beter by hierdie spel se blaaie: {share}% van sy eienskappe is daar.',
       selectHint:
-        'Kies speelstukke met statblokke om te sien wat elkeen sou skryf. ’n Kontrole skryf niks nie.',
+        'Kies tokens met statblokke om te sien wat elkeen sou skryf. ’n Kontrole skryf niks nie.',
       values: '{count} waardes',
       noValues: 'statblok gelees; slegs die CGen_-eienskappe sou geskryf word',
       empty: '{count} leeg (nie in die statblok nie)',
       wouldMake: '’n invoer sou ’n joernaal maak',
       wouldJoin: '’n invoer sou dit aan die joernaal {name} koppel',
       wouldJoinDiffers: '’n invoer sou dit aan die joernaal {name} koppel, wie se statblok verskil',
-      moreTokens: 'En nog {count} speelstukke: sien die volledige verslag.',
+      moreTokens: 'En nog {count} tokens: sien die volledige verslag.',
       skipped: '{count} vaardighede wat dit nie het nie, ongemoeid gelaat',
       changes: '’n bywerking sou {count} verander',
       sections: {
         problems: 'Om na te kyk ({count})',
         template: 'Sjabloon',
         sheets: 'Die spel se blaaie',
-        tokens: 'Gekose speelstukke (proeflopie)',
+        tokens: 'Gekose tokens (proeflopie)',
       },
       more: 'en nog {count}',
       problems: 'Dinge om na te kyk: {count}. Niks is geskryf nie.',
@@ -877,7 +877,7 @@ const CreatureGenMod = (() => {
     },
     messages: {
       readyHint:
-        'Plak ’n Pathfinder-statblok in ’n speelstuk se SL-notas, kies die speelstuk en tik {command}.',
+        'Plak ’n Pathfinder-statblok in ’n token se GM-notas, kies die token en tik {command}.',
       legacyState:
         'Instellings wat CreatureGen 1.32 gelaat het, is verwyder. Kaartontwerpe is nou ’n instelling.',
       addedToTurnOrder: 'By die beurtvolgorde gevoeg: {count}.',
@@ -886,13 +886,13 @@ const CreatureGenMod = (() => {
         'Gemaak: {made}. Aan ’n bestaande joernaal gekoppel: {linked}. Misluk: {failed}.',
       linked: '(aan die bestaande joernaal gekoppel)',
       linkedDiffers:
-        'Hierdie speelstuk se statblok verskil van die joernaal s’n, dus is dit nie gebruik nie. Om die joernaal te verander, redigeer die statblok in sy SL-notas en werk dit by.',
+        'Hierdie token se statblok verskil van die joernaal s’n, dus is dit nie gebruik nie. Om die joernaal te verander, redigeer die statblok in sy GM-notas en werk dit by.',
       updated: '(bygewerk)',
-      unnamedToken: 'Naamlose speelstuk',
+      unnamedToken: 'Naamlose token',
       legacyDesign:
         'Kaartontwerpe van 1.32 is weg. Kies volledige of kompakte aanvalkaarte in die instellings: {command}',
       debugGone: 'Die ontfoutlog van 1.32 is weg. Probleme word na die Mod-konsole geskryf.',
-      handoutsRebuilt: 'Die Hulp- en Command Deck-uitdeelstukke is herbou.',
+      handoutsRebuilt: 'Die Hulp- en Opdragpaneel-uitdeelstukke is herbou.',
       templateMade:
         'Die uitdeelstuk “{name}” is van die {sheet}-sjabloon gemaak en in die instellings gekies. Haal die kommentaar af van die reëls wat jy wil hê en verander hulle: latere reëls vervang vroeëres.',
       templateNotes: [
@@ -913,54 +913,54 @@ const CreatureGenMod = (() => {
         'Pathfinder Community-blad: maak elke nuwe joernaal oop, gaan na sy NPC-oortjie en druk “Parse” om die blad uit die statblokvelde in te vul. Laat “Manual Recalc after Parse” gemerk: die blad se herberekening werk lewenspunte weer teen halwe dobbelstene uit en verloor die statblok se totaal.',
     },
     errors: {
-      gmOnly: 'Slegs die SL kan hierdie opdrag gebruik.',
+      gmOnly: 'Slegs die GM kan hierdie opdrag gebruik.',
       unknownCommand: 'Onbekende opdrag: {command}',
       unknownCommandHint: 'Tik {command} vir ’n lys opdragte.',
       badSetting: 'Daardie instelling of waarde is nie geldig nie: {key} {value}',
       badSettingHint: 'Maak die instellings oop met {command}.',
-      selectTokens: 'Kies eers een of meer speelstukke.',
-      noStatblock: 'Geen statblok is in sy SL-notas gevind nie.',
-      noStatblockHandout: 'Geen statblok is in sy notas of SL-notas gevind nie.',
+      selectTokens: 'Kies eers een of meer tokens.',
+      noStatblock: 'Geen statblok is in sy GM-notas gevind nie.',
+      noStatblockHandout: 'Geen statblok is in sy notas of GM-notas gevind nie.',
       noHandout: 'Geen uitdeelstuk heet “{name}” nie.',
       noTemplate:
         'Daar is geen ingeboude bladsjabloon genaamd “{name}” nie. Kies een van: {sheets}',
       templateExists: 'Die uitdeelstuk “{name}” bestaan reeds. Gee jou sjabloon ’n ander naam.',
       handoutName: 'Gee die uitdeelstuk se naam ná --from-handout.',
       noPlayer: 'Geen speler heet “{name}” nie.',
-      notLinked: 'Die speelstuk verteenwoordig nie ’n joernaal nie.',
+      notLinked: 'Die token verteenwoordig nie ’n joernaal nie.',
       notCreatureGen: 'Die joernaal is nie deur CreatureGen gemaak nie.',
       noCharacter: 'Daardie joernaal bestaan nie meer nie.',
       notYours: 'Jy beheer nie daardie wese nie.',
       noCreatureData: 'Hierdie joernaal het geen CreatureGen 2-data nie.',
-      noCreatureDataHint: 'Kies sy speelstuk en tik {command} om dit te herbou.',
+      noCreatureDataHint: 'Kies sy token en tik {command} om dit te herbou.',
       unknownAction: 'Onbekende wese-aksie: {action}',
       noSuchAttack: 'Daardie aanval is nie op hierdie wese nie.',
       noFlavour: 'Hierdie wese het geen beskrywing nie.',
     },
     help: {
       import:
-        'Voer die statblok in elke gekose speelstuk se SL-notas in: maak ’n joernaal en stel die speelstuk op. As niks gekies is nie, wys dit die kieslys.',
-      name: 'Gee die nuwe joernaal hierdie naam (slegs een speelstuk).',
+        'Voer die statblok in elke gekose token se GM-notas in: maak ’n joernaal en stel die token op. As niks gekies is nie, wys dit die kieslys.',
+      name: 'Gee die nuwe joernaal hierdie naam (slegs een token).',
       player: 'Maak die wese vir hierdie speler: dit gaan in hulle joernaal en hulle beheer dit.',
       fromHandout:
-        'Voer die statblok in ’n uitdeelstuk in. ’n Gekose speelstuk word ook daarvoor opgestel.',
+        'Voer die statblok in ’n uitdeelstuk in. ’n Gekose token word ook daarvoor opgestel.',
       update:
-        'Herbou die gekose speelstukke se joernale uit hulle geredigeerde statblokke en behou elke joernaal se naam, skakels en jou eie vermoëns.',
+        'Herbou die gekose tokens se joernale uit hulle geredigeerde statblokke en behou elke joernaal se naam, skakels en jou eie vermoëns.',
       menu: 'Wys die kieslys.',
       config: 'Wys die instellings, of verander een.',
       template:
         'Kopieer ’n ingeboude bladsjabloon (pf1-roll20 of pf1-community) na ’n uitdeelstuk wat jy kan verander, en kies dit in die instellings.',
       check:
-        'Kontroleer die bladsjabloon sonder om iets te skryf: teen die spel se eie karakters en, vir gekose speelstukke, die waardes wat hulle statblokke sou skryf. Die volledige verslag gaan in die uitdeelstuk “CreatureGen - Check”.',
-      deck: 'Herbou die Hulp- en Command Deck-uitdeelstukke.',
+        'Kontroleer die bladsjabloon sonder om iets te skryf: teen die spel se eie karakters en, vir gekose tokens, die waardes wat hulle statblokke sou skryf. Die volledige verslag gaan in die uitdeelstuk “CreatureGen - Check”.',
+      deck: 'Herbou die Hulp- en Opdragpaneel-uitdeelstukke.',
       help: 'Wys hierdie lys.',
       act: 'Wat ’n wese se vermoëns uitvoer. Jy hoef dit nie te tik nie.',
     },
     deck: {
       importTitle: 'Invoer',
-      importDesc: 'Kies speelstukke met ’n statblok in hulle SL-notas.',
+      importDesc: 'Kies tokens met ’n statblok in hulle GM-notas.',
       updateTitle: 'Bywerk',
-      updateDesc: 'Kies speelstukke wie se joernale se statblokke jy geredigeer het.',
+      updateDesc: 'Kies tokens wie se joernale se statblokke jy geredigeer het.',
       templatesTitle: 'Bladsjablone',
       templatesDesc:
         'Kopieer ’n ingeboude sjabloon om dit te verander, of kontroleer die gekose een sonder om iets te skryf.',
@@ -969,19 +969,19 @@ const CreatureGenMod = (() => {
       footer: 'Alles word in die uitdeelstuk “{help}” verduidelik.',
     },
     handout: {
-      subtitle: 'Pathfinder-statblokke na gevegsgereed speelstukke • v{version}',
+      subtitle: 'Pathfinder-statblokke na gevegsgereed tokens • v{version}',
       intro:
-        'CreatureGen lees ’n Pathfinder-statblok (eerste uitgawe), maak ’n joernaal met sy eienskappe en vermoëns, en stel sy speelstuk op: naam, lewenspunte, Pantserklas, grootte en sig.',
+        'CreatureGen lees ’n Pathfinder-statblok (eerste uitgawe), maak ’n joernaal met sy eienskappe en vermoëns, en stel sy token op: naam, lewenspunte, Pantserklas, grootte en sig.',
       quickStart: {
         title: 'Vinnige begin',
         steps: [
           'Kopieer ’n statblok uit die Archives of Nethys, ’n PDF of Hero Lab, van die naamreël af.',
-          'Sit ’n speelstuk op die kaart, maak sy instellings oop en plak die statblok in sy SL-notas.',
-          'Kies die speelstuk en tik !creaturegen.',
-          'Gebruik die speelstuk se vermoëns: Inis, Taai, Refl, Wil, Aanvalle, Vaardighede, Spreuke en Spesiaal.',
+          'Sit ’n token op die kaart, maak sy instellings oop en plak die statblok in sy GM-notas.',
+          'Kies die token en tik !creaturegen.',
+          'Gebruik die token se vermoëns: Inis, Taai, Refl, Wil, Aanvalle, Vaardighede, Spreuke en Spesiaal.',
         ],
         shared:
-          'Kies verskeie speelstukke om hulle almal tegelyk in te voer. Speelstukke vir dieselfde wese deel een joernaal, en elkeen behou sy eie lewenspunte. Wanneer jy ’n gedeelde joernaal bywerk, verander dit vir al sy speelstukke. Die instelling Speelstukke met dieselfde naam bepaal hoe joernale gedeel word.',
+          'Kies verskeie tokens om hulle almal tegelyk in te voer. Tokens vir dieselfde wese deel een joernaal, en elkeen behou sy eie lewenspunte. Wanneer jy ’n gedeelde joernaal bywerk, verander dit vir al sy tokens. Die instelling Tokens met dieselfde naam bepaal hoe joernale gedeel word.',
       },
       statblocks: {
         title: 'Statblokke',
@@ -989,8 +989,8 @@ const CreatureGenMod = (() => {
           'Die statblok moet met die naamreël en sy CR begin, byvoorbeeld “Troll CR 5”. Teks bo die naamreël word as die wese se beskrywing behou.',
           'Archives of Nethys-, d20pfsrd-, Paizo-PDF- en Hero Lab-uitlegte word gelees, in hoof- of kleinletters (DEFENSE of Defense).',
           'Reëls wat deur ’n PDF of Hero Lab afgebreek is, word weer saamgevoeg.',
-          'SL-notas kan gewone teks, ryk teks of as kode geformateer wees.',
-          '’n Statblok kan ook uit ’n uitdeelstuk kom: !creaturegen --from-handout gevolg deur sy naam lees die uitdeelstuk se notas, of anders sy SL-notas.',
+          'GM-notas kan gewone teks, ryk teks of as kode geformateer wees.',
+          '’n Statblok kan ook uit ’n uitdeelstuk kom: !creaturegen --from-handout gevolg deur sy naam lees die uitdeelstuk se notas, of anders sy GM-notas.',
         ],
       },
       commands: {
@@ -1003,7 +1003,7 @@ const CreatureGenMod = (() => {
         intro:
           'Elke vermoë is ’n kort Mod-opdrag wat die joernaal by sy ID noem, dus is dit veilig om die joernaal te hernoem. Die Mod rol die dobbelstene en teken die kaart.',
         items: [
-          'Inis rol inisiatief en voeg die gekose speelstukke by die beurtvolgorde.',
+          'Inis rol inisiatief en voeg die gekose tokens by die beurtvolgorde.',
           'Taai, Refl en Wil rol reddingsrolle, met enige voorwaardelike bonusse hieronder gewys.',
           'Aanvalle lys elke aanvalsopsie. As jy een kies, word elke aanval daarin gerol, met skade, kritieke dreigemente, bevestigingsrolle en kritieke skade.',
           'Vaardighede lys die vaardighede en vermoëtoetse, en skakel die talente na die reëls.',
@@ -1022,23 +1022,23 @@ const CreatureGenMod = (() => {
           hpBar: 'Die balk wat lewenspunte wys, of geen.',
           acBar: 'Die balk wat Pantserklas wys, of geen.',
           hitPoints:
-            'Gebruik die statblok se lewenspunte, of rol hulle vir elke speelstuk, ook speelstukke wat later uit die joernaal gesleep word.',
+            'Gebruik die statblok se lewenspunte, of rol hulle vir elke token, ook tokens wat later uit die joernaal gesleep word.',
           playersSeeHp: 'Laat spelers die lewenspuntebalk sien.',
-          showName: 'Wys die wese se naam onder sy speelstuk.',
-          resize: 'Bepaal die speelstuk se grootte uit die wese se ruimte of grootte.',
+          showName: 'Wys die wese se naam onder sy token.',
+          resize: 'Bepaal die token se grootte uit die wese se ruimte of grootte.',
           vision:
-            'Gee die speelstuk sig, met donkersig uit sy sintuie. Skemersig stel sy ligvermenigvuldiger op 200%, sodat dit by enige lig twee keer so ver sien.',
-          defaultToken: 'Stoor die speelstuk as die joernaal se verstekspeelstuk.',
+            'Gee die token sig, met donkersig uit sy sintuie. Skemersig stel sy ligvermenigvuldiger op 200%, sodat dit by enige lig twee keer so ver sien.',
+          defaultToken: 'Stoor die token as die joernaal se verstektoken.',
           shareJournals:
-            'Of speelstukke vir dieselfde wese een joernaal deel. match: as die naam en die statblok ooreenstem. name: een joernaal per naam; die eerste joernaal word behou, en ’n speelstuk met ’n ander statblok word daarvolgens opgestel. never: ’n joernaal vir elke speelstuk.',
-          rollsTo: 'Of rolle na die SL gefluister of aan almal gewys word.',
+            'Of tokens vir dieselfde wese een joernaal deel. match: as die naam en die statblok ooreenstem. name: een joernaal per naam; die eerste joernaal word behou, en ’n token met ’n ander statblok word daarvolgens opgestel. never: ’n joernaal vir elke token.',
+          rollsTo: 'Of rolle na die GM gefluister of aan almal gewys word.',
           cardStyle: 'Volledige aanvalkaarte, of een reël per aanval.',
           critConfirm: 'Rol ’n bevestiging op ’n kritieke dreigement.',
           links: 'Waarheen spreuk-, talent- en vaardigheidsname skakel.',
           profile:
             'Watter karakterblad se eie velde ook ingevul word: ’n ingeboude sjabloon, of jou eie sjabloon-uitdeelstuk.',
           showReadyMessage:
-            'Fluister die SL ’n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandbox begin.',
+            'Fluister die GM ’n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandbox begin.',
         },
       },
       profiles: {
@@ -1054,7 +1054,7 @@ const CreatureGenMod = (() => {
         rules:
           'Voeg |max by om ’n eienskap se maksimum te skryf. ’n Waarde tussen aanhalingstekens word geskryf soos dit is. “extends” op die eerste reël begin by ’n ingeboude sjabloon, en ’n latere reël vir dieselfde eienskap vervang ’n vroeëre een. “skip” laat ’n eienskap weg. skill:Stealth is een vaardigheid se bonus; ’n vaardigheid wat die wese nie het nie, word met rus gelaat. Reëls wat met # begin, is notas.',
         check:
-          'Om ’n sjabloon voor invoer te toets, druk Kontroleer die bladsjabloon in die kieslys, of tik !creaturegen check. Dit skryf niks nie. Dit vergelyk die sjabloon met die eienskappe op karakters wat CreatureGen nie gemaak het nie, en wys name uit wat nie een van hulle het nie, velde wat die blad met ’n formule uitwerk, en ’n ingeboude sjabloon wat beter pas. Kies eers speelstukke om elke waarde te sien wat hulle statblokke sou skryf, en wat ’n bywerking sou verander.',
+          'Om ’n sjabloon voor invoer te toets, druk Kontroleer die bladsjabloon in die kieslys, of tik !creaturegen check. Dit skryf niks nie. Dit vergelyk die sjabloon met die eienskappe op karakters wat CreatureGen nie gemaak het nie, en wys name uit wat nie een van hulle het nie, velde wat die blad met ’n formule uitwerk, en ’n ingeboude sjabloon wat beter pas. Kies eers tokens om elke waarde te sien wat hulle statblokke sou skryf, en wat ’n bywerking sou verander.',
         fields: 'Wese-velde:',
       },
       languages: {
@@ -1069,7 +1069,7 @@ const CreatureGenMod = (() => {
         title: 'Opgradering van 1.32',
         items: [
           'Joernale wat deur 1.32 gemaak is, behou hulle CGen_-eienskappe, dus werk makro’s wat hulle gebruik steeds.',
-          'Kies ’n 1.32-speelstuk en tik !creaturegen --update om sy ou vermoëns met die nuwes te vervang. Vermoëns wat jy self bygevoeg het, word behou.',
+          'Kies ’n 1.32-token en tik !creaturegen --update om sy ou vermoëns met die nuwes te vervang. Vermoëns wat jy self bygevoeg het, word behou.',
           'Die ou opsies werk steeds: -name, -player en -help. -set-design en -set-attack wys nou na die instellings.',
           'cgen_tmp.js en cgen_confirm.js is nie meer nodig nie: kritieke bevestiging is ingebou.',
         ],
@@ -1077,8 +1077,8 @@ const CreatureGenMod = (() => {
       troubleshooting: {
         title: 'Probleemoplossing',
         items: [
-          'Geen statblok is gevind nie: die SL-notas moet met die wese se naamreël en CR begin. Kontroleer dat die geplakte teks sy reëlbreuke behou het.',
-          '’n Afdeling ontbreek op die kaarte: die statblok gebruik dalk ’n opskrif wat CreatureGen nie ken nie. Kies die speelstuk en voer !creaturegen check uit om te sien wat gelees is.',
+          'Geen statblok is gevind nie: die GM-notas moet met die wese se naamreël en CR begin. Kontroleer dat die geplakte teks sy reëlbreuke behou het.',
+          '’n Afdeling ontbreek op die kaarte: die statblok gebruik dalk ’n opskrif wat CreatureGen nie ken nie. Kies die token en voer !creaturegen check uit om te sien wat gelees is.',
           'Die blad se eie velde bly leeg: kies ’n bladsjabloon in die instellings en werk dan die joernaal by met !creaturegen --update. Voer !creaturegen check uit om die sjabloon met jou spel se blaaie te vergelyk.',
           'Die Pathfinder Community-blad se totale is verkeerd: druk “Parse” op die NPC-oortjie met “Manual Recalc after Parse” gemerk.',
         ],
@@ -1360,7 +1360,7 @@ const CreatureGenMod = (() => {
         'Els dissenys de targeta de la 1.32 ja no hi són. Tria targetes d’atac completes o compactes a la configuració: {command}',
       debugGone:
         'El registre de depuració de la 1.32 ja no hi és. Els problemes s’escriuen a la consola de Mod.',
-      handoutsRebuilt: 'S’han refet els documents d’ajuda i de Command Deck.',
+      handoutsRebuilt: 'S’han refet els documents d’ajuda i del Tauler d’ordres.',
       templateMade:
         'S’ha creat el document «{name}» a partir de la plantilla {sheet} i s’ha triat a la configuració. Descomenta i canvia les línies que vulguis: les línies posteriors substitueixen les anteriors.',
       templateNotes: [
@@ -1421,7 +1421,7 @@ const CreatureGenMod = (() => {
         'Copia una plantilla de full integrada (pf1-roll20 o pf1-community) a un document que pots canviar, i la tria a la configuració.',
       check:
         'Comprova la plantilla de full sense escriure res: amb els personatges de la mateixa partida i, per a les fitxes seleccionades, amb els valors que escriurien els seus blocs. L’informe complet va al document «CreatureGen - Check».',
-      deck: 'Refà els documents d’ajuda i de Command Deck.',
+      deck: 'Refà els documents d’ajuda i del Tauler d’ordres.',
       help: 'Mostra aquesta llista.',
       act: 'El que executen les aptituds d’una criatura. No cal escriure-ho.',
     },
@@ -1575,13 +1575,13 @@ const CreatureGenMod = (() => {
       hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
     },
     menu: {
-      intro: '把 Pathfinder 數據區塊貼到標記的 GM 筆記中，選取該標記，然後匯入。',
+      intro: '把 Pathfinder 數據區塊貼到指示物的 GM 筆記中，選取該指示物，然後匯入。',
       version: '版本 {version}',
       settingsTitle: '設定與說明',
     },
     sections: {
       general: '一般',
-      token: '標記',
+      token: '指示物',
       cards: '擲骰與卡片',
     },
     settings: {
@@ -1590,11 +1590,11 @@ const CreatureGenMod = (() => {
       acBar: '防禦等級條',
       hitPoints: '生命值',
       playersSeeHp: '玩家可見生命值',
-      showName: '顯示標記名稱',
-      resize: '依生物體型調整標記大小',
-      vision: '給予標記視野',
-      defaultToken: '設為預設標記',
-      shareJournals: '同名標記',
+      showName: '顯示指示物名稱',
+      resize: '依生物體型調整指示物大小',
+      vision: '給予指示物視野',
+      defaultToken: '設為預設指示物',
+      shareJournals: '同名指示物',
       rollsTo: '擲骰結果傳給',
       cardStyle: '攻擊卡片',
       critConfirm: '擲重擊確認',
@@ -1609,12 +1609,12 @@ const CreatureGenMod = (() => {
       },
       hitPoints: {
         average: '平均值（依數據區塊）',
-        roll: '每個標記各自擲骰',
+        roll: '每個指示物各自擲骰',
       },
       shareJournals: {
         match: '數據區塊相同時共用',
         name: '每個名稱一個日誌',
-        never: '每個標記一個日誌',
+        never: '每個指示物一個日誌',
       },
       rollsTo: {
         gm: 'GM',
@@ -1642,7 +1642,7 @@ const CreatureGenMod = (() => {
       settings: '設定',
       help: '指令',
       helpHandout: '說明講義',
-      importSelected: '匯入選取的標記',
+      importSelected: '匯入選取的指示物',
       copyTemplate: '自訂角色卡範本',
       check: '檢查角色卡範本',
       checkReport: '完整檢查報告',
@@ -1670,21 +1670,21 @@ const CreatureGenMod = (() => {
         '有 {count} 個屬性不在任何這些角色上：{names}。有些屬性要等角色卡欄位第一次使用時才會建立，但仍請檢查是否有錯字或使用了其他角色卡的名稱。',
       formulas: '這些屬性含有角色卡公式，寫入的數值會取代公式：{names}。',
       suggest: '{name} 範本（{key}）更符合本遊戲的角色卡：其 {share}% 的屬性都存在。',
-      selectHint: '選取含有數據區塊的標記，即可查看每個標記會寫入什麼。檢查不會寫入任何內容。',
+      selectHint: '選取含有數據區塊的指示物，即可查看每個指示物會寫入什麼。檢查不會寫入任何內容。',
       values: '{count} 個數值',
       noValues: '已讀取數據區塊；只會寫入 CGen_ 屬性',
       empty: '{count} 個空白（數據區塊中沒有）',
       wouldMake: '匯入會建立日誌',
       wouldJoin: '匯入會將它連結到日誌「{name}」',
       wouldJoinDiffers: '匯入會將它連結到日誌「{name}」，但其數據區塊不同',
-      moreTokens: '另有 {count} 個標記：請見完整報告。',
+      moreTokens: '另有 {count} 個指示物：請見完整報告。',
       skipped: '{count} 個它沒有的技能保持不變',
       changes: '更新會變更 {count} 項',
       sections: {
         problems: '待檢查（{count}）',
         template: '範本',
         sheets: '本遊戲的角色卡',
-        tokens: '選取的標記（試執行）',
+        tokens: '選取的指示物（試執行）',
       },
       more: '以及另外 {count} 個',
       problems: '待檢查項目：{count}。未寫入任何內容。',
@@ -1805,19 +1805,19 @@ const CreatureGenMod = (() => {
       languages: '語言',
     },
     messages: {
-      readyHint: '把 Pathfinder 數據區塊貼到標記的 GM 筆記中，選取該標記，然後輸入 {command}。',
+      readyHint: '把 Pathfinder 數據區塊貼到指示物的 GM 筆記中，選取該指示物，然後輸入 {command}。',
       legacyState: '已移除 CreatureGen 1.32 遺留的設定。卡片樣式現在是一項設定。',
       addedToTurnOrder: '已加入回合順序：{count}。',
       importSummary: '已建立或更新：{made}。失敗：{failed}。',
       importSummaryLinked: '已建立：{made}。已連結到現有日誌：{linked}。失敗：{failed}。',
       linked: '（已連結到現有日誌）',
       linkedDiffers:
-        '此標記的數據區塊與日誌的不同，因此未被使用。若要變更日誌，請編輯日誌 GM 筆記中的數據區塊，然後更新它。',
+        '此指示物的數據區塊與日誌的不同，因此未被使用。若要變更日誌，請編輯日誌 GM 筆記中的數據區塊，然後更新它。',
       updated: '（已更新）',
-      unnamedToken: '未命名標記',
+      unnamedToken: '未命名指示物',
       legacyDesign: '1.32 的卡片樣式已移除。請在設定中選擇完整或精簡攻擊卡片：{command}',
       debugGone: '1.32 的除錯記錄已移除。問題會寫入 Mod 主控台。',
-      handoutsRebuilt: '已重建說明講義與 Command Deck 講義。',
+      handoutsRebuilt: '已重建說明講義與 指令面板講義。',
       templateMade:
         '已從 {sheet} 範本建立講義「{name}」，並在設定中選用。取消註解並修改你需要的行：後面的行會取代前面的行。',
       templateNotes: [
@@ -1842,7 +1842,7 @@ const CreatureGenMod = (() => {
       unknownCommandHint: '輸入 {command} 查看指令清單。',
       badSetting: '該設定或數值無效：{key} {value}',
       badSettingHint: '用 {command} 開啟設定。',
-      selectTokens: '請先選取一個或多個標記。',
+      selectTokens: '請先選取一個或多個指示物。',
       noStatblock: '在它的 GM 筆記中找不到數據區塊。',
       noStatblockHandout: '在它的筆記或 GM 筆記中找不到數據區塊。',
       noHandout: '沒有名為「{name}」的講義。',
@@ -1850,38 +1850,39 @@ const CreatureGenMod = (() => {
       templateExists: '講義「{name}」已存在。請為你的範本取另一個名稱。',
       handoutName: '請在 --from-handout 後面提供講義名稱。',
       noPlayer: '沒有名為「{name}」的玩家。',
-      notLinked: '此標記未代表任何日誌。',
+      notLinked: '此指示物未代表任何日誌。',
       notCreatureGen: '此日誌不是由 CreatureGen 建立的。',
       noCharacter: '該日誌已不存在。',
       notYours: '你無法控制該生物。',
       noCreatureData: '此日誌沒有 CreatureGen 2 資料。',
-      noCreatureDataHint: '選取它的標記並輸入 {command} 以重建。',
+      noCreatureDataHint: '選取它的指示物並輸入 {command} 以重建。',
       unknownAction: '未知的生物動作：{action}',
       noSuchAttack: '此生物沒有該攻擊。',
       noFlavour: '此生物沒有描述。',
     },
     help: {
       import:
-        '匯入每個選取標記 GM 筆記中的數據區塊：建立日誌並設定標記。未選取任何標記時，顯示選單。',
-      name: '為新日誌指定此名稱（僅限一個標記）。',
+        '匯入每個選取指示物 GM 筆記中的數據區塊：建立日誌並設定指示物。未選取任何指示物時，顯示選單。',
+      name: '為新日誌指定此名稱（僅限一個指示物）。',
       player: '為此玩家建立生物：生物放入該玩家的日誌，並由其控制。',
-      fromHandout: '匯入講義中的數據區塊。選取的標記也會一併設定。',
-      update: '依編輯後的數據區塊重建選取標記的日誌，保留每個日誌的名稱、連結以及你自己加的能力。',
+      fromHandout: '匯入講義中的數據區塊。選取的指示物也會一併設定。',
+      update:
+        '依編輯後的數據區塊重建選取指示物的日誌，保留每個日誌的名稱、連結以及你自己加的能力。',
       menu: '顯示選單。',
       config: '顯示設定，或變更其中一項。',
       template:
         '把內建角色卡範本（pf1-roll20 或 pf1-community）複製到可修改的講義中，並在設定中選用。',
       check:
-        '檢查角色卡範本而不寫入任何內容：與本遊戲的既有角色比較，並針對選取的標記列出其數據區塊會寫入的數值。完整報告會放在「CreatureGen - Check」講義中。',
-      deck: '重建說明講義與 Command Deck 講義。',
+        '檢查角色卡範本而不寫入任何內容：與本遊戲的既有角色比較，並針對選取的指示物列出其數據區塊會寫入的數值。完整報告會放在「CreatureGen - Check」講義中。',
+      deck: '重建說明講義與 指令面板講義。',
       help: '顯示此清單。',
       act: '生物能力所執行的指令。你不需要自己輸入。',
     },
     deck: {
       importTitle: '匯入',
-      importDesc: '選取 GM 筆記中含有數據區塊的標記。',
+      importDesc: '選取 GM 筆記中含有數據區塊的指示物。',
       updateTitle: '更新',
-      updateDesc: '選取其日誌數據區塊已被你編輯過的標記。',
+      updateDesc: '選取其日誌數據區塊已被你編輯過的指示物。',
       templatesTitle: '角色卡範本',
       templatesDesc: '複製內建範本以修改，或在不寫入任何內容的情況下檢查目前選用的範本。',
       menuTitle: '選單與設定',
@@ -1889,19 +1890,19 @@ const CreatureGenMod = (() => {
       footer: '所有說明都在「{help}」講義中。',
     },
     handout: {
-      subtitle: '把 Pathfinder 數據區塊變成可戰鬥的標記 • v{version}',
+      subtitle: '把 Pathfinder 數據區塊變成可戰鬥的指示物 • v{version}',
       intro:
-        'CreatureGen 會讀取 Pathfinder（第一版）數據區塊，建立含有其屬性與能力的日誌，並設定它的標記：名稱、生命值、防禦等級、體型與視野。',
+        'CreatureGen 會讀取 Pathfinder（第一版）數據區塊，建立含有其屬性與能力的日誌，並設定它的指示物：名稱、生命值、防禦等級、體型與視野。',
       quickStart: {
         title: '快速入門',
         steps: [
           '從 Archives of Nethys、PDF 或 Hero Lab 複製數據區塊，從名稱那一行開始往下。',
-          '把標記放到地圖上，打開它的設定，將數據區塊貼到 GM 筆記中。',
-          '選取該標記並輸入 !creaturegen。',
-          '使用標記的能力：先攻、強韌、反射、意志、攻擊、技能、法術與特殊。',
+          '把指示物放到地圖上，打開它的設定，將數據區塊貼到 GM 筆記中。',
+          '選取該指示物並輸入 !creaturegen。',
+          '使用指示物的能力：先攻、強韌、反射、意志、攻擊、技能、法術與特殊。',
         ],
         shared:
-          '選取多個標記即可一次全部匯入。同一生物的標記共用一個日誌，並各自保留自己的生命值。更新共用的日誌會套用到它的所有標記。設定中的「同名標記」決定日誌如何共用。',
+          '選取多個指示物即可一次全部匯入。同一生物的指示物共用一個日誌，並各自保留自己的生命值。更新共用的日誌會套用到它的所有指示物。設定中的「同名指示物」決定日誌如何共用。',
       },
       statblocks: {
         title: '數據區塊',
@@ -1923,7 +1924,7 @@ const CreatureGenMod = (() => {
         intro:
           '每個能力都是一條簡短的 Mod 指令，以 ID 指定日誌，因此重新命名日誌是安全的。Mod 會擲骰並繪製卡片。',
         items: [
-          '先攻：擲先攻，並把選取的標記加入回合順序。',
+          '先攻：擲先攻，並把選取的指示物加入回合順序。',
           '強韌、反射與意志：擲豁免，並在下方顯示任何條件加值。',
           '攻擊：列出每個攻擊選項。選擇其中一項會擲出其中的每次攻擊，包括傷害、重擊威脅、確認擲骰與重擊傷害。',
           '技能：列出技能與屬性檢定，並將專長連結到規則。',
@@ -1941,15 +1942,15 @@ const CreatureGenMod = (() => {
           language: '卡片、能力名稱與講義所用的語言。',
           hpBar: '顯示生命值的條，或不使用。',
           acBar: '顯示防禦等級的條，或不使用。',
-          hitPoints: '使用數據區塊的生命值，或為每個標記擲骰，包括之後從日誌拖出的標記。',
+          hitPoints: '使用數據區塊的生命值，或為每個指示物擲骰，包括之後從日誌拖出的指示物。',
           playersSeeHp: '讓玩家看見生命值條。',
-          showName: '在標記下方顯示生物名稱。',
-          resize: '依生物的佔位或體型設定標記大小。',
+          showName: '在指示物下方顯示生物名稱。',
+          resize: '依生物的佔位或體型設定指示物大小。',
           vision:
-            '給予標記視野，並依其感官加上黑暗視覺。微光視覺會把它的光線倍率設為 200%，在任何光線下都能看到兩倍遠。',
-          defaultToken: '將標記儲存為日誌的預設標記。',
+            '給予指示物視野，並依其感官加上黑暗視覺。微光視覺會把它的光線倍率設為 200%，在任何光線下都能看到兩倍遠。',
+          defaultToken: '將指示物儲存為日誌的預設指示物。',
           shareJournals:
-            '同一生物的標記是否共用一個日誌。match：名稱與數據區塊都相同時。name：每個名稱一個日誌；保留第一個日誌，數據區塊不同的標記會依它設定。never：每個標記一個日誌。',
+            '同一生物的指示物是否共用一個日誌。match：名稱與數據區塊都相同時。name：每個名稱一個日誌；保留第一個日誌，數據區塊不同的指示物會依它設定。never：每個指示物一個日誌。',
           rollsTo: '擲骰結果是密語給 GM 還是展示給所有人。',
           cardStyle: '完整的攻擊卡片，或每次攻擊一行。',
           critConfirm: '出現重擊威脅時擲確認骰。',
@@ -1972,7 +1973,7 @@ const CreatureGenMod = (() => {
         rules:
           '加上 |max 可寫入屬性的最大值。加上引號的數值會原樣寫入。第一行的「extends」以內建範本為基礎，之後同一屬性的行會取代前面的行。「skip」會略過屬性。skill:Stealth 是單一技能的加值；生物沒有的技能則保持不變。以 # 開頭的行是註解。',
         check:
-          '要在匯入前測試範本，請在選單中按「檢查角色卡範本」，或輸入 !creaturegen check。它不會寫入任何內容。它會把範本與非 CreatureGen 建立之角色上的屬性比較，指出沒有任何角色擁有的名稱、角色卡以公式計算的欄位，以及更合適的內建範本。先選取標記，即可查看其數據區塊會寫入的每個數值，以及更新會變更什麼。',
+          '要在匯入前測試範本，請在選單中按「檢查角色卡範本」，或輸入 !creaturegen check。它不會寫入任何內容。它會把範本與非 CreatureGen 建立之角色上的屬性比較，指出沒有任何角色擁有的名稱、角色卡以公式計算的欄位，以及更合適的內建範本。先選取指示物，即可查看其數據區塊會寫入的每個數值，以及更新會變更什麼。',
         fields: '生物欄位：',
       },
       languages: {
@@ -1987,7 +1988,7 @@ const CreatureGenMod = (() => {
         title: '從 1.32 升級',
         items: [
           '由 1.32 建立的日誌會保留 CGen_ 屬性，因此使用這些屬性的巨集仍可運作。',
-          '選取 1.32 的標記並輸入 !creaturegen --update，即可用新能力取代舊能力。你自己加入的能力會保留。',
+          '選取 1.32 的指示物並輸入 !creaturegen --update，即可用新能力取代舊能力。你自己加入的能力會保留。',
           '舊選項仍可使用：-name、-player 與 -help。-set-design 與 -set-attack 現在會導向設定。',
           '不再需要 cgen_tmp.js 與 cgen_confirm.js：重擊確認已內建。',
         ],
@@ -1996,7 +1997,7 @@ const CreatureGenMod = (() => {
         title: '疑難排解',
         items: [
           '找不到數據區塊：GM 筆記必須以生物的名稱行與 CR 開頭。請確認貼上時保留了換行。',
-          '卡片上缺少某個段落：數據區塊可能使用了 CreatureGen 不認得的標題。選取標記並執行 !creaturegen check，查看讀取到的內容。',
+          '卡片上缺少某個段落：數據區塊可能使用了 CreatureGen 不認得的標題。選取指示物並執行 !creaturegen check，查看讀取到的內容。',
           '角色卡自己的欄位仍是空的：在設定中選擇角色卡範本，然後以 !creaturegen --update 更新日誌。執行 !creaturegen check 可將範本與你遊戲中的角色卡比較。',
           'Pathfinder Community 角色卡的總值錯誤：在勾選「Manual Recalc after Parse」的情況下，於 NPC 分頁按下「Parse」。',
         ],
@@ -2275,7 +2276,7 @@ const CreatureGenMod = (() => {
       legacyDesign:
         'Vzhledy karet z verze 1.32 jsou pryč. Zvolte úplné nebo kompaktní karty útoků v nastavení: {command}',
       debugGone: 'Ladicí záznam z verze 1.32 je pryč. Problémy se zapisují do konzole Modů.',
-      handoutsRebuilt: 'Podklady s nápovědou a Command Deck byly znovu vytvořeny.',
+      handoutsRebuilt: 'Podklady s nápovědou a panelem příkazů byly znovu vytvořeny.',
       templateMade:
         'Podklad „{name}“ byl vytvořen ze šablony {sheet} a zvolen v nastavení. Odkomentujte a upravte řádky, které chcete: pozdější řádky nahrazují dřívější.',
       templateNotes: [
@@ -2334,7 +2335,7 @@ const CreatureGenMod = (() => {
         'Zkopíruje vestavěnou šablonu listu postavy (pf1-roll20 nebo pf1-community) do podkladu, který můžete upravit, a zvolí ji v nastavení.',
       check:
         'Zkontroluje šablonu listu postavy, aniž by cokoli zapsal: porovná ji s vlastními postavami hry a u vybraných žetonů ukáže hodnoty, které by jejich statbloky zapsaly. Úplná zpráva se uloží do podkladu „CreatureGen - Check“.',
-      deck: 'Znovu vytvoří podklady s nápovědou a Command Deck.',
+      deck: 'Znovu vytvoří podklady s nápovědou a panelem příkazů.',
       help: 'Zobrazí tento seznam.',
       act: 'Co spouštějí schopnosti tvora. Nemusíte to psát.',
     },
@@ -2740,7 +2741,7 @@ const CreatureGenMod = (() => {
       legacyDesign:
         'Kortdesign fra 1.32 er væk. Vælg fulde eller kompakte angrebskort i indstillingerne: {command}',
       debugGone: 'Fejlsøgningsloggen fra 1.32 er væk. Problemer skrives i Mod-konsollen.',
-      handoutsRebuilt: 'Hjælp- og Command Deck-handoutsene blev genopbygget.',
+      handoutsRebuilt: 'Hjælp- og Kommandopanel-handoutsene blev genopbygget.',
       templateMade:
         'Lavede handoutet »{name}« ud fra skabelonen {sheet} og valgte det i indstillingerne. Fjern kommentartegnet fra de linjer, du vil ændre, og ret dem: senere linjer erstatter tidligere.',
       templateNotes: [
@@ -2799,7 +2800,7 @@ const CreatureGenMod = (() => {
         'Kopierer en indbygget arkskabelon (pf1-roll20 eller pf1-community) til et handout, du kan ændre, og vælger den i indstillingerne.',
       check:
         'Tjekker arkskabelonen uden at skrive noget: mod spillets egne karakterer og, for valgte tokens, de værdier, deres statblokke ville skrive. Den fulde rapport kommer i handoutet »CreatureGen - Check«.',
-      deck: 'Genopbygger Hjælp- og Command Deck-handoutsene.',
+      deck: 'Genopbygger Hjælp- og Kommandopanel-handoutsene.',
       help: 'Viser denne liste.',
       act: 'Kommandoen, som et væsens evner kører. Du behøver ikke skrive den.',
     },
@@ -3885,7 +3886,8 @@ const CreatureGenMod = (() => {
       hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
     },
     menu: {
-      intro: 'Liitä Pathfinder-statblokki tokenin GM-muistiinpanoihin, valitse token ja tuo se.',
+      intro:
+        'Liitä Pathfinder-statblokki tokenin pelinjohtajan muistiinpanoihin, valitse token ja tuo se.',
       version: 'Versio {version}',
       settingsTitle: 'Asetukset ja ohje',
     },
@@ -4120,7 +4122,7 @@ const CreatureGenMod = (() => {
     },
     messages: {
       readyHint:
-        'Liitä Pathfinder-statblokki tokenin GM-muistiinpanoihin, valitse token ja kirjoita {command}.',
+        'Liitä Pathfinder-statblokki tokenin pelinjohtajan muistiinpanoihin, valitse token ja kirjoita {command}.',
       legacyState:
         'CreatureGen 1.32:n jättämät asetukset poistettiin. Korttien ulkoasu on nyt asetus.',
       addedToTurnOrder: 'Lisätty vuorojärjestykseen: {count}.',
@@ -4129,13 +4131,13 @@ const CreatureGenMod = (() => {
         'Tehty: {made}. Liitetty olemassa olevaan hahmoon: {linked}. Epäonnistui: {failed}.',
       linked: '(liitetty olemassa olevaan hahmoon)',
       linkedDiffers:
-        'Tämän tokenin statblokki eroaa hahmon statblokista, joten sitä ei käytetty. Jos haluat muuttaa hahmoa, muokkaa statblokkia sen GM-muistiinpanoissa ja päivitä se.',
+        'Tämän tokenin statblokki eroaa hahmon statblokista, joten sitä ei käytetty. Jos haluat muuttaa hahmoa, muokkaa statblokkia sen pelinjohtajan muistiinpanoissa ja päivitä se.',
       updated: '(päivitetty)',
       unnamedToken: 'Nimetön token',
       legacyDesign:
         'Version 1.32 korttiulkoasut on poistettu. Valitse täydet tai tiiviit hyökkäyskortit asetuksista: {command}',
       debugGone: 'Version 1.32 vianetsintäloki on poistettu. Ongelmat kirjoitetaan Mod-konsoliin.',
-      handoutsRebuilt: 'Ohje- ja Command Deck -monisteet rakennettiin uudelleen.',
+      handoutsRebuilt: 'Ohje- ja Komentopaneeli-monisteet rakennettiin uudelleen.',
       templateMade:
         'Tehtiin moniste ”{name}” pohjasta {sheet} ja valittiin se asetuksissa. Poista kommenttimerkki haluamiltasi riveiltä ja muokkaa niitä: myöhemmät rivit korvaavat aiemmat.',
       templateNotes: [
@@ -4162,8 +4164,9 @@ const CreatureGenMod = (() => {
       badSetting: 'Asetus tai arvo ei kelpaa: {key} {value}',
       badSettingHint: 'Avaa asetukset komennolla {command}.',
       selectTokens: 'Valitse ensin yksi tai useampi token.',
-      noStatblock: 'Sen GM-muistiinpanoista ei löytynyt statblokkia.',
-      noStatblockHandout: 'Sen muistiinpanoista tai GM-muistiinpanoista ei löytynyt statblokkia.',
+      noStatblock: 'Sen pelinjohtajan muistiinpanoista ei löytynyt statblokkia.',
+      noStatblockHandout:
+        'Sen muistiinpanoista tai pelinjohtajan muistiinpanoista ei löytynyt statblokkia.',
       noHandout: 'Monistetta nimeltä ”{name}” ei ole.',
       noTemplate:
         'Sisäänrakennettua lomakepohjaa nimeltä ”{name}” ei ole. Valitse jokin näistä: {sheets}',
@@ -4182,7 +4185,7 @@ const CreatureGenMod = (() => {
     },
     help: {
       import:
-        'Tuo jokaisen valitun tokenin GM-muistiinpanoissa olevan statblokin: tekee hahmon ja asettaa tokenin. Jos mitään ei ole valittu, näyttää valikon.',
+        'Tuo jokaisen valitun tokenin pelinjohtajan muistiinpanoissa olevan statblokin: tekee hahmon ja asettaa tokenin. Jos mitään ei ole valittu, näyttää valikon.',
       name: 'Antaa uudelle hahmolle tämän nimen (vain yksi token).',
       player:
         'Tekee olennon tälle pelaajalle: se menee pelaajan journaliin ja pelaaja hallitsee sitä.',
@@ -4195,13 +4198,13 @@ const CreatureGenMod = (() => {
         'Kopioi sisäänrakennetun lomakepohjan (pf1-roll20 tai pf1-community) muokattavaksi monisteeksi ja valitsee sen asetuksissa.',
       check:
         'Tarkistaa lomakepohjan kirjoittamatta mitään: pelin omia hahmoja vasten ja valittujen tokenien osalta niitä arvoja vasten, jotka niiden statblokit kirjoittaisivat. Täysi raportti menee monisteeseen ”CreatureGen - Check”.',
-      deck: 'Rakentaa Ohje- ja Command Deck -monisteet uudelleen.',
+      deck: 'Rakentaa Ohje- ja Komentopaneeli-monisteet uudelleen.',
       help: 'Näyttää tämän luettelon.',
       act: 'Mitä olennon kyvyt ajavat. Sitä ei tarvitse kirjoittaa itse.',
     },
     deck: {
       importTitle: 'Tuonti',
-      importDesc: 'Valitse tokenit, joiden GM-muistiinpanoissa on statblokki.',
+      importDesc: 'Valitse tokenit, joiden pelinjohtajan muistiinpanoissa on statblokki.',
       updateTitle: 'Päivitys',
       updateDesc: 'Valitse tokenit, joiden hahmojen statblokkeja olet muokannut.',
       templatesTitle: 'Lomakepohjat',
@@ -4219,7 +4222,7 @@ const CreatureGenMod = (() => {
         title: 'Pika-aloitus',
         steps: [
           'Kopioi statblokki Archives of Nethysistä, PDF:stä tai Hero Labista nimiriviltä alaspäin.',
-          'Laita token kartalle, avaa sen asetukset ja liitä statblokki sen GM-muistiinpanoihin.',
+          'Laita token kartalle, avaa sen asetukset ja liitä statblokki sen pelinjohtajan muistiinpanoihin.',
           'Valitse token ja kirjoita !creaturegen.',
           'Käytä tokenin kykyjä: Aloite, Sit, Ref, Tahto, Hyökkäykset, Taidot, Loitsut ja Erikoiskyvyt.',
         ],
@@ -4232,8 +4235,8 @@ const CreatureGenMod = (() => {
           'Statblokin täytyy alkaa nimirivillä ja sen CR:llä, esimerkiksi ”Troll CR 5”. Nimirivin yläpuolella oleva teksti säilytetään olennon kuvauksena.',
           'Archives of Nethysin, d20pfsrd:n, Paizon PDF-tiedostojen ja Hero Labin asettelut luetaan, isoilla tai pienillä kirjaimilla (DEFENSE tai Defense).',
           'PDF:n tai Hero Labin katkaisemat rivit yhdistetään takaisin.',
-          'GM-muistiinpanot voivat olla pelkkää tekstiä, muotoiltua tekstiä tai koodiksi muotoiltuja.',
-          'Statblokki voi tulla myös monisteesta: !creaturegen --from-handout ja sen perässä monisteen nimi lukee monisteen muistiinpanot tai muuten sen GM-muistiinpanot.',
+          'Pelinjohtajan muistiinpanot voivat olla pelkkää tekstiä, muotoiltua tekstiä tai koodiksi muotoiltuja.',
+          'Statblokki voi tulla myös monisteesta: !creaturegen --from-handout ja sen perässä monisteen nimi lukee monisteen muistiinpanot tai muuten sen pelinjohtajan muistiinpanot.',
         ],
       },
       commands: {
@@ -4320,7 +4323,7 @@ const CreatureGenMod = (() => {
       troubleshooting: {
         title: 'Vianmääritys',
         items: [
-          'Statblokkia ei löytynyt: GM-muistiinpanojen täytyy alkaa olennon nimirivillä ja CR:llä. Tarkista, että liitetty teksti säilytti rivinvaihtonsa.',
+          'Statblokkia ei löytynyt: pelinjohtajan muistiinpanojen täytyy alkaa olennon nimirivillä ja CR:llä. Tarkista, että liitetty teksti säilytti rivinvaihtonsa.',
           'Korteista puuttuu osio: statblokki saattaa käyttää otsikkoa, jota CreatureGen ei tunne. Valitse token ja suorita !creaturegen check nähdäksesi, mitä luettiin.',
           'Lomakkeen omat kentät jäävät tyhjiksi: valitse lomakepohja asetuksista ja päivitä sitten hahmo komennolla !creaturegen --update. Suorita !creaturegen check verrataksesi pohjaa pelisi lomakkeisiin.',
           'Pathfinder Community -lomakkeen summat ovat väärin: paina ”Parse” NPC-välilehdellä niin, että ”Manual Recalc after Parse” on valittuna.',
@@ -4406,7 +4409,7 @@ const CreatureGenMod = (() => {
       },
       profile: {
         none: 'Aucun (attributs CGen_ seulement)',
-        custom: '{name} (aide de jeu)',
+        custom: '{name} (document)',
       },
     },
     buttons: {
@@ -4422,7 +4425,7 @@ const CreatureGenMod = (() => {
       check: 'Vérifier le modèle de fiche',
       checkReport: 'Rapport de vérification complet',
       importNamed: 'Importer avec un nom',
-      importHandout: 'Importer depuis une aide de jeu',
+      importHandout: 'Importer depuis un document',
       update: 'Mettre à jour les personnages sélectionnés',
       showPlayers: 'Montrer aux joueurs',
       hideReady: 'Masquer au chargement',
@@ -4433,7 +4436,7 @@ const CreatureGenMod = (() => {
         'Aucun modèle de fiche n’est choisi : seuls les attributs CGen_ sont écrits. Ils fonctionnent avec n’importe quelle fiche.',
       template: 'Modèle : {name} ({count} attributs).',
       missing:
-        'L’aide de jeu du modèle « {name} » est introuvable : les imports n’écrivent que les attributs CGen_. Choisissez un autre modèle ou recréez l’aide de jeu.',
+        'Le document du modèle « {name} » est introuvable : les imports n’écrivent que les attributs CGen_. Choisissez un autre modèle ou recréez le document.',
       sheets: 'Comparé à {count} personnages que CreatureGen n’a pas créés.',
       found: 'Ces personnages utilisent la fiche {names}.',
       wrongSheet:
@@ -4470,7 +4473,7 @@ const CreatureGenMod = (() => {
       problems: 'Points à examiner : {count}. Rien n’a été écrit.',
       clean: 'Aucun problème trouvé. Rien n’a été écrit.',
       footer:
-        'Créé par !creaturegen check. C’est une simulation : rien n’a été modifié sur les personnages. Relancez-la pour actualiser cette aide de jeu.',
+        'Créé par !creaturegen check. C’est une simulation : rien n’a été modifié sur les personnages. Relancez-la pour actualiser ce document.',
       was: 'était {value}',
       columns: {
         attribute: 'Attribut',
@@ -4489,7 +4492,7 @@ const CreatureGenMod = (() => {
     },
     prompts: {
       name: 'Nom de la créature',
-      handout: 'Nom de l’aide de jeu',
+      handout: 'Nom du document',
       template: 'Fiche de départ',
       templateName: 'Nom de votre modèle',
       templateDefault: 'Ma fiche',
@@ -4602,9 +4605,9 @@ const CreatureGenMod = (() => {
         'Les styles de carte de la 1.32 ont disparu. Choisissez des cartes d’attaque complètes ou compactes dans les paramètres : {command}',
       debugGone:
         'Le journal de débogage de la 1.32 a disparu. Les problèmes sont écrits dans la console des Mods.',
-      handoutsRebuilt: 'Les aides de jeu Aide et Command Deck ont été recréées.',
+      handoutsRebuilt: 'Les documents Aide et Panneau de commandes ont été recréés.',
       templateMade:
-        'Aide de jeu « {name} » créée à partir du modèle {sheet} et choisie dans les paramètres. Décommentez et modifiez les lignes voulues : les lignes suivantes remplacent les précédentes.',
+        'Document « {name} » créé à partir du modèle {sheet} et choisi dans les paramètres. Décommentez et modifiez les lignes voulues : les lignes suivantes remplacent les précédentes.',
       templateNotes: [
         'Ce modèle part d’un modèle intégré (la ligne extends ci-dessous).',
         'Pour changer la destination d’une valeur, copiez sa ligne sous la ligne extends sans le #, et changez l’attribut.',
@@ -4617,7 +4620,7 @@ const CreatureGenMod = (() => {
       noName: 'Aucun nom de créature trouvé.',
       missing: 'Introuvable dans le profil : {field}.',
       profileMissing:
-        'L’aide de jeu du modèle de fiche « {name} » est introuvable : seuls les attributs CGen_ ont été écrits.',
+        'Le document du modèle de fiche « {name} » est introuvable : seuls les attributs CGen_ ont été écrits.',
       profileLines: 'Lignes non comprises dans le modèle de fiche « {name} » : {lines}',
       pressParse:
         'Fiche Pathfinder Community : ouvrez chaque nouveau personnage, allez dans son onglet NPC et appuyez sur « Parse » pour remplir la fiche à partir des champs du profil. Laissez « Manual Recalc after Parse » coché : le recalcul de la fiche refait les points de vie à la moitié des dés et perd le total du profil.',
@@ -4631,11 +4634,11 @@ const CreatureGenMod = (() => {
       selectTokens: 'Sélectionnez d’abord un ou plusieurs jetons.',
       noStatblock: 'Aucun profil trouvé dans ses notes du MJ.',
       noStatblockHandout: 'Aucun profil trouvé dans ses notes ou ses notes du MJ.',
-      noHandout: 'Aucune aide de jeu ne s’appelle « {name} ».',
+      noHandout: 'Aucun document ne s’appelle « {name} ».',
       noTemplate:
         'Il n’existe aucun modèle de fiche intégré appelé « {name} ». Choisissez parmi : {sheets}',
-      templateExists: 'L’aide de jeu « {name} » existe déjà. Donnez un autre nom à votre modèle.',
-      handoutName: 'Indiquez le nom de l’aide de jeu après --from-handout.',
+      templateExists: 'Le document « {name} » existe déjà. Donnez un autre nom à votre modèle.',
+      handoutName: 'Indiquez le nom du document après --from-handout.',
       noPlayer: 'Aucun joueur ne s’appelle « {name} ».',
       notLinked: 'Le jeton ne représente aucun personnage.',
       notCreatureGen: 'Ce personnage n’a pas été créé par CreatureGen.',
@@ -4653,16 +4656,16 @@ const CreatureGenMod = (() => {
       name: 'Donne ce nom au nouveau personnage (un seul jeton).',
       player: 'Crée la créature pour ce joueur : elle va dans son journal et il la contrôle.',
       fromHandout:
-        'Importe le profil d’une aide de jeu. Un jeton sélectionné est aussi configuré pour elle.',
+        'Importe le profil d’un document. Un jeton sélectionné est aussi configuré pour lui.',
       update:
         'Reconstruit les personnages des jetons sélectionnés à partir de leurs profils modifiés, en conservant le nom, les liens et vos propres capacités de chaque personnage.',
       menu: 'Affiche le menu.',
       config: 'Affiche les paramètres ou en modifie un.',
       template:
-        'Copie un modèle de fiche intégré (pf1-roll20 ou pf1-community) dans une aide de jeu modifiable et le choisit dans les paramètres.',
+        'Copie un modèle de fiche intégré (pf1-roll20 ou pf1-community) dans un document modifiable et le choisit dans les paramètres.',
       check:
-        'Vérifie le modèle de fiche sans rien écrire : par rapport aux personnages de la partie et, pour les jetons sélectionnés, aux valeurs que leurs profils écriraient. Le rapport complet va dans l’aide de jeu « CreatureGen - Check ».',
-      deck: 'Recrée les aides de jeu Aide et Command Deck.',
+        'Vérifie le modèle de fiche sans rien écrire : par rapport aux personnages de la partie et, pour les jetons sélectionnés, aux valeurs que leurs profils écriraient. Le rapport complet va dans le document « CreatureGen - Check ».',
+      deck: 'Recrée les documents Aide et Panneau de commandes.',
       help: 'Affiche cette liste.',
       act: 'Ce que lancent les capacités d’une créature. Inutile de la saisir.',
     },
@@ -4676,7 +4679,7 @@ const CreatureGenMod = (() => {
         'Copiez un modèle intégré pour le modifier, ou vérifiez celui choisi sans rien écrire.',
       menuTitle: 'Menu et paramètres',
       menuDesc: 'Le menu, les paramètres et la liste des commandes.',
-      footer: 'Tout est expliqué dans l’aide de jeu « {help} ».',
+      footer: 'Tout est expliqué dans le document « {help} ».',
     },
     handout: {
       subtitle: 'Des profils Pathfinder aux jetons prêts au combat • v{version}',
@@ -4700,7 +4703,7 @@ const CreatureGenMod = (() => {
           'Les mises en page des Archives of Nethys, de d20pfsrd, des PDF de Paizo et de Hero Lab sont lues, en majuscules comme en minuscules (DEFENSE ou Defense).',
           'Les lignes coupées par un PDF ou par Hero Lab sont recollées.',
           'Les notes du MJ peuvent être en texte brut, en texte enrichi ou mises en forme comme du code.',
-          'Un profil peut aussi venir d’une aide de jeu : !creaturegen --from-handout suivi de son nom lit les notes de l’aide de jeu, ou à défaut ses notes du MJ.',
+          'Un profil peut aussi venir d’un document : !creaturegen --from-handout suivi de son nom lit les notes du document, ou à défaut ses notes du MJ.',
         ],
       },
       commands: {
@@ -4728,7 +4731,7 @@ const CreatureGenMod = (() => {
         default: 'Par défaut',
         does: 'Effet',
         rows: {
-          language: 'Langue des cartes, des noms de capacités et des aides de jeu.',
+          language: 'Langue des cartes, des noms de capacités et des documents.',
           hpBar: 'La barre qui affiche les points de vie, ou aucune.',
           acBar: 'La barre qui affiche la classe d’armure, ou aucune.',
           hitPoints:
@@ -4746,7 +4749,7 @@ const CreatureGenMod = (() => {
           critConfirm: 'Lance une confirmation en cas de critique possible.',
           links: 'Vers où pointent les noms de sorts, de dons et de compétences.',
           profile:
-            'Les champs de quelle fiche de personnage remplir en plus : un modèle intégré ou votre propre aide de jeu de modèle.',
+            'Les champs de quelle fiche de personnage remplir en plus : un modèle intégré ou votre propre document de modèle.',
           showReadyMessage:
             "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
         },
@@ -4760,7 +4763,7 @@ const CreatureGenMod = (() => {
           'Pathfinder Community (pf1-community) : remplit les champs d’import de profil du PNJ. Ouvrez l’onglet NPC du personnage et appuyez sur « Parse » pour calculer les totaux. CreatureGen coche « Manual Recalc after Parse », car le recalcul de la fiche refait les points de vie à la moitié des dés et perd le total du profil. Appuyer plus tard sur le bouton « Recalc » de la fiche elle-même a le même effet.',
         ],
         custom:
-          'Pour modifier un modèle ou remplir une autre fiche, créez le vôtre : appuyez sur Personnaliser un modèle de fiche dans le menu, ou tapez !creaturegen template pf1-roll20 Ma fiche. Cela crée une aide de jeu appelée « {prefix} » suivi de son nom. Chaque ligne contient un champ de créature, un signe égal et l’attribut de la fiche :',
+          'Pour modifier un modèle ou remplir une autre fiche, créez le vôtre : appuyez sur Personnaliser un modèle de fiche dans le menu, ou tapez !creaturegen template pf1-roll20 Ma fiche. Cela crée un document appelé « {prefix} » suivi de son nom. Chaque ligne contient un champ de créature, un signe égal et l’attribut de la fiche :',
         rules:
           'Ajoutez |max pour écrire le maximum d’un attribut. Une valeur entre guillemets est écrite telle quelle. « extends » sur la première ligne part d’un modèle intégré, et une ligne ultérieure pour le même attribut remplace la précédente. « skip » omet un attribut. skill:Stealth est le bonus d’une compétence ; une compétence que la créature ne possède pas est laissée telle quelle. Les lignes commençant par # sont des remarques.',
         check:
@@ -4800,7 +4803,7 @@ const CreatureGenMod = (() => {
         fixes: 'Corrections ultérieures par Dan Power (le préfixe CGen_, 2016) et Riley D. (2017).',
         ogl: 'Les profils Pathfinder sont du contenu ludique libre (Open Game Content) sous l’Open Game Licence ; Pathfinder est une marque de Paizo Inc.',
       },
-      footer: 'Les boutons se trouvent dans l’aide de jeu « {deck} ».',
+      footer: 'Les boutons se trouvent dans le document « {deck} ».',
     },
   };
 
@@ -5286,13 +5289,13 @@ const CreatureGenMod = (() => {
     },
     menu: {
       intro:
-        'Επικολλήστε ένα statblock του Pathfinder στις σημειώσεις GM ενός token, επιλέξτε το token και μετά εισαγάγετέ το.',
+        'Επικολλήστε ένα statblock του Pathfinder στις σημειώσεις GM ενός πιονιού, επιλέξτε το πιόνι και μετά εισαγάγετέ το.',
       version: 'Έκδοση {version}',
       settingsTitle: 'Ρυθμίσεις και βοήθεια',
     },
     sections: {
       general: 'Γενικά',
-      token: 'Tokens',
+      token: 'Πιόνια',
       cards: 'Ρίψεις και κάρτες',
     },
     settings: {
@@ -5301,11 +5304,11 @@ const CreatureGenMod = (() => {
       acBar: 'Μπάρα κλάσης θωράκισης',
       hitPoints: 'Πόντοι ζωής',
       playersSeeHp: 'Οι παίκτες βλέπουν τους ΠΖ',
-      showName: 'Εμφάνιση ονόματος token',
-      resize: 'Μέγεθος token κατά το πλάσμα',
-      vision: 'Όραση στα tokens',
-      defaultToken: 'Ορισμός προεπιλεγμένου token',
-      shareJournals: 'Tokens με ίδιο όνομα',
+      showName: 'Εμφάνιση ονόματος πιονιού',
+      resize: 'Μέγεθος πιονιών κατά το πλάσμα',
+      vision: 'Όραση στα πιόνια',
+      defaultToken: 'Ορισμός προεπιλεγμένου πιονιού',
+      shareJournals: 'Πιόνια με ίδιο όνομα',
       rollsTo: 'Οι ρίψεις πηγαίνουν σε',
       cardStyle: 'Κάρτες επίθεσης',
       critConfirm: 'Ρίψεις επιβεβαίωσης κρίσιμου',
@@ -5320,12 +5323,12 @@ const CreatureGenMod = (() => {
       },
       hitPoints: {
         average: 'Μέσος όρος (όπως γράφεται)',
-        roll: 'Ρίψη για κάθε token',
+        roll: 'Ρίψη για κάθε πιόνι',
       },
       shareJournals: {
         match: 'Κοινό όταν ταιριάζει το statblock',
         name: 'Ένα journal ανά όνομα',
-        never: 'Ένα journal για κάθε token',
+        never: 'Ένα journal για κάθε πιόνι',
       },
       rollsTo: {
         gm: 'Τον GM',
@@ -5342,7 +5345,7 @@ const CreatureGenMod = (() => {
       },
       profile: {
         none: 'Κανένα (μόνο χαρακτηριστικά CGen_)',
-        custom: '{name} (handout)',
+        custom: '{name} (φυλλάδιο)',
       },
     },
     buttons: {
@@ -5352,13 +5355,13 @@ const CreatureGenMod = (() => {
       back: 'Πίσω',
       settings: 'Ρυθμίσεις',
       help: 'Εντολές',
-      helpHandout: 'Handout βοήθειας',
-      importSelected: 'Εισαγωγή επιλεγμένων tokens',
+      helpHandout: 'Φυλλάδιο βοήθειας',
+      importSelected: 'Εισαγωγή επιλεγμένων πιονιών',
       copyTemplate: 'Προσαρμογή προτύπου φύλλου',
       check: 'Έλεγχος προτύπου φύλλου',
       checkReport: 'Πλήρης αναφορά ελέγχου',
       importNamed: 'Εισαγωγή με όνομα',
-      importHandout: 'Εισαγωγή από handout',
+      importHandout: 'Εισαγωγή από φυλλάδιο',
       update: 'Ενημέρωση επιλεγμένων journal',
       showPlayers: 'Εμφάνιση στους παίκτες',
       hideReady: 'Απόκρυψη κατά τη φόρτωση',
@@ -5369,7 +5372,7 @@ const CreatureGenMod = (() => {
         'Δεν έχει επιλεγεί πρότυπο φύλλου, οπότε γράφονται μόνο τα χαρακτηριστικά CGen_. Λειτουργούν με οποιοδήποτε φύλλο.',
       template: 'Πρότυπο: {name} ({count} χαρακτηριστικά).',
       missing:
-        'Το handout του προτύπου «{name}» λείπει, οπότε οι εισαγωγές γράφουν μόνο τα χαρακτηριστικά CGen_. Επιλέξτε άλλο πρότυπο ή φτιάξτε ξανά το handout.',
+        'Το φυλλάδιο του προτύπου «{name}» λείπει, οπότε οι εισαγωγές γράφουν μόνο τα χαρακτηριστικά CGen_. Επιλέξτε άλλο πρότυπο ή φτιάξτε ξανά το φυλλάδιο.',
       sheets: 'Σύγκριση με {count} χαρακτήρες που δεν έφτιαξε το CreatureGen.',
       found: 'Αυτοί οι χαρακτήρες χρησιμοποιούν το φύλλο {names}.',
       wrongSheet:
@@ -5386,7 +5389,7 @@ const CreatureGenMod = (() => {
       suggest:
         'Το πρότυπο {name} ({key}) ταιριάζει καλύτερα στα φύλλα αυτού του παιχνιδιού: το {share}% των χαρακτηριστικών του υπάρχει εκεί.',
       selectHint:
-        'Επιλέξτε tokens με statblock για να δείτε τι θα έγραφε το καθένα. Ο έλεγχος δεν γράφει τίποτα.',
+        'Επιλέξτε πιόνια με statblock για να δείτε τι θα έγραφε το καθένα. Ο έλεγχος δεν γράφει τίποτα.',
       values: '{count} τιμές',
       noValues: 'το statblock διαβάστηκε· θα γράφονταν μόνο τα χαρακτηριστικά CGen_',
       empty: '{count} κενά (δεν υπάρχουν στο statblock)',
@@ -5394,20 +5397,20 @@ const CreatureGenMod = (() => {
       wouldJoin: 'μια εισαγωγή θα το συνέδεε με το journal {name}',
       wouldJoinDiffers:
         'μια εισαγωγή θα το συνέδεε με το journal {name}, του οποίου το statblock διαφέρει',
-      moreTokens: 'Και {count} ακόμη tokens: δείτε την πλήρη αναφορά.',
+      moreTokens: 'Και {count} ακόμη πιόνια: δείτε την πλήρη αναφορά.',
       skipped: '{count} δεξιότητες που λείπουν έμειναν ανέγγιχτες',
       changes: 'μια ενημέρωση θα άλλαζε {count}',
       sections: {
         problems: 'Προς έλεγχο ({count})',
         template: 'Πρότυπο',
         sheets: 'Τα φύλλα του παιχνιδιού',
-        tokens: 'Επιλεγμένα tokens (δοκιμαστική εκτέλεση)',
+        tokens: 'Επιλεγμένα πιόνια (δοκιμαστική εκτέλεση)',
       },
       more: 'και {count} ακόμη',
       problems: 'Σημεία προς έλεγχο: {count}. Δεν γράφτηκε τίποτα.',
       clean: 'Δεν βρέθηκαν προβλήματα. Δεν γράφτηκε τίποτα.',
       footer:
-        'Δημιουργήθηκε από το !creaturegen check. Είναι δοκιμαστική εκτέλεση: δεν άλλαξε τίποτα στους χαρακτήρες. Εκτελέστε το ξανά για να ανανεώσετε αυτό το handout.',
+        'Δημιουργήθηκε από το !creaturegen check. Είναι δοκιμαστική εκτέλεση: δεν άλλαξε τίποτα στους χαρακτήρες. Εκτελέστε το ξανά για να ανανεώσετε αυτό το φυλλάδιο.',
       was: 'ήταν {value}',
       columns: {
         attribute: 'Χαρακτηριστικό',
@@ -5426,7 +5429,7 @@ const CreatureGenMod = (() => {
     },
     prompts: {
       name: 'Όνομα του πλάσματος',
-      handout: 'Όνομα handout',
+      handout: 'Όνομα φυλλαδίου',
       template: 'Φύλλο αφετηρίας',
       templateName: 'Όνομα του προτύπου σας',
       templateDefault: 'Το φύλλο μου',
@@ -5523,7 +5526,7 @@ const CreatureGenMod = (() => {
     },
     messages: {
       readyHint:
-        'Επικολλήστε ένα statblock του Pathfinder στις σημειώσεις GM ενός token, επιλέξτε το token και πληκτρολογήστε {command}.',
+        'Επικολλήστε ένα statblock του Pathfinder στις σημειώσεις GM ενός πιονιού, επιλέξτε το πιόνι και πληκτρολογήστε {command}.',
       legacyState:
         'Οι ρυθμίσεις που άφησε το CreatureGen 1.32 αφαιρέθηκαν. Η εμφάνιση των καρτών είναι πλέον ρύθμιση.',
       addedToTurnOrder: 'Προστέθηκαν στη σειρά γύρου: {count}.',
@@ -5532,16 +5535,16 @@ const CreatureGenMod = (() => {
         'Δημιουργήθηκαν: {made}. Συνδέθηκαν με υπάρχον journal: {linked}. Απέτυχαν: {failed}.',
       linked: '(συνδέθηκε με το υπάρχον journal)',
       linkedDiffers:
-        'Το statblock αυτού του token διαφέρει από εκείνο του journal, οπότε δεν χρησιμοποιήθηκε. Για να αλλάξετε το journal, επεξεργαστείτε το statblock στις σημειώσεις GM του και ενημερώστε το journal.',
+        'Το statblock αυτού του πιονιού διαφέρει από εκείνο του journal, οπότε δεν χρησιμοποιήθηκε. Για να αλλάξετε το journal, επεξεργαστείτε το statblock στις σημειώσεις GM του και ενημερώστε το journal.',
       updated: '(ενημερώθηκε)',
-      unnamedToken: 'Ανώνυμο token',
+      unnamedToken: 'Ανώνυμο πιόνι',
       legacyDesign:
         'Οι εμφανίσεις καρτών της 1.32 καταργήθηκαν. Επιλέξτε πλήρεις ή συμπαγείς κάρτες επίθεσης στις ρυθμίσεις: {command}',
       debugGone:
         'Το αρχείο αποσφαλμάτωσης της 1.32 καταργήθηκε. Τα προβλήματα γράφονται στην κονσόλα Mod.',
-      handoutsRebuilt: 'Τα handouts Βοήθειας και Command Deck δημιουργήθηκαν ξανά.',
+      handoutsRebuilt: 'Τα φυλλάδια Βοήθειας και Πίνακα εντολών δημιουργήθηκαν ξανά.',
       templateMade:
-        'Δημιουργήθηκε το handout «{name}» από το πρότυπο {sheet} και επιλέχθηκε στις ρυθμίσεις. Αφαιρέστε το σχόλιο από τις γραμμές που θέλετε και αλλάξτε τες: οι μεταγενέστερες γραμμές αντικαθιστούν τις προηγούμενες.',
+        'Δημιουργήθηκε το φυλλάδιο «{name}» από το πρότυπο {sheet} και επιλέχθηκε στις ρυθμίσεις. Αφαιρέστε το σχόλιο από τις γραμμές που θέλετε και αλλάξτε τες: οι μεταγενέστερες γραμμές αντικαθιστούν τις προηγούμενες.',
       templateNotes: [
         'Αυτό το πρότυπο ξεκινά από ένα ενσωματωμένο (η γραμμή extends παρακάτω).',
         'Για να αλλάξετε πού πηγαίνει μια τιμή, αντιγράψτε τη γραμμή της κάτω από τη γραμμή extends χωρίς το # και αλλάξτε το χαρακτηριστικό.',
@@ -5554,7 +5557,7 @@ const CreatureGenMod = (() => {
       noName: 'Δεν βρέθηκε όνομα πλάσματος.',
       missing: 'Δεν βρέθηκε στο statblock: {field}.',
       profileMissing:
-        'Το handout του προτύπου φύλλου για το «{name}» δεν βρέθηκε, οπότε γράφτηκαν μόνο χαρακτηριστικά CGen_.',
+        'Το φυλλάδιο του προτύπου φύλλου για το «{name}» δεν βρέθηκε, οπότε γράφτηκαν μόνο χαρακτηριστικά CGen_.',
       profileLines: 'Γραμμές στο πρότυπο φύλλου «{name}» που δεν έγιναν κατανοητές: {lines}',
       pressParse:
         'Φύλλο Pathfinder Community: ανοίξτε κάθε νέο journal, πηγαίνετε στην καρτέλα NPC και πατήστε «Parse» για να συμπληρωθεί το φύλλο από τα πεδία του statblock. Αφήστε επιλεγμένο το «Manual Recalc after Parse»: ο επανυπολογισμός του φύλλου ξαναβγάζει τους πόντους ζωής με μισά ζάρια και χάνει το σύνολο του statblock.',
@@ -5565,72 +5568,72 @@ const CreatureGenMod = (() => {
       unknownCommandHint: 'Πληκτρολογήστε {command} για λίστα εντολών.',
       badSetting: 'Η ρύθμιση ή η τιμή δεν είναι έγκυρη: {key} {value}',
       badSettingHint: 'Ανοίξτε τις ρυθμίσεις με {command}.',
-      selectTokens: 'Επιλέξτε πρώτα ένα ή περισσότερα tokens.',
+      selectTokens: 'Επιλέξτε πρώτα ένα ή περισσότερα πιόνια.',
       noStatblock: 'Δεν βρέθηκε statblock στις σημειώσεις GM του.',
       noStatblockHandout: 'Δεν βρέθηκε statblock στις σημειώσεις ή στις σημειώσεις GM του.',
-      noHandout: 'Δεν υπάρχει handout με όνομα «{name}».',
+      noHandout: 'Δεν υπάρχει φυλλάδιο με όνομα «{name}».',
       noTemplate:
         'Δεν υπάρχει ενσωματωμένο πρότυπο φύλλου με όνομα «{name}». Επιλέξτε ένα από: {sheets}',
-      templateExists: 'Το handout «{name}» υπάρχει ήδη. Δώστε άλλο όνομα στο πρότυπό σας.',
-      handoutName: 'Δώστε το όνομα του handout μετά το --from-handout.',
+      templateExists: 'Το φυλλάδιο «{name}» υπάρχει ήδη. Δώστε άλλο όνομα στο πρότυπό σας.',
+      handoutName: 'Δώστε το όνομα του φυλλαδίου μετά το --from-handout.',
       noPlayer: 'Δεν υπάρχει παίκτης με όνομα «{name}».',
-      notLinked: 'Το token δεν αντιπροσωπεύει κάποιο journal.',
+      notLinked: 'Το πιόνι δεν αντιπροσωπεύει κάποιο journal.',
       notCreatureGen: 'Το journal δεν δημιουργήθηκε από το CreatureGen.',
       noCharacter: 'Αυτό το journal δεν υπάρχει πια.',
       notYours: 'Δεν ελέγχετε αυτό το πλάσμα.',
       noCreatureData: 'Αυτό το journal δεν έχει δεδομένα του CreatureGen 2.',
       noCreatureDataHint:
-        'Επιλέξτε το token του και πληκτρολογήστε {command} για να το ξαναφτιάξετε.',
+        'Επιλέξτε το πιόνι του και πληκτρολογήστε {command} για να το ξαναφτιάξετε.',
       unknownAction: 'Άγνωστη ενέργεια πλάσματος: {action}',
       noSuchAttack: 'Αυτή η επίθεση δεν υπάρχει σε αυτό το πλάσμα.',
       noFlavour: 'Αυτό το πλάσμα δεν έχει περιγραφή.',
     },
     help: {
       import:
-        'Εισάγει το statblock από τις σημειώσεις GM κάθε επιλεγμένου token: φτιάχνει ένα journal και ρυθμίζει το token. Χωρίς επιλογή, εμφανίζει το μενού.',
-      name: 'Δίνει αυτό το όνομα στο νέο journal (μόνο για ένα token).',
+        'Εισάγει το statblock από τις σημειώσεις GM κάθε επιλεγμένου πιονιού: φτιάχνει ένα journal και ρυθμίζει το πιόνι. Χωρίς επιλογή, εμφανίζει το μενού.',
+      name: 'Δίνει αυτό το όνομα στο νέο journal (μόνο για ένα πιόνι).',
       player:
         'Φτιάχνει το πλάσμα για αυτόν τον παίκτη: μπαίνει στο journal του και το ελέγχει εκείνος.',
       fromHandout:
-        'Εισάγει το statblock από ένα handout. Ένα επιλεγμένο token ρυθμίζεται επίσης για αυτό.',
+        'Εισάγει το statblock από ένα φυλλάδιο. Ένα επιλεγμένο πιόνι ρυθμίζεται επίσης για αυτό.',
       update:
-        'Ξαναφτιάχνει τα journal των επιλεγμένων tokens από τα επεξεργασμένα statblock τους, κρατώντας το όνομα, τους συνδέσμους και τις δικές σας ικανότητες κάθε journal.',
+        'Ξαναφτιάχνει τα journal των επιλεγμένων πιονιών από τα επεξεργασμένα statblock τους, κρατώντας το όνομα, τους συνδέσμους και τις δικές σας ικανότητες κάθε journal.',
       menu: 'Εμφανίζει το μενού.',
       config: 'Εμφανίζει τις ρυθμίσεις ή αλλάζει μία.',
       template:
-        'Αντιγράφει ένα ενσωματωμένο πρότυπο φύλλου (pf1-roll20 ή pf1-community) σε ένα handout που μπορείτε να αλλάξετε και το επιλέγει στις ρυθμίσεις.',
+        'Αντιγράφει ένα ενσωματωμένο πρότυπο φύλλου (pf1-roll20 ή pf1-community) σε ένα φυλλάδιο που μπορείτε να αλλάξετε και το επιλέγει στις ρυθμίσεις.',
       check:
-        'Ελέγχει το πρότυπο φύλλου χωρίς να γράψει τίποτα: έναντι των χαρακτήρων του ίδιου του παιχνιδιού και, για επιλεγμένα tokens, των τιμών που θα έγραφαν τα statblock τους. Η πλήρης αναφορά μπαίνει στο handout «CreatureGen - Check».',
-      deck: 'Ξαναφτιάχνει τα handouts Βοήθειας και Command Deck.',
+        'Ελέγχει το πρότυπο φύλλου χωρίς να γράψει τίποτα: έναντι των χαρακτήρων του ίδιου του παιχνιδιού και, για επιλεγμένα πιόνια, των τιμών που θα έγραφαν τα statblock τους. Η πλήρης αναφορά μπαίνει στο φυλλάδιο «CreatureGen - Check».',
+      deck: 'Ξαναφτιάχνει τα φυλλάδια Βοήθειας και Πίνακα εντολών.',
       help: 'Εμφανίζει αυτή τη λίστα.',
       act: 'Αυτό εκτελούν οι ικανότητες ενός πλάσματος. Δεν χρειάζεται να το πληκτρολογήσετε.',
     },
     deck: {
       importTitle: 'Εισαγωγή',
-      importDesc: 'Επιλέξτε tokens με statblock στις σημειώσεις GM τους.',
+      importDesc: 'Επιλέξτε πιόνια με statblock στις σημειώσεις GM τους.',
       updateTitle: 'Ενημέρωση',
-      updateDesc: 'Επιλέξτε tokens των οποίων τα statblock στα journal έχετε επεξεργαστεί.',
+      updateDesc: 'Επιλέξτε πιόνια των οποίων τα statblock στα journal έχετε επεξεργαστεί.',
       templatesTitle: 'Πρότυπα φύλλου',
       templatesDesc:
         'Αντιγράψτε ένα ενσωματωμένο πρότυπο για να το αλλάξετε ή ελέγξτε το επιλεγμένο χωρίς να γραφτεί τίποτα.',
       menuTitle: 'Μενού και ρυθμίσεις',
       menuDesc: 'Το μενού, οι ρυθμίσεις και η λίστα εντολών.',
-      footer: 'Όλα εξηγούνται στο handout «{help}».',
+      footer: 'Όλα εξηγούνται στο φυλλάδιο «{help}».',
     },
     handout: {
-      subtitle: 'Από statblock του Pathfinder σε tokens έτοιμα για μάχη • v{version}',
+      subtitle: 'Από statblock του Pathfinder σε πιόνια έτοιμα για μάχη • v{version}',
       intro:
-        'Το CreatureGen διαβάζει ένα statblock του Pathfinder (πρώτη έκδοση), φτιάχνει ένα journal με τα χαρακτηριστικά και τις ικανότητές του και ρυθμίζει το token του: όνομα, πόντους ζωής, κλάση θωράκισης, μέγεθος και όραση.',
+        'Το CreatureGen διαβάζει ένα statblock του Pathfinder (πρώτη έκδοση), φτιάχνει ένα journal με τα χαρακτηριστικά και τις ικανότητές του και ρυθμίζει το πιόνι του: όνομα, πόντους ζωής, κλάση θωράκισης, μέγεθος και όραση.',
       quickStart: {
         title: 'Γρήγορη έναρξη',
         steps: [
           'Αντιγράψτε ένα statblock από τα Archives of Nethys, ένα PDF ή το Hero Lab, από τη γραμμή του ονόματος και κάτω.',
-          'Βάλτε ένα token στον χάρτη, ανοίξτε τις ρυθμίσεις του και επικολλήστε το statblock στις σημειώσεις GM του.',
-          'Επιλέξτε το token και πληκτρολογήστε !creaturegen.',
-          'Χρησιμοποιήστε τις ικανότητες του token: Πρωτ., Αντοχή, Ανταν., Θέληση, Επιθέσεις, Δεξιότ., Ξόρκια και Ειδικά.',
+          'Βάλτε ένα πιόνι στον χάρτη, ανοίξτε τις ρυθμίσεις του και επικολλήστε το statblock στις σημειώσεις GM του.',
+          'Επιλέξτε το πιόνι και πληκτρολογήστε !creaturegen.',
+          'Χρησιμοποιήστε τις ικανότητες του πιονιού: Πρωτ., Αντοχή, Ανταν., Θέληση, Επιθέσεις, Δεξιότ., Ξόρκια και Ειδικά.',
         ],
         shared:
-          'Επιλέξτε πολλά tokens για να τα εισαγάγετε όλα μαζί. Τα tokens του ίδιου πλάσματος μοιράζονται ένα journal και το καθένα κρατά τους δικούς του πόντους ζωής. Η ενημέρωση ενός κοινού journal το αλλάζει για όλα τα tokens του. Ο τρόπος που μοιράζονται τα journal αλλάζει στο Tokens με ίδιο όνομα στις ρυθμίσεις.',
+          'Επιλέξτε πολλά πιόνια για να τα εισαγάγετε όλα μαζί. Τα πιόνια του ίδιου πλάσματος μοιράζονται ένα journal και το καθένα κρατά τους δικούς του πόντους ζωής. Η ενημέρωση ενός κοινού journal το αλλάζει για όλα τα πιόνια του. Ο τρόπος που μοιράζονται τα journal αλλάζει στο Πιόνια με ίδιο όνομα στις ρυθμίσεις.',
       },
       statblocks: {
         title: 'Statblock',
@@ -5639,7 +5642,7 @@ const CreatureGenMod = (() => {
           'Διαβάζονται οι διατάξεις των Archives of Nethys, του d20pfsrd, των PDF της Paizo και του Hero Lab, με οποιαδήποτε πεζά ή κεφαλαία (DEFENSE ή Defense).',
           'Οι γραμμές που αναδίπλωσε ένα PDF ή το Hero Lab ενώνονται ξανά.',
           'Οι σημειώσεις GM μπορεί να είναι απλό κείμενο, μορφοποιημένο κείμενο ή μορφοποιημένες ως κώδικας.',
-          'Ένα statblock μπορεί επίσης να προέρχεται από handout: το !creaturegen --from-handout ακολουθούμενο από το όνομά του διαβάζει τις σημειώσεις του handout, αλλιώς τις σημειώσεις GM του.',
+          'Ένα statblock μπορεί επίσης να προέρχεται από φυλλάδιο: το !creaturegen --from-handout ακολουθούμενο από το όνομά του διαβάζει τις σημειώσεις του φυλλαδίου, αλλιώς τις σημειώσεις GM του.',
         ],
       },
       commands: {
@@ -5652,7 +5655,7 @@ const CreatureGenMod = (() => {
         intro:
           'Κάθε ικανότητα είναι μια σύντομη εντολή Mod που αναφέρει το journal με το ID του, οπότε η μετονομασία του journal είναι ασφαλής. Το Mod ρίχνει τα ζάρια και σχεδιάζει την κάρτα.',
         items: [
-          'Η Πρωτ. ρίχνει πρωτοβουλία και προσθέτει τα επιλεγμένα tokens στη σειρά γύρου.',
+          'Η Πρωτ. ρίχνει πρωτοβουλία και προσθέτει τα επιλεγμένα πιόνια στη σειρά γύρου.',
           'Οι Αντοχή, Ανταν. και Θέληση ρίχνουν σωτήριες, με τυχόν υπό όρους μπόνους από κάτω.',
           'Οι Επιθέσεις παραθέτουν κάθε επιλογή επίθεσης. Επιλέγοντας μία ρίχνονται όλες οι επιθέσεις της, με ζημιά, απειλές κρίσιμου, ρίψεις επιβεβαίωσης και κρίσιμη ζημιά.',
           'Οι Δεξιότ. παραθέτουν τις δεξιότητες και τους ελέγχους ικανοτήτων και συνδέουν τα προσόντα με τους κανόνες.',
@@ -5667,25 +5670,25 @@ const CreatureGenMod = (() => {
         default: 'Προεπιλογή',
         does: 'Τι κάνει',
         rows: {
-          language: 'Γλώσσα για κάρτες, ονόματα ικανοτήτων και handouts.',
+          language: 'Γλώσσα για κάρτες, ονόματα ικανοτήτων και φυλλάδια.',
           hpBar: 'Η μπάρα που δείχνει τους πόντους ζωής, ή καμία.',
           acBar: 'Η μπάρα που δείχνει την κλάση θωράκισης, ή καμία.',
           hitPoints:
-            'Χρήση των πόντων ζωής του statblock ή ρίψη για κάθε token, ακόμη και για tokens που σύρονται αργότερα από το journal.',
+            'Χρήση των πόντων ζωής του statblock ή ρίψη για κάθε πιόνι, ακόμη και για πιόνια που σύρονται αργότερα από το journal.',
           playersSeeHp: 'Επιτρέπει στους παίκτες να βλέπουν την μπάρα πόντων ζωής.',
-          showName: 'Εμφανίζει το όνομα του πλάσματος κάτω από το token του.',
-          resize: 'Ορίζει το μέγεθος του token από τον χώρο ή το μέγεθος του πλάσματος.',
+          showName: 'Εμφανίζει το όνομα του πλάσματος κάτω από το πιόνι του.',
+          resize: 'Ορίζει το μέγεθος του πιονιού από τον χώρο ή το μέγεθος του πλάσματος.',
           vision:
-            'Δίνει όραση στο token, με όραση στο σκοτάδι από τις αισθήσεις του. Η όραση χαμηλού φωτισμού ορίζει τον πολλαπλασιαστή φωτός του στο 200%, ώστε να βλέπει διπλάσια απόσταση με κάθε φως.',
-          defaultToken: 'Αποθηκεύει το token ως προεπιλεγμένο token του journal.',
+            'Δίνει όραση στο πιόνι, με όραση στο σκοτάδι από τις αισθήσεις του. Η όραση χαμηλού φωτισμού ορίζει τον πολλαπλασιαστή φωτός του στο 200%, ώστε να βλέπει διπλάσια απόσταση με κάθε φως.',
+          defaultToken: 'Αποθηκεύει το πιόνι ως προεπιλεγμένο πιόνι του journal.',
           shareJournals:
-            'Αν τα tokens του ίδιου πλάσματος μοιράζονται ένα journal. match: όταν ταιριάζουν το όνομα και το statblock. name: ένα journal ανά όνομα· κρατιέται το πρώτο journal και ένα token με άλλο statblock ρυθμίζεται από αυτό. never: ένα journal για κάθε token.',
+            'Αν τα πιόνια του ίδιου πλάσματος μοιράζονται ένα journal. match: όταν ταιριάζουν το όνομα και το statblock. name: ένα journal ανά όνομα· κρατιέται το πρώτο journal και ένα πιόνι με άλλο statblock ρυθμίζεται από αυτό. never: ένα journal για κάθε πιόνι.',
           rollsTo: 'Αν οι ρίψεις ψιθυρίζονται στον GM ή εμφανίζονται σε όλους.',
           cardStyle: 'Πλήρεις κάρτες επίθεσης ή μία γραμμή ανά επίθεση.',
           critConfirm: 'Ρίχνει επιβεβαίωση σε απειλή κρίσιμου.',
           links: 'Πού οδηγούν οι σύνδεσμοι ονομάτων ξορκιών, προσόντων και δεξιοτήτων.',
           profile:
-            'Ποιου φύλλου χαρακτήρα τα δικά του πεδία θα συμπληρώνονται επίσης: ένα ενσωματωμένο πρότυπο ή το δικό σας handout προτύπου.',
+            'Ποιου φύλλου χαρακτήρα τα δικά του πεδία θα συμπληρώνονται επίσης: ένα ενσωματωμένο πρότυπο ή το δικό σας φυλλάδιο προτύπου.',
           showReadyMessage:
             'Ψιθυρίζει στον GM μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
         },
@@ -5699,11 +5702,11 @@ const CreatureGenMod = (() => {
           'Pathfinder Community (pf1-community): συμπληρώνει τα πεδία εισαγωγής statblock του NPC. Ανοίξτε την καρτέλα NPC του journal και πατήστε «Parse» για να υπολογιστούν τα σύνολα. Το CreatureGen επιλέγει το «Manual Recalc after Parse», επειδή ο επανυπολογισμός του φύλλου ξαναβγάζει τους πόντους ζωής με μισά ζάρια και χάνει το σύνολο του statblock. Το ίδιο συμβαίνει αν πατήσετε αργότερα το κουμπί «Recalc» του ίδιου του φύλλου.',
         ],
         custom:
-          'Για να αλλάξετε ένα πρότυπο ή να συμπληρώσετε άλλο φύλλο, φτιάξτε το δικό σας: πατήστε Προσαρμογή προτύπου φύλλου στο μενού ή πληκτρολογήστε !creaturegen template pf1-roll20 Το φύλλο μου. Δημιουργείται ένα handout με όνομα «{prefix}» ακολουθούμενο από το όνομά του. Κάθε γραμμή είναι ένα πεδίο πλάσματος, ένα σύμβολο ίσον και το χαρακτηριστικό του φύλλου:',
+          'Για να αλλάξετε ένα πρότυπο ή να συμπληρώσετε άλλο φύλλο, φτιάξτε το δικό σας: πατήστε Προσαρμογή προτύπου φύλλου στο μενού ή πληκτρολογήστε !creaturegen template pf1-roll20 Το φύλλο μου. Δημιουργείται ένα φυλλάδιο με όνομα «{prefix}» ακολουθούμενο από το όνομά του. Κάθε γραμμή είναι ένα πεδίο πλάσματος, ένα σύμβολο ίσον και το χαρακτηριστικό του φύλλου:',
         rules:
           'Προσθέστε |max για να γράψετε το μέγιστο ενός χαρακτηριστικού. Μια τιμή σε εισαγωγικά γράφεται όπως είναι. Το «extends» στην πρώτη γραμμή ξεκινά από ένα ενσωματωμένο πρότυπο, και μια μεταγενέστερη γραμμή για το ίδιο χαρακτηριστικό αντικαθιστά μια προηγούμενη. Το «skip» παραλείπει ένα χαρακτηριστικό. Το skill:Stealth είναι το μπόνους μίας δεξιότητας· μια δεξιότητα που δεν έχει το πλάσμα μένει ανέγγιχτη. Οι γραμμές που ξεκινούν με # είναι σημειώσεις.',
         check:
-          'Για να δοκιμάσετε ένα πρότυπο πριν από την εισαγωγή, πατήστε Έλεγχος προτύπου φύλλου στο μενού ή πληκτρολογήστε !creaturegen check. Δεν γράφει τίποτα. Συγκρίνει το πρότυπο με τα χαρακτηριστικά χαρακτήρων που δεν έφτιαξε το CreatureGen και επισημαίνει ονόματα που δεν έχει κανένας τους, πεδία που το φύλλο υπολογίζει με τύπο και ένα ενσωματωμένο πρότυπο που ταιριάζει καλύτερα. Επιλέξτε πρώτα tokens για να δείτε κάθε τιμή που θα έγραφαν τα statblock τους και τι θα άλλαζε μια ενημέρωση.',
+          'Για να δοκιμάσετε ένα πρότυπο πριν από την εισαγωγή, πατήστε Έλεγχος προτύπου φύλλου στο μενού ή πληκτρολογήστε !creaturegen check. Δεν γράφει τίποτα. Συγκρίνει το πρότυπο με τα χαρακτηριστικά χαρακτήρων που δεν έφτιαξε το CreatureGen και επισημαίνει ονόματα που δεν έχει κανένας τους, πεδία που το φύλλο υπολογίζει με τύπο και ένα ενσωματωμένο πρότυπο που ταιριάζει καλύτερα. Επιλέξτε πρώτα πιόνια για να δείτε κάθε τιμή που θα έγραφαν τα statblock τους και τι θα άλλαζε μια ενημέρωση.',
         fields: 'Πεδία πλάσματος:',
       },
       languages: {
@@ -5718,7 +5721,7 @@ const CreatureGenMod = (() => {
         title: 'Αναβάθμιση από την 1.32',
         items: [
           'Τα journal που έφτιαξε η 1.32 κρατούν τα χαρακτηριστικά CGen_, οπότε οι μακροεντολές που τα χρησιμοποιούν εξακολουθούν να λειτουργούν.',
-          'Επιλέξτε ένα token της 1.32 και πληκτρολογήστε !creaturegen --update για να αντικαταστήσετε τις παλιές ικανότητές του με τις νέες. Οι ικανότητες που προσθέσατε εσείς διατηρούνται.',
+          'Επιλέξτε ένα πιόνι της 1.32 και πληκτρολογήστε !creaturegen --update για να αντικαταστήσετε τις παλιές ικανότητές του με τις νέες. Οι ικανότητες που προσθέσατε εσείς διατηρούνται.',
           'Οι παλιές επιλογές λειτουργούν ακόμη: -name, -player και -help. Τα -set-design και -set-attack παραπέμπουν πλέον στις ρυθμίσεις.',
           'Τα cgen_tmp.js και cgen_confirm.js δεν χρειάζονται πια: η επιβεβαίωση κρίσιμου είναι ενσωματωμένη.',
         ],
@@ -5727,7 +5730,7 @@ const CreatureGenMod = (() => {
         title: 'Αντιμετώπιση προβλημάτων',
         items: [
           'Δεν βρέθηκε statblock: οι σημειώσεις GM πρέπει να ξεκινούν με τη γραμμή του ονόματος του πλάσματος και το CR. Ελέγξτε ότι η επικόλληση κράτησε τις αλλαγές γραμμής.',
-          'Λείπει μια ενότητα από τις κάρτες: το statblock ίσως χρησιμοποιεί μια επικεφαλίδα που δεν γνωρίζει το CreatureGen. Επιλέξτε το token και εκτελέστε !creaturegen check για να δείτε τι διαβάστηκε.',
+          'Λείπει μια ενότητα από τις κάρτες: το statblock ίσως χρησιμοποιεί μια επικεφαλίδα που δεν γνωρίζει το CreatureGen. Επιλέξτε το πιόνι και εκτελέστε !creaturegen check για να δείτε τι διαβάστηκε.',
           'Τα δικά πεδία του φύλλου μένουν κενά: επιλέξτε ένα πρότυπο φύλλου στις ρυθμίσεις και μετά ενημερώστε το journal με !creaturegen --update. Εκτελέστε !creaturegen check για να συγκρίνετε το πρότυπο με τα φύλλα του παιχνιδιού σας.',
           'Τα σύνολα στο φύλλο Pathfinder Community είναι λάθος: πατήστε «Parse» στην καρτέλα NPC με επιλεγμένο το «Manual Recalc after Parse».',
         ],
@@ -5740,7 +5743,7 @@ const CreatureGenMod = (() => {
           'Μεταγενέστερες διορθώσεις από τους Dan Power (το πρόθεμα CGen_, 2016) και Riley D. (2017).',
         ogl: 'Τα statblock του Pathfinder είναι Open Game Content βάσει της Open Game Licence (Άδεια Ανοιχτού Παιχνιδιού)· το Pathfinder είναι εμπορικό σήμα της Paizo Inc.',
       },
-      footer: 'Τα κουμπιά βρίσκονται στο handout «{deck}».',
+      footer: 'Τα κουμπιά βρίσκονται στο φυλλάδιο «{deck}».',
     },
   };
 
@@ -5757,7 +5760,7 @@ const CreatureGenMod = (() => {
     },
     menu: {
       intro:
-        'הדביקו בלוק נתונים של Pathfinder בהערות השה״ם של אסימון, בחרו את האסימון ואז ייבאו אותו.',
+        'הדביקו בלוק נתונים של Pathfinder בהערות המנחה של אסימון, בחרו את האסימון ואז ייבאו אותו.',
       version: 'גרסה {version}',
       settingsTitle: 'הגדרות ועזרה',
     },
@@ -5799,7 +5802,7 @@ const CreatureGenMod = (() => {
         never: 'יומן לכל אסימון',
       },
       rollsTo: {
-        gm: 'השה״ם',
+        gm: 'המנחה',
         public: 'כולם',
       },
       cardStyle: {
@@ -5823,7 +5826,7 @@ const CreatureGenMod = (() => {
       back: 'חזרה',
       settings: 'הגדרות',
       help: 'פקודות',
-      helpHandout: 'דף עזרה',
+      helpHandout: 'דף מידע: עזרה',
       importSelected: 'ייבוא האסימונים הנבחרים',
       copyTemplate: 'התאמת תבנית גיליון',
       check: 'בדיקת תבנית הגיליון',
@@ -5989,20 +5992,20 @@ const CreatureGenMod = (() => {
     },
     messages: {
       readyHint:
-        'הדביקו בלוק נתונים של Pathfinder בהערות השה״ם של אסימון, בחרו את האסימון והקלידו {command}.',
+        'הדביקו בלוק נתונים של Pathfinder בהערות המנחה של אסימון, בחרו את האסימון והקלידו {command}.',
       legacyState: 'הגדרות שהשאיר CreatureGen 1.32 הוסרו. עיצובי הכרטיסים הם עכשיו הגדרה.',
       addedToTurnOrder: 'נוספו לסדר התורות: {count}.',
       importSummary: 'נוצרו או עודכנו: {made}. נכשלו: {failed}.',
       importSummaryLinked: 'נוצרו: {made}. קושרו ליומן קיים: {linked}. נכשלו: {failed}.',
       linked: '(קושר ליומן הקיים)',
       linkedDiffers:
-        'בלוק הנתונים של האסימון הזה שונה מזה של היומן, ולכן לא נעשה בו שימוש. כדי לשנות את היומן, ערכו את בלוק הנתונים בהערות השה״ם שלו ועדכנו אותו.',
+        'בלוק הנתונים של האסימון הזה שונה מזה של היומן, ולכן לא נעשה בו שימוש. כדי לשנות את היומן, ערכו את בלוק הנתונים בהערות המנחה שלו ועדכנו אותו.',
       updated: '(עודכן)',
       unnamedToken: 'אסימון ללא שם',
       legacyDesign:
         'עיצובי הכרטיסים של 1.32 הוסרו. בחרו כרטיסי התקפה מלאים או מקוצרים בהגדרות: {command}',
       debugGone: 'יומן הניפוי של 1.32 הוסר. בעיות נכתבות למסוף ה-Mod.',
-      handoutsRebuilt: 'דפי המידע של העזרה ושל Command Deck נבנו מחדש.',
+      handoutsRebuilt: 'דפי המידע של העזרה ושל לוח הפקודות נבנו מחדש.',
       templateMade:
         'נוצר דף המידע "{name}" מהתבנית {sheet} והוא נבחר בהגדרות. בטלו את סימון ההערה בשורות שתרצו ושנו אותן: שורות מאוחרות מחליפות שורות קודמות.',
       templateNotes: [
@@ -6022,14 +6025,14 @@ const CreatureGenMod = (() => {
         'גיליון Pathfinder Community: פתחו כל יומן חדש, עברו ללשונית NPC ולחצו "Parse" כדי למלא את הגיליון משדות בלוק הנתונים. השאירו את "Manual Recalc after Parse" מסומן: החישוב מחדש של הגיליון מחשב שוב את נקודות הפגיעה לפי חצי קובייה ומאבד את הסכום שבבלוק הנתונים.',
     },
     errors: {
-      gmOnly: 'רק השה״ם יכול להשתמש בפקודה הזו.',
+      gmOnly: 'רק המנחה יכול להשתמש בפקודה הזו.',
       unknownCommand: 'פקודה לא מוכרת: {command}',
       unknownCommandHint: 'הקלידו {command} לרשימת הפקודות.',
       badSetting: 'ההגדרה או הערך אינם תקינים: {key} {value}',
       badSettingHint: 'פתחו את ההגדרות עם {command}.',
       selectTokens: 'בחרו קודם אסימון אחד או יותר.',
-      noStatblock: 'לא נמצא בלוק נתונים בהערות השה״ם שלו.',
-      noStatblockHandout: 'לא נמצא בלוק נתונים בהערות או בהערות השה״ם שלו.',
+      noStatblock: 'לא נמצא בלוק נתונים בהערות המנחה שלו.',
+      noStatblockHandout: 'לא נמצא בלוק נתונים בהערות או בהערות המנחה שלו.',
       noHandout: 'אין דף מידע בשם "{name}".',
       noTemplate: 'אין תבנית גיליון מובנית בשם "{name}". בחרו אחת מתוך: {sheets}',
       templateExists: 'דף המידע "{name}" כבר קיים. תנו לתבנית שלכם שם אחר.',
@@ -6047,7 +6050,7 @@ const CreatureGenMod = (() => {
     },
     help: {
       import:
-        'מייבא את בלוק הנתונים מהערות השה״ם של כל אסימון נבחר: יוצר יומן ומגדיר את האסימון. אם לא נבחר דבר, מציג את התפריט.',
+        'מייבא את בלוק הנתונים מהערות המנחה של כל אסימון נבחר: יוצר יומן ומגדיר את האסימון. אם לא נבחר דבר, מציג את התפריט.',
       name: 'נותן ליומן החדש את השם הזה (לאסימון אחד בלבד).',
       player: 'יוצר את היצור עבור השחקן הזה: הוא נכנס ליומן שלו והוא שולט בו.',
       fromHandout: 'מייבא את בלוק הנתונים מדף מידע. אסימון נבחר מוגדר עבורו גם כן.',
@@ -6059,13 +6062,13 @@ const CreatureGenMod = (() => {
         'מעתיק תבנית גיליון מובנית (pf1-roll20 או pf1-community) לדף מידע שתוכלו לשנות, ובוחר בה בהגדרות.',
       check:
         'בודק את תבנית הגיליון בלי לכתוב דבר: מול הדמויות של המשחק עצמו, ועבור אסימונים נבחרים, מול הערכים שבלוקי הנתונים שלהם היו כותבים. הדוח המלא נכנס לדף המידע "CreatureGen - Check".',
-      deck: 'בונה מחדש את דפי המידע של העזרה ושל Command Deck.',
+      deck: 'בונה מחדש את דפי המידע של העזרה ושל לוח הפקודות.',
       help: 'מציג את הרשימה הזו.',
       act: 'מה שהיכולות של יצור מריצות. אין צורך להקליד את זה.',
     },
     deck: {
       importTitle: 'ייבוא',
-      importDesc: 'בחרו אסימונים עם בלוק נתונים בהערות השה״ם שלהם.',
+      importDesc: 'בחרו אסימונים עם בלוק נתונים בהערות המנחה שלהם.',
       updateTitle: 'עדכון',
       updateDesc: 'בחרו אסימונים שערכתם את בלוקי הנתונים ביומנים שלהם.',
       templatesTitle: 'תבניות גיליון',
@@ -6082,7 +6085,7 @@ const CreatureGenMod = (() => {
         title: 'התחלה מהירה',
         steps: [
           'העתיקו בלוק נתונים מ-Archives of Nethys, מקובץ PDF או מ-Hero Lab, משורת השם ומטה.',
-          'הניחו אסימון על המפה, פתחו את ההגדרות שלו והדביקו את בלוק הנתונים בהערות השה״ם שלו.',
+          'הניחו אסימון על המפה, פתחו את ההגדרות שלו והדביקו את בלוק הנתונים בהערות המנחה שלו.',
           'בחרו את האסימון והקלידו !creaturegen.',
           'השתמשו ביכולות האסימון: יוזמה, עמידות, רפלקס, רצון, התקפות, מיומנויות, לחשים ומיוחד.',
         ],
@@ -6095,8 +6098,8 @@ const CreatureGenMod = (() => {
           'בלוק הנתונים חייב להתחיל בשורת השם ובדרגת האתגר (CR) שלה, למשל "Troll CR 5". טקסט שמעל שורת השם נשמר כתיאור היצור.',
           'נקראים מבנים של Archives of Nethys, של d20pfsrd, של קובצי PDF של Paizo ושל Hero Lab, באותיות גדולות או קטנות (DEFENSE או Defense).',
           'שורות ששבר קובץ PDF או Hero Lab מחוברות בחזרה.',
-          'הערות השה״ם יכולות להיות טקסט רגיל, טקסט מעוצב או טקסט בעיצוב קוד.',
-          'בלוק נתונים יכול להגיע גם מדף מידע: הפקודה !creaturegen --from-handout ואחריה שם דף המידע קוראת את ההערות של דף המידע, ואם אין, את הערות השה״ם שלו.',
+          'הערות המנחה יכולות להיות טקסט רגיל, טקסט מעוצב או טקסט בעיצוב קוד.',
+          'בלוק נתונים יכול להגיע גם מדף מידע: הפקודה !creaturegen --from-handout ואחריה שם דף המידע קוראת את ההערות של דף המידע, ואם אין, את הערות המנחה שלו.',
         ],
       },
       commands: {
@@ -6137,13 +6140,13 @@ const CreatureGenMod = (() => {
           defaultToken: 'שומר את האסימון כאסימון ברירת המחדל של היומן.',
           shareJournals:
             'האם אסימונים של אותו יצור חולקים יומן אחד. match: כשהשם ובלוק הנתונים תואמים. name: יומן אחד לכל שם; היומן הראשון נשמר, ואסימון עם בלוק נתונים אחר מוגדר לפיו. never: יומן לכל אסימון.',
-          rollsTo: 'האם ההטלות נלחשות לשה״ם או מוצגות לכולם.',
+          rollsTo: 'האם ההטלות נלחשות למנחה או מוצגות לכולם.',
           cardStyle: 'כרטיסי התקפה מלאים, או שורה אחת לכל התקפה.',
           critConfirm: 'מטיל הטלת אישור באיום קריטי.',
           links: 'לאן מקשרים שמות של לחשים, כישרונות ומיומנויות.',
           profile: 'אילו שדות של גיליון דמות למלא בנוסף: תבנית מובנית, או דף מידע של תבנית משלכם.',
           showReadyMessage:
-            'לוחש לשה״ם כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
+            'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
         },
       },
       profiles: {
@@ -6182,7 +6185,7 @@ const CreatureGenMod = (() => {
       troubleshooting: {
         title: 'פתרון בעיות',
         items: [
-          'לא נמצא בלוק נתונים: הערות השה״ם חייבות להתחיל בשורת השם של היצור ובדרגת האתגר (CR). ודאו שההדבקה שמרה על מעברי השורה.',
+          'לא נמצא בלוק נתונים: הערות המנחה חייבות להתחיל בשורת השם של היצור ובדרגת האתגר (CR). ודאו שההדבקה שמרה על מעברי השורה.',
           'חסר פרק בכרטיסים: ייתכן שבלוק הנתונים משתמש בכותרת ש-CreatureGen לא מכיר. בחרו את האסימון והריצו !creaturegen check כדי לראות מה נקרא.',
           'השדות של הגיליון עצמו נשארים ריקים: בחרו תבנית גיליון בהגדרות, ואז עדכנו את היומן בעזרת הפקודה !creaturegen --update. הריצו !creaturegen check כדי להשוות את התבנית לגיליונות שבמשחק שלכם.',
           'הסכומים בגיליון Pathfinder Community שגויים: לחצו "Parse" בלשונית NPC כשהאפשרות "Manual Recalc after Parse" מסומנת.',
@@ -6268,7 +6271,7 @@ const CreatureGenMod = (() => {
       },
       profile: {
         none: 'Nincs (csak CGen_ attribútumok)',
-        custom: '{name} (kézirat)',
+        custom: '{name} (jegyzet)',
       },
     },
     buttons: {
@@ -6278,13 +6281,13 @@ const CreatureGenMod = (() => {
       back: 'Vissza',
       settings: 'Beállítások',
       help: 'Parancsok',
-      helpHandout: 'Súgó kézirat',
+      helpHandout: 'Súgó jegyzet',
       importSelected: 'Kijelölt tokenek importálása',
       copyTemplate: 'Lapsablon testreszabása',
       check: 'Lapsablon ellenőrzése',
       checkReport: 'Teljes ellenőrzési jelentés',
       importNamed: 'Importálás névvel',
-      importHandout: 'Importálás kéziratból',
+      importHandout: 'Importálás jegyzetből',
       update: 'Kijelölt naplók frissítése',
       showPlayers: 'Megmutatás a játékosoknak',
       hideReady: 'Elrejtés betöltéskor',
@@ -6295,7 +6298,7 @@ const CreatureGenMod = (() => {
         'Nincs kiválasztott lapsablon, így csak a CGen_ attribútumok íródnak. Ezek bármely karakterlappal működnek.',
       template: 'Sablon: {name} ({count} attribútum).',
       missing:
-        'A(z) „{name}” sablon kézirat hiányzik, így az importálás csak a CGen_ attribútumokat írja. Válassz másik sablont, vagy készítsd el újra a kéziratot.',
+        'A(z) „{name}” sablon jegyzet hiányzik, így az importálás csak a CGen_ attribútumokat írja. Válassz másik sablont, vagy készítsd el újra a jegyzetet.',
       sheets: 'Összevetve {count} olyan karakterrel, amelyet nem a CreatureGen készített.',
       found: 'Ezek a karakterek a(z) {names} lapot használják.',
       wrongSheet:
@@ -6333,7 +6336,7 @@ const CreatureGenMod = (() => {
       problems: 'Átnézendő tételek: {count}. Semmi sem íródott.',
       clean: 'Nem találtunk problémát. Semmi sem íródott.',
       footer:
-        'Készítette: !creaturegen check. Ez próbafuttatás: a karaktereken semmi sem változott. Futtasd újra a kézirat frissítéséhez.',
+        'Készítette: !creaturegen check. Ez próbafuttatás: a karaktereken semmi sem változott. Futtasd újra a jegyzet frissítéséhez.',
       was: 'korábban: {value}',
       columns: {
         attribute: 'Attribútum',
@@ -6352,7 +6355,7 @@ const CreatureGenMod = (() => {
     },
     prompts: {
       name: 'A lény neve',
-      handout: 'A kézirat neve',
+      handout: 'A jegyzet neve',
       template: 'Kiinduló lap',
       templateName: 'A sablonod neve',
       templateDefault: 'Saját lap',
@@ -6464,9 +6467,9 @@ const CreatureGenMod = (() => {
       legacyDesign:
         'Az 1.32-es kártyadizájnok megszűntek. Válassz teljes vagy tömör támadáskártyákat a beállításokban: {command}',
       debugGone: 'Az 1.32-es hibakeresési napló megszűnt. A problémák a Mod konzolba kerülnek.',
-      handoutsRebuilt: 'A Súgó és a Command Deck kézirat újra elkészült.',
+      handoutsRebuilt: 'A Súgó és a Parancspult jegyzet újra elkészült.',
       templateMade:
-        'A(z) „{name}” kézirat elkészült a(z) {sheet} sablonból, és ki lett választva a beállításokban. Vedd ki a megjegyzésjelet a kívánt sorok elől, és módosítsd őket: a későbbi sorok felülírják a korábbiakat.',
+        'A(z) „{name}” jegyzet elkészült a(z) {sheet} sablonból, és ki lett választva a beállításokban. Vedd ki a megjegyzésjelet a kívánt sorok elől, és módosítsd őket: a későbbi sorok felülírják a korábbiakat.',
       templateNotes: [
         'Ez a sablon egy beépítettre épül (lásd lent az extends sort).',
         'Ha módosítanád, hová kerül egy érték, másold a sorát # nélkül az extends sor alá, és írd át az attribútumot.',
@@ -6479,7 +6482,7 @@ const CreatureGenMod = (() => {
       noName: 'Nem található lénynév.',
       missing: 'Nem található a statblokkban: {field}.',
       profileMissing:
-        'A(z) „{name}” lapsablon kézirata nem található, így csak a CGen_ attribútumok íródtak.',
+        'A(z) „{name}” lapsablon jegyzete nem található, így csak a CGen_ attribútumok íródtak.',
       profileLines: 'Nem értelmezhető sorok a(z) „{name}” lapsablonban: {lines}',
       pressParse:
         'Pathfinder Community lap: nyiss meg minden új naplót, menj az NPC fülre, és nyomd meg a „Parse” gombot, hogy a lap kitöltődjön a statblokk mezőiből. Hagyd bejelölve a „Manual Recalc after Parse” opciót: a lap újraszámolása fél kockával számolja újra az életerőpontokat, és elveszíti a statblokk összegét.',
@@ -6493,10 +6496,10 @@ const CreatureGenMod = (() => {
       selectTokens: 'Előbb jelölj ki egy vagy több tokent.',
       noStatblock: 'Nem található statblokk a KM-jegyzetében.',
       noStatblockHandout: 'Nem található statblokk a jegyzeteiben vagy a KM-jegyzeteiben.',
-      noHandout: 'Nincs „{name}” nevű kézirat.',
+      noHandout: 'Nincs „{name}” nevű jegyzet.',
       noTemplate: 'Nincs „{name}” nevű beépített lapsablon. Válassz ezek közül: {sheets}',
-      templateExists: 'A(z) „{name}” kézirat már létezik. Adj más nevet a sablonodnak.',
-      handoutName: 'Add meg a kézirat nevét a --from-handout után.',
+      templateExists: 'A(z) „{name}” jegyzet már létezik. Adj más nevet a sablonodnak.',
+      handoutName: 'Add meg a jegyzet nevét a --from-handout után.',
       noPlayer: 'Nincs „{name}” nevű játékos.',
       notLinked: 'A token nem képvisel naplót.',
       notCreatureGen: 'A naplót nem a CreatureGen készítette.',
@@ -6514,16 +6517,16 @@ const CreatureGenMod = (() => {
       name: 'Ezt a nevet adja az új naplónak (csak egy token esetén).',
       player: 'A lényt ennek a játékosnak készíti: az ő naplójába kerül, és ő irányítja.',
       fromHandout:
-        'Egy kéziratban lévő statblokkot importál. Egy kijelölt tokent is beállít hozzá.',
+        'Egy jegyzetben lévő statblokkot importál. Egy kijelölt tokent is beállít hozzá.',
       update:
         'Újraépíti a kijelölt tokenek naplóit a szerkesztett statblokkjaikból, megtartva minden napló nevét, hivatkozásait és a saját képességeidet.',
       menu: 'Megmutatja a menüt.',
       config: 'Megmutatja a beállításokat, vagy módosít egyet.',
       template:
-        'Átmásol egy beépített lapsablont (pf1-roll20 vagy pf1-community) egy szerkeszthető kéziratba, és kiválasztja a beállításokban.',
+        'Átmásol egy beépített lapsablont (pf1-roll20 vagy pf1-community) egy szerkeszthető jegyzetbe, és kiválasztja a beállításokban.',
       check:
-        'Ellenőrzi a lapsablont anélkül, hogy bármit írna: a játék saját karakterein, kijelölt tokeneknél pedig a statblokkjaik által írandó értékeken. A teljes jelentés a „CreatureGen - Check” kéziratba kerül.',
-      deck: 'Újraépíti a Súgó és a Command Deck kéziratot.',
+        'Ellenőrzi a lapsablont anélkül, hogy bármit írna: a játék saját karakterein, kijelölt tokeneknél pedig a statblokkjaik által írandó értékeken. A teljes jelentés a „CreatureGen - Check” jegyzetbe kerül.',
+      deck: 'Újraépíti a Súgó és a Parancspult jegyzetet.',
       help: 'Megmutatja ezt a listát.',
       act: 'Ezt futtatják a lény képességei. Nem kell begépelned.',
     },
@@ -6537,7 +6540,7 @@ const CreatureGenMod = (() => {
         'Másold le a beépített sablont a módosításhoz, vagy ellenőrizd a kiválasztottat úgy, hogy semmi sem íródik.',
       menuTitle: 'Menü és beállítások',
       menuDesc: 'A menü, a beállítások és a parancslista.',
-      footer: 'Minden el van magyarázva a(z) „{help}” kéziratban.',
+      footer: 'Minden el van magyarázva a(z) „{help}” jegyzetben.',
     },
     handout: {
       subtitle: 'Pathfinder statblokkokból harcra kész tokenek • v{version}',
@@ -6561,7 +6564,7 @@ const CreatureGenMod = (() => {
           'Az Archives of Nethys, a d20pfsrd, a Paizo PDF-ek és a Hero Lab elrendezését is beolvassa, kis- és nagybetűvel egyaránt (DEFENSE vagy Defense).',
           'A PDF vagy a Hero Lab által tördelt sorokat újra összefűzi.',
           'A KM-jegyzet lehet sima szöveg, formázott szöveg vagy kódként formázott szöveg.',
-          'A statblokk kéziratból is jöhet: a !creaturegen --from-handout, utána a kézirat nevével, a kézirat jegyzetét olvassa be, vagy ha az üres, a KM-jegyzetét.',
+          'A statblokk jegyzetből is jöhet: a !creaturegen --from-handout, utána a jegyzet nevével, a jegyzet jegyzetét olvassa be, vagy ha az üres, a KM-jegyzetét.',
         ],
       },
       commands: {
@@ -6589,7 +6592,7 @@ const CreatureGenMod = (() => {
         default: 'Alapérték',
         does: 'Mit csinál',
         rows: {
-          language: 'A kártyák, képességnevek és kéziratok nyelve.',
+          language: 'A kártyák, képességnevek és jegyzetek nyelve.',
           hpBar: 'Az életerőpontokat mutató sáv, vagy egyik sem.',
           acBar: 'A védelmi osztályt mutató sáv, vagy egyik sem.',
           hitPoints:
@@ -6607,7 +6610,7 @@ const CreatureGenMod = (() => {
           critConfirm: 'Kritikus fenyegetésnél megerősítő dobást tesz.',
           links: 'Hová mutatnak a varázslat-, adottság- és képzettségnevek linkjei.',
           profile:
-            'Melyik karakterlap saját mezőit töltse ki még: egy beépített sablon, vagy a saját sablon kéziratod.',
+            'Melyik karakterlap saját mezőit töltse ki még: egy beépített sablon, vagy a saját sablon jegyzeted.',
           showReadyMessage:
             'Az API-homokozó minden indulásakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
         },
@@ -6621,7 +6624,7 @@ const CreatureGenMod = (() => {
           'Pathfinder Community (pf1-community): kitölti az NJK statblokk-importálási mezőit. Nyisd meg a napló NPC fülét, és nyomd meg a „Parse” gombot az összegek kiszámításához. A CreatureGen bejelöli a „Manual Recalc after Parse” opciót, mert a lap újraszámolása fél kockával számolja újra az életerőpontokat, és elveszíti a statblokk összegét. Ugyanez történik, ha később megnyomod a lap saját „Recalc” gombját.',
         ],
         custom:
-          'Egy sablon módosításához vagy egy másik lap kitöltéséhez készíts sajátot: nyomd meg a menüben a Lapsablon testreszabása gombot, vagy írd be: !creaturegen template pf1-roll20 Saját lap. Ez egy „{prefix}” kezdetű kéziratot készít, utána a sablon nevével. Minden sor egy lénymező, egy egyenlőségjel és a lap attribútuma:',
+          'Egy sablon módosításához vagy egy másik lap kitöltéséhez készíts sajátot: nyomd meg a menüben a Lapsablon testreszabása gombot, vagy írd be: !creaturegen template pf1-roll20 Saját lap. Ez egy „{prefix}” kezdetű jegyzetet készít, utána a sablon nevével. Minden sor egy lénymező, egy egyenlőségjel és a lap attribútuma:',
         rules:
           'A |max hozzáadásával egy attribútum maximumát írhatod. Az idézőjeles érték változatlanul íródik. Az első sorban álló „extends” egy beépített sablonból indul, és ugyanarra az attribútumra vonatkozó későbbi sor felülírja a korábbit. A „skip” kihagy egy attribútumot. A skill:Stealth egyetlen képzettség bónusza; a lény által nem birtokolt képzettséget érintetlenül hagyja. A # jellel kezdődő sorok megjegyzések.',
         check:
@@ -6661,7 +6664,7 @@ const CreatureGenMod = (() => {
         fixes: 'Későbbi javítások: Dan Power (a CGen_ előtag, 2016) és Riley D. (2017).',
         ogl: 'A Pathfinder statblokkok az Open Game Licence (nyílt játéklicenc) alá tartozó Open Game Content részei; a Pathfinder a Paizo Inc. védjegye.',
       },
-      footer: 'A gombok a(z) „{deck}” kéziratban vannak.',
+      footer: 'A gombok a(z) „{deck}” jegyzetben vannak.',
     },
   };
 
@@ -6931,7 +6934,7 @@ const CreatureGenMod = (() => {
         'Gli stili dei riquadri della 1.32 non esistono più. Scegli riquadri di attacco completi o compatte nelle impostazioni: {command}',
       debugGone:
         'Il registro di debug della 1.32 non esiste più. I problemi vengono scritti nella console delle Mod.',
-      handoutsRebuilt: 'Le dispense di aiuto e del Command Deck sono state ricreate.',
+      handoutsRebuilt: 'Le dispense di aiuto e del Pannello comandi sono state ricreate.',
       templateMade:
         'Creata la dispensa «{name}» dal modello {sheet} e scelta nelle impostazioni. Togli il commento alle righe che vuoi e modificale: le righe successive sostituiscono quelle precedenti.',
       templateNotes: [
@@ -6991,7 +6994,7 @@ const CreatureGenMod = (() => {
         'Copia un modello di scheda integrato (pf1-roll20 o pf1-community) in una dispensa che puoi modificare e lo sceglie nelle impostazioni.',
       check:
         'Verifica il modello di scheda senza scrivere nulla: confrontandolo con i personaggi della partita e, per i token selezionati, con i valori che i loro blocchi statistiche scriverebbero. Il rapporto completo va nella dispensa «CreatureGen - Check».',
-      deck: 'Ricrea le dispense di aiuto e del Command Deck.',
+      deck: 'Ricrea le dispense di aiuto e del Pannello comandi.',
       help: 'Mostra questo elenco.',
       act: 'Ciò che eseguono le capacità di una creatura. Non serve digitarlo.',
     },
@@ -7396,7 +7399,7 @@ const CreatureGenMod = (() => {
       legacyDesign:
         '1.32 のカード・デザインは廃止されました。設定で詳細または簡潔な攻撃カードを選んでください：{command}',
       debugGone: '1.32 のデバッグ・ログは廃止されました。問題は Mod コンソールに書き出されます。',
-      handoutsRebuilt: 'ヘルプと Command Deck のハンドアウトを作り直しました。',
+      handoutsRebuilt: 'ヘルプと コマンドデッキ のハンドアウトを作り直しました。',
       templateMade:
         '{sheet} テンプレートからハンドアウト「{name}」を作成し、設定で選択しました。使いたい行のコメントを外して変更してください：後の行が前の行を置き換えます。',
       templateNotes: [
@@ -7458,7 +7461,7 @@ const CreatureGenMod = (() => {
         '組み込みシートテンプレート（pf1-roll20 または pf1-community）を編集できるハンドアウトにコピーし、設定で選択します。',
       check:
         '何も書き込まずにシートテンプレートを確認します：ゲーム内のキャラクターと比較し、選択したトークンについてはデータ・ブロックが書き込む値を示します。レポート全文は「CreatureGen - Check」ハンドアウトに入ります。',
-      deck: 'ヘルプと Command Deck のハンドアウトを作り直します。',
+      deck: 'ヘルプと コマンドデッキ のハンドアウトを作り直します。',
       help: 'この一覧を表示します。',
       act: 'クリーチャーの能力が実行するもの。入力する必要はありません。',
     },
@@ -7860,7 +7863,7 @@ const CreatureGenMod = (() => {
       legacyDesign:
         '1.32의 카드 디자인은 없어졌습니다. 설정에서 전체 또는 간단 공격 카드를 선택하세요: {command}',
       debugGone: '1.32의 디버그 로그는 없어졌습니다. 문제는 Mod 콘솔에 기록됩니다.',
-      handoutsRebuilt: '도움말과 Command Deck 핸드아웃을 다시 만들었습니다.',
+      handoutsRebuilt: '도움말과 명령 덱 핸드아웃을 다시 만들었습니다.',
       templateMade:
         '{sheet} 템플릿으로 핸드아웃 “{name}”을(를) 만들고 설정에서 선택했습니다. 원하는 줄의 주석을 풀고 바꾸세요: 뒤의 줄이 앞의 줄을 대체합니다.',
       templateNotes: [
@@ -7918,7 +7921,7 @@ const CreatureGenMod = (() => {
         '내장 시트 템플릿(pf1-roll20 또는 pf1-community)을 편집할 수 있는 핸드아웃으로 복사하고 설정에서 선택합니다.',
       check:
         '아무것도 기록하지 않고 시트 템플릿을 확인합니다: 게임의 캐릭터들과 비교하고, 선택한 토큰은 능력치 블록이 기록할 값을 보여 줍니다. 전체 보고서는 “CreatureGen - Check” 핸드아웃에 들어갑니다.',
-      deck: '도움말과 Command Deck 핸드아웃을 다시 만듭니다.',
+      deck: '도움말과 명령 덱 핸드아웃을 다시 만듭니다.',
       help: '이 목록을 보여 줍니다.',
       act: '크리처의 능력이 실행하는 명령어입니다. 직접 입력할 필요는 없습니다.',
     },
@@ -8072,13 +8075,13 @@ const CreatureGenMod = (() => {
     },
     menu: {
       intro:
-        'Wklej blok statystyk Pathfinder do notatek MG tokena, zaznacz token, a potem go zaimportuj.',
+        'Wklej blok statystyk Pathfinder do notatek MG żetonu, zaznacz żeton, a potem go zaimportuj.',
       version: 'Wersja {version}',
       settingsTitle: 'Ustawienia i pomoc',
     },
     sections: {
       general: 'Ogólne',
-      token: 'Tokeny',
+      token: 'Żetony',
       cards: 'Rzuty i karty',
     },
     settings: {
@@ -8087,11 +8090,11 @@ const CreatureGenMod = (() => {
       acBar: 'Pasek Klasy Pancerza',
       hitPoints: 'Punkty wytrzymałości',
       playersSeeHp: 'Gracze widzą punkty wytrzymałości',
-      showName: 'Pokazuj nazwę tokena',
-      resize: 'Dopasuj rozmiar tokenów do stwora',
-      vision: 'Nadaj tokenom widzenie',
-      defaultToken: 'Ustaw domyślny token',
-      shareJournals: 'Tokeny o tej samej nazwie',
+      showName: 'Pokazuj nazwę żetonu',
+      resize: 'Dopasuj rozmiar żetonów do stwora',
+      vision: 'Nadaj żetonom widzenie',
+      defaultToken: 'Ustaw domyślny żeton',
+      shareJournals: 'Żetony o tej samej nazwie',
       rollsTo: 'Rzuty trafiają do',
       cardStyle: 'Karty ataków',
       critConfirm: 'Rzucaj na potwierdzenie krytyków',
@@ -8106,12 +8109,12 @@ const CreatureGenMod = (() => {
       },
       hitPoints: {
         average: 'Średnia (jak w opisie)',
-        roll: 'Rzut dla każdego tokena',
+        roll: 'Rzut dla każdego żetonu',
       },
       shareJournals: {
         match: 'Wspólny, gdy blok statystyk się zgadza',
         name: 'Jeden dziennik na nazwę',
-        never: 'Dziennik dla każdego tokena',
+        never: 'Dziennik dla każdego żetonu',
       },
       rollsTo: {
         gm: 'Mistrz Gry',
@@ -8128,7 +8131,7 @@ const CreatureGenMod = (() => {
       },
       profile: {
         none: 'Brak (tylko atrybuty CGen_)',
-        custom: '{name} (handout)',
+        custom: '{name} (notatka)',
       },
     },
     buttons: {
@@ -8138,13 +8141,13 @@ const CreatureGenMod = (() => {
       back: 'Wstecz',
       settings: 'Ustawienia',
       help: 'Polecenia',
-      helpHandout: 'Handout z pomocą',
-      importSelected: 'Importuj zaznaczone tokeny',
+      helpHandout: 'Notatka z pomocą',
+      importSelected: 'Importuj zaznaczone żetony',
       copyTemplate: 'Dostosuj szablon karty',
       check: 'Sprawdź szablon karty',
       checkReport: 'Pełny raport ze sprawdzenia',
       importNamed: 'Importuj z nazwą',
-      importHandout: 'Importuj z handoutu',
+      importHandout: 'Importuj z notatki',
       update: 'Aktualizuj zaznaczone dzienniki',
       showPlayers: 'Pokaż graczom',
       hideReady: 'Ukryj przy wczytaniu',
@@ -8155,7 +8158,7 @@ const CreatureGenMod = (() => {
         'Nie wybrano szablonu karty, więc zapisywane są tylko atrybuty CGen_. Działają z każdą kartą.',
       template: 'Szablon: {name} (atrybutów: {count}).',
       missing:
-        'Brakuje handoutu szablonu „{name}”, więc import zapisuje tylko atrybuty CGen_. Wybierz inny szablon albo utwórz handout ponownie.',
+        'Brakuje notatki szablonu „{name}”, więc import zapisuje tylko atrybuty CGen_. Wybierz inny szablon albo utwórz notatkę ponownie.',
       sheets: 'Porównano z postaciami, których nie utworzył CreatureGen: {count}.',
       found: 'Te postacie używają karty {names}.',
       wrongSheet:
@@ -8170,7 +8173,7 @@ const CreatureGenMod = (() => {
       suggest:
         'Szablon {name} ({key}) lepiej pasuje do kart w tej grze: jest tu {share}% jego atrybutów.',
       selectHint:
-        'Zaznacz tokeny z blokami statystyk, aby zobaczyć, co każdy by zapisał. Sprawdzenie niczego nie zapisuje.',
+        'Zaznacz żetony z blokami statystyk, aby zobaczyć, co każdy by zapisał. Sprawdzenie niczego nie zapisuje.',
       values: 'wartości: {count}',
       noValues: 'blok statystyk odczytany; zostałyby zapisane tylko atrybuty CGen_',
       empty: 'puste: {count} (brak w bloku statystyk)',
@@ -8178,20 +8181,20 @@ const CreatureGenMod = (() => {
       wouldJoin: 'import połączyłby go z dziennikiem {name}',
       wouldJoinDiffers:
         'import połączyłby go z dziennikiem {name}, którego blok statystyk się różni',
-      moreTokens: 'Oraz kolejne tokeny: {count}. Zobacz pełny raport.',
+      moreTokens: 'Oraz kolejne żetony: {count}. Zobacz pełny raport.',
       skipped: 'pominięte umiejętności, których karta nie ma: {count}',
       changes: 'aktualizacja zmieniłaby: {count}',
       sections: {
         problems: 'Do sprawdzenia ({count})',
         template: 'Szablon',
         sheets: 'Karty w tej grze',
-        tokens: 'Zaznaczone tokeny (próba na sucho)',
+        tokens: 'Zaznaczone żetony (próba na sucho)',
       },
       more: 'i jeszcze {count}',
       problems: 'Rzeczy do sprawdzenia: {count}. Niczego nie zapisano.',
       clean: 'Nie znaleziono problemów. Niczego nie zapisano.',
       footer:
-        'Utworzone przez !creaturegen check. To próba na sucho: na postaciach nic nie zmieniono. Uruchom ponownie, aby odświeżyć ten handout.',
+        'Utworzone przez !creaturegen check. To próba na sucho: na postaciach nic nie zmieniono. Uruchom ponownie, aby odświeżyć tę notatkę.',
       was: 'było {value}',
       columns: {
         attribute: 'Atrybut',
@@ -8210,7 +8213,7 @@ const CreatureGenMod = (() => {
     },
     prompts: {
       name: 'Nazwa stwora',
-      handout: 'Nazwa handoutu',
+      handout: 'Nazwa notatki',
       template: 'Karta wyjściowa',
       templateName: 'Nazwa twojego szablonu',
       templateDefault: 'Moja karta',
@@ -8307,7 +8310,7 @@ const CreatureGenMod = (() => {
     },
     messages: {
       readyHint:
-        'Wklej blok statystyk Pathfinder do notatek MG tokena, zaznacz token i wpisz {command}.',
+        'Wklej blok statystyk Pathfinder do notatek MG żetonu, zaznacz żeton i wpisz {command}.',
       legacyState:
         'Usunięto ustawienia pozostawione przez CreatureGen 1.32. Wygląd kart jest teraz ustawieniem.',
       addedToTurnOrder: 'Dodano do kolejności tur: {count}.',
@@ -8316,16 +8319,16 @@ const CreatureGenMod = (() => {
         'Utworzono: {made}. Połączono z istniejącym dziennikiem: {linked}. Nieudane: {failed}.',
       linked: '(połączono z istniejącym dziennikiem)',
       linkedDiffers:
-        'Blok statystyk tego tokena różni się od bloku statystyk dziennika, więc nie został użyty. Aby zmienić dziennik, edytuj blok statystyk w jego notatkach MG i zaktualizuj dziennik.',
+        'Blok statystyk tego żetonu różni się od bloku statystyk dziennika, więc nie został użyty. Aby zmienić dziennik, edytuj blok statystyk w jego notatkach MG i zaktualizuj dziennik.',
       updated: '(zaktualizowano)',
-      unnamedToken: 'Token bez nazwy',
+      unnamedToken: 'Żeton bez nazwy',
       legacyDesign:
         'Wyglądy kart z wersji 1.32 zniknęły. Wybierz pełne lub zwięzłe karty ataków w ustawieniach: {command}',
       debugGone:
         'Dziennik debugowania z wersji 1.32 zniknął. Problemy są zapisywane w konsoli Mod.',
-      handoutsRebuilt: 'Handouty pomocy i Command Deck zostały utworzone od nowa.',
+      handoutsRebuilt: 'Notatki pomocy i panelu poleceń zostały utworzone od nowa.',
       templateMade:
-        'Utworzono handout „{name}” z szablonu {sheet} i wybrano go w ustawieniach. Odkomentuj i zmień wybrane wiersze: późniejsze wiersze zastępują wcześniejsze.',
+        'Utworzono notatkę „{name}” z szablonu {sheet} i wybrano ją w ustawieniach. Odkomentuj i zmień wybrane wiersze: późniejsze wiersze zastępują wcześniejsze.',
       templateNotes: [
         'Ten szablon zaczyna od wbudowanego (wiersz extends poniżej).',
         'Aby zmienić, dokąd trafia wartość, skopiuj jej wiersz pod wiersz extends bez znaku # i zmień atrybut.',
@@ -8338,7 +8341,7 @@ const CreatureGenMod = (() => {
       noName: 'Nie znaleziono nazwy stwora.',
       missing: 'Nie znaleziono w bloku statystyk: {field}.',
       profileMissing:
-        'Nie znaleziono handoutu szablonu karty dla „{name}”, więc zapisano tylko atrybuty CGen_.',
+        'Nie znaleziono notatki szablonu karty dla „{name}”, więc zapisano tylko atrybuty CGen_.',
       profileLines: 'Niezrozumiałe wiersze w szablonie karty „{name}”: {lines}',
       pressParse:
         'Karta Pathfinder Community: otwórz każdy nowy dziennik, przejdź do zakładki NPC i naciśnij „Parse”, aby wypełnić kartę z pól bloku statystyk. Pozostaw zaznaczone „Manual Recalc after Parse”: przeliczenie karty liczy punkty wytrzymałości od nowa według połowy kości i gubi sumę z bloku statystyk.',
@@ -8349,69 +8352,69 @@ const CreatureGenMod = (() => {
       unknownCommandHint: 'Wpisz {command}, aby zobaczyć listę poleceń.',
       badSetting: 'To ustawienie lub wartość jest nieprawidłowe: {key} {value}',
       badSettingHint: 'Otwórz ustawienia poleceniem {command}.',
-      selectTokens: 'Najpierw zaznacz jeden lub więcej tokenów.',
+      selectTokens: 'Najpierw zaznacz jeden lub więcej żetonów.',
       noStatblock: 'W notatkach MG nie znaleziono bloku statystyk.',
       noStatblockHandout: 'W notatkach ani w notatkach MG nie znaleziono bloku statystyk.',
-      noHandout: 'Nie ma handoutu o nazwie „{name}”.',
+      noHandout: 'Nie ma notatki o nazwie „{name}”.',
       noTemplate: 'Nie ma wbudowanego szablonu karty o nazwie „{name}”. Wybierz jeden z: {sheets}',
-      templateExists: 'Handout „{name}” już istnieje. Nadaj swojemu szablonowi inną nazwę.',
-      handoutName: 'Podaj nazwę handoutu po --from-handout.',
+      templateExists: 'Notatka „{name}” już istnieje. Nadaj swojemu szablonowi inną nazwę.',
+      handoutName: 'Podaj nazwę notatki po --from-handout.',
       noPlayer: 'Nie ma gracza o nazwie „{name}”.',
-      notLinked: 'Ten token nie reprezentuje dziennika.',
+      notLinked: 'Ten żeton nie reprezentuje dziennika.',
       notCreatureGen: 'Ten dziennik nie został utworzony przez CreatureGen.',
       noCharacter: 'Ten dziennik już nie istnieje.',
       notYours: 'Nie kontrolujesz tego stwora.',
       noCreatureData: 'Ten dziennik nie ma danych CreatureGen 2.',
-      noCreatureDataHint: 'Zaznacz jego token i wpisz {command}, aby go odtworzyć.',
+      noCreatureDataHint: 'Zaznacz jego żeton i wpisz {command}, aby go odtworzyć.',
       unknownAction: 'Nieznana akcja stwora: {action}',
       noSuchAttack: 'Tego ataku nie ma u tego stwora.',
       noFlavour: 'Ten stwór nie ma opisu.',
     },
     help: {
       import:
-        'Importuje blok statystyk z notatek MG każdego zaznaczonego tokena: tworzy dziennik i konfiguruje token. Gdy nic nie jest zaznaczone, pokazuje menu.',
-      name: 'Nadaje nowemu dziennikowi tę nazwę (tylko jeden token).',
+        'Importuje blok statystyk z notatek MG każdego zaznaczonego żetonu: tworzy dziennik i konfiguruje żeton. Gdy nic nie jest zaznaczone, pokazuje menu.',
+      name: 'Nadaje nowemu dziennikowi tę nazwę (tylko jeden żeton).',
       player: 'Tworzy stwora dla tego gracza: trafia do jego dziennika, a gracz go kontroluje.',
       fromHandout:
-        'Importuje blok statystyk z handoutu. Zaznaczony token również zostaje dla niego skonfigurowany.',
+        'Importuje blok statystyk z notatki. Zaznaczony żeton również zostaje dla niego skonfigurowany.',
       update:
-        'Odtwarza dzienniki zaznaczonych tokenów z ich edytowanych bloków statystyk, zachowując nazwę każdego dziennika, odnośniki i twoje własne zdolności.',
+        'Odtwarza dzienniki zaznaczonych żetonów z ich edytowanych bloków statystyk, zachowując nazwę każdego dziennika, odnośniki i twoje własne zdolności.',
       menu: 'Pokazuje menu.',
       config: 'Pokazuje ustawienia albo zmienia jedno z nich.',
       template:
-        'Kopiuje wbudowany szablon karty (pf1-roll20 lub pf1-community) do handoutu, który możesz zmieniać, i wybiera go w ustawieniach.',
+        'Kopiuje wbudowany szablon karty (pf1-roll20 lub pf1-community) do notatki, którą możesz zmieniać, i wybiera go w ustawieniach.',
       check:
-        'Sprawdza szablon karty bez zapisywania czegokolwiek: porównuje go z postaciami w grze, a dla zaznaczonych tokenów pokazuje wartości, które zapisałyby ich bloki statystyk. Pełny raport trafia do handoutu „CreatureGen - Check”.',
-      deck: 'Tworzy od nowa handouty pomocy i Command Deck.',
+        'Sprawdza szablon karty bez zapisywania czegokolwiek: porównuje go z postaciami w grze, a dla zaznaczonych żetonów pokazuje wartości, które zapisałyby ich bloki statystyk. Pełny raport trafia do notatki „CreatureGen - Check”.',
+      deck: 'Tworzy od nowa notatki pomocy i panelu poleceń.',
       help: 'Pokazuje tę listę.',
       act: 'To, co uruchamiają zdolności stwora. Nie trzeba tego wpisywać.',
     },
     deck: {
       importTitle: 'Import',
-      importDesc: 'Zaznacz tokeny z blokiem statystyk w notatkach MG.',
+      importDesc: 'Zaznacz żetony z blokiem statystyk w notatkach MG.',
       updateTitle: 'Aktualizacja',
-      updateDesc: 'Zaznacz tokeny, których bloki statystyk w dziennikach edytowałeś.',
+      updateDesc: 'Zaznacz żetony, których bloki statystyk w dziennikach edytowałeś.',
       templatesTitle: 'Szablony karty',
       templatesDesc:
         'Skopiuj wbudowany szablon, aby go zmienić, albo sprawdź wybrany bez zapisywania czegokolwiek.',
       menuTitle: 'Menu i ustawienia',
       menuDesc: 'Menu, ustawienia i lista poleceń.',
-      footer: 'Wszystko jest wyjaśnione w handoucie „{help}”.',
+      footer: 'Wszystko jest wyjaśnione w notatce „{help}”.',
     },
     handout: {
-      subtitle: 'Z bloków statystyk Pathfinder do tokenów gotowych do walki • v{version}',
+      subtitle: 'Z bloków statystyk Pathfinder do żetonów gotowych do walki • v{version}',
       intro:
-        'CreatureGen odczytuje blok statystyk Pathfinder (pierwsza edycja), tworzy dziennik z jego atrybutami i zdolnościami oraz konfiguruje token: nazwę, punkty wytrzymałości, Klasę Pancerza, rozmiar i widzenie.',
+        'CreatureGen odczytuje blok statystyk Pathfinder (pierwsza edycja), tworzy dziennik z jego atrybutami i zdolnościami oraz konfiguruje żeton: nazwę, punkty wytrzymałości, Klasę Pancerza, rozmiar i widzenie.',
       quickStart: {
         title: 'Szybki start',
         steps: [
           'Skopiuj blok statystyk z Archives of Nethys, pliku PDF lub Hero Lab, od wiersza z nazwą w dół.',
-          'Połóż token na mapie, otwórz jego ustawienia i wklej blok statystyk do notatek MG.',
-          'Zaznacz token i wpisz !creaturegen.',
-          'Używaj zdolności tokena: Inic, Wytr, Ref, Wola, Ataki, Umiejętn., Czary i Specjalne.',
+          'Połóż żeton na mapie, otwórz jego ustawienia i wklej blok statystyk do notatek MG.',
+          'Zaznacz żeton i wpisz !creaturegen.',
+          'Używaj zdolności żetonu: Inic, Wytr, Ref, Wola, Ataki, Umiejętn., Czary i Specjalne.',
         ],
         shared:
-          'Zaznacz kilka tokenów, aby zaimportować je wszystkie naraz. Tokeny tego samego stwora mają wspólny dziennik, a każdy zachowuje własne punkty wytrzymałości. Aktualizacja wspólnego dziennika zmienia go dla wszystkich jego tokenów. Sposób współdzielenia dzienników zmienisz w pozycji Tokeny o tej samej nazwie w ustawieniach.',
+          'Zaznacz kilka żetonów, aby zaimportować je wszystkie naraz. Żetony tego samego stwora mają wspólny dziennik, a każdy zachowuje własne punkty wytrzymałości. Aktualizacja wspólnego dziennika zmienia go dla wszystkich jego żetonów. Sposób współdzielenia dzienników zmienisz w pozycji Żetony o tej samej nazwie w ustawieniach.',
       },
       statblocks: {
         title: 'Bloki statystyk',
@@ -8420,7 +8423,7 @@ const CreatureGenMod = (() => {
           'Odczytywane są układy z Archives of Nethys, d20pfsrd, plików PDF Paizo i Hero Lab, niezależnie od wielkości liter (DEFENSE lub Defense).',
           'Wiersze zawinięte przez plik PDF lub Hero Lab są z powrotem łączone.',
           'Notatki MG mogą być zwykłym tekstem, tekstem sformatowanym lub sformatowane jako kod.',
-          'Blok statystyk może też pochodzić z handoutu: !creaturegen --from-handout, a po nim nazwa handoutu, odczytuje notatki handoutu, a jeśli ich nie ma, jego notatki MG.',
+          'Blok statystyk może też pochodzić z notatki: !creaturegen --from-handout, a po nim nazwa notatki, odczytuje jej treść, a jeśli jej nie ma, jej notatki MG.',
         ],
       },
       commands: {
@@ -8433,7 +8436,7 @@ const CreatureGenMod = (() => {
         intro:
           'Każda zdolność to krótkie polecenie Mod, które wskazuje dziennik po jego ID, więc zmiana nazwy dziennika jest bezpieczna. Mod rzuca kośćmi i rysuje kartę.',
         items: [
-          'Inic rzuca na inicjatywę i dodaje zaznaczone tokeny do kolejności tur.',
+          'Inic rzuca na inicjatywę i dodaje zaznaczone żetony do kolejności tur.',
           'Wytr, Ref i Wola rzucają rzuty obronne, a poniżej pokazują ewentualne premie warunkowe.',
           'Ataki wymieniają każdą opcję ataku. Wybranie jednej rzuca każdy atak w niej, z obrażeniami, zagrożeniami krytycznymi, rzutami na potwierdzenie i obrażeniami krytycznymi.',
           'Umiejętn. wymieniają umiejętności i testy atrybutów oraz łączą atuty z zasadami.',
@@ -8448,25 +8451,25 @@ const CreatureGenMod = (() => {
         default: 'Domyślnie',
         does: 'Co robi',
         rows: {
-          language: 'Język kart, nazw zdolności i handoutów.',
+          language: 'Język kart, nazw zdolności i notatek.',
           hpBar: 'Pasek pokazujący punkty wytrzymałości albo żaden.',
           acBar: 'Pasek pokazujący Klasę Pancerza albo żaden.',
           hitPoints:
-            'Używa punktów wytrzymałości z bloku statystyk albo rzuca na nie dla każdego tokena, także dla tokenów przeciągniętych później z dziennika.',
+            'Używa punktów wytrzymałości z bloku statystyk albo rzuca na nie dla każdego żetonu, także dla żetonów przeciągniętych później z dziennika.',
           playersSeeHp: 'Pozwala graczom widzieć pasek punktów wytrzymałości.',
-          showName: 'Pokazuje nazwę stwora pod jego tokenem.',
-          resize: 'Ustala rozmiar tokena według przestrzeni lub rozmiaru stwora.',
+          showName: 'Pokazuje nazwę stwora pod jego żetonem.',
+          resize: 'Ustala rozmiar żetonu według przestrzeni lub rozmiaru stwora.',
           vision:
-            'Nadaje tokenowi widzenie, z widzeniem w ciemności według jego zmysłów. Widzenie w słabym świetle ustawia jego mnożnik światła na 200%, więc przy każdym świetle widzi dwa razy dalej.',
-          defaultToken: 'Zapisuje token jako domyślny token dziennika.',
+            'Nadaje żetonowi widzenie, z widzeniem w ciemności według jego zmysłów. Widzenie w słabym świetle ustawia jego mnożnik światła na 200%, więc przy każdym świetle widzi dwa razy dalej.',
+          defaultToken: 'Zapisuje żeton jako domyślny żeton dziennika.',
           shareJournals:
-            'Czy tokeny tego samego stwora mają wspólny dziennik. match: gdy nazwa i blok statystyk się zgadzają. name: jeden dziennik na nazwę; pierwszy dziennik zostaje zachowany, a token z innym blokiem statystyk jest konfigurowany według niego. never: dziennik dla każdego tokena.',
+            'Czy żetony tego samego stwora mają wspólny dziennik. match: gdy nazwa i blok statystyk się zgadzają. name: jeden dziennik na nazwę; pierwszy dziennik zostaje zachowany, a żeton z innym blokiem statystyk jest konfigurowany według niego. never: dziennik dla każdego żetonu.',
           rollsTo: 'Czy rzuty są szeptane do MG, czy pokazywane wszystkim.',
           cardStyle: 'Pełne karty ataków albo jeden wiersz na atak.',
           critConfirm: 'Rzuca na potwierdzenie przy zagrożeniu krytycznym.',
           links: 'Dokąd prowadzą odnośniki z nazw czarów, atutów i umiejętności.',
           profile:
-            'Które pola karty postaci wypełniać dodatkowo: wbudowany szablon albo twój własny handout z szablonem.',
+            'Które pola karty postaci wypełniać dodatkowo: wbudowany szablon albo twoja własna notatka z szablonem.',
           showReadyMessage:
             'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
         },
@@ -8480,11 +8483,11 @@ const CreatureGenMod = (() => {
           'Pathfinder Community (pf1-community): wypełnia pola importu bloku statystyk NPC. Otwórz zakładkę NPC dziennika i naciśnij „Parse”, aby obliczyć sumy. CreatureGen zaznacza „Manual Recalc after Parse”, ponieważ przeliczenie karty liczy punkty wytrzymałości od nowa według połowy kości i gubi sumę z bloku statystyk. Późniejsze naciśnięcie własnego przycisku „Recalc” karty działa tak samo.',
         ],
         custom:
-          'Aby zmienić szablon albo wypełniać inną kartę, utwórz własny: naciśnij Dostosuj szablon karty w menu albo wpisz !creaturegen template pf1-roll20 Moja karta. Powstaje handout o nazwie „{prefix}”, po której następuje jego nazwa. Każdy wiersz to pole stwora, znak równości i atrybut karty:',
+          'Aby zmienić szablon albo wypełniać inną kartę, utwórz własny: naciśnij Dostosuj szablon karty w menu albo wpisz !creaturegen template pf1-roll20 Moja karta. Powstaje notatka o nazwie „{prefix}”, po której następuje jego nazwa. Każdy wiersz to pole stwora, znak równości i atrybut karty:',
         rules:
           'Dodaj |max, aby zapisać maksimum atrybutu. Wartość w cudzysłowie jest zapisywana dosłownie. „extends” w pierwszym wierszu zaczyna od wbudowanego szablonu, a późniejszy wiersz dla tego samego atrybutu zastępuje wcześniejszy. „skip” pomija atrybut. skill:Stealth to premia jednej umiejętności; umiejętność, której stwór nie ma, pozostaje nietknięta. Wiersze zaczynające się od # to notatki.',
         check:
-          'Aby przetestować szablon przed importem, naciśnij Sprawdź szablon karty w menu albo wpisz !creaturegen check. Niczego nie zapisuje. Porównuje szablon z atrybutami postaci, których nie utworzył CreatureGen, i wskazuje nazwy, których żadna z nich nie ma, pola, które karta oblicza formułą, oraz wbudowany szablon, który pasuje lepiej. Najpierw zaznacz tokeny, aby zobaczyć każdą wartość, którą zapisałyby ich bloki statystyk, i co zmieniłaby aktualizacja.',
+          'Aby przetestować szablon przed importem, naciśnij Sprawdź szablon karty w menu albo wpisz !creaturegen check. Niczego nie zapisuje. Porównuje szablon z atrybutami postaci, których nie utworzył CreatureGen, i wskazuje nazwy, których żadna z nich nie ma, pola, które karta oblicza formułą, oraz wbudowany szablon, który pasuje lepiej. Najpierw zaznacz żetony, aby zobaczyć każdą wartość, którą zapisałyby ich bloki statystyk, i co zmieniłaby aktualizacja.',
         fields: 'Pola stwora:',
       },
       languages: {
@@ -8499,7 +8502,7 @@ const CreatureGenMod = (() => {
         title: 'Aktualizacja z wersji 1.32',
         items: [
           'Dzienniki utworzone przez wersję 1.32 zachowują atrybuty CGen_, więc korzystające z nich makra nadal działają.',
-          'Zaznacz token z wersji 1.32 i wpisz !creaturegen --update, aby zastąpić jego stare zdolności nowymi. Zdolności dodane przez ciebie zostają zachowane.',
+          'Zaznacz żeton z wersji 1.32 i wpisz !creaturegen --update, aby zastąpić jego stare zdolności nowymi. Zdolności dodane przez ciebie zostają zachowane.',
           'Stare opcje nadal działają: -name, -player i -help. -set-design i -set-attack kierują teraz do ustawień.',
           'cgen_tmp.js i cgen_confirm.js nie są już potrzebne: potwierdzanie krytyków jest wbudowane.',
         ],
@@ -8508,7 +8511,7 @@ const CreatureGenMod = (() => {
         title: 'Rozwiązywanie problemów',
         items: [
           'Nie znaleziono bloku statystyk: notatki MG muszą zaczynać się od wiersza z nazwą stwora i jego SW. Sprawdź, czy przy wklejaniu zachowały się podziały wierszy.',
-          'Na kartach brakuje sekcji: blok statystyk może używać nagłówka, którego CreatureGen nie zna. Zaznacz token i uruchom !creaturegen check, aby zobaczyć, co zostało odczytane.',
+          'Na kartach brakuje sekcji: blok statystyk może używać nagłówka, którego CreatureGen nie zna. Zaznacz żeton i uruchom !creaturegen check, aby zobaczyć, co zostało odczytane.',
           'Własne pola karty pozostają puste: wybierz szablon karty w ustawieniach, a potem zaktualizuj dziennik poleceniem !creaturegen --update. Uruchom !creaturegen check, aby porównać szablon z kartami w twojej grze.',
           'Sumy na karcie Pathfinder Community są błędne: naciśnij „Parse” w zakładce NPC przy zaznaczonym „Manual Recalc after Parse”.',
         ],
@@ -8520,7 +8523,7 @@ const CreatureGenMod = (() => {
         fixes: 'Późniejsze poprawki: Dan Power (przedrostek CGen_, 2016) i Riley D. (2017).',
         ogl: 'Bloki statystyk Pathfinder to Open Game Content na licencji Open Game Licence; Pathfinder jest znakiem towarowym Paizo Inc.',
       },
-      footer: 'Przyciski znajdują się w handoucie „{deck}”.',
+      footer: 'Przyciski znajdują się w notatce „{deck}”.',
     },
   };
 
@@ -8537,7 +8540,7 @@ const CreatureGenMod = (() => {
     },
     menu: {
       intro:
-        'Cole um bloco de estatísticas de Pathfinder nas notas do MJ de um token, selecione o token e importe-o.',
+        'Cole um bloco de estatísticas de Pathfinder nas notas do Mestre de um token, selecione o token e importe-o.',
       version: 'Versão {version}',
       settingsTitle: 'Definições e ajuda',
     },
@@ -8579,7 +8582,7 @@ const CreatureGenMod = (() => {
         never: 'Um diário para cada token',
       },
       rollsTo: {
-        gm: 'O MJ',
+        gm: 'O Mestre',
         public: 'Todos',
       },
       cardStyle: {
@@ -8774,7 +8777,7 @@ const CreatureGenMod = (() => {
     },
     messages: {
       readyHint:
-        'Cole um bloco de estatísticas de Pathfinder nas notas do MJ de um token, selecione o token e escreva {command}.',
+        'Cole um bloco de estatísticas de Pathfinder nas notas do Mestre de um token, selecione o token e escreva {command}.',
       legacyState:
         'As definições deixadas pelo CreatureGen 1.32 foram removidas. Os estilos de cartão passaram a ser uma definição.',
       addedToTurnOrder: 'Adicionados à ordem de turnos: {count}.',
@@ -8783,14 +8786,14 @@ const CreatureGenMod = (() => {
         'Criados: {made}. Ligados a um diário existente: {linked}. Falhados: {failed}.',
       linked: '(ligado ao diário existente)',
       linkedDiffers:
-        'O bloco de estatísticas deste token difere do bloco do diário, por isso não foi usado. Para alterar o diário, edite o bloco de estatísticas nas notas do MJ e atualize-o.',
+        'O bloco de estatísticas deste token difere do bloco do diário, por isso não foi usado. Para alterar o diário, edite o bloco de estatísticas nas notas do Mestre e atualize-o.',
       updated: '(atualizado)',
       unnamedToken: 'Token sem nome',
       legacyDesign:
         'Os estilos de cartão da 1.32 deixaram de existir. Escolha cartões de ataque completos ou compactos nas definições: {command}',
       debugGone:
         'O registo de depuração da 1.32 deixou de existir. Os problemas são escritos na consola do Mod.',
-      handoutsRebuilt: 'Os folhetos de Ajuda e do Command Deck foram reconstruídos.',
+      handoutsRebuilt: 'Os folhetos de Ajuda e do Painel de comandos foram reconstruídos.',
       templateMade:
         'Foi criado o folheto «{name}» a partir do modelo {sheet}, e foi escolhido nas definições. Retire o comentário das linhas que quiser e altere-as: as linhas posteriores substituem as anteriores.',
       templateNotes: [
@@ -8811,15 +8814,15 @@ const CreatureGenMod = (() => {
         'Ficha Pathfinder Community: abra cada novo diário, vá ao separador NPC e carregue em «Parse» para preencher a ficha a partir dos campos do bloco de estatísticas. Deixe «Manual Recalc after Parse» assinalado: o recálculo da ficha volta a calcular os pontos de vida com metade dos dados e perde o total do bloco de estatísticas.',
     },
     errors: {
-      gmOnly: 'Só o MJ pode utilizar este comando.',
+      gmOnly: 'Só o Mestre pode utilizar este comando.',
       unknownCommand: 'Comando desconhecido: {command}',
       unknownCommandHint: 'Escreva {command} para ver uma lista de comandos.',
       badSetting: 'Essa definição ou valor não é válido: {key} {value}',
       badSettingHint: 'Abra as definições com {command}.',
       selectTokens: 'Selecione primeiro um ou mais tokens.',
-      noStatblock: 'Não foi encontrado nenhum bloco de estatísticas nas notas do MJ.',
+      noStatblock: 'Não foi encontrado nenhum bloco de estatísticas nas notas do Mestre.',
       noStatblockHandout:
-        'Não foi encontrado nenhum bloco de estatísticas nas notas nem nas notas do MJ.',
+        'Não foi encontrado nenhum bloco de estatísticas nas notas nem nas notas do Mestre.',
       noHandout: 'Não há nenhum folheto chamado «{name}».',
       noTemplate:
         'Não existe nenhum modelo de ficha incorporado chamado «{name}». Escolha um destes: {sheets}',
@@ -8838,7 +8841,7 @@ const CreatureGenMod = (() => {
     },
     help: {
       import:
-        'Importa o bloco de estatísticas das notas do MJ de cada token selecionado: cria um diário e prepara o token. Sem nada selecionado, mostra o menu.',
+        'Importa o bloco de estatísticas das notas do Mestre de cada token selecionado: cria um diário e prepara o token. Sem nada selecionado, mostra o menu.',
       name: 'Dá este nome ao novo diário (apenas um token).',
       player: 'Cria a criatura para este jogador: fica no diário dele e é ele quem a controla.',
       fromHandout:
@@ -8851,13 +8854,13 @@ const CreatureGenMod = (() => {
         'Copia um modelo de ficha incorporado (pf1-roll20 ou pf1-community) para um folheto que pode alterar, e escolhe-o nas definições.',
       check:
         'Verifica o modelo de ficha sem escrever nada: em comparação com as próprias personagens do jogo e, para os tokens selecionados, com os valores que os respetivos blocos de estatísticas escreveriam. O relatório completo vai para o folheto «CreatureGen - Check».',
-      deck: 'Reconstrói os folhetos de Ajuda e do Command Deck.',
+      deck: 'Reconstrói os folhetos de Ajuda e do Painel de comandos.',
       help: 'Mostra esta lista.',
       act: 'O que as ações de uma criatura executam. Não é preciso escrevê-lo.',
     },
     deck: {
       importTitle: 'Importar',
-      importDesc: 'Selecione tokens com um bloco de estatísticas nas notas do MJ.',
+      importDesc: 'Selecione tokens com um bloco de estatísticas nas notas do Mestre.',
       updateTitle: 'Atualizar',
       updateDesc: 'Selecione tokens cujos blocos de estatísticas do diário tenha editado.',
       templatesTitle: 'Modelos de ficha',
@@ -8876,7 +8879,7 @@ const CreatureGenMod = (() => {
         title: 'Início rápido',
         steps: [
           'Copie um bloco de estatísticas do Archives of Nethys, de um PDF ou do Hero Lab, a partir da linha do nome.',
-          'Coloque um token no mapa, abra as definições dele e cole o bloco de estatísticas nas notas do MJ.',
+          'Coloque um token no mapa, abra as definições dele e cole o bloco de estatísticas nas notas do Mestre.',
           'Selecione o token e escreva !creaturegen.',
           'Utilize as ações do token: Inic, Fort, Ref, Von, Ataques, Perícias, Feitiços e Especiais.',
         ],
@@ -8889,8 +8892,8 @@ const CreatureGenMod = (() => {
           'O bloco de estatísticas tem de começar pela linha do nome e o respetivo ND (CR), por exemplo «Troll CR 5». O texto acima da linha do nome é guardado como descrição da criatura.',
           'São lidos os formatos do Archives of Nethys, do d20pfsrd, dos PDF da Paizo e do Hero Lab, em maiúsculas ou minúsculas (DEFENSE ou Defense).',
           'As linhas quebradas por um PDF ou pelo Hero Lab voltam a ser unidas.',
-          'As notas do MJ podem ser texto simples, texto formatado ou formatadas como código.',
-          'Um bloco de estatísticas também pode vir de um folheto: !creaturegen --from-handout seguido do nome do folheto lê as notas do folheto ou, na falta delas, as notas do MJ.',
+          'As notas do Mestre podem ser texto simples, texto formatado ou formatadas como código.',
+          'Um bloco de estatísticas também pode vir de um folheto: !creaturegen --from-handout seguido do nome do folheto lê as notas do folheto ou, na falta delas, as notas do Mestre.',
         ],
       },
       commands: {
@@ -8931,14 +8934,14 @@ const CreatureGenMod = (() => {
           defaultToken: 'Guarda o token como token predefinido do diário.',
           shareJournals:
             'Se os tokens da mesma criatura partilham um único diário. match: quando o nome e o bloco de estatísticas coincidem. name: um diário por nome; mantém-se o primeiro diário, e um token com outro bloco de estatísticas é configurado a partir dele. never: um diário para cada token.',
-          rollsTo: 'Se os lançamentos são sussurrados ao MJ ou mostrados a todos.',
+          rollsTo: 'Se os lançamentos são sussurrados ao Mestre ou mostrados a todos.',
           cardStyle: 'Cartões de ataque completos, ou uma linha por ataque.',
           critConfirm: 'Lança uma confirmação numa ameaça de crítico.',
           links: 'Para onde apontam as ligações dos nomes de feitiços, talentos e perícias.',
           profile:
             'Que campos próprios de uma ficha de personagem preencher também: um modelo incorporado ou o seu próprio folheto de modelo.',
           showReadyMessage:
-            'Sussurra ao MJ um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+            'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
         },
       },
       profiles: {
@@ -8977,7 +8980,7 @@ const CreatureGenMod = (() => {
       troubleshooting: {
         title: 'Resolução de problemas',
         items: [
-          'Não foi encontrado nenhum bloco de estatísticas: as notas do MJ têm de começar pela linha do nome e o ND da criatura. Verifique se a colagem manteve as quebras de linha.',
+          'Não foi encontrado nenhum bloco de estatísticas: as notas do Mestre têm de começar pela linha do nome e o ND da criatura. Verifique se a colagem manteve as quebras de linha.',
           'Falta uma secção nos cartões: o bloco de estatísticas pode usar um título que o CreatureGen não conhece. Selecione o token e execute !creaturegen check para ver o que foi lido.',
           'Os campos próprios da ficha ficam vazios: escolha um modelo de ficha nas definições e depois atualize o diário com !creaturegen --update. Execute !creaturegen check para comparar o modelo com as fichas do seu jogo.',
           'Os totais da ficha Pathfinder Community estão errados: carregue em «Parse» no separador NPC com «Manual Recalc after Parse» assinalado.',
@@ -9260,7 +9263,7 @@ const CreatureGenMod = (() => {
         'Os designs de cartão da 1.32 não existem mais. Escolha cartões de ataque completos ou compactos nas configurações: {command}',
       debugGone:
         'O registro de depuração da 1.32 não existe mais. Os problemas são gravados no console do Mod.',
-      handoutsRebuilt: 'Os folhetos de Ajuda e do Command Deck foram recriados.',
+      handoutsRebuilt: 'Os folhetos de Ajuda e do Painel de comandos foram recriados.',
       templateMade:
         'O folheto “{name}” foi criado a partir do modelo {sheet} e escolhido nas configurações. Descomente e altere as linhas que quiser: linhas posteriores substituem as anteriores.',
       templateNotes: [
@@ -9321,7 +9324,7 @@ const CreatureGenMod = (() => {
         'Copia um modelo de ficha embutido (pf1-roll20 ou pf1-community) para um folheto que você pode alterar e o escolhe nas configurações.',
       check:
         'Verifica o modelo de ficha sem gravar nada: comparando com os próprios personagens do jogo e, para os tokens selecionados, com os valores que os blocos de estatísticas deles gravariam. O relatório completo vai para o folheto “CreatureGen - Check”.',
-      deck: 'Recria os folhetos de Ajuda e do Command Deck.',
+      deck: 'Recria os folhetos de Ajuda e do Painel de comandos.',
       help: 'Mostra esta lista.',
       act: 'O que as ações de uma criatura executam. Você não precisa digitar.',
     },
@@ -9533,7 +9536,7 @@ const CreatureGenMod = (() => {
       },
       profile: {
         none: 'Нет (только атрибуты CGen_)',
-        custom: '{name} (раздатка)',
+        custom: '{name} (раздаточный материал)',
       },
     },
     buttons: {
@@ -9543,13 +9546,13 @@ const CreatureGenMod = (() => {
       back: 'Назад',
       settings: 'Настройки',
       help: 'Команды',
-      helpHandout: 'Раздатка справки',
+      helpHandout: 'Раздаточный материал справки',
       importSelected: 'Импорт выделенных токенов',
       copyTemplate: 'Настроить шаблон листа',
       check: 'Проверить шаблон листа',
       checkReport: 'Полный отчёт',
       importNamed: 'Импорт с именем',
-      importHandout: 'Импорт из раздатки',
+      importHandout: 'Импорт из раздаточного материала',
       update: 'Обновить выделенные журналы',
       showPlayers: 'Показать игрокам',
       hideReady: 'Скрыть при загрузке',
@@ -9560,7 +9563,7 @@ const CreatureGenMod = (() => {
         'Шаблон листа не выбран, поэтому записываются только атрибуты CGen_. Они работают с любым листом.',
       template: 'Шаблон: {name} (атрибутов: {count}).',
       missing:
-        'Раздатка шаблона «{name}» отсутствует, поэтому при импорте записываются только атрибуты CGen_. Выберите другой шаблон или создайте раздатку заново.',
+        'Раздаточный материал шаблона «{name}» отсутствует, поэтому при импорте записываются только атрибуты CGen_. Выберите другой шаблон или создайте раздаточный материал заново.',
       sheets: 'Сравнение с персонажами, созданными не CreatureGen: {count}.',
       found: 'Эти персонажи используют лист {names}.',
       wrongSheet:
@@ -9597,7 +9600,7 @@ const CreatureGenMod = (() => {
       problems: 'На что обратить внимание: {count}. Ничего не записано.',
       clean: 'Проблем не найдено. Ничего не записано.',
       footer:
-        'Создано командой !creaturegen check. Это пробный прогон: в персонажах ничего не изменено. Запустите снова, чтобы обновить эту раздатку.',
+        'Создано командой !creaturegen check. Это пробный прогон: в персонажах ничего не изменено. Запустите снова, чтобы обновить этот раздаточный материал.',
       was: 'было {value}',
       columns: {
         attribute: 'Атрибут',
@@ -9616,7 +9619,7 @@ const CreatureGenMod = (() => {
     },
     prompts: {
       name: 'Имя существа',
-      handout: 'Название раздатки',
+      handout: 'Название раздаточного материала',
       template: 'Исходный лист',
       templateName: 'Название вашего шаблона',
       templateDefault: 'Мой лист',
@@ -9728,9 +9731,9 @@ const CreatureGenMod = (() => {
       legacyDesign:
         'Оформления карточек из 1.32 больше нет. Выберите полные или компактные карточки атак в настройках: {command}',
       debugGone: 'Журнала отладки из 1.32 больше нет. Проблемы записываются в консоль Mod.',
-      handoutsRebuilt: 'Раздатки справки и Command Deck пересозданы.',
+      handoutsRebuilt: 'Раздаточные материалы справки и панели команд пересозданы.',
       templateMade:
-        'Создана раздатка «{name}» на основе шаблона {sheet}, и она выбрана в настройках. Раскомментируйте и измените нужные строки: более поздние строки заменяют более ранние.',
+        'Создан раздаточный материал «{name}» на основе шаблона {sheet}, и он выбран в настройках. Раскомментируйте и измените нужные строки: более поздние строки заменяют более ранние.',
       templateNotes: [
         'Этот шаблон основан на встроенном (строка extends ниже).',
         'Чтобы изменить, куда идёт значение, скопируйте его строку ниже строки extends без # и измените атрибут.',
@@ -9743,7 +9746,7 @@ const CreatureGenMod = (() => {
       noName: 'Имя существа не найдено.',
       missing: 'Не найдено в блоке характеристик: {field}.',
       profileMissing:
-        'Раздатка шаблона листа для «{name}» не найдена, поэтому записаны только атрибуты CGen_.',
+        'Раздаточный материал шаблона листа для «{name}» не найден, поэтому записаны только атрибуты CGen_.',
       profileLines: 'Непонятые строки в шаблоне листа «{name}»: {lines}',
       pressParse:
         'Лист Pathfinder Community: откройте каждый новый журнал, перейдите на вкладку NPC и нажмите «Parse», чтобы заполнить лист из полей блока характеристик. Оставьте флажок «Manual Recalc after Parse»: пересчёт листа заново считает хиты по половине костей и теряет итог из блока характеристик.',
@@ -9757,10 +9760,11 @@ const CreatureGenMod = (() => {
       selectTokens: 'Сначала выделите один или несколько токенов.',
       noStatblock: 'В заметках мастера не найден блок характеристик.',
       noStatblockHandout: 'Ни в заметках, ни в заметках мастера не найден блок характеристик.',
-      noHandout: 'Раздатки с названием «{name}» нет.',
+      noHandout: 'Раздаточного материала с названием «{name}» нет.',
       noTemplate: 'Встроенного шаблона листа «{name}» нет. Выберите один из: {sheets}',
-      templateExists: 'Раздатка «{name}» уже существует. Дайте шаблону другое название.',
-      handoutName: 'Укажите название раздатки после --from-handout.',
+      templateExists:
+        'Раздаточный материал «{name}» уже существует. Дайте шаблону другое название.',
+      handoutName: 'Укажите название раздаточного материала после --from-handout.',
       noPlayer: 'Игрока с именем «{name}» нет.',
       notLinked: 'Токен не представляет ни один журнал.',
       notCreatureGen: 'Этот журнал создан не CreatureGen.',
@@ -9778,16 +9782,16 @@ const CreatureGenMod = (() => {
       name: 'Даёт новому журналу это имя (только для одного токена).',
       player: 'Создаёт существо для этого игрока: оно попадает в его журнал, и он им управляет.',
       fromHandout:
-        'Импортирует блок характеристик из раздатки. Выделенный токен тоже настраивается для него.',
+        'Импортирует блок характеристик из раздаточного материала. Выделенный токен тоже настраивается для него.',
       update:
         'Пересоздаёт журналы выделенных токенов по отредактированным блокам характеристик, сохраняя имя каждого журнала, ссылки и ваши собственные способности.',
       menu: 'Показывает меню.',
       config: 'Показывает настройки или меняет одну из них.',
       template:
-        'Копирует встроенный шаблон листа (pf1-roll20 или pf1-community) в раздатку, которую можно менять, и выбирает его в настройках.',
+        'Копирует встроенный шаблон листа (pf1-roll20 или pf1-community) в раздаточный материал, который можно менять, и выбирает его в настройках.',
       check:
-        'Проверяет шаблон листа, ничего не записывая: по собственным персонажам игры и, для выделенных токенов, по значениям, которые записали бы их блоки характеристик. Полный отчёт попадает в раздатку «CreatureGen - Check».',
-      deck: 'Пересоздаёт раздатки справки и Command Deck.',
+        'Проверяет шаблон листа, ничего не записывая: по собственным персонажам игры и, для выделенных токенов, по значениям, которые записали бы их блоки характеристик. Полный отчёт попадает в раздаточный материал «CreatureGen - Check».',
+      deck: 'Пересоздаёт раздаточные материалы справки и панели команд.',
       help: 'Показывает этот список.',
       act: 'То, что запускают способности существа. Вводить вручную не нужно.',
     },
@@ -9801,7 +9805,7 @@ const CreatureGenMod = (() => {
         'Скопируйте встроенный шаблон, чтобы изменить его, или проверьте выбранный, ничего не записывая.',
       menuTitle: 'Меню и настройки',
       menuDesc: 'Меню, настройки и список команд.',
-      footer: 'Всё объясняется в раздатке «{help}».',
+      footer: 'Всё объясняется в раздаточном материале «{help}».',
     },
     handout: {
       subtitle: 'Блоки характеристик Pathfinder в готовые к бою токены • v{version}',
@@ -9825,7 +9829,7 @@ const CreatureGenMod = (() => {
           'Читаются форматы Archives of Nethys, d20pfsrd, PDF от Paizo и Hero Lab, в любом регистре (DEFENSE или Defense).',
           'Строки, разорванные PDF или Hero Lab, снова соединяются.',
           'Заметки мастера могут быть обычным текстом, форматированным текстом или оформлены как код.',
-          'Блок характеристик можно взять и из раздатки: !creaturegen --from-handout и её название читает заметки раздатки, а если их нет — её заметки мастера.',
+          'Блок характеристик можно взять и из раздаточного материала: !creaturegen --from-handout и его название читает его заметки, а если их нет — его заметки мастера.',
         ],
       },
       commands: {
@@ -9853,7 +9857,7 @@ const CreatureGenMod = (() => {
         default: 'По умолчанию',
         does: 'Что делает',
         rows: {
-          language: 'Язык карточек, названий способностей и раздаток.',
+          language: 'Язык карточек, названий способностей и раздаточных материалов.',
           hpBar: 'Полоса, показывающая хиты, или никакая.',
           acBar: 'Полоса, показывающая КД, или никакая.',
           hitPoints:
@@ -9871,7 +9875,7 @@ const CreatureGenMod = (() => {
           critConfirm: 'Бросает подтверждение при угрозе крита.',
           links: 'Куда ведут ссылки с названий заклинаний, черт и навыков.',
           profile:
-            'Какие собственные поля листа персонажа заполнять дополнительно: встроенный шаблон или ваша раздатка шаблона.',
+            'Какие собственные поля листа персонажа заполнять дополнительно: встроенный шаблон или ваш раздаточный материал шаблона.',
           showReadyMessage:
             'При каждом запуске песочницы API шепчет мастеру короткую карточку с кнопками Меню, Справка и Настройки.',
         },
@@ -9885,7 +9889,7 @@ const CreatureGenMod = (() => {
           'Pathfinder Community (pf1-community): заполняет поля импорта блока характеристик НИП. Откройте вкладку NPC журнала и нажмите «Parse», чтобы рассчитать итоги. CreatureGen ставит флажок «Manual Recalc after Parse», потому что пересчёт листа заново считает хиты по половине костей и теряет итог из блока характеристик. Если позже нажать собственную кнопку «Recalc» листа, произойдёт то же самое.',
         ],
         custom:
-          'Чтобы изменить шаблон или заполнять другой лист, создайте свой: нажмите Настроить шаблон листа в меню или введите !creaturegen template pf1-roll20 Мой лист. Будет создана раздатка с названием «{prefix}» и именем шаблона. Каждая строка — это поле существа, знак равенства и атрибут листа:',
+          'Чтобы изменить шаблон или заполнять другой лист, создайте свой: нажмите Настроить шаблон листа в меню или введите !creaturegen template pf1-roll20 Мой лист. Будет создан раздаточный материал с названием «{prefix}» и именем шаблона. Каждая строка — это поле существа, знак равенства и атрибут листа:',
         rules:
           'Добавьте |max, чтобы записать максимум атрибута. Значение в кавычках записывается как есть. «extends» в первой строке берёт за основу встроенный шаблон, а более поздняя строка для того же атрибута заменяет более раннюю. «skip» пропускает атрибут. skill:Stealth — бонус одного навыка; навык, которого у существа нет, остаётся нетронутым. Строки, начинающиеся с #, — примечания.',
         check:
@@ -9925,7 +9929,7 @@ const CreatureGenMod = (() => {
         fixes: 'Последующие исправления: Dan Power (префикс CGen_, 2016) и Riley D. (2017).',
         ogl: 'Блоки характеристик Pathfinder — открытый игровой контент по лицензии Open Game Licence (Открытая игровая лицензия); Pathfinder — товарный знак Paizo Inc.',
       },
-      footer: 'Кнопки находятся в раздатке «{deck}».',
+      footer: 'Кнопки находятся в раздаточном материале «{deck}».',
     },
   };
 
@@ -9998,7 +10002,7 @@ const CreatureGenMod = (() => {
       },
       profile: {
         none: 'Ninguna (solo atributos CGen_)',
-        custom: '{name} (folleto)',
+        custom: '{name} (documento)',
       },
     },
     buttons: {
@@ -10008,13 +10012,13 @@ const CreatureGenMod = (() => {
       back: 'Atrás',
       settings: 'Ajustes',
       help: 'Comandos',
-      helpHandout: 'Folleto de ayuda',
+      helpHandout: 'Documento de ayuda',
       importSelected: 'Importar fichas seleccionadas',
       copyTemplate: 'Personalizar una plantilla de hoja',
       check: 'Comprobar la plantilla de hoja',
       checkReport: 'Informe completo',
       importNamed: 'Importar con un nombre',
-      importHandout: 'Importar desde un folleto',
+      importHandout: 'Importar desde un documento',
       update: 'Actualizar entradas seleccionadas',
       showPlayers: 'Mostrar a los jugadores',
       hideReady: 'Ocultar al cargar',
@@ -10025,7 +10029,7 @@ const CreatureGenMod = (() => {
         'No hay ninguna plantilla de hoja elegida, así que solo se escriben los atributos CGen_. Funcionan con cualquier hoja.',
       template: 'Plantilla: {name} ({count} atributos).',
       missing:
-        'Falta el folleto de plantilla «{name}», así que las importaciones solo escriben los atributos CGen_. Elige otra plantilla o vuelve a crear el folleto.',
+        'Falta el documento de plantilla «{name}», así que las importaciones solo escriben los atributos CGen_. Elige otra plantilla o vuelve a crear el documento.',
       sheets: 'Comparada con {count} personajes que no creó CreatureGen.',
       found: 'Esos personajes usan la hoja {names}.',
       wrongSheet:
@@ -10063,7 +10067,7 @@ const CreatureGenMod = (() => {
       problems: 'Cosas que revisar: {count}. No se ha escrito nada.',
       clean: 'No se han encontrado problemas. No se ha escrito nada.',
       footer:
-        'Creado por !creaturegen check. Es una simulación: no se ha cambiado nada en los personajes. Vuelve a ejecutarlo para actualizar este folleto.',
+        'Creado por !creaturegen check. Es una simulación: no se ha cambiado nada en los personajes. Vuelve a ejecutarlo para actualizar este documento.',
       was: 'antes {value}',
       columns: {
         attribute: 'Atributo',
@@ -10082,7 +10086,7 @@ const CreatureGenMod = (() => {
     },
     prompts: {
       name: 'Nombre de la criatura',
-      handout: 'Nombre del folleto',
+      handout: 'Nombre del documento',
       template: 'Hoja de partida',
       templateName: 'Nombre de tu plantilla',
       templateDefault: 'Mi hoja',
@@ -10195,9 +10199,9 @@ const CreatureGenMod = (() => {
         'Los diseños de tarjeta de 1.32 ya no existen. Elige tarjetas de ataque completas o compactas en los ajustes: {command}',
       debugGone:
         'El registro de depuración de 1.32 ya no existe. Los problemas se escriben en la consola de Mod.',
-      handoutsRebuilt: 'Se han rehecho los folletos de Ayuda y de Command Deck.',
+      handoutsRebuilt: 'Se han rehecho los documentos de Ayuda y del Panel de comandos.',
       templateMade:
-        'Se ha creado el folleto «{name}» a partir de la plantilla {sheet} y se ha elegido en los ajustes. Quita el comentario de las líneas que quieras y cámbialas: las líneas posteriores sustituyen a las anteriores.',
+        'Se ha creado el documento «{name}» a partir de la plantilla {sheet} y se ha elegido en los ajustes. Quita el comentario de las líneas que quieras y cámbialas: las líneas posteriores sustituyen a las anteriores.',
       templateNotes: [
         'Esta plantilla parte de una integrada (la línea extends de abajo).',
         'Para cambiar adónde va un valor, copia su línea debajo de la línea extends sin el # y cambia el atributo.',
@@ -10210,7 +10214,7 @@ const CreatureGenMod = (() => {
       noName: 'No se ha encontrado el nombre de la criatura.',
       missing: 'No está en el bloque de estadísticas: {field}.',
       profileMissing:
-        'No se ha encontrado el folleto de plantilla de hoja de «{name}», así que solo se han escrito los atributos CGen_.',
+        'No se ha encontrado el documento de plantilla de hoja de «{name}», así que solo se han escrito los atributos CGen_.',
       profileLines: 'Líneas de la plantilla de hoja «{name}» que no se han entendido: {lines}',
       pressParse:
         'Hoja Pathfinder Community: abre cada entrada nueva del diario, ve a su pestaña NPC y pulsa «Parse» para rellenar la hoja con los campos del bloque de estadísticas. Deja marcada la casilla «Manual Recalc after Parse»: el recálculo de la hoja vuelve a calcular los puntos de golpe con la mitad de los dados y pierde el total del bloque de estadísticas.',
@@ -10225,11 +10229,11 @@ const CreatureGenMod = (() => {
       noStatblock: 'No se ha encontrado ningún bloque de estadísticas en sus notas del DJ.',
       noStatblockHandout:
         'No se ha encontrado ningún bloque de estadísticas en sus notas ni en sus notas del DJ.',
-      noHandout: 'No hay ningún folleto llamado «{name}».',
+      noHandout: 'No hay ningún documento llamado «{name}».',
       noTemplate:
         'No hay ninguna plantilla de hoja integrada llamada «{name}». Elige una de estas: {sheets}',
-      templateExists: 'El folleto «{name}» ya existe. Dale otro nombre a tu plantilla.',
-      handoutName: 'Indica el nombre del folleto después de --from-handout.',
+      templateExists: 'El documento «{name}» ya existe. Dale otro nombre a tu plantilla.',
+      handoutName: 'Indica el nombre del documento después de --from-handout.',
       noPlayer: 'No hay ningún jugador llamado «{name}».',
       notLinked: 'La ficha no representa ninguna entrada del diario.',
       notCreatureGen: 'Esta entrada del diario no la ha creado CreatureGen.',
@@ -10247,16 +10251,16 @@ const CreatureGenMod = (() => {
       name: 'Da este nombre a la nueva entrada del diario (solo una ficha).',
       player: 'Crea la criatura para este jugador: va a su diario y la controla él.',
       fromHandout:
-        'Importa el bloque de estadísticas de un folleto. Si hay una ficha seleccionada, también la prepara.',
+        'Importa el bloque de estadísticas de un documento. Si hay una ficha seleccionada, también la prepara.',
       update:
         'Reconstruye las entradas del diario de las fichas seleccionadas a partir de sus bloques de estadísticas editados, y conserva el nombre, los enlaces y tus propias acciones de cada entrada.',
       menu: 'Muestra el menú.',
       config: 'Muestra los ajustes o cambia uno.',
       template:
-        'Copia una plantilla de hoja integrada (pf1-roll20 o pf1-community) en un folleto que puedes cambiar, y la elige en los ajustes.',
+        'Copia una plantilla de hoja integrada (pf1-roll20 o pf1-community) en un documento que puedes cambiar, y la elige en los ajustes.',
       check:
-        'Comprueba la plantilla de hoja sin escribir nada: frente a los propios personajes de la partida y, para las fichas seleccionadas, frente a los valores que escribirían sus bloques de estadísticas. El informe completo va al folleto «CreatureGen - Check».',
-      deck: 'Reconstruye los folletos de Ayuda y de Command Deck.',
+        'Comprueba la plantilla de hoja sin escribir nada: frente a los propios personajes de la partida y, para las fichas seleccionadas, frente a los valores que escribirían sus bloques de estadísticas. El informe completo va al documento «CreatureGen - Check».',
+      deck: 'Reconstruye los documentos de Ayuda y del Panel de comandos.',
       help: 'Muestra esta lista.',
       act: 'Lo que ejecutan las acciones de una criatura. No hace falta escribirlo.',
     },
@@ -10270,7 +10274,7 @@ const CreatureGenMod = (() => {
         'Copia una plantilla integrada para cambiarla, o comprueba la elegida sin escribir nada.',
       menuTitle: 'Menú y ajustes',
       menuDesc: 'El menú, los ajustes y la lista de comandos.',
-      footer: 'Todo se explica en el folleto «{help}».',
+      footer: 'Todo se explica en el documento «{help}».',
     },
     handout: {
       subtitle:
@@ -10295,7 +10299,7 @@ const CreatureGenMod = (() => {
           'Se leen los formatos de Archives of Nethys, d20pfsrd, los PDF de Paizo y Hero Lab, en mayúsculas o minúsculas (DEFENSE o Defense).',
           'Las líneas cortadas por un PDF o por Hero Lab se vuelven a unir.',
           'Las notas del DJ pueden ser texto sin formato, texto enriquecido o tener formato de código.',
-          'Un bloque de estadísticas también puede venir de un folleto: !creaturegen --from-handout seguido de su nombre lee las notas del folleto o, si no las hay, sus notas del DJ.',
+          'Un bloque de estadísticas también puede venir de un documento: !creaturegen --from-handout seguido de su nombre lee las notas del documento o, si no las hay, sus notas del DJ.',
         ],
       },
       commands: {
@@ -10323,7 +10327,7 @@ const CreatureGenMod = (() => {
         default: 'Predeterminado',
         does: 'Qué hace',
         rows: {
-          language: 'Idioma de las tarjetas, los nombres de las acciones y los folletos.',
+          language: 'Idioma de las tarjetas, los nombres de las acciones y los documentos.',
           hpBar: 'La barra que muestra los puntos de golpe, o ninguna.',
           acBar: 'La barra que muestra la Clase de Armadura, o ninguna.',
           hitPoints:
@@ -10341,7 +10345,7 @@ const CreatureGenMod = (() => {
           critConfirm: 'Tira una confirmación ante una amenaza de crítico.',
           links: 'Adónde enlazan los nombres de conjuros, dotes y habilidades.',
           profile:
-            'Qué campos propios de una hoja de personaje rellenar también: una plantilla integrada o tu propio folleto de plantilla.',
+            'Qué campos propios de una hoja de personaje rellenar también: una plantilla integrada o tu propio documento de plantilla.',
           showReadyMessage:
             'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
         },
@@ -10355,7 +10359,7 @@ const CreatureGenMod = (() => {
           'Pathfinder Community (pf1-community): rellena los campos de importación de bloque de estadísticas del PNJ. Abre la pestaña NPC de la entrada y pulsa «Parse» para calcular los totales. CreatureGen marca «Manual Recalc after Parse», porque el recálculo de la hoja vuelve a calcular los puntos de golpe con la mitad de los dados y pierde el total del bloque de estadísticas. Pulsar más tarde el propio botón «Recalc» de la hoja tiene el mismo efecto.',
         ],
         custom:
-          'Para cambiar una plantilla, o para rellenar otra hoja, crea la tuya: pulsa Personalizar una plantilla de hoja en el menú o escribe !creaturegen template pf1-roll20 Mi hoja. Se crea un folleto llamado «{prefix}» seguido de su nombre. Cada línea es un campo de la criatura, un signo igual y el atributo de la hoja:',
+          'Para cambiar una plantilla, o para rellenar otra hoja, crea la tuya: pulsa Personalizar una plantilla de hoja en el menú o escribe !creaturegen template pf1-roll20 Mi hoja. Se crea un documento llamado «{prefix}» seguido de su nombre. Cada línea es un campo de la criatura, un signo igual y el atributo de la hoja:',
         rules:
           'Añade |max para escribir el máximo de un atributo. Un valor entre comillas se escribe tal cual. «extends» en la primera línea parte de una plantilla integrada, y una línea posterior para el mismo atributo sustituye a una anterior. «skip» omite un atributo. skill:Stealth es el bonificador de una habilidad; una habilidad que la criatura no tenga no se toca. Las líneas que empiezan por # son notas.',
         check:
@@ -10395,7 +10399,7 @@ const CreatureGenMod = (() => {
         fixes: 'Correcciones posteriores de Dan Power (el prefijo CGen_, 2016) y Riley D. (2017).',
         ogl: 'Los bloques de estadísticas de Pathfinder son Contenido de Juego Abierto bajo la Open Game Licence (Licencia de Juego Abierto); Pathfinder es una marca registrada de Paizo Inc.',
       },
-      footer: 'Los botones están en el folleto «{deck}».',
+      footer: 'Los botones están en el documento «{deck}».',
     },
   };
 
@@ -10662,7 +10666,7 @@ const CreatureGenMod = (() => {
       legacyDesign:
         'Kortdesignerna från 1.32 är borta. Välj fullständiga eller kompakta attackkort i inställningarna: {command}',
       debugGone: 'Felsökningsloggen från 1.32 är borta. Problem skrivs till Mod-konsolen.',
-      handoutsRebuilt: 'Handoutsen Help och Command Deck byggdes om.',
+      handoutsRebuilt: 'Handoutsen Hjälp och Kommandopanel byggdes om.',
       templateMade:
         'Skapade handouten ”{name}” från mallen {sheet} och valde den i inställningarna. Avkommentera och ändra de rader du vill: senare rader ersätter tidigare.',
       templateNotes: [
@@ -10722,7 +10726,7 @@ const CreatureGenMod = (() => {
         'Kopierar en inbyggd arkmall (pf1-roll20 eller pf1-community) till en handout som du kan ändra och väljer den i inställningarna.',
       check:
         'Kontrollerar arkmallen utan att skriva något: mot spelets egna rollpersoner och, för markerade tokens, de värden deras statblock skulle skriva. Den fullständiga rapporten hamnar i handouten ”CreatureGen - Check”.',
-      deck: 'Bygger om handoutsen Help och Command Deck.',
+      deck: 'Bygger om handoutsen Hjälp och Kommandopanel.',
       help: 'Visar den här listan.',
       act: 'Det som en varelses förmågor kör. Du behöver inte skriva det.',
     },
@@ -11129,7 +11133,7 @@ const CreatureGenMod = (() => {
       legacyDesign:
         '1.32’nin kart tasarımları kaldırıldı. Ayarlardan tam veya kompakt saldırı kartlarını seçin: {command}',
       debugGone: '1.32’nin hata ayıklama günlüğü kaldırıldı. Sorunlar Mod konsoluna yazılır.',
-      handoutsRebuilt: 'Help ve Command Deck belgeleri yeniden oluşturuldu.',
+      handoutsRebuilt: 'Yardım ve Komut Paneli belgeleri yeniden oluşturuldu.',
       templateMade:
         '{sheet} şablonundan “{name}” belgesi oluşturuldu ve ayarlarda seçildi. İstediğiniz satırların yorumunu kaldırıp değiştirin: sonraki satırlar öncekilerin yerini alır.',
       templateNotes: [
@@ -11189,7 +11193,7 @@ const CreatureGenMod = (() => {
         'Yerleşik bir sayfa şablonunu (pf1-roll20 veya pf1-community) değiştirebileceğiniz bir belgeye kopyalar ve ayarlarda seçer.',
       check:
         'Sayfa şablonunu hiçbir şey yazmadan denetler: oyunun kendi karakterlerine karşı ve seçili token’lar için istatistik bloklarının yazacağı değerlere göre. Tam rapor “CreatureGen - Check” belgesine yazılır.',
-      deck: 'Help ve Command Deck belgelerini yeniden oluşturur.',
+      deck: 'Yardım ve Komut Paneli belgelerini yeniden oluşturur.',
       help: 'Bu listeyi gösterir.',
       act: 'Bir yaratığın yeteneklerinin çalıştırdığı komut. Bunu yazmanız gerekmez.',
     },
@@ -11343,7 +11347,8 @@ const CreatureGenMod = (() => {
       hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
     },
     menu: {
-      intro: 'Вставте статблок Pathfinder у нотатки ГМ токена, виберіть токен і імпортуйте його.',
+      intro:
+        'Вставте статблок Pathfinder у нотатки майстра токена, виберіть токен і імпортуйте його.',
       version: 'Версія {version}',
       settingsTitle: 'Налаштування й довідка',
     },
@@ -11385,7 +11390,7 @@ const CreatureGenMod = (() => {
         never: 'Журнал для кожного токена',
       },
       rollsTo: {
-        gm: 'ГМ',
+        gm: 'Майстер',
         public: 'Усі',
       },
       cardStyle: {
@@ -11399,7 +11404,7 @@ const CreatureGenMod = (() => {
       },
       profile: {
         none: 'Немає (лише атрибути CGen_)',
-        custom: '{name} (роздатка)',
+        custom: '{name} (роздатковий матеріал)',
       },
     },
     buttons: {
@@ -11409,13 +11414,13 @@ const CreatureGenMod = (() => {
       back: 'Назад',
       settings: 'Налаштування',
       help: 'Команди',
-      helpHandout: 'Роздатка з довідкою',
+      helpHandout: 'Роздатковий матеріал із довідкою',
       importSelected: 'Імпортувати вибрані токени',
       copyTemplate: 'Налаштувати шаблон аркуша',
       check: 'Перевірити шаблон аркуша',
       checkReport: 'Повний звіт перевірки',
       importNamed: 'Імпортувати з іменем',
-      importHandout: 'Імпортувати з роздатки',
+      importHandout: 'Імпортувати з роздаткового матеріалу',
       update: 'Оновити вибрані журнали',
       showPlayers: 'Показати гравцям',
       hideReady: 'Сховати під час запуску',
@@ -11426,7 +11431,7 @@ const CreatureGenMod = (() => {
         'Шаблон аркуша не вибрано, тому записуються лише атрибути CGen_. Вони працюють з будь-яким аркушем.',
       template: 'Шаблон: {name} (атрибутів: {count}).',
       missing:
-        'Роздатки шаблону «{name}» немає, тому імпорт записує лише атрибути CGen_. Виберіть інший шаблон або створіть роздатку знову.',
+        'Роздаткового матеріалу шаблону «{name}» немає, тому імпорт записує лише атрибути CGen_. Виберіть інший шаблон або створіть роздатковий матеріал знову.',
       sheets: 'Порівняно з персонажами, яких не створив CreatureGen: {count}.',
       found: 'Ці персонажі використовують аркуш {names}.',
       wrongSheet:
@@ -11462,7 +11467,7 @@ const CreatureGenMod = (() => {
       problems: 'Варто переглянути: {count}. Нічого не записано.',
       clean: 'Проблем не знайдено. Нічого не записано.',
       footer:
-        'Створено командою !creaturegen check. Це пробний запуск: у персонажах нічого не змінено. Запустіть її знову, щоб оновити цю роздатку.',
+        'Створено командою !creaturegen check. Це пробний запуск: у персонажах нічого не змінено. Запустіть її знову, щоб оновити цей роздатковий матеріал.',
       was: 'було {value}',
       columns: {
         attribute: 'Атрибут',
@@ -11481,7 +11486,7 @@ const CreatureGenMod = (() => {
     },
     prompts: {
       name: 'Імʼя істоти',
-      handout: 'Назва роздатки',
+      handout: 'Назва роздаткового матеріалу',
       template: 'Аркуш для початку',
       templateName: 'Назва вашого шаблону',
       templateDefault: 'Мій аркуш',
@@ -11578,7 +11583,7 @@ const CreatureGenMod = (() => {
     },
     messages: {
       readyHint:
-        'Вставте статблок Pathfinder у нотатки ГМ токена, виберіть токен і введіть {command}.',
+        'Вставте статблок Pathfinder у нотатки майстра токена, виберіть токен і введіть {command}.',
       legacyState:
         'Налаштування, залишені CreatureGen 1.32, видалено. Вигляд карток тепер задається в налаштуваннях.',
       addedToTurnOrder: 'Додано до порядку ходів: {count}.',
@@ -11587,15 +11592,15 @@ const CreatureGenMod = (() => {
         'Створено: {made}. Повʼязано з наявним журналом: {linked}. Не вдалося: {failed}.',
       linked: '(повʼязано з наявним журналом)',
       linkedDiffers:
-        'Статблок цього токена відрізняється від статблока журналу, тому його не використано. Щоб змінити журнал, відредагуйте статблок у його нотатках ГМ і оновіть журнал.',
+        'Статблок цього токена відрізняється від статблока журналу, тому його не використано. Щоб змінити журнал, відредагуйте статблок у його нотатках майстра і оновіть журнал.',
       updated: '(оновлено)',
       unnamedToken: 'Токен без імені',
       legacyDesign:
         'Вигляду карток із 1.32 більше немає. Виберіть повні або компактні картки атак у налаштуваннях: {command}',
       debugGone: 'Журналу налагодження з 1.32 більше немає. Проблеми записуються в консоль Mod.',
-      handoutsRebuilt: 'Роздатки Help і Command Deck створено заново.',
+      handoutsRebuilt: 'Роздаткові матеріали довідки та панелі команд створено заново.',
       templateMade:
-        'Створено роздатку «{name}» із шаблону {sheet} і вибрано її в налаштуваннях. Розкоментуйте та змініть потрібні рядки: пізніші рядки замінюють попередні.',
+        'Створено роздатковий матеріал «{name}» із шаблону {sheet} і вибрано його в налаштуваннях. Розкоментуйте та змініть потрібні рядки: пізніші рядки замінюють попередні.',
       templateNotes: [
         'Цей шаблон починається з вбудованого (рядок extends нижче).',
         'Щоб змінити, куди йде значення, скопіюйте його рядок під рядок extends без # і змініть атрибут.',
@@ -11608,24 +11613,24 @@ const CreatureGenMod = (() => {
       noName: 'Імʼя істоти не знайдено.',
       missing: 'Не знайдено в статблоці: {field}.',
       profileMissing:
-        'Роздатку шаблону аркуша для «{name}» не знайдено, тому записано лише атрибути CGen_.',
+        'Роздатковий матеріал шаблону аркуша для «{name}» не знайдено, тому записано лише атрибути CGen_.',
       profileLines: 'Незрозумілі рядки в шаблоні аркуша «{name}»: {lines}',
       pressParse:
         'Аркуш Pathfinder Community: відкрийте кожен новий журнал, перейдіть на вкладку NPC і натисніть «Parse», щоб заповнити аркуш із полів статблока. Залиште позначку «Manual Recalc after Parse»: перерахунок аркуша знову обчислює очки здоровʼя за половиною кубиків і втрачає підсумок статблока.',
     },
     errors: {
-      gmOnly: 'Лише ГМ може використовувати цю команду.',
+      gmOnly: 'Лише майстер може використовувати цю команду.',
       unknownCommand: 'Невідома команда: {command}',
       unknownCommandHint: 'Введіть {command}, щоб побачити список команд.',
       badSetting: 'Це налаштування або значення недійсне: {key} {value}',
       badSettingHint: 'Відкрийте налаштування командою {command}.',
       selectTokens: 'Спершу виберіть один або кілька токенів.',
-      noStatblock: 'У нотатках ГМ не знайдено статблока.',
-      noStatblockHandout: 'У нотатках або нотатках ГМ не знайдено статблока.',
-      noHandout: 'Немає роздатки з назвою «{name}».',
+      noStatblock: 'У нотатках майстра не знайдено статблока.',
+      noStatblockHandout: 'У нотатках або нотатках майстра не знайдено статблока.',
+      noHandout: 'Немає роздаткового матеріалу з назвою «{name}».',
       noTemplate: 'Немає вбудованого шаблону аркуша з назвою «{name}». Виберіть один із: {sheets}',
-      templateExists: 'Роздатка «{name}» уже існує. Дайте своєму шаблону іншу назву.',
-      handoutName: 'Укажіть назву роздатки після --from-handout.',
+      templateExists: 'Роздатковий матеріал «{name}» уже існує. Дайте своєму шаблону іншу назву.',
+      handoutName: 'Укажіть назву роздаткового матеріалу після --from-handout.',
       noPlayer: 'Немає гравця з імʼям «{name}».',
       notLinked: 'Токен не представляє журнал.',
       notCreatureGen: 'Цей журнал створено не CreatureGen.',
@@ -11639,25 +11644,26 @@ const CreatureGenMod = (() => {
     },
     help: {
       import:
-        'Імпортує статблок із нотаток ГМ кожного вибраного токена: створює журнал і налаштовує токен. Якщо нічого не вибрано, показує меню.',
+        'Імпортує статблок із нотаток майстра кожного вибраного токена: створює журнал і налаштовує токен. Якщо нічого не вибрано, показує меню.',
       name: 'Дає новому журналу це імʼя (лише один токен).',
       player: 'Створює істоту для цього гравця: вона потрапляє в його журнал, і він нею керує.',
-      fromHandout: 'Імпортує статблок із роздатки. Вибраний токен також налаштовується для нього.',
+      fromHandout:
+        'Імпортує статблок із роздаткового матеріалу. Вибраний токен також налаштовується для нього.',
       update:
         'Створює заново журнали вибраних токенів з їхніх відредагованих статблоків, зберігаючи імʼя кожного журналу, посилання та ваші власні здібності.',
       menu: 'Показує меню.',
       config: 'Показує налаштування або змінює одне з них.',
       template:
-        'Копіює вбудований шаблон аркуша (pf1-roll20 або pf1-community) у роздатку, яку можна змінювати, і вибирає його в налаштуваннях.',
+        'Копіює вбудований шаблон аркуша (pf1-roll20 або pf1-community) у роздатковий матеріал, який можна змінювати, і вибирає його в налаштуваннях.',
       check:
-        'Перевіряє шаблон аркуша, нічого не записуючи: порівнює з власними персонажами гри та, для вибраних токенів, показує значення, які записали б їхні статблоки. Повний звіт потрапляє в роздатку «CreatureGen - Check».',
-      deck: 'Створює заново роздатки Help і Command Deck.',
+        'Перевіряє шаблон аркуша, нічого не записуючи: порівнює з власними персонажами гри та, для вибраних токенів, показує значення, які записали б їхні статблоки. Повний звіт потрапляє в роздатковий матеріал «CreatureGen - Check».',
+      deck: 'Створює заново роздаткові матеріали довідки та панелі команд.',
       help: 'Показує цей список.',
       act: 'Те, що запускають здібності істоти. Вводити це не потрібно.',
     },
     deck: {
       importTitle: 'Імпорт',
-      importDesc: 'Виберіть токени зі статблоком у нотатках ГМ.',
+      importDesc: 'Виберіть токени зі статблоком у нотатках майстра.',
       updateTitle: 'Оновлення',
       updateDesc: 'Виберіть токени, статблоки журналів яких ви відредагували.',
       templatesTitle: 'Шаблони аркуша',
@@ -11665,7 +11671,7 @@ const CreatureGenMod = (() => {
         'Скопіюйте вбудований шаблон, щоб змінити його, або перевірте вибраний, нічого не записуючи.',
       menuTitle: 'Меню й налаштування',
       menuDesc: 'Меню, налаштування та список команд.',
-      footer: 'Усе пояснено в роздатці «{help}».',
+      footer: 'Усе пояснено в роздатковому матеріалі «{help}».',
     },
     handout: {
       subtitle: 'Статблоки Pathfinder у готові до бою токени • v{version}',
@@ -11675,7 +11681,7 @@ const CreatureGenMod = (() => {
         title: 'Швидкий старт',
         steps: [
           'Скопіюйте статблок з Archives of Nethys, PDF чи Hero Lab, від рядка з іменем донизу.',
-          'Покладіть токен на мапу, відкрийте його налаштування й вставте статблок у нотатки ГМ.',
+          'Покладіть токен на мапу, відкрийте його налаштування й вставте статблок у нотатки майстра.',
           'Виберіть токен і введіть !creaturegen.',
           'Користуйтеся здібностями токена: Ініц, Стійк, Реак, Воля, Атаки, Навички, Закляття та Особливе.',
         ],
@@ -11688,8 +11694,8 @@ const CreatureGenMod = (() => {
           'Статблок має починатися з рядка з іменем і рівнем небезпеки (CR), наприклад «Troll CR 5». Текст над рядком з іменем зберігається як опис істоти.',
           'Читаються формати Archives of Nethys, d20pfsrd, PDF від Paizo та Hero Lab, у будь-якому регістрі (DEFENSE або Defense).',
           'Рядки, розірвані PDF чи Hero Lab, знову зʼєднуються.',
-          'Нотатки ГМ можуть бути звичайним текстом, форматованим текстом або оформлені як код.',
-          'Статблок можна взяти й з роздатки: !creaturegen --from-handout і її назва читає нотатки роздатки, а якщо їх немає — її нотатки ГМ.',
+          'Нотатки майстра можуть бути звичайним текстом, форматованим текстом або оформлені як код.',
+          'Статблок можна взяти й з роздаткового матеріалу: !creaturegen --from-handout і його назва читає його нотатки, а якщо їх немає — його нотатки майстра.',
         ],
       },
       commands: {
@@ -11717,7 +11723,7 @@ const CreatureGenMod = (() => {
         default: 'Типово',
         does: 'Що робить',
         rows: {
-          language: 'Мова карток, назв здібностей і роздаток.',
+          language: 'Мова карток, назв здібностей і роздаткових матеріалів.',
           hpBar: 'Смуга, що показує очки здоровʼя, або жодна.',
           acBar: 'Смуга, що показує клас броні, або жодна.',
           hitPoints:
@@ -11730,14 +11736,14 @@ const CreatureGenMod = (() => {
           defaultToken: 'Зберігає токен як типовий токен журналу.',
           shareJournals:
             'Чи мають токени однієї істоти спільний журнал. match: коли збігаються імʼя і статблок. name: один журнал на імʼя; перший журнал зберігається, а токен з іншим статблоком налаштовується за ним. never: журнал для кожного токена.',
-          rollsTo: 'Чи кидки шепочуться ГМ, чи показуються всім.',
+          rollsTo: 'Чи кидки шепочуться майстрові, чи показуються всім.',
           cardStyle: 'Повні картки атак або один рядок на атаку.',
           critConfirm: 'Кидає підтвердження при загрозі криту.',
           links: 'Куди ведуть посилання з назв заклять, рис і навичок.',
           profile:
-            'Власні поля якого аркуша персонажа також заповнювати: вбудований шаблон або ваша власна роздатка шаблону.',
+            'Власні поля якого аркуша персонажа також заповнювати: вбудований шаблон або ваш власний роздатковий матеріал шаблону.',
           showReadyMessage:
-            'Під час кожного запуску пісочниці API шепоче ГМ коротку картку з кнопками Меню, Довідка та Налаштування.',
+            'Під час кожного запуску пісочниці API шепоче майстрові коротку картку з кнопками Меню, Довідка та Налаштування.',
         },
       },
       profiles: {
@@ -11749,7 +11755,7 @@ const CreatureGenMod = (() => {
           'Pathfinder Community (pf1-community): заповнює поля імпорту статблока NPC. Відкрийте вкладку NPC журналу й натисніть «Parse», щоб обчислити підсумки. CreatureGen ставить позначку «Manual Recalc after Parse», бо перерахунок аркуша знову обчислює очки здоровʼя за половиною кубиків і втрачає підсумок статблока. Якщо пізніше натиснути власну кнопку «Recalc» аркуша, станеться те саме.',
         ],
         custom:
-          'Щоб змінити шаблон або заповнювати інший аркуш, створіть власний: натисніть «Налаштувати шаблон аркуша» в меню або введіть !creaturegen template pf1-roll20 Мій аркуш. Це створить роздатку з назвою «{prefix}» і далі її назвою. Кожен рядок — це поле істоти, знак рівності та атрибут аркуша:',
+          'Щоб змінити шаблон або заповнювати інший аркуш, створіть власний: натисніть «Налаштувати шаблон аркуша» в меню або введіть !creaturegen template pf1-roll20 Мій аркуш. Це створить роздатковий матеріал із назвою «{prefix}» і далі її назвою. Кожен рядок — це поле істоти, знак рівності та атрибут аркуша:',
         rules:
           'Додайте |max, щоб записати максимум атрибута. Значення в лапках записується як є. «extends» у першому рядку починає з вбудованого шаблону, а пізніший рядок для того самого атрибута замінює попередній. «skip» пропускає атрибут. skill:Stealth — бонус однієї навички; навичку, якої в істоти немає, не змінюють. Рядки, що починаються з #, — примітки.',
         check:
@@ -11776,7 +11782,7 @@ const CreatureGenMod = (() => {
       troubleshooting: {
         title: 'Усунення несправностей',
         items: [
-          'Статблок не знайдено: нотатки ГМ мають починатися з рядка з іменем істоти та її рівнем небезпеки (CR). Перевірте, чи збереглися під час вставлення розриви рядків.',
+          'Статблок не знайдено: нотатки майстра мають починатися з рядка з іменем істоти та її рівнем небезпеки (CR). Перевірте, чи збереглися під час вставлення розриви рядків.',
           'На картках бракує розділу: можливо, статблок використовує заголовок, якого CreatureGen не знає. Виберіть токен і виконайте !creaturegen check, щоб побачити, що було прочитано.',
           'Власні поля аркуша лишаються порожніми: виберіть шаблон аркуша в налаштуваннях, потім оновіть журнал командою !creaturegen --update. Виконайте !creaturegen check, щоб порівняти шаблон з аркушами вашої гри.',
           'Підсумки на аркуші Pathfinder Community неправильні: натисніть «Parse» на вкладці NPC з позначкою «Manual Recalc after Parse».',
@@ -11789,7 +11795,7 @@ const CreatureGenMod = (() => {
         fixes: 'Подальші виправлення: Dan Power (префікс CGen_, 2016) і Riley D. (2017).',
         ogl: 'Статблоки Pathfinder є Open Game Content за ліцензією Open Game Licence (Відкрита ігрова ліцензія); Pathfinder — торгова марка Paizo Inc.',
       },
-      footer: 'Кнопки є в роздатці «{deck}».',
+      footer: 'Кнопки є в роздатковому матеріалі «{deck}».',
     },
   };
 

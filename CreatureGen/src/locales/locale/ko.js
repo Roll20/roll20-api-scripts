@@ -260,7 +260,7 @@ export default {
     legacyDesign:
       '1.32의 카드 디자인은 없어졌습니다. 설정에서 전체 또는 간단 공격 카드를 선택하세요: {command}',
     debugGone: '1.32의 디버그 로그는 없어졌습니다. 문제는 Mod 콘솔에 기록됩니다.',
-    handoutsRebuilt: '도움말과 Command Deck 핸드아웃을 다시 만들었습니다.',
+    handoutsRebuilt: '도움말과 명령 덱 핸드아웃을 다시 만들었습니다.',
     templateMade:
       '{sheet} 템플릿으로 핸드아웃 “{name}”을(를) 만들고 설정에서 선택했습니다. 원하는 줄의 주석을 풀고 바꾸세요: 뒤의 줄이 앞의 줄을 대체합니다.',
     templateNotes: [
@@ -318,7 +318,7 @@ export default {
       '내장 시트 템플릿(pf1-roll20 또는 pf1-community)을 편집할 수 있는 핸드아웃으로 복사하고 설정에서 선택합니다.',
     check:
       '아무것도 기록하지 않고 시트 템플릿을 확인합니다: 게임의 캐릭터들과 비교하고, 선택한 토큰은 능력치 블록이 기록할 값을 보여 줍니다. 전체 보고서는 “CreatureGen - Check” 핸드아웃에 들어갑니다.',
-    deck: '도움말과 Command Deck 핸드아웃을 다시 만듭니다.',
+    deck: '도움말과 명령 덱 핸드아웃을 다시 만듭니다.',
     help: '이 목록을 보여 줍니다.',
     act: '크리처의 능력이 실행하는 명령어입니다. 직접 입력할 필요는 없습니다.',
   },

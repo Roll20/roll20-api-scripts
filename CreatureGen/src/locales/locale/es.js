@@ -68,7 +68,7 @@ export default {
     },
     profile: {
       none: 'Ninguna (solo atributos CGen_)',
-      custom: '{name} (folleto)',
+      custom: '{name} (documento)',
     },
   },
   buttons: {
@@ -78,13 +78,13 @@ export default {
     back: 'Atrás',
     settings: 'Ajustes',
     help: 'Comandos',
-    helpHandout: 'Folleto de ayuda',
+    helpHandout: 'Documento de ayuda',
     importSelected: 'Importar fichas seleccionadas',
     copyTemplate: 'Personalizar una plantilla de hoja',
     check: 'Comprobar la plantilla de hoja',
     checkReport: 'Informe completo',
     importNamed: 'Importar con un nombre',
-    importHandout: 'Importar desde un folleto',
+    importHandout: 'Importar desde un documento',
     update: 'Actualizar entradas seleccionadas',
     showPlayers: 'Mostrar a los jugadores',
     hideReady: 'Ocultar al cargar',
@@ -95,7 +95,7 @@ export default {
       'No hay ninguna plantilla de hoja elegida, así que solo se escriben los atributos CGen_. Funcionan con cualquier hoja.',
     template: 'Plantilla: {name} ({count} atributos).',
     missing:
-      'Falta el folleto de plantilla «{name}», así que las importaciones solo escriben los atributos CGen_. Elige otra plantilla o vuelve a crear el folleto.',
+      'Falta el documento de plantilla «{name}», así que las importaciones solo escriben los atributos CGen_. Elige otra plantilla o vuelve a crear el documento.',
     sheets: 'Comparada con {count} personajes que no creó CreatureGen.',
     found: 'Esos personajes usan la hoja {names}.',
     wrongSheet:
@@ -132,7 +132,7 @@ export default {
     problems: 'Cosas que revisar: {count}. No se ha escrito nada.',
     clean: 'No se han encontrado problemas. No se ha escrito nada.',
     footer:
-      'Creado por !creaturegen check. Es una simulación: no se ha cambiado nada en los personajes. Vuelve a ejecutarlo para actualizar este folleto.',
+      'Creado por !creaturegen check. Es una simulación: no se ha cambiado nada en los personajes. Vuelve a ejecutarlo para actualizar este documento.',
     was: 'antes {value}',
     columns: {
       attribute: 'Atributo',
@@ -151,7 +151,7 @@ export default {
   },
   prompts: {
     name: 'Nombre de la criatura',
-    handout: 'Nombre del folleto',
+    handout: 'Nombre del documento',
     template: 'Hoja de partida',
     templateName: 'Nombre de tu plantilla',
     templateDefault: 'Mi hoja',
@@ -264,9 +264,9 @@ export default {
       'Los diseños de tarjeta de 1.32 ya no existen. Elige tarjetas de ataque completas o compactas en los ajustes: {command}',
     debugGone:
       'El registro de depuración de 1.32 ya no existe. Los problemas se escriben en la consola de Mod.',
-    handoutsRebuilt: 'Se han rehecho los folletos de Ayuda y de Command Deck.',
+    handoutsRebuilt: 'Se han rehecho los documentos de Ayuda y del Panel de comandos.',
     templateMade:
-      'Se ha creado el folleto «{name}» a partir de la plantilla {sheet} y se ha elegido en los ajustes. Quita el comentario de las líneas que quieras y cámbialas: las líneas posteriores sustituyen a las anteriores.',
+      'Se ha creado el documento «{name}» a partir de la plantilla {sheet} y se ha elegido en los ajustes. Quita el comentario de las líneas que quieras y cámbialas: las líneas posteriores sustituyen a las anteriores.',
     templateNotes: [
       'Esta plantilla parte de una integrada (la línea extends de abajo).',
       'Para cambiar adónde va un valor, copia su línea debajo de la línea extends sin el # y cambia el atributo.',
@@ -279,7 +279,7 @@ export default {
     noName: 'No se ha encontrado el nombre de la criatura.',
     missing: 'No está en el bloque de estadísticas: {field}.',
     profileMissing:
-      'No se ha encontrado el folleto de plantilla de hoja de «{name}», así que solo se han escrito los atributos CGen_.',
+      'No se ha encontrado el documento de plantilla de hoja de «{name}», así que solo se han escrito los atributos CGen_.',
     profileLines: 'Líneas de la plantilla de hoja «{name}» que no se han entendido: {lines}',
     pressParse:
       'Hoja Pathfinder Community: abre cada entrada nueva del diario, ve a su pestaña NPC y pulsa «Parse» para rellenar la hoja con los campos del bloque de estadísticas. Deja marcada la casilla «Manual Recalc after Parse»: el recálculo de la hoja vuelve a calcular los puntos de golpe con la mitad de los dados y pierde el total del bloque de estadísticas.',
@@ -293,10 +293,10 @@ export default {
     selectTokens: 'Selecciona primero una o más fichas.',
     noStatblock: 'No se ha encontrado ningún bloque de estadísticas en sus notas del DJ.',
     noStatblockHandout: 'No se ha encontrado ningún bloque de estadísticas en sus notas ni en sus notas del DJ.',
-    noHandout: 'No hay ningún folleto llamado «{name}».',
+    noHandout: 'No hay ningún documento llamado «{name}».',
     noTemplate: 'No hay ninguna plantilla de hoja integrada llamada «{name}». Elige una de estas: {sheets}',
-    templateExists: 'El folleto «{name}» ya existe. Dale otro nombre a tu plantilla.',
-    handoutName: 'Indica el nombre del folleto después de --from-handout.',
+    templateExists: 'El documento «{name}» ya existe. Dale otro nombre a tu plantilla.',
+    handoutName: 'Indica el nombre del documento después de --from-handout.',
     noPlayer: 'No hay ningún jugador llamado «{name}».',
     notLinked: 'La ficha no representa ninguna entrada del diario.',
     notCreatureGen: 'Esta entrada del diario no la ha creado CreatureGen.',
@@ -313,16 +313,16 @@ export default {
       'Importa el bloque de estadísticas de las notas del DJ de cada ficha seleccionada: crea una entrada en el diario y prepara la ficha. Sin nada seleccionado, muestra el menú.',
     name: 'Da este nombre a la nueva entrada del diario (solo una ficha).',
     player: 'Crea la criatura para este jugador: va a su diario y la controla él.',
-    fromHandout: 'Importa el bloque de estadísticas de un folleto. Si hay una ficha seleccionada, también la prepara.',
+    fromHandout: 'Importa el bloque de estadísticas de un documento. Si hay una ficha seleccionada, también la prepara.',
     update:
       'Reconstruye las entradas del diario de las fichas seleccionadas a partir de sus bloques de estadísticas editados, y conserva el nombre, los enlaces y tus propias acciones de cada entrada.',
     menu: 'Muestra el menú.',
     config: 'Muestra los ajustes o cambia uno.',
     template:
-      'Copia una plantilla de hoja integrada (pf1-roll20 o pf1-community) en un folleto que puedes cambiar, y la elige en los ajustes.',
+      'Copia una plantilla de hoja integrada (pf1-roll20 o pf1-community) en un documento que puedes cambiar, y la elige en los ajustes.',
     check:
-      'Comprueba la plantilla de hoja sin escribir nada: frente a los propios personajes de la partida y, para las fichas seleccionadas, frente a los valores que escribirían sus bloques de estadísticas. El informe completo va al folleto «CreatureGen - Check».',
-    deck: 'Reconstruye los folletos de Ayuda y de Command Deck.',
+      'Comprueba la plantilla de hoja sin escribir nada: frente a los propios personajes de la partida y, para las fichas seleccionadas, frente a los valores que escribirían sus bloques de estadísticas. El informe completo va al documento «CreatureGen - Check».',
+    deck: 'Reconstruye los documentos de Ayuda y del Panel de comandos.',
     help: 'Muestra esta lista.',
     act: 'Lo que ejecutan las acciones de una criatura. No hace falta escribirlo.',
   },
@@ -335,7 +335,7 @@ export default {
     templatesDesc: 'Copia una plantilla integrada para cambiarla, o comprueba la elegida sin escribir nada.',
     menuTitle: 'Menú y ajustes',
     menuDesc: 'El menú, los ajustes y la lista de comandos.',
-    footer: 'Todo se explica en el folleto «{help}».',
+    footer: 'Todo se explica en el documento «{help}».',
   },
   handout: {
     subtitle: 'De bloques de estadísticas de Pathfinder a fichas listas para el combate • v{version}',
@@ -359,7 +359,7 @@ export default {
         'Se leen los formatos de Archives of Nethys, d20pfsrd, los PDF de Paizo y Hero Lab, en mayúsculas o minúsculas (DEFENSE o Defense).',
         'Las líneas cortadas por un PDF o por Hero Lab se vuelven a unir.',
         'Las notas del DJ pueden ser texto sin formato, texto enriquecido o tener formato de código.',
-        'Un bloque de estadísticas también puede venir de un folleto: !creaturegen --from-handout seguido de su nombre lee las notas del folleto o, si no las hay, sus notas del DJ.',
+        'Un bloque de estadísticas también puede venir de un documento: !creaturegen --from-handout seguido de su nombre lee las notas del documento o, si no las hay, sus notas del DJ.',
       ],
     },
     commands: {
@@ -387,7 +387,7 @@ export default {
       default: 'Predeterminado',
       does: 'Qué hace',
       rows: {
-        language: 'Idioma de las tarjetas, los nombres de las acciones y los folletos.',
+        language: 'Idioma de las tarjetas, los nombres de las acciones y los documentos.',
         hpBar: 'La barra que muestra los puntos de golpe, o ninguna.',
         acBar: 'La barra que muestra la Clase de Armadura, o ninguna.',
         hitPoints:
@@ -404,7 +404,7 @@ export default {
         critConfirm: 'Tira una confirmación ante una amenaza de crítico.',
         links: 'Adónde enlazan los nombres de conjuros, dotes y habilidades.',
         profile:
-          'Qué campos propios de una hoja de personaje rellenar también: una plantilla integrada o tu propio folleto de plantilla.',
+          'Qué campos propios de una hoja de personaje rellenar también: una plantilla integrada o tu propio documento de plantilla.',
         showReadyMessage:
           'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
       },
@@ -418,7 +418,7 @@ export default {
         'Pathfinder Community (pf1-community): rellena los campos de importación de bloque de estadísticas del PNJ. Abre la pestaña NPC de la entrada y pulsa «Parse» para calcular los totales. CreatureGen marca «Manual Recalc after Parse», porque el recálculo de la hoja vuelve a calcular los puntos de golpe con la mitad de los dados y pierde el total del bloque de estadísticas. Pulsar más tarde el propio botón «Recalc» de la hoja tiene el mismo efecto.',
       ],
       custom:
-        'Para cambiar una plantilla, o para rellenar otra hoja, crea la tuya: pulsa Personalizar una plantilla de hoja en el menú o escribe !creaturegen template pf1-roll20 Mi hoja. Se crea un folleto llamado «{prefix}» seguido de su nombre. Cada línea es un campo de la criatura, un signo igual y el atributo de la hoja:',
+        'Para cambiar una plantilla, o para rellenar otra hoja, crea la tuya: pulsa Personalizar una plantilla de hoja en el menú o escribe !creaturegen template pf1-roll20 Mi hoja. Se crea un documento llamado «{prefix}» seguido de su nombre. Cada línea es un campo de la criatura, un signo igual y el atributo de la hoja:',
       rules:
         'Añade |max para escribir el máximo de un atributo. Un valor entre comillas se escribe tal cual. «extends» en la primera línea parte de una plantilla integrada, y una línea posterior para el mismo atributo sustituye a una anterior. «skip» omite un atributo. skill:Stealth es el bonificador de una habilidad; una habilidad que la criatura no tenga no se toca. Las líneas que empiezan por # son notas.',
       check:
@@ -458,6 +458,6 @@ export default {
       fixes: 'Correcciones posteriores de Dan Power (el prefijo CGen_, 2016) y Riley D. (2017).',
       ogl: 'Los bloques de estadísticas de Pathfinder son Contenido de Juego Abierto bajo la Open Game Licence (Licencia de Juego Abierto); Pathfinder es una marca registrada de Paizo Inc.',
     },
-    footer: 'Los botones están en el folleto «{deck}».',
+    footer: 'Los botones están en el documento «{deck}».',
   },
 };

@@ -12,7 +12,7 @@ export default {
   },
   menu: {
     intro:
-      'Cole um bloco de estatísticas de Pathfinder nas notas do MJ de um token, selecione o token e importe-o.',
+      'Cole um bloco de estatísticas de Pathfinder nas notas do Mestre de um token, selecione o token e importe-o.',
     version: 'Versão {version}',
     settingsTitle: 'Definições e ajuda',
   },
@@ -54,7 +54,7 @@ export default {
       never: 'Um diário para cada token',
     },
     rollsTo: {
-      gm: 'O MJ',
+      gm: 'O Mestre',
       public: 'Todos',
     },
     cardStyle: {
@@ -248,7 +248,7 @@ export default {
   },
   messages: {
     readyHint:
-      'Cole um bloco de estatísticas de Pathfinder nas notas do MJ de um token, selecione o token e escreva {command}.',
+      'Cole um bloco de estatísticas de Pathfinder nas notas do Mestre de um token, selecione o token e escreva {command}.',
     legacyState:
       'As definições deixadas pelo CreatureGen 1.32 foram removidas. Os estilos de cartão passaram a ser uma definição.',
     addedToTurnOrder: 'Adicionados à ordem de turnos: {count}.',
@@ -257,14 +257,14 @@ export default {
       'Criados: {made}. Ligados a um diário existente: {linked}. Falhados: {failed}.',
     linked: '(ligado ao diário existente)',
     linkedDiffers:
-      'O bloco de estatísticas deste token difere do bloco do diário, por isso não foi usado. Para alterar o diário, edite o bloco de estatísticas nas notas do MJ e atualize-o.',
+      'O bloco de estatísticas deste token difere do bloco do diário, por isso não foi usado. Para alterar o diário, edite o bloco de estatísticas nas notas do Mestre e atualize-o.',
     updated: '(atualizado)',
     unnamedToken: 'Token sem nome',
     legacyDesign:
       'Os estilos de cartão da 1.32 deixaram de existir. Escolha cartões de ataque completos ou compactos nas definições: {command}',
     debugGone:
       'O registo de depuração da 1.32 deixou de existir. Os problemas são escritos na consola do Mod.',
-    handoutsRebuilt: 'Os folhetos de Ajuda e do Command Deck foram reconstruídos.',
+    handoutsRebuilt: 'Os folhetos de Ajuda e do Painel de comandos foram reconstruídos.',
     templateMade:
       'Foi criado o folheto «{name}» a partir do modelo {sheet}, e foi escolhido nas definições. Retire o comentário das linhas que quiser e altere-as: as linhas posteriores substituem as anteriores.',
     templateNotes: [
@@ -285,14 +285,14 @@ export default {
       'Ficha Pathfinder Community: abra cada novo diário, vá ao separador NPC e carregue em «Parse» para preencher a ficha a partir dos campos do bloco de estatísticas. Deixe «Manual Recalc after Parse» assinalado: o recálculo da ficha volta a calcular os pontos de vida com metade dos dados e perde o total do bloco de estatísticas.',
   },
   errors: {
-    gmOnly: 'Só o MJ pode utilizar este comando.',
+    gmOnly: 'Só o Mestre pode utilizar este comando.',
     unknownCommand: 'Comando desconhecido: {command}',
     unknownCommandHint: 'Escreva {command} para ver uma lista de comandos.',
     badSetting: 'Essa definição ou valor não é válido: {key} {value}',
     badSettingHint: 'Abra as definições com {command}.',
     selectTokens: 'Selecione primeiro um ou mais tokens.',
-    noStatblock: 'Não foi encontrado nenhum bloco de estatísticas nas notas do MJ.',
-    noStatblockHandout: 'Não foi encontrado nenhum bloco de estatísticas nas notas nem nas notas do MJ.',
+    noStatblock: 'Não foi encontrado nenhum bloco de estatísticas nas notas do Mestre.',
+    noStatblockHandout: 'Não foi encontrado nenhum bloco de estatísticas nas notas nem nas notas do Mestre.',
     noHandout: 'Não há nenhum folheto chamado «{name}».',
     noTemplate: 'Não existe nenhum modelo de ficha incorporado chamado «{name}». Escolha um destes: {sheets}',
     templateExists: 'O folheto «{name}» já existe. Dê outro nome ao seu modelo.',
@@ -310,7 +310,7 @@ export default {
   },
   help: {
     import:
-      'Importa o bloco de estatísticas das notas do MJ de cada token selecionado: cria um diário e prepara o token. Sem nada selecionado, mostra o menu.',
+      'Importa o bloco de estatísticas das notas do Mestre de cada token selecionado: cria um diário e prepara o token. Sem nada selecionado, mostra o menu.',
     name: 'Dá este nome ao novo diário (apenas um token).',
     player: 'Cria a criatura para este jogador: fica no diário dele e é ele quem a controla.',
     fromHandout: 'Importa o bloco de estatísticas de um folheto. Um token selecionado também é preparado para ela.',
@@ -322,13 +322,13 @@ export default {
       'Copia um modelo de ficha incorporado (pf1-roll20 ou pf1-community) para um folheto que pode alterar, e escolhe-o nas definições.',
     check:
       'Verifica o modelo de ficha sem escrever nada: em comparação com as próprias personagens do jogo e, para os tokens selecionados, com os valores que os respetivos blocos de estatísticas escreveriam. O relatório completo vai para o folheto «CreatureGen - Check».',
-    deck: 'Reconstrói os folhetos de Ajuda e do Command Deck.',
+    deck: 'Reconstrói os folhetos de Ajuda e do Painel de comandos.',
     help: 'Mostra esta lista.',
     act: 'O que as ações de uma criatura executam. Não é preciso escrevê-lo.',
   },
   deck: {
     importTitle: 'Importar',
-    importDesc: 'Selecione tokens com um bloco de estatísticas nas notas do MJ.',
+    importDesc: 'Selecione tokens com um bloco de estatísticas nas notas do Mestre.',
     updateTitle: 'Atualizar',
     updateDesc: 'Selecione tokens cujos blocos de estatísticas do diário tenha editado.',
     templatesTitle: 'Modelos de ficha',
@@ -345,7 +345,7 @@ export default {
       title: 'Início rápido',
       steps: [
         'Copie um bloco de estatísticas do Archives of Nethys, de um PDF ou do Hero Lab, a partir da linha do nome.',
-        'Coloque um token no mapa, abra as definições dele e cole o bloco de estatísticas nas notas do MJ.',
+        'Coloque um token no mapa, abra as definições dele e cole o bloco de estatísticas nas notas do Mestre.',
         'Selecione o token e escreva !creaturegen.',
         'Utilize as ações do token: Inic, Fort, Ref, Von, Ataques, Perícias, Feitiços e Especiais.',
       ],
@@ -358,8 +358,8 @@ export default {
         'O bloco de estatísticas tem de começar pela linha do nome e o respetivo ND (CR), por exemplo «Troll CR 5». O texto acima da linha do nome é guardado como descrição da criatura.',
         'São lidos os formatos do Archives of Nethys, do d20pfsrd, dos PDF da Paizo e do Hero Lab, em maiúsculas ou minúsculas (DEFENSE ou Defense).',
         'As linhas quebradas por um PDF ou pelo Hero Lab voltam a ser unidas.',
-        'As notas do MJ podem ser texto simples, texto formatado ou formatadas como código.',
-        'Um bloco de estatísticas também pode vir de um folheto: !creaturegen --from-handout seguido do nome do folheto lê as notas do folheto ou, na falta delas, as notas do MJ.',
+        'As notas do Mestre podem ser texto simples, texto formatado ou formatadas como código.',
+        'Um bloco de estatísticas também pode vir de um folheto: !creaturegen --from-handout seguido do nome do folheto lê as notas do folheto ou, na falta delas, as notas do Mestre.',
       ],
     },
     commands: {
@@ -399,14 +399,14 @@ export default {
         defaultToken: 'Guarda o token como token predefinido do diário.',
         shareJournals:
           'Se os tokens da mesma criatura partilham um único diário. match: quando o nome e o bloco de estatísticas coincidem. name: um diário por nome; mantém-se o primeiro diário, e um token com outro bloco de estatísticas é configurado a partir dele. never: um diário para cada token.',
-        rollsTo: 'Se os lançamentos são sussurrados ao MJ ou mostrados a todos.',
+        rollsTo: 'Se os lançamentos são sussurrados ao Mestre ou mostrados a todos.',
         cardStyle: 'Cartões de ataque completos, ou uma linha por ataque.',
         critConfirm: 'Lança uma confirmação numa ameaça de crítico.',
         links: 'Para onde apontam as ligações dos nomes de feitiços, talentos e perícias.',
         profile:
           'Que campos próprios de uma ficha de personagem preencher também: um modelo incorporado ou o seu próprio folheto de modelo.',
         showReadyMessage:
-          'Sussurra ao MJ um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+          'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
       },
     },
     profiles: {
@@ -445,7 +445,7 @@ export default {
     troubleshooting: {
       title: 'Resolução de problemas',
       items: [
-        'Não foi encontrado nenhum bloco de estatísticas: as notas do MJ têm de começar pela linha do nome e o ND da criatura. Verifique se a colagem manteve as quebras de linha.',
+        'Não foi encontrado nenhum bloco de estatísticas: as notas do Mestre têm de começar pela linha do nome e o ND da criatura. Verifique se a colagem manteve as quebras de linha.',
         'Falta uma secção nos cartões: o bloco de estatísticas pode usar um título que o CreatureGen não conhece. Selecione o token e execute !creaturegen check para ver o que foi lido.',
         'Os campos próprios da ficha ficam vazios: escolha um modelo de ficha nas definições e depois atualize o diário com !creaturegen --update. Execute !creaturegen check para comparar o modelo com as fichas do seu jogo.',
         'Os totais da ficha Pathfinder Community estão errados: carregue em «Parse» no separador NPC com «Manual Recalc after Parse» assinalado.',

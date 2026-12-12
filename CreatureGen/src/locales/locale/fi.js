@@ -12,7 +12,7 @@ export default {
   },
   menu: {
     intro:
-      'Liitä Pathfinder-statblokki tokenin GM-muistiinpanoihin, valitse token ja tuo se.',
+      'Liitä Pathfinder-statblokki tokenin pelinjohtajan muistiinpanoihin, valitse token ja tuo se.',
     version: 'Versio {version}',
     settingsTitle: 'Asetukset ja ohje',
   },
@@ -247,7 +247,7 @@ export default {
   },
   messages: {
     readyHint:
-      'Liitä Pathfinder-statblokki tokenin GM-muistiinpanoihin, valitse token ja kirjoita {command}.',
+      'Liitä Pathfinder-statblokki tokenin pelinjohtajan muistiinpanoihin, valitse token ja kirjoita {command}.',
     legacyState:
       'CreatureGen 1.32:n jättämät asetukset poistettiin. Korttien ulkoasu on nyt asetus.',
     addedToTurnOrder: 'Lisätty vuorojärjestykseen: {count}.',
@@ -256,13 +256,13 @@ export default {
       'Tehty: {made}. Liitetty olemassa olevaan hahmoon: {linked}. Epäonnistui: {failed}.',
     linked: '(liitetty olemassa olevaan hahmoon)',
     linkedDiffers:
-      'Tämän tokenin statblokki eroaa hahmon statblokista, joten sitä ei käytetty. Jos haluat muuttaa hahmoa, muokkaa statblokkia sen GM-muistiinpanoissa ja päivitä se.',
+      'Tämän tokenin statblokki eroaa hahmon statblokista, joten sitä ei käytetty. Jos haluat muuttaa hahmoa, muokkaa statblokkia sen pelinjohtajan muistiinpanoissa ja päivitä se.',
     updated: '(päivitetty)',
     unnamedToken: 'Nimetön token',
     legacyDesign:
       'Version 1.32 korttiulkoasut on poistettu. Valitse täydet tai tiiviit hyökkäyskortit asetuksista: {command}',
     debugGone: 'Version 1.32 vianetsintäloki on poistettu. Ongelmat kirjoitetaan Mod-konsoliin.',
-    handoutsRebuilt: 'Ohje- ja Command Deck -monisteet rakennettiin uudelleen.',
+    handoutsRebuilt: 'Ohje- ja Komentopaneeli-monisteet rakennettiin uudelleen.',
     templateMade:
       'Tehtiin moniste ”{name}” pohjasta {sheet} ja valittiin se asetuksissa. Poista kommenttimerkki haluamiltasi riveiltä ja muokkaa niitä: myöhemmät rivit korvaavat aiemmat.',
     templateNotes: [
@@ -289,8 +289,8 @@ export default {
     badSetting: 'Asetus tai arvo ei kelpaa: {key} {value}',
     badSettingHint: 'Avaa asetukset komennolla {command}.',
     selectTokens: 'Valitse ensin yksi tai useampi token.',
-    noStatblock: 'Sen GM-muistiinpanoista ei löytynyt statblokkia.',
-    noStatblockHandout: 'Sen muistiinpanoista tai GM-muistiinpanoista ei löytynyt statblokkia.',
+    noStatblock: 'Sen pelinjohtajan muistiinpanoista ei löytynyt statblokkia.',
+    noStatblockHandout: 'Sen muistiinpanoista tai pelinjohtajan muistiinpanoista ei löytynyt statblokkia.',
     noHandout: 'Monistetta nimeltä ”{name}” ei ole.',
     noTemplate: 'Sisäänrakennettua lomakepohjaa nimeltä ”{name}” ei ole. Valitse jokin näistä: {sheets}',
     templateExists: 'Moniste ”{name}” on jo olemassa. Anna pohjallesi toinen nimi.',
@@ -308,7 +308,7 @@ export default {
   },
   help: {
     import:
-      'Tuo jokaisen valitun tokenin GM-muistiinpanoissa olevan statblokin: tekee hahmon ja asettaa tokenin. Jos mitään ei ole valittu, näyttää valikon.',
+      'Tuo jokaisen valitun tokenin pelinjohtajan muistiinpanoissa olevan statblokin: tekee hahmon ja asettaa tokenin. Jos mitään ei ole valittu, näyttää valikon.',
     name: 'Antaa uudelle hahmolle tämän nimen (vain yksi token).',
     player: 'Tekee olennon tälle pelaajalle: se menee pelaajan journaliin ja pelaaja hallitsee sitä.',
     fromHandout: 'Tuo monisteessa olevan statblokin. Myös valittu token asetetaan sille.',
@@ -320,13 +320,13 @@ export default {
       'Kopioi sisäänrakennetun lomakepohjan (pf1-roll20 tai pf1-community) muokattavaksi monisteeksi ja valitsee sen asetuksissa.',
     check:
       'Tarkistaa lomakepohjan kirjoittamatta mitään: pelin omia hahmoja vasten ja valittujen tokenien osalta niitä arvoja vasten, jotka niiden statblokit kirjoittaisivat. Täysi raportti menee monisteeseen ”CreatureGen - Check”.',
-    deck: 'Rakentaa Ohje- ja Command Deck -monisteet uudelleen.',
+    deck: 'Rakentaa Ohje- ja Komentopaneeli-monisteet uudelleen.',
     help: 'Näyttää tämän luettelon.',
     act: 'Mitä olennon kyvyt ajavat. Sitä ei tarvitse kirjoittaa itse.',
   },
   deck: {
     importTitle: 'Tuonti',
-    importDesc: 'Valitse tokenit, joiden GM-muistiinpanoissa on statblokki.',
+    importDesc: 'Valitse tokenit, joiden pelinjohtajan muistiinpanoissa on statblokki.',
     updateTitle: 'Päivitys',
     updateDesc: 'Valitse tokenit, joiden hahmojen statblokkeja olet muokannut.',
     templatesTitle: 'Lomakepohjat',
@@ -343,7 +343,7 @@ export default {
       title: 'Pika-aloitus',
       steps: [
         'Kopioi statblokki Archives of Nethysistä, PDF:stä tai Hero Labista nimiriviltä alaspäin.',
-        'Laita token kartalle, avaa sen asetukset ja liitä statblokki sen GM-muistiinpanoihin.',
+        'Laita token kartalle, avaa sen asetukset ja liitä statblokki sen pelinjohtajan muistiinpanoihin.',
         'Valitse token ja kirjoita !creaturegen.',
         'Käytä tokenin kykyjä: Aloite, Sit, Ref, Tahto, Hyökkäykset, Taidot, Loitsut ja Erikoiskyvyt.',
       ],
@@ -356,8 +356,8 @@ export default {
         'Statblokin täytyy alkaa nimirivillä ja sen CR:llä, esimerkiksi ”Troll CR 5”. Nimirivin yläpuolella oleva teksti säilytetään olennon kuvauksena.',
         'Archives of Nethysin, d20pfsrd:n, Paizon PDF-tiedostojen ja Hero Labin asettelut luetaan, isoilla tai pienillä kirjaimilla (DEFENSE tai Defense).',
         'PDF:n tai Hero Labin katkaisemat rivit yhdistetään takaisin.',
-        'GM-muistiinpanot voivat olla pelkkää tekstiä, muotoiltua tekstiä tai koodiksi muotoiltuja.',
-        'Statblokki voi tulla myös monisteesta: !creaturegen --from-handout ja sen perässä monisteen nimi lukee monisteen muistiinpanot tai muuten sen GM-muistiinpanot.',
+        'Pelinjohtajan muistiinpanot voivat olla pelkkää tekstiä, muotoiltua tekstiä tai koodiksi muotoiltuja.',
+        'Statblokki voi tulla myös monisteesta: !creaturegen --from-handout ja sen perässä monisteen nimi lukee monisteen muistiinpanot tai muuten sen pelinjohtajan muistiinpanot.',
       ],
     },
     commands: {
@@ -443,7 +443,7 @@ export default {
     troubleshooting: {
       title: 'Vianmääritys',
       items: [
-        'Statblokkia ei löytynyt: GM-muistiinpanojen täytyy alkaa olennon nimirivillä ja CR:llä. Tarkista, että liitetty teksti säilytti rivinvaihtonsa.',
+        'Statblokkia ei löytynyt: pelinjohtajan muistiinpanojen täytyy alkaa olennon nimirivillä ja CR:llä. Tarkista, että liitetty teksti säilytti rivinvaihtonsa.',
         'Korteista puuttuu osio: statblokki saattaa käyttää otsikkoa, jota CreatureGen ei tunne. Valitse token ja suorita !creaturegen check nähdäksesi, mitä luettiin.',
         'Lomakkeen omat kentät jäävät tyhjiksi: valitse lomakepohja asetuksista ja päivitä sitten hahmo komennolla !creaturegen --update. Suorita !creaturegen check verrataksesi pohjaa pelisi lomakkeisiin.',
         'Pathfinder Community -lomakkeen summat ovat väärin: paina ”Parse” NPC-välilehdellä niin, että ”Manual Recalc after Parse” on valittuna.',

@@ -262,7 +262,7 @@ export default {
     legacyDesign:
       '1.32’nin kart tasarımları kaldırıldı. Ayarlardan tam veya kompakt saldırı kartlarını seçin: {command}',
     debugGone: '1.32’nin hata ayıklama günlüğü kaldırıldı. Sorunlar Mod konsoluna yazılır.',
-    handoutsRebuilt: 'Help ve Command Deck belgeleri yeniden oluşturuldu.',
+    handoutsRebuilt: 'Yardım ve Komut Paneli belgeleri yeniden oluşturuldu.',
     templateMade:
       '{sheet} şablonundan “{name}” belgesi oluşturuldu ve ayarlarda seçildi. İstediğiniz satırların yorumunu kaldırıp değiştirin: sonraki satırlar öncekilerin yerini alır.',
     templateNotes: [
@@ -320,7 +320,7 @@ export default {
       'Yerleşik bir sayfa şablonunu (pf1-roll20 veya pf1-community) değiştirebileceğiniz bir belgeye kopyalar ve ayarlarda seçer.',
     check:
       'Sayfa şablonunu hiçbir şey yazmadan denetler: oyunun kendi karakterlerine karşı ve seçili token’lar için istatistik bloklarının yazacağı değerlere göre. Tam rapor “CreatureGen - Check” belgesine yazılır.',
-    deck: 'Help ve Command Deck belgelerini yeniden oluşturur.',
+    deck: 'Yardım ve Komut Paneli belgelerini yeniden oluşturur.',
     help: 'Bu listeyi gösterir.',
     act: 'Bir yaratığın yeteneklerinin çalıştırdığı komut. Bunu yazmanız gerekmez.',
   },

@@ -68,7 +68,7 @@ export default {
     },
     profile: {
       none: 'Aucun (attributs CGen_ seulement)',
-      custom: '{name} (aide de jeu)',
+      custom: '{name} (document)',
     },
   },
   buttons: {
@@ -84,7 +84,7 @@ export default {
     check: 'Vérifier le modèle de fiche',
     checkReport: 'Rapport de vérification complet',
     importNamed: 'Importer avec un nom',
-    importHandout: 'Importer depuis une aide de jeu',
+    importHandout: 'Importer depuis un document',
     update: 'Mettre à jour les personnages sélectionnés',
     showPlayers: 'Montrer aux joueurs',
     hideReady: 'Masquer au chargement',
@@ -95,7 +95,7 @@ export default {
       'Aucun modèle de fiche n’est choisi : seuls les attributs CGen_ sont écrits. Ils fonctionnent avec n’importe quelle fiche.',
     template: 'Modèle : {name} ({count} attributs).',
     missing:
-      'L’aide de jeu du modèle « {name} » est introuvable : les imports n’écrivent que les attributs CGen_. Choisissez un autre modèle ou recréez l’aide de jeu.',
+      'Le document du modèle « {name} » est introuvable : les imports n’écrivent que les attributs CGen_. Choisissez un autre modèle ou recréez le document.',
     sheets: 'Comparé à {count} personnages que CreatureGen n’a pas créés.',
     found: 'Ces personnages utilisent la fiche {names}.',
     wrongSheet:
@@ -132,7 +132,7 @@ export default {
     problems: 'Points à examiner : {count}. Rien n’a été écrit.',
     clean: 'Aucun problème trouvé. Rien n’a été écrit.',
     footer:
-      'Créé par !creaturegen check. C’est une simulation : rien n’a été modifié sur les personnages. Relancez-la pour actualiser cette aide de jeu.',
+      'Créé par !creaturegen check. C’est une simulation : rien n’a été modifié sur les personnages. Relancez-la pour actualiser ce document.',
     was: 'était {value}',
     columns: {
       attribute: 'Attribut',
@@ -151,7 +151,7 @@ export default {
   },
   prompts: {
     name: 'Nom de la créature',
-    handout: 'Nom de l’aide de jeu',
+    handout: 'Nom du document',
     template: 'Fiche de départ',
     templateName: 'Nom de votre modèle',
     templateDefault: 'Ma fiche',
@@ -264,9 +264,9 @@ export default {
       'Les styles de carte de la 1.32 ont disparu. Choisissez des cartes d’attaque complètes ou compactes dans les paramètres : {command}',
     debugGone:
       'Le journal de débogage de la 1.32 a disparu. Les problèmes sont écrits dans la console des Mods.',
-    handoutsRebuilt: 'Les aides de jeu Aide et Command Deck ont été recréées.',
+    handoutsRebuilt: 'Les documents Aide et Panneau de commandes ont été recréés.',
     templateMade:
-      'Aide de jeu « {name} » créée à partir du modèle {sheet} et choisie dans les paramètres. Décommentez et modifiez les lignes voulues : les lignes suivantes remplacent les précédentes.',
+      'Document « {name} » créé à partir du modèle {sheet} et choisi dans les paramètres. Décommentez et modifiez les lignes voulues : les lignes suivantes remplacent les précédentes.',
     templateNotes: [
       'Ce modèle part d’un modèle intégré (la ligne extends ci-dessous).',
       'Pour changer la destination d’une valeur, copiez sa ligne sous la ligne extends sans le #, et changez l’attribut.',
@@ -279,7 +279,7 @@ export default {
     noName: 'Aucun nom de créature trouvé.',
     missing: 'Introuvable dans le profil : {field}.',
     profileMissing:
-      'L’aide de jeu du modèle de fiche « {name} » est introuvable : seuls les attributs CGen_ ont été écrits.',
+      'Le document du modèle de fiche « {name} » est introuvable : seuls les attributs CGen_ ont été écrits.',
     profileLines: 'Lignes non comprises dans le modèle de fiche « {name} » : {lines}',
     pressParse:
       'Fiche Pathfinder Community : ouvrez chaque nouveau personnage, allez dans son onglet NPC et appuyez sur « Parse » pour remplir la fiche à partir des champs du profil. Laissez « Manual Recalc after Parse » coché : le recalcul de la fiche refait les points de vie à la moitié des dés et perd le total du profil.',
@@ -293,10 +293,10 @@ export default {
     selectTokens: 'Sélectionnez d’abord un ou plusieurs jetons.',
     noStatblock: 'Aucun profil trouvé dans ses notes du MJ.',
     noStatblockHandout: 'Aucun profil trouvé dans ses notes ou ses notes du MJ.',
-    noHandout: 'Aucune aide de jeu ne s’appelle « {name} ».',
+    noHandout: 'Aucun document ne s’appelle « {name} ».',
     noTemplate: 'Il n’existe aucun modèle de fiche intégré appelé « {name} ». Choisissez parmi : {sheets}',
-    templateExists: 'L’aide de jeu « {name} » existe déjà. Donnez un autre nom à votre modèle.',
-    handoutName: 'Indiquez le nom de l’aide de jeu après --from-handout.',
+    templateExists: 'Le document « {name} » existe déjà. Donnez un autre nom à votre modèle.',
+    handoutName: 'Indiquez le nom du document après --from-handout.',
     noPlayer: 'Aucun joueur ne s’appelle « {name} ».',
     notLinked: 'Le jeton ne représente aucun personnage.',
     notCreatureGen: 'Ce personnage n’a pas été créé par CreatureGen.',
@@ -313,16 +313,16 @@ export default {
       'Importe le profil des notes du MJ de chaque jeton sélectionné : crée un personnage et configure le jeton. Sans sélection, affiche le menu.',
     name: 'Donne ce nom au nouveau personnage (un seul jeton).',
     player: 'Crée la créature pour ce joueur : elle va dans son journal et il la contrôle.',
-    fromHandout: 'Importe le profil d’une aide de jeu. Un jeton sélectionné est aussi configuré pour elle.',
+    fromHandout: 'Importe le profil d’un document. Un jeton sélectionné est aussi configuré pour lui.',
     update:
       'Reconstruit les personnages des jetons sélectionnés à partir de leurs profils modifiés, en conservant le nom, les liens et vos propres capacités de chaque personnage.',
     menu: 'Affiche le menu.',
     config: 'Affiche les paramètres ou en modifie un.',
     template:
-      'Copie un modèle de fiche intégré (pf1-roll20 ou pf1-community) dans une aide de jeu modifiable et le choisit dans les paramètres.',
+      'Copie un modèle de fiche intégré (pf1-roll20 ou pf1-community) dans un document modifiable et le choisit dans les paramètres.',
     check:
-      'Vérifie le modèle de fiche sans rien écrire : par rapport aux personnages de la partie et, pour les jetons sélectionnés, aux valeurs que leurs profils écriraient. Le rapport complet va dans l’aide de jeu « CreatureGen - Check ».',
-    deck: 'Recrée les aides de jeu Aide et Command Deck.',
+      'Vérifie le modèle de fiche sans rien écrire : par rapport aux personnages de la partie et, pour les jetons sélectionnés, aux valeurs que leurs profils écriraient. Le rapport complet va dans le document « CreatureGen - Check ».',
+    deck: 'Recrée les documents Aide et Panneau de commandes.',
     help: 'Affiche cette liste.',
     act: 'Ce que lancent les capacités d’une créature. Inutile de la saisir.',
   },
@@ -335,7 +335,7 @@ export default {
     templatesDesc: 'Copiez un modèle intégré pour le modifier, ou vérifiez celui choisi sans rien écrire.',
     menuTitle: 'Menu et paramètres',
     menuDesc: 'Le menu, les paramètres et la liste des commandes.',
-    footer: 'Tout est expliqué dans l’aide de jeu « {help} ».',
+    footer: 'Tout est expliqué dans le document « {help} ».',
   },
   handout: {
     subtitle: 'Des profils Pathfinder aux jetons prêts au combat • v{version}',
@@ -359,7 +359,7 @@ export default {
         'Les mises en page des Archives of Nethys, de d20pfsrd, des PDF de Paizo et de Hero Lab sont lues, en majuscules comme en minuscules (DEFENSE ou Defense).',
         'Les lignes coupées par un PDF ou par Hero Lab sont recollées.',
         'Les notes du MJ peuvent être en texte brut, en texte enrichi ou mises en forme comme du code.',
-        'Un profil peut aussi venir d’une aide de jeu : !creaturegen --from-handout suivi de son nom lit les notes de l’aide de jeu, ou à défaut ses notes du MJ.',
+        'Un profil peut aussi venir d’un document : !creaturegen --from-handout suivi de son nom lit les notes du document, ou à défaut ses notes du MJ.',
       ],
     },
     commands: {
@@ -387,7 +387,7 @@ export default {
       default: 'Par défaut',
       does: 'Effet',
       rows: {
-        language: 'Langue des cartes, des noms de capacités et des aides de jeu.',
+        language: 'Langue des cartes, des noms de capacités et des documents.',
         hpBar: 'La barre qui affiche les points de vie, ou aucune.',
         acBar: 'La barre qui affiche la classe d’armure, ou aucune.',
         hitPoints:
@@ -404,7 +404,7 @@ export default {
         critConfirm: 'Lance une confirmation en cas de critique possible.',
         links: 'Vers où pointent les noms de sorts, de dons et de compétences.',
         profile:
-          'Les champs de quelle fiche de personnage remplir en plus : un modèle intégré ou votre propre aide de jeu de modèle.',
+          'Les champs de quelle fiche de personnage remplir en plus : un modèle intégré ou votre propre document de modèle.',
         showReadyMessage:
           'Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l\'API.',
       },
@@ -418,7 +418,7 @@ export default {
         'Pathfinder Community (pf1-community) : remplit les champs d’import de profil du PNJ. Ouvrez l’onglet NPC du personnage et appuyez sur « Parse » pour calculer les totaux. CreatureGen coche « Manual Recalc after Parse », car le recalcul de la fiche refait les points de vie à la moitié des dés et perd le total du profil. Appuyer plus tard sur le bouton « Recalc » de la fiche elle-même a le même effet.',
       ],
       custom:
-        'Pour modifier un modèle ou remplir une autre fiche, créez le vôtre : appuyez sur Personnaliser un modèle de fiche dans le menu, ou tapez !creaturegen template pf1-roll20 Ma fiche. Cela crée une aide de jeu appelée « {prefix} » suivi de son nom. Chaque ligne contient un champ de créature, un signe égal et l’attribut de la fiche :',
+        'Pour modifier un modèle ou remplir une autre fiche, créez le vôtre : appuyez sur Personnaliser un modèle de fiche dans le menu, ou tapez !creaturegen template pf1-roll20 Ma fiche. Cela crée un document appelé « {prefix} » suivi de son nom. Chaque ligne contient un champ de créature, un signe égal et l’attribut de la fiche :',
       rules:
         'Ajoutez |max pour écrire le maximum d’un attribut. Une valeur entre guillemets est écrite telle quelle. « extends » sur la première ligne part d’un modèle intégré, et une ligne ultérieure pour le même attribut remplace la précédente. « skip » omet un attribut. skill:Stealth est le bonus d’une compétence ; une compétence que la créature ne possède pas est laissée telle quelle. Les lignes commençant par # sont des remarques.',
       check:
@@ -458,6 +458,6 @@ export default {
       fixes: 'Corrections ultérieures par Dan Power (le préfixe CGen_, 2016) et Riley D. (2017).',
       ogl: 'Les profils Pathfinder sont du contenu ludique libre (Open Game Content) sous l’Open Game Licence ; Pathfinder est une marque de Paizo Inc.',
     },
-    footer: 'Les boutons se trouvent dans l’aide de jeu « {deck} ».',
+    footer: 'Les boutons se trouvent dans le document « {deck} ».',
   },
 };

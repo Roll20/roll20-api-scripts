@@ -262,7 +262,7 @@ export default {
     legacyDesign:
       'Gli stili dei riquadri della 1.32 non esistono più. Scegli riquadri di attacco completi o compatte nelle impostazioni: {command}',
     debugGone: 'Il registro di debug della 1.32 non esiste più. I problemi vengono scritti nella console delle Mod.',
-    handoutsRebuilt: 'Le dispense di aiuto e del Command Deck sono state ricreate.',
+    handoutsRebuilt: 'Le dispense di aiuto e del Pannello comandi sono state ricreate.',
     templateMade:
       'Creata la dispensa «{name}» dal modello {sheet} e scelta nelle impostazioni. Togli il commento alle righe che vuoi e modificale: le righe successive sostituiscono quelle precedenti.',
     templateNotes: [
@@ -320,7 +320,7 @@ export default {
       'Copia un modello di scheda integrato (pf1-roll20 o pf1-community) in una dispensa che puoi modificare e lo sceglie nelle impostazioni.',
     check:
       'Verifica il modello di scheda senza scrivere nulla: confrontandolo con i personaggi della partita e, per i token selezionati, con i valori che i loro blocchi statistiche scriverebbero. Il rapporto completo va nella dispensa «CreatureGen - Check».',
-    deck: 'Ricrea le dispense di aiuto e del Command Deck.',
+    deck: 'Ricrea le dispense di aiuto e del Pannello comandi.',
     help: 'Mostra questo elenco.',
     act: 'Ciò che eseguono le capacità di una creatura. Non serve digitarlo.',
   },

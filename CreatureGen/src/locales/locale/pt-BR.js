@@ -264,7 +264,7 @@ export default {
       'Os designs de cartão da 1.32 não existem mais. Escolha cartões de ataque completos ou compactos nas configurações: {command}',
     debugGone:
       'O registro de depuração da 1.32 não existe mais. Os problemas são gravados no console do Mod.',
-    handoutsRebuilt: 'Os folhetos de Ajuda e do Command Deck foram recriados.',
+    handoutsRebuilt: 'Os folhetos de Ajuda e do Painel de comandos foram recriados.',
     templateMade:
       'O folheto “{name}” foi criado a partir do modelo {sheet} e escolhido nas configurações. Descomente e altere as linhas que quiser: linhas posteriores substituem as anteriores.',
     templateNotes: [
@@ -322,7 +322,7 @@ export default {
       'Copia um modelo de ficha embutido (pf1-roll20 ou pf1-community) para um folheto que você pode alterar e o escolhe nas configurações.',
     check:
       'Verifica o modelo de ficha sem gravar nada: comparando com os próprios personagens do jogo e, para os tokens selecionados, com os valores que os blocos de estatísticas deles gravariam. O relatório completo vai para o folheto “CreatureGen - Check”.',
-    deck: 'Recria os folhetos de Ajuda e do Command Deck.',
+    deck: 'Recria os folhetos de Ajuda e do Painel de comandos.',
     help: 'Mostra esta lista.',
     act: 'O que as ações de uma criatura executam. Você não precisa digitar.',
   },

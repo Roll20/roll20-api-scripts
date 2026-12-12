@@ -262,7 +262,7 @@ export default {
     legacyDesign:
       'Kortdesignerna från 1.32 är borta. Välj fullständiga eller kompakta attackkort i inställningarna: {command}',
     debugGone: 'Felsökningsloggen från 1.32 är borta. Problem skrivs till Mod-konsolen.',
-    handoutsRebuilt: 'Handoutsen Help och Command Deck byggdes om.',
+    handoutsRebuilt: 'Handoutsen Hjälp och Kommandopanel byggdes om.',
     templateMade:
       'Skapade handouten ”{name}” från mallen {sheet} och valde den i inställningarna. Avkommentera och ändra de rader du vill: senare rader ersätter tidigare.',
     templateNotes: [
@@ -320,7 +320,7 @@ export default {
       'Kopierar en inbyggd arkmall (pf1-roll20 eller pf1-community) till en handout som du kan ändra och väljer den i inställningarna.',
     check:
       'Kontrollerar arkmallen utan att skriva något: mot spelets egna rollpersoner och, för markerade tokens, de värden deras statblock skulle skriva. Den fullständiga rapporten hamnar i handouten ”CreatureGen - Check”.',
-    deck: 'Bygger om handoutsen Help och Command Deck.',
+    deck: 'Bygger om handoutsen Hjälp och Kommandopanel.',
     help: 'Visar den här listan.',
     act: 'Det som en varelses förmågor kör. Du behöver inte skriva det.',
   },

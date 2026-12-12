@@ -262,7 +262,7 @@ export default {
     legacyDesign:
       'Els dissenys de targeta de la 1.32 ja no hi són. Tria targetes d’atac completes o compactes a la configuració: {command}',
     debugGone: 'El registre de depuració de la 1.32 ja no hi és. Els problemes s’escriuen a la consola de Mod.',
-    handoutsRebuilt: 'S’han refet els documents d’ajuda i de Command Deck.',
+    handoutsRebuilt: 'S’han refet els documents d’ajuda i del Tauler d’ordres.',
     templateMade:
       'S’ha creat el document «{name}» a partir de la plantilla {sheet} i s’ha triat a la configuració. Descomenta i canvia les línies que vulguis: les línies posteriors substitueixen les anteriors.',
     templateNotes: [
@@ -320,7 +320,7 @@ export default {
       'Copia una plantilla de full integrada (pf1-roll20 o pf1-community) a un document que pots canviar, i la tria a la configuració.',
     check:
       'Comprova la plantilla de full sense escriure res: amb els personatges de la mateixa partida i, per a les fitxes seleccionades, amb els valors que escriurien els seus blocs. L’informe complet va al document «CreatureGen - Check».',
-    deck: 'Refà els documents d’ajuda i de Command Deck.',
+    deck: 'Refà els documents d’ajuda i del Tauler d’ordres.',
     help: 'Mostra aquesta llista.',
     act: 'El que executen les aptituds d’una criatura. No cal escriure-ho.',
   },

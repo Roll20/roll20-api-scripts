@@ -263,7 +263,7 @@ export default {
     legacyDesign:
       'Kortdesign fra 1.32 er væk. Vælg fulde eller kompakte angrebskort i indstillingerne: {command}',
     debugGone: 'Fejlsøgningsloggen fra 1.32 er væk. Problemer skrives i Mod-konsollen.',
-    handoutsRebuilt: 'Hjælp- og Command Deck-handoutsene blev genopbygget.',
+    handoutsRebuilt: 'Hjælp- og Kommandopanel-handoutsene blev genopbygget.',
     templateMade:
       'Lavede handoutet »{name}« ud fra skabelonen {sheet} og valgte det i indstillingerne. Fjern kommentartegnet fra de linjer, du vil ændre, og ret dem: senere linjer erstatter tidligere.',
     templateNotes: [
@@ -321,7 +321,7 @@ export default {
       'Kopierer en indbygget arkskabelon (pf1-roll20 eller pf1-community) til et handout, du kan ændre, og vælger den i indstillingerne.',
     check:
       'Tjekker arkskabelonen uden at skrive noget: mod spillets egne karakterer og, for valgte tokens, de værdier, deres statblokke ville skrive. Den fulde rapport kommer i handoutet »CreatureGen - Check«.',
-    deck: 'Genopbygger Hjælp- og Command Deck-handoutsene.',
+    deck: 'Genopbygger Hjælp- og Kommandopanel-handoutsene.',
     help: 'Viser denne liste.',
     act: 'Kommandoen, som et væsens evner kører. Du behøver ikke skrive den.',
   },

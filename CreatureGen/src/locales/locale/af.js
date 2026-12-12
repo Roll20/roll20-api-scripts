@@ -12,13 +12,13 @@ export default {
   },
   menu: {
     intro:
-      'Plak ’n Pathfinder-statblok in ’n speelstuk se SL-notas, kies die speelstuk en voer dit dan in.',
+      'Plak ’n Pathfinder-statblok in ’n token se GM-notas, kies die token en voer dit dan in.',
     version: 'Weergawe {version}',
     settingsTitle: 'Instellings en hulp',
   },
   sections: {
     general: 'Algemeen',
-    token: 'Speelstukke',
+    token: 'Tokens',
     cards: 'Rolle en kaarte',
   },
   settings: {
@@ -27,11 +27,11 @@ export default {
     acBar: 'Pantserklasbalk',
     hitPoints: 'Lewenspunte',
     playersSeeHp: 'Spelers sien lewenspunte',
-    showName: 'Wys speelstuk se naam',
-    resize: 'Pas speelstukke by die wese se grootte aan',
-    vision: 'Gee speelstukke sig',
-    defaultToken: 'Stel die verstekspeelstuk',
-    shareJournals: 'Speelstukke met dieselfde naam',
+    showName: 'Wys token se naam',
+    resize: 'Pas tokens by die wese se grootte aan',
+    vision: 'Gee tokens sig',
+    defaultToken: 'Stel die verstektoken',
+    shareJournals: 'Tokens met dieselfde naam',
     rollsTo: 'Rolle gaan na',
     cardStyle: 'Aanvalkaarte',
     critConfirm: 'Rol kritieke bevestigings',
@@ -46,15 +46,15 @@ export default {
     },
     hitPoints: {
       average: 'Gemiddeld (soos geskryf)',
-      roll: 'Rol vir elke speelstuk',
+      roll: 'Rol vir elke token',
     },
     shareJournals: {
       match: 'Deel as die statblok ooreenstem',
       name: 'Een joernaal per naam',
-      never: '’n Joernaal vir elke speelstuk',
+      never: '’n Joernaal vir elke token',
     },
     rollsTo: {
-      gm: 'Die SL',
+      gm: 'Die GM',
       public: 'Almal',
     },
     cardStyle: {
@@ -79,7 +79,7 @@ export default {
     settings: 'Instellings',
     help: 'Opdragte',
     helpHandout: 'Hulp-uitdeelstuk',
-    importSelected: 'Voer gekose speelstukke in',
+    importSelected: 'Voer gekose tokens in',
     copyTemplate: 'Pas ’n bladsjabloon aan',
     check: 'Kontroleer die bladsjabloon',
     checkReport: 'Volledige kontroleverslag',
@@ -111,21 +111,21 @@ export default {
     suggest:
       'Die {name}-sjabloon ({key}) pas beter by hierdie spel se blaaie: {share}% van sy eienskappe is daar.',
     selectHint:
-      'Kies speelstukke met statblokke om te sien wat elkeen sou skryf. ’n Kontrole skryf niks nie.',
+      'Kies tokens met statblokke om te sien wat elkeen sou skryf. ’n Kontrole skryf niks nie.',
     values: '{count} waardes',
     noValues: 'statblok gelees; slegs die CGen_-eienskappe sou geskryf word',
     empty: '{count} leeg (nie in die statblok nie)',
     wouldMake: '’n invoer sou ’n joernaal maak',
     wouldJoin: '’n invoer sou dit aan die joernaal {name} koppel',
     wouldJoinDiffers: '’n invoer sou dit aan die joernaal {name} koppel, wie se statblok verskil',
-    moreTokens: 'En nog {count} speelstukke: sien die volledige verslag.',
+    moreTokens: 'En nog {count} tokens: sien die volledige verslag.',
     skipped: '{count} vaardighede wat dit nie het nie, ongemoeid gelaat',
     changes: '’n bywerking sou {count} verander',
     sections: {
       problems: 'Om na te kyk ({count})',
       template: 'Sjabloon',
       sheets: 'Die spel se blaaie',
-      tokens: 'Gekose speelstukke (proeflopie)',
+      tokens: 'Gekose tokens (proeflopie)',
     },
     more: 'en nog {count}',
     problems: 'Dinge om na te kyk: {count}. Niks is geskryf nie.',
@@ -247,7 +247,7 @@ export default {
   },
   messages: {
     readyHint:
-      'Plak ’n Pathfinder-statblok in ’n speelstuk se SL-notas, kies die speelstuk en tik {command}.',
+      'Plak ’n Pathfinder-statblok in ’n token se GM-notas, kies die token en tik {command}.',
     legacyState: 'Instellings wat CreatureGen 1.32 gelaat het, is verwyder. Kaartontwerpe is nou ’n instelling.',
     addedToTurnOrder: 'By die beurtvolgorde gevoeg: {count}.',
     importSummary: 'Gemaak of bygewerk: {made}. Misluk: {failed}.',
@@ -255,13 +255,13 @@ export default {
       'Gemaak: {made}. Aan ’n bestaande joernaal gekoppel: {linked}. Misluk: {failed}.',
     linked: '(aan die bestaande joernaal gekoppel)',
     linkedDiffers:
-      'Hierdie speelstuk se statblok verskil van die joernaal s’n, dus is dit nie gebruik nie. Om die joernaal te verander, redigeer die statblok in sy SL-notas en werk dit by.',
+      'Hierdie token se statblok verskil van die joernaal s’n, dus is dit nie gebruik nie. Om die joernaal te verander, redigeer die statblok in sy GM-notas en werk dit by.',
     updated: '(bygewerk)',
-    unnamedToken: 'Naamlose speelstuk',
+    unnamedToken: 'Naamlose token',
     legacyDesign:
       'Kaartontwerpe van 1.32 is weg. Kies volledige of kompakte aanvalkaarte in die instellings: {command}',
     debugGone: 'Die ontfoutlog van 1.32 is weg. Probleme word na die Mod-konsole geskryf.',
-    handoutsRebuilt: 'Die Hulp- en Command Deck-uitdeelstukke is herbou.',
+    handoutsRebuilt: 'Die Hulp- en Opdragpaneel-uitdeelstukke is herbou.',
     templateMade:
       'Die uitdeelstuk “{name}” is van die {sheet}-sjabloon gemaak en in die instellings gekies. Haal die kommentaar af van die reëls wat jy wil hê en verander hulle: latere reëls vervang vroeëres.',
     templateNotes: [
@@ -282,52 +282,52 @@ export default {
       'Pathfinder Community-blad: maak elke nuwe joernaal oop, gaan na sy NPC-oortjie en druk “Parse” om die blad uit die statblokvelde in te vul. Laat “Manual Recalc after Parse” gemerk: die blad se herberekening werk lewenspunte weer teen halwe dobbelstene uit en verloor die statblok se totaal.',
   },
   errors: {
-    gmOnly: 'Slegs die SL kan hierdie opdrag gebruik.',
+    gmOnly: 'Slegs die GM kan hierdie opdrag gebruik.',
     unknownCommand: 'Onbekende opdrag: {command}',
     unknownCommandHint: 'Tik {command} vir ’n lys opdragte.',
     badSetting: 'Daardie instelling of waarde is nie geldig nie: {key} {value}',
     badSettingHint: 'Maak die instellings oop met {command}.',
-    selectTokens: 'Kies eers een of meer speelstukke.',
-    noStatblock: 'Geen statblok is in sy SL-notas gevind nie.',
-    noStatblockHandout: 'Geen statblok is in sy notas of SL-notas gevind nie.',
+    selectTokens: 'Kies eers een of meer tokens.',
+    noStatblock: 'Geen statblok is in sy GM-notas gevind nie.',
+    noStatblockHandout: 'Geen statblok is in sy notas of GM-notas gevind nie.',
     noHandout: 'Geen uitdeelstuk heet “{name}” nie.',
     noTemplate: 'Daar is geen ingeboude bladsjabloon genaamd “{name}” nie. Kies een van: {sheets}',
     templateExists: 'Die uitdeelstuk “{name}” bestaan reeds. Gee jou sjabloon ’n ander naam.',
     handoutName: 'Gee die uitdeelstuk se naam ná --from-handout.',
     noPlayer: 'Geen speler heet “{name}” nie.',
-    notLinked: 'Die speelstuk verteenwoordig nie ’n joernaal nie.',
+    notLinked: 'Die token verteenwoordig nie ’n joernaal nie.',
     notCreatureGen: 'Die joernaal is nie deur CreatureGen gemaak nie.',
     noCharacter: 'Daardie joernaal bestaan nie meer nie.',
     notYours: 'Jy beheer nie daardie wese nie.',
     noCreatureData: 'Hierdie joernaal het geen CreatureGen 2-data nie.',
-    noCreatureDataHint: 'Kies sy speelstuk en tik {command} om dit te herbou.',
+    noCreatureDataHint: 'Kies sy token en tik {command} om dit te herbou.',
     unknownAction: 'Onbekende wese-aksie: {action}',
     noSuchAttack: 'Daardie aanval is nie op hierdie wese nie.',
     noFlavour: 'Hierdie wese het geen beskrywing nie.',
   },
   help: {
     import:
-      'Voer die statblok in elke gekose speelstuk se SL-notas in: maak ’n joernaal en stel die speelstuk op. As niks gekies is nie, wys dit die kieslys.',
-    name: 'Gee die nuwe joernaal hierdie naam (slegs een speelstuk).',
+      'Voer die statblok in elke gekose token se GM-notas in: maak ’n joernaal en stel die token op. As niks gekies is nie, wys dit die kieslys.',
+    name: 'Gee die nuwe joernaal hierdie naam (slegs een token).',
     player: 'Maak die wese vir hierdie speler: dit gaan in hulle joernaal en hulle beheer dit.',
-    fromHandout: 'Voer die statblok in ’n uitdeelstuk in. ’n Gekose speelstuk word ook daarvoor opgestel.',
+    fromHandout: 'Voer die statblok in ’n uitdeelstuk in. ’n Gekose token word ook daarvoor opgestel.',
     update:
-      'Herbou die gekose speelstukke se joernale uit hulle geredigeerde statblokke en behou elke joernaal se naam, skakels en jou eie vermoëns.',
+      'Herbou die gekose tokens se joernale uit hulle geredigeerde statblokke en behou elke joernaal se naam, skakels en jou eie vermoëns.',
     menu: 'Wys die kieslys.',
     config: 'Wys die instellings, of verander een.',
     template:
       'Kopieer ’n ingeboude bladsjabloon (pf1-roll20 of pf1-community) na ’n uitdeelstuk wat jy kan verander, en kies dit in die instellings.',
     check:
-      'Kontroleer die bladsjabloon sonder om iets te skryf: teen die spel se eie karakters en, vir gekose speelstukke, die waardes wat hulle statblokke sou skryf. Die volledige verslag gaan in die uitdeelstuk “CreatureGen - Check”.',
-    deck: 'Herbou die Hulp- en Command Deck-uitdeelstukke.',
+      'Kontroleer die bladsjabloon sonder om iets te skryf: teen die spel se eie karakters en, vir gekose tokens, die waardes wat hulle statblokke sou skryf. Die volledige verslag gaan in die uitdeelstuk “CreatureGen - Check”.',
+    deck: 'Herbou die Hulp- en Opdragpaneel-uitdeelstukke.',
     help: 'Wys hierdie lys.',
     act: 'Wat ’n wese se vermoëns uitvoer. Jy hoef dit nie te tik nie.',
   },
   deck: {
     importTitle: 'Invoer',
-    importDesc: 'Kies speelstukke met ’n statblok in hulle SL-notas.',
+    importDesc: 'Kies tokens met ’n statblok in hulle GM-notas.',
     updateTitle: 'Bywerk',
-    updateDesc: 'Kies speelstukke wie se joernale se statblokke jy geredigeer het.',
+    updateDesc: 'Kies tokens wie se joernale se statblokke jy geredigeer het.',
     templatesTitle: 'Bladsjablone',
     templatesDesc: 'Kopieer ’n ingeboude sjabloon om dit te verander, of kontroleer die gekose een sonder om iets te skryf.',
     menuTitle: 'Kieslys en instellings',
@@ -335,19 +335,19 @@ export default {
     footer: 'Alles word in die uitdeelstuk “{help}” verduidelik.',
   },
   handout: {
-    subtitle: 'Pathfinder-statblokke na gevegsgereed speelstukke • v{version}',
+    subtitle: 'Pathfinder-statblokke na gevegsgereed tokens • v{version}',
     intro:
-      'CreatureGen lees ’n Pathfinder-statblok (eerste uitgawe), maak ’n joernaal met sy eienskappe en vermoëns, en stel sy speelstuk op: naam, lewenspunte, Pantserklas, grootte en sig.',
+      'CreatureGen lees ’n Pathfinder-statblok (eerste uitgawe), maak ’n joernaal met sy eienskappe en vermoëns, en stel sy token op: naam, lewenspunte, Pantserklas, grootte en sig.',
     quickStart: {
       title: 'Vinnige begin',
       steps: [
         'Kopieer ’n statblok uit die Archives of Nethys, ’n PDF of Hero Lab, van die naamreël af.',
-        'Sit ’n speelstuk op die kaart, maak sy instellings oop en plak die statblok in sy SL-notas.',
-        'Kies die speelstuk en tik !creaturegen.',
-        'Gebruik die speelstuk se vermoëns: Inis, Taai, Refl, Wil, Aanvalle, Vaardighede, Spreuke en Spesiaal.',
+        'Sit ’n token op die kaart, maak sy instellings oop en plak die statblok in sy GM-notas.',
+        'Kies die token en tik !creaturegen.',
+        'Gebruik die token se vermoëns: Inis, Taai, Refl, Wil, Aanvalle, Vaardighede, Spreuke en Spesiaal.',
       ],
       shared:
-        'Kies verskeie speelstukke om hulle almal tegelyk in te voer. Speelstukke vir dieselfde wese deel een joernaal, en elkeen behou sy eie lewenspunte. Wanneer jy ’n gedeelde joernaal bywerk, verander dit vir al sy speelstukke. Die instelling Speelstukke met dieselfde naam bepaal hoe joernale gedeel word.',
+        'Kies verskeie tokens om hulle almal tegelyk in te voer. Tokens vir dieselfde wese deel een joernaal, en elkeen behou sy eie lewenspunte. Wanneer jy ’n gedeelde joernaal bywerk, verander dit vir al sy tokens. Die instelling Tokens met dieselfde naam bepaal hoe joernale gedeel word.',
     },
     statblocks: {
       title: 'Statblokke',
@@ -355,8 +355,8 @@ export default {
         'Die statblok moet met die naamreël en sy CR begin, byvoorbeeld “Troll CR 5”. Teks bo die naamreël word as die wese se beskrywing behou.',
         'Archives of Nethys-, d20pfsrd-, Paizo-PDF- en Hero Lab-uitlegte word gelees, in hoof- of kleinletters (DEFENSE of Defense).',
         'Reëls wat deur ’n PDF of Hero Lab afgebreek is, word weer saamgevoeg.',
-        'SL-notas kan gewone teks, ryk teks of as kode geformateer wees.',
-        '’n Statblok kan ook uit ’n uitdeelstuk kom: !creaturegen --from-handout gevolg deur sy naam lees die uitdeelstuk se notas, of anders sy SL-notas.',
+        'GM-notas kan gewone teks, ryk teks of as kode geformateer wees.',
+        '’n Statblok kan ook uit ’n uitdeelstuk kom: !creaturegen --from-handout gevolg deur sy naam lees die uitdeelstuk se notas, of anders sy GM-notas.',
       ],
     },
     commands: {
@@ -369,7 +369,7 @@ export default {
       intro:
         'Elke vermoë is ’n kort Mod-opdrag wat die joernaal by sy ID noem, dus is dit veilig om die joernaal te hernoem. Die Mod rol die dobbelstene en teken die kaart.',
       items: [
-        'Inis rol inisiatief en voeg die gekose speelstukke by die beurtvolgorde.',
+        'Inis rol inisiatief en voeg die gekose tokens by die beurtvolgorde.',
         'Taai, Refl en Wil rol reddingsrolle, met enige voorwaardelike bonusse hieronder gewys.',
         'Aanvalle lys elke aanvalsopsie. As jy een kies, word elke aanval daarin gerol, met skade, kritieke dreigemente, bevestigingsrolle en kritieke skade.',
         'Vaardighede lys die vaardighede en vermoëtoetse, en skakel die talente na die reëls.',
@@ -388,22 +388,22 @@ export default {
         hpBar: 'Die balk wat lewenspunte wys, of geen.',
         acBar: 'Die balk wat Pantserklas wys, of geen.',
         hitPoints:
-          'Gebruik die statblok se lewenspunte, of rol hulle vir elke speelstuk, ook speelstukke wat later uit die joernaal gesleep word.',
+          'Gebruik die statblok se lewenspunte, of rol hulle vir elke token, ook tokens wat later uit die joernaal gesleep word.',
         playersSeeHp: 'Laat spelers die lewenspuntebalk sien.',
-        showName: 'Wys die wese se naam onder sy speelstuk.',
-        resize: 'Bepaal die speelstuk se grootte uit die wese se ruimte of grootte.',
-        vision: 'Gee die speelstuk sig, met donkersig uit sy sintuie. Skemersig stel sy ligvermenigvuldiger op 200%, sodat dit by enige lig twee keer so ver sien.',
-        defaultToken: 'Stoor die speelstuk as die joernaal se verstekspeelstuk.',
+        showName: 'Wys die wese se naam onder sy token.',
+        resize: 'Bepaal die token se grootte uit die wese se ruimte of grootte.',
+        vision: 'Gee die token sig, met donkersig uit sy sintuie. Skemersig stel sy ligvermenigvuldiger op 200%, sodat dit by enige lig twee keer so ver sien.',
+        defaultToken: 'Stoor die token as die joernaal se verstektoken.',
         shareJournals:
-          'Of speelstukke vir dieselfde wese een joernaal deel. match: as die naam en die statblok ooreenstem. name: een joernaal per naam; die eerste joernaal word behou, en ’n speelstuk met ’n ander statblok word daarvolgens opgestel. never: ’n joernaal vir elke speelstuk.',
-        rollsTo: 'Of rolle na die SL gefluister of aan almal gewys word.',
+          'Of tokens vir dieselfde wese een joernaal deel. match: as die naam en die statblok ooreenstem. name: een joernaal per naam; die eerste joernaal word behou, en ’n token met ’n ander statblok word daarvolgens opgestel. never: ’n joernaal vir elke token.',
+        rollsTo: 'Of rolle na die GM gefluister of aan almal gewys word.',
         cardStyle: 'Volledige aanvalkaarte, of een reël per aanval.',
         critConfirm: 'Rol ’n bevestiging op ’n kritieke dreigement.',
         links: 'Waarheen spreuk-, talent- en vaardigheidsname skakel.',
         profile:
           'Watter karakterblad se eie velde ook ingevul word: ’n ingeboude sjabloon, of jou eie sjabloon-uitdeelstuk.',
         showReadyMessage:
-          'Fluister die SL ’n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandbox begin.',
+          'Fluister die GM ’n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandbox begin.',
       },
     },
     profiles: {
@@ -419,7 +419,7 @@ export default {
       rules:
         'Voeg |max by om ’n eienskap se maksimum te skryf. ’n Waarde tussen aanhalingstekens word geskryf soos dit is. “extends” op die eerste reël begin by ’n ingeboude sjabloon, en ’n latere reël vir dieselfde eienskap vervang ’n vroeëre een. “skip” laat ’n eienskap weg. skill:Stealth is een vaardigheid se bonus; ’n vaardigheid wat die wese nie het nie, word met rus gelaat. Reëls wat met # begin, is notas.',
       check:
-        'Om ’n sjabloon voor invoer te toets, druk Kontroleer die bladsjabloon in die kieslys, of tik !creaturegen check. Dit skryf niks nie. Dit vergelyk die sjabloon met die eienskappe op karakters wat CreatureGen nie gemaak het nie, en wys name uit wat nie een van hulle het nie, velde wat die blad met ’n formule uitwerk, en ’n ingeboude sjabloon wat beter pas. Kies eers speelstukke om elke waarde te sien wat hulle statblokke sou skryf, en wat ’n bywerking sou verander.',
+        'Om ’n sjabloon voor invoer te toets, druk Kontroleer die bladsjabloon in die kieslys, of tik !creaturegen check. Dit skryf niks nie. Dit vergelyk die sjabloon met die eienskappe op karakters wat CreatureGen nie gemaak het nie, en wys name uit wat nie een van hulle het nie, velde wat die blad met ’n formule uitwerk, en ’n ingeboude sjabloon wat beter pas. Kies eers tokens om elke waarde te sien wat hulle statblokke sou skryf, en wat ’n bywerking sou verander.',
       fields: 'Wese-velde:',
     },
     languages: {
@@ -434,7 +434,7 @@ export default {
       title: 'Opgradering van 1.32',
       items: [
         'Joernale wat deur 1.32 gemaak is, behou hulle CGen_-eienskappe, dus werk makro’s wat hulle gebruik steeds.',
-        'Kies ’n 1.32-speelstuk en tik !creaturegen --update om sy ou vermoëns met die nuwes te vervang. Vermoëns wat jy self bygevoeg het, word behou.',
+        'Kies ’n 1.32-token en tik !creaturegen --update om sy ou vermoëns met die nuwes te vervang. Vermoëns wat jy self bygevoeg het, word behou.',
         'Die ou opsies werk steeds: -name, -player en -help. -set-design en -set-attack wys nou na die instellings.',
         'cgen_tmp.js en cgen_confirm.js is nie meer nodig nie: kritieke bevestiging is ingebou.',
       ],
@@ -442,8 +442,8 @@ export default {
     troubleshooting: {
       title: 'Probleemoplossing',
       items: [
-        'Geen statblok is gevind nie: die SL-notas moet met die wese se naamreël en CR begin. Kontroleer dat die geplakte teks sy reëlbreuke behou het.',
-        '’n Afdeling ontbreek op die kaarte: die statblok gebruik dalk ’n opskrif wat CreatureGen nie ken nie. Kies die speelstuk en voer !creaturegen check uit om te sien wat gelees is.',
+        'Geen statblok is gevind nie: die GM-notas moet met die wese se naamreël en CR begin. Kontroleer dat die geplakte teks sy reëlbreuke behou het.',
+        '’n Afdeling ontbreek op die kaarte: die statblok gebruik dalk ’n opskrif wat CreatureGen nie ken nie. Kies die token en voer !creaturegen check uit om te sien wat gelees is.',
         'Die blad se eie velde bly leeg: kies ’n bladsjabloon in die instellings en werk dan die joernaal by met !creaturegen --update. Voer !creaturegen check uit om die sjabloon met jou spel se blaaie te vergelyk.',
         'Die Pathfinder Community-blad se totale is verkeerd: druk “Parse” op die NPC-oortjie met “Manual Recalc after Parse” gemerk.',
       ],
