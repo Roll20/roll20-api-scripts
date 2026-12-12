@@ -5,7 +5,7 @@
  * Name: Combat Encounter Director
  * Script: CombatEncounterDirector.js
  * Version: 1.1.0
- * Built: 2026-12-11T11:39:41.498Z
+ * Built: 2026-12-12T03:20:01.976Z
  */
 const CombatEncounterDirectorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const CombatEncounterDirectorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Combat Encounter Director';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T11:39:41.498Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T03:20:01.976Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -62,33 +62,33 @@ const CombatEncounterDirectorMod = (() => {
   const VALID_LAYERS = new Set([LAYER_TOKEN, LAYER_GM, LAYER_MAP]);
 
   /**
-   * Party-size scaling presets.
+   * Party-size scaling presets. Their names are in the translations, under presets.
    *
    * hp is a percentage of the base value.
    * ac is a flat modifier added to base AC.
    */
   const PARTY_PRESETS = {
-    solo: { label: 'Solo', partySize: 1, hp: 25, ac: -2 },
-    duo: { label: 'Duo', partySize: 2, hp: 50, ac: -1 },
-    small: { label: 'Small Party', partySize: 3, hp: 75, ac: 0 },
-    standard: { label: 'Standard Party', partySize: 4, hp: 100, ac: 0 },
-    large: { label: 'Large Party', partySize: 6, hp: 140, ac: 1 },
-    convention: { label: 'Convention Table', partySize: 10, hp: 200, ac: 2 },
-    massive: { label: 'Massive Table', partySize: 20, hp: 300, ac: 3 },
+    solo: { key: 'solo', partySize: 1, hp: 25, ac: -2 },
+    duo: { key: 'duo', partySize: 2, hp: 50, ac: -1 },
+    small: { key: 'small', partySize: 3, hp: 75, ac: 0 },
+    standard: { key: 'standard', partySize: 4, hp: 100, ac: 0 },
+    large: { key: 'large', partySize: 6, hp: 140, ac: 1 },
+    convention: { key: 'convention', partySize: 10, hp: 200, ac: 2 },
+    massive: { key: 'massive', partySize: 20, hp: 300, ac: 3 },
   };
 
   /**
-   * Boss-type presets.
+   * Boss-type presets. Their names are in the translations, under presets.
    *
    * For 'set' hpMode the hp value replaces the token's HP directly.
    * For 'percent' hpMode the hp value is a percentage of original max HP.
    * ac is a flat modifier added to original AC.
    */
   const BOSS_PRESETS = {
-    minion: { label: 'Minion', hpMode: 'set', hp: 1, ac: -2 },
-    elite: { label: 'Elite', hpMode: 'percent', hp: 150, ac: 1 },
-    boss: { label: 'Boss', hpMode: 'percent', hp: 300, ac: 2 },
-    legendary: { label: 'Legendary', hpMode: 'percent', hp: 500, ac: 3 },
+    minion: { key: 'minion', hpMode: 'set', hp: 1, ac: -2 },
+    elite: { key: 'elite', hpMode: 'percent', hp: 150, ac: 1 },
+    boss: { key: 'boss', hpMode: 'percent', hp: 300, ac: 2 },
+    legendary: { key: 'legendary', hpMode: 'percent', hp: 500, ac: 3 },
   };
 
   const VALID_BOSS_PRESETS = new Set(Object.keys(BOSS_PRESETS));
@@ -285,14 +285,15 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Die Blood and Honor-Mod is nie geïnstalleer nie.',
       invalidClearBlood: 'Ongeldige bloedinstelling: "{value}".',
       invalidClearBloodHint: 'Geldige opsies: {options}',
+      directorConflict:
+        "'n Ander Mod gebruik ook {legacy}, dus reageer Combat Encounter Director nie meer daarop nie. Verander jou makro's om {command} te gebruik.",
     },
     confirm: {
       scalingPresetPending: 'Kies tokens en klik dan op Pas skaal toe op geselekteerde.',
       journalsRebuilt: 'Die Command Deck en statusjoernaal is geregenereer.',
       deckUpdated: 'Die Command Deck is met die {view}-aansig geregenereer.',
       reportCleared: 'Verslag uitgevee.',
-      scriptReadyHint:
-        'Maak die joernaal Combat Encounter Director - Command Deck oop vir die kontrolepaneel.',
+      scriptReadyHint: 'Maak die joernaal {handout} oop vir die kontrolepaneel.',
       langSet: 'Taal gestel op {locale}.',
     },
     labels: {
@@ -332,6 +333,7 @@ const CombatEncounterDirectorMod = (() => {
         'Prent is nie in die Roll20-biblioteek nie — voeg dit by jou biblioteek of stel die tokenprent self.',
       bloodRemoved: 'Bloed verwyder',
       clearBlood: 'Verwyder bloed',
+      hpSetTo: 'Gestel op {hp}',
     },
     ui: {
       menu: 'Kieslys',
@@ -401,7 +403,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'Geld dadelik vir geselekteerde tokens. As geen tokens gekies is nie, word die waardes gereed gehou; gebruik dan Pas skaal toe op geselekteerde.',
       bossToolsDesc:
-        'Pas rol-voorafinstellings toe op geselekteerde tokens — Minion verlaag waardes, Boss en Legendary verhoog hulle.',
+        'Pas rol-voorafinstellings toe op geselekteerde tokens — Handlanger verlaag waardes, Baas en Legendaries verhoog hulle.',
       reinforcementsDesc:
         'Dupliseer geselekteerde tokens op die kaart en nommer herhaalde tokenname outomaties.',
       layerVisibilityDesc:
@@ -456,6 +458,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'LP',
       acCol: 'PK',
       presetCol: 'Voorafinstelling',
+      deleted: '[uitgevee]',
+      placeholder: 'Voer {command} uit om hierdie verslag te vul.',
+      statusHandout: 'Status',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Klein groep',
+      standard: 'Standaardgroep',
+      large: 'Groot groep',
+      convention: 'Konvensietafel',
+      massive: 'Reusagtige tafel',
+      minion: 'Handlanger',
+      elite: 'Elite',
+      boss: 'Baas',
+      legendary: 'Legendaries',
+    },
+    chat: {
+      error: 'Fout:',
+      example: 'Voorbeeld: {command}',
+    },
+    help: {
+      scaleByPreset: 'Skaal volgens voorafinstelling',
+      scaleByPartySize: 'Skaal volgens groepgrootte',
+      setHp: 'Stel LP-%',
+      setAcModifier: 'Stel PK-wysiger',
+      applyPendingScaling: 'Pas wagtende skaal toe',
+      bossPreset: 'Baas-voorafinstelling',
+      eliteMinion: 'Elite / Handlanger',
+      legendary: 'Legendaries',
+      duplicateTokens: 'Dupliseer tokens',
+      autonumberTokens: 'Nommer tokens outomaties',
+      moveToGmLayer: 'Skuif na die GM-laag',
+      moveToTokenLayer: 'Skuif na die tokenlaag',
+      hideSelected: 'Versteek geselekteerde',
+      revealSelected: 'Onthul geselekteerde',
+      revealById: 'Onthul volgens ID (ook uit Mods)',
+      savePositions: 'Stoor posisies',
+      restorePositions: 'Herstel posisies',
+      saveEncounter: 'Stoor ontmoeting',
+      loadEncounter: 'Laai ontmoeting',
+      listEncounters: 'Lys ontmoetings',
+      resetSelected: 'Stel geselekteerde terug',
+      resetPage: 'Stel bladsy terug',
+      resetAll: 'Stel alles terug',
+      clearBlood: 'Verwyder bloed (Blood and Honor)',
+      clearBloodSetting: 'Instelling vir bloedverwydering',
+      reportRefresh: 'Verfris verslag',
+      reportChanged: 'Verslag oor veranderde tokens',
+      config: 'Instellings',
+      setLanguage: 'Stel taal',
+      readyMessageAtLoad: 'Gereed-boodskap by laai',
+      rebuildJournals: 'Herbou joernale',
     },
   };
 
@@ -556,14 +611,15 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'El Mod Blood and Honor no està instal·lat.',
       invalidClearBlood: 'Opció de sang no vàlida: "{value}".',
       invalidClearBloodHint: 'Opcions vàlides: {options}',
+      directorConflict:
+        'Un altre Mod també fa servir {legacy}, així que Combat Encounter Director ja no hi respon. Canvieu les macros perquè facin servir {command}.',
     },
     confirm: {
       scalingPresetPending: "Seleccioneu fitxes i feu clic a Aplica l'escalat a la selecció.",
       journalsRebuilt: "El Command Deck i el diari d'estat s'han regenerat.",
       deckUpdated: "El Command Deck s'ha regenerat amb la vista {view}.",
       reportCleared: "S'ha esborrat l'informe.",
-      scriptReadyHint:
-        'Obriu el diari Combat Encounter Director - Command Deck per al tauler de control.',
+      scriptReadyHint: 'Obriu el diari {handout} per al tauler de control.',
       langSet: "S'ha definit l'idioma a {locale}.",
     },
     labels: {
@@ -603,6 +659,7 @@ const CombatEncounterDirectorMod = (() => {
         'La imatge no és a la biblioteca de Roll20: afegiu-la a la vostra biblioteca o definiu la imatge de la fitxa manualment.',
       bloodRemoved: 'Sang eliminada',
       clearBlood: 'Elimina la sang',
+      hpSetTo: 'Fixats a {hp}',
     },
     ui: {
       menu: 'Menú',
@@ -671,7 +728,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         "S'aplica immediatament a les fitxes seleccionades. Si no n'hi ha cap, els valors queden preparats; després utilitzeu Aplica l'escalat a la selecció.",
       bossToolsDesc:
-        'Apliqueu els preajustos de rol a les fitxes seleccionades: Minion redueix les estadístiques, Boss i Legendary les augmenten.',
+        'Apliqueu els preajustos de rol a les fitxes seleccionades: Esbirro redueix les estadístiques, Boss i Llegendari les augmenten.',
       reinforcementsDesc:
         'Duplica les fitxes seleccionades al mapa i numera automàticament els noms repetits.',
       layerVisibilityDesc:
@@ -729,6 +786,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'PC',
       acCol: 'CA',
       presetCol: 'Preajust',
+      deleted: '[suprimit]',
+      placeholder: 'Executeu {command} per omplir aquest informe.',
+      statusHandout: 'Estat',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Grup petit',
+      standard: 'Grup estàndard',
+      large: 'Grup gran',
+      convention: 'Taula de jornades',
+      massive: 'Taula enorme',
+      minion: 'Esbirro',
+      elite: 'Elit',
+      boss: 'Boss',
+      legendary: 'Llegendari',
+    },
+    chat: {
+      error: 'Error:',
+      example: 'Exemple: {command}',
+    },
+    help: {
+      scaleByPreset: 'Escala amb un preajust',
+      scaleByPartySize: 'Escala segons la mida del grup',
+      setHp: 'Fixa el % de PC',
+      setAcModifier: 'Fixa el modificador de CA',
+      applyPendingScaling: "Aplica l'escalat pendent",
+      bossPreset: 'Preajust de boss',
+      eliteMinion: 'Elit / Esbirro',
+      legendary: 'Llegendari',
+      duplicateTokens: 'Duplica fitxes',
+      autonumberTokens: 'Numera fitxes',
+      moveToGmLayer: 'Mou a la capa del DJ',
+      moveToTokenLayer: 'Mou a la capa de fitxes',
+      hideSelected: 'Amaga la selecció',
+      revealSelected: 'Revela la selecció',
+      revealById: "Revela per ID (també des d'altres Mods)",
+      savePositions: 'Desa les posicions',
+      restorePositions: 'Restaura les posicions',
+      saveEncounter: 'Desa una trobada',
+      loadEncounter: 'Carrega una trobada',
+      listEncounters: 'Llista de trobades',
+      resetSelected: 'Restableix la selecció',
+      resetPage: 'Restableix la pàgina',
+      resetAll: 'Restableix tot',
+      clearBlood: 'Elimina la sang (Blood and Honor)',
+      clearBloodSetting: "Opció d'eliminar la sang",
+      reportRefresh: "Actualitza l'informe",
+      reportChanged: 'Informe de fitxes canviades',
+      config: 'Configuració',
+      setLanguage: 'Canvia la llengua',
+      readyMessageAtLoad: 'Missatge de preparat en carregar',
+      rebuildJournals: 'Reconstrueix els diaris',
     },
   };
 
@@ -825,13 +935,15 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: '尚未安裝 Blood and Honor Mod。',
       invalidClearBlood: '無效的血跡設定：「{value}」。',
       invalidClearBloodHint: '有效選項：{options}',
+      directorConflict:
+        '另一個 Mod 也使用 {legacy}，因此 Combat Encounter Director 不再回應該指令。請將巨集改為使用 {command}。',
     },
     confirm: {
       scalingPresetPending: '選取標記，然後點選「將縮放套用到所選標記」。',
       journalsRebuilt: 'Command Deck 和狀態日誌已重新產生。',
       deckUpdated: 'Command Deck 已使用「{view}」檢視重新產生。',
       reportCleared: '報告已清除。',
-      scriptReadyHint: '開啟 Combat Encounter Director - Command Deck 日誌即可使用控制面板。',
+      scriptReadyHint: '開啟 {handout} 日誌即可使用控制面板。',
       langSet: '語言已設為 {locale}。',
     },
     labels: {
@@ -870,6 +982,7 @@ const CombatEncounterDirectorMod = (() => {
       duplicateFailedHint: '圖片不在 Roll20 圖庫中 — 請將其加入您的圖庫，或手動設定標記圖片。',
       bloodRemoved: '血跡已清除',
       clearBlood: '清除血跡',
+      hpSetTo: '設為 {hp}',
     },
     ui: {
       menu: '選單',
@@ -937,7 +1050,7 @@ const CombatEncounterDirectorMod = (() => {
         '立即將縮放套用到所選標記。若未選取標記，則先保留數值，供「將縮放套用到所選標記」使用。',
       customScalingDesc:
         '立即套用到所選標記。若未選取標記，則先保留數值，之後再使用「將縮放套用到所選標記」。',
-      bossToolsDesc: '將角色預設套用到所選標記 — Minion 會降低數值，Boss 和 Legendary 會提高數值。',
+      bossToolsDesc: '將角色預設套用到所選標記 — 嘍囉會降低數值，首領和傳奇會提高數值。',
       reinforcementsDesc: '在地圖上複製所選標記，並自動為重複的名稱編號。',
       layerVisibilityDesc: '在圖層之間移動所選標記，或切換玩家是否看得到它們。',
       positionSavingDesc: '記錄目前頁面上的標記位置，並可隨時恢復。',
@@ -987,6 +1100,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'HP',
       acCol: 'AC',
       presetCol: '預設',
+      deleted: '[已刪除]',
+      placeholder: '執行 {command} 即可填入此報告。',
+      statusHandout: '狀態',
+    },
+    presets: {
+      solo: '單人',
+      duo: '雙人',
+      small: '小隊伍',
+      standard: '標準隊伍',
+      large: '大隊伍',
+      convention: '展會桌',
+      massive: '超大桌',
+      minion: '嘍囉',
+      elite: '精英',
+      boss: '首領',
+      legendary: '傳奇',
+    },
+    chat: {
+      error: '錯誤：',
+      example: '例：{command}',
+    },
+    help: {
+      scaleByPreset: '依預設縮放',
+      scaleByPartySize: '依隊伍人數縮放',
+      setHp: '設定 HP %',
+      setAcModifier: '設定 AC 調整值',
+      applyPendingScaling: '套用待定的縮放',
+      bossPreset: '首領預設',
+      eliteMinion: '精英 / 嘍囉',
+      legendary: '傳奇',
+      duplicateTokens: '複製標記',
+      autonumberTokens: '為標記編號',
+      moveToGmLayer: '移到 GM 圖層',
+      moveToTokenLayer: '移到標記圖層',
+      hideSelected: '隱藏所選標記',
+      revealSelected: '顯示所選標記',
+      revealById: '依 ID 顯示（也可從其他 Mod 呼叫）',
+      savePositions: '儲存位置',
+      restorePositions: '恢復位置',
+      saveEncounter: '儲存遭遇',
+      loadEncounter: '載入遭遇',
+      listEncounters: '列出遭遇',
+      resetSelected: '重設所選標記',
+      resetPage: '重設頁面',
+      resetAll: '全部重設',
+      clearBlood: '清除血跡（Blood and Honor）',
+      clearBloodSetting: '清除血跡設定',
+      reportRefresh: '重新整理報告',
+      reportChanged: '已變更標記的報告',
+      config: '設定',
+      setLanguage: '設定語言',
+      readyMessageAtLoad: '載入時的就緒訊息',
+      rebuildJournals: '重建日誌',
     },
   };
 
@@ -1083,13 +1249,15 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Mod Blood and Honor není nainstalován.',
       invalidClearBlood: 'Neplatné nastavení krve: "{value}".',
       invalidClearBloodHint: 'Platné možnosti: {options}',
+      directorConflict:
+        'Jiný Mod také používá {legacy}, takže na něj Combat Encounter Director už nereaguje. Upravte svá makra na {command}.',
     },
     confirm: {
       scalingPresetPending: 'Vyberte tokeny a poté klikněte na Použít škálování na vybrané.',
       journalsRebuilt: 'Command Deck a stavový deník byly znovu vytvořeny.',
       deckUpdated: 'Command Deck byl znovu vytvořen s pohledem {view}.',
       reportCleared: 'Přehled vymazán.',
-      scriptReadyHint: 'Ovládací panel najdete v deníku Combat Encounter Director - Command Deck.',
+      scriptReadyHint: 'Ovládací panel najdete v deníku {handout}.',
       langSet: 'Jazyk nastaven na {locale}.',
     },
     labels: {
@@ -1129,6 +1297,7 @@ const CombatEncounterDirectorMod = (() => {
         'Obrázek není v knihovně Roll20 – přidejte ho do své knihovny nebo nastavte obrázek tokenu ručně.',
       bloodRemoved: 'Krev odstraněna',
       clearBlood: 'Odstranit krev',
+      hpSetTo: 'Nastaveny na {hp}',
     },
     ui: {
       menu: 'Nabídka',
@@ -1197,7 +1366,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'Platí okamžitě pro vybrané tokeny. Nejsou-li žádné vybrány, hodnoty se připraví; pak klikněte na Použít škálování na vybrané.',
       bossToolsDesc:
-        'Použijte předvolby rolí na vybrané tokeny – Minion snižuje statistiky, Boss a Legendary je zvyšují.',
+        'Použijte předvolby rolí na vybrané tokeny – Přisluhovač snižuje statistiky, Boss a Legendární je zvyšují.',
       reinforcementsDesc:
         'Zkopíruje vybrané tokeny na mapě a automaticky očísluje opakované názvy.',
       layerVisibilityDesc:
@@ -1251,6 +1420,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'Životy',
       acCol: 'OČ',
       presetCol: 'Předvolba',
+      deleted: '[smazáno]',
+      placeholder: 'Spusťte {command} a přehled se vyplní.',
+      statusHandout: 'Stav',
+    },
+    presets: {
+      solo: 'Sólo',
+      duo: 'Duo',
+      small: 'Malá družina',
+      standard: 'Běžná družina',
+      large: 'Velká družina',
+      convention: 'Stůl na conu',
+      massive: 'Obří stůl',
+      minion: 'Přisluhovač',
+      elite: 'Elita',
+      boss: 'Boss',
+      legendary: 'Legendární',
+    },
+    chat: {
+      error: 'Chyba:',
+      example: 'Příklad: {command}',
+    },
+    help: {
+      scaleByPreset: 'Škálovat podle předvolby',
+      scaleByPartySize: 'Škálovat podle velikosti družiny',
+      setHp: 'Nastavit životy v %',
+      setAcModifier: 'Nastavit modifikátor OČ',
+      applyPendingScaling: 'Použít čekající škálování',
+      bossPreset: 'Předvolba bosse',
+      eliteMinion: 'Elita / Přisluhovač',
+      legendary: 'Legendární',
+      duplicateTokens: 'Duplikovat tokeny',
+      autonumberTokens: 'Očíslovat tokeny',
+      moveToGmLayer: 'Přesunout do vrstvy PJ',
+      moveToTokenLayer: 'Přesunout do vrstvy tokenů',
+      hideSelected: 'Skrýt vybrané',
+      revealSelected: 'Odhalit vybrané',
+      revealById: 'Odhalit podle ID (i z jiných Modů)',
+      savePositions: 'Uložit pozice',
+      restorePositions: 'Obnovit pozice',
+      saveEncounter: 'Uložit střetnutí',
+      loadEncounter: 'Načíst střetnutí',
+      listEncounters: 'Zobrazit střetnutí',
+      resetSelected: 'Resetovat vybrané',
+      resetPage: 'Resetovat stránku',
+      resetAll: 'Resetovat vše',
+      clearBlood: 'Odstranit krev (Blood and Honor)',
+      clearBloodSetting: 'Nastavení odstranění krve',
+      reportRefresh: 'Aktualizovat přehled',
+      reportChanged: 'Přehled změněných tokenů',
+      config: 'Nastavení',
+      setLanguage: 'Nastavit jazyk',
+      readyMessageAtLoad: 'Zpráva o připravenosti při načtení',
+      rebuildJournals: 'Znovu vytvořit deníky',
     },
   };
 
@@ -1348,14 +1570,15 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Blood and Honor-modden er ikke installeret.',
       invalidClearBlood: 'Ugyldig blodindstilling: "{value}".',
       invalidClearBloodHint: 'Gyldige muligheder: {options}',
+      directorConflict:
+        'En anden Mod bruger også {legacy}, så Combat Encounter Director svarer ikke længere på den. Ret dine makroer til {command}.',
     },
     confirm: {
       scalingPresetPending: 'Vælg tokens, og klik derefter på Anvend skalering på valgte.',
       journalsRebuilt: 'Command Deck og statusjournalen er blevet gendannet.',
       deckUpdated: 'Command Deck er blevet gendannet med visningen {view}.',
       reportCleared: 'Rapport ryddet.',
-      scriptReadyHint:
-        'Åbn journalen Combat Encounter Director - Command Deck for at få kontrolpanelet.',
+      scriptReadyHint: 'Åbn journalen {handout} for at få kontrolpanelet.',
       langSet: 'Sproget er indstillet til {locale}.',
     },
     labels: {
@@ -1395,6 +1618,7 @@ const CombatEncounterDirectorMod = (() => {
         'Billedet findes ikke i Roll20-biblioteket — føj det til dit bibliotek, eller vælg tokenbilledet manuelt.',
       bloodRemoved: 'Blod fjernet',
       clearBlood: 'Fjern blod',
+      hpSetTo: 'Sat til {hp}',
     },
     ui: {
       menu: 'Menu',
@@ -1463,7 +1687,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'Anvendes straks på valgte tokens. Er ingen tokens valgt, gøres værdierne klar; brug derefter Anvend skalering på valgte.',
       bossToolsDesc:
-        'Anvend rolleforudindstillinger på valgte tokens — Minion sænker værdierne, Boss og Legendary øger dem.',
+        'Anvend rolleforudindstillinger på valgte tokens — Minion sænker værdierne, Boss og Legendarisk øger dem.',
       reinforcementsDesc:
         'Dupliker valgte tokens på kortet, og nummerér gentagne tokennavne automatisk.',
       layerVisibilityDesc:
@@ -1518,6 +1742,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'LP',
       acCol: 'RK',
       presetCol: 'Forudindstilling',
+      deleted: '[slettet]',
+      placeholder: 'Kør {command} for at udfylde rapporten.',
+      statusHandout: 'Status',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Lille gruppe',
+      standard: 'Standardgruppe',
+      large: 'Stor gruppe',
+      convention: 'Conventionbord',
+      massive: 'Kæmpebord',
+      minion: 'Minion',
+      elite: 'Elite',
+      boss: 'Boss',
+      legendary: 'Legendarisk',
+    },
+    chat: {
+      error: 'Fejl:',
+      example: 'Eksempel: {command}',
+    },
+    help: {
+      scaleByPreset: 'Skalér efter forudindstilling',
+      scaleByPartySize: 'Skalér efter gruppestørrelse',
+      setHp: 'Angiv LP i %',
+      setAcModifier: 'Angiv RK-modifikator',
+      applyPendingScaling: 'Anvend ventende skalering',
+      bossPreset: 'Bossforudindstilling',
+      eliteMinion: 'Elite / Minion',
+      legendary: 'Legendarisk',
+      duplicateTokens: 'Duplikér tokens',
+      autonumberTokens: 'Nummerér tokens',
+      moveToGmLayer: 'Flyt til GM-laget',
+      moveToTokenLayer: 'Flyt til tokenlaget',
+      hideSelected: 'Skjul valgte',
+      revealSelected: 'Afslør valgte',
+      revealById: 'Afslør via ID (også fra Mods)',
+      savePositions: 'Gem positioner',
+      restorePositions: 'Gendan positioner',
+      saveEncounter: 'Gem encounter',
+      loadEncounter: 'Indlæs encounter',
+      listEncounters: 'Vis encounters',
+      resetSelected: 'Nulstil valgte',
+      resetPage: 'Nulstil side',
+      resetAll: 'Nulstil alle',
+      clearBlood: 'Fjern blod (Blood and Honor)',
+      clearBloodSetting: 'Indstilling for at fjerne blod',
+      reportRefresh: 'Opdater rapport',
+      reportChanged: 'Rapport over ændrede tokens',
+      config: 'Indstillinger',
+      setLanguage: 'Angiv sprog',
+      readyMessageAtLoad: 'Klar-besked ved indlæsning',
+      rebuildJournals: 'Genopbyg journaler',
     },
   };
 
@@ -1618,6 +1895,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'De Mod Blood and Honor is niet geïnstalleerd.',
       invalidClearBlood: 'Ongeldige bloedinstelling: "{value}".',
       invalidClearBloodHint: 'Geldige opties: {options}',
+      directorConflict:
+        "Een andere Mod gebruikt ook {legacy}, dus Combat Encounter Director reageert daar niet meer op. Pas je macro's aan naar {command}.",
     },
     confirm: {
       scalingPresetPending:
@@ -1625,8 +1904,7 @@ const CombatEncounterDirectorMod = (() => {
       journalsRebuilt: 'Het Command Deck en de statushandout zijn opnieuw gegenereerd.',
       deckUpdated: 'Het Command Deck is opnieuw gegenereerd met de weergave {view}.',
       reportCleared: 'Rapport gewist.',
-      scriptReadyHint:
-        'Open de handout Combat Encounter Director - Command Deck voor het bedieningspaneel.',
+      scriptReadyHint: 'Open de handout {handout} voor het bedieningspaneel.',
       langSet: 'Taal ingesteld op {locale}.',
     },
     labels: {
@@ -1666,6 +1944,7 @@ const CombatEncounterDirectorMod = (() => {
         'Afbeelding niet in de Roll20-bibliotheek: voeg deze toe aan je bibliotheek of stel de tokenafbeelding handmatig in.',
       bloodRemoved: 'Bloed verwijderd',
       clearBlood: 'Bloed verwijderen',
+      hpSetTo: 'Ingesteld op {hp}',
     },
     ui: {
       menu: 'Menu',
@@ -1735,7 +2014,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'Geldt onmiddellijk voor geselecteerde tokens. Zijn er geen tokens geselecteerd, dan worden de waarden klaargezet; gebruik daarna Schaling toepassen op selectie.',
       bossToolsDesc:
-        'Pas rolvoorinstellingen toe op geselecteerde tokens – Minion verlaagt de waarden, Boss en Legendary verhogen ze.',
+        'Pas rolvoorinstellingen toe op geselecteerde tokens – Minion verlaagt de waarden, Boss en Legendarisch verhogen ze.',
       reinforcementsDesc:
         'Dupliceer geselecteerde tokens op de kaart en nummer herhaalde tokennamen automatisch.',
       layerVisibilityDesc:
@@ -1792,6 +2071,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'LP',
       acCol: 'PK',
       presetCol: 'Voorinstelling',
+      deleted: '[verwijderd]',
+      placeholder: 'Voer {command} uit om dit rapport te vullen.',
+      statusHandout: 'Status',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Kleine groep',
+      standard: 'Standaardgroep',
+      large: 'Grote groep',
+      convention: 'Conventietafel',
+      massive: 'Enorme tafel',
+      minion: 'Minion',
+      elite: 'Elite',
+      boss: 'Boss',
+      legendary: 'Legendarisch',
+    },
+    chat: {
+      error: 'Fout:',
+      example: 'Voorbeeld: {command}',
+    },
+    help: {
+      scaleByPreset: 'Schalen met een voorinstelling',
+      scaleByPartySize: 'Schalen naar groepsgrootte',
+      setHp: 'LP-% instellen',
+      setAcModifier: 'PK-modificator instellen',
+      applyPendingScaling: 'Klaargezette schaling toepassen',
+      bossPreset: 'Bossvoorinstelling',
+      eliteMinion: 'Elite / Minion',
+      legendary: 'Legendarisch',
+      duplicateTokens: 'Tokens dupliceren',
+      autonumberTokens: 'Tokens automatisch nummeren',
+      moveToGmLayer: 'Naar de GM-laag verplaatsen',
+      moveToTokenLayer: 'Naar de tokenlaag verplaatsen',
+      hideSelected: 'Selectie verbergen',
+      revealSelected: 'Selectie onthullen',
+      revealById: 'Onthullen op ID (ook vanuit Mods)',
+      savePositions: 'Posities opslaan',
+      restorePositions: 'Posities herstellen',
+      saveEncounter: 'Encounter opslaan',
+      loadEncounter: 'Encounter laden',
+      listEncounters: 'Encounters tonen',
+      resetSelected: 'Selectie terugzetten',
+      resetPage: 'Pagina terugzetten',
+      resetAll: 'Alles terugzetten',
+      clearBlood: 'Bloed verwijderen (Blood and Honor)',
+      clearBloodSetting: 'Instelling voor bloed verwijderen',
+      reportRefresh: 'Rapport vernieuwen',
+      reportChanged: 'Rapport van gewijzigde tokens',
+      config: 'Instellingen',
+      setLanguage: 'Taal instellen',
+      readyMessageAtLoad: 'Klaar-bericht bij laden',
+      rebuildJournals: 'Handouts opnieuw opbouwen',
     },
   };
 
@@ -1888,14 +2220,15 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'The Blood and Honor Mod is not installed.',
       invalidClearBlood: 'Invalid clear blood setting: "{value}".',
       invalidClearBloodHint: 'Valid options: {options}',
+      directorConflict:
+        'Another Mod also uses {legacy}, so Combat Encounter Director no longer answers it. Change your macros to use {command}.',
     },
     confirm: {
       scalingPresetPending: 'Select tokens then click Apply Scaling.',
       journalsRebuilt: 'Command Deck and status journal have been regenerated.',
       deckUpdated: 'The Command Deck has been regenerated using the {view} view.',
       reportCleared: 'Report cleared.',
-      scriptReadyHint:
-        'Open the Combat Encounter Director - Command Deck journal for the control panel.',
+      scriptReadyHint: 'Open the {handout} handout for the control panel.',
       langSet: 'Language set to {locale}.',
     },
     labels: {
@@ -1935,6 +2268,7 @@ const CombatEncounterDirectorMod = (() => {
         'Image not in Roll20 Library — add to your library or set the token image manually.',
       bloodRemoved: 'Blood removed',
       clearBlood: 'Clear blood',
+      hpSetTo: 'Set to {hp}',
     },
     ui: {
       menu: 'Menu',
@@ -2059,6 +2393,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'HP',
       acCol: 'AC',
       presetCol: 'Preset',
+      deleted: '[deleted]',
+      placeholder: 'Run {command} to fill in this report.',
+      statusHandout: 'Status',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Small Party',
+      standard: 'Standard Party',
+      large: 'Large Party',
+      convention: 'Convention Table',
+      massive: 'Massive Table',
+      minion: 'Minion',
+      elite: 'Elite',
+      boss: 'Boss',
+      legendary: 'Legendary',
+    },
+    chat: {
+      error: 'Error:',
+      example: 'Example: {command}',
+    },
+    help: {
+      scaleByPreset: 'Scale by preset',
+      scaleByPartySize: 'Scale by party size',
+      setHp: 'Set HP %',
+      setAcModifier: 'Set AC modifier',
+      applyPendingScaling: 'Apply staged scaling',
+      bossPreset: 'Boss preset',
+      eliteMinion: 'Elite / Minion',
+      legendary: 'Legendary',
+      duplicateTokens: 'Duplicate tokens',
+      autonumberTokens: 'Auto-number tokens',
+      moveToGmLayer: 'Move to GM layer',
+      moveToTokenLayer: 'Move to token layer',
+      hideSelected: 'Hide selected',
+      revealSelected: 'Reveal selected',
+      revealById: 'Reveal by ID (also from Mods)',
+      savePositions: 'Save positions',
+      restorePositions: 'Restore positions',
+      saveEncounter: 'Save encounter',
+      loadEncounter: 'Load encounter',
+      listEncounters: 'List encounters',
+      resetSelected: 'Reset selected',
+      resetPage: 'Reset page',
+      resetAll: 'Reset all',
+      clearBlood: 'Clear blood (Blood and Honor)',
+      clearBloodSetting: 'Clear blood setting',
+      reportRefresh: 'Refresh report',
+      reportChanged: 'Report changed tokens',
+      config: 'Settings',
+      setLanguage: 'Set language',
+      readyMessageAtLoad: 'Ready message at load',
+      rebuildJournals: 'Rebuild journals',
     },
   };
 
@@ -2157,13 +2544,15 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Blood and Honor -modia ei ole asennettu.',
       invalidClearBlood: 'Virheellinen veriasetus: "{value}".',
       invalidClearBloodHint: 'Kelvolliset vaihtoehdot: {options}',
+      directorConflict:
+        'Toinen Mod käyttää myös komentoa {legacy}, joten Combat Encounter Director ei enää vastaa siihen. Vaihda makrosi käyttämään komentoa {command}.',
     },
     confirm: {
       scalingPresetPending: 'Valitse tokenit ja napsauta sitten Käytä skaalausta valittuihin.',
       journalsRebuilt: 'Command Deck ja tilapäiväkirja on luotu uudelleen.',
       deckUpdated: 'Command Deck on luotu uudelleen näkymällä {view}.',
       reportCleared: 'Raportti tyhjennetty.',
-      scriptReadyHint: 'Avaa ohjauspaneeli päiväkirjasta Combat Encounter Director - Command Deck.',
+      scriptReadyHint: 'Avaa ohjauspaneeli päiväkirjasta {handout}.',
       langSet: 'Kieleksi on asetettu {locale}.',
     },
     labels: {
@@ -2203,6 +2592,7 @@ const CombatEncounterDirectorMod = (() => {
         'Kuva ei ole Roll20-kirjastossa — lisää se kirjastoosi tai aseta tokenin kuva käsin.',
       bloodRemoved: 'Veri poistettu',
       clearBlood: 'Poista veri',
+      hpSetTo: 'Asetetaan arvoon {hp}',
     },
     ui: {
       menu: 'Valikko',
@@ -2271,7 +2661,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'Vaikuttaa heti valittuihin tokeneihin. Jos tokeneita ei ole valittu, arvot jäävät odottamaan; paina sitten Käytä skaalausta valittuihin.',
       bossToolsDesc:
-        'Käytä roolien esiasetuksia valittuihin tokeneihin – Minion pienentää arvoja, Boss ja Legendary kasvattavat niitä.',
+        'Käytä roolien esiasetuksia valittuihin tokeneihin – Kätyri pienentää arvoja, Pomo ja Legendaarinen kasvattavat niitä.',
       reinforcementsDesc:
         'Monista valitut tokenit kartalla ja numeroi toistuvat nimet automaattisesti.',
       layerVisibilityDesc:
@@ -2328,6 +2718,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'OP',
       acCol: 'PL',
       presetCol: 'Esiasetus',
+      deleted: '[poistettu]',
+      placeholder: 'Täytä tämä raportti komennolla {command}.',
+      statusHandout: 'Tila',
+    },
+    presets: {
+      solo: 'Soolo',
+      duo: 'Duo',
+      small: 'Pieni seurue',
+      standard: 'Tavallinen seurue',
+      large: 'Suuri seurue',
+      convention: 'Tapahtumapöytä',
+      massive: 'Valtava pöytä',
+      minion: 'Kätyri',
+      elite: 'Eliitti',
+      boss: 'Pomo',
+      legendary: 'Legendaarinen',
+    },
+    chat: {
+      error: 'Virhe:',
+      example: 'Esimerkki: {command}',
+    },
+    help: {
+      scaleByPreset: 'Skaalaa esiasetuksella',
+      scaleByPartySize: 'Skaalaa seurueen koon mukaan',
+      setHp: 'Aseta OP-%',
+      setAcModifier: 'Aseta PL-muunnin',
+      applyPendingScaling: 'Käytä odottavaa skaalausta',
+      bossPreset: 'Pomon esiasetus',
+      eliteMinion: 'Eliitti / Kätyri',
+      legendary: 'Legendaarinen',
+      duplicateTokens: 'Monista tokenit',
+      autonumberTokens: 'Numeroi tokenit',
+      moveToGmLayer: 'Siirrä GM-tasolle',
+      moveToTokenLayer: 'Siirrä token-tasolle',
+      hideSelected: 'Piilota valitut',
+      revealSelected: 'Paljasta valitut',
+      revealById: 'Paljasta tunnisteen perusteella (myös modeista)',
+      savePositions: 'Tallenna sijainnit',
+      restorePositions: 'Palauta sijainnit',
+      saveEncounter: 'Tallenna kohtaaminen',
+      loadEncounter: 'Lataa kohtaaminen',
+      listEncounters: 'Näytä kohtaamiset',
+      resetSelected: 'Nollaa valitut',
+      resetPage: 'Nollaa sivu',
+      resetAll: 'Nollaa kaikki',
+      clearBlood: 'Poista veri (Blood and Honor)',
+      clearBloodSetting: 'Veren poiston asetus',
+      reportRefresh: 'Päivitä raportti',
+      reportChanged: 'Raportti muuttuneista tokeneista',
+      config: 'Asetukset',
+      setLanguage: 'Vaihda kieli',
+      readyMessageAtLoad: 'Valmis-viesti latauksessa',
+      rebuildJournals: 'Luo päiväkirjat uudelleen',
     },
   };
 
@@ -2428,6 +2871,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: "Le Mod Blood and Honor n'est pas installé.",
       invalidClearBlood: 'Réglage du sang non valide : "{value}".',
       invalidClearBloodHint: 'Options valides : {options}',
+      directorConflict:
+        "Un autre Mod utilise aussi {legacy} : Combat Encounter Director n'y répond donc plus. Modifiez vos macros pour utiliser {command}.",
     },
     confirm: {
       scalingPresetPending:
@@ -2435,8 +2880,7 @@ const CombatEncounterDirectorMod = (() => {
       journalsRebuilt: 'Le Command Deck et le journal d’état ont été régénérés.',
       deckUpdated: "Le Command Deck a été régénéré à l'aide de la vue {view}.",
       reportCleared: 'Rapport effacé.',
-      scriptReadyHint:
-        'Ouvrez le journal Combat Encounter Director - Command Deck pour le panneau de contrôle.',
+      scriptReadyHint: 'Ouvrez le journal {handout} pour le panneau de contrôle.',
       langSet: 'Langue définie sur {locale}.',
     },
     labels: {
@@ -2476,6 +2920,7 @@ const CombatEncounterDirectorMod = (() => {
         "Image absente de la bibliothèque Roll20 : ajoutez-la à votre bibliothèque ou définissez l'image du jeton manuellement.",
       bloodRemoved: 'Sang effacé',
       clearBlood: 'Effacer le sang',
+      hpSetTo: 'Fixés à {hp}',
     },
     ui: {
       menu: 'Menu',
@@ -2545,7 +2990,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         "S'applique immédiatement aux jetons sélectionnés. Sans sélection, les valeurs sont gardées en attente : utilisez ensuite « Appliquer la mise à l'échelle à la sélection ».",
       bossToolsDesc:
-        'Appliquez des préréglages de rôle aux jetons sélectionnés : Minion réduit les statistiques, Boss et Legendary les augmentent.',
+        'Appliquez des préréglages de rôle aux jetons sélectionnés : Sbire réduit les statistiques, Boss et Légendaire les augmentent.',
       reinforcementsDesc:
         'Dupliquez les jetons sélectionnés sur la carte et numérotez automatiquement les noms de jetons répétés.',
       layerVisibilityDesc:
@@ -2603,6 +3048,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'PV',
       acCol: 'CA',
       presetCol: 'Préréglage',
+      deleted: '[supprimé]',
+      placeholder: 'Lancez {command} pour remplir ce rapport.',
+      statusHandout: 'État',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Petit groupe',
+      standard: 'Groupe standard',
+      large: 'Grand groupe',
+      convention: 'Table de convention',
+      massive: 'Table géante',
+      minion: 'Sbire',
+      elite: 'Élite',
+      boss: 'Boss',
+      legendary: 'Légendaire',
+    },
+    chat: {
+      error: 'Erreur :',
+      example: 'Exemple : {command}',
+    },
+    help: {
+      scaleByPreset: "Mettre à l'échelle avec un préréglage",
+      scaleByPartySize: "Mettre à l'échelle selon la taille du groupe",
+      setHp: 'Fixer le % de PV',
+      setAcModifier: 'Fixer le modificateur de CA',
+      applyPendingScaling: "Appliquer la mise à l'échelle en attente",
+      bossPreset: 'Préréglage de boss',
+      eliteMinion: 'Élite / Sbire',
+      legendary: 'Légendaire',
+      duplicateTokens: 'Dupliquer les jetons',
+      autonumberTokens: 'Numéroter les jetons',
+      moveToGmLayer: 'Déplacer vers le calque MJ',
+      moveToTokenLayer: 'Déplacer vers le calque des jetons',
+      hideSelected: 'Cacher la sélection',
+      revealSelected: 'Révéler la sélection',
+      revealById: 'Révéler par ID (aussi depuis les Mods)',
+      savePositions: 'Enregistrer les positions',
+      restorePositions: 'Restaurer les positions',
+      saveEncounter: 'Enregistrer une rencontre',
+      loadEncounter: 'Charger une rencontre',
+      listEncounters: 'Liste des rencontres',
+      resetSelected: 'Réinitialiser la sélection',
+      resetPage: 'Réinitialiser la page',
+      resetAll: 'Tout réinitialiser',
+      clearBlood: 'Effacer le sang (Blood and Honor)',
+      clearBloodSetting: "Réglage d'effacement du sang",
+      reportRefresh: 'Actualiser le rapport',
+      reportChanged: 'Rapport des jetons modifiés',
+      config: 'Réglages',
+      setLanguage: 'Changer de langue',
+      readyMessageAtLoad: 'Message « prêt » au chargement',
+      rebuildJournals: 'Reconstruire les journaux',
     },
   };
 
@@ -2704,6 +3202,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Der Mod Blood and Honor ist nicht installiert.',
       invalidClearBlood: 'Ungültige Blut-Einstellung: „{value}“.',
       invalidClearBloodHint: 'Gültige Optionen: {options}',
+      directorConflict:
+        'Ein anderer Mod verwendet ebenfalls {legacy}, daher reagiert Combat Encounter Director nicht mehr darauf. Stellen Sie Ihre Makros auf {command} um.',
     },
     confirm: {
       scalingPresetPending:
@@ -2711,8 +3211,7 @@ const CombatEncounterDirectorMod = (() => {
       journalsRebuilt: 'Command Deck und Statusjournal wurden neu generiert.',
       deckUpdated: 'Das Command Deck wurde mit der Ansicht {view} neu generiert.',
       reportCleared: 'Bericht gelöscht.',
-      scriptReadyHint:
-        'Öffnen Sie das Journal „Combat Encounter Director - Command Deck“ für das Bedienfeld.',
+      scriptReadyHint: 'Öffnen Sie das Journal „{handout}“ für das Bedienfeld.',
       langSet: 'Die Sprache ist auf {locale} eingestellt.',
     },
     labels: {
@@ -2752,6 +3251,7 @@ const CombatEncounterDirectorMod = (() => {
         'Bild nicht in der Roll20-Bibliothek – fügen Sie es Ihrer Bibliothek hinzu oder legen Sie das Token-Bild manuell fest.',
       bloodRemoved: 'Blut entfernt',
       clearBlood: 'Blut entfernen',
+      hpSetTo: 'Auf {hp} gesetzt',
     },
     ui: {
       menu: 'Menü',
@@ -2821,7 +3321,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'Gilt sofort für ausgewählte Token. Sind keine Token ausgewählt, werden die Werte vorgemerkt; wenden Sie sie dann mit „Skalierung auf Auswahl anwenden“ an.',
       bossToolsDesc:
-        'Wenden Sie Rollen-Voreinstellungen auf ausgewählte Token an – Minion verringert die Werte, Boss und Legendary erhöhen sie.',
+        'Wenden Sie Rollen-Voreinstellungen auf ausgewählte Token an – Scherge senkt die Werte, Boss und Legendär erhöhen sie.',
       reinforcementsDesc:
         'Duplizieren Sie ausgewählte Token auf der Karte und nummerieren Sie wiederholte Token-Namen automatisch.',
       layerVisibilityDesc:
@@ -2856,7 +3356,7 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood_always: 'Immer',
       clearBlood_off: 'Nie',
       clearBloodDesc:
-        'Nach dem Zurücksetzen einer Seite, dem Zurücksetzen von allem oder dem Laden einer Begegnung: Entfernen des Bluts von Blood and Honor anbieten, es immer entfernen oder es belassen.',
+        'Nach dem Zurücksetzen einer Seite oder aller Token oder nach dem Laden einer Begegnung: fragen, ob das Blut von Blood and Honor entfernt werden soll, es immer entfernen oder liegen lassen.',
     },
     ready: {
       body: 'Combat Encounter Director {version} ist bereit.',
@@ -2879,6 +3379,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'TP',
       acCol: 'RK',
       presetCol: 'Voreinstellung',
+      deleted: '[gelöscht]',
+      placeholder: 'Führen Sie {command} aus, um diesen Bericht zu füllen.',
+      statusHandout: 'Status',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Kleine Gruppe',
+      standard: 'Normale Gruppe',
+      large: 'Große Gruppe',
+      convention: 'Convention-Tisch',
+      massive: 'Riesiger Tisch',
+      minion: 'Scherge',
+      elite: 'Elite',
+      boss: 'Boss',
+      legendary: 'Legendär',
+    },
+    chat: {
+      error: 'Fehler:',
+      example: 'Beispiel: {command}',
+    },
+    help: {
+      scaleByPreset: 'Nach Voreinstellung skalieren',
+      scaleByPartySize: 'Nach Gruppengröße skalieren',
+      setHp: 'TP in % festlegen',
+      setAcModifier: 'RK-Modifikator festlegen',
+      applyPendingScaling: 'Vorgemerkte Skalierung anwenden',
+      bossPreset: 'Boss-Voreinstellung',
+      eliteMinion: 'Elite / Scherge',
+      legendary: 'Legendär',
+      duplicateTokens: 'Token duplizieren',
+      autonumberTokens: 'Token automatisch nummerieren',
+      moveToGmLayer: 'Auf die SL-Ebene verschieben',
+      moveToTokenLayer: 'Auf die Token-Ebene verschieben',
+      hideSelected: 'Auswahl verstecken',
+      revealSelected: 'Auswahl aufdecken',
+      revealById: 'Nach ID aufdecken (auch aus Mods)',
+      savePositions: 'Positionen speichern',
+      restorePositions: 'Positionen wiederherstellen',
+      saveEncounter: 'Begegnung speichern',
+      loadEncounter: 'Begegnung laden',
+      listEncounters: 'Begegnungen auflisten',
+      resetSelected: 'Auswahl zurücksetzen',
+      resetPage: 'Seite zurücksetzen',
+      resetAll: 'Alle zurücksetzen',
+      clearBlood: 'Blut entfernen (Blood and Honor)',
+      clearBloodSetting: 'Einstellung zum Blutentfernen',
+      reportRefresh: 'Bericht aktualisieren',
+      reportChanged: 'Bericht über geänderte Token',
+      config: 'Einstellungen',
+      setLanguage: 'Sprache festlegen',
+      readyMessageAtLoad: 'Bereit-Meldung beim Laden',
+      rebuildJournals: 'Journale neu erstellen',
     },
   };
 
@@ -2980,6 +3533,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Το Mod Blood and Honor δεν είναι εγκατεστημένο.',
       invalidClearBlood: 'Μη έγκυρη ρύθμιση αίματος: "{value}".',
       invalidClearBloodHint: 'Έγκυρες επιλογές: {options}',
+      directorConflict:
+        'Ένα άλλο Mod χρησιμοποιεί επίσης το {legacy}, οπότε το Combat Encounter Director δεν απαντά πλέον σε αυτό. Αλλάξτε τις μακροεντολές σας ώστε να χρησιμοποιούν το {command}.',
     },
     confirm: {
       scalingPresetPending:
@@ -2987,8 +3542,7 @@ const CombatEncounterDirectorMod = (() => {
       journalsRebuilt: 'Το Command Deck και το ημερολόγιο κατάστασης δημιουργήθηκαν ξανά.',
       deckUpdated: 'Το Command Deck δημιουργήθηκε ξανά με την προβολή {view}.',
       reportCleared: 'Η αναφορά εκκαθαρίστηκε.',
-      scriptReadyHint:
-        'Ανοίξτε το ημερολόγιο Combat Encounter Director - Command Deck για τον πίνακα ελέγχου.',
+      scriptReadyHint: 'Ανοίξτε το ημερολόγιο {handout} για τον πίνακα ελέγχου.',
       langSet: 'Η γλώσσα ορίστηκε σε {locale}.',
     },
     labels: {
@@ -3028,6 +3582,7 @@ const CombatEncounterDirectorMod = (() => {
         'Η εικόνα δεν βρίσκεται στη βιβλιοθήκη Roll20 — προσθέστε τη στη βιβλιοθήκη σας ή ορίστε την εικόνα του token χειροκίνητα.',
       bloodRemoved: 'Το αίμα αφαιρέθηκε',
       clearBlood: 'Αφαίρεση αίματος',
+      hpSetTo: 'Ορίζονται σε {hp}',
     },
     ui: {
       menu: 'Μενού',
@@ -3097,7 +3652,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'Εφαρμόζεται αμέσως στα επιλεγμένα token. Αν δεν έχουν επιλεγεί token, οι τιμές κρατούνται· έπειτα πατήστε «Εφαρμογή κλιμάκωσης στα επιλεγμένα».',
       bossToolsDesc:
-        'Εφαρμόστε προεπιλογές ρόλων στα επιλεγμένα token — το Minion μειώνει τα στατιστικά, τα Boss και Legendary τα αυξάνουν.',
+        'Εφαρμόστε προεπιλογές ρόλων στα επιλεγμένα token — το Τσιράκι μειώνει τα στατιστικά, ενώ ο Boss και ο Θρυλικός τα αυξάνουν.',
       reinforcementsDesc:
         'Αντιγράψτε τα επιλεγμένα token στον χάρτη και αριθμήστε αυτόματα τα ονόματα που επαναλαμβάνονται.',
       layerVisibilityDesc:
@@ -3132,7 +3687,7 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood_always: 'Πάντα',
       clearBlood_off: 'Ποτέ',
       clearBloodDesc:
-        'Μετά από επαναφορά σελίδας, πλήρη επαναφορά ή φόρτωση συνάντησης: πρόταση αφαίρεσης του αίματος του Blood and Honor, αφαίρεση πάντα ή καμία ενέργεια.',
+        'Μετά από επαναφορά σελίδας, πλήρη επαναφορά ή φόρτωση συνάντησης: ρωτά αν θα αφαιρεθεί το αίμα του Blood and Honor, το αφαιρεί πάντα ή το αφήνει.',
     },
     ready: {
       body: 'Το Combat Encounter Director {version} είναι έτοιμο.',
@@ -3155,6 +3710,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'ΠΖ',
       acCol: 'ΚΘ',
       presetCol: 'Προεπιλογή',
+      deleted: '[διαγράφηκε]',
+      placeholder: 'Εκτελέστε {command} για να συμπληρωθεί αυτή η αναφορά.',
+      statusHandout: 'Κατάσταση',
+    },
+    presets: {
+      solo: 'Σόλο',
+      duo: 'Ντουέτο',
+      small: 'Μικρή ομάδα',
+      standard: 'Κανονική ομάδα',
+      large: 'Μεγάλη ομάδα',
+      convention: 'Τραπέζι εκδήλωσης',
+      massive: 'Τεράστιο τραπέζι',
+      minion: 'Τσιράκι',
+      elite: 'Επίλεκτος',
+      boss: 'Boss',
+      legendary: 'Θρυλικός',
+    },
+    chat: {
+      error: 'Σφάλμα:',
+      example: 'Παράδειγμα: {command}',
+    },
+    help: {
+      scaleByPreset: 'Κλιμάκωση με προεπιλογή',
+      scaleByPartySize: 'Κλιμάκωση κατά μέγεθος ομάδας',
+      setHp: 'Ορισμός ΠΖ σε %',
+      setAcModifier: 'Ορισμός τροποποιητή ΚΘ',
+      applyPendingScaling: 'Εφαρμογή εκκρεμούς κλιμάκωσης',
+      bossPreset: 'Προεπιλογή Boss',
+      eliteMinion: 'Επίλεκτος / Τσιράκι',
+      legendary: 'Θρυλικός',
+      duplicateTokens: 'Αντιγραφή token',
+      autonumberTokens: 'Αρίθμηση token',
+      moveToGmLayer: 'Μετακίνηση στο επίπεδο ΑΠ',
+      moveToTokenLayer: 'Μετακίνηση στο επίπεδο token',
+      hideSelected: 'Απόκρυψη επιλεγμένων',
+      revealSelected: 'Αποκάλυψη επιλεγμένων',
+      revealById: 'Αποκάλυψη με ID (και από άλλα Mods)',
+      savePositions: 'Αποθήκευση θέσεων',
+      restorePositions: 'Επαναφορά θέσεων',
+      saveEncounter: 'Αποθήκευση συνάντησης',
+      loadEncounter: 'Φόρτωση συνάντησης',
+      listEncounters: 'Λίστα συναντήσεων',
+      resetSelected: 'Επαναφορά επιλεγμένων',
+      resetPage: 'Επαναφορά σελίδας',
+      resetAll: 'Επαναφορά όλων',
+      clearBlood: 'Αφαίρεση αίματος (Blood and Honor)',
+      clearBloodSetting: 'Ρύθμιση αφαίρεσης αίματος',
+      reportRefresh: 'Ανανέωση αναφοράς',
+      reportChanged: 'Αναφορά αλλαγμένων token',
+      config: 'Ρυθμίσεις',
+      setLanguage: 'Ορισμός γλώσσας',
+      readyMessageAtLoad: 'Μήνυμα ετοιμότητας κατά τη φόρτωση',
+      rebuildJournals: 'Ανακατασκευή ημερολογίων',
     },
   };
 
@@ -3251,13 +3859,15 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'המוד Blood and Honor אינו מותקן.',
       invalidClearBlood: 'הגדרת דם לא תקפה: "{value}".',
       invalidClearBloodHint: 'אפשרויות חוקיות: {options}',
+      directorConflict:
+        'Mod אחר משתמש גם ב-{legacy}, ולכן Combat Encounter Director כבר לא מגיב לו. עדכנו את המאקרו שלכם כך שישתמשו ב-{command}.',
     },
     confirm: {
       scalingPresetPending: 'בחרו אסימונים ולחצו על "החל התאמה על הנבחרים".',
       journalsRebuilt: 'ה-Command Deck ויומן המצב נוצרו מחדש.',
       deckUpdated: 'ה-Command Deck נוצר מחדש בתצוגת {view}.',
       reportCleared: 'הדוח נמחק.',
-      scriptReadyHint: 'לוח הבקרה נמצא ביומן Combat Encounter Director - Command Deck.',
+      scriptReadyHint: 'לוח הבקרה נמצא ביומן {handout}.',
       langSet: 'השפה מוגדרת ל-{locale}.',
     },
     labels: {
@@ -3297,6 +3907,7 @@ const CombatEncounterDirectorMod = (() => {
         'התמונה אינה בספריית Roll20 - הוסיפו אותה לספרייה שלכם או הגדירו את תמונת האסימון ידנית.',
       bloodRemoved: 'הדם נוקה',
       clearBlood: 'ניקוי דם',
+      hpSetTo: 'נקבעות ל-{hp}',
     },
     ui: {
       menu: 'תפריט',
@@ -3365,7 +3976,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'חל מיד על האסימונים הנבחרים. אם לא נבחרו אסימונים, הערכים נשמרים; לאחר מכן לחצו על "החל התאמה על הנבחרים".',
       bossToolsDesc:
-        'החילו הגדרות תפקיד על האסימונים הנבחרים - Minion מוריד את הנתונים, Boss ו-Legendary מעלים אותם.',
+        'החילו הגדרות תפקיד על האסימונים הנבחרים - משרת מוריד את הנתונים, בוס ואגדי מעלים אותם.',
       reinforcementsDesc: 'שכפלו אסימונים נבחרים במפה ומספרו אוטומטית שמות חוזרים.',
       layerVisibilityDesc: 'העבירו אסימונים נבחרים בין שכבות או שנו את הנראות שלהם לשחקנים.',
       positionSavingDesc: 'שמרו את מיקומי האסימונים בדף הנוכחי ושחזרו אותם בכל עת.',
@@ -3416,6 +4027,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'נ״פ',
       acCol: 'ד״ש',
       presetCol: 'הגדרה מראש',
+      deleted: '[נמחק]',
+      placeholder: 'הריצו {command} כדי למלא את הדוח.',
+      statusHandout: 'מצב',
+    },
+    presets: {
+      solo: 'סולו',
+      duo: 'זוג',
+      small: 'קבוצה קטנה',
+      standard: 'קבוצה רגילה',
+      large: 'קבוצה גדולה',
+      convention: 'שולחן כנס',
+      massive: 'שולחן ענק',
+      minion: 'משרת',
+      elite: 'עילית',
+      boss: 'בוס',
+      legendary: 'אגדי',
+    },
+    chat: {
+      error: 'שגיאה:',
+      example: 'דוגמה: {command}',
+    },
+    help: {
+      scaleByPreset: 'התאמה לפי הגדרה מראש',
+      scaleByPartySize: 'התאמה לפי גודל הקבוצה',
+      setHp: 'קביעת נ״פ באחוזים',
+      setAcModifier: 'קביעת משנה ד״ש',
+      applyPendingScaling: 'החלת ההתאמה הממתינה',
+      bossPreset: 'הגדרת בוס',
+      eliteMinion: 'עילית / משרת',
+      legendary: 'אגדי',
+      duplicateTokens: 'שכפול אסימונים',
+      autonumberTokens: 'מספור אסימונים',
+      moveToGmLayer: 'העברה לשכבת המנחה',
+      moveToTokenLayer: 'העברה לשכבת האסימונים',
+      hideSelected: 'הסתר את הנבחרים',
+      revealSelected: 'חשוף את הנבחרים',
+      revealById: 'חשיפה לפי מזהה (גם מ-Mods אחרים)',
+      savePositions: 'שמור מיקומים',
+      restorePositions: 'שחזר מיקומים',
+      saveEncounter: 'שמירת מפגש',
+      loadEncounter: 'טעינת מפגש',
+      listEncounters: 'רשימת מפגשים',
+      resetSelected: 'אפס את הנבחרים',
+      resetPage: 'אפס דף',
+      resetAll: 'אפס הכול',
+      clearBlood: 'ניקוי דם (Blood and Honor)',
+      clearBloodSetting: 'הגדרת ניקוי דם',
+      reportRefresh: 'רענן דוח',
+      reportChanged: 'דוח האסימונים ששונו',
+      config: 'הגדרות',
+      setLanguage: 'בחירת שפה',
+      readyMessageAtLoad: 'הודעת מוכנות בטעינה',
+      rebuildJournals: 'בנה יומנים מחדש',
     },
   };
 
@@ -3516,6 +4180,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'A Blood and Honor mod nincs telepítve.',
       invalidClearBlood: 'Érvénytelen vérbeállítás: "{value}".',
       invalidClearBloodHint: 'Érvényes lehetőségek: {options}',
+      directorConflict:
+        'Egy másik Mod is a(z) {legacy} parancsot használja, ezért a Combat Encounter Director már nem válaszol rá. Írd át a makróidat erre: {command}.',
     },
     confirm: {
       scalingPresetPending:
@@ -3523,8 +4189,7 @@ const CombatEncounterDirectorMod = (() => {
       journalsRebuilt: 'A Command Deck és az állapotnapló újraépült.',
       deckUpdated: 'A Command Deck a(z) {view} nézettel újraépült.',
       reportCleared: 'Jelentés törölve.',
-      scriptReadyHint:
-        'A vezérlőpulthoz nyisd meg a Combat Encounter Director - Command Deck naplót.',
+      scriptReadyHint: 'A vezérlőpulthoz nyisd meg a {handout} naplót.',
       langSet: 'A nyelv mostantól: {locale}.',
     },
     labels: {
@@ -3564,6 +4229,7 @@ const CombatEncounterDirectorMod = (() => {
         'A kép nincs a Roll20-könyvtárban – add hozzá a könyvtáradhoz, vagy állítsd be kézzel a token képét.',
       bloodRemoved: 'Vér eltávolítva',
       clearBlood: 'Vér eltávolítása',
+      hpSetTo: 'Beállítva: {hp}',
     },
     ui: {
       menu: 'Menü',
@@ -3572,7 +4238,7 @@ const CombatEncounterDirectorMod = (() => {
       on: 'Be',
       off: 'Ki',
       showReadyMessageDesc:
-        'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+        'Az API-homokozó minden indulásakor rövid kártyát suttog a KM-nek a Menü, Súgó és Beállítások gombokkal.',
       languageSwitch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
       applyScalingButton: 'Méretezés alkalmazása a kijelöltekre',
       partyScaling: 'Csapatméretezés',
@@ -3633,7 +4299,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'Azonnal érvényes a kijelölt tokenekre. Ha nincs kijelölt token, az értékek eltárolódnak; utána kattints a „Méretezés alkalmazása a kijelöltekre” gombra.',
       bossToolsDesc:
-        'Szerep-előbeállítások a kijelölt tokenekre – a Minion csökkenti, a Boss és a Legendary növeli az értékeket.',
+        'Szerep-előbeállítások a kijelölt tokenekre – a Csatlós csökkenti, a Boss és a Legendás növeli az értékeket.',
       reinforcementsDesc:
         'Kijelölt tokenek másolása a térképen, az ismétlődő nevek automatikus számozásával.',
       layerVisibilityDesc:
@@ -3674,7 +4340,7 @@ const CombatEncounterDirectorMod = (() => {
       body: 'A Combat Encounter Director {version} készen áll.',
       welcome:
         'Köszönjük, hogy telepítetted a Combat Encounter Directort. Nyisd meg a Command Deck naplót az összes vezérlőért, vagy írd be a gyorsmenühöz: {command}.',
-      hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+      hint: 'Ha az API-homokozó minden indulásakor látni szeretnél egy rövid kész-kártyát, kapcsold be a Beállításokban ezt: „{setting}”.',
     },
     report: {
       summary: 'Összegzés',
@@ -3691,6 +4357,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'ÉP',
       acCol: 'VO',
       presetCol: 'Előbeállítás',
+      deleted: '[törölve]',
+      placeholder: 'A jelentés kitöltéséhez futtasd ezt: {command}.',
+      statusHandout: 'Állapot',
+    },
+    presets: {
+      solo: 'Szóló',
+      duo: 'Duó',
+      small: 'Kis csapat',
+      standard: 'Átlagos csapat',
+      large: 'Nagy csapat',
+      convention: 'Rendezvényasztal',
+      massive: 'Óriási asztal',
+      minion: 'Csatlós',
+      elite: 'Elit',
+      boss: 'Boss',
+      legendary: 'Legendás',
+    },
+    chat: {
+      error: 'Hiba:',
+      example: 'Példa: {command}',
+    },
+    help: {
+      scaleByPreset: 'Méretezés előbeállítással',
+      scaleByPartySize: 'Méretezés csapatméret szerint',
+      setHp: 'ÉP % beállítása',
+      setAcModifier: 'VO-módosító beállítása',
+      applyPendingScaling: 'Függő méretezés alkalmazása',
+      bossPreset: 'Boss-előbeállítás',
+      eliteMinion: 'Elit / Csatlós',
+      legendary: 'Legendás',
+      duplicateTokens: 'Tokenek másolása',
+      autonumberTokens: 'Tokenek számozása',
+      moveToGmLayer: 'Áthelyezés a KM-rétegre',
+      moveToTokenLayer: 'Áthelyezés a tokenrétegre',
+      hideSelected: 'Kijelöltek elrejtése',
+      revealSelected: 'Kijelöltek felfedése',
+      revealById: 'Felfedés azonosító alapján (más Modokból is)',
+      savePositions: 'Pozíciók mentése',
+      restorePositions: 'Pozíciók visszaállítása',
+      saveEncounter: 'Találkozás mentése',
+      loadEncounter: 'Találkozás betöltése',
+      listEncounters: 'Találkozások listája',
+      resetSelected: 'Kijelöltek visszaállítása',
+      resetPage: 'Oldal visszaállítása',
+      resetAll: 'Összes visszaállítása',
+      clearBlood: 'Vér eltávolítása (Blood and Honor)',
+      clearBloodSetting: 'Vér eltávolításának beállítása',
+      reportRefresh: 'Jelentés frissítése',
+      reportChanged: 'Jelentés a módosított tokenekről',
+      config: 'Beállítások',
+      setLanguage: 'Nyelv beállítása',
+      readyMessageAtLoad: 'Kész üzenet betöltéskor',
+      rebuildJournals: 'Naplók újraépítése',
     },
   };
 
@@ -3791,6 +4510,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Il Mod Blood and Honor non è installato.',
       invalidClearBlood: 'Impostazione sangue non valida: "{value}".',
       invalidClearBloodHint: 'Opzioni valide: {options}',
+      directorConflict:
+        "Un'altra Mod usa anche {legacy}, quindi Combat Encounter Director non risponde più a quel comando. Modifica le tue macro per usare {command}.",
     },
     confirm: {
       scalingPresetPending:
@@ -3798,8 +4519,7 @@ const CombatEncounterDirectorMod = (() => {
       journalsRebuilt: 'Il Command Deck e il diario di stato sono stati rigenerati.',
       deckUpdated: 'Il Command Deck è stato rigenerato con la vista {view}.',
       reportCleared: 'Rapporto cancellato.',
-      scriptReadyHint:
-        'Apri il diario Combat Encounter Director - Command Deck per il pannello di controllo.',
+      scriptReadyHint: 'Apri il diario {handout} per il pannello di controllo.',
       langSet: 'Lingua impostata su {locale}.',
     },
     labels: {
@@ -3839,6 +4559,7 @@ const CombatEncounterDirectorMod = (() => {
         "Immagine non presente nella libreria Roll20: aggiungila alla tua libreria o imposta manualmente l'immagine del token.",
       bloodRemoved: 'Sangue rimosso',
       clearBlood: 'Rimuovi sangue',
+      hpSetTo: 'Impostati a {hp}',
     },
     ui: {
       menu: 'Menu',
@@ -3907,7 +4628,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'Si applica subito ai token selezionati. Se non ce ne sono, i valori restano pronti: usa poi Applica scalatura alla selezione.',
       bossToolsDesc:
-        'Applica i preset di ruolo ai token selezionati: Minion riduce le statistiche, Boss e Legendary le aumentano.',
+        'Applica i preset di ruolo ai token selezionati: Scagnozzo riduce le statistiche, Boss e Leggendario le aumentano.',
       reinforcementsDesc:
         'Duplica i token selezionati sulla mappa e numera automaticamente i nomi ripetuti.',
       layerVisibilityDesc:
@@ -3965,6 +4686,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'PF',
       acCol: 'CA',
       presetCol: 'Preset',
+      deleted: '[eliminato]',
+      placeholder: 'Esegui {command} per compilare questo rapporto.',
+      statusHandout: 'Stato',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Gruppo piccolo',
+      standard: 'Gruppo standard',
+      large: 'Gruppo numeroso',
+      convention: 'Tavolo da convention',
+      massive: 'Tavolo enorme',
+      minion: 'Scagnozzo',
+      elite: 'Élite',
+      boss: 'Boss',
+      legendary: 'Leggendario',
+    },
+    chat: {
+      error: 'Errore:',
+      example: 'Esempio: {command}',
+    },
+    help: {
+      scaleByPreset: 'Scala con un preset',
+      scaleByPartySize: 'Scala in base al gruppo',
+      setHp: 'Imposta la % di PF',
+      setAcModifier: 'Imposta il modificatore di CA',
+      applyPendingScaling: 'Applica la scalatura in sospeso',
+      bossPreset: 'Preset boss',
+      eliteMinion: 'Élite / Scagnozzo',
+      legendary: 'Leggendario',
+      duplicateTokens: 'Duplica i token',
+      autonumberTokens: 'Numera i token',
+      moveToGmLayer: 'Sposta al livello GM',
+      moveToTokenLayer: 'Sposta al livello token',
+      hideSelected: 'Nascondi la selezione',
+      revealSelected: 'Rivela la selezione',
+      revealById: 'Rivela per ID (anche da altre Mod)',
+      savePositions: 'Salva posizioni',
+      restorePositions: 'Ripristina posizioni',
+      saveEncounter: 'Salva incontro',
+      loadEncounter: 'Carica incontro',
+      listEncounters: 'Elenca gli incontri',
+      resetSelected: 'Reimposta la selezione',
+      resetPage: 'Reimposta pagina',
+      resetAll: 'Reimposta tutto',
+      clearBlood: 'Rimuovi sangue (Blood and Honor)',
+      clearBloodSetting: 'Impostazione di rimozione del sangue',
+      reportRefresh: 'Aggiorna rapporto',
+      reportChanged: 'Rapporto dei token modificati',
+      config: 'Impostazioni',
+      setLanguage: 'Imposta la lingua',
+      readyMessageAtLoad: 'Messaggio di pronto al caricamento',
+      rebuildJournals: 'Ricostruisci i diari',
     },
   };
 
@@ -4047,7 +4821,7 @@ const CombatEncounterDirectorMod = (() => {
       invalidHpPercent: 'HP のパーセントは 1 ～ 1000 にしてください (入力:「{value}」)。例: 150',
       invalidAcModifier: 'AC 修正値は -10 ～ +10 にしてください (入力:「{value}」)。例: +2',
       damageScalingRemoved:
-        'ダメージ スケーリングはトークンに何も変更を加えなかったため、バージョン 1.0.2 で削除されました。プリセットは HP と AC のみをスケールするようになりました。クリーチャーの攻撃を強くしたい場合は、ダメージロールを自分で調整してください。',
+        'ダメージのスケーリングはトークンを何も変えていなかったため、バージョン 1.0.2 で削除しました。プリセットで変わるのは HP と AC だけです。クリーチャーの攻撃を強くしたい場合は、ダメージロールをご自分で調整してください。',
       invalidDuplicateCount: '複製数は 1 ～ 50 にしてください (入力:「{value}」)。例: 3',
       invalidEncounterName:
         '無効な遭遇名:「{name}」。名前に使えるのは文字、数字、スペース、ハイフン、アンダースコアです (最大 64 文字)。',
@@ -4061,6 +4835,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Blood and Honor Mod がインストールされていません。',
       invalidClearBlood: '無効な血痕設定: "{value}"。',
       invalidClearBloodHint: '有効なオプション: {options}',
+      directorConflict:
+        '別の Mod も {legacy} を使っているため、Combat Encounter Director はこのコマンドに応答しなくなりました。マクロを {command} に変更してください。',
     },
     confirm: {
       scalingPresetPending:
@@ -4068,8 +4844,7 @@ const CombatEncounterDirectorMod = (() => {
       journalsRebuilt: 'Command Deck とステータスジャーナルを再生成しました。',
       deckUpdated: 'Command Deck を「{view}」表示で再生成しました。',
       reportCleared: 'レポートをクリアしました。',
-      scriptReadyHint:
-        '操作パネルは Combat Encounter Director - Command Deck ジャーナルを開いてください。',
+      scriptReadyHint: '操作パネルは {handout} ジャーナルを開いてください。',
       langSet: '言語を {locale} に設定しました。',
     },
     labels: {
@@ -4109,6 +4884,7 @@ const CombatEncounterDirectorMod = (() => {
         '画像が Roll20 ライブラリにありません — ライブラリに追加するか、トークン画像を手動で設定してください。',
       bloodRemoved: '血痕を消去しました',
       clearBlood: '血痕を消去',
+      hpSetTo: '{hp} に固定',
     },
     ui: {
       menu: 'メニュー',
@@ -4177,7 +4953,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         '選択したトークンにすぐ適用します。トークンを選択していない場合は値を保持するので、その後「選択中にスケーリングを適用」を使ってください。',
       bossToolsDesc:
-        '選択したトークンに役割のプリセットを適用します。Minion は能力値を下げ、Boss と Legendary は上げます。',
+        '選択したトークンに役割のプリセットを適用します。ミニオンは能力値を下げ、ボスとレジェンダリーは上げます。',
       reinforcementsDesc:
         '選択したトークンをマップ上で複製し、重複する名前に自動で番号を付けます。',
       layerVisibilityDesc:
@@ -4230,6 +5006,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'HP',
       acCol: 'AC',
       presetCol: 'プリセット',
+      deleted: '[削除済み]',
+      placeholder: '{command} を実行すると、このレポートに内容が入ります。',
+      statusHandout: 'ステータス',
+    },
+    presets: {
+      solo: 'ソロ',
+      duo: 'デュオ',
+      small: '少人数パーティー',
+      standard: '標準パーティー',
+      large: '大人数パーティー',
+      convention: 'コンベンション卓',
+      massive: '超大人数卓',
+      minion: 'ミニオン',
+      elite: 'エリート',
+      boss: 'ボス',
+      legendary: 'レジェンダリー',
+    },
+    chat: {
+      error: 'エラー:',
+      example: '例: {command}',
+    },
+    help: {
+      scaleByPreset: 'プリセットでスケーリング',
+      scaleByPartySize: 'パーティー人数でスケーリング',
+      setHp: 'HP を % で設定',
+      setAcModifier: 'AC修正値を設定',
+      applyPendingScaling: '保留中のスケーリングを適用',
+      bossPreset: 'ボスのプリセット',
+      eliteMinion: 'エリート / ミニオン',
+      legendary: 'レジェンダリー',
+      duplicateTokens: 'トークンを複製',
+      autonumberTokens: 'トークンに番号を付ける',
+      moveToGmLayer: 'GMレイヤーへ移動',
+      moveToTokenLayer: 'トークンレイヤーへ移動',
+      hideSelected: '選択中を隠す',
+      revealSelected: '選択中を公開',
+      revealById: 'ID で公開（他の Mod からも可）',
+      savePositions: '位置を保存',
+      restorePositions: '位置を復元',
+      saveEncounter: '遭遇を保存',
+      loadEncounter: '遭遇を読み込む',
+      listEncounters: '遭遇の一覧',
+      resetSelected: '選択中をリセット',
+      resetPage: 'ページをリセット',
+      resetAll: 'すべてリセット',
+      clearBlood: '血痕を消去（Blood and Honor）',
+      clearBloodSetting: '血痕消去の設定',
+      reportRefresh: 'レポートを更新',
+      reportChanged: '変更したトークンのレポート',
+      config: '設定',
+      setLanguage: '言語を設定',
+      readyMessageAtLoad: '読み込み時の準備完了メッセージ',
+      rebuildJournals: 'ジャーナルを再構築',
     },
   };
 
@@ -4326,13 +5155,15 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Blood and Honor Mod가 설치되어 있지 않습니다.',
       invalidClearBlood: '잘못된 혈흔 설정: "{value}".',
       invalidClearBloodHint: '유효한 옵션: {options}',
+      directorConflict:
+        '다른 Mod도 {legacy}을(를) 사용하므로 Combat Encounter Director는 더 이상 이 명령에 응답하지 않습니다. 매크로를 {command}(으)로 바꾸세요.',
     },
     confirm: {
       scalingPresetPending: '토큰을 선택한 후 "선택 항목에 스케일링 적용"을 클릭하세요.',
       journalsRebuilt: 'Command Deck과 상태 저널을 다시 만들었습니다.',
       deckUpdated: '{view} 보기로 Command Deck을 다시 만들었습니다.',
       reportCleared: '보고서를 비웠습니다.',
-      scriptReadyHint: '제어판을 보려면 Combat Encounter Director - Command Deck 저널을 여세요.',
+      scriptReadyHint: '제어판을 보려면 {handout} 저널을 여세요.',
       langSet: '언어가 {locale}(으)로 설정되었습니다.',
     },
     labels: {
@@ -4372,6 +5203,7 @@ const CombatEncounterDirectorMod = (() => {
         '이미지가 Roll20 라이브러리에 없습니다. 라이브러리에 추가하거나 토큰 이미지를 직접 설정하세요.',
       bloodRemoved: '혈흔 제거됨',
       clearBlood: '혈흔 제거',
+      hpSetTo: '{hp}(으)로 고정',
     },
     ui: {
       menu: '메뉴',
@@ -4440,7 +5272,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         '선택한 토큰에 즉시 적용됩니다. 선택한 토큰이 없으면 값을 보관하므로, 이후 "선택 항목에 스케일링 적용"을 사용하세요.',
       bossToolsDesc:
-        '선택한 토큰에 역할 프리셋을 적용합니다. Minion은 수치를 낮추고 Boss와 Legendary는 높입니다.',
+        '선택한 토큰에 역할 프리셋을 적용합니다. 미니언은 수치를 낮추고 보스와 전설은 높입니다.',
       reinforcementsDesc:
         '지도에서 선택한 토큰을 복제하고 반복되는 이름에 자동으로 번호를 매깁니다.',
       layerVisibilityDesc: '선택한 토큰을 레이어 간에 옮기거나 플레이어에게 보일지 전환합니다.',
@@ -4492,6 +5324,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'HP',
       acCol: 'AC',
       presetCol: '프리셋',
+      deleted: '[삭제됨]',
+      placeholder: '{command}을(를) 실행하면 이 보고서가 채워집니다.',
+      statusHandout: '상태',
+    },
+    presets: {
+      solo: '솔로',
+      duo: '2인',
+      small: '소규모 파티',
+      standard: '표준 파티',
+      large: '대규모 파티',
+      convention: '컨벤션 테이블',
+      massive: '초대형 테이블',
+      minion: '미니언',
+      elite: '엘리트',
+      boss: '보스',
+      legendary: '전설',
+    },
+    chat: {
+      error: '오류:',
+      example: '예: {command}',
+    },
+    help: {
+      scaleByPreset: '프리셋으로 스케일링',
+      scaleByPartySize: '파티 인원으로 스케일링',
+      setHp: 'HP % 설정',
+      setAcModifier: 'AC 수정치 설정',
+      applyPendingScaling: '대기 중인 스케일링 적용',
+      bossPreset: '보스 프리셋',
+      eliteMinion: '엘리트 / 미니언',
+      legendary: '전설',
+      duplicateTokens: '토큰 복제',
+      autonumberTokens: '토큰에 번호 매기기',
+      moveToGmLayer: 'GM 레이어로 이동',
+      moveToTokenLayer: '토큰 레이어로 이동',
+      hideSelected: '선택 항목 숨기기',
+      revealSelected: '선택 항목 공개',
+      revealById: 'ID로 공개 (다른 Mod에서도 가능)',
+      savePositions: '위치 저장',
+      restorePositions: '위치 복원',
+      saveEncounter: '조우 저장',
+      loadEncounter: '조우 불러오기',
+      listEncounters: '조우 목록',
+      resetSelected: '선택 항목 초기화',
+      resetPage: '페이지 초기화',
+      resetAll: '모두 초기화',
+      clearBlood: '혈흔 제거 (Blood and Honor)',
+      clearBloodSetting: '혈흔 제거 설정',
+      reportRefresh: '보고서 새로 고침',
+      reportChanged: '변경된 토큰 보고서',
+      config: '설정',
+      setLanguage: '언어 설정',
+      readyMessageAtLoad: '불러올 때 준비 메시지',
+      rebuildJournals: '저널 다시 만들기',
     },
   };
 
@@ -4591,6 +5476,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Mod Blood and Honor nie jest zainstalowany.',
       invalidClearBlood: 'Nieprawidłowe ustawienie krwi: „{value}”.',
       invalidClearBloodHint: 'Prawidłowe opcje: {options}',
+      directorConflict:
+        'Inny Mod też używa {legacy}, więc Combat Encounter Director już na nie nie odpowiada. Zmień swoje makra na {command}.',
     },
     confirm: {
       scalingPresetPending:
@@ -4598,8 +5485,7 @@ const CombatEncounterDirectorMod = (() => {
       journalsRebuilt: 'Command Deck i dziennik stanu zostały odtworzone.',
       deckUpdated: 'Command Deck został odtworzony w widoku {view}.',
       reportCleared: 'Raport wyczyszczony.',
-      scriptReadyHint:
-        'Panel sterowania znajdziesz w dzienniku Combat Encounter Director - Command Deck.',
+      scriptReadyHint: 'Panel sterowania znajdziesz w dzienniku {handout}.',
       langSet: 'Język ustawiony na {locale}.',
     },
     labels: {
@@ -4639,6 +5525,7 @@ const CombatEncounterDirectorMod = (() => {
         'Obrazu nie ma w bibliotece Roll20 — dodaj go do swojej biblioteki lub ustaw obraz tokena ręcznie.',
       bloodRemoved: 'Krew usunięta',
       clearBlood: 'Usuń krew',
+      hpSetTo: 'Ustawione na {hp}',
     },
     ui: {
       menu: 'Menu',
@@ -4707,7 +5594,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'Działa natychmiast na wybrane tokeny. Gdy żadnych nie wybrano, wartości są przygotowywane; potem użyj „Zastosuj skalowanie do wybranych”.',
       bossToolsDesc:
-        'Zastosuj ustawienia ról do wybranych tokenów — Minion obniża statystyki, Boss i Legendary je podnoszą.',
+        'Zastosuj ustawienia ról do wybranych tokenów — Sługus obniża statystyki, Boss i Legendarny je podnoszą.',
       reinforcementsDesc:
         'Duplikuj wybrane tokeny na mapie i automatycznie numeruj powtarzające się nazwy.',
       layerVisibilityDesc:
@@ -4763,6 +5650,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'PW',
       acCol: 'KP',
       presetCol: 'Ustawienie',
+      deleted: '[usunięto]',
+      placeholder: 'Uruchom {command}, aby wypełnić ten raport.',
+      statusHandout: 'Stan',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duet',
+      small: 'Mała drużyna',
+      standard: 'Standardowa drużyna',
+      large: 'Duża drużyna',
+      convention: 'Stół konwentowy',
+      massive: 'Ogromny stół',
+      minion: 'Sługus',
+      elite: 'Elita',
+      boss: 'Boss',
+      legendary: 'Legendarny',
+    },
+    chat: {
+      error: 'Błąd:',
+      example: 'Przykład: {command}',
+    },
+    help: {
+      scaleByPreset: 'Skaluj według ustawienia',
+      scaleByPartySize: 'Skaluj według wielkości drużyny',
+      setHp: 'Ustaw % PW',
+      setAcModifier: 'Ustaw modyfikator KP',
+      applyPendingScaling: 'Zastosuj oczekujące skalowanie',
+      bossPreset: 'Ustawienie bossa',
+      eliteMinion: 'Elita / Sługus',
+      legendary: 'Legendarny',
+      duplicateTokens: 'Powiel tokeny',
+      autonumberTokens: 'Ponumeruj tokeny',
+      moveToGmLayer: 'Przenieś na warstwę MG',
+      moveToTokenLayer: 'Przenieś na warstwę tokenów',
+      hideSelected: 'Ukryj wybrane',
+      revealSelected: 'Ujawnij wybrane',
+      revealById: 'Ujawnij po ID (także z innych Modów)',
+      savePositions: 'Zapisz pozycje',
+      restorePositions: 'Przywróć pozycje',
+      saveEncounter: 'Zapisz spotkanie',
+      loadEncounter: 'Wczytaj spotkanie',
+      listEncounters: 'Pokaż spotkania',
+      resetSelected: 'Zresetuj wybrane',
+      resetPage: 'Zresetuj stronę',
+      resetAll: 'Zresetuj wszystko',
+      clearBlood: 'Usuń krew (Blood and Honor)',
+      clearBloodSetting: 'Ustawienie usuwania krwi',
+      reportRefresh: 'Odśwież raport',
+      reportChanged: 'Raport zmienionych tokenów',
+      config: 'Ustawienia',
+      setLanguage: 'Ustaw język',
+      readyMessageAtLoad: 'Komunikat gotowości przy wczytaniu',
+      rebuildJournals: 'Odbuduj dzienniki',
     },
   };
 
@@ -4862,14 +5802,15 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'O Mod Blood and Honor não está instalado.',
       invalidClearBlood: 'Definição de sangue inválida: "{value}".',
       invalidClearBloodHint: 'Opções válidas: {options}',
+      directorConflict:
+        'Outro Mod também usa {legacy}, por isso o Combat Encounter Director deixou de lhe responder. Altere as suas macros para usar {command}.',
     },
     confirm: {
       scalingPresetPending: 'Selecione tokens e clique em Aplicar escala à seleção.',
       journalsRebuilt: 'O Command Deck e o diário de estado foram regenerados.',
       deckUpdated: 'O Command Deck foi regenerado com a vista {view}.',
       reportCleared: 'Relatório apagado.',
-      scriptReadyHint:
-        'Abra o diário Combat Encounter Director - Command Deck para o painel de controlo.',
+      scriptReadyHint: 'Abra o diário {handout} para o painel de controlo.',
       langSet: 'Idioma definido como {locale}.',
     },
     labels: {
@@ -4909,6 +5850,7 @@ const CombatEncounterDirectorMod = (() => {
         'A imagem não está na biblioteca do Roll20 – adicione-a à sua biblioteca ou defina a imagem do token manualmente.',
       bloodRemoved: 'Sangue removido',
       clearBlood: 'Remover sangue',
+      hpSetTo: 'Definidos como {hp}',
     },
     ui: {
       menu: 'Menu',
@@ -4978,7 +5920,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'Aplica-se imediatamente aos tokens selecionados. Se não houver nenhum, os valores ficam prontos; depois utilize Aplicar escala à seleção.',
       bossToolsDesc:
-        'Aplique predefinições de função aos tokens selecionados – Minion reduz as estatísticas, Boss e Legendary aumentam-nas.',
+        'Aplique predefinições de função aos tokens selecionados – Lacaio reduz as estatísticas, Chefe e Lendário aumentam-nas.',
       reinforcementsDesc:
         'Duplique os tokens selecionados no mapa e numere automaticamente os nomes repetidos.',
       layerVisibilityDesc:
@@ -5036,6 +5978,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'PV',
       acCol: 'CA',
       presetCol: 'Predefinição',
+      deleted: '[eliminado]',
+      placeholder: 'Execute {command} para preencher este relatório.',
+      statusHandout: 'Estado',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Dupla',
+      small: 'Grupo pequeno',
+      standard: 'Grupo padrão',
+      large: 'Grupo grande',
+      convention: 'Mesa de evento',
+      massive: 'Mesa enorme',
+      minion: 'Lacaio',
+      elite: 'Elite',
+      boss: 'Chefe',
+      legendary: 'Lendário',
+    },
+    chat: {
+      error: 'Erro:',
+      example: 'Exemplo: {command}',
+    },
+    help: {
+      scaleByPreset: 'Escalar por predefinição',
+      scaleByPartySize: 'Escalar pelo tamanho do grupo',
+      setHp: 'Definir % de PV',
+      setAcModifier: 'Definir modificador de CA',
+      applyPendingScaling: 'Aplicar a escala pendente',
+      bossPreset: 'Predefinição de chefe',
+      eliteMinion: 'Elite / Lacaio',
+      legendary: 'Lendário',
+      duplicateTokens: 'Duplicar tokens',
+      autonumberTokens: 'Numerar tokens',
+      moveToGmLayer: 'Mover para a camada do Mestre',
+      moveToTokenLayer: 'Mover para a camada de tokens',
+      hideSelected: 'Ocultar a seleção',
+      revealSelected: 'Revelar a seleção',
+      revealById: 'Revelar por ID (também de outros Mods)',
+      savePositions: 'Guardar posições',
+      restorePositions: 'Restaurar posições',
+      saveEncounter: 'Guardar encontro',
+      loadEncounter: 'Carregar encontro',
+      listEncounters: 'Listar encontros',
+      resetSelected: 'Repor a seleção',
+      resetPage: 'Repor página',
+      resetAll: 'Repor tudo',
+      clearBlood: 'Remover sangue (Blood and Honor)',
+      clearBloodSetting: 'Opção de remover sangue',
+      reportRefresh: 'Atualizar relatório',
+      reportChanged: 'Relatório dos tokens alterados',
+      config: 'Definições',
+      setLanguage: 'Definir idioma',
+      readyMessageAtLoad: 'Mensagem de pronto ao carregar',
+      rebuildJournals: 'Reconstruir diários',
     },
   };
 
@@ -5135,14 +6130,15 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'O Mod Blood and Honor não está instalado.',
       invalidClearBlood: 'Configuração de sangue inválida: "{value}".',
       invalidClearBloodHint: 'Opções válidas: {options}',
+      directorConflict:
+        'Outro Mod também usa {legacy}, então o Combat Encounter Director não responde mais a ele. Altere suas macros para usar {command}.',
     },
     confirm: {
       scalingPresetPending: 'Selecione tokens e clique em Aplicar escala à seleção.',
       journalsRebuilt: 'O Command Deck e o diário de status foram regenerados.',
       deckUpdated: 'O Command Deck foi regenerado com a visualização {view}.',
       reportCleared: 'Relatório apagado.',
-      scriptReadyHint:
-        'Abra o diário Combat Encounter Director - Command Deck para o painel de controle.',
+      scriptReadyHint: 'Abra o diário {handout} para o painel de controle.',
       langSet: 'Idioma definido como {locale}.',
     },
     labels: {
@@ -5182,6 +6178,7 @@ const CombatEncounterDirectorMod = (() => {
         'A imagem não está na biblioteca do Roll20 – adicione-a à sua biblioteca ou defina a imagem do token manualmente.',
       bloodRemoved: 'Sangue removido',
       clearBlood: 'Remover sangue',
+      hpSetTo: 'Definidos como {hp}',
     },
     ui: {
       menu: 'Menu',
@@ -5250,7 +6247,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'Aplica-se imediatamente aos tokens selecionados. Se não houver nenhum, os valores ficam prontos; depois use Aplicar escala à seleção.',
       bossToolsDesc:
-        'Aplique predefinições de função aos tokens selecionados – Minion reduz as estatísticas, Boss e Legendary as aumentam.',
+        'Aplique predefinições de função aos tokens selecionados – Lacaio reduz as estatísticas, Chefe e Lendário as aumentam.',
       reinforcementsDesc:
         'Duplique os tokens selecionados no mapa e numere automaticamente os nomes repetidos.',
       layerVisibilityDesc:
@@ -5308,6 +6305,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'PV',
       acCol: 'CA',
       presetCol: 'Predefinição',
+      deleted: '[excluído]',
+      placeholder: 'Execute {command} para preencher este relatório.',
+      statusHandout: 'Status',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Dupla',
+      small: 'Grupo pequeno',
+      standard: 'Grupo padrão',
+      large: 'Grupo grande',
+      convention: 'Mesa de evento',
+      massive: 'Mesa enorme',
+      minion: 'Lacaio',
+      elite: 'Elite',
+      boss: 'Chefe',
+      legendary: 'Lendário',
+    },
+    chat: {
+      error: 'Erro:',
+      example: 'Exemplo: {command}',
+    },
+    help: {
+      scaleByPreset: 'Escalar por predefinição',
+      scaleByPartySize: 'Escalar pelo tamanho do grupo',
+      setHp: 'Definir % de PV',
+      setAcModifier: 'Definir modificador de CA',
+      applyPendingScaling: 'Aplicar a escala pendente',
+      bossPreset: 'Predefinição de chefe',
+      eliteMinion: 'Elite / Lacaio',
+      legendary: 'Lendário',
+      duplicateTokens: 'Duplicar tokens',
+      autonumberTokens: 'Numerar tokens',
+      moveToGmLayer: 'Mover para a camada do Mestre',
+      moveToTokenLayer: 'Mover para a camada de tokens',
+      hideSelected: 'Ocultar a seleção',
+      revealSelected: 'Revelar a seleção',
+      revealById: 'Revelar por ID (também de outros Mods)',
+      savePositions: 'Salvar posições',
+      restorePositions: 'Restaurar posições',
+      saveEncounter: 'Salvar encontro',
+      loadEncounter: 'Carregar encontro',
+      listEncounters: 'Listar encontros',
+      resetSelected: 'Redefinir a seleção',
+      resetPage: 'Redefinir página',
+      resetAll: 'Redefinir tudo',
+      clearBlood: 'Remover sangue (Blood and Honor)',
+      clearBloodSetting: 'Opção de remover sangue',
+      reportRefresh: 'Atualizar relatório',
+      reportChanged: 'Relatório dos tokens alterados',
+      config: 'Configurações',
+      setLanguage: 'Definir idioma',
+      readyMessageAtLoad: 'Mensagem de pronto ao carregar',
+      rebuildJournals: 'Reconstruir diários',
     },
   };
 
@@ -5406,14 +6456,15 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Мод Blood and Honor не установлен.',
       invalidClearBlood: 'Недопустимая настройка крови: «{value}».',
       invalidClearBloodHint: 'Допустимые параметры: {options}.',
+      directorConflict:
+        'Другой Mod тоже использует {legacy}, поэтому Combat Encounter Director больше на него не отвечает. Измените макросы на {command}.',
     },
     confirm: {
       scalingPresetPending: 'Выберите токены и нажмите «Применить масштабирование к выбранному».',
       journalsRebuilt: 'Command Deck и журнал состояния пересозданы.',
       deckUpdated: 'Command Deck пересоздан с видом {view}.',
       reportCleared: 'Отчет очищен.',
-      scriptReadyHint:
-        'Панель управления находится в журнале Combat Encounter Director - Command Deck.',
+      scriptReadyHint: 'Панель управления находится в журнале {handout}.',
       langSet: 'Язык установлен на {locale}.',
     },
     labels: {
@@ -5453,6 +6504,7 @@ const CombatEncounterDirectorMod = (() => {
         'Изображения нет в библиотеке Roll20 — добавьте его в свою библиотеку или задайте изображение токена вручную.',
       bloodRemoved: 'Кровь убрана',
       clearBlood: 'Убрать кровь',
+      hpSetTo: 'Установлены на {hp}',
     },
     ui: {
       menu: 'Меню',
@@ -5501,7 +6553,7 @@ const CombatEncounterDirectorMod = (() => {
       rebuildJournals: 'Пересоздать журналы',
       commandDeck: 'Command Deck',
       deckViewAll: 'Всё',
-      deckViewScaling: 'Масштабирование',
+      deckViewScaling: 'Масштаб',
       deckViewPositioning: 'Позиции',
       deckViewAdmin: 'Управление',
       deckViewLabel: 'Вид:',
@@ -5521,7 +6573,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'Сразу применяется к выбранным токенам. Если токены не выбраны, значения сохраняются; затем нажмите «Применить масштабирование к выбранному».',
       bossToolsDesc:
-        'Примените пресеты ролей к выбранным токенам — Minion снижает характеристики, Boss и Legendary повышают их.',
+        'Примените пресеты ролей к выбранным токенам — Приспешник снижает характеристики, Босс и Легендарный повышают их.',
       reinforcementsDesc:
         'Копируйте выбранные токены на карте и автоматически нумеруйте повторяющиеся имена.',
       layerVisibilityDesc:
@@ -5578,6 +6630,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'Хиты',
       acCol: 'КБ',
       presetCol: 'Пресет',
+      deleted: '[удалено]',
+      placeholder: 'Выполните {command}, чтобы заполнить этот отчет.',
+      statusHandout: 'Состояние',
+    },
+    presets: {
+      solo: 'Соло',
+      duo: 'Дуэт',
+      small: 'Малая группа',
+      standard: 'Обычная группа',
+      large: 'Большая группа',
+      convention: 'Стол на конвенте',
+      massive: 'Огромный стол',
+      minion: 'Приспешник',
+      elite: 'Элита',
+      boss: 'Босс',
+      legendary: 'Легендарный',
+    },
+    chat: {
+      error: 'Ошибка:',
+      example: 'Пример: {command}',
+    },
+    help: {
+      scaleByPreset: 'Масштабировать по пресету',
+      scaleByPartySize: 'Масштабировать по размеру группы',
+      setHp: 'Задать хиты в %',
+      setAcModifier: 'Задать модификатор КБ',
+      applyPendingScaling: 'Применить отложенное масштабирование',
+      bossPreset: 'Пресет босса',
+      eliteMinion: 'Элита / Приспешник',
+      legendary: 'Легендарный',
+      duplicateTokens: 'Дублировать токены',
+      autonumberTokens: 'Пронумеровать токены',
+      moveToGmLayer: 'Переместить на слой ведущего',
+      moveToTokenLayer: 'Переместить на слой токенов',
+      hideSelected: 'Скрыть выбранное',
+      revealSelected: 'Раскрыть выбранное',
+      revealById: 'Раскрыть по ID (и из других Mod)',
+      savePositions: 'Сохранить позиции',
+      restorePositions: 'Восстановить позиции',
+      saveEncounter: 'Сохранить столкновение',
+      loadEncounter: 'Загрузить столкновение',
+      listEncounters: 'Список столкновений',
+      resetSelected: 'Сбросить выбранное',
+      resetPage: 'Сбросить страницу',
+      resetAll: 'Сбросить всё',
+      clearBlood: 'Убрать кровь (Blood and Honor)',
+      clearBloodSetting: 'Настройка уборки крови',
+      reportRefresh: 'Обновить отчет',
+      reportChanged: 'Отчет об измененных токенах',
+      config: 'Настройки',
+      setLanguage: 'Задать язык',
+      readyMessageAtLoad: 'Сообщение о готовности при загрузке',
+      rebuildJournals: 'Пересоздать журналы',
     },
   };
 
@@ -5678,6 +6783,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'El Mod Blood and Honor no está instalado.',
       invalidClearBlood: 'Ajuste de sangre no válido: "{value}".',
       invalidClearBloodHint: 'Opciones válidas: {options}',
+      directorConflict:
+        'Otro Mod también usa {legacy}, así que Combat Encounter Director ya no responde a ese comando. Cambia tus macros para usar {command}.',
     },
     confirm: {
       scalingPresetPending:
@@ -5685,8 +6792,7 @@ const CombatEncounterDirectorMod = (() => {
       journalsRebuilt: 'Se han regenerado el Command Deck y el diario de estado.',
       deckUpdated: 'El Command Deck se ha regenerado con la vista {view}.',
       reportCleared: 'Informe borrado.',
-      scriptReadyHint:
-        'Abre el diario Combat Encounter Director - Command Deck para ver el panel de control.',
+      scriptReadyHint: 'Abre el diario {handout} para ver el panel de control.',
       langSet: 'Idioma establecido en {locale}.',
     },
     labels: {
@@ -5726,6 +6832,7 @@ const CombatEncounterDirectorMod = (() => {
         'La imagen no está en la biblioteca de Roll20: añádela a tu biblioteca o cambia la imagen de la ficha manualmente.',
       bloodRemoved: 'Sangre eliminada',
       clearBlood: 'Eliminar sangre',
+      hpSetTo: 'Fijados en {hp}',
     },
     ui: {
       menu: 'Menú',
@@ -5795,7 +6902,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'Se aplica de inmediato a las fichas seleccionadas. Si no hay ninguna, los valores quedan preparados; después usa Aplicar escalado a la selección.',
       bossToolsDesc:
-        'Aplica preajustes de rol a las fichas seleccionadas: Minion reduce las estadísticas, Boss y Legendary las aumentan.',
+        'Aplica preajustes de rol a las fichas seleccionadas: Esbirro reduce las estadísticas; Jefe y Legendario las aumentan.',
       reinforcementsDesc:
         'Duplica las fichas seleccionadas en el mapa y numera automáticamente los nombres repetidos.',
       layerVisibilityDesc:
@@ -5852,6 +6959,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'PG',
       acCol: 'CA',
       presetCol: 'Preajuste',
+      deleted: '[eliminado]',
+      placeholder: 'Ejecuta {command} para rellenar este informe.',
+      statusHandout: 'Estado',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Dúo',
+      small: 'Grupo pequeño',
+      standard: 'Grupo estándar',
+      large: 'Grupo grande',
+      convention: 'Mesa de jornadas',
+      massive: 'Mesa enorme',
+      minion: 'Esbirro',
+      elite: 'Élite',
+      boss: 'Jefe',
+      legendary: 'Legendario',
+    },
+    chat: {
+      error: 'Error:',
+      example: 'Ejemplo: {command}',
+    },
+    help: {
+      scaleByPreset: 'Escalar con un preajuste',
+      scaleByPartySize: 'Escalar según el tamaño del grupo',
+      setHp: 'Fijar el % de PG',
+      setAcModifier: 'Fijar el modificador de CA',
+      applyPendingScaling: 'Aplicar el escalado pendiente',
+      bossPreset: 'Preajuste de jefe',
+      eliteMinion: 'Élite / Esbirro',
+      legendary: 'Legendario',
+      duplicateTokens: 'Duplicar fichas',
+      autonumberTokens: 'Numerar fichas',
+      moveToGmLayer: 'Mover a la capa del DJ',
+      moveToTokenLayer: 'Mover a la capa de fichas',
+      hideSelected: 'Ocultar la selección',
+      revealSelected: 'Revelar la selección',
+      revealById: 'Revelar por ID (también desde Mods)',
+      savePositions: 'Guardar posiciones',
+      restorePositions: 'Restaurar posiciones',
+      saveEncounter: 'Guardar encuentro',
+      loadEncounter: 'Cargar encuentro',
+      listEncounters: 'Ver encuentros',
+      resetSelected: 'Restablecer la selección',
+      resetPage: 'Restablecer página',
+      resetAll: 'Restablecer todo',
+      clearBlood: 'Eliminar sangre (Blood and Honor)',
+      clearBloodSetting: 'Ajuste de eliminar sangre',
+      reportRefresh: 'Actualizar informe',
+      reportChanged: 'Informe de fichas cambiadas',
+      config: 'Ajustes',
+      setLanguage: 'Cambiar idioma',
+      readyMessageAtLoad: 'Mensaje de listo al cargar',
+      rebuildJournals: 'Reconstruir diarios',
     },
   };
 
@@ -5950,14 +7110,15 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Modden Blood and Honor är inte installerad.',
       invalidClearBlood: 'Ogiltig blodinställning: "{value}".',
       invalidClearBloodHint: 'Giltiga alternativ: {options}',
+      directorConflict:
+        'En annan Mod använder också {legacy}, så Combat Encounter Director svarar inte längre på det. Ändra dina makron till {command}.',
     },
     confirm: {
       scalingPresetPending: 'Välj tokens och klicka sedan på Tillämpa skalning på valda.',
       journalsRebuilt: 'Command Deck och statusjournalen har återskapats.',
       deckUpdated: 'Command Deck har återskapats med vyn {view}.',
       reportCleared: 'Rapport rensad.',
-      scriptReadyHint:
-        'Öppna journalen Combat Encounter Director - Command Deck för kontrollpanelen.',
+      scriptReadyHint: 'Öppna journalen {handout} för kontrollpanelen.',
       langSet: 'Språket är inställt på {locale}.',
     },
     labels: {
@@ -5997,6 +7158,7 @@ const CombatEncounterDirectorMod = (() => {
         'Bilden finns inte i Roll20-biblioteket — lägg till den i ditt bibliotek eller ange tokenbilden manuellt.',
       bloodRemoved: 'Blod borttaget',
       clearBlood: 'Ta bort blod',
+      hpSetTo: 'Satt till {hp}',
     },
     ui: {
       menu: 'Meny',
@@ -6066,7 +7228,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'Tillämpas direkt på valda tokens. Om inga tokens är valda förbereds värdena; använd sedan Tillämpa skalning på valda.',
       bossToolsDesc:
-        'Tillämpa rollförinställningar på valda tokens — Minion sänker värdena, Boss och Legendary höjer dem.',
+        'Tillämpa rollförinställningar på valda tokens — Minion sänker värdena, Boss och Legendarisk höjer dem.',
       reinforcementsDesc:
         'Duplicera valda tokens på kartan och numrera upprepade tokennamn automatiskt.',
       layerVisibilityDesc:
@@ -6122,6 +7284,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'KP',
       acCol: 'RK',
       presetCol: 'Förinställning',
+      deleted: '[raderad]',
+      placeholder: 'Kör {command} för att fylla i rapporten.',
+      statusHandout: 'Status',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'Duo',
+      small: 'Liten grupp',
+      standard: 'Standardgrupp',
+      large: 'Stor grupp',
+      convention: 'Konventsbord',
+      massive: 'Jättebord',
+      minion: 'Minion',
+      elite: 'Elit',
+      boss: 'Boss',
+      legendary: 'Legendarisk',
+    },
+    chat: {
+      error: 'Fel:',
+      example: 'Exempel: {command}',
+    },
+    help: {
+      scaleByPreset: 'Skala med förinställning',
+      scaleByPartySize: 'Skala efter gruppstorlek',
+      setHp: 'Ange KP i %',
+      setAcModifier: 'Ange RK-modifierare',
+      applyPendingScaling: 'Tillämpa väntande skalning',
+      bossPreset: 'Bossförinställning',
+      eliteMinion: 'Elit / Minion',
+      legendary: 'Legendarisk',
+      duplicateTokens: 'Duplicera tokens',
+      autonumberTokens: 'Numrera tokens',
+      moveToGmLayer: 'Flytta till GM-lagret',
+      moveToTokenLayer: 'Flytta till tokenlagret',
+      hideSelected: 'Dölj valda',
+      revealSelected: 'Avslöja valda',
+      revealById: 'Avslöja via ID (även från Mods)',
+      savePositions: 'Spara positioner',
+      restorePositions: 'Återställ positioner',
+      saveEncounter: 'Spara encounter',
+      loadEncounter: 'Läs in encounter',
+      listEncounters: 'Visa encounters',
+      resetSelected: 'Återställ valda',
+      resetPage: 'Återställ sida',
+      resetAll: 'Återställ alla',
+      clearBlood: 'Ta bort blod (Blood and Honor)',
+      clearBloodSetting: 'Inställning för att ta bort blod',
+      reportRefresh: 'Uppdatera rapport',
+      reportChanged: 'Rapport över ändrade tokens',
+      config: 'Inställningar',
+      setLanguage: 'Ange språk',
+      readyMessageAtLoad: 'Klar-meddelande vid laddning',
+      rebuildJournals: 'Bygg om journaler',
     },
   };
 
@@ -6221,6 +7436,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Blood and Honor Modu yüklü değil.',
       invalidClearBlood: 'Geçersiz kan ayarı: "{value}".',
       invalidClearBloodHint: 'Geçerli seçenekler: {options}',
+      directorConflict:
+        'Başka bir Mod da {legacy} komutunu kullanıyor, bu yüzden Combat Encounter Director artık ona yanıt vermiyor. Makrolarınızı {command} kullanacak şekilde değiştirin.',
     },
     confirm: {
       scalingPresetPending:
@@ -6228,8 +7445,7 @@ const CombatEncounterDirectorMod = (() => {
       journalsRebuilt: 'Command Deck ve durum günlüğü yeniden oluşturuldu.',
       deckUpdated: 'Command Deck, {view} görünümüyle yeniden oluşturuldu.',
       reportCleared: 'Rapor temizlendi.',
-      scriptReadyHint:
-        'Kontrol paneli için Combat Encounter Director - Command Deck günlüğünü açın.',
+      scriptReadyHint: 'Kontrol paneli için {handout} günlüğünü açın.',
       langSet: 'Dil {locale} olarak ayarlandı.',
     },
     labels: {
@@ -6269,6 +7485,7 @@ const CombatEncounterDirectorMod = (() => {
         'Resim Roll20 Kitaplığında değil — kitaplığınıza ekleyin veya jeton resmini elle ayarlayın.',
       bloodRemoved: 'Kan temizlendi',
       clearBlood: 'Kanı temizle',
+      hpSetTo: '{hp} olarak ayarlanır',
     },
     ui: {
       menu: 'Menü',
@@ -6337,7 +7554,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'Seçilen jetonlara hemen uygulanır. Jeton seçili değilse değerler hazırda bekler; ardından "Seçilenlere Ölçeklendirme Uygula" düğmesini kullanın.',
       bossToolsDesc:
-        'Seçilen jetonlara rol ön ayarları uygulayın — Minion değerleri düşürür, Boss ve Legendary yükseltir.',
+        'Seçilen jetonlara rol ön ayarları uygulayın — Minyon değerleri düşürür, Boss ve Efsanevi yükseltir.',
       reinforcementsDesc:
         'Seçilen jetonları haritada çoğaltın ve tekrarlanan jeton adlarını otomatik olarak numaralandırın.',
       layerVisibilityDesc:
@@ -6372,7 +7589,7 @@ const CombatEncounterDirectorMod = (() => {
       clearBlood_always: 'Her zaman',
       clearBlood_off: 'Asla',
       clearBloodDesc:
-        'Sayfa sıfırlama, tam sıfırlama veya karşılaşma yüklemeden sonra: Blood and Honor kanını temizlemeyi öner, her zaman temizle veya olduğu gibi bırak.',
+        'Sayfa sıfırlandıktan, her şey sıfırlandıktan veya bir karşılaşma yüklendikten sonra: Blood and Honor kanını temizlemeyi sorar, her zaman temizler ya da olduğu gibi bırakır.',
     },
     ready: {
       body: 'Combat Encounter Director {version} hazır.',
@@ -6395,6 +7612,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'CP',
       acCol: 'ZS',
       presetCol: 'Ön ayar',
+      deleted: '[silindi]',
+      placeholder: 'Bu raporu doldurmak için {command} komutunu çalıştırın.',
+      statusHandout: 'Durum',
+    },
+    presets: {
+      solo: 'Solo',
+      duo: 'İkili',
+      small: 'Küçük Grup',
+      standard: 'Standart Grup',
+      large: 'Büyük Grup',
+      convention: 'Etkinlik Masası',
+      massive: 'Dev Masa',
+      minion: 'Minyon',
+      elite: 'Seçkin',
+      boss: 'Boss',
+      legendary: 'Efsanevi',
+    },
+    chat: {
+      error: 'Hata:',
+      example: 'Örnek: {command}',
+    },
+    help: {
+      scaleByPreset: 'Ön ayara göre ölçeklendir',
+      scaleByPartySize: 'Grup büyüklüğüne göre ölçeklendir',
+      setHp: 'CP yüzdesini ayarla',
+      setAcModifier: 'ZS değiştiricisini ayarla',
+      applyPendingScaling: 'Bekleyen ölçeklendirmeyi uygula',
+      bossPreset: 'Boss ön ayarı',
+      eliteMinion: 'Seçkin / Minyon',
+      legendary: 'Efsanevi',
+      duplicateTokens: 'Jetonları çoğalt',
+      autonumberTokens: 'Jetonları numaralandır',
+      moveToGmLayer: 'GM katmanına taşı',
+      moveToTokenLayer: 'Jeton katmanına taşı',
+      hideSelected: 'Seçilenleri gizle',
+      revealSelected: 'Seçilenleri göster',
+      revealById: "Kimliğe göre göster (başka Mod'lardan da)",
+      savePositions: 'Konumları kaydet',
+      restorePositions: 'Konumları geri yükle',
+      saveEncounter: 'Karşılaşmayı kaydet',
+      loadEncounter: 'Karşılaşmayı yükle',
+      listEncounters: 'Karşılaşmaları listele',
+      resetSelected: 'Seçilenleri sıfırla',
+      resetPage: 'Sayfayı sıfırla',
+      resetAll: 'Tümünü sıfırla',
+      clearBlood: 'Kanı temizle (Blood and Honor)',
+      clearBloodSetting: 'Kan temizleme ayarı',
+      reportRefresh: 'Raporu yenile',
+      reportChanged: 'Değişen jetonların raporu',
+      config: 'Ayarlar',
+      setLanguage: 'Dili ayarla',
+      readyMessageAtLoad: 'Yüklemede hazır mesajı',
+      rebuildJournals: 'Günlükleri yeniden oluştur',
     },
   };
 
@@ -6493,6 +7763,8 @@ const CombatEncounterDirectorMod = (() => {
       bloodNotInstalled: 'Мод Blood and Honor не встановлено.',
       invalidClearBlood: 'Недопустиме налаштування крові: "{value}".',
       invalidClearBloodHint: 'Дійсні варіанти: {options}',
+      directorConflict:
+        'Інший Mod теж використовує {legacy}, тому Combat Encounter Director більше на нього не відповідає. Змініть макроси на {command}.',
     },
     confirm: {
       scalingPresetPending:
@@ -6500,7 +7772,7 @@ const CombatEncounterDirectorMod = (() => {
       journalsRebuilt: 'Command Deck і журнал стану перебудовано.',
       deckUpdated: 'Command Deck перебудовано з виглядом {view}.',
       reportCleared: 'Звіт очищено.',
-      scriptReadyHint: 'Панель керування — у журналі Combat Encounter Director - Command Deck.',
+      scriptReadyHint: 'Панель керування — у журналі {handout}.',
       langSet: 'Вибрано мову {locale}.',
     },
     labels: {
@@ -6540,6 +7812,7 @@ const CombatEncounterDirectorMod = (() => {
         'Зображення немає в бібліотеці Roll20 — додайте його до своєї бібліотеки або задайте зображення токена вручну.',
       bloodRemoved: 'Кров прибрано',
       clearBlood: 'Прибрати кров',
+      hpSetTo: 'Встановлено на {hp}',
     },
     ui: {
       menu: 'Меню',
@@ -6608,7 +7881,7 @@ const CombatEncounterDirectorMod = (() => {
       customScalingDesc:
         'Одразу застосовується до вибраних токенів. Якщо токени не вибрано, значення зберігаються; потім натисніть «Застосувати масштабування до вибраного».',
       bossToolsDesc:
-        'Застосуйте пресети ролей до вибраних токенів — Minion зменшує характеристики, Boss і Legendary підвищують їх.',
+        'Застосуйте пресети ролей до вибраних токенів — Посіпака зменшує характеристики, Бос і Легендарний підвищують їх.',
       reinforcementsDesc:
         'Копіюйте вибрані токени на карті та автоматично нумеруйте повторювані назви.',
       layerVisibilityDesc:
@@ -6664,6 +7937,59 @@ const CombatEncounterDirectorMod = (() => {
       hpCol: 'ОЗ',
       acCol: 'КБ',
       presetCol: 'Пресет',
+      deleted: '[видалено]',
+      placeholder: 'Виконайте {command}, щоб заповнити цей звіт.',
+      statusHandout: 'Стан',
+    },
+    presets: {
+      solo: 'Соло',
+      duo: 'Дует',
+      small: 'Мала група',
+      standard: 'Звичайна група',
+      large: 'Велика група',
+      convention: 'Стіл на конвенті',
+      massive: 'Величезний стіл',
+      minion: 'Посіпака',
+      elite: 'Еліта',
+      boss: 'Бос',
+      legendary: 'Легендарний',
+    },
+    chat: {
+      error: 'Помилка:',
+      example: 'Приклад: {command}',
+    },
+    help: {
+      scaleByPreset: 'Масштабувати за пресетом',
+      scaleByPartySize: 'Масштабувати за розміром групи',
+      setHp: 'Задати ОЗ у %',
+      setAcModifier: 'Задати модифікатор КБ',
+      applyPendingScaling: 'Застосувати відкладене масштабування',
+      bossPreset: 'Пресет боса',
+      eliteMinion: 'Еліта / Посіпака',
+      legendary: 'Легендарний',
+      duplicateTokens: 'Дублювати токени',
+      autonumberTokens: 'Пронумерувати токени',
+      moveToGmLayer: 'Перемістити на шар ведучого',
+      moveToTokenLayer: 'Перемістити на шар токенів',
+      hideSelected: 'Приховати вибране',
+      revealSelected: 'Розкрити вибране',
+      revealById: 'Розкрити за ID (і з інших Mod)',
+      savePositions: 'Зберегти позиції',
+      restorePositions: 'Відновити позиції',
+      saveEncounter: 'Зберегти сутичку',
+      loadEncounter: 'Завантажити сутичку',
+      listEncounters: 'Список сутичок',
+      resetSelected: 'Скинути вибране',
+      resetPage: 'Скинути сторінку',
+      resetAll: 'Скинути все',
+      clearBlood: 'Прибрати кров (Blood and Honor)',
+      clearBloodSetting: 'Налаштування прибирання крові',
+      reportRefresh: 'Оновити звіт',
+      reportChanged: 'Звіт про змінені токени',
+      config: 'Налаштування',
+      setLanguage: 'Задати мову',
+      readyMessageAtLoad: 'Повідомлення про готовність під час завантаження',
+      rebuildJournals: 'Перебудувати журнали',
     },
   };
 
@@ -7014,6 +8340,17 @@ const CombatEncounterDirectorMod = (() => {
     }
 
     return value.replaceAll(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
+  }
+
+  /**
+   * Names a party or boss preset in a language.
+   *
+   * @param {{key: string}} preset Preset from PARTY_PRESETS or BOSS_PRESETS.
+   * @param {string} locale Locale code.
+   * @returns {string} Preset name.
+   */
+  function presetName(preset, locale) {
+    return t(`presets.${preset.key}`, locale);
   }
 
   /**
@@ -8546,9 +9883,10 @@ const CombatEncounterDirectorMod = (() => {
     const hintHtml = hint
       ? `<div style="margin-top:3px;font-size:0.9em">${textHtml(hint)}</div>`
       : '';
+    const lang = getConfig().language;
     const html = keepCodeLtr(
-      `<div style="${directed(style)}"><strong>Error:</strong> ${textHtml(message)}${hintHtml}</div>`,
-      getConfig().language
+      `<div style="${directed(style)}"><strong>${textHtml(t('chat.error', lang))}</strong> ${textHtml(message)}${hintHtml}</div>`,
+      lang
     );
     sendChat(SCRIPT_NAME, `/w ${whisperTarget(playerId)} ${html}`, null, {
       noarchive: true,
@@ -9177,6 +10515,87 @@ const CombatEncounterDirectorMod = (() => {
       .sort((a, b) => a.localeCompare(b));
   }
 
+  // The Mod's two handouts: the word after the Mod's name, and the English name
+  // they had before they were translated.
+  const HANDOUTS = {
+    panel: { key: 'ui.commandDeck', english: JOURNAL_PANEL_NAME },
+    status: { key: 'report.statusHandout', english: JOURNAL_STATUS_NAME },
+  };
+
+  // Before version 1.0.2 the Command Deck was called after the Mod alone.
+  const OLD_PANEL_NAME = 'Combat Encounter Director';
+
+  /**
+   * Names one of the Mod's handouts in a language.
+   *
+   * @param {'panel'|'status'} kind Which handout.
+   * @param {string} [lang] Locale code; the GM's language when left out.
+   * @returns {string} Handout name.
+   */
+  function handoutName(kind, lang = getConfig().language) {
+    return `${SCRIPT_NAME} - ${t(HANDOUTS[kind].key, lang)}`;
+  }
+
+  /**
+   * Lists every name the handout may have: in each language, in English and,
+   * for the Command Deck, its name from before version 1.0.2.
+   *
+   * @param {'panel'|'status'} kind Which handout.
+   * @returns {Set<string>} Names.
+   */
+  function knownNames(kind) {
+    const names = new Set([HANDOUTS[kind].english]);
+    for (const code of Object.keys(TRANSLATIONS)) {
+      names.add(handoutName(kind, code));
+    }
+    if (kind === 'panel') {
+      names.add(OLD_PANEL_NAME);
+    }
+    return names;
+  }
+
+  /**
+   * Finds one of the Mod's handouts by its name in the GM's language, or by any
+   * name it had before (another language, or English).
+   *
+   * @param {'panel'|'status'} kind Which handout.
+   * @returns {object|undefined} Roll20 handout.
+   */
+  function findHandout(kind) {
+    const current = findObjs({ type: 'handout', name: handoutName(kind) })[0];
+    if (current) {
+      return current;
+    }
+    const names = knownNames(kind);
+    return findObjs({ type: 'handout' }).find((h) => names.has(h.get('name')));
+  }
+
+  /**
+   * Gives a handout its name in the GM's language.
+   *
+   * @param {object} handout Roll20 handout.
+   * @param {'panel'|'status'} kind Which handout.
+   * @returns {void}
+   */
+  function nameHandout(handout, kind) {
+    const name = handoutName(kind);
+    if (handout.get('name') !== name) {
+      handout.set('name', name);
+    }
+  }
+
+  /**
+   * Gives the Status handout its name in the GM's language, when it exists.
+   *
+   * @returns {void}
+   */
+  function renameStatusHandout() {
+    const handout = findHandout('status');
+    if (handout) {
+      nameHandout(handout, 'status');
+    }
+  }
+
   /**
    * Resolves a named party preset to a scaling object.
    *
@@ -9447,10 +10866,10 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildQuickActionsSection(lang) {
     const partyPresetButtons = Object.entries(PARTY_PRESETS).map(([key, preset]) =>
-      button(preset.label, `${COMMAND} scale preset ${key}`, { primary: true })
+      button(presetName(preset, lang), `${COMMAND} scale preset ${key}`, { primary: true })
     );
     const bossPresetButtons = Object.entries(BOSS_PRESETS).map(([key, preset]) =>
-      button(preset.label, `${COMMAND} boss ${key}`, { primary: true })
+      button(presetName(preset, lang), `${COMMAND} boss ${key}`, { primary: true })
     );
 
     return [
@@ -9471,7 +10890,7 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildPartyScalingSection(lang) {
     const presetButtons = Object.entries(PARTY_PRESETS).map(([key, preset]) =>
-      button(preset.label, `${COMMAND} scale preset ${key}`, { primary: true })
+      button(presetName(preset, lang), `${COMMAND} scale preset ${key}`, { primary: true })
     );
     const sizeButtons = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20].map((size) =>
       button(String(size), `${COMMAND} scale party ${size}`)
@@ -9523,7 +10942,7 @@ const CombatEncounterDirectorMod = (() => {
    */
   function buildBossToolsSection(lang) {
     const bossButtons = Object.entries(BOSS_PRESETS).map(([key, preset]) =>
-      button(preset.label, `${COMMAND} boss ${key}`, { primary: true })
+      button(presetName(preset, lang), `${COMMAND} boss ${key}`, { primary: true })
     );
 
     return [
@@ -9919,7 +11338,7 @@ const CombatEncounterDirectorMod = (() => {
         t('ui.presetExample', lang),
       ],
       Object.values(PARTY_PRESETS).map((preset) => [
-        textHtml(preset.label),
+        textHtml(presetName(preset, lang)),
         textHtml(sizes.get(preset) || ''),
         ...presetCells(preset, lang),
       ])
@@ -9927,7 +11346,7 @@ const CombatEncounterDirectorMod = (() => {
     const bossTable = buildTable(
       [t('labels.preset', lang), t('ui.presetChanges', lang), t('ui.presetExample', lang)],
       Object.values(BOSS_PRESETS).map((preset) => [
-        textHtml(preset.label),
+        textHtml(presetName(preset, lang)),
         ...presetCells(preset, lang),
       ])
     );
@@ -10038,31 +11457,22 @@ const CombatEncounterDirectorMod = (() => {
   // ---------------------------------------------------------------------------
 
   /**
-   * Creates or updates the Command Deck handout.
-   * Migrates the old 'Combat Encounter Director' handout name if found.
+   * Creates or updates the Command Deck handout, named in the GM's language.
+   * Finds it under any name it had before: English, another language or the
+   * Mod's name alone.
    *
    * @param {string} [view] Deck view to render. Defaults to DEFAULT_DECK_VIEW.
    * @returns {void}
    */
   function installControlPanelHandout(view = DEFAULT_DECK_VIEW) {
     const html = buildCommandDeck(view);
-
-    // Migrate old journal name from before the Command Deck rename.
-    const OLD_PANEL_NAME = 'Combat Encounter Director';
-    const legacy = findObjs({ type: 'handout', name: OLD_PANEL_NAME })[0];
-    if (legacy) {
-      legacy.set('name', JOURNAL_PANEL_NAME);
-      legacy.set('notes', html);
-      ensureHandoutIcon(legacy);
-      return;
-    }
-
-    const existing = findObjs({ type: 'handout', name: JOURNAL_PANEL_NAME })[0];
+    const existing = findHandout('panel');
     if (existing) {
+      nameHandout(existing, 'panel');
       existing.set('notes', html);
       ensureHandoutIcon(existing);
     } else {
-      createObj('handout', { name: JOURNAL_PANEL_NAME, notes: html, avatar: HANDOUT_ICON });
+      createObj('handout', { name: handoutName('panel'), notes: html, avatar: HANDOUT_ICON });
     }
   }
 
@@ -10072,15 +11482,22 @@ const CombatEncounterDirectorMod = (() => {
    * @returns {void}
    */
   function installStatusHandout() {
+    const lang = getConfig().language;
+    const command = `<strong>${COMMAND} report refresh</strong>`;
     const placeholder = buildHandoutCard(
-      t('report.summary', getConfig().language),
-      `<div style="color:${COLOR_MUTED};font-style:italic">${keepLtr('Run <strong>!ced report refresh</strong> to populate this report.', getConfig().language)}</div>`
+      t('report.summary', lang),
+      `<div style="color:${COLOR_MUTED};font-style:italic">${keepLtr(escapeHtml(t('report.placeholder', lang)).replace('{command}', command), lang)}</div>`
     );
-    const existing = findObjs({ type: 'handout', name: JOURNAL_STATUS_NAME })[0];
+    const existing = findHandout('status');
     if (existing) {
+      nameHandout(existing, 'status');
       ensureHandoutIcon(existing);
     } else {
-      createObj('handout', { name: JOURNAL_STATUS_NAME, notes: placeholder, avatar: HANDOUT_ICON });
+      createObj('handout', {
+        name: handoutName('status'),
+        notes: placeholder,
+        avatar: HANDOUT_ICON,
+      });
     }
   }
 
@@ -10131,7 +11548,7 @@ const CombatEncounterDirectorMod = (() => {
     const name = token ? textHtml(getTokenName(token)) : `<em style="color:${COLOR_MUTED}">—</em>`;
     const layer = token
       ? layerLabel(token.get('layer'), lang)
-      : `<em style="color:${COLOR_MUTED}">[deleted]</em>`;
+      : `<em style="color:${COLOR_MUTED}">${textHtml(t('report.deleted', lang))}</em>`;
 
     const hpChanged = record.hpModifier !== 100;
     const acChanged = record.acModifier !== 0;
@@ -10147,7 +11564,7 @@ const CombatEncounterDirectorMod = (() => {
       : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
     const presetCell = record.preset
-      ? `<td style="${TD_CHANGED_STYLE}">${textHtml(record.preset)}</td>`
+      ? `<td style="${TD_CHANGED_STYLE}">${textHtml(Object.hasOwn(BOSS_PRESETS, record.preset) ? presetName(BOSS_PRESETS[record.preset], lang) : record.preset)}</td>`
       : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
     return [
@@ -10252,13 +11669,14 @@ const CombatEncounterDirectorMod = (() => {
    * @returns {void}
    */
   function updateStatusHandout(content) {
-    const existing = findObjs({ type: 'handout', name: JOURNAL_STATUS_NAME })[0];
+    const existing = findHandout('status');
     if (existing) {
+      nameHandout(existing, 'status');
       existing.set('notes', content);
       ensureHandoutIcon(existing);
     } else {
       createObj('handout', {
-        name: JOURNAL_STATUS_NAME,
+        name: handoutName('status'),
         notes: content,
         avatar: HANDOUT_ICON,
       });
@@ -10925,8 +12343,7 @@ const CombatEncounterDirectorMod = (() => {
       // Another mod owns !director — just notify the GM and bail out.
       whisperWarning(
         playerId,
-        `⚠️ Command Conflict Detected — Another script is using !director. ` +
-          `Please update your macros to use !ced to access Combat Encounter Director.`
+        t('errors.directorConflict', locale(), { legacy: LEGACY_COMMAND, command: COMMAND })
       );
       return;
     }
@@ -11081,7 +12498,7 @@ const CombatEncounterDirectorMod = (() => {
         playerId,
         t('titles.scalingApplied', lang),
         [
-          buildRow(t('labels.preset', lang), preset.label),
+          buildRow(t('labels.preset', lang), presetName(preset, lang)),
           buildRow(t('labels.hp', lang), `${preset.hp}%`),
           buildRow(t('labels.ac', lang), formatMod(preset.ac)),
           buildDivider(),
@@ -11122,7 +12539,7 @@ const CombatEncounterDirectorMod = (() => {
       whisperError(
         playerId,
         t('errors.invalidPartySize', lang, { value: partySizeRaw }),
-        `Example: ${COMMAND} scale party 6`
+        t('chat.example', lang, { command: `${COMMAND} scale party 6` })
       );
       return;
     }
@@ -11137,7 +12554,7 @@ const CombatEncounterDirectorMod = (() => {
         playerId,
         t('titles.scalingApplied', lang),
         [
-          buildRow(t('labels.nearestPreset', lang), preset.label),
+          buildRow(t('labels.nearestPreset', lang), presetName(preset, lang)),
           buildRow(t('labels.hp', lang), `${preset.hp}%`),
           buildRow(t('labels.ac', lang), formatMod(preset.ac)),
           buildDivider(),
@@ -11151,7 +12568,7 @@ const CombatEncounterDirectorMod = (() => {
       playerId,
       t('titles.partySize', lang, { size: parsed.value }),
       [
-        buildRow(t('labels.nearestPreset', lang), preset.label),
+        buildRow(t('labels.nearestPreset', lang), presetName(preset, lang)),
         buildRow(t('labels.hp', lang), `${preset.hp}%`),
         buildRow(t('labels.ac', lang), formatMod(preset.ac)),
         buildDivider(),
@@ -11179,7 +12596,7 @@ const CombatEncounterDirectorMod = (() => {
       whisperError(
         playerId,
         t('errors.invalidHpPercent', lang, { value: hpRaw }),
-        `Example: ${COMMAND} scale hp 150`
+        t('chat.example', lang, { command: `${COMMAND} scale hp 150` })
       );
       return;
     }
@@ -11203,7 +12620,7 @@ const CombatEncounterDirectorMod = (() => {
       whisperError(
         playerId,
         t('errors.invalidAcModifier', lang, { value: acRaw }),
-        `Example: ${COMMAND} scale ac +2`
+        t('chat.example', lang, { command: `${COMMAND} scale ac +2` })
       );
       return;
     }
@@ -11326,11 +12743,11 @@ const CombatEncounterDirectorMod = (() => {
 
     whisper(
       playerId,
-      t('titles.bossPreset', lang, { preset: preset.label }),
+      t('titles.bossPreset', lang, { preset: presetName(preset, lang) }),
       [
         buildRow(
           t('labels.hp', lang),
-          preset.hpMode === 'set' ? `Set to ${preset.hp}` : `${preset.hp}%`
+          preset.hpMode === 'set' ? t('labels.hpSetTo', lang, { hp: preset.hp }) : `${preset.hp}%`
         ),
         buildRow(
           t('labels.acModifier', lang),
@@ -11386,7 +12803,7 @@ const CombatEncounterDirectorMod = (() => {
       whisperError(
         playerId,
         t('errors.invalidDuplicateCount', lang, { value: countRaw }),
-        `Example: ${COMMAND} reinforce duplicate 3`
+        t('chat.example', lang, { command: `${COMMAND} reinforce duplicate 3` })
       );
       return;
     }
@@ -12113,6 +13530,7 @@ const CombatEncounterDirectorMod = (() => {
         setConfig({ language: normalized });
         // Rewrite the Command Deck in the new language, on the view the GM was using
         installControlPanelHandout(getDeckView());
+        renameStatusHandout();
         // Use the NEW language for the confirmation so the GM sees it's working.
         whisper(
           playerId,
@@ -12239,7 +13657,7 @@ const CombatEncounterDirectorMod = (() => {
       playerId,
       SCRIPT_NAME,
       [
-        `<div style="font-size:0.85em;margin-bottom:4px">v${escapeHtml(SCRIPT_VERSION)} — ${escapeHtml(t('confirm.scriptReadyHint', lang))}</div>`,
+        `<div style="font-size:0.85em;margin-bottom:4px">v${escapeHtml(SCRIPT_VERSION)} — ${escapeHtml(t('confirm.scriptReadyHint', lang, { handout: handoutName('panel', lang) }))}</div>`,
         buildDivider(),
         buildSectionLabel(t('ui.quickActions', lang)),
         buildButtonGrid([
@@ -12271,37 +13689,37 @@ const CombatEncounterDirectorMod = (() => {
   function showHelp(playerId) {
     const lang = locale();
     const cmds = [
-      ['Scale by preset', `${COMMAND} scale preset standard`],
-      ['Scale by party size', `${COMMAND} scale party 6`],
-      ['Set HP %', `${COMMAND} scale hp 150`],
-      ['Set AC modifier', `${COMMAND} scale ac +2`],
-      ['Apply pending scaling', `${COMMAND} scale apply`],
-      ['Boss preset', `${COMMAND} boss boss`],
-      ['Elite / Minion', `${COMMAND} boss elite`],
-      ['Legendary', `${COMMAND} boss legendary`],
-      ['Duplicate tokens', `${COMMAND} reinforce duplicate 3`],
-      ['Auto-number tokens', `${COMMAND} reinforce enumerate`],
-      ['Move to GM layer', `${COMMAND} layer gm`],
-      ['Move to token layer', `${COMMAND} layer token`],
-      ['Hide selected', `${COMMAND} hide`],
-      ['Reveal selected', `${COMMAND} reveal`],
-      ['Reveal by ID (also from Mods)', `${COMMAND} reveal --ids id1,id2`],
-      ['Save positions', `${COMMAND} position save`],
-      ['Restore positions', `${COMMAND} position restore`],
-      ['Save encounter', `${COMMAND} encounter save name`],
-      ['Load encounter', `${COMMAND} encounter load name`],
-      ['List encounters', `${COMMAND} encounter list`],
-      ['Reset selected', `${COMMAND} reset selected`],
-      ['Reset page', `${COMMAND} reset page`],
-      ['Reset all', `${COMMAND} reset all`],
-      ['Clear blood (Blood and Honor)', `${COMMAND} blood clear page`],
-      ['Clear blood setting', `${COMMAND} config clear-blood ask`],
-      ['Report refresh', `${COMMAND} report refresh`],
-      ['Report changed', `${COMMAND} report changed`],
-      ['Config', `${COMMAND} config`],
-      ['Set language', `${COMMAND} config language fr`],
-      ['Ready message at load', `${COMMAND} config ready-message on`],
-      ['Rebuild journals', `${COMMAND} journal rebuild`],
+      [t('help.scaleByPreset', lang), `${COMMAND} scale preset standard`],
+      [t('help.scaleByPartySize', lang), `${COMMAND} scale party 6`],
+      [t('help.setHp', lang), `${COMMAND} scale hp 150`],
+      [t('help.setAcModifier', lang), `${COMMAND} scale ac +2`],
+      [t('help.applyPendingScaling', lang), `${COMMAND} scale apply`],
+      [t('help.bossPreset', lang), `${COMMAND} boss boss`],
+      [t('help.eliteMinion', lang), `${COMMAND} boss elite`],
+      [t('help.legendary', lang), `${COMMAND} boss legendary`],
+      [t('help.duplicateTokens', lang), `${COMMAND} reinforce duplicate 3`],
+      [t('help.autonumberTokens', lang), `${COMMAND} reinforce enumerate`],
+      [t('help.moveToGmLayer', lang), `${COMMAND} layer gm`],
+      [t('help.moveToTokenLayer', lang), `${COMMAND} layer token`],
+      [t('help.hideSelected', lang), `${COMMAND} hide`],
+      [t('help.revealSelected', lang), `${COMMAND} reveal`],
+      [t('help.revealById', lang), `${COMMAND} reveal --ids id1,id2`],
+      [t('help.savePositions', lang), `${COMMAND} position save`],
+      [t('help.restorePositions', lang), `${COMMAND} position restore`],
+      [t('help.saveEncounter', lang), `${COMMAND} encounter save name`],
+      [t('help.loadEncounter', lang), `${COMMAND} encounter load name`],
+      [t('help.listEncounters', lang), `${COMMAND} encounter list`],
+      [t('help.resetSelected', lang), `${COMMAND} reset selected`],
+      [t('help.resetPage', lang), `${COMMAND} reset page`],
+      [t('help.resetAll', lang), `${COMMAND} reset all`],
+      [t('help.clearBlood', lang), `${COMMAND} blood clear page`],
+      [t('help.clearBloodSetting', lang), `${COMMAND} config clear-blood ask`],
+      [t('help.reportRefresh', lang), `${COMMAND} report refresh`],
+      [t('help.reportChanged', lang), `${COMMAND} report changed`],
+      [t('help.config', lang), `${COMMAND} config`],
+      [t('help.setLanguage', lang), `${COMMAND} config language fr`],
+      [t('help.readyMessageAtLoad', lang), `${COMMAND} config ready-message on`],
+      [t('help.rebuildJournals', lang), `${COMMAND} journal rebuild`],
     ];
 
     const direction = getCodeDirectionStyle(lang);
@@ -12331,7 +13749,7 @@ const CombatEncounterDirectorMod = (() => {
    * @returns {string} HTML anchor.
    */
   function commandDeckButton(lang) {
-    const handout = findObjs({ type: 'handout', name: JOURNAL_PANEL_NAME })[0];
+    const handout = findHandout('panel');
     const target = handout
       ? `http://journal.roll20.net/handout/${handout.id}`
       : `${COMMAND} journal rebuild`;
