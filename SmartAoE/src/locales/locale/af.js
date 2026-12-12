@@ -3,29 +3,29 @@ const TRANSLATION = {
   titles: {
     menu: 'SmartAoE',
     settings: 'SmartAoE-instellings',
-    spells: 'Towerspreuksjablone',
+    spells: 'Spreuksjablone',
     spell: '{name}',
-    macro: 'Makro vir towerspreuksjablone',
+    macro: 'Makro vir spreuksjablone',
   },
   welcome: {
-    body: "**SmartAoE {version}** is gereed. Kies die towenaar se token en kies 'n towerspreuksjabloon, of maak die hulpdokument oop vir elke opsie.",
+    body: "**SmartAoE {version}** is gereed. Kies die towenaar se token en dan 'n spreuksjabloon, of maak die hulpdokument oop vir al die opsies.",
   },
   ready: {
     body: '**SmartAoE {version}** is gereed.',
-    hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+    hint: 'Skakel "{setting}" in Instellings aan as jy elke keer wanneer die API-sandput begin \'n kort kaart wil kry wat sê die Mod is gereed.',
   },
   buttons: {
     menu: 'Kieslys',
     help: 'Hulp',
     settings: 'Instellings',
     hideReady: 'Versteek by laai',
-    spells: 'Towerspreuksjablone',
+    spells: 'Spreuksjablone',
     generator: 'Vormkieslys',
     macro: 'Maak makro',
-    clearCache: 'Vee AoE-skakels uit',
+    clearCache: 'Vergeet AoE-skakels',
     allBooks: 'Alle boeke',
-    rules2014: '2014-lys',
-    rules2024: '2024-lys',
+    rules2014: 'Lys 2014',
+    rules2024: 'Lys 2024',
   },
   values: {
     on: 'Aan',
@@ -37,9 +37,9 @@ const TRANSLATION = {
     clearConfirm: 'Tik YES om elke AoE-skakel te vergeet',
   },
   shapesMenu: {
-    body: 'Kies eers die spreker se token, en kies dan ’n vorm en grootte.',
+    body: 'Kies eers die towenaar se token, en kies dan ’n vorm en grootte.',
     atRange: 'Op afstand',
-    fromCaster: 'Vanaf die spreker',
+    fromCaster: 'Vanaf die towenaar',
     square: 'Vierkant / kubus',
     circle: 'Sirkel / sfeer',
     pfCircle: 'PF-sirkel / sfeer',
@@ -47,7 +47,8 @@ const TRANSLATION = {
     cone: 'Keël (vra die hoek)',
     cone5e: '5e-keël',
     conePF: 'PF-keël',
-    variable: 'Veranderlik',
+    variable: 'Vry',
+    size: '{size} ft',
   },
   settings: {
     language: {
@@ -56,7 +57,7 @@ const TRANSLATION = {
     },
     spellRules: {
       label: 'Towerspreukreëls',
-      desc: "Watter Player’s Handbook die towerspreuksjablone volg: die towerspreuklys, groottes wat verander het, en die roosterreël (2024: 'n blokkie tel wanneer minstens die helfte daarvan bedek is; 2014: daardie reël net op sirkelvormige areas).",
+      desc: "Watter Player’s Handbook die spreuksjablone volg: die towerspreuklys, groottes wat verander het, en die roosterreël (2024: 'n blokkie tel wanneer minstens die helfte daarvan bedek is; 2014: daardie reël net op sirkelvormige areas).",
       options: {
         2014: '2014-reëls',
         2024: '2024-reëls',
@@ -78,9 +79,9 @@ const TRANSLATION = {
     },
     extra: "Voeg 'n reddingsgooi, skade en merkers by deur --parameters ná die naam te sit, byvoorbeeld: {example}",
     unknown:
-      'Daar is geen towerspreuksjabloon met die naam "{name}" nie. Maak die towerspreuksjablone-kieslys oop om die lys te sien.',
+      'Daar is geen spreuksjabloon met die naam "{name}" nie. Maak die spreuksjablone-kieslys oop om die lys te sien.',
     macroMade:
-      'Die {macro}-makro is gereed: dit maak die towerspreuksjablone-kieslys oop. Merk "In Bar" op die makro om dit te wys.',
+      'Die {macro}-makro is gereed: dit maak die spreuksjablone-kieslys oop. Merk "In Bar" op die makro om dit te wys.',
     macroUpdated: 'Die {macro}-makro is bygewerk.',
     shapes: {
       sphere: '{size} ft radius',
@@ -107,8 +108,8 @@ const TRANSLATION = {
       'SmartAoE het die versamelmakro {name} gemaak. Jy wil dalk sy opsies inkort om by jou speelstelsel te pas.',
     macroFailed: 'SmartAoE kon nie die versamelmakro {name} maak nie.',
     damageApplied: '{amount} skade aan {name} toegedien',
-    healed: '{name} met {amount} genees',
-    healedMax: '{name} met {amount} genees (op maksimum)',
+    healed: '{name} met {amount} trefpunte genees',
+    healedMax: '{name} met {amount} trefpunte genees (maksimum bereik)',
     resourceSpentUp: '{alias}: {cost} gebruik. Nou {value} van {limit} gebruik.',
     resourceSpentDown: '{alias} met {cost} verminder. Huidige waarde = {value}',
     coneWidth: "Kon nie die keël se breedte uitwerk nie, dus word 'n 90°-keël gebruik.",
@@ -177,12 +178,12 @@ const TRANSLATION = {
     subtitle: 'Hulp en naslaan',
     overview: {
       heading: 'Oorsig',
-      body: "SmartAoE teken areas van effek op kaarte met 'n rooster en besluit konsekwent watter blokkies en wesens binne is. Dit kan reddingsgooie gooi, skade toedien (met weerstande, kwesbaarhede en immuniteite), toestandmerkers byvoeg en 'n resultatekaart plaas. Hierdie dokument is net vir die SL en word elke keer herbou as die Mod laai.",
+      body: "SmartAoE teken effekgebiede op kaarte met 'n rooster en besluit konsekwent watter blokkies en wesens binne is. Dit kan reddingsgooie gooi, skade toedien (met weerstande, kwesbaarhede en immuniteite), toestandmerkers byvoeg en 'n resultatekaart plaas. Hierdie dokument is net vir die SL en word elke keer herbou as die Mod laai.",
     },
     quickStart: {
       heading: 'Vinnige begin',
       steps: [
-        "Kies die towenaar se token en voer `!smartaoe menu` uit, kies dan 'n towerspreuksjabloon (of voer jou eie `!smartaoe`-makro uit; die `AoEGenerator`-makro fluister 'n kieslys van gewone vorms).",
+        "Kies die towenaar se token en voer `!smartaoe menu` uit, kies dan 'n spreuksjabloon (of voer jou eie `!smartaoe`-makro uit; die `AoEGenerator`-makro fluister 'n kieslys van gewone vorms).",
         'Skuif die beheertoken (die visier) om te mik; keëls en lyne loop van die towenaar daarheen.',
         "Kies die beheertoken en voer `!smarttrigger` uit (token-aksie Trigger-ALL). Reddingsgooie word gegooi en 'n resultatekaart word geplaas.",
         'Met `--autoApply|true` word skade en merkers dadelik toegedien; gebruik andersins die knoppies op die kaart.',
@@ -190,7 +191,7 @@ const TRANSLATION = {
       ],
     },
     spells: {
-      heading: 'Towerspreuksjablone',
+      heading: 'Spreuksjablone',
       intro:
         'Klaargemaakte vorms vir algemene area-towerspreuke en aanvalle uit die 2014- en 2024-Player’s Handbooks en Tasha’s Cauldron of Everything. Net die naam, vorm en grootte word gegee: voeg die reddingsgooi, skade en merkers wat jou speletjie nodig het as ekstra parameters by. Die Towerspreukreëls-instelling kies die lys en die roosterreël.',
       usage: [
@@ -209,10 +210,10 @@ const TRANSLATION = {
       colCommand: 'Opdrag',
       colDesc: 'Beskrywing',
       create: "Skep 'n AoE vir die gekose token (of --selectedID). Sien Parameters hieronder.",
-      menu: 'Fluister die kieslys: towerspreuksjablone, vorms, instellings en hulp.',
+      menu: 'Fluister die kieslys: spreuksjablone, vorms, instellings en hulp.',
       spells:
-        "Fluister die towerspreuksjablone-kieslys; voeg 2014, 2024, tce of all by vir 'n ander lys, of macro om die AoESpells-makro te maak.",
-      spell: 'Skep die AoE van een towerspreuksjabloon vir die gekose token; ekstra parameters word daarna bygevoeg.',
+        "Fluister die spreuksjablone-kieslys; voeg 2014, 2024, tce of all by vir 'n ander lys, of macro om die AoESpells-makro te maak.",
+      spell: 'Skep die AoE van een spreuksjabloon vir die gekose token; ekstra parameters word daarna bygevoeg.',
       set: 'Wys die instellings, of verander een (net die SL).',
       help: "Herbou hierdie hulpdokument en fluister 'n skakel daarna.",
       trigger:
@@ -243,7 +244,7 @@ const TRANSLATION = {
             'line, square, circle, PFcircle, wall, cone[, hoek], PFcone, 5econe; voeg ", float" by vierkante en sirkels om hulle los te maak',
           def: 'line',
         },
-        radius: { values: 'getal met eenhede (30ft, 6u), kaal getal = pieksels, of veranderlik', def: 'veranderlik' },
+        radius: { values: 'getal met eenhede (30ft, 6u), kaal getal = pieksels, of variable', def: 'variable' },
         width: { values: 'muurdikte (net wall)', def: '1 blokkie' },
         origin: { values: 'center, nearest, of "nearest, face"', def: 'center' },
         offset: { values: 'x, y-verskuiwing van die oorsprong vanaf die towenaar, in roosterblokkies', def: '0, 0' },
@@ -291,7 +292,7 @@ const TRANSLATION = {
         },
         conditions: { values: "merker(s) by 'n gedruipte / geslaagde reddingsgooi (@# voeg 'n getal by)", def: 'geen' },
         zeroHP: { values: 'merker wanneer die laaste balk 0 bereik / verwyder die token by 0', def: 'geen / false' },
-        casterCondition: { values: 'merker op die towenaar, of "marker, onFail"', def: 'geen' },
+        casterCondition: { values: 'merker op die towenaar, of "merker, onFail"', def: 'geen' },
         cardText: { values: 'kaarttitel, subtitels en beskrywing (%br% = reëlbreuk)', def: 'SmartAoE' },
         hideNames: { values: 'wys teikens as Teiken_1, Teiken_2…', def: 'false' },
         whisper: { values: 'fluister die hele kaart / net die resultate', def: 'false' },
@@ -335,7 +336,7 @@ const TRANSLATION = {
         ],
         [
           "Pathfinder 2e, Starfinder 2e: uitbarstings begin by 'n roosterhoek en word soos beweging gemeet; 'n wese word getref as enige blokkie van sy ruimte in die area is",
-          "`PFcircle` met `--forceIntersection|1` vir uitbarstings, `PFcone` vir keëls, `line` vir lyne; hou `--minTokArea` op `0.01`. Uitstralings (vanaf die kante van 'n wese se ruimte) word nie presies gemodelleer nie: 'n `PFcircle` vanaf die middel van 'n Medium wese is die naaste",
+          "`PFcircle` met `--forceIntersection|1` vir uitbarstings, `PFcone` vir keëls, `line` vir lyne; hou `--minTokArea` op `0.01`. Uitstralings (vanaf die kante van 'n wese se ruimte) word nie presies gemodelleer nie: 'n `PFcircle` vanaf die middel van 'n mediumgrootte (Medium) wese is die naaste",
         ],
         ['Sjablone waar enige wese wat die sjabloon raak, geraak word', 'Die verstekwaardes (`0.01` / `0.01`)'],
         [
@@ -344,9 +345,9 @@ const TRANSLATION = {
         ],
       ],
       ruling:
-        '**Die getekende blokkies is die beslissing.** SmartAoE werk uit hoeveel van elke blokkie die vorm bedek en teken net die blokkies wat tel, dus is daar geen sjabloonrand om met die oog te beoordeel nie, watter reël jy ook al gebruik.',
-      size: "**Wese se grootte.** Treffers word deur blokkies bepaal, nie deur hoeveel van 'n wese die area bedek nie. 'n Token word getref wanneer minstens `--minTokArea` daarvan in getelde blokkies lê. Met die verstekwaarde `0.01` word 'n Tiny wese in 'n getelde blokkie getref, hoe klein sy token ook al is, en 'n token wat oor blokkies strek, word getref as enige deel daarvan in 'n getelde blokkie is. Verhoog `--minTokArea` (bv. `0.5`) net as julle tafel wil hê dat die meeste van 'n wese se ruimte binne moet wees.",
-      note: "SmartAoE het 'n bladsy met 'n rooster nodig. Dit is riglyne: kyk in jou reëlboek, want tafels het dikwels huisreëls vir areas van effek.",
+        '**Die getekende blokkies beslis.** SmartAoE werk uit hoeveel van elke blokkie die vorm bedek en teken net die blokkies wat tel, dus is daar geen sjabloonrand om met die oog te beoordeel nie, watter reël jy ook al gebruik.',
+      size: "**Wese se grootte.** Treffers word deur blokkies bepaal, nie deur hoeveel van 'n wese die area bedek nie. 'n Token word getref wanneer minstens `--minTokArea` daarvan in getelde blokkies lê. Met die verstekwaarde `0.01` word 'n piepklein (Tiny) wese in 'n getelde blokkie getref, hoe klein sy token ook al is, en 'n token wat oor blokkies strek, word getref as enige deel daarvan in 'n getelde blokkie is. Verhoog `--minTokArea` (bv. `0.5`) net as julle groep wil hê dat die meeste van 'n wese se ruimte binne moet wees.",
+      note: "SmartAoE het 'n bladsy met 'n rooster nodig. Dit is riglyne: kyk in jou reëlboek, want groepe het dikwels huisreëls vir effekgebiede.",
     },
     integration: {
       heading: 'Ander Mods',
@@ -357,7 +358,7 @@ const TRANSLATION = {
       rows: [
         [
           'Lae in Jumpgate',
-          "In Jumpgate kan die AoE-blokkies tokens bedek ('n Roll20-probleem). Voeg `--aoeLayer|map` by, of herlaai die blaaier. As jy op die beheertoken klik, kan dit eerder 'n blokkie kies; Trigger werk steeds.",
+          "In Jumpgate kan die AoE-blokkies tokens bedek ('n Roll20-probleem). Voeg `--aoeLayer|map` by, of herlaai die blaaier. As jy op die beheertoken klik, kan dit eerder 'n blokkie kies; aktivering werk steeds.",
         ],
         [
           'Vasgehegte vierkante en sirkels',

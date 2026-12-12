@@ -12,7 +12,7 @@ const TRANSLATION = {
   },
   ready: {
     body: '**SmartAoE {version}** està a punt.',
-    hint: 'Per veure una targeta breu de preparat cada vegada que s’iniciï el sandbox de l’API, activa "{setting}" a la Configuració.',
+    hint: 'Per veure una targeta breu d’inici cada vegada que s’iniciï el sandbox de l’API, activa "{setting}" a la Configuració.',
   },
   buttons: {
     menu: 'Menú',
@@ -22,7 +22,7 @@ const TRANSLATION = {
     spells: 'Plantilles d’encanteri',
     generator: 'Menú de formes',
     macro: 'Crea la macro',
-    clearCache: 'Esborra els vincles d’AoE',
+    clearCache: 'Oblida els vincles d’AoE',
     allBooks: 'Tots els llibres',
     rules2014: 'Llista 2014',
     rules2024: 'Llista 2024',
@@ -37,7 +37,7 @@ const TRANSLATION = {
     clearConfirm: 'Escriu YES per oblidar tots els vincles d’AoE',
   },
   shapesMenu: {
-    body: 'Primer selecciona el testimoni del llançador i després tria una forma i una mida.',
+    body: 'Primer selecciona el token del llançador i després tria una forma i una mida.',
     atRange: 'A distància',
     fromCaster: 'Des del llançador',
     square: 'Quadrat / cub',
@@ -48,6 +48,7 @@ const TRANSLATION = {
     cone5e: 'Con 5e',
     conePF: 'Con PF',
     variable: 'Variable',
+    size: '{size} ft',
   },
   settings: {
     language: {
@@ -63,7 +64,7 @@ const TRANSLATION = {
       },
     },
     showReadyMessage: {
-      label: 'Mostra el missatge de preparat en carregar',
+      label: 'Mostra el missatge d’inici en carregar',
       desc: 'Xiuxiueja al màster una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s’iniciï el sandbox de l’API.',
     },
   },
@@ -108,8 +109,8 @@ const TRANSLATION = {
       'SmartAoE ha creat la macro de col·lecció {name}. Potser en voldràs retallar les opcions perquè s’adeqüin al teu sistema de joc.',
     macroFailed: 'SmartAoE no ha pogut crear la macro de col·lecció {name}.',
     damageApplied: 'S’han aplicat {amount} punts de dany a {name}',
-    healed: 'S’ha curat {name} en {amount}',
-    healedMax: 'S’ha curat {name} en {amount} (al màxim)',
+    healed: 'S’han curat {amount} punts a {name}',
+    healedMax: 'S’han curat {amount} punts a {name} (al màxim)',
     resourceSpentUp: '{alias}: {cost} gastat(s). Ara {value} de {limit} gastats.',
     resourceSpentDown: '{alias} reduït en {cost}. Valor actual = {value}',
     coneWidth: 'No s’ha pogut calcular l’amplada del con, així que es fa servir un con de 90°.',
@@ -154,7 +155,7 @@ const TRANSLATION = {
     rollsFailed: 'Alguna cosa ha anat malament en processar les tirades. Roll20 ha dit: {message}',
     jukebox: 'No hi ha cap pista de la jukebox anomenada {name} en aquesta partida.',
     offsetNotNumber: 'El --offset no és un nombre. Escriu-lo com --offset|x,y en caselles.',
-    offsetRange: 'El --offset és massa lluny. Escriu-lo com --offset|x,y en caselles (50 com a màxim).',
+    offsetRange: 'El --offset és massa gran. Escriu-lo com --offset|x,y en caselles (50 com a màxim).',
     resourceCost: 'El cost de --resource no és un nombre ({value}).',
     turnValue: 'El valor de --turnorder no és un nombre, així que es fa servir 0.',
     turnFormula: 'La fórmula de --turnorder no és un nombre, així que es deixa de banda.',
@@ -167,7 +168,7 @@ const TRANSLATION = {
   },
   card: {
     target: 'Objectiu',
-    roll: 'Tirada',
+    roll: 'Tir.',
     passFail: 'E/F?',
     damage: 'Dany',
     dmg: 'Dany:',
@@ -180,14 +181,14 @@ const TRANSLATION = {
     subtitle: 'Ajuda i referència',
     overview: {
       heading: 'Visió general',
-      body: 'SmartAoE dibuixa àrees d’efecte en mapes amb quadrícula i decideix de manera coherent quines caselles i criatures hi queden dins. Pot tirar salvacions, aplicar dany (amb resistències, vulnerabilitats i immunitats), afegir marcadors d’estat i publicar una targeta de resultats. Aquest handout és només per al màster i es refà cada vegada que el Mod es carrega.',
+      body: 'SmartAoE dibuixa àrees d’efecte en mapes amb quadrícula i decideix de manera coherent quines caselles i criatures hi queden dins. Pot fer les tirades de salvació, aplicar dany (amb resistències, vulnerabilitats i immunitats), afegir marcadors d’estat i publicar una targeta de resultats. Aquest handout és només per al màster i es refà cada vegada que el Mod es carrega.',
     },
     quickStart: {
       heading: 'Inici ràpid',
       steps: [
         'Selecciona el token del llançador i executa `!smartaoe menu`, després tria una plantilla d’encanteri (o executa una macro `!smartaoe` teva; la macro `AoEGenerator` xiuxiueja un menú de formes simples).',
         'Mou el token de control (el punt de mira) per apuntar; els cons i les línies van del llançador cap a ell.',
-        'Selecciona el token de control i executa `!smarttrigger` (acció de token Trigger-ALL). Es tiren les salvacions i es publica una targeta de resultats.',
+        'Selecciona el token de control i executa `!smarttrigger` (acció de token Trigger-ALL). Es fan les tirades de salvació i es publica una targeta de resultats.',
         'Amb `--autoApply|true` el dany i els marcadors s’apliquen de seguida; si no, fes servir els botons de la targeta.',
         'Esborra el token de control (o fes servir `--instant|true`) per treure l’AoE.',
       ],
@@ -219,14 +220,14 @@ const TRANSLATION = {
       set: 'Mostra la configuració, o en canvia una opció (només el màster).',
       help: 'Refà aquest handout d’ajuda i xiuxiueja’n un enllaç.',
       trigger:
-        'Activa l’AoE del token de control seleccionat (o la d’aquell l’id del qual s’indica) sobre tot el que hi hagi a dins. També funciona seleccionar una de les caselles de l’AoE.',
+        'Activa l’AoE del token de control seleccionat (o la del token amb l’id indicat) sobre tot el que hi hagi a dins. També funciona seleccionar una de les caselles de l’AoE.',
       query:
         'Activa només les AoE que se superposen a la casella d’un token, p. ex. `!smartquery @{target|Choose a Target|token_id}` per a efectes d’inici/final de torn.',
       rotate: 'Mou l’origen d’un con a la cantonada o cara següent del llançador.',
       remove: 'Treu totes les AoE i els tokens de control vinculats al token seleccionat.',
       clearCache:
         'Oblida tots els vincles d’AoE desats a la partida (els tokens i els dibuixos es queden). Fes-ho servir només si els vincles estan malmesos.',
-      apply: 'Ho fan servir els botons d’aplicar de la targeta de xat. Normalment no s’escriu a mà.',
+      apply: 'La fan servir els botons Aplica de la targeta de xat. Normalment no s’escriu a mà.',
     },
     params: {
       heading: 'Paràmetres de !smartaoe',
@@ -308,7 +309,7 @@ const TRANSLATION = {
         rules: { values: 'operació per a resistència / vulnerabilitat (la immunitat és *0)', def: '*0.5 / *2' },
         resource: {
           values:
-            'nomAtribut, cost, àlies, límit: un recurs (p. ex. un espai de conjur) que gasta el llançador. Compta enrere fins a 0 o, amb un límit (un nombre, max o un atribut), compta endavant fins a ell. Els espais de conjur de la fitxa 2024 (lvlN_slots_expended) compten fins a lvlN_slots_total sense límit',
+            'nomAtribut, cost, àlies, límit: un recurs (p. ex. un espai d’encanteri) que gasta el llançador. Baixa fins a 0 o, amb un límit (un nombre, max o un atribut), puja fins a aquest límit. Els espais d’encanteri de la fitxa 2024 (lvlN_slots_expended) pugen fins a lvlN_slots_total sense límit',
           def: 'cost 1',
         },
         conditions: { values: 'marcador(s) en una salvació fallada / superada (@# afegeix un nombre)', def: 'cap' },
@@ -329,7 +330,7 @@ const TRANSLATION = {
       heading: 'Exemples',
       cube: 'Cub de 20 ft que flota lliurement',
       cone: 'Con 5e que gira al voltant del llançador',
-      fireball: 'Bola de foc: salvació de DES, meitat de dany, marcador de 0 PV',
+      fireball: 'Fireball: salvació de DES, meitat de dany, marcador de 0 PV',
       healing: 'Curació sense salvació',
     },
     grid: {
@@ -344,11 +345,11 @@ const TRANSLATION = {
           '`--minGridArea|0.5`; cons amb `--aoeType|5econe`',
         ],
         [
-          'D&D 5e 2014, DMG: la regla de mitja casella es dona per a àrees circulars (esferes, cilindres)',
+          'D&D 5e 2014, Dungeon Master’s Guide: la regla de mitja casella s’aplica a les àrees circulars (esferes, cilindres)',
           '`--minGridArea|0.5` en cercles; els valors per defecte en les altres formes',
         ],
         [
-          'D&D 5e 2014, mètode de plantilla del Xanathar’s: una casella compta si qualsevol part queda sota la plantilla',
+          'D&D 5e 2014, mètode de plantilla de Xanathar’s Guide to Everything: una casella compta si qualsevol part queda sota la plantilla',
           'Els valors per defecte (`0.01` / `0.01`); cons amb `5econe`',
         ],
         [
@@ -370,8 +371,8 @@ const TRANSLATION = {
       ],
       ruling:
         '**Les caselles dibuixades són les que manen.** SmartAoE calcula quina part de cada casella cobreix la forma i només dibuixa les caselles que compten, així que no cal jutjar a ull la vora de cap plantilla, sigui quina sigui la regla que facis servir.',
-      size: '**Mida de la criatura.** Els impactes es decideixen per caselles, no per quina part de la criatura cobreix l’àrea. Un token queda afectat quan almenys `--minTokArea` d’ell és en caselles comptades. Amb el valor per defecte `0.01`, una criatura Diminuta en una casella comptada queda afectada per petit que sigui el token, i un token que queda entre caselles queda afectat si qualsevol part és en una casella comptada. Puja `--minTokArea` (p. ex. `0.5`) només si la teva taula vol que la major part de l’espai de la criatura sigui a dins.',
-      note: 'SmartAoE necessita una pàgina amb quadrícula. Això són orientacions: consulta el teu llibre de regles, ja que les taules sovint tenen regles de la casa per a les àrees d’efecte.',
+      size: '**Mida de la criatura.** Són les caselles les que decideixen qui queda afectat, no la part de la criatura que cobreix l’àrea. Un token queda afectat quan almenys una fracció `--minTokArea` de la seva superfície és en caselles comptades. Amb el valor per defecte `0.01`, una criatura Diminuta en una casella comptada queda afectada per petit que sigui el token, i un token que ocupa més d’una casella queda afectat si qualsevol part seva és en una casella comptada. Puja `--minTokArea` (p. ex. `0.5`) només si la teva taula vol que la major part de l’espai de la criatura sigui a dins.',
+      note: 'SmartAoE necessita una pàgina amb quadrícula. Només són orientacions: consulta el teu llibre de regles, ja que les taules sovint tenen regles de la casa per a les àrees d’efecte.',
     },
     integration: {
       heading: 'Altres Mods',
@@ -382,7 +383,7 @@ const TRANSLATION = {
       rows: [
         [
           'Capes a Jumpgate',
-          'A Jumpgate les caselles de l’AoE poden tapar els tokens (un problema de Roll20). Afegeix `--aoeLayer|map`, o actualitza el navegador. En fer clic al token de control potser se selecciona una casella; Trigger continua funcionant.',
+          'A Jumpgate les caselles de l’AoE poden tapar els tokens (un problema de Roll20). Afegeix `--aoeLayer|map`, o actualitza el navegador. En fer clic al token de control pot ser que se seleccioni una casella; l’activació continua funcionant.',
         ],
         [
           'Quadrats i cercles units',
@@ -390,7 +391,7 @@ const TRANSLATION = {
         ],
         [
           'Llargada de les línies',
-          'Les línies fan servir la distància real, així que les diagonals són més curtes que amb el recompte de quadrícula de 5e. Deixa de banda `--radius` i col·loca el token a mà per a un recompte exacte.',
+          'Les línies fan servir la distància real, així que les diagonals són més curtes que si comptes caselles com a 5e. Deixa de banda `--radius` i col·loca el token a mà per a un recompte exacte.',
         ],
         [
           'Crides des d’altres Mods',
@@ -402,7 +403,7 @@ const TRANSLATION = {
         ],
         [
           'Fitxes 2024 (Beacon)',
-          'Fes servir el Mod Script Sandbox v1.5. Les salvacions, els atributs de tipus de dany, `--ignore` i `--resource` llegeixen la fitxa 2024; els espais de conjur (`lvlN_slots_expended`) compten fins a `lvlN_slots_total`. La Resistència a la màgia surt d’una aptitud amb aquest nom.',
+          'Fes servir el Mod Script Sandbox v1.5. Les salvacions, els atributs de tipus de dany, `--ignore` i `--resource` llegeixen la fitxa 2024; els espais d’encanteri (`lvlN_slots_expended`) pugen fins a `lvlN_slots_total`. La Resistència a la màgia surt d’una aptitud amb aquest nom.',
         ],
         [
           'Vincles obsolets',

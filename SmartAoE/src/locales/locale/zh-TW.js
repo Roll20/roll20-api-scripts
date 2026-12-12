@@ -34,20 +34,21 @@ const TRANSLATION = {
   menu: {
     body: '請先選取施法者的棋子，再選擇要繪製的內容。',
     tools: '工具',
-    clearConfirm: '輸入 YES 以忘記所有 AoE 連結',
+    clearConfirm: '輸入 YES 以清除所有 AoE 連結',
   },
   shapesMenu: {
-    body: '請先選取施法者的標記，再選擇形狀與大小。',
-    atRange: '於射程內',
-    fromCaster: '從施法者',
+    body: '請先選取施法者的棋子，再選擇形狀與大小。',
+    atRange: '在射程內施放',
+    fromCaster: '從施法者發出',
     square: '正方形 / 立方體',
     circle: '圓形 / 球體',
     pfCircle: 'PF 圓形 / 球體',
     line: '直線',
-    cone: '錐形（詢問角度）',
+    cone: '錐形（輸入角度）',
     cone5e: '5e 錐形',
     conePF: 'PF 錐形',
-    variable: '自訂',
+    variable: '可變',
+    size: '{size} 呎',
   },
   settings: {
     language: {
@@ -56,7 +57,7 @@ const TRANSLATION = {
     },
     spellRules: {
       label: '法術規則',
-      desc: '法術模板依循哪一版 Player’s Handbook：法術清單、有變動的尺寸，以及格子規則（2024：一格至少有一半被覆蓋就算入；2014：此規則只用於圓形區域）。',
+      desc: '法術模板依循哪一版《玩家手冊》：法術清單、有變動的尺寸，以及格子規則（2024：一格至少有一半被覆蓋就算入；2014：此規則只用於圓形區域）。',
       options: {
         2014: '2014 規則',
         2024: '2024 規則',
@@ -64,15 +65,15 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: '載入時顯示就緒訊息',
-      desc: '每次 API 沙盒啟動時，悄悄傳給 GM 一張附有選單、說明與設定按鈕的簡短卡片。',
+      desc: '每次 API 沙盒啟動時，以密語傳給 GM 一張附有選單、說明與設定按鈕的簡短卡片。',
     },
   },
   spells: {
     intro: '選取施法者的棋子，然後點選法術。標有 ⟳ 的法術會持續：請用 Trigger-Target 對生物觸發。',
     listFor: '顯示：{list}。',
     lists: {
-      2014: '2014 Player’s Handbook 與 Tasha’s',
-      2024: '2024 Player’s Handbook 與 Tasha’s',
+      2014: '2014 年版《玩家手冊》與 Tasha’s',
+      2024: '2024 年版《玩家手冊》與 Tasha’s',
       all: '所有書籍',
     },
     extra: '在名稱後加上 --parameters 即可加入豁免、傷害與標記，例如：{example}',
@@ -98,7 +99,7 @@ const TRANSLATION = {
     helpMissing: '無法建立說明講義，請查看 API 主控台。',
     cacheCleared: 'SmartAoE 快取已清除，所有 AoE 的連結都已解除。仍在地圖上的 AoE 必須手動刪除。',
     characterMade: 'SmartAoE 已建立角色 {name}（含預設棋子與能力），作為控制棋子使用。',
-    macroMade: 'SmartAoE 已建立集合巨集 {name}。你可能想刪減選項，以配合你的遊戲系統。',
+    macroMade: 'SmartAoE 已建立集合巨集 {name}。你可以視遊戲系統刪減其中的選項。',
     macroFailed: 'SmartAoE 無法建立集合巨集 {name}。',
     damageApplied: '對 {name} 造成 {amount} 點傷害',
     healed: '為 {name} 治療 {amount} 點',
@@ -116,7 +117,7 @@ const TRANSLATION = {
     badSettingHint: '請開啟設定，從清單中選擇一個值。',
     selectToken: '請選取一個棋子或提供棋子 ID 以繼續。',
     selectCaster: '請選取施法者的棋子，或用 --selectedID 提供其 ID。',
-    selectTokenToPing: '請選取一個棋子或提供其棋子 ID 以標示它。',
+    selectTokenToPing: '請選取一個棋子或提供其棋子 ID，以對它發出提示（ping）。',
     selectTokenToRotate: '請選取一個棋子以繼續。',
     selectControlToken: '請選取要觸發的 AoE 控制棋子（或其施法者），或提供其棋子 ID。',
     notAnAoE: '該棋子不屬於任何 SmartAoE。請選取 AoE 控制棋子（或其施法者）。',
@@ -167,14 +168,14 @@ const TRANSLATION = {
     subtitle: '說明與參考',
     overview: {
       heading: '概覽',
-      body: 'SmartAoE 會在有格子的地圖上繪製效果範圍，並一致地判定哪些格子和生物在範圍內。它能擲豁免檢定、套用傷害（含抗性、易傷與免疫）、加上狀態標記，並發布結果卡片。此講義僅限 GM，每次 Mod 載入時都會重建。',
+      body: 'SmartAoE 會在有格子的地圖上繪製效果範圍，並以一致的方式判定哪些格子和生物在範圍內。它能擲豁免檢定、套用傷害（含抗性、易傷與免疫）、加上狀態標記，並張貼結果卡片。此講義僅限 GM，每次 Mod 載入時都會重建。',
     },
     quickStart: {
       heading: '快速入門',
       steps: [
-        '選取施法者的棋子並執行 `!smartaoe menu`，然後挑選法術模板（或執行你自己的 `!smartaoe` 巨集；`AoEGenerator` 巨集會悄悄傳出基本形狀的選單）。',
+        '選取施法者的棋子並執行 `!smartaoe menu`，然後挑選法術模板（或執行你自己的 `!smartaoe` 巨集；`AoEGenerator` 巨集會以密語傳出基本形狀的選單）。',
         '移動控制棋子（準星）來瞄準；錐形和直線會從施法者朝它延伸。',
-        '選取控制棋子並執行 `!smarttrigger`（棋子動作 Trigger-ALL）。系統會擲豁免並發布結果卡片。',
+        '選取控制棋子並執行 `!smarttrigger`（棋子動作 Trigger-ALL）。系統會擲豁免檢定並張貼結果卡片。',
         '使用 `--autoApply|true` 時，傷害與標記會立即套用；否則請使用卡片上的按鈕。',
         '刪除控制棋子（或使用 `--instant|true`）即可移除 AoE。',
       ],
@@ -182,7 +183,7 @@ const TRANSLATION = {
     spells: {
       heading: '法術模板',
       intro:
-        '來自 2014 與 2024 版 Player’s Handbook 及 Tasha’s Cauldron of Everything 的常見範圍法術與攻擊的現成形狀。只提供名稱、形狀與大小：請以額外參數加入你的遊戲需要的豁免、傷害與標記。法術規則設定決定清單與格子規則。',
+        '收錄 2014 與 2024 年版《玩家手冊》及 Tasha’s Cauldron of Everything 中常見範圍法術與攻擊的現成形狀。只提供名稱、形狀與大小：請以額外參數加入你的遊戲需要的豁免、傷害與標記。法術規則設定決定清單與格子規則。',
       usage: [
         '選單：`!smartaoe spells`（加上 `2014`、`2024`、`tce` 或 `all` 可切換清單），或由 `!smartaoe spells macro` 建立的 AoESpells 巨集。',
         '單一法術：`!smartaoe spell fireball`，後面接你自己的參數，例如 `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`。',
@@ -199,11 +200,11 @@ const TRANSLATION = {
       colCommand: '指令',
       colDesc: '說明',
       create: '為選取的棋子（或 --selectedID）建立 AoE。請見下方的參數。',
-      menu: '悄悄傳出選單：法術模板、形狀、設定與說明。',
-      spells: '悄悄傳出法術模板選單；加上 2014、2024、tce 或 all 可切換清單，加上 macro 可建立 AoESpells 巨集。',
+      menu: '以密語傳出選單：法術模板、形狀、設定與說明。',
+      spells: '以密語傳出法術模板選單；加上 2014、2024、tce 或 all 可切換清單，加上 macro 可建立 AoESpells 巨集。',
       spell: '為選取的棋子建立單一法術模板的 AoE；額外參數加在其後。',
       set: '顯示設定，或變更其中一項（僅限 GM）。',
-      help: '重建此說明講義，並悄悄傳出它的連結。',
+      help: '重建此說明講義，並以密語傳出它的連結。',
       trigger: '對選取的控制棋子的 AoE（或指定 ID 的 AoE）範圍內的所有對象觸發。選取 AoE 的某一格也可以。',
       query:
         '只觸發與某個棋子所在格重疊的 AoE，例如回合開始／結束時的效果可用 `!smartquery @{target|Choose a Target|token_id}`。',
@@ -271,15 +272,15 @@ const TRANSLATION = {
         rules: { values: '抗性／易傷的運算（免疫為 *0）', def: '*0.5 / *2' },
         resource: {
           values:
-            'attrName, cost, alias, limit：施法者消耗的資源（例如法術欄位）。它會遞減到 0，或在有上限（數字、max 或屬性）時遞增到上限。2024 角色卡的法術欄位（lvlN_slots_expended）不需上限即會遞增到 lvlN_slots_total',
+            'attrName, cost, alias, limit：施法者消耗的資源（例如法術位）。它會遞減到 0，或在有上限（數字、max 或屬性）時遞增到上限。2024 角色卡的法術位（lvlN_slots_expended）不需上限即會遞增到 lvlN_slots_total',
           def: '消耗 1',
         },
         conditions: { values: '豁免失敗／成功時的標記（@# 會加上數字）', def: 'none' },
         zeroHP: { values: '最後一條歸 0 時的標記／歸 0 時移除棋子', def: 'none / false' },
         casterCondition: { values: '施法者身上的標記，或 "marker, onFail"', def: 'none' },
         cardText: { values: '卡片標題、副標題與描述（%br% = 換行）', def: 'SmartAoE' },
-        hideNames: { values: '將目標顯示為 目標_1、目標_2…', def: 'false' },
-        whisper: { values: '悄悄傳送整張卡片／僅結果', def: 'false' },
+        hideNames: { values: '將目標顯示為「目標_1」、「目標_2」…', def: 'false' },
+        whisper: { values: '以密語傳送整張卡片／僅結果', def: 'false' },
         chatAvatars: { values: '若關閉了聊天頭像則設為 false', def: 'true' },
         styling: {
           values:
@@ -292,7 +293,7 @@ const TRANSLATION = {
       heading: '範例',
       cube: '可自由浮動的 20 呎立方體',
       cone: '繞施法者轉動的 5e 錐形',
-      fireball: '火球術：敏捷豁免、傷害減半、0 HP 標記',
+      fireball: 'Fireball：敏捷豁免、傷害減半、0 HP 標記',
       healing: '無豁免的治療',
     },
     grid: {
@@ -304,7 +305,7 @@ const TRANSLATION = {
       rows: [
         ['D&D 5e 2024：覆蓋一格至少一半的區域會影響整格', '`--minGridArea|0.5`；錐形用 `--aoeType|5econe`'],
         [
-          'D&D 5e 2014，DMG：半格規則是針對圓形區域（球體、圓柱）提出的',
+          'D&D 5e 2014，《地下城主指南》：半格規則是針對圓形區域（球體、圓柱）提出的',
           '圓形用 `--minGridArea|0.5`；其他形狀用預設值',
         ],
         [
@@ -323,7 +324,7 @@ const TRANSLATION = {
         ['只有中心在區域內的格子才算入', '沒有精確的設定；圓形用 `--minGridArea|0.5` 最接近'],
       ],
       ruling:
-        '**繪出的格子就是判定。** SmartAoE 會計算形狀覆蓋每一格的比例，只繪出算入的格子，所以無論使用哪種規則，都不必用肉眼判斷模板邊緣。',
+        '**繪出的格子就是裁定結果。** SmartAoE 會計算形狀覆蓋每一格的比例，只繪出算入的格子，所以無論使用哪種規則，都不必用肉眼判斷模板邊緣。',
       size: '**生物體型。** 命中由格子決定，而不是由區域覆蓋生物多少來決定。棋子至少有 `--minTokArea` 位於算入的格子中時就會被命中。在預設的 `0.01` 下，位於算入格子中的微型生物無論棋子多小都會被命中，而跨越多格的棋子只要有任何部分在算入的格子中就會被命中。只有在你的團希望生物大部分空間都在範圍內時，才調高 `--minTokArea`（例如 `0.5`）。',
       note: 'SmartAoE 需要有格子的頁面。以上僅供參考：請查閱你的規則書，因為各團常會自訂效果範圍的規則。',
     },
@@ -338,7 +339,7 @@ const TRANSLATION = {
           'Jumpgate 圖層',
           '在 Jumpgate 中，AoE 格子可能蓋住棋子（Roll20 的問題）。請加上 `--aoeLayer|map`，或重新整理瀏覽器。點擊控制棋子時可能會改選到格子；Trigger 仍然有效。',
         ],
-        ['附著的正方形與圓形', '沒有 `float` 的固定半徑正方形與圓形只適用於佔一格的施法者。'],
+        ['固定在施法者身上的正方形與圓形', '沒有 `float` 的固定半徑正方形與圓形只適用於佔一格的施法者。'],
         [
           '直線長度',
           '直線使用實際距離，因此斜向會比 5e 的格子計算短。若要精確計算，請省略 `--radius` 並手動放置棋子。',
@@ -353,7 +354,7 @@ const TRANSLATION = {
         ],
         [
           '2024（Beacon）角色卡',
-          '請使用 Mod Script Sandbox v1.5。豁免、傷害類型屬性、`--ignore` 與 `--resource` 會讀取 2024 角色卡；法術欄位（`lvlN_slots_expended`）會遞增到 `lvlN_slots_total`。魔法抗性取自同名的特性。',
+          '請使用 Mod Script Sandbox v1.5。豁免、傷害類型屬性、`--ignore` 與 `--resource` 會讀取 2024 角色卡；法術位（`lvlN_slots_expended`）會遞增到 `lvlN_slots_total`。魔法抗性取自同名的特性。',
         ],
         ['過時的連結', '如果 AoE 不再與地圖相符（例如複製頁面後），請執行 `!smartclearcache`。'],
       ],

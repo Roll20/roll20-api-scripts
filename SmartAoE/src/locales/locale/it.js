@@ -12,7 +12,7 @@ const TRANSLATION = {
   },
   ready: {
     body: '**SmartAoE {version}** è pronto.',
-    hint: 'Per vedere una breve scheda di avvio ogni volta che parte la sandbox API, attiva «{setting}» nelle Impostazioni.',
+    hint: 'Per vedere un breve riquadro di avvio ogni volta che parte la sandbox API, attiva «{setting}» nelle Impostazioni.',
   },
   buttons: {
     menu: 'Menu',
@@ -22,14 +22,14 @@ const TRANSLATION = {
     spells: 'Modelli di incantesimi',
     generator: 'Menu delle forme',
     macro: 'Crea macro',
-    clearCache: 'Cancella collegamenti AoE',
+    clearCache: 'Dimentica collegamenti AoE',
     allBooks: 'Tutti i manuali',
     rules2014: 'Elenco 2014',
     rules2024: 'Elenco 2024',
   },
   values: {
-    on: 'Attivo',
-    off: 'Disattivo',
+    on: 'Attivato',
+    off: 'Disattivato',
   },
   menu: {
     body: 'Seleziona prima la pedina dell’incantatore, poi scegli cosa disegnare.',
@@ -47,12 +47,13 @@ const TRANSLATION = {
     cone: 'Cono (chiede l’angolo)',
     cone5e: 'Cono 5e',
     conePF: 'Cono PF',
-    variable: 'Variabile',
+    variable: 'Libera',
+    size: '{size} ft',
   },
   settings: {
     language: {
       label: 'Lingua',
-      desc: 'Lingua di menu, messaggi, schede della chat e dispensa di aiuto.',
+      desc: 'Lingua di menu, messaggi, riquadri della chat e dispensa di aiuto.',
     },
     spellRules: {
       label: 'Regole degli incantesimi',
@@ -64,7 +65,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Mostra il messaggio di avvio al caricamento',
-      desc: 'Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox API.',
+      desc: 'Sussurra al GM un breve riquadro con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox API.',
     },
   },
   spells: {
@@ -80,7 +81,7 @@ const TRANSLATION = {
     unknown:
       'Non esiste un modello di incantesimo chiamato «{name}». Apri il menu dei modelli di incantesimi per vedere l’elenco.',
     macroMade:
-      'La macro {macro} è pronta: apre il menu dei modelli di incantesimi. Spunta «Nella barra» sulla macro per mostrarla.',
+      'La macro {macro} è pronta: apre il menu dei modelli di incantesimi. Spunta "In Bar" sulla macro per mostrarla.',
     macroUpdated: 'La macro {macro} è stata aggiornata.',
     shapes: {
       sphere: 'raggio di {size} ft',
@@ -107,9 +108,9 @@ const TRANSLATION = {
       'SmartAoE ha creato la macro di raccolta {name}. Potresti voler ridurre le sue opzioni per adattarle al tuo sistema di gioco.',
     macroFailed: 'SmartAoE non è riuscito a creare la macro di raccolta {name}.',
     damageApplied: 'Applicati {amount} danni a {name}',
-    healed: '{name} curato di {amount}',
-    healedMax: '{name} curato di {amount} (al massimo)',
-    resourceSpentUp: '{alias}: {cost} usato. Ora {value} di {limit} usato.',
+    healed: 'Curati {amount} punti a {name}',
+    healedMax: 'Curati {amount} punti a {name} (al massimo)',
+    resourceSpentUp: '{alias}: usati {cost}. Ora ne sono usati {value} su {limit}.',
     resourceSpentDown: '{alias} ridotto di {cost}. Valore attuale = {value}',
     coneWidth: 'Impossibile calcolare l’ampiezza del cono, quindi si usa un cono di 90°.',
     playerColour: 'Impossibile usare il colore del giocatore per {key}, quindi si usa il colore predefinito.',
@@ -128,7 +129,7 @@ const TRANSLATION = {
     selectControlToken:
       'Seleziona una pedina di controllo AoE (o il suo incantatore) da attivare, oppure indica il suo id.',
     notAnAoE:
-      'Quella pedina non fa parte di una SmartAoE. Seleziona una pedina di controllo AoE (o il suo incantatore).',
+      'Quella pedina non fa parte di nessuna area SmartAoE. Seleziona una pedina di controllo AoE (o il suo incantatore).',
     noToken: 'Non c’è nessuna pedina con l’id {id}.',
     noTokenMaybeDeleted: 'Non c’è nessuna pedina con l’id {id}. Forse è stata eliminata, oppure l’id è sbagliato.',
     apiNeedsIds: 'Quando SmartAoE viene chiamato da un’altra Mod, questa deve passare sia --selectedID sia --playerID.',
@@ -153,7 +154,7 @@ const TRANSLATION = {
     rollsFailed: 'Qualcosa è andato storto durante l’elaborazione dei tiri. Roll20 ha risposto: {message}',
     jukebox: 'In questa partita non c’è nessuna traccia del jukebox chiamata {name}.',
     offsetNotNumber: 'Il --offset non è un numero. Scrivilo come --offset|x,y in quadretti.',
-    offsetRange: 'Il --offset è troppo lontano. Scrivilo come --offset|x,y in quadretti (al massimo 50).',
+    offsetRange: 'Il --offset è troppo grande. Scrivilo come --offset|x,y in quadretti (al massimo 50).',
     resourceCost: 'Il costo di --resource non è un numero ({value}).',
     turnValue: 'Il valore di --turnorder non è un numero, quindi si usa 0.',
     turnFormula: 'La formula di --turnorder non è un numero, quindi viene omessa.',
@@ -179,22 +180,22 @@ const TRANSLATION = {
     subtitle: 'Aiuto e riferimento',
     overview: {
       heading: 'Panoramica',
-      body: 'SmartAoE disegna aree di effetto sulle mappe con griglia e decide in modo coerente quali quadretti e quali creature sono dentro. Può tirare i tiri salvezza, applicare i danni (con resistenze, vulnerabilità e immunità), aggiungere segnalini di condizione e pubblicare una scheda dei risultati. Questa dispensa è riservata al GM e viene ricreata ogni volta che la Mod si carica.',
+      body: 'SmartAoE disegna aree di effetto sulle mappe con griglia e decide in modo coerente quali quadretti e quali creature sono dentro. Può effettuare i tiri salvezza, applicare i danni (con resistenze, vulnerabilità e immunità), aggiungere segnalini di condizione e pubblicare un riquadro dei risultati. Questa dispensa è riservata al GM e viene ricreata ogni volta che la Mod si carica.',
     },
     quickStart: {
       heading: 'Guida rapida',
       steps: [
         'Seleziona la pedina dell’incantatore ed esegui `!smartaoe menu`, poi scegli un modello di incantesimo (oppure esegui una tua macro `!smartaoe`; la macro `AoEGenerator` sussurra un menu di forme semplici).',
         'Sposta la pedina di controllo (il mirino) per mirare; coni e linee partono dall’incantatore verso di essa.',
-        'Seleziona la pedina di controllo ed esegui `!smarttrigger` (azione della pedina Trigger-ALL). Vengono tirati i tiri salvezza e pubblicata una scheda dei risultati.',
-        'Con `--autoApply|true` danni e segnalini vengono applicati subito; altrimenti usa i pulsanti sulla scheda.',
+        'Seleziona la pedina di controllo ed esegui `!smarttrigger` (azione della pedina Trigger-ALL). Vengono effettuati i tiri salvezza e pubblicato un riquadro dei risultati.',
+        'Con `--autoApply|true` danni e segnalini vengono applicati subito; altrimenti usa i pulsanti nel riquadro.',
         'Elimina la pedina di controllo (o usa `--instant|true`) per rimuovere l’area di effetto.',
       ],
     },
     spells: {
       heading: 'Modelli di incantesimi',
       intro:
-        'Forme già pronte per gli incantesimi e gli attacchi ad area più comuni del Manuale del Giocatore 2014 e 2024 e di Tasha’s Cauldron of Everything. Sono indicati solo nome, forma e dimensione: aggiungi il tiro salvezza, i danni e i segnalini che servono alla tua partita come parametri extra. L’impostazione Regole degli incantesimi sceglie l’elenco e la regola della griglia.',
+        'Forme già pronte per gli incantesimi e gli attacchi ad area più comuni del Manuale del Giocatore 2014 e 2024 e del Calderone Omnicomprensivo di Tasha. Sono indicati solo nome, forma e dimensione: aggiungi il tiro salvezza, i danni e i segnalini che servono alla tua partita come parametri extra. L’impostazione Regole degli incantesimi sceglie l’elenco e la regola della griglia.',
       usage: [
         'Menu: `!smartaoe spells` (aggiungi `2014`, `2024`, `tce` o `all` per un altro elenco), oppure la macro AoESpells creata da `!smartaoe spells macro`.',
         'Un incantesimo: `!smartaoe spell fireball`, seguito dai tuoi parametri, per esempio `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
@@ -225,7 +226,7 @@ const TRANSLATION = {
       remove: 'Rimuove tutte le aree e le pedine di controllo collegate alla pedina selezionata.',
       clearCache:
         'Dimentica tutti i collegamenti delle aree salvati nella partita (pedine e disegni restano). Usalo solo se i collegamenti sono danneggiati.',
-      apply: 'Usato dai pulsanti di applicazione della scheda della chat. Di norma non si scrive a mano.',
+      apply: 'Usato dai pulsanti Applica del riquadro della chat. Di norma non si scrive a mano.',
     },
     params: {
       heading: 'Parametri di !smartaoe',
@@ -237,7 +238,7 @@ const TRANSLATION = {
         shape: 'Forma e posizionamento',
         control: 'Pedina di controllo e aspetto',
         saves: 'Tiri salvezza, danni e segnalini',
-        card: 'Scheda della chat',
+        card: 'Riquadro della chat',
       },
       rows: {
         aoeType: {
@@ -306,7 +307,7 @@ const TRANSLATION = {
         rules: { values: 'operazione per resistenza / vulnerabilità (l’immunità è *0)', def: '*0.5 / *2' },
         resource: {
           values:
-            'nomeAttributo, costo, alias, limite: una risorsa (ad es. uno slot incantesimo) che l’incantatore spende. Scende fino a 0, oppure con un limite (un numero, max o un attributo) sale fino a esso. Gli slot incantesimo della scheda 2024 (lvlN_slots_expended) salgono fino a lvlN_slots_total senza limite',
+            'nomeAttributo, costo, alias, limite: una risorsa (ad es. uno slot incantesimo) che l’incantatore spende. Scende fino a 0 oppure, con un limite (un numero, max o un attributo), sale fino a quel limite. Gli slot incantesimo della scheda 2024 (lvlN_slots_expended) salgono fino a lvlN_slots_total senza limite',
           def: 'costo 1',
         },
         conditions: {
@@ -318,9 +319,9 @@ const TRANSLATION = {
           def: 'nessuno / false',
         },
         casterCondition: { values: 'segnalino sull’incantatore, oppure "segnalino, onFail"', def: 'nessuno' },
-        cardText: { values: 'titolo, sottotitoli e descrizione della scheda (%br% = a capo)', def: 'SmartAoE' },
+        cardText: { values: 'titolo, sottotitoli e descrizione del riquadro (%br% = a capo)', def: 'SmartAoE' },
         hideNames: { values: 'mostra i bersagli come Target_1, Target_2…', def: 'false' },
-        whisper: { values: 'sussurra l’intera scheda / solo i risultati', def: 'false' },
+        whisper: { values: 'sussurra l’intero riquadro / solo i risultati', def: 'false' },
         chatAvatars: { values: 'false se gli avatar della chat sono disattivati', def: 'true' },
         styling: {
           values:
@@ -333,7 +334,7 @@ const TRANSLATION = {
       heading: 'Esempi',
       cube: 'Cubo di 20 ft che fluttua liberamente',
       cone: 'Cono 5e che ruota attorno all’incantatore',
-      fireball: 'Palla di fuoco: tiro salvezza su DES, metà danni, segnalino a 0 PF',
+      fireball: 'Fireball: tiro salvezza su DES, metà danni, segnalino a 0 PF',
       healing: 'Cura senza tiro salvezza',
     },
     grid: {
@@ -348,11 +349,11 @@ const TRANSLATION = {
           '`--minGridArea|0.5`; coni con `--aoeType|5econe`',
         ],
         [
-          'D&D 5e 2014, Guida del Dungeon Master: la regola del mezzo quadretto è data per le aree circolari (sfere, cilindri)',
+          'D&D 5e 2014, Guida del Dungeon Master: la regola del mezzo quadretto vale per le aree circolari (sfere, cilindri)',
           '`--minGridArea|0.5` sui cerchi; i valori predefiniti sulle altre forme',
         ],
         [
-          'D&D 5e 2014, metodo delle sagome della guida di Xanathar: un quadretto conta se una qualsiasi sua parte è sotto la sagoma',
+          'D&D 5e 2014, metodo delle sagome della Guida Omnicomprensiva di Xanathar: un quadretto conta se una qualsiasi sua parte è sotto la sagoma',
           'I valori predefiniti (`0.01` / `0.01`); coni con `5econe`',
         ],
         [
@@ -371,7 +372,7 @@ const TRANSLATION = {
       ],
       ruling:
         '**Decidono i quadretti disegnati.** SmartAoE calcola quanta parte di ogni quadretto la forma copre e disegna solo i quadretti che contano, quindi non c’è un bordo della sagoma da giudicare a occhio, qualunque regola tu usi.',
-      size: '**Taglia delle creature.** I colpi si decidono per quadretti, non da quanta parte di una creatura copre l’area. Una pedina è colpita quando almeno `--minTokArea` di essa sta in quadretti contati. Con il valore predefinito `0.01`, una creatura Minuscola in un quadretto contato è colpita per quanto piccola sia la sua pedina, e una pedina a cavallo di più quadretti è colpita se una sua parte qualsiasi è in un quadretto contato. Alza `--minTokArea` (ad es. `0.5`) solo se il tuo tavolo vuole che gran parte dello spazio di una creatura sia dentro.',
+      size: '**Taglia delle creature.** A decidere chi è colpito sono i quadretti, non quanta parte della creatura copre l’area. Una pedina è colpita quando almeno una frazione `--minTokArea` della sua superficie sta in quadretti contati. Con il valore predefinito `0.01`, una creatura Minuscola in un quadretto contato è colpita per quanto piccola sia la sua pedina, e una pedina a cavallo di più quadretti è colpita se una sua parte qualsiasi è in un quadretto contato. Alza `--minTokArea` (ad es. `0.5`) solo se il tuo tavolo vuole che gran parte dello spazio di una creatura sia dentro.',
       note: 'SmartAoE ha bisogno di una pagina con griglia. Queste sono indicazioni: controlla il tuo manuale, perché molti tavoli usano regole della casa per le aree di effetto.',
     },
     integration: {
@@ -420,7 +421,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Lingue',
-      body: 'Menu, messaggi, schede della chat di SmartAoE e questa dispensa possono essere mostrati in queste lingue. I nomi degli incantesimi e i --parameters restano in inglese.',
+      body: 'Menu, messaggi, riquadri della chat di SmartAoE e questa dispensa possono essere mostrati in queste lingue. I nomi degli incantesimi e i --parameters restano in inglese.',
       switch: 'Fai clic su un codice per passare a quella lingua.',
       colCode: 'Codice',
       colName: 'Lingua',

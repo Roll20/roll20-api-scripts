@@ -8,38 +8,38 @@ const TRANSLATION = {
     macro: 'Makro til besværgelsesskabeloner',
   },
   welcome: {
-    body: '**SmartAoE {version}** er klar. Vælg besværgerens token og vælg en besværgelsesskabelon, eller åbn hjælpedokumentet for alle muligheder.',
+    body: '**SmartAoE {version}** er klar. Markér besværgerens token, og vælg en besværgelsesskabelon, eller åbn hjælpedokumentet for alle muligheder.',
   },
   ready: {
     body: '**SmartAoE {version}** er klar.',
-    hint: 'Slå "{setting}" til i Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+    hint: 'Slå "{setting}" til i Indstillinger for at få et lille klar-kort, hver gang API-sandkassen starter.',
   },
   buttons: {
     menu: 'Menu',
     help: 'Hjælp',
     settings: 'Indstillinger',
     hideReady: 'Skjul ved start',
-    spells: 'Besværgelsesskabeloner',
+    spells: 'Besværgelser',
     generator: 'Formmenu',
     macro: 'Lav makro',
-    clearCache: 'Ryd AoE-links',
+    clearCache: 'Glem AoE-links',
     allBooks: 'Alle bøger',
-    rules2014: '2014-liste',
-    rules2024: '2024-liste',
+    rules2014: 'Liste 2014',
+    rules2024: 'Liste 2024',
   },
   values: {
     on: 'Til',
     off: 'Fra',
   },
   menu: {
-    body: 'Vælg først besværgerens token, og vælg så, hvad der skal tegnes.',
+    body: 'Markér først besværgerens token, og vælg så, hvad der skal tegnes.',
     tools: 'Værktøjer',
     clearConfirm: 'Skriv YES for at glemme alle AoE-links',
   },
   shapesMenu: {
-    body: 'Vælg først kasterens token, og vælg derefter en form og størrelse.',
+    body: 'Markér først besværgerens token, og vælg derefter en form og størrelse.',
     atRange: 'På afstand',
-    fromCaster: 'Fra kasteren',
+    fromCaster: 'Fra besværgeren',
     square: 'Kvadrat / terning',
     circle: 'Cirkel / kugle',
     pfCircle: 'PF-cirkel / kugle',
@@ -48,6 +48,7 @@ const TRANSLATION = {
     cone5e: '5e-kegle',
     conePF: 'PF-kegle',
     variable: 'Valgfri',
+    size: '{size} ft',
   },
   settings: {
     language: {
@@ -64,12 +65,12 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Vis klar-beskeden ved start',
-      desc: 'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til spillederen, hver gang API-sandkassen starter.',
+      desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til spillederen, hver gang API-sandkassen starter.',
     },
   },
   spells: {
     intro:
-      'Vælg besværgerens token, og klik så på en besværgelse. Besværgelser mærket ⟳ varer ved: udløs dem for et væsen med Trigger-Target.',
+      'Markér besværgerens token, og klik så på en besværgelse. Besværgelser mærket ⟳ varer ved: udløs dem med Trigger-Target for et væsen.',
     listFor: 'Viser: {list}.',
     lists: {
       2014: 'Player’s Handbook fra 2014 og Tasha’s',
@@ -105,7 +106,7 @@ const TRANSLATION = {
     macroMade:
       'SmartAoE lavede samlemakroen {name}. Du vil måske skære ned på dens muligheder, så de passer til dit spilsystem.',
     macroFailed: 'SmartAoE kunne ikke lave samlemakroen {name}.',
-    damageApplied: 'Gav {amount} skade til {name}',
+    damageApplied: '{name} tog {amount} skade',
     healed: 'Helede {name} med {amount}',
     healedMax: 'Helede {name} med {amount} (på maksimum)',
     resourceSpentUp: '{alias}: {cost} brugt. Nu {value} af {limit} brugt.',
@@ -120,12 +121,12 @@ const TRANSLATION = {
     gmOnly: 'Kun spillederen kan gøre det.',
     badSetting: '"{value}" er ikke en værdi for indstillingen {key}.',
     badSettingHint: 'Åbn Indstillinger og vælg en værdi fra listen.',
-    selectToken: 'Vælg en token, eller angiv et token-id for at fortsætte.',
-    selectCaster: 'Vælg besværgerens token, eller angiv dens id med --selectedID.',
-    selectTokenToPing: 'Vælg en token, eller angiv dens token-id, for at pinge den.',
-    selectTokenToRotate: 'Vælg en token for at fortsætte.',
-    selectControlToken: 'Vælg en AoE-kontroltoken (eller dens besværger) at udløse, eller angiv dens token-id.',
-    notAnAoE: 'Den token er ikke en del af en SmartAoE. Vælg en AoE-kontroltoken (eller dens besværger).',
+    selectToken: 'Markér en token, eller angiv et token-id for at fortsætte.',
+    selectCaster: 'Markér besværgerens token, eller angiv dens id med --selectedID.',
+    selectTokenToPing: 'Markér en token, eller angiv dens token-id, for at pinge den.',
+    selectTokenToRotate: 'Markér en token for at fortsætte.',
+    selectControlToken: 'Markér en AoE-kontroltoken (eller dens besværger) at udløse, eller angiv dens token-id.',
+    notAnAoE: 'Den token er ikke en del af en SmartAoE. Markér en AoE-kontroltoken (eller dens besværger).',
     noToken: 'Der findes ingen token med id {id}.',
     noTokenMaybeDeleted: 'Der findes ingen token med id {id}. Den kan være slettet, eller id’et er forkert.',
     apiNeedsIds: 'Når SmartAoE kaldes af en anden Mod, skal den sende både --selectedID og --playerID.',
@@ -156,10 +157,10 @@ const TRANSLATION = {
     turnFormula: 'Formlen for --turnorder er ikke et tal, så den udelades.',
     blockedBy: 'Ukendt værdi for --blockedBy. Brug walls, "walls, spread" eller none.',
     layer: 'Ukendt værdi for --aoeLayer. Brug objects, token, gm eller map.',
-    ignore: 'Skriv --ignore som --ignore|attributeName,value.',
+    ignore: 'Skriv --ignore som --ignore|attributnavn,værdi.',
     unknownParameter: 'Ukendt parameter: --{name}.',
     inlineRoll:
-      'Inline-slag {index} har intet resultat. En anden Mod har sandsynligvis sendt kommandoen videre uden dens slag, som SelectManagers !forselected gør. Skriv slaget som <<formula>> i stedet for [[formula]], for eksempel --damageFormula1|<<8d6>>, så SmartAoE selv slår det.',
+      'Inline-slag {index} har intet resultat. En anden Mod har sandsynligvis sendt kommandoen videre uden dens slag, som SelectManagers !forselected gør. Skriv slaget som <<formel>> i stedet for [[formel]], for eksempel --damageFormula1|<<8d6>>, så SmartAoE selv slår det.',
   },
   card: {
     target: 'Mål',
@@ -176,14 +177,14 @@ const TRANSLATION = {
     subtitle: 'Hjælp og reference',
     overview: {
       heading: 'Oversigt',
-      body: 'SmartAoE tegner virkningsområder på kort med gitter og afgør konsekvent, hvilke felter og væsner der er inden for. Den kan slå redningskast, give skade (med modstand, sårbarheder og immuniteter), tilføje tilstandsmarkører og poste et resultatkort. Dette dokument er kun for spillederen og bygges igen, hver gang Mod’en indlæses.',
+      body: 'SmartAoE tegner virkningsområder på kort med gitter og afgør konsekvent, hvilke felter og væsner der er inden for. Den kan slå redningskast, give skade (med modstand, sårbarheder og immuniteter), tilføje tilstandsmarkører og sende et resultatkort i chatten. Dette dokument er kun for spillederen og bygges igen, hver gang Mod’en indlæses.',
     },
     quickStart: {
       heading: 'Kom hurtigt i gang',
       steps: [
-        'Vælg besværgerens token og kør `!smartaoe menu`, og vælg så en besværgelsesskabelon (eller kør din egen `!smartaoe`-makro; makroen `AoEGenerator` hvisker en menu med simple former).',
+        'Markér besværgerens token, kør `!smartaoe menu`, og vælg en besværgelsesskabelon (eller kør din egen `!smartaoe`-makro; makroen `AoEGenerator` hvisker en menu med simple former).',
         'Flyt kontroltokenen (sigtet) for at sigte; kegler og linjer går fra besværgeren hen mod den.',
-        'Vælg kontroltokenen og kør `!smarttrigger` (tokenhandlingen Trigger-ALL). Redningskast slås, og et resultatkort postes.',
+        'Markér kontroltokenen og kør `!smarttrigger` (tokenhandlingen Trigger-ALL). Redningskast slås, og et resultatkort vises i chatten.',
         'Med `--autoApply|true` gives skade og markører med det samme; ellers bruges knapperne på kortet.',
         'Slet kontroltokenen (eller brug `--instant|true`) for at fjerne AoE’en.',
       ],
@@ -207,19 +208,19 @@ const TRANSLATION = {
       heading: 'Kommandoer',
       colCommand: 'Kommando',
       colDesc: 'Beskrivelse',
-      create: 'Lav en AoE for den valgte token (eller --selectedID). Se Parametre nedenfor.',
+      create: 'Lav en AoE for den markerede token (eller --selectedID). Se Parametre nedenfor.',
       menu: 'Hvisk menuen: besværgelsesskabeloner, former, indstillinger og hjælp.',
       spells:
         'Hvisk menuen med besværgelsesskabeloner; tilføj 2014, 2024, tce eller all for en anden liste, eller macro for at lave makroen AoESpells.',
-      spell: 'Lav AoE’en for én besværgelsesskabelon for den valgte token; ekstra parametre tilføjes efter.',
+      spell: 'Lav AoE’en for én besværgelsesskabelon for den markerede token; ekstra parametre tilføjes efter.',
       set: 'Vis indstillingerne, eller ændr en (kun spillederen).',
       help: 'Byg dette hjælpedokument igen, og hvisk et link til det.',
       trigger:
-        'Udløs den valgte kontroltokens AoE (eller den, hvis id er angivet) på alt inden for den. Det virker også at vælge et af AoE’ens felter.',
+        'Udløs den markerede kontroltokens AoE (eller den, hvis id er angivet) på alt inden for den. Det virker også at markere et af AoE’ens felter.',
       query:
         'Udløs kun de AoE, der overlapper en tokens felt, f.eks. `!smartquery @{target|Choose a Target|token_id}` til effekter i starten eller slutningen af en tur.',
       rotate: 'Flyt en kegles udgangspunkt til næste hjørne eller side af besværgeren.',
-      remove: 'Fjern alle AoE og kontroltokens, der er knyttet til den valgte token.',
+      remove: 'Fjern alle AoE og kontroltokens, der er knyttet til den markerede token.',
       clearCache: 'Glem alle gemte AoE-links i spillet (tokens og tegninger bliver). Brug kun, hvis links er ødelagte.',
       apply: 'Bruges af chatkortets anvend-knapper. Skrives normalt ikke i hånden.',
     },
@@ -242,7 +243,7 @@ const TRANSLATION = {
             'line, square, circle, PFcircle, wall, cone[, vinkel], PFcone, 5econe; tilføj ", float" til firkanter og cirkler for at løsne dem',
           def: 'line',
         },
-        radius: { values: 'tal med enhed (30ft, 6u), tal uden enhed = pixels, eller variabel', def: 'variabel' },
+        radius: { values: 'tal med enhed (30ft, 6u), tal uden enhed = pixels, eller variable', def: 'variable' },
         width: { values: 'væggens tykkelse (kun wall)', def: '1 felt' },
         origin: { values: 'center, nearest, eller "nearest, face"', def: 'center' },
         offset: { values: 'x, y-forskydning af udgangspunktet fra besværgeren, i felter', def: '0, 0' },
@@ -258,7 +259,7 @@ const TRANSLATION = {
         aoeLayer: { values: 'objects/token, gm eller map (map undgår lagproblemet i Jumpgate)', def: 'objects' },
         ids: {
           values: 'besværgerens token-id / den styrende spillers id (til kald fra andre Mods)',
-          def: 'valg',
+          def: 'markeringen',
         },
         controlTokName: { values: 'figur, hvis standardtoken bruges, eller self', def: 'AoEControlToken' },
         controlTokSize: { values: 'størrelse i felter / side af en token med flere sider', def: '1 / standard' },
@@ -277,7 +278,7 @@ const TRANSLATION = {
         },
         noSave: {
           values:
-            'intet redningskast (antages, når der ikke er nogen --saveFormula) / attrName, value for at udelade figurer',
+            'intet redningskast (antages, når der ikke er nogen --saveFormula) / attributnavn, værdi for at udelade figurer',
           def: 'false / ingen',
         },
         damageFormula: { values: 'tal eller slag for hver; negativ heler; formel 2 kan bruges alene', def: 'ingen' },
@@ -292,12 +293,12 @@ const TRANSLATION = {
         rules: { values: 'operation for modstand / sårbarhed (immunitet er *0)', def: '*0.5 / *2' },
         resource: {
           values:
-            'attrName, cost, alias, limit: en ressource (f.eks. en besværgelsesplads), som besværgeren bruger. Den tæller ned til 0, eller med en grænse (et tal, max eller en attribut) tæller den op til den. Besværgelsespladser på 2024-arket (lvlN_slots_expended) tæller op til lvlN_slots_total uden en grænse',
+            'attributnavn, pris, alias, grænse: en ressource (f.eks. en besværgelsesplads), som besværgeren bruger. Den tæller ned til 0, eller med en grænse (et tal, max eller en attribut) tæller den op til den. Besværgelsespladser på 2024-arket (lvlN_slots_expended) tæller op til lvlN_slots_total uden en grænse',
           def: 'pris 1',
         },
         conditions: { values: 'markør(er) ved mislykket / vellykket redningskast (@# tilføjer et tal)', def: 'ingen' },
         zeroHP: { values: 'markør, når den sidste bjælke når 0 / fjern tokenen ved 0', def: 'ingen / false' },
-        casterCondition: { values: 'markør på besværgeren, eller "marker, onFail"', def: 'ingen' },
+        casterCondition: { values: 'markør på besværgeren, eller "markør, onFail"', def: 'ingen' },
         cardText: { values: 'kortets titel, undertitler og beskrivelse (%br% = linjeskift)', def: 'SmartAoE' },
         hideNames: { values: 'vis mål som Mål_1, Mål_2…', def: 'false' },
         whisper: { values: 'hvisk hele kortet / kun resultaterne', def: 'false' },
@@ -341,7 +342,7 @@ const TRANSLATION = {
         ],
         [
           'Pathfinder 2e, Starfinder 2e: udbrud starter i et hjørne i gitteret og måles som bevægelse; et væsen rammes, hvis et hvilket som helst felt af dets plads er i området',
-          '`PFcircle` med `--forceIntersection|1` til udbrud, `PFcone` til kegler, `line` til linjer; behold `--minTokArea` på `0.01`. Udstrålinger (fra siderne af et væsens plads) modelleres ikke præcist: en `PFcircle` fra midten af et Medium væsen er tættest på',
+          '`PFcircle` med `--forceIntersection|1` til udbrud, `PFcone` til kegler, `line` til linjer; behold `--minTokArea` på `0.01`. Udstrålinger (fra siderne af et væsens plads) modelleres ikke præcist: en `PFcircle` fra midten af et mellemstort (Medium) væsen er tættest på',
         ],
         ['Skabeloner, hvor ethvert væsen, skabelonen rører, påvirkes', 'Standardværdierne (`0.01` / `0.01`)'],
         [
@@ -351,7 +352,7 @@ const TRANSLATION = {
       ],
       ruling:
         '**De tegnede felter afgør sagen.** SmartAoE regner ud, hvor meget af hvert felt formen dækker, og tegner kun de felter, der tæller, så der er ingen skabelonkant at bedømme med øjet, uanset hvilken regel du bruger.',
-      size: '**Væsnets størrelse.** Træffere afgøres af felter, ikke af hvor meget af et væsen området dækker. En token rammes, når mindst `--minTokArea` af den ligger i talte felter. Med standardværdien `0.01` rammes et Tiny væsen i et talt felt, uanset hvor lille dets token er, og en token, der ligger hen over flere felter, rammes, hvis nogen del af den er i et talt felt. Hæv kun `--minTokArea` (f.eks. `0.5`), hvis jeres bord vil have, at det meste af et væsens plads skal være inden for.',
+      size: '**Væsnets størrelse.** Om noget rammes, afgøres af felterne, ikke af hvor meget af et væsen området dækker. En token rammes, når mindst `--minTokArea` af den ligger i talte felter. Med standardværdien `0.01` rammes et lillebitte (Tiny) væsen i et talt felt, uanset hvor lille dets token er, og en token, der ligger hen over flere felter, rammes, hvis nogen del af den er i et talt felt. Hæv kun `--minTokArea` (f.eks. `0.5`), hvis jeres bord vil have, at det meste af et væsens plads skal være inden for.',
       note: 'SmartAoE kræver en side med gitter. Dette er vejledninger: tjek din regelbog, da spillegrupper ofte har husregler for virkningsområder.',
     },
     integration: {
@@ -363,7 +364,7 @@ const TRANSLATION = {
       rows: [
         [
           'Lag i Jumpgate',
-          'I Jumpgate kan AoE-felterne dække tokens (et problem i Roll20). Tilføj `--aoeLayer|map`, eller genindlæs browseren. Et klik på kontroltokenen kan vælge et felt i stedet; Trigger virker stadig.',
+          'I Jumpgate kan AoE-felterne dække tokens (et problem i Roll20). Tilføj `--aoeLayer|map`, eller genindlæs browseren. Et klik på kontroltokenen kan markere et felt i stedet; Trigger virker stadig.',
         ],
         [
           'Fastgjorte firkanter og cirkler',
@@ -379,7 +380,7 @@ const TRANSLATION = {
         ],
         [
           '!forselected og inline-slag',
-          'SelectManagers `!forselected` taber inline-slag, så skriv slag som `<<…>>` i stedet for `[[…]]`, f.eks. `--damageFormula1|<<8d6>>`.',
+          'SelectManagers `!forselected` smider inline-slag væk, så skriv slag som `<<…>>` i stedet for `[[…]]`, f.eks. `--damageFormula1|<<8d6>>`.',
         ],
         [
           '2024-ark (Beacon)',

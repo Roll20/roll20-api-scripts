@@ -8,24 +8,24 @@ const TRANSLATION = {
     macro: 'Loitsupohjien makro',
   },
   welcome: {
-    body: '**SmartAoE {version}** on valmis. Valitse loitsijan token ja valitse loitsupohja, tai avaa ohjemoniste nähdäksesi kaikki vaihtoehdot.',
+    body: '**SmartAoE {version}** on valmis. Valitse loitsijan token ja sitten loitsupohja, tai avaa ohjemoniste, jossa ovat kaikki vaihtoehdot.',
   },
   ready: {
     body: '**SmartAoE {version}** on valmis.',
-    hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota "{setting}" käyttöön asetuksista.',
+    hint: 'Jos haluat lyhyen valmiusilmoituksen aina, kun API-hiekkalaatikko käynnistyy, ota asetus "{setting}" käyttöön Asetuksista.',
   },
   buttons: {
     menu: 'Valikko',
     help: 'Ohje',
     settings: 'Asetukset',
-    hideReady: 'Piilota käynnistyksessä',
+    hideReady: 'Piilota latauksessa',
     spells: 'Loitsupohjat',
     generator: 'Muotovalikko',
     macro: 'Tee makro',
-    clearCache: 'Tyhjennä AoE-linkit',
+    clearCache: 'Unohda AoE-linkit',
     allBooks: 'Kaikki kirjat',
-    rules2014: '2014-lista',
-    rules2024: '2024-lista',
+    rules2014: 'Lista 2014',
+    rules2024: 'Lista 2024',
   },
   values: {
     on: 'Päällä',
@@ -37,7 +37,7 @@ const TRANSLATION = {
     clearConfirm: 'Kirjoita YES unohtaaksesi kaikki AoE-linkit',
   },
   shapesMenu: {
-    body: 'Valitse ensin loitsijan pelimerkki ja sitten muoto ja koko.',
+    body: 'Valitse ensin loitsijan token ja sitten muoto ja koko.',
     atRange: 'Etäältä',
     fromCaster: 'Loitsijasta',
     square: 'Neliö / kuutio',
@@ -48,6 +48,7 @@ const TRANSLATION = {
     cone5e: '5e-kartio',
     conePF: 'PF-kartio',
     variable: 'Vapaa',
+    size: '{size} ft',
   },
   settings: {
     language: {
@@ -56,14 +57,14 @@ const TRANSLATION = {
     },
     spellRules: {
       label: 'Loitsusäännöt',
-      desc: 'Mitä Player’s Handbookia loitsupohjat noudattavat: loitsulista, muuttuneet koot ja ruudukkosääntö (2024: ruutu lasketaan, kun vähintään puolet siitä on peitetty; 2014: sama sääntö vain pyöreille alueille).',
+      desc: 'Minkä vuoden Player’s Handbookia loitsupohjat noudattavat: loitsulista, muuttuneet koot ja ruudukkosääntö (2024: ruutu lasketaan, kun vähintään puolet siitä on peitetty; 2014: sama sääntö vain pyöreille alueille).',
       options: {
         2014: '2014-säännöt',
         2024: '2024-säännöt',
       },
     },
     showReadyMessage: {
-      label: 'Näytä valmis-viesti käynnistyksessä',
+      label: 'Näytä valmiusilmoitus latauksessa',
       desc: 'Kuiskaa pelinjohtajalle lyhyt kortti, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun API-hiekkalaatikko käynnistyy.',
     },
   },
@@ -103,10 +104,10 @@ const TRANSLATION = {
     macroMade: 'SmartAoE loi koontimakron {name}. Voit karsia sen vaihtoehtoja pelijärjestelmääsi sopiviksi.',
     macroFailed: 'SmartAoE ei voinut luoda koontimakroa {name}.',
     damageApplied: 'Kohteelle {name} tehtiin {amount} vahinkoa',
-    healed: 'Kohdetta {name} parannettiin {amount}',
-    healedMax: 'Kohdetta {name} parannettiin {amount} (maksimissa)',
+    healed: 'Kohdetta {name} parannettiin {amount} osumapisteen verran',
+    healedMax: 'Kohdetta {name} parannettiin {amount} osumapisteen verran (maksimi saavutettu)',
     resourceSpentUp: '{alias}: {cost} käytetty. Nyt {value}/{limit} käytetty.',
-    resourceSpentDown: '{alias} väheni {cost}. Nykyinen arvo = {value}',
+    resourceSpentDown: '{alias} väheni {cost} verran. Nykyinen arvo = {value}',
     coneWidth: 'Kartion leveyttä ei voitu laskea, joten käytetään 90° kartiota.',
     playerColour: 'Pelaajan väriä ei voitu käyttää kohteelle {key}, joten käytetään oletusväriä.',
     gridlessUnits:
@@ -180,7 +181,7 @@ const TRANSLATION = {
         'Valitse loitsijan token ja suorita `!smartaoe menu`, valitse sitten loitsupohja (tai suorita oma `!smartaoe`-makrosi; `AoEGenerator`-makro kuiskaa valikon pelkistä muodoista).',
         'Siirrä ohjaustokenia (tähtäintä) tähdätäksesi; kartiot ja viivat kulkevat loitsijasta sitä kohti.',
         'Valitse ohjaustoken ja suorita `!smarttrigger` (token-toiminto Trigger-ALL). Pelastusheitot heitetään ja tuloskortti julkaistaan.',
-        'Kun `--autoApply|true` on käytössä, vahinko ja merkit tehdään heti; muuten käytä kortin painikkeita.',
+        'Kun `--autoApply|true` on käytössä, vahinko ja merkit lisätään heti; muuten käytä kortin painikkeita.',
         'Poista ohjaustoken (tai käytä `--instant|true`) poistaaksesi AoE:n.',
       ],
     },
@@ -218,7 +219,7 @@ const TRANSLATION = {
       remove: 'Poista kaikki valittuun tokeniin linkitetyt AoE:t ja ohjaustokenit.',
       clearCache:
         'Unohda kaikki pelin tallennetut AoE-linkit (tokenit ja piirrokset jäävät). Käytä vain, jos linkit ovat rikki.',
-      apply: 'Chat-kortin vahinkopainikkeiden käyttämä. Ei yleensä kirjoiteta käsin.',
+      apply: 'Chat-kortin painikkeiden käyttämä komento. Sitä ei yleensä kirjoiteta käsin.',
     },
     params: {
       heading: '!smartaoe-parametrit',
@@ -238,7 +239,7 @@ const TRANSLATION = {
             'line, square, circle, PFcircle, wall, cone[, kulma], PFcone, 5econe; lisää ", float" neliöihin ja ympyröihin irrottaaksesi ne',
           def: 'line',
         },
-        radius: { values: 'luku yksikön kanssa (30ft, 6u), pelkkä luku = pikseleitä, tai muuttuva', def: 'muuttuva' },
+        radius: { values: 'luku yksikön kanssa (30ft, 6u), pelkkä luku = pikseleitä, tai variable', def: 'variable' },
         width: { values: 'seinän paksuus (vain wall)', def: '1 ruutu' },
         origin: { values: 'center, nearest tai "nearest, face"', def: 'center' },
         offset: { values: 'lähtöpisteen x, y -siirtymä loitsijasta ruutuina', def: '0, 0' },
@@ -299,7 +300,7 @@ const TRANSLATION = {
           def: 'ei mitään',
         },
         zeroHP: { values: 'merkki, kun viimeinen palkki saavuttaa 0 / poista token, kun 0', def: 'ei mitään / false' },
-        casterCondition: { values: 'merkki loitsijaan, tai "marker, onFail"', def: 'ei mitään' },
+        casterCondition: { values: 'merkki loitsijaan, tai "merkki, onFail"', def: 'ei mitään' },
         cardText: { values: 'kortin otsikko, alaotsikot ja kuvaus (%br% = rivinvaihto)', def: 'SmartAoE' },
         hideNames: { values: 'näytä kohteet muodossa Kohde_1, Kohde_2…', def: 'false' },
         whisper: { values: 'kuiskaa koko kortti / vain tulokset', def: 'false' },
@@ -343,7 +344,7 @@ const TRANSLATION = {
         ],
         [
           'Pathfinder 2e, Starfinder 2e: purkaukset alkavat ruudukon kulmasta ja mitataan kuten liikkuminen; olentoon osutaan, jos mikä tahansa sen tilan ruutu on alueella',
-          '`PFcircle` ja `--forceIntersection|1` purkauksille, `PFcone` kartioille, `line` viivoille; pidä `--minTokArea` arvossa `0.01`. Säteilyjä (olennon tilan sivuilta) ei mallinneta tarkasti: `PFcircle` Medium-olennon keskeltä on lähimpänä',
+          '`PFcircle` ja `--forceIntersection|1` purkauksille, `PFcone` kartioille, `line` viivoille; pidä `--minTokArea` arvossa `0.01`. Säteilyjä (olennon tilan sivuilta) ei mallinneta tarkasti: `PFcircle` keskikokoisen (Medium) olennon keskeltä on lähimpänä',
         ],
         [
           'Sapluunat, joissa jokainen olento, johon sapluuna koskee, joutuu vaikutuksen kohteeksi',
@@ -356,8 +357,8 @@ const TRANSLATION = {
       ],
       ruling:
         '**Piirretyt ruudut ratkaisevat.** SmartAoE laskee, kuinka suuren osan kustakin ruudusta muoto peittää, ja piirtää vain lasketut ruudut, joten sapluunan reunaa ei tarvitse arvioida silmämääräisesti, käytitpä mitä sääntöä tahansa.',
-      size: '**Olennon koko.** Osumat ratkaistaan ruuduittain, ei sen mukaan, kuinka suuren osan olennosta alue peittää. Tokeniin osutaan, kun vähintään `--minTokArea` siitä on laskettujen ruutujen sisällä. Oletusarvolla `0.01` Tiny-olentoon lasketussa ruudussa osutaan, vaikka sen token olisi kuinka pieni, ja usean ruudun päällä olevaan tokeniin osutaan, jos mikä tahansa osa siitä on lasketussa ruudussa. Nosta `--minTokArea` (esim. `0.5`) vain, jos pöytänne haluaa suurimman osan olennon tilasta olevan alueen sisällä.',
-      note: 'SmartAoE tarvitsee ruudukollisen sivun. Nämä ovat suuntaviivoja: tarkista sääntökirjasi, sillä pöydät käyttävät usein omia sääntöjä vaikutusalueille.',
+      size: '**Olennon koko.** Osumat ratkaistaan ruuduittain, ei sen mukaan, kuinka suuren osan olennosta alue peittää. Tokeniin osutaan, kun vähintään `--minTokArea` siitä on laskettujen ruutujen sisällä. Oletusarvolla `0.01` lasketussa ruudussa olevaan pikkuruiseen (Tiny) olentoon osutaan, vaikka sen token olisi kuinka pieni, ja usean ruudun päällä olevaan tokeniin osutaan, jos mikä tahansa osa siitä on lasketussa ruudussa. Nosta `--minTokArea` (esim. `0.5`) vain, jos peliporukkanne haluaa suurimman osan olennon tilasta olevan alueen sisällä.',
+      note: 'SmartAoE tarvitsee ruudukollisen sivun. Nämä ovat suuntaviivoja: tarkista sääntökirjasi, sillä peliporukat sopivat vaikutusalueista usein omia sääntöjään.',
     },
     integration: {
       heading: 'Muut Modit',
@@ -368,7 +369,7 @@ const TRANSLATION = {
       rows: [
         [
           'Tasojärjestys Jumpgatessa',
-          'Jumpgatessa AoE-ruudut voivat peittää tokeneita (Roll20:n ongelma). Lisää `--aoeLayer|map` tai päivitä selain. Ohjaustokenin napsauttaminen voi valita ruudun sen sijaan; Trigger toimii silti.',
+          'Jumpgatessa AoE-ruudut voivat peittää tokeneita (Roll20:n ongelma). Lisää `--aoeLayer|map` tai päivitä selain. Ohjaustokenin napsauttaminen voi valita ruudun sen sijaan; laukaisu toimii silti.',
         ],
         [
           'Kiinnitetyt neliöt ja ympyrät',
@@ -409,7 +410,7 @@ const TRANSLATION = {
       switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
       colCode: 'Koodi',
       colName: 'Kieli',
-      colNative: 'Oma nimi',
+      colNative: 'Nimi omalla kielellä',
     },
     credits: {
       heading: 'Tekijät',

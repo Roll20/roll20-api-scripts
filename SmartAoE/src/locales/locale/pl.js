@@ -23,7 +23,7 @@ const TRANSLATION = {
     generator: 'Menu kształtów',
     macro: 'Utwórz makro',
     clearCache: 'Wyczyść powiązania AoE',
-    allBooks: 'Wszystkie książki',
+    allBooks: 'Pełna lista',
     rules2014: 'Lista 2014',
     rules2024: 'Lista 2024',
   },
@@ -34,12 +34,12 @@ const TRANSLATION = {
   menu: {
     body: 'Najpierw zaznacz żeton czarującego, potem wybierz, co narysować.',
     tools: 'Narzędzia',
-    clearConfirm: 'Wpisz YES aby zapomnieć wszystkie powiązania AoE',
+    clearConfirm: 'Wpisz YES, aby usunąć wszystkie powiązania AoE',
   },
   shapesMenu: {
-    body: 'Najpierw zaznacz żeton rzucającego, a potem wybierz kształt i rozmiar.',
+    body: 'Najpierw zaznacz żeton czarującego, a potem wybierz kształt i rozmiar.',
     atRange: 'Na odległość',
-    fromCaster: 'Od rzucającego',
+    fromCaster: 'Od czarującego',
     square: 'Kwadrat / sześcian',
     circle: 'Koło / kula',
     pfCircle: 'Koło / kula PF',
@@ -48,6 +48,7 @@ const TRANSLATION = {
     cone5e: 'Stożek 5e',
     conePF: 'Stożek PF',
     variable: 'Zmienny',
+    size: '{size} st.',
   },
   settings: {
     language: {
@@ -64,7 +65,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Pokazuj komunikat gotowości przy starcie',
-      desc: 'Szeptaj MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia przy każdym starcie piaskownicy API.',
+      desc: 'Szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia przy każdym starcie piaskownicy API.',
     },
   },
   spells: {
@@ -171,7 +172,7 @@ const TRANSLATION = {
   },
   handout: {
     versionLabel: 'Wersja',
-    subtitle: 'Pomoc i opis',
+    subtitle: 'Pomoc i dokumentacja',
     overview: {
       heading: 'Przegląd',
       body: 'SmartAoE rysuje obszary działania na mapach z siatką i konsekwentnie ustala, które pola i stworzenia są w środku. Potrafi wykonać rzuty obronne, zadać obrażenia (z odpornościami, podatnościami i niewrażliwościami), dodać znaczniki stanów i opublikować kartę wyników. Ta notatka jest tylko dla MG i jest odtwarzana przy każdym wczytaniu Moda.',
@@ -205,21 +206,21 @@ const TRANSLATION = {
       heading: 'Polecenia',
       colCommand: 'Polecenie',
       colDesc: 'Opis',
-      create: 'Utwórz AoE dla zaznaczonego żetonu (lub --selectedID). Zobacz Parametry poniżej.',
-      menu: 'Szepnij menu: szablony czarów, kształty, ustawienia i pomoc.',
+      create: 'Tworzy AoE dla zaznaczonego żetonu (lub --selectedID). Zobacz Parametry poniżej.',
+      menu: 'Szepcze menu: szablony czarów, kształty, ustawienia i pomoc.',
       spells:
-        'Szepnij menu szablonów czarów; dodaj 2014, 2024, tce albo all, aby wybrać inną listę, lub macro, aby utworzyć makro AoESpells.',
-      spell: 'Utwórz AoE jednego szablonu czaru dla zaznaczonego żetonu; dodatkowe parametry dopisuje się po nim.',
-      set: 'Pokaż ustawienia albo zmień jedno z nich (tylko MG).',
-      help: 'Odtwórz tę notatkę pomocy i szepnij link do niej.',
+        'Szepcze menu szablonów czarów; dodaj 2014, 2024, tce albo all, aby wybrać inną listę, lub macro, aby utworzyć makro AoESpells.',
+      spell: 'Tworzy AoE jednego szablonu czaru dla zaznaczonego żetonu; dodatkowe parametry dopisuje się po nim.',
+      set: 'Pokazuje ustawienia albo zmienia jedno z nich (tylko MG).',
+      help: 'Odtwarza tę notatkę pomocy i szepcze link do niej.',
       trigger:
-        'Wyzwól AoE zaznaczonego żetonu sterującego (lub tego o podanym id) na wszystkim, co jest w środku. Zaznaczenie jednego z pól AoE też działa.',
+        'Wyzwala AoE zaznaczonego żetonu sterującego (lub tego o podanym id) na wszystkim, co jest w środku. Zaznaczenie jednego z pól AoE też działa.',
       query:
-        'Wyzwól tylko te AoE, które nachodzą na pole żetonu, np. `!smartquery @{target|Choose a Target|token_id}` dla efektów na początku/końcu tury.',
-      rotate: 'Przenieś punkt początkowy stożka do następnego narożnika lub boku czarującego.',
-      remove: 'Usuń wszystkie AoE i żetony sterujące powiązane z zaznaczonym żetonem.',
+        'Wyzwala tylko te AoE, które nachodzą na pole żetonu, np. `!smartquery @{target|Choose a Target|token_id}` dla efektów na początku/końcu tury.',
+      rotate: 'Przenosi punkt początkowy stożka do następnego narożnika lub boku czarującego.',
+      remove: 'Usuwa wszystkie AoE i żetony sterujące powiązane z zaznaczonym żetonem.',
       clearCache:
-        'Zapomnij wszystkie zapisane powiązania AoE w grze (żetony i rysunki zostają). Używaj tylko, gdy powiązania są uszkodzone.',
+        'Usuwa wszystkie zapisane powiązania AoE w grze (żetony i rysunki zostają). Używaj tylko, gdy powiązania są uszkodzone.',
       apply: 'Używane przez przyciski nakładania na karcie czatu. Zwykle nie wpisuje się tego ręcznie.',
     },
     params: {
@@ -310,7 +311,7 @@ const TRANSLATION = {
       heading: 'Przykłady',
       cube: 'Swobodnie pływający sześcian 20 st.',
       cone: 'Stożek 5e obracający się wokół czarującego',
-      fireball: 'Kula ognia: rzut obronny ZRC, połowa obrażeń, znacznik 0 PW',
+      fireball: 'Fireball: rzut obronny ZRC, połowa obrażeń, znacznik 0 PW',
       healing: 'Leczenie bez rzutu obronnego',
     },
     grid: {
@@ -351,8 +352,8 @@ const TRANSLATION = {
       ],
       ruling:
         '**Narysowane pola rozstrzygają.** SmartAoE oblicza, jaką część każdego pola pokrywa kształt, i rysuje tylko liczone pola, więc nie trzeba oceniać krawędzi szablonu na oko, niezależnie od używanej zasady.',
-      size: '**Rozmiar stworzenia.** O trafieniu decydują pola, a nie to, jaką część stworzenia pokrywa obszar. Żeton jest trafiony, gdy co najmniej `--minTokArea` jego powierzchni leży w liczonych polach. Przy domyślnym `0.01` Malutkie stworzenie w liczonym polu jest trafione bez względu na to, jak mały jest jego żeton, a żeton leżący na kilku polach jest trafiony, jeśli jakakolwiek jego część jest w liczonym polu. Podnieś `--minTokArea` (np. `0.5`) tylko wtedy, gdy przy Twoim stole większość przestrzeni stworzenia ma być w środku.',
-      note: 'SmartAoE potrzebuje strony z siatką. To tylko wskazówki: sprawdź w podręczniku zasad, bo przy stołach często stosuje się domowe zasady dla obszarów działania.',
+      size: '**Rozmiar stworzenia.** O trafieniu decydują pola, a nie to, jaką część stworzenia pokrywa obszar. Żeton jest trafiony, gdy co najmniej `--minTokArea` jego powierzchni leży w liczonych polach. Przy domyślnym `0.01` Drobne stworzenie w liczonym polu jest trafione bez względu na to, jak mały jest jego żeton, a żeton leżący na kilku polach jest trafiony, jeśli jakakolwiek jego część jest w liczonym polu. Podnieś `--minTokArea` (np. `0.5`) tylko wtedy, gdy przy Twoim stole większość przestrzeni stworzenia ma być w środku.',
+      note: 'SmartAoE potrzebuje strony z siatką. To tylko wskazówki: sprawdź w podręczniku zasad, bo przy wielu stołach stosuje się domowe zasady dla obszarów działania.',
     },
     integration: {
       heading: 'Inne Mody',
@@ -409,7 +410,7 @@ const TRANSLATION = {
     credits: {
       heading: 'Autorzy',
       original: 'Autor oryginału:',
-      maintainer: 'Utrzymuje',
+      maintainer: 'Opiekun:',
     },
     footer: 'Pełna dokumentacja: wiki.roll20.net/SmartAoE',
   },

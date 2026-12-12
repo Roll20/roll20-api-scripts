@@ -12,20 +12,20 @@ const TRANSLATION = {
   },
   ready: {
     body: '**SmartAoE {version}** är redo.',
-    hint: 'Slå på "{setting}" i Inställningar för att se ett kort startkort varje gång API-sandlådan startar.',
+    hint: 'Slå på "{setting}" i Inställningar för att få ett litet startkort varje gång API-sandlådan startar.',
   },
   buttons: {
     menu: 'Meny',
     help: 'Hjälp',
     settings: 'Inställningar',
     hideReady: 'Dölj vid start',
-    spells: 'Besvärjelsemallar',
+    spells: 'Besvärjelser',
     generator: 'Formmeny',
     macro: 'Skapa makro',
-    clearCache: 'Rensa AoE-länkar',
+    clearCache: 'Glöm AoE-länkar',
     allBooks: 'Alla böcker',
-    rules2014: '2014-lista',
-    rules2024: '2024-lista',
+    rules2014: 'Lista 2014',
+    rules2024: 'Lista 2024',
   },
   values: {
     on: 'På',
@@ -48,6 +48,7 @@ const TRANSLATION = {
     cone5e: '5e-kon',
     conePF: 'PF-kon',
     variable: 'Valfri',
+    size: '{size} ft',
   },
   settings: {
     language: {
@@ -63,13 +64,13 @@ const TRANSLATION = {
       },
     },
     showReadyMessage: {
-      label: 'Visa startmeddelandet vid start',
-      desc: 'Viska ett kort kort med knapparna Meny, Hjälp och Inställningar till spelledaren varje gång API-sandlådan startar.',
+      label: 'Visa startkortet vid laddning',
+      desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till spelledaren varje gång API-sandlådan startar.',
     },
   },
   spells: {
     intro:
-      'Markera besvärjarens token och klicka sedan på en besvärjelse. Besvärjelser märkta ⟳ varar: utlös dem för en varelse med Trigger-Target.',
+      'Markera besvärjarens token och klicka sedan på en besvärjelse. Besvärjelser märkta ⟳ ligger kvar: utlös dem med Trigger-Target för en varelse.',
     listFor: 'Visar: {list}.',
     lists: {
       2014: '2014 års Player’s Handbook och Tasha’s',
@@ -106,7 +107,7 @@ const TRANSLATION = {
     macroMade:
       'SmartAoE skapade samlingsmakrot {name}. Du kan vilja skala ner dess alternativ så att de passar ditt spelsystem.',
     macroFailed: 'SmartAoE kunde inte skapa samlingsmakrot {name}.',
-    damageApplied: 'Gav {amount} skada till {name}',
+    damageApplied: '{name} tog {amount} i skada',
     healed: 'Läkte {name} med {amount}',
     healedMax: 'Läkte {name} med {amount} (på max)',
     resourceSpentUp: '{alias}: {cost} använt. Nu {value} av {limit} använt.',
@@ -131,7 +132,7 @@ const TRANSLATION = {
     noTokenMaybeDeleted: 'Det finns ingen token med id {id}. Den kan ha tagits bort, eller så är id:t fel.',
     apiNeedsIds: 'När SmartAoE anropas av en annan Mod måste den skicka både --selectedID och --playerID.',
     noOrigin:
-      'Kunde inte hitta besvärjaren från --selectedID. Om ett rollperson-id skickades, kontrollera vilken sida spelarbandet är på.',
+      'Kunde inte hitta besvärjaren utifrån --selectedID. Om ett rollperson-id skickades, kontrollera vilken sida spelarbandet står på.',
     resourceMissing: 'Resursen "{name}" hittades inte.',
     resourceNotNumber: 'Det nuvarande värdet för {name} är inte ett tal ({value}).',
     resourceLimit: 'Gränsen för {alias} ("{limit}") hittades inte eller är inte ett tal{shown}.',
@@ -157,10 +158,10 @@ const TRANSLATION = {
     turnFormula: 'Formeln för --turnorder är inte ett tal, så den utelämnas.',
     blockedBy: 'Okänt värde för --blockedBy. Använd walls, "walls, spread" eller none.',
     layer: 'Okänt värde för --aoeLayer. Använd objects, token, gm eller map.',
-    ignore: 'Skriv --ignore som --ignore|attributeName,value.',
+    ignore: 'Skriv --ignore som --ignore|attributnamn,värde.',
     unknownParameter: 'Okänd parameter: --{name}.',
     inlineRoll:
-      'Inline-slag {index} har inget resultat. En annan Mod skickade troligen vidare kommandot utan dess slag, som SelectManagers !forselected gör. Skriv slaget som <<formula>> i stället för [[formula]], till exempel --damageFormula1|<<8d6>>, så att SmartAoE slår det själv.',
+      'Inline-slag {index} har inget resultat. En annan Mod skickade troligen vidare kommandot utan dess slag, som SelectManagers !forselected gör. Skriv slaget som <<formel>> i stället för [[formel]], till exempel --damageFormula1|<<8d6>>, så att SmartAoE slår det själv.',
   },
   card: {
     target: 'Mål',
@@ -177,14 +178,14 @@ const TRANSLATION = {
     subtitle: 'Hjälp och referens',
     overview: {
       heading: 'Översikt',
-      body: 'SmartAoE ritar verkansområden på kartor med rutnät och avgör konsekvent vilka rutor och varelser som är innanför. Den kan slå räddningsslag, ge skada (med motstånd, sårbarheter och immuniteter), lägga till tillståndsmarkörer och posta ett resultatkort. Det här dokumentet är bara för spelledaren och byggs om varje gång Moden laddas.',
+      body: 'SmartAoE ritar verkansområden på kartor med rutnät och avgör konsekvent vilka rutor och varelser som är innanför. Den kan slå räddningsslag, ge skada (med motstånd, sårbarheter och immuniteter), lägga till tillståndsmarkörer och skicka ett resultatkort till chatten. Det här dokumentet är bara för spelledaren och byggs om varje gång Moden laddas.',
     },
     quickStart: {
       heading: 'Snabbstart',
       steps: [
-        'Markera besvärjarens token och kör `!smartaoe menu`, välj sedan en besvärjelsemall (eller kör ett eget `!smartaoe`-makro; makrot `AoEGenerator` viskar en meny med enkla former).',
+        'Markera besvärjarens token, kör `!smartaoe menu` och välj en besvärjelsemall (eller kör ett eget `!smartaoe`-makro; makrot `AoEGenerator` viskar en meny med enkla former).',
         'Flytta kontrolltoken (siktet) för att sikta; koner och linjer går från besvärjaren mot den.',
-        'Markera kontrolltoken och kör `!smarttrigger` (tokenhandlingen Trigger-ALL). Räddningsslag slås och ett resultatkort postas.',
+        'Markera kontrolltoken och kör `!smarttrigger` (tokenhandlingen Trigger-ALL). Räddningsslag slås och ett resultatkort visas i chatten.',
         'Med `--autoApply|true` ges skada och markörer direkt; annars används knapparna på kortet.',
         'Ta bort kontrolltoken (eller använd `--instant|true`) för att ta bort AoE:n.',
       ],
@@ -196,7 +197,7 @@ const TRANSLATION = {
       usage: [
         'Meny: `!smartaoe spells` (lägg till `2014`, `2024`, `tce` eller `all` för en annan lista), eller makrot AoESpells som skapas av `!smartaoe spells macro`.',
         'En besvärjelse: `!smartaoe spell fireball`, med egna parametrar efter, till exempel `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
-        'Besvärjelser märkta ⟳ skapar ett område som varar: utlös det för en varelse som går in i det eller börjar sin tur i det med Trigger-Target (`!smartquery`). De andra tas bort när de har utlösts.',
+        'Besvärjelser märkta ⟳ skapar ett område som ligger kvar: utlös det för en varelse som går in i det eller börjar sin tur i det med Trigger-Target (`!smartquery`). De andra tas bort när de har utlösts.',
         'Kuber och sfärer flyter: flytta kontrolltoken för att placera dem. Utstrålningar följer med besvärjaren.',
       ],
       colSpell: 'Besvärjelse',
@@ -243,7 +244,7 @@ const TRANSLATION = {
             'line, square, circle, PFcircle, wall, cone[, vinkel], PFcone, 5econe; lägg till ", float" på kvadrater och cirklar för att lösgöra dem',
           def: 'line',
         },
-        radius: { values: 'tal med enhet (30ft, 6u), tal utan enhet = pixlar, eller variabel', def: 'variabel' },
+        radius: { values: 'tal med enhet (30ft, 6u), tal utan enhet = pixlar, eller variable', def: 'variable' },
         width: { values: 'väggens tjocklek (bara wall)', def: '1 ruta' },
         origin: { values: 'center, nearest, eller "nearest, face"', def: 'center' },
         offset: { values: 'x, y-förskjutning av utgångspunkten från besvärjaren, i rutor', def: '0, 0' },
@@ -274,7 +275,7 @@ const TRANSLATION = {
         },
         noSave: {
           values:
-            'inget räddningsslag (antas när --saveFormula saknas) / attrName, value för att utesluta rollpersoner',
+            'inget räddningsslag (antas när --saveFormula saknas) / attributnamn, värde för att utesluta rollpersoner',
           def: 'false / ingen',
         },
         damageFormula: {
@@ -292,7 +293,7 @@ const TRANSLATION = {
         rules: { values: 'operation för motstånd / sårbarhet (immunitet är *0)', def: '*0.5 / *2' },
         resource: {
           values:
-            'attrName, cost, alias, limit: en resurs (t.ex. en besvärjelseplats) som besvärjaren förbrukar. Den räknar ner till 0, eller med en gräns (ett tal, max eller ett attribut) räknar upp till den. Besvärjelseplatser på 2024-bladet (lvlN_slots_expended) räknar upp till lvlN_slots_total utan gräns',
+            'attributnamn, kostnad, alias, gräns: en resurs (t.ex. en besvärjelseplats) som besvärjaren förbrukar. Den räknar ner till 0, eller med en gräns (ett tal, max eller ett attribut) räknar upp till den. Besvärjelseplatser på 2024-bladet (lvlN_slots_expended) räknar upp till lvlN_slots_total utan gräns',
           def: 'kostnad 1',
         },
         conditions: {
@@ -300,7 +301,7 @@ const TRANSLATION = {
           def: 'ingen',
         },
         zeroHP: { values: 'markör när sista mätaren når 0 / ta bort token vid 0', def: 'ingen / false' },
-        casterCondition: { values: 'markör på besvärjaren, eller "marker, onFail"', def: 'ingen' },
+        casterCondition: { values: 'markör på besvärjaren, eller "markör, onFail"', def: 'ingen' },
         cardText: { values: 'kortets rubrik, underrubriker och beskrivning (%br% = radbrytning)', def: 'SmartAoE' },
         hideNames: { values: 'visa mål som Mål_1, Mål_2…', def: 'false' },
         whisper: { values: 'viska hela kortet / bara resultaten', def: 'false' },
@@ -315,7 +316,7 @@ const TRANSLATION = {
     examples: {
       heading: 'Exempel',
       cube: 'Kub på 20 ft som flyter fritt',
-      cone: '5e-kon som vrider sig runt besvärjaren',
+      cone: '5e-kon som vrids runt besvärjaren',
       fireball: 'Fireball: DEX-räddningsslag, halv skada, markör vid 0 HP',
       healing: 'Läkning utan räddningsslag',
     },
@@ -344,7 +345,7 @@ const TRANSLATION = {
         ],
         [
           'Pathfinder 2e, Starfinder 2e: utbrott börjar i ett hörn i rutnätet och mäts som förflyttning; en varelse träffas om någon ruta av dess utrymme är i området',
-          '`PFcircle` med `--forceIntersection|1` för utbrott, `PFcone` för koner, `line` för linjer; behåll `--minTokArea` på `0.01`. Utstrålningar (från sidorna av en varelses utrymme) modelleras inte exakt: en `PFcircle` från mitten av en Medium varelse är närmast',
+          '`PFcircle` med `--forceIntersection|1` för utbrott, `PFcone` för koner, `line` för linjer; behåll `--minTokArea` på `0.01`. Utstrålningar (från sidorna av en varelses utrymme) modelleras inte exakt: en `PFcircle` från mitten av en medelstor (Medium) varelse är närmast',
         ],
         ['Mallar där varje varelse som mallen rör påverkas', 'Standardvärdena (`0.01` / `0.01`)'],
         [
@@ -354,7 +355,7 @@ const TRANSLATION = {
       ],
       ruling:
         '**De ritade rutorna avgör.** SmartAoE räknar ut hur mycket av varje ruta formen täcker och ritar bara de rutor som räknas, så det finns ingen mallkant att bedöma med ögat, vilken regel du än använder.',
-      size: '**Varelsens storlek.** Träffar avgörs av rutor, inte av hur mycket av en varelse området täcker. En token träffas när minst `--minTokArea` av den ligger i räknade rutor. Med standardvärdet `0.01` träffas en Tiny varelse i en räknad ruta hur liten dess token än är, och en token som ligger över flera rutor träffas om någon del av den är i en räknad ruta. Höj `--minTokArea` (t.ex. `0.5`) bara om ert bord vill att det mesta av en varelses utrymme ska vara innanför.',
+      size: '**Varelsens storlek.** Vad som träffas avgörs av rutorna, inte av hur mycket av en varelse området täcker. En token träffas när minst `--minTokArea` av den ligger i räknade rutor. Med standardvärdet `0.01` träffas en pytteliten (Tiny) varelse i en räknad ruta hur liten dess token än är, och en token som ligger över flera rutor träffas om någon del av den är i en räknad ruta. Höj `--minTokArea` (t.ex. `0.5`) bara om ert bord vill att det mesta av en varelses utrymme ska vara innanför.',
       note: 'SmartAoE behöver en sida med rutnät. Det här är riktlinjer: kontrollera din regelbok, eftersom spelbord ofta har husregler för verkansområden.',
     },
     integration: {

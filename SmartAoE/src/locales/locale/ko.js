@@ -8,10 +8,10 @@ const TRANSLATION = {
     macro: '주문 템플릿 매크로',
   },
   welcome: {
-    body: '**SmartAoE {version}** 준비가 끝났습니다. 시전자의 토큰을 선택하고 주문 템플릿을 고르거나, 도움말 핸드아웃에서 모든 옵션을 확인하세요.',
+    body: '**SmartAoE {version}** 준비되었습니다. 시전자의 토큰을 선택하고 주문 템플릿을 고르거나, 도움말 핸드아웃에서 모든 옵션을 확인하세요.',
   },
   ready: {
-    body: '**SmartAoE {version}** 준비가 끝났습니다.',
+    body: '**SmartAoE {version}** 준비되었습니다.',
     hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
   },
   buttons: {
@@ -22,7 +22,7 @@ const TRANSLATION = {
     spells: '주문 템플릿',
     generator: '도형 메뉴',
     macro: '매크로 만들기',
-    clearCache: 'AoE 연결 지우기',
+    clearCache: 'AoE 연결 초기화',
     allBooks: '모든 책',
     rules2014: '2014 목록',
     rules2024: '2024 목록',
@@ -34,20 +34,21 @@ const TRANSLATION = {
   menu: {
     body: '먼저 시전자의 토큰을 선택한 다음, 그릴 것을 고르세요.',
     tools: '도구',
-    clearConfirm: '모든 AoE 연결을 지우려면 YES를 입력하세요',
+    clearConfirm: '모든 AoE 연결을 초기화하려면 YES를 입력하세요',
   },
   shapesMenu: {
     body: '먼저 시전자의 토큰을 선택한 다음 모양과 크기를 고르세요.',
-    atRange: '원거리',
-    fromCaster: '시전자로부터',
+    atRange: '떨어진 곳에 시전',
+    fromCaster: '시전자에게서',
     square: '정사각형 / 정육면체',
-    circle: '원 / 구',
-    pfCircle: 'PF 원 / 구',
+    circle: '원 / 구체',
+    pfCircle: 'PF 원 / 구체',
     line: '직선',
-    cone: '원뿔 (각도를 물음)',
+    cone: '원뿔(각도 입력)',
     cone5e: '5e 원뿔',
     conePF: 'PF 원뿔',
     variable: '가변',
+    size: '{size}피트',
   },
   settings: {
     language: {
@@ -72,11 +73,11 @@ const TRANSLATION = {
       '시전자의 토큰을 선택한 다음 주문을 클릭하세요. ⟳ 표시가 있는 주문은 지속됩니다. 크리처에게는 Trigger-Target으로 발동하세요.',
     listFor: '표시 중: {list}.',
     lists: {
-      2014: '2014 플레이어 핸드북과 Tasha’s',
-      2024: '2024 플레이어 핸드북과 Tasha’s',
+      2014: '2014년판 플레이어 핸드북과 Tasha’s',
+      2024: '2024년판 플레이어 핸드북과 Tasha’s',
       all: '모든 책',
     },
-    extra: '이름 뒤에 --parameters를 붙여 내성, 피해, 마커를 추가할 수 있습니다. 예: {example}',
+    extra: '이름 뒤에 --parameters를 붙여 내성 굴림, 피해, 마커를 추가할 수 있습니다. 예: {example}',
     unknown: '"{name}"(이)라는 주문 템플릿이 없습니다. 주문 템플릿 메뉴를 열어 목록을 확인하세요.',
     macroMade: '{macro} 매크로가 준비되었습니다. 주문 템플릿 메뉴를 엽니다. 매크로의 "In Bar"에 체크하면 표시됩니다.',
     macroUpdated: '{macro} 매크로를 업데이트했습니다.',
@@ -115,11 +116,11 @@ const TRANSLATION = {
     gmOnly: 'GM만 할 수 있습니다.',
     badSetting: '"{value}"은(는) {key} 설정의 값이 아닙니다.',
     badSettingHint: '설정을 열고 목록에서 값을 고르세요.',
-    selectToken: '계속하려면 토큰을 선택하거나 토큰 ID를 주세요.',
-    selectCaster: '시전자의 토큰을 선택하거나, --selectedID로 그 ID를 주세요.',
-    selectTokenToPing: '핑을 찍으려면 토큰을 선택하거나 그 토큰 ID를 주세요.',
+    selectToken: '계속하려면 토큰을 선택하거나 토큰 ID를 지정하세요.',
+    selectCaster: '시전자의 토큰을 선택하거나, --selectedID로 그 ID를 지정하세요.',
+    selectTokenToPing: '핑을 찍으려면 토큰을 선택하거나 그 토큰 ID를 지정하세요.',
     selectTokenToRotate: '계속하려면 토큰을 선택하세요.',
-    selectControlToken: '발동할 AoE 컨트롤 토큰(또는 그 시전자)을 선택하거나, 그 토큰 ID를 주세요.',
+    selectControlToken: '발동할 AoE 컨트롤 토큰(또는 그 시전자)을 선택하거나, 그 토큰 ID를 지정하세요.',
     notAnAoE: '그 토큰은 SmartAoE의 일부가 아닙니다. AoE 컨트롤 토큰(또는 그 시전자)을 선택하세요.',
     noToken: 'ID가 {id}인 토큰이 없습니다.',
     noTokenMaybeDeleted: 'ID가 {id}인 토큰이 없습니다. 삭제되었거나 ID가 틀렸을 수 있습니다.',
@@ -134,14 +135,14 @@ const TRANSLATION = {
     notEnoughUp: '{alias}이(가) 부족합니다! {alias} 사용 = {limit} 중 {current}, 비용 = {cost}',
     notEnoughDown: '{alias}이(가) 부족합니다! 현재 {alias} = {current}, 비용 = {cost}',
     createFailed: 'Roll20이 AoE 그림을 만들 수 없어 AoE를 만들지 않았습니다.',
-    offMap: '주어진 --offset으로는 컨트롤 토큰이 맵 밖으로 나갑니다.',
+    offMap: '지정한 --offset으로는 컨트롤 토큰이 맵 밖으로 나갑니다.',
     selfShape:
       '--controlTokName|self는 반경이 정해진 떠 있는 원이나 정사각형만 쓸 수 있습니다(예: --aoeType|circle, float와 --radius|15ft).',
     noControlCharacter: '캐릭터 "{name}"이(가) 기본 토큰과 함께 저널에 있어야 합니다.',
     noControlSide: '컨트롤 토큰에 {side}번 면이 없습니다(면은 {count}개입니다).',
     noImage: '{name}의 기본 토큰 이미지를 찾을 수 없습니다. 이미지는 Roll20 라이브러리에 업로드되어 있어야 합니다.',
     unexpected: '문제가 생겼습니다: {message}',
-    rollsFailed: '굴림을 처리하는 중에 문제가 생겼습니다. Roll20 메시지: {message}',
+    rollsFailed: '굴림을 처리하는 중 문제가 생겼습니다. Roll20 메시지: {message}',
     jukebox: '이 게임에는 {name}(이)라는 주크박스 트랙이 없습니다.',
     offsetNotNumber: '--offset이 숫자가 아닙니다. 칸 단위로 --offset|x,y 형식으로 쓰세요.',
     offsetRange: '--offset이 너무 멉니다. 칸 단위로 --offset|x,y 형식으로 쓰세요(최대 50).',
@@ -170,14 +171,14 @@ const TRANSLATION = {
     subtitle: '도움말 및 참고',
     overview: {
       heading: '개요',
-      body: 'SmartAoE는 격자가 있는 맵에 효과 범위를 그리고, 어느 칸과 크리처가 그 안에 있는지 일관되게 판정합니다. 내성 굴림을 하고, 피해를 적용하고(저항, 취약성, 면역 포함), 상태 마커를 붙이고, 결과 카드를 올릴 수 있습니다. 이 핸드아웃은 GM 전용이며 Mod가 불러와질 때마다 다시 만들어집니다.',
+      body: 'SmartAoE는 격자가 있는 맵에 효과 범위를 그리고, 어느 칸과 크리처가 그 안에 있는지 일관되게 판정합니다. 내성 굴림을 하고, 피해를 적용하고(저항, 취약성, 면역 포함), 상태 마커를 붙이고, 결과 카드를 올릴 수 있습니다. 이 핸드아웃은 GM 전용이며 Mod를 불러올 때마다 다시 만들어집니다.',
     },
     quickStart: {
       heading: '빠른 시작',
       steps: [
         '시전자의 토큰을 선택하고 `!smartaoe menu`를 실행한 다음 주문 템플릿을 고르세요(또는 직접 만든 `!smartaoe` 매크로를 실행하세요. `AoEGenerator` 매크로는 기본 도형 메뉴를 귓속말로 보냅니다).',
         '컨트롤 토큰(조준점)을 움직여 겨냥하세요. 원뿔과 직선은 시전자에서 그쪽으로 뻗습니다.',
-        '컨트롤 토큰을 선택하고 `!smarttrigger`(토큰 액션 Trigger-ALL)를 실행하세요. 내성 굴림을 하고 결과 카드를 올립니다.',
+        '컨트롤 토큰을 선택하고 `!smarttrigger`(토큰 액션 Trigger-ALL)를 실행하세요. 내성 굴림이 이루어지고 결과 카드가 올라옵니다.',
         '`--autoApply|true`를 쓰면 피해와 마커가 바로 적용됩니다. 그렇지 않으면 카드의 버튼을 쓰세요.',
         '컨트롤 토큰을 삭제하면(또는 `--instant|true`를 쓰면) AoE가 사라집니다.',
       ],
@@ -185,12 +186,12 @@ const TRANSLATION = {
     spells: {
       heading: '주문 템플릿',
       intro:
-        '2014년판과 2024년판 플레이어 핸드북, Tasha’s Cauldron of Everything에 나오는 흔한 범위 주문과 공격의 기성 도형입니다. 이름, 모양, 크기만 정해져 있습니다. 게임에 필요한 내성, 피해, 마커는 추가 매개변수로 넣으세요. 주문 규칙 설정이 목록과 격자 규칙을 정합니다.',
+        '2014년판과 2024년판 플레이어 핸드북, Tasha’s Cauldron of Everything에 나오는 자주 쓰는 범위 주문과 공격을 미리 만들어 둔 도형입니다. 이름, 모양, 크기만 정해져 있으니 게임에 필요한 내성 굴림, 피해, 마커는 추가 매개변수로 넣으세요. 주문 규칙 설정이 목록과 격자 규칙을 정합니다.',
       usage: [
         '메뉴: `!smartaoe spells`(다른 목록은 `2014`, `2024`, `tce` 또는 `all`을 붙임), 또는 `!smartaoe spells macro`로 만드는 AoESpells 매크로.',
         '주문 하나: `!smartaoe spell fireball` 뒤에 원하는 매개변수를 붙입니다. 예: `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
         '⟳ 표시가 있는 주문은 지속되는 범위를 만듭니다. 범위에 들어오거나 범위 안에서 턴을 시작하는 크리처에게 Trigger-Target(`!smartquery`)으로 발동하세요. 나머지는 발동하면 사라집니다.',
-        '정육면체와 구는 떠 있습니다. 컨트롤 토큰을 움직여 놓으세요. 발산은 시전자와 함께 움직입니다.',
+        '정육면체와 구체는 떠 있습니다. 컨트롤 토큰을 움직여 놓으세요. 발산은 시전자와 함께 움직입니다.',
       ],
       colSpell: '주문',
       colShape: '모양',
@@ -226,7 +227,7 @@ const TRANSLATION = {
       groups: {
         shape: '모양과 배치',
         control: '컨트롤 토큰과 외형',
-        saves: '내성, 피해, 마커',
+        saves: '내성 굴림, 피해, 마커',
         card: '채팅 카드',
       },
       rows: {
@@ -297,8 +298,8 @@ const TRANSLATION = {
       heading: '예시',
       cube: '자유롭게 떠 있는 20피트 정육면체',
       cone: '시전자 주위를 도는 5e 원뿔',
-      fireball: '화염구: 민첩 내성, 절반 피해, HP 0 마커',
-      healing: '내성 없는 치유',
+      fireball: 'Fireball: 민첩 내성 굴림, 절반 피해, HP 0 마커',
+      healing: '내성 굴림 없는 치유',
     },
     grid: {
       heading: '게임 시스템별 격자 규칙',
@@ -312,7 +313,7 @@ const TRANSLATION = {
           '`--minGridArea|0.5`. 원뿔은 `--aoeType|5econe`',
         ],
         [
-          'D&D 5e 2014, DMG: 절반 칸 규칙은 원형 범위(구, 원기둥)에 대해 나옴',
+          'D&D 5e 2014, 던전 마스터 가이드: 절반 칸 규칙은 원형 범위(구체, 원기둥)에 대해 나옴',
           '원에는 `--minGridArea|0.5`. 다른 모양에는 기본값',
         ],
         [
@@ -334,7 +335,7 @@ const TRANSLATION = {
         ],
       ],
       ruling:
-        '**그려진 칸이 판정입니다.** SmartAoE는 도형이 각 칸을 얼마나 덮는지 계산하고 세는 칸만 그립니다. 그래서 어떤 규칙을 쓰든 템플릿 가장자리를 눈으로 판단할 필요가 없습니다.',
+        '**그려진 칸이 곧 판정입니다.** SmartAoE는 도형이 각 칸을 얼마나 덮는지 계산하고 세는 칸만 그립니다. 그래서 어떤 규칙을 쓰든 템플릿 가장자리를 눈으로 판단할 필요가 없습니다.',
       size: '**크리처 크기.** 명중은 칸으로 정해지며, 범위가 크리처를 얼마나 덮는지로 정해지지 않습니다. 토큰의 `--minTokArea` 이상이 센 칸 안에 있으면 맞습니다. 기본값 `0.01`에서는 센 칸 안의 초소형 크리처는 토큰이 아무리 작아도 맞고, 여러 칸에 걸친 토큰은 일부라도 센 칸 안에 있으면 맞습니다. 크리처 공간의 대부분이 범위 안에 있어야 한다고 보는 테이블이라면 그때만 `--minTokArea`를 올리세요(예: `0.5`).',
       note: 'SmartAoE에는 격자가 있는 페이지가 필요합니다. 이것들은 안내일 뿐입니다. 테이블마다 효과 범위를 하우스 룰로 정하는 경우가 많으니 규칙서를 확인하세요.',
     },
@@ -349,7 +350,7 @@ const TRANSLATION = {
           'Jumpgate 레이어',
           'Jumpgate에서는 AoE 칸이 토큰을 가릴 수 있습니다(Roll20 문제). `--aoeLayer|map`을 붙이거나 브라우저를 새로 고치세요. 컨트롤 토큰을 클릭하면 대신 칸이 선택될 수 있지만 Trigger는 그대로 작동합니다.',
         ],
-        ['붙어 있는 정사각형과 원', '`float` 없는 고정 반경 정사각형과 원은 1칸짜리 시전자에게만 맞습니다.'],
+        ['시전자에게 고정된 정사각형과 원', '`float` 없는 고정 반경 정사각형과 원은 1칸짜리 시전자에게만 맞습니다.'],
         [
           '직선 길이',
           '직선은 실제 거리를 쓰므로 대각선이 5e 격자 세기보다 짧습니다. 정확히 세려면 `--radius`를 빼고 토큰을 직접 놓으세요.',

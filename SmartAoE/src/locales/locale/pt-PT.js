@@ -12,7 +12,7 @@ const TRANSLATION = {
   },
   ready: {
     body: '**SmartAoE {version}** está pronto.',
-    hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
+    hint: 'Para receber um cartão curto a avisar que o Mod está pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
   },
   buttons: {
     menu: 'Menu',
@@ -37,9 +37,9 @@ const TRANSLATION = {
     clearConfirm: 'Escreva YES para esquecer todas as ligações de AoE',
   },
   shapesMenu: {
-    body: 'Selecione primeiro o token do lançador e depois escolha uma forma e um tamanho.',
+    body: 'Selecione primeiro o token do conjurador e depois escolha uma forma e um tamanho.',
     atRange: 'À distância',
-    fromCaster: 'A partir do lançador',
+    fromCaster: 'A partir do conjurador',
     square: 'Quadrado / cubo',
     circle: 'Círculo / esfera',
     pfCircle: 'Círculo / esfera PF',
@@ -48,6 +48,7 @@ const TRANSLATION = {
     cone5e: 'Cone 5e',
     conePF: 'Cone PF',
     variable: 'Variável',
+    size: '{size} ft',
   },
   settings: {
     language: {
@@ -76,7 +77,8 @@ const TRANSLATION = {
       2024: 'Player’s Handbook de 2024 e Tasha’s',
       all: 'todos os livros',
     },
-    extra: 'Acrescente uma salvaguarda, dano e marcadores pondo --parameters depois do nome, por exemplo: {example}',
+    extra:
+      'Acrescente um teste de resistência, dano e marcadores pondo --parameters depois do nome, por exemplo: {example}',
     unknown:
       'Não existe nenhum modelo de feitiço chamado "{name}". Abra o menu de modelos de feitiço para ver a lista.',
     macroMade:
@@ -165,7 +167,7 @@ const TRANSLATION = {
   },
   card: {
     target: 'Alvo',
-    roll: 'Rolagem',
+    roll: 'Rol.',
     passFail: 'S/F?',
     damage: 'Dano',
     dmg: 'Dano:',
@@ -178,14 +180,14 @@ const TRANSLATION = {
     subtitle: 'Ajuda e referência',
     overview: {
       heading: 'Visão geral',
-      body: 'O SmartAoE desenha áreas de efeito em mapas com grelha e decide de forma coerente que quadrados e criaturas ficam dentro delas. Pode rolar salvaguardas, aplicar dano (com resistências, vulnerabilidades e imunidades), acrescentar marcadores de condição e publicar um cartão de resultados. Este handout é só para o Mestre de Jogo e é refeito sempre que o Mod carrega.',
+      body: 'O SmartAoE desenha áreas de efeito em mapas com grelha e decide de forma coerente que quadrados e criaturas ficam dentro delas. Pode rolar testes de resistência, aplicar dano (com resistências, vulnerabilidades e imunidades), acrescentar marcadores de condição e publicar um cartão de resultados. Este handout é só para o Mestre de Jogo e é refeito sempre que o Mod carrega.',
     },
     quickStart: {
       heading: 'Início rápido',
       steps: [
         'Selecione o token do conjurador e execute `!smartaoe menu`, depois escolha um modelo de feitiço (ou execute uma macro `!smartaoe` sua; a macro `AoEGenerator` sussurra um menu de formas simples).',
         'Mova o token de controlo (a mira) para apontar; cones e linhas vão do conjurador em direção a ele.',
-        'Selecione o token de controlo e execute `!smarttrigger` (ação de token Trigger-ALL). As salvaguardas são roladas e é publicado um cartão de resultados.',
+        'Selecione o token de controlo e execute `!smarttrigger` (ação de token Trigger-ALL). Os testes de resistência são rolados e é publicado um cartão de resultados.',
         'Com `--autoApply|true` o dano e os marcadores são aplicados de imediato; caso contrário, use os botões do cartão.',
         'Apague o token de controlo (ou use `--instant|true`) para remover a AoE.',
       ],
@@ -193,7 +195,7 @@ const TRANSLATION = {
     spells: {
       heading: 'Modelos de feitiço',
       intro:
-        'Formas prontas para feitiços de área e ataques comuns dos Player’s Handbook de 2014 e 2024 e do Tasha’s Cauldron of Everything. Só o nome, a forma e o tamanho são dados: acrescente a salvaguarda, o dano e os marcadores de que o seu jogo precisa como parâmetros extra. A definição Regras de feitiços escolhe a lista e a regra da grelha.',
+        'Formas prontas para feitiços de área e ataques comuns dos Player’s Handbook de 2014 e 2024 e do Tasha’s Cauldron of Everything. Só o nome, a forma e o tamanho são dados: acrescente o teste de resistência, o dano e os marcadores de que o seu jogo precisa como parâmetros extra. A definição Regras de feitiços escolhe a lista e a regra da grelha.',
       usage: [
         'Menu: `!smartaoe spells` (acrescente `2014`, `2024`, `tce` ou `all` para outra lista), ou a macro AoESpells criada por `!smartaoe spells macro`.',
         'Um feitiço: `!smartaoe spell fireball`, com os seus parâmetros a seguir, por exemplo `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
@@ -236,7 +238,7 @@ const TRANSLATION = {
       groups: {
         shape: 'Forma e colocação',
         control: 'Token de controlo e aspeto',
-        saves: 'Salvaguardas, dano e marcadores',
+        saves: 'Testes de resistência, dano e marcadores',
         card: 'Cartão de chat',
       },
       rows: {
@@ -277,12 +279,12 @@ const TRANSLATION = {
         sounds: { values: 'nomes de faixas da jukebox', def: 'nenhum' },
         turnorder: { values: 'nome, valor, fórmula, linked', def: 'linked' },
         dc: {
-          values: 'CD da salvaguarda / 5eSTR…5eCHA ou uma fórmula (<<…>> e a{…} rolam por alvo)',
+          values: 'CD do teste de resistência / 5eSTR…5eCHA ou uma fórmula (<<…>> e a{…} rolam por alvo)',
           def: '0 / nenhum',
         },
         noSave: {
           values:
-            'sem salvaguarda (assumido quando não há --saveFormula) / nomeDoAtributo, valor para deixar personagens de fora',
+            'sem teste de resistência (assumido quando não há --saveFormula) / nomeDoAtributo, valor para deixar personagens de fora',
           def: 'false / nenhum',
         },
         damageFormula: {
@@ -290,7 +292,7 @@ const TRANSLATION = {
           def: 'nenhum',
         },
         damageType: { values: 'tipo de dano de cada fórmula', def: 'nenhum' },
-        damageSaveRule: { values: 'operação numa salvaguarda bem-sucedida', def: '*0.5' },
+        damageSaveRule: { values: 'operação num teste de resistência bem-sucedido', def: '*0.5' },
         bar: { values: 'barra(s) a alterar, por exemplo 3,1 / aplicar sem os botões do chat', def: '1 / false' },
         defences: {
           values:
@@ -304,7 +306,7 @@ const TRANSLATION = {
           def: 'custo 1',
         },
         conditions: {
-          values: 'marcador(es) numa salvaguarda falhada / bem-sucedida (@# acrescenta um número)',
+          values: 'marcador(es) num teste de resistência falhado / bem-sucedido (@# acrescenta um número)',
           def: 'nenhum',
         },
         zeroHP: { values: 'marcador quando a última barra chega a 0 / remover o token a 0', def: 'nenhum / false' },
@@ -324,8 +326,8 @@ const TRANSLATION = {
       heading: 'Exemplos',
       cube: 'Cubo de 20 ft que flutua livremente',
       cone: 'Cone 5e que roda à volta do conjurador',
-      fireball: 'Bola de Fogo: salvaguarda de DES, metade do dano, marcador de 0 PV',
-      healing: 'Cura sem salvaguarda',
+      fireball: 'Fireball: teste de resistência de DES, metade do dano, marcador de 0 PV',
+      healing: 'Cura sem teste de resistência',
     },
     grid: {
       heading: 'Regras de grelha por sistema de jogo',
@@ -361,9 +363,9 @@ const TRANSLATION = {
         ],
       ],
       ruling:
-        '**Os quadrados desenhados é que decidem.** O SmartAoE calcula quanto de cada quadrado a forma cobre e desenha só os quadrados que contam, por isso não há margem do modelo para avaliar a olho, seja qual for a regra que usa.',
+        '**Quem decide são os quadrados desenhados.** O SmartAoE calcula quanto de cada quadrado a forma cobre e desenha só os quadrados que contam, por isso não há margem do modelo para avaliar a olho, seja qual for a regra que usa.',
       size: '**Tamanho da criatura.** Os acertos decidem-se por quadrados, não por quanto da criatura a área cobre. Um token é atingido quando pelo menos `--minTokArea` dele está em quadrados contados. Com a predefinição `0.01`, uma criatura Minúscula num quadrado contado é atingida por mais pequeno que seja o token, e um token que fique entre quadrados é atingido se qualquer parte dele estiver num quadrado contado. Aumente `--minTokArea` (por exemplo `0.5`) só se a sua mesa quiser que a maior parte do espaço da criatura esteja dentro.',
-      note: 'O SmartAoE precisa de uma página com grelha. Isto são orientações: confirme no seu livro de regras, pois as mesas costumam ter regras da casa para áreas de efeito.',
+      note: 'O SmartAoE precisa de uma página com grelha. São apenas orientações: confirme no seu livro de regras, pois as mesas costumam ter regras da casa para áreas de efeito.',
     },
     integration: {
       heading: 'Outros Mods',
@@ -374,7 +376,7 @@ const TRANSLATION = {
       rows: [
         [
           'Camadas no Jumpgate',
-          'No Jumpgate os quadrados da AoE podem tapar os tokens (um problema do Roll20). Acrescente `--aoeLayer|map`, ou atualize o browser. Clicar no token de controlo pode selecionar antes um quadrado; o Trigger continua a funcionar.',
+          'No Jumpgate os quadrados da AoE podem tapar os tokens (um problema do Roll20). Acrescente `--aoeLayer|map`, ou atualize o browser. Clicar no token de controlo pode selecionar antes um quadrado; a ativação continua a funcionar.',
         ],
         [
           'Quadrados e círculos presos',
@@ -394,7 +396,7 @@ const TRANSLATION = {
         ],
         [
           'Fichas 2024 (Beacon)',
-          'Use a Mod Script Sandbox v1.5. As salvaguardas, os atributos de tipo de dano, `--ignore` e `--resource` leem a ficha 2024; os espaços de feitiço (`lvlN_slots_expended`) contam até `lvlN_slots_total`. A Resistência à Magia vem de uma característica com esse nome.',
+          'Use a Mod Script Sandbox v1.5. Os testes de resistência, os atributos de tipo de dano, `--ignore` e `--resource` leem a ficha 2024; os espaços de feitiço (`lvlN_slots_expended`) contam até `lvlN_slots_total`. A Resistência à Magia vem de uma característica com esse nome.',
         ],
         [
           'Ligações desatualizadas',

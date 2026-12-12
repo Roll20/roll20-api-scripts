@@ -8,11 +8,11 @@ const TRANSLATION = {
     macro: 'Büyü Şablonları Makrosu',
   },
   welcome: {
-    body: '**SmartAoE {version}** hazır. Büyücünün token’ını seçip bir büyü şablonu seçin ya da tüm seçenekler için Yardım handout’unu açın.',
+    body: '**SmartAoE {version}** hazır. Büyücünün token’ını seçip bir büyü şablonuna tıklayın ya da tüm seçenekler için Yardım handout’unu açın.',
   },
   ready: {
     body: '**SmartAoE {version}** hazır.',
-    hint: 'API sandbox her başladığında kısa bir hazır kartı görmek için Ayarlar’da "{setting}" seçeneğini açın.',
+    hint: 'API sandbox her başladığında Mod’un hazır olduğunu bildiren kısa bir kart görmek için Ayarlar’da "{setting}" seçeneğini açın.',
   },
   buttons: {
     menu: 'Menü',
@@ -22,8 +22,8 @@ const TRANSLATION = {
     spells: 'Büyü şablonları',
     generator: 'Şekiller menüsü',
     macro: 'Makro oluştur',
-    clearCache: 'AoE bağlantılarını temizle',
-    allBooks: 'Tüm kitaplar',
+    clearCache: 'AoE bağlantılarını unut',
+    allBooks: 'Tümü',
     rules2014: '2014 listesi',
     rules2024: '2024 listesi',
   },
@@ -32,12 +32,12 @@ const TRANSLATION = {
     off: 'Kapalı',
   },
   menu: {
-    body: 'Önce büyücünün token’ını seçin, sonra ne çizileceğini seçin.',
+    body: 'Önce büyücünün token’ını seçin, sonra ne çizeceğinizi belirleyin.',
     tools: 'Araçlar',
     clearConfirm: 'Tüm AoE bağlantılarını unutmak için YES yazın',
   },
   shapesMenu: {
-    body: 'Önce büyücünün jetonunu seçin, ardından bir şekil ve boyut seçin.',
+    body: 'Önce büyücünün token’ını seçin, ardından bir şekil ve boyut seçin.',
     atRange: 'Menzilde',
     fromCaster: 'Büyücüden',
     square: 'Kare / küp',
@@ -47,7 +47,8 @@ const TRANSLATION = {
     cone: 'Koni (açıyı sorar)',
     cone5e: '5e koni',
     conePF: 'PF koni',
-    variable: 'Değişken',
+    variable: 'Serbest',
+    size: '{size} ft',
   },
   settings: {
     language: {
@@ -69,7 +70,7 @@ const TRANSLATION = {
   },
   spells: {
     intro:
-      'Büyücünün token’ını seçin, sonra bir büyüye tıklayın. ⟳ işaretli büyüler kalıcıdır: bir yaratık için Trigger-Target ile tetikleyin.',
+      'Büyücünün token’ını seçin, sonra bir büyüye tıklayın. ⟳ işaretli büyüler bir süre devam eder: bir yaratık için Trigger-Target ile tetikleyin.',
     listFor: 'Gösterilen: {list}.',
     lists: {
       2014: '2014 Player’s Handbook ve Tasha’s',
@@ -106,10 +107,10 @@ const TRANSLATION = {
       'SmartAoE, {name} koleksiyon makrosunu oluşturdu. Seçeneklerini oyun sisteminize göre kısaltmak isteyebilirsiniz.',
     macroFailed: 'SmartAoE, {name} koleksiyon makrosunu oluşturamadı.',
     damageApplied: '{name} hedefine {amount} hasar uygulandı',
-    healed: '{name} {amount} iyileştirildi',
-    healedMax: '{name} {amount} iyileştirildi (maksimumda)',
+    healed: '{name}, {amount} can puanı iyileştirildi',
+    healedMax: '{name}, {amount} can puanı iyileştirildi (en yüksek değerde)',
     resourceSpentUp: '{alias}: {cost} kullanıldı. Şu an {limit} içinden {value} kullanıldı.',
-    resourceSpentDown: '{alias} {cost} azaltıldı. Güncel değer = {value}',
+    resourceSpentDown: '{alias} {cost} kadar azaldı. Güncel değer = {value}',
     coneWidth: 'Koni genişliği hesaplanamadı, bu yüzden 90° koni kullanılıyor.',
     playerColour: '{key} için oyuncu rengi kullanılamadı, bu yüzden varsayılan renk kullanılıyor.',
     gridlessUnits:
@@ -194,8 +195,8 @@ const TRANSLATION = {
       usage: [
         'Menü: `!smartaoe spells` (başka bir liste için `2014`, `2024`, `tce` ya da `all` ekleyin) ya da `!smartaoe spells macro` ile oluşturulan AoESpells makrosu.',
         'Tek büyü: `!smartaoe spell fireball`, ardından kendi parametreleriniz, örneğin `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
-        '⟳ işaretli büyüler kalıcı bir alan oluşturur: alana giren ya da turuna orada başlayan bir yaratık için Trigger-Target (`!smartquery`) ile tetikleyin. Diğerleri tetiklendikten sonra kaldırılır.',
-        'Küpler ve küreler yüzer: yerleştirmek için kontrol token’ını hareket ettirin. Yayılımlar (emanations) büyücüyle birlikte hareket eder.',
+        '⟳ işaretli büyüler bir süre kalan bir alan oluşturur: alana giren ya da turuna orada başlayan bir yaratık için Trigger-Target (`!smartquery`) ile tetikleyin. Diğerleri tetiklendikten sonra kaldırılır.',
+        'Küpler ve küreler yüzer: yerleştirmek için kontrol token’ını hareket ettirin. Yayılımlar büyücüyle birlikte hareket eder.',
       ],
       colSpell: 'Büyü',
       colShape: 'Şekil',
@@ -297,9 +298,9 @@ const TRANSLATION = {
         },
         conditions: { values: 'başarısız / başarılı kurtarmada işaretçi(ler) (@# bir sayı ekler)', def: 'yok' },
         zeroHP: { values: 'son çubuk 0’a ulaştığında işaretçi / 0’da token’ı kaldır', def: 'yok / false' },
-        casterCondition: { values: 'büyücü üzerinde işaretçi ya da "marker, onFail"', def: 'yok' },
+        casterCondition: { values: 'büyücü üzerinde işaretçi ya da "işaretçi, onFail"', def: 'yok' },
         cardText: { values: 'kart başlığı, alt başlıklar ve açıklama (%br% = satır sonu)', def: 'SmartAoE' },
-        hideNames: { values: 'hedefleri Target_1, Target_2… olarak göster', def: 'false' },
+        hideNames: { values: 'hedefleri Hedef_1, Hedef_2… olarak göster', def: 'false' },
         whisper: { values: 'tüm kartı / yalnızca sonuçları fısılda', def: 'false' },
         chatAvatars: { values: 'sohbet avatarları kapalıysa false', def: 'true' },
         styling: {
@@ -341,7 +342,7 @@ const TRANSLATION = {
         ],
         [
           'Pathfinder 2e, Starfinder 2e: patlamalar bir ızgara köşesinden başlar ve hareket gibi ölçülür; bir yaratığın kapladığı alandaki herhangi bir kare alandaysa yaratık etkilenir',
-          'Patlamalar için `--forceIntersection|1` ile `PFcircle`, koniler için `PFcone`, çizgiler için `line`; `--minTokArea` değerini `0.01` bırakın. Yayılımlar (bir yaratığın alanının kenarlarından) tam olarak modellenmez: Medium bir yaratığın merkezinden bir `PFcircle` en yakın sonuçtur',
+          'Patlamalar için `--forceIntersection|1` ile `PFcircle`, koniler için `PFcone`, çizgiler için `line`; `--minTokArea` değerini `0.01` bırakın. Yayılımlar (bir yaratığın alanının kenarlarından) tam olarak modellenmez: orta boy (Medium) bir yaratığın merkezinden çizilen bir `PFcircle` en yakın sonucu verir',
         ],
         ['Şablonun dokunduğu her yaratığın etkilendiği şablonlar', 'Varsayılanlar (`0.01` / `0.01`)'],
         [
@@ -350,9 +351,9 @@ const TRANSLATION = {
         ],
       ],
       ruling:
-        '**Çizilen kareler hükümdür.** SmartAoE şeklin her kareyi ne kadar kapladığını hesaplar ve yalnızca sayılan kareleri çizer; böylece hangi kuralı kullanırsanız kullanın gözle değerlendirilecek bir şablon kenarı kalmaz.',
-      size: '**Yaratık boyutu.** İsabetler, alanın bir yaratığın ne kadarını kapladığına göre değil, karelere göre belirlenir. Bir token’ın en az `--minTokArea` kadarı sayılan karelerdeyse token etkilenir. Varsayılan `0.01` ile sayılan bir karedeki Tiny bir yaratık, token’ı ne kadar küçük olursa olsun etkilenir; birden fazla kareye taşan bir token da herhangi bir kısmı sayılan bir karedeyse etkilenir. `--minTokArea` değerini (örn. `0.5`) yalnızca masanız bir yaratığın alanının çoğunun içeride olmasını istiyorsa yükseltin.',
-      note: 'SmartAoE ızgaralı bir sayfa gerektirir. Bunlar yalnızca rehberdir: kural kitabınıza bakın, çünkü masalar etki alanları için sık sık ev kuralları kullanır.',
+        '**Son sözü çizilen kareler söyler.** SmartAoE şeklin her kareyi ne kadar kapladığını hesaplar ve yalnızca sayılan kareleri çizer; böylece hangi kuralı kullanırsanız kullanın gözle değerlendirilecek bir şablon kenarı kalmaz.',
+      size: '**Yaratık boyutu.** İsabetler, alanın bir yaratığın ne kadarını kapladığına göre değil, karelere göre belirlenir. Bir token’ın en az `--minTokArea` kadarı sayılan karelerdeyse token etkilenir. Varsayılan `0.01` ile sayılan bir karedeki minik (Tiny) bir yaratık, token’ı ne kadar küçük olursa olsun etkilenir; birden fazla kareye taşan bir token da herhangi bir kısmı sayılan bir karedeyse etkilenir. `--minTokArea` değerini (örn. `0.5`) yalnızca grubunuz bir yaratığın alanının çoğunun içeride olmasını istiyorsa yükseltin.',
+      note: 'SmartAoE ızgaralı bir sayfa gerektirir. Bunlar yalnızca rehberdir: kural kitabınıza bakın, çünkü oyun grupları etki alanları için sık sık ev kuralları kullanır.',
     },
     integration: {
       heading: 'Diğer Mod’lar',
@@ -363,7 +364,7 @@ const TRANSLATION = {
       rows: [
         [
           'Jumpgate katmanları',
-          'Jumpgate’te AoE kareleri token’ları örtebilir (bir Roll20 sorunu). `--aoeLayer|map` ekleyin ya da tarayıcıyı yenileyin. Kontrol token’ına tıklamak onun yerine bir kare seçebilir; Trigger yine çalışır.',
+          'Jumpgate’te AoE kareleri token’ları örtebilir (bir Roll20 sorunu). `--aoeLayer|map` ekleyin ya da tarayıcıyı yenileyin. Kontrol token’ına tıklamak onun yerine bir kare seçebilir; tetikleme yine çalışır.',
         ],
         [
           'Bağlı kareler ve daireler',

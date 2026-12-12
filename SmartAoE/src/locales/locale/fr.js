@@ -22,7 +22,7 @@ const TRANSLATION = {
     spells: 'Modèles de sorts',
     generator: 'Menu des formes',
     macro: 'Créer la macro',
-    clearCache: 'Effacer les liens de zone',
+    clearCache: 'Oublier les liens de zone',
     allBooks: 'Tous les livres',
     rules2014: 'Liste 2014',
     rules2024: 'Liste 2024',
@@ -48,6 +48,7 @@ const TRANSLATION = {
     cone5e: 'Cône 5e',
     conePF: 'Cône PF',
     variable: 'Variable',
+    size: '{size} ft',
   },
   settings: {
     language: {
@@ -81,7 +82,7 @@ const TRANSLATION = {
     unknown:
       'Il n’existe aucun modèle de sort appelé « {name} ». Ouvrez le menu des modèles de sorts pour voir la liste.',
     macroMade:
-      'La macro {macro} est prête : elle ouvre le menu des modèles de sorts. Cochez « Dans la barre » sur la macro pour l’afficher.',
+      'La macro {macro} est prête : elle ouvre le menu des modèles de sorts. Cochez "In Bar" sur la macro pour l’afficher.',
     macroUpdated: 'La macro {macro} a été mise à jour.',
     shapes: {
       sphere: 'rayon de {size} ft',
@@ -92,8 +93,8 @@ const TRANSLATION = {
       emanation: '{size} ft autour du lanceur',
     },
     books: {
-      2014: 'PHB 2014',
-      2024: 'PHB 2024',
+      2014: 'MdJ 2014',
+      2024: 'MdJ 2024',
       tce: 'Tasha',
     },
   },
@@ -116,7 +117,7 @@ const TRANSLATION = {
     playerColour: 'Impossible d’utiliser la couleur du joueur pour {key} : la couleur par défaut est utilisée.',
     gridlessUnits:
       'Unités « u » sur une carte sans grille : le rayon est calculé en pixels et sera sans doute bien plus petit que prévu.',
-    moveFirst: 'Déplacez le jeton de contrôle de la zone pour dessiner la zone avant de la déclencher.',
+    moveFirst: 'Déplacez le jeton de contrôle pour tracer la zone avant de la déclencher.',
   },
   errors: {
     gmOnly: 'Seul le MJ peut faire cela.',
@@ -127,9 +128,10 @@ const TRANSLATION = {
     selectTokenToPing: 'Sélectionnez un jeton, ou donnez son id, pour le signaler.',
     selectTokenToRotate: 'Sélectionnez un jeton pour continuer.',
     selectControlToken: 'Sélectionnez un jeton de contrôle de zone (ou son lanceur) à déclencher, ou donnez son id.',
-    notAnAoE: 'Ce jeton ne fait pas partie d’une SmartAoE. Sélectionnez un jeton de contrôle de zone (ou son lanceur).',
+    notAnAoE:
+      'Ce jeton ne fait partie d’aucune zone SmartAoE. Sélectionnez un jeton de contrôle de zone (ou son lanceur).',
     noToken: 'Il n’y a aucun jeton avec l’id {id}.',
-    noTokenMaybeDeleted: 'Il n’y a aucun jeton avec l’id {id}. Il a peut-être été supprimé, ou l’id est faux.',
+    noTokenMaybeDeleted: 'Il n’y a aucun jeton avec l’id {id}. Il a peut-être été supprimé, ou l’id est erroné.',
     apiNeedsIds: 'Quand SmartAoE est appelé par un autre Mod, celui-ci doit passer --selectedID et --playerID.',
     noOrigin:
       'Impossible de trouver le lanceur à partir de --selectedID. Si un id de personnage a été passé, vérifiez sur quelle page se trouve le ruban des joueurs.',
@@ -147,12 +149,12 @@ const TRANSLATION = {
     noControlCharacter: 'Le personnage « {name} » doit être dans le journal avec un jeton par défaut.',
     noControlSide: 'Le jeton de contrôle n’a pas de face {side} (il en a {count}).',
     noImage:
-      'Impossible de trouver l’image du jeton par défaut de {name}. L’image doit être téléversée dans votre bibliothèque Roll20.',
+      'Impossible de trouver l’image du jeton par défaut de {name}. L’image doit être importée dans votre bibliothèque Roll20.',
     unexpected: 'Un problème est survenu : {message}',
     rollsFailed: 'Un problème est survenu pendant le traitement des jets. Roll20 a répondu : {message}',
     jukebox: 'Il n’y a aucune piste de juke-box appelée {name} dans cette partie.',
     offsetNotNumber: 'Le --offset n’est pas un nombre. Écrivez-le --offset|x,y en cases.',
-    offsetRange: 'Le --offset est trop loin. Écrivez-le --offset|x,y en cases (50 au maximum).',
+    offsetRange: 'Le --offset est trop grand. Écrivez-le --offset|x,y en cases (50 au maximum).',
     resourceCost: 'Le coût de --resource n’est pas un nombre ({value}).',
     turnValue: 'La valeur de --turnorder n’est pas un nombre : 0 est utilisé.',
     turnFormula: 'La formule de --turnorder n’est pas un nombre : elle est ignorée.',
@@ -161,7 +163,7 @@ const TRANSLATION = {
     ignore: 'Écrivez --ignore sous la forme --ignore|nomAttribut,valeur.',
     unknownParameter: 'Paramètre inconnu : --{name}.',
     inlineRoll:
-      'Le jet intégré {index} n’a pas de résultat. Un autre Mod a sans doute transmis cette commande sans ses jets, comme le fait !forselected de SelectManager. Écrivez le jet <<formule>> au lieu de [[formule]], par exemple --damageFormula1|<<8d6>>, pour que SmartAoE le lance lui-même.',
+      'Le jet en ligne {index} n’a pas de résultat. Un autre Mod a sans doute transmis cette commande sans ses jets, comme le fait !forselected de SelectManager. Écrivez le jet <<formule>> au lieu de [[formule]], par exemple --damageFormula1|<<8d6>>, pour que SmartAoE le lance lui-même.',
   },
   card: {
     target: 'Cible',
@@ -225,7 +227,7 @@ const TRANSLATION = {
       remove: 'Retire toutes les zones et tous les jetons de contrôle liés au jeton sélectionné.',
       clearCache:
         'Oublie tous les liens de zone enregistrés dans la partie (les jetons et les dessins restent). À n’utiliser que si les liens sont corrompus.',
-      apply: 'Utilisée par les boutons d’application de la carte de chat. Normalement pas tapée à la main.',
+      apply: 'Utilisée par les boutons Appliquer de la carte de chat. On ne la tape normalement pas à la main.',
     },
     params: {
       heading: 'Paramètres de !smartaoe',
@@ -298,7 +300,7 @@ const TRANSLATION = {
         rules: { values: 'opération pour la résistance / la vulnérabilité (l’immunité est *0)', def: '*0.5 / *2' },
         resource: {
           values:
-            'nomAttribut, coût, alias, limite : une ressource (par ex. un emplacement de sort) que le lanceur dépense. Elle décompte jusqu’à 0, ou avec une limite (un nombre, max ou un attribut) compte jusqu’à elle. Les emplacements de sorts de la fiche 2024 (lvlN_slots_expended) comptent jusqu’à lvlN_slots_total sans limite',
+            'nomAttribut, coût, alias, limite : une ressource (par ex. un emplacement de sort) que le lanceur dépense. Elle descend jusqu’à 0 ou, avec une limite (un nombre, max ou un attribut), monte jusqu’à cette limite. Les emplacements de sorts de la fiche 2024 (lvlN_slots_expended) montent jusqu’à lvlN_slots_total sans limite',
           def: 'coût 1',
         },
         conditions: { values: 'marqueur(s) sur une sauvegarde ratée / réussie (@# ajoute un nombre)', def: 'aucun' },
@@ -319,22 +321,22 @@ const TRANSLATION = {
       heading: 'Exemples',
       cube: 'Cube de 20 ft qui flotte librement',
       cone: 'Cône 5e qui tourne autour du lanceur',
-      fireball: 'Boule de feu : sauvegarde de DEX, moitié des dégâts, marqueur à 0 PV',
+      fireball: 'Fireball : sauvegarde de DEX, moitié des dégâts, marqueur à 0 PV',
       healing: 'Soins sans sauvegarde',
     },
     grid: {
       heading: 'Règles de grille par système de jeu',
       intro:
-        'Deux réglages décident quelles cases et quelles créatures une zone touche : `--minGridArea` (quelle part d’une case doit être couverte pour qu’elle compte) et `--minTokArea` (quelle part d’un jeton doit être dans les cases comptées). Les deux valent `0.01` par défaut, donc presque tout chevauchement compte. Réglez-les selon les règles de votre jeu :',
+        'Deux paramètres décident quelles cases et quelles créatures une zone touche : `--minGridArea` (quelle part d’une case doit être couverte pour qu’elle compte) et `--minTokArea` (quelle part d’un jeton doit être dans les cases comptées). Les deux valent `0.01` par défaut, donc presque tout chevauchement compte. Réglez-les selon les règles de votre jeu :',
       colRules: 'Règles',
-      colSettings: 'Réglages',
+      colSettings: 'Paramètres',
       rows: [
         [
           'D&D 5e 2024 : une zone qui couvre au moins la moitié d’une case affecte toute la case',
           '`--minGridArea|0.5` ; les cônes avec `--aoeType|5econe`',
         ],
         [
-          'D&D 5e 2014, Guide du maître : la règle de la demi-case est donnée pour les zones circulaires (sphères, cylindres)',
+          'D&D 5e 2014, Guide du Maître : la règle de la demi-case est donnée pour les zones circulaires (sphères, cylindres)',
           '`--minGridArea|0.5` sur les cercles ; les valeurs par défaut sur les autres formes',
         ],
         [
@@ -347,17 +349,17 @@ const TRANSLATION = {
         ],
         [
           'Pathfinder 2e, Starfinder 2e : les explosions partent d’un coin de la grille et se mesurent comme le déplacement ; une créature est touchée si une case de son espace est dans la zone',
-          '`PFcircle` avec `--forceIntersection|1` pour les explosions, `PFcone` pour les cônes, `line` pour les lignes ; laissez `--minTokArea` à `0.01`. Les émanations (depuis les côtés de l’espace d’une créature) ne sont pas modélisées exactement : un `PFcircle` depuis le centre d’une créature de taille Moyenne est le plus proche',
+          '`PFcircle` avec `--forceIntersection|1` pour les explosions, `PFcone` pour les cônes, `line` pour les lignes ; laissez `--minTokArea` à `0.01`. Les émanations (depuis les côtés de l’espace d’une créature) ne sont pas modélisées exactement : un `PFcircle` depuis le centre d’une créature de taille Moyenne est ce qui s’en rapproche le plus',
         ],
         ['Gabarits où toute créature touchée par le gabarit est affectée', 'Les valeurs par défaut (`0.01` / `0.01`)'],
         [
           'Une case ne compte que si son centre est dans la zone',
-          'Pas de réglage exact ; `--minGridArea|0.5` est le plus proche pour les cercles',
+          'Pas de paramètre exact ; `--minGridArea|0.5` est le plus proche pour les cercles',
         ],
       ],
       ruling:
         '**Les cases dessinées font foi.** SmartAoE calcule quelle part de chaque case la forme couvre et ne dessine que les cases qui comptent : il n’y a donc pas de bord de gabarit à juger à l’œil, quelle que soit la règle utilisée.',
-      size: '**Taille des créatures.** Les cibles sont décidées par cases, pas par la part de la créature que la zone couvre. Un jeton est touché quand au moins `--minTokArea` de lui se trouve dans des cases comptées. Avec la valeur par défaut `0.01`, une créature Très petite dans une case comptée est touchée quelle que soit la taille de son jeton, et un jeton à cheval sur plusieurs cases est touché si une partie de lui est dans une case comptée. N’augmentez `--minTokArea` (par ex. `0.5`) que si votre table veut que la plus grande partie de l’espace d’une créature soit dedans.',
+      size: '**Taille des créatures.** Ce sont les cases qui décident qui est touché, pas la part de la créature que couvre la zone. Un jeton est touché quand une part d’au moins `--minTokArea` de sa surface se trouve dans des cases comptées. Avec la valeur par défaut `0.01`, une créature de taille Très petite dans une case comptée est touchée quelle que soit la taille de son jeton, et un jeton à cheval sur plusieurs cases est touché dès qu’une partie se trouve dans une case comptée. N’augmentez `--minTokArea` (par ex. `0.5`) que si votre table veut que la plus grande partie de l’espace d’une créature soit dedans.',
       note: 'SmartAoE a besoin d’une page quadrillée. Ce sont des repères : vérifiez votre livre de règles, car les tables adaptent souvent les zones d’effet à leur façon.',
     },
     integration: {
@@ -384,12 +386,12 @@ const TRANSLATION = {
           'Passez `--selectedID` et `--playerID`, ou installez SelectManager et lancez `!smconfig +playerid` une fois.',
         ],
         [
-          '!forselected et jets intégrés',
-          'Le `!forselected` de SelectManager supprime les jets intégrés : écrivez donc les jets `<<…>>` au lieu de `[[…]]`, par ex. `--damageFormula1|<<8d6>>`.',
+          '!forselected et jets en ligne',
+          'Le `!forselected` de SelectManager supprime les jets en ligne : écrivez donc les jets `<<…>>` au lieu de `[[…]]`, par ex. `--damageFormula1|<<8d6>>`.',
         ],
         [
           'Fiches 2024 (Beacon)',
-          'Utilisez le Mod Script Sandbox v1.5. Les sauvegardes, les attributs de types de dégâts, `--ignore` et `--resource` lisent la fiche 2024 ; les emplacements de sorts (`lvlN_slots_expended`) comptent jusqu’à `lvlN_slots_total`. La Résistance à la magie vient d’une aptitude de ce nom.',
+          'Utilisez le Mod Script Sandbox v1.5. Les sauvegardes, les attributs de types de dégâts, `--ignore` et `--resource` lisent la fiche 2024 ; les emplacements de sorts (`lvlN_slots_expended`) montent jusqu’à `lvlN_slots_total`. La Résistance à la magie vient d’une aptitude de ce nom.',
         ],
         [
           'Liens périmés',

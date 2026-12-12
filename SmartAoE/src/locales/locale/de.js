@@ -8,7 +8,7 @@ const TRANSLATION = {
     macro: 'Makro für Zaubervorlagen',
   },
   welcome: {
-    body: '**SmartAoE {version}** ist bereit. Wähle das Token eines Zauberwirkers und eine Zaubervorlage, oder öffne das Hilfe-Handout für alle Optionen.',
+    body: '**SmartAoE {version}** ist bereit. Wähle das Token eines Zauberwirkers und eine Zaubervorlage oder öffne das Hilfe-Handout für alle Optionen.',
   },
   ready: {
     body: '**SmartAoE {version}** ist bereit.',
@@ -22,7 +22,7 @@ const TRANSLATION = {
     spells: 'Zaubervorlagen',
     generator: 'Formenmenü',
     macro: 'Makro erstellen',
-    clearCache: 'AoE-Verknüpfungen löschen',
+    clearCache: 'AoE-Links vergessen',
     allBooks: 'Alle Bücher',
     rules2014: 'Liste 2014',
     rules2024: 'Liste 2024',
@@ -34,12 +34,12 @@ const TRANSLATION = {
   menu: {
     body: 'Wähle zuerst das Token des Zauberwirkers und dann, was gezeichnet werden soll.',
     tools: 'Werkzeuge',
-    clearConfirm: 'Tippe YES um alle AoE-Verknüpfungen zu vergessen',
+    clearConfirm: 'Tippe YES, um alle AoE-Verknüpfungen zu vergessen',
   },
   shapesMenu: {
-    body: 'Wähle zuerst die Spielfigur des Zaubernden, dann eine Form und Größe.',
+    body: 'Wähle zuerst das Token des Zauberwirkers, dann eine Form und Größe.',
     atRange: 'Auf Entfernung',
-    fromCaster: 'Vom Zaubernden aus',
+    fromCaster: 'Vom Zauberwirker aus',
     square: 'Quadrat / Würfel',
     circle: 'Kreis / Kugel',
     pfCircle: 'PF-Kreis / Kugel',
@@ -47,7 +47,8 @@ const TRANSLATION = {
     cone: 'Kegel (fragt nach dem Winkel)',
     cone5e: '5e-Kegel',
     conePF: 'PF-Kegel',
-    variable: 'Variabel',
+    variable: 'Frei',
+    size: '{size} Fuß',
   },
   settings: {
     language: {
@@ -69,7 +70,7 @@ const TRANSLATION = {
   },
   spells: {
     intro:
-      'Wähle das Token des Zauberwirkers und klicke dann auf einen Zauber. Mit ⟳ markierte Zauber halten an: löse sie für eine Kreatur mit Trigger-Target aus.',
+      'Wähle das Token des Zauberwirkers und klicke dann auf einen Zauber. Mit ⟳ markierte Zauber bleiben bestehen: Löse sie mit Trigger-Target für eine Kreatur aus.',
     listFor: 'Angezeigt: {list}.',
     lists: {
       2014: 'Spielerhandbuch 2014 und Tasha’s',
@@ -80,7 +81,7 @@ const TRANSLATION = {
       'Füge Rettungswurf, Schaden und Marker hinzu, indem du --parameters hinter den Namen setzt, zum Beispiel: {example}',
     unknown: 'Es gibt keine Zaubervorlage namens „{name}“. Öffne das Menü der Zaubervorlagen, um die Liste zu sehen.',
     macroMade:
-      'Das Makro {macro} ist bereit: Es öffnet das Menü der Zaubervorlagen. Setze beim Makro das Häkchen „In Leiste“, um es anzuzeigen.',
+      'Das Makro {macro} ist bereit: Es öffnet das Menü der Zaubervorlagen. Setze beim Makro das Häkchen bei „In Bar“, um es anzuzeigen.',
     macroUpdated: 'Das Makro {macro} wurde aktualisiert.',
     shapes: {
       sphere: '{size} Fuß Radius',
@@ -105,7 +106,7 @@ const TRANSLATION = {
     macroMade:
       'SmartAoE hat das Sammelmakro {name} erstellt. Vielleicht möchtest du seine Optionen an dein Spielsystem anpassen.',
     macroFailed: 'SmartAoE konnte das Sammelmakro {name} nicht erstellen.',
-    damageApplied: '{amount} Schaden auf {name} angewendet',
+    damageApplied: '{name} erleidet {amount} Schaden',
     healed: '{name} um {amount} geheilt',
     healedMax: '{name} um {amount} geheilt (Maximum erreicht)',
     resourceSpentUp: '{alias}: {cost} verbraucht. Jetzt {value} von {limit} verbraucht.',
@@ -166,8 +167,8 @@ const TRANSLATION = {
     target: 'Ziel',
     roll: 'Wurf',
     passFail: 'E/M?',
-    damage: 'Schad.',
-    dmg: 'Schad.:',
+    damage: 'Schd.',
+    dmg: 'Schd.:',
     pass: 'E',
     fail: 'M',
     unnamed: 'Ziel_{n}',
@@ -177,14 +178,14 @@ const TRANSLATION = {
     subtitle: 'Hilfe & Referenz',
     overview: {
       heading: 'Überblick',
-      body: 'SmartAoE zeichnet Wirkungsbereiche auf Karten mit Raster und entscheidet einheitlich, welche Felder und Kreaturen darin liegen. Es kann Rettungswürfe würfeln, Schaden anwenden (mit Resistenzen, Anfälligkeiten und Immunitäten), Zustandsmarker setzen und eine Ergebniskarte posten. Dieses Handout ist nur für den SL und wird bei jedem Laden des Mods neu erstellt.',
+      body: 'SmartAoE zeichnet Wirkungsbereiche auf Karten mit Raster und entscheidet einheitlich, welche Felder und Kreaturen darin liegen. Es kann Rettungswürfe würfeln, Schaden anwenden (mit Resistenzen, Anfälligkeiten und Immunitäten), Zustandsmarker setzen und eine Ergebniskarte in den Chat stellen. Dieses Handout ist nur für den SL und wird bei jedem Laden des Mods neu erstellt.',
     },
     quickStart: {
       heading: 'Schnellstart',
       steps: [
         'Wähle das Token des Zauberwirkers, führe `!smartaoe menu` aus und wähle eine Zaubervorlage (oder führe ein eigenes `!smartaoe`-Makro aus; das Makro `AoEGenerator` flüstert ein Menü mit einfachen Formen).',
         'Bewege das Steuer-Token (das Fadenkreuz) zum Zielen; Kegel und Linien verlaufen vom Zauberwirker aus darauf zu.',
-        'Wähle das Steuer-Token und führe `!smarttrigger` aus (Token-Aktion Trigger-ALL). Die Rettungswürfe werden gewürfelt und eine Ergebniskarte wird gepostet.',
+        'Wähle das Steuer-Token und führe `!smarttrigger` aus (Token-Aktion Trigger-ALL). Die Rettungswürfe werden gewürfelt und eine Ergebniskarte erscheint im Chat.',
         'Mit `--autoApply|true` werden Schaden und Marker sofort angewendet; sonst nutze die Schaltflächen auf der Karte.',
         'Lösche das Steuer-Token (oder nutze `--instant|true`), um den AoE zu entfernen.',
       ],
@@ -216,7 +217,7 @@ const TRANSLATION = {
       set: 'Zeigt die Einstellungen oder ändert eine davon (nur SL).',
       help: 'Erstellt dieses Hilfe-Handout neu und flüstert einen Link dazu.',
       trigger:
-        'Löst den AoE des gewählten Steuer-Tokens (oder den mit der angegebenen ID) auf alles darin aus. Es funktioniert auch, eines der AoE-Felder zu wählen.',
+        'Löst den AoE des gewählten Steuer-Tokens (oder den mit der angegebenen ID) auf alles darin aus. Man kann auch eines der AoE-Felder wählen.',
       query:
         'Löst nur die AoEs aus, die das Feld eines Tokens überlappen, z. B. `!smartquery @{target|Choose a Target|token_id}` für Effekte zu Beginn oder Ende eines Zuges.',
       rotate: 'Verschiebt den Ursprung eines Kegels zur nächsten Ecke oder Seite des Zauberwirkers.',
@@ -309,7 +310,7 @@ const TRANSLATION = {
         zeroHP: { values: 'Marker, wenn die letzte Leiste 0 erreicht / Token bei 0 entfernen', def: 'keiner / false' },
         casterCondition: { values: 'Marker auf dem Zauberwirker, oder "Marker, onFail"', def: 'keiner' },
         cardText: { values: 'Kartentitel, Untertitel und Beschreibung (%br% = Zeilenumbruch)', def: 'SmartAoE' },
-        hideNames: { values: 'Ziele als Target_1, Target_2… anzeigen', def: 'false' },
+        hideNames: { values: 'Ziele als Ziel_1, Ziel_2… anzeigen', def: 'false' },
         whisper: { values: 'ganze Karte flüstern / nur die Ergebnisse', def: 'false' },
         chatAvatars: { values: 'false, wenn Chat-Avatare ausgeschaltet sind', def: 'true' },
         styling: {
@@ -323,7 +324,7 @@ const TRANSLATION = {
       heading: 'Beispiele',
       cube: '20-Fuß-Würfel, der frei schwebt',
       cone: '5e-Kegel, der sich um den Zauberwirker dreht',
-      fireball: 'Feuerball: GES-Rettungswurf, halber Schaden, Marker bei 0 TP',
+      fireball: 'Fireball: GES-Rettungswurf, halber Schaden, Marker bei 0 TP',
       healing: 'Heilung ohne Rettungswurf',
     },
     grid: {
@@ -376,10 +377,10 @@ const TRANSLATION = {
       rows: [
         [
           'Ebenen in Jumpgate',
-          'In Jumpgate können die AoE-Felder Token verdecken (ein Roll20-Problem). Füge `--aoeLayer|map` hinzu oder lade den Browser neu. Ein Klick auf das Steuer-Token wählt eventuell stattdessen ein Feld aus; das Auslösen funktioniert trotzdem.',
+          'In Jumpgate können die AoE-Felder Token verdecken (ein Roll20-Problem). Füge `--aoeLayer|map` hinzu oder lade den Browser neu. Ein Klick auf das Steuer-Token wählt eventuell stattdessen ein Feld aus; Trigger funktioniert trotzdem.',
         ],
         [
-          'Angehängte Quadrate und Kreise',
+          'Mitgeführte Quadrate und Kreise',
           'Quadrate und Kreise mit festem Radius ohne `float` passen nur zu Zauberwirkern, die ein Feld groß sind.',
         ],
         [

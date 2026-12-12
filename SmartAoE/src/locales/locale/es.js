@@ -22,7 +22,7 @@ const TRANSLATION = {
     spells: 'Plantillas de conjuros',
     generator: 'Menú de formas',
     macro: 'Crear macro',
-    clearCache: 'Borrar vínculos de áreas',
+    clearCache: 'Olvidar vínculos de áreas',
     allBooks: 'Todos los libros',
     rules2014: 'Lista 2014',
     rules2024: 'Lista 2024',
@@ -48,6 +48,7 @@ const TRANSLATION = {
     cone5e: 'Cono 5e',
     conePF: 'Cono PF',
     variable: 'Variable',
+    size: '{size} pies',
   },
   settings: {
     language: {
@@ -81,7 +82,7 @@ const TRANSLATION = {
     unknown:
       'No hay ninguna plantilla de conjuro llamada «{name}». Abre el menú de plantillas de conjuros para ver la lista.',
     macroMade:
-      'La macro {macro} está lista: abre el menú de plantillas de conjuros. Marca «En la barra» en la macro para mostrarla.',
+      'La macro {macro} está lista: abre el menú de plantillas de conjuros. Marca "In Bar" en la macro para mostrarla.',
     macroUpdated: 'Se ha actualizado la macro {macro}.',
     shapes: {
       sphere: 'radio de {size} pies',
@@ -107,10 +108,10 @@ const TRANSLATION = {
     macroMade:
       'SmartAoE ha creado la macro de colección {name}. Quizá quieras recortar sus opciones para adaptarlas a tu sistema de juego.',
     macroFailed: 'SmartAoE no pudo crear la macro de colección {name}.',
-    damageApplied: 'Se aplicaron {amount} de daño a {name}',
-    healed: '{name} curado en {amount}',
-    healedMax: '{name} curado en {amount} (al máximo)',
-    resourceSpentUp: '{alias}: {cost} gastado. Ahora {value} de {limit} gastado.',
+    damageApplied: 'Se ha aplicado {amount} de daño a {name}',
+    healed: 'Se ha curado {amount} a {name}',
+    healedMax: 'Se ha curado {amount} a {name} (al máximo)',
+    resourceSpentUp: '{alias}: se gasta {cost}. Ya van {value} de {limit} gastados.',
     resourceSpentDown: '{alias} reducido en {cost}. Valor actual = {value}',
     coneWidth: 'No se pudo calcular la anchura del cono, así que se usa un cono de 90°.',
     playerColour: 'No se pudo usar el color del jugador para {key}, así que se usa el color por defecto.',
@@ -127,7 +128,8 @@ const TRANSLATION = {
     selectTokenToPing: 'Selecciona una ficha, o indica su id, para señalarla.',
     selectTokenToRotate: 'Selecciona una ficha para continuar.',
     selectControlToken: 'Selecciona una ficha de control de área (o su lanzador) para activarla, o indica su id.',
-    notAnAoE: 'Esa ficha no forma parte de una SmartAoE. Selecciona una ficha de control de área (o su lanzador).',
+    notAnAoE:
+      'Esa ficha no forma parte de ningún área de SmartAoE. Selecciona una ficha de control de área (o su lanzador).',
     noToken: 'No hay ninguna ficha con el id {id}.',
     noTokenMaybeDeleted: 'No hay ninguna ficha con el id {id}. Puede que se haya borrado o que el id esté mal.',
     apiNeedsIds: 'Cuando otro Mod llama a SmartAoE, debe pasar --selectedID y --playerID.',
@@ -152,7 +154,7 @@ const TRANSLATION = {
     rollsFailed: 'Algo ha fallado al procesar las tiradas. Roll20 dijo: {message}',
     jukebox: 'No hay ninguna pista de la gramola llamada {name} en esta partida.',
     offsetNotNumber: 'El --offset no es un número. Escríbelo como --offset|x,y en casillas.',
-    offsetRange: 'El --offset está demasiado lejos. Escríbelo como --offset|x,y en casillas (50 como máximo).',
+    offsetRange: 'El --offset es demasiado grande. Escríbelo como --offset|x,y en casillas (50 como máximo).',
     resourceCost: 'El coste de --resource no es un número ({value}).',
     turnValue: 'El valor de --turnorder no es un número, así que se usa 0.',
     turnFormula: 'La fórmula de --turnorder no es un número, así que se omite.',
@@ -165,7 +167,7 @@ const TRANSLATION = {
   },
   card: {
     target: 'Objetivo',
-    roll: 'Tirada',
+    roll: 'Tir.',
     passFail: '¿É/F?',
     damage: 'Daño',
     dmg: 'Daño:',
@@ -178,14 +180,14 @@ const TRANSLATION = {
     subtitle: 'Ayuda y referencia',
     overview: {
       heading: 'Descripción general',
-      body: 'SmartAoE dibuja áreas de efecto en mapas con cuadrícula y decide de forma coherente qué casillas y criaturas quedan dentro. Puede tirar las salvaciones, aplicar daño (con resistencias, vulnerabilidades e inmunidades), añadir marcadores de estado y publicar una tarjeta de resultados. Este documento es solo para el DM y se reconstruye cada vez que se carga el Mod.',
+      body: 'SmartAoE dibuja áreas de efecto en mapas con cuadrícula y decide de forma coherente qué casillas y criaturas quedan dentro. Puede hacer las tiradas de salvación, aplicar daño (con resistencias, vulnerabilidades e inmunidades), añadir marcadores de estado y publicar una tarjeta de resultados. Este documento es solo para el DM y se reconstruye cada vez que se carga el Mod.',
     },
     quickStart: {
       heading: 'Inicio rápido',
       steps: [
         'Selecciona la ficha del lanzador y ejecuta `!smartaoe menu`, luego elige una plantilla de conjuro (o ejecuta una macro `!smartaoe` propia; la macro `AoEGenerator` susurra un menú de formas simples).',
         'Mueve la ficha de control (la retícula) para apuntar; los conos y las líneas van desde el lanzador hacia ella.',
-        'Selecciona la ficha de control y ejecuta `!smarttrigger` (acción de ficha Trigger-ALL). Se tiran las salvaciones y se publica una tarjeta de resultados.',
+        'Selecciona la ficha de control y ejecuta `!smarttrigger` (acción de ficha Trigger-ALL). Se hacen las tiradas de salvación y se publica una tarjeta de resultados.',
         'Con `--autoApply|true` el daño y los marcadores se aplican al momento; si no, usa los botones de la tarjeta.',
         'Borra la ficha de control (o usa `--instant|true`) para quitar el área de efecto.',
       ],
@@ -225,7 +227,7 @@ const TRANSLATION = {
       remove: 'Quita todas las áreas y fichas de control vinculadas a la ficha seleccionada.',
       clearCache:
         'Olvida todos los vínculos de áreas guardados en la partida (las fichas y los dibujos se quedan). Úsalo solo si los vínculos están dañados.',
-      apply: 'Lo usan los botones de aplicar de la tarjeta del chat. Normalmente no se escribe a mano.',
+      apply: 'Lo usan los botones Aplicar de la tarjeta del chat. Normalmente no se escribe a mano.',
     },
     params: {
       heading: 'Parámetros de !smartaoe',
@@ -301,7 +303,7 @@ const TRANSLATION = {
         rules: { values: 'operación para resistencia / vulnerabilidad (la inmunidad es *0)', def: '*0.5 / *2' },
         resource: {
           values:
-            'nombreAtributo, coste, alias, límite: un recurso (p. ej. un espacio de conjuro) que gasta el lanzador. Cuenta hacia atrás hasta 0, o con un límite (un número, max o un atributo) cuenta hacia arriba hasta él. Los espacios de conjuro de la hoja de 2024 (lvlN_slots_expended) cuentan hasta lvlN_slots_total sin límite',
+            'nombreAtributo, coste, alias, límite: un recurso (p. ej. un espacio de conjuro) que gasta el lanzador. Baja hasta 0 o, con un límite (un número, max o un atributo), sube hasta ese límite. Los espacios de conjuro de la hoja de 2024 (lvlN_slots_expended) suben hasta lvlN_slots_total sin límite',
           def: 'coste 1',
         },
         conditions: {
@@ -325,7 +327,7 @@ const TRANSLATION = {
       heading: 'Ejemplos',
       cube: 'Cubo de 20 pies que flota libremente',
       cone: 'Cono de 5e que gira alrededor del lanzador',
-      fireball: 'Bola de fuego: salvación de DES, mitad de daño, marcador a 0 PG',
+      fireball: 'Fireball: salvación de DES, mitad de daño, marcador a 0 PG',
       healing: 'Curación sin salvación',
     },
     grid: {
@@ -340,7 +342,7 @@ const TRANSLATION = {
           '`--minGridArea|0.5`; conos con `--aoeType|5econe`',
         ],
         [
-          'D&D 5e 2014, Guía del Dungeon Master: la regla de media casilla se da para áreas circulares (esferas, cilindros)',
+          'D&D 5e 2014, Guía del Dungeon Master: la regla de media casilla se aplica a las áreas circulares (esferas, cilindros)',
           '`--minGridArea|0.5` en círculos; los valores por defecto en otras formas',
         ],
         [
@@ -366,8 +368,8 @@ const TRANSLATION = {
       ],
       ruling:
         '**Las casillas dibujadas mandan.** SmartAoE calcula cuánto de cada casilla cubre la forma y dibuja solo las casillas que cuentan, así que no hay un borde de plantilla que juzgar a ojo, uses la regla que uses.',
-      size: '**Tamaño de las criaturas.** Los impactos se deciden por casillas, no por cuánto de una criatura cubre el área. Una ficha es alcanzada cuando al menos `--minTokArea` de ella está en casillas que cuentan. Con el valor por defecto `0.01`, una criatura Diminuta en una casilla que cuenta es alcanzada por pequeña que sea su ficha, y una ficha que ocupa varias casillas es alcanzada si cualquier parte de ella está en una casilla que cuenta. Sube `--minTokArea` (p. ej. `0.5`) solo si tu mesa quiere que la mayor parte del espacio de una criatura quede dentro.',
-      note: 'SmartAoE necesita una página con cuadrícula. Esto son orientaciones: consulta tu reglamento, ya que muchas mesas aplican reglas caseras a las áreas de efecto.',
+      size: '**Tamaño de las criaturas.** Lo que decide quién resulta alcanzado son las casillas, no qué parte de la criatura cubre el área. Una ficha queda alcanzada cuando al menos una fracción `--minTokArea` de su superficie está en casillas que cuentan. Con el valor por defecto `0.01`, una criatura Diminuta en una casilla que cuenta queda alcanzada por pequeña que sea su ficha, y una ficha que ocupa varias casillas queda alcanzada si cualquier parte de ella está en una casilla que cuenta. Sube `--minTokArea` (p. ej. `0.5`) solo si tu mesa quiere que la mayor parte del espacio de una criatura quede dentro.',
+      note: 'SmartAoE necesita una página con cuadrícula. Son solo orientaciones: consulta tu reglamento, ya que muchas mesas aplican reglas caseras a las áreas de efecto.',
     },
     integration: {
       heading: 'Otros Mods',
@@ -398,7 +400,7 @@ const TRANSLATION = {
         ],
         [
           'Hojas de 2024 (Beacon)',
-          'Usa el Mod Script Sandbox v1.5. Las salvaciones, los atributos de tipo de daño, `--ignore` y `--resource` leen la hoja de 2024; los espacios de conjuro (`lvlN_slots_expended`) cuentan hasta `lvlN_slots_total`. La Resistencia mágica viene de un rasgo con ese nombre.',
+          'Usa el Mod Script Sandbox v1.5. Las salvaciones, los atributos de tipo de daño, `--ignore` y `--resource` leen la hoja de 2024; los espacios de conjuro (`lvlN_slots_expended`) suben hasta `lvlN_slots_total`. La Resistencia mágica viene de un rasgo con ese nombre.',
         ],
         [
           'Vínculos obsoletos',

@@ -34,20 +34,21 @@ const TRANSLATION = {
   menu: {
     body: 'Nejdřív vyber žeton sesilatele a pak zvol, co nakreslit.',
     tools: 'Nástroje',
-    clearConfirm: 'Napiš YES pro zapomenutí všech vazeb AoE',
+    clearConfirm: 'Napiš YES, chceš-li zapomenout všechny vazby AoE',
   },
   shapesMenu: {
-    body: 'Nejprve vyberte žeton sesilatele a pak zvolte tvar a velikost.',
+    body: 'Nejdřív vyber žeton sesilatele a pak zvol tvar a velikost.',
     atRange: 'Na dálku',
     fromCaster: 'Od sesilatele',
     square: 'Čtverec / krychle',
     circle: 'Kruh / koule',
     pfCircle: 'PF kruh / koule',
-    line: 'Přímka',
+    line: 'Čára',
     cone: 'Kužel (zeptá se na úhel)',
     cone5e: 'Kužel 5e',
     conePF: 'Kužel PF',
-    variable: 'Volitelná',
+    variable: 'Vlastní',
+    size: '{size} stop',
   },
   settings: {
     language: {
@@ -64,7 +65,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Zobrazit zprávu o připravenosti při načtení',
-      desc: 'Pošeptat PJ krátkou kartu s tlačítky Menu, Nápověda a Nastavení při každém spuštění API sandboxu.',
+      desc: 'Pošeptá PJ krátkou kartu s tlačítky Menu, Nápověda a Nastavení při každém spuštění API sandboxu.',
     },
   },
   spells: {
@@ -139,7 +140,7 @@ const TRANSLATION = {
     offMap: 'Zadaný --offset by umístil ovládací žeton mimo mapu.',
     selfShape:
       'Jen plovoucí kruh nebo čtverec s pevným poloměrem může použít --controlTokName|self (například --aoeType|circle, float s --radius|15ft).',
-    noControlCharacter: 'Postava „{name}“ musí být v deníku hry a mít výchozí žeton.',
+    noControlCharacter: 'Postava „{name}“ musí být v Journalu a mít výchozí žeton.',
     noControlSide: 'Ovládací žeton nemá stranu {side} (má jich {count}).',
     noImage: 'Obrázek výchozího žetonu postavy {name} nebyl nalezen. Obrázek musí být nahraný do tvé knihovny Roll20.',
     unexpected: 'Něco se pokazilo: {message}',
@@ -162,7 +163,7 @@ const TRANSLATION = {
     roll: 'Hod',
     passFail: 'Ú/N?',
     damage: 'Zran.',
-    dmg: 'Zran.:',
+    dmg: 'Zr.:',
     pass: 'Ú',
     fail: 'N',
     unnamed: 'Cíl_{n}',
@@ -179,7 +180,7 @@ const TRANSLATION = {
       steps: [
         'Vyber žeton sesilatele a spusť `!smartaoe menu`, pak zvol šablonu kouzla (nebo spusť vlastní makro `!smartaoe`; makro `AoEGenerator` pošeptá menu jednoduchých tvarů).',
         'Míř posouváním ovládacího žetonu (zaměřovače); kužely a čáry vedou od sesilatele k němu.',
-        'Vyber ovládací žeton a spusť `!smarttrigger` (akce žetonu Trigger-ALL). Hodí se záchranné hody a zveřejní se karta s výsledky.',
+        'Vyber ovládací žeton a spusť `!smarttrigger` (akce žetonu Trigger-ALL). Provedou se záchranné hody a zveřejní se karta s výsledky.',
         'S `--autoApply|true` se zranění a značky použijí hned; jinak použij tlačítka na kartě.',
         'AoE odstraníš smazáním ovládacího žetonu (nebo použij `--instant|true`).',
       ],
@@ -311,7 +312,7 @@ const TRANSLATION = {
       heading: 'Příklady',
       cube: 'Volně plovoucí krychle 20 stop',
       cone: 'Kužel 5e, který se otáčí kolem sesilatele',
-      fireball: 'Ohnivá koule: záchranný hod na OBR, poloviční zranění, značka 0 životů',
+      fireball: 'Fireball: záchranný hod na OBR, poloviční zranění, značka 0 životů',
       healing: 'Léčení bez záchranného hodu',
     },
     grid: {
@@ -349,7 +350,7 @@ const TRANSLATION = {
       ],
       ruling:
         '**Rozhodují nakreslená pole.** SmartAoE spočítá, kolik z každého pole tvar pokrývá, a nakreslí jen pole, která se počítají, takže nemusíš od oka posuzovat okraj šablony, ať používáš jakékoli pravidlo.',
-      size: '**Velikost tvora.** O zásahu rozhodují pole, ne to, kolik z tvora oblast pokrývá. Žeton je zasažen, když aspoň `--minTokArea` z něj leží v počítaných polích. S výchozí hodnotou `0.01` je Drobný tvor v počítaném poli zasažen bez ohledu na to, jak malý je jeho žeton, a žeton, který leží přes více polí, je zasažen, pokud je jakákoli jeho část v počítaném poli. `--minTokArea` zvyš (např. na `0.5`) jen tehdy, když u vašeho stolu chcete, aby byla uvnitř většina prostoru tvora.',
+      size: '**Velikost tvora.** O zásahu rozhodují pole, ne to, kolik z tvora oblast pokrývá. Žeton je zasažen, když aspoň `--minTokArea` z něj leží v počítaných polích. S výchozí hodnotou `0.01` je Drobný tvor v počítaném poli zasažen bez ohledu na to, jak malý je jeho žeton, a žeton, který leží přes více polí, je zasažen, pokud je jakákoli jeho část v počítaném poli. `--minTokArea` zvyš (např. na `0.5`) jen tehdy, když u tvého stolu má být uvnitř většina prostoru tvora.',
       note: 'SmartAoE potřebuje stránku s mřížkou. Jde jen o vodítka: ověř si to v pravidlech, protože stoly mají pro oblasti účinku často domácí pravidla.',
     },
     integration: {

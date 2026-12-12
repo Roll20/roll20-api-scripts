@@ -12,17 +12,17 @@ const TRANSLATION = {
   },
   ready: {
     body: '**SmartAoE {version}** is klaar.',
-    hint: 'Zet "{setting}" aan in Instellingen om elke keer dat de API-sandbox start een korte gereed-kaart te zien.',
+    hint: 'Zet "{setting}" aan in Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
   },
   buttons: {
     menu: 'Menu',
     help: 'Help',
     settings: 'Instellingen',
     hideReady: 'Verbergen bij laden',
-    spells: 'Spreuksjablonen',
+    spells: 'Spreuken',
     generator: 'Vormenmenu',
     macro: 'Macro maken',
-    clearCache: 'AoE-koppelingen wissen',
+    clearCache: 'AoE-links vergeten',
     allBooks: 'Alle boeken',
     rules2014: 'Lijst 2014',
     rules2024: 'Lijst 2024',
@@ -37,9 +37,9 @@ const TRANSLATION = {
     clearConfirm: 'Typ YES om alle AoE-koppelingen te vergeten',
   },
   shapesMenu: {
-    body: 'Selecteer eerst het token van de spreuker en kies dan een vorm en grootte.',
+    body: 'Selecteer eerst het token van de spreukwerper en kies dan een vorm en grootte.',
     atRange: 'Op afstand',
-    fromCaster: 'Vanaf de spreuker',
+    fromCaster: 'Vanaf de spreukwerper',
     square: 'Vierkant / kubus',
     circle: 'Cirkel / bol',
     pfCircle: 'PF-cirkel / bol',
@@ -47,7 +47,8 @@ const TRANSLATION = {
     cone: 'Kegel (vraagt de hoek)',
     cone5e: '5e-kegel',
     conePF: 'PF-kegel',
-    variable: 'Variabel',
+    variable: 'Vrij',
+    size: '{size} ft',
   },
   settings: {
     language: {
@@ -63,13 +64,13 @@ const TRANSLATION = {
       },
     },
     showReadyMessage: {
-      label: 'Gereed-bericht tonen bij laden',
+      label: 'Klaar-kaart tonen bij laden',
       desc: 'Fluister de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
     },
   },
   spells: {
     intro:
-      'Selecteer het token van de spreukwerper en klik op een spreuk. Spreuken met ⟳ blijven liggen: activeer ze voor een wezen met Trigger-Target.',
+      'Selecteer het token van de spreukwerper en klik op een spreuk. Spreuken met ⟳ blijven bestaan: activeer ze met Trigger-Target voor een wezen.',
     listFor: 'Getoond: {list}.',
     lists: {
       2014: 'Player’s Handbook 2014 en Tasha’s',
@@ -97,8 +98,8 @@ const TRANSLATION = {
     },
   },
   messages: {
-    helpLink: 'Open de SmartAoE-helphandout',
-    helpMissing: 'Kon de helphandout niet maken; zie de API-console.',
+    helpLink: 'Open de Help-handout van SmartAoE',
+    helpMissing: 'Kon de Help-handout niet maken; zie de API-console.',
     cacheCleared:
       'De SmartAoE-cache is gewist en alle AoE’s zijn ontkoppeld. AoE’s die nog op de kaart staan, moet je met de hand verwijderen.',
     characterMade:
@@ -106,7 +107,7 @@ const TRANSLATION = {
     macroMade:
       'SmartAoE heeft de verzamelmacro {name} gemaakt. Misschien wil je de opties inkorten zodat ze bij je spelsysteem passen.',
     macroFailed: 'SmartAoE kon de verzamelmacro {name} niet maken.',
-    damageApplied: '{amount} schade toegepast op {name}',
+    damageApplied: '{name} krijgt {amount} schade',
     healed: '{name} met {amount} genezen',
     healedMax: '{name} met {amount} genezen (op maximum)',
     resourceSpentUp: '{alias}: {cost} gebruikt. Nu {value} van {limit} gebruikt.',
@@ -178,14 +179,14 @@ const TRANSLATION = {
     subtitle: 'Help & naslag',
     overview: {
       heading: 'Overzicht',
-      body: 'SmartAoE tekent effectgebieden op kaarten met een raster en bepaalt consequent welke vakken en wezens erbinnen vallen. Het kan reddingsworpen gooien, schade toepassen (met weerstanden, kwetsbaarheden en immuniteiten), conditiemarkeringen toevoegen en een resultatenkaart plaatsen. Deze handout is alleen voor de GM en wordt elke keer opnieuw opgebouwd als de Mod laadt.',
+      body: 'SmartAoE tekent effectgebieden op kaarten met een raster en bepaalt consequent welke vakken en wezens erbinnen vallen. Het kan reddingsworpen gooien, schade toepassen (met weerstanden, kwetsbaarheden en immuniteiten), conditiemarkeringen toevoegen en een resultatenkaart in de chat zetten. Deze handout is alleen voor de GM en wordt elke keer opnieuw opgebouwd als de Mod laadt.',
     },
     quickStart: {
       heading: 'Snel aan de slag',
       steps: [
-        'Selecteer het token van de spreukwerper en voer `!smartaoe menu` uit, kies dan een spreuksjabloon (of voer een eigen `!smartaoe`-macro uit; de macro `AoEGenerator` fluistert een menu met eenvoudige vormen).',
+        'Selecteer het token van de spreukwerper, voer `!smartaoe menu` uit en kies een spreuksjabloon (of voer een eigen `!smartaoe`-macro uit; de macro `AoEGenerator` fluistert een menu met eenvoudige vormen).',
         'Verplaats het besturingstoken (het vizier) om te richten; kegels en lijnen lopen van de spreukwerper ernaartoe.',
-        'Selecteer het besturingstoken en voer `!smarttrigger` uit (tokenactie Trigger-ALL). De reddingsworpen worden gegooid en er wordt een resultatenkaart geplaatst.',
+        'Selecteer het besturingstoken en voer `!smarttrigger` uit (tokenactie Trigger-ALL). De reddingsworpen worden gegooid en er verschijnt een resultatenkaart in de chat.',
         'Met `--autoApply|true` worden schade en markeringen meteen toegepast; gebruik anders de knoppen op de kaart.',
         'Verwijder het besturingstoken (of gebruik `--instant|true`) om de AoE weg te halen.',
       ],
@@ -197,7 +198,7 @@ const TRANSLATION = {
       usage: [
         'Menu: `!smartaoe spells` (voeg `2014`, `2024`, `tce` of `all` toe voor een andere lijst), of de macro AoESpells die `!smartaoe spells macro` maakt.',
         'Eén spreuk: `!smartaoe spell fireball`, met je eigen parameters erachter, bijvoorbeeld `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
-        'Spreuken met ⟳ maken een gebied dat blijft liggen: activeer het voor een wezen dat het betreedt of er zijn beurt in begint met Trigger-Target (`!smartquery`). De andere worden verwijderd zodra ze geactiveerd zijn.',
+        'Spreuken met ⟳ maken een gebied dat blijft bestaan: activeer het voor een wezen dat het betreedt of er zijn beurt in begint met Trigger-Target (`!smartquery`). De andere worden verwijderd zodra ze geactiveerd zijn.',
         'Kubussen en bollen zweven: verplaats het besturingstoken om ze te plaatsen. Emanaties bewegen mee met de spreukwerper.',
       ],
       colSpell: 'Spreuk',
@@ -215,7 +216,7 @@ const TRANSLATION = {
         'Fluister het menu met spreuksjablonen; voeg 2014, 2024, tce of all toe voor een andere lijst, of macro om de macro AoESpells te maken.',
       spell: 'Maak de AoE van één spreuksjabloon voor het geselecteerde token; extra parameters komen erachter.',
       set: 'Toon de instellingen, of wijzig er een (alleen GM).',
-      help: 'Bouw deze helphandout opnieuw op en fluister een link ernaar.',
+      help: 'Bouw deze Help-handout opnieuw op en fluister een link ernaar.',
       trigger:
         'Activeer de AoE van het geselecteerde besturingstoken (of van het token waarvan het id is opgegeven) op alles wat erbinnen valt. Een van de AoE-vakken selecteren werkt ook.',
       query:
@@ -302,7 +303,7 @@ const TRANSLATION = {
         rules: { values: 'bewerking voor weerstand / kwetsbaarheid (immuniteit is *0)', def: '*0.5 / *2' },
         resource: {
           values:
-            'attribuutnaam, kosten, alias, limiet: een hulpbron (bijv. een spreukplaats) die de spreukwerper gebruikt. Telt af naar 0 of, met een limiet (een getal, max of een attribuut), op tot die limiet. Spreukplaatsen op het 2024-blad (lvlN_slots_expended) tellen zonder limiet op tot lvlN_slots_total',
+            'attribuutnaam, kosten, alias, limiet: een hulpbron (bijv. een spellslot) die de spreukwerper gebruikt. Telt af naar 0 of, met een limiet (een getal, max of een attribuut), op tot die limiet. Spellslots op het 2024-blad (lvlN_slots_expended) tellen zonder limiet op tot lvlN_slots_total',
           def: 'kosten 1',
         },
         conditions: {
@@ -315,7 +316,7 @@ const TRANSLATION = {
         },
         casterCondition: { values: 'markering op de spreukwerper, of "markering, onFail"', def: 'geen' },
         cardText: { values: 'titel, ondertitels en beschrijving van de kaart (%br% = regeleinde)', def: 'SmartAoE' },
-        hideNames: { values: 'doelwitten tonen als Target_1, Target_2…', def: 'false' },
+        hideNames: { values: 'doelwitten tonen als Doelwit_1, Doelwit_2…', def: 'false' },
         whisper: { values: 'de hele kaart fluisteren / alleen de resultaten', def: 'false' },
         chatAvatars: { values: 'false als chatavatars uitgeschakeld zijn', def: 'true' },
         styling: {
@@ -329,7 +330,7 @@ const TRANSLATION = {
       heading: 'Voorbeelden',
       cube: 'Kubus van 20 ft die vrij zweeft',
       cone: '5e-kegel die rond de spreukwerper draait',
-      fireball: 'Vuurbal: DEX-reddingsworp, halve schade, markering bij 0 HP',
+      fireball: 'Fireball: DEX-reddingsworp, halve schade, markering bij 0 HP',
       healing: 'Genezing zonder reddingsworp',
     },
     grid: {
@@ -357,7 +358,7 @@ const TRANSLATION = {
         ],
         [
           'Pathfinder 2e, Starfinder 2e: uitbarstingen beginnen op een rasterhoek en worden gemeten zoals beweging; een wezen wordt geraakt als enig vak van zijn ruimte in het gebied ligt',
-          '`PFcircle` met `--forceIntersection|1` voor uitbarstingen, `PFcone` voor kegels, `line` voor lijnen; laat `--minTokArea` op `0.01`. Emanaties (vanaf de zijkanten van de ruimte van een wezen) worden niet exact nagebootst: een `PFcircle` vanuit het midden van een Medium wezen komt het dichtst in de buurt',
+          '`PFcircle` met `--forceIntersection|1` voor uitbarstingen, `PFcone` voor kegels, `line` voor lijnen; laat `--minTokArea` op `0.01`. Emanaties (vanaf de zijkanten van de ruimte van een wezen) worden niet exact nagebootst: een `PFcircle` vanuit het midden van een middelgroot (Medium) wezen komt het dichtst in de buurt',
         ],
         [
           'Sjablonen waarbij elk wezen dat het sjabloon raakt, getroffen wordt',
@@ -370,7 +371,7 @@ const TRANSLATION = {
       ],
       ruling:
         '**De getekende vakken zijn bepalend.** SmartAoE berekent hoeveel van elk vak de vorm bedekt en tekent alleen de vakken die meetellen, dus er is geen sjabloonrand om op het oog te beoordelen, welke regel je ook gebruikt.',
-      size: '**Grootte van het wezen.** Treffers worden per vak bepaald, niet naar hoeveel van een wezen het gebied bedekt. Een token wordt geraakt als minstens `--minTokArea` ervan in getelde vakken ligt. Met de standaardwaarde `0.01` wordt een Tiny wezen in een geteld vak geraakt, hoe klein het token ook is, en een token dat over meerdere vakken ligt, wordt geraakt als enig deel ervan in een geteld vak ligt. Verhoog `--minTokArea` (bijv. `0.5`) alleen als je tafel wil dat het grootste deel van de ruimte van een wezen erbinnen ligt.',
+      size: '**Grootte van het wezen.** Of iets geraakt wordt, hangt af van de vakken, niet van hoeveel van een wezen het gebied bedekt. Een token wordt geraakt als minstens `--minTokArea` ervan in getelde vakken ligt. Met de standaardwaarde `0.01` wordt een piepklein (Tiny) wezen in een geteld vak geraakt, hoe klein het token ook is, en een token dat over meerdere vakken ligt, wordt geraakt als enig deel ervan in een geteld vak ligt. Verhoog `--minTokArea` (bijv. `0.5`) alleen als je tafel wil dat het grootste deel van de ruimte van een wezen erbinnen ligt.',
       note: 'SmartAoE heeft een pagina met raster nodig. Dit zijn richtlijnen: kijk in je regelboek, want tafels hebben vaak huisregels voor effectgebieden.',
     },
     integration: {
@@ -402,7 +403,7 @@ const TRANSLATION = {
         ],
         [
           '2024-bladen (Beacon)',
-          'Gebruik de Mod Script Sandbox v1.5. Reddingsworpen, schadetype-attributen, `--ignore` en `--resource` lezen het 2024-blad; spreukplaatsen (`lvlN_slots_expended`) tellen op tot `lvlN_slots_total`. Magic Resistance komt van een eigenschap met die naam.',
+          'Gebruik de Mod Script Sandbox v1.5. Reddingsworpen, schadetype-attributen, `--ignore` en `--resource` lezen het 2024-blad; spellslots (`lvlN_slots_expended`) tellen op tot `lvlN_slots_total`. Magic Resistance komt van een eigenschap met die naam.',
         ],
         [
           'Verouderde koppelingen',

@@ -12,7 +12,7 @@ const TRANSLATION = {
   },
   ready: {
     body: '**SmartAoE {version}** está pronto.',
-    hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" nas Configurações.',
+    hint: 'Para receber um cartão curto avisando que o Mod está pronto sempre que o sandbox da API iniciar, ative "{setting}" nas Configurações.',
   },
   buttons: {
     menu: 'Menu',
@@ -48,6 +48,7 @@ const TRANSLATION = {
     cone5e: 'Cone 5e',
     conePF: 'Cone PF',
     variable: 'Variável',
+    size: '{size} ft',
   },
   settings: {
     language: {
@@ -104,7 +105,7 @@ const TRANSLATION = {
     characterMade:
       'O SmartAoE criou o personagem {name} (com um token padrão e habilidades) para usar como token de controle.',
     macroMade:
-      'O SmartAoE criou a macro de coleção {name}. Talvez você queira reduzir as opções para combinar com o seu sistema de jogo.',
+      'O SmartAoE criou a macro de coleção {name}. Talvez você queira enxugar as opções para o seu sistema de jogo.',
     macroFailed: 'O SmartAoE não conseguiu criar a macro de coleção {name}.',
     damageApplied: '{amount} de dano aplicado a {name}',
     healed: '{name} curado em {amount}',
@@ -123,7 +124,7 @@ const TRANSLATION = {
     badSettingHint: 'Abra as Configurações e escolha um valor da lista.',
     selectToken: 'Selecione um token ou informe o id de um token para continuar.',
     selectCaster: 'Selecione o token do conjurador, ou informe o id dele com --selectedID.',
-    selectTokenToPing: 'Selecione um token, ou informe o id dele, para sinalizá-lo.',
+    selectTokenToPing: 'Selecione um token, ou informe o id dele, para pingá-lo.',
     selectTokenToRotate: 'Selecione um token para continuar.',
     selectControlToken:
       'Selecione um token de controle de AoE (ou o conjurador dele) para ativar, ou informe o id do token.',
@@ -165,7 +166,7 @@ const TRANSLATION = {
   },
   card: {
     target: 'Alvo',
-    roll: 'Rolagem',
+    roll: 'Rol.',
     passFail: 'S/F?',
     damage: 'Dano',
     dmg: 'Dano:',
@@ -315,7 +316,7 @@ const TRANSLATION = {
       heading: 'Exemplos',
       cube: 'Cubo de 20 ft que flutua livremente',
       cone: 'Cone 5e que gira em torno do conjurador',
-      fireball: 'Bola de Fogo: teste de DES, metade do dano, marcador de 0 PV',
+      fireball: 'Fireball: teste de DES, metade do dano, marcador de 0 PV',
       healing: 'Cura sem teste de resistência',
     },
     grid: {
@@ -352,9 +353,9 @@ const TRANSLATION = {
         ],
       ],
       ruling:
-        '**Os quadrados desenhados são o que vale.** O SmartAoE calcula quanto de cada quadrado a forma cobre e desenha só os quadrados que contam, então não há borda de modelo para julgar a olho, seja qual for a regra usada.',
+        '**Valem os quadrados desenhados.** O SmartAoE calcula quanto de cada quadrado a forma cobre e desenha só os quadrados que contam, então não há borda de modelo para julgar a olho, seja qual for a regra usada.',
       size: '**Tamanho da criatura.** Os acertos são decididos por quadrados, não por quanto da criatura a área cobre. Um token é atingido quando pelo menos `--minTokArea` dele está em quadrados contados. Com o padrão `0.01`, uma criatura Miúda num quadrado contado é atingida por menor que seja o token, e um token que fica entre quadrados é atingido se qualquer parte dele estiver num quadrado contado. Aumente `--minTokArea` (por exemplo `0.5`) só se a sua mesa quiser que a maior parte do espaço da criatura esteja dentro.',
-      note: 'O SmartAoE precisa de uma página com grade. Isto são orientações: confira o seu livro de regras, pois as mesas costumam ter regras da casa para áreas de efeito.',
+      note: 'O SmartAoE precisa de uma página com grade. São apenas orientações: confira o seu livro de regras, pois as mesas costumam ter regras da casa para áreas de efeito.',
     },
     integration: {
       heading: 'Outros Mods',
@@ -365,7 +366,7 @@ const TRANSLATION = {
       rows: [
         [
           'Camadas no Jumpgate',
-          'No Jumpgate os quadrados da AoE podem cobrir os tokens (um problema do Roll20). Adicione `--aoeLayer|map`, ou atualize o navegador. Clicar no token de controle pode selecionar um quadrado em vez dele; o Trigger continua funcionando.',
+          'No Jumpgate os quadrados da AoE podem cobrir os tokens (um problema do Roll20). Adicione `--aoeLayer|map`, ou atualize o navegador. Clicar no token de controle pode selecionar um quadrado em vez dele; a ativação continua funcionando.',
         ],
         [
           'Quadrados e círculos presos',
