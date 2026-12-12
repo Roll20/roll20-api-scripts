@@ -224,3 +224,37 @@ export function t(key, locale, vars = {}) {
 
   return value.replaceAll(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
 }
+
+// Placeholders of the command syntax that are words; their texts are under args.
+const ARG_WORDS = new Set([
+  'name',
+  'id',
+  'count',
+  'effect',
+  'shortest',
+  'longest',
+  'across',
+  'down',
+  'radius',
+  'n',
+  'text',
+  'event',
+  'action',
+  'options',
+  'setting',
+  'value',
+]);
+
+/**
+ * Translates the word placeholders of a command's syntax, such as <radius> or
+ * [name]. The words typed around them, such as circle|square, stay as they are.
+ *
+ * @param {string} text Command syntax.
+ * @param {string} locale Locale code.
+ * @returns {string} The syntax with its placeholders in the language.
+ */
+export function localiseArgs(text, locale) {
+  return text.replaceAll(/([<[])([a-z]+)([>\]])/g, (whole, open, word, close) =>
+    ARG_WORDS.has(word) ? `${open}${t(`args.${word}`, locale)}${close}` : whole
+  );
+}

@@ -17,7 +17,6 @@ import {
   COLOR_MUTED,
   COLOR_TEXT,
   COMMAND,
-  DECK_TITLE,
   DEFAULT_SETTINGS,
   DEMO_GIF_URL,
   HANDOUT_DECK_NAME,
@@ -34,6 +33,7 @@ import {
   getLocale,
   isRtl,
   keepCodeLtr,
+  localiseArgs,
   LOCALE_DEFINITIONS,
   t,
   tRaw,
@@ -194,7 +194,7 @@ export function buildHelpHtml(locale) {
   };
 
   const commands = COMMAND_LIST.map(([cmd, key]) => [
-    code(`${COMMAND} ${cmd}`.trim()),
+    code(`${COMMAND} ${localiseArgs(cmd, lang)}`.trim()),
     escapeHtml(t(`help.${key}`, lang)),
   ]);
   const settings = Object.keys(DEFAULT_SETTINGS).map((key) => [
@@ -281,7 +281,7 @@ export function buildDeckHtml(locale) {
     `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_BODY_PX)}`;
 
   const html = finishButtons(`<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    ${handoutHeader(`✦ ${SCRIPT_NAME} ✦`, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
+    ${handoutHeader(`✦ ${SCRIPT_NAME} ✦`, `${t('deck.title', lang)} • v${SCRIPT_VERSION}`)}
     ${group('deck.menuTitle', 'deck.menuDesc', [btn('menu', ''), btn('status', 'status', true), btn('settings', 'settings', true), btn('help', 'help', true)])}
     ${group('deck.newTitle', 'deck.newDesc', [btn('create', 'create --edit'), btn('presets', 'presets'), btn('createNull', 'null create'), btn('removeNull', 'null remove', true)])}
     ${group('deck.selectedTitle', 'deck.selectedDesc', [btn('edit', 'edit'), btn('fire', 'fire'), btn('turnOn', 'on', true), btn('turnOff', 'off', true), btn('pause', 'pause', true), btn('resume', 'resume', true)])}

@@ -35,7 +35,7 @@ import {
   useReticle,
 } from './effects.js';
 import { isBeamSpec, parseFxSpec } from './fx.js';
-import { t } from './i18n.js';
+import { localiseArgs, t } from './i18n.js';
 import { COMMAND_LIST, installHandouts } from './journals.js';
 import { showEffectCard, showMainMenu, showPresets, showSettings, showStatus } from './menu.js';
 import { getPreset, presetLayers, presetName } from './presets.js';
@@ -944,7 +944,7 @@ function handleName(ctx) {
  */
 function showHelp(ctx) {
   const html = COMMAND_LIST.map(([cmd, key]) => {
-    const command = `${COMMAND} ${cmd}`.trim();
+    const command = `${COMMAND} ${localiseArgs(cmd, ctx.lang)}`.trim();
     const text = t(`help.${key}`, ctx.lang);
     return `<div style="margin:2px 0"><code>${escapeHtml(command)}</code><br><span style="font-size:0.85em">${escapeHtml(text)}</span></div>`;
   }).join('');
