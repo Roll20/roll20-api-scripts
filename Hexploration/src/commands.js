@@ -19,8 +19,6 @@ import {
   API_PLAYER_ID,
   COMMAND,
   DEFAULT_CONFIG,
-  HANDOUT_DECK_NAME,
-  HANDOUT_HELP_NAME,
   HEX_LAYER_OPTIONS,
   LAYER_TOKEN,
   LEGACY_ARG_SEPARATOR,
@@ -46,7 +44,7 @@ import {
   undoLastFill,
 } from './hexes.js';
 import { LOCALE_DEFINITIONS, LOCALE_LABELS, SUPPORTED_LOCALES, t } from './i18n.js';
-import { installHandouts } from './journals.js';
+import { handoutName, installHandouts } from './journals.js';
 import {
   cellOf,
   markLocations,
@@ -739,7 +737,10 @@ function commandCalibrate(msg, args) {
  */
 function commandJournal(msg) {
   installHandouts();
-  done(msg.playerid, 'journalRebuilt', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME });
+  done(msg.playerid, 'journalRebuilt', {
+    help: handoutName('help'),
+    deck: handoutName('deck'),
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -956,7 +957,7 @@ function showHelp(playerId) {
   whisper(playerId, tr('titles.help'), [
     html,
     buildDivider(),
-    buildNote(tr('help.handout', { name: HANDOUT_HELP_NAME })),
+    buildNote(tr('help.handout', { name: handoutName('help') })),
   ]);
 }
 

@@ -4,14 +4,9 @@
 // Hide-at-load buttons.
 
 import { button, buildButtonGrid, buildNote, whisper } from './chat.js';
-import {
-  COMMAND,
-  HANDOUT_DECK_NAME,
-  HANDOUT_HELP_NAME,
-  SCRIPT_NAME,
-  SCRIPT_VERSION,
-} from './constants.js';
+import { COMMAND, SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
 import { t } from './i18n.js';
+import { handoutName } from './journals.js';
 import { getConfig, getState } from './state.js';
 import { escapeHtml } from './utils.js';
 
@@ -42,13 +37,13 @@ function rich(key, vars) {
  * is missing.
  *
  * @param {string} label Button label.
- * @param {string} name Handout name.
+ * @param {'help'|'deck'} kind Which handout.
  * @param {string} fallback Command to run instead.
  * @param {boolean} [primary=false] Use the primary button look.
  * @returns {object} Button from button().
  */
-function handoutButton(label, name, fallback, primary = false) {
-  const handout = findObjs({ _type: 'handout', name })[0];
+function handoutButton(label, kind, fallback, primary = false) {
+  const handout = findObjs({ _type: 'handout', name: handoutName(kind) })[0];
   const target = handout ? `http://journal.roll20.net/handout/${handout.id}` : fallback;
   return button(label, target, { primary });
 }
@@ -64,7 +59,7 @@ export function buildReadyBody() {
     buildButtonGrid(
       [
         button(tr('buttons.menu'), COMMAND, { primary: true }),
-        handoutButton(tr('buttons.help'), HANDOUT_HELP_NAME, `${COMMAND} help`),
+        handoutButton(tr('buttons.help'), 'help', `${COMMAND} help`),
         button(tr('buttons.settings'), `${COMMAND} set`),
         button(tr('buttons.hideReady'), `${COMMAND} set showReadyMessage off`),
       ],
@@ -80,12 +75,12 @@ export function buildReadyBody() {
  */
 export function buildWelcomeBody() {
   return [
-    `<div>${rich('welcome.body', { version: SCRIPT_VERSION, deck: HANDOUT_DECK_NAME })}</div>`,
+    `<div>${rich('welcome.body', { version: SCRIPT_VERSION, deck: handoutName('deck') })}</div>`,
     buildButtonGrid(
       [
         button(tr('buttons.menu'), COMMAND, { primary: true }),
-        handoutButton(tr('buttons.deck'), HANDOUT_DECK_NAME, COMMAND, true),
-        handoutButton(tr('buttons.help'), HANDOUT_HELP_NAME, `${COMMAND} help`),
+        handoutButton(tr('buttons.deck'), 'deck', COMMAND, true),
+        handoutButton(tr('buttons.help'), 'help', `${COMMAND} help`),
         button(tr('buttons.settings'), `${COMMAND} set`),
       ],
       2

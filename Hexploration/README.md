@@ -20,6 +20,8 @@ A walk-through of filling a map, revealing it with a player token, locations, gl
 2. Save. On startup the Mod creates two handouts in the Journal:
    - **Hexploration - Help**: full instructions.
    - **Hexploration - Command Deck**: one-click buttons for every action.
+
+   In other languages the handouts are named in that language, such as **Hexploration - Hilfe** in German, and are renamed when you change the language.
 3. The first time the Mod starts, it whispers the GM a welcome card with buttons for the menu, the Command Deck, Help and Settings. After that it stays quiet at startup unless you turn on **Show the ready message at load**.
 
 If you are upgrading from version 1, you can remove PathMath, MatrixMath, Vector Math and HTML Builder unless another Mod uses them.

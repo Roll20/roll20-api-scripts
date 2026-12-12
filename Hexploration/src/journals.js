@@ -10,7 +10,6 @@ import {
   COLOR_MUTED,
   COLOR_TEXT,
   COMMAND,
-  DECK_TITLE,
   DEFAULT_CONFIG,
   DEMO_GIF_URL,
   HANDOUT_DECK_NAME,
@@ -30,6 +29,7 @@ import {
   isRtl,
   keepCodeLtr,
   LOCALE_DEFINITIONS,
+  SUPPORTED_LOCALES,
   t,
   tRaw,
 } from './i18n.js';
@@ -54,6 +54,34 @@ const STYLE = {
   desc: `color:${COLOR_MUTED};font-size:0.85em;margin:0 0 4px 8px;`,
   descRtl: `color:${COLOR_MUTED};font-size:0.85em;margin:0 8px 4px 0;`,
 };
+
+// The text that names each handout after "Hexploration - ".
+const HANDOUT_NAME_KEYS = { help: 'buttons.help', deck: 'buttons.deck' };
+const ENGLISH_HANDOUT_NAMES = { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME };
+
+/**
+ * Returns a handout's name in a language, such as "Hexploration - Hilfe".
+ *
+ * @param {'help'|'deck'} kind Which handout.
+ * @param {string} [locale] Locale code; the GM's language when left out.
+ * @returns {string} Handout name.
+ */
+export function handoutName(kind, locale = getConfig().language) {
+  return `${SCRIPT_NAME} - ${t(HANDOUT_NAME_KEYS[kind], getLocale(locale))}`;
+}
+
+/**
+ * Returns every name a handout may have, in any language.
+ *
+ * @param {'help'|'deck'} kind Which handout.
+ * @returns {Set<string>} Handout names.
+ */
+function knownHandoutNames(kind) {
+  return new Set([
+    ENGLISH_HANDOUT_NAMES[kind],
+    ...SUPPORTED_LOCALES.map((locale) => handoutName(kind, locale)),
+  ]);
+}
 
 /**
  * Builds a handout's header: the title and a line of small print under it
@@ -219,7 +247,7 @@ export function buildHelpHtml(locale) {
        <p style="${STYLE.p}">${h('credits.maintainer')} ${link(maintainer.profile, maintainer.name)} • ${link(maintainer.github, 'GitHub')}</p>
        <p style="${STYLE.p}">${h('credits.support')}</p>`
     )}
-    <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
+    <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: handoutName('deck', lang) })}</div>
   </div>`;
   return keepCodeLtr(html, lang);
 }
@@ -242,29 +270,37 @@ export function buildDeckHtml(locale) {
     `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${descStyle}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, 3, HANDOUT_BODY_PX)}`;
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    ${handoutHeader(`⬢ ${SCRIPT_NAME} ⬢`, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
+    ${handoutHeader(`⬢ ${SCRIPT_NAME} ⬢`, `${tr('buttons.deck')} • v${SCRIPT_VERSION}`)}
     ${group('menu.draw', 'deck.drawDesc', [btn('fill', 'fill'), btn('fillInverse', 'fill inverse'), btn('undo', 'undo', true)])}
     ${group('menu.reveal', 'deck.revealDesc', [btn('reveal', 'reveal'), btn('conceal', 'conceal'), btn('explore', 'explore'), btn('revealPage', 'reveal page', true), btn('resetPage', 'reset page', true)])}
     ${group('menu.locations', 'deck.placesDesc', [btn('mark', 'mark'), btn('unmark', 'unmark', true), btn('name', namePrompt), btn('place', placePrompt), btn('explorer', 'explorer'), btn('explorerOff', 'explorer off', true)])}
     ${group('menu.tools', 'deck.toolsDesc', [btn('settings', 'set', true), btn('pageSettings', 'page', true), btn('status', 'status', true), btn('rescan', 'rescan', true), btn('calibrate', 'calibrate', true), btn('calibrateReset', 'calibrate reset', true), btn('help', 'help', true), btn('menu', '', true)])}
-    <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
+    <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: handoutName('help', lang) }))}</div>
   </div>`;
 }
 
 /**
- * Creates or updates a handout, removing duplicates with the same name.
+ * Creates or updates a handout under its name in the GM's language. The
+ * handout is found under its name in any language, and renamed; copies are
+ * removed.
  *
- * @param {string} name Handout name.
+ * @param {'help'|'deck'} kind Which handout.
  * @param {string} html Handout notes HTML.
+ * @param {string} lang Locale code.
  * @returns {void}
  */
-function upsertHandout(name, html) {
-  const existing = findObjs({ _type: 'handout', name });
+function upsertHandout(kind, html, lang) {
+  const name = handoutName(kind, lang);
+  const known = knownHandoutNames(kind);
+  const existing = findObjs({ _type: 'handout' })
+    .filter((handout) => known.has(handout.get('name')))
+    .sort((a, b) => Number(b.get('name') === name) - Number(a.get('name') === name));
   const [primary, ...duplicates] = existing;
   const handout = primary || createObj('handout', { name, avatar: HANDOUT_ICON });
   if (!handout) {
     return;
   }
+  handout.set('name', name);
   handout.set({ inplayerjournals: '', controlledby: '' });
   if (!String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
     handout.set('avatar', HANDOUT_ICON);
@@ -282,6 +318,6 @@ function upsertHandout(name, html) {
  */
 export function installHandouts() {
   const lang = getConfig().language;
-  upsertHandout(HANDOUT_HELP_NAME, buildHelpHtml(lang));
-  upsertHandout(HANDOUT_DECK_NAME, buildDeckHtml(lang));
+  upsertHandout('help', buildHelpHtml(lang), lang);
+  upsertHandout('deck', buildDeckHtml(lang), lang);
 }

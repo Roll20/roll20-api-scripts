@@ -367,6 +367,45 @@ describe('when Roll20 does not do as it is asked', () => {
     assert.deepEqual(left, [first]);
     assert.match(first.attrs.notes, /!hexploration/);
   });
+
+  it('the handouts take the name of the language, and keep it when the Mod starts again', () => {
+    const game = start();
+    const [help, deck] = ['Hexploration - Help', 'Hexploration - Command Deck'].map((name) =>
+      game.ofType('handout').find((h) => h.attrs.name === name)
+    );
+    const names = () =>
+      game
+        .ofType('handout')
+        .map((h) => h.attrs.name)
+        .sort();
+    game.command('!hexploration set language de');
+    assert.deepEqual(names(), ['Hexploration - Befehlsdeck', 'Hexploration - Hilfe'].sort());
+    assert.equal(help.attrs.name, 'Hexploration - Hilfe');
+    assert.match(deck.attrs.notes, /Befehlsdeck • v/);
+    assert.match(reply(game, 'help'), /Hexploration - Hilfe/);
+    game.ready();
+    assert.equal(game.ofType('handout').length, 2);
+    game.command('!hexploration set language en-US');
+    assert.deepEqual(names(), ['Hexploration - Command Deck', 'Hexploration - Help']);
+    assert.equal(deck.attrs.name, 'Hexploration - Command Deck');
+  });
+
+  it("the ready card opens the Help handout in the GM's language", () => {
+    const game = start({ language: 'ja', showReadyMessage: 'on' });
+    game.ready();
+    const help = game.ofType('handout').find((h) => h.attrs.name.endsWith('ヘルプ'));
+    assert.ok(help);
+    assert.ok(game.lastChat().includes(`journal.roll20.net/handout/${help.id}`));
+  });
+
+  it('copies under the English and the translated name are merged into one', () => {
+    const game = start({ language: 'de' });
+    game.add('handout', { name: 'Hexploration - Help' });
+    game.command('!hexploration journal rebuild');
+    const helps = game.ofType('handout').filter((h) => /Help|Hilfe/.test(h.attrs.name));
+    assert.equal(helps.length, 1);
+    assert.equal(helps[0].attrs.name, 'Hexploration - Hilfe');
+  });
 });
 
 describe('things that have gone', () => {

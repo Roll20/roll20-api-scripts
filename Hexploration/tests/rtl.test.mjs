@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { createGrid, hexToPixel } from '../src/grid.js';
+import { TRANSLATIONS } from '../src/locales/index.js';
 import { createSandbox } from './roll20-stub.mjs';
 
 const GRID = createGrid({ gridType: 'hex', jumpgate: true });
@@ -154,14 +155,14 @@ describe('in Hebrew', () => {
 
   it('the handouts follow, with commands left to right', () => {
     const { api } = game('he');
-    const help = notes(api, 'Hexploration - Help');
+    const help = notes(api, `Hexploration - ${TRANSLATIONS.he.buttons.help}`);
     assert.match(help, /^<div style="[^"]*direction:rtl;text-align:right;">/);
     assert.ok(help.includes(`<span style="${LTR}">!hexploration set</span>`));
     assert.ok(help.includes(`<span style="${LTR}">rgba(0,0,0,0.8)</span>`));
     const headings = help.match(/<th style="[^"]*"/g);
     assert.ok(headings.length > 5);
     assert.ok(headings.every((th) => th.endsWith('text-align:right;"')));
-    const deck = notes(api, 'Hexploration - Command Deck');
+    const deck = notes(api, `Hexploration - ${TRANSLATIONS.he.buttons.deck}`);
     assert.match(deck, /margin:0 8px 4px 0;/);
     assert.doesNotMatch(help + deck, /="[^"]*<span/);
   });
