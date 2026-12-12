@@ -5,7 +5,7 @@
  * Name: Combat Encounter Director
  * Script: CombatEncounterDirector.js
  * Version: 1.1.0
- * Built: 2026-12-12T12:33:03.464Z
+ * Built: 2026-12-12T13:13:36.615Z
  */
 const CombatEncounterDirectorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const CombatEncounterDirectorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Combat Encounter Director';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T12:33:03.464Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T13:13:36.615Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -4177,7 +4177,7 @@ const CombatEncounterDirectorMod = (() => {
       journalsRebuilt: 'A Parancspult és az állapotnapló újraépült.',
       deckUpdated: 'A Parancspult a(z) {view} nézettel újraépült.',
       reportCleared: 'Jelentés törölve.',
-      scriptReadyHint: 'A vezérlőpulthoz nyisd meg a {handout} jegyzetet.',
+      scriptReadyHint: 'A vezérlőpulthoz nyisd meg a(z) {handout} segédanyagot.',
       langSet: 'A nyelv mostantól: {locale}.',
     },
     labels: {
@@ -4327,7 +4327,7 @@ const CombatEncounterDirectorMod = (() => {
     ready: {
       body: 'A Combat Encounter Director {version} készen áll.',
       welcome:
-        'Köszönjük, hogy telepítetted a Combat Encounter Directort. Nyisd meg a Parancspult jegyzetet az összes vezérlőért, vagy írd be a gyorsmenühöz: {command}.',
+        'Köszönjük, hogy telepítetted a Combat Encounter Directort. Nyisd meg a Parancspult segédanyagot az összes vezérlőért, vagy írd be a gyorsmenühöz: {command}.',
       hint: 'Ha az API-homokozó minden indulásakor látni szeretnél egy rövid kész-kártyát, kapcsold be a Beállításokban ezt: „{setting}”.',
     },
     report: {
@@ -5472,7 +5472,7 @@ const CombatEncounterDirectorMod = (() => {
       journalsRebuilt: 'Panel poleceń i dziennik stanu zostały odtworzone.',
       deckUpdated: 'Panel poleceń został odtworzony w widoku {view}.',
       reportCleared: 'Raport wyczyszczony.',
-      scriptReadyHint: 'Panel sterowania znajdziesz w notatce {handout}.',
+      scriptReadyHint: 'Panel sterowania znajdziesz w materiale {handout}.',
       langSet: 'Język ustawiony na {locale}.',
     },
     labels: {
@@ -5619,7 +5619,7 @@ const CombatEncounterDirectorMod = (() => {
     ready: {
       body: 'Combat Encounter Director {version} jest gotowy.',
       welcome:
-        'Dziękujemy za zainstalowanie Combat Encounter Director. Wszystkie przyciski znajdziesz w notatce Panel poleceń; wpisz {command}, aby otworzyć szybkie menu.',
+        'Dziękujemy za zainstalowanie Combat Encounter Director. Wszystkie przyciski znajdziesz w materiale Panel poleceń; wpisz {command}, aby otworzyć szybkie menu.',
       hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
     },
     report: {

@@ -119,9 +119,9 @@ const GLOSSARY = {
   hu: {
     token: /token/i,
     deck: /parancspult/i,
-    handout: /jegyzet/i,
+    handout: /segédanyag/i,
     gm: /\bKM\b/,
-    not: /\bGM\b|Command Deck|zseton/i,
+    not: /jegyzet|\bGM\b|Command Deck|zseton/i,
   },
   it: {
     token: /token/i,
@@ -142,9 +142,9 @@ const GLOSSARY = {
   pl: {
     token: /żeton/i,
     deck: /panel\S* poleceń/i,
-    handout: /notat/i,
+    handout: /materia[łl]/i,
     gm: /\bMG\b/,
-    not: /token|\bGM\b|Command Deck/i,
+    not: /notat|token|\bGM\b|Command Deck/i,
   },
   'pt-BR': {
     token: /token/i,

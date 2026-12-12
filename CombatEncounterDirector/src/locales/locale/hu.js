@@ -100,7 +100,7 @@ const TRANSLATION = {
     journalsRebuilt: 'A Parancspult és az állapotnapló újraépült.',
     deckUpdated: 'A Parancspult a(z) {view} nézettel újraépült.',
     reportCleared: 'Jelentés törölve.',
-    scriptReadyHint: 'A vezérlőpulthoz nyisd meg a {handout} jegyzetet.',
+    scriptReadyHint: 'A vezérlőpulthoz nyisd meg a(z) {handout} segédanyagot.',
     langSet: 'A nyelv mostantól: {locale}.',
   },
   labels: {
@@ -250,7 +250,7 @@ const TRANSLATION = {
   ready: {
     body: 'A Combat Encounter Director {version} készen áll.',
     welcome:
-      'Köszönjük, hogy telepítetted a Combat Encounter Directort. Nyisd meg a Parancspult jegyzetet az összes vezérlőért, vagy írd be a gyorsmenühöz: {command}.',
+      'Köszönjük, hogy telepítetted a Combat Encounter Directort. Nyisd meg a Parancspult segédanyagot az összes vezérlőért, vagy írd be a gyorsmenühöz: {command}.',
     hint: 'Ha az API-homokozó minden indulásakor látni szeretnél egy rövid kész-kártyát, kapcsold be a Beállításokban ezt: „{setting}”.',
   },
   report: {

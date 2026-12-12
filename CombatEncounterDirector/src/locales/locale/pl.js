@@ -101,7 +101,7 @@ const TRANSLATION = {
     journalsRebuilt: 'Panel poleceń i dziennik stanu zostały odtworzone.',
     deckUpdated: 'Panel poleceń został odtworzony w widoku {view}.',
     reportCleared: 'Raport wyczyszczony.',
-    scriptReadyHint: 'Panel sterowania znajdziesz w notatce {handout}.',
+    scriptReadyHint: 'Panel sterowania znajdziesz w materiale {handout}.',
     langSet: 'Język ustawiony na {locale}.',
   },
   labels: {
@@ -248,7 +248,7 @@ const TRANSLATION = {
   ready: {
     body: 'Combat Encounter Director {version} jest gotowy.',
     welcome:
-      'Dziękujemy za zainstalowanie Combat Encounter Director. Wszystkie przyciski znajdziesz w notatce Panel poleceń; wpisz {command}, aby otworzyć szybkie menu.',
+      'Dziękujemy za zainstalowanie Combat Encounter Director. Wszystkie przyciski znajdziesz w materiale Panel poleceń; wpisz {command}, aby otworzyć szybkie menu.',
     hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
   },
   report: {
