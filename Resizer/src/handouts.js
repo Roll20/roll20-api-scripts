@@ -5,6 +5,14 @@ import { HANDOUT_PREFIX } from './constants.js';
 import { SUPPORTED_LOCALES, t } from './i18n.js';
 import { getLang } from './state.js';
 
+// Earlier translated names, before every Mod used one word per language for
+// the Command Deck (Afrikaans, Japanese and Korean), so those handouts are
+// still found and renamed.
+const EARLIER_NAMES = {
+  help: [],
+  deck: ['Opdragdek', 'コマンド・デッキ', '명령 패널'],
+};
+
 /**
  * Returns a handout's name in a language.
  *
@@ -28,6 +36,7 @@ export function findHandouts(kind) {
   const names = new Set([
     handoutName(kind),
     ...SUPPORTED_LOCALES.map((lang) => handoutName(kind, lang)),
+    ...EARLIER_NAMES[kind].map((name) => HANDOUT_PREFIX + name),
   ]);
   return [...names].flatMap((name) => findObjs({ _type: 'handout', name }));
 }

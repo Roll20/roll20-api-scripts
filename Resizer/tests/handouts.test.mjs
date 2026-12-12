@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import de from '../src/locales/locale/de.js';
 import enUS from '../src/locales/locale/en-US.js';
 import fr from '../src/locales/locale/fr.js';
+import ja from '../src/locales/locale/ja.js';
 import { COMMAND_LIST, CREATURE_SIZES, DEFAULT_SETTINGS } from '../src/constants.js';
 import { createSandbox } from './roll20-stub.mjs';
 
@@ -94,6 +95,18 @@ describe('handout names', () => {
     assert.ok(game.lastChat().includes(`journal.roll20.net/handout/${help.id}`));
     game.command('!resizer journal rebuild');
     assert.equal(help.get('name'), `Resizer - ${de.names.help}`);
+    assert.equal(game.ofType('handout').length, 2);
+  });
+
+  test('a Command Deck under its earlier Japanese name is still found and renamed', () => {
+    const game = createSandbox({
+      state: { RESIZER: { schemaVersion: 2, settings: { language: 'ja' } } },
+    });
+    game.ready();
+    const deck = game.ofType('handout').find((h) => h.get('name') === `Resizer - ${ja.names.deck}`);
+    deck.set('name', 'Resizer - コマンド・デッキ');
+    game.command('!resizer journal rebuild');
+    assert.equal(deck.get('name'), 'Resizer - コマンドデッキ');
     assert.equal(game.ofType('handout').length, 2);
   });
 });
