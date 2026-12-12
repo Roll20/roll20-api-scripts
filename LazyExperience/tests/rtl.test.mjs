@@ -112,6 +112,22 @@ test('commands in Hebrew text stay in one left-to-right piece', async () => {
   assert.doesNotMatch(help, /inline-block;"><span/);
 });
 
+test('option words in Hebrew sentences stay left to right, and names are left alone', async () => {
+  const g = await game('he');
+  const help = handout(g, 'Help');
+  // The settings' option words, and a list of them in one piece
+  assert.ok(help.includes(`${code('end')}: ה-XP`));
+  assert.ok(help.includes(`${code('fast')}, ${code('medium')} או ${code('slow')}`));
+  assert.ok(help.includes(`${code('party')}, ${code('players')} או ${code('manual')}`));
+  assert.ok(help.includes(`כמו ${code('dead')}`));
+  // Names in capitals, entities and words joined to Hebrew by a hyphen are not marked
+  assert.ok(help.includes('Pathfinder 1E'));
+  assert.doesNotMatch(help, /&<span|;<span[^>]*>[a-z]/);
+  assert.ok(help.includes('ה-handouts'));
+  await g.command('!lazyxp status');
+  assert.ok(g.lastChat().includes('D&amp;D 5E'));
+});
+
 test('commands behind buttons are not touched in Hebrew', async () => {
   const commands = async (language) => {
     const g = await game(language);

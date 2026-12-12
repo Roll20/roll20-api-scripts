@@ -122,6 +122,14 @@ const CODE_IN_TEXT = new RegExp(
   'giu'
 );
 
+// Option words in Latin letters, such as "end:" or "public, whisper", which a
+// right-to-left sentence would otherwise read in the wrong order. Words in capitals
+// (Roll20, XP) are names, and a word inside an entity (&amp;) is left alone.
+const OPTION_IN_TEXT = new RegExp(
+  String.raw`(?<![\p{L}\p{N}&#;-])[a-z](?:${CODE_WORD})?(?: [a-z](?:${CODE_WORD})?)*`,
+  'gu'
+);
+
 // A signed number (+50, but not the "-0" of a word joined to a number), and a
 // range of levels (1–3 or 14+).
 const SIGNED_IN_TEXT = /(?<![\p{L}\p{N}])[+-]\d/gu;
@@ -149,14 +157,24 @@ export function getLtrMark(locale) {
 }
 
 /**
- * Keeps the commands, signed numbers and ranges in a piece of text left to right.
+ * Keeps the commands, option words, signed numbers and ranges in a piece of text
+ * left to right.
  *
  * @param {string} text Escaped text (no tags).
  * @returns {string} HTML.
  */
 function ltrParts(text) {
-  return text
-    .replaceAll(CODE_IN_TEXT, (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`)
+  const ltr = (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`;
+  const words = (part) => part.replaceAll(OPTION_IN_TEXT, ltr);
+  // Commands first, so their words are not marked twice; then the option words
+  // between them.
+  let html = '';
+  let last = 0;
+  for (const match of text.matchAll(CODE_IN_TEXT)) {
+    html += words(text.slice(last, match.index)) + ltr(match[0]);
+    last = match.index + match[0].length;
+  }
+  return (html + words(text.slice(last)))
     .replaceAll(SIGNED_IN_TEXT, (number) => LTR_MARK + number)
     .replaceAll(RANGE_IN_TEXT, (range) => LTR_MARK + range + LTR_MARK);
 }
