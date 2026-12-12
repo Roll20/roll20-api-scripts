@@ -17,7 +17,7 @@ The mod is designed to support anything from solo adventures to large convention
 1. Upload `CombatEncounterDirector.js` to your Roll20 campaign's API Scripts.
 2. Save the script. The mod installs two journal handouts automatically:
    - **Combat Encounter Director - Command Deck** — the primary GM control panel.
-   - **Combat Encounter Director - Status** — the encounter status report.
+   - **Combat Encounter Director - Status** — the encounter status report. Its name is in the GM's language (see [Languages](#languages)).
 3. On first install the GM is whispered a welcome card with **Menu**, **Command Deck**, **Help** and **Settings** buttons. After that the sandbox starts quietly, unless you turn on **Show the ready message at load** (see [Configuration](#configuration)).
 
 ## Quick Start
@@ -217,7 +217,7 @@ Configure via Roll20 One-Click settings, the Config section of the Command Deck,
 
 Combat Encounter Director speaks 24 languages: Afrikaans, Catalan, Chinese (Traditional), Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hungarian, Italian, Japanese, Korean, Polish, Portuguese (Portugal), Portuguese (Brazil), Russian, Spanish, Swedish, Turkish and Ukrainian.
 
-To switch, click a code in the Languages table in the Config section of the Command Deck, use its **Language** drop-down, or type `!ced config language <code>`, such as `!ced config language fr`. Chat replies, the Command Deck and the Status handout switch straight away.
+To switch, click a code in the Languages table in the Config section of the Command Deck, use its **Language** drop-down, or type `!ced config language <code>`, such as `!ced config language fr`. Chat replies, the Command Deck and the Status handout switch straight away, and so do the preset names on the buttons, the Help card and the error cards. The Status handout takes its name in the new language too (for example **Combat Encounter Director - État** in French); the Command Deck keeps its name in every language. Both handouts are found again under any name they had before, so nothing is lost when you switch. Commands and preset words such as `!ced scale preset large` stay in English in every language.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |

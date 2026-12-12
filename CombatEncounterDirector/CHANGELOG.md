@@ -23,6 +23,8 @@ Combat Encounter Director gets the house look shared by MidNiteShadow7's Mods: t
 - The sandbox no longer whispers every GM a Script Ready card and the quick menu at each start (see the ready message above).
 - The quick menu names the Command Deck handout correctly, in the GM's language.
 - The configuration hint lists the real setting names in every language.
+- The Status handout is named in the GM's language, such as **Combat Encounter Director - État** in French, and is renamed when the language changes. It and the Command Deck are still found under their English names and the Command Deck's name from before 1.0.2, so existing games keep their handouts.
+- The `!director` warning now says plainly that another Mod uses `!director`, and asks you to change your macros to `!ced`.
 
 ### Fixed
 
@@ -34,6 +36,9 @@ Combat Encounter Director gets the house look shared by MidNiteShadow7's Mods: t
 - Hints in 23 languages told the GM to type translated commands and words that did not work, such as `!ced encuentro salvar`. They now give the real ones.
 - Labels and messages in 23 languages were translated out of context: AC was alternating current or air conditioning, HP horsepower, Custom a tradition, Party a festival or a political party, and Clear the adjective. They now use each language's own D&D terms, and the same word for the same thing in chat and handouts.
 - The warning that another Mod uses `!director` said `!ced`.
+- Text that was still in English in every language is translated: the party and boss preset names, the Help card's command list, "Error:" and "Example:" on error cards, "[deleted]" and the first line of the Status report, and the boss value "Set to 1". Preset names in the Boss Tools description match the buttons. Typed commands and preset words are unchanged.
+- Some paragraphs in German, Greek, Hungarian, Japanese and Turkish read like translated English; they are rewritten.
+- The Russian Scaling tab of the Command Deck broke its word in the middle; it is now "Масштаб". A test draws every menu in every language and fails when a word is wider than its button.
 - The Status report shows the time zone UTC as "UTC", not "CUT".
 - Hebrew reads from right to left in every chat card, warning, error and handout. Labels and values swap sides, and commands, names and numbers such as `+2` stay left to right. Two Hebrew hints showed a translated command, which didn't work; they now show the real one.
 
