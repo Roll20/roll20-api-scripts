@@ -5,7 +5,7 @@
  * Name: Combat Encounter Director
  * Script: CombatEncounterDirector.js
  * Version: 1.1.0
- * Built: 2026-12-12T03:26:47.217Z
+ * Built: 2026-12-12T03:39:07.567Z
  */
 const CombatEncounterDirectorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const CombatEncounterDirectorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Combat Encounter Director';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T03:26:47.217Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T03:39:07.567Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -266,13 +266,11 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguage: 'Ongeldige taal: "{value}".',
       invalidLanguageHint: 'Ondersteun: {locales}',
       invalidPartySize: 'Groepgrootte moet \'n getal tussen 1 en 30 wees ("{value}" gekry).',
-      invalidHpPercent:
-        'LP-persentasie moet tussen 1 en 1000 wees ("{value}" gekry). Voorbeeld: 150',
-      invalidAcModifier: 'PK-wysiger moet tussen -10 en +10 wees ("{value}" gekry). Voorbeeld: +2',
+      invalidHpPercent: 'LP-persentasie moet tussen 1 en 1000 wees ("{value}" gekry).',
+      invalidAcModifier: 'PK-wysiger moet tussen -10 en +10 wees ("{value}" gekry).',
       damageScalingRemoved:
         "Skadeskaal is in weergawe 1.0.2 verwyder omdat dit nooit iets op die token verander het nie. Voorafinstellings skaal nou slegs LP en PK; pas skadegooie self aan as jy wil hê dat 'n wese harder moet slaan.",
-      invalidDuplicateCount:
-        'Aantal kopieë moet tussen 1 en 50 wees ("{value}" gekry). Voorbeeld: 3',
+      invalidDuplicateCount: 'Aantal kopieë moet tussen 1 en 50 wees ("{value}" gekry).',
       invalidEncounterName:
         'Ongeldige ontmoetingsnaam: "{name}". Name mag letters, syfers, spasies, koppeltekens en onderstrepings bevat (maksimum 64 karakters).',
       invalidEncounterNameHint: 'Voorbeeld: !ced encounter save goblin-ambush',
@@ -591,14 +589,13 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguageHint: 'Admesos: {locales}',
       invalidPartySize:
         'La mida del grup ha de ser un número entre 1 i 30 (valor rebut: "{value}").',
-      invalidHpPercent:
-        'El percentatge de PC ha d\'estar entre 1 i 1000 (valor rebut: "{value}"). Exemple: 150',
+      invalidHpPercent: 'El percentatge de PC ha d\'estar entre 1 i 1000 (valor rebut: "{value}").',
       invalidAcModifier:
-        'El modificador de CA ha d\'estar entre -10 i +10 (valor rebut: "{value}"). Exemple: +2',
+        'El modificador de CA ha d\'estar entre -10 i +10 (valor rebut: "{value}").',
       damageScalingRemoved:
         "L'escalat de dany es va eliminar a la versió 1.0.2 perquè mai no canviava res a la fitxa. Els preajustos ara només escalen els PC i la CA; ajusta tu mateix les tirades de dany si vols que una criatura colpegi més fort.",
       invalidDuplicateCount:
-        'El nombre de còpies ha d\'estar entre 1 i 50 (valor rebut: "{value}"). Exemple: 3',
+        'El nombre de còpies ha d\'estar entre 1 i 50 (valor rebut: "{value}").',
       invalidEncounterName:
         'Nom de trobada no vàlid: "{name}". Els noms poden contenir lletres, dígits, espais, guions i guions baixos (màxim 64 caràcters).',
       invalidEncounterNameHint: 'Exemple: !ced encounter save goblin-ambush',
@@ -918,11 +915,11 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguage: '語言無效：「{value}」。',
       invalidLanguageHint: '支援：{locales}',
       invalidPartySize: '隊伍人數必須是 1 到 30 之間的數字（輸入：「{value}」）。',
-      invalidHpPercent: 'HP 百分比必須介於 1 到 1000 之間（輸入：「{value}」）。範例：150',
-      invalidAcModifier: 'AC 調整值必須介於 -10 和 +10 之間（輸入：「{value}」）。範例：+2',
+      invalidHpPercent: 'HP 百分比必須介於 1 到 1000 之間（輸入：「{value}」）。',
+      invalidAcModifier: 'AC 調整值必須介於 -10 和 +10 之間（輸入：「{value}」）。',
       damageScalingRemoved:
         '傷害縮放已在 1.0.2 版中移除，因為它從未改變標記上的任何內容。預設現在只縮放 HP 和 AC；如果您希望生物打得更痛，請自行調整傷害擲骰。',
-      invalidDuplicateCount: '複製數量必須介於 1 到 50 之間（輸入：「{value}」）。範例：3',
+      invalidDuplicateCount: '複製數量必須介於 1 到 50 之間（輸入：「{value}」）。',
       invalidEncounterName:
         '遭遇名稱無效：「{name}」。名稱可以包含字母、數字、空格、連字符和底線（最多 64 個字元）。',
       invalidEncounterNameHint: '例：!ced encounter save goblin-ambush',
@@ -1232,11 +1229,11 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguage: 'Neplatný jazyk: "{value}".',
       invalidLanguageHint: 'Podporováno: {locales}',
       invalidPartySize: 'Velikost družiny musí být číslo mezi 1 a 30 (zadáno „{value}“).',
-      invalidHpPercent: 'Procento životů musí být mezi 1 a 1000 (zadáno „{value}“). Příklad: 150',
-      invalidAcModifier: 'Modifikátor OČ musí být mezi -10 a +10 (zadáno „{value}“). Příklad: +2',
+      invalidHpPercent: 'Procento životů musí být mezi 1 a 1000 (zadáno „{value}“).',
+      invalidAcModifier: 'Modifikátor OČ musí být mezi -10 a +10 (zadáno „{value}“).',
       damageScalingRemoved:
         'Škálování poškození bylo ve verzi 1.0.2 odstraněno, protože na tokenu nikdy nic nezměnilo. Předvolby nyní škálují pouze životy a OČ; pokud chcete, aby tvor zasahoval silněji, upravte si hody na poškození sami.',
-      invalidDuplicateCount: 'Počet kopií musí být mezi 1 a 50 (zadáno „{value}“). Příklad: 3',
+      invalidDuplicateCount: 'Počet kopií musí být mezi 1 a 50 (zadáno „{value}“).',
       invalidEncounterName:
         'Neplatný název střetnutí: „{name}“. Názvy mohou obsahovat písmena, číslice, mezery, pomlčky a podtržítka (max. 64 znaků).',
       invalidEncounterNameHint: 'Příklad: !ced encounter save goblin-ambush',
@@ -1552,12 +1549,11 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguage: 'Ugyldigt sprog: "{value}".',
       invalidLanguageHint: 'Understøttet: {locales}',
       invalidPartySize: 'Gruppestørrelsen skal være et tal mellem 1 og 30 (fik "{value}").',
-      invalidHpPercent: 'LP-procenten skal være mellem 1 og 1000 (fik "{value}"). Eksempel: 150',
-      invalidAcModifier: 'RK-modifikator skal være mellem -10 og +10 (fik "{value}"). Eksempel: +2',
+      invalidHpPercent: 'LP-procenten skal være mellem 1 og 1000 (fik "{value}").',
+      invalidAcModifier: 'RK-modifikator skal være mellem -10 og +10 (fik "{value}").',
       damageScalingRemoved:
         'Skadeskalering blev fjernet i version 1.0.2, fordi den aldrig ændrede noget på tokenet. Forudindstillinger skalerer nu kun LP og RK; juster selv skadeslag, hvis du vil have et væsen til at slå hårdere.',
-      invalidDuplicateCount:
-        'Antallet af kopier skal være mellem 1 og 50 (fik "{value}"). Eksempel: 3',
+      invalidDuplicateCount: 'Antallet af kopier skal være mellem 1 og 50 (fik "{value}").',
       invalidEncounterName:
         'Ugyldigt encounternavn: "{name}". Navne kan indeholde bogstaver, cifre, mellemrum, bindestreger og understregninger (maks. 64 tegn).',
       invalidEncounterNameHint: 'Eksempel: !ced encounter save goblin-ambush',
@@ -1875,14 +1871,12 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguageHint: 'Ondersteund: {locales}',
       invalidPartySize:
         'De groepsgrootte moet een getal tussen 1 en 30 zijn (ingevoerd: "{value}").',
-      invalidHpPercent:
-        'Het LP-percentage moet tussen 1 en 1000 liggen (ingevoerd: "{value}"). Voorbeeld: 150',
-      invalidAcModifier:
-        'De PK-modificator moet tussen -10 en +10 liggen (ingevoerd: "{value}"). Voorbeeld: +2',
+      invalidHpPercent: 'Het LP-percentage moet tussen 1 en 1000 liggen (ingevoerd: "{value}").',
+      invalidAcModifier: 'De PK-modificator moet tussen -10 en +10 liggen (ingevoerd: "{value}").',
       damageScalingRemoved:
         'Schaling van schade is in versie 1.0.2 verwijderd omdat het nooit iets aan het token veranderde. Voorinstellingen schalen nu alleen LP en PK; pas de schadeworpen zelf aan als je wilt dat een wezen harder slaat.',
       invalidDuplicateCount:
-        'Het aantal kopieën moet tussen 1 en 50 liggen (ingevoerd: "{value}"). Voorbeeld: 3',
+        'Het aantal kopieën moet tussen 1 en 50 liggen (ingevoerd: "{value}").',
       invalidEncounterName:
         'Ongeldige encounternaam: "{name}". Namen mogen letters, cijfers, spaties, koppeltekens en onderstrepingstekens bevatten (max. 64 tekens).',
       invalidEncounterNameHint: 'Voorbeeld: !ced encounter save goblin-ambush',
@@ -2203,11 +2197,11 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguage: 'Invalid language: "{value}".',
       invalidLanguageHint: 'Supported: {locales}',
       invalidPartySize: 'Party size must be a number between 1 and 30 (got "{value}").',
-      invalidHpPercent: 'HP percentage must be between 1 and 1000 (got "{value}"). Example: 150',
-      invalidAcModifier: 'AC modifier must be between -10 and +10 (got "{value}"). Example: +2',
+      invalidHpPercent: 'HP percentage must be between 1 and 1000 (got "{value}").',
+      invalidAcModifier: 'AC modifier must be between -10 and +10 (got "{value}").',
       damageScalingRemoved:
         'Damage scaling was removed in version 1.0.2 because it never changed anything on the token. Presets now scale HP and AC only; adjust damage rolls yourself if you want a creature to hit harder.',
-      invalidDuplicateCount: 'Duplicate count must be between 1 and 50 (got "{value}"). Example: 3',
+      invalidDuplicateCount: 'Duplicate count must be between 1 and 50 (got "{value}").',
       invalidEncounterName:
         'Invalid encounter name: "{name}". Names may contain letters, digits, spaces, hyphens and underscores (max 64 characters).',
       invalidEncounterNameHint: 'Example: !ced encounter save goblin-ambush',
@@ -2525,13 +2519,11 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguage: 'Virheellinen kieli: "{value}".',
       invalidLanguageHint: 'Tuettu: {locales}',
       invalidPartySize: 'Seurueen koon on oltava luku väliltä 1–30 (annettu: "{value}").',
-      invalidHpPercent:
-        'OP-prosentin on oltava välillä 1–1000 (annettu: "{value}"). Esimerkki: 150',
-      invalidAcModifier:
-        'PL-muuntimen on oltava välillä -10 – +10 (annettu: "{value}"). Esimerkki: +2',
+      invalidHpPercent: 'OP-prosentin on oltava välillä 1–1000 (annettu: "{value}").',
+      invalidAcModifier: 'PL-muuntimen on oltava välillä -10 – +10 (annettu: "{value}").',
       damageScalingRemoved:
         'Vahingon skaalaus poistettiin versiossa 1.0.2, koska se ei koskaan muuttanut tokenissa mitään. Esiasetukset skaalaavat nyt vain OP:t ja PL:n; säädä vahinkoheitot itse, jos haluat olennon iskevän kovempaa.',
-      invalidDuplicateCount: 'Kopioiden määrän on oltava 1–50 (annettu: "{value}"). Esimerkki: 3',
+      invalidDuplicateCount: 'Kopioiden määrän on oltava 1–50 (annettu: "{value}").',
       invalidEncounterName:
         'Virheellinen kohtaamisen nimi: "{name}". Nimet voivat sisältää kirjaimia, numeroita, välilyöntejä, yhdysmerkkejä ja alaviivoja (enintään 64 merkkiä).',
       invalidEncounterNameHint: 'Esimerkki: !ced encounter save goblin-ambush',
@@ -2852,13 +2844,13 @@ const CombatEncounterDirectorMod = (() => {
       invalidPartySize:
         'La taille du groupe doit être un nombre compris entre 1 et 30 (saisi : « {value} »).',
       invalidHpPercent:
-        'Le pourcentage de PV doit être compris entre 1 et 1000 (saisi : « {value} »). Exemple : 150',
+        'Le pourcentage de PV doit être compris entre 1 et 1000 (saisi : « {value} »).',
       invalidAcModifier:
-        'Le modificateur de CA doit être compris entre -10 et +10 (saisi : « {value} »). Exemple : +2',
+        'Le modificateur de CA doit être compris entre -10 et +10 (saisi : « {value} »).',
       damageScalingRemoved:
         "La mise à l'échelle des dégâts a été supprimée dans la version 1.0.2 car elle n'a jamais rien changé sur le jeton. Les préréglages n'ajustent désormais que les PV et la CA ; modifiez vous-même les jets de dégâts si vous voulez qu'une créature frappe plus fort.",
       invalidDuplicateCount:
-        'Le nombre de copies doit être compris entre 1 et 50 (saisi : « {value} »). Exemple : 3',
+        'Le nombre de copies doit être compris entre 1 et 50 (saisi : « {value} »).',
       invalidEncounterName:
         'Nom de rencontre non valide : "{name}". Les noms peuvent contenir des lettres, des chiffres, des espaces, des traits d\'union et des traits de soulignement (maximum 64 caractères).',
       invalidEncounterNameHint: 'Exemple : !ced encounter save goblin-ambush',
@@ -3183,13 +3175,13 @@ const CombatEncounterDirectorMod = (() => {
       invalidPartySize:
         'Die Gruppengröße muss eine Zahl zwischen 1 und 30 sein (eingegeben: „{value}“).',
       invalidHpPercent:
-        'Der TP-Prozentsatz muss zwischen 1 und 1000 liegen (eingegeben: „{value}“). Beispiel: 150',
+        'Der TP-Prozentsatz muss zwischen 1 und 1000 liegen (eingegeben: „{value}“).',
       invalidAcModifier:
-        'Der RK-Modifikator muss zwischen -10 und +10 liegen (eingegeben: „{value}“). Beispiel: +2',
+        'Der RK-Modifikator muss zwischen -10 und +10 liegen (eingegeben: „{value}“).',
       damageScalingRemoved:
         'Die Schadensskalierung wurde in Version 1.0.2 entfernt, da dadurch nie etwas am Token geändert wurde. Voreinstellungen skalieren jetzt nur TP und RK; passen Sie die Schadenswürfe selbst an, wenn Sie möchten, dass eine Kreatur härter zuschlägt.',
       invalidDuplicateCount:
-        'Die Anzahl der Kopien muss zwischen 1 und 50 liegen (eingegeben: „{value}“). Beispiel: 3',
+        'Die Anzahl der Kopien muss zwischen 1 und 50 liegen (eingegeben: „{value}“).',
       invalidEncounterName:
         'Ungültiger Begegnungsname: „{name}“. Namen können Buchstaben, Ziffern, Leerzeichen, Bindestriche und Unterstriche enthalten (maximal 64 Zeichen).',
       invalidEncounterNameHint: 'Beispiel: !ced encounter save goblin-ambush',
@@ -3513,14 +3505,12 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguageHint: 'Υποστηρίζεται: {locales}',
       invalidPartySize:
         'Το μέγεθος της ομάδας πρέπει να είναι αριθμός μεταξύ 1 και 30 (δόθηκε "{value}").',
-      invalidHpPercent:
-        'Το ποσοστό ΠΖ πρέπει να είναι μεταξύ 1 και 1000 (δόθηκε "{value}"). Παράδειγμα: 150',
-      invalidAcModifier:
-        'Ο τροποποιητής ΚΘ πρέπει να είναι μεταξύ -10 και +10 (δόθηκε "{value}"). Παράδειγμα: +2',
+      invalidHpPercent: 'Το ποσοστό ΠΖ πρέπει να είναι μεταξύ 1 και 1000 (δόθηκε "{value}").',
+      invalidAcModifier: 'Ο τροποποιητής ΚΘ πρέπει να είναι μεταξύ -10 και +10 (δόθηκε "{value}").',
       damageScalingRemoved:
         'Η κλιμάκωση ζημιάς καταργήθηκε στην έκδοση 1.0.2 επειδή δεν άλλαζε ποτέ τίποτα στο token. Οι προεπιλογές κλιμακώνουν πλέον μόνο ΠΖ και ΚΘ· αν θέλετε ένα πλάσμα να χτυπά πιο δυνατά, αλλάξτε μόνοι σας τις ρίψεις ζημιάς.',
       invalidDuplicateCount:
-        'Ο αριθμός αντιγράφων πρέπει να είναι μεταξύ 1 και 50 (δόθηκε "{value}"). Παράδειγμα: 3',
+        'Ο αριθμός αντιγράφων πρέπει να είναι μεταξύ 1 και 50 (δόθηκε "{value}").',
       invalidEncounterName:
         'Μη έγκυρο όνομα συνάντησης: "{name}". Τα ονόματα μπορεί να περιέχουν γράμματα, ψηφία, κενά, παύλες και κάτω παύλες (έως 64 χαρακτήρες).',
       invalidEncounterNameHint: 'Παράδειγμα: !ced encounter save goblin-ambush',
@@ -3842,11 +3832,11 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguage: 'שפה לא חוקית: "{value}".',
       invalidLanguageHint: 'נתמך: {locales}',
       invalidPartySize: 'גודל הקבוצה חייב להיות מספר בין 1 ל-30 (הוזן "{value}").',
-      invalidHpPercent: 'אחוז הנ״פ חייב להיות בין 1 ל-1000 (הוזן "{value}"). דוגמה: 150',
-      invalidAcModifier: 'משנה הד״ש חייב להיות בין -10 ל-+10 (הוזן "{value}"). דוגמה: +2',
+      invalidHpPercent: 'אחוז הנ״פ חייב להיות בין 1 ל-1000 (הוזן "{value}").',
+      invalidAcModifier: 'משנה הד״ש חייב להיות בין -10 ל-+10 (הוזן "{value}").',
       damageScalingRemoved:
         'התאמת הנזק הוסרה בגרסה 1.0.2 מפני שמעולם לא שינתה דבר באסימון. ההגדרות מראש משנות כעת רק נ״פ וד״ש; אם תרצו שיצור יפגע חזק יותר, שנו את הטלות הנזק בעצמכם.',
-      invalidDuplicateCount: 'מספר העותקים חייב להיות בין 1 ל-50 (הוזן "{value}"). דוגמה: 3',
+      invalidDuplicateCount: 'מספר העותקים חייב להיות בין 1 ל-50 (הוזן "{value}").',
       invalidEncounterName:
         'שם מפגש לא חוקי: "{name}". שמות עשויים להכיל אותיות, ספרות, רווחים, מקפים וקווים תחתונים (מקסימום 64 תווים).',
       invalidEncounterNameHint: 'דוגמה: !ced encounter save goblin-ambush',
@@ -4160,14 +4150,12 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguageHint: 'Támogatott: {locales}',
       invalidPartySize:
         'A csapatméretnek 1 és 30 közötti számnak kell lennie (megadva: "{value}").',
-      invalidHpPercent:
-        'Az ÉP-százaléknak 1 és 1000 között kell lennie (megadva: "{value}"). Példa: 150',
-      invalidAcModifier:
-        'A VO-módosítónak -10 és +10 között kell lennie (megadva: "{value}"). Példa: +2',
+      invalidHpPercent: 'Az ÉP-százaléknak 1 és 1000 között kell lennie (megadva: "{value}").',
+      invalidAcModifier: 'A VO-módosítónak -10 és +10 között kell lennie (megadva: "{value}").',
       damageScalingRemoved:
         'A sebzésméretezés az 1.0.2-es verzióban kikerült, mert soha nem változtatott semmit a tokenen. Az előbeállítások már csak az ÉP-t és a VO-t méretezik; ha azt szeretnéd, hogy egy lény nagyobbat üssön, módosítsd magad a sebzésdobásokat.',
       invalidDuplicateCount:
-        'A másolatok számának 1 és 50 között kell lennie (megadva: "{value}"). Példa: 3',
+        'A másolatok számának 1 és 50 között kell lennie (megadva: "{value}").',
       invalidEncounterName:
         'Érvénytelen találkozásnév: "{name}". A nevek tartalmazhatnak betűket, számjegyeket, szóközöket, kötőjeleket és aláhúzásjeleket (max. 64 karakter).',
       invalidEncounterNameHint: 'Példa: !ced encounter save goblin-ambush',
@@ -4491,13 +4479,13 @@ const CombatEncounterDirectorMod = (() => {
       invalidPartySize:
         'La dimensione del gruppo deve essere un numero compreso tra 1 e 30 (inserito: "{value}").',
       invalidHpPercent:
-        'La percentuale di PF deve essere compresa tra 1 e 1000 (inserito: "{value}"). Esempio: 150',
+        'La percentuale di PF deve essere compresa tra 1 e 1000 (inserito: "{value}").',
       invalidAcModifier:
-        'Il modificatore di CA deve essere compreso tra -10 e +10 (inserito: "{value}"). Esempio: +2',
+        'Il modificatore di CA deve essere compreso tra -10 e +10 (inserito: "{value}").',
       damageScalingRemoved:
         'La scalatura dei danni è stata rimossa nella versione 1.0.2 perché non ha mai cambiato nulla sul token. I preset ora scalano solo PF e CA; modifica tu stesso i tiri per i danni se vuoi che una creatura colpisca più duramente.',
       invalidDuplicateCount:
-        'Il numero di copie deve essere compreso tra 1 e 50 (inserito: "{value}"). Esempio: 3',
+        'Il numero di copie deve essere compreso tra 1 e 50 (inserito: "{value}").',
       invalidEncounterName:
         'Nome incontro non valido: "{name}". I nomi possono contenere lettere, cifre, spazi, trattini e trattini bassi (max 64 caratteri).',
       invalidEncounterNameHint: 'Esempio: !ced encounter save goblin-ambush',
@@ -4818,11 +4806,11 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguage: '無効な言語:「{value}」。',
       invalidLanguageHint: 'サポートされている: {locales}',
       invalidPartySize: 'パーティー人数は 1 ～ 30 の数値にしてください (入力:「{value}」)。',
-      invalidHpPercent: 'HP のパーセントは 1 ～ 1000 にしてください (入力:「{value}」)。例: 150',
-      invalidAcModifier: 'AC 修正値は -10 ～ +10 にしてください (入力:「{value}」)。例: +2',
+      invalidHpPercent: 'HP のパーセントは 1 ～ 1000 にしてください (入力:「{value}」)。',
+      invalidAcModifier: 'AC 修正値は -10 ～ +10 にしてください (入力:「{value}」)。',
       damageScalingRemoved:
         'ダメージのスケーリングはトークンを何も変えていなかったため、バージョン 1.0.2 で削除しました。プリセットで変わるのは HP と AC だけです。クリーチャーの攻撃を強くしたい場合は、ダメージロールをご自分で調整してください。',
-      invalidDuplicateCount: '複製数は 1 ～ 50 にしてください (入力:「{value}」)。例: 3',
+      invalidDuplicateCount: '複製数は 1 ～ 50 にしてください (入力:「{value}」)。',
       invalidEncounterName:
         '無効な遭遇名:「{name}」。名前に使えるのは文字、数字、スペース、ハイフン、アンダースコアです (最大 64 文字)。',
       invalidEncounterNameHint: '例: !ced encounter save goblin-ambush',
@@ -5138,11 +5126,11 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguage: '잘못된 언어: "{value}".',
       invalidLanguageHint: '지원됨: {locales}',
       invalidPartySize: '파티 인원은 1에서 30 사이의 숫자여야 합니다(입력: "{value}").',
-      invalidHpPercent: 'HP 비율은 1에서 1000 사이여야 합니다(입력: "{value}"). 예: 150',
-      invalidAcModifier: 'AC 수정치는 -10에서 +10 사이여야 합니다(입력: "{value}"). 예: +2',
+      invalidHpPercent: 'HP 비율은 1에서 1000 사이여야 합니다(입력: "{value}").',
+      invalidAcModifier: 'AC 수정치는 -10에서 +10 사이여야 합니다(입력: "{value}").',
       damageScalingRemoved:
         '피해 스케일링은 토큰의 어떤 것도 바꾸지 않았기 때문에 버전 1.0.2에서 제거되었습니다. 이제 프리셋은 HP와 AC만 조정합니다. 생물이 더 세게 공격하게 하려면 피해 굴림을 직접 조정하세요.',
-      invalidDuplicateCount: '복제 수는 1에서 50 사이여야 합니다(입력: "{value}"). 예: 3',
+      invalidDuplicateCount: '복제 수는 1에서 50 사이여야 합니다(입력: "{value}").',
       invalidEncounterName:
         '잘못된 조우 이름: "{name}". 이름에는 문자, 숫자, 공백, 하이픈, 밑줄(최대 64자)이 포함될 수 있습니다.',
       invalidEncounterNameHint: '예: !ced encounter save goblin-ambush',
@@ -5456,14 +5444,13 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguage: 'Nieprawidłowy język: „{value}”.',
       invalidLanguageHint: 'Obsługiwane: {locales}',
       invalidPartySize: 'Wielkość drużyny musi być liczbą od 1 do 30 (podano „{value}”).',
-      invalidHpPercent:
-        'Procent PW musi mieścić się w przedziale od 1 do 1000 (podano „{value}”). Przykład: 150',
+      invalidHpPercent: 'Procent PW musi mieścić się w przedziale od 1 do 1000 (podano „{value}”).',
       invalidAcModifier:
-        'Modyfikator KP musi mieścić się w przedziale od -10 do +10 (podano „{value}”). Przykład: +2',
+        'Modyfikator KP musi mieścić się w przedziale od -10 do +10 (podano „{value}”).',
       damageScalingRemoved:
         'Skalowanie obrażeń zostało usunięte w wersji 1.0.2, ponieważ nigdy nie zmieniało niczego na tokenie. Ustawienia skalują teraz tylko PW i KP; samodzielnie dostosuj rzuty na obrażenia, jeśli chcesz, aby stworzenie uderzało mocniej.',
       invalidDuplicateCount:
-        'Liczba kopii musi mieścić się w przedziale od 1 do 50 (podano „{value}”). Przykład: 3',
+        'Liczba kopii musi mieścić się w przedziale od 1 do 50 (podano „{value}”).',
       invalidEncounterName:
         'Nieprawidłowa nazwa spotkania: „{name}”. Nazwy mogą zawierać litery, cyfry, spacje, łączniki i podkreślenia (maks. 64 znaki).',
       invalidEncounterNameHint: 'Przykład: !ced encounter save goblin-ambush',
@@ -5782,14 +5769,11 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguage: 'Idioma inválido: "{value}".',
       invalidLanguageHint: 'Compatível: {locales}',
       invalidPartySize: 'O tamanho do grupo deve ser um número entre 1 e 30 (recebido: "{value}").',
-      invalidHpPercent:
-        'A percentagem de PV deve estar entre 1 e 1000 (recebido: "{value}"). Exemplo: 150',
-      invalidAcModifier:
-        'O modificador de CA deve estar entre -10 e +10 (recebido: "{value}"). Exemplo: +2',
+      invalidHpPercent: 'A percentagem de PV deve estar entre 1 e 1000 (recebido: "{value}").',
+      invalidAcModifier: 'O modificador de CA deve estar entre -10 e +10 (recebido: "{value}").',
       damageScalingRemoved:
         'A escala de dano foi removida na versão 1.0.2 porque nunca mudou nada no token. As predefinições agora ajustam apenas os PV e a CA; ajuste você mesmo as jogadas de dano se quiser que uma criatura bata com mais força.',
-      invalidDuplicateCount:
-        'O número de cópias deve estar entre 1 e 50 (recebido: "{value}"). Exemplo: 3',
+      invalidDuplicateCount: 'O número de cópias deve estar entre 1 e 50 (recebido: "{value}").',
       invalidEncounterName:
         'Nome de encontro inválido: "{name}". Os nomes podem conter letras, dígitos, espaços, hífens e sublinhados (máximo de 64 caracteres).',
       invalidEncounterNameHint: 'Exemplo: !ced encounter save goblin-ambush',
@@ -6110,14 +6094,11 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguage: 'Idioma inválido: "{value}".',
       invalidLanguageHint: 'Compatível: {locales}',
       invalidPartySize: 'O tamanho do grupo deve ser um número entre 1 e 30 (recebido: "{value}").',
-      invalidHpPercent:
-        'A porcentagem de PV deve estar entre 1 e 1000 (recebido: "{value}"). Exemplo: 150',
-      invalidAcModifier:
-        'O modificador de CA deve estar entre -10 e +10 (recebido: "{value}"). Exemplo: +2',
+      invalidHpPercent: 'A porcentagem de PV deve estar entre 1 e 1000 (recebido: "{value}").',
+      invalidAcModifier: 'O modificador de CA deve estar entre -10 e +10 (recebido: "{value}").',
       damageScalingRemoved:
         'A escala de dano foi removida na versão 1.0.2 porque nunca mudou nada no token. As predefinições agora ajustam apenas os PV e a CA; ajuste você mesmo as jogadas de dano se quiser que uma criatura bata mais forte.',
-      invalidDuplicateCount:
-        'O número de cópias deve estar entre 1 e 50 (recebido: "{value}"). Exemplo: 3',
+      invalidDuplicateCount: 'O número de cópias deve estar entre 1 e 50 (recebido: "{value}").',
       invalidEncounterName:
         'Nome de encontro inválido: "{name}". Os nomes podem conter letras, dígitos, espaços, hífens e sublinhados (máximo de 64 caracteres).',
       invalidEncounterNameHint: 'Exemplo: !ced encounter save goblin-ambush',
@@ -6438,12 +6419,11 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguage: 'Неверный язык: «{value}».',
       invalidLanguageHint: 'Поддерживается: {locales}',
       invalidPartySize: 'Размер группы должен быть числом от 1 до 30 (получено «{value}»).',
-      invalidHpPercent: 'Процент хитов должен быть от 1 до 1000 (получено «{value}»). Пример: 150',
-      invalidAcModifier:
-        'Модификатор КБ должен быть от -10 до +10 (получено «{value}»). Пример: +2',
+      invalidHpPercent: 'Процент хитов должен быть от 1 до 1000 (получено «{value}»).',
+      invalidAcModifier: 'Модификатор КБ должен быть от -10 до +10 (получено «{value}»).',
       damageScalingRemoved:
         'Масштабирование урона было удалено в версии 1.0.2, поскольку оно никогда ничего не меняло в токене. Пресеты теперь масштабируют только хиты и КБ; если хотите, чтобы существо било сильнее, измените броски урона сами.',
-      invalidDuplicateCount: 'Число копий должно быть от 1 до 50 (получено «{value}»). Пример: 3',
+      invalidDuplicateCount: 'Число копий должно быть от 1 до 50 (получено «{value}»).',
       invalidEncounterName:
         'Недопустимое название столкновения: «{name}». Названия могут содержать буквы, цифры, пробелы, дефисы и подчеркивания (максимум 64 символа).',
       invalidEncounterNameHint: 'Пример: !ced encounter save goblin-ambush',
@@ -6764,13 +6744,13 @@ const CombatEncounterDirectorMod = (() => {
       invalidPartySize:
         'El tamaño del grupo debe ser un número entre 1 y 30 (valor recibido: "{value}").',
       invalidHpPercent:
-        'El porcentaje de PG debe estar entre 1 y 1000 (valor recibido: "{value}"). Ejemplo: 150',
+        'El porcentaje de PG debe estar entre 1 y 1000 (valor recibido: "{value}").',
       invalidAcModifier:
-        'El modificador de CA debe estar entre -10 y +10 (valor recibido: "{value}"). Ejemplo: +2',
+        'El modificador de CA debe estar entre -10 y +10 (valor recibido: "{value}").',
       damageScalingRemoved:
         'El escalado de daño se eliminó en la versión 1.0.2 porque nunca cambió nada en la ficha. Los preajustes ahora solo escalan los PG y la CA; ajusta tú mismo las tiradas de daño si quieres que una criatura golpee más fuerte.',
       invalidDuplicateCount:
-        'El número de copias debe estar entre 1 y 50 (valor recibido: "{value}"). Ejemplo: 3',
+        'El número de copias debe estar entre 1 y 50 (valor recibido: "{value}").',
       invalidEncounterName:
         'Nombre de encuentro no válido: "{name}". Los nombres pueden contener letras, dígitos, espacios, guiones y guiones bajos (máximo 64 caracteres).',
       invalidEncounterNameHint: 'Ejemplo: !ced encounter save goblin-ambush',
@@ -7091,13 +7071,11 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguage: 'Ogiltigt språk: "{value}".',
       invalidLanguageHint: 'Stöds: {locales}',
       invalidPartySize: 'Gruppstorleken måste vara ett tal mellan 1 och 30 (fick "{value}").',
-      invalidHpPercent: 'KP-procenten måste vara mellan 1 och 1000 (fick "{value}"). Exempel: 150',
-      invalidAcModifier:
-        'RK-modifieraren måste vara mellan -10 och +10 (fick "{value}"). Exempel: +2',
+      invalidHpPercent: 'KP-procenten måste vara mellan 1 och 1000 (fick "{value}").',
+      invalidAcModifier: 'RK-modifieraren måste vara mellan -10 och +10 (fick "{value}").',
       damageScalingRemoved:
         'Skadeskalningen togs bort i version 1.0.2 eftersom den aldrig ändrade något på token. Förinställningarna skalar nu bara KP och RK; justera skadeslag själv om du vill att en varelse ska slå hårdare.',
-      invalidDuplicateCount:
-        'Antalet kopior måste vara mellan 1 och 50 (fick "{value}"). Exempel: 3',
+      invalidDuplicateCount: 'Antalet kopior måste vara mellan 1 och 50 (fick "{value}").',
       invalidEncounterName:
         'Ogiltigt encounternamn: "{name}". Namn kan innehålla bokstäver, siffror, mellanslag, bindestreck och understreck (max 64 tecken).',
       invalidEncounterNameHint: 'Exempel: !ced encounter save goblin-ambush',
@@ -7417,13 +7395,11 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguage: 'Geçersiz dil: "{value}".',
       invalidLanguageHint: 'Desteklenen: {locales}',
       invalidPartySize: 'Grup boyutu 1 ile 30 arasında bir sayı olmalıdır (girilen: "{value}").',
-      invalidHpPercent: 'CP yüzdesi 1 ile 1000 arasında olmalıdır (girilen: "{value}"). Örnek: 150',
-      invalidAcModifier:
-        'ZS değiştiricisi -10 ile +10 arasında olmalıdır (girilen: "{value}"). Örnek: +2',
+      invalidHpPercent: 'CP yüzdesi 1 ile 1000 arasında olmalıdır (girilen: "{value}").',
+      invalidAcModifier: 'ZS değiştiricisi -10 ile +10 arasında olmalıdır (girilen: "{value}").',
       damageScalingRemoved:
         'Hasar ölçeklendirmesi, jeton üzerinde hiçbir şeyi değiştirmediği için 1.0.2 sürümünde kaldırıldı. Ön ayarlar artık yalnızca CP ve ZS değerlerini ölçeklendirir; bir yaratığın daha sert vurmasını istiyorsanız hasar zarlarını kendiniz ayarlayın.',
-      invalidDuplicateCount:
-        'Kopya sayısı 1 ile 50 arasında olmalıdır (girilen: "{value}"). Örnek: 3',
+      invalidDuplicateCount: 'Kopya sayısı 1 ile 50 arasında olmalıdır (girilen: "{value}").',
       invalidEncounterName:
         'Geçersiz karşılaşma adı: "{name}". İsimler harf, rakam, boşluk, tire ve alt çizgi içerebilir (en fazla 64 karakter).',
       invalidEncounterNameHint: 'Örnek: !ced encounter save goblin-ambush',
@@ -7745,12 +7721,11 @@ const CombatEncounterDirectorMod = (() => {
       invalidLanguage: 'Недійсна мова: "{value}".',
       invalidLanguageHint: 'Підтримується: {locales}',
       invalidPartySize: 'Розмір групи має бути числом від 1 до 30 (отримано "{value}").',
-      invalidHpPercent: 'Відсоток ОЗ має бути від 1 до 1000 (отримано "{value}"). Приклад: 150',
-      invalidAcModifier: 'Модифікатор КБ має бути від -10 до +10 (отримано "{value}"). Приклад: +2',
+      invalidHpPercent: 'Відсоток ОЗ має бути від 1 до 1000 (отримано "{value}").',
+      invalidAcModifier: 'Модифікатор КБ має бути від -10 до +10 (отримано "{value}").',
       damageScalingRemoved:
         'Масштабування шкоди було видалено у версії 1.0.2, оскільки воно ніколи нічого не змінювало на токені. Пресети тепер масштабують лише ОЗ і КБ; якщо хочете, щоб істота била сильніше, змініть кидки шкоди самостійно.',
-      invalidDuplicateCount:
-        'Кількість копій має бути від 1 до 50 (отримано "{value}"). Приклад: 3',
+      invalidDuplicateCount: 'Кількість копій має бути від 1 до 50 (отримано "{value}").',
       invalidEncounterName:
         'Недійсна назва сутички: "{name}". Назви можуть містити літери, цифри, пробіли, дефіси та підкреслення (максимум 64 символи).',
       invalidEncounterNameHint: 'Приклад: !ced encounter save goblin-ambush',
