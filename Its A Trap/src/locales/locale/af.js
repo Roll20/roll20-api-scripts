@@ -429,11 +429,12 @@ export default {
     settings: 'Wys die instellings.',
     setSetting: "Verander 'n instelling.",
     lang: 'Verander die taal.',
-    journal: 'Herbou die Help- en Command Deck-uitdeelstukke.',
+    journal: 'Herbou die Help- en Opdragpaneel-uitdeelstukke.',
     help: 'Wys hierdie opdragte.',
     more: 'Die "{help}"-uitdeelstuk verduidelik elke lokvalinstelling.',
   },
   deck: {
+    title: 'Opdragpaneel',
     menuTitle: 'Kieslys',
     menuDesc: 'Kieslys, lokvallys, bladsykontrole, vertraagde lokvalle, instellings en hulp.',
     selectedTitle: 'Gekose lokval',

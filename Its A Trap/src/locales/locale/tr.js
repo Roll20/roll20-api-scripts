@@ -40,7 +40,7 @@ export default {
       '{trap} yeniden oluşturuldu. Eski tokeni adlandıran zincirleme tuzaklar ve bağlantılar yeniden ayarlanmalı.',
     settingChanged: '{setting} artık {value}.',
     settingsReset: 'Ayarlar varsayılanlarına döndü.',
-    journalRebuilt: '"{help}" ve "{deck}" el notları yeniden oluşturuldu.',
+    journalRebuilt: '"{help}" ve "{deck}" belgeleri yeniden oluşturuldu.',
   },
   errors: {
     gmOnly: 'Bu komutu yalnızca GM kullanabilir.',
@@ -347,7 +347,7 @@ export default {
     resetSettings: 'Ayarları sıfırla',
     recreate: 'Yeniden oluştur',
     rearmAll: 'Yeniden kur ve fark edilmeyi sıfırla',
-    rebuild: 'El notlarını yeniden oluştur',
+    rebuild: 'Belgeleri yeniden oluştur',
     hideReady: 'Yüklemede gizle',
   },
   menu: {
@@ -423,17 +423,18 @@ export default {
     settings: 'Ayarları gösterir.',
     setSetting: 'Bir ayarı değiştirir.',
     lang: 'Dili değiştirir.',
-    journal: 'Yardım ve Komut Destesi el notlarını yeniden oluşturur.',
+    journal: 'Yardım ve Komut Paneli belgelerini yeniden oluşturur.',
     help: 'Bu komutları gösterir.',
-    more: '"{help}" el notu her tuzak ayarını açıklar.',
+    more: '"{help}" belgesi her tuzak ayarını açıklar.',
   },
   deck: {
+    title: 'Komut Paneli',
     menuTitle: 'Menü',
     menuDesc: 'Menü, tuzak listesi, sayfa denetimi, gecikmeli tuzaklar, ayarlar ve yardım.',
     selectedTitle: 'Seçili tuzak',
     selectedDesc: 'Önce bir tuzak tokeni seçin.',
     toolsTitle: 'Araçlar',
-    toolsDesc: 'Dili değiştirdikten sonra bu el notlarını yeniden oluşturun.',
+    toolsDesc: 'Dili değiştirdikten sonra bu belgeleri yeniden oluşturun.',
     footer: '{macro} makrosu TrapMaker\'ı açar. Tam kılavuz: "{help}".',
   },
   handout: {
@@ -584,7 +585,7 @@ export default {
       colKey: 'Ayar',
       colDesc: 'Ne yapar',
       rows: {
-        language: 'Sohbet kartlarının ve el notlarının dili.',
+        language: 'Sohbet kartlarının ve belgelerin dili.',
         theme:
           "Oyun sisteminizin saldırılar, kurtulma zarları, hasar ve pasif aramalar için kuralları. Otomatik, ayrıca kurduğunuz bir tema Mod'unu kullanır.",
         announcer: 'Sohbetteki tuzak mesajlarında gösterilen ad.',

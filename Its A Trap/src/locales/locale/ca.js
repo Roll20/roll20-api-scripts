@@ -434,11 +434,12 @@ export default {
     settings: 'Mostra la configuració.',
     setSetting: 'Canvia un paràmetre.',
     lang: "Canvia l'idioma.",
-    journal: 'Reconstrueix els documents Help i Command Deck.',
+    journal: 'Reconstrueix els documents Help i Tauler d’ordres.',
     help: 'Mostra aquestes ordres.',
     more: 'El document «{help}» explica tots els paràmetres de les trampes.',
   },
   deck: {
+    title: 'Tauler d’ordres',
     menuTitle: 'Menú',
     menuDesc:
       'Menú, llista de trampes, comprovació de pàgina, trampes amb retard, configuració i ajuda.',

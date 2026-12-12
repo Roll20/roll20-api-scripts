@@ -26,6 +26,7 @@ It's a Trap! gets the house look shared by MidNiteShadow7's Mods (an optional re
 - Spawn Default Token 0.27 or later accepts commands from Mods, so a trap's API command can spawn creatures: `!Spawn --name|Goblin --ids|TARGET_ID`.
 - The trap themes speak the game's language: their TrapMaker rows, choices, chat cards, whispers and errors now come from the translations, and change as soon as the language does. Choices are still saved in English, so traps made before keep working.
 - Every translation has been read through and corrected, using each game's official terms where they exist.
+- Each language uses one word for token, Command Deck, handout and GM, the same in every MidNiteShadow7 Mod (German SL, for example). The Command Deck's heading is now in the game's language; the handout keeps its name.
 - Smaller functions throughout, for a clean SonarQube report, with characterisation tests that hold every theme's message, the TrapMaker card and every command's output unchanged.
 
 ### Fixed

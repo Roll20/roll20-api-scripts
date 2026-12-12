@@ -42,7 +42,7 @@ export default {
       '{trap}: újra létrehozva. A láncolt csapdákat és a régi tokenre mutató kapcsolatokat újra be kell állítani.',
     settingChanged: '{setting} új értéke: {value}.',
     settingsReset: 'A beállítások visszaálltak az alapértékekre.',
-    journalRebuilt: 'A(z) „{help}” és „{deck}” jegyzet újra elkészült.',
+    journalRebuilt: 'A(z) „{help}” és „{deck}” segédanyag újra elkészült.',
   },
   errors: {
     gmOnly: 'Ezt a parancsot csak KM használhatja.',
@@ -354,7 +354,7 @@ export default {
     resetSettings: 'Beállítások alaphelyzetbe',
     recreate: 'Újbóli létrehozás',
     rearmAll: 'Újraélesítés és észlelés visszaállítása',
-    rebuild: 'Jegyzetek újraépítése',
+    rebuild: 'Segédanyagok újraépítése',
     hideReady: 'Elrejtés betöltéskor',
   },
   menu: {
@@ -431,17 +431,18 @@ export default {
     settings: 'A beállítások megjelenítése.',
     setSetting: 'Egy beállítás módosítása.',
     lang: 'A nyelv módosítása.',
-    journal: 'A Súgó és a Command Deck jegyzet újraépítése.',
+    journal: 'A Súgó és a Parancspult segédanyag újraépítése.',
     help: 'Ezeknek a parancsoknak a megjelenítése.',
-    more: 'A(z) „{help}” jegyzet minden csapdabeállítást elmagyaráz.',
+    more: 'A(z) „{help}” segédanyag minden csapdabeállítást elmagyaráz.',
   },
   deck: {
+    title: 'Parancspult',
     menuTitle: 'Menü',
     menuDesc: 'Menü, csapdalista, oldalellenőrzés, késleltetett csapdák, beállítások és súgó.',
     selectedTitle: 'Kijelölt csapda',
     selectedDesc: 'Előbb jelölj ki egy csapdatokent.',
     toolsTitle: 'Eszközök',
-    toolsDesc: 'A nyelv módosítása után építsd újra ezeket a jegyzeteket.',
+    toolsDesc: 'A nyelv módosítása után építsd újra ezeket a segédanyagokat.',
     footer: 'A(z) {macro} makró megnyitja a TrapMakert. Teljes útmutató: „{help}”.',
   },
   handout: {
@@ -592,7 +593,7 @@ export default {
       colKey: 'Beállítás',
       colDesc: 'Mit csinál',
       rows: {
-        language: 'A csevegőkártyák és a jegyzetek nyelve.',
+        language: 'A csevegőkártyák és a segédanyagok nyelve.',
         theme:
           'A játékrendszered szabályai a támadásokra, mentődobásokra, sebzésre és passzív keresésre. Az Automatikus egy külön telepített téma-Modot használ.',
         announcer: 'A csapdaüzeneteknél a csevegőben megjelenő név.',

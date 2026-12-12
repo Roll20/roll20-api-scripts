@@ -424,6 +424,7 @@ export default {
     more: '「{help}」ハンドアウトで罠のすべての設定を説明しています。',
   },
   deck: {
+    title: 'コマンドデッキ',
     menuTitle: 'メニュー',
     menuDesc: 'メニュー、罠の一覧、ページのチェック、遅延中の罠、設定、ヘルプ。',
     selectedTitle: '選択した罠',

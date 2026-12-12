@@ -439,6 +439,7 @@ export default {
     more: 'De handout "{help}" legt elke valinstelling uit.',
   },
   deck: {
+    title: 'Command Deck',
     menuTitle: 'Menu',
     menuDesc: 'Menu, vallenlijst, paginacontrole, vertraagde vallen, instellingen en help.',
     selectedTitle: 'Geselecteerde val',

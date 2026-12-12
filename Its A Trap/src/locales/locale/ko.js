@@ -414,11 +414,12 @@ export default {
     settings: '설정을 표시합니다.',
     setSetting: '설정을 변경합니다.',
     lang: '언어를 변경합니다.',
-    journal: '도움말 및 Command Deck 핸드아웃을 다시 만듭니다.',
+    journal: '도움말 및 명령 덱 핸드아웃을 다시 만듭니다.',
     help: '이 명령어 목록을 표시합니다.',
     more: '"{help}" 핸드아웃에 모든 함정 설정이 설명되어 있습니다.',
   },
   deck: {
+    title: '명령 덱',
     menuTitle: '메뉴',
     menuDesc: '메뉴, 함정 목록, 페이지 점검, 지연된 함정, 설정, 도움말.',
     selectedTitle: '선택한 함정',

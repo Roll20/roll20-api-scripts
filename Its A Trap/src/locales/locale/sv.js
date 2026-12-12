@@ -423,11 +423,12 @@ export default {
     settings: 'Visa inställningarna.',
     setSetting: 'Ändra en inställning.',
     lang: 'Byt språk.',
-    journal: 'Bygg om handouterna Help och Command Deck.',
+    journal: 'Bygg om handouterna Help och Kommandopanel.',
     help: 'Visa de här kommandona.',
     more: 'Handouten ”{help}” förklarar varje fällinställning.',
   },
   deck: {
+    title: 'Kommandopanel',
     menuTitle: 'Meny',
     menuDesc: 'Meny, fällista, sidkontroll, fördröjda fällor, inställningar och hjälp.',
     selectedTitle: 'Markerad fälla',

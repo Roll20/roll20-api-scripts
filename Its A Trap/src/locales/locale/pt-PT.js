@@ -23,7 +23,7 @@ export default {
     missingDependencies:
       "O It's a Trap! precisa destes Mods, que não estão instalados: {mods}. Instale-os a partir da biblioteca de Mods.",
     madeTrap:
-      'Este token passou a ser uma armadilha. Foi movido para a camada do GM e recebeu o marcador de teia.',
+      'Este token passou a ser uma armadilha. Foi movido para a camada do Mestre e recebeu o marcador de teia.',
     themeNeeds:
       'O tema de armadilhas {theme} precisa destes Mods, que não estão instalados: {mods}. Instale-os a partir da biblioteca de Mods.',
     chooseTheme: 'Escolha o tema de armadilhas do seu jogo nas Definições (!itsatrap settings).',
@@ -44,7 +44,7 @@ export default {
     journalRebuilt: 'Os folhetos «{help}» e «{deck}» foram reconstruídos.',
   },
   errors: {
-    gmOnly: 'Só um GM pode utilizar este comando.',
+    gmOnly: 'Só um Mestre pode utilizar este comando.',
     selectToken: 'Selecione primeiro um token.',
     trapNotFound: 'Não existe nenhuma armadilha «{trap}» nesta página.',
     nothingToRestore: 'Não há definições anteriores para repor.',
@@ -78,19 +78,19 @@ export default {
     },
   },
   config: {
-    badJson: 'Não foi possível ler as definições da armadilha nas notas do GM perto de: {near}',
-    notObject: 'As notas do GM da armadilha não contêm definições de armadilha.',
+    badJson: 'Não foi possível ler as definições da armadilha nas notas do Mestre perto de: {near}',
+    notObject: 'As notas do Mestre da armadilha não contêm definições de armadilha.',
     fixFirst:
-      'Corrija primeiro as definições da armadilha: use Repor, ou limpe as notas do GM e configure-a novamente.',
+      'Corrija primeiro as definições da armadilha: use Repor, ou limpe as notas do Mestre e configure-a novamente.',
     themeBroke: 'O tema {theme} tornou as definições ilegíveis, por isso a alteração foi anulada.',
     badFields: 'Estas definições têm valores que não podem ser utilizados: {fields}',
     notSaved: 'Não foi possível guardar {trap}: {fields}',
   },
   checks: {
     configFallback:
-      'Não é possível ler as notas do GM ({detail}). Estão a ser utilizadas as últimas definições que funcionaram.',
+      'Não é possível ler as notas do Mestre ({detail}). Estão a ser utilizadas as últimas definições que funcionaram.',
     configBroken:
-      'Não é possível ler as notas do GM ({detail}) e não há definições anteriores para utilizar.',
+      'Não é possível ler as notas do Mestre ({detail}) e não há definições anteriores para utilizar.',
     badField: 'A definição «{field}» tem um valor que não pode ser utilizado.',
     noTriggerLines:
       'A área de ativação está definida como linhas, mas não foi escolhida nenhuma linha.',
@@ -194,7 +194,7 @@ export default {
     type: 'Tipo',
     message: 'Mensagem',
     disabled: 'Desativada',
-    gmOnly: 'Só para o GM',
+    gmOnly: 'Só para o Mestre',
     notes: 'Notas secretas',
     triggerPaths: 'Área de ativação',
     stopAt: 'Parar tokens',
@@ -224,8 +224,8 @@ export default {
     type: 'Tipo de armadilha (armadilha ou perigo ou inimigo escondido)',
     message: 'Mensagem mostrada quando dispara',
     disabled: 'Desativada?',
-    gmOnly: 'Mostrar só ao GM?',
-    notes: 'Notas secretas para o GM',
+    gmOnly: 'Mostrar só ao Mestre?',
+    notes: 'Notas secretas para o Mestre',
     triggerPaths: 'Área de ativação',
     stopAt: 'Onde os tokens param',
     ignores: 'Tokens ignorados',
@@ -402,11 +402,11 @@ export default {
       none: 'Nenhum',
     },
     diagnostics: {
-      gm: 'Sussurrar ao GM',
+      gm: 'Sussurrar ao Mestre',
       off: 'Só registar',
     },
     restartDelayed: {
-      ask: 'Perguntar ao GM',
+      ask: 'Perguntar ao Mestre',
       activate: 'Dispará-las',
       drop: 'Descartá-las',
     },
@@ -432,11 +432,12 @@ export default {
     settings: 'Mostra as definições.',
     setSetting: 'Altera uma definição.',
     lang: 'Altera o idioma.',
-    journal: 'Reconstrói os folhetos Help e Command Deck.',
+    journal: 'Reconstrói os folhetos Help e Painel de comandos.',
     help: 'Mostra estes comandos.',
     more: 'O folheto «{help}» explica todas as definições de armadilha.',
   },
   deck: {
+    title: 'Painel de comandos',
     menuTitle: 'Menu',
     menuDesc:
       'Menu, lista de armadilhas, verificação da página, armadilhas com atraso, definições e ajuda.',
@@ -452,13 +453,13 @@ export default {
     footer: 'Botões: «{deck}»',
     overview: {
       heading: 'Descrição geral',
-      body: "O It's a Trap! esconde armadilhas, portas secretas e outras surpresas na camada do GM. Quando um token passa pela área de ativação de uma armadilha, esta dispara: para o token, mostra uma mensagem, reproduz sons e efeitos, muda o cenário e entrega cada vítima ao tema de armadilhas para ataques, salvaguardas e dano. À medida que os tokens se movem, o tema também permite que as personagens detetem armadilhas de forma passiva. Selecione um token e clique na macro {macro} para configurar uma.",
+      body: "O It's a Trap! esconde armadilhas, portas secretas e outras surpresas na camada do Mestre. Quando um token passa pela área de ativação de uma armadilha, esta dispara: para o token, mostra uma mensagem, reproduz sons e efeitos, muda o cenário e entrega cada vítima ao tema de armadilhas para ataques, salvaguardas e dano. À medida que os tokens se movem, o tema também permite que as personagens detetem armadilhas de forma passiva. Selecione um token e clique na macro {macro} para configurar uma.",
     },
     quickStart: {
       heading: 'Início rápido',
       steps: [
         'Coloque um token no mapa onde está a armadilha.',
-        'Selecione-o e clique na macro TrapMaker. O token passa para a camada do GM e recebe o marcador de teia.',
+        'Selecione-o e clique na macro TrapMaker. O token passa para a camada do Mestre e recebe o marcador de teia.',
         'No TrapMaker defina a mensagem, a área de ativação e o que acontece quando dispara.',
         'Mova um token por cima para a testar, ou clique em Ativar.',
         'Clique em Rearmar para repor tudo e tentar de novo.',
@@ -468,10 +469,10 @@ export default {
       heading: 'TrapMaker',
       points: [
         'O TrapMaker é o cartão de definições da armadilha. O botão de cada linha pede o novo valor.',
-        'Os botões incluem o ID da armadilha, por isso dois GM podem editar duas armadilhas ao mesmo tempo.',
+        'Os botões incluem o ID da armadilha, por isso dois Mestres podem editar duas armadilhas ao mesmo tempo.',
         'Cada alteração é verificada antes de ser guardada. Uma alteração que falhe mantém as definições antigas e explica porquê.',
-        'Se as notas do GM estiverem danificadas, o TrapMaker avisa e propõe repor as últimas definições que funcionaram.',
-        'Não edite à mão as notas do GM de uma armadilha: são elas que guardam as definições.',
+        'Se as notas do Mestre estiverem danificadas, o TrapMaker avisa e propõe repor as últimas definições que funcionaram.',
+        'Não edite à mão as notas do Mestre de uma armadilha: são elas que guardam as definições.',
       ],
     },
     triggers: {
@@ -491,7 +492,7 @@ export default {
         'Área de disparo: este token, uma explosão com o raio indicado ou formas selecionadas. As formas têm de estar preenchidas e fechadas para apanharem os tokens no interior.',
         'Som, efeitos especiais, área de efeito, KABOOM, revelações, cenário, armadilhas encadeadas e comandos únicos são executados uma vez por disparo, independentemente do número de tokens apanhados.',
         'Cada token apanhado é passado ao tema, que lança os ataques ou salvaguardas e mostra o resultado.',
-        'Só para o GM: a mensagem e os resultados vão só para o GM, e os efeitos visíveis são ignorados.',
+        'Só para o Mestre: a mensagem e os resultados vão só para o Mestre, e os efeitos visíveis são ignorados.',
         'Eliminar depois: o token da armadilha é eliminado depois de disparar. Rearmar propõe criá-lo de novo.',
       ],
     },
@@ -525,7 +526,7 @@ export default {
     rearm: {
       heading: 'Rearmar',
       points: [
-        'Rearmar volta a ocultar o que a armadilha revelou ao disparar e devolve-a à camada do GM.',
+        'Rearmar volta a ocultar o que a armadilha revelou ao disparar e devolve-a à camada do Mestre.',
         'Volta a ligar uma armadilha que o Mod desligou durante o atraso. Uma armadilha que tenha desativado continua desativada.',
         'As ações de cenário marcadas como «anulado ao rearmar» repõem os seus tokens.',
         'Rearmar e repor deteção faz as duas coisas de uma vez.',
@@ -543,7 +544,7 @@ export default {
       heading: 'Outros Mods',
       points: [
         'TokenMod: altera os tokens que são alvo da armadilha (marcadores, barras, luz).',
-        'TaskAutomation: inicia uma tarefa uma vez por disparo. A tarefa tem de correr como serviço do GM. A armadilha, o token que a ativou e os tokens afetados são-lhe passados.',
+        'TaskAutomation: inicia uma tarefa uma vez por disparo. A tarefa tem de correr como serviço do Mestre. A armadilha, o token que a ativou e os tokens afetados são-lhe passados.',
         'Condition Tracker 1.3.0 ou posterior: adiciona uma condição a cada token afetado.',
         'Locksmith 1.0.2 ou posterior: liga uma armadilha a uma porta ou janela trancada. Uma abertura que falhe pelo menos pela margem faz disparar a armadilha.',
         'ScriptCards: chame um script com a ação de comandos de API e passe IDs com as palavras-chave.',
@@ -584,7 +585,7 @@ export default {
     commands: {
       heading: 'Comandos',
       intro:
-        'Só os GM podem utilizar estes comandos. Uma armadilha pode ser indicada pelo ID do token ou pelo nome.',
+        'Só os Mestres podem utilizar estes comandos. Uma armadilha pode ser indicada pelo ID do token ou pelo nome.',
       colCommand: 'Comando',
       colDesc: 'O que faz',
     },
@@ -603,11 +604,11 @@ export default {
         maxChainDepth: 'Número máximo de armadilhas que uma cadeia pode fazer disparar seguidas.',
         outcomeTimeout:
           'Segundos a aguardar o resultado do tema antes de executar as ações que dependem dele.',
-        diagnostics: 'Se os problemas são sussurrados ao GM ou apenas registados.',
+        diagnostics: 'Se os problemas são sussurrados ao Mestre ou apenas registados.',
         restartDelayed:
           'O que acontece às armadilhas com atraso cujo prazo passou enquanto a sandbox estava em baixo.',
         showReadyMessage:
-          'Sussurra ao GM um pequeno cartão com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+          'Sussurra ao Mestre um pequeno cartão com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
       },
     },
     api: {
@@ -635,7 +636,7 @@ export default {
     upgrading: {
       heading: 'Atualizar a partir da 3.x',
       points: [
-        'As armadilhas mantêm as definições: continuam nas notas do GM, e os marcadores cobweb, interdiction, fluffy-wing e bleeding-eye significam o mesmo que antes.',
+        'As armadilhas mantêm as definições: continuam nas notas do Mestre, e os marcadores cobweb, interdiction, fluffy-wing e bleeding-eye significam o mesmo que antes.',
         'Som, efeitos, TokenMod, comandos de API e armadilhas encadeadas passam a ser executados uma vez por disparo, e não uma vez por vítima. Os comandos de API que usavam VICTIM_ID continuam a ser executados para cada vítima.',
         'A macro TrapMaker passa a enviar !itsatrap trapmaker. As macros e os botões antigos continuam a funcionar.',
         'Os temas de armadilhas para a 3.x continuam a funcionar.',
@@ -644,8 +645,8 @@ export default {
     troubleshooting: {
       heading: 'Resolução de problemas',
       points: [
-        'ERROR: invalid TrapEffect JSON: as notas do GM foram alteradas à mão ou por outro Mod. Abra o TrapMaker e clique em Repor, ou configure a armadilha novamente.',
-        'Não acontece nada quando um token se move: verifique se a armadilha está na camada do GM, tem o marcador de teia e não está desativada, e se o Token Collisions, o Path Math e o Vector Math estão instalados.',
+        'ERROR: invalid TrapEffect JSON: as notas do Mestre foram alteradas à mão ou por outro Mod. Abra o TrapMaker e clique em Repor, ou configure a armadilha novamente.',
+        'Não acontece nada quando um token se move: verifique se a armadilha está na camada do Mestre, tem o marcador de teia e não está desativada, e se o Token Collisions, o Path Math e o Vector Math estão instalados.',
         'As linhas ou formas selecionadas são recusadas: têm de ser desenhos na mesma página, e as formas têm de estar preenchidas e fechadas.',
         'Use !itsatrap check para listar os problemas da página.',
       ],
@@ -726,7 +727,7 @@ export default {
       saveDc: 'CD da salvaguarda',
       saveDcDesc: 'Qual é a CD da salvaguarda?',
       hideSave: 'Ocultar salvaguarda',
-      hideSaveDesc: 'Mostrar o resultado da salvaguarda só ao GM?',
+      hideSaveDesc: 'Mostrar o resultado da salvaguarda só ao Mestre?',
       spotDc: 'CD de Perceção passiva',
       spotDcDesc: 'A CD do teste passivo de perícia para detetar a armadilha.',
       passiveSpotDc: 'CD de Observar passiva',

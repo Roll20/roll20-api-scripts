@@ -23,7 +23,7 @@ export default {
     missingDependencies:
       "It's a Trap! necesita estos Mods, que no están instalados: {mods}. Instálalos desde la biblioteca de Mods.",
     madeTrap:
-      'Esta ficha ahora es una trampa. Se ha movido a la capa del GM y tiene el marcador de telaraña.',
+      'Esta ficha ahora es una trampa. Se ha movido a la capa del DJ y tiene el marcador de telaraña.',
     themeNeeds:
       'El tema de trampas {theme} necesita estos Mods, que no están instalados: {mods}. Instálalos desde la biblioteca de Mods.',
     chooseTheme: 'Elige el tema de trampas de tu juego en Ajustes (!itsatrap settings).',
@@ -43,7 +43,7 @@ export default {
     journalRebuilt: 'Se han regenerado los documentos «{help}» y «{deck}».',
   },
   errors: {
-    gmOnly: 'Solo un GM puede usar este comando.',
+    gmOnly: 'Solo un DJ puede usar este comando.',
     selectToken: 'Selecciona primero una ficha.',
     trapNotFound: 'No hay ninguna trampa «{trap}» en esta página.',
     nothingToRestore: 'No hay ajustes anteriores que recuperar.',
@@ -77,19 +77,19 @@ export default {
     },
   },
   config: {
-    badJson: 'No se pudieron leer los ajustes de la trampa en sus notas del GM cerca de: {near}',
-    notObject: 'Las notas del GM de la trampa no contienen ajustes de trampa.',
+    badJson: 'No se pudieron leer los ajustes de la trampa en sus notas del DJ cerca de: {near}',
+    notObject: 'Las notas del DJ de la trampa no contienen ajustes de trampa.',
     fixFirst:
-      'Corrige primero los ajustes de la trampa: usa «Recuperar ajustes», o vacía las notas del GM y vuelve a configurarla.',
+      'Corrige primero los ajustes de la trampa: usa «Recuperar ajustes», o vacía las notas del DJ y vuelve a configurarla.',
     themeBroke: 'El tema {theme} dejó los ajustes ilegibles, así que se deshizo el cambio.',
     badFields: 'Estos ajustes tienen valores que no se pueden usar: {fields}',
     notSaved: 'No se pudo guardar {trap}: {fields}',
   },
   checks: {
     configFallback:
-      'No se pueden leer las notas del GM ({detail}). Se usan los últimos ajustes que funcionaron.',
+      'No se pueden leer las notas del DJ ({detail}). Se usan los últimos ajustes que funcionaron.',
     configBroken:
-      'No se pueden leer las notas del GM ({detail}) y no hay ajustes anteriores que usar.',
+      'No se pueden leer las notas del DJ ({detail}) y no hay ajustes anteriores que usar.',
     badField: 'El ajuste «{field}» tiene un valor que no se puede usar.',
     noTriggerLines: 'La zona de activación está en líneas, pero no hay líneas elegidas.',
     triggerMissing: 'Una línea de activación ({id}) ya no existe.',
@@ -192,7 +192,7 @@ export default {
     type: 'Tipo',
     message: 'Mensaje',
     disabled: 'Desactivada',
-    gmOnly: 'Solo GM',
+    gmOnly: 'Solo DJ',
     notes: 'Notas secretas',
     triggerPaths: 'Zona de activación',
     stopAt: 'Detener fichas',
@@ -222,8 +222,8 @@ export default {
     type: 'Tipo de trampa (trampa o peligro o enemigo oculto)',
     message: 'Mensaje que se muestra al saltar',
     disabled: '¿Desactivada?',
-    gmOnly: '¿Mostrar solo al GM?',
-    notes: 'Notas secretas para el GM',
+    gmOnly: '¿Mostrar solo al DJ?',
+    notes: 'Notas secretas para el DJ',
     triggerPaths: 'Zona de activación',
     stopAt: 'Dónde se detienen las fichas',
     ignores: 'Fichas ignoradas',
@@ -400,11 +400,11 @@ export default {
       none: 'Ninguno',
     },
     diagnostics: {
-      gm: 'Susurrar al GM',
+      gm: 'Susurrar al DJ',
       off: 'Solo registrar',
     },
     restartDelayed: {
-      ask: 'Preguntar al GM',
+      ask: 'Preguntar al DJ',
       activate: 'Hacerlas saltar',
       drop: 'Descartarlas',
     },
@@ -428,11 +428,12 @@ export default {
     settings: 'Mostrar los ajustes.',
     setSetting: 'Cambiar un ajuste.',
     lang: 'Cambiar el idioma.',
-    journal: 'Regenerar los documentos de Ayuda y Command Deck.',
+    journal: 'Regenerar los documentos de Ayuda y Panel de comandos.',
     help: 'Mostrar estos comandos.',
     more: 'El documento «{help}» explica cada ajuste de trampa.',
   },
   deck: {
+    title: 'Panel de comandos',
     menuTitle: 'Menú',
     menuDesc: 'Menú, lista de trampas, revisión de página, trampas retardadas, ajustes y ayuda.',
     selectedTitle: 'Trampa seleccionada',
@@ -447,13 +448,13 @@ export default {
     footer: 'Botones: «{deck}»',
     overview: {
       heading: 'Descripción general',
-      body: "It's a Trap! oculta trampas, puertas secretas y otras sorpresas en la capa del GM. Cuando una ficha pasa por el activador de una trampa, la trampa salta: detiene la ficha, muestra un mensaje, reproduce sonidos y efectos, cambia el escenario y pasa cada víctima al tema de trampas para ataques, salvaciones y daño. Mientras las fichas se mueven, el tema también permite que los personajes descubran trampas de forma pasiva. Selecciona una ficha y haz clic en la macro {macro} para configurar una.",
+      body: "It's a Trap! oculta trampas, puertas secretas y otras sorpresas en la capa del DJ. Cuando una ficha pasa por el activador de una trampa, la trampa salta: detiene la ficha, muestra un mensaje, reproduce sonidos y efectos, cambia el escenario y pasa cada víctima al tema de trampas para ataques, salvaciones y daño. Mientras las fichas se mueven, el tema también permite que los personajes descubran trampas de forma pasiva. Selecciona una ficha y haz clic en la macro {macro} para configurar una.",
     },
     quickStart: {
       heading: 'Inicio rápido',
       steps: [
         'Pon una ficha en el mapa donde está la trampa.',
-        'Selecciónala y haz clic en la macro TrapMaker. Pasa a la capa del GM y recibe el marcador de telaraña.',
+        'Selecciónala y haz clic en la macro TrapMaker. Pasa a la capa del DJ y recibe el marcador de telaraña.',
         'En TrapMaker, define el mensaje, la zona de activación y lo que ocurre al saltar.',
         'Mueve una ficha por encima para probarla, o haz clic en Activar.',
         'Haz clic en Rearmar para dejarlo todo como estaba y volver a probar.',
@@ -463,10 +464,10 @@ export default {
       heading: 'TrapMaker',
       points: [
         'TrapMaker es la tarjeta de ajustes de la trampa. El botón de cada fila pide el nuevo valor.',
-        'Los botones llevan el ID de la trampa, así que dos GM pueden editar dos trampas a la vez.',
+        'Los botones llevan el ID de la trampa, así que dos DJ pueden editar dos trampas a la vez.',
         'Cada cambio se comprueba antes de guardarlo. Un cambio que falla deja los ajustes anteriores y explica por qué.',
-        'Si las notas del GM están dañadas, TrapMaker lo indica y ofrece recuperar los últimos ajustes que funcionaron.',
-        'No edites a mano las notas del GM de una trampa: contienen sus ajustes.',
+        'Si las notas del DJ están dañadas, TrapMaker lo indica y ofrece recuperar los últimos ajustes que funcionaron.',
+        'No edites a mano las notas del DJ de una trampa: contienen sus ajustes.',
       ],
     },
     triggers: {
@@ -486,7 +487,7 @@ export default {
         'Área de activación: esta ficha, un estallido del radio indicado o formas seleccionadas. Las formas deben estar rellenas y cerradas para atrapar las fichas de su interior.',
         'Sonido, efectos especiales, área de efecto, KABOOM, revelaciones, escenario, trampas encadenadas y comandos de una sola vez se ejecutan una vez por activación, sin importar cuántas fichas queden atrapadas.',
         'Cada ficha atrapada pasa al tema, que tira sus ataques o salvaciones y muestra el resultado.',
-        'Solo GM: el mensaje y los resultados van solo al GM, y se omiten los efectos visibles.',
+        'Solo DJ: el mensaje y los resultados van solo al DJ, y se omiten los efectos visibles.',
         'Borrar después: la ficha de la trampa se borra una vez que ha saltado. Rearmar ofrece volver a crearla.',
       ],
     },
@@ -520,7 +521,7 @@ export default {
     rearm: {
       heading: 'Rearmar',
       points: [
-        'Rearmar vuelve a ocultar lo que la trampa reveló al saltar y la devuelve a la capa del GM.',
+        'Rearmar vuelve a ocultar lo que la trampa reveló al saltar y la devuelve a la capa del DJ.',
         'Vuelve a activar una trampa que el Mod desactivó durante su retardo. Una trampa que desactivaste tú sigue desactivada.',
         'Las acciones de escenario marcadas «se deshace al rearmar» devuelven sus fichas.',
         'Rearmar y restablecer detección hace ambas cosas a la vez.',
@@ -538,7 +539,7 @@ export default {
       heading: 'Otros Mods',
       points: [
         'TokenMod: cambia las fichas a las que apunta la trampa (marcadores, barras, luz).',
-        'TaskAutomation: inicia una tarea una vez por activación. La tarea debe ejecutarse como servicio del GM. Se le pasan la trampa, el activador y las fichas afectadas.',
+        'TaskAutomation: inicia una tarea una vez por activación. La tarea debe ejecutarse como servicio del DJ. Se le pasan la trampa, el activador y las fichas afectadas.',
         'Condition Tracker 1.3.0 o posterior: añade una condición a cada ficha afectada.',
         'Locksmith 1.0.2 o posterior: enlaza una trampa con una puerta o ventana cerrada con llave. Un intento de apertura que falla por al menos el margen la hace saltar.',
         'ScriptCards: llama a un script con la acción de comandos de API y pasa los ID con las palabras clave.',
@@ -579,7 +580,7 @@ export default {
     commands: {
       heading: 'Comandos',
       intro:
-        'Solo los GM pueden usar estos comandos. Una trampa se puede indicar por el ID de su ficha o por su nombre.',
+        'Solo los DJ pueden usar estos comandos. Una trampa se puede indicar por el ID de su ficha o por su nombre.',
       colCommand: 'Comando',
       colDesc: 'Qué hace',
     },
@@ -599,11 +600,11 @@ export default {
         maxChainDepth: 'Máximo de trampas que una cadena puede hacer saltar seguidas.',
         outcomeTimeout:
           'Segundos de espera para el resultado de un tema antes de ejecutar las acciones que dependen de él.',
-        diagnostics: 'Si los problemas se susurran al GM o solo se registran.',
+        diagnostics: 'Si los problemas se susurran al DJ o solo se registran.',
         restartDelayed:
           'Qué pasa con las trampas retardadas que debían saltar mientras el sandbox estaba caído.',
         showReadyMessage:
-          'Susurra al GM una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
+          'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
       },
     },
     api: {
@@ -631,7 +632,7 @@ export default {
     upgrading: {
       heading: 'Actualizar desde 3.x',
       points: [
-        'Las trampas conservan sus ajustes: siguen en las notas del GM, y los marcadores cobweb, interdiction, fluffy-wing y bleeding-eye significan lo mismo que antes.',
+        'Las trampas conservan sus ajustes: siguen en las notas del DJ, y los marcadores cobweb, interdiction, fluffy-wing y bleeding-eye significan lo mismo que antes.',
         'El sonido, los efectos, TokenMod, los comandos de API y las trampas encadenadas ahora se ejecutan una vez por activación, no una vez por víctima. Los comandos de API que usaban VICTIM_ID siguen ejecutándose para cada víctima.',
         'La macro TrapMaker ahora envía !itsatrap trapmaker. Las macros y botones antiguos siguen funcionando.',
         'Los temas de trampas para 3.x siguen funcionando.',
@@ -640,8 +641,8 @@ export default {
     troubleshooting: {
       heading: 'Solución de problemas',
       points: [
-        'ERROR: invalid TrapEffect JSON: las notas del GM se cambiaron a mano o con otro Mod. Abre TrapMaker y haz clic en «Recuperar ajustes», o vuelve a configurar la trampa.',
-        'No pasa nada cuando una ficha se mueve: comprueba que la trampa está en la capa del GM, tiene el marcador de telaraña y no está desactivada, y que Token Collisions, Path Math y Vector Math están instalados.',
+        'ERROR: invalid TrapEffect JSON: las notas del DJ se cambiaron a mano o con otro Mod. Abre TrapMaker y haz clic en «Recuperar ajustes», o vuelve a configurar la trampa.',
+        'No pasa nada cuando una ficha se mueve: comprueba que la trampa está en la capa del DJ, tiene el marcador de telaraña y no está desactivada, y que Token Collisions, Path Math y Vector Math están instalados.',
         'Se rechazan las líneas o formas seleccionadas: deben ser dibujos en la misma página, y las formas deben estar rellenas y cerradas.',
         'Usa !itsatrap check para listar los problemas de la página.',
       ],
@@ -722,7 +723,7 @@ export default {
       saveDc: 'CD de salvación',
       saveDcDesc: '¿Cuál es la CD de la tirada de salvación?',
       hideSave: 'Ocultar salvación',
-      hideSaveDesc: '¿Mostrar el resultado de la tirada de salvación solo al GM?',
+      hideSaveDesc: '¿Mostrar el resultado de la tirada de salvación solo al DJ?',
       spotDc: 'CD de Percepción pasiva',
       spotDcDesc: 'La CD de la prueba pasiva para descubrir la trampa.',
       passiveSpotDc: 'CD de Avistar pasiva',

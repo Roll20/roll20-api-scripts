@@ -13,7 +13,6 @@ import {
   COLOR_MUTED,
   COLOR_TEXT,
   COMMAND,
-  DECK_TITLE,
   DEFAULT_SETTINGS,
   HANDOUT_DECK_NAME,
   HANDOUT_HELP_NAME,
@@ -264,7 +263,7 @@ export function buildDeckHtml(locale) {
     `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_BODY_PX)}`;
 
   const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    ${handoutHeader(`${DECK_TITLE} • v${SCRIPT_VERSION}`)}
+    ${handoutHeader(`${tr('deck.title')} • v${SCRIPT_VERSION}`)}
     ${group('deck.menuTitle', 'deck.menuDesc', [btn('menu', ''), btn('traps', 'traps', true), btn('checkPage', 'check', true), btn('pending', 'pending', true), btn('settings', 'settings', true), btn('help', 'help', true)])}
     ${group('deck.selectedTitle', 'deck.selectedDesc', [btn('trapMaker', 'trapmaker'), btn('activate', 'activate'), btn('rearm', 'rearm'), btn('rearmAll', 'rearm --detection', true), btn('resetDetection', 'reset', true)])}
     ${group('deck.toolsTitle', 'deck.toolsDesc', [btn('rebuild', 'journal rebuild', true)])}

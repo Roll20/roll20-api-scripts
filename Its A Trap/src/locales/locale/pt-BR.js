@@ -430,11 +430,12 @@ export default {
     settings: 'Mostra as configurações.',
     setSetting: 'Altera uma configuração.',
     lang: 'Altera o idioma.',
-    journal: 'Recria os folhetos Help e Command Deck.',
+    journal: 'Recria os folhetos Help e Painel de comandos.',
     help: 'Mostra estes comandos.',
     more: 'O folheto “{help}” explica cada configuração de armadilha.',
   },
   deck: {
+    title: 'Painel de comandos',
     menuTitle: 'Menu',
     menuDesc:
       'Menu, lista de armadilhas, verificação da página, armadilhas com atraso, configurações e ajuda.',

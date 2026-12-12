@@ -424,6 +424,7 @@ export default {
     more: 'The "{help}" handout explains every trap setting.',
   },
   deck: {
+    title: 'Command Deck',
     menuTitle: 'Menu',
     menuDesc: 'Menu, trap list, page check, delayed traps, settings and help.',
     selectedTitle: 'Selected trap',

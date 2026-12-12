@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-12T11:31:57.407Z
+ * Built: 2026-12-12T13:47:12.355Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T11:31:57.407Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T13:47:12.355Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -628,11 +628,12 @@ const ItsaTrapMod = (() => {
       settings: 'Wys die instellings.',
       setSetting: "Verander 'n instelling.",
       lang: 'Verander die taal.',
-      journal: 'Herbou die Help- en Command Deck-uitdeelstukke.',
+      journal: 'Herbou die Help- en Opdragpaneel-uitdeelstukke.',
       help: 'Wys hierdie opdragte.',
       more: 'Die "{help}"-uitdeelstuk verduidelik elke lokvalinstelling.',
     },
     deck: {
+      title: 'Opdragpaneel',
       menuTitle: 'Kieslys',
       menuDesc: 'Kieslys, lokvallys, bladsykontrole, vertraagde lokvalle, instellings en hulp.',
       selectedTitle: 'Gekose lokval',
@@ -1578,11 +1579,12 @@ const ItsaTrapMod = (() => {
       settings: 'Mostra la configuració.',
       setSetting: 'Canvia un paràmetre.',
       lang: "Canvia l'idioma.",
-      journal: 'Reconstrueix els documents Help i Command Deck.',
+      journal: 'Reconstrueix els documents Help i Tauler d’ordres.',
       help: 'Mostra aquestes ordres.',
       more: 'El document «{help}» explica tots els paràmetres de les trampes.',
     },
     deck: {
+      title: 'Tauler d’ordres',
       menuTitle: 'Menú',
       menuDesc:
         'Menú, llista de trampes, comprovació de pàgina, trampes amb retard, configuració i ajuda.',
@@ -2114,38 +2116,38 @@ const ItsaTrapMod = (() => {
     messages: {
       trapNotes: '陷阱筆記：',
       readyHint:
-        '選取一個代幣並點選 {macro} 巨集（或輸入 !itsatrap trapmaker），即可將它設為陷阱。輸入 !itsatrap 開啟選單。',
+        '選取一個指示物並點選 {macro} 巨集（或輸入 !itsatrap trapmaker），即可將它設為陷阱。輸入 !itsatrap 開啟選單。',
       upgraded:
         '已更新至 {version}。你的陷阱會保留原有設定。新功能：重新布置、重設偵測、場景動作、TokenMod 與 API 指令的目標、觸發線與形狀的檢查，以及內建陷阱主題（請在「設定」中選擇）。',
       missingDependencies: "It's a Trap! 需要以下尚未安裝的 Mod：{mods}。請從 Mod 資料庫安裝。",
-      madeTrap: '此代幣現在是陷阱了。它已移至 GM 圖層，並加上蜘蛛網標記。',
+      madeTrap: '此指示物現在是陷阱了。它已移至 GM 圖層，並加上蜘蛛網標記。',
       themeNeeds: '{theme} 陷阱主題需要以下尚未安裝的 Mod：{mods}。請從 Mod 資料庫安裝。',
       chooseTheme: '請在「設定」（!itsatrap settings）中選擇你遊戲的陷阱主題。',
       notSaved: '未儲存。',
       savedWithWarnings: '已儲存，但請檢查以下內容：',
-      rearmed: '{trap} 已重新布置。已放回 {moved} 個揭露的物件與 {scenery} 個場景代幣。',
+      rearmed: '{trap} 已重新布置。已放回 {moved} 個揭露的物件與 {scenery} 個場景指示物。',
       rearmEnabled: '陷阱在等待延遲期間被關閉，現已重新開啟。',
       detectionReset: '{trap} 可以再次被發現。',
       stillDisabled: '陷阱仍處於停用狀態。請在 TrapMaker 中關閉「停用」以布置它。',
       trapDeleted: '此陷阱在觸發後已被刪除。請從刪除時保留的副本重新建立。',
-      recreated: '{trap} 已重新建立。指向舊代幣的連鎖陷阱與連結需要重新設定。',
+      recreated: '{trap} 已重新建立。指向舊指示物的連鎖陷阱與連結需要重新設定。',
       settingChanged: '{setting} 現在為 {value}。',
       settingsReset: '設定已恢復為預設值。',
       journalRebuilt: '「{help}」與「{deck}」講義已重建。',
     },
     errors: {
       gmOnly: '只有 GM 可以使用此指令。',
-      selectToken: '請先選取一個代幣。',
+      selectToken: '請先選取一個指示物。',
       trapNotFound: '此頁面上沒有名為「{trap}」的陷阱。',
       nothingToRestore: '沒有可還原的先前設定。',
       noPending: '該延遲陷阱已經觸發或已被取消。',
       badSetting: '「{value}」不是 {setting} 的有效值。',
       unknownCommand: '未知的指令「{command}」。',
       tryHelp: '輸入 !itsatrap help 查看指令。',
-      noTokensSelected: '未選取任何代幣。',
+      noTokensSelected: '未選取任何指示物。',
       recreate: {
         noCopy: '沒有保留該陷阱的副本。只有觸發後被刪除的陷阱才能重新建立。',
-        createFailed: 'Roll20 無法重新建立該代幣。它的圖片可能來自市集。',
+        createFailed: 'Roll20 無法重新建立該指示物。它的圖片可能來自市集。',
       },
     },
     activation: {
@@ -2183,29 +2185,29 @@ const ItsaTrapMod = (() => {
       noAreaShapes: '作用區域設為形狀，但未選擇任何形狀。',
       areaMissing: '作用形狀（{id}）已不存在。',
       areaOtherPage: '作用形狀（{id}）位於其他頁面。',
-      areaNotFilled: '作用形狀（{id}）沒有填色，因此只有外框能捕捉代幣。',
-      areaNotClosed: '作用形狀（{id}）未封閉，因此只有外框能捕捉代幣。',
-      ignoreMissing: '被忽略的代幣（{id}）已不存在。',
-      tokenMissing: '為動作選擇的代幣（{id}）已不存在。',
-      artMissing: '揭露圖像代幣（{id}）已不存在。',
-      sceneryMissing: '場景代幣（{id}）已不存在。',
+      areaNotFilled: '作用形狀（{id}）沒有填色，因此只有外框能捕捉指示物。',
+      areaNotClosed: '作用形狀（{id}）未封閉，因此只有外框能捕捉指示物。',
+      ignoreMissing: '被忽略的指示物（{id}）已不存在。',
+      tokenMissing: '為動作選擇的指示物（{id}）已不存在。',
+      artMissing: '揭露圖像指示物（{id}）已不存在。',
+      sceneryMissing: '場景指示物（{id}）已不存在。',
       chainMissing: '連鎖陷阱（{id}）已不存在。',
-      delayStops: '此陷阱有延遲，因此觸發它的代幣不會被停下。',
+      delayStops: '此陷阱有延遲，因此觸發它的指示物不會被停下。',
     },
     geometry: {
       notAPath: '目前選取的是 {type}。請選取用繪圖工具畫出的線條或形狀。',
       otherPage: '選取的繪圖（{id}）位於其他頁面。',
       noLines: '請選取一條或多條線作為觸發。',
-      notFilled: '形狀 {id} 沒有填色。請為它加上填色，才能捕捉其中的代幣。',
-      notClosed: '形狀 {id} 未封閉。請將它封閉，才能捕捉其中的代幣。',
+      notFilled: '形狀 {id} 沒有填色。請為它加上填色，才能捕捉其中的指示物。',
+      notClosed: '形狀 {id} 未封閉。請將它封閉，才能捕捉其中的指示物。',
       noShapes: '請選取一個或多個有填色的形狀作為作用區域。',
     },
     problems: {
       notANumber: '「{value}」不是數字。',
       badChoice: '「{value}」不是可用的選項。',
       badVector: '「{value}」不是向量。請以格數使用 [x y] 或 [x,y]。',
-      selectTokens: '請先選取代幣，再點選按鈕。',
-      selectTraps: '請先選取其他陷阱代幣，再點選按鈕。',
+      selectTokens: '請先選取指示物，再點選按鈕。',
+      selectTraps: '請先選取其他陷阱指示物，再點選按鈕。',
       selectLocks: '請先選取上鎖的門或窗，再點選按鈕。',
       whenNeedsTargets: '只有針對受害者的動作才能依結果執行。此動作每次都會執行。',
       unknownProperty: '未知的陷阱設定「{prop}」。',
@@ -2232,7 +2234,7 @@ const ItsaTrapMod = (() => {
       marketplaceImage: '{name} 使用市集圖片，因此無法更換面。',
       noSide: '{name} 沒有第 {side} 面（它有 {count} 面）。',
       outcomeError: '{trap}：主題回報錯誤：{error}',
-      sceneryMissing: '{trap}：場景代幣 {id} 已不存在。',
+      sceneryMissing: '{trap}：場景指示物 {id} 已不存在。',
       soundMissing: '沒有名為「{sound}」的點唱機曲目。',
       taskRefused:
         'TaskAutomation 未為 {trap} 啟動任務「{task}」。請確認該任務存在且允許由 Mod 啟動。',
@@ -2258,8 +2260,8 @@ const ItsaTrapMod = (() => {
     hints: {
       trigger: '若要以線條作為觸發，請選取線條後選擇「選取的線條」。',
       area: '若要以形狀作為區域，請選取有填色且封閉的形狀後選擇「選取的形狀」。',
-      tokensTarget: '若目標為「指定代幣」，請在點選按鈕前先選取代幣。',
-      scenery: '選取場景代幣後點選「隱藏」、「顯示」或「面」。場景每次觸發只變更一次。',
+      tokensTarget: '若目標為「指定指示物」，請在點選按鈕前先選取指示物。',
+      scenery: '選取場景指示物後點選「隱藏」、「顯示」或「面」。場景每次觸發只變更一次。',
     },
     props: {
       name: '名稱',
@@ -2269,8 +2271,8 @@ const ItsaTrapMod = (() => {
       gmOnly: '僅限 GM',
       notes: '祕密筆記',
       triggerPaths: '觸發區域',
-      stopAt: '停下代幣',
-      ignores: '忽略的代幣',
+      stopAt: '停下指示物',
+      ignores: '忽略的指示物',
       flying: '影響飛行者',
       delay: '延遲',
       effectShape: '作用區域',
@@ -2299,9 +2301,9 @@ const ItsaTrapMod = (() => {
       gmOnly: '只顯示給 GM？',
       notes: '給 GM 的祕密筆記',
       triggerPaths: '觸發區域',
-      stopAt: '代幣停下的位置',
-      ignores: '忽略的代幣',
-      flying: '影響飛行代幣？',
+      stopAt: '指示物停下的位置',
+      ignores: '忽略的指示物',
+      flying: '影響飛行指示物？',
       delay: '延遲秒數（留空表示無）',
       effectShape: '作用區域',
       effectDistance: '爆發半徑',
@@ -2339,14 +2341,14 @@ const ItsaTrapMod = (() => {
     choices: {
       yes: '是',
       no: '否',
-      selfRectangle: '此代幣（矩形）',
-      selfCircle: '此代幣（圓形）',
+      selfRectangle: '此指示物（矩形）',
+      selfCircle: '此指示物（圓形）',
       selectedLines: '選取的線條',
       none: '無',
-      selectedTokens: '選取的代幣',
+      selectedTokens: '選取的指示物',
       selectedTraps: '選取的陷阱',
       selectedLocks: '選取的門窗',
-      self: '此代幣',
+      self: '此指示物',
       burst: '爆發',
       selectedShapes: '選取的形狀',
     },
@@ -2355,38 +2357,38 @@ const ItsaTrapMod = (() => {
       defaultTrapName: '精巧的陷阱',
       none: '無',
       lines: '{count} 條線',
-      selfRectangle: '此代幣（矩形）',
-      selfCircle: '此代幣（圓形）',
+      selfRectangle: '此指示物（矩形）',
+      selfCircle: '此指示物（圓形）',
       stop: {
         center: '在中心',
         edge: '在邊緣',
         none: '不停下',
       },
-      tokens: '{count} 個代幣',
+      tokens: '{count} 個指示物',
       seconds: '{n} 秒',
       area: {
-        self: '此代幣',
+        self: '此指示物',
         burst: '爆發',
       },
       shapes: '{count} 個形狀',
       traps: '{count} 個陷阱',
       reveal: '觸發時：{activate} • 被發現時：{detect} • 圖層：{layer}',
-      artLinked: '{count} 個圖像代幣',
-      noArt: '陷阱代幣本身',
+      artLinked: '{count} 個圖像指示物',
+      noArt: '陷阱指示物本身',
       rounds: '{n} 回合',
       untilRemoved: '直到移除',
       lock: '失敗差距 {margin}+',
     },
     layers: {
       map: '地圖',
-      objects: '代幣',
+      objects: '指示物',
     },
     targets: {
       victims: '每位受害者',
       once: '一次',
-      trigger: '觸發它的代幣',
-      trap: '陷阱代幣',
-      tokens: '指定代幣',
+      trigger: '觸發它的指示物',
+      trap: '陷阱指示物',
+      tokens: '指定指示物',
     },
     when: {
       always: '總是',
@@ -2397,9 +2399,9 @@ const ItsaTrapMod = (() => {
       savePassed: '豁免成功',
     },
     scenery: {
-      hide: '隱藏 {count} 個代幣',
-      reveal: '在{layer}圖層顯示 {count} 個代幣',
-      side: '將 {count} 個代幣翻到第 {side} 面',
+      hide: '隱藏 {count} 個指示物',
+      reveal: '在{layer}圖層顯示 {count} 個指示物',
+      side: '將 {count} 個指示物翻到第 {side} 面',
       resets: '重新布置時復原',
     },
     buttons: {
@@ -2437,7 +2439,7 @@ const ItsaTrapMod = (() => {
       pending: '延遲中',
       theme: '主題',
       companions: '其他 Mod',
-      hint: '選取一個代幣並點選 {macro} 來設定陷阱。',
+      hint: '選取一個指示物並點選 {macro} 來設定陷阱。',
       noTraps: '此頁面上還沒有陷阱。',
       checked: '已檢查 {traps} 個陷阱：{problems} 個問題。',
       noPending: '沒有等待中的延遲陷阱。',
@@ -2489,9 +2491,9 @@ const ItsaTrapMod = (() => {
     },
     help: {
       menu: '顯示選單。',
-      trapmaker: '對選取的代幣開啟 TrapMaker；若它還不是陷阱，就將它設為陷阱。',
+      trapmaker: '對選取的指示物開啟 TrapMaker；若它還不是陷阱，就將它設為陷阱。',
       traps: '列出此頁面上的陷阱。',
-      check: '檢查此頁面上每個陷阱是否缺少線條、形狀與代幣。',
+      check: '檢查此頁面上每個陷阱是否缺少線條、形狀與指示物。',
       activate: '立即觸發陷阱（--now 略過延遲，--force 觸發已停用的陷阱）。',
       rearm:
         '重新布置陷阱：隱藏它揭露的內容並重新開啟它（--detection 同時重設偵測，--no-scenery 保持場景不變）。',
@@ -2501,15 +2503,16 @@ const ItsaTrapMod = (() => {
       settings: '顯示設定。',
       setSetting: '變更設定。',
       lang: '變更語言。',
-      journal: '重建 Help 與 Command Deck 講義。',
+      journal: '重建 Help 與 指令面板 講義。',
       help: '顯示這些指令。',
       more: '「{help}」講義說明了每一項陷阱設定。',
     },
     deck: {
+      title: '指令面板',
       menuTitle: '選單',
       menuDesc: '選單、陷阱清單、頁面檢查、延遲陷阱、設定與說明。',
       selectedTitle: '選取的陷阱',
-      selectedDesc: '請先選取一個陷阱代幣。',
+      selectedDesc: '請先選取一個陷阱指示物。',
       toolsTitle: '工具',
       toolsDesc: '變更語言後請重建這些講義。',
       footer: '{macro} 巨集會開啟 TrapMaker。完整指南：「{help}」。',
@@ -2520,15 +2523,15 @@ const ItsaTrapMod = (() => {
       footer: '按鈕：「{deck}」',
       overview: {
         heading: '概覽',
-        body: "It's a Trap! 會將陷阱、密門與其他驚喜藏在 GM 圖層。當代幣穿過陷阱的觸發區時，陷阱就會觸發：停下代幣、顯示訊息、播放音效與特效、變更場景，並將每位受害者交給陷阱主題處理攻擊、豁免與傷害。代幣移動時，主題也會讓角色被動發現陷阱。選取一個代幣並點選 {macro} 巨集即可設定陷阱。",
+        body: "It's a Trap! 會將陷阱、密門與其他驚喜藏在 GM 圖層。當指示物穿過陷阱的觸發區時，陷阱就會觸發：停下指示物、顯示訊息、播放音效與特效、變更場景，並將每位受害者交給陷阱主題處理攻擊、豁免與傷害。指示物移動時，主題也會讓角色被動發現陷阱。選取一個指示物並點選 {macro} 巨集即可設定陷阱。",
       },
       quickStart: {
         heading: '快速入門',
         steps: [
-          '在地圖上陷阱所在的位置放一個代幣。',
+          '在地圖上陷阱所在的位置放一個指示物。',
           '選取它並點選 TrapMaker 巨集。它會移至 GM 圖層並加上蜘蛛網標記。',
           '在 TrapMaker 中設定訊息、觸發區域，以及觸發時會發生什麼事。',
-          '讓一個代幣經過它來測試，或點選「觸發」。',
+          '讓一個指示物經過它來測試，或點選「觸發」。',
           '點選「重新布置」將一切復原後再試一次。',
         ],
       },
@@ -2545,28 +2548,28 @@ const ItsaTrapMod = (() => {
       triggers: {
         heading: '觸發',
         points: [
-          '此代幣（矩形或圓形）：陷阱代幣本身的範圍就是觸發區。',
-          '選取的線條：選取同一頁面上畫出的一條或多條線，然後選擇「選取的線條」。任何代幣穿越其中一條線都會觸發陷阱。',
+          '此指示物（矩形或圓形）：陷阱指示物本身的範圍就是觸發區。',
+          '選取的線條：選取同一頁面上畫出的一條或多條線，然後選擇「選取的線條」。任何指示物穿越其中一條線都會觸發陷阱。',
           '無：陷阱永遠不會因移動而觸發。適用於只能被發現的密門。',
-          '停下代幣：停在陷阱中心、觸發區邊緣，或完全不停下。有延遲的陷阱永遠不會停下代幣。',
-          '飛行代幣（fluffy-wing 標記）會被忽略，除非開啟「影響飛行者」。',
+          '停下指示物：停在陷阱中心、觸發區邊緣，或完全不停下。有延遲的陷阱永遠不會停下指示物。',
+          '飛行指示物（fluffy-wing 標記）會被忽略，除非開啟「影響飛行者」。',
           '延遲：陷阱會在指定秒數後觸發。等待期間它會被關閉，且等待在沙盒重新啟動後仍會持續。',
         ],
       },
       activation: {
         heading: '觸發時',
         points: [
-          '作用區域：此代幣、指定半徑的爆發，或選取的形狀。形狀必須有填色且封閉，才能捕捉其中的代幣。',
-          '音效、特效、效果範圍、KABOOM、揭露、場景、連鎖陷阱與一次性指令，每次觸發只執行一次，無論捕捉到多少代幣。',
-          '每個被捕捉的代幣都會交給主題，由主題擲攻擊或豁免並顯示結果。',
+          '作用區域：此指示物、指定半徑的爆發，或選取的形狀。形狀必須有填色且封閉，才能捕捉其中的指示物。',
+          '音效、特效、效果範圍、KABOOM、揭露、場景、連鎖陷阱與一次性指令，每次觸發只執行一次，無論捕捉到多少指示物。',
+          '每個被捕捉的指示物都會交給主題，由主題擲攻擊或豁免並顯示結果。',
           '僅限 GM：訊息與結果只會傳給 GM，並略過可見的效果。',
-          '觸發後刪除：陷阱代幣在觸發後會被刪除。重新布置時會提供重新建立它的選項。',
+          '觸發後刪除：陷阱指示物在觸發後會被刪除。重新布置時會提供重新建立它的選項。',
         ],
       },
       targets: {
         heading: '動作與目標',
         points: [
-          'TokenMod 與 API 指令各有一個目標：每位受害者、一次、觸發它的代幣、陷阱代幣，或指定代幣。',
+          'TokenMod 與 API 指令各有一個目標：每位受害者、一次、觸發它的指示物、陷阱指示物，或指定指示物。',
           '針對每位受害者的指令可以等待結果：總是、受影響、命中、未命中、豁免失敗或豁免成功。',
           '多個 API 指令請以 ;; 分隔，並使用下方的關鍵字代表 ID。',
         ],
@@ -2574,19 +2577,19 @@ const ItsaTrapMod = (() => {
       scenery: {
         heading: '場景',
         points: [
-          '場景動作會在陷阱觸發時變更其他代幣：隱藏它們、在地圖或代幣圖層顯示它們，或將它們翻到另一面。',
+          '場景動作會在陷阱觸發時變更其他指示物：隱藏它們、在地圖或指示物圖層顯示它們，或將它們翻到另一面。',
           '例如，吊橋會翻到斷裂的那一面。場景只變更一次，而不是每位受害者各一次。',
-          '將動作標記為「重新布置時復原」，即可在陷阱重新布置時將代幣放回。',
-          '使用市集圖片的代幣無法更換面。請先將圖片上傳到你的資料庫。',
+          '將動作標記為「重新布置時復原」，即可在陷阱重新布置時將指示物放回。',
+          '使用市集圖片的指示物無法更換面。請先將圖片上傳到你的資料庫。',
         ],
       },
       detection: {
         heading: '偵測與揭露',
         points: [
-          '代幣移動時，主題會針對搜索距離內看得見的陷阱，替這些代幣進行被動搜索。牆壁會阻擋視線。',
+          '指示物移動時，主題會針對搜索距離內看得見的陷阱，替這些指示物進行被動搜索。牆壁會阻擋視線。',
           '被發現的陷阱會顯示圓圈並發出定位提示，其觸發線與形狀也會顯示出來。',
           '揭露會在陷阱觸發或被發現時，將陷阱（或其圖像）移到可見的圖層。',
-          '若設有揭露圖像，會顯示該圖像，陷阱代幣則保持隱藏且布置中。',
+          '若設有揭露圖像，會顯示該圖像，陷阱指示物則保持隱藏且布置中。',
           '重設偵測會移除圓圈、隱藏偵測時顯示的內容，並讓角色能再次發現陷阱。',
         ],
       },
@@ -2595,7 +2598,7 @@ const ItsaTrapMod = (() => {
         points: [
           '重新布置會再次隱藏陷阱觸發時揭露的內容，並將它移回 GM 圖層。',
           '它會重新開啟 Mod 因延遲而關閉的陷阱。你自行停用的陷阱則保持停用。',
-          '標記為「重新布置時復原」的場景動作會將其代幣放回。',
+          '標記為「重新布置時復原」的場景動作會將其指示物放回。',
           '「重新布置並重設偵測」會同時執行兩者。',
         ],
       },
@@ -2610,12 +2613,12 @@ const ItsaTrapMod = (() => {
       companions: {
         heading: '其他 Mod',
         points: [
-          'TokenMod：變更陷阱所指定的代幣（標記、狀態列、光源）。',
-          'TaskAutomation：每次觸發啟動一次任務。任務必須以 GM 服務執行。陷阱、觸發代幣與受影響的代幣會傳給它。',
-          'Condition Tracker 1.3.0 或更新版本：為每個受影響的代幣加上狀態。',
+          'TokenMod：變更陷阱所指定的指示物（標記、狀態列、光源）。',
+          'TaskAutomation：每次觸發啟動一次任務。任務必須以 GM 服務執行。陷阱、觸發指示物與受影響的指示物會傳給它。',
+          'Condition Tracker 1.3.0 或更新版本：為每個受影響的指示物加上狀態。',
           'Locksmith 1.0.2 或更新版本：將陷阱連結到上鎖的門或窗。開鎖失敗達到指定差距時就會觸發陷阱。',
           'ScriptCards：透過 API 指令動作呼叫腳本，並以關鍵字傳遞 ID。',
-          'Combat Encounter Director 1.0.4 或更新版本：以 API 指令（例如 !ced reveal --ids TARGET_ID）揭露、隱藏或增援所選代幣。',
+          'Combat Encounter Director 1.0.4 或更新版本：以 API 指令（例如 !ced reveal --ids TARGET_ID）揭露、隱藏或增援所選指示物。',
           'Spawn Default Token 0.27 或更新版本：用 API 指令（例如 !Spawn --name|Goblin --ids|TARGET_ID）在目標處生成生物。',
           'Areas of Effect 與 KABOOM：安裝後才會顯示。',
         ],
@@ -2636,20 +2639,20 @@ const ItsaTrapMod = (() => {
         colKeyword: '關鍵字',
         colDesc: '取代為',
         rows: {
-          TRAP_ID: '陷阱代幣的 ID。',
-          VICTIM_ID: '受害者的代幣 ID。',
+          TRAP_ID: '陷阱指示物的 ID。',
+          VICTIM_ID: '受害者的指示物 ID。',
           VICTIM_CHAR_ID: '受害者的角色 ID。',
           VICTIM_CHAR_NAME: '受害者的角色名稱。',
-          TARGET_ID: '目標代幣的 ID（受害者、觸發它的代幣、陷阱或指定代幣）。',
-          TRIGGER_ID: '觸發陷阱的代幣 ID。',
+          TARGET_ID: '目標指示物的 ID（受害者、觸發它的指示物、陷阱或指定指示物）。',
+          TRIGGER_ID: '觸發陷阱的指示物 ID。',
           ACTIVATION_ID: '此次觸發的 ID。',
-          AFFECTED_IDS: '所有受影響代幣的 ID，以逗號分隔。',
+          AFFECTED_IDS: '所有受影響指示物的 ID，以逗號分隔。',
           PAGE_ID: '陷阱所在頁面的 ID。',
         },
       },
       commands: {
         heading: '指令',
-        intro: '只有 GM 可以使用這些指令。陷阱可以用代幣 ID 或名稱指定。',
+        intro: '只有 GM 可以使用這些指令。陷阱可以用指示物 ID 或名稱指定。',
         colCommand: '指令',
         colDesc: '功能',
       },
@@ -2688,7 +2691,7 @@ const ItsaTrapMod = (() => {
           registerTheme: '註冊陷阱主題。',
         },
         events: [
-          'activated：每次觸發送出一次，附帶觸發 ID、陷阱、頁面、來源、觸發它的代幣與受影響的代幣。',
+          'activated：每次觸發送出一次，附帶觸發 ID、陷阱、頁面、來源、觸發它的指示物與受影響的指示物。',
           'outcome：主題回報結果時，對每個目標送出：hit、miss、saveFailed、savePassed、affected、unavailable 或 error，並附帶傷害及其類型。',
           '!itsatrap activate、rearm 與 reset 也可由 Mod 送出。',
         ],
@@ -2706,7 +2709,7 @@ const ItsaTrapMod = (() => {
         heading: '疑難排解',
         points: [
           'ERROR: invalid TrapEffect JSON：GM 筆記被手動或其他 Mod 修改過。請開啟 TrapMaker 並點選「還原上次可用設定」，或重新設定陷阱。',
-          '代幣移動時沒有反應：請確認陷阱位於 GM 圖層、有蜘蛛網標記且未停用，並已安裝 Token Collisions、Path Math 與 Vector Math。',
+          '指示物移動時沒有反應：請確認陷阱位於 GM 圖層、有蜘蛛網標記且未停用，並已安裝 Token Collisions、Path Math 與 Vector Math。',
           '選取的線條或形狀被拒絕：它們必須是同一頁面上的繪圖，且形狀必須有填色並封閉。',
           '使用 !itsatrap check 列出頁面上的問題。',
         ],
@@ -3027,7 +3030,7 @@ const ItsaTrapMod = (() => {
         'Aktualizováno na {version}. Tvé pasti si ponechávají nastavení. Nové: znovunastražení, reset objevení, akce kulis, cíle pro TokenMod a příkazy API, kontroly spouštěcích čar a tvarů a vestavěné motivy pastí (svůj vyber v Nastavení).',
       missingDependencies:
         "It's a Trap! potřebuje tyto Mody, které nejsou nainstalované: {mods}. Nainstaluj je z knihovny Modů.",
-      madeTrap: 'Tento žeton je teď past. Přesunul se do vrstvy GM a má značku pavučiny.',
+      madeTrap: 'Tento žeton je teď past. Přesunul se do vrstvy PJ a má značku pavučiny.',
       themeNeeds:
         'Motiv pastí {theme} potřebuje tyto Mody, které nejsou nainstalované: {mods}. Nainstaluj je z knihovny Modů.',
       chooseTheme: 'Vyber motiv pastí pro svou hru v Nastavení (!itsatrap settings).',
@@ -3047,7 +3050,7 @@ const ItsaTrapMod = (() => {
       journalRebuilt: 'Podklady „{help}“ a „{deck}“ byly znovu sestaveny.',
     },
     errors: {
-      gmOnly: 'Tento příkaz může použít jen GM.',
+      gmOnly: 'Tento příkaz může použít jen PJ.',
       selectToken: 'Nejdřív vyber žeton.',
       trapNotFound: 'Na této stránce není žádná past „{trap}“.',
       nothingToRestore: 'Nejsou žádná dřívější nastavení k obnovení.',
@@ -3080,19 +3083,19 @@ const ItsaTrapMod = (() => {
       },
     },
     config: {
-      badJson: 'Nastavení pasti v jejích poznámkách GM nelze přečíst poblíž: {near}',
-      notObject: 'Poznámky GM této pasti neobsahují nastavení pasti.',
+      badJson: 'Nastavení pasti v jejích poznámkách PJ nelze přečíst poblíž: {near}',
+      notObject: 'Poznámky PJ této pasti neobsahují nastavení pasti.',
       fixFirst:
-        'Nejdřív oprav nastavení pasti: použij Obnovit, nebo vymaž poznámky GM a nastav ji znovu.',
+        'Nejdřív oprav nastavení pasti: použij Obnovit, nebo vymaž poznámky PJ a nastav ji znovu.',
       themeBroke: 'Motiv {theme} zanechal nastavení nečitelné, takže změna byla vrácena.',
       badFields: 'Tato nastavení mají nepoužitelné hodnoty: {fields}',
       notSaved: '{trap} nelze uložit: {fields}',
     },
     checks: {
       configFallback:
-        'Poznámky GM nelze přečíst ({detail}). Používá se poslední funkční nastavení.',
+        'Poznámky PJ nelze přečíst ({detail}). Používá se poslední funkční nastavení.',
       configBroken:
-        'Poznámky GM nelze přečíst ({detail}) a není k dispozici žádné dřívější nastavení.',
+        'Poznámky PJ nelze přečíst ({detail}) a není k dispozici žádné dřívější nastavení.',
       badField: 'Nastavení „{field}“ má nepoužitelnou hodnotu.',
       noTriggerLines: 'Spouštěcí oblast je nastavena na čáry, ale žádné čáry nejsou vybrané.',
       triggerMissing: 'Spouštěcí čára ({id}) už neexistuje.',
@@ -3188,7 +3191,7 @@ const ItsaTrapMod = (() => {
       type: 'Typ',
       message: 'Zpráva',
       disabled: 'Vypnuto',
-      gmOnly: 'Jen GM',
+      gmOnly: 'Jen PJ',
       notes: 'Tajné poznámky',
       triggerPaths: 'Spouštěcí oblast',
       stopAt: 'Zastavit žetony',
@@ -3218,8 +3221,8 @@ const ItsaTrapMod = (() => {
       type: 'Typ pasti (past nebo nebezpečí nebo skrytý nepřítel)',
       message: 'Zpráva zobrazená při spuštění',
       disabled: 'Vypnuto?',
-      gmOnly: 'Ukázat jen GM?',
-      notes: 'Tajné poznámky pro GM',
+      gmOnly: 'Ukázat jen PJ?',
+      notes: 'Tajné poznámky pro PJ',
       triggerPaths: 'Spouštěcí oblast',
       stopAt: 'Kde se žetony zastaví',
       ignores: 'Ignorované žetony',
@@ -3396,11 +3399,11 @@ const ItsaTrapMod = (() => {
         none: 'Žádná',
       },
       diagnostics: {
-        gm: 'Šeptat GM',
+        gm: 'Šeptat PJ',
         off: 'Jen do logu',
       },
       restartDelayed: {
-        ask: 'Zeptat se GM',
+        ask: 'Zeptat se PJ',
         activate: 'Spustit je',
         drop: 'Zrušit je',
       },
@@ -3423,11 +3426,12 @@ const ItsaTrapMod = (() => {
       settings: 'Zobrazí nastavení.',
       setSetting: 'Změní nastavení.',
       lang: 'Změní jazyk.',
-      journal: 'Znovu sestaví podklady Nápověda a Command Deck.',
+      journal: 'Znovu sestaví podklady Nápověda a Panel příkazů.',
       help: 'Zobrazí tyto příkazy.',
       more: 'Podklad „{help}“ vysvětluje všechna nastavení pastí.',
     },
     deck: {
+      title: 'Panel příkazů',
       menuTitle: 'Nabídka',
       menuDesc: 'Nabídka, seznam pastí, kontrola stránky, odložené pasti, nastavení a nápověda.',
       selectedTitle: 'Vybraná past',
@@ -3442,13 +3446,13 @@ const ItsaTrapMod = (() => {
       footer: 'Tlačítka: „{deck}“',
       overview: {
         heading: 'Přehled',
-        body: "It's a Trap! skrývá pasti, tajné dveře a další překvapení ve vrstvě GM. Když žeton projde spouští pasti, past se spustí: zastaví žeton, zobrazí zprávu, přehraje zvuky a efekty, změní kulisy a předá každou oběť motivu pastí pro útoky, záchranné hody a zranění. Během pohybu žetonů motiv také umožňuje postavám pasti pasivně objevit. Vyber žeton a klikni na makro {macro}, abys nějakou nastavil.",
+        body: "It's a Trap! skrývá pasti, tajné dveře a další překvapení ve vrstvě PJ. Když žeton projde spouští pasti, past se spustí: zastaví žeton, zobrazí zprávu, přehraje zvuky a efekty, změní kulisy a předá každou oběť motivu pastí pro útoky, záchranné hody a zranění. Během pohybu žetonů motiv také umožňuje postavám pasti pasivně objevit. Vyber žeton a klikni na makro {macro}, abys nějakou nastavil.",
       },
       quickStart: {
         heading: 'Rychlý start',
         steps: [
           'Polož žeton na mapu tam, kde je past.',
-          'Vyber ho a klikni na makro TrapMaker. Přesune se do vrstvy GM a dostane značku pavučiny.',
+          'Vyber ho a klikni na makro TrapMaker. Přesune se do vrstvy PJ a dostane značku pavučiny.',
           'V TrapMakeru nastav zprávu, spouštěcí oblast a co se stane při spuštění.',
           'Přesuň přes ni žeton a vyzkoušej ji, nebo klikni na Spustit.',
           'Klikni na Znovu nastražit, abys vše vrátil a zkusil to znovu.',
@@ -3458,10 +3462,10 @@ const ItsaTrapMod = (() => {
         heading: 'TrapMaker',
         points: [
           'TrapMaker je karta nastavení pasti. Tlačítko v každém řádku se zeptá na novou hodnotu.',
-          'Tlačítka nesou ID pasti, takže dva GM mohou upravovat dvě pasti současně.',
+          'Tlačítka nesou ID pasti, takže dva PJ mohou upravovat dvě pasti současně.',
           'Každá změna se před uložením zkontroluje. Neúspěšná změna ponechá stará nastavení a řekne proč.',
-          'Pokud jsou poznámky GM poškozené, TrapMaker to oznámí a nabídne obnovení posledního funkčního nastavení.',
-          'Neupravuj poznámky GM pasti ručně: obsahují její nastavení.',
+          'Pokud jsou poznámky PJ poškozené, TrapMaker to oznámí a nabídne obnovení posledního funkčního nastavení.',
+          'Neupravuj poznámky PJ pasti ručně: obsahují její nastavení.',
         ],
       },
       triggers: {
@@ -3481,7 +3485,7 @@ const ItsaTrapMod = (() => {
           'Oblast účinku: tento žeton, výbuch o zadaném poloměru, nebo vybrané tvary. Tvary musí být vyplněné a uzavřené, aby chytaly žetony uvnitř.',
           'Zvuk, speciální efekty, plošný efekt, KABOOM, odhalení, kulisy, řetězené pasti a jednorázové příkazy proběhnou jednou za spuštění, bez ohledu na počet chycených žetonů.',
           'Každý chycený žeton se předá motivu, který hodí jeho útoky nebo záchranné hody a ukáže výsledek.',
-          'Jen GM: zpráva a výsledky jdou jen GM a viditelné efekty se přeskočí.',
+          'Jen PJ: zpráva a výsledky jdou jen PJ a viditelné efekty se přeskočí.',
           'Smazat po spuštění: žeton pasti se po spuštění smaže. Znovu nastražit nabídne jeho znovuvytvoření.',
         ],
       },
@@ -3515,7 +3519,7 @@ const ItsaTrapMod = (() => {
       rearm: {
         heading: 'Znovu nastražit',
         points: [
-          'Znovu nastražit opět skryje, co past při spuštění odhalila, a přesune ji zpět do vrstvy GM.',
+          'Znovu nastražit opět skryje, co past při spuštění odhalila, a přesune ji zpět do vrstvy PJ.',
           'Znovu zapne past, kterou Mod vypnul kvůli zpoždění. Past, kterou jsi vypnul ty, zůstane vypnutá.',
           'Akce kulis označené „vráceno při znovunastražení“ vrátí své žetony.',
           'Znovu nastražit a resetovat objevení udělá obojí najednou.',
@@ -3533,7 +3537,7 @@ const ItsaTrapMod = (() => {
         heading: 'Další Mody',
         points: [
           'TokenMod: mění žetony, na které past cílí (značky, ukazatele, světlo).',
-          'TaskAutomation: spustí úlohu jednou za spuštění. Úloha musí běžet jako služba GM. Předá se jí past, spouštějící žeton a zasažené žetony.',
+          'TaskAutomation: spustí úlohu jednou za spuštění. Úloha musí běžet jako služba PJ. Předá se jí past, spouštějící žeton a zasažené žetony.',
           'Condition Tracker 1.3.0 nebo novější: přidá stav každému zasaženému žetonu.',
           'Locksmith 1.0.2 nebo novější: propojí past se zamčenými dveřmi nebo oknem. Páčení, které selže alespoň o daný rozdíl, ji spustí.',
           'ScriptCards: zavolej skript akcí příkazů API a předej ID pomocí klíčových slov.',
@@ -3573,7 +3577,7 @@ const ItsaTrapMod = (() => {
       commands: {
         heading: 'Příkazy',
         intro:
-          'Tyto příkazy mohou používat jen GM. Past lze určit podle ID jejího žetonu nebo podle názvu.',
+          'Tyto příkazy mohou používat jen PJ. Past lze určit podle ID jejího žetonu nebo podle názvu.',
         colCommand: 'Příkaz',
         colDesc: 'Co dělá',
       },
@@ -3592,11 +3596,11 @@ const ItsaTrapMod = (() => {
           maxChainDepth: 'Nejvíce pastí, které řetěz může spustit za sebou.',
           outcomeTimeout:
             'Kolik sekund čekat na výsledek motivu, než proběhnou akce, které na něm závisí.',
-          diagnostics: 'Zda se problémy šeptají GM, nebo jen zapisují do logu.',
+          diagnostics: 'Zda se problémy šeptají PJ, nebo jen zapisují do logu.',
           restartDelayed:
             'Co se stane s odloženými pastmi, které měly proběhnout, když byl sandbox vypnutý.',
           showReadyMessage:
-            'Při každém spuštění sandboxu API pošle GM šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
+            'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
         },
       },
       api: {
@@ -3624,7 +3628,7 @@ const ItsaTrapMod = (() => {
       upgrading: {
         heading: 'Přechod z 3.x',
         points: [
-          'Pasti si ponechávají nastavení: zůstávají v poznámkách GM a značky pavučiny, zákazu, pernatého křídla a krvácejícího oka znamenají totéž co dřív.',
+          'Pasti si ponechávají nastavení: zůstávají v poznámkách PJ a značky pavučiny, zákazu, pernatého křídla a krvácejícího oka znamenají totéž co dřív.',
           'Zvuk, efekty, TokenMod, příkazy API a řetězené pasti teď proběhnou jednou za spuštění, ne jednou za oběť. Příkazy API, které používaly VICTIM_ID, stále proběhnou pro každou oběť.',
           'Makro TrapMaker teď posílá !itsatrap trapmaker. Stará makra a tlačítka dál fungují.',
           'Motivy pastí pro 3.x dál fungují.',
@@ -3633,8 +3637,8 @@ const ItsaTrapMod = (() => {
       troubleshooting: {
         heading: 'Řešení problémů',
         points: [
-          'ERROR: invalid TrapEffect JSON: poznámky GM byly změněny ručně nebo jiným Modem. Otevři TrapMaker a klikni na Obnovit, nebo past nastav znovu.',
-          'Při pohybu žetonu se nic nestane: zkontroluj, že past je ve vrstvě GM, má značku pavučiny a není vypnutá, a že jsou nainstalované Token Collisions, Path Math a Vector Math.',
+          'ERROR: invalid TrapEffect JSON: poznámky PJ byly změněny ručně nebo jiným Modem. Otevři TrapMaker a klikni na Obnovit, nebo past nastav znovu.',
+          'Při pohybu žetonu se nic nestane: zkontroluj, že past je ve vrstvě PJ, má značku pavučiny a není vypnutá, a že jsou nainstalované Token Collisions, Path Math a Vector Math.',
           'Vybrané čáry nebo tvary jsou odmítnuty: musí to být kresby na stejné stránce a tvary musí být vyplněné a uzavřené.',
           'Použij !itsatrap check pro výpis problémů na stránce.',
         ],
@@ -3714,7 +3718,7 @@ const ItsaTrapMod = (() => {
         saveDc: 'SO záchrany',
         saveDcDesc: 'Jaký je SO záchranného hodu?',
         hideSave: 'Skrýt výsledek záchrany',
-        hideSaveDesc: 'Ukázat výsledek záchranného hodu jen GM?',
+        hideSaveDesc: 'Ukázat výsledek záchranného hodu jen PJ?',
         spotDc: 'SO pasivního Vnímání',
         spotDcDesc: 'SO pasivního ověření dovednosti pro odhalení pasti.',
         passiveSpotDc: 'SO pasivního Postřehu',
@@ -3976,7 +3980,7 @@ const ItsaTrapMod = (() => {
         '{trap} er lavet igen. Kædede fælder og links, der pegede på den gamle token, skal indstilles igen.',
       settingChanged: '{setting} er nu {value}.',
       settingsReset: 'Indstillingerne er tilbage til standard.',
-      journalRebuilt: 'Uddelingerne "{help}" og "{deck}" er genopbygget.',
+      journalRebuilt: 'Handoutene "{help}" og "{deck}" er genopbygget.',
     },
     errors: {
       gmOnly: 'Kun en GM kan bruge denne kommando.',
@@ -4285,7 +4289,7 @@ const ItsaTrapMod = (() => {
       resetSettings: 'Nulstil indstillinger',
       recreate: 'Lav den igen',
       rearmAll: 'Genaktivér og nulstil opdagelse',
-      rebuild: 'Genopbyg uddelinger',
+      rebuild: 'Genopbyg handouts',
       hideReady: 'Skjul ved indlæsning',
     },
     menu: {
@@ -4362,17 +4366,18 @@ const ItsaTrapMod = (() => {
       settings: 'Vis indstillingerne.',
       setSetting: 'Skift en indstilling.',
       lang: 'Skift sproget.',
-      journal: 'Genopbyg uddelingerne Help og Command Deck.',
+      journal: 'Genopbyg handoutene Help og Kommandopanel.',
       help: 'Vis disse kommandoer.',
-      more: 'Uddelingen "{help}" forklarer alle fældeindstillinger.',
+      more: 'Handoutet "{help}" forklarer alle fældeindstillinger.',
     },
     deck: {
+      title: 'Kommandopanel',
       menuTitle: 'Menu',
       menuDesc: 'Menu, fældeliste, sidetjek, forsinkede fælder, indstillinger og hjælp.',
       selectedTitle: 'Valgt fælde',
       selectedDesc: 'Vælg først en fældetoken.',
       toolsTitle: 'Værktøjer',
-      toolsDesc: 'Genopbyg disse uddelinger, når du har skiftet sprog.',
+      toolsDesc: 'Genopbyg disse handouts, når du har skiftet sprog.',
       footer: 'Makroen {macro} åbner TrapMaker. Fuld vejledning: "{help}".',
     },
     handout: {
@@ -4522,7 +4527,7 @@ const ItsaTrapMod = (() => {
         colKey: 'Indstilling',
         colDesc: 'Hvad den gør',
         rows: {
-          language: 'Sprog for chatkort og uddelinger.',
+          language: 'Sprog for chatkort og handouts.',
           theme:
             'Dit spilsystems regler for angreb, redningsslag, skade og passive søgninger. Auto bruger et tema-Mod, du har installeret separat.',
           announcer: 'Navn, der vises på fældebeskeder i chatten.',
@@ -5315,6 +5320,7 @@ const ItsaTrapMod = (() => {
       more: 'De handout "{help}" legt elke valinstelling uit.',
     },
     deck: {
+      title: 'Command Deck',
       menuTitle: 'Menu',
       menuDesc: 'Menu, vallenlijst, paginacontrole, vertraagde vallen, instellingen en help.',
       selectedTitle: 'Geselecteerde val',
@@ -6258,6 +6264,7 @@ const ItsaTrapMod = (() => {
       more: 'The "{help}" handout explains every trap setting.',
     },
     deck: {
+      title: 'Command Deck',
       menuTitle: 'Menu',
       menuDesc: 'Menu, trap list, page check, delayed traps, settings and help.',
       selectedTitle: 'Selected trap',
@@ -6783,19 +6790,20 @@ const ItsaTrapMod = (() => {
     messages: {
       trapNotes: 'Ansan muistiinpanot:',
       readyHint:
-        'Valitse merkki ja napsauta makroa {macro} (tai kirjoita !itsatrap trapmaker) tehdäksesi siitä ansan. Kirjoita !itsatrap avataksesi valikon.',
+        'Valitse token ja napsauta makroa {macro} (tai kirjoita !itsatrap trapmaker) tehdäksesi siitä ansan. Kirjoita !itsatrap avataksesi valikon.',
       upgraded:
         'Päivitetty versioon {version}. Ansasi säilyttävät asetuksensa. Uutta: uudelleenviritys, havaitsemisen nollaus, lavastustoiminnot, kohteet TokenModille ja API-komennoille, laukaisuviivojen ja muotojen tarkistukset sekä sisäänrakennetut ansateemat (valitse omasi kohdassa Asetukset).',
       missingDependencies:
         "It's a Trap! tarvitsee nämä Modit, joita ei ole asennettu: {mods}. Asenna ne Mod-kirjastosta.",
-      madeTrap: 'Tämä merkki on nyt ansa. Se siirtyi GM-tasolle ja sai hämähäkinseittimerkinnän.',
+      madeTrap:
+        'Tämä token on nyt ansa. Se siirtyi pelinjohtajan tasolle ja sai hämähäkinseittimerkinnän.',
       themeNeeds:
         'Ansateema {theme} tarvitsee nämä Modit, joita ei ole asennettu: {mods}. Asenna ne Mod-kirjastosta.',
       chooseTheme: 'Valitse pelisi ansateema kohdassa Asetukset (!itsatrap settings).',
       notSaved: 'Ei tallennettu.',
       savedWithWarnings: 'Tallennettu, mutta tarkista tämä:',
       rearmed:
-        '{trap} on viritetty uudelleen. Palautettiin {moved} paljastettua objektia ja {scenery} lavastusmerkkiä.',
+        '{trap} on viritetty uudelleen. Palautettiin {moved} paljastettua objektia ja {scenery} lavastustokenia.',
       rearmEnabled:
         'Ansa oli kytketty pois päältä, kun se odotti viivettään. Se on kytketty takaisin päälle.',
       detectionReset: '{trap} voidaan havaita uudelleen.',
@@ -6804,25 +6812,25 @@ const ItsaTrapMod = (() => {
       trapDeleted:
         'Tämä ansa poistettiin laukeamisen jälkeen. Luo se uudelleen poistettaessa säilytetystä kopiosta.',
       recreated:
-        '{trap} on luotu uudelleen. Ketjutetut ansat ja linkit, jotka viittasivat vanhaan merkkiin, on asetettava uudelleen.',
+        '{trap} on luotu uudelleen. Ketjutetut ansat ja linkit, jotka viittasivat vanhaan tokeniin, on asetettava uudelleen.',
       settingChanged: '{setting} on nyt {value}.',
       settingsReset: 'Asetukset on palautettu oletusarvoihin.',
       journalRebuilt: 'Monisteet ”{help}” ja ”{deck}” on luotu uudelleen.',
     },
     errors: {
-      gmOnly: 'Vain GM voi käyttää tätä komentoa.',
-      selectToken: 'Valitse ensin merkki.',
+      gmOnly: 'Vain pelinjohtaja voi käyttää tätä komentoa.',
+      selectToken: 'Valitse ensin token.',
       trapNotFound: 'Tällä sivulla ei ole ansaa ”{trap}”.',
       nothingToRestore: 'Aiempia asetuksia ei ole palautettavaksi.',
       noPending: 'Tuo viivästetty ansa on jo lauennut tai hylätty.',
       badSetting: '”{value}” ei ole kelvollinen arvo asetukselle {setting}.',
       unknownCommand: 'Tuntematon komento ”{command}”.',
       tryHelp: 'Kirjoita !itsatrap help nähdäksesi komennot.',
-      noTokensSelected: 'Merkkejä ei ole valittu.',
+      noTokensSelected: 'Tokeneita ei ole valittu.',
       recreate: {
         noCopy:
           'Tuosta ansasta ei säilytetty kopiota. Vain laukeamisen jälkeen poistetut ansat voidaan luoda uudelleen.',
-        createFailed: 'Roll20 ei luonut merkkiä uudelleen. Sen kuva saattaa olla Marketplacesta.',
+        createFailed: 'Roll20 ei luonut tokenia uudelleen. Sen kuva saattaa olla Marketplacesta.',
       },
     },
     activation: {
@@ -6844,19 +6852,20 @@ const ItsaTrapMod = (() => {
       },
     },
     config: {
-      badJson: 'Ansan asetuksia sen GM-muistiinpanoissa ei voitu lukea kohdan lähellä: {near}',
-      notObject: 'Ansan GM-muistiinpanoissa ei ole ansan asetuksia.',
+      badJson:
+        'Ansan asetuksia sen pelinjohtajan muistiinpanoissa ei voitu lukea kohdan lähellä: {near}',
+      notObject: 'Ansan pelinjohtajan muistiinpanoissa ei ole ansan asetuksia.',
       fixFirst:
-        'Korjaa ensin ansan asetukset: käytä Palauta-toimintoa tai tyhjennä GM-muistiinpanot ja määritä ansa uudelleen.',
+        'Korjaa ensin ansan asetukset: käytä Palauta-toimintoa tai tyhjennä pelinjohtajan muistiinpanot ja määritä ansa uudelleen.',
       themeBroke: 'Teema {theme} teki asetuksista lukukelvottomat, joten muutos peruttiin.',
       badFields: 'Näillä asetuksilla on arvoja, joita ei voi käyttää: {fields}',
       notSaved: 'Ansaa {trap} ei voitu tallentaa: {fields}',
     },
     checks: {
       configFallback:
-        'GM-muistiinpanoja ei voi lukea ({detail}). Käytössä ovat viimeisimmät toimineet asetukset.',
+        'Pelinjohtajan muistiinpanoja ei voi lukea ({detail}). Käytössä ovat viimeisimmät toimineet asetukset.',
       configBroken:
-        'GM-muistiinpanoja ei voi lukea ({detail}), eikä aiempia asetuksia ole käytettävissä.',
+        'Pelinjohtajan muistiinpanoja ei voi lukea ({detail}), eikä aiempia asetuksia ole käytettävissä.',
       badField: 'Asetuksella ”{field}” on arvo, jota ei voi käyttää.',
       noTriggerLines: 'Laukaisualueeksi on asetettu viivat, mutta viivoja ei ole valittu.',
       triggerMissing: 'Laukaisuviivaa ({id}) ei ole enää olemassa.',
@@ -6865,31 +6874,31 @@ const ItsaTrapMod = (() => {
       areaMissing: 'Vaikutusmuotoa ({id}) ei ole enää olemassa.',
       areaOtherPage: 'Vaikutusmuoto ({id}) on toisella sivulla.',
       areaNotFilled:
-        'Vaikutusmuodolla ({id}) ei ole täyttöä, joten vain sen ääriviiva nappaa merkkejä.',
+        'Vaikutusmuodolla ({id}) ei ole täyttöä, joten vain sen ääriviiva nappaa tokeneita.',
       areaNotClosed:
-        'Vaikutusmuoto ({id}) ei ole suljettu, joten vain sen ääriviiva nappaa merkkejä.',
-      ignoreMissing: 'Ohitettua merkkiä ({id}) ei ole enää olemassa.',
-      tokenMissing: 'Toiminnoille valittua merkkiä ({id}) ei ole enää olemassa.',
-      artMissing: 'Paljastuskuvan merkkiä ({id}) ei ole enää olemassa.',
+        'Vaikutusmuoto ({id}) ei ole suljettu, joten vain sen ääriviiva nappaa tokeneita.',
+      ignoreMissing: 'Ohitettua tokenia ({id}) ei ole enää olemassa.',
+      tokenMissing: 'Toiminnoille valittua tokenia ({id}) ei ole enää olemassa.',
+      artMissing: 'Paljastuskuvan tokenia ({id}) ei ole enää olemassa.',
       sceneryMissing: 'Lavastusmerkkiä ({id}) ei ole enää olemassa.',
       chainMissing: 'Ketjutettua ansaa ({id}) ei ole enää olemassa.',
-      delayStops: 'Ansalla on viive, joten merkkejä ei pysäytetä, kun ne laukaisevat sen.',
+      delayStops: 'Ansalla on viive, joten tokeneita ei pysäytetä, kun ne laukaisevat sen.',
     },
     geometry: {
       notAPath: 'Valittuna on {type}. Valitse piirtotyökaluilla piirrettyjä viivoja tai muotoja.',
       otherPage: 'Valittu piirros ({id}) on toisella sivulla.',
       noLines: 'Valitse yksi tai useampi viiva laukaisimeksi.',
       notFilled:
-        'Muodolla {id} ei ole täyttöä. Anna sille täyttöväri, jotta sen sisällä olevat merkit napataan.',
-      notClosed: 'Muoto {id} ei ole suljettu. Sulje se, jotta sen sisällä olevat merkit napataan.',
+        'Muodolla {id} ei ole täyttöä. Anna sille täyttöväri, jotta sen sisällä olevat tokenit napataan.',
+      notClosed: 'Muoto {id} ei ole suljettu. Sulje se, jotta sen sisällä olevat tokenit napataan.',
       noShapes: 'Valitse yksi tai useampi täytetty muoto vaikutusalueeksi.',
     },
     problems: {
       notANumber: '”{value}” ei ole luku.',
       badChoice: '”{value}” ei ole mikään vaihtoehdoista.',
       badVector: '”{value}” ei ole vektori. Käytä muotoa [x y] tai [x,y] ruutuina.',
-      selectTokens: 'Valitse ensin merkit ja napsauta sitten painiketta.',
-      selectTraps: 'Valitse ensin muut ansamerkit ja napsauta sitten painiketta.',
+      selectTokens: 'Valitse ensin tokenit ja napsauta sitten painiketta.',
+      selectTraps: 'Valitse ensin muut ansatokenit ja napsauta sitten painiketta.',
       selectLocks: 'Valitse ensin lukitut ovet tai ikkunat ja napsauta sitten painiketta.',
       whenNeedsTargets:
         'Vain uhreihin kohdistuvat toiminnot voivat riippua tuloksesta. Tämä suoritetaan joka kerta.',
@@ -6918,9 +6927,9 @@ const ItsaTrapMod = (() => {
       loop: '{trap} on jo laukeamassa, joten ketju pysähtyi siihen.',
       tooDeep: 'Ketju kohdassa {trap} on {depth} ansan syvyinen, joten se pysähtyi siihen.',
       marketplaceImage: '{name} käyttää Marketplace-kuvaa, joten sen puolta ei voi vaihtaa.',
-      noSide: 'Merkillä {name} ei ole puolta {side} (puolia on {count}).',
+      noSide: 'Tokenilla {name} ei ole puolta {side} (puolia on {count}).',
       outcomeError: '{trap}: teema ilmoitti virheestä: {error}',
-      sceneryMissing: '{trap}: lavastusmerkkiä {id} ei ole enää olemassa.',
+      sceneryMissing: '{trap}: lavastustokenia {id} ei ole enää olemassa.',
       soundMissing: 'Jukeboxissa ei ole kappaletta nimeltä ”{sound}”.',
       taskRefused:
         'TaskAutomation ei käynnistänyt tehtävää ”{task}” ansalle {trap}. Tarkista, että tehtävä on olemassa ja että Modit saavat käynnistää sen.',
@@ -6947,20 +6956,20 @@ const ItsaTrapMod = (() => {
       trigger:
         'Käyttääksesi viivoja laukaisimena valitse viivat ja valitse sitten ”Valitut viivat”.',
       area: 'Käyttääksesi muotoja alueena valitse täytetyt, suljetut muodot ja valitse sitten ”Valitut muodot”.',
-      tokensTarget: 'Kohteelle ”valitut merkit” valitse merkit ennen painikkeen napsauttamista.',
+      tokensTarget: 'Kohteelle ”valitut tokenit” valitse tokenit ennen painikkeen napsauttamista.',
       scenery:
-        'Valitse lavastusmerkit ja napsauta sitten Piilota, Näytä tai Puoli. Lavastus muuttuu kerran laukeamista kohden.',
+        'Valitse lavastustokenit ja napsauta sitten Piilota, Näytä tai Puoli. Lavastus muuttuu kerran laukeamista kohden.',
     },
     props: {
       name: 'Nimi',
       type: 'Tyyppi',
       message: 'Viesti',
       disabled: 'Pois käytöstä',
-      gmOnly: 'Vain GM',
+      gmOnly: 'Vain pelinjohtaja',
       notes: 'Salaiset muistiinpanot',
       triggerPaths: 'Laukaisualue',
-      stopAt: 'Pysäytä merkit',
-      ignores: 'Ohitetut merkit',
+      stopAt: 'Pysäytä tokenit',
+      ignores: 'Ohitetut tokenit',
       flying: 'Vaikuttaa lentäviin',
       delay: 'Viive',
       effectShape: 'Vaikutusalue',
@@ -6986,12 +6995,12 @@ const ItsaTrapMod = (() => {
       type: 'Ansan tyyppi (ansa tai vaara tai piilossa oleva vihollinen)',
       message: 'Viesti joka näytetään laukeamisen yhteydessä',
       disabled: 'Pois käytöstä?',
-      gmOnly: 'Näytä vain GM:lle?',
-      notes: 'Salaiset muistiinpanot GM:lle',
+      gmOnly: 'Näytä vain pelinjohtajalle?',
+      notes: 'Salaiset muistiinpanot pelinjohtajalle',
       triggerPaths: 'Laukaisualue',
-      stopAt: 'Mihin merkit pysähtyvät',
-      ignores: 'Ohitetut merkit',
-      flying: 'Vaikuttaako lentäviin merkkeihin?',
+      stopAt: 'Mihin tokenit pysähtyvät',
+      ignores: 'Ohitetut tokenit',
+      flying: 'Vaikuttaako lentäviin tokeneihin?',
       delay: 'Viive sekunteina (tyhjä = ei viivettä)',
       effectShape: 'Vaikutusalue',
       effectDistance: 'Räjähdyksen säde',
@@ -7030,14 +7039,14 @@ const ItsaTrapMod = (() => {
     choices: {
       yes: 'Kyllä',
       no: 'Ei',
-      selfRectangle: 'Tämä merkki (suorakulmio)',
-      selfCircle: 'Tämä merkki (ympyrä)',
+      selfRectangle: 'Tämä token (suorakulmio)',
+      selfCircle: 'Tämä token (ympyrä)',
       selectedLines: 'Valitut viivat',
       none: 'Ei mitään',
-      selectedTokens: 'Valitut merkit',
+      selectedTokens: 'Valitut tokenit',
       selectedTraps: 'Valitut ansat',
       selectedLocks: 'Valitut ovet ja ikkunat',
-      self: 'Tämä merkki',
+      self: 'Tämä token',
       burst: 'Räjähdys',
       selectedShapes: 'Valitut muodot',
     },
@@ -7046,23 +7055,23 @@ const ItsaTrapMod = (() => {
       defaultTrapName: 'Ovela ansa',
       none: 'Ei mitään',
       lines: '{count} viiva(a)',
-      selfRectangle: 'Tämä merkki (suorakulmio)',
-      selfCircle: 'Tämä merkki (ympyrä)',
+      selfRectangle: 'Tämä token (suorakulmio)',
+      selfCircle: 'Tämä token (ympyrä)',
       stop: {
         center: 'Keskellä',
         edge: 'Reunalla',
         none: 'Älä pysäytä',
       },
-      tokens: '{count} merkki(ä)',
+      tokens: '{count} token(ia)',
       seconds: '{n} s',
       area: {
-        self: 'Tämä merkki',
+        self: 'Tämä token',
         burst: 'Räjähdys',
       },
       shapes: '{count} muoto(a)',
       traps: '{count} ansa(a)',
       reveal: 'Laukeamisen yhteydessä: {activate} • Havaittaessa: {detect} • Taso: {layer}',
-      artLinked: '{count} kuvamerkki(ä)',
+      artLinked: '{count} kuvatoken(ia)',
       noArt: 'Ansamerkki itse',
       rounds: '{n} kierros(ta)',
       untilRemoved: 'Kunnes poistetaan',
@@ -7070,14 +7079,14 @@ const ItsaTrapMod = (() => {
     },
     layers: {
       map: 'Kartta',
-      objects: 'Merkit',
+      objects: 'Tokenit',
     },
     targets: {
       victims: 'Jokainen uhri',
       once: 'Kerran',
-      trigger: 'Laukaissut merkki',
+      trigger: 'Laukaissut token',
       trap: 'Ansamerkki',
-      tokens: 'Valitut merkit',
+      tokens: 'Valitut tokenit',
     },
     when: {
       always: 'Aina',
@@ -7088,9 +7097,9 @@ const ItsaTrapMod = (() => {
       savePassed: 'Pelastus onnistui',
     },
     scenery: {
-      hide: 'Piilota {count} merkki(ä)',
-      reveal: 'Näytä {count} merkki(ä) tasolla {layer}',
-      side: 'Käännä {count} merkki(ä) puolelle {side}',
+      hide: 'Piilota {count} token(ia)',
+      reveal: 'Näytä {count} token(ia) tasolla {layer}',
+      side: 'Käännä {count} token(ia) puolelle {side}',
       resets: 'perutaan uudelleenvirityksessä',
     },
     buttons: {
@@ -7128,7 +7137,7 @@ const ItsaTrapMod = (() => {
       pending: 'Viivästetyt',
       theme: 'Teema',
       companions: 'Muut Modit',
-      hint: 'Valitse merkki ja napsauta {macro} määrittääksesi ansan.',
+      hint: 'Valitse token ja napsauta {macro} määrittääksesi ansan.',
       noTraps: 'Tällä sivulla ei ole vielä ansoja.',
       checked: 'Tarkistettu {traps} ansa(a): {problems} ongelma(a).',
       noPending: 'Viivästettyjä ansoja ei odota.',
@@ -7165,11 +7174,11 @@ const ItsaTrapMod = (() => {
         none: 'Ei mitään',
       },
       diagnostics: {
-        gm: 'Kuiskaa GM:lle',
+        gm: 'Kuiskaa pelinjohtajalle',
         off: 'Vain lokiin',
       },
       restartDelayed: {
-        ask: 'Kysy GM:ltä',
+        ask: 'Kysy pelinjohtajalta',
         activate: 'Laukaise ne',
         drop: 'Hylkää ne',
       },
@@ -7180,10 +7189,10 @@ const ItsaTrapMod = (() => {
     },
     help: {
       menu: 'Näytä valikko.',
-      trapmaker: 'Avaa TrapMaker valitulle merkille ja tee siitä ansa, jos se ei jo ole.',
+      trapmaker: 'Avaa TrapMaker valitulle tokenille ja tee siitä ansa, jos se ei jo ole.',
       traps: 'Luettele tämän sivun ansat.',
       check:
-        'Tarkista jokainen tämän sivun ansa puuttuvien viivojen, muotojen ja merkkien varalta.',
+        'Tarkista jokainen tämän sivun ansa puuttuvien viivojen, muotojen ja tokenien varalta.',
       activate:
         'Laukaise ansa nyt (--now ohittaa viiveen, --force laukaisee käytöstä poistetun ansan).',
       rearm:
@@ -7194,15 +7203,16 @@ const ItsaTrapMod = (() => {
       settings: 'Näytä asetukset.',
       setSetting: 'Muuta asetusta.',
       lang: 'Vaihda kieli.',
-      journal: 'Luo Help- ja Command Deck -monisteet uudelleen.',
+      journal: 'Luo Help- ja Komentopaneeli-monisteet uudelleen.',
       help: 'Näytä nämä komennot.',
       more: 'Moniste ”{help}” selittää jokaisen ansan asetuksen.',
     },
     deck: {
+      title: 'Komentopaneeli',
       menuTitle: 'Valikko',
       menuDesc: 'Valikko, ansaluettelo, sivun tarkistus, viivästetyt ansat, asetukset ja ohje.',
       selectedTitle: 'Valittu ansa',
-      selectedDesc: 'Valitse ensin ansamerkki.',
+      selectedDesc: 'Valitse ensin ansatoken.',
       toolsTitle: 'Työkalut',
       toolsDesc: 'Luo nämä monisteet uudelleen kielen vaihtamisen jälkeen.',
       footer: 'Makro {macro} avaa TrapMakerin. Täysi opas: ”{help}”.',
@@ -7213,15 +7223,15 @@ const ItsaTrapMod = (() => {
       footer: 'Painikkeet: ”{deck}”',
       overview: {
         heading: 'Yleiskatsaus',
-        body: "It's a Trap! piilottaa ansoja, salaovia ja muita yllätyksiä GM-tasolle. Kun merkki liikkuu ansan laukaisimen läpi, ansa laukeaa: se pysäyttää merkin, näyttää viestin, toistaa ääniä ja tehosteita, muuttaa lavastusta ja antaa jokaisen uhrin ansateemalle hyökkäyksiä, pelastusheittoja ja vahinkoa varten. Merkkien liikkuessa teema antaa hahmojen myös havaita ansoja passiivisesti. Valitse merkki ja napsauta makroa {macro} määrittääksesi ansan.",
+        body: "It's a Trap! piilottaa ansoja, salaovia ja muita yllätyksiä pelinjohtajan tasolle. Kun token liikkuu ansan laukaisimen läpi, ansa laukeaa: se pysäyttää tokenin, näyttää viestin, toistaa ääniä ja tehosteita, muuttaa lavastusta ja antaa jokaisen uhrin ansateemalle hyökkäyksiä, pelastusheittoja ja vahinkoa varten. Tokenien liikkuessa teema antaa hahmojen myös havaita ansoja passiivisesti. Valitse token ja napsauta makroa {macro} määrittääksesi ansan.",
       },
       quickStart: {
         heading: 'Pika-aloitus',
         steps: [
-          'Aseta merkki kartalle ansan kohdalle.',
-          'Valitse se ja napsauta TrapMaker-makroa. Merkki siirtyy GM-tasolle ja saa hämähäkinseittimerkinnän.',
+          'Aseta token kartalle ansan kohdalle.',
+          'Valitse se ja napsauta TrapMaker-makroa. Token siirtyy pelinjohtajan tasolle ja saa hämähäkinseittimerkinnän.',
           'Määritä TrapMakerissa viesti, laukaisualue ja se, mitä laukeamisen yhteydessä tapahtuu.',
-          'Testaa liikuttamalla merkkiä sen yli tai napsauta Laukaise.',
+          'Testaa liikuttamalla tokenia sen yli tai napsauta Laukaise.',
           'Napsauta Viritä uudelleen palauttaaksesi kaiken ja yrittääksesi uudelleen.',
         ],
       },
@@ -7229,37 +7239,37 @@ const ItsaTrapMod = (() => {
         heading: 'TrapMaker',
         points: [
           'TrapMaker on ansan asetuskortti. Jokaisen rivin painike kysyy uutta arvoa.',
-          'Painikkeissa on ansan tunnus, joten kaksi GM:ää voi muokata kahta ansaa yhtä aikaa.',
+          'Painikkeissa on ansan tunnus, joten kaksi pelinjohtajaa voi muokata kahta ansaa yhtä aikaa.',
           'Jokainen muutos tarkistetaan ennen tallennusta. Epäonnistunut muutos jättää vanhat asetukset voimaan ja kertoo syyn.',
-          'Jos GM-muistiinpanot ovat vahingoittuneet, TrapMaker kertoo sen ja tarjoaa viimeisimpien toimineiden asetusten palauttamista.',
-          'Älä muokkaa ansan GM-muistiinpanoja käsin: ne sisältävät sen asetukset.',
+          'Jos pelinjohtajan muistiinpanot ovat vahingoittuneet, TrapMaker kertoo sen ja tarjoaa viimeisimpien toimineiden asetusten palauttamista.',
+          'Älä muokkaa ansan pelinjohtajan muistiinpanoja käsin: ne sisältävät sen asetukset.',
         ],
       },
       triggers: {
         heading: 'Laukaisimet',
         points: [
-          'Tämä merkki (suorakulmio tai ympyrä): ansamerkin oma alue on laukaisin.',
-          'Valitut viivat: valitse yksi tai useampi samalle sivulle piirretty viiva ja valitse sitten Valitut viivat. Merkki, joka ylittää minkä tahansa niistä, laukaisee ansan.',
+          'Tämä token (suorakulmio tai ympyrä): ansatokenin oma alue on laukaisin.',
+          'Valitut viivat: valitse yksi tai useampi samalle sivulle piirretty viiva ja valitse sitten Valitut viivat. Token, joka ylittää minkä tahansa niistä, laukaisee ansan.',
           'Ei mitään: ansa ei koskaan laukea liikkeestä. Käytä tätä salaoville, jotka vain havaitaan.',
-          'Pysäytä merkit: ansan keskelle, laukaisimen reunalle tai ei lainkaan. Viiveellinen ansa ei koskaan pysäytä merkkejä.',
-          'Lentävät merkit (fluffy-wing-merkintä) ohitetaan, ellei Vaikuttaa lentäviin ole päällä.',
+          'Pysäytä tokenit: ansan keskelle, laukaisimen reunalle tai ei lainkaan. Viiveellinen ansa ei koskaan pysäytä tokeneita.',
+          'Lentävät tokenit (fluffy-wing-merkintä) ohitetaan, ellei Vaikuttaa lentäviin ole päällä.',
           'Viive: ansa laukeaa annettujen sekuntien jälkeen. Se on pois päältä odottaessaan, ja odotus säilyy sandboxin uudelleenkäynnistyksen yli.',
         ],
       },
       activation: {
         heading: 'Kun se laukeaa',
         points: [
-          'Vaikutusalue: tämä merkki, annetun säteen räjähdys tai valitut muodot. Muotojen on oltava täytettyjä ja suljettuja, jotta niiden sisällä olevat merkit napataan.',
-          'Ääni, erikoistehosteet, aluevaikutus, KABOOM, paljastukset, lavastus, ketjutetut ansat ja kertakomennot suoritetaan kerran laukeamista kohden, napattiinpa merkkejä kuinka monta tahansa.',
-          'Jokainen napattu merkki annetaan teemalle, joka heittää sen hyökkäykset tai pelastusheitot ja näyttää tuloksen.',
-          'Vain GM: viesti ja tulokset menevät vain GM:lle, ja näkyvät tehosteet ohitetaan.',
-          'Poista jälkeenpäin: ansamerkki poistetaan, kun se on lauennut. Uudelleenviritys tarjoaa sen luomista uudelleen.',
+          'Vaikutusalue: tämä token, annetun säteen räjähdys tai valitut muodot. Muotojen on oltava täytettyjä ja suljettuja, jotta niiden sisällä olevat tokenit napataan.',
+          'Ääni, erikoistehosteet, aluevaikutus, KABOOM, paljastukset, lavastus, ketjutetut ansat ja kertakomennot suoritetaan kerran laukeamista kohden, napattiinpa tokeneita kuinka monta tahansa.',
+          'Jokainen napattu token annetaan teemalle, joka heittää sen hyökkäykset tai pelastusheitot ja näyttää tuloksen.',
+          'Vain pelinjohtaja: viesti ja tulokset menevät vain pelinjohtajalle, ja näkyvät tehosteet ohitetaan.',
+          'Poista jälkeenpäin: ansatoken poistetaan, kun se on lauennut. Uudelleenviritys tarjoaa sen luomista uudelleen.',
         ],
       },
       targets: {
         heading: 'Toiminnot ja kohteet',
         points: [
-          'TokenModilla ja API-komennoilla on kullakin kohde: jokainen uhri, kerran, laukaissut merkki, ansamerkki tai valitut merkit.',
+          'TokenModilla ja API-komennoilla on kullakin kohde: jokainen uhri, kerran, laukaissut token, ansatoken tai valitut tokenit.',
           'Jokaiseen uhriin kohdistuvat komennot voivat odottaa tulosta: aina, vaikutuksen alainen, osuma, ohi, pelastus epäonnistui tai pelastus onnistui.',
           'Erota useat API-komennot merkinnällä ;; ja käytä alla olevia avainsanoja tunnuksille.',
         ],
@@ -7267,28 +7277,28 @@ const ItsaTrapMod = (() => {
       scenery: {
         heading: 'Lavastus',
         points: [
-          'Lavastustoiminnot muuttavat muita merkkejä ansan lauetessa: piilottavat ne, näyttävät ne kartta- tai merkkitasolla tai kääntävät ne toiselle puolelle.',
+          'Lavastustoiminnot muuttavat muita tokeneita ansan lauetessa: piilottavat ne, näyttävät ne kartta- tai tokentasolla tai kääntävät ne toiselle puolelle.',
           'Esimerkiksi köysisilta kääntyy rikkinäiselle puolelleen. Lavastus muuttuu kerran, ei kerran uhria kohden.',
-          'Merkitse toiminto ”perutaan uudelleenvirityksessä”, jotta merkki palautetaan, kun ansa viritetään uudelleen.',
-          'Marketplace-kuvia käyttävät merkit eivät voi vaihtaa puolta. Lataa kuvat ensin kirjastoosi.',
+          'Merkitse toiminto ”perutaan uudelleenvirityksessä”, jotta token palautetaan, kun ansa viritetään uudelleen.',
+          'Marketplace-kuvia käyttävät tokenit eivät voi vaihtaa puolta. Lataa kuvat ensin kirjastoosi.',
         ],
       },
       detection: {
         heading: 'Havaitseminen ja paljastus',
         points: [
-          'Merkkien liikkuessa teema heittää passiivisia etsintöjä ansoille, jotka ne näkevät etsintäetäisyyden sisällä. Seinät estävät näkyvyyden.',
+          'Tokenien liikkuessa teema heittää passiivisia etsintöjä ansoille, jotka ne näkevät etsintäetäisyyden sisällä. Seinät estävät näkyvyyden.',
           'Havaittu ansa saa ympyrän ja pingin, ja sen laukaisuviivat ja muodot näytetään.',
           'Paljastus siirtää ansan (tai sen kuvan) näkyvälle tasolle, kun se laukeaa tai havaitaan.',
-          'Paljastuskuvaa käytettäessä kuva näytetään, ja ansamerkki pysyy piilossa ja viritettynä.',
+          'Paljastuskuvaa käytettäessä kuva näytetään, ja ansatoken pysyy piilossa ja viritettynä.',
           'Nollaa havaitseminen poistaa ympyrän, piilottaa sen, minkä havaitseminen näytti, ja antaa hahmojen havaita ansan uudelleen.',
         ],
       },
       rearm: {
         heading: 'Uudelleenviritys',
         points: [
-          'Uudelleenviritys piilottaa jälleen sen, minkä ansa paljasti lauetessaan, ja siirtää sen takaisin GM-tasolle.',
+          'Uudelleenviritys piilottaa jälleen sen, minkä ansa paljasti lauetessaan, ja siirtää sen takaisin pelinjohtajan tasolle.',
           'Se kytkee takaisin päälle ansan, jonka Mod kytki pois viiveen ajaksi. Itse käytöstä poistamasi ansa pysyy poissa käytöstä.',
-          'Lavastustoiminnot, joihin on merkitty ”perutaan uudelleenvirityksessä”, palauttavat merkkinsä.',
+          'Lavastustoiminnot, joihin on merkitty ”perutaan uudelleenvirityksessä”, palauttavat tokeninsa.',
           'Viritä uudelleen ja nollaa havaitseminen tekee molemmat kerralla.',
         ],
       },
@@ -7303,12 +7313,12 @@ const ItsaTrapMod = (() => {
       companions: {
         heading: 'Muut Modit',
         points: [
-          'TokenMod: muuttaa merkkejä, joihin ansa kohdistuu (merkinnät, palkit, valo).',
-          'TaskAutomation: käynnistää tehtävän kerran laukeamista kohden. Tehtävän on toimittava GM-palveluna. Sille annetaan ansa, laukaisija ja vaikutuksen alaiset merkit.',
-          'Condition Tracker 1.3.0 tai uudempi: lisää tilan jokaiselle vaikutuksen alaiselle merkille.',
+          'TokenMod: muuttaa tokeneita, joihin ansa kohdistuu (merkinnät, palkit, valo).',
+          'TaskAutomation: käynnistää tehtävän kerran laukeamista kohden. Tehtävän on toimittava pelinjohtajan palveluna. Sille annetaan ansa, laukaisija ja vaikutuksen alaiset tokenit.',
+          'Condition Tracker 1.3.0 tai uudempi: lisää tilan jokaiselle vaikutuksen alaiselle tokenille.',
           'Locksmith 1.0.2 tai uudempi: linkittää ansan lukittuun oveen tai ikkunaan. Tiirikointi, joka epäonnistuu vähintään marginaalin verran, laukaisee sen.',
           'ScriptCards: kutsuu skriptiä API-komennot-toiminnolla ja välittää tunnukset avainsanoilla.',
-          'Combat Encounter Director 1.0.4 tai uudempi: paljastaa, piilottaa tai vahvistaa valitut merkit API-komennolla, kuten !ced reveal --ids TARGET_ID.',
+          'Combat Encounter Director 1.0.4 tai uudempi: paljastaa, piilottaa tai vahvistaa valitut tokenit API-komennolla, kuten !ced reveal --ids TARGET_ID.',
           'Spawn Default Token 0.27 tai uudempi: tuo olentoja kohteiden luo API-komennolla, kuten !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect ja KABOOM: näytetään, kun ne on asennettu.',
         ],
@@ -7331,20 +7341,20 @@ const ItsaTrapMod = (() => {
         colDesc: 'Korvataan tällä',
         rows: {
           TRAP_ID: 'Ansamerkin tunnus.',
-          VICTIM_ID: 'Uhrin merkin tunnus.',
+          VICTIM_ID: 'Uhrin tokenin tunnus.',
           VICTIM_CHAR_ID: 'Uhrin hahmon tunnus.',
           VICTIM_CHAR_NAME: 'Uhrin hahmon nimi.',
-          TARGET_ID: 'Kohdemerkin tunnus (uhri, laukaissut merkki, ansa tai valittu merkki).',
-          TRIGGER_ID: 'Ansan laukaisseen merkin tunnus.',
+          TARGET_ID: 'Kohdetokenin tunnus (uhri, laukaissut token, ansa tai valittu token).',
+          TRIGGER_ID: 'Ansan laukaisseen tokenin tunnus.',
           ACTIVATION_ID: 'Tämän laukeamisen tunnus.',
-          AFFECTED_IDS: 'Kaikkien vaikutuksen alaisten merkkien tunnukset pilkuilla erotettuina.',
+          AFFECTED_IDS: 'Kaikkien vaikutuksen alaisten tokenien tunnukset pilkuilla erotettuina.',
           PAGE_ID: 'Ansan sivun tunnus.',
         },
       },
       commands: {
         heading: 'Komennot',
         intro:
-          'Vain GM:t voivat käyttää näitä komentoja. Ansaan voi viitata sen merkin tunnuksella tai nimellä.',
+          'Vain pelinjohtajat voivat käyttää näitä komentoja. Ansaan voi viitata sen tokenin tunnuksella tai nimellä.',
         colCommand: 'Komento',
         colDesc: 'Mitä se tekee',
       },
@@ -7363,11 +7373,11 @@ const ItsaTrapMod = (() => {
           maxChainDepth: 'Enimmäismäärä ansoja, jotka ketju voi laukaista peräkkäin.',
           outcomeTimeout:
             'Montako sekuntia teeman tulosta odotetaan ennen siitä riippuvien toimintojen suorittamista.',
-          diagnostics: 'Kuiskataanko ongelmat GM:lle vai kirjataanko ne vain lokiin.',
+          diagnostics: 'Kuiskataanko ongelmat pelinjohtajalle vai kirjataanko ne vain lokiin.',
           restartDelayed:
             'Mitä tapahtuu viivästetyille ansoille, joiden aika tuli sandboxin ollessa alhaalla.',
           showReadyMessage:
-            'Kuiskaa GM:lle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-sandbox käynnistyy.',
+            'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-sandbox käynnistyy.',
         },
       },
       api: {
@@ -7387,7 +7397,7 @@ const ItsaTrapMod = (() => {
           registerTheme: 'Rekisteröi ansateeman.',
         },
         events: [
-          'activated: lähetetään kerran laukeamista kohden; mukana laukeamisen tunnus, ansa, sivu, lähde, laukaissut merkki ja vaikutuksen alaiset merkit.',
+          'activated: lähetetään kerran laukeamista kohden; mukana laukeamisen tunnus, ansa, sivu, lähde, laukaissut token ja vaikutuksen alaiset tokenit.',
           'outcome: lähetetään jokaiselle kohteelle, kun teema ilmoittaa tuloksen: hit, miss, saveFailed, savePassed, affected, unavailable tai error, vahingon ja sen tyyppien kera.',
           'Myös Modit voivat lähettää komennot !itsatrap activate, rearm ja reset.',
         ],
@@ -7395,7 +7405,7 @@ const ItsaTrapMod = (() => {
       upgrading: {
         heading: 'Päivitys versiosta 3.x',
         points: [
-          'Ansat säilyttävät asetuksensa: ne pysyvät GM-muistiinpanoissa, ja merkinnät cobweb, interdiction, fluffy-wing ja bleeding-eye tarkoittavat samaa kuin ennenkin.',
+          'Ansat säilyttävät asetuksensa: ne pysyvät pelinjohtajan muistiinpanoissa, ja merkinnät cobweb, interdiction, fluffy-wing ja bleeding-eye tarkoittavat samaa kuin ennenkin.',
           'Ääni, tehosteet, TokenMod- ja API-komennot sekä ketjutetut ansat suoritetaan nyt kerran laukeamista kohden, ei kerran uhria kohden. VICTIM_ID:tä käyttäneet API-komennot suoritetaan yhä jokaiselle uhrille.',
           'TrapMaker-makro lähettää nyt komennon !itsatrap trapmaker. Vanhat makrot ja painikkeet toimivat edelleen.',
           'Version 3.x ansateemat toimivat edelleen.',
@@ -7404,8 +7414,8 @@ const ItsaTrapMod = (() => {
       troubleshooting: {
         heading: 'Vianmääritys',
         points: [
-          'ERROR: invalid TrapEffect JSON: GM-muistiinpanoja on muutettu käsin tai toisella Modilla. Avaa TrapMaker ja napsauta Palauta tai määritä ansa uudelleen.',
-          'Mitään ei tapahdu, kun merkki liikkuu: tarkista, että ansa on GM-tasolla, sillä on hämähäkinseittimerkintä eikä se ole poissa käytöstä, ja että Token Collisions, Path Math ja Vector Math on asennettu.',
+          'ERROR: invalid TrapEffect JSON: pelinjohtajan muistiinpanoja on muutettu käsin tai toisella Modilla. Avaa TrapMaker ja napsauta Palauta tai määritä ansa uudelleen.',
+          'Mitään ei tapahdu, kun token liikkuu: tarkista, että ansa on pelinjohtajan tasolla, sillä on hämähäkinseittimerkintä eikä se ole poissa käytöstä, ja että Token Collisions, Path Math ja Vector Math on asennettu.',
           'Valitut viivat tai muodot hylätään: niiden on oltava piirroksia samalla sivulla, ja muotojen on oltava täytettyjä ja suljettuja.',
           'Käytä komentoa !itsatrap check luetellaksesi sivun ongelmat.',
         ],
@@ -7485,7 +7495,7 @@ const ItsaTrapMod = (() => {
         saveDc: 'Pelastuksen DC',
         saveDcDesc: 'Mikä on pelastusheiton DC?',
         hideSave: 'Piilota pelastus',
-        hideSaveDesc: 'Näytetäänkö pelastusheiton tulos vain GM:lle?',
+        hideSaveDesc: 'Näytetäänkö pelastusheiton tulos vain pelinjohtajalle?',
         spotDc: 'Passiivisen havaitsemisen DC',
         spotDcDesc: 'Passiivisen taitoheiton DC ansan havaitsemiseen.',
         passiveSpotDc: 'Passiivisen Spotin DC',
@@ -8145,11 +8155,12 @@ const ItsaTrapMod = (() => {
       settings: 'Afficher les réglages.',
       setSetting: 'Modifier un réglage.',
       lang: 'Changer de langue.',
-      journal: 'Reconstruire les documents d’aide et le Command Deck.',
+      journal: 'Reconstruire les documents d’aide et le Panneau de commandes.',
       help: 'Afficher ces commandes.',
       more: 'Le document « {help} » explique chaque réglage de piège.',
     },
     deck: {
+      title: 'Panneau de commandes',
       menuTitle: 'Menu',
       menuDesc:
         'Menu, liste des pièges, vérification de la page, pièges différés, réglages et aide.',
@@ -8691,7 +8702,7 @@ const ItsaTrapMod = (() => {
       missingDependencies:
         "It's a Trap! braucht diese Mods, die nicht installiert sind: {mods}. Installiere sie aus der Mod-Bibliothek.",
       madeTrap:
-        'Dieser Token ist jetzt eine Falle. Er liegt nun auf der GM-Ebene und hat die Spinnweben-Markierung.',
+        'Dieser Token ist jetzt eine Falle. Er liegt nun auf der SL-Ebene und hat die Spinnweben-Markierung.',
       themeNeeds:
         'Das Fallenthema {theme} braucht diese Mods, die nicht installiert sind: {mods}. Installiere sie aus der Mod-Bibliothek.',
       chooseTheme:
@@ -8714,7 +8725,7 @@ const ItsaTrapMod = (() => {
       journalRebuilt: 'Die Handouts „{help}“ und „{deck}“ wurden neu erstellt.',
     },
     errors: {
-      gmOnly: 'Nur ein GM kann diesen Befehl verwenden.',
+      gmOnly: 'Nur ein SL kann diesen Befehl verwenden.',
       selectToken: 'Wähle zuerst einen Token aus.',
       trapNotFound: 'Auf dieser Seite gibt es keine Falle „{trap}“.',
       nothingToRestore:
@@ -8751,10 +8762,10 @@ const ItsaTrapMod = (() => {
     },
     config: {
       badJson:
-        'Die Einstellungen der Falle in ihren GM-Notizen konnten nicht gelesen werden, nahe: {near}',
-      notObject: 'Die GM-Notizen der Falle enthalten keine Falleneinstellungen.',
+        'Die Einstellungen der Falle in ihren SL-Notizen konnten nicht gelesen werden, nahe: {near}',
+      notObject: 'Die SL-Notizen der Falle enthalten keine Falleneinstellungen.',
       fixFirst:
-        'Korrigiere zuerst die Einstellungen der Falle: Verwende „Einstellungen wiederherstellen“ oder leere die GM-Notizen und richte sie neu ein.',
+        'Korrigiere zuerst die Einstellungen der Falle: Verwende „Einstellungen wiederherstellen“ oder leere die SL-Notizen und richte sie neu ein.',
       themeBroke:
         'Das Thema {theme} hat die Einstellungen unlesbar gemacht, daher wurde die Änderung rückgängig gemacht.',
       badFields: 'Diese Einstellungen haben unbrauchbare Werte: {fields}',
@@ -8762,9 +8773,9 @@ const ItsaTrapMod = (() => {
     },
     checks: {
       configFallback:
-        'Die GM-Notizen können nicht gelesen werden ({detail}). Die letzten funktionierenden Einstellungen werden verwendet.',
+        'Die SL-Notizen können nicht gelesen werden ({detail}). Die letzten funktionierenden Einstellungen werden verwendet.',
       configBroken:
-        'Die GM-Notizen können nicht gelesen werden ({detail}), und es gibt keine früheren Einstellungen.',
+        'Die SL-Notizen können nicht gelesen werden ({detail}), und es gibt keine früheren Einstellungen.',
       badField: 'Die Einstellung „{field}“ hat einen unbrauchbaren Wert.',
       noTriggerLines:
         'Der Auslösebereich ist auf Linien gesetzt, aber es sind keine Linien gewählt.',
@@ -8874,7 +8885,7 @@ const ItsaTrapMod = (() => {
       type: 'Typ',
       message: 'Nachricht',
       disabled: 'Deaktiviert',
-      gmOnly: 'Nur GM',
+      gmOnly: 'Nur SL',
       notes: 'Geheime Notizen',
       triggerPaths: 'Auslösebereich',
       stopAt: 'Token anhalten',
@@ -8904,8 +8915,8 @@ const ItsaTrapMod = (() => {
       type: 'Art der Falle (Falle oder Gefahr oder versteckter Feind)',
       message: 'Nachricht beim Auslösen',
       disabled: 'Deaktiviert?',
-      gmOnly: 'Nur dem GM zeigen?',
-      notes: 'Geheime Notizen für den GM',
+      gmOnly: 'Nur dem SL zeigen?',
+      notes: 'Geheime Notizen für den SL',
       triggerPaths: 'Auslösebereich',
       stopAt: 'Wo Token anhalten',
       ignores: 'Ignorierte Token',
@@ -9083,11 +9094,11 @@ const ItsaTrapMod = (() => {
         none: 'Keine',
       },
       diagnostics: {
-        gm: 'Dem GM flüstern',
+        gm: 'Dem SL flüstern',
         off: 'Nur protokollieren',
       },
       restartDelayed: {
-        ask: 'Den GM fragen',
+        ask: 'Den SL fragen',
         activate: 'Auslösen',
         drop: 'Verwerfen',
       },
@@ -9117,6 +9128,7 @@ const ItsaTrapMod = (() => {
       more: 'Das Handout „{help}“ erklärt jede Falleneinstellung.',
     },
     deck: {
+      title: 'Command Deck',
       menuTitle: 'Menü',
       menuDesc: 'Menü, Fallenliste, Seitenprüfung, verzögerte Fallen, Einstellungen und Hilfe.',
       selectedTitle: 'Ausgewählte Falle',
@@ -9131,13 +9143,13 @@ const ItsaTrapMod = (() => {
       footer: 'Schaltflächen: „{deck}“',
       overview: {
         heading: 'Überblick',
-        body: "It's a Trap! versteckt Fallen, Geheimtüren und andere Überraschungen auf der GM-Ebene. Bewegt sich ein Token durch den Auslöser einer Falle, löst die Falle aus: Sie hält den Token an, zeigt eine Nachricht, spielt Geräusche und Effekte ab, ändert die Kulisse und übergibt jedes Opfer dem Fallenthema für Angriffe, Rettungswürfe und Schaden. Während sich Token bewegen, lässt das Thema Charaktere Fallen auch passiv entdecken. Wähle einen Token aus und klicke auf das Makro {macro}, um eine einzurichten.",
+        body: "It's a Trap! versteckt Fallen, Geheimtüren und andere Überraschungen auf der SL-Ebene. Bewegt sich ein Token durch den Auslöser einer Falle, löst die Falle aus: Sie hält den Token an, zeigt eine Nachricht, spielt Geräusche und Effekte ab, ändert die Kulisse und übergibt jedes Opfer dem Fallenthema für Angriffe, Rettungswürfe und Schaden. Während sich Token bewegen, lässt das Thema Charaktere Fallen auch passiv entdecken. Wähle einen Token aus und klicke auf das Makro {macro}, um eine einzurichten.",
       },
       quickStart: {
         heading: 'Schnellstart',
         steps: [
           'Lege einen Token dort auf die Karte, wo die Falle ist.',
-          'Wähle ihn aus und klicke auf das TrapMaker-Makro. Er wandert auf die GM-Ebene und bekommt die Spinnweben-Markierung.',
+          'Wähle ihn aus und klicke auf das TrapMaker-Makro. Er wandert auf die SL-Ebene und bekommt die Spinnweben-Markierung.',
           'Lege im TrapMaker die Nachricht und den Auslösebereich fest und bestimme, was beim Auslösen passiert.',
           'Bewege einen Token darüber, um sie zu testen, oder klicke auf „Auslösen“.',
           'Klicke auf „Neu scharf machen“, um alles zurückzusetzen und es noch einmal zu versuchen.',
@@ -9147,10 +9159,10 @@ const ItsaTrapMod = (() => {
         heading: 'TrapMaker',
         points: [
           'Der TrapMaker ist die Einstellungskarte der Falle. Die Schaltfläche jeder Zeile fragt nach dem neuen Wert.',
-          'Schaltflächen tragen die Fallen-ID, sodass zwei GMs gleichzeitig zwei Fallen bearbeiten können.',
+          'Schaltflächen tragen die Fallen-ID, sodass zwei SL gleichzeitig zwei Fallen bearbeiten können.',
           'Jede Änderung wird vor dem Speichern geprüft. Eine fehlerhafte Änderung lässt die alten Einstellungen bestehen und nennt den Grund.',
-          'Sind die GM-Notizen beschädigt, meldet der TrapMaker das und bietet an, die letzten funktionierenden Einstellungen wiederherzustellen.',
-          'Bearbeite die GM-Notizen einer Falle nicht von Hand: Sie enthalten ihre Einstellungen.',
+          'Sind die SL-Notizen beschädigt, meldet der TrapMaker das und bietet an, die letzten funktionierenden Einstellungen wiederherzustellen.',
+          'Bearbeite die SL-Notizen einer Falle nicht von Hand: Sie enthalten ihre Einstellungen.',
         ],
       },
       triggers: {
@@ -9170,7 +9182,7 @@ const ItsaTrapMod = (() => {
           'Wirkungsbereich: dieser Token, eine Explosion mit dem angegebenen Radius oder ausgewählte Formen. Formen müssen gefüllt und geschlossen sein, damit Token darin erfasst werden.',
           'Geräusch, Spezialeffekte, Flächeneffekt, KABOOM, Aufdeckungen, Kulisse, verkettete Fallen und einmalige Befehle laufen einmal pro Auslösung, egal wie viele Token erfasst werden.',
           'Jeder erfasste Token wird an das Thema übergeben, das seine Angriffe oder Rettungswürfe würfelt und das Ergebnis zeigt.',
-          'Nur GM: Nachricht und Ergebnisse gehen nur an den GM, und sichtbare Effekte werden übersprungen.',
+          'Nur SL: Nachricht und Ergebnisse gehen nur an den SL, und sichtbare Effekte werden übersprungen.',
           'Danach löschen: Der Fallen-Token wird gelöscht, sobald er ausgelöst hat. „Neu scharf machen“ bietet an, ihn neu zu erstellen.',
         ],
       },
@@ -9204,7 +9216,7 @@ const ItsaTrapMod = (() => {
       rearm: {
         heading: 'Neu scharf machen',
         points: [
-          'Neu scharf machen verbirgt wieder, was die Falle beim Auslösen aufgedeckt hat, und verschiebt sie zurück auf die GM-Ebene.',
+          'Neu scharf machen verbirgt wieder, was die Falle beim Auslösen aufgedeckt hat, und verschiebt sie zurück auf die SL-Ebene.',
           'Dabei wird auch eine Falle wieder eingeschaltet, die der Mod für ihre Verzögerung abgeschaltet hat. Eine von dir deaktivierte Falle bleibt deaktiviert.',
           'Kulissen-Aktionen mit „beim erneuten Scharfmachen rückgängig“ setzen ihre Token zurück.',
           '„Neu scharf machen und Entdeckung zurücksetzen“ erledigt beides auf einmal.',
@@ -9222,7 +9234,7 @@ const ItsaTrapMod = (() => {
         heading: 'Andere Mods',
         points: [
           'TokenMod: ändert die Token, auf die die Falle zielt (Markierungen, Balken, Licht).',
-          'TaskAutomation: startet eine Aufgabe einmal pro Auslösung. Die Aufgabe muss als GM-Dienst laufen. Falle, Auslöser und betroffene Token werden übergeben.',
+          'TaskAutomation: startet eine Aufgabe einmal pro Auslösung. Die Aufgabe muss als SL-Dienst laufen. Falle, Auslöser und betroffene Token werden übergeben.',
           'Condition Tracker 1.3.0 oder neuer: fügt jedem betroffenen Token einen Zustand hinzu.',
           'Locksmith 1.0.2 oder neuer: verknüpft eine Falle mit einer verschlossenen Tür oder einem Fenster. Misslingt ein Knackversuch um mindestens den eingestellten Wert, löst die Falle aus.',
           'ScriptCards: ruft ein Skript über die Aktion API-Befehle auf und übergibt IDs mit den Schlüsselwörtern.',
@@ -9263,7 +9275,7 @@ const ItsaTrapMod = (() => {
       commands: {
         heading: 'Befehle',
         intro:
-          'Nur GMs können diese Befehle verwenden. Eine Falle kann über ihre Token-ID oder ihren Namen angegeben werden.',
+          'Nur SL können diese Befehle verwenden. Eine Falle kann über ihre Token-ID oder ihren Namen angegeben werden.',
         colCommand: 'Befehl',
         colDesc: 'Funktion',
       },
@@ -9283,11 +9295,11 @@ const ItsaTrapMod = (() => {
           maxChainDepth: 'Höchstzahl an Fallen, die eine Kette nacheinander auslösen kann.',
           outcomeTimeout:
             'Sekunden, die auf das Ergebnis eines Themas gewartet wird, bevor davon abhängige Aktionen laufen.',
-          diagnostics: 'Ob Probleme dem GM geflüstert oder nur protokolliert werden.',
+          diagnostics: 'Ob Probleme dem SL geflüstert oder nur protokolliert werden.',
           restartDelayed:
             'Was mit verzögerten Fallen geschieht, die fällig wurden, während die Sandbox nicht lief.',
           showReadyMessage:
-            'Flüstert dem GM bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
+            'Flüstert dem SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
         },
       },
       api: {
@@ -9315,7 +9327,7 @@ const ItsaTrapMod = (() => {
       upgrading: {
         heading: 'Umstieg von 3.x',
         points: [
-          'Fallen behalten ihre Einstellungen: Sie bleiben in den GM-Notizen, und die Markierungen cobweb, interdiction, fluffy-wing und bleeding-eye bedeuten dasselbe wie zuvor.',
+          'Fallen behalten ihre Einstellungen: Sie bleiben in den SL-Notizen, und die Markierungen cobweb, interdiction, fluffy-wing und bleeding-eye bedeuten dasselbe wie zuvor.',
           'Geräusche, Effekte, TokenMod- und API-Befehle und verkettete Fallen laufen jetzt einmal pro Auslösung, nicht einmal pro Opfer. API-Befehle mit VICTIM_ID laufen weiterhin für jedes Opfer.',
           'Das TrapMaker-Makro sendet jetzt !itsatrap trapmaker. Alte Makros und Schaltflächen funktionieren weiter.',
           'Fallenthemen für 3.x funktionieren weiter.',
@@ -9324,8 +9336,8 @@ const ItsaTrapMod = (() => {
       troubleshooting: {
         heading: 'Fehlerbehebung',
         points: [
-          'ERROR: invalid TrapEffect JSON: Die GM-Notizen wurden von Hand oder von einem anderen Mod geändert. Öffne den TrapMaker und klicke auf „Einstellungen wiederherstellen“, oder richte die Falle neu ein.',
-          'Nichts passiert, wenn sich ein Token bewegt: Prüfe, ob die Falle auf der GM-Ebene liegt, die Spinnweben-Markierung hat und nicht deaktiviert ist, und ob Token Collisions, Path Math und Vector Math installiert sind.',
+          'ERROR: invalid TrapEffect JSON: Die SL-Notizen wurden von Hand oder von einem anderen Mod geändert. Öffne den TrapMaker und klicke auf „Einstellungen wiederherstellen“, oder richte die Falle neu ein.',
+          'Nichts passiert, wenn sich ein Token bewegt: Prüfe, ob die Falle auf der SL-Ebene liegt, die Spinnweben-Markierung hat und nicht deaktiviert ist, und ob Token Collisions, Path Math und Vector Math installiert sind.',
           'Ausgewählte Linien oder Formen werden abgelehnt: Sie müssen Zeichnungen auf derselben Seite sein, und Formen müssen gefüllt und geschlossen sein.',
           'Verwende !itsatrap check, um Probleme auf der Seite aufzulisten.',
         ],
@@ -9406,7 +9418,7 @@ const ItsaTrapMod = (() => {
         saveDc: 'Rettungswurf-SG',
         saveDcDesc: 'Wie hoch ist der SG des Rettungswurfs?',
         hideSave: 'Rettungswurf verbergen',
-        hideSaveDesc: 'Das Ergebnis des Rettungswurfs nur dem GM zeigen?',
+        hideSaveDesc: 'Das Ergebnis des Rettungswurfs nur dem SL zeigen?',
         spotDc: 'SG passive Wahrnehmung',
         spotDcDesc: 'Der SG der passiven Probe zum Entdecken der Falle.',
         passiveSpotDc: 'SG passives Entdecken',
@@ -9648,13 +9660,13 @@ const ItsaTrapMod = (() => {
     messages: {
       trapNotes: 'Σημειώσεις παγίδας:',
       readyHint:
-        'Επίλεξε ένα token και πάτησε τη μακροεντολή {macro} (ή γράψε !itsatrap trapmaker) για να το κάνεις παγίδα. Γράψε !itsatrap για το μενού.',
+        'Επίλεξε ένα πιόνι και πάτησε τη μακροεντολή {macro} (ή γράψε !itsatrap trapmaker) για να το κάνεις παγίδα. Γράψε !itsatrap για το μενού.',
       upgraded:
         'Ενημερώθηκε στην έκδοση {version}. Οι παγίδες σου κρατούν τις ρυθμίσεις τους. Νέα: επανόπλιση, επαναφορά εντοπισμού, ενέργειες σκηνικού, στόχοι για το TokenMod και τις εντολές API, έλεγχοι για γραμμές εναύσματος και σχήματα, και ενσωματωμένα θέματα παγίδων (διάλεξε το δικό σου στις Ρυθμίσεις).',
       missingDependencies:
         "Το It's a Trap! χρειάζεται αυτά τα Mods, που δεν είναι εγκατεστημένα: {mods}. Εγκατάστησέ τα από τη βιβλιοθήκη Mod.",
       madeTrap:
-        'Αυτό το token είναι πλέον παγίδα. Μετακινήθηκε στο επίπεδο GM και έχει τον δείκτη ιστού αράχνης.',
+        'Αυτό το πιόνι είναι πλέον παγίδα. Μετακινήθηκε στο επίπεδο GM και έχει τον δείκτη ιστού αράχνης.',
       themeNeeds:
         'Το θέμα παγίδων {theme} χρειάζεται αυτά τα Mods, που δεν είναι εγκατεστημένα: {mods}. Εγκατάστησέ τα από τη βιβλιοθήκη Mod.',
       chooseTheme:
@@ -9662,7 +9674,7 @@ const ItsaTrapMod = (() => {
       notSaved: 'Δεν αποθηκεύτηκε.',
       savedWithWarnings: 'Αποθηκεύτηκε, αλλά έλεγξε αυτό:',
       rearmed:
-        'Η παγίδα {trap} οπλίστηκε ξανά. Επανήλθαν {moved} αποκαλυμμένα αντικείμενα και {scenery} tokens σκηνικού.',
+        'Η παγίδα {trap} οπλίστηκε ξανά. Επανήλθαν {moved} αποκαλυμμένα αντικείμενα και {scenery} πιόνια σκηνικού.',
       rearmEnabled:
         'Η παγίδα είχε απενεργοποιηθεί όσο περίμενε την καθυστέρησή της. Ενεργοποιήθηκε ξανά.',
       detectionReset: 'Η παγίδα {trap} μπορεί να εντοπιστεί ξανά.',
@@ -9671,26 +9683,26 @@ const ItsaTrapMod = (() => {
       trapDeleted:
         'Αυτή η παγίδα διαγράφηκε αφού ενεργοποιήθηκε. Δημιούργησέ την ξανά από το αντίγραφο που κρατήθηκε κατά τη διαγραφή.',
       recreated:
-        'Η παγίδα {trap} δημιουργήθηκε ξανά. Οι αλυσιδωτές παγίδες και οι συνδέσεις που ανέφεραν το παλιό token πρέπει να οριστούν ξανά.',
+        'Η παγίδα {trap} δημιουργήθηκε ξανά. Οι αλυσιδωτές παγίδες και οι συνδέσεις που ανέφεραν το παλιό πιόνι πρέπει να οριστούν ξανά.',
       settingChanged: 'Η ρύθμιση {setting} είναι τώρα {value}.',
       settingsReset: 'Οι ρυθμίσεις επανήλθαν στις προεπιλογές.',
-      journalRebuilt: 'Τα έγγραφα «{help}» και «{deck}» δημιουργήθηκαν ξανά.',
+      journalRebuilt: 'Τα φυλλάδια «{help}» και «{deck}» δημιουργήθηκαν ξανά.',
     },
     errors: {
       gmOnly: 'Μόνο ένας GM μπορεί να χρησιμοποιήσει αυτή την εντολή.',
-      selectToken: 'Επίλεξε πρώτα ένα token.',
+      selectToken: 'Επίλεξε πρώτα ένα πιόνι.',
       trapNotFound: 'Δεν υπάρχει παγίδα «{trap}» σε αυτή τη σελίδα.',
       nothingToRestore: 'Δεν υπάρχουν προηγούμενες ρυθμίσεις για ανάκτηση.',
       noPending: 'Αυτή η παγίδα με καθυστέρηση έχει ήδη ενεργοποιηθεί ή απορριφθεί.',
       badSetting: 'Το «{value}» δεν είναι έγκυρη τιμή για τη ρύθμιση {setting}.',
       unknownCommand: 'Άγνωστη εντολή «{command}».',
       tryHelp: 'Γράψε !itsatrap help για τις εντολές.',
-      noTokensSelected: 'Δεν έχουν επιλεγεί tokens.',
+      noTokensSelected: 'Δεν έχουν επιλεγεί πιόνια.',
       recreate: {
         noCopy:
           'Δεν κρατήθηκε αντίγραφο αυτής της παγίδας. Μόνο παγίδες που διαγράφηκαν μετά την ενεργοποίησή τους μπορούν να δημιουργηθούν ξανά.',
         createFailed:
-          'Το Roll20 δεν δημιούργησε ξανά το token. Η εικόνα του ίσως είναι από το Marketplace.',
+          'Το Roll20 δεν δημιούργησε ξανά το πιόνι. Η εικόνα του ίσως είναι από το Marketplace.',
       },
     },
     activation: {
@@ -9735,15 +9747,15 @@ const ItsaTrapMod = (() => {
       areaMissing: 'Ένα σχήμα πλήγματος ({id}) δεν υπάρχει πια.',
       areaOtherPage: 'Ένα σχήμα πλήγματος ({id}) βρίσκεται σε άλλη σελίδα.',
       areaNotFilled:
-        'Ένα σχήμα πλήγματος ({id}) δεν έχει γέμισμα, οπότε μόνο το περίγραμμά του πιάνει tokens.',
+        'Ένα σχήμα πλήγματος ({id}) δεν έχει γέμισμα, οπότε μόνο το περίγραμμά του πιάνει πιόνια.',
       areaNotClosed:
-        'Ένα σχήμα πλήγματος ({id}) δεν είναι κλειστό, οπότε μόνο το περίγραμμά του πιάνει tokens.',
-      ignoreMissing: 'Ένα token που αγνοείται ({id}) δεν υπάρχει πια.',
-      tokenMissing: 'Ένα token που επιλέχθηκε για ενέργειες ({id}) δεν υπάρχει πια.',
-      artMissing: 'Ένα token εικόνας αποκάλυψης ({id}) δεν υπάρχει πια.',
-      sceneryMissing: 'Ένα token σκηνικού ({id}) δεν υπάρχει πια.',
+        'Ένα σχήμα πλήγματος ({id}) δεν είναι κλειστό, οπότε μόνο το περίγραμμά του πιάνει πιόνια.',
+      ignoreMissing: 'Ένα πιόνι που αγνοείται ({id}) δεν υπάρχει πια.',
+      tokenMissing: 'Ένα πιόνι που επιλέχθηκε για ενέργειες ({id}) δεν υπάρχει πια.',
+      artMissing: 'Ένα πιόνι εικόνας αποκάλυψης ({id}) δεν υπάρχει πια.',
+      sceneryMissing: 'Ένα πιόνι σκηνικού ({id}) δεν υπάρχει πια.',
       chainMissing: 'Μια αλυσιδωτή παγίδα ({id}) δεν υπάρχει πια.',
-      delayStops: 'Η παγίδα έχει καθυστέρηση, οπότε τα tokens δεν σταματούν όταν την πυροδοτούν.',
+      delayStops: 'Η παγίδα έχει καθυστέρηση, οπότε τα πιόνια δεν σταματούν όταν την πυροδοτούν.',
     },
     geometry: {
       notAPath:
@@ -9751,16 +9763,16 @@ const ItsaTrapMod = (() => {
       otherPage: 'Ένα επιλεγμένο σχέδιο ({id}) βρίσκεται σε άλλη σελίδα.',
       noLines: 'Επίλεξε μία ή περισσότερες γραμμές ως έναυσμα.',
       notFilled:
-        'Το σχήμα {id} δεν έχει γέμισμα. Δώσε του χρώμα γεμίσματος ώστε να πιάνει τα tokens μέσα του.',
-      notClosed: 'Το σχήμα {id} δεν είναι κλειστό. Κλείσ’ το ώστε να πιάνει τα tokens μέσα του.',
+        'Το σχήμα {id} δεν έχει γέμισμα. Δώσε του χρώμα γεμίσματος ώστε να πιάνει τα πιόνια μέσα του.',
+      notClosed: 'Το σχήμα {id} δεν είναι κλειστό. Κλείσ’ το ώστε να πιάνει τα πιόνια μέσα του.',
       noShapes: 'Επίλεξε ένα ή περισσότερα γεμάτα σχήματα ως περιοχή πλήγματος.',
     },
     problems: {
       notANumber: 'Το «{value}» δεν είναι αριθμός.',
       badChoice: 'Το «{value}» δεν είναι μία από τις επιλογές.',
       badVector: 'Το «{value}» δεν είναι διάνυσμα. Χρησιμοποίησε [x y] ή [x,y] σε τετράγωνα.',
-      selectTokens: 'Επίλεξε πρώτα τα tokens και μετά πάτησε το κουμπί.',
-      selectTraps: 'Επίλεξε πρώτα τα tokens των άλλων παγίδων και μετά πάτησε το κουμπί.',
+      selectTokens: 'Επίλεξε πρώτα τα πιόνια και μετά πάτησε το κουμπί.',
+      selectTraps: 'Επίλεξε πρώτα τα πιόνια των άλλων παγίδων και μετά πάτησε το κουμπί.',
       selectLocks: 'Επίλεξε πρώτα τις κλειδωμένες πόρτες ή τα παράθυρα και μετά πάτησε το κουμπί.',
       whenNeedsTargets:
         'Μόνο οι ενέργειες στα θύματα μπορούν να εξαρτώνται από το αποτέλεσμα. Αυτή εκτελείται κάθε φορά.',
@@ -9793,7 +9805,7 @@ const ItsaTrapMod = (() => {
         'Το {name} χρησιμοποιεί εικόνα του Marketplace, οπότε η πλευρά του δεν αλλάζει.',
       noSide: 'Το {name} δεν έχει πλευρά {side} (έχει {count}).',
       outcomeError: '{trap}: το θέμα ανέφερε σφάλμα: {error}',
-      sceneryMissing: '{trap}: το token σκηνικού {id} δεν υπάρχει πια.',
+      sceneryMissing: '{trap}: το πιόνι σκηνικού {id} δεν υπάρχει πια.',
       soundMissing: 'Δεν υπάρχει κομμάτι στο jukebox με όνομα «{sound}».',
       taskRefused:
         'Το TaskAutomation δεν ξεκίνησε την εργασία «{task}» για την παγίδα {trap}. Έλεγξε ότι η εργασία υπάρχει και ότι επιτρέπεται να την ξεκινούν Mods.',
@@ -9820,9 +9832,9 @@ const ItsaTrapMod = (() => {
       trigger:
         'Για να χρησιμοποιήσεις γραμμές ως έναυσμα, επίλεξε τις γραμμές και μετά «Επιλεγμένες γραμμές».',
       area: 'Για να χρησιμοποιήσεις σχήματα ως περιοχή, επίλεξε γεμάτα, κλειστά σχήματα και μετά «Επιλεγμένα σχήματα».',
-      tokensTarget: 'Για τον στόχο «Επιλεγμένα tokens», επίλεξε τα tokens πριν πατήσεις το κουμπί.',
+      tokensTarget: 'Για τον στόχο «Επιλεγμένα πιόνια», επίλεξε τα πιόνια πριν πατήσεις το κουμπί.',
       scenery:
-        'Επίλεξε τα tokens σκηνικού και πάτησε Απόκρυψη, Εμφάνιση ή Πλευρά. Το σκηνικό αλλάζει μία φορά ανά ενεργοποίηση.',
+        'Επίλεξε τα πιόνια σκηνικού και πάτησε Απόκρυψη, Εμφάνιση ή Πλευρά. Το σκηνικό αλλάζει μία φορά ανά ενεργοποίηση.',
     },
     props: {
       name: 'Όνομα',
@@ -9832,8 +9844,8 @@ const ItsaTrapMod = (() => {
       gmOnly: 'Μόνο GM',
       notes: 'Μυστικές σημειώσεις',
       triggerPaths: 'Περιοχή εναύσματος',
-      stopAt: 'Σταμάτημα tokens',
-      ignores: 'Tokens που αγνοούνται',
+      stopAt: 'Σταμάτημα πιονιών',
+      ignores: 'Πιόνια που αγνοούνται',
       flying: 'Επηρεάζει ιπτάμενα',
       delay: 'Καθυστέρηση',
       effectShape: 'Περιοχή πλήγματος',
@@ -9862,9 +9874,9 @@ const ItsaTrapMod = (() => {
       gmOnly: 'Εμφάνιση μόνο στον GM;',
       notes: 'Μυστικές σημειώσεις για τον GM',
       triggerPaths: 'Περιοχή εναύσματος',
-      stopAt: 'Πού σταματούν τα tokens',
-      ignores: 'Tokens που αγνοούνται',
-      flying: 'Επηρεάζει ιπτάμενα tokens;',
+      stopAt: 'Πού σταματούν τα πιόνια',
+      ignores: 'Πιόνια που αγνοούνται',
+      flying: 'Επηρεάζει ιπτάμενα πιόνια;',
       delay: 'Καθυστέρηση σε δευτερόλεπτα (κενό για καμία)',
       effectShape: 'Περιοχή πλήγματος',
       effectDistance: 'Ακτίνα έκρηξης',
@@ -9903,14 +9915,14 @@ const ItsaTrapMod = (() => {
     choices: {
       yes: 'Ναι',
       no: 'Όχι',
-      selfRectangle: 'Αυτό το token (ορθογώνιο)',
-      selfCircle: 'Αυτό το token (κύκλος)',
+      selfRectangle: 'Αυτό το πιόνι (ορθογώνιο)',
+      selfCircle: 'Αυτό το πιόνι (κύκλος)',
       selectedLines: 'Επιλεγμένες γραμμές',
       none: 'Κανένα',
-      selectedTokens: 'Επιλεγμένα tokens',
+      selectedTokens: 'Επιλεγμένα πιόνια',
       selectedTraps: 'Επιλεγμένες παγίδες',
       selectedLocks: 'Επιλεγμένες πόρτες και παράθυρα',
-      self: 'Αυτό το token',
+      self: 'Αυτό το πιόνι',
       burst: 'Έκρηξη',
       selectedShapes: 'Επιλεγμένα σχήματα',
     },
@@ -9919,38 +9931,38 @@ const ItsaTrapMod = (() => {
       defaultTrapName: 'Μια πονηρή παγίδα',
       none: 'Κανένα',
       lines: '{count} γραμμή(-ές)',
-      selfRectangle: 'Αυτό το token (ορθογώνιο)',
-      selfCircle: 'Αυτό το token (κύκλος)',
+      selfRectangle: 'Αυτό το πιόνι (ορθογώνιο)',
+      selfCircle: 'Αυτό το πιόνι (κύκλος)',
       stop: {
         center: 'Στο κέντρο',
         edge: 'Στην άκρη',
         none: 'Χωρίς σταμάτημα',
       },
-      tokens: '{count} token(s)',
+      tokens: '{count} πιόνι(α)',
       seconds: '{n} δευτ.',
       area: {
-        self: 'Αυτό το token',
+        self: 'Αυτό το πιόνι',
         burst: 'Έκρηξη',
       },
       shapes: '{count} σχήμα(-τα)',
       traps: '{count} παγίδα(-ες)',
       reveal: 'Κατά την ενεργοποίηση: {activate} • Κατά τον εντοπισμό: {detect} • Επίπεδο: {layer}',
-      artLinked: '{count} token(s) εικόνας',
-      noArt: 'Το ίδιο το token της παγίδας',
+      artLinked: '{count} πιόνι(α) εικόνας',
+      noArt: 'Το ίδιο το πιόνι της παγίδας',
       rounds: '{n} γύρος(-οι)',
       untilRemoved: 'Μέχρι να αφαιρεθεί',
       lock: 'αποτυγχάνει κατά {margin}+',
     },
     layers: {
       map: 'Χάρτης',
-      objects: 'Tokens',
+      objects: 'Πιόνια',
     },
     targets: {
       victims: 'Κάθε θύμα',
       once: 'Μία φορά',
-      trigger: 'Το token που την πυροδότησε',
-      trap: 'Το token της παγίδας',
-      tokens: 'Επιλεγμένα tokens',
+      trigger: 'Το πιόνι που την πυροδότησε',
+      trap: 'Το πιόνι της παγίδας',
+      tokens: 'Επιλεγμένα πιόνια',
     },
     when: {
       always: 'Πάντα',
@@ -9961,9 +9973,9 @@ const ItsaTrapMod = (() => {
       savePassed: 'Επιτυχής σωτηρία',
     },
     scenery: {
-      hide: 'Απόκρυψη {count} token(s)',
-      reveal: 'Εμφάνιση {count} token(s) στο επίπεδο {layer}',
-      side: 'Γύρισμα {count} token(s) στην πλευρά {side}',
+      hide: 'Απόκρυψη {count} πιόνι(α)',
+      reveal: 'Εμφάνιση {count} πιόνι(α) στο επίπεδο {layer}',
+      side: 'Γύρισμα {count} πιόνι(α) στην πλευρά {side}',
       resets: 'αναιρείται στην επανόπλιση',
     },
     buttons: {
@@ -9990,7 +10002,7 @@ const ItsaTrapMod = (() => {
       resetSettings: 'Επαναφορά ρυθμίσεων',
       recreate: 'Δημιουργία ξανά',
       rearmAll: 'Επανόπλιση και επαναφορά εντοπισμού',
-      rebuild: 'Αναδημιουργία εγγράφων',
+      rebuild: 'Αναδημιουργία φυλλαδίων',
       hideReady: 'Απόκρυψη στη φόρτωση',
     },
     menu: {
@@ -10001,7 +10013,7 @@ const ItsaTrapMod = (() => {
       pending: 'Με καθυστέρηση',
       theme: 'Θέμα',
       companions: 'Άλλα Mods',
-      hint: 'Επίλεξε ένα token και πάτησε {macro} για να στήσεις μια παγίδα.',
+      hint: 'Επίλεξε ένα πιόνι και πάτησε {macro} για να στήσεις μια παγίδα.',
       noTraps: 'Δεν υπάρχουν ακόμα παγίδες σε αυτή τη σελίδα.',
       checked: 'Παγίδες που ελέγχθηκαν: {traps}. Προβλήματα: {problems}.',
       noPending: 'Δεν περιμένουν παγίδες με καθυστέρηση.',
@@ -10053,9 +10065,9 @@ const ItsaTrapMod = (() => {
     },
     help: {
       menu: 'Εμφάνιση του μενού.',
-      trapmaker: 'Άνοιγμα του TrapMaker στο επιλεγμένο token, κάνοντάς το παγίδα αν δεν είναι ήδη.',
+      trapmaker: 'Άνοιγμα του TrapMaker στο επιλεγμένο πιόνι, κάνοντάς το παγίδα αν δεν είναι ήδη.',
       traps: 'Λίστα των παγίδων αυτής της σελίδας.',
-      check: 'Έλεγχος κάθε παγίδας της σελίδας για γραμμές, σχήματα και tokens που λείπουν.',
+      check: 'Έλεγχος κάθε παγίδας της σελίδας για γραμμές, σχήματα και πιόνια που λείπουν.',
       activate:
         'Ενεργοποίηση μιας παγίδας τώρα (--now παραλείπει την καθυστέρηση, --force ενεργοποιεί απενεργοποιημένη παγίδα).',
       rearm:
@@ -10066,18 +10078,19 @@ const ItsaTrapMod = (() => {
       settings: 'Εμφάνιση των ρυθμίσεων.',
       setSetting: 'Αλλαγή μιας ρύθμισης.',
       lang: 'Αλλαγή της γλώσσας.',
-      journal: 'Αναδημιουργία των εγγράφων Βοήθειας και Command Deck.',
+      journal: 'Αναδημιουργία των φυλλαδίων Βοήθειας και Πίνακα εντολών.',
       help: 'Εμφάνιση αυτών των εντολών.',
-      more: 'Το έγγραφο «{help}» εξηγεί κάθε ρύθμιση παγίδας.',
+      more: 'Το φυλλάδιο «{help}» εξηγεί κάθε ρύθμιση παγίδας.',
     },
     deck: {
+      title: 'Πίνακας εντολών',
       menuTitle: 'Μενού',
       menuDesc:
         'Μενού, λίστα παγίδων, έλεγχος σελίδας, παγίδες με καθυστέρηση, ρυθμίσεις και βοήθεια.',
       selectedTitle: 'Επιλεγμένη παγίδα',
-      selectedDesc: 'Επίλεξε πρώτα ένα token παγίδας.',
+      selectedDesc: 'Επίλεξε πρώτα ένα πιόνι παγίδας.',
       toolsTitle: 'Εργαλεία',
-      toolsDesc: 'Αναδημιούργησε αυτά τα έγγραφα μετά την αλλαγή γλώσσας.',
+      toolsDesc: 'Αναδημιούργησε αυτά τα φυλλάδια μετά την αλλαγή γλώσσας.',
       footer: 'Η μακροεντολή {macro} ανοίγει το TrapMaker. Πλήρης οδηγός: «{help}».',
     },
     handout: {
@@ -10086,15 +10099,15 @@ const ItsaTrapMod = (() => {
       footer: 'Κουμπιά: «{deck}»',
       overview: {
         heading: 'Επισκόπηση',
-        body: "Το It's a Trap! κρύβει παγίδες, μυστικές πόρτες και άλλες εκπλήξεις στο επίπεδο GM. Όταν ένα token περνά από το έναυσμα μιας παγίδας, η παγίδα ενεργοποιείται: σταματά το token, εμφανίζει μήνυμα, παίζει ήχους και εφέ, αλλάζει το σκηνικό και παραδίδει κάθε θύμα στο θέμα παγίδων για επιθέσεις, ρίψεις σωτηρίας και ζημιά. Καθώς κινούνται τα tokens, το θέμα επιτρέπει επίσης στους χαρακτήρες να εντοπίζουν παγίδες παθητικά. Για να στήσεις μία, επίλεξε ένα token και πάτησε τη μακροεντολή {macro}.",
+        body: "Το It's a Trap! κρύβει παγίδες, μυστικές πόρτες και άλλες εκπλήξεις στο επίπεδο GM. Όταν ένα πιόνι περνά από το έναυσμα μιας παγίδας, η παγίδα ενεργοποιείται: σταματά το πιόνι, εμφανίζει μήνυμα, παίζει ήχους και εφέ, αλλάζει το σκηνικό και παραδίδει κάθε θύμα στο θέμα παγίδων για επιθέσεις, ρίψεις σωτηρίας και ζημιά. Καθώς κινούνται τα πιόνια, το θέμα επιτρέπει επίσης στους χαρακτήρες να εντοπίζουν παγίδες παθητικά. Για να στήσεις μία, επίλεξε ένα πιόνι και πάτησε τη μακροεντολή {macro}.",
       },
       quickStart: {
         heading: 'Γρήγορη έναρξη',
         steps: [
-          'Βάλε ένα token στον χάρτη εκεί όπου είναι η παγίδα.',
+          'Βάλε ένα πιόνι στον χάρτη εκεί όπου είναι η παγίδα.',
           'Επίλεξέ το και πάτησε τη μακροεντολή TrapMaker. Μετακινείται στο επίπεδο GM και παίρνει τον δείκτη ιστού αράχνης.',
           'Στο TrapMaker όρισε το μήνυμα, την περιοχή εναύσματος και τι συμβαίνει όταν ενεργοποιείται.',
-          'Μετακίνησε ένα token από πάνω της για να τη δοκιμάσεις, ή πάτησε Ενεργοποίηση.',
+          'Μετακίνησε ένα πιόνι από πάνω της για να τη δοκιμάσεις, ή πάτησε Ενεργοποίηση.',
           'Πάτησε Επανόπλιση για να επαναφέρεις τα πάντα και να δοκιμάσεις ξανά.',
         ],
       },
@@ -10111,28 +10124,28 @@ const ItsaTrapMod = (() => {
       triggers: {
         heading: 'Εναύσματα',
         points: [
-          'Αυτό το token (ορθογώνιο ή κύκλος): η περιοχή του ίδιου του token της παγίδας είναι το έναυσμα.',
-          'Επιλεγμένες γραμμές: επίλεξε μία ή περισσότερες γραμμές σχεδιασμένες στην ίδια σελίδα και μετά «Επιλεγμένες γραμμές». Ένα token που διασχίζει οποιαδήποτε από αυτές ενεργοποιεί την παγίδα.',
+          'Αυτό το πιόνι (ορθογώνιο ή κύκλος): η περιοχή του ίδιου του πιονιού της παγίδας είναι το έναυσμα.',
+          'Επιλεγμένες γραμμές: επίλεξε μία ή περισσότερες γραμμές σχεδιασμένες στην ίδια σελίδα και μετά «Επιλεγμένες γραμμές». Ένα πιόνι που διασχίζει οποιαδήποτε από αυτές ενεργοποιεί την παγίδα.',
           'Κανένα: η παγίδα δεν ενεργοποιείται ποτέ με κίνηση. Χρησιμοποίησέ το για μυστικές πόρτες που απλώς εντοπίζονται.',
-          'Σταμάτημα tokens: στο κέντρο της παγίδας, στην άκρη του εναύσματος ή καθόλου. Μια παγίδα με καθυστέρηση δεν σταματά ποτέ tokens.',
-          'Τα ιπτάμενα tokens (ο δείκτης fluffy-wing) αγνοούνται, εκτός αν είναι ενεργό το «Επηρεάζει ιπτάμενα».',
+          'Σταμάτημα πιονιών: στο κέντρο της παγίδας, στην άκρη του εναύσματος ή καθόλου. Μια παγίδα με καθυστέρηση δεν σταματά ποτέ πιόνια.',
+          'Τα ιπτάμενα πιόνια (ο δείκτης fluffy-wing) αγνοούνται, εκτός αν είναι ενεργό το «Επηρεάζει ιπτάμενα».',
           'Καθυστέρηση: η παγίδα ενεργοποιείται μετά από τα δευτερόλεπτα που όρισες. Όσο περιμένει είναι απενεργοποιημένη, και η αναμονή αντέχει και σε επανεκκίνηση του sandbox.',
         ],
       },
       activation: {
         heading: 'Όταν ενεργοποιείται',
         points: [
-          'Περιοχή πλήγματος: αυτό το token, μια έκρηξη με την ακτίνα που όρισες ή επιλεγμένα σχήματα. Τα σχήματα πρέπει να είναι γεμάτα και κλειστά, ώστε να πιάνουν τα tokens μέσα τους.',
-          'Ήχος, ειδικά εφέ, περιοχή επίδρασης, KABOOM, αποκαλύψεις, σκηνικό, αλυσιδωτές παγίδες και εντολές μίας φοράς εκτελούνται μία φορά ανά ενεργοποίηση, όσα tokens κι αν πιαστούν.',
-          'Κάθε token που πιάνεται περνά στο θέμα, που ρίχνει τις επιθέσεις ή τις ρίψεις σωτηρίας του και δείχνει το αποτέλεσμα.',
+          'Περιοχή πλήγματος: αυτό το πιόνι, μια έκρηξη με την ακτίνα που όρισες ή επιλεγμένα σχήματα. Τα σχήματα πρέπει να είναι γεμάτα και κλειστά, ώστε να πιάνουν τα πιόνια μέσα τους.',
+          'Ήχος, ειδικά εφέ, περιοχή επίδρασης, KABOOM, αποκαλύψεις, σκηνικό, αλυσιδωτές παγίδες και εντολές μίας φοράς εκτελούνται μία φορά ανά ενεργοποίηση, όσα πιόνια κι αν πιαστούν.',
+          'Κάθε πιόνι που πιάνεται περνά στο θέμα, που ρίχνει τις επιθέσεις ή τις ρίψεις σωτηρίας του και δείχνει το αποτέλεσμα.',
           'Μόνο GM: το μήνυμα και τα αποτελέσματα πηγαίνουν μόνο στον GM, και τα ορατά εφέ παραλείπονται.',
-          'Διαγραφή μετά: το token της παγίδας διαγράφεται μόλις ενεργοποιηθεί. Η επανόπλιση προσφέρει να το δημιουργήσει ξανά.',
+          'Διαγραφή μετά: το πιόνι της παγίδας διαγράφεται μόλις ενεργοποιηθεί. Η επανόπλιση προσφέρει να το δημιουργήσει ξανά.',
         ],
       },
       targets: {
         heading: 'Ενέργειες και στόχοι',
         points: [
-          'Το TokenMod και οι εντολές API έχουν ο καθένας στόχο: κάθε θύμα, μία φορά, το token που την πυροδότησε, το token της παγίδας ή επιλεγμένα tokens.',
+          'Το TokenMod και οι εντολές API έχουν ο καθένας στόχο: κάθε θύμα, μία φορά, το πιόνι που την πυροδότησε, το πιόνι της παγίδας ή επιλεγμένα πιόνια.',
           'Οι εντολές σε κάθε θύμα μπορούν να περιμένουν το αποτέλεσμα: πάντα, επηρεάστηκε, ευστοχία, αστοχία, αποτυχημένη σωτηρία ή επιτυχής σωτηρία.',
           'Χώρισε πολλές εντολές API με ;; και χρησιμοποίησε τις λέξεις-κλειδιά παρακάτω για αναγνωριστικά.',
         ],
@@ -10140,19 +10153,19 @@ const ItsaTrapMod = (() => {
       scenery: {
         heading: 'Σκηνικό',
         points: [
-          'Οι ενέργειες σκηνικού αλλάζουν άλλα tokens όταν ενεργοποιείται η παγίδα: τα κρύβουν, τα εμφανίζουν στο επίπεδο χάρτη ή tokens, ή τα γυρίζουν σε άλλη πλευρά.',
+          'Οι ενέργειες σκηνικού αλλάζουν άλλα πιόνια όταν ενεργοποιείται η παγίδα: τα κρύβουν, τα εμφανίζουν στο επίπεδο χάρτη ή πιονιών, ή τα γυρίζουν σε άλλη πλευρά.',
           'Μια κρεμαστή γέφυρα, για παράδειγμα, γυρίζει στη σπασμένη πλευρά της. Το σκηνικό αλλάζει μία φορά, όχι μία φορά ανά θύμα.',
-          'Σήμανε μια ενέργεια ως «αναιρείται στην επανόπλιση» για να επιστρέψει το token όταν οπλιστεί ξανά η παγίδα.',
-          'Tokens με εικόνες του Marketplace δεν αλλάζουν πλευρά. Ανέβασε πρώτα τις εικόνες στη βιβλιοθήκη σου.',
+          'Σήμανε μια ενέργεια ως «αναιρείται στην επανόπλιση» για να επιστρέψει το πιόνι όταν οπλιστεί ξανά η παγίδα.',
+          'Πιόνια με εικόνες του Marketplace δεν αλλάζουν πλευρά. Ανέβασε πρώτα τις εικόνες στη βιβλιοθήκη σου.',
         ],
       },
       detection: {
         heading: 'Εντοπισμός και αποκάλυψη',
         points: [
-          'Καθώς κινούνται τα tokens, το θέμα ρίχνει παθητικές έρευνες για παγίδες που βλέπουν εντός της απόστασης έρευνας. Οι τοίχοι εμποδίζουν την όραση.',
+          'Καθώς κινούνται τα πιόνια, το θέμα ρίχνει παθητικές έρευνες για παγίδες που βλέπουν εντός της απόστασης έρευνας. Οι τοίχοι εμποδίζουν την όραση.',
           'Μια εντοπισμένη παγίδα παίρνει κύκλο και ping, και εμφανίζονται οι γραμμές εναύσματος και τα σχήματά της.',
           'Η αποκάλυψη μετακινεί την παγίδα (ή την εικόνα της) σε ορατό επίπεδο όταν ενεργοποιείται ή εντοπίζεται.',
-          'Με εικόνα αποκάλυψης, εμφανίζεται η εικόνα και το token της παγίδας μένει κρυφό και οπλισμένο.',
+          'Με εικόνα αποκάλυψης, εμφανίζεται η εικόνα και το πιόνι της παγίδας μένει κρυφό και οπλισμένο.',
           'Η επαναφορά εντοπισμού αφαιρεί τον κύκλο, κρύβει ό,τι έδειξε ο εντοπισμός και επιτρέπει στους χαρακτήρες να εντοπίσουν ξανά την παγίδα.',
         ],
       },
@@ -10161,7 +10174,7 @@ const ItsaTrapMod = (() => {
         points: [
           'Η επανόπλιση κρύβει ξανά ό,τι αποκάλυψε η παγίδα όταν ενεργοποιήθηκε και τη μεταφέρει πίσω στο επίπεδο GM.',
           'Ενεργοποιεί ξανά μια παγίδα που το Mod απενεργοποίησε για την καθυστέρησή της. Μια παγίδα που απενεργοποίησες εσύ μένει απενεργοποιημένη.',
-          'Οι ενέργειες σκηνικού με σήμανση «αναιρείται στην επανόπλιση» επαναφέρουν τα tokens τους.',
+          'Οι ενέργειες σκηνικού με σήμανση «αναιρείται στην επανόπλιση» επαναφέρουν τα πιόνια τους.',
           'Το «Επανόπλιση και επαναφορά εντοπισμού» κάνει και τα δύο μαζί.',
         ],
       },
@@ -10176,12 +10189,12 @@ const ItsaTrapMod = (() => {
       companions: {
         heading: 'Άλλα Mods',
         points: [
-          'TokenMod: αλλάζει τα tokens που στοχεύει η παγίδα (δείκτες, μπάρες, φως).',
-          'TaskAutomation: ξεκινά μια εργασία μία φορά ανά ενεργοποίηση. Η εργασία πρέπει να εκτελείται ως υπηρεσία GM. Της περνιούνται η παγίδα, το έναυσμα και τα επηρεασμένα tokens.',
-          'Condition Tracker 1.3.0 ή νεότερο: προσθέτει μια κατάσταση σε κάθε επηρεασμένο token.',
+          'TokenMod: αλλάζει τα πιόνια που στοχεύει η παγίδα (δείκτες, μπάρες, φως).',
+          'TaskAutomation: ξεκινά μια εργασία μία φορά ανά ενεργοποίηση. Η εργασία πρέπει να εκτελείται ως υπηρεσία GM. Της περνιούνται η παγίδα, το έναυσμα και τα επηρεασμένα πιόνια.',
+          'Condition Tracker 1.3.0 ή νεότερο: προσθέτει μια κατάσταση σε κάθε επηρεασμένο πιόνι.',
           'Locksmith 1.0.2 ή νεότερο: συνδέει μια παγίδα με κλειδωμένη πόρτα ή παράθυρο. Ένα ξεκλείδωμα που αποτυγχάνει κατά τουλάχιστον το περιθώριο την ενεργοποιεί.',
           'ScriptCards: καλεί ένα script με την ενέργεια εντολών API και περνά αναγνωριστικά με τις λέξεις-κλειδιά.',
-          'Combat Encounter Director 1.0.4 ή νεότερο: αποκαλύπτει, κρύβει ή ενισχύει επιλεγμένα tokens με μια εντολή API όπως !ced reveal --ids TARGET_ID.',
+          'Combat Encounter Director 1.0.4 ή νεότερο: αποκαλύπτει, κρύβει ή ενισχύει επιλεγμένα πιόνια με μια εντολή API όπως !ced reveal --ids TARGET_ID.',
           'Spawn Default Token 0.27 ή νεότερο: εμφανίζει πλάσματα στους στόχους με μια εντολή API όπως !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect και KABOOM: εμφανίζονται όταν είναι εγκατεστημένα.',
         ],
@@ -10203,22 +10216,22 @@ const ItsaTrapMod = (() => {
         colKeyword: 'Λέξη-κλειδί',
         colDesc: 'Αντικαθίσταται από',
         rows: {
-          TRAP_ID: 'Το αναγνωριστικό του token της παγίδας.',
-          VICTIM_ID: 'Το αναγνωριστικό του token του θύματος.',
+          TRAP_ID: 'Το αναγνωριστικό του πιονιού της παγίδας.',
+          VICTIM_ID: 'Το αναγνωριστικό του πιονιού του θύματος.',
           VICTIM_CHAR_ID: 'Το αναγνωριστικό του χαρακτήρα του θύματος.',
           VICTIM_CHAR_NAME: 'Το όνομα του χαρακτήρα του θύματος.',
           TARGET_ID:
-            'Το αναγνωριστικό του token-στόχου (το θύμα, το token που την πυροδότησε, η παγίδα ή ένα επιλεγμένο token).',
-          TRIGGER_ID: 'Το αναγνωριστικό του token που πυροδότησε την παγίδα.',
+            'Το αναγνωριστικό του πιονιού-στόχου (το θύμα, το πιόνι που την πυροδότησε, η παγίδα ή ένα επιλεγμένο πιόνι).',
+          TRIGGER_ID: 'Το αναγνωριστικό του πιονιού που πυροδότησε την παγίδα.',
           ACTIVATION_ID: 'Το αναγνωριστικό αυτής της ενεργοποίησης.',
-          AFFECTED_IDS: 'Τα αναγνωριστικά όλων των επηρεασμένων tokens, χωρισμένα με κόμματα.',
+          AFFECTED_IDS: 'Τα αναγνωριστικά όλων των επηρεασμένων πιονιών, χωρισμένα με κόμματα.',
           PAGE_ID: 'Το αναγνωριστικό της σελίδας της παγίδας.',
         },
       },
       commands: {
         heading: 'Εντολές',
         intro:
-          'Μόνο οι GM μπορούν να χρησιμοποιούν αυτές τις εντολές. Μια παγίδα δηλώνεται με το αναγνωριστικό του token της ή με το όνομά της.',
+          'Μόνο οι GM μπορούν να χρησιμοποιούν αυτές τις εντολές. Μια παγίδα δηλώνεται με το αναγνωριστικό του πιονιού της ή με το όνομά της.',
         colCommand: 'Εντολή',
         colDesc: 'Τι κάνει',
       },
@@ -10228,7 +10241,7 @@ const ItsaTrapMod = (() => {
         colKey: 'Ρύθμιση',
         colDesc: 'Τι κάνει',
         rows: {
-          language: 'Γλώσσα των καρτών συνομιλίας και των εγγράφων.',
+          language: 'Γλώσσα των καρτών συνομιλίας και των φυλλαδίων.',
           theme:
             'Οι κανόνες του συστήματος παιχνιδιού σου για επιθέσεις, ρίψεις σωτηρίας, ζημιά και παθητικές έρευνες. Το «Αυτόματο» χρησιμοποιεί ένα Mod θέματος που εγκατέστησες χωριστά.',
           announcer: 'Όνομα που εμφανίζεται στα μηνύματα παγίδων στη συνομιλία.',
@@ -10263,7 +10276,7 @@ const ItsaTrapMod = (() => {
           registerTheme: 'Καταχωρεί ένα θέμα παγίδων.',
         },
         events: [
-          'activated: στέλνεται μία φορά ανά ενεργοποίηση, με το αναγνωριστικό ενεργοποίησης, την παγίδα, τη σελίδα, την πηγή, το token που την πυροδότησε και τα επηρεασμένα tokens.',
+          'activated: στέλνεται μία φορά ανά ενεργοποίηση, με το αναγνωριστικό ενεργοποίησης, την παγίδα, τη σελίδα, την πηγή, το πιόνι που την πυροδότησε και τα επηρεασμένα πιόνια.',
           'outcome: στέλνεται για κάθε στόχο όταν το θέμα αναφέρει αποτέλεσμα: hit, miss, saveFailed, savePassed, affected, unavailable ή error, με τη ζημιά και τους τύπους της.',
           'Τα !itsatrap activate, rearm και reset μπορούν να σταλούν και από Mods.',
         ],
@@ -10281,7 +10294,7 @@ const ItsaTrapMod = (() => {
         heading: 'Αντιμετώπιση προβλημάτων',
         points: [
           'ERROR: invalid TrapEffect JSON: οι σημειώσεις GM άλλαξαν με το χέρι ή από άλλο Mod. Άνοιξε το TrapMaker και πάτησε «Ανάκτηση ρυθμίσεων», ή στήσε ξανά την παγίδα.',
-          'Δεν συμβαίνει τίποτα όταν κινείται ένα token: έλεγξε ότι η παγίδα είναι στο επίπεδο GM, έχει τον δείκτη ιστού αράχνης και δεν είναι απενεργοποιημένη, και ότι τα Token Collisions, Path Math και Vector Math είναι εγκατεστημένα.',
+          'Δεν συμβαίνει τίποτα όταν κινείται ένα πιόνι: έλεγξε ότι η παγίδα είναι στο επίπεδο GM, έχει τον δείκτη ιστού αράχνης και δεν είναι απενεργοποιημένη, και ότι τα Token Collisions, Path Math και Vector Math είναι εγκατεστημένα.',
           'Οι επιλεγμένες γραμμές ή τα σχήματα απορρίπτονται: πρέπει να είναι σχέδια στην ίδια σελίδα, και τα σχήματα πρέπει να είναι γεμάτα και κλειστά.',
           'Χρησιμοποίησε το !itsatrap check για λίστα των προβλημάτων της σελίδας.',
         ],
@@ -11003,11 +11016,12 @@ const ItsaTrapMod = (() => {
       settings: 'הצגת ההגדרות.',
       setSetting: 'שינוי הגדרה.',
       lang: 'שינוי השפה.',
-      journal: 'בנייה מחדש של דפי המידע של העזרה ושל Command Deck.',
+      journal: 'בנייה מחדש של דפי המידע של העזרה ושל לוח הפקודות.',
       help: 'הצגת הפקודות האלה.',
       more: 'דף המידע "{help}" מסביר כל הגדרה של מלכודת.',
     },
     deck: {
+      title: 'לוח פקודות',
       menuTitle: 'תפריט',
       menuDesc: 'תפריט, רשימת מלכודות, בדיקת עמוד, מלכודות מושהות, הגדרות ועזרה.',
       selectedTitle: 'מלכודת נבחרת',
@@ -11553,7 +11567,7 @@ const ItsaTrapMod = (() => {
         '{trap}: újra létrehozva. A láncolt csapdákat és a régi tokenre mutató kapcsolatokat újra be kell állítani.',
       settingChanged: '{setting} új értéke: {value}.',
       settingsReset: 'A beállítások visszaálltak az alapértékekre.',
-      journalRebuilt: 'A(z) „{help}” és „{deck}” jegyzet újra elkészült.',
+      journalRebuilt: 'A(z) „{help}” és „{deck}” segédanyag újra elkészült.',
     },
     errors: {
       gmOnly: 'Ezt a parancsot csak KM használhatja.',
@@ -11866,7 +11880,7 @@ const ItsaTrapMod = (() => {
       resetSettings: 'Beállítások alaphelyzetbe',
       recreate: 'Újbóli létrehozás',
       rearmAll: 'Újraélesítés és észlelés visszaállítása',
-      rebuild: 'Jegyzetek újraépítése',
+      rebuild: 'Segédanyagok újraépítése',
       hideReady: 'Elrejtés betöltéskor',
     },
     menu: {
@@ -11943,17 +11957,18 @@ const ItsaTrapMod = (() => {
       settings: 'A beállítások megjelenítése.',
       setSetting: 'Egy beállítás módosítása.',
       lang: 'A nyelv módosítása.',
-      journal: 'A Súgó és a Command Deck jegyzet újraépítése.',
+      journal: 'A Súgó és a Parancspult segédanyag újraépítése.',
       help: 'Ezeknek a parancsoknak a megjelenítése.',
-      more: 'A(z) „{help}” jegyzet minden csapdabeállítást elmagyaráz.',
+      more: 'A(z) „{help}” segédanyag minden csapdabeállítást elmagyaráz.',
     },
     deck: {
+      title: 'Parancspult',
       menuTitle: 'Menü',
       menuDesc: 'Menü, csapdalista, oldalellenőrzés, késleltetett csapdák, beállítások és súgó.',
       selectedTitle: 'Kijelölt csapda',
       selectedDesc: 'Előbb jelölj ki egy csapdatokent.',
       toolsTitle: 'Eszközök',
-      toolsDesc: 'A nyelv módosítása után építsd újra ezeket a jegyzeteket.',
+      toolsDesc: 'A nyelv módosítása után építsd újra ezeket a segédanyagokat.',
       footer: 'A(z) {macro} makró megnyitja a TrapMakert. Teljes útmutató: „{help}”.',
     },
     handout: {
@@ -12104,7 +12119,7 @@ const ItsaTrapMod = (() => {
         colKey: 'Beállítás',
         colDesc: 'Mit csinál',
         rows: {
-          language: 'A csevegőkártyák és a jegyzetek nyelve.',
+          language: 'A csevegőkártyák és a segédanyagok nyelve.',
           theme:
             'A játékrendszered szabályai a támadásokra, mentődobásokra, sebzésre és passzív keresésre. Az Automatikus egy külön telepített téma-Modot használ.',
           announcer: 'A csapdaüzeneteknél a csevegőben megjelenő név.',
@@ -12501,7 +12516,7 @@ const ItsaTrapMod = (() => {
         '{trap} è stata ricreata. Le trappole a catena e i collegamenti che indicavano il vecchio token vanno reimpostati.',
       settingChanged: '{setting} ora è {value}.',
       settingsReset: 'Le impostazioni sono tornate ai valori predefiniti.',
-      journalRebuilt: 'Gli handout "{help}" e "{deck}" sono stati ricreati.',
+      journalRebuilt: 'Le dispense "{help}" e "{deck}" sono state ricreate.',
     },
     errors: {
       gmOnly: 'Solo un GM può usare questo comando.',
@@ -12817,7 +12832,7 @@ const ItsaTrapMod = (() => {
       resetSettings: 'Valori predefiniti',
       recreate: 'Ricreala',
       rearmAll: 'Riarma e azzera rilevamento',
-      rebuild: 'Ricrea handout',
+      rebuild: 'Ricrea dispense',
       hideReady: 'Nascondi all’avvio',
     },
     menu: {
@@ -12894,18 +12909,19 @@ const ItsaTrapMod = (() => {
       settings: 'Mostra le impostazioni.',
       setSetting: 'Cambia un’impostazione.',
       lang: 'Cambia la lingua.',
-      journal: 'Ricrea gli handout di aiuto e del Command Deck.',
+      journal: 'Ricrea le dispense di aiuto e del Pannello comandi.',
       help: 'Mostra questi comandi.',
-      more: 'L’handout "{help}" spiega ogni impostazione delle trappole.',
+      more: 'La dispensa "{help}" spiega ogni impostazione delle trappole.',
     },
     deck: {
+      title: 'Pannello comandi',
       menuTitle: 'Menu',
       menuDesc:
         'Menu, elenco trappole, controllo pagina, trappole ritardate, impostazioni e aiuto.',
       selectedTitle: 'Trappola selezionata',
       selectedDesc: 'Seleziona prima un token trappola.',
       toolsTitle: 'Strumenti',
-      toolsDesc: 'Ricrea questi handout dopo aver cambiato lingua.',
+      toolsDesc: 'Ricrea queste dispense dopo aver cambiato lingua.',
       footer: 'La macro {macro} apre TrapMaker. Guida completa: "{help}".',
     },
     handout: {
@@ -13056,7 +13072,7 @@ const ItsaTrapMod = (() => {
         colKey: 'Impostazione',
         colDesc: 'Cosa fa',
         rows: {
-          language: 'Lingua delle schede in chat e degli handout.',
+          language: 'Lingua delle schede in chat e delle dispense.',
           theme:
             'Le regole del tuo sistema di gioco per attacchi, tiri salvezza, danni e ricerche passive. Automatico usa una Mod di tema installata a parte.',
           announcer: 'Nome mostrato sui messaggi delle trappole in chat.',
@@ -13846,6 +13862,7 @@ const ItsaTrapMod = (() => {
       more: '「{help}」ハンドアウトで罠のすべての設定を説明しています。',
     },
     deck: {
+      title: 'コマンドデッキ',
       menuTitle: 'メニュー',
       menuDesc: 'メニュー、罠の一覧、ページのチェック、遅延中の罠、設定、ヘルプ。',
       selectedTitle: '選択した罠',
@@ -14767,11 +14784,12 @@ const ItsaTrapMod = (() => {
       settings: '설정을 표시합니다.',
       setSetting: '설정을 변경합니다.',
       lang: '언어를 변경합니다.',
-      journal: '도움말 및 Command Deck 핸드아웃을 다시 만듭니다.',
+      journal: '도움말 및 명령 덱 핸드아웃을 다시 만듭니다.',
       help: '이 명령어 목록을 표시합니다.',
       more: '"{help}" 핸드아웃에 모든 함정 설정이 설명되어 있습니다.',
     },
     deck: {
+      title: '명령 덱',
       menuTitle: '메뉴',
       menuDesc: '메뉴, 함정 목록, 페이지 점검, 지연된 함정, 설정, 도움말.',
       selectedTitle: '선택한 함정',
@@ -15292,20 +15310,20 @@ const ItsaTrapMod = (() => {
     messages: {
       trapNotes: 'Notatki o pułapce:',
       readyHint:
-        'Zaznacz token i kliknij makro {macro} (lub wpisz !itsatrap trapmaker), aby zrobić z niego pułapkę. Wpisz !itsatrap, aby otworzyć menu.',
+        'Zaznacz żeton i kliknij makro {macro} (lub wpisz !itsatrap trapmaker), aby zrobić z niego pułapkę. Wpisz !itsatrap, aby otworzyć menu.',
       upgraded:
         'Zaktualizowano do wersji {version}. Pułapki zachowują swoje ustawienia. Nowości: ponowne uzbrajanie, reset wykrycia, akcje scenerii, cele dla TokenMod i poleceń API, sprawdzanie linii wyzwalających i kształtów oraz wbudowane motywy pułapek (swój wybierzesz w Ustawieniach).',
       missingDependencies:
         "It's a Trap! potrzebuje tych Modów, które nie są zainstalowane: {mods}. Zainstaluj je z biblioteki Modów.",
       madeTrap:
-        'Ten token jest teraz pułapką. Przeniesiono go na warstwę GM i otrzymał znacznik pajęczyny.',
+        'Ten żeton jest teraz pułapką. Przeniesiono go na warstwę MG i otrzymał znacznik pajęczyny.',
       themeNeeds:
         'Motyw pułapek {theme} potrzebuje tych Modów, które nie są zainstalowane: {mods}. Zainstaluj je z biblioteki Modów.',
       chooseTheme: 'Wybierz motyw pułapek dla swojej gry w Ustawieniach (!itsatrap settings).',
       notSaved: 'Nie zapisano.',
       savedWithWarnings: 'Zapisano, ale sprawdź to:',
       rearmed:
-        '{trap} jest ponownie uzbrojona. Przywrócone odsłonięte obiekty: {moved}, tokeny scenerii: {scenery}.',
+        '{trap} jest ponownie uzbrojona. Przywrócone odsłonięte obiekty: {moved}, żetony scenerii: {scenery}.',
       rearmEnabled: 'Pułapka była wyłączona na czas opóźnienia. Została ponownie włączona.',
       detectionReset: '{trap} znów może zostać wykryta.',
       stillDisabled:
@@ -15313,25 +15331,25 @@ const ItsaTrapMod = (() => {
       trapDeleted:
         'Ta pułapka została usunięta po zadziałaniu. Odtwórz ją z kopii zachowanej przy usunięciu.',
       recreated:
-        '{trap} została odtworzona. Pułapki w łańcuchu i powiązania wskazujące stary token trzeba ustawić ponownie.',
+        '{trap} została odtworzona. Pułapki w łańcuchu i powiązania wskazujące stary żeton trzeba ustawić ponownie.',
       settingChanged: '{setting} ma teraz wartość {value}.',
       settingsReset: 'Przywrócono domyślne ustawienia.',
-      journalRebuilt: 'Notatki „{help}” i „{deck}” zostały odbudowane.',
+      journalRebuilt: 'Materiały „{help}” i „{deck}” zostały odbudowane.',
     },
     errors: {
-      gmOnly: 'Tylko GM może użyć tego polecenia.',
-      selectToken: 'Najpierw zaznacz token.',
+      gmOnly: 'Tylko MG może użyć tego polecenia.',
+      selectToken: 'Najpierw zaznacz żeton.',
       trapNotFound: 'Na tej stronie nie ma pułapki „{trap}”.',
       nothingToRestore: 'Brak wcześniejszych ustawień do przywrócenia.',
       noPending: 'Ta opóźniona pułapka już zadziałała lub została porzucona.',
       badSetting: '„{value}” nie jest prawidłową wartością ustawienia {setting}.',
       unknownCommand: 'Nieznane polecenie „{command}”.',
       tryHelp: 'Wpisz !itsatrap help, aby zobaczyć polecenia.',
-      noTokensSelected: 'Nie zaznaczono żadnych tokenów.',
+      noTokensSelected: 'Nie zaznaczono żadnych żetonów.',
       recreate: {
         noCopy:
           'Nie zachowano kopii tej pułapki. Odtworzyć można tylko pułapki usunięte po zadziałaniu.',
-        createFailed: 'Roll20 nie odtworzył tokena. Jego obraz może pochodzić z Marketplace.',
+        createFailed: 'Roll20 nie odtworzył żetonu. Jego obraz może pochodzić z Marketplace.',
       },
     },
     activation: {
@@ -15354,19 +15372,19 @@ const ItsaTrapMod = (() => {
       },
     },
     config: {
-      badJson: 'Nie udało się odczytać ustawień pułapki w notatkach GM w pobliżu: {near}',
-      notObject: 'Notatki GM pułapki nie zawierają ustawień pułapki.',
+      badJson: 'Nie udało się odczytać ustawień pułapki w notatkach MG w pobliżu: {near}',
+      notObject: 'Notatki MG pułapki nie zawierają ustawień pułapki.',
       fixFirst:
-        'Najpierw napraw ustawienia pułapki: użyj przycisku Przywróć albo wyczyść notatki GM i skonfiguruj ją od nowa.',
+        'Najpierw napraw ustawienia pułapki: użyj przycisku Przywróć albo wyczyść notatki MG i skonfiguruj ją od nowa.',
       themeBroke: 'Po zmianie motyw {theme} zostawił nieczytelne ustawienia, więc zmianę cofnięto.',
       badFields: 'Te ustawienia mają wartości, których nie można użyć: {fields}',
       notSaved: 'Nie udało się zapisać {trap}: {fields}',
     },
     checks: {
       configFallback:
-        'Nie można odczytać notatek GM ({detail}). Używane są ostatnie działające ustawienia.',
+        'Nie można odczytać notatek MG ({detail}). Używane są ostatnie działające ustawienia.',
       configBroken:
-        'Nie można odczytać notatek GM ({detail}) i brak wcześniejszych ustawień do użycia.',
+        'Nie można odczytać notatek MG ({detail}) i brak wcześniejszych ustawień do użycia.',
       badField: 'Ustawienie „{field}” ma wartość, której nie można użyć.',
       noTriggerLines: 'Obszar wyzwalania ustawiono na linie, ale nie wybrano żadnych linii.',
       triggerMissing: 'Linia wyzwalająca ({id}) już nie istnieje.',
@@ -15375,31 +15393,31 @@ const ItsaTrapMod = (() => {
       areaMissing: 'Kształt obszaru działania ({id}) już nie istnieje.',
       areaOtherPage: 'Kształt obszaru działania ({id}) jest na innej stronie.',
       areaNotFilled:
-        'Kształt obszaru działania ({id}) nie ma wypełnienia, więc tokeny łapie tylko jego obrys.',
+        'Kształt obszaru działania ({id}) nie ma wypełnienia, więc żetony łapie tylko jego obrys.',
       areaNotClosed:
-        'Kształt obszaru działania ({id}) nie jest zamknięty, więc tokeny łapie tylko jego obrys.',
-      ignoreMissing: 'Ignorowany token ({id}) już nie istnieje.',
-      tokenMissing: 'Token wybrany do akcji ({id}) już nie istnieje.',
-      artMissing: 'Token grafiki odsłonięcia ({id}) już nie istnieje.',
-      sceneryMissing: 'Token scenerii ({id}) już nie istnieje.',
+        'Kształt obszaru działania ({id}) nie jest zamknięty, więc żetony łapie tylko jego obrys.',
+      ignoreMissing: 'Ignorowany żeton ({id}) już nie istnieje.',
+      tokenMissing: 'Żeton wybrany do akcji ({id}) już nie istnieje.',
+      artMissing: 'Żeton grafiki odsłonięcia ({id}) już nie istnieje.',
+      sceneryMissing: 'Żeton scenerii ({id}) już nie istnieje.',
       chainMissing: 'Pułapka w łańcuchu ({id}) już nie istnieje.',
-      delayStops: 'Pułapka ma opóźnienie, więc tokeny, które ją uruchomią, nie są zatrzymywane.',
+      delayStops: 'Pułapka ma opóźnienie, więc żetony, które ją uruchomią, nie są zatrzymywane.',
     },
     geometry: {
       notAPath: 'Zaznaczono: {type}. Zaznacz linie lub kształty narysowane narzędziami rysowania.',
       otherPage: 'Zaznaczony rysunek ({id}) jest na innej stronie.',
       noLines: 'Zaznacz jedną lub więcej linii jako wyzwalacz.',
       notFilled:
-        'Kształt {id} nie ma wypełnienia. Nadaj mu kolor wypełnienia, aby łapał tokeny w środku.',
-      notClosed: 'Kształt {id} nie jest zamknięty. Zamknij go, aby łapał tokeny w środku.',
+        'Kształt {id} nie ma wypełnienia. Nadaj mu kolor wypełnienia, aby łapał żetony w środku.',
+      notClosed: 'Kształt {id} nie jest zamknięty. Zamknij go, aby łapał żetony w środku.',
       noShapes: 'Zaznacz jeden lub więcej wypełnionych kształtów jako obszar działania.',
     },
     problems: {
       notANumber: '„{value}” nie jest liczbą.',
       badChoice: '„{value}” nie jest jedną z opcji.',
       badVector: '„{value}” nie jest wektorem. Użyj [x y] lub [x,y] w polach.',
-      selectTokens: 'Najpierw zaznacz tokeny, potem kliknij przycisk.',
-      selectTraps: 'Najpierw zaznacz tokeny innych pułapek, potem kliknij przycisk.',
+      selectTokens: 'Najpierw zaznacz żetony, potem kliknij przycisk.',
+      selectTraps: 'Najpierw zaznacz żetony innych pułapek, potem kliknij przycisk.',
       selectLocks: 'Najpierw zaznacz zamknięte drzwi lub okna, potem kliknij przycisk.',
       whenNeedsTargets:
         'Od wyniku mogą zależeć tylko akcje na ofiarach. Ta akcja wykonuje się za każdym razem.',
@@ -15431,7 +15449,7 @@ const ItsaTrapMod = (() => {
       marketplaceImage: '{name} używa obrazu z Marketplace, więc nie można zmienić jego strony.',
       noSide: '{name} nie ma strony {side} (liczba stron: {count}).',
       outcomeError: '{trap}: motyw zgłosił błąd: {error}',
-      sceneryMissing: '{trap}: token scenerii {id} już nie istnieje.',
+      sceneryMissing: '{trap}: żeton scenerii {id} już nie istnieje.',
       soundMissing: 'W szafie grającej nie ma utworu o nazwie „{sound}”.',
       taskRefused:
         'TaskAutomation nie uruchomił zadania „{task}” dla {trap}. Sprawdź, czy zadanie istnieje i czy Mody mogą je uruchamiać.',
@@ -15457,20 +15475,20 @@ const ItsaTrapMod = (() => {
     hints: {
       trigger: 'Aby użyć linii jako wyzwalacza, zaznacz linie, a potem wybierz „Zaznaczone linie”.',
       area: 'Aby użyć kształtów jako obszaru, zaznacz wypełnione, zamknięte kształty, a potem wybierz „Zaznaczone kształty”.',
-      tokensTarget: 'Dla celu „Wybrane tokeny” zaznacz tokeny przed kliknięciem przycisku.',
+      tokensTarget: 'Dla celu „Wybrane żetony” zaznacz żetony przed kliknięciem przycisku.',
       scenery:
-        'Zaznacz tokeny scenerii, potem kliknij Ukryj, Pokaż lub Strona. Sceneria zmienia się raz na aktywację.',
+        'Zaznacz żetony scenerii, potem kliknij Ukryj, Pokaż lub Strona. Sceneria zmienia się raz na aktywację.',
     },
     props: {
       name: 'Nazwa',
       type: 'Typ',
       message: 'Komunikat',
       disabled: 'Wyłączona',
-      gmOnly: 'Tylko GM',
+      gmOnly: 'Tylko MG',
       notes: 'Tajne notatki',
       triggerPaths: 'Obszar wyzwalania',
-      stopAt: 'Zatrzymywanie tokenów',
-      ignores: 'Ignorowane tokeny',
+      stopAt: 'Zatrzymywanie żetonów',
+      ignores: 'Ignorowane żetony',
       flying: 'Działa na latające',
       delay: 'Opóźnienie',
       effectShape: 'Obszar działania',
@@ -15496,12 +15514,12 @@ const ItsaTrapMod = (() => {
       type: 'Typ (pułapka / zagrożenie / ukryty wróg)',
       message: 'Komunikat pokazywany po zadziałaniu',
       disabled: 'Wyłączona?',
-      gmOnly: 'Pokazywać tylko GM?',
-      notes: 'Tajne notatki dla GM',
+      gmOnly: 'Pokazywać tylko MG?',
+      notes: 'Tajne notatki dla MG',
       triggerPaths: 'Obszar wyzwalania',
-      stopAt: 'Gdzie tokeny się zatrzymują',
-      ignores: 'Ignorowane tokeny',
-      flying: 'Działa na latające tokeny?',
+      stopAt: 'Gdzie żetony się zatrzymują',
+      ignores: 'Ignorowane żetony',
+      flying: 'Działa na latające żetony?',
       delay: 'Opóźnienie w sekundach (puste = brak)',
       effectShape: 'Obszar działania',
       effectDistance: 'Promień wybuchu',
@@ -15539,14 +15557,14 @@ const ItsaTrapMod = (() => {
     choices: {
       yes: 'Tak',
       no: 'Nie',
-      selfRectangle: 'Ten token (prostokąt)',
-      selfCircle: 'Ten token (okrąg)',
+      selfRectangle: 'Ten żeton (prostokąt)',
+      selfCircle: 'Ten żeton (okrąg)',
       selectedLines: 'Zaznaczone linie',
       none: 'Brak',
-      selectedTokens: 'Zaznaczone tokeny',
+      selectedTokens: 'Zaznaczone żetony',
       selectedTraps: 'Zaznaczone pułapki',
       selectedLocks: 'Zaznaczone drzwi i okna',
-      self: 'Ten token',
+      self: 'Ten żeton',
       burst: 'Wybuch',
       selectedShapes: 'Zaznaczone kształty',
     },
@@ -15555,38 +15573,38 @@ const ItsaTrapMod = (() => {
       defaultTrapName: 'Przebiegła pułapka',
       none: 'Brak',
       lines: 'Linie: {count}',
-      selfRectangle: 'Ten token (prostokąt)',
-      selfCircle: 'Ten token (okrąg)',
+      selfRectangle: 'Ten żeton (prostokąt)',
+      selfCircle: 'Ten żeton (okrąg)',
       stop: {
         center: 'W środku',
         edge: 'Na krawędzi',
         none: 'Nie zatrzymuj',
       },
-      tokens: 'Tokeny: {count}',
+      tokens: 'Żetony: {count}',
       seconds: '{n} s',
       area: {
-        self: 'Ten token',
+        self: 'Ten żeton',
         burst: 'Wybuch',
       },
       shapes: 'Kształty: {count}',
       traps: 'Pułapki: {count}',
       reveal: 'Po zadziałaniu: {activate} • Po wykryciu: {detect} • Warstwa: {layer}',
-      artLinked: 'Tokeny grafiki: {count}',
-      noArt: 'Sam token pułapki',
+      artLinked: 'Żetony grafiki: {count}',
+      noArt: 'Sam żeton pułapki',
       rounds: 'Rundy: {n}',
       untilRemoved: 'Do usunięcia',
       lock: 'porażka o {margin}+',
     },
     layers: {
       map: 'Mapa',
-      objects: 'Tokeny',
+      objects: 'Żetony',
     },
     targets: {
       victims: 'Każda ofiara',
       once: 'Raz',
-      trigger: 'Token, który ją uruchomił',
-      trap: 'Token pułapki',
-      tokens: 'Wybrane tokeny',
+      trigger: 'Żeton, który ją uruchomił',
+      trap: 'Żeton pułapki',
+      tokens: 'Wybrane żetony',
     },
     when: {
       always: 'Zawsze',
@@ -15597,9 +15615,9 @@ const ItsaTrapMod = (() => {
       savePassed: 'Udany rzut obronny',
     },
     scenery: {
-      hide: 'Ukryj tokeny: {count}',
-      reveal: 'Pokaż tokeny: {count} (warstwa: {layer})',
-      side: 'Obróć tokeny: {count} na stronę {side}',
+      hide: 'Ukryj żetony: {count}',
+      reveal: 'Pokaż żetony: {count} (warstwa: {layer})',
+      side: 'Obróć żetony: {count} na stronę {side}',
       resets: 'cofane przy ponownym uzbrojeniu',
     },
     buttons: {
@@ -15626,7 +15644,7 @@ const ItsaTrapMod = (() => {
       resetSettings: 'Resetuj ustawienia',
       recreate: 'Odtwórz',
       rearmAll: 'Uzbrój ponownie i resetuj wykrycie',
-      rebuild: 'Odbuduj notatki',
+      rebuild: 'Odbuduj materiały',
       hideReady: 'Ukryj przy wczytaniu',
     },
     menu: {
@@ -15637,7 +15655,7 @@ const ItsaTrapMod = (() => {
       pending: 'Opóźnione',
       theme: 'Motyw',
       companions: 'Inne Mody',
-      hint: 'Zaznacz token i kliknij {macro}, aby ustawić pułapkę.',
+      hint: 'Zaznacz żeton i kliknij {macro}, aby ustawić pułapkę.',
       noTraps: 'Na tej stronie nie ma jeszcze pułapek.',
       checked: 'Sprawdzone pułapki: {traps}. Problemy: {problems}.',
       noPending: 'Żadne opóźnione pułapki nie czekają.',
@@ -15674,11 +15692,11 @@ const ItsaTrapMod = (() => {
         none: 'Brak',
       },
       diagnostics: {
-        gm: 'Szept do GM',
+        gm: 'Szept do MG',
         off: 'Tylko log',
       },
       restartDelayed: {
-        ask: 'Zapytaj GM',
+        ask: 'Zapytaj MG',
         activate: 'Uruchom je',
         drop: 'Porzuć je',
       },
@@ -15690,10 +15708,10 @@ const ItsaTrapMod = (() => {
     help: {
       menu: 'Pokaż menu.',
       trapmaker:
-        'Otwórz TrapMaker dla zaznaczonego tokena; jeśli nie jest pułapką, zrób z niego pułapkę.',
+        'Otwórz TrapMaker dla zaznaczonego żetonu; jeśli nie jest pułapką, zrób z niego pułapkę.',
       traps: 'Wypisz pułapki na tej stronie.',
       check:
-        'Sprawdź każdą pułapkę na tej stronie pod kątem brakujących linii, kształtów i tokenów.',
+        'Sprawdź każdą pułapkę na tej stronie pod kątem brakujących linii, kształtów i żetonów.',
       activate:
         'Uruchom pułapkę teraz (--now pomija opóźnienie, --force uruchamia wyłączoną pułapkę).',
       rearm:
@@ -15704,17 +15722,18 @@ const ItsaTrapMod = (() => {
       settings: 'Pokaż ustawienia.',
       setSetting: 'Zmień ustawienie.',
       lang: 'Zmień język.',
-      journal: 'Odbuduj notatki z pomocą i z przyciskami (Command Deck).',
+      journal: 'Odbuduj materiały: pomoc i Panel poleceń.',
       help: 'Pokaż te polecenia.',
-      more: 'Notatka „{help}” wyjaśnia każde ustawienie pułapki.',
+      more: 'Materiał „{help}” wyjaśnia każde ustawienie pułapki.',
     },
     deck: {
+      title: 'Panel poleceń',
       menuTitle: 'Menu',
       menuDesc: 'Menu, lista pułapek, sprawdzenie strony, opóźnione pułapki, ustawienia i pomoc.',
       selectedTitle: 'Zaznaczona pułapka',
-      selectedDesc: 'Najpierw zaznacz token pułapki.',
+      selectedDesc: 'Najpierw zaznacz żeton pułapki.',
       toolsTitle: 'Narzędzia',
-      toolsDesc: 'Po zmianie języka odbuduj te notatki.',
+      toolsDesc: 'Po zmianie języka odbuduj te materiały.',
       footer: 'Makro {macro} otwiera TrapMaker. Pełny przewodnik: „{help}”.',
     },
     handout: {
@@ -15723,15 +15742,15 @@ const ItsaTrapMod = (() => {
       footer: 'Przyciski: „{deck}”',
       overview: {
         heading: 'Przegląd',
-        body: "It's a Trap! ukrywa na warstwie GM pułapki, tajne drzwi i inne niespodzianki. Gdy token przejdzie przez wyzwalacz pułapki, pułapka działa: zatrzymuje token, pokazuje komunikat, odtwarza dźwięki i efekty, zmienia scenerię i przekazuje każdą ofiarę motywowi pułapek, który rozstrzyga ataki, rzuty obronne i obrażenia. Podczas ruchu tokenów motyw pozwala też postaciom pasywnie wykrywać pułapki. Aby ustawić pułapkę, zaznacz token i kliknij makro {macro}.",
+        body: "It's a Trap! ukrywa na warstwie MG pułapki, tajne drzwi i inne niespodzianki. Gdy żeton przejdzie przez wyzwalacz pułapki, pułapka działa: zatrzymuje żeton, pokazuje komunikat, odtwarza dźwięki i efekty, zmienia scenerię i przekazuje każdą ofiarę motywowi pułapek, który rozstrzyga ataki, rzuty obronne i obrażenia. Podczas ruchu żetonów motyw pozwala też postaciom pasywnie wykrywać pułapki. Aby ustawić pułapkę, zaznacz żeton i kliknij makro {macro}.",
       },
       quickStart: {
         heading: 'Szybki start',
         steps: [
-          'Połóż token na mapie w miejscu pułapki.',
-          'Zaznacz go i kliknij makro TrapMaker. Token przejdzie na warstwę GM i otrzyma znacznik pajęczyny.',
+          'Połóż żeton na mapie w miejscu pułapki.',
+          'Zaznacz go i kliknij makro TrapMaker. Żeton przejdzie na warstwę MG i otrzyma znacznik pajęczyny.',
           'W TrapMaker ustaw komunikat, obszar wyzwalania i to, co dzieje się po zadziałaniu.',
-          'Aby ją przetestować, przesuń przez nią inny token albo kliknij Aktywuj.',
+          'Aby ją przetestować, przesuń przez nią inny żeton albo kliknij Aktywuj.',
           'Kliknij Uzbrój ponownie, aby wszystko przywrócić i spróbować jeszcze raz.',
         ],
       },
@@ -15739,37 +15758,37 @@ const ItsaTrapMod = (() => {
         heading: 'TrapMaker',
         points: [
           'TrapMaker to karta ustawień pułapki. Przycisk w każdym wierszu pyta o nową wartość.',
-          'Przyciski zawierają ID pułapki, więc dwóch GM może jednocześnie edytować dwie różne pułapki.',
+          'Przyciski zawierają ID pułapki, więc dwóch MG może jednocześnie edytować dwie różne pułapki.',
           'Każda zmiana jest sprawdzana przed zapisem. Nieudana zmiana zostawia stare ustawienia i podaje powód.',
-          'Jeśli notatki GM są uszkodzone, TrapMaker o tym informuje i proponuje przywrócenie ostatnich działających ustawień.',
-          'Nie edytuj ręcznie notatek GM pułapki: przechowują jej ustawienia.',
+          'Jeśli notatki MG są uszkodzone, TrapMaker o tym informuje i proponuje przywrócenie ostatnich działających ustawień.',
+          'Nie edytuj ręcznie notatek MG pułapki: przechowują jej ustawienia.',
         ],
       },
       triggers: {
         heading: 'Wyzwalacze',
         points: [
-          'Ten token (prostokąt lub okrąg): wyzwalaczem jest obszar samego tokena pułapki.',
-          'Zaznaczone linie: zaznacz jedną lub więcej linii narysowanych na tej samej stronie, potem wybierz Zaznaczone linie. Token przecinający którąkolwiek z nich uruchamia pułapkę.',
+          'Ten żeton (prostokąt lub okrąg): wyzwalaczem jest obszar samego żetonu pułapki.',
+          'Zaznaczone linie: zaznacz jedną lub więcej linii narysowanych na tej samej stronie, potem wybierz Zaznaczone linie. Żeton przecinający którąkolwiek z nich uruchamia pułapkę.',
           'Brak: ruch nigdy nie uruchamia pułapki. Przydaje się dla tajnych drzwi, które można tylko wykryć.',
-          'Zatrzymywanie tokenów: w środku pułapki, na krawędzi wyzwalacza lub wcale. Pułapka z opóźnieniem nigdy nie zatrzymuje tokenów.',
-          'Latające tokeny (znacznik fluffy-wing) są ignorowane, chyba że włączono Działa na latające.',
+          'Zatrzymywanie żetonów: w środku pułapki, na krawędzi wyzwalacza lub wcale. Pułapka z opóźnieniem nigdy nie zatrzymuje żetonów.',
+          'Latające żetony (znacznik fluffy-wing) są ignorowane, chyba że włączono Działa na latające.',
           'Opóźnienie: pułapka działa po podanej liczbie sekund. Na czas oczekiwania jest wyłączona, a oczekiwanie przetrwa restart sandboxa.',
         ],
       },
       activation: {
         heading: 'Gdy zadziała',
         points: [
-          'Obszar działania: ten token, wybuch o podanym promieniu lub zaznaczone kształty. Kształty muszą być wypełnione i zamknięte, aby łapały tokeny w środku.',
-          'Dźwięk, efekty specjalne, obszar efektu, KABOOM, odsłonięcia, sceneria, pułapki w łańcuchu i jednorazowe polecenia wykonują się raz na aktywację, bez względu na liczbę złapanych tokenów.',
-          'Każdy złapany token trafia do motywu, który rzuca na ataki lub rzuty obronne i pokazuje wynik.',
-          'Tylko GM: komunikat i wyniki trafiają tylko do GM, a widoczne efekty są pomijane.',
-          'Usuń po zadziałaniu: token pułapki jest usuwany po zadziałaniu. Uzbrój ponownie proponuje jego odtworzenie.',
+          'Obszar działania: ten żeton, wybuch o podanym promieniu lub zaznaczone kształty. Kształty muszą być wypełnione i zamknięte, aby łapały żetony w środku.',
+          'Dźwięk, efekty specjalne, obszar efektu, KABOOM, odsłonięcia, sceneria, pułapki w łańcuchu i jednorazowe polecenia wykonują się raz na aktywację, bez względu na liczbę złapanych żetonów.',
+          'Każdy złapany żeton trafia do motywu, który rzuca na ataki lub rzuty obronne i pokazuje wynik.',
+          'Tylko MG: komunikat i wyniki trafiają tylko do MG, a widoczne efekty są pomijane.',
+          'Usuń po zadziałaniu: żeton pułapki jest usuwany po zadziałaniu. Uzbrój ponownie proponuje jego odtworzenie.',
         ],
       },
       targets: {
         heading: 'Akcje i cele',
         points: [
-          'TokenMod i polecenia API mają każde swój cel: każda ofiara, raz, token, który ją uruchomił, token pułapki lub wybrane tokeny.',
+          'TokenMod i polecenia API mają każde swój cel: każda ofiara, raz, żeton, który ją uruchomił, żeton pułapki lub wybrane żetony.',
           'Polecenia na każdej ofierze mogą zależeć od wyniku: zawsze, dotknięty, trafienie, pudło, nieudany rzut obronny lub udany rzut obronny.',
           'Kilka poleceń API oddziel przez ;; i użyj poniższych słów kluczowych dla ID.',
         ],
@@ -15777,28 +15796,28 @@ const ItsaTrapMod = (() => {
       scenery: {
         heading: 'Sceneria',
         points: [
-          'Akcje scenerii zmieniają inne tokeny, gdy pułapka zadziała: ukrywają je, pokazują na warstwie mapy lub tokenów albo obracają na inną stronę.',
+          'Akcje scenerii zmieniają inne żetony, gdy pułapka zadziała: ukrywają je, pokazują na warstwie mapy lub żetonów albo obracają na inną stronę.',
           'Na przykład most linowy może obrócić się na stronę z zerwanym mostem. Sceneria zmienia się raz, a nie raz na każdą ofiarę.',
-          'Oznacz akcję jako „cofane przy ponownym uzbrojeniu”, aby token wrócił na miejsce przy ponownym uzbrojeniu pułapki.',
-          'Tokeny z obrazami z Marketplace nie mogą zmieniać strony. Najpierw wgraj obrazy do swojej biblioteki.',
+          'Oznacz akcję jako „cofane przy ponownym uzbrojeniu”, aby żeton wrócił na miejsce przy ponownym uzbrojeniu pułapki.',
+          'Żetony z obrazami z Marketplace nie mogą zmieniać strony. Najpierw wgraj obrazy do swojej biblioteki.',
         ],
       },
       detection: {
         heading: 'Wykrywanie i odsłanianie',
         points: [
-          'Podczas ruchu tokenów motyw rzuca na pasywne wyszukiwanie pułapek, które widzą w zasięgu wyszukiwania. Ściany zasłaniają widok.',
+          'Podczas ruchu żetonów motyw rzuca na pasywne wyszukiwanie pułapek, które widzą w zasięgu wyszukiwania. Ściany zasłaniają widok.',
           'Wykryta pułapka dostaje okrąg i ping, a jej linie wyzwalające i kształty zostają pokazane.',
           'Odsłonięcie przenosi pułapkę (lub jej grafikę) na widoczną warstwę, gdy zadziała lub zostanie wykryta.',
-          'Przy grafice odsłonięcia pokazywana jest grafika, a token pułapki pozostaje ukryty i uzbrojony.',
+          'Przy grafice odsłonięcia pokazywana jest grafika, a żeton pułapki pozostaje ukryty i uzbrojony.',
           'Resetuj wykrycie usuwa okrąg, ukrywa to, co pokazało wykrycie, i pozwala postaciom znów wykryć pułapkę.',
         ],
       },
       rearm: {
         heading: 'Ponowne uzbrojenie',
         points: [
-          'Uzbrój ponownie znów ukrywa to, co pułapka odsłoniła po zadziałaniu, i przenosi ją z powrotem na warstwę GM.',
+          'Uzbrój ponownie znów ukrywa to, co pułapka odsłoniła po zadziałaniu, i przenosi ją z powrotem na warstwę MG.',
           'Włącza z powrotem pułapkę, którą Mod wyłączył na czas opóźnienia. Pułapka wyłączona przez ciebie pozostaje wyłączona.',
-          'Akcje scenerii oznaczone jako „cofane przy ponownym uzbrojeniu” przywracają swoje tokeny.',
+          'Akcje scenerii oznaczone jako „cofane przy ponownym uzbrojeniu” przywracają swoje żetony.',
           'Uzbrój ponownie i resetuj wykrycie robi obie rzeczy naraz.',
         ],
       },
@@ -15813,12 +15832,12 @@ const ItsaTrapMod = (() => {
       companions: {
         heading: 'Inne Mody',
         points: [
-          'TokenMod: zmienia tokeny będące celem pułapki (znaczniki, paski, światło).',
-          'TaskAutomation: uruchamia zadanie raz na aktywację. Zadanie musi działać jako usługa GM. Przekazywane są mu pułapka, wyzwalacz i dotknięte tokeny.',
-          'Condition Tracker 1.3.0 lub nowszy: nakłada stan na każdy dotknięty token.',
+          'TokenMod: zmienia żetony będące celem pułapki (znaczniki, paski, światło).',
+          'TaskAutomation: uruchamia zadanie raz na aktywację. Zadanie musi działać jako usługa MG. Przekazywane są mu pułapka, wyzwalacz i dotknięte żetony.',
+          'Condition Tracker 1.3.0 lub nowszy: nakłada stan na każdy dotknięty żeton.',
           'Locksmith 1.0.2 lub nowszy: wiąże pułapkę z zamkniętymi drzwiami lub oknem. Uruchamia ją nieudana próba otwarcia zamka, chybiona o co najmniej podany margines.',
           'ScriptCards: wywołuje skrypt akcją poleceń API i przekazuje ID za pomocą słów kluczowych.',
-          'Combat Encounter Director 1.0.4 lub nowszy: odsłania, ukrywa lub wzmacnia wybrane tokeny poleceniem API, np. !ced reveal --ids TARGET_ID.',
+          'Combat Encounter Director 1.0.4 lub nowszy: odsłania, ukrywa lub wzmacnia wybrane żetony poleceniem API, np. !ced reveal --ids TARGET_ID.',
           'Spawn Default Token 0.27 lub nowszy: przywołuje stwory przy celach poleceniem API, np. !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect i KABOOM: pokazywane, gdy są zainstalowane.',
         ],
@@ -15840,22 +15859,22 @@ const ItsaTrapMod = (() => {
         colKeyword: 'Słowo kluczowe',
         colDesc: 'Zastępowane przez',
         rows: {
-          TRAP_ID: 'ID tokena pułapki.',
-          VICTIM_ID: 'ID tokena ofiary.',
+          TRAP_ID: 'ID żetonu pułapki.',
+          VICTIM_ID: 'ID żetonu ofiary.',
           VICTIM_CHAR_ID: 'ID postaci ofiary.',
           VICTIM_CHAR_NAME: 'Nazwa postaci ofiary.',
           TARGET_ID:
-            'ID tokena celu (ofiara, token, który uruchomił pułapkę, pułapka lub wybrany token).',
-          TRIGGER_ID: 'ID tokena, który uruchomił pułapkę.',
+            'ID żetonu celu (ofiara, żeton, który uruchomił pułapkę, pułapka lub wybrany żeton).',
+          TRIGGER_ID: 'ID żetonu, który uruchomił pułapkę.',
           ACTIVATION_ID: 'ID tej aktywacji.',
-          AFFECTED_IDS: 'ID wszystkich dotkniętych tokenów, oddzielone przecinkami.',
+          AFFECTED_IDS: 'ID wszystkich dotkniętych żetonów, oddzielone przecinkami.',
           PAGE_ID: 'ID strony pułapki.',
         },
       },
       commands: {
         heading: 'Polecenia',
         intro:
-          'Tych poleceń może używać tylko GM. Pułapkę można wskazać przez ID tokena lub jej nazwę.',
+          'Tych poleceń może używać tylko MG. Pułapkę można wskazać przez ID żetonu lub jej nazwę.',
         colCommand: 'Polecenie',
         colDesc: 'Co robi',
       },
@@ -15865,7 +15884,7 @@ const ItsaTrapMod = (() => {
         colKey: 'Ustawienie',
         colDesc: 'Co robi',
         rows: {
-          language: 'Język kart czatu i notatek.',
+          language: 'Język kart czatu i materiałów.',
           theme:
             'Zasady twojego systemu gry dla ataków, rzutów obronnych, obrażeń i pasywnego wyszukiwania. Automatyczny używa Modu motywu zainstalowanego osobno.',
           announcer: 'Nazwa pokazywana przy komunikatach pułapek na czacie.',
@@ -15874,11 +15893,11 @@ const ItsaTrapMod = (() => {
           maxChainDepth: 'Najwięcej pułapek, które łańcuch może uruchomić po kolei.',
           outcomeTimeout:
             'Ile sekund czekać na wynik motywu przed wykonaniem zależnych od niego akcji.',
-          diagnostics: 'Czy problemy są szeptane do GM, czy tylko zapisywane w logu.',
+          diagnostics: 'Czy problemy są szeptane do MG, czy tylko zapisywane w logu.',
           restartDelayed:
             'Co dzieje się z opóźnionymi pułapkami, których czas minął, gdy sandbox nie działał.',
           showReadyMessage:
-            'Przy każdym uruchomieniu sandboxa API szepcze GM krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
+            'Przy każdym uruchomieniu sandboxa API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
         },
       },
       api: {
@@ -15898,7 +15917,7 @@ const ItsaTrapMod = (() => {
           registerTheme: 'Rejestruje motyw pułapek.',
         },
         events: [
-          'activated: wysyłane raz na aktywację, z ID aktywacji, pułapką, stroną, źródłem, tokenem, który ją uruchomił, i dotkniętymi tokenami.',
+          'activated: wysyłane raz na aktywację, z ID aktywacji, pułapką, stroną, źródłem, żetonem, który ją uruchomił, i dotkniętymi żetonami.',
           'outcome: wysyłane dla każdego celu, gdy motyw zgłosi wynik: hit, miss, saveFailed, savePassed, affected, unavailable lub error, z obrażeniami i ich typami.',
           'Mody mogą też wysyłać !itsatrap activate, rearm i reset.',
         ],
@@ -15906,7 +15925,7 @@ const ItsaTrapMod = (() => {
       upgrading: {
         heading: 'Aktualizacja z 3.x',
         points: [
-          'Pułapki zachowują ustawienia: pozostają w notatkach GM, a znaczniki cobweb, interdiction, fluffy-wing i bleeding-eye znaczą to samo co wcześniej.',
+          'Pułapki zachowują ustawienia: pozostają w notatkach MG, a znaczniki cobweb, interdiction, fluffy-wing i bleeding-eye znaczą to samo co wcześniej.',
           'Dźwięk, efekty, TokenMod, polecenia API i pułapki w łańcuchu wykonują się teraz raz na aktywację, a nie raz na ofiarę. Polecenia API używające VICTIM_ID nadal wykonują się dla każdej ofiary.',
           'Makro TrapMaker wysyła teraz !itsatrap trapmaker. Stare makra i przyciski nadal działają.',
           'Motywy pułapek dla 3.x nadal działają.',
@@ -15915,8 +15934,8 @@ const ItsaTrapMod = (() => {
       troubleshooting: {
         heading: 'Rozwiązywanie problemów',
         points: [
-          'ERROR: invalid TrapEffect JSON: notatki GM zmieniono ręcznie lub innym Modem. Otwórz TrapMaker i kliknij Przywróć albo skonfiguruj pułapkę od nowa.',
-          'Nic się nie dzieje, gdy token się porusza: sprawdź, czy pułapka jest na warstwie GM, ma znacznik pajęczyny i nie jest wyłączona oraz czy zainstalowano Token Collisions, Path Math i Vector Math.',
+          'ERROR: invalid TrapEffect JSON: notatki MG zmieniono ręcznie lub innym Modem. Otwórz TrapMaker i kliknij Przywróć albo skonfiguruj pułapkę od nowa.',
+          'Nic się nie dzieje, gdy żeton się porusza: sprawdź, czy pułapka jest na warstwie MG, ma znacznik pajęczyny i nie jest wyłączona oraz czy zainstalowano Token Collisions, Path Math i Vector Math.',
           'Zaznaczone linie lub kształty są odrzucane: muszą być rysunkami na tej samej stronie, a kształty muszą być wypełnione i zamknięte.',
           'Użyj !itsatrap check, aby wypisać problemy na stronie.',
         ],
@@ -15996,7 +16015,7 @@ const ItsaTrapMod = (() => {
         saveDc: 'ST rzutu obronnego',
         saveDcDesc: 'Jaki jest ST rzutu obronnego?',
         hideSave: 'Ukryj wynik rzutu',
-        hideSaveDesc: 'Pokazać wynik rzutu obronnego tylko GM?',
+        hideSaveDesc: 'Pokazać wynik rzutu obronnego tylko MG?',
         spotDc: 'ST pasywnej Percepcji',
         spotDcDesc: 'ST pasywnego testu umiejętności do wykrycia pułapki.',
         passiveSpotDc: 'ST pasywnej Spostrzegawczości',
@@ -16240,7 +16259,7 @@ const ItsaTrapMod = (() => {
       missingDependencies:
         "O It's a Trap! precisa destes Mods, que não estão instalados: {mods}. Instale-os a partir da biblioteca de Mods.",
       madeTrap:
-        'Este token passou a ser uma armadilha. Foi movido para a camada do GM e recebeu o marcador de teia.',
+        'Este token passou a ser uma armadilha. Foi movido para a camada do Mestre e recebeu o marcador de teia.',
       themeNeeds:
         'O tema de armadilhas {theme} precisa destes Mods, que não estão instalados: {mods}. Instale-os a partir da biblioteca de Mods.',
       chooseTheme: 'Escolha o tema de armadilhas do seu jogo nas Definições (!itsatrap settings).',
@@ -16261,7 +16280,7 @@ const ItsaTrapMod = (() => {
       journalRebuilt: 'Os folhetos «{help}» e «{deck}» foram reconstruídos.',
     },
     errors: {
-      gmOnly: 'Só um GM pode utilizar este comando.',
+      gmOnly: 'Só um Mestre pode utilizar este comando.',
       selectToken: 'Selecione primeiro um token.',
       trapNotFound: 'Não existe nenhuma armadilha «{trap}» nesta página.',
       nothingToRestore: 'Não há definições anteriores para repor.',
@@ -16295,10 +16314,11 @@ const ItsaTrapMod = (() => {
       },
     },
     config: {
-      badJson: 'Não foi possível ler as definições da armadilha nas notas do GM perto de: {near}',
-      notObject: 'As notas do GM da armadilha não contêm definições de armadilha.',
+      badJson:
+        'Não foi possível ler as definições da armadilha nas notas do Mestre perto de: {near}',
+      notObject: 'As notas do Mestre da armadilha não contêm definições de armadilha.',
       fixFirst:
-        'Corrija primeiro as definições da armadilha: use Repor, ou limpe as notas do GM e configure-a novamente.',
+        'Corrija primeiro as definições da armadilha: use Repor, ou limpe as notas do Mestre e configure-a novamente.',
       themeBroke:
         'O tema {theme} tornou as definições ilegíveis, por isso a alteração foi anulada.',
       badFields: 'Estas definições têm valores que não podem ser utilizados: {fields}',
@@ -16306,9 +16326,9 @@ const ItsaTrapMod = (() => {
     },
     checks: {
       configFallback:
-        'Não é possível ler as notas do GM ({detail}). Estão a ser utilizadas as últimas definições que funcionaram.',
+        'Não é possível ler as notas do Mestre ({detail}). Estão a ser utilizadas as últimas definições que funcionaram.',
       configBroken:
-        'Não é possível ler as notas do GM ({detail}) e não há definições anteriores para utilizar.',
+        'Não é possível ler as notas do Mestre ({detail}) e não há definições anteriores para utilizar.',
       badField: 'A definição «{field}» tem um valor que não pode ser utilizado.',
       noTriggerLines:
         'A área de ativação está definida como linhas, mas não foi escolhida nenhuma linha.',
@@ -16415,7 +16435,7 @@ const ItsaTrapMod = (() => {
       type: 'Tipo',
       message: 'Mensagem',
       disabled: 'Desativada',
-      gmOnly: 'Só para o GM',
+      gmOnly: 'Só para o Mestre',
       notes: 'Notas secretas',
       triggerPaths: 'Área de ativação',
       stopAt: 'Parar tokens',
@@ -16445,8 +16465,8 @@ const ItsaTrapMod = (() => {
       type: 'Tipo de armadilha (armadilha ou perigo ou inimigo escondido)',
       message: 'Mensagem mostrada quando dispara',
       disabled: 'Desativada?',
-      gmOnly: 'Mostrar só ao GM?',
-      notes: 'Notas secretas para o GM',
+      gmOnly: 'Mostrar só ao Mestre?',
+      notes: 'Notas secretas para o Mestre',
       triggerPaths: 'Área de ativação',
       stopAt: 'Onde os tokens param',
       ignores: 'Tokens ignorados',
@@ -16623,11 +16643,11 @@ const ItsaTrapMod = (() => {
         none: 'Nenhum',
       },
       diagnostics: {
-        gm: 'Sussurrar ao GM',
+        gm: 'Sussurrar ao Mestre',
         off: 'Só registar',
       },
       restartDelayed: {
-        ask: 'Perguntar ao GM',
+        ask: 'Perguntar ao Mestre',
         activate: 'Dispará-las',
         drop: 'Descartá-las',
       },
@@ -16653,11 +16673,12 @@ const ItsaTrapMod = (() => {
       settings: 'Mostra as definições.',
       setSetting: 'Altera uma definição.',
       lang: 'Altera o idioma.',
-      journal: 'Reconstrói os folhetos Help e Command Deck.',
+      journal: 'Reconstrói os folhetos Help e Painel de comandos.',
       help: 'Mostra estes comandos.',
       more: 'O folheto «{help}» explica todas as definições de armadilha.',
     },
     deck: {
+      title: 'Painel de comandos',
       menuTitle: 'Menu',
       menuDesc:
         'Menu, lista de armadilhas, verificação da página, armadilhas com atraso, definições e ajuda.',
@@ -16673,13 +16694,13 @@ const ItsaTrapMod = (() => {
       footer: 'Botões: «{deck}»',
       overview: {
         heading: 'Descrição geral',
-        body: "O It's a Trap! esconde armadilhas, portas secretas e outras surpresas na camada do GM. Quando um token passa pela área de ativação de uma armadilha, esta dispara: para o token, mostra uma mensagem, reproduz sons e efeitos, muda o cenário e entrega cada vítima ao tema de armadilhas para ataques, salvaguardas e dano. À medida que os tokens se movem, o tema também permite que as personagens detetem armadilhas de forma passiva. Selecione um token e clique na macro {macro} para configurar uma.",
+        body: "O It's a Trap! esconde armadilhas, portas secretas e outras surpresas na camada do Mestre. Quando um token passa pela área de ativação de uma armadilha, esta dispara: para o token, mostra uma mensagem, reproduz sons e efeitos, muda o cenário e entrega cada vítima ao tema de armadilhas para ataques, salvaguardas e dano. À medida que os tokens se movem, o tema também permite que as personagens detetem armadilhas de forma passiva. Selecione um token e clique na macro {macro} para configurar uma.",
       },
       quickStart: {
         heading: 'Início rápido',
         steps: [
           'Coloque um token no mapa onde está a armadilha.',
-          'Selecione-o e clique na macro TrapMaker. O token passa para a camada do GM e recebe o marcador de teia.',
+          'Selecione-o e clique na macro TrapMaker. O token passa para a camada do Mestre e recebe o marcador de teia.',
           'No TrapMaker defina a mensagem, a área de ativação e o que acontece quando dispara.',
           'Mova um token por cima para a testar, ou clique em Ativar.',
           'Clique em Rearmar para repor tudo e tentar de novo.',
@@ -16689,10 +16710,10 @@ const ItsaTrapMod = (() => {
         heading: 'TrapMaker',
         points: [
           'O TrapMaker é o cartão de definições da armadilha. O botão de cada linha pede o novo valor.',
-          'Os botões incluem o ID da armadilha, por isso dois GM podem editar duas armadilhas ao mesmo tempo.',
+          'Os botões incluem o ID da armadilha, por isso dois Mestres podem editar duas armadilhas ao mesmo tempo.',
           'Cada alteração é verificada antes de ser guardada. Uma alteração que falhe mantém as definições antigas e explica porquê.',
-          'Se as notas do GM estiverem danificadas, o TrapMaker avisa e propõe repor as últimas definições que funcionaram.',
-          'Não edite à mão as notas do GM de uma armadilha: são elas que guardam as definições.',
+          'Se as notas do Mestre estiverem danificadas, o TrapMaker avisa e propõe repor as últimas definições que funcionaram.',
+          'Não edite à mão as notas do Mestre de uma armadilha: são elas que guardam as definições.',
         ],
       },
       triggers: {
@@ -16712,7 +16733,7 @@ const ItsaTrapMod = (() => {
           'Área de disparo: este token, uma explosão com o raio indicado ou formas selecionadas. As formas têm de estar preenchidas e fechadas para apanharem os tokens no interior.',
           'Som, efeitos especiais, área de efeito, KABOOM, revelações, cenário, armadilhas encadeadas e comandos únicos são executados uma vez por disparo, independentemente do número de tokens apanhados.',
           'Cada token apanhado é passado ao tema, que lança os ataques ou salvaguardas e mostra o resultado.',
-          'Só para o GM: a mensagem e os resultados vão só para o GM, e os efeitos visíveis são ignorados.',
+          'Só para o Mestre: a mensagem e os resultados vão só para o Mestre, e os efeitos visíveis são ignorados.',
           'Eliminar depois: o token da armadilha é eliminado depois de disparar. Rearmar propõe criá-lo de novo.',
         ],
       },
@@ -16746,7 +16767,7 @@ const ItsaTrapMod = (() => {
       rearm: {
         heading: 'Rearmar',
         points: [
-          'Rearmar volta a ocultar o que a armadilha revelou ao disparar e devolve-a à camada do GM.',
+          'Rearmar volta a ocultar o que a armadilha revelou ao disparar e devolve-a à camada do Mestre.',
           'Volta a ligar uma armadilha que o Mod desligou durante o atraso. Uma armadilha que tenha desativado continua desativada.',
           'As ações de cenário marcadas como «anulado ao rearmar» repõem os seus tokens.',
           'Rearmar e repor deteção faz as duas coisas de uma vez.',
@@ -16764,7 +16785,7 @@ const ItsaTrapMod = (() => {
         heading: 'Outros Mods',
         points: [
           'TokenMod: altera os tokens que são alvo da armadilha (marcadores, barras, luz).',
-          'TaskAutomation: inicia uma tarefa uma vez por disparo. A tarefa tem de correr como serviço do GM. A armadilha, o token que a ativou e os tokens afetados são-lhe passados.',
+          'TaskAutomation: inicia uma tarefa uma vez por disparo. A tarefa tem de correr como serviço do Mestre. A armadilha, o token que a ativou e os tokens afetados são-lhe passados.',
           'Condition Tracker 1.3.0 ou posterior: adiciona uma condição a cada token afetado.',
           'Locksmith 1.0.2 ou posterior: liga uma armadilha a uma porta ou janela trancada. Uma abertura que falhe pelo menos pela margem faz disparar a armadilha.',
           'ScriptCards: chame um script com a ação de comandos de API e passe IDs com as palavras-chave.',
@@ -16805,7 +16826,7 @@ const ItsaTrapMod = (() => {
       commands: {
         heading: 'Comandos',
         intro:
-          'Só os GM podem utilizar estes comandos. Uma armadilha pode ser indicada pelo ID do token ou pelo nome.',
+          'Só os Mestres podem utilizar estes comandos. Uma armadilha pode ser indicada pelo ID do token ou pelo nome.',
         colCommand: 'Comando',
         colDesc: 'O que faz',
       },
@@ -16825,11 +16846,11 @@ const ItsaTrapMod = (() => {
           maxChainDepth: 'Número máximo de armadilhas que uma cadeia pode fazer disparar seguidas.',
           outcomeTimeout:
             'Segundos a aguardar o resultado do tema antes de executar as ações que dependem dele.',
-          diagnostics: 'Se os problemas são sussurrados ao GM ou apenas registados.',
+          diagnostics: 'Se os problemas são sussurrados ao Mestre ou apenas registados.',
           restartDelayed:
             'O que acontece às armadilhas com atraso cujo prazo passou enquanto a sandbox estava em baixo.',
           showReadyMessage:
-            'Sussurra ao GM um pequeno cartão com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+            'Sussurra ao Mestre um pequeno cartão com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
         },
       },
       api: {
@@ -16857,7 +16878,7 @@ const ItsaTrapMod = (() => {
       upgrading: {
         heading: 'Atualizar a partir da 3.x',
         points: [
-          'As armadilhas mantêm as definições: continuam nas notas do GM, e os marcadores cobweb, interdiction, fluffy-wing e bleeding-eye significam o mesmo que antes.',
+          'As armadilhas mantêm as definições: continuam nas notas do Mestre, e os marcadores cobweb, interdiction, fluffy-wing e bleeding-eye significam o mesmo que antes.',
           'Som, efeitos, TokenMod, comandos de API e armadilhas encadeadas passam a ser executados uma vez por disparo, e não uma vez por vítima. Os comandos de API que usavam VICTIM_ID continuam a ser executados para cada vítima.',
           'A macro TrapMaker passa a enviar !itsatrap trapmaker. As macros e os botões antigos continuam a funcionar.',
           'Os temas de armadilhas para a 3.x continuam a funcionar.',
@@ -16866,8 +16887,8 @@ const ItsaTrapMod = (() => {
       troubleshooting: {
         heading: 'Resolução de problemas',
         points: [
-          'ERROR: invalid TrapEffect JSON: as notas do GM foram alteradas à mão ou por outro Mod. Abra o TrapMaker e clique em Repor, ou configure a armadilha novamente.',
-          'Não acontece nada quando um token se move: verifique se a armadilha está na camada do GM, tem o marcador de teia e não está desativada, e se o Token Collisions, o Path Math e o Vector Math estão instalados.',
+          'ERROR: invalid TrapEffect JSON: as notas do Mestre foram alteradas à mão ou por outro Mod. Abra o TrapMaker e clique em Repor, ou configure a armadilha novamente.',
+          'Não acontece nada quando um token se move: verifique se a armadilha está na camada do Mestre, tem o marcador de teia e não está desativada, e se o Token Collisions, o Path Math e o Vector Math estão instalados.',
           'As linhas ou formas selecionadas são recusadas: têm de ser desenhos na mesma página, e as formas têm de estar preenchidas e fechadas.',
           'Use !itsatrap check para listar os problemas da página.',
         ],
@@ -16948,7 +16969,7 @@ const ItsaTrapMod = (() => {
         saveDc: 'CD da salvaguarda',
         saveDcDesc: 'Qual é a CD da salvaguarda?',
         hideSave: 'Ocultar salvaguarda',
-        hideSaveDesc: 'Mostrar o resultado da salvaguarda só ao GM?',
+        hideSaveDesc: 'Mostrar o resultado da salvaguarda só ao Mestre?',
         spotDc: 'CD de Perceção passiva',
         spotDcDesc: 'A CD do teste passivo de perícia para detetar a armadilha.',
         passiveSpotDc: 'CD de Observar passiva',
@@ -17609,11 +17630,12 @@ const ItsaTrapMod = (() => {
       settings: 'Mostra as configurações.',
       setSetting: 'Altera uma configuração.',
       lang: 'Altera o idioma.',
-      journal: 'Recria os folhetos Help e Command Deck.',
+      journal: 'Recria os folhetos Help e Painel de comandos.',
       help: 'Mostra estes comandos.',
       more: 'O folheto “{help}” explica cada configuração de armadilha.',
     },
     deck: {
+      title: 'Painel de comandos',
       menuTitle: 'Menu',
       menuDesc:
         'Menu, lista de armadilhas, verificação da página, armadilhas com atraso, configurações e ajuda.',
@@ -18145,19 +18167,19 @@ const ItsaTrapMod = (() => {
     messages: {
       trapNotes: 'Секретные заметки:',
       readyHint:
-        'Выберите жетон и нажмите макрос {macro} (или введите !itsatrap trapmaker), чтобы сделать его ловушкой. Введите !itsatrap, чтобы открыть меню.',
+        'Выберите токен и нажмите макрос {macro} (или введите !itsatrap trapmaker), чтобы сделать его ловушкой. Введите !itsatrap, чтобы открыть меню.',
       upgraded:
         'Обновлено до версии {version}. Ловушки сохраняют свои настройки. Новое: перезарядка, сброс обнаружения, действия с декорациями, цели для TokenMod и API-команд, проверка линий срабатывания и фигур, а также встроенные темы ловушек (выберите свою в «Настройках»).',
       missingDependencies:
         "It's a Trap! нужны эти Mod, которые не установлены: {mods}. Установите их из библиотеки Mod.",
-      madeTrap: 'Этот жетон теперь ловушка. Он перемещён на слой ГМ и получил метку паутины.',
+      madeTrap: 'Этот токен теперь ловушка. Он перемещён на слой мастера и получил метку паутины.',
       themeNeeds:
         'Теме ловушек {theme} нужны эти Mod, которые не установлены: {mods}. Установите их из библиотеки Mod.',
       chooseTheme: 'Выберите тему ловушек для своей игры в «Настройках» (!itsatrap settings).',
       notSaved: 'Не сохранено.',
       savedWithWarnings: 'Сохранено, но проверьте следующее:',
       rearmed:
-        'Ловушка {trap} перезаряжена. Возвращено раскрытых объектов: {moved}, жетонов декораций: {scenery}.',
+        'Ловушка {trap} перезаряжена. Возвращено раскрытых объектов: {moved}, токенов декораций: {scenery}.',
       rearmEnabled: 'Ловушка была выключена, пока ждала своей задержки. Она снова включена.',
       detectionReset: 'Ловушку {trap} снова можно обнаружить.',
       stillDisabled:
@@ -18165,26 +18187,26 @@ const ItsaTrapMod = (() => {
       trapDeleted:
         'Эта ловушка была удалена после срабатывания. Создайте её заново из копии, сохранённой при удалении.',
       recreated:
-        'Ловушка {trap} создана заново. Связанные ловушки и связи, указывавшие на старый жетон, нужно настроить снова.',
+        'Ловушка {trap} создана заново. Связанные ловушки и связи, указывавшие на старый токен, нужно настроить снова.',
       settingChanged: '{setting}: теперь {value}.',
       settingsReset: 'Настройки возвращены к значениям по умолчанию.',
-      journalRebuilt: 'Раздатки «{help}» и «{deck}» пересозданы.',
+      journalRebuilt: 'Раздаточные материалы «{help}» и «{deck}» пересозданы.',
     },
     errors: {
-      gmOnly: 'Эту команду может использовать только ГМ.',
-      selectToken: 'Сначала выберите жетон.',
+      gmOnly: 'Эту команду может использовать только мастер.',
+      selectToken: 'Сначала выберите токен.',
       trapNotFound: 'На этой странице нет ловушки «{trap}».',
       nothingToRestore: 'Нет прежних настроек, которые можно вернуть.',
       noPending: 'Эта отложенная ловушка уже сработала или была отменена.',
       badSetting: '«{value}» — недопустимое значение для {setting}.',
       unknownCommand: 'Неизвестная команда «{command}».',
       tryHelp: 'Введите !itsatrap help, чтобы увидеть команды.',
-      noTokensSelected: 'Жетоны не выбраны.',
+      noTokensSelected: 'Токены не выбраны.',
       recreate: {
         noCopy:
           'Копия этой ловушки не сохранилась. Заново можно создать только ловушки, удалённые после срабатывания.',
         createFailed:
-          'Roll20 не смог создать жетон заново. Возможно, его изображение из маркетплейса.',
+          'Roll20 не смог создать токен заново. Возможно, его изображение из маркетплейса.',
       },
     },
     activation: {
@@ -18206,18 +18228,18 @@ const ItsaTrapMod = (() => {
       },
     },
     config: {
-      badJson: 'Не удалось прочитать настройки ловушки в заметках ГМ возле: {near}',
-      notObject: 'Заметки ГМ этой ловушки не содержат настроек ловушки.',
+      badJson: 'Не удалось прочитать настройки ловушки в заметках мастера возле: {near}',
+      notObject: 'Заметки мастера этой ловушки не содержат настроек ловушки.',
       fixFirst:
-        'Сначала исправьте настройки ловушки: нажмите «Вернуть рабочие настройки» или очистите заметки ГМ и настройте её заново.',
+        'Сначала исправьте настройки ловушки: нажмите «Вернуть рабочие настройки» или очистите заметки мастера и настройте её заново.',
       themeBroke: 'Тема {theme} сделала настройки нечитаемыми, поэтому изменение отменено.',
       badFields: 'У этих настроек недопустимые значения: {fields}',
       notSaved: 'Не удалось сохранить {trap}: {fields}',
     },
     checks: {
       configFallback:
-        'Не удаётся прочитать заметки ГМ ({detail}). Используются последние рабочие настройки.',
-      configBroken: 'Не удаётся прочитать заметки ГМ ({detail}), а прежних настроек нет.',
+        'Не удаётся прочитать заметки мастера ({detail}). Используются последние рабочие настройки.',
+      configBroken: 'Не удаётся прочитать заметки мастера ({detail}), а прежних настроек нет.',
       badField: 'У настройки «{field}» недопустимое значение.',
       noTriggerLines: 'Для зоны срабатывания выбраны линии, но ни одна линия не указана.',
       triggerMissing: 'Линии срабатывания ({id}) больше нет.',
@@ -18226,15 +18248,15 @@ const ItsaTrapMod = (() => {
       areaMissing: 'Фигуры зоны действия ({id}) больше нет.',
       areaOtherPage: 'Фигура зоны действия ({id}) находится на другой странице.',
       areaNotFilled:
-        'У фигуры зоны действия ({id}) нет заливки, поэтому жетоны ловит только её контур.',
+        'У фигуры зоны действия ({id}) нет заливки, поэтому токены ловит только её контур.',
       areaNotClosed:
-        'Фигура зоны действия ({id}) не замкнута, поэтому жетоны ловит только её контур.',
-      ignoreMissing: 'Игнорируемого жетона ({id}) больше нет.',
-      tokenMissing: 'Жетона, выбранного для действий ({id}), больше нет.',
-      artMissing: 'Жетона с изображением раскрытия ({id}) больше нет.',
-      sceneryMissing: 'Жетона декорации ({id}) больше нет.',
+        'Фигура зоны действия ({id}) не замкнута, поэтому токены ловит только её контур.',
+      ignoreMissing: 'Игнорируемого токена ({id}) больше нет.',
+      tokenMissing: 'Токена, выбранного для действий ({id}), больше нет.',
+      artMissing: 'Токена с изображением раскрытия ({id}) больше нет.',
+      sceneryMissing: 'Токена декорации ({id}) больше нет.',
       chainMissing: 'Связанной ловушки ({id}) больше нет.',
-      delayStops: 'У ловушки есть задержка, поэтому жетоны, задевшие её, не останавливаются.',
+      delayStops: 'У ловушки есть задержка, поэтому токены, задевшие её, не останавливаются.',
     },
     geometry: {
       notAPath:
@@ -18242,16 +18264,16 @@ const ItsaTrapMod = (() => {
       otherPage: 'Выбранный рисунок ({id}) находится на другой странице.',
       noLines: 'Выберите одну или несколько линий для срабатывания.',
       notFilled:
-        'У фигуры {id} нет заливки. Задайте ей цвет заливки, чтобы ловить жетоны внутри неё.',
-      notClosed: 'Фигура {id} не замкнута. Замкните её, чтобы ловить жетоны внутри неё.',
+        'У фигуры {id} нет заливки. Задайте ей цвет заливки, чтобы ловить токены внутри неё.',
+      notClosed: 'Фигура {id} не замкнута. Замкните её, чтобы ловить токены внутри неё.',
       noShapes: 'Выберите одну или несколько залитых фигур для зоны действия.',
     },
     problems: {
       notANumber: '«{value}» — не число.',
       badChoice: '«{value}» — нет среди вариантов.',
       badVector: '«{value}» — не вектор. Используйте [x y] или [x,y] в клетках.',
-      selectTokens: 'Сначала выберите жетоны, затем нажмите кнопку.',
-      selectTraps: 'Сначала выберите жетоны других ловушек, затем нажмите кнопку.',
+      selectTokens: 'Сначала выберите токены, затем нажмите кнопку.',
+      selectTraps: 'Сначала выберите токены других ловушек, затем нажмите кнопку.',
       selectLocks: 'Сначала выберите запертые двери или окна, затем нажмите кнопку.',
       whenNeedsTargets:
         'От результата могут зависеть только действия над жертвами. Это действие выполняется каждый раз.',
@@ -18280,10 +18302,10 @@ const ItsaTrapMod = (() => {
       loop: 'Ловушка {trap} уже срабатывает, поэтому цепочка остановлена на ней.',
       tooDeep: 'Цепочка на {trap} имеет глубину {depth} ловушек, поэтому она остановлена.',
       marketplaceImage:
-        'У жетона {name} изображение из маркетплейса, поэтому его сторону нельзя изменить.',
-      noSide: 'У жетона {name} нет стороны {side} (всего сторон: {count}).',
+        'У токена {name} изображение из маркетплейса, поэтому его сторону нельзя изменить.',
+      noSide: 'У токена {name} нет стороны {side} (всего сторон: {count}).',
       outcomeError: '{trap}: тема сообщила об ошибке: {error}',
-      sceneryMissing: '{trap}: жетона декорации {id} больше нет.',
+      sceneryMissing: '{trap}: токена декорации {id} больше нет.',
       soundMissing: 'В музыкальном автомате нет трека «{sound}».',
       taskRefused:
         'TaskAutomation не запустил задачу «{task}» для {trap}. Проверьте, что задача существует и её разрешено запускать из Mod.',
@@ -18310,20 +18332,20 @@ const ItsaTrapMod = (() => {
       trigger:
         'Чтобы использовать линии для срабатывания, выберите линии, а затем «Выбранные линии».',
       area: 'Чтобы использовать фигуры как зону, выберите залитые замкнутые фигуры, а затем «Выбранные фигуры».',
-      tokensTarget: 'Для цели «Выбранные жетоны» выделите жетоны перед нажатием кнопки.',
+      tokensTarget: 'Для цели «Выбранные токены» выделите токены перед нажатием кнопки.',
       scenery:
-        'Выберите жетоны декораций, затем нажмите «Скрыть», «Показать» или «Сторона». Декорации меняются один раз за срабатывание.',
+        'Выберите токены декораций, затем нажмите «Скрыть», «Показать» или «Сторона». Декорации меняются один раз за срабатывание.',
     },
     props: {
       name: 'Название',
       type: 'Тип',
       message: 'Сообщение',
       disabled: 'Отключена',
-      gmOnly: 'Только ГМ',
+      gmOnly: 'Только мастер',
       notes: 'Секретные заметки',
       triggerPaths: 'Зона срабатывания',
-      stopAt: 'Остановка жетонов',
-      ignores: 'Игнорируемые жетоны',
+      stopAt: 'Остановка токенов',
+      ignores: 'Игнорируемые токены',
       flying: 'Действует на летающих',
       delay: 'Задержка',
       effectShape: 'Зона действия',
@@ -18349,12 +18371,12 @@ const ItsaTrapMod = (() => {
       type: 'Тип ловушки (ловушка или опасность или скрытый враг)',
       message: 'Сообщение при срабатывании',
       disabled: 'Отключена?',
-      gmOnly: 'Показывать только ГМ?',
-      notes: 'Секретные заметки для ГМ',
+      gmOnly: 'Показывать только мастеру?',
+      notes: 'Секретные заметки для мастера',
       triggerPaths: 'Зона срабатывания',
-      stopAt: 'Где останавливать жетоны',
-      ignores: 'Игнорируемые жетоны',
-      flying: 'Действует на летающие жетоны?',
+      stopAt: 'Где останавливать токены',
+      ignores: 'Игнорируемые токены',
+      flying: 'Действует на летающие токены?',
       delay: 'Задержка в секундах (пусто — без задержки)',
       effectShape: 'Зона действия',
       effectDistance: 'Радиус взрыва',
@@ -18392,14 +18414,14 @@ const ItsaTrapMod = (() => {
     choices: {
       yes: 'Да',
       no: 'Нет',
-      selfRectangle: 'Этот жетон (прямоугольник)',
-      selfCircle: 'Этот жетон (круг)',
+      selfRectangle: 'Этот токен (прямоугольник)',
+      selfCircle: 'Этот токен (круг)',
       selectedLines: 'Выбранные линии',
       none: 'Нет',
-      selectedTokens: 'Выбранные жетоны',
+      selectedTokens: 'Выбранные токены',
       selectedTraps: 'Выбранные ловушки',
       selectedLocks: 'Выбранные двери и окна',
-      self: 'Этот жетон',
+      self: 'Этот токен',
       burst: 'Взрыв',
       selectedShapes: 'Выбранные фигуры',
     },
@@ -18408,38 +18430,38 @@ const ItsaTrapMod = (() => {
       defaultTrapName: 'Хитрая ловушка',
       none: 'Нет',
       lines: 'Линий: {count}',
-      selfRectangle: 'Этот жетон (прямоугольник)',
-      selfCircle: 'Этот жетон (круг)',
+      selfRectangle: 'Этот токен (прямоугольник)',
+      selfCircle: 'Этот токен (круг)',
       stop: {
         center: 'В центре',
         edge: 'На краю',
         none: 'Не останавливать',
       },
-      tokens: 'Жетонов: {count}',
+      tokens: 'Токенов: {count}',
       seconds: '{n} с',
       area: {
-        self: 'Этот жетон',
+        self: 'Этот токен',
         burst: 'Взрыв',
       },
       shapes: 'Фигур: {count}',
       traps: 'Ловушек: {count}',
       reveal: 'При срабатывании: {activate} • При обнаружении: {detect} • Слой: {layer}',
-      artLinked: 'Жетонов с изображением: {count}',
-      noArt: 'Сам жетон ловушки',
+      artLinked: 'Токенов с изображением: {count}',
+      noArt: 'Сам токен ловушки',
       rounds: 'Раундов: {n}',
       untilRemoved: 'До снятия',
       lock: 'провал на {margin}+',
     },
     layers: {
       map: 'Карта',
-      objects: 'Жетоны',
+      objects: 'Токены',
     },
     targets: {
       victims: 'Каждая жертва',
       once: 'Один раз',
-      trigger: 'Жетон, задевший ловушку',
-      trap: 'Жетон ловушки',
-      tokens: 'Выбранные жетоны',
+      trigger: 'Токен, задевший ловушку',
+      trap: 'Токен ловушки',
+      tokens: 'Выбранные токены',
     },
     when: {
       always: 'Всегда',
@@ -18450,9 +18472,9 @@ const ItsaTrapMod = (() => {
       savePassed: 'Спасбросок успешен',
     },
     scenery: {
-      hide: 'Скрыть жетоны: {count}',
-      reveal: 'Показать жетоны ({count}) на слое {layer}',
-      side: 'Повернуть жетоны ({count}) на сторону {side}',
+      hide: 'Скрыть токены: {count}',
+      reveal: 'Показать токены ({count}) на слое {layer}',
+      side: 'Повернуть токены ({count}) на сторону {side}',
       resets: 'отменяется при перезарядке',
     },
     buttons: {
@@ -18479,7 +18501,7 @@ const ItsaTrapMod = (() => {
       resetSettings: 'Сбросить настройки',
       recreate: 'Создать заново',
       rearmAll: 'Перезарядить и сбросить обнаружение',
-      rebuild: 'Пересоздать раздатки',
+      rebuild: 'Пересоздать раздаточные материалы',
       hideReady: 'Скрыть при загрузке',
     },
     menu: {
@@ -18490,7 +18512,7 @@ const ItsaTrapMod = (() => {
       pending: 'Отложенные',
       theme: 'Тема',
       companions: 'Другие Mod',
-      hint: 'Выберите жетон и нажмите {macro}, чтобы настроить ловушку.',
+      hint: 'Выберите токен и нажмите {macro}, чтобы настроить ловушку.',
       noTraps: 'На этой странице пока нет ловушек.',
       checked: 'Проверено ловушек: {traps}. Проблем: {problems}.',
       noPending: 'Отложенных ловушек нет.',
@@ -18527,11 +18549,11 @@ const ItsaTrapMod = (() => {
         none: 'Нет',
       },
       diagnostics: {
-        gm: 'Шептать ГМ',
+        gm: 'Шептать мастеру',
         off: 'Только в журнал',
       },
       restartDelayed: {
-        ask: 'Спросить ГМ',
+        ask: 'Спросить мастера',
         activate: 'Привести в действие',
         drop: 'Отменить',
       },
@@ -18543,9 +18565,9 @@ const ItsaTrapMod = (() => {
     help: {
       menu: 'Показать меню.',
       trapmaker:
-        'Открыть TrapMaker для выбранного жетона и сделать его ловушкой, если он ещё не ловушка.',
+        'Открыть TrapMaker для выбранного токена и сделать его ловушкой, если он ещё не ловушка.',
       traps: 'Показать ловушки на этой странице.',
-      check: 'Проверить все ловушки на странице на отсутствующие линии, фигуры и жетоны.',
+      check: 'Проверить все ловушки на странице на отсутствующие линии, фигуры и токены.',
       activate:
         'Привести ловушку в действие сейчас (--now пропускает задержку, --force срабатывает даже у отключённой ловушки).',
       rearm:
@@ -18556,17 +18578,18 @@ const ItsaTrapMod = (() => {
       settings: 'Показать настройки.',
       setSetting: 'Изменить настройку.',
       lang: 'Сменить язык.',
-      journal: 'Пересоздать раздатки справки и колоды команд.',
+      journal: 'Пересоздать раздаточные материалы: справку и панель команд.',
       help: 'Показать эти команды.',
-      more: 'Раздатка «{help}» описывает все настройки ловушек.',
+      more: 'Раздаточный материал «{help}» описывает все настройки ловушек.',
     },
     deck: {
+      title: 'Панель команд',
       menuTitle: 'Меню',
       menuDesc: 'Меню, список ловушек, проверка страницы, отложенные ловушки, настройки и справка.',
       selectedTitle: 'Выбранная ловушка',
-      selectedDesc: 'Сначала выберите жетон ловушки.',
+      selectedDesc: 'Сначала выберите токен ловушки.',
       toolsTitle: 'Инструменты',
-      toolsDesc: 'Пересоздайте эти раздатки после смены языка.',
+      toolsDesc: 'Пересоздайте эти раздаточные материалы после смены языка.',
       footer: 'Макрос {macro} открывает TrapMaker. Полное руководство: «{help}».',
     },
     handout: {
@@ -18575,15 +18598,15 @@ const ItsaTrapMod = (() => {
       footer: 'Кнопки: «{deck}»',
       overview: {
         heading: 'Обзор',
-        body: "It's a Trap! прячет ловушки, потайные двери и другие сюрпризы на слое ГМ. Когда жетон проходит через зону срабатывания ловушки, она срабатывает: останавливает жетон, показывает сообщение, проигрывает звуки и эффекты, меняет декорации и передаёт каждую жертву теме ловушек для атак, спасбросков и урона. Пока жетоны движутся, тема также позволяет персонажам замечать ловушки пассивно. Выберите жетон и нажмите макрос {macro}, чтобы настроить ловушку.",
+        body: "It's a Trap! прячет ловушки, потайные двери и другие сюрпризы на слое мастера. Когда токен проходит через зону срабатывания ловушки, она срабатывает: останавливает токен, показывает сообщение, проигрывает звуки и эффекты, меняет декорации и передаёт каждую жертву теме ловушек для атак, спасбросков и урона. Пока токены движутся, тема также позволяет персонажам замечать ловушки пассивно. Выберите токен и нажмите макрос {macro}, чтобы настроить ловушку.",
       },
       quickStart: {
         heading: 'Быстрый старт',
         steps: [
-          'Поставьте жетон на карту там, где находится ловушка.',
-          'Выберите его и нажмите макрос TrapMaker. Жетон переместится на слой ГМ и получит метку паутины.',
+          'Поставьте токен на карту там, где находится ловушка.',
+          'Выберите его и нажмите макрос TrapMaker. Токен переместится на слой мастера и получит метку паутины.',
           'В TrapMaker задайте сообщение, зону срабатывания и то, что происходит при срабатывании.',
-          'Проведите жетон по ловушке, чтобы проверить её, или нажмите «Активировать».',
+          'Проведите токен по ловушке, чтобы проверить её, или нажмите «Активировать».',
           'Нажмите «Перезарядить», чтобы всё вернуть и попробовать снова.',
         ],
       },
@@ -18591,37 +18614,37 @@ const ItsaTrapMod = (() => {
         heading: 'TrapMaker',
         points: [
           'TrapMaker — карточка настроек ловушки. Кнопка в каждой строке запрашивает новое значение.',
-          'Кнопки содержат ID ловушки, поэтому два ГМ могут одновременно редактировать две ловушки.',
+          'Кнопки содержат ID ловушки, поэтому два мастера могут одновременно редактировать две ловушки.',
           'Каждое изменение проверяется перед сохранением. Неудачное изменение оставляет старые настройки и объясняет причину.',
-          'Если заметки ГМ повреждены, TrapMaker сообщит об этом и предложит вернуть последние рабочие настройки.',
-          'Не редактируйте заметки ГМ ловушки вручную: в них хранятся её настройки.',
+          'Если заметки мастера повреждены, TrapMaker сообщит об этом и предложит вернуть последние рабочие настройки.',
+          'Не редактируйте заметки мастера ловушки вручную: в них хранятся её настройки.',
         ],
       },
       triggers: {
         heading: 'Срабатывание',
         points: [
-          'Этот жетон (прямоугольник или круг): зона срабатывания — область самого жетона ловушки.',
-          'Выбранные линии: выберите одну или несколько линий на той же странице, затем «Выбранные линии». Жетон, пересекающий любую из них, приводит ловушку в действие.',
+          'Этот токен (прямоугольник или круг): зона срабатывания — область самого токена ловушки.',
+          'Выбранные линии: выберите одну или несколько линий на той же странице, затем «Выбранные линии». Токен, пересекающий любую из них, приводит ловушку в действие.',
           'Нет: ловушка никогда не срабатывает от движения. Подходит для потайных дверей, которые можно только обнаружить.',
-          'Остановка жетонов: в центре ловушки, на краю зоны срабатывания или вовсе нет. Ловушка с задержкой никогда не останавливает жетоны.',
-          'Летающие жетоны (метка fluffy-wing) игнорируются, если не включено «Действует на летающих».',
+          'Остановка токенов: в центре ловушки, на краю зоны срабатывания или вовсе нет. Ловушка с задержкой никогда не останавливает токены.',
+          'Летающие токены (метка fluffy-wing) игнорируются, если не включено «Действует на летающих».',
           'Задержка: ловушка срабатывает через указанное число секунд. Пока она ждёт, она выключена, а ожидание переживает перезапуск песочницы.',
         ],
       },
       activation: {
         heading: 'Когда срабатывает',
         points: [
-          'Зона действия: этот жетон, взрыв заданного радиуса или выбранные фигуры. Фигуры должны быть залиты и замкнуты, чтобы ловить жетоны внутри.',
-          'Звук, спецэффекты, область эффекта, KABOOM, раскрытие, декорации, связанные ловушки и однократные команды выполняются один раз за срабатывание, сколько бы жетонов ни попалось.',
-          'Каждый пойманный жетон передаётся теме, которая бросает атаки или спасброски и показывает результат.',
-          'Только ГМ: сообщение и результаты видит только ГМ, а видимые эффекты пропускаются.',
-          'Удалить после: жетон ловушки удаляется после срабатывания. Перезарядка предложит создать его заново.',
+          'Зона действия: этот токен, взрыв заданного радиуса или выбранные фигуры. Фигуры должны быть залиты и замкнуты, чтобы ловить токены внутри.',
+          'Звук, спецэффекты, область эффекта, KABOOM, раскрытие, декорации, связанные ловушки и однократные команды выполняются один раз за срабатывание, сколько бы токенов ни попалось.',
+          'Каждый пойманный токен передаётся теме, которая бросает атаки или спасброски и показывает результат.',
+          'Только мастер: сообщение и результаты видит только мастер, а видимые эффекты пропускаются.',
+          'Удалить после: токен ловушки удаляется после срабатывания. Перезарядка предложит создать его заново.',
         ],
       },
       targets: {
         heading: 'Действия и цели',
         points: [
-          'У TokenMod и API-команд есть цель: каждая жертва, один раз, жетон, задевший ловушку, жетон ловушки или выбранные жетоны.',
+          'У TokenMod и API-команд есть цель: каждая жертва, один раз, токен, задевший ловушку, токен ловушки или выбранные токены.',
           'Команды для каждой жертвы могут зависеть от результата: всегда, затронут, попадание, промах, спасбросок провален или успешен.',
           'Разделяйте несколько API-команд через ;; и используйте ключевые слова ниже для ID.',
         ],
@@ -18629,28 +18652,28 @@ const ItsaTrapMod = (() => {
       scenery: {
         heading: 'Декорации',
         points: [
-          'Действия с декорациями меняют другие жетоны при срабатывании ловушки: скрывают их, показывают на слое карты или жетонов или поворачивают на другую сторону.',
+          'Действия с декорациями меняют другие токены при срабатывании ловушки: скрывают их, показывают на слое карты или токенов или поворачивают на другую сторону.',
           'Например, верёвочный мост поворачивается на сторону с разрушенным мостом. Декорации меняются один раз, а не для каждой жертвы.',
-          'Отметьте действие как «отменяется при перезарядке», чтобы вернуть жетон при перезарядке ловушки.',
-          'Жетоны с изображениями из маркетплейса не могут менять сторону. Сначала загрузите изображения в свою библиотеку.',
+          'Отметьте действие как «отменяется при перезарядке», чтобы вернуть токен при перезарядке ловушки.',
+          'Токены с изображениями из маркетплейса не могут менять сторону. Сначала загрузите изображения в свою библиотеку.',
         ],
       },
       detection: {
         heading: 'Обнаружение и раскрытие',
         points: [
-          'Пока жетоны движутся, тема бросает пассивный поиск ловушек, которые они видят в пределах дальности поиска. Стены закрывают обзор.',
+          'Пока токены движутся, тема бросает пассивный поиск ловушек, которые они видят в пределах дальности поиска. Стены закрывают обзор.',
           'Обнаруженная ловушка получает круг и пинг, а её линии срабатывания и фигуры становятся видны.',
           'Раскрытие переносит ловушку (или её изображение) на видимый слой, когда она срабатывает или её обнаруживают.',
-          'Если задано изображение раскрытия, показывается оно, а жетон ловушки остаётся скрытым и взведённым.',
+          'Если задано изображение раскрытия, показывается оно, а токен ловушки остаётся скрытым и взведённым.',
           'Сброс обнаружения убирает круг, скрывает то, что показало обнаружение, и позволяет персонажам снова заметить ловушку.',
         ],
       },
       rearm: {
         heading: 'Перезарядка',
         points: [
-          'Перезарядка снова скрывает то, что ловушка раскрыла при срабатывании, и возвращает её на слой ГМ.',
+          'Перезарядка снова скрывает то, что ловушка раскрыла при срабатывании, и возвращает её на слой мастера.',
           'Она снова включает ловушку, которую Mod выключил на время задержки. Ловушка, отключённая вами, остаётся отключённой.',
-          'Действия с декорациями, отмеченные «отменяется при перезарядке», возвращают свои жетоны.',
+          'Действия с декорациями, отмеченные «отменяется при перезарядке», возвращают свои токены.',
           '«Перезарядить и сбросить обнаружение» делает и то и другое сразу.',
         ],
       },
@@ -18665,12 +18688,12 @@ const ItsaTrapMod = (() => {
       companions: {
         heading: 'Другие Mod',
         points: [
-          'TokenMod: изменяет жетоны, на которые нацелена ловушка (метки, полосы, свет).',
-          'TaskAutomation: запускает задачу один раз за срабатывание. Задача должна выполняться как служба ГМ. Ей передаются ловушка, задевший жетон и затронутые жетоны.',
-          'Condition Tracker 1.3.0 или новее: добавляет состояние каждому затронутому жетону.',
+          'TokenMod: изменяет токены, на которые нацелена ловушка (метки, полосы, свет).',
+          'TaskAutomation: запускает задачу один раз за срабатывание. Задача должна выполняться как служба мастера. Ей передаются ловушка, задевший токен и затронутые токены.',
+          'Condition Tracker 1.3.0 или новее: добавляет состояние каждому затронутому токену.',
           'Locksmith 1.0.2 или новее: связывает ловушку с запертой дверью или окном. Проваленный взлом не меньше чем на заданный запас приводит её в действие.',
           'ScriptCards: вызывайте скрипт действием API-команд и передавайте ID через ключевые слова.',
-          'Combat Encounter Director 1.0.4 или новее: раскрывает, скрывает или усиливает выбранные жетоны API-командой, например !ced reveal --ids TARGET_ID.',
+          'Combat Encounter Director 1.0.4 или новее: раскрывает, скрывает или усиливает выбранные токены API-командой, например !ced reveal --ids TARGET_ID.',
           'Spawn Default Token 0.27 или новее: призывайте существ к целям API-командой, например !Spawn --name|Goblin --ids|TARGET_ID.',
           'Areas of Effect и KABOOM: показываются, если установлены.',
         ],
@@ -18692,21 +18715,21 @@ const ItsaTrapMod = (() => {
         colKeyword: 'Ключевое слово',
         colDesc: 'Заменяется на',
         rows: {
-          TRAP_ID: 'ID жетона ловушки.',
-          VICTIM_ID: 'ID жетона жертвы.',
+          TRAP_ID: 'ID токена ловушки.',
+          VICTIM_ID: 'ID токена жертвы.',
           VICTIM_CHAR_ID: 'ID персонажа жертвы.',
           VICTIM_CHAR_NAME: 'Имя персонажа жертвы.',
-          TARGET_ID: 'ID жетона цели (жертва, задевший жетон, ловушка или выбранный жетон).',
-          TRIGGER_ID: 'ID жетона, задевшего ловушку.',
+          TARGET_ID: 'ID токена цели (жертва, задевший токен, ловушка или выбранный токен).',
+          TRIGGER_ID: 'ID токена, задевшего ловушку.',
           ACTIVATION_ID: 'ID этого срабатывания.',
-          AFFECTED_IDS: 'ID всех затронутых жетонов через запятую.',
+          AFFECTED_IDS: 'ID всех затронутых токенов через запятую.',
           PAGE_ID: 'ID страницы ловушки.',
         },
       },
       commands: {
         heading: 'Команды',
         intro:
-          'Эти команды доступны только ГМ. Ловушку можно указать по ID жетона или по названию.',
+          'Эти команды доступны только мастеру. Ловушку можно указать по ID токена или по названию.',
         colCommand: 'Команда',
         colDesc: 'Что делает',
       },
@@ -18716,7 +18739,7 @@ const ItsaTrapMod = (() => {
         colKey: 'Настройка',
         colDesc: 'Что делает',
         rows: {
-          language: 'Язык карточек в чате и раздаток.',
+          language: 'Язык карточек в чате и раздаточных материалов.',
           theme:
             'Правила вашей игровой системы для атак, спасбросков, урона и пассивного поиска. «Авто» использует Mod темы, установленный отдельно.',
           announcer: 'Имя, под которым сообщения ловушек показываются в чате.',
@@ -18726,11 +18749,11 @@ const ItsaTrapMod = (() => {
             'Наибольшее число ловушек, которые цепочка может привести в действие подряд.',
           outcomeTimeout:
             'Сколько секунд ждать результата темы перед действиями, которые от него зависят.',
-          diagnostics: 'Шептать ли о проблемах ГМ или только записывать в журнал.',
+          diagnostics: 'Шептать ли о проблемах мастеру или только записывать в журнал.',
           restartDelayed:
             'Что происходит с отложенными ловушками, время которых пришло, пока песочница не работала.',
           showReadyMessage:
-            'При каждом запуске песочницы API шепчет ГМ короткую карточку с кнопками Меню, Справка и Настройки.',
+            'При каждом запуске песочницы API шепчет мастеру короткую карточку с кнопками Меню, Справка и Настройки.',
         },
       },
       api: {
@@ -18750,7 +18773,7 @@ const ItsaTrapMod = (() => {
           registerTheme: 'Регистрирует тему ловушек.',
         },
         events: [
-          'activated: отправляется один раз за срабатывание с ID срабатывания, ловушкой, страницей, источником, задевшим жетоном и затронутыми жетонами.',
+          'activated: отправляется один раз за срабатывание с ID срабатывания, ловушкой, страницей, источником, задевшим токеном и затронутыми токенами.',
           'outcome: отправляется для каждой цели, когда тема сообщает результат: hit, miss, saveFailed, savePassed, affected, unavailable или error, с уроном и его типами.',
           '!itsatrap activate, rearm и reset также могут отправлять другие Mod.',
         ],
@@ -18758,7 +18781,7 @@ const ItsaTrapMod = (() => {
       upgrading: {
         heading: 'Обновление с 3.x',
         points: [
-          'Ловушки сохраняют свои настройки: они остаются в заметках ГМ, а метки cobweb, interdiction, fluffy-wing и bleeding-eye значат то же, что и раньше.',
+          'Ловушки сохраняют свои настройки: они остаются в заметках мастера, а метки cobweb, interdiction, fluffy-wing и bleeding-eye значат то же, что и раньше.',
           'Звук, эффекты, TokenMod, API-команды и связанные ловушки теперь выполняются один раз за срабатывание, а не для каждой жертвы. API-команды с VICTIM_ID по-прежнему выполняются для каждой жертвы.',
           'Макрос TrapMaker теперь отправляет !itsatrap trapmaker. Старые макросы и кнопки продолжают работать.',
           'Темы ловушек для 3.x продолжают работать.',
@@ -18767,8 +18790,8 @@ const ItsaTrapMod = (() => {
       troubleshooting: {
         heading: 'Устранение неполадок',
         points: [
-          'ERROR: invalid TrapEffect JSON: заметки ГМ изменили вручную или другим Mod. Откройте TrapMaker и нажмите «Вернуть рабочие настройки» или настройте ловушку заново.',
-          'Ничего не происходит при движении жетона: проверьте, что ловушка на слое ГМ, имеет метку паутины и не отключена, а также что установлены Token Collisions, Path Math и Vector Math.',
+          'ERROR: invalid TrapEffect JSON: заметки мастера изменили вручную или другим Mod. Откройте TrapMaker и нажмите «Вернуть рабочие настройки» или настройте ловушку заново.',
+          'Ничего не происходит при движении токена: проверьте, что ловушка на слое мастера, имеет метку паутины и не отключена, а также что установлены Token Collisions, Path Math и Vector Math.',
           'Выбранные линии или фигуры не принимаются: это должны быть рисунки на той же странице, а фигуры должны быть залиты и замкнуты.',
           'Используйте !itsatrap check, чтобы вывести список проблем на странице.',
         ],
@@ -18848,7 +18871,7 @@ const ItsaTrapMod = (() => {
         saveDc: 'Сл спасброска',
         saveDcDesc: 'Какая Сл у спасброска?',
         hideSave: 'Скрыть спасбросок',
-        hideSaveDesc: 'Показывать результат спасброска только ГМ?',
+        hideSaveDesc: 'Показывать результат спасброска только мастеру?',
         spotDc: 'Сл обнаружения',
         spotDcDesc: 'Сл пассивной проверки навыка для обнаружения ловушки.',
         passiveSpotDc: 'Сл пассивной Наблюдательности',
@@ -19093,7 +19116,7 @@ const ItsaTrapMod = (() => {
       missingDependencies:
         "It's a Trap! necesita estos Mods, que no están instalados: {mods}. Instálalos desde la biblioteca de Mods.",
       madeTrap:
-        'Esta ficha ahora es una trampa. Se ha movido a la capa del GM y tiene el marcador de telaraña.',
+        'Esta ficha ahora es una trampa. Se ha movido a la capa del DJ y tiene el marcador de telaraña.',
       themeNeeds:
         'El tema de trampas {theme} necesita estos Mods, que no están instalados: {mods}. Instálalos desde la biblioteca de Mods.',
       chooseTheme: 'Elige el tema de trampas de tu juego en Ajustes (!itsatrap settings).',
@@ -19113,7 +19136,7 @@ const ItsaTrapMod = (() => {
       journalRebuilt: 'Se han regenerado los documentos «{help}» y «{deck}».',
     },
     errors: {
-      gmOnly: 'Solo un GM puede usar este comando.',
+      gmOnly: 'Solo un DJ puede usar este comando.',
       selectToken: 'Selecciona primero una ficha.',
       trapNotFound: 'No hay ninguna trampa «{trap}» en esta página.',
       nothingToRestore: 'No hay ajustes anteriores que recuperar.',
@@ -19147,19 +19170,19 @@ const ItsaTrapMod = (() => {
       },
     },
     config: {
-      badJson: 'No se pudieron leer los ajustes de la trampa en sus notas del GM cerca de: {near}',
-      notObject: 'Las notas del GM de la trampa no contienen ajustes de trampa.',
+      badJson: 'No se pudieron leer los ajustes de la trampa en sus notas del DJ cerca de: {near}',
+      notObject: 'Las notas del DJ de la trampa no contienen ajustes de trampa.',
       fixFirst:
-        'Corrige primero los ajustes de la trampa: usa «Recuperar ajustes», o vacía las notas del GM y vuelve a configurarla.',
+        'Corrige primero los ajustes de la trampa: usa «Recuperar ajustes», o vacía las notas del DJ y vuelve a configurarla.',
       themeBroke: 'El tema {theme} dejó los ajustes ilegibles, así que se deshizo el cambio.',
       badFields: 'Estos ajustes tienen valores que no se pueden usar: {fields}',
       notSaved: 'No se pudo guardar {trap}: {fields}',
     },
     checks: {
       configFallback:
-        'No se pueden leer las notas del GM ({detail}). Se usan los últimos ajustes que funcionaron.',
+        'No se pueden leer las notas del DJ ({detail}). Se usan los últimos ajustes que funcionaron.',
       configBroken:
-        'No se pueden leer las notas del GM ({detail}) y no hay ajustes anteriores que usar.',
+        'No se pueden leer las notas del DJ ({detail}) y no hay ajustes anteriores que usar.',
       badField: 'El ajuste «{field}» tiene un valor que no se puede usar.',
       noTriggerLines: 'La zona de activación está en líneas, pero no hay líneas elegidas.',
       triggerMissing: 'Una línea de activación ({id}) ya no existe.',
@@ -19264,7 +19287,7 @@ const ItsaTrapMod = (() => {
       type: 'Tipo',
       message: 'Mensaje',
       disabled: 'Desactivada',
-      gmOnly: 'Solo GM',
+      gmOnly: 'Solo DJ',
       notes: 'Notas secretas',
       triggerPaths: 'Zona de activación',
       stopAt: 'Detener fichas',
@@ -19294,8 +19317,8 @@ const ItsaTrapMod = (() => {
       type: 'Tipo de trampa (trampa o peligro o enemigo oculto)',
       message: 'Mensaje que se muestra al saltar',
       disabled: '¿Desactivada?',
-      gmOnly: '¿Mostrar solo al GM?',
-      notes: 'Notas secretas para el GM',
+      gmOnly: '¿Mostrar solo al DJ?',
+      notes: 'Notas secretas para el DJ',
       triggerPaths: 'Zona de activación',
       stopAt: 'Dónde se detienen las fichas',
       ignores: 'Fichas ignoradas',
@@ -19472,11 +19495,11 @@ const ItsaTrapMod = (() => {
         none: 'Ninguno',
       },
       diagnostics: {
-        gm: 'Susurrar al GM',
+        gm: 'Susurrar al DJ',
         off: 'Solo registrar',
       },
       restartDelayed: {
-        ask: 'Preguntar al GM',
+        ask: 'Preguntar al DJ',
         activate: 'Hacerlas saltar',
         drop: 'Descartarlas',
       },
@@ -19501,11 +19524,12 @@ const ItsaTrapMod = (() => {
       settings: 'Mostrar los ajustes.',
       setSetting: 'Cambiar un ajuste.',
       lang: 'Cambiar el idioma.',
-      journal: 'Regenerar los documentos de Ayuda y Command Deck.',
+      journal: 'Regenerar los documentos de Ayuda y Panel de comandos.',
       help: 'Mostrar estos comandos.',
       more: 'El documento «{help}» explica cada ajuste de trampa.',
     },
     deck: {
+      title: 'Panel de comandos',
       menuTitle: 'Menú',
       menuDesc: 'Menú, lista de trampas, revisión de página, trampas retardadas, ajustes y ayuda.',
       selectedTitle: 'Trampa seleccionada',
@@ -19520,13 +19544,13 @@ const ItsaTrapMod = (() => {
       footer: 'Botones: «{deck}»',
       overview: {
         heading: 'Descripción general',
-        body: "It's a Trap! oculta trampas, puertas secretas y otras sorpresas en la capa del GM. Cuando una ficha pasa por el activador de una trampa, la trampa salta: detiene la ficha, muestra un mensaje, reproduce sonidos y efectos, cambia el escenario y pasa cada víctima al tema de trampas para ataques, salvaciones y daño. Mientras las fichas se mueven, el tema también permite que los personajes descubran trampas de forma pasiva. Selecciona una ficha y haz clic en la macro {macro} para configurar una.",
+        body: "It's a Trap! oculta trampas, puertas secretas y otras sorpresas en la capa del DJ. Cuando una ficha pasa por el activador de una trampa, la trampa salta: detiene la ficha, muestra un mensaje, reproduce sonidos y efectos, cambia el escenario y pasa cada víctima al tema de trampas para ataques, salvaciones y daño. Mientras las fichas se mueven, el tema también permite que los personajes descubran trampas de forma pasiva. Selecciona una ficha y haz clic en la macro {macro} para configurar una.",
       },
       quickStart: {
         heading: 'Inicio rápido',
         steps: [
           'Pon una ficha en el mapa donde está la trampa.',
-          'Selecciónala y haz clic en la macro TrapMaker. Pasa a la capa del GM y recibe el marcador de telaraña.',
+          'Selecciónala y haz clic en la macro TrapMaker. Pasa a la capa del DJ y recibe el marcador de telaraña.',
           'En TrapMaker, define el mensaje, la zona de activación y lo que ocurre al saltar.',
           'Mueve una ficha por encima para probarla, o haz clic en Activar.',
           'Haz clic en Rearmar para dejarlo todo como estaba y volver a probar.',
@@ -19536,10 +19560,10 @@ const ItsaTrapMod = (() => {
         heading: 'TrapMaker',
         points: [
           'TrapMaker es la tarjeta de ajustes de la trampa. El botón de cada fila pide el nuevo valor.',
-          'Los botones llevan el ID de la trampa, así que dos GM pueden editar dos trampas a la vez.',
+          'Los botones llevan el ID de la trampa, así que dos DJ pueden editar dos trampas a la vez.',
           'Cada cambio se comprueba antes de guardarlo. Un cambio que falla deja los ajustes anteriores y explica por qué.',
-          'Si las notas del GM están dañadas, TrapMaker lo indica y ofrece recuperar los últimos ajustes que funcionaron.',
-          'No edites a mano las notas del GM de una trampa: contienen sus ajustes.',
+          'Si las notas del DJ están dañadas, TrapMaker lo indica y ofrece recuperar los últimos ajustes que funcionaron.',
+          'No edites a mano las notas del DJ de una trampa: contienen sus ajustes.',
         ],
       },
       triggers: {
@@ -19559,7 +19583,7 @@ const ItsaTrapMod = (() => {
           'Área de activación: esta ficha, un estallido del radio indicado o formas seleccionadas. Las formas deben estar rellenas y cerradas para atrapar las fichas de su interior.',
           'Sonido, efectos especiales, área de efecto, KABOOM, revelaciones, escenario, trampas encadenadas y comandos de una sola vez se ejecutan una vez por activación, sin importar cuántas fichas queden atrapadas.',
           'Cada ficha atrapada pasa al tema, que tira sus ataques o salvaciones y muestra el resultado.',
-          'Solo GM: el mensaje y los resultados van solo al GM, y se omiten los efectos visibles.',
+          'Solo DJ: el mensaje y los resultados van solo al DJ, y se omiten los efectos visibles.',
           'Borrar después: la ficha de la trampa se borra una vez que ha saltado. Rearmar ofrece volver a crearla.',
         ],
       },
@@ -19593,7 +19617,7 @@ const ItsaTrapMod = (() => {
       rearm: {
         heading: 'Rearmar',
         points: [
-          'Rearmar vuelve a ocultar lo que la trampa reveló al saltar y la devuelve a la capa del GM.',
+          'Rearmar vuelve a ocultar lo que la trampa reveló al saltar y la devuelve a la capa del DJ.',
           'Vuelve a activar una trampa que el Mod desactivó durante su retardo. Una trampa que desactivaste tú sigue desactivada.',
           'Las acciones de escenario marcadas «se deshace al rearmar» devuelven sus fichas.',
           'Rearmar y restablecer detección hace ambas cosas a la vez.',
@@ -19611,7 +19635,7 @@ const ItsaTrapMod = (() => {
         heading: 'Otros Mods',
         points: [
           'TokenMod: cambia las fichas a las que apunta la trampa (marcadores, barras, luz).',
-          'TaskAutomation: inicia una tarea una vez por activación. La tarea debe ejecutarse como servicio del GM. Se le pasan la trampa, el activador y las fichas afectadas.',
+          'TaskAutomation: inicia una tarea una vez por activación. La tarea debe ejecutarse como servicio del DJ. Se le pasan la trampa, el activador y las fichas afectadas.',
           'Condition Tracker 1.3.0 o posterior: añade una condición a cada ficha afectada.',
           'Locksmith 1.0.2 o posterior: enlaza una trampa con una puerta o ventana cerrada con llave. Un intento de apertura que falla por al menos el margen la hace saltar.',
           'ScriptCards: llama a un script con la acción de comandos de API y pasa los ID con las palabras clave.',
@@ -19652,7 +19676,7 @@ const ItsaTrapMod = (() => {
       commands: {
         heading: 'Comandos',
         intro:
-          'Solo los GM pueden usar estos comandos. Una trampa se puede indicar por el ID de su ficha o por su nombre.',
+          'Solo los DJ pueden usar estos comandos. Una trampa se puede indicar por el ID de su ficha o por su nombre.',
         colCommand: 'Comando',
         colDesc: 'Qué hace',
       },
@@ -19672,11 +19696,11 @@ const ItsaTrapMod = (() => {
           maxChainDepth: 'Máximo de trampas que una cadena puede hacer saltar seguidas.',
           outcomeTimeout:
             'Segundos de espera para el resultado de un tema antes de ejecutar las acciones que dependen de él.',
-          diagnostics: 'Si los problemas se susurran al GM o solo se registran.',
+          diagnostics: 'Si los problemas se susurran al DJ o solo se registran.',
           restartDelayed:
             'Qué pasa con las trampas retardadas que debían saltar mientras el sandbox estaba caído.',
           showReadyMessage:
-            'Susurra al GM una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
+            'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
         },
       },
       api: {
@@ -19704,7 +19728,7 @@ const ItsaTrapMod = (() => {
       upgrading: {
         heading: 'Actualizar desde 3.x',
         points: [
-          'Las trampas conservan sus ajustes: siguen en las notas del GM, y los marcadores cobweb, interdiction, fluffy-wing y bleeding-eye significan lo mismo que antes.',
+          'Las trampas conservan sus ajustes: siguen en las notas del DJ, y los marcadores cobweb, interdiction, fluffy-wing y bleeding-eye significan lo mismo que antes.',
           'El sonido, los efectos, TokenMod, los comandos de API y las trampas encadenadas ahora se ejecutan una vez por activación, no una vez por víctima. Los comandos de API que usaban VICTIM_ID siguen ejecutándose para cada víctima.',
           'La macro TrapMaker ahora envía !itsatrap trapmaker. Las macros y botones antiguos siguen funcionando.',
           'Los temas de trampas para 3.x siguen funcionando.',
@@ -19713,8 +19737,8 @@ const ItsaTrapMod = (() => {
       troubleshooting: {
         heading: 'Solución de problemas',
         points: [
-          'ERROR: invalid TrapEffect JSON: las notas del GM se cambiaron a mano o con otro Mod. Abre TrapMaker y haz clic en «Recuperar ajustes», o vuelve a configurar la trampa.',
-          'No pasa nada cuando una ficha se mueve: comprueba que la trampa está en la capa del GM, tiene el marcador de telaraña y no está desactivada, y que Token Collisions, Path Math y Vector Math están instalados.',
+          'ERROR: invalid TrapEffect JSON: las notas del DJ se cambiaron a mano o con otro Mod. Abre TrapMaker y haz clic en «Recuperar ajustes», o vuelve a configurar la trampa.',
+          'No pasa nada cuando una ficha se mueve: comprueba que la trampa está en la capa del DJ, tiene el marcador de telaraña y no está desactivada, y que Token Collisions, Path Math y Vector Math están instalados.',
           'Se rechazan las líneas o formas seleccionadas: deben ser dibujos en la misma página, y las formas deben estar rellenas y cerradas.',
           'Usa !itsatrap check para listar los problemas de la página.',
         ],
@@ -19795,7 +19819,7 @@ const ItsaTrapMod = (() => {
         saveDc: 'CD de salvación',
         saveDcDesc: '¿Cuál es la CD de la tirada de salvación?',
         hideSave: 'Ocultar salvación',
-        hideSaveDesc: '¿Mostrar el resultado de la tirada de salvación solo al GM?',
+        hideSaveDesc: '¿Mostrar el resultado de la tirada de salvación solo al DJ?',
         spotDc: 'CD de Percepción pasiva',
         spotDcDesc: 'La CD de la prueba pasiva para descubrir la trampa.',
         passiveSpotDc: 'CD de Avistar pasiva',
@@ -20445,11 +20469,12 @@ const ItsaTrapMod = (() => {
       settings: 'Visa inställningarna.',
       setSetting: 'Ändra en inställning.',
       lang: 'Byt språk.',
-      journal: 'Bygg om handouterna Help och Command Deck.',
+      journal: 'Bygg om handouterna Help och Kommandopanel.',
       help: 'Visa de här kommandona.',
       more: 'Handouten ”{help}” förklarar varje fällinställning.',
     },
     deck: {
+      title: 'Kommandopanel',
       menuTitle: 'Meny',
       menuDesc: 'Meny, fällista, sidkontroll, fördröjda fällor, inställningar och hjälp.',
       selectedTitle: 'Markerad fälla',
@@ -20997,7 +21022,7 @@ const ItsaTrapMod = (() => {
         '{trap} yeniden oluşturuldu. Eski tokeni adlandıran zincirleme tuzaklar ve bağlantılar yeniden ayarlanmalı.',
       settingChanged: '{setting} artık {value}.',
       settingsReset: 'Ayarlar varsayılanlarına döndü.',
-      journalRebuilt: '"{help}" ve "{deck}" el notları yeniden oluşturuldu.',
+      journalRebuilt: '"{help}" ve "{deck}" belgeleri yeniden oluşturuldu.',
     },
     errors: {
       gmOnly: 'Bu komutu yalnızca GM kullanabilir.',
@@ -21305,7 +21330,7 @@ const ItsaTrapMod = (() => {
       resetSettings: 'Ayarları sıfırla',
       recreate: 'Yeniden oluştur',
       rearmAll: 'Yeniden kur ve fark edilmeyi sıfırla',
-      rebuild: 'El notlarını yeniden oluştur',
+      rebuild: 'Belgeleri yeniden oluştur',
       hideReady: 'Yüklemede gizle',
     },
     menu: {
@@ -21381,17 +21406,18 @@ const ItsaTrapMod = (() => {
       settings: 'Ayarları gösterir.',
       setSetting: 'Bir ayarı değiştirir.',
       lang: 'Dili değiştirir.',
-      journal: 'Yardım ve Komut Destesi el notlarını yeniden oluşturur.',
+      journal: 'Yardım ve Komut Paneli belgelerini yeniden oluşturur.',
       help: 'Bu komutları gösterir.',
-      more: '"{help}" el notu her tuzak ayarını açıklar.',
+      more: '"{help}" belgesi her tuzak ayarını açıklar.',
     },
     deck: {
+      title: 'Komut Paneli',
       menuTitle: 'Menü',
       menuDesc: 'Menü, tuzak listesi, sayfa denetimi, gecikmeli tuzaklar, ayarlar ve yardım.',
       selectedTitle: 'Seçili tuzak',
       selectedDesc: 'Önce bir tuzak tokeni seçin.',
       toolsTitle: 'Araçlar',
-      toolsDesc: 'Dili değiştirdikten sonra bu el notlarını yeniden oluşturun.',
+      toolsDesc: 'Dili değiştirdikten sonra bu belgeleri yeniden oluşturun.',
       footer: '{macro} makrosu TrapMaker\'ı açar. Tam kılavuz: "{help}".',
     },
     handout: {
@@ -21542,7 +21568,7 @@ const ItsaTrapMod = (() => {
         colKey: 'Ayar',
         colDesc: 'Ne yapar',
         rows: {
-          language: 'Sohbet kartlarının ve el notlarının dili.',
+          language: 'Sohbet kartlarının ve belgelerin dili.',
           theme:
             "Oyun sisteminizin saldırılar, kurtulma zarları, hasar ve pasif aramalar için kuralları. Otomatik, ayrıca kurduğunuz bir tema Mod'unu kullanır.",
           announcer: 'Sohbetteki tuzak mesajlarında gösterilen ad.',
@@ -21918,7 +21944,8 @@ const ItsaTrapMod = (() => {
         'Оновлено до {version}. Ваші пастки зберегли свої налаштування. Що нового: перезарядка, скидання виявлення, дії з декораціями, цілі для TokenMod і команд API, перевірка ліній спрацювання та фігур, а також вбудовані теми пасток (свою виберіть у налаштуваннях).',
       missingDependencies:
         "It's a Trap! потрібні Mod, яких не встановлено: {mods}. Установіть їх із бібліотеки Mod.",
-      madeTrap: 'Цей токен тепер пастка. Його перенесено на шар GM і позначено маркером павутини.',
+      madeTrap:
+        'Цей токен тепер пастка. Його перенесено на шар майстра і позначено маркером павутини.',
       themeNeeds:
         'Темі пасток {theme} потрібні Mod, яких не встановлено: {mods}. Установіть їх із бібліотеки Mod.',
       chooseTheme: 'Виберіть тему пасток для своєї гри в налаштуваннях (!itsatrap settings).',
@@ -21936,10 +21963,10 @@ const ItsaTrapMod = (() => {
         '{trap} створено знову. Ланцюгові пастки та зв’язки, що посилалися на старий токен, треба налаштувати заново.',
       settingChanged: '{setting}: тепер {value}.',
       settingsReset: 'Налаштування повернуто до типових.',
-      journalRebuilt: 'Роздатки «{help}» і «{deck}» створено заново.',
+      journalRebuilt: 'Роздаткові матеріали «{help}» і «{deck}» створено заново.',
     },
     errors: {
-      gmOnly: 'Цією командою може користуватися лише GM.',
+      gmOnly: 'Цією командою може користуватися лише майстер.',
       selectToken: 'Спершу виберіть токен.',
       trapNotFound: 'На цій сторінці немає пастки «{trap}».',
       nothingToRestore: 'Немає попередніх налаштувань, які можна повернути.',
@@ -21974,18 +22001,19 @@ const ItsaTrapMod = (() => {
       },
     },
     config: {
-      badJson: 'Не вдалося прочитати налаштування пастки в нотатках GM біля: {near}',
-      notObject: 'Нотатки GM цієї пастки не містять її налаштувань.',
+      badJson: 'Не вдалося прочитати налаштування пастки в нотатках майстра біля: {near}',
+      notObject: 'Нотатки майстра цієї пастки не містять її налаштувань.',
       fixFirst:
-        'Спершу виправте налаштування пастки: натисніть «Відновити налаштування» або очистьте нотатки GM і налаштуйте пастку знову.',
+        'Спершу виправте налаштування пастки: натисніть «Відновити налаштування» або очистьте нотатки майстра і налаштуйте пастку знову.',
       themeBroke: 'Після теми {theme} налаштування стали нечитабельними, тому зміну скасовано.',
       badFields: 'Ці налаштування мають непридатні значення: {fields}',
       notSaved: 'Не вдалося зберегти {trap}: {fields}',
     },
     checks: {
       configFallback:
-        'Не вдається прочитати нотатки GM ({detail}). Використано останні робочі налаштування.',
-      configBroken: 'Не вдається прочитати нотатки GM ({detail}), а попередніх налаштувань немає.',
+        'Не вдається прочитати нотатки майстра ({detail}). Використано останні робочі налаштування.',
+      configBroken:
+        'Не вдається прочитати нотатки майстра ({detail}), а попередніх налаштувань немає.',
       badField: 'Налаштування «{field}» має непридатне значення.',
       noTriggerLines: 'Зону спрацювання задано лініями, але жодної лінії не вибрано.',
       triggerMissing: 'Лінії спрацювання ({id}) більше не існує.',
@@ -22083,7 +22111,7 @@ const ItsaTrapMod = (() => {
       type: 'Тип',
       message: 'Повідомлення',
       disabled: 'Вимкнено',
-      gmOnly: 'Лише для GM',
+      gmOnly: 'Лише для майстра',
       notes: 'Таємні нотатки',
       triggerPaths: 'Зона спрацювання',
       stopAt: 'Зупиняти токени',
@@ -22113,8 +22141,8 @@ const ItsaTrapMod = (() => {
       type: 'Тип пастки (пастка або небезпека або прихований ворог)',
       message: 'Повідомлення при спрацюванні',
       disabled: 'Вимкнено?',
-      gmOnly: 'Показувати лише GM?',
-      notes: 'Таємні нотатки для GM',
+      gmOnly: 'Показувати лише майстрові?',
+      notes: 'Таємні нотатки для майстра',
       triggerPaths: 'Зона спрацювання',
       stopAt: 'Де зупиняти токени',
       ignores: 'Ігноровані токени',
@@ -22243,7 +22271,7 @@ const ItsaTrapMod = (() => {
       resetSettings: 'Скинути налаштування',
       recreate: 'Створити знову',
       rearmAll: 'Перезарядити й скинути виявлення',
-      rebuild: 'Оновити роздатки',
+      rebuild: 'Оновити роздаткові матеріали',
       hideReady: 'Ховати при запуску',
     },
     menu: {
@@ -22291,11 +22319,11 @@ const ItsaTrapMod = (() => {
         none: 'Немає',
       },
       diagnostics: {
-        gm: 'Шепотом GM',
+        gm: 'Шепотом майстрові',
         off: 'Лише в журнал',
       },
       restartDelayed: {
-        ask: 'Запитати GM',
+        ask: 'Запитати майстра',
         activate: 'Активувати їх',
         drop: 'Скасувати їх',
       },
@@ -22320,18 +22348,19 @@ const ItsaTrapMod = (() => {
       settings: 'Показати налаштування.',
       setSetting: 'Змінити налаштування.',
       lang: 'Змінити мову.',
-      journal: 'Створити заново роздатки з довідкою та панеллю команд.',
+      journal: 'Створити заново роздаткові матеріали з довідкою та панеллю команд.',
       help: 'Показати ці команди.',
-      more: 'Роздатка «{help}» пояснює кожне налаштування пастки.',
+      more: 'Роздатковий матеріал «{help}» пояснює кожне налаштування пастки.',
     },
     deck: {
+      title: 'Панель команд',
       menuTitle: 'Меню',
       menuDesc:
         'Меню, список пасток, перевірка сторінки, відкладені пастки, налаштування й довідка.',
       selectedTitle: 'Вибрана пастка',
       selectedDesc: 'Спершу виберіть токен пастки.',
       toolsTitle: 'Інструменти',
-      toolsDesc: 'Оновіть ці роздатки після зміни мови.',
+      toolsDesc: 'Оновіть ці роздаткові матеріали після зміни мови.',
       footer: 'Макрос {macro} відкриває TrapMaker. Повний посібник: «{help}».',
     },
     handout: {
@@ -22340,13 +22369,13 @@ const ItsaTrapMod = (() => {
       footer: 'Кнопки: «{deck}»',
       overview: {
         heading: 'Огляд',
-        body: "It's a Trap! ховає пастки, таємні двері та інші несподіванки на шарі GM. Коли токен проходить через зону спрацювання, пастка спрацьовує: зупиняє токен, показує повідомлення, відтворює звуки й ефекти, змінює декорації та передає кожну жертву темі пасток, яка розігрує атаки, рятівні кидки і шкоду. Поки токени рухаються, тема також дає персонажам пасивно помічати пастки. Щоб створити пастку, виберіть токен і натисніть макрос {macro}.",
+        body: "It's a Trap! ховає пастки, таємні двері та інші несподіванки на шарі майстра. Коли токен проходить через зону спрацювання, пастка спрацьовує: зупиняє токен, показує повідомлення, відтворює звуки й ефекти, змінює декорації та передає кожну жертву темі пасток, яка розігрує атаки, рятівні кидки і шкоду. Поки токени рухаються, тема також дає персонажам пасивно помічати пастки. Щоб створити пастку, виберіть токен і натисніть макрос {macro}.",
       },
       quickStart: {
         heading: 'Швидкий старт',
         steps: [
           'Поставте токен на мапу там, де має бути пастка.',
-          'Виберіть його й натисніть макрос TrapMaker. Токен переміститься на шар GM і отримає маркер павутини.',
+          'Виберіть його й натисніть макрос TrapMaker. Токен переміститься на шар майстра і отримає маркер павутини.',
           'У TrapMaker задайте повідомлення, зону спрацювання і те, що відбувається при спрацюванні.',
           'Щоб перевірити пастку, проведіть по ній токен або натисніть «Активувати».',
           'Натисніть «Перезарядити», щоб усе повернути, і спробуйте знову.',
@@ -22356,10 +22385,10 @@ const ItsaTrapMod = (() => {
         heading: 'TrapMaker',
         points: [
           'TrapMaker — картка налаштувань пастки. Кнопка в кожному рядку запитує нове значення.',
-          'Кнопки містять ID пастки, тож два GM можуть одночасно редагувати дві різні пастки.',
+          'Кнопки містять ID пастки, тож два майстри можуть одночасно редагувати дві різні пастки.',
           'Кожну зміну перевіряють перед збереженням. Якщо зміна не проходить, старі налаштування лишаються, а TrapMaker пояснює чому.',
-          'Якщо нотатки GM пошкоджено, TrapMaker про це скаже й запропонує повернути останні робочі налаштування.',
-          'Не редагуйте нотатки GM пастки вручну: у них зберігаються її налаштування.',
+          'Якщо нотатки майстра пошкоджено, TrapMaker про це скаже й запропонує повернути останні робочі налаштування.',
+          'Не редагуйте нотатки майстра пастки вручну: у них зберігаються її налаштування.',
         ],
       },
       triggers: {
@@ -22379,7 +22408,7 @@ const ItsaTrapMod = (() => {
           'Зона дії: цей токен, вибух заданого радіуса або вибрані фігури. Фігури мають бути залиті й замкнені, щоб ловити токени всередині.',
           'Звук, спецефекти, зона ефекту, KABOOM, розкриття, декорації, ланцюгові пастки та одноразові команди виконуються раз за спрацювання, хоч скільки токенів спіймано.',
           'Кожен спійманий токен передається темі, яка кидає атаки чи рятівні кидки й показує результат.',
-          'Лише для GM: повідомлення й результати бачить лише GM, а видимі ефекти пропускаються.',
+          'Лише для майстра: повідомлення й результати бачить лише майстер, а видимі ефекти пропускаються.',
           'Видалити після: токен пастки видаляється після спрацювання. Під час перезарядки Mod запропонує створити його знову.',
         ],
       },
@@ -22413,7 +22442,7 @@ const ItsaTrapMod = (() => {
       rearm: {
         heading: 'Перезарядка',
         points: [
-          'Перезарядка знову ховає те, що пастка розкрила при спрацюванні, і повертає її на шар GM.',
+          'Перезарядка знову ховає те, що пастка розкрила при спрацюванні, і повертає її на шар майстра.',
           'Вона знову вмикає пастку, яку Mod вимкнув на час затримки. Пастка, яку вимкнули ви, лишається вимкненою.',
           'Дії з декораціями, позначені «скасовується при перезарядці», повертають свої токени.',
           '«Перезарядити й скинути виявлення» робить обидва кроки разом.',
@@ -22431,7 +22460,7 @@ const ItsaTrapMod = (() => {
         heading: 'Інші Mod',
         points: [
           'TokenMod: змінює токени, на які націлена пастка (маркери, смуги, світло).',
-          'TaskAutomation: запускає завдання раз за спрацювання. Завдання має працювати як служба GM. Йому передаються пастка, токен, що її активував, і уражені токени.',
+          'TaskAutomation: запускає завдання раз за спрацювання. Завдання має працювати як служба майстра. Йому передаються пастка, токен, що її активував, і уражені токени.',
           'Condition Tracker 1.3.0 або новіший: накладає стан на кожен уражений токен.',
           'Locksmith 1.0.2 або новіший: пов’язує пастку із замкненими дверима чи вікном. Якщо злам провалено щонайменше на задану різницю, пастка спрацьовує.',
           'ScriptCards: викликайте скрипт дією «Команди API» і передавайте ID ключовими словами.',
@@ -22471,7 +22500,8 @@ const ItsaTrapMod = (() => {
       },
       commands: {
         heading: 'Команди',
-        intro: 'Ці команди доступні лише GM. Пастку можна вказати за ID її токена або за назвою.',
+        intro:
+          'Ці команди доступні лише майстрові. Пастку можна вказати за ID її токена або за назвою.',
         colCommand: 'Команда',
         colDesc: 'Що робить',
       },
@@ -22481,7 +22511,7 @@ const ItsaTrapMod = (() => {
         colKey: 'Налаштування',
         colDesc: 'Що робить',
         rows: {
-          language: 'Мова карток у чаті та роздаток.',
+          language: 'Мова карток у чаті та роздаткових матеріалів.',
           theme:
             'Правила вашої ігрової системи для атак, рятівних кидків, шкоди й пасивного пошуку. «Авто» використовує Mod теми, установлений окремо.',
           announcer: 'Ім’я, від якого в чаті надходять повідомлення пасток.',
@@ -22490,11 +22520,11 @@ const ItsaTrapMod = (() => {
           maxChainDepth: 'Найбільша кількість пасток, яку ланцюг може активувати поспіль.',
           outcomeTimeout:
             'Скільки секунд чекати на результат теми перед діями, що від нього залежать.',
-          diagnostics: 'Шепотіти GM про проблеми чи лише записувати їх у журнал.',
+          diagnostics: 'Шепотіти майстрові про проблеми чи лише записувати їх у журнал.',
           restartDelayed:
             'Що робити з відкладеними пастками, час яких настав, поки пісочниця не працювала.',
           showReadyMessage:
-            'Після кожного запуску пісочниці API шепоче GM коротку картку з кнопками «Меню», «Довідка» і «Налаштування».',
+            'Після кожного запуску пісочниці API шепоче майстрові коротку картку з кнопками «Меню», «Довідка» і «Налаштування».',
         },
       },
       api: {
@@ -22522,7 +22552,7 @@ const ItsaTrapMod = (() => {
       upgrading: {
         heading: 'Оновлення з 3.x',
         points: [
-          'Пастки зберігають свої налаштування: вони лишаються в нотатках GM, а маркери cobweb, interdiction, fluffy-wing і bleeding-eye означають те саме, що й раніше.',
+          'Пастки зберігають свої налаштування: вони лишаються в нотатках майстра, а маркери cobweb, interdiction, fluffy-wing і bleeding-eye означають те саме, що й раніше.',
           'Звук, ефекти, TokenMod, команди API та ланцюгові пастки тепер виконуються раз за спрацювання, а не для кожної жертви. Команди API з VICTIM_ID і далі виконуються для кожної жертви.',
           'Макрос TrapMaker тепер надсилає !itsatrap trapmaker. Старі макроси й кнопки працюють і далі.',
           'Теми пасток для 3.x працюють і далі.',
@@ -22531,8 +22561,8 @@ const ItsaTrapMod = (() => {
       troubleshooting: {
         heading: 'Усунення проблем',
         points: [
-          'ERROR: invalid TrapEffect JSON: нотатки GM змінено вручну або іншим Mod. Відкрийте TrapMaker і натисніть «Відновити налаштування» або налаштуйте пастку знову.',
-          'Нічого не стається, коли токен рухається: перевірте, що пастка на шарі GM, має маркер павутини й не вимкнена, а також що встановлено Token Collisions, Path Math і Vector Math.',
+          'ERROR: invalid TrapEffect JSON: нотатки майстра змінено вручну або іншим Mod. Відкрийте TrapMaker і натисніть «Відновити налаштування» або налаштуйте пастку знову.',
+          'Нічого не стається, коли токен рухається: перевірте, що пастка на шарі майстра, має маркер павутини й не вимкнена, а також що встановлено Token Collisions, Path Math і Vector Math.',
           'Вибрані лінії або фігури не приймаються: це мають бути малюнки на тій самій сторінці, а фігури мають бути залиті й замкнені.',
           'Команда !itsatrap check покаже проблеми на сторінці.',
         ],
@@ -22612,7 +22642,7 @@ const ItsaTrapMod = (() => {
         saveDc: 'СК рятівного кидка',
         saveDcDesc: 'Яка СК рятівного кидка?',
         hideSave: 'Приховати рятівний кидок',
-        hideSaveDesc: 'Показувати результат рятівного кидка лише GM?',
+        hideSaveDesc: 'Показувати результат рятівного кидка лише майстрові?',
         spotDc: 'СК пасивного Сприйняття',
         spotDcDesc: 'СК пасивної перевірки навички для виявлення пастки.',
         passiveSpotDc: 'СК пасивної Спостережливості',
@@ -33064,7 +33094,7 @@ const ItsaTrapMod = (() => {
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_BODY_PX)}`;
 
     const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    ${handoutHeader(`${DECK_TITLE} • v${SCRIPT_VERSION}`)}
+    ${handoutHeader(`${tr('deck.title')} • v${SCRIPT_VERSION}`)}
     ${group('deck.menuTitle', 'deck.menuDesc', [btn('menu', ''), btn('traps', 'traps', true), btn('checkPage', 'check', true), btn('pending', 'pending', true), btn('settings', 'settings', true), btn('help', 'help', true)])}
     ${group('deck.selectedTitle', 'deck.selectedDesc', [btn('trapMaker', 'trapmaker'), btn('activate', 'activate'), btn('rearm', 'rearm'), btn('rearmAll', 'rearm --detection', true), btn('resetDetection', 'reset', true)])}
     ${group('deck.toolsTitle', 'deck.toolsDesc', [btn('rebuild', 'journal rebuild', true)])}

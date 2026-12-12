@@ -41,7 +41,7 @@ export default {
       '{trap} er lavet igen. Kædede fælder og links, der pegede på den gamle token, skal indstilles igen.',
     settingChanged: '{setting} er nu {value}.',
     settingsReset: 'Indstillingerne er tilbage til standard.',
-    journalRebuilt: 'Uddelingerne "{help}" og "{deck}" er genopbygget.',
+    journalRebuilt: 'Handoutene "{help}" og "{deck}" er genopbygget.',
   },
   errors: {
     gmOnly: 'Kun en GM kan bruge denne kommando.',
@@ -347,7 +347,7 @@ export default {
     resetSettings: 'Nulstil indstillinger',
     recreate: 'Lav den igen',
     rearmAll: 'Genaktivér og nulstil opdagelse',
-    rebuild: 'Genopbyg uddelinger',
+    rebuild: 'Genopbyg handouts',
     hideReady: 'Skjul ved indlæsning',
   },
   menu: {
@@ -424,17 +424,18 @@ export default {
     settings: 'Vis indstillingerne.',
     setSetting: 'Skift en indstilling.',
     lang: 'Skift sproget.',
-    journal: 'Genopbyg uddelingerne Help og Command Deck.',
+    journal: 'Genopbyg handoutene Help og Kommandopanel.',
     help: 'Vis disse kommandoer.',
-    more: 'Uddelingen "{help}" forklarer alle fældeindstillinger.',
+    more: 'Handoutet "{help}" forklarer alle fældeindstillinger.',
   },
   deck: {
+    title: 'Kommandopanel',
     menuTitle: 'Menu',
     menuDesc: 'Menu, fældeliste, sidetjek, forsinkede fælder, indstillinger og hjælp.',
     selectedTitle: 'Valgt fælde',
     selectedDesc: 'Vælg først en fældetoken.',
     toolsTitle: 'Værktøjer',
-    toolsDesc: 'Genopbyg disse uddelinger, når du har skiftet sprog.',
+    toolsDesc: 'Genopbyg disse handouts, når du har skiftet sprog.',
     footer: 'Makroen {macro} åbner TrapMaker. Fuld vejledning: "{help}".',
   },
   handout: {
@@ -584,7 +585,7 @@ export default {
       colKey: 'Indstilling',
       colDesc: 'Hvad den gør',
       rows: {
-        language: 'Sprog for chatkort og uddelinger.',
+        language: 'Sprog for chatkort og handouts.',
         theme:
           'Dit spilsystems regler for angreb, redningsslag, skade og passive søgninger. Auto bruger et tema-Mod, du har installeret separat.',
         announcer: 'Navn, der vises på fældebeskeder i chatten.',

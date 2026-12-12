@@ -22,7 +22,7 @@ export default {
       'Aktualizováno na {version}. Tvé pasti si ponechávají nastavení. Nové: znovunastražení, reset objevení, akce kulis, cíle pro TokenMod a příkazy API, kontroly spouštěcích čar a tvarů a vestavěné motivy pastí (svůj vyber v Nastavení).',
     missingDependencies:
       "It's a Trap! potřebuje tyto Mody, které nejsou nainstalované: {mods}. Nainstaluj je z knihovny Modů.",
-    madeTrap: 'Tento žeton je teď past. Přesunul se do vrstvy GM a má značku pavučiny.',
+    madeTrap: 'Tento žeton je teď past. Přesunul se do vrstvy PJ a má značku pavučiny.',
     themeNeeds:
       'Motiv pastí {theme} potřebuje tyto Mody, které nejsou nainstalované: {mods}. Nainstaluj je z knihovny Modů.',
     chooseTheme: 'Vyber motiv pastí pro svou hru v Nastavení (!itsatrap settings).',
@@ -41,7 +41,7 @@ export default {
     journalRebuilt: 'Podklady „{help}“ a „{deck}“ byly znovu sestaveny.',
   },
   errors: {
-    gmOnly: 'Tento příkaz může použít jen GM.',
+    gmOnly: 'Tento příkaz může použít jen PJ.',
     selectToken: 'Nejdřív vyber žeton.',
     trapNotFound: 'Na této stránce není žádná past „{trap}“.',
     nothingToRestore: 'Nejsou žádná dřívější nastavení k obnovení.',
@@ -73,18 +73,18 @@ export default {
     },
   },
   config: {
-    badJson: 'Nastavení pasti v jejích poznámkách GM nelze přečíst poblíž: {near}',
-    notObject: 'Poznámky GM této pasti neobsahují nastavení pasti.',
+    badJson: 'Nastavení pasti v jejích poznámkách PJ nelze přečíst poblíž: {near}',
+    notObject: 'Poznámky PJ této pasti neobsahují nastavení pasti.',
     fixFirst:
-      'Nejdřív oprav nastavení pasti: použij Obnovit, nebo vymaž poznámky GM a nastav ji znovu.',
+      'Nejdřív oprav nastavení pasti: použij Obnovit, nebo vymaž poznámky PJ a nastav ji znovu.',
     themeBroke: 'Motiv {theme} zanechal nastavení nečitelné, takže změna byla vrácena.',
     badFields: 'Tato nastavení mají nepoužitelné hodnoty: {fields}',
     notSaved: '{trap} nelze uložit: {fields}',
   },
   checks: {
-    configFallback: 'Poznámky GM nelze přečíst ({detail}). Používá se poslední funkční nastavení.',
+    configFallback: 'Poznámky PJ nelze přečíst ({detail}). Používá se poslední funkční nastavení.',
     configBroken:
-      'Poznámky GM nelze přečíst ({detail}) a není k dispozici žádné dřívější nastavení.',
+      'Poznámky PJ nelze přečíst ({detail}) a není k dispozici žádné dřívější nastavení.',
     badField: 'Nastavení „{field}“ má nepoužitelnou hodnotu.',
     noTriggerLines: 'Spouštěcí oblast je nastavena na čáry, ale žádné čáry nejsou vybrané.',
     triggerMissing: 'Spouštěcí čára ({id}) už neexistuje.',
@@ -178,7 +178,7 @@ export default {
     type: 'Typ',
     message: 'Zpráva',
     disabled: 'Vypnuto',
-    gmOnly: 'Jen GM',
+    gmOnly: 'Jen PJ',
     notes: 'Tajné poznámky',
     triggerPaths: 'Spouštěcí oblast',
     stopAt: 'Zastavit žetony',
@@ -208,8 +208,8 @@ export default {
     type: 'Typ pasti (past nebo nebezpečí nebo skrytý nepřítel)',
     message: 'Zpráva zobrazená při spuštění',
     disabled: 'Vypnuto?',
-    gmOnly: 'Ukázat jen GM?',
-    notes: 'Tajné poznámky pro GM',
+    gmOnly: 'Ukázat jen PJ?',
+    notes: 'Tajné poznámky pro PJ',
     triggerPaths: 'Spouštěcí oblast',
     stopAt: 'Kde se žetony zastaví',
     ignores: 'Ignorované žetony',
@@ -386,11 +386,11 @@ export default {
       none: 'Žádná',
     },
     diagnostics: {
-      gm: 'Šeptat GM',
+      gm: 'Šeptat PJ',
       off: 'Jen do logu',
     },
     restartDelayed: {
-      ask: 'Zeptat se GM',
+      ask: 'Zeptat se PJ',
       activate: 'Spustit je',
       drop: 'Zrušit je',
     },
@@ -413,11 +413,12 @@ export default {
     settings: 'Zobrazí nastavení.',
     setSetting: 'Změní nastavení.',
     lang: 'Změní jazyk.',
-    journal: 'Znovu sestaví podklady Nápověda a Command Deck.',
+    journal: 'Znovu sestaví podklady Nápověda a Panel příkazů.',
     help: 'Zobrazí tyto příkazy.',
     more: 'Podklad „{help}“ vysvětluje všechna nastavení pastí.',
   },
   deck: {
+    title: 'Panel příkazů',
     menuTitle: 'Nabídka',
     menuDesc: 'Nabídka, seznam pastí, kontrola stránky, odložené pasti, nastavení a nápověda.',
     selectedTitle: 'Vybraná past',
@@ -432,13 +433,13 @@ export default {
     footer: 'Tlačítka: „{deck}“',
     overview: {
       heading: 'Přehled',
-      body: "It's a Trap! skrývá pasti, tajné dveře a další překvapení ve vrstvě GM. Když žeton projde spouští pasti, past se spustí: zastaví žeton, zobrazí zprávu, přehraje zvuky a efekty, změní kulisy a předá každou oběť motivu pastí pro útoky, záchranné hody a zranění. Během pohybu žetonů motiv také umožňuje postavám pasti pasivně objevit. Vyber žeton a klikni na makro {macro}, abys nějakou nastavil.",
+      body: "It's a Trap! skrývá pasti, tajné dveře a další překvapení ve vrstvě PJ. Když žeton projde spouští pasti, past se spustí: zastaví žeton, zobrazí zprávu, přehraje zvuky a efekty, změní kulisy a předá každou oběť motivu pastí pro útoky, záchranné hody a zranění. Během pohybu žetonů motiv také umožňuje postavám pasti pasivně objevit. Vyber žeton a klikni na makro {macro}, abys nějakou nastavil.",
     },
     quickStart: {
       heading: 'Rychlý start',
       steps: [
         'Polož žeton na mapu tam, kde je past.',
-        'Vyber ho a klikni na makro TrapMaker. Přesune se do vrstvy GM a dostane značku pavučiny.',
+        'Vyber ho a klikni na makro TrapMaker. Přesune se do vrstvy PJ a dostane značku pavučiny.',
         'V TrapMakeru nastav zprávu, spouštěcí oblast a co se stane při spuštění.',
         'Přesuň přes ni žeton a vyzkoušej ji, nebo klikni na Spustit.',
         'Klikni na Znovu nastražit, abys vše vrátil a zkusil to znovu.',
@@ -448,10 +449,10 @@ export default {
       heading: 'TrapMaker',
       points: [
         'TrapMaker je karta nastavení pasti. Tlačítko v každém řádku se zeptá na novou hodnotu.',
-        'Tlačítka nesou ID pasti, takže dva GM mohou upravovat dvě pasti současně.',
+        'Tlačítka nesou ID pasti, takže dva PJ mohou upravovat dvě pasti současně.',
         'Každá změna se před uložením zkontroluje. Neúspěšná změna ponechá stará nastavení a řekne proč.',
-        'Pokud jsou poznámky GM poškozené, TrapMaker to oznámí a nabídne obnovení posledního funkčního nastavení.',
-        'Neupravuj poznámky GM pasti ručně: obsahují její nastavení.',
+        'Pokud jsou poznámky PJ poškozené, TrapMaker to oznámí a nabídne obnovení posledního funkčního nastavení.',
+        'Neupravuj poznámky PJ pasti ručně: obsahují její nastavení.',
       ],
     },
     triggers: {
@@ -471,7 +472,7 @@ export default {
         'Oblast účinku: tento žeton, výbuch o zadaném poloměru, nebo vybrané tvary. Tvary musí být vyplněné a uzavřené, aby chytaly žetony uvnitř.',
         'Zvuk, speciální efekty, plošný efekt, KABOOM, odhalení, kulisy, řetězené pasti a jednorázové příkazy proběhnou jednou za spuštění, bez ohledu na počet chycených žetonů.',
         'Každý chycený žeton se předá motivu, který hodí jeho útoky nebo záchranné hody a ukáže výsledek.',
-        'Jen GM: zpráva a výsledky jdou jen GM a viditelné efekty se přeskočí.',
+        'Jen PJ: zpráva a výsledky jdou jen PJ a viditelné efekty se přeskočí.',
         'Smazat po spuštění: žeton pasti se po spuštění smaže. Znovu nastražit nabídne jeho znovuvytvoření.',
       ],
     },
@@ -505,7 +506,7 @@ export default {
     rearm: {
       heading: 'Znovu nastražit',
       points: [
-        'Znovu nastražit opět skryje, co past při spuštění odhalila, a přesune ji zpět do vrstvy GM.',
+        'Znovu nastražit opět skryje, co past při spuštění odhalila, a přesune ji zpět do vrstvy PJ.',
         'Znovu zapne past, kterou Mod vypnul kvůli zpoždění. Past, kterou jsi vypnul ty, zůstane vypnutá.',
         'Akce kulis označené „vráceno při znovunastražení“ vrátí své žetony.',
         'Znovu nastražit a resetovat objevení udělá obojí najednou.',
@@ -523,7 +524,7 @@ export default {
       heading: 'Další Mody',
       points: [
         'TokenMod: mění žetony, na které past cílí (značky, ukazatele, světlo).',
-        'TaskAutomation: spustí úlohu jednou za spuštění. Úloha musí běžet jako služba GM. Předá se jí past, spouštějící žeton a zasažené žetony.',
+        'TaskAutomation: spustí úlohu jednou za spuštění. Úloha musí běžet jako služba PJ. Předá se jí past, spouštějící žeton a zasažené žetony.',
         'Condition Tracker 1.3.0 nebo novější: přidá stav každému zasaženému žetonu.',
         'Locksmith 1.0.2 nebo novější: propojí past se zamčenými dveřmi nebo oknem. Páčení, které selže alespoň o daný rozdíl, ji spustí.',
         'ScriptCards: zavolej skript akcí příkazů API a předej ID pomocí klíčových slov.',
@@ -562,7 +563,7 @@ export default {
     commands: {
       heading: 'Příkazy',
       intro:
-        'Tyto příkazy mohou používat jen GM. Past lze určit podle ID jejího žetonu nebo podle názvu.',
+        'Tyto příkazy mohou používat jen PJ. Past lze určit podle ID jejího žetonu nebo podle názvu.',
       colCommand: 'Příkaz',
       colDesc: 'Co dělá',
     },
@@ -581,11 +582,11 @@ export default {
         maxChainDepth: 'Nejvíce pastí, které řetěz může spustit za sebou.',
         outcomeTimeout:
           'Kolik sekund čekat na výsledek motivu, než proběhnou akce, které na něm závisí.',
-        diagnostics: 'Zda se problémy šeptají GM, nebo jen zapisují do logu.',
+        diagnostics: 'Zda se problémy šeptají PJ, nebo jen zapisují do logu.',
         restartDelayed:
           'Co se stane s odloženými pastmi, které měly proběhnout, když byl sandbox vypnutý.',
         showReadyMessage:
-          'Při každém spuštění sandboxu API pošle GM šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
+          'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
       },
     },
     api: {
@@ -613,7 +614,7 @@ export default {
     upgrading: {
       heading: 'Přechod z 3.x',
       points: [
-        'Pasti si ponechávají nastavení: zůstávají v poznámkách GM a značky pavučiny, zákazu, pernatého křídla a krvácejícího oka znamenají totéž co dřív.',
+        'Pasti si ponechávají nastavení: zůstávají v poznámkách PJ a značky pavučiny, zákazu, pernatého křídla a krvácejícího oka znamenají totéž co dřív.',
         'Zvuk, efekty, TokenMod, příkazy API a řetězené pasti teď proběhnou jednou za spuštění, ne jednou za oběť. Příkazy API, které používaly VICTIM_ID, stále proběhnou pro každou oběť.',
         'Makro TrapMaker teď posílá !itsatrap trapmaker. Stará makra a tlačítka dál fungují.',
         'Motivy pastí pro 3.x dál fungují.',
@@ -622,8 +623,8 @@ export default {
     troubleshooting: {
       heading: 'Řešení problémů',
       points: [
-        'ERROR: invalid TrapEffect JSON: poznámky GM byly změněny ručně nebo jiným Modem. Otevři TrapMaker a klikni na Obnovit, nebo past nastav znovu.',
-        'Při pohybu žetonu se nic nestane: zkontroluj, že past je ve vrstvě GM, má značku pavučiny a není vypnutá, a že jsou nainstalované Token Collisions, Path Math a Vector Math.',
+        'ERROR: invalid TrapEffect JSON: poznámky PJ byly změněny ručně nebo jiným Modem. Otevři TrapMaker a klikni na Obnovit, nebo past nastav znovu.',
+        'Při pohybu žetonu se nic nestane: zkontroluj, že past je ve vrstvě PJ, má značku pavučiny a není vypnutá, a že jsou nainstalované Token Collisions, Path Math a Vector Math.',
         'Vybrané čáry nebo tvary jsou odmítnuty: musí to být kresby na stejné stránce a tvary musí být vyplněné a uzavřené.',
         'Použij !itsatrap check pro výpis problémů na stránce.',
       ],
@@ -703,7 +704,7 @@ export default {
       saveDc: 'SO záchrany',
       saveDcDesc: 'Jaký je SO záchranného hodu?',
       hideSave: 'Skrýt výsledek záchrany',
-      hideSaveDesc: 'Ukázat výsledek záchranného hodu jen GM?',
+      hideSaveDesc: 'Ukázat výsledek záchranného hodu jen PJ?',
       spotDc: 'SO pasivního Vnímání',
       spotDcDesc: 'SO pasivního ověření dovednosti pro odhalení pasti.',
       passiveSpotDc: 'SO pasivního Postřehu',

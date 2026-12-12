@@ -433,11 +433,12 @@ export default {
     settings: 'Afficher les réglages.',
     setSetting: 'Modifier un réglage.',
     lang: 'Changer de langue.',
-    journal: 'Reconstruire les documents d’aide et le Command Deck.',
+    journal: 'Reconstruire les documents d’aide et le Panneau de commandes.',
     help: 'Afficher ces commandes.',
     more: 'Le document « {help} » explique chaque réglage de piège.',
   },
   deck: {
+    title: 'Panneau de commandes',
     menuTitle: 'Menu',
     menuDesc: 'Menu, liste des pièges, vérification de la page, pièges différés, réglages et aide.',
     selectedTitle: 'Piège sélectionné',

@@ -23,7 +23,7 @@ export default {
     missingDependencies:
       "It's a Trap! braucht diese Mods, die nicht installiert sind: {mods}. Installiere sie aus der Mod-Bibliothek.",
     madeTrap:
-      'Dieser Token ist jetzt eine Falle. Er liegt nun auf der GM-Ebene und hat die Spinnweben-Markierung.',
+      'Dieser Token ist jetzt eine Falle. Er liegt nun auf der SL-Ebene und hat die Spinnweben-Markierung.',
     themeNeeds:
       'Das Fallenthema {theme} braucht diese Mods, die nicht installiert sind: {mods}. Installiere sie aus der Mod-Bibliothek.',
     chooseTheme: 'Wähle das Fallenthema für dein Spiel in den Einstellungen (!itsatrap settings).',
@@ -45,7 +45,7 @@ export default {
     journalRebuilt: 'Die Handouts „{help}“ und „{deck}“ wurden neu erstellt.',
   },
   errors: {
-    gmOnly: 'Nur ein GM kann diesen Befehl verwenden.',
+    gmOnly: 'Nur ein SL kann diesen Befehl verwenden.',
     selectToken: 'Wähle zuerst einen Token aus.',
     trapNotFound: 'Auf dieser Seite gibt es keine Falle „{trap}“.',
     nothingToRestore: 'Es gibt keine früheren Einstellungen, die wiederhergestellt werden können.',
@@ -81,10 +81,10 @@ export default {
   },
   config: {
     badJson:
-      'Die Einstellungen der Falle in ihren GM-Notizen konnten nicht gelesen werden, nahe: {near}',
-    notObject: 'Die GM-Notizen der Falle enthalten keine Falleneinstellungen.',
+      'Die Einstellungen der Falle in ihren SL-Notizen konnten nicht gelesen werden, nahe: {near}',
+    notObject: 'Die SL-Notizen der Falle enthalten keine Falleneinstellungen.',
     fixFirst:
-      'Korrigiere zuerst die Einstellungen der Falle: Verwende „Einstellungen wiederherstellen“ oder leere die GM-Notizen und richte sie neu ein.',
+      'Korrigiere zuerst die Einstellungen der Falle: Verwende „Einstellungen wiederherstellen“ oder leere die SL-Notizen und richte sie neu ein.',
     themeBroke:
       'Das Thema {theme} hat die Einstellungen unlesbar gemacht, daher wurde die Änderung rückgängig gemacht.',
     badFields: 'Diese Einstellungen haben unbrauchbare Werte: {fields}',
@@ -92,9 +92,9 @@ export default {
   },
   checks: {
     configFallback:
-      'Die GM-Notizen können nicht gelesen werden ({detail}). Die letzten funktionierenden Einstellungen werden verwendet.',
+      'Die SL-Notizen können nicht gelesen werden ({detail}). Die letzten funktionierenden Einstellungen werden verwendet.',
     configBroken:
-      'Die GM-Notizen können nicht gelesen werden ({detail}), und es gibt keine früheren Einstellungen.',
+      'Die SL-Notizen können nicht gelesen werden ({detail}), und es gibt keine früheren Einstellungen.',
     badField: 'Die Einstellung „{field}“ hat einen unbrauchbaren Wert.',
     noTriggerLines: 'Der Auslösebereich ist auf Linien gesetzt, aber es sind keine Linien gewählt.',
     triggerMissing: 'Eine Auslöselinie ({id}) existiert nicht mehr.',
@@ -201,7 +201,7 @@ export default {
     type: 'Typ',
     message: 'Nachricht',
     disabled: 'Deaktiviert',
-    gmOnly: 'Nur GM',
+    gmOnly: 'Nur SL',
     notes: 'Geheime Notizen',
     triggerPaths: 'Auslösebereich',
     stopAt: 'Token anhalten',
@@ -231,8 +231,8 @@ export default {
     type: 'Art der Falle (Falle oder Gefahr oder versteckter Feind)',
     message: 'Nachricht beim Auslösen',
     disabled: 'Deaktiviert?',
-    gmOnly: 'Nur dem GM zeigen?',
-    notes: 'Geheime Notizen für den GM',
+    gmOnly: 'Nur dem SL zeigen?',
+    notes: 'Geheime Notizen für den SL',
     triggerPaths: 'Auslösebereich',
     stopAt: 'Wo Token anhalten',
     ignores: 'Ignorierte Token',
@@ -410,11 +410,11 @@ export default {
       none: 'Keine',
     },
     diagnostics: {
-      gm: 'Dem GM flüstern',
+      gm: 'Dem SL flüstern',
       off: 'Nur protokollieren',
     },
     restartDelayed: {
-      ask: 'Den GM fragen',
+      ask: 'Den SL fragen',
       activate: 'Auslösen',
       drop: 'Verwerfen',
     },
@@ -444,6 +444,7 @@ export default {
     more: 'Das Handout „{help}“ erklärt jede Falleneinstellung.',
   },
   deck: {
+    title: 'Command Deck',
     menuTitle: 'Menü',
     menuDesc: 'Menü, Fallenliste, Seitenprüfung, verzögerte Fallen, Einstellungen und Hilfe.',
     selectedTitle: 'Ausgewählte Falle',
@@ -458,13 +459,13 @@ export default {
     footer: 'Schaltflächen: „{deck}“',
     overview: {
       heading: 'Überblick',
-      body: "It's a Trap! versteckt Fallen, Geheimtüren und andere Überraschungen auf der GM-Ebene. Bewegt sich ein Token durch den Auslöser einer Falle, löst die Falle aus: Sie hält den Token an, zeigt eine Nachricht, spielt Geräusche und Effekte ab, ändert die Kulisse und übergibt jedes Opfer dem Fallenthema für Angriffe, Rettungswürfe und Schaden. Während sich Token bewegen, lässt das Thema Charaktere Fallen auch passiv entdecken. Wähle einen Token aus und klicke auf das Makro {macro}, um eine einzurichten.",
+      body: "It's a Trap! versteckt Fallen, Geheimtüren und andere Überraschungen auf der SL-Ebene. Bewegt sich ein Token durch den Auslöser einer Falle, löst die Falle aus: Sie hält den Token an, zeigt eine Nachricht, spielt Geräusche und Effekte ab, ändert die Kulisse und übergibt jedes Opfer dem Fallenthema für Angriffe, Rettungswürfe und Schaden. Während sich Token bewegen, lässt das Thema Charaktere Fallen auch passiv entdecken. Wähle einen Token aus und klicke auf das Makro {macro}, um eine einzurichten.",
     },
     quickStart: {
       heading: 'Schnellstart',
       steps: [
         'Lege einen Token dort auf die Karte, wo die Falle ist.',
-        'Wähle ihn aus und klicke auf das TrapMaker-Makro. Er wandert auf die GM-Ebene und bekommt die Spinnweben-Markierung.',
+        'Wähle ihn aus und klicke auf das TrapMaker-Makro. Er wandert auf die SL-Ebene und bekommt die Spinnweben-Markierung.',
         'Lege im TrapMaker die Nachricht und den Auslösebereich fest und bestimme, was beim Auslösen passiert.',
         'Bewege einen Token darüber, um sie zu testen, oder klicke auf „Auslösen“.',
         'Klicke auf „Neu scharf machen“, um alles zurückzusetzen und es noch einmal zu versuchen.',
@@ -474,10 +475,10 @@ export default {
       heading: 'TrapMaker',
       points: [
         'Der TrapMaker ist die Einstellungskarte der Falle. Die Schaltfläche jeder Zeile fragt nach dem neuen Wert.',
-        'Schaltflächen tragen die Fallen-ID, sodass zwei GMs gleichzeitig zwei Fallen bearbeiten können.',
+        'Schaltflächen tragen die Fallen-ID, sodass zwei SL gleichzeitig zwei Fallen bearbeiten können.',
         'Jede Änderung wird vor dem Speichern geprüft. Eine fehlerhafte Änderung lässt die alten Einstellungen bestehen und nennt den Grund.',
-        'Sind die GM-Notizen beschädigt, meldet der TrapMaker das und bietet an, die letzten funktionierenden Einstellungen wiederherzustellen.',
-        'Bearbeite die GM-Notizen einer Falle nicht von Hand: Sie enthalten ihre Einstellungen.',
+        'Sind die SL-Notizen beschädigt, meldet der TrapMaker das und bietet an, die letzten funktionierenden Einstellungen wiederherzustellen.',
+        'Bearbeite die SL-Notizen einer Falle nicht von Hand: Sie enthalten ihre Einstellungen.',
       ],
     },
     triggers: {
@@ -497,7 +498,7 @@ export default {
         'Wirkungsbereich: dieser Token, eine Explosion mit dem angegebenen Radius oder ausgewählte Formen. Formen müssen gefüllt und geschlossen sein, damit Token darin erfasst werden.',
         'Geräusch, Spezialeffekte, Flächeneffekt, KABOOM, Aufdeckungen, Kulisse, verkettete Fallen und einmalige Befehle laufen einmal pro Auslösung, egal wie viele Token erfasst werden.',
         'Jeder erfasste Token wird an das Thema übergeben, das seine Angriffe oder Rettungswürfe würfelt und das Ergebnis zeigt.',
-        'Nur GM: Nachricht und Ergebnisse gehen nur an den GM, und sichtbare Effekte werden übersprungen.',
+        'Nur SL: Nachricht und Ergebnisse gehen nur an den SL, und sichtbare Effekte werden übersprungen.',
         'Danach löschen: Der Fallen-Token wird gelöscht, sobald er ausgelöst hat. „Neu scharf machen“ bietet an, ihn neu zu erstellen.',
       ],
     },
@@ -531,7 +532,7 @@ export default {
     rearm: {
       heading: 'Neu scharf machen',
       points: [
-        'Neu scharf machen verbirgt wieder, was die Falle beim Auslösen aufgedeckt hat, und verschiebt sie zurück auf die GM-Ebene.',
+        'Neu scharf machen verbirgt wieder, was die Falle beim Auslösen aufgedeckt hat, und verschiebt sie zurück auf die SL-Ebene.',
         'Dabei wird auch eine Falle wieder eingeschaltet, die der Mod für ihre Verzögerung abgeschaltet hat. Eine von dir deaktivierte Falle bleibt deaktiviert.',
         'Kulissen-Aktionen mit „beim erneuten Scharfmachen rückgängig“ setzen ihre Token zurück.',
         '„Neu scharf machen und Entdeckung zurücksetzen“ erledigt beides auf einmal.',
@@ -549,7 +550,7 @@ export default {
       heading: 'Andere Mods',
       points: [
         'TokenMod: ändert die Token, auf die die Falle zielt (Markierungen, Balken, Licht).',
-        'TaskAutomation: startet eine Aufgabe einmal pro Auslösung. Die Aufgabe muss als GM-Dienst laufen. Falle, Auslöser und betroffene Token werden übergeben.',
+        'TaskAutomation: startet eine Aufgabe einmal pro Auslösung. Die Aufgabe muss als SL-Dienst laufen. Falle, Auslöser und betroffene Token werden übergeben.',
         'Condition Tracker 1.3.0 oder neuer: fügt jedem betroffenen Token einen Zustand hinzu.',
         'Locksmith 1.0.2 oder neuer: verknüpft eine Falle mit einer verschlossenen Tür oder einem Fenster. Misslingt ein Knackversuch um mindestens den eingestellten Wert, löst die Falle aus.',
         'ScriptCards: ruft ein Skript über die Aktion API-Befehle auf und übergibt IDs mit den Schlüsselwörtern.',
@@ -590,7 +591,7 @@ export default {
     commands: {
       heading: 'Befehle',
       intro:
-        'Nur GMs können diese Befehle verwenden. Eine Falle kann über ihre Token-ID oder ihren Namen angegeben werden.',
+        'Nur SL können diese Befehle verwenden. Eine Falle kann über ihre Token-ID oder ihren Namen angegeben werden.',
       colCommand: 'Befehl',
       colDesc: 'Funktion',
     },
@@ -610,11 +611,11 @@ export default {
         maxChainDepth: 'Höchstzahl an Fallen, die eine Kette nacheinander auslösen kann.',
         outcomeTimeout:
           'Sekunden, die auf das Ergebnis eines Themas gewartet wird, bevor davon abhängige Aktionen laufen.',
-        diagnostics: 'Ob Probleme dem GM geflüstert oder nur protokolliert werden.',
+        diagnostics: 'Ob Probleme dem SL geflüstert oder nur protokolliert werden.',
         restartDelayed:
           'Was mit verzögerten Fallen geschieht, die fällig wurden, während die Sandbox nicht lief.',
         showReadyMessage:
-          'Flüstert dem GM bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
+          'Flüstert dem SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
       },
     },
     api: {
@@ -642,7 +643,7 @@ export default {
     upgrading: {
       heading: 'Umstieg von 3.x',
       points: [
-        'Fallen behalten ihre Einstellungen: Sie bleiben in den GM-Notizen, und die Markierungen cobweb, interdiction, fluffy-wing und bleeding-eye bedeuten dasselbe wie zuvor.',
+        'Fallen behalten ihre Einstellungen: Sie bleiben in den SL-Notizen, und die Markierungen cobweb, interdiction, fluffy-wing und bleeding-eye bedeuten dasselbe wie zuvor.',
         'Geräusche, Effekte, TokenMod- und API-Befehle und verkettete Fallen laufen jetzt einmal pro Auslösung, nicht einmal pro Opfer. API-Befehle mit VICTIM_ID laufen weiterhin für jedes Opfer.',
         'Das TrapMaker-Makro sendet jetzt !itsatrap trapmaker. Alte Makros und Schaltflächen funktionieren weiter.',
         'Fallenthemen für 3.x funktionieren weiter.',
@@ -651,8 +652,8 @@ export default {
     troubleshooting: {
       heading: 'Fehlerbehebung',
       points: [
-        'ERROR: invalid TrapEffect JSON: Die GM-Notizen wurden von Hand oder von einem anderen Mod geändert. Öffne den TrapMaker und klicke auf „Einstellungen wiederherstellen“, oder richte die Falle neu ein.',
-        'Nichts passiert, wenn sich ein Token bewegt: Prüfe, ob die Falle auf der GM-Ebene liegt, die Spinnweben-Markierung hat und nicht deaktiviert ist, und ob Token Collisions, Path Math und Vector Math installiert sind.',
+        'ERROR: invalid TrapEffect JSON: Die SL-Notizen wurden von Hand oder von einem anderen Mod geändert. Öffne den TrapMaker und klicke auf „Einstellungen wiederherstellen“, oder richte die Falle neu ein.',
+        'Nichts passiert, wenn sich ein Token bewegt: Prüfe, ob die Falle auf der SL-Ebene liegt, die Spinnweben-Markierung hat und nicht deaktiviert ist, und ob Token Collisions, Path Math und Vector Math installiert sind.',
         'Ausgewählte Linien oder Formen werden abgelehnt: Sie müssen Zeichnungen auf derselben Seite sein, und Formen müssen gefüllt und geschlossen sein.',
         'Verwende !itsatrap check, um Probleme auf der Seite aufzulisten.',
       ],
@@ -733,7 +734,7 @@ export default {
       saveDc: 'Rettungswurf-SG',
       saveDcDesc: 'Wie hoch ist der SG des Rettungswurfs?',
       hideSave: 'Rettungswurf verbergen',
-      hideSaveDesc: 'Das Ergebnis des Rettungswurfs nur dem GM zeigen?',
+      hideSaveDesc: 'Das Ergebnis des Rettungswurfs nur dem SL zeigen?',
       spotDc: 'SG passive Wahrnehmung',
       spotDcDesc: 'Der SG der passiven Probe zum Entdecken der Falle.',
       passiveSpotDc: 'SG passives Entdecken',

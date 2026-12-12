@@ -43,7 +43,7 @@ export default {
       '{trap} è stata ricreata. Le trappole a catena e i collegamenti che indicavano il vecchio token vanno reimpostati.',
     settingChanged: '{setting} ora è {value}.',
     settingsReset: 'Le impostazioni sono tornate ai valori predefiniti.',
-    journalRebuilt: 'Gli handout "{help}" e "{deck}" sono stati ricreati.',
+    journalRebuilt: 'Le dispense "{help}" e "{deck}" sono state ricreate.',
   },
   errors: {
     gmOnly: 'Solo un GM può usare questo comando.',
@@ -357,7 +357,7 @@ export default {
     resetSettings: 'Valori predefiniti',
     recreate: 'Ricreala',
     rearmAll: 'Riarma e azzera rilevamento',
-    rebuild: 'Ricrea handout',
+    rebuild: 'Ricrea dispense',
     hideReady: 'Nascondi all’avvio',
   },
   menu: {
@@ -433,17 +433,18 @@ export default {
     settings: 'Mostra le impostazioni.',
     setSetting: 'Cambia un’impostazione.',
     lang: 'Cambia la lingua.',
-    journal: 'Ricrea gli handout di aiuto e del Command Deck.',
+    journal: 'Ricrea le dispense di aiuto e del Pannello comandi.',
     help: 'Mostra questi comandi.',
-    more: 'L’handout "{help}" spiega ogni impostazione delle trappole.',
+    more: 'La dispensa "{help}" spiega ogni impostazione delle trappole.',
   },
   deck: {
+    title: 'Pannello comandi',
     menuTitle: 'Menu',
     menuDesc: 'Menu, elenco trappole, controllo pagina, trappole ritardate, impostazioni e aiuto.',
     selectedTitle: 'Trappola selezionata',
     selectedDesc: 'Seleziona prima un token trappola.',
     toolsTitle: 'Strumenti',
-    toolsDesc: 'Ricrea questi handout dopo aver cambiato lingua.',
+    toolsDesc: 'Ricrea queste dispense dopo aver cambiato lingua.',
     footer: 'La macro {macro} apre TrapMaker. Guida completa: "{help}".',
   },
   handout: {
@@ -594,7 +595,7 @@ export default {
       colKey: 'Impostazione',
       colDesc: 'Cosa fa',
       rows: {
-        language: 'Lingua delle schede in chat e degli handout.',
+        language: 'Lingua delle schede in chat e delle dispense.',
         theme:
           'Le regole del tuo sistema di gioco per attacchi, tiri salvezza, danni e ricerche passive. Automatico usa una Mod di tema installata a parte.',
         announcer: 'Nome mostrato sui messaggi delle trappole in chat.',
