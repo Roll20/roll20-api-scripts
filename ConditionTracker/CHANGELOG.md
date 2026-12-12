@@ -23,6 +23,7 @@ Condition Tracker gets the house look shared by MidNiteShadow7's Mods, an option
 - Every button in a chat card is the same size as its neighbours and lines up with them: menus and wizard steps use grids of equal columns, and buttons beside text sit in one fixed-width column. Long labels wrap inside the button, and the buttons of a row share one height. The language buttons in the Help handout share one width.
 - The Help handout uses the Mod's icon as its journal picture instead of a logo in the page.
 - The Available Translations table now has Code, Language and Native name columns.
+- Each language uses one word for token, handout and GM, the same as in MidNiteShadow7's other Mods (for example jeton, document and MJ in French).
 - GM whispers are no longer kept in the chat archive.
 - The sandbox no longer whispers a ready card and the main menu to every GM at each start.
 - `npm run build` bumps the patch version before it builds; `npm run build -- --no-bump` builds the version already set. The old `prebuild` step is gone.

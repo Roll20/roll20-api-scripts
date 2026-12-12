@@ -5,7 +5,7 @@
  * Name: Condition Tracker
  * Script: ConditionTracker.js
  * Version: 1.4.0
- * Built: 2026-12-12T05:57:56.368Z
+ * Built: 2026-12-12T12:35:47.949Z
  */
 const ConditionTrackerMod = (() => {
   'use strict';
@@ -256,7 +256,7 @@ const ConditionTrackerMod = (() => {
 
   const SCRIPT_NAME = 'Condition Tracker';
   const SCRIPT_VERSION = '1.4.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T05:57:56.368Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T12:35:47.949Z';
 
   // House colours shared by MidNiteShadow7's Mods (see GMEyesOnly): the same
   // dark slate card, header, border and text everywhere; only the accent and
@@ -709,7 +709,7 @@ const ConditionTrackerMod = (() => {
         showConfig: 'Wys konfigurasie',
         runCleanup: 'Ruim op',
         reinstallMacros: "Herinstalleer makro's",
-        reinstallHandout: 'Herinstalleer handout',
+        reinstallHandout: 'Herinstalleer uitdeelstuk',
         showHelp: 'Wys hulp',
         reorderConditions: 'Herrangskik toestandrye',
         reportToken: 'Wys token-toestande',
@@ -742,7 +742,7 @@ const ConditionTrackerMod = (() => {
         removed: 'Toestand verwyder',
         cleanup: 'Opruiming voltooi',
         macroReinstalled: "Makro's herinstalleer",
-        handoutReinstalled: 'Handout herinstalleer',
+        handoutReinstalled: 'Uitdeelstuk herinstalleer',
         warning: 'Waarskuwing',
         error: 'Fout',
         turnOrder: 'Beurtorde',
@@ -793,7 +793,7 @@ const ConditionTrackerMod = (() => {
           'Onbekende konfigurasieopsie. Gebruik --config om ondersteunde instellings te sien.',
         macroReinstalled:
           "Die makro's {wizard}, {multiTarget}, {reportToken}, {saved} en {classify} is vir alle huidige GM's herinstalleer.",
-        handoutReinstalled: 'Die hulp-handout {handout} is herinstalleer.',
+        handoutReinstalled: 'Die hulp-uitdeelstuk {handout} is herinstalleer.',
         duplicate:
           'Hierdie presiese kombinasie van bron, onderwerp, teiken, toestand en aangepaste teks is reeds aktief.',
         noTargets: 'Geen teiken-tokens gespesifiseer om die toestand op toe te pas nie.',
@@ -1004,7 +1004,7 @@ const ConditionTrackerMod = (() => {
       },
       ready: {
         welcome:
-          'Dankie dat jy {name} {version} geïnstalleer het. Maak die kieslys oop, of die assistent om jou eerste toestand by te voeg. Die hulp-handout verduidelik alles.',
+          'Dankie dat jy {name} {version} geïnstalleer het. Maak die kieslys oop, of die assistent om jou eerste toestand by te voeg. Die hulp-uitdeelstuk verduidelik alles.',
         hint: 'Die gereed-boodskap by elke begin is af. Skakel dit aan met !condition-tracker --config showReadyMessage true.',
       },
       role: {
@@ -1020,7 +1020,8 @@ const ConditionTrackerMod = (() => {
     handout: {
       versionLabel: 'Weergawe',
       subtitle: 'Bestuur van statuseffekte vir baie spelstelsels',
-      footerNote: 'Hierdie handout word outomaties geskep en bygewerk elke keer as die skrip laai.',
+      footerNote:
+        'Hierdie uitdeelstuk word outomaties geskep en bygewerk elke keer as die skrip laai.',
       overview: {
         heading: 'Oorsig',
         body: "Condition Tracker bestuur toestande en aangepaste effekte as geëtiketteerde rye in Roll20 se Turn Tracker. Pas toestande op tokens toe, volg hul duur volgens inisiatieforde en laat effekte wat verval het outomaties verwyder wanneer 'n beurt eindig. Baie spelstelsels word ondersteun — stel die spelstelsel een keer en die regte toestandlys word outomaties gebruik. Alle opdragte is slegs vir die GM en kan vanuit die klets of via die geïnstalleerde makro's uitgevoer word.",
@@ -1133,7 +1134,7 @@ const ConditionTrackerMod = (() => {
             'Plaas toestandrye in die Turn Tracker handmatig weer ná hul tokens',
           ],
           ['--reinstall-macro', "Herskep die GM-makro's of werk dit by"],
-          ['--reinstall-handout', 'Herskep die vertaalde hulp-handout of werk dit by'],
+          ['--reinstall-handout', 'Herskep die vertaalde hulp-uitdeelstuk of werk dit by'],
           [
             '--report-token',
             "Fluister vir die GM 'n toestandverslag vir elke gekose token (toestande wat dit ondergaan en veroorsaak)",
@@ -1436,7 +1437,7 @@ const ConditionTrackerMod = (() => {
           [
             'language',
             'en-US / fr / de / es / pt-BR / ko',
-            'Uitvoertaal vir kletsboodskappe en die hulp-handout',
+            'Uitvoertaal vir kletsboodskappe en die hulp-uitdeelstuk',
           ],
           [
             'showReadyMessage',
@@ -1494,7 +1495,7 @@ const ConditionTrackerMod = (() => {
       availableLocales: {
         heading: 'Beskikbare vertalings',
         intro:
-          'Gebruik die konfigurasie-opsie language om kletsboodskappe en die hulp-handout na enige ondersteunde taal te verander. Kort kodes word ook vir en, zh en pt aanvaar.',
+          'Gebruik die konfigurasie-opsie language om kletsboodskappe en die hulp-uitdeelstuk na enige ondersteunde taal te verander. Kort kodes word ook vir en, zh en pt aanvaar.',
         colLocale: 'Taalkode',
         colLanguage: 'Taal',
         colFile: 'Vertaallêer',
@@ -1842,7 +1843,7 @@ const ConditionTrackerMod = (() => {
         showConfig: 'Mostra la configuració',
         runCleanup: 'Executa la neteja',
         reinstallMacros: 'Reinstal·la les macros',
-        reinstallHandout: 'Reinstal·la el fullet',
+        reinstallHandout: 'Reinstal·la el document',
         showHelp: "Mostra l'ajuda",
         reorderConditions: 'Reordena les files de condicions',
         reportToken: 'Informe de condicions de la fitxa',
@@ -1875,7 +1876,7 @@ const ConditionTrackerMod = (() => {
         removed: 'Condició eliminada',
         cleanup: 'Neteja completada',
         macroReinstalled: 'Macros reinstal·lades',
-        handoutReinstalled: 'Fullet reinstal·lat',
+        handoutReinstalled: 'Document reinstal·lat',
         warning: 'Avís',
         error: 'Error',
         turnOrder: "Ordre d'iniciativa",
@@ -1926,7 +1927,7 @@ const ConditionTrackerMod = (() => {
           'Opció de configuració desconeguda. Usa --config per veure els paràmetres disponibles.',
         macroReinstalled:
           "Les macros {wizard}, {multiTarget}, {reportToken}, {saved} i {classify} s'han reinstal·lat per a tots els DJ actuals.",
-        handoutReinstalled: "El fullet d'ajuda {handout} s'ha reinstal·lat.",
+        handoutReinstalled: "El document d'ajuda {handout} s'ha reinstal·lat.",
         duplicate:
           "Aquesta combinació exacta d'origen, subjecte, objectiu, condició i text personalitzat ja és activa.",
         noTargets: "No s'ha especificat cap fitxa objectiu per a l'aplicació multiobjectiu.",
@@ -2139,7 +2140,7 @@ const ConditionTrackerMod = (() => {
       },
       ready: {
         welcome:
-          "Gràcies per instal·lar {name} {version}. Obre el menú, o l'assistent per afegir la teva primera condició. El fullet d'ajuda ho explica tot.",
+          "Gràcies per instal·lar {name} {version}. Obre el menú, o l'assistent per afegir la teva primera condició. El document d'ajuda ho explica tot.",
         hint: "El missatge d'inici està desactivat. Activa'l amb !condition-tracker --config showReadyMessage true.",
       },
       role: {
@@ -2156,7 +2157,7 @@ const ConditionTrackerMod = (() => {
       versionLabel: 'Versió',
       subtitle: "Gestor d'efectes d'estat multisistema",
       footerNote:
-        "Aquest fullet es crea i s'actualitza automàticament cada vegada que es carrega l'script.",
+        "Aquest document es crea i s'actualitza automàticament cada vegada que es carrega l'script.",
       overview: {
         heading: 'Visió general',
         body: "Condition Tracker gestiona condicions i efectes personalitzats com a files etiquetades al Turn Tracker de Roll20. Aplica condicions a les fitxes, segueix-ne la durada segons l'ordre d'iniciativa i deixa que els efectes vençuts s'eliminin automàticament quan acaba un torn. Admet diversos sistemes de joc: defineix el sistema una vegada i el Mod farà servir automàticament la llista de condicions adequada. Totes les ordres són exclusives del DJ i es poden executar des del xat o amb les macros instal·lades.",
@@ -2275,7 +2276,7 @@ const ConditionTrackerMod = (() => {
             'Torna a col·locar manualment les files de condicions després de les fitxes assignades al Turn Tracker',
           ],
           ['--reinstall-macro', 'Torna a crear o actualitza les macros del DJ'],
-          ['--reinstall-handout', "Torna a crear o actualitza el fullet d'ajuda localitzat"],
+          ['--reinstall-handout', "Torna a crear o actualitza el document d'ajuda localitzat"],
           [
             '--report-token',
             'Xiuxiueja al DJ un informe de condicions de cada fitxa seleccionada (condicions que pateix i que infligeix)',
@@ -2581,7 +2582,7 @@ const ConditionTrackerMod = (() => {
           [
             'language',
             'en-US / fr / de / es / pt-BR / ko',
-            "Idioma dels missatges del xat i del fullet d'ajuda",
+            "Idioma dels missatges del xat i del document d'ajuda",
           ],
           [
             'showReadyMessage',
@@ -2639,7 +2640,7 @@ const ConditionTrackerMod = (() => {
       availableLocales: {
         heading: 'Traduccions disponibles',
         intro:
-          "Usa l'opció de configuració language per triar l'idioma dels missatges del xat i del fullet d'ajuda entre els admesos. També s'accepten els àlies curts en, zh i pt.",
+          "Usa l'opció de configuració language per triar l'idioma dels missatges del xat i del document d'ajuda entre els admesos. També s'accepten els àlies curts en, zh i pt.",
         colLocale: "Codi d'idioma",
         colLanguage: 'Idioma',
         colFile: 'Fitxer de traducció',
@@ -2895,14 +2896,14 @@ const ConditionTrackerMod = (() => {
     ui: {
       wizard: {
         selectCondition: '選擇狀態',
-        selectSource: '選擇來源 Token',
-        selectTarget: '選擇目標 Token',
+        selectSource: '選擇來源指示物',
+        selectTarget: '選擇目標指示物',
         selectSubject: '選擇主體',
         selectDuration: '選擇持續時間',
         confirmTargetTitle: '確認目標清單',
         applyEffectTitle: '套用{condition}效果',
-        noTokens: '在目前頁面上找不到有名稱的 Token。',
-        confirmIntro: '以下 Token 將受到此狀態影響：',
+        noTokens: '在目前頁面上找不到有名稱的指示物。',
+        confirmIntro: '以下指示物將受到此狀態影響：',
         confirmBtn: '確認目標清單',
         enterDetails: '輸入效果詳細資料',
         noneBtn: '無',
@@ -2987,7 +2988,7 @@ const ConditionTrackerMod = (() => {
         reinstallHandout: '重新安裝講義',
         showHelp: '顯示說明',
         reorderConditions: '重新排列狀態列',
-        reportToken: '回報 Token 狀態',
+        reportToken: '回報指示物狀態',
         clearMarker: '✕ 清除標記',
         savedEffects: '已儲存的效果',
         addSavedEffect: '新增已儲存的效果',
@@ -3022,13 +3023,13 @@ const ConditionTrackerMod = (() => {
         error: '錯誤',
         turnOrder: '回合順序',
         noConditions: '沒有狀態',
-        tokenMoved: 'Token 已移動',
+        tokenMoved: '指示物已移動',
         markedDead: '已標記為死亡',
         zeroHp: '{name} — 0 HP',
-        moveToken: '{name} — 移動 Token？',
+        moveToken: '{name} — 移動指示物？',
         scriptReady: '腳本已就緒',
         conditionReorder: '回合順序已變更',
-        tokenReport: 'Token 狀態報告',
+        tokenReport: '指示物狀態報告',
         savedEffects: '已儲存的效果',
         savedAdd: '新增已儲存的效果',
         savedEdit: '編輯已儲存的效果',
@@ -3069,19 +3070,19 @@ const ConditionTrackerMod = (() => {
           '{wizard}、{multiTarget}、{reportToken}、{saved} 和 {classify} 巨集已為目前所有 GM 玩家重新安裝。',
         handoutReinstalled: '說明講義 {handout} 已重新安裝。',
         duplicate: '相同的來源、主體、目標、狀態和自訂文字已經存在。',
-        noTargets: '未指定多目標套用的目標 Token。',
-        noSelection: '使用 --multi-target 前，請先在桌面上選取至少一個 Token。',
-        invalidIds: '目前選取項目中沒有有效的 Token ID。',
-        reSelectTokens: '找不到任何原本選取的 Token。請重新選取 Token 後再試一次。',
+        noTargets: '未指定多目標套用的目標指示物。',
+        noSelection: '使用 --multi-target 前，請先在桌面上選取至少一個指示物。',
+        invalidIds: '目前選取項目中沒有有效的指示物 ID。',
+        reSelectTokens: '找不到任何原本選取的指示物。請重新選取指示物後再試一次。',
         conditionNotFound: '找不到狀態 ID。',
         gmOnly: 'Condition Tracker 指令僅限 GM 使用。',
         commandFailed: '無法安全完成此指令。詳情請檢查 API 主控台。',
-        sourceTokenNotFound: '找不到來源 Token。',
-        targetTokenNotFound: '找不到目標 Token。',
-        subjectTokenNotFound: '找不到主體 Token。',
-        tokenRefNotFound: '無法透過 ID、Token 名稱或角色名稱找到 Token「{value}」（{role}）。',
+        sourceTokenNotFound: '找不到來源指示物。',
+        targetTokenNotFound: '找不到目標指示物。',
+        subjectTokenNotFound: '找不到主體指示物。',
+        tokenRefNotFound: '無法透過 ID、指示物名稱或角色名稱找到指示物「{value}」（{role}）。',
         tokenRefAmbiguous:
-          'Token「{value}」（{role}）符合多個 Token：{matches}。請使用 Token ID 或更具體的名稱。',
+          '指示物「{value}」（{role}）符合多個指示物：{matches}。請使用指示物 ID 或更具體的名稱。',
         invalidGameSystem: '遊戲系統無效。請使用 --config gameSystem &lt;id&gt;。支援的系統：',
         gameSystemSet: '遊戲系統已設定為 {system}。標記已重設為系統預設值。',
         invalidCondition: '狀態必須是預先定義的狀態之一或「其他」。',
@@ -3093,7 +3094,7 @@ const ConditionTrackerMod = (() => {
         markerNameRequired: '標記設定需要非空白的標記名稱。',
         markerSet: '{condition}的標記已設定為 {marker}。',
         markerCleared: '{condition}的標記已清除。',
-        noMarkersFound: '此戰役中沒有可用的 Token 標記。',
+        noMarkersFound: '此戰役中沒有可用的指示物標記。',
         markerPickerCurrent: '目前：{marker}',
         markerPickerNone: '目前：無',
         healthBarSet: '生命值條已設定為 {bar}。',
@@ -3117,10 +3118,10 @@ const ConditionTrackerMod = (() => {
         alreadyIncapacitated: '{name} 已經失能。',
         tokenRemovedFromTurn: '{name} 已從回合順序移除。',
         tokenNotInTurn: '在回合順序中找不到 {name}。',
-        moveTokenPrompt: '要將 {name} 移至地圖圖層，使其保持可見但不干擾其他 Token 嗎？',
+        moveTokenPrompt: '要將 {name} 移至地圖圖層，使其保持可見但不干擾其他指示物嗎？',
         moveTokenBtn: '將 {name} 移至地圖圖層',
         tokenMoved: '{name} 已移至地圖圖層。',
-        tokenNotFound: '找不到 Token。',
+        tokenNotFound: '找不到指示物。',
         noActiveConditions: '{name} 沒有可移除的作用中狀態。',
         deadNoConditions: '{name} 已標記為死亡。沒有作用中的狀態。',
         scriptReady: '{name} 已啟用，版本為 {version}。',
@@ -3129,13 +3130,13 @@ const ConditionTrackerMod = (() => {
         durationExpired: '持續時間已結束',
         markedAsDead: '{name} 已標記為死亡',
         conditionReorder:
-          '回合順序已變更，{count} 個追蹤中的狀態列可能已不在正確位置。點擊下方按鈕可將其還原至所屬 Token 之後。',
-        conditionsReordered: '狀態列已重新排列至其所屬 Token 之後。',
-        noTokensSelectedReport: '使用 --report-token 前，請先在桌面上選取至少一個 Token。',
+          '回合順序已變更，{count} 個追蹤中的狀態列可能已不在正確位置。點擊下方按鈕可將其還原至所屬指示物之後。',
+        conditionsReordered: '狀態列已重新排列至其所屬指示物之後。',
+        noTokensSelectedReport: '使用 --report-token 前，請先在桌面上選取至少一個指示物。',
         noConditionsAppliedTo: '{name} 沒有受到任何作用中的狀態。',
         noConditionsAppliedBy: '{name} 沒有對其他對象施加任何作用中的狀態。',
         noSavedEffects: '{name} 沒有已儲存的效果。',
-        noTokenSelectedSaved: '使用 --saved 前，請先在桌面上選取一個 Token。',
+        noTokenSelectedSaved: '使用 --saved 前，請先在桌面上選取一個指示物。',
         savedEffectAdded: '已為 {name} 新增已儲存的效果。',
         savedEffectUpdated: '已儲存的效果已更新。',
         savedEffectRemoved: '已儲存的效果已移除。',
@@ -3145,7 +3146,7 @@ const ConditionTrackerMod = (() => {
         savedPromotedPublic: '效果已以「公開」方式加入回合追蹤器。',
         savedPromotedMasked: '效果已以「遮蔽」方式加入回合追蹤器 — 玩家看到：{publicLabel}。',
         savedPromotedGm:
-          '此效果僅限 GM — 不會建立回合追蹤器列。當此 Token 輪到回合順序最前面時，提醒系統會顯示它。',
+          '此效果僅限 GM — 不會建立回合追蹤器列。當此指示物輪到回合順序最前面時，提醒系統會顯示它。',
         savedSnoozed: '提醒已延後：{scope}。',
         savedSnoozeCleared: '已取消延後。',
         hiddenEffectsReminder: '{name} 身上有隱藏效果正在作用。',
@@ -3207,15 +3208,15 @@ const ConditionTrackerMod = (() => {
       classify: {
         title: '角色分類',
         showTitle: '分類診斷',
-        showHeading: 'Token 分類詳情',
+        showHeading: '指示物分類詳情',
         resultHeading: '已套用覆寫',
-        noSelection: '使用 --classify 前，請先在桌面上選取至少一個 Token。',
+        noSelection: '使用 --classify 前，請先在桌面上選取至少一個指示物。',
         invalidType: '無效的分類類型：{type}。請使用 pc、npc、ignored 或 auto。',
         set: '{name} → {type}（範圍：{scope}）',
         cleared: '{name} 的覆寫已清除（範圍：{scope}）— 自動偵測已恢復。',
-        setTokenFallback: '{name} → {type}（Token 覆寫 — 未連結角色卡）。',
-        clearedTokenFallback: '{name} 的 Token 覆寫已清除 — 自動偵測已恢復。',
-        fieldToken: 'Token',
+        setTokenFallback: '{name} → {type}（指示物覆寫 — 未連結角色卡）。',
+        clearedTokenFallback: '{name} 的指示物覆寫已清除 — 自動偵測已恢復。',
+        fieldToken: '指示物',
         fieldType: '分類',
         fieldSource: '偵測來源',
         fieldReason: '原因',
@@ -3227,7 +3228,7 @@ const ConditionTrackerMod = (() => {
           auto: '自動',
         },
         scopes: {
-          token: 'Token',
+          token: '指示物',
           character: '角色',
         },
         sources: {
@@ -3235,14 +3236,14 @@ const ConditionTrackerMod = (() => {
           attribute: '角色卡屬性',
           controlledBy: '角色的控制者',
           eligibility: '資格判定',
-          tokenOverride: 'Token 覆寫',
+          tokenOverride: '指示物覆寫',
           characterOverride: '角色覆寫',
           fallback: '預設',
         },
         reasons: {
-          noToken: '找不到 Token',
-          tokenOverride: '已為 Token {name} 設定',
-          unlinked: '此 Token 未連結角色',
+          noToken: '找不到指示物',
+          tokenOverride: '已為指示物 {name} 設定',
+          unlinked: '此指示物未連結角色',
           characterOverride: '角色的 {attr} 屬性',
           noCharacter: '找不到角色',
           fallback: '已連結角色，但沒有其他線索',
@@ -3256,7 +3257,7 @@ const ConditionTrackerMod = (() => {
       },
       apply: {
         turnAppended: '目標不在回合順序中；狀態列已加到最後。',
-        turnInserted: '狀態列已插入目標 Token 下方。',
+        turnInserted: '狀態列已插入目標指示物下方。',
         usesField: '使用次數',
       },
       ready: {
@@ -3280,7 +3281,7 @@ const ConditionTrackerMod = (() => {
       footerNote: '此講義會在每次腳本載入時自動建立並更新。',
       overview: {
         heading: '總覽',
-        body: 'Condition Tracker 會將狀態與自訂效果顯示為 Roll20 回合追蹤器中的標籤列並加以管理。你可以將狀態套用到 Token，依先攻順序追蹤持續時間，並在回合結束時自動移除到期的效果。支援多種遊戲系統：只需設定一次遊戲系統，就會自動使用該系統的狀態清單。所有指令僅限 GM 使用，可從聊天或已安裝的巨集執行。',
+        body: 'Condition Tracker 會將狀態與自訂效果顯示為 Roll20 回合追蹤器中的標籤列並加以管理。你可以將狀態套用到指示物，依先攻順序追蹤持續時間，並在回合結束時自動移除到期的效果。支援多種遊戲系統：只需設定一次遊戲系統，就會自動使用該系統的狀態清單。所有指令僅限 GM 使用，可從聊天或已安裝的巨集執行。',
       },
       quickStart: {
         heading: '快速開始',
@@ -3289,23 +3290,23 @@ const ConditionTrackerMod = (() => {
         rows: [
           [
             '!condition-tracker --prompt',
-            '逐步精靈 — 互動式選擇狀態、Token 與持續時間。也可使用 ConditionTrackerWizard 巨集。',
+            '逐步精靈 — 互動式選擇狀態、指示物與持續時間。也可使用 ConditionTrackerWizard 巨集。',
           ],
           [
             '!condition-tracker --multi-target',
-            '同時將一個狀態套用到多個 Token。也可使用 ConditionTrackerMultiTarget 巨集。',
+            '同時將一個狀態套用到多個指示物。也可使用 ConditionTrackerMultiTarget 巨集。',
           ],
           [
             '!condition-tracker --report-token',
-            '請先選取一個或多個 Token，然後執行此指令，即可收到 GM 私訊，列出每個選取 Token 所受與所施加的所有狀態。也可使用 ConditionTrackerReportToken 巨集。',
+            '請先選取一個或多個指示物，然後執行此指令，即可收到 GM 私訊，列出每個選取指示物所受與所施加的所有狀態。也可使用 ConditionTrackerReportToken 巨集。',
           ],
           [
             '!condition-tracker --saved',
-            '請先選取一個 Token，然後執行此指令，即可檢視並管理該 Token 已儲存的長期效果（詛咒、疾病、隱藏的減益等）。也可使用 ConditionTrackerSaved 巨集。',
+            '請先選取一個指示物，然後執行此指令，即可檢視並管理該指示物已儲存的長期效果（詛咒、疾病、隱藏的減益等）。也可使用 ConditionTrackerSaved 巨集。',
           ],
           [
             '!condition-tracker --classify show',
-            '請先選取一個或多個 Token，然後執行此指令，即可收到診斷私訊，顯示每個 Token 的角色分類、偵測來源與原因。使用 --classify pc|npc|ignored 覆寫，或使用 --classify auto 恢復自動偵測。也可使用 ConditionTrackerClassify 巨集。',
+            '請先選取一個或多個指示物，然後執行此指令，即可收到診斷私訊，顯示每個指示物的角色分類、偵測來源與原因。使用 --classify pc|npc|ignored 覆寫，或使用 --classify auto 恢復自動偵測。也可使用 ConditionTrackerClassify 巨集。',
           ],
           ['!condition-tracker --menu', '開啟主要管理選單，可套用、檢視或移除狀態。'],
         ],
@@ -3313,7 +3314,7 @@ const ConditionTrackerMod = (() => {
       examples: {
         heading: '常見狀態的巨集範例',
         intro:
-          '這些是基本巨集，可以貼到 Token 動作或聊天巨集中，再視需要擴充。名稱比對不區分大小寫；優先採用完全相符的名稱，其次為唯一的部分相符。',
+          '這些是基本巨集，可以貼到指示物動作或聊天巨集中，再視需要擴充。名稱比對不區分大小寫；優先採用完全相符的名稱，其次為唯一的部分相符。',
         colMacro: '巨集',
         colEvent: '常見情況',
         rows: [
@@ -3321,7 +3322,7 @@ const ConditionTrackerMod = (() => {
             '!condition-tracker --prompt --condition Grappled',
             '擒抱或抓住目標，並讓精靈提示輸入來源、目標與持續時間。',
           ],
-          ['!condition-tracker --prompt --condition Prone', '預先選好狀態，將 Token 擊倒在地。'],
+          ['!condition-tracker --prompt --condition Prone', '預先選好狀態，將指示物擊倒在地。'],
           [
             '!condition-tracker --prompt --condition Poisoned',
             '預先選取「中毒」，適用於毒素效果、危險環境或有毒攻擊。',
@@ -3336,15 +3337,15 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '!condition-tracker --source "Sir Galahad" --target "Goblin Boss" --condition Grappled --duration 1 round',
-            '使用完整的 Token／角色名稱直接套用（不區分大小寫）。',
+            '使用完整的指示物／角色名稱直接套用（不區分大小寫）。',
           ],
           [
             '!condition-tracker --source gala --target boss --condition Prone --duration 1 round',
-            '使用唯一的部分名稱直接套用；若有多個 Token 符合，Mod會要求提供更具體的名稱或 Token ID。',
+            '使用唯一的部分名稱直接套用；若有多個指示物符合，Mod會要求提供更具體的名稱或指示物 ID。',
           ],
           [
             '!condition-tracker --preset help',
-            '協助行動：選擇協助者（例如魔寵），再選擇被攻擊的生物。對其發動的下一次攻擊具有優勢，直到用掉或協助者的下一回合開始為止。加上 --source 並指定 Token 名稱或 ID，即可預先選定協助者。',
+            '協助行動：選擇協助者（例如魔寵），再選擇被攻擊的生物。對其發動的下一次攻擊具有優勢，直到用掉或協助者的下一回合開始為止。加上 --source 並指定指示物名稱或 ID，即可預先選定協助者。',
           ],
           [
             '!condition-tracker --source Wizard --target Ogre --condition Advantage --attacker any --reason Faerie Fire --duration 10 rounds',
@@ -3358,11 +3359,11 @@ const ConditionTrackerMod = (() => {
         colDesc: '描述',
         rows: [
           ['--prompt', '互動式逐步精靈介面'],
-          ['--multi-target', '一次將狀態套用到多個目標 Token'],
+          ['--multi-target', '一次將狀態套用到多個目標指示物'],
           ['--menu', '顯示主選單（加入 remove 可開啟移除選單）'],
           [
             '--source X --target Y --condition Z',
-            '不使用精靈直接套用狀態（X/Y 可為 Token ID、Token 名稱或已連結的角色名稱；比對不區分大小寫，並支援唯一的部分名稱）',
+            '不使用精靈直接套用狀態（X/Y 可為指示物 ID、指示物名稱或已連結的角色名稱；比對不區分大小寫，並支援唯一的部分名稱）',
           ],
           ['--duration &lt;值&gt;', '直接套用時的持續時間（例如 2 rounds）'],
           ['--other &lt;文字&gt;', '法術／能力／其他效果類型的自訂文字'],
@@ -3373,15 +3374,15 @@ const ConditionTrackerMod = (() => {
             '僅對此指令覆寫 subjectPromptBypass（也支援 --subject-prompt-bypass）',
           ],
           ['--cleanup', '整理資料 — 移除孤立的狀態與回合追蹤器列'],
-          ['--reorder-conditions', '手動將狀態列重新排列到回合追蹤器中其所屬 Token 之後'],
+          ['--reorder-conditions', '手動將狀態列重新排列到回合追蹤器中其所屬指示物之後'],
           ['--reinstall-macro', '重新建立或更新 GM 巨集'],
           ['--reinstall-handout', '重新建立或更新本地化說明講義'],
           [
             '--report-token',
-            '為每個選取的 Token 私訊 GM 一份狀態報告（該 Token 所受與所施加的狀態）',
+            '為每個選取的指示物私訊 GM 一份狀態報告（該指示物所受與所施加的狀態）',
           ],
-          ['--saved', '檢視所選 Token 已儲存的長期效果（請先選取 Token）'],
-          ['--saved add', '為所選 Token 新增已儲存的效果（詛咒、疾病等）'],
+          ['--saved', '檢視所選指示物已儲存的長期效果（請先選取指示物）'],
+          ['--saved add', '為所選指示物新增已儲存的效果（詛咒、疾病等）'],
           ['--saved edit &lt;id&gt;', '依 id 編輯現有的已儲存效果'],
           ['--saved remove &lt;id&gt;', '依 id 移除已儲存的效果'],
           [
@@ -3396,12 +3397,12 @@ const ConditionTrackerMod = (() => {
           ['--lang &lt;語系&gt;', '以額外的語系輸出此指令的訊息（雙語模式）'],
           [
             '--classify pc|npc|ignored',
-            '覆寫所選 Token 的角色類型——請先選取 Token。預設範圍為角色（寫入 ct_mod_actor_type 屬性）；加上 --scope token 則改為儲存在腳本狀態中',
+            '覆寫所選指示物的角色類型——請先選取指示物。預設範圍為角色（寫入 ct_mod_actor_type 屬性）；加上 --scope token 則改為儲存在腳本狀態中',
           ],
-          ['--classify auto', '移除角色類型覆寫，並恢復所選 Token 的自動偵測'],
+          ['--classify auto', '移除角色類型覆寫，並恢復所選指示物的自動偵測'],
           [
             '--classify show',
-            '為每個選取的 Token 私訊一份分類診斷——顯示偵測到的類型、偵測來源與原因',
+            '為每個選取的指示物私訊一份分類診斷——顯示偵測到的類型、偵測來源與原因',
           ],
           ['--help', '在聊天中顯示簡短的說明卡'],
           [
@@ -3446,15 +3447,15 @@ const ConditionTrackerMod = (() => {
       durationOptions: {
         heading: '持續時間選項',
         intro:
-          '輪數會顯示在回合追蹤器的 pr 欄位，並在錨定 Token 的回合結束時遞減。以回合為準的持續時間會顯示 ⏳，一次性效果會顯示 1×。',
+          '輪數會顯示在回合追蹤器的 pr 欄位，並在錨定指示物的回合結束時遞減。以回合為準的持續時間會顯示 ⏳，一次性效果會顯示 1×。',
         colOption: '選項',
         colBehaviour: '行為',
         rows: [
           ['直到移除', '永久 — 必須透過選單或 --remove 手動移除'],
-          ['目標下一回合結束時', '目標 Token 在先攻中的下一回合結束時到期'],
-          ['來源下一回合結束時', '來源 Token 在先攻中的下一回合結束時到期'],
-          ['1 / 2 / 3 / 10 輪', '固定倒數；每次錨定 Token 回合結束遞減一次'],
-          ['來源下一回合開始時', '來源 Token 的下一回合一開始即到期（協助、閃避及類似效果）'],
+          ['目標下一回合結束時', '目標指示物在先攻中的下一回合結束時到期'],
+          ['來源下一回合結束時', '來源指示物在先攻中的下一回合結束時到期'],
+          ['1 / 2 / 3 / 10 輪', '固定倒數；每次錨定指示物回合結束遞減一次'],
+          ['來源下一回合開始時', '來源指示物的下一回合一開始即到期（協助、閃避及類似效果）'],
         ],
       },
       savedEffects: {
@@ -3468,16 +3469,16 @@ const ConditionTrackerMod = (() => {
             ['masked', '向玩家顯示模糊的公開標籤；完整內容僅限 GM。'],
             [
               'gm',
-              '沒有回合追蹤器列。完整內容儲存在腳本狀態中，並在受影響的 Token 輪到先攻最前面時私訊給 GM。',
+              '沒有回合追蹤器列。完整內容儲存在腳本狀態中，並在受影響的指示物輪到先攻最前面時私訊給 GM。',
             ],
           ],
         },
         commands: {
           heading: '已儲存效果的指令',
           intro:
-            '所有 --saved 指令僅限 GM 使用。執行 --saved 或 --saved add 前，請先選取一個 Token。',
+            '所有 --saved 指令僅限 GM 使用。執行 --saved 或 --saved add 前，請先選取一個指示物。',
           rows: [
-            ['!condition-tracker --saved', '檢視所選 Token 已儲存的效果。'],
+            ['!condition-tracker --saved', '檢視所選指示物已儲存的效果。'],
             ['!condition-tracker --saved add', '啟動新增已儲存效果的精靈。'],
             ['!condition-tracker --saved edit &lt;id&gt;', '編輯現有已儲存效果的標籤或可見性。'],
             ['!condition-tracker --saved remove &lt;id&gt;', '永久移除已儲存的效果。'],
@@ -3494,26 +3495,26 @@ const ConditionTrackerMod = (() => {
         },
         reminders: {
           heading: 'GM 提醒',
-          body: '當帶有 gm 或 masked 已儲存效果的 Token 輪到回合追蹤器最前面時，GM 會收到私訊，列出隱藏效果並附上操作按鈕。同一回合內不會重複提醒。使用延後提醒按鈕，可將提醒延後一回合、數輪或到本次戰鬥結束。',
+          body: '當帶有 gm 或 masked 已儲存效果的指示物輪到回合追蹤器最前面時，GM 會收到私訊，列出隱藏效果並附上操作按鈕。同一回合內不會重複提醒。使用延後提醒按鈕，可將提醒延後一回合、數輪或到本次戰鬥結束。',
         },
       },
       actorClassification: {
         heading: '角色分類',
         intro:
-          'Condition Tracker 會自動判斷每個 Token 是 PC、NPC 還是應忽略的物件（地圖圖釘、場景道具、法術範本）。未連結的 Token 預設為忽略。使用 --classify 可覆寫任何 Token 的自動偵測結果。',
+          'Condition Tracker 會自動判斷每個指示物是 PC、NPC 還是應忽略的物件（地圖圖釘、場景道具、法術範本）。未連結的指示物預設為忽略。使用 --classify 可覆寫任何指示物的自動偵測結果。',
         detectionOrder: {
           heading: '偵測順序',
           colStep: '步驟',
           colCheck: '檢查',
           colResult: '結果',
           rows: [
-            ['1', 'Token 狀態覆寫（--classify --scope token）', 'pc / npc / ignored'],
+            ['1', '指示物狀態覆寫（--classify --scope token）', 'pc / npc / ignored'],
             [
               '2',
               '角色 ct_mod_actor_type 屬性（--classify --scope character）',
               'pc / npc / ignored',
             ],
-            ['3', '未連結 Token — 無角色卡', 'ignored'],
+            ['3', '未連結指示物 — 無角色卡', 'ignored'],
             ['4', '遊戲系統角色卡配接器（npc / is_npc 屬性）', 'pc / npc'],
             [
               '5',
@@ -3530,29 +3531,29 @@ const ConditionTrackerMod = (() => {
           rows: [
             ['pc', '玩家角色 — 在精靈和偵測中一律視為 PC'],
             ['npc', '非玩家角色 — 一律視為 NPC'],
-            ['ignored', '從不顯示或追蹤 — 不列入精靈的 Token 選擇器'],
+            ['ignored', '從不顯示或追蹤 — 不列入精靈的指示物選擇器'],
             ['unknown', '僅由自動偵測產生：無法判斷類型（在精靈中視為 NPC）'],
           ],
         },
         commands: {
           heading: '分類指令',
-          intro: '執行 --classify 指令前，請先選取一個或多個 Token。',
+          intro: '執行 --classify 指令前，請先選取一個或多個指示物。',
           rows: [
-            ['!condition-tracker --classify pc', '將選取的 Token 標記為 PC（預設範圍：角色）。'],
-            ['!condition-tracker --classify npc', '將選取的 Token 標記為 NPC。'],
-            ['!condition-tracker --classify ignored', '從所有追蹤中排除選取的 Token。'],
+            ['!condition-tracker --classify pc', '將選取的指示物標記為 PC（預設範圍：角色）。'],
+            ['!condition-tracker --classify npc', '將選取的指示物標記為 NPC。'],
+            ['!condition-tracker --classify ignored', '從所有追蹤中排除選取的指示物。'],
             ['!condition-tracker --classify auto', '移除覆寫 — 恢復自動偵測。'],
             [
               '!condition-tracker --classify show',
-              '顯示每個選取 Token 的分類診斷（類型、來源、原因）。',
+              '顯示每個選取指示物的分類診斷（類型、來源、原因）。',
             ],
             [
               '!condition-tracker --classify pc --scope token',
-              'Token 層級的覆寫儲存在腳本狀態中 — 適用於未連結的 Token。',
+              '指示物層級的覆寫儲存在腳本狀態中 — 適用於未連結的指示物。',
             ],
             [
               '!condition-tracker --classify pc --scope character',
-              '角色層級的覆寫寫入 ct_mod_actor_type 屬性 — 適用於使用相同角色卡的所有 Token。',
+              '角色層級的覆寫寫入 ct_mod_actor_type 屬性 — 適用於使用相同角色卡的所有指示物。',
             ],
           ],
         },
@@ -3569,12 +3570,12 @@ const ConditionTrackerMod = (() => {
             'dnd5e / pathfinder2e / ...',
             '設定目前使用的遊戲系統。這會變更狀態清單，並將標記重設為系統預設值。所有有效的 ID 請參閱「遊戲系統」章節。',
           ],
-          ['useMarkers', 'true / false', '新增狀態時將 Roll20 狀態標記套用到 Token'],
+          ['useMarkers', 'true / false', '新增狀態時將 Roll20 狀態標記套用到指示物'],
           ['useIcons', 'true / false', '在回合追蹤器列中顯示短圖示代碼（例如 [G]）而非表情符號'],
           [
             'subjectPromptBypass',
             'true / false',
-            '略過法術／能力／優勢／劣勢／其他效果中可選的主體 Token 步驟',
+            '略過法術／能力／優勢／劣勢／其他效果中可選的主體指示物步驟',
           ],
           [
             'suppressPublicChat',
@@ -3584,7 +3585,7 @@ const ConditionTrackerMod = (() => {
           [
             'enablePostApplyMacroButtons',
             'true / false',
-            '在套用確認私訊中顯示「建立巨集」按鈕。啟用後，每次成功套用之後會出現兩個按鈕：一個建立對相同目標重新套用的巨集，另一個建立對目前選取的 Token 套用的巨集。',
+            '在套用確認私訊中顯示「建立巨集」按鈕。啟用後，每次成功套用之後會出現兩個按鈕：一個建立對相同目標重新套用的巨集，另一個建立對目前選取的指示物套用的巨集。',
           ],
           [
             'moveDefeatedNpcsToMap',
@@ -3594,7 +3595,7 @@ const ConditionTrackerMod = (() => {
           [
             'healthBar',
             'bar1_value / bar2_value / bar3_value',
-            '要監控的 Token 數值條；降至 0 時提示 GM 清理狀態',
+            '要監控的指示物數值條；降至 0 時提示 GM 清理狀態',
           ],
           ['language', 'en-US / fr / de / es / pt-BR / ko', '聊天訊息與說明講義的輸出語言'],
           [
@@ -3610,19 +3611,19 @@ const ConditionTrackerMod = (() => {
           [
             'marker-pick',
             '&lt;狀態&gt;',
-            '開啟指定狀態的圖示標記選擇器。戰役中所有 Token 標記會顯示為可點擊的圖示按鈕 — 點擊按鈕即可將該標記設定給此狀態。',
+            '開啟指定狀態的圖示標記選擇器。戰役中所有指示物標記會顯示為可點擊的圖示按鈕 — 點擊按鈕即可將該標記設定給此狀態。',
           ],
           [
             'marker-clear',
             '&lt;狀態&gt;',
-            '清除指定狀態的狀態標記，使其不在 Token 上顯示標記。若要重新設定，請使用 marker 或 marker-pick。',
+            '清除指定狀態的狀態標記，使其不在指示物上顯示標記。若要重新設定，請使用 marker 或 marker-pick。',
           ],
         ],
       },
       gameSystems: {
         heading: '支援的遊戲系統',
         intro:
-          '使用 !condition-tracker --config gameSystem &lt;id&gt; 切換系統。切換會將 Token 標記對應重設為新系統的預設值。作用中的狀態會保留。',
+          '使用 !condition-tracker --config gameSystem &lt;id&gt; 切換系統。切換會將指示物標記對應重設為新系統的預設值。作用中的狀態會保留。',
         colId: '系統 ID',
         colName: '遊戲系統',
       },
@@ -3647,7 +3648,7 @@ const ConditionTrackerMod = (() => {
             'remove(which)',
             '移除狀態，不發送聊天訊息。which：狀態 ID，或 reference、targetId、condition 和 origin 中的任意項。回傳 {ok, removed}。',
           ],
-          ['getConditions(tokenId)', '列出 Token 上的狀態，或所有狀態。'],
+          ['getConditions(tokenId)', '列出指示物上的狀態，或所有狀態。'],
         ],
       },
       availableLocales: {
@@ -3913,14 +3914,14 @@ const ConditionTrackerMod = (() => {
     ui: {
       wizard: {
         selectCondition: 'Vybrat stav',
-        selectSource: 'Vybrat zdrojový token',
-        selectTarget: 'Vybrat cílový token',
+        selectSource: 'Vybrat zdrojový žeton',
+        selectTarget: 'Vybrat cílový žeton',
         selectSubject: 'Vybrat subjekt',
         selectDuration: 'Vybrat trvání',
         confirmTargetTitle: 'Potvrdit seznam cílů',
         applyEffectTitle: 'Uplatnit efekt: {condition}',
-        noTokens: 'Na aktivní stránce nebyly nalezeny žádné pojmenované tokeny.',
-        confirmIntro: 'Následující tokeny obdrží stav:',
+        noTokens: 'Na aktivní stránce nebyly nalezeny žádné pojmenované žetony.',
+        confirmIntro: 'Následující žetony obdrží stav:',
         confirmBtn: 'Potvrdit seznam cílů',
         enterDetails: 'Zadat podrobnosti efektu',
         noneBtn: 'Žádný',
@@ -4003,10 +4004,10 @@ const ConditionTrackerMod = (() => {
         showConfig: 'Zobrazit konfiguraci',
         runCleanup: 'Spustit vyčištění',
         reinstallMacros: 'Přeinstalovat makra',
-        reinstallHandout: 'Přeinstalovat příručku',
+        reinstallHandout: 'Přeinstalovat podklad',
         showHelp: 'Zobrazit nápovědu',
         reorderConditions: 'Přeuspořádat řádky stavů',
-        reportToken: 'Zpráva o stavech tokenu',
+        reportToken: 'Zpráva o stavech žetonu',
         clearMarker: '✕ Odebrat značku',
         savedEffects: 'Uložené efekty',
         addSavedEffect: 'Přidat uložený efekt',
@@ -4036,18 +4037,18 @@ const ConditionTrackerMod = (() => {
         removed: 'Stav odebrán',
         cleanup: 'Vyčištění dokončeno',
         macroReinstalled: 'Makro přeinstalováno',
-        handoutReinstalled: 'Příručka přeinstalována',
+        handoutReinstalled: 'Podklad přeinstalován',
         warning: 'Varování',
         error: 'Chyba',
         turnOrder: 'Pořadí tahů',
         noConditions: 'Žádné stavy',
-        tokenMoved: 'Token přesunut',
+        tokenMoved: 'Žeton přesunut',
         markedDead: 'Označen jako mrtvý',
         zeroHp: '{name} — 0 životů',
-        moveToken: '{name} — Přesunout token?',
+        moveToken: '{name} — Přesunout žeton?',
         scriptReady: 'Skript je připraven',
         conditionReorder: 'Pořadí tahů změněno',
-        tokenReport: 'Zpráva o stavech tokenu',
+        tokenReport: 'Zpráva o stavech žetonu',
         savedEffects: 'Uložené efekty',
         savedAdd: 'Přidat uložený efekt',
         savedEdit: 'Upravit uložený efekt',
@@ -4070,8 +4071,8 @@ const ConditionTrackerMod = (() => {
         promptUi: 'Průvodce',
         examples: 'Příklady',
         summary: 'Souhrn',
-        appliedTo: 'Stavy působící na token',
-        appliedBy: 'Stavy způsobené tokenem',
+        appliedTo: 'Stavy působící na žeton',
+        appliedBy: 'Stavy způsobené žetonem',
         savedEffectsFor: 'Uložené efekty: {name}',
         visibility: 'Viditelnost',
         snoozeOptions: 'Odložit připomenutí',
@@ -4086,25 +4087,25 @@ const ConditionTrackerMod = (() => {
         unknownConfig:
           'Neznámá možnost konfigurace. Použijte --config pro zobrazení podporovaných nastavení.',
         macroReinstalled:
-          'Makra {wizard}, {multiTarget}, {reportToken}, {saved} a {classify} byla přeinstalována pro všechny aktuální GM.',
-        handoutReinstalled: 'Příručka s nápovědou {handout} byla přeinstalována.',
+          'Makra {wizard}, {multiTarget}, {reportToken}, {saved} a {classify} byla přeinstalována pro všechny aktuální PJ.',
+        handoutReinstalled: 'Podklad s nápovědou {handout} byl přeinstalován.',
         duplicate:
           'Tato přesná kombinace zdroje, subjektu, cíle, stavu a vlastního textu je již aktivní.',
-        noTargets: 'Pro hromadné uplatnění nebyly zadány žádné cílové tokeny.',
-        noSelection: 'Před použitím --multi-target vyberte alespoň jeden token na hrací ploše.',
-        invalidIds: 'V aktuálním výběru nebyla nalezena žádná platná ID tokenů.',
+        noTargets: 'Pro hromadné uplatnění nebyly zadány žádné cílové žetony.',
+        noSelection: 'Před použitím --multi-target vyberte alespoň jeden žeton na hrací ploše.',
+        invalidIds: 'V aktuálním výběru nebyla nalezena žádná platná ID žetonů.',
         reSelectTokens:
-          'Žádný z původně vybraných tokenů se nepodařilo najít. Vyberte tokeny znovu a zkuste to ještě jednou.',
+          'Žádný z původně vybraných žetonů se nepodařilo najít. Vyberte žetony znovu a zkuste to ještě jednou.',
         conditionNotFound: 'ID stavu nebylo nalezeno.',
-        gmOnly: 'Příkazy Condition Trackeru jsou určeny pouze pro GM.',
+        gmOnly: 'Příkazy Condition Trackeru jsou určeny pouze pro PJ.',
         commandFailed: 'Příkaz nebylo možné bezpečně dokončit. Podrobnosti najdete v konzoli API.',
-        sourceTokenNotFound: 'Zdrojový token nebylo možné nalézt.',
-        targetTokenNotFound: 'Cílový token nebylo možné nalézt.',
-        subjectTokenNotFound: 'Token subjektu nebylo možné nalézt.',
+        sourceTokenNotFound: 'Zdrojový žeton nebylo možné nalézt.',
+        targetTokenNotFound: 'Cílový žeton nebylo možné nalézt.',
+        subjectTokenNotFound: 'Žeton subjektu nebylo možné nalézt.',
         tokenRefNotFound:
-          'Token „{value}“ ({role}) se nepodařilo najít podle ID, názvu tokenu ani jména postavy.',
+          'Žeton „{value}“ ({role}) se nepodařilo najít podle ID, názvu žetonu ani jména postavy.',
         tokenRefAmbiguous:
-          'Token „{value}“ ({role}) odpovídá více tokenům: {matches}. Pro rozlišení použijte ID tokenu nebo přesnější název.',
+          'Žeton „{value}“ ({role}) odpovídá více žetonům: {matches}. Pro rozlišení použijte ID žetonu nebo přesnější název.',
         invalidGameSystem:
           'Neplatný herní systém. Použijte --config gameSystem &lt;id&gt;. Podporované systémy:',
         gameSystemSet:
@@ -4121,7 +4122,7 @@ const ConditionTrackerMod = (() => {
         markerNameRequired: 'Konfigurace značky vyžaduje neprázdný název značky.',
         markerSet: 'Značka pro stav {condition} nastavena na {marker}.',
         markerCleared: 'Značka pro stav {condition} odebrána.',
-        noMarkersFound: 'V této kampani nejsou k dispozici žádné značky tokenů.',
+        noMarkersFound: 'V této kampani nejsou k dispozici žádné značky žetonů.',
         markerPickerCurrent: 'Aktuální: {marker}',
         markerPickerNone: 'Aktuální: žádná',
         healthBarSet: 'Lišta zdraví nastavena na {bar}.',
@@ -4144,29 +4145,29 @@ const ConditionTrackerMod = (() => {
         markIncapacitated: 'Přidat stav Zneschopněný',
         removeFromTurnOrder: 'Odebrat z pořadí tahů',
         alreadyIncapacitated: '{name} již má stav Zneschopněný.',
-        tokenRemovedFromTurn: 'Token {name} byl odebrán z pořadí tahů.',
-        tokenNotInTurn: 'Token {name} nebyl nalezen v pořadí tahů.',
+        tokenRemovedFromTurn: 'Žeton {name} byl odebrán z pořadí tahů.',
+        tokenNotInTurn: 'Žeton {name} nebyl nalezen v pořadí tahů.',
         moveTokenPrompt:
-          'Přesunout token {name} na vrstvu mapy, aby zůstal viditelný, ale nepřekážel ostatním tokenům?',
+          'Přesunout žeton {name} na vrstvu mapy, aby zůstal viditelný, ale nepřekážel ostatním žetonům?',
         moveTokenBtn: 'Přesunout na vrstvu mapy: {name}',
-        tokenMoved: 'Token {name} byl přesunut na vrstvu mapy.',
-        tokenNotFound: 'Token nenalezen.',
+        tokenMoved: 'Žeton {name} byl přesunut na vrstvu mapy.',
+        tokenNotFound: 'Žeton nenalezen.',
         noActiveConditions: '{name} nemá žádné aktivní stavy k odebrání.',
-        deadNoConditions: 'Token {name} byl označen jako mrtvý. Nebyly aktivní žádné stavy.',
+        deadNoConditions: 'Žeton {name} byl označen jako mrtvý. Nebyly aktivní žádné stavy.',
         scriptReady: '{name} běží ve verzi {version}.',
         reachedZeroHp: '{name} má 0 životů',
         manuallyRemoved: 'bylo ručně odebráno',
         durationExpired: 'trvání vypršelo',
-        markedAsDead: 'token {name} byl označen jako mrtvý',
+        markedAsDead: 'žeton {name} byl označen jako mrtvý',
         conditionReorder:
-          'Pořadí tahů se změnilo a některé řádky stavů mohou být na nesprávném místě (počet: {count}). Kliknutím níže je vrátíte za přiřazené tokeny.',
-        conditionsReordered: 'Řádky stavů byly přesunuty za přiřazené tokeny.',
+          'Pořadí tahů se změnilo a některé řádky stavů mohou být na nesprávném místě (počet: {count}). Kliknutím níže je vrátíte za přiřazené žetony.',
+        conditionsReordered: 'Řádky stavů byly přesunuty za přiřazené žetony.',
         noTokensSelectedReport:
-          'Před použitím --report-token vyberte alespoň jeden token na hrací ploše.',
-        noConditionsAppliedTo: 'Na token {name} nepůsobí žádné aktivní stavy.',
-        noConditionsAppliedBy: 'Token {name} nezpůsobuje ostatním žádné aktivní stavy.',
-        noSavedEffects: 'Token {name} nemá žádné uložené efekty.',
-        noTokenSelectedSaved: 'Před použitím --saved vyberte token na hrací ploše.',
+          'Před použitím --report-token vyberte alespoň jeden žeton na hrací ploše.',
+        noConditionsAppliedTo: 'Na žeton {name} nepůsobí žádné aktivní stavy.',
+        noConditionsAppliedBy: 'Žeton {name} nezpůsobuje ostatním žádné aktivní stavy.',
+        noSavedEffects: 'Žeton {name} nemá žádné uložené efekty.',
+        noTokenSelectedSaved: 'Před použitím --saved vyberte žeton na hrací ploše.',
         savedEffectAdded: 'Uložený efekt byl přidán: {name}.',
         savedEffectUpdated: 'Uložený efekt byl aktualizován.',
         savedEffectRemoved: 'Uložený efekt byl odebrán.',
@@ -4177,13 +4178,13 @@ const ConditionTrackerMod = (() => {
         savedPromotedMasked:
           'Efekt byl přidán do Turn Trackeru jako maskovaný — hráči vidí: {publicLabel}.',
         savedPromotedGm:
-          'Efekt je pouze pro GM — v Turn Trackeru se nevytvoří žádný řádek. Až se tento token dostane na začátek pořadí tahů, zobrazí se připomenutí.',
+          'Efekt je pouze pro PJ — v Turn Trackeru se nevytvoří žádný řádek. Až se tento žeton dostane na začátek pořadí tahů, zobrazí se připomenutí.',
         savedSnoozed: 'Připomenutí odloženo: {scope}.',
         savedSnoozeCleared: 'Odložení zrušeno.',
-        hiddenEffectsReminder: 'Na token {name} působí skryté efekty.',
+        hiddenEffectsReminder: 'Na žeton {name} působí skryté efekty.',
         visibilityPublicHint: 'celý popisek viditelný všem',
         visibilityMaskedHint: 'hráči vidí neurčitý popisek',
-        visibilityGmHint: 'pouze šepot pro GM, žádný řádek v Turn Trackeru',
+        visibilityGmHint: 'pouze šepot pro PJ, žádný řádek v Turn Trackeru',
         macroNamePrompt: 'Název makra',
         macroCreated: 'Vytvořeno makro: {macroName}',
         macroCreateFailed: 'Vytvoření makra se nezdařilo: {reason}',
@@ -4196,7 +4197,7 @@ const ConditionTrackerMod = (() => {
         effectUsed: 'bylo použito',
         unknownPreset: 'Neznámá předvolba. Dostupné předvolby: {presets}.',
         npcDefeatedAuto:
-          'Token {name} klesl na 0 životů, proto byl odebrán z pořadí tahů a přesunut na vrstvu mapy. Ukončené stavy: {count}.',
+          'Žeton {name} klesl na 0 životů, proto byl odebrán z pořadí tahů a přesunut na vrstvu mapy. Ukončené stavy: {count}.',
       },
       removal: {
         conditionField: 'Stav',
@@ -4214,7 +4215,7 @@ const ConditionTrackerMod = (() => {
         visibility: {
           public: 'Veřejné',
           masked: 'Maskované',
-          gm: 'Pouze pro GM',
+          gm: 'Pouze pro PJ',
         },
         snooze: {
           thisTurn: 'Tento tah',
@@ -4224,14 +4225,14 @@ const ConditionTrackerMod = (() => {
           rounds: 'Počet kol: {n}',
         },
         field: {
-          gmLabel: 'Popisek pro GM',
+          gmLabel: 'Popisek pro PJ',
           publicLabel: 'Veřejný popisek',
           visibility: 'Viditelnost',
           source: 'Zdroj',
           condition: 'Stav',
         },
         prompt: {
-          enterGmLabel: 'Úplný popis efektu (pouze pro GM)',
+          enterGmLabel: 'Úplný popis efektu (pouze pro PJ)',
           enterPublicLabel: 'Neurčitý popisek zobrazený hráčům',
         },
         snoozed: 'odloženo',
@@ -4239,16 +4240,16 @@ const ConditionTrackerMod = (() => {
       classify: {
         title: 'Klasifikace postav',
         showTitle: 'Diagnostika klasifikace',
-        showHeading: 'Podrobnosti klasifikace tokenu',
+        showHeading: 'Podrobnosti klasifikace žetonu',
         resultHeading: 'Přepsání uplatněno',
-        noSelection: 'Před použitím --classify vyberte alespoň jeden token na hrací ploše.',
+        noSelection: 'Před použitím --classify vyberte alespoň jeden žeton na hrací ploše.',
         invalidType: 'Neplatný typ klasifikace: {type}. Použijte pc, npc, ignored nebo auto.',
         set: '{name} → {type} (rozsah: {scope})',
         cleared: '{name}: přepsání zrušeno (rozsah: {scope}) — automatická detekce obnovena.',
         setTokenFallback:
-          '{name} → {type} (přepsání na tokenu — není propojen žádný deník postavy).',
-        clearedTokenFallback: '{name}: přepsání na tokenu zrušeno — automatická detekce obnovena.',
-        fieldToken: 'Token',
+          '{name} → {type} (přepsání na žetonu — není propojen žádný deník postavy).',
+        clearedTokenFallback: '{name}: přepsání na žetonu zrušeno — automatická detekce obnovena.',
+        fieldToken: 'Žeton',
         fieldType: 'Klasifikace',
         fieldSource: 'Zdroj',
         fieldReason: 'Důvod',
@@ -4260,7 +4261,7 @@ const ConditionTrackerMod = (() => {
           auto: 'Automatický',
         },
         scopes: {
-          token: 'token',
+          token: 'žeton',
           character: 'postava',
         },
         sources: {
@@ -4268,14 +4269,14 @@ const ConditionTrackerMod = (() => {
           attribute: 'atribut deníku',
           controlledBy: 'kdo postavu ovládá',
           eligibility: 'způsobilost',
-          tokenOverride: 'přepsání na tokenu',
+          tokenOverride: 'přepsání na žetonu',
           characterOverride: 'přepsání u postavy',
           fallback: 'výchozí',
         },
         reasons: {
-          noToken: 'token nenalezen',
-          tokenOverride: 'nastaveno pro token {name}',
-          unlinked: 'token není propojen s postavou',
+          noToken: 'žeton nenalezen',
+          tokenOverride: 'nastaveno pro žeton {name}',
+          unlinked: 'žeton není propojen s postavou',
           characterOverride: 'atribut {attr} u postavy',
           noCharacter: 'postava nenalezena',
           fallback: 'propojen s postavou, jiné vodítko chybí',
@@ -4289,12 +4290,12 @@ const ConditionTrackerMod = (() => {
       },
       apply: {
         turnAppended: 'Cíl nebyl v pořadí tahů; řádek stavu byl připojen na konec.',
-        turnInserted: 'Řádek stavu vložen pod cílový token.',
+        turnInserted: 'Řádek stavu vložen pod cílový žeton.',
         usesField: 'Použití',
       },
       ready: {
         welcome:
-          'Děkujeme za instalaci {name} {version}. Otevřete nabídku nebo průvodce a přidejte první stav. Vše vysvětluje příručka s nápovědou.',
+          'Děkujeme za instalaci {name} {version}. Otevřete nabídku nebo průvodce a přidejte první stav. Vše vysvětluje podklad s nápovědou.',
         hint: 'Zpráva o připravenosti při každém spuštění je vypnutá. Zapněte ji pomocí !condition-tracker --config showReadyMessage true.',
       },
       role: {
@@ -4311,10 +4312,10 @@ const ConditionTrackerMod = (() => {
       versionLabel: 'Verze',
       subtitle: 'Správce stavových efektů pro více herních systémů',
       footerNote:
-        'Tato příručka je automaticky vytvářena a aktualizována při každém načtení skriptu.',
+        'Tento podklad je automaticky vytvářen a aktualizován při každém načtení skriptu.',
       overview: {
         heading: 'Přehled',
-        body: 'Condition Tracker spravuje stavy a vlastní efekty jako pojmenované řádky v Turn Trackeru Roll20. Uplatňujte stavy na tokeny, sledujte jejich trvání podle pořadí iniciativy a nechte vypršelé efekty automaticky odebrat na konci tahu. Podporuje více herních systémů — stačí systém jednou nastavit a automaticky se použije správný seznam stavů. Všechny příkazy jsou určeny pouze pro GM a lze je spouštět z chatu nebo pomocí nainstalovaných maker.',
+        body: 'Condition Tracker spravuje stavy a vlastní efekty jako pojmenované řádky v Turn Trackeru Roll20. Uplatňujte stavy na žetony, sledujte jejich trvání podle pořadí iniciativy a nechte vypršelé efekty automaticky odebrat na konci tahu. Podporuje více herních systémů — stačí systém jednou nastavit a automaticky se použije správný seznam stavů. Všechny příkazy jsou určeny pouze pro PJ a lze je spouštět z chatu nebo pomocí nainstalovaných maker.',
       },
       quickStart: {
         heading: 'Rychlý začátek',
@@ -4323,23 +4324,23 @@ const ConditionTrackerMod = (() => {
         rows: [
           [
             '!condition-tracker --prompt',
-            'Průvodce krok za krokem — interaktivně vyberte stav, tokeny a dobu trvání. Dostupné také jako makro ConditionTrackerWizard.',
+            'Průvodce krok za krokem — interaktivně vyberte stav, žetony a dobu trvání. Dostupné také jako makro ConditionTrackerWizard.',
           ],
           [
             '!condition-tracker --multi-target',
-            'Uplatnit jeden stav na více tokenů současně. Dostupné také jako makro ConditionTrackerMultiTarget.',
+            'Uplatnit jeden stav na více žetonů současně. Dostupné také jako makro ConditionTrackerMultiTarget.',
           ],
           [
             '!condition-tracker --report-token',
-            'Nejprve vyberte jeden nebo více tokenů a poté spusťte tento příkaz. GM obdrží šepot se seznamem všech stavů, které na každý vybraný token působí nebo které způsobil. Dostupné také jako makro ConditionTrackerReportToken.',
+            'Nejprve vyberte jeden nebo více žetonů a poté spusťte tento příkaz. PJ obdrží šepot se seznamem všech stavů, které na každý vybraný žeton působí nebo které způsobil. Dostupné také jako makro ConditionTrackerReportToken.',
           ],
           [
             '!condition-tracker --saved',
-            'Nejprve vyberte token a poté tímto příkazem zobrazte a spravujte jeho uložené dlouhodobé efekty (kletby, nemoci, skryté postihy atd.). Dostupné také jako makro ConditionTrackerSaved.',
+            'Nejprve vyberte žeton a poté tímto příkazem zobrazte a spravujte jeho uložené dlouhodobé efekty (kletby, nemoci, skryté postihy atd.). Dostupné také jako makro ConditionTrackerSaved.',
           ],
           [
             '!condition-tracker --classify show',
-            'Nejprve vyberte jeden nebo více tokenů a poté spusťte tento příkaz. Diagnostický šepot ukáže u každého tokenu klasifikaci postavy, zdroj detekce a důvod. Pomocí --classify pc|npc|ignored ji přepíšete, pomocí --classify auto obnovíte automatickou detekci. Dostupné také jako makro ConditionTrackerClassify.',
+            'Nejprve vyberte jeden nebo více žetonů a poté spusťte tento příkaz. Diagnostický šepot ukáže u každého žetonu klasifikaci postavy, zdroj detekce a důvod. Pomocí --classify pc|npc|ignored ji přepíšete, pomocí --classify auto obnovíte automatickou detekci. Dostupné také jako makro ConditionTrackerClassify.',
           ],
           [
             '!condition-tracker --menu',
@@ -4350,7 +4351,7 @@ const ConditionTrackerMod = (() => {
       examples: {
         heading: 'Příklady maker pro běžné stavy',
         intro:
-          'Toto jsou základní makra, která můžete vložit do akce tokenu nebo makra v chatu a podle potřeby rozšířit. Při porovnávání názvů nezáleží na velikosti písmen; přednost mají přesné názvy, poté jednoznačné částečné shody.',
+          'Toto jsou základní makra, která můžete vložit do akce žetonu nebo makra v chatu a podle potřeby rozšířit. Při porovnávání názvů nezáleží na velikosti písmen; přednost mají přesné názvy, poté jednoznačné částečné shody.',
         colMacro: 'Makro',
         colEvent: 'Běžná situace',
         rows: [
@@ -4360,7 +4361,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '!condition-tracker --prompt --condition Prone',
-            'Sražení tokenu k zemi s již vybraným stavem.',
+            'Sražení žetonu k zemi s již vybraným stavem.',
           ],
           [
             '!condition-tracker --prompt --condition Poisoned',
@@ -4376,15 +4377,15 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '!condition-tracker --source "Sir Galahad" --target "Goblin Boss" --condition Grappled --duration 1 round',
-            'Přímé uplatnění pomocí přesných názvů tokenů nebo jmen postav (na velikosti písmen nezáleží).',
+            'Přímé uplatnění pomocí přesných názvů žetonů nebo jmen postav (na velikosti písmen nezáleží).',
           ],
           [
             '!condition-tracker --source gala --target boss --condition Prone --duration 1 round',
-            'Přímé uplatnění pomocí jednoznačných částí názvu; pokud odpovídá více tokenů, Mod požádá o přesnější název nebo ID tokenu.',
+            'Přímé uplatnění pomocí jednoznačných částí názvu; pokud odpovídá více žetonů, Mod požádá o přesnější název nebo ID žetonu.',
           ],
           [
             '!condition-tracker --preset help',
-            'Akce Pomoc: vyberte pomocníka (například familiára) a poté tvora, na kterého se útočí. Příští útok na něj má výhodu, dokud se nevyužije nebo dokud nezačne příští tah pomocníka. Chcete-li pomocníka vybrat předem, přidejte --source s názvem nebo ID tokenu.',
+            'Akce Pomoc: vyberte pomocníka (například familiára) a poté tvora, na kterého se útočí. Příští útok na něj má výhodu, dokud se nevyužije nebo dokud nezačne příští tah pomocníka. Chcete-li pomocníka vybrat předem, přidejte --source s názvem nebo ID žetonu.',
           ],
           [
             '!condition-tracker --source Wizard --target Ogre --condition Advantage --attacker any --reason Faerie Fire --duration 10 rounds',
@@ -4398,11 +4399,11 @@ const ConditionTrackerMod = (() => {
         colDesc: 'Popis',
         rows: [
           ['--prompt', 'Interaktivní průvodce krok za krokem'],
-          ['--multi-target', 'Uplatnit stav na více cílových tokenů najednou'],
+          ['--multi-target', 'Uplatnit stav na více cílových žetonů najednou'],
           ['--menu', 'Zobrazit hlavní nabídku (přidáním remove zobrazíte nabídku odebrání)'],
           [
             '--source X --target Y --condition Z',
-            'Uplatnit stav přímo bez průvodce (X/Y může být ID tokenu, název tokenu nebo jméno propojené postavy; na velikosti písmen nezáleží a lze použít jednoznačnou část názvu)',
+            'Uplatnit stav přímo bez průvodce (X/Y může být ID žetonu, název žetonu nebo jméno propojené postavy; na velikosti písmen nezáleží a lze použít jednoznačnou část názvu)',
           ],
           ['--duration &lt;hodnota&gt;', 'Trvání pro přímé uplatnění (např. 2 rounds)'],
           ['--other &lt;text&gt;', 'Vlastní text pro typy efektů Kouzlo / Schopnost / Jiné'],
@@ -4418,27 +4419,27 @@ const ConditionTrackerMod = (() => {
           ['--cleanup', 'Srovnat uložená data — odebrat osiřelé stavy a řádky Turn Trackeru'],
           [
             '--reorder-conditions',
-            'Ručně přemístit řádky stavů za přiřazené tokeny v Turn Trackeru',
+            'Ručně přemístit řádky stavů za přiřazené žetony v Turn Trackeru',
           ],
-          ['--reinstall-macro', 'Znovu vytvořit nebo aktualizovat makra GM'],
+          ['--reinstall-macro', 'Znovu vytvořit nebo aktualizovat makra PJ'],
           [
             '--reinstall-handout',
-            'Znovu vytvořit nebo aktualizovat příručku s nápovědou ve vašem jazyce',
+            'Znovu vytvořit nebo aktualizovat podklad s nápovědou ve vašem jazyce',
           ],
           [
             '--report-token',
-            'Zašeptat GM zprávu o stavech každého vybraného tokenu (které na něj působí a které způsobil)',
+            'Zašeptat PJ zprávu o stavech každého vybraného žetonu (které na něj působí a které způsobil)',
           ],
           [
             '--saved',
-            'Zobrazit uložené dlouhodobé efekty vybraného tokenu (nejprve vyberte token)',
+            'Zobrazit uložené dlouhodobé efekty vybraného žetonu (nejprve vyberte žeton)',
           ],
-          ['--saved add', 'Přidat uložený efekt (kletbu, nemoc atd.) k vybranému tokenu'],
+          ['--saved add', 'Přidat uložený efekt (kletbu, nemoc atd.) k vybranému žetonu'],
           ['--saved edit &lt;id&gt;', 'Upravit existující uložený efekt podle ID'],
           ['--saved remove &lt;id&gt;', 'Odebrat uložený efekt podle ID'],
           [
             '--saved promote &lt;id&gt; --visibility public|masked|gm',
-            'Zkopírovat uložený efekt do Turn Trackeru (public/masked) nebo ho označit jako aktivní pouze pro GM',
+            'Zkopírovat uložený efekt do Turn Trackeru (public/masked) nebo ho označit jako aktivní pouze pro PJ',
           ],
           [
             '--saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
@@ -4451,15 +4452,15 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '--classify pc|npc|ignored',
-            'Přepsat typ postavy u vybraných tokenů — nejprve vyberte token(y). Výchozí rozsah je postava (zapisuje se atribut ct_mod_actor_type); přidáním --scope token se místo toho uloží do stavu skriptu',
+            'Přepsat typ postavy u vybraných žetonů — nejprve vyberte token(y). Výchozí rozsah je postava (zapisuje se atribut ct_mod_actor_type); přidáním --scope token se místo toho uloží do stavu skriptu',
           ],
           [
             '--classify auto',
-            'Zrušit přepsání typu postavy a obnovit automatickou detekci u vybraných tokenů',
+            'Zrušit přepsání typu postavy a obnovit automatickou detekci u vybraných žetonů',
           ],
           [
             '--classify show',
-            'Zašeptat diagnostiku klasifikace každého vybraného tokenu — zjištěný typ, zdroj detekce a důvod',
+            'Zašeptat diagnostiku klasifikace každého vybraného žetonu — zjištěný typ, zdroj detekce a důvod',
           ],
           ['--help', 'Zobrazit v chatu stručnou kartu s nápovědou'],
           [
@@ -4472,7 +4473,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '--once true|false',
-            'Pouze Výhoda / Nevýhoda: spotřebuje se příštím útokem; GM dostane tlačítko Označit jako použité',
+            'Pouze Výhoda / Nevýhoda: spotřebuje se příštím útokem; PJ dostane tlačítko Označit jako použité',
           ],
           [
             '--reason &lt;text&gt;',
@@ -4510,26 +4511,26 @@ const ConditionTrackerMod = (() => {
       durationOptions: {
         heading: 'Možnosti trvání',
         intro:
-          'Počty kol se zobrazují ve sloupci pr v Turn Trackeru a snižují se, když skončí tah tokenu, na který je efekt vázán. Trvání vázaná na tah zobrazují ⏳ a jednorázové efekty 1×.',
+          'Počty kol se zobrazují ve sloupci pr v Turn Trackeru a snižují se, když skončí tah žetonu, na který je efekt vázán. Trvání vázaná na tah zobrazují ⏳ a jednorázové efekty 1×.',
         colOption: 'Možnost',
         colBehaviour: 'Chování',
         rows: [
           ['Do odebrání', 'Trvalé — je nutné odebrat ručně přes nabídku nebo pomocí --remove'],
           [
             'Konec příštího tahu cíle',
-            'Vyprší na konci příštího tahu cílového tokenu v iniciativě',
+            'Vyprší na konci příštího tahu cílového žetonu v iniciativě',
           ],
           [
             'Konec příštího tahu zdroje',
-            'Vyprší na konci příštího tahu zdrojového tokenu v iniciativě',
+            'Vyprší na konci příštího tahu zdrojového žetonu v iniciativě',
           ],
           [
             '1 / 2 / 3 / 10 kol',
-            'Pevný odpočet; snižuje se o jedno na konci každého tahu tokenu, na který je efekt vázán',
+            'Pevný odpočet; snižuje se o jedno na konci každého tahu žetonu, na který je efekt vázán',
           ],
           [
             'Začátek příštího tahu zdroje',
-            'Vyprší, jakmile začne příští tah zdrojového tokenu (Pomoc, Úhyb a podobné efekty)',
+            'Vyprší, jakmile začne příští tah zdrojového žetonu (Pomoc, Úhyb a podobné efekty)',
           ],
         ],
       },
@@ -4543,20 +4544,20 @@ const ConditionTrackerMod = (() => {
             ['public', 'Úplný popisek efektu je viditelný v Turn Trackeru a ve veřejném chatu.'],
             [
               'masked',
-              'Hráčům se zobrazuje neurčitý veřejný popisek; úplné podrobnosti vidí pouze GM.',
+              'Hráčům se zobrazuje neurčitý veřejný popisek; úplné podrobnosti vidí pouze PJ.',
             ],
             [
               'gm',
-              'Žádný řádek v Turn Trackeru. Úplné podrobnosti jsou uloženy ve stavu skriptu a GM je dostane šepotem, když se postižený token dostane na začátek iniciativy.',
+              'Žádný řádek v Turn Trackeru. Úplné podrobnosti jsou uloženy ve stavu skriptu a PJ je dostane šepotem, když se postižený žeton dostane na začátek iniciativy.',
             ],
           ],
         },
         commands: {
           heading: 'Příkazy pro uložené efekty',
           intro:
-            'Všechny příkazy --saved jsou pouze pro GM. Před spuštěním --saved nebo --saved add vyberte token.',
+            'Všechny příkazy --saved jsou pouze pro PJ. Před spuštěním --saved nebo --saved add vyberte žeton.',
           rows: [
-            ['!condition-tracker --saved', 'Zobrazit uložené efekty pro vybraný token.'],
+            ['!condition-tracker --saved', 'Zobrazit uložené efekty pro vybraný žeton.'],
             ['!condition-tracker --saved add', 'Spustit průvodce přidáním uloženého efektu.'],
             [
               '!condition-tracker --saved edit &lt;id&gt;',
@@ -4565,11 +4566,11 @@ const ConditionTrackerMod = (() => {
             ['!condition-tracker --saved remove &lt;id&gt;', 'Trvale odebrat uložený efekt.'],
             [
               '!condition-tracker --saved promote &lt;id&gt; --visibility public|masked|gm',
-              'Zkopírovat uložený efekt do Turn Trackeru (public nebo masked) nebo potvrdit, že ho sleduje pouze GM.',
+              'Zkopírovat uložený efekt do Turn Trackeru (public nebo masked) nebo potvrdit, že ho sleduje pouze PJ.',
             ],
             [
               '!condition-tracker --saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
-              'Odložit připomenutí pro GM na tento tah, N kol nebo tento boj.',
+              'Odložit připomenutí pro PJ na tento tah, N kol nebo tento boj.',
             ],
             [
               '!condition-tracker --saved snooze-clear &lt;id&gt;',
@@ -4578,27 +4579,27 @@ const ConditionTrackerMod = (() => {
           ],
         },
         reminders: {
-          heading: 'Připomenutí pro GM',
-          body: 'Když se token s uloženými efekty typu gm nebo masked dostane na začátek Turn Trackeru, GM obdrží šepot se seznamem skrytých efektů a tlačítky akcí. Opakovaná připomenutí ve stejném tahu se nezobrazují. Tlačítky Odložit můžete připomenutí potlačit na tah, na určitý počet kol nebo do konce aktuálního boje.',
+          heading: 'Připomenutí pro PJ',
+          body: 'Když se žeton s uloženými efekty typu gm nebo masked dostane na začátek Turn Trackeru, PJ obdrží šepot se seznamem skrytých efektů a tlačítky akcí. Opakovaná připomenutí ve stejném tahu se nezobrazují. Tlačítky Odložit můžete připomenutí potlačit na tah, na určitý počet kol nebo do konce aktuálního boje.',
         },
       },
       actorClassification: {
         heading: 'Klasifikace postav',
         intro:
-          'Condition Tracker automaticky určuje, zda je každý token PC, NPC nebo ignorovaný objekt (špendlíky na mapě, kulisy, šablony kouzel). Nepropojené tokeny jsou ve výchozím nastavení ignorovány. Pomocí --classify můžete automatickou detekci u libovolného tokenu přepsat.',
+          'Condition Tracker automaticky určuje, zda je každý žeton PC, NPC nebo ignorovaný objekt (špendlíky na mapě, kulisy, šablony kouzel). Nepropojené žetony jsou ve výchozím nastavení ignorovány. Pomocí --classify můžete automatickou detekci u libovolného žetonu přepsat.',
         detectionOrder: {
           heading: 'Pořadí detekce',
           colStep: 'Krok',
           colCheck: 'Kontrola',
           colResult: 'Výsledek',
           rows: [
-            ['1', 'Přepsání uložené u tokenu (--classify --scope token)', 'pc / npc / ignored'],
+            ['1', 'Přepsání uložené u žetonu (--classify --scope token)', 'pc / npc / ignored'],
             [
               '2',
               'Atribut ct_mod_actor_type postavy (--classify --scope character)',
               'pc / npc / ignored',
             ],
-            ['3', 'Nepropojený token — žádný deník postavy', 'ignored'],
+            ['3', 'Nepropojený žeton — žádný deník postavy', 'ignored'],
             ['4', 'Adaptér deníku herního systému (atribut npc / is_npc)', 'pc / npc'],
             [
               '5',
@@ -4617,7 +4618,7 @@ const ConditionTrackerMod = (() => {
             ['npc', 'Nehráčská postava — vždy zařazena jako NPC'],
             [
               'ignored',
-              'Nikdy se nezobrazuje ani nesleduje — vyloučeno ze seznamu tokenů v průvodci',
+              'Nikdy se nezobrazuje ani nesleduje — vyloučeno ze seznamu žetonů v průvodci',
             ],
             [
               'unknown',
@@ -4627,16 +4628,16 @@ const ConditionTrackerMod = (() => {
         },
         commands: {
           heading: 'Příkazy klasifikace',
-          intro: 'Před spuštěním příkazů --classify vyberte jeden nebo více tokenů.',
+          intro: 'Před spuštěním příkazů --classify vyberte jeden nebo více žetonů.',
           rows: [
             [
               '!condition-tracker --classify pc',
-              'Označit vybrané tokeny jako PC (výchozí rozsah: postava).',
+              'Označit vybrané žetony jako PC (výchozí rozsah: postava).',
             ],
-            ['!condition-tracker --classify npc', 'Označit vybrané tokeny jako NPC.'],
+            ['!condition-tracker --classify npc', 'Označit vybrané žetony jako NPC.'],
             [
               '!condition-tracker --classify ignored',
-              'Vyloučit vybrané tokeny z veškerého sledování.',
+              'Vyloučit vybrané žetony z veškerého sledování.',
             ],
             [
               '!condition-tracker --classify auto',
@@ -4644,15 +4645,15 @@ const ConditionTrackerMod = (() => {
             ],
             [
               '!condition-tracker --classify show',
-              'Zobrazit diagnostiku klasifikace (typ, zdroj, důvod) pro každý vybraný token.',
+              'Zobrazit diagnostiku klasifikace (typ, zdroj, důvod) pro každý vybraný žeton.',
             ],
             [
               '!condition-tracker --classify pc --scope token',
-              'Přepsání na úrovni tokenu uložené ve stavu skriptu — užitečné pro nepropojené tokeny.',
+              'Přepsání na úrovni žetonu uložené ve stavu skriptu — užitečné pro nepropojené žetony.',
             ],
             [
               '!condition-tracker --classify pc --scope character',
-              'Přepsání na úrovni postavy zapsané do atributu ct_mod_actor_type — platí pro všechny tokeny se stejným deníkem postavy.',
+              'Přepsání na úrovni postavy zapsané do atributu ct_mod_actor_type — platí pro všechny žetony se stejným deníkem postavy.',
             ],
           ],
         },
@@ -4673,7 +4674,7 @@ const ConditionTrackerMod = (() => {
           [
             'useMarkers',
             'true / false',
-            'Uplatnit stavové značky Roll20 na tokeny při přidání stavu',
+            'Uplatnit stavové značky Roll20 na žetony při přidání stavu',
           ],
           [
             'useIcons',
@@ -4683,32 +4684,32 @@ const ConditionTrackerMod = (() => {
           [
             'subjectPromptBypass',
             'true / false',
-            'Přeskočit volitelný krok výběru tokenu subjektu u efektů Kouzlo / Schopnost / Výhoda / Nevýhoda / Jiné',
+            'Přeskočit volitelný krok výběru žetonu subjektu u efektů Kouzlo / Schopnost / Výhoda / Nevýhoda / Jiné',
           ],
           [
             'suppressPublicChat',
             'true / false',
-            'Potlačit všechna veřejná oznámení v chatu (zprávy o uplatnění a odebrání). Šepotů pro GM se to netýká.',
+            'Potlačit všechna veřejná oznámení v chatu (zprávy o uplatnění a odebrání). Šepotů pro PJ se to netýká.',
           ],
           [
             'enablePostApplyMacroButtons',
             'true / false',
-            'Zobrazovat tlačítka Vytvořit makro v šepotu s potvrzením uplatnění. Když je zapnuto, po každém úspěšném uplatnění se zobrazí dvě tlačítka: jedno vytvoří makro, které zopakuje stejné cíle, a druhé uplatní stav na aktuálně vybraný token.',
+            'Zobrazovat tlačítka Vytvořit makro v šepotu s potvrzením uplatnění. Když je zapnuto, po každém úspěšném uplatnění se zobrazí dvě tlačítka: jedno vytvoří makro, které zopakuje stejné cíle, a druhé uplatní stav na aktuálně vybraný žeton.',
           ],
           [
             'moveDefeatedNpcsToMap',
             'true / false',
-            'Když NPC klesne na 0 životů, ukončí jeho stavy, odebere ho z pořadí tahů a bez ptaní ho přesune na vrstvu mapy. Ve výchozím stavu vypnuto, takže se nejprve zeptá GM.',
+            'Když NPC klesne na 0 životů, ukončí jeho stavy, odebere ho z pořadí tahů a bez ptaní ho přesune na vrstvu mapy. Ve výchozím stavu vypnuto, takže se nejprve zeptá PJ.',
           ],
           [
             'healthBar',
             'bar1_value / bar2_value / bar3_value',
-            'Sledovaný ukazatel tokenu; když klesne na 0, GM je vyzván k vyčištění stavů',
+            'Sledovaný ukazatel žetonu; když klesne na 0, PJ je vyzván k vyčištění stavů',
           ],
           [
             'language',
             'en-US / fr / de / es / pt-BR / ko',
-            'Jazyk zpráv v chatu a příručky s nápovědou',
+            'Jazyk zpráv v chatu a podkladu s nápovědou',
           ],
           [
             'showReadyMessage',
@@ -4723,12 +4724,12 @@ const ConditionTrackerMod = (() => {
           [
             'marker-pick',
             '&lt;Condition&gt;',
-            'Otevře vizuální výběr značky pro daný stav. Zobrazí všechny značky tokenů v kampani jako tlačítka s ikonami — kliknutím na tlačítko značku danému stavu přiřadíte.',
+            'Otevře vizuální výběr značky pro daný stav. Zobrazí všechny značky žetonů v kampani jako tlačítka s ikonami — kliknutím na tlačítko značku danému stavu přiřadíte.',
           ],
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Odebere značku přiřazenou danému stavu, takže se na token žádná neumístí. Znovu ji nastavíte pomocí marker nebo marker-pick.',
+            'Odebere značku přiřazenou danému stavu, takže se na žeton žádná neumístí. Znovu ji nastavíte pomocí marker nebo marker-pick.',
           ],
         ],
       },
@@ -4760,13 +4761,13 @@ const ConditionTrackerMod = (() => {
             'remove(which)',
             'Odebere stavy bez zprávy v chatu. which: ID stavu, nebo kterékoli z reference, targetId, condition a origin. Vrací {ok, removed}.',
           ],
-          ['getConditions(tokenId)', 'Vypíše stavy na tokenu, nebo všechny stavy.'],
+          ['getConditions(tokenId)', 'Vypíše stavy na žetonu, nebo všechny stavy.'],
         ],
       },
       availableLocales: {
         heading: 'Dostupné překlady',
         intro:
-          'Pomocí možnosti konfigurace language nastavíte jazyk zpráv v chatu a příručky s nápovědou na kterýkoli podporovaný jazyk. Pro en, zh a pt lze použít i krátké zkratky.',
+          'Pomocí možnosti konfigurace language nastavíte jazyk zpráv v chatu a podkladu s nápovědou na kterýkoli podporovaný jazyk. Pro en, zh a pt lze použít i krátké zkratky.',
         colLocale: 'Kód jazyka',
         colLanguage: 'Jazyk',
         colFile: 'Soubor překladu',
@@ -8495,7 +8496,7 @@ const ConditionTrackerMod = (() => {
         showConfig: 'Näytä asetukset',
         runCleanup: 'Suorita siivous',
         reinstallMacros: 'Asenna makrot uudelleen',
-        reinstallHandout: 'Asenna handout uudelleen',
+        reinstallHandout: 'Asenna moniste uudelleen',
         showHelp: 'Näytä ohje',
         reorderConditions: 'Järjestä tilarivit uudelleen',
         reportToken: 'Näytä tokenin tilat',
@@ -8528,7 +8529,7 @@ const ConditionTrackerMod = (() => {
         removed: 'Tila poistettu',
         cleanup: 'Siivous valmis',
         macroReinstalled: 'Makrot asennettu uudelleen',
-        handoutReinstalled: 'Handout asennettu uudelleen',
+        handoutReinstalled: 'Moniste asennettu uudelleen',
         warning: 'Varoitus',
         error: 'Virhe',
         turnOrder: 'Vuorojärjestys',
@@ -8577,8 +8578,8 @@ const ConditionTrackerMod = (() => {
         configReset: 'Asetukset palautettu oletuksiin.',
         unknownConfig: 'Tuntematon asetus. Käytä --config nähdäksesi tuetut asetukset.',
         macroReinstalled:
-          'Makrot {wizard}, {multiTarget}, {reportToken}, {saved} ja {classify} on asennettu uudelleen kaikille nykyisille GM-pelaajille.',
-        handoutReinstalled: 'Ohje-handout {handout} on asennettu uudelleen.',
+          'Makrot {wizard}, {multiTarget}, {reportToken}, {saved} ja {classify} on asennettu uudelleen kaikille nykyisille pelinjohtajille.',
+        handoutReinstalled: 'Ohjemoniste {handout} on asennettu uudelleen.',
         duplicate:
           'Täsmälleen sama lähde, välittäjä, kohde, tila ja mukautettu teksti on jo aktiivinen.',
         noTargets: 'Monelle kohteelle asettamiseen ei määritetty kohde-tokeneita.',
@@ -8587,7 +8588,7 @@ const ConditionTrackerMod = (() => {
         reSelectTokens:
           'Yhtäkään alun perin valituista tokeneista ei löydy. Valitse tokenit uudelleen ja yritä uudestaan.',
         conditionNotFound: 'Tilatunnusta ei löydy.',
-        gmOnly: 'Condition Tracker -komennot ovat vain GM:n käytettävissä.',
+        gmOnly: 'Condition Tracker -komennot ovat vain pelinjohtajan käytettävissä.',
         commandFailed:
           'Komentoa ei voitu suorittaa turvallisesti. Tarkista API-konsoli lisätietoja varten.',
         sourceTokenNotFound: 'Lähde-tokenia ei löydy.',
@@ -8667,13 +8668,13 @@ const ConditionTrackerMod = (() => {
         savedPromotedMasked:
           'Vaikutus lisättiin Turn Trackeriin peitettynä — pelaajat näkevät: {publicLabel}.',
         savedPromotedGm:
-          'Vaikutus on vain GM:lle — Turn Tracker -riviä ei luoda. Muistutusjärjestelmä näyttää sen, kun tämä token nousee vuorojärjestyksen kärkeen.',
+          'Vaikutus on vain pelinjohtajalle — Turn Tracker -riviä ei luoda. Muistutusjärjestelmä näyttää sen, kun tämä token nousee vuorojärjestyksen kärkeen.',
         savedSnoozed: 'Muistutus torkutettu: {scope}.',
         savedSnoozeCleared: 'Torkutus poistettu.',
         hiddenEffectsReminder: 'Aktiivisia piilotettuja vaikutuksia: {name}.',
         visibilityPublicHint: 'koko selite näkyy kaikille',
         visibilityMaskedHint: 'pelaajat näkevät epämääräisen selitteen',
-        visibilityGmHint: 'vain kuiskaus GM:lle, ei Turn Tracker -riviä',
+        visibilityGmHint: 'vain kuiskaus pelinjohtajalle, ei Turn Tracker -riviä',
         macroNamePrompt: 'Makron nimi',
         macroCreated: 'Makro luotu: {macroName}',
         macroCreateFailed: 'Makron luominen epäonnistui: {reason}',
@@ -8705,7 +8706,7 @@ const ConditionTrackerMod = (() => {
         visibility: {
           public: 'Julkinen',
           masked: 'Peitetty',
-          gm: 'Vain GM',
+          gm: 'Vain pelinjohtaja',
         },
         snooze: {
           thisTurn: 'Tämä vuoro',
@@ -8715,14 +8716,14 @@ const ConditionTrackerMod = (() => {
           rounds: '{n} kierros(ta)',
         },
         field: {
-          gmLabel: 'GM-selite',
+          gmLabel: 'Pelinjohtajan selite',
           publicLabel: 'Julkinen selite',
           visibility: 'Näkyvyys',
           source: 'Lähde',
           condition: 'Tila',
         },
         prompt: {
-          enterGmLabel: 'Vaikutuksen täydellinen kuvaus (vain GM)',
+          enterGmLabel: 'Vaikutuksen täydellinen kuvaus (vain pelinjohtaja)',
           enterPublicLabel: 'Pelaajille näkyvä epämääräinen selite',
         },
         snoozed: 'torkutettu',
@@ -8787,7 +8788,7 @@ const ConditionTrackerMod = (() => {
       },
       ready: {
         welcome:
-          'Kiitos, että asensit: {name} {version}. Avaa valikko, tai lisää ensimmäinen tila ohjatulla toiminnolla. Ohje-handout selittää kaiken.',
+          'Kiitos, että asensit: {name} {version}. Avaa valikko, tai lisää ensimmäinen tila ohjatulla toiminnolla. Ohjemoniste selittää kaiken.',
         hint: 'Valmis-viesti ei näy käynnistyksen yhteydessä. Ota se käyttöön komennolla !condition-tracker --config showReadyMessage true.',
       },
       role: {
@@ -8803,10 +8804,10 @@ const ConditionTrackerMod = (() => {
     handout: {
       versionLabel: 'Versio',
       subtitle: 'Tilavaikutusten hallinta useille pelijärjestelmille',
-      footerNote: 'Tämä handout luodaan ja päivitetään automaattisesti aina, kun skripti latautuu.',
+      footerNote: 'Tämä moniste luodaan ja päivitetään automaattisesti aina, kun skripti latautuu.',
       overview: {
         heading: 'Yleiskatsaus',
-        body: 'Condition Tracker pitää kirjaa tiloista ja mukautetuista vaikutuksista nimettyinä riveinä Roll20:n Turn Trackerissa. Voit asettaa tiloja tokeneille ja seurata niiden kestoa aloitejärjestyksessä, ja päättyneet vaikutukset poistuvat automaattisesti vuoron päättyessä. Mod tukee useita pelijärjestelmiä — kun valitset pelijärjestelmän kerran, oikea tilaluettelo on automaattisesti käytössä. Kaikki komennot ovat vain GM:n käytettävissä, ja niitä voi käyttää chatista tai asennetuilla makroilla.',
+        body: 'Condition Tracker pitää kirjaa tiloista ja mukautetuista vaikutuksista nimettyinä riveinä Roll20:n Turn Trackerissa. Voit asettaa tiloja tokeneille ja seurata niiden kestoa aloitejärjestyksessä, ja päättyneet vaikutukset poistuvat automaattisesti vuoron päättyessä. Mod tukee useita pelijärjestelmiä — kun valitset pelijärjestelmän kerran, oikea tilaluettelo on automaattisesti käytössä. Kaikki komennot ovat vain pelinjohtajan käytettävissä, ja niitä voi käyttää chatista tai asennetuilla makroilla.',
       },
       quickStart: {
         heading: 'Pika-aloitus',
@@ -8823,7 +8824,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '!condition-tracker --report-token',
-            'Valitse ensin yksi tai useampi token ja suorita sitten tämä komento. Saat GM-kuiskauksen, joka luettelee kaikki kuhunkin valittuun tokeniin vaikuttavat ja sen aiheuttamat tilat. Saatavilla myös ConditionTrackerReportToken-makrona.',
+            'Valitse ensin yksi tai useampi token ja suorita sitten tämä komento. Saat pelinjohtajana kuiskauksen, joka luettelee kaikki kuhunkin valittuun tokeniin vaikuttavat ja sen aiheuttamat tilat. Saatavilla myös ConditionTrackerReportToken-makrona.',
           ],
           [
             '!condition-tracker --saved',
@@ -8912,11 +8913,11 @@ const ConditionTrackerMod = (() => {
             '--reorder-conditions',
             'Siirrä tilarivit manuaalisesti takaisin omien tokeniensa alle Turn Trackerissa',
           ],
-          ['--reinstall-macro', 'Luo GM-makrot uudelleen tai päivitä ne'],
-          ['--reinstall-handout', 'Luo lokalisoitu ohje-handout uudelleen tai päivitä se'],
+          ['--reinstall-macro', 'Luo pelinjohtajan makrot uudelleen tai päivitä ne'],
+          ['--reinstall-handout', 'Luo lokalisoitu ohjemoniste uudelleen tai päivitä se'],
           [
             '--report-token',
-            'Kuiskaa vain GM:lle näkyvä tilaraportti jokaisesta valitusta tokenista (siihen vaikuttavat ja sen aiheuttamat tilat)',
+            'Kuiskaa vain pelinjohtajalle näkyvä tilaraportti jokaisesta valitusta tokenista (siihen vaikuttavat ja sen aiheuttamat tilat)',
           ],
           [
             '--saved',
@@ -8930,7 +8931,7 @@ const ConditionTrackerMod = (() => {
           ['--saved remove &lt;id&gt;', 'Poista tallennettu vaikutus tunnuksen perusteella'],
           [
             '--saved promote &lt;id&gt; --visibility public|masked|gm',
-            'Kopioi tallennettu vaikutus Turn Trackeriin (public/masked) tai merkitse se aktiiviseksi vain GM:lle',
+            'Kopioi tallennettu vaikutus Turn Trackeriin (public/masked) tai merkitse se aktiiviseksi vain pelinjohtajalle',
           ],
           [
             '--saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
@@ -8964,7 +8965,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '--once true|false',
-            'Vain Etu / Haitta: kuluu seuraavassa hyökkäyksessä; GM saa Merkitse käytetyksi -painikkeen',
+            'Vain Etu / Haitta: kuluu seuraavassa hyökkäyksessä; pelinjohtaja saa Merkitse käytetyksi -painikkeen',
           ],
           ['--reason &lt;teksti&gt;', 'Vain Etu / Haitta: rivillä näkyvä syy (esim. Auttaminen)'],
           [
@@ -9035,18 +9036,18 @@ const ConditionTrackerMod = (() => {
             ['public', 'Vaikutuksen koko selite näkyy Turn Trackerissa ja julkisessa chatissa.'],
             [
               'masked',
-              'Pelaajat näkevät epämääräisen julkisen selitteen; täydelliset tiedot näkyvät vain GM:lle.',
+              'Pelaajat näkevät epämääräisen julkisen selitteen; täydelliset tiedot näkyvät vain pelinjohtajalle.',
             ],
             [
               'gm',
-              'Ei Turn Tracker -riviä. Täydelliset tiedot tallennetaan skriptin tilaan ja kuiskataan GM:lle, kun kyseinen token nousee aloitejärjestyksen kärkeen.',
+              'Ei Turn Tracker -riviä. Täydelliset tiedot tallennetaan skriptin tilaan ja kuiskataan pelinjohtajalle, kun kyseinen token nousee aloitejärjestyksen kärkeen.',
             ],
           ],
         },
         commands: {
           heading: 'Tallennettujen vaikutusten komennot',
           intro:
-            'Kaikki komennot, joissa on --saved, ovat vain GM:n käytettävissä. Valitse token ennen kuin suoritat komennon --saved tai --saved add.',
+            'Kaikki komennot, joissa on --saved, ovat vain pelinjohtajan käytettävissä. Valitse token ennen kuin suoritat komennon --saved tai --saved add.',
           rows: [
             ['!condition-tracker --saved', 'Näytä valitun tokenin tallennetut vaikutukset.'],
             [
@@ -9063,11 +9064,11 @@ const ConditionTrackerMod = (() => {
             ],
             [
               '!condition-tracker --saved promote &lt;id&gt; --visibility public|masked|gm',
-              'Kopioi tallennettu vaikutus Turn Trackeriin (public tai masked) tai vahvista, että sitä seurataan vain GM:lle.',
+              'Kopioi tallennettu vaikutus Turn Trackeriin (public tai masked) tai vahvista, että sitä seurataan vain pelinjohtajalle.',
             ],
             [
               '!condition-tracker --saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
-              'Torkuta GM-muistutus tämän vuoron, N kierroksen tai tämän taistelun ajaksi.',
+              'Torkuta pelinjohtajan muistutus tämän vuoron, N kierroksen tai tämän taistelun ajaksi.',
             ],
             [
               '!condition-tracker --saved snooze-clear &lt;id&gt;',
@@ -9076,8 +9077,8 @@ const ConditionTrackerMod = (() => {
           ],
         },
         reminders: {
-          heading: 'GM-muistutukset',
-          body: 'Kun token, jolla on gm- tai masked-tyyppisiä tallennettuja vaikutuksia, nousee Turn Trackerin kärkeen, GM saa kuiskauksen, jossa näkyvät piilotetut vaikutukset ja niiden toimintopainikkeet. Sama muistutus näytetään vain kerran vuoron aikana. Torkuta-painikkeilla voit lykätä muistutuksia yhden vuoron, useamman kierroksen tai nykyisen taistelun loppuun asti.',
+          heading: 'Pelinjohtajan muistutukset',
+          body: 'Kun token, jolla on gm- tai masked-tyyppisiä tallennettuja vaikutuksia, nousee Turn Trackerin kärkeen, pelinjohtaja saa kuiskauksen, jossa näkyvät piilotetut vaikutukset ja niiden toimintopainikkeet. Sama muistutus näytetään vain kerran vuoron aikana. Torkuta-painikkeilla voit lykätä muistutuksia yhden vuoron, useamman kierroksen tai nykyisen taistelun loppuun asti.',
         },
       },
       actorClassification: {
@@ -9187,7 +9188,7 @@ const ConditionTrackerMod = (() => {
           [
             'suppressPublicChat',
             'true / false',
-            'Estä kaikki julkiset chat-ilmoitukset (asettamis- ja poistoviestit). Ei vaikuta GM-kuiskauksiin.',
+            'Estä kaikki julkiset chat-ilmoitukset (asettamis- ja poistoviestit). Ei vaikuta pelinjohtajalle kuiskattuihin viesteihin.',
           ],
           [
             'enablePostApplyMacroButtons',
@@ -9197,18 +9198,14 @@ const ConditionTrackerMod = (() => {
           [
             'moveDefeatedNpcsToMap',
             'true / false',
-            'Kun NPC putoaa 0 HP:hen, sen tilat päätetään, se poistetaan vuorojärjestyksestä ja siirretään karttatasolle kysymättä. Oletuksena pois päältä, joten GM:ltä kysytään ensin.',
+            'Kun NPC putoaa 0 HP:hen, sen tilat päätetään, se poistetaan vuorojärjestyksestä ja siirretään karttatasolle kysymättä. Oletuksena pois päältä, joten pelinjohtajalta kysytään ensin.',
           ],
           [
             'healthBar',
             'bar1_value / bar2_value / bar3_value',
-            'Seurattava token-palkki; kun se putoaa nollaan, GM:ää kehotetaan siivoamaan tilat',
+            'Seurattava token-palkki; kun se putoaa nollaan, pelinjohtajaa kehotetaan siivoamaan tilat',
           ],
-          [
-            'language',
-            'en-US / fr / de / es / pt-BR / ko',
-            'Chat-viestien ja ohje-handoutin kieli',
-          ],
+          ['language', 'en-US / fr / de / es / pt-BR / ko', 'Chat-viestien ja ohjemonisteen kieli'],
           [
             'showReadyMessage',
             'true / false',
@@ -9265,7 +9262,7 @@ const ConditionTrackerMod = (() => {
       availableLocales: {
         heading: 'Saatavilla olevat käännökset',
         intro:
-          'Valitse chat-viestien ja ohje-handoutin kieli language-asetuksella. Lyhyet muodot en, zh ja pt kelpaavat myös.',
+          'Valitse chat-viestien ja ohjemonisteen kieli language-asetuksella. Lyhyet muodot en, zh ja pt kelpaavat myös.',
         colLocale: 'Kielikoodi',
         colLanguage: 'Kieli',
         colFile: 'Käännöstiedosto',
@@ -9618,7 +9615,7 @@ const ConditionTrackerMod = (() => {
         showConfig: 'Afficher la configuration',
         runCleanup: 'Lancer le nettoyage',
         reinstallMacros: 'Réinstaller les macros',
-        reinstallHandout: 'Réinstaller le livret',
+        reinstallHandout: 'Réinstaller le document',
         showHelp: 'Afficher l’aide',
         reorderConditions: 'Réordonner les lignes d’état',
         reportToken: 'Rapport des états du jeton',
@@ -9651,7 +9648,7 @@ const ConditionTrackerMod = (() => {
         removed: 'État supprimé',
         cleanup: 'Nettoyage terminé',
         macroReinstalled: 'Macros réinstallées',
-        handoutReinstalled: 'Livret réinstallé',
+        handoutReinstalled: 'Document réinstallé',
         warning: 'Avertissement',
         error: 'Erreur',
         turnOrder: 'Ordre d’initiative',
@@ -9702,7 +9699,7 @@ const ConditionTrackerMod = (() => {
           'Option de configuration inconnue. Utilisez --config pour voir les paramètres disponibles.',
         macroReinstalled:
           'Les macros {wizard}, {multiTarget}, {reportToken}, {saved} et {classify} ont été réinstallées pour tous les MJ actuels.',
-        handoutReinstalled: 'Le livret d’aide {handout} a été réinstallé.',
+        handoutReinstalled: 'Le document d’aide {handout} a été réinstallé.',
         duplicate:
           'Cette combinaison exacte de source, sujet, cible, état et texte personnalisé est déjà active.',
         noTargets: 'Aucun jeton cible spécifié pour l’application multi-cibles.',
@@ -9915,7 +9912,7 @@ const ConditionTrackerMod = (() => {
       },
       ready: {
         welcome:
-          'Merci d’avoir installé {name} {version}. Ouvrez le menu, ou l’assistant pour ajouter votre premier état. Le livret d’aide explique tout.',
+          'Merci d’avoir installé {name} {version}. Ouvrez le menu, ou l’assistant pour ajouter votre premier état. Le document d’aide explique tout.',
         hint: 'Le message de démarrage est désactivé. Activez-le avec !condition-tracker --config showReadyMessage true.',
       },
       role: {
@@ -9931,7 +9928,8 @@ const ConditionTrackerMod = (() => {
     handout: {
       versionLabel: 'Version',
       subtitle: 'Gestionnaire d’états multi-système',
-      footerNote: 'Ce livret est créé et mis à jour automatiquement à chaque chargement du script.',
+      footerNote:
+        'Ce document est créé et mis à jour automatiquement à chaque chargement du script.',
       overview: {
         heading: 'Présentation',
         body: 'Condition Tracker gère les états et les effets personnalisés sous forme de lignes étiquetées dans le Turn Tracker de Roll20. Appliquez des états aux jetons, suivez les durées selon l’ordre d’initiative et supprimez automatiquement les effets expirés à la fin d’un tour. Plusieurs systèmes de jeu sont pris en charge — définissez le système une fois et le Mod utilise automatiquement la bonne liste d’états. Toutes les commandes sont réservées au MJ et peuvent être lancées depuis le chat ou via les macros installées.',
@@ -10047,7 +10045,7 @@ const ConditionTrackerMod = (() => {
             'Replacer manuellement les lignes d’état après leurs jetons assignés dans le Turn Tracker',
           ],
           ['--reinstall-macro', 'Recréer ou mettre à jour les macros MJ'],
-          ['--reinstall-handout', 'Recréer ou mettre à jour le livret d’aide localisé'],
+          ['--reinstall-handout', 'Recréer ou mettre à jour le document d’aide localisé'],
           [
             '--report-token',
             'Murmurer au MJ un rapport des états de chaque jeton sélectionné (états subis et infligés)',
@@ -10353,7 +10351,7 @@ const ConditionTrackerMod = (() => {
           [
             'language',
             'en-US / fr / de / es / pt-BR / ko',
-            'Langue des messages de chat et du livret d’aide',
+            'Langue des messages de chat et du document d’aide',
           ],
           [
             'showReadyMessage',
@@ -10411,7 +10409,7 @@ const ConditionTrackerMod = (() => {
       availableLocales: {
         heading: 'Traductions disponibles',
         intro:
-          'Utilisez l’option de configuration language pour choisir la langue des messages de chat et du livret d’aide parmi celles prises en charge. Les alias courts en, zh et pt sont également acceptés.',
+          'Utilisez l’option de configuration language pour choisir la langue des messages de chat et du document d’aide parmi celles prises en charge. Les alias courts en, zh et pt sont également acceptés.',
         colLocale: 'Code de langue',
         colLanguage: 'Langue',
         colFile: 'Fichier de traduction',
@@ -11841,14 +11839,14 @@ const ConditionTrackerMod = (() => {
     ui: {
       wizard: {
         selectCondition: 'Επιλογή κατάστασης',
-        selectSource: 'Επιλογή token πηγής',
-        selectTarget: 'Επιλογή token στόχου',
+        selectSource: 'Επιλογή πιονιού πηγής',
+        selectTarget: 'Επιλογή πιονιού στόχου',
         selectSubject: 'Επιλογή υποκειμένου',
         selectDuration: 'Επιλογή διάρκειας',
         confirmTargetTitle: 'Επιβεβαίωση λίστας στόχων',
         applyEffectTitle: 'Εφαρμογή εφέ: {condition}',
-        noTokens: 'Δεν βρέθηκαν tokens με όνομα στην ενεργή σελίδα.',
-        confirmIntro: 'Τα παρακάτω tokens θα λάβουν την κατάσταση:',
+        noTokens: 'Δεν βρέθηκαν πιόνια με όνομα στην ενεργή σελίδα.',
+        confirmIntro: 'Τα παρακάτω πιόνια θα λάβουν την κατάσταση:',
         confirmBtn: 'Επιβεβαίωση λίστας στόχων',
         enterDetails: 'Εισαγωγή λεπτομερειών εφέ',
         noneBtn: 'Κανένας',
@@ -11931,10 +11929,10 @@ const ConditionTrackerMod = (() => {
         showConfig: 'Εμφάνιση ρυθμίσεων',
         runCleanup: 'Εκτέλεση εκκαθάρισης',
         reinstallMacros: 'Νέα εγκατάσταση μακροεντολών',
-        reinstallHandout: 'Νέα εγκατάσταση handout',
+        reinstallHandout: 'Νέα εγκατάσταση φυλλαδίου',
         showHelp: 'Εμφάνιση βοήθειας',
         reorderConditions: 'Αναδιάταξη γραμμών κατάστασης',
-        reportToken: 'Αναφορά καταστάσεων token',
+        reportToken: 'Αναφορά καταστάσεων πιονιού',
         clearMarker: '✕ Αφαίρεση δείκτη',
         savedEffects: 'Αποθηκευμένα εφέ',
         addSavedEffect: 'Προσθήκη αποθηκευμένου εφέ',
@@ -11964,18 +11962,18 @@ const ConditionTrackerMod = (() => {
         removed: 'Η κατάσταση αφαιρέθηκε',
         cleanup: 'Η εκκαθάριση ολοκληρώθηκε',
         macroReinstalled: 'Οι μακροεντολές επανεγκαταστάθηκαν',
-        handoutReinstalled: 'Το handout επανεγκαταστάθηκε',
+        handoutReinstalled: 'Το φυλλάδιο επανεγκαταστάθηκε',
         warning: 'Προειδοποίηση',
         error: 'Σφάλμα',
         turnOrder: 'Σειρά πρωτοβουλίας',
         noConditions: 'Καμία κατάσταση',
-        tokenMoved: 'Το token μετακινήθηκε',
+        tokenMoved: 'Το πιόνι μετακινήθηκε',
         markedDead: 'Σημειώθηκε ως νεκρός',
         zeroHp: '{name} — 0 ΒΖ',
-        moveToken: '{name} — Μετακίνηση token;',
+        moveToken: '{name} — Μετακίνηση πιονιού;',
         scriptReady: 'Το script είναι έτοιμο',
         conditionReorder: 'Η σειρά πρωτοβουλίας άλλαξε',
-        tokenReport: 'Αναφορά καταστάσεων token',
+        tokenReport: 'Αναφορά καταστάσεων πιονιού',
         savedEffects: 'Αποθηκευμένα εφέ',
         savedAdd: 'Προσθήκη αποθηκευμένου εφέ',
         savedEdit: 'Επεξεργασία αποθηκευμένου εφέ',
@@ -11998,8 +11996,8 @@ const ConditionTrackerMod = (() => {
         promptUi: 'Διεπαφή οδηγού',
         examples: 'Παραδείγματα',
         summary: 'Σύνοψη',
-        appliedTo: 'Καταστάσεις στο token',
-        appliedBy: 'Καταστάσεις που επέβαλε το token',
+        appliedTo: 'Καταστάσεις στο πιόνι',
+        appliedBy: 'Καταστάσεις που επέβαλε το πιόνι',
         savedEffectsFor: 'Αποθηκευμένα εφέ: {name}',
         visibility: 'Ορατότητα',
         snoozeOptions: 'Αναβολή υπενθύμισης',
@@ -12015,26 +12013,26 @@ const ConditionTrackerMod = (() => {
           'Άγνωστη επιλογή ρύθμισης. Χρησιμοποιήστε --config για να δείτε τις υποστηριζόμενες ρυθμίσεις.',
         macroReinstalled:
           'Οι μακροεντολές {wizard}, {multiTarget}, {reportToken}, {saved} και {classify} επανεγκαταστάθηκαν για όλους τους τρέχοντες GM.',
-        handoutReinstalled: 'Το handout βοήθειας {handout} επανεγκαταστάθηκε.',
+        handoutReinstalled: 'Το φυλλάδιο βοήθειας {handout} επανεγκαταστάθηκε.',
         duplicate:
           'Αυτός ακριβώς ο συνδυασμός πηγής, υποκειμένου, στόχου, κατάστασης και προσαρμοσμένου κειμένου είναι ήδη ενεργός.',
-        noTargets: 'Δεν ορίστηκαν tokens-στόχοι για πολλαπλή εφαρμογή.',
+        noTargets: 'Δεν ορίστηκαν πιόνια-στόχοι για πολλαπλή εφαρμογή.',
         noSelection:
-          'Επιλέξτε τουλάχιστον ένα token στο ταμπλό πριν χρησιμοποιήσετε --multi-target.',
-        invalidIds: 'Δεν βρέθηκαν έγκυρα IDs tokens στην τρέχουσα επιλογή.',
+          'Επιλέξτε τουλάχιστον ένα πιόνι στο ταμπλό πριν χρησιμοποιήσετε --multi-target.',
+        invalidIds: 'Δεν βρέθηκαν έγκυρα IDs πιονιών στην τρέχουσα επιλογή.',
         reSelectTokens:
-          'Κανένα από τα αρχικά επιλεγμένα tokens δεν βρέθηκε. Επαναλάβετε την επιλογή tokens και προσπαθήστε ξανά.',
+          'Κανένα από τα αρχικά επιλεγμένα πιόνια δεν βρέθηκε. Επαναλάβετε την επιλογή πιονιών και προσπαθήστε ξανά.',
         conditionNotFound: 'Το ID κατάστασης δεν βρέθηκε.',
         gmOnly: 'Οι εντολές του Condition Tracker είναι αποκλειστικά για τον GM.',
         commandFailed:
           'Η εντολή δεν μπόρεσε να ολοκληρωθεί με ασφάλεια. Ελέγξτε την κονσόλα API για λεπτομέρειες.',
-        sourceTokenNotFound: 'Το token πηγής δεν βρέθηκε.',
-        targetTokenNotFound: 'Το token στόχου δεν βρέθηκε.',
-        subjectTokenNotFound: 'Το token υποκειμένου δεν βρέθηκε.',
+        sourceTokenNotFound: 'Το πιόνι πηγής δεν βρέθηκε.',
+        targetTokenNotFound: 'Το πιόνι στόχου δεν βρέθηκε.',
+        subjectTokenNotFound: 'Το πιόνι υποκειμένου δεν βρέθηκε.',
         tokenRefNotFound:
-          'Το token «{value}» ({role}) δεν βρέθηκε ούτε με ID, ούτε με όνομα token, ούτε με όνομα χαρακτήρα.',
+          'Το πιόνι «{value}» ({role}) δεν βρέθηκε ούτε με ID, ούτε με όνομα πιονιού, ούτε με όνομα χαρακτήρα.',
         tokenRefAmbiguous:
-          'Το token «{value}» ({role}) ταιριάζει με πολλά tokens: {matches}. Χρησιμοποιήστε ένα ID token ή ένα πιο συγκεκριμένο όνομα.',
+          'Το πιόνι «{value}» ({role}) ταιριάζει με πολλά πιόνια: {matches}. Χρησιμοποιήστε ένα ID πιονιού ή ένα πιο συγκεκριμένο όνομα.',
         invalidGameSystem:
           'Μη έγκυρο σύστημα παιχνιδιού. Χρησιμοποιήστε --config gameSystem &lt;id&gt;. Υποστηριζόμενα συστήματα:',
         gameSystemSet:
@@ -12051,7 +12049,7 @@ const ConditionTrackerMod = (() => {
         markerNameRequired: 'Η ρύθμιση δείκτη απαιτεί μη κενό όνομα δείκτη.',
         markerSet: 'Ο δείκτης για {condition} ορίστηκε σε {marker}.',
         markerCleared: 'Ο δείκτης για {condition} αφαιρέθηκε.',
-        noMarkersFound: 'Δεν υπάρχουν διαθέσιμοι δείκτες token σε αυτήν την καμπάνια.',
+        noMarkersFound: 'Δεν υπάρχουν διαθέσιμοι δείκτες πιονιού σε αυτήν την καμπάνια.',
         markerPickerCurrent: 'Τρέχων: {marker}',
         markerPickerNone: 'Τρέχων: κανένας',
         healthBarSet: 'Η μπάρα υγείας ορίστηκε σε {bar}.',
@@ -12074,31 +12072,31 @@ const ConditionTrackerMod = (() => {
         markIncapacitated: 'Σήμανση ως ανίκανου',
         removeFromTurnOrder: 'Αφαίρεση από τη σειρά πρωτοβουλίας',
         alreadyIncapacitated: '{name}: υπάρχει ήδη η κατάσταση «Ανίκανος».',
-        tokenRemovedFromTurn: 'Το token {name} αφαιρέθηκε από τη σειρά πρωτοβουλίας.',
-        tokenNotInTurn: 'Το token {name} δεν βρέθηκε στη σειρά πρωτοβουλίας.',
+        tokenRemovedFromTurn: 'Το πιόνι {name} αφαιρέθηκε από τη σειρά πρωτοβουλίας.',
+        tokenNotInTurn: 'Το πιόνι {name} δεν βρέθηκε στη σειρά πρωτοβουλίας.',
         moveTokenPrompt:
-          'Μετακίνηση του token {name} στο επίπεδο χάρτη ώστε να παραμένει ορατό χωρίς να εμποδίζει άλλα tokens;',
+          'Μετακίνηση του πιονιού {name} στο επίπεδο χάρτη ώστε να παραμένει ορατό χωρίς να εμποδίζει άλλα πιόνια;',
         moveTokenBtn: 'Μετακίνηση στο επίπεδο χάρτη: {name}',
-        tokenMoved: 'Το token {name} μετακινήθηκε στο επίπεδο χάρτη.',
-        tokenNotFound: 'Το token δεν βρέθηκε.',
-        noActiveConditions: 'Το token {name} δεν έχει ενεργές καταστάσεις για αφαίρεση.',
-        deadNoConditions: 'Το token {name} σημειώθηκε ως νεκρό. Δεν υπήρχαν ενεργές καταστάσεις.',
+        tokenMoved: 'Το πιόνι {name} μετακινήθηκε στο επίπεδο χάρτη.',
+        tokenNotFound: 'Το πιόνι δεν βρέθηκε.',
+        noActiveConditions: 'Το πιόνι {name} δεν έχει ενεργές καταστάσεις για αφαίρεση.',
+        deadNoConditions: 'Το πιόνι {name} σημειώθηκε ως νεκρό. Δεν υπήρχαν ενεργές καταστάσεις.',
         scriptReady: '{name} είναι ενεργό και χρησιμοποιείτε έκδοση {version}.',
         reachedZeroHp: '{name} έφτασε στα 0 ΒΖ',
         manuallyRemoved: 'αφαιρέθηκε χειροκίνητα',
         durationExpired: 'η διάρκεια έληξε',
-        markedAsDead: 'το token {name} σημειώθηκε ως νεκρό',
+        markedAsDead: 'το πιόνι {name} σημειώθηκε ως νεκρό',
         conditionReorder:
-          'Η σειρά πρωτοβουλίας άλλαξε και οι γραμμές κατάστασης μπορεί να είναι εκτός θέσης (γραμμές: {count}). Κάντε κλικ παρακάτω για να επιστρέψουν κάτω από τα αντίστοιχα tokens.',
+          'Η σειρά πρωτοβουλίας άλλαξε και οι γραμμές κατάστασης μπορεί να είναι εκτός θέσης (γραμμές: {count}). Κάντε κλικ παρακάτω για να επιστρέψουν κάτω από τα αντίστοιχα πιόνια.',
         conditionsReordered:
-          'Οι γραμμές κατάστασης επανατοποθετήθηκαν κάτω από τα αντίστοιχα tokens.',
+          'Οι γραμμές κατάστασης επανατοποθετήθηκαν κάτω από τα αντίστοιχα πιόνια.',
         noTokensSelectedReport:
-          'Επιλέξτε τουλάχιστον ένα token στο ταμπλό πριν χρησιμοποιήσετε --report-token.',
-        noConditionsAppliedTo: 'Το token {name} δεν έχει ενεργές καταστάσεις.',
-        noConditionsAppliedBy: 'Το token {name} δεν έχει επιβάλει ενεργές καταστάσεις σε άλλους.',
-        noSavedEffects: 'Δεν υπάρχουν αποθηκευμένα εφέ για το token {name}.',
-        noTokenSelectedSaved: 'Επιλέξτε ένα token στο ταμπλό πριν χρησιμοποιήσετε --saved.',
-        savedEffectAdded: 'Προστέθηκε αποθηκευμένο εφέ για το token {name}.',
+          'Επιλέξτε τουλάχιστον ένα πιόνι στο ταμπλό πριν χρησιμοποιήσετε --report-token.',
+        noConditionsAppliedTo: 'Το πιόνι {name} δεν έχει ενεργές καταστάσεις.',
+        noConditionsAppliedBy: 'Το πιόνι {name} δεν έχει επιβάλει ενεργές καταστάσεις σε άλλους.',
+        noSavedEffects: 'Δεν υπάρχουν αποθηκευμένα εφέ για το πιόνι {name}.',
+        noTokenSelectedSaved: 'Επιλέξτε ένα πιόνι στο ταμπλό πριν χρησιμοποιήσετε --saved.',
+        savedEffectAdded: 'Προστέθηκε αποθηκευμένο εφέ για το πιόνι {name}.',
         savedEffectUpdated: 'Το αποθηκευμένο εφέ ενημερώθηκε.',
         savedEffectRemoved: 'Το αποθηκευμένο εφέ αφαιρέθηκε.',
         savedEffectNotFound: 'Το αποθηκευμένο εφέ δεν βρέθηκε.',
@@ -12109,10 +12107,10 @@ const ConditionTrackerMod = (() => {
         savedPromotedMasked:
           'Το εφέ προστέθηκε στο Turn Tracker ως καλυμμένο — οι παίκτες βλέπουν: {publicLabel}.',
         savedPromotedGm:
-          'Το εφέ είναι μόνο για τον GM — δεν θα δημιουργηθεί γραμμή στο Turn Tracker. Το σύστημα υπενθυμίσεων θα το εμφανίσει όταν αυτό το token φτάσει στην κορυφή της σειράς πρωτοβουλίας.',
+          'Το εφέ είναι μόνο για τον GM — δεν θα δημιουργηθεί γραμμή στο Turn Tracker. Το σύστημα υπενθυμίσεων θα το εμφανίσει όταν αυτό το πιόνι φτάσει στην κορυφή της σειράς πρωτοβουλίας.',
         savedSnoozed: 'Η υπενθύμιση αναβλήθηκε: {scope}.',
         savedSnoozeCleared: 'Η αναβολή ακυρώθηκε.',
-        hiddenEffectsReminder: 'Υπάρχουν ενεργά κρυφά εφέ στο token {name}.',
+        hiddenEffectsReminder: 'Υπάρχουν ενεργά κρυφά εφέ στο πιόνι {name}.',
         visibilityPublicHint: 'πλήρης ετικέτα ορατή σε όλους',
         visibilityMaskedHint: 'ασαφής ετικέτα που εμφανίζεται στους παίκτες',
         visibilityGmHint: 'μόνο ψίθυρος στον GM, χωρίς γραμμή στο Turn Tracker',
@@ -12129,7 +12127,7 @@ const ConditionTrackerMod = (() => {
         effectUsed: 'χρησιμοποιήθηκε',
         unknownPreset: 'Άγνωστη προεπιλογή. Διαθέσιμες προεπιλογές: {presets}.',
         npcDefeatedAuto:
-          'Το token {name} έπεσε στα 0 ΒΖ, οπότε αφαιρέθηκε από τη σειρά πρωτοβουλίας και μετακινήθηκε στο επίπεδο χάρτη. Καταστάσεις που έληξαν: {count}.',
+          'Το πιόνι {name} έπεσε στα 0 ΒΖ, οπότε αφαιρέθηκε από τη σειρά πρωτοβουλίας και μετακινήθηκε στο επίπεδο χάρτη. Καταστάσεις που έληξαν: {count}.',
       },
       removal: {
         conditionField: 'Κατάσταση',
@@ -12172,19 +12170,19 @@ const ConditionTrackerMod = (() => {
       classify: {
         title: 'Ταξινόμηση χαρακτήρων',
         showTitle: 'Διαγνωστικά ταξινόμησης',
-        showHeading: 'Λεπτομέρειες ταξινόμησης token',
+        showHeading: 'Λεπτομέρειες ταξινόμησης πιονιού',
         resultHeading: 'Η παράκαμψη εφαρμόστηκε',
-        noSelection: 'Επιλέξτε τουλάχιστον ένα token στο ταμπλό πριν χρησιμοποιήσετε --classify.',
+        noSelection: 'Επιλέξτε τουλάχιστον ένα πιόνι στο ταμπλό πριν χρησιμοποιήσετε --classify.',
         invalidType:
           'Μη έγκυρος τύπος ταξινόμησης: {type}. Χρησιμοποιήστε pc, npc, ignored ή auto.',
         set: '{name} → {type} (εύρος: {scope})',
         cleared:
           '{name}: η παράκαμψη αφαιρέθηκε (εύρος: {scope}) — αποκαταστάθηκε η αυτόματη ανίχνευση.',
         setTokenFallback:
-          '{name} → {type} (παράκαμψη token — δεν υπάρχει συνδεδεμένο φύλλο χαρακτήρα).',
+          '{name} → {type} (παράκαμψη πιονιού — δεν υπάρχει συνδεδεμένο φύλλο χαρακτήρα).',
         clearedTokenFallback:
-          '{name}: η παράκαμψη του token αφαιρέθηκε — αποκαταστάθηκε η αυτόματη ανίχνευση.',
-        fieldToken: 'Token',
+          '{name}: η παράκαμψη του πιονιού αφαιρέθηκε — αποκαταστάθηκε η αυτόματη ανίχνευση.',
+        fieldToken: 'Πιόνι',
         fieldType: 'Ταξινόμηση',
         fieldSource: 'Πηγή',
         fieldReason: 'Αιτία',
@@ -12196,7 +12194,7 @@ const ConditionTrackerMod = (() => {
           auto: 'Αυτόματο',
         },
         scopes: {
-          token: 'token',
+          token: 'πιόνι',
           character: 'χαρακτήρας',
         },
         sources: {
@@ -12204,14 +12202,14 @@ const ConditionTrackerMod = (() => {
           attribute: 'ιδιότητα φύλλου',
           controlledBy: 'ποιος ελέγχει τον χαρακτήρα',
           eligibility: 'επιλεξιμότητα',
-          tokenOverride: 'παράκαμψη token',
+          tokenOverride: 'παράκαμψη πιονιού',
           characterOverride: 'παράκαμψη χαρακτήρα',
           fallback: 'προεπιλογή',
         },
         reasons: {
-          noToken: 'δεν βρέθηκε token',
-          tokenOverride: 'ορίστηκε για το token {name}',
-          unlinked: 'το token δεν είναι συνδεδεμένο με χαρακτήρα',
+          noToken: 'δεν βρέθηκε πιόνι',
+          tokenOverride: 'ορίστηκε για το πιόνι {name}',
+          unlinked: 'το πιόνι δεν είναι συνδεδεμένο με χαρακτήρα',
           characterOverride: 'η ιδιότητα {attr} του χαρακτήρα',
           noCharacter: 'δεν βρέθηκε χαρακτήρας',
           fallback: 'συνδεδεμένο με χαρακτήρα χωρίς άλλη ένδειξη',
@@ -12226,12 +12224,12 @@ const ConditionTrackerMod = (() => {
       apply: {
         turnAppended:
           'Ο στόχος δεν ήταν στη σειρά πρωτοβουλίας· η γραμμή κατάστασης προστέθηκε στο τέλος.',
-        turnInserted: 'Η γραμμή κατάστασης εισήχθη κάτω από το token στόχου.',
+        turnInserted: 'Η γραμμή κατάστασης εισήχθη κάτω από το πιόνι στόχου.',
         usesField: 'Χρήσεις',
       },
       ready: {
         welcome:
-          'Ευχαριστούμε που εγκαταστήσατε το {name} {version}. Ανοίξτε το μενού ή τον οδηγό για να προσθέσετε την πρώτη σας κατάσταση. Το handout βοήθειας τα εξηγεί όλα.',
+          'Ευχαριστούμε που εγκαταστήσατε το {name} {version}. Ανοίξτε το μενού ή τον οδηγό για να προσθέσετε την πρώτη σας κατάσταση. Το φυλλάδιο βοήθειας τα εξηγεί όλα.',
         hint: 'Το μήνυμα ετοιμότητας σε κάθε εκκίνηση είναι απενεργοποιημένο. Ενεργοποιήστε το με !condition-tracker --config showReadyMessage true.',
       },
       role: {
@@ -12248,10 +12246,10 @@ const ConditionTrackerMod = (() => {
       versionLabel: 'Έκδοση',
       subtitle: 'Διαχειριστής καταστάσεων για πολλά συστήματα παιχνιδιού',
       footerNote:
-        'Αυτό το handout δημιουργείται και ενημερώνεται αυτόματα κάθε φορά που φορτώνει το script.',
+        'Αυτό το φυλλάδιο δημιουργείται και ενημερώνεται αυτόματα κάθε φορά που φορτώνει το script.',
       overview: {
         heading: 'Επισκόπηση',
-        body: 'Το Condition Tracker καταγράφει καταστάσεις και λοιπά εφέ ως γραμμές με ετικέτα στο Turn Tracker του Roll20. Εφαρμόζετε καταστάσεις σε tokens, παρακολουθείτε τη διάρκειά τους με βάση τη σειρά πρωτοβουλίας, και τα εφέ που λήγουν αφαιρούνται αυτόματα στο τέλος της σειράς. Υποστηρίζει πολλά συστήματα παιχνιδιού: ορίζετε το σύστημα μία φορά και χρησιμοποιείται αυτόματα η σωστή λίστα καταστάσεων. Όλες οι εντολές είναι μόνο για τον GM και εκτελούνται από το chat ή μέσω των εγκατεστημένων μακροεντολών.',
+        body: 'Το Condition Tracker καταγράφει καταστάσεις και λοιπά εφέ ως γραμμές με ετικέτα στο Turn Tracker του Roll20. Εφαρμόζετε καταστάσεις σε πιόνια, παρακολουθείτε τη διάρκειά τους με βάση τη σειρά πρωτοβουλίας, και τα εφέ που λήγουν αφαιρούνται αυτόματα στο τέλος της σειράς. Υποστηρίζει πολλά συστήματα παιχνιδιού: ορίζετε το σύστημα μία φορά και χρησιμοποιείται αυτόματα η σωστή λίστα καταστάσεων. Όλες οι εντολές είναι μόνο για τον GM και εκτελούνται από το chat ή μέσω των εγκατεστημένων μακροεντολών.',
       },
       quickStart: {
         heading: 'Γρήγορη έναρξη',
@@ -12260,23 +12258,23 @@ const ConditionTrackerMod = (() => {
         rows: [
           [
             '!condition-tracker --prompt',
-            'Οδηγός βήμα-βήμα — επιλέξτε κατάσταση, tokens και διάρκεια διαδραστικά. Διατίθεται επίσης ως μακροεντολή ConditionTrackerWizard.',
+            'Οδηγός βήμα-βήμα — επιλέξτε κατάσταση, πιόνια και διάρκεια διαδραστικά. Διατίθεται επίσης ως μακροεντολή ConditionTrackerWizard.',
           ],
           [
             '!condition-tracker --multi-target',
-            'Εφαρμογή μιας κατάστασης σε πολλά tokens ταυτόχρονα. Διατίθεται επίσης ως μακροεντολή ConditionTrackerMultiTarget.',
+            'Εφαρμογή μιας κατάστασης σε πολλά πιόνια ταυτόχρονα. Διατίθεται επίσης ως μακροεντολή ConditionTrackerMultiTarget.',
           ],
           [
             '!condition-tracker --report-token',
-            'Επιλέξτε ένα ή περισσότερα tokens και εκτελέστε αυτήν την εντολή: ο GM λαμβάνει ψίθυρο με όλες τις καταστάσεις που έχει κάθε επιλεγμένο token και όσες έχει επιβάλει το ίδιο. Διατίθεται επίσης ως μακροεντολή ConditionTrackerReportToken.',
+            'Επιλέξτε ένα ή περισσότερα πιόνια και εκτελέστε αυτήν την εντολή: ο GM λαμβάνει ψίθυρο με όλες τις καταστάσεις που έχει κάθε επιλεγμένο πιόνι και όσες έχει επιβάλει το ίδιο. Διατίθεται επίσης ως μακροεντολή ConditionTrackerReportToken.',
           ],
           [
             '!condition-tracker --saved',
-            'Επιλέξτε ένα token και εκτελέστε αυτήν την εντολή για να δείτε και να διαχειριστείτε τα αποθηκευμένα μακροχρόνια εφέ του (κατάρες, ασθένειες, κρυφές ποινές κ.λπ.). Διατίθεται επίσης ως μακροεντολή ConditionTrackerSaved.',
+            'Επιλέξτε ένα πιόνι και εκτελέστε αυτήν την εντολή για να δείτε και να διαχειριστείτε τα αποθηκευμένα μακροχρόνια εφέ του (κατάρες, ασθένειες, κρυφές ποινές κ.λπ.). Διατίθεται επίσης ως μακροεντολή ConditionTrackerSaved.',
           ],
           [
             '!condition-tracker --classify show',
-            'Επιλέξτε ένα ή περισσότερα tokens και εκτελέστε αυτήν την εντολή: ο GM λαμβάνει ψίθυρο με διαγνωστικά — τον τύπο κάθε token, την πηγή ανίχνευσης και την αιτία. Για να ορίσετε τον τύπο χειροκίνητα, χρησιμοποιήστε --classify pc|npc|ignored· για επαναφορά της αυτόματης ανίχνευσης, --classify auto. Διατίθεται επίσης ως μακροεντολή ConditionTrackerClassify.',
+            'Επιλέξτε ένα ή περισσότερα πιόνια και εκτελέστε αυτήν την εντολή: ο GM λαμβάνει ψίθυρο με διαγνωστικά — τον τύπο κάθε πιονιού, την πηγή ανίχνευσης και την αιτία. Για να ορίσετε τον τύπο χειροκίνητα, χρησιμοποιήστε --classify pc|npc|ignored· για επαναφορά της αυτόματης ανίχνευσης, --classify auto. Διατίθεται επίσης ως μακροεντολή ConditionTrackerClassify.',
           ],
           [
             '!condition-tracker --menu',
@@ -12287,7 +12285,7 @@ const ConditionTrackerMod = (() => {
       examples: {
         heading: 'Παραδείγματα μακροεντολών για συνηθισμένες καταστάσεις',
         intro:
-          'Αυτές είναι βασικές μακροεντολές για να ξεκινήσετε: επικολλήστε τες σε μια ενέργεια token ή σε μακροεντολή chat και επεκτείνετέ τες όπως χρειάζεστε. Τα ονόματα συγκρίνονται χωρίς διάκριση πεζών-κεφαλαίων· προτιμάται η ακριβής αντιστοίχιση και μετά η μοναδική μερική.',
+          'Αυτές είναι βασικές μακροεντολές για να ξεκινήσετε: επικολλήστε τες σε μια ενέργεια πιονιού ή σε μακροεντολή chat και επεκτείνετέ τες όπως χρειάζεστε. Τα ονόματα συγκρίνονται χωρίς διάκριση πεζών-κεφαλαίων· προτιμάται η ακριβής αντιστοίχιση και μετά η μοναδική μερική.',
         colMacro: 'Μακροεντολή',
         colEvent: 'Συνηθισμένη περίπτωση',
         rows: [
@@ -12297,7 +12295,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '!condition-tracker --prompt --condition Prone',
-            'Ρίξτε ένα token στο έδαφος με την κατάσταση ήδη επιλεγμένη.',
+            'Ρίξτε ένα πιόνι στο έδαφος με την κατάσταση ήδη επιλεγμένη.',
           ],
           [
             '!condition-tracker --prompt --condition Poisoned',
@@ -12313,15 +12311,15 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '!condition-tracker --source "Sir Galahad" --target "Goblin Boss" --condition Grappled --duration 1 round',
-            'Απευθείας εφαρμογή με ακριβή ονόματα token/χαρακτήρων (χωρίς διάκριση πεζών-κεφαλαίων).',
+            'Απευθείας εφαρμογή με ακριβή ονόματα πιονιών/χαρακτήρων (χωρίς διάκριση πεζών-κεφαλαίων).',
           ],
           [
             '!condition-tracker --source gala --target boss --condition Prone --duration 1 round',
-            'Απευθείας εφαρμογή με μοναδικά μερικά ονόματα· αν ταιριάζουν πολλά tokens, το Mod ζητά ένα πιο συγκεκριμένο όνομα ή ID token.',
+            'Απευθείας εφαρμογή με μοναδικά μερικά ονόματα· αν ταιριάζουν πολλά πιόνια, το Mod ζητά ένα πιο συγκεκριμένο όνομα ή ID πιονιού.',
           ],
           [
             '!condition-tracker --preset help',
-            'Ενέργεια Βοήθεια: επιλέξτε τον βοηθό (για παράδειγμα ένα οικείο πνεύμα) και μετά το πλάσμα που δέχεται επίθεση. Η επόμενη επίθεση εναντίον του έχει πλεονέκτημα μέχρι να χρησιμοποιηθεί ή μέχρι να ξεκινήσει η επόμενη σειρά του βοηθού. Προσθέστε --source με όνομα ή ID token για να προεπιλέξετε τον βοηθό.',
+            'Ενέργεια Βοήθεια: επιλέξτε τον βοηθό (για παράδειγμα ένα οικείο πνεύμα) και μετά το πλάσμα που δέχεται επίθεση. Η επόμενη επίθεση εναντίον του έχει πλεονέκτημα μέχρι να χρησιμοποιηθεί ή μέχρι να ξεκινήσει η επόμενη σειρά του βοηθού. Προσθέστε --source με όνομα ή ID πιονιού για να προεπιλέξετε τον βοηθό.',
           ],
           [
             '!condition-tracker --source Wizard --target Ogre --condition Advantage --attacker any --reason Faerie Fire --duration 10 rounds',
@@ -12335,11 +12333,11 @@ const ConditionTrackerMod = (() => {
         colDesc: 'Περιγραφή',
         rows: [
           ['--prompt', 'Διαδραστικός οδηγός βήμα-βήμα'],
-          ['--multi-target', 'Εφαρμογή κατάστασης σε πολλά tokens-στόχους ταυτόχρονα'],
+          ['--multi-target', 'Εφαρμογή κατάστασης σε πολλά πιόνια-στόχους ταυτόχρονα'],
           ['--menu', 'Εμφάνιση κύριου μενού (προσθέστε remove για μενού αφαίρεσης)'],
           [
             '--source X --target Y --condition Z',
-            'Εφαρμογή κατάστασης απευθείας χωρίς τον οδηγό (τα X/Y μπορούν να είναι id token, όνομα token ή όνομα συνδεδεμένου χαρακτήρα· χωρίς διάκριση πεζών-κεφαλαίων, με υποστήριξη μοναδικών μερικών ονομάτων)',
+            'Εφαρμογή κατάστασης απευθείας χωρίς τον οδηγό (τα X/Y μπορούν να είναι id πιονιού, όνομα πιονιού ή όνομα συνδεδεμένου χαρακτήρα· χωρίς διάκριση πεζών-κεφαλαίων, με υποστήριξη μοναδικών μερικών ονομάτων)',
           ],
           ['--duration &lt;τιμή&gt;', 'Διάρκεια για απευθείας εφαρμογή (π.χ. 2 rounds)'],
           [
@@ -12364,24 +12362,24 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '--reorder-conditions',
-            'Χειροκίνητη επανατοποθέτηση των γραμμών κατάστασης κάτω από τα αντίστοιχα tokens στο Turn Tracker',
+            'Χειροκίνητη επανατοποθέτηση των γραμμών κατάστασης κάτω από τα αντίστοιχα πιόνια στο Turn Tracker',
           ],
           ['--reinstall-macro', 'Εκ νέου δημιουργία ή ενημέρωση των μακροεντολών του GM'],
           [
             '--reinstall-handout',
-            'Εκ νέου δημιουργία ή ενημέρωση του τοπικοποιημένου handout βοήθειας',
+            'Εκ νέου δημιουργία ή ενημέρωση του τοπικοποιημένου φυλλαδίου βοήθειας',
           ],
           [
             '--report-token',
-            'Ψίθυρος στον GM με αναφορά καταστάσεων για κάθε επιλεγμένο token (όσες έχει και όσες επέβαλε)',
+            'Ψίθυρος στον GM με αναφορά καταστάσεων για κάθε επιλεγμένο πιόνι (όσες έχει και όσες επέβαλε)',
           ],
           [
             '--saved',
-            'Προβολή των αποθηκευμένων μακροχρόνιων εφέ για το επιλεγμένο token (επιλέξτε πρώτα το token)',
+            'Προβολή των αποθηκευμένων μακροχρόνιων εφέ για το επιλεγμένο πιόνι (επιλέξτε πρώτα το πιόνι)',
           ],
           [
             '--saved add',
-            'Προσθήκη αποθηκευμένου εφέ (κατάρα, ασθένεια κ.λπ.) στο επιλεγμένο token',
+            'Προσθήκη αποθηκευμένου εφέ (κατάρα, ασθένεια κ.λπ.) στο επιλεγμένο πιόνι',
           ],
           ['--saved edit &lt;id&gt;', 'Επεξεργασία υπάρχοντος αποθηκευμένου εφέ με βάση το ID'],
           ['--saved remove &lt;id&gt;', 'Αφαίρεση αποθηκευμένου εφέ με βάση το ID'],
@@ -12400,15 +12398,15 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '--classify pc|npc|ignored',
-            'Παράκαμψη τύπου χαρακτήρα για επιλεγμένα tokens — επιλέξτε πρώτα token(s). Το προεπιλεγμένο εύρος είναι ο χαρακτήρας (γράφει την ιδιότητα ct_mod_actor_type)· προσθέστε --scope token για αποθήκευση στα δεδομένα του script',
+            'Παράκαμψη τύπου χαρακτήρα για επιλεγμένα πιόνια — επιλέξτε πρώτα token(s). Το προεπιλεγμένο εύρος είναι ο χαρακτήρας (γράφει την ιδιότητα ct_mod_actor_type)· προσθέστε --scope token για αποθήκευση στα δεδομένα του script',
           ],
           [
             '--classify auto',
-            'Αφαίρεση παράκαμψης τύπου χαρακτήρα και επαναφορά αυτόματης ανίχνευσης για επιλεγμένα tokens',
+            'Αφαίρεση παράκαμψης τύπου χαρακτήρα και επαναφορά αυτόματης ανίχνευσης για επιλεγμένα πιόνια',
           ],
           [
             '--classify show',
-            'Ψίθυρος με διαγνωστικά ταξινόμησης για κάθε επιλεγμένο token — εμφανίζει τον τύπο, την πηγή ανίχνευσης και την αιτία',
+            'Ψίθυρος με διαγνωστικά ταξινόμησης για κάθε επιλεγμένο πιόνι — εμφανίζει τον τύπο, την πηγή ανίχνευσης και την αιτία',
           ],
           ['--help', 'Εμφάνιση σύντομης κάρτας βοήθειας στο chat'],
           [
@@ -12462,26 +12460,26 @@ const ConditionTrackerMod = (() => {
       durationOptions: {
         heading: 'Επιλογές διάρκειας',
         intro:
-          'Ο αριθμός γύρων εμφανίζεται στη στήλη pr του Turn Tracker και μειώνεται όταν τελειώνει η σειρά του token αναφοράς. Οι διάρκειες που εξαρτώνται από σειρά δείχνουν ⏳ και τα εφέ μίας χρήσης δείχνουν 1×.',
+          'Ο αριθμός γύρων εμφανίζεται στη στήλη pr του Turn Tracker και μειώνεται όταν τελειώνει η σειρά του πιονιού αναφοράς. Οι διάρκειες που εξαρτώνται από σειρά δείχνουν ⏳ και τα εφέ μίας χρήσης δείχνουν 1×.',
         colOption: 'Επιλογή',
         colBehaviour: 'Συμπεριφορά',
         rows: [
           ['Μέχρι αφαίρεσης', 'Μόνιμο — πρέπει να αφαιρεθεί χειροκίνητα μέσω του μενού ή --remove'],
           [
             'Τέλος επόμενης σειράς στόχου',
-            'Λήγει όταν τελειώσει η επόμενη σειρά του token στόχου στην πρωτοβουλία',
+            'Λήγει όταν τελειώσει η επόμενη σειρά του πιονιού στόχου στην πρωτοβουλία',
           ],
           [
             'Τέλος επόμενης σειράς πηγής',
-            'Λήγει όταν τελειώσει η επόμενη σειρά του token πηγής στην πρωτοβουλία',
+            'Λήγει όταν τελειώσει η επόμενη σειρά του πιονιού πηγής στην πρωτοβουλία',
           ],
           [
             '1 / 2 / 3 / 10 γύροι',
-            'Αντίστροφη μέτρηση: μείον ένα στο τέλος κάθε σειράς του token αναφοράς',
+            'Αντίστροφη μέτρηση: μείον ένα στο τέλος κάθε σειράς του πιονιού αναφοράς',
           ],
           [
             'Έναρξη επόμενης σειράς πηγής',
-            'Λήγει μόλις ξεκινήσει η επόμενη σειρά του token πηγής (Βοήθεια, Αποφυγή και παρόμοια εφέ)',
+            'Λήγει μόλις ξεκινήσει η επόμενη σειρά του πιονιού πηγής (Βοήθεια, Αποφυγή και παρόμοια εφέ)',
           ],
         ],
       },
@@ -12502,16 +12500,16 @@ const ConditionTrackerMod = (() => {
             ],
             [
               'gm',
-              'Καμία γραμμή στο Turn Tracker. Οι πλήρεις λεπτομέρειες αποθηκεύονται στα δεδομένα του script και ψιθυρίζονται στον GM όταν το επηρεαζόμενο token φτάσει στην κορυφή της πρωτοβουλίας.',
+              'Καμία γραμμή στο Turn Tracker. Οι πλήρεις λεπτομέρειες αποθηκεύονται στα δεδομένα του script και ψιθυρίζονται στον GM όταν το επηρεαζόμενο πιόνι φτάσει στην κορυφή της πρωτοβουλίας.',
             ],
           ],
         },
         commands: {
           heading: 'Εντολές αποθηκευμένων εφέ',
           intro:
-            'Όλες οι εντολές --saved είναι μόνο για τον GM. Επιλέξτε ένα token πριν εκτελέσετε --saved ή --saved add.',
+            'Όλες οι εντολές --saved είναι μόνο για τον GM. Επιλέξτε ένα πιόνι πριν εκτελέσετε --saved ή --saved add.',
           rows: [
-            ['!condition-tracker --saved', 'Προβολή αποθηκευμένων εφέ για το επιλεγμένο token.'],
+            ['!condition-tracker --saved', 'Προβολή αποθηκευμένων εφέ για το επιλεγμένο πιόνι.'],
             ['!condition-tracker --saved add', 'Εκκίνηση του οδηγού προσθήκης αποθηκευμένου εφέ.'],
             [
               '!condition-tracker --saved edit &lt;id&gt;',
@@ -12537,26 +12535,26 @@ const ConditionTrackerMod = (() => {
         },
         reminders: {
           heading: 'Υπενθυμίσεις για τον GM',
-          body: 'Όταν ένα token με αποθηκευμένα εφέ gm ή masked φτάσει στην κορυφή του Turn Tracker, ο GM λαμβάνει έναν ψίθυρο με τα κρυφά εφέ και κουμπιά ενεργειών. Οι διπλές υπενθυμίσεις μέσα στην ίδια σειρά δεν εμφανίζονται. Χρησιμοποιήστε τα κουμπιά «Αναβολή» για να σταματήσετε τις υπενθυμίσεις για μία σειρά, έναν αριθμό γύρων ή το υπόλοιπο της τρέχουσας μάχης.',
+          body: 'Όταν ένα πιόνι με αποθηκευμένα εφέ gm ή masked φτάσει στην κορυφή του Turn Tracker, ο GM λαμβάνει έναν ψίθυρο με τα κρυφά εφέ και κουμπιά ενεργειών. Οι διπλές υπενθυμίσεις μέσα στην ίδια σειρά δεν εμφανίζονται. Χρησιμοποιήστε τα κουμπιά «Αναβολή» για να σταματήσετε τις υπενθυμίσεις για μία σειρά, έναν αριθμό γύρων ή το υπόλοιπο της τρέχουσας μάχης.',
         },
       },
       actorClassification: {
         heading: 'Ταξινόμηση χαρακτήρων',
         intro:
-          'Το Condition Tracker προσδιορίζει αυτόματα αν κάθε token είναι χαρακτήρας παίκτη (ΠΧ), ΜΠΧ ή αντικείμενο που αγνοείται (πινέζες χάρτη, σκηνικά, πρότυπα ξορκιών). Τα μη συνδεδεμένα tokens αγνοούνται από προεπιλογή. Χρησιμοποιήστε --classify για να παρακάμψετε την αυτόματη ανίχνευση για οποιοδήποτε token.',
+          'Το Condition Tracker προσδιορίζει αυτόματα αν κάθε πιόνι είναι χαρακτήρας παίκτη (ΠΧ), ΜΠΧ ή αντικείμενο που αγνοείται (πινέζες χάρτη, σκηνικά, πρότυπα ξορκιών). Τα μη συνδεδεμένα πιόνια αγνοούνται από προεπιλογή. Χρησιμοποιήστε --classify για να παρακάμψετε την αυτόματη ανίχνευση για οποιοδήποτε πιόνι.',
         detectionOrder: {
           heading: 'Σειρά ανίχνευσης',
           colStep: 'Βήμα',
           colCheck: 'Έλεγχος',
           colResult: 'Αποτέλεσμα',
           rows: [
-            ['1', 'Παράκαμψη για το token (--classify --scope token)', 'pc / npc / ignored'],
+            ['1', 'Παράκαμψη για το πιόνι (--classify --scope token)', 'pc / npc / ignored'],
             [
               '2',
               'Ιδιότητα ct_mod_actor_type χαρακτήρα (--classify --scope character)',
               'pc / npc / ignored',
             ],
-            ['3', 'Μη συνδεδεμένο token — χωρίς φύλλο χαρακτήρα', 'ignored'],
+            ['3', 'Μη συνδεδεμένο πιόνι — χωρίς φύλλο χαρακτήρα', 'ignored'],
             ['4', 'Προσαρμογέας φύλλου συστήματος παιχνιδιού (ιδιότητα npc / is_npc)', 'pc / npc'],
             [
               '5',
@@ -12578,7 +12576,7 @@ const ConditionTrackerMod = (() => {
             ['npc', 'Χαρακτήρας εκτός παικτών — πάντα συμπεριλαμβάνεται ως ΜΠΧ'],
             [
               'ignored',
-              'Δεν εμφανίζεται ούτε παρακολουθείται ποτέ — αποκλείεται από τη λίστα token του οδηγού',
+              'Δεν εμφανίζεται ούτε παρακολουθείται ποτέ — αποκλείεται από τη λίστα πιονιών του οδηγού',
             ],
             [
               'unknown',
@@ -12588,16 +12586,16 @@ const ConditionTrackerMod = (() => {
         },
         commands: {
           heading: 'Εντολές ταξινόμησης',
-          intro: 'Επιλέξτε ένα ή περισσότερα tokens πριν εκτελέσετε εντολές --classify.',
+          intro: 'Επιλέξτε ένα ή περισσότερα πιόνια πριν εκτελέσετε εντολές --classify.',
           rows: [
             [
               '!condition-tracker --classify pc',
-              'Σήμανση επιλεγμένων tokens ως ΠΧ (προεπιλεγμένο εύρος: χαρακτήρας).',
+              'Σήμανση επιλεγμένων πιονιών ως ΠΧ (προεπιλεγμένο εύρος: χαρακτήρας).',
             ],
-            ['!condition-tracker --classify npc', 'Σήμανση επιλεγμένων tokens ως ΜΠΧ.'],
+            ['!condition-tracker --classify npc', 'Σήμανση επιλεγμένων πιονιών ως ΜΠΧ.'],
             [
               '!condition-tracker --classify ignored',
-              'Αποκλεισμός επιλεγμένων tokens από όλη την παρακολούθηση.',
+              'Αποκλεισμός επιλεγμένων πιονιών από όλη την παρακολούθηση.',
             ],
             [
               '!condition-tracker --classify auto',
@@ -12605,15 +12603,15 @@ const ConditionTrackerMod = (() => {
             ],
             [
               '!condition-tracker --classify show',
-              'Εμφάνιση διαγνωστικών ταξινόμησης (τύπος, πηγή, αιτία) για κάθε επιλεγμένο token.',
+              'Εμφάνιση διαγνωστικών ταξινόμησης (τύπος, πηγή, αιτία) για κάθε επιλεγμένο πιόνι.',
             ],
             [
               '!condition-tracker --classify pc --scope token',
-              'Παράκαμψη σε επίπεδο token στα δεδομένα του script — χρήσιμη για μη συνδεδεμένα tokens.',
+              'Παράκαμψη σε επίπεδο πιονιού στα δεδομένα του script — χρήσιμη για μη συνδεδεμένα πιόνια.',
             ],
             [
               '!condition-tracker --classify pc --scope character',
-              'Παράκαμψη σε επίπεδο χαρακτήρα που γράφεται στην ιδιότητα ct_mod_actor_type — ισχύει για όλα τα tokens με το ίδιο φύλλο χαρακτήρα.',
+              'Παράκαμψη σε επίπεδο χαρακτήρα που γράφεται στην ιδιότητα ct_mod_actor_type — ισχύει για όλα τα πιόνια με το ίδιο φύλλο χαρακτήρα.',
             ],
           ],
         },
@@ -12634,7 +12632,7 @@ const ConditionTrackerMod = (() => {
           [
             'useMarkers',
             'true / false',
-            'Εφαρμογή δεικτών Roll20 σε tokens όταν προστίθεται κατάσταση',
+            'Εφαρμογή δεικτών Roll20 σε πιόνια όταν προστίθεται κατάσταση',
           ],
           [
             'useIcons',
@@ -12644,7 +12642,7 @@ const ConditionTrackerMod = (() => {
           [
             'subjectPromptBypass',
             'true / false',
-            'Παράλειψη του προαιρετικού βήματος token υποκειμένου για εφέ Ξόρκι / Ικανότητα / Πλεονέκτημα / Μειονέκτημα / Άλλο',
+            'Παράλειψη του προαιρετικού βήματος πιονιού υποκειμένου για εφέ Ξόρκι / Ικανότητα / Πλεονέκτημα / Μειονέκτημα / Άλλο',
           ],
           [
             'suppressPublicChat',
@@ -12654,7 +12652,7 @@ const ConditionTrackerMod = (() => {
           [
             'enablePostApplyMacroButtons',
             'true / false',
-            'Εμφάνιση κουμπιών «Δημιουργία μακροεντολής» στον ψίθυρο επιβεβαίωσης εφαρμογής. Όταν είναι ενεργό, μετά από κάθε επιτυχή εφαρμογή εμφανίζονται δύο κουμπιά: ένα που δημιουργεί μακροεντολή που επαναλαμβάνει τους ίδιους στόχους και ένα για μακροεντολή που εφαρμόζεται στο εκάστοτε επιλεγμένο token.',
+            'Εμφάνιση κουμπιών «Δημιουργία μακροεντολής» στον ψίθυρο επιβεβαίωσης εφαρμογής. Όταν είναι ενεργό, μετά από κάθε επιτυχή εφαρμογή εμφανίζονται δύο κουμπιά: ένα που δημιουργεί μακροεντολή που επαναλαμβάνει τους ίδιους στόχους και ένα για μακροεντολή που εφαρμόζεται στο εκάστοτε επιλεγμένο πιόνι.',
           ],
           [
             'moveDefeatedNpcsToMap',
@@ -12664,12 +12662,12 @@ const ConditionTrackerMod = (() => {
           [
             'healthBar',
             'bar1_value / bar2_value / bar3_value',
-            'Μπάρα token προς παρακολούθηση· όταν πέσει στο 0, ο GM ειδοποιείται να εκκαθαρίσει τις καταστάσεις',
+            'Μπάρα πιονιού προς παρακολούθηση· όταν πέσει στο 0, ο GM ειδοποιείται να εκκαθαρίσει τις καταστάσεις',
           ],
           [
             'language',
             'en-US / fr / de / es / pt-BR / ko',
-            'Γλώσσα εξόδου για μηνύματα chat και το handout βοήθειας',
+            'Γλώσσα εξόδου για μηνύματα chat και το φυλλάδιο βοήθειας',
           ],
           [
             'showReadyMessage',
@@ -12684,19 +12682,19 @@ const ConditionTrackerMod = (() => {
           [
             'marker-pick',
             '&lt;Κατάσταση&gt;',
-            'Άνοιγμα οπτικού επιλογέα δείκτη για τη συγκεκριμένη κατάσταση. Εμφανίζει όλους τους δείκτες token της καμπάνιας ως κουμπιά με εικονίδια — κάντε κλικ σε ένα κουμπί για να ορίσετε αυτόν τον δείκτη για την κατάσταση.',
+            'Άνοιγμα οπτικού επιλογέα δείκτη για τη συγκεκριμένη κατάσταση. Εμφανίζει όλους τους δείκτες πιονιού της καμπάνιας ως κουμπιά με εικονίδια — κάντε κλικ σε ένα κουμπί για να ορίσετε αυτόν τον δείκτη για την κατάσταση.',
           ],
           [
             'marker-clear',
             '&lt;Κατάσταση&gt;',
-            'Αφαιρεί τον δείκτη της συγκεκριμένης κατάστασης, ώστε να μην τοποθετεί δείκτη στο token. Χρησιμοποιήστε marker ή marker-pick για να τον ορίσετε ξανά.',
+            'Αφαιρεί τον δείκτη της συγκεκριμένης κατάστασης, ώστε να μην τοποθετεί δείκτη στο πιόνι. Χρησιμοποιήστε marker ή marker-pick για να τον ορίσετε ξανά.',
           ],
         ],
       },
       gameSystems: {
         heading: 'Υποστηριζόμενα συστήματα παιχνιδιού',
         intro:
-          'Χρησιμοποιήστε !condition-tracker --config gameSystem &lt;id&gt; για εναλλαγή συστημάτων. Η εναλλαγή επαναφέρει τις αντιστοιχίσεις δεικτών token στις προεπιλογές του νέου συστήματος. Οι ενεργές σας καταστάσεις διατηρούνται.',
+          'Χρησιμοποιήστε !condition-tracker --config gameSystem &lt;id&gt; για εναλλαγή συστημάτων. Η εναλλαγή επαναφέρει τις αντιστοιχίσεις δεικτών πιονιού στις προεπιλογές του νέου συστήματος. Οι ενεργές σας καταστάσεις διατηρούνται.',
         colId: 'ID συστήματος',
         colName: 'Σύστημα παιχνιδιού',
       },
@@ -12723,14 +12721,14 @@ const ConditionTrackerMod = (() => {
           ],
           [
             'getConditions(tokenId)',
-            'Παραθέτει τις καταστάσεις σε ένα token, ή όλες τις καταστάσεις.',
+            'Παραθέτει τις καταστάσεις σε ένα πιόνι, ή όλες τις καταστάσεις.',
           ],
         ],
       },
       availableLocales: {
         heading: 'Διαθέσιμες μεταφράσεις',
         intro:
-          'Η ρύθμιση language ορίζει τη γλώσσα των μηνυμάτων chat και του handout βοήθειας. Γίνονται επίσης δεκτά τα σύντομα ψευδώνυμα en, zh και pt.',
+          'Η ρύθμιση language ορίζει τη γλώσσα των μηνυμάτων chat και του φυλλαδίου βοήθειας. Γίνονται επίσης δεκτά τα σύντομα ψευδώνυμα en, zh και pt.',
         colLocale: 'Κωδικός γλώσσας',
         colLanguage: 'Γλώσσα',
         colFile: 'Αρχείο μετάφρασης',
@@ -13078,7 +13076,7 @@ const ConditionTrackerMod = (() => {
         showConfig: 'הצג הגדרות',
         runCleanup: 'הרץ ניקוי',
         reinstallMacros: 'התקן פקודות מאקרו מחדש',
-        reinstallHandout: 'התקן דף עזרה מחדש',
+        reinstallHandout: 'התקן דף מידע מחדש',
         showHelp: 'הצג עזרה',
         reorderConditions: 'סדר מחדש את שורות המצבים',
         reportToken: 'דוח מצבי אסימון',
@@ -13111,7 +13109,7 @@ const ConditionTrackerMod = (() => {
         removed: 'מצב הוסר',
         cleanup: 'הניקוי הושלם',
         macroReinstalled: 'מאקרו הותקן מחדש',
-        handoutReinstalled: 'דף העזרה הותקן מחדש',
+        handoutReinstalled: 'דף המידע הותקן מחדש',
         warning: 'אזהרה',
         error: 'שגיאה',
         turnOrder: 'סדר תורות',
@@ -13160,15 +13158,15 @@ const ConditionTrackerMod = (() => {
         configReset: 'ההגדרות אופסו לברירות המחדל של ה־Mod.',
         unknownConfig: 'אפשרות הגדרה לא מוכרת. השתמש ב־--config להצגת ההגדרות הנתמכות.',
         macroReinstalled:
-          'פקודות המאקרו {wizard}, {multiTarget}, {reportToken}, {saved} ו־{classify} הותקנו מחדש עבור כל שחקני ה־GM הנוכחיים.',
-        handoutReinstalled: 'דף העזרה {handout} הותקן מחדש.',
+          'פקודות המאקרו {wizard}, {multiTarget}, {reportToken}, {saved} ו־{classify} הותקנו מחדש עבור כל המנחים הנוכחיים.',
+        handoutReinstalled: 'דף המידע {handout} הותקן מחדש.',
         duplicate: 'אותו מקור, מתווך, יעד, מצב וטקסט מותאם כבר פעילים.',
         noTargets: 'לא צוינו אסימוני יעד להחלה מרובת יעדים.',
         noSelection: 'בחר לפחות אסימון אחד בלוח לפני שימוש ב־--multi-target.',
         invalidIds: 'לא נמצאו מזהי אסימונים תקינים בבחירה הנוכחית.',
         reSelectTokens: 'לא ניתן למצוא את האסימונים שנבחרו במקור. בחר אותם שוב ונסה מחדש.',
         conditionNotFound: 'מזהה המצב לא נמצא.',
-        gmOnly: 'פקודות Condition Tracker מיועדות ל־GM בלבד.',
+        gmOnly: 'פקודות Condition Tracker מיועדות למנחה בלבד.',
         commandFailed: 'לא ניתן להשלים את הפקודה בבטחה. בדוק את מסוף ה־API לפרטים.',
         sourceTokenNotFound: 'אסימון המקור לא נמצא.',
         targetTokenNotFound: 'אסימון היעד לא נמצא.',
@@ -13240,13 +13238,13 @@ const ConditionTrackerMod = (() => {
         savedPromotedPublic: 'האפקט נוסף ל־Turn Tracker כציבורי.',
         savedPromotedMasked: 'האפקט נוסף ל־Turn Tracker כמוסווה — השחקנים רואים: {publicLabel}.',
         savedPromotedGm:
-          'האפקט גלוי ל־GM בלבד — לא תיווצר שורה ב־Turn Tracker. מערכת התזכורות תציג אותו כשהאסימון יגיע לראש סדר התורות.',
+          'האפקט גלוי למנחה בלבד — לא תיווצר שורה ב־Turn Tracker. מערכת התזכורות תציג אותו כשהאסימון יגיע לראש סדר התורות.',
         savedSnoozed: 'התזכורת נדחתה: {scope}.',
         savedSnoozeCleared: 'הדחייה בוטלה.',
         hiddenEffectsReminder: 'אפקטים נסתרים פעילים על {name}.',
         visibilityPublicHint: 'תווית מלאה גלויה לכל',
         visibilityMaskedHint: 'תווית מעורפלת שמוצגת לשחקנים',
-        visibilityGmHint: 'לחישה ל־GM בלבד, ללא שורה ב־Turn Tracker',
+        visibilityGmHint: 'לחישה למנחה בלבד, ללא שורה ב־Turn Tracker',
         macroNamePrompt: 'שם מאקרו',
         macroCreated: 'מאקרו נוצר: {macroName}',
         macroCreateFailed: 'יצירת המאקרו נכשלה: {reason}',
@@ -13277,7 +13275,7 @@ const ConditionTrackerMod = (() => {
         visibility: {
           public: 'ציבורי',
           masked: 'מוסווה',
-          gm: 'GM בלבד',
+          gm: 'למנחה בלבד',
         },
         snooze: {
           thisTurn: 'התור הזה',
@@ -13287,14 +13285,14 @@ const ConditionTrackerMod = (() => {
           rounds: 'סיבובים: {n}',
         },
         field: {
-          gmLabel: 'תווית GM',
+          gmLabel: 'תווית מנחה',
           publicLabel: 'תווית ציבורית',
           visibility: 'נראות',
           source: 'מקור',
           condition: 'מצב',
         },
         prompt: {
-          enterGmLabel: 'תיאור האפקט המלא (GM בלבד)',
+          enterGmLabel: 'תיאור האפקט המלא (למנחה בלבד)',
           enterPublicLabel: 'תווית מעורפלת שמוצגת לשחקנים',
         },
         snoozed: 'נדחתה',
@@ -13356,7 +13354,7 @@ const ConditionTrackerMod = (() => {
       },
       ready: {
         welcome:
-          'תודה שהתקנת את {name} {version}. פתח את התפריט, או את האשף כדי להוסיף את המצב הראשון שלך. דף העזרה מסביר הכול.',
+          'תודה שהתקנת את {name} {version}. פתח את התפריט, או את האשף כדי להוסיף את המצב הראשון שלך. דף המידע לעזרה מסביר הכול.',
         hint: 'הודעת המוכנות בכל הפעלה כבויה. הפעל אותה עם !condition-tracker --config showReadyMessage true.',
       },
       role: {
@@ -13372,10 +13370,10 @@ const ConditionTrackerMod = (() => {
     handout: {
       versionLabel: 'גרסה',
       subtitle: 'מנהל אפקטי מצב לריבוי מערכות משחק',
-      footerNote: 'דף עזרה זה נוצר ומתעדכן אוטומטית בכל טעינת הסקריפט.',
+      footerNote: 'דף מידע זה נוצר ומתעדכן אוטומטית בכל טעינת הסקריפט.',
       overview: {
         heading: 'סקירה כללית',
-        body: "Condition Tracker מנהל מצבים ואפקטים מותאמים כשורות מתויגות ב־Turn Tracker של Roll20. החל מצבים על אסימונים, עקוב אחר משכים לפי סדר היוזמה והסר אוטומטית אפקטים שפג תוקפם בסוף תור. תומך במערכות משחק רבות — הגדר את מערכת המשחק פעם אחת, וה־Mod ישתמש אוטומטית ברשימת המצבים הנכונה. כל הפקודות מיועדות ל־GM בלבד וניתן להפעיל אותן מהצ'אט או באמצעות פקודות המאקרו המותקנות.",
+        body: "Condition Tracker מנהל מצבים ואפקטים מותאמים כשורות מתויגות ב־Turn Tracker של Roll20. החל מצבים על אסימונים, עקוב אחר משכים לפי סדר היוזמה והסר אוטומטית אפקטים שפג תוקפם בסוף תור. תומך במערכות משחק רבות — הגדר את מערכת המשחק פעם אחת, וה־Mod ישתמש אוטומטית ברשימת המצבים הנכונה. כל הפקודות מיועדות למנחה בלבד וניתן להפעיל אותן מהצ'אט או באמצעות פקודות המאקרו המותקנות.",
       },
       quickStart: {
         heading: 'התחלה מהירה',
@@ -13392,7 +13390,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '!condition-tracker --report-token',
-            'בחר תחילה אסימון אחד או יותר, ולאחר מכן הפעל פקודה זו כדי לקבל לחישה ל־GM עם כל המצבים שחלים על כל אסימון נבחר וכל המצבים שהוא החיל על אחרים. זמין גם כמאקרו ConditionTrackerReportToken.',
+            'בחר תחילה אסימון אחד או יותר, ולאחר מכן הפעל פקודה זו כדי לקבל לחישה למנחה עם כל המצבים שחלים על כל אסימון נבחר וכל המצבים שהוא החיל על אחרים. זמין גם כמאקרו ConditionTrackerReportToken.',
           ],
           [
             '!condition-tracker --saved',
@@ -13475,11 +13473,11 @@ const ConditionTrackerMod = (() => {
             '--reorder-conditions',
             'החזרה ידנית של שורות המצב אל מתחת לאסימונים שלהן ב־Turn Tracker',
           ],
-          ['--reinstall-macro', 'יצירה או עדכון של פקודות המאקרו של ה־GM'],
-          ['--reinstall-handout', 'יצירה או עדכון של דף העזרה המתורגם'],
+          ['--reinstall-macro', 'יצירה או עדכון של פקודות המאקרו של המנחה'],
+          ['--reinstall-handout', 'יצירה או עדכון של דף המידע המתורגם לעזרה'],
           [
             '--report-token',
-            'לחישת דוח מצבים ל־GM בלבד עבור כל אסימון נבחר (מצבים שחלים עליו ומצבים שהחיל)',
+            'לחישת דוח מצבים למנחה בלבד עבור כל אסימון נבחר (מצבים שחלים עליו ומצבים שהחיל)',
           ],
           ['--saved', 'הצגת האפקטים השמורים ארוכי הטווח של האסימון הנבחר (יש לבחור אסימון תחילה)'],
           ['--saved add', "הוספת אפקט שמור (קללה, מחלה וכו') לאסימון הנבחר"],
@@ -13487,7 +13485,7 @@ const ConditionTrackerMod = (() => {
           ['--saved remove &lt;id&gt;', 'הסרת אפקט שמור לפי מזהה'],
           [
             '--saved promote &lt;id&gt; --visibility public|masked|gm',
-            'העתקת אפקט שמור ל־Turn Tracker (ציבורי/מוסווה) או סימונו כפעיל ל־GM בלבד',
+            'העתקת אפקט שמור ל־Turn Tracker (ציבורי/מוסווה) או סימונו כפעיל למנחה בלבד',
           ],
           [
             '--saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
@@ -13518,7 +13516,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '--once true|false',
-            'יתרון / חיסרון בלבד: מנוצל בהתקפה הבאה; ה־GM מקבל כפתור ״סמן כמנוצל״',
+            'יתרון / חיסרון בלבד: מנוצל בהתקפה הבאה; המנחה מקבל כפתור ״סמן כמנוצל״',
           ],
           ['--reason &lt;text&gt;', 'יתרון / חיסרון בלבד: תווית סיבה שמוצגת בשורה (למשל עזרה)'],
           ['--used &lt;condition-id&gt;', 'הסרת אפקט חד־פעמי והכרזה שהוא נוצל'],
@@ -13572,17 +13570,17 @@ const ConditionTrackerMod = (() => {
           heading: 'אפשרויות נראות',
           rows: [
             ['public', "תווית האפקט המלאה גלויה ב־Turn Tracker ובצ'אט הציבורי."],
-            ['masked', 'תווית ציבורית מעורפלת מוצגת לשחקנים; הפרטים המלאים גלויים ל־GM בלבד.'],
+            ['masked', 'תווית ציבורית מעורפלת מוצגת לשחקנים; הפרטים המלאים גלויים למנחה בלבד.'],
             [
               'gm',
-              'אין שורה ב־Turn Tracker. הפרטים המלאים נשמרים בנתוני הסקריפט ונלחשים ל־GM כשהאסימון המושפע מגיע לראש היוזמה.',
+              'אין שורה ב־Turn Tracker. הפרטים המלאים נשמרים בנתוני הסקריפט ונלחשים למנחה כשהאסימון המושפע מגיע לראש היוזמה.',
             ],
           ],
         },
         commands: {
           heading: 'פקודות לאפקטים שמורים',
           intro:
-            'כל פקודות --saved מיועדות ל־GM בלבד. בחר אסימון לפני הפעלת --saved או --saved add.',
+            'כל פקודות --saved מיועדות למנחה בלבד. בחר אסימון לפני הפעלת --saved או --saved add.',
           rows: [
             ['!condition-tracker --saved', 'הצג אפקטים שמורים עבור האסימון שנבחר.'],
             ['!condition-tracker --saved add', 'הפעל את האשף להוספת אפקט שמור.'],
@@ -13593,11 +13591,11 @@ const ConditionTrackerMod = (() => {
             ['!condition-tracker --saved remove &lt;id&gt;', 'הסר לצמיתות אפקט שמור.'],
             [
               '!condition-tracker --saved promote &lt;id&gt; --visibility public|masked|gm',
-              'העתק אפקט שמור ל־Turn Tracker (ציבורי או מוסווה) או אשר שהוא במעקב של ה־GM בלבד.',
+              'העתק אפקט שמור ל־Turn Tracker (ציבורי או מוסווה) או אשר שהוא במעקב של המנחה בלבד.',
             ],
             [
               '!condition-tracker --saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
-              'דחה תזכורת GM לתור הזה, ל־N סיבובים או לקרב הזה.',
+              'דחה תזכורת למנחה לתור הזה, ל־N סיבובים או לקרב הזה.',
             ],
             [
               '!condition-tracker --saved snooze-clear &lt;id&gt;',
@@ -13606,8 +13604,8 @@ const ConditionTrackerMod = (() => {
           ],
         },
         reminders: {
-          heading: 'תזכורות GM',
-          body: 'כאשר אסימון עם אפקטים שמורים מסוג gm או masked מגיע לראש ה־Turn Tracker, ה־GM מקבל לחישה המפרטת את האפקטים הנסתרים עם כפתורי פעולה. תזכורות כפולות באותו תור אינן מוצגות. השתמש בכפתורי ״דחה״ כדי להשתיק תזכורות לתור אחד, למספר סיבובים או עד סוף הקרב הנוכחי.',
+          heading: 'תזכורות למנחה',
+          body: 'כאשר אסימון עם אפקטים שמורים מסוג gm או masked מגיע לראש ה־Turn Tracker, המנחה מקבל לחישה המפרטת את האפקטים הנסתרים עם כפתורי פעולה. תזכורות כפולות באותו תור אינן מוצגות. השתמש בכפתורי ״דחה״ כדי להשתיק תזכורות לתור אחד, למספר סיבובים או עד סוף הקרב הנוכחי.',
         },
       },
       actorClassification: {
@@ -13700,7 +13698,7 @@ const ConditionTrackerMod = (() => {
           [
             'suppressPublicChat',
             'true / false',
-            "השתקת כל הודעות הצ'אט הציבוריות (הודעות החלה והסרה). לחישות ל־GM אינן מושפעות.",
+            "השתקת כל הודעות הצ'אט הציבוריות (הודעות החלה והסרה). לחישות למנחה אינן מושפעות.",
           ],
           [
             'enablePostApplyMacroButtons',
@@ -13710,14 +13708,14 @@ const ConditionTrackerMod = (() => {
           [
             'moveDefeatedNpcsToMap',
             'true / false',
-            'כאשר NPC יורד ל־0 נקודות פגיעה, המצבים שעליו מסתיימים, והוא מוצא מסדר התורות ומועבר לשכבת המפה בלי לשאול. כבוי כברירת מחדל, כך שה־GM נשאל קודם.',
+            'כאשר NPC יורד ל־0 נקודות פגיעה, המצבים שעליו מסתיימים, והוא מוצא מסדר התורות ומועבר לשכבת המפה בלי לשאול. כבוי כברירת מחדל, כך שהמנחה נשאל קודם.',
           ],
           [
             'healthBar',
             'bar1_value / bar2_value / bar3_value',
-            'מד האסימון למעקב; כשהוא יורד ל־0 ה־GM מתבקש לנקות מצבים',
+            'מד האסימון למעקב; כשהוא יורד ל־0 המנחה מתבקש לנקות מצבים',
           ],
-          ['language', 'en-US / fr / de / es / pt-BR / ko', 'שפת הודעות הצ׳אט ודף העזרה'],
+          ['language', 'en-US / fr / de / es / pt-BR / ko', 'שפת הודעות הצ׳אט ודף המידע לעזרה'],
           [
             'showReadyMessage',
             'true / false',
@@ -13774,7 +13772,7 @@ const ConditionTrackerMod = (() => {
       availableLocales: {
         heading: 'תרגומים זמינים',
         intro:
-          "השתמש באפשרות ההגדרה language כדי לקבוע את שפת הודעות הצ'אט ודף העזרה לכל קוד שפה נתמך. כינויים קצרים מקובלים גם עבור en, zh ו־pt.",
+          "השתמש באפשרות ההגדרה language כדי לקבוע את שפת הודעות הצ'אט ודף המידע לעזרה לכל קוד שפה נתמך. כינויים קצרים מקובלים גם עבור en, zh ו־pt.",
         colLocale: 'קוד שפה',
         colLanguage: 'שפה',
         colFile: 'קובץ תרגום',
@@ -14124,7 +14122,7 @@ const ConditionTrackerMod = (() => {
         showConfig: 'Beállítások megjelenítése',
         runCleanup: 'Tisztítás futtatása',
         reinstallMacros: 'Makrók újratelepítése',
-        reinstallHandout: 'Handout újratelepítése',
+        reinstallHandout: 'Jegyzet újratelepítése',
         showHelp: 'Súgó megjelenítése',
         reorderConditions: 'Állapotsorok átrendezése',
         reportToken: 'Token állapotjelentése',
@@ -14157,7 +14155,7 @@ const ConditionTrackerMod = (() => {
         removed: 'Állapot eltávolítva',
         cleanup: 'Tisztítás kész',
         macroReinstalled: 'Makró újratelepítve',
-        handoutReinstalled: 'Handout újratelepítve',
+        handoutReinstalled: 'Jegyzet újratelepítve',
         warning: 'Figyelmeztetés',
         error: 'Hiba',
         turnOrder: 'Fordulósorrend',
@@ -14207,8 +14205,8 @@ const ConditionTrackerMod = (() => {
         unknownConfig:
           'Ismeretlen beállítási lehetőség. Használja a --config parancsot a támogatott beállítások megtekintéséhez.',
         macroReinstalled:
-          'A(z) {wizard}, {multiTarget}, {reportToken}, {saved} és {classify} makrók újra lettek telepítve az összes jelenlegi GM számára.',
-        handoutReinstalled: 'A(z) {handout} súgó-handout újra lett telepítve.',
+          'A(z) {wizard}, {multiTarget}, {reportToken}, {saved} és {classify} makrók újra lettek telepítve az összes jelenlegi KM számára.',
+        handoutReinstalled: 'A(z) {handout} súgójegyzet újra lett telepítve.',
         duplicate: 'Pontosan ugyanez a forrás, alany, célpont, állapot és egyéni szöveg már aktív.',
         noTargets: 'Nincs megadva céltoken a többcélpontos alkalmazáshoz.',
         noSelection: 'Jelöljön ki legalább egy tokent a táblán a --multi-target használata előtt.',
@@ -14216,7 +14214,7 @@ const ConditionTrackerMod = (() => {
         reSelectTokens:
           'Az eredetileg kijelölt tokenek egyike sem található. Jelölje ki újra a tokeneket, és próbálja újra.',
         conditionNotFound: 'Nem található ilyen azonosítójú állapot.',
-        gmOnly: 'A Condition Tracker parancsai csak a GM számára érhetők el.',
+        gmOnly: 'A Condition Tracker parancsai csak a KM számára érhetők el.',
         commandFailed:
           'A parancs nem hajtható végre biztonságosan. Ellenőrizze az API-konzolt a részletekért.',
         sourceTokenNotFound: 'A forrástoken nem található.',
@@ -14302,13 +14300,13 @@ const ConditionTrackerMod = (() => {
         savedPromotedMasked:
           'A hatás rejtett részletekkel bekerült a Turn Trackerbe — a játékosok ezt látják: {publicLabel}.',
         savedPromotedGm:
-          'A hatás csak a GM számára látható — nem jön létre sor a Turn Trackerben. Emlékeztető jelenik meg, amikor ez a token a fordulósorrend elejére ér.',
+          'A hatás csak a KM számára látható — nem jön létre sor a Turn Trackerben. Emlékeztető jelenik meg, amikor ez a token a fordulósorrend elejére ér.',
         savedSnoozed: 'Emlékeztető elhalasztva: {scope}.',
         savedSnoozeCleared: 'Az elhalasztás törölve.',
         hiddenEffectsReminder: 'Rejtett hatások aktívak: {name}.',
         visibilityPublicHint: 'a teljes címke mindenki számára látható',
         visibilityMaskedHint: 'a játékosok csak egy homályos címkét látnak',
-        visibilityGmHint: 'csak suttogás a GM-nek, nincs sor a Turn Trackerben',
+        visibilityGmHint: 'csak suttogás a KM-nek, nincs sor a Turn Trackerben',
         macroNamePrompt: 'Makró neve',
         macroCreated: 'Makró létrehozva: {macroName}',
         macroCreateFailed: 'A makró létrehozása nem sikerült: {reason}',
@@ -14341,7 +14339,7 @@ const ConditionTrackerMod = (() => {
         visibility: {
           public: 'Nyilvános',
           masked: 'Rejtett részletek',
-          gm: 'Csak a GM-nek',
+          gm: 'Csak a KM-nek',
         },
         snooze: {
           thisTurn: 'Ez a forduló',
@@ -14351,14 +14349,14 @@ const ConditionTrackerMod = (() => {
           rounds: '{n} kör',
         },
         field: {
-          gmLabel: 'GM-címke',
+          gmLabel: 'KM-címke',
           publicLabel: 'Nyilvános címke',
           visibility: 'Láthatóság',
           source: 'Forrás',
           condition: 'Állapot',
         },
         prompt: {
-          enterGmLabel: 'A hatás teljes leírása (csak a GM-nek)',
+          enterGmLabel: 'A hatás teljes leírása (csak a KM-nek)',
           enterPublicLabel: 'A játékosoknak látható homályos címke',
         },
         snoozed: 'elhalasztva',
@@ -14424,7 +14422,7 @@ const ConditionTrackerMod = (() => {
       },
       ready: {
         welcome:
-          'Köszönjük, hogy telepítette: {name} {version}. Nyissa meg a menüt, vagy a varázslót az első állapot hozzáadásához. A súgó-handout mindent elmagyaráz.',
+          'Köszönjük, hogy telepítette: {name} {version}. Nyissa meg a menüt, vagy a varázslót az első állapot hozzáadásához. A súgójegyzet mindent elmagyaráz.',
         hint: 'Az indításkori üzenet ki van kapcsolva. Bekapcsolás: !condition-tracker --config showReadyMessage true.',
       },
       role: {
@@ -14441,10 +14439,10 @@ const ConditionTrackerMod = (() => {
       versionLabel: 'Verzió',
       subtitle: 'Állapot- és hatáskezelő több játékrendszerhez',
       footerNote:
-        'Ez a handout automatikusan létrejön és frissül minden alkalommal, amikor a szkript betöltődik.',
+        'Ez a jegyzet automatikusan létrejön és frissül minden alkalommal, amikor a szkript betöltődik.',
       overview: {
         heading: 'Áttekintés',
-        body: 'A Condition Tracker az állapotokat és az egyéni hatásokat feliratozott sorokként kezeli a Roll20 Turn Trackerében. Alkalmazzon állapotokat a tokenekre, kövesse az időtartamukat a kezdeményezési sorrend szerint, a lejárt hatások pedig a forduló végén automatikusan megszűnnek. Több játékrendszert támogat — elég egyszer beállítani, és a Mod automatikusan a megfelelő állapotlistát használja. Minden parancs csak a GM számára érhető el, és chatből vagy a telepített makrókkal indítható.',
+        body: 'A Condition Tracker az állapotokat és az egyéni hatásokat feliratozott sorokként kezeli a Roll20 Turn Trackerében. Alkalmazzon állapotokat a tokenekre, kövesse az időtartamukat a kezdeményezési sorrend szerint, a lejárt hatások pedig a forduló végén automatikusan megszűnnek. Több játékrendszert támogat — elég egyszer beállítani, és a Mod automatikusan a megfelelő állapotlistát használja. Minden parancs csak a KM számára érhető el, és chatből vagy a telepített makrókkal indítható.',
       },
       quickStart: {
         heading: 'Gyors kezdés',
@@ -14461,7 +14459,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '!condition-tracker --report-token',
-            'Először jelöljön ki egy vagy több tokent, majd futtassa ezt a parancsot: a GM suttogásban megkapja a kijelölt tokenekre ható és az általuk okozott összes állapot listáját. ConditionTrackerReportToken makróként is elérhető.',
+            'Először jelöljön ki egy vagy több tokent, majd futtassa ezt a parancsot: a KM suttogásban megkapja a kijelölt tokenekre ható és az általuk okozott összes állapot listáját. ConditionTrackerReportToken makróként is elérhető.',
           ],
           [
             '!condition-tracker --saved',
@@ -14553,11 +14551,11 @@ const ConditionTrackerMod = (() => {
             '--reorder-conditions',
             'Állapotsorok kézi visszahelyezése a hozzájuk rendelt tokenek mögé a Turn Trackerben',
           ],
-          ['--reinstall-macro', 'GM makrók újralétrehozása vagy frissítése'],
-          ['--reinstall-handout', 'A saját nyelvű súgó-handout újralétrehozása vagy frissítése'],
+          ['--reinstall-macro', 'KM makrók újralétrehozása vagy frissítése'],
+          ['--reinstall-handout', 'A saját nyelvű súgójegyzet újralétrehozása vagy frissítése'],
           [
             '--report-token',
-            'Állapotjelentés suttogása a GM-nek minden kijelölt tokenről (a rá ható és az általa okozott állapotok)',
+            'Állapotjelentés suttogása a KM-nek minden kijelölt tokenről (a rá ható és az általa okozott állapotok)',
           ],
           [
             '--saved',
@@ -14568,7 +14566,7 @@ const ConditionTrackerMod = (() => {
           ['--saved remove &lt;id&gt;', 'Mentett hatás eltávolítása azonosító alapján'],
           [
             '--saved promote &lt;id&gt; --visibility public|masked|gm',
-            'Mentett hatás átmásolása a Turn Trackerbe (public/masked), vagy megjelölése csak a GM számára aktívként',
+            'Mentett hatás átmásolása a Turn Trackerbe (public/masked), vagy megjelölése csak a KM számára aktívként',
           ],
           [
             '--saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
@@ -14602,7 +14600,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '--once true|false',
-            'Csak Előny / Hátrány: a következő támadás felhasználja; a GM kap egy Megjelölés használtként gombot',
+            'Csak Előny / Hátrány: a következő támadás felhasználja; a KM kap egy Megjelölés használtként gombot',
           ],
           [
             '--reason &lt;szöveg&gt;',
@@ -14682,18 +14680,18 @@ const ConditionTrackerMod = (() => {
             ['public', 'A hatás teljes címkéje látható a Turn Trackerben és a nyilvános chatben.'],
             [
               'masked',
-              'A játékosok csak egy homályos nyilvános címkét látnak; a részleteket csak a GM látja.',
+              'A játékosok csak egy homályos nyilvános címkét látnak; a részleteket csak a KM látja.',
             ],
             [
               'gm',
-              'Nincs sor a Turn Trackerben. A részletek a szkript állapotában tárolódnak, és a GM suttogásban kapja meg őket, amikor az érintett token a kezdeményezési sorrend elejére ér.',
+              'Nincs sor a Turn Trackerben. A részletek a szkript állapotában tárolódnak, és a KM suttogásban kapja meg őket, amikor az érintett token a kezdeményezési sorrend elejére ér.',
             ],
           ],
         },
         commands: {
           heading: 'A mentett hatások parancsai',
           intro:
-            'Minden --saved parancs csak a GM számára érhető el. A --saved vagy a --saved add futtatása előtt jelöljön ki egy tokent.',
+            'Minden --saved parancs csak a KM számára érhető el. A --saved vagy a --saved add futtatása előtt jelöljön ki egy tokent.',
           rows: [
             ['!condition-tracker --saved', 'A kijelölt token mentett hatásainak megtekintése.'],
             [
@@ -14710,11 +14708,11 @@ const ConditionTrackerMod = (() => {
             ],
             [
               '!condition-tracker --saved promote &lt;id&gt; --visibility public|masked|gm',
-              'Mentett hatás átmásolása a Turn Trackerbe (public vagy masked), vagy annak megerősítése, hogy csak a GM követi.',
+              'Mentett hatás átmásolása a Turn Trackerbe (public vagy masked), vagy annak megerősítése, hogy csak a KM követi.',
             ],
             [
               '!condition-tracker --saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
-              'GM-emlékeztető elhalasztása erre a fordulóra, N körre vagy erre a harcra.',
+              'KM-emlékeztető elhalasztása erre a fordulóra, N körre vagy erre a harcra.',
             ],
             [
               '!condition-tracker --saved snooze-clear &lt;id&gt;',
@@ -14723,8 +14721,8 @@ const ConditionTrackerMod = (() => {
           ],
         },
         reminders: {
-          heading: 'GM-emlékeztetők',
-          body: 'Amikor egy gm vagy masked láthatóságú mentett hatással rendelkező token a Turn Tracker elejére ér, a GM suttogásban megkapja a rejtett hatások listáját műveletgombokkal. Ugyanabban a fordulóban az emlékeztető nem ismétlődik. Az Elhalasztás gombokkal az emlékeztetők elnémíthatók egy fordulóra, több körre vagy az aktuális harc végéig.',
+          heading: 'KM-emlékeztetők',
+          body: 'Amikor egy gm vagy masked láthatóságú mentett hatással rendelkező token a Turn Tracker elejére ér, a KM suttogásban megkapja a rejtett hatások listáját műveletgombokkal. Ugyanabban a fordulóban az emlékeztető nem ismétlődik. Az Elhalasztás gombokkal az emlékeztetők elnémíthatók egy fordulóra, több körre vagy az aktuális harc végéig.',
         },
       },
       actorClassification: {
@@ -14837,7 +14835,7 @@ const ConditionTrackerMod = (() => {
           [
             'suppressPublicChat',
             'true / false',
-            'Az összes nyilvános chatüzenet (alkalmazás és eltávolítás) letiltása. A GM-nek szóló suttogásokat nem érinti.',
+            'Az összes nyilvános chatüzenet (alkalmazás és eltávolítás) letiltása. A KM-nek szóló suttogásokat nem érinti.',
           ],
           [
             'enablePostApplyMacroButtons',
@@ -14847,17 +14845,17 @@ const ConditionTrackerMod = (() => {
           [
             'moveDefeatedNpcsToMap',
             'true / false',
-            'Ha egy NJK 0 ÉP-re esik, megszünteti az állapotait, kiveszi a fordulósorrendből, és kérdés nélkül áthelyezi a térképrétegre. Alapból ki van kapcsolva, így előbb megkérdezi a GM-et.',
+            'Ha egy NJK 0 ÉP-re esik, megszünteti az állapotait, kiveszi a fordulósorrendből, és kérdés nélkül áthelyezi a térképrétegre. Alapból ki van kapcsolva, így előbb megkérdezi a KM-et.',
           ],
           [
             'healthBar',
             'bar1_value / bar2_value / bar3_value',
-            'A figyelt tokensáv; ha 0-ra csökken, a Mod felkéri a GM-et az állapotok eltávolítására',
+            'A figyelt tokensáv; ha 0-ra csökken, a Mod felkéri a KM-et az állapotok eltávolítására',
           ],
           [
             'language',
             'en-US / fr / de / es / pt-BR / ko',
-            'A chatüzenetek és a súgó-handout nyelve',
+            'A chatüzenetek és a súgójegyzet nyelve',
           ],
           [
             'showReadyMessage',
@@ -14915,7 +14913,7 @@ const ConditionTrackerMod = (() => {
       availableLocales: {
         heading: 'Elérhető fordítások',
         intro:
-          'A language beállítással a chatüzenetek és a súgó-handout bármelyik támogatott nyelvre állíthatók. Az en, zh és pt rövid alakok is használhatók.',
+          'A language beállítással a chatüzenetek és a súgójegyzet bármelyik támogatott nyelvre állíthatók. Az en, zh és pt rövid alakok is használhatók.',
         colLocale: 'Nyelvkód',
         colLanguage: 'Nyelv',
         colFile: 'Fordítási fájl',
@@ -15268,7 +15266,7 @@ const ConditionTrackerMod = (() => {
         showConfig: 'Mostra configurazione',
         runCleanup: 'Esegui pulizia',
         reinstallMacros: 'Reinstalla le macro',
-        reinstallHandout: 'Reinstalla documento',
+        reinstallHandout: 'Reinstalla dispensa',
         showHelp: 'Mostra aiuto',
         reorderConditions: 'Riordina le righe delle condizioni',
         reportToken: 'Rapporto sulle condizioni del token',
@@ -15301,7 +15299,7 @@ const ConditionTrackerMod = (() => {
         removed: 'Condizione rimossa',
         cleanup: 'Pulizia completata',
         macroReinstalled: 'Macro reinstallate',
-        handoutReinstalled: 'Documento reinstallato',
+        handoutReinstalled: 'Dispensa reinstallata',
         warning: 'Avviso',
         error: 'Errore',
         turnOrder: 'Ordine di iniziativa',
@@ -15352,7 +15350,7 @@ const ConditionTrackerMod = (() => {
           'Opzione di configurazione sconosciuta. Usa --config per visualizzare le impostazioni supportate.',
         macroReinstalled:
           'Le macro {wizard}, {multiTarget}, {reportToken}, {saved} e {classify} sono state reinstallate per tutti i GM attuali.',
-        handoutReinstalled: 'Il documento di aiuto {handout} è stato reinstallato.',
+        handoutReinstalled: 'La dispensa di aiuto {handout} è stata reinstallata.',
         duplicate:
           'Questa combinazione esatta di fonte, soggetto, bersaglio, condizione e testo personalizzato è già attiva.',
         noTargets: "Nessun token bersaglio specificato per l'applicazione multi-bersaglio.",
@@ -15570,7 +15568,7 @@ const ConditionTrackerMod = (() => {
       },
       ready: {
         welcome:
-          'Grazie per aver installato {name} {version}. Apri il menu, o la procedura guidata per aggiungere la tua prima condizione. Il documento di aiuto spiega tutto.',
+          'Grazie per aver installato {name} {version}. Apri il menu, o la procedura guidata per aggiungere la tua prima condizione. La dispensa di aiuto spiega tutto.',
         hint: 'Il messaggio di avvio è disattivato. Attivalo con !condition-tracker --config showReadyMessage true.',
       },
       role: {
@@ -15587,7 +15585,7 @@ const ConditionTrackerMod = (() => {
       versionLabel: 'Versione',
       subtitle: 'Gestore multisistema di effetti di stato',
       footerNote:
-        'Questo documento viene creato e aggiornato automaticamente ogni volta che lo script viene caricato.',
+        'Questa dispensa viene creata e aggiornata automaticamente ogni volta che lo script viene caricato.',
       overview: {
         heading: 'Panoramica',
         body: "Condition Tracker gestisce condizioni ed effetti personalizzati come righe etichettate nel Turn Tracker di Roll20. Applica condizioni ai token, tieni traccia delle durate secondo l'ordine di iniziativa e lascia che gli effetti scaduti vengano rimossi automaticamente alla fine del turno. Supporta più sistemi di gioco: imposta il sistema una volta e la Mod userà automaticamente l'elenco di condizioni corretto. Tutti i comandi sono riservati al GM e si possono lanciare dalla chat o con le macro installate.",
@@ -15706,7 +15704,7 @@ const ConditionTrackerMod = (() => {
             'Riposiziona manualmente le righe delle condizioni dopo i rispettivi token nel Turn Tracker',
           ],
           ['--reinstall-macro', 'Ricrea o aggiorna le macro del GM'],
-          ['--reinstall-handout', 'Ricrea o aggiorna il documento di aiuto localizzato'],
+          ['--reinstall-handout', 'Ricrea o aggiorna la dispensa di aiuto localizzata'],
           [
             '--report-token',
             'Sussurra al GM un rapporto sulle condizioni di ciascun token selezionato (condizioni subite e inflitte)',
@@ -16022,7 +16020,7 @@ const ConditionTrackerMod = (() => {
           [
             'language',
             'en-US / fr / de / es / pt-BR / ko',
-            'Lingua dei messaggi nella chat e del documento di aiuto',
+            'Lingua dei messaggi nella chat e della dispensa di aiuto',
           ],
           [
             'showReadyMessage',
@@ -16083,7 +16081,7 @@ const ConditionTrackerMod = (() => {
       availableLocales: {
         heading: 'Traduzioni disponibili',
         intro:
-          "Usa l'opzione di configurazione language per impostare la lingua dei messaggi della chat e del documento di aiuto tra quelle supportate. Sono accettati anche gli alias brevi en, zh e pt.",
+          "Usa l'opzione di configurazione language per impostare la lingua dei messaggi della chat e della dispensa di aiuto tra quelle supportate. Sono accettati anche gli alias brevi en, zh e pt.",
         colLocale: 'Codice lingua',
         colLanguage: 'Lingua',
         colFile: 'File di traduzione',
@@ -18503,14 +18501,14 @@ const ConditionTrackerMod = (() => {
     ui: {
       wizard: {
         selectCondition: 'Wybierz stan',
-        selectSource: 'Wybierz token źródła',
-        selectTarget: 'Wybierz token celu',
+        selectSource: 'Wybierz żeton źródła',
+        selectTarget: 'Wybierz żeton celu',
         selectSubject: 'Wybierz podmiot',
         selectDuration: 'Wybierz czas trwania',
         confirmTargetTitle: 'Potwierdź listę celów',
         applyEffectTitle: 'Zastosuj efekt: {condition}',
-        noTokens: 'Nie znaleziono nazwanych tokenów na aktywnej stronie.',
-        confirmIntro: 'Następujące tokeny otrzymają stan:',
+        noTokens: 'Nie znaleziono nazwanych żetonów na aktywnej stronie.',
+        confirmIntro: 'Następujące żetony otrzymają stan:',
         confirmBtn: 'Potwierdź listę celów',
         enterDetails: 'Wprowadź szczegóły efektu',
         noneBtn: 'Brak',
@@ -18593,10 +18591,10 @@ const ConditionTrackerMod = (() => {
         showConfig: 'Pokaż konfigurację',
         runCleanup: 'Uruchom czyszczenie',
         reinstallMacros: 'Zainstaluj ponownie makra',
-        reinstallHandout: 'Zainstaluj ponownie handout',
+        reinstallHandout: 'Zainstaluj ponownie notatkę',
         showHelp: 'Pokaż pomoc',
         reorderConditions: 'Zmień kolejność wierszy stanów',
-        reportToken: 'Raport o stanach tokena',
+        reportToken: 'Raport o stanach żetonu',
         clearMarker: '✕ Usuń znacznik',
         savedEffects: 'Zapisane efekty',
         addSavedEffect: 'Dodaj zapisany efekt',
@@ -18626,18 +18624,18 @@ const ConditionTrackerMod = (() => {
         removed: 'Stan usunięty',
         cleanup: 'Czyszczenie zakończone',
         macroReinstalled: 'Makro zainstalowane ponownie',
-        handoutReinstalled: 'Handout zainstalowany ponownie',
+        handoutReinstalled: 'Notatka zainstalowana ponownie',
         warning: 'Ostrzeżenie',
         error: 'Błąd',
         turnOrder: 'Kolejność tur',
         noConditions: 'Brak stanów',
-        tokenMoved: 'Token przeniesiony',
+        tokenMoved: 'Żeton przeniesiony',
         markedDead: 'Oznaczony jako martwy',
         zeroHp: '{name} — 0 PW',
-        moveToken: '{name} — Przenieść token?',
+        moveToken: '{name} — Przenieść żeton?',
         scriptReady: 'Skrypt gotowy',
         conditionReorder: 'Kolejność tur zmieniona',
-        tokenReport: 'Raport o stanach tokena',
+        tokenReport: 'Raport o stanach żetonu',
         savedEffects: 'Zapisane efekty',
         savedAdd: 'Dodaj zapisany efekt',
         savedEdit: 'Edytuj zapisany efekt',
@@ -18660,8 +18658,8 @@ const ConditionTrackerMod = (() => {
         promptUi: 'Kreator',
         examples: 'Przykłady',
         summary: 'Podsumowanie',
-        appliedTo: 'Stany działające na token',
-        appliedBy: 'Stany wywołane przez token',
+        appliedTo: 'Stany działające na żeton',
+        appliedBy: 'Stany wywołane przez żeton',
         savedEffectsFor: 'Zapisane efekty: {name}',
         visibility: 'Widoczność',
         snoozeOptions: 'Odłóż przypomnienie',
@@ -18677,25 +18675,25 @@ const ConditionTrackerMod = (() => {
           'Nieznana opcja konfiguracji. Użyj --config, aby wyświetlić obsługiwane ustawienia.',
         macroReinstalled:
           'Makra {wizard}, {multiTarget}, {reportToken}, {saved} i {classify} zostały ponownie zainstalowane dla wszystkich obecnych MG.',
-        handoutReinstalled: 'Handout pomocy {handout} został ponownie zainstalowany.',
+        handoutReinstalled: 'Notatka pomocy {handout} została ponownie zainstalowana.',
         duplicate:
           'Dokładnie takie połączenie źródła, podmiotu, celu, stanu i własnego tekstu jest już aktywne.',
-        noTargets: 'Nie podano tokenów celu dla zastosowania do wielu celów.',
-        noSelection: 'Wybierz przynajmniej jeden token na planszy przed użyciem --multi-target.',
-        invalidIds: 'Nie znaleziono prawidłowych identyfikatorów tokenów w bieżącym zaznaczeniu.',
+        noTargets: 'Nie podano żetonów celu dla zastosowania do wielu celów.',
+        noSelection: 'Wybierz przynajmniej jeden żeton na planszy przed użyciem --multi-target.',
+        invalidIds: 'Nie znaleziono prawidłowych identyfikatorów żetonów w bieżącym zaznaczeniu.',
         reSelectTokens:
-          'Nie udało się znaleźć żadnego z pierwotnie wybranych tokenów. Wybierz tokeny ponownie i spróbuj jeszcze raz.',
+          'Nie udało się znaleźć żadnego z pierwotnie wybranych żetonów. Wybierz żetony ponownie i spróbuj jeszcze raz.',
         conditionNotFound: 'Nie znaleziono stanu o tym identyfikatorze.',
         gmOnly: 'Polecenia Condition Trackera są dostępne tylko dla MG.',
         commandFailed:
           'Polecenia nie można było bezpiecznie wykonać. Szczegóły znajdziesz w konsoli API.',
-        sourceTokenNotFound: 'Nie znaleziono tokena źródła.',
-        targetTokenNotFound: 'Nie znaleziono tokena celu.',
-        subjectTokenNotFound: 'Nie znaleziono tokena podmiotu.',
+        sourceTokenNotFound: 'Nie znaleziono żetonu źródła.',
+        targetTokenNotFound: 'Nie znaleziono żetonu celu.',
+        subjectTokenNotFound: 'Nie znaleziono żetonu podmiotu.',
         tokenRefNotFound:
-          'Nie znaleziono tokena ({role}) „{value}” według identyfikatora, nazwy tokena ani imienia postaci.',
+          'Nie znaleziono żetonu ({role}) „{value}” według identyfikatora, nazwy żetonu ani imienia postaci.',
         tokenRefAmbiguous:
-          'Token ({role}) „{value}” pasuje do wielu tokenów: {matches}. Użyj identyfikatora tokena lub dokładniejszej nazwy.',
+          'Żeton ({role}) „{value}” pasuje do wielu żetonów: {matches}. Użyj identyfikatora żetonu lub dokładniejszej nazwy.',
         invalidGameSystem:
           'Nieprawidłowy system gry. Użyj --config gameSystem &lt;id&gt;. Obsługiwane systemy:',
         gameSystemSet: 'System gry ustawiony na {system}. Przywrócono domyślne znaczniki systemu.',
@@ -18710,7 +18708,7 @@ const ConditionTrackerMod = (() => {
         markerNameRequired: 'Konfiguracja znacznika wymaga niepustej nazwy znacznika.',
         markerSet: 'Znacznik stanu {condition} ustawiony na {marker}.',
         markerCleared: 'Znacznik stanu {condition} został usunięty.',
-        noMarkersFound: 'W tej kampanii nie są dostępne żadne znaczniki tokenów.',
+        noMarkersFound: 'W tej kampanii nie są dostępne żadne znaczniki żetonów.',
         markerPickerCurrent: 'Obecny: {marker}',
         markerPickerNone: 'Obecny: brak',
         healthBarSet: 'Pasek zdrowia ustawiony na {bar}.',
@@ -18733,29 +18731,29 @@ const ConditionTrackerMod = (() => {
         markIncapacitated: 'Dodaj stan Obezwładniony',
         removeFromTurnOrder: 'Usuń z kolejności tur',
         alreadyIncapacitated: '{name} ma już stan Obezwładniony.',
-        tokenRemovedFromTurn: 'Token {name} został usunięty z kolejności tur.',
-        tokenNotInTurn: 'Nie znaleziono tokena {name} w kolejności tur.',
+        tokenRemovedFromTurn: 'Żeton {name} został usunięty z kolejności tur.',
+        tokenNotInTurn: 'Nie znaleziono żetonu {name} w kolejności tur.',
         moveTokenPrompt:
-          'Przenieść token {name} na warstwę mapy, żeby pozostał widoczny, ale nie przeszkadzał innym tokenom?',
+          'Przenieść żeton {name} na warstwę mapy, żeby pozostał widoczny, ale nie przeszkadzał innym żetonom?',
         moveTokenBtn: 'Przenieś na warstwę mapy: {name}',
-        tokenMoved: 'Token {name} został przeniesiony na warstwę mapy.',
-        tokenNotFound: 'Nie znaleziono tokena.',
+        tokenMoved: 'Żeton {name} został przeniesiony na warstwę mapy.',
+        tokenNotFound: 'Nie znaleziono żetonu.',
         noActiveConditions: '{name} nie ma aktywnych stanów do usunięcia.',
-        deadNoConditions: 'Token {name} został oznaczony jako martwy. Nie było aktywnych stanów.',
+        deadNoConditions: 'Żeton {name} został oznaczony jako martwy. Nie było aktywnych stanów.',
         scriptReady: '{name} działa w wersji {version}.',
         reachedZeroHp: '{name} ma 0 PW',
         manuallyRemoved: 'usunięto ręcznie',
         durationExpired: 'czas trwania minął',
-        markedAsDead: 'token {name} został oznaczony jako martwy',
+        markedAsDead: 'żeton {name} został oznaczony jako martwy',
         conditionReorder:
-          'Kolejność tur się zmieniła i niektóre wiersze stanów mogą być nie na swoim miejscu (liczba: {count}). Kliknij poniżej, aby przywrócić je pod przypisane tokeny.',
-        conditionsReordered: 'Wiersze stanów zostały przesunięte pod przypisane tokeny.',
+          'Kolejność tur się zmieniła i niektóre wiersze stanów mogą być nie na swoim miejscu (liczba: {count}). Kliknij poniżej, aby przywrócić je pod przypisane żetony.',
+        conditionsReordered: 'Wiersze stanów zostały przesunięte pod przypisane żetony.',
         noTokensSelectedReport:
-          'Wybierz co najmniej jeden token na planszy przed użyciem --report-token.',
-        noConditionsAppliedTo: 'Na token {name} nie działają żadne aktywne stany.',
-        noConditionsAppliedBy: 'Token {name} nie wywołuje u innych żadnych aktywnych stanów.',
-        noSavedEffects: 'Token {name} nie ma zapisanych efektów.',
-        noTokenSelectedSaved: 'Wybierz token na planszy przed użyciem --saved.',
+          'Wybierz co najmniej jeden żeton na planszy przed użyciem --report-token.',
+        noConditionsAppliedTo: 'Na żeton {name} nie działają żadne aktywne stany.',
+        noConditionsAppliedBy: 'Żeton {name} nie wywołuje u innych żadnych aktywnych stanów.',
+        noSavedEffects: 'Żeton {name} nie ma zapisanych efektów.',
+        noTokenSelectedSaved: 'Wybierz żeton na planszy przed użyciem --saved.',
         savedEffectAdded: 'Dodano zapisany efekt: {name}.',
         savedEffectUpdated: 'Zapisany efekt został zaktualizowany.',
         savedEffectRemoved: 'Zapisany efekt został usunięty.',
@@ -18766,10 +18764,10 @@ const ConditionTrackerMod = (() => {
         savedPromotedMasked:
           'Efekt dodany do Turn Trackera jako zamaskowany — gracze widzą: {publicLabel}.',
         savedPromotedGm:
-          'Efekt jest tylko dla MG — w Turn Trackerze nie powstanie żaden wiersz. Przypomnienie pojawi się, gdy ten token dotrze na początek kolejności tur.',
+          'Efekt jest tylko dla MG — w Turn Trackerze nie powstanie żaden wiersz. Przypomnienie pojawi się, gdy ten żeton dotrze na początek kolejności tur.',
         savedSnoozed: 'Przypomnienie odłożone: {scope}.',
         savedSnoozeCleared: 'Odłożenie anulowane.',
-        hiddenEffectsReminder: 'Na token {name} działają ukryte efekty.',
+        hiddenEffectsReminder: 'Na żeton {name} działają ukryte efekty.',
         visibilityPublicHint: 'pełna etykieta widoczna dla wszystkich',
         visibilityMaskedHint: 'gracze widzą ogólnikową etykietę',
         visibilityGmHint: 'tylko szept do MG, bez wiersza w Turn Trackerze',
@@ -18786,7 +18784,7 @@ const ConditionTrackerMod = (() => {
         effectUsed: 'wykorzystano',
         unknownPreset: 'Nieznane ustawienie wstępne. Dostępne ustawienia wstępne: {presets}.',
         npcDefeatedAuto:
-          'Token {name} spadł do 0 PW, więc został usunięty z kolejności tur i przeniesiony na warstwę mapy. Zakończone stany: {count}.',
+          'Żeton {name} spadł do 0 PW, więc został usunięty z kolejności tur i przeniesiony na warstwę mapy. Zakończone stany: {count}.',
       },
       removal: {
         conditionField: 'Stan',
@@ -18829,18 +18827,18 @@ const ConditionTrackerMod = (() => {
       classify: {
         title: 'Klasyfikacja postaci',
         showTitle: 'Diagnostyka klasyfikacji',
-        showHeading: 'Szczegóły klasyfikacji tokena',
+        showHeading: 'Szczegóły klasyfikacji żetonu',
         resultHeading: 'Zastosowano nadpisanie',
-        noSelection: 'Wybierz co najmniej jeden token na planszy przed użyciem --classify.',
+        noSelection: 'Wybierz co najmniej jeden żeton na planszy przed użyciem --classify.',
         invalidType: 'Nieprawidłowy typ klasyfikacji: {type}. Użyj pc, npc, ignored lub auto.',
         set: '{name} → {type} (zakres: {scope})',
         cleared:
           '{name}: nadpisanie usunięte (zakres: {scope}) — przywrócono automatyczne wykrywanie.',
         setTokenFallback:
-          '{name} → {type} (nadpisanie na tokenie — brak powiązanej karty postaci).',
+          '{name} → {type} (nadpisanie na żetonie — brak powiązanej karty postaci).',
         clearedTokenFallback:
-          '{name}: nadpisanie na tokenie usunięte — przywrócono automatyczne wykrywanie.',
-        fieldToken: 'Token',
+          '{name}: nadpisanie na żetonie usunięte — przywrócono automatyczne wykrywanie.',
+        fieldToken: 'Żeton',
         fieldType: 'Klasyfikacja',
         fieldSource: 'Źródło',
         fieldReason: 'Powód',
@@ -18852,7 +18850,7 @@ const ConditionTrackerMod = (() => {
           auto: 'Automatyczny',
         },
         scopes: {
-          token: 'token',
+          token: 'żeton',
           character: 'postać',
         },
         sources: {
@@ -18860,14 +18858,14 @@ const ConditionTrackerMod = (() => {
           attribute: 'atrybut karty postaci',
           controlledBy: 'kto kontroluje postać',
           eligibility: 'kwalifikacja do śledzenia',
-          tokenOverride: 'nadpisanie na tokenie',
+          tokenOverride: 'nadpisanie na żetonie',
           characterOverride: 'nadpisanie na postaci',
           fallback: 'domyślnie',
         },
         reasons: {
-          noToken: 'nie znaleziono tokena',
-          tokenOverride: 'ustawione dla tokena {name}',
-          unlinked: 'token nie jest powiązany z postacią',
+          noToken: 'nie znaleziono żetonu',
+          tokenOverride: 'ustawione dla żetonu {name}',
+          unlinked: 'żeton nie jest powiązany z postacią',
           characterOverride: 'atrybut {attr} postaci',
           noCharacter: 'nie znaleziono postaci',
           fallback: 'powiązany z postacią, brak innych wskazówek',
@@ -18881,12 +18879,12 @@ const ConditionTrackerMod = (() => {
       },
       apply: {
         turnAppended: 'Celu nie było w kolejności tur; wiersz stanu dodano na końcu.',
-        turnInserted: 'Wiersz stanu wstawiono pod tokenem celu.',
+        turnInserted: 'Wiersz stanu wstawiono pod żetonem celu.',
         usesField: 'Użycia',
       },
       ready: {
         welcome:
-          'Dziękujemy za zainstalowanie {name} {version}. Otwórz menu lub kreator, aby dodać pierwszy stan. Handout pomocy wyjaśnia wszystko.',
+          'Dziękujemy za zainstalowanie {name} {version}. Otwórz menu lub kreator, aby dodać pierwszy stan. Notatka pomocy wyjaśnia wszystko.',
         hint: 'Komunikat gotowości przy każdym starcie jest wyłączony. Włącz go poleceniem !condition-tracker --config showReadyMessage true.',
       },
       role: {
@@ -18903,10 +18901,10 @@ const ConditionTrackerMod = (() => {
       versionLabel: 'Wersja',
       subtitle: 'Menedżer stanów i efektów dla wielu systemów gry',
       footerNote:
-        'Ten handout jest automatycznie tworzony i aktualizowany przy każdym wczytaniu skryptu.',
+        'Ta notatka jest automatycznie tworzona i aktualizowana przy każdym wczytaniu skryptu.',
       overview: {
         heading: 'Przegląd',
-        body: 'Condition Tracker zarządza stanami i własnymi efektami jako opisanymi wierszami w Turn Trackerze Roll20. Nakładaj stany na tokeny, śledź czas ich trwania według kolejności inicjatywy i automatycznie usuwaj wygasłe efekty na końcu tury. Obsługuje wiele systemów gry — wystarczy raz ustawić system, a właściwa lista stanów zostanie użyta automatycznie. Wszystkie polecenia są dostępne tylko dla MG i można je uruchamiać z czatu lub za pomocą zainstalowanych makr.',
+        body: 'Condition Tracker zarządza stanami i własnymi efektami jako opisanymi wierszami w Turn Trackerze Roll20. Nakładaj stany na żetony, śledź czas ich trwania według kolejności inicjatywy i automatycznie usuwaj wygasłe efekty na końcu tury. Obsługuje wiele systemów gry — wystarczy raz ustawić system, a właściwa lista stanów zostanie użyta automatycznie. Wszystkie polecenia są dostępne tylko dla MG i można je uruchamiać z czatu lub za pomocą zainstalowanych makr.',
       },
       quickStart: {
         heading: 'Szybki start',
@@ -18915,23 +18913,23 @@ const ConditionTrackerMod = (() => {
         rows: [
           [
             '!condition-tracker --prompt',
-            'Kreator krok po kroku — interaktywnie wybierz stan, tokeny i czas trwania. Dostępny również jako makro ConditionTrackerWizard.',
+            'Kreator krok po kroku — interaktywnie wybierz stan, żetony i czas trwania. Dostępny również jako makro ConditionTrackerWizard.',
           ],
           [
             '!condition-tracker --multi-target',
-            'Zastosuj jeden stan do kilku tokenów jednocześnie. Dostępne również jako makro ConditionTrackerMultiTarget.',
+            'Zastosuj jeden stan do kilku żetonów jednocześnie. Dostępne również jako makro ConditionTrackerMultiTarget.',
           ],
           [
             '!condition-tracker --report-token',
-            'Najpierw wybierz jeden lub więcej tokenów, a następnie uruchom to polecenie, aby MG otrzymał szept z listą wszystkich stanów, które działają na każdy wybrany token lub zostały przez niego wywołane. Dostępne również jako makro ConditionTrackerReportToken.',
+            'Najpierw wybierz jeden lub więcej żetonów, a następnie uruchom to polecenie, aby MG otrzymał szept z listą wszystkich stanów, które działają na każdy wybrany żeton lub zostały przez niego wywołane. Dostępne również jako makro ConditionTrackerReportToken.',
           ],
           [
             '!condition-tracker --saved',
-            'Najpierw wybierz token, a następnie uruchom to polecenie, aby wyświetlić jego zapisane długotrwałe efekty (klątwy, choroby, ukryte osłabienia itp.) i nimi zarządzać. Dostępne również jako makro ConditionTrackerSaved.',
+            'Najpierw wybierz żeton, a następnie uruchom to polecenie, aby wyświetlić jego zapisane długotrwałe efekty (klątwy, choroby, ukryte osłabienia itp.) i nimi zarządzać. Dostępne również jako makro ConditionTrackerSaved.',
           ],
           [
             '!condition-tracker --classify show',
-            'Najpierw wybierz co najmniej jeden token, a następnie uruchom to polecenie, aby otrzymać szept diagnostyczny z klasyfikacją postaci każdego tokena, źródłem wykrycia i powodem. Użyj --classify pc|npc|ignored, aby nadpisać klasyfikację, lub --classify auto, aby przywrócić automatyczne wykrywanie. Dostępne również jako makro ConditionTrackerClassify.',
+            'Najpierw wybierz co najmniej jeden żeton, a następnie uruchom to polecenie, aby otrzymać szept diagnostyczny z klasyfikacją postaci każdego żetonu, źródłem wykrycia i powodem. Użyj --classify pc|npc|ignored, aby nadpisać klasyfikację, lub --classify auto, aby przywrócić automatyczne wykrywanie. Dostępne również jako makro ConditionTrackerClassify.',
           ],
           [
             '!condition-tracker --menu',
@@ -18942,7 +18940,7 @@ const ConditionTrackerMod = (() => {
       examples: {
         heading: 'Przykłady makr dla typowych stanów',
         intro:
-          'To podstawowe makra, które możesz wkleić do akcji tokena lub makra czatu i rozbudować według potrzeb. Wielkość liter w nazwach nie ma znaczenia; pierwszeństwo mają dokładne nazwy, potem jednoznaczne dopasowania częściowe.',
+          'To podstawowe makra, które możesz wkleić do akcji żetonu lub makra czatu i rozbudować według potrzeb. Wielkość liter w nazwach nie ma znaczenia; pierwszeństwo mają dokładne nazwy, potem jednoznaczne dopasowania częściowe.',
         colMacro: 'Makro',
         colEvent: 'Typowa sytuacja',
         rows: [
@@ -18952,7 +18950,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '!condition-tracker --prompt --condition Prone',
-            'Powalenie tokena z wybranym już stanem.',
+            'Powalenie żetonu z wybranym już stanem.',
           ],
           [
             '!condition-tracker --prompt --condition Poisoned',
@@ -18968,15 +18966,15 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '!condition-tracker --source "Sir Galahad" --target "Goblin Boss" --condition Grappled --duration 1 round',
-            'Bezpośrednie zastosowanie z użyciem dokładnych nazw tokenów lub imion postaci (wielkość liter nie ma znaczenia).',
+            'Bezpośrednie zastosowanie z użyciem dokładnych nazw żetonów lub imion postaci (wielkość liter nie ma znaczenia).',
           ],
           [
             '!condition-tracker --source gala --target boss --condition Prone --duration 1 round',
-            'Bezpośrednie zastosowanie z użyciem jednoznacznych fragmentów nazw; jeśli pasuje wiele tokenów, Mod poprosi o dokładniejszą nazwę lub identyfikator tokena.',
+            'Bezpośrednie zastosowanie z użyciem jednoznacznych fragmentów nazw; jeśli pasuje wiele żetonów, Mod poprosi o dokładniejszą nazwę lub identyfikator żetonu.',
           ],
           [
             '!condition-tracker --preset help',
-            'Akcja Pomoc: wybierz pomocnika (na przykład chowańca), a następnie atakowaną istotę. Następny atak na nią ma ułatwienie, dopóki nie zostanie ono wykorzystane lub nie rozpocznie się następna tura pomocnika. Dodaj --source z nazwą lub identyfikatorem tokena, aby z góry wybrać pomocnika.',
+            'Akcja Pomoc: wybierz pomocnika (na przykład chowańca), a następnie atakowaną istotę. Następny atak na nią ma ułatwienie, dopóki nie zostanie ono wykorzystane lub nie rozpocznie się następna tura pomocnika. Dodaj --source z nazwą lub identyfikatorem żetonu, aby z góry wybrać pomocnika.',
           ],
           [
             '!condition-tracker --source Wizard --target Ogre --condition Advantage --attacker any --reason Faerie Fire --duration 10 rounds',
@@ -18990,11 +18988,11 @@ const ConditionTrackerMod = (() => {
         colDesc: 'Opis',
         rows: [
           ['--prompt', 'Interaktywny kreator krok po kroku'],
-          ['--multi-target', 'Zastosuj stan do wielu tokenów celu naraz'],
+          ['--multi-target', 'Zastosuj stan do wielu żetonów celu naraz'],
           ['--menu', 'Pokaż główne menu (dodaj remove, aby otworzyć menu usuwania)'],
           [
             '--source X --target Y --condition Z',
-            'Zastosuj stan bezpośrednio bez kreatora (X/Y może być identyfikatorem tokena, nazwą tokena lub imieniem powiązanej postaci; wielkość liter nie ma znaczenia i wystarczy jednoznaczny fragment nazwy)',
+            'Zastosuj stan bezpośrednio bez kreatora (X/Y może być identyfikatorem żetonu, nazwą żetonu lub imieniem powiązanej postaci; wielkość liter nie ma znaczenia i wystarczy jednoznaczny fragment nazwy)',
           ],
           [
             '--duration &lt;wartość&gt;',
@@ -19016,19 +19014,19 @@ const ConditionTrackerMod = (() => {
           ['--cleanup', 'Uporządkuj dane — usuń osierocone stany i wiersze Turn Trackera'],
           [
             '--reorder-conditions',
-            'Ręcznie przenieś wiersze stanów pod przypisane im tokeny w Turn Trackerze',
+            'Ręcznie przenieś wiersze stanów pod przypisane im żetony w Turn Trackerze',
           ],
           ['--reinstall-macro', 'Utwórz ponownie lub zaktualizuj makra MG'],
-          ['--reinstall-handout', 'Utwórz ponownie lub zaktualizuj handout pomocy w swoim języku'],
+          ['--reinstall-handout', 'Utwórz ponownie lub zaktualizuj notatkę pomocy w swoim języku'],
           [
             '--report-token',
-            'Szepnij MG raport o stanach każdego wybranego tokena (działających na niego i wywołanych przez niego)',
+            'Szepnij MG raport o stanach każdego wybranego żetonu (działających na niego i wywołanych przez niego)',
           ],
           [
             '--saved',
-            'Wyświetl zapisane długotrwałe efekty wybranego tokena (najpierw wybierz token)',
+            'Wyświetl zapisane długotrwałe efekty wybranego żetonu (najpierw wybierz żeton)',
           ],
-          ['--saved add', 'Dodaj zapisany efekt (klątwę, chorobę itp.) do wybranego tokena'],
+          ['--saved add', 'Dodaj zapisany efekt (klątwę, chorobę itp.) do wybranego żetonu'],
           ['--saved edit &lt;id&gt;', 'Edytuj istniejący zapisany efekt według identyfikatora'],
           ['--saved remove &lt;id&gt;', 'Usuń zapisany efekt według identyfikatora'],
           [
@@ -19046,15 +19044,15 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '--classify pc|npc|ignored',
-            'Nadpisz typ postaci wybranych tokenów — najpierw wybierz token(y). Domyślny zakres to postać (zapisuje atrybut ct_mod_actor_type); dodaj --scope token, aby zapisać go zamiast tego w stanie skryptu',
+            'Nadpisz typ postaci wybranych żetonów — najpierw wybierz token(y). Domyślny zakres to postać (zapisuje atrybut ct_mod_actor_type); dodaj --scope token, aby zapisać go zamiast tego w stanie skryptu',
           ],
           [
             '--classify auto',
-            'Usuń nadpisanie typu postaci i przywróć automatyczne wykrywanie dla wybranych tokenów',
+            'Usuń nadpisanie typu postaci i przywróć automatyczne wykrywanie dla wybranych żetonów',
           ],
           [
             '--classify show',
-            'Szepnij diagnostykę klasyfikacji każdego wybranego tokena — wykryty typ, źródło wykrycia i powód',
+            'Szepnij diagnostykę klasyfikacji każdego wybranego żetonu — wykryty typ, źródło wykrycia i powód',
           ],
           ['--help', 'Pokaż na czacie krótką kartę pomocy'],
           [
@@ -19108,26 +19106,26 @@ const ConditionTrackerMod = (() => {
       durationOptions: {
         heading: 'Opcje czasu trwania',
         intro:
-          'Liczby rund są widoczne w kolumnie pr Turn Trackera i zmniejszają się, gdy kończy się tura tokena, z którym powiązano efekt. Czasy trwania powiązane z turą oznaczone są ⏳, a efekty jednorazowe 1×.',
+          'Liczby rund są widoczne w kolumnie pr Turn Trackera i zmniejszają się, gdy kończy się tura żetonu, z którym powiązano efekt. Czasy trwania powiązane z turą oznaczone są ⏳, a efekty jednorazowe 1×.',
         colOption: 'Opcja',
         colBehaviour: 'Zachowanie',
         rows: [
           ['Do usunięcia', 'Stałe — trzeba usunąć ręcznie przez menu lub --remove'],
           [
             'Koniec następnej tury celu',
-            'Wygasa, gdy w inicjatywie kończy się następna tura tokena celu',
+            'Wygasa, gdy w inicjatywie kończy się następna tura żetonu celu',
           ],
           [
             'Koniec następnej tury źródła',
-            'Wygasa, gdy w inicjatywie kończy się następna tura tokena źródła',
+            'Wygasa, gdy w inicjatywie kończy się następna tura żetonu źródła',
           ],
           [
             '1 / 2 / 3 / 10 rund',
-            'Stałe odliczanie; zmniejsza się o jeden na końcu każdej tury tokena, z którym powiązano efekt',
+            'Stałe odliczanie; zmniejsza się o jeden na końcu każdej tury żetonu, z którym powiązano efekt',
           ],
           [
             'Początek następnej tury źródła',
-            'Wygasa wraz z rozpoczęciem następnej tury tokena źródła (Pomoc, Unik i podobne efekty)',
+            'Wygasa wraz z rozpoczęciem następnej tury żetonu źródła (Pomoc, Unik i podobne efekty)',
           ],
         ],
       },
@@ -19145,16 +19143,16 @@ const ConditionTrackerMod = (() => {
             ['masked', 'Gracze widzą ogólnikową etykietę publiczną; pełne szczegóły zna tylko MG.'],
             [
               'gm',
-              'Brak wiersza w Turn Trackerze. Pełne szczegóły są przechowywane w stanie skryptu i szeptane do MG, gdy dotknięty efektem token dotrze na początek inicjatywy.',
+              'Brak wiersza w Turn Trackerze. Pełne szczegóły są przechowywane w stanie skryptu i szeptane do MG, gdy dotknięty efektem żeton dotrze na początek inicjatywy.',
             ],
           ],
         },
         commands: {
           heading: 'Polecenia zapisanych efektów',
           intro:
-            'Wszystkie polecenia --saved są dostępne tylko dla MG. Wybierz token przed uruchomieniem --saved lub --saved add.',
+            'Wszystkie polecenia --saved są dostępne tylko dla MG. Wybierz żeton przed uruchomieniem --saved lub --saved add.',
           rows: [
-            ['!condition-tracker --saved', 'Wyświetl zapisane efekty wybranego tokena.'],
+            ['!condition-tracker --saved', 'Wyświetl zapisane efekty wybranego żetonu.'],
             ['!condition-tracker --saved add', 'Uruchom kreator dodawania zapisanego efektu.'],
             [
               '!condition-tracker --saved edit &lt;id&gt;',
@@ -19177,13 +19175,13 @@ const ConditionTrackerMod = (() => {
         },
         reminders: {
           heading: 'Przypomnienia dla MG',
-          body: 'Gdy token z zapisanymi efektami gm lub masked dotrze na początek Turn Trackera, MG otrzymuje szept z listą ukrytych efektów i przyciskami akcji. Powtórne przypomnienia w tej samej turze są pomijane. Przyciskami Odłóż możesz wyciszyć przypomnienia na turę, na określoną liczbę rund lub do końca bieżącej walki.',
+          body: 'Gdy żeton z zapisanymi efektami gm lub masked dotrze na początek Turn Trackera, MG otrzymuje szept z listą ukrytych efektów i przyciskami akcji. Powtórne przypomnienia w tej samej turze są pomijane. Przyciskami Odłóż możesz wyciszyć przypomnienia na turę, na określoną liczbę rund lub do końca bieżącej walki.',
         },
       },
       actorClassification: {
         heading: 'Klasyfikacja postaci',
         intro:
-          'Condition Tracker automatycznie określa, czy każdy token to BG, BN czy ignorowany obiekt (pinezki na mapie, scenografia, szablony zaklęć). Niepowiązane tokeny są domyślnie ignorowane. Użyj --classify, aby nadpisać automatyczne wykrywanie dla dowolnego tokena.',
+          'Condition Tracker automatycznie określa, czy każdy żeton to BG, BN czy ignorowany obiekt (pinezki na mapie, scenografia, szablony zaklęć). Niepowiązane żetony są domyślnie ignorowane. Użyj --classify, aby nadpisać automatyczne wykrywanie dla dowolnego żetonu.',
         detectionOrder: {
           heading: 'Kolejność wykrywania',
           colStep: 'Krok',
@@ -19192,7 +19190,7 @@ const ConditionTrackerMod = (() => {
           rows: [
             [
               '1',
-              'Nadpisanie zapisane dla tokena (--classify --scope token)',
+              'Nadpisanie zapisane dla żetonu (--classify --scope token)',
               'pc / npc / ignored',
             ],
             [
@@ -19200,7 +19198,7 @@ const ConditionTrackerMod = (() => {
               'Atrybut ct_mod_actor_type postaci (--classify --scope character)',
               'pc / npc / ignored',
             ],
-            ['3', 'Niepowiązany token — brak karty postaci', 'ignored'],
+            ['3', 'Niepowiązany żeton — brak karty postaci', 'ignored'],
             ['4', 'Adapter karty postaci systemu gry (atrybut npc / is_npc)', 'pc / npc'],
             [
               '5',
@@ -19219,7 +19217,7 @@ const ConditionTrackerMod = (() => {
             ['npc', 'Bohater niezależny — zawsze traktowany jako BN'],
             [
               'ignored',
-              'Nigdy nie wyświetlany ani nie śledzony — wykluczony z listy wyboru tokenów w kreatorze',
+              'Nigdy nie wyświetlany ani nie śledzony — wykluczony z listy wyboru żetonów w kreatorze',
             ],
             [
               'unknown',
@@ -19229,16 +19227,16 @@ const ConditionTrackerMod = (() => {
         },
         commands: {
           heading: 'Polecenia klasyfikacji',
-          intro: 'Wybierz jeden lub więcej tokenów przed uruchomieniem poleceń --classify.',
+          intro: 'Wybierz jeden lub więcej żetonów przed uruchomieniem poleceń --classify.',
           rows: [
             [
               '!condition-tracker --classify pc',
-              'Oznacz wybrane tokeny jako BG (domyślny zakres: postać).',
+              'Oznacz wybrane żetony jako BG (domyślny zakres: postać).',
             ],
-            ['!condition-tracker --classify npc', 'Oznacz wybrane tokeny jako BN.'],
+            ['!condition-tracker --classify npc', 'Oznacz wybrane żetony jako BN.'],
             [
               '!condition-tracker --classify ignored',
-              'Wyklucz wybrane tokeny z wszelkiego śledzenia.',
+              'Wyklucz wybrane żetony z wszelkiego śledzenia.',
             ],
             [
               '!condition-tracker --classify auto',
@@ -19246,15 +19244,15 @@ const ConditionTrackerMod = (() => {
             ],
             [
               '!condition-tracker --classify show',
-              'Pokaż diagnostykę klasyfikacji (typ, źródło, powód) dla każdego wybranego tokena.',
+              'Pokaż diagnostykę klasyfikacji (typ, źródło, powód) dla każdego wybranego żetonu.',
             ],
             [
               '!condition-tracker --classify pc --scope token',
-              'Nadpisanie na poziomie tokena zapisane w stanie skryptu — przydatne dla niepowiązanych tokenów.',
+              'Nadpisanie na poziomie żetonu zapisane w stanie skryptu — przydatne dla niepowiązanych żetonów.',
             ],
             [
               '!condition-tracker --classify pc --scope character',
-              'Nadpisanie na poziomie postaci zapisane w atrybucie ct_mod_actor_type — dotyczy wszystkich tokenów korzystających z tej samej karty postaci.',
+              'Nadpisanie na poziomie postaci zapisane w atrybucie ct_mod_actor_type — dotyczy wszystkich żetonów korzystających z tej samej karty postaci.',
             ],
           ],
         },
@@ -19275,7 +19273,7 @@ const ConditionTrackerMod = (() => {
           [
             'useMarkers',
             'true / false',
-            'Umieszczaj na tokenach znaczniki statusu Roll20 przy dodawaniu stanu',
+            'Umieszczaj na żetonuch znaczniki statusu Roll20 przy dodawaniu stanu',
           ],
           [
             'useIcons',
@@ -19285,7 +19283,7 @@ const ConditionTrackerMod = (() => {
           [
             'subjectPromptBypass',
             'true / false',
-            'Pomiń opcjonalny krok wyboru tokena podmiotu dla efektów Zaklęcie / Zdolność / Ułatwienie / Utrudnienie / Inne',
+            'Pomiń opcjonalny krok wyboru żetonu podmiotu dla efektów Zaklęcie / Zdolność / Ułatwienie / Utrudnienie / Inne',
           ],
           [
             'suppressPublicChat',
@@ -19295,7 +19293,7 @@ const ConditionTrackerMod = (() => {
           [
             'enablePostApplyMacroButtons',
             'true / false',
-            'Pokazuj przyciski Utwórz makro w szepcie z potwierdzeniem zastosowania. Po włączeniu po każdym udanym zastosowaniu pojawiają się dwa przyciski: jeden tworzy makro powtarzające te same cele, a drugi makro stosujące stan do aktualnie wybranego tokena.',
+            'Pokazuj przyciski Utwórz makro w szepcie z potwierdzeniem zastosowania. Po włączeniu po każdym udanym zastosowaniu pojawiają się dwa przyciski: jeden tworzy makro powtarzające te same cele, a drugi makro stosujące stan do aktualnie wybranego żetonu.',
           ],
           [
             'moveDefeatedNpcsToMap',
@@ -19305,12 +19303,12 @@ const ConditionTrackerMod = (() => {
           [
             'healthBar',
             'bar1_value / bar2_value / bar3_value',
-            'Obserwowany pasek tokena; gdy spadnie do 0, MG jest proszony o wyczyszczenie stanów',
+            'Obserwowany pasek żetonu; gdy spadnie do 0, MG jest proszony o wyczyszczenie stanów',
           ],
           [
             'language',
             'en-US / fr / de / es / pt-BR / ko',
-            'Język wiadomości na czacie i handoutu pomocy',
+            'Język wiadomości na czacie i notatki pomocy',
           ],
           [
             'showReadyMessage',
@@ -19325,12 +19323,12 @@ const ConditionTrackerMod = (() => {
           [
             'marker-pick',
             '&lt;Condition&gt;',
-            'Otwórz wizualny wybór znacznika dla danego stanu. Wyświetla wszystkie znaczniki tokenów w kampanii jako przyciski z ikonami — kliknij przycisk, aby przypisać ten znacznik do stanu.',
+            'Otwórz wizualny wybór znacznika dla danego stanu. Wyświetla wszystkie znaczniki żetonów w kampanii jako przyciski z ikonami — kliknij przycisk, aby przypisać ten znacznik do stanu.',
           ],
           [
             'marker-clear',
             '&lt;Condition&gt;',
-            'Usuwa znacznik przypisany do danego stanu, dzięki czemu stan nie umieszcza znacznika na tokenie. Aby ustawić go ponownie, użyj marker lub marker-pick.',
+            'Usuwa znacznik przypisany do danego stanu, dzięki czemu stan nie umieszcza znacznika na żetonie. Aby ustawić go ponownie, użyj marker lub marker-pick.',
           ],
         ],
       },
@@ -19362,13 +19360,13 @@ const ConditionTrackerMod = (() => {
             'remove(which)',
             'Usuwa stany bez wiadomości na czacie. which: ID stanu lub dowolne z reference, targetId, condition i origin. Zwraca {ok, removed}.',
           ],
-          ['getConditions(tokenId)', 'Wyświetla stany na tokenie lub wszystkie stany.'],
+          ['getConditions(tokenId)', 'Wyświetla stany na żetonie lub wszystkie stany.'],
         ],
       },
       availableLocales: {
         heading: 'Dostępne tłumaczenia',
         intro:
-          'Opcją konfiguracji language ustawisz język wiadomości na czacie i handoutu pomocy na dowolny obsługiwany język. Akceptowane są też krótkie aliasy en, zh i pt.',
+          'Opcją konfiguracji language ustawisz język wiadomości na czacie i notatki pomocy na dowolny obsługiwany język. Akceptowane są też krótkie aliasy en, zh i pt.',
         colLocale: 'Kod języka',
         colLanguage: 'Język',
         colFile: 'Plik tłumaczenia',
@@ -19717,7 +19715,7 @@ const ConditionTrackerMod = (() => {
         showConfig: 'Mostrar configuração',
         runCleanup: 'Executar limpeza',
         reinstallMacros: 'Reinstalar macros',
-        reinstallHandout: 'Reinstalar documento',
+        reinstallHandout: 'Reinstalar folheto',
         showHelp: 'Mostrar ajuda',
         reorderConditions: 'Reordenar linhas de condição',
         reportToken: 'Relatório de condições do token',
@@ -19750,7 +19748,7 @@ const ConditionTrackerMod = (() => {
         removed: 'Condição removida',
         cleanup: 'Limpeza concluída',
         macroReinstalled: 'Macro reinstalada',
-        handoutReinstalled: 'Documento reinstalado',
+        handoutReinstalled: 'Folheto reinstalado',
         warning: 'Aviso',
         error: 'Erro',
         turnOrder: 'Ordem de iniciativa',
@@ -19801,7 +19799,7 @@ const ConditionTrackerMod = (() => {
           'Opção de configuração desconhecida. Utilize --config para ver as definições suportadas.',
         macroReinstalled:
           'As macros {wizard}, {multiTarget}, {reportToken}, {saved} e {classify} foram reinstaladas para todos os Mestres atuais.',
-        handoutReinstalled: 'O documento de ajuda {handout} foi reinstalado.',
+        handoutReinstalled: 'O folheto de ajuda {handout} foi reinstalado.',
         duplicate:
           'Esta combinação exata de origem, sujeito, alvo, condição e texto personalizado já está ativa.',
         noTargets: 'Não foram especificados tokens alvo para a aplicação multi-alvo.',
@@ -20018,7 +20016,7 @@ const ConditionTrackerMod = (() => {
       },
       ready: {
         welcome:
-          'Obrigado por instalar {name} {version}. Abra o menu, ou o assistente para adicionar a sua primeira condição. O documento de ajuda explica tudo.',
+          'Obrigado por instalar {name} {version}. Abra o menu, ou o assistente para adicionar a sua primeira condição. O folheto de ajuda explica tudo.',
         hint: 'A mensagem de «pronto» em cada arranque está desativada. Ative-a com !condition-tracker --config showReadyMessage true.',
       },
       role: {
@@ -20035,7 +20033,7 @@ const ConditionTrackerMod = (() => {
       versionLabel: 'Versão',
       subtitle: 'Gestor de efeitos de estado multissistema',
       footerNote:
-        'Este documento é criado e atualizado automaticamente sempre que o script é carregado.',
+        'Este folheto é criado e atualizado automaticamente sempre que o script é carregado.',
       overview: {
         heading: 'Visão geral',
         body: 'O Condition Tracker gere condições de estado e efeitos personalizados como linhas etiquetadas no Turn Tracker do Roll20. Aplique condições a tokens, acompanhe as durações por ordem de iniciativa e remova automaticamente os efeitos expirados quando um turno termina. Suporta vários sistemas de jogo — defina o sistema uma única vez e o Mod usará automaticamente a lista de condições correta. Todos os comandos são exclusivos do Mestre e podem ser ativados a partir do chat ou através das macros instaladas.',
@@ -20148,7 +20146,7 @@ const ConditionTrackerMod = (() => {
             'Reposicionar manualmente as linhas de condição a seguir aos tokens atribuídos no Turn Tracker',
           ],
           ['--reinstall-macro', 'Recriar ou atualizar as macros do Mestre'],
-          ['--reinstall-handout', 'Recriar ou atualizar o documento de ajuda no seu idioma'],
+          ['--reinstall-handout', 'Recriar ou atualizar o folheto de ajuda no seu idioma'],
           [
             '--report-token',
             'Sussurrar ao Mestre um relatório das condições que cada token selecionado sofre e causa',
@@ -20457,7 +20455,7 @@ const ConditionTrackerMod = (() => {
           [
             'language',
             'en-US / fr / de / es / pt-BR / ko',
-            'Idioma das mensagens do chat e do documento de ajuda',
+            'Idioma das mensagens do chat e do folheto de ajuda',
           ],
           [
             'showReadyMessage',
@@ -20515,7 +20513,7 @@ const ConditionTrackerMod = (() => {
       availableLocales: {
         heading: 'Traduções disponíveis',
         intro:
-          'Utilize a opção de configuração language para definir as mensagens do chat e o documento de ajuda para qualquer idioma suportado. Os aliases curtos também são aceites para en, zh e pt.',
+          'Utilize a opção de configuração language para definir as mensagens do chat e o folheto de ajuda para qualquer idioma suportado. Os aliases curtos também são aceites para en, zh e pt.',
         colLocale: 'Código do idioma',
         colLanguage: 'Idioma',
         colFile: 'Ficheiro de tradução',
@@ -20864,7 +20862,7 @@ const ConditionTrackerMod = (() => {
         showConfig: 'Mostrar configuração',
         runCleanup: 'Executar limpeza',
         reinstallMacros: 'Reinstalar macros',
-        reinstallHandout: 'Reinstalar livreto',
+        reinstallHandout: 'Reinstalar folheto',
         showHelp: 'Mostrar ajuda',
         reorderConditions: 'Reordenar linhas de condição',
         reportToken: 'Relatório de condições do token',
@@ -20897,7 +20895,7 @@ const ConditionTrackerMod = (() => {
         removed: 'Condição removida',
         cleanup: 'Limpeza concluída',
         macroReinstalled: 'Macro reinstalada',
-        handoutReinstalled: 'Livreto reinstalado',
+        handoutReinstalled: 'Folheto reinstalado',
         warning: 'Aviso',
         error: 'Erro',
         turnOrder: 'Ordem de iniciativa',
@@ -20948,7 +20946,7 @@ const ConditionTrackerMod = (() => {
           'Opção de configuração desconhecida. Use --config para ver as configurações disponíveis.',
         macroReinstalled:
           'As macros {wizard}, {multiTarget}, {reportToken}, {saved} e {classify} foram reinstaladas para todos os Mestres atuais.',
-        handoutReinstalled: 'O livreto de ajuda {handout} foi reinstalado.',
+        handoutReinstalled: 'O folheto de ajuda {handout} foi reinstalado.',
         duplicate:
           'Essa combinação exata de origem, sujeito, alvo, condição e texto personalizado já está ativa.',
         noTargets: 'Nenhum token alvo especificado para aplicação múltipla.',
@@ -21162,7 +21160,7 @@ const ConditionTrackerMod = (() => {
       },
       ready: {
         welcome:
-          'Obrigado por instalar {name} {version}. Abra o menu, ou o assistente para adicionar sua primeira condição. O livreto de ajuda explica tudo.',
+          'Obrigado por instalar {name} {version}. Abra o menu, ou o assistente para adicionar sua primeira condição. O folheto de ajuda explica tudo.',
         hint: 'A mensagem de “pronto” a cada inicialização está desativada. Ative-a com !condition-tracker --config showReadyMessage true.',
       },
       role: {
@@ -21179,7 +21177,7 @@ const ConditionTrackerMod = (() => {
       versionLabel: 'Versão',
       subtitle: 'Gerenciador de efeitos de status multissistema',
       footerNote:
-        'Este livreto é criado e atualizado automaticamente cada vez que o script é carregado.',
+        'Este folheto é criado e atualizado automaticamente cada vez que o script é carregado.',
       overview: {
         heading: 'Visão geral',
         body: 'O Condition Tracker gerencia condições de status e efeitos personalizados como linhas rotuladas no Turn Tracker do Roll20. Aplique condições a tokens, acompanhe durações pela ordem de iniciativa e remova automaticamente os efeitos expirados ao final de um turno. Compatível com vários sistemas de jogo — defina o sistema uma única vez e o Mod usará automaticamente a lista de condições correta. Todos os comandos são exclusivos do Mestre e podem ser usados pelo chat ou pelas macros instaladas.',
@@ -21289,7 +21287,7 @@ const ConditionTrackerMod = (() => {
             'Reposicionar manualmente as linhas de condição após os tokens atribuídos no Turn Tracker',
           ],
           ['--reinstall-macro', 'Recriar ou atualizar as macros do Mestre'],
-          ['--reinstall-handout', 'Recriar ou atualizar o livreto de ajuda no seu idioma'],
+          ['--reinstall-handout', 'Recriar ou atualizar o folheto de ajuda no seu idioma'],
           [
             '--report-token',
             'Sussurrar ao Mestre um relatório das condições que cada token selecionado sofre e causa',
@@ -21583,7 +21581,7 @@ const ConditionTrackerMod = (() => {
           [
             'language',
             'en-US / fr / de / es / pt-BR / ko',
-            'Idioma das mensagens de chat e do livreto de ajuda',
+            'Idioma das mensagens de chat e do folheto de ajuda',
           ],
           [
             'showReadyMessage',
@@ -21641,7 +21639,7 @@ const ConditionTrackerMod = (() => {
       availableLocales: {
         heading: 'Traduções disponíveis',
         intro:
-          'Use a opção de configuração language para definir as mensagens de chat e o livreto de ajuda em qualquer idioma suportado. Aliases curtos também são aceitos para en, zh e pt.',
+          'Use a opção de configuração language para definir as mensagens de chat e o folheto de ajuda em qualquer idioma suportado. Aliases curtos também são aceitos para en, zh e pt.',
         colLocale: 'Código do idioma',
         colLanguage: 'Idioma',
         colFile: 'Arquivo de tradução',
@@ -21993,7 +21991,7 @@ const ConditionTrackerMod = (() => {
         showConfig: 'Показать конфигурацию',
         runCleanup: 'Запустить очистку',
         reinstallMacros: 'Переустановить макросы',
-        reinstallHandout: 'Переустановить хэндаут',
+        reinstallHandout: 'Переустановить раздаточный материал',
         showHelp: 'Показать справку',
         reorderConditions: 'Упорядочить строки состояний',
         reportToken: 'Отчёт о состояниях токена',
@@ -22026,7 +22024,7 @@ const ConditionTrackerMod = (() => {
         removed: 'Состояние удалено',
         cleanup: 'Очистка завершена',
         macroReinstalled: 'Макросы переустановлены',
-        handoutReinstalled: 'Хэндаут переустановлен',
+        handoutReinstalled: 'Раздаточный материал переустановлен',
         warning: 'Предупреждение',
         error: 'Ошибка',
         turnOrder: 'Порядок ходов',
@@ -22076,8 +22074,8 @@ const ConditionTrackerMod = (() => {
         unknownConfig:
           'Неизвестный параметр конфигурации. Используйте --config для просмотра поддерживаемых настроек.',
         macroReinstalled:
-          'Макросы {wizard}, {multiTarget}, {reportToken}, {saved} и {classify} переустановлены для всех текущих ГМ.',
-        handoutReinstalled: 'Справочный хэндаут {handout} был переустановлен.',
+          'Макросы {wizard}, {multiTarget}, {reportToken}, {saved} и {classify} переустановлены для всех текущих мастеров.',
+        handoutReinstalled: 'Раздаточный материал со справкой {handout} был переустановлен.',
         duplicate:
           'Точно такое же сочетание источника, субъекта, цели, состояния и произвольного текста уже активно.',
         noTargets: 'Не указаны токены целей для применения к нескольким целям.',
@@ -22086,7 +22084,7 @@ const ConditionTrackerMod = (() => {
         reSelectTokens:
           'Ни один из первоначально выбранных токенов не найден. Выберите токены заново и повторите попытку.',
         conditionNotFound: 'Идентификатор состояния не найден.',
-        gmOnly: 'Команды Condition Tracker доступны только для ГМ.',
+        gmOnly: 'Команды Condition Tracker доступны только для мастера.',
         commandFailed: 'Команду не удалось безопасно выполнить. Подробности см. в консоли API.',
         sourceTokenNotFound: 'Токен источника не найден.',
         targetTokenNotFound: 'Токен цели не найден.',
@@ -22166,13 +22164,13 @@ const ConditionTrackerMod = (() => {
         savedPromotedMasked:
           'Эффект добавлен в Turn Tracker как замаскированный — игроки видят: {publicLabel}.',
         savedPromotedGm:
-          'Эффект виден только ГМ — строка в Turn Tracker не создаётся. Система напоминаний покажет его, когда этот токен окажется первым в порядке ходов.',
+          'Эффект виден только мастеру — строка в Turn Tracker не создаётся. Система напоминаний покажет его, когда этот токен окажется первым в порядке ходов.',
         savedSnoozed: 'Напоминание отложено: {scope}.',
         savedSnoozeCleared: 'Откладывание отменено.',
         hiddenEffectsReminder: 'На токене {name} действуют скрытые эффекты.',
         visibilityPublicHint: 'полная метка видна всем',
         visibilityMaskedHint: 'игроки видят расплывчатую метку',
-        visibilityGmHint: 'только шёпот ГМ, без строки в Turn Tracker',
+        visibilityGmHint: 'только шёпот мастеру, без строки в Turn Tracker',
         macroNamePrompt: 'Имя макроса',
         macroCreated: 'Макрос создан: {macroName}',
         macroCreateFailed: 'Не удалось создать макрос: {reason}',
@@ -22204,7 +22202,7 @@ const ConditionTrackerMod = (() => {
         visibility: {
           public: 'Публичный',
           masked: 'Замаскированный',
-          gm: 'Только для ГМ',
+          gm: 'Только для мастера',
         },
         snooze: {
           thisTurn: 'Этот ход',
@@ -22214,14 +22212,14 @@ const ConditionTrackerMod = (() => {
           rounds: 'Раундов: {n}',
         },
         field: {
-          gmLabel: 'Метка для ГМ',
+          gmLabel: 'Метка для мастера',
           publicLabel: 'Публичная метка',
           visibility: 'Видимость',
           source: 'Источник',
           condition: 'Состояние',
         },
         prompt: {
-          enterGmLabel: 'Полное описание эффекта (только для ГМ)',
+          enterGmLabel: 'Полное описание эффекта (только для мастера)',
           enterPublicLabel: 'Расплывчатая метка для игроков',
         },
         snoozed: 'отложено',
@@ -22286,7 +22284,7 @@ const ConditionTrackerMod = (() => {
       },
       ready: {
         welcome:
-          'Спасибо за установку {name} {version}. Откройте меню или мастер, чтобы добавить первое состояние. Справочный хэндаут всё объясняет.',
+          'Спасибо за установку {name} {version}. Откройте меню или мастер, чтобы добавить первое состояние. Раздаточный материал со справкой всё объясняет.',
         hint: 'Сообщение о готовности при каждом запуске отключено. Включите его командой !condition-tracker --config showReadyMessage true.',
       },
       role: {
@@ -22302,10 +22300,11 @@ const ConditionTrackerMod = (() => {
     handout: {
       versionLabel: 'Версия',
       subtitle: 'Менеджер состояний для разных игровых систем',
-      footerNote: 'Этот хэндаут автоматически создаётся и обновляется при каждой загрузке скрипта.',
+      footerNote:
+        'Этот раздаточный материал автоматически создаётся и обновляется при каждой загрузке скрипта.',
       overview: {
         heading: 'Обзор',
-        body: 'Condition Tracker ведёт состояния и свои эффекты в виде подписанных строк в Turn Tracker Roll20. Накладывайте состояния на токены, отслеживайте их длительность по порядку инициативы, а истёкшие эффекты будут сниматься автоматически в конце хода. Поддерживается множество игровых систем: достаточно один раз выбрать систему, и нужный список состояний подставится сам. Все команды доступны только ГМ; их можно вызывать из чата или через установленные макросы.',
+        body: 'Condition Tracker ведёт состояния и свои эффекты в виде подписанных строк в Turn Tracker Roll20. Накладывайте состояния на токены, отслеживайте их длительность по порядку инициативы, а истёкшие эффекты будут сниматься автоматически в конце хода. Поддерживается множество игровых систем: достаточно один раз выбрать систему, и нужный список состояний подставится сам. Все команды доступны только мастеру; их можно вызывать из чата или через установленные макросы.',
       },
       quickStart: {
         heading: 'Быстрый старт',
@@ -22322,7 +22321,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '!condition-tracker --report-token',
-            'Выберите один или несколько токенов и запустите эту команду: ГМ получит шёпотом список всех состояний, наложенных на каждый выбранный токен и наложенных им самим. Есть и макрос ConditionTrackerReportToken.',
+            'Выберите один или несколько токенов и запустите эту команду: мастер получит шёпотом список всех состояний, наложенных на каждый выбранный токен и наложенных им самим. Есть и макрос ConditionTrackerReportToken.',
           ],
           [
             '!condition-tracker --saved',
@@ -22330,7 +22329,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '!condition-tracker --classify show',
-            'Выберите один или несколько токенов и запустите эту команду: ГМ получит шёпотом диагностику — тип каждого токена, источник определения и причину. Чтобы задать тип вручную, используйте --classify pc|npc|ignored, а чтобы вернуть автоматическое определение — --classify auto. Есть и макрос ConditionTrackerClassify.',
+            'Выберите один или несколько токенов и запустите эту команду: мастер получит шёпотом диагностику — тип каждого токена, источник определения и причину. Чтобы задать тип вручную, используйте --classify pc|npc|ignored, а чтобы вернуть автоматическое определение — --classify auto. Есть и макрос ConditionTrackerClassify.',
           ],
           [
             '!condition-tracker --menu',
@@ -22420,11 +22419,14 @@ const ConditionTrackerMod = (() => {
             '--reorder-conditions',
             'Вручную вернуть строки состояний под соответствующие токены в Turn Tracker',
           ],
-          ['--reinstall-macro', 'Пересоздать или обновить макросы ГМ'],
-          ['--reinstall-handout', 'Пересоздать или обновить локализованный справочный хэндаут'],
+          ['--reinstall-macro', 'Пересоздать или обновить макросы мастера'],
+          [
+            '--reinstall-handout',
+            'Пересоздать или обновить локализованный раздаточный материал со справкой',
+          ],
           [
             '--report-token',
-            'Отправить ГМ шёпотом отчёт о состояниях каждого выбранного токена (наложенных на него и им)',
+            'Отправить мастеру шёпотом отчёт о состояниях каждого выбранного токена (наложенных на него и им)',
           ],
           [
             '--saved',
@@ -22438,7 +22440,7 @@ const ConditionTrackerMod = (() => {
           ['--saved remove &lt;id&gt;', 'Удалить сохранённый эффект по id'],
           [
             '--saved promote &lt;id&gt; --visibility public|masked|gm',
-            'Скопировать сохранённый эффект в Turn Tracker (public/masked) или пометить его как активный только для ГМ',
+            'Скопировать сохранённый эффект в Turn Tracker (public/masked) или пометить его как активный только для мастера',
           ],
           [
             '--saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
@@ -22475,7 +22477,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '--once true|false',
-            'Только Преимущество / Помеха: расходуется следующей атакой; ГМ получает кнопку «Отметить: использовано»',
+            'Только Преимущество / Помеха: расходуется следующей атакой; мастер получает кнопку «Отметить: использовано»',
           ],
           [
             '--reason &lt;текст&gt;',
@@ -22552,18 +22554,18 @@ const ConditionTrackerMod = (() => {
             ['public', 'Полная метка эффекта видна в Turn Tracker и в общем чате.'],
             [
               'masked',
-              'Игроки видят расплывчатую публичную метку; все подробности доступны только ГМ.',
+              'Игроки видят расплывчатую публичную метку; все подробности доступны только мастеру.',
             ],
             [
               'gm',
-              'Без строки в Turn Tracker. Полные сведения хранятся в данных скрипта и шёпотом передаются ГМ, когда затронутый токен становится первым в инициативе.',
+              'Без строки в Turn Tracker. Полные сведения хранятся в данных скрипта и шёпотом передаются мастеру, когда затронутый токен становится первым в инициативе.',
             ],
           ],
         },
         commands: {
           heading: 'Команды сохранённых эффектов',
           intro:
-            'Все команды --saved доступны только ГМ. Выберите токен перед запуском --saved или --saved add.',
+            'Все команды --saved доступны только мастеру. Выберите токен перед запуском --saved или --saved add.',
           rows: [
             ['!condition-tracker --saved', 'Просмотр сохранённых эффектов для выбранного токена.'],
             ['!condition-tracker --saved add', 'Запустить мастер добавления сохранённого эффекта.'],
@@ -22577,11 +22579,11 @@ const ConditionTrackerMod = (() => {
             ],
             [
               '!condition-tracker --saved promote &lt;id&gt; --visibility public|masked|gm',
-              'Скопировать сохранённый эффект в Turn Tracker (public или masked) или подтвердить, что его отслеживает только ГМ.',
+              'Скопировать сохранённый эффект в Turn Tracker (public или masked) или подтвердить, что его отслеживает только мастер.',
             ],
             [
               '!condition-tracker --saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
-              'Отложить напоминание ГМ на этот ход, N раундов или этот бой.',
+              'Отложить напоминание мастеру на этот ход, N раундов или этот бой.',
             ],
             [
               '!condition-tracker --saved snooze-clear &lt;id&gt;',
@@ -22590,8 +22592,8 @@ const ConditionTrackerMod = (() => {
           ],
         },
         reminders: {
-          heading: 'Напоминания ГМ',
-          body: 'Когда токен с сохранёнными эффектами gm или masked оказывается первым в Turn Tracker, ГМ получает шёпот со списком скрытых эффектов и кнопками действий. Повторные напоминания в пределах одного хода не отправляются. Кнопками «Отложить» можно отключить напоминания на ход, на несколько раундов или до конца текущего боя.',
+          heading: 'Напоминания для мастера',
+          body: 'Когда токен с сохранёнными эффектами gm или masked оказывается первым в Turn Tracker, мастер получает шёпот со списком скрытых эффектов и кнопками действий. Повторные напоминания в пределах одного хода не отправляются. Кнопками «Отложить» можно отключить напоминания на ход, на несколько раундов или до конца текущего боя.',
         },
       },
       actorClassification: {
@@ -22700,7 +22702,7 @@ const ConditionTrackerMod = (() => {
           [
             'suppressPublicChat',
             'true / false',
-            'Скрыть все публичные объявления в чате (сообщения о применении и снятии). Шёпот ГМ не затрагивается.',
+            'Скрыть все публичные объявления в чате (сообщения о применении и снятии). Шёпот мастеру не затрагивается.',
           ],
           [
             'enablePostApplyMacroButtons',
@@ -22710,17 +22712,17 @@ const ConditionTrackerMod = (() => {
           [
             'moveDefeatedNpcsToMap',
             'true / false',
-            'Когда у НИП остаётся 0 ХП, его состояния завершаются, а токен без вопросов убирается из порядка ходов и переносится на слой карты. По умолчанию выключено: сначала Mod спрашивает ГМ.',
+            'Когда у НИП остаётся 0 ХП, его состояния завершаются, а токен без вопросов убирается из порядка ходов и переносится на слой карты. По умолчанию выключено: сначала Mod спрашивает мастера.',
           ],
           [
             'healthBar',
             'bar1_value / bar2_value / bar3_value',
-            'Отслеживаемая полоса токена; когда она опускается до 0, ГМ предлагается убрать состояния',
+            'Отслеживаемая полоса токена; когда она опускается до 0, мастеру предлагается убрать состояния',
           ],
           [
             'language',
             'en-US / fr / de / es / pt-BR / ko',
-            'Язык вывода для сообщений чата и справочного хэндаута',
+            'Язык вывода для сообщений чата и раздаточного материала со справкой',
           ],
           [
             'showReadyMessage',
@@ -22778,7 +22780,7 @@ const ConditionTrackerMod = (() => {
       availableLocales: {
         heading: 'Доступные переводы',
         intro:
-          'Параметр конфигурации language задаёт язык сообщений чата и справочного хэндаута. Короткие псевдонимы также принимаются для en, zh и pt.',
+          'Параметр конфигурации language задаёт язык сообщений чата и раздаточного материала со справкой. Короткие псевдонимы также принимаются для en, zh и pt.',
         colLocale: 'Код языка',
         colLanguage: 'Язык',
         colFile: 'Файл перевода',
@@ -23129,7 +23131,7 @@ const ConditionTrackerMod = (() => {
         showConfig: 'Mostrar configuración',
         runCleanup: 'Ejecutar limpieza',
         reinstallMacros: 'Reinstalar macros',
-        reinstallHandout: 'Reinstalar folleto',
+        reinstallHandout: 'Reinstalar documento',
         showHelp: 'Mostrar ayuda',
         reorderConditions: 'Reordenar filas de condición',
         reportToken: 'Informe de condiciones de la ficha',
@@ -23162,7 +23164,7 @@ const ConditionTrackerMod = (() => {
         removed: 'Condición eliminada',
         cleanup: 'Limpieza completada',
         macroReinstalled: 'Macro reinstalada',
-        handoutReinstalled: 'Folleto reinstalado',
+        handoutReinstalled: 'Documento reinstalado',
         warning: 'Advertencia',
         error: 'Error',
         turnOrder: 'Orden de iniciativa',
@@ -23213,7 +23215,7 @@ const ConditionTrackerMod = (() => {
           'Opción de configuración desconocida. Usa --config para ver los ajustes disponibles.',
         macroReinstalled:
           'Las macros {wizard}, {multiTarget}, {reportToken}, {saved} y {classify} se han reinstalado para todos los DJ actuales.',
-        handoutReinstalled: 'El folleto de ayuda {handout} se ha reinstalado.',
+        handoutReinstalled: 'El documento de ayuda {handout} se ha reinstalado.',
         duplicate:
           'Esa combinación exacta de origen, sujeto, objetivo, condición y texto personalizado ya está activa.',
         noTargets: 'No se especificaron fichas objetivo para la aplicación múltiple.',
@@ -23429,7 +23431,7 @@ const ConditionTrackerMod = (() => {
       },
       ready: {
         welcome:
-          'Gracias por instalar {name} {version}. Abre el menú, o el asistente para añadir tu primera condición. El folleto de ayuda lo explica todo.',
+          'Gracias por instalar {name} {version}. Abre el menú, o el asistente para añadir tu primera condición. El documento de ayuda lo explica todo.',
         hint: 'El mensaje de «listo» al iniciar está desactivado. Actívalo con !condition-tracker --config showReadyMessage true.',
       },
       role: {
@@ -23446,7 +23448,7 @@ const ConditionTrackerMod = (() => {
       versionLabel: 'Versión',
       subtitle: 'Gestor de efectos de estado multisistema',
       footerNote:
-        'Este folleto se crea y actualiza automáticamente cada vez que se carga el script.',
+        'Este documento se crea y actualiza automáticamente cada vez que se carga el script.',
       overview: {
         heading: 'Descripción general',
         body: 'Condition Tracker gestiona las condiciones de estado y los efectos personalizados como filas etiquetadas en el Turn Tracker de Roll20. Aplica condiciones a las fichas, controla las duraciones por orden de iniciativa y elimina automáticamente los efectos caducados al final de un turno. Es compatible con varios sistemas de juego: establece el sistema una sola vez y el Mod usará automáticamente la lista de condiciones correcta. Todos los comandos son exclusivos del DJ y pueden ejecutarse desde el chat o mediante las macros instaladas.',
@@ -23559,7 +23561,7 @@ const ConditionTrackerMod = (() => {
             'Recolocar manualmente las filas de condición detrás de sus fichas asignadas en el Turn Tracker',
           ],
           ['--reinstall-macro', 'Recrear o actualizar las macros del DJ'],
-          ['--reinstall-handout', 'Recrear o actualizar el folleto de ayuda en tu idioma'],
+          ['--reinstall-handout', 'Recrear o actualizar el documento de ayuda en tu idioma'],
           [
             '--report-token',
             'Enviar al DJ por susurro un informe de las condiciones que sufre y que causa cada ficha seleccionada',
@@ -23871,7 +23873,7 @@ const ConditionTrackerMod = (() => {
           [
             'language',
             'en-US / fr / de / es / pt-BR / ko',
-            'Idioma de los mensajes de chat y el folleto de ayuda',
+            'Idioma de los mensajes de chat y el documento de ayuda',
           ],
           [
             'showReadyMessage',
@@ -23932,7 +23934,7 @@ const ConditionTrackerMod = (() => {
       availableLocales: {
         heading: 'Traducciones disponibles',
         intro:
-          'Usa la opción de configuración language para establecer los mensajes de chat y el folleto de ayuda en cualquier idioma compatible. También se aceptan alias cortos para en, zh y pt.',
+          'Usa la opción de configuración language para establecer los mensajes de chat y el documento de ayuda en cualquier idioma compatible. También se aceptan alias cortos para en, zh y pt.',
         colLocale: 'Código de idioma',
         colLanguage: 'Idioma',
         colFile: 'Archivo de traducción',
@@ -24365,7 +24367,7 @@ const ConditionTrackerMod = (() => {
         unknownConfig:
           'Okänt konfigurationsalternativ. Använd --config för att visa tillgängliga inställningar.',
         macroReinstalled:
-          'Makrona {wizard}, {multiTarget}, {reportToken}, {saved} och {classify} har installerats om för alla nuvarande GM-spelare.',
+          'Makrona {wizard}, {multiTarget}, {reportToken}, {saved} och {classify} har installerats om för alla nuvarande SL-spelare.',
         handoutReinstalled: 'Hjälp-handouten {handout} har installerats om.',
         duplicate:
           'Exakt den kombinationen av källa, subjekt, mål, tillstånd och anpassad text är redan aktiv.',
@@ -24375,7 +24377,7 @@ const ConditionTrackerMod = (() => {
         reSelectTokens:
           'Ingen av de ursprungligen valda tokens kunde hittas. Välj tokens igen och försök på nytt.',
         conditionNotFound: 'Tillståndets id hittades inte.',
-        gmOnly: 'Condition Tracker-kommandon är endast för GM.',
+        gmOnly: 'Condition Tracker-kommandon är endast för SL.',
         commandFailed:
           'Kommandot kunde inte slutföras säkert. Kontrollera API-konsolen för detaljer.',
         sourceTokenNotFound: 'Källtoken hittades inte.',
@@ -24456,13 +24458,13 @@ const ConditionTrackerMod = (() => {
         savedPromotedMasked:
           'Effekten har lagts till i Turn Tracker som maskerad — spelarna ser: {publicLabel}.',
         savedPromotedGm:
-          'Effekten är endast för GM — ingen Turn Tracker-rad skapas. Påminnelsesystemet visar den när denna token kommer överst i turordningen.',
+          'Effekten är endast för SL — ingen Turn Tracker-rad skapas. Påminnelsesystemet visar den när denna token kommer överst i turordningen.',
         savedSnoozed: 'Påminnelsen uppskjuten: {scope}.',
         savedSnoozeCleared: 'Uppskjutningen är ångrad.',
         hiddenEffectsReminder: '{name} har aktiva dolda effekter.',
         visibilityPublicHint: 'fullständig etikett synlig för alla',
         visibilityMaskedHint: 'vag etikett som spelarna ser',
-        visibilityGmHint: 'endast GM-viskning, ingen Turn Tracker-rad',
+        visibilityGmHint: 'endast SL-viskning, ingen Turn Tracker-rad',
         macroNamePrompt: 'Makronamn',
         macroCreated: 'Makro skapat: {macroName}',
         macroCreateFailed: 'Makroskapandet misslyckades: {reason}',
@@ -24495,7 +24497,7 @@ const ConditionTrackerMod = (() => {
         visibility: {
           public: 'Offentlig',
           masked: 'Maskerad',
-          gm: 'Endast GM',
+          gm: 'Endast SL',
         },
         snooze: {
           thisTurn: 'Denna tur',
@@ -24505,14 +24507,14 @@ const ConditionTrackerMod = (() => {
           rounds: '{n} runda/rundor',
         },
         field: {
-          gmLabel: 'GM-etikett',
+          gmLabel: 'SL-etikett',
           publicLabel: 'Offentlig etikett',
           visibility: 'Synlighet',
           source: 'Källa',
           condition: 'Tillstånd',
         },
         prompt: {
-          enterGmLabel: 'Fullständig effektbeskrivning (endast GM)',
+          enterGmLabel: 'Fullständig effektbeskrivning (endast SL)',
           enterPublicLabel: 'Vag etikett som spelarna ser',
         },
         snoozed: 'uppskjuten',
@@ -24595,7 +24597,7 @@ const ConditionTrackerMod = (() => {
       footerNote: 'Denna handout skapas och uppdateras automatiskt varje gång skriptet laddas.',
       overview: {
         heading: 'Översikt',
-        body: 'Condition Tracker håller reda på tillstånd och anpassade effekter som namngivna rader i Roll20:s Turn Tracker. Du kan applicera tillstånd på tokens, följa varaktigheten i initiativordningen och låta utgångna effekter tas bort automatiskt när en tur slutar. Flera spelsystem stöds — välj spelsystem en gång, så används rätt tillståndslista automatiskt. Alla kommandon är endast för GM och kan köras från chatten eller via de installerade makrona.',
+        body: 'Condition Tracker håller reda på tillstånd och anpassade effekter som namngivna rader i Roll20:s Turn Tracker. Du kan applicera tillstånd på tokens, följa varaktigheten i initiativordningen och låta utgångna effekter tas bort automatiskt när en tur slutar. Flera spelsystem stöds — välj spelsystem en gång, så används rätt tillståndslista automatiskt. Alla kommandon är endast för SL och kan köras från chatten eller via de installerade makrona.',
       },
       quickStart: {
         heading: 'Snabbstart',
@@ -24612,7 +24614,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '!condition-tracker --report-token',
-            'Välj först en eller flera tokens och kör sedan det här kommandot för att få en GM-viskning som listar alla tillstånd som applicerats på och av varje vald token. Finns även som makrot ConditionTrackerReportToken.',
+            'Välj först en eller flera tokens och kör sedan det här kommandot för att få en SL-viskning som listar alla tillstånd som applicerats på och av varje vald token. Finns även som makrot ConditionTrackerReportToken.',
           ],
           [
             '!condition-tracker --saved',
@@ -24704,11 +24706,11 @@ const ConditionTrackerMod = (() => {
             '--reorder-conditions',
             'Flytta manuellt tillbaka tillståndsrader under sina tokens i Turn Tracker',
           ],
-          ['--reinstall-macro', 'Återskapa eller uppdatera GM-makrona'],
+          ['--reinstall-macro', 'Återskapa eller uppdatera SL-makrona'],
           ['--reinstall-handout', 'Återskapa eller uppdatera den lokaliserade hjälp-handouten'],
           [
             '--report-token',
-            'Viska en tillståndsrapport endast till GM för varje vald token (tillstånd som applicerats på och av den)',
+            'Viska en tillståndsrapport endast till SL för varje vald token (tillstånd som applicerats på och av den)',
           ],
           ['--saved', 'Visa sparade långtidseffekter för den valda token (välj token först)'],
           [
@@ -24719,7 +24721,7 @@ const ConditionTrackerMod = (() => {
           ['--saved remove &lt;id&gt;', 'Ta bort en sparad effekt via id'],
           [
             '--saved promote &lt;id&gt; --visibility public|masked|gm',
-            'Kopiera en sparad effekt till Turn Tracker (public/masked) eller markera den som aktiv endast för GM',
+            'Kopiera en sparad effekt till Turn Tracker (public/masked) eller markera den som aktiv endast för SL',
           ],
           [
             '--saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
@@ -24753,7 +24755,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '--once true|false',
-            'Endast Fördel/Nackdel: förbrukas av nästa attack; GM får knappen Markera som använd',
+            'Endast Fördel/Nackdel: förbrukas av nästa attack; SL får knappen Markera som använd',
           ],
           [
             '--reason &lt;text&gt;',
@@ -24822,17 +24824,17 @@ const ConditionTrackerMod = (() => {
               'public',
               'Effektens fullständiga etikett syns i Turn Tracker och i den offentliga chatten.',
             ],
-            ['masked', 'Spelarna ser en vag offentlig etikett; alla detaljer är endast för GM.'],
+            ['masked', 'Spelarna ser en vag offentlig etikett; alla detaljer är endast för SL.'],
             [
               'gm',
-              'Ingen Turn Tracker-rad. Alla detaljer lagras i skriptets tillstånd och viskas till GM när den berörda token kommer överst i initiativet.',
+              'Ingen Turn Tracker-rad. Alla detaljer lagras i skriptets tillstånd och viskas till SL när den berörda token kommer överst i initiativet.',
             ],
           ],
         },
         commands: {
           heading: 'Kommandon för sparade effekter',
           intro:
-            'Alla kommandon med --saved är endast för GM. Välj en token innan du kör --saved eller --saved add.',
+            'Alla kommandon med --saved är endast för SL. Välj en token innan du kör --saved eller --saved add.',
           rows: [
             ['!condition-tracker --saved', 'Visa sparade effekter för den valda token.'],
             ['!condition-tracker --saved add', 'Starta guiden Lägg till sparad effekt.'],
@@ -24843,11 +24845,11 @@ const ConditionTrackerMod = (() => {
             ['!condition-tracker --saved remove &lt;id&gt;', 'Ta bort en sparad effekt permanent.'],
             [
               '!condition-tracker --saved promote &lt;id&gt; --visibility public|masked|gm',
-              'Kopiera en sparad effekt till Turn Tracker (public eller masked) eller bekräfta att den endast spåras för GM.',
+              'Kopiera en sparad effekt till Turn Tracker (public eller masked) eller bekräfta att den endast spåras för SL.',
             ],
             [
               '!condition-tracker --saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
-              'Skjut upp en GM-påminnelse för den här turen, N rundor eller den här striden.',
+              'Skjut upp en SL-påminnelse för den här turen, N rundor eller den här striden.',
             ],
             [
               '!condition-tracker --saved snooze-clear &lt;id&gt;',
@@ -24856,8 +24858,8 @@ const ConditionTrackerMod = (() => {
           ],
         },
         reminders: {
-          heading: 'GM-påminnelser',
-          body: 'När en token med sparade effekter av typen gm eller masked kommer överst i Turn Tracker får GM en viskning med de dolda effekterna och knappar för att hantera dem. Samma påminnelse visas bara en gång per tur. Med knapparna Skjut upp kan du skjuta upp påminnelser en tur, ett antal rundor eller resten av den pågående striden.',
+          heading: 'SL-påminnelser',
+          body: 'När en token med sparade effekter av typen gm eller masked kommer överst i Turn Tracker får SL en viskning med de dolda effekterna och knappar för att hantera dem. Samma påminnelse visas bara en gång per tur. Med knapparna Skjut upp kan du skjuta upp påminnelser en tur, ett antal rundor eller resten av den pågående striden.',
         },
       },
       actorClassification: {
@@ -24964,7 +24966,7 @@ const ConditionTrackerMod = (() => {
           [
             'suppressPublicChat',
             'true / false',
-            'Dölj alla offentliga chattmeddelanden (när tillstånd appliceras och tas bort). GM-viskningar påverkas inte.',
+            'Dölj alla offentliga chattmeddelanden (när tillstånd appliceras och tas bort). SL-viskningar påverkas inte.',
           ],
           [
             'enablePostApplyMacroButtons',
@@ -24974,12 +24976,12 @@ const ConditionTrackerMod = (() => {
           [
             'moveDefeatedNpcsToMap',
             'true / false',
-            'När en NPC faller till 0 HP avslutas dess tillstånd, den tas bort från turordningen och flyttas till kartlagret utan fråga. Av som standard, så att GM tillfrågas först.',
+            'När en NPC faller till 0 HP avslutas dess tillstånd, den tas bort från turordningen och flyttas till kartlagret utan fråga. Av som standard, så att SL tillfrågas först.',
           ],
           [
             'healthBar',
             'bar1_value / bar2_value / bar3_value',
-            'Tokenmätare att bevaka; när den faller till 0 uppmanas GM att rensa tillstånd',
+            'Tokenmätare att bevaka; när den faller till 0 uppmanas SL att rensa tillstånd',
           ],
           [
             'language',
@@ -26526,7 +26528,7 @@ const ConditionTrackerMod = (() => {
         showConfig: 'Показати налаштування',
         runCleanup: 'Запустити очищення',
         reinstallMacros: 'Перевстановити макроси',
-        reinstallHandout: 'Перевстановити довідник',
+        reinstallHandout: 'Перевстановити роздатковий матеріал',
         showHelp: 'Показати довідку',
         reorderConditions: 'Упорядкувати рядки станів',
         reportToken: 'Звіт про стани токена',
@@ -26559,7 +26561,7 @@ const ConditionTrackerMod = (() => {
         removed: 'Стан видалено',
         cleanup: 'Очищення завершено',
         macroReinstalled: 'Макроси перевстановлено',
-        handoutReinstalled: 'Довідник перевстановлено',
+        handoutReinstalled: 'Роздатковий матеріал перевстановлено',
         warning: 'Попередження',
         error: 'Помилка',
         turnOrder: 'Порядок ходів',
@@ -26609,8 +26611,8 @@ const ConditionTrackerMod = (() => {
         unknownConfig:
           'Невідома опція налаштування. Використайте --config, щоб переглянути підтримувані налаштування.',
         macroReinstalled:
-          'Макроси {wizard}, {multiTarget}, {reportToken}, {saved} і {classify} перевстановлено для всіх поточних GM.',
-        handoutReinstalled: 'Довідник {handout} перевстановлено.',
+          'Макроси {wizard}, {multiTarget}, {reportToken}, {saved} і {classify} перевстановлено для всіх поточних майстрів.',
+        handoutReinstalled: 'Роздатковий матеріал із довідкою {handout} перевстановлено.',
         duplicate: "Точно такий самий набір джерела, суб'єкта, цілі, стану й тексту вже активний.",
         noTargets: 'Для застосування до кількох цілей не вказано токени.',
         noSelection: 'Виберіть принаймні один токен на полі перед використанням --multi-target.',
@@ -26618,7 +26620,7 @@ const ConditionTrackerMod = (() => {
         reSelectTokens:
           'Жоден із початково вибраних токенів не знайдено. Виберіть токени знову й повторіть.',
         conditionNotFound: 'ID стану не знайдено.',
-        gmOnly: 'Команди Condition Tracker доступні лише GM.',
+        gmOnly: 'Команди Condition Tracker доступні лише майстру.',
         commandFailed: 'Команду не вдалося безпечно виконати. Перевірте консоль API.',
         sourceTokenNotFound: 'Токен джерела не знайдено.',
         targetTokenNotFound: 'Токен цілі не знайдено.',
@@ -26699,13 +26701,13 @@ const ConditionTrackerMod = (() => {
         savedPromotedMasked:
           'Ефект додано до Turn Tracker як замаскований — гравці бачать: {publicLabel}.',
         savedPromotedGm:
-          'Ефект бачить лише GM — рядок Turn Tracker не створюватиметься. Система нагадувань покаже його, коли цей токен стане першим у порядку ходів.',
+          'Ефект бачить лише майстер — рядок Turn Tracker не створюватиметься. Система нагадувань покаже його, коли цей токен стане першим у порядку ходів.',
         savedSnoozed: 'Нагадування відкладено: {scope}.',
         savedSnoozeCleared: 'Відкладення скасовано.',
         hiddenEffectsReminder: 'На токені {name} діють приховані ефекти.',
         visibilityPublicHint: 'повна мітка, видима для всіх',
         visibilityMaskedHint: 'нечітка мітка, показана гравцям',
-        visibilityGmHint: 'лише шепіт GM, без рядка Turn Tracker',
+        visibilityGmHint: 'лише шепіт майстру, без рядка Turn Tracker',
         macroNamePrompt: 'Назва макросу',
         macroCreated: 'Створено макрос: {macroName}',
         macroCreateFailed: 'Помилка створення макросу: {reason}',
@@ -26736,7 +26738,7 @@ const ConditionTrackerMod = (() => {
         visibility: {
           public: 'Публічний',
           masked: 'Замаскований',
-          gm: 'Лише GM',
+          gm: 'Лише для майстра',
         },
         snooze: {
           thisTurn: 'Цей хід',
@@ -26746,14 +26748,14 @@ const ConditionTrackerMod = (() => {
           rounds: 'Раундів: {n}',
         },
         field: {
-          gmLabel: 'Мітка для GM',
+          gmLabel: 'Мітка для майстра',
           publicLabel: 'Публічна мітка',
           visibility: 'Видимість',
           source: 'Джерело',
           condition: 'Стан',
         },
         prompt: {
-          enterGmLabel: 'Повний опис ефекту (лише GM)',
+          enterGmLabel: 'Повний опис ефекту (лише для майстра)',
           enterPublicLabel: 'Нечітка мітка для гравців',
         },
         snoozed: 'відкладено',
@@ -26819,7 +26821,7 @@ const ConditionTrackerMod = (() => {
       },
       ready: {
         welcome:
-          'Дякуємо за встановлення {name} {version}. Відкрийте меню або майстер, щоб додати перший стан. Довідник усе пояснює.',
+          'Дякуємо за встановлення {name} {version}. Відкрийте меню або майстер, щоб додати перший стан. Роздатковий матеріал із довідкою все пояснює.',
         hint: 'Повідомлення про готовність під час кожного запуску вимкнено. Увімкніть його командою !condition-tracker --config showReadyMessage true.',
       },
       role: {
@@ -26836,10 +26838,10 @@ const ConditionTrackerMod = (() => {
       versionLabel: 'Версія',
       subtitle: 'Менеджер станів для різних ігрових систем',
       footerNote:
-        'Цей довідник автоматично створюється й оновлюється під час кожного запуску скрипта.',
+        'Цей роздатковий матеріал автоматично створюється й оновлюється під час кожного запуску скрипта.',
       overview: {
         heading: 'Огляд',
-        body: 'Condition Tracker веде стани та власні ефекти як підписані рядки в Turn Tracker Roll20. Накладайте стани на токени, відстежуйте їхню тривалість за порядком ініціативи, а ефекти, що минули, знімаються автоматично наприкінці ходу. Підтримується багато ігрових систем: досить один раз вибрати систему, і потрібний список станів підставиться сам. Усі команди доступні лише GM; їх можна запускати з чату або через установлені макроси.',
+        body: 'Condition Tracker веде стани та власні ефекти як підписані рядки в Turn Tracker Roll20. Накладайте стани на токени, відстежуйте їхню тривалість за порядком ініціативи, а ефекти, що минули, знімаються автоматично наприкінці ходу. Підтримується багато ігрових систем: досить один раз вибрати систему, і потрібний список станів підставиться сам. Усі команди доступні лише майстру; їх можна запускати з чату або через установлені макроси.',
       },
       quickStart: {
         heading: 'Швидкий старт',
@@ -26856,7 +26858,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '!condition-tracker --report-token',
-            'Виберіть один або кілька токенів і запустіть цю команду: GM отримає шепотом список усіх станів, накладених на кожен вибраний токен і накладених ним самим. Є й макрос ConditionTrackerReportToken.',
+            'Виберіть один або кілька токенів і запустіть цю команду: майстер отримає шепотом список усіх станів, накладених на кожен вибраний токен і накладених ним самим. Є й макрос ConditionTrackerReportToken.',
           ],
           [
             '!condition-tracker --saved',
@@ -26864,7 +26866,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '!condition-tracker --classify show',
-            'Виберіть один або кілька токенів і запустіть цю команду: GM отримає шепотом діагностику — тип кожного токена, джерело визначення та причину. Щоб задати тип вручну, використовуйте --classify pc|npc|ignored, а щоб повернути автоматичне визначення — --classify auto. Є й макрос ConditionTrackerClassify.',
+            'Виберіть один або кілька токенів і запустіть цю команду: майстер отримає шепотом діагностику — тип кожного токена, джерело визначення та причину. Щоб задати тип вручну, використовуйте --classify pc|npc|ignored, а щоб повернути автоматичне визначення — --classify auto. Є й макрос ConditionTrackerClassify.',
           ],
           [
             '!condition-tracker --menu',
@@ -26945,11 +26947,14 @@ const ConditionTrackerMod = (() => {
             '--reorder-conditions',
             'Вручну повернути рядки станів під відповідні токени в Turn Tracker',
           ],
-          ['--reinstall-macro', 'Повторно створити або оновити GM-макроси'],
-          ['--reinstall-handout', 'Повторно створити або оновити локалізований довідник'],
+          ['--reinstall-macro', 'Повторно створити або оновити макроси майстра'],
+          [
+            '--reinstall-handout',
+            'Повторно створити або оновити локалізований роздатковий матеріал із довідкою',
+          ],
           [
             '--report-token',
-            'Надіслати GM шепотом звіт про стани кожного вибраного токена (накладені на нього та ним)',
+            'Надіслати майстру шепотом звіт про стани кожного вибраного токена (накладені на нього та ним)',
           ],
           [
             '--saved',
@@ -26960,7 +26965,7 @@ const ConditionTrackerMod = (() => {
           ['--saved remove &lt;id&gt;', 'Видалити збережений ефект за ідентифікатором'],
           [
             '--saved promote &lt;id&gt; --visibility public|masked|gm',
-            'Скопіювати збережений ефект у Turn Tracker (public/masked) або позначити його як активний лише для GM',
+            'Скопіювати збережений ефект у Turn Tracker (public/masked) або позначити його як активний лише для майстра',
           ],
           [
             '--saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
@@ -26997,7 +27002,7 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '--once true|false',
-            'Лише Перевага / Перешкода: витрачається наступною атакою; GM отримує кнопку «Позначити як використане»',
+            'Лише Перевага / Перешкода: витрачається наступною атакою; майстер отримує кнопку «Позначити як використане»',
           ],
           [
             '--reason &lt;текст&gt;',
@@ -27066,17 +27071,20 @@ const ConditionTrackerMod = (() => {
           heading: 'Режими видимості',
           rows: [
             ['public', 'Повна мітка ефекту видима в Turn Tracker і публічному чаті.'],
-            ['masked', 'Гравцям показується нечітка публічна мітка; усі подробиці бачить лише GM.'],
+            [
+              'masked',
+              'Гравцям показується нечітка публічна мітка; усі подробиці бачить лише майстер.',
+            ],
             [
               'gm',
-              'Без рядка Turn Tracker. Усі подробиці зберігаються в даних скрипта та надсилаються GM шепотом, коли уражений токен стає першим в ініціативі.',
+              'Без рядка Turn Tracker. Усі подробиці зберігаються в даних скрипта та надсилаються майстру шепотом, коли уражений токен стає першим в ініціативі.',
             ],
           ],
         },
         commands: {
           heading: 'Команди збережених ефектів',
           intro:
-            'Усі команди --saved доступні лише GM. Виберіть токен перед запуском --saved або --saved add.',
+            'Усі команди --saved доступні лише майстру. Виберіть токен перед запуском --saved або --saved add.',
           rows: [
             ['!condition-tracker --saved', 'Переглянути збережені ефекти вибраного токена.'],
             ['!condition-tracker --saved add', 'Запустити майстер додавання збереженого ефекту.'],
@@ -27087,11 +27095,11 @@ const ConditionTrackerMod = (() => {
             ['!condition-tracker --saved remove &lt;id&gt;', 'Назавжди видалити збережений ефект.'],
             [
               '!condition-tracker --saved promote &lt;id&gt; --visibility public|masked|gm',
-              'Скопіювати збережений ефект у Turn Tracker (public або masked) або підтвердити, що його відстежує лише GM.',
+              'Скопіювати збережений ефект у Turn Tracker (public або masked) або підтвердити, що його відстежує лише майстер.',
             ],
             [
               '!condition-tracker --saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
-              'Відкласти нагадування GM для цього ходу, N раундів або цього бою.',
+              'Відкласти нагадування майстру для цього ходу, N раундів або цього бою.',
             ],
             [
               '!condition-tracker --saved snooze-clear &lt;id&gt;',
@@ -27100,8 +27108,8 @@ const ConditionTrackerMod = (() => {
           ],
         },
         reminders: {
-          heading: 'Нагадування для GM',
-          body: 'Коли токен зі збереженими ефектами gm або masked стає першим у Turn Tracker, GM отримує шепіт із переліком прихованих ефектів і кнопками дій. Повторні нагадування в межах одного ходу не надсилаються. Кнопками «Відкласти» можна вимкнути нагадування на хід, на кілька раундів або до кінця поточного бою.',
+          heading: 'Нагадування для майстра',
+          body: 'Коли токен зі збереженими ефектами gm або masked стає першим у Turn Tracker, майстер отримує шепіт із переліком прихованих ефектів і кнопками дій. Повторні нагадування в межах одного ходу не надсилаються. Кнопками «Відкласти» можна вимкнути нагадування на хід, на кілька раундів або до кінця поточного бою.',
         },
       },
       actorClassification: {
@@ -27210,7 +27218,7 @@ const ConditionTrackerMod = (() => {
           [
             'suppressPublicChat',
             'true / false',
-            'Приховати всі публічні повідомлення чату (про застосування та видалення). Шепіт GM це не зачіпає.',
+            'Приховати всі публічні повідомлення чату (про застосування та видалення). Шепіт майстру це не зачіпає.',
           ],
           [
             'enablePostApplyMacroButtons',
@@ -27220,14 +27228,18 @@ const ConditionTrackerMod = (() => {
           [
             'moveDefeatedNpcsToMap',
             'true / false',
-            'Коли в NPC залишається 0 HP, його стани завершуються, а токен без запитання прибирається з порядку ходів і переноситься на шар мапи. Типово вимкнено: спершу Mod запитує GM.',
+            'Коли в NPC залишається 0 HP, його стани завершуються, а токен без запитання прибирається з порядку ходів і переноситься на шар мапи. Типово вимкнено: спершу Mod запитує майстра.',
           ],
           [
             'healthBar',
             'bar1_value / bar2_value / bar3_value',
-            'Смуга токена для відстеження; коли вона опускається до 0, GM отримує запит на очищення станів',
+            'Смуга токена для відстеження; коли вона опускається до 0, майстер отримує запит на очищення станів',
           ],
-          ['language', 'en-US / fr / de / es / pt-BR / ko', 'Мова повідомлень чату та довідника'],
+          [
+            'language',
+            'en-US / fr / de / es / pt-BR / ko',
+            'Мова повідомлень чату та роздаткового матеріалу з довідкою',
+          ],
           [
             'showReadyMessage',
             'true / false',
@@ -27284,7 +27296,7 @@ const ConditionTrackerMod = (() => {
       availableLocales: {
         heading: 'Доступні переклади',
         intro:
-          'Опція language задає мову повідомлень чату й довідника. Також приймаються короткі псевдоніми en, zh і pt.',
+          'Опція language задає мову повідомлень чату й роздаткового матеріалу з довідкою. Також приймаються короткі псевдоніми en, zh і pt.',
         colLocale: 'Код мови',
         colLanguage: 'Мова',
         colFile: 'Файл перекладу',

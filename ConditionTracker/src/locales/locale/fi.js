@@ -344,7 +344,7 @@ const TRANSLATION = {
       showConfig: 'Näytä asetukset',
       runCleanup: 'Suorita siivous',
       reinstallMacros: 'Asenna makrot uudelleen',
-      reinstallHandout: 'Asenna handout uudelleen',
+      reinstallHandout: 'Asenna moniste uudelleen',
       showHelp: 'Näytä ohje',
       reorderConditions: 'Järjestä tilarivit uudelleen',
       reportToken: 'Näytä tokenin tilat',
@@ -377,7 +377,7 @@ const TRANSLATION = {
       removed: 'Tila poistettu',
       cleanup: 'Siivous valmis',
       macroReinstalled: 'Makrot asennettu uudelleen',
-      handoutReinstalled: 'Handout asennettu uudelleen',
+      handoutReinstalled: 'Moniste asennettu uudelleen',
       warning: 'Varoitus',
       error: 'Virhe',
       turnOrder: 'Vuorojärjestys',
@@ -426,8 +426,8 @@ const TRANSLATION = {
       configReset: 'Asetukset palautettu oletuksiin.',
       unknownConfig: 'Tuntematon asetus. Käytä --config nähdäksesi tuetut asetukset.',
       macroReinstalled:
-        'Makrot {wizard}, {multiTarget}, {reportToken}, {saved} ja {classify} on asennettu uudelleen kaikille nykyisille GM-pelaajille.',
-      handoutReinstalled: 'Ohje-handout {handout} on asennettu uudelleen.',
+        'Makrot {wizard}, {multiTarget}, {reportToken}, {saved} ja {classify} on asennettu uudelleen kaikille nykyisille pelinjohtajille.',
+      handoutReinstalled: 'Ohjemoniste {handout} on asennettu uudelleen.',
       duplicate:
         'Täsmälleen sama lähde, välittäjä, kohde, tila ja mukautettu teksti on jo aktiivinen.',
       noTargets: 'Monelle kohteelle asettamiseen ei määritetty kohde-tokeneita.',
@@ -436,7 +436,7 @@ const TRANSLATION = {
       reSelectTokens:
         'Yhtäkään alun perin valituista tokeneista ei löydy. Valitse tokenit uudelleen ja yritä uudestaan.',
       conditionNotFound: 'Tilatunnusta ei löydy.',
-      gmOnly: 'Condition Tracker -komennot ovat vain GM:n käytettävissä.',
+      gmOnly: 'Condition Tracker -komennot ovat vain pelinjohtajan käytettävissä.',
       commandFailed:
         'Komentoa ei voitu suorittaa turvallisesti. Tarkista API-konsoli lisätietoja varten.',
       sourceTokenNotFound: 'Lähde-tokenia ei löydy.',
@@ -516,13 +516,13 @@ const TRANSLATION = {
       savedPromotedMasked:
         'Vaikutus lisättiin Turn Trackeriin peitettynä — pelaajat näkevät: {publicLabel}.',
       savedPromotedGm:
-        'Vaikutus on vain GM:lle — Turn Tracker -riviä ei luoda. Muistutusjärjestelmä näyttää sen, kun tämä token nousee vuorojärjestyksen kärkeen.',
+        'Vaikutus on vain pelinjohtajalle — Turn Tracker -riviä ei luoda. Muistutusjärjestelmä näyttää sen, kun tämä token nousee vuorojärjestyksen kärkeen.',
       savedSnoozed: 'Muistutus torkutettu: {scope}.',
       savedSnoozeCleared: 'Torkutus poistettu.',
       hiddenEffectsReminder: 'Aktiivisia piilotettuja vaikutuksia: {name}.',
       visibilityPublicHint: 'koko selite näkyy kaikille',
       visibilityMaskedHint: 'pelaajat näkevät epämääräisen selitteen',
-      visibilityGmHint: 'vain kuiskaus GM:lle, ei Turn Tracker -riviä',
+      visibilityGmHint: 'vain kuiskaus pelinjohtajalle, ei Turn Tracker -riviä',
       macroNamePrompt: 'Makron nimi',
       macroCreated: 'Makro luotu: {macroName}',
       macroCreateFailed: 'Makron luominen epäonnistui: {reason}',
@@ -554,7 +554,7 @@ const TRANSLATION = {
       visibility: {
         public: 'Julkinen',
         masked: 'Peitetty',
-        gm: 'Vain GM',
+        gm: 'Vain pelinjohtaja',
       },
       snooze: {
         thisTurn: 'Tämä vuoro',
@@ -564,14 +564,14 @@ const TRANSLATION = {
         rounds: '{n} kierros(ta)',
       },
       field: {
-        gmLabel: 'GM-selite',
+        gmLabel: 'Pelinjohtajan selite',
         publicLabel: 'Julkinen selite',
         visibility: 'Näkyvyys',
         source: 'Lähde',
         condition: 'Tila',
       },
       prompt: {
-        enterGmLabel: 'Vaikutuksen täydellinen kuvaus (vain GM)',
+        enterGmLabel: 'Vaikutuksen täydellinen kuvaus (vain pelinjohtaja)',
         enterPublicLabel: 'Pelaajille näkyvä epämääräinen selite',
       },
       snoozed: 'torkutettu',
@@ -634,7 +634,7 @@ const TRANSLATION = {
     },
     ready: {
       welcome:
-        'Kiitos, että asensit: {name} {version}. Avaa valikko, tai lisää ensimmäinen tila ohjatulla toiminnolla. Ohje-handout selittää kaiken.',
+        'Kiitos, että asensit: {name} {version}. Avaa valikko, tai lisää ensimmäinen tila ohjatulla toiminnolla. Ohjemoniste selittää kaiken.',
       hint: 'Valmis-viesti ei näy käynnistyksen yhteydessä. Ota se käyttöön komennolla !condition-tracker --config showReadyMessage true.',
     },
     role: {
@@ -650,10 +650,10 @@ const TRANSLATION = {
   handout: {
     versionLabel: 'Versio',
     subtitle: 'Tilavaikutusten hallinta useille pelijärjestelmille',
-    footerNote: 'Tämä handout luodaan ja päivitetään automaattisesti aina, kun skripti latautuu.',
+    footerNote: 'Tämä moniste luodaan ja päivitetään automaattisesti aina, kun skripti latautuu.',
     overview: {
       heading: 'Yleiskatsaus',
-      body: 'Condition Tracker pitää kirjaa tiloista ja mukautetuista vaikutuksista nimettyinä riveinä Roll20:n Turn Trackerissa. Voit asettaa tiloja tokeneille ja seurata niiden kestoa aloitejärjestyksessä, ja päättyneet vaikutukset poistuvat automaattisesti vuoron päättyessä. Mod tukee useita pelijärjestelmiä — kun valitset pelijärjestelmän kerran, oikea tilaluettelo on automaattisesti käytössä. Kaikki komennot ovat vain GM:n käytettävissä, ja niitä voi käyttää chatista tai asennetuilla makroilla.',
+      body: 'Condition Tracker pitää kirjaa tiloista ja mukautetuista vaikutuksista nimettyinä riveinä Roll20:n Turn Trackerissa. Voit asettaa tiloja tokeneille ja seurata niiden kestoa aloitejärjestyksessä, ja päättyneet vaikutukset poistuvat automaattisesti vuoron päättyessä. Mod tukee useita pelijärjestelmiä — kun valitset pelijärjestelmän kerran, oikea tilaluettelo on automaattisesti käytössä. Kaikki komennot ovat vain pelinjohtajan käytettävissä, ja niitä voi käyttää chatista tai asennetuilla makroilla.',
     },
     quickStart: {
       heading: 'Pika-aloitus',
@@ -670,7 +670,7 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --report-token',
-          'Valitse ensin yksi tai useampi token ja suorita sitten tämä komento. Saat GM-kuiskauksen, joka luettelee kaikki kuhunkin valittuun tokeniin vaikuttavat ja sen aiheuttamat tilat. Saatavilla myös ConditionTrackerReportToken-makrona.',
+          'Valitse ensin yksi tai useampi token ja suorita sitten tämä komento. Saat pelinjohtajana kuiskauksen, joka luettelee kaikki kuhunkin valittuun tokeniin vaikuttavat ja sen aiheuttamat tilat. Saatavilla myös ConditionTrackerReportToken-makrona.',
         ],
         [
           '!condition-tracker --saved',
@@ -759,11 +759,11 @@ const TRANSLATION = {
           '--reorder-conditions',
           'Siirrä tilarivit manuaalisesti takaisin omien tokeniensa alle Turn Trackerissa',
         ],
-        ['--reinstall-macro', 'Luo GM-makrot uudelleen tai päivitä ne'],
-        ['--reinstall-handout', 'Luo lokalisoitu ohje-handout uudelleen tai päivitä se'],
+        ['--reinstall-macro', 'Luo pelinjohtajan makrot uudelleen tai päivitä ne'],
+        ['--reinstall-handout', 'Luo lokalisoitu ohjemoniste uudelleen tai päivitä se'],
         [
           '--report-token',
-          'Kuiskaa vain GM:lle näkyvä tilaraportti jokaisesta valitusta tokenista (siihen vaikuttavat ja sen aiheuttamat tilat)',
+          'Kuiskaa vain pelinjohtajalle näkyvä tilaraportti jokaisesta valitusta tokenista (siihen vaikuttavat ja sen aiheuttamat tilat)',
         ],
         [
           '--saved',
@@ -777,7 +777,7 @@ const TRANSLATION = {
         ['--saved remove &lt;id&gt;', 'Poista tallennettu vaikutus tunnuksen perusteella'],
         [
           '--saved promote &lt;id&gt; --visibility public|masked|gm',
-          'Kopioi tallennettu vaikutus Turn Trackeriin (public/masked) tai merkitse se aktiiviseksi vain GM:lle',
+          'Kopioi tallennettu vaikutus Turn Trackeriin (public/masked) tai merkitse se aktiiviseksi vain pelinjohtajalle',
         ],
         [
           '--saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
@@ -811,7 +811,7 @@ const TRANSLATION = {
         ],
         [
           '--once true|false',
-          'Vain Etu / Haitta: kuluu seuraavassa hyökkäyksessä; GM saa Merkitse käytetyksi -painikkeen',
+          'Vain Etu / Haitta: kuluu seuraavassa hyökkäyksessä; pelinjohtaja saa Merkitse käytetyksi -painikkeen',
         ],
         ['--reason &lt;teksti&gt;', 'Vain Etu / Haitta: rivillä näkyvä syy (esim. Auttaminen)'],
         ['--used &lt;tilan-tunnus&gt;', 'Poista kertakäyttöinen vaikutus ja ilmoita se käytetyksi'],
@@ -879,18 +879,18 @@ const TRANSLATION = {
           ['public', 'Vaikutuksen koko selite näkyy Turn Trackerissa ja julkisessa chatissa.'],
           [
             'masked',
-            'Pelaajat näkevät epämääräisen julkisen selitteen; täydelliset tiedot näkyvät vain GM:lle.',
+            'Pelaajat näkevät epämääräisen julkisen selitteen; täydelliset tiedot näkyvät vain pelinjohtajalle.',
           ],
           [
             'gm',
-            'Ei Turn Tracker -riviä. Täydelliset tiedot tallennetaan skriptin tilaan ja kuiskataan GM:lle, kun kyseinen token nousee aloitejärjestyksen kärkeen.',
+            'Ei Turn Tracker -riviä. Täydelliset tiedot tallennetaan skriptin tilaan ja kuiskataan pelinjohtajalle, kun kyseinen token nousee aloitejärjestyksen kärkeen.',
           ],
         ],
       },
       commands: {
         heading: 'Tallennettujen vaikutusten komennot',
         intro:
-          'Kaikki komennot, joissa on --saved, ovat vain GM:n käytettävissä. Valitse token ennen kuin suoritat komennon --saved tai --saved add.',
+          'Kaikki komennot, joissa on --saved, ovat vain pelinjohtajan käytettävissä. Valitse token ennen kuin suoritat komennon --saved tai --saved add.',
         rows: [
           ['!condition-tracker --saved', 'Näytä valitun tokenin tallennetut vaikutukset.'],
           [
@@ -907,11 +907,11 @@ const TRANSLATION = {
           ],
           [
             '!condition-tracker --saved promote &lt;id&gt; --visibility public|masked|gm',
-            'Kopioi tallennettu vaikutus Turn Trackeriin (public tai masked) tai vahvista, että sitä seurataan vain GM:lle.',
+            'Kopioi tallennettu vaikutus Turn Trackeriin (public tai masked) tai vahvista, että sitä seurataan vain pelinjohtajalle.',
           ],
           [
             '!condition-tracker --saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
-            'Torkuta GM-muistutus tämän vuoron, N kierroksen tai tämän taistelun ajaksi.',
+            'Torkuta pelinjohtajan muistutus tämän vuoron, N kierroksen tai tämän taistelun ajaksi.',
           ],
           [
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
@@ -920,8 +920,8 @@ const TRANSLATION = {
         ],
       },
       reminders: {
-        heading: 'GM-muistutukset',
-        body: 'Kun token, jolla on gm- tai masked-tyyppisiä tallennettuja vaikutuksia, nousee Turn Trackerin kärkeen, GM saa kuiskauksen, jossa näkyvät piilotetut vaikutukset ja niiden toimintopainikkeet. Sama muistutus näytetään vain kerran vuoron aikana. Torkuta-painikkeilla voit lykätä muistutuksia yhden vuoron, useamman kierroksen tai nykyisen taistelun loppuun asti.',
+        heading: 'Pelinjohtajan muistutukset',
+        body: 'Kun token, jolla on gm- tai masked-tyyppisiä tallennettuja vaikutuksia, nousee Turn Trackerin kärkeen, pelinjohtaja saa kuiskauksen, jossa näkyvät piilotetut vaikutukset ja niiden toimintopainikkeet. Sama muistutus näytetään vain kerran vuoron aikana. Torkuta-painikkeilla voit lykätä muistutuksia yhden vuoron, useamman kierroksen tai nykyisen taistelun loppuun asti.',
       },
     },
     actorClassification: {
@@ -1026,7 +1026,7 @@ const TRANSLATION = {
         [
           'suppressPublicChat',
           'true / false',
-          'Estä kaikki julkiset chat-ilmoitukset (asettamis- ja poistoviestit). Ei vaikuta GM-kuiskauksiin.',
+          'Estä kaikki julkiset chat-ilmoitukset (asettamis- ja poistoviestit). Ei vaikuta pelinjohtajalle kuiskattuihin viesteihin.',
         ],
         [
           'enablePostApplyMacroButtons',
@@ -1036,14 +1036,14 @@ const TRANSLATION = {
         [
           'moveDefeatedNpcsToMap',
           'true / false',
-          'Kun NPC putoaa 0 HP:hen, sen tilat päätetään, se poistetaan vuorojärjestyksestä ja siirretään karttatasolle kysymättä. Oletuksena pois päältä, joten GM:ltä kysytään ensin.',
+          'Kun NPC putoaa 0 HP:hen, sen tilat päätetään, se poistetaan vuorojärjestyksestä ja siirretään karttatasolle kysymättä. Oletuksena pois päältä, joten pelinjohtajalta kysytään ensin.',
         ],
         [
           'healthBar',
           'bar1_value / bar2_value / bar3_value',
-          'Seurattava token-palkki; kun se putoaa nollaan, GM:ää kehotetaan siivoamaan tilat',
+          'Seurattava token-palkki; kun se putoaa nollaan, pelinjohtajaa kehotetaan siivoamaan tilat',
         ],
-        ['language', 'en-US / fr / de / es / pt-BR / ko', 'Chat-viestien ja ohje-handoutin kieli'],
+        ['language', 'en-US / fr / de / es / pt-BR / ko', 'Chat-viestien ja ohjemonisteen kieli'],
         [
           'showReadyMessage',
           'true / false',
@@ -1100,7 +1100,7 @@ const TRANSLATION = {
     availableLocales: {
       heading: 'Saatavilla olevat käännökset',
       intro:
-        'Valitse chat-viestien ja ohje-handoutin kieli language-asetuksella. Lyhyet muodot en, zh ja pt kelpaavat myös.',
+        'Valitse chat-viestien ja ohjemonisteen kieli language-asetuksella. Lyhyet muodot en, zh ja pt kelpaavat myös.',
       colLocale: 'Kielikoodi',
       colLanguage: 'Kieli',
       colFile: 'Käännöstiedosto',

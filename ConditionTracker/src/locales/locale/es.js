@@ -337,7 +337,7 @@ const TRANSLATION = {
       showConfig: 'Mostrar configuración',
       runCleanup: 'Ejecutar limpieza',
       reinstallMacros: 'Reinstalar macros',
-      reinstallHandout: 'Reinstalar folleto',
+      reinstallHandout: 'Reinstalar documento',
       showHelp: 'Mostrar ayuda',
       reorderConditions: 'Reordenar filas de condición',
       reportToken: 'Informe de condiciones de la ficha',
@@ -370,7 +370,7 @@ const TRANSLATION = {
       removed: 'Condición eliminada',
       cleanup: 'Limpieza completada',
       macroReinstalled: 'Macro reinstalada',
-      handoutReinstalled: 'Folleto reinstalado',
+      handoutReinstalled: 'Documento reinstalado',
       warning: 'Advertencia',
       error: 'Error',
       turnOrder: 'Orden de iniciativa',
@@ -421,7 +421,7 @@ const TRANSLATION = {
         'Opción de configuración desconocida. Usa --config para ver los ajustes disponibles.',
       macroReinstalled:
         'Las macros {wizard}, {multiTarget}, {reportToken}, {saved} y {classify} se han reinstalado para todos los DJ actuales.',
-      handoutReinstalled: 'El folleto de ayuda {handout} se ha reinstalado.',
+      handoutReinstalled: 'El documento de ayuda {handout} se ha reinstalado.',
       duplicate:
         'Esa combinación exacta de origen, sujeto, objetivo, condición y texto personalizado ya está activa.',
       noTargets: 'No se especificaron fichas objetivo para la aplicación múltiple.',
@@ -636,7 +636,7 @@ const TRANSLATION = {
     },
     ready: {
       welcome:
-        'Gracias por instalar {name} {version}. Abre el menú, o el asistente para añadir tu primera condición. El folleto de ayuda lo explica todo.',
+        'Gracias por instalar {name} {version}. Abre el menú, o el asistente para añadir tu primera condición. El documento de ayuda lo explica todo.',
       hint: 'El mensaje de «listo» al iniciar está desactivado. Actívalo con !condition-tracker --config showReadyMessage true.',
     },
     role: {
@@ -652,7 +652,8 @@ const TRANSLATION = {
   handout: {
     versionLabel: 'Versión',
     subtitle: 'Gestor de efectos de estado multisistema',
-    footerNote: 'Este folleto se crea y actualiza automáticamente cada vez que se carga el script.',
+    footerNote:
+      'Este documento se crea y actualiza automáticamente cada vez que se carga el script.',
     overview: {
       heading: 'Descripción general',
       body: 'Condition Tracker gestiona las condiciones de estado y los efectos personalizados como filas etiquetadas en el Turn Tracker de Roll20. Aplica condiciones a las fichas, controla las duraciones por orden de iniciativa y elimina automáticamente los efectos caducados al final de un turno. Es compatible con varios sistemas de juego: establece el sistema una sola vez y el Mod usará automáticamente la lista de condiciones correcta. Todos los comandos son exclusivos del DJ y pueden ejecutarse desde el chat o mediante las macros instaladas.',
@@ -765,7 +766,7 @@ const TRANSLATION = {
           'Recolocar manualmente las filas de condición detrás de sus fichas asignadas en el Turn Tracker',
         ],
         ['--reinstall-macro', 'Recrear o actualizar las macros del DJ'],
-        ['--reinstall-handout', 'Recrear o actualizar el folleto de ayuda en tu idioma'],
+        ['--reinstall-handout', 'Recrear o actualizar el documento de ayuda en tu idioma'],
         [
           '--report-token',
           'Enviar al DJ por susurro un informe de las condiciones que sufre y que causa cada ficha seleccionada',
@@ -1074,7 +1075,7 @@ const TRANSLATION = {
         [
           'language',
           'en-US / fr / de / es / pt-BR / ko',
-          'Idioma de los mensajes de chat y el folleto de ayuda',
+          'Idioma de los mensajes de chat y el documento de ayuda',
         ],
         [
           'showReadyMessage',
@@ -1135,7 +1136,7 @@ const TRANSLATION = {
     availableLocales: {
       heading: 'Traducciones disponibles',
       intro:
-        'Usa la opción de configuración language para establecer los mensajes de chat y el folleto de ayuda en cualquier idioma compatible. También se aceptan alias cortos para en, zh y pt.',
+        'Usa la opción de configuración language para establecer los mensajes de chat y el documento de ayuda en cualquier idioma compatible. También se aceptan alias cortos para en, zh y pt.',
       colLocale: 'Código de idioma',
       colLanguage: 'Idioma',
       colFile: 'Archivo de traducción',

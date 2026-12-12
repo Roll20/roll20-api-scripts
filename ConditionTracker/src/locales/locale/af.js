@@ -341,7 +341,7 @@ const TRANSLATION = {
       showConfig: 'Wys konfigurasie',
       runCleanup: 'Ruim op',
       reinstallMacros: "Herinstalleer makro's",
-      reinstallHandout: 'Herinstalleer handout',
+      reinstallHandout: 'Herinstalleer uitdeelstuk',
       showHelp: 'Wys hulp',
       reorderConditions: 'Herrangskik toestandrye',
       reportToken: 'Wys token-toestande',
@@ -374,7 +374,7 @@ const TRANSLATION = {
       removed: 'Toestand verwyder',
       cleanup: 'Opruiming voltooi',
       macroReinstalled: "Makro's herinstalleer",
-      handoutReinstalled: 'Handout herinstalleer',
+      handoutReinstalled: 'Uitdeelstuk herinstalleer',
       warning: 'Waarskuwing',
       error: 'Fout',
       turnOrder: 'Beurtorde',
@@ -425,7 +425,7 @@ const TRANSLATION = {
         'Onbekende konfigurasieopsie. Gebruik --config om ondersteunde instellings te sien.',
       macroReinstalled:
         "Die makro's {wizard}, {multiTarget}, {reportToken}, {saved} en {classify} is vir alle huidige GM's herinstalleer.",
-      handoutReinstalled: 'Die hulp-handout {handout} is herinstalleer.',
+      handoutReinstalled: 'Die hulp-uitdeelstuk {handout} is herinstalleer.',
       duplicate:
         'Hierdie presiese kombinasie van bron, onderwerp, teiken, toestand en aangepaste teks is reeds aktief.',
       noTargets: 'Geen teiken-tokens gespesifiseer om die toestand op toe te pas nie.',
@@ -634,7 +634,7 @@ const TRANSLATION = {
     },
     ready: {
       welcome:
-        'Dankie dat jy {name} {version} geïnstalleer het. Maak die kieslys oop, of die assistent om jou eerste toestand by te voeg. Die hulp-handout verduidelik alles.',
+        'Dankie dat jy {name} {version} geïnstalleer het. Maak die kieslys oop, of die assistent om jou eerste toestand by te voeg. Die hulp-uitdeelstuk verduidelik alles.',
       hint: 'Die gereed-boodskap by elke begin is af. Skakel dit aan met !condition-tracker --config showReadyMessage true.',
     },
     role: {
@@ -650,7 +650,8 @@ const TRANSLATION = {
   handout: {
     versionLabel: 'Weergawe',
     subtitle: 'Bestuur van statuseffekte vir baie spelstelsels',
-    footerNote: 'Hierdie handout word outomaties geskep en bygewerk elke keer as die skrip laai.',
+    footerNote:
+      'Hierdie uitdeelstuk word outomaties geskep en bygewerk elke keer as die skrip laai.',
     overview: {
       heading: 'Oorsig',
       body: "Condition Tracker bestuur toestande en aangepaste effekte as geëtiketteerde rye in Roll20 se Turn Tracker. Pas toestande op tokens toe, volg hul duur volgens inisiatieforde en laat effekte wat verval het outomaties verwyder wanneer 'n beurt eindig. Baie spelstelsels word ondersteun — stel die spelstelsel een keer en die regte toestandlys word outomaties gebruik. Alle opdragte is slegs vir die GM en kan vanuit die klets of via die geïnstalleerde makro's uitgevoer word.",
@@ -760,7 +761,7 @@ const TRANSLATION = {
           'Plaas toestandrye in die Turn Tracker handmatig weer ná hul tokens',
         ],
         ['--reinstall-macro', "Herskep die GM-makro's of werk dit by"],
-        ['--reinstall-handout', 'Herskep die vertaalde hulp-handout of werk dit by'],
+        ['--reinstall-handout', 'Herskep die vertaalde hulp-uitdeelstuk of werk dit by'],
         [
           '--report-token',
           "Fluister vir die GM 'n toestandverslag vir elke gekose token (toestande wat dit ondergaan en veroorsaak)",
@@ -1051,7 +1052,7 @@ const TRANSLATION = {
         [
           'language',
           'en-US / fr / de / es / pt-BR / ko',
-          'Uitvoertaal vir kletsboodskappe en die hulp-handout',
+          'Uitvoertaal vir kletsboodskappe en die hulp-uitdeelstuk',
         ],
         [
           'showReadyMessage',
@@ -1109,7 +1110,7 @@ const TRANSLATION = {
     availableLocales: {
       heading: 'Beskikbare vertalings',
       intro:
-        'Gebruik die konfigurasie-opsie language om kletsboodskappe en die hulp-handout na enige ondersteunde taal te verander. Kort kodes word ook vir en, zh en pt aanvaar.',
+        'Gebruik die konfigurasie-opsie language om kletsboodskappe en die hulp-uitdeelstuk na enige ondersteunde taal te verander. Kort kodes word ook vir en, zh en pt aanvaar.',
       colLocale: 'Taalkode',
       colLanguage: 'Taal',
       colFile: 'Vertaallêer',

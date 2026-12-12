@@ -338,7 +338,7 @@ const TRANSLATION = {
       showConfig: 'Mostra configurazione',
       runCleanup: 'Esegui pulizia',
       reinstallMacros: 'Reinstalla le macro',
-      reinstallHandout: 'Reinstalla documento',
+      reinstallHandout: 'Reinstalla dispensa',
       showHelp: 'Mostra aiuto',
       reorderConditions: 'Riordina le righe delle condizioni',
       reportToken: 'Rapporto sulle condizioni del token',
@@ -371,7 +371,7 @@ const TRANSLATION = {
       removed: 'Condizione rimossa',
       cleanup: 'Pulizia completata',
       macroReinstalled: 'Macro reinstallate',
-      handoutReinstalled: 'Documento reinstallato',
+      handoutReinstalled: 'Dispensa reinstallata',
       warning: 'Avviso',
       error: 'Errore',
       turnOrder: 'Ordine di iniziativa',
@@ -422,7 +422,7 @@ const TRANSLATION = {
         'Opzione di configurazione sconosciuta. Usa --config per visualizzare le impostazioni supportate.',
       macroReinstalled:
         'Le macro {wizard}, {multiTarget}, {reportToken}, {saved} e {classify} sono state reinstallate per tutti i GM attuali.',
-      handoutReinstalled: 'Il documento di aiuto {handout} è stato reinstallato.',
+      handoutReinstalled: 'La dispensa di aiuto {handout} è stata reinstallata.',
       duplicate:
         'Questa combinazione esatta di fonte, soggetto, bersaglio, condizione e testo personalizzato è già attiva.',
       noTargets: "Nessun token bersaglio specificato per l'applicazione multi-bersaglio.",
@@ -637,7 +637,7 @@ const TRANSLATION = {
     },
     ready: {
       welcome:
-        'Grazie per aver installato {name} {version}. Apri il menu, o la procedura guidata per aggiungere la tua prima condizione. Il documento di aiuto spiega tutto.',
+        'Grazie per aver installato {name} {version}. Apri il menu, o la procedura guidata per aggiungere la tua prima condizione. La dispensa di aiuto spiega tutto.',
       hint: 'Il messaggio di avvio è disattivato. Attivalo con !condition-tracker --config showReadyMessage true.',
     },
     role: {
@@ -654,7 +654,7 @@ const TRANSLATION = {
     versionLabel: 'Versione',
     subtitle: 'Gestore multisistema di effetti di stato',
     footerNote:
-      'Questo documento viene creato e aggiornato automaticamente ogni volta che lo script viene caricato.',
+      'Questa dispensa viene creata e aggiornata automaticamente ogni volta che lo script viene caricato.',
     overview: {
       heading: 'Panoramica',
       body: "Condition Tracker gestisce condizioni ed effetti personalizzati come righe etichettate nel Turn Tracker di Roll20. Applica condizioni ai token, tieni traccia delle durate secondo l'ordine di iniziativa e lascia che gli effetti scaduti vengano rimossi automaticamente alla fine del turno. Supporta più sistemi di gioco: imposta il sistema una volta e la Mod userà automaticamente l'elenco di condizioni corretto. Tutti i comandi sono riservati al GM e si possono lanciare dalla chat o con le macro installate.",
@@ -773,7 +773,7 @@ const TRANSLATION = {
           'Riposiziona manualmente le righe delle condizioni dopo i rispettivi token nel Turn Tracker',
         ],
         ['--reinstall-macro', 'Ricrea o aggiorna le macro del GM'],
-        ['--reinstall-handout', 'Ricrea o aggiorna il documento di aiuto localizzato'],
+        ['--reinstall-handout', 'Ricrea o aggiorna la dispensa di aiuto localizzata'],
         [
           '--report-token',
           'Sussurra al GM un rapporto sulle condizioni di ciascun token selezionato (condizioni subite e inflitte)',
@@ -1089,7 +1089,7 @@ const TRANSLATION = {
         [
           'language',
           'en-US / fr / de / es / pt-BR / ko',
-          'Lingua dei messaggi nella chat e del documento di aiuto',
+          'Lingua dei messaggi nella chat e della dispensa di aiuto',
         ],
         [
           'showReadyMessage',
@@ -1147,7 +1147,7 @@ const TRANSLATION = {
     availableLocales: {
       heading: 'Traduzioni disponibili',
       intro:
-        "Usa l'opzione di configurazione language per impostare la lingua dei messaggi della chat e del documento di aiuto tra quelle supportate. Sono accettati anche gli alias brevi en, zh e pt.",
+        "Usa l'opzione di configurazione language per impostare la lingua dei messaggi della chat e della dispensa di aiuto tra quelle supportate. Sono accettati anche gli alias brevi en, zh e pt.",
       colLocale: 'Codice lingua',
       colLanguage: 'Lingua',
       colFile: 'File di traduzione',

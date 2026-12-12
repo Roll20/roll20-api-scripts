@@ -335,7 +335,7 @@ const TRANSLATION = {
       showConfig: 'הצג הגדרות',
       runCleanup: 'הרץ ניקוי',
       reinstallMacros: 'התקן פקודות מאקרו מחדש',
-      reinstallHandout: 'התקן דף עזרה מחדש',
+      reinstallHandout: 'התקן דף מידע מחדש',
       showHelp: 'הצג עזרה',
       reorderConditions: 'סדר מחדש את שורות המצבים',
       reportToken: 'דוח מצבי אסימון',
@@ -368,7 +368,7 @@ const TRANSLATION = {
       removed: 'מצב הוסר',
       cleanup: 'הניקוי הושלם',
       macroReinstalled: 'מאקרו הותקן מחדש',
-      handoutReinstalled: 'דף העזרה הותקן מחדש',
+      handoutReinstalled: 'דף המידע הותקן מחדש',
       warning: 'אזהרה',
       error: 'שגיאה',
       turnOrder: 'סדר תורות',
@@ -417,15 +417,15 @@ const TRANSLATION = {
       configReset: 'ההגדרות אופסו לברירות המחדל של ה־Mod.',
       unknownConfig: 'אפשרות הגדרה לא מוכרת. השתמש ב־--config להצגת ההגדרות הנתמכות.',
       macroReinstalled:
-        'פקודות המאקרו {wizard}, {multiTarget}, {reportToken}, {saved} ו־{classify} הותקנו מחדש עבור כל שחקני ה־GM הנוכחיים.',
-      handoutReinstalled: 'דף העזרה {handout} הותקן מחדש.',
+        'פקודות המאקרו {wizard}, {multiTarget}, {reportToken}, {saved} ו־{classify} הותקנו מחדש עבור כל המנחים הנוכחיים.',
+      handoutReinstalled: 'דף המידע {handout} הותקן מחדש.',
       duplicate: 'אותו מקור, מתווך, יעד, מצב וטקסט מותאם כבר פעילים.',
       noTargets: 'לא צוינו אסימוני יעד להחלה מרובת יעדים.',
       noSelection: 'בחר לפחות אסימון אחד בלוח לפני שימוש ב־--multi-target.',
       invalidIds: 'לא נמצאו מזהי אסימונים תקינים בבחירה הנוכחית.',
       reSelectTokens: 'לא ניתן למצוא את האסימונים שנבחרו במקור. בחר אותם שוב ונסה מחדש.',
       conditionNotFound: 'מזהה המצב לא נמצא.',
-      gmOnly: 'פקודות Condition Tracker מיועדות ל־GM בלבד.',
+      gmOnly: 'פקודות Condition Tracker מיועדות למנחה בלבד.',
       commandFailed: 'לא ניתן להשלים את הפקודה בבטחה. בדוק את מסוף ה־API לפרטים.',
       sourceTokenNotFound: 'אסימון המקור לא נמצא.',
       targetTokenNotFound: 'אסימון היעד לא נמצא.',
@@ -497,13 +497,13 @@ const TRANSLATION = {
       savedPromotedPublic: 'האפקט נוסף ל־Turn Tracker כציבורי.',
       savedPromotedMasked: 'האפקט נוסף ל־Turn Tracker כמוסווה — השחקנים רואים: {publicLabel}.',
       savedPromotedGm:
-        'האפקט גלוי ל־GM בלבד — לא תיווצר שורה ב־Turn Tracker. מערכת התזכורות תציג אותו כשהאסימון יגיע לראש סדר התורות.',
+        'האפקט גלוי למנחה בלבד — לא תיווצר שורה ב־Turn Tracker. מערכת התזכורות תציג אותו כשהאסימון יגיע לראש סדר התורות.',
       savedSnoozed: 'התזכורת נדחתה: {scope}.',
       savedSnoozeCleared: 'הדחייה בוטלה.',
       hiddenEffectsReminder: 'אפקטים נסתרים פעילים על {name}.',
       visibilityPublicHint: 'תווית מלאה גלויה לכל',
       visibilityMaskedHint: 'תווית מעורפלת שמוצגת לשחקנים',
-      visibilityGmHint: 'לחישה ל־GM בלבד, ללא שורה ב־Turn Tracker',
+      visibilityGmHint: 'לחישה למנחה בלבד, ללא שורה ב־Turn Tracker',
       macroNamePrompt: 'שם מאקרו',
       macroCreated: 'מאקרו נוצר: {macroName}',
       macroCreateFailed: 'יצירת המאקרו נכשלה: {reason}',
@@ -534,7 +534,7 @@ const TRANSLATION = {
       visibility: {
         public: 'ציבורי',
         masked: 'מוסווה',
-        gm: 'GM בלבד',
+        gm: 'למנחה בלבד',
       },
       snooze: {
         thisTurn: 'התור הזה',
@@ -544,14 +544,14 @@ const TRANSLATION = {
         rounds: 'סיבובים: {n}',
       },
       field: {
-        gmLabel: 'תווית GM',
+        gmLabel: 'תווית מנחה',
         publicLabel: 'תווית ציבורית',
         visibility: 'נראות',
         source: 'מקור',
         condition: 'מצב',
       },
       prompt: {
-        enterGmLabel: 'תיאור האפקט המלא (GM בלבד)',
+        enterGmLabel: 'תיאור האפקט המלא (למנחה בלבד)',
         enterPublicLabel: 'תווית מעורפלת שמוצגת לשחקנים',
       },
       snoozed: 'נדחתה',
@@ -613,7 +613,7 @@ const TRANSLATION = {
     },
     ready: {
       welcome:
-        'תודה שהתקנת את {name} {version}. פתח את התפריט, או את האשף כדי להוסיף את המצב הראשון שלך. דף העזרה מסביר הכול.',
+        'תודה שהתקנת את {name} {version}. פתח את התפריט, או את האשף כדי להוסיף את המצב הראשון שלך. דף המידע לעזרה מסביר הכול.',
       hint: 'הודעת המוכנות בכל הפעלה כבויה. הפעל אותה עם !condition-tracker --config showReadyMessage true.',
     },
     role: {
@@ -629,10 +629,10 @@ const TRANSLATION = {
   handout: {
     versionLabel: 'גרסה',
     subtitle: 'מנהל אפקטי מצב לריבוי מערכות משחק',
-    footerNote: 'דף עזרה זה נוצר ומתעדכן אוטומטית בכל טעינת הסקריפט.',
+    footerNote: 'דף מידע זה נוצר ומתעדכן אוטומטית בכל טעינת הסקריפט.',
     overview: {
       heading: 'סקירה כללית',
-      body: "Condition Tracker מנהל מצבים ואפקטים מותאמים כשורות מתויגות ב־Turn Tracker של Roll20. החל מצבים על אסימונים, עקוב אחר משכים לפי סדר היוזמה והסר אוטומטית אפקטים שפג תוקפם בסוף תור. תומך במערכות משחק רבות — הגדר את מערכת המשחק פעם אחת, וה־Mod ישתמש אוטומטית ברשימת המצבים הנכונה. כל הפקודות מיועדות ל־GM בלבד וניתן להפעיל אותן מהצ'אט או באמצעות פקודות המאקרו המותקנות.",
+      body: "Condition Tracker מנהל מצבים ואפקטים מותאמים כשורות מתויגות ב־Turn Tracker של Roll20. החל מצבים על אסימונים, עקוב אחר משכים לפי סדר היוזמה והסר אוטומטית אפקטים שפג תוקפם בסוף תור. תומך במערכות משחק רבות — הגדר את מערכת המשחק פעם אחת, וה־Mod ישתמש אוטומטית ברשימת המצבים הנכונה. כל הפקודות מיועדות למנחה בלבד וניתן להפעיל אותן מהצ'אט או באמצעות פקודות המאקרו המותקנות.",
     },
     quickStart: {
       heading: 'התחלה מהירה',
@@ -649,7 +649,7 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --report-token',
-          'בחר תחילה אסימון אחד או יותר, ולאחר מכן הפעל פקודה זו כדי לקבל לחישה ל־GM עם כל המצבים שחלים על כל אסימון נבחר וכל המצבים שהוא החיל על אחרים. זמין גם כמאקרו ConditionTrackerReportToken.',
+          'בחר תחילה אסימון אחד או יותר, ולאחר מכן הפעל פקודה זו כדי לקבל לחישה למנחה עם כל המצבים שחלים על כל אסימון נבחר וכל המצבים שהוא החיל על אחרים. זמין גם כמאקרו ConditionTrackerReportToken.',
         ],
         [
           '!condition-tracker --saved',
@@ -729,11 +729,11 @@ const TRANSLATION = {
         ],
         ['--cleanup', 'ניקוי נתונים — הסרת מצבים יתומים ושורות Turn Tracker יתומות'],
         ['--reorder-conditions', 'החזרה ידנית של שורות המצב אל מתחת לאסימונים שלהן ב־Turn Tracker'],
-        ['--reinstall-macro', 'יצירה או עדכון של פקודות המאקרו של ה־GM'],
-        ['--reinstall-handout', 'יצירה או עדכון של דף העזרה המתורגם'],
+        ['--reinstall-macro', 'יצירה או עדכון של פקודות המאקרו של המנחה'],
+        ['--reinstall-handout', 'יצירה או עדכון של דף המידע המתורגם לעזרה'],
         [
           '--report-token',
-          'לחישת דוח מצבים ל־GM בלבד עבור כל אסימון נבחר (מצבים שחלים עליו ומצבים שהחיל)',
+          'לחישת דוח מצבים למנחה בלבד עבור כל אסימון נבחר (מצבים שחלים עליו ומצבים שהחיל)',
         ],
         ['--saved', 'הצגת האפקטים השמורים ארוכי הטווח של האסימון הנבחר (יש לבחור אסימון תחילה)'],
         ['--saved add', "הוספת אפקט שמור (קללה, מחלה וכו') לאסימון הנבחר"],
@@ -741,7 +741,7 @@ const TRANSLATION = {
         ['--saved remove &lt;id&gt;', 'הסרת אפקט שמור לפי מזהה'],
         [
           '--saved promote &lt;id&gt; --visibility public|masked|gm',
-          'העתקת אפקט שמור ל־Turn Tracker (ציבורי/מוסווה) או סימונו כפעיל ל־GM בלבד',
+          'העתקת אפקט שמור ל־Turn Tracker (ציבורי/מוסווה) או סימונו כפעיל למנחה בלבד',
         ],
         [
           '--saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
@@ -772,7 +772,7 @@ const TRANSLATION = {
         ],
         [
           '--once true|false',
-          'יתרון / חיסרון בלבד: מנוצל בהתקפה הבאה; ה־GM מקבל כפתור ״סמן כמנוצל״',
+          'יתרון / חיסרון בלבד: מנוצל בהתקפה הבאה; המנחה מקבל כפתור ״סמן כמנוצל״',
         ],
         ['--reason &lt;text&gt;', 'יתרון / חיסרון בלבד: תווית סיבה שמוצגת בשורה (למשל עזרה)'],
         ['--used &lt;condition-id&gt;', 'הסרת אפקט חד־פעמי והכרזה שהוא נוצל'],
@@ -826,16 +826,17 @@ const TRANSLATION = {
         heading: 'אפשרויות נראות',
         rows: [
           ['public', "תווית האפקט המלאה גלויה ב־Turn Tracker ובצ'אט הציבורי."],
-          ['masked', 'תווית ציבורית מעורפלת מוצגת לשחקנים; הפרטים המלאים גלויים ל־GM בלבד.'],
+          ['masked', 'תווית ציבורית מעורפלת מוצגת לשחקנים; הפרטים המלאים גלויים למנחה בלבד.'],
           [
             'gm',
-            'אין שורה ב־Turn Tracker. הפרטים המלאים נשמרים בנתוני הסקריפט ונלחשים ל־GM כשהאסימון המושפע מגיע לראש היוזמה.',
+            'אין שורה ב־Turn Tracker. הפרטים המלאים נשמרים בנתוני הסקריפט ונלחשים למנחה כשהאסימון המושפע מגיע לראש היוזמה.',
           ],
         ],
       },
       commands: {
         heading: 'פקודות לאפקטים שמורים',
-        intro: 'כל פקודות --saved מיועדות ל־GM בלבד. בחר אסימון לפני הפעלת --saved או --saved add.',
+        intro:
+          'כל פקודות --saved מיועדות למנחה בלבד. בחר אסימון לפני הפעלת --saved או --saved add.',
         rows: [
           ['!condition-tracker --saved', 'הצג אפקטים שמורים עבור האסימון שנבחר.'],
           ['!condition-tracker --saved add', 'הפעל את האשף להוספת אפקט שמור.'],
@@ -846,11 +847,11 @@ const TRANSLATION = {
           ['!condition-tracker --saved remove &lt;id&gt;', 'הסר לצמיתות אפקט שמור.'],
           [
             '!condition-tracker --saved promote &lt;id&gt; --visibility public|masked|gm',
-            'העתק אפקט שמור ל־Turn Tracker (ציבורי או מוסווה) או אשר שהוא במעקב של ה־GM בלבד.',
+            'העתק אפקט שמור ל־Turn Tracker (ציבורי או מוסווה) או אשר שהוא במעקב של המנחה בלבד.',
           ],
           [
             '!condition-tracker --saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
-            'דחה תזכורת GM לתור הזה, ל־N סיבובים או לקרב הזה.',
+            'דחה תזכורת למנחה לתור הזה, ל־N סיבובים או לקרב הזה.',
           ],
           [
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
@@ -859,8 +860,8 @@ const TRANSLATION = {
         ],
       },
       reminders: {
-        heading: 'תזכורות GM',
-        body: 'כאשר אסימון עם אפקטים שמורים מסוג gm או masked מגיע לראש ה־Turn Tracker, ה־GM מקבל לחישה המפרטת את האפקטים הנסתרים עם כפתורי פעולה. תזכורות כפולות באותו תור אינן מוצגות. השתמש בכפתורי ״דחה״ כדי להשתיק תזכורות לתור אחד, למספר סיבובים או עד סוף הקרב הנוכחי.',
+        heading: 'תזכורות למנחה',
+        body: 'כאשר אסימון עם אפקטים שמורים מסוג gm או masked מגיע לראש ה־Turn Tracker, המנחה מקבל לחישה המפרטת את האפקטים הנסתרים עם כפתורי פעולה. תזכורות כפולות באותו תור אינן מוצגות. השתמש בכפתורי ״דחה״ כדי להשתיק תזכורות לתור אחד, למספר סיבובים או עד סוף הקרב הנוכחי.',
       },
     },
     actorClassification: {
@@ -950,7 +951,7 @@ const TRANSLATION = {
         [
           'suppressPublicChat',
           'true / false',
-          "השתקת כל הודעות הצ'אט הציבוריות (הודעות החלה והסרה). לחישות ל־GM אינן מושפעות.",
+          "השתקת כל הודעות הצ'אט הציבוריות (הודעות החלה והסרה). לחישות למנחה אינן מושפעות.",
         ],
         [
           'enablePostApplyMacroButtons',
@@ -960,14 +961,14 @@ const TRANSLATION = {
         [
           'moveDefeatedNpcsToMap',
           'true / false',
-          'כאשר NPC יורד ל־0 נקודות פגיעה, המצבים שעליו מסתיימים, והוא מוצא מסדר התורות ומועבר לשכבת המפה בלי לשאול. כבוי כברירת מחדל, כך שה־GM נשאל קודם.',
+          'כאשר NPC יורד ל־0 נקודות פגיעה, המצבים שעליו מסתיימים, והוא מוצא מסדר התורות ומועבר לשכבת המפה בלי לשאול. כבוי כברירת מחדל, כך שהמנחה נשאל קודם.',
         ],
         [
           'healthBar',
           'bar1_value / bar2_value / bar3_value',
-          'מד האסימון למעקב; כשהוא יורד ל־0 ה־GM מתבקש לנקות מצבים',
+          'מד האסימון למעקב; כשהוא יורד ל־0 המנחה מתבקש לנקות מצבים',
         ],
-        ['language', 'en-US / fr / de / es / pt-BR / ko', 'שפת הודעות הצ׳אט ודף העזרה'],
+        ['language', 'en-US / fr / de / es / pt-BR / ko', 'שפת הודעות הצ׳אט ודף המידע לעזרה'],
         [
           'showReadyMessage',
           'true / false',
@@ -1024,7 +1025,7 @@ const TRANSLATION = {
     availableLocales: {
       heading: 'תרגומים זמינים',
       intro:
-        "השתמש באפשרות ההגדרה language כדי לקבוע את שפת הודעות הצ'אט ודף העזרה לכל קוד שפה נתמך. כינויים קצרים מקובלים גם עבור en, zh ו־pt.",
+        "השתמש באפשרות ההגדרה language כדי לקבוע את שפת הודעות הצ'אט ודף המידע לעזרה לכל קוד שפה נתמך. כינויים קצרים מקובלים גם עבור en, zh ו־pt.",
       colLocale: 'קוד שפה',
       colLanguage: 'שפה',
       colFile: 'קובץ תרגום',

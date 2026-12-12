@@ -339,7 +339,7 @@ const TRANSLATION = {
       showConfig: 'Afficher la configuration',
       runCleanup: 'Lancer le nettoyage',
       reinstallMacros: 'Réinstaller les macros',
-      reinstallHandout: 'Réinstaller le livret',
+      reinstallHandout: 'Réinstaller le document',
       showHelp: 'Afficher l’aide',
       reorderConditions: 'Réordonner les lignes d’état',
       reportToken: 'Rapport des états du jeton',
@@ -372,7 +372,7 @@ const TRANSLATION = {
       removed: 'État supprimé',
       cleanup: 'Nettoyage terminé',
       macroReinstalled: 'Macros réinstallées',
-      handoutReinstalled: 'Livret réinstallé',
+      handoutReinstalled: 'Document réinstallé',
       warning: 'Avertissement',
       error: 'Erreur',
       turnOrder: 'Ordre d’initiative',
@@ -423,7 +423,7 @@ const TRANSLATION = {
         'Option de configuration inconnue. Utilisez --config pour voir les paramètres disponibles.',
       macroReinstalled:
         'Les macros {wizard}, {multiTarget}, {reportToken}, {saved} et {classify} ont été réinstallées pour tous les MJ actuels.',
-      handoutReinstalled: 'Le livret d’aide {handout} a été réinstallé.',
+      handoutReinstalled: 'Le document d’aide {handout} a été réinstallé.',
       duplicate:
         'Cette combinaison exacte de source, sujet, cible, état et texte personnalisé est déjà active.',
       noTargets: 'Aucun jeton cible spécifié pour l’application multi-cibles.',
@@ -634,7 +634,7 @@ const TRANSLATION = {
     },
     ready: {
       welcome:
-        'Merci d’avoir installé {name} {version}. Ouvrez le menu, ou l’assistant pour ajouter votre premier état. Le livret d’aide explique tout.',
+        'Merci d’avoir installé {name} {version}. Ouvrez le menu, ou l’assistant pour ajouter votre premier état. Le document d’aide explique tout.',
       hint: 'Le message de démarrage est désactivé. Activez-le avec !condition-tracker --config showReadyMessage true.',
     },
     role: {
@@ -650,7 +650,7 @@ const TRANSLATION = {
   handout: {
     versionLabel: 'Version',
     subtitle: 'Gestionnaire d’états multi-système',
-    footerNote: 'Ce livret est créé et mis à jour automatiquement à chaque chargement du script.',
+    footerNote: 'Ce document est créé et mis à jour automatiquement à chaque chargement du script.',
     overview: {
       heading: 'Présentation',
       body: 'Condition Tracker gère les états et les effets personnalisés sous forme de lignes étiquetées dans le Turn Tracker de Roll20. Appliquez des états aux jetons, suivez les durées selon l’ordre d’initiative et supprimez automatiquement les effets expirés à la fin d’un tour. Plusieurs systèmes de jeu sont pris en charge — définissez le système une fois et le Mod utilise automatiquement la bonne liste d’états. Toutes les commandes sont réservées au MJ et peuvent être lancées depuis le chat ou via les macros installées.',
@@ -766,7 +766,7 @@ const TRANSLATION = {
           'Replacer manuellement les lignes d’état après leurs jetons assignés dans le Turn Tracker',
         ],
         ['--reinstall-macro', 'Recréer ou mettre à jour les macros MJ'],
-        ['--reinstall-handout', 'Recréer ou mettre à jour le livret d’aide localisé'],
+        ['--reinstall-handout', 'Recréer ou mettre à jour le document d’aide localisé'],
         [
           '--report-token',
           'Murmurer au MJ un rapport des états de chaque jeton sélectionné (états subis et infligés)',
@@ -1069,7 +1069,7 @@ const TRANSLATION = {
         [
           'language',
           'en-US / fr / de / es / pt-BR / ko',
-          'Langue des messages de chat et du livret d’aide',
+          'Langue des messages de chat et du document d’aide',
         ],
         [
           'showReadyMessage',
@@ -1127,7 +1127,7 @@ const TRANSLATION = {
     availableLocales: {
       heading: 'Traductions disponibles',
       intro:
-        'Utilisez l’option de configuration language pour choisir la langue des messages de chat et du livret d’aide parmi celles prises en charge. Les alias courts en, zh et pt sont également acceptés.',
+        'Utilisez l’option de configuration language pour choisir la langue des messages de chat et du document d’aide parmi celles prises en charge. Les alias courts en, zh et pt sont également acceptés.',
       colLocale: 'Code de langue',
       colLanguage: 'Langue',
       colFile: 'Fichier de traduction',

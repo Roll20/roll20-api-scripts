@@ -336,7 +336,7 @@ const TRANSLATION = {
       showConfig: 'Mostrar configuração',
       runCleanup: 'Executar limpeza',
       reinstallMacros: 'Reinstalar macros',
-      reinstallHandout: 'Reinstalar documento',
+      reinstallHandout: 'Reinstalar folheto',
       showHelp: 'Mostrar ajuda',
       reorderConditions: 'Reordenar linhas de condição',
       reportToken: 'Relatório de condições do token',
@@ -369,7 +369,7 @@ const TRANSLATION = {
       removed: 'Condição removida',
       cleanup: 'Limpeza concluída',
       macroReinstalled: 'Macro reinstalada',
-      handoutReinstalled: 'Documento reinstalado',
+      handoutReinstalled: 'Folheto reinstalado',
       warning: 'Aviso',
       error: 'Erro',
       turnOrder: 'Ordem de iniciativa',
@@ -420,7 +420,7 @@ const TRANSLATION = {
         'Opção de configuração desconhecida. Utilize --config para ver as definições suportadas.',
       macroReinstalled:
         'As macros {wizard}, {multiTarget}, {reportToken}, {saved} e {classify} foram reinstaladas para todos os Mestres atuais.',
-      handoutReinstalled: 'O documento de ajuda {handout} foi reinstalado.',
+      handoutReinstalled: 'O folheto de ajuda {handout} foi reinstalado.',
       duplicate:
         'Esta combinação exata de origem, sujeito, alvo, condição e texto personalizado já está ativa.',
       noTargets: 'Não foram especificados tokens alvo para a aplicação multi-alvo.',
@@ -634,7 +634,7 @@ const TRANSLATION = {
     },
     ready: {
       welcome:
-        'Obrigado por instalar {name} {version}. Abra o menu, ou o assistente para adicionar a sua primeira condição. O documento de ajuda explica tudo.',
+        'Obrigado por instalar {name} {version}. Abra o menu, ou o assistente para adicionar a sua primeira condição. O folheto de ajuda explica tudo.',
       hint: 'A mensagem de «pronto» em cada arranque está desativada. Ative-a com !condition-tracker --config showReadyMessage true.',
     },
     role: {
@@ -651,7 +651,7 @@ const TRANSLATION = {
     versionLabel: 'Versão',
     subtitle: 'Gestor de efeitos de estado multissistema',
     footerNote:
-      'Este documento é criado e atualizado automaticamente sempre que o script é carregado.',
+      'Este folheto é criado e atualizado automaticamente sempre que o script é carregado.',
     overview: {
       heading: 'Visão geral',
       body: 'O Condition Tracker gere condições de estado e efeitos personalizados como linhas etiquetadas no Turn Tracker do Roll20. Aplique condições a tokens, acompanhe as durações por ordem de iniciativa e remova automaticamente os efeitos expirados quando um turno termina. Suporta vários sistemas de jogo — defina o sistema uma única vez e o Mod usará automaticamente a lista de condições correta. Todos os comandos são exclusivos do Mestre e podem ser ativados a partir do chat ou através das macros instaladas.',
@@ -764,7 +764,7 @@ const TRANSLATION = {
           'Reposicionar manualmente as linhas de condição a seguir aos tokens atribuídos no Turn Tracker',
         ],
         ['--reinstall-macro', 'Recriar ou atualizar as macros do Mestre'],
-        ['--reinstall-handout', 'Recriar ou atualizar o documento de ajuda no seu idioma'],
+        ['--reinstall-handout', 'Recriar ou atualizar o folheto de ajuda no seu idioma'],
         [
           '--report-token',
           'Sussurrar ao Mestre um relatório das condições que cada token selecionado sofre e causa',
@@ -1066,7 +1066,7 @@ const TRANSLATION = {
         [
           'language',
           'en-US / fr / de / es / pt-BR / ko',
-          'Idioma das mensagens do chat e do documento de ajuda',
+          'Idioma das mensagens do chat e do folheto de ajuda',
         ],
         [
           'showReadyMessage',
@@ -1124,7 +1124,7 @@ const TRANSLATION = {
     availableLocales: {
       heading: 'Traduções disponíveis',
       intro:
-        'Utilize a opção de configuração language para definir as mensagens do chat e o documento de ajuda para qualquer idioma suportado. Os aliases curtos também são aceites para en, zh e pt.',
+        'Utilize a opção de configuração language para definir as mensagens do chat e o folheto de ajuda para qualquer idioma suportado. Os aliases curtos também são aceites para en, zh e pt.',
       colLocale: 'Código do idioma',
       colLanguage: 'Idioma',
       colFile: 'Ficheiro de tradução',

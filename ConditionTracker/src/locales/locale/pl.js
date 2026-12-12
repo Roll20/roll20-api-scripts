@@ -248,14 +248,14 @@ const TRANSLATION = {
   ui: {
     wizard: {
       selectCondition: 'Wybierz stan',
-      selectSource: 'Wybierz token źródła',
-      selectTarget: 'Wybierz token celu',
+      selectSource: 'Wybierz żeton źródła',
+      selectTarget: 'Wybierz żeton celu',
       selectSubject: 'Wybierz podmiot',
       selectDuration: 'Wybierz czas trwania',
       confirmTargetTitle: 'Potwierdź listę celów',
       applyEffectTitle: 'Zastosuj efekt: {condition}',
-      noTokens: 'Nie znaleziono nazwanych tokenów na aktywnej stronie.',
-      confirmIntro: 'Następujące tokeny otrzymają stan:',
+      noTokens: 'Nie znaleziono nazwanych żetonów na aktywnej stronie.',
+      confirmIntro: 'Następujące żetony otrzymają stan:',
       confirmBtn: 'Potwierdź listę celów',
       enterDetails: 'Wprowadź szczegóły efektu',
       noneBtn: 'Brak',
@@ -338,10 +338,10 @@ const TRANSLATION = {
       showConfig: 'Pokaż konfigurację',
       runCleanup: 'Uruchom czyszczenie',
       reinstallMacros: 'Zainstaluj ponownie makra',
-      reinstallHandout: 'Zainstaluj ponownie handout',
+      reinstallHandout: 'Zainstaluj ponownie notatkę',
       showHelp: 'Pokaż pomoc',
       reorderConditions: 'Zmień kolejność wierszy stanów',
-      reportToken: 'Raport o stanach tokena',
+      reportToken: 'Raport o stanach żetonu',
       clearMarker: '✕ Usuń znacznik',
       savedEffects: 'Zapisane efekty',
       addSavedEffect: 'Dodaj zapisany efekt',
@@ -371,18 +371,18 @@ const TRANSLATION = {
       removed: 'Stan usunięty',
       cleanup: 'Czyszczenie zakończone',
       macroReinstalled: 'Makro zainstalowane ponownie',
-      handoutReinstalled: 'Handout zainstalowany ponownie',
+      handoutReinstalled: 'Notatka zainstalowana ponownie',
       warning: 'Ostrzeżenie',
       error: 'Błąd',
       turnOrder: 'Kolejność tur',
       noConditions: 'Brak stanów',
-      tokenMoved: 'Token przeniesiony',
+      tokenMoved: 'Żeton przeniesiony',
       markedDead: 'Oznaczony jako martwy',
       zeroHp: '{name} — 0 PW',
-      moveToken: '{name} — Przenieść token?',
+      moveToken: '{name} — Przenieść żeton?',
       scriptReady: 'Skrypt gotowy',
       conditionReorder: 'Kolejność tur zmieniona',
-      tokenReport: 'Raport o stanach tokena',
+      tokenReport: 'Raport o stanach żetonu',
       savedEffects: 'Zapisane efekty',
       savedAdd: 'Dodaj zapisany efekt',
       savedEdit: 'Edytuj zapisany efekt',
@@ -405,8 +405,8 @@ const TRANSLATION = {
       promptUi: 'Kreator',
       examples: 'Przykłady',
       summary: 'Podsumowanie',
-      appliedTo: 'Stany działające na token',
-      appliedBy: 'Stany wywołane przez token',
+      appliedTo: 'Stany działające na żeton',
+      appliedBy: 'Stany wywołane przez żeton',
       savedEffectsFor: 'Zapisane efekty: {name}',
       visibility: 'Widoczność',
       snoozeOptions: 'Odłóż przypomnienie',
@@ -422,25 +422,25 @@ const TRANSLATION = {
         'Nieznana opcja konfiguracji. Użyj --config, aby wyświetlić obsługiwane ustawienia.',
       macroReinstalled:
         'Makra {wizard}, {multiTarget}, {reportToken}, {saved} i {classify} zostały ponownie zainstalowane dla wszystkich obecnych MG.',
-      handoutReinstalled: 'Handout pomocy {handout} został ponownie zainstalowany.',
+      handoutReinstalled: 'Notatka pomocy {handout} została ponownie zainstalowana.',
       duplicate:
         'Dokładnie takie połączenie źródła, podmiotu, celu, stanu i własnego tekstu jest już aktywne.',
-      noTargets: 'Nie podano tokenów celu dla zastosowania do wielu celów.',
-      noSelection: 'Wybierz przynajmniej jeden token na planszy przed użyciem --multi-target.',
-      invalidIds: 'Nie znaleziono prawidłowych identyfikatorów tokenów w bieżącym zaznaczeniu.',
+      noTargets: 'Nie podano żetonów celu dla zastosowania do wielu celów.',
+      noSelection: 'Wybierz przynajmniej jeden żeton na planszy przed użyciem --multi-target.',
+      invalidIds: 'Nie znaleziono prawidłowych identyfikatorów żetonów w bieżącym zaznaczeniu.',
       reSelectTokens:
-        'Nie udało się znaleźć żadnego z pierwotnie wybranych tokenów. Wybierz tokeny ponownie i spróbuj jeszcze raz.',
+        'Nie udało się znaleźć żadnego z pierwotnie wybranych żetonów. Wybierz żetony ponownie i spróbuj jeszcze raz.',
       conditionNotFound: 'Nie znaleziono stanu o tym identyfikatorze.',
       gmOnly: 'Polecenia Condition Trackera są dostępne tylko dla MG.',
       commandFailed:
         'Polecenia nie można było bezpiecznie wykonać. Szczegóły znajdziesz w konsoli API.',
-      sourceTokenNotFound: 'Nie znaleziono tokena źródła.',
-      targetTokenNotFound: 'Nie znaleziono tokena celu.',
-      subjectTokenNotFound: 'Nie znaleziono tokena podmiotu.',
+      sourceTokenNotFound: 'Nie znaleziono żetonu źródła.',
+      targetTokenNotFound: 'Nie znaleziono żetonu celu.',
+      subjectTokenNotFound: 'Nie znaleziono żetonu podmiotu.',
       tokenRefNotFound:
-        'Nie znaleziono tokena ({role}) „{value}” według identyfikatora, nazwy tokena ani imienia postaci.',
+        'Nie znaleziono żetonu ({role}) „{value}” według identyfikatora, nazwy żetonu ani imienia postaci.',
       tokenRefAmbiguous:
-        'Token ({role}) „{value}” pasuje do wielu tokenów: {matches}. Użyj identyfikatora tokena lub dokładniejszej nazwy.',
+        'Żeton ({role}) „{value}” pasuje do wielu żetonów: {matches}. Użyj identyfikatora żetonu lub dokładniejszej nazwy.',
       invalidGameSystem:
         'Nieprawidłowy system gry. Użyj --config gameSystem &lt;id&gt;. Obsługiwane systemy:',
       gameSystemSet: 'System gry ustawiony na {system}. Przywrócono domyślne znaczniki systemu.',
@@ -455,7 +455,7 @@ const TRANSLATION = {
       markerNameRequired: 'Konfiguracja znacznika wymaga niepustej nazwy znacznika.',
       markerSet: 'Znacznik stanu {condition} ustawiony na {marker}.',
       markerCleared: 'Znacznik stanu {condition} został usunięty.',
-      noMarkersFound: 'W tej kampanii nie są dostępne żadne znaczniki tokenów.',
+      noMarkersFound: 'W tej kampanii nie są dostępne żadne znaczniki żetonów.',
       markerPickerCurrent: 'Obecny: {marker}',
       markerPickerNone: 'Obecny: brak',
       healthBarSet: 'Pasek zdrowia ustawiony na {bar}.',
@@ -478,29 +478,29 @@ const TRANSLATION = {
       markIncapacitated: 'Dodaj stan Obezwładniony',
       removeFromTurnOrder: 'Usuń z kolejności tur',
       alreadyIncapacitated: '{name} ma już stan Obezwładniony.',
-      tokenRemovedFromTurn: 'Token {name} został usunięty z kolejności tur.',
-      tokenNotInTurn: 'Nie znaleziono tokena {name} w kolejności tur.',
+      tokenRemovedFromTurn: 'Żeton {name} został usunięty z kolejności tur.',
+      tokenNotInTurn: 'Nie znaleziono żetonu {name} w kolejności tur.',
       moveTokenPrompt:
-        'Przenieść token {name} na warstwę mapy, żeby pozostał widoczny, ale nie przeszkadzał innym tokenom?',
+        'Przenieść żeton {name} na warstwę mapy, żeby pozostał widoczny, ale nie przeszkadzał innym żetonom?',
       moveTokenBtn: 'Przenieś na warstwę mapy: {name}',
-      tokenMoved: 'Token {name} został przeniesiony na warstwę mapy.',
-      tokenNotFound: 'Nie znaleziono tokena.',
+      tokenMoved: 'Żeton {name} został przeniesiony na warstwę mapy.',
+      tokenNotFound: 'Nie znaleziono żetonu.',
       noActiveConditions: '{name} nie ma aktywnych stanów do usunięcia.',
-      deadNoConditions: 'Token {name} został oznaczony jako martwy. Nie było aktywnych stanów.',
+      deadNoConditions: 'Żeton {name} został oznaczony jako martwy. Nie było aktywnych stanów.',
       scriptReady: '{name} działa w wersji {version}.',
       reachedZeroHp: '{name} ma 0 PW',
       manuallyRemoved: 'usunięto ręcznie',
       durationExpired: 'czas trwania minął',
-      markedAsDead: 'token {name} został oznaczony jako martwy',
+      markedAsDead: 'żeton {name} został oznaczony jako martwy',
       conditionReorder:
-        'Kolejność tur się zmieniła i niektóre wiersze stanów mogą być nie na swoim miejscu (liczba: {count}). Kliknij poniżej, aby przywrócić je pod przypisane tokeny.',
-      conditionsReordered: 'Wiersze stanów zostały przesunięte pod przypisane tokeny.',
+        'Kolejność tur się zmieniła i niektóre wiersze stanów mogą być nie na swoim miejscu (liczba: {count}). Kliknij poniżej, aby przywrócić je pod przypisane żetony.',
+      conditionsReordered: 'Wiersze stanów zostały przesunięte pod przypisane żetony.',
       noTokensSelectedReport:
-        'Wybierz co najmniej jeden token na planszy przed użyciem --report-token.',
-      noConditionsAppliedTo: 'Na token {name} nie działają żadne aktywne stany.',
-      noConditionsAppliedBy: 'Token {name} nie wywołuje u innych żadnych aktywnych stanów.',
-      noSavedEffects: 'Token {name} nie ma zapisanych efektów.',
-      noTokenSelectedSaved: 'Wybierz token na planszy przed użyciem --saved.',
+        'Wybierz co najmniej jeden żeton na planszy przed użyciem --report-token.',
+      noConditionsAppliedTo: 'Na żeton {name} nie działają żadne aktywne stany.',
+      noConditionsAppliedBy: 'Żeton {name} nie wywołuje u innych żadnych aktywnych stanów.',
+      noSavedEffects: 'Żeton {name} nie ma zapisanych efektów.',
+      noTokenSelectedSaved: 'Wybierz żeton na planszy przed użyciem --saved.',
       savedEffectAdded: 'Dodano zapisany efekt: {name}.',
       savedEffectUpdated: 'Zapisany efekt został zaktualizowany.',
       savedEffectRemoved: 'Zapisany efekt został usunięty.',
@@ -511,10 +511,10 @@ const TRANSLATION = {
       savedPromotedMasked:
         'Efekt dodany do Turn Trackera jako zamaskowany — gracze widzą: {publicLabel}.',
       savedPromotedGm:
-        'Efekt jest tylko dla MG — w Turn Trackerze nie powstanie żaden wiersz. Przypomnienie pojawi się, gdy ten token dotrze na początek kolejności tur.',
+        'Efekt jest tylko dla MG — w Turn Trackerze nie powstanie żaden wiersz. Przypomnienie pojawi się, gdy ten żeton dotrze na początek kolejności tur.',
       savedSnoozed: 'Przypomnienie odłożone: {scope}.',
       savedSnoozeCleared: 'Odłożenie anulowane.',
-      hiddenEffectsReminder: 'Na token {name} działają ukryte efekty.',
+      hiddenEffectsReminder: 'Na żeton {name} działają ukryte efekty.',
       visibilityPublicHint: 'pełna etykieta widoczna dla wszystkich',
       visibilityMaskedHint: 'gracze widzą ogólnikową etykietę',
       visibilityGmHint: 'tylko szept do MG, bez wiersza w Turn Trackerze',
@@ -531,7 +531,7 @@ const TRANSLATION = {
       effectUsed: 'wykorzystano',
       unknownPreset: 'Nieznane ustawienie wstępne. Dostępne ustawienia wstępne: {presets}.',
       npcDefeatedAuto:
-        'Token {name} spadł do 0 PW, więc został usunięty z kolejności tur i przeniesiony na warstwę mapy. Zakończone stany: {count}.',
+        'Żeton {name} spadł do 0 PW, więc został usunięty z kolejności tur i przeniesiony na warstwę mapy. Zakończone stany: {count}.',
     },
     removal: {
       conditionField: 'Stan',
@@ -574,17 +574,17 @@ const TRANSLATION = {
     classify: {
       title: 'Klasyfikacja postaci',
       showTitle: 'Diagnostyka klasyfikacji',
-      showHeading: 'Szczegóły klasyfikacji tokena',
+      showHeading: 'Szczegóły klasyfikacji żetonu',
       resultHeading: 'Zastosowano nadpisanie',
-      noSelection: 'Wybierz co najmniej jeden token na planszy przed użyciem --classify.',
+      noSelection: 'Wybierz co najmniej jeden żeton na planszy przed użyciem --classify.',
       invalidType: 'Nieprawidłowy typ klasyfikacji: {type}. Użyj pc, npc, ignored lub auto.',
       set: '{name} → {type} (zakres: {scope})',
       cleared:
         '{name}: nadpisanie usunięte (zakres: {scope}) — przywrócono automatyczne wykrywanie.',
-      setTokenFallback: '{name} → {type} (nadpisanie na tokenie — brak powiązanej karty postaci).',
+      setTokenFallback: '{name} → {type} (nadpisanie na żetonie — brak powiązanej karty postaci).',
       clearedTokenFallback:
-        '{name}: nadpisanie na tokenie usunięte — przywrócono automatyczne wykrywanie.',
-      fieldToken: 'Token',
+        '{name}: nadpisanie na żetonie usunięte — przywrócono automatyczne wykrywanie.',
+      fieldToken: 'Żeton',
       fieldType: 'Klasyfikacja',
       fieldSource: 'Źródło',
       fieldReason: 'Powód',
@@ -596,7 +596,7 @@ const TRANSLATION = {
         auto: 'Automatyczny',
       },
       scopes: {
-        token: 'token',
+        token: 'żeton',
         character: 'postać',
       },
       sources: {
@@ -604,14 +604,14 @@ const TRANSLATION = {
         attribute: 'atrybut karty postaci',
         controlledBy: 'kto kontroluje postać',
         eligibility: 'kwalifikacja do śledzenia',
-        tokenOverride: 'nadpisanie na tokenie',
+        tokenOverride: 'nadpisanie na żetonie',
         characterOverride: 'nadpisanie na postaci',
         fallback: 'domyślnie',
       },
       reasons: {
-        noToken: 'nie znaleziono tokena',
-        tokenOverride: 'ustawione dla tokena {name}',
-        unlinked: 'token nie jest powiązany z postacią',
+        noToken: 'nie znaleziono żetonu',
+        tokenOverride: 'ustawione dla żetonu {name}',
+        unlinked: 'żeton nie jest powiązany z postacią',
         characterOverride: 'atrybut {attr} postaci',
         noCharacter: 'nie znaleziono postaci',
         fallback: 'powiązany z postacią, brak innych wskazówek',
@@ -625,12 +625,12 @@ const TRANSLATION = {
     },
     apply: {
       turnAppended: 'Celu nie było w kolejności tur; wiersz stanu dodano na końcu.',
-      turnInserted: 'Wiersz stanu wstawiono pod tokenem celu.',
+      turnInserted: 'Wiersz stanu wstawiono pod żetonem celu.',
       usesField: 'Użycia',
     },
     ready: {
       welcome:
-        'Dziękujemy za zainstalowanie {name} {version}. Otwórz menu lub kreator, aby dodać pierwszy stan. Handout pomocy wyjaśnia wszystko.',
+        'Dziękujemy za zainstalowanie {name} {version}. Otwórz menu lub kreator, aby dodać pierwszy stan. Notatka pomocy wyjaśnia wszystko.',
       hint: 'Komunikat gotowości przy każdym starcie jest wyłączony. Włącz go poleceniem !condition-tracker --config showReadyMessage true.',
     },
     role: {
@@ -647,10 +647,10 @@ const TRANSLATION = {
     versionLabel: 'Wersja',
     subtitle: 'Menedżer stanów i efektów dla wielu systemów gry',
     footerNote:
-      'Ten handout jest automatycznie tworzony i aktualizowany przy każdym wczytaniu skryptu.',
+      'Ta notatka jest automatycznie tworzona i aktualizowana przy każdym wczytaniu skryptu.',
     overview: {
       heading: 'Przegląd',
-      body: 'Condition Tracker zarządza stanami i własnymi efektami jako opisanymi wierszami w Turn Trackerze Roll20. Nakładaj stany na tokeny, śledź czas ich trwania według kolejności inicjatywy i automatycznie usuwaj wygasłe efekty na końcu tury. Obsługuje wiele systemów gry — wystarczy raz ustawić system, a właściwa lista stanów zostanie użyta automatycznie. Wszystkie polecenia są dostępne tylko dla MG i można je uruchamiać z czatu lub za pomocą zainstalowanych makr.',
+      body: 'Condition Tracker zarządza stanami i własnymi efektami jako opisanymi wierszami w Turn Trackerze Roll20. Nakładaj stany na żetony, śledź czas ich trwania według kolejności inicjatywy i automatycznie usuwaj wygasłe efekty na końcu tury. Obsługuje wiele systemów gry — wystarczy raz ustawić system, a właściwa lista stanów zostanie użyta automatycznie. Wszystkie polecenia są dostępne tylko dla MG i można je uruchamiać z czatu lub za pomocą zainstalowanych makr.',
     },
     quickStart: {
       heading: 'Szybki start',
@@ -659,23 +659,23 @@ const TRANSLATION = {
       rows: [
         [
           '!condition-tracker --prompt',
-          'Kreator krok po kroku — interaktywnie wybierz stan, tokeny i czas trwania. Dostępny również jako makro ConditionTrackerWizard.',
+          'Kreator krok po kroku — interaktywnie wybierz stan, żetony i czas trwania. Dostępny również jako makro ConditionTrackerWizard.',
         ],
         [
           '!condition-tracker --multi-target',
-          'Zastosuj jeden stan do kilku tokenów jednocześnie. Dostępne również jako makro ConditionTrackerMultiTarget.',
+          'Zastosuj jeden stan do kilku żetonów jednocześnie. Dostępne również jako makro ConditionTrackerMultiTarget.',
         ],
         [
           '!condition-tracker --report-token',
-          'Najpierw wybierz jeden lub więcej tokenów, a następnie uruchom to polecenie, aby MG otrzymał szept z listą wszystkich stanów, które działają na każdy wybrany token lub zostały przez niego wywołane. Dostępne również jako makro ConditionTrackerReportToken.',
+          'Najpierw wybierz jeden lub więcej żetonów, a następnie uruchom to polecenie, aby MG otrzymał szept z listą wszystkich stanów, które działają na każdy wybrany żeton lub zostały przez niego wywołane. Dostępne również jako makro ConditionTrackerReportToken.',
         ],
         [
           '!condition-tracker --saved',
-          'Najpierw wybierz token, a następnie uruchom to polecenie, aby wyświetlić jego zapisane długotrwałe efekty (klątwy, choroby, ukryte osłabienia itp.) i nimi zarządzać. Dostępne również jako makro ConditionTrackerSaved.',
+          'Najpierw wybierz żeton, a następnie uruchom to polecenie, aby wyświetlić jego zapisane długotrwałe efekty (klątwy, choroby, ukryte osłabienia itp.) i nimi zarządzać. Dostępne również jako makro ConditionTrackerSaved.',
         ],
         [
           '!condition-tracker --classify show',
-          'Najpierw wybierz co najmniej jeden token, a następnie uruchom to polecenie, aby otrzymać szept diagnostyczny z klasyfikacją postaci każdego tokena, źródłem wykrycia i powodem. Użyj --classify pc|npc|ignored, aby nadpisać klasyfikację, lub --classify auto, aby przywrócić automatyczne wykrywanie. Dostępne również jako makro ConditionTrackerClassify.',
+          'Najpierw wybierz co najmniej jeden żeton, a następnie uruchom to polecenie, aby otrzymać szept diagnostyczny z klasyfikacją postaci każdego żetonu, źródłem wykrycia i powodem. Użyj --classify pc|npc|ignored, aby nadpisać klasyfikację, lub --classify auto, aby przywrócić automatyczne wykrywanie. Dostępne również jako makro ConditionTrackerClassify.',
         ],
         [
           '!condition-tracker --menu',
@@ -686,7 +686,7 @@ const TRANSLATION = {
     examples: {
       heading: 'Przykłady makr dla typowych stanów',
       intro:
-        'To podstawowe makra, które możesz wkleić do akcji tokena lub makra czatu i rozbudować według potrzeb. Wielkość liter w nazwach nie ma znaczenia; pierwszeństwo mają dokładne nazwy, potem jednoznaczne dopasowania częściowe.',
+        'To podstawowe makra, które możesz wkleić do akcji żetonu lub makra czatu i rozbudować według potrzeb. Wielkość liter w nazwach nie ma znaczenia; pierwszeństwo mają dokładne nazwy, potem jednoznaczne dopasowania częściowe.',
       colMacro: 'Makro',
       colEvent: 'Typowa sytuacja',
       rows: [
@@ -696,7 +696,7 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --prompt --condition Prone',
-          'Powalenie tokena z wybranym już stanem.',
+          'Powalenie żetonu z wybranym już stanem.',
         ],
         [
           '!condition-tracker --prompt --condition Poisoned',
@@ -712,15 +712,15 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --source "Sir Galahad" --target "Goblin Boss" --condition Grappled --duration 1 round',
-          'Bezpośrednie zastosowanie z użyciem dokładnych nazw tokenów lub imion postaci (wielkość liter nie ma znaczenia).',
+          'Bezpośrednie zastosowanie z użyciem dokładnych nazw żetonów lub imion postaci (wielkość liter nie ma znaczenia).',
         ],
         [
           '!condition-tracker --source gala --target boss --condition Prone --duration 1 round',
-          'Bezpośrednie zastosowanie z użyciem jednoznacznych fragmentów nazw; jeśli pasuje wiele tokenów, Mod poprosi o dokładniejszą nazwę lub identyfikator tokena.',
+          'Bezpośrednie zastosowanie z użyciem jednoznacznych fragmentów nazw; jeśli pasuje wiele żetonów, Mod poprosi o dokładniejszą nazwę lub identyfikator żetonu.',
         ],
         [
           '!condition-tracker --preset help',
-          'Akcja Pomoc: wybierz pomocnika (na przykład chowańca), a następnie atakowaną istotę. Następny atak na nią ma ułatwienie, dopóki nie zostanie ono wykorzystane lub nie rozpocznie się następna tura pomocnika. Dodaj --source z nazwą lub identyfikatorem tokena, aby z góry wybrać pomocnika.',
+          'Akcja Pomoc: wybierz pomocnika (na przykład chowańca), a następnie atakowaną istotę. Następny atak na nią ma ułatwienie, dopóki nie zostanie ono wykorzystane lub nie rozpocznie się następna tura pomocnika. Dodaj --source z nazwą lub identyfikatorem żetonu, aby z góry wybrać pomocnika.',
         ],
         [
           '!condition-tracker --source Wizard --target Ogre --condition Advantage --attacker any --reason Faerie Fire --duration 10 rounds',
@@ -734,11 +734,11 @@ const TRANSLATION = {
       colDesc: 'Opis',
       rows: [
         ['--prompt', 'Interaktywny kreator krok po kroku'],
-        ['--multi-target', 'Zastosuj stan do wielu tokenów celu naraz'],
+        ['--multi-target', 'Zastosuj stan do wielu żetonów celu naraz'],
         ['--menu', 'Pokaż główne menu (dodaj remove, aby otworzyć menu usuwania)'],
         [
           '--source X --target Y --condition Z',
-          'Zastosuj stan bezpośrednio bez kreatora (X/Y może być identyfikatorem tokena, nazwą tokena lub imieniem powiązanej postaci; wielkość liter nie ma znaczenia i wystarczy jednoznaczny fragment nazwy)',
+          'Zastosuj stan bezpośrednio bez kreatora (X/Y może być identyfikatorem żetonu, nazwą żetonu lub imieniem powiązanej postaci; wielkość liter nie ma znaczenia i wystarczy jednoznaczny fragment nazwy)',
         ],
         [
           '--duration &lt;wartość&gt;',
@@ -757,19 +757,19 @@ const TRANSLATION = {
         ['--cleanup', 'Uporządkuj dane — usuń osierocone stany i wiersze Turn Trackera'],
         [
           '--reorder-conditions',
-          'Ręcznie przenieś wiersze stanów pod przypisane im tokeny w Turn Trackerze',
+          'Ręcznie przenieś wiersze stanów pod przypisane im żetony w Turn Trackerze',
         ],
         ['--reinstall-macro', 'Utwórz ponownie lub zaktualizuj makra MG'],
-        ['--reinstall-handout', 'Utwórz ponownie lub zaktualizuj handout pomocy w swoim języku'],
+        ['--reinstall-handout', 'Utwórz ponownie lub zaktualizuj notatkę pomocy w swoim języku'],
         [
           '--report-token',
-          'Szepnij MG raport o stanach każdego wybranego tokena (działających na niego i wywołanych przez niego)',
+          'Szepnij MG raport o stanach każdego wybranego żetonu (działających na niego i wywołanych przez niego)',
         ],
         [
           '--saved',
-          'Wyświetl zapisane długotrwałe efekty wybranego tokena (najpierw wybierz token)',
+          'Wyświetl zapisane długotrwałe efekty wybranego żetonu (najpierw wybierz żeton)',
         ],
-        ['--saved add', 'Dodaj zapisany efekt (klątwę, chorobę itp.) do wybranego tokena'],
+        ['--saved add', 'Dodaj zapisany efekt (klątwę, chorobę itp.) do wybranego żetonu'],
         ['--saved edit &lt;id&gt;', 'Edytuj istniejący zapisany efekt według identyfikatora'],
         ['--saved remove &lt;id&gt;', 'Usuń zapisany efekt według identyfikatora'],
         [
@@ -787,15 +787,15 @@ const TRANSLATION = {
         ],
         [
           '--classify pc|npc|ignored',
-          'Nadpisz typ postaci wybranych tokenów — najpierw wybierz token(y). Domyślny zakres to postać (zapisuje atrybut ct_mod_actor_type); dodaj --scope token, aby zapisać go zamiast tego w stanie skryptu',
+          'Nadpisz typ postaci wybranych żetonów — najpierw wybierz token(y). Domyślny zakres to postać (zapisuje atrybut ct_mod_actor_type); dodaj --scope token, aby zapisać go zamiast tego w stanie skryptu',
         ],
         [
           '--classify auto',
-          'Usuń nadpisanie typu postaci i przywróć automatyczne wykrywanie dla wybranych tokenów',
+          'Usuń nadpisanie typu postaci i przywróć automatyczne wykrywanie dla wybranych żetonów',
         ],
         [
           '--classify show',
-          'Szepnij diagnostykę klasyfikacji każdego wybranego tokena — wykryty typ, źródło wykrycia i powód',
+          'Szepnij diagnostykę klasyfikacji każdego wybranego żetonu — wykryty typ, źródło wykrycia i powód',
         ],
         ['--help', 'Pokaż na czacie krótką kartę pomocy'],
         [
@@ -849,26 +849,26 @@ const TRANSLATION = {
     durationOptions: {
       heading: 'Opcje czasu trwania',
       intro:
-        'Liczby rund są widoczne w kolumnie pr Turn Trackera i zmniejszają się, gdy kończy się tura tokena, z którym powiązano efekt. Czasy trwania powiązane z turą oznaczone są ⏳, a efekty jednorazowe 1×.',
+        'Liczby rund są widoczne w kolumnie pr Turn Trackera i zmniejszają się, gdy kończy się tura żetonu, z którym powiązano efekt. Czasy trwania powiązane z turą oznaczone są ⏳, a efekty jednorazowe 1×.',
       colOption: 'Opcja',
       colBehaviour: 'Zachowanie',
       rows: [
         ['Do usunięcia', 'Stałe — trzeba usunąć ręcznie przez menu lub --remove'],
         [
           'Koniec następnej tury celu',
-          'Wygasa, gdy w inicjatywie kończy się następna tura tokena celu',
+          'Wygasa, gdy w inicjatywie kończy się następna tura żetonu celu',
         ],
         [
           'Koniec następnej tury źródła',
-          'Wygasa, gdy w inicjatywie kończy się następna tura tokena źródła',
+          'Wygasa, gdy w inicjatywie kończy się następna tura żetonu źródła',
         ],
         [
           '1 / 2 / 3 / 10 rund',
-          'Stałe odliczanie; zmniejsza się o jeden na końcu każdej tury tokena, z którym powiązano efekt',
+          'Stałe odliczanie; zmniejsza się o jeden na końcu każdej tury żetonu, z którym powiązano efekt',
         ],
         [
           'Początek następnej tury źródła',
-          'Wygasa wraz z rozpoczęciem następnej tury tokena źródła (Pomoc, Unik i podobne efekty)',
+          'Wygasa wraz z rozpoczęciem następnej tury żetonu źródła (Pomoc, Unik i podobne efekty)',
         ],
       ],
     },
@@ -886,16 +886,16 @@ const TRANSLATION = {
           ['masked', 'Gracze widzą ogólnikową etykietę publiczną; pełne szczegóły zna tylko MG.'],
           [
             'gm',
-            'Brak wiersza w Turn Trackerze. Pełne szczegóły są przechowywane w stanie skryptu i szeptane do MG, gdy dotknięty efektem token dotrze na początek inicjatywy.',
+            'Brak wiersza w Turn Trackerze. Pełne szczegóły są przechowywane w stanie skryptu i szeptane do MG, gdy dotknięty efektem żeton dotrze na początek inicjatywy.',
           ],
         ],
       },
       commands: {
         heading: 'Polecenia zapisanych efektów',
         intro:
-          'Wszystkie polecenia --saved są dostępne tylko dla MG. Wybierz token przed uruchomieniem --saved lub --saved add.',
+          'Wszystkie polecenia --saved są dostępne tylko dla MG. Wybierz żeton przed uruchomieniem --saved lub --saved add.',
         rows: [
-          ['!condition-tracker --saved', 'Wyświetl zapisane efekty wybranego tokena.'],
+          ['!condition-tracker --saved', 'Wyświetl zapisane efekty wybranego żetonu.'],
           ['!condition-tracker --saved add', 'Uruchom kreator dodawania zapisanego efektu.'],
           [
             '!condition-tracker --saved edit &lt;id&gt;',
@@ -918,26 +918,26 @@ const TRANSLATION = {
       },
       reminders: {
         heading: 'Przypomnienia dla MG',
-        body: 'Gdy token z zapisanymi efektami gm lub masked dotrze na początek Turn Trackera, MG otrzymuje szept z listą ukrytych efektów i przyciskami akcji. Powtórne przypomnienia w tej samej turze są pomijane. Przyciskami Odłóż możesz wyciszyć przypomnienia na turę, na określoną liczbę rund lub do końca bieżącej walki.',
+        body: 'Gdy żeton z zapisanymi efektami gm lub masked dotrze na początek Turn Trackera, MG otrzymuje szept z listą ukrytych efektów i przyciskami akcji. Powtórne przypomnienia w tej samej turze są pomijane. Przyciskami Odłóż możesz wyciszyć przypomnienia na turę, na określoną liczbę rund lub do końca bieżącej walki.',
       },
     },
     actorClassification: {
       heading: 'Klasyfikacja postaci',
       intro:
-        'Condition Tracker automatycznie określa, czy każdy token to BG, BN czy ignorowany obiekt (pinezki na mapie, scenografia, szablony zaklęć). Niepowiązane tokeny są domyślnie ignorowane. Użyj --classify, aby nadpisać automatyczne wykrywanie dla dowolnego tokena.',
+        'Condition Tracker automatycznie określa, czy każdy żeton to BG, BN czy ignorowany obiekt (pinezki na mapie, scenografia, szablony zaklęć). Niepowiązane żetony są domyślnie ignorowane. Użyj --classify, aby nadpisać automatyczne wykrywanie dla dowolnego żetonu.',
       detectionOrder: {
         heading: 'Kolejność wykrywania',
         colStep: 'Krok',
         colCheck: 'Sprawdzenie',
         colResult: 'Wynik',
         rows: [
-          ['1', 'Nadpisanie zapisane dla tokena (--classify --scope token)', 'pc / npc / ignored'],
+          ['1', 'Nadpisanie zapisane dla żetonu (--classify --scope token)', 'pc / npc / ignored'],
           [
             '2',
             'Atrybut ct_mod_actor_type postaci (--classify --scope character)',
             'pc / npc / ignored',
           ],
-          ['3', 'Niepowiązany token — brak karty postaci', 'ignored'],
+          ['3', 'Niepowiązany żeton — brak karty postaci', 'ignored'],
           ['4', 'Adapter karty postaci systemu gry (atrybut npc / is_npc)', 'pc / npc'],
           [
             '5',
@@ -956,7 +956,7 @@ const TRANSLATION = {
           ['npc', 'Bohater niezależny — zawsze traktowany jako BN'],
           [
             'ignored',
-            'Nigdy nie wyświetlany ani nie śledzony — wykluczony z listy wyboru tokenów w kreatorze',
+            'Nigdy nie wyświetlany ani nie śledzony — wykluczony z listy wyboru żetonów w kreatorze',
           ],
           [
             'unknown',
@@ -966,16 +966,16 @@ const TRANSLATION = {
       },
       commands: {
         heading: 'Polecenia klasyfikacji',
-        intro: 'Wybierz jeden lub więcej tokenów przed uruchomieniem poleceń --classify.',
+        intro: 'Wybierz jeden lub więcej żetonów przed uruchomieniem poleceń --classify.',
         rows: [
           [
             '!condition-tracker --classify pc',
-            'Oznacz wybrane tokeny jako BG (domyślny zakres: postać).',
+            'Oznacz wybrane żetony jako BG (domyślny zakres: postać).',
           ],
-          ['!condition-tracker --classify npc', 'Oznacz wybrane tokeny jako BN.'],
+          ['!condition-tracker --classify npc', 'Oznacz wybrane żetony jako BN.'],
           [
             '!condition-tracker --classify ignored',
-            'Wyklucz wybrane tokeny z wszelkiego śledzenia.',
+            'Wyklucz wybrane żetony z wszelkiego śledzenia.',
           ],
           [
             '!condition-tracker --classify auto',
@@ -983,15 +983,15 @@ const TRANSLATION = {
           ],
           [
             '!condition-tracker --classify show',
-            'Pokaż diagnostykę klasyfikacji (typ, źródło, powód) dla każdego wybranego tokena.',
+            'Pokaż diagnostykę klasyfikacji (typ, źródło, powód) dla każdego wybranego żetonu.',
           ],
           [
             '!condition-tracker --classify pc --scope token',
-            'Nadpisanie na poziomie tokena zapisane w stanie skryptu — przydatne dla niepowiązanych tokenów.',
+            'Nadpisanie na poziomie żetonu zapisane w stanie skryptu — przydatne dla niepowiązanych żetonów.',
           ],
           [
             '!condition-tracker --classify pc --scope character',
-            'Nadpisanie na poziomie postaci zapisane w atrybucie ct_mod_actor_type — dotyczy wszystkich tokenów korzystających z tej samej karty postaci.',
+            'Nadpisanie na poziomie postaci zapisane w atrybucie ct_mod_actor_type — dotyczy wszystkich żetonów korzystających z tej samej karty postaci.',
           ],
         ],
       },
@@ -1012,7 +1012,7 @@ const TRANSLATION = {
         [
           'useMarkers',
           'true / false',
-          'Umieszczaj na tokenach znaczniki statusu Roll20 przy dodawaniu stanu',
+          'Umieszczaj na żetonuch znaczniki statusu Roll20 przy dodawaniu stanu',
         ],
         [
           'useIcons',
@@ -1022,7 +1022,7 @@ const TRANSLATION = {
         [
           'subjectPromptBypass',
           'true / false',
-          'Pomiń opcjonalny krok wyboru tokena podmiotu dla efektów Zaklęcie / Zdolność / Ułatwienie / Utrudnienie / Inne',
+          'Pomiń opcjonalny krok wyboru żetonu podmiotu dla efektów Zaklęcie / Zdolność / Ułatwienie / Utrudnienie / Inne',
         ],
         [
           'suppressPublicChat',
@@ -1032,7 +1032,7 @@ const TRANSLATION = {
         [
           'enablePostApplyMacroButtons',
           'true / false',
-          'Pokazuj przyciski Utwórz makro w szepcie z potwierdzeniem zastosowania. Po włączeniu po każdym udanym zastosowaniu pojawiają się dwa przyciski: jeden tworzy makro powtarzające te same cele, a drugi makro stosujące stan do aktualnie wybranego tokena.',
+          'Pokazuj przyciski Utwórz makro w szepcie z potwierdzeniem zastosowania. Po włączeniu po każdym udanym zastosowaniu pojawiają się dwa przyciski: jeden tworzy makro powtarzające te same cele, a drugi makro stosujące stan do aktualnie wybranego żetonu.',
         ],
         [
           'moveDefeatedNpcsToMap',
@@ -1042,12 +1042,12 @@ const TRANSLATION = {
         [
           'healthBar',
           'bar1_value / bar2_value / bar3_value',
-          'Obserwowany pasek tokena; gdy spadnie do 0, MG jest proszony o wyczyszczenie stanów',
+          'Obserwowany pasek żetonu; gdy spadnie do 0, MG jest proszony o wyczyszczenie stanów',
         ],
         [
           'language',
           'en-US / fr / de / es / pt-BR / ko',
-          'Język wiadomości na czacie i handoutu pomocy',
+          'Język wiadomości na czacie i notatki pomocy',
         ],
         [
           'showReadyMessage',
@@ -1062,12 +1062,12 @@ const TRANSLATION = {
         [
           'marker-pick',
           '&lt;Condition&gt;',
-          'Otwórz wizualny wybór znacznika dla danego stanu. Wyświetla wszystkie znaczniki tokenów w kampanii jako przyciski z ikonami — kliknij przycisk, aby przypisać ten znacznik do stanu.',
+          'Otwórz wizualny wybór znacznika dla danego stanu. Wyświetla wszystkie znaczniki żetonów w kampanii jako przyciski z ikonami — kliknij przycisk, aby przypisać ten znacznik do stanu.',
         ],
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          'Usuwa znacznik przypisany do danego stanu, dzięki czemu stan nie umieszcza znacznika na tokenie. Aby ustawić go ponownie, użyj marker lub marker-pick.',
+          'Usuwa znacznik przypisany do danego stanu, dzięki czemu stan nie umieszcza znacznika na żetonie. Aby ustawić go ponownie, użyj marker lub marker-pick.',
         ],
       ],
     },
@@ -1099,13 +1099,13 @@ const TRANSLATION = {
           'remove(which)',
           'Usuwa stany bez wiadomości na czacie. which: ID stanu lub dowolne z reference, targetId, condition i origin. Zwraca {ok, removed}.',
         ],
-        ['getConditions(tokenId)', 'Wyświetla stany na tokenie lub wszystkie stany.'],
+        ['getConditions(tokenId)', 'Wyświetla stany na żetonie lub wszystkie stany.'],
       ],
     },
     availableLocales: {
       heading: 'Dostępne tłumaczenia',
       intro:
-        'Opcją konfiguracji language ustawisz język wiadomości na czacie i handoutu pomocy na dowolny obsługiwany język. Akceptowane są też krótkie aliasy en, zh i pt.',
+        'Opcją konfiguracji language ustawisz język wiadomości na czacie i notatki pomocy na dowolny obsługiwany język. Akceptowane są też krótkie aliasy en, zh i pt.',
       colLocale: 'Kod języka',
       colLanguage: 'Język',
       colFile: 'Plik tłumaczenia',

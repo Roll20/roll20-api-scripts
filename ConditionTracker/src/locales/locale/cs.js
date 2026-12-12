@@ -247,14 +247,14 @@ const TRANSLATION = {
   ui: {
     wizard: {
       selectCondition: 'Vybrat stav',
-      selectSource: 'Vybrat zdrojový token',
-      selectTarget: 'Vybrat cílový token',
+      selectSource: 'Vybrat zdrojový žeton',
+      selectTarget: 'Vybrat cílový žeton',
       selectSubject: 'Vybrat subjekt',
       selectDuration: 'Vybrat trvání',
       confirmTargetTitle: 'Potvrdit seznam cílů',
       applyEffectTitle: 'Uplatnit efekt: {condition}',
-      noTokens: 'Na aktivní stránce nebyly nalezeny žádné pojmenované tokeny.',
-      confirmIntro: 'Následující tokeny obdrží stav:',
+      noTokens: 'Na aktivní stránce nebyly nalezeny žádné pojmenované žetony.',
+      confirmIntro: 'Následující žetony obdrží stav:',
       confirmBtn: 'Potvrdit seznam cílů',
       enterDetails: 'Zadat podrobnosti efektu',
       noneBtn: 'Žádný',
@@ -337,10 +337,10 @@ const TRANSLATION = {
       showConfig: 'Zobrazit konfiguraci',
       runCleanup: 'Spustit vyčištění',
       reinstallMacros: 'Přeinstalovat makra',
-      reinstallHandout: 'Přeinstalovat příručku',
+      reinstallHandout: 'Přeinstalovat podklad',
       showHelp: 'Zobrazit nápovědu',
       reorderConditions: 'Přeuspořádat řádky stavů',
-      reportToken: 'Zpráva o stavech tokenu',
+      reportToken: 'Zpráva o stavech žetonu',
       clearMarker: '✕ Odebrat značku',
       savedEffects: 'Uložené efekty',
       addSavedEffect: 'Přidat uložený efekt',
@@ -370,18 +370,18 @@ const TRANSLATION = {
       removed: 'Stav odebrán',
       cleanup: 'Vyčištění dokončeno',
       macroReinstalled: 'Makro přeinstalováno',
-      handoutReinstalled: 'Příručka přeinstalována',
+      handoutReinstalled: 'Podklad přeinstalován',
       warning: 'Varování',
       error: 'Chyba',
       turnOrder: 'Pořadí tahů',
       noConditions: 'Žádné stavy',
-      tokenMoved: 'Token přesunut',
+      tokenMoved: 'Žeton přesunut',
       markedDead: 'Označen jako mrtvý',
       zeroHp: '{name} — 0 životů',
-      moveToken: '{name} — Přesunout token?',
+      moveToken: '{name} — Přesunout žeton?',
       scriptReady: 'Skript je připraven',
       conditionReorder: 'Pořadí tahů změněno',
-      tokenReport: 'Zpráva o stavech tokenu',
+      tokenReport: 'Zpráva o stavech žetonu',
       savedEffects: 'Uložené efekty',
       savedAdd: 'Přidat uložený efekt',
       savedEdit: 'Upravit uložený efekt',
@@ -404,8 +404,8 @@ const TRANSLATION = {
       promptUi: 'Průvodce',
       examples: 'Příklady',
       summary: 'Souhrn',
-      appliedTo: 'Stavy působící na token',
-      appliedBy: 'Stavy způsobené tokenem',
+      appliedTo: 'Stavy působící na žeton',
+      appliedBy: 'Stavy způsobené žetonem',
       savedEffectsFor: 'Uložené efekty: {name}',
       visibility: 'Viditelnost',
       snoozeOptions: 'Odložit připomenutí',
@@ -420,25 +420,25 @@ const TRANSLATION = {
       unknownConfig:
         'Neznámá možnost konfigurace. Použijte --config pro zobrazení podporovaných nastavení.',
       macroReinstalled:
-        'Makra {wizard}, {multiTarget}, {reportToken}, {saved} a {classify} byla přeinstalována pro všechny aktuální GM.',
-      handoutReinstalled: 'Příručka s nápovědou {handout} byla přeinstalována.',
+        'Makra {wizard}, {multiTarget}, {reportToken}, {saved} a {classify} byla přeinstalována pro všechny aktuální PJ.',
+      handoutReinstalled: 'Podklad s nápovědou {handout} byl přeinstalován.',
       duplicate:
         'Tato přesná kombinace zdroje, subjektu, cíle, stavu a vlastního textu je již aktivní.',
-      noTargets: 'Pro hromadné uplatnění nebyly zadány žádné cílové tokeny.',
-      noSelection: 'Před použitím --multi-target vyberte alespoň jeden token na hrací ploše.',
-      invalidIds: 'V aktuálním výběru nebyla nalezena žádná platná ID tokenů.',
+      noTargets: 'Pro hromadné uplatnění nebyly zadány žádné cílové žetony.',
+      noSelection: 'Před použitím --multi-target vyberte alespoň jeden žeton na hrací ploše.',
+      invalidIds: 'V aktuálním výběru nebyla nalezena žádná platná ID žetonů.',
       reSelectTokens:
-        'Žádný z původně vybraných tokenů se nepodařilo najít. Vyberte tokeny znovu a zkuste to ještě jednou.',
+        'Žádný z původně vybraných žetonů se nepodařilo najít. Vyberte žetony znovu a zkuste to ještě jednou.',
       conditionNotFound: 'ID stavu nebylo nalezeno.',
-      gmOnly: 'Příkazy Condition Trackeru jsou určeny pouze pro GM.',
+      gmOnly: 'Příkazy Condition Trackeru jsou určeny pouze pro PJ.',
       commandFailed: 'Příkaz nebylo možné bezpečně dokončit. Podrobnosti najdete v konzoli API.',
-      sourceTokenNotFound: 'Zdrojový token nebylo možné nalézt.',
-      targetTokenNotFound: 'Cílový token nebylo možné nalézt.',
-      subjectTokenNotFound: 'Token subjektu nebylo možné nalézt.',
+      sourceTokenNotFound: 'Zdrojový žeton nebylo možné nalézt.',
+      targetTokenNotFound: 'Cílový žeton nebylo možné nalézt.',
+      subjectTokenNotFound: 'Žeton subjektu nebylo možné nalézt.',
       tokenRefNotFound:
-        'Token „{value}“ ({role}) se nepodařilo najít podle ID, názvu tokenu ani jména postavy.',
+        'Žeton „{value}“ ({role}) se nepodařilo najít podle ID, názvu žetonu ani jména postavy.',
       tokenRefAmbiguous:
-        'Token „{value}“ ({role}) odpovídá více tokenům: {matches}. Pro rozlišení použijte ID tokenu nebo přesnější název.',
+        'Žeton „{value}“ ({role}) odpovídá více žetonům: {matches}. Pro rozlišení použijte ID žetonu nebo přesnější název.',
       invalidGameSystem:
         'Neplatný herní systém. Použijte --config gameSystem &lt;id&gt;. Podporované systémy:',
       gameSystemSet:
@@ -454,7 +454,7 @@ const TRANSLATION = {
       markerNameRequired: 'Konfigurace značky vyžaduje neprázdný název značky.',
       markerSet: 'Značka pro stav {condition} nastavena na {marker}.',
       markerCleared: 'Značka pro stav {condition} odebrána.',
-      noMarkersFound: 'V této kampani nejsou k dispozici žádné značky tokenů.',
+      noMarkersFound: 'V této kampani nejsou k dispozici žádné značky žetonů.',
       markerPickerCurrent: 'Aktuální: {marker}',
       markerPickerNone: 'Aktuální: žádná',
       healthBarSet: 'Lišta zdraví nastavena na {bar}.',
@@ -477,29 +477,29 @@ const TRANSLATION = {
       markIncapacitated: 'Přidat stav Zneschopněný',
       removeFromTurnOrder: 'Odebrat z pořadí tahů',
       alreadyIncapacitated: '{name} již má stav Zneschopněný.',
-      tokenRemovedFromTurn: 'Token {name} byl odebrán z pořadí tahů.',
-      tokenNotInTurn: 'Token {name} nebyl nalezen v pořadí tahů.',
+      tokenRemovedFromTurn: 'Žeton {name} byl odebrán z pořadí tahů.',
+      tokenNotInTurn: 'Žeton {name} nebyl nalezen v pořadí tahů.',
       moveTokenPrompt:
-        'Přesunout token {name} na vrstvu mapy, aby zůstal viditelný, ale nepřekážel ostatním tokenům?',
+        'Přesunout žeton {name} na vrstvu mapy, aby zůstal viditelný, ale nepřekážel ostatním žetonům?',
       moveTokenBtn: 'Přesunout na vrstvu mapy: {name}',
-      tokenMoved: 'Token {name} byl přesunut na vrstvu mapy.',
-      tokenNotFound: 'Token nenalezen.',
+      tokenMoved: 'Žeton {name} byl přesunut na vrstvu mapy.',
+      tokenNotFound: 'Žeton nenalezen.',
       noActiveConditions: '{name} nemá žádné aktivní stavy k odebrání.',
-      deadNoConditions: 'Token {name} byl označen jako mrtvý. Nebyly aktivní žádné stavy.',
+      deadNoConditions: 'Žeton {name} byl označen jako mrtvý. Nebyly aktivní žádné stavy.',
       scriptReady: '{name} běží ve verzi {version}.',
       reachedZeroHp: '{name} má 0 životů',
       manuallyRemoved: 'bylo ručně odebráno',
       durationExpired: 'trvání vypršelo',
-      markedAsDead: 'token {name} byl označen jako mrtvý',
+      markedAsDead: 'žeton {name} byl označen jako mrtvý',
       conditionReorder:
-        'Pořadí tahů se změnilo a některé řádky stavů mohou být na nesprávném místě (počet: {count}). Kliknutím níže je vrátíte za přiřazené tokeny.',
-      conditionsReordered: 'Řádky stavů byly přesunuty za přiřazené tokeny.',
+        'Pořadí tahů se změnilo a některé řádky stavů mohou být na nesprávném místě (počet: {count}). Kliknutím níže je vrátíte za přiřazené žetony.',
+      conditionsReordered: 'Řádky stavů byly přesunuty za přiřazené žetony.',
       noTokensSelectedReport:
-        'Před použitím --report-token vyberte alespoň jeden token na hrací ploše.',
-      noConditionsAppliedTo: 'Na token {name} nepůsobí žádné aktivní stavy.',
-      noConditionsAppliedBy: 'Token {name} nezpůsobuje ostatním žádné aktivní stavy.',
-      noSavedEffects: 'Token {name} nemá žádné uložené efekty.',
-      noTokenSelectedSaved: 'Před použitím --saved vyberte token na hrací ploše.',
+        'Před použitím --report-token vyberte alespoň jeden žeton na hrací ploše.',
+      noConditionsAppliedTo: 'Na žeton {name} nepůsobí žádné aktivní stavy.',
+      noConditionsAppliedBy: 'Žeton {name} nezpůsobuje ostatním žádné aktivní stavy.',
+      noSavedEffects: 'Žeton {name} nemá žádné uložené efekty.',
+      noTokenSelectedSaved: 'Před použitím --saved vyberte žeton na hrací ploše.',
       savedEffectAdded: 'Uložený efekt byl přidán: {name}.',
       savedEffectUpdated: 'Uložený efekt byl aktualizován.',
       savedEffectRemoved: 'Uložený efekt byl odebrán.',
@@ -510,13 +510,13 @@ const TRANSLATION = {
       savedPromotedMasked:
         'Efekt byl přidán do Turn Trackeru jako maskovaný — hráči vidí: {publicLabel}.',
       savedPromotedGm:
-        'Efekt je pouze pro GM — v Turn Trackeru se nevytvoří žádný řádek. Až se tento token dostane na začátek pořadí tahů, zobrazí se připomenutí.',
+        'Efekt je pouze pro PJ — v Turn Trackeru se nevytvoří žádný řádek. Až se tento žeton dostane na začátek pořadí tahů, zobrazí se připomenutí.',
       savedSnoozed: 'Připomenutí odloženo: {scope}.',
       savedSnoozeCleared: 'Odložení zrušeno.',
-      hiddenEffectsReminder: 'Na token {name} působí skryté efekty.',
+      hiddenEffectsReminder: 'Na žeton {name} působí skryté efekty.',
       visibilityPublicHint: 'celý popisek viditelný všem',
       visibilityMaskedHint: 'hráči vidí neurčitý popisek',
-      visibilityGmHint: 'pouze šepot pro GM, žádný řádek v Turn Trackeru',
+      visibilityGmHint: 'pouze šepot pro PJ, žádný řádek v Turn Trackeru',
       macroNamePrompt: 'Název makra',
       macroCreated: 'Vytvořeno makro: {macroName}',
       macroCreateFailed: 'Vytvoření makra se nezdařilo: {reason}',
@@ -529,7 +529,7 @@ const TRANSLATION = {
       effectUsed: 'bylo použito',
       unknownPreset: 'Neznámá předvolba. Dostupné předvolby: {presets}.',
       npcDefeatedAuto:
-        'Token {name} klesl na 0 životů, proto byl odebrán z pořadí tahů a přesunut na vrstvu mapy. Ukončené stavy: {count}.',
+        'Žeton {name} klesl na 0 životů, proto byl odebrán z pořadí tahů a přesunut na vrstvu mapy. Ukončené stavy: {count}.',
     },
     removal: {
       conditionField: 'Stav',
@@ -547,7 +547,7 @@ const TRANSLATION = {
       visibility: {
         public: 'Veřejné',
         masked: 'Maskované',
-        gm: 'Pouze pro GM',
+        gm: 'Pouze pro PJ',
       },
       snooze: {
         thisTurn: 'Tento tah',
@@ -557,14 +557,14 @@ const TRANSLATION = {
         rounds: 'Počet kol: {n}',
       },
       field: {
-        gmLabel: 'Popisek pro GM',
+        gmLabel: 'Popisek pro PJ',
         publicLabel: 'Veřejný popisek',
         visibility: 'Viditelnost',
         source: 'Zdroj',
         condition: 'Stav',
       },
       prompt: {
-        enterGmLabel: 'Úplný popis efektu (pouze pro GM)',
+        enterGmLabel: 'Úplný popis efektu (pouze pro PJ)',
         enterPublicLabel: 'Neurčitý popisek zobrazený hráčům',
       },
       snoozed: 'odloženo',
@@ -572,15 +572,15 @@ const TRANSLATION = {
     classify: {
       title: 'Klasifikace postav',
       showTitle: 'Diagnostika klasifikace',
-      showHeading: 'Podrobnosti klasifikace tokenu',
+      showHeading: 'Podrobnosti klasifikace žetonu',
       resultHeading: 'Přepsání uplatněno',
-      noSelection: 'Před použitím --classify vyberte alespoň jeden token na hrací ploše.',
+      noSelection: 'Před použitím --classify vyberte alespoň jeden žeton na hrací ploše.',
       invalidType: 'Neplatný typ klasifikace: {type}. Použijte pc, npc, ignored nebo auto.',
       set: '{name} → {type} (rozsah: {scope})',
       cleared: '{name}: přepsání zrušeno (rozsah: {scope}) — automatická detekce obnovena.',
-      setTokenFallback: '{name} → {type} (přepsání na tokenu — není propojen žádný deník postavy).',
-      clearedTokenFallback: '{name}: přepsání na tokenu zrušeno — automatická detekce obnovena.',
-      fieldToken: 'Token',
+      setTokenFallback: '{name} → {type} (přepsání na žetonu — není propojen žádný deník postavy).',
+      clearedTokenFallback: '{name}: přepsání na žetonu zrušeno — automatická detekce obnovena.',
+      fieldToken: 'Žeton',
       fieldType: 'Klasifikace',
       fieldSource: 'Zdroj',
       fieldReason: 'Důvod',
@@ -592,7 +592,7 @@ const TRANSLATION = {
         auto: 'Automatický',
       },
       scopes: {
-        token: 'token',
+        token: 'žeton',
         character: 'postava',
       },
       sources: {
@@ -600,14 +600,14 @@ const TRANSLATION = {
         attribute: 'atribut deníku',
         controlledBy: 'kdo postavu ovládá',
         eligibility: 'způsobilost',
-        tokenOverride: 'přepsání na tokenu',
+        tokenOverride: 'přepsání na žetonu',
         characterOverride: 'přepsání u postavy',
         fallback: 'výchozí',
       },
       reasons: {
-        noToken: 'token nenalezen',
-        tokenOverride: 'nastaveno pro token {name}',
-        unlinked: 'token není propojen s postavou',
+        noToken: 'žeton nenalezen',
+        tokenOverride: 'nastaveno pro žeton {name}',
+        unlinked: 'žeton není propojen s postavou',
         characterOverride: 'atribut {attr} u postavy',
         noCharacter: 'postava nenalezena',
         fallback: 'propojen s postavou, jiné vodítko chybí',
@@ -621,12 +621,12 @@ const TRANSLATION = {
     },
     apply: {
       turnAppended: 'Cíl nebyl v pořadí tahů; řádek stavu byl připojen na konec.',
-      turnInserted: 'Řádek stavu vložen pod cílový token.',
+      turnInserted: 'Řádek stavu vložen pod cílový žeton.',
       usesField: 'Použití',
     },
     ready: {
       welcome:
-        'Děkujeme za instalaci {name} {version}. Otevřete nabídku nebo průvodce a přidejte první stav. Vše vysvětluje příručka s nápovědou.',
+        'Děkujeme za instalaci {name} {version}. Otevřete nabídku nebo průvodce a přidejte první stav. Vše vysvětluje podklad s nápovědou.',
       hint: 'Zpráva o připravenosti při každém spuštění je vypnutá. Zapněte ji pomocí !condition-tracker --config showReadyMessage true.',
     },
     role: {
@@ -642,11 +642,10 @@ const TRANSLATION = {
   handout: {
     versionLabel: 'Verze',
     subtitle: 'Správce stavových efektů pro více herních systémů',
-    footerNote:
-      'Tato příručka je automaticky vytvářena a aktualizována při každém načtení skriptu.',
+    footerNote: 'Tento podklad je automaticky vytvářen a aktualizován při každém načtení skriptu.',
     overview: {
       heading: 'Přehled',
-      body: 'Condition Tracker spravuje stavy a vlastní efekty jako pojmenované řádky v Turn Trackeru Roll20. Uplatňujte stavy na tokeny, sledujte jejich trvání podle pořadí iniciativy a nechte vypršelé efekty automaticky odebrat na konci tahu. Podporuje více herních systémů — stačí systém jednou nastavit a automaticky se použije správný seznam stavů. Všechny příkazy jsou určeny pouze pro GM a lze je spouštět z chatu nebo pomocí nainstalovaných maker.',
+      body: 'Condition Tracker spravuje stavy a vlastní efekty jako pojmenované řádky v Turn Trackeru Roll20. Uplatňujte stavy na žetony, sledujte jejich trvání podle pořadí iniciativy a nechte vypršelé efekty automaticky odebrat na konci tahu. Podporuje více herních systémů — stačí systém jednou nastavit a automaticky se použije správný seznam stavů. Všechny příkazy jsou určeny pouze pro PJ a lze je spouštět z chatu nebo pomocí nainstalovaných maker.',
     },
     quickStart: {
       heading: 'Rychlý začátek',
@@ -655,23 +654,23 @@ const TRANSLATION = {
       rows: [
         [
           '!condition-tracker --prompt',
-          'Průvodce krok za krokem — interaktivně vyberte stav, tokeny a dobu trvání. Dostupné také jako makro ConditionTrackerWizard.',
+          'Průvodce krok za krokem — interaktivně vyberte stav, žetony a dobu trvání. Dostupné také jako makro ConditionTrackerWizard.',
         ],
         [
           '!condition-tracker --multi-target',
-          'Uplatnit jeden stav na více tokenů současně. Dostupné také jako makro ConditionTrackerMultiTarget.',
+          'Uplatnit jeden stav na více žetonů současně. Dostupné také jako makro ConditionTrackerMultiTarget.',
         ],
         [
           '!condition-tracker --report-token',
-          'Nejprve vyberte jeden nebo více tokenů a poté spusťte tento příkaz. GM obdrží šepot se seznamem všech stavů, které na každý vybraný token působí nebo které způsobil. Dostupné také jako makro ConditionTrackerReportToken.',
+          'Nejprve vyberte jeden nebo více žetonů a poté spusťte tento příkaz. PJ obdrží šepot se seznamem všech stavů, které na každý vybraný žeton působí nebo které způsobil. Dostupné také jako makro ConditionTrackerReportToken.',
         ],
         [
           '!condition-tracker --saved',
-          'Nejprve vyberte token a poté tímto příkazem zobrazte a spravujte jeho uložené dlouhodobé efekty (kletby, nemoci, skryté postihy atd.). Dostupné také jako makro ConditionTrackerSaved.',
+          'Nejprve vyberte žeton a poté tímto příkazem zobrazte a spravujte jeho uložené dlouhodobé efekty (kletby, nemoci, skryté postihy atd.). Dostupné také jako makro ConditionTrackerSaved.',
         ],
         [
           '!condition-tracker --classify show',
-          'Nejprve vyberte jeden nebo více tokenů a poté spusťte tento příkaz. Diagnostický šepot ukáže u každého tokenu klasifikaci postavy, zdroj detekce a důvod. Pomocí --classify pc|npc|ignored ji přepíšete, pomocí --classify auto obnovíte automatickou detekci. Dostupné také jako makro ConditionTrackerClassify.',
+          'Nejprve vyberte jeden nebo více žetonů a poté spusťte tento příkaz. Diagnostický šepot ukáže u každého žetonu klasifikaci postavy, zdroj detekce a důvod. Pomocí --classify pc|npc|ignored ji přepíšete, pomocí --classify auto obnovíte automatickou detekci. Dostupné také jako makro ConditionTrackerClassify.',
         ],
         [
           '!condition-tracker --menu',
@@ -682,7 +681,7 @@ const TRANSLATION = {
     examples: {
       heading: 'Příklady maker pro běžné stavy',
       intro:
-        'Toto jsou základní makra, která můžete vložit do akce tokenu nebo makra v chatu a podle potřeby rozšířit. Při porovnávání názvů nezáleží na velikosti písmen; přednost mají přesné názvy, poté jednoznačné částečné shody.',
+        'Toto jsou základní makra, která můžete vložit do akce žetonu nebo makra v chatu a podle potřeby rozšířit. Při porovnávání názvů nezáleží na velikosti písmen; přednost mají přesné názvy, poté jednoznačné částečné shody.',
       colMacro: 'Makro',
       colEvent: 'Běžná situace',
       rows: [
@@ -692,7 +691,7 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --prompt --condition Prone',
-          'Sražení tokenu k zemi s již vybraným stavem.',
+          'Sražení žetonu k zemi s již vybraným stavem.',
         ],
         [
           '!condition-tracker --prompt --condition Poisoned',
@@ -708,15 +707,15 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --source "Sir Galahad" --target "Goblin Boss" --condition Grappled --duration 1 round',
-          'Přímé uplatnění pomocí přesných názvů tokenů nebo jmen postav (na velikosti písmen nezáleží).',
+          'Přímé uplatnění pomocí přesných názvů žetonů nebo jmen postav (na velikosti písmen nezáleží).',
         ],
         [
           '!condition-tracker --source gala --target boss --condition Prone --duration 1 round',
-          'Přímé uplatnění pomocí jednoznačných částí názvu; pokud odpovídá více tokenů, Mod požádá o přesnější název nebo ID tokenu.',
+          'Přímé uplatnění pomocí jednoznačných částí názvu; pokud odpovídá více žetonů, Mod požádá o přesnější název nebo ID žetonu.',
         ],
         [
           '!condition-tracker --preset help',
-          'Akce Pomoc: vyberte pomocníka (například familiára) a poté tvora, na kterého se útočí. Příští útok na něj má výhodu, dokud se nevyužije nebo dokud nezačne příští tah pomocníka. Chcete-li pomocníka vybrat předem, přidejte --source s názvem nebo ID tokenu.',
+          'Akce Pomoc: vyberte pomocníka (například familiára) a poté tvora, na kterého se útočí. Příští útok na něj má výhodu, dokud se nevyužije nebo dokud nezačne příští tah pomocníka. Chcete-li pomocníka vybrat předem, přidejte --source s názvem nebo ID žetonu.',
         ],
         [
           '!condition-tracker --source Wizard --target Ogre --condition Advantage --attacker any --reason Faerie Fire --duration 10 rounds',
@@ -730,11 +729,11 @@ const TRANSLATION = {
       colDesc: 'Popis',
       rows: [
         ['--prompt', 'Interaktivní průvodce krok za krokem'],
-        ['--multi-target', 'Uplatnit stav na více cílových tokenů najednou'],
+        ['--multi-target', 'Uplatnit stav na více cílových žetonů najednou'],
         ['--menu', 'Zobrazit hlavní nabídku (přidáním remove zobrazíte nabídku odebrání)'],
         [
           '--source X --target Y --condition Z',
-          'Uplatnit stav přímo bez průvodce (X/Y může být ID tokenu, název tokenu nebo jméno propojené postavy; na velikosti písmen nezáleží a lze použít jednoznačnou část názvu)',
+          'Uplatnit stav přímo bez průvodce (X/Y může být ID žetonu, název žetonu nebo jméno propojené postavy; na velikosti písmen nezáleží a lze použít jednoznačnou část názvu)',
         ],
         ['--duration &lt;hodnota&gt;', 'Trvání pro přímé uplatnění (např. 2 rounds)'],
         ['--other &lt;text&gt;', 'Vlastní text pro typy efektů Kouzlo / Schopnost / Jiné'],
@@ -748,23 +747,23 @@ const TRANSLATION = {
           'Přepsat subjectPromptBypass pouze pro tento příkaz (podporuje také --subject-prompt-bypass)',
         ],
         ['--cleanup', 'Srovnat uložená data — odebrat osiřelé stavy a řádky Turn Trackeru'],
-        ['--reorder-conditions', 'Ručně přemístit řádky stavů za přiřazené tokeny v Turn Trackeru'],
-        ['--reinstall-macro', 'Znovu vytvořit nebo aktualizovat makra GM'],
+        ['--reorder-conditions', 'Ručně přemístit řádky stavů za přiřazené žetony v Turn Trackeru'],
+        ['--reinstall-macro', 'Znovu vytvořit nebo aktualizovat makra PJ'],
         [
           '--reinstall-handout',
-          'Znovu vytvořit nebo aktualizovat příručku s nápovědou ve vašem jazyce',
+          'Znovu vytvořit nebo aktualizovat podklad s nápovědou ve vašem jazyce',
         ],
         [
           '--report-token',
-          'Zašeptat GM zprávu o stavech každého vybraného tokenu (které na něj působí a které způsobil)',
+          'Zašeptat PJ zprávu o stavech každého vybraného žetonu (které na něj působí a které způsobil)',
         ],
-        ['--saved', 'Zobrazit uložené dlouhodobé efekty vybraného tokenu (nejprve vyberte token)'],
-        ['--saved add', 'Přidat uložený efekt (kletbu, nemoc atd.) k vybranému tokenu'],
+        ['--saved', 'Zobrazit uložené dlouhodobé efekty vybraného žetonu (nejprve vyberte žeton)'],
+        ['--saved add', 'Přidat uložený efekt (kletbu, nemoc atd.) k vybranému žetonu'],
         ['--saved edit &lt;id&gt;', 'Upravit existující uložený efekt podle ID'],
         ['--saved remove &lt;id&gt;', 'Odebrat uložený efekt podle ID'],
         [
           '--saved promote &lt;id&gt; --visibility public|masked|gm',
-          'Zkopírovat uložený efekt do Turn Trackeru (public/masked) nebo ho označit jako aktivní pouze pro GM',
+          'Zkopírovat uložený efekt do Turn Trackeru (public/masked) nebo ho označit jako aktivní pouze pro PJ',
         ],
         [
           '--saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
@@ -777,15 +776,15 @@ const TRANSLATION = {
         ],
         [
           '--classify pc|npc|ignored',
-          'Přepsat typ postavy u vybraných tokenů — nejprve vyberte token(y). Výchozí rozsah je postava (zapisuje se atribut ct_mod_actor_type); přidáním --scope token se místo toho uloží do stavu skriptu',
+          'Přepsat typ postavy u vybraných žetonů — nejprve vyberte token(y). Výchozí rozsah je postava (zapisuje se atribut ct_mod_actor_type); přidáním --scope token se místo toho uloží do stavu skriptu',
         ],
         [
           '--classify auto',
-          'Zrušit přepsání typu postavy a obnovit automatickou detekci u vybraných tokenů',
+          'Zrušit přepsání typu postavy a obnovit automatickou detekci u vybraných žetonů',
         ],
         [
           '--classify show',
-          'Zašeptat diagnostiku klasifikace každého vybraného tokenu — zjištěný typ, zdroj detekce a důvod',
+          'Zašeptat diagnostiku klasifikace každého vybraného žetonu — zjištěný typ, zdroj detekce a důvod',
         ],
         ['--help', 'Zobrazit v chatu stručnou kartu s nápovědou'],
         [
@@ -798,7 +797,7 @@ const TRANSLATION = {
         ],
         [
           '--once true|false',
-          'Pouze Výhoda / Nevýhoda: spotřebuje se příštím útokem; GM dostane tlačítko Označit jako použité',
+          'Pouze Výhoda / Nevýhoda: spotřebuje se příštím útokem; PJ dostane tlačítko Označit jako použité',
         ],
         [
           '--reason &lt;text&gt;',
@@ -836,23 +835,23 @@ const TRANSLATION = {
     durationOptions: {
       heading: 'Možnosti trvání',
       intro:
-        'Počty kol se zobrazují ve sloupci pr v Turn Trackeru a snižují se, když skončí tah tokenu, na který je efekt vázán. Trvání vázaná na tah zobrazují ⏳ a jednorázové efekty 1×.',
+        'Počty kol se zobrazují ve sloupci pr v Turn Trackeru a snižují se, když skončí tah žetonu, na který je efekt vázán. Trvání vázaná na tah zobrazují ⏳ a jednorázové efekty 1×.',
       colOption: 'Možnost',
       colBehaviour: 'Chování',
       rows: [
         ['Do odebrání', 'Trvalé — je nutné odebrat ručně přes nabídku nebo pomocí --remove'],
-        ['Konec příštího tahu cíle', 'Vyprší na konci příštího tahu cílového tokenu v iniciativě'],
+        ['Konec příštího tahu cíle', 'Vyprší na konci příštího tahu cílového žetonu v iniciativě'],
         [
           'Konec příštího tahu zdroje',
-          'Vyprší na konci příštího tahu zdrojového tokenu v iniciativě',
+          'Vyprší na konci příštího tahu zdrojového žetonu v iniciativě',
         ],
         [
           '1 / 2 / 3 / 10 kol',
-          'Pevný odpočet; snižuje se o jedno na konci každého tahu tokenu, na který je efekt vázán',
+          'Pevný odpočet; snižuje se o jedno na konci každého tahu žetonu, na který je efekt vázán',
         ],
         [
           'Začátek příštího tahu zdroje',
-          'Vyprší, jakmile začne příští tah zdrojového tokenu (Pomoc, Úhyb a podobné efekty)',
+          'Vyprší, jakmile začne příští tah zdrojového žetonu (Pomoc, Úhyb a podobné efekty)',
         ],
       ],
     },
@@ -866,20 +865,20 @@ const TRANSLATION = {
           ['public', 'Úplný popisek efektu je viditelný v Turn Trackeru a ve veřejném chatu.'],
           [
             'masked',
-            'Hráčům se zobrazuje neurčitý veřejný popisek; úplné podrobnosti vidí pouze GM.',
+            'Hráčům se zobrazuje neurčitý veřejný popisek; úplné podrobnosti vidí pouze PJ.',
           ],
           [
             'gm',
-            'Žádný řádek v Turn Trackeru. Úplné podrobnosti jsou uloženy ve stavu skriptu a GM je dostane šepotem, když se postižený token dostane na začátek iniciativy.',
+            'Žádný řádek v Turn Trackeru. Úplné podrobnosti jsou uloženy ve stavu skriptu a PJ je dostane šepotem, když se postižený žeton dostane na začátek iniciativy.',
           ],
         ],
       },
       commands: {
         heading: 'Příkazy pro uložené efekty',
         intro:
-          'Všechny příkazy --saved jsou pouze pro GM. Před spuštěním --saved nebo --saved add vyberte token.',
+          'Všechny příkazy --saved jsou pouze pro PJ. Před spuštěním --saved nebo --saved add vyberte žeton.',
         rows: [
-          ['!condition-tracker --saved', 'Zobrazit uložené efekty pro vybraný token.'],
+          ['!condition-tracker --saved', 'Zobrazit uložené efekty pro vybraný žeton.'],
           ['!condition-tracker --saved add', 'Spustit průvodce přidáním uloženého efektu.'],
           [
             '!condition-tracker --saved edit &lt;id&gt;',
@@ -888,11 +887,11 @@ const TRANSLATION = {
           ['!condition-tracker --saved remove &lt;id&gt;', 'Trvale odebrat uložený efekt.'],
           [
             '!condition-tracker --saved promote &lt;id&gt; --visibility public|masked|gm',
-            'Zkopírovat uložený efekt do Turn Trackeru (public nebo masked) nebo potvrdit, že ho sleduje pouze GM.',
+            'Zkopírovat uložený efekt do Turn Trackeru (public nebo masked) nebo potvrdit, že ho sleduje pouze PJ.',
           ],
           [
             '!condition-tracker --saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
-            'Odložit připomenutí pro GM na tento tah, N kol nebo tento boj.',
+            'Odložit připomenutí pro PJ na tento tah, N kol nebo tento boj.',
           ],
           [
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
@@ -901,27 +900,27 @@ const TRANSLATION = {
         ],
       },
       reminders: {
-        heading: 'Připomenutí pro GM',
-        body: 'Když se token s uloženými efekty typu gm nebo masked dostane na začátek Turn Trackeru, GM obdrží šepot se seznamem skrytých efektů a tlačítky akcí. Opakovaná připomenutí ve stejném tahu se nezobrazují. Tlačítky Odložit můžete připomenutí potlačit na tah, na určitý počet kol nebo do konce aktuálního boje.',
+        heading: 'Připomenutí pro PJ',
+        body: 'Když se žeton s uloženými efekty typu gm nebo masked dostane na začátek Turn Trackeru, PJ obdrží šepot se seznamem skrytých efektů a tlačítky akcí. Opakovaná připomenutí ve stejném tahu se nezobrazují. Tlačítky Odložit můžete připomenutí potlačit na tah, na určitý počet kol nebo do konce aktuálního boje.',
       },
     },
     actorClassification: {
       heading: 'Klasifikace postav',
       intro:
-        'Condition Tracker automaticky určuje, zda je každý token PC, NPC nebo ignorovaný objekt (špendlíky na mapě, kulisy, šablony kouzel). Nepropojené tokeny jsou ve výchozím nastavení ignorovány. Pomocí --classify můžete automatickou detekci u libovolného tokenu přepsat.',
+        'Condition Tracker automaticky určuje, zda je každý žeton PC, NPC nebo ignorovaný objekt (špendlíky na mapě, kulisy, šablony kouzel). Nepropojené žetony jsou ve výchozím nastavení ignorovány. Pomocí --classify můžete automatickou detekci u libovolného žetonu přepsat.',
       detectionOrder: {
         heading: 'Pořadí detekce',
         colStep: 'Krok',
         colCheck: 'Kontrola',
         colResult: 'Výsledek',
         rows: [
-          ['1', 'Přepsání uložené u tokenu (--classify --scope token)', 'pc / npc / ignored'],
+          ['1', 'Přepsání uložené u žetonu (--classify --scope token)', 'pc / npc / ignored'],
           [
             '2',
             'Atribut ct_mod_actor_type postavy (--classify --scope character)',
             'pc / npc / ignored',
           ],
-          ['3', 'Nepropojený token — žádný deník postavy', 'ignored'],
+          ['3', 'Nepropojený žeton — žádný deník postavy', 'ignored'],
           ['4', 'Adaptér deníku herního systému (atribut npc / is_npc)', 'pc / npc'],
           [
             '5',
@@ -940,7 +939,7 @@ const TRANSLATION = {
           ['npc', 'Nehráčská postava — vždy zařazena jako NPC'],
           [
             'ignored',
-            'Nikdy se nezobrazuje ani nesleduje — vyloučeno ze seznamu tokenů v průvodci',
+            'Nikdy se nezobrazuje ani nesleduje — vyloučeno ze seznamu žetonů v průvodci',
           ],
           [
             'unknown',
@@ -950,29 +949,29 @@ const TRANSLATION = {
       },
       commands: {
         heading: 'Příkazy klasifikace',
-        intro: 'Před spuštěním příkazů --classify vyberte jeden nebo více tokenů.',
+        intro: 'Před spuštěním příkazů --classify vyberte jeden nebo více žetonů.',
         rows: [
           [
             '!condition-tracker --classify pc',
-            'Označit vybrané tokeny jako PC (výchozí rozsah: postava).',
+            'Označit vybrané žetony jako PC (výchozí rozsah: postava).',
           ],
-          ['!condition-tracker --classify npc', 'Označit vybrané tokeny jako NPC.'],
+          ['!condition-tracker --classify npc', 'Označit vybrané žetony jako NPC.'],
           [
             '!condition-tracker --classify ignored',
-            'Vyloučit vybrané tokeny z veškerého sledování.',
+            'Vyloučit vybrané žetony z veškerého sledování.',
           ],
           ['!condition-tracker --classify auto', 'Zrušit přepsání — obnovit automatickou detekci.'],
           [
             '!condition-tracker --classify show',
-            'Zobrazit diagnostiku klasifikace (typ, zdroj, důvod) pro každý vybraný token.',
+            'Zobrazit diagnostiku klasifikace (typ, zdroj, důvod) pro každý vybraný žeton.',
           ],
           [
             '!condition-tracker --classify pc --scope token',
-            'Přepsání na úrovni tokenu uložené ve stavu skriptu — užitečné pro nepropojené tokeny.',
+            'Přepsání na úrovni žetonu uložené ve stavu skriptu — užitečné pro nepropojené žetony.',
           ],
           [
             '!condition-tracker --classify pc --scope character',
-            'Přepsání na úrovni postavy zapsané do atributu ct_mod_actor_type — platí pro všechny tokeny se stejným deníkem postavy.',
+            'Přepsání na úrovni postavy zapsané do atributu ct_mod_actor_type — platí pro všechny žetony se stejným deníkem postavy.',
           ],
         ],
       },
@@ -993,7 +992,7 @@ const TRANSLATION = {
         [
           'useMarkers',
           'true / false',
-          'Uplatnit stavové značky Roll20 na tokeny při přidání stavu',
+          'Uplatnit stavové značky Roll20 na žetony při přidání stavu',
         ],
         [
           'useIcons',
@@ -1003,32 +1002,32 @@ const TRANSLATION = {
         [
           'subjectPromptBypass',
           'true / false',
-          'Přeskočit volitelný krok výběru tokenu subjektu u efektů Kouzlo / Schopnost / Výhoda / Nevýhoda / Jiné',
+          'Přeskočit volitelný krok výběru žetonu subjektu u efektů Kouzlo / Schopnost / Výhoda / Nevýhoda / Jiné',
         ],
         [
           'suppressPublicChat',
           'true / false',
-          'Potlačit všechna veřejná oznámení v chatu (zprávy o uplatnění a odebrání). Šepotů pro GM se to netýká.',
+          'Potlačit všechna veřejná oznámení v chatu (zprávy o uplatnění a odebrání). Šepotů pro PJ se to netýká.',
         ],
         [
           'enablePostApplyMacroButtons',
           'true / false',
-          'Zobrazovat tlačítka Vytvořit makro v šepotu s potvrzením uplatnění. Když je zapnuto, po každém úspěšném uplatnění se zobrazí dvě tlačítka: jedno vytvoří makro, které zopakuje stejné cíle, a druhé uplatní stav na aktuálně vybraný token.',
+          'Zobrazovat tlačítka Vytvořit makro v šepotu s potvrzením uplatnění. Když je zapnuto, po každém úspěšném uplatnění se zobrazí dvě tlačítka: jedno vytvoří makro, které zopakuje stejné cíle, a druhé uplatní stav na aktuálně vybraný žeton.',
         ],
         [
           'moveDefeatedNpcsToMap',
           'true / false',
-          'Když NPC klesne na 0 životů, ukončí jeho stavy, odebere ho z pořadí tahů a bez ptaní ho přesune na vrstvu mapy. Ve výchozím stavu vypnuto, takže se nejprve zeptá GM.',
+          'Když NPC klesne na 0 životů, ukončí jeho stavy, odebere ho z pořadí tahů a bez ptaní ho přesune na vrstvu mapy. Ve výchozím stavu vypnuto, takže se nejprve zeptá PJ.',
         ],
         [
           'healthBar',
           'bar1_value / bar2_value / bar3_value',
-          'Sledovaný ukazatel tokenu; když klesne na 0, GM je vyzván k vyčištění stavů',
+          'Sledovaný ukazatel žetonu; když klesne na 0, PJ je vyzván k vyčištění stavů',
         ],
         [
           'language',
           'en-US / fr / de / es / pt-BR / ko',
-          'Jazyk zpráv v chatu a příručky s nápovědou',
+          'Jazyk zpráv v chatu a podkladu s nápovědou',
         ],
         [
           'showReadyMessage',
@@ -1043,12 +1042,12 @@ const TRANSLATION = {
         [
           'marker-pick',
           '&lt;Condition&gt;',
-          'Otevře vizuální výběr značky pro daný stav. Zobrazí všechny značky tokenů v kampani jako tlačítka s ikonami — kliknutím na tlačítko značku danému stavu přiřadíte.',
+          'Otevře vizuální výběr značky pro daný stav. Zobrazí všechny značky žetonů v kampani jako tlačítka s ikonami — kliknutím na tlačítko značku danému stavu přiřadíte.',
         ],
         [
           'marker-clear',
           '&lt;Condition&gt;',
-          'Odebere značku přiřazenou danému stavu, takže se na token žádná neumístí. Znovu ji nastavíte pomocí marker nebo marker-pick.',
+          'Odebere značku přiřazenou danému stavu, takže se na žeton žádná neumístí. Znovu ji nastavíte pomocí marker nebo marker-pick.',
         ],
       ],
     },
@@ -1080,13 +1079,13 @@ const TRANSLATION = {
           'remove(which)',
           'Odebere stavy bez zprávy v chatu. which: ID stavu, nebo kterékoli z reference, targetId, condition a origin. Vrací {ok, removed}.',
         ],
-        ['getConditions(tokenId)', 'Vypíše stavy na tokenu, nebo všechny stavy.'],
+        ['getConditions(tokenId)', 'Vypíše stavy na žetonu, nebo všechny stavy.'],
       ],
     },
     availableLocales: {
       heading: 'Dostupné překlady',
       intro:
-        'Pomocí možnosti konfigurace language nastavíte jazyk zpráv v chatu a příručky s nápovědou na kterýkoli podporovaný jazyk. Pro en, zh a pt lze použít i krátké zkratky.',
+        'Pomocí možnosti konfigurace language nastavíte jazyk zpráv v chatu a podkladu s nápovědou na kterýkoli podporovaný jazyk. Pro en, zh a pt lze použít i krátké zkratky.',
       colLocale: 'Kód jazyka',
       colLanguage: 'Jazyk',
       colFile: 'Soubor překladu',

@@ -335,7 +335,7 @@ const TRANSLATION = {
       showConfig: 'Mostra la configuració',
       runCleanup: 'Executa la neteja',
       reinstallMacros: 'Reinstal·la les macros',
-      reinstallHandout: 'Reinstal·la el fullet',
+      reinstallHandout: 'Reinstal·la el document',
       showHelp: "Mostra l'ajuda",
       reorderConditions: 'Reordena les files de condicions',
       reportToken: 'Informe de condicions de la fitxa',
@@ -368,7 +368,7 @@ const TRANSLATION = {
       removed: 'Condició eliminada',
       cleanup: 'Neteja completada',
       macroReinstalled: 'Macros reinstal·lades',
-      handoutReinstalled: 'Fullet reinstal·lat',
+      handoutReinstalled: 'Document reinstal·lat',
       warning: 'Avís',
       error: 'Error',
       turnOrder: "Ordre d'iniciativa",
@@ -419,7 +419,7 @@ const TRANSLATION = {
         'Opció de configuració desconeguda. Usa --config per veure els paràmetres disponibles.',
       macroReinstalled:
         "Les macros {wizard}, {multiTarget}, {reportToken}, {saved} i {classify} s'han reinstal·lat per a tots els DJ actuals.",
-      handoutReinstalled: "El fullet d'ajuda {handout} s'ha reinstal·lat.",
+      handoutReinstalled: "El document d'ajuda {handout} s'ha reinstal·lat.",
       duplicate:
         "Aquesta combinació exacta d'origen, subjecte, objectiu, condició i text personalitzat ja és activa.",
       noTargets: "No s'ha especificat cap fitxa objectiu per a l'aplicació multiobjectiu.",
@@ -630,7 +630,7 @@ const TRANSLATION = {
     },
     ready: {
       welcome:
-        "Gràcies per instal·lar {name} {version}. Obre el menú, o l'assistent per afegir la teva primera condició. El fullet d'ajuda ho explica tot.",
+        "Gràcies per instal·lar {name} {version}. Obre el menú, o l'assistent per afegir la teva primera condició. El document d'ajuda ho explica tot.",
       hint: "El missatge d'inici està desactivat. Activa'l amb !condition-tracker --config showReadyMessage true.",
     },
     role: {
@@ -647,7 +647,7 @@ const TRANSLATION = {
     versionLabel: 'Versió',
     subtitle: "Gestor d'efectes d'estat multisistema",
     footerNote:
-      "Aquest fullet es crea i s'actualitza automàticament cada vegada que es carrega l'script.",
+      "Aquest document es crea i s'actualitza automàticament cada vegada que es carrega l'script.",
     overview: {
       heading: 'Visió general',
       body: "Condition Tracker gestiona condicions i efectes personalitzats com a files etiquetades al Turn Tracker de Roll20. Aplica condicions a les fitxes, segueix-ne la durada segons l'ordre d'iniciativa i deixa que els efectes vençuts s'eliminin automàticament quan acaba un torn. Admet diversos sistemes de joc: defineix el sistema una vegada i el Mod farà servir automàticament la llista de condicions adequada. Totes les ordres són exclusives del DJ i es poden executar des del xat o amb les macros instal·lades.",
@@ -766,7 +766,7 @@ const TRANSLATION = {
           'Torna a col·locar manualment les files de condicions després de les fitxes assignades al Turn Tracker',
         ],
         ['--reinstall-macro', 'Torna a crear o actualitza les macros del DJ'],
-        ['--reinstall-handout', "Torna a crear o actualitza el fullet d'ajuda localitzat"],
+        ['--reinstall-handout', "Torna a crear o actualitza el document d'ajuda localitzat"],
         [
           '--report-token',
           'Xiuxiueja al DJ un informe de condicions de cada fitxa seleccionada (condicions que pateix i que infligeix)',
@@ -1066,7 +1066,7 @@ const TRANSLATION = {
         [
           'language',
           'en-US / fr / de / es / pt-BR / ko',
-          "Idioma dels missatges del xat i del fullet d'ajuda",
+          "Idioma dels missatges del xat i del document d'ajuda",
         ],
         [
           'showReadyMessage',
@@ -1124,7 +1124,7 @@ const TRANSLATION = {
     availableLocales: {
       heading: 'Traduccions disponibles',
       intro:
-        "Usa l'opció de configuració language per triar l'idioma dels missatges del xat i del fullet d'ajuda entre els admesos. També s'accepten els àlies curts en, zh i pt.",
+        "Usa l'opció de configuració language per triar l'idioma dels missatges del xat i del document d'ajuda entre els admesos. També s'accepten els àlies curts en, zh i pt.",
       colLocale: "Codi d'idioma",
       colLanguage: 'Idioma',
       colFile: 'Fitxer de traducció',

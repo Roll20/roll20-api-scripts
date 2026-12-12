@@ -420,7 +420,7 @@ const TRANSLATION = {
       unknownConfig:
         'Okänt konfigurationsalternativ. Använd --config för att visa tillgängliga inställningar.',
       macroReinstalled:
-        'Makrona {wizard}, {multiTarget}, {reportToken}, {saved} och {classify} har installerats om för alla nuvarande GM-spelare.',
+        'Makrona {wizard}, {multiTarget}, {reportToken}, {saved} och {classify} har installerats om för alla nuvarande SL-spelare.',
       handoutReinstalled: 'Hjälp-handouten {handout} har installerats om.',
       duplicate:
         'Exakt den kombinationen av källa, subjekt, mål, tillstånd och anpassad text är redan aktiv.',
@@ -430,7 +430,7 @@ const TRANSLATION = {
       reSelectTokens:
         'Ingen av de ursprungligen valda tokens kunde hittas. Välj tokens igen och försök på nytt.',
       conditionNotFound: 'Tillståndets id hittades inte.',
-      gmOnly: 'Condition Tracker-kommandon är endast för GM.',
+      gmOnly: 'Condition Tracker-kommandon är endast för SL.',
       commandFailed:
         'Kommandot kunde inte slutföras säkert. Kontrollera API-konsolen för detaljer.',
       sourceTokenNotFound: 'Källtoken hittades inte.',
@@ -509,13 +509,13 @@ const TRANSLATION = {
       savedPromotedMasked:
         'Effekten har lagts till i Turn Tracker som maskerad — spelarna ser: {publicLabel}.',
       savedPromotedGm:
-        'Effekten är endast för GM — ingen Turn Tracker-rad skapas. Påminnelsesystemet visar den när denna token kommer överst i turordningen.',
+        'Effekten är endast för SL — ingen Turn Tracker-rad skapas. Påminnelsesystemet visar den när denna token kommer överst i turordningen.',
       savedSnoozed: 'Påminnelsen uppskjuten: {scope}.',
       savedSnoozeCleared: 'Uppskjutningen är ångrad.',
       hiddenEffectsReminder: '{name} har aktiva dolda effekter.',
       visibilityPublicHint: 'fullständig etikett synlig för alla',
       visibilityMaskedHint: 'vag etikett som spelarna ser',
-      visibilityGmHint: 'endast GM-viskning, ingen Turn Tracker-rad',
+      visibilityGmHint: 'endast SL-viskning, ingen Turn Tracker-rad',
       macroNamePrompt: 'Makronamn',
       macroCreated: 'Makro skapat: {macroName}',
       macroCreateFailed: 'Makroskapandet misslyckades: {reason}',
@@ -547,7 +547,7 @@ const TRANSLATION = {
       visibility: {
         public: 'Offentlig',
         masked: 'Maskerad',
-        gm: 'Endast GM',
+        gm: 'Endast SL',
       },
       snooze: {
         thisTurn: 'Denna tur',
@@ -557,14 +557,14 @@ const TRANSLATION = {
         rounds: '{n} runda/rundor',
       },
       field: {
-        gmLabel: 'GM-etikett',
+        gmLabel: 'SL-etikett',
         publicLabel: 'Offentlig etikett',
         visibility: 'Synlighet',
         source: 'Källa',
         condition: 'Tillstånd',
       },
       prompt: {
-        enterGmLabel: 'Fullständig effektbeskrivning (endast GM)',
+        enterGmLabel: 'Fullständig effektbeskrivning (endast SL)',
         enterPublicLabel: 'Vag etikett som spelarna ser',
       },
       snoozed: 'uppskjuten',
@@ -647,7 +647,7 @@ const TRANSLATION = {
     footerNote: 'Denna handout skapas och uppdateras automatiskt varje gång skriptet laddas.',
     overview: {
       heading: 'Översikt',
-      body: 'Condition Tracker håller reda på tillstånd och anpassade effekter som namngivna rader i Roll20:s Turn Tracker. Du kan applicera tillstånd på tokens, följa varaktigheten i initiativordningen och låta utgångna effekter tas bort automatiskt när en tur slutar. Flera spelsystem stöds — välj spelsystem en gång, så används rätt tillståndslista automatiskt. Alla kommandon är endast för GM och kan köras från chatten eller via de installerade makrona.',
+      body: 'Condition Tracker håller reda på tillstånd och anpassade effekter som namngivna rader i Roll20:s Turn Tracker. Du kan applicera tillstånd på tokens, följa varaktigheten i initiativordningen och låta utgångna effekter tas bort automatiskt när en tur slutar. Flera spelsystem stöds — välj spelsystem en gång, så används rätt tillståndslista automatiskt. Alla kommandon är endast för SL och kan köras från chatten eller via de installerade makrona.',
     },
     quickStart: {
       heading: 'Snabbstart',
@@ -664,7 +664,7 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --report-token',
-          'Välj först en eller flera tokens och kör sedan det här kommandot för att få en GM-viskning som listar alla tillstånd som applicerats på och av varje vald token. Finns även som makrot ConditionTrackerReportToken.',
+          'Välj först en eller flera tokens och kör sedan det här kommandot för att få en SL-viskning som listar alla tillstånd som applicerats på och av varje vald token. Finns även som makrot ConditionTrackerReportToken.',
         ],
         [
           '!condition-tracker --saved',
@@ -753,11 +753,11 @@ const TRANSLATION = {
           '--reorder-conditions',
           'Flytta manuellt tillbaka tillståndsrader under sina tokens i Turn Tracker',
         ],
-        ['--reinstall-macro', 'Återskapa eller uppdatera GM-makrona'],
+        ['--reinstall-macro', 'Återskapa eller uppdatera SL-makrona'],
         ['--reinstall-handout', 'Återskapa eller uppdatera den lokaliserade hjälp-handouten'],
         [
           '--report-token',
-          'Viska en tillståndsrapport endast till GM för varje vald token (tillstånd som applicerats på och av den)',
+          'Viska en tillståndsrapport endast till SL för varje vald token (tillstånd som applicerats på och av den)',
         ],
         ['--saved', 'Visa sparade långtidseffekter för den valda token (välj token först)'],
         [
@@ -768,7 +768,7 @@ const TRANSLATION = {
         ['--saved remove &lt;id&gt;', 'Ta bort en sparad effekt via id'],
         [
           '--saved promote &lt;id&gt; --visibility public|masked|gm',
-          'Kopiera en sparad effekt till Turn Tracker (public/masked) eller markera den som aktiv endast för GM',
+          'Kopiera en sparad effekt till Turn Tracker (public/masked) eller markera den som aktiv endast för SL',
         ],
         [
           '--saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
@@ -802,7 +802,7 @@ const TRANSLATION = {
         ],
         [
           '--once true|false',
-          'Endast Fördel/Nackdel: förbrukas av nästa attack; GM får knappen Markera som använd',
+          'Endast Fördel/Nackdel: förbrukas av nästa attack; SL får knappen Markera som använd',
         ],
         [
           '--reason &lt;text&gt;',
@@ -868,17 +868,17 @@ const TRANSLATION = {
             'public',
             'Effektens fullständiga etikett syns i Turn Tracker och i den offentliga chatten.',
           ],
-          ['masked', 'Spelarna ser en vag offentlig etikett; alla detaljer är endast för GM.'],
+          ['masked', 'Spelarna ser en vag offentlig etikett; alla detaljer är endast för SL.'],
           [
             'gm',
-            'Ingen Turn Tracker-rad. Alla detaljer lagras i skriptets tillstånd och viskas till GM när den berörda token kommer överst i initiativet.',
+            'Ingen Turn Tracker-rad. Alla detaljer lagras i skriptets tillstånd och viskas till SL när den berörda token kommer överst i initiativet.',
           ],
         ],
       },
       commands: {
         heading: 'Kommandon för sparade effekter',
         intro:
-          'Alla kommandon med --saved är endast för GM. Välj en token innan du kör --saved eller --saved add.',
+          'Alla kommandon med --saved är endast för SL. Välj en token innan du kör --saved eller --saved add.',
         rows: [
           ['!condition-tracker --saved', 'Visa sparade effekter för den valda token.'],
           ['!condition-tracker --saved add', 'Starta guiden Lägg till sparad effekt.'],
@@ -889,11 +889,11 @@ const TRANSLATION = {
           ['!condition-tracker --saved remove &lt;id&gt;', 'Ta bort en sparad effekt permanent.'],
           [
             '!condition-tracker --saved promote &lt;id&gt; --visibility public|masked|gm',
-            'Kopiera en sparad effekt till Turn Tracker (public eller masked) eller bekräfta att den endast spåras för GM.',
+            'Kopiera en sparad effekt till Turn Tracker (public eller masked) eller bekräfta att den endast spåras för SL.',
           ],
           [
             '!condition-tracker --saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
-            'Skjut upp en GM-påminnelse för den här turen, N rundor eller den här striden.',
+            'Skjut upp en SL-påminnelse för den här turen, N rundor eller den här striden.',
           ],
           [
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
@@ -902,8 +902,8 @@ const TRANSLATION = {
         ],
       },
       reminders: {
-        heading: 'GM-påminnelser',
-        body: 'När en token med sparade effekter av typen gm eller masked kommer överst i Turn Tracker får GM en viskning med de dolda effekterna och knappar för att hantera dem. Samma påminnelse visas bara en gång per tur. Med knapparna Skjut upp kan du skjuta upp påminnelser en tur, ett antal rundor eller resten av den pågående striden.',
+        heading: 'SL-påminnelser',
+        body: 'När en token med sparade effekter av typen gm eller masked kommer överst i Turn Tracker får SL en viskning med de dolda effekterna och knappar för att hantera dem. Samma påminnelse visas bara en gång per tur. Med knapparna Skjut upp kan du skjuta upp påminnelser en tur, ett antal rundor eller resten av den pågående striden.',
       },
     },
     actorClassification: {
@@ -1006,7 +1006,7 @@ const TRANSLATION = {
         [
           'suppressPublicChat',
           'true / false',
-          'Dölj alla offentliga chattmeddelanden (när tillstånd appliceras och tas bort). GM-viskningar påverkas inte.',
+          'Dölj alla offentliga chattmeddelanden (när tillstånd appliceras och tas bort). SL-viskningar påverkas inte.',
         ],
         [
           'enablePostApplyMacroButtons',
@@ -1016,12 +1016,12 @@ const TRANSLATION = {
         [
           'moveDefeatedNpcsToMap',
           'true / false',
-          'När en NPC faller till 0 HP avslutas dess tillstånd, den tas bort från turordningen och flyttas till kartlagret utan fråga. Av som standard, så att GM tillfrågas först.',
+          'När en NPC faller till 0 HP avslutas dess tillstånd, den tas bort från turordningen och flyttas till kartlagret utan fråga. Av som standard, så att SL tillfrågas först.',
         ],
         [
           'healthBar',
           'bar1_value / bar2_value / bar3_value',
-          'Tokenmätare att bevaka; när den faller till 0 uppmanas GM att rensa tillstånd',
+          'Tokenmätare att bevaka; när den faller till 0 uppmanas SL att rensa tillstånd',
         ],
         [
           'language',

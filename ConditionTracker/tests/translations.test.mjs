@@ -77,6 +77,84 @@ test('no sentence is left in English', () => {
   }
 });
 
+// One word per language for token, Command Deck, handout and GM, the same in
+// every Mod (mod-standardisation/shared-glossary.md). The English word is
+// refused where the language has its own, and so are the words used before.
+const GLOSSARY = {
+  af: ['token', 'Opdragpaneel', 'uitdeelstuk', 'GM', /\bpion|spelleier/i],
+  ca: ['fitxa', "Tauler d'ordres", 'document', 'DJ', /testimoni|fullet/i, 'MJ'],
+  cs: ['žeton', 'Panel příkazů', 'podklad', 'PJ', /příruč|leták|vypravěč/i],
+  da: ['token', 'Kommandopanel', 'handout', 'GM', /\bbrik|uddelingsark|spilleder/i, 'SL'],
+  de: ['Token', 'Command Deck', 'Handout', 'SL', /Spielfigur|Spielmarke/],
+  el: ['πιόνι', 'Πίνακας εντολών', 'φυλλάδιο', 'GM', /μάρκα|έγγραφο|αφηγητ/i, 'ΑΠ'],
+  es: ['ficha', 'Panel de comandos', 'documento', 'DJ', /folleto|máster/i],
+  fi: ['token', 'Komentopaneeli', 'moniste', 'pelinjohtaja', /pelimerk|nappul/i, 'PJ'],
+  fr: ['jeton', 'Panneau de commandes', 'document', 'MJ', /\bpions?\b|livret|polycopié/i],
+  he: ['אסימון', 'לוח פקודות', 'דף מידע', 'מנחה', /טוקן|דף ה?עזרה/],
+  hu: ['token', 'Parancspult', 'jegyzet', 'KM', /korong|zseton|mesélő|segédlet/i],
+  it: [
+    'token',
+    'Pannello comandi',
+    'dispensa',
+    'GM',
+    /pedin|segnalin|\bdocumento|\bmaster\b/i,
+    'DM',
+  ],
+  ja: ['トークン', 'コマンドデッキ', 'ハンドアウト', 'GM', /コマ(?!ンド)|ゲームマスター/],
+  ko: ['토큰', '명령 덱', '핸드아웃', 'GM', /유인물|게임 마스터/],
+  nl: ['token', 'Command Deck', 'handout', 'GM', /\bfiches?\b|\bpion|hand-out|spelleider/i, 'SL'],
+  pl: ['żeton', 'Panel poleceń', 'notatka', 'MG', /materiał pomocniczy/i],
+  'pt-BR': ['token', 'Painel de comandos', 'folheto', 'Mestre', /livreto|\bdocumento/i, 'MJ'],
+  'pt-PT': ['token', 'Painel de comandos', 'folheto', 'Mestre', /livreto|\bdocumento/i, 'MJ'],
+  ru: [
+    'токен',
+    'Панель команд',
+    'раздаточный материал',
+    'мастер',
+    /фишк|жетон|хэндаут|хендаут/i,
+    'ГМ',
+  ],
+  sv: ['token', 'Kommandopanel', 'handout', 'SL', /pjäs|\bbrick/i],
+  tr: ['token', 'Komut Paneli', 'belge', 'GM', /\bjeton|\bpul\b/i, 'OY'],
+  uk: [
+    'токен',
+    'Панель команд',
+    'роздатковий матеріал',
+    'майстер',
+    /фішк|жетон|довідник(?! команд)|хендаут/i,
+    'ГМ',
+  ],
+  'zh-TW': ['指示物', '指令面板', '講義', 'GM', /代幣|棋子|主持人/],
+};
+
+/** An abbreviation as a word of its own, in any script. */
+const abbreviation = (letters) => new RegExp(`(?<!\\p{L})${letters}(?!\\p{L})`, 'u');
+
+test('token, Command Deck, handout and GM are the same word as in every other Mod', () => {
+  assert.deepEqual(Object.keys(GLOSSARY).sort(), OTHERS.map(([code]) => code).sort());
+  for (const [code, translation] of OTHERS) {
+    const [token, deck, handout, gm, before, oldAbbreviation] = GLOSSARY[code];
+    const refused = [
+      token.toLowerCase() === 'token' ? null : /token/i,
+      deck === 'Command Deck' ? null : /command deck/i,
+      handout.toLowerCase() === 'handout' ? null : /handout/i,
+      gm === 'GM' ? null : abbreviation('GM'),
+      before,
+      oldAbbreviation ? abbreviation(oldAbbreviation) : null,
+    ].filter(Boolean);
+    for (const [key, text] of Object.entries(flatten(translation))) {
+      if (key.startsWith('languageNames.')) continue;
+      // Options with their values, and macro names such as
+      // ConditionTrackerReportToken, stay English
+      const words = prose(String(text).replaceAll(/--[\w-]+(?: [a-z_|0-9]+)?/g, ' ')).replaceAll(
+        /\b[A-Z][a-z]+[A-Z]\w*/g,
+        ' '
+      );
+      for (const word of refused) assert.doesNotMatch(words, word, `${code} ${key}: ${text}`);
+    }
+  }
+});
+
 test('translations have no stray spaces or Hebrew vowel points', () => {
   for (const [code, translation] of OTHERS) {
     for (const [key, text] of Object.entries(flatten(translation))) {

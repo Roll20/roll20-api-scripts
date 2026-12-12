@@ -336,7 +336,7 @@ const TRANSLATION = {
       showConfig: 'Beállítások megjelenítése',
       runCleanup: 'Tisztítás futtatása',
       reinstallMacros: 'Makrók újratelepítése',
-      reinstallHandout: 'Handout újratelepítése',
+      reinstallHandout: 'Jegyzet újratelepítése',
       showHelp: 'Súgó megjelenítése',
       reorderConditions: 'Állapotsorok átrendezése',
       reportToken: 'Token állapotjelentése',
@@ -369,7 +369,7 @@ const TRANSLATION = {
       removed: 'Állapot eltávolítva',
       cleanup: 'Tisztítás kész',
       macroReinstalled: 'Makró újratelepítve',
-      handoutReinstalled: 'Handout újratelepítve',
+      handoutReinstalled: 'Jegyzet újratelepítve',
       warning: 'Figyelmeztetés',
       error: 'Hiba',
       turnOrder: 'Fordulósorrend',
@@ -419,8 +419,8 @@ const TRANSLATION = {
       unknownConfig:
         'Ismeretlen beállítási lehetőség. Használja a --config parancsot a támogatott beállítások megtekintéséhez.',
       macroReinstalled:
-        'A(z) {wizard}, {multiTarget}, {reportToken}, {saved} és {classify} makrók újra lettek telepítve az összes jelenlegi GM számára.',
-      handoutReinstalled: 'A(z) {handout} súgó-handout újra lett telepítve.',
+        'A(z) {wizard}, {multiTarget}, {reportToken}, {saved} és {classify} makrók újra lettek telepítve az összes jelenlegi KM számára.',
+      handoutReinstalled: 'A(z) {handout} súgójegyzet újra lett telepítve.',
       duplicate: 'Pontosan ugyanez a forrás, alany, célpont, állapot és egyéni szöveg már aktív.',
       noTargets: 'Nincs megadva céltoken a többcélpontos alkalmazáshoz.',
       noSelection: 'Jelöljön ki legalább egy tokent a táblán a --multi-target használata előtt.',
@@ -428,7 +428,7 @@ const TRANSLATION = {
       reSelectTokens:
         'Az eredetileg kijelölt tokenek egyike sem található. Jelölje ki újra a tokeneket, és próbálja újra.',
       conditionNotFound: 'Nem található ilyen azonosítójú állapot.',
-      gmOnly: 'A Condition Tracker parancsai csak a GM számára érhetők el.',
+      gmOnly: 'A Condition Tracker parancsai csak a KM számára érhetők el.',
       commandFailed:
         'A parancs nem hajtható végre biztonságosan. Ellenőrizze az API-konzolt a részletekért.',
       sourceTokenNotFound: 'A forrástoken nem található.',
@@ -514,13 +514,13 @@ const TRANSLATION = {
       savedPromotedMasked:
         'A hatás rejtett részletekkel bekerült a Turn Trackerbe — a játékosok ezt látják: {publicLabel}.',
       savedPromotedGm:
-        'A hatás csak a GM számára látható — nem jön létre sor a Turn Trackerben. Emlékeztető jelenik meg, amikor ez a token a fordulósorrend elejére ér.',
+        'A hatás csak a KM számára látható — nem jön létre sor a Turn Trackerben. Emlékeztető jelenik meg, amikor ez a token a fordulósorrend elejére ér.',
       savedSnoozed: 'Emlékeztető elhalasztva: {scope}.',
       savedSnoozeCleared: 'Az elhalasztás törölve.',
       hiddenEffectsReminder: 'Rejtett hatások aktívak: {name}.',
       visibilityPublicHint: 'a teljes címke mindenki számára látható',
       visibilityMaskedHint: 'a játékosok csak egy homályos címkét látnak',
-      visibilityGmHint: 'csak suttogás a GM-nek, nincs sor a Turn Trackerben',
+      visibilityGmHint: 'csak suttogás a KM-nek, nincs sor a Turn Trackerben',
       macroNamePrompt: 'Makró neve',
       macroCreated: 'Makró létrehozva: {macroName}',
       macroCreateFailed: 'A makró létrehozása nem sikerült: {reason}',
@@ -553,7 +553,7 @@ const TRANSLATION = {
       visibility: {
         public: 'Nyilvános',
         masked: 'Rejtett részletek',
-        gm: 'Csak a GM-nek',
+        gm: 'Csak a KM-nek',
       },
       snooze: {
         thisTurn: 'Ez a forduló',
@@ -563,14 +563,14 @@ const TRANSLATION = {
         rounds: '{n} kör',
       },
       field: {
-        gmLabel: 'GM-címke',
+        gmLabel: 'KM-címke',
         publicLabel: 'Nyilvános címke',
         visibility: 'Láthatóság',
         source: 'Forrás',
         condition: 'Állapot',
       },
       prompt: {
-        enterGmLabel: 'A hatás teljes leírása (csak a GM-nek)',
+        enterGmLabel: 'A hatás teljes leírása (csak a KM-nek)',
         enterPublicLabel: 'A játékosoknak látható homályos címke',
       },
       snoozed: 'elhalasztva',
@@ -635,7 +635,7 @@ const TRANSLATION = {
     },
     ready: {
       welcome:
-        'Köszönjük, hogy telepítette: {name} {version}. Nyissa meg a menüt, vagy a varázslót az első állapot hozzáadásához. A súgó-handout mindent elmagyaráz.',
+        'Köszönjük, hogy telepítette: {name} {version}. Nyissa meg a menüt, vagy a varázslót az első állapot hozzáadásához. A súgójegyzet mindent elmagyaráz.',
       hint: 'Az indításkori üzenet ki van kapcsolva. Bekapcsolás: !condition-tracker --config showReadyMessage true.',
     },
     role: {
@@ -652,10 +652,10 @@ const TRANSLATION = {
     versionLabel: 'Verzió',
     subtitle: 'Állapot- és hatáskezelő több játékrendszerhez',
     footerNote:
-      'Ez a handout automatikusan létrejön és frissül minden alkalommal, amikor a szkript betöltődik.',
+      'Ez a jegyzet automatikusan létrejön és frissül minden alkalommal, amikor a szkript betöltődik.',
     overview: {
       heading: 'Áttekintés',
-      body: 'A Condition Tracker az állapotokat és az egyéni hatásokat feliratozott sorokként kezeli a Roll20 Turn Trackerében. Alkalmazzon állapotokat a tokenekre, kövesse az időtartamukat a kezdeményezési sorrend szerint, a lejárt hatások pedig a forduló végén automatikusan megszűnnek. Több játékrendszert támogat — elég egyszer beállítani, és a Mod automatikusan a megfelelő állapotlistát használja. Minden parancs csak a GM számára érhető el, és chatből vagy a telepített makrókkal indítható.',
+      body: 'A Condition Tracker az állapotokat és az egyéni hatásokat feliratozott sorokként kezeli a Roll20 Turn Trackerében. Alkalmazzon állapotokat a tokenekre, kövesse az időtartamukat a kezdeményezési sorrend szerint, a lejárt hatások pedig a forduló végén automatikusan megszűnnek. Több játékrendszert támogat — elég egyszer beállítani, és a Mod automatikusan a megfelelő állapotlistát használja. Minden parancs csak a KM számára érhető el, és chatből vagy a telepített makrókkal indítható.',
     },
     quickStart: {
       heading: 'Gyors kezdés',
@@ -672,7 +672,7 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --report-token',
-          'Először jelöljön ki egy vagy több tokent, majd futtassa ezt a parancsot: a GM suttogásban megkapja a kijelölt tokenekre ható és az általuk okozott összes állapot listáját. ConditionTrackerReportToken makróként is elérhető.',
+          'Először jelöljön ki egy vagy több tokent, majd futtassa ezt a parancsot: a KM suttogásban megkapja a kijelölt tokenekre ható és az általuk okozott összes állapot listáját. ConditionTrackerReportToken makróként is elérhető.',
         ],
         [
           '!condition-tracker --saved',
@@ -764,11 +764,11 @@ const TRANSLATION = {
           '--reorder-conditions',
           'Állapotsorok kézi visszahelyezése a hozzájuk rendelt tokenek mögé a Turn Trackerben',
         ],
-        ['--reinstall-macro', 'GM makrók újralétrehozása vagy frissítése'],
-        ['--reinstall-handout', 'A saját nyelvű súgó-handout újralétrehozása vagy frissítése'],
+        ['--reinstall-macro', 'KM makrók újralétrehozása vagy frissítése'],
+        ['--reinstall-handout', 'A saját nyelvű súgójegyzet újralétrehozása vagy frissítése'],
         [
           '--report-token',
-          'Állapotjelentés suttogása a GM-nek minden kijelölt tokenről (a rá ható és az általa okozott állapotok)',
+          'Állapotjelentés suttogása a KM-nek minden kijelölt tokenről (a rá ható és az általa okozott állapotok)',
         ],
         [
           '--saved',
@@ -779,7 +779,7 @@ const TRANSLATION = {
         ['--saved remove &lt;id&gt;', 'Mentett hatás eltávolítása azonosító alapján'],
         [
           '--saved promote &lt;id&gt; --visibility public|masked|gm',
-          'Mentett hatás átmásolása a Turn Trackerbe (public/masked), vagy megjelölése csak a GM számára aktívként',
+          'Mentett hatás átmásolása a Turn Trackerbe (public/masked), vagy megjelölése csak a KM számára aktívként',
         ],
         [
           '--saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
@@ -813,7 +813,7 @@ const TRANSLATION = {
         ],
         [
           '--once true|false',
-          'Csak Előny / Hátrány: a következő támadás felhasználja; a GM kap egy Megjelölés használtként gombot',
+          'Csak Előny / Hátrány: a következő támadás felhasználja; a KM kap egy Megjelölés használtként gombot',
         ],
         [
           '--reason &lt;szöveg&gt;',
@@ -893,18 +893,18 @@ const TRANSLATION = {
           ['public', 'A hatás teljes címkéje látható a Turn Trackerben és a nyilvános chatben.'],
           [
             'masked',
-            'A játékosok csak egy homályos nyilvános címkét látnak; a részleteket csak a GM látja.',
+            'A játékosok csak egy homályos nyilvános címkét látnak; a részleteket csak a KM látja.',
           ],
           [
             'gm',
-            'Nincs sor a Turn Trackerben. A részletek a szkript állapotában tárolódnak, és a GM suttogásban kapja meg őket, amikor az érintett token a kezdeményezési sorrend elejére ér.',
+            'Nincs sor a Turn Trackerben. A részletek a szkript állapotában tárolódnak, és a KM suttogásban kapja meg őket, amikor az érintett token a kezdeményezési sorrend elejére ér.',
           ],
         ],
       },
       commands: {
         heading: 'A mentett hatások parancsai',
         intro:
-          'Minden --saved parancs csak a GM számára érhető el. A --saved vagy a --saved add futtatása előtt jelöljön ki egy tokent.',
+          'Minden --saved parancs csak a KM számára érhető el. A --saved vagy a --saved add futtatása előtt jelöljön ki egy tokent.',
         rows: [
           ['!condition-tracker --saved', 'A kijelölt token mentett hatásainak megtekintése.'],
           [
@@ -918,11 +918,11 @@ const TRANSLATION = {
           ['!condition-tracker --saved remove &lt;id&gt;', 'Mentett hatás végleges eltávolítása.'],
           [
             '!condition-tracker --saved promote &lt;id&gt; --visibility public|masked|gm',
-            'Mentett hatás átmásolása a Turn Trackerbe (public vagy masked), vagy annak megerősítése, hogy csak a GM követi.',
+            'Mentett hatás átmásolása a Turn Trackerbe (public vagy masked), vagy annak megerősítése, hogy csak a KM követi.',
           ],
           [
             '!condition-tracker --saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
-            'GM-emlékeztető elhalasztása erre a fordulóra, N körre vagy erre a harcra.',
+            'KM-emlékeztető elhalasztása erre a fordulóra, N körre vagy erre a harcra.',
           ],
           [
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
@@ -931,8 +931,8 @@ const TRANSLATION = {
         ],
       },
       reminders: {
-        heading: 'GM-emlékeztetők',
-        body: 'Amikor egy gm vagy masked láthatóságú mentett hatással rendelkező token a Turn Tracker elejére ér, a GM suttogásban megkapja a rejtett hatások listáját műveletgombokkal. Ugyanabban a fordulóban az emlékeztető nem ismétlődik. Az Elhalasztás gombokkal az emlékeztetők elnémíthatók egy fordulóra, több körre vagy az aktuális harc végéig.',
+        heading: 'KM-emlékeztetők',
+        body: 'Amikor egy gm vagy masked láthatóságú mentett hatással rendelkező token a Turn Tracker elejére ér, a KM suttogásban megkapja a rejtett hatások listáját műveletgombokkal. Ugyanabban a fordulóban az emlékeztető nem ismétlődik. Az Elhalasztás gombokkal az emlékeztetők elnémíthatók egy fordulóra, több körre vagy az aktuális harc végéig.',
       },
     },
     actorClassification: {
@@ -1041,7 +1041,7 @@ const TRANSLATION = {
         [
           'suppressPublicChat',
           'true / false',
-          'Az összes nyilvános chatüzenet (alkalmazás és eltávolítás) letiltása. A GM-nek szóló suttogásokat nem érinti.',
+          'Az összes nyilvános chatüzenet (alkalmazás és eltávolítás) letiltása. A KM-nek szóló suttogásokat nem érinti.',
         ],
         [
           'enablePostApplyMacroButtons',
@@ -1051,18 +1051,14 @@ const TRANSLATION = {
         [
           'moveDefeatedNpcsToMap',
           'true / false',
-          'Ha egy NJK 0 ÉP-re esik, megszünteti az állapotait, kiveszi a fordulósorrendből, és kérdés nélkül áthelyezi a térképrétegre. Alapból ki van kapcsolva, így előbb megkérdezi a GM-et.',
+          'Ha egy NJK 0 ÉP-re esik, megszünteti az állapotait, kiveszi a fordulósorrendből, és kérdés nélkül áthelyezi a térképrétegre. Alapból ki van kapcsolva, így előbb megkérdezi a KM-et.',
         ],
         [
           'healthBar',
           'bar1_value / bar2_value / bar3_value',
-          'A figyelt tokensáv; ha 0-ra csökken, a Mod felkéri a GM-et az állapotok eltávolítására',
+          'A figyelt tokensáv; ha 0-ra csökken, a Mod felkéri a KM-et az állapotok eltávolítására',
         ],
-        [
-          'language',
-          'en-US / fr / de / es / pt-BR / ko',
-          'A chatüzenetek és a súgó-handout nyelve',
-        ],
+        ['language', 'en-US / fr / de / es / pt-BR / ko', 'A chatüzenetek és a súgójegyzet nyelve'],
         [
           'showReadyMessage',
           'true / false',
@@ -1119,7 +1115,7 @@ const TRANSLATION = {
     availableLocales: {
       heading: 'Elérhető fordítások',
       intro:
-        'A language beállítással a chatüzenetek és a súgó-handout bármelyik támogatott nyelvre állíthatók. Az en, zh és pt rövid alakok is használhatók.',
+        'A language beállítással a chatüzenetek és a súgójegyzet bármelyik támogatott nyelvre állíthatók. Az en, zh és pt rövid alakok is használhatók.',
       colLocale: 'Nyelvkód',
       colLanguage: 'Nyelv',
       colFile: 'Fordítási fájl',
