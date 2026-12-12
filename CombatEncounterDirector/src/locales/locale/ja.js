@@ -23,7 +23,7 @@ const TRANSLATION = {
     reportUpdated: 'レポートを更新しました',
     reportCleared: 'レポートをクリアしました',
     journalsRebuilt: 'ジャーナルを再構築しました',
-    deckUpdated: 'Command Deck を更新しました',
+    deckUpdated: 'コマンドデッキを更新しました',
     configUpdated: '設定を更新しました',
     currentConfig: '現在の設定',
     help: '{name} — ヘルプ',
@@ -63,7 +63,7 @@ const TRANSLATION = {
     reportActionHint: '有効なアクション: refresh, selected, changed, clear',
     unknownJournalAction: '不明なジャーナル アクション: "{action}"。',
     journalActionHint: '有効なアクション: rebuild',
-    unknownDeckView: '不明な Command Deck の表示:「{view}」。',
+    unknownDeckView: '不明なコマンドデッキの表示:「{view}」。',
     deckViewHint: '有効なビュー: all, scaling, positioning, admin',
     unknownConfigKey: '不明な設定キー:「{key}」。',
     configKeyHint: '有効な設定: hp-bar, ac-bar, clear-blood, language, ready-message',
@@ -97,10 +97,10 @@ const TRANSLATION = {
   confirm: {
     scalingPresetPending:
       'トークンを選択してから「選択中にスケーリングを適用」をクリックしてください。',
-    journalsRebuilt: 'Command Deck とステータスジャーナルを再生成しました。',
-    deckUpdated: 'Command Deck を「{view}」表示で再生成しました。',
+    journalsRebuilt: 'コマンドデッキとステータスジャーナルを再生成しました。',
+    deckUpdated: 'コマンドデッキを「{view}」表示で再生成しました。',
     reportCleared: 'レポートをクリアしました。',
-    scriptReadyHint: '操作パネルは {handout} ジャーナルを開いてください。',
+    scriptReadyHint: '操作パネルは {handout} ハンドアウトを開いてください。',
     langSet: '言語を {locale} に設定しました。',
   },
   labels: {
@@ -187,7 +187,7 @@ const TRANSLATION = {
     clearReport: 'クリア',
     help: 'ヘルプ',
     rebuildJournals: 'ジャーナルを再構築',
-    commandDeck: 'Command Deck',
+    commandDeck: 'コマンドデッキ',
     deckViewAll: 'すべて',
     deckViewScaling: 'スケーリング',
     deckViewPositioning: '位置',
@@ -219,7 +219,7 @@ const TRANSLATION = {
     resetRecoveryDesc: '追跡中のトークンを元の数値に戻し、追跡記録を削除します。',
     reportingDesc: '追跡中のトークンと適用した変更の概要でステータスジャーナルを更新します。',
     configDesc: 'トークンのどのバーを HP と AC に使うかを設定し、表示言語を選択します。',
-    helpDesc: 'すべてのコマンドを見るか、Command Deck とステータスジャーナルを再構築します。',
+    helpDesc: 'すべてのコマンドを見るか、コマンドデッキとステータスジャーナルを再構築します。',
     setHpBar1: 'HPバー1を設定',
     setHpBar2: 'HPバー2を設定',
     setAcBar2: 'ACバー2を設定',
@@ -243,7 +243,7 @@ const TRANSLATION = {
   ready: {
     body: 'Combat Encounter Director {version} の準備ができました。',
     welcome:
-      'Combat Encounter Director をインストールしていただきありがとうございます。すべての操作は Command Deck ジャーナルから行えます。クイックメニューは {command} と入力してください。',
+      'Combat Encounter Director をインストールしていただきありがとうございます。すべての操作はコマンドデッキのハンドアウトから行えます。クイックメニューは {command} と入力してください。',
     hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
   },
   report: {

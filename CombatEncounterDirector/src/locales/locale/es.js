@@ -23,7 +23,7 @@ const TRANSLATION = {
     reportUpdated: 'Informe actualizado',
     reportCleared: 'Informe borrado',
     journalsRebuilt: 'Diarios reconstruidos',
-    deckUpdated: 'Command Deck actualizado',
+    deckUpdated: 'Panel de comandos actualizado',
     configUpdated: 'Configuración actualizada',
     currentConfig: 'Configuración actual',
     help: '{name} — Ayuda',
@@ -63,7 +63,7 @@ const TRANSLATION = {
     reportActionHint: 'Acciones válidas: refresh, selected, changed, clear',
     unknownJournalAction: 'Acción de diario desconocida: "{action}".',
     journalActionHint: 'Acciones válidas: rebuild',
-    unknownDeckView: 'Vista del Command Deck desconocida: "{view}".',
+    unknownDeckView: 'Vista del Panel de comandos desconocida: "{view}".',
     deckViewHint: 'Vistas válidas: all, scaling, positioning, admin',
     unknownConfigKey: 'Clave de configuración desconocida: "{key}".',
     configKeyHint: 'Ajustes válidos: hp-bar, ac-bar, clear-blood, language, ready-message',
@@ -99,10 +99,10 @@ const TRANSLATION = {
   },
   confirm: {
     scalingPresetPending: 'Selecciona fichas y luego haz clic en Aplicar escalado a la selección.',
-    journalsRebuilt: 'Se han regenerado el Command Deck y el diario de estado.',
-    deckUpdated: 'El Command Deck se ha regenerado con la vista {view}.',
+    journalsRebuilt: 'Se han regenerado el Panel de comandos y el diario de estado.',
+    deckUpdated: 'El Panel de comandos se ha regenerado con la vista {view}.',
     reportCleared: 'Informe borrado.',
-    scriptReadyHint: 'Abre el diario {handout} para ver el panel de control.',
+    scriptReadyHint: 'Abre el documento {handout} para ver el panel de control.',
     langSet: 'Idioma establecido en {locale}.',
   },
   labels: {
@@ -189,7 +189,7 @@ const TRANSLATION = {
     clearReport: 'Borrar',
     help: 'Ayuda',
     rebuildJournals: 'Reconstruir diarios',
-    commandDeck: 'Command Deck',
+    commandDeck: 'Panel de comandos',
     deckViewAll: 'Todo',
     deckViewScaling: 'Escalado',
     deckViewPositioning: 'Posicionamiento',
@@ -226,7 +226,7 @@ const TRANSLATION = {
       'Actualiza el diario de estado con un resumen de las fichas en seguimiento y los cambios aplicados.',
     configDesc: 'Elige qué barras de ficha muestran los PG y la CA, y el idioma de la interfaz.',
     helpDesc:
-      'Consulta la referencia completa de comandos o reconstruye el Command Deck y el diario de estado.',
+      'Consulta la referencia completa de comandos o reconstruye el Panel de comandos y el diario de estado.',
     setHpBar1: 'Establecer barra de PG 1',
     setHpBar2: 'Establecer barra de PG 2',
     setAcBar2: 'Establecer barra de CA 2',
@@ -250,7 +250,7 @@ const TRANSLATION = {
   ready: {
     body: 'Combat Encounter Director {version} está listo.',
     welcome:
-      'Gracias por instalar Combat Encounter Director. Abre el diario Command Deck para todos los controles, o escribe {command} para el menú rápido.',
+      'Gracias por instalar Combat Encounter Director. Abre el documento Panel de comandos para todos los controles, o escribe {command} para el menú rápido.',
     hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
   },
   report: {

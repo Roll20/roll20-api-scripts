@@ -23,7 +23,7 @@ const TRANSLATION = {
     reportUpdated: '보고서 업데이트됨',
     reportCleared: '보고서 비움',
     journalsRebuilt: '저널 다시 만듦',
-    deckUpdated: 'Command Deck 업데이트됨',
+    deckUpdated: '명령 덱 업데이트됨',
     configUpdated: '설정 업데이트됨',
     currentConfig: '현재 설정',
     help: '{name} — 도움말',
@@ -63,7 +63,7 @@ const TRANSLATION = {
     reportActionHint: '유효한 작업: refresh, selected, changed, clear',
     unknownJournalAction: '알 수 없는 저널 작업: "{action}".',
     journalActionHint: '유효한 조치: rebuild',
-    unknownDeckView: '알 수 없는 Command Deck 보기: "{view}".',
+    unknownDeckView: '알 수 없는 명령 덱 보기: "{view}".',
     deckViewHint: '유효한 보기: all, scaling, positioning, admin',
     unknownConfigKey: '알 수 없는 설정 키: "{key}".',
     configKeyHint: '유효한 설정: hp-bar, ac-bar, clear-blood, language, ready-message',
@@ -96,10 +96,10 @@ const TRANSLATION = {
   },
   confirm: {
     scalingPresetPending: '토큰을 선택한 후 "선택 항목에 스케일링 적용"을 클릭하세요.',
-    journalsRebuilt: 'Command Deck과 상태 저널을 다시 만들었습니다.',
-    deckUpdated: '{view} 보기로 Command Deck을 다시 만들었습니다.',
+    journalsRebuilt: '명령 덱과 상태 저널을 다시 만들었습니다.',
+    deckUpdated: '{view} 보기로 명령 덱을 다시 만들었습니다.',
     reportCleared: '보고서를 비웠습니다.',
-    scriptReadyHint: '제어판을 보려면 {handout} 저널을 여세요.',
+    scriptReadyHint: '제어판을 보려면 {handout} 핸드아웃을 여세요.',
     langSet: '언어가 {locale}(으)로 설정되었습니다.',
   },
   labels: {
@@ -186,7 +186,7 @@ const TRANSLATION = {
     clearReport: '비우기',
     help: '도움말',
     rebuildJournals: '저널 다시 만들기',
-    commandDeck: 'Command Deck',
+    commandDeck: '명령 덱',
     deckViewAll: '모두',
     deckViewScaling: '스케일링',
     deckViewPositioning: '위치',
@@ -217,7 +217,7 @@ const TRANSLATION = {
     resetRecoveryDesc: '추적 중인 토큰을 원래 수치로 되돌리고 추적 기록을 제거합니다.',
     reportingDesc: '추적 중인 토큰과 적용된 변경 사항의 요약으로 상태 저널을 새로 고칩니다.',
     configDesc: 'HP와 AC에 쓸 토큰 바를 정하고 인터페이스 언어를 선택합니다.',
-    helpDesc: '전체 명령 설명을 보거나 Command Deck과 상태 저널을 다시 만듭니다.',
+    helpDesc: '전체 명령 설명을 보거나 명령 덱과 상태 저널을 다시 만듭니다.',
     setHpBar1: 'HP 바 1 설정',
     setHpBar2: 'HP 바 2 설정',
     setAcBar2: 'AC 바 2 설정',
@@ -241,7 +241,7 @@ const TRANSLATION = {
   ready: {
     body: 'Combat Encounter Director {version} 준비 완료.',
     welcome:
-      'Combat Encounter Director를 설치해 주셔서 감사합니다. 모든 컨트롤은 Command Deck 저널에 있으며, 빠른 메뉴는 {command}를 입력하세요.',
+      'Combat Encounter Director를 설치해 주셔서 감사합니다. 모든 컨트롤은 명령 덱 핸드아웃에 있으며, 빠른 메뉴는 {command}를 입력하세요.',
     hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
   },
   report: {

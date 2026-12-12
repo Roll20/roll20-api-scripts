@@ -4,9 +4,10 @@ import { TRANSLATIONS } from './locales/index.js';
 import { getConfig } from './state.js';
 
 // The Mod's two handouts: the word after the Mod's name, and the English name
-// they had before they were translated.
+// they had before they were translated. The Command Deck keeps its English
+// name in every language (key null); only its label is translated.
 const HANDOUTS = {
-  panel: { key: 'ui.commandDeck', english: JOURNAL_PANEL_NAME },
+  panel: { key: null, english: JOURNAL_PANEL_NAME },
   status: { key: 'report.statusHandout', english: JOURNAL_STATUS_NAME },
 };
 
@@ -21,7 +22,8 @@ const OLD_PANEL_NAME = 'Combat Encounter Director';
  * @returns {string} Handout name.
  */
 export function handoutName(kind, lang = getConfig().language) {
-  return `${SCRIPT_NAME} - ${t(HANDOUTS[kind].key, lang)}`;
+  const { key, english } = HANDOUTS[kind];
+  return key ? `${SCRIPT_NAME} - ${t(key, lang)}` : english;
 }
 
 /**

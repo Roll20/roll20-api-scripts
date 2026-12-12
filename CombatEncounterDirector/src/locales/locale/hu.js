@@ -23,7 +23,7 @@ const TRANSLATION = {
     reportUpdated: 'Jelentés frissítve',
     reportCleared: 'Jelentés törölve',
     journalsRebuilt: 'Naplók újraépítve',
-    deckUpdated: 'Command Deck frissítve',
+    deckUpdated: 'Parancspult frissítve',
     configUpdated: 'Konfiguráció frissítve',
     currentConfig: 'Aktuális konfiguráció',
     help: '{name} — Súgó',
@@ -63,7 +63,7 @@ const TRANSLATION = {
     reportActionHint: 'Érvényes műveletek: refresh, selected, changed, clear',
     unknownJournalAction: 'Ismeretlen naplóművelet: "{action}".',
     journalActionHint: 'Érvényes műveletek: rebuild',
-    unknownDeckView: 'Ismeretlen Command Deck-nézet: "{view}".',
+    unknownDeckView: 'Ismeretlen Parancspult-nézet: "{view}".',
     deckViewHint: 'Érvényes nézetek: all, scaling, positioning, admin',
     unknownConfigKey: 'Ismeretlen konfigurációs kulcs: "{key}".',
     configKeyHint: 'Érvényes beállítások: hp-bar, ac-bar, clear-blood, language, ready-message',
@@ -97,10 +97,10 @@ const TRANSLATION = {
   confirm: {
     scalingPresetPending:
       'Jelölj ki tokeneket, majd kattints a „Méretezés alkalmazása a kijelöltekre” gombra.',
-    journalsRebuilt: 'A Command Deck és az állapotnapló újraépült.',
-    deckUpdated: 'A Command Deck a(z) {view} nézettel újraépült.',
+    journalsRebuilt: 'A Parancspult és az állapotnapló újraépült.',
+    deckUpdated: 'A Parancspult a(z) {view} nézettel újraépült.',
     reportCleared: 'Jelentés törölve.',
-    scriptReadyHint: 'A vezérlőpulthoz nyisd meg a {handout} naplót.',
+    scriptReadyHint: 'A vezérlőpulthoz nyisd meg a {handout} jegyzetet.',
     langSet: 'A nyelv mostantól: {locale}.',
   },
   labels: {
@@ -187,7 +187,7 @@ const TRANSLATION = {
     clearReport: 'Törlés',
     help: 'Súgó',
     rebuildJournals: 'Naplók újraépítése',
-    commandDeck: 'Command Deck',
+    commandDeck: 'Parancspult',
     deckViewAll: 'Minden',
     deckViewScaling: 'Méretezés',
     deckViewPositioning: 'Elhelyezés',
@@ -226,7 +226,7 @@ const TRANSLATION = {
     configDesc:
       'Állítsd be, melyik tokensáv mutatja az ÉP-t és a VO-t, és válaszd ki a felület nyelvét.',
     helpDesc:
-      'Nézd meg a teljes parancslistát, vagy építsd újra a Command Decket és az állapotnaplót.',
+      'Nézd meg a teljes parancslistát, vagy építsd újra a Parancspultot és az állapotnaplót.',
     setHpBar1: 'ÉP-sáv: 1',
     setHpBar2: 'ÉP-sáv: 2',
     setAcBar2: 'VO-sáv: 2',
@@ -250,7 +250,7 @@ const TRANSLATION = {
   ready: {
     body: 'A Combat Encounter Director {version} készen áll.',
     welcome:
-      'Köszönjük, hogy telepítetted a Combat Encounter Directort. Nyisd meg a Command Deck naplót az összes vezérlőért, vagy írd be a gyorsmenühöz: {command}.',
+      'Köszönjük, hogy telepítetted a Combat Encounter Directort. Nyisd meg a Parancspult jegyzetet az összes vezérlőért, vagy írd be a gyorsmenühöz: {command}.',
     hint: 'Ha az API-homokozó minden indulásakor látni szeretnél egy rövid kész-kártyát, kapcsold be a Beállításokban ezt: „{setting}”.',
   },
   report: {

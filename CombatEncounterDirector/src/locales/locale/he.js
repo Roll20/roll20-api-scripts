@@ -23,7 +23,7 @@ const TRANSLATION = {
     reportUpdated: 'הדוח עודכן',
     reportCleared: 'הדוח נמחק',
     journalsRebuilt: 'היומנים נבנו מחדש',
-    deckUpdated: 'ה-Command Deck עודכן',
+    deckUpdated: 'לוח הפקודות עודכן',
     configUpdated: 'התצורה עודכנה',
     currentConfig: 'התצורה הנוכחית',
     help: '{name} — עזרה',
@@ -63,7 +63,7 @@ const TRANSLATION = {
     reportActionHint: 'פעולות חוקיות: refresh, selected, changed, clear',
     unknownJournalAction: 'פעולת יומן לא ידועה: "{action}".',
     journalActionHint: 'פעולות תקפות: rebuild',
-    unknownDeckView: 'תצוגת Command Deck לא ידועה: "{view}".',
+    unknownDeckView: 'תצוגת לוח פקודות לא ידועה: "{view}".',
     deckViewHint: 'תצוגות תקפות: all, scaling, positioning, admin',
     unknownConfigKey: 'מפתח תצורה לא ידוע: "{key}".',
     configKeyHint: 'הגדרות תקפות: hp-bar, ac-bar, clear-blood, language, ready-message',
@@ -96,10 +96,10 @@ const TRANSLATION = {
   },
   confirm: {
     scalingPresetPending: 'בחרו אסימונים ולחצו על "החל התאמה על הנבחרים".',
-    journalsRebuilt: 'ה-Command Deck ויומן המצב נוצרו מחדש.',
-    deckUpdated: 'ה-Command Deck נוצר מחדש בתצוגת {view}.',
+    journalsRebuilt: 'לוח הפקודות ויומן המצב נוצרו מחדש.',
+    deckUpdated: 'לוח הפקודות נוצר מחדש בתצוגת {view}.',
     reportCleared: 'הדוח נמחק.',
-    scriptReadyHint: 'לוח הבקרה נמצא ביומן {handout}.',
+    scriptReadyHint: 'לוח הבקרה נמצא בדף המידע {handout}.',
     langSet: 'השפה מוגדרת ל-{locale}.',
   },
   labels: {
@@ -186,7 +186,7 @@ const TRANSLATION = {
     clearReport: 'נקה',
     help: 'עזרה',
     rebuildJournals: 'בנה יומנים מחדש',
-    commandDeck: 'Command Deck',
+    commandDeck: 'לוח פקודות',
     deckViewAll: 'הכול',
     deckViewScaling: 'התאמה',
     deckViewPositioning: 'מיקומים',
@@ -216,7 +216,7 @@ const TRANSLATION = {
     resetRecoveryDesc: 'החזירו אסימונים במעקב לנתונים המקוריים שלהם והסירו את רשומות המעקב.',
     reportingDesc: 'רעננו את יומן המצב בסיכום של האסימונים במעקב והשינויים שהוחלו.',
     configDesc: 'הגדירו אילו פסים של האסימון מציגים נ״פ וד״ש, ובחרו את שפת הממשק.',
-    helpDesc: 'הציגו את רשימת הפקודות המלאה או בנו מחדש את ה-Command Deck ואת יומן המצב.',
+    helpDesc: 'הציגו את רשימת הפקודות המלאה או בנו מחדש את לוח הפקודות ואת יומן המצב.',
     setHpBar1: 'הגדר פס נ״פ 1',
     setHpBar2: 'הגדר פס נ״פ 2',
     setAcBar2: 'הגדר פס ד״ש 2',
@@ -240,7 +240,7 @@ const TRANSLATION = {
   ready: {
     body: 'Combat Encounter Director {version} מוכן.',
     welcome:
-      'תודה שהתקנתם את Combat Encounter Director. פתחו את היומן Command Deck לכל הפקדים, או הקלידו {command} לתפריט המהיר.',
+      'תודה שהתקנתם את Combat Encounter Director. פתחו את דף המידע לוח פקודות לכל הפקדים, או הקלידו {command} לתפריט המהיר.',
     hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
   },
   report: {

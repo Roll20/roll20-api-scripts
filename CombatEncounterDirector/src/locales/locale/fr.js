@@ -23,7 +23,7 @@ const TRANSLATION = {
     reportUpdated: 'Rapport mis à jour',
     reportCleared: 'Rapport effacé',
     journalsRebuilt: 'Journaux reconstruits',
-    deckUpdated: 'Command Deck mis à jour',
+    deckUpdated: 'Panneau de commandes mis à jour',
     configUpdated: 'Configuration mise à jour',
     currentConfig: 'Configuration actuelle',
     help: '{name} — Aide',
@@ -63,7 +63,7 @@ const TRANSLATION = {
     reportActionHint: 'Actions valides : refresh, selected, changed, clear',
     unknownJournalAction: 'Action de journal inconnue : "{action}".',
     journalActionHint: 'Actions valides : rebuild',
-    unknownDeckView: 'Vue du Command Deck inconnue : « {view} ».',
+    unknownDeckView: 'Vue du Panneau de commandes inconnue : « {view} ».',
     deckViewHint: 'Vues valides : all, scaling, positioning, admin',
     unknownConfigKey: 'Clé de configuration inconnue : "{key}".',
     configKeyHint: 'Réglages valides: hp-bar, ac-bar, clear-blood, language, ready-message',
@@ -101,10 +101,10 @@ const TRANSLATION = {
   confirm: {
     scalingPresetPending:
       "Sélectionnez des jetons, puis cliquez sur « Appliquer la mise à l'échelle à la sélection ».",
-    journalsRebuilt: 'Le Command Deck et le journal d’état ont été régénérés.',
-    deckUpdated: "Le Command Deck a été régénéré à l'aide de la vue {view}.",
+    journalsRebuilt: 'Le Panneau de commandes et le journal d’état ont été régénérés.',
+    deckUpdated: "Le Panneau de commandes a été régénéré à l'aide de la vue {view}.",
     reportCleared: 'Rapport effacé.',
-    scriptReadyHint: 'Ouvrez le journal {handout} pour le panneau de contrôle.',
+    scriptReadyHint: 'Ouvrez le document {handout} pour le panneau de contrôle.',
     langSet: 'Langue définie sur {locale}.',
   },
   labels: {
@@ -191,7 +191,7 @@ const TRANSLATION = {
     clearReport: 'Effacer',
     help: 'Aide',
     rebuildJournals: 'Reconstruire les journaux',
-    commandDeck: 'Command Deck',
+    commandDeck: 'Panneau de commandes',
     deckViewAll: 'Tout',
     deckViewScaling: "Mise à l'échelle",
     deckViewPositioning: 'Positionnement',
@@ -230,7 +230,7 @@ const TRANSLATION = {
     configDesc:
       "Définissez les barres de jeton qui suivent les PV et la CA et choisissez la langue de l'interface.",
     helpDesc:
-      'Consultez la référence complète des commandes ou reconstruisez le Command Deck et le journal d’état.',
+      'Consultez la référence complète des commandes ou reconstruisez le Panneau de commandes et le journal d’état.',
     setHpBar1: 'Définir la barre de PV 1',
     setHpBar2: 'Définir la barre de PV 2',
     setAcBar2: 'Définir la barre de CA 2',
@@ -254,7 +254,7 @@ const TRANSLATION = {
   ready: {
     body: 'Combat Encounter Director {version} est prêt.',
     welcome:
-      "Merci d'avoir installé Combat Encounter Director. Ouvrez le journal Command Deck pour toutes les commandes, ou tapez {command} pour le menu rapide.",
+      "Merci d'avoir installé Combat Encounter Director. Ouvrez le document Panneau de commandes pour toutes les commandes, ou tapez {command} pour le menu rapide.",
     hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
   },
   report: {

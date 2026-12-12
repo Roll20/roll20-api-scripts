@@ -23,7 +23,7 @@ const TRANSLATION = {
     reportUpdated: 'Verslag opgedateer',
     reportCleared: 'Verslag uitgevee',
     journalsRebuilt: 'Joernale herbou',
-    deckUpdated: 'Command Deck opgedateer',
+    deckUpdated: 'Opdragpaneel opgedateer',
     configUpdated: 'Konfigurasie opgedateer',
     currentConfig: 'Huidige konfigurasie',
     help: '{name} — Hulp',
@@ -63,7 +63,7 @@ const TRANSLATION = {
     reportActionHint: 'Geldige handelinge: refresh, selected, changed, clear',
     unknownJournalAction: 'Onbekende joernaalhandeling: "{action}".',
     journalActionHint: 'Geldige aksies: rebuild',
-    unknownDeckView: 'Onbekende Command Deck-aansig: "{view}".',
+    unknownDeckView: 'Onbekende Opdragpaneel-aansig: "{view}".',
     deckViewHint: 'Geldige aansigte: all, scaling, positioning, admin',
     unknownConfigKey: 'Onbekende konfigurasiesleutel: "{key}".',
     configKeyHint: 'Geldige instellings: hp-bar, ac-bar, clear-blood, language, ready-message',
@@ -96,10 +96,10 @@ const TRANSLATION = {
   },
   confirm: {
     scalingPresetPending: 'Kies tokens en klik dan op Pas skaal toe op geselekteerde.',
-    journalsRebuilt: 'Die Command Deck en statusjoernaal is geregenereer.',
-    deckUpdated: 'Die Command Deck is met die {view}-aansig geregenereer.',
+    journalsRebuilt: 'Die Opdragpaneel en statusjoernaal is geregenereer.',
+    deckUpdated: 'Die Opdragpaneel is met die {view}-aansig geregenereer.',
     reportCleared: 'Verslag uitgevee.',
-    scriptReadyHint: 'Maak die joernaal {handout} oop vir die kontrolepaneel.',
+    scriptReadyHint: 'Maak die uitdeelstuk {handout} oop vir die kontrolepaneel.',
     langSet: 'Taal gestel op {locale}.',
   },
   labels: {
@@ -186,7 +186,7 @@ const TRANSLATION = {
     clearReport: 'Vee uit',
     help: 'Hulp',
     rebuildJournals: 'Herbou joernale',
-    commandDeck: 'Command Deck',
+    commandDeck: 'Opdragpaneel',
     deckViewAll: 'Almal',
     deckViewScaling: 'Skaal',
     deckViewPositioning: 'Posisionering',
@@ -222,7 +222,7 @@ const TRANSLATION = {
     reportingDesc:
       "Verfris die statusjoernaal met 'n opsomming van nagespoorde tokens en toegepaste veranderinge.",
     configDesc: 'Stel watter tokenbalke LP en PK wys, en kies die koppelvlaktaal.',
-    helpDesc: 'Bekyk al die opdragte of herbou die Command Deck en statusjoernaal.',
+    helpDesc: 'Bekyk al die opdragte of herbou die Opdragpaneel en statusjoernaal.',
     setHpBar1: 'Stel LP-balk 1',
     setHpBar2: 'Stel LP-balk 2',
     setAcBar2: 'Stel PK-balk 2',
@@ -246,7 +246,7 @@ const TRANSLATION = {
   ready: {
     body: 'Combat Encounter Director {version} is gereed.',
     welcome:
-      'Dankie dat jy Combat Encounter Director geïnstalleer het. Maak die joernaal Command Deck oop vir al die knoppies, of tik {command} vir die vinnige kieslys.',
+      'Dankie dat jy Combat Encounter Director geïnstalleer het. Maak die uitdeelstuk Opdragpaneel oop vir al die knoppies, of tik {command} vir die vinnige kieslys.',
     hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
   },
   report: {

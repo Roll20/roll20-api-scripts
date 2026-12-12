@@ -23,7 +23,7 @@ const TRANSLATION = {
     reportUpdated: 'Informe actualitzat',
     reportCleared: 'Informe esborrat',
     journalsRebuilt: 'Diaris reconstruïts',
-    deckUpdated: 'Command Deck actualitzat',
+    deckUpdated: "Tauler d'ordres actualitzat",
     configUpdated: 'Configuració actualitzada',
     currentConfig: 'Configuració actual',
     help: '{name} — Ajuda',
@@ -63,7 +63,7 @@ const TRANSLATION = {
     reportActionHint: 'Accions vàlides: refresh, selected, changed, clear',
     unknownJournalAction: 'Acció de diari desconeguda: "{action}".',
     journalActionHint: 'Accions vàlides: rebuild',
-    unknownDeckView: 'Vista del Command Deck desconeguda: "{view}".',
+    unknownDeckView: 'Vista del Tauler d\'ordres desconeguda: "{view}".',
     deckViewHint: 'Visualitzacions vàlides: all, scaling, positioning, admin',
     unknownConfigKey: 'Clau de configuració desconeguda: "{key}".',
     configKeyHint: 'Opcions vàlides: hp-bar, ac-bar, clear-blood, language, ready-message',
@@ -96,10 +96,10 @@ const TRANSLATION = {
   },
   confirm: {
     scalingPresetPending: "Seleccioneu fitxes i feu clic a Aplica l'escalat a la selecció.",
-    journalsRebuilt: "El Command Deck i el diari d'estat s'han regenerat.",
-    deckUpdated: "El Command Deck s'ha regenerat amb la vista {view}.",
+    journalsRebuilt: "El Tauler d'ordres i el diari d'estat s'han regenerat.",
+    deckUpdated: "El Tauler d'ordres s'ha regenerat amb la vista {view}.",
     reportCleared: "S'ha esborrat l'informe.",
-    scriptReadyHint: 'Obriu el diari {handout} per al tauler de control.',
+    scriptReadyHint: 'Obriu el document {handout} per al tauler de control.',
     langSet: "S'ha definit l'idioma a {locale}.",
   },
   labels: {
@@ -186,7 +186,7 @@ const TRANSLATION = {
     clearReport: 'Esborra',
     help: 'Ajuda',
     rebuildJournals: 'Reconstrueix els diaris',
-    commandDeck: 'Command Deck',
+    commandDeck: "Tauler d'ordres",
     deckViewAll: 'Tot',
     deckViewScaling: 'Escalat',
     deckViewPositioning: 'Posicionament',
@@ -224,7 +224,7 @@ const TRANSLATION = {
     configDesc:
       "Estableix quines barres de fitxa mostren els PC i la CA i tria l'idioma de la interfície.",
     helpDesc:
-      "Consulteu la referència completa d'ordres o reconstruïu el Command Deck i el diari d'estat.",
+      "Consulteu la referència completa d'ordres o reconstruïu el Tauler d'ordres i el diari d'estat.",
     setHpBar1: 'Estableix la barra de PC 1',
     setHpBar2: 'Estableix la barra de PC 2',
     setAcBar2: 'Estableix la barra de CA 2',
@@ -248,7 +248,7 @@ const TRANSLATION = {
   ready: {
     body: 'Combat Encounter Director {version} està a punt.',
     welcome:
-      'Gràcies per instal·lar Combat Encounter Director. Obre el diari Command Deck per a tots els controls, o escriu {command} per al menú ràpid.',
+      "Gràcies per instal·lar Combat Encounter Director. Obre el document Tauler d'ordres per a tots els controls, o escriu {command} per al menú ràpid.",
     hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
   },
   report: {

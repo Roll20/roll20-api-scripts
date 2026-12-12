@@ -104,7 +104,7 @@ const TRANSLATION = {
     journalsRebuilt: 'Command Deck und Statusjournal wurden neu generiert.',
     deckUpdated: 'Das Command Deck wurde mit der Ansicht {view} neu generiert.',
     reportCleared: 'Bericht gelöscht.',
-    scriptReadyHint: 'Öffnen Sie das Journal „{handout}“ für das Bedienfeld.',
+    scriptReadyHint: 'Öffnen Sie das Handout „{handout}“ für das Bedienfeld.',
     langSet: 'Die Sprache ist auf {locale} eingestellt.',
   },
   labels: {

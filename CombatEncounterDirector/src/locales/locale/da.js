@@ -23,7 +23,7 @@ const TRANSLATION = {
     reportUpdated: 'Rapport opdateret',
     reportCleared: 'Rapport ryddet',
     journalsRebuilt: 'Journaler genopbygget',
-    deckUpdated: 'Command Deck opdateret',
+    deckUpdated: 'Kommandopanel opdateret',
     configUpdated: 'Konfiguration opdateret',
     currentConfig: 'Aktuel konfiguration',
     help: '{name} — Hjælp',
@@ -63,7 +63,7 @@ const TRANSLATION = {
     reportActionHint: 'Gyldige handlinger: refresh, selected, changed, clear',
     unknownJournalAction: 'Ukendt journalhandling: "{action}".',
     journalActionHint: 'Gyldige handlinger: rebuild',
-    unknownDeckView: 'Ukendt Command Deck-visning: "{view}".',
+    unknownDeckView: 'Ukendt Kommandopanel-visning: "{view}".',
     deckViewHint: 'Gyldige visninger: all, scaling, positioning, admin',
     unknownConfigKey: 'Ukendt konfigurationsnøgle: "{key}".',
     configKeyHint: 'Gyldige indstillinger: hp-bar, ac-bar, clear-blood, language, ready-message',
@@ -96,10 +96,10 @@ const TRANSLATION = {
   },
   confirm: {
     scalingPresetPending: 'Vælg tokens, og klik derefter på Anvend skalering på valgte.',
-    journalsRebuilt: 'Command Deck og statusjournalen er blevet gendannet.',
-    deckUpdated: 'Command Deck er blevet gendannet med visningen {view}.',
+    journalsRebuilt: 'Kommandopanelet og statusjournalen er blevet gendannet.',
+    deckUpdated: 'Kommandopanelet er blevet gendannet med visningen {view}.',
     reportCleared: 'Rapport ryddet.',
-    scriptReadyHint: 'Åbn journalen {handout} for at få kontrolpanelet.',
+    scriptReadyHint: 'Åbn handoutet {handout} for at få kontrolpanelet.',
     langSet: 'Sproget er indstillet til {locale}.',
   },
   labels: {
@@ -186,7 +186,7 @@ const TRANSLATION = {
     clearReport: 'Ryd',
     help: 'Hjælp',
     rebuildJournals: 'Genopbyg journaler',
-    commandDeck: 'Command Deck',
+    commandDeck: 'Kommandopanel',
     deckViewAll: 'Alle',
     deckViewScaling: 'Skalering',
     deckViewPositioning: 'Positionering',
@@ -220,7 +220,7 @@ const TRANSLATION = {
     reportingDesc:
       'Opdater statusjournalen med en oversigt over sporede tokens og anvendte ændringer.',
     configDesc: 'Vælg, hvilke tokenbjælker der viser LP og RK, og vælg sproget i brugerfladen.',
-    helpDesc: 'Se hele kommandooversigten, eller genopbyg Command Deck og statusjournalen.',
+    helpDesc: 'Se hele kommandooversigten, eller genopbyg kommandopanelet og statusjournalen.',
     setHpBar1: 'Indstil LP-bjælke 1',
     setHpBar2: 'Indstil LP-bjælke 2',
     setAcBar2: 'Indstil RK-bjælke 2',
@@ -244,7 +244,7 @@ const TRANSLATION = {
   ready: {
     body: 'Combat Encounter Director {version} er klar.',
     welcome:
-      'Tak, fordi du installerede Combat Encounter Director. Åbn journalen Command Deck for at få alle knapper, eller skriv {command} for hurtigmenuen.',
+      'Tak, fordi du installerede Combat Encounter Director. Åbn handoutet Kommandopanel for at få alle knapper, eller skriv {command} for hurtigmenuen.',
     hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
   },
   report: {

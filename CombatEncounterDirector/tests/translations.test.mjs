@@ -48,6 +48,158 @@ const USES_AC = [
   'ui.disableAc',
 ];
 
+// The shared glossary (mod-standardisation/shared-glossary.md): one word per
+// language for token, Command Deck, handout and GM, the same in every Mod. Each
+// entry matches the word in any of its forms; `not` matches the words it replaced.
+const GLOSSARY = {
+  af: { token: /token/i, deck: /opdragpaneel/i, handout: /uitdeelstuk/i, gm: /\bGM\b/ },
+  ca: {
+    token: /fitx/i,
+    deck: /tauler d'ordres/i,
+    handout: /document/i,
+    gm: /\bDJ\b/,
+    not: /\btoken|\bGM\b|Command Deck/i,
+  },
+  cs: {
+    token: /žeton/i,
+    deck: /panel\S* příkazů/i,
+    handout: /podklad/i,
+    gm: /\bPJ\b/,
+    not: /token|\bGM\b|Command Deck/i,
+  },
+  da: {
+    token: /token/i,
+    deck: /kommandopanel/i,
+    handout: /handout/i,
+    gm: /\bGM\b/,
+    not: /Command Deck/,
+  },
+  de: {
+    token: /token/i,
+    deck: /Command Deck/,
+    handout: /handout/i,
+    gm: /\bSL\b/,
+    not: /\bGM\b|Spielleiter-Ebene/,
+  },
+  el: {
+    token: /πιόν|πιον/i,
+    deck: /πίνακ\S* εντολών/i,
+    handout: /φυλλάδι/i,
+    gm: /\bGM\b/,
+    not: /[Tt]oken|Command Deck|(?<!\p{L})ΑΠ(?!\p{L})/u,
+  },
+  es: {
+    token: /ficha/i,
+    deck: /panel de comandos/i,
+    handout: /documento/i,
+    gm: /\bDJ\b/,
+    not: /\btoken|\bGM\b|Command Deck/i,
+  },
+  fi: {
+    token: /token/i,
+    deck: /komentopaneel/i,
+    handout: /moniste/i,
+    gm: /pelinjohtaj/i,
+    not: /\bGM\b|Command Deck/,
+  },
+  fr: {
+    token: /jeton/i,
+    deck: /panneau de commandes/i,
+    handout: /document/i,
+    gm: /\bMJ\b/,
+    not: /\btoken|\bGM\b|Command Deck/i,
+  },
+  he: {
+    token: /אסימו/,
+    deck: /לוח (ה)?פקודות/,
+    handout: /(דף|דפי) (ה)?מידע/,
+    gm: /מנחה/,
+    not: /\bGM\b|Command Deck/,
+  },
+  hu: {
+    token: /token/i,
+    deck: /parancspult/i,
+    handout: /jegyzet/i,
+    gm: /\bKM\b/,
+    not: /\bGM\b|Command Deck|zseton/i,
+  },
+  it: {
+    token: /token/i,
+    deck: /pannello comandi/i,
+    handout: /dispens/i,
+    gm: /\bGM\b/,
+    not: /Command Deck|pedin/i,
+  },
+  ja: {
+    token: /トークン/,
+    deck: /コマンドデッキ/,
+    handout: /ハンドアウト/,
+    gm: /\bGM\b/,
+    not: /Command Deck/,
+  },
+  ko: { token: /토큰/, deck: /명령 덱/, handout: /핸드아웃/, gm: /\bGM\b/, not: /Command Deck/ },
+  nl: { token: /token/i, deck: /Command Deck/, handout: /handout/i, gm: /\bGM\b/ },
+  pl: {
+    token: /żeton/i,
+    deck: /panel\S* poleceń/i,
+    handout: /notat/i,
+    gm: /\bMG\b/,
+    not: /token|\bGM\b|Command Deck/i,
+  },
+  'pt-BR': {
+    token: /token/i,
+    deck: /painel de comandos/i,
+    handout: /folheto/i,
+    gm: /mestre/i,
+    not: /\bGM\b|Command Deck|ficha/i,
+  },
+  'pt-PT': {
+    token: /token/i,
+    deck: /painel de comandos/i,
+    handout: /folheto/i,
+    gm: /mestre/i,
+    not: /\bGM\b|Command Deck|ficha/i,
+  },
+  ru: {
+    token: /токен/i,
+    deck: /панел\S* команд/i,
+    handout: /раздаточн/i,
+    gm: /мастер/i,
+    not: /\bGM\b|Command Deck|ведущ|фишк/i,
+  },
+  sv: {
+    token: /token/i,
+    deck: /kommandopanel/i,
+    handout: /handout/i,
+    gm: /\bSL\b/,
+    not: /\bGM\b|Command Deck/,
+  },
+  tr: {
+    token: /token/i,
+    deck: /komut panel/i,
+    handout: /belge/i,
+    gm: /\bGM\b/,
+    not: /jeton|Command Deck/i,
+  },
+  uk: {
+    token: /токен/i,
+    deck: /панел\S* команд/i,
+    handout: /роздатков/i,
+    gm: /майст/i,
+    not: /\bGM\b|Command Deck|ведуч|фішк/i,
+  },
+  'zh-TW': {
+    token: /指示物/,
+    deck: /指令面板/,
+    handout: /講義/,
+    gm: /\bGM\b/,
+    not: /標記|代幣|Command Deck/,
+  },
+};
+const TERMS = { token: /token/i, deck: /Command Deck/, handout: /handout/i, gm: /\bGM\b/ };
+// Texts that list typed words (layer names), which stay in English.
+const TYPED = new Set(['errors.layerHint']);
+
 // Every text must have the same placeholders as the English one.
 const placeholders = (text) => (text.match(/\{\w+\}/g) ?? []).sort((a, b) => a.localeCompare(b));
 
@@ -93,6 +245,19 @@ for (const [code, texts] of Object.entries(flat)) {
   });
 
   if (code === 'en-US') continue;
+
+  test(`${code}: token, Command Deck, handout and GM are the shared glossary's words`, () => {
+    const words = GLOSSARY[code];
+    for (const [key, text] of Object.entries(texts)) {
+      if (TYPED.has(key)) continue;
+      // A placeholder's value (a handout's name) is not the translation's word
+      const own = text.replaceAll(/\{\w+\}/g, '');
+      for (const [term, english] of Object.entries(TERMS)) {
+        if (english.test(flat['en-US'][key])) assert.match(own, words[term], `${key} (${term})`);
+      }
+      if (words.not) assert.doesNotMatch(own, words.not, key);
+    }
+  });
 
   test(`${code}: no English is left untranslated, other than words the language shares`, () => {
     for (const [key, text] of Object.entries(texts)) {
