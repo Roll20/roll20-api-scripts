@@ -117,7 +117,7 @@ export default {
     custom: 'Champs personnalisés',
   },
   settings: {
-    language: { label: 'Langue', desc: 'Langue des cartes de chat et des handouts.' },
+    language: { label: 'Langue', desc: 'Langue des cartes de chat et des documents.' },
     payout: {
       label: 'Versement des PX',
       desc: 'end : les PX s’accumulent dans la réserve de la séance et sont distribués à la fin de la séance. instant : chaque attribution est partagée et versée immédiatement.',
@@ -152,7 +152,7 @@ export default {
     },
     killMode: {
       label: 'Créatures vaincues',
-      desc: 'prompt : demander au MJ avant d’ajouter les PX d’une créature. auto : les ajouter immédiatement. off : ne pas surveiller les pions.',
+      desc: 'prompt : demander au MJ avant d’ajouter les PX d’une créature. auto : les ajouter immédiatement. off : ne pas surveiller les jetons.',
     },
     killBar: {
       label: 'Surveiller la jauge de PV',
@@ -160,11 +160,11 @@ export default {
     },
     hpBar: {
       label: 'Jauge de PV',
-      desc: 'Quelle jauge du pion (1, 2 ou 3) contient les points de vie.',
+      desc: 'Quelle jauge du jeton (1, 2 ou 3) contient les points de vie.',
     },
     killMarker: {
       label: 'Surveiller le marqueur',
-      desc: 'Considère une créature comme vaincue quand le marqueur de défaite est posé sur son pion.',
+      desc: 'Considère une créature comme vaincue quand le marqueur de défaite est posé sur son jeton.',
     },
     marker: {
       label: 'Marqueur de défaite',
@@ -221,7 +221,7 @@ export default {
         'Les personnages contrôlés par un joueur se partagent les PX. Cochez Party Member sur des personnages pour utiliser plutôt le groupe Roll20.',
       manual: 'Seuls les personnages que vous incluez se partagent les PX.',
     },
-    selectHint: 'Sélectionnez d’abord des pions pour les ajouter au groupe ou les en retirer.',
+    selectHint: 'Sélectionnez d’abord des jetons pour les ajouter au groupe ou les en retirer.',
   },
   kills: {
     prompt: '{name} a été vaincu. Ajouter {xp} PX à la séance ?',
@@ -264,7 +264,7 @@ export default {
     aliasTaken: '{alias} est réservé à {mods}. Utilisez !lazyxp.',
     migrated:
       'Vos réglages, les PX de séance et les PX supplémentaires de LazyExperience 0.1 ont été repris.',
-    handouts: 'Les handouts Help, Command Deck et Session Log ont été reconstruits.',
+    handouts: 'Les documents Help, Command Deck et Session Log ont été reconstruits.',
     noLog: 'Aucune séance n’est encore terminée, il n’y a donc pas encore de journal de séance.',
     poolAdded: '{xp} PX ajoutés à la séance.',
     bonusAdded: '{xp} PX bonus pour {names}.',
@@ -318,8 +318,8 @@ export default {
     badXp: 'Indiquez les PX sous forme de nombre entier, par exemple 250.',
     xpTooHigh: 'C’est trop de PX. Vous pouvez en donner au maximum {max} à la fois.',
     badShare: 'Indiquez la part sous forme de nombre de 0 à 10, par exemple 0.5 ou 50 %.',
-    noCharacters: 'Sélectionnez des pions qui représentent des personnages, ou utilisez --ids.',
-    noTokens: 'Sélectionnez d’abord les pions vaincus, ou utilisez --ids.',
+    noCharacters: 'Sélectionnez des jetons qui représentent des personnages, ou utilisez --ids.',
+    noTokens: 'Sélectionnez d’abord les jetons vaincus, ou utilisez --ids.',
   },
   status: {
     version: 'Version',
@@ -328,7 +328,7 @@ export default {
     commands: 'Commandes',
     profiles: 'Systèmes de jeu utilisés',
     characters: '{count} personnages',
-    handouts: 'Voir les handouts {help} et {deck}.',
+    handouts: 'Voir les documents {help} et {deck}.',
   },
   log: {
     title: 'Journal de séance',
@@ -344,7 +344,7 @@ export default {
     add: 'Ajoute des PX à la réserve de la séance, avec une raison facultative.',
     bonus: 'Donne des PX bonus aux personnages sélectionnés, en plus de leur part.',
     give: 'Verse immédiatement des PX aux personnages sélectionnés.',
-    kill: 'Compte les pions sélectionnés comme vaincus et ajoute leurs PX.',
+    kill: 'Compte les jetons sélectionnés comme vaincus et ajoute leurs PX.',
     killConfirm:
       'Ajoute les PX d’une créature vaincue (le bouton de l’invite), éventuellement avec un autre montant.',
     absent: 'Marque les personnages sélectionnés comme absents pour cette séance.',
@@ -362,28 +362,28 @@ export default {
     set: 'Modifie un réglage.',
     lang: 'Choisit la langue.',
     status: 'Affiche le sandbox, les commandes et les systèmes de jeu utilisés.',
-    log: 'Lien vers le handout du journal de séance.',
-    journal: 'Reconstruit les handouts.',
+    log: 'Lien vers le document du journal de séance.',
+    journal: 'Reconstruit les documents.',
     help: 'Affiche cette aide.',
-    handouts: 'Plus de détails dans les handouts {help} et {deck}.',
+    handouts: 'Plus de détails dans les documents {help} et {deck}.',
   },
   deck: {
-    title: 'Tableau de commandes',
+    title: 'Panneau de commandes',
     session: 'Séance',
     sessionDesc: 'Ajoutez des PX à la séance, vérifiez le groupe et terminez la séance.',
-    selected: 'Pions sélectionnés',
-    selectedDesc: 'Sélectionnez d’abord des pions sur la carte.',
+    selected: 'Jetons sélectionnés',
+    selectedDesc: 'Sélectionnez d’abord des jetons sur la carte.',
     party: 'Groupe',
     partyDesc: 'Qui se partage les PX.',
     tools: 'Outils',
     toolsDesc: 'Réglages, état et aide.',
     footer:
-      'Les boutons lancent des commandes LazyExperience. Voir le handout {help} pour les détails.',
+      'Les boutons lancent des commandes LazyExperience. Voir le document {help} pour les détails.',
   },
   handout: {
     versionLabel: 'Version',
     subtitle: 'L’expérience de séance, partagée équitablement, sur n’importe quelle fiche',
-    footer: 'Les boutons de toutes les commandes se trouvent dans le handout {deck}.',
+    footer: 'Les boutons de toutes les commandes se trouvent dans le document {deck}.',
     overview: {
       heading: 'Présentation',
       body: 'LazyExperience collecte les points d’expérience gagnés pendant une séance, les répartit entre le groupe et les écrit sur les fiches de personnage. Il lit et écrit la fiche D&D 2024 ainsi que les fiches plus anciennes ou différentes, utilise le groupe propre à Roll20, repère les créatures vaincues, gère les joueurs absents et les PX bonus, annonce les montées de niveau et tient un journal de chaque séance.',
@@ -393,10 +393,10 @@ export default {
       steps: [
         'Cochez Party Member sur chaque personnage joueur (dans les réglages de la fenêtre du personnage), ou n’en cochez aucun : les personnages contrôlés par des joueurs seront alors utilisés.',
         'Tapez !lazyxp pour ouvrir le menu.',
-        'Quand le groupe vainc une créature et que sa jauge de PV tombe à 0, on vous demande s’il faut ajouter ses PX. Vous pouvez aussi sélectionner des pions et appuyer sur « Vaincus : sélection ».',
+        'Quand le groupe vainc une créature et que sa jauge de PV tombe à 0, on vous demande s’il faut ajouter ses PX. Vous pouvez aussi sélectionner des jetons et appuyer sur « Vaincus : sélection ».',
         'Pour tout le reste, ajoutez des PX avec « Ajouter des PX », et des PX bonus pour un seul personnage avec « Bonus : sélection ».',
         'Marquez comme « Absent » les joueurs qui ont manqué la séance.',
-        'Appuyez sur « Terminer la séance ». La part de chacun est écrite sur sa fiche, annoncée et consignée dans le handout du journal de séance.',
+        'Appuyez sur « Terminer la séance ». La part de chacun est écrite sur sa fiche, annoncée et consignée dans le document du journal de séance.',
       ],
     },
     commands: {
@@ -404,7 +404,7 @@ export default {
       intro:
         'Chaque commande commence par !lazyxp ; {long} fonctionne aussi, et {short} également tant qu’aucun autre Mod de PX ne l’utilise. Seul le MJ peut les utiliser.',
       targets:
-        'Les commandes pour les personnages utilisent les pions sélectionnés, ou --ids suivi d’identifiants de personnages ou de pions séparés par des virgules.',
+        'Les commandes pour les personnages utilisent les jetons sélectionnés, ou --ids suivi d’identifiants de personnages ou de jetons séparés par des virgules.',
       colCommand: 'Commande',
       colDesc: 'Ce qu’elle fait',
     },
@@ -412,7 +412,7 @@ export default {
       heading: 'Le groupe',
       points: [
         'Automatique : quand un personnage est coché Party Member dans Roll20 (Jumpgate), le groupe Roll20 se partage les PX ; sinon, c’est chaque personnage contrôlé par un joueur.',
-        'Les personnages contrôlés uniquement par « Tous les joueurs », comme les pions d’aide, ne sont pas comptés.',
+        'Les personnages contrôlés uniquement par « Tous les joueurs », comme les jetons d’aide, ne sont pas comptés.',
         '« Ajouter la sélection au groupe » et « Retirer la sélection » cochent ou décochent Party Member pour les personnages sélectionnés.',
         '« Exclure » retire durablement un personnage du groupe ; « Inclure » l’y remet.',
         '« Sans PX » garde un familier, un animal de compagnie, une monture ou un suivant dans le groupe sans lui donner de PX : il ne prend aucune part, ne reçoit aucun bonus, et s’il est vaincu, il n’est jamais compté comme une créature. « Gagne des PX » annule cela.',
@@ -435,7 +435,7 @@ export default {
       points: [
         'Une créature est considérée comme vaincue quand sa jauge de PV tombe à 0, quand le marqueur de défaite est posé, ou quand DeathTracker la marque comme morte.',
         'Les changements faits par TokenMod, par la fiche ou par d’autres Mods via l’attribut lié sont aussi repérés.',
-        'Seuls les pions de personnages hors du groupe qu’aucun joueur ne contrôle sont comptés, et chaque pion une seule fois par séance.',
+        'Seuls les jetons de personnages hors du groupe qu’aucun joueur ne contrôle sont comptés, et chaque jeton une seule fois par séance.',
         'Les PX viennent de la fiche : la valeur de PX de la créature, ou son facteur de puissance.',
         '« Demander au MJ » (par défaut) chuchote une invite avec « Ajouter », « Autre montant » et « Ignorer ». « Ajouter automatiquement » saute l’invite.',
         '« Ignorer » n’ajoute aucun PX. Si vous changez d’avis, « Ajouter » et « Autre montant » restent utilisables jusqu’à la fin de la séance.',
@@ -501,7 +501,7 @@ export default {
     },
     languages: {
       heading: 'Langues',
-      body: 'Choisissez une langue avec !lazyxp lang. Les cartes de chat et les handouts changent aussitôt.',
+      body: 'Choisissez une langue avec !lazyxp lang. Les cartes de chat et les documents changent aussitôt.',
       switch: 'Cliquez sur un code pour passer à cette langue.',
       colName: 'Langue',
       colNative: 'Nom d’origine',

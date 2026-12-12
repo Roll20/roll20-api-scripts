@@ -82,14 +82,14 @@ export default {
       auto: 'Automatisch',
       party: 'Roll20-groep',
       players: 'Personages van spelers',
-      manual: 'Gekozen door de SL',
+      manual: 'Gekozen door de GM',
     },
-    killMode: { prompt: 'Vraag de SL', auto: 'Automatisch toevoegen', off: 'Uit' },
-    announce: { public: 'Iedereen', whisper: 'De betrokken spelers', gm: 'Alleen SL', off: 'Uit' },
+    killMode: { prompt: 'Vraag de GM', auto: 'Automatisch toevoegen', off: 'Uit' },
+    announce: { public: 'Iedereen', whisper: 'De betrokken spelers', gm: 'Alleen GM', off: 'Uit' },
     levelNotice: {
       public: 'Iedereen',
-      whisper: 'De speler en SL',
-      gm: 'Alleen SL',
+      whisper: 'De speler en GM',
+      gm: 'Alleen GM',
       off: 'Uit',
     },
     system: { auto: 'Herkennen aan de sheet' },
@@ -126,7 +126,7 @@ export default {
     },
     pf1Track: {
       label: 'Pathfinder 1E-traject',
-      desc: 'Het XP-traject voor niveaus in Pathfinder 1E: fast, medium of slow, of trajecten die per niveau wisselen, zoals fast 1-3, medium 4-13, slow 14+. De XP tot het volgende niveau wordt in het vak op de sheet geschreven. sheet: gebruik het vak zoals de SL het invult.',
+      desc: 'Het XP-traject voor niveaus in Pathfinder 1E: fast, medium of slow, of trajecten die per niveau wisselen, zoals fast 1-3, medium 4-13, slow 14+. De XP tot het volgende niveau wordt in het vak op de sheet geschreven. sheet: gebruik het vak zoals de GM het invult.',
     },
     roster: {
       label: 'Groep uit',
@@ -146,7 +146,7 @@ export default {
     },
     killMode: {
       label: 'Verslagen wezens',
-      desc: 'prompt: vraag de SL voordat de XP van een wezen wordt toegevoegd. auto: meteen toevoegen. off: tokens niet in de gaten houden.',
+      desc: 'prompt: vraag de GM voordat de XP van een wezen wordt toegevoegd. auto: meteen toevoegen. off: tokens niet in de gaten houden.',
     },
     killBar: {
       label: 'HP-balk bewaken',
@@ -167,11 +167,11 @@ export default {
     },
     announce: {
       label: 'XP-berichten',
-      desc: 'Wie XP-toekenningen en de samenvatting aan het einde van de sessie ziet: public, whisper (betrokken spelers en SL), gm of off.',
+      desc: 'Wie XP-toekenningen en de samenvatting aan het einde van de sessie ziet: public, whisper (betrokken spelers en GM), gm of off.',
     },
     levelNotice: {
       label: 'Niveaumeldingen',
-      desc: 'Wie meldingen over een nieuw niveau ziet: public, whisper (de speler en SL), gm of off.',
+      desc: 'Wie meldingen over een nieuw niveau ziet: public, whisper (de speler en GM), gm of off.',
     },
     customXp: {
       label: 'Eigen XP-veld',
@@ -195,7 +195,7 @@ export default {
     },
     showReadyMessage: {
       label: 'Toon het startbericht bij laden',
-      desc: 'Fluistert de SL bij elke start van de Mod een kaart met de knoppen Menu, Help en Instellingen. Standaard uit.',
+      desc: 'Fluistert de GM bij elke start van de Mod een kaart met de knoppen Menu, Help en Instellingen. Standaard uit.',
     },
   },
   welcome: {
@@ -296,7 +296,7 @@ export default {
     },
   },
   errors: {
-    gmOnly: 'Alleen de SL kan LazyExperience-commando’s gebruiken.',
+    gmOnly: 'Alleen de GM kan LazyExperience-commando’s gebruiken.',
     failed: 'Er ging iets mis: {message}',
     unknownCommand: 'Onbekend commando “{name}”.',
     helpHint: 'Typ {command} help voor de commando’s.',
@@ -356,7 +356,7 @@ export default {
     handouts: 'Meer in de handouts {help} en {deck}.',
   },
   deck: {
-    title: 'Commandopaneel',
+    title: 'Command Deck',
     session: 'Sessie',
     sessionDesc: 'Voeg XP aan de sessie toe, bekijk de groep en rond de sessie af.',
     selected: 'Geselecteerde tokens',
@@ -389,7 +389,7 @@ export default {
     commands: {
       heading: 'Commando’s',
       intro:
-        'Elk commando begint met !lazyxp; {long} werkt ook, en {short} ook zolang geen andere XP-Mod het gebruikt. Alleen de SL kan ze gebruiken.',
+        'Elk commando begint met !lazyxp; {long} werkt ook, en {short} ook zolang geen andere XP-Mod het gebruikt. Alleen de GM kan ze gebruiken.',
       targets:
         'Commando’s voor personages gebruiken de geselecteerde tokens, of --ids gevolgd door personage- of token-ID’s gescheiden door komma’s.',
       colCommand: 'Commando',
@@ -424,7 +424,7 @@ export default {
         'Wijzigingen door TokenMod, door de sheet of door andere Mods via het gekoppelde attribuut worden ook opgemerkt.',
         'Alleen tokens van personages buiten de groep die door geen enkele speler worden bestuurd, tellen mee, en elke token maar één keer per sessie.',
         'De XP komt van de sheet: de XP-waarde van het wezen, of zijn uitdagingsgraad.',
-        '‘Vraag de SL’ (de standaard) fluistert een melding met ‘Toevoegen’, ‘Ander bedrag’ en ‘Negeren’. ‘Automatisch toevoegen’ slaat de melding over.',
+        '‘Vraag de GM’ (de standaard) fluistert een melding met ‘Toevoegen’, ‘Ander bedrag’ en ‘Negeren’. ‘Automatisch toevoegen’ slaat de melding over.',
         '‘Negeren’ voegt geen XP toe. Als je van gedachten verandert, werken ‘Toevoegen’ en ‘Ander bedrag’ nog tot het einde van de sessie.',
       ],
     },

@@ -116,7 +116,7 @@ export default {
     custom: 'Campos personalizados',
   },
   settings: {
-    language: { label: 'Idioma', desc: 'Idioma de las tarjetas de chat y los handouts.' },
+    language: { label: 'Idioma', desc: 'Idioma de las tarjetas de chat y los documentos.' },
     payout: {
       label: 'Pagar PX',
       desc: 'end: los PX se acumulan en la reserva de la sesión y se reparten al terminar la sesión. instant: cada concesión se divide y se paga de inmediato.',
@@ -262,7 +262,7 @@ export default {
     aliasTaken: '{alias} está reservado para {mods}. Usa !lazyxp.',
     migrated:
       'Se han traído tus ajustes, los PX de sesión y los PX adicionales de LazyExperience 0.1.',
-    handouts: 'Se han reconstruido los handouts Help, Command Deck y Session Log.',
+    handouts: 'Se han reconstruido los documentos Help, Command Deck y Session Log.',
     noLog: 'Aún no ha terminado ninguna sesión, así que aún no hay registro de sesión.',
     poolAdded: '{xp} PX añadidos a la sesión.',
     bonusAdded: '{xp} PX extra para {names}.',
@@ -325,7 +325,7 @@ export default {
     commands: 'Comandos',
     profiles: 'Sistemas de juego en uso',
     characters: '{count} personajes',
-    handouts: 'Consulta los handouts {help} y {deck}.',
+    handouts: 'Consulta los documentos {help} y {deck}.',
   },
   log: {
     title: 'Registro de sesión',
@@ -359,10 +359,10 @@ export default {
     set: 'Cambia un ajuste.',
     lang: 'Elige el idioma.',
     status: 'Muestra el sandbox, los comandos y los sistemas de juego en uso.',
-    log: 'Enlace al handout del registro de sesión.',
-    journal: 'Reconstruye los handouts.',
+    log: 'Enlace al documento del registro de sesión.',
+    journal: 'Reconstruye los documentos.',
     help: 'Muestra esta ayuda.',
-    handouts: 'Más información en los handouts {help} y {deck}.',
+    handouts: 'Más información en los documentos {help} y {deck}.',
   },
   deck: {
     title: 'Panel de comandos',
@@ -375,12 +375,12 @@ export default {
     tools: 'Herramientas',
     toolsDesc: 'Ajustes, estado y ayuda.',
     footer:
-      'Los botones ejecutan comandos de LazyExperience. Consulta el handout {help} para más detalles.',
+      'Los botones ejecutan comandos de LazyExperience. Consulta el documento {help} para más detalles.',
   },
   handout: {
     versionLabel: 'Versión',
     subtitle: 'La experiencia de la sesión, repartida con justicia, en cualquier hoja',
-    footer: 'Los botones de todos los comandos están en el handout {deck}.',
+    footer: 'Los botones de todos los comandos están en el documento {deck}.',
     overview: {
       heading: 'Descripción general',
       body: 'LazyExperience recoge los puntos de experiencia ganados durante una sesión, los reparte entre el grupo y los escribe en las hojas de personaje. Lee y escribe la hoja de D&D 2024 así como hojas más antiguas y de otros sistemas, usa el grupo propio de Roll20, detecta las criaturas derrotadas, gestiona jugadores ausentes y PX extra, anuncia las subidas de nivel y guarda un registro de cada sesión.',
@@ -393,7 +393,7 @@ export default {
         'Cuando el grupo derrote a una criatura y su barra de PG llegue a 0, se te preguntará si quieres añadir sus PX. También puedes seleccionar fichas y pulsar «Derrotados: selección».',
         'Para todo lo demás, añade PX con «Añadir PX», y PX extra para un solo personaje con «Extra: selección».',
         'Marca con «Ausente» a los jugadores que faltaron a la sesión.',
-        'Pulsa «Terminar sesión». La parte de cada uno se escribe en su hoja, se anuncia y se anota en el handout del registro de sesión.',
+        'Pulsa «Terminar sesión». La parte de cada uno se escribe en su hoja, se anuncia y se anota en el documento del registro de sesión.',
       ],
     },
     commands: {
@@ -497,7 +497,7 @@ export default {
     },
     languages: {
       heading: 'Idiomas',
-      body: 'Elige un idioma con !lazyxp lang. Las tarjetas de chat y los handouts cambian al instante.',
+      body: 'Elige un idioma con !lazyxp lang. Las tarjetas de chat y los documentos cambian al instante.',
       switch: 'Haz clic en un código para cambiar a ese idioma.',
       colName: 'Idioma',
       colNative: 'Nombre nativo',

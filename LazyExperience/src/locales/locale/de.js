@@ -146,7 +146,7 @@ export default {
     },
     killMode: {
       label: 'Besiegte Kreaturen',
-      desc: 'prompt: den SL fragen, bevor die EP einer Kreatur hinzugefügt werden. auto: sofort hinzufügen. off: Spielfiguren nicht überwachen.',
+      desc: 'prompt: den SL fragen, bevor die EP einer Kreatur hinzugefügt werden. auto: sofort hinzufügen. off: Token nicht überwachen.',
     },
     killBar: {
       label: 'TP-Balken überwachen',
@@ -154,11 +154,11 @@ export default {
     },
     hpBar: {
       label: 'TP-Balken',
-      desc: 'Welcher Balken der Spielfigur (1, 2 oder 3) die Trefferpunkte enthält.',
+      desc: 'Welcher Balken des Tokens (1, 2 oder 3) die Trefferpunkte enthält.',
     },
     killMarker: {
       label: 'Marker überwachen',
-      desc: 'Eine Kreatur gilt als besiegt, wenn der Besiegt-Marker auf ihre Spielfigur gesetzt wird.',
+      desc: 'Eine Kreatur gilt als besiegt, wenn der Besiegt-Marker auf ihr Token gesetzt wird.',
     },
     marker: {
       label: 'Besiegt-Marker',
@@ -212,7 +212,7 @@ export default {
         'Von einem Spieler gesteuerte Charaktere teilen sich die EP. Hake bei Charakteren Party Member an, um stattdessen die Roll20-Gruppe zu verwenden.',
       manual: 'Nur Charaktere, die du aufnimmst, teilen sich die EP.',
     },
-    selectHint: 'Wähle zuerst Spielfiguren aus, um sie zur Gruppe hinzuzufügen oder zu entfernen.',
+    selectHint: 'Wähle zuerst Token aus, um sie zur Gruppe hinzuzufügen oder zu entfernen.',
   },
   kills: {
     prompt: '{name} wurde besiegt. {xp} EP zur Sitzung hinzufügen?',
@@ -310,8 +310,8 @@ export default {
     badXp: 'Gib die EP als ganze Zahl an, zum Beispiel 250.',
     xpTooHigh: 'Das sind zu viele EP. Auf einmal kannst du höchstens {max} vergeben.',
     badShare: 'Gib den Anteil als Zahl von 0 bis 10 an, zum Beispiel 0.5 oder 50 %.',
-    noCharacters: 'Wähle Spielfiguren aus, die für Charaktere stehen, oder verwende --ids.',
-    noTokens: 'Wähle zuerst die besiegten Spielfiguren aus oder verwende --ids.',
+    noCharacters: 'Wähle Token aus, die für Charaktere stehen, oder verwende --ids.',
+    noTokens: 'Wähle zuerst die besiegten Token aus oder verwende --ids.',
   },
   status: {
     version: 'Version',
@@ -336,7 +336,7 @@ export default {
     add: 'Fügt dem Sitzungspool EP hinzu, optional mit einem Grund.',
     bonus: 'Gibt den ausgewählten Charakteren Bonus-EP zusätzlich zu ihrem Anteil.',
     give: 'Zahlt den ausgewählten Charakteren sofort EP aus.',
-    kill: 'Zählt die ausgewählten Spielfiguren als besiegt und fügt ihre EP hinzu.',
+    kill: 'Zählt die ausgewählten Token als besiegt und fügt ihre EP hinzu.',
     killConfirm:
       'Fügt die EP einer besiegten Kreatur hinzu (die Schaltfläche der Abfrage), optional mit einem anderen Betrag.',
     absent: 'Markiert die ausgewählten Charaktere für diese Sitzung als abwesend.',
@@ -360,11 +360,11 @@ export default {
     handouts: 'Mehr in den Handouts {help} und {deck}.',
   },
   deck: {
-    title: 'Befehlsdeck',
+    title: 'Command Deck',
     session: 'Sitzung',
     sessionDesc: 'EP zur Sitzung hinzufügen, die Gruppe prüfen und die Sitzung beenden.',
-    selected: 'Ausgewählte Spielfiguren',
-    selectedDesc: 'Wähle zuerst Spielfiguren auf der Karte aus.',
+    selected: 'Ausgewählte Token',
+    selectedDesc: 'Wähle zuerst Token auf der Karte aus.',
     party: 'Gruppe',
     partyDesc: 'Wer sich die EP teilt.',
     tools: 'Werkzeuge',
@@ -384,7 +384,7 @@ export default {
       steps: [
         'Hake bei jedem Spielercharakter Party Member an (in den Einstellungen des Charakterfensters) oder lass es weg: Dann zählen alle von Spielern gesteuerten Charaktere.',
         'Gib !lazyxp ein, um das Menü zu öffnen.',
-        'Besiegt die Gruppe eine Kreatur und fällt ihr TP-Balken auf 0, wirst du gefragt, ob ihre EP hinzugefügt werden sollen. Du kannst auch Spielfiguren auswählen und „Besiegt: Auswahl“ drücken.',
+        'Besiegt die Gruppe eine Kreatur und fällt ihr TP-Balken auf 0, wirst du gefragt, ob ihre EP hinzugefügt werden sollen. Du kannst auch Token auswählen und „Besiegt: Auswahl“ drücken.',
         'EP für alles andere vergibst du mit „EP hinzufügen“, Bonus-EP für einen einzelnen Charakter mit „Bonus: Auswahl“.',
         'Markiere Spieler, die die Sitzung verpasst haben, mit „Abwesend“.',
         'Drücke „Sitzung beenden“. Jeder Anteil wird auf den Bogen geschrieben, verkündet und im Sitzungsprotokoll-Handout festgehalten.',
@@ -395,7 +395,7 @@ export default {
       intro:
         'Jeder Befehl beginnt mit !lazyxp; {long} funktioniert ebenfalls, ebenso {short}, solange kein anderer EP-Mod ihn verwendet. Nur der SL kann sie nutzen.',
       targets:
-        'Befehle für Charaktere verwenden die ausgewählten Spielfiguren oder --ids gefolgt von durch Kommas getrennten Charakter- oder Spielfigur-IDs.',
+        'Befehle für Charaktere verwenden die ausgewählten Token oder --ids gefolgt von durch Kommas getrennten Charakter- oder Token-IDs.',
       colCommand: 'Befehl',
       colDesc: 'Was er tut',
     },
@@ -403,7 +403,7 @@ export default {
       heading: 'Die Gruppe',
       points: [
         'Automatisch: Ist in Roll20 (Jumpgate) irgendein Charakter als Party Member angehakt, teilt sich die Roll20-Gruppe die EP; andernfalls jeder von einem Spieler gesteuerte Charakter.',
-        'Charaktere, die nur von „Allen Spielern“ gesteuert werden, etwa Hilfsfiguren, werden nicht mitgezählt.',
+        'Charaktere, die nur von „Allen Spielern“ gesteuert werden, etwa Hilfstoken, werden nicht mitgezählt.',
         '„Auswahl zur Gruppe hinzufügen“ und „Auswahl entfernen“ haken Party Member für die ausgewählten Charaktere an oder ab.',
         '„Ausschließen“ nimmt einen Charakter dauerhaft aus der Gruppe; „Aufnehmen“ holt ihn zurück.',
         '„Keine EP“ lässt einen Vertrauten, ein Haustier, ein Reittier oder einen Gefolgsmann in der Gruppe, gibt ihm aber keine EP: Er erhält keinen Anteil und keinen Bonus, und wird er besiegt, zählt das nie als besiegte Kreatur. „Erhält EP“ macht das rückgängig.',
@@ -426,7 +426,7 @@ export default {
       points: [
         'Eine Kreatur gilt als besiegt, wenn ihr TP-Balken auf 0 fällt, wenn der Besiegt-Marker gesetzt wird oder wenn DeathTracker sie als tot markiert.',
         'Änderungen durch TokenMod, den Bogen oder andere Mods über das verknüpfte Attribut werden ebenfalls bemerkt.',
-        'Nur Spielfiguren von Charakteren außerhalb der Gruppe, die kein Spieler steuert, werden gezählt, und jede Spielfigur nur einmal pro Sitzung.',
+        'Nur Token von Charakteren außerhalb der Gruppe, die kein Spieler steuert, werden gezählt, und jedes Token nur einmal pro Sitzung.',
         'Die EP stammen aus dem Bogen: dem EP-Wert der Kreatur oder ihrem Herausforderungsgrad.',
         '„SL fragen“ (die Voreinstellung) flüstert eine Abfrage mit „EP hinzufügen“, „Anderer Betrag“ und „Ignorieren“. „Automatisch hinzufügen“ überspringt die Abfrage.',
         '„Ignorieren“ fügt keine EP hinzu. Wenn du es dir anders überlegst, funktionieren „EP hinzufügen“ und „Anderer Betrag“ noch, bis die Sitzung endet.',

@@ -115,7 +115,7 @@ export default {
     custom: 'Omat kentät',
   },
   settings: {
-    language: { label: 'Kieli', desc: 'Chat-korttien ja handoutien kieli.' },
+    language: { label: 'Kieli', desc: 'Chat-korttien ja monisteiden kieli.' },
     payout: {
       label: 'Maksa XP',
       desc: 'end: XP kertyy session pottiin ja jaetaan session päättyessä. instant: jokainen palkkio jaetaan ja maksetaan heti.',
@@ -150,16 +150,16 @@ export default {
     },
     killMode: {
       label: 'Kukistetut olennot',
-      desc: 'prompt: kysy pelinjohtajalta ennen olennon XP:n lisäämistä. auto: lisää heti. off: älä seuraa pelinappuloita.',
+      desc: 'prompt: kysy pelinjohtajalta ennen olennon XP:n lisäämistä. auto: lisää heti. off: älä seuraa tokeneita.',
     },
     killBar: {
       label: 'Seuraa HP-palkkia',
       desc: 'Laske olento kukistetuksi, kun sen HP-palkki putoaa nollaan tai alle.',
     },
-    hpBar: { label: 'HP-palkki', desc: 'Mikä nappulan palkki (1, 2 tai 3) sisältää osumapisteet.' },
+    hpBar: { label: 'HP-palkki', desc: 'Mikä tokenin palkki (1, 2 tai 3) sisältää osumapisteet.' },
     killMarker: {
       label: 'Seuraa merkkiä',
-      desc: 'Laske olento kukistetuksi, kun kukistettu-merkki asetetaan sen nappulaan.',
+      desc: 'Laske olento kukistetuksi, kun kukistettu-merkki asetetaan sen tokeniin.',
     },
     marker: {
       label: 'Kukistettu-merkki',
@@ -213,7 +213,7 @@ export default {
         'Pelaajan ohjaamat hahmot jakavat XP:n. Merkitse hahmoille Party Member käyttääksesi sen sijaan Roll20-seuruetta.',
       manual: 'Vain mukaan ottamasi hahmot jakavat XP:n.',
     },
-    selectHint: 'Valitse ensin nappulat lisätäksesi ne seurueeseen tai poistaaksesi ne.',
+    selectHint: 'Valitse ensin tokenit lisätäksesi ne seurueeseen tai poistaaksesi ne.',
   },
   kills: {
     prompt: '{name} kukistettiin. Lisätäänkö {xp} XP sessioon?',
@@ -254,7 +254,7 @@ export default {
     saved: 'Tallennettu.',
     aliasTaken: '{alias} on jätetty Modille {mods}. Käytä !lazyxp.',
     migrated: 'LazyExperience 0.1:n asetukset, session XP ja lisä-XP on siirretty.',
-    handouts: 'Help-, Command Deck- ja Session Log -handoutit on luotu uudelleen.',
+    handouts: 'Help-, Command Deck- ja Session Log -monisteet on luotu uudelleen.',
     noLog: 'Yhtään sessiota ei ole vielä päätetty, joten sessiolokia ei ole.',
     poolAdded: '{xp} XP lisätty sessioon.',
     bonusAdded: '{xp} bonus-XP: {names}.',
@@ -307,8 +307,8 @@ export default {
     badXp: 'Anna XP kokonaislukuna, esimerkiksi 250.',
     xpTooHigh: 'XP:tä on liikaa. Kerralla voi antaa enintään {max}.',
     badShare: 'Anna osuus lukuna 0–10, esimerkiksi 0,5 tai 50%.',
-    noCharacters: 'Valitse hahmoja esittävät nappulat tai käytä --ids.',
-    noTokens: 'Valitse ensin kukistettujen olentojen nappulat tai käytä --ids.',
+    noCharacters: 'Valitse hahmoja esittävät tokenit tai käytä --ids.',
+    noTokens: 'Valitse ensin kukistettujen olentojen tokenit tai käytä --ids.',
   },
   status: {
     version: 'Versio',
@@ -317,7 +317,7 @@ export default {
     commands: 'Komennot',
     profiles: 'Käytössä olevat pelijärjestelmät',
     characters: '{count} hahmoa',
-    handouts: 'Katso handoutit {help} ja {deck}.',
+    handouts: 'Katso monisteet {help} ja {deck}.',
   },
   log: {
     title: 'Sessioloki',
@@ -333,7 +333,7 @@ export default {
     add: 'Lisää XP session pottiin valinnaisella syyllä.',
     bonus: 'Anna valituille hahmoille bonus-XP osuuden lisäksi.',
     give: 'Maksa XP valituille hahmoille heti.',
-    kill: 'Laske valitut nappulat kukistetuiksi ja lisää niiden XP.',
+    kill: 'Laske valitut tokenit kukistetuiksi ja lisää niiden XP.',
     killConfirm: 'Lisää kukistetun olennon XP (kehotteen painike), tarvittaessa toisella määrällä.',
     absent: 'Merkitse valitut hahmot poissaoleviksi tässä sessiossa.',
     present: 'Merkitse valitut hahmot taas paikalla oleviksi.',
@@ -350,27 +350,27 @@ export default {
     set: 'Muuta asetusta.',
     lang: 'Valitse kieli.',
     status: 'Näytä Mod-hiekkalaatikko, komennot ja käytössä olevat pelijärjestelmät.',
-    log: 'Linkki Sessioloki-handoutiin.',
-    journal: 'Luo handoutit uudelleen.',
+    log: 'Linkki Sessioloki-monisteeseen.',
+    journal: 'Luo monisteet uudelleen.',
     help: 'Näytä tämä ohje.',
-    handouts: 'Lisää handouteissa {help} ja {deck}.',
+    handouts: 'Lisää monisteissa {help} ja {deck}.',
   },
   deck: {
     title: 'Komentopaneeli',
     session: 'Sessio',
     sessionDesc: 'Lisää XP sessioon, tarkista seurue ja päätä sessio.',
-    selected: 'Valitut nappulat',
-    selectedDesc: 'Valitse ensin nappulat kartalta.',
+    selected: 'Valitut tokenit',
+    selectedDesc: 'Valitse ensin tokenit kartalta.',
     party: 'Seurue',
     partyDesc: 'Ketkä jakavat XP:n.',
     tools: 'Työkalut',
     toolsDesc: 'Asetukset, tila ja ohje.',
-    footer: 'Painikkeet ajavat LazyExperience-komentoja. Katso lisätiedot handoutista {help}.',
+    footer: 'Painikkeet ajavat LazyExperience-komentoja. Katso lisätiedot monisteesta {help}.',
   },
   handout: {
     versionLabel: 'Versio',
     subtitle: 'Session kokemuspisteet reilusti jaettuina, millä lomakkeella tahansa',
-    footer: 'Painikkeet kaikille komennoille ovat handoutissa {deck}.',
+    footer: 'Painikkeet kaikille komennoille ovat monisteessa {deck}.',
     overview: {
       heading: 'Yleiskatsaus',
       body: 'LazyExperience kerää session aikana ansaitut kokemuspisteet, jakaa ne seurueen kesken ja kirjoittaa ne hahmolomakkeisiin. Se lukee ja kirjoittaa D&D 2024 -lomaketta sekä vanhempia ja muita lomakkeita, käyttää Roll20:n omaa seuruetta, tunnistaa kukistetut olennot, hoitaa poissaolevat pelaajat ja bonus-XP:n, ilmoittaa tasonnousut ja pitää lokia jokaisesta sessiosta.',
@@ -380,10 +380,10 @@ export default {
       steps: [
         'Merkitse Party Member jokaiselle pelaajahahmolle (hahmoikkunan asetuksista) tai jätä merkitsemättä, jolloin käytetään pelaajien ohjaamia hahmoja.',
         'Kirjoita !lazyxp avataksesi valikon.',
-        'Kun seurue kukistaa olennon ja sen HP-palkki putoaa nollaan, sinulta kysytään, lisätäänkö sen XP. Voit myös valita nappuloita ja painaa Kukistettu: Valitut.',
+        'Kun seurue kukistaa olennon ja sen HP-palkki putoaa nollaan, sinulta kysytään, lisätäänkö sen XP. Voit myös valita tokeneita ja painaa Kukistettu: Valitut.',
         'Lisää XP kaikesta muusta painikkeella Lisää XP ja bonus-XP yhdelle hahmolle painikkeella Bonus: Valitut.',
         'Merkitse sessiosta poissa olleet pelaajat painikkeella Poissa.',
-        'Paina Päätä sessio. Jokaisen osuus kirjoitetaan heidän lomakkeisiinsa, ilmoitetaan ja lisätään Sessioloki-handoutiin.',
+        'Paina Päätä sessio. Jokaisen osuus kirjoitetaan heidän lomakkeisiinsa, ilmoitetaan ja lisätään Sessioloki-monisteeseen.',
       ],
     },
     commands: {
@@ -391,7 +391,7 @@ export default {
       intro:
         'Jokainen komento alkaa merkinnällä !lazyxp; myös {long} toimii, samoin {short}, kunhan mikään muu XP-Mod ei käytä sitä. Vain pelinjohtaja voi käyttää niitä.',
       targets:
-        'Hahmoja koskevat komennot käyttävät valittuja nappuloita tai --ids-valitsinta, jota seuraavat pilkuilla erotetut hahmo- tai nappulatunnisteet.',
+        'Hahmoja koskevat komennot käyttävät valittuja tokeneita tai --ids-valitsinta, jota seuraavat pilkuilla erotetut hahmo- tai token-tunnisteet.',
       colCommand: 'Komento',
       colDesc: 'Mitä se tekee',
     },
@@ -399,7 +399,7 @@ export default {
       heading: 'Seurue',
       points: [
         'Automaattinen: kun jokin hahmo on merkitty Party Member -hahmoksi Roll20:ssa (Jumpgate), Roll20-seurue jakaa XP:n; muuten sen jakaa jokainen pelaajan ohjaama hahmo.',
-        'Hahmoja, joita ohjaa vain ”All players”, kuten apunappuloita, ei lasketa.',
+        'Hahmoja, joita ohjaa vain ”All players”, kuten aputokeneita, ei lasketa.',
         'Komennot party add ja party remove merkitsevät tai poistavat Party Member -merkinnän valituilta hahmoilta.',
         'Jätä pois poistaa hahmon seurueesta pysyvästi; Ota mukaan palauttaa sen.',
         'Usean pelaajan ohjaama hahmo lasketaan kerran.',
@@ -422,7 +422,7 @@ export default {
       points: [
         'Olento lasketaan kukistetuksi, kun sen HP-palkki putoaa nollaan, kun kukistettu-merkki asetetaan tai kun DeathTracker merkitsee sen kuolleeksi.',
         'TokenModin, lomakkeen tai muiden Modien linkitetyn attribuutin kautta tekemät muutokset huomataan myös.',
-        'Vain sellaisten seurueen ulkopuolisten hahmojen nappulat lasketaan, joita ei ohjaa yksikään pelaaja, ja kukin nappula vain kerran sessiossa.',
+        'Vain sellaisten seurueen ulkopuolisten hahmojen tokenit lasketaan, joita ei ohjaa yksikään pelaaja, ja kukin token vain kerran sessiossa.',
         'XP tulee lomakkeelta: olennon XP-arvo tai sen haastetaso.',
         'Kysy pelinjohtajalta (oletus) kuiskaa kehotteen, jossa on Lisää, Muu määrä ja Ohita. Lisää automaattisesti ohittaa kehotteen.',
         'Ohita ei lisää XP:tä. Jos muutat mielesi, Lisää ja Muu määrä toimivat vielä session loppuun asti.',
@@ -487,7 +487,7 @@ export default {
     },
     languages: {
       heading: 'Kielet',
-      body: 'Valitse kieli komennolla !lazyxp lang. Chat-kortit ja handoutit vaihtuvat heti.',
+      body: 'Valitse kieli komennolla !lazyxp lang. Chat-kortit ja monisteet vaihtuvat heti.',
       switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
       colCode: 'Koodi',
       colName: 'Kieli',

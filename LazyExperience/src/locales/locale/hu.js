@@ -82,19 +82,19 @@ export default {
       auto: 'Automatikus',
       party: 'Roll20 csapat',
       players: 'A játékosok karakterei',
-      manual: 'A játékmester választja',
+      manual: 'A KM választja',
     },
-    killMode: { prompt: 'Kérdés a játékmesternek', auto: 'Automatikus hozzáadás', off: 'Ki' },
+    killMode: { prompt: 'Kérdés a KM-nek', auto: 'Automatikus hozzáadás', off: 'Ki' },
     announce: {
       public: 'Mindenki',
       whisper: 'Az érintett játékosok',
-      gm: 'Csak a játékmester',
+      gm: 'Csak a KM',
       off: 'Ki',
     },
     levelNotice: {
       public: 'Mindenki',
-      whisper: 'A játékos és a játékmester',
-      gm: 'Csak a játékmester',
+      whisper: 'A játékos és a KM',
+      gm: 'Csak a KM',
       off: 'Ki',
     },
     system: { auto: 'Felismerés a karakterlapból' },
@@ -115,7 +115,7 @@ export default {
     custom: 'Egyéni mezők',
   },
   settings: {
-    language: { label: 'Nyelv', desc: 'A csevegőkártyák és a handoutok nyelve.' },
+    language: { label: 'Nyelv', desc: 'A csevegőkártyák és a segédanyagok nyelve.' },
     payout: {
       label: 'XP kifizetése',
       desc: 'end: az XP az alkalom készletében gyűlik, és az alkalom végén osztják szét. instant: minden jutalmat azonnal szétoszt és kifizet.',
@@ -130,7 +130,7 @@ export default {
     },
     pf1Track: {
       label: 'Pathfinder 1E haladási ütem',
-      desc: 'Az XP haladási üteme a Pathfinder 1E szintlépéseihez: fast, medium vagy slow, vagy szintenként változó ütemek, például fast 1-3, medium 4-13, slow 14+. A következő szinthez kellő XP a lap mezőjébe kerül. sheet: a mezőt úgy használja, ahogy a játékmester beírja.',
+      desc: 'Az XP haladási üteme a Pathfinder 1E szintlépéseihez: fast, medium vagy slow, vagy szintenként változó ütemek, például fast 1-3, medium 4-13, slow 14+. A következő szinthez kellő XP a lap mezőjébe kerül. sheet: a mezőt úgy használja, ahogy a KM beírja.',
     },
     roster: {
       label: 'Csapat forrása',
@@ -150,7 +150,7 @@ export default {
     },
     killMode: {
       label: 'Legyőzött lények',
-      desc: 'prompt: megkérdezi a játékmestert, mielőtt hozzáadja a lény XP-jét. auto: azonnal hozzáadja. off: nem figyeli a tokeneket.',
+      desc: 'prompt: megkérdezi a KM-et, mielőtt hozzáadja a lény XP-jét. auto: azonnal hozzáadja. off: nem figyeli a tokeneket.',
     },
     killBar: {
       label: 'HP-sáv figyelése',
@@ -174,11 +174,11 @@ export default {
     },
     announce: {
       label: 'XP-üzenetek',
-      desc: 'Ki látja az XP-jutalmakat és az alkalom végi összegzést: public (mindenki), whisper (az érintett játékosok és a játékmester), gm vagy off.',
+      desc: 'Ki látja az XP-jutalmakat és az alkalom végi összegzést: public (mindenki), whisper (az érintett játékosok és a KM), gm vagy off.',
     },
     levelNotice: {
       label: 'Szintlépési értesítések',
-      desc: 'Ki látja a szintlépési értesítéseket: public (mindenki), whisper (a játékos és a játékmester), gm vagy off.',
+      desc: 'Ki látja a szintlépési értesítéseket: public (mindenki), whisper (a játékos és a KM), gm vagy off.',
     },
     customXp: {
       label: 'Egyéni XP-mező',
@@ -199,7 +199,7 @@ export default {
     },
     showReadyMessage: {
       label: 'Készenléti üzenet megjelenítése betöltéskor',
-      desc: 'A Mod minden indulásakor suttogva küld a játékmesternek egy kártyát Menü, Súgó és Beállítások gombokkal. Alapértelmezés szerint ki.',
+      desc: 'A Mod minden indulásakor suttogva küld a KM-nek egy kártyát Menü, Súgó és Beállítások gombokkal. Alapértelmezés szerint ki.',
     },
   },
   welcome: {
@@ -258,7 +258,7 @@ export default {
     saved: 'Mentve.',
     aliasTaken: 'Az {alias} a következőé: {mods}. Használd a !lazyxp parancsot.',
     migrated: 'A LazyExperience 0.1 beállításai, alkalom-XP-je és extra XP-je átkerült.',
-    handouts: 'A Help, a Command Deck és a Session Log handout újra elkészült.',
+    handouts: 'A Help, a Command Deck és a Session Log segédanyag újra elkészült.',
     noLog: 'Még nem ért véget alkalom, ezért nincs Alkalomnapló.',
     poolAdded: '{xp} XP hozzáadva az alkalomhoz.',
     bonusAdded: '{xp} bónusz XP: {names}.',
@@ -301,7 +301,7 @@ export default {
     },
   },
   errors: {
-    gmOnly: 'A LazyExperience parancsait csak a játékmester használhatja.',
+    gmOnly: 'A LazyExperience parancsait csak a KM használhatja.',
     failed: 'Valami hiba történt: {message}',
     unknownCommand: 'Ismeretlen parancs: "{name}".',
     helpHint: 'A parancsokért írd be: {command} help.',
@@ -321,7 +321,7 @@ export default {
     commands: 'Parancsok',
     profiles: 'Használt játékrendszerek',
     characters: '{count} karakter',
-    handouts: 'Lásd a {help} és a {deck} handoutot.',
+    handouts: 'Lásd a {help} és a {deck} segédanyagot.',
   },
   log: {
     title: 'Alkalomnapló',
@@ -356,13 +356,13 @@ export default {
     set: 'Beállítás módosítása.',
     lang: 'Nyelv kiválasztása.',
     status: 'A Mod-homokozó, a parancsok és a használt játékrendszerek megjelenítése.',
-    log: 'Hivatkozás az Alkalomnapló handoutra.',
-    journal: 'A handoutok újbóli létrehozása.',
+    log: 'Hivatkozás az Alkalomnapló segédanyagra.',
+    journal: 'A segédanyagok újbóli létrehozása.',
     help: 'Ennek a súgónak a megjelenítése.',
-    handouts: 'Bővebben a {help} és a {deck} handoutban.',
+    handouts: 'Bővebben a {help} és a {deck} segédanyagban.',
   },
   deck: {
-    title: 'Parancspanel',
+    title: 'Parancspult',
     session: 'Játékalkalom',
     sessionDesc: 'XP hozzáadása az alkalomhoz, a csapat ellenőrzése és az alkalom lezárása.',
     selected: 'Kijelölt tokenek',
@@ -372,12 +372,12 @@ export default {
     tools: 'Eszközök',
     toolsDesc: 'Beállítások, állapot és súgó.',
     footer:
-      'A gombok LazyExperience parancsokat futtatnak. A részletekért lásd a {help} handoutot.',
+      'A gombok LazyExperience parancsokat futtatnak. A részletekért lásd a {help} segédanyagot.',
   },
   handout: {
     versionLabel: 'Verzió',
     subtitle: 'Igazságosan elosztott tapasztalat minden alkalom után, bármilyen karakterlapon',
-    footer: 'Az összes parancs gombjai a {deck} handoutban vannak.',
+    footer: 'Az összes parancs gombjai a {deck} segédanyagban vannak.',
     overview: {
       heading: 'Áttekintés',
       body: 'A LazyExperience összegyűjti az alkalom során szerzett tapasztalati pontokat, elosztja őket a csapat tagjai között, és ráírja a karakterlapokra. Olvassa és írja a D&D 2024 lapot, valamint a régebbi és más lapokat, használja a Roll20 saját csapatát, figyeli a legyőzött lényeket, kezeli a távollévő játékosokat és a bónusz XP-t, bejelenti a szintlépéseket, és naplót vezet minden alkalomról.',
@@ -390,13 +390,13 @@ export default {
         'Ha a csapat legyőz egy lényt, a HP-sávjának 0-ra csökkenése rákérdez, hogy hozzáadod-e az XP-jét. Tokeneket is kijelölhetsz, és megnyomhatod a Legyőzve: kijelöltek gombot.',
         'Bármi másért az XP hozzáadása gombbal adhatsz XP-t, egy karakternek pedig a Bónusz: kijelöltek gombbal bónusz XP-t.',
         'A Távol gombbal jelöld meg azokat a játékosokat, akik kihagyták az alkalmat.',
-        'Nyomd meg az Alkalom lezárása gombot. Mindenki része felkerül a lapjára, a Mod bejelenti, és beírja az Alkalomnapló handoutba.',
+        'Nyomd meg az Alkalom lezárása gombot. Mindenki része felkerül a lapjára, a Mod bejelenti, és beírja az Alkalomnapló segédanyagba.',
       ],
     },
     commands: {
       heading: 'Parancsok',
       intro:
-        'Minden parancs ezzel kezdődik: !lazyxp; a {long} is működik, és a {short} is, amíg más XP Mod nem használja. Csak a játékmester használhatja őket.',
+        'Minden parancs ezzel kezdődik: !lazyxp; a {long} is működik, és a {short} is, amíg más XP Mod nem használja. Csak a KM használhatja őket.',
       targets:
         'A karakterekre vonatkozó parancsok a kijelölt tokeneket használják, vagy a --ids kapcsolót, amelyet vesszővel elválasztott karakter- vagy tokenazonosítók követnek.',
       colCommand: 'Parancs',
@@ -431,7 +431,7 @@ export default {
         'A TokenMod, a karakterlap vagy más Modok által a kapcsolt attribútumon keresztül végzett változásokat is érzékeli.',
         'Csak a csapaton kívüli, játékos által nem irányított karakterek tokenjei számítanak, és minden token alkalmanként csak egyszer.',
         'Az XP a lapról származik: a lény XP-értéke vagy a kihívási értéke.',
-        'A Kérdés a játékmesternek (alapértelmezés) suttogva küld egy kérdést Hozzáadás, Más összeg és Mellőzés gombokkal. Az Automatikus hozzáadás kihagyja a kérdést.',
+        'A Kérdés a KM-nek (alapértelmezés) suttogva küld egy kérdést Hozzáadás, Más összeg és Mellőzés gombokkal. Az Automatikus hozzáadás kihagyja a kérdést.',
         'A Mellőzés nem ad hozzá XP-t. Ha meggondolod magad, a Hozzáadás és a Más összeg az alkalom végéig továbbra is működik.',
       ],
     },
@@ -495,7 +495,7 @@ export default {
     },
     languages: {
       heading: 'Nyelvek',
-      body: 'A nyelvet a !lazyxp lang paranccsal választhatod. A csevegőkártyák és a handoutok azonnal változnak.',
+      body: 'A nyelvet a !lazyxp lang paranccsal választhatod. A csevegőkártyák és a segédanyagok azonnal változnak.',
       switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
       colCode: 'Kód',
       colName: 'Nyelv',

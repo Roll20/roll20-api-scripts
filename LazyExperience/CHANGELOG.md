@@ -23,6 +23,7 @@ LazyExperience gets non-earners (familiars, pets, steeds and followers that gain
 - **Ignore** on a defeat's prompt now replies that no XP was added and that **Add** and **Other Amount** still work until the session ends. The warning for a defeat that can't be added says why.
 - The Languages table in the Help handout lists Code, Language and Native name, in that order.
 - All 23 translations were read through and corrected: game terms follow each language's official edition where there is one, button and setting names quoted in the handout match the buttons, and the Help handout reads naturally. The names of the game system choices that are not a sheet's name (such as *Custom fields*) and the Command Deck's heading are now translated.
+- Every translation uses the same word for token, Command Deck, handout and GM as MidNiteShadow7's other Mods, such as "SL" and "Token" in German and "jeton", "document" and "MJ" in French. In Catalan the character sheet is now "full", so it no longer shares the word "fitxa" with tokens.
 
 ### Fixed
 

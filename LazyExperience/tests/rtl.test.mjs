@@ -123,7 +123,7 @@ test('option words in Hebrew sentences stay left to right, and names are left al
   // Names in capitals, entities and words joined to Hebrew by a hyphen are not marked
   assert.ok(help.includes('Pathfinder 1E'));
   assert.doesNotMatch(help, /&<span|;<span[^>]*>[a-z]/);
-  assert.ok(help.includes('ה-handouts'));
+  assert.ok(help.includes('ה-sandbox'));
   await g.command('!lazyxp status');
   assert.ok(g.lastChat().includes('D&amp;D 5E'));
 });

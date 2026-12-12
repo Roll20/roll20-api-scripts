@@ -82,14 +82,14 @@ export default {
       auto: 'Automatisk',
       party: 'Roll20-gruppe',
       players: 'Spillernes karakterer',
-      manual: 'Valgt af spillederen',
+      manual: 'Valgt af GM',
     },
-    killMode: { prompt: 'Spørg spillederen', auto: 'Tilføj automatisk', off: 'Fra' },
-    announce: { public: 'Alle', whisper: 'Berørte spillere', gm: 'Kun spillederen', off: 'Fra' },
+    killMode: { prompt: 'Spørg GM', auto: 'Tilføj automatisk', off: 'Fra' },
+    announce: { public: 'Alle', whisper: 'Berørte spillere', gm: 'Kun GM', off: 'Fra' },
     levelNotice: {
       public: 'Alle',
-      whisper: 'Spilleren og spillederen',
-      gm: 'Kun spillederen',
+      whisper: 'Spilleren og GM',
+      gm: 'Kun GM',
       off: 'Fra',
     },
     system: { auto: 'Find ud fra arket' },
@@ -125,7 +125,7 @@ export default {
     },
     pf1Track: {
       label: 'Pathfinder 1E-forløb',
-      desc: 'XP-forløbet for niveauer i Pathfinder 1E: fast, medium eller slow, eller forløb der skifter efter niveau, som fast 1-3, medium 4-13, slow 14+. XP til næste niveau skrives i arkets felt. sheet: brug feltet, som spillederen skriver det.',
+      desc: 'XP-forløbet for niveauer i Pathfinder 1E: fast, medium eller slow, eller forløb der skifter efter niveau, som fast 1-3, medium 4-13, slow 14+. XP til næste niveau skrives i arkets felt. sheet: brug feltet, som GM skriver det.',
     },
     roster: {
       label: 'Gruppe fra',
@@ -145,7 +145,7 @@ export default {
     },
     killMode: {
       label: 'Besejrede væsener',
-      desc: 'prompt: spørg spillederen, før et væsens XP tilføjes. auto: tilføj med det samme. off: overvåg ikke tokens.',
+      desc: 'prompt: spørg GM, før et væsens XP tilføjes. auto: tilføj med det samme. off: overvåg ikke tokens.',
     },
     killBar: {
       label: 'Overvåg HP-bjælke',
@@ -169,11 +169,11 @@ export default {
     },
     announce: {
       label: 'XP-beskeder',
-      desc: 'Hvem der ser XP-tildelinger og opsummeringen ved sessionens slutning: public, whisper (berørte spillere og spillederen), gm eller off.',
+      desc: 'Hvem der ser XP-tildelinger og opsummeringen ved sessionens slutning: public, whisper (berørte spillere og GM), gm eller off.',
     },
     levelNotice: {
       label: 'Niveaumeddelelser',
-      desc: 'Hvem der ser niveaumeddelelser: public, whisper (spilleren og spillederen), gm eller off.',
+      desc: 'Hvem der ser niveaumeddelelser: public, whisper (spilleren og GM), gm eller off.',
     },
     customXp: {
       label: 'Eget XP-felt',
@@ -194,7 +194,7 @@ export default {
     },
     showReadyMessage: {
       label: 'Vis klar-beskeden ved start',
-      desc: "Hvisk et kort med knapperne Menu, Hjælp og Indstillinger til spillederen, hver gang Mod'et starter. Fra som standard.",
+      desc: "Hvisk et kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang Mod'et starter. Fra som standard.",
     },
   },
   welcome: {
@@ -218,7 +218,7 @@ export default {
     noXp: '{name} blev besejret, men dets ark har ingen XP-værdi.',
     reason: 'Besejrede {name}',
     result: {
-      prompted: 'spillederen spurgt',
+      prompted: 'GM spurgt',
       added: 'tilføjet',
       counted: 'allerede talt med i denne session',
       noXp: 'ingen XP på arket: brug --xp',
@@ -296,7 +296,7 @@ export default {
     },
   },
   errors: {
-    gmOnly: 'Kun spillederen kan bruge LazyExperience-kommandoer.',
+    gmOnly: 'Kun GM kan bruge LazyExperience-kommandoer.',
     failed: 'Noget gik galt: {message}',
     unknownCommand: 'Ukendt kommando "{name}".',
     helpHint: 'Skriv {command} help for at se kommandoerne.',
@@ -389,7 +389,7 @@ export default {
     commands: {
       heading: 'Kommandoer',
       intro:
-        'Hver kommando begynder med !lazyxp; {long} virker også, og det gør {short}, så længe intet andet XP-Mod bruger det. Kun spillederen kan bruge dem.',
+        'Hver kommando begynder med !lazyxp; {long} virker også, og det gør {short}, så længe intet andet XP-Mod bruger det. Kun GM kan bruge dem.',
       targets:
         "Kommandoer til karakterer bruger de valgte tokens, eller --ids efterfulgt af karakter- eller token-ID'er adskilt af kommaer.",
       colCommand: 'Kommando',
@@ -424,7 +424,7 @@ export default {
         'Ændringer foretaget af TokenMod, af arket eller af andre Mods via den tilknyttede attribut opdages også.',
         'Kun tokens for karakterer uden for gruppen, som ingen spiller styrer, tælles, og hver token kun én gang pr. session.',
         'XP kommer fra arket: væsnets XP-værdi eller dets udfordringsgrad.',
-        'Spørg spillederen (standard) hvisker et spørgsmål med Tilføj, Andet beløb og Ignorer. Tilføj automatisk springer spørgsmålet over.',
+        'Spørg GM (standard) hvisker et spørgsmål med Tilføj, Andet beløb og Ignorer. Tilføj automatisk springer spørgsmålet over.',
         'Ignorer tilføjer ingen XP. Hvis du skifter mening, virker Tilføj og Andet beløb stadig, indtil sessionen slutter.',
       ],
     },

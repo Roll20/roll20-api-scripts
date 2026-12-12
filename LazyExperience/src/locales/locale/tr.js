@@ -82,19 +82,19 @@ export default {
       auto: 'Otomatik',
       party: 'Roll20 grubu',
       players: 'Oyuncuların karakterleri',
-      manual: 'Oyun Yöneticisi seçer',
+      manual: 'GM seçer',
     },
-    killMode: { prompt: 'Oyun Yöneticisine sor', auto: 'Otomatik ekle', off: 'Kapalı' },
+    killMode: { prompt: 'GM’ye sor', auto: 'Otomatik ekle', off: 'Kapalı' },
     announce: {
       public: 'Herkes',
       whisper: 'İlgili oyuncular',
-      gm: 'Yalnızca Oyun Yöneticisi',
+      gm: 'Yalnızca GM',
       off: 'Kapalı',
     },
     levelNotice: {
       public: 'Herkes',
-      whisper: 'Oyuncu ve Oyun Yöneticisi',
-      gm: 'Yalnızca Oyun Yöneticisi',
+      whisper: 'Oyuncu ve GM',
+      gm: 'Yalnızca GM',
       off: 'Kapalı',
     },
     system: { auto: 'Karakter kâğıdından algıla' },
@@ -115,7 +115,7 @@ export default {
     custom: 'Özel alanlar',
   },
   settings: {
-    language: { label: 'Dil', desc: 'Sohbet kartları ve handout’lar için dil.' },
+    language: { label: 'Dil', desc: 'Sohbet kartları ve belgeler için dil.' },
     payout: {
       label: 'XP ödemesi',
       desc: 'end: XP oturum havuzunda birikir ve oturum bitince dağıtılır. instant: her ödül hemen bölünür ve ödenir.',
@@ -130,7 +130,7 @@ export default {
     },
     pf1Track: {
       label: 'Pathfinder 1E ilerleme hızı',
-      desc: 'Pathfinder 1E seviye atlamaları için XP ilerleme hızı: fast, medium veya slow ya da seviyeye göre değişen hızlar, örneğin fast 1-3, medium 4-13, slow 14+. Sonraki seviye için gereken XP kâğıdın kutusuna yazılır. sheet: kutuyu Oyun Yöneticisinin yazdığı gibi kullanır.',
+      desc: 'Pathfinder 1E seviye atlamaları için XP ilerleme hızı: fast, medium veya slow ya da seviyeye göre değişen hızlar, örneğin fast 1-3, medium 4-13, slow 14+. Sonraki seviye için gereken XP kâğıdın kutusuna yazılır. sheet: kutuyu GMnin yazdığı gibi kullanır.',
     },
     roster: {
       label: 'Grubun kaynağı',
@@ -150,7 +150,7 @@ export default {
     },
     killMode: {
       label: 'Yenilen yaratıklar',
-      desc: 'prompt: bir yaratığın XP’sini eklemeden önce Oyun Yöneticisine sor. auto: hemen ekle. off: token’ları izleme.',
+      desc: 'prompt: bir yaratığın XP’sini eklemeden önce GM’ye sor. auto: hemen ekle. off: token’ları izleme.',
     },
     killBar: {
       label: 'HP çubuğunu izle',
@@ -171,11 +171,11 @@ export default {
     },
     announce: {
       label: 'XP mesajları',
-      desc: 'XP ödüllerini ve oturum sonu özetini kimin gördüğü: public (herkes), whisper (ilgili oyuncular ve Oyun Yöneticisi), gm veya off.',
+      desc: 'XP ödüllerini ve oturum sonu özetini kimin gördüğü: public (herkes), whisper (ilgili oyuncular ve GM), gm veya off.',
     },
     levelNotice: {
       label: 'Seviye atlama bildirimleri',
-      desc: 'Seviye atlama bildirimlerini kimin gördüğü: public (herkes), whisper (oyuncu ve Oyun Yöneticisi), gm veya off.',
+      desc: 'Seviye atlama bildirimlerini kimin gördüğü: public (herkes), whisper (oyuncu ve GM), gm veya off.',
     },
     customXp: {
       label: 'Özel XP alanı',
@@ -196,7 +196,7 @@ export default {
     },
     showReadyMessage: {
       label: 'Açılışta hazır kartını göster',
-      desc: 'Mod her başladığında Oyun Yöneticisine Menü, Yardım ve Ayarlar düğmelerini içeren bir kart fısıldar. Varsayılan olarak kapalı.',
+      desc: 'Mod her başladığında GM’ye Menü, Yardım ve Ayarlar düğmelerini içeren bir kart fısıldar. Varsayılan olarak kapalı.',
     },
   },
   welcome: {
@@ -254,7 +254,7 @@ export default {
     saved: 'Kaydedildi.',
     aliasTaken: '{alias}, {mods} için bırakıldı. !lazyxp kullan.',
     migrated: 'LazyExperience 0.1 ayarların, oturum XP’n ve ek XP’n taşındı.',
-    handouts: 'Help, Command Deck ve Session Log handout’ları yeniden oluşturuldu.',
+    handouts: 'Help, Command Deck ve Session Log belgeleri yeniden oluşturuldu.',
     noLog: 'Henüz biten bir oturum yok, bu yüzden Oturum Günlüğü yok.',
     poolAdded: 'Oturuma {xp} XP eklendi.',
     bonusAdded: '{names} için {xp} bonus XP.',
@@ -296,7 +296,7 @@ export default {
     },
   },
   errors: {
-    gmOnly: 'LazyExperience komutlarını yalnızca Oyun Yöneticisi kullanabilir.',
+    gmOnly: 'LazyExperience komutlarını yalnızca GM kullanabilir.',
     failed: 'Bir şeyler ters gitti: {message}',
     unknownCommand: 'Bilinmeyen komut "{name}".',
     helpHint: 'Komutlar için {command} help yaz.',
@@ -316,7 +316,7 @@ export default {
     commands: 'Komutlar',
     profiles: 'Kullanılan oyun sistemleri',
     characters: '{count} karakter',
-    handouts: '{help} ve {deck} handout’larına bak.',
+    handouts: '{help} ve {deck} belgelerine bak.',
   },
   log: {
     title: 'Oturum Günlüğü',
@@ -351,10 +351,10 @@ export default {
     set: 'Bir ayarı değiştir.',
     lang: 'Dili seç.',
     status: 'Mod korumalı alanını, komutları ve kullanılan oyun sistemlerini göster.',
-    log: 'Oturum Günlüğü handout’una bağlantı.',
-    journal: 'Handout’ları yeniden oluştur.',
+    log: 'Oturum Günlüğü belgesine bağlantı.',
+    journal: 'Belgeleri yeniden oluştur.',
     help: 'Bu yardımı göster.',
-    handouts: '{help} ve {deck} handout’larında daha fazlası var.',
+    handouts: '{help} ve {deck} belgelerinde daha fazlası var.',
   },
   deck: {
     title: 'Komut Paneli',
@@ -366,13 +366,12 @@ export default {
     partyDesc: 'XP’yi kimlerin paylaştığı.',
     tools: 'Araçlar',
     toolsDesc: 'Ayarlar, durum ve yardım.',
-    footer:
-      'Düğmeler LazyExperience komutlarını çalıştırır. Ayrıntılar için {help} handout’una bak.',
+    footer: 'Düğmeler LazyExperience komutlarını çalıştırır. Ayrıntılar için {help} belgesine bak.',
   },
   handout: {
     versionLabel: 'Sürüm',
     subtitle: 'Oturumda kazanılan deneyim, her kâğıtta adilce paylaştırılır',
-    footer: 'Her komutun düğmeleri {deck} handout’unda.',
+    footer: 'Her komutun düğmeleri {deck} belgesinde.',
     overview: {
       heading: 'Genel bakış',
       body: 'LazyExperience, bir oturum boyunca kazanılan deneyim puanlarını toplar, grup arasında böler ve karakter kâğıtlarına yazar. D&D 2024 kâğıdını, eski ve diğer kâğıtları okur ve yazar, Roll20’nin kendi grubunu kullanır, yenilen yaratıkları algılar, oturuma gelmeyen oyuncuları ve bonus XP’yi yönetir, seviye atlamaları duyurur ve her oturumun günlüğünü tutar.',
@@ -385,13 +384,13 @@ export default {
         'Grup bir yaratığı yendiğinde HP çubuğunun 0’a düşmesi, XP’sinin eklenip eklenmeyeceğini sorar. Ayrıca token’ları seçip Yenildi: Seçililer düğmesine basabilirsin.',
         'Başka her şey için XP Ekle ile XP ekle, tek bir karaktere bonus XP için Bonus: Seçililer’i kullan.',
         'Oturuma gelmeyen oyuncuları Gelmedi olarak işaretle.',
-        'Oturumu Bitir’e bas. Herkesin payı kâğıtlarına yazılır, duyurulur ve Oturum Günlüğü handout’una eklenir.',
+        'Oturumu Bitir’e bas. Herkesin payı kâğıtlarına yazılır, duyurulur ve Oturum Günlüğü belgesine eklenir.',
       ],
     },
     commands: {
       heading: 'Komutlar',
       intro:
-        'Her komut !lazyxp ile başlar; {long} da çalışır, başka bir XP Mod’u kullanmadığı sürece {short} da çalışır. Yalnızca Oyun Yöneticisi kullanabilir.',
+        'Her komut !lazyxp ile başlar; {long} da çalışır, başka bir XP Mod’u kullanmadığı sürece {short} da çalışır. Yalnızca GM kullanabilir.',
       targets:
         'Karakter komutları seçili token’ları kullanır ya da virgülle ayrılmış karakter veya token kimliklerinin izlediği --ids kullanılır.',
       colCommand: 'Komut',
@@ -426,7 +425,7 @@ export default {
         'TokenMod, kâğıt veya diğer Mod’lar tarafından bağlı öznitelik üzerinden yapılan değişiklikler de algılanır.',
         'Yalnızca grup dışındaki ve hiçbir oyuncunun kontrol etmediği karakterlerin token’ları sayılır ve her token oturum başına yalnızca bir kez.',
         'XP kâğıttan gelir: yaratığın XP değeri veya meydan okuma derecesi.',
-        'Oyun Yöneticisine sor (varsayılan), Ekle, Başka Miktar ve Yoksay düğmeleriyle fısıltıyla bir soru gönderir. Otomatik ekle soruyu atlar.',
+        'GM’ye sor (varsayılan), Ekle, Başka Miktar ve Yoksay düğmeleriyle fısıltıyla bir soru gönderir. Otomatik ekle soruyu atlar.',
         'Yoksay XP eklemez. Fikrini değiştirirsen Ekle ve Başka Miktar, oturum bitene kadar çalışmaya devam eder.',
       ],
     },
@@ -489,7 +488,7 @@ export default {
     },
     languages: {
       heading: 'Diller',
-      body: '!lazyxp lang ile dil seç. Sohbet kartları ve handout’lar hemen değişir.',
+      body: '!lazyxp lang ile dil seç. Sohbet kartları ve belgeler hemen değişir.',
       switch: 'O dile geçmek için bir koda tıkla.',
       colCode: 'Kod',
       colName: 'Dil',

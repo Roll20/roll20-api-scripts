@@ -82,23 +82,23 @@ export default {
       auto: 'Automático',
       party: 'Grupo do Roll20',
       players: 'Personagens dos jogadores',
-      manual: 'Escolhido pelo mestre',
+      manual: 'Escolhido pelo Mestre',
     },
     killMode: {
-      prompt: 'Perguntar ao mestre',
+      prompt: 'Perguntar ao Mestre',
       auto: 'Adicionar automaticamente',
       off: 'Desligado',
     },
     announce: {
       public: 'Todos',
       whisper: 'Os jogadores envolvidos',
-      gm: 'Só o mestre',
+      gm: 'Só o Mestre',
       off: 'Desligado',
     },
     levelNotice: {
       public: 'Todos',
-      whisper: 'O jogador e o mestre',
-      gm: 'Só o mestre',
+      whisper: 'O jogador e o Mestre',
+      gm: 'Só o Mestre',
       off: 'Desligado',
     },
     system: { auto: 'Detectar pela ficha' },
@@ -120,7 +120,7 @@ export default {
     custom: 'Campos personalizados',
   },
   settings: {
-    language: { label: 'Idioma', desc: 'Idioma dos cartões do chat e dos handouts.' },
+    language: { label: 'Idioma', desc: 'Idioma dos cartões do chat e dos folhetos.' },
     payout: {
       label: 'Pagar XP',
       desc: 'end: o XP se acumula na reserva da sessão e é distribuído quando ela termina. instant: cada recompensa é dividida e paga imediatamente.',
@@ -135,7 +135,7 @@ export default {
     },
     pf1Track: {
       label: 'Progressão do Pathfinder 1E',
-      desc: 'A progressão de XP para os níveis do Pathfinder 1E: fast, medium ou slow, ou progressões que mudam conforme o nível, como fast 1-3, medium 4-13, slow 14+. O XP para o próximo nível é escrito na caixa da ficha. sheet: usa a caixa como o mestre a digita.',
+      desc: 'A progressão de XP para os níveis do Pathfinder 1E: fast, medium ou slow, ou progressões que mudam conforme o nível, como fast 1-3, medium 4-13, slow 14+. O XP para o próximo nível é escrito na caixa da ficha. sheet: usa a caixa como o Mestre a digita.',
     },
     roster: {
       label: 'Grupo de',
@@ -155,7 +155,7 @@ export default {
     },
     killMode: {
       label: 'Criaturas derrotadas',
-      desc: 'prompt: pergunta ao mestre antes de adicionar o XP de uma criatura. auto: adiciona imediatamente. off: não observa tokens.',
+      desc: 'prompt: pergunta ao Mestre antes de adicionar o XP de uma criatura. auto: adiciona imediatamente. off: não observa tokens.',
     },
     killBar: {
       label: 'Observar barra de PV',
@@ -179,11 +179,11 @@ export default {
     },
     announce: {
       label: 'Mensagens de XP',
-      desc: 'Quem vê as recompensas de XP e o resumo de fim de sessão: public, whisper (jogadores envolvidos e mestre), gm ou off.',
+      desc: 'Quem vê as recompensas de XP e o resumo de fim de sessão: public, whisper (jogadores envolvidos e Mestre), gm ou off.',
     },
     levelNotice: {
       label: 'Avisos de nível',
-      desc: 'Quem vê os avisos de subida de nível: public, whisper (o jogador e o mestre), gm ou off.',
+      desc: 'Quem vê os avisos de subida de nível: public, whisper (o jogador e o Mestre), gm ou off.',
     },
     customXp: {
       label: 'Campo de XP personalizado',
@@ -207,7 +207,7 @@ export default {
     },
     showReadyMessage: {
       label: 'Mostrar o aviso de pronto ao carregar',
-      desc: 'Sussurra ao mestre um cartão com os botões Menu, Ajuda e Configurações sempre que o Mod inicia. Desligado por padrão.',
+      desc: 'Sussurra ao Mestre um cartão com os botões Menu, Ajuda e Configurações sempre que o Mod inicia. Desligado por padrão.',
     },
   },
   welcome: {
@@ -266,7 +266,7 @@ export default {
     aliasTaken: '{alias} está reservado a {mods}. Use !lazyxp.',
     migrated:
       'As configurações, o XP da sessão e o XP extra do seu LazyExperience 0.1 foram trazidos.',
-    handouts: 'Os handouts Help, Command Deck e Session Log foram reconstruídos.',
+    handouts: 'Os folhetos Help, Command Deck e Session Log foram reconstruídos.',
     noLog: 'Nenhuma sessão terminou ainda, então ainda não há registro da sessão.',
     poolAdded: '{xp} XP adicionados à sessão.',
     bonusAdded: '{xp} XP de bônus para {names}.',
@@ -308,7 +308,7 @@ export default {
     },
   },
   errors: {
-    gmOnly: 'Só o mestre pode usar os comandos do LazyExperience.',
+    gmOnly: 'Só o Mestre pode usar os comandos do LazyExperience.',
     failed: 'Algo deu errado: {message}',
     unknownCommand: 'Comando desconhecido “{name}”.',
     helpHint: 'Digite {command} help para ver os comandos.',
@@ -328,7 +328,7 @@ export default {
     commands: 'Comandos',
     profiles: 'Sistemas de jogo em uso',
     characters: '{count} personagens',
-    handouts: 'Veja os handouts {help} e {deck}.',
+    handouts: 'Veja os folhetos {help} e {deck}.',
   },
   log: {
     title: 'Registro da sessão',
@@ -362,10 +362,10 @@ export default {
     set: 'Altera uma configuração.',
     lang: 'Escolhe o idioma.',
     status: 'Mostra o sandbox, os comandos e os sistemas de jogo em uso.',
-    log: 'Link para o handout do registro da sessão.',
-    journal: 'Reconstrói os handouts.',
+    log: 'Link para o folheto do registro da sessão.',
+    journal: 'Reconstrói os folhetos.',
     help: 'Mostra esta ajuda.',
-    handouts: 'Mais nos handouts {help} e {deck}.',
+    handouts: 'Mais nos folhetos {help} e {deck}.',
   },
   deck: {
     title: 'Painel de comandos',
@@ -377,12 +377,12 @@ export default {
     partyDesc: 'Quem divide o XP.',
     tools: 'Ferramentas',
     toolsDesc: 'Configurações, status e ajuda.',
-    footer: 'Os botões executam comandos do LazyExperience. Veja o handout {help} para detalhes.',
+    footer: 'Os botões executam comandos do LazyExperience. Veja o folheto {help} para detalhes.',
   },
   handout: {
     versionLabel: 'Versão',
     subtitle: 'Experiência da sessão, dividida com justiça, em qualquer ficha',
-    footer: 'Os botões de todos os comandos estão no handout {deck}.',
+    footer: 'Os botões de todos os comandos estão no folheto {deck}.',
     overview: {
       heading: 'Visão geral',
       body: 'O LazyExperience reúne os pontos de experiência ganhos durante uma sessão, divide-os entre o grupo e os grava nas fichas dos personagens. Ele lê e grava a ficha de D&D 2024, além de fichas antigas e de outros sistemas, usa o próprio grupo do Roll20, percebe criaturas derrotadas, trata jogadores ausentes e XP de bônus, anuncia subidas de nível e mantém um registro de cada sessão.',
@@ -395,13 +395,13 @@ export default {
         'Quando o grupo derrota uma criatura e a barra de PV dela chega a 0, você é perguntado se quer adicionar o XP dela. Você também pode selecionar tokens e clicar em “Derrotados: selecionados”.',
         'Para todo o resto, adicione XP com “Adicionar XP”, e XP de bônus para um único personagem com “Bônus: selecionados”.',
         'Marque com “Ausente” os jogadores que faltaram à sessão.',
-        'Clique em “Encerrar sessão”. A cota de cada um é gravada na ficha, anunciada e anotada no handout do registro da sessão.',
+        'Clique em “Encerrar sessão”. A cota de cada um é gravada na ficha, anunciada e anotada no folheto do registro da sessão.',
       ],
     },
     commands: {
       heading: 'Comandos',
       intro:
-        'Todo comando começa com !lazyxp; {long} também funciona, assim como {short} enquanto nenhum outro Mod de XP o usar. Só o mestre pode usá-los.',
+        'Todo comando começa com !lazyxp; {long} também funciona, assim como {short} enquanto nenhum outro Mod de XP o usar. Só o Mestre pode usá-los.',
       targets:
         'Os comandos para personagens usam os tokens selecionados, ou --ids seguido de IDs de personagens ou tokens separados por vírgulas.',
       colCommand: 'Comando',
@@ -436,7 +436,7 @@ export default {
         'Mudanças feitas pelo TokenMod, pela ficha ou por outros Mods por meio do atributo vinculado também são percebidas.',
         'Só contam os tokens de personagens fora do grupo que nenhum jogador controla, e cada token uma única vez por sessão.',
         'O XP vem da ficha: o valor de XP da criatura ou seu nível de desafio.',
-        '“Perguntar ao mestre” (o padrão) sussurra um aviso com “Adicionar”, “Outro valor” e “Ignorar”. “Adicionar automaticamente” dispensa o aviso.',
+        '“Perguntar ao Mestre” (o padrão) sussurra um aviso com “Adicionar”, “Outro valor” e “Ignorar”. “Adicionar automaticamente” dispensa o aviso.',
         '“Ignorar” não adiciona XP. Se mudar de ideia, “Adicionar” e “Outro valor” continuam disponíveis até o fim da sessão.',
       ],
     },
@@ -500,7 +500,7 @@ export default {
     },
     languages: {
       heading: 'Idiomas',
-      body: 'Escolha um idioma com !lazyxp lang. Os cartões do chat e os handouts mudam na hora.',
+      body: 'Escolha um idioma com !lazyxp lang. Os cartões do chat e os folhetos mudam na hora.',
       switch: 'Clique em um código para mudar para esse idioma.',
       colName: 'Idioma',
       colNative: 'Nome nativo',

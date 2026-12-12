@@ -115,7 +115,7 @@ export default {
     custom: 'Własne pola',
   },
   settings: {
-    language: { label: 'Język', desc: 'Język kart na czacie i handoutów.' },
+    language: { label: 'Język', desc: 'Język kart na czacie i materiałów.' },
     payout: {
       label: 'Wypłata XP',
       desc: 'end: XP gromadzi się w puli sesji i jest rozdawane po jej zakończeniu. instant: każda nagroda jest od razu dzielona i wypłacana.',
@@ -150,16 +150,16 @@ export default {
     },
     killMode: {
       label: 'Pokonane stworzenia',
-      desc: 'prompt: zapytaj MG przed dodaniem XP stworzenia. auto: dodaj od razu. off: nie obserwuj tokenów.',
+      desc: 'prompt: zapytaj MG przed dodaniem XP stworzenia. auto: dodaj od razu. off: nie obserwuj żetonów.',
     },
     killBar: {
       label: 'Obserwuj pasek HP',
       desc: 'Uznaje stworzenie za pokonane, gdy jego pasek HP spadnie do 0 lub niżej.',
     },
-    hpBar: { label: 'Pasek HP', desc: 'Który pasek tokena (1, 2 lub 3) zawiera punkty życia.' },
+    hpBar: { label: 'Pasek HP', desc: 'Który pasek żetonu (1, 2 lub 3) zawiera punkty życia.' },
     killMarker: {
       label: 'Obserwuj znacznik',
-      desc: 'Uznaje stworzenie za pokonane, gdy na jego tokenie pojawi się znacznik pokonania.',
+      desc: 'Uznaje stworzenie za pokonane, gdy na jego żetonie pojawi się znacznik pokonania.',
     },
     marker: {
       label: 'Znacznik pokonania',
@@ -213,7 +213,7 @@ export default {
         'XP dzielą postacie kontrolowane przez gracza. Zaznacz Party Member przy postaciach, aby użyć drużyny Roll20.',
       manual: 'XP dzielą tylko postacie, które uwzględnisz.',
     },
-    selectHint: 'Najpierw zaznacz tokeny, aby dodać je do drużyny lub je usunąć.',
+    selectHint: 'Najpierw zaznacz żetony, aby dodać je do drużyny lub je usunąć.',
   },
   kills: {
     prompt: '{name} został pokonany. Dodać {xp} XP do sesji?',
@@ -254,7 +254,7 @@ export default {
     saved: 'Zapisano.',
     aliasTaken: '{alias} zajmuje {mods}. Użyj !lazyxp.',
     migrated: 'Ustawienia, XP sesji i dodatkowe XP z LazyExperience 0.1 zostały przeniesione.',
-    handouts: 'Handouty Help, Command Deck i Session Log zostały utworzone od nowa.',
+    handouts: 'Materiały Help, Command Deck i Session Log zostały utworzone od nowa.',
     noLog: 'Żadna sesja jeszcze się nie zakończyła, więc nie ma Dziennika sesji.',
     poolAdded: 'Dodano {xp} XP do sesji.',
     bonusAdded: '{xp} bonusowych XP dla: {names}.',
@@ -307,8 +307,8 @@ export default {
     badXp: 'Podaj XP jako liczbę całkowitą, np. 250.',
     xpTooHigh: 'To za dużo XP. Jednorazowo można dać najwyżej {max}.',
     badShare: 'Podaj udział jako liczbę od 0 do 10, np. 0,5 lub 50%.',
-    noCharacters: 'Zaznacz tokeny reprezentujące postacie lub użyj --ids.',
-    noTokens: 'Najpierw zaznacz tokeny pokonanych stworzeń lub użyj --ids.',
+    noCharacters: 'Zaznacz żetony reprezentujące postacie lub użyj --ids.',
+    noTokens: 'Najpierw zaznacz żetony pokonanych stworzeń lub użyj --ids.',
   },
   status: {
     version: 'Wersja',
@@ -317,7 +317,7 @@ export default {
     commands: 'Polecenia',
     profiles: 'Używane systemy gry',
     characters: 'Postaci: {count}',
-    handouts: 'Zobacz handouty {help} i {deck}.',
+    handouts: 'Zobacz materiały {help} i {deck}.',
   },
   log: {
     title: 'Dziennik sesji',
@@ -333,7 +333,7 @@ export default {
     add: 'Dodaj XP do puli sesji, opcjonalnie z powodem.',
     bonus: 'Przyznaj zaznaczonym postaciom bonusowe XP ponad ich udział.',
     give: 'Wypłać XP zaznaczonym postaciom od razu.',
-    kill: 'Uznaj zaznaczone tokeny za pokonane i dodaj ich XP.',
+    kill: 'Uznaj zaznaczone żetony za pokonane i dodaj ich XP.',
     killConfirm:
       'Dodaj XP pokonanego stworzenia (przycisk z zapytania), opcjonalnie z inną wartością.',
     absent: 'Oznacz zaznaczone postacie jako nieobecne w tej sesji.',
@@ -351,27 +351,27 @@ export default {
     set: 'Zmień ustawienie.',
     lang: 'Wybierz język.',
     status: 'Pokaż sandbox, polecenia i używane systemy gry.',
-    log: 'Odnośnik do handoutu Dziennik sesji.',
-    journal: 'Utwórz handouty od nowa.',
+    log: 'Odnośnik do materiału Dziennik sesji.',
+    journal: 'Utwórz materiały od nowa.',
     help: 'Pokaż tę pomoc.',
-    handouts: 'Więcej w handoutach {help} i {deck}.',
+    handouts: 'Więcej w materiałach {help} i {deck}.',
   },
   deck: {
     title: 'Panel poleceń',
     session: 'Sesja',
     sessionDesc: 'Dodaj XP do sesji, sprawdź drużynę i zakończ sesję.',
-    selected: 'Zaznaczone tokeny',
-    selectedDesc: 'Najpierw zaznacz tokeny na mapie.',
+    selected: 'Zaznaczone żetony',
+    selectedDesc: 'Najpierw zaznacz żetony na mapie.',
     party: 'Drużyna',
     partyDesc: 'Kto dzieli XP.',
     tools: 'Narzędzia',
     toolsDesc: 'Ustawienia, stan i pomoc.',
-    footer: 'Przyciski uruchamiają polecenia LazyExperience. Szczegóły w handoucie {help}.',
+    footer: 'Przyciski uruchamiają polecenia LazyExperience. Szczegóły w materiale {help}.',
   },
   handout: {
     versionLabel: 'Wersja',
     subtitle: 'Sprawiedliwy podział doświadczenia z sesji, na każdej karcie postaci',
-    footer: 'Przyciski do każdego polecenia znajdziesz w handoucie {deck}.',
+    footer: 'Przyciski do każdego polecenia znajdziesz w materiale {deck}.',
     overview: {
       heading: 'Przegląd',
       body: 'LazyExperience zbiera punkty doświadczenia zdobyte podczas sesji, dzieli je między drużynę i zapisuje na kartach postaci. Czyta i zapisuje kartę D&D 2024 oraz starsze i inne karty, korzysta z drużyny Roll20, wykrywa pokonane stworzenia, obsługuje nieobecnych graczy i bonusowe XP, ogłasza awanse na poziom i prowadzi dziennik każdej sesji.',
@@ -381,10 +381,10 @@ export default {
       steps: [
         'Zaznacz Party Member przy każdej postaci gracza (w ustawieniach okna postaci) lub pomiń to: użyte zostaną postacie kontrolowane przez graczy.',
         'Wpisz !lazyxp, aby otworzyć menu.',
-        'Gdy drużyna pokona stworzenie, spadek jego paska HP do 0 wywoła pytanie, czy dodać jego XP. Możesz też zaznaczyć tokeny i nacisnąć Pokonani: zaznaczeni.',
+        'Gdy drużyna pokona stworzenie, spadek jego paska HP do 0 wywoła pytanie, czy dodać jego XP. Możesz też zaznaczyć żetony i nacisnąć Pokonani: zaznaczeni.',
         'Dodaj XP za cokolwiek innego przyciskiem Dodaj XP, a bonusowe XP dla jednej postaci przyciskiem Bonus: zaznaczeni.',
         'Graczy, którzy ominęli sesję, oznacz jako Nieobecny.',
-        'Naciśnij Zakończ sesję. Udział każdego zostanie zapisany na kartach, ogłoszony i dodany do handoutu Dziennik sesji.',
+        'Naciśnij Zakończ sesję. Udział każdego zostanie zapisany na kartach, ogłoszony i dodany do materiału Dziennik sesji.',
       ],
     },
     commands: {
@@ -392,7 +392,7 @@ export default {
       intro:
         'Każde polecenie zaczyna się od !lazyxp; działa też {long}, a także {short}, o ile żaden inny Mod XP go nie używa. Może ich używać tylko MG.',
       targets:
-        'Polecenia dla postaci używają zaznaczonych tokenów albo --ids z identyfikatorami postaci lub tokenów oddzielonymi przecinkami.',
+        'Polecenia dla postaci używają zaznaczonych żetonów albo --ids z identyfikatorami postaci lub żetonów oddzielonymi przecinkami.',
       colCommand: 'Polecenie',
       colDesc: 'Co robi',
     },
@@ -400,7 +400,7 @@ export default {
       heading: 'Drużyna',
       points: [
         'Automatycznie: gdy jakakolwiek postać jest zaznaczona w Roll20 (Jumpgate) jako Party Member, XP dzieli drużyna Roll20; w przeciwnym razie każda postać kontrolowana przez gracza.',
-        'Postacie kontrolowane wyłącznie przez „All players”, np. tokeny pomocnicze, nie są liczone.',
+        'Postacie kontrolowane wyłącznie przez „All players”, np. żetony pomocnicze, nie są liczone.',
         'Polecenia party add i party remove zaznaczają lub odznaczają Party Member u zaznaczonych postaci.',
         'Pomiń wyłącza postać z drużyny na stałe; Uwzględnij przywraca ją.',
         'Bez XP zostawia chowańca, zwierzę, wierzchowca lub sługę w drużynie, ale nie daje mu XP: nie dostaje udziału ani bonusu, a jego pokonanie nigdy nie liczy się jako pokonanie stworzenia. Zdobywa XP to odwraca.',
@@ -423,7 +423,7 @@ export default {
       points: [
         'Stworzenie uznaje się za pokonane, gdy jego pasek HP spadnie do 0, gdy pojawi się znacznik pokonania lub gdy DeathTracker oznaczy je jako martwe.',
         'Zmiany wykonane przez TokenMod, kartę lub inne Mody przez powiązany atrybut też są wykrywane.',
-        'Liczone są tylko tokeny postaci spoza drużyny, których nie kontroluje żaden gracz, każdy token tylko raz na sesję.',
+        'Liczone są tylko żetony postaci spoza drużyny, których nie kontroluje żaden gracz, każdy żeton tylko raz na sesję.',
         'XP pochodzi z karty: wartość XP stworzenia lub jego poziom wyzwania.',
         'Zapytaj MG (domyślnie) wysyła szeptem pytanie z przyciskami Dodaj, Inna wartość i Zignoruj. Dodawaj automatycznie pomija pytanie.',
         'Zignoruj nie dodaje XP. Jeśli zmienisz zdanie, Dodaj i Inna wartość działają nadal do końca sesji.',
@@ -488,7 +488,7 @@ export default {
     },
     languages: {
       heading: 'Języki',
-      body: 'Wybierz język poleceniem !lazyxp lang. Karty na czacie i handouty zmieniają się od razu.',
+      body: 'Wybierz język poleceniem !lazyxp lang. Karty na czacie i materiały zmieniają się od razu.',
       switch: 'Kliknij kod, aby przełączyć na ten język.',
       colCode: 'Kod',
       colName: 'Język',

@@ -116,7 +116,7 @@ export default {
     custom: 'Campi personalizzati',
   },
   settings: {
-    language: { label: 'Lingua', desc: 'Lingua per le schede della chat e i handout.' },
+    language: { label: 'Lingua', desc: 'Lingua per le schede della chat e le dispense.' },
     payout: {
       label: 'Pagamento dei PE',
       desc: 'end: i PE si accumulano nella riserva della sessione e vengono distribuiti al termine della sessione. instant: ogni assegnazione viene divisa e pagata subito.',
@@ -260,7 +260,7 @@ export default {
     aliasTaken: '{alias} è riservato a {mods}. Usa !lazyxp.',
     migrated:
       'Le tue impostazioni, i PE di sessione e i PE extra di LazyExperience 0.1 sono stati importati.',
-    handouts: 'I handout Help, Command Deck e Session Log sono stati ricostruiti.',
+    handouts: 'Le dispense Help, Command Deck e Session Log sono state ricostruite.',
     noLog: 'Nessuna sessione è ancora terminata, quindi non c’è ancora un registro della sessione.',
     poolAdded: '{xp} PE aggiunti alla sessione.',
     bonusAdded: '{xp} PE bonus per {names}.',
@@ -324,7 +324,7 @@ export default {
     commands: 'Comandi',
     profiles: 'Sistemi di gioco in uso',
     characters: '{count} personaggi',
-    handouts: 'Vedi i handout {help} e {deck}.',
+    handouts: 'Vedi le dispense {help} e {deck}.',
   },
   log: {
     title: 'Registro della sessione',
@@ -359,13 +359,13 @@ export default {
     set: 'Cambia un’impostazione.',
     lang: 'Sceglie la lingua.',
     status: 'Mostra il sandbox, i comandi e i sistemi di gioco in uso.',
-    log: 'Collegamento al handout del registro della sessione.',
-    journal: 'Ricostruisce i handout.',
+    log: 'Collegamento alla dispensa del registro della sessione.',
+    journal: 'Ricostruisce le dispense.',
     help: 'Mostra questa guida.',
-    handouts: 'Maggiori informazioni nei handout {help} e {deck}.',
+    handouts: 'Maggiori informazioni nelle dispense {help} e {deck}.',
   },
   deck: {
-    title: 'Plancia comandi',
+    title: 'Pannello comandi',
     session: 'Sessione',
     sessionDesc: 'Aggiungi PE alla sessione, controlla il gruppo e termina la sessione.',
     selected: 'Token selezionati',
@@ -374,12 +374,13 @@ export default {
     partyDesc: 'Chi si divide i PE.',
     tools: 'Strumenti',
     toolsDesc: 'Impostazioni, stato e guida.',
-    footer: 'I pulsanti eseguono comandi di LazyExperience. Vedi il handout {help} per i dettagli.',
+    footer:
+      'I pulsanti eseguono comandi di LazyExperience. Vedi la dispensa {help} per i dettagli.',
   },
   handout: {
     versionLabel: 'Versione',
     subtitle: 'L’esperienza di sessione, divisa equamente, su qualsiasi scheda',
-    footer: 'I pulsanti per ogni comando si trovano nel handout {deck}.',
+    footer: 'I pulsanti per ogni comando si trovano nella dispensa {deck}.',
     overview: {
       heading: 'Panoramica',
       body: 'LazyExperience raccoglie i punti esperienza guadagnati durante una sessione, li divide tra il gruppo e li scrive sulle schede dei personaggi. Legge e scrive la scheda di D&D 2024 oltre a schede più vecchie e di altri sistemi, usa il gruppo di Roll20, si accorge delle creature sconfitte, gestisce i giocatori assenti e i PE bonus, annuncia i nuovi livelli e tiene un registro di ogni sessione.',
@@ -392,7 +393,7 @@ export default {
         'Quando il gruppo sconfigge una creatura e la sua barra dei PF arriva a 0, ti viene chiesto se aggiungere i suoi PE. Puoi anche selezionare dei token e premere «Sconfitti: selezione».',
         'Per tutto il resto aggiungi PE con «Aggiungi PE», e PE bonus per un singolo personaggio con «Bonus: selezione».',
         'Segna con «Assente» i giocatori che hanno saltato la sessione.',
-        'Premi «Termina sessione». La quota di ciascuno viene scritta sulla sua scheda, annunciata e annotata nel handout del registro della sessione.',
+        'Premi «Termina sessione». La quota di ciascuno viene scritta sulla sua scheda, annunciata e annotata nella dispensa del registro della sessione.',
       ],
     },
     commands: {
@@ -497,7 +498,7 @@ export default {
     },
     languages: {
       heading: 'Lingue',
-      body: 'Scegli una lingua con !lazyxp lang. Le schede della chat e i handout cambiano subito.',
+      body: 'Scegli una lingua con !lazyxp lang. Le schede della chat e le dispense cambiano subito.',
       switch: 'Clicca su un codice per passare a quella lingua.',
       colName: 'Lingua',
       colNative: 'Nome originale',

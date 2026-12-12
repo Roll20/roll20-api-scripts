@@ -82,19 +82,19 @@ export default {
       auto: 'Outomaties',
       party: 'Roll20-groep',
       players: 'Spelers se karakters',
-      manual: 'Deur die speleier gekies',
+      manual: 'Deur die GM gekies',
     },
-    killMode: { prompt: 'Vra die speleier', auto: 'Voeg outomaties by', off: 'Af' },
+    killMode: { prompt: 'Vra die GM', auto: 'Voeg outomaties by', off: 'Af' },
     announce: {
       public: 'Almal',
       whisper: 'Die betrokke spelers',
-      gm: 'Slegs die speleier',
+      gm: 'Slegs die GM',
       off: 'Af',
     },
     levelNotice: {
       public: 'Almal',
-      whisper: 'Die speler en die speleier',
-      gm: 'Slegs die speleier',
+      whisper: 'Die speler en die GM',
+      gm: 'Slegs die GM',
       off: 'Af',
     },
     system: { auto: 'Bespeur vanaf die blad' },
@@ -115,7 +115,7 @@ export default {
     custom: 'Eie velde',
   },
   settings: {
-    language: { label: 'Taal', desc: 'Taal vir kletskaarte en handouts.' },
+    language: { label: 'Taal', desc: 'Taal vir kletskaarte en uitdeelstukke.' },
     payout: {
       label: 'Betaal XP',
       desc: 'end: XP versamel in die sessiepot en word uitgedeel wanneer die sessie eindig. instant: elke toekenning word verdeel en dadelik uitbetaal.',
@@ -130,7 +130,7 @@ export default {
     },
     pf1Track: {
       label: 'Pathfinder 1E-baan',
-      desc: 'Die XP-baan vir Pathfinder 1E-vlakstygings: fast, medium of slow, of bane wat per vlak verander, soos fast 1-3, medium 4-13, slow 14+. Die XP vir die volgende vlak word in die blad se blokkie geskryf. sheet: gebruik die blokkie soos die speleier dit intik.',
+      desc: 'Die XP-baan vir Pathfinder 1E-vlakstygings: fast, medium of slow, of bane wat per vlak verander, soos fast 1-3, medium 4-13, slow 14+. Die XP vir die volgende vlak word in die blad se blokkie geskryf. sheet: gebruik die blokkie soos die GM dit intik.',
     },
     roster: {
       label: 'Groep vanaf',
@@ -150,7 +150,7 @@ export default {
     },
     killMode: {
       label: 'Verslane wesens',
-      desc: "prompt: vra die speleier voordat 'n wese se XP bygevoeg word. auto: voeg dadelik by. off: moenie tokens dophou nie.",
+      desc: "prompt: vra die GM voordat 'n wese se XP bygevoeg word. auto: voeg dadelik by. off: moenie tokens dophou nie.",
     },
     killBar: {
       label: 'Hou HP-balk dop',
@@ -171,11 +171,11 @@ export default {
     },
     announce: {
       label: 'XP-boodskappe',
-      desc: 'Wie XP-toekennings en die opsomming aan die einde van die sessie sien: public, whisper (betrokke spelers en die speleier), gm of off.',
+      desc: 'Wie XP-toekennings en die opsomming aan die einde van die sessie sien: public, whisper (betrokke spelers en die GM), gm of off.',
     },
     levelNotice: {
       label: 'Vlakstyging-kennisgewings',
-      desc: 'Wie vlakstyging-kennisgewings sien: public, whisper (die speler en die speleier), gm of off.',
+      desc: 'Wie vlakstyging-kennisgewings sien: public, whisper (die speler en die GM), gm of off.',
     },
     customXp: {
       label: 'Eie XP-veld',
@@ -196,7 +196,7 @@ export default {
     },
     showReadyMessage: {
       label: 'Wys die gereed-boodskap by laai',
-      desc: "Fluister die speleier 'n kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die Mod begin. By verstek af.",
+      desc: "Fluister die GM 'n kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die Mod begin. By verstek af.",
     },
   },
   welcome: {
@@ -220,7 +220,7 @@ export default {
     noXp: '{name} is verslaan, maar sy blad het geen XP-waarde nie.',
     reason: 'Het {name} verslaan',
     result: {
-      prompted: 'speleier gevra',
+      prompted: 'GM gevra',
       added: 'bygevoeg',
       counted: 'reeds hierdie sessie getel',
       noXp: 'geen XP op die blad nie: gebruik --xp',
@@ -254,7 +254,7 @@ export default {
     saved: 'Gestoor.',
     aliasTaken: '{alias} word aan {mods} oorgelaat. Gebruik !lazyxp.',
     migrated: 'Jou LazyExperience 0.1-instellings, sessie-XP en ekstra XP is oorgedra.',
-    handouts: 'Die Help-, Command Deck- en Session Log-handouts is herbou.',
+    handouts: 'Die Help-, Command Deck- en Session Log-uitdeelstukke is herbou.',
     noLog: 'Nog geen sessie het geëindig nie, so daar is geen sessielogboek nie.',
     poolAdded: '{xp} XP by die sessie gevoeg.',
     bonusAdded: '{xp} bonus-XP vir {names}.',
@@ -297,7 +297,7 @@ export default {
     },
   },
   errors: {
-    gmOnly: 'Slegs die speleier kan LazyExperience-bevele gebruik.',
+    gmOnly: 'Slegs die GM kan LazyExperience-bevele gebruik.',
     failed: 'Iets het skeefgeloop: {message}',
     unknownCommand: 'Onbekende bevel "{name}".',
     helpHint: 'Tik {command} help vir die bevele.',
@@ -317,7 +317,7 @@ export default {
     commands: 'Bevele',
     profiles: 'Speelstelsels in gebruik',
     characters: '{count} karakters',
-    handouts: 'Sien die {help}- en {deck}-handouts.',
+    handouts: 'Sien die {help}- en {deck}-uitdeelstukke.',
   },
   log: {
     title: 'Sessielogboek',
@@ -351,13 +351,13 @@ export default {
     set: "Verander 'n instelling.",
     lang: 'Kies die taal.',
     status: 'Wys die sandbox, bevele en speelstelsels in gebruik.',
-    log: 'Skakel na die Sessielogboek-handout.',
-    journal: 'Herbou die handouts.',
+    log: 'Skakel na die Sessielogboek-uitdeelstuk.',
+    journal: 'Herbou die uitdeelstukke.',
     help: 'Wys hierdie hulp.',
-    handouts: 'Meer in die {help}- en {deck}-handouts.',
+    handouts: 'Meer in die {help}- en {deck}-uitdeelstukke.',
   },
   deck: {
-    title: 'Bevelpaneel',
+    title: 'Opdragpaneel',
     session: 'Sessie',
     sessionDesc: 'Voeg XP by die sessie, kyk na die groep en beëindig die sessie.',
     selected: 'Gekiesde tokens',
@@ -366,12 +366,13 @@ export default {
     partyDesc: 'Wie die XP deel.',
     tools: 'Gereedskap',
     toolsDesc: 'Instellings, status en hulp.',
-    footer: 'Knoppies voer LazyExperience-bevele uit. Sien die {help}-handout vir besonderhede.',
+    footer:
+      'Knoppies voer LazyExperience-bevele uit. Sien die {help}-uitdeelstuk vir besonderhede.',
   },
   handout: {
     versionLabel: 'Weergawe',
     subtitle: 'Sessie-ervaring, regverdig verdeel, op enige blad',
-    footer: 'Knoppies vir elke bevel is in die {deck}-handout.',
+    footer: 'Knoppies vir elke bevel is in die {deck}-uitdeelstuk.',
     overview: {
       heading: 'Oorsig',
       body: "LazyExperience versamel die ervaringspunte wat gedurende 'n sessie verdien word, verdeel dit onder die groep en skryf dit na die karakterblaaie. Dit lees en skryf die D&D 2024-blad sowel as ouer en ander blaaie, gebruik Roll20 se eie groep, merk verslane wesens op, hanteer afwesige spelers en bonus-XP, kondig vlakstygings aan en hou 'n logboek van elke sessie.",
@@ -384,13 +385,13 @@ export default {
         "Wanneer die groep 'n wese verslaan, en sy HP-balk 0 bereik, word jy gevra of sy XP bygevoeg moet word. Jy kan ook tokens kies en op Verslaan: Gekiesde druk.",
         'Voeg XP vir enigiets anders by met Voeg XP by, en bonus-XP vir een karakter met Bonus: Gekiesde.',
         'Merk spelers wat die sessie gemis het as Afwesig.',
-        'Druk Beëindig sessie. Almal se aandeel word na hul blaaie geskryf, aangekondig en by die Sessielogboek-handout gevoeg.',
+        'Druk Beëindig sessie. Almal se aandeel word na hul blaaie geskryf, aangekondig en by die Sessielogboek-uitdeelstuk gevoeg.',
       ],
     },
     commands: {
       heading: 'Bevele',
       intro:
-        'Elke bevel begin met !lazyxp; {long} werk ook, en so ook {short} solank geen ander XP-Mod dit gebruik nie. Slegs die speleier kan hulle gebruik.',
+        'Elke bevel begin met !lazyxp; {long} werk ook, en so ook {short} solank geen ander XP-Mod dit gebruik nie. Slegs die GM kan hulle gebruik.',
       targets:
         "Bevele vir karakters gebruik die gekiesde tokens, of --ids gevolg deur karakter- of token-ID's geskei deur kommas.",
       colCommand: 'Bevel',
@@ -425,7 +426,7 @@ export default {
         'Veranderinge deur TokenMod, deur die blad of deur ander Mods via die gekoppelde attribuut word ook opgemerk.',
         'Slegs tokens vir karakters buite die groep wat geen speler beheer nie, word getel, en elke token net een keer per sessie.',
         'Die XP kom van die blad: die wese se XP-waarde, of sy uitdagingsgraad.',
-        "Vra die speleier (die standaard) fluister 'n vraag met Voeg by, Ander hoeveelheid en Ignoreer. Voeg outomaties by slaan die vraag oor.",
+        "Vra die GM (die standaard) fluister 'n vraag met Voeg by, Ander hoeveelheid en Ignoreer. Voeg outomaties by slaan die vraag oor.",
         'Ignoreer voeg geen XP by nie. As jy van plan verander, werk Voeg by en Ander hoeveelheid nog totdat die sessie eindig.',
       ],
     },
@@ -488,7 +489,7 @@ export default {
     },
     languages: {
       heading: 'Tale',
-      body: "Kies 'n taal met !lazyxp lang. Kletskaarte en handouts verander dadelik.",
+      body: "Kies 'n taal met !lazyxp lang. Kletskaarte en uitdeelstukke verander dadelik.",
       switch: "Klik op 'n kode om na daardie taal oor te skakel.",
       colCode: 'Kode',
       colName: 'Taal',

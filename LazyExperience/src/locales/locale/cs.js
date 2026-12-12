@@ -110,7 +110,7 @@ export default {
     custom: 'Vlastní pole',
   },
   settings: {
-    language: { label: 'Jazyk', desc: 'Jazyk karet v chatu a handoutů.' },
+    language: { label: 'Jazyk', desc: 'Jazyk karet v chatu a podkladů.' },
     payout: {
       label: 'Výplata XP',
       desc: 'end: XP se shromažďují ve fondu sezení a rozdělí se po jeho skončení. instant: každá odměna se hned rozdělí a vyplatí.',
@@ -249,7 +249,7 @@ export default {
     saved: 'Uloženo.',
     aliasTaken: '{alias} používá {mods}. Použij !lazyxp.',
     migrated: 'Nastavení, XP sezení a dodatečné XP z LazyExperience 0.1 byly převzaty.',
-    handouts: 'Handouty Help, Command Deck a Session Log byly znovu vytvořeny.',
+    handouts: 'Podklady Help, Command Deck a Session Log byly znovu vytvořeny.',
     noLog: 'Zatím neskončilo žádné sezení, takže neexistuje Záznam sezení.',
     poolAdded: 'Do sezení přidáno {xp} XP.',
     bonusAdded: '{xp} bonusových XP pro: {names}.',
@@ -312,7 +312,7 @@ export default {
     commands: 'Příkazy',
     profiles: 'Používané herní systémy',
     characters: 'Postav: {count}',
-    handouts: 'Viz handouty {help} a {deck}.',
+    handouts: 'Viz podklady {help} a {deck}.',
   },
   log: {
     title: 'Záznam sezení',
@@ -345,10 +345,10 @@ export default {
     set: 'Změní nastavení.',
     lang: 'Vybere jazyk.',
     status: 'Zobrazí sandbox Modů, příkazy a používané herní systémy.',
-    log: 'Odkaz na handout Záznam sezení.',
-    journal: 'Znovu vytvoří handouty.',
+    log: 'Odkaz na podklad Záznam sezení.',
+    journal: 'Znovu vytvoří podklady.',
     help: 'Zobrazí tuto nápovědu.',
-    handouts: 'Více v handoutech {help} a {deck}.',
+    handouts: 'Více v podkladech {help} a {deck}.',
   },
   deck: {
     title: 'Panel příkazů',
@@ -360,12 +360,12 @@ export default {
     partyDesc: 'Kdo dělí XP.',
     tools: 'Nástroje',
     toolsDesc: 'Nastavení, stav a nápověda.',
-    footer: 'Tlačítka spouštějí příkazy LazyExperience. Podrobnosti v handoutu {help}.',
+    footer: 'Tlačítka spouštějí příkazy LazyExperience. Podrobnosti v podkladu {help}.',
   },
   handout: {
     versionLabel: 'Verze',
     subtitle: 'Spravedlivé dělení zkušeností ze sezení, na jakékoli kartě',
-    footer: 'Tlačítka pro všechny příkazy jsou v handoutu {deck}.',
+    footer: 'Tlačítka pro všechny příkazy jsou v podkladu {deck}.',
     overview: {
       heading: 'Přehled',
       body: 'LazyExperience shromažďuje zkušenostní body získané během sezení, rozděluje je mezi družinu a zapisuje je na karty postav. Čte a zapisuje kartu D&D 2024 i starší a jiné karty, využívá družinu Roll20, sleduje poražené tvory, zvládá nepřítomné hráče a bonusové XP, oznamuje postup na novou úroveň a vede záznam o každém sezení.',
@@ -378,7 +378,7 @@ export default {
         'Když družina porazí tvora, pokles jeho lišty HP na 0 vyvolá dotaz, zda přidat jeho XP. Můžeš také vybrat žetony a stisknout Poraženi: vybraní.',
         'XP za cokoli jiného přidáš tlačítkem Přidat XP a bonusové XP pro jednu postavu tlačítkem Bonus: vybraní.',
         'Hráče, kteří sezení zameškali, označ jako Nepřítomen.',
-        'Stiskni Ukončit sezení. Podíl každého se zapíše na jeho kartu, oznámí se a přidá do handoutu Záznam sezení.',
+        'Stiskni Ukončit sezení. Podíl každého se zapíše na jeho kartu, oznámí se a přidá do podkladu Záznam sezení.',
       ],
     },
     commands: {
@@ -482,7 +482,7 @@ export default {
     },
     languages: {
       heading: 'Jazyky',
-      body: 'Jazyk vybereš příkazem !lazyxp lang. Karty v chatu a handouty se změní okamžitě.',
+      body: 'Jazyk vybereš příkazem !lazyxp lang. Karty v chatu a podklady se změní okamžitě.',
       switch: 'Klepnutím na kód přepneš na daný jazyk.',
       colCode: 'Kód',
       colName: 'Jazyk',

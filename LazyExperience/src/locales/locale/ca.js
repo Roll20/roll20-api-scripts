@@ -37,7 +37,7 @@ export default {
     groupXp: 'Experiència',
     groupParty: 'Grup',
     groupKills: 'Criatures derrotades',
-    groupSheet: 'Fitxa de personatge',
+    groupSheet: 'Full de personatge',
   },
   buttons: {
     menu: 'Menú',
@@ -97,12 +97,12 @@ export default {
       gm: 'Només el DJ',
       off: 'Desactivat',
     },
-    system: { auto: 'Detecta-ho per la fitxa' },
+    system: { auto: 'Detecta-ho pel full' },
     pf1Track: {
       fast: 'Ràpida',
       medium: 'Mitjana',
       slow: 'Lenta',
-      sheet: "Casella de la fitxa tal com s'escriu",
+      sheet: "Casella del full tal com s'escriu",
     },
   },
   // Names of the game system profiles that are not just a sheet's name.
@@ -110,28 +110,28 @@ export default {
     swade: 'Savage Worlds (avenços)',
     shadowrun5: 'Shadowrun 5E (karma)',
     shadowrun6: 'Shadowrun 6E (karma)',
-    levelonly: '13th Age, Cosmere i altres fitxes només amb nivell',
+    levelonly: '13th Age, Cosmere i altres fulls només amb nivell',
     cthulhu: 'Call of Cthulhu 7E (sense XP)',
-    generic: 'Una altra fitxa (noms habituals)',
+    generic: 'Un altre full (noms habituals)',
     custom: 'Camps personalitzats',
   },
   settings: {
-    language: { label: 'Llengua', desc: 'Llengua de les targetes del xat i dels handouts.' },
+    language: { label: 'Llengua', desc: 'Llengua de les targetes del xat i dels documents.' },
     payout: {
       label: "Paga l'XP",
       desc: "end: l'XP s'acumula al fons de la sessió i es reparteix quan aquesta acaba. instant: cada atorgament es divideix i es paga a l'acte.",
     },
     updateSheets: {
-      label: 'Actualitza les fitxes',
-      desc: "Escriu l'XP a les fitxes dels personatges. Si està desactivat, els totals només s'anuncien.",
+      label: 'Actualitza els fulls',
+      desc: "Escriu l'XP als fulls dels personatges. Si està desactivat, els totals només s'anuncien.",
     },
     system: {
       label: 'Sistema de joc',
-      desc: "Quins camps de la fitxa contenen l'XP i el nivell. auto tria el perfil segons la fitxa de cada personatge; custom fa servir la configuració dels camps personalitzats.",
+      desc: "Quins camps del full contenen l'XP i el nivell. auto tria el perfil segons el full de cada personatge; custom fa servir la configuració dels camps personalitzats.",
     },
     pf1Track: {
       label: 'Progressió de Pathfinder 1E',
-      desc: "La progressió d'XP per als nivells de Pathfinder 1E: fast, medium o slow, o progressions que canvien segons el nivell, com fast 1-3, medium 4-13, slow 14+. L'XP per al nivell següent s'escriu a la casella de la fitxa. sheet: fa servir la casella tal com l'escriu el DJ.",
+      desc: "La progressió d'XP per als nivells de Pathfinder 1E: fast, medium o slow, o progressions que canvien segons el nivell, com fast 1-3, medium 4-13, slow 14+. L'XP per al nivell següent s'escriu a la casella del full. sheet: fa servir la casella tal com l'escriu el DJ.",
     },
     roster: {
       label: 'Grup de',
@@ -143,7 +143,7 @@ export default {
     },
     extraShares: {
       label: 'Parts addicionals',
-      desc: 'Parts per a companys o mercenaris que no tenen fitxa. El seu XP no es paga a ningú.',
+      desc: 'Parts per a companys o mercenaris que no tenen full de personatge. El seu XP no es paga a ningú.',
     },
     nonEarnerTags: {
       label: 'Etiquetes sense XP',
@@ -151,7 +151,7 @@ export default {
     },
     killMode: {
       label: 'Criatures derrotades',
-      desc: "prompt: pregunta al DJ abans d'afegir l'XP d'una criatura. auto: l'afegeix a l'acte. off: no vigila els tokens.",
+      desc: "prompt: pregunta al DJ abans d'afegir l'XP d'una criatura. auto: l'afegeix a l'acte. off: no vigila les fitxes.",
     },
     killBar: {
       label: 'Vigila la barra de PV',
@@ -159,11 +159,11 @@ export default {
     },
     hpBar: {
       label: 'Barra de PV',
-      desc: 'Quina barra del token (1, 2 o 3) conté els punts de vida.',
+      desc: 'Quina barra de la fitxa (1, 2 o 3) conté els punts de vida.',
     },
     killMarker: {
       label: 'Vigila el marcador',
-      desc: 'Considera derrotada una criatura quan es posa el marcador de derrotat al seu token.',
+      desc: 'Considera derrotada una criatura quan es posa el marcador de derrotat a la seva fitxa.',
     },
     marker: {
       label: 'Marcador de derrotat',
@@ -183,23 +183,23 @@ export default {
     },
     customXp: {
       label: "Camp d'XP personalitzat",
-      desc: "Camp de la fitxa per a l'XP d'un personatge quan el Sistema de joc és custom. Una llista prova cada nom per ordre.",
+      desc: "Camp del full per a l'XP d'un personatge quan el Sistema de joc és custom. Una llista prova cada nom per ordre.",
     },
     customLevel: {
       label: 'Camp de nivell personalitzat',
-      desc: "Camp de la fitxa per al nivell d'un personatge.",
+      desc: "Camp del full per al nivell d'un personatge.",
     },
     customNpcXp: {
       label: "Camp d'XP de criatura personalitzat",
-      desc: "Camp de la fitxa per a l'XP que val una criatura.",
+      desc: "Camp del full per a l'XP que val una criatura.",
     },
     customNpcCr: {
       label: 'Camp de repte personalitzat',
-      desc: "Camp de la fitxa per al grau de repte d'una criatura, que s'usa quan no té valor d'XP.",
+      desc: "Camp del full per al grau de repte d'una criatura, que s'usa quan no té valor d'XP.",
     },
     customLevels: {
       label: 'Taula de nivells personalitzada',
-      desc: 'XP necessari per a cada nivell, des del nivell 1, com ara 0,300,900,2700. Si es deixa en blanc, es desactiven els avisos de nivell per a les fitxes custom.',
+      desc: 'XP necessari per a cada nivell, des del nivell 1, com ara 0,300,900,2700. Si es deixa en blanc, es desactiven els avisos de nivell per als fulls custom.',
     },
     showReadyMessage: {
       label: "Mostra el missatge d'inici en carregar",
@@ -220,26 +220,26 @@ export default {
         "Els personatges controlats per un jugador comparteixen l'XP. Marca Party Member als personatges per fer servir el grup de Roll20.",
       manual: "Només els personatges que hi incloguis comparteixen l'XP.",
     },
-    selectHint: "Selecciona primer els tokens per afegir-los al grup o treure'ls.",
+    selectHint: 'Selecciona primer les fitxes per afegir-les al grup o treure-les.',
   },
   kills: {
     prompt: '{name} ha estat derrotat. Vols afegir {xp} XP a la sessió?',
-    noXp: "{name} ha estat derrotat, però la seva fitxa no té valor d'XP.",
+    noXp: "{name} ha estat derrotat, però el seu full no té valor d'XP.",
     reason: 'Ha derrotat {name}',
     result: {
       prompted: 'preguntat',
       added: 'afegit',
       counted: 'ja comptat en aquesta sessió',
-      noXp: 'sense XP a la fitxa: fes servir --xp',
-      notCreature: 'no és una criatura (sense fitxa, o és al grup)',
+      noXp: 'sense XP al full: fes servir --xp',
+      notCreature: 'no és una criatura (sense full de personatge, o és al grup)',
     },
   },
   levels: {
     reached: '{name} té prou XP per al nivell {level}!',
-    sheetButton: 'Fes servir el botó Level Up de la fitxa del personatge.',
-    updateSheet: 'Actualitza el nivell a la fitxa del personatge.',
-    pf2: "Puja el nivell a la fitxa i resta 1.000 de l'XP.",
-    spend: "Gasta l'XP i puja el nivell a la fitxa.",
+    sheetButton: 'Fes servir el botó Level Up del full del personatge.',
+    updateSheet: 'Actualitza el nivell al full del personatge.',
+    pf2: "Puja el nivell al full i resta 1.000 de l'XP.",
+    spend: "Gasta l'XP i puja el nivell al full.",
   },
   instant: {
     everyone: 'Tothom al grup guanya {xp} XP.',
@@ -253,7 +253,7 @@ export default {
     remainder: "{xp} XP no s'han pogut dividir per igual i passen a la sessió següent.",
   },
   show: {
-    noXp: 'sense XP a la fitxa',
+    noXp: 'sense XP al full',
     next: 'nivell següent als {xp}',
   },
   awardKinds: { pool: 'XP de la sessió', bonus: 'XP de bonificació', give: 'XP donat' },
@@ -262,7 +262,7 @@ export default {
     aliasTaken: '{alias} queda reservat per a {mods}. Fes servir !lazyxp.',
     migrated:
       "S'han recuperat la configuració, l'XP de la sessió i l'XP addicional del teu LazyExperience 0.1.",
-    handouts: "S'han tornat a crear els handouts Help, Command Deck i Session Log.",
+    handouts: "S'han tornat a crear els documents Help, Command Deck i Session Log.",
     noLog: 'Encara no ha acabat cap sessió, així que no hi ha registre de la sessió.',
     poolAdded: "S'han afegit {xp} XP a la sessió.",
     bonusAdded: '{xp} XP de bonificació per a {names}.',
@@ -289,19 +289,19 @@ export default {
   },
   warnings: {
     sandbox:
-      'Alguns personatges fan servir una fitxa Beacon (com la de D&D 2024), que el Mod sandbox només pot llegir i escriure a la v1.5. Tria el sandbox v1.5 a la configuració de Mods de la partida.',
+      'Alguns personatges fan servir un full Beacon (com el de D&D 2024), que el Mod sandbox només pot llegir i escriure a la v1.5. Tria el sandbox v1.5 a la configuració de Mods de la partida.',
     partyLegacy:
       'El grup de Roll20 és una funció de Jumpgate; en aquesta partida el Mod manté la seva pròpia llista de grup.',
     nobodyToPay: 'No hi ha ningú al grup, així que {xp} XP es guarden per a més endavant.',
     negativeInstant:
       "L'XP es paga a l'acte, així que no hi ha XP de la sessió d'on treure'l. Fes servir give amb una quantitat negativa per corregir un personatge.",
     write: {
-      zero: '{name}: un Mod no pot posar la fitxa a 0 XP. Canvia-ho a la fitxa.',
-      sandbox: "{name}: aquesta fitxa necessita el Mod sandbox v1.5 per actualitzar l'XP.",
-      xpless: '{name}: aquest sistema de joc no fa servir XP (o la fitxa el calcula ella mateixa).',
+      zero: '{name}: un Mod no pot posar el full a 0 XP. Canvia-ho al full.',
+      sandbox: "{name}: aquest full necessita el Mod sandbox v1.5 per actualitzar l'XP.",
+      xpless: '{name}: aquest sistema de joc no fa servir XP (o el full el calcula ell mateix).',
       noField:
-        "{name}: no es coneix cap camp d'XP per a aquesta fitxa. Posa el Sistema de joc a custom i indica el camp.",
-      error: "{name}: no s'ha pogut actualitzar la fitxa amb {xp} XP. Mira la consola del Mod.",
+        "{name}: no es coneix cap camp d'XP per a aquest full. Posa el Sistema de joc a custom i indica el camp.",
+      error: "{name}: no s'ha pogut actualitzar el full amb {xp} XP. Mira la consola del Mod.",
     },
   },
   errors: {
@@ -315,17 +315,17 @@ export default {
     badXp: "Indica l'XP com un nombre enter, com ara 250.",
     xpTooHigh: 'És massa XP. El màxim que pots donar de cop és {max}.',
     badShare: 'Indica la part com un nombre de 0 a 10, com ara 0,5 o 50%.',
-    noCharacters: 'Selecciona tokens que representin personatges, o fes servir --ids.',
-    noTokens: 'Selecciona primer els tokens derrotats, o fes servir --ids.',
+    noCharacters: 'Selecciona fitxes que representin personatges, o fes servir --ids.',
+    noTokens: 'Selecciona primer les fitxes derrotades, o fes servir --ids.',
   },
   status: {
     version: 'Versió',
     sandbox: 'Mod sandbox',
-    beacon: 'Fitxes Beacon llegibles',
+    beacon: 'Fulls Beacon llegibles',
     commands: 'Ordres',
     profiles: 'Sistemes de joc en ús',
     characters: '{count} personatges',
-    handouts: 'Consulta els handouts {help} i {deck}.',
+    handouts: 'Consulta els documents {help} i {deck}.',
   },
   log: {
     title: 'Registre de la sessió',
@@ -341,7 +341,7 @@ export default {
     add: 'Afegeix XP al fons de la sessió, amb un motiu opcional.',
     bonus: 'Dona XP de bonificació als personatges seleccionats, a més de la seva part.',
     give: "Paga XP a l'acte als personatges seleccionats.",
-    kill: 'Compta els tokens seleccionats com a derrotats i afegeix el seu XP.',
+    kill: 'Compta les fitxes seleccionades com a derrotades i afegeix el seu XP.',
     killConfirm:
       "Afegeix l'XP d'una criatura derrotada (el botó de l'avís), opcionalment amb una altra quantitat.",
     absent: 'Marca els personatges seleccionats com a absents en aquesta sessió.',
@@ -352,48 +352,48 @@ export default {
     undo: "Desfà l'últim atorgament, si encara no s'ha pagat.",
     end: "Acaba la sessió: paga l'XP, l'anuncia i el registra.",
     resetSession: "Esborra l'XP de la sessió sense pagar-lo.",
-    show: "Mostra l'XP i el nivell de cada membre del grup segons la fitxa.",
+    show: "Mostra l'XP i el nivell de cada membre del grup segons el full.",
     roster: 'Mostra la targeta del grup.',
     party: 'Marca o desmarca la casella Party Member de Roll20 per als personatges seleccionats.',
     settings: 'Mostra la targeta de configuració.',
     set: 'Canvia una opció de configuració.',
     lang: 'Tria la llengua.',
     status: 'Mostra el sandbox, les ordres i els sistemes de joc en ús.',
-    log: 'Enllaç al handout del registre de la sessió.',
-    journal: 'Torna a crear els handouts.',
+    log: 'Enllaç al document del registre de la sessió.',
+    journal: 'Torna a crear els documents.',
     help: 'Mostra aquesta ajuda.',
-    handouts: 'Més informació als handouts {help} i {deck}.',
+    handouts: 'Més informació als documents {help} i {deck}.',
   },
   deck: {
     title: 'Tauler d’ordres',
     session: 'Sessió',
     sessionDesc: 'Afegeix XP a la sessió, mira el grup i acaba la sessió.',
-    selected: 'Tokens seleccionats',
-    selectedDesc: 'Selecciona primer els tokens al mapa.',
+    selected: 'Fitxes seleccionades',
+    selectedDesc: 'Selecciona primer les fitxes al mapa.',
     party: 'Grup',
     partyDesc: "Qui comparteix l'XP.",
     tools: 'Eines',
     toolsDesc: 'Configuració, estat i ajuda.',
     footer:
-      'Els botons executen ordres de LazyExperience. Consulta el handout {help} per als detalls.',
+      'Els botons executen ordres de LazyExperience. Consulta el document {help} per als detalls.',
   },
   handout: {
     versionLabel: 'Versió',
-    subtitle: "L'experiència de la sessió, repartida amb justícia, a qualsevol fitxa",
-    footer: 'Els botons de totes les ordres són al handout {deck}.',
+    subtitle: "L'experiència de la sessió, repartida amb justícia, a qualsevol full de personatge",
+    footer: 'Els botons de totes les ordres són al document {deck}.',
     overview: {
       heading: 'Visió general',
-      body: "LazyExperience recull els punts d'experiència guanyats durant una sessió, els reparteix entre el grup i els escriu a les fitxes dels personatges. Llegeix i escriu la fitxa de D&D 2024 i també fitxes més antigues i d'altres sistemes, fa servir el grup de Roll20, s'adona de les criatures derrotades, gestiona els jugadors absents i l'XP de bonificació, anuncia les pujades de nivell i porta un registre de cada sessió.",
+      body: "LazyExperience recull els punts d'experiència guanyats durant una sessió, els reparteix entre el grup i els escriu als fulls dels personatges. Llegeix i escriu el full de D&D 2024 i també fulls més antics i d'altres sistemes, fa servir el grup de Roll20, s'adona de les criatures derrotades, gestiona els jugadors absents i l'XP de bonificació, anuncia les pujades de nivell i porta un registre de cada sessió.",
     },
     quickStart: {
       heading: 'Inici ràpid',
       steps: [
         'Marca Party Member a cada personatge de jugador (a la configuració de la finestra del personatge), o no en marquis cap: llavors es fan servir els personatges controlats per jugadors.',
         'Escriu !lazyxp per obrir el menú.',
-        "Quan el grup derrota una criatura i la seva barra de PV arriba a 0, se't pregunta si en vols afegir l'XP. També pots seleccionar tokens i prémer «Derrotats: seleccionats».",
+        "Quan el grup derrota una criatura i la seva barra de PV arriba a 0, se't pregunta si en vols afegir l'XP. També pots seleccionar fitxes i prémer «Derrotats: seleccionats».",
         'Per a tota la resta, afegeix XP amb «Afegeix XP», i XP de bonificació per a un sol personatge amb «Bonificació: seleccionats».',
         'Marca amb «Absent» els jugadors que no han vingut a la sessió.',
-        "Prem «Acaba la sessió». La part de cadascú s'escriu a la seva fitxa, s'anuncia i s'anota al handout del registre de la sessió.",
+        "Prem «Acaba la sessió». La part de cadascú s'escriu al seu full, s'anuncia i s'anota al document del registre de la sessió.",
       ],
     },
     commands: {
@@ -401,7 +401,7 @@ export default {
       intro:
         "Totes les ordres comencen amb !lazyxp; {long} també funciona, i {short} també mentre cap altre Mod d'XP el faci servir. Només les pot fer servir el DJ.",
       targets:
-        "Les ordres per a personatges fan servir els tokens seleccionats, o --ids seguit d'identificadors de personatges o de tokens separats per comes.",
+        "Les ordres per a personatges fan servir les fitxes seleccionades, o --ids seguit d'identificadors de personatges o de fitxes separats per comes.",
       colCommand: 'Ordre',
       colDesc: 'Què fa',
     },
@@ -409,7 +409,7 @@ export default {
       heading: 'El grup',
       points: [
         "Automàtic: quan algun personatge està marcat com a Party Member a Roll20 (Jumpgate), el grup de Roll20 comparteix l'XP; si no, ho fa cada personatge controlat per un jugador.",
-        "Els personatges controlats només per «Tots els jugadors», com els tokens d'ajuda, no es compten.",
+        "Els personatges controlats només per «Tots els jugadors», com les fitxes d'ajuda, no es compten.",
         '«Afegeix els seleccionats al grup» i «Treu els seleccionats» marquen o desmarquen Party Member als personatges seleccionats.',
         '«Exclou» treu un personatge del grup definitivament; «Inclou» l’hi torna a posar.',
         '«Sense XP» manté un familiar, una mascota, una muntura o un seguidor al grup però no li dona XP: no ocupa cap part, no rep bonificació i, si és derrotat, mai no compta com a criatura derrotada. «Guanya XP» ho desfà.',
@@ -431,9 +431,9 @@ export default {
       heading: 'Criatures derrotades',
       points: [
         'Una criatura compta com a derrotada quan la seva barra de PV baixa a 0, quan se li posa el marcador de derrotat o quan DeathTracker la marca com a morta.',
-        "També es detecten els canvis fets per TokenMod, per la fitxa o per altres Mods mitjançant l'atribut enllaçat.",
-        'Només es compten els tokens de personatges de fora del grup que cap jugador controla, i cada token una sola vegada per sessió.',
-        "L'XP surt de la fitxa: el valor d'XP de la criatura o el seu grau de repte.",
+        "També es detecten els canvis fets per TokenMod, pel full o per altres Mods mitjançant l'atribut enllaçat.",
+        'Només es compten les fitxes de personatges de fora del grup que cap jugador controla, i cada fitxa una sola vegada per sessió.',
+        "L'XP surt del full: el valor d'XP de la criatura o el seu grau de repte.",
         "«Pregunta al DJ» (l'opció per defecte) xiuxiueja un avís amb «Afegeix», «Una altra quantitat» i «Ignora». «Afegeix automàticament» se salta l'avís.",
         "«Ignora» no afegeix XP. Si canvies d'opinió, «Afegeix» i «Una altra quantitat» encara funcionen fins que acabi la sessió.",
       ],
@@ -442,29 +442,29 @@ export default {
       heading: 'Pujades de nivell',
       points: [
         "Després d'escriure l'XP, LazyExperience consulta la taula de nivells del sistema i avisa quan un personatge té prou XP per a un nivell nou.",
-        'A la fitxa de D&D 2024, el jugador prem llavors el botó Level Up de la fitxa.',
+        'Al full de D&D 2024, el jugador prem llavors el botó Level Up del full.',
       ],
     },
     systems: {
       heading: 'Sistemes de joc',
       intro:
-        'LazyExperience tria un perfil segons la fitxa de cada personatge. Defineix «Sistema de joc» per forçar-ne un, o custom per indicar tu mateix els camps.',
+        'LazyExperience tria un perfil segons el full de cada personatge. Defineix «Sistema de joc» per forçar-ne un, o custom per indicar tu mateix els camps.',
       colSystem: 'Sistema',
       colId: 'ID',
-      colSheets: 'Fitxes',
+      colSheets: 'Fulls',
       colChecked: 'Comprovat',
       verified: {
         live: 'Provat a Roll20',
         partial: 'Provat parcialment a Roll20',
-        source: 'Del codi de la fitxa',
+        source: 'Del codi del full',
         none: '—',
       },
       points: [
-        'Tria la fitxa pel seu nom a la Configuració de la partida. Les fitxes que no surten a la llista fan servir els noms de camp habituals experience, xp i level, o defineix el Sistema de joc com a custom.',
-        "Provat a Roll20 vol dir que s'ha escrit XP en aquesta fitxa en una partida Jumpgate, que s'han executat els càlculs propis de la fitxa, i que s'han comprovat les criatures derrotades i els avisos de nivell.",
-        'Les fitxes Beacon com la de D&D 2024 necessiten el Mod sandbox v1.5, i un Mod no les pot posar a 0 XP.',
-        "Pathfinder 1E segueix l'opció «Progressió de Pathfinder 1E» (mitjana si no la canvies) i escriu l'XP per al nivell següent a la casella de la fitxa. La progressió pot canviar segons el nivell, per exemple ràpida per als nivells 1 a 3, mitjana fins al 13 i lenta després. Starfinder fa servir la casella d'XP per al nivell següent de la fitxa, o la seva pròpia taula si està en blanc.",
-        "WFRP 4E: cada atorgament s'afegeix com a fila a la llista Experience de la fitxa, però en les proves la fitxa no va recalcular els seus totals d'XP, així que comprova'ls a la fitxa.",
+        'Tria el full pel seu nom a la Configuració de la partida. Els fulls que no surten a la llista fan servir els noms de camp habituals experience, xp i level, o defineix el Sistema de joc com a custom.',
+        "Provat a Roll20 vol dir que s'ha escrit XP en aquest full en una partida Jumpgate, que s'han executat els càlculs propis del full, i que s'han comprovat les criatures derrotades i els avisos de nivell.",
+        'Els fulls Beacon com el de D&D 2024 necessiten el Mod sandbox v1.5, i un Mod no els pot posar a 0 XP.',
+        "Pathfinder 1E segueix l'opció «Progressió de Pathfinder 1E» (mitjana si no la canvies) i escriu l'XP per al nivell següent a la casella del full. La progressió pot canviar segons el nivell, per exemple ràpida per als nivells 1 a 3, mitjana fins al 13 i lenta després. Starfinder fa servir la casella d'XP per al nivell següent del full, o la seva pròpia taula si està en blanc.",
+        "WFRP 4E: cada atorgament s'afegeix com a fila a la llista Experience del full, però en les proves el full no va recalcular els seus totals d'XP, així que comprova'ls al full.",
         'Savage Worlds, 13th Age, Cosmere i Call of Cthulhu no tenen XP que un Mod pugui escriure.',
       ],
     },
@@ -490,15 +490,15 @@ export default {
     troubleshooting: {
       heading: 'Resolució de problemes',
       points: [
-        "No s'escriu res a les fitxes de D&D 2024: comprova que la partida fa servir el Mod sandbox v1.5 (!lazyxp status).",
-        'Una criatura dona 0 XP: la seva fitxa no té XP ni grau de repte. Fes servir Una altra quantitat, o !lazyxp kill --xp 100.',
+        "No s'escriu res als fulls de D&D 2024: comprova que la partida fa servir el Mod sandbox v1.5 (!lazyxp status).",
+        'Una criatura dona 0 XP: el seu full no té XP ni grau de repte. Fes servir Una altra quantitat, o !lazyxp kill --xp 100.',
         'No es detecten les criatures derrotades: comprova que «Barra de PV» indica la barra que conté els punts de vida.',
         "!xp no fa res: un altre Mod d'XP el fa servir. Fes servir !lazyxp.",
       ],
     },
     languages: {
       heading: 'Llengües',
-      body: "Tria una llengua amb !lazyxp lang. Les targetes del xat i els handouts canvien a l'acte.",
+      body: "Tria una llengua amb !lazyxp lang. Les targetes del xat i els documents canvien a l'acte.",
       switch: 'Fes clic en un codi per canviar a aquesta llengua.',
       colName: 'Llengua',
       colNative: 'Nom propi',

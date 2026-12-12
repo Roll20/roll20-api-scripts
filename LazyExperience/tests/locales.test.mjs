@@ -36,6 +36,7 @@ const SAME_AS_ENGLISH = {
   'log.sessionHeading': 'da',
   'deck.session': 'da',
   'buttons.help': 'nl',
+  'deck.title': 'de nl',
   'systemNames.swade': 'nl',
   'handout.systems.colSheets': 'nl',
   'handout.settings.colName': 'de',
@@ -94,6 +95,50 @@ function localeProblems(english, own, where = '', problems = []) {
 }
 
 /**
+ * The other words for token, Command Deck, handout and GM. Every Mod uses one
+ * word per language for these four (the shared glossary in the
+ * mod-standardisation folder), so finding one of these means a text still uses
+ * a word the glossary did not choose. Portuguese 'marcador' and Chinese 標記
+ * are left out: in this Mod they name Roll20's status markers (the defeated
+ * marker), and 標記 is also the verb "mark".
+ */
+const OTHER_WORDS = {
+  af: /[Ss]peelstuk|[Tt]ekenstuk|Opdragdek|Command Deck|\b[Hh]andout|[Ss]pelleier|\bSL\b/,
+  ca: /testimoni|Command Deck|\bGM\b|màster|\bfitx(a|es) de personatge\b/i,
+  cs: /materiál|Command Deck|\btoken|\bGM\b|vypravěč/i,
+  da: /\b[Bb]rik|Command Deck|[Uu]ddeling|[Ss]pilleder|\bSL\b/,
+  de: /Spielstein|Spielfigur|Spielleit|Befehlsdeck|Handzettel|\bGM\b/,
+  el: /\btoken|Command Deck|handout|αφηγητ/i,
+  es: /Command Deck|\bGM\b|\bmáster\b|folleto|\bficha de personaje/i,
+  fi: /nappul|Komentotaulu|\bhandout|\bPJ\b|\bGM\b/i,
+  fr: /\bpions?\b|Command Deck|aides? de jeu|\bGM\b|\bMD\b/,
+  he: /\bGM\b|חפיסת|טוקן|האנדאוט/,
+  hu: /jegyzet|Command Deck|zseton|bábu|\bGM\b/i,
+  it: /pedin|segnalin|Command Deck|\bmaster\b|\bDM\b/i,
+  ja: /コマンド・デッキ|駒|\bDM\b/,
+  ko: /명령덱|커맨드 덱|유인물|\bDM\b/,
+  nl: /\b[Pp]ion|Opdrachtdek|[Ss]pelleider|\bSL\b/,
+  pl: /notat|\btoken|Command Deck|\bGM\b|\bMP\b|pionek/i,
+  'pt-BR': /Command Deck|\bGM\b|apostila/i,
+  'pt-PT': /Command Deck|\bGM\b|apostila/i,
+  ru: /(?<!раздаточн[а-я]{1,3} )материал|фишк|Command Deck|\bGM\b|ведущ/i,
+  sv: /\bGM\b|spelledar|\bpjäs|Command Deck/i,
+  tr: /jeton|\bnot(lar|u|ta|unda|unu|ları)?\b|Komut Destesi|\bOY\b/i,
+  uk: /(?<!роздатков[а-яіїє]{1,3} )матеріал|фішк|Command Deck|\bGM\b|ведуч/i,
+  'zh-TW': /指令卡組|主持人/,
+};
+
+/**
+ * Removes what must stay as it is before the glossary check: the TokenMod name,
+ * the typed option word "gm", and the English names of the Mod's own handouts,
+ * which the code looks up.
+ *
+ * @param {string} text Translated text.
+ * @returns {string} The text without them.
+ */
+const withoutNames = (text) => text.replaceAll(/TokenMod|\bgm\b|Help\W+(?:a\s)?Command Deck/g, '');
+
+/**
  * Lists the texts of a locale by key path.
  *
  * @param {*} value Locale or part of one.
@@ -147,6 +192,26 @@ for (const { code } of others) {
     assert.deepEqual(left, []);
   });
 }
+
+for (const [code, other] of Object.entries(OTHER_WORDS)) {
+  test(`${code} uses the shared glossary's words for token, Command Deck, handout and GM`, () => {
+    const found = Object.entries(texts(TRANSLATIONS[code]))
+      .filter(([, text]) => other.test(withoutNames(text)))
+      .map(([key, text]) => `${key}: ${text}`);
+    assert.deepEqual(found, []);
+  });
+}
+
+test('the glossary check finds the other words and passes the names it must keep', () => {
+  assert.ok(OTHER_WORDS.de.test(withoutNames('Wähle zuerst Spielfiguren aus.')));
+  assert.ok(OTHER_WORDS.fr.test(withoutNames('Demander au GM')));
+  assert.ok(!OTHER_WORDS.fr.test(withoutNames('Les documents Help, Command Deck et Session Log.')));
+  assert.ok(!OTHER_WORDS.es.test(withoutNames('public, whisper, gm u off, o TokenMod')));
+});
+
+test('the glossary check covers every language', () => {
+  assert.deepEqual(Object.keys(OTHER_WORDS).sort(), others.map((d) => d.code).sort());
+});
 
 test('the list of texts rightly the same as English names only real texts and languages', () => {
   const codes = new Set(others.map((d) => d.code));
