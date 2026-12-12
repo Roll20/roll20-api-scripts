@@ -5,14 +5,14 @@
  * Name: ADAM
  * Script: ADAM.js
  * Version: 1.0.0
- * Built: 2026-12-12T12:36:10.178Z
+ * Built: 2026-12-12T13:14:25.460Z
  */
 const ADAMMod = (() => {
   'use strict';
 
   const SCRIPT_NAME = 'ADAM';
   const ADAM_VERSION = '1.0.0';
-  const ADAM_LAST_UPDATED = '2026-12-12T12:36:10.178Z';
+  const ADAM_LAST_UPDATED = '2026-12-12T13:14:25.460Z';
 
   // House colours shared by MidNiteShadow7's Mods: the dark-slate layout from
   // GMEyesOnly, with ADAM's own teal as the accent and button colour.
@@ -5050,7 +5050,7 @@ const ADAMMod = (() => {
         label: 'Kész üzenet megjelenítése betöltéskor',
         desc: 'Az API-homokozó minden indításakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
       },
-      moreInHelp: 'A Súgó jegyzet minden parancsot és beállítást felsorol.',
+      moreInHelp: 'A Súgó segédanyag minden parancsot és beállítást felsorol.',
     },
     profiles: {
       none: 'Nincs beállított animált tokenprofil.',
@@ -5101,7 +5101,7 @@ const ADAMMod = (() => {
       settings: 'Beállítások',
       hideReady: 'Elrejtés betöltéskor',
       installMacro: 'Makró telepítése',
-      helpHandout: 'Súgó jegyzet megnyitása',
+      helpHandout: 'Súgó segédanyag megnyitása',
     },
     ready: {
       body: 'Az <strong>A.D.A.M. {version}</strong> készen áll.',
@@ -6384,7 +6384,7 @@ const ADAMMod = (() => {
         label: 'Pokazuj komunikat gotowości przy wczytaniu',
         desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
       },
-      moreInHelp: 'Wszystkie polecenia i ustawienia znajdziesz w notatce Pomoc.',
+      moreInHelp: 'Wszystkie polecenia i ustawienia znajdziesz w materiale Pomoc.',
     },
     profiles: {
       none: 'Nie skonfigurowano żadnych profili animowanych żetonów.',
@@ -6435,7 +6435,7 @@ const ADAMMod = (() => {
       settings: 'Ustawienia',
       hideReady: 'Ukryj przy wczytaniu',
       installMacro: 'Zainstaluj makro',
-      helpHandout: 'Otwórz notatkę Pomoc',
+      helpHandout: 'Otwórz materiał Pomoc',
     },
     ready: {
       body: '<strong>A.D.A.M. {version}</strong> jest gotowy.',

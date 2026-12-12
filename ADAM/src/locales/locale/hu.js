@@ -165,7 +165,7 @@ const TRANSLATION = {
       label: 'Kész üzenet megjelenítése betöltéskor',
       desc: 'Az API-homokozó minden indításakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
     },
-    moreInHelp: 'A Súgó jegyzet minden parancsot és beállítást felsorol.',
+    moreInHelp: 'A Súgó segédanyag minden parancsot és beállítást felsorol.',
   },
   profiles: {
     none: 'Nincs beállított animált tokenprofil.',
@@ -216,7 +216,7 @@ const TRANSLATION = {
     settings: 'Beállítások',
     hideReady: 'Elrejtés betöltéskor',
     installMacro: 'Makró telepítése',
-    helpHandout: 'Súgó jegyzet megnyitása',
+    helpHandout: 'Súgó segédanyag megnyitása',
   },
   ready: {
     body: 'Az <strong>A.D.A.M. {version}</strong> készen áll.',

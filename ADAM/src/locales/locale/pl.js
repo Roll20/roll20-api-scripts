@@ -165,7 +165,7 @@ const TRANSLATION = {
       label: 'Pokazuj komunikat gotowości przy wczytaniu',
       desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
     },
-    moreInHelp: 'Wszystkie polecenia i ustawienia znajdziesz w notatce Pomoc.',
+    moreInHelp: 'Wszystkie polecenia i ustawienia znajdziesz w materiale Pomoc.',
   },
   profiles: {
     none: 'Nie skonfigurowano żadnych profili animowanych żetonów.',
@@ -216,7 +216,7 @@ const TRANSLATION = {
     settings: 'Ustawienia',
     hideReady: 'Ukryj przy wczytaniu',
     installMacro: 'Zainstaluj makro',
-    helpHandout: 'Otwórz notatkę Pomoc',
+    helpHandout: 'Otwórz materiał Pomoc',
   },
   ready: {
     body: '<strong>A.D.A.M. {version}</strong> jest gotowy.',
