@@ -20,19 +20,27 @@ const SANDBOX = pathToFileURL(path.join(HERE, 'script-sandbox.mjs')).href;
  * @param {string} script File in scripts/.
  * @param {string[]} args Arguments.
  * @param {Record<string, string>} files Files put in the folder, by path in the Mod.
- * @returns {Promise<{status: number, out: string, read: (file: string) => string, has: (file: string) => boolean}>} What happened.
+ * @param {object} [options] Options.
+ * @param {object} [options.replies] The translator's replies by text.
+ * @returns {Promise<{status: number, out: string, log: string[], dir: string, read: (file: string) => string, has: (file: string) => boolean}>} What happened.
  */
-async function run(t, script, args, files) {
+async function run(t, script, args, files, { replies = {} } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ced-tools-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const all = { 'package.json': '{"type":"module"}', ...files };
+  const all = { 'package.json': '{"type":"module"}', 'log.txt': '', ...files };
   for (const [file, text] of Object.entries(all)) {
+    fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
     fs.writeFileSync(path.join(dir, file), text);
   }
   const settings = {
     cwd: ROOT,
     timeout: 180_000,
-    env: { ...process.env, NODE_OPTIONS: `--import=${SANDBOX}`, SANDBOX_DIR: dir },
+    env: {
+      ...process.env,
+      NODE_OPTIONS: `--import=${SANDBOX}`,
+      SANDBOX_DIR: dir,
+      SANDBOX_REPLIES: JSON.stringify(replies),
+    },
   };
   const command = [path.join(ROOT, 'scripts', script), ...args];
   const done = await new Promise((resolve) => {
@@ -40,9 +48,12 @@ async function run(t, script, args, files) {
       resolve({ status: error ? error.code : 0, out: stdout + stderr })
     );
   });
+  const read = (file) => fs.readFileSync(path.join(dir, file), 'utf8');
   return {
     ...done,
-    read: (file) => fs.readFileSync(path.join(dir, file), 'utf8'),
+    log: read('log.txt').split('\n').filter(Boolean),
+    dir,
+    read,
     has: (file) => fs.existsSync(path.join(dir, file)),
   };
 }
@@ -73,7 +84,55 @@ const smallBuild = (input) => ({
     export default { input: at('${input}'), output: [{ file: at('out.js') }] };`,
 });
 
+const LOCALES = 'src/locales/locale';
+const locale = (data) => `export default ${JSON.stringify(data)};\n`;
+const EN = { menu: { title: 'Menu', hello: 'Hello {name}' }, size: 3 };
+const FR = { menu: { title: 'Le menu', hello: 'Bonjour {name}' }, size: 3 };
+
+/**
+ * Runs sync-locales on a game of two small locales.
+ *
+ * @param {object} t Test context.
+ * @param {string[]} args Arguments.
+ * @param {object} fr The French locale.
+ * @param {object} [en] English, in place of EN.
+ * @returns {Promise<object>} What happened, with the asked texts and a saved() reader.
+ */
+async function sync(t, args, fr, en = EN) {
+  const done = await run(t, 'sync-locales.mjs', args, {
+    [`${LOCALES}/en-US.js`]: locale(en),
+    [`${LOCALES}/fr.js`]: locale(fr),
+  });
+  return {
+    ...done,
+    asked: done.log.filter((l) => l.startsWith('ask ')).map((l) => l.slice(4)),
+    saved: async (code) =>
+      (await import(pathToFileURL(path.join(done.dir, LOCALES, `${code}.js`)).href)).default,
+  };
+}
+
 describe('developer scripts', { concurrency: 4 }, () => {
+  test('sync-locales drops what English lost even when nothing needs translating', async (t) => {
+    const done = await sync(t, ['--yes'], {
+      ...FR,
+      old: 'Ancien',
+      menu: { ...FR.menu, gone: 'x' },
+    });
+    assert.equal(done.status, 0, done.out);
+    assert.deepEqual(done.asked, []);
+    assert.match(done.out, /fr: missing 0, translated 0, pruned 2/);
+    assert.deepEqual(await done.saved('fr'), FR);
+  });
+
+  test('sync-locales keeps a group whose only key is value', async (t) => {
+    const en = { ...EN, c: { value: 'V' }, d: { value: 'Day' } };
+    const fr = { ...FR, c: { value: 'V' } };
+    const done = await sync(t, ['--yes'], fr, en);
+    assert.equal(done.status, 0, done.out);
+    assert.deepEqual(done.asked, ['fr: Day']);
+    assert.deepEqual(await done.saved('fr'), { ...fr, d: { value: 'fr(Day)' } });
+  });
+
   test('the version goes up by one, or to the one given', async (t) => {
     for (const [from, args, to] of [
       ['1.0.0', [], '1.0.1'],
