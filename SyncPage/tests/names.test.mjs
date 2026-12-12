@@ -176,3 +176,30 @@ describe('names holding chat syntax', () => {
     assert.deepEqual({ ...api.sp().groups }, {});
   });
 });
+
+describe('long names in narrow buttons', () => {
+  // The font size of the button named after page B on the players card
+  const size = (name) => {
+    const api = start({ setup: (a) => (a.objects.get('pageB').attrs.name = name) });
+    api.command('!syncpage group create Town --page pageA');
+    api.command('!syncpage group add Town --page pageB');
+    api.command('!syncpage group add Town --page pageC');
+    api.command('!syncpage players Town');
+    const cell = [
+      ...api.lastChat().matchAll(/<a href="[^"]*move p1 pageB[^"]*" style="([^"]*)">/g),
+    ];
+    return Number(/font-size:([\d.]+)em/.exec(cell[0][1])[1]);
+  };
+
+  it('a long word shrinks a little to stay whole, other names do not', () => {
+    assert.equal(size('Market'), 0.9);
+    const german = size('Einstellungsseite');
+    assert.ok(german < 0.9 && german >= 0.675, String(german));
+    assert.equal(size('設定を変更する長い名前のページ'), 0.9, 'CJK wraps between letters');
+    assert.equal(
+      size('Einstellungsübersichtsseitenleiste'),
+      0.68,
+      'no smaller than three quarters'
+    );
+  });
+});

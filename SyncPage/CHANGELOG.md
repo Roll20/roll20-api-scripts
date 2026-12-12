@@ -29,6 +29,7 @@ SyncPage gets the house look shared by MidNiteShadow7's Mods: an optional ready 
 - In Hebrew, chat cards, one-line messages, warnings and errors now read from right to left, as the handouts did. Before, sentences mixing Hebrew with numbers or English came out in the wrong order. Commands shown in the text, in chat and in the Help handout, stay left to right, and the Help handout's table headings sit over their columns.
 - Dice rolls, macros and other chat syntax in the names of objects, pages, groups and players show as plain text in SyncPage's cards and buttons. Before, Roll20 acted on them: a text reading `[[1d6]]` was rolled each time a card showed it.
 - The **Add this page to a group** button finds a group whose name has a comma, a quotation mark or a vertical bar in it.
+- A button label whose longest word did not fit its button broke in the middle of the word, such as German "Einstellungen". Such a label is now drawn a little smaller so the word stays whole.
 - `!syncpage set language` refuses names built into JavaScript, such as `constructor`, as it does any other unknown language.
 
 ## [1.0.0] - 2026-11-18
