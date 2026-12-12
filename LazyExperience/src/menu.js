@@ -28,7 +28,7 @@ import { getRoster, isNonEarner, rosterSource, shareOf } from './roster.js';
 import { previewPayout } from './session.js';
 import { getProfile } from './sheets.js';
 import { getCharacterRecord, getConfig, getSession, getState } from './state.js';
-import { TRACK_SHEET, getProfileById, parseTrackPlan, systemIds } from './systems.js';
+import { TRACK_SHEET, getProfileById, parseTrackPlan, profileLabel, systemIds } from './systems.js';
 import { canUseBeacon, escapeForChat, formatNumber, getSandboxVersion } from './utils.js';
 
 /**
@@ -331,7 +331,11 @@ function optionButton(key, options, tr, cmd) {
  */
 function systemButton(tr, cmd) {
   const value = getConfig().system;
-  const labelOf = (id) => (id === 'auto' ? tr('options.system.auto') : getProfileById(id)?.label);
+  const labelOf = (id) => {
+    if (id === 'auto') return tr('options.system.auto');
+    const profile = getProfileById(id);
+    return profile && profileLabel(profile, tr);
+  };
   // Commas and pipes would split a Roll20 query option.
   const query = systemIds()
     .map((id) => `${labelOf(id).replace(/[,|]/g, ' /')},${id}`)
@@ -473,7 +477,8 @@ export function showStatus(playerId, aliases) {
   ];
   for (const [id, count] of profiles) {
     const p = getProfileById(id);
-    lines.push(buildRow(p?.label || id, escapeForChat(tr('status.characters', { count }))));
+    const name = p ? profileLabel(p, tr) : id;
+    lines.push(buildRow(name, escapeForChat(tr('status.characters', { count }))));
   }
   lines.push(
     buildNote(

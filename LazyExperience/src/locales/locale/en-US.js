@@ -95,6 +95,16 @@ export default {
     system: { auto: 'Detect from the sheet' },
     pf1Track: { fast: 'Fast', medium: 'Medium', slow: 'Slow', sheet: 'Sheet box as typed' },
   },
+  // Names of the game system profiles that are not just a sheet's name.
+  systemNames: {
+    swade: 'Savage Worlds (advances)',
+    shadowrun5: 'Shadowrun 5E (karma)',
+    shadowrun6: 'Shadowrun 6E (karma)',
+    levelonly: '13th Age, Cosmere and other level-only sheets',
+    cthulhu: 'Call of Cthulhu 7E (no XP)',
+    generic: 'Other sheet (common names)',
+    custom: 'Custom fields',
+  },
   settings: {
     language: { label: 'Language', desc: 'Language for chat cards and handouts.' },
     payout: {
@@ -338,6 +348,7 @@ export default {
     handouts: 'More in the {help} and {deck} handouts.',
   },
   deck: {
+    title: 'Command Deck',
     session: 'Session',
     sessionDesc: 'Add XP to the session, check the party and end the session.',
     selected: 'Selected tokens',

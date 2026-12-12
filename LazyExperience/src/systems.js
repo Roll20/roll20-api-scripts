@@ -527,6 +527,20 @@ export function getProfileById(id) {
 }
 
 /**
+ * The name of a profile in the chosen language: a sheet's own name stays as it
+ * is, and the other profiles have a translated name.
+ *
+ * @param {object} profile Profile.
+ * @param {Function} tr Translates a key.
+ * @returns {string} Name.
+ */
+export function profileLabel(profile, tr) {
+  const key = `systemNames.${profile.id}`;
+  const name = tr(key);
+  return name === key ? profile.label : name;
+}
+
+/**
  * Lists the IDs a GM can choose for the system setting.
  *
  * @returns {string[]} IDs, auto first.

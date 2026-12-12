@@ -14,7 +14,6 @@ import {
   COLOR_MUTED,
   COLOR_TEXT,
   COMMAND,
-  DECK_TITLE,
   DEFAULT_CONFIG,
   HANDOUT_DECK_NAME,
   HANDOUT_HELP_NAME,
@@ -39,7 +38,7 @@ import {
   tRaw,
 } from './i18n.js';
 import { getConfig, getState } from './state.js';
-import { PROFILES } from './systems.js';
+import { PROFILES, profileLabel } from './systems.js';
 import { escapeForChat, escapeHtml, formatNumber } from './utils.js';
 
 // How a handout button (a language code) sits in text.
@@ -279,7 +278,7 @@ function systemRow(profile, lang) {
     ? `${escapeHtml(profile.roll20Name)}<br>${wrapCode(sheets)}`
     : escapeHtml(sheets || '—');
   return [
-    escapeHtml(profile.label),
+    escapeHtml(profileLabel(profile, (key) => t(key, lang))),
     wrapCode(profile.id),
     sheetCell,
     escapeHtml(t(`handout.systems.verified.${profile.verified}`, lang)),
@@ -318,7 +317,7 @@ export function buildDeckHtml(locale) {
   const confirmEnd = `?{${tr('prompts.confirmEnd')}|${tr('options.yesNo.yes')},yes|${tr('options.yesNo.no')},no}`;
 
   const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    ${handoutHeader(SCRIPT_NAME, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
+    ${handoutHeader(SCRIPT_NAME, `${tr('deck.title')} • v${SCRIPT_VERSION}`)}
     ${group('deck.session', 'deck.sessionDesc', [btn('menu', ''), btn('addXp', 'add ' + xp + ' ' + reason), btn('undo', 'undo', true), btn('show', 'show', true), btn('endSession', 'end ' + confirmEnd)])}
     ${group('deck.selected', 'deck.selectedDesc', [btn('killSelected', 'kill'), btn('bonusSelected', 'bonus ' + xp + ' ' + reason), btn('giveSelected', 'give ' + xp + ' ' + reason, true), btn('absent', 'absent', true), btn('present', 'present', true)])}
     ${group('deck.party', 'deck.partyDesc', [btn('roster', 'roster'), btn('partyAdd', 'party add', true), btn('partyRemove', 'party remove', true), btn('noXp', 'noxp', true), btn('earnXp', 'earn', true)])}
