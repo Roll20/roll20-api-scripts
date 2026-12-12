@@ -28,7 +28,7 @@ const TRANSLATION = {
     toggled: 'Be- vagy kikapcsolva: {count}.',
     paused: 'Szüneteltetve: {count}.',
     resumed: 'Folytatva: {count}.',
-    fired: 'Megjelenített effektek: {count}.',
+    fired: 'Lejátszott effektek: {count}.',
     created: 'Új effektek: {count}. Mindegyik kártyáján válaszd ki, mit jelenítsen meg.',
     deleted: 'Eltávolított effektek: {count}. A tokenjeik a térképen maradtak.',
     renamed: 'Átnevezve: {count}.',
@@ -102,18 +102,18 @@ const TRANSLATION = {
     noTriggers:
       'Nincsenek eseményindítók: az effekt mindig fut, amikor játékosok vannak az oldalán.',
     triggerHint:
-      'Köralapú eseményindítóhoz vagy egy másik token területéhez előbb jelöld ki azt a tokent a térképen.',
+      'A Token köre eseményindítóhoz vagy egy másik token területéhez előbb jelöld ki azt a tokent a térképen.',
     yes: 'Igen',
     no: 'Nem',
   },
   buttons: {
     edit: 'Szerkesztés',
-    show: 'Mutasd',
+    show: 'Megtekintés',
     turnOn: 'Bekapcsolás',
     turnOff: 'Kikapcsolás',
     pause: 'Szünet',
     resume: 'Folytatás',
-    fire: 'Megjelenítés',
+    fire: 'Lejátszás',
     pauseAll: 'Összes szüneteltetése',
     resumeAll: 'Összes folytatása',
     create: 'Új effekt',
@@ -143,12 +143,30 @@ const TRANSLATION = {
     help: 'Súgó',
     rebuild: 'Handoutok újraépítése',
     onRound: 'Minden fordulóban',
-    onTurn: 'Egy körben',
+    onTurn: 'Token köre',
     onEnter: 'Token belép',
     onLeave: 'Token kilép',
     menu: 'Menü',
     change: 'Módosítás',
     hideReady: 'Elrejtés betöltéskor',
+  },
+  args: {
+    name: 'név',
+    id: 'id',
+    count: 'darab',
+    effect: 'effekt',
+    shortest: 'legrövidebb',
+    longest: 'leghosszabb',
+    across: 'jobbra',
+    down: 'lefelé',
+    radius: 'sugár',
+    n: 'n',
+    text: 'szöveg',
+    event: 'esemény',
+    action: 'művelet',
+    options: 'beállítások',
+    setting: 'beállítás',
+    value: 'érték',
   },
   prompts: {
     type: 'Effekt típusa',
@@ -212,7 +230,7 @@ const TRANSLATION = {
     presets: 'Felsorolja a sablonokat csomagok szerint.',
     switches:
       'Be- vagy kikapcsolja, illetve szünetelteti és folytatja a kijelölt effekteket. Ha semmi sincs kijelölve, az on és a resume mindent újraindít, az off és a pause pedig mindent megállít (ahogy a !pageFX on és off az 1. verzióban).',
-    fire: 'Azonnal megjeleníti a kijelölt effekteket egyszer vagy néhányszor, hogy kipróbálhasd őket.',
+    fire: 'Azonnal lejátssza a kijelölt effekteket egyszer vagy néhányszor, hogy kipróbálhasd őket.',
     fx: 'Beállítja, mit jelenít meg egy réteg: beépített effektet (például burn-fire), egy mentett egyéni FX nevét, vagy JSON formátumú egyéni FX-definíciót.',
     interval:
       'Beállítja egy réteg két megjelenítése közötti időt ezredmásodpercben. Minden várakozás a két érték között véletlenszerűen alakul.',
@@ -236,12 +254,13 @@ const TRANSLATION = {
     set: 'Módosít egy beállítást: language, gmPagePreview, intensity, maxSpawnsPerSecond vagy showReadyMessage.',
     rescan:
       'Átveszi a PageFX vagy NullFX nevű új tokeneket, és elfelejti azokat az effekteket, amelyek tokenjeit törölték.',
-    journal: 'Újraépíti a súgó és a Command Deck handoutot.',
+    journal: 'Újraépíti a Súgó és a Parancspult handoutot.',
     help: 'Megmutatja ezt a listát.',
     handout:
       'A teljes útmutató a „{help}” handoutban van; az egykattintásos gombok a „{deck}” handoutban.',
   },
   deck: {
+    title: 'Parancspult',
     menuTitle: 'Menü',
     menuDesc: 'A főmenü az oldaladon lévő effekteket mutatja. Az Állapot mindet felsorolja.',
     newTitle: 'Új',
@@ -270,7 +289,7 @@ const TRANSLATION = {
       heading: 'Gyors kezdés',
       steps: [
         'Tegyél egy tokent oda, ahol az effektnek lennie kell (a KM rétegen rejtve marad a játékosok elől), és jelöld ki.',
-        'Írd be: !pagefx presets, vagy nyisd meg a Command Deck handoutot és kattints a Sablonok gombra, majd kattints egy sablonra, például: Felhőszakadás.',
+        'Írd be: !pagefx presets, vagy nyisd meg a Parancspult handoutot, és kattints a Sablonok gombra, majd kattints egy sablonra, például: Felhőszakadás.',
         'Méretezd át a token „Aura 1” auráját, hogy beállítsd a területet, amelyet az effekt kitölt. Az aura rejtve marad a játékosok elől.',
         'Vidd át a játékosokat az oldalra. Az effekt elindul, és újra leáll, amikor távoznak.',
         'Írd be: !pagefx, hogy megnyisd a menüt, és kattints egy effektnél a Szerkesztés gombra a módosításhoz.',
@@ -312,18 +331,18 @@ const TRANSLATION = {
       colPack: 'Csomag',
       colPresets: 'Sablonok (név és azonosító)',
       recipes:
-        'További kész effektek, helyszín szerint (fantasy, sci-fi, horror és modern), a receptek mappában vannak:',
+        'További kész effektek, zsáner szerint (fantasy, sci-fi, horror és modern), a receptek mappában vannak:',
       recipesLink: 'PageFX receptek a GitHubon',
     },
     triggers: {
       heading: 'Eseményindítók',
       intro:
-        'Az eseményindító elindít, leállít, átkapcsol vagy megjelenít egy effektet, amikor valami történik. Az effekt kártyájáról vagy a !pagefx trigger add paranccsal adhatod hozzá őket.',
+        'Az eseményindító elindít, leállít, átkapcsol vagy lejátszik egy effektet, amikor valami történik. Az effekt kártyájáról vagy a !pagefx trigger add paranccsal adhatod hozzá őket.',
       points: [
         'Minden fordulóban: a Roll20 nem tárol fordulószámot, ezért egy forduló akkor kezdődik, amikor a kezdeményezési sorrend az utolsó bejegyzésről visszaugrik az elejére. Ha van „Round” nevű egyéni bejegyzés a sorrendben, akkor az számít. Válassz, hogy hány fordulónként, vagy egy adott fordulóban. A harc első fordulója nem számít változásnak.',
-        'Egy körben: amikor egy kiválasztott token a kezdeményezési sorrend élére kerül. A gombra kattintás előtt jelöld ki a tokent a térképen.',
+        'Token köre: amikor egy kiválasztott token a kezdeményezési sorrend élére kerül. A gombra kattintás előtt jelöld ki a tokent a térképen.',
         'Token belép vagy kilép: amikor egy token belép az effekt területére vagy kilép onnan, illetve egy általad kijelölt másik token „Aura 1” aurájába. Alapértelmezés szerint csak a játékosok által irányított tokenek számítanak; választhatsz bármely tokent, vagy megadhatsz neveket.',
-        'A Sorozat megjelenítése egyszerre többször jeleníti meg az effektet. A Csak az első alkalommal beállítás miatt az eseményindító csak egyszer lép működésbe.',
+        'A Sorozat lejátszása egyszerre többször jeleníti meg az effektet. A Csak az első alkalommal beállítás miatt az eseményindító csak egyszer lép működésbe.',
         'A Roll20 semmit sem jelez a Modoknak, amikor egy másik Mod mozgat egy tokent. A tokeneket mozgató Modok utána meghívhatják a PageFX.checkToken(token) függvényt.',
       ],
     },
@@ -331,7 +350,7 @@ const TRANSLATION = {
       heading: 'Effektmentes területek',
       points: [
         'Az effektmentes terület egy token, ahol soha nem jelenik meg effekt, például egy ház belseje viharban. A területe maga a token és az „Aura 1”.',
-        'Jelöld ki a tokent, és kattints az Effektmentes terület gombra a menüben vagy a Command Deck handoutban. A NullFX nevű tokenek, mint az 1. verzióban, szintén effektmentes területek.',
+        'Jelöld ki a tokent, és kattints az Effektmentes terület gombra a menüben vagy a Parancspult handoutban. A NullFX nevű tokenek, mint az 1. verzióban, szintén effektmentes területek.',
       ],
     },
     commands: {
@@ -372,7 +391,7 @@ const TRANSLATION = {
         setIntensity: 'Egy effekt intenzitásának módosítása.',
         setTarget:
           'Sugárszerű réteg célzása: "nearest", "trigger", {token: id}, {area: id}, vagy null az irányához. A create() is fogad target opciót.',
-        fire: 'Egy effekt azonnali megjelenítése.',
+        fire: 'Egy effekt azonnali lejátszása.',
         create:
           'Effektté alakít egy tokent a name, fx, interval, direction és intensity beállításokkal; vagy leveszi róla az effektet.',
         getEffect:
@@ -442,15 +461,15 @@ const TRANSLATION = {
       start: 'indítás',
       stop: 'leállítás',
       toggle: 'be- vagy kikapcsolás',
-      fire: 'egyszeri megjelenítés',
-      burst: 'sorozat: {count} megjelenítés',
+      fire: 'egyszeri lejátszás',
+      burst: 'sorozat lejátszása ({count}×)',
     },
     choice: {
       start: 'Indítás',
       stop: 'Leállítás',
       toggle: 'Be- vagy kikapcsolás',
-      fire: 'Egyszeri megjelenítés',
-      burst: 'Sorozat megjelenítése',
+      fire: 'Egyszeri lejátszás',
+      burst: 'Sorozat lejátszása',
     },
   },
   packs: {

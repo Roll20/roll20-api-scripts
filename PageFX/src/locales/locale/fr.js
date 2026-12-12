@@ -13,7 +13,7 @@ const TRANSLATION = {
   },
   ready: {
     body: 'PageFX {version} est prêt.',
-    hint: 'Pour voir un message « prêt » à chaque démarrage du bac à sable, activez « {setting} » dans les Réglages.',
+    hint: 'Pour voir un message « prêt » à chaque démarrage du bac à sable, activez « {setting} » dans les Réglages.',
   },
   messages: {
     readyHint: 'Tapez !pagefx pour ouvrir le menu.',
@@ -28,7 +28,7 @@ const TRANSLATION = {
     toggled: 'Activés ou désactivés : {count}.',
     paused: 'En pause : {count}.',
     resumed: 'Relancés : {count}.',
-    fired: '{count} effet(s) déclenché(s).',
+    fired: '{count} effet(s) joué(s).',
     created:
       'Nouveaux effets : {count}. Choisissez sur la fiche de chacun ce qu’il fait apparaître.',
     deleted: 'Effets retirés : {count}. Leurs jetons restent sur la carte.',
@@ -39,7 +39,7 @@ const TRANSLATION = {
     targetSet: 'Visée modifiée : {count}.',
     iconSet: 'Image de réticule donnée à {count} jeton(s).',
     anchorCreated:
-      'Nouvel effet sur un jeton réticule au milieu de votre page, sur la couche du MJ. Déplacez-le là où l’effet doit se trouver.',
+      'Nouvel effet sur un jeton réticule au milieu de votre page, sur le calque MJ. Déplacez-le là où l’effet doit se trouver.',
     areaSet: 'Zone modifiée : {count}.',
     intensitySet: 'Intensité modifiée : {count}.',
     layerAdded: 'Couche ajoutée : {count}.',
@@ -67,7 +67,7 @@ const TRANSLATION = {
     effectCount: '{count} effet(s)',
     actions: 'Nouveau',
     selectHint:
-      'Sélectionnez d’abord un jeton sur la carte, puis cliquez sur Nouvel effet ou Zone sans effet. Le jeton marque l’endroit de l’effet ; son « Aura 1 » en est la zone.',
+      'Sélectionnez d’abord un jeton sur la carte, puis cliquez sur Nouvel effet ou Zone sans effet. Le jeton marque l’endroit de l’effet ; son Aura 1 en est la zone.',
     state: 'État',
     area: 'Zone',
     areaValue: '{radius} {units} autour du jeton, {shape}',
@@ -86,19 +86,19 @@ const TRANSLATION = {
       token: 'vise {name}',
       area: 'vise la zone de {name}',
       nearest: 'vise le jeton de joueur le plus proche',
-      trigger: 'vise le jeton qui a déclenché un déclencheur',
+      trigger: 'vise le jeton qui a activé un déclencheur',
     },
     targetOr: '{target}, ou {direction} quand il n’est pas sur la page',
     aimToken: 'Le jeton lui-même',
     aimArea: 'N’importe où dans son Aura 1',
     aimNearest: 'Le jeton de joueur le plus proche',
-    aimTrigger: 'Le jeton qui a déclenché un déclencheur',
+    aimTrigger: 'Le jeton qui a activé un déclencheur',
     aimNone: 'Rien (utiliser la direction)',
     v1Note:
-      'Cet effet suit encore les « GM Notes » et les barres de son jeton, comme dans PageFX 1.x. Le modifier ici met fin à ce comportement.',
+      'Cet effet suit encore les notes MJ (« GM Notes ») et les barres de son jeton, comme dans PageFX 1.x. Le modifier ici met fin à ce comportement.',
     preset: 'Préréglage',
     presetsHint:
-      'Sélectionnez un ou plusieurs jetons sur la carte, puis cliquez sur un préréglage. Les jetons qui ne sont pas encore des effets le deviennent, et leur « Aura 1 » est la zone que le préréglage remplit.',
+      'Sélectionnez un ou plusieurs jetons sur la carte, puis cliquez sur un préréglage. Les jetons qui ne sont pas encore des effets le deviennent, et leur Aura 1 est la zone que le préréglage remplit.',
     triggers: 'Déclencheurs',
     noTriggers: 'Aucun déclencheur : l’effet tourne tant que des joueurs sont sur sa page.',
     triggerHint:
@@ -113,8 +113,8 @@ const TRANSLATION = {
     turnOff: 'Désactiver',
     pause: 'Pause',
     resume: 'Relancer',
-    fire: 'Déclencher',
-    pauseAll: 'Tout mettre en pause',
+    fire: 'Jouer',
+    pauseAll: 'Tout en pause',
     resumeAll: 'Tout relancer',
     create: 'Nouvel effet',
     createNull: 'Zone sans effet',
@@ -143,12 +143,30 @@ const TRANSLATION = {
     help: 'Aide',
     rebuild: 'Reconstruire les documents',
     onRound: 'À chaque round',
-    onTurn: 'À un tour',
+    onTurn: 'Au tour d’un jeton',
     onEnter: 'Un jeton entre',
     onLeave: 'Un jeton sort',
     menu: 'Menu',
     change: 'Changer',
     hideReady: 'Masquer au chargement',
+  },
+  args: {
+    name: 'nom',
+    id: 'ID',
+    count: 'nombre',
+    effect: 'effet',
+    shortest: 'min',
+    longest: 'max',
+    across: 'largeur',
+    down: 'hauteur',
+    radius: 'rayon',
+    n: 'n',
+    text: 'texte',
+    event: 'événement',
+    action: 'action',
+    options: 'options',
+    setting: 'réglage',
+    value: 'valeur',
   },
   prompts: {
     type: 'Type d’effet',
@@ -207,25 +225,25 @@ const TRANSLATION = {
   help: {
     menu: 'Ouvre le menu : les effets de votre page, et des boutons pour tout le reste.',
     create:
-      'Transforme les jetons sélectionnés en effets. Leur « Aura 1 » est la zone ; une aura est ajoutée s’ils n’en ont pas.',
+      'Transforme les jetons sélectionnés en effets. Leur Aura 1 est la zone ; une aura est ajoutée s’ils n’en ont pas.',
     edit: 'Affiche la fiche de chaque effet sélectionné, avec des boutons pour le modifier.',
     preset:
       'Applique un préréglage aux jetons sélectionnés, en les transformant d’abord en effets si besoin.',
     presets: 'Liste les préréglages, par pack.',
     switches:
       'Active ou désactive les effets sélectionnés, ou les met en pause et les relance. Sans sélection, on et resume relancent tout, et off et pause arrêtent tout (comme le faisaient !pageFX on et off dans la version 1).',
-    fire: 'Fait apparaître les effets sélectionnés maintenant, une ou plusieurs fois, pour les essayer.',
+    fire: 'Joue les effets sélectionnés maintenant, une ou plusieurs fois, pour les essayer.',
     fx: 'Définit ce qu’une couche fait apparaître : un effet intégré comme burn-fire, le nom d’un FX personnalisé enregistré, ou une définition de FX personnalisé en JSON.',
     interval:
-      'Définit le délai entre les apparitions d’une couche, en millisecondes. Chaque attente est tirée entre les deux valeurs.',
+      'Définit le délai entre les apparitions d’une couche, en millisecondes. Chaque attente est tirée au hasard entre les deux valeurs.',
     direction:
       'Pour les effets en rayon, définit où se termine chaque apparition : au hasard, ou à un nombre de cases en largeur et en hauteur depuis son départ.',
     target:
-      'Vise avec une couche en rayon un jeton, n’importe où dans l’Aura 1 d’un jeton, le jeton de joueur le plus proche ou le jeton qui a déclenché un déclencheur ; none revient à la direction.',
+      'Fait viser une couche en rayon : un jeton, n’importe où dans l’Aura 1 d’un jeton, le jeton de joueur le plus proche ou le jeton qui a activé un déclencheur ; none revient à la direction.',
     icon: 'Donne aux jetons d’effet sélectionnés l’image de réticule de PageFX. Sans sélection, create place un nouveau jeton réticule au milieu de votre page.',
-    area: 'Définit la zone : le rayon de l’« Aura 1 » du jeton en unités de la page, et sa forme.',
+    area: 'Définit la zone : le rayon de l’Aura 1 du jeton en unités de la page, et sa forme.',
     intensity:
-      'Multiplie la fréquence d’apparition des effets sélectionnés (0.1 à 5). Avec global, la change pour tous les effets.',
+      'Multiplie la fréquence d’apparition des effets sélectionnés (0,1 à 5). Avec global, la change pour tous les effets.',
     name: 'Renomme les effets sélectionnés.',
     layer:
       'Ajoute une couche, pour qu’un effet fasse apparaître plusieurs choses, ou en retire une.',
@@ -239,17 +257,18 @@ const TRANSLATION = {
     set: 'Modifie un réglage : language, gmPagePreview, intensity, maxSpawnsPerSecond ou showReadyMessage.',
     rescan:
       'Reprend les nouveaux jetons nommés PageFX ou NullFX, et oublie les effets dont les jetons ont été supprimés.',
-    journal: 'Reconstruit les documents d’aide et Command Deck.',
+    journal: 'Reconstruit les documents d’aide et du panneau de commandes.',
     help: 'Affiche cette liste.',
     handout:
       'Les instructions complètes sont dans le document « {help} » ; les boutons en un clic sont dans « {deck} ».',
   },
   deck: {
+    title: 'Panneau de commandes',
     menuTitle: 'Menu',
     menuDesc: 'Le menu principal liste les effets de votre page. État les liste tous.',
     newTitle: 'Nouveau',
     newDesc:
-      'Sélectionnez d’abord un ou plusieurs jetons sur la carte. Leur « Aura 1 » devient la zone que l’effet remplit.',
+      'Sélectionnez d’abord un ou plusieurs jetons sur la carte. Leur Aura 1 devient la zone que l’effet remplit.',
     selectedTitle: 'Effets sélectionnés',
     selectedDesc: 'Sélectionnez des jetons d’effet sur la carte, puis cliquez sur un bouton.',
     allTitle: 'Tout',
@@ -264,16 +283,16 @@ const TRANSLATION = {
     footer: 'Utilisez le document « {deck} » pour les commandes en un clic.',
     overview: {
       heading: 'Présentation',
-      body: 'PageFX remplit une zone de la carte d’effets continus : pluie, neige, braises, vapeur, lucioles et plus encore. Un jeton marque l’emplacement de chaque effet, et son « Aura 1 » en est la zone. Les effets tournent sur toutes les pages où se trouvent des joueurs, y compris celles où un groupe séparé a été envoyé, et s’arrêtent quand les joueurs partent. Tout se règle depuis des menus dans le chat, et des déclencheurs peuvent lancer ou arrêter des effets au fil des rounds de combat ou des déplacements de jetons.',
+      body: 'PageFX remplit une zone de la carte d’effets continus : pluie, neige, braises, vapeur, lucioles et plus encore. Un jeton marque l’emplacement de chaque effet, et son Aura 1 en est la zone. Les effets tournent sur toutes les pages où se trouvent des joueurs, y compris celles où une partie d’un groupe séparé a été envoyée, et s’arrêtent quand les joueurs les quittent. Tout se règle depuis des menus dans le chat, et des déclencheurs peuvent lancer ou arrêter des effets au fil des rounds de combat ou des déplacements de jetons.',
       demo: 'Voir une courte démo (de la version 1)',
-      video: 'Voir la vidéo d’explication',
+      video: 'Voir la vidéo tutoriel',
     },
     quickStart: {
       heading: 'Démarrage rapide',
       steps: [
-        'Placez un jeton là où l’effet doit se trouver (le calque MJ le cache aux joueurs) et sélectionnez-le.',
-        'Tapez !pagefx presets, ou ouvrez le Command Deck et cliquez sur Préréglages, puis cliquez sur un préréglage comme Forte pluie.',
-        'Redimensionnez l’« Aura 1 » du jeton pour définir la zone que l’effet remplit. L’aura est cachée aux joueurs.',
+        'Placez un jeton là où l’effet doit se trouver (sur le calque MJ, il reste caché aux joueurs) et sélectionnez-le.',
+        'Tapez !pagefx presets, ou ouvrez le panneau de commandes et cliquez sur Préréglages, puis cliquez sur un préréglage comme Forte pluie.',
+        'Redimensionnez l’Aura 1 du jeton pour définir la zone que l’effet remplit. L’aura est cachée aux joueurs.',
         'Déplacez les joueurs sur la page. L’effet démarre, et s’arrête quand ils repartent.',
         'Tapez !pagefx pour ouvrir le menu, et cliquez sur Modifier sur un effet pour le changer.',
       ],
@@ -281,21 +300,21 @@ const TRANSLATION = {
     effects: {
       heading: 'Effets',
       points: [
-        'Un effet, c’est un jeton plus des réglages que PageFX conserve. Déplacez le jeton pour déplacer l’effet, et modifiez son « Aura 1 » pour changer la zone. Supprimer le jeton supprime l’effet.',
-        'Chaque effet a une ou plusieurs couches. Chaque couche fait apparaître une chose, encore et encore, avec une attente aléatoire entre son délai le plus court et son délai le plus long.',
+        'Un effet, c’est un jeton plus des réglages que PageFX conserve. Déplacez le jeton pour déplacer l’effet, et modifiez son Aura 1 pour changer la zone. Supprimer le jeton supprime l’effet.',
+        'Chaque effet a une ou plusieurs couches. Chaque couche fait apparaître la même chose, encore et encore, avec une attente aléatoire entre son délai le plus court et son délai le plus long.',
         'Une couche peut faire apparaître un effet intégré de Roll20 (type et couleur, comme burn-fire), un FX personnalisé enregistré dans la partie, ou une définition de FX personnalisé collée en JSON. Les valeurs manquantes d’une définition sont complétées, donc une définition courte s’affiche quand même.',
         'Les effets en rayon (beam, breath, splatter, et les FX personnalisés avec un angle de -1) sont tracés entre deux points. Leur direction est aléatoire, ou fixée à un nombre de cases en largeur et en hauteur.',
         'L’intensité multiplie la fréquence d’apparition d’un effet. Le réglage intensity multiplie tous les effets.',
-        'Désactiver arrête un effet jusqu’à ce qu’il soit réactivé. Pause le suspend jusqu’à ce qu’il soit relancé. Tout mettre en pause suspend tous les effets sans les modifier.',
+        'Désactiver arrête un effet jusqu’à ce qu’il soit réactivé. Pause le suspend jusqu’à ce qu’il soit relancé. Tout en pause suspend tous les effets sans les modifier.',
         'Jumpgate affiche en blanc les définitions de FX personnalisé, sauf si elles sont enregistrées comme FX personnalisés ; PageFX enregistre donc les siennes comme FX personnalisés nommés « PageFX: … ». Elles sont supprimées quand plus aucun effet ne les utilise. Laissez-les en place.',
       ],
     },
     aiming: {
       heading: 'Visée et ancres',
       points: [
-        'Une couche en rayon peut être visée au lieu d’avoir une direction : sur un jeton, n’importe où dans l’Aura 1 d’un jeton, sur le jeton de joueur le plus proche, ou sur le jeton qui a déclenché l’un des déclencheurs de l’effet. Utilisez les boutons Viser un jeton et Viser de la fiche de l’effet, ou !pagefx target. Quand la cible n’est pas sur la page, la couche utilise sa direction.',
-        'Les effets de particules ne peuvent pas être visés : Roll20 met quelques secondes à envoyer aux joueurs un FX personnalisé modifié.',
-        'Cliquez sur Nouvel effet sans rien sélectionner pour placer un jeton réticule sur la couche du MJ, au milieu de votre page, prêt à être déplacé là où l’effet doit se trouver. Image de réticule donne le même aspect aux jetons d’effet que vous avez déjà.',
+        'Une couche en rayon peut viser une cible au lieu de suivre une direction : un jeton, n’importe où dans l’Aura 1 d’un jeton, le jeton de joueur le plus proche, ou le jeton qui a activé l’un des déclencheurs de l’effet. Utilisez les boutons Viser un jeton et Viser de la fiche de l’effet, ou !pagefx target. Quand la cible n’est pas sur la page, la couche utilise sa direction.',
+        'Les effets de particules ne peuvent pas viser : Roll20 met quelques secondes à envoyer aux joueurs un FX personnalisé modifié.',
+        'Cliquez sur Nouvel effet sans rien sélectionner pour placer un jeton réticule sur le calque MJ, au milieu de votre page, prêt à être déplacé là où l’effet doit se trouver. Image de réticule donne le même aspect aux jetons d’effet que vous avez déjà.',
       ],
     },
     pages: {
@@ -303,37 +322,37 @@ const TRANSLATION = {
       points: [
         'Les effets tournent sur la page du ruban des joueurs et sur toute page où un joueur a été déplacé seul.',
         'Activez Aperçu de la page du MJ pour faire aussi tourner les effets sur la page que regarde chaque MJ, et les essayer sans joueurs.',
-        'Chaque page reçoit au plus Apparitions max par seconde (30 par défaut). Si les effets en demandent plus, certaines apparitions sont sautées, et le MJ est prévenu une fois.',
+        'Chaque page a droit au plus à Apparitions max par seconde (30 par défaut). Si les effets en demandent plus, certaines apparitions sont sautées, et le MJ est prévenu une fois.',
         'Quand un autre Mod déplace le ruban ou sépare le groupe, Roll20 ne prévient personne : PageFX vérifie donc toutes les quelques secondes et se met à jour.',
       ],
     },
     presets: {
       heading: 'Préréglages',
       intro:
-        'Un préréglage donne à un effet un ensemble de couches toutes prêtes. Modifier une couche ensuite fait de l’effet le vôtre. D’autres Mods peuvent ajouter des préréglages avec PageFX.registerPreset.',
+        'Un préréglage donne à un effet un ensemble de couches toutes prêtes. Si vous modifiez ensuite une couche, l’effet devient le vôtre. D’autres Mods peuvent ajouter des préréglages avec PageFX.registerPreset.',
       colPack: 'Pack',
       colPresets: 'Préréglages (nom et ID)',
       recipes:
-        'D’autres effets tout prêts, classés par univers (fantasy, science-fiction, horreur et moderne), se trouvent dans le dossier des recettes :',
+        'D’autres effets tout prêts, classés par univers (fantasy, science-fiction, horreur et contemporain), se trouvent dans le dossier recipes :',
       recipesLink: 'Recettes de PageFX sur GitHub',
     },
     triggers: {
       heading: 'Déclencheurs',
       intro:
-        'Un déclencheur lance, arrête, bascule ou déclenche un effet quand quelque chose se produit. Ajoutez-les depuis la fiche de l’effet, ou avec !pagefx trigger add.',
+        'Un déclencheur lance, arrête, bascule ou joue un effet quand quelque chose se produit. Ajoutez-les depuis la fiche de l’effet, ou avec !pagefx trigger add.',
       points: [
         'À chaque round : Roll20 ne tient pas de numéro de round, donc un round commence quand l’ordre d’initiative passe de sa dernière entrée à la première. Une entrée personnalisée nommée « Round » dans l’ordre d’initiative est utilisée à la place s’il y en a une. Choisissez tous les X rounds, ou un round précis. Le premier round d’un combat ne compte pas comme un changement.',
-        'À un tour : quand un jeton choisi arrive en tête de l’ordre d’initiative. Sélectionnez le jeton sur la carte avant de cliquer sur le bouton.',
-        'Un jeton entre ou sort : quand un jeton entre dans la zone de l’effet ou en sort, ou dans l’« Aura 1 » d’un autre jeton que vous sélectionnez. Par défaut, seuls les jetons contrôlés par un joueur comptent ; choisissez n’importe quel jeton, ou donnez des noms.',
-        'Déclencher une salve fait apparaître l’effet plusieurs fois d’un coup. Seulement la première fois fait qu’un déclencheur ne se déclenche qu’une fois.',
+        'Au tour d’un jeton : quand un jeton choisi arrive en tête de l’ordre d’initiative. Sélectionnez le jeton sur la carte avant de cliquer sur le bouton.',
+        'Un jeton entre ou sort : quand un jeton entre dans la zone de l’effet ou en sort, ou dans l’Aura 1 d’un autre jeton que vous sélectionnez. Par défaut, seuls les jetons contrôlés par un joueur comptent ; choisissez n’importe quel jeton, ou donnez des noms.',
+        'Jouer une salve fait apparaître l’effet plusieurs fois d’un coup. Avec « Seulement la première fois », un déclencheur ne s’active qu’une seule fois.',
         'Roll20 ne prévient pas les Mods quand un autre Mod déplace un jeton. Les Mods qui déplacent des jetons peuvent appeler PageFX.checkToken(token) ensuite.',
       ],
     },
     nullAreas: {
       heading: 'Zones sans effet',
       points: [
-        'Une zone sans effet est un jeton où aucun effet n’apparaît jamais, comme l’intérieur d’une maison pendant un orage. Sa zone est le jeton et son « Aura 1 ».',
-        'Sélectionnez le jeton et cliquez sur Zone sans effet dans le menu ou le Command Deck. Les jetons nommés NullFX, comme dans la version 1, sont aussi des zones sans effet.',
+        'Une zone sans effet est un jeton où aucun effet n’apparaît jamais, comme l’intérieur d’une maison pendant un orage. Sa zone est le jeton et son Aura 1.',
+        'Sélectionnez le jeton et cliquez sur Zone sans effet dans le menu ou le panneau de commandes. Les jetons nommés NullFX, comme dans la version 1, sont aussi des zones sans effet.',
       ],
     },
     commands: {
@@ -373,8 +392,8 @@ const TRANSLATION = {
         start: 'Active ou désactive un effet, ou le met en pause et le relance.',
         setIntensity: 'Change l’intensité d’un effet.',
         setTarget:
-          'Vise avec une couche en rayon : "nearest", "trigger", {token: id}, {area: id}, ou null pour sa direction. create() accepte aussi une option target.',
-        fire: 'Fait apparaître un effet maintenant.',
+          'Fait viser une couche en rayon : "nearest", "trigger", {token: id}, {area: id}, ou null pour sa direction. create() accepte aussi une option target.',
+        fire: 'Joue un effet maintenant.',
         create:
           'Transforme un jeton en effet, avec les options name, fx, interval, direction et intensity ; ou lui retire l’effet.',
         getEffect: 'Lit un effet, liste les effets (d’une page), ou indique si un effet tourne.',
@@ -387,7 +406,7 @@ const TRANSLATION = {
       heading: 'Mise à niveau depuis la version 1',
       points: [
         'Les jetons nommés PageFX et NullFX sont repris au premier démarrage et fonctionnent comme avant.',
-        'Tant que vous ne modifiez pas un effet depuis le chat, les « GM Notes » de son jeton, « Bar 1 » (délai entre les apparitions) et « Bar 2 » (direction du rayon) le pilotent toujours, et le marqueur d’interdiction le désactive toujours. Dès que vous le modifiez depuis le chat, les « GM Notes » et les barres vous appartiennent de nouveau.',
+        'Tant que vous ne modifiez pas un effet depuis le chat, les notes MJ (« GM Notes ») de son jeton, sa barre 1 (délai entre les apparitions) et sa barre 2 (direction du rayon) le pilotent toujours, et le marqueur interdiction le désactive toujours. Dès que vous le modifiez depuis le chat, les notes MJ et les barres vous appartiennent de nouveau.',
         'La version 1 n’affichait les effets que sur la page du ruban des joueurs, et faisait apparaître deux fois les FX personnalisés enregistrés. Les deux problèmes sont corrigés.',
         'Les commandes de la version 1 fonctionnent toujours :',
       ],
@@ -443,22 +462,22 @@ const TRANSLATION = {
       start: 'le lancer',
       stop: 'l’arrêter',
       toggle: 'l’activer ou le désactiver',
-      fire: 'le déclencher une fois',
-      burst: 'déclencher une salve de {count}',
+      fire: 'le jouer une fois',
+      burst: 'en jouer une salve de {count}',
     },
     choice: {
       start: 'Lancer',
       stop: 'Arrêter',
       toggle: 'Activer ou désactiver',
-      fire: 'Déclencher une fois',
-      burst: 'Déclencher une salve',
+      fire: 'Jouer une fois',
+      burst: 'Jouer une salve',
     },
   },
   packs: {
     weather: 'Météo',
     fire: 'Feu et chaleur',
     water: 'Eau',
-    magic: 'Magie et étrange',
+    magic: 'Magie et étrangeté',
     custom: 'D’autres Mods',
   },
   presets: {
@@ -512,9 +531,9 @@ const TRANSLATION = {
     badTarget:
       'Utilisez !pagefx target token <ID du jeton>, target area <ID du jeton>, target nearest, target trigger ou target none.',
     targetMissing: 'Ce jeton n’est plus dans la partie.',
-    targetOtherPage: 'Le jeton à viser doit être sur la même page que « {name} ».',
+    targetOtherPage: 'Le jeton à viser doit être sur la même page que « {name} ».',
     targetNotBeam:
-      'Seuls les effets en rayon (beam, breath, splatter, ou FX personnalisés avec angle -1) peuvent être visés. Changez d’abord ce que « {name} » fait apparaître.',
+      'Seuls les effets en rayon (beam, breath, splatter, ou FX personnalisés avec angle -1) peuvent viser. Changez d’abord ce que « {name} » fait apparaître.',
     noReticle: 'Cette copie de PageFX n’a pas d’image de réticule.',
     badArea:
       'Donnez un rayon en unités de la page, et circle ou square, par exemple : !pagefx area 15 circle',

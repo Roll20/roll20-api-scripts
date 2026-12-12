@@ -112,7 +112,7 @@ const TRANSLATION = {
     turnOff: 'Kapat',
     pause: 'Duraklat',
     resume: 'Sürdür',
-    fire: 'Ateşle',
+    fire: 'Oynat',
     pauseAll: 'Tümünü duraklat',
     resumeAll: 'Tümünü sürdür',
     create: 'Yeni efekt',
@@ -149,6 +149,24 @@ const TRANSLATION = {
     change: 'Değiştir',
     hideReady: 'Yüklemede gizle',
   },
+  args: {
+    name: 'ad',
+    id: 'kimlik',
+    count: 'adet',
+    effect: 'efekt',
+    shortest: 'en kısa',
+    longest: 'en uzun',
+    across: 'yatay',
+    down: 'aşağı',
+    radius: 'yarıçap',
+    n: 'sayı',
+    text: 'metin',
+    event: 'olay',
+    action: 'eylem',
+    options: 'seçenekler',
+    setting: 'ayar',
+    value: 'değer',
+  },
   prompts: {
     type: 'Efekt türü',
     colour: 'Renk',
@@ -177,7 +195,7 @@ const TRANSLATION = {
     language: 'Dil',
     globalIntensity: 'Tüm efektlerin yoğunluğu',
     gmPreviewHint:
-      'Açıkken efektler, orada hiç oyuncu olmasa bile her GM’in baktığı sayfada da çalışır.',
+      'Açıkken efektler, orada hiç oyuncu olmasa bile her GM’nin baktığı sayfada da çalışır.',
     maxSpawnsHint:
       'Daha fazlasını isteyen bir sayfada efektler seyreltilir. Roll20 yaklaşık 60’a kadar akıcı kalır.',
     showReadyMessage: {
@@ -236,11 +254,12 @@ const TRANSLATION = {
     set: 'Bir ayarı değiştirir: language, gmPagePreview, intensity, maxSpawnsPerSecond veya showReadyMessage.',
     rescan:
       'PageFX veya NullFX adlı yeni jetonları devralır ve jetonları silinmiş efektleri unutur.',
-    journal: 'Yardım ve Command Deck belgelerini yeniden oluşturur.',
+    journal: '“Yardım” ve “Komut Paneli” belgelerini yeniden oluşturur.',
     help: 'Bu listeyi gösterir.',
     handout: 'Tüm talimatlar “{help}” belgesinde, tek tıklamalık düğmeler “{deck}” belgesinde.',
   },
   deck: {
+    title: 'Komut Paneli',
     menuTitle: 'Menü',
     menuDesc: 'Ana menü sayfanızdaki efektleri listeler. “Durum” hepsini listeler.',
     newTitle: 'Yeni',
@@ -268,7 +287,7 @@ const TRANSLATION = {
       heading: 'Hızlı Başlangıç',
       steps: [
         'Efektin olacağı yere bir jeton koyun (GM katmanı onu oyunculardan gizler) ve seçin.',
-        '!pagefx presets yazın veya Command Deck’i açıp “Hazır ayarlar” düğmesine tıklayın, ardından “Şiddetli yağmur” gibi bir hazır ayara tıklayın.',
+        '!pagefx presets yazın veya Komut Paneli’ni açıp “Hazır ayarlar” düğmesine tıklayın, ardından “Şiddetli yağmur” gibi bir hazır ayara tıklayın.',
         'Efektin dolduracağı alanı belirlemek için jetonun Aura 1’ini yeniden boyutlandırın. Aura oyunculardan gizlidir.',
         'Oyuncuları sayfaya taşıyın. Efekt başlar ve onlar ayrılınca yeniden durur.',
         'Menüyü açmak için !pagefx yazın ve bir efekti değiştirmek için “Düzenle” düğmesine tıklayın.',
@@ -298,8 +317,8 @@ const TRANSLATION = {
       heading: 'Hangi Sayfalar Çalışır',
       points: [
         'Efektler oyuncu şeridinin bulunduğu sayfada ve bir oyuncunun tek başına taşındığı her sayfada çalışır.',
-        'Efektleri orada oyuncu olmadan denemek için, her GM’in baktığı sayfada da çalışmaları için “GM sayfa önizlemesi” ayarını açın.',
-        'Her sayfa saniyede en fazla “Sayfa başına saniyede en fazla oluşturma” ayarı kadar oluşturma alır (varsayılan 30). Efektler daha fazlasını isterse bazı oluşturmalar atlanır ve GM’e bir kez bildirilir.',
+        '“GM sayfa önizlemesi” ayarını açarsanız efektler her GM’nin baktığı sayfada da çalışır; böylece onları oyuncu olmadan deneyebilirsiniz.',
+        'Her sayfa en fazla “Sayfa başına saniyede en fazla oluşturma” ayarı kadar oluşturma alır (varsayılan 30). Efektler daha fazlasını isterse bazı oluşturmalar atlanır ve GM’ye bir kez bildirilir.',
         'Başka bir Mod şeridi taşıdığında veya grubu böldüğünde Roll20 kimseye haber vermez; bu yüzden PageFX birkaç saniyede bir bakar ve durumu yakalar.',
       ],
     },
@@ -316,12 +335,12 @@ const TRANSLATION = {
     triggers: {
       heading: 'Tetikleyiciler',
       intro:
-        'Bir tetikleyici, bir şey olduğunda efekti başlatır, durdurur, açıp kapatır veya ateşler. Tetikleyicileri efektin kartından ya da !pagefx trigger add ile ekleyin.',
+        'Bir tetikleyici, bir şey olduğunda efekti başlatır, durdurur, açıp kapatır veya oynatır. Tetikleyicileri efektin kartından ya da !pagefx trigger add ile ekleyin.',
       points: [
         'Her turda: Roll20 tur numarası tutmaz; bu yüzden sıra listesi son kayıttan yeniden en üste ilerletildiğinde yeni tur başlar. “Round” adlı özel bir sıra listesi kaydı varsa onun yerine o kullanılır. Kaç turda bir olacağını veya tek bir turu seçin. Bir savaşın ilk turu değişiklik sayılmaz.',
         'Sırası gelince: seçilen bir jeton sıra listesinin en üstüne geldiğinde. Düğmeye tıklamadan önce jetonu haritada seçin.',
         'Jeton girince veya çıkınca: bir jeton efektin alanına ya da seçtiğiniz başka bir jetonun Aura 1’ine girdiğinde veya oradan çıktığında. Varsayılan olarak yalnızca oyuncuların kontrol ettiği jetonlar sayılır; herhangi bir jetonu seçebilir veya adlar verebilirsiniz.',
-        '“Art arda ateşle” efekti aynı anda birkaç kez oluşturur. “Yalnızca ilk sefer” tetikleyicinin yalnızca bir kez çalışmasını sağlar.',
+        '“Art arda oynat” efekti aynı anda birkaç kez oluşturur. “Yalnızca ilk sefer” tetikleyicinin yalnızca bir kez çalışmasını sağlar.',
         'Başka bir Mod bir jetonu taşıdığında Roll20 Mod’lara hiçbir şey bildirmez. Jeton taşıyan Mod’lar ardından PageFX.checkToken(token) çağırabilir.',
       ],
     },
@@ -329,13 +348,13 @@ const TRANSLATION = {
       heading: 'Efektsiz Alanlar',
       points: [
         'Efektsiz alan, fırtınadaki bir evin içi gibi hiçbir efektin oluşmadığı bir jetondur. Alanı, jetonun kendisi ve Aura 1’idir.',
-        'Jetonu seçin ve menüde veya Command Deck’te “Efektsiz alan” düğmesine tıklayın. Sürüm 1’deki gibi NullFX adlı jetonlar da efektsiz alandır.',
+        'Jetonu seçin ve menüde veya Komut Paneli’nde “Efektsiz alan” düğmesine tıklayın. Sürüm 1’deki gibi NullFX adlı jetonlar da efektsiz alandır.',
       ],
     },
     commands: {
       heading: 'Komutlar',
       intro:
-        'Bu komutları yalnızca GM’ler kullanabilir. Seçili jetonlara veya --ids ile verilen jetonlara etki ederler. Katman komutları, --layer aksini belirtmedikçe katman 1’e etki eder. Diğer Mod’lar da bu komutları gönderebilir; yanıtlar GM’e gider.',
+        'Bu komutları yalnızca GM’ler kullanabilir. Seçili jetonlara veya --ids ile verilen jetonlara etki ederler. Katman komutları, --layer aksini belirtmedikçe katman 1’e etki eder. Diğer Mod’lar da bu komutları gönderebilir; yanıtlar GM’ye gider.',
       colCommand: 'Komut',
       colDesc: 'Ne yapar',
     },
@@ -348,7 +367,7 @@ const TRANSLATION = {
       rows: {
         language: 'PageFX menülerinin, mesajlarının ve belgelerinin dili.',
         gmPagePreview:
-          'Efektleri her GM’in baktığı sayfada da çalıştırır (varsayılan olarak kapalı).',
+          'Efektleri her GM’nin baktığı sayfada da çalıştırır (varsayılan olarak kapalı).',
         intensity: 'Her efektin oluşturma sıklığını çarpar (varsayılan 1).',
         maxSpawnsPerSecond:
           'Bir sayfada saniyedeki en fazla oluşturma, 1 ile 60 arası (varsayılan 30).',
@@ -440,15 +459,15 @@ const TRANSLATION = {
       start: 'başlat',
       stop: 'durdur',
       toggle: 'aç veya kapat',
-      fire: 'bir kez ateşle',
-      burst: 'art arda {count} kez ateşle',
+      fire: 'bir kez oynat',
+      burst: 'art arda {count} kez oynat',
     },
     choice: {
       start: 'Başlat',
       stop: 'Durdur',
       toggle: 'Aç veya kapat',
-      fire: 'Bir kez ateşle',
-      burst: 'Art arda ateşle',
+      fire: 'Bir kez oynat',
+      burst: 'Art arda oynat',
     },
   },
   packs: {

@@ -33,7 +33,7 @@ const TRANSLATION = {
     deleted: 'Borttagna effekter: {count}. Deras tokens finns kvar på kartan.',
     renamed: 'Omdöpta: {count}.',
     fxSet: 'Ändrad effekt: {count}.',
-    intervalSet: 'Ändrad timing: {count}.',
+    intervalSet: 'Ändrat intervall: {count}.',
     directionSet: 'Ändrad riktning: {count}.',
     targetSet: 'Mål ändrat: {count}.',
     iconSet: 'Siktesbild given till {count} token(s).',
@@ -85,13 +85,13 @@ const TRANSLATION = {
       token: 'riktad mot {name}',
       area: 'riktad mot området för {name}',
       nearest: 'riktad mot närmaste spelartoken',
-      trigger: 'riktad mot token som utlöste en utlösare',
+      trigger: 'riktad mot tokenen som satte igång en utlösare',
     },
     targetOr: '{target}, eller {direction} när den inte finns på sidan',
     aimToken: 'Själva tokenen',
     aimArea: 'Var som helst i dess Aura 1',
     aimNearest: 'Närmaste spelartoken',
-    aimTrigger: 'Token som utlöste en utlösare',
+    aimTrigger: 'Tokenen som satte igång en utlösare',
     aimNone: 'Ingenting (använd riktningen)',
     v1Note:
       'Den här effekten följer fortfarande tokenens SL-anteckningar ("GM Notes") och staplar, som i PageFX 1.x. Ändrar du den här upphör det.',
@@ -112,7 +112,7 @@ const TRANSLATION = {
     turnOff: 'Slå av',
     pause: 'Pausa',
     resume: 'Återuppta',
-    fire: 'Avfyra',
+    fire: 'Spawna nu',
     pauseAll: 'Pausa alla',
     resumeAll: 'Återuppta alla',
     create: 'Ny effekt',
@@ -127,7 +127,7 @@ const TRANSLATION = {
     builtin: 'Inbyggd FX',
     saved: 'Sparad FX',
     json: 'Egen JSON',
-    timing: 'Timing',
+    timing: 'Intervall',
     random: 'Slumpad riktning',
     offset: 'Ange riktning',
     aimToken: 'Sikta på token',
@@ -148,6 +148,24 @@ const TRANSLATION = {
     menu: 'Meny',
     change: 'Ändra',
     hideReady: 'Dölj vid laddning',
+  },
+  args: {
+    name: 'namn',
+    id: 'id',
+    count: 'antal',
+    effect: 'effekt',
+    shortest: 'kortast',
+    longest: 'längst',
+    across: 'sidled',
+    down: 'nedåt',
+    radius: 'radie',
+    n: 'tal',
+    text: 'text',
+    event: 'händelse',
+    action: 'åtgärd',
+    options: 'alternativ',
+    setting: 'inställning',
+    value: 'värde',
   },
   prompts: {
     type: 'Effekttyp',
@@ -219,11 +237,11 @@ const TRANSLATION = {
     direction:
       'För strålliknande effekter, ange var varje spawn slutar: random, eller rutor i sidled och nedåt från där den börjar.',
     target:
-      'Rikta ett strålliknande lager mot en token, var som helst i en tokens Aura 1, närmaste spelartoken eller token som utlöste en utlösare; none går tillbaka till riktningen.',
+      'Rikta ett strålliknande lager mot en token, var som helst i en tokens Aura 1, närmaste spelartoken eller tokenen som satte igång en utlösare; none går tillbaka till riktningen.',
     icon: 'Ge de markerade effekttokens PageFX siktesbild. Utan markering lägger create en ny siktestoken mitt på din sida.',
     area: 'Ange området: radien på tokenens Aura 1 i sidenheter, och dess form.',
     intensity:
-      'Multiplicera hur ofta de markerade effekterna spawnar (0.1 till 5). Med global ändras den för alla effekter.',
+      'Multiplicera hur ofta de markerade effekterna spawnar (0,1 till 5). Med global ändras den för alla effekter.',
     name: 'Byt namn på de markerade effekterna.',
     layer: 'Lägg till ett lager, så att en effekt spawnar flera saker, eller ta bort ett.',
     triggerAdd:
@@ -236,12 +254,13 @@ const TRANSLATION = {
     set: 'Ändra en inställning: language, gmPagePreview, intensity, maxSpawnsPerSecond eller showReadyMessage.',
     rescan:
       'Ta över nya tokens med namnet PageFX eller NullFX, och glöm effekter vars tokens har raderats.',
-    journal: 'Bygg om handouterna Hjälp och Command Deck.',
+    journal: 'Bygg om handouterna Hjälp och Kommandopanel.',
     help: 'Visa den här listan.',
     handout:
       'Fullständiga instruktioner finns i handouten "{help}"; knappar med ett klick finns i "{deck}".',
   },
   deck: {
+    title: 'Kommandopanel',
     menuTitle: 'Meny',
     menuDesc: 'Huvudmenyn listar effekterna på din sida. Status listar alla.',
     newTitle: 'Ny',
@@ -269,7 +288,7 @@ const TRANSLATION = {
       heading: 'Snabbstart',
       steps: [
         'Placera en token där effekten ska vara (SL-lagret håller den dold för spelarna) och markera den.',
-        'Skriv !pagefx presets, eller öppna Command Deck och klicka på Förinställningar, och klicka sedan på en förinställning som Kraftigt regn.',
+        'Skriv !pagefx presets, eller öppna kommandopanelen och klicka på Förinställningar, och klicka sedan på en förinställning som Kraftigt regn.',
         'Ändra storlek på tokenens Aura 1 för att ange området som effekten fyller. Auran är dold för spelarna.',
         'Flytta spelarna till sidan. Effekten startar, och stannar igen när de lämnar.',
         'Skriv !pagefx för att öppna menyn, och klicka på Redigera vid en effekt för att ändra den.',
@@ -281,7 +300,7 @@ const TRANSLATION = {
         'En effekt är en token plus inställningar som PageFX sparar. Flytta tokenen för att flytta effekten, och ändra dess Aura 1 för att ändra området. Raderar du tokenen raderas effekten.',
         'Varje effekt har ett eller flera lager. Varje lager spawnar en sak, om och om igen, med en slumpad väntan mellan dess kortaste och längsta tid.',
         'Ett lager kan spawna en inbyggd Roll20-effekt (typ och färg, som burn-fire), en egen FX som sparats i spelet, eller en egen FX-definition inklistrad som JSON. Värden som saknas i en definition fylls i, så även en kort definition ritas.',
-        'Strålliknande effekter (beam, breath, splatter och egna FX med vinkel -1) ritas mellan två punkter. Deras riktning är slumpad, eller ett fast antal rutor i sidled och nedåt.',
+        'Strålliknande effekter (beam, breath, splatter och egna FX med angle -1) ritas mellan två punkter. Deras riktning är slumpad, eller ett fast antal rutor i sidled och nedåt.',
         'Intensitet multiplicerar hur ofta en effekt spawnar. Inställningen intensity multiplicerar alla effekter.',
         'Av stoppar en effekt tills den slås på. Pausa håller den stilla tills den återupptas. Pausa alla håller alla effekter stilla utan att ändra dem.',
         'Jumpgate ritar egna FX-definitioner i vitt om de inte är sparade som egna FX, så PageFX sparar sina som egna FX med namnet “PageFX: …”. De tas bort när ingen effekt använder dem. Låt dem vara kvar.',
@@ -290,7 +309,7 @@ const TRANSLATION = {
     aiming: {
       heading: 'Sikte och ankare',
       points: [
-        'Ett strålliknande lager kan riktas i stället för att få en riktning: mot en token, var som helst i en tokens Aura 1, mot närmaste spelartoken eller mot token som utlöste en av effektens utlösare. Använd knapparna Sikta på token och Sikta på effektens kort, eller !pagefx target. När målet inte finns på sidan använder lagret sin riktning.',
+        'Ett strålliknande lager kan riktas i stället för att få en riktning: mot en token, var som helst i en tokens Aura 1, mot närmaste spelartoken eller mot tokenen som satte igång en av effektens utlösare. Använd knapparna Sikta på token och Sikta på effektens kort, eller !pagefx target. När målet inte finns på sidan använder lagret sin riktning.',
         'Partikeleffekter kan inte riktas: Roll20 behöver några sekunder för att skicka en ändrad egen FX till spelarna.',
         'Tryck på Ny effekt utan markering för att lägga en siktestoken på SL-lagret mitt på din sida, redo att flyttas dit effekten ska vara. Siktesbild ger effekttokens du redan har samma utseende.',
       ],
@@ -317,12 +336,12 @@ const TRANSLATION = {
     triggers: {
       heading: 'Utlösare',
       intro:
-        'En utlösare startar, stoppar, växlar eller avfyrar en effekt när något händer. Lägg till dem från effektens kort, eller med !pagefx trigger add.',
+        'En utlösare startar, stoppar, slår på eller av eller spawnar en effekt när något händer. Lägg till dem från effektens kort, eller med !pagefx trigger add.',
       points: [
         'Varje runda: Roll20 håller inget rundnummer, så en runda börjar när turordningen går från sin sista post tillbaka till toppen. Finns det en egen post i turordningen med namnet “Round” används den i stället. Välj var så många rundor, eller en viss runda. Den första rundan i en strid räknas inte som en ändring.',
         'På en tur: när en vald token når toppen av turordningen. Markera tokenen på kartan innan du klickar på knappen.',
         'Token går in eller ut: när en token går in i eller ut ur effektens område, eller Aura 1 hos en annan token som du markerar. Som standard räknas bara tokens som en spelare styr; välj valfri token, eller ange namn.',
-        'Avfyra en salva spawnar effekten flera gånger på en gång. Bara första gången gör att en utlösare bara löser ut en gång.',
+        '“Spawna en salva” spawnar effekten flera gånger på en gång. “Bara första gången” gör att en utlösare bara löser ut en gång.',
         'Roll20 säger inget till Mods när en annan Mod flyttar en token. Mods som flyttar tokens kan anropa PageFX.checkToken(token) efteråt.',
       ],
     },
@@ -330,7 +349,7 @@ const TRANSLATION = {
       heading: 'Effektfria områden',
       points: [
         'Ett effektfritt område är en token där ingen effekt någonsin spawnar, som insidan av ett hus under en storm. Dess område är tokenen och dess Aura 1.',
-        'Markera tokenen och klicka på Effektfritt område i menyn eller i Command Deck. Tokens med namnet NullFX, som i version 1, är också effektfria områden.',
+        'Markera tokenen och klicka på Effektfritt område i menyn eller i kommandopanelen. Tokens med namnet NullFX, som i version 1, är också effektfria områden.',
       ],
     },
     commands: {
@@ -408,7 +427,7 @@ const TRANSLATION = {
     },
     credits: {
       heading: 'Tack',
-      original: 'Ursprunglig mod av',
+      original: 'Ursprunglig Mod av',
       maintainer: 'Version 2 underhålls av',
       marketplace: 'Adas konstpaket på Roll20 Marketplace',
       support:
@@ -437,22 +456,22 @@ const TRANSLATION = {
       start: 'starta den',
       stop: 'stoppa den',
       toggle: 'slå på eller av den',
-      fire: 'avfyra den en gång',
-      burst: 'avfyra en salva på {count}',
+      fire: 'spawna den en gång',
+      burst: 'spawna en salva på {count}',
     },
     choice: {
       start: 'Starta',
       stop: 'Stoppa',
       toggle: 'Slå på eller av',
-      fire: 'Avfyra en gång',
-      burst: 'Avfyra en salva',
+      fire: 'Spawna en gång',
+      burst: 'Spawna en salva',
     },
   },
   packs: {
     weather: 'Väder',
     fire: 'Eld och hetta',
     water: 'Vatten',
-    magic: 'Magi och kusligt',
+    magic: 'Magi och kuslighet',
     custom: 'Från andra Mods',
   },
   presets: {

@@ -9,7 +9,7 @@ const TRANSLATION = {
     effect: 'Efecte: {name}',
   },
   welcome: {
-    body: 'PageFX {version} està instal·lat. Selecciona una fitxa al mapa i prem Predefinits per omplir la seva àrea de pluja, brases, lluernes i més, o obre el menú.',
+    body: 'PageFX {version} està instal·lat. Selecciona una fitxa al mapa i prem Predefinits per omplir la seva àrea de pluja, brases, cuques de llum i més, o obre el menú.',
   },
   ready: {
     body: 'PageFX {version} està a punt.',
@@ -28,14 +28,14 @@ const TRANSLATION = {
     toggled: 'Activats o desactivats: {count}.',
     paused: 'En pausa: {count}.',
     resumed: 'Represos: {count}.',
-    fired: 'S’han generat {count} efecte(s).',
+    fired: 'S’han llançat {count} efecte(s).',
     created: 'Efectes nous: {count}. Tria a la targeta de cadascun què genera.',
     deleted: 'Efectes eliminats: {count}. Les seves fitxes continuen al mapa.',
     renamed: 'Reanomenats: {count}.',
     fxSet: 'Efecte canviat: {count}.',
     intervalSet: 'Temps canviat: {count}.',
     directionSet: 'Direcció canviada: {count}.',
-    targetSet: 'Punteria canviada: {count}.',
+    targetSet: 'Objectiu canviat: {count}.',
     iconSet: 'Imatge de punt de mira donada a {count} fitxa/fitxes.',
     anchorCreated:
       'Nou efecte en una fitxa de punt de mira al centre de la teva pàgina, a la capa del DJ. Mou-la on hagi d’anar l’efecte.',
@@ -66,7 +66,7 @@ const TRANSLATION = {
     effectCount: '{count} efecte(s)',
     actions: 'Nou',
     selectHint:
-      'Primer selecciona una fitxa al mapa i després prem Efecte nou o Àrea sense efectes. La fitxa marca on apareix l’efecte; la seva «Aura 1» és l’àrea.',
+      'Primer selecciona una fitxa al mapa i després prem Efecte nou o Àrea sense efectes. La fitxa marca on apareix l’efecte; la seva Aura 1 és l’àrea.',
     state: 'Estat',
     area: 'Àrea',
     areaValue: '{radius} {units} més enllà de la fitxa, {shape}',
@@ -85,19 +85,19 @@ const TRANSLATION = {
       token: 'apunta a {name}',
       area: 'apunta a l’àrea de {name}',
       nearest: 'apunta a la fitxa de jugador més propera',
-      trigger: 'apunta a la fitxa que ha activat un activador',
+      trigger: 'apunta a la fitxa que ha fet saltar un activador',
     },
     targetOr: '{target}, o {direction} quan no és a la pàgina',
     aimToken: 'La mateixa fitxa',
     aimArea: 'Qualsevol lloc dins la seva Aura 1',
     aimNearest: 'La fitxa de jugador més propera',
-    aimTrigger: 'La fitxa que ha activat un activador',
+    aimTrigger: 'La fitxa que ha fet saltar un activador',
     aimNone: 'Res (fes servir la direcció)',
     v1Note:
-      'Aquest efecte encara segueix les «GM Notes» i les barres de la seva fitxa, com a PageFX 1.x. Si el canvies aquí, deixarà de fer-ho.',
+      'Aquest efecte encara segueix les notes del DJ («GM Notes») i les barres de la seva fitxa, com a PageFX 1.x. Si el canvies aquí, deixarà de fer-ho.',
     preset: 'Predefinit',
     presetsHint:
-      'Selecciona una o més fitxes al mapa i després prem un predefinit. Les fitxes que encara no són efectes ho passen a ser, i la seva «Aura 1» és l’àrea que omple el predefinit.',
+      'Selecciona una o més fitxes al mapa i després prem un predefinit. Les fitxes que encara no són efectes ho passen a ser, i la seva Aura 1 és l’àrea que omple el predefinit.',
     triggers: 'Activadors',
     noTriggers: 'Sense activadors: l’efecte funciona sempre que hi hagi jugadors a la seva pàgina.',
     triggerHint:
@@ -112,8 +112,8 @@ const TRANSLATION = {
     turnOff: 'Desactiva',
     pause: 'Pausa',
     resume: 'Reprèn',
-    fire: 'Dispara',
-    pauseAll: 'Posa-ho tot en pausa',
+    fire: 'Llança',
+    pauseAll: 'Tot en pausa',
     resumeAll: 'Reprèn-ho tot',
     create: 'Efecte nou',
     createNull: 'Àrea sense efectes',
@@ -142,12 +142,30 @@ const TRANSLATION = {
     help: 'Ajuda',
     rebuild: 'Reconstrueix els documents',
     onRound: 'Cada assalt',
-    onTurn: 'En un torn',
+    onTurn: 'Al seu torn',
     onEnter: 'Una fitxa entra',
     onLeave: 'Una fitxa surt',
     menu: 'Menú',
     change: 'Canvia',
     hideReady: 'Amaga en carregar',
+  },
+  args: {
+    name: 'nom',
+    id: 'ID',
+    count: 'quantitat',
+    effect: 'efecte',
+    shortest: 'mín',
+    longest: 'màx',
+    across: 'horitzontal',
+    down: 'vertical',
+    radius: 'radi',
+    n: 'n',
+    text: 'text',
+    event: 'esdeveniment',
+    action: 'acció',
+    options: 'opcions',
+    setting: 'paràmetre',
+    value: 'valor',
   },
   prompts: {
     type: 'Tipus d’efecte',
@@ -206,29 +224,29 @@ const TRANSLATION = {
   help: {
     menu: 'Obre el menú: els efectes de la teva pàgina i botons per a tota la resta.',
     create:
-      'Converteix les fitxes seleccionades en efectes. La seva «Aura 1» és l’àrea; se n’afegeix una si no en tenen.',
+      'Converteix les fitxes seleccionades en efectes. La seva Aura 1 és l’àrea; se n’afegeix una si no en tenen.',
     edit: 'Mostra la targeta de cada efecte seleccionat, amb botons per canviar-lo.',
     preset:
       'Aplica un predefinit a les fitxes seleccionades, i les converteix abans en efectes si cal.',
     presets: 'Llista els predefinits, per paquet.',
     switches:
       'Activa o desactiva els efectes seleccionats, o els posa en pausa i els reprèn. Sense res seleccionat, on i resume ho tornen a engegar tot, i off i pause ho aturen tot (com feien !pageFX on i off a la versió 1).',
-    fire: 'Genera ara els efectes seleccionats, una o unes quantes vegades, per provar-los.',
+    fire: 'Llança ara els efectes seleccionats, una o unes quantes vegades, per provar-los.',
     fx: 'Defineix què genera una capa: un efecte integrat com burn-fire, el nom d’un FX personalitzat desat, o una definició d’FX personalitzat en JSON.',
     interval:
-      'Defineix el temps entre aparicions d’una capa, en mil·lisegons. Cada espera es tria entre els dos valors.',
+      'Defineix el temps entre aparicions d’una capa, en mil·lisegons. Cada espera es tria a l’atzar entre els dos valors.',
     direction:
       'Per als efectes de raig, defineix on acaba cada aparició: a l’atzar, o a un nombre de caselles en horitzontal i en vertical des d’on comença.',
     target:
-      'Apunta una capa de tipus raig a una fitxa, a qualsevol lloc dins l’Aura 1 d’una fitxa, a la fitxa de jugador més propera o a la fitxa que ha activat un activador; none torna a la direcció.',
+      'Apunta una capa de tipus raig a una fitxa, a qualsevol lloc dins l’Aura 1 d’una fitxa, a la fitxa de jugador més propera o a la fitxa que ha fet saltar un activador; none torna a la direcció.',
     icon: 'Dona a les fitxes d’efecte seleccionades la imatge de punt de mira de PageFX. Sense cap selecció, create posa una fitxa de punt de mira nova al centre de la teva pàgina.',
-    area: 'Defineix l’àrea: el radi de l’«Aura 1» de la fitxa en unitats de la pàgina, i la seva forma.',
+    area: 'Defineix l’àrea: el radi de l’Aura 1 de la fitxa en unitats de la pàgina, i la seva forma.',
     intensity:
-      'Multiplica la freqüència amb què generen els efectes seleccionats (de 0.1 a 5). Amb global, la canvia per a tots els efectes.',
+      'Multiplica la freqüència amb què generen els efectes seleccionats (de 0,1 a 5). Amb global, la canvia per a tots els efectes.',
     name: 'Reanomena els efectes seleccionats.',
     layer: 'Afegeix una capa, perquè un efecte generi diverses coses, o en treu una.',
     triggerAdd:
-      'Afegeix un activador: amb round, turn, enter o leave, fes start, stop, toggle, fire o burst. Opcions: every=2, round=3, count=5, who=players|all|named, names=A;B, area=selected, once.',
+      'Afegeix un activador: amb round, turn, enter o leave, fa start, stop, toggle, fire o burst. Opcions: every=2, round=3, count=5, who=players|all|named, names=A;B, area=selected, once.',
     triggerRemove: 'Treu un activador, o tots, dels efectes seleccionats.',
     null: 'Converteix les fitxes seleccionades en àrees sense efectes, on mai no apareix cap efecte, o fa que deixin de ser-ho.',
     delete: 'Treu l’efecte de les fitxes seleccionades. Les fitxes es queden al mapa.',
@@ -237,17 +255,18 @@ const TRANSLATION = {
     set: 'Canvia un paràmetre: language, gmPagePreview, intensity, maxSpawnsPerSecond o showReadyMessage.',
     rescan:
       'Adopta les fitxes noves anomenades PageFX o NullFX, i oblida els efectes les fitxes dels quals s’han esborrat.',
-    journal: 'Reconstrueix els documents d’ajuda i Command Deck.',
+    journal: 'Reconstrueix els documents d’ajuda i del tauler d’ordres.',
     help: 'Mostra aquesta llista.',
     handout:
       'Les instruccions completes són al document «{help}»; els botons d’un sol clic són a «{deck}».',
   },
   deck: {
+    title: 'Tauler d’ordres',
     menuTitle: 'Menú',
     menuDesc: 'El menú principal llista els efectes de la teva pàgina. Estat els llista tots.',
     newTitle: 'Nou',
     newDesc:
-      'Primer selecciona una o més fitxes al mapa. La seva «Aura 1» passa a ser l’àrea que omple l’efecte.',
+      'Primer selecciona una o més fitxes al mapa. La seva Aura 1 passa a ser l’àrea que omple l’efecte.',
     selectedTitle: 'Efectes seleccionats',
     selectedDesc: 'Selecciona fitxes d’efecte al mapa i després prem un botó.',
     allTitle: 'Tot',
@@ -262,16 +281,16 @@ const TRANSLATION = {
     footer: 'Fes servir el document «{deck}» per als controls d’un sol clic.',
     overview: {
       heading: 'Visió general',
-      body: 'PageFX omple una àrea del mapa amb efectes continus: pluja, neu, brases, vapor, cuques de llum i molt més. Una fitxa marca el lloc de cada efecte, i la seva «Aura 1» és l’àrea. Els efectes funcionen a totes les pàgines on hi ha jugadors, incloses les pàgines on s’ha enviat part d’un grup dividit, i s’aturen quan els jugadors se’n van. Tot es configura des de menús al xat, i els activadors poden engegar o aturar efectes a mesura que passen els assalts de combat o es mouen les fitxes.',
+      body: 'PageFX omple una àrea del mapa amb efectes continus: pluja, neu, brases, vapor, cuques de llum i molt més. Una fitxa marca el lloc de cada efecte, i la seva Aura 1 és l’àrea. Els efectes funcionen a totes les pàgines on hi ha jugadors, incloses les pàgines on s’ha enviat part d’un grup dividit, i s’aturen quan els jugadors se’n van. Tot es configura des de menús al xat, i els activadors poden engegar o aturar efectes a mesura que passen els assalts de combat o es mouen les fitxes.',
       demo: 'Mira una demostració breu (de la versió 1)',
-      video: 'Mira el vídeo de com fer-ho servir',
+      video: 'Mira el vídeo tutorial',
     },
     quickStart: {
       heading: 'Inici ràpid',
       steps: [
-        'Posa una fitxa on ha d’anar l’efecte (la capa del DJ l’amaga als jugadors) i selecciona-la.',
-        'Escriu !pagefx presets, o obre el Command Deck i fes clic a Predefinits, i després fes clic a un predefinit com Pluja intensa.',
-        'Canvia la mida de l’«Aura 1» de la fitxa per definir l’àrea que omple l’efecte. L’aura queda amagada als jugadors.',
+        'Posa una fitxa on ha d’anar l’efecte (a la capa del DJ queda amagada als jugadors) i selecciona-la.',
+        'Escriu !pagefx presets, o obre el tauler d’ordres i fes clic a Predefinits, i després fes clic a un predefinit com Pluja intensa.',
+        'Canvia la mida de l’Aura 1 de la fitxa per definir l’àrea que omple l’efecte. L’aura queda amagada als jugadors.',
         'Mou els jugadors a la pàgina. L’efecte s’engega, i s’atura de nou quan se’n van.',
         'Escriu !pagefx per obrir el menú, i fes clic a Edita en un efecte per canviar-lo.',
       ],
@@ -279,25 +298,25 @@ const TRANSLATION = {
     effects: {
       heading: 'Efectes',
       points: [
-        'Un efecte és una fitxa més uns paràmetres que guarda PageFX. Mou la fitxa per moure l’efecte, i canvia’n l’«Aura 1» per canviar l’àrea. Si esborres la fitxa, s’esborra l’efecte.',
-        'Cada efecte té una o més capes. Cada capa genera una cosa, una vegada i una altra, amb una espera aleatòria entre el seu temps mínim i màxim.',
+        'Un efecte és una fitxa més uns paràmetres que guarda PageFX. Mou la fitxa per moure l’efecte, i canvia’n l’Aura 1 per canviar l’àrea. Si esborres la fitxa, s’esborra l’efecte.',
+        'Cada efecte té una o més capes. Cada capa genera sempre el mateix, una vegada i una altra, amb una espera aleatòria entre el seu temps mínim i màxim.',
         'Una capa pot generar un efecte integrat de Roll20 (tipus i color, com burn-fire), un FX personalitzat desat a la partida, o una definició d’FX personalitzat enganxada en JSON. Els valors que falten en una definició s’emplenen, de manera que una definició curta també es dibuixa.',
         'Els efectes de raig (beam, breath, splatter, i els FX personalitzats amb angle -1) es dibuixen entre dos punts. La seva direcció és aleatòria, o un nombre fix de caselles en horitzontal i en vertical.',
         'La intensitat multiplica la freqüència amb què genera un efecte. El paràmetre intensity multiplica tots els efectes.',
-        'Desactivar atura un efecte fins que es torna a activar. La pausa el reté fins que es reprèn. Posar-ho tot en pausa reté tots els efectes sense canviar-los.',
+        'Desactivar atura un efecte fins que es torna a activar. La pausa el reté fins que es reprèn. Tot en pausa reté tots els efectes sense canviar-los.',
         'Jumpgate dibuixa en blanc les definicions d’FX personalitzat tret que estiguin desades com a FX personalitzats, així que PageFX desa les seves com a FX personalitzats anomenats «PageFX: …». S’eliminen quan cap efecte no els fa servir. Deixa’ls on són.',
       ],
     },
     aiming: {
       heading: 'Punteria i ancoratges',
       points: [
-        'Una capa de tipus raig es pot apuntar en lloc de tenir una direcció: a una fitxa, a qualsevol lloc dins l’Aura 1 d’una fitxa, a la fitxa de jugador més propera o a la fitxa que ha activat un dels activadors de l’efecte. Fes servir els botons Apunta a una fitxa i Apunta de la targeta de l’efecte, o !pagefx target. Quan l’objectiu no és a la pàgina, la capa fa servir la seva direcció.',
-        'Els efectes de partícules no es poden apuntar: Roll20 triga uns quants segons a enviar als jugadors un FX personalitzat canviat.',
+        'Una capa de tipus raig pot apuntar a un objectiu en lloc de seguir una direcció: una fitxa, qualsevol lloc dins l’Aura 1 d’una fitxa, la fitxa de jugador més propera o la fitxa que ha fet saltar un dels activadors de l’efecte. Fes servir els botons Apunta a una fitxa i Apunta de la targeta de l’efecte, o !pagefx target. Quan l’objectiu no és a la pàgina, la capa fa servir la seva direcció.',
+        'Els efectes de partícules no poden apuntar: Roll20 triga uns quants segons a enviar als jugadors un FX personalitzat canviat.',
         'Prem Efecte nou sense cap selecció per posar una fitxa de punt de mira a la capa del DJ, al centre de la teva pàgina, a punt per moure-la on hagi d’anar l’efecte. Imatge de mira dona el mateix aspecte a les fitxes d’efecte que ja tens.',
       ],
     },
     pages: {
-      heading: 'Quines pàgines funcionen',
+      heading: 'A quines pàgines funcionen',
       points: [
         'Els efectes funcionen a la pàgina amb la cinta dels jugadors i a totes les pàgines on s’ha mogut un jugador pel seu compte.',
         'Activa Previsualització de la pàgina del DJ perquè els efectes també funcionin a la pàgina que mira cada DJ, per provar-los sense jugadors.',
@@ -312,26 +331,26 @@ const TRANSLATION = {
       colPack: 'Paquet',
       colPresets: 'Predefinits (nom i ID)',
       recipes:
-        'Hi ha més efectes ja fets, per ambientació (fantasia, ciència-ficció, terror i modern), a la carpeta de receptes:',
+        'Hi ha més efectes ja fets, per ambientació (fantasia, ciència-ficció, terror i actual), a la carpeta recipes:',
       recipesLink: 'Receptes de PageFX a GitHub',
     },
     triggers: {
       heading: 'Activadors',
       intro:
-        'Un activador engega, atura, commuta o dispara un efecte quan passa alguna cosa. Afegeix-los des de la targeta de l’efecte, o amb !pagefx trigger add.',
+        'Un activador engega, atura, commuta o llança un efecte quan passa alguna cosa. Afegeix-los des de la targeta de l’efecte, o amb !pagefx trigger add.',
       points: [
         'Cada assalt: Roll20 no porta cap número d’assalt, així que un assalt comença quan l’ordre de torns passa de l’última entrada a la primera. Si hi ha una entrada personalitzada anomenada «Round» a l’ordre de torns, es fa servir aquesta. Tria cada tants assalts, o un assalt concret. El primer assalt d’un combat no compta com a canvi.',
-        'En un torn: quan una fitxa triada arriba al capdamunt de l’ordre de torns. Selecciona la fitxa al mapa abans de fer clic al botó.',
-        'Una fitxa entra o surt: quan una fitxa entra o surt de l’àrea de l’efecte, o de l’«Aura 1» d’una altra fitxa que seleccionis. Per defecte només compten les fitxes que controla un jugador; tria qualsevol fitxa, o indica noms.',
-        'Disparar una ràfega genera l’efecte diverses vegades alhora. Només la primera vegada fa que un activador només es dispari una vegada.',
+        'Al seu torn: quan una fitxa triada arriba al capdamunt de l’ordre de torns. Selecciona la fitxa al mapa abans de fer clic al botó.',
+        'Una fitxa entra o surt: quan una fitxa entra o surt de l’àrea de l’efecte, o de l’Aura 1 d’una altra fitxa que seleccionis. Per defecte només compten les fitxes que controla un jugador; tria qualsevol fitxa, o indica noms.',
+        'Llançar una ràfega genera l’efecte diverses vegades alhora. Amb «Només la primera vegada», un activador salta una sola vegada.',
         'Roll20 no diu res als Mods quan un altre Mod mou una fitxa. Els Mods que mouen fitxes poden cridar PageFX.checkToken(token) després.',
       ],
     },
     nullAreas: {
       heading: 'Àrees sense efectes',
       points: [
-        'Una àrea sense efectes és una fitxa on mai no apareix cap efecte, com l’interior d’una casa durant una tempesta. La seva àrea és la fitxa i la seva «Aura 1».',
-        'Selecciona la fitxa i fes clic a Àrea sense efectes al menú o al Command Deck. Les fitxes anomenades NullFX, com a la versió 1, també són àrees sense efectes.',
+        'Una àrea sense efectes és una fitxa on mai no apareix cap efecte, com l’interior d’una casa durant una tempesta. La seva àrea és la fitxa i la seva Aura 1.',
+        'Selecciona la fitxa i fes clic a Àrea sense efectes al menú o al tauler d’ordres. Les fitxes anomenades NullFX, com a la versió 1, també són àrees sense efectes.',
       ],
     },
     commands: {
@@ -372,7 +391,7 @@ const TRANSLATION = {
         setIntensity: 'Canvia la intensitat d’un efecte.',
         setTarget:
           'Apunta una capa de tipus raig: "nearest", "trigger", {token: id}, {area: id}, o null per a la seva direcció. create() també accepta una opció target.',
-        fire: 'Genera ara un efecte.',
+        fire: 'Llança ara un efecte.',
         create:
           'Converteix una fitxa en efecte, amb les opcions name, fx, interval, direction i intensity; o li treu l’efecte.',
         getEffect:
@@ -386,7 +405,7 @@ const TRANSLATION = {
       heading: 'Actualitzar des de la versió 1',
       points: [
         'Les fitxes anomenades PageFX i NullFX s’adopten en el primer inici i continuen funcionant com abans.',
-        'Fins que no canviïs un efecte des del xat, les «GM Notes» de la seva fitxa, «Bar 1» (temps entre aparicions) i «Bar 2» (direcció del raig) encara el controlen, i el marcador de prohibició encara el desactiva. Un cop el canviïs des del xat, les «GM Notes» i les barres tornen a ser teves.',
+        'Fins que no canviïs un efecte des del xat, les notes del DJ («GM Notes») de la seva fitxa, la barra 1 (temps entre aparicions) i la barra 2 (direcció del raig) encara el controlen, i el marcador d’estat interdiction encara el desactiva. Un cop el canviïs des del xat, les notes del DJ i les barres tornen a ser teves.',
         'La versió 1 només dibuixava efectes a la pàgina de la cinta dels jugadors, i generava dues vegades els FX personalitzats desats. Totes dues coses estan corregides.',
         'Les ordres de la versió 1 encara funcionen:',
       ],
@@ -409,7 +428,7 @@ const TRANSLATION = {
       colLanguage: 'Idioma',
       colNative: 'Nom original',
       colCode: 'Codi',
-      switch: 'Fes clic en un codi per canviar a aquella llengua.',
+      switch: 'Fes clic en un codi per canviar a aquell idioma.',
     },
     credits: {
       heading: 'Crèdits',
@@ -442,15 +461,15 @@ const TRANSLATION = {
       start: 'engega’l',
       stop: 'atura’l',
       toggle: 'activa’l o desactiva’l',
-      fire: 'dispara’l una vegada',
-      burst: 'dispara una ràfega de {count}',
+      fire: 'llança’l una vegada',
+      burst: 'llança una ràfega de {count}',
     },
     choice: {
       start: 'Engega',
       stop: 'Atura',
       toggle: 'Activa o desactiva',
-      fire: 'Dispara una vegada',
-      burst: 'Dispara una ràfega',
+      fire: 'Llança una vegada',
+      burst: 'Llança una ràfega',
     },
   },
   packs: {
@@ -470,12 +489,12 @@ const TRANSLATION = {
     sandstorm: 'Tempesta de sorra',
     fog: 'Fils de boira',
     embers: 'Brases',
-    ash: 'Cendra que cau',
+    ash: 'Pluja de cendra',
     magma: 'Magma bombollejant',
     'lava-spurts': 'Raigs de lava',
     sparks: 'Espurnes',
     drips: 'Degotall de cova',
-    steam: 'Sortides de vapor',
+    steam: 'Fumaroles',
     geyser: 'Guèiser',
     spray: 'Ruixim de cascada',
     bubbles: 'Bombolles',
@@ -508,11 +527,11 @@ const TRANSLATION = {
     badDirection:
       'Indica random, o caselles en horitzontal i en vertical, per exemple: !pagefx direction 2 -1',
     badTarget:
-      'Fes servir !pagefx target token <id de la fitxa>, target area <id de la fitxa>, target nearest, target trigger o target none.',
+      'Fes servir !pagefx target token <ID de la fitxa>, target area <ID de la fitxa>, target nearest, target trigger o target none.',
     targetMissing: 'Aquesta fitxa ja no és a la partida.',
     targetOtherPage: 'La fitxa a què s’apunta ha de ser a la mateixa pàgina que «{name}».',
     targetNotBeam:
-      'Només es poden apuntar els efectes de tipus raig (beam, breath, splatter, o FX personalitzats amb angle -1). Primer canvia què genera «{name}».',
+      'Només poden apuntar els efectes de tipus raig (beam, breath, splatter, o FX personalitzats amb angle -1). Primer canvia què genera «{name}».',
     noReticle: 'Aquesta còpia de PageFX no té cap imatge de punt de mira.',
     badArea:
       'Indica un radi en unitats de la pàgina, i circle o square, per exemple: !pagefx area 15 circle',
