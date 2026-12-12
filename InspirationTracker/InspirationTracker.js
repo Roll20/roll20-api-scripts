@@ -5,7 +5,7 @@
  * Name: InspirationTracker
  * Script: InspirationTracker.js
  * Version: 1.1.0
- * Built: 2026-12-11T02:11:01.624Z
+ * Built: 2026-12-12T06:05:59.077Z
  */
 const InspirationTrackerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const InspirationTrackerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'InspirationTracker';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T02:11:01.624Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T06:05:59.077Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -269,7 +269,7 @@ const InspirationTrackerMod = (() => {
     },
     pools: {
       introFlag:
-        'Opsporing is op die blad se inspirasieblokkie gestel. Stel dit op Puntepoel om "{name}" die poel te maak waarop Gee en Gebruik werk. Ander poele word met --pool gebruik.',
+        'Rekordhouding is op die blad se inspirasieblokkie gestel. Stel dit op Puntepoel om "{name}" die poel te maak waarop Gee en Gebruik werk. Ander poele word met --pool gebruik.',
       introPool:
         'Gee, Gebruik en Versterk werk op "{name}". Ander poele word vanaf hul Groep-knoppie gebruik, of met --pool.',
       defaultLabel: '{name} (verstek)',
@@ -391,7 +391,7 @@ const InspirationTrackerMod = (() => {
         desc: 'Taal vir kieslyste, boodskappe en uitdeelstukke.',
       },
       tracking: {
-        label: 'Opsporing',
+        label: 'Rekordhouding',
         desc: 'Waarop Gee en Gebruik werk: die inspirasieblokkie op die D&D-blaaie, wat ’n karakter het of nie het nie, of ’n poel punte wat opbou en ’n paar op ’n slag gebruik word.',
       },
       marker: {
@@ -403,7 +403,7 @@ const InspirationTrackerMod = (() => {
         desc: 'Noem dit Inspirasie of Heldhaftige Inspirasie. "Van die blad" gebruik die reëls wat op elke D&D 2024-blad gekies is, en Inspirasie op die 2014-blad.',
       },
       announce: {
-        label: 'Aankondig',
+        label: 'Aankondiging',
         desc: 'Wie die kletsboodskap sien wanneer inspirasie verkry of gebruik word.',
       },
       fx: {
@@ -428,7 +428,7 @@ const InspirationTrackerMod = (() => {
       },
       showReadyMessage: {
         label: 'Wys die gereed-boodskap by laai',
-        desc: "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
+        desc: "Fluister die GM 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
       },
     },
     status: {
@@ -438,7 +438,7 @@ const InspirationTrackerMod = (() => {
       none: 'Karakters sonder inspirasieblokkie',
       rules2024: 'Gebruik 2024-reëls',
       party: 'Groeplede',
-      tracking: 'Opsporing',
+      tracking: 'Rekordhouding',
       pools: 'Poele',
       marker: 'Merker',
       fx: 'Spesiale effek',
@@ -506,9 +506,9 @@ const InspirationTrackerMod = (() => {
         where2024:
           'Die Heroic Inspiration-blokkie, gelees en geskryf met getSheetItem en setSheetItem.',
         points: [
-          'As die blokkie op ’n blad gemerk of skoongemaak word, word dit dadelik opgemerk: die merker volg, en skoonmaak tel as gebruik.',
+          'As die blokkie op ’n blad gemerk of skoongemaak word, sien die Mod dit dadelik: die merker volg, en skoonmaak tel as gebruik.',
           'Met Bewoording op "Van die blad" gebruik elke D&D 2024-karakter die reëls wat in sy bladinstellings gekies is: 2024-reëls sê Heldhaftige Inspirasie, 2014-reëls sê Inspirasie.',
-          'Karakters met geen van die twee blaaie word met rus gelaat, dus word NPC-tekens nie verander nie.',
+          'Karakters wat nie een van hierdie blaaie gebruik nie, word met rus gelaat, so NPC-tekens word nie verander nie.',
         ],
       },
       players: {
@@ -516,15 +516,15 @@ const InspirationTrackerMod = (() => {
         points: [
           'Spelers kan inspirasie gebruik vir karakters wat hulle beheer: klik Gebruik in die klets, of die Inspiration-tekenaksie.',
           'Die GM kry ’n boodskap wat sê wie dit gebruik het, met ’n Ontdoen-knoppie.',
-          'Om !inspiration te tik wys ’n speler sy karakters en of hulle inspirasie het.',
+          'As ’n speler !inspiration tik, sien hy sy karakters en of hulle inspirasie het.',
           'Skakel Spelers kan gebruik af om gebruik in die GM se hande te hou.',
         ],
       },
       passOn: {
         heading: 'Gee dit aan (2024-reëls)',
         points: [
-          '’n Karakter kan nie twee keer Heldhaftige Inspirasie hê nie. Wanneer een wat dit het dit weer sou kry, word sy spelers gevra om dit aan ’n ander groeplid te gee wat dit nie het nie.',
-          'Die keuse bied elke groeplid sonder Heldhaftige Inspirasie, en Laat gaan. Dit verval na ’n uur.',
+          '’n Karakter kan nie twee keer Heldhaftige Inspirasie hê nie. Wanneer ’n karakter wat dit reeds het, dit weer sou kry, word sy spelers gevra om dit aan ’n ander groeplid te gee wat dit nie het nie.',
+          'Hulle kan kies uit elke groeplid sonder Heldhaftige Inspirasie, of Laat gaan. Die keuse verval na ’n uur.',
           'Volgens die 2014-reëls word die GM net ingelig dat die karakter reeds Inspirasie het.',
           'Skakel Gee aan af om altyd eerder daardie boodskap te kry.',
         ],
@@ -541,12 +541,12 @@ const InspirationTrackerMod = (() => {
         heading: 'Puntepoele',
         points: [
           '’n Puntepoel is ’n getal wat opbou en ’n paar op ’n slag gebruik word: ’n poel inspirasiepunte, heldepunte, geluk, bennies en dies meer. Dit werk met enige karakterblad.',
-          'Stel Opsporing op Puntepoel, en Gee, Verwyder en Gebruik werk op die verstekpoel en vra hoeveel punte.',
+          'Stel Rekordhouding op Puntepoel, en Gee, Verwyder en Gebruik werk op die verstekpoel en vra hoeveel punte.',
           'Versterk gebruik punte om ’n worp te verhoog: tik die bonus wat jy wil hê, en die poel se Punte per +1 bepaal die koste. Teen 2 punte per +1 kos ’n bonus van 4 dus 8 punte. Die Mod kondig die gebruik aan; voeg self die bonus by die worp.',
           '’n Gebruik word geweier wanneer die karakter nie genoeg punte het nie. Die GM word ingelig wie wat gebruik het, met ’n Ontdoen-knoppie.',
           'Gehou in "Blad se hulpbronblokkie" gebruik die hulpbronblokkie op die blad wat die poel se naam het, soos ’n Other Resource-blokkie genaamd Inspiration op die 2014 D&D-blad. Wanneer die blad geen blokkie met daardie naam het nie, of met "Eienskap", word die punte in ’n gewone eienskap gehou, soos inspiration_pool. Die D&D 2024-blad gebruik altyd die eienskap.',
           'Die groepkaart en ’n speler se eie kaart sê waar elke karakter se punte gehou word: die naam van die blokkie op die blad, of die eienskap. ’n Eienskap word nie op die karakterblad gewys nie.',
-          'Om die getal met die hand op die blad te verander is in orde: die merker volg.',
+          'Jy kan die getal gerus met die hand op die blad verander: die merker volg.',
           'Klik Poele om die verstekpoel te hernoem, sy koste en maksimum te stel, of nog poele by te voeg. Ander poele word vanaf hul Groep-knoppie gebruik, of deur --pool en die poel se naam by ’n opdrag te voeg.',
           'Bardic Inspiration werk as ’n poel van sy eie: klik Voeg poel by en noem dit Bardic Inspiration, stel sy Maksimum op 1 en kies sy Merker. Die GM gee 1 vanaf daardie poel se Groep-kaart wanneer die bard ’n dobbelsteen uitdeel, en die houer klik Gebruik wanneer hy dit gebruik. Die Mod merk wie ’n dobbelsteen hou; die speler gooi dit self.',
         ],
@@ -555,8 +555,8 @@ const InspirationTrackerMod = (() => {
         heading: 'Tekenmerkers',
         points: [
           'Kies die merker met die Merker-instelling. Roll20 se gekleurde kolletjies, die verstekmerkers en jou pasgemaakte merkerstelle word gelys.',
-          'Om die merker met die hand, of met TokenMod, by ’n teken te voeg, gee die karakter inspirasie. Om dit af te haal, gebruik dit.',
-          'Om die merker te verander, skuif dit dadelik op elke teken.',
+          'As jy die merker met die hand, of met TokenMod, op ’n teken sit, kry die karakter inspirasie. As jy dit afhaal, tel dit as gebruik.',
+          'As jy ’n ander merker kies, verskyn die nuwe een dadelik op elke teken.',
           'Die D&D 2024-blad se eie toestandmerkers word nie aangebied nie, omdat die blad dit self stel.',
           'Die Merker-instelling is vir die blad se inspirasieblokkie. Elke puntepoel het sy eie Merker, op die Poele-kaart, en begin met Geen. Kies Geen vir enigeen om geen merker op tekens te sit nie: die groepkaart wys steeds wie inspirasie het, of hoeveel punte.',
         ],
@@ -615,7 +615,7 @@ const InspirationTrackerMod = (() => {
       selectedDesc: 'Kies een of meer tekens, en klik dan.',
       partyDesc: 'Sien wie inspirasie het, en kies wie in die groep is.',
       poolsTitle: 'Puntepoel',
-      poolsDesc: 'Met Opsporing op Puntepoel gestel: kies tekens, klik, en tik die getal.',
+      poolsDesc: 'Met Rekordhouding op Puntepoel gestel: kies tekens, klik, en tik die getal.',
       toolsDesc: 'Kieslys, instellings, die spelermakro en hulp.',
       footer: 'Volledige instruksies is in die "{help}"-uitdeelstuk.',
     },
@@ -627,14 +627,14 @@ const InspirationTrackerMod = (() => {
     },
     ready: {
       body: '**InspirationTracker {version}** està a punt.',
-      hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
+      hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Opcions.",
     },
     terms: {
       heroic: 'Inspiració heroica',
       classic: 'Inspiració',
     },
     titles: {
-      settings: 'Configuració d’InspirationTracker',
+      settings: 'Opcions d’InspirationTracker',
       help: 'Ordres d’InspirationTracker',
       party: 'Inspiració del grup',
       poolParty: '{term} del grup',
@@ -645,8 +645,8 @@ const InspirationTrackerMod = (() => {
     messages: {
       gained: '{name} té {term}!',
       spent: '{name} fa servir {term}.',
-      spentBy: '{player} ha gastat {term} per a {name}.',
-      spentSheet: '{name} ja no té {term} (canviat a la fitxa o al testimoni).',
+      spentBy: '{player} ha gastat la {term} de {name}.',
+      spentSheet: '{name} ja no té {term} (canviat a la fitxa o al token).',
       restored: '{name} torna a tenir {term}.',
       removed: 'S’ha tret {term} a {name}.',
       already: '{name} ja té {term}.',
@@ -665,9 +665,9 @@ const InspirationTrackerMod = (() => {
         'S’ha conservat la configuració de la versió 0.1: marcador, efecte especial i el seu tipus. Les opcions noves comencen amb els valors per defecte.',
       legacyCommand: 'La teva ordre antiga {command} encara funciona, igual que {main}.',
       macroHint:
-        'Per donar als jugadors un botó Gasta, executa {command}. Afegeix una acció de testimoni per a tothom.',
+        'Per donar als jugadors un botó Gasta, executa {command}. Afegeix una acció de token per a tothom.',
       macro:
-        'La macro "{name}" està a punt: els jugadors la veuen com a acció de testimoni quan seleccionen un testimoni que controlen.',
+        'La macro "{name}" està a punt: els jugadors la veuen com a acció de token quan seleccionen un token que controlen.',
       journal: 'S’han refet els documents d’Ajuda i de Command Deck.',
     },
     pool: {
@@ -720,20 +720,20 @@ const InspirationTrackerMod = (() => {
         "Tria un marcador dels teus jocs de marcadors que no facin servir ni l'opció Marcador ni les altres reserves.",
       poolSetHint: 'Escriu !inspiration pools per veure totes les reserves i les seves opcions.',
       denied: 'No pots fer això per a {name}.',
-      gmOnly: 'Només el GM pot fer servir aquesta ordre.',
+      gmOnly: 'Només el DJ pot fer servir aquesta ordre.',
       gmOnlyHint: 'Els jugadors poden fer servir spend, party i help.',
-      spendOff: 'El GM ha desactivat que els jugadors gastin.',
-      noCharacter: 'Aquests testimonis no representen cap personatge: {names}.',
-      nothingSelected: 'Primer selecciona un testimoni.',
+      spendOff: 'El DJ ha desactivat que els jugadors gastin.',
+      noCharacter: 'Aquests tokens no representen cap personatge: {names}.',
+      nothingSelected: 'Primer selecciona un token.',
       nothingSelectedHint:
-        'Selecciona testimonis que representin personatges, o afegeix --ids amb identificadors de testimoni o de personatge.',
+        'Selecciona tokens que representin personatges, o afegeix --ids amb identificadors de token o de personatge.',
       writeFailed: 'No s’ha pogut canviar la fitxa de {name}.',
       offerGone: 'Aquesta elecció ja s’ha fet, o ha caducat.',
       passInvalid: 'Tria un membre del grup diferent del que la té.',
       undoGone: 'Aquesta despesa ja s’ha desfet, o és massa antiga.',
-      unknownMarker: 'No hi ha cap marcador de testimoni anomenat "{value}".',
+      unknownMarker: 'No hi ha cap marcador de token anomenat "{value}".',
       unknownMarkerHint:
-        'Fes servir el botó Marcador de la configuració per triar-ne un dels teus jocs de marcadors.',
+        'Fes servir el botó Marcador d’Opcions per triar-ne un dels teus jocs de marcadors.',
       badSetting: 'No es pot posar {key} a "{value}".',
       badSettingHint: 'Escriu !inspiration set per veure totes les opcions i els seus valors.',
       unknownCommand: 'Ordre desconeguda: {command}.',
@@ -749,7 +749,7 @@ const InspirationTrackerMod = (() => {
       noneYours: 'No controles cap personatge amb fitxa.',
       partyEmpty: 'No controles cap membre del grup.',
       partyEmptyGm:
-        'Encara no hi ha ningú al grup. Assigna personatges als jugadors, o selecciona testimonis i fes clic a Afegeix al grup.',
+        'Encara no hi ha ningú al grup. Assigna personatges als jugadors, o selecciona tokens i fes clic a Afegeix al grup.',
       partyCount: '{count} de {total} tenen {term}.',
     },
     buttons: {
@@ -762,7 +762,7 @@ const InspirationTrackerMod = (() => {
       party: 'Grup',
       partyAdd: 'Afegeix al grup',
       partyRemove: 'Treu del grup',
-      settings: 'Configuració',
+      settings: 'Opcions',
       macro: 'Macro de jugador',
       sync: 'Sincronitza',
       status: 'Estat',
@@ -796,7 +796,7 @@ const InspirationTrackerMod = (() => {
       },
       announce: {
         public: 'Tothom',
-        gm: 'GM i propietaris',
+        gm: 'DJ i propietaris',
         off: 'Ningú',
       },
     },
@@ -811,7 +811,7 @@ const InspirationTrackerMod = (() => {
       },
       marker: {
         label: 'Marcador',
-        desc: 'Marcador de testimoni que es mostra mentre un personatge té inspiració. També s’hi inclouen els jocs de marcadors personalitzats. Tria Cap per no mostrar cap marcador.',
+        desc: 'Marcador de token que es mostra mentre un personatge té inspiració. També s’hi inclouen els jocs de marcadors personalitzats. Tria Cap per no mostrar cap marcador.',
       },
       wording: {
         label: 'Terminologia',
@@ -823,7 +823,7 @@ const InspirationTrackerMod = (() => {
       },
       fx: {
         label: 'Efecte especial',
-        desc: 'Reprodueix un efecte especial al testimoni quan obté inspiració.',
+        desc: 'Reprodueix un efecte especial al token quan obté inspiració.',
       },
       fxType: {
         label: 'Tipus d’efecte',
@@ -831,7 +831,7 @@ const InspirationTrackerMod = (() => {
       },
       playerSpend: {
         label: 'Els jugadors poden gastar',
-        desc: 'Permet que els jugadors gastin inspiració per als personatges que controlen. S’avisa el GM, amb un botó Desfés.',
+        desc: 'Permet que els jugadors gastin inspiració per als personatges que controlen. S’avisa el DJ, amb un botó Desfés.',
       },
       playerOverview: {
         label: 'Els jugadors veuen el grup',
@@ -843,7 +843,7 @@ const InspirationTrackerMod = (() => {
       },
       showReadyMessage: {
         label: 'Mostra el missatge de preparat en carregar',
-        desc: "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
+        desc: "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Opcions cada vegada que s'inicia el sandbox de l'API.",
       },
     },
     status: {
@@ -860,15 +860,15 @@ const InspirationTrackerMod = (() => {
       legacyCommand: 'Ordre antiga',
     },
     help: {
-      menu: 'Mostra el menú. Amb testimonis seleccionats, dona o treu inspiració, com feia la versió 0.1.',
+      menu: 'Mostra el menú. Amb tokens seleccionats, dona o treu inspiració, com feia la versió 0.1.',
       give: 'Dona inspiració als personatges seleccionats.',
       remove: 'Treu inspiració als personatges seleccionats, sense comptar-la com a gastada.',
       toggle:
         'Dona inspiració als personatges seleccionats que no en tenen, i la treu als que en tenen.',
-      spend: 'Gasta inspiració per als personatges seleccionats i avisa el GM.',
+      spend: 'Gasta inspiració per als personatges seleccionats i avisa el DJ.',
       party: 'Mostra qui del grup té inspiració, amb botons per donar-la, treure-la o gastar-la.',
       partyEdit: 'Afegeix els personatges seleccionats al grup, o els en treu.',
-      ids: 'Actua sobre els identificadors de testimoni o de personatge indicats en lloc dels testimonis seleccionats.',
+      ids: 'Actua sobre els identificadors de token o de personatge indicats en lloc dels tokens seleccionats.',
       points:
         'Amb una reserva de punts: dona, treu o gasta aquest nombre de punts. Sense nombre, 1. remove all treu tots els punts.',
       boost:
@@ -878,12 +878,12 @@ const InspirationTrackerMod = (() => {
       poolEdit:
         'Afegeix una reserva, o en suprimeix una. Els punts de les fitxes es deixen tal com estan.',
       poolSet:
-        'Canvia una reserva: el nom, on es guarda (resource o attribute), els punts que costa cada +1, el màxim de punts permès (0 per a sense límit), o el seu marcador de testimoni.',
-      undo: 'Retorna la inspiració gastada. L’ID ve del missatge al GM sobre la despesa.',
+        'Canvia una reserva: el nom, on es guarda (resource o attribute), els punts que costa cada +1, el màxim de punts permès (0 per a sense límit), o el seu marcador de token.',
+      undo: 'Retorna la inspiració gastada. L’ID ve del missatge al DJ sobre la despesa.',
       macro:
-        'Afegeix l’acció de testimoni "Inspiration", que els jugadors fan clic per gastar inspiració.',
+        'Afegeix l’acció de token "Inspiration", on els jugadors fan clic per gastar inspiració.',
       sync: 'Torna a llegir totes les fitxes i posa bé els marcadors.',
-      set: 'Mostra la configuració, o en canvia una opció.',
+      set: 'Mostra les opcions, o en canvia una.',
       reset: 'Torna totes les opcions al valor per defecte, excepte l’idioma.',
       status: 'Mostra la versió, les fitxes trobades i les opcions principals.',
       journal: 'Refà els documents d’Ajuda i de Command Deck.',
@@ -893,7 +893,7 @@ const InspirationTrackerMod = (() => {
       menu: 'Mostra els teus personatges i si tenen inspiració.',
       spend: 'Gasta inspiració per al personatge seleccionat.',
       boost: 'Gasta punts d’una reserva per afegir aquesta bonificació a una tirada.',
-      party: 'Mostra el grup, si el GM ho permet.',
+      party: 'Mostra el grup, si el DJ ho permet.',
       help: 'Mostra aquesta llista.',
     },
     handout: {
@@ -901,14 +901,14 @@ const InspirationTrackerMod = (() => {
       subtitle: 'Inspiració, Inspiració heroica i reserves de punts per a qualsevol joc',
       overview: {
         heading: 'Visió general',
-        body: 'InspirationTracker manté sincronitzada la inspiració de D&D entre la fitxa de personatge, el testimoni i el xat. Dona-la des del menú, la fitxa o el marcador del testimoni, i tots els testimonis d’aquell personatge mostren el marcador. Els jugadors la poden gastar amb un clic, i s’avisa el GM, amb un botó Desfés. Funciona amb la fitxa de D&D 2024, on s’anomena Inspiració heroica, i amb la fitxa OGL de 2014.',
+        body: 'InspirationTracker manté sincronitzada la inspiració de D&D entre la fitxa de personatge, el token i el xat. Pots donar-la des del menú, la fitxa o el marcador del token, i tots els tokens d’aquell personatge mostraran el marcador. Els jugadors la gasten amb un sol clic, i el DJ rep un avís amb un botó Desfés. Funciona amb la fitxa de D&D 2024, on s’anomena Inspiració heroica, i amb la fitxa OGL de 2014.',
       },
       quickStart: {
         heading: 'Inici ràpid',
         steps: [
           'Obre el document Command Deck, o escriu !inspiration per al menú.',
-          'Selecciona un testimoni i fes clic a Dona. El personatge obté inspiració i els seus testimonis mostren el marcador.',
-          'Fes clic una vegada a Macro de jugador, perquè els jugadors tinguin una acció de testimoni Inspiration per gastar-la.',
+          'Selecciona un token i fes clic a Dona. El personatge obté inspiració i els seus tokens mostren el marcador.',
+          'Fes clic una vegada a Macro de jugador, perquè els jugadors tinguin una acció de token Inspiration per gastar-la.',
           'Fes clic a Grup per veure qui té inspiració.',
         ],
       },
@@ -917,39 +917,39 @@ const InspirationTrackerMod = (() => {
         colSheet: 'Fitxa',
         colWhere: 'On es guarda la inspiració',
         colSheet2014: 'D&D 5E by Roll20 (2014 OGL)',
-        where2014: 'La casella Inspiration, atribut "inspiration".',
+        where2014: 'La casella Inspiració, atribut "inspiration".',
         colSheet2024: 'D&D Fifth Edition (5E & 5.5E, 2024)',
         where2024:
-          'La casella Heroic Inspiration, llegida i escrita amb getSheetItem i setSheetItem.',
+          'La casella Inspiració heroica, llegida i escrita amb getSheetItem i setSheetItem.',
         points: [
           'Marcar o desmarcar la casella d’una fitxa es detecta immediatament: el marcador la segueix, i desmarcar-la compta com a gastar-la.',
           'Amb Terminologia a "Segons la fitxa", cada personatge de D&D 2024 fa servir les regles triades a la configuració de la seva fitxa: les regles de 2024 diuen Inspiració heroica, les de 2014 diuen Inspiració.',
-          'Els personatges sense cap d’aquestes fitxes no es toquen, de manera que els testimonis de PNJ no canvien.',
+          'Els personatges sense cap d’aquestes fitxes no es toquen, de manera que els tokens de PNJ no canvien.',
         ],
       },
       players: {
         heading: 'Jugadors',
         points: [
-          'Els jugadors poden gastar inspiració per als personatges que controlen: fes clic a Gasta al xat, o a l’acció de testimoni Inspiration.',
-          'El GM rep un missatge que diu qui l’ha gastada, amb un botó Desfés.',
+          'Els jugadors poden gastar inspiració per als personatges que controlen: només cal fer clic a Gasta al xat, o a l’acció de token Inspiration.',
+          'El DJ rep un missatge que diu qui l’ha gastada, amb un botó Desfés.',
           'Escriure !inspiration mostra a un jugador els seus personatges i si tenen inspiració.',
-          'Desactiva Els jugadors poden gastar per deixar la despesa en mans del GM.',
+          'Desactiva Els jugadors poden gastar per deixar la despesa en mans del DJ.',
         ],
       },
       passOn: {
         heading: 'Passar-la (regles de 2024)',
         points: [
-          'Un personatge no pot tenir Inspiració heroica dues vegades. Quan un que ja la té l’obtindria de nou, es demana als seus jugadors que la donin a un altre membre del grup que no la tingui.',
+          'Un personatge no pot tenir Inspiració heroica dues vegades. Quan un personatge que ja la té l’hauria de tornar a obtenir, es demana als seus jugadors que la donin a un altre membre del grup que no la tingui.',
           'L’elecció ofereix tots els membres del grup sense Inspiració heroica, i Deixa-la anar. Caduca al cap d’una hora.',
-          'Amb les regles de 2014, només s’avisa el GM que el personatge ja té Inspiració.',
+          'Amb les regles de 2014, només s’avisa el DJ que el personatge ja té Inspiració.',
           'Desactiva Passar-la per rebre sempre aquest missatge.',
         ],
       },
       party: {
         heading: 'El grup',
         points: [
-          'El grup és cada personatge que controla un jugador. Selecciona testimonis i fes clic a Afegeix al grup o Treu del grup per canviar-lo.',
-          'La visió general del GM té botons Dona, Treu i Gasta per a cada membre.',
+          'El grup el formen tots els personatges que controlen els jugadors. Selecciona tokens i fes clic a Afegeix al grup o Treu del grup per canviar-lo.',
+          'La visió general del DJ té botons Dona, Treu i Gasta per a cada membre.',
           'Activa Els jugadors veuen el grup perquè els jugadors també vegin la visió general. Només tenen botons Gasta per als seus propis personatges.',
         ],
       },
@@ -959,35 +959,35 @@ const InspirationTrackerMod = (() => {
           'Una reserva de punts és un nombre que s’acumula i es gasta de mica en mica: una reserva de punts d’inspiració, punts d’heroi, sort, bennies i similars. Funciona amb qualsevol fitxa de personatge.',
           'Posa Seguiment a Reserva de punts, i Dona, Treu i Gasta actuen sobre la reserva per defecte i demanen quants punts.',
           'Potencia gasta punts per apujar una tirada: escriu la bonificació que vols, i l’opció Punts per +1 de la reserva en decideix el cost. A 2 punts per +1, una bonificació de 4 costa 8 punts. El Mod anuncia la despesa; afegeix tu mateix la bonificació a la tirada.',
-          'Una despesa es rebutja quan el personatge no té prou punts. S’avisa el GM de qui ha gastat què, amb un botó Desfés.',
-          'Es guarda a "Casella de recurs de la fitxa" fa servir la casella de recurs de la fitxa que té el nom de la reserva, com ara una casella Other Resource anomenada Inspiration a la fitxa de D&D de 2014. Quan la fitxa no té cap casella amb aquest nom, o amb "Atribut", els punts es guarden en un atribut senzill, com ara inspiration_pool. La fitxa de D&D 2024 sempre fa servir l’atribut.',
+          'Una despesa es rebutja quan el personatge no té prou punts. S’avisa el DJ de qui ha gastat què, amb un botó Desfés.',
+          'Es guarda a "Casella de recurs de la fitxa" fa servir la casella de recurs de la fitxa que té el nom de la reserva, com ara una casella Other Resource anomenada Inspiració a la fitxa de D&D de 2014. Quan la fitxa no té cap casella amb aquest nom, o amb "Atribut", els punts es guarden en un atribut senzill, com ara inspiration_pool. La fitxa de D&D 2024 sempre fa servir l’atribut.',
           "La targeta del grup i la targeta pròpia d'un jugador diuen on es guarden els punts de cada personatge: el nom de la casella de la fitxa, o l'atribut. Un atribut no es mostra a la fitxa del personatge.",
           'Canviar el nombre a la fitxa a mà no és cap problema: el marcador el segueix.',
           'Fes clic a Reserves per canviar el nom de la reserva per defecte, posar-ne el cost i el màxim, o afegir més reserves. Les altres reserves es fan servir des del seu botó Grup, o afegint --pool i el nom de la reserva a una ordre.',
-          "Bardic Inspiration funciona com una reserva pròpia: fes clic a Afegeix reserva i anomena-la Bardic Inspiration, posa-hi el Màxim a 1 i tria'n el Marcador. El GM dona 1 des de la targeta Grup d'aquesta reserva quan el bard reparteix un dau, i qui el té fa clic a Gasta quan el fa servir. El Mod marca qui té un dau; el jugador el tira.",
+          "La Inspiració bàrdica es pot portar com una reserva a part: fes clic a Afegeix reserva, anomena-la Inspiració bàrdica, posa-hi el Màxim a 1 i tria'n el Marcador. Quan el bard concedeix un dau, el DJ dona 1 des de la targeta del grup d'aquesta reserva, i qui té el dau fa clic a Gasta quan el fa servir. El Mod només indica qui té un dau; qui el tira és el jugador.",
         ],
       },
       markers: {
-        heading: 'Marcadors de testimoni',
+        heading: 'Marcadors de token',
         points: [
           'Tria el marcador amb l’opció Marcador. S’hi mostren els punts de colors de Roll20, els marcadors per defecte i els teus jocs de marcadors personalitzats.',
-          'Afegir el marcador a un testimoni a mà, o amb TokenMod, dona inspiració al personatge. Treure’l la gasta.',
-          'Canviar el marcador el mou a tots els testimonis immediatament.',
+          'Afegir el marcador a un token a mà, o amb TokenMod, dona inspiració al personatge. Treure’l la gasta.',
+          'Canviar el marcador el mou a tots els tokens immediatament.',
           'Els marcadors d’estat propis de la fitxa de D&D 2024 no s’ofereixen, perquè la fitxa ja els posa ella mateixa.',
-          "L'opció Marcador és per a la casella d'inspiració de la fitxa. Cada reserva de punts té el seu propi Marcador, a la targeta Reserves, i comença amb Cap. Tria Cap en qualsevol dels dos per no posar cap marcador als testimonis: la targeta del grup continua mostrant qui té inspiració, o quants punts.",
+          "L'opció Marcador és per a la casella d'inspiració de la fitxa. Cada reserva de punts té el seu propi Marcador, a la targeta Reserves, i comença amb Cap. Tria Cap en qualsevol dels dos per no posar cap marcador als tokens: la targeta del grup continua mostrant qui té inspiració, o quants punts.",
         ],
       },
       commands: {
         heading: 'Ordres',
         intro:
-          'Totes les ordres comencen amb !inspiration. Les ordres actuen sobre els testimonis seleccionats tret que s’indiqui --ids.',
+          'Totes les ordres comencen amb !inspiration. Les ordres actuen sobre els tokens seleccionats tret que s’indiqui --ids.',
         mods: 'Altres Mods també poden enviar aquestes ordres, per exemple des de ScriptCards. Altres Mods també poden cridar InspirationTracker.give, spend, remove i isInspired.',
         colCommand: 'Ordre',
         colDesc: 'Què fa',
       },
       settings: {
-        heading: 'Configuració',
-        intro: 'Canvia-les amb el botó Configuració, o escriu !inspiration set <setting> <value>.',
+        heading: 'Opcions',
+        intro: 'Canvia-les amb el botó Opcions, o escriu !inspiration set <setting> <value>.',
         colKey: 'Opció',
         colName: 'Nom',
         colDesc: 'Què fa',
@@ -997,14 +997,14 @@ const InspirationTrackerMod = (() => {
         points: [
           'Es conserven el marcador, l’efecte especial i el tipus d’efecte de la versió 0.1.',
           'Si a la 0.1 havies triat una ordre pròpia, encara funciona al costat de !inspiration.',
-          '!inspiration amb testimonis seleccionats encara dona o treu inspiració.',
+          '!inspiration amb tokens seleccionats encara dona o treu inspiració.',
         ],
       },
       troubleshooting: {
         heading: 'Resolució de problemes',
         points: [
-          'El marcador no apareix en un testimoni? Fes clic a Sincronitza per tornar a llegir totes les fitxes.',
-          'Un testimoni que no representa cap personatge no pot tenir inspiració. Primer vincula’l a un personatge.',
+          'El marcador no apareix en un token? Fes clic a Sincronitza per tornar a llegir totes les fitxes.',
+          'Un token que no representa cap personatge no pot tenir inspiració. Primer vincula’l a un personatge.',
           'No passa res quan un jugador fa clic a Gasta? Comprova que el personatge estigui assignat a aquell jugador.',
           'Els errors s’escriuen a la consola de l’API, a la pàgina Mod Scripts.',
         ],
@@ -1027,19 +1027,19 @@ const InspirationTrackerMod = (() => {
     },
     deck: {
       subtitle: 'Command Deck',
-      selectedDesc: 'Selecciona un o més testimonis i després fes clic.',
+      selectedDesc: 'Selecciona un o més tokens i després fes clic.',
       partyDesc: 'Mira qui té inspiració, i tria qui és al grup.',
       poolsTitle: 'Reserva de punts',
       poolsDesc:
-        'Amb Seguiment a Reserva de punts: selecciona testimonis, fes clic i escriu el nombre.',
-      toolsDesc: 'Menú, configuració, la macro de jugador i ajuda.',
+        'Amb Seguiment a Reserva de punts: selecciona tokens, fes clic i escriu el nombre.',
+      toolsDesc: 'Menú, opcions, la macro de jugador i ajuda.',
       footer: 'Les instruccions completes són al document "{help}".',
     },
   };
 
   const TRANSLATION$l = {
     welcome: {
-      body: '**InspirationTracker {version}** 已就緒。 開啟選單即可給予或使用激勵，或開啟隊伍總覽查看誰擁有激勵。',
+      body: '**InspirationTracker {version}** 已就緒。開啟選單即可給予或使用激勵，或開啟隊伍總覽查看誰擁有激勵。',
     },
     ready: {
       body: '**InspirationTracker {version}** 已就緒。',
@@ -1056,13 +1056,13 @@ const InspirationTrackerMod = (() => {
       poolParty: '隊伍{term}',
       pools: '點數池',
       yours: '你的角色',
-      status: 'InspirationTracker 狀態報告',
+      status: 'InspirationTracker 狀態',
     },
     messages: {
       gained: '{name} 獲得了{term}！',
       spent: '{name} 使用了{term}。',
       spentBy: '{player} 替 {name} 花費了{term}。',
-      spentSheet: '{name} 已不再擁有{term}（在角色卡或棋子上變更）。',
+      spentSheet: '{name} 已不再擁有{term}（已在角色卡或棋子上變更）。',
       restored: '{name} 重新獲得了{term}。',
       removed: '已移除 {name} 的{term}。',
       already: '{name} 已經擁有{term}。',
@@ -1124,7 +1124,7 @@ const InspirationTrackerMod = (() => {
       poolInvalid: '點數池不能命名為「{value}」。',
       poolExists: '已經有名為「{value}」的點數池。',
       poolFull: '沒有空間再新增點數池了。',
-      poolNameHint: '請使用最多 40 個字母、數字和空格組成，且未被其他點數池使用的名稱。',
+      poolNameHint: '請使用由文字、數字和空格組成、最多 40 個字元，且未被其他點數池使用的名稱。',
       poolDefault: '預設點數池「{name}」無法刪除，但可以重新命名。',
       poolMarkerHint: '請從你的標記組中選擇「標記」設定和其他點數池都沒有使用的標記。',
       poolSetHint: '輸入 !inspiration pools 以查看所有點數池及其設定。',
@@ -1340,7 +1340,7 @@ const InspirationTrackerMod = (() => {
       passOn: {
         heading: '轉交（2024 規則）',
         points: [
-          '角色無法同時擁有兩份英雄激勵。已擁有者再次獲得時，會詢問其玩家是否要交給另一位沒有的隊伍成員。',
+          '角色無法同時擁有兩份英雄激勵。已擁有者再次獲得時，會詢問其玩家要交給哪一位沒有英雄激勵的隊伍成員。',
           '選項包含所有沒有英雄激勵的隊伍成員，以及「放棄」。一小時後過期。',
           '依 2014 規則，只會通知 GM 該角色已擁有激勵。',
           '關閉「轉交」即可一律只收到該訊息。',
@@ -1363,9 +1363,9 @@ const InspirationTrackerMod = (() => {
           '角色的點數不足時，花費會被拒絕。GM 會收到誰花費了多少的通知，並附有「復原」按鈕。',
           '儲存位置設為「角色卡資源欄位」時，會使用角色卡上與點數池同名的資源欄位，例如 2014 版 D&D 角色卡上名為 Inspiration 的 Other Resource 欄位。若角色卡上沒有同名欄位，或設為「屬性」，點數會存放在一般屬性中，例如 inspiration_pool。D&D 2024 角色卡一律使用屬性。',
           '隊伍卡片和玩家自己的卡片會標示每個角色的點數存放位置：角色卡欄位的名稱，或屬性。屬性不會顯示在角色卡上。',
-          '直接在角色卡上手動修改數字也沒問題：標記會隨之更新。',
+          '在角色卡上手動修改數字也沒問題：標記會自動跟著更新。',
           '點擊「點數池」可重新命名預設點數池、設定其費用與上限，或新增更多點數池。其他點數池可從各自的「隊伍」按鈕使用，或在指令中加上 --pool 與點數池名稱。',
-          'Bardic Inspiration 可以當作獨立的點數池使用：點擊「新增點數池」並命名為 Bardic Inspiration，將「上限」設為 1，並選擇它的「標記」。吟遊詩人給出骰子時，GM 從該點數池的「隊伍」卡片給予 1 點，持有者使用時點擊「花費」。Mod 只標示誰持有骰子；骰子由玩家自己擲。',
+          '吟遊激勵（Bardic Inspiration）可以當作獨立的點數池使用：點擊「新增點數池」並命名為 Bardic Inspiration，將「上限」設為 1，並選擇它的「標記」。吟遊詩人給出骰子時，GM 從該點數池的「隊伍」卡片給予 1 點，持有者使用時點擊「花費」。Mod 只標示誰持有骰子；骰子由玩家自己擲。',
         ],
       },
       markers: {
@@ -1381,7 +1381,7 @@ const InspirationTrackerMod = (() => {
       commands: {
         heading: '指令',
         intro: '所有指令都以 !inspiration 開頭。除非指定 --ids，否則指令會作用於所選棋子。',
-        mods: '其他 Mods 也可以傳送這些指令，例如從 ScriptCards。其他 Mods 也可以呼叫 InspirationTracker.give、spend、remove 和 isInspired。',
+        mods: '其他 Mod 也可以傳送這些指令，例如從 ScriptCards 傳送。它們也可以呼叫 InspirationTracker.give、spend、remove 和 isInspired。',
         colCommand: '指令',
         colDesc: '功能',
       },
@@ -1438,11 +1438,11 @@ const InspirationTrackerMod = (() => {
 
   const TRANSLATION$k = {
     welcome: {
-      body: '**InspirationTracker {version}** je připraven. Otevřete nabídku pro udělení nebo utracení inspirace, nebo přehled družiny, kde uvidíte, kdo ji má.',
+      body: '**InspirationTracker {version}** je připraven. Otevři nabídku, chceš-li udělit nebo využít inspiraci, nebo přehled družiny, kde uvidíš, kdo ji má.',
     },
     ready: {
       body: '**InspirationTracker {version}** je připraven.',
-      hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+      hint: 'Chceš-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapni v Nastavení „{setting}“.',
     },
     terms: {
       heroic: 'Hrdinská inspirace',
@@ -1523,7 +1523,7 @@ const InspirationTrackerMod = (() => {
       unknownPoolHint: 'Zásoby: {pools}.',
       badAmount: '„{value}“ není počet bodů.',
       badAmountHint: 'Použij celé číslo od 1 do 9999.',
-      boostNoPool: 'Posílit utrácí body ze zásoby.',
+      boostNoPool: 'Posílit využívá body ze zásoby.',
       poolInvalid: 'Zásoba se nemůže jmenovat „{value}“.',
       poolExists: 'Zásoba „{value}“ už existuje.',
       poolFull: 'Na další zásobu už není místo.',
@@ -1620,14 +1620,14 @@ const InspirationTrackerMod = (() => {
       },
       tracking: {
         label: 'Sledování',
-        desc: 'S čím pracují Dát a Využít: s políčkem inspirace v denících D&D, kterou postava buď má, nebo nemá, nebo se zásobou bodů, které se hromadí a utrácejí po několika.',
+        desc: 'S čím pracují Dát a Využít: s políčkem inspirace v denících D&D, kterou postava buď má, nebo nemá, nebo se zásobou bodů, které se hromadí a využívají po několika.',
       },
       marker: {
         label: 'Značka',
         desc: 'Značka tokenu zobrazená, dokud má postava inspiraci. Uvedeny jsou i vlastní sady značek. Zvol Žádná, a žádná značka se nezobrazí.',
       },
       wording: {
-        label: 'Název',
+        label: 'Pojmenování',
         desc: 'Říkat tomu Inspirace, nebo Hrdinská inspirace. „Podle deníku“ použije pravidla zvolená v každém deníku D&D 2024 a v deníku 2014 Inspiraci.',
       },
       announce: {
@@ -1656,7 +1656,7 @@ const InspirationTrackerMod = (() => {
       },
       showReadyMessage: {
         label: 'Zobrazit zprávu o připravenosti při načtení',
-        desc: 'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
+        desc: 'Při každém spuštění sandboxu API pošle GM šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
       },
     },
     status: {
@@ -1684,7 +1684,7 @@ const InspirationTrackerMod = (() => {
       ids: 'Pracuje se zadanými ID tokenů nebo postav místo vybraných tokenů.',
       points:
         'Se zásobou bodů: dá, odebere nebo využije daný počet bodů. Bez čísla 1. remove all odebere všechny body.',
-      boost: 'Se zásobou bodů: utratí body a přidá k hodu daný bonus, za cenu zásoby za každé +1.',
+      boost: 'Se zásobou bodů: využije body a přidá k hodu daný bonus, za cenu zásoby za každé +1.',
       poolFlag: 'Pracuje se jmenovanou zásobou místo výchozí.',
       pools: 'Zobrazí zásoby bodů a jejich nastavení.',
       poolEdit: 'Přidá zásobu, nebo jednu smaže. Body v denících zůstanou, jak jsou.',
@@ -1702,7 +1702,7 @@ const InspirationTrackerMod = (() => {
     helpPlayer: {
       menu: 'Zobrazí tvé postavy a zda mají inspiraci.',
       spend: 'Využije inspiraci za vybranou postavu.',
-      boost: 'Utratí body ze zásoby a přidá k hodu daný bonus.',
+      boost: 'Využije body ze zásoby a přidá k hodu daný bonus.',
       party: 'Zobrazí družinu, pokud to GM dovolí.',
       help: 'Zobrazí tento seznam.',
     },
@@ -1732,9 +1732,9 @@ const InspirationTrackerMod = (() => {
         where2024:
           'Políčko Heroic Inspiration, čtené a zapisované pomocí getSheetItem a setSheetItem.',
         points: [
-          'Zaškrtnutí nebo zrušení políčka v deníku se projeví okamžitě: značka ho následuje a zrušení se počítá jako využití.',
-          'Když je Název nastaven na „Podle deníku“, každá postava D&D 2024 použije pravidla zvolená v nastavení svého deníku: pravidla 2024 říkají Hrdinská inspirace, pravidla 2014 Inspirace.',
-          'Postav bez kteréhokoli z těchto deníků se nic netýká, takže tokeny CP se nemění.',
+          'Zaškrtnutí nebo zrušení políčka v deníku se projeví okamžitě: značka se podle něj upraví a zrušení se počítá jako využití.',
+          'Když je Pojmenování nastaveno na „Podle deníku“, každá postava D&D 2024 použije pravidla zvolená v nastavení svého deníku: pravidla 2024 říkají Hrdinská inspirace, pravidla 2014 Inspirace.',
+          'Postav, které nepoužívají ani jeden z těchto deníků, se Mod nedotýká, takže tokeny CP se nemění.',
         ],
       },
       players: {
@@ -1750,7 +1750,7 @@ const InspirationTrackerMod = (() => {
         heading: 'Předání (pravidla 2024)',
         points: [
           'Postava nemůže mít Hrdinskou inspiraci dvakrát. Když by ji postava, která ji už má, získala znovu, jsou její hráči požádáni, aby ji předali jinému členovi družiny, který ji nemá.',
-          'Volba nabízí každého člena družiny bez Hrdinské inspirace a možnost Vzdát se. Vyprší po hodině.',
+          'Hráči mohou vybrat kteréhokoli člena družiny bez Hrdinské inspirace, nebo možnost Vzdát se. Volba vyprší po hodině.',
           'Podle pravidel 2014 dostane GM jen zprávu, že postava už Inspiraci má.',
           'Vypni Předání, pokud chceš vždy dostávat jen tuto zprávu.',
         ],
@@ -1766,13 +1766,13 @@ const InspirationTrackerMod = (() => {
       pools: {
         heading: 'Zásoby bodů',
         points: [
-          'Zásoba bodů je číslo, které se hromadí a utrácí po několika: zásoba bodů inspirace, hrdinských bodů, štěstí, bennies a podobně. Funguje s jakýmkoli deníkem postavy.',
+          'Zásoba bodů je číslo, které se hromadí a využívá po několika: zásoba bodů inspirace, hrdinských bodů, štěstí, bennies a podobně. Funguje s jakýmkoli deníkem postavy.',
           'Nastav Sledování na Zásoba bodů a Dát, Odebrat a Využít budou pracovat s výchozí zásobou a zeptají se na počet bodů.',
-          'Posílit utrácí body za zvýšení hodu: napiš požadovaný bonus a cenu určí Body za +1 dané zásoby. Při 2 bodech za +1 stojí bonus 4 celkem 8 bodů. Mod útratu oznámí; bonus si k hodu přičti sám.',
-          'Útrata je odmítnuta, když postava nemá dost bodů. GM dostane zprávu, kdo co utratil, s tlačítkem Vrátit.',
+          'Posílit využívá body ke zvýšení hodu: napiš požadovaný bonus a cenu určí Body za +1 dané zásoby. Při 2 bodech za +1 stojí bonus 4 celkem 8 bodů. Mod využití oznámí; bonus si k hodu přičti sám.',
+          'Využití je odmítnuto, když postava nemá dost bodů. GM dostane zprávu, kdo co využil, s tlačítkem Vrátit.',
           'Uloženo v „Políčko zdroje v deníku“ používá políčko zdroje v deníku, které nese název zásoby, například políčko Other Resource pojmenované Inspiration v deníku D&D 2014. Když deník políčko s tímto názvem nemá, nebo při volbě „Atribut“, jsou body uloženy v obyčejném atributu, například inspiration_pool. Deník D&D 2024 používá atribut vždy.',
           'Karta družiny i hráčova vlastní karta uvádějí, kde jsou body každé postavy uloženy: název políčka v deníku, nebo atribut. Atribut se v deníku postavy nezobrazuje.',
-          'Ruční změna čísla v deníku nevadí: značka ji následuje.',
+          'Číslo v deníku klidně měň ručně: značka se podle něj upraví.',
           'Klikni na Zásoby, chceš-li přejmenovat výchozí zásobu, nastavit její cenu a maximum, nebo přidat další zásoby. Ostatní zásoby se používají jejich tlačítkem Družina, nebo přidáním --pool a názvu zásoby k příkazu.',
           'Bardic Inspiration funguje jako samostatná zásoba: klikni na Přidat zásobu a pojmenuj ji Bardic Inspiration, nastav její Maximum na 1 a vyber její Značku. GM dá 1 z karty Družina této zásoby, když bard rozdá kostku, a její držitel klikne na Využít, když ji použije. Mod označuje, kdo kostku drží; hráč si jí hodí sám.',
         ],
@@ -1781,8 +1781,8 @@ const InspirationTrackerMod = (() => {
         heading: 'Značky tokenů',
         points: [
           'Značku vyber v nastavení Značka. Uvedeny jsou barevné tečky Roll20, výchozí značky a tvé vlastní sady značek.',
-          'Přidání značky na token ručně nebo pomocí TokenMod dá postavě inspiraci. Její odebrání ji využije.',
-          'Změna značky ji okamžitě přesune na všech tokenech.',
+          'Přidání značky na token ručně nebo pomocí TokenMod dá postavě inspiraci. Odebrání značky se počítá jako využití.',
+          'Když zvolíš jinou značku, okamžitě se vymění na všech tokenech.',
           'Vlastní značky stavů deníku D&D 2024 se nenabízejí, protože je deník nastavuje sám.',
           'Nastavení Značka patří políčku inspirace v deníku. Každá zásoba bodů má vlastní Značku na kartě Zásoby a začíná s volbou Žádná. Zvol Žádná u kterékoli z nich, a na tokeny se značka nedává: karta družiny dál ukazuje, kdo má inspiraci nebo kolik bodů.',
         ],
@@ -1791,7 +1791,7 @@ const InspirationTrackerMod = (() => {
         heading: 'Příkazy',
         intro:
           'Každý příkaz začíná !inspiration. Příkazy pracují s vybranými tokeny, pokud není zadáno --ids.',
-        mods: 'Tyto příkazy mohou posílat i jiné Mods, například ze ScriptCards. Jiné Mods mohou také volat InspirationTracker.give, spend, remove a isInspired.',
+        mods: 'Tyto příkazy mohou posílat i jiné Mody, například ze ScriptCards. Jiné Mody mohou také volat InspirationTracker.give, spend, remove a isInspired.',
         colCommand: 'Příkaz',
         colDesc: 'Co dělá',
       },
@@ -1825,13 +1825,13 @@ const InspirationTrackerMod = (() => {
         colCode: 'Kód',
         colName: 'Jazyk',
         colNative: 'Původní název',
-        switch: 'Kliknutím na kód přepnete na daný jazyk.',
+        switch: 'Kliknutím na kód přepneš na daný jazyk.',
       },
       credits: {
         heading: 'Poděkování',
         original: 'Původní Mod od',
         maintainer: 'Verzi 1 udržuje',
-        support: 'Chyby a nápady hlas na fóru Roll20 pro Mods nebo na GitHubu.',
+        support: 'Chyby a nápady hlas na fóru Roll20 o Modech nebo na GitHubu.',
       },
       footer: 'Tlačítka pro všechny akce jsou v dokumentu „{deck}“.',
     },
@@ -1852,7 +1852,7 @@ const InspirationTrackerMod = (() => {
     },
     ready: {
       body: '**InspirationTracker {version}** er klar.',
-      hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+      hint: 'Slå "{setting}" til under Indstillinger for at se et lille klar-kort, hver gang API-sandkassen starter.',
     },
     terms: {
       heroic: 'Heroisk inspiration',
@@ -1921,7 +1921,7 @@ const InspirationTrackerMod = (() => {
       partyTotal: 'Gruppen i alt: {total} {term}.',
       keptBox: 'Felt på arket: {name}',
       keptAttribute: 'Attribut: {attribute}',
-      keptNote: 'Et attribut vises ikke på figurarket.',
+      keptNote: 'En attribut vises ikke på figurarket.',
     },
     prompts: {
       points: 'Point',
@@ -2042,7 +2042,7 @@ const InspirationTrackerMod = (() => {
         desc: 'Kald det Inspiration eller Heroisk inspiration. "Fra arket" bruger reglerne valgt på hvert D&D 2024-ark, og Inspiration på 2014-arket.',
       },
       announce: {
-        label: 'Meddel',
+        label: 'Meddelelser',
         desc: 'Hvem der ser chatbeskeden, når inspiration opnås eller bruges.',
       },
       fx: {
@@ -2067,7 +2067,7 @@ const InspirationTrackerMod = (() => {
       },
       showReadyMessage: {
         label: 'Vis klar-beskeden ved indlæsning',
-        desc: 'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+        desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
       },
     },
     status: {
@@ -2146,7 +2146,7 @@ const InspirationTrackerMod = (() => {
         points: [
           'Når feltet på et ark sættes eller ryddes, opdages det med det samme: markøren følger med, og at rydde det tæller som at bruge det.',
           'Med Ordlyd sat til "Fra arket" bruger hver D&D 2024-figur de regler, der er valgt i arkets indstillinger: 2024-regler siger Heroisk inspiration, 2014-regler siger Inspiration.',
-          'Figurer uden nogen af arkene lades i fred, så NPC-brikker ændres ikke.',
+          'Figurer, der bruger et andet ark, lades i fred, så NPC-brikker bliver ikke ændret.',
         ],
       },
       players: {
@@ -2161,8 +2161,8 @@ const InspirationTrackerMod = (() => {
       passOn: {
         heading: 'Giv den videre (2024-regler)',
         points: [
-          'En figur kan ikke have Heroisk inspiration to gange. Når en, der har den, ville få den igen, bliver dens spillere bedt om at give den til et andet gruppemedlem, der ikke har den.',
-          'Valget tilbyder alle gruppemedlemmer uden Heroisk inspiration, samt Lad den gå. Det udløber efter en time.',
+          'En figur kan ikke have Heroisk inspiration to gange. Når en figur, der allerede har den, ville få den igen, bliver figurens spillere bedt om at give den til et andet gruppemedlem, der ikke har den.',
+          'Spillerne kan vælge mellem alle gruppemedlemmer uden Heroisk inspiration eller Lad den gå. Valget udløber efter en time.',
           'Efter 2014-reglerne får GM bare besked om, at figuren allerede har Inspiration.',
           'Slå Giv videre fra for altid at få den besked i stedet.',
         ],
@@ -2180,21 +2180,21 @@ const InspirationTrackerMod = (() => {
         points: [
           'En pointpulje er et tal, der bygges op og bruges nogle få ad gangen: en pulje af inspirationspoint, heltepoint, held, bennies og lignende. Den virker med ethvert figurark.',
           'Sæt Sporing til Pointpulje, så virker Giv, Fjern og Brug på standardpuljen og spørger, hvor mange point.',
-          'Boost bruger point på at hæve et slag: skriv den ønskede bonus, og puljens Point pr. +1 afgør prisen. Ved 2 point pr. +1 koster en bonus på 4 i alt 8 point. Mod’en meddeler forbruget; læg selv bonussen til slaget.',
+          'Boost bruger point på at hæve et slag: skriv den ønskede bonus, og puljens Point pr. +1 afgør prisen. Ved 2 point pr. +1 koster en bonus på 4 i alt 8 point. Mod’et meddeler forbruget; læg selv bonussen til slaget.',
           'Et forbrug afvises, når figuren ikke har point nok. GM får besked om, hvem der brugte hvad, med en Fortryd-knap.',
           'Gemmes i "Arkets ressourcefelt" bruger det ressourcefelt på arket, der har puljens navn, fx et Other Resource-felt ved navn Inspiration på 2014 D&D-arket. Når arket ikke har et felt med det navn, eller med "Attribut", gemmes pointene i en almindelig attribut, fx inspiration_pool. D&D 2024-arket bruger altid attributten.',
-          'Gruppekortet og en spillers eget kort fortæller, hvor hver figurs point gemmes: navnet på feltet på arket eller attributtet. Et attribut vises ikke på figurarket.',
+          'Gruppekortet og en spillers eget kort fortæller, hvor hver figurs point gemmes: navnet på feltet på arket eller attributten. En attribut vises ikke på figurarket.',
           'Det er fint at ændre tallet på arket i hånden: markøren følger med.',
           'Klik på Puljer for at omdøbe standardpuljen, sætte dens pris og maksimum eller tilføje flere puljer. Andre puljer bruges fra deres Gruppe-knap eller ved at føje --pool og puljens navn til en kommando.',
-          "Bardic Inspiration fungerer som sin egen pulje: klik på Tilføj pulje og kald den Bardic Inspiration, sæt dens Maksimum til 1 og vælg dens Markør. GM'en giver 1 fra den puljes Gruppe-kort, når barden deler en terning ud, og indehaveren klikker på Brug, når den bruges. Mod'et markerer, hvem der har en terning; spilleren slår den selv.",
+          "Bardic Inspiration fungerer som sin egen pulje: klik på Tilføj pulje og kald den Bardic Inspiration, sæt dens Maksimum til 1 og vælg dens Markør. GM giver 1 fra den puljes Gruppe-kort, når barden deler en terning ud, og indehaveren klikker på Brug, når den bruges. Mod'et markerer, hvem der har en terning; spilleren slår den selv.",
         ],
       },
       markers: {
         heading: 'Brikmarkører',
         points: [
           'Vælg markøren med indstillingen Markør. Roll20’s farvede prikker, standardmarkørerne og dine egne markørsæt vises.',
-          'At sætte markøren på en brik i hånden eller med TokenMod giver figuren inspiration. At fjerne den bruger den.',
-          'Når markøren ændres, flyttes den straks på alle brikker.',
+          'Sætter du markøren på en brik i hånden eller med TokenMod, får figuren inspiration. Fjerner du den, tæller det som brugt.',
+          'Vælger du en anden markør, skiftes den straks på alle brikker.',
           'D&D 2024-arkets egne tilstandsmarkører tilbydes ikke, fordi arket selv sætter dem.',
           'Indstillingen Markør gælder arkets inspirationsfelt. Hver pointpulje har sin egen Markør på Puljer-kortet og starter med Ingen. Vælg Ingen for en af dem for ikke at sætte nogen markør på brikker: gruppekortet viser stadig, hvem der har inspiration, eller hvor mange point.',
         ],
@@ -2261,18 +2261,18 @@ const InspirationTrackerMod = (() => {
 
   const TRANSLATION$i = {
     welcome: {
-      body: '**InspirationTracker {version}** is klaar. Open het menu om inspiratie te geven of te gebruiken, of het groepsoverzicht om te zien wie het heeft.',
+      body: '**InspirationTracker {version}** is klaar. Open het menu om inspiratie te geven of te gebruiken, of het groepsoverzicht om te zien wie inspiratie heeft.',
     },
     ready: {
       body: '**InspirationTracker {version}** is klaar.',
-      hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
+      hint: 'Zet "{setting}" aan bij Opties om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
     },
     terms: {
       heroic: 'Heroïsche inspiratie',
       classic: 'Inspiratie',
     },
     titles: {
-      settings: 'InspirationTracker-instellingen',
+      settings: 'InspirationTracker-opties',
       help: 'InspirationTracker-commando’s',
       party: 'Inspiratie van de groep',
       poolParty: '{term} van de groep',
@@ -2291,13 +2291,13 @@ const InspirationTrackerMod = (() => {
       none: '{name} heeft geen {term}.',
       busy: '{name} wordt nog bijgewerkt. Probeer het zo meteen opnieuw.',
       passOffer:
-        '{name} heeft al {term} en kan die niet twee keer hebben. Geef hem aan een groepslid dat hem niet heeft, of laat hem gaan.',
-      passNobody: 'Elk ander groepslid heeft hem al.',
+        '{name} heeft al {term} en kan die niet twee keer hebben. Geef die aan een groepslid dat ze niet heeft, of laat ze gaan.',
+      passNobody: 'Elk ander groepslid heeft ze al.',
       passAsked: 'De spelers van {name} is gevraagd wie de {term} moet krijgen.',
       passed: '{from} geeft {term} aan {to}!',
-      passAlready: '{to} heeft hem al. Kies iemand anders.',
+      passAlready: '{to} heeft ze al. Kies iemand anders.',
       declined: '{name} laat de extra {term} gaan.',
-      undoAlready: '{name} heeft hem alweer.',
+      undoAlready: '{name} heeft ze alweer.',
       synced: 'Bladen gelezen: {checked}. Met inspiratie: {inspired}.',
       migrated:
         'Instellingen uit versie 0.1 zijn behouden: marker, speciaal effect en het type daarvan. De nieuwe instellingen beginnen op hun standaardwaarden.',
@@ -2367,11 +2367,10 @@ const InspirationTrackerMod = (() => {
         'Selecteer tokens die personages vertegenwoordigen, of voeg --ids toe met token- of personage-ID’s.',
       writeFailed: 'Kon het blad van {name} niet wijzigen.',
       offerGone: 'Die keuze is al gemaakt, of is verlopen.',
-      passInvalid: 'Kies een ander groepslid dan degene die hem heeft.',
+      passInvalid: 'Kies een ander groepslid dan degene die ze heeft.',
       undoGone: 'Dat gebruik is al ongedaan gemaakt, of is te oud.',
       unknownMarker: 'Er is geen tokenmarker met de naam "{value}".',
-      unknownMarkerHint:
-        'Gebruik de knop Marker in de instellingen om er een uit je markersets te kiezen.',
+      unknownMarkerHint: 'Gebruik de knop Marker bij Opties om er een uit je markersets te kiezen.',
       badSetting: 'Kan {key} niet op "{value}" zetten.',
       badSettingHint: 'Typ !inspiration set om elke instelling en de keuzes te zien.',
       unknownCommand: 'Onbekend commando: {command}.',
@@ -2400,12 +2399,12 @@ const InspirationTrackerMod = (() => {
       party: 'Groep',
       partyAdd: 'Aan groep toevoegen',
       partyRemove: 'Uit groep halen',
-      settings: 'Instellingen',
+      settings: 'Opties',
       macro: 'Spelersmacro',
-      sync: 'Synchroniseren',
+      sync: 'Opnieuw inlezen',
       status: 'Status',
       help: 'Help',
-      reset: 'Instellingen herstellen',
+      reset: 'Opties herstellen',
       refresh: 'Vernieuwen',
       undo: 'Ongedaan maken',
       decline: 'Laten gaan',
@@ -2477,11 +2476,11 @@ const InspirationTrackerMod = (() => {
       },
       passOn: {
         label: 'Doorgeven (2024)',
-        desc: 'Volgens de 2024-regels mag een personage dat Heroïsche inspiratie zou krijgen terwijl het die al heeft, hem aan een ander groepslid geven.',
+        desc: 'Volgens de 2024-regels mag een personage dat Heroïsche inspiratie zou krijgen terwijl het die al heeft, ze aan een ander groepslid geven.',
       },
       showReadyMessage: {
         label: 'Klaar-bericht tonen bij laden',
-        desc: 'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
+        desc: 'Fluistert de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Opties.',
       },
     },
     status: {
@@ -2503,7 +2502,7 @@ const InspirationTrackerMod = (() => {
       remove:
         'Neemt inspiratie af van de geselecteerde personages, zonder dat het als gebruikt telt.',
       toggle:
-        'Geeft inspiratie aan geselecteerde personages zonder, en neemt het af van wie het heeft.',
+        'Geeft inspiratie aan geselecteerde personages die geen inspiratie hebben, en neemt ze af van wie ze wel heeft.',
       spend: 'Gebruikt inspiratie voor de geselecteerde personages en laat het de GM weten.',
       party:
         'Toont wie in de groep inspiratie heeft, met knoppen om het te geven, af te nemen of te gebruiken.',
@@ -2523,7 +2522,7 @@ const InspirationTrackerMod = (() => {
       macro:
         'Voegt de tokenactie "Inspiration" toe, waarop spelers klikken om inspiratie te gebruiken.',
       sync: 'Leest elk blad opnieuw en zet de markers goed.',
-      set: 'Toont de instellingen, of wijzigt er een.',
+      set: 'Toont de opties, of wijzigt er een.',
       reset: 'Zet elke instelling terug op de standaardwaarde, behalve de taal.',
       status: 'Toont de versie, de gevonden bladen en de belangrijkste instellingen.',
       journal: 'Bouwt de handouts Help en Command Deck opnieuw op.',
@@ -2541,14 +2540,14 @@ const InspirationTrackerMod = (() => {
       subtitle: 'Inspiratie, Heroïsche inspiratie en puntenpools voor elk spel',
       overview: {
         heading: 'Overzicht',
-        body: 'InspirationTracker houdt D&D-inspiratie op het personageblad, de token en in de chat gelijk. Geef het via het menu, het blad of de tokenmarker, en elke token van dat personage toont de marker. Spelers kunnen het met één klik gebruiken, en de GM krijgt bericht, met een knop Ongedaan maken. Het werkt met het D&D 2024-blad, waar het Heroïsche inspiratie heet, en met het 2014 OGL-blad.',
+        body: 'InspirationTracker houdt D&D-inspiratie op het personageblad, de token en in de chat gelijk. Je geeft ze via het menu, het blad of de tokenmarker, en elke token van dat personage toont dan de marker. Spelers gebruiken ze met één klik, en de GM krijgt een bericht met een knop Ongedaan maken. De Mod werkt met het D&D 2024-blad, waar het Heroïsche inspiratie heet, en met het 2014 OGL-blad.',
       },
       quickStart: {
         heading: 'Snel aan de slag',
         steps: [
           'Open de handout Command Deck, of typ !inspiration voor het menu.',
           'Selecteer een token en klik op Geven. Het personage krijgt inspiratie en zijn tokens tonen de marker.',
-          'Klik één keer op Spelersmacro, zodat spelers een tokenactie Inspiration krijgen om het te gebruiken.',
+          'Klik één keer op Spelersmacro, zodat spelers een tokenactie Inspiration krijgen om ze te gebruiken.',
           'Klik op Groep om te zien wie inspiratie heeft.',
         ],
       },
@@ -2557,10 +2556,10 @@ const InspirationTrackerMod = (() => {
         colSheet: 'Blad',
         colWhere: 'Waar inspiratie wordt bijgehouden',
         colSheet2014: 'D&D 5E by Roll20 (2014 OGL)',
-        where2014: 'Het vakje Inspiration, attribuut "inspiration".',
+        where2014: 'Het vakje Inspiratie, attribuut "inspiration".',
         colSheet2024: 'D&D Fifth Edition (5E & 5.5E, 2024)',
         where2024:
-          'Het vakje Heroic Inspiration, gelezen en geschreven met getSheetItem en setSheetItem.',
+          'Het vakje Heroïsche inspiratie, gelezen en geschreven met getSheetItem en setSheetItem.',
         points: [
           'Het vakje op een blad aan- of uitvinken wordt meteen opgemerkt: de marker volgt, en uitvinken telt als gebruiken.',
           'Met Benaming op "Volgens het blad" gebruikt elk D&D 2024-personage de regels die in de bladinstellingen gekozen zijn: 2024-regels zeggen Heroïsche inspiratie, 2014-regels zeggen Inspiratie.',
@@ -2570,8 +2569,8 @@ const InspirationTrackerMod = (() => {
       players: {
         heading: 'Spelers',
         points: [
-          'Spelers kunnen inspiratie gebruiken voor personages die ze besturen: klik op Gebruiken in de chat, of op de tokenactie Inspiration.',
-          'De GM krijgt een bericht wie het heeft gebruikt, met een knop Ongedaan maken.',
+          'Spelers kunnen inspiratie gebruiken voor personages die ze besturen: ze klikken op Gebruiken in de chat, of op de tokenactie Inspiration.',
+          'De GM krijgt een bericht wie ze heeft gebruikt, met een knop Ongedaan maken.',
           'Wie als speler !inspiration typt, ziet zijn personages en of ze inspiratie hebben.',
           'Zet Spelers mogen gebruiken uit om het gebruik in handen van de GM te houden.',
         ],
@@ -2579,7 +2578,7 @@ const InspirationTrackerMod = (() => {
       passOn: {
         heading: 'Doorgeven (2024-regels)',
         points: [
-          'Een personage kan niet twee keer Heroïsche inspiratie hebben. Als een personage dat hem heeft hem opnieuw zou krijgen, wordt zijn spelers gevraagd hem aan een ander groepslid te geven dat hem niet heeft.',
+          'Een personage kan niet twee keer Heroïsche inspiratie hebben. Zou een personage dat ze al heeft ze opnieuw krijgen, dan wordt de spelers gevraagd ze aan een ander groepslid te geven dat ze nog niet heeft.',
           'De keuze biedt elk groepslid zonder Heroïsche inspiratie, en Laten gaan. Ze verloopt na een uur.',
           'Volgens de 2014-regels krijgt de GM alleen te horen dat het personage al Inspiratie heeft.',
           'Zet Doorgeven uit om altijd dat bericht te krijgen.',
@@ -2588,7 +2587,7 @@ const InspirationTrackerMod = (() => {
       party: {
         heading: 'De groep',
         points: [
-          'De groep bestaat uit elk personage dat een speler bestuurt. Selecteer tokens en klik op Aan groep toevoegen of Uit groep halen om hem te wijzigen.',
+          'De groep bestaat uit alle personages die door spelers worden bestuurd. Selecteer tokens en klik op Aan groep toevoegen of Uit groep halen om de groep aan te passen.',
           'Het overzicht van de GM heeft knoppen Geven, Afnemen en Gebruiken voor elk lid.',
           'Zet Spelers zien groep aan om spelers het overzicht ook te laten zien. Ze krijgen alleen knoppen Gebruiken voor hun eigen personages.',
         ],
@@ -2600,18 +2599,18 @@ const InspirationTrackerMod = (() => {
           'Zet Bijhouden op Puntenpool, en Geven, Afnemen en Gebruiken werken op de standaardpool en vragen om hoeveel punten het gaat.',
           'Boost gebruikt punten om een worp te verhogen: typ de gewenste bonus, en Punten per +1 van de pool bepaalt de kosten. Bij 2 punten per +1 kost een bonus van 4 dus 8 punten. De Mod kondigt het gebruik aan; tel de bonus zelf bij de worp op.',
           'Gebruik wordt geweigerd als het personage niet genoeg punten heeft. De GM krijgt te horen wie wat heeft gebruikt, met een knop Ongedaan maken.',
-          'Bewaard in "Resourcevakje op het blad" gebruikt het resourcevakje op het blad dat de naam van de pool heeft, zoals een vakje Other Resource met de naam Inspiration op het 2014 D&D-blad. Heeft het blad geen vakje met die naam, of staat er "Attribuut", dan worden de punten bewaard in een gewoon attribuut, zoals inspiration_pool. Het D&D 2024-blad gebruikt altijd het attribuut.',
+          'Bewaard in "Resourcevakje op het blad" gebruikt het resourcevakje op het blad dat de naam van de pool heeft, zoals een vakje Other Resource met de naam Inspiratie op het 2014 D&D-blad. Heeft het blad geen vakje met die naam, of staat er "Attribuut", dan worden de punten bewaard in een gewoon attribuut, zoals inspiration_pool. Het D&D 2024-blad gebruikt altijd het attribuut.',
           'De groepskaart en de eigen kaart van een speler zeggen waar de punten van elk personage worden bewaard: de naam van het vakje op het blad, of het attribuut. Een attribuut wordt niet op het personageblad getoond.',
           'Het getal op het blad met de hand wijzigen kan gewoon: de marker volgt.',
           'Klik op Pools om de standaardpool te hernoemen, de kosten en het maximum in te stellen, of meer pools toe te voegen. Andere pools gebruik je met hun knop Groep, of door --pool en de naam van de pool aan een commando toe te voegen.',
-          'Bardic Inspiration werkt als een eigen pool: klik op Pool toevoegen en noem hem Bardic Inspiration, zet het Maximum op 1 en kies de Marker. De GM geeft 1 vanaf de Groep-kaart van die pool wanneer de bard een dobbelsteen uitdeelt, en de houder klikt op Gebruiken wanneer hij hem inzet. De Mod markeert wie een dobbelsteen heeft; de speler gooit hem zelf.',
+          'Bardische inspiratie kun je als aparte pool bijhouden: klik op Pool toevoegen, noem hem Bardische inspiratie, zet het Maximum op 1 en kies de Marker. Deelt de bard een dobbelsteen uit, dan geeft de GM 1 vanaf de groepskaart van die pool, en wie de dobbelsteen heeft, klikt op Gebruiken zodra hij hem inzet. De Mod laat alleen zien wie een dobbelsteen heeft; gooien doet de speler zelf.',
         ],
       },
       markers: {
         heading: 'Tokenmarkers',
         points: [
           'Kies de marker met de instelling Marker. De gekleurde stippen van Roll20, de standaardmarkers en je eigen markersets staan erbij.',
-          'De marker met de hand, of met TokenMod, aan een token toevoegen geeft het personage inspiratie. Hem eraf halen gebruikt hem.',
+          'De marker met de hand, of met TokenMod, aan een token toevoegen geeft het personage inspiratie. Haal je hem eraf, dan wordt de inspiratie gebruikt.',
           'Een andere marker kiezen verplaatst hem meteen op elke token.',
           'De eigen conditiemarkers van het D&D 2024-blad worden niet aangeboden, omdat het blad die zelf zet.',
           'De instelling Marker hoort bij het inspiratievakje op het blad. Elke puntenpool heeft een eigen Marker, op de Pools-kaart, en begint met Geen. Kies bij een van beide Geen om geen marker op tokens te zetten: de groepskaart toont nog steeds wie inspiratie heeft, of hoeveel punten.',
@@ -2626,8 +2625,8 @@ const InspirationTrackerMod = (() => {
         colDesc: 'Wat het doet',
       },
       settings: {
-        heading: 'Instellingen',
-        intro: 'Wijzig ze met de knop Instellingen, of typ !inspiration set <setting> <value>.',
+        heading: 'Opties',
+        intro: 'Wijzig ze met de knop Opties, of typ !inspiration set <setting> <value>.',
         colKey: 'Instelling',
         colName: 'Naam',
         colDesc: 'Wat het doet',
@@ -2643,7 +2642,7 @@ const InspirationTrackerMod = (() => {
       troubleshooting: {
         heading: 'Problemen oplossen',
         points: [
-          'Verschijnt de marker niet op een token? Klik op Synchroniseren om elk blad opnieuw te lezen.',
+          'Verschijnt de marker niet op een token? Klik op Opnieuw inlezen om elk blad opnieuw te lezen.',
           'Een token die geen personage vertegenwoordigt, kan geen inspiratie hebben. Koppel hem eerst aan een personage.',
           'Gebeurt er niets als een speler op Gebruiken klikt? Controleer of het personage aan die speler is toegewezen.',
           'Fouten worden naar de API-console op de pagina Mod Scripts geschreven.',
@@ -2671,7 +2670,7 @@ const InspirationTrackerMod = (() => {
       partyDesc: 'Zie wie inspiratie heeft, en kies wie in de groep zit.',
       poolsTitle: 'Puntenpool',
       poolsDesc: 'Met Bijhouden op Puntenpool: selecteer tokens, klik en typ het aantal.',
-      toolsDesc: 'Menu, instellingen, de spelersmacro en help.',
+      toolsDesc: 'Menu, opties, de spelersmacro en help.',
       footer: 'De volledige instructies staan in de handout "{help}".',
     },
   };
@@ -3088,7 +3087,7 @@ const InspirationTrackerMod = (() => {
 
   const TRANSLATION$g = {
     welcome: {
-      body: '**InspirationTracker {version}** on valmis. Avaa valikko antaaksesi tai käyttääksesi inspiraatiota, tai seurueen yleiskatsaus nähdäksesi, kenellä sitä on.',
+      body: '**InspirationTracker {version}** on valmis. Avaa valikko antaaksesi tai käyttääksesi inspiraatiota, tai avaa seurueen yleiskatsaus nähdäksesi, kenellä sitä on.',
     },
     ready: {
       body: '**InspirationTracker {version}** on valmis.',
@@ -3125,7 +3124,7 @@ const InspirationTrackerMod = (() => {
       passAlready: 'Hahmolla {to} se on jo. Valitse joku muu.',
       declined: '{name} luopuu ylimääräisestä: {term}.',
       undoAlready: 'Hahmolla {name} se on jo taas.',
-      synced: 'Luettuja lomakkeita: {checked}. Inspiraatio: {inspired}.',
+      synced: 'Luettuja lomakkeita: {checked}. Hahmoja, joilla on inspiraatio: {inspired}.',
       migrated:
         'Version 0.1 asetukset säilytettiin: tunnus, erikoistehoste ja sen tyyppi. Uudet asetukset alkavat oletusarvoista.',
       legacyCommand: 'Vanha komentosi {command} toimii yhä, kuten myös {main}.',
@@ -3307,7 +3306,7 @@ const InspirationTrackerMod = (() => {
       },
       showReadyMessage: {
         label: 'Näytä valmis-viesti latauksessa',
-        desc: 'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
+        desc: 'Kuiskaa GM:lle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
       },
     },
     status: {
@@ -3404,7 +3403,7 @@ const InspirationTrackerMod = (() => {
         heading: 'Luovuttaminen eteenpäin (2024-säännöt)',
         points: [
           'Hahmolla ei voi olla Sankarillista inspiraatiota kahdesti. Kun hahmo, jolla se on, saisi sen uudelleen, sen pelaajia pyydetään antamaan se toiselle seurueen jäsenelle, jolla sitä ei ole.',
-          'Valinnassa tarjotaan jokainen seurueen jäsen, jolla ei ole Sankarillista inspiraatiota, sekä Luovu. Se vanhenee tunnin kuluttua.',
+          'Pelaajat voivat valita kenet tahansa seurueen jäsenen, jolla ei ole Sankarillista inspiraatiota, tai Luovu. Valinta vanhenee tunnin kuluttua.',
           'Vuoden 2014 säännöissä GM:lle vain ilmoitetaan, että hahmolla on jo Inspiraatio.',
           'Kytke Luovuta eteenpäin pois, jos haluat aina saada vain sen viestin.',
         ],
@@ -3428,15 +3427,15 @@ const InspirationTrackerMod = (() => {
           'Seurueen kortti ja pelaajan oma kortti kertovat, missä kunkin hahmon pisteet säilytetään: lomakkeen ruudun nimi tai attribuutti. Attribuuttia ei näytetä hahmolomakkeella.',
           'Luvun voi hyvin muuttaa lomakkeella käsin: tunnus seuraa perässä.',
           'Napsauta Varannot nimetäksesi oletusvarannon uudelleen, asettaaksesi sen hinnan ja enimmäismäärän tai lisätäksesi varantoja. Muita varantoja käytetään niiden Seurue-painikkeesta tai lisäämällä komentoon --pool ja varannon nimi.',
-          'Bardic Inspiration toimii omana varantonaan: napsauta Lisää varanto ja anna nimeksi Bardic Inspiration, aseta Enimmäismäärä arvoon 1 ja valitse Tunnus. GM antaa 1 pisteen kyseisen varannon Seurue-kortista, kun bardi jakaa nopan, ja nopan haltija napsauttaa Käytä, kun käyttää sen. Mod merkitsee, kenellä on noppa; pelaaja heittää sen itse.',
+          'Bardic Inspiration toimii omana varantonaan: napsauta Lisää varanto ja anna nimeksi Bardic Inspiration, aseta Enimmäismäärä arvoon 1 ja valitse Tunnus. GM antaa 1 pisteen kyseisen varannon Seurue-kortista, kun bardi jakaa nopan, ja nopan haltija napsauttaa Käytä, kun hän käyttää nopan. Mod merkitsee, kenellä on noppa; pelaaja heittää sen itse.',
         ],
       },
       markers: {
         heading: 'Pelimerkkien tunnukset',
         points: [
           'Valitse tunnus Tunnus-asetuksella. Roll20:n värilliset pisteet, oletustunnukset ja omat tunnussarjasi näytetään.',
-          'Tunnuksen lisääminen pelimerkkiin käsin tai TokenModilla antaa hahmolle inspiraation. Sen poistaminen käyttää sen.',
-          'Tunnuksen vaihtaminen siirtää sen heti jokaiseen pelimerkkiin.',
+          'Tunnuksen lisääminen pelimerkkiin käsin tai TokenModilla antaa hahmolle inspiraation. Sen poistaminen lasketaan käytöksi.',
+          'Kun vaihdat tunnuksen, uusi tunnus vaihtuu heti jokaiseen pelimerkkiin.',
           'D&D 2024 -lomakkeen omia tilatunnuksia ei tarjota, koska lomake asettaa ne itse.',
           'Tunnus-asetus koskee lomakkeen inspiraatioruutua. Jokaisella pistevarannolla on oma Tunnuksensa Varannot-kortissa, ja aluksi se on Ei mitään. Valitse kumpaan tahansa Ei mitään, jolloin pelimerkkeihin ei lisätä tunnusta: seurueen kortti näyttää silti, kenellä on inspiraatio tai kuinka monta pistettä.',
         ],
@@ -3445,7 +3444,7 @@ const InspirationTrackerMod = (() => {
         heading: 'Komennot',
         intro:
           'Jokainen komento alkaa sanalla !inspiration. Komennot kohdistuvat valittuihin pelimerkkeihin, ellei --ids ole annettu.',
-        mods: 'Myös muut Mods voivat lähettää näitä komentoja, esimerkiksi ScriptCardsista. Muut Mods voivat myös kutsua funktioita InspirationTracker.give, spend, remove ja isInspired.',
+        mods: 'Myös muut Modit voivat lähettää näitä komentoja, esimerkiksi ScriptCardsista. Muut Modit voivat myös kutsua funktioita InspirationTracker.give, spend, remove ja isInspired.',
         colCommand: 'Komento',
         colDesc: 'Mitä se tekee',
       },
@@ -3539,7 +3538,7 @@ const InspirationTrackerMod = (() => {
       passed: "{from} donne l'{term} à {to} !",
       passAlready: "{to} l'a déjà. Choisissez quelqu'un d'autre.",
       declined: "{name} renonce à l'{term} en trop.",
-      undoAlready: "{name} l'a déjà de nouveau.",
+      undoAlready: "{name} l'a déjà récupérée.",
       synced: 'Fiches lues : {checked}. Avec inspiration : {inspired}.',
       migrated:
         'Les paramètres de la version 0.1 ont été conservés : marqueur, effet spécial et son type. Les nouveaux paramètres prennent leur valeur par défaut.',
@@ -3597,7 +3596,7 @@ const InspirationTrackerMod = (() => {
       poolDefault:
         'La réserve par défaut, « {name} », ne peut pas être supprimée. Elle peut être renommée.',
       poolMarkerHint:
-        "Choisissez dans vos jeux de marqueurs un marqueur que ni le réglage Marqueur ni les autres réserves n'utilisent.",
+        "Choisissez dans vos jeux de marqueurs un marqueur que ni le paramètre Marqueur ni les autres réserves n'utilisent.",
       poolSetHint: 'Tapez !inspiration pools pour voir chaque réserve et ses paramètres.',
       denied: 'Vous ne pouvez pas faire cela pour {name}.',
       gmOnly: 'Seul le MJ peut utiliser cette commande.',
@@ -3714,7 +3713,7 @@ const InspirationTrackerMod = (() => {
         desc: "Permet aux joueurs de dépenser l'inspiration des personnages qu'ils contrôlent. Le MJ est prévenu, avec un bouton Annuler.",
       },
       playerOverview: {
-        label: 'Groupe visible des joueurs',
+        label: 'Groupe visible par les joueurs',
         desc: "Permet aux joueurs de voir qui, dans le groupe, a l'inspiration.",
       },
       passOn: {
@@ -3782,14 +3781,14 @@ const InspirationTrackerMod = (() => {
       subtitle: 'Inspiration, Inspiration héroïque et réserves de points pour tous les jeux',
       overview: {
         heading: 'Présentation',
-        body: "InspirationTracker synchronise l'inspiration D&D entre la fiche de personnage, le jeton et le chat. Donnez-la depuis le menu, la fiche ou le marqueur de jeton, et tous les jetons de ce personnage affichent le marqueur. Les joueurs peuvent la dépenser en un clic, et le MJ est prévenu, avec un bouton Annuler. Il fonctionne avec la fiche D&D 2024, où elle s'appelle Inspiration héroïque, et avec la fiche OGL 2014.",
+        body: "InspirationTracker garde l'inspiration D&D synchronisée entre la fiche de personnage, le jeton et le chat. Donnez-la depuis le menu, la fiche ou le marqueur de jeton : tous les jetons de ce personnage affichent alors le marqueur. Les joueurs la dépensent en un clic, et le MJ en est averti par un message doté d'un bouton Annuler. Il fonctionne avec la fiche D&D 2024, où elle s'appelle Inspiration héroïque, et avec la fiche OGL 2014.",
       },
       quickStart: {
         heading: 'Démarrage rapide',
         steps: [
           'Ouvrez le document Command Deck, ou tapez !inspiration pour le menu.',
           "Sélectionnez un jeton et cliquez sur Donner. Le personnage gagne l'inspiration et ses jetons affichent le marqueur.",
-          'Cliquez une fois sur Macro joueurs, pour que les joueurs aient une action de jeton Inspiration pour la dépenser.',
+          "Cliquez une fois sur Macro joueurs, afin que les joueurs disposent d'une action de jeton Inspiration pour la dépenser.",
           "Cliquez sur Groupe pour voir qui a l'inspiration.",
         ],
       },
@@ -3810,7 +3809,7 @@ const InspirationTrackerMod = (() => {
       players: {
         heading: 'Joueurs',
         points: [
-          "Les joueurs peuvent dépenser l'inspiration des personnages qu'ils contrôlent : cliquez sur Dépenser dans le chat, ou sur l'action de jeton Inspiration.",
+          "Les joueurs peuvent dépenser l'inspiration des personnages qu'ils contrôlent : il leur suffit de cliquer sur Dépenser dans le chat, ou sur l'action de jeton Inspiration.",
           "Le MJ reçoit un message indiquant qui l'a dépensée, avec un bouton Annuler.",
           "Taper !inspiration montre à un joueur ses personnages et s'ils ont l'inspiration.",
           'Désactivez Dépense par les joueurs pour réserver la dépense au MJ.',
@@ -3830,7 +3829,7 @@ const InspirationTrackerMod = (() => {
         points: [
           'Le groupe comprend tous les personnages contrôlés par un joueur. Sélectionnez des jetons et cliquez sur Ajouter au groupe ou Retirer du groupe pour le modifier.',
           "La vue d'ensemble du MJ propose des boutons Donner, Retirer et Dépenser pour chaque membre.",
-          "Activez Groupe visible des joueurs pour que les joueurs voient aussi la vue d'ensemble. Ils n'ont des boutons Dépenser que pour leurs propres personnages.",
+          "Activez Groupe visible par les joueurs pour que les joueurs voient aussi la vue d'ensemble. Ils n'ont des boutons Dépenser que pour leurs propres personnages.",
         ],
       },
       pools: {
@@ -3844,7 +3843,7 @@ const InspirationTrackerMod = (() => {
           "La carte du groupe et la carte personnelle d'un joueur indiquent où sont conservés les points de chaque personnage : le nom de la case de la fiche, ou l'attribut. Un attribut n'est pas affiché sur la fiche de personnage.",
           'Modifier le nombre à la main sur la fiche ne pose aucun problème : le marqueur suit.',
           "Cliquez sur Réserves pour renommer la réserve par défaut, régler son coût et son maximum, ou ajouter d'autres réserves. Les autres réserves s'utilisent depuis leur bouton Groupe, ou en ajoutant --pool et le nom de la réserve à une commande.",
-          "Bardic Inspiration fonctionne comme une réserve à part : cliquez sur Ajouter une réserve et nommez-la Bardic Inspiration, réglez son Maximum sur 1 et choisissez son Marqueur. Le MJ donne 1 depuis la carte Groupe de cette réserve quand le barde distribue un dé, et son détenteur clique sur Dépenser quand il l'utilise. Le Mod indique qui détient un dé ; le joueur le lance lui-même.",
+          "L'Inspiration bardique peut se gérer comme une réserve à part : cliquez sur Ajouter une réserve, nommez-la Inspiration bardique, réglez son Maximum sur 1 et choisissez son Marqueur. Quand le barde accorde un dé, le MJ donne 1 depuis la carte du groupe de cette réserve, et celui qui détient le dé clique sur Dépenser au moment de l'utiliser. Le Mod se contente d'indiquer qui détient un dé ; c'est le joueur qui le lance.",
         ],
       },
       markers: {
@@ -3854,7 +3853,7 @@ const InspirationTrackerMod = (() => {
           "Ajouter le marqueur à un jeton à la main, ou avec TokenMod, donne l'inspiration au personnage. Le retirer la dépense.",
           'Changer de marqueur le remplace immédiatement sur tous les jetons.',
           "Les marqueurs d'état propres à la fiche D&D 2024 ne sont pas proposés, car la fiche les gère elle-même.",
-          "Le réglage Marqueur concerne la case d'inspiration de la fiche. Chaque réserve de points a son propre Marqueur, sur la carte Réserves, et commence avec Aucun. Choisissez Aucun pour l'un ou l'autre afin de ne mettre aucun marqueur sur les jetons : la carte du groupe indique toujours qui a l'inspiration, ou combien de points.",
+          "Le paramètre Marqueur concerne la case d'inspiration de la fiche. Chaque réserve de points a son propre Marqueur, sur la carte Réserves, et commence avec Aucun. Choisissez Aucun pour l'un ou l'autre afin de ne mettre aucun marqueur sur les jetons : la carte du groupe indique toujours qui a l'inspiration, ou combien de points.",
         ],
       },
       commands: {
@@ -3924,14 +3923,14 @@ const InspirationTrackerMod = (() => {
     },
     ready: {
       body: '**InspirationTracker {version}** ist bereit.',
-      hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
+      hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Optionen ein.',
     },
     terms: {
       heroic: 'Heldenhafte Inspiration',
       classic: 'Inspiration',
     },
     titles: {
-      settings: 'InspirationTracker-Einstellungen',
+      settings: 'InspirationTracker-Optionen',
       help: 'InspirationTracker-Befehle',
       party: 'Inspiration der Gruppe',
       poolParty: '{term} der Gruppe',
@@ -3982,7 +3981,7 @@ const InspirationTrackerMod = (() => {
       introFlag:
         'Die Erfassung steht auf dem Inspirationsfeld des Bogens. Stelle sie auf Punktepool, damit Geben und Ausgeben auf den Pool „{name}“ wirken. Andere Pools nutzt du mit --pool.',
       introPool:
-        'Geben, Ausgeben und Verstärken wirken auf „{name}“. Andere Pools nutzt du über ihren Gruppe-Button oder mit --pool.',
+        'Geben, Ausgeben und Verstärken wirken auf „{name}“. Andere Pools nutzt du über ihren Button Gruppe oder mit --pool.',
       defaultLabel: '{name} (Standard)',
       name: 'Name',
       source: 'Gespeichert in',
@@ -4030,9 +4029,10 @@ const InspirationTrackerMod = (() => {
       undoGone: 'Diese Ausgabe wurde bereits rückgängig gemacht oder ist zu alt.',
       unknownMarker: 'Es gibt keinen Token-Marker namens „{value}“.',
       unknownMarkerHint:
-        'Nutze den Marker-Button in den Einstellungen, um einen aus deinen Marker-Sets auszuwählen.',
+        'Nutze den Button Marker in den Optionen, um einen aus deinen Marker-Sets auszuwählen.',
       badSetting: '{key} kann nicht auf „{value}“ gesetzt werden.',
-      badSettingHint: 'Gib !inspiration set ein, um alle Einstellungen und ihre Optionen zu sehen.',
+      badSettingHint:
+        'Gib !inspiration set ein, um alle Einstellungen und ihre möglichen Werte zu sehen.',
       unknownCommand: 'Unbekannter Befehl: {command}.',
       unknownCommandHint: 'Gib !inspiration help ein, um die Befehlsliste zu sehen.',
     },
@@ -4059,13 +4059,13 @@ const InspirationTrackerMod = (() => {
       party: 'Gruppe',
       partyAdd: 'Zur Gruppe hinzufügen',
       partyRemove: 'Aus Gruppe entfernen',
-      settings: 'Einstellungen',
-      macro: 'Spielermakro',
-      sync: 'Synchronisieren',
+      settings: 'Optionen',
+      macro: 'Spieler-Makro',
+      sync: 'Abgleichen',
       status: 'Status',
       help: 'Hilfe',
-      reset: 'Einstellungen zurücksetzen',
-      refresh: 'Aktualisieren',
+      reset: 'Optionen zurücksetzen',
+      refresh: 'Neu laden',
       undo: 'Rückgängig',
       decline: 'Verzichten',
       boost: 'Verstärken',
@@ -4140,7 +4140,7 @@ const InspirationTrackerMod = (() => {
       },
       showReadyMessage: {
         label: 'Bereit-Meldung beim Laden zeigen',
-        desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
+        desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Buttons Menü, Hilfe und Optionen.',
       },
     },
     status: {
@@ -4181,7 +4181,7 @@ const InspirationTrackerMod = (() => {
       undo: 'Gibt ausgegebene Inspiration zurück. Die ID steht in der SL-Nachricht zur Ausgabe.',
       macro: 'Fügt die Token-Aktion „Inspiration“ hinzu, mit der Spieler Inspiration ausgeben.',
       sync: 'Liest alle Bögen neu ein und korrigiert die Marker.',
-      set: 'Zeigt die Einstellungen oder ändert eine.',
+      set: 'Zeigt die Optionen oder ändert eine Einstellung.',
       reset: 'Setzt alle Einstellungen außer der Sprache auf ihre Standardwerte zurück.',
       status: 'Zeigt die Version, die gefundenen Bögen und die wichtigsten Einstellungen.',
       journal: 'Erstellt die Hilfe- und Command-Deck-Handouts neu.',
@@ -4199,14 +4199,14 @@ const InspirationTrackerMod = (() => {
       subtitle: 'Inspiration, Heldenhafte Inspiration und Punktepools für jedes Spiel',
       overview: {
         heading: 'Überblick',
-        body: 'InspirationTracker hält D&D-Inspiration auf Charakterbogen, Token und im Chat synchron. Gib sie über das Menü, den Bogen oder den Token-Marker, und jeder Token dieses Charakters zeigt den Marker. Spieler können sie mit einem Klick ausgeben, und die SL wird informiert, mit einem Rückgängig-Button. Es funktioniert mit dem D&D-2024-Bogen, wo sie Heldenhafte Inspiration heißt, und mit dem 2014-OGL-Bogen.',
+        body: 'InspirationTracker hält D&D-Inspiration auf Charakterbogen, Token und im Chat auf demselben Stand. Vergib sie über das Menü, den Bogen oder den Token-Marker, und jeder Token dieses Charakters zeigt den Marker. Spieler geben sie mit einem Klick aus, und die SL erhält eine Nachricht mit einem Rückgängig-Button. Die Mod funktioniert mit dem D&D-2024-Bogen, wo sie Heldenhafte Inspiration heißt, und mit dem 2014-OGL-Bogen.',
       },
       quickStart: {
         heading: 'Schnellstart',
         steps: [
           'Öffne das Command-Deck-Handout oder gib !inspiration für das Menü ein.',
           'Wähle einen Token aus und klicke auf Geben. Der Charakter erhält Inspiration und seine Token zeigen den Marker.',
-          'Klicke einmal auf Spielermakro, damit Spieler eine Token-Aktion Inspiration zum Ausgeben bekommen.',
+          'Klicke einmal auf Spieler-Makro, damit Spieler eine Token-Aktion Inspiration zum Ausgeben bekommen.',
           'Klicke auf Gruppe, um zu sehen, wer Inspiration hat.',
         ],
       },
@@ -4261,8 +4261,8 @@ const InspirationTrackerMod = (() => {
           'Gespeichert in „Ressourcenfeld des Bogens“ nutzt das Ressourcenfeld auf dem Bogen, das den Namen des Pools trägt, etwa ein Feld Other Resource namens Inspiration auf dem D&D-Bogen von 2014. Hat der Bogen kein Feld mit diesem Namen, oder bei „Attribut“, werden die Punkte in einem einfachen Attribut gespeichert, etwa inspiration_pool. Der D&D-2024-Bogen nutzt immer das Attribut.',
           'Die Gruppenkarte und die eigene Karte eines Spielers nennen, wo die Punkte jedes Charakters gespeichert sind: der Name des Feldes auf dem Bogen oder das Attribut. Ein Attribut wird auf dem Charakterbogen nicht angezeigt.',
           'Die Zahl von Hand auf dem Bogen zu ändern ist in Ordnung: Der Marker folgt.',
-          'Klicke auf Pools, um den Standardpool umzubenennen, seine Kosten und sein Maximum festzulegen oder weitere Pools hinzuzufügen. Andere Pools nutzt du über ihren Gruppe-Button oder indem du --pool und den Namen des Pools an einen Befehl anhängst.',
-          'Bardic Inspiration funktioniert als eigener Pool: Klicke auf Pool hinzufügen und nenne ihn Bardic Inspiration, setze sein Maximum auf 1 und wähle seinen Marker. Der GM gibt 1 über die Gruppe-Karte dieses Pools, wenn der Barde einen Würfel vergibt, und wer ihn hält, klickt auf Ausgeben, wenn er ihn einsetzt. Der Mod markiert, wer einen Würfel hält; der Spieler würfelt ihn selbst.',
+          'Klicke auf Pools, um den Standardpool umzubenennen, seine Kosten und sein Maximum festzulegen oder weitere Pools hinzuzufügen. Andere Pools nutzt du über ihren Button Gruppe oder indem du --pool und den Namen des Pools an einen Befehl anhängst.',
+          'Bardische Inspiration lässt sich als eigener Pool führen: Klicke auf Pool hinzufügen, nenne ihn Bardische Inspiration, setze sein Maximum auf 1 und wähle seinen Marker. Vergibt der Barde einen Würfel, gibt die SL über die Gruppenkarte dieses Pools 1 Punkt, und wer den Würfel hat, klickt beim Einsetzen auf Ausgeben. Die Mod zeigt nur an, wer einen Würfel hat; würfeln muss der Spieler selbst.',
         ],
       },
       markers: {
@@ -4272,7 +4272,7 @@ const InspirationTrackerMod = (() => {
           'Fügst du einem Token den Marker von Hand oder mit TokenMod hinzu, erhält der Charakter Inspiration. Entfernst du ihn, wird sie ausgegeben.',
           'Wird der Marker geändert, wechselt er sofort auf allen Token.',
           'Die eigenen Zustandsmarker des D&D-2024-Bogens werden nicht angeboten, da der Bogen sie selbst setzt.',
-          'Die Einstellung Marker gilt für das Inspirationsfeld des Bogens. Jeder Punktepool hat einen eigenen Marker auf der Pools-Karte und beginnt mit Keiner. Wähle bei einem von beiden Keiner, damit kein Marker auf Tokens gesetzt wird: Die Gruppenkarte zeigt weiterhin, wer Inspiration hat oder wie viele Punkte.',
+          'Die Einstellung Marker gilt für das Inspirationsfeld des Bogens. Jeder Punktepool hat einen eigenen Marker auf der Pools-Karte und beginnt mit Keiner. Wähle bei einem von beiden Keiner, damit kein Marker auf Token gesetzt wird: Die Gruppenkarte zeigt weiterhin, wer Inspiration hat oder wie viele Punkte.',
         ],
       },
       commands: {
@@ -4284,9 +4284,9 @@ const InspirationTrackerMod = (() => {
         colDesc: 'Funktion',
       },
       settings: {
-        heading: 'Einstellungen',
+        heading: 'Optionen',
         intro:
-          'Ändere sie mit dem Button Einstellungen oder gib !inspiration set <setting> <value> ein.',
+          'Ändere sie mit dem Button Optionen oder gib !inspiration set <setting> <value> ein.',
         colKey: 'Einstellung',
         colName: 'Name',
         colDesc: 'Funktion',
@@ -4302,7 +4302,7 @@ const InspirationTrackerMod = (() => {
       troubleshooting: {
         heading: 'Fehlerbehebung',
         points: [
-          'Marker erscheint nicht auf einem Token? Klicke auf Synchronisieren, um alle Bögen neu einzulesen.',
+          'Marker erscheint nicht auf einem Token? Klicke auf Abgleichen, um alle Bögen neu einzulesen.',
           'Ein Token, der keinen Charakter darstellt, kann keine Inspiration haben. Verknüpfe ihn zuerst mit einem Charakter.',
           'Nichts passiert, wenn ein Spieler auf Ausgeben klickt? Prüfe, ob der Charakter diesem Spieler zugewiesen ist.',
           'Fehler werden in die API-Konsole auf der Seite Mod Scripts geschrieben.',
@@ -4331,7 +4331,7 @@ const InspirationTrackerMod = (() => {
       poolsTitle: 'Punktepool',
       poolsDesc:
         'Wenn Erfassung auf Punktepool steht: Token auswählen, klicken und die Zahl eingeben.',
-      toolsDesc: 'Menü, Einstellungen, das Spielermakro und Hilfe.',
+      toolsDesc: 'Menü, Optionen, das Spieler-Makro und Hilfe.',
       footer: 'Die vollständige Anleitung steht im Handout „{help}“.',
     },
   };
@@ -4342,7 +4342,7 @@ const InspirationTrackerMod = (() => {
     },
     ready: {
       body: 'Το **InspirationTracker {version}** είναι έτοιμο.',
-      hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
+      hint: 'Για να βλέπεις μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποίησε το «{setting}» στις Ρυθμίσεις.',
     },
     terms: {
       heroic: 'Ηρωική Έμπνευση',
@@ -4370,7 +4370,7 @@ const InspirationTrackerMod = (() => {
       passOffer:
         '{name}: έχει ήδη {term} και δεν μπορεί να την έχει δύο φορές. Δώσ’ την σε μέλος της ομάδας που δεν την έχει, ή άφησέ την.',
       passNobody: 'Όλα τα άλλα μέλη της ομάδας την έχουν ήδη.',
-      passAsked: 'Ρωτήθηκαν οι παίκτες του {name} ποιος θα πάρει {term}.',
+      passAsked: 'Ρωτήθηκαν οι παίκτες του {name} ποιος θα πάρει την {term}.',
       passed: '{from} δίνει {term} σε {to}!',
       passAlready: '{to}: την έχει ήδη. Διάλεξε κάποιον άλλο.',
       declined: '{name}: αφήνει την επιπλέον {term}.',
@@ -4428,7 +4428,7 @@ const InspirationTrackerMod = (() => {
       poolExists: 'Υπάρχει ήδη απόθεμα με όνομα «{value}».',
       poolFull: 'Δεν υπάρχει χώρος για άλλο απόθεμα.',
       poolNameHint:
-        'Χρησιμοποίησε όνομα έως 40 γράμματα, ψηφία και κενά που δεν το έχει άλλο απόθεμα.',
+        'Χρησιμοποίησε όνομα έως 40 χαρακτήρων (γράμματα, ψηφία και κενά) που δεν έχει άλλο απόθεμα.',
       poolDefault:
         'Το προεπιλεγμένο απόθεμα, «{name}», δεν μπορεί να διαγραφεί. Μπορεί να μετονομαστεί.',
       poolMarkerHint:
@@ -4468,7 +4468,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{count} από {total} έχουν {term}.',
     },
     buttons: {
-      hideReady: 'Απόκρυψη κατά τη φόρτωση',
+      hideReady: 'Απόκρυψη στη φόρτωση',
       menu: 'Μενού',
       give: 'Δώσε',
       remove: 'Αφαίρεσε',
@@ -4558,7 +4558,7 @@ const InspirationTrackerMod = (() => {
       },
       showReadyMessage: {
         label: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
-        desc: 'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
+        desc: 'Ψιθυρίζει στον GM μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
       },
     },
     status: {
@@ -4663,7 +4663,7 @@ const InspirationTrackerMod = (() => {
       party: {
         heading: 'Η ομάδα',
         points: [
-          'Η ομάδα είναι κάθε χαρακτήρας που ελέγχει ένας παίκτης. Επίλεξε πιόνια και πάτησε Προσθήκη στην ομάδα ή Αφαίρεση από την ομάδα για να την αλλάξεις.',
+          'Στην ομάδα ανήκει κάθε χαρακτήρας που ελέγχει ένας παίκτης. Επίλεξε πιόνια και πάτησε Προσθήκη στην ομάδα ή Αφαίρεση από την ομάδα για να την αλλάξεις.',
           'Η επισκόπηση του GM έχει κουμπιά Δώσε, Αφαίρεσε και Ξόδεψε για κάθε μέλος.',
           'Ενεργοποίησε το Οι παίκτες βλέπουν την ομάδα για να βλέπουν και οι παίκτες την επισκόπηση. Παίρνουν κουμπιά Ξόδεψε μόνο για τους δικούς τους χαρακτήρες.',
         ],
@@ -4677,9 +4677,9 @@ const InspirationTrackerMod = (() => {
           'Ένα ξόδεμα απορρίπτεται όταν ο χαρακτήρας δεν έχει αρκετούς πόντους. Ο GM ενημερώνεται για το ποιος ξόδεψε τι, με κουμπί Αναίρεση.',
           'Το Αποθηκεύεται σε «Πεδίο πόρου του φύλλου» χρησιμοποιεί το πεδίο πόρου του φύλλου που έχει το όνομα του αποθέματος, όπως ένα πεδίο Other Resource με όνομα Inspiration στο φύλλο D&D 2014. Όταν το φύλλο δεν έχει πεδίο με αυτό το όνομα, ή με το «Χαρακτηριστικό», οι πόντοι αποθηκεύονται σε ένα απλό χαρακτηριστικό, όπως το inspiration_pool. Το φύλλο D&D 2024 χρησιμοποιεί πάντα το χαρακτηριστικό.',
           'Η κάρτα της ομάδας και η κάρτα του ίδιου του παίκτη δείχνουν πού αποθηκεύονται οι πόντοι κάθε χαρακτήρα: το όνομα του πεδίου του φύλλου ή το χαρακτηριστικό. Ένα χαρακτηριστικό δεν εμφανίζεται στο φύλλο χαρακτήρα.',
-          'Η αλλαγή του αριθμού στο φύλλο με το χέρι δεν πειράζει: ο δείκτης ακολουθεί.',
+          'Μπορείς να αλλάξεις τον αριθμό στο φύλλο με το χέρι: ο δείκτης ακολουθεί.',
           'Πάτησε Αποθέματα για να μετονομάσεις το προεπιλεγμένο απόθεμα, να ορίσεις το κόστος και το μέγιστό του, ή να προσθέσεις κι άλλα αποθέματα. Τα άλλα αποθέματα χρησιμοποιούνται από το κουμπί Ομάδα τους, ή προσθέτοντας --pool και το όνομα του αποθέματος σε μια εντολή.',
-          'Το Bardic Inspiration λειτουργεί ως ξεχωριστό απόθεμα: πάτησε Προσθήκη αποθέματος και ονόμασέ το Bardic Inspiration, όρισε το Μέγιστο στο 1 και διάλεξε τον Δείκτη του. Ο GM δίνει 1 από την κάρτα Ομάδα αυτού του αποθέματος όταν ο βάρδος μοιράζει ένα ζάρι, και όποιος το κρατά πατά Ξόδεψε όταν το χρησιμοποιεί. Το Mod σημειώνει ποιος κρατά ζάρι· ο παίκτης το ρίχνει μόνος του.',
+          'Η Βαρδική Έμπνευση λειτουργεί ως ξεχωριστό απόθεμα: πάτησε Προσθήκη αποθέματος και ονόμασέ το Bardic Inspiration, όρισε το Μέγιστο στο 1 και διάλεξε τον Δείκτη του. Ο GM δίνει 1 από την κάρτα Ομάδα αυτού του αποθέματος όταν ο βάρδος μοιράζει ένα ζάρι, και όποιος το κρατά πατά Ξόδεψε όταν το χρησιμοποιεί. Το Mod σημειώνει ποιος κρατά ζάρι· ο παίκτης το ρίχνει μόνος του.',
         ],
       },
       markers: {
@@ -4730,7 +4730,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Κωδικός',
         colName: 'Γλώσσα',
         colNative: 'Εγγενές όνομα',
-        switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
+        switch: 'Πάτησε έναν κωδικό για να αλλάξεις σε εκείνη τη γλώσσα.',
       },
       credits: {
         heading: 'Συντελεστές',
@@ -4754,11 +4754,11 @@ const InspirationTrackerMod = (() => {
 
   const TRANSLATION$c = {
     welcome: {
-      body: '**InspirationTracker {version}** מוכן. פתחו את התפריט כדי לתת או לנצל השראה, או את סקירת החבורה כדי לראות למי יש אותה.',
+      body: '**InspirationTracker {version}** מוכן. פתח את התפריט כדי לתת השראה או להשתמש בה, או את סקירת החבורה כדי לראות למי יש אותה.',
     },
     ready: {
       body: '**InspirationTracker {version}** מוכן.',
-      hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
+      hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעל את "{setting}" בהגדרות.',
     },
     terms: {
       heroic: 'השראה הרואית',
@@ -4784,7 +4784,7 @@ const InspirationTrackerMod = (() => {
       none: 'ל-{name} אין {term}.',
       busy: '{name} עדיין מתעדכן. נסה שוב בעוד רגע.',
       passOffer:
-        'ל-{name} כבר יש {term} ואי אפשר להחזיק בה פעמיים. תן אותה לחבר בחבורה שאין לו, או וותר עליה.',
+        'ל-{name} כבר יש {term} ואי אפשר להחזיק בה פעמיים. תן אותה לחבר בחבורה שאין לו, או ותר עליה.',
       passNobody: 'לכל שאר חברי החבורה כבר יש אותה.',
       passAsked: 'השחקנים של {name} נשאלו מי יקבל את ה{term}.',
       passed: '{from} נותן {term} ל-{to}!',
@@ -4841,9 +4841,9 @@ const InspirationTrackerMod = (() => {
       poolInvalid: 'אי אפשר לקרוא למאגר "{value}".',
       poolExists: 'כבר יש מאגר בשם "{value}".',
       poolFull: 'אין מקום למאגר נוסף.',
-      poolNameHint: 'השתמש בשם של עד 40 אותיות, ספרות ורווחים שאין לאף מאגר אחר.',
+      poolNameHint: 'השתמש בשם של עד 40 תווים (אותיות, ספרות ורווחים) שאין לאף מאגר אחר.',
       poolDefault: 'אי אפשר למחוק את מאגר ברירת המחדל, "{name}". אפשר לשנות את שמו.',
-      poolMarkerHint: 'בחר מערכות הסמנים שלך סמן שההגדרה סמן והמאגרים האחרים אינם משתמשים בו.',
+      poolMarkerHint: 'בחר מערכות הסמנים שלך סמן שאינו בשימוש בהגדרה סמן או במאגרים האחרים.',
       poolSetHint: 'הקלד !inspiration pools כדי לראות כל מאגר וההגדרות שלו.',
       denied: 'אינך יכול לעשות זאת עבור {name}.',
       gmOnly: 'רק ה-GM יכול להשתמש בפקודה הזו.',
@@ -4858,7 +4858,7 @@ const InspirationTrackerMod = (() => {
       passInvalid: 'בחר חבר בחבורה שאינו זה שמחזיק בה.',
       undoGone: 'השימוש הזה כבר בוטל, או שהוא ישן מדי.',
       unknownMarker: 'אין סמן אסימון בשם "{value}".',
-      unknownMarkerHint: 'השתמש בכפתור סמן בהגדרות כדי לבחור אחד ממערכות הסמנים שלך.',
+      unknownMarkerHint: 'השתמש בכפתור סמן בהגדרות כדי לבחור אחד מערכות הסמנים שלך.',
       badSetting: 'לא ניתן להגדיר את {key} ל-"{value}".',
       badSettingHint: 'הקלד !inspiration set כדי לראות כל הגדרה והאפשרויות שלה.',
       unknownCommand: 'פקודה לא מוכרת: {command}.',
@@ -4895,7 +4895,7 @@ const InspirationTrackerMod = (() => {
       reset: 'אפס הגדרות',
       refresh: 'רענן',
       undo: 'בטל',
-      decline: 'וותר',
+      decline: 'ותר',
       boost: 'חיזוק',
       pools: 'מאגרים',
       addPool: 'הוסף מאגר',
@@ -4968,7 +4968,7 @@ const InspirationTrackerMod = (() => {
       },
       showReadyMessage: {
         label: 'הצג את הודעת המוכנות בטעינה',
-        desc: 'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
+        desc: 'לוחש ל-GM כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
       },
     },
     status: {
@@ -4994,15 +4994,15 @@ const InspirationTrackerMod = (() => {
       partyEdit: 'מוסיף את הדמויות שנבחרו לחבורה, או מוציא אותן ממנה.',
       ids: 'פועל על מזהי האסימונים או הדמויות שניתנו במקום על האסימונים שנבחרו.',
       points:
-        'עם מאגר נקודות: נותן, לוקח או מנצל את מספר הנקודות הזה. בלי מספר, 1. remove all לוקח את כל הנקודות.',
+        'עם מאגר נקודות: נותן, לוקח או משתמש במספר הנקודות הזה. בלי מספר, 1. remove all לוקח את כל הנקודות.',
       boost:
-        'עם מאגר נקודות: מנצל נקודות כדי להוסיף את הבונוס הזה להטלה, לפי העלות של המאגר לכל +1.',
+        'עם מאגר נקודות: משתמש בנקודות כדי להוסיף את הבונוס הזה להטלה, לפי העלות של המאגר לכל +1.',
       poolFlag: 'פועל על המאגר שצוין במקום על מאגר ברירת המחדל.',
       pools: 'מציג את מאגרי הנקודות וההגדרות שלהם.',
       poolEdit: 'מוסיף מאגר, או מוחק מאגר. הנקודות שבגיליונות נשארות כמו שהן.',
       poolSet:
         'משנה מאגר: השם שלו, היכן הוא נשמר (resource או attribute), כמה נקודות עולה כל +1, מספר הנקודות המרבי (0 ללא הגבלה), או סמן האסימון שלו.',
-      undo: 'מחזיר השראה שנוצלה. המזהה מופיע בהודעה ל-GM על השימוש.',
+      undo: 'מחזיר השראה שהשתמשו בה. המזהה מופיע בהודעה ל-GM על השימוש.',
       macro: 'מוסיף את פעולת האסימון "Inspiration", שהשחקנים לוחצים עליה כדי להשתמש בהשראה.',
       sync: 'קורא שוב כל גיליון ומתקן את הסמנים.',
       set: 'מציג את ההגדרות, או משנה אחת מהן.',
@@ -5014,7 +5014,7 @@ const InspirationTrackerMod = (() => {
     helpPlayer: {
       menu: 'מציג את הדמויות שלך והאם יש להן השראה.',
       spend: 'משתמש בהשראה של הדמות שנבחרה.',
-      boost: 'מנצל נקודות ממאגר כדי להוסיף את הבונוס הזה להטלה.',
+      boost: 'משתמש בנקודות ממאגר כדי להוסיף את הבונוס הזה להטלה.',
       party: 'מציג את החבורה, אם ה-GM מאפשר זאת.',
       help: 'מציג את הרשימה הזו.',
     },
@@ -5045,13 +5045,13 @@ const InspirationTrackerMod = (() => {
         points: [
           'סימון או ניקוי התיבה בגיליון מזוהה מיד: הסמן מתעדכן בהתאם, וניקוי התיבה נחשב כשימוש.',
           'כשניסוח מוגדר ל"לפי הגיליון", כל דמות D&D 2024 משתמשת בכללים שנבחרו בהגדרות הגיליון שלה: כללי 2024 אומרים השראה הרואית, כללי 2014 אומרים השראה.',
-          'דמויות שאין להן אף אחד מהגיליונות לא משתנות, כך שאסימוני דמויות שאינן שחקן לא מושפעים.',
+          'דמויות בלי אחד משני הגיליונות האלה נשארות כמו שהן, כך שאסימוני NPC לא משתנים.',
         ],
       },
       players: {
         heading: 'שחקנים',
         points: [
-          'שחקנים יכולים להשתמש בהשראה של דמויות שבשליטתם: לחיצה על השתמש בצ׳אט, או על פעולת האסימון Inspiration.',
+          'שחקנים יכולים להשתמש בהשראה של דמויות שבשליטתם, בלחיצה על השתמש בצ׳אט או על פעולת האסימון Inspiration.',
           'ה-GM מקבל הודעה מי השתמש בה, עם כפתור בטל.',
           'הקלדת !inspiration מציגה לשחקן את הדמויות שלו והאם יש להן השראה.',
           'כבה את שחקנים יכולים להשתמש כדי להשאיר את השימוש בידי ה-GM.',
@@ -5061,7 +5061,7 @@ const InspirationTrackerMod = (() => {
         heading: 'העברה הלאה (כללי 2024)',
         points: [
           'לדמות לא יכולה להיות השראה הרואית פעמיים. כשדמות שיש לה אמורה לקבל אותה שוב, השחקנים שלה מתבקשים לתת אותה לחבר אחר בחבורה שאין לו.',
-          'הבחירה מציעה כל חבר בחבורה ללא השראה הרואית, וגם וותר. היא פגה לאחר שעה.',
+          'הבחירה מציעה כל חבר בחבורה ללא השראה הרואית, וגם ותר. היא פגה לאחר שעה.',
           'לפי כללי 2014, ה-GM רק מקבל הודעה שלדמות כבר יש השראה.',
           'כבה את העברה כדי לקבל תמיד את ההודעה הזו במקום.',
         ],
@@ -5079,20 +5079,20 @@ const InspirationTrackerMod = (() => {
         points: [
           'מאגר נקודות הוא מספר שמצטבר ומנוצל כמה נקודות בכל פעם: מאגר של נקודות השראה, נקודות גיבור, מזל, bennies וכדומה. הוא עובד עם כל גיליון דמות.',
           'הגדר את מעקב למאגר נקודות, ותן, הסר והשתמש יפעלו על מאגר ברירת המחדל וישאלו כמה נקודות.',
-          'חיזוק מנצל נקודות כדי להעלות הטלה: הקלד את הבונוס הרצוי, וההגדרה נקודות לכל +1 של המאגר קובעת את העלות. ב-2 נקודות לכל +1, בונוס של 4 עולה 8 נקודות. ה-Mod מכריז על השימוש; את הבונוס הוסף להטלה בעצמך.',
+          'חיזוק משתמש בנקודות כדי להעלות הטלה: הקלד את הבונוס הרצוי, וההגדרה נקודות לכל +1 של המאגר קובעת את העלות. ב-2 נקודות לכל +1, בונוס של 4 עולה 8 נקודות. ה-Mod מכריז על השימוש; את הבונוס הוסף להטלה בעצמך.',
           'שימוש נדחה כשלדמות אין מספיק נקודות. ה-GM מקבל הודעה מי השתמש במה, עם כפתור בטל.',
-          'מקום שמירה "תיבת משאב בגיליון" משתמש בתיבת המשאב בגיליון שנושאת את שם המאגר, למשל תיבת Other Resource בשם השראה בגיליון D&D של 2014. כשאין בגיליון תיבה בשם הזה, או עם "תכונה", הנקודות נשמרות בתכונה רגילה, למשל inspiration_pool. גיליון D&D 2024 משתמש תמיד בתכונה.',
+          'מקום שמירה "תיבת משאב בגיליון" משתמש בתיבת המשאב בגיליון שנושאת את שם המאגר, למשל תיבת Other Resource בשם Inspiration בגיליון D&D של 2014. כשאין בגיליון תיבה בשם הזה, או עם "תכונה", הנקודות נשמרות בתכונה רגילה, למשל inspiration_pool. גיליון D&D 2024 משתמש תמיד בתכונה.',
           'כרטיס החבורה והכרטיס האישי של שחקן מציינים היכן נשמרות הנקודות של כל דמות: שם התיבה בגיליון, או התכונה. תכונה אינה מוצגת בגיליון הדמות.',
           'אפשר לשנות את המספר בגיליון ידנית: הסמן מתעדכן בהתאם.',
           'לחץ על מאגרים כדי לשנות את שם מאגר ברירת המחדל, לקבוע את העלות והמקסימום שלו, או להוסיף מאגרים. במאגרים אחרים משתמשים מכפתור החבורה שלהם, או על ידי הוספת --pool ושם המאגר לפקודה.',
-          'Bardic Inspiration פועל כמאגר נפרד: לחץ על הוסף מאגר וקרא לו Bardic Inspiration, קבע את המקסימום שלו ל-1 ובחר את הסמן שלו. ה-GM נותן 1 מכרטיס החבורה של המאגר הזה כשהפייטן מחלק קובייה, ומי שמחזיק בה לוחץ על השתמש כשהוא משתמש בה. ה-Mod מסמן מי מחזיק קובייה; השחקן מטיל אותה בעצמו.',
+          'השראת פייטן פועלת כמאגר נפרד: לחץ על הוסף מאגר וקרא לו Bardic Inspiration, קבע את המקסימום שלו ל-1 ובחר את הסמן שלו. ה-GM נותן 1 מכרטיס החבורה של המאגר הזה כשהפייטן מחלק קובייה, ומי שמחזיק בה לוחץ על השתמש כשהוא משתמש בה. ה-Mod מסמן מי מחזיק קובייה; השחקן מטיל אותה בעצמו.',
         ],
       },
       markers: {
         heading: 'סמני אסימון',
         points: [
           'בחר את הסמן בהגדרה סמן. הנקודות הצבעוניות של Roll20, סמני ברירת המחדל וערכות הסמנים המותאמות שלך מופיעים ברשימה.',
-          'הוספת הסמן לאסימון ידנית, או עם TokenMod, נותנת לדמות השראה. הסרתו משתמשת בה.',
+          'הוספת הסמן לאסימון ידנית, או עם TokenMod, נותנת לדמות השראה. הסרת הסמן נחשבת כשימוש בה.',
           'שינוי הסמן מעביר אותו מיד בכל האסימונים.',
           'סמני המצב של גיליון D&D 2024 עצמו אינם מוצעים, כי הגיליון מגדיר אותם בעצמו.',
           'ההגדרה סמן מיועדת לתיבת ההשראה בגיליון. לכל מאגר נקודות יש סמן משלו, בכרטיס המאגרים, והוא מתחיל עם ללא. בחר ללא באחד מהם כדי שלא יושם סמן על אסימונים: כרטיס החבורה עדיין מראה למי יש השראה, או כמה נקודות.',
@@ -5136,7 +5136,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'קוד',
         colName: 'שפה',
         colNative: 'שם מקורי',
-        switch: 'לחצו על קוד כדי לעבור לשפה זו.',
+        switch: 'לחץ על קוד כדי לעבור לשפה זו.',
       },
       credits: {
         heading: 'קרדיטים',
@@ -5159,11 +5159,11 @@ const InspirationTrackerMod = (() => {
 
   const TRANSLATION$b = {
     welcome: {
-      body: 'A **InspirationTracker {version}** készen áll. Nyisd meg a menüt az ihlet adásához vagy elköltéséhez, vagy a csapat áttekintését, hogy lásd, kinek van.',
+      body: 'Az **InspirationTracker {version}** készen áll. Nyisd meg a menüt az ihlet adásához vagy elköltéséhez, vagy a csapat áttekintését, hogy lásd, kinek van.',
     },
     ready: {
-      body: 'A **InspirationTracker {version}** készen áll.',
-      hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+      body: 'Az **InspirationTracker {version}** készen áll.',
+      hint: 'Ha az API-homokozó minden indításakor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
     },
     terms: {
       heroic: 'Hősi ihlet',
@@ -5301,7 +5301,7 @@ const InspirationTrackerMod = (() => {
       sync: 'Szinkronizálás',
       status: 'Állapot',
       help: 'Súgó',
-      reset: 'Beállítások visszaállítása',
+      reset: 'Alaphelyzet',
       refresh: 'Frissítés',
       undo: 'Visszavonás',
       decline: 'Lemondok róla',
@@ -5377,7 +5377,7 @@ const InspirationTrackerMod = (() => {
       },
       showReadyMessage: {
         label: 'Kész üzenet megjelenítése betöltéskor',
-        desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+        desc: 'Az API-homokozó minden indításakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
       },
     },
     status: {
@@ -5453,11 +5453,12 @@ const InspirationTrackerMod = (() => {
         colSheet: 'Lap',
         colWhere: 'Hol tárolódik az ihlet',
         colSheet2014: 'D&D 5E by Roll20 (2014 OGL)',
-        where2014: 'Az Ihlet mező, "inspiration" attribútum.',
+        where2014: 'Az Inspiration mező, "inspiration" attribútum.',
         colSheet2024: 'D&D Fifth Edition (5E & 5.5E, 2024)',
-        where2024: 'A Hősi ihlet mező, amelyet a getSheetItem és a setSheetItem olvas és ír.',
+        where2024:
+          'A Heroic Inspiration mező, amelyet a getSheetItem és a setSheetItem olvas és ír.',
         points: [
-          'A mező bejelölése vagy törlése a lapon azonnal észlelhető: a jelölő követi, és a törlés felhasználásnak számít.',
+          'A mező bejelölése vagy törlése a lapon azonnal észlelhető: a jelölő is igazodik hozzá, és a törlés felhasználásnak számít.',
           'Ha a Megnevezés értéke „A lap szerint”, minden D&D 2024 karakter a lapbeállításaiban választott szabályokat használja: a 2024-es szabályok Hősi ihletet, a 2014-esek Ihletet mondanak.',
           'Az egyik lappal sem rendelkező karakterek érintetlenek maradnak, így az NJK-tokenek nem változnak.',
         ],
@@ -5475,7 +5476,7 @@ const InspirationTrackerMod = (() => {
         heading: 'Továbbadás (2024-es szabályok)',
         points: [
           'Egy karakternek nem lehet kétszer Hősi ihlete. Ha egy karakter, akinek már van, újra megkapná, a játékosait megkérdezzük, hogy odaadják-e egy másik csapattagnak, akinek nincs.',
-          'A választás minden Hősi ihlet nélküli csapattagot felkínál, valamint a Lemondok róla lehetőséget. Egy óra múlva lejár.',
+          'A játékosok bármelyik Hősi ihlet nélküli csapattagot választhatják, vagy a Lemondok róla lehetőséget. A választás egy óra múlva lejár.',
           'A 2014-es szabályok szerint a KM csak értesítést kap, hogy a karakternek már van Ihlete.',
           'Kapcsold ki a Továbbadást, ha mindig inkább ezt az üzenetet szeretnéd kapni.',
         ],
@@ -5497,17 +5498,17 @@ const InspirationTrackerMod = (() => {
           'A rendszer elutasítja a felhasználást, ha a karakternek nincs elég pontja. A KM értesítést kap arról, ki mit használt fel, Visszavonás gombbal.',
           'Ha a Tárolás helye „A lap erőforrásmezője”, a lapnak azt az erőforrásmezőjét használja, amely a készlet nevét viseli, például egy Ihlet nevű Other Resource mezőt a 2014-es D&D lapon. Ha a lapon nincs ilyen nevű mező, vagy a beállítás „Attribútum”, a pontok egy egyszerű attribútumban tárolódnak, például: inspiration_pool. A D&D 2024 lap mindig az attribútumot használja.',
           'A csapat kártyája és a játékos saját kártyája megmutatja, hol tárolódnak az egyes karakterek pontjai: a lapon lévő mező neve vagy az attribútum. Az attribútum nem látszik a karakterlapon.',
-          'A számot nyugodtan átírhatod kézzel a lapon: a jelölő követi.',
+          'A számot nyugodtan átírhatod kézzel a lapon: a jelölő igazodik hozzá.',
           'Kattints a Készletek gombra az alapértelmezett készlet átnevezéséhez, árának és maximumának beállításához vagy további készletek hozzáadásához. A többi készlet a saját Csapat gombjáról használható, vagy úgy, hogy a parancshoz hozzáadod a --pool kapcsolót és a készlet nevét.',
-          'A Bardic Inspiration saját készletként működik: kattints a Készlet hozzáadása gombra, és nevezd el Bardic Inspiration néven, állítsd a Maximum értékét 1-re, és válaszd ki a Jelölőt. A GM 1 pontot ad a készlet Csapat kártyájáról, amikor a bárd kockát oszt, a birtokosa pedig a Felhasznál gombra kattint, amikor él vele. A Mod jelöli, kinél van kocka; a játékos maga dobja el.',
+          'A Bardic Inspiration saját készletként működik: kattints a Készlet hozzáadása gombra, és nevezd el Bardic Inspiration néven, állítsd a Maximum értékét 1-re, és válaszd ki a Jelölőt. A KM 1 pontot ad a készlet Csapat kártyájáról, amikor a bárd kockát oszt, a birtokosa pedig a Felhasznál gombra kattint, amikor él vele. A Mod jelöli, kinél van kocka; a játékos maga dobja el.',
         ],
       },
       markers: {
         heading: 'Tokenjelölők',
         points: [
           'A jelölőt a Jelölő beállítással választhatod ki. A Roll20 színes pöttyei, az alapértelmezett jelölők és az egyéni jelölőkészleteid szerepelnek a listában.',
-          'Ha kézzel vagy TokenModdal teszed fel a jelölőt egy tokenre, a karakter ihletet kap. Ha leveszed, felhasználja.',
-          'A jelölő módosítása azonnal áthelyezi minden tokenen.',
+          'Ha kézzel vagy TokenModdal teszed fel a jelölőt egy tokenre, a karakter ihletet kap. Ha leveszed, az felhasználásnak számít.',
+          'Ha másik jelölőt választasz, az azonnal minden tokenen lecserélődik.',
           'A D&D 2024 lap saját állapotjelölői nem szerepelnek, mert azokat a lap maga állítja be.',
           'A Jelölő beállítás a lap ihletmezőjéhez tartozik. Minden pontkészletnek saját Jelölője van a Készletek kártyán, és kezdetben Nincs. Válaszd bármelyiknél a Nincs lehetőséget, és a tokenekre nem kerül jelölő: a csapat kártyája továbbra is mutatja, kinek van ihlete, vagy hány pontja van.',
         ],
@@ -5579,14 +5580,14 @@ const InspirationTrackerMod = (() => {
     },
     ready: {
       body: '**InspirationTracker {version}** è pronto.',
-      hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+      hint: "Per vedere un breve riquadro di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Opzioni.",
     },
     terms: {
       heroic: 'Ispirazione eroica',
       classic: 'Ispirazione',
     },
     titles: {
-      settings: 'Impostazioni di InspirationTracker',
+      settings: 'Opzioni di InspirationTracker',
       help: 'Comandi di InspirationTracker',
       party: 'Ispirazione del gruppo',
       poolParty: '{term} del gruppo',
@@ -5605,7 +5606,7 @@ const InspirationTrackerMod = (() => {
       none: "{name} non ha l'{term}.",
       busy: '{name} è ancora in aggiornamento. Riprova tra un momento.',
       passOffer:
-        "{name} ha già l'{term} e non può averla due volte. Dalla a un membro del gruppo che non ce l'ha, oppure lasciala perdere.",
+        "{name} ha già l'{term} e non può averla due volte. Cedila a un membro del gruppo che non ce l'abbia, oppure lasciala perdere.",
       passNobody: "Tutti gli altri membri del gruppo ce l'hanno già.",
       passAsked: "È stato chiesto ai giocatori di {name} chi deve ricevere l'{term}.",
       passed: "{from} dà l'{term} a {to}!",
@@ -5685,7 +5686,7 @@ const InspirationTrackerMod = (() => {
       undoGone: 'Quella spesa è già stata annullata, oppure è troppo vecchia.',
       unknownMarker: 'Non esiste un segnalino chiamato «{value}».',
       unknownMarkerHint:
-        'Usa il pulsante Segnalino nelle impostazioni per sceglierne uno dai tuoi set di segnalini.',
+        'Usa il pulsante Segnalino nelle Opzioni per sceglierne uno dai tuoi set di segnalini.',
       badSetting: 'Impossibile impostare {key} su «{value}».',
       badSettingHint: 'Scrivi !inspiration set per vedere ogni impostazione e le sue opzioni.',
       unknownCommand: 'Comando sconosciuto: {command}.',
@@ -5714,12 +5715,12 @@ const InspirationTrackerMod = (() => {
       party: 'Gruppo',
       partyAdd: 'Aggiungi al gruppo',
       partyRemove: 'Togli dal gruppo',
-      settings: 'Impostazioni',
+      settings: 'Opzioni',
       macro: 'Macro giocatori',
       sync: 'Sincronizza',
       status: 'Stato',
       help: 'Aiuto',
-      reset: 'Ripristina impostazioni',
+      reset: 'Ripristina opzioni',
       refresh: 'Aggiorna',
       undo: 'Annulla',
       decline: 'Lascia perdere',
@@ -5795,7 +5796,7 @@ const InspirationTrackerMod = (() => {
       },
       showReadyMessage: {
         label: 'Mostra il messaggio di pronto al caricamento',
-        desc: "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
+        desc: "Sussurra al GM un breve riquadro con i pulsanti Menu, Aiuto e Opzioni ogni volta che parte la sandbox dell'API.",
       },
     },
     status: {
@@ -5836,7 +5837,7 @@ const InspirationTrackerMod = (() => {
       macro:
         "Aggiunge l'azione del token «Inspiration», che i giocatori cliccano per spendere l'ispirazione.",
       sync: 'Rilegge ogni scheda e sistema i segnalini.',
-      set: 'Mostra le impostazioni, oppure ne cambia una.',
+      set: 'Mostra le opzioni, oppure ne cambia una.',
       reset: 'Riporta ogni impostazione al valore predefinito, tranne la lingua.',
       status: 'Mostra la versione, le schede trovate e le impostazioni principali.',
       journal: 'Ricrea le dispense di aiuto e Command Deck.',
@@ -5854,7 +5855,7 @@ const InspirationTrackerMod = (() => {
       subtitle: 'Ispirazione, Ispirazione eroica e riserve di punti per qualsiasi gioco',
       overview: {
         heading: 'Panoramica',
-        body: "InspirationTracker mantiene allineata l'ispirazione di D&D tra scheda del personaggio, token e chat. Dalla dal menu, dalla scheda o dal segnalino del token, e ogni token di quel personaggio mostra il segnalino. I giocatori possono spenderla con un clic, e il GM viene avvisato, con un pulsante Annulla. Funziona con la scheda D&D 2024, dove si chiama Ispirazione eroica, e con la scheda OGL 2014.",
+        body: "InspirationTracker mantiene allineata l'ispirazione di D&D tra scheda del personaggio, token e chat. Puoi assegnarla dal menu, dalla scheda o dal segnalino del token, e ogni token di quel personaggio mostrerà il segnalino. I giocatori la spendono con un solo clic e il GM riceve un avviso con un pulsante Annulla. Funziona con la scheda D&D 2024, dove si chiama Ispirazione eroica, e con la scheda OGL 2014.",
       },
       quickStart: {
         heading: 'Avvio rapido',
@@ -5883,7 +5884,7 @@ const InspirationTrackerMod = (() => {
       players: {
         heading: 'Giocatori',
         points: [
-          "I giocatori possono spendere l'ispirazione per i personaggi che controllano: fai clic su Spendi in chat, oppure sull'azione del token Inspiration.",
+          "I giocatori possono spendere l'ispirazione dei personaggi che controllano: basta fare clic su Spendi in chat, oppure sull'azione del token Inspiration.",
           "Il GM riceve un messaggio che indica chi l'ha spesa, con un pulsante Annulla.",
           "Scrivendo !inspiration un giocatore vede i suoi personaggi e se hanno l'ispirazione.",
           'Disattiva I giocatori possono spendere per lasciare la spesa nelle mani del GM.',
@@ -5917,7 +5918,7 @@ const InspirationTrackerMod = (() => {
           "Il riquadro del gruppo in chat e quello personale di un giocatore dicono dove sono conservati i punti di ogni personaggio: il nome della casella della scheda, oppure l'attributo. Un attributo non è mostrato sulla scheda del personaggio.",
           'Cambiare a mano il numero sulla scheda va benissimo: il segnalino lo segue.',
           'Fai clic su Riserve per rinominare la riserva predefinita, impostarne costo e massimo, o aggiungere altre riserve. Le altre riserve si usano dal loro pulsante Gruppo, oppure aggiungendo --pool e il nome della riserva a un comando.',
-          'Bardic Inspiration funziona come una riserva a sé: fai clic su Aggiungi riserva e chiamala Bardic Inspiration, imposta il Massimo a 1 e scegli il Segnalino. Il GM dà 1 dal riquadro Gruppo di quella riserva quando il bardo assegna un dado, e chi lo possiede fa clic su Spendi quando lo usa. Il Mod segna chi possiede un dado; il giocatore lo tira da sé.',
+          "L'Ispirazione bardica si può gestire come una riserva a sé: fai clic su Aggiungi riserva, chiamala Ispirazione bardica, imposta il Massimo a 1 e scegli il Segnalino. Quando il bardo concede un dado, il GM dà 1 dal riquadro del gruppo di quella riserva, e chi ha il dado fa clic su Spendi quando lo usa. La Mod indica soltanto chi ha un dado; a tirarlo è il giocatore.",
         ],
       },
       markers: {
@@ -5939,9 +5940,9 @@ const InspirationTrackerMod = (() => {
         colDesc: 'Cosa fa',
       },
       settings: {
-        heading: 'Impostazioni',
+        heading: 'Opzioni',
         intro:
-          'Cambiale con il pulsante Impostazioni, oppure scrivi !inspiration set <setting> <value>.',
+          'Cambiale con il pulsante Opzioni, oppure scrivi !inspiration set <setting> <value>.',
         colKey: 'Impostazione',
         colName: 'Nome',
         colDesc: 'Cosa fa',
@@ -5986,14 +5987,14 @@ const InspirationTrackerMod = (() => {
       poolsTitle: 'Riserva di punti',
       poolsDesc:
         'Con Tracciamento impostato su Riserva di punti: seleziona i token, fai clic e scrivi il numero.',
-      toolsDesc: 'Menu, impostazioni, la macro giocatori e aiuto.',
+      toolsDesc: 'Menu, opzioni, la macro giocatori e aiuto.',
       footer: 'Le istruzioni complete sono nella dispensa «{help}».',
     },
   };
 
   const TRANSLATION$9 = {
     welcome: {
-      body: '**InspirationTracker {version}** の準備ができました。 メニューを開いてインスピレーションを与えたり使ったりするか、パーティーの一覧で誰が持っているかを確認してください。',
+      body: '**InspirationTracker {version}** の準備ができました。メニューを開いてインスピレーションを与えたり使ったりするか、パーティーの一覧で誰が持っているかを確認してください。',
     },
     ready: {
       body: '**InspirationTracker {version}** の準備ができました。',
@@ -6083,7 +6084,7 @@ const InspirationTrackerMod = (() => {
       poolExists: '「{value}」という名前のプールはすでにあります。',
       poolFull: 'これ以上プールを追加できません。',
       poolNameHint:
-        '文字、数字、スペースで 40 文字以内の、他のプールと重複しない名前を使ってください。',
+        '文字・数字・スペースで 40 文字以内の、他のプールと重複しない名前を使ってください。',
       poolDefault: '既定のプール「{name}」は削除できません。名前の変更はできます。',
       poolMarkerHint:
         'マーカーセットから、「マーカー」設定や他のプールが使っていないマーカーを選んでください。',
@@ -6278,7 +6279,7 @@ const InspirationTrackerMod = (() => {
         steps: [
           'コマンドデッキのハンドアウトを開くか、!inspiration と入力してメニューを開きます。',
           'トークンを選択して「与える」をクリックします。キャラクターがインスピレーションを得て、そのトークンにマーカーが表示されます。',
-          '「プレイヤー用マクロ」を一度クリックすると、プレイヤーはインスピレーションを使うためのトークンアクションを使えるようになります。',
+          '「プレイヤー用マクロ」を一度クリックすると、プレイヤーはインスピレーションを使うためのトークンアクション「Inspiration」を使えるようになります。',
           '「パーティー」をクリックすると、誰がインスピレーションを持っているかが分かります。',
         ],
       },
@@ -6331,9 +6332,9 @@ const InspirationTrackerMod = (() => {
           'キャラクターのポイントが足りない場合、使用は拒否されます。GM には誰が何を使用したかが「元に戻す」ボタン付きで通知されます。',
           '保存先が「シートのリソース欄」の場合、シート上でプールと同じ名前を持つリソース欄を使います。たとえば 2014 D&D シートで Inspiration と名付けた Other Resource 欄です。シートにその名前の欄がない場合、または保存先が「属性」の場合、ポイントは inspiration_pool のような単純な属性に保存されます。D&D 2024 シートでは常に属性を使います。',
           'パーティーのカードとプレイヤー自身のカードには、各キャラクターのポイントの保存先（シートの欄の名前、または属性）が表示されます。属性はキャラクターシートには表示されません。',
-          'シート上の数値を手で変更しても問題ありません。マーカーも追従します。',
+          'シート上の数値を手で変更してもかまいません。マーカーも自動で追従します。',
           '「プール」をクリックすると、既定のプールの名前を変更したり、コストと上限を設定したり、プールを追加したりできます。他のプールは、それぞれの「パーティー」ボタンから、またはコマンドに --pool とプール名を追加して使います。',
-          'Bardic Inspiration は専用のプールとして扱えます。「プールを追加」をクリックして Bardic Inspiration と名付け、「上限」を 1 にし、「マーカー」を選びます。バードがダイスを与えたら、GM がそのプールの「パーティー」カードから 1 を与え、持っているキャラクターは使うときに「使用」をクリックします。Mod は誰がダイスを持っているかを示すだけで、ダイスはプレイヤーが自分で振ります。',
+          'バードのインスピレーション（Bardic Inspiration）は専用のプールとして扱えます。「プールを追加」をクリックして Bardic Inspiration と名付け、「上限」を 1 にし、「マーカー」を選びます。バードがダイスを与えたら、GM がそのプールの「パーティー」カードから 1 を与え、持っているキャラクターは使うときに「使用」をクリックします。Mod は誰がダイスを持っているかを示すだけで、ダイスはプレイヤーが自分で振ります。',
         ],
       },
       markers: {
@@ -6343,7 +6344,7 @@ const InspirationTrackerMod = (() => {
           '手動または TokenMod でトークンにマーカーを付けると、キャラクターはインスピレーションを得ます。外すと使用したことになります。',
           'マーカーを変更すると、すべてのトークン上ですぐに置き換わります。',
           'D&D 2024 シート独自の状態マーカーはシート自身が設定するため、選択肢に含まれません。',
-          '「マーカー」設定はシートのインスピレーション欄のためのものです。各ポイントプールは「プール」カードに専用の「マーカー」を持ち、最初は「なし」です。どちらも「なし」を選ぶと、トークンにマーカーは付きません。パーティーのカードには、誰がインスピレーションを持っているか、またはポイント数が引き続き表示されます。',
+          '「マーカー」設定はシートのインスピレーション欄のためのものです。各ポイントプールは「プール」カードに専用の「マーカー」を持ち、最初は「なし」です。「なし」を選んだものは、トークンにマーカーを付けません。パーティーのカードには、誰がインスピレーションを持っているか、またはポイント数が引き続き表示されます。',
         ],
       },
       commands: {
@@ -6498,7 +6499,7 @@ const InspirationTrackerMod = (() => {
       poolExists: '"{value}"(이)라는 풀이 이미 있습니다.',
       poolFull: '풀을 더 추가할 자리가 없습니다.',
       poolNameHint:
-        '글자, 숫자, 공백으로 된 40자 이내의 이름 중 다른 풀이 쓰지 않는 이름을 사용하세요.',
+        '문자, 숫자, 공백으로 된 40자 이내의 이름 중 다른 풀이 쓰지 않는 이름을 사용하세요.',
       poolDefault: '기본 풀 "{name}"은(는) 삭제할 수 없습니다. 이름은 바꿀 수 있습니다.',
       poolMarkerHint: '마커 세트에서 마커 설정이나 다른 풀이 쓰지 않는 마커를 고르세요.',
       poolSetHint: '!inspiration pools를 입력하면 모든 풀과 그 설정을 볼 수 있습니다.',
@@ -6717,7 +6718,7 @@ const InspirationTrackerMod = (() => {
       passOn: {
         heading: '넘겨주기 (2024 규칙)',
         points: [
-          '캐릭터는 영웅적 영감을 두 번 가질 수 없습니다. 이미 가진 캐릭터가 다시 얻게 되면, 그 플레이어에게 영감이 없는 다른 파티원에게 넘겨주라고 묻습니다.',
+          '캐릭터는 영웅적 영감을 두 번 가질 수 없습니다. 이미 가진 캐릭터가 다시 얻게 되면, 그 플레이어에게 영웅적 영감이 없는 다른 파티원 중 누구에게 넘겨줄지 묻습니다.',
           '선택지에는 영웅적 영감이 없는 모든 파티원과 포기가 있습니다. 한 시간 뒤에 만료됩니다.',
           '2014 규칙에서는 그 캐릭터가 이미 영감을 가지고 있다고 GM에게 알리기만 합니다.',
           '항상 그 메시지만 받으려면 넘겨주기를 끄세요.',
@@ -6740,9 +6741,9 @@ const InspirationTrackerMod = (() => {
           '캐릭터의 포인트가 모자라면 사용이 거부됩니다. GM에게는 누가 무엇을 사용했는지 되돌리기 버튼과 함께 알림이 갑니다.',
           '저장 위치가 "시트의 자원 칸"이면 시트에서 풀과 같은 이름을 가진 자원 칸을 사용합니다. 예를 들어 2014 D&D 시트에서 Inspiration이라고 이름 붙인 Other Resource 칸입니다. 시트에 그 이름의 칸이 없거나 저장 위치가 "속성"이면 포인트는 inspiration_pool 같은 일반 속성에 저장됩니다. D&D 2024 시트는 항상 속성을 사용합니다.',
           '파티 카드와 플레이어 자신의 카드에는 각 캐릭터의 포인트가 저장된 위치(시트의 칸 이름 또는 속성)가 표시됩니다. 속성은 캐릭터 시트에 표시되지 않습니다.',
-          '시트의 숫자를 직접 바꿔도 괜찮습니다. 마커가 따라 바뀝니다.',
+          '시트의 숫자를 직접 바꿔도 괜찮습니다. 마커도 알아서 따라 바뀝니다.',
           '풀을 클릭하면 기본 풀의 이름을 바꾸고, 비용과 최대치를 정하고, 풀을 더 추가할 수 있습니다. 다른 풀은 각 풀의 파티 버튼으로, 또는 명령어에 --pool과 풀 이름을 덧붙여 사용합니다.',
-          'Bardic Inspiration은 별도의 풀로 쓸 수 있습니다. 풀 추가를 클릭해 Bardic Inspiration이라고 이름 붙이고, 최대치를 1로 정하고, 마커를 고릅니다. 바드가 주사위를 나눠 주면 GM이 그 풀의 파티 카드에서 1을 주고, 주사위를 가진 캐릭터는 쓸 때 사용을 클릭합니다. Mod는 누가 주사위를 가졌는지만 표시하며, 주사위는 플레이어가 직접 굴립니다.',
+          '바드의 영감(Bardic Inspiration)은 별도의 풀로 쓸 수 있습니다. 풀 추가를 클릭해 Bardic Inspiration이라고 이름 붙이고, 최대치를 1로 정하고, 마커를 고릅니다. 바드가 주사위를 나눠 주면 GM이 그 풀의 파티 카드에서 1을 주고, 주사위를 가진 캐릭터는 쓸 때 사용을 클릭합니다. Mod는 누가 주사위를 가졌는지만 표시하며, 주사위는 플레이어가 직접 굴립니다.',
         ],
       },
       markers: {
@@ -6816,7 +6817,7 @@ const InspirationTrackerMod = (() => {
 
   const TRANSLATION$7 = {
     welcome: {
-      body: '**InspirationTracker {version}** jest gotowy. Otwórz menu, aby dać lub wydać inspirację, albo przegląd drużyny, aby zobaczyć, kto ją ma.',
+      body: '**InspirationTracker {version}** jest gotowy. Otwórz menu, aby dać komuś inspirację lub jej użyć, albo przegląd drużyny, aby zobaczyć, kto ją ma.',
     },
     ready: {
       body: '**InspirationTracker {version}** jest gotowy.',
@@ -6837,14 +6838,14 @@ const InspirationTrackerMod = (() => {
     },
     messages: {
       gained: '{name} zyskuje: {term}!',
-      spent: '{name} wykorzystuje: {term}.',
-      spentBy: '{player} wykorzystuje za postać {name}: {term}.',
+      spent: '{name} używa: {term}.',
+      spentBy: '{player} używa w imieniu postaci {name}: {term}.',
       spentSheet: '{name} nie ma już: {term} (zmieniono na karcie lub żetonie).',
       restored: '{name} odzyskuje: {term}.',
       removed: 'Odebrano postaci {name}: {term}.',
       already: '{name} już ma: {term}.',
       none: '{name} nie ma: {term}.',
-      busy: '{name} jest jeszcze aktualizowany. Spróbuj ponownie za chwilę.',
+      busy: 'Postać {name} jest jeszcze aktualizowana. Spróbuj ponownie za chwilę.',
       passOffer:
         '{name} już ma: {term} i nie może mieć jej podwójnie. Przekaż ją członkowi drużyny, który jej nie ma, albo z niej zrezygnuj.',
       passNobody: 'Wszyscy pozostali członkowie drużyny już ją mają.',
@@ -6858,17 +6859,16 @@ const InspirationTrackerMod = (() => {
         'Zachowano ustawienia z wersji 0.1: znacznik, efekt specjalny i jego typ. Nowe ustawienia mają wartości domyślne.',
       legacyCommand: 'Twoje stare polecenie {command} nadal działa, podobnie jak {main}.',
       macroHint:
-        'Aby dać graczom przycisk Wykorzystaj, uruchom {command}. Doda to akcję żetonu dla wszystkich.',
+        'Aby dać graczom przycisk Użyj, uruchom {command}. Doda to akcję żetonu dla wszystkich.',
       macro:
         'Makro „{name}” jest gotowe: gracze widzą je jako akcję żetonu po zaznaczeniu żetonu, którym sterują.',
-      journal: 'Odtworzono notatki Pomocy i Panelu poleceń.',
+      journal: 'Odtworzono notatki Pomoc i Command Deck.',
     },
     pool: {
       gained: '{name} zyskuje: {term} × {amount} ({before} → {after}).',
-      spent: '{name} wykorzystuje: {term} × {amount} ({before} → {after}).',
-      boosted:
-        '{name} wykorzystuje: {term} × {amount}, aby dodać +{bonus} do rzutu ({before} → {after}).',
-      spentBy: '{player} wykorzystuje za postać {name}: {term} × {amount}.',
+      spent: '{name} używa: {term} × {amount} ({before} → {after}).',
+      boosted: '{name} używa: {term} × {amount}, aby dodać +{bonus} do rzutu ({before} → {after}).',
+      spentBy: '{player} używa w imieniu postaci {name}: {term} × {amount}.',
       restored: '{name} odzyskuje: {term} × {amount} ({before} → {after}).',
       removed: 'Odebrano postaci {name}: {term} × {amount} ({before} → {after}).',
       none: '{name} nie ma: {term}.',
@@ -6877,9 +6877,9 @@ const InspirationTrackerMod = (() => {
     },
     pools: {
       introFlag:
-        'Śledzenie jest ustawione na pole inspiracji na karcie. Ustaw je na Pula punktów, aby Daj i Wykorzystaj działały na puli „{name}”. Innych pul używa się z --pool.',
+        'Śledzenie jest ustawione na pole inspiracji na karcie. Ustaw je na Pula punktów, aby Daj i Użyj działały na puli „{name}”. Innych pul używa się z --pool.',
       introPool:
-        'Daj, Wykorzystaj i Wzmocnij działają na puli „{name}”. Innych pul używa się przyciskiem Drużyna danej puli albo z --pool.',
+        'Daj, Użyj i Wzmocnij działają na puli „{name}”. Innych pul używa się przyciskiem Drużyna danej puli albo z --pool.',
       defaultLabel: '{name} (domyślna)',
       name: 'Nazwa',
       source: 'Miejsce zapisu',
@@ -6902,7 +6902,7 @@ const InspirationTrackerMod = (() => {
       unknownPoolHint: 'Pule: {pools}.',
       badAmount: '„{value}” nie jest liczbą punktów.',
       badAmountHint: 'Użyj liczby całkowitej od 1 do 9999.',
-      boostNoPool: 'Wzmocnij wydaje punkty z puli.',
+      boostNoPool: 'Wzmocnij używa punktów z puli.',
       poolInvalid: 'Pula nie może mieć nazwy „{value}”.',
       poolExists: 'Pula o nazwie „{value}” już istnieje.',
       poolFull: 'Nie ma miejsca na kolejną pulę.',
@@ -6914,7 +6914,7 @@ const InspirationTrackerMod = (() => {
       denied: 'Nie możesz tego zrobić dla postaci {name}.',
       gmOnly: 'Tylko GM może użyć tego polecenia.',
       gmOnlyHint: 'Gracze mogą używać spend, party i help.',
-      spendOff: 'GM wyłączył wykorzystywanie inspiracji przez graczy.',
+      spendOff: 'GM wyłączył graczom używanie inspiracji.',
       noCharacter: 'Te żetony nie reprezentują postaci: {names}.',
       nothingSelected: 'Najpierw zaznacz żeton.',
       nothingSelectedHint:
@@ -6922,7 +6922,7 @@ const InspirationTrackerMod = (() => {
       writeFailed: 'Nie udało się zmienić karty postaci {name}.',
       offerGone: 'Ten wybór został już dokonany albo wygasł.',
       passInvalid: 'Wybierz członka drużyny innego niż ten, który ją ma.',
-      undoGone: 'To wykorzystanie zostało już cofnięte albo jest zbyt stare.',
+      undoGone: 'To użycie zostało już cofnięte albo jest zbyt stare.',
       unknownMarker: 'Nie ma znacznika żetonu o nazwie „{value}”.',
       unknownMarkerHint:
         'Użyj przycisku Znacznik w ustawieniach, aby wybrać go z zestawów znaczników.',
@@ -6950,7 +6950,7 @@ const InspirationTrackerMod = (() => {
       give: 'Daj',
       remove: 'Odbierz',
       toggle: 'Przełącz',
-      spend: 'Wykorzystaj',
+      spend: 'Użyj',
       party: 'Drużyna',
       partyAdd: 'Dodaj do drużyny',
       partyRemove: 'Usuń z drużyny',
@@ -6999,7 +6999,7 @@ const InspirationTrackerMod = (() => {
       },
       tracking: {
         label: 'Śledzenie',
-        desc: 'Na czym działają Daj i Wykorzystaj: na polu inspiracji na kartach D&D, którą postać ma albo jej nie ma, czy na puli punktów, które się gromadzi i wydaje po kilka naraz.',
+        desc: 'Na czym działają Daj i Użyj: na polu inspiracji na kartach D&D, którą postać ma albo jej nie ma, czy na puli punktów, które się gromadzi i używa po kilka naraz.',
       },
       marker: {
         label: 'Znacznik',
@@ -7011,7 +7011,7 @@ const InspirationTrackerMod = (() => {
       },
       announce: {
         label: 'Ogłaszanie',
-        desc: 'Kto widzi wiadomość na czacie, gdy inspiracja zostaje zdobyta lub wykorzystana.',
+        desc: 'Kto widzi wiadomość na czacie, gdy inspiracja zostaje zdobyta lub użyta.',
       },
       fx: {
         label: 'Efekt specjalny',
@@ -7022,8 +7022,8 @@ const InspirationTrackerMod = (() => {
         desc: 'Który efekt odtworzyć, np. nova-holy, albo identyfikator własnego efektu.',
       },
       playerSpend: {
-        label: 'Gracze mogą wykorzystywać',
-        desc: 'Pozwala graczom wykorzystywać inspirację postaci, którymi sterują. GM dostaje powiadomienie z przyciskiem Cofnij.',
+        label: 'Gracze mogą używać',
+        desc: 'Pozwala graczom używać inspiracji postaci, którymi sterują. GM dostaje powiadomienie z przyciskiem Cofnij.',
       },
       playerOverview: {
         label: 'Gracze widzą drużynę',
@@ -7035,7 +7035,7 @@ const InspirationTrackerMod = (() => {
       },
       showReadyMessage: {
         label: 'Pokazuj komunikat gotowości przy wczytaniu',
-        desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
+        desc: 'Przy każdym uruchomieniu piaskownicy API szepcze GM krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
       },
     },
     status: {
@@ -7054,36 +7054,36 @@ const InspirationTrackerMod = (() => {
     help: {
       menu: 'Pokazuje menu. Przy zaznaczonych żetonach daje lub odbiera inspirację, tak jak w wersji 0.1.',
       give: 'Daje inspirację zaznaczonym postaciom.',
-      remove: 'Odbiera inspirację zaznaczonym postaciom, nie licząc tego jako wykorzystania.',
+      remove: 'Odbiera inspirację zaznaczonym postaciom, nie licząc tego jako użycia.',
       toggle:
         'Daje inspirację zaznaczonym postaciom, które jej nie mają, i odbiera ją tym, które ją mają.',
-      spend: 'Wykorzystuje inspirację zaznaczonych postaci i powiadamia GM.',
+      spend: 'Używa inspiracji zaznaczonych postaci i powiadamia GM.',
       party:
-        'Pokazuje, kto w drużynie ma inspirację, z przyciskami do dawania, odbierania i wykorzystania.',
+        'Pokazuje, kto w drużynie ma inspirację, z przyciskami do dawania, odbierania i używania.',
       partyEdit: 'Dodaje zaznaczone postacie do drużyny lub je z niej usuwa.',
       ids: 'Działa na podanych identyfikatorach żetonów lub postaci zamiast na zaznaczonych żetonach.',
       points:
-        'Przy puli punktów: daje, odbiera lub wykorzystuje podaną liczbę punktów. Bez liczby: 1. remove all odbiera wszystkie punkty.',
+        'Przy puli punktów: daje, odbiera lub używa podanej liczby punktów. Bez liczby: 1. remove all odbiera wszystkie punkty.',
       boost:
-        'Przy puli punktów: wydaje punkty, aby dodać podaną premię do rzutu, według kosztu puli za każde +1.',
+        'Przy puli punktów: używa punktów, aby dodać podaną premię do rzutu, według kosztu puli za każde +1.',
       poolFlag: 'Działa na wskazanej puli zamiast na domyślnej.',
       pools: 'Pokazuje pule punktów i ich ustawienia.',
       poolEdit: 'Dodaje pulę lub ją usuwa. Punkty na kartach pozostają bez zmian.',
       poolSet:
         'Zmienia pulę: jej nazwę, miejsce zapisu (resource lub attribute), liczbę punktów za każde +1, maksymalną liczbę punktów (0 – bez limitu) albo jej znacznik żetonu.',
-      undo: 'Przywraca wykorzystaną inspirację. Identyfikator jest w wiadomości do GM o wykorzystaniu.',
-      macro: 'Dodaje akcję żetonu „Inspiration”, którą gracze klikają, aby wykorzystać inspirację.',
+      undo: 'Przywraca użytą inspirację. Identyfikator jest w wiadomości do GM o jej użyciu.',
+      macro: 'Dodaje akcję żetonu „Inspiration”, którą gracze klikają, aby użyć inspiracji.',
       sync: 'Odczytuje ponownie wszystkie karty i poprawia znaczniki.',
       set: 'Pokazuje ustawienia lub zmienia jedno z nich.',
       reset: 'Przywraca wszystkie ustawienia do domyślnych, z wyjątkiem języka.',
       status: 'Pokazuje wersję, znalezione karty i główne ustawienia.',
-      journal: 'Odtwarza notatki Pomocy i Panelu poleceń.',
+      journal: 'Odtwarza notatki Pomoc i Command Deck.',
       help: 'Pokazuje tę listę.',
     },
     helpPlayer: {
       menu: 'Pokazuje twoje postacie i to, czy mają inspirację.',
-      spend: 'Wykorzystuje inspirację zaznaczonej postaci.',
-      boost: 'Wydaje punkty z puli, aby dodać podaną premię do rzutu.',
+      spend: 'Używa inspiracji zaznaczonej postaci.',
+      boost: 'Używa punktów z puli, aby dodać podaną premię do rzutu.',
       party: 'Pokazuje drużynę, jeśli GM na to pozwala.',
       help: 'Pokazuje tę listę.',
     },
@@ -7092,14 +7092,14 @@ const InspirationTrackerMod = (() => {
       subtitle: 'Inspiracja, Bohaterska Inspiracja i pule punktów do każdej gry',
       overview: {
         heading: 'Przegląd',
-        body: 'InspirationTracker utrzymuje zgodność inspiracji D&D na karcie postaci, żetonie i czacie. Daj ją z menu, karty lub znacznika żetonu, a każdy żeton tej postaci pokaże znacznik. Gracze mogą ją wykorzystać jednym kliknięciem, a GM dostaje powiadomienie z przyciskiem Cofnij. Działa z kartą D&D 2024, gdzie nazywa się Bohaterską Inspiracją, oraz z kartą 2014 OGL.',
+        body: 'InspirationTracker utrzymuje zgodność inspiracji D&D na karcie postaci, żetonie i czacie. Daj ją z menu, karty lub znacznika żetonu, a każdy żeton tej postaci pokaże znacznik. Gracze mogą jej użyć jednym kliknięciem, a GM dostaje powiadomienie z przyciskiem Cofnij. Działa z kartą D&D 2024, gdzie nazywa się Bohaterską Inspiracją, oraz z kartą 2014 OGL.',
       },
       quickStart: {
         heading: 'Szybki start',
         steps: [
-          'Otwórz notatkę Panelu poleceń albo wpisz !inspiration, aby otworzyć menu.',
+          'Otwórz notatkę Command Deck albo wpisz !inspiration, aby otworzyć menu.',
           'Zaznacz żeton i kliknij Daj. Postać zyskuje inspirację, a jej żetony pokazują znacznik.',
-          'Kliknij raz Makro gracza, aby gracze dostali akcję żetonu Inspiration do jej wykorzystania.',
+          'Kliknij raz Makro gracza, aby gracze dostali akcję żetonu Inspiration do jej używania.',
           'Kliknij Drużyna, aby zobaczyć, kto ma inspirację.',
         ],
       },
@@ -7108,12 +7108,12 @@ const InspirationTrackerMod = (() => {
         colSheet: 'Karta',
         colWhere: 'Gdzie jest zapisana inspiracja',
         colSheet2014: 'D&D 5E by Roll20 (2014 OGL)',
-        where2014: 'Pole Inspiracja, atrybut "inspiration".',
+        where2014: 'Pole Inspiration, atrybut "inspiration".',
         colSheet2024: 'D&D Fifth Edition (5E & 5.5E, 2024)',
         where2024:
-          'Pole Bohaterska Inspiracja, odczytywane i zapisywane przez getSheetItem i setSheetItem.',
+          'Pole Heroic Inspiration, odczytywane i zapisywane przez getSheetItem i setSheetItem.',
         points: [
-          'Zaznaczenie lub odznaczenie pola na karcie jest wykrywane od razu: znacznik podąża za nim, a odznaczenie liczy się jako wykorzystanie.',
+          'Zaznaczenie lub odznaczenie pola na karcie jest wykrywane od razu: znacznik się dostosowuje, a odznaczenie liczy się jako użycie.',
           'Gdy Nazewnictwo ma wartość „Z karty”, każda postać D&D 2024 używa zasad wybranych w ustawieniach swojej karty: zasady 2024 mówią Bohaterska Inspiracja, zasady 2014 – Inspiracja.',
           'Postacie bez żadnej z tych kart są pomijane, więc żetony NPC nie są zmieniane.',
         ],
@@ -7121,17 +7121,17 @@ const InspirationTrackerMod = (() => {
       players: {
         heading: 'Gracze',
         points: [
-          'Gracze mogą wykorzystywać inspirację postaci, którymi sterują: kliknij Wykorzystaj na czacie lub akcję żetonu Inspiration.',
-          'GM dostaje wiadomość, kto ją wykorzystał, z przyciskiem Cofnij.',
-          'Wpisanie !inspiration pokazuje graczowi jego postacie i to, czy mają inspirację.',
-          'Wyłącz Gracze mogą wykorzystywać, aby wykorzystywanie zostało w rękach GM.',
+          'Gracze mogą używać inspiracji postaci, którymi sterują: kliknij Użyj na czacie lub akcję żetonu Inspiration.',
+          'GM dostaje wiadomość, kto jej użył, z przyciskiem Cofnij.',
+          'Gdy gracz wpisze !inspiration, zobaczy swoje postacie i to, czy mają inspirację.',
+          'Wyłącz Gracze mogą używać, aby tylko GM mógł używać inspiracji.',
         ],
       },
       passOn: {
         heading: 'Przekazywanie (zasady 2024)',
         points: [
           'Postać nie może mieć Bohaterskiej Inspiracji podwójnie. Gdy postać, która ją ma, miałaby ją zyskać ponownie, jej gracze są pytani, czy przekazać ją innemu członkowi drużyny, który jej nie ma.',
-          'Wybór obejmuje każdego członka drużyny bez Bohaterskiej Inspiracji oraz Zrezygnuj. Wygasa po godzinie.',
+          'Gracze mogą wybrać dowolnego członka drużyny bez Bohaterskiej Inspiracji albo Zrezygnuj. Wybór wygasa po godzinie.',
           'Według zasad 2014 GM dostaje tylko informację, że postać już ma Inspirację.',
           'Wyłącz Przekazywanie, aby zawsze dostawać tylko tę wiadomość.',
         ],
@@ -7140,30 +7140,30 @@ const InspirationTrackerMod = (() => {
         heading: 'Drużyna',
         points: [
           'Drużyna to wszystkie postacie, którymi sterują gracze. Zaznacz żetony i kliknij Dodaj do drużyny lub Usuń z drużyny, aby ją zmienić.',
-          'Przegląd GM ma przyciski Daj, Odbierz i Wykorzystaj dla każdego członka.',
-          'Włącz Gracze widzą drużynę, aby gracze też widzieli przegląd. Przyciski Wykorzystaj dostają tylko przy własnych postaciach.',
+          'Przegląd GM ma przyciski Daj, Odbierz i Użyj dla każdego członka.',
+          'Włącz Gracze widzą drużynę, aby gracze też widzieli przegląd. Przyciski Użyj dostają tylko przy własnych postaciach.',
         ],
       },
       pools: {
         heading: 'Pule punktów',
         points: [
-          'Pula punktów to liczba, która rośnie i jest wydawana po kilka punktów naraz: pula punktów inspiracji, punktów bohatera, szczęścia, bennies i tym podobnych. Działa z każdą kartą postaci.',
-          'Ustaw Śledzenie na Pula punktów, a Daj, Odbierz i Wykorzystaj będą działać na domyślnej puli i pytać o liczbę punktów.',
-          'Wzmocnij wydaje punkty, aby podnieść wynik rzutu: wpisz żądaną premię, a o koszcie decyduje ustawienie puli Punkty za +1. Przy 2 punktach za +1 premia 4 kosztuje 8 punktów. Mod ogłasza wydanie punktów; premię dodaj do rzutu samodzielnie.',
-          'Wydanie punktów jest odrzucane, gdy postać ma ich za mało. GM dostaje informację, kto co wydał, z przyciskiem Cofnij.',
+          'Pula punktów to liczba, która rośnie i jest używana po kilka punktów naraz: pula punktów inspiracji, punktów bohatera, szczęścia, bennies i tym podobnych. Działa z każdą kartą postaci.',
+          'Ustaw Śledzenie na Pula punktów, a Daj, Odbierz i Użyj będą działać na domyślnej puli i pytać o liczbę punktów.',
+          'Wzmocnij używa punktów, aby podnieść wynik rzutu: wpisz żądaną premię, a o koszcie decyduje ustawienie puli Punkty za +1. Przy 2 punktach za +1 premia 4 kosztuje 8 punktów. Mod ogłasza użycie punktów; premię dodaj do rzutu samodzielnie.',
+          'Użycie punktów jest odrzucane, gdy postać ma ich za mało. GM dostaje informację, kto czego użył, z przyciskiem Cofnij.',
           'Miejsce zapisu „Pole zasobu na karcie” używa pola zasobu na karcie, które ma nazwę puli, na przykład pola Other Resource nazwanego Inspiration na karcie D&D 2014. Gdy karta nie ma pola o tej nazwie albo wybrano „Atrybut”, punkty są zapisywane w zwykłym atrybucie, takim jak inspiration_pool. Karta D&D 2024 zawsze używa atrybutu.',
           'Przegląd drużyny i własny przegląd gracza podają, gdzie zapisane są punkty każdej postaci: nazwa pola na karcie albo atrybut. Atrybut nie jest pokazywany na karcie postaci.',
-          'Liczbę na karcie można zmieniać ręcznie: znacznik podąża za nią.',
+          'Liczbę na karcie można śmiało zmieniać ręcznie: znacznik się dostosuje.',
           'Kliknij Pule, aby zmienić nazwę domyślnej puli, ustawić jej koszt i maksimum albo dodać kolejne pule. Innych pul używa się przyciskiem Drużyna danej puli albo przez dodanie do polecenia --pool i nazwy puli.',
-          'Bardic Inspiration działa jako osobna pula: kliknij Dodaj pulę i nazwij ją Bardic Inspiration, ustaw jej Maksimum na 1 i wybierz jej Znacznik. GM daje 1 z przeglądu Drużyna tej puli, gdy bard rozdaje kość, a jej posiadacz klika Wykorzystaj, gdy jej używa. Mod oznacza, kto ma kość; gracz rzuca nią sam.',
+          'Bardic Inspiration działa jako osobna pula: kliknij Dodaj pulę i nazwij ją Bardic Inspiration, ustaw jej Maksimum na 1 i wybierz jej Znacznik. GM daje 1 z przeglądu Drużyna tej puli, gdy bard rozdaje kość, a jej posiadacz klika Użyj, gdy jej używa. Mod oznacza, kto ma kość; gracz rzuca nią sam.',
         ],
       },
       markers: {
         heading: 'Znaczniki żetonów',
         points: [
           'Wybierz znacznik w ustawieniu Znacznik. Na liście są kolorowe kropki Roll20, domyślne znaczniki i twoje własne zestawy znaczników.',
-          'Dodanie znacznika do żetonu ręcznie lub przez TokenMod daje postaci inspirację. Zdjęcie go oznacza wykorzystanie.',
-          'Zmiana znacznika od razu przenosi go na każdym żetonie.',
+          'Dodanie znacznika do żetonu ręcznie lub przez TokenMod daje postaci inspirację. Zdjęcie go oznacza użycie.',
+          'Po wybraniu innego znacznika zmienia się on od razu na każdym żetonie.',
           'Własne znaczniki stanów karty D&D 2024 nie są oferowane, bo karta ustawia je sama.',
           'Ustawienie Znacznik dotyczy pola inspiracji na karcie. Każda pula punktów ma własny Znacznik, w przeglądzie Pule, i zaczyna z opcją Brak. Wybierz Brak w jednym lub drugim miejscu, aby nie umieszczać znacznika na żetonach: przegląd drużyny nadal pokazuje, kto ma inspirację albo ile punktów.',
         ],
@@ -7196,7 +7196,7 @@ const InspirationTrackerMod = (() => {
         points: [
           'Znacznik nie pojawia się na żetonie? Kliknij Synchronizuj, aby ponownie odczytać wszystkie karty.',
           'Żeton, który nie reprezentuje postaci, nie może mieć inspiracji. Najpierw połącz go z postacią.',
-          'Nic się nie dzieje, gdy gracz klika Wykorzystaj? Sprawdź, czy postać jest przypisana do tego gracza.',
+          'Nic się nie dzieje, gdy gracz klika Użyj? Sprawdź, czy postać jest przypisana do tego gracza.',
           'Błędy są zapisywane w konsoli API na stronie Mod Scripts.',
         ],
       },
@@ -7212,12 +7212,12 @@ const InspirationTrackerMod = (() => {
         heading: 'Autorzy',
         original: 'Autor oryginalnego Moda:',
         maintainer: 'Wersję 1 utrzymuje:',
-        support: 'Zgłaszaj błędy i pomysły na forum Mod w Roll20 lub na GitHubie.',
+        support: 'Zgłaszaj błędy i pomysły na forum Roll20 poświęconym Modom lub na GitHubie.',
       },
       footer: 'Przyciski do wszystkich działań są w notatce „{deck}”.',
     },
     deck: {
-      subtitle: 'Panel poleceń',
+      subtitle: 'Command Deck',
       selectedDesc: 'Zaznacz jeden lub więcej żetonów, a potem kliknij.',
       partyDesc: 'Zobacz, kto ma inspirację, i wybierz, kto jest w drużynie.',
       poolsTitle: 'Pula punktów',
@@ -7252,7 +7252,7 @@ const InspirationTrackerMod = (() => {
     messages: {
       gained: '{name} tem {term}!',
       spent: '{name} usa {term}.',
-      spentBy: '{player} gastou {term} por {name}.',
+      spentBy: '{player} gastou a {term} de {name}.',
       spentSheet: '{name} já não tem {term} (alterado na ficha ou no token).',
       restored: '{name} recuperou {term}.',
       removed: '{term} retirada a {name}.',
@@ -7450,7 +7450,7 @@ const InspirationTrackerMod = (() => {
       },
       showReadyMessage: {
         label: 'Mostrar a mensagem de pronto ao carregar',
-        desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+        desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
       },
     },
     status: {
@@ -7506,7 +7506,7 @@ const InspirationTrackerMod = (() => {
       subtitle: 'Inspiração, Inspiração Heroica e reservas de pontos para qualquer jogo',
       overview: {
         heading: 'Visão Geral',
-        body: 'O InspirationTracker mantém a inspiração de D&D em sintonia entre a ficha da personagem, o token e o chat. Dê-a pelo menu, pela ficha ou pelo marcador do token, e todos os tokens dessa personagem mostram o marcador. Os jogadores podem gastá-la com um clique, e o Mestre é avisado, com um botão Anular. Funciona com a ficha D&D 2024, onde se chama Inspiração Heroica, e com a ficha 2014 OGL.',
+        body: 'O InspirationTracker mantém a inspiração de D&D em sintonia entre a ficha da personagem, o token e o chat. Pode dá-la pelo menu, pela ficha ou pelo marcador do token, e todos os tokens dessa personagem passam a mostrar o marcador. Os jogadores gastam-na com um só clique, e o Mestre recebe um aviso com um botão Anular. Funciona com a ficha D&D 2024, onde se chama Inspiração Heroica, e com a ficha 2014 OGL.',
       },
       quickStart: {
         heading: 'Início Rápido',
@@ -7534,7 +7534,7 @@ const InspirationTrackerMod = (() => {
       players: {
         heading: 'Jogadores',
         points: [
-          'Os jogadores podem gastar a inspiração das personagens que controlam: cliquem em Gastar no chat, ou na ação de token Inspiration.',
+          'Os jogadores podem gastar a inspiração das personagens que controlam: basta clicarem em Gastar no chat, ou na ação de token Inspiration.',
           'O Mestre recebe uma mensagem a dizer quem a gastou, com um botão Anular.',
           'Escrever !inspiration mostra ao jogador as suas personagens e se têm inspiração.',
           'Desligue Jogadores Podem Gastar para deixar o gasto nas mãos do Mestre.',
@@ -7552,7 +7552,7 @@ const InspirationTrackerMod = (() => {
       party: {
         heading: 'O Grupo',
         points: [
-          'O grupo é composto por todas as personagens que um jogador controla. Selecione tokens e clique em Adicionar ao Grupo ou Retirar do Grupo para o alterar.',
+          'O grupo é composto por todas as personagens controladas pelos jogadores. Selecione tokens e clique em Adicionar ao Grupo ou Retirar do Grupo para o alterar.',
           'A vista geral do Mestre tem botões Dar, Retirar e Gastar para cada membro.',
           'Ligue Jogadores Veem o Grupo para que os jogadores também vejam a vista geral. Só recebem botões Gastar para as suas próprias personagens.',
         ],
@@ -7562,13 +7562,13 @@ const InspirationTrackerMod = (() => {
         points: [
           'Uma reserva de pontos é um número que se vai acumulando e se gasta aos poucos: uma reserva de pontos de inspiração, pontos de herói, sorte, bennies e afins. Funciona com qualquer ficha de personagem.',
           'Defina Controlo como Reserva de pontos, e Dar, Retirar e Gastar passam a atuar sobre a reserva predefinida, perguntando quantos pontos.',
-          'Impulsionar gasta pontos para aumentar um lançamento: escreva o bónus pretendido, e o valor de Pontos por +1 da reserva determina o custo. A 2 pontos por +1, um bónus de 4 custa 8 pontos. O Mod anuncia o gasto; some o bónus ao lançamento por si.',
+          'Impulsionar gasta pontos para aumentar um lançamento: escreva o bónus pretendido, e o valor de Pontos por +1 da reserva determina o custo. A 2 pontos por +1, um bónus de 4 custa 8 pontos. O Mod anuncia o gasto; o bónus tem de ser somado ao lançamento por si.',
           'Um gasto é recusado quando a personagem não tem pontos suficientes. O Mestre é avisado de quem gastou o quê, com um botão Anular.',
-          'Guardada em "Campo de recurso da ficha" usa o campo de recurso da ficha que tem o nome da reserva, como um campo Other Resource chamado Inspiration na ficha D&D 2014. Quando a ficha não tem um campo com esse nome, ou com "Atributo", os pontos são guardados num atributo simples, como inspiration_pool. A ficha D&D 2024 usa sempre o atributo.',
+          'Guardada em "Campo de recurso da ficha" usa o campo de recurso da ficha que tem o nome da reserva, como um campo Other Resource chamado Inspiração na ficha D&D 2014. Quando a ficha não tem um campo com esse nome, ou com "Atributo", os pontos são guardados num atributo simples, como inspiration_pool. A ficha D&D 2024 usa sempre o atributo.',
           'O cartão do grupo e o cartão do próprio jogador dizem onde ficam guardados os pontos de cada personagem: o nome do campo da ficha, ou o atributo. Um atributo não é mostrado na ficha da personagem.',
           'Não há problema em alterar à mão o número na ficha: o marcador acompanha.',
           'Clique em Reservas para mudar o nome da reserva predefinida, definir o seu custo e o seu máximo, ou acrescentar mais reservas. As outras reservas usam-se a partir do respetivo botão Grupo, ou acrescentando --pool e o nome da reserva a um comando.',
-          'Bardic Inspiration funciona como uma reserva própria: clique em Adicionar Reserva e dê-lhe o nome Bardic Inspiration, defina o Máximo como 1 e escolha o Marcador. O GM dá 1 a partir do cartão Grupo dessa reserva quando o bardo distribui um dado, e quem o tem clica em Gastar quando o usa. O Mod marca quem tem um dado; o jogador lança-o por si.',
+          'A Inspiração de Bardo pode ser gerida como uma reserva própria: clique em Adicionar Reserva, dê-lhe o nome Inspiração de Bardo, defina o Máximo como 1 e escolha o Marcador. Quando o bardo concede um dado, o Mestre dá 1 a partir do cartão do grupo dessa reserva, e quem tem o dado clica em Gastar ao usá-lo. O Mod apenas indica quem tem um dado; quem o lança é o jogador.',
         ],
       },
       markers: {
@@ -7577,7 +7577,7 @@ const InspirationTrackerMod = (() => {
           'Escolha o marcador na definição Marcador. Os pontos coloridos do Roll20, os marcadores predefinidos e os seus conjuntos personalizados aparecem na lista.',
           'Adicionar o marcador a um token à mão, ou com o TokenMod, dá inspiração à personagem. Retirá-lo conta como gastar.',
           'Mudar o marcador move-o de imediato em todos os tokens.',
-          'Os marcadores de condição próprios da ficha D&D 2024 não são oferecidos, porque a ficha define-os ela própria.',
+          'Os marcadores de condição próprios da ficha D&D 2024 não são oferecidos, porque a ficha os define ela própria.',
           'A definição Marcador é para o campo de inspiração da ficha. Cada reserva de pontos tem o seu próprio Marcador, no cartão Reservas, e começa com Nenhum. Escolha Nenhum em qualquer um dos dois para não colocar marcador nos tokens: o cartão do grupo continua a mostrar quem tem inspiração, ou quantos pontos.',
         ],
       },
@@ -7646,14 +7646,14 @@ const InspirationTrackerMod = (() => {
     },
     ready: {
       body: '**InspirationTracker {version}** está pronto.',
-      hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
+      hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Opções.',
     },
     terms: {
       heroic: 'Inspiração Heroica',
       classic: 'Inspiração',
     },
     titles: {
-      settings: 'Configurações do InspirationTracker',
+      settings: 'Opções do InspirationTracker',
       help: 'Comandos do InspirationTracker',
       party: 'Inspiração do Grupo',
       poolParty: '{term} do Grupo',
@@ -7664,7 +7664,7 @@ const InspirationTrackerMod = (() => {
     messages: {
       gained: '{name} tem {term}!',
       spent: '{name} usa {term}.',
-      spentBy: '{player} gastou {term} por {name}.',
+      spentBy: '{player} gastou a {term} de {name}.',
       spentSheet: '{name} não tem mais {term} (alterado na ficha ou no token).',
       restored: '{name} tem {term} de volta.',
       removed: '{term} retirada de {name}.',
@@ -7672,9 +7672,9 @@ const InspirationTrackerMod = (() => {
       none: '{name} não tem {term}.',
       busy: '{name} ainda está sendo atualizado. Tente de novo em instantes.',
       passOffer:
-        '{name} já tem {term} e não pode tê-la duas vezes. Dê a um membro do grupo que não a tenha, ou abra mão dela.',
+        '{name} já tem {term} e não pode tê-la duas vezes. Passe-a para um membro do grupo que não a tenha, ou abra mão dela.',
       passNobody: 'Todos os outros membros do grupo já a têm.',
-      passAsked: 'Os jogadores de {name} foram perguntados sobre quem deve receber a {term}.',
+      passAsked: 'Perguntamos aos jogadores de {name} quem deve receber a {term}.',
       passed: '{from} dá {term} para {to}!',
       passAlready: '{to} já a tem. Escolha outra pessoa.',
       declined: '{name} abre mão da {term} extra.',
@@ -7751,7 +7751,7 @@ const InspirationTrackerMod = (() => {
       undoGone: 'Esse gasto já foi desfeito ou é antigo demais.',
       unknownMarker: 'Não existe marcador de token chamado "{value}".',
       unknownMarkerHint:
-        'Use o botão Marcador nas configurações para escolher um dos seus conjuntos de marcadores.',
+        'Use o botão Marcador em Opções para escolher um dos seus conjuntos de marcadores.',
       badSetting: 'Não é possível definir {key} como "{value}".',
       badSettingHint: 'Digite !inspiration set para ver todas as configurações e suas opções.',
       unknownCommand: 'Comando desconhecido: {command}.',
@@ -7780,12 +7780,12 @@ const InspirationTrackerMod = (() => {
       party: 'Grupo',
       partyAdd: 'Adicionar ao Grupo',
       partyRemove: 'Remover do Grupo',
-      settings: 'Configurações',
+      settings: 'Opções',
       macro: 'Macro de Jogador',
       sync: 'Sincronizar',
       status: 'Status',
       help: 'Ajuda',
-      reset: 'Redefinir Configurações',
+      reset: 'Redefinir Opções',
       refresh: 'Atualizar',
       undo: 'Desfazer',
       decline: 'Abrir mão',
@@ -7857,11 +7857,11 @@ const InspirationTrackerMod = (() => {
       },
       passOn: {
         label: 'Repassar (2024)',
-        desc: 'Pelas regras de 2024, um personagem que ganharia Inspiração Heroica já tendo uma pode dá-la a outro membro do grupo.',
+        desc: 'Pelas regras de 2024, um personagem que ganharia Inspiração Heroica quando já a tem pode dá-la a outro membro do grupo.',
       },
       showReadyMessage: {
         label: 'Mostrar a mensagem de pronto ao carregar',
-        desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
+        desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Opções sempre que o sandbox da API inicia.',
       },
     },
     status: {
@@ -7899,7 +7899,7 @@ const InspirationTrackerMod = (() => {
       macro:
         'Adiciona a ação de token "Inspiration", que os jogadores clicam para gastar inspiração.',
       sync: 'Lê todas as fichas de novo e acerta os marcadores.',
-      set: 'Mostra as configurações, ou altera uma.',
+      set: 'Mostra as opções, ou altera uma configuração.',
       reset: 'Volta todas as configurações ao padrão, exceto o idioma.',
       status: 'Mostra a versão, as fichas encontradas e as principais configurações.',
       journal: 'Recria os handouts de Ajuda e do Painel de Comandos.',
@@ -7917,7 +7917,7 @@ const InspirationTrackerMod = (() => {
       subtitle: 'Inspiração, Inspiração Heroica e reservas de pontos para qualquer jogo',
       overview: {
         heading: 'Visão Geral',
-        body: 'O InspirationTracker mantém a inspiração de D&D sincronizada entre a ficha do personagem, o token e o chat. Dê inspiração pelo menu, pela ficha ou pelo marcador do token, e todos os tokens daquele personagem mostram o marcador. Os jogadores podem gastá-la com um clique, e o Mestre é avisado, com um botão Desfazer. Funciona com a ficha D&D 2024, onde se chama Inspiração Heroica, e com a ficha 2014 OGL.',
+        body: 'O InspirationTracker mantém a inspiração de D&D sincronizada entre a ficha do personagem, o token e o chat. Você pode dar inspiração pelo menu, pela ficha ou pelo marcador do token, e todos os tokens daquele personagem passam a mostrar o marcador. Os jogadores a gastam com um só clique, e o Mestre recebe um aviso com um botão Desfazer. Funciona com a ficha D&D 2024, onde se chama Inspiração Heroica, e com a ficha 2014 OGL.',
       },
       quickStart: {
         heading: 'Início Rápido',
@@ -7945,7 +7945,7 @@ const InspirationTrackerMod = (() => {
       players: {
         heading: 'Jogadores',
         points: [
-          'Os jogadores podem gastar a inspiração dos personagens que controlam: clique em Gastar no chat, ou na ação de token Inspiration.',
+          'Os jogadores podem gastar a inspiração dos personagens que controlam: basta clicar em Gastar no chat, ou na ação de token Inspiration.',
           'O Mestre recebe uma mensagem dizendo quem gastou, com um botão Desfazer.',
           'Digitar !inspiration mostra ao jogador seus personagens e se eles têm inspiração.',
           'Desligue Jogadores Podem Gastar para deixar o gasto nas mãos do Mestre.',
@@ -7954,7 +7954,7 @@ const InspirationTrackerMod = (() => {
       passOn: {
         heading: 'Repassando (Regras de 2024)',
         points: [
-          'Um personagem não pode ter Inspiração Heroica duas vezes. Quando quem já a tem ganharia de novo, seus jogadores são convidados a dá-la a outro membro do grupo que não a tenha.',
+          'Um personagem não pode ter Inspiração Heroica duas vezes. Quando um personagem que já a tem a ganharia de novo, seus jogadores são convidados a dá-la a outro membro do grupo que não a tenha.',
           'A escolha oferece todos os membros do grupo sem Inspiração Heroica, e Abrir mão. Expira depois de uma hora.',
           'Pelas regras de 2014, o Mestre só é avisado de que o personagem já tem Inspiração.',
           'Desligue Repassar para receber sempre essa mensagem.',
@@ -7963,7 +7963,7 @@ const InspirationTrackerMod = (() => {
       party: {
         heading: 'O Grupo',
         points: [
-          'O grupo é todo personagem controlado por um jogador. Selecione tokens e clique em Adicionar ao Grupo ou Remover do Grupo para alterá-lo.',
+          'O grupo é formado por todos os personagens controlados por jogadores. Selecione tokens e clique em Adicionar ao Grupo ou Remover do Grupo para alterá-lo.',
           'O resumo do Mestre tem botões Dar, Remover e Gastar para cada membro.',
           'Ligue Jogadores Veem o Grupo para que os jogadores também vejam o resumo. Eles só recebem botões Gastar para os próprios personagens.',
         ],
@@ -7973,13 +7973,13 @@ const InspirationTrackerMod = (() => {
         points: [
           'Uma reserva de pontos é um número que se acumula e é gasto aos poucos: uma reserva de pontos de inspiração, pontos de herói, sorte, bennies e afins. Funciona com qualquer ficha de personagem.',
           'Defina Controle como Reserva de pontos, e Dar, Remover e Gastar passam a agir sobre a reserva padrão, perguntando quantos pontos.',
-          'Impulsionar gasta pontos para aumentar uma rolagem: digite o bônus desejado, e o valor de Pontos por +1 da reserva decide o custo. A 2 pontos por +1, um bônus de 4 custa 8 pontos. O Mod anuncia o gasto; some o bônus à rolagem você mesmo.',
+          'Impulsionar gasta pontos para aumentar uma rolagem: digite o bônus desejado, e o valor de Pontos por +1 da reserva decide o custo. A 2 pontos por +1, um bônus de 4 custa 8 pontos. O Mod anuncia o gasto; você mesmo soma o bônus à rolagem.',
           'Um gasto é recusado quando o personagem não tem pontos suficientes. O Mestre é avisado de quem gastou o quê, com um botão Desfazer.',
-          'Guardada em "Campo de recurso da ficha" usa o campo de recurso da ficha que tem o nome da reserva, como um campo Other Resource chamado Inspiration na ficha D&D 2014. Quando a ficha não tem um campo com esse nome, ou com "Atributo", os pontos ficam guardados em um atributo simples, como inspiration_pool. A ficha D&D 2024 sempre usa o atributo.',
+          'Guardada em "Campo de recurso da ficha" usa o campo de recurso da ficha que tem o nome da reserva, como um campo Other Resource chamado Inspiração na ficha D&D 2014. Quando a ficha não tem um campo com esse nome, ou com "Atributo", os pontos ficam guardados em um atributo simples, como inspiration_pool. A ficha D&D 2024 sempre usa o atributo.',
           'O cartão do grupo e o cartão do próprio jogador dizem onde os pontos de cada personagem ficam guardados: o nome do campo da ficha, ou o atributo. Um atributo não aparece na ficha do personagem.',
           'Alterar o número na ficha manualmente não tem problema: o marcador acompanha.',
           'Clique em Reservas para renomear a reserva padrão, definir seu custo e seu máximo, ou adicionar mais reservas. As outras reservas são usadas pelo botão Grupo de cada uma, ou adicionando --pool e o nome da reserva a um comando.',
-          'Bardic Inspiration funciona como uma reserva própria: clique em Adicionar Reserva e dê a ela o nome Bardic Inspiration, defina o Máximo como 1 e escolha o Marcador. O GM dá 1 pelo cartão Grupo dessa reserva quando o bardo distribui um dado, e quem o tem clica em Gastar quando o usa. O Mod marca quem tem um dado; o jogador o rola por conta própria.',
+          'A Inspiração de Bardo pode ser controlada como uma reserva própria: clique em Adicionar Reserva, dê a ela o nome Inspiração de Bardo, defina o Máximo como 1 e escolha o Marcador. Quando o bardo concede um dado, o Mestre dá 1 pelo cartão do grupo dessa reserva, e quem está com o dado clica em Gastar ao usá-lo. O Mod só indica quem tem um dado; quem rola é o jogador.',
         ],
       },
       markers: {
@@ -8001,8 +8001,8 @@ const InspirationTrackerMod = (() => {
         colDesc: 'O que faz',
       },
       settings: {
-        heading: 'Configurações',
-        intro: 'Altere-as com o botão Configurações, ou digite !inspiration set <setting> <value>.',
+        heading: 'Opções',
+        intro: 'Altere-as com o botão Opções, ou digite !inspiration set <setting> <value>.',
         colKey: 'Configuração',
         colName: 'Nome',
         colDesc: 'O que faz',
@@ -8046,7 +8046,7 @@ const InspirationTrackerMod = (() => {
       partyDesc: 'Veja quem tem inspiração e escolha quem está no grupo.',
       poolsTitle: 'Reserva de pontos',
       poolsDesc: 'Com Controle em Reserva de pontos: selecione tokens, clique e digite o número.',
-      toolsDesc: 'Menu, configurações, a macro de jogador e a ajuda.',
+      toolsDesc: 'Menu, opções, a macro de jogador e a ajuda.',
       footer: 'As instruções completas estão no handout "{help}".',
     },
   };
@@ -8143,7 +8143,7 @@ const InspirationTrackerMod = (() => {
       poolExists: 'Пул с названием «{value}» уже есть.',
       poolFull: 'Для ещё одного пула нет места.',
       poolNameHint:
-        'Используйте название до 40 букв, цифр и пробелов, которого нет у других пулов.',
+        'Используйте название до 40 знаков (буквы, цифры и пробелы), которого нет у других пулов.',
       poolDefault: 'Пул по умолчанию, «{name}», нельзя удалить. Его можно переименовать.',
       poolMarkerHint:
         'Выберите из своих наборов маркеров такой, который не используют ни настройка «Маркер», ни другие пулы.',
@@ -8193,7 +8193,7 @@ const InspirationTrackerMod = (() => {
       partyRemove: 'Из отряда',
       settings: 'Настройки',
       macro: 'Макрос игрока',
-      sync: 'Синхронизировать',
+      sync: 'Сверить',
       status: 'Состояние',
       help: 'Справка',
       reset: 'Сбросить настройки',
@@ -8268,11 +8268,11 @@ const InspirationTrackerMod = (() => {
       },
       passOn: {
         label: 'Передача (2024)',
-        desc: 'По правилам 2024 года персонаж, который получил бы Героическое вдохновение, уже имея его, может передать его другому члену отряда.',
+        desc: 'По правилам 2024 года персонаж, который уже имеет Героическое вдохновение и получает его снова, может передать его другому члену отряда.',
       },
       showReadyMessage: {
         label: 'Показывать сообщение о готовности при загрузке',
-        desc: 'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
+        desc: 'При каждом запуске песочницы API шепчет GM короткую карточку с кнопками Меню, Справка и Настройки.',
       },
     },
     status: {
@@ -8350,15 +8350,15 @@ const InspirationTrackerMod = (() => {
         where2024:
           'Поле «Героическое вдохновение», читается и записывается через getSheetItem и setSheetItem.',
         points: [
-          'Установка или снятие флажка на листе замечается сразу: маркер следует за ним, а снятие считается тратой.',
+          'Если отметить или снять флажок на листе, Mod сразу это замечает: маркер обновляется, а снятие флажка считается тратой.',
           'Если «Название» установлено в «Из листа», каждый персонаж D&D 2024 использует правила, выбранные в настройках его листа: по правилам 2024 — Героическое вдохновение, по правилам 2014 — Вдохновение.',
-          'Персонажи без обоих листов не затрагиваются, поэтому жетоны NPC не меняются.',
+          'Персонажей с другими листами Mod не трогает, поэтому жетоны NPC не меняются.',
         ],
       },
       players: {
         heading: 'Игроки',
         points: [
-          'Игроки могут тратить вдохновение своих персонажей: нажмите «Потратить» в чате или действие жетона Inspiration.',
+          'Игроки могут тратить вдохновение своих персонажей, нажав «Потратить» в чате или действие жетона Inspiration.',
           'GM получает сообщение о том, кто его потратил, с кнопкой «Отменить».',
           'Ввод !inspiration показывает игроку его персонажей и есть ли у них вдохновение.',
           'Выключите «Игроки могут тратить», чтобы трата оставалась в руках GM.',
@@ -8369,7 +8369,7 @@ const InspirationTrackerMod = (() => {
         points: [
           'Персонаж не может иметь Героическое вдохновение дважды. Когда тот, у кого оно есть, получил бы его снова, его игрокам предлагают передать его другому члену отряда, у которого его нет.',
           'В выборе есть все члены отряда без Героического вдохновения и вариант «Отказаться». Выбор истекает через час.',
-          'По правилам 2014 GM просто сообщается, что у персонажа уже есть Вдохновение.',
+          'По правилам 2014 года GM лишь получает сообщение, что у персонажа уже есть Вдохновение.',
           'Выключите «Передача», чтобы всегда получать только это сообщение.',
         ],
       },
@@ -8390,9 +8390,9 @@ const InspirationTrackerMod = (() => {
           'Трата отклоняется, если у персонажа не хватает очков. GM получает сообщение о том, кто и сколько потратил, с кнопкой «Отменить».',
           'Вариант «Поле ресурса на листе» в настройке «Хранится в» использует поле ресурса на листе, названное так же, как пул, например поле Other Resource с названием Inspiration на листе D&D 2014. Если на листе нет поля с таким названием или выбран вариант «Атрибут», очки хранятся в обычном атрибуте, например inspiration_pool. Лист D&D 2024 всегда использует атрибут.',
           'Карточка отряда и собственная карточка игрока сообщают, где хранятся очки каждого персонажа: название поля на листе или атрибут. Атрибут не показывается на листе персонажа.',
-          'Менять число на листе вручную можно: маркер последует за ним.',
+          'Число на листе можно менять вручную: маркер обновится сам.',
           'Нажмите «Пулы», чтобы переименовать пул по умолчанию, задать его цену и максимум или добавить другие пулы. Другие пулы используются через их кнопку «Отряд» или добавлением --pool и названия пула к команде.',
-          'Bardic Inspiration работает как отдельный пул: нажмите «Добавить пул» и назовите его Bardic Inspiration, задайте «Максимум» равным 1 и выберите «Маркер». GM даёт 1 с карточки «Отряд» этого пула, когда бард раздаёт кость, а её владелец нажимает «Потратить», когда использует её. Mod отмечает, у кого есть кость; игрок бросает её сам.',
+          'Вдохновение барда работает как отдельный пул: нажмите «Добавить пул» и назовите его Bardic Inspiration, задайте «Максимум» равным 1 и выберите «Маркер». GM даёт 1 с карточки «Отряд» этого пула, когда бард раздаёт кость, а её владелец нажимает «Потратить», когда использует её. Mod отмечает, у кого есть кость; игрок бросает её сам.',
         ],
       },
       markers: {
@@ -8409,13 +8409,13 @@ const InspirationTrackerMod = (() => {
         heading: 'Команды',
         intro:
           'Каждая команда начинается с !inspiration. Команды действуют на выбранные жетоны, если не указан --ids.',
-        mods: 'Другие Mods тоже могут отправлять эти команды, например из ScriptCards. Другие Mods также могут вызывать InspirationTracker.give, spend, remove и isInspired.',
+        mods: 'Другие моды тоже могут отправлять эти команды, например из ScriptCards. Они также могут вызывать InspirationTracker.give, spend, remove и isInspired.',
         colCommand: 'Команда',
         colDesc: 'Что делает',
       },
       settings: {
         heading: 'Настройки',
-        intro: 'Меняйте их кнопкой «Настройки» или введите !inspiration set <setting> <value>.',
+        intro: 'Меняйте их кнопкой «Настройки» или командой !inspiration set <setting> <value>.',
         colKey: 'Ключ',
         colName: 'Название',
         colDesc: 'Что делает',
@@ -8431,7 +8431,7 @@ const InspirationTrackerMod = (() => {
       troubleshooting: {
         heading: 'Устранение неполадок',
         points: [
-          'Маркер не появляется на жетоне? Нажмите «Синхронизировать», чтобы заново прочитать все листы.',
+          'Маркер не появляется на жетоне? Нажмите «Сверить», чтобы заново прочитать все листы.',
           'Жетон, который не представляет персонажа, не может иметь вдохновение. Сначала свяжите его с персонажем.',
           'Ничего не происходит, когда игрок нажимает «Потратить»? Проверьте, что персонаж назначен этому игроку.',
           'Ошибки записываются в консоль API на странице Mod Scripts.',
@@ -8489,7 +8489,7 @@ const InspirationTrackerMod = (() => {
     messages: {
       gained: '¡{name} tiene {term}!',
       spent: '{name} usa {term}.',
-      spentBy: '{player} ha gastado {term} por {name}.',
+      spentBy: '{player} ha gastado la {term} de {name}.',
       spentSheet: '{name} ya no tiene {term} (cambiado en la hoja o en la ficha).',
       restored: '{name} recupera {term}.',
       removed: 'Se ha quitado {term} a {name}.',
@@ -8518,7 +8518,7 @@ const InspirationTrackerMod = (() => {
       gained: '{name} gana {amount} {term} ({before} → {after}).',
       spent: '{name} gasta {amount} {term} ({before} → {after}).',
       boosted: '{name} gasta {amount} {term} para +{bonus} a la tirada ({before} → {after}).',
-      spentBy: '{player} ha gastado {amount} {term} por {name}.',
+      spentBy: '{player} ha gastado {amount} {term} de {name}.',
       restored: '{name} recupera {amount} {term} ({before} → {after}).',
       removed: 'Se han quitado {amount} {term} a {name} ({before} → {after}).',
       none: '{name} no tiene {term}.',
@@ -8564,9 +8564,9 @@ const InspirationTrackerMod = (() => {
         'Elige un marcador de tus conjuntos de marcadores que no usen ni el ajuste Marcador ni las otras reservas.',
       poolSetHint: 'Escribe !inspiration pools para ver todas las reservas y sus ajustes.',
       denied: 'No puedes hacer eso con {name}.',
-      gmOnly: 'Solo el GM puede usar ese comando.',
+      gmOnly: 'Solo el DJ puede usar ese comando.',
       gmOnlyHint: 'Los jugadores pueden usar spend, party y help.',
-      spendOff: 'El GM ha desactivado que los jugadores gasten inspiración.',
+      spendOff: 'El DJ ha desactivado que los jugadores gasten inspiración.',
       noCharacter: 'Estas fichas no representan a ningún personaje: {names}.',
       nothingSelected: 'Selecciona primero una ficha.',
       nothingSelectedHint:
@@ -8640,7 +8640,7 @@ const InspirationTrackerMod = (() => {
       },
       announce: {
         public: 'Todos',
-        gm: 'GM y propietarios',
+        gm: 'DJ y propietarios',
         off: 'Nadie',
       },
     },
@@ -8675,7 +8675,7 @@ const InspirationTrackerMod = (() => {
       },
       playerSpend: {
         label: 'Los jugadores pueden gastar',
-        desc: 'Permite a los jugadores gastar inspiración de los personajes que controlan. Se avisa al GM, con un botón Deshacer.',
+        desc: 'Permite a los jugadores gastar inspiración de los personajes que controlan. Se avisa al DJ, con un botón Deshacer.',
       },
       playerOverview: {
         label: 'Los jugadores ven el grupo',
@@ -8709,7 +8709,7 @@ const InspirationTrackerMod = (() => {
       remove: 'Quita inspiración a los personajes seleccionados, sin contarla como gastada.',
       toggle:
         'Da inspiración a los personajes seleccionados que no la tienen y se la quita a los que la tienen.',
-      spend: 'Gasta la inspiración de los personajes seleccionados y avisa al GM.',
+      spend: 'Gasta la inspiración de los personajes seleccionados y avisa al DJ.',
       party:
         'Muestra quién del grupo tiene inspiración, con botones para darla, quitarla o gastarla.',
       partyEdit: 'Añade los personajes seleccionados al grupo, o los saca de él.',
@@ -8723,7 +8723,7 @@ const InspirationTrackerMod = (() => {
       poolEdit: 'Añade una reserva, o elimina una. Los puntos de las hojas se dejan como están.',
       poolSet:
         'Cambia una reserva: su nombre, dónde se guarda (resource o attribute), los puntos que cuesta cada +1, el máximo de puntos permitido (0 para sin límite) o su marcador de ficha.',
-      undo: 'Devuelve la inspiración que se gastó. El ID viene del mensaje al GM sobre el gasto.',
+      undo: 'Devuelve la inspiración que se gastó. El ID viene del mensaje al DJ sobre el gasto.',
       macro:
         'Añade la acción de ficha "Inspiration", que los jugadores pulsan para gastar inspiración.',
       sync: 'Vuelve a leer todas las hojas y corrige los marcadores.',
@@ -8737,7 +8737,7 @@ const InspirationTrackerMod = (() => {
       menu: 'Muestra tus personajes y si tienen inspiración.',
       spend: 'Gasta la inspiración del personaje seleccionado.',
       boost: 'Gasta puntos de una reserva para sumar ese bonificador a una tirada.',
-      party: 'Muestra el grupo, si el GM lo permite.',
+      party: 'Muestra el grupo, si el DJ lo permite.',
       help: 'Muestra esta lista.',
     },
     handout: {
@@ -8745,7 +8745,7 @@ const InspirationTrackerMod = (() => {
       subtitle: 'Inspiración, Inspiración heroica y reservas de puntos para cualquier juego',
       overview: {
         heading: 'Descripción general',
-        body: 'InspirationTracker mantiene sincronizada la inspiración de D&D en la hoja de personaje, la ficha y el chat. Dala desde el menú, la hoja o el marcador de la ficha, y todas las fichas de ese personaje muestran el marcador. Los jugadores pueden gastarla con un clic, y se avisa al GM, con un botón Deshacer. Funciona con la hoja de D&D 2024, donde se llama Inspiración heroica, y con la hoja OGL de 2014.',
+        body: 'InspirationTracker mantiene sincronizada la inspiración de D&D en la hoja de personaje, la ficha y el chat. Puedes darla desde el menú, la hoja o el marcador de la ficha, y todas las fichas de ese personaje mostrarán el marcador. Los jugadores la gastan con un solo clic, y el DJ recibe un aviso con un botón Deshacer. Funciona con la hoja de D&D 2024, donde se llama Inspiración heroica, y con la hoja OGL de 2014.',
       },
       quickStart: {
         heading: 'Inicio rápido',
@@ -8775,9 +8775,9 @@ const InspirationTrackerMod = (() => {
         heading: 'Jugadores',
         points: [
           'Los jugadores pueden gastar inspiración de los personajes que controlan: pulsando Gastar en el chat, o la acción de ficha "Inspiration".',
-          'El GM recibe un mensaje que dice quién la gastó, con un botón Deshacer.',
+          'El DJ recibe un mensaje que dice quién la gastó, con un botón Deshacer.',
           'Al escribir !inspiration, un jugador ve sus personajes y si tienen inspiración.',
-          'Desactiva Los jugadores pueden gastar para que solo el GM gaste inspiración.',
+          'Desactiva Los jugadores pueden gastar para que solo el DJ gaste inspiración.',
         ],
       },
       passOn: {
@@ -8785,7 +8785,7 @@ const InspirationTrackerMod = (() => {
         points: [
           'Un personaje no puede tener Inspiración heroica dos veces. Cuando uno que la tiene fuera a ganarla de nuevo, se pregunta a sus jugadores si quieren dársela a otro miembro del grupo que no la tenga.',
           'La elección ofrece a todos los miembros del grupo sin Inspiración heroica, y Dejar pasar. Caduca al cabo de una hora.',
-          'Con las reglas de 2014, simplemente se avisa al GM de que el personaje ya tiene Inspiración.',
+          'Con las reglas de 2014, simplemente se avisa al DJ de que el personaje ya tiene Inspiración.',
           'Desactiva Pasarla para recibir siempre ese mensaje.',
         ],
       },
@@ -8793,7 +8793,7 @@ const InspirationTrackerMod = (() => {
         heading: 'El grupo',
         points: [
           'El grupo son todos los personajes que controla algún jugador. Selecciona fichas y pulsa Añadir al grupo o Quitar del grupo para cambiarlo.',
-          'La vista general del GM tiene botones Dar, Quitar y Gastar para cada miembro.',
+          'La vista general del DJ tiene botones Dar, Quitar y Gastar para cada miembro.',
           'Activa Los jugadores ven el grupo para que los jugadores también vean la vista general. Solo tienen botones Gastar para sus propios personajes.',
         ],
       },
@@ -8803,12 +8803,12 @@ const InspirationTrackerMod = (() => {
           'Una reserva de puntos es un número que se acumula y se gasta poco a poco: una reserva de puntos de inspiración, puntos de héroe, suerte, bennies y similares. Funciona con cualquier hoja de personaje.',
           'Pon Seguimiento en Reserva de puntos, y Dar, Quitar y Gastar actúan sobre la reserva por defecto y preguntan cuántos puntos.',
           'Potenciar gasta puntos para subir una tirada: escribe el bonificador deseado, y los Puntos por +1 de la reserva deciden el coste. A 2 puntos por +1, un bonificador de 4 cuesta 8 puntos. El Mod anuncia el gasto; suma tú el bonificador a la tirada.',
-          'Un gasto se rechaza cuando el personaje no tiene puntos suficientes. Se avisa al GM de quién ha gastado qué, con un botón Deshacer.',
+          'Un gasto se rechaza cuando el personaje no tiene puntos suficientes. Se avisa al DJ de quién ha gastado qué, con un botón Deshacer.',
           'Con Guardado en "Casilla de recurso de la hoja" se usa la casilla de recurso de la hoja que lleva el nombre de la reserva, como una casilla Other Resource llamada Inspiración en la hoja de D&D de 2014. Cuando la hoja no tiene una casilla con ese nombre, o con "Atributo", los puntos se guardan en un atributo normal, como inspiration_pool. La hoja de D&D 2024 siempre usa el atributo.',
           'La tarjeta del grupo y la tarjeta propia de un jugador dicen dónde se guardan los puntos de cada personaje: el nombre de la casilla de la hoja, o el atributo. Un atributo no se muestra en la hoja de personaje.',
           'Cambiar el número en la hoja a mano no da problemas: el marcador lo sigue.',
           'Pulsa Reservas para cambiar el nombre de la reserva por defecto, fijar su coste y su máximo, o añadir más reservas. Las demás reservas se usan desde su botón Grupo, o añadiendo --pool y el nombre de la reserva a un comando.',
-          'Bardic Inspiration funciona como una reserva propia: pulsa Añadir reserva y llámala Bardic Inspiration, pon su Máximo en 1 y elige su Marcador. El GM da 1 desde la tarjeta Grupo de esa reserva cuando el bardo reparte un dado, y quien lo tiene pulsa Gastar cuando lo usa. El Mod marca quién tiene un dado; el jugador lo tira.',
+          'La Inspiración bárdica se puede llevar como una reserva aparte: pulsa Añadir reserva, llámala Inspiración bárdica, pon su Máximo en 1 y elige su Marcador. Cuando el bardo concede un dado, el DJ da 1 desde la tarjeta del grupo de esa reserva, y quien tenga el dado pulsa Gastar al usarlo. El Mod solo indica quién tiene un dado; la tirada la hace el jugador.',
         ],
       },
       markers: {
@@ -8887,7 +8887,7 @@ const InspirationTrackerMod = (() => {
     },
     ready: {
       body: '**InspirationTracker {version}** är redo.',
-      hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+      hint: 'Slå på "{setting}" under Inställningar för att se ett litet klar-kort varje gång API-sandlådan startar.',
     },
     terms: {
       heroic: 'Heroisk inspiration',
@@ -8928,7 +8928,7 @@ const InspirationTrackerMod = (() => {
         'Kör {command} för att ge spelarna en Använd-knapp. Den lägger till en token-åtgärd för alla.',
       macro:
         'Makrot "{name}" är klart: spelarna ser det som en token-åtgärd när de markerar en token de styr.',
-      journal: 'Utdelningarna Hjälp och Kommandopanel har byggts om.',
+      journal: 'Utdelningarna Hjälp och Command Deck har byggts om.',
     },
     pool: {
       gained: '{name} får {amount} {term} ({before} → {after}).',
@@ -9077,7 +9077,7 @@ const InspirationTrackerMod = (() => {
         desc: 'Kalla det Inspiration eller Heroisk inspiration. "Från formuläret" använder reglerna som valts på varje D&D 2024-formulär, och Inspiration på 2014-formuläret.',
       },
       announce: {
-        label: 'Meddela',
+        label: 'Meddelanden',
         desc: 'Vem som ser chattmeddelandet när inspiration fås eller används.',
       },
       fx: {
@@ -9102,7 +9102,7 @@ const InspirationTrackerMod = (() => {
       },
       showReadyMessage: {
         label: 'Visa klar-meddelandet vid laddning',
-        desc: 'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
+        desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till GM varje gång API-sandlådan startar.',
       },
     },
     status: {
@@ -9146,7 +9146,7 @@ const InspirationTrackerMod = (() => {
       set: 'Visar inställningarna, eller ändrar en.',
       reset: 'Återställer alla inställningar till standard, utom språket.',
       status: 'Visar versionen, hittade formulär och de viktigaste inställningarna.',
-      journal: 'Bygger om utdelningarna Hjälp och Kommandopanel.',
+      journal: 'Bygger om utdelningarna Hjälp och Command Deck.',
       help: 'Visar den här listan.',
     },
     helpPlayer: {
@@ -9161,12 +9161,12 @@ const InspirationTrackerMod = (() => {
       subtitle: 'Inspiration, Heroisk inspiration och poängpotter för alla spel',
       overview: {
         heading: 'Översikt',
-        body: 'InspirationTracker håller D&D-inspiration i takt på rollformuläret, token och i chatten. Ge den från menyn, formuläret eller tokenmarkören, så visar alla tokens för den rollpersonen markören. Spelare kan använda den med ett klick, och GM meddelas, med en Ångra-knapp. Det fungerar med D&D 2024-formuläret, där det kallas Heroisk inspiration, och med 2014 OGL-formuläret.',
+        body: 'InspirationTracker håller D&D-inspiration i synk mellan rollformuläret, token och chatten. Ge den från menyn, formuläret eller tokenmarkören, så visar alla tokens för den rollpersonen markören. Spelare kan använda den med ett klick, och GM meddelas, med en Ångra-knapp. InspirationTracker fungerar med D&D 2024-formuläret, där den kallas Heroisk inspiration, och med 2014 OGL-formuläret.',
       },
       quickStart: {
         heading: 'Snabbstart',
         steps: [
-          'Öppna utdelningen Kommandopanel, eller skriv !inspiration för menyn.',
+          'Öppna utdelningen Command Deck, eller skriv !inspiration för menyn.',
           'Markera en token och klicka på Ge. Rollpersonen får inspiration och dess tokens visar markören.',
           'Klicka på Spelarmakro en gång, så att spelarna får token-åtgärden "Inspiration" för att använda den.',
           'Klicka på Grupp för att se vem som har inspiration.',
@@ -9181,7 +9181,7 @@ const InspirationTrackerMod = (() => {
         colSheet2024: 'D&D Fifth Edition (5E & 5.5E, 2024)',
         where2024: 'Rutan Heroisk inspiration, läst och skriven med getSheetItem och setSheetItem.',
         points: [
-          'Att kryssa i eller ur rutan på ett formulär märks direkt: markören följer med, och att kryssa ur den räknas som att använda den.',
+          'Kryssar du i eller ur rutan på ett formulär märks det direkt: markören följer med, och att kryssa ur den räknas som att använda den.',
           'Med Benämning satt till "Från formuläret" använder varje D&D 2024-rollperson reglerna som valts i formulärets inställningar: 2024 års regler säger Heroisk inspiration, 2014 års regler säger Inspiration.',
           'Rollpersoner utan något av formulären lämnas i fred, så SLP-tokens ändras inte.',
         ],
@@ -9198,8 +9198,8 @@ const InspirationTrackerMod = (() => {
       passOn: {
         heading: 'Skicka vidare (2024 års regler)',
         points: [
-          'En rollperson kan inte ha Heroisk inspiration två gånger. När en som har den skulle få den igen tillfrågas dess spelare om att ge den till en annan gruppmedlem som inte har den.',
-          'Valet erbjuder alla gruppmedlemmar utan Heroisk inspiration, samt Släpp den. Det går ut efter en timme.',
+          'En rollperson kan inte ha Heroisk inspiration två gånger. När en rollperson som redan har den skulle få den igen, tillfrågas rollpersonens spelare om de vill ge den till en annan gruppmedlem som inte har den.',
+          'Spelarna kan välja bland alla gruppmedlemmar utan Heroisk inspiration, eller Släpp den. Valet går ut efter en timme.',
           'Enligt 2014 års regler meddelas GM bara att rollpersonen redan har Inspiration.',
           'Stäng av Skicka vidare för att alltid få det meddelandet i stället.',
         ],
@@ -9217,7 +9217,7 @@ const InspirationTrackerMod = (() => {
         points: [
           'En poängpott är ett tal som byggs upp och används några åt gången: en pott med inspirationspoäng, hjältepoäng, tur, bennies och liknande. Den fungerar med alla rollformulär.',
           'Sätt Spårning till Poängpott, så verkar Ge, Ta bort och Använd på standardpotten och frågar hur många poäng.',
-          'Förstärk använder poäng för att höja ett slag: skriv den bonus du vill ha, så avgör pottens Poäng per +1 kostnaden. Med 2 poäng per +1 kostar en bonus på 4 alltså 8 poäng. Mod meddelar användningen; lägg själv bonusen på slaget.',
+          'Förstärk använder poäng för att höja ett slag: skriv den bonus du vill ha, så avgör pottens Poäng per +1 kostnaden. Med 2 poäng per +1 kostar en bonus på 4 alltså 8 poäng. Mod:en meddelar användningen; lägg själv bonusen på slaget.',
           'En användning nekas när rollpersonen inte har tillräckligt med poäng. GM får veta vem som använde vad, med en Ångra-knapp.',
           'Sparas i "Formulärets resursruta" använder den resursruta på formuläret som har pottens namn, till exempel en Other Resource-ruta med namnet Inspiration på D&D 2014-formuläret. När formuläret inte har någon ruta med det namnet, eller med "Attribut", sparas poängen i ett vanligt attribut, till exempel inspiration_pool. D&D 2024-formuläret använder alltid attributet.',
           'Gruppkortet och en spelares eget kort säger var varje rollpersons poäng sparas: namnet på rutan på formuläret, eller attributet. Ett attribut visas inte på rollformuläret.',
@@ -9230,8 +9230,8 @@ const InspirationTrackerMod = (() => {
         heading: 'Tokenmarkörer',
         points: [
           'Välj markören med inställningen Markör. Roll20:s färgade prickar, standardmarkörerna och dina egna markörsamlingar listas.',
-          'Att lägga till markören på en token för hand, eller med TokenMod, ger rollpersonen inspiration. Att ta bort den använder den.',
-          'Att byta markör flyttar den på alla tokens direkt.',
+          'Lägger du markören på en token för hand, eller med TokenMod, får rollpersonen inspiration. Tar du bort den räknas den som använd.',
+          'Byter du markör, byts den direkt på alla tokens.',
           'D&D 2024-formulärets egna tillståndsmarkörer erbjuds inte, eftersom formuläret sätter dem själv.',
           'Inställningen Markör gäller formulärets inspirationsruta. Varje poängpott har en egen Markör på Potter-kortet och börjar med Ingen. Välj Ingen för någon av dem för att inte sätta någon markör på tokens: gruppkortet visar fortfarande vem som har inspiration, eller hur många poäng.',
         ],
@@ -9286,7 +9286,7 @@ const InspirationTrackerMod = (() => {
       footer: 'Knappar för alla åtgärder finns i utdelningen "{deck}".',
     },
     deck: {
-      subtitle: 'Kommandopanel',
+      subtitle: 'Command Deck',
       selectedDesc: 'Markera en eller flera tokens och klicka sedan.',
       partyDesc: 'Se vem som har inspiration, och välj vilka som är med i gruppen.',
       poolsTitle: 'Poängpott',
@@ -9298,11 +9298,11 @@ const InspirationTrackerMod = (() => {
 
   const TRANSLATION$1 = {
     welcome: {
-      body: '**InspirationTracker {version}** hazır. İlham vermek ya da harcamak için menüyü, kimde olduğunu görmek için grup özetini açın.',
+      body: '**InspirationTracker {version}** hazır. İlham vermek ya da harcamak için menüyü, kimde olduğunu görmek için grup özetini aç.',
     },
     ready: {
       body: '**InspirationTracker {version}** hazır.',
-      hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+      hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini aç.',
     },
     terms: {
       heroic: 'Kahramanlık İlhamı',
@@ -9343,7 +9343,7 @@ const InspirationTrackerMod = (() => {
         'Oyunculara bir Harca düğmesi vermek için {command} çalıştır. Herkes için bir jeton eylemi ekler.',
       macro:
         '"{name}" makrosu hazır: oyuncular kontrol ettikleri bir jetonu seçtiklerinde onu jeton eylemi olarak görür.',
-      journal: 'Yardım ve Komut Paneli belgeleri yeniden oluşturuldu.',
+      journal: 'Yardım ve Command Deck belgeleri yeniden oluşturuldu.',
     },
     pool: {
       gained: '{name}, {amount} {term} kazandı ({before} → {after}).',
@@ -9492,7 +9492,7 @@ const InspirationTrackerMod = (() => {
         desc: 'İlham ya da Kahramanlık İlhamı olarak adlandır. "Sayfadan", her D&D 2024 sayfasında seçilen kuralları, 2014 sayfasında ise İlham adını kullanır.',
       },
       announce: {
-        label: 'Duyur',
+        label: 'Duyuru',
         desc: 'İlham kazanıldığında veya harcandığında sohbet mesajını kimin göreceği.',
       },
       fx: {
@@ -9538,7 +9538,7 @@ const InspirationTrackerMod = (() => {
       give: 'Seçili karakterlere ilham verir.',
       remove: 'Seçili karakterlerden ilhamı, harcanmış saymadan geri alır.',
       toggle: 'İlhamı olmayan seçili karakterlere ilham verir, olanlardan geri alır.',
-      spend: "Seçili karakterler için ilham harcar ve GM'e bildirir.",
+      spend: "Seçili karakterler için ilham harcar ve GM'ye bildirir.",
       party:
         'Gruptaki kimde ilham olduğunu, vermek, kaldırmak veya harcamak için düğmelerle gösterir.',
       partyEdit: 'Seçili karakterleri gruba ekler veya gruptan çıkarır.',
@@ -9558,7 +9558,7 @@ const InspirationTrackerMod = (() => {
       set: 'Ayarları gösterir veya birini değiştirir.',
       reset: 'Dil dışındaki tüm ayarları varsayılana döndürür.',
       status: 'Sürümü, bulunan sayfaları ve temel ayarları gösterir.',
-      journal: 'Yardım ve Komut Paneli belgelerini yeniden oluşturur.',
+      journal: 'Yardım ve Command Deck belgelerini yeniden oluşturur.',
       help: 'Bu listeyi gösterir.',
     },
     helpPlayer: {
@@ -9578,9 +9578,9 @@ const InspirationTrackerMod = (() => {
       quickStart: {
         heading: 'Hızlı Başlangıç',
         steps: [
-          'Komut Paneli belgesini aç veya menü için !inspiration yaz.',
+          'Command Deck belgesini aç veya menü için !inspiration yaz.',
           'Bir jeton seç ve Ver düğmesine tıkla. Karakter ilham kazanır ve jetonları işaretçiyi gösterir.',
-          'Oyuncuların ilham harcamak için "Inspiration" jeton eylemine sahip olması için Oyuncu Makrosu düğmesine bir kez tıkla.',
+          'Oyuncu Makrosu düğmesine bir kez tıkla; böylece oyuncular ilham harcamak için "Inspiration" jeton eylemini alır.',
           'Kimde ilham olduğunu görmek için Grup düğmesine tıkla.',
         ],
       },
@@ -9589,9 +9589,9 @@ const InspirationTrackerMod = (() => {
         colSheet: 'Sayfa',
         colWhere: 'İlhamın tutulduğu yer',
         colSheet2014: 'D&D 5E by Roll20 (2014 OGL)',
-        where2014: 'İlham kutusu, "inspiration" özniteliği.',
+        where2014: 'Inspiration kutusu, "inspiration" özelliği.',
         colSheet2024: 'D&D Fifth Edition (5E & 5.5E, 2024)',
-        where2024: 'Kahramanlık İlhamı kutusu; getSheetItem ve setSheetItem ile okunur ve yazılır.',
+        where2024: 'Heroic Inspiration kutusu; getSheetItem ve setSheetItem ile okunur ve yazılır.',
         points: [
           'Bir sayfadaki kutunun işaretlenmesi veya temizlenmesi hemen fark edilir: işaretçi de değişir ve kutuyu temizlemek harcama sayılır.',
           'Adlandırma "Sayfadan" olarak ayarlıysa her D&D 2024 karakteri kendi sayfa ayarlarında seçilen kuralları kullanır: 2024 kuralları Kahramanlık İlhamı, 2014 kuralları İlham der.',
@@ -9604,15 +9604,15 @@ const InspirationTrackerMod = (() => {
           'Oyuncular kontrol ettikleri karakterler için ilham harcayabilir: sohbette Harca düğmesine veya "Inspiration" jeton eylemine tıklayarak.',
           'GM, kimin harcadığını bildiren ve bir Geri Al düğmesi içeren bir mesaj alır.',
           'Bir oyuncu !inspiration yazınca karakterlerini ve ilhamları olup olmadığını görür.',
-          "Harcamayı yalnızca GM'e bırakmak için Oyuncular Harcayabilir ayarını kapat.",
+          "Harcamayı yalnızca GM'ye bırakmak için Oyuncular Harcayabilir ayarını kapat.",
         ],
       },
       passOn: {
         heading: 'Devretme (2024 Kuralları)',
         points: [
-          'Bir karakterde iki kez Kahramanlık İlhamı olamaz. Ona sahip bir karakter yeniden kazanacaksa, oyuncularından onu sahip olmayan başka bir grup üyesine vermeleri istenir.',
-          'Seçimde Kahramanlık İlhamı olmayan tüm grup üyeleri ve Bırak seçeneği bulunur. Bir saat sonra süresi dolar.',
-          "2014 kurallarında GM'e yalnızca karakterin zaten İlham sahibi olduğu bildirilir.",
+          'Bir karakterde iki kez Kahramanlık İlhamı olamaz. Zaten buna sahip bir karakter onu yeniden kazanacaksa, oyuncularından onu buna sahip olmayan başka bir grup üyesine vermeleri istenir.',
+          'Oyuncular Kahramanlık İlhamı olmayan herhangi bir grup üyesini ya da Bırak seçeneğini seçebilir. Seçimin süresi bir saat sonra dolar.',
+          "2014 kurallarında GM'ye yalnızca karakterin zaten İlham sahibi olduğu bildirilir.",
           'Her zaman bu mesajı almak için Devret ayarını kapat.',
         ],
       },
@@ -9620,7 +9620,7 @@ const InspirationTrackerMod = (() => {
         heading: 'Grup',
         points: [
           'Grup, bir oyuncunun kontrol ettiği tüm karakterlerdir. Değiştirmek için jetonları seç ve Gruba Ekle veya Gruptan Çıkar düğmesine tıkla.',
-          "GM'in genel görünümünde her üye için Ver, Kaldır ve Harca düğmeleri vardır.",
+          "GM'nin genel görünümünde her üye için Ver, Kaldır ve Harca düğmeleri vardır.",
           'Oyuncuların da genel görünümü görmesi için Oyuncular Grubu Görür ayarını aç. Harca düğmelerini yalnızca kendi karakterleri için görürler.',
         ],
       },
@@ -9630,7 +9630,7 @@ const InspirationTrackerMod = (() => {
           'Puan havuzu, birikip azar azar harcanan bir sayıdır: ilham puanları, kahraman puanları, şans, bennies ve benzeri. Her karakter sayfasıyla çalışır.',
           'Takip ayarını Puan havuzu yap; Ver, Kaldır ve Harca varsayılan havuz üzerinde çalışır ve kaç puan olduğunu sorar.',
           'Güçlendir, bir zarı yükseltmek için puan harcar: istediğin bonusu yaz, bedeli havuzun +1 başına puan ayarı belirler. +1 başına 2 puanda, 4 bonus 8 puana mal olur. Mod harcamayı duyurur; bonusu zara kendin ekle.',
-          "Karakterin yeterli puanı yoksa harcama reddedilir. GM'e kimin ne harcadığı bir Geri Al düğmesiyle bildirilir.",
+          "Karakterin yeterli puanı yoksa harcama reddedilir. GM'ye kimin ne harcadığı bir Geri Al düğmesiyle bildirilir.",
           'Tutulduğu yer ayarındaki "Sayfadaki kaynak kutusu", sayfada havuzun adını taşıyan kaynak kutusunu kullanır; örneğin 2014 D&D sayfasında Inspiration adlı bir Other Resource kutusu. Sayfada bu adda bir kutu yoksa veya "Özellik" seçiliyse puanlar inspiration_pool gibi düz bir özellikte tutulur. D&D 2024 sayfası her zaman özelliği kullanır.',
           'Grup kartı ve oyuncunun kendi kartı, her karakterin puanlarının nerede tutulduğunu söyler: sayfadaki kutunun adı ya da özellik. Bir özellik karakter sayfasında gösterilmez.',
           'Sayfadaki sayıyı elle değiştirmek sorun olmaz: işaretçi buna uyar.',
@@ -9642,8 +9642,8 @@ const InspirationTrackerMod = (() => {
         heading: 'Jeton İşaretçileri',
         points: [
           "İşaretçiyi İşaretçi ayarıyla seç. Roll20'nin renkli noktaları, varsayılan işaretçiler ve özel işaretçi setlerin listelenir.",
-          'İşaretçiyi bir jetona elle veya TokenMod ile eklemek karaktere ilham verir. Kaldırmak ilhamı harcar.',
-          'İşaretçiyi değiştirmek onu tüm jetonlarda hemen taşır.',
+          'İşaretçiyi bir jetona elle veya TokenMod ile eklemek karaktere ilham verir. İşaretçiyi kaldırmak harcama sayılır.',
+          'Başka bir işaretçi seçersen tüm jetonlarda hemen değişir.',
           'D&D 2024 sayfasının kendi durum işaretçileri sunulmaz, çünkü sayfa onları kendisi ayarlar.',
           'İşaretçi ayarı sayfadaki ilham kutusu içindir. Her puan havuzunun Havuzlar kartında kendi İşaretçisi vardır ve başlangıçta Yok olarak gelir. Jetonlara işaretçi konmaması için ikisinden birinde Yok seçeneğini seç: Grup kartı kimde ilham olduğunu veya kaç puan olduğunu göstermeye devam eder.',
         ],
@@ -9686,7 +9686,7 @@ const InspirationTrackerMod = (() => {
         colCode: 'Kod',
         colName: 'Dil',
         colNative: 'Yerel adı',
-        switch: 'O dile geçmek için bir koda tıklayın.',
+        switch: 'O dile geçmek için bir koda tıkla.',
       },
       credits: {
         heading: 'Emeği Geçenler',
@@ -9697,7 +9697,7 @@ const InspirationTrackerMod = (() => {
       footer: 'Her işlem için düğmeler "{deck}" belgesinde.',
     },
     deck: {
-      subtitle: 'Komut Paneli',
+      subtitle: 'Command Deck',
       selectedDesc: 'Bir veya daha fazla jeton seç, sonra tıkla.',
       partyDesc: 'Kimde ilham olduğunu gör ve grupta kimlerin olacağını seç.',
       poolsTitle: 'Puan havuzu',
@@ -9713,7 +9713,7 @@ const InspirationTrackerMod = (() => {
     },
     ready: {
       body: '**InspirationTracker {version}** готовий.',
-      hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
+      hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Параметрах.',
     },
     terms: {
       heroic: 'Героїчне натхнення',
@@ -9729,10 +9729,10 @@ const InspirationTrackerMod = (() => {
       status: 'Стан InspirationTracker',
     },
     messages: {
-      gained: '{name} має {term}!',
+      gained: '{name} отримує {term}!',
       spent: '{name} використовує {term}.',
       spentBy: '{player} витратив {term} за {name}.',
-      spentSheet: '{name}: {term} більше відсутнє (змінено на аркуші або токені).',
+      spentSheet: '{name} втрачає {term} (змінено на аркуші або токені).',
       restored: '{name} знову має {term}.',
       removed: '{term} забрано в {name}.',
       already: '{name} вже має {term}.',
@@ -9741,8 +9741,8 @@ const InspirationTrackerMod = (() => {
       passOffer:
         '{name} вже має {term} і не може мати його двічі. Передайте його учаснику групи, який його не має, або відмовтеся.',
       passNobody: 'Усі інші учасники групи вже його мають.',
-      passAsked: 'Гравців {name} запитали, хто має отримати {term}.',
-      passed: '{from} передає {term} для {to}!',
+      passAsked: 'Гравців персонажа {name} запитали, хто має отримати {term}.',
+      passed: '{from} передає {term} персонажу {to}!',
       passAlready: '{to} вже його має. Оберіть когось іншого.',
       declined: '{name} відмовляється від зайвого: {term}.',
       undoAlready: '{name} вже знову його має.',
@@ -9753,7 +9753,7 @@ const InspirationTrackerMod = (() => {
       macroHint:
         'Щоб дати гравцям кнопку «Витратити», виконайте {command}. Це додає дію токена для всіх.',
       macro:
-        'Макрос "{name}" готовий: гравці бачать його як дію токена, коли вибирають токен під своїм керуванням.',
+        'Макрос «{name}» готовий: гравці бачать його як дію токена, коли вибирають токен під своїм керуванням.',
       journal: 'Роздаткові матеріали «Довідка» і «Панель команд» перебудовано.',
     },
     pool: {
@@ -9769,9 +9769,9 @@ const InspirationTrackerMod = (() => {
     },
     pools: {
       introFlag:
-        '«Відстеження» має значення «Поле натхнення на аркуші». Установіть «Пул очок», щоб «Дати» і «Витратити» працювали з пулом "{name}". Інші пули використовуються через --pool.',
+        '«Відстеження» має значення «Поле натхнення на аркуші». Установіть «Пул очок», щоб «Дати» і «Витратити» працювали з пулом «{name}». Інші пули використовуються через --pool.',
       introPool:
-        '«Дати», «Витратити» і «Підсилити» працюють з пулом "{name}". Інші пули використовуються через їхню кнопку «Група» або через --pool.',
+        '«Дати», «Витратити» і «Підсилити» працюють з пулом «{name}». Інші пули використовуються через їхню кнопку «Група» або через --pool.',
       defaultLabel: '{name} (типовий)',
       name: 'Назва',
       source: 'Зберігається в',
@@ -9779,7 +9779,7 @@ const InspirationTrackerMod = (() => {
       max: 'Максимум',
       marker: 'Маркер',
       attribute: 'Атрибут, якщо на аркуші немає поля з такою назвою: {attribute}',
-      partyTotal: 'Усього в групи: {term} — {total}.',
+      partyTotal: 'Усього в групі: {term} — {total}.',
       keptBox: 'Поле на аркуші: {name}',
       keptAttribute: 'Атрибут: {attribute}',
       keptNote: 'Атрибут не показується на аркуші персонажа.',
@@ -9790,17 +9790,17 @@ const InspirationTrackerMod = (() => {
       max: 'Максимум очок (0 — без обмеження)',
     },
     errors: {
-      unknownPool: 'Немає пулу з назвою "{value}".',
+      unknownPool: 'Немає пулу з назвою «{value}».',
       unknownPoolHint: 'Пули: {pools}.',
-      badAmount: '"{value}" — не кількість очок.',
+      badAmount: '«{value}» — не кількість очок.',
       badAmountHint: 'Використовуйте ціле число від 1 до 9999.',
       boostNoPool: '«Підсилити» витрачає очки з пулу.',
-      poolInvalid: 'Пул не можна назвати "{value}".',
-      poolExists: 'Пул з назвою "{value}" уже є.',
+      poolInvalid: 'Пул не можна назвати «{value}».',
+      poolExists: 'Пул з назвою «{value}» уже є.',
       poolFull: 'Для ще одного пулу немає місця.',
       poolNameHint:
-        'Використовуйте назву до 40 літер, цифр і пробілів, якої не має жоден інший пул.',
-      poolDefault: 'Типовий пул, "{name}", не можна видалити. Його можна перейменувати.',
+        'Використовуйте назву до 40 знаків (літери, цифри й пробіли), якої не має жоден інший пул.',
+      poolDefault: 'Типовий пул, «{name}», не можна видалити. Його можна перейменувати.',
       poolMarkerHint:
         'Виберіть зі своїх наборів маркерів такий, який не використовують ні налаштування «Маркер», ні інші пули.',
       poolSetHint: 'Введіть !inspiration pools, щоб побачити всі пули та їхні налаштування.',
@@ -9816,10 +9816,10 @@ const InspirationTrackerMod = (() => {
       offerGone: 'Цей вибір уже зроблено, або його час минув.',
       passInvalid: 'Оберіть іншого учасника групи, не того, хто його має.',
       undoGone: 'Цю витрату вже скасовано, або вона надто стара.',
-      unknownMarker: 'Немає маркера токена з назвою "{value}".',
+      unknownMarker: 'Немає маркера токена з назвою «{value}».',
       unknownMarkerHint:
         'Скористайтеся кнопкою «Маркер» у налаштуваннях, щоб вибрати маркер з ваших наборів.',
-      badSetting: 'Не можна встановити {key} у значення "{value}".',
+      badSetting: 'Не можна встановити {key} у значення «{value}».',
       badSettingHint: 'Введіть !inspiration set, щоб побачити всі налаштування та їхні варіанти.',
       unknownCommand: 'Невідома команда: {command}.',
       unknownCommandHint: 'Введіть !inspiration help, щоб побачити список команд.',
@@ -9829,7 +9829,7 @@ const InspirationTrackerMod = (() => {
       selected: 'Вибрані токени',
       party: 'Група',
       tools: 'Інструменти',
-      hint: 'Повні інструкції — у роздатковому матеріалі "{help}".',
+      hint: 'Повні інструкції — у роздатковому матеріалі «{help}».',
       noSheet: 'немає аркуша',
       noneYours: 'Ви не керуєте жодним персонажем з аркушем.',
       partyEmpty: 'Ви не керуєте жодним учасником групи.',
@@ -9838,7 +9838,7 @@ const InspirationTrackerMod = (() => {
       partyCount: '{term}: {count} з {total}.',
     },
     buttons: {
-      hideReady: 'Сховати під час завантаження',
+      hideReady: 'Більше не показувати',
       menu: 'Меню',
       give: 'Дати',
       remove: 'Забрати',
@@ -9847,9 +9847,9 @@ const InspirationTrackerMod = (() => {
       party: 'Група',
       partyAdd: 'Додати до групи',
       partyRemove: 'Вилучити з групи',
-      settings: 'Налаштування',
+      settings: 'Параметри',
       macro: 'Макрос гравця',
-      sync: 'Синхронізувати',
+      sync: 'Звірити',
       status: 'Стан',
       help: 'Довідка',
       reset: 'Скинути налаштування',
@@ -9923,12 +9923,12 @@ const InspirationTrackerMod = (() => {
         desc: 'Дозволити гравцям бачити, хто в групі має натхнення.',
       },
       passOn: {
-        label: 'Передати (2024)',
-        desc: 'За правилами 2024 року персонаж, який мав би отримати Героїчне натхнення, вже маючи його, може передати його іншому учаснику групи.',
+        label: 'Передавання (2024)',
+        desc: 'За правилами 2024 року персонаж, який уже має Героїчне натхнення й отримує його знову, може передати його іншому учаснику групи.',
       },
       showReadyMessage: {
         label: 'Показувати повідомлення про готовність під час завантаження',
-        desc: 'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Налаштування.',
+        desc: 'Під час кожного запуску пісочниці API шепоче GM коротку картку з кнопками Меню, Довідка та Параметри.',
       },
     },
     status: {
@@ -9964,7 +9964,7 @@ const InspirationTrackerMod = (() => {
       poolSet:
         'Змінює пул: його назву, місце зберігання (resource або attribute), кількість очок за кожен +1, максимум очок (0 — без обмеження) або його маркер токена.',
       undo: 'Повертає витрачене натхнення. ID береться з повідомлення для GM про витрату.',
-      macro: 'Додає дію токена "Inspiration", яку гравці натискають, щоб витратити натхнення.',
+      macro: 'Додає дію токена «Inspiration», яку гравці натискають, щоб витратити натхнення.',
       sync: 'Знову читає всі аркуші й виправляє маркери.',
       set: 'Показує налаштування або змінює одне з них.',
       reset: 'Повертає всі налаштування до типових, крім мови.',
@@ -9984,14 +9984,14 @@ const InspirationTrackerMod = (() => {
       subtitle: 'Натхнення, Героїчне натхнення і пули очок для будь-якої гри',
       overview: {
         heading: 'Огляд',
-        body: 'InspirationTracker узгоджує натхнення D&D на аркуші персонажа, токені та в чаті. Давайте його з меню, аркуша або маркером токена, і всі токени цього персонажа показують маркер. Гравці можуть витратити його одним натисканням, а GM отримує повідомлення з кнопкою «Скасувати». Працює з аркушем D&D 2024, де воно називається Героїчне натхнення, і з аркушем 2014 OGL.',
+        body: 'InspirationTracker узгоджує натхнення D&D на аркуші персонажа, токені та в чаті. Давайте його з меню, аркуша або маркером токена, і всі токени цього персонажа покажуть маркер. Гравці можуть витратити його одним натисканням, а GM отримує повідомлення з кнопкою «Скасувати». Працює з аркушем D&D 2024, де воно називається Героїчне натхнення, і з аркушем 2014 OGL.',
       },
       quickStart: {
         heading: 'Швидкий старт',
         steps: [
           'Відкрийте роздатковий матеріал «Панель команд» або введіть !inspiration, щоб відкрити меню.',
           'Виберіть токен і натисніть «Дати». Персонаж отримує натхнення, а його токени показують маркер.',
-          'Натисніть «Макрос гравця» один раз, щоб гравці отримали дію токена "Inspiration" для витрачання.',
+          'Натисніть «Макрос гравця» один раз, щоб гравці отримали дію токена «Inspiration» для витрачання.',
           'Натисніть «Група», щоб побачити, хто має натхнення.',
         ],
       },
@@ -10005,7 +10005,7 @@ const InspirationTrackerMod = (() => {
         where2024:
           'Поле «Героїчне натхнення», читається і записується через getSheetItem і setSheetItem.',
         points: [
-          'Позначення чи зняття позначки на аркуші помічається одразу: маркер змінюється слідом, а зняття позначки вважається витратою.',
+          'Якщо поставити або зняти позначку на аркуші, Mod одразу це помічає: маркер оновлюється, а зняття позначки вважається витратою.',
           'Якщо «Назва» має значення «З аркуша», кожен персонаж D&D 2024 використовує правила, обрані в налаштуваннях його аркуша: за правилами 2024 — Героїчне натхнення, за правилами 2014 — Натхнення.',
           'Персонажів без жодного з цих аркушів не чіпають, тож токени NPC не змінюються.',
         ],
@@ -10013,7 +10013,7 @@ const InspirationTrackerMod = (() => {
       players: {
         heading: 'Гравці',
         points: [
-          'Гравці можуть витрачати натхнення персонажів, якими керують: натиснувши «Витратити» в чаті або дію токена "Inspiration".',
+          'Гравці можуть витрачати натхнення персонажів, якими керують: натиснувши «Витратити» в чаті або дію токена «Inspiration».',
           'GM отримує повідомлення про те, хто його витратив, з кнопкою «Скасувати».',
           'Коли гравець вводить !inspiration, він бачить своїх персонажів і чи мають вони натхнення.',
           'Вимкніть «Гравці можуть витрачати», щоб витрачання залишалося в руках GM.',
@@ -10024,8 +10024,8 @@ const InspirationTrackerMod = (() => {
         points: [
           'Персонаж не може мати Героїчне натхнення двічі. Коли той, хто його має, мав би отримати його знову, його гравцям пропонують передати його іншому учаснику групи, який його не має.',
           'У виборі є всі учасники групи без Героїчного натхнення, а також «Відмовитися». Пропозиція діє одну годину.',
-          'За правилами 2014 GM просто отримує повідомлення, що персонаж уже має Натхнення.',
-          'Вимкніть «Передати», щоб завжди отримувати це повідомлення.',
+          'За правилами 2014 року GM просто отримує повідомлення, що персонаж уже має Натхнення.',
+          'Вимкніть «Передавання», щоб завжди отримувати це повідомлення.',
         ],
       },
       party: {
@@ -10045,9 +10045,9 @@ const InspirationTrackerMod = (() => {
           'Витрату буде відхилено, якщо персонаж не має достатньо очок. GM отримує повідомлення про те, хто і скільки витратив, з кнопкою «Скасувати».',
           'Варіант «Поле ресурсу на аркуші» в налаштуванні «Зберігається в» використовує поле ресурсу на аркуші, назване так само, як пул, наприклад поле Other Resource з назвою Inspiration на аркуші D&D 2014. Якщо на аркуші немає поля з такою назвою або вибрано «Атрибут», очки зберігаються у звичайному атрибуті, наприклад inspiration_pool. Аркуш D&D 2024 завжди використовує атрибут.',
           'Картка групи та власна картка гравця повідомляють, де зберігаються очки кожного персонажа: назва поля на аркуші або атрибут. Атрибут не показується на аркуші персонажа.',
-          'Змінювати число на аркуші вручну можна: маркер зміниться слідом.',
+          'Число на аркуші можна змінювати вручну: маркер оновиться сам.',
           'Натисніть «Пули», щоб перейменувати типовий пул, задати його ціну й максимум або додати інші пули. Інші пули використовуються через їхню кнопку «Група» або додаванням --pool і назви пулу до команди.',
-          'Bardic Inspiration працює як окремий пул: натисніть «Додати пул» і назвіть його Bardic Inspiration, задайте «Максимум» рівним 1 і виберіть «Маркер». GM дає 1 з картки «Група» цього пулу, коли бард роздає кістку, а її власник натискає «Витратити», коли використовує її. Mod позначає, у кого є кістка; гравець кидає її сам.',
+          'Натхнення барда працює як окремий пул: натисніть «Додати пул» і назвіть його Bardic Inspiration, задайте «Максимум» рівним 1 і виберіть «Маркер». GM дає 1 з картки «Група» цього пулу, коли бард роздає кістку, а її власник натискає «Витратити», коли використовує її. Mod позначає, у кого є кістка; гравець кидає її сам.',
         ],
       },
       markers: {
@@ -10064,13 +10064,13 @@ const InspirationTrackerMod = (() => {
         heading: 'Команди',
         intro:
           'Кожна команда починається з !inspiration. Команди діють на вибрані токени, якщо не вказано --ids.',
-        mods: 'Інші Mods теж можуть надсилати ці команди, наприклад зі ScriptCards. Інші Mods також можуть викликати InspirationTracker.give, spend, remove та isInspired.',
+        mods: 'Інші моди теж можуть надсилати ці команди, наприклад зі ScriptCards. Вони також можуть викликати InspirationTracker.give, spend, remove та isInspired.',
         colCommand: 'Команда',
         colDesc: 'Що робить',
       },
       settings: {
         heading: 'Налаштування',
-        intro: 'Змінюйте їх кнопкою «Налаштування» або введіть !inspiration set <setting> <value>.',
+        intro: 'Змінюйте їх кнопкою «Параметри» або командою !inspiration set <setting> <value>.',
         colKey: 'Налаштування',
         colName: 'Назва',
         colDesc: 'Що робить',
@@ -10086,7 +10086,7 @@ const InspirationTrackerMod = (() => {
       troubleshooting: {
         heading: 'Усунення несправностей',
         points: [
-          'Маркер не з’являється на токені? Натисніть «Синхронізувати», щоб знову прочитати всі аркуші.',
+          'Маркер не з’являється на токені? Натисніть «Звірити», щоб знову прочитати всі аркуші.',
           'Токен, що не представляє персонажа, не може мати натхнення. Спершу пов’яжіть його з персонажем.',
           'Нічого не відбувається, коли гравець натискає «Витратити»? Перевірте, що персонажа призначено цьому гравцю.',
           'Помилки записуються в консоль API на сторінці Mod Scripts.',
@@ -10106,7 +10106,7 @@ const InspirationTrackerMod = (() => {
         maintainer: 'Версію 1 підтримує',
         support: 'Повідомляйте про помилки та ідеї на форумі Mod на Roll20 або на GitHub.',
       },
-      footer: 'Кнопки для всіх дій — у роздатковому матеріалі "{deck}".',
+      footer: 'Кнопки для всіх дій — у роздатковому матеріалі «{deck}».',
     },
     deck: {
       subtitle: 'Панель команд',
@@ -10116,7 +10116,7 @@ const InspirationTrackerMod = (() => {
       poolsDesc:
         'Коли «Відстеження» має значення «Пул очок»: виберіть токени, натисніть і введіть число.',
       toolsDesc: 'Меню, налаштування, макрос гравця і довідка.',
-      footer: 'Повні інструкції — у роздатковому матеріалі "{help}".',
+      footer: 'Повні інструкції — у роздатковому матеріалі «{help}».',
     },
   };
 
@@ -11093,6 +11093,8 @@ const InspirationTrackerMod = (() => {
 
   /**
    * Turns a pool name into its ID: lower-case letters, digits and hyphens.
+   * Letters of every script are kept, so a Greek or Japanese name has an ID;
+   * a Latin name gets the same ID as before, as saved pools rely on it.
    *
    * @param {string} name Pool name.
    * @returns {string} ID, or an empty string when the name has no letters or digits.
@@ -11102,9 +11104,15 @@ const InspirationTrackerMod = (() => {
       toText(name)
         .toLowerCase()
         .normalize('NFKD')
-        .replaceAll(/[^a-z0-9]+/g, '-')
+        // Latin letters other than a-z, and their accents, were dropped before, so
+        // they still are
+        .replaceAll(/(?![a-z])\p{Script=Latin}/gu, '-')
+        .replaceAll(/[^a-z0-9\p{L}\p{N}\p{M}]+/gu, '-')
+        .replaceAll(/(?<=^|[a-z0-9-])\p{M}+/gu, '-')
+        .replaceAll(/-+/g, '-')
         // Runs of other characters are already one hyphen, so one at each end at most.
         .replaceAll(/^-|-$/g, '')
+        .normalize('NFC')
         .slice(0, 30)
     );
   }

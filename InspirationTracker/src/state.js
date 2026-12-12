@@ -348,6 +348,8 @@ export function forgetCharacter(charId) {
 
 /**
  * Turns a pool name into its ID: lower-case letters, digits and hyphens.
+ * Letters of every script are kept, so a Greek or Japanese name has an ID;
+ * a Latin name gets the same ID as before, as saved pools rely on it.
  *
  * @param {string} name Pool name.
  * @returns {string} ID, or an empty string when the name has no letters or digits.
@@ -357,9 +359,15 @@ export function poolId(name) {
     toText(name)
       .toLowerCase()
       .normalize('NFKD')
-      .replaceAll(/[^a-z0-9]+/g, '-')
+      // Latin letters other than a-z, and their accents, were dropped before, so
+      // they still are
+      .replaceAll(/(?![a-z])\p{Script=Latin}/gu, '-')
+      .replaceAll(/[^a-z0-9\p{L}\p{N}\p{M}]+/gu, '-')
+      .replaceAll(/(?<=^|[a-z0-9-])\p{M}+/gu, '-')
+      .replaceAll(/-+/g, '-')
       // Runs of other characters are already one hyphen, so one at each end at most.
       .replaceAll(/^-|-$/g, '')
+      .normalize('NFC')
       .slice(0, 30)
   );
 }

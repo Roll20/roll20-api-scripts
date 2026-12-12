@@ -332,6 +332,23 @@ test('a pool ID keeps letters and digits, with one hyphen between words', async 
   assert.equal(api.itState().pools.length, 3, 'an unknown pool word only shows the pools');
 });
 
+test('a pool can be named in any script, and Latin names keep their old IDs', async () => {
+  const { api, sera } = await game({ tracking: false });
+  for (const name of ['Έμπνευση', 'Удача', 'השראה', 'ヒーロー点', '행운', '靈感', 'Défi Spécial']) {
+    await api.command(`!inspiration pool add ${name}`);
+  }
+  const ids = api
+    .itState()
+    .pools.slice(1)
+    .map((p) => p.id);
+  assert.deepEqual(
+    [...ids],
+    ['έμπνευση', 'удача', 'השראה', 'ヒーロー点', '행운', '靈感', 'de-fi-spe-cial']
+  );
+  await api.command(`!inspiration give 2 --ids ${sera.id} --pool השראה`);
+  assert.equal(api.attribute(sera, 'השראה_pool').get('current'), 2);
+});
+
 test('boost needs a pool while the sheet box is tracked', async () => {
   const { api, nTok } = await game({ tracking: false });
   await api.command('!inspiration boost 2', [nTok]);
