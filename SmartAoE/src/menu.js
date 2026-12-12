@@ -17,17 +17,9 @@ import {
   sayError,
   sayLine,
 } from './chat.js';
-import {
-  COLOR_ACCENT,
-  COLOR_CARD_BG_BOTTOM,
-  COMMAND,
-  HANDOUT_HELP_NAME,
-  scriptName,
-  SETTINGS,
-  SPELL_RULES_OPTIONS,
-} from './constants.js';
+import { COLOR_ACCENT, COLOR_CARD_BG_BOTTOM, COMMAND, scriptName, SETTINGS, SPELL_RULES_OPTIONS } from './constants.js';
 import { handleCreateAoeCommand } from './create.js';
-import { getCaller, installHandout, spellShapeText } from './help.js';
+import { findHelpHandout, getCaller, installHandout, spellShapeText } from './help.js';
 import { LOCALE_DEFINITIONS } from './i18n.js';
 import { resetLinks } from './links.js';
 import { findSpellTemplate, SPELL_TEMPLATES, spellParameterLines, spellsForRules } from './spells.js';
@@ -74,7 +66,7 @@ const commandWords = (msg) => msg.content.trim().split(/\s+/).slice(1);
  * @returns {object} Button.
  */
 export const helpButton = function () {
-  const handout = findObjs({ _type: 'handout', name: HANDOUT_HELP_NAME })[0];
+  const handout = findHelpHandout();
   const target = handout ? `http://journal.roll20.net/handout/${handout.id}` : `${COMMAND} help`;
   return buildSecondaryButton(tr('buttons.help'), target);
 };
@@ -375,7 +367,9 @@ export const sendShapesMenu = function (msg) {
   const groups = SHAPE_GROUPS.map((group) => ({
     label: group.label,
     shapes: group.shapes.map((shape) => {
-      const buttons = shape.sizes.map((size) => shapeButton(`${size} ft`, `${size}ft-${shape.suffix}`));
+      const buttons = shape.sizes.map((size) =>
+        shapeButton(tr('shapesMenu.size', { size }), `${size}ft-${shape.suffix}`),
+      );
       if (shape.variable) buttons.push(shapeButton(tr('shapesMenu.variable'), `Variable-${shape.variable}`));
       return { label: shape.label, buttons };
     }),

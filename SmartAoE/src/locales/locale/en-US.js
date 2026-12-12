@@ -49,6 +49,7 @@ const TRANSLATION = {
     cone5e: '5e cone',
     conePF: 'PF cone',
     variable: 'Variable',
+    size: '{size} ft',
   },
   settings: {
     language: {

@@ -39,7 +39,24 @@ import {
 import { findSpellTemplate, SPELL_TEMPLATES, spellCommand, spellSize } from './spells.js';
 import { getConfig } from './state.js';
 
-export const HANDOUT_NAME = HANDOUT_HELP_NAME;
+/**
+ * The Help handout's name in a language, such as "SmartAoE — Help & Reference".
+ *
+ * @param {string} [lang] - Locale (default: the Language setting).
+ * @returns {string} Name.
+ */
+export const handoutName = (lang = getConfig().language) => `${scriptName} — ${t('handout.subtitle', lang)}`;
+
+/**
+ * Finds the Help handout under its name in any language, or the English name it always had, so switching the
+ * language renames it rather than making another.
+ *
+ * @returns {object|undefined} The Roll20 handout.
+ */
+export const findHelpHandout = function () {
+  const names = new Set([HANDOUT_HELP_NAME, ...LOCALE_DEFINITIONS.map((locale) => handoutName(locale.code))]);
+  return findObjs({ _type: 'handout' }).find((h) => names.has(h.get('name')));
+};
 
 /** Chat commands for the help handout: [command, text key]. Keep in step with COMMAND_HANDLERS and the README. */
 export const HANDOUT_COMMANDS = [
@@ -440,15 +457,15 @@ export const buildHandoutHtml = function (locale = getConfig().language) {
 export const installHandout = function () {
   try {
     const handout =
-      findObjs({ _type: 'handout', name: HANDOUT_NAME })[0] ||
+      findHelpHandout() ||
       createObj('handout', {
-        name: HANDOUT_NAME,
+        name: handoutName(),
         inplayerjournals: '',
         controlledby: '',
         ...(HANDOUT_ICON ? { avatar: HANDOUT_ICON } : {}),
       });
     if (!handout) return undefined;
-    handout.set({ inplayerjournals: '', controlledby: '' });
+    handout.set({ name: handoutName(), inplayerjournals: '', controlledby: '' });
     if (HANDOUT_ICON && !String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
       handout.set('avatar', HANDOUT_ICON);
     }

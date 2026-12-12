@@ -5,6 +5,13 @@ import { createSandbox, decode } from './roll20-stub.mjs';
 
 const HELP = 'SmartAoE — Help & Reference';
 
+/** The Help handout, whatever language its name is in. */
+const helpHandout = (api) => {
+  const handouts = api.ofType('handout').filter((h) => h.attrs.name.startsWith('SmartAoE — '));
+  assert.equal(handouts.length, 1, 'one Help handout');
+  return handouts[0];
+};
+
 /** A sandbox with a caster and one goblin, after the ready event. */
 async function game(options = {}) {
   const api = createSandbox(options);
@@ -139,7 +146,7 @@ test('!smartclearcache keeps the settings; from the menu it needs YES', async ()
 
 test('the Help handout is GM-only, has the icon, the languages table with switch buttons and every spell', async () => {
   const { api } = await game();
-  const handout = api.handout(HELP);
+  const handout = helpHandout(api);
   assert.equal(handout.attrs.inplayerjournals, '');
   assert.match(handout.attrs.avatar, /\/images\/506991622\/UiyREC5ekQllPFSj4ul1EQ\/thumb\.webp/);
   const notes = decode(handout.attrs.notes);
@@ -152,12 +159,26 @@ test('the Help handout is GM-only, has the icon, the languages table with switch
   assert.match(notes, /<th[^>]*>Code<\/th><th[^>]*>Language<\/th><th[^>]*>Native name<\/th>/);
 });
 
+test('the Help handout takes its name from the language and is renamed, not doubled, when it changes', async () => {
+  const { api } = await game();
+  assert.equal(helpHandout(api).attrs.name, HELP);
+  const id = helpHandout(api).id;
+  await api.command('!smartaoe set language de');
+  assert.equal(helpHandout(api).attrs.name, 'SmartAoE — Hilfe & Referenz');
+  assert.equal(helpHandout(api).id, id, 'the same handout, renamed');
+  await api.command('!smartaoe set language ja');
+  assert.equal(helpHandout(api).id, id);
+  assert.match(helpHandout(api).attrs.name, /^SmartAoE — [^A-Za-z]+$/);
+  await api.command('!smartaoe menu');
+  assert.match(api.chat.at(-1).text, new RegExp(`journal.roll20.net/handout/${id}`), 'Help opens it');
+});
+
 test('switching language rebuilds the Help handout in that language and moves the highlight', async () => {
   const { api } = await game();
-  const before = api.handout(HELP).attrs.notes;
+  const before = helpHandout(api).attrs.notes;
   await api.command('!smartaoe set language de');
   assert.equal(api.aoeState().config.language, 'de');
-  const after = api.handout(HELP).attrs.notes;
+  const after = helpHandout(api).attrs.notes;
   assert.notEqual(after, before);
   // the language in use is the primary (orange) button
   assert.match(decode(after), /background:#a8401f[^"]*white-space:nowrap;"><img[^>]*>de</);
@@ -332,7 +353,7 @@ test('every chat message and handout sets its own background and text colour (li
     const style = firstStyle(html);
     if (!/background/.test(style) || !/(^|;)\s*color:/.test(style)) bad.push(html.slice(0, 120));
   }
-  const notes = decode(api.handout(HELP).attrs.notes);
+  const notes = decode(helpHandout(api).attrs.notes);
   const hs = firstStyle(notes);
   if (!/background/.test(hs) || !/(^|;)\s*color:/.test(hs)) bad.push('handout');
   assert.deepEqual(bad, []);
@@ -357,7 +378,7 @@ test('every language builds its menus, messages and Help handout with no unfille
       await api.command(cmd, [caster]);
     }
     const chat = api.chat.map((m) => m.text).filter((t) => !t.includes('&{template'));
-    const notes = decode(api.handout(HELP).attrs.notes);
+    const notes = decode(helpHandout(api).attrs.notes);
     assert.deepEqual(
       chat.filter((t) => t.includes('[[')),
       [],
@@ -406,7 +427,7 @@ async function everyMessage(language) {
     await api.command('!smartremove', [control]);
   }
   const messages = api.chat.slice(n).map(({ text }) => text.replace(/^\/w (?:"[^"]*"|\S+)\s*/, ''));
-  return { messages, notes: api.handout(HELP).attrs.notes };
+  return { messages, notes: helpHandout(api).attrs.notes };
 }
 
 test('in a right-to-left language every card and message runs from right to left', async () => {
