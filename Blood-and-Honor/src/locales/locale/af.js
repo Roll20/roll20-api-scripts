@@ -206,7 +206,7 @@ export default {
     configReset: 'Stel elke instelling terug na sy verstekwaarde.',
     status:
       'Wys die bloed op elke bladsy, die vlakke, die trefpuntbalk en die ander Mods wat gevind is.',
-    journal: 'Herbou die Help- en Command Deck-uitdeelstukke.',
+    journal: 'Herbou die Help- en Opdragpaneel-uitdeelstukke.',
     help: 'Wys hierdie lys.',
     ids: "Voeg --ids id1,id2 by 'n opdrag om tokens te noem in plaas van om hulle te selekteer.",
   },
@@ -277,7 +277,7 @@ export default {
     settingRejected: "{value} is nie 'n geldige waarde vir {setting} nie.",
   },
   deck: {
-    subtitle: 'Opdragbord',
+    subtitle: 'Opdragpaneel',
     menuTitle: 'Kieslys',
     menuDesc: 'Die kieslys, wat op elke bladsy is, die instellings en die hulp.',
     switchTitle: 'Skakelaars',

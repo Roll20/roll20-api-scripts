@@ -203,7 +203,7 @@ export default {
     config: '설정을 표시하거나 하나를 변경합니다.',
     configReset: '모든 설정을 기본값으로 되돌립니다.',
     status: '각 페이지의 피, 단계, 히트 포인트 바, 발견된 다른 Mod를 표시합니다.',
-    journal: 'Help 및 Command Deck 핸드아웃을 다시 만듭니다.',
+    journal: 'Help 및 명령 덱 핸드아웃을 다시 만듭니다.',
     help: '이 목록을 표시합니다.',
     ids: '명령어에 --ids id1,id2를 붙이면 토큰을 선택하는 대신 직접 지정할 수 있습니다.',
   },
@@ -274,7 +274,7 @@ export default {
     settingRejected: '{value}: {setting}에 사용할 수 없는 값입니다.',
   },
   deck: {
-    subtitle: '명령어 덱',
+    subtitle: '명령 덱',
     menuTitle: '메뉴',
     menuDesc: '메뉴, 각 페이지의 상태, 설정, 도움말.',
     switchTitle: '스위치',

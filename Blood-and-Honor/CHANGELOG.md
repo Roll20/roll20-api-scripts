@@ -23,7 +23,7 @@ Blood and Honor gets the house look shared by MidNiteShadow7's Mods: a welcome c
 - The Languages table reads Code (with flag), Language, Own name, as in every Mod.
 - **Message at start-up** (`startupMessage`) is replaced by **Show the ready message at load**. A game upgraded from 1.0.0 keeps its choice and does not get the welcome card.
 - Code tidied to clear every SonarQube finding; cards and handouts are unchanged apart from the points above.
-- Every text in the 23 translations was read again and corrected: game terms as players use them, one word for each thing across chat, menus and the Help handout, Help paragraphs rewritten to read naturally, and button labels without words long enough to break in the middle. The Command Deck's subtitle is now translated too.
+- Every text in the 23 translations was read again and corrected: game terms as players use them, one word for each thing across chat, menus and the Help handout, Help paragraphs rewritten to read naturally, and button labels without words long enough to break in the middle. The Command Deck's subtitle is now translated too. Token, Command Deck, handout and GM use one word for each language, the same in every Mod.
 
 ### Fixed
 

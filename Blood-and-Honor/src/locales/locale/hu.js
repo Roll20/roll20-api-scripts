@@ -209,7 +209,7 @@ export default {
     configReset: 'Minden beállítást visszaállít az alapértelmezettre.',
     status:
       'Megmutatja az egyes oldalakon lévő vért, a szinteket, az életerőpont-sávot és a megtalált más Modokat.',
-    journal: 'Újraépíti a Help és a Command Deck jegyzetet.',
+    journal: 'Újraépíti a Help és a Parancspult jegyzetet.',
     help: 'Megmutatja ezt a listát.',
     ids: 'Adj egy parancshoz --ids id1,id2 kiegészítést, hogy kijelölés helyett megnevezd a tokeneket.',
   },

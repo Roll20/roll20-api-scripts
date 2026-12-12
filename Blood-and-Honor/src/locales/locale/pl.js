@@ -54,7 +54,7 @@ export default {
     menu: 'Menu',
     back: 'Wstecz',
     reset: 'Przywróć',
-    rebuild: 'Odbuduj handouty',
+    rebuild: 'Odbuduj notatki',
     addLevel: 'Dodaj poziom',
     replace: 'Zastąp',
     default: 'Oryginał',
@@ -205,7 +205,7 @@ export default {
     configReset: 'Przywróć wszystkim ustawieniom wartości domyślne.',
     status:
       'Pokaż krew na każdej stronie, poziomy, pasek punktów wytrzymałości i znalezione inne Mody.',
-    journal: 'Odbuduj handouty Help i Command Deck.',
+    journal: 'Odbuduj notatki Help i Panel poleceń.',
     help: 'Pokaż tę listę.',
     ids: 'Dodaj --ids id1,id2 do polecenia, aby wskazać żetony zamiast je zaznaczać.',
   },
@@ -238,7 +238,7 @@ export default {
     imageRemoved: 'Usunięto obraz.',
     settingChanged: '{setting}: {value}.',
     resetDone: 'Wszystkie ustawienia wróciły do wartości domyślnych.',
-    journalRebuilt: 'Odbudowano handouty {help} i {deck}.',
+    journalRebuilt: 'Odbudowano notatki {help} i {deck}.',
   },
   ready: {
     body: 'Blood and Honor {version} jest gotowy.',
@@ -288,8 +288,8 @@ export default {
     selectedTitle: 'Zaznaczone żetony',
     selectedDesc: 'Reguły dla postaci zaznaczonych żetonów.',
     toolsTitle: 'Konfiguracja',
-    toolsDesc: 'Poziomy krwi, ilości, obrazy i handouty.',
-    footer: 'Pełna instrukcja znajduje się w handoucie {help}.',
+    toolsDesc: 'Poziomy krwi, ilości, obrazy i notatki.',
+    footer: 'Pełna instrukcja znajduje się w notatce {help}.',
   },
   handout: {
     versionLabel: 'Wersja',
@@ -384,7 +384,7 @@ export default {
       colKey: 'Ustawienie',
       colDesc: 'Co robi',
       rows: {
-        language: 'Język menu, komunikatów i handoutów.',
+        language: 'Język menu, komunikatów i notatek.',
         enabled: 'Główny wyłącznik całej automatycznej krwi.',
         hpBar:
           'Pasek z punktami wytrzymałości: auto, 1, 2 lub 3. Auto podąża za DeathTrackerem, potem za HealthColors, potem używa paska 1.',
@@ -471,6 +471,6 @@ export default {
       maintainer: 'Wersja 1.0:',
       support: 'Problemy zgłaszaj na forum Roll20 albo na GitHubie.',
     },
-    footer: 'Przyciski do wszystkich poleceń są w handoucie {deck}.',
+    footer: 'Przyciski do wszystkich poleceń są w notatce {deck}.',
   },
 };

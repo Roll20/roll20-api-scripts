@@ -200,7 +200,7 @@ export default {
     config: '顯示設定，或變更其中一項。',
     configReset: '將所有設定還原為預設值。',
     status: '顯示各頁面的血跡、等級、生命值狀態條，以及偵測到的其他 Mod。',
-    journal: '重建 Help 與 Command Deck 講義。',
+    journal: '重建 Help 與指令面板講義。',
     help: '顯示此清單。',
     ids: '在指令後加上 --ids id1,id2 可直接指名指示物，不必先選取。',
   },

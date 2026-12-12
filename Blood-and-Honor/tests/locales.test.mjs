@@ -31,6 +31,8 @@ const SAME_AS_ENGLISH = {
   'sections.hp': 'da',
   'buttons.images': 'fr',
   'handout.images.heading': 'fr',
+  // The shared glossary keeps the Command Deck's name in English here
+  'deck.subtitle': 'de nl',
 };
 
 // Longest word a button label may have: a longer one breaks in the middle
@@ -72,6 +74,38 @@ const NARROW_BUTTONS = [
 ];
 
 /**
+ * The shared glossary (mod-standardisation/shared-glossary.md) gives one
+ * word per language for token, Command Deck, handout and GM, the same in
+ * every Mod. These are the other words that were in use; none may come back.
+ * The handout names, TokenMod and placeholders are left out before matching.
+ */
+const NOT_GLOSSARY = {
+  af: [/Command Deck|Opdragbord/, /\bSL\b/],
+  ca: [/\btokens?\b|testimoni/i, /Command Deck/, /\bhandouts?\b/i, /\bGM\b/],
+  cs: [/\btoken/i, /Command Deck/, /materiál|\bhandout/i, /\bGM\b/],
+  da: [/Command Deck|Kommandotavle/, /\bSL\b/],
+  de: [/Kommandozentrale|Befehls/, /Spielfigur|Handzettel/, /\bGM\b/],
+  el: [/\btoken/i, /Command Deck/, /\bhandout/i],
+  es: [/\btokens?\b/i, /Command Deck/, /\bhandouts?\b/i, /\bGM\b/],
+  fi: [/Command Deck/, /\bhandout/i, /\bGM\b/],
+  fr: [/\btokens?\b|\bpions?\b/i, /Command Deck/, /aides? de jeu|\bhandout/i, /\bGM\b/],
+  he: [/טוקן/, /Command Deck/, /מנהל המשחק|\bGM\b/],
+  hu: [/Command Deck/, /segédlet|\bhandout/i, /\bGM\b/],
+  it: [/segnalin|pedin/i, /Command Deck|Pannello dei comandi/, /\bhandout/i],
+  ja: [/Command Deck/, /資料/],
+  ko: [/Command Deck|명령어 덱/],
+  nl: [/Opdrachtenpaneel/, /\bSL\b/],
+  pl: [/\btoken/i, /Command Deck/, /\bhandou/i, /\bGM\b/],
+  'pt-BR': [/\bfichas?\b/i, /Command Deck/, /\bhandout/i, /\bGM\b/],
+  'pt-PT': [/\bfichas?\b/i, /Command Deck/, /\bhandout/i, /\bGM\b/],
+  ru: [/Command Deck/, /(?<!раздаточн[а-яё]* )материал/i, /\bGM\b|ведущ/],
+  sv: [/Command Deck|Kommandotavla/, /\bGM\b/],
+  tr: [/Command Deck/, /(?<!GM )\bnot(?:lar|u)/],
+  uk: [/Command Deck/, /(?<!роздатков[а-яіїєґ]* )матеріал/i, /\bGM\b|ведуч/],
+  'zh-TW': [/Command Deck/, /代幣|棋子/],
+};
+
+/**
  * Lists the texts of a locale by key path.
  *
  * @param {*} value Locale or part of one.
@@ -97,6 +131,17 @@ const codes = LOCALE_DEFINITIONS.map((d) => d.code).filter((code) => code !== 'e
 for (const code of codes) {
   test(`${code} has every text, with English's placeholders`, () => {
     assert.deepEqual(localeProblems(english, TRANSLATIONS[code]), []);
+  });
+
+  test(`${code} uses the shared glossary's words for token, Command Deck, handout and GM`, () => {
+    const off = Object.entries(texts(TRANSLATIONS[code])).flatMap(([key, text]) => {
+      const plain = text.replaceAll(
+        /Blood and Honor - (?:Help|Command Deck)|TokenMod|\{\w+\}/g,
+        ''
+      );
+      return NOT_GLOSSARY[code].filter((word) => word.test(plain)).map((word) => `${key}: ${word}`);
+    });
+    assert.deepEqual(off, []);
   });
 
   test(`${code} leaves no text in English by mistake`, () => {

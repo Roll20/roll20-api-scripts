@@ -207,7 +207,7 @@ export default {
     configReset: 'Torna tots els paràmetres al valor per defecte.',
     status:
       'Mostra la sang de cada pàgina, els nivells, la barra de punts de vida i els altres Mods trobats.',
-    journal: 'Refà els documents Help i Command Deck.',
+    journal: "Refà els documents Help i Tauler d'ordres.",
     help: 'Mostra aquesta llista.',
     ids: 'Afegeix --ids id1,id2 a una ordre per indicar les fitxes en lloc de seleccionar-les.',
   },

@@ -54,7 +54,7 @@ export default {
     menu: 'Menü',
     back: 'Geri',
     reset: 'Sıfırla',
-    rebuild: 'Notları yeniden oluştur',
+    rebuild: 'Belgeleri yeniden oluştur',
     addLevel: 'Seviye ekle',
     replace: 'Değiştir',
     default: 'Orijinal',
@@ -205,7 +205,7 @@ export default {
     configReset: 'Tüm ayarları varsayılana döndürür.',
     status:
       "Her sayfadaki kanı, seviyeleri, can puanı çubuğunu ve bulunan diğer Mod'ları gösterir.",
-    journal: 'Help ve Command Deck notlarını yeniden oluşturur.',
+    journal: 'Help ve Komut Paneli belgelerini yeniden oluşturur.',
     help: 'Bu listeyi gösterir.',
     ids: 'Tokenları seçmek yerine kimlikleriyle belirtmek için komuta --ids id1,id2 ekleyin.',
   },
@@ -238,7 +238,7 @@ export default {
     imageRemoved: 'Görsel kaldırıldı.',
     settingChanged: '{setting}: {value}.',
     resetDone: 'Tüm ayarlar varsayılana döndü.',
-    journalRebuilt: '{help} ve {deck} notları yeniden oluşturuldu.',
+    journalRebuilt: '{help} ve {deck} belgeleri yeniden oluşturuldu.',
   },
   ready: {
     body: 'Blood and Honor {version} hazır.',
@@ -288,8 +288,8 @@ export default {
     selectedTitle: 'Seçili tokenlar',
     selectedDesc: 'Seçili tokenların karakterleri için kurallar.',
     toolsTitle: 'Kurulum',
-    toolsDesc: 'Kan seviyeleri, miktarlar, görseller ve notlar.',
-    footer: 'Tüm yönergeler {help} notundadır.',
+    toolsDesc: 'Kan seviyeleri, miktarlar, görseller ve belgeler.',
+    footer: 'Tüm yönergeler {help} belgesindedir.',
   },
   handout: {
     versionLabel: 'Sürüm',
@@ -384,7 +384,7 @@ export default {
       colKey: 'Ayar',
       colDesc: 'Ne yapar',
       rows: {
-        language: 'Menülerin, iletilerin ve notların dili.',
+        language: 'Menülerin, iletilerin ve belgelerin dili.',
         enabled: 'Tüm otomatik kan için ana anahtar.',
         hpBar:
           "Can puanını tutan çubuk: auto, 1, 2 veya 3. auto önce DeathTracker'ı, sonra HealthColors'ı izler; ikisi de yoksa çubuk 1'i kullanır.",
@@ -468,6 +468,6 @@ export default {
       maintainer: '1.0 sürümü:',
       support: "Lütfen sorunları Roll20 forumunda veya GitHub'da bildirin.",
     },
-    footer: 'Her komutun düğmesi {deck} notundadır.',
+    footer: 'Her komutun düğmesi {deck} belgesindedir.',
   },
 };

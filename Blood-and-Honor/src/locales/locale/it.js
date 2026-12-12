@@ -54,7 +54,7 @@ export default {
     menu: 'Menu',
     back: 'Indietro',
     reset: 'Ripristina',
-    rebuild: 'Ricrea gli handout',
+    rebuild: 'Ricrea le dispense',
     addLevel: 'Aggiungi un livello',
     replace: 'Cambia',
     default: 'Originale',
@@ -208,7 +208,7 @@ export default {
     configReset: 'Riporta ogni impostazione al valore predefinito.',
     status:
       'Mostra il sangue su ogni pagina, i livelli, la barra dei punti ferita e gli altri Mod trovati.',
-    journal: 'Ricrea gli handout Help e Command Deck.',
+    journal: 'Ricrea le dispense Help e Pannello comandi.',
     help: 'Mostra questo elenco.',
     ids: 'Aggiungi --ids id1,id2 a un comando per indicare i token invece di selezionarli.',
   },
@@ -241,7 +241,7 @@ export default {
     imageRemoved: 'Immagine rimossa.',
     settingChanged: '{setting}: {value}.',
     resetDone: 'Ogni impostazione è tornata al valore predefinito.',
-    journalRebuilt: 'Handout {help} e {deck} ricreati.',
+    journalRebuilt: 'Dispense {help} e {deck} ricreate.',
   },
   ready: {
     body: 'Blood and Honor {version} è pronto.',
@@ -280,7 +280,7 @@ export default {
     settingRejected: '{value} non è un valore valido per {setting}.',
   },
   deck: {
-    subtitle: 'Pannello dei comandi',
+    subtitle: 'Pannello comandi',
     menuTitle: 'Menu',
     menuDesc: "Il menu, che cosa c'è su ogni pagina, le impostazioni e l'aiuto.",
     switchTitle: 'Interruttori',
@@ -292,8 +292,8 @@ export default {
     selectedTitle: 'Token selezionati',
     selectedDesc: 'Regole per i personaggi dei token selezionati.',
     toolsTitle: 'Configurazione',
-    toolsDesc: 'Livelli di sangue, quantità, immagini e handout.',
-    footer: "Le istruzioni complete sono nell'handout {help}.",
+    toolsDesc: 'Livelli di sangue, quantità, immagini e dispense.',
+    footer: 'Le istruzioni complete sono nella dispensa {help}.',
   },
   handout: {
     versionLabel: 'Versione',
@@ -388,7 +388,7 @@ export default {
       colKey: 'Impostazione',
       colDesc: 'Che cosa fa',
       rows: {
-        language: 'Lingua di menu, messaggi e handout.',
+        language: 'Lingua di menu, messaggi e dispense.',
         enabled: 'Interruttore generale per tutto il sangue automatico.',
         hpBar:
           'La barra che contiene i punti ferita: auto, 1, 2 o 3. Auto segue DeathTracker, poi HealthColors, poi la barra 1.',
@@ -473,6 +473,6 @@ export default {
       maintainer: 'Versione 1.0 di',
       support: 'Segnala i problemi sul forum di Roll20 o su GitHub.',
     },
-    footer: "I pulsanti per ogni comando sono nell'handout {deck}.",
+    footer: 'I pulsanti per ogni comando sono nella dispensa {deck}.',
   },
 };

@@ -279,7 +279,7 @@ export default {
     settingRejected: '{value} ist kein gültiger Wert für {setting}.',
   },
   deck: {
-    subtitle: 'Kommandozentrale',
+    subtitle: 'Command Deck',
     menuTitle: 'Menü',
     menuDesc: 'Das Menü, was auf jeder Seite liegt, die Einstellungen und die Hilfe.',
     switchTitle: 'Schalter',

@@ -207,7 +207,7 @@ export default {
     configReset: 'Sæt alle indstillinger tilbage til standard.',
     status:
       'Vis blodet på hver side, niveauerne, hit point-bjælken og de andre Mods, der er fundet.',
-    journal: 'Genopbyg handoutsene Help og Command Deck.',
+    journal: 'Genopbyg handoutsene Help og Kommandopanel.',
     help: 'Vis denne liste.',
     ids: 'Tilføj --ids id1,id2 til en kommando for at angive tokens i stedet for at markere dem.',
   },
@@ -278,7 +278,7 @@ export default {
     settingRejected: '{value} er ikke en gyldig værdi for {setting}.',
   },
   deck: {
-    subtitle: 'Kommandotavle',
+    subtitle: 'Kommandopanel',
     menuTitle: 'Menu',
     menuDesc: 'Menuen, hvad der er på hver side, indstillingerne og hjælpen.',
     switchTitle: 'Kontakter',

@@ -15,8 +15,8 @@ export default {
   },
   sections: {
     clear: 'Limpiar sangre',
-    byHand: 'Poner sangre en los tokens seleccionados',
-    selected: 'Reglas para los tokens seleccionados',
+    byHand: 'Poner sangre en las fichas seleccionadas',
+    selected: 'Reglas para las fichas seleccionadas',
     setUp: 'Configurar',
     general: 'General',
     hp: 'Puntos de golpe',
@@ -54,7 +54,7 @@ export default {
     menu: 'Menú',
     back: 'Atrás',
     reset: 'Restablecer',
-    rebuild: 'Reconstruir handouts',
+    rebuild: 'Reconstruir documentos',
     addLevel: 'Añadir un nivel',
     replace: 'Sustituir',
     default: 'Por defecto',
@@ -82,7 +82,7 @@ export default {
       all: 'Todos',
       players: 'Solo jugadores',
       npcs: 'Solo PNJ',
-      selected: 'Solo los tokens elegidos',
+      selected: 'Solo las fichas elegidas',
     },
     poolOn: {
       zero: 'A 0 puntos de golpe',
@@ -110,7 +110,7 @@ export default {
   amountFields: {
     min: 'Mínimo de salpicaduras por golpe',
     max: 'Máximo de salpicaduras por golpe',
-    size: 'Tamaño de la salpicadura (% del ancho del token)',
+    size: 'Tamaño de la salpicadura (% del ancho de la ficha)',
     hit: 'Probabilidad de sangre al recibir un golpe',
     move: 'Probabilidad de rastro al moverse',
   },
@@ -139,11 +139,11 @@ export default {
     barFrom: 'Auto: la barra que usa {mod}.',
     needsDeathTracker: 'Requiere DeathTracker 1.0 o posterior.',
     levels:
-      'Un token sangra cuando sus puntos de golpe están en un nivel o por debajo. El nivel más bajo alcanzado fija la cantidad.',
+      'Una ficha sangra cuando sus puntos de golpe están en un nivel o por debajo. El nivel más bajo alcanzado fija la cantidad.',
     followBloodied:
       'El primer nivel empieza en el umbral Ensangrentado de DeathTracker: {percent}%.',
     amounts:
-      'Qué significan Leve, Media y Intensa. Los tamaños son un porcentaje del ancho del token.',
+      'Qué significan Leve, Media y Intensa. Los tamaños son un porcentaje del ancho de la ficha.',
     images:
       'Sustituye una imagen pegando una dirección, o selecciona un gráfico en el mapa y pulsa Sustituir dejando la dirección vacía.',
   },
@@ -166,7 +166,7 @@ export default {
   },
   status: {
     unnamedPage: 'Página sin nombre',
-    unnamed: 'Token sin nombre',
+    unnamed: 'Ficha sin nombre',
     fromSetting: 'tu ajuste',
     fromDefault: 'el valor por defecto',
     bar: 'Barra {bar} (según {from})',
@@ -183,22 +183,22 @@ export default {
     onOff: 'Activa o desactiva la sangre para toda la partida.',
     page: 'Activa o desactiva la sangre en la página en la que estás.',
     clear:
-      'Quita la sangre: de tu página (por defecto), de alrededor de los tokens seleccionados o de todas las páginas. --sweep quita también la sangre de la que el Mod ha perdido la pista y la que dejó la versión 0.8.',
+      'Quita la sangre: de tu página (por defecto), de alrededor de las fichas seleccionadas o de todas las páginas. --sweep quita también la sangre de la que el Mod ha perdido la pista y la que dejó la versión 0.8.',
     undo: 'Quita la sangre del último golpe o movimiento.',
     front: 'Vuelve a poner la sangre de tu página por delante de la imagen del mapa.',
-    spatter: 'Pone una salpicadura en cada token seleccionado.',
-    pool: 'Pone un charco bajo cada token seleccionado.',
-    trail: 'Pone un rastro a lo largo del último movimiento de cada token seleccionado.',
+    spatter: 'Pone una salpicadura en cada ficha seleccionada.',
+    pool: 'Pone un charco bajo cada ficha seleccionada.',
+    trail: 'Pone un rastro a lo largo del último movimiento de cada ficha seleccionada.',
     setColour:
-      'Fija el color de la sangre de los personajes de los tokens seleccionados: red, green, black, blue, purple, orange, yellow, white o un color hexadecimal como #3a7d2c.',
+      'Fija el color de la sangre de los personajes de las fichas seleccionadas: red, green, black, blue, purple, orange, yellow, white o un color hexadecimal como #3a7d2c.',
     setBleed:
-      'Hace que los personajes de los tokens seleccionados sangren o no sangren nunca. Con Quién sangra en Solo los tokens elegidos, así es como se eligen.',
+      'Hace que los personajes de las fichas seleccionadas sangren o no sangren nunca. Con Quién sangra en Solo las fichas elegidas, así es como se eligen.',
     setClear:
-      'Quita las reglas de color y de sangrado de los personajes de los tokens seleccionados.',
+      'Quita las reglas de color y de sangrado de los personajes de las fichas seleccionadas.',
     level: 'Cambia un nivel de sangre: su porcentaje de los puntos de golpe máximos y su cantidad.',
     levelManage: 'Añade un nivel, quita uno o vuelve a los niveles por defecto.',
     amount:
-      'Fija qué significa una cantidad: mínimo y máximo de salpicaduras por golpe (1-5), tamaño como porcentaje del ancho del token (25-300), probabilidad al recibir un golpe y probabilidad de rastro al moverse (0-100).',
+      'Fija qué significa una cantidad: mínimo y máximo de salpicaduras por golpe (1-5), tamaño como porcentaje del ancho de la ficha (25-300), probabilidad al recibir un golpe y probabilidad de rastro al moverse (0-100).',
     amountReset: 'Vuelve a las cantidades por defecto.',
     imageSet:
       'Sustituye una de las nueve imágenes por defecto (spatter1 a spatter6, pool1 a pool3), la restaura o la desactiva. Sin dirección, se usa el gráfico seleccionado.',
@@ -208,13 +208,13 @@ export default {
     configReset: 'Devuelve todos los ajustes a sus valores por defecto.',
     status:
       'Muestra la sangre de cada página, los niveles, la barra de puntos de golpe y los otros Mods encontrados.',
-    journal: 'Reconstruye los handouts de Ayuda y Command Deck.',
+    journal: 'Reconstruye los documentos de Ayuda y Panel de comandos.',
     help: 'Muestra esta lista.',
-    ids: 'Añade --ids id1,id2 a un comando para indicar los tokens en lugar de seleccionarlos.',
+    ids: 'Añade --ids id1,id2 a un comando para indicar las fichas en lugar de seleccionarlos.',
   },
   messages: {
     readyHint:
-      'La sangre se pone en el mapa a medida que los tokens resultan heridos. Escribe <code>{command}</code> para abrir el menú. No hace falta configurar nada.',
+      'La sangre se pone en el mapa a medida que las fichas resultan heridas. Escribe <code>{command}</code> para abrir el menú. No hace falta configurar nada.',
     noImages:
       'Blood and Honor no tiene imágenes que usar: todas están desactivadas. Abre !blood image list y restaura alguna.',
     cleared: 'Sangre quitada: {count}.',
@@ -241,7 +241,7 @@ export default {
     imageRemoved: 'Imagen quitada.',
     settingChanged: '{setting}: {value}.',
     resetDone: 'Todos los ajustes han vuelto a sus valores por defecto.',
-    journalRebuilt: 'Se han reconstruido los handouts {help} y {deck}.',
+    journalRebuilt: 'Se han reconstruido los documentos {help} y {deck}.',
   },
   ready: {
     body: 'Blood and Honor {version} está listo.',
@@ -250,7 +250,7 @@ export default {
   errors: {
     hint: 'Escribe !blood help para ver los comandos.',
     gmOnly: 'Solo el DJ puede usar este comando.',
-    noTokens: 'Selecciona primero uno o más tokens.',
+    noTokens: 'Selecciona primero una o más fichas.',
     onOrOff: 'Indica on u off.',
     badScope: 'Indica page, selected o all.',
     badAmountName: '{name} no es una cantidad. Usa light, moderate o heavy.',
@@ -285,41 +285,41 @@ export default {
     switchTitle: 'Interruptores',
     switchDesc: 'Sangre para toda la partida o para la página en la que estás.',
     clearTitle: 'Limpiar',
-    clearDesc: 'Quita la sangre de tu página o de alrededor de los tokens seleccionados.',
+    clearDesc: 'Quita la sangre de tu página o de alrededor de las fichas seleccionadas.',
     byHandTitle: 'Poner sangre a mano',
-    byHandDesc: 'Selecciona primero los tokens. Un rastro sigue el último movimiento.',
-    selectedTitle: 'Tokens seleccionados',
-    selectedDesc: 'Reglas para los personajes de los tokens seleccionados.',
+    byHandDesc: 'Selecciona primero las fichas. Un rastro sigue el último movimiento.',
+    selectedTitle: 'Fichas seleccionadas',
+    selectedDesc: 'Reglas para los personajes de las fichas seleccionadas.',
     toolsTitle: 'Configurar',
-    toolsDesc: 'Niveles de sangre, cantidades, imágenes y los handouts.',
-    footer: 'Las instrucciones completas están en el handout {help}.',
+    toolsDesc: 'Niveles de sangre, cantidades, imágenes y los documentos.',
+    footer: 'Las instrucciones completas están en el documento {help}.',
   },
   handout: {
     versionLabel: 'Versión',
     subtitle: 'Sangre en el mapa a medida que avanza el combate',
     overview: {
       heading: 'Resumen',
-      body: 'Blood and Honor deja sangre en el mapa sin necesidad de comandos: una salpicadura cuando un token herido recibe un golpe, un rastro cuando se mueve y un charco cuando cae a 0 puntos de golpe. La sangre son gráficos normales en la capa de mapa, así que se queda donde cayó hasta que la limpies.',
+      body: 'Blood and Honor deja sangre en el mapa sin necesidad de comandos: una salpicadura cuando una ficha herida recibe un golpe, un rastro cuando se mueve y un charco cuando cae a 0 puntos de golpe. La sangre son gráficos normales en la capa de mapa, así que se queda donde cayó hasta que la limpies.',
     },
     quickStart: {
       heading: 'Inicio rápido',
       steps: [
         'Instala el Mod. Incluye imágenes de sangre por defecto, así que no hay nada que editar.',
-        'Lleva los puntos de golpe en una barra del token que tenga máximo. En Auto, el Mod sigue la barra que usa DeathTracker o HealthColors; si no hay ninguno, la barra 1.',
-        'Daña un token hasta la mitad de sus puntos de golpe o menos y aparecerá sangre. Muévelo y dejará un rastro. Bájalo a 0 y dejará un charco.',
+        'Lleva los puntos de golpe en una barra de la ficha que tenga máximo. En Auto, el Mod sigue la barra que usa DeathTracker o HealthColors; si no hay ninguno, la barra 1.',
+        'Daña una ficha hasta la mitad de sus puntos de golpe o menos y aparecerá sangre. Muévela y dejará un rastro. Bájala a 0 y dejará un charco.',
         'Escribe !blood para abrir el menú: desde ahí puedes limpiar la sangre y elegir quién sangra, los niveles, los colores y las imágenes.',
       ],
     },
     bleeding: {
       heading: 'Qué sangra y cuándo',
       points: [
-        'Solo sangran los tokens de la capa de tokens que tienen un valor de puntos de golpe y un máximo. Una barra vacía nunca cuenta como 0.',
-        'Salpicadura: los puntos de golpe han bajado y el token está dentro de un nivel de sangre. Cuanto más fuerte el golpe, mayor la salpicadura.',
-        'Rastro: el token se ha movido estando dentro de un nivel de sangre. Las gotas siguen el camino recorrido, puntos de ruta incluidos.',
-        'Charco: los puntos de golpe han pasado de más de 0 a 0 o menos, una vez por cada caída. Con DeathTracker, el charco puede esperar hasta que el token esté muerto.',
-        'Quién sangra es un ajuste: todos, solo jugadores, solo PNJ o solo los tokens que elijas.',
-        'Un token curado por encima del primer nivel deja de sangrar. Un token a 0 no deja rastro.',
-        'El tamaño de la sangre sigue al token: una criatura Grande deja manchas más grandes.',
+        'Solo sangran las fichas de la capa de fichas que tienen un valor de puntos de golpe y un máximo. Una barra vacía nunca cuenta como 0.',
+        'Salpicadura: los puntos de golpe han bajado y la ficha está dentro de un nivel de sangre. Cuanto más fuerte el golpe, mayor la salpicadura.',
+        'Rastro: la ficha se ha movido estando dentro de un nivel de sangre. Las gotas siguen el camino recorrido, puntos de ruta incluidos.',
+        'Charco: los puntos de golpe han pasado de más de 0 a 0 o menos, una vez por cada caída. Con DeathTracker, el charco puede esperar hasta que la ficha esté muerta.',
+        'Quién sangra es un ajuste: todos, solo jugadores, solo PNJ o solo las fichas que elijas.',
+        'Una ficha curada por encima del primer nivel deja de sangrar. Una ficha a 0 no deja rastro.',
+        'El tamaño de la sangre sigue a la ficha: una criatura Grande deja manchas más grandes.',
       ],
     },
     levels: {
@@ -334,7 +334,7 @@ export default {
     clearing: {
       heading: 'Limpiar la sangre',
       points: [
-        'Limpiar página quita la sangre de la página en la que estás. Limpiar alrededor de la selección quita la sangre cercana a los tokens seleccionados. Limpiar todas las páginas lo quita todo.',
+        'Limpiar página quita la sangre de la página en la que estás. Limpiar alrededor de la selección quita la sangre cercana a las fichas seleccionadas. Limpiar todas las páginas lo quita todo.',
         'Deshacer lo último quita la sangre del último golpe o movimiento.',
         'Cada página tiene un límite (150 por defecto). Al superarlo, se van primero las gotas de rastro más antiguas, luego las salpicaduras y luego los charcos.',
         'Se puede fijar una duración en minutos, tras la cual la sangre se quita sola.',
@@ -347,8 +347,8 @@ export default {
       heading: 'Colores y reglas para un personaje',
       points: [
         'El color de sangre por defecto es un ajuste: red, green, black, blue, purple, orange, yellow, white o cualquier color hexadecimal.',
-        'Selecciona tokens y usa Color de la sangre, Sangra o Nunca sangra para fijar una regla. La regla se guarda para el personaje, así que todas las copias de un monstruo la siguen. Un token sin personaje conserva su propia regla.',
-        'Las palabras de la versión 0.8 en las notas del DJ de un token siguen funcionando: noblood, y bloodcolor_ seguido de un nombre de color.',
+        'Selecciona fichas y usa Color de la sangre, Sangra o Nunca sangra para fijar una regla. La regla se guarda para el personaje, así que todas las copias de un monstruo la siguen. Una ficha sin personaje conserva su propia regla.',
+        'Las palabras de la versión 0.8 en las notas del DJ de una ficha siguen funcionando: noblood, y bloodcolor_ seguido de un nombre de color.',
         'Desactiva una página para que no haya sangre en ella, por ejemplo en una ciudad o un mapa del mundo.',
         'Un rastro muestra por dónde ha ido una criatura herida. Si eso delatara a un monstruo oculto, pon Quién sangra en Solo jugadores o desactiva la página.',
       ],
@@ -367,10 +367,10 @@ export default {
     otherMods: {
       heading: 'Funcionamiento con otros Mods',
       points: [
-        'DeathTracker 1.0 o posterior: en Auto se usa la misma barra de puntos de golpe; el primer nivel de sangre puede seguir su umbral Ensangrentado; y el charco puede ponerse cuando marca un token como muerto (para un personaje jugador, tras tres tiradas de salvación contra muerte falladas).',
-        'HealthColors: en Auto se usa su barra de puntos de golpe cuando DeathTracker no está instalado. HealthColors colorea el token, DeathTracker lo marca, Blood and Honor marca el suelo.',
+        'DeathTracker 1.0 o posterior: en Auto se usa la misma barra de puntos de golpe; el primer nivel de sangre puede seguir su umbral Ensangrentado; y el charco puede ponerse cuando marca una ficha como muerta (para un personaje jugador, tras tres tiradas de salvación contra muerte falladas).',
+        'HealthColors: en Auto se usa su barra de puntos de golpe cuando DeathTracker no está instalado. HealthColors colorea la ficha, DeathTracker lo marca, Blood and Honor marca el suelo.',
         'TokenMod y SmartAoE: los puntos de golpe y los movimientos que cambian se detectan al instante.',
-        'AlterBars y otros Mods que cambian una barra sin avisar: los puntos de golpe de los tokens de las páginas en las que están los jugadores o el DJ se vuelven a comprobar poco después de cada comando de Mod. Esto se puede desactivar en los ajustes.',
+        'AlterBars y otros Mods que cambian una barra sin avisar: los puntos de golpe de las fichas de las páginas en las que están los jugadores o el DJ se vuelven a comprobar poco después de cada comando de Mod. Esto se puede desactivar en los ajustes.',
         'Combat Encounter Director 1.0.3 o posterior: el restablecimiento y la carga de un encuentro pueden limpiar la sangre.',
       ],
     },
@@ -387,22 +387,22 @@ export default {
       colKey: 'Ajuste',
       colDesc: 'Qué hace',
       rows: {
-        language: 'Idioma de los menús, los mensajes y los handouts.',
+        language: 'Idioma de los menús, los mensajes y los documentos.',
         enabled: 'Interruptor general de toda la sangre automática.',
         hpBar:
           'La barra que contiene los puntos de golpe: auto, 1, 2 o 3. Auto sigue a DeathTracker, luego a HealthColors y luego la barra 1.',
         followBloodied:
           'Activo: el primer nivel de sangre empieza en el umbral Ensangrentado de DeathTracker. Requiere DeathTracker.',
         bleeders:
-          'Quién sangra: all, players, npcs o selected (solo los tokens marcados con set bleed on).',
-        spatter: 'Salpicaduras cuando un token dentro de un nivel de sangre recibe un golpe.',
-        trail: 'Rastros cuando un token dentro de un nivel de sangre se mueve.',
-        pool: 'Un charco cuando un token cae a 0 puntos de golpe.',
+          'Quién sangra: all, players, npcs o selected (solo las fichas marcadas con set bleed on).',
+        spatter: 'Salpicaduras cuando una ficha dentro de un nivel de sangre recibe un golpe.',
+        trail: 'Rastros cuando una ficha dentro de un nivel de sangre se mueve.',
+        pool: 'Un charco cuando una ficha cae a 0 puntos de golpe.',
         trailSpacing:
           'Casillas entre gotas a lo largo de un movimiento (de 1 a 10). El sangrado abundante la reduce a la mitad.',
         trailMax: 'Máximo de gotas por movimiento (de 1 a 20).',
         poolOn:
-          'Cuándo se pone el charco: zero (a 0 puntos de golpe) o dead (cuando DeathTracker marca el token como muerto).',
+          'Cuándo se pone el charco: zero (a 0 puntos de golpe) o dead (cuando DeathTracker marca la ficha como muerta).',
         pageCap:
           'Máximo de gráficos de sangre en una página (de 10 a 500). Los más antiguos se quitan primero.',
         lifetime:
@@ -426,14 +426,14 @@ export default {
       colDesc: 'Qué hace',
       rows: {
         spatter:
-          'Pone una salpicadura en un token ahora. El tamaño es un porcentaje del ancho del token. Devuelve el gráfico.',
-        pool: 'Pone un charco bajo un token ahora. Devuelve el gráfico.',
+          'Pone una salpicadura en una ficha ahora. El tamaño es un porcentaje del ancho de la ficha. Devuelve el gráfico.',
+        pool: 'Pone un charco bajo una ficha ahora. Devuelve el gráfico.',
         trail:
-          'Pone un rastro a lo largo de una lista de puntos, o a lo largo del último movimiento del token.',
+          'Pone un rastro a lo largo de una lista de puntos, o a lo largo del último movimiento de la ficha.',
         check:
-          'Evalúa un token después de que tu Mod haya cambiado sus puntos de golpe (Roll20 no genera ningún evento para eso).',
+          'Evalúa una ficha después de que tu Mod haya cambiado sus puntos de golpe (Roll20 no genera ningún evento para eso).',
         clear:
-          'Quita la sangre de una página, de alrededor de un token o de todas las páginas. Devuelve el recuento.',
+          'Quita la sangre de una página, de alrededor de una ficha o de todas las páginas. Devuelve el recuento.',
         count: 'Cuánta sangre hay registrada en una página.',
         isEnabled: 'Si la sangre está activada, para la partida o para una página.',
       },
@@ -451,10 +451,10 @@ export default {
     troubleshooting: {
       heading: 'Solución de problemas',
       points: [
-        'No hay sangre: comprueba que Sangre está activada y la página también, que el token tiene un valor y un máximo en la barra de puntos de golpe, y que Quién sangra lo incluye. !blood status muestra qué barra se lee.',
+        'No hay sangre: comprueba que Sangre está activada y la página también, que la ficha tiene un valor y un máximo en la barra de puntos de golpe, y que Quién sangra lo incluye. !blood status muestra qué barra se lee.',
         'Se ha puesto sangre pero no se ve: pulsa Traer al frente. La imagen del mapa puede dibujarse encima de la sangre creada antes de que alguien abriera la página.',
         'Demasiada sangre: baja el límite, fija una duración o baja las probabilidades en la tarjeta Cantidades.',
-        'El daño de otro Mod no deja sangre: asegúrate de que «Vigilar los cambios de puntos de golpe de otros Mods» está activado y de que el token está en una página en la que estáis tú o los jugadores.',
+        'El daño de otro Mod no deja sangre: asegúrate de que «Vigilar los cambios de puntos de golpe de otros Mods» está activado y de que la ficha está en una página en la que estáis tú o los jugadores.',
         'Tu propia imagen se rechaza: debe estar subida a tu biblioteca de Roll20. Los Mods no pueden usar arte del Marketplace.',
       ],
     },
@@ -474,6 +474,6 @@ export default {
       maintainer: 'Versión 1.0 por',
       support: 'Informa de los problemas en el foro de Roll20 o en GitHub.',
     },
-    footer: 'Los botones de todos los comandos están en el handout {deck}.',
+    footer: 'Los botones de todos los comandos están en el documento {deck}.',
   },
 };

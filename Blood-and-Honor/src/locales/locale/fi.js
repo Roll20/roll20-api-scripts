@@ -205,7 +205,7 @@ export default {
     config: 'Näyttää asetukset tai muuttaa yhtä.',
     configReset: 'Palauttaa kaikki asetukset oletuksiin.',
     status: 'Näyttää veren joka sivulla, tasot, osumapistepalkin ja löydetyt muut Modit.',
-    journal: 'Luo monisteet Help ja Command Deck uudelleen.',
+    journal: 'Luo monisteet Help ja Komentopaneeli uudelleen.',
     help: 'Näyttää tämän luettelon.',
     ids: 'Lisää komentoon --ids id1,id2, niin voit nimetä tokenit valitsemisen sijaan.',
   },

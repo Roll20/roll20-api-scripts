@@ -54,7 +54,7 @@ export default {
     menu: 'Menu',
     back: 'Retour',
     reset: 'Réinitialiser',
-    rebuild: 'Recréer les aides de jeu',
+    rebuild: 'Recréer les documents',
     addLevel: 'Ajouter un niveau',
     replace: 'Changer',
     default: 'Par défaut',
@@ -210,7 +210,7 @@ export default {
     configReset: 'Remettre tous les réglages à leur valeur par défaut.',
     status:
       'Afficher le sang de chaque page, les niveaux, la barre de points de vie et les autres Mods trouvés.',
-    journal: 'Recréer les aides de jeu Help et Command Deck.',
+    journal: 'Recréer les documents Help et Panneau de commandes.',
     help: 'Afficher cette liste.',
     ids: 'Ajoutez --ids id1,id2 à une commande pour désigner des jetons au lieu de les sélectionner.',
   },
@@ -243,7 +243,7 @@ export default {
     imageRemoved: 'Image retirée.',
     settingChanged: '{setting} : {value}.',
     resetDone: 'Tous les réglages sont revenus à leur valeur par défaut.',
-    journalRebuilt: 'Aides de jeu {help} et {deck} recréées.',
+    journalRebuilt: 'Documents {help} et {deck} recréés.',
   },
   ready: {
     body: 'Blood and Honor {version} est prêt.',
@@ -295,8 +295,8 @@ export default {
     selectedTitle: 'Jetons sélectionnés',
     selectedDesc: 'Règles des personnages des jetons sélectionnés.',
     toolsTitle: 'Configuration',
-    toolsDesc: 'Niveaux de sang, quantités, images et aides de jeu.',
-    footer: "Les instructions complètes sont dans l'aide de jeu {help}.",
+    toolsDesc: 'Niveaux de sang, quantités, images et documents.',
+    footer: 'Les instructions complètes sont dans le document {help}.',
   },
   handout: {
     versionLabel: 'Version',
@@ -392,7 +392,7 @@ export default {
       colKey: 'Réglage',
       colDesc: "Ce qu'il fait",
       rows: {
-        language: 'Langue des menus, des messages et des aides de jeu.',
+        language: 'Langue des menus, des messages et des documents.',
         enabled: 'Interrupteur général de tout le sang automatique.',
         hpBar:
           'La barre qui contient les points de vie : auto, 1, 2 ou 3. Auto suit DeathTracker, puis HealthColors, puis la barre 1.',
@@ -479,6 +479,6 @@ export default {
       maintainer: 'Version 1.0 par',
       support: 'Merci de signaler les problèmes sur le forum Roll20 ou sur GitHub.',
     },
-    footer: "Les boutons de chaque commande sont dans l'aide de jeu {deck}.",
+    footer: 'Les boutons de chaque commande sont dans le document {deck}.',
   },
 };

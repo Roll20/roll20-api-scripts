@@ -208,7 +208,7 @@ export default {
     configReset: 'Volta todas as configurações ao padrão.',
     status:
       'Mostra o sangue em cada página, os níveis, a barra de pontos de vida e os outros Mods encontrados.',
-    journal: 'Recria os folhetos Help e Command Deck.',
+    journal: 'Recria os folhetos Help e Painel de comandos.',
     help: 'Mostra esta lista.',
     ids: 'Adicione --ids id1,id2 a um comando para indicar tokens em vez de selecioná-los.',
   },

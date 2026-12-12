@@ -54,7 +54,7 @@ export default {
     menu: 'Nabídka',
     back: 'Zpět',
     reset: 'Obnovit výchozí',
-    rebuild: 'Znovu vytvořit materiály',
+    rebuild: 'Znovu vytvořit podklady',
     addLevel: 'Přidat úroveň',
     replace: 'Nahradit',
     default: 'Výchozí',
@@ -204,7 +204,7 @@ export default {
     config: 'Zobrazí nastavení, nebo některé změní.',
     configReset: 'Vrátí všechna nastavení na výchozí hodnoty.',
     status: 'Zobrazí krev na každé stránce, úrovně, lištu životů a nalezené další Mody.',
-    journal: 'Znovu vytvoří materiály Help a Command Deck.',
+    journal: 'Znovu vytvoří podklady Help a Panel příkazů.',
     help: 'Zobrazí tento seznam.',
     ids: 'Přidáním --ids id1,id2 k příkazu žetony vyjmenujete, místo abyste je označovali.',
   },
@@ -237,7 +237,7 @@ export default {
     imageRemoved: 'Obrázek odebrán.',
     settingChanged: '{setting}: {value}.',
     resetDone: 'Všechna nastavení jsou zpět na výchozích hodnotách.',
-    journalRebuilt: 'Materiály {help} a {deck} byly znovu vytvořeny.',
+    journalRebuilt: 'Podklady {help} a {deck} byly znovu vytvořeny.',
   },
   ready: {
     body: 'Blood and Honor {version} je připraven.',
@@ -286,8 +286,8 @@ export default {
     selectedTitle: 'Označené žetony',
     selectedDesc: 'Pravidla pro postavy označených žetonů.',
     toolsTitle: 'Příprava',
-    toolsDesc: 'Úrovně krve, množství, obrázky a materiály.',
-    footer: 'Úplný návod najdete v materiálu {help}.',
+    toolsDesc: 'Úrovně krve, množství, obrázky a podklady.',
+    footer: 'Úplný návod najdete v podkladu {help}.',
   },
   handout: {
     versionLabel: 'Verze',
@@ -382,7 +382,7 @@ export default {
       colKey: 'Nastavení',
       colDesc: 'Co dělá',
       rows: {
-        language: 'Jazyk nabídek, zpráv a materiálů.',
+        language: 'Jazyk nabídek, zpráv a podkladů.',
         enabled: 'Hlavní vypínač veškeré automatické krve.',
         hpBar:
           'Lišta, ve které jsou životy: auto, 1, 2 nebo 3. Auto se řídí DeathTrackerem, potom HealthColors, potom lištou 1.',
@@ -466,6 +466,6 @@ export default {
       maintainer: 'Verze 1.0:',
       support: 'Potíže prosím hlaste na fóru Roll20 nebo na GitHubu.',
     },
-    footer: 'Tlačítka pro všechny příkazy najdete v materiálu {deck}.',
+    footer: 'Tlačítka pro všechny příkazy najdete v podkladu {deck}.',
   },
 };

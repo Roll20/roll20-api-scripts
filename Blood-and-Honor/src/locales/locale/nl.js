@@ -248,7 +248,7 @@ export default {
   },
   errors: {
     hint: 'Typ !blood help voor de commando’s.',
-    gmOnly: 'Alleen de SL kan dit commando gebruiken.',
+    gmOnly: 'Alleen de GM kan dit commando gebruiken.',
     noTokens: 'Selecteer eerst een of meer tokens.',
     onOrOff: 'Geef on of off op.',
     badScope: 'Geef page, selected of all op.',
@@ -280,7 +280,7 @@ export default {
     settingRejected: '{value} is geen geldige waarde voor {setting}.',
   },
   deck: {
-    subtitle: 'Opdrachtenpaneel',
+    subtitle: 'Command Deck',
     menuTitle: 'Menu',
     menuDesc: 'Het menu, wat er op elke pagina ligt, de instellingen en de hulp.',
     switchTitle: 'Schakelaars',
@@ -349,7 +349,7 @@ export default {
       points: [
         'De standaardbloedkleur is een instelling: red, green, black, blue, purple, orange, yellow, white of een willekeurige hexkleur.',
         'Selecteer tokens en gebruik Bloedkleur, Bloedt of Bloedt nooit om een regel in te stellen. De regel wordt bij het personage bewaard, dus elke kopie van een monster volgt hem. Een token zonder personage houdt zijn eigen regel.',
-        'De woorden van versie 0.8 in de SL-notities van een token werken nog steeds: noblood, en bloodcolor_ gevolgd door een kleurnaam.',
+        'De woorden van versie 0.8 in de GM-notities van een token werken nog steeds: noblood, en bloodcolor_ gevolgd door een kleurnaam.',
         'Zet een pagina uit om daar geen bloed te krijgen, bijvoorbeeld voor een stad of een wereldkaart.',
         'Een spoor laat zien waar een gewond wezen heen ging. Als dat een verborgen monster zou verraden, zet dan Wie bloedt op Alleen spelers of zet de pagina uit.',
       ],
@@ -371,13 +371,13 @@ export default {
         'DeathTracker 1.0 of later: op Automatisch wordt dezelfde hitpointbalk gebruikt; het eerste bloedniveau kan de Bebloed-drempel volgen; en de plas kan worden gelegd wanneer DeathTracker een token als dood markeert (voor een spelerspersonage na drie mislukte death saves).',
         'HealthColors: op Automatisch wordt zijn hitpointbalk gebruikt wanneer DeathTracker niet is geïnstalleerd. HealthColors kleurt het token, DeathTracker markeert het, Blood and Honor markeert de vloer.',
         'TokenMod en SmartAoE: hitpoints en verplaatsingen die zij wijzigen worden meteen gezien.',
-        'AlterBars en andere Mods die een balk wijzigen zonder dat te melden: kort na elk Mod-commando wordt opnieuw gekeken naar de hitpoints van tokens op de pagina’s waar spelers of de SL zijn. Dit kan in de instellingen worden uitgezet.',
+        'AlterBars en andere Mods die een balk wijzigen zonder dat te melden: kort na elk Mod-commando wordt opnieuw gekeken naar de hitpoints van tokens op de pagina’s waar spelers of de GM zijn. Dit kan in de instellingen worden uitgezet.',
         'Combat Encounter Director 1.0.3 of later: herstellen en het laden van een encounter kunnen het bloed wissen.',
       ],
     },
     commands: {
       heading: 'Commando’s',
-      intro: 'Alle commando’s zijn voor de SL. Elke knop in het menu voert een van deze uit.',
+      intro: 'Alle commando’s zijn voor de GM. Elke knop in het menu voert een van deze uit.',
       colCommand: 'Commando',
       colDesc: 'Wat het doet',
     },
@@ -415,7 +415,7 @@ export default {
         amounts: 'Wat Licht, Matig en Zwaar betekenen. Zie !blood amount.',
         images: 'De negen standaardafbeeldingen en eventuele extra. Zie !blood image.',
         showReadyMessage:
-          'Of de SL bij elke start van de Mod een kaartje gefluisterd krijgt, met knoppen voor het menu, Help, Instellingen en Verbergen bij laden. Standaard uit.',
+          'Of de GM bij elke start van de Mod een kaartje gefluisterd krijgt, met knoppen voor het menu, Help, Instellingen en Verbergen bij laden. Standaard uit.',
       },
     },
     api: {
@@ -444,7 +444,7 @@ export default {
         'Er is geen script om te bewerken. Afbeeldingen zijn inbegrepen, en de hitpointbalk is een instelling.',
         '!clearblood is nu !blood clear, en het verwijdert het bloed in plaats van het naar de hoek te verplaatsen.',
         'Gebruik !blood clear all --sweep om bloed te verwijderen dat 0.8 heeft achtergelaten.',
-        'noblood en bloodcolor_ in SL-notities werken nog steeds. De kleuren komen nu overeen met hun namen.',
+        'noblood en bloodcolor_ in GM-notities werken nog steeds. De kleuren komen nu overeen met hun namen.',
         'Plassen worden één keer per val gelegd, niet bij elke wijziging op 0.',
       ],
     },

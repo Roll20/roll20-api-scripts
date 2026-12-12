@@ -207,7 +207,7 @@ export default {
     configReset: 'Återställ alla inställningar till standard.',
     status:
       'Visa blodet på varje sida, nivåerna, mätaren för kroppspoäng och andra Mods som hittats.',
-    journal: 'Bygg om handouterna Help och Command Deck.',
+    journal: 'Bygg om handouterna Help och Kommandopanel.',
     help: 'Visa den här listan.',
     ids: 'Lägg till --ids id1,id2 i ett kommando för att ange tokens i stället för att markera dem.',
   },
@@ -248,7 +248,7 @@ export default {
   },
   errors: {
     hint: 'Skriv !blood help för att se kommandona.',
-    gmOnly: 'Bara GM kan använda det här kommandot.',
+    gmOnly: 'Bara SL kan använda det här kommandot.',
     noTokens: 'Markera en eller flera tokens först.',
     onOrOff: 'Ange on eller off.',
     badScope: 'Ange page, selected eller all.',
@@ -278,7 +278,7 @@ export default {
     settingRejected: '{value} är inget giltigt värde för {setting}.',
   },
   deck: {
-    subtitle: 'Kommandotavla',
+    subtitle: 'Kommandopanel',
     menuTitle: 'Meny',
     menuDesc: 'Menyn, vad som finns på varje sida, inställningarna och hjälpen.',
     switchTitle: 'Reglage',
@@ -347,7 +347,7 @@ export default {
       points: [
         'Standardfärgen för blod är en inställning: red, green, black, blue, purple, orange, yellow, white eller valfri hexfärg.',
         'Markera tokens och använd Blodfärg, Blöder eller Blöder aldrig för att sätta en regel. Regeln sparas för rollpersonen, så varje kopia av ett monster följer den. En token utan rollperson behåller sin egen regel.',
-        'Orden från version 0.8 i en tokens GM-anteckningar fungerar fortfarande: noblood, och bloodcolor_ följt av ett färgnamn.',
+        'Orden från version 0.8 i en tokens SL-anteckningar fungerar fortfarande: noblood, och bloodcolor_ följt av ett färgnamn.',
         'Stäng av en sida för att stoppa blod där, till exempel för en stad eller en världskarta.',
         'Ett spår visar vart en sårad varelse tog vägen. Om det skulle avslöja ett gömt monster, sätt Vilka som blöder till Bara spelare eller stäng av sidan.',
       ],
@@ -369,13 +369,13 @@ export default {
         'DeathTracker 1.0 eller senare: på Auto används samma mätare för kroppspoäng; den första blodnivån kan följa dess tröskel för Blödande; och pölen kan läggas när den markerar en token som död (för en rollperson efter tre misslyckade dödsräddningsslag).',
         'HealthColors: på Auto används dess mätare för kroppspoäng när DeathTracker inte är installerat. HealthColors färgar tokenen, DeathTracker markerar den och Blood and Honor markerar golvet.',
         'TokenMod och SmartAoE: kroppspoäng och förflyttningar som de ändrar upptäcks direkt.',
-        'AlterBars och andra Mods som ändrar en mätare utan att säga till: kroppspoängen för tokens på de sidor där spelarna eller GM befinner sig kontrolleras igen strax efter varje Mod-kommando. Detta kan stängas av i inställningarna.',
+        'AlterBars och andra Mods som ändrar en mätare utan att säga till: kroppspoängen för tokens på de sidor där spelarna eller SL befinner sig kontrolleras igen strax efter varje Mod-kommando. Detta kan stängas av i inställningarna.',
         'Combat Encounter Director 1.0.3 eller senare: återställning och inläsning av ett möte kan rensa blodet.',
       ],
     },
     commands: {
       heading: 'Kommandon',
-      intro: 'Alla kommandon är till för GM. Varje knapp i menyn kör ett av dem.',
+      intro: 'Alla kommandon är till för SL. Varje knapp i menyn kör ett av dem.',
       colCommand: 'Kommando',
       colDesc: 'Vad det gör',
     },
@@ -412,7 +412,7 @@ export default {
         amounts: 'Vad Lätt, Måttlig och Kraftig betyder. Se !blood amount.',
         images: 'De nio standardbilderna och eventuella ytterligare bilder. Se !blood image.',
         showReadyMessage:
-          'Om GM får ett kort viskat varje gång Modden startar, med knappar för menyn, Hjälp, Inställningar och Dölj vid start. Av som standard.',
+          'Om SL får ett kort viskat varje gång Modden startar, med knappar för menyn, Hjälp, Inställningar och Dölj vid start. Av som standard.',
       },
     },
     api: {
@@ -440,7 +440,7 @@ export default {
         'Det finns inget skript att redigera. Bilder ingår, och mätaren för kroppspoäng är en inställning.',
         '!clearblood heter nu !blood clear, och det raderar blodet i stället för att flytta det till hörnet.',
         'För att ta bort blod som 0.8 lämnat kvar, använd !blood clear all --sweep.',
-        'noblood och bloodcolor_ i GM-anteckningar fungerar fortfarande. Färgerna stämmer nu med sina namn.',
+        'noblood och bloodcolor_ i SL-anteckningar fungerar fortfarande. Färgerna stämmer nu med sina namn.',
         'Pölar läggs en gång för varje fall, inte vid varje ändring på 0.',
       ],
     },
