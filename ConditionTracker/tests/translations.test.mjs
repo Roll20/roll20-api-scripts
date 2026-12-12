@@ -91,7 +91,7 @@ const GLOSSARY = {
   fi: ['token', 'Komentopaneeli', 'moniste', 'pelinjohtaja', /pelimerk|nappul/i, 'PJ'],
   fr: ['jeton', 'Panneau de commandes', 'document', 'MJ', /\bpions?\b|livret|polycopié/i],
   he: ['אסימון', 'לוח פקודות', 'דף מידע', 'מנחה', /טוקן|דף ה?עזרה/],
-  hu: ['token', 'Parancspult', 'jegyzet', 'KM', /korong|zseton|mesélő|segédlet/i],
+  hu: ['token', 'Parancspult', 'segédanyag', 'KM', /korong|zseton|mesélő|segédlet|jegyzet/i],
   it: [
     'token',
     'Pannello comandi',
@@ -103,7 +103,7 @@ const GLOSSARY = {
   ja: ['トークン', 'コマンドデッキ', 'ハンドアウト', 'GM', /コマ(?!ンド)|ゲームマスター/],
   ko: ['토큰', '명령 덱', '핸드아웃', 'GM', /유인물|게임 마스터/],
   nl: ['token', 'Command Deck', 'handout', 'GM', /\bfiches?\b|\bpion|hand-out|spelleider/i, 'SL'],
-  pl: ['żeton', 'Panel poleceń', 'notatka', 'MG', /materiał pomocniczy/i],
+  pl: ['żeton', 'Panel poleceń', 'materiał', 'MG', /notatk[aęi] pomocy|notatce pomocy/i],
   'pt-BR': ['token', 'Painel de comandos', 'folheto', 'Mestre', /livreto|\bdocumento/i, 'MJ'],
   'pt-PT': ['token', 'Painel de comandos', 'folheto', 'Mestre', /livreto|\bdocumento/i, 'MJ'],
   ru: [

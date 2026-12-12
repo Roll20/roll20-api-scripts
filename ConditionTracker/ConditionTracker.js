@@ -5,7 +5,7 @@
  * Name: Condition Tracker
  * Script: ConditionTracker.js
  * Version: 1.4.0
- * Built: 2026-12-12T12:35:47.949Z
+ * Built: 2026-12-12T13:13:48.512Z
  */
 const ConditionTrackerMod = (() => {
   'use strict';
@@ -256,7 +256,7 @@ const ConditionTrackerMod = (() => {
 
   const SCRIPT_NAME = 'Condition Tracker';
   const SCRIPT_VERSION = '1.4.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T12:35:47.949Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T13:13:48.512Z';
 
   // House colours shared by MidNiteShadow7's Mods (see GMEyesOnly): the same
   // dark slate card, header, border and text everywhere; only the accent and
@@ -14122,7 +14122,7 @@ const ConditionTrackerMod = (() => {
         showConfig: 'Beállítások megjelenítése',
         runCleanup: 'Tisztítás futtatása',
         reinstallMacros: 'Makrók újratelepítése',
-        reinstallHandout: 'Jegyzet újratelepítése',
+        reinstallHandout: 'Segédanyag újratelepítése',
         showHelp: 'Súgó megjelenítése',
         reorderConditions: 'Állapotsorok átrendezése',
         reportToken: 'Token állapotjelentése',
@@ -14155,7 +14155,7 @@ const ConditionTrackerMod = (() => {
         removed: 'Állapot eltávolítva',
         cleanup: 'Tisztítás kész',
         macroReinstalled: 'Makró újratelepítve',
-        handoutReinstalled: 'Jegyzet újratelepítve',
+        handoutReinstalled: 'Segédanyag újratelepítve',
         warning: 'Figyelmeztetés',
         error: 'Hiba',
         turnOrder: 'Fordulósorrend',
@@ -14206,7 +14206,7 @@ const ConditionTrackerMod = (() => {
           'Ismeretlen beállítási lehetőség. Használja a --config parancsot a támogatott beállítások megtekintéséhez.',
         macroReinstalled:
           'A(z) {wizard}, {multiTarget}, {reportToken}, {saved} és {classify} makrók újra lettek telepítve az összes jelenlegi KM számára.',
-        handoutReinstalled: 'A(z) {handout} súgójegyzet újra lett telepítve.',
+        handoutReinstalled: 'A(z) {handout} súgó-segédanyag újra lett telepítve.',
         duplicate: 'Pontosan ugyanez a forrás, alany, célpont, állapot és egyéni szöveg már aktív.',
         noTargets: 'Nincs megadva céltoken a többcélpontos alkalmazáshoz.',
         noSelection: 'Jelöljön ki legalább egy tokent a táblán a --multi-target használata előtt.',
@@ -14422,7 +14422,7 @@ const ConditionTrackerMod = (() => {
       },
       ready: {
         welcome:
-          'Köszönjük, hogy telepítette: {name} {version}. Nyissa meg a menüt, vagy a varázslót az első állapot hozzáadásához. A súgójegyzet mindent elmagyaráz.',
+          'Köszönjük, hogy telepítette: {name} {version}. Nyissa meg a menüt, vagy a varázslót az első állapot hozzáadásához. A súgó-segédanyag mindent elmagyaráz.',
         hint: 'Az indításkori üzenet ki van kapcsolva. Bekapcsolás: !condition-tracker --config showReadyMessage true.',
       },
       role: {
@@ -14439,7 +14439,7 @@ const ConditionTrackerMod = (() => {
       versionLabel: 'Verzió',
       subtitle: 'Állapot- és hatáskezelő több játékrendszerhez',
       footerNote:
-        'Ez a jegyzet automatikusan létrejön és frissül minden alkalommal, amikor a szkript betöltődik.',
+        'Ez a segédanyag automatikusan létrejön és frissül minden alkalommal, amikor a szkript betöltődik.',
       overview: {
         heading: 'Áttekintés',
         body: 'A Condition Tracker az állapotokat és az egyéni hatásokat feliratozott sorokként kezeli a Roll20 Turn Trackerében. Alkalmazzon állapotokat a tokenekre, kövesse az időtartamukat a kezdeményezési sorrend szerint, a lejárt hatások pedig a forduló végén automatikusan megszűnnek. Több játékrendszert támogat — elég egyszer beállítani, és a Mod automatikusan a megfelelő állapotlistát használja. Minden parancs csak a KM számára érhető el, és chatből vagy a telepített makrókkal indítható.',
@@ -14552,7 +14552,7 @@ const ConditionTrackerMod = (() => {
             'Állapotsorok kézi visszahelyezése a hozzájuk rendelt tokenek mögé a Turn Trackerben',
           ],
           ['--reinstall-macro', 'KM makrók újralétrehozása vagy frissítése'],
-          ['--reinstall-handout', 'A saját nyelvű súgójegyzet újralétrehozása vagy frissítése'],
+          ['--reinstall-handout', 'A saját nyelvű súgó-segédanyag újralétrehozása vagy frissítése'],
           [
             '--report-token',
             'Állapotjelentés suttogása a KM-nek minden kijelölt tokenről (a rá ható és az általa okozott állapotok)',
@@ -14855,7 +14855,7 @@ const ConditionTrackerMod = (() => {
           [
             'language',
             'en-US / fr / de / es / pt-BR / ko',
-            'A chatüzenetek és a súgójegyzet nyelve',
+            'A chatüzenetek és a súgó-segédanyag nyelve',
           ],
           [
             'showReadyMessage',
@@ -14913,7 +14913,7 @@ const ConditionTrackerMod = (() => {
       availableLocales: {
         heading: 'Elérhető fordítások',
         intro:
-          'A language beállítással a chatüzenetek és a súgójegyzet bármelyik támogatott nyelvre állíthatók. Az en, zh és pt rövid alakok is használhatók.',
+          'A language beállítással a chatüzenetek és a súgó-segédanyag bármelyik támogatott nyelvre állíthatók. Az en, zh és pt rövid alakok is használhatók.',
         colLocale: 'Nyelvkód',
         colLanguage: 'Nyelv',
         colFile: 'Fordítási fájl',
@@ -18591,7 +18591,7 @@ const ConditionTrackerMod = (() => {
         showConfig: 'Pokaż konfigurację',
         runCleanup: 'Uruchom czyszczenie',
         reinstallMacros: 'Zainstaluj ponownie makra',
-        reinstallHandout: 'Zainstaluj ponownie notatkę',
+        reinstallHandout: 'Zainstaluj ponownie materiał',
         showHelp: 'Pokaż pomoc',
         reorderConditions: 'Zmień kolejność wierszy stanów',
         reportToken: 'Raport o stanach żetonu',
@@ -18624,7 +18624,7 @@ const ConditionTrackerMod = (() => {
         removed: 'Stan usunięty',
         cleanup: 'Czyszczenie zakończone',
         macroReinstalled: 'Makro zainstalowane ponownie',
-        handoutReinstalled: 'Notatka zainstalowana ponownie',
+        handoutReinstalled: 'Materiał zainstalowany ponownie',
         warning: 'Ostrzeżenie',
         error: 'Błąd',
         turnOrder: 'Kolejność tur',
@@ -18675,7 +18675,7 @@ const ConditionTrackerMod = (() => {
           'Nieznana opcja konfiguracji. Użyj --config, aby wyświetlić obsługiwane ustawienia.',
         macroReinstalled:
           'Makra {wizard}, {multiTarget}, {reportToken}, {saved} i {classify} zostały ponownie zainstalowane dla wszystkich obecnych MG.',
-        handoutReinstalled: 'Notatka pomocy {handout} została ponownie zainstalowana.',
+        handoutReinstalled: 'Materiał pomocy {handout} został ponownie zainstalowany.',
         duplicate:
           'Dokładnie takie połączenie źródła, podmiotu, celu, stanu i własnego tekstu jest już aktywne.',
         noTargets: 'Nie podano żetonów celu dla zastosowania do wielu celów.',
@@ -18884,7 +18884,7 @@ const ConditionTrackerMod = (() => {
       },
       ready: {
         welcome:
-          'Dziękujemy za zainstalowanie {name} {version}. Otwórz menu lub kreator, aby dodać pierwszy stan. Notatka pomocy wyjaśnia wszystko.',
+          'Dziękujemy za zainstalowanie {name} {version}. Otwórz menu lub kreator, aby dodać pierwszy stan. Materiał pomocy wyjaśnia wszystko.',
         hint: 'Komunikat gotowości przy każdym starcie jest wyłączony. Włącz go poleceniem !condition-tracker --config showReadyMessage true.',
       },
       role: {
@@ -18901,7 +18901,7 @@ const ConditionTrackerMod = (() => {
       versionLabel: 'Wersja',
       subtitle: 'Menedżer stanów i efektów dla wielu systemów gry',
       footerNote:
-        'Ta notatka jest automatycznie tworzona i aktualizowana przy każdym wczytaniu skryptu.',
+        'Ten materiał jest automatycznie tworzony i aktualizowany przy każdym wczytaniu skryptu.',
       overview: {
         heading: 'Przegląd',
         body: 'Condition Tracker zarządza stanami i własnymi efektami jako opisanymi wierszami w Turn Trackerze Roll20. Nakładaj stany na żetony, śledź czas ich trwania według kolejności inicjatywy i automatycznie usuwaj wygasłe efekty na końcu tury. Obsługuje wiele systemów gry — wystarczy raz ustawić system, a właściwa lista stanów zostanie użyta automatycznie. Wszystkie polecenia są dostępne tylko dla MG i można je uruchamiać z czatu lub za pomocą zainstalowanych makr.',
@@ -19017,7 +19017,7 @@ const ConditionTrackerMod = (() => {
             'Ręcznie przenieś wiersze stanów pod przypisane im żetony w Turn Trackerze',
           ],
           ['--reinstall-macro', 'Utwórz ponownie lub zaktualizuj makra MG'],
-          ['--reinstall-handout', 'Utwórz ponownie lub zaktualizuj notatkę pomocy w swoim języku'],
+          ['--reinstall-handout', 'Utwórz ponownie lub zaktualizuj materiał pomocy w swoim języku'],
           [
             '--report-token',
             'Szepnij MG raport o stanach każdego wybranego żetonu (działających na niego i wywołanych przez niego)',
@@ -19308,7 +19308,7 @@ const ConditionTrackerMod = (() => {
           [
             'language',
             'en-US / fr / de / es / pt-BR / ko',
-            'Język wiadomości na czacie i notatki pomocy',
+            'Język wiadomości na czacie i materiału pomocy',
           ],
           [
             'showReadyMessage',
@@ -19366,7 +19366,7 @@ const ConditionTrackerMod = (() => {
       availableLocales: {
         heading: 'Dostępne tłumaczenia',
         intro:
-          'Opcją konfiguracji language ustawisz język wiadomości na czacie i notatki pomocy na dowolny obsługiwany język. Akceptowane są też krótkie aliasy en, zh i pt.',
+          'Opcją konfiguracji language ustawisz język wiadomości na czacie i materiału pomocy na dowolny obsługiwany język. Akceptowane są też krótkie aliasy en, zh i pt.',
         colLocale: 'Kod języka',
         colLanguage: 'Język',
         colFile: 'Plik tłumaczenia',

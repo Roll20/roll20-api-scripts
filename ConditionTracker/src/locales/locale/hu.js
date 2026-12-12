@@ -336,7 +336,7 @@ const TRANSLATION = {
       showConfig: 'Beállítások megjelenítése',
       runCleanup: 'Tisztítás futtatása',
       reinstallMacros: 'Makrók újratelepítése',
-      reinstallHandout: 'Jegyzet újratelepítése',
+      reinstallHandout: 'Segédanyag újratelepítése',
       showHelp: 'Súgó megjelenítése',
       reorderConditions: 'Állapotsorok átrendezése',
       reportToken: 'Token állapotjelentése',
@@ -369,7 +369,7 @@ const TRANSLATION = {
       removed: 'Állapot eltávolítva',
       cleanup: 'Tisztítás kész',
       macroReinstalled: 'Makró újratelepítve',
-      handoutReinstalled: 'Jegyzet újratelepítve',
+      handoutReinstalled: 'Segédanyag újratelepítve',
       warning: 'Figyelmeztetés',
       error: 'Hiba',
       turnOrder: 'Fordulósorrend',
@@ -420,7 +420,7 @@ const TRANSLATION = {
         'Ismeretlen beállítási lehetőség. Használja a --config parancsot a támogatott beállítások megtekintéséhez.',
       macroReinstalled:
         'A(z) {wizard}, {multiTarget}, {reportToken}, {saved} és {classify} makrók újra lettek telepítve az összes jelenlegi KM számára.',
-      handoutReinstalled: 'A(z) {handout} súgójegyzet újra lett telepítve.',
+      handoutReinstalled: 'A(z) {handout} súgó-segédanyag újra lett telepítve.',
       duplicate: 'Pontosan ugyanez a forrás, alany, célpont, állapot és egyéni szöveg már aktív.',
       noTargets: 'Nincs megadva céltoken a többcélpontos alkalmazáshoz.',
       noSelection: 'Jelöljön ki legalább egy tokent a táblán a --multi-target használata előtt.',
@@ -635,7 +635,7 @@ const TRANSLATION = {
     },
     ready: {
       welcome:
-        'Köszönjük, hogy telepítette: {name} {version}. Nyissa meg a menüt, vagy a varázslót az első állapot hozzáadásához. A súgójegyzet mindent elmagyaráz.',
+        'Köszönjük, hogy telepítette: {name} {version}. Nyissa meg a menüt, vagy a varázslót az első állapot hozzáadásához. A súgó-segédanyag mindent elmagyaráz.',
       hint: 'Az indításkori üzenet ki van kapcsolva. Bekapcsolás: !condition-tracker --config showReadyMessage true.',
     },
     role: {
@@ -652,7 +652,7 @@ const TRANSLATION = {
     versionLabel: 'Verzió',
     subtitle: 'Állapot- és hatáskezelő több játékrendszerhez',
     footerNote:
-      'Ez a jegyzet automatikusan létrejön és frissül minden alkalommal, amikor a szkript betöltődik.',
+      'Ez a segédanyag automatikusan létrejön és frissül minden alkalommal, amikor a szkript betöltődik.',
     overview: {
       heading: 'Áttekintés',
       body: 'A Condition Tracker az állapotokat és az egyéni hatásokat feliratozott sorokként kezeli a Roll20 Turn Trackerében. Alkalmazzon állapotokat a tokenekre, kövesse az időtartamukat a kezdeményezési sorrend szerint, a lejárt hatások pedig a forduló végén automatikusan megszűnnek. Több játékrendszert támogat — elég egyszer beállítani, és a Mod automatikusan a megfelelő állapotlistát használja. Minden parancs csak a KM számára érhető el, és chatből vagy a telepített makrókkal indítható.',
@@ -765,7 +765,7 @@ const TRANSLATION = {
           'Állapotsorok kézi visszahelyezése a hozzájuk rendelt tokenek mögé a Turn Trackerben',
         ],
         ['--reinstall-macro', 'KM makrók újralétrehozása vagy frissítése'],
-        ['--reinstall-handout', 'A saját nyelvű súgójegyzet újralétrehozása vagy frissítése'],
+        ['--reinstall-handout', 'A saját nyelvű súgó-segédanyag újralétrehozása vagy frissítése'],
         [
           '--report-token',
           'Állapotjelentés suttogása a KM-nek minden kijelölt tokenről (a rá ható és az általa okozott állapotok)',
@@ -1058,7 +1058,11 @@ const TRANSLATION = {
           'bar1_value / bar2_value / bar3_value',
           'A figyelt tokensáv; ha 0-ra csökken, a Mod felkéri a KM-et az állapotok eltávolítására',
         ],
-        ['language', 'en-US / fr / de / es / pt-BR / ko', 'A chatüzenetek és a súgójegyzet nyelve'],
+        [
+          'language',
+          'en-US / fr / de / es / pt-BR / ko',
+          'A chatüzenetek és a súgó-segédanyag nyelve',
+        ],
         [
           'showReadyMessage',
           'true / false',
@@ -1115,7 +1119,7 @@ const TRANSLATION = {
     availableLocales: {
       heading: 'Elérhető fordítások',
       intro:
-        'A language beállítással a chatüzenetek és a súgójegyzet bármelyik támogatott nyelvre állíthatók. Az en, zh és pt rövid alakok is használhatók.',
+        'A language beállítással a chatüzenetek és a súgó-segédanyag bármelyik támogatott nyelvre állíthatók. Az en, zh és pt rövid alakok is használhatók.',
       colLocale: 'Nyelvkód',
       colLanguage: 'Nyelv',
       colFile: 'Fordítási fájl',

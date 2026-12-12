@@ -338,7 +338,7 @@ const TRANSLATION = {
       showConfig: 'Pokaż konfigurację',
       runCleanup: 'Uruchom czyszczenie',
       reinstallMacros: 'Zainstaluj ponownie makra',
-      reinstallHandout: 'Zainstaluj ponownie notatkę',
+      reinstallHandout: 'Zainstaluj ponownie materiał',
       showHelp: 'Pokaż pomoc',
       reorderConditions: 'Zmień kolejność wierszy stanów',
       reportToken: 'Raport o stanach żetonu',
@@ -371,7 +371,7 @@ const TRANSLATION = {
       removed: 'Stan usunięty',
       cleanup: 'Czyszczenie zakończone',
       macroReinstalled: 'Makro zainstalowane ponownie',
-      handoutReinstalled: 'Notatka zainstalowana ponownie',
+      handoutReinstalled: 'Materiał zainstalowany ponownie',
       warning: 'Ostrzeżenie',
       error: 'Błąd',
       turnOrder: 'Kolejność tur',
@@ -422,7 +422,7 @@ const TRANSLATION = {
         'Nieznana opcja konfiguracji. Użyj --config, aby wyświetlić obsługiwane ustawienia.',
       macroReinstalled:
         'Makra {wizard}, {multiTarget}, {reportToken}, {saved} i {classify} zostały ponownie zainstalowane dla wszystkich obecnych MG.',
-      handoutReinstalled: 'Notatka pomocy {handout} została ponownie zainstalowana.',
+      handoutReinstalled: 'Materiał pomocy {handout} został ponownie zainstalowany.',
       duplicate:
         'Dokładnie takie połączenie źródła, podmiotu, celu, stanu i własnego tekstu jest już aktywne.',
       noTargets: 'Nie podano żetonów celu dla zastosowania do wielu celów.',
@@ -630,7 +630,7 @@ const TRANSLATION = {
     },
     ready: {
       welcome:
-        'Dziękujemy za zainstalowanie {name} {version}. Otwórz menu lub kreator, aby dodać pierwszy stan. Notatka pomocy wyjaśnia wszystko.',
+        'Dziękujemy za zainstalowanie {name} {version}. Otwórz menu lub kreator, aby dodać pierwszy stan. Materiał pomocy wyjaśnia wszystko.',
       hint: 'Komunikat gotowości przy każdym starcie jest wyłączony. Włącz go poleceniem !condition-tracker --config showReadyMessage true.',
     },
     role: {
@@ -647,7 +647,7 @@ const TRANSLATION = {
     versionLabel: 'Wersja',
     subtitle: 'Menedżer stanów i efektów dla wielu systemów gry',
     footerNote:
-      'Ta notatka jest automatycznie tworzona i aktualizowana przy każdym wczytaniu skryptu.',
+      'Ten materiał jest automatycznie tworzony i aktualizowany przy każdym wczytaniu skryptu.',
     overview: {
       heading: 'Przegląd',
       body: 'Condition Tracker zarządza stanami i własnymi efektami jako opisanymi wierszami w Turn Trackerze Roll20. Nakładaj stany na żetony, śledź czas ich trwania według kolejności inicjatywy i automatycznie usuwaj wygasłe efekty na końcu tury. Obsługuje wiele systemów gry — wystarczy raz ustawić system, a właściwa lista stanów zostanie użyta automatycznie. Wszystkie polecenia są dostępne tylko dla MG i można je uruchamiać z czatu lub za pomocą zainstalowanych makr.',
@@ -760,7 +760,7 @@ const TRANSLATION = {
           'Ręcznie przenieś wiersze stanów pod przypisane im żetony w Turn Trackerze',
         ],
         ['--reinstall-macro', 'Utwórz ponownie lub zaktualizuj makra MG'],
-        ['--reinstall-handout', 'Utwórz ponownie lub zaktualizuj notatkę pomocy w swoim języku'],
+        ['--reinstall-handout', 'Utwórz ponownie lub zaktualizuj materiał pomocy w swoim języku'],
         [
           '--report-token',
           'Szepnij MG raport o stanach każdego wybranego żetonu (działających na niego i wywołanych przez niego)',
@@ -1047,7 +1047,7 @@ const TRANSLATION = {
         [
           'language',
           'en-US / fr / de / es / pt-BR / ko',
-          'Język wiadomości na czacie i notatki pomocy',
+          'Język wiadomości na czacie i materiału pomocy',
         ],
         [
           'showReadyMessage',
@@ -1105,7 +1105,7 @@ const TRANSLATION = {
     availableLocales: {
       heading: 'Dostępne tłumaczenia',
       intro:
-        'Opcją konfiguracji language ustawisz język wiadomości na czacie i notatki pomocy na dowolny obsługiwany język. Akceptowane są też krótkie aliasy en, zh i pt.',
+        'Opcją konfiguracji language ustawisz język wiadomości na czacie i materiału pomocy na dowolny obsługiwany język. Akceptowane są też krótkie aliasy en, zh i pt.',
       colLocale: 'Kod języka',
       colLanguage: 'Język',
       colFile: 'Plik tłumaczenia',
