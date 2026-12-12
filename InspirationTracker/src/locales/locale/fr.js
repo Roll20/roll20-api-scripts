@@ -45,7 +45,7 @@ const TRANSLATION = {
       'Pour donner aux joueurs un bouton Dépenser, lancez {command}. Cela ajoute une action de jeton pour tout le monde.',
     macro:
       "La macro « {name} » est prête : les joueurs la voient comme action de jeton quand ils sélectionnent un jeton qu'ils contrôlent.",
-    journal: "Documents d'aide et Command Deck reconstruits.",
+    journal: 'Documents d\'aide et du Panneau de commandes reconstruits.',
   },
   pool: {
     gained: '{name} gagne {amount} {term} ({before} → {after}).',
@@ -264,7 +264,7 @@ const TRANSLATION = {
     set: 'Affiche les paramètres, ou en modifie un.',
     reset: 'Remet tous les paramètres à leur valeur par défaut, sauf la langue.',
     status: 'Affiche la version, les fiches trouvées et les principaux paramètres.',
-    journal: "Reconstruit les documents d'aide et Command Deck.",
+    journal: 'Reconstruit les documents d\'aide et du Panneau de commandes.',
     help: 'Affiche cette liste.',
   },
   helpPlayer: {
@@ -284,7 +284,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Démarrage rapide',
       steps: [
-        'Ouvrez le document Command Deck, ou tapez !inspiration pour le menu.',
+        'Ouvrez le document Panneau de commandes, ou tapez !inspiration pour le menu.',
         "Sélectionnez un jeton et cliquez sur Donner. Le personnage gagne l'inspiration et ses jetons affichent le marqueur.",
         "Cliquez une fois sur Macro joueurs, afin que les joueurs disposent d'une action de jeton Inspiration pour la dépenser.",
         "Cliquez sur Groupe pour voir qui a l'inspiration.",
@@ -403,7 +403,7 @@ const TRANSLATION = {
     footer: 'Des boutons pour chaque action se trouvent dans le document « {deck} ».',
   },
   deck: {
-    subtitle: 'Command Deck',
+    subtitle: 'Panneau de commandes',
     selectedDesc: 'Sélectionnez un ou plusieurs jetons, puis cliquez.',
     partyDesc: "Voyez qui a l'inspiration, et choisissez qui fait partie du groupe.",
     poolsTitle: 'Réserve de points',

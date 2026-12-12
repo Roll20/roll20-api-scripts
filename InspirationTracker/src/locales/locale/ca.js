@@ -23,7 +23,7 @@ const TRANSLATION = {
     gained: '{name} té {term}!',
     spent: '{name} fa servir {term}.',
     spentBy: '{player} ha gastat la {term} de {name}.',
-    spentSheet: '{name} ja no té {term} (canviat a la fitxa o al token).',
+    spentSheet: '{name} ja no té {term} (canviat al full o a la fitxa).',
     restored: '{name} torna a tenir {term}.',
     removed: 'S’ha tret {term} a {name}.',
     already: '{name} ja té {term}.',
@@ -37,15 +37,15 @@ const TRANSLATION = {
     passAlready: '{to} ja la té. Tria algú altre.',
     declined: '{name} deixa anar la {term} sobrant.',
     undoAlready: '{name} ja la torna a tenir.',
-    synced: 'Fitxes llegides: {checked}. Amb inspiració: {inspired}.',
+    synced: 'Fulls llegits: {checked}. Amb inspiració: {inspired}.',
     migrated:
       'S’ha conservat la configuració de la versió 0.1: marcador, efecte especial i el seu tipus. Les opcions noves comencen amb els valors per defecte.',
     legacyCommand: 'La teva ordre antiga {command} encara funciona, igual que {main}.',
     macroHint:
-      'Per donar als jugadors un botó Gasta, executa {command}. Afegeix una acció de token per a tothom.',
+      'Per donar als jugadors un botó Gasta, executa {command}. Afegeix una acció de fitxa per a tothom.',
     macro:
-      'La macro "{name}" està a punt: els jugadors la veuen com a acció de token quan seleccionen un token que controlen.',
-    journal: 'S’han refet els documents d’Ajuda i de Command Deck.',
+      'La macro "{name}" està a punt: els jugadors la veuen com a acció de fitxa quan seleccionen una fitxa que controlen.',
+    journal: 'S’han refet els documents d’Ajuda i del Tauler d\'ordres.',
   },
   pool: {
     gained: '{name} guanya {amount} {term} ({before} → {after}).',
@@ -60,7 +60,7 @@ const TRANSLATION = {
   },
   pools: {
     introFlag:
-      'El seguiment està posat a la casella d’inspiració de la fitxa. Posa’l a Reserva de punts perquè "{name}" sigui la reserva sobre la qual actuen Dona i Gasta. Les altres reserves es fan servir amb --pool.',
+      'El seguiment està posat a la casella d’inspiració del full. Posa’l a Reserva de punts perquè "{name}" sigui la reserva sobre la qual actuen Dona i Gasta. Les altres reserves es fan servir amb --pool.',
     introPool:
       'Dona, Gasta i Potencia actuen sobre "{name}". Les altres reserves es fan servir des del seu botó Grup, o amb --pool.',
     defaultLabel: '{name} (per defecte)',
@@ -69,11 +69,11 @@ const TRANSLATION = {
     cost: 'Punts per +1',
     max: 'Màxim',
     marker: 'Marcador',
-    attribute: 'Atribut quan la fitxa no té cap casella amb aquest nom: {attribute}',
+    attribute: 'Atribut quan el full no té cap casella amb aquest nom: {attribute}',
     partyTotal: 'Total del grup: {total} {term}.',
-    keptBox: 'Casella de la fitxa: {name}',
+    keptBox: 'Casella del full: {name}',
     keptAttribute: 'Atribut: {attribute}',
-    keptNote: 'Un atribut no es mostra a la fitxa del personatge.',
+    keptNote: 'Un atribut no es mostra al full de personatge.',
   },
   prompts: {
     points: 'Punts',
@@ -99,15 +99,15 @@ const TRANSLATION = {
     gmOnly: 'Només el DJ pot fer servir aquesta ordre.',
     gmOnlyHint: 'Els jugadors poden fer servir spend, party i help.',
     spendOff: 'El DJ ha desactivat que els jugadors gastin.',
-    noCharacter: 'Aquests tokens no representen cap personatge: {names}.',
-    nothingSelected: 'Primer selecciona un token.',
+    noCharacter: 'Aquestes fitxes no representen cap personatge: {names}.',
+    nothingSelected: 'Primer selecciona una fitxa.',
     nothingSelectedHint:
-      'Selecciona tokens que representin personatges, o afegeix --ids amb identificadors de token o de personatge.',
-    writeFailed: 'No s’ha pogut canviar la fitxa de {name}.',
+      'Selecciona fitxes que representin personatges, o afegeix --ids amb identificadors de fitxa o de personatge.',
+    writeFailed: 'No s’ha pogut canviar el full de {name}.',
     offerGone: 'Aquesta elecció ja s’ha fet, o ha caducat.',
     passInvalid: 'Tria un membre del grup diferent del que la té.',
     undoGone: 'Aquesta despesa ja s’ha desfet, o és massa antiga.',
-    unknownMarker: 'No hi ha cap marcador de token anomenat "{value}".',
+    unknownMarker: 'No hi ha cap marcador de fitxa anomenat "{value}".',
     unknownMarkerHint:
       'Fes servir el botó Marcador d’Opcions per triar-ne un dels teus jocs de marcadors.',
     badSetting: 'No es pot posar {key} a "{value}".',
@@ -117,15 +117,15 @@ const TRANSLATION = {
   },
   menu: {
     startup: 'Inici',
-    selected: 'Testimonis seleccionats',
+    selected: 'Fitxes seleccionades',
     party: 'Grup',
     tools: 'Eines',
     hint: 'Les instruccions completes són al document "{help}".',
-    noSheet: 'sense fitxa',
-    noneYours: 'No controles cap personatge amb fitxa.',
+    noSheet: 'sense full',
+    noneYours: 'No controles cap personatge amb full.',
     partyEmpty: 'No controles cap membre del grup.',
     partyEmptyGm:
-      'Encara no hi ha ningú al grup. Assigna personatges als jugadors, o selecciona tokens i fes clic a Afegeix al grup.',
+      'Encara no hi ha ningú al grup. Assigna personatges als jugadors, o selecciona fitxes i fes clic a Afegeix al grup.',
     partyCount: '{count} de {total} tenen {term}.',
   },
   buttons: {
@@ -158,17 +158,17 @@ const TRANSLATION = {
     none: 'Cap',
     noLimit: 'Sense límit',
     tracking: {
-      flag: 'Casella d’inspiració de la fitxa',
+      flag: 'Casella d’inspiració del full',
       pool: 'Reserva de punts',
     },
     source: {
-      resource: 'Casella de recurs de la fitxa',
+      resource: 'Casella de recurs del full',
       attribute: 'Atribut',
     },
     wording: {
       2014: 'Inspiració (2014)',
       2024: 'Inspiració heroica (2024)',
-      auto: 'Segons la fitxa',
+      auto: 'Segons el full',
     },
     announce: {
       public: 'Tothom',
@@ -183,15 +183,15 @@ const TRANSLATION = {
     },
     tracking: {
       label: 'Seguiment',
-      desc: 'Sobre què actuen Dona i Gasta: la casella d’inspiració de les fitxes de D&D, que un personatge té o no té, o una reserva de punts que s’acumula i es gasta de mica en mica.',
+      desc: 'Sobre què actuen Dona i Gasta: la casella d’inspiració dels fulls de D&D, que un personatge té o no té, o una reserva de punts que s’acumula i es gasta de mica en mica.',
     },
     marker: {
       label: 'Marcador',
-      desc: 'Marcador de token que es mostra mentre un personatge té inspiració. També s’hi inclouen els jocs de marcadors personalitzats. Tria Cap per no mostrar cap marcador.',
+      desc: 'Marcador de fitxa que es mostra mentre un personatge té inspiració. També s’hi inclouen els jocs de marcadors personalitzats. Tria Cap per no mostrar cap marcador.',
     },
     wording: {
       label: 'Terminologia',
-      desc: 'Anomena-la Inspiració o Inspiració heroica. "Segons la fitxa" fa servir les regles triades a cada fitxa de D&D 2024, i Inspiració a la fitxa de 2014.',
+      desc: 'Anomena-la Inspiració o Inspiració heroica. "Segons el full" fa servir les regles triades a cada full de D&D 2024, i Inspiració al full de 2014.',
     },
     announce: {
       label: 'Anunci',
@@ -199,7 +199,7 @@ const TRANSLATION = {
     },
     fx: {
       label: 'Efecte especial',
-      desc: 'Reprodueix un efecte especial al token quan obté inspiració.',
+      desc: 'Reprodueix un efecte especial a la fitxa quan obté inspiració.',
     },
     fxType: {
       label: 'Tipus d’efecte',
@@ -224,8 +224,8 @@ const TRANSLATION = {
   },
   status: {
     version: 'Versió',
-    beacon: 'Fitxes de D&D 2024',
-    legacy: 'Fitxes de 2014',
+    beacon: 'Fulls de D&D 2024',
+    legacy: 'Fulls de 2014',
     none: 'Personatges sense casella d’inspiració',
     rules2024: 'Amb regles de 2024',
     party: 'Membres del grup',
@@ -236,7 +236,7 @@ const TRANSLATION = {
     legacyCommand: 'Ordre antiga',
   },
   help: {
-    menu: 'Mostra el menú. Amb tokens seleccionats, dona o treu inspiració, com feia la versió 0.1.',
+    menu: 'Mostra el menú. Amb fitxes seleccionades, dona o treu inspiració, com feia la versió 0.1.',
     give: 'Dona inspiració als personatges seleccionats.',
     remove: 'Treu inspiració als personatges seleccionats, sense comptar-la com a gastada.',
     toggle:
@@ -244,7 +244,7 @@ const TRANSLATION = {
     spend: 'Gasta inspiració per als personatges seleccionats i avisa el DJ.',
     party: 'Mostra qui del grup té inspiració, amb botons per donar-la, treure-la o gastar-la.',
     partyEdit: 'Afegeix els personatges seleccionats al grup, o els en treu.',
-    ids: 'Actua sobre els identificadors de token o de personatge indicats en lloc dels tokens seleccionats.',
+    ids: 'Actua sobre els identificadors de fitxa o de personatge indicats en lloc de les fitxes seleccionades.',
     points:
       'Amb una reserva de punts: dona, treu o gasta aquest nombre de punts. Sense nombre, 1. remove all treu tots els punts.',
     boost:
@@ -252,17 +252,17 @@ const TRANSLATION = {
     poolFlag: 'Actua sobre la reserva indicada en lloc de la reserva per defecte.',
     pools: 'Mostra les reserves de punts i les seves opcions.',
     poolEdit:
-      'Afegeix una reserva, o en suprimeix una. Els punts de les fitxes es deixen tal com estan.',
+      'Afegeix una reserva, o en suprimeix una. Els punts dels fulls es deixen tal com estan.',
     poolSet:
-      'Canvia una reserva: el nom, on es guarda (resource o attribute), els punts que costa cada +1, el màxim de punts permès (0 per a sense límit), o el seu marcador de token.',
+      'Canvia una reserva: el nom, on es guarda (resource o attribute), els punts que costa cada +1, el màxim de punts permès (0 per a sense límit), o el seu marcador de fitxa.',
     undo: 'Retorna la inspiració gastada. L’ID ve del missatge al DJ sobre la despesa.',
     macro:
-      'Afegeix l’acció de token "Inspiration", on els jugadors fan clic per gastar inspiració.',
-    sync: 'Torna a llegir totes les fitxes i posa bé els marcadors.',
+      'Afegeix l’acció de fitxa "Inspiration", on els jugadors fan clic per gastar inspiració.',
+    sync: 'Torna a llegir tots els fulls i posa bé els marcadors.',
     set: 'Mostra les opcions, o en canvia una.',
     reset: 'Torna totes les opcions al valor per defecte, excepte l’idioma.',
-    status: 'Mostra la versió, les fitxes trobades i les opcions principals.',
-    journal: 'Refà els documents d’Ajuda i de Command Deck.',
+    status: 'Mostra la versió, els fulls trobats i les opcions principals.',
+    journal: 'Refà els documents d’Ajuda i del Tauler d\'ordres.',
     help: 'Mostra aquesta llista.',
   },
   helpPlayer: {
@@ -277,20 +277,20 @@ const TRANSLATION = {
     subtitle: 'Inspiració, Inspiració heroica i reserves de punts per a qualsevol joc',
     overview: {
       heading: 'Visió general',
-      body: 'InspirationTracker manté sincronitzada la inspiració de D&D entre la fitxa de personatge, el token i el xat. Pots donar-la des del menú, la fitxa o el marcador del token, i tots els tokens d’aquell personatge mostraran el marcador. Els jugadors la gasten amb un sol clic, i el DJ rep un avís amb un botó Desfés. Funciona amb la fitxa de D&D 2024, on s’anomena Inspiració heroica, i amb la fitxa OGL de 2014.',
+      body: 'InspirationTracker manté sincronitzada la inspiració de D&D entre el full de personatge, la fitxa i el xat. Pots donar-la des del menú, el full o el marcador de la fitxa, i totes les fitxes d’aquell personatge mostraran el marcador. Els jugadors la gasten amb un sol clic, i el DJ rep un avís amb un botó Desfés. Funciona amb el full de D&D 2024, on s’anomena Inspiració heroica, i amb el full OGL de 2014.',
     },
     quickStart: {
       heading: 'Inici ràpid',
       steps: [
-        'Obre el document Command Deck, o escriu !inspiration per al menú.',
-        'Selecciona un token i fes clic a Dona. El personatge obté inspiració i els seus tokens mostren el marcador.',
-        'Fes clic una vegada a Macro de jugador, perquè els jugadors tinguin una acció de token Inspiration per gastar-la.',
+        'Obre el document Tauler d\'ordres, o escriu !inspiration per al menú.',
+        'Selecciona una fitxa i fes clic a Dona. El personatge obté inspiració i les seves fitxes mostren el marcador.',
+        'Fes clic una vegada a Macro de jugador, perquè els jugadors tinguin una acció de fitxa Inspiration per gastar-la.',
         'Fes clic a Grup per veure qui té inspiració.',
       ],
     },
     sheets: {
-      heading: 'Fitxes de personatge',
-      colSheet: 'Fitxa',
+      heading: 'Fulls de personatge',
+      colSheet: 'Full',
       colWhere: 'On es guarda la inspiració',
       colSheet2014: 'D&D 5E by Roll20 (2014 OGL)',
       where2014: 'La casella Inspiració, atribut "inspiration".',
@@ -298,15 +298,15 @@ const TRANSLATION = {
       where2024:
         'La casella Inspiració heroica, llegida i escrita amb getSheetItem i setSheetItem.',
       points: [
-        'Marcar o desmarcar la casella d’una fitxa es detecta immediatament: el marcador la segueix, i desmarcar-la compta com a gastar-la.',
-        'Amb Terminologia a "Segons la fitxa", cada personatge de D&D 2024 fa servir les regles triades a la configuració de la seva fitxa: les regles de 2024 diuen Inspiració heroica, les de 2014 diuen Inspiració.',
-        'Els personatges sense cap d’aquestes fitxes no es toquen, de manera que els tokens de PNJ no canvien.',
+        'Marcar o desmarcar la casella d’un full es detecta immediatament: el marcador la segueix, i desmarcar-la compta com a gastar-la.',
+        'Amb Terminologia a "Segons el full", cada personatge de D&D 2024 fa servir les regles triades a la configuració del seu full: les regles de 2024 diuen Inspiració heroica, les de 2014 diuen Inspiració.',
+        'Els personatges sense cap d’aquests fulls no es toquen, de manera que les fitxes de PNJ no canvien.',
       ],
     },
     players: {
       heading: 'Jugadors',
       points: [
-        'Els jugadors poden gastar inspiració per als personatges que controlen: només cal fer clic a Gasta al xat, o a l’acció de token Inspiration.',
+        'Els jugadors poden gastar inspiració per als personatges que controlen: només cal fer clic a Gasta al xat, o a l’acció de fitxa Inspiration.',
         'El DJ rep un missatge que diu qui l’ha gastada, amb un botó Desfés.',
         'Escriure !inspiration mostra a un jugador els seus personatges i si tenen inspiració.',
         'Desactiva Els jugadors poden gastar per deixar la despesa en mans del DJ.',
@@ -324,7 +324,7 @@ const TRANSLATION = {
     party: {
       heading: 'El grup',
       points: [
-        'El grup el formen tots els personatges que controlen els jugadors. Selecciona tokens i fes clic a Afegeix al grup o Treu del grup per canviar-lo.',
+        'El grup el formen tots els personatges que controlen els jugadors. Selecciona fitxes i fes clic a Afegeix al grup o Treu del grup per canviar-lo.',
         'La visió general del DJ té botons Dona, Treu i Gasta per a cada membre.',
         'Activa Els jugadors veuen el grup perquè els jugadors també vegin la visió general. Només tenen botons Gasta per als seus propis personatges.',
       ],
@@ -332,31 +332,31 @@ const TRANSLATION = {
     pools: {
       heading: 'Reserves de punts',
       points: [
-        'Una reserva de punts és un nombre que s’acumula i es gasta de mica en mica: una reserva de punts d’inspiració, punts d’heroi, sort, bennies i similars. Funciona amb qualsevol fitxa de personatge.',
+        'Una reserva de punts és un nombre que s’acumula i es gasta de mica en mica: una reserva de punts d’inspiració, punts d’heroi, sort, bennies i similars. Funciona amb qualsevol full de personatge.',
         'Posa Seguiment a Reserva de punts, i Dona, Treu i Gasta actuen sobre la reserva per defecte i demanen quants punts.',
         'Potencia gasta punts per apujar una tirada: escriu la bonificació que vols, i l’opció Punts per +1 de la reserva en decideix el cost. A 2 punts per +1, una bonificació de 4 costa 8 punts. El Mod anuncia la despesa; afegeix tu mateix la bonificació a la tirada.',
         'Una despesa es rebutja quan el personatge no té prou punts. S’avisa el DJ de qui ha gastat què, amb un botó Desfés.',
-        'Es guarda a "Casella de recurs de la fitxa" fa servir la casella de recurs de la fitxa que té el nom de la reserva, com ara una casella Other Resource anomenada Inspiració a la fitxa de D&D de 2014. Quan la fitxa no té cap casella amb aquest nom, o amb "Atribut", els punts es guarden en un atribut senzill, com ara inspiration_pool. La fitxa de D&D 2024 sempre fa servir l’atribut.',
-        "La targeta del grup i la targeta pròpia d'un jugador diuen on es guarden els punts de cada personatge: el nom de la casella de la fitxa, o l'atribut. Un atribut no es mostra a la fitxa del personatge.",
-        'Canviar el nombre a la fitxa a mà no és cap problema: el marcador el segueix.',
+        'Es guarda a "Casella de recurs del full" fa servir la casella de recurs del full que té el nom de la reserva, com ara una casella Other Resource anomenada Inspiració al full de D&D de 2014. Quan el full no té cap casella amb aquest nom, o amb "Atribut", els punts es guarden en un atribut senzill, com ara inspiration_pool. El full de D&D 2024 sempre fa servir l’atribut.',
+        'La targeta del grup i la targeta pròpia d\'un jugador diuen on es guarden els punts de cada personatge: el nom de la casella del full, o l\'atribut. Un atribut no es mostra al full de personatge.',
+        'Canviar el nombre al full a mà no és cap problema: el marcador el segueix.',
         'Fes clic a Reserves per canviar el nom de la reserva per defecte, posar-ne el cost i el màxim, o afegir més reserves. Les altres reserves es fan servir des del seu botó Grup, o afegint --pool i el nom de la reserva a una ordre.',
         "La Inspiració bàrdica es pot portar com una reserva a part: fes clic a Afegeix reserva, anomena-la Inspiració bàrdica, posa-hi el Màxim a 1 i tria'n el Marcador. Quan el bard concedeix un dau, el DJ dona 1 des de la targeta del grup d'aquesta reserva, i qui té el dau fa clic a Gasta quan el fa servir. El Mod només indica qui té un dau; qui el tira és el jugador.",
       ],
     },
     markers: {
-      heading: 'Marcadors de token',
+      heading: 'Marcadors de fitxa',
       points: [
         'Tria el marcador amb l’opció Marcador. S’hi mostren els punts de colors de Roll20, els marcadors per defecte i els teus jocs de marcadors personalitzats.',
-        'Afegir el marcador a un token a mà, o amb TokenMod, dona inspiració al personatge. Treure’l la gasta.',
-        'Canviar el marcador el mou a tots els tokens immediatament.',
-        'Els marcadors d’estat propis de la fitxa de D&D 2024 no s’ofereixen, perquè la fitxa ja els posa ella mateixa.',
-        "L'opció Marcador és per a la casella d'inspiració de la fitxa. Cada reserva de punts té el seu propi Marcador, a la targeta Reserves, i comença amb Cap. Tria Cap en qualsevol dels dos per no posar cap marcador als tokens: la targeta del grup continua mostrant qui té inspiració, o quants punts.",
+        'Afegir el marcador a una fitxa a mà, o amb TokenMod, dona inspiració al personatge. Treure’l la gasta.',
+        'Canviar el marcador el mou a totes les fitxes immediatament.',
+        'Els marcadors d’estat propis del full de D&D 2024 no s’ofereixen, perquè el full ja els posa ell mateix.',
+        'L\'opció Marcador és per a la casella d\'inspiració del full. Cada reserva de punts té el seu propi Marcador, a la targeta Reserves, i comença amb Cap. Tria Cap en qualsevol dels dos per no posar cap marcador a les fitxes: la targeta del grup continua mostrant qui té inspiració, o quants punts.',
       ],
     },
     commands: {
       heading: 'Ordres',
       intro:
-        'Totes les ordres comencen amb !inspiration. Les ordres actuen sobre els tokens seleccionats tret que s’indiqui --ids.',
+        'Totes les ordres comencen amb !inspiration. Les ordres actuen sobre les fitxes seleccionades tret que s’indiqui --ids.',
       mods: 'Altres Mods també poden enviar aquestes ordres, per exemple des de ScriptCards. Altres Mods també poden cridar InspirationTracker.give, spend, remove i isInspired.',
       colCommand: 'Ordre',
       colDesc: 'Què fa',
@@ -373,14 +373,14 @@ const TRANSLATION = {
       points: [
         'Es conserven el marcador, l’efecte especial i el tipus d’efecte de la versió 0.1.',
         'Si a la 0.1 havies triat una ordre pròpia, encara funciona al costat de !inspiration.',
-        '!inspiration amb tokens seleccionats encara dona o treu inspiració.',
+        '!inspiration amb fitxes seleccionades encara dona o treu inspiració.',
       ],
     },
     troubleshooting: {
       heading: 'Resolució de problemes',
       points: [
-        'El marcador no apareix en un token? Fes clic a Sincronitza per tornar a llegir totes les fitxes.',
-        'Un token que no representa cap personatge no pot tenir inspiració. Primer vincula’l a un personatge.',
+        'El marcador no apareix en una fitxa? Fes clic a Sincronitza per tornar a llegir tots els fulls.',
+        'Una fitxa que no representa cap personatge no pot tenir inspiració. Primer vincula-la a un personatge.',
         'No passa res quan un jugador fa clic a Gasta? Comprova que el personatge estigui assignat a aquell jugador.',
         'Els errors s’escriuen a la consola de l’API, a la pàgina Mod Scripts.',
       ],
@@ -402,11 +402,11 @@ const TRANSLATION = {
     footer: 'Els botons per a cada acció són al document "{deck}".',
   },
   deck: {
-    subtitle: 'Command Deck',
-    selectedDesc: 'Selecciona un o més tokens i després fes clic.',
+    subtitle: 'Tauler d\'ordres',
+    selectedDesc: 'Selecciona una o més fitxes i després fes clic.',
     partyDesc: 'Mira qui té inspiració, i tria qui és al grup.',
     poolsTitle: 'Reserva de punts',
-    poolsDesc: 'Amb Seguiment a Reserva de punts: selecciona tokens, fes clic i escriu el nombre.',
+    poolsDesc: 'Amb Seguiment a Reserva de punts: selecciona fitxes, fes clic i escriu el nombre.',
     toolsDesc: 'Menú, opcions, la macro de jugador i ajuda.',
     footer: 'Les instruccions completes són al document "{help}".',
   },

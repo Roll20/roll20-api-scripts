@@ -45,7 +45,7 @@ const TRANSLATION = {
       '플레이어에게 사용 버튼을 주려면 {command}을(를) 실행하세요. 모두에게 토큰 액션이 추가됩니다.',
     macro:
       '"{name}" 매크로가 준비되었습니다. 플레이어가 자신이 조종하는 토큰을 선택하면 토큰 액션으로 보입니다.',
-    journal: '도움말과 명령 데크 핸드아웃을 다시 만들었습니다.',
+    journal: '도움말과 명령 덱 핸드아웃을 다시 만들었습니다.',
   },
   pool: {
     gained: '{name}: {term} {amount} 획득 ({before} → {after}).',
@@ -257,7 +257,7 @@ const TRANSLATION = {
     set: '설정을 보여 주거나 하나를 변경합니다.',
     reset: '언어를 제외한 모든 설정을 기본값으로 되돌립니다.',
     status: '버전, 찾은 시트, 주요 설정을 보여 줍니다.',
-    journal: '도움말과 명령 데크 핸드아웃을 다시 만듭니다.',
+    journal: '도움말과 명령 덱 핸드아웃을 다시 만듭니다.',
     help: '이 목록을 보여 줍니다.',
   },
   helpPlayer: {
@@ -277,7 +277,7 @@ const TRANSLATION = {
     quickStart: {
       heading: '빠른 시작',
       steps: [
-        '명령 데크 핸드아웃을 열거나 !inspiration을 입력해 메뉴를 엽니다.',
+        '명령 덱 핸드아웃을 열거나 !inspiration을 입력해 메뉴를 엽니다.',
         '토큰을 선택하고 주기를 클릭합니다. 캐릭터가 영감을 얻고 그 토큰에 마커가 표시됩니다.',
         '플레이어 매크로를 한 번 클릭하면 플레이어가 영감을 사용할 수 있는 Inspiration 토큰 액션이 생깁니다.',
         '파티를 클릭하면 누가 영감을 가졌는지 볼 수 있습니다.',
@@ -396,7 +396,7 @@ const TRANSLATION = {
     footer: '모든 작업의 버튼은 "{deck}" 핸드아웃에 있습니다.',
   },
   deck: {
-    subtitle: '명령 데크',
+    subtitle: '명령 덱',
     selectedDesc: '토큰을 하나 이상 선택한 뒤 클릭하세요.',
     partyDesc: '누가 영감을 가졌는지 보고, 파티에 누구를 넣을지 고릅니다.',
     poolsTitle: '포인트 풀',

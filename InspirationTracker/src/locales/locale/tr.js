@@ -23,7 +23,7 @@ const TRANSLATION = {
     gained: '{name}, {term} kazandı!',
     spent: '{name}, {term} kullanıyor.',
     spentBy: '{player}, {name} için {term} harcadı.',
-    spentSheet: '{name} artık {term} sahibi değil (sayfada veya jetonda değiştirildi).',
+    spentSheet: '{name} artık {term} sahibi değil (sayfada veya tokende değiştirildi).',
     restored: '{name}, {term} geri kazandı.',
     removed: '{name} için {term} geri alındı.',
     already: '{name} zaten {term} sahibi.',
@@ -42,10 +42,10 @@ const TRANSLATION = {
       '0.1 sürümündeki ayarlar korundu: işaretçi, özel efekt ve türü. Yeni ayarlar varsayılan değerleriyle başlar.',
     legacyCommand: 'Eski komutun {command}, {main} ile birlikte hâlâ çalışıyor.',
     macroHint:
-      'Oyunculara bir Harca düğmesi vermek için {command} çalıştır. Herkes için bir jeton eylemi ekler.',
+      'Oyunculara bir Harca düğmesi vermek için {command} çalıştır. Herkes için bir token eylemi ekler.',
     macro:
-      '"{name}" makrosu hazır: oyuncular kontrol ettikleri bir jetonu seçtiklerinde onu jeton eylemi olarak görür.',
-    journal: 'Yardım ve Command Deck belgeleri yeniden oluşturuldu.',
+      '"{name}" makrosu hazır: oyuncular kontrol ettikleri bir tokeni seçtiklerinde onu token eylemi olarak görür.',
+    journal: 'Yardım ve Komut Paneli belgeleri yeniden oluşturuldu.',
   },
   pool: {
     gained: '{name}, {amount} {term} kazandı ({before} → {after}).',
@@ -99,15 +99,15 @@ const TRANSLATION = {
     gmOnly: 'Bu komutu yalnızca GM kullanabilir.',
     gmOnlyHint: 'Oyuncular spend, party ve help kullanabilir.',
     spendOff: 'GM, oyuncuların harcamasını kapattı.',
-    noCharacter: 'Bu jetonlar bir karakteri temsil etmiyor: {names}.',
-    nothingSelected: 'Önce bir jeton seç.',
+    noCharacter: 'Bu tokenler bir karakteri temsil etmiyor: {names}.',
+    nothingSelected: 'Önce bir token seç.',
     nothingSelectedHint:
-      'Karakterleri temsil eden jetonları seç veya jeton ya da karakter kimlikleriyle --ids ekle.',
+      'Karakterleri temsil eden tokenleri seç veya token ya da karakter kimlikleriyle --ids ekle.',
     writeFailed: 'Sayfa değiştirilemedi: {name}.',
     offerGone: 'Bu seçim zaten yapıldı veya süresi doldu.',
     passInvalid: 'Ona sahip olan dışında bir grup üyesi seç.',
     undoGone: 'Bu harcama zaten geri alındı veya çok eski.',
-    unknownMarker: '"{value}" adında bir jeton işaretçisi yok.',
+    unknownMarker: '"{value}" adında bir token işaretçisi yok.',
     unknownMarkerHint:
       'İşaretçi setlerinden birini seçmek için ayarlardaki İşaretçi düğmesini kullan.',
     badSetting: '{key} ayarı "{value}" olarak ayarlanamıyor.',
@@ -117,7 +117,7 @@ const TRANSLATION = {
   },
   menu: {
     startup: 'Başlangıç',
-    selected: 'Seçili jetonlar',
+    selected: 'Seçili tokenler',
     party: 'Grup',
     tools: 'Araçlar',
     hint: 'Tüm talimatlar "{help}" belgesinde.',
@@ -125,7 +125,7 @@ const TRANSLATION = {
     noneYours: 'Sayfası olan hiçbir karakteri kontrol etmiyorsun.',
     partyEmpty: 'Hiçbir grup üyesini kontrol etmiyorsun.',
     partyEmptyGm:
-      'Grupta henüz kimse yok. Karakterleri oyunculara ata veya jetonları seçip Gruba Ekle düğmesine tıkla.',
+      'Grupta henüz kimse yok. Karakterleri oyunculara ata veya tokenleri seçip Gruba Ekle düğmesine tıkla.',
     partyCount: '{count}/{total} karakterde {term} var.',
   },
   buttons: {
@@ -187,7 +187,7 @@ const TRANSLATION = {
     },
     marker: {
       label: 'İşaretçi',
-      desc: 'Bir karakterde ilham varken gösterilen jeton işaretçisi. Özel işaretçi setleri de listelenir. İşaretçi gösterilmemesi için Yok seçeneğini seç.',
+      desc: 'Bir karakterde ilham varken gösterilen token işaretçisi. Özel işaretçi setleri de listelenir. İşaretçi gösterilmemesi için Yok seçeneğini seç.',
     },
     wording: {
       label: 'Adlandırma',
@@ -199,7 +199,7 @@ const TRANSLATION = {
     },
     fx: {
       label: 'Özel Efekt',
-      desc: 'Jeton ilham kazandığında üzerinde özel bir efekt oynat.',
+      desc: 'Token ilham kazandığında üzerinde özel bir efekt oynat.',
     },
     fxType: {
       label: 'Efekt Türü',
@@ -236,7 +236,7 @@ const TRANSLATION = {
     legacyCommand: 'Eski komut',
   },
   help: {
-    menu: 'Menüyü gösterir. Jetonlar seçiliyken, 0.1 sürümündeki gibi ilham verir veya geri alır.',
+    menu: 'Menüyü gösterir. Tokenler seçiliyken, 0.1 sürümündeki gibi ilham verir veya geri alır.',
     give: 'Seçili karakterlere ilham verir.',
     remove: 'Seçili karakterlerden ilhamı, harcanmış saymadan geri alır.',
     toggle: 'İlhamı olmayan seçili karakterlere ilham verir, olanlardan geri alır.',
@@ -244,7 +244,7 @@ const TRANSLATION = {
     party:
       'Gruptaki kimde ilham olduğunu, vermek, kaldırmak veya harcamak için düğmelerle gösterir.',
     partyEdit: 'Seçili karakterleri gruba ekler veya gruptan çıkarır.',
-    ids: 'Seçili jetonlar yerine verilen jeton veya karakter kimlikleri üzerinde çalışır.',
+    ids: 'Seçili tokenler yerine verilen token veya karakter kimlikleri üzerinde çalışır.',
     points:
       'Puan havuzuyla: o kadar puan verir, geri alır veya harcar. Sayı verilmezse 1. remove all tüm puanları alır.',
     boost:
@@ -253,14 +253,14 @@ const TRANSLATION = {
     pools: 'Puan havuzlarını ve ayarlarını gösterir.',
     poolEdit: 'Bir havuz ekler veya siler. Sayfalardaki puanlar olduğu gibi kalır.',
     poolSet:
-      'Bir havuzu değiştirir: adını, nerede tutulduğunu (resource veya attribute), her +1 için gereken puanı, izin verilen en fazla puanı (sınırsız için 0) veya jeton işaretçisini.',
+      'Bir havuzu değiştirir: adını, nerede tutulduğunu (resource veya attribute), her +1 için gereken puanı, izin verilen en fazla puanı (sınırsız için 0) veya token işaretçisini.',
     undo: 'Harcanan ilhamı geri verir. Kimlik, harcama hakkındaki GM mesajından gelir.',
-    macro: 'Oyuncuların ilham harcamak için tıkladığı "Inspiration" jeton eylemini ekler.',
+    macro: 'Oyuncuların ilham harcamak için tıkladığı "Inspiration" token eylemini ekler.',
     sync: 'Tüm sayfaları yeniden okur ve işaretçileri düzeltir.',
     set: 'Ayarları gösterir veya birini değiştirir.',
     reset: 'Dil dışındaki tüm ayarları varsayılana döndürür.',
     status: 'Sürümü, bulunan sayfaları ve temel ayarları gösterir.',
-    journal: 'Yardım ve Command Deck belgelerini yeniden oluşturur.',
+    journal: 'Yardım ve Komut Paneli belgelerini yeniden oluşturur.',
     help: 'Bu listeyi gösterir.',
   },
   helpPlayer: {
@@ -275,14 +275,14 @@ const TRANSLATION = {
     subtitle: 'Her oyun için İlham, Kahramanlık İlhamı ve puan havuzları',
     overview: {
       heading: 'Genel Bakış',
-      body: 'InspirationTracker, D&D ilhamını karakter sayfası, jeton ve sohbet arasında uyumlu tutar. Menüden, sayfadan veya jeton işaretçisinden ver; o karakterin tüm jetonları işaretçiyi gösterir. Oyuncular tek tıkla harcayabilir ve GM bir Geri Al düğmesiyle bilgilendirilir. Kahramanlık İlhamı adıyla geçtiği D&D 2024 sayfasıyla ve 2014 OGL sayfasıyla çalışır.',
+      body: 'InspirationTracker, D&D ilhamını karakter sayfası, token ve sohbet arasında uyumlu tutar. Menüden, sayfadan veya token işaretçisinden ver; o karakterin tüm tokenleri işaretçiyi gösterir. Oyuncular tek tıkla harcayabilir ve GM bir Geri Al düğmesiyle bilgilendirilir. Kahramanlık İlhamı adıyla geçtiği D&D 2024 sayfasıyla ve 2014 OGL sayfasıyla çalışır.',
     },
     quickStart: {
       heading: 'Hızlı Başlangıç',
       steps: [
-        'Command Deck belgesini aç veya menü için !inspiration yaz.',
-        'Bir jeton seç ve Ver düğmesine tıkla. Karakter ilham kazanır ve jetonları işaretçiyi gösterir.',
-        'Oyuncu Makrosu düğmesine bir kez tıkla; böylece oyuncular ilham harcamak için "Inspiration" jeton eylemini alır.',
+        'Komut Paneli belgesini aç veya menü için !inspiration yaz.',
+        'Bir token seç ve Ver düğmesine tıkla. Karakter ilham kazanır ve tokenleri işaretçiyi gösterir.',
+        'Oyuncu Makrosu düğmesine bir kez tıkla; böylece oyuncular ilham harcamak için "Inspiration" token eylemini alır.',
         'Kimde ilham olduğunu görmek için Grup düğmesine tıkla.',
       ],
     },
@@ -297,13 +297,13 @@ const TRANSLATION = {
       points: [
         'Bir sayfadaki kutunun işaretlenmesi veya temizlenmesi hemen fark edilir: işaretçi de değişir ve kutuyu temizlemek harcama sayılır.',
         'Adlandırma "Sayfadan" olarak ayarlıysa her D&D 2024 karakteri kendi sayfa ayarlarında seçilen kuralları kullanır: 2024 kuralları Kahramanlık İlhamı, 2014 kuralları İlham der.',
-        'İki sayfadan hiçbirine sahip olmayan karakterlere dokunulmaz, bu yüzden NPC jetonları değişmez.',
+        'İki sayfadan hiçbirine sahip olmayan karakterlere dokunulmaz, bu yüzden NPC tokenleri değişmez.',
       ],
     },
     players: {
       heading: 'Oyuncular',
       points: [
-        'Oyuncular kontrol ettikleri karakterler için ilham harcayabilir: sohbette Harca düğmesine veya "Inspiration" jeton eylemine tıklayarak.',
+        'Oyuncular kontrol ettikleri karakterler için ilham harcayabilir: sohbette Harca düğmesine veya "Inspiration" token eylemine tıklayarak.',
         'GM, kimin harcadığını bildiren ve bir Geri Al düğmesi içeren bir mesaj alır.',
         'Bir oyuncu !inspiration yazınca karakterlerini ve ilhamları olup olmadığını görür.',
         "Harcamayı yalnızca GM'ye bırakmak için Oyuncular Harcayabilir ayarını kapat.",
@@ -321,7 +321,7 @@ const TRANSLATION = {
     party: {
       heading: 'Grup',
       points: [
-        'Grup, bir oyuncunun kontrol ettiği tüm karakterlerdir. Değiştirmek için jetonları seç ve Gruba Ekle veya Gruptan Çıkar düğmesine tıkla.',
+        'Grup, bir oyuncunun kontrol ettiği tüm karakterlerdir. Değiştirmek için tokenleri seç ve Gruba Ekle veya Gruptan Çıkar düğmesine tıkla.',
         "GM'nin genel görünümünde her üye için Ver, Kaldır ve Harca düğmeleri vardır.",
         'Oyuncuların da genel görünümü görmesi için Oyuncular Grubu Görür ayarını aç. Harca düğmelerini yalnızca kendi karakterleri için görürler.',
       ],
@@ -341,19 +341,19 @@ const TRANSLATION = {
       ],
     },
     markers: {
-      heading: 'Jeton İşaretçileri',
+      heading: 'Token İşaretçileri',
       points: [
         "İşaretçiyi İşaretçi ayarıyla seç. Roll20'nin renkli noktaları, varsayılan işaretçiler ve özel işaretçi setlerin listelenir.",
-        'İşaretçiyi bir jetona elle veya TokenMod ile eklemek karaktere ilham verir. İşaretçiyi kaldırmak harcama sayılır.',
-        'Başka bir işaretçi seçersen tüm jetonlarda hemen değişir.',
+        'İşaretçiyi bir tokene elle veya TokenMod ile eklemek karaktere ilham verir. İşaretçiyi kaldırmak harcama sayılır.',
+        'Başka bir işaretçi seçersen tüm tokenlerde hemen değişir.',
         'D&D 2024 sayfasının kendi durum işaretçileri sunulmaz, çünkü sayfa onları kendisi ayarlar.',
-        'İşaretçi ayarı sayfadaki ilham kutusu içindir. Her puan havuzunun Havuzlar kartında kendi İşaretçisi vardır ve başlangıçta Yok olarak gelir. Jetonlara işaretçi konmaması için ikisinden birinde Yok seçeneğini seç: Grup kartı kimde ilham olduğunu veya kaç puan olduğunu göstermeye devam eder.',
+        'İşaretçi ayarı sayfadaki ilham kutusu içindir. Her puan havuzunun Havuzlar kartında kendi İşaretçisi vardır ve başlangıçta Yok olarak gelir. Tokenlere işaretçi konmaması için ikisinden birinde Yok seçeneğini seç: Grup kartı kimde ilham olduğunu veya kaç puan olduğunu göstermeye devam eder.',
       ],
     },
     commands: {
       heading: 'Komutlar',
       intro:
-        'Her komut !inspiration ile başlar. --ids verilmedikçe komutlar seçili jetonlar üzerinde çalışır.',
+        'Her komut !inspiration ile başlar. --ids verilmedikçe komutlar seçili tokenler üzerinde çalışır.',
       mods: "Diğer Mod'lar da bu komutları gönderebilir, örneğin ScriptCards üzerinden. Diğer Mod'lar ayrıca InspirationTracker.give, spend, remove ve isInspired çağırabilir.",
       colCommand: 'Komut',
       colDesc: 'Ne yapar',
@@ -370,14 +370,14 @@ const TRANSLATION = {
       points: [
         '0.1 sürümündeki işaretçi, özel efekt ve efekt türü korunur.',
         '0.1 sürümünde kendi komutunu seçtiysen, !inspiration ile birlikte hâlâ çalışır.',
-        'Jetonlar seçiliyken !inspiration hâlâ ilham verir veya geri alır.',
+        'Tokenler seçiliyken !inspiration hâlâ ilham verir veya geri alır.',
       ],
     },
     troubleshooting: {
       heading: 'Sorun Giderme',
       points: [
-        'İşaretçi bir jetonda görünmüyor mu? Tüm sayfaları yeniden okumak için Eşitle düğmesine tıkla.',
-        'Bir karakteri temsil etmeyen jetonda ilham olamaz. Önce onu bir karaktere bağla.',
+        'İşaretçi bir tokende görünmüyor mu? Tüm sayfaları yeniden okumak için Eşitle düğmesine tıkla.',
+        'Bir karakteri temsil etmeyen tokende ilham olamaz. Önce onu bir karaktere bağla.',
         'Bir oyuncu Harca düğmesine tıklayınca hiçbir şey olmuyor mu? Karakterin o oyuncuya atandığını kontrol et.',
         'Hatalar Mod Scripts sayfasındaki API konsoluna yazılır.',
       ],
@@ -399,11 +399,11 @@ const TRANSLATION = {
     footer: 'Her işlem için düğmeler "{deck}" belgesinde.',
   },
   deck: {
-    subtitle: 'Command Deck',
-    selectedDesc: 'Bir veya daha fazla jeton seç, sonra tıkla.',
+    subtitle: 'Komut Paneli',
+    selectedDesc: 'Bir veya daha fazla token seç, sonra tıkla.',
     partyDesc: 'Kimde ilham olduğunu gör ve grupta kimlerin olacağını seç.',
     poolsTitle: 'Puan havuzu',
-    poolsDesc: 'Takip, Puan havuzu olarak ayarlıyken: jetonları seç, tıkla ve sayıyı yaz.',
+    poolsDesc: 'Takip, Puan havuzu olarak ayarlıyken: tokenleri seç, tıkla ve sayıyı yaz.',
     toolsDesc: 'Menü, ayarlar, oyuncu makrosu ve yardım.',
     footer: 'Tüm talimatlar "{help}" belgesinde.',
   },

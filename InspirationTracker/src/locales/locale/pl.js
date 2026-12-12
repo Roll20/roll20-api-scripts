@@ -45,7 +45,7 @@ const TRANSLATION = {
       'Aby dać graczom przycisk Użyj, uruchom {command}. Doda to akcję żetonu dla wszystkich.',
     macro:
       'Makro „{name}” jest gotowe: gracze widzą je jako akcję żetonu po zaznaczeniu żetonu, którym sterują.',
-    journal: 'Odtworzono notatki Pomoc i Command Deck.',
+    journal: 'Odtworzono materiały Pomoc i Panel poleceń.',
   },
   pool: {
     gained: '{name} zyskuje: {term} × {amount} ({before} → {after}).',
@@ -95,9 +95,9 @@ const TRANSLATION = {
       'Wybierz ze swoich zestawów znaczników taki, którego nie używa ustawienie Znacznik ani inna pula.',
     poolSetHint: 'Wpisz !inspiration pools, aby zobaczyć wszystkie pule i ich ustawienia.',
     denied: 'Nie możesz tego zrobić dla postaci {name}.',
-    gmOnly: 'Tylko GM może użyć tego polecenia.',
+    gmOnly: 'Tylko MG może użyć tego polecenia.',
     gmOnlyHint: 'Gracze mogą używać spend, party i help.',
-    spendOff: 'GM wyłączył graczom używanie inspiracji.',
+    spendOff: 'MG wyłączył graczom używanie inspiracji.',
     noCharacter: 'Te żetony nie reprezentują postaci: {names}.',
     nothingSelected: 'Najpierw zaznacz żeton.',
     nothingSelectedHint:
@@ -119,7 +119,7 @@ const TRANSLATION = {
     selected: 'Zaznaczone żetony',
     party: 'Drużyna',
     tools: 'Narzędzia',
-    hint: 'Pełne instrukcje są w notatce „{help}”.',
+    hint: 'Pełne instrukcje są w materiale „{help}”.',
     noSheet: 'brak karty',
     noneYours: 'Nie sterujesz żadną postacią z kartą.',
     partyEmpty: 'Nie sterujesz żadnym członkiem drużyny.',
@@ -171,14 +171,14 @@ const TRANSLATION = {
     },
     announce: {
       public: 'Wszyscy',
-      gm: 'GM i właściciele',
+      gm: 'MG i właściciele',
       off: 'Nikt',
     },
   },
   settings: {
     language: {
       label: 'Język',
-      desc: 'Język menu, komunikatów i notatek.',
+      desc: 'Język menu, komunikatów i materiałów.',
     },
     tracking: {
       label: 'Śledzenie',
@@ -206,7 +206,7 @@ const TRANSLATION = {
     },
     playerSpend: {
       label: 'Gracze mogą używać',
-      desc: 'Pozwala graczom używać inspiracji postaci, którymi sterują. GM dostaje powiadomienie z przyciskiem Cofnij.',
+      desc: 'Pozwala graczom używać inspiracji postaci, którymi sterują. MG dostaje powiadomienie z przyciskiem Cofnij.',
     },
     playerOverview: {
       label: 'Gracze widzą drużynę',
@@ -218,7 +218,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Pokazuj komunikat gotowości przy wczytaniu',
-      desc: 'Przy każdym uruchomieniu piaskownicy API szepcze GM krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
+      desc: 'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
     },
   },
   status: {
@@ -240,7 +240,7 @@ const TRANSLATION = {
     remove: 'Odbiera inspirację zaznaczonym postaciom, nie licząc tego jako użycia.',
     toggle:
       'Daje inspirację zaznaczonym postaciom, które jej nie mają, i odbiera ją tym, które ją mają.',
-    spend: 'Używa inspiracji zaznaczonych postaci i powiadamia GM.',
+    spend: 'Używa inspiracji zaznaczonych postaci i powiadamia MG.',
     party:
       'Pokazuje, kto w drużynie ma inspirację, z przyciskami do dawania, odbierania i używania.',
     partyEdit: 'Dodaje zaznaczone postacie do drużyny lub je z niej usuwa.',
@@ -254,20 +254,20 @@ const TRANSLATION = {
     poolEdit: 'Dodaje pulę lub ją usuwa. Punkty na kartach pozostają bez zmian.',
     poolSet:
       'Zmienia pulę: jej nazwę, miejsce zapisu (resource lub attribute), liczbę punktów za każde +1, maksymalną liczbę punktów (0 – bez limitu) albo jej znacznik żetonu.',
-    undo: 'Przywraca użytą inspirację. Identyfikator jest w wiadomości do GM o jej użyciu.',
+    undo: 'Przywraca użytą inspirację. Identyfikator jest w wiadomości do MG o jej użyciu.',
     macro: 'Dodaje akcję żetonu „Inspiration”, którą gracze klikają, aby użyć inspiracji.',
     sync: 'Odczytuje ponownie wszystkie karty i poprawia znaczniki.',
     set: 'Pokazuje ustawienia lub zmienia jedno z nich.',
     reset: 'Przywraca wszystkie ustawienia do domyślnych, z wyjątkiem języka.',
     status: 'Pokazuje wersję, znalezione karty i główne ustawienia.',
-    journal: 'Odtwarza notatki Pomoc i Command Deck.',
+    journal: 'Odtwarza materiały Pomoc i Panel poleceń.',
     help: 'Pokazuje tę listę.',
   },
   helpPlayer: {
     menu: 'Pokazuje twoje postacie i to, czy mają inspirację.',
     spend: 'Używa inspiracji zaznaczonej postaci.',
     boost: 'Używa punktów z puli, aby dodać podaną premię do rzutu.',
-    party: 'Pokazuje drużynę, jeśli GM na to pozwala.',
+    party: 'Pokazuje drużynę, jeśli MG na to pozwala.',
     help: 'Pokazuje tę listę.',
   },
   handout: {
@@ -275,12 +275,12 @@ const TRANSLATION = {
     subtitle: 'Inspiracja, Bohaterska Inspiracja i pule punktów do każdej gry',
     overview: {
       heading: 'Przegląd',
-      body: 'InspirationTracker utrzymuje zgodność inspiracji D&D na karcie postaci, żetonie i czacie. Daj ją z menu, karty lub znacznika żetonu, a każdy żeton tej postaci pokaże znacznik. Gracze mogą jej użyć jednym kliknięciem, a GM dostaje powiadomienie z przyciskiem Cofnij. Działa z kartą D&D 2024, gdzie nazywa się Bohaterską Inspiracją, oraz z kartą 2014 OGL.',
+      body: 'InspirationTracker utrzymuje zgodność inspiracji D&D na karcie postaci, żetonie i czacie. Daj ją z menu, karty lub znacznika żetonu, a każdy żeton tej postaci pokaże znacznik. Gracze mogą jej użyć jednym kliknięciem, a MG dostaje powiadomienie z przyciskiem Cofnij. Działa z kartą D&D 2024, gdzie nazywa się Bohaterską Inspiracją, oraz z kartą 2014 OGL.',
     },
     quickStart: {
       heading: 'Szybki start',
       steps: [
-        'Otwórz notatkę Command Deck albo wpisz !inspiration, aby otworzyć menu.',
+        'Otwórz materiał Panel poleceń albo wpisz !inspiration, aby otworzyć menu.',
         'Zaznacz żeton i kliknij Daj. Postać zyskuje inspirację, a jej żetony pokazują znacznik.',
         'Kliknij raz Makro gracza, aby gracze dostali akcję żetonu Inspiration do jej używania.',
         'Kliknij Drużyna, aby zobaczyć, kto ma inspirację.',
@@ -305,9 +305,9 @@ const TRANSLATION = {
       heading: 'Gracze',
       points: [
         'Gracze mogą używać inspiracji postaci, którymi sterują: kliknij Użyj na czacie lub akcję żetonu Inspiration.',
-        'GM dostaje wiadomość, kto jej użył, z przyciskiem Cofnij.',
+        'MG dostaje wiadomość, kto jej użył, z przyciskiem Cofnij.',
         'Gdy gracz wpisze !inspiration, zobaczy swoje postacie i to, czy mają inspirację.',
-        'Wyłącz Gracze mogą używać, aby tylko GM mógł używać inspiracji.',
+        'Wyłącz Gracze mogą używać, aby tylko MG mógł używać inspiracji.',
       ],
     },
     passOn: {
@@ -315,7 +315,7 @@ const TRANSLATION = {
       points: [
         'Postać nie może mieć Bohaterskiej Inspiracji podwójnie. Gdy postać, która ją ma, miałaby ją zyskać ponownie, jej gracze są pytani, czy przekazać ją innemu członkowi drużyny, który jej nie ma.',
         'Gracze mogą wybrać dowolnego członka drużyny bez Bohaterskiej Inspiracji albo Zrezygnuj. Wybór wygasa po godzinie.',
-        'Według zasad 2014 GM dostaje tylko informację, że postać już ma Inspirację.',
+        'Według zasad 2014 MG dostaje tylko informację, że postać już ma Inspirację.',
         'Wyłącz Przekazywanie, aby zawsze dostawać tylko tę wiadomość.',
       ],
     },
@@ -323,7 +323,7 @@ const TRANSLATION = {
       heading: 'Drużyna',
       points: [
         'Drużyna to wszystkie postacie, którymi sterują gracze. Zaznacz żetony i kliknij Dodaj do drużyny lub Usuń z drużyny, aby ją zmienić.',
-        'Przegląd GM ma przyciski Daj, Odbierz i Użyj dla każdego członka.',
+        'Przegląd MG ma przyciski Daj, Odbierz i Użyj dla każdego członka.',
         'Włącz Gracze widzą drużynę, aby gracze też widzieli przegląd. Przyciski Użyj dostają tylko przy własnych postaciach.',
       ],
     },
@@ -333,12 +333,12 @@ const TRANSLATION = {
         'Pula punktów to liczba, która rośnie i jest używana po kilka punktów naraz: pula punktów inspiracji, punktów bohatera, szczęścia, bennies i tym podobnych. Działa z każdą kartą postaci.',
         'Ustaw Śledzenie na Pula punktów, a Daj, Odbierz i Użyj będą działać na domyślnej puli i pytać o liczbę punktów.',
         'Wzmocnij używa punktów, aby podnieść wynik rzutu: wpisz żądaną premię, a o koszcie decyduje ustawienie puli Punkty za +1. Przy 2 punktach za +1 premia 4 kosztuje 8 punktów. Mod ogłasza użycie punktów; premię dodaj do rzutu samodzielnie.',
-        'Użycie punktów jest odrzucane, gdy postać ma ich za mało. GM dostaje informację, kto czego użył, z przyciskiem Cofnij.',
+        'Użycie punktów jest odrzucane, gdy postać ma ich za mało. MG dostaje informację, kto czego użył, z przyciskiem Cofnij.',
         'Miejsce zapisu „Pole zasobu na karcie” używa pola zasobu na karcie, które ma nazwę puli, na przykład pola Other Resource nazwanego Inspiration na karcie D&D 2014. Gdy karta nie ma pola o tej nazwie albo wybrano „Atrybut”, punkty są zapisywane w zwykłym atrybucie, takim jak inspiration_pool. Karta D&D 2024 zawsze używa atrybutu.',
         'Przegląd drużyny i własny przegląd gracza podają, gdzie zapisane są punkty każdej postaci: nazwa pola na karcie albo atrybut. Atrybut nie jest pokazywany na karcie postaci.',
         'Liczbę na karcie można śmiało zmieniać ręcznie: znacznik się dostosuje.',
         'Kliknij Pule, aby zmienić nazwę domyślnej puli, ustawić jej koszt i maksimum albo dodać kolejne pule. Innych pul używa się przyciskiem Drużyna danej puli albo przez dodanie do polecenia --pool i nazwy puli.',
-        'Bardic Inspiration działa jako osobna pula: kliknij Dodaj pulę i nazwij ją Bardic Inspiration, ustaw jej Maksimum na 1 i wybierz jej Znacznik. GM daje 1 z przeglądu Drużyna tej puli, gdy bard rozdaje kość, a jej posiadacz klika Użyj, gdy jej używa. Mod oznacza, kto ma kość; gracz rzuca nią sam.',
+        'Bardic Inspiration działa jako osobna pula: kliknij Dodaj pulę i nazwij ją Bardic Inspiration, ustaw jej Maksimum na 1 i wybierz jej Znacznik. MG daje 1 z przeglądu Drużyna tej puli, gdy bard rozdaje kość, a jej posiadacz klika Użyj, gdy jej używa. Mod oznacza, kto ma kość; gracz rzuca nią sam.',
       ],
     },
     markers: {
@@ -397,17 +397,17 @@ const TRANSLATION = {
       maintainer: 'Wersję 1 utrzymuje:',
       support: 'Zgłaszaj błędy i pomysły na forum Roll20 poświęconym Modom lub na GitHubie.',
     },
-    footer: 'Przyciski do wszystkich działań są w notatce „{deck}”.',
+    footer: 'Przyciski do wszystkich działań są w materiale „{deck}”.',
   },
   deck: {
-    subtitle: 'Command Deck',
+    subtitle: 'Panel poleceń',
     selectedDesc: 'Zaznacz jeden lub więcej żetonów, a potem kliknij.',
     partyDesc: 'Zobacz, kto ma inspirację, i wybierz, kto jest w drużynie.',
     poolsTitle: 'Pula punktów',
     poolsDesc:
       'Gdy Śledzenie jest ustawione na Pula punktów: zaznacz żetony, kliknij i wpisz liczbę.',
     toolsDesc: 'Menu, ustawienia, makro gracza i pomoc.',
-    footer: 'Pełne instrukcje są w notatce „{help}”.',
+    footer: 'Pełne instrukcje są w materiale „{help}”.',
   },
 };
 

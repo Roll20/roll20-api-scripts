@@ -34,6 +34,7 @@ InspirationTracker gets the house look shared by MidNiteShadow7's Mods: an optio
 - `!inspiration set language` no longer accepts words such as `constructor`, which are not languages.
 - A points pool can now be named in Greek, Cyrillic, Hebrew, Japanese, Korean, Chinese or any other script. Such names were refused, as only Latin letters and digits counted. Existing pools keep their IDs.
 - Every translation has been read through and corrected, with shorter labels for buttons that broke in the middle of a word.
+- Each language now uses the same word for token, Command Deck, handout and GM as the other Mods. In Catalan a token is now a fitxa and a character sheet a full.
 
 ## [1.0.0] - 2026-11-19
 

@@ -23,7 +23,7 @@ const TRANSLATION = {
     gained: '{name} sai: {term}!',
     spent: '{name} käyttää: {term}.',
     spentBy: '{player} käytti hahmolle {name}: {term}.',
-    spentSheet: 'Hahmolla {name} ei enää ole: {term} (muutettu lomakkeella tai pelimerkissä).',
+    spentSheet: 'Hahmolla {name} ei enää ole: {term} (muutettu lomakkeella tai tokenissa).',
     restored: '{name} sai takaisin: {term}.',
     removed: '{name} menetti: {term}.',
     already: 'Hahmolla {name} on jo: {term}.',
@@ -42,10 +42,10 @@ const TRANSLATION = {
       'Version 0.1 asetukset säilytettiin: tunnus, erikoistehoste ja sen tyyppi. Uudet asetukset alkavat oletusarvoista.',
     legacyCommand: 'Vanha komentosi {command} toimii yhä, kuten myös {main}.',
     macroHint:
-      'Anna pelaajille Käytä-painike suorittamalla {command}. Se lisää pelimerkkitoiminnon kaikille.',
+      'Anna pelaajille Käytä-painike suorittamalla {command}. Se lisää token-toiminnon kaikille.',
     macro:
-      'Makro "{name}" on valmis: pelaajat näkevät sen pelimerkkitoimintona, kun he valitsevat hallitsemansa pelimerkin.',
-    journal: 'Ohje- ja Command Deck -monisteet luotiin uudelleen.',
+      'Makro "{name}" on valmis: pelaajat näkevät sen token-toimintona, kun he valitsevat hallitsemansa tokenin.',
+    journal: 'Ohje- ja Komentopaneeli-monisteet luotiin uudelleen.',
   },
   pool: {
     gained: '{name} sai: {amount} {term} ({before} → {after}).',
@@ -96,18 +96,18 @@ const TRANSLATION = {
       'Valitse tunnussarjoistasi tunnus, jota Tunnus-asetus tai muut varannot eivät käytä.',
     poolSetHint: 'Kirjoita !inspiration pools nähdäksesi kaikki varannot ja niiden asetukset.',
     denied: 'Et voi tehdä sitä hahmolle {name}.',
-    gmOnly: 'Vain GM voi käyttää tätä komentoa.',
+    gmOnly: 'Vain pelinjohtaja voi käyttää tätä komentoa.',
     gmOnlyHint: 'Pelaajat voivat käyttää komentoja spend, party ja help.',
-    spendOff: 'GM on estänyt pelaajia käyttämästä inspiraatiota.',
-    noCharacter: 'Nämä pelimerkit eivät edusta hahmoa: {names}.',
-    nothingSelected: 'Valitse ensin pelimerkki.',
+    spendOff: 'Pelinjohtaja on estänyt pelaajia käyttämästä inspiraatiota.',
+    noCharacter: 'Nämä tokenit eivät edusta hahmoa: {names}.',
+    nothingSelected: 'Valitse ensin token.',
     nothingSelectedHint:
-      'Valitse hahmoja edustavia pelimerkkejä, tai lisää --ids pelimerkkien tai hahmojen ID:illä.',
+      'Valitse hahmoja edustavia tokeneita, tai lisää --ids tokenien tai hahmojen ID:illä.',
     writeFailed: 'Hahmon {name} lomaketta ei voitu muuttaa.',
     offerGone: 'Valinta on jo tehty, tai se on vanhentunut.',
     passInvalid: 'Valitse joku muu seurueen jäsen kuin se, jolla se on.',
     undoGone: 'Käyttö on jo peruttu, tai se on liian vanha.',
-    unknownMarker: 'Pelimerkin tunnusta nimeltä "{value}" ei ole.',
+    unknownMarker: 'Tokenin tunnusta nimeltä "{value}" ei ole.',
     unknownMarkerHint: 'Valitse tunnus tunnussarjoistasi asetusten Tunnus-painikkeella.',
     badSetting: 'Asetusta {key} ei voi asettaa arvoon "{value}".',
     badSettingHint: 'Kirjoita !inspiration set nähdäksesi kaikki asetukset ja niiden vaihtoehdot.',
@@ -116,7 +116,7 @@ const TRANSLATION = {
   },
   menu: {
     startup: 'Käynnistys',
-    selected: 'Valitut pelimerkit',
+    selected: 'Valitut tokenit',
     party: 'Seurue',
     tools: 'Työkalut',
     hint: 'Täydet ohjeet ovat monisteessa "{help}".',
@@ -124,7 +124,7 @@ const TRANSLATION = {
     noneYours: 'Et hallitse yhtään hahmoa, jolla on lomake.',
     partyEmpty: 'Et hallitse yhtään seurueen jäsentä.',
     partyEmptyGm:
-      'Seurueessa ei ole vielä ketään. Määritä hahmoja pelaajille, tai valitse pelimerkkejä ja napsauta Lisää seurueeseen.',
+      'Seurueessa ei ole vielä ketään. Määritä hahmoja pelaajille, tai valitse tokeneita ja napsauta Lisää seurueeseen.',
     partyCount: '{term}: {count}/{total}.',
   },
   buttons: {
@@ -171,7 +171,7 @@ const TRANSLATION = {
     },
     announce: {
       public: 'Kaikki',
-      gm: 'GM ja omistajat',
+      gm: 'Pelinjohtaja ja omistajat',
       off: 'Ei kukaan',
     },
   },
@@ -186,7 +186,7 @@ const TRANSLATION = {
     },
     marker: {
       label: 'Tunnus',
-      desc: 'Pelimerkin tunnus, joka näkyy, kun hahmolla on inspiraatio. Myös omat tunnussarjat näytetään. Valitse Ei mitään, jos et halua tunnusta näkyviin.',
+      desc: 'Tokenin tunnus, joka näkyy, kun hahmolla on inspiraatio. Myös omat tunnussarjat näytetään. Valitse Ei mitään, jos et halua tunnusta näkyviin.',
     },
     wording: {
       label: 'Nimitys',
@@ -198,7 +198,7 @@ const TRANSLATION = {
     },
     fx: {
       label: 'Erikoistehoste',
-      desc: 'Toista pelimerkissä erikoistehoste, kun se saa inspiraation.',
+      desc: 'Toista tokenissa erikoistehoste, kun se saa inspiraation.',
     },
     fxType: {
       label: 'Tehosteen tyyppi',
@@ -206,7 +206,7 @@ const TRANSLATION = {
     },
     playerSpend: {
       label: 'Pelaajat voivat käyttää',
-      desc: 'Anna pelaajien käyttää inspiraatiota hallitsemilleen hahmoille. GM saa tiedon ja Kumoa-painikkeen.',
+      desc: 'Anna pelaajien käyttää inspiraatiota hallitsemilleen hahmoille. Pelinjohtaja saa tiedon ja Kumoa-painikkeen.',
     },
     playerOverview: {
       label: 'Pelaajat näkevät seurueen',
@@ -218,7 +218,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Näytä valmis-viesti latauksessa',
-      desc: 'Kuiskaa GM:lle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
+      desc: 'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
     },
   },
   status: {
@@ -235,16 +235,16 @@ const TRANSLATION = {
     legacyCommand: 'Vanha komento',
   },
   help: {
-    menu: 'Näyttää valikon. Kun pelimerkkejä on valittu, antaa tai poistaa inspiraation, kuten versio 0.1 teki.',
+    menu: 'Näyttää valikon. Kun tokeneita on valittu, antaa tai poistaa inspiraation, kuten versio 0.1 teki.',
     give: 'Antaa inspiraation valituille hahmoille.',
     remove: 'Poistaa inspiraation valituilta hahmoilta laskematta sitä käytetyksi.',
     toggle:
       'Antaa inspiraation valituille hahmoille, joilla sitä ei ole, ja poistaa sen niiltä, joilla se on.',
-    spend: 'Käyttää valittujen hahmojen inspiraation ja ilmoittaa GM:lle.',
+    spend: 'Käyttää valittujen hahmojen inspiraation ja ilmoittaa pelinjohtajalle.',
     party:
       'Näyttää, kenellä seurueessa on inspiraatio, ja painikkeet sen antamiseen, poistamiseen tai käyttämiseen.',
     partyEdit: 'Lisää valitut hahmot seurueeseen tai poistaa ne siitä.',
-    ids: 'Toimii annetuilla pelimerkkien tai hahmojen ID:illä valittujen pelimerkkien sijaan.',
+    ids: 'Toimii annetuilla tokenien tai hahmojen ID:illä valittujen tokenien sijaan.',
     points:
       'Pistevarannon kanssa: antaa, poistaa tai käyttää sen verran pisteitä. Ilman lukua 1. remove all poistaa kaikki pisteet.',
     boost:
@@ -253,22 +253,22 @@ const TRANSLATION = {
     pools: 'Näyttää pistevarannot ja niiden asetukset.',
     poolEdit: 'Lisää varannon tai poistaa sellaisen. Lomakkeiden pisteet jätetään ennalleen.',
     poolSet:
-      'Muuttaa varantoa: sen nimeä, säilytyspaikkaa (resource tai attribute), yhden +1:n pistehintaa, suurinta sallittua pistemäärää (0 = ei rajaa) tai sen pelimerkin tunnusta.',
-    undo: 'Palauttaa käytetyn inspiraation. ID löytyy GM:n saamasta käyttöviestistä.',
+      'Muuttaa varantoa: sen nimeä, säilytyspaikkaa (resource tai attribute), yhden +1:n pistehintaa, suurinta sallittua pistemäärää (0 = ei rajaa) tai sen tokenin tunnusta.',
+    undo: 'Palauttaa käytetyn inspiraation. ID löytyy pelinjohtajan saamasta käyttöviestistä.',
     macro:
-      'Lisää pelimerkkitoiminnon "Inspiration", jota pelaajat napsauttavat käyttääkseen inspiraation.',
+      'Lisää token-toiminnon "Inspiration", jota pelaajat napsauttavat käyttääkseen inspiraation.',
     sync: 'Lukee kaikki lomakkeet uudelleen ja korjaa tunnukset.',
     set: 'Näyttää asetukset tai muuttaa yhtä.',
     reset: 'Palauttaa kaikki asetukset oletuksiin kieltä lukuun ottamatta.',
     status: 'Näyttää version, löydetyt lomakkeet ja tärkeimmät asetukset.',
-    journal: 'Luo Ohje- ja Command Deck -monisteet uudelleen.',
+    journal: 'Luo Ohje- ja Komentopaneeli-monisteet uudelleen.',
     help: 'Näyttää tämän luettelon.',
   },
   helpPlayer: {
     menu: 'Näyttää hahmosi ja sen, onko niillä inspiraatio.',
     spend: 'Käyttää valitun hahmon inspiraation.',
     boost: 'Käyttää pisteitä varannosta ja lisää heittoon annetun bonuksen.',
-    party: 'Näyttää seurueen, jos GM sallii sen.',
+    party: 'Näyttää seurueen, jos pelinjohtaja sallii sen.',
     help: 'Näyttää tämän luettelon.',
   },
   handout: {
@@ -276,14 +276,14 @@ const TRANSLATION = {
     subtitle: 'Inspiraatio, Sankarillinen inspiraatio ja pistevarannot mihin tahansa peliin',
     overview: {
       heading: 'Yleiskatsaus',
-      body: 'InspirationTracker pitää D&D:n inspiraation ajan tasalla hahmolomakkeella, pelimerkissä ja chatissa. Anna se valikosta, lomakkeelta tai pelimerkin tunnuksella, niin jokainen hahmon pelimerkki näyttää tunnuksen. Pelaajat voivat käyttää sen yhdellä napsautuksella, ja GM saa tiedon ja Kumoa-painikkeen. Se toimii D&D 2024 -lomakkeen kanssa, jossa sitä kutsutaan Sankarilliseksi inspiraatioksi, sekä 2014 OGL -lomakkeen kanssa.',
+      body: 'InspirationTracker pitää D&D:n inspiraation ajan tasalla hahmolomakkeella, tokenissa ja chatissa. Anna se valikosta, lomakkeelta tai tokenin tunnuksella, niin jokainen hahmon token näyttää tunnuksen. Pelaajat voivat käyttää sen yhdellä napsautuksella, ja pelinjohtaja saa tiedon ja Kumoa-painikkeen. Se toimii D&D 2024 -lomakkeen kanssa, jossa sitä kutsutaan Sankarilliseksi inspiraatioksi, sekä 2014 OGL -lomakkeen kanssa.',
     },
     quickStart: {
       heading: 'Pikaopas',
       steps: [
-        'Avaa Command Deck -moniste, tai kirjoita !inspiration avataksesi valikon.',
-        'Valitse pelimerkki ja napsauta Anna. Hahmo saa inspiraation, ja sen pelimerkit näyttävät tunnuksen.',
-        'Napsauta kerran Pelaajan makro, jotta pelaajat saavat Inspiration-pelimerkkitoiminnon sen käyttämiseen.',
+        'Avaa Komentopaneeli-moniste, tai kirjoita !inspiration avataksesi valikon.',
+        'Valitse token ja napsauta Anna. Hahmo saa inspiraation, ja sen tokenit näyttävät tunnuksen.',
+        'Napsauta kerran Pelaajan makro, jotta pelaajat saavat Inspiration-token-toiminnon sen käyttämiseen.',
         'Napsauta Seurue nähdäksesi, kenellä on inspiraatio.',
       ],
     },
@@ -299,16 +299,16 @@ const TRANSLATION = {
       points: [
         'Lomakkeen ruudun valitseminen tai tyhjentäminen huomataan heti: tunnus seuraa perässä, ja tyhjentäminen lasketaan käytöksi.',
         'Kun Nimitys on "Lomakkeen mukaan", kukin D&D 2024 -hahmo käyttää lomakkeensa asetuksissa valittuja sääntöjä: 2024-säännöt sanovat Sankarillinen inspiraatio, 2014-säännöt Inspiraatio.',
-        'Hahmoihin, joilla ei ole kumpaakaan lomaketta, ei kosketa, joten NPC-pelimerkit eivät muutu.',
+        'Hahmoihin, joilla ei ole kumpaakaan lomaketta, ei kosketa, joten NPC-tokenit eivät muutu.',
       ],
     },
     players: {
       heading: 'Pelaajat',
       points: [
-        'Pelaajat voivat käyttää inspiraation hallitsemilleen hahmoille: napsauta Käytä chatissa tai Inspiration-pelimerkkitoimintoa.',
-        'GM saa viestin siitä, kuka sen käytti, ja Kumoa-painikkeen.',
+        'Pelaajat voivat käyttää inspiraation hallitsemilleen hahmoille: napsauta Käytä chatissa tai Inspiration-token-toimintoa.',
+        'Pelinjohtaja saa viestin siitä, kuka sen käytti, ja Kumoa-painikkeen.',
         'Kun pelaaja kirjoittaa !inspiration, hän näkee hahmonsa ja sen, onko niillä inspiraatio.',
-        'Kytke Pelaajat voivat käyttää pois, jos haluat käytön pysyvän GM:n käsissä.',
+        'Kytke Pelaajat voivat käyttää pois, jos haluat käytön pysyvän pelinjohtajan käsissä.',
       ],
     },
     passOn: {
@@ -316,15 +316,15 @@ const TRANSLATION = {
       points: [
         'Hahmolla ei voi olla Sankarillista inspiraatiota kahdesti. Kun hahmo, jolla se on, saisi sen uudelleen, sen pelaajia pyydetään antamaan se toiselle seurueen jäsenelle, jolla sitä ei ole.',
         'Pelaajat voivat valita kenet tahansa seurueen jäsenen, jolla ei ole Sankarillista inspiraatiota, tai Luovu. Valinta vanhenee tunnin kuluttua.',
-        'Vuoden 2014 säännöissä GM:lle vain ilmoitetaan, että hahmolla on jo Inspiraatio.',
+        'Vuoden 2014 säännöissä pelinjohtajalle vain ilmoitetaan, että hahmolla on jo Inspiraatio.',
         'Kytke Luovuta eteenpäin pois, jos haluat aina saada vain sen viestin.',
       ],
     },
     party: {
       heading: 'Seurue',
       points: [
-        'Seurueeseen kuuluu jokainen hahmo, jota pelaaja hallitsee. Valitse pelimerkkejä ja napsauta Lisää seurueeseen tai Poista seurueesta muuttaaksesi sitä.',
-        'GM:n yleiskatsauksessa on Anna-, Poista- ja Käytä-painikkeet jokaiselle jäsenelle.',
+        'Seurueeseen kuuluu jokainen hahmo, jota pelaaja hallitsee. Valitse tokeneita ja napsauta Lisää seurueeseen tai Poista seurueesta muuttaaksesi sitä.',
+        'Pelinjohtajan yleiskatsauksessa on Anna-, Poista- ja Käytä-painikkeet jokaiselle jäsenelle.',
         'Kytke Pelaajat näkevät seurueen päälle, jotta myös pelaajat näkevät yleiskatsauksen. He saavat Käytä-painikkeet vain omille hahmoilleen.',
       ],
     },
@@ -334,28 +334,28 @@ const TRANSLATION = {
         'Pistevaranto on luku, joka karttuu ja jota käytetään muutama piste kerrallaan: inspiraatiopisteitä, sankaripisteitä, onnea, bennies-pisteitä ja muuta vastaavaa. Se toimii minkä tahansa hahmolomakkeen kanssa.',
         'Aseta Seuranta arvoon Pistevaranto, niin Anna, Poista ja Käytä kohdistuvat oletusvarantoon ja kysyvät pistemäärän.',
         'Tehosta käyttää pisteitä heiton korottamiseen: kirjoita haluamasi bonus, ja varannon Pisteitä per +1 -asetus ratkaisee hinnan. Kun +1 maksaa 2 pistettä, bonus 4 maksaa 8 pistettä. Mod ilmoittaa käytöstä; lisää bonus heittoon itse.',
-        'Käyttö hylätään, jos hahmolla ei ole tarpeeksi pisteitä. GM saa tiedon siitä, kuka käytti ja mitä, sekä Kumoa-painikkeen.',
+        'Käyttö hylätään, jos hahmolla ei ole tarpeeksi pisteitä. Pelinjohtaja saa tiedon siitä, kuka käytti ja mitä, sekä Kumoa-painikkeen.',
         'Säilytyspaikka "Lomakkeen resurssiruutu" käyttää lomakkeen resurssiruutua, jolla on varannon nimi, esimerkiksi Inspiraatio-nimistä Other Resource -ruutua vuoden 2014 D&D-lomakkeella. Jos lomakkeella ei ole sen nimistä ruutua tai valittuna on "Attribuutti", pisteet säilytetään tavallisessa attribuutissa, esimerkiksi inspiration_pool. D&D 2024 -lomake käyttää aina attribuuttia.',
         'Seurueen kortti ja pelaajan oma kortti kertovat, missä kunkin hahmon pisteet säilytetään: lomakkeen ruudun nimi tai attribuutti. Attribuuttia ei näytetä hahmolomakkeella.',
         'Luvun voi hyvin muuttaa lomakkeella käsin: tunnus seuraa perässä.',
         'Napsauta Varannot nimetäksesi oletusvarannon uudelleen, asettaaksesi sen hinnan ja enimmäismäärän tai lisätäksesi varantoja. Muita varantoja käytetään niiden Seurue-painikkeesta tai lisäämällä komentoon --pool ja varannon nimi.',
-        'Bardic Inspiration toimii omana varantonaan: napsauta Lisää varanto ja anna nimeksi Bardic Inspiration, aseta Enimmäismäärä arvoon 1 ja valitse Tunnus. GM antaa 1 pisteen kyseisen varannon Seurue-kortista, kun bardi jakaa nopan, ja nopan haltija napsauttaa Käytä, kun hän käyttää nopan. Mod merkitsee, kenellä on noppa; pelaaja heittää sen itse.',
+        'Bardic Inspiration toimii omana varantonaan: napsauta Lisää varanto ja anna nimeksi Bardic Inspiration, aseta Enimmäismäärä arvoon 1 ja valitse Tunnus. Pelinjohtaja antaa 1 pisteen kyseisen varannon Seurue-kortista, kun bardi jakaa nopan, ja nopan haltija napsauttaa Käytä, kun hän käyttää nopan. Mod merkitsee, kenellä on noppa; pelaaja heittää sen itse.',
       ],
     },
     markers: {
-      heading: 'Pelimerkkien tunnukset',
+      heading: 'Tokenien tunnukset',
       points: [
         'Valitse tunnus Tunnus-asetuksella. Roll20:n värilliset pisteet, oletustunnukset ja omat tunnussarjasi näytetään.',
-        'Tunnuksen lisääminen pelimerkkiin käsin tai TokenModilla antaa hahmolle inspiraation. Sen poistaminen lasketaan käytöksi.',
-        'Kun vaihdat tunnuksen, uusi tunnus vaihtuu heti jokaiseen pelimerkkiin.',
+        'Tunnuksen lisääminen tokeniin käsin tai TokenModilla antaa hahmolle inspiraation. Sen poistaminen lasketaan käytöksi.',
+        'Kun vaihdat tunnuksen, uusi tunnus vaihtuu heti jokaiseen tokeniin.',
         'D&D 2024 -lomakkeen omia tilatunnuksia ei tarjota, koska lomake asettaa ne itse.',
-        'Tunnus-asetus koskee lomakkeen inspiraatioruutua. Jokaisella pistevarannolla on oma Tunnuksensa Varannot-kortissa, ja aluksi se on Ei mitään. Valitse kumpaan tahansa Ei mitään, jolloin pelimerkkeihin ei lisätä tunnusta: seurueen kortti näyttää silti, kenellä on inspiraatio tai kuinka monta pistettä.',
+        'Tunnus-asetus koskee lomakkeen inspiraatioruutua. Jokaisella pistevarannolla on oma Tunnuksensa Varannot-kortissa, ja aluksi se on Ei mitään. Valitse kumpaan tahansa Ei mitään, jolloin tokeneihin ei lisätä tunnusta: seurueen kortti näyttää silti, kenellä on inspiraatio tai kuinka monta pistettä.',
       ],
     },
     commands: {
       heading: 'Komennot',
       intro:
-        'Jokainen komento alkaa sanalla !inspiration. Komennot kohdistuvat valittuihin pelimerkkeihin, ellei --ids ole annettu.',
+        'Jokainen komento alkaa sanalla !inspiration. Komennot kohdistuvat valittuihin tokeneihin, ellei --ids ole annettu.',
       mods: 'Myös muut Modit voivat lähettää näitä komentoja, esimerkiksi ScriptCardsista. Muut Modit voivat myös kutsua funktioita InspirationTracker.give, spend, remove ja isInspired.',
       colCommand: 'Komento',
       colDesc: 'Mitä se tekee',
@@ -372,14 +372,14 @@ const TRANSLATION = {
       points: [
         'Version 0.1 tunnus, erikoistehoste ja tehosteen tyyppi säilytetään.',
         'Jos valitsit versiossa 0.1 oman komennon, se toimii yhä !inspiration-komennon rinnalla.',
-        '!inspiration valittujen pelimerkkien kanssa antaa tai poistaa yhä inspiraation.',
+        '!inspiration valittujen tokenien kanssa antaa tai poistaa yhä inspiraation.',
       ],
     },
     troubleshooting: {
       heading: 'Vianmääritys',
       points: [
-        'Eikö tunnus näy pelimerkissä? Napsauta Synkronoi lukeaksesi kaikki lomakkeet uudelleen.',
-        'Pelimerkillä, joka ei edusta hahmoa, ei voi olla inspiraatiota. Yhdistä se ensin hahmoon.',
+        'Eikö tunnus näy tokenissa? Napsauta Synkronoi lukeaksesi kaikki lomakkeet uudelleen.',
+        'Tokenilla, joka ei edusta hahmoa, ei voi olla inspiraatiota. Yhdistä se ensin hahmoon.',
         'Eikö mitään tapahdu, kun pelaaja napsauttaa Käytä? Tarkista, että hahmo on määritetty sille pelaajalle.',
         'Virheet kirjoitetaan API-konsoliin Mod Scripts -sivulla.',
       ],
@@ -401,11 +401,11 @@ const TRANSLATION = {
     footer: 'Painikkeet kaikkiin toimintoihin ovat monisteessa "{deck}".',
   },
   deck: {
-    subtitle: 'Command Deck',
-    selectedDesc: 'Valitse yksi tai useampi pelimerkki ja napsauta sitten.',
+    subtitle: 'Komentopaneeli',
+    selectedDesc: 'Valitse yksi tai useampi token ja napsauta sitten.',
     partyDesc: 'Katso, kenellä on inspiraatio, ja valitse, ketkä kuuluvat seurueeseen.',
     poolsTitle: 'Pistevaranto',
-    poolsDesc: 'Kun Seuranta on Pistevaranto: valitse pelimerkit, napsauta ja kirjoita luku.',
+    poolsDesc: 'Kun Seuranta on Pistevaranto: valitse tokenit, napsauta ja kirjoita luku.',
     toolsDesc: 'Valikko, asetukset, pelaajan makro ja ohje.',
     footer: 'Täydet ohjeet ovat monisteessa "{help}".',
   },

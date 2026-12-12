@@ -45,7 +45,7 @@ const TRANSLATION = {
       'Ha Felhasználás gombot szeretnél adni a játékosoknak, futtasd ezt: {command}. Ez mindenkinek hozzáad egy tokenműveletet.',
     macro:
       'A(z) „{name}” makró elkészült: a játékosok tokenműveletként látják, amikor kijelölnek egy általuk irányított tokent.',
-    journal: 'A Súgó és a Command Deck segédletek újra elkészültek.',
+    journal: 'A Súgó és a Parancspult segédanyagok újra elkészültek.',
   },
   pool: {
     gained: '{name} kapott: {amount} {term} ({before} → {after}).',
@@ -119,7 +119,7 @@ const TRANSLATION = {
     selected: 'Kijelölt tokenek',
     party: 'Csapat',
     tools: 'Eszközök',
-    hint: 'A teljes útmutató a(z) „{help}” segédletben található.',
+    hint: 'A teljes útmutató a(z) „{help}” segédanyagban található.',
     noSheet: 'nincs lap',
     noneYours: 'Nem irányítasz lappal rendelkező karaktert.',
     partyEmpty: 'Nem irányítasz egyetlen csapattagot sem.',
@@ -178,7 +178,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Nyelv',
-      desc: 'A menük, üzenetek és segédletek nyelve.',
+      desc: 'A menük, üzenetek és segédanyagok nyelve.',
     },
     tracking: {
       label: 'Nyilvántartás',
@@ -262,7 +262,7 @@ const TRANSLATION = {
     set: 'Megjeleníti a beállításokat, vagy módosít egyet.',
     reset: 'Minden beállítást visszaállít az alapértékre, a nyelv kivételével.',
     status: 'Megjeleníti a verziót, a talált lapokat és a fő beállításokat.',
-    journal: 'Újra elkészíti a Súgó és a Command Deck segédleteket.',
+    journal: 'Újra elkészíti a Súgó és a Parancspult segédanyagokat.',
     help: 'Megjeleníti ezt a listát.',
   },
   helpPlayer: {
@@ -282,7 +282,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Gyors kezdés',
       steps: [
-        'Nyisd meg a Command Deck segédletet, vagy írd be: !inspiration a menühöz.',
+        'Nyisd meg a Parancspult segédanyagot, vagy írd be: !inspiration a menühöz.',
         'Jelölj ki egy tokent, és kattints az Ad gombra. A karakter ihletet kap, és a tokenjein megjelenik a jelölő.',
         'Kattints egyszer a Játékosmakró gombra, hogy a játékosok Inspiration tokenműveletet kapjanak a felhasználáshoz.',
         'Kattints a Csapat gombra, hogy lásd, kinek van ihlete.',
@@ -399,17 +399,17 @@ const TRANSLATION = {
       maintainer: 'Az 1-es verzió karbantartója:',
       support: 'Hibákat és ötleteket a Roll20 Mod fórumán vagy a GitHubon jelezhetsz.',
     },
-    footer: 'Minden művelet gombja a(z) „{deck}” segédletben található.',
+    footer: 'Minden művelet gombja a(z) „{deck}” segédanyagban található.',
   },
   deck: {
-    subtitle: 'Command Deck',
+    subtitle: 'Parancspult',
     selectedDesc: 'Jelölj ki egy vagy több tokent, majd kattints.',
     partyDesc: 'Nézd meg, kinek van ihlete, és válaszd ki, ki tartozik a csapathoz.',
     poolsTitle: 'Pontkészlet',
     poolsDesc:
       'Ha a Nyilvántartás Pontkészletre van állítva: jelöld ki a tokeneket, kattints, és írd be a számot.',
     toolsDesc: 'Menü, beállítások, a játékosmakró és a súgó.',
-    footer: 'A teljes útmutató a(z) „{help}” segédletben található.',
+    footer: 'A teljes útmutató a(z) „{help}” segédanyagban található.',
   },
 };
 

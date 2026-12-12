@@ -45,7 +45,7 @@ const TRANSLATION = {
       'Para dar aos jogadores um botão Gastar, execute {command}. Isto adiciona uma ação de token para todos.',
     macro:
       'A macro "{name}" está pronta: os jogadores veem-na como ação de token ao selecionarem um token que controlam.',
-    journal: 'Folhetos de Ajuda e do Painel de Comandos recriados.',
+    journal: 'Folhetos de Ajuda e do Painel de comandos recriados.',
   },
   pool: {
     gained: '{name} ganha {amount} de {term} ({before} → {after}).',
@@ -260,7 +260,7 @@ const TRANSLATION = {
     set: 'Mostra as definições, ou altera uma.',
     reset: 'Repõe todas as definições nos valores predefinidos, exceto o idioma.',
     status: 'Mostra a versão, as fichas encontradas e as principais definições.',
-    journal: 'Recria os folhetos de Ajuda e do Painel de Comandos.',
+    journal: 'Recria os folhetos de Ajuda e do Painel de comandos.',
     help: 'Mostra esta lista.',
   },
   helpPlayer: {
@@ -280,7 +280,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Início Rápido',
       steps: [
-        'Abra o folheto do Painel de Comandos, ou escreva !inspiration para abrir o menu.',
+        'Abra o folheto do Painel de comandos, ou escreva !inspiration para abrir o menu.',
         'Selecione um token e clique em Dar. A personagem ganha inspiração e os seus tokens mostram o marcador.',
         'Clique uma vez em Macro de Jogador, para que os jogadores tenham uma ação de token Inspiration para a gastar.',
         'Clique em Grupo para ver quem tem inspiração.',
@@ -399,7 +399,7 @@ const TRANSLATION = {
     footer: 'Os botões para todas as ações estão no folheto "{deck}".',
   },
   deck: {
-    subtitle: 'Painel de Comandos',
+    subtitle: 'Painel de comandos',
     selectedDesc: 'Selecione um ou mais tokens e depois clique.',
     partyDesc: 'Veja quem tem inspiração e escolha quem faz parte do grupo.',
     poolsTitle: 'Reserva de pontos',

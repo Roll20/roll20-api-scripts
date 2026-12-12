@@ -45,7 +45,7 @@ const TRANSLATION = {
       'Para dar a los jugadores un botón Gastar, ejecuta {command}. Añade una acción de ficha para todos.',
     macro:
       'La macro "{name}" está lista: los jugadores la ven como acción de ficha al seleccionar una ficha que controlan.',
-    journal: 'Se han reconstruido los folletos de Ayuda y Panel de comandos.',
+    journal: 'Se han reconstruido los documentos de Ayuda y Panel de comandos.',
   },
   pool: {
     gained: '{name} gana {amount} {term} ({before} → {after}).',
@@ -121,7 +121,7 @@ const TRANSLATION = {
     selected: 'Fichas seleccionadas',
     party: 'Grupo',
     tools: 'Herramientas',
-    hint: 'Las instrucciones completas están en el folleto "{help}".',
+    hint: 'Las instrucciones completas están en el documento "{help}".',
     noSheet: 'sin hoja',
     noneYours: 'No controlas ningún personaje con hoja.',
     partyEmpty: 'No controlas ningún miembro del grupo.',
@@ -180,7 +180,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Idioma',
-      desc: 'Idioma de los menús, mensajes y folletos.',
+      desc: 'Idioma de los menús, mensajes y documentos.',
     },
     tracking: {
       label: 'Seguimiento',
@@ -263,7 +263,7 @@ const TRANSLATION = {
     set: 'Muestra los ajustes, o cambia uno.',
     reset: 'Devuelve todos los ajustes a su valor por defecto, salvo el idioma.',
     status: 'Muestra la versión, las hojas encontradas y los ajustes principales.',
-    journal: 'Reconstruye los folletos de Ayuda y Panel de comandos.',
+    journal: 'Reconstruye los documentos de Ayuda y Panel de comandos.',
     help: 'Muestra esta lista.',
   },
   helpPlayer: {
@@ -283,7 +283,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Inicio rápido',
       steps: [
-        'Abre el folleto del Panel de comandos, o escribe !inspiration para ver el menú.',
+        'Abre el documento del Panel de comandos, o escribe !inspiration para ver el menú.',
         'Selecciona una ficha y pulsa Dar. El personaje gana inspiración y sus fichas muestran el marcador.',
         'Pulsa Macro de jugador una vez, para que los jugadores tengan una acción de ficha "Inspiration" con la que gastarla.',
         'Pulsa Grupo para ver quién tiene inspiración.',
@@ -399,7 +399,7 @@ const TRANSLATION = {
       maintainer: 'Versión 1 mantenida por',
       support: 'Informa de errores e ideas en el foro de Mods de Roll20 o en GitHub.',
     },
-    footer: 'Los botones para cada acción están en el folleto "{deck}".',
+    footer: 'Los botones para cada acción están en el documento "{deck}".',
   },
   deck: {
     subtitle: 'Panel de comandos',
@@ -409,7 +409,7 @@ const TRANSLATION = {
     poolsDesc:
       'Con Seguimiento en Reserva de puntos: selecciona fichas, pulsa y escribe el número.',
     toolsDesc: 'Menú, ajustes, la macro de jugador y la ayuda.',
-    footer: 'Las instrucciones completas están en el folleto "{help}".',
+    footer: 'Las instrucciones completas están en el documento "{help}".',
   },
 };
 

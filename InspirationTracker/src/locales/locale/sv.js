@@ -45,7 +45,7 @@ const TRANSLATION = {
       'Kör {command} för att ge spelarna en Använd-knapp. Den lägger till en token-åtgärd för alla.',
     macro:
       'Makrot "{name}" är klart: spelarna ser det som en token-åtgärd när de markerar en token de styr.',
-    journal: 'Utdelningarna Hjälp och Command Deck har byggts om.',
+    journal: 'Handouterna Hjälp och Kommandopanel har byggts om.',
   },
   pool: {
     gained: '{name} får {amount} {term} ({before} → {after}).',
@@ -96,9 +96,9 @@ const TRANSLATION = {
       'Välj en markör från dina markörsamlingar som varken inställningen Markör eller de andra potterna använder.',
     poolSetHint: 'Skriv !inspiration pools för att se alla potter och deras inställningar.',
     denied: 'Du kan inte göra det för {name}.',
-    gmOnly: 'Bara GM kan använda det kommandot.',
+    gmOnly: 'Bara SL kan använda det kommandot.',
     gmOnlyHint: 'Spelare kan använda spend, party och help.',
-    spendOff: 'GM har stängt av spelarnas möjlighet att använda inspiration.',
+    spendOff: 'SL har stängt av spelarnas möjlighet att använda inspiration.',
     noCharacter: 'Dessa tokens representerar ingen rollperson: {names}.',
     nothingSelected: 'Markera en token först.',
     nothingSelectedHint:
@@ -120,7 +120,7 @@ const TRANSLATION = {
     selected: 'Markerade tokens',
     party: 'Grupp',
     tools: 'Verktyg',
-    hint: 'Fullständiga instruktioner finns i utdelningen "{help}".',
+    hint: 'Fullständiga instruktioner finns i handouten "{help}".',
     noSheet: 'inget formulär',
     noneYours: 'Du styr inga rollpersoner med formulär.',
     partyEmpty: 'Du styr inga gruppmedlemmar.',
@@ -172,14 +172,14 @@ const TRANSLATION = {
     },
     announce: {
       public: 'Alla',
-      gm: 'GM och ägare',
+      gm: 'SL och ägare',
       off: 'Ingen',
     },
   },
   settings: {
     language: {
       label: 'Språk',
-      desc: 'Språk för menyer, meddelanden och utdelningar.',
+      desc: 'Språk för menyer, meddelanden och handouter.',
     },
     tracking: {
       label: 'Spårning',
@@ -207,7 +207,7 @@ const TRANSLATION = {
     },
     playerSpend: {
       label: 'Spelare kan använda',
-      desc: 'Låt spelare använda inspiration för de rollpersoner de styr. GM meddelas, med en Ångra-knapp.',
+      desc: 'Låt spelare använda inspiration för de rollpersoner de styr. SL meddelas, med en Ångra-knapp.',
     },
     playerOverview: {
       label: 'Spelare ser gruppen',
@@ -219,7 +219,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Visa klar-meddelandet vid laddning',
-      desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till GM varje gång API-sandlådan startar.',
+      desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
     },
   },
   status: {
@@ -241,7 +241,7 @@ const TRANSLATION = {
     remove: 'Tar bort inspiration från de markerade rollpersonerna, utan att räkna den som använd.',
     toggle:
       'Ger inspiration till markerade rollpersoner som saknar den, och tar den från dem som har den.',
-    spend: 'Använder inspiration för de markerade rollpersonerna och meddelar GM.',
+    spend: 'Använder inspiration för de markerade rollpersonerna och meddelar SL.',
     party:
       'Visar vem i gruppen som har inspiration, med knappar för att ge, ta bort eller använda den.',
     partyEdit: 'Lägger till de markerade rollpersonerna i gruppen, eller tar bort dem ur den.',
@@ -255,21 +255,21 @@ const TRANSLATION = {
     poolEdit: 'Lägger till en pott, eller tar bort en. Poängen på formulären lämnas som de är.',
     poolSet:
       'Ändrar en pott: dess namn, var den sparas (resource eller attribute), poängen varje +1 kostar, högsta tillåtna poäng (0 för ingen gräns) eller dess tokenmarkör.',
-    undo: 'Ger tillbaka inspiration som använts. ID:t kommer från meddelandet till GM om användningen.',
+    undo: 'Ger tillbaka inspiration som använts. ID:t kommer från meddelandet till SL om användningen.',
     macro:
       'Lägger till token-åtgärden "Inspiration", som spelarna klickar på för att använda inspiration.',
     sync: 'Läser alla formulär igen och rättar markörerna.',
     set: 'Visar inställningarna, eller ändrar en.',
     reset: 'Återställer alla inställningar till standard, utom språket.',
     status: 'Visar versionen, hittade formulär och de viktigaste inställningarna.',
-    journal: 'Bygger om utdelningarna Hjälp och Command Deck.',
+    journal: 'Bygger om handouterna Hjälp och Kommandopanel.',
     help: 'Visar den här listan.',
   },
   helpPlayer: {
     menu: 'Visar dina rollpersoner och om de har inspiration.',
     spend: 'Använder inspiration för den markerade rollpersonen.',
     boost: 'Använder poäng från en pott för att lägga den bonusen på ett slag.',
-    party: 'Visar gruppen, om GM tillåter det.',
+    party: 'Visar gruppen, om SL tillåter det.',
     help: 'Visar den här listan.',
   },
   handout: {
@@ -277,12 +277,12 @@ const TRANSLATION = {
     subtitle: 'Inspiration, Heroisk inspiration och poängpotter för alla spel',
     overview: {
       heading: 'Översikt',
-      body: 'InspirationTracker håller D&D-inspiration i synk mellan rollformuläret, token och chatten. Ge den från menyn, formuläret eller tokenmarkören, så visar alla tokens för den rollpersonen markören. Spelare kan använda den med ett klick, och GM meddelas, med en Ångra-knapp. InspirationTracker fungerar med D&D 2024-formuläret, där den kallas Heroisk inspiration, och med 2014 OGL-formuläret.',
+      body: 'InspirationTracker håller D&D-inspiration i synk mellan rollformuläret, token och chatten. Ge den från menyn, formuläret eller tokenmarkören, så visar alla tokens för den rollpersonen markören. Spelare kan använda den med ett klick, och SL meddelas, med en Ångra-knapp. InspirationTracker fungerar med D&D 2024-formuläret, där den kallas Heroisk inspiration, och med 2014 OGL-formuläret.',
     },
     quickStart: {
       heading: 'Snabbstart',
       steps: [
-        'Öppna utdelningen Command Deck, eller skriv !inspiration för menyn.',
+        'Öppna handouten Kommandopanel, eller skriv !inspiration för menyn.',
         'Markera en token och klicka på Ge. Rollpersonen får inspiration och dess tokens visar markören.',
         'Klicka på Spelarmakro en gång, så att spelarna får token-åtgärden "Inspiration" för att använda den.',
         'Klicka på Grupp för att se vem som har inspiration.',
@@ -306,9 +306,9 @@ const TRANSLATION = {
       heading: 'Spelare',
       points: [
         'Spelare kan använda inspiration för rollpersoner de styr: klicka på Använd i chatten, eller på token-åtgärden "Inspiration".',
-        'GM får ett meddelande om vem som använde den, med en Ångra-knapp.',
+        'SL får ett meddelande om vem som använde den, med en Ångra-knapp.',
         'När en spelare skriver !inspiration visas spelarens rollpersoner och om de har inspiration.',
-        'Stäng av Spelare kan använda för att bara GM ska kunna använda inspiration.',
+        'Stäng av Spelare kan använda för att bara SL ska kunna använda inspiration.',
       ],
     },
     passOn: {
@@ -316,7 +316,7 @@ const TRANSLATION = {
       points: [
         'En rollperson kan inte ha Heroisk inspiration två gånger. När en rollperson som redan har den skulle få den igen, tillfrågas rollpersonens spelare om de vill ge den till en annan gruppmedlem som inte har den.',
         'Spelarna kan välja bland alla gruppmedlemmar utan Heroisk inspiration, eller Släpp den. Valet går ut efter en timme.',
-        'Enligt 2014 års regler meddelas GM bara att rollpersonen redan har Inspiration.',
+        'Enligt 2014 års regler meddelas SL bara att rollpersonen redan har Inspiration.',
         'Stäng av Skicka vidare för att alltid få det meddelandet i stället.',
       ],
     },
@@ -324,7 +324,7 @@ const TRANSLATION = {
       heading: 'Gruppen',
       points: [
         'Gruppen är alla rollpersoner som en spelare styr. Markera tokens och klicka på Lägg till i grupp eller Ta bort ur grupp för att ändra den.',
-        'GM:s översikt har knapparna Ge, Ta bort och Använd för varje medlem.',
+        'SL:s översikt har knapparna Ge, Ta bort och Använd för varje medlem.',
         'Slå på Spelare ser gruppen för att låta spelarna också se översikten. De får bara Använd-knappar för sina egna rollpersoner.',
       ],
     },
@@ -334,12 +334,12 @@ const TRANSLATION = {
         'En poängpott är ett tal som byggs upp och används några åt gången: en pott med inspirationspoäng, hjältepoäng, tur, bennies och liknande. Den fungerar med alla rollformulär.',
         'Sätt Spårning till Poängpott, så verkar Ge, Ta bort och Använd på standardpotten och frågar hur många poäng.',
         'Förstärk använder poäng för att höja ett slag: skriv den bonus du vill ha, så avgör pottens Poäng per +1 kostnaden. Med 2 poäng per +1 kostar en bonus på 4 alltså 8 poäng. Mod:en meddelar användningen; lägg själv bonusen på slaget.',
-        'En användning nekas när rollpersonen inte har tillräckligt med poäng. GM får veta vem som använde vad, med en Ångra-knapp.',
+        'En användning nekas när rollpersonen inte har tillräckligt med poäng. SL får veta vem som använde vad, med en Ångra-knapp.',
         'Sparas i "Formulärets resursruta" använder den resursruta på formuläret som har pottens namn, till exempel en Other Resource-ruta med namnet Inspiration på D&D 2014-formuläret. När formuläret inte har någon ruta med det namnet, eller med "Attribut", sparas poängen i ett vanligt attribut, till exempel inspiration_pool. D&D 2024-formuläret använder alltid attributet.',
         'Gruppkortet och en spelares eget kort säger var varje rollpersons poäng sparas: namnet på rutan på formuläret, eller attributet. Ett attribut visas inte på rollformuläret.',
         'Det går bra att ändra talet på formuläret för hand: markören följer med.',
         'Klicka på Potter för att byta namn på standardpotten, sätta dess kostnad och maximum, eller lägga till fler potter. Andra potter används från sin Grupp-knapp, eller genom att lägga till --pool och pottens namn i ett kommando.',
-        'Bardic Inspiration fungerar som en egen pott: klicka på Lägg till pott och döp den till Bardic Inspiration, sätt dess Maximum till 1 och välj dess Markör. GM ger 1 från den pottens Grupp-kort när barden delar ut en tärning, och den som har tärningen klickar på Använd när den används. Mod:en markerar vem som har en tärning; spelaren slår den själv.',
+        'Bardic Inspiration fungerar som en egen pott: klicka på Lägg till pott och döp den till Bardic Inspiration, sätt dess Maximum till 1 och välj dess Markör. SL ger 1 från den pottens Grupp-kort när barden delar ut en tärning, och den som har tärningen klickar på Använd när den används. Mod:en markerar vem som har en tärning; spelaren slår den själv.',
       ],
     },
     markers: {
@@ -399,16 +399,16 @@ const TRANSLATION = {
       maintainer: 'Version 1 underhålls av',
       support: 'Rapportera buggar och idéer på Roll20:s Mod-forum eller på GitHub.',
     },
-    footer: 'Knappar för alla åtgärder finns i utdelningen "{deck}".',
+    footer: 'Knappar för alla åtgärder finns i handouten "{deck}".',
   },
   deck: {
-    subtitle: 'Command Deck',
+    subtitle: 'Kommandopanel',
     selectedDesc: 'Markera en eller flera tokens och klicka sedan.',
     partyDesc: 'Se vem som har inspiration, och välj vilka som är med i gruppen.',
     poolsTitle: 'Poängpott',
     poolsDesc: 'Med Spårning satt till Poängpott: markera tokens, klicka och skriv antalet.',
     toolsDesc: 'Meny, inställningar, spelarmakrot och hjälp.',
-    footer: 'Fullständiga instruktioner finns i utdelningen "{help}".',
+    footer: 'Fullständiga instruktioner finns i handouten "{help}".',
   },
 };
 

@@ -45,7 +45,7 @@ const TRANSLATION = {
       'Para dar aos jogadores um botão Gastar, execute {command}. Isso adiciona uma ação de token para todos.',
     macro:
       'A macro "{name}" está pronta: os jogadores a veem como ação de token ao selecionar um token que controlam.',
-    journal: 'Handouts de Ajuda e do Painel de Comandos recriados.',
+    journal: 'Folhetos de Ajuda e do Painel de comandos recriados.',
   },
   pool: {
     gained: '{name} ganha {amount} de {term} ({before} → {after}).',
@@ -120,7 +120,7 @@ const TRANSLATION = {
     selected: 'Tokens selecionados',
     party: 'Grupo',
     tools: 'Ferramentas',
-    hint: 'As instruções completas estão no handout "{help}".',
+    hint: 'As instruções completas estão no folheto "{help}".',
     noSheet: 'sem ficha',
     noneYours: 'Você não controla nenhum personagem com ficha.',
     partyEmpty: 'Você não controla nenhum membro do grupo.',
@@ -179,7 +179,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Idioma',
-      desc: 'Idioma dos menus, mensagens e handouts.',
+      desc: 'Idioma dos menus, mensagens e folhetos.',
     },
     tracking: {
       label: 'Controle',
@@ -260,7 +260,7 @@ const TRANSLATION = {
     set: 'Mostra as opções, ou altera uma configuração.',
     reset: 'Volta todas as configurações ao padrão, exceto o idioma.',
     status: 'Mostra a versão, as fichas encontradas e as principais configurações.',
-    journal: 'Recria os handouts de Ajuda e do Painel de Comandos.',
+    journal: 'Recria os folhetos de Ajuda e do Painel de comandos.',
     help: 'Mostra esta lista.',
   },
   helpPlayer: {
@@ -280,7 +280,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Início Rápido',
       steps: [
-        'Abra o handout do Painel de Comandos, ou digite !inspiration para o menu.',
+        'Abra o folheto do Painel de comandos, ou digite !inspiration para o menu.',
         'Selecione um token e clique em Dar. O personagem ganha inspiração e seus tokens mostram o marcador.',
         'Clique em Macro de Jogador uma vez, para que os jogadores tenham uma ação de token Inspiration para gastá-la.',
         'Clique em Grupo para ver quem tem inspiração.',
@@ -396,16 +396,16 @@ const TRANSLATION = {
       maintainer: 'Versão 1 mantida por',
       support: 'Relate bugs e ideias no fórum de Mods do Roll20 ou no GitHub.',
     },
-    footer: 'Os botões para todas as ações estão no handout "{deck}".',
+    footer: 'Os botões para todas as ações estão no folheto "{deck}".',
   },
   deck: {
-    subtitle: 'Painel de Comandos',
+    subtitle: 'Painel de comandos',
     selectedDesc: 'Selecione um ou mais tokens e depois clique.',
     partyDesc: 'Veja quem tem inspiração e escolha quem está no grupo.',
     poolsTitle: 'Reserva de pontos',
     poolsDesc: 'Com Controle em Reserva de pontos: selecione tokens, clique e digite o número.',
     toolsDesc: 'Menu, opções, a macro de jogador e a ajuda.',
-    footer: 'As instruções completas estão no handout "{help}".',
+    footer: 'As instruções completas estão no folheto "{help}".',
   },
 };
 

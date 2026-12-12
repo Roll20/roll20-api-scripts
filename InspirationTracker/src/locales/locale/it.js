@@ -45,7 +45,7 @@ const TRANSLATION = {
       "Per dare ai giocatori un pulsante Spendi, esegui {command}. Aggiunge un'azione del token per tutti.",
     macro:
       'La macro «{name}» è pronta: i giocatori la vedono come azione del token quando selezionano un token che controllano.',
-    journal: 'Dispense di aiuto e Command Deck ricreate.',
+    journal: 'Dispense di aiuto e del Pannello comandi ricreate.',
   },
   pool: {
     gained: '{name} ottiene {amount} {term} ({before} → {after}).',
@@ -263,7 +263,7 @@ const TRANSLATION = {
     set: 'Mostra le opzioni, oppure ne cambia una.',
     reset: 'Riporta ogni impostazione al valore predefinito, tranne la lingua.',
     status: 'Mostra la versione, le schede trovate e le impostazioni principali.',
-    journal: 'Ricrea le dispense di aiuto e Command Deck.',
+    journal: 'Ricrea le dispense di aiuto e del Pannello comandi.',
     help: 'Mostra questo elenco.',
   },
   helpPlayer: {
@@ -283,7 +283,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Avvio rapido',
       steps: [
-        'Apri la dispensa Command Deck, oppure scrivi !inspiration per il menu.',
+        'Apri la dispensa Pannello comandi, oppure scrivi !inspiration per il menu.',
         "Seleziona un token e fai clic su Dai. Il personaggio ottiene l'ispirazione e i suoi token mostrano il segnalino.",
         "Fai clic una volta su Macro giocatori, così i giocatori hanno un'azione del token Inspiration per spenderla.",
         "Fai clic su Gruppo per vedere chi ha l'ispirazione.",
@@ -402,7 +402,7 @@ const TRANSLATION = {
     footer: 'I pulsanti per ogni azione sono nella dispensa «{deck}».',
   },
   deck: {
-    subtitle: 'Command Deck',
+    subtitle: 'Pannello comandi',
     selectedDesc: 'Seleziona uno o più token, poi fai clic.',
     partyDesc: "Vedi chi ha l'ispirazione e scegli chi fa parte del gruppo.",
     poolsTitle: 'Riserva di punti',

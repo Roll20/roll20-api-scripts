@@ -26,8 +26,8 @@ const ALWAYS_ENGLISH = new Set(['handout.sheets.colSheet2014', 'handout.sheets.c
  * term. A text not here that matches English is a translation still to do.
  */
 const SAME_AS_ENGLISH = {
-  // The handout's English name, kept where the reader looks it up by name
-  'deck.subtitle': 'af ca cs da de el fi fr he hu it nl pl sv tr',
+  // German and Dutch keep the English name, as in every Mod (shared glossary)
+  'deck.subtitle': 'de nl',
   'buttons.menu': 'da fr it nl pl pt-BR pt-PT',
   'buttons.status': 'af da de nl pt-BR sv',
   'pools.max': 'cs de fr hu nl sv',
@@ -48,6 +48,51 @@ const SAME_AS_ENGLISH = {
   'prompts.points': 'fr',
   'buttons.help': 'nl',
 };
+
+/**
+ * Words the shared glossary rules out, by language: each language uses one
+ * word for token, Command Deck, handout and GM in every Mod
+ * (mod-standardisation/shared-glossary.md), so the others must not appear.
+ * Words are matched in any case; the abbreviations only in capitals.
+ */
+const DECK = 'Command Deck';
+const abbr = (word) => `(?<!\\p{L})${word}(?!\\p{L})`;
+const GLOSSARY_BANS = {
+  af: ['teken', 'spelleier', 'dokument', DECK],
+  ca: [String.raw`\btokens?\b`, 'testimoni', abbr('GM'), abbr('MJ'), DECK],
+  cs: [String.raw`\btoken(?!mod)`, 'dokument', abbr('GM'), 'vypravěč', DECK],
+  da: [String.raw`\bbrik`, 'dokument', abbr('SL'), 'spilleder', DECK],
+  de: ['Spielmarke', abbr('GM'), 'Dokument', 'Handzettel', 'Befehlsdeck'],
+  el: ['έγγραφ', String.raw`\btoken(?!mod)`, DECK],
+  es: ['folleto', abbr('GM'), abbr('DM'), String.raw`\btokens?\b`, DECK],
+  fi: ['pelimerk', abbr('GM'), 'dokumentt', DECK],
+  fr: [abbr('GM'), String.raw`\btokens?\b`, String.raw`\bpions?\b`, DECK],
+  he: [abbr('GM'), 'טוקן', DECK],
+  hu: ['segédlet', 'jegyzet', abbr('GM'), 'zseton', DECK],
+  it: [abbr('DM'), abbr('Master'), 'documento', DECK],
+  ja: ['ゲームマスター', '資料', DECK],
+  ko: ['명령 데크', '게임 마스터', DECK],
+  nl: [abbr('SL'), 'spelleider', String.raw`\bfiche`],
+  pl: ['notat', abbr('GM'), String.raw`\btokens?\b`, 'pionek', DECK],
+  'pt-BR': [String.raw`\bhandouts?\b`, abbr('GM'), abbr('Painel de Comandos'), DECK],
+  'pt-PT': [String.raw`\bhandouts?\b`, abbr('GM'), abbr('Painel de Comandos'), DECK],
+  ru: ['жетон', 'фишк', abbr('GM'), 'ведущ', DECK],
+  sv: ['utdelning', abbr('GM'), 'spelmark', DECK],
+  tr: ['jeton', DECK],
+  uk: ['жетон', 'фішк', abbr('GM'), 'ведуч', DECK],
+  'zh-TW': ['棋子', DECK],
+};
+
+/**
+ * Builds the pattern of the words a language must not use.
+ *
+ * @param {string} code Locale code.
+ * @returns {RegExp} Pattern matching any ruled-out word.
+ */
+function bannedWords(code) {
+  const parts = GLOSSARY_BANS[code].map((word) => (word.startsWith('(?<!') ? word : `(?i:${word})`));
+  return new RegExp(parts.join('|'), 'u');
+}
 
 /**
  * Lists the texts of a locale by key path.
@@ -92,6 +137,20 @@ for (const code of LOCALES) {
     assert.deepEqual(left, []);
   });
 }
+
+for (const code of LOCALES) {
+  test(`${code} uses the shared glossary's words for token, Command Deck, handout and GM`, async () => {
+    const banned = bannedWords(code);
+    const wrong = Object.entries(await load(code))
+      .filter(([, text]) => banned.test(text.replaceAll('TokenMod', '')))
+      .map(([key, text]) => `${key}: ${text.match(banned)[0]}`);
+    assert.deepEqual(wrong, []);
+  });
+}
+
+test('every language has a list of the glossary words it must not use', () => {
+  assert.deepEqual(Object.keys(GLOSSARY_BANS).sort(), [...LOCALES].sort());
+});
 
 test('the list of texts rightly the same as English names only real texts and languages', async () => {
   for (const key of ALWAYS_ENGLISH) {
