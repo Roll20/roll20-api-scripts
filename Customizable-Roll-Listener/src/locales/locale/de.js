@@ -251,7 +251,7 @@ const TRANSLATION = {
     inspectOff: 'Wartet nicht mehr auf eine zu prüfende Nachricht.',
     onOff: 'Schaltet die gesamte Überwachung ein oder aus.',
     config: 'Zeigt oder ändert die globalen Einstellungen.',
-    journal: 'Erstellt die Handouts Hilfe und Befehlsdeck neu.',
+    journal: 'Erstellt die Handouts Hilfe und Command Deck neu.',
     help: 'Zeigt diese Liste.',
     optionsTitle: 'Optionen',
     options:
@@ -263,10 +263,10 @@ const TRANSLATION = {
   store: {
     bio: 'Dieser Charakter gehört zum Mod Customizable Roll Listener. Jede Fähigkeit ist ein Listener: Die Fähigkeit enthält die auszuführenden Befehle, ihre Beschreibung die Regeln des Listeners.',
     bioHelp:
-      'Hier kannst du die Befehle bearbeiten. Ändere die Regeln mit !crl oder im Handout „Command Deck“ (Befehlsdeck). Wird eine Fähigkeit gelöscht, wird auch ihr Listener gelöscht.',
+      'Hier kannst du die Befehle bearbeiten. Ändere die Regeln mit !crl oder im Handout „Command Deck“. Wird eine Fähigkeit gelöscht, wird auch ihr Listener gelöscht.',
   },
   deck: {
-    subtitle: 'Befehlsdeck',
+    subtitle: 'Command Deck',
     listeners: 'Listener',
     listenersDesc: 'Listener ansehen, erstellen, ändern und testen.',
     listening: 'Überwachung',
@@ -287,7 +287,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Schnellstart',
       steps: [
-        'Gib !crl im Chat ein (oder klicke im Handout Befehlsdeck – im Journal „Command Deck“ – auf Listener).',
+        'Gib !crl im Chat ein (oder klicke im Handout „Command Deck“ auf Listener).',
         'Klicke auf Neuer Listener und gib ihm einen Namen, etwa Krit-Sound.',
         'Klicke neben Wurfergebnis auf Ändern und wähle Kritisch.',
         'Klicke auf Befehle festlegen und gib ein, was ausgeführt werden soll, zum Beispiel !roll20AM --audio,play|Crit.',

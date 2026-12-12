@@ -252,7 +252,7 @@ const TRANSLATION = {
     inspectOff: 'Cesse d’attendre un message à inspecter.',
     onOff: 'Active ou désactive toute l’écoute.',
     config: 'Affiche ou modifie les paramètres généraux.',
-    journal: 'Recrée les documents Aide et Tableau de commandes.',
+    journal: 'Recrée les documents Aide et Panneau de commandes.',
     help: 'Affiche cette liste.',
     optionsTitle: 'Options',
     options:
@@ -264,10 +264,10 @@ const TRANSLATION = {
   store: {
     bio: 'Ce personnage appartient au mod Customizable Roll Listener. Chaque capacité est un écouteur : la capacité contient les commandes à exécuter, et sa description contient les règles de l’écouteur.',
     bioHelp:
-      'Vous pouvez modifier les commandes ici. Changez les règles avec !crl ou depuis le document « Command Deck » (Tableau de commandes). Supprimer une capacité supprime son écouteur.',
+      'Vous pouvez modifier les commandes ici. Changez les règles avec !crl ou depuis le document « Command Deck » (Panneau de commandes). Supprimer une capacité supprime son écouteur.',
   },
   deck: {
-    subtitle: 'Tableau de commandes',
+    subtitle: 'Panneau de commandes',
     listeners: 'Écouteurs',
     listenersDesc: 'Voir, créer, modifier et tester les écouteurs.',
     listening: 'Écoute',
@@ -289,7 +289,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Démarrage rapide',
       steps: [
-        'Tapez !crl dans le chat (ou cliquez sur Écouteurs dans le document Tableau de commandes, « Command Deck » dans le Journal).',
+        'Tapez !crl dans le chat (ou cliquez sur Écouteurs dans le document Panneau de commandes, « Command Deck » dans le Journal).',
         'Cliquez sur Nouvel écouteur et donnez-lui un nom, par exemple Son critique.',
         'Cliquez sur Modifier à côté de Résultat du jet et choisissez Critique.',
         'Cliquez sur Définir les commandes et saisissez ce qu’il faut exécuter, par exemple !roll20AM --audio,play|Crit.',

@@ -128,7 +128,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Mostrar a mensagem de pronto ao carregar',
-      desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+      desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
     },
   },
   inspect: {
@@ -190,7 +190,7 @@ const TRANSLATION = {
     journalRebuilt: 'Os folhetos "{help}" e "{deck}" foram recriados.',
   },
   errors: {
-    gmOnly: 'Só o mestre pode utilizar os comandos do Customizable Roll Listener.',
+    gmOnly: 'Só o Mestre pode utilizar os comandos do Customizable Roll Listener.',
     unexpected: 'Algo correu mal: {message}',
     unknownCommand: 'Comando desconhecido "{command}".',
     badOption: 'Opção desconhecida --{option}.',
@@ -214,7 +214,7 @@ const TRANSLATION = {
     badSettingValue: 'O valor "{value}" não é válido para {key}.',
   },
   hints: {
-    gmOnly: 'Peça ao seu mestre que configure ouvintes por si.',
+    gmOnly: 'Peça ao seu Mestre que configure ouvintes por si.',
     unknownCommand: 'Escreva !crl help para ver todos os comandos.',
     badOption:
       'As opções são --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands.',
@@ -274,7 +274,7 @@ const TRANSLATION = {
     toolsDesc:
       'Inspecione uma mensagem do chat, altere as definições, recrie os folhetos ou leia a ajuda.',
     footer:
-      'Todos os comandos são exclusivos do mestre. Consulte o folheto "{help}" para mais pormenores.',
+      'Todos os comandos são exclusivos do Mestre. Consulte o folheto "{help}" para mais pormenores.',
   },
   handout: {
     versionLabel: 'Versão',
@@ -355,8 +355,8 @@ const TRANSLATION = {
     commands: {
       heading: 'Comandos de chat',
       intro:
-        'Todos os comandos são exclusivos do mestre. Um ouvinte pode ser indicado pelo nome ou pelo ID.',
-      mods: 'Outros mods, como o ScriptCards, também podem enviar estes comandos. As suas respostas são sussurradas ao mestre.',
+        'Todos os comandos são exclusivos do Mestre. Um ouvinte pode ser indicado pelo nome ou pelo ID.',
+      mods: 'Outros mods, como o ScriptCards, também podem enviar estes comandos. As suas respostas são sussurradas ao Mestre.',
       colCommand: 'Comando',
       colDesc: 'O que faz',
     },
@@ -415,7 +415,7 @@ const TRANSLATION = {
         'Os comandos podem usar lançamentos em linha, modelos de lançamento, @{Character|attribute} e %{Character|ability}. As referências ao token selecionado (@{selected|…}) e as consultas (?{…}) não funcionam, porque não há ninguém a quem perguntar.',
         'Os ouvintes são verificados por ordem. Um ouvinte com Parar após este impede que os ouvintes seguintes sejam acionados pela mesma mensagem.',
         'O tempo de espera impede que um ouvinte volte a ser acionado durante esse número de segundos.',
-        'O CRL ignora as suas próprias mensagens. Se, mesmo assim, um ouvinte for acionado mais de 20 vezes em 10 segundos, é desligado e o mestre é avisado.',
+        'O CRL ignora as suas próprias mensagens. Se, mesmo assim, um ouvinte for acionado mais de 20 vezes em 10 segundos, é desligado e o Mestre é avisado.',
       ],
     },
     inspector: {
@@ -445,7 +445,7 @@ const TRANSLATION = {
         'O texto que só contém caracteres comuns passa a texto simples e agora ignora maiúsculas e minúsculas. O texto que usa símbolos de expressão regular continua a ser uma expressão regular.',
         'Os ouvintes com resultado de lançamento mas sem ## falhavam com "not parseable"; agora verificam todos os lançamentos da mensagem.',
         'Falha significa agora um lançamento com alvo sem nenhum sucesso; um lançamento exatamente no alvo é um sucesso.',
-        'A versão 1 verificava todas as mensagens, incluindo comandos API como !splay fireballsound, por isso os ouvintes convertidos verificam todos os tipos de mensagem. Os ouvintes atualizados pelas versões 2.0.0 a 2.1.0 ignoram comandos API; na primeira vez que um deles corresponderia a um comando API, o CRL sussurra ao mestre um botão que corrige isso.',
+        'A versão 1 verificava todas as mensagens, incluindo comandos API como !splay fireballsound, por isso os ouvintes convertidos verificam todos os tipos de mensagem. Os ouvintes atualizados pelas versões 2.0.0 a 2.1.0 ignoram comandos API; na primeira vez que um deles corresponderia a um comando API, o CRL sussurra ao Mestre um botão que corrige isso.',
         'Para corrigir todos os ouvintes atualizados de uma só vez, escreva !crl allowapi. Indica os ouvintes que ignoram os comandos API e pergunta antes de os alterar.',
         'Os comandos da versão 1 continuam a funcionar:',
       ],

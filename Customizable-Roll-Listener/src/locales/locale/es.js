@@ -27,7 +27,7 @@ const TRANSLATION = {
     inspectOff: 'Dejar de inspeccionar',
     new: 'Nuevo oyente',
     openJournal: 'Abrir en el Diario',
-    rebuildJournal: 'Regenerar folletos',
+    rebuildJournal: 'Regenerar documentos',
     rename: 'Renombrar',
     setCommands: 'Definir comandos',
     settings: 'Ajustes',
@@ -50,7 +50,7 @@ const TRANSLATION = {
     templates:
       'Plantillas de tirada separadas por espacios - none para sin plantilla - vacío para cualquiera - Inspeccionar muestra la plantilla de una tirada',
     types: 'Tipos de mensaje separados por espacios - vacío para cualquiera excepto api',
-    text: 'Texto que buscar - consulta el folleto de ayuda - vacío para cualquiera',
+    text: 'Texto que buscar - consulta el documento de ayuda - vacío para cualquiera',
     exclude: 'Texto que detiene al oyente - separa los fragmentos con && - vacío para ninguno',
     regex: 'Cómo interpretar el texto',
     who: 'Nombres de autores o personajes separados por comas - vacío para cualquiera',
@@ -58,7 +58,7 @@ const TRANSLATION = {
     fields: 'Campos de la plantilla como subcategory=Attack && title~sword - vacío para cualquiera',
     results: 'Resultado de la tirada',
     total:
-      'Total de la tirada como 15 o 19-20 - consulta el folleto de ayuda - vacío para cualquiera',
+      'Total de la tirada como 15 o 19-20 - consulta el documento de ayuda - vacío para cualquiera',
     natural: 'Resultado natural del dado como 20 o 1-2 - vacío para cualquiera',
     dice: 'Qué dados miran las comprobaciones',
     cooldown: 'Segundos de espera antes de volver a activarse - 0 para ninguno',
@@ -124,7 +124,7 @@ const TRANSLATION = {
     },
     language: {
       label: 'Idioma',
-      desc: 'Idioma de los menús, mensajes y folletos.',
+      desc: 'Idioma de los menús, mensajes y documentos.',
     },
     showReadyMessage: {
       label: 'Mostrar el aviso de listo al cargar',
@@ -187,7 +187,7 @@ const TRANSLATION = {
     deleted: 'Se eliminó el oyente "{name}".',
     inspectOn: 'Se inspeccionará el siguiente mensaje del chat y se te susurrará el resultado.',
     inspectOff: 'Se ha desactivado el inspector.',
-    journalRebuilt: 'Se regeneraron los folletos "{help}" y "{deck}".',
+    journalRebuilt: 'Se regeneraron los documentos "{help}" y "{deck}".',
   },
   errors: {
     gmOnly: 'Solo un DJ puede usar los comandos de Customizable Roll Listener.',
@@ -250,19 +250,19 @@ const TRANSLATION = {
     inspectOff: 'Deja de esperar un mensaje que inspeccionar.',
     onOff: 'Activa o desactiva toda la escucha.',
     config: 'Muestra o cambia los ajustes globales.',
-    journal: 'Regenera los folletos Help y Command Deck.',
+    journal: 'Regenera los documentos Help y Command Deck.',
     help: 'Muestra esta lista.',
     optionsTitle: 'Opciones',
     options:
       'Opciones: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name y --commands. Se pueden usar nombres en lugar de ID.',
     placeholders:
       'Los comandos pueden usar ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} y ${field:name}.',
-    handouts: 'El folleto "{help}" lo explica todo; el folleto "{deck}" tiene botones.',
+    handouts: 'El documento "{help}" lo explica todo; el documento "{deck}" tiene botones.',
   },
   store: {
     bio: 'Este personaje pertenece al mod Customizable Roll Listener. Cada habilidad es un oyente: la habilidad contiene los comandos que se ejecutan y su descripción contiene las reglas del oyente.',
     bioHelp:
-      'Aquí puedes editar los comandos. Cambia las reglas con !crl o desde el folleto Command Deck (Panel de comandos). Borrar una habilidad borra su oyente.',
+      'Aquí puedes editar los comandos. Cambia las reglas con !crl o desde el documento Command Deck (Panel de comandos). Borrar una habilidad borra su oyente.',
   },
   deck: {
     subtitle: 'Panel de comandos',
@@ -272,14 +272,14 @@ const TRANSLATION = {
     listeningDesc: 'Activa o desactiva todos los oyentes a la vez.',
     tools: 'Herramientas',
     toolsDesc:
-      'Inspecciona un mensaje del chat, cambia los ajustes, regenera los folletos o lee la ayuda.',
+      'Inspecciona un mensaje del chat, cambia los ajustes, regenera los documentos o lee la ayuda.',
     footer:
-      'Todos los comandos son solo para el DJ. Consulta el folleto "{help}" para más detalles.',
+      'Todos los comandos son solo para el DJ. Consulta el documento "{help}" para más detalles.',
   },
   handout: {
     versionLabel: 'Versión',
     subtitle: 'Escucha los dados, escucha la acción',
-    footer: 'Los botones de todos los comandos están en el folleto "{deck}".',
+    footer: 'Los botones de todos los comandos están en el documento "{deck}".',
     overview: {
       heading: 'Descripción general',
       body: 'Customizable Roll Listener (CRL) vigila el chat y ejecuta los comandos que elijas cuando un mensaje coincide con un oyente. Un oyente puede fijarse en la plantilla de tirada, el texto, quién envió el mensaje y las tiradas que contiene: críticos, pifias, éxitos, fallos, totales y resultados naturales de los dados. Los comandos pueden ser cualquier cosa que escribirías en el chat, incluidos comandos de otros mods, así que CRL puede reproducir sonidos, tirar en tablas, publicar emotes, aplicar marcadores de estado y mucho más.',
@@ -287,7 +287,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Inicio rápido',
       steps: [
-        'Escribe !crl en el chat (o haz clic en Oyentes en el folleto Command Deck, el Panel de comandos).',
+        'Escribe !crl en el chat (o haz clic en Oyentes en el documento Command Deck, el Panel de comandos).',
         'Haz clic en Nuevo oyente y ponle un nombre, como Sonido Crítico.',
         'Haz clic en Cambiar junto a Resultado de la tirada y elige Crítico.',
         'Haz clic en Definir comandos e introduce lo que se debe ejecutar, por ejemplo !roll20AM --audio,play|Crit.',
@@ -413,7 +413,7 @@ const TRANSLATION = {
       points: [
         'Cada línea se envía como un mensaje de chat independiente, salvo un bloque {{ … }} repartido en varias líneas (una plantilla de tirada o un script de ScriptCards), que se mantiene unido.',
         'Los comandos se envían como CRL o como el personaje que tiró, según lo que indique cada oyente o los ajustes. Otros mods ven los comandos enviados por CRL como procedentes de la API.',
-        'Los comandos pueden usar tiradas en línea, plantillas de tirada, @{Character|attribute} y %{Character|ability}. Las referencias al token seleccionado (@{selected|…}) y las consultas (?{…}) no funcionan, porque no hay nadie a quien preguntar.',
+        'Los comandos pueden usar tiradas en línea, plantillas de tirada, @{Character|attribute} y %{Character|ability}. Las referencias a la ficha seleccionada (@{selected|…}) y las consultas (?{…}) no funcionan, porque no hay nadie a quien preguntar.',
         'Los oyentes se comprueban en orden. Un oyente con Detenerse tras este impide que los oyentes siguientes se activen con el mismo mensaje.',
         'El enfriamiento impide que un oyente vuelva a activarse durante esos segundos.',
         'CRL ignora sus propios mensajes. Si aun así un oyente se activa más de 20 veces en 10 segundos, se desactiva y se avisa al DJ.',
@@ -481,7 +481,7 @@ const TRANSLATION = {
     },
   },
   welcome: {
-    body: '**Customizable Roll Listener {version}** está instalado. Ejecuta comandos de chat cuando aparece en el chat una tirada o un mensaje que coincide. Crea tu primer oyente con {button}, o abre el folleto de ayuda.',
+    body: '**Customizable Roll Listener {version}** está instalado. Ejecuta comandos de chat cuando aparece en el chat una tirada o un mensaje que coincide. Crea tu primer oyente con {button}, o abre el documento de ayuda.',
   },
   ready: {
     body: '**Customizable Roll Listener {version}** está listo.',

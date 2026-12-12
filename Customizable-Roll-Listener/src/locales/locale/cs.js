@@ -407,7 +407,7 @@ const TRANSLATION = {
       points: [
         'Každý řádek se odešle jako samostatná zpráva v chatu, kromě bloku {{ … }} rozloženého na více řádků (šablona hodu nebo skript ScriptCards), který zůstane pohromadě.',
         'Příkazy se odesílají jako CRL, nebo jako postava, která házela, podle nastavení posluchače nebo globálního nastavení. Jiné mody vidí příkazy odeslané CRL, jako by přišly z API.',
-        'Příkazy mohou používat inline hody, šablony hodů, @{Character|attribute} a %{Character|ability}. Odkazy na vybraný token (@{selected|…}) a dotazy (?{…}) nefungují, protože není koho se zeptat.',
+        'Příkazy mohou používat inline hody, šablony hodů, @{Character|attribute} a %{Character|ability}. Odkazy na vybraný žeton (@{selected|…}) a dotazy (?{…}) nefungují, protože není koho se zeptat.',
         'Posluchači se kontrolují postupně. Posluchač s volbou Zastavit po tomto zabrání, aby se na stejnou zprávu spustili další posluchači.',
         'Prodleva zabrání posluchači, aby se po daný počet sekund znovu spustil.',
         'CRL ignoruje své vlastní zprávy. Pokud se posluchač přesto spustí více než 20krát za 10 sekund, vypne se a PJ dostane zprávu.',

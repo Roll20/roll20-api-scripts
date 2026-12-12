@@ -250,7 +250,7 @@ const TRANSLATION = {
     inspectOff: 'Lopeta tutkittavan viestin odottaminen.',
     onOff: 'Kytke kaikki kuuntelu päälle tai pois.',
     config: 'Näytä tai muuta yleisasetuksia.',
-    journal: 'Luo Ohje- ja Komentotaulu-monisteet uudelleen.',
+    journal: 'Luo Ohje- ja Komentopaneeli-monisteet uudelleen.',
     help: 'Näytä tämä luettelo.',
     optionsTitle: 'Valitsimet',
     options:
@@ -262,10 +262,10 @@ const TRANSLATION = {
   store: {
     bio: 'Tämä hahmo kuuluu Customizable Roll Listener -modiin. Jokainen kyky on yksi kuuntelija: kyky sisältää suoritettavat komennot ja sen kuvaus kuuntelijan säännöt.',
     bioHelp:
-      'Voit muokata komentoja täällä. Muuta sääntöjä komennolla !crl tai Komentotaulu-monisteesta. Kyvyn poistaminen poistaa sen kuuntelijan.',
+      'Voit muokata komentoja täällä. Muuta sääntöjä komennolla !crl tai Komentopaneeli-monisteesta. Kyvyn poistaminen poistaa sen kuuntelijan.',
   },
   deck: {
-    subtitle: 'Komentotaulu',
+    subtitle: 'Komentopaneeli',
     listeners: 'Kuuntelijat',
     listenersDesc: 'Katso, luo, muuta ja testaa kuuntelijoita.',
     listening: 'Kuuntelu',
@@ -285,7 +285,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Pika-aloitus',
       steps: [
-        'Kirjoita chattiin !crl (tai napsauta Kuuntelijat Komentotaulu-monisteessa).',
+        'Kirjoita chattiin !crl (tai napsauta Kuuntelijat Komentopaneeli-monisteessa).',
         'Napsauta Uusi kuuntelija ja anna sille nimi, esimerkiksi Kriittinen ääni.',
         'Napsauta Muuta kohdan Heiton tulos vieressä ja valitse Kriittinen.',
         'Napsauta Aseta komennot ja kirjoita suoritettava komento, esimerkiksi !roll20AM --audio,play|Crit.',

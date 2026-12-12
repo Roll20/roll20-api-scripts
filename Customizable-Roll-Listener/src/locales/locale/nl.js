@@ -265,10 +265,10 @@ const TRANSLATION = {
   store: {
     bio: 'Dit personage hoort bij de mod Customizable Roll Listener. Elke vaardigheid is één luisteraar: de vaardigheid bevat de uit te voeren commando’s en haar beschrijving bevat de regels van de luisteraar.',
     bioHelp:
-      'Je kunt de commando’s hier bewerken. Wijzig de regels met !crl of via de handout Command Deck (Commandopaneel). Een vaardigheid verwijderen verwijdert ook haar luisteraar.',
+      'Je kunt de commando’s hier bewerken. Wijzig de regels met !crl of via de handout Command Deck. Een vaardigheid verwijderen verwijdert ook haar luisteraar.',
   },
   deck: {
-    subtitle: 'Commandopaneel',
+    subtitle: 'Command Deck',
     listeners: 'Luisteraars',
     listenersDesc: 'Bekijk, maak, wijzig en test luisteraars.',
     listening: 'Luisteren',
@@ -289,7 +289,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Snelstart',
       steps: [
-        'Typ !crl in de chat (of klik op Luisteraars in de handout Command Deck, het Commandopaneel).',
+        'Typ !crl in de chat (of klik op Luisteraars in de handout Command Deck).',
         'Klik op Nieuwe luisteraar en geef hem een naam, zoals Crit Sound.',
         'Klik op Wijzigen naast Worpresultaat en kies Kritiek.',
         'Klik op Commando’s instellen en voer in wat er moet gebeuren, bijvoorbeeld !roll20AM --audio,play|Crit.',

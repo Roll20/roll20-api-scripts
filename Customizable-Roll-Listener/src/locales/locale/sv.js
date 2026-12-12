@@ -127,7 +127,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Visa klar-meddelandet vid laddning',
-      desc: 'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till GM:en varje gång API-sandlådan startar.',
+      desc: 'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till SL:en varje gång API-sandlådan startar.',
     },
   },
   inspect: {
@@ -188,7 +188,7 @@ const TRANSLATION = {
     journalRebuilt: 'Byggde om handouterna "{help}" och "{deck}".',
   },
   errors: {
-    gmOnly: 'Endast en GM kan använda kommandona i Customizable Roll Listener.',
+    gmOnly: 'Endast en SL kan använda kommandona i Customizable Roll Listener.',
     unexpected: 'Något gick fel: {message}',
     unknownCommand: 'Okänt kommando "{command}".',
     badOption: 'Okänt alternativ --{option}.',
@@ -212,7 +212,7 @@ const TRANSLATION = {
     badSettingValue: 'Värdet "{value}" är inte giltigt för {key}.',
   },
   hints: {
-    gmOnly: 'Be din GM att ställa in lyssnare åt dig.',
+    gmOnly: 'Be din SL att ställa in lyssnare åt dig.',
     unknownCommand: 'Skriv !crl help för att se alla kommandon.',
     badOption:
       'Alternativen är --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name och --commands.',
@@ -271,7 +271,7 @@ const TRANSLATION = {
     tools: 'Verktyg',
     toolsDesc:
       'Inspektera ett chattmeddelande, ändra inställningar, bygg om handouterna eller läs hjälpen.',
-    footer: 'Alla kommandon är endast för GM:en. Se handouten "{help}" för detaljer.',
+    footer: 'Alla kommandon är endast för SL:en. Se handouten "{help}" för detaljer.',
   },
   handout: {
     versionLabel: 'Version',
@@ -352,8 +352,8 @@ const TRANSLATION = {
     commands: {
       heading: 'Chattkommandon',
       intro:
-        'Alla kommandon är endast för GM:en. En lyssnare kan anges med sitt namn eller sitt ID.',
-      mods: 'Andra mods, som ScriptCards, kan också skicka dessa kommandon. Deras svar viskas till GM:en.',
+        'Alla kommandon är endast för SL:en. En lyssnare kan anges med sitt namn eller sitt ID.',
+      mods: 'Andra mods, som ScriptCards, kan också skicka dessa kommandon. Deras svar viskas till SL:en.',
       colCommand: 'Kommando',
       colDesc: 'Vad det gör',
     },
@@ -411,7 +411,7 @@ const TRANSLATION = {
         'Kommandon kan använda inline-slag, slagmallar, @{Character|attribute} och %{Character|ability}. Referenser till markerad token (@{selected|…}) och frågor (?{…}) fungerar inte, eftersom det inte finns någon att fråga.',
         'Lyssnarna kontrolleras i ordning. En lyssnare med Stoppa efter denna hindrar senare lyssnare från att utlösas av samma meddelande.',
         'En väntetid hindrar en lyssnare från att utlösas igen under så många sekunder.',
-        'CRL ignorerar sina egna meddelanden. Om en lyssnare ändå utlöses mer än 20 gånger på 10 sekunder stängs den av och GM:en meddelas.',
+        'CRL ignorerar sina egna meddelanden. Om en lyssnare ändå utlöses mer än 20 gånger på 10 sekunder stängs den av och SL:en meddelas.',
       ],
     },
     inspector: {
@@ -441,7 +441,7 @@ const TRANSLATION = {
         'Text som bara innehåller vanliga tecken blir vanlig text och skiljer nu inte på stora och små bokstäver. Text med tecken för reguljära uttryck förblir ett reguljärt uttryck.',
         'Lyssnare med ett slagresultat men utan ## misslyckades förut med "not parseable"; nu kontrollerar de alla slag i meddelandet.',
         'Misslyckat betyder nu ett slag mot mål utan lyckade; ett slag exakt på målet är lyckat.',
-        'Version 1 kontrollerade varje meddelande, även API-kommandon som !splay fireballsound, så konverterade lyssnare kontrollerar alla meddelandetyper. Lyssnare som uppgraderats av version 2.0.0 till 2.1.0 hoppar över API-kommandon; första gången en sådan skulle ha matchat ett API-kommando viskar CRL en knapp till GM:en som rättar det.',
+        'Version 1 kontrollerade varje meddelande, även API-kommandon som !splay fireballsound, så konverterade lyssnare kontrollerar alla meddelandetyper. Lyssnare som uppgraderats av version 2.0.0 till 2.1.0 hoppar över API-kommandon; första gången en sådan skulle ha matchat ett API-kommando viskar CRL en knapp till SL:en som rättar det.',
         'Skriv !crl allowapi för att åtgärda alla uppgraderade lyssnare på en gång. Det visar lyssnarna som hoppar över API-kommandon och frågar innan de ändras.',
         'Kommandona från version 1 fungerar fortfarande:',
       ],

@@ -134,6 +134,7 @@ npm run regenerate-locales                             # re-translate everything
 - Four locales are translated at once (`--concurrency=N`, `1` for one at a time). The script slows down and retries when Google asks it to, and asks before starting unless given `--yes`.
 - It uses Google Translate's free endpoint (no key needed), masks `{placeholders}`, `--options` and `&lt;…&gt;`, keeps English when a placeholder does not survive, and formats files with the Mod's Prettier settings.
 - Review the machine translations before a release. The 2.2.0 translations were all read and corrected by hand (Claude), not machine translated.
+- Token, Command Deck, handout and GM use the shared glossary's word in each language (`mod-standardisation/shared-glossary.md`); the locales test lists the words it replaced and fails if one comes back.
 - `scripts/sync-locales.mjs` is the same file in every Mod in this repository; copy changes to the others.
 
 `tests/parse.test.mjs` checks that every literal key used in `src/` exists in `en-US.js`, and `tests/crl.test.mjs` checks that no whisper shows an untranslated key.

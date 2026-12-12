@@ -5,7 +5,7 @@
  * Name: Customizable Roll Listener
  * Script: CRL.js
  * Version: 2.2.0
- * Built: 2026-12-12T05:18:14.840Z
+ * Built: 2026-12-12T13:33:18.374Z
  */
 const CustomizableRollListenerMod = (() => {
   'use strict';
@@ -834,7 +834,7 @@ const CustomizableRollListenerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Customizable Roll Listener';
   const SCRIPT_VERSION = '2.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T05:18:14.840Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T13:33:18.374Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -1427,7 +1427,7 @@ const CustomizableRollListenerMod = (() => {
       inspectOff: "Hou op wag vir 'n boodskap om te inspekteer.",
       onOff: 'Skakel luister heeltemal aan of af.',
       config: 'Wys of verander die algemene instellings.',
-      journal: 'Herbou die Hulp- en Bevelpaneel-uitdeelstukke.',
+      journal: 'Herbou die Hulp- en Opdragpaneel-uitdeelstukke.',
       help: 'Wys hierdie lys.',
       optionsTitle: 'Opsies',
       options:
@@ -1440,10 +1440,10 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: 'Hierdie karakter behoort aan die Customizable Roll Listener-mod. Elke vermoë is een luisteraar: die vermoë bevat die bevele om uit te voer, en sy beskrywing bevat die luisteraar se reëls.',
       bioHelp:
-        "Jy kan die bevele hier wysig. Verander die reëls met !crl of vanuit die Bevelpaneel-uitdeelstuk. As jy 'n vermoë skrap, word sy luisteraar ook geskrap.",
+        "Jy kan die bevele hier wysig. Verander die reëls met !crl of vanuit die Opdragpaneel-uitdeelstuk. As jy 'n vermoë skrap, word sy luisteraar ook geskrap.",
     },
     deck: {
-      subtitle: 'Bevelpaneel',
+      subtitle: 'Opdragpaneel',
       listeners: 'Luisteraars',
       listenersDesc: 'Sien, maak, verander en toets luisteraars.',
       listening: 'Luister',
@@ -1464,7 +1464,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: 'Vinnige begin',
         steps: [
-          'Tik !crl in die klets (of klik Luisteraars in die Bevelpaneel-uitdeelstuk).',
+          'Tik !crl in die klets (of klik Luisteraars in die Opdragpaneel-uitdeelstuk).',
           "Klik Nuwe luisteraar en gee dit 'n naam, soos Kritieke Klank.",
           'Klik Verander langs Rolresultaat en kies Kritiek.',
           'Klik Stel bevele en voer in wat uitgevoer moet word, byvoorbeeld !roll20AM --audio,play|Crit.',
@@ -1587,7 +1587,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           "Elke reël word as sy eie kletsboodskap gestuur, behalwe dat 'n {{ … }}-blok oor verskeie reëls ('n rolsjabloon of ScriptCards-skrip) bymekaar gehou word.",
           'Bevele word as CRL gestuur, of as die karakter wat gegooi het, soos per luisteraar of in die instellings gestel. Ander mods sien bevele wat deur CRL gestuur word asof dit van die API kom.',
-          'Bevele kan inlyn-rolle, rolsjablone, @{Character|attribute} en %{Character|ability} gebruik. Verwysings na geselekteerde tekens (@{selected|…}) en navrae (?{…}) werk nie, want daar is niemand om te vra nie.',
+          'Bevele kan inlyn-rolle, rolsjablone, @{Character|attribute} en %{Character|ability} gebruik. Verwysings na geselekteerde tokens (@{selected|…}) en navrae (?{…}) werk nie, want daar is niemand om te vra nie.',
           "Luisteraars word in volgorde nagegaan. 'n Luisteraar wat op Stop ná hierdie een gestel is, keer dat latere luisteraars op dieselfde boodskap afgaan.",
           "'n Afkoeltyd keer dat 'n luisteraar vir soveel sekondes weer afgaan.",
           "CRL ignoreer sy eie boodskappe. As 'n luisteraar steeds meer as 20 keer in 10 sekondes afgaan, word dit afgeskakel en die GM word ingelig.",
@@ -2561,7 +2561,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           '每一行都會作為獨立的聊天訊息發送，但跨越多行的 {{ … }} 區塊（擲骰模板或 ScriptCards 腳本）會保持在一起。',
           '指令會以 CRL 或擲骰角色的身分發送，依各監聽器或設定而定。其他模組會將 CRL 發送的指令視為來自 API。',
-          '指令可以使用行內擲骰、擲骰模板、@{Character|attribute} 和 %{Character|ability}。選取 token 的參照（@{selected|…}）和詢問（?{…}）無法使用，因為沒有人可以回答。',
+          '指令可以使用行內擲骰、擲骰模板、@{Character|attribute} 和 %{Character|ability}。所選指示物的參照（@{selected|…}）和詢問（?{…}）無法使用，因為沒有人可以回答。',
           '監聽器依順序檢查。設定了「觸發後停止」的監聽器會阻止後面的監聽器對同一則訊息觸發。',
           '冷卻時間會讓監聽器在該秒數內不再觸發。',
           'CRL 會忽略自己的訊息。若某個監聽器仍在 10 秒內觸發超過 20 次，它會被關閉並通知 GM。',
@@ -3047,7 +3047,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Každý řádek se odešle jako samostatná zpráva v chatu, kromě bloku {{ … }} rozloženého na více řádků (šablona hodu nebo skript ScriptCards), který zůstane pohromadě.',
           'Příkazy se odesílají jako CRL, nebo jako postava, která házela, podle nastavení posluchače nebo globálního nastavení. Jiné mody vidí příkazy odeslané CRL, jako by přišly z API.',
-          'Příkazy mohou používat inline hody, šablony hodů, @{Character|attribute} a %{Character|ability}. Odkazy na vybraný token (@{selected|…}) a dotazy (?{…}) nefungují, protože není koho se zeptat.',
+          'Příkazy mohou používat inline hody, šablony hodů, @{Character|attribute} a %{Character|ability}. Odkazy na vybraný žeton (@{selected|…}) a dotazy (?{…}) nefungují, protože není koho se zeptat.',
           'Posluchači se kontrolují postupně. Posluchač s volbou Zastavit po tomto zabrání, aby se na stejnou zprávu spustili další posluchači.',
           'Prodleva zabrání posluchači, aby se po daný počet sekund znovu spustil.',
           'CRL ignoruje své vlastní zprávy. Pokud se posluchač přesto spustí více než 20krát za 10 sekund, vypne se a PJ dostane zprávu.',
@@ -3875,10 +3875,10 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: 'Dit personage hoort bij de mod Customizable Roll Listener. Elke vaardigheid is één luisteraar: de vaardigheid bevat de uit te voeren commando’s en haar beschrijving bevat de regels van de luisteraar.',
       bioHelp:
-        'Je kunt de commando’s hier bewerken. Wijzig de regels met !crl of via de handout Command Deck (Commandopaneel). Een vaardigheid verwijderen verwijdert ook haar luisteraar.',
+        'Je kunt de commando’s hier bewerken. Wijzig de regels met !crl of via de handout Command Deck. Een vaardigheid verwijderen verwijdert ook haar luisteraar.',
     },
     deck: {
-      subtitle: 'Commandopaneel',
+      subtitle: 'Command Deck',
       listeners: 'Luisteraars',
       listenersDesc: 'Bekijk, maak, wijzig en test luisteraars.',
       listening: 'Luisteren',
@@ -3899,7 +3899,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: 'Snelstart',
         steps: [
-          'Typ !crl in de chat (of klik op Luisteraars in de handout Command Deck, het Commandopaneel).',
+          'Typ !crl in de chat (of klik op Luisteraars in de handout Command Deck).',
           'Klik op Nieuwe luisteraar en geef hem een naam, zoals Crit Sound.',
           'Klik op Wijzigen naast Worpresultaat en kies Kritiek.',
           'Klik op Commando’s instellen en voer in wat er moet gebeuren, bijvoorbeeld !roll20AM --audio,play|Crit.',
@@ -4838,7 +4838,7 @@ const CustomizableRollListenerMod = (() => {
       inspectOff: 'Lopeta tutkittavan viestin odottaminen.',
       onOff: 'Kytke kaikki kuuntelu päälle tai pois.',
       config: 'Näytä tai muuta yleisasetuksia.',
-      journal: 'Luo Ohje- ja Komentotaulu-monisteet uudelleen.',
+      journal: 'Luo Ohje- ja Komentopaneeli-monisteet uudelleen.',
       help: 'Näytä tämä luettelo.',
       optionsTitle: 'Valitsimet',
       options:
@@ -4850,10 +4850,10 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: 'Tämä hahmo kuuluu Customizable Roll Listener -modiin. Jokainen kyky on yksi kuuntelija: kyky sisältää suoritettavat komennot ja sen kuvaus kuuntelijan säännöt.',
       bioHelp:
-        'Voit muokata komentoja täällä. Muuta sääntöjä komennolla !crl tai Komentotaulu-monisteesta. Kyvyn poistaminen poistaa sen kuuntelijan.',
+        'Voit muokata komentoja täällä. Muuta sääntöjä komennolla !crl tai Komentopaneeli-monisteesta. Kyvyn poistaminen poistaa sen kuuntelijan.',
     },
     deck: {
-      subtitle: 'Komentotaulu',
+      subtitle: 'Komentopaneeli',
       listeners: 'Kuuntelijat',
       listenersDesc: 'Katso, luo, muuta ja testaa kuuntelijoita.',
       listening: 'Kuuntelu',
@@ -4873,7 +4873,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: 'Pika-aloitus',
         steps: [
-          'Kirjoita chattiin !crl (tai napsauta Kuuntelijat Komentotaulu-monisteessa).',
+          'Kirjoita chattiin !crl (tai napsauta Kuuntelijat Komentopaneeli-monisteessa).',
           'Napsauta Uusi kuuntelija ja anna sille nimi, esimerkiksi Kriittinen ääni.',
           'Napsauta Muuta kohdan Heiton tulos vieressä ja valitse Kriittinen.',
           'Napsauta Aseta komennot ja kirjoita suoritettava komento, esimerkiksi !roll20AM --audio,play|Crit.',
@@ -5328,7 +5328,7 @@ const CustomizableRollListenerMod = (() => {
       inspectOff: 'Cesse d’attendre un message à inspecter.',
       onOff: 'Active ou désactive toute l’écoute.',
       config: 'Affiche ou modifie les paramètres généraux.',
-      journal: 'Recrée les documents Aide et Tableau de commandes.',
+      journal: 'Recrée les documents Aide et Panneau de commandes.',
       help: 'Affiche cette liste.',
       optionsTitle: 'Options',
       options:
@@ -5341,10 +5341,10 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: 'Ce personnage appartient au mod Customizable Roll Listener. Chaque capacité est un écouteur : la capacité contient les commandes à exécuter, et sa description contient les règles de l’écouteur.',
       bioHelp:
-        'Vous pouvez modifier les commandes ici. Changez les règles avec !crl ou depuis le document « Command Deck » (Tableau de commandes). Supprimer une capacité supprime son écouteur.',
+        'Vous pouvez modifier les commandes ici. Changez les règles avec !crl ou depuis le document « Command Deck » (Panneau de commandes). Supprimer une capacité supprime son écouteur.',
     },
     deck: {
-      subtitle: 'Tableau de commandes',
+      subtitle: 'Panneau de commandes',
       listeners: 'Écouteurs',
       listenersDesc: 'Voir, créer, modifier et tester les écouteurs.',
       listening: 'Écoute',
@@ -5366,7 +5366,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: 'Démarrage rapide',
         steps: [
-          'Tapez !crl dans le chat (ou cliquez sur Écouteurs dans le document Tableau de commandes, « Command Deck » dans le Journal).',
+          'Tapez !crl dans le chat (ou cliquez sur Écouteurs dans le document Panneau de commandes, « Command Deck » dans le Journal).',
           'Cliquez sur Nouvel écouteur et donnez-lui un nom, par exemple Son critique.',
           'Cliquez sur Modifier à côté de Résultat du jet et choisissez Critique.',
           'Cliquez sur Définir les commandes et saisissez ce qu’il faut exécuter, par exemple !roll20AM --audio,play|Crit.',
@@ -5820,7 +5820,7 @@ const CustomizableRollListenerMod = (() => {
       inspectOff: 'Wartet nicht mehr auf eine zu prüfende Nachricht.',
       onOff: 'Schaltet die gesamte Überwachung ein oder aus.',
       config: 'Zeigt oder ändert die globalen Einstellungen.',
-      journal: 'Erstellt die Handouts Hilfe und Befehlsdeck neu.',
+      journal: 'Erstellt die Handouts Hilfe und Command Deck neu.',
       help: 'Zeigt diese Liste.',
       optionsTitle: 'Optionen',
       options:
@@ -5832,10 +5832,10 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: 'Dieser Charakter gehört zum Mod Customizable Roll Listener. Jede Fähigkeit ist ein Listener: Die Fähigkeit enthält die auszuführenden Befehle, ihre Beschreibung die Regeln des Listeners.',
       bioHelp:
-        'Hier kannst du die Befehle bearbeiten. Ändere die Regeln mit !crl oder im Handout „Command Deck“ (Befehlsdeck). Wird eine Fähigkeit gelöscht, wird auch ihr Listener gelöscht.',
+        'Hier kannst du die Befehle bearbeiten. Ändere die Regeln mit !crl oder im Handout „Command Deck“. Wird eine Fähigkeit gelöscht, wird auch ihr Listener gelöscht.',
     },
     deck: {
-      subtitle: 'Befehlsdeck',
+      subtitle: 'Command Deck',
       listeners: 'Listener',
       listenersDesc: 'Listener ansehen, erstellen, ändern und testen.',
       listening: 'Überwachung',
@@ -5856,7 +5856,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: 'Schnellstart',
         steps: [
-          'Gib !crl im Chat ein (oder klicke im Handout Befehlsdeck – im Journal „Command Deck“ – auf Listener).',
+          'Gib !crl im Chat ein (oder klicke im Handout „Command Deck“ auf Listener).',
           'Klicke auf Neuer Listener und gib ihm einen Namen, etwa Krit-Sound.',
           'Klicke neben Wurfergebnis auf Ändern und wähle Kritisch.',
           'Klicke auf Befehle festlegen und gib ein, was ausgeführt werden soll, zum Beispiel !roll20AM --audio,play|Crit.',
@@ -6473,7 +6473,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Κάθε γραμμή στέλνεται ως ξεχωριστό μήνυμα συνομιλίας, εκτός από ένα μπλοκ {{ … }} που εκτείνεται σε πολλές γραμμές (ένα πρότυπο ζαριάς ή σενάριο ScriptCards), το οποίο μένει ενιαίο.',
           'Οι εντολές στέλνονται ως CRL ή ως ο χαρακτήρας που έριξε, όπως ορίζεται ανά ακροατή ή στις ρυθμίσεις. Τα άλλα mods βλέπουν τις εντολές που στέλνει το CRL ως προερχόμενες από το API.',
-          'Οι εντολές μπορούν να χρησιμοποιούν ενσωματωμένες ζαριές, πρότυπα ζαριάς, @{Character|attribute} και %{Character|ability}. Οι αναφορές σε επιλεγμένο token (@{selected|…}) και τα ερωτήματα (?{…}) δεν λειτουργούν, γιατί δεν υπάρχει κάποιος να ερωτηθεί.',
+          'Οι εντολές μπορούν να χρησιμοποιούν ενσωματωμένες ζαριές, πρότυπα ζαριάς, @{Character|attribute} και %{Character|ability}. Οι αναφορές σε επιλεγμένο πιόνι (@{selected|…}) και τα ερωτήματα (?{…}) δεν λειτουργούν, γιατί δεν υπάρχει κάποιος να ερωτηθεί.',
           'Οι ακροατές ελέγχονται με τη σειρά. Ένας ακροατής με Διακοπή μετά από αυτόν εμποδίζει τους επόμενους ακροατές να ενεργοποιηθούν στο ίδιο μήνυμα.',
           'Ο χρόνος αναμονής εμποδίζει έναν ακροατή να ενεργοποιηθεί ξανά για τόσα δευτερόλεπτα.',
           'Το CRL αγνοεί τα δικά του μηνύματα. Αν ένας ακροατής ενεργοποιηθεί πάνω από 20 φορές σε 10 δευτερόλεπτα, απενεργοποιείται και ενημερώνεται ο GM.',
@@ -8746,7 +8746,7 @@ const CustomizableRollListenerMod = (() => {
       inspectOff: '검사할 메시지 대기를 중지합니다.',
       onOff: '감지 전체를 켜거나 끕니다.',
       config: '전역 설정을 표시하거나 변경합니다.',
-      journal: '도움말 및 커맨드 덱 핸드아웃을 다시 만듭니다.',
+      journal: '도움말 및 명령 덱 핸드아웃을 다시 만듭니다.',
       help: '이 목록을 표시합니다.',
       optionsTitle: '옵션',
       options:
@@ -8758,10 +8758,10 @@ const CustomizableRollListenerMod = (() => {
     store: {
       bio: '이 캐릭터는 Customizable Roll Listener 모드가 사용합니다. 어빌리티 하나가 리스너 하나이며, 어빌리티에는 실행할 명령어가, 설명에는 리스너의 규칙이 저장됩니다.',
       bioHelp:
-        '명령어는 여기에서 편집할 수 있습니다. 규칙은 !crl이나 커맨드 덱 핸드아웃에서 변경하세요. 어빌리티를 삭제하면 해당 리스너도 삭제됩니다.',
+        '명령어는 여기에서 편집할 수 있습니다. 규칙은 !crl이나 명령 덱 핸드아웃에서 변경하세요. 어빌리티를 삭제하면 해당 리스너도 삭제됩니다.',
     },
     deck: {
-      subtitle: '커맨드 덱',
+      subtitle: '명령 덱',
       listeners: '리스너',
       listenersDesc: '리스너를 확인하고, 만들고, 변경하고, 테스트합니다.',
       listening: '감지',
@@ -8781,7 +8781,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: '빠른 시작',
         steps: [
-          '채팅에 !crl을 입력합니다(또는 커맨드 덱 핸드아웃에서 리스너를 클릭합니다).',
+          '채팅에 !crl을 입력합니다(또는 명령 덱 핸드아웃에서 리스너를 클릭합니다).',
           '새 리스너를 클릭하고 치명타 소리 같은 이름을 붙입니다.',
           '굴림 결과 옆의 변경을 클릭하고 치명타를 선택합니다.',
           '명령어 설정을 클릭하고 실행할 내용을 입력합니다(예: !roll20AM --audio,play|Crit).',
@@ -9009,7 +9009,7 @@ const CustomizableRollListenerMod = (() => {
       inspectOff: 'Przestań badać',
       new: 'Nowy listener',
       openJournal: 'Otwórz w Dzienniku',
-      rebuildJournal: 'Odtwórz notatki',
+      rebuildJournal: 'Odtwórz materiały',
       rename: 'Zmień nazwę',
       setCommands: 'Ustaw polecenia',
       settings: 'Ustawienia',
@@ -9032,14 +9032,14 @@ const CustomizableRollListenerMod = (() => {
       templates:
         'Szablony rzutów oddzielone spacjami - none = bez szablonu - puste dla dowolnego - Zbadaj pokazuje szablon rzutu',
       types: 'Typy wiadomości oddzielone spacjami - puste dla wszystkich oprócz api',
-      text: 'Tekst do wyszukania - zobacz notatkę Pomoc - puste dla dowolnego',
+      text: 'Tekst do wyszukania - zobacz materiał Pomoc - puste dla dowolnego',
       exclude: 'Tekst zatrzymujący listener - fragmenty oddzielaj && - puste aby nic nie wykluczać',
       regex: 'Jak czytać tekst',
       who: 'Nazwy nadawców lub postaci oddzielone przecinkami - puste dla każdego',
       players: 'Nazwy graczy oddzielone przecinkami - puste dla każdego',
       fields: 'Pola szablonu np. subcategory=Attack && title~sword - puste dla dowolnych',
       results: 'Wynik rzutu',
-      total: 'Suma rzutu np. 15 lub 19-20 - zobacz notatkę Pomoc - puste dla dowolnej',
+      total: 'Suma rzutu np. 15 lub 19-20 - zobacz materiał Pomoc - puste dla dowolnej',
       natural: 'Naturalny wynik kości np. 20 lub 1-2 - puste dla dowolnego',
       dice: 'Które kości są sprawdzane',
       cooldown: 'Sekundy oczekiwania przed ponownym uruchomieniem - 0 bez czekania',
@@ -9105,7 +9105,7 @@ const CustomizableRollListenerMod = (() => {
       },
       language: {
         label: 'Język',
-        desc: 'Język menu, komunikatów i notatek.',
+        desc: 'Język menu, komunikatów i materiałów.',
       },
       showReadyMessage: {
         label: 'Pokazuj komunikat gotowości przy wczytaniu',
@@ -9168,7 +9168,7 @@ const CustomizableRollListenerMod = (() => {
       deleted: 'Usunięto listener „{name}”.',
       inspectOn: 'Następna wiadomość na czacie zostanie zbadana, a wynik wysłany Ci szeptem.',
       inspectOff: 'Inspektor został wyłączony.',
-      journalRebuilt: 'Odtworzono notatki „{help}” i „{deck}”.',
+      journalRebuilt: 'Odtworzono materiały „{help}” i „{deck}”.',
     },
     errors: {
       gmOnly: 'Tylko MG może używać poleceń Customizable Roll Listener.',
@@ -9232,19 +9232,19 @@ const CustomizableRollListenerMod = (() => {
       inspectOff: 'Przestań czekać na wiadomość do zbadania.',
       onOff: 'Włącz lub wyłącz całe nasłuchiwanie.',
       config: 'Pokaż lub zmień ustawienia globalne.',
-      journal: 'Odtwórz notatki Pomoc i Panel poleceń.',
+      journal: 'Odtwórz materiały Pomoc i Panel poleceń.',
       help: 'Pokaż tę listę.',
       optionsTitle: 'Opcje',
       options:
         'Opcje: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name i --commands. Zamiast identyfikatorów można używać nazw.',
       placeholders:
         'Polecenia mogą używać ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
-      handouts: 'Notatka „{help}” wyjaśnia wszystko; notatka „{deck}” zawiera przyciski.',
+      handouts: 'Materiał „{help}” wyjaśnia wszystko; materiał „{deck}” zawiera przyciski.',
     },
     store: {
       bio: 'Ta postać należy do moda Customizable Roll Listener. Każda zdolność to jeden listener: zdolność zawiera polecenia do wykonania, a jej opis zawiera reguły listenera.',
       bioHelp:
-        'Tutaj możesz edytować polecenia. Reguły zmienisz za pomocą !crl lub w notatce Panel poleceń. Usunięcie zdolności usuwa jej listener.',
+        'Tutaj możesz edytować polecenia. Reguły zmienisz za pomocą !crl lub w materiale Panel poleceń. Usunięcie zdolności usuwa jej listener.',
     },
     deck: {
       subtitle: 'Panel poleceń',
@@ -9254,13 +9254,13 @@ const CustomizableRollListenerMod = (() => {
       listeningDesc: 'Włącz lub wyłącz wszystkie listenery naraz.',
       tools: 'Narzędzia',
       toolsDesc:
-        'Zbadaj wiadomość na czacie, zmień ustawienia, odtwórz notatki lub przeczytaj pomoc.',
-      footer: 'Wszystkie polecenia są tylko dla MG. Szczegóły znajdziesz w notatce „{help}”.',
+        'Zbadaj wiadomość na czacie, zmień ustawienia, odtwórz materiały lub przeczytaj pomoc.',
+      footer: 'Wszystkie polecenia są tylko dla MG. Szczegóły znajdziesz w materiale „{help}”.',
     },
     handout: {
       versionLabel: 'Wersja',
       subtitle: 'Usłysz kości, usłysz akcję',
-      footer: 'Przyciski wszystkich poleceń znajdują się w notatce „{deck}”.',
+      footer: 'Przyciski wszystkich poleceń znajdują się w materiale „{deck}”.',
       overview: {
         heading: 'Przegląd',
         body: 'Customizable Roll Listener (CRL) obserwuje czat i wykonuje wybrane przez Ciebie polecenia, gdy wiadomość pasuje do listenera. Listener może sprawdzać szablon rzutu, tekst, nadawcę wiadomości oraz zawarte w niej rzuty: trafienia krytyczne, krytyczne porażki, sukcesy, porażki, sumy i naturalne wyniki kości. Poleceniem może być wszystko, co możesz wpisać na czacie, także polecenia innych modów, więc CRL może odtwarzać dźwięki, losować z tabel losowych, wysyłać wiadomości /em, nakładać znaczniki stanu i nie tylko.',
@@ -9268,7 +9268,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: 'Szybki start',
         steps: [
-          'Wpisz !crl na czacie (lub kliknij Listenery w notatce Panel poleceń).',
+          'Wpisz !crl na czacie (lub kliknij Listenery w materiale Panel poleceń).',
           'Kliknij Nowy listener i nadaj mu nazwę, np. Dźwięk krytyka.',
           'Kliknij Zmień obok Wynik rzutu i wybierz Krytyczny sukces.',
           'Kliknij Ustaw polecenia i wpisz, co ma zostać wykonane, np. !roll20AM --audio,play|Crit.',
@@ -9393,7 +9393,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Każdy wiersz jest wysyłany jako osobna wiadomość na czacie, z wyjątkiem bloku {{ … }} rozciągniętego na kilka wierszy (szablonu rzutu lub skryptu ScriptCards), który pozostaje w całości.',
           'Polecenia są wysyłane jako CRL lub jako postać, która rzucała, zgodnie z ustawieniem listenera lub ustawieniami ogólnymi. Inne mody widzą polecenia wysłane przez CRL jako pochodzące z API.',
-          'Polecenia mogą używać rzutów inline, szablonów rzutów, @{Character|attribute} i %{Character|ability}. Odwołania do zaznaczonego tokena (@{selected|…}) i zapytania (?{…}) nie działają, bo nie ma kogo zapytać.',
+          'Polecenia mogą używać rzutów inline, szablonów rzutów, @{Character|attribute} i %{Character|ability}. Odwołania do zaznaczonego żetonu (@{selected|…}) i zapytania (?{…}) nie działają, bo nie ma kogo zapytać.',
           'Listenery są sprawdzane po kolei. Listener z ustawieniem Zatrzymaj po tym nie pozwala kolejnym listenerom uruchomić się na tej samej wiadomości.',
           'Czas odnowienia nie pozwala listenerowi uruchomić się ponownie przez podaną liczbę sekund.',
           'CRL ignoruje własne wiadomości. Jeśli listener mimo to uruchomi się więcej niż 20 razy w ciągu 10 sekund, zostanie wyłączony, a MG dostanie powiadomienie.',
@@ -9461,7 +9461,7 @@ const CustomizableRollListenerMod = (() => {
       },
     },
     welcome: {
-      body: '**Customizable Roll Listener {version}** jest zainstalowany. Uruchamia polecenia czatu, gdy na czacie pojawi się pasujący rzut lub wiadomość. Utwórz pierwszego listenera przyciskiem {button} albo otwórz notatkę Pomoc.',
+      body: '**Customizable Roll Listener {version}** jest zainstalowany. Uruchamia polecenia czatu, gdy na czacie pojawi się pasujący rzut lub wiadomość. Utwórz pierwszego listenera przyciskiem {button} albo otwórz materiał Pomoc.',
     },
     ready: {
       body: '**Customizable Roll Listener {version}** jest gotowy.',
@@ -9599,7 +9599,7 @@ const CustomizableRollListenerMod = (() => {
       },
       showReadyMessage: {
         label: 'Mostrar a mensagem de pronto ao carregar',
-        desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+        desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
       },
     },
     inspect: {
@@ -9662,7 +9662,7 @@ const CustomizableRollListenerMod = (() => {
       journalRebuilt: 'Os folhetos "{help}" e "{deck}" foram recriados.',
     },
     errors: {
-      gmOnly: 'Só o mestre pode utilizar os comandos do Customizable Roll Listener.',
+      gmOnly: 'Só o Mestre pode utilizar os comandos do Customizable Roll Listener.',
       unexpected: 'Algo correu mal: {message}',
       unknownCommand: 'Comando desconhecido "{command}".',
       badOption: 'Opção desconhecida --{option}.',
@@ -9686,7 +9686,7 @@ const CustomizableRollListenerMod = (() => {
       badSettingValue: 'O valor "{value}" não é válido para {key}.',
     },
     hints: {
-      gmOnly: 'Peça ao seu mestre que configure ouvintes por si.',
+      gmOnly: 'Peça ao seu Mestre que configure ouvintes por si.',
       unknownCommand: 'Escreva !crl help para ver todos os comandos.',
       badOption:
         'As opções são --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands.',
@@ -9747,7 +9747,7 @@ const CustomizableRollListenerMod = (() => {
       toolsDesc:
         'Inspecione uma mensagem do chat, altere as definições, recrie os folhetos ou leia a ajuda.',
       footer:
-        'Todos os comandos são exclusivos do mestre. Consulte o folheto "{help}" para mais pormenores.',
+        'Todos os comandos são exclusivos do Mestre. Consulte o folheto "{help}" para mais pormenores.',
     },
     handout: {
       versionLabel: 'Versão',
@@ -9828,8 +9828,8 @@ const CustomizableRollListenerMod = (() => {
       commands: {
         heading: 'Comandos de chat',
         intro:
-          'Todos os comandos são exclusivos do mestre. Um ouvinte pode ser indicado pelo nome ou pelo ID.',
-        mods: 'Outros mods, como o ScriptCards, também podem enviar estes comandos. As suas respostas são sussurradas ao mestre.',
+          'Todos os comandos são exclusivos do Mestre. Um ouvinte pode ser indicado pelo nome ou pelo ID.',
+        mods: 'Outros mods, como o ScriptCards, também podem enviar estes comandos. As suas respostas são sussurradas ao Mestre.',
         colCommand: 'Comando',
         colDesc: 'O que faz',
       },
@@ -9888,7 +9888,7 @@ const CustomizableRollListenerMod = (() => {
           'Os comandos podem usar lançamentos em linha, modelos de lançamento, @{Character|attribute} e %{Character|ability}. As referências ao token selecionado (@{selected|…}) e as consultas (?{…}) não funcionam, porque não há ninguém a quem perguntar.',
           'Os ouvintes são verificados por ordem. Um ouvinte com Parar após este impede que os ouvintes seguintes sejam acionados pela mesma mensagem.',
           'O tempo de espera impede que um ouvinte volte a ser acionado durante esse número de segundos.',
-          'O CRL ignora as suas próprias mensagens. Se, mesmo assim, um ouvinte for acionado mais de 20 vezes em 10 segundos, é desligado e o mestre é avisado.',
+          'O CRL ignora as suas próprias mensagens. Se, mesmo assim, um ouvinte for acionado mais de 20 vezes em 10 segundos, é desligado e o Mestre é avisado.',
         ],
       },
       inspector: {
@@ -9918,7 +9918,7 @@ const CustomizableRollListenerMod = (() => {
           'O texto que só contém caracteres comuns passa a texto simples e agora ignora maiúsculas e minúsculas. O texto que usa símbolos de expressão regular continua a ser uma expressão regular.',
           'Os ouvintes com resultado de lançamento mas sem ## falhavam com "not parseable"; agora verificam todos os lançamentos da mensagem.',
           'Falha significa agora um lançamento com alvo sem nenhum sucesso; um lançamento exatamente no alvo é um sucesso.',
-          'A versão 1 verificava todas as mensagens, incluindo comandos API como !splay fireballsound, por isso os ouvintes convertidos verificam todos os tipos de mensagem. Os ouvintes atualizados pelas versões 2.0.0 a 2.1.0 ignoram comandos API; na primeira vez que um deles corresponderia a um comando API, o CRL sussurra ao mestre um botão que corrige isso.',
+          'A versão 1 verificava todas as mensagens, incluindo comandos API como !splay fireballsound, por isso os ouvintes convertidos verificam todos os tipos de mensagem. Os ouvintes atualizados pelas versões 2.0.0 a 2.1.0 ignoram comandos API; na primeira vez que um deles corresponderia a um comando API, o CRL sussurra ao Mestre um botão que corrige isso.',
           'Para corrigir todos os ouvintes atualizados de uma só vez, escreva !crl allowapi. Indica os ouvintes que ignoram os comandos API e pergunta antes de os alterar.',
           'Os comandos da versão 1 continuam a funcionar:',
         ],
@@ -10090,7 +10090,7 @@ const CustomizableRollListenerMod = (() => {
       },
       showReadyMessage: {
         label: 'Mostrar a mensagem de pronto ao carregar',
-        desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
+        desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
       },
     },
     inspect: {
@@ -10153,7 +10153,7 @@ const CustomizableRollListenerMod = (() => {
       journalRebuilt: 'Os folhetos "{help}" e "{deck}" foram recriados.',
     },
     errors: {
-      gmOnly: 'Somente o mestre pode usar os comandos do Customizable Roll Listener.',
+      gmOnly: 'Somente o Mestre pode usar os comandos do Customizable Roll Listener.',
       unexpected: 'Algo deu errado: {message}',
       unknownCommand: 'Comando desconhecido "{command}".',
       badOption: 'Opção desconhecida --{option}.',
@@ -10177,7 +10177,7 @@ const CustomizableRollListenerMod = (() => {
       badSettingValue: 'O valor "{value}" não é válido para {key}.',
     },
     hints: {
-      gmOnly: 'Peça ao seu mestre para configurar ouvintes para você.',
+      gmOnly: 'Peça ao seu Mestre para configurar ouvintes para você.',
       unknownCommand: 'Digite !crl help para ver todos os comandos.',
       badOption:
         'As opções são --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name e --commands.',
@@ -10238,7 +10238,7 @@ const CustomizableRollListenerMod = (() => {
       toolsDesc:
         'Inspecione uma mensagem do chat, altere as configurações, recrie os folhetos ou leia a ajuda.',
       footer:
-        'Todos os comandos são exclusivos do mestre. Veja o folheto "{help}" para mais detalhes.',
+        'Todos os comandos são exclusivos do Mestre. Veja o folheto "{help}" para mais detalhes.',
     },
     handout: {
       versionLabel: 'Versão',
@@ -10319,8 +10319,8 @@ const CustomizableRollListenerMod = (() => {
       commands: {
         heading: 'Comandos de chat',
         intro:
-          'Todos os comandos são exclusivos do mestre. Um ouvinte pode ser indicado pelo nome ou pelo ID.',
-        mods: 'Outros mods, como ScriptCards, também podem enviar esses comandos. Suas respostas são sussurradas para o mestre.',
+          'Todos os comandos são exclusivos do Mestre. Um ouvinte pode ser indicado pelo nome ou pelo ID.',
+        mods: 'Outros mods, como ScriptCards, também podem enviar esses comandos. Suas respostas são sussurradas para o Mestre.',
         colCommand: 'Comando',
         colDesc: 'O que faz',
       },
@@ -10379,7 +10379,7 @@ const CustomizableRollListenerMod = (() => {
           'Os comandos podem usar rolagens em linha, modelos de rolagem, @{Character|attribute} e %{Character|ability}. Referências ao token selecionado (@{selected|…}) e consultas (?{…}) não funcionam, porque não há ninguém a quem perguntar.',
           'Os ouvintes são verificados em ordem. Um ouvinte com Parar após este impede que os ouvintes seguintes sejam acionados pela mesma mensagem.',
           'A recarga impede que um ouvinte seja acionado de novo durante esse número de segundos.',
-          'O CRL ignora as próprias mensagens. Se mesmo assim um ouvinte for acionado mais de 20 vezes em 10 segundos, ele é desligado e o mestre é avisado.',
+          'O CRL ignora as próprias mensagens. Se mesmo assim um ouvinte for acionado mais de 20 vezes em 10 segundos, ele é desligado e o Mestre é avisado.',
         ],
       },
       inspector: {
@@ -10409,7 +10409,7 @@ const CustomizableRollListenerMod = (() => {
           'Texto com apenas caracteres comuns vira texto simples e agora ignora maiúsculas e minúsculas. Texto com símbolos de expressão regular continua sendo uma expressão regular.',
           'Ouvintes com resultado de rolagem mas sem ## falhavam com "not parseable"; agora eles verificam todas as rolagens da mensagem.',
           'Falha agora significa uma rolagem com alvo sem nenhum sucesso; uma rolagem exatamente no alvo é um sucesso.',
-          'A versão 1 verificava todas as mensagens, incluindo comandos API como !splay fireballsound, então os ouvintes convertidos verificam todos os tipos de mensagem. Ouvintes atualizados pelas versões 2.0.0 a 2.1.0 ignoram comandos API; na primeira vez que um deles corresponderia a um comando API, o CRL sussurra ao mestre um botão que corrige isso.',
+          'A versão 1 verificava todas as mensagens, incluindo comandos API como !splay fireballsound, então os ouvintes convertidos verificam todos os tipos de mensagem. Ouvintes atualizados pelas versões 2.0.0 a 2.1.0 ignoram comandos API; na primeira vez que um deles corresponderia a um comando API, o CRL sussurra ao Mestre um botão que corrige isso.',
           'Para corrigir todos os ouvintes atualizados de uma vez, digite !crl allowapi. Ele lista os ouvintes que ignoram comandos API e pergunta antes de alterá-los.',
           'Os comandos da versão 1 continuam funcionando:',
         ],
@@ -10973,7 +10973,7 @@ const CustomizableRollListenerMod = (() => {
       inspectOff: 'Dejar de inspeccionar',
       new: 'Nuevo oyente',
       openJournal: 'Abrir en el Diario',
-      rebuildJournal: 'Regenerar folletos',
+      rebuildJournal: 'Regenerar documentos',
       rename: 'Renombrar',
       setCommands: 'Definir comandos',
       settings: 'Ajustes',
@@ -10996,7 +10996,7 @@ const CustomizableRollListenerMod = (() => {
       templates:
         'Plantillas de tirada separadas por espacios - none para sin plantilla - vacío para cualquiera - Inspeccionar muestra la plantilla de una tirada',
       types: 'Tipos de mensaje separados por espacios - vacío para cualquiera excepto api',
-      text: 'Texto que buscar - consulta el folleto de ayuda - vacío para cualquiera',
+      text: 'Texto que buscar - consulta el documento de ayuda - vacío para cualquiera',
       exclude: 'Texto que detiene al oyente - separa los fragmentos con && - vacío para ninguno',
       regex: 'Cómo interpretar el texto',
       who: 'Nombres de autores o personajes separados por comas - vacío para cualquiera',
@@ -11005,7 +11005,7 @@ const CustomizableRollListenerMod = (() => {
         'Campos de la plantilla como subcategory=Attack && title~sword - vacío para cualquiera',
       results: 'Resultado de la tirada',
       total:
-        'Total de la tirada como 15 o 19-20 - consulta el folleto de ayuda - vacío para cualquiera',
+        'Total de la tirada como 15 o 19-20 - consulta el documento de ayuda - vacío para cualquiera',
       natural: 'Resultado natural del dado como 20 o 1-2 - vacío para cualquiera',
       dice: 'Qué dados miran las comprobaciones',
       cooldown: 'Segundos de espera antes de volver a activarse - 0 para ninguno',
@@ -11071,7 +11071,7 @@ const CustomizableRollListenerMod = (() => {
       },
       language: {
         label: 'Idioma',
-        desc: 'Idioma de los menús, mensajes y folletos.',
+        desc: 'Idioma de los menús, mensajes y documentos.',
       },
       showReadyMessage: {
         label: 'Mostrar el aviso de listo al cargar',
@@ -11134,7 +11134,7 @@ const CustomizableRollListenerMod = (() => {
       deleted: 'Se eliminó el oyente "{name}".',
       inspectOn: 'Se inspeccionará el siguiente mensaje del chat y se te susurrará el resultado.',
       inspectOff: 'Se ha desactivado el inspector.',
-      journalRebuilt: 'Se regeneraron los folletos "{help}" y "{deck}".',
+      journalRebuilt: 'Se regeneraron los documentos "{help}" y "{deck}".',
     },
     errors: {
       gmOnly: 'Solo un DJ puede usar los comandos de Customizable Roll Listener.',
@@ -11197,19 +11197,19 @@ const CustomizableRollListenerMod = (() => {
       inspectOff: 'Deja de esperar un mensaje que inspeccionar.',
       onOff: 'Activa o desactiva toda la escucha.',
       config: 'Muestra o cambia los ajustes globales.',
-      journal: 'Regenera los folletos Help y Command Deck.',
+      journal: 'Regenera los documentos Help y Command Deck.',
       help: 'Muestra esta lista.',
       optionsTitle: 'Opciones',
       options:
         'Opciones: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name y --commands. Se pueden usar nombres en lugar de ID.',
       placeholders:
         'Los comandos pueden usar ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} y ${field:name}.',
-      handouts: 'El folleto "{help}" lo explica todo; el folleto "{deck}" tiene botones.',
+      handouts: 'El documento "{help}" lo explica todo; el documento "{deck}" tiene botones.',
     },
     store: {
       bio: 'Este personaje pertenece al mod Customizable Roll Listener. Cada habilidad es un oyente: la habilidad contiene los comandos que se ejecutan y su descripción contiene las reglas del oyente.',
       bioHelp:
-        'Aquí puedes editar los comandos. Cambia las reglas con !crl o desde el folleto Command Deck (Panel de comandos). Borrar una habilidad borra su oyente.',
+        'Aquí puedes editar los comandos. Cambia las reglas con !crl o desde el documento Command Deck (Panel de comandos). Borrar una habilidad borra su oyente.',
     },
     deck: {
       subtitle: 'Panel de comandos',
@@ -11219,14 +11219,14 @@ const CustomizableRollListenerMod = (() => {
       listeningDesc: 'Activa o desactiva todos los oyentes a la vez.',
       tools: 'Herramientas',
       toolsDesc:
-        'Inspecciona un mensaje del chat, cambia los ajustes, regenera los folletos o lee la ayuda.',
+        'Inspecciona un mensaje del chat, cambia los ajustes, regenera los documentos o lee la ayuda.',
       footer:
-        'Todos los comandos son solo para el DJ. Consulta el folleto "{help}" para más detalles.',
+        'Todos los comandos son solo para el DJ. Consulta el documento "{help}" para más detalles.',
     },
     handout: {
       versionLabel: 'Versión',
       subtitle: 'Escucha los dados, escucha la acción',
-      footer: 'Los botones de todos los comandos están en el folleto "{deck}".',
+      footer: 'Los botones de todos los comandos están en el documento "{deck}".',
       overview: {
         heading: 'Descripción general',
         body: 'Customizable Roll Listener (CRL) vigila el chat y ejecuta los comandos que elijas cuando un mensaje coincide con un oyente. Un oyente puede fijarse en la plantilla de tirada, el texto, quién envió el mensaje y las tiradas que contiene: críticos, pifias, éxitos, fallos, totales y resultados naturales de los dados. Los comandos pueden ser cualquier cosa que escribirías en el chat, incluidos comandos de otros mods, así que CRL puede reproducir sonidos, tirar en tablas, publicar emotes, aplicar marcadores de estado y mucho más.',
@@ -11234,7 +11234,7 @@ const CustomizableRollListenerMod = (() => {
       quickStart: {
         heading: 'Inicio rápido',
         steps: [
-          'Escribe !crl en el chat (o haz clic en Oyentes en el folleto Command Deck, el Panel de comandos).',
+          'Escribe !crl en el chat (o haz clic en Oyentes en el documento Command Deck, el Panel de comandos).',
           'Haz clic en Nuevo oyente y ponle un nombre, como Sonido Crítico.',
           'Haz clic en Cambiar junto a Resultado de la tirada y elige Crítico.',
           'Haz clic en Definir comandos e introduce lo que se debe ejecutar, por ejemplo !roll20AM --audio,play|Crit.',
@@ -11360,7 +11360,7 @@ const CustomizableRollListenerMod = (() => {
         points: [
           'Cada línea se envía como un mensaje de chat independiente, salvo un bloque {{ … }} repartido en varias líneas (una plantilla de tirada o un script de ScriptCards), que se mantiene unido.',
           'Los comandos se envían como CRL o como el personaje que tiró, según lo que indique cada oyente o los ajustes. Otros mods ven los comandos enviados por CRL como procedentes de la API.',
-          'Los comandos pueden usar tiradas en línea, plantillas de tirada, @{Character|attribute} y %{Character|ability}. Las referencias al token seleccionado (@{selected|…}) y las consultas (?{…}) no funcionan, porque no hay nadie a quien preguntar.',
+          'Los comandos pueden usar tiradas en línea, plantillas de tirada, @{Character|attribute} y %{Character|ability}. Las referencias a la ficha seleccionada (@{selected|…}) y las consultas (?{…}) no funcionan, porque no hay nadie a quien preguntar.',
           'Los oyentes se comprueban en orden. Un oyente con Detenerse tras este impide que los oyentes siguientes se activen con el mismo mensaje.',
           'El enfriamiento impide que un oyente vuelva a activarse durante esos segundos.',
           'CRL ignora sus propios mensajes. Si aun así un oyente se activa más de 20 veces en 10 segundos, se desactiva y se avisa al DJ.',
@@ -11428,7 +11428,7 @@ const CustomizableRollListenerMod = (() => {
       },
     },
     welcome: {
-      body: '**Customizable Roll Listener {version}** está instalado. Ejecuta comandos de chat cuando aparece en el chat una tirada o un mensaje que coincide. Crea tu primer oyente con {button}, o abre el folleto de ayuda.',
+      body: '**Customizable Roll Listener {version}** está instalado. Ejecuta comandos de chat cuando aparece en el chat una tirada o un mensaje que coincide. Crea tu primer oyente con {button}, o abre el documento de ayuda.',
     },
     ready: {
       body: '**Customizable Roll Listener {version}** está listo.',
@@ -11565,7 +11565,7 @@ const CustomizableRollListenerMod = (() => {
       },
       showReadyMessage: {
         label: 'Visa klar-meddelandet vid laddning',
-        desc: 'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till GM:en varje gång API-sandlådan startar.',
+        desc: 'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till SL:en varje gång API-sandlådan startar.',
       },
     },
     inspect: {
@@ -11626,7 +11626,7 @@ const CustomizableRollListenerMod = (() => {
       journalRebuilt: 'Byggde om handouterna "{help}" och "{deck}".',
     },
     errors: {
-      gmOnly: 'Endast en GM kan använda kommandona i Customizable Roll Listener.',
+      gmOnly: 'Endast en SL kan använda kommandona i Customizable Roll Listener.',
       unexpected: 'Något gick fel: {message}',
       unknownCommand: 'Okänt kommando "{command}".',
       badOption: 'Okänt alternativ --{option}.',
@@ -11650,7 +11650,7 @@ const CustomizableRollListenerMod = (() => {
       badSettingValue: 'Värdet "{value}" är inte giltigt för {key}.',
     },
     hints: {
-      gmOnly: 'Be din GM att ställa in lyssnare åt dig.',
+      gmOnly: 'Be din SL att ställa in lyssnare åt dig.',
       unknownCommand: 'Skriv !crl help för att se alla kommandon.',
       badOption:
         'Alternativen är --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name och --commands.',
@@ -11709,7 +11709,7 @@ const CustomizableRollListenerMod = (() => {
       tools: 'Verktyg',
       toolsDesc:
         'Inspektera ett chattmeddelande, ändra inställningar, bygg om handouterna eller läs hjälpen.',
-      footer: 'Alla kommandon är endast för GM:en. Se handouten "{help}" för detaljer.',
+      footer: 'Alla kommandon är endast för SL:en. Se handouten "{help}" för detaljer.',
     },
     handout: {
       versionLabel: 'Version',
@@ -11790,8 +11790,8 @@ const CustomizableRollListenerMod = (() => {
       commands: {
         heading: 'Chattkommandon',
         intro:
-          'Alla kommandon är endast för GM:en. En lyssnare kan anges med sitt namn eller sitt ID.',
-        mods: 'Andra mods, som ScriptCards, kan också skicka dessa kommandon. Deras svar viskas till GM:en.',
+          'Alla kommandon är endast för SL:en. En lyssnare kan anges med sitt namn eller sitt ID.',
+        mods: 'Andra mods, som ScriptCards, kan också skicka dessa kommandon. Deras svar viskas till SL:en.',
         colCommand: 'Kommando',
         colDesc: 'Vad det gör',
       },
@@ -11850,7 +11850,7 @@ const CustomizableRollListenerMod = (() => {
           'Kommandon kan använda inline-slag, slagmallar, @{Character|attribute} och %{Character|ability}. Referenser till markerad token (@{selected|…}) och frågor (?{…}) fungerar inte, eftersom det inte finns någon att fråga.',
           'Lyssnarna kontrolleras i ordning. En lyssnare med Stoppa efter denna hindrar senare lyssnare från att utlösas av samma meddelande.',
           'En väntetid hindrar en lyssnare från att utlösas igen under så många sekunder.',
-          'CRL ignorerar sina egna meddelanden. Om en lyssnare ändå utlöses mer än 20 gånger på 10 sekunder stängs den av och GM:en meddelas.',
+          'CRL ignorerar sina egna meddelanden. Om en lyssnare ändå utlöses mer än 20 gånger på 10 sekunder stängs den av och SL:en meddelas.',
         ],
       },
       inspector: {
@@ -11880,7 +11880,7 @@ const CustomizableRollListenerMod = (() => {
           'Text som bara innehåller vanliga tecken blir vanlig text och skiljer nu inte på stora och små bokstäver. Text med tecken för reguljära uttryck förblir ett reguljärt uttryck.',
           'Lyssnare med ett slagresultat men utan ## misslyckades förut med "not parseable"; nu kontrollerar de alla slag i meddelandet.',
           'Misslyckat betyder nu ett slag mot mål utan lyckade; ett slag exakt på målet är lyckat.',
-          'Version 1 kontrollerade varje meddelande, även API-kommandon som !splay fireballsound, så konverterade lyssnare kontrollerar alla meddelandetyper. Lyssnare som uppgraderats av version 2.0.0 till 2.1.0 hoppar över API-kommandon; första gången en sådan skulle ha matchat ett API-kommando viskar CRL en knapp till GM:en som rättar det.',
+          'Version 1 kontrollerade varje meddelande, även API-kommandon som !splay fireballsound, så konverterade lyssnare kontrollerar alla meddelandetyper. Lyssnare som uppgraderats av version 2.0.0 till 2.1.0 hoppar över API-kommandon; första gången en sådan skulle ha matchat ett API-kommando viskar CRL en knapp till SL:en som rättar det.',
           'Skriv !crl allowapi för att åtgärda alla uppgraderade lyssnare på en gång. Det visar lyssnarna som hoppar över API-kommandon och frågar innan de ändras.',
           'Kommandona från version 1 fungerar fortfarande:',
         ],

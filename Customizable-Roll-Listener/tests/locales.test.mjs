@@ -34,6 +34,43 @@ const SAME_AS_ENGLISH = {
   'handout.settings.colDesc': 'fr',
   'buttons.help': 'nl',
   'handout.templates.colSheet': 'nl',
+  // The shared glossary keeps the Command Deck's name in English here
+  'deck.subtitle': 'de nl',
+};
+
+/**
+ * The shared glossary (mod-standardisation/shared-glossary.md) gives one
+ * word per language for token, Command Deck, handout and GM, the same in
+ * every Mod. These are the other words that were in use; none may come back.
+ * "Command Deck" itself may appear, because the handout is named that in
+ * every language; the handout names, code and placeholders are left out
+ * before matching.
+ */
+const NOT_GLOSSARY = {
+  af: [/\btekens?\b/, /Bevelpaneel|Opdragbord/, /\bSL\b/],
+  ca: [/\btokens?\b|testimoni/i, /\bhandouts?\b/i, /\bGM\b/],
+  cs: [/\btoken/i, /materiál|\bhandout/i, /\bGM\b/],
+  da: [/Kommandotavle/, /\bSL\b/],
+  de: [/Kommandozentrale|Befehlsdeck|Befehlspanel/, /Spielfigur|Handzettel/, /\bGM\b/],
+  el: [/\btoken/i, /\bhandout/i],
+  es: [/\btokens?\b/i, /\bhandouts?\b|folleto/i, /\bGM\b/],
+  fi: [/Komentotaulu/, /\bhandout/i, /\bGM\b/],
+  fr: [/\btokens?\b|\bpions?\b/i, /Tableau de commandes/, /aides? de jeu|\bhandout/i, /\bGM\b/],
+  he: [/טוקן/, /מנהל המשחק|\bGM\b/],
+  hu: [/segédlet|jegyzet|\bhandout/i, /\bGM\b/],
+  // 'segnalini di stato' are status markers, not tokens
+  it: [/segnalin(?!i di stato)|pedin/i, /Pannello dei comandi/, /\bhandout/i],
+  ja: [/資料/],
+  ko: [/명령어 덱|커맨드 덱/],
+  nl: [/Opdrachtenpaneel|Commandopaneel/, /\bSL\b/],
+  pl: [/\btoken/i, /\bhandou|notat/i, /\bGM\b/],
+  'pt-BR': [/\bhandout/i, /\bGM\b|\bmestre\b/],
+  'pt-PT': [/\bhandout/i, /\bGM\b|\bmestre\b/],
+  ru: [/(?<!раздаточн[а-яё]* )материал/i, /\bGM\b|ведущ/],
+  sv: [/Kommandotavla/, /\bGM\b/],
+  tr: [/(?<!GM )\bnot(?:lar|u)/],
+  uk: [/(?<!роздатков[а-яіїєґ]* )матеріал/i, /\bGM\b|ведуч/],
+  'zh-TW': [/代幣|棋子|\btoken/i],
 };
 
 /**
@@ -85,7 +122,19 @@ for (const code of others) {
       .filter((key) => !(SAME_AS_ENGLISH[key] ?? '').split(' ').includes(code));
     assert.deepEqual(left, []);
   });
+
+  test(`${code} uses the shared glossary's words for token, Command Deck, handout and GM`, () => {
+    const off = Object.entries(texts(TRANSLATIONS[code])).flatMap(([key, text]) => {
+      const plain = text.replaceAll(/Customizable Roll Listener|\$?\{[^}]*\}|\b\w*roll\w*\b/g, ' ');
+      return NOT_GLOSSARY[code].filter((word) => word.test(plain)).map((word) => `${key}: ${word}`);
+    });
+    assert.deepEqual(off, []);
+  });
 }
+
+test('every translation has a list of words the shared glossary replaced', () => {
+  assert.deepEqual(Object.keys(NOT_GLOSSARY).sort(), [...others].sort());
+});
 
 test('the list of texts rightly the same as English names only real texts and languages', () => {
   for (const [key, list] of Object.entries(SAME_AS_ENGLISH)) {

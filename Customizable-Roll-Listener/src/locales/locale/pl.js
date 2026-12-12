@@ -27,7 +27,7 @@ const TRANSLATION = {
     inspectOff: 'Przestań badać',
     new: 'Nowy listener',
     openJournal: 'Otwórz w Dzienniku',
-    rebuildJournal: 'Odtwórz notatki',
+    rebuildJournal: 'Odtwórz materiały',
     rename: 'Zmień nazwę',
     setCommands: 'Ustaw polecenia',
     settings: 'Ustawienia',
@@ -50,14 +50,14 @@ const TRANSLATION = {
     templates:
       'Szablony rzutów oddzielone spacjami - none = bez szablonu - puste dla dowolnego - Zbadaj pokazuje szablon rzutu',
     types: 'Typy wiadomości oddzielone spacjami - puste dla wszystkich oprócz api',
-    text: 'Tekst do wyszukania - zobacz notatkę Pomoc - puste dla dowolnego',
+    text: 'Tekst do wyszukania - zobacz materiał Pomoc - puste dla dowolnego',
     exclude: 'Tekst zatrzymujący listener - fragmenty oddzielaj && - puste aby nic nie wykluczać',
     regex: 'Jak czytać tekst',
     who: 'Nazwy nadawców lub postaci oddzielone przecinkami - puste dla każdego',
     players: 'Nazwy graczy oddzielone przecinkami - puste dla każdego',
     fields: 'Pola szablonu np. subcategory=Attack && title~sword - puste dla dowolnych',
     results: 'Wynik rzutu',
-    total: 'Suma rzutu np. 15 lub 19-20 - zobacz notatkę Pomoc - puste dla dowolnej',
+    total: 'Suma rzutu np. 15 lub 19-20 - zobacz materiał Pomoc - puste dla dowolnej',
     natural: 'Naturalny wynik kości np. 20 lub 1-2 - puste dla dowolnego',
     dice: 'Które kości są sprawdzane',
     cooldown: 'Sekundy oczekiwania przed ponownym uruchomieniem - 0 bez czekania',
@@ -123,7 +123,7 @@ const TRANSLATION = {
     },
     language: {
       label: 'Język',
-      desc: 'Język menu, komunikatów i notatek.',
+      desc: 'Język menu, komunikatów i materiałów.',
     },
     showReadyMessage: {
       label: 'Pokazuj komunikat gotowości przy wczytaniu',
@@ -186,7 +186,7 @@ const TRANSLATION = {
     deleted: 'Usunięto listener „{name}”.',
     inspectOn: 'Następna wiadomość na czacie zostanie zbadana, a wynik wysłany Ci szeptem.',
     inspectOff: 'Inspektor został wyłączony.',
-    journalRebuilt: 'Odtworzono notatki „{help}” i „{deck}”.',
+    journalRebuilt: 'Odtworzono materiały „{help}” i „{deck}”.',
   },
   errors: {
     gmOnly: 'Tylko MG może używać poleceń Customizable Roll Listener.',
@@ -250,19 +250,19 @@ const TRANSLATION = {
     inspectOff: 'Przestań czekać na wiadomość do zbadania.',
     onOff: 'Włącz lub wyłącz całe nasłuchiwanie.',
     config: 'Pokaż lub zmień ustawienia globalne.',
-    journal: 'Odtwórz notatki Pomoc i Panel poleceń.',
+    journal: 'Odtwórz materiały Pomoc i Panel poleceń.',
     help: 'Pokaż tę listę.',
     optionsTitle: 'Opcje',
     options:
       'Opcje: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name i --commands. Zamiast identyfikatorów można używać nazw.',
     placeholders:
       'Polecenia mogą używać ${who}, ${character}, ${player}, ${template}, ${total}, ${natural}, ${result}, ${expression}, ${table}, ${listener} i ${field:name}.',
-    handouts: 'Notatka „{help}” wyjaśnia wszystko; notatka „{deck}” zawiera przyciski.',
+    handouts: 'Materiał „{help}” wyjaśnia wszystko; materiał „{deck}” zawiera przyciski.',
   },
   store: {
     bio: 'Ta postać należy do moda Customizable Roll Listener. Każda zdolność to jeden listener: zdolność zawiera polecenia do wykonania, a jej opis zawiera reguły listenera.',
     bioHelp:
-      'Tutaj możesz edytować polecenia. Reguły zmienisz za pomocą !crl lub w notatce Panel poleceń. Usunięcie zdolności usuwa jej listener.',
+      'Tutaj możesz edytować polecenia. Reguły zmienisz za pomocą !crl lub w materiale Panel poleceń. Usunięcie zdolności usuwa jej listener.',
   },
   deck: {
     subtitle: 'Panel poleceń',
@@ -272,13 +272,13 @@ const TRANSLATION = {
     listeningDesc: 'Włącz lub wyłącz wszystkie listenery naraz.',
     tools: 'Narzędzia',
     toolsDesc:
-      'Zbadaj wiadomość na czacie, zmień ustawienia, odtwórz notatki lub przeczytaj pomoc.',
-    footer: 'Wszystkie polecenia są tylko dla MG. Szczegóły znajdziesz w notatce „{help}”.',
+      'Zbadaj wiadomość na czacie, zmień ustawienia, odtwórz materiały lub przeczytaj pomoc.',
+    footer: 'Wszystkie polecenia są tylko dla MG. Szczegóły znajdziesz w materiale „{help}”.',
   },
   handout: {
     versionLabel: 'Wersja',
     subtitle: 'Usłysz kości, usłysz akcję',
-    footer: 'Przyciski wszystkich poleceń znajdują się w notatce „{deck}”.',
+    footer: 'Przyciski wszystkich poleceń znajdują się w materiale „{deck}”.',
     overview: {
       heading: 'Przegląd',
       body: 'Customizable Roll Listener (CRL) obserwuje czat i wykonuje wybrane przez Ciebie polecenia, gdy wiadomość pasuje do listenera. Listener może sprawdzać szablon rzutu, tekst, nadawcę wiadomości oraz zawarte w niej rzuty: trafienia krytyczne, krytyczne porażki, sukcesy, porażki, sumy i naturalne wyniki kości. Poleceniem może być wszystko, co możesz wpisać na czacie, także polecenia innych modów, więc CRL może odtwarzać dźwięki, losować z tabel losowych, wysyłać wiadomości /em, nakładać znaczniki stanu i nie tylko.',
@@ -286,7 +286,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Szybki start',
       steps: [
-        'Wpisz !crl na czacie (lub kliknij Listenery w notatce Panel poleceń).',
+        'Wpisz !crl na czacie (lub kliknij Listenery w materiale Panel poleceń).',
         'Kliknij Nowy listener i nadaj mu nazwę, np. Dźwięk krytyka.',
         'Kliknij Zmień obok Wynik rzutu i wybierz Krytyczny sukces.',
         'Kliknij Ustaw polecenia i wpisz, co ma zostać wykonane, np. !roll20AM --audio,play|Crit.',
@@ -410,7 +410,7 @@ const TRANSLATION = {
       points: [
         'Każdy wiersz jest wysyłany jako osobna wiadomość na czacie, z wyjątkiem bloku {{ … }} rozciągniętego na kilka wierszy (szablonu rzutu lub skryptu ScriptCards), który pozostaje w całości.',
         'Polecenia są wysyłane jako CRL lub jako postać, która rzucała, zgodnie z ustawieniem listenera lub ustawieniami ogólnymi. Inne mody widzą polecenia wysłane przez CRL jako pochodzące z API.',
-        'Polecenia mogą używać rzutów inline, szablonów rzutów, @{Character|attribute} i %{Character|ability}. Odwołania do zaznaczonego tokena (@{selected|…}) i zapytania (?{…}) nie działają, bo nie ma kogo zapytać.',
+        'Polecenia mogą używać rzutów inline, szablonów rzutów, @{Character|attribute} i %{Character|ability}. Odwołania do zaznaczonego żetonu (@{selected|…}) i zapytania (?{…}) nie działają, bo nie ma kogo zapytać.',
         'Listenery są sprawdzane po kolei. Listener z ustawieniem Zatrzymaj po tym nie pozwala kolejnym listenerom uruchomić się na tej samej wiadomości.',
         'Czas odnowienia nie pozwala listenerowi uruchomić się ponownie przez podaną liczbę sekund.',
         'CRL ignoruje własne wiadomości. Jeśli listener mimo to uruchomi się więcej niż 20 razy w ciągu 10 sekund, zostanie wyłączony, a MG dostanie powiadomienie.',
@@ -478,7 +478,7 @@ const TRANSLATION = {
     },
   },
   welcome: {
-    body: '**Customizable Roll Listener {version}** jest zainstalowany. Uruchamia polecenia czatu, gdy na czacie pojawi się pasujący rzut lub wiadomość. Utwórz pierwszego listenera przyciskiem {button} albo otwórz notatkę Pomoc.',
+    body: '**Customizable Roll Listener {version}** jest zainstalowany. Uruchamia polecenia czatu, gdy na czacie pojawi się pasujący rzut lub wiadomość. Utwórz pierwszego listenera przyciskiem {button} albo otwórz materiał Pomoc.',
   },
   ready: {
     body: '**Customizable Roll Listener {version}** jest gotowy.',

@@ -251,7 +251,7 @@ const TRANSLATION = {
     inspectOff: "Hou op wag vir 'n boodskap om te inspekteer.",
     onOff: 'Skakel luister heeltemal aan of af.',
     config: 'Wys of verander die algemene instellings.',
-    journal: 'Herbou die Hulp- en Bevelpaneel-uitdeelstukke.',
+    journal: 'Herbou die Hulp- en Opdragpaneel-uitdeelstukke.',
     help: 'Wys hierdie lys.',
     optionsTitle: 'Opsies',
     options:
@@ -263,10 +263,10 @@ const TRANSLATION = {
   store: {
     bio: 'Hierdie karakter behoort aan die Customizable Roll Listener-mod. Elke vermoë is een luisteraar: die vermoë bevat die bevele om uit te voer, en sy beskrywing bevat die luisteraar se reëls.',
     bioHelp:
-      "Jy kan die bevele hier wysig. Verander die reëls met !crl of vanuit die Bevelpaneel-uitdeelstuk. As jy 'n vermoë skrap, word sy luisteraar ook geskrap.",
+      "Jy kan die bevele hier wysig. Verander die reëls met !crl of vanuit die Opdragpaneel-uitdeelstuk. As jy 'n vermoë skrap, word sy luisteraar ook geskrap.",
   },
   deck: {
-    subtitle: 'Bevelpaneel',
+    subtitle: 'Opdragpaneel',
     listeners: 'Luisteraars',
     listenersDesc: 'Sien, maak, verander en toets luisteraars.',
     listening: 'Luister',
@@ -287,7 +287,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Vinnige begin',
       steps: [
-        'Tik !crl in die klets (of klik Luisteraars in die Bevelpaneel-uitdeelstuk).',
+        'Tik !crl in die klets (of klik Luisteraars in die Opdragpaneel-uitdeelstuk).',
         "Klik Nuwe luisteraar en gee dit 'n naam, soos Kritieke Klank.",
         'Klik Verander langs Rolresultaat en kies Kritiek.',
         'Klik Stel bevele en voer in wat uitgevoer moet word, byvoorbeeld !roll20AM --audio,play|Crit.',
@@ -410,7 +410,7 @@ const TRANSLATION = {
       points: [
         "Elke reël word as sy eie kletsboodskap gestuur, behalwe dat 'n {{ … }}-blok oor verskeie reëls ('n rolsjabloon of ScriptCards-skrip) bymekaar gehou word.",
         'Bevele word as CRL gestuur, of as die karakter wat gegooi het, soos per luisteraar of in die instellings gestel. Ander mods sien bevele wat deur CRL gestuur word asof dit van die API kom.',
-        'Bevele kan inlyn-rolle, rolsjablone, @{Character|attribute} en %{Character|ability} gebruik. Verwysings na geselekteerde tekens (@{selected|…}) en navrae (?{…}) werk nie, want daar is niemand om te vra nie.',
+        'Bevele kan inlyn-rolle, rolsjablone, @{Character|attribute} en %{Character|ability} gebruik. Verwysings na geselekteerde tokens (@{selected|…}) en navrae (?{…}) werk nie, want daar is niemand om te vra nie.',
         "Luisteraars word in volgorde nagegaan. 'n Luisteraar wat op Stop ná hierdie een gestel is, keer dat latere luisteraars op dieselfde boodskap afgaan.",
         "'n Afkoeltyd keer dat 'n luisteraar vir soveel sekondes weer afgaan.",
         "CRL ignoreer sy eie boodskappe. As 'n luisteraar steeds meer as 20 keer in 10 sekondes afgaan, word dit afgeskakel en die GM word ingelig.",
