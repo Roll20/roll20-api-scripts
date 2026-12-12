@@ -831,6 +831,27 @@ test('damaged data: odd owners and spoilt One-Click notes do no harm', () => {
   assert.equal(api.adam().settings.gridSize, 50);
   const tok = api.token('Hero');
   api.command('!adam --profile assign wolf', [tok]);
-  assert.match(say(api, '!adam --profile show', [tok]), /wolf/);
-  assert.match(say(api, '!adam --profile review'), /bear/);
+  const shown = [
+    say(api, '!adam --profile show', [tok]),
+    say(api, '!adam --profile list'),
+    say(api, '!adam --profile review'),
+    say(api, '!adam --menu', [tok]),
+  ].join('\n');
+  assert.match(shown, /wolf/);
+  assert.match(shown, /bear<\/strong> — bear <em>\(submitted by: \?\)/);
+  assert.doesNotMatch(shown, /object Object|Owner/);
+});
+
+test('damaged data: the log names the profiles and drafts that were skipped', () => {
+  const api = saved({
+    profiles: { a: null, wolf: { displayName: 'Wolf' }, b: 'text' },
+    profileDrafts: { c: [] },
+  });
+  assert.deepEqual(
+    api.logs.filter((l) => l.includes('skipped')),
+    [
+      'ADAM: skipped unreadable profiles a, b; they are left in state.ADAM.profiles',
+      'ADAM: skipped unreadable profileDrafts c; they are left in state.ADAM.profileDrafts',
+    ]
+  );
 });

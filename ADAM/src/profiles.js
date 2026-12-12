@@ -2,6 +2,7 @@ import { ALLOWED_STATES, PROFILE_ID_PATTERN } from './constants.js';
 import {
   getSettings,
   isRecord,
+  textOr,
   getProfile,
   getTokenProfile,
   getTokenProfileId,
@@ -245,13 +246,14 @@ function profileShow(msg) {
   const stateList = Object.keys(isRecord(profile.states) ? profile.states : {})
     .map(escapeHtml)
     .join(', ');
-  const ownerLine = profile.ownerId
-    ? `<br><strong>${t('profiles.owner', language)}:</strong> ${escapeHtml(playerName(profile.ownerId, profile.ownerId))}`
+  const owner = textOr(profile.ownerId, '');
+  const ownerLine = owner
+    ? `<br><strong>${t('profiles.owner', language)}:</strong> ${escapeHtml(playerName(owner, owner))}`
     : '';
   whisperSender(
     msg,
     `<strong>${t('profiles.id', language)}:</strong> ${escapeHtml(profileId)}<br>` +
-      `<strong>${t('profiles.displayName', language)}:</strong> ${escapeHtml(profile.displayName) || none}<br>` +
+      `<strong>${t('profiles.displayName', language)}:</strong> ${escapeHtml(textOr(profile.displayName, '')) || none}<br>` +
       `<strong>${t('profiles.mappedStates', language)}:</strong> ${stateList || none}${ownerLine}`,
     t('titles.tokenProfile', language)
   );

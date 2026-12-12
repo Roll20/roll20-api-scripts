@@ -5,14 +5,14 @@
  * Name: ADAM
  * Script: ADAM.js
  * Version: 1.0.0
- * Built: 2026-12-12T03:35:04.746Z
+ * Built: 2026-12-12T04:10:33.065Z
  */
 const ADAMMod = (() => {
   'use strict';
 
   const SCRIPT_NAME = 'ADAM';
   const ADAM_VERSION = '1.0.0';
-  const ADAM_LAST_UPDATED = '2026-12-12T03:35:04.746Z';
+  const ADAM_LAST_UPDATED = '2026-12-12T04:10:33.065Z';
 
   // House colours shared by MidNiteShadow7's Mods: the dark-slate layout from
   // GMEyesOnly, with ADAM's own teal as the accent and button colour.
@@ -260,6 +260,17 @@ const ADAMMod = (() => {
   }
 
   /**
+   * Returns saved text, or a fallback when the value saved there is not text.
+   *
+   * @param {*} value Saved value.
+   * @param {*} fallback What to use instead.
+   * @returns {*} The text, or the fallback.
+   */
+  function textOr(value, fallback) {
+    return isText(value) ? value : fallback;
+  }
+
+  /**
    * Gives the default to each field of a record that is missing or not usable.
    *
    * @param {object} record Record to repair in place.
@@ -363,6 +374,15 @@ const ADAMMod = (() => {
       'playerStats',
     ]) {
       ensureRecord(name);
+    }
+    for (const name of ['profiles', 'profileDrafts']) {
+      const records = state.ADAM[name];
+      const skipped = Object.keys(records).filter((id) => !isRecord(records[id]));
+      if (skipped.length > 0) {
+        log(
+          `ADAM: skipped unreadable ${name} ${skipped.join(', ')}; they are left in state.ADAM.${name}`
+        );
+      }
     }
     getSettings();
   }
@@ -476,8 +496,8 @@ const ADAMMod = (() => {
   function listProfiles() {
     return listRecords('profiles').map(([id, p]) => ({
       id,
-      displayName: p.displayName || id,
-      ownerId: p.ownerId ?? null,
+      displayName: textOr(p.displayName, id),
+      ownerId: textOr(p.ownerId, null),
     }));
   }
 
@@ -669,8 +689,8 @@ const ADAMMod = (() => {
   function listDrafts() {
     return listRecords('profileDrafts').map(([profileId, d]) => ({
       profileId,
-      displayName: d.displayName || profileId,
-      submittedBy: d.submittedBy ?? '?',
+      displayName: textOr(d.displayName, profileId),
+      submittedBy: textOr(d.submittedBy, '?'),
       submittedAt: d.submittedAt ?? '',
     }));
   }
@@ -10111,7 +10131,7 @@ const ADAMMod = (() => {
     });
 
     const profileValue = profileId
-      ? escapeHtml(profile?.displayName || profileId)
+      ? escapeHtml(textOr(profile?.displayName, profileId))
       : `<em>${t$1('menu.noProfile', language)}</em>`;
 
     const menuHtml = [
@@ -11176,13 +11196,14 @@ const ADAMMod = (() => {
     const stateList = Object.keys(isRecord(profile.states) ? profile.states : {})
       .map(escapeHtml)
       .join(', ');
-    const ownerLine = profile.ownerId
-      ? `<br><strong>${t$1('profiles.owner', language)}:</strong> ${escapeHtml(playerName(profile.ownerId, profile.ownerId))}`
+    const owner = textOr(profile.ownerId, '');
+    const ownerLine = owner
+      ? `<br><strong>${t$1('profiles.owner', language)}:</strong> ${escapeHtml(playerName(owner, owner))}`
       : '';
     whisperSender(
       msg,
       `<strong>${t$1('profiles.id', language)}:</strong> ${escapeHtml(profileId)}<br>` +
-        `<strong>${t$1('profiles.displayName', language)}:</strong> ${escapeHtml(profile.displayName) || none}<br>` +
+        `<strong>${t$1('profiles.displayName', language)}:</strong> ${escapeHtml(textOr(profile.displayName, '')) || none}<br>` +
         `<strong>${t$1('profiles.mappedStates', language)}:</strong> ${stateList || none}${ownerLine}`,
       t$1('titles.tokenProfile', language)
     );

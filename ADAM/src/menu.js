@@ -1,5 +1,5 @@
 import { ALLOWED_STATES, COMMAND, COLOR_MUTED } from './constants.js';
-import { getTokenState, getTokenProfile, getTokenProfileId, getSettings } from './state.js';
+import { getTokenState, getTokenProfile, getTokenProfileId, getSettings, textOr } from './state.js';
 import {
   escapeHtml,
   getSafeTokenName,
@@ -82,7 +82,7 @@ export function showTokenMenu(msg, token) {
   });
 
   const profileValue = profileId
-    ? escapeHtml(profile?.displayName || profileId)
+    ? escapeHtml(textOr(profile?.displayName, profileId))
     : `<em>${t('menu.noProfile', language)}</em>`;
 
   const menuHtml = [

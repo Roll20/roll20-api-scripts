@@ -47,6 +47,17 @@ export function isRecord(value) {
 }
 
 /**
+ * Returns saved text, or a fallback when the value saved there is not text.
+ *
+ * @param {*} value Saved value.
+ * @param {*} fallback What to use instead.
+ * @returns {*} The text, or the fallback.
+ */
+export function textOr(value, fallback) {
+  return isText(value) ? value : fallback;
+}
+
+/**
  * Gives the default to each field of a record that is missing or not usable.
  *
  * @param {object} record Record to repair in place.
@@ -142,6 +153,15 @@ export function initializeState() {
   state.ADAM.notices.installed ??= installed;
   for (const name of ['tokenStates', 'profiles', 'tokenProfiles', 'profileDrafts', 'playerStats']) {
     ensureRecord(name);
+  }
+  for (const name of ['profiles', 'profileDrafts']) {
+    const records = state.ADAM[name];
+    const skipped = Object.keys(records).filter((id) => !isRecord(records[id]));
+    if (skipped.length > 0) {
+      log(
+        `ADAM: skipped unreadable ${name} ${skipped.join(', ')}; they are left in state.ADAM.${name}`
+      );
+    }
   }
   getSettings();
 }
@@ -255,8 +275,8 @@ export function getProfile(profileId) {
 export function listProfiles() {
   return listRecords('profiles').map(([id, p]) => ({
     id,
-    displayName: p.displayName || id,
-    ownerId: p.ownerId ?? null,
+    displayName: textOr(p.displayName, id),
+    ownerId: textOr(p.ownerId, null),
   }));
 }
 
@@ -448,8 +468,8 @@ export function deleteDraft(profileId) {
 export function listDrafts() {
   return listRecords('profileDrafts').map(([profileId, d]) => ({
     profileId,
-    displayName: d.displayName || profileId,
-    submittedBy: d.submittedBy ?? '?',
+    displayName: textOr(d.displayName, profileId),
+    submittedBy: textOr(d.submittedBy, '?'),
     submittedAt: d.submittedAt ?? '',
   }));
 }
