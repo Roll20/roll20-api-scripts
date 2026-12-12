@@ -268,7 +268,7 @@ const TRANSLATION = {
     clearStart: 'Очистити',
     setStart: 'За вибраним',
     edit: 'Редагувати код',
-    rename: 'Перейменувати',
+    rename: 'Змінити назву',
     copy: 'Копіювати',
     export: 'Експорт',
     remove: 'Видалити',

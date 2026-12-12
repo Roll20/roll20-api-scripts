@@ -244,7 +244,7 @@ const TRANSLATION = {
     stop: 'Stop',
     add: 'Stapkode',
     draw: 'Van tekening',
-    bounce: 'Weerkaatsgebied',
+    bounce: 'Kaatsgebied',
     record: 'Neem op',
     examples: 'Voorbeelde',
     reset: 'Herstel',
@@ -291,7 +291,7 @@ const TRANSLATION = {
   route: {
     drawn: 'Getekende roete, {points} punte',
     recorded: 'Opgeneemde roete, {points} punte',
-    area: 'Weerkaatsgebied, {points} hoeke',
+    area: 'Kaatsgebied, {points} hoeke',
     path: 'Pad',
     mode: 'Modus',
     interval: 'Interval',
@@ -480,7 +480,7 @@ const TRANSLATION = {
         "Van tekening: teken 'n lyn, veelhoek, vryhandvorm, reghoek of ellips met die tekengereedskap, kies dit en klik Van tekening. Tokens loop daarlangs, slegs op daardie bladsy. Jy kan die tekening daarna uitvee.",
         "Neem op: kies 'n token en klik Neem op. Skuif dit met die pyltjieknoppies of sleep dit op die kaart (Roll20-wegpunte word gevolg), en klik dan Stoor. Op vierkantige roosters word die opname 'n stapkode wat jy kan wysig.",
         'Lus-roetes begin weer van voor af; heen-en-weer-roetes loop terug soos hulle gekom het; een-keer-roetes stop aan die einde. Nuwe roetes wat eindig waar hulle begin, word lusse; ander gaan heen en weer.',
-        "Weerkaatsgebied: teken 'n geslote vorm om die area, kies dit en klik Weerkaatsgebied. Tokens wat daarop begin, beweeg in reguit lyne en bons van sy rande af (en van mure af, tensy die roete dit ignoreer), en draai elke keer 'n bietjie lukraak. Ewekansige begin plaas elke token in 'n ewekansige sel van die area.",
+        "Kaatsgebied: teken 'n geslote vorm om die area, kies dit en klik Kaatsgebied. Tokens wat daarop begin, beweeg in reguit lyne en bons van sy rande af (en van mure af, tensy die roete dit ignoreer), en draai elke keer 'n bietjie lukraak. Ewekansige begin plaas elke token in 'n ewekansige sel van die area.",
       ],
     },
     codes: {

@@ -253,7 +253,7 @@ const TRANSLATION = {
     stop: 'Leállítás',
     add: 'Lépéskód',
     draw: 'Rajzból',
-    bounce: 'Visszapattanási terület',
+    bounce: 'Pattanó terület',
     record: 'Felvétel',
     examples: 'Példák',
     reset: 'Visszaállítás',
@@ -300,7 +300,7 @@ const TRANSLATION = {
   route: {
     drawn: 'Megrajzolt útvonal, {points} pont',
     recorded: 'Felvett útvonal, {points} pont',
-    area: 'Visszapattanási terület, {points} sarok',
+    area: 'Pattanó terület, {points} sarok',
     path: 'Útvonal',
     mode: 'Mód',
     interval: 'Intervallum',
@@ -490,7 +490,7 @@ const TRANSLATION = {
         'Rajzból: rajzoljon vonalat, sokszöget, szabadkézi alakzatot, téglalapot vagy ellipszist a rajzeszközökkel, jelölje ki, majd kattintson a Rajzból gombra. A tokenek végigmennek rajta, de csak azon az oldalon. A rajzot utána törölheti.',
         'Felvétel: jelöljön ki egy tokent, és kattintson a Felvétel gombra. Mozgassa a nyílgombokkal, vagy húzza a térképen (a Roll20 útpontjait is követi), majd kattintson a Mentés gombra. Négyzetrácson a felvételből szerkeszthető lépéskód lesz.',
         'A Körbe módú útvonalak elölről kezdődnek újra; az Oda-vissza útvonalak ugyanazon az úton mennek vissza, amelyen jöttek; az Egyszer útvonalak a végén megállnak. Az új útvonalak, amelyek ott érnek véget, ahol kezdődnek, Körbe módúak lesznek; a többiek Oda-vissza járnak.',
-        'Visszapattanási terület: rajzoljon egy zárt alakzatot a terület köré, jelölje ki, majd kattintson a Visszapattanási terület gombra. Az itt elindított tokenek egyenes vonalban haladnak, és visszapattannak a széleiről (és a falakról, hacsak az útvonal nem hagyja figyelmen kívül őket), minden alkalommal kicsit véletlenszerűen fordulva. A Véletlenszerű indítás minden tokent a terület egy véletlenszerű cellájába helyez.',
+        'Pattanó terület: rajzoljon egy zárt alakzatot a terület köré, jelölje ki, majd kattintson a Pattanó terület gombra. Az itt elindított tokenek egyenes vonalban haladnak, és visszapattannak a széleiről (és a falakról, hacsak az útvonal nem hagyja figyelmen kívül őket), minden alkalommal kicsit véletlenszerűen fordulva. A Véletlenszerű indítás minden tokent a terület egy véletlenszerű cellájába helyez.',
       ],
     },
     codes: {

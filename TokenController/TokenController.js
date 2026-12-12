@@ -5,7 +5,7 @@
  * Name: TokenController
  * Script: TokenController.js
  * Version: 5.1.0
- * Built: 2026-12-12T03:24:22.237Z
+ * Built: 2026-12-12T03:43:44.053Z
  */
 const TokenControllerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const TokenControllerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'TokenController';
   const SCRIPT_VERSION = '5.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T03:24:22.237Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T03:43:44.053Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -468,7 +468,7 @@ const TokenControllerMod = (() => {
       stop: 'Stop',
       add: 'Stapkode',
       draw: 'Van tekening',
-      bounce: 'Weerkaatsgebied',
+      bounce: 'Kaatsgebied',
       record: 'Neem op',
       examples: 'Voorbeelde',
       reset: 'Herstel',
@@ -515,7 +515,7 @@ const TokenControllerMod = (() => {
     route: {
       drawn: 'Getekende roete, {points} punte',
       recorded: 'Opgeneemde roete, {points} punte',
-      area: 'Weerkaatsgebied, {points} hoeke',
+      area: 'Kaatsgebied, {points} hoeke',
       path: 'Pad',
       mode: 'Modus',
       interval: 'Interval',
@@ -704,7 +704,7 @@ const TokenControllerMod = (() => {
           "Van tekening: teken 'n lyn, veelhoek, vryhandvorm, reghoek of ellips met die tekengereedskap, kies dit en klik Van tekening. Tokens loop daarlangs, slegs op daardie bladsy. Jy kan die tekening daarna uitvee.",
           "Neem op: kies 'n token en klik Neem op. Skuif dit met die pyltjieknoppies of sleep dit op die kaart (Roll20-wegpunte word gevolg), en klik dan Stoor. Op vierkantige roosters word die opname 'n stapkode wat jy kan wysig.",
           'Lus-roetes begin weer van voor af; heen-en-weer-roetes loop terug soos hulle gekom het; een-keer-roetes stop aan die einde. Nuwe roetes wat eindig waar hulle begin, word lusse; ander gaan heen en weer.',
-          "Weerkaatsgebied: teken 'n geslote vorm om die area, kies dit en klik Weerkaatsgebied. Tokens wat daarop begin, beweeg in reguit lyne en bons van sy rande af (en van mure af, tensy die roete dit ignoreer), en draai elke keer 'n bietjie lukraak. Ewekansige begin plaas elke token in 'n ewekansige sel van die area.",
+          "Kaatsgebied: teken 'n geslote vorm om die area, kies dit en klik Kaatsgebied. Tokens wat daarop begin, beweeg in reguit lyne en bons van sy rande af (en van mure af, tensy die roete dit ignoreer), en draai elke keer 'n bietjie lukraak. Ewekansige begin plaas elke token in 'n ewekansige sel van die area.",
         ],
       },
       codes: {
@@ -7772,7 +7772,7 @@ const TokenControllerMod = (() => {
       stop: 'Leállítás',
       add: 'Lépéskód',
       draw: 'Rajzból',
-      bounce: 'Visszapattanási terület',
+      bounce: 'Pattanó terület',
       record: 'Felvétel',
       examples: 'Példák',
       reset: 'Visszaállítás',
@@ -7819,7 +7819,7 @@ const TokenControllerMod = (() => {
     route: {
       drawn: 'Megrajzolt útvonal, {points} pont',
       recorded: 'Felvett útvonal, {points} pont',
-      area: 'Visszapattanási terület, {points} sarok',
+      area: 'Pattanó terület, {points} sarok',
       path: 'Útvonal',
       mode: 'Mód',
       interval: 'Intervallum',
@@ -8009,7 +8009,7 @@ const TokenControllerMod = (() => {
           'Rajzból: rajzoljon vonalat, sokszöget, szabadkézi alakzatot, téglalapot vagy ellipszist a rajzeszközökkel, jelölje ki, majd kattintson a Rajzból gombra. A tokenek végigmennek rajta, de csak azon az oldalon. A rajzot utána törölheti.',
           'Felvétel: jelöljön ki egy tokent, és kattintson a Felvétel gombra. Mozgassa a nyílgombokkal, vagy húzza a térképen (a Roll20 útpontjait is követi), majd kattintson a Mentés gombra. Négyzetrácson a felvételből szerkeszthető lépéskód lesz.',
           'A Körbe módú útvonalak elölről kezdődnek újra; az Oda-vissza útvonalak ugyanazon az úton mennek vissza, amelyen jöttek; az Egyszer útvonalak a végén megállnak. Az új útvonalak, amelyek ott érnek véget, ahol kezdődnek, Körbe módúak lesznek; a többiek Oda-vissza járnak.',
-          'Visszapattanási terület: rajzoljon egy zárt alakzatot a terület köré, jelölje ki, majd kattintson a Visszapattanási terület gombra. Az itt elindított tokenek egyenes vonalban haladnak, és visszapattannak a széleiről (és a falakról, hacsak az útvonal nem hagyja figyelmen kívül őket), minden alkalommal kicsit véletlenszerűen fordulva. A Véletlenszerű indítás minden tokent a terület egy véletlenszerű cellájába helyez.',
+          'Pattanó terület: rajzoljon egy zárt alakzatot a terület köré, jelölje ki, majd kattintson a Pattanó terület gombra. Az itt elindított tokenek egyenes vonalban haladnak, és visszapattannak a széleiről (és a falakról, hacsak az útvonal nem hagyja figyelmen kívül őket), minden alkalommal kicsit véletlenszerűen fordulva. A Véletlenszerű indítás minden tokent a terület egy véletlenszerű cellájába helyez.',
         ],
       },
       codes: {
@@ -8398,8 +8398,8 @@ const TokenControllerMod = (() => {
       unfollow: 'Smetti di seguire',
       resume: 'Riprendi',
       pause: 'Metti tutto in pausa',
-      combatOn: 'Combattimento attivo',
-      combatOff: 'Combattimento disattivato',
+      combatOn: 'Inizio scontro',
+      combatOff: 'Fine scontro',
       stopAll: 'Ferma tutto',
       settings: 'Impostazioni',
       status: 'Stato',
@@ -8468,7 +8468,7 @@ const TokenControllerMod = (() => {
       },
       combatDetection: {
         label: 'Rilevamento del combattimento',
-        desc: 'Come viene rilevato il combattimento: tracker (il tracciatore dei turni è aperto e contiene qualcuno), manual (i pulsanti Combattimento attivo e Combattimento disattivato) o both (entrambi).',
+        desc: 'Come viene rilevato il combattimento: tracker (il tracciatore dei turni è aperto e contiene qualcuno), manual (i pulsanti Inizio scontro e Fine scontro) o both (entrambi).',
       },
       combatBehaviour: {
         label: 'Comportamento di combattimento',
@@ -8675,7 +8675,7 @@ const TokenControllerMod = (() => {
       combat: {
         heading: 'Combattimento',
         points: [
-          'Rilevamento del combattimento sceglie come viene rilevato il combattimento: dal tracciatore dei turni, dai pulsanti Combattimento attivo e Combattimento disattivato o da entrambi.',
+          'Rilevamento del combattimento sceglie come viene rilevato il combattimento: dal tracciatore dei turni, dai pulsanti Inizio scontro e Fine scontro o da entrambi.',
           'Comportamento di combattimento sceglie cosa fanno le pattuglie: mettersi in pausa, avanzare di un passo ogni volta che passa il turno o continuare a muoversi.',
           'Metti tutto in pausa ferma tutte le pattuglie in qualsiasi momento; Riprendi le fa ripartire.',
         ],
@@ -11807,8 +11807,8 @@ const TokenControllerMod = (() => {
       started: '{tokens} началось в "{name}".',
       stopped: 'Токены остановлены: {count}.',
       reset: 'Жетонов возвращено на исходные места: {count}.',
-      locked: 'Заблокировано: {tokens} ({mode}).',
-      unlocked: 'Разблокировано: {tokens}.',
+      locked: 'Закреплено: {tokens} ({mode}).',
+      unlocked: 'Откреплено: {tokens}.',
       leaderSet: '{token} теперь лидер. Выберите последователей и нажмите «Следовать».',
       following: 'Теперь следуют за {leader} ({mode}): {tokens}.',
       unfollowed: 'Токены больше не следуют: {count}.',
@@ -11849,7 +11849,7 @@ const TokenControllerMod = (() => {
       usageRename: 'Дайте маршрут и его новое имя.',
       usageCopy: 'Укажите маршрут и имя копии.',
       badJson: 'Это не текст экспорта маршрута.',
-      tokenLocked: '{tokens} не может запуститься: заблокировано.',
+      tokenLocked: '{tokens} не может запуститься: жетон закреплён.',
       tokenMarked: 'Невозможно запустить {tokens}: на них стоит стоп-маркер.',
       outsideArea: 'Невозможно запустить {tokens}: они находятся за пределами области «{name}».',
       selectOneArea:
@@ -11906,7 +11906,7 @@ const TokenControllerMod = (() => {
       calibrateFailed:
         'Убедитесь, что жетоны стоят в соседних ячейках одной строки (а на страницах Hex (H) одного столбца).',
       unknownCommand: 'Введите !tokencontroller help для получения списка команд.',
-      tokenLocked: 'Сначала разблокируйте токен.',
+      tokenLocked: 'Сначала открепите жетон.',
       tokenMarked: 'Удалите маркер или измените настройку «Стоп-маркеры».',
       outsideArea:
         'Сначала переместите жетоны внутрь области или включите для маршрута «Случайный старт».',
@@ -11931,7 +11931,7 @@ const TokenControllerMod = (() => {
       ms: '{ms} мс',
       andMore: 'и еще {count}',
       following: 'следует за {leader}',
-      locked: 'заблокирован',
+      locked: 'закреплён',
       gridless: 'без привязки',
       grid: {
         square: 'Квадратная',
@@ -12025,13 +12025,13 @@ const TokenControllerMod = (() => {
       record: 'Запись',
       examples: 'Примеры',
       reset: 'Сбросить',
-      lock: 'Заблокировать',
-      unlock: 'Разблокировать',
+      lock: 'Закрепить',
+      unlock: 'Открепить',
       leader: 'Лидер',
       follow: 'Следовать',
       unfollow: 'Не следовать',
       resume: 'Возобновить',
-      pause: 'Приостановить все',
+      pause: 'Всё на паузу',
       combatOn: 'Бой включен',
       combatOff: 'Бой выключен',
       stopAll: 'Остановить все',
@@ -12041,8 +12041,8 @@ const TokenControllerMod = (() => {
       open: 'Открыть',
       clearStart: 'Очистить',
       setStart: 'По выбранному',
-      edit: 'Редактировать код',
-      rename: 'Переименовать',
+      edit: 'Изменить код',
+      rename: 'Сменить имя',
       copy: 'Копировать',
       export: 'Экспорт',
       remove: 'Удалить',
@@ -12109,12 +12109,12 @@ const TokenControllerMod = (() => {
         desc: 'Что патрули делают в бою: pause (встают на паузу), step (сдвигаются один раз при каждой смене хода) или ignore (продолжают двигаться).',
       },
       lockMode: {
-        label: 'Режим блокировки',
-        desc: 'Как «Заблокировать» удерживает жетон: native (собственная блокировка позиции Roll20, никто не сможет его перетащить), revert (перемещения отменяются) или freeze (жетон перестаёт патрулировать и следовать, но его всё ещё можно перетаскивать).',
+        label: 'Режим закрепления',
+        desc: 'Как «Закрепить» удерживает жетон: native (собственная блокировка позиции Roll20, никто не сможет его перетащить), revert (перемещения отменяются) или freeze (жетон перестаёт патрулировать и следовать, но его всё ещё можно перетаскивать).',
       },
       lockMarker: {
-        label: 'Маркер блокировки',
-        desc: 'Маркер состояния на заблокированных жетонах или none (нет). Игроки видят маркеры.',
+        label: 'Маркер закрепления',
+        desc: 'Маркер состояния на закреплённых жетонах или none (нет). Игроки видят маркеры.',
       },
       followMode: {
         label: 'Режим следования',
@@ -12161,7 +12161,7 @@ const TokenControllerMod = (() => {
       routes: 'Маршруты',
       patrols: 'Патрулирующие жетоны',
       followers: 'Следующие за лидером',
-      locked: 'Заблокированные жетоны',
+      locked: 'Закреплённые жетоны',
       recordings: 'Записи',
       paused: 'Приостановлено',
       combat: 'Бой',
@@ -12237,7 +12237,7 @@ const TokenControllerMod = (() => {
     },
     handout: {
       versionLabel: 'Версия',
-      subtitle: 'Патрули, последователи и блокировки для игр Jumpgate и Legacy',
+      subtitle: 'Патрули, последователи и закрепление для игр Jumpgate и Legacy',
       overview: {
         heading: 'Обзор',
         body: 'TokenController перемещает жетоны за вас. Задайте стражнику маршрут патрулирования, пусть повозка следует за возницей, или закрепите статую на месте. Маршруты можно ввести кодом шага, обвести по рисунку на карте или записать, перемещая жетон. Маршруты работают на страницах с квадратной, шестиугольной, изометрической и диметрической сеткой, а также без сетки.',
@@ -12290,7 +12290,7 @@ const TokenControllerMod = (() => {
         points: [
           'Жетон может быть только на одном маршруте одновременно. Запуск на другом маршруте заменяет первый.',
           '«Стоп» оставляет жетоны там, где они есть. «Сбросить» возвращает их туда, где они были до начала, на исходный слой.',
-          '«Заблокировать» удерживает жетон на месте. Заблокированные жетоны не патрулируют и не следуют, пока не разблокируются.',
+          '«Закрепить» удерживает жетон на месте. Закреплённые жетоны не патрулируют и не следуют, пока их не открепят.',
           'Следование: выберите лидера и нажмите «Лидер», затем выберите последователей и нажмите «Следовать». Можно также ввести имя лидера: !tokencontroller follow Босс гоблинов. Последователи следуют за патрулирующими жетонами, за жетонами, которые вы перетаскиваете, и за жетонами, которые перемещает TokenMod.',
           'Последователи могут следовать за другими последователями, образуя цепочку или колонну.',
           'В режиме «Колонна по одному» каждый последователь держится достаточно далеко, чтобы не задевать жетон впереди (учитывается длинная сторона каждого), поэтому повозки и машины больше одной ячейки не перекрываются.',
@@ -12313,7 +12313,7 @@ const TokenControllerMod = (() => {
         points: [
           '«Определение боя» задаёт, как распознаётся бой: по трекеру ходов, кнопками «Бой включен» и «Бой выключен» или обоими способами.',
           '«Поведение в бою» определяет, что делают патрули: останавливаются, сдвигаются на один шаг при каждой смене хода или продолжают движение.',
-          '«Приостановить все» в любой момент останавливает все патрули; «Возобновить» запускает их снова.',
+          '«Всё на паузу» в любой момент останавливает все патрули; «Возобновить» запускает их снова.',
         ],
       },
       commands: {
@@ -12335,7 +12335,7 @@ const TokenControllerMod = (() => {
       upgrading: {
         heading: 'Обновление с версии 4',
         points: [
-          'Пути, патрулирующие жетоны, блокировки, последователи и незаконченные черновики сохраняются. Черновики становятся маршрутами с окончанием «(draft)».',
+          'Пути, патрулирующие жетоны, закрепления, последователи и незаконченные черновики сохраняются. Черновики становятся маршрутами с окончанием «(draft)».',
           'Сохраняются ваши настройки версии 4: интервал, подшаги, поворот, боевой патруль и единицы на клик.',
           'Команды !tc и !token-control и макросы T-Cntrl_ продолжают работать. В таблице показаны новые команды.',
           'Версия 4 присылала всё меню после каждого действия; версия 5 вместо этого присылает короткий ответ.',
@@ -12348,7 +12348,7 @@ const TokenControllerMod = (() => {
       troubleshooting: {
         heading: 'Поиск неисправностей',
         points: [
-          'Жетоны не двигаются: проверьте «Статус». Патрули ждут, пока они на паузе или заблокированы, а также в бою, если для настройки «Поведение в бою» выбрано «Пауза».',
+          'Жетоны не двигаются: проверьте «Статус». Патрули ждут, пока они на паузе или закреплены, а также в бою, если для настройки «Поведение в бою» выбрано «Пауза».',
           'Жетоны перемещаются не на то расстояние: возможно, изменились размер сетки страницы или привязка; попробуйте «Калибровать».',
           'Нарисованный маршрут не запускается: нарисованные маршруты работают только на той странице, на которой они были нарисованы.',
           'Последователи не двигаются, когда лидера перемещает другой Mod: о своих перемещениях сообщает только TokenMod. Другие скрипты Mod могут вызывать TokenController.ObserveTokenChange.',
@@ -12377,7 +12377,7 @@ const TokenControllerMod = (() => {
       patrolsDesc:
         'Начинайте, останавливайте и приостанавливайте патрулирование. Сначала выберите жетоны.',
       createDesc: 'Создавайте маршруты из кода шага, по рисунку или записывая перемещения жетона.',
-      selectedDesc: 'Заблокируйте жетоны или заставьте их следовать за лидером.',
+      selectedDesc: 'Закрепите жетоны или заставьте их следовать за лидером.',
       toolsDesc: 'Бой, настройки и инструменты сетки.',
       footer: 'Полные инструкции приведены в раздаточном материале «{help}».',
     },
@@ -14476,7 +14476,7 @@ const TokenControllerMod = (() => {
       clearStart: 'Очистити',
       setStart: 'За вибраним',
       edit: 'Редагувати код',
-      rename: 'Перейменувати',
+      rename: 'Змінити назву',
       copy: 'Копіювати',
       export: 'Експорт',
       remove: 'Видалити',
@@ -15298,7 +15298,7 @@ const TokenControllerMod = (() => {
    */
   function localiseArgs(text, locale) {
     return text.replaceAll(/<([a-z ]+)>/g, (whole, word) =>
-      Object.hasOwn(ARG_KEYS, word) ? `<${translate(`args.${ARG_KEYS[word]}`, locale)}>` : whole
+      Object.hasOwn(ARG_KEYS, word) ? `<${translate('args.' + ARG_KEYS[word], locale)}>` : whole
     );
   }
 

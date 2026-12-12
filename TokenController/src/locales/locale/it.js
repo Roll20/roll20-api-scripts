@@ -260,8 +260,8 @@ const TRANSLATION = {
     unfollow: 'Smetti di seguire',
     resume: 'Riprendi',
     pause: 'Metti tutto in pausa',
-    combatOn: 'Combattimento attivo',
-    combatOff: 'Combattimento disattivato',
+    combatOn: 'Inizio scontro',
+    combatOff: 'Fine scontro',
     stopAll: 'Ferma tutto',
     settings: 'Impostazioni',
     status: 'Stato',
@@ -330,7 +330,7 @@ const TRANSLATION = {
     },
     combatDetection: {
       label: 'Rilevamento del combattimento',
-      desc: 'Come viene rilevato il combattimento: tracker (il tracciatore dei turni è aperto e contiene qualcuno), manual (i pulsanti Combattimento attivo e Combattimento disattivato) o both (entrambi).',
+      desc: 'Come viene rilevato il combattimento: tracker (il tracciatore dei turni è aperto e contiene qualcuno), manual (i pulsanti Inizio scontro e Fine scontro) o both (entrambi).',
     },
     combatBehaviour: {
       label: 'Comportamento di combattimento',
@@ -537,7 +537,7 @@ const TRANSLATION = {
     combat: {
       heading: 'Combattimento',
       points: [
-        'Rilevamento del combattimento sceglie come viene rilevato il combattimento: dal tracciatore dei turni, dai pulsanti Combattimento attivo e Combattimento disattivato o da entrambi.',
+        'Rilevamento del combattimento sceglie come viene rilevato il combattimento: dal tracciatore dei turni, dai pulsanti Inizio scontro e Fine scontro o da entrambi.',
         'Comportamento di combattimento sceglie cosa fanno le pattuglie: mettersi in pausa, avanzare di un passo ogni volta che passa il turno o continuare a muoversi.',
         'Metti tutto in pausa ferma tutte le pattuglie in qualsiasi momento; Riprendi le fa ripartire.',
       ],

@@ -228,7 +228,7 @@ const ARG_KEYS = {
  */
 export function localiseArgs(text, locale) {
   return text.replaceAll(/<([a-z ]+)>/g, (whole, word) =>
-    Object.hasOwn(ARG_KEYS, word) ? `<${translate(`args.${ARG_KEYS[word]}`, locale)}>` : whole
+    Object.hasOwn(ARG_KEYS, word) ? `<${translate('args.' + ARG_KEYS[word], locale)}>` : whole
   );
 }
 
