@@ -20,6 +20,8 @@ Resizer gets the house look shared by MidNiteShadow7's Mods: an optional ready m
 - Resizer says nothing at start-up after its first install unless the ready message is turned on. The first start (or the first after replacing 0.0.9) still whispers a welcome card, now with Menu, Command Deck, Help and Settings buttons. 1.0.0 whispered "Resizer is ready." at every start.
 - Chat cards and handouts use the dark-slate colours shared by MidNiteShadow7's Mods, keeping Resizer's teal accent; short confirmations are a one-line box instead of a whole card.
 - Every button in the chat cards and the Command Deck lines up with its neighbours: menu buttons sit in grids of equal columns, settings and page-picker buttons form one column of a fixed width, and every button in a card or handout is the same height, set by its longest label (guessed from Roll20's measured font widths, wrapping by word); long labels wrap inside the button and are never cut short, and a label beside a button can wrap without stretching it. The language buttons in the Help handout share one width.
+- The Help and Command Deck handouts take their names in Resizer's language (German: **Resizer - Hilfe**), and so does the welcome card's Command Deck button. Changing the language renames them where they are in the Journal.
+- Every translation was read through and corrected: creature sizes use each language's official D&D 5e words where there are some, the Help handout reads naturally, and the same thing has the same name in chat, menus and handouts.
 - The Help handout's Languages table lists Code (with its flag) first, then Language and Native name; handout titles lose their ✦ marks.
 
 ### Fixed
@@ -28,6 +30,8 @@ Resizer gets the house look shared by MidNiteShadow7's Mods: an optional ready m
 - **Fit to page** works on graphics turned 90° or 270°. It fitted the shape they had before they were turned, so a map came out stretched, sticking out past two edges of the page and short of the other two; with `--keep-ratio` it came out too big or too small.
 - In Hebrew, chat cards, one-line messages, warnings and errors read from right to left, as the handouts did. Sentences mixing Hebrew with numbers or English came out in the wrong order. Commands and sizes in the text, in chat and in the handouts, stay left to right, and the Help handout's table headings sit over their columns.
 - The **Centre** button's question offers "Across only". That choice read "Squares across the box", which is Calibrate's question.
+- A changed setting is named as the Settings card names it, in the GM's language: "Keep token size when zooming is now On." It showed the setting's code name and raw value, such as "language is now he".
+- A label whose longest word does not fit its button, such as German "Einstellungen" in the menu's footer, is drawn a little smaller so the word stays whole. It broke in the middle of the word.
 - `!resizer set language` with a language Resizer does not have is refused. It switched to English.
 - `!resizer constructor`, and other words every JavaScript object knows, answer "Unknown command". They got no answer, or "Something went wrong".
 

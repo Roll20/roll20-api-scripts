@@ -16,6 +16,9 @@ A Roll20 Mod that resizes tokens, maps and pages, zooms a whole page with everyt
 2. Save. On startup the Mod creates two GM-only handouts in the Journal:
    - **Resizer - Help**: full instructions.
    - **Resizer - Command Deck**: buttons for every action.
+
+   Their names follow Resizer's language (in German, **Resizer - Hilfe**); changing the language renames them in place.
+
 3. The first time it starts, Resizer whispers the GM a welcome card with **Menu**, **Command Deck**, **Help** and **Settings** buttons. After that it says nothing at start-up unless **Show the ready message at load** is on; the ready card's **Hide at load** button turns it off again.
 
 ## Quick Start
