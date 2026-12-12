@@ -5,7 +5,7 @@
  * Name: Combat Encounter Director
  * Script: CombatEncounterDirector.js
  * Version: 1.1.0
- * Built: 2026-12-12T03:20:01.976Z
+ * Built: 2026-12-12T03:26:47.217Z
  */
 const CombatEncounterDirectorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const CombatEncounterDirectorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Combat Encounter Director';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T03:20:01.976Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T03:26:47.217Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -11537,6 +11537,18 @@ const CombatEncounterDirectorMod = (() => {
   }
 
   /**
+   * Names a token's boss preset in the GM's language. A record saved under a
+   * preset this version doesn't know shows its stored word.
+   *
+   * @param {string} key Preset key saved on the token's record.
+   * @param {string} lang Locale code.
+   * @returns {string} Preset name.
+   */
+  function bossPresetLabel(key, lang) {
+    return Object.hasOwn(BOSS_PRESETS, key) ? presetName(BOSS_PRESETS[key], lang) : key;
+  }
+
+  /**
    * Builds an HTML table row for a single tracked token.
    *
    * @param {object} record Token state record.
@@ -11564,7 +11576,7 @@ const CombatEncounterDirectorMod = (() => {
       : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
     const presetCell = record.preset
-      ? `<td style="${TD_CHANGED_STYLE}">${textHtml(Object.hasOwn(BOSS_PRESETS, record.preset) ? presetName(BOSS_PRESETS[record.preset], lang) : record.preset)}</td>`
+      ? `<td style="${TD_CHANGED_STYLE}">${textHtml(bossPresetLabel(record.preset, lang))}</td>`
       : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
     return [
