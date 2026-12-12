@@ -3,7 +3,14 @@
 // The theme's own code is kept as it was; It's a Trap! runs it when the GM
 // chooses this theme (see registry.js), with its own `on` and API.
 
-import { damageProperty, missHalfProperty, reportPlain, themeText, TrapTheme } from '../themes.js';
+import {
+  damageProperty,
+  missHalfProperty,
+  reportPlain,
+  themeCaps,
+  themeText,
+  TrapTheme,
+} from '../themes.js';
 import { TrapEffect } from '../trapEffect.js';
 
 /* global CharSheetUtils, HtmlBuilder */
@@ -58,7 +65,7 @@ function htmlTable(content, borderColor) {
     .append('thead.trapTableHead', '', {
       style: { 'background-color': borderColor },
     })
-    .append('th', themeText('common.heading', { type: themeText('common.trap').toUpperCase() }));
+    .append('th', themeText('common.heading', { type: themeCaps(themeText('common.trap')) }));
   table
     .append('tbody')
     .append('tr')
@@ -249,7 +256,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
       let row = content.append('.paddedRow');
       row.append(
         'span.bold',
-        `${themeText('rim4.check', { skill: effectResult.skill.name.toUpperCase() })} `
+        `${themeText('rim4.check', { skill: themeCaps(effectResult.skill.name) })} `
       );
       row.append('span', rollHtml);
       row.append('span', ` ${themeText('rim4.vsDif', { dif: effectResult.skill.dif })}`);

@@ -364,6 +364,33 @@ test('D&D 5E: attack and damage steps, hidden saves and half damage show in Trap
   assert.doesNotMatch(shown.text, /DEX save/);
 });
 
+test('D&D 5E: damage types may be written in any alphabet', () => {
+  const { api } = startWith('dnd5e');
+  const trap = addTrap(api, { config: { message: 'Click!' } });
+  const steps = change(
+    api,
+    trap,
+    'addStep&&damage&&always&&&&str&&2d6 ácido + 1d4 κρύο&&none&&no'
+  ).steps;
+  assert.equal(steps?.[0]?.damage, '2d6 ácido + 1d4 κρύο');
+  assert.doesNotMatch(api.allChat(), /not a dice expression/);
+});
+
+test('trap headings are put in capitals as the language writes them', async () => {
+  for (const [lang, type, heading] of [
+    ['tr', 'tehlike', 'TEHLİKE'],
+    ['el', 'παγίδα', 'ΠΑΓΙΔΑ'],
+  ]) {
+    const { api, token } = startWith('dnd5e', { attrs: { appliedUpdates: 1 } });
+    api.command(`!itsatrap lang ${lang}`);
+    const trap = addTrap(api, { config: { message: 'Click!', type } });
+    api.clearChat();
+    api.sandbox.ItsATrap.activate(trap, { source: 'manual', triggerToken: token });
+    await api.settle(30);
+    assert.match(api.allChat(), new RegExp(heading), lang);
+  }
+});
+
 test('D&D 5E: a token with no sheet is affected, with the message and no rolls', async () => {
   const { api, token } = startWith('dnd5e', { attrs: { appliedUpdates: 1 } });
   token.set('represents', '');

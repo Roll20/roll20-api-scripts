@@ -276,17 +276,21 @@ export default function install({ on, ItsATrap, globalconfig }) {
       return { ok: true, parts: [] };
     }
     const parts = [];
-    for (const piece of raw.split(/,|(?<=[a-z])\s*\+\s*/i)) {
+    for (const piece of raw.split(/,|(?<=\p{L})\s*\+\s*/iu)) {
       const p = piece.trim();
       if (!p) {
         continue;
       }
-      // The last word, after a space, is the damage type ("2d6 acid").
+      // The last word, after a space, is the damage type ("2d6 acid"), in any alphabet.
       const words = p.split(/\s+/);
       const last = words.at(-1);
       let dice = p;
       let type = null;
-      if (words.length > 1 && /^[a-z][a-z-]*$/i.test(last) && !DICE_WORDS.has(last.toLowerCase())) {
+      if (
+        words.length > 1 &&
+        /^\p{L}[\p{L}-]*$/u.test(last) &&
+        !DICE_WORDS.has(last.toLowerCase())
+      ) {
         dice = p.slice(0, p.length - last.length).trim();
         type = last.toLowerCase();
       }

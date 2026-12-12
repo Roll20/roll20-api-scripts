@@ -85,7 +85,18 @@ export function yesNo(on) {
  * @returns {string} Label.
  */
 export function saveName(save) {
-  return themeLabel('saves', save).toUpperCase();
+  return themeCaps(themeLabel('saves', save));
+}
+
+/**
+ * Puts a text in capitals as the game's language writes them: Turkish keeps
+ * the dot on İ, and Greek drops its accents.
+ *
+ * @param {*} text Text.
+ * @returns {string} Text in capitals.
+ */
+export function themeCaps(text) {
+  return String(text).toLocaleUpperCase(getLang());
 }
 
 /**
@@ -368,7 +379,7 @@ export class TrapTheme {
     });
     table
       .append('thead.trapTableHead', '', { style: { 'background-color': borderColor } })
-      .append('th', themeText('common.heading', { type: type.toUpperCase() }));
+      .append('th', themeText('common.heading', { type: themeCaps(type) }));
     table
       .append('tbody')
       .append('tr')
