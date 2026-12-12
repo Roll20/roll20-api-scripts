@@ -323,7 +323,7 @@ const TRANSLATION = {
       options: {
         auto: 'אוטומטי (לפי גיליון)',
         generic: 'קוביות כלליות',
-        dnd5e: 'D&D 5e (2014 ו-2024)',
+        dnd5e: 'D&D 5e, גיליונות 2014 ו-2024',
         pf2e: 'Pathfinder 2e',
       },
     },
