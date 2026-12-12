@@ -100,7 +100,7 @@ export default {
       deadPcNpc: 'Značka smrti PC / NPC',
       pcs: 'PC',
       npcs: 'NPC',
-      gmSees: 'GM vidí',
+      gmSees: 'PJ vidí',
       playersSee: 'Hráči vidí',
       radius: 'Poloměr (jednotky)',
       shape: 'Tvar',
@@ -143,14 +143,14 @@ export default {
     usage: 'Použij **!aura owner <deathsaves|colours|effects> <HealthColors|DeathTracker|off>**.',
   },
   commands: {
-    notGm: 'Tento příkaz může použít jen GM.',
+    notGm: 'Tento příkaz může použít jen PJ.',
     unknown: 'Neznámá volba „{option}“. Napiš **!aura** pro nabídku.',
     updating: 'Aktualizuji žetony…',
     barSet: 'Pruh zdraví nastaven na {bar}. Obnovuji všechny žetony…',
     barInvalid:
       'Neplatný pruh „{bar}“. Použij **!aura bar 1**, 2, 3 nebo 4 (pruh 4 vyžaduje nastavení Maximum Token Bubbles/Bars na 4).',
-    handoutRebuilt: 'Handout s nápovědou znovu vytvořen.',
-    handoutFailed: 'Handout s nápovědou se nepodařilo vytvořit. Podívej se do konzole API.',
+    handoutRebuilt: 'Podklad s nápovědou znovu vytvořen.',
+    handoutFailed: 'Podklad s nápovědou se nepodařilo vytvořit. Podívej se do konzole API.',
     stateReset: 'Všechna nastavení jsou zpět na výchozích hodnotách.',
     notToken: 'Skript požádal HealthColors o aktualizaci něčeho, co není žeton.',
     setUsage: 'Použij **!aura set <setting> <value>**. Nastavení: {settings}.',
@@ -311,11 +311,11 @@ export default {
   settings: {
     language: {
       label: 'Jazyk',
-      desc: 'Jazyk nabídek, zpráv a handoutu s nápovědou.',
+      desc: 'Jazyk nabídek, zpráv a podkladu s nápovědou.',
     },
     showReadyMessage: {
       label: 'Zobrazit zprávu o připravenosti při startu',
-      desc: 'Pošle GM šeptem krátkou kartu s tlačítky Nabídka a Nápověda při každém startu API sandboxu.',
+      desc: 'Pošle PJ šeptem krátkou kartu s tlačítky Nabídka a Nápověda při každém startu API sandboxu.',
     },
   },
   handout: {
@@ -323,7 +323,7 @@ export default {
     subtitle: 'Nápověda a reference',
     overview: {
       heading: 'Přehled',
-      body: 'HealthColors barví každý žeton podle jeho zdraví, aby všichni na první pohled viděli, jak moc je zraněný. V **režimu aury** kreslí prstenec zdraví Aury 1; v **režimu tónování** tónuje celý žeton. Barvy přecházejí podle zvolené palety od zdravého ke zraněnému, při 0 HP zčernají a nad maximem HP zmodrají. Napiš **!aura** pro nabídku nastavení. Tento handout je jen pro GM a znovu se vytvoří při každém načtení skriptu nebo změně nastavení.',
+      body: 'HealthColors barví každý žeton podle jeho zdraví, aby všichni na první pohled viděli, jak moc je zraněný. V **režimu aury** kreslí prstenec zdraví Aury 1; v **režimu tónování** tónuje celý žeton. Barvy přecházejí podle zvolené palety od zdravého ke zraněnému, při 0 HP zčernají a nad maximem HP zmodrají. Napiš **!aura** pro nabídku nastavení. Tento podklad je jen pro PJ a znovu se vytvoří při každém načtení skriptu nebo změně nastavení.',
     },
     commands: {
       heading: 'Příkazy',
@@ -339,9 +339,9 @@ export default {
         fx: 'Efekty a zvuk',
         deathSaves: 'Integrace záchranných hodů proti smrti (volitelná, jen PC)',
       },
-      menu: 'Otevře nabídku nastavení pro GM.',
+      menu: 'Otevře nabídku nastavení pro PJ.',
       settings: 'Zveřejní kopii nastavení jen pro čtení do herního chatu.',
-      handout: 'Znovu vytvoří tento handout s nápovědou.',
+      handout: 'Znovu vytvoří tento podklad s nápovědou.',
       onOff: 'Zapne nebo vypne HealthColors pro celou hru.',
       forceall: 'Znovu obarví všechny žetony ve vrstvě Objects (objekty).',
       update: 'Znovu obarví jen vybrané žetony.',
@@ -367,8 +367,8 @@ export default {
       a2size: 'Reference poloměru Aury 2.',
       a2shape: 'Reference tvaru Aury 2 (kterýkoli ze šesti tvarů Roll20).',
       a2tint: 'Reference barvy Aury 2.',
-      gmpc: 'GM vidí jmenovky PC: Ano = vždy, Ne = nikdy, Vyp. = ponechat nastavení Roll20.',
-      gmnpc: 'GM vidí jmenovky NPC.',
+      gmpc: 'PJ vidí jmenovky PC: Ano = vždy, Ne = nikdy, Vyp. = ponechat nastavení Roll20.',
+      gmnpc: 'PJ vidí jmenovky NPC.',
       pcpc: 'Hráči vidí jmenovky PC.',
       pcnpc: 'Hráči vidí jmenovky NPC.',
       fx: 'Zapne nebo vypne částicové efekty léčení a zranění.',
@@ -436,7 +436,7 @@ export default {
       useHealValues:
         'DEFAULT = globální efekt léčení · OFF nebo NO = pro tuto postavu žádný efekt léčení · hex barva · jeden nebo více názvů efektů oddělených čárkami.',
       after:
-        'Seznam jako splatter-blood, Bone Shards přehraje každou položku. Vlastní efekt, který už neexistuje, se nahradí výchozím efektem a GM dostane jednou upozornění.',
+        'Seznam jako splatter-blood, Bone Shards přehraje každou položku. Vlastní efekt, který už neexistuje, se nahradí výchozím efektem a PJ dostane jednou upozornění.',
     },
     integrations: {
       heading: 'Volitelné integrace',
@@ -479,7 +479,7 @@ export default {
         '**„Efekt … nebyl nalezen“:** vlastní efekt, který jsi vybral (globální léčení nebo zranění, případně USEBLOOD nebo USEHEAL postavy), už neexistuje. Spusť !aura listfx a vyber platný efekt; mezitím se přehrává výchozí záblesk.',
         '**Barvy efektů vypadají špatně:** některé kombinace sandboxu a prohlížeče kreslí barvy efektů nepřesně. HealthColors aktualizuje své výchozí efekty a spouští je podle id, aby barvy zůstaly stálé; !aura reset-fx je znovu vytvoří.',
         '**Značky záchranných hodů proti smrti se neaktualizují:** u deníků D&D 2024 přepni hru na Mod Script Sandbox v1.5. Použij !aura deathsaves debug na žeton a !aura deathsaves sync pro novou kontrolu.',
-        '**Tento handout:** znovu se vytvoří při načtení skriptu a po každé změně nastavení. Pokud zmizí, spusť !aura handout.',
+        '**Tento podklad:** znovu se vytvoří při načtení skriptu a po každé změně nastavení. Pokud zmizí, spusť !aura handout.',
       ],
     },
     current: {
@@ -506,7 +506,7 @@ export default {
     },
     languages: {
       heading: 'Jazyky',
-      body: 'HealthColors mluví těmito jazyky. Nabídka, zprávy a tento handout používají jazyk zvolený pomocí **!aura set language <code>** nebo volby Language v One-Click.',
+      body: 'HealthColors mluví těmito jazyky. Nabídka, zprávy a tento podklad používají jazyk zvolený pomocí **!aura set language <code>** nebo volby Language v One-Click.',
       switch: 'Klikni na kód a přepni na daný jazyk.',
       colCode: 'Kód',
       colName: 'Jazyk',

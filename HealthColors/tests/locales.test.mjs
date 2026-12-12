@@ -73,6 +73,93 @@ function hasWordsToTranslate(text) {
 
 const ENGLISH = texts(await load('en-US'));
 
+// One word per language for token, handout and GM, the same in every Mod
+// (mod-standardisation/shared-glossary.md). Each is matched in any inflected form.
+const ab = (word) => `(?<![A-Za-z])(?:${word})(?![A-Za-z])`;
+const GLOSSARY = {
+  af: ['token', 'uitdeelstuk', ab('GM')],
+  ca: ['fitx', 'document', ab('DJ')],
+  cs: ['žeton', 'podklad', ab('PJ')],
+  da: ['token', 'handout', ab('GM')],
+  de: ['token', 'handout', ab('SL')],
+  el: ['πι[όο]ν', 'φυλλ[άα]δ', ab('GM')],
+  es: ['ficha', 'documento', ab('DJ')],
+  fi: ['token', 'moniste', 'pelinjohta'],
+  fr: ['jeton', 'document', ab('MJ')],
+  he: ['אסימו', 'דף ה?מידע', 'מנח'],
+  hu: ['token', 'segédanyag', ab('KM')],
+  it: ['token', 'dispens', ab('GM')],
+  ja: ['トークン', 'ハンドアウト', ab('GM')],
+  ko: ['토큰', '핸드아웃', ab('GM')],
+  nl: ['token', 'handout', ab('GM')],
+  pl: ['żeton', 'materia', ab('MG')],
+  'pt-BR': ['token', 'folheto', 'mestre'],
+  'pt-PT': ['token', 'folheto', 'mestre'],
+  ru: ['токен', 'раздаточн', 'мастер'],
+  sv: ['token', 'handout', ab('SL')],
+  tr: ['token', 'belge', ab('GM')],
+  uk: ['токен', 'роздатков', 'майст'],
+  'zh-TW': ['指示物', '講義', ab('GM')],
+};
+// The other words a language has used for these terms, which it must no longer use.
+const AVOID = {
+  ca: ab('DM'),
+  es: ab('DM'),
+  fi: 'pelimerk',
+  fr: ab('pions?'),
+  he: 'דף העזרה',
+  hu: 'segédlet|mesélő',
+  pl: 'notatk',
+  'pt-BR': ab('MJ'),
+  'pt-PT': ab('MJ'),
+  ru: 'ведущ',
+  uk: 'ведуч',
+  'zh-TW': '棋子',
+};
+const TERMS = [
+  ['token', /\btokens?\b/i, ab('token')],
+  ['handout', /\bhandouts?\b/i, ab('handouts?')],
+  ['GM', /\bGMs?\b/, ab('GMs?')],
+];
+
+/**
+ * Leaves out typed commands, code and Roll20's own setting names, which stay in English.
+ *
+ * @param {string} text A text.
+ * @returns {string} The words a translator chose.
+ */
+function ownWords(text) {
+  return text
+    .replaceAll(/![a-z][\w-]*(?: [\w<>[\]|.-]+)*/gi, ' ')
+    .replaceAll('Maximum Token Bubbles/Bars', ' ')
+    .replaceAll(/[\w.]+\([^)]*\)/g, ' ');
+}
+
+/**
+ * Lists the texts of a locale that do not use the glossary's word for a term.
+ *
+ * @param {string} code Locale code.
+ * @param {Map<string, string>} own The locale's texts by key path.
+ * @returns {string[]} Problems found.
+ */
+function glossaryProblems(code, own) {
+  const problems = [];
+  TERMS.forEach(([term, inEnglish, englishWord], i) => {
+    const use = new RegExp(GLOSSARY[code][i], 'iu');
+    const english = new RegExp(englishWord, 'i');
+    for (const [key, text] of ENGLISH) {
+      const mine = ownWords(own.get(key) ?? '');
+      if (inEnglish.test(ownWords(text)) && !use.test(mine))
+        problems.push(`${key}: no ${GLOSSARY[code][i]} for ${term}`);
+      if (!use.test('handout token GM') && english.test(mine)) problems.push(`${key}: English ${term} in ${mine}`);
+    }
+  });
+  if (AVOID[code])
+    for (const [key, text] of own)
+      if (new RegExp(AVOID[code], 'iu').test(ownWords(text))) problems.push(`${key}: other word ${AVOID[code]}`);
+  return problems;
+}
+
 for (const code of CODES) {
   test(`${code}: every text is there and translated, with English's placeholders`, async () => {
     const own = new Map(texts(await load(code)));
@@ -89,6 +176,10 @@ for (const code of CODES) {
         problems.push(`${key}: still English: ${english}`);
     }
     assert.deepEqual(problems, []);
+  });
+
+  test(`${code}: uses the shared glossary's words for token, handout and GM`, async () => {
+    assert.deepEqual(glossaryProblems(code, new Map(texts(await load(code)))), []);
   });
 }
 

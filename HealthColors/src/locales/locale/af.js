@@ -149,8 +149,8 @@ export default {
     barSet: 'Gesondheidsbalk op {bar} gestel. Verfris elke token…',
     barInvalid:
       'Ongeldige balk “{bar}”. Gebruik **!aura bar 1**, 2, 3 of 4 (balk 4 benodig Maximum Token Bubbles/Bars (maksimum token-borrels/-balke) op 4).',
-    handoutRebuilt: 'Hulp-handout herbou.',
-    handoutFailed: 'Kon nie die Hulp-handout skep nie. Kyk na die API-konsole.',
+    handoutRebuilt: 'Hulp-uitdeelstuk herbou.',
+    handoutFailed: 'Kon nie die Hulp-uitdeelstuk skep nie. Kyk na die API-konsole.',
     stateReset: 'Alle instellings is terug op hul verstekwaardes.',
     notToken: '’n Skrip het HealthColors gevra om iets by te werk wat nie ’n token is nie.',
     setUsage: 'Gebruik **!aura set <setting> <value>**. Instellings: {settings}.',
@@ -309,7 +309,7 @@ export default {
   settings: {
     language: {
       label: 'Taal',
-      desc: 'Taal vir menu’s, boodskappe en die Hulp-handout.',
+      desc: 'Taal vir menu’s, boodskappe en die Hulp-uitdeelstuk.',
     },
     showReadyMessage: {
       label: 'Wys die gereedboodskap by laai',
@@ -321,7 +321,7 @@ export default {
     subtitle: 'Hulp en verwysing',
     overview: {
       heading: 'Oorsig',
-      body: 'HealthColors kleur elke token volgens sy gesondheid sodat almal in een oogopslag kan sien hoe erg dit beseer is. In **aura-modus** teken dit ’n Aura 1-gesondheidsring; in **tint-modus** kleur dit die hele token. Kleure skuif van gesond na beseer langs die gekose palet, word swart by 0 HP en blou bo maks-HP. Tik **!aura** vir die instellingsmenu. Hierdie handout is net vir die GM en word herbou elke keer as die skrip laai of ’n instelling verander.',
+      body: 'HealthColors kleur elke token volgens sy gesondheid sodat almal in een oogopslag kan sien hoe erg dit beseer is. In **aura-modus** teken dit ’n Aura 1-gesondheidsring; in **tint-modus** kleur dit die hele token. Kleure skuif van gesond na beseer langs die gekose palet, word swart by 0 HP en blou bo maks-HP. Tik **!aura** vir die instellingsmenu. Hierdie uitdeelstuk is net vir die GM en word herbou elke keer as die skrip laai of ’n instelling verander.',
     },
     commands: {
       heading: 'Opdragte',
@@ -339,7 +339,7 @@ export default {
       },
       menu: 'Maak die GM-instellingsmenu oop.',
       settings: 'Plaas ’n leesalleen-kopie van die instellings in die spelklets.',
-      handout: 'Herbou hierdie Hulp-handout.',
+      handout: 'Herbou hierdie Hulp-uitdeelstuk.',
       onOff: 'Skakel HealthColors aan of af vir die hele spel.',
       forceall: 'Kleur elke token op die Objects-laag weer in.',
       update: 'Kleur net die gekose tokens weer in.',
@@ -475,7 +475,7 @@ export default {
         '**“Effek … is nie gevind nie”:** ’n pasgemaakte effek wat jy gekies het (die globale genees- of beseringseffek, of ’n karakter se USEBLOOD of USEHEAL) bestaan nie meer nie. Voer !aura listfx uit en kies ’n geldige effek; die verstekeffek speel intussen.',
         '**Effekkleure lyk verkeerd:** sommige sandbox- en blaaierkombinasies teken effekkleure onakkuraat. HealthColors werk sy verstekeffekte by en roep hulle volgens id op om kleure bestendig te hou; !aura reset-fx herbou hulle.',
         '**Doodsredding-merkers werk nie by nie:** op D&D 2024-blaaie, skakel die spel oor na Mod Script Sandbox v1.5. Gebruik !aura deathsaves debug op die token, en !aura deathsaves sync om weer te kontroleer.',
-        '**Hierdie handout:** dit word herbou wanneer die skrip laai en na elke instellingsverandering. Voer !aura handout uit as dit soek raak.',
+        '**Hierdie uitdeelstuk:** dit word herbou wanneer die skrip laai en na elke instellingsverandering. Voer !aura handout uit as dit soek raak.',
       ],
     },
     current: {
@@ -502,7 +502,7 @@ export default {
     },
     languages: {
       heading: 'Tale',
-      body: 'HealthColors praat hierdie tale. Die menu, boodskappe en hierdie handout gebruik die een wat gekies is met **!aura set language <code>** of die One-Click Language-opsie.',
+      body: 'HealthColors praat hierdie tale. Die menu, boodskappe en hierdie uitdeelstuk gebruik die een wat gekies is met **!aura set language <code>** of die One-Click Language-opsie.',
       switch: 'Klik op ’n kode om na daardie taal oor te skakel.',
       colCode: 'Kode',
       colName: 'Taal',

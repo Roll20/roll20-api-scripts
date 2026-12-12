@@ -100,7 +100,7 @@ export default {
       deadPcNpc: 'Marcador de morto PJ / PNJ',
       pcs: 'PJ',
       npcs: 'PNJ',
-      gmSees: 'O MJ vê',
+      gmSees: 'O Mestre vê',
       playersSee: 'Os jogadores veem',
       radius: 'Raio (unidades)',
       shape: 'Forma',
@@ -144,7 +144,7 @@ export default {
     usage: 'Use **!aura owner <deathsaves|colours|effects> <HealthColors|DeathTracker|off>**.',
   },
   commands: {
-    notGm: 'Tem de ser MJ para usar este comando.',
+    notGm: 'Só o Mestre pode usar este comando.',
     unknown: 'Opção desconhecida "{option}". Escreva **!aura** para o menu.',
     updating: 'A atualizar tokens…',
     barSet: 'Barra de saúde definida como {bar}. A atualizar todos os tokens…',
@@ -317,7 +317,7 @@ export default {
     },
     showReadyMessage: {
       label: 'Mostrar a mensagem de arranque ao carregar',
-      desc: 'Sussurrar ao MJ um pequeno cartão com os botões Menu e Ajuda sempre que a sandbox da API inicia.',
+      desc: 'Sussurrar ao Mestre um pequeno cartão com os botões Menu e Ajuda sempre que a sandbox da API inicia.',
     },
   },
   handout: {
@@ -325,7 +325,7 @@ export default {
     subtitle: 'Ajuda e referência',
     overview: {
       heading: 'Visão geral',
-      body: 'O HealthColors colore cada token conforme a sua saúde, para que todos vejam num relance quão ferido está. No **modo aura** desenha um anel de saúde com a Aura 1; no **modo tonalidade** tinge o token inteiro. As cores passam de saudável a ferido ao longo da paleta escolhida, ficam pretas a 0 PV e azuis acima dos PV máximos. Escreva **!aura** para o menu de definições. Este folheto é só para o MJ e é recriado sempre que o script carrega ou uma definição muda.',
+      body: 'O HealthColors colore cada token conforme a sua saúde, para que todos vejam num relance quão ferido está. No **modo aura** desenha um anel de saúde com a Aura 1; no **modo tonalidade** tinge o token inteiro. As cores passam de saudável a ferido ao longo da paleta escolhida, ficam pretas a 0 PV e azuis acima dos PV máximos. Escreva **!aura** para o menu de definições. Este folheto é só para o Mestre e é recriado sempre que o script carrega ou uma definição muda.',
     },
     commands: {
       heading: 'Comandos',
@@ -341,7 +341,7 @@ export default {
         fx: 'Efeitos e som',
         deathSaves: 'Integração de salvaguardas contra a morte (opcional, só PJ)',
       },
-      menu: 'Abre o menu de definições do MJ.',
+      menu: 'Abre o menu de definições do Mestre.',
       settings: 'Publica no chat do jogo uma cópia só de leitura das definições.',
       handout: 'Recria este folheto de ajuda.',
       onOff: 'Liga ou desliga o HealthColors em todo o jogo.',
@@ -370,8 +370,8 @@ export default {
       a2size: 'Referência do raio da Aura 2.',
       a2shape: 'Referência da forma da Aura 2 (qualquer uma das seis formas do Roll20).',
       a2tint: 'Referência da cor da Aura 2.',
-      gmpc: 'O MJ vê as placas de nome dos PJ: Sim = sempre, Não = nunca, Desligado = deixar a definição do Roll20.',
-      gmnpc: 'O MJ vê as placas de nome dos PNJ.',
+      gmpc: 'O Mestre vê as placas de nome dos PJ: Sim = sempre, Não = nunca, Desligado = deixar a definição do Roll20.',
+      gmnpc: 'O Mestre vê as placas de nome dos PNJ.',
       pcpc: 'Os jogadores veem as placas de nome dos PJ.',
       pcnpc: 'Os jogadores veem as placas de nome dos PNJ.',
       fx: 'Liga ou desliga os efeitos de partículas de cura e dano.',
@@ -438,7 +438,7 @@ export default {
       useHealValues:
         'DEFAULT = efeito de cura global · OFF ou NO = nenhum efeito de cura para esta personagem · uma cor hex · um ou mais nomes de efeitos, separados por vírgulas.',
       after:
-        'Uma lista como splatter-blood, Bone Shards reproduz todas as entradas. Um efeito personalizado que já não existe é substituído pelo efeito predefinido, e o MJ é avisado uma vez.',
+        'Uma lista como splatter-blood, Bone Shards reproduz todas as entradas. Um efeito personalizado que já não existe é substituído pelo efeito predefinido, e o Mestre é avisado uma vez.',
     },
     integrations: {
       heading: 'Integrações opcionais',

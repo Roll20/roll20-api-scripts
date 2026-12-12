@@ -150,8 +150,8 @@ export default {
     barSet: 'Pasek zdrowia ustawiony na {bar}. Odświeżanie wszystkich żetonów…',
     barInvalid:
       'Nieprawidłowy pasek „{bar}”. Użyj **!aura bar 1**, 2, 3 lub 4 (pasek 4 wymaga ustawienia Maximum Token Bubbles/Bars na 4).',
-    handoutRebuilt: 'Notatka pomocy została utworzona ponownie.',
-    handoutFailed: 'Nie udało się utworzyć notatki pomocy. Sprawdź konsolę API.',
+    handoutRebuilt: 'Materiał pomocy został utworzony ponownie.',
+    handoutFailed: 'Nie udało się utworzyć materiału pomocy. Sprawdź konsolę API.',
     stateReset: 'Wszystkie ustawienia wróciły do wartości domyślnych.',
     notToken: 'Skrypt poprosił HealthColors o aktualizację czegoś, co nie jest żetonem.',
     setUsage: 'Użyj **!aura set <setting> <value>**. Ustawienia: {settings}.',
@@ -312,7 +312,7 @@ export default {
   settings: {
     language: {
       label: 'Język',
-      desc: 'Język menu, komunikatów i notatki pomocy.',
+      desc: 'Język menu, komunikatów i materiału pomocy.',
     },
     showReadyMessage: {
       label: 'Pokazuj komunikat gotowości przy starcie',
@@ -324,7 +324,7 @@ export default {
     subtitle: 'Pomoc i informacje',
     overview: {
       heading: 'Przegląd',
-      body: 'HealthColors koloruje każdy żeton według jego zdrowia, aby wszyscy od razu widzieli, jak bardzo jest ranny. W **trybie aury** rysuje pierścień zdrowia za pomocą Aury 1; w **trybie zabarwienia** barwi cały żeton. Kolory przechodzą od zdrowego do rannego wzdłuż wybranej palety, przy 0 PW stają się czarne, a powyżej maks. PW niebieskie. Wpisz **!aura**, aby otworzyć menu ustawień. Ta notatka jest tylko dla MG i jest tworzona od nowa przy każdym wczytaniu skryptu lub zmianie ustawienia.',
+      body: 'HealthColors koloruje każdy żeton według jego zdrowia, aby wszyscy od razu widzieli, jak bardzo jest ranny. W **trybie aury** rysuje pierścień zdrowia za pomocą Aury 1; w **trybie zabarwienia** barwi cały żeton. Kolory przechodzą od zdrowego do rannego wzdłuż wybranej palety, przy 0 PW stają się czarne, a powyżej maks. PW niebieskie. Wpisz **!aura**, aby otworzyć menu ustawień. Ten materiał jest tylko dla MG i jest tworzony od nowa przy każdym wczytaniu skryptu lub zmianie ustawienia.',
     },
     commands: {
       heading: 'Polecenia',
@@ -342,7 +342,7 @@ export default {
       },
       menu: 'Otwiera menu ustawień MG.',
       settings: 'Wysyła na czat gry kopię ustawień tylko do odczytu.',
-      handout: 'Tworzy od nowa tę notatkę pomocy.',
+      handout: 'Tworzy od nowa ten materiał pomocy.',
       onOff: 'Włącza lub wyłącza HealthColors w całej grze.',
       forceall: 'Ponownie koloruje wszystkie żetony na warstwie Objects.',
       update: 'Ponownie koloruje tylko zaznaczone żetony.',
@@ -479,7 +479,7 @@ export default {
         '**„Nie znaleziono efektu …”:** wybrany własny efekt (globalne leczenie lub obrażenia albo USEBLOOD lub USEHEAL postaci) już nie istnieje. Uruchom !aura listfx i wybierz prawidłowy efekt; w międzyczasie odtwarzany jest domyślny wybuch.',
         '**Kolory efektów wyglądają źle:** niektóre połączenia piaskownicy i przeglądarki rysują kolory efektów niedokładnie. HealthColors aktualizuje swoje domyślne efekty i tworzy je według id, aby kolory były stabilne; !aura reset-fx tworzy je ponownie.',
         '**Znaczniki rzutów obronnych przed śmiercią się nie aktualizują:** na kartach D&D 2024 przełącz grę na Mod Script Sandbox v1.5. Użyj !aura deathsaves debug na żetonie oraz !aura deathsaves sync, aby sprawdzić ponownie.',
-        '**Ta notatka:** jest tworzona od nowa przy wczytaniu skryptu i po każdej zmianie ustawień. Uruchom !aura handout, jeśli zniknie.',
+        '**Ten materiał:** jest tworzony od nowa przy wczytaniu skryptu i po każdej zmianie ustawień. Uruchom !aura handout, jeśli zniknie.',
       ],
     },
     current: {
@@ -506,7 +506,7 @@ export default {
     },
     languages: {
       heading: 'Języki',
-      body: 'HealthColors mówi w tych językach. Menu, komunikaty i ta notatka używają języka wybranego przez **!aura set language <code>** lub opcję One-Click Language.',
+      body: 'HealthColors mówi w tych językach. Menu, komunikaty i ten materiał używają języka wybranego przez **!aura set language <code>** lub opcję One-Click Language.',
       switch: 'Kliknij kod, aby przełączyć na ten język.',
       colCode: 'Kod',
       colName: 'Język',

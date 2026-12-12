@@ -100,7 +100,7 @@ export default {
       deadPcNpc: 'Halott jelölő JK / NJK',
       pcs: 'JK-k',
       npcs: 'NJK-k',
-      gmSees: 'A mesélő látja',
+      gmSees: 'A KM látja',
       playersSee: 'A játékosok látják',
       radius: 'Sugár (egység)',
       shape: 'Alak',
@@ -143,14 +143,14 @@ export default {
     usage: 'Használat: **!aura owner <deathsaves|colours|effects> <HealthColors|DeathTracker|off>**.',
   },
   commands: {
-    notGm: 'Ezt a parancsot csak a mesélő használhatja.',
+    notGm: 'Ezt a parancsot csak a KM használhatja.',
     unknown: 'Ismeretlen opció: "{option}". A menühöz írd be: **!aura**.',
     updating: 'Tokenek frissítése…',
     barSet: 'Az életerősáv beállítva: {bar}. Minden token frissítése…',
     barInvalid:
       'Érvénytelen sáv: "{bar}". Használd a **!aura bar 1**, 2, 3 vagy 4 parancsot (a 4. sávhoz a Maximum Token Bubbles/Bars értékének 4-nek kell lennie).',
-    handoutRebuilt: 'A súgó segédlet újraépítve.',
-    handoutFailed: 'Nem sikerült létrehozni a súgó segédletet. Nézd meg az API konzolt.',
+    handoutRebuilt: 'A súgó segédanyag újraépítve.',
+    handoutFailed: 'Nem sikerült létrehozni a súgó segédanyagot. Nézd meg az API konzolt.',
     stateReset: 'Minden beállítás visszaállt az alapértékre.',
     notToken: 'Egy szkript olyasmit kért a HealthColorstól, ami nem token.',
     setUsage: 'Használat: **!aura set <setting> <value>**. Beállítások: {settings}.',
@@ -314,11 +314,11 @@ export default {
   settings: {
     language: {
       label: 'Nyelv',
-      desc: 'A menük, üzenetek és a súgó segédlet nyelve.',
+      desc: 'A menük, üzenetek és a súgó segédanyag nyelve.',
     },
     showReadyMessage: {
       label: 'Kész-üzenet megjelenítése betöltéskor',
-      desc: 'Az API sandbox minden indulásakor rövid kártyát suttog a mesélőnek Menü és Súgó gombokkal.',
+      desc: 'Az API sandbox minden indulásakor rövid kártyát suttog a KM-nek Menü és Súgó gombokkal.',
     },
   },
   handout: {
@@ -326,7 +326,7 @@ export default {
     subtitle: 'Súgó és referencia',
     overview: {
       heading: 'Áttekintés',
-      body: 'A HealthColors minden tokent az életereje szerint színez, így mindenki egy pillantással látja, mennyire sérült. **Aura módban** Aura 1 életerőgyűrűt rajzol; **árnyalat módban** az egész tokent átszínezi. A színek a kiválasztott paletta mentén haladnak az egészségestől a sérültig, 0 ÉP-nél feketére, a maximális ÉP felett kékre váltanak. A beállítások menüjéhez írd be: **!aura**. Ez a segédlet csak a mesélőnek szól, és minden alkalommal újraépül, amikor a szkript betöltődik vagy egy beállítás megváltozik.',
+      body: 'A HealthColors minden tokent az életereje szerint színez, így mindenki egy pillantással látja, mennyire sérült. **Aura módban** Aura 1 életerőgyűrűt rajzol; **árnyalat módban** az egész tokent átszínezi. A színek a kiválasztott paletta mentén haladnak az egészségestől a sérültig, 0 ÉP-nél feketére, a maximális ÉP felett kékre váltanak. A beállítások menüjéhez írd be: **!aura**. Ez a segédanyag csak a KM-nek szól, és minden alkalommal újraépül, amikor a szkript betöltődik vagy egy beállítás megváltozik.',
     },
     commands: {
       heading: 'Parancsok',
@@ -342,9 +342,9 @@ export default {
         fx: 'Effektek és hang',
         deathSaves: 'Halálmentő-integráció (opcionális, csak JK-k)',
       },
-      menu: 'A mesélő beállítási menüjének megnyitása.',
+      menu: 'A KM beállítási menüjének megnyitása.',
       settings: 'A beállítások csak olvasható másolatának közzététele a játék csetjében.',
-      handout: 'Ennek a súgó segédletnek az újraépítése.',
+      handout: 'Ennek a súgó segédanyagnak az újraépítése.',
       onOff: 'A HealthColors be- vagy kikapcsolása az egész játékban.',
       forceall: 'Az Objects réteg összes tokenjének újraszínezése.',
       update: 'Csak a kijelölt tokenek újraszínezése.',
@@ -370,8 +370,8 @@ export default {
       a2size: 'Aura 2 sugár referencia.',
       a2shape: 'Aura 2 alak referencia (a Roll20 hat alakjának bármelyike).',
       a2tint: 'Aura 2 szín referencia.',
-      gmpc: 'A mesélő látja a JK névtáblákat: Igen = mindig, Nem = soha, Ki = a Roll20 beállítás marad.',
-      gmnpc: 'A mesélő látja az NJK névtáblákat.',
+      gmpc: 'A KM látja a JK névtáblákat: Igen = mindig, Nem = soha, Ki = a Roll20 beállítás marad.',
+      gmnpc: 'A KM látja az NJK névtáblákat.',
       pcpc: 'A játékosok látják a JK névtáblákat.',
       pcnpc: 'A játékosok látják az NJK névtáblákat.',
       fx: 'A gyógyító és sebző részecske-effektek be- vagy kikapcsolása.',
@@ -439,7 +439,7 @@ export default {
       useHealValues:
         'DEFAULT = globális gyógyító effekt · OFF vagy NO = nincs gyógyító effekt ennek a karakternek · hex szín · egy vagy több effektnév, vesszővel elválasztva.',
       after:
-        'Egy lista, például splatter-blood, Bone Shards, minden elemet lejátszik. Egy már nem létező egyéni effekt helyett az alapértelmezett effekt játszódik le, és a mesélő egyszer értesítést kap.',
+        'Egy lista, például splatter-blood, Bone Shards, minden elemet lejátszik. Egy már nem létező egyéni effekt helyett az alapértelmezett effekt játszódik le, és a KM egyszer értesítést kap.',
     },
     integrations: {
       heading: 'Opcionális integrációk',
@@ -482,7 +482,7 @@ export default {
         '**"A(z) … effekt nem található":** egy általad választott egyéni effekt (globális gyógyító vagy sebző, vagy egy karakter USEBLOOD vagy USEHEAL értéke) már nem létezik. Futtasd a !aura listfx parancsot, és válassz érvényes effektet; addig az alapértelmezett kitörés játszódik le.',
         '**Hibásak az effektszínek:** egyes sandbox- és böngészőkombinációk pontatlanul jelenítik meg az effektszíneket. A HealthColors frissíti az alapértelmezett effektjeit, és azonosító alapján hozza létre őket, hogy a színek stabilak maradjanak; a !aura reset-fx újraépíti őket.',
         '**Nem frissülnek a halálmentő jelölők:** D&D 2024 lapoknál állítsd a játékot Mod Script Sandbox v1.5-re. Használd a tokenen a !aura deathsaves debug parancsot, és az újbóli ellenőrzéshez a !aura deathsaves sync parancsot.',
-        '**Ez a segédlet:** a szkript betöltésekor és minden beállítás-módosítás után újraépül. Ha eltűnik, futtasd a !aura handout parancsot.',
+        '**Ez a segédanyag:** a szkript betöltésekor és minden beállítás-módosítás után újraépül. Ha eltűnik, futtasd a !aura handout parancsot.',
       ],
     },
     current: {
@@ -509,7 +509,7 @@ export default {
     },
     languages: {
       heading: 'Nyelvek',
-      body: 'A HealthColors ezeken a nyelveken beszél. A menü, az üzenetek és ez a segédlet a **!aura set language <code>** paranccsal vagy a One-Click Language beállítással választott nyelvet használja.',
+      body: 'A HealthColors ezeken a nyelveken beszél. A menü, az üzenetek és ez a segédanyag a **!aura set language <code>** paranccsal vagy a One-Click Language beállítással választott nyelvet használja.',
       switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
       colCode: 'Kód',
       colName: 'Nyelv',

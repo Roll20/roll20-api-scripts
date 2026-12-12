@@ -150,8 +150,8 @@ export default {
     barSet: 'Barra de saúde definida como {bar}. Atualizando todos os tokens…',
     barInvalid:
       'Barra inválida "{bar}". Use **!aura bar 1**, 2, 3 ou 4 (a barra 4 precisa de Maximum Token Bubbles/Bars definido como 4).',
-    handoutRebuilt: 'Handout de ajuda recriado.',
-    handoutFailed: 'Não foi possível criar o handout de ajuda. Veja o console da API.',
+    handoutRebuilt: 'Folheto de ajuda recriado.',
+    handoutFailed: 'Não foi possível criar o folheto de ajuda. Veja o console da API.',
     stateReset: 'Todas as configurações voltaram ao padrão.',
     notToken: 'Um script pediu ao HealthColors para atualizar algo que não é um token.',
     setUsage: 'Use **!aura set <setting> <value>**. Configurações: {settings}.',
@@ -313,7 +313,7 @@ export default {
   settings: {
     language: {
       label: 'Idioma',
-      desc: 'Idioma dos menus, das mensagens e do handout de ajuda.',
+      desc: 'Idioma dos menus, das mensagens e do folheto de ajuda.',
     },
     showReadyMessage: {
       label: 'Mostrar a mensagem de inicialização ao carregar',
@@ -325,7 +325,7 @@ export default {
     subtitle: 'Ajuda e referência',
     overview: {
       heading: 'Visão geral',
-      body: 'O HealthColors colore cada token de acordo com a saúde, para que todos vejam num relance o quanto ele está ferido. No **modo aura** ele desenha um anel de saúde com a Aura 1; no **modo tonalidade** ele tinge o token inteiro. As cores vão de saudável a ferido ao longo da paleta escolhida, ficam pretas com 0 PV e azuis acima dos PV máximos. Digite **!aura** para o menu de configurações. Este handout é só para o Mestre e é recriado toda vez que o script carrega ou uma configuração muda.',
+      body: 'O HealthColors colore cada token de acordo com a saúde, para que todos vejam num relance o quanto ele está ferido. No **modo aura** ele desenha um anel de saúde com a Aura 1; no **modo tonalidade** ele tinge o token inteiro. As cores vão de saudável a ferido ao longo da paleta escolhida, ficam pretas com 0 PV e azuis acima dos PV máximos. Digite **!aura** para o menu de configurações. Este folheto é só para o Mestre e é recriado toda vez que o script carrega ou uma configuração muda.',
     },
     commands: {
       heading: 'Comandos',
@@ -343,7 +343,7 @@ export default {
       },
       menu: 'Abre o menu de configurações do Mestre.',
       settings: 'Posta no chat do jogo uma cópia somente leitura das configurações.',
-      handout: 'Recria este handout de ajuda.',
+      handout: 'Recria este folheto de ajuda.',
       onOff: 'Liga ou desliga o HealthColors no jogo inteiro.',
       forceall: 'Colore de novo todos os tokens da camada Objects.',
       update: 'Colore de novo só os tokens selecionados.',
@@ -480,7 +480,7 @@ export default {
         '**"Efeito … não foi encontrado":** um efeito personalizado que você escolheu (cura ou dano global, ou USEBLOOD ou USEHEAL de um personagem) não existe mais. Execute !aura listfx e escolha um efeito válido; enquanto isso, a explosão padrão é usada.',
         '**As cores dos efeitos parecem erradas:** algumas combinações de sandbox e navegador desenham as cores dos efeitos de forma imprecisa. O HealthColors atualiza seus efeitos padrão e os gera por id para manter as cores estáveis; !aura reset-fx os recria.',
         '**Os marcadores dos testes contra a morte não atualizam:** em fichas D&D 2024, mude o jogo para o Mod Script Sandbox v1.5. Use !aura deathsaves debug no token e !aura deathsaves sync para conferir de novo.',
-        '**Este handout:** ele é recriado quando o script carrega e depois de cada mudança de configuração. Execute !aura handout se ele sumir.',
+        '**Este folheto:** ele é recriado quando o script carrega e depois de cada mudança de configuração. Execute !aura handout se ele sumir.',
       ],
     },
     current: {
@@ -507,7 +507,7 @@ export default {
     },
     languages: {
       heading: 'Idiomas',
-      body: 'O HealthColors fala estes idiomas. O menu, as mensagens e este handout usam o idioma escolhido com **!aura set language <code>** ou com a opção One-Click Language.',
+      body: 'O HealthColors fala estes idiomas. O menu, as mensagens e este folheto usam o idioma escolhido com **!aura set language <code>** ou com a opção One-Click Language.',
       switch: 'Clique num código para mudar para esse idioma.',
       colCode: 'Código',
       colName: 'Idioma',
