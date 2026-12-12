@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-11T07:39:52.653Z
+ * Built: 2026-12-12T06:25:15.862Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T07:39:52.653Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T06:25:15.862Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -212,6 +212,7 @@ const ItsaTrapMod = (() => {
       hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         "Kies 'n token en klik die {macro}-makro (of tik !itsatrap trapmaker) om dit 'n lokval te maak. Tik !itsatrap vir die kieslys.",
       upgraded:
@@ -258,6 +259,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} gaan oor {seconds} sekonde(s) af.',
       delayedBy: '{who} het {trap} geaktiveer. Dit gaan oor {seconds} sekonde(s) af.',
       failed: {
@@ -468,6 +475,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Gekose vorms',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Geen',
       lines: '{count} lyn(e)',
       selfRectangle: 'Hierdie token (reghoek)',
@@ -845,11 +854,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Kode',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Erkennings',
         original: 'Geskryf deur',
         jumpgate: 'Jumpgate-ondersteuning deur',
         maintainer: 'Weergawe 4 deur',
         support: 'Rapporteer probleme op die Roll20-forums of op GitHub.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -871,6 +1158,7 @@ const ItsaTrapMod = (() => {
       hint: "Per veure una targeta breu cada vegada que s'inicia el sandbox de l'API, activa «{setting}» a Configuració.",
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Selecciona una fitxa i fes clic a la macro {macro} (o escriu !itsatrap trapmaker) per convertir-la en una trampa. Escriu !itsatrap per obrir el menú.',
       upgraded:
@@ -917,6 +1205,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} es dispararà d’aquí a {seconds} segon(s).',
       delayedBy: '{who} ha activat {trap}. Es dispararà d’aquí a {seconds} segon(s).',
       failed: {
@@ -1132,6 +1426,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Formes seleccionades',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Cap',
       lines: '{count} línia/línies',
       selfRectangle: 'Aquesta fitxa (rectangle)',
@@ -1510,11 +1806,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Codi',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Crèdits',
         original: 'Escrit per',
         jumpgate: 'Compatibilitat amb Jumpgate per',
         maintainer: 'Versió 4 per',
         support: 'Informa de problemes als fòrums de Roll20 o a GitHub.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -1536,6 +2110,7 @@ const ItsaTrapMod = (() => {
       hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         '選取一個代幣並點選 {macro} 巨集（或輸入 !itsatrap trapmaker），即可將它設為陷阱。輸入 !itsatrap 開啟選單。',
       upgraded:
@@ -1572,6 +2147,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} 將在 {seconds} 秒後觸發。',
       delayedBy: '{who} 啟動了 {trap}。它將在 {seconds} 秒後觸發。',
       failed: {
@@ -1768,6 +2349,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: '選取的形狀',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: '無',
       lines: '{count} 條線',
       selfRectangle: '此代幣（矩形）',
@@ -2135,11 +2718,289 @@ const ItsaTrapMod = (() => {
         colCode: '代碼',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: '製作人員',
         original: '原作者',
         jumpgate: 'Jumpgate 支援',
         maintainer: '第 4 版',
         support: '請在 Roll20 論壇或 GitHub 回報問題。',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -2161,6 +3022,7 @@ const ItsaTrapMod = (() => {
       hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Vyber žeton a klikni na makro {macro} (nebo napiš !itsatrap trapmaker), aby se z něj stala past. Napiš !itsatrap pro nabídku.',
       upgraded:
@@ -2203,6 +3065,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} se spustí za {seconds} s.',
       delayedBy: '{who} aktivoval(a) {trap}. Spustí se za {seconds} s.',
       failed: {
@@ -2407,6 +3275,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Vybrané tvary',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Žádné',
       lines: 'Čáry: {count}',
       selfRectangle: 'Tento žeton (obdélník)',
@@ -2780,11 +3650,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Kód',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Poděkování',
         original: 'Napsal',
         jumpgate: 'Podpora Jumpgate',
         maintainer: 'Verze 4',
         support: 'Problémy hlas na fórech Roll20 nebo na GitHubu.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -2806,6 +3954,7 @@ const ItsaTrapMod = (() => {
       hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Vælg en token, og klik på makroen {macro} (eller skriv !itsatrap trapmaker) for at gøre den til en fælde. Skriv !itsatrap for menuen.',
       upgraded:
@@ -2851,6 +4000,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} udløses om {seconds} sekund(er).',
       delayedBy: '{who} udløste {trap}. Den udløses om {seconds} sekund(er).',
       failed: {
@@ -3059,6 +4214,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Valgte figurer',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Ingen',
       lines: '{count} linje(r)',
       selfRectangle: 'Denne token (rektangel)',
@@ -3435,11 +4592,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Kode',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Tak til',
         original: 'Skrevet af',
         jumpgate: 'Jumpgate-understøttelse af',
         maintainer: 'Version 4 af',
         support: 'Rapportér problemer på Roll20-forummerne eller på GitHub.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -3461,6 +4896,7 @@ const ItsaTrapMod = (() => {
       hint: 'Zet "{setting}" aan bij Instellingen om elke keer dat de API-sandbox start een korte klaar-kaart te zien.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Selecteer een token en klik op de macro {macro} (of typ !itsatrap trapmaker) om er een val van te maken. Typ !itsatrap voor het menu.',
       upgraded:
@@ -3507,6 +4943,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} gaat af over {seconds} seconde(n).',
       delayedBy: '{who} heeft {trap} geactiveerd. Hij gaat af over {seconds} seconde(n).',
       failed: {
@@ -3722,6 +5164,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Geselecteerde vormen',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Geen',
       lines: '{count} lijn(en)',
       selfRectangle: 'Dit token (rechthoek)',
@@ -4099,11 +5543,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Code',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Credits',
         original: 'Geschreven door',
         jumpgate: 'Jumpgate-ondersteuning door',
         maintainer: 'Versie 4 door',
         support: 'Meld problemen op de Roll20-forums of op GitHub.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -4125,6 +5847,7 @@ const ItsaTrapMod = (() => {
       hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Select a token and click the {macro} macro (or type !itsatrap trapmaker) to make it a trap. Type !itsatrap for the menu.',
       upgraded:
@@ -4169,6 +5892,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} goes off in {seconds} second(s).',
       delayedBy: '{who} set off {trap}. It goes off in {seconds} second(s).',
       failed: {
@@ -4375,6 +6104,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Selected shapes',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'None',
       lines: '{count} line(s)',
       selfRectangle: 'This token (rectangle)',
@@ -4747,11 +6478,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Code',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Credits',
         original: 'Written by',
         jumpgate: 'Jumpgate support by',
         maintainer: 'Version 4 by',
         support: 'Report problems on the Roll20 forums or on GitHub.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -4773,6 +6782,7 @@ const ItsaTrapMod = (() => {
       hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Valitse merkki ja napsauta makroa {macro} (tai kirjoita !itsatrap trapmaker) tehdäksesi siitä ansan. Kirjoita !itsatrap avataksesi valikon.',
       upgraded:
@@ -4817,6 +6827,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} laukeaa {seconds} sekunnin kuluttua.',
       delayedBy: '{who} laukaisi ansan {trap}. Se laukeaa {seconds} sekunnin kuluttua.',
       failed: {
@@ -5027,6 +7043,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Valitut muodot',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Ei mitään',
       lines: '{count} viiva(a)',
       selfRectangle: 'Tämä merkki (suorakulmio)',
@@ -5402,11 +7420,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Koodi',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Tekijät',
         original: 'Kirjoittanut',
         jumpgate: 'Jumpgate-tuki:',
         maintainer: 'Version 4 tekijä:',
         support: 'Ilmoita ongelmista Roll20-foorumeilla tai GitHubissa.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -5428,6 +7724,7 @@ const ItsaTrapMod = (() => {
       hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Sélectionnez un jeton et cliquez sur la macro {macro} (ou tapez !itsatrap trapmaker) pour en faire un piège. Tapez !itsatrap pour le menu.',
       upgraded:
@@ -5473,6 +7770,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} se déclenche dans {seconds} seconde(s).',
       delayedBy: '{who} a déclenché {trap}. Il se déclenche dans {seconds} seconde(s).',
       failed: {
@@ -5690,6 +7993,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Formes sélectionnées',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Aucun',
       lines: '{count} ligne(s)',
       selfRectangle: 'Ce jeton (rectangle)',
@@ -6070,11 +8375,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Code',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Crédits',
         original: 'Écrit par',
         jumpgate: 'Prise en charge de Jumpgate par',
         maintainer: 'Version 4 par',
         support: 'Signalez les problèmes sur les forums Roll20 ou sur GitHub.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -6096,6 +8679,7 @@ const ItsaTrapMod = (() => {
       hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Wähle einen Token aus und klicke auf das Makro {macro} (oder tippe !itsatrap trapmaker), um ihn zur Falle zu machen. Tippe !itsatrap für das Menü.',
       upgraded:
@@ -6144,6 +8728,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} löst in {seconds} Sekunde(n) aus.',
       delayedBy: '{who} hat {trap} ausgelöst. Sie geht in {seconds} Sekunde(n) los.',
       failed: {
@@ -6364,6 +8954,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Ausgewählte Formen',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Keine',
       lines: '{count} Linie(n)',
       selfRectangle: 'Dieser Token (Rechteck)',
@@ -6741,11 +9333,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Code',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Mitwirkende',
         original: 'Geschrieben von',
         jumpgate: 'Jumpgate-Unterstützung von',
         maintainer: 'Version 4 von',
         support: 'Melde Probleme in den Roll20-Foren oder auf GitHub.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -6767,6 +9637,7 @@ const ItsaTrapMod = (() => {
       hint: 'Για να βλέπετε μια σύντομη κάρτα ετοιμότητας κάθε φορά που ξεκινά το sandbox του API, ενεργοποιήστε το «{setting}» στις Ρυθμίσεις.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Επίλεξε ένα token και πάτησε τη μακροεντολή {macro} (ή γράψε !itsatrap trapmaker) για να το κάνεις παγίδα. Γράψε !itsatrap για το μενού.',
       upgraded:
@@ -6814,6 +9685,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: 'Η {trap} ενεργοποιείται σε {seconds} δευτερόλεπτα.',
       delayedBy: 'Ο/Η {who} πυροδότησε την {trap}. Ενεργοποιείται σε {seconds} δευτερόλεπτα.',
       failed: {
@@ -7028,6 +9905,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Επιλεγμένα σχήματα',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Κανένα',
       lines: '{count} γραμμή(-ές)',
       selfRectangle: 'Αυτό το token (ορθογώνιο)',
@@ -7406,11 +10285,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Κωδικός',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Συντελεστές',
         original: 'Γράφτηκε από',
         jumpgate: 'Υποστήριξη Jumpgate από',
         maintainer: 'Έκδοση 4 από',
         support: 'Ανάφερε προβλήματα στα φόρουμ του Roll20 ή στο GitHub.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -7432,6 +10589,7 @@ const ItsaTrapMod = (() => {
       hint: 'כדי לראות כרטיס "מוכן" קצר בכל הפעלה של ארגז החול של ה-API, הפעילו את "{setting}" בהגדרות.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'בחרו אסימון ולחצו על המאקרו {macro} (או הקלידו !itsatrap trapmaker) כדי להפוך אותו למלכודת. הקלידו !itsatrap לתפריט.',
       upgraded:
@@ -7470,6 +10628,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} תופעל בעוד {seconds} שניות.',
       delayedBy: '{who} הפעיל את {trap}. היא תופעל בעוד {seconds} שניות.',
       failed: {
@@ -7670,6 +10834,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'צורות נבחרות',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'ללא',
       lines: '{count} קווים',
       selfRectangle: 'האסימון הזה (מלבן)',
@@ -8040,11 +11206,289 @@ const ItsaTrapMod = (() => {
         colCode: 'קוד',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'קרדיטים',
         original: 'נכתב על ידי',
         jumpgate: 'תמיכה ב-Jumpgate על ידי',
         maintainer: 'גרסה 4 על ידי',
         support: 'דווחו על בעיות בפורומים של Roll20 או ב-GitHub.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -8066,6 +11510,7 @@ const ItsaTrapMod = (() => {
       hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Jelölj ki egy tokent, és kattints a(z) {macro} makróra (vagy írd be: !itsatrap trapmaker), hogy csapda legyen belőle. A menühöz írd be: !itsatrap.',
       upgraded:
@@ -8111,6 +11556,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap}: elsül {seconds} másodperc múlva.',
       delayedBy: '{who} kioldotta ezt: {trap}. Elsül {seconds} másodperc múlva.',
       failed: {
@@ -8323,6 +11774,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Kijelölt alakzatok',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Nincs',
       lines: '{count} vonal',
       selfRectangle: 'Ez a token (téglalap)',
@@ -8699,11 +12152,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Kód',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Készítők',
         original: 'Írta',
         jumpgate: 'Jumpgate-támogatás',
         maintainer: '4. verzió',
         support: 'A problémákat a Roll20 fórumain vagy a GitHubon jelentsd.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -8725,6 +12456,7 @@ const ItsaTrapMod = (() => {
       hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Seleziona un token e clicca la macro {macro} (o scrivi !itsatrap trapmaker) per trasformarlo in una trappola. Scrivi !itsatrap per il menu.',
       upgraded:
@@ -8771,6 +12503,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} scatta tra {seconds} secondo/i.',
       delayedBy: '{who} ha fatto scattare {trap}. Scatta tra {seconds} secondo/i.',
       failed: {
@@ -8986,6 +12724,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Forme selezionate',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Nessuno',
       lines: '{count} linea/e',
       selfRectangle: 'Questo token (rettangolo)',
@@ -9364,11 +13104,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Codice',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Riconoscimenti',
         original: 'Scritto da',
         jumpgate: 'Supporto a Jumpgate di',
         maintainer: 'Versione 4 di',
         support: 'Segnala i problemi sui forum di Roll20 o su GitHub.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -9390,6 +13408,7 @@ const ItsaTrapMod = (() => {
       hint: 'API サンドボックスが起動するたびに短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'トークンを選択して {macro} マクロをクリックする（または !itsatrap trapmaker と入力する）と罠になります。メニューは !itsatrap と入力してください。',
       upgraded:
@@ -9433,6 +13452,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} は {seconds} 秒後に発動します。',
       delayedBy: '{who} が {trap} を作動させました。{seconds} 秒後に発動します。',
       failed: {
@@ -9639,6 +13664,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: '選択した図形',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'なし',
       lines: '線 {count} 本',
       selfRectangle: 'このトークン（長方形）',
@@ -10008,11 +14035,289 @@ const ItsaTrapMod = (() => {
         colCode: 'コード',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'クレジット',
         original: '作者',
         jumpgate: 'Jumpgate 対応',
         maintainer: 'バージョン 4',
         support: '問題は Roll20 フォーラムか GitHub で報告してください。',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -10034,6 +14339,7 @@ const ItsaTrapMod = (() => {
       hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         '토큰을 선택하고 {macro} 매크로를 클릭하면(또는 !itsatrap trapmaker 입력) 함정이 됩니다. 메뉴는 !itsatrap 을 입력하세요.',
       upgraded:
@@ -10076,6 +14382,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap}이(가) {seconds}초 후 발동합니다.',
       delayedBy: '{who}이(가) {trap}을(를) 건드렸습니다. {seconds}초 후 발동합니다.',
       failed: {
@@ -10277,6 +14589,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: '선택한 도형',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: '없음',
       lines: '선 {count}개',
       selfRectangle: '이 토큰 (사각형)',
@@ -10647,11 +14961,289 @@ const ItsaTrapMod = (() => {
         colCode: '코드',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: '제작',
         original: '원작자',
         jumpgate: 'Jumpgate 지원',
         maintainer: '버전 4 제작',
         support: '문제는 Roll20 포럼이나 GitHub에 보고하세요.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -10673,6 +15265,7 @@ const ItsaTrapMod = (() => {
       hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Zaznacz token i kliknij makro {macro} (lub wpisz !itsatrap trapmaker), aby zrobić z niego pułapkę. Wpisz !itsatrap, aby otworzyć menu.',
       upgraded:
@@ -10717,6 +15310,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} zadziała za {seconds} s.',
       delayedBy: '{who} uruchomił(a) {trap}. Zadziała za {seconds} s.',
       failed: {
@@ -10927,6 +15526,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Zaznaczone kształty',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Brak',
       lines: 'Linie: {count}',
       selfRectangle: 'Ten token (prostokąt)',
@@ -11304,11 +15905,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Kod',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Autorzy',
         original: 'Autor',
         jumpgate: 'Obsługa Jumpgate',
         maintainer: 'Wersja 4',
         support: 'Zgłaszaj problemy na forum Roll20 lub na GitHubie.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -11330,6 +16209,7 @@ const ItsaTrapMod = (() => {
       hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Selecione um token e clique na macro {macro} (ou escreva !itsatrap trapmaker) para o transformar numa armadilha. Escreva !itsatrap para abrir o menu.',
       upgraded:
@@ -11375,6 +16255,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} dispara dentro de {seconds} segundo(s).',
       delayedBy: '{who} ativou {trap}. Dispara dentro de {seconds} segundo(s).',
       failed: {
@@ -11591,6 +16477,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Formas selecionadas',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Nenhuma',
       lines: '{count} linha(s)',
       selfRectangle: 'Este token (retângulo)',
@@ -11970,11 +16858,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Código',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Créditos',
         original: 'Escrito por',
         jumpgate: 'Suporte para Jumpgate por',
         maintainer: 'Versão 4 por',
         support: 'Comunique problemas nos fóruns do Roll20 ou no GitHub.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -11996,6 +17162,7 @@ const ItsaTrapMod = (() => {
       hint: 'Para ver um cartão curto de pronto sempre que o sandbox da API iniciar, ative "{setting}" em Configurações.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Selecione um token e clique na macro {macro} (ou digite !itsatrap trapmaker) para transformá-lo em armadilha. Digite !itsatrap para abrir o menu.',
       upgraded:
@@ -12042,6 +17209,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} dispara em {seconds} segundo(s).',
       delayedBy: '{who} acionou {trap}. Ela dispara em {seconds} segundo(s).',
       failed: {
@@ -12257,6 +17430,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Formas selecionadas',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Nenhum',
       lines: '{count} linha(s)',
       selfRectangle: 'Este token (retângulo)',
@@ -12636,11 +17811,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Código',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Créditos',
         original: 'Escrito por',
         jumpgate: 'Suporte ao Jumpgate por',
         maintainer: 'Versão 4 por',
         support: 'Relate problemas nos fóruns do Roll20 ou no GitHub.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -12662,6 +18115,7 @@ const ItsaTrapMod = (() => {
       hint: 'Чтобы при каждом запуске песочницы API видеть короткую карточку готовности, включите «{setting}» в Настройках.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Выберите жетон и нажмите макрос {macro} (или введите !itsatrap trapmaker), чтобы сделать его ловушкой. Введите !itsatrap, чтобы открыть меню.',
       upgraded:
@@ -12706,6 +18160,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} сработает через {seconds} с.',
       delayedBy: '{who} задел {trap}. Она сработает через {seconds} с.',
       failed: {
@@ -12915,6 +18375,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Выбранные фигуры',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Нет',
       lines: 'Линий: {count}',
       selfRectangle: 'Этот жетон (прямоугольник)',
@@ -13291,11 +18753,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Код',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Авторы',
         original: 'Автор',
         jumpgate: 'Поддержка Jumpgate',
         maintainer: 'Версия 4',
         support: 'Сообщайте о проблемах на форумах Roll20 или на GitHub.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -13317,6 +19057,7 @@ const ItsaTrapMod = (() => {
       hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Selecciona una ficha y haz clic en la macro {macro} (o escribe !itsatrap trapmaker) para convertirla en trampa. Escribe !itsatrap para ver el menú.',
       upgraded:
@@ -13361,6 +19102,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} saltará en {seconds} segundo(s).',
       delayedBy: '{who} ha activado {trap}. Saltará en {seconds} segundo(s).',
       failed: {
@@ -13574,6 +19321,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Formas seleccionadas',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Ninguno',
       lines: '{count} línea(s)',
       selfRectangle: 'Esta ficha (rectángulo)',
@@ -13951,11 +19700,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Código',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Créditos',
         original: 'Escrito por',
         jumpgate: 'Compatibilidad con Jumpgate por',
         maintainer: 'Versión 4 por',
         support: 'Informa de problemas en los foros de Roll20 o en GitHub.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -13977,6 +20004,7 @@ const ItsaTrapMod = (() => {
       hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Markera en token och klicka på makrot {macro} (eller skriv !itsatrap trapmaker) för att göra den till en fälla. Skriv !itsatrap för menyn.',
       upgraded:
@@ -14022,6 +20050,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} utlöses om {seconds} sekund(er).',
       delayedBy: '{who} satte igång {trap}. Den utlöses om {seconds} sekund(er).',
       failed: {
@@ -14227,6 +20261,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Markerade former',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Ingen',
       lines: '{count} linje(r)',
       selfRectangle: 'Den här token (rektangel)',
@@ -14601,11 +20637,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Kod',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Tack till',
         original: 'Skrivet av',
         jumpgate: 'Jumpgate-stöd av',
         maintainer: 'Version 4 av',
         support: 'Rapportera problem på Roll20-forumen eller på GitHub.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -14627,6 +20941,7 @@ const ItsaTrapMod = (() => {
       hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Bir token seçin ve tuzağa çevirmek için {macro} makrosuna tıklayın (ya da !itsatrap trapmaker yazın). Menü için !itsatrap yazın.',
       upgraded:
@@ -14670,6 +20985,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} {seconds} saniye içinde tetiklenecek.',
       delayedBy: '{who}, {trap} tuzağını harekete geçirdi. {seconds} saniye içinde tetiklenecek.',
       failed: {
@@ -14878,6 +21199,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Seçili şekiller',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Hiçbiri',
       lines: '{count} çizgi',
       selfRectangle: 'Bu token (dikdörtgen)',
@@ -15253,11 +21576,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Kod',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Emeği geçenler',
         original: 'Yazan',
         jumpgate: 'Jumpgate desteği',
         maintainer: 'Sürüm 4',
         support: "Sorunları Roll20 forumlarında ya da GitHub'da bildirin.",
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -15279,6 +21880,7 @@ const ItsaTrapMod = (() => {
       hint: 'Щоб бачити коротку картку готовності під час кожного запуску пісочниці API, увімкніть «{setting}» у Налаштуваннях.',
     },
     messages: {
+      trapNotes: 'Trap Notes:',
       readyHint:
         'Виберіть токен і натисніть макрос {macro} (або введіть !itsatrap trapmaker), щоб зробити його пасткою. Введіть !itsatrap, щоб відкрити меню.',
       upgraded:
@@ -15322,6 +21924,12 @@ const ItsaTrapMod = (() => {
       },
     },
     activation: {
+      defaultMessage: {
+        victimNamed: '{victim} set off a trap: {trap}!',
+        victim: '{victim} set off a trap!',
+        named: '{trap} was activated!',
+        plain: 'A trap was activated!',
+      },
       delayed: '{trap} спрацює через {seconds} с.',
       delayedBy: '{who} активує {trap}. Пастка спрацює через {seconds} с.',
       failed: {
@@ -15527,6 +22135,8 @@ const ItsaTrapMod = (() => {
       selectedShapes: 'Вибрані фігури',
     },
     values: {
+      scatter: 'scatter',
+      defaultTrapName: 'A cunning trap',
       none: 'Немає',
       lines: 'Ліній: {count}',
       selfRectangle: 'Цей токен (прямокутник)',
@@ -15904,11 +22514,289 @@ const ItsaTrapMod = (() => {
         colCode: 'Код',
       },
       credits: {
+        marketplace: 'Marketplace',
         heading: 'Автори',
         original: 'Автор',
         jumpgate: 'Підтримка Jumpgate',
         maintainer: 'Версія 4',
         support: 'Повідомляйте про проблеми на форумах Roll20 або на GitHub.',
+      },
+    },
+    themes: {
+      common: {
+        heading: "IT'S A {type}!!!",
+        trap: 'trap',
+        notices: '{name} notices a {type}:',
+        target: 'Target:',
+        attackRoll: 'Attack roll:',
+        maneuverRoll: 'Maneuver roll:',
+        vsAc: 'vs AC {ac}',
+        vsDc: 'vs DC {dc}',
+        vsDefense: 'vs {defense} {value}',
+        saveRoll: '{save} save:',
+        saveDc: '{save} save DC {dc}',
+        attackVs: '+{bonus} vs {defense}',
+        touchAc: 'Touch AC',
+        hit: 'HIT!',
+        miss: 'MISS!',
+        damage: 'Damage:',
+        halfDamage: 'Half damage:',
+        fallsPrey: "You fall prey to the {type}'s effects!",
+        namedFallsPrey: "{name} falls prey to the trap's effects!",
+        acUnknown:
+          'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.',
+        noSaveDc: "You forgot to set the trap's save DC!",
+        yes: 'yes',
+        no: 'no',
+        none: 'none',
+        hideResults: '(hide results)',
+        autoDetect: 'Auto-detect',
+        autoDetectValue: 'auto-detect',
+        autoDetected: '(auto-detected)',
+        custom: 'custom',
+        customAttrsMissing: 'Custom attributes not specified!',
+        customAttrsHover: 'Mouse-over to view current settings.',
+        noSheet:
+          'Could not auto-detect {system} character sheet for your game. Please set it manually from the trap properties menu under Theme-Specific Properties.',
+        noPerception: 'Passive Perception: Could not get Perception for Character {character}.',
+      },
+      props: {
+        attackBonus: 'Attack Bonus',
+        attackBonusDesc: "The trap's attack roll bonus vs AC.",
+        attackRoll: 'Attack Roll',
+        attackModifierDesc: 'What is the attack roll modifier?',
+        trapAttackBonusDesc: 'What is the trap attack bonus?',
+        acType: 'AC type',
+        acTypeDesc: 'Which AC is the attack against?',
+        defense: 'Defense',
+        defenseDesc: 'What defense does the attack target?',
+        damage: 'Damage',
+        damageDesc: "The dice roll expression for the trap's damage.",
+        missHalf: 'Miss - Half Damage',
+        missHalfDesc: 'Does the trap deal half damage on a miss?',
+        save: 'Saving Throw',
+        saveDesc: "The trap's saving throw.",
+        saveWhich: 'Which saving throw does the trap use?',
+        saveDc: 'Save DC',
+        saveDcDesc: 'What is the DC for the saving throw?',
+        hideSave: 'Hide Save Result',
+        hideSaveDesc: 'Show the Saving Throw result only to the GM?',
+        spotDc: 'Passive Perception DC',
+        spotDcDesc: 'The passive skill check DC to detect the trap.',
+        passiveSpotDc: 'Passive Spot DC',
+        perceptionDc: 'Perception DC',
+        perceptionDcDesc: 'The skill check DC to spot the trap.',
+        sheet: 'Character Sheet',
+        sheetDesc: 'Specify the character sheet used in your game.',
+        customAttrs: 'Custom Sheet Attrs',
+        passivePerception: 'Enable Passive Perception?',
+        passivePerceptionDesc:
+          'Specify whether to globally enable passive perception for your {system} game.',
+      },
+      saves: {
+        str: 'str',
+        dex: 'dex',
+        con: 'con',
+        int: 'int',
+        wis: 'wis',
+        cha: 'cha',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      defenses: {
+        AC: 'AC',
+        CMD: 'CMD',
+        touchAC: 'touch AC',
+        KAC: 'KAC',
+        EAC: 'EAC',
+        ACM: 'ACM',
+        starshipAC: 'starship AC',
+        starshipTL: 'starship TL',
+      },
+      defenses4e: {
+        ac: 'ac',
+        fort: 'fort',
+        ref: 'ref',
+        will: 'will',
+      },
+      attrs: {
+        names: {
+          armorClass: 'Armor Class',
+          touchAc: 'Touch AC',
+          fortitude: 'Fortitude',
+          reflex: 'Reflex',
+          will: 'Will',
+          cmd: 'CMD',
+          spot: 'Spot',
+          perception: 'Perception',
+          kineticAc: 'Kinetic Armor Class',
+          energyAc: 'Energy Armor Class',
+          fortSave: 'Fort Save',
+          reflexSave: 'Reflex Save',
+          willSave: 'Will Save',
+          acm: 'AC vs Combat Maneuvers',
+          starshipAc: 'Starship AC',
+          starshipTl: 'Starship TL',
+        },
+        specify: {
+          armorClass: 'Specify attribute name for Armor Class.',
+          touchAc: 'Specify attribute name for Touch AC.',
+          fortitude: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflex: 'Specify attribute name for Reflex saving throw modifier.',
+          will: 'Specify attribute name for Will saving throw modifier.',
+          cmd: 'Specify attribute name for CMD.',
+          spot: 'Specify attribute name for Spot skill modifier.',
+          perception: 'Specify attribute name for Perception skill modifier.',
+          kineticAc: 'Specify attribute name for Kinetic Armor Class.',
+          energyAc: 'Specify attribute name for Energy Armor Class.',
+          fortSave: 'Specify attribute name for Fortitude saving throw modifier.',
+          reflexSave: 'Specify attribute name for Reflex saving throw modifier.',
+          willSave: 'Specify attribute name for Will saving throw modifier.',
+          acm: 'Specify attribute name for AC vs Combat Maneuvers.',
+          starshipAc: 'Specify attribute name for Starship AC.',
+          starshipTl: 'Specify attribute name for Starship TL.',
+        },
+      },
+      dnd5e: {
+        sheetDesc: 'The character sheet used in your game.',
+        customSheet: 'Custom',
+        notDetected: 'not detected',
+        customNotSet: 'Custom attributes not set.',
+        customHover: 'Mouse over to see them.',
+        notSet: 'not set',
+        attrDesc: 'Attribute name for {name}.',
+        attrs: {
+          ac: 'Armor Class',
+          strSaveModifier: 'Strength save',
+          dexSaveModifier: 'Dexterity save',
+          conSaveModifier: 'Constitution save',
+          intSaveModifier: 'Intelligence save',
+          wisSaveModifier: 'Wisdom save',
+          chaSaveModifier: 'Charisma save',
+          perceptionModifier: 'Perception',
+          passivePerception: 'Passive Perception',
+        },
+        addStep: 'Add Step',
+        addStepDesc:
+          'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
+        noSteps: 'No steps: uses the attack or save above.',
+        step: 'Step',
+        stepDesc: 'attack, save or damage',
+        runs: 'Runs',
+        runsDesc: 'after the step before',
+        number: 'Attack bonus or save DC',
+        ability: 'Save ability',
+        abilityDesc: 'for a save',
+        damageDesc: 'dice and type',
+        otherwise: 'On a miss or a save',
+        hide: 'Hide the save result',
+        hideDesc: 'from players',
+        removeStep: 'Remove Step',
+        removeStepDesc: 'Removes a step by its number.',
+        stepCount: '{n} step(s)',
+        stepNumber: 'Step number',
+        checks: {
+          attack: 'attack',
+          save: 'save',
+          damage: 'damage',
+        },
+        when: {
+          always: 'always',
+          hit: 'hit',
+          miss: 'miss',
+          saveFailed: 'saveFailed',
+          savePassed: 'savePassed',
+        },
+        whenText: {
+          always: 'always',
+          hit: 'if the last step hit',
+          miss: 'if the last step missed',
+          saveFailed: 'if the last save failed',
+          savePassed: 'if the last save was made',
+        },
+        half: 'half',
+        failed: 'FAILED!',
+        saved: 'SAVED!',
+        stepDamage: 'Damage',
+        stepAttack: 'Attack {bonus}',
+        hidden: '(hidden)',
+        halfOnSave: 'half on a save',
+        halfOnMiss: 'half on a miss',
+        errors: {
+          roll: 'Could not roll "{expr}".',
+          ac: 'Could not read the AC of {name}.',
+          passive: 'Could not read the passive Perception of {name}.',
+          save: "Could not read the {save} save of {name}. Check the sheet in the trap's theme settings.",
+          noStep: 'There is no step {n}.',
+          notStep: '"{value}" is not a step: use attack, save or damage.',
+          notChoice: '"{value}" is not a choice.',
+          firstAlways: 'The first step has no step before it, so it must run always.',
+          notBonus: '"{value}" is not an attack bonus.',
+          notDc: '"{value}" is not a save DC.',
+          notAbility: '"{value}" is not an ability.',
+          needsDamage: 'A damage step needs damage.',
+        },
+      },
+      pathfinder: {
+        spotterFailed: 'Trap Spotter: Could not get Perception value for Character {name}.',
+        spotterTried:
+          '{name} attempted to notice trap "{trap}" with Trap Spotter ability. Perception {total} vs DC {dc}',
+      },
+      rim4: {
+        check: '{skill} check:',
+        vsDif: 'vs Dif {dif}',
+        skill: 'Skill Check',
+        skillDesc: "The skill check for avoiding the trap's effects.",
+        skillValue: '{name}({attr}, Dif: {dif})',
+        skillName: 'Skill Name',
+        skillNameDesc: 'The name of the skill for the skill check.',
+        attr: 'Primary Attribute',
+        attrDesc: 'The primary attribute the skill is based on.',
+        dif: 'Difficulty',
+        difDesc: 'The difficulty of the skill check.',
+        spotDif: 'Spot Difficulty',
+        spotDifDesc: 'The Perception check difficulty to spot the trap.',
+      },
+      wodclassic: {
+        attack: 'Attack Dice',
+        attackDesc: "The number of dice rolled for the trap's attack.",
+        damage: 'Damage Dice',
+        damageDesc: "The number of dice rolled for the trap's pre-SOAK damage.",
+        sheetDesc: 'The character sheet used in your game, or Other to name the attributes below.',
+        other: 'Other',
+        perceptionAttr: 'Perception Attribute',
+        perceptionAttrDesc: 'The name of the Perception attribute, for sheets that are not listed.',
+        alertnessAttr: 'Alertness Attribute',
+        alertnessAttrDesc: 'The name of the Alertness attribute, for sheets that are not listed.',
+        passive: 'Passive Perception',
+        passiveDesc:
+          'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+        successes: 'Attack Successes:',
+        dodge: 'Character must roll to dodge.',
+        preSoak: 'Pre-SOAK Damage:',
+        noAlertnessAttr:
+          "Please provide name of the attribute for Alertness in the trap's Theme properties.",
+        noPerceptionAttr:
+          "Please provide name of the attribute for Perception in the trap's Theme properties.",
+        noAlertness: 'Passive Perception: Could not get Alertness for Character {character}.',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception + Alertness {total} vs {successes} successes.',
+        noRoll: 'Could not resolve roll expression: {expr}',
+      },
+      burnbryte: {
+        complexity: 'Attack Complexity',
+        complexityDesc: "The complexity for skill rolls to avoid the trap's attack.",
+        onHit: 'On Hit',
+        onHitDesc: 'What happens to the target if they fail their skill roll?',
+        perception: 'Perception Complexity',
+        perceptionDesc: 'Set to 2 or higher to enable passive perception.',
+        complexityRow: 'Complexity:',
+        onHitRow: 'On Hit:',
+        passiveTried:
+          '{name} attempted to notice trap "{trap}" with passive perception. Perception {dice} vs complexity {complexity}',
+        noDice: 'Could not resolve dice.',
+        noTable: "{table} table doesn't exist.",
       },
     },
   };
@@ -19544,12 +26432,16 @@ const ItsaTrapMod = (() => {
      * @returns {string} Message.
      */
     _createDefaultTrapMessage() {
+      const lang = getLang();
       if (this.victim) {
+        const victim = this.victim.get('name');
         return this.name
-          ? `${this.victim.get('name')} set off a trap: ${this.name}!`
-          : `${this.victim.get('name')} set off a trap!`;
+          ? t('activation.defaultMessage.victimNamed', lang, { victim, trap: this.name })
+          : t('activation.defaultMessage.victim', lang, { victim });
       }
-      return this.name ? `${this.name} was activated!` : 'A trap was activated!';
+      return this.name
+        ? t('activation.defaultMessage.named', lang, { trap: this.name })
+        : t('activation.defaultMessage.plain', lang);
     }
 
     /** Runs the trap's API commands for this target. */
@@ -20144,7 +27036,7 @@ const ItsaTrapMod = (() => {
       broadcastAsAnnouncer(html);
     }
     if (effect.notes) {
-      whisperGM(`Trap Notes:<br/>${effect.notes}`);
+      whisperGM(`${t('messages.trapNotes', getLang())}<br/>${effect.notes}`);
     }
     const target = effect.victim;
     if (!target) {
@@ -20400,7 +27292,7 @@ const ItsaTrapMod = (() => {
       broadcastAsAnnouncer(html);
     }
     if (effect.notes) {
-      whisperGM(`Trap Notes:<br/>${effect.notes}`);
+      whisperGM(`${t('messages.trapNotes', getLang())}<br/>${effect.notes}`);
     }
     if (effect.gmOnly) {
       return;
@@ -20754,6 +27646,240 @@ const ItsaTrapMod = (() => {
   /* global HtmlBuilder, CharSheetUtils */
 
   /**
+   * Returns a theme text in the language in use, read when it is shown so a
+   * change of language takes effect at once.
+   *
+   * @param {string} key Key under "themes." in the locales.
+   * @param {object} [vars] Placeholder values.
+   * @returns {string} Text.
+   */
+  function themeText(key, vars) {
+    return t(`themes.${key}`, getLang(), vars);
+  }
+
+  /**
+   * Returns the label for a value a theme saves in English ("touch AC",
+   * "yes", "str"), or the value itself when the locales have no label for it,
+   * such as a value typed by the GM.
+   *
+   * @param {string} group Key group under "themes." (e.g. "saves").
+   * @param {*} value Saved value.
+   * @returns {string} Label.
+   */
+  function themeLabel(group, value) {
+    const text = String(value ?? '');
+    // "touch AC" → "touchAC": keys are single words.
+    const id = text.replaceAll(/ (\w)/g, (_, c) => c.toUpperCase());
+    const label = /^\w+$/.test(id) ? tRaw(`themes.${group}.${id}`, getLang()) : undefined;
+    return typeof label === 'string' ? label : text;
+  }
+
+  /**
+   * Builds query options that show a translated label and send the English
+   * value the theme saves and compares.
+   *
+   * @param {string} group Key group under "themes.".
+   * @param {string[]} values Saved values.
+   * @returns {{label: string, value: string}[]} Options.
+   */
+  function themeOptions(group, values) {
+    return values.map((value) => ({ label: themeLabel(group, value), value }));
+  }
+
+  /**
+   * The "yes" and "no" options, saving the English words.
+   *
+   * @param {string[]} [order] Values in the order offered.
+   * @returns {{label: string, value: string}[]} Options.
+   */
+  function yesNoOptions(order = ['yes', 'no']) {
+    return themeOptions('common', order);
+  }
+
+  /**
+   * Shows a yes/no setting in the language in use.
+   *
+   * @param {*} on Setting.
+   * @returns {string} "yes" or "no", translated.
+   */
+  function yesNo(on) {
+    return themeText(on ? 'common.yes' : 'common.no');
+  }
+
+  /**
+   * Shows a saving throw or ability ("dex") in capitals for a chat card.
+   *
+   * @param {string} save Saved value.
+   * @returns {string} Label.
+   */
+  function saveName(save) {
+    return themeLabel('saves', save).toUpperCase();
+  }
+
+  /**
+   * The saving throw options, after "none".
+   *
+   * @param {string[]} saves Saved values.
+   * @returns {{label: string, value: string}[]} Options.
+   */
+  function saveOptions(saves) {
+    return [...themeOptions('common', ['none']), ...themeOptions('saves', saves)];
+  }
+
+  /**
+   * The common Damage property.
+   *
+   * @param {*} value Shown value.
+   * @returns {object} Theme property.
+   */
+  function damageProperty(value) {
+    return {
+      id: 'damage',
+      name: themeText('props.damage'),
+      desc: themeText('props.damageDesc'),
+      value,
+    };
+  }
+
+  /**
+   * The common "Miss - Half Damage" property.
+   *
+   * @param {object} e Trap settings.
+   * @returns {object} Theme property.
+   */
+  function missHalfProperty(e) {
+    return {
+      id: 'missHalf',
+      name: themeText('props.missHalf'),
+      desc: themeText('props.missHalfDesc'),
+      value: yesNo(e.missHalf),
+      options: yesNoOptions(),
+    };
+  }
+
+  /**
+   * The Character Sheet value of the 3.x d20 themes: the sheet chosen, the
+   * one detected, or "auto-detect" when none is found.
+   *
+   * @param {string|undefined} chosen Sheet chosen in TrapMaker.
+   * @param {string|undefined} detected Sheet detected.
+   * @returns {string} Value HTML.
+   */
+  function sheetValue(chosen, detected) {
+    if (chosen) {
+      return chosen === 'custom' ? themeText('common.custom') : chosen;
+    }
+    if (!detected) {
+      return themeText('common.autoDetectValue');
+    }
+    return `${detected}<br/>${themeText('common.autoDetected')}`;
+  }
+
+  /**
+   * The Character Sheet options of the 3.x d20 themes: Auto-detect, the
+   * sheets by name, and custom.
+   *
+   * @param {string[]} sheets Sheet names.
+   * @returns {(string|{label: string, value: string})[]} Options.
+   */
+  function sheetOptions(sheets) {
+    return [
+      { label: themeText('common.autoDetect'), value: 'Auto-detect' },
+      ...sheets,
+      { label: themeText('common.custom'), value: 'custom' },
+    ];
+  }
+
+  /**
+   * The Custom Sheet Attrs property of the 3.x d20 themes.
+   *
+   * @param {object} attrs Attribute names chosen, by key.
+   * @param {string[][]} fields [id, key in themes.attrs] for each attribute.
+   * @returns {object} Theme property.
+   */
+  function customAttrsProperty(attrs, fields) {
+    const keys = Object.keys(attrs).sort((a, b) => a.localeCompare(b));
+    return {
+      id: 'customAttrs',
+      name: themeText('props.customAttrs'),
+      desc: keys.length
+        ? keys.map((key) => `${key}: ${attrs[key]}<br/>`).join('')
+        : themeText('common.customAttrsMissing'),
+      value: themeText('common.customAttrsHover'),
+      properties: fields.map(([id, key]) => ({
+        id,
+        name: themeText(`attrs.names.${key}`),
+        desc: themeText(`attrs.specify.${key}`),
+      })),
+    };
+  }
+
+  /**
+   * The "Enable Passive Perception?" property of the Pathfinder and
+   * Starfinder themes.
+   *
+   * @param {boolean} on Whether it is on.
+   * @param {string} system Game system name.
+   * @returns {object} Theme property.
+   */
+  function passivePerceptionProperty(on, system) {
+    return {
+      id: 'enablePassivePerception',
+      name: themeText('props.passivePerception'),
+      desc: themeText('props.passivePerceptionDesc', { system }),
+      value: yesNo(on),
+      options: yesNoOptions(),
+    };
+  }
+
+  /**
+   * The attack property of the 3.x d20 themes that choose the AC attacked.
+   *
+   * @param {object} item The d20 attack property, changed in place.
+   * @param {object} e Trap settings.
+   * @param {string[]} defenses AC types offered.
+   * @returns {void}
+   */
+  function attackVsProperty(item, e, defenses) {
+    Object.assign(item, {
+      name: themeText('props.attackRoll'),
+      value:
+        e.attack && e.attackVs
+          ? themeText('common.attackVs', {
+              bonus: e.attack,
+              defense: themeLabel('defenses', e.attackVs),
+            })
+          : themeText('common.none'),
+      properties: [
+        {
+          id: 'bonus',
+          name: themeText('props.attackBonus'),
+          desc: themeText('props.trapAttackBonusDesc'),
+        },
+        {
+          id: 'vs',
+          name: themeText('props.acType'),
+          desc: themeText('props.acTypeDesc'),
+          options: themeOptions('defenses', defenses),
+        },
+      ],
+    });
+  }
+
+  /**
+   * Whispers the GM that a 3.x d20 theme found no sheet it knows.
+   *
+   * @param {object} ItsATrap It's a Trap!'s API.
+   * @param {string} system Game system name.
+   * @returns {void}
+   */
+  function warnNoSheet(ItsATrap, system) {
+    setTimeout(() => {
+      ItsATrap.Chat.whisperGM(themeText('common.noSheet', { system }));
+    }, 100);
+  }
+
+  /**
    * Rolls with CharSheetUtils when it is installed (themes expect its result
    * shape), otherwise in the sandbox directly.
    *
@@ -20846,7 +27972,10 @@ const ItsaTrapMod = (() => {
       const effect = new TrapEffect(trap, character);
       content.append(
         '.paddedRow trapMessage',
-        `${character.get('name')} notices a ${effect.type || 'trap'}:`
+        themeText('common.notices', {
+          name: character.get('name'),
+          type: effect.type || themeText('common.trap'),
+        })
       );
       content.append('.paddedRow', effect.detectMessage || trap.get('name'));
       return TrapTheme.htmlTable(content, '#000', effect);
@@ -20861,13 +27990,13 @@ const ItsaTrapMod = (() => {
      * @returns {object} HtmlBuilder table.
      */
     static htmlTable(content, borderColor, effect) {
-      const type = effect?.type || 'trap';
+      const type = effect?.type || themeText('common.trap');
       const table = new HtmlBuilder('table.trapTable', '', {
         style: { 'border-color': borderColor },
       });
       table
         .append('thead.trapTableHead', '', { style: { 'background-color': borderColor } })
-        .append('th', `IT'S A ${type.toUpperCase()}!!!`);
+        .append('th', themeText('common.heading', { type: type.toUpperCase() }));
       table
         .append('tbody')
         .append('tr')
@@ -20946,8 +28075,46 @@ const ItsaTrapMod = (() => {
    */
   function appendTargetRow(content, r) {
     const row = content.append('.paddedRow');
-    row.append('span.bold', 'Target:');
+    row.append('span.bold', themeText('common.target'));
     row.append('span', r.character.get('name'));
+  }
+
+  /**
+   * The text a trap shows when it hits and deals no damage.
+   *
+   * @param {object} r Effect results.
+   * @returns {string} Text.
+   */
+  function fallsPreyText(r) {
+    return themeText('common.fallsPrey', { type: r.type || themeText('common.trap') });
+  }
+
+  /**
+   * The row a trap shows when the sheet gave no AC.
+   *
+   * @param {object} content HtmlBuilder.
+   * @param {object} r Effect results.
+   */
+  function appendAcUnknown(content, r) {
+    content.append('.paddedRow', themeText('common.acUnknown'));
+    if (r.damage) {
+      content.append('.paddedRow', `${themeText('common.damage')} [[${r.damage}]]`);
+    }
+  }
+
+  /**
+   * Builds a save row: "DEX save: 12 vs DC 15".
+   *
+   * @param {object} r Effect results.
+   * @param {object} rollResult Roll HtmlBuilder.
+   * @returns {object} HtmlBuilder row.
+   */
+  function htmlSaveRow(r, rollResult) {
+    const saveMsg = new HtmlBuilder(r.hideSave ? '.paddedRow gmRow' : '.paddedRow');
+    saveMsg.append('span.bold', themeText('common.saveRoll', { save: saveName(r.save) }));
+    saveMsg.append('span', rollResult);
+    saveMsg.append('span', ` ${themeText('common.vsDc', { dc: r.saveDC })}`);
+    return saveMsg;
   }
 
   /**
@@ -20974,10 +28141,7 @@ const ItsaTrapMod = (() => {
    */
   function appendClassicSaveRow(content, r) {
     const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.saveBonus}`);
-    const saveMsg = new HtmlBuilder(r.hideSave ? '.paddedRow gmRow' : '.paddedRow');
-    saveMsg.append('span.bold', `${r.save.toUpperCase()} save:`);
-    saveMsg.append('span', rollResult);
-    saveMsg.append('span', ` vs DC ${r.saveDC}`);
+    const saveMsg = htmlSaveRow(r, rollResult);
     if (r.hideSave) {
       sendChat('Admiral Ackbar', `/w gm ${saveMsg.toString(TrapTheme.css)}`);
     } else {
@@ -20993,26 +28157,20 @@ const ItsaTrapMod = (() => {
    */
   function appendClassicOutcomeRow(content, r) {
     if (r.trapHit === 'AC unknown') {
-      content.append(
-        '.paddedRow',
-        'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.'
-      );
-      if (r.damage) {
-        content.append('.paddedRow', `Damage: [[${r.damage}]]`);
-      }
+      appendAcUnknown(content, r);
     } else if (r.trapHit) {
       const row = content.append('.paddedRow');
-      row.append('span.hit', 'HIT! ');
+      row.append('span.hit', `${themeText('common.hit')} `);
       if (r.damage) {
-        row.append('span', `Damage: [[${r.damage}]]`);
+        row.append('span', `${themeText('common.damage')} [[${r.damage}]]`);
       } else {
-        row.append('span', `You fall prey to the ${r.type || 'trap'}'s effects!`);
+        row.append('span', fallsPreyText(r));
       }
     } else {
       const row = content.append('.paddedRow');
-      row.append('span.miss', 'MISS! ');
+      row.append('span.miss', `${themeText('common.miss')} `);
       if (r.damage && r.missHalf) {
-        row.append('span', `Half damage: [[floor((${r.damage})/2)]].`);
+        row.append('span', `${themeText('common.halfDamage')} [[floor((${r.damage})/2)]].`);
       }
     }
   }
@@ -21066,13 +28224,10 @@ const ItsaTrapMod = (() => {
    */
   function appendD20SaveRow(content, r) {
     if (!r.saveDC) {
-      throw new Error("You forgot to set the trap's save DC!");
+      throw new Error(themeText('common.noSaveDc'));
     }
     const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.saveBonus}`);
-    const saveMsg = new HtmlBuilder(r.hideSave ? '.paddedRow gmRow' : '.paddedRow');
-    saveMsg.append('span.bold', `${r.save.toUpperCase()} save:`);
-    saveMsg.append('span', rollResult);
-    saveMsg.append('span', ` vs DC ${r.saveDC}`);
+    const saveMsg = htmlSaveRow(r, rollResult);
     if (r.hideSave) {
       whisperGM(saveMsg.toString(TrapTheme.css));
     } else {
@@ -21090,17 +28245,21 @@ const ItsaTrapMod = (() => {
   function appendD20HitOrMiss(content, r, fallsPrey) {
     if (r.trapHit) {
       const hit = content.append('.paddedRow');
-      hit.append('span.hit', 'HIT! ');
+      hit.append('span.hit', `${themeText('common.hit')} `);
       if (r.damage) {
-        hit.append('span', 'Damage: ').append('span', d20DamageHtml(r, false));
+        hit
+          .append('span', `${themeText('common.damage')} `)
+          .append('span', d20DamageHtml(r, false));
       } else {
         hit.append('span', fallsPrey);
       }
     } else {
       const miss = content.append('.paddedRow');
-      miss.append('span.miss', 'MISS! ');
+      miss.append('span.miss', `${themeText('common.miss')} `);
       if (r.damage && r.missHalf) {
-        miss.append('span', 'Half damage: ').append('span', d20DamageHtml(r, true));
+        miss
+          .append('span', `${themeText('common.halfDamage')} `)
+          .append('span', d20DamageHtml(r, true));
       }
     }
   }
@@ -21113,16 +28272,10 @@ const ItsaTrapMod = (() => {
    */
   function appendD20Outcome(content, r) {
     if (r.trapHit !== 'AC unknown') {
-      appendD20HitOrMiss(content, r, `You fall prey to the ${r.type || 'trap'}'s effects!`);
+      appendD20HitOrMiss(content, r, fallsPreyText(r));
       return;
     }
-    content.append(
-      '.paddedRow',
-      'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.'
-    );
-    if (r.damage) {
-      content.append('.paddedRow', `Damage: [[${r.damage}]]`);
-    }
+    appendAcUnknown(content, r);
   }
 
   /**
@@ -21227,52 +28380,43 @@ const ItsaTrapMod = (() => {
     /** @inheritdoc */
     getThemeProperties(trapToken) {
       const e = new TrapEffect(trapToken).json;
-      const hiddenNote = e.hideSave ? ' (hide results)' : '';
+      const hiddenNote = e.hideSave ? ` ${themeText('common.hideResults')}` : '';
       return [
         {
           id: 'attack',
-          name: 'Attack Bonus',
-          desc: "The trap's attack roll bonus vs AC.",
+          name: themeText('props.attackBonus'),
+          desc: themeText('props.attackBonusDesc'),
           value: e.attack || '-',
         },
-        {
-          id: 'damage',
-          name: 'Damage',
-          desc: "The dice roll expression for the trap's damage.",
-          value: e.damage || '-',
-        },
-        {
-          id: 'missHalf',
-          name: 'Miss - Half Damage',
-          desc: 'Does the trap deal half damage on a miss?',
-          value: e.missHalf ? 'yes' : 'no',
-          options: ['yes', 'no'],
-        },
+        damageProperty(e.damage || '-'),
+        missHalfProperty(e),
         {
           id: 'save',
-          name: 'Saving Throw',
-          desc: "The trap's saving throw.",
-          value: e.save ? `${e.save} save DC ${e.saveDC}${hiddenNote}` : 'none',
+          name: themeText('props.save'),
+          desc: themeText('props.saveDesc'),
+          value: e.save
+            ? `${themeText('common.saveDc', { save: themeLabel('saves', e.save), dc: e.saveDC })}${hiddenNote}`
+            : themeText('common.none'),
           properties: [
             {
               id: 'save',
-              name: 'Saving Throw',
-              desc: 'Which saving throw does the trap use?',
-              options: ['none', 'str', 'dex', 'con', 'int', 'wis', 'cha'],
+              name: themeText('props.save'),
+              desc: themeText('props.saveWhich'),
+              options: saveOptions(['str', 'dex', 'con', 'int', 'wis', 'cha']),
             },
-            { id: 'dc', name: 'Save DC', desc: 'What is the DC for the saving throw?' },
+            { id: 'dc', name: themeText('props.saveDc'), desc: themeText('props.saveDcDesc') },
             {
               id: 'hideSave',
-              name: 'Hide Save Result',
-              desc: 'Show the Saving Throw result only to the GM?',
-              options: ['no', 'yes'],
+              name: themeText('props.hideSave'),
+              desc: themeText('props.hideSaveDesc'),
+              options: yesNoOptions(['no', 'yes']),
             },
           ],
         },
         {
           id: 'spotDC',
-          name: 'Passive Perception DC',
-          desc: 'The passive skill check DC to detect the trap.',
+          name: themeText('props.spotDc'),
+          desc: themeText('props.spotDcDesc'),
           value: e.spotDC || '-',
         },
       ];
@@ -21312,9 +28456,9 @@ const ItsaTrapMod = (() => {
           const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.attack}`);
           content
             .append('.paddedRow')
-            .append('span.bold', 'Attack roll:')
+            .append('span.bold', themeText('common.attackRoll'))
             .append('span', rollResult)
-            .append('span', ` vs AC ${r.ac}`);
+            .append('span', ` ${themeText('common.vsAc', { ac: r.ac })}`);
         }
         if (r.save) {
           appendD20SaveRow(content, r);
@@ -21415,36 +28559,34 @@ const ItsaTrapMod = (() => {
       return [
         {
           id: 'attack',
-          name: 'Attack Roll',
-          desc: "The trap's attack roll bonus vs AC.",
-          value: e.defense ? `+${e.attack} vs ${e.defense}` : 'none',
+          name: themeText('props.attackRoll'),
+          desc: themeText('props.attackBonusDesc'),
+          value: e.defense
+            ? themeText('common.attackVs', {
+                bonus: e.attack,
+                defense: themeLabel('defenses4e', e.defense),
+              })
+            : themeText('common.none'),
           properties: [
-            { id: 'bonus', name: 'Attack Bonus', desc: 'What is the attack roll modifier?' },
+            {
+              id: 'bonus',
+              name: themeText('props.attackBonus'),
+              desc: themeText('props.attackModifierDesc'),
+            },
             {
               id: 'vs',
-              name: 'Defense',
-              desc: 'What defense does the attack target?',
-              options: ['ac', 'fort', 'ref', 'will'],
+              name: themeText('props.defense'),
+              desc: themeText('props.defenseDesc'),
+              options: themeOptions('defenses4e', ['ac', 'fort', 'ref', 'will']),
             },
           ],
         },
-        {
-          id: 'damage',
-          name: 'Damage',
-          desc: "The dice roll expression for the trap's damage.",
-          value: e.damage,
-        },
-        {
-          id: 'missHalf',
-          name: 'Miss - Half Damage',
-          desc: 'Does the trap deal half damage on a miss?',
-          value: e.missHalf ? 'yes' : 'no',
-          options: ['yes', 'no'],
-        },
+        damageProperty(e.damage),
+        missHalfProperty(e),
         {
           id: 'spotDC',
-          name: 'Perception DC',
-          desc: 'The skill check DC to spot the trap.',
+          name: themeText('props.perceptionDc'),
+          desc: themeText('props.perceptionDcDesc'),
           value: e.spotDC,
         },
       ];
@@ -21463,15 +28605,19 @@ const ItsaTrapMod = (() => {
         if (typeof r.attack === 'number' && r.roll) {
           const rollHtml = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.attack}`);
           const row = content.append('.paddedRow');
-          row.append('span.bold', 'Attack roll: ');
-          row.append('span', `${rollHtml} vs ${r.defense} ${r.defenseValue}`);
+          row.append('span.bold', `${themeText('common.attackRoll')} `);
+          const versus = themeText('common.vsDefense', {
+            defense: themeLabel('defenses4e', r.defense),
+            value: r.defenseValue,
+          });
+          row.append('span', `${rollHtml} ${versus}`);
         }
         // A trap that made no attack neither hit nor missed.
         if (r.trapHit !== undefined) {
           appendD20HitOrMiss(
             content,
             r,
-            `${r.character.get('name')} falls prey to the trap's effects!`
+            themeText('common.namedFallsPrey', { name: r.character.get('name') })
           );
         }
       }
@@ -21518,7 +28664,7 @@ const ItsaTrapMod = (() => {
       const content = new HtmlBuilder('div');
       const row = content.append('.paddedRow');
       if (effect.victim) {
-        row.append('span.bold', 'Target:');
+        row.append('span.bold', themeText('common.target'));
         row.append('span', effect.victim.get('name'));
       }
       content.append('.paddedRow', effect.message);
@@ -21687,20 +28833,20 @@ const ItsaTrapMod = (() => {
           return [
             {
               id: 'complexity',
-              name: 'Attack Complexity',
-              desc: `The complexity for skill rolls to avoid the trap's attack.`,
+              name: themeText('burnbryte.complexity'),
+              desc: themeText('burnbryte.complexityDesc'),
               value: trapEffect.complexity,
             },
             {
               id: 'onHit',
-              name: 'On Hit',
-              desc: 'What happens to the target if they fail their skill roll?',
+              name: themeText('burnbryte.onHit'),
+              desc: themeText('burnbryte.onHitDesc'),
               value: trapEffect.onHit,
             },
             {
               id: 'perception',
-              name: 'Perception Complexity',
-              desc: 'Set to 2 or higher to enable passive perception.',
+              name: themeText('burnbryte.perception'),
+              desc: themeText('burnbryte.perceptionDesc'),
               value: trapEffect.perception,
             },
           ];
@@ -21723,7 +28869,7 @@ const ItsaTrapMod = (() => {
 
             if (effectResults.character) {
               let row = content.append('.paddedRow');
-              row.append('span.bold', 'Target:', {
+              row.append('span.bold', themeText('common.target'), {
                 style: {
                   'padding-right': '1em',
                 },
@@ -21733,7 +28879,7 @@ const ItsaTrapMod = (() => {
               // Add the complexity message.
               if (effectResults.complexity) {
                 let row = content.append('.paddedRow');
-                row.append('span.bold', 'Complexity:', {
+                row.append('span.bold', themeText('burnbryte.complexityRow'), {
                   style: {
                     'padding-right': '1em',
                   },
@@ -21747,7 +28893,7 @@ const ItsaTrapMod = (() => {
                   if (onHit.toLowerCase() === 'prompt') onHit = failPrompt;
 
                   let row = content.append('.paddedRow');
-                  row.append('span.bold', 'Oh Hit:', {
+                  row.append('span.bold', themeText('burnbryte.onHitRow'), {
                     style: {
                       'padding-right': '1em',
                     },
@@ -21802,9 +28948,7 @@ const ItsaTrapMod = (() => {
               let perception = Number(value);
               if (!perception)
                 throw new Error(
-                  'Passive Perception: Could not get Perception for Character ' +
-                    charToken.get('_id') +
-                    '.'
+                  themeText('common.noPerception', { character: charToken.get('_id') })
                 );
 
               return TrapThemeBurnBryte.rollBurnBryteDice(perception, effect.perception);
@@ -21813,7 +28957,12 @@ const ItsaTrapMod = (() => {
               // Inform the GM about the Perception attempt.
               sendChat(
                 'Trap theme: ' + this.name,
-                `/w gm ${character.get('name')} attempted to notice trap "${trap.get('name')}" with passive perception. Perception ${result.dice} vs complexity ${effect.perception}`
+                `/w gm ${themeText('burnbryte.passiveTried', {
+                  name: character.get('name'),
+                  trap: trap.get('name'),
+                  dice: String(result.dice),
+                  complexity: effect.perception,
+                })}`
               );
 
               // Resolve whether the trap was spotted or not.
@@ -21844,7 +28993,7 @@ const ItsaTrapMod = (() => {
                 });
                 let pass = _.size(roll.rolls[0].mods.match.matches) === 0;
                 return { dice, pass };
-              } else throw new Error('Could not resolve dice.');
+              } else throw new Error(themeText('burnbryte.noDice'));
             });
           } else return Promise.resolve(undefined);
         }
@@ -21859,7 +29008,7 @@ const ItsaTrapMod = (() => {
             _type: 'rollabletable',
             name: 'Failure-Prompts',
           })[0];
-          if (!table) throw new Error(`Failure-Prompts table doesn't exist.`);
+          if (!table) throw new Error(themeText('burnbryte.noTable', { table: 'Failure-Prompts' }));
 
           return CharSheetUtils.rollAsync(`1t[Failure-Prompts]`).then((roll) => {
             return roll.rolls[0].results[0].tableItem.name;
@@ -22178,96 +29327,44 @@ const ItsaTrapMod = (() => {
           let trapEffect = new TrapEffect(trapToken).json;
 
           // Prepend an option for specifying the character sheet.
+          const chosen = getState$3().sheet;
+          const detected = chosen ? undefined : this.getSheet();
+          if (!chosen && !detected) warnNoSheet(ItsATrap, 'D&D 3.5E');
           result.unshift({
             id: 'sheet',
-            name: 'Character Sheet',
-            desc: 'Specify the character sheet used in your game.',
-            value: (() => {
-              let sheet = getState$3().sheet;
-              if (sheet) return sheet;
-              else {
-                sheet = this.getSheet();
-                if (!sheet) {
-                  setTimeout(() => {
-                    ItsATrap.Chat.whisperGM(
-                      'Could not auto-detect D&D 3.5E character sheet ' +
-                        'for your game. Please set it manually from the trap properties ' +
-                        'menu under Theme-Specific Properties.'
-                    );
-                  }, 100);
-                  return 'auto-detect';
-                }
-                return `${sheet}<br/>(auto-detected)`;
-              }
-            })(),
-            options: ['Auto-detect', 'DianaP', 'AdventurePack', 'BlackCompany', 'custom'],
+            name: themeText('props.sheet'),
+            desc: themeText('props.sheetDesc'),
+            value: sheetValue(chosen, detected),
+            options: sheetOptions(['DianaP', 'AdventurePack', 'BlackCompany']),
           });
 
           // If the user is using a custom sheet or just bare-bones attributes,
           // display another property to specify the attribute names.
           if (this.getSheet() === 'custom') {
-            result.splice(1, 0, {
-              id: 'customAttrs',
-              name: 'Custom Sheet Attrs',
-              desc: (() => {
-                let attrKeys = _.keys(SHEET_ATTRS.custom);
-                if (_.size(attrKeys) === 0) return 'Custom attributes not specified!';
-                else {
-                  attrKeys.sort();
-                  let result = '';
-                  _.each(attrKeys, (key) => {
-                    let value = SHEET_ATTRS.custom[key];
-                    result += `${key}: ${value}<br/>`;
-                  });
-                  return result;
-                }
-              })(),
-              value: 'Mouse-over to view current settings.',
-              properties: [
-                {
-                  id: 'ac',
-                  name: 'Armor Class',
-                  desc: 'Specify attribute name for Armor Class.',
-                },
-                {
-                  id: 'touch',
-                  name: 'Touch AC',
-                  desc: 'Specify attribute name for Touch AC.',
-                },
-                {
-                  id: 'fort',
-                  name: 'Fortitude',
-                  desc: 'Specify attribute name for Fortitude saving throw modifier.',
-                },
-                {
-                  id: 'reflex',
-                  name: 'Reflex',
-                  desc: 'Specify attribute name for Reflex saving throw modifier.',
-                },
-                {
-                  id: 'will',
-                  name: 'Will',
-                  desc: 'Specify attribute name for Will saving throw modifier.',
-                },
-                {
-                  id: 'spot',
-                  name: 'Spot',
-                  desc: 'Specify attribute name for Spot skill modifier.',
-                },
-              ],
-            });
+            result.splice(
+              1,
+              0,
+              customAttrsProperty(SHEET_ATTRS.custom, [
+                ['ac', 'armorClass'],
+                ['touch', 'touchAc'],
+                ['fort', 'fortitude'],
+                ['reflex', 'reflex'],
+                ['will', 'will'],
+                ['spot', 'spot'],
+              ])
+            );
           }
 
           // Modify the saving throw types.
           const saveItem = result.find((item) => item.id === 'save');
           if (saveItem) {
-            saveItem.properties[0].options = ['none', 'fort', 'ref', 'will'];
+            saveItem.properties[0].options = saveOptions(['fort', 'ref', 'will']);
           }
 
           // Rename the default passive detection property to "Spot".
           _.find(result, (item) => {
             if (item.id === 'spotDC') {
-              item.name = 'Passive Spot DC';
+              item.name = themeText('props.passiveSpotDc');
               return true;
             } else return false;
           });
@@ -22275,30 +29372,7 @@ const ItsaTrapMod = (() => {
           // Modify "attack" to include both the attack bonus and the attack VS.
           _.find(result, (item) => {
             if (item.id === 'attack') {
-              _.extend(item, {
-                name: 'Attack Roll',
-                value: (() => {
-                  let atkBonus = trapEffect.attack;
-                  let atkVs = trapEffect.attackVs;
-
-                  if (atkBonus && atkVs) {
-                    return `+${atkBonus} vs ${atkVs}`;
-                  } else return 'none';
-                })(),
-                properties: [
-                  {
-                    id: 'bonus',
-                    name: 'Attack Bonus',
-                    desc: 'What is the trap attack bonus?',
-                  },
-                  {
-                    id: 'vs',
-                    name: 'AC type',
-                    desc: 'Which AC is the attack against?',
-                    options: ['AC', 'touch AC'],
-                  },
-                ],
-              });
+              attackVsProperty(item, trapEffect, ['AC', 'touch AC']);
               return true;
             } else return false;
           });
@@ -22324,8 +29398,14 @@ const ItsaTrapMod = (() => {
          */
         static htmlTrapActivation(effectResults) {
           return htmlClassicD20Activation(effectResults, (r) => ({
-            label: 'Attack roll:',
-            text: r.attackVs === 'touch AC' ? ` vs Touch AC ${r.ac}` : ` vs AC ${r.ac}`,
+            label: themeText('common.attackRoll'),
+            text: ` ${themeText('common.vsDefense', {
+              defense:
+                r.attackVs === 'touch AC'
+                  ? themeText('common.touchAc')
+                  : themeLabel('defenses', 'AC'),
+              value: r.ac,
+            })}`,
           }));
         }
 
@@ -22481,16 +29561,19 @@ const ItsaTrapMod = (() => {
   function appendStepCheck(row, r) {
     if (r.step.check === 'attack') {
       const hit = r.outcome === 'hit';
-      row.append('span.bold', 'Attack roll:');
+      row.append('span.bold', themeText('common.attackRoll'));
       row.append('span', D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.step.bonus}`));
-      row.append('span', ` vs AC ${r.ac} `);
-      row.append(hit ? 'span.hit' : 'span.miss', hit ? 'HIT!' : 'MISS!');
+      row.append('span', ` ${themeText('common.vsAc', { ac: r.ac })} `);
+      row.append(hit ? 'span.hit' : 'span.miss', themeText(hit ? 'common.hit' : 'common.miss'));
     } else if (r.step.check === 'save') {
       const failed = r.outcome === 'saveFailed';
-      row.append('span.bold', `${String(r.step.ability).toUpperCase()} save:`);
+      row.append('span.bold', themeText('common.saveRoll', { save: saveName(r.step.ability) }));
       row.append('span', D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.bonus}`));
-      row.append('span', ` vs DC ${r.step.dc} `);
-      row.append(failed ? 'span.hit' : 'span.miss', failed ? 'FAILED!' : 'SAVED!');
+      row.append('span', ` ${themeText('common.vsDc', { dc: r.step.dc })} `);
+      row.append(
+        failed ? 'span.hit' : 'span.miss',
+        themeText(failed ? 'dnd5e.failed' : 'dnd5e.saved')
+      );
     }
   }
 
@@ -22550,7 +29633,8 @@ const ItsaTrapMod = (() => {
    * @param {object} r Step result.
    */
   function appendStepDamage(row, r) {
-    const dmg = row.append('span', r.full ? ' Damage: ' : ' Half damage: ');
+    const label = themeText(r.full ? 'common.damage' : 'common.halfDamage');
+    const dmg = row.append('span', ` ${label} `);
     r.damage.forEach((d, i) => {
       if (i) {
         dmg.append('span', ', ');
@@ -22635,13 +29719,6 @@ const ItsaTrapMod = (() => {
     const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
     const CHECKS = ['attack', 'save', 'damage'];
     const WHEN = ['always', 'hit', 'miss', 'saveFailed', 'savePassed'];
-    const WHEN_LABELS = {
-      always: 'always',
-      hit: 'if the last step hit',
-      miss: 'if the last step missed',
-      saveFailed: 'if the last save failed',
-      savePassed: 'if the last save was made',
-    };
     // Words in dice expressions that are not damage types.
     const DICE_WORDS = new Set(['floor', 'ceil', 'round', 'abs']);
 
@@ -22685,7 +29762,7 @@ const ItsaTrapMod = (() => {
           return {
             ok: false,
             parts: [],
-            error: `"${dice}" is not a dice expression Roll20 can roll.`,
+            error: t('problems.badDice', getLang(), { value: dice }),
           };
         }
         parts.push({ dice, type });
@@ -22708,7 +29785,7 @@ const ItsaTrapMod = (() => {
           try {
             resolve(msgs[0].inlinerolls[0].results);
           } catch (err) {
-            reject(new Error(`Could not roll "${expr}".`));
+            reject(new Error(themeText('dnd5e.errors.roll', { expr })));
           }
         });
       });
@@ -22722,17 +29799,21 @@ const ItsaTrapMod = (() => {
      * @returns {string} Text.
      */
     function stepText(step, i) {
-      const when = step.when && step.when !== 'always' ? ` (${WHEN_LABELS[step.when]})` : '';
+      const when =
+        step.when && step.when !== 'always' ? ` (${themeLabel('dnd5e.whenText', step.when)})` : '';
       const dmg = step.damage ? `: ${step.damage}` : '';
       let other = '';
       if (step.otherwise === 'half') {
-        other = step.check === 'save' ? ', half on a save' : ', half on a miss';
+        other = `, ${themeText(step.check === 'save' ? 'dnd5e.halfOnSave' : 'dnd5e.halfOnMiss')}`;
       }
-      let what = 'Damage';
+      let what = themeText('dnd5e.stepDamage');
       if (step.check === 'attack') {
-        what = `Attack ${step.bonus >= 0 ? '+' : ''}${step.bonus}`;
+        what = themeText('dnd5e.stepAttack', {
+          bonus: `${step.bonus >= 0 ? '+' : ''}${step.bonus}`,
+        });
       } else if (step.check === 'save') {
-        what = `${String(step.ability).toUpperCase()} save DC ${step.dc}${step.hide ? ' (hidden)' : ''}`;
+        const hidden = step.hide ? ` ${themeText('dnd5e.hidden')}` : '';
+        what = `${themeText('common.saveDc', { save: saveName(step.ability), dc: step.dc })}${hidden}`;
       }
       return `${i + 1}. ${what}${dmg}${other}${when}`;
     }
@@ -22780,7 +29861,7 @@ const ItsaTrapMod = (() => {
         getAC(character) {
           return this.readAttr(character, 'ac').then((ac) => {
             if (ac === null) {
-              throw new Error(`Could not read the AC of ${character.get('name')}.`);
+              throw new Error(themeText('dnd5e.errors.ac', { name: character.get('name') }));
             }
             return ac;
           });
@@ -22794,7 +29875,7 @@ const ItsaTrapMod = (() => {
           }
           const mod = await this.readAttr(character, 'perceptionModifier');
           if (mod === null) {
-            throw new Error(`Could not read the passive Perception of ${character.get('name')}.`);
+            throw new Error(themeText('dnd5e.errors.passive', { name: character.get('name') }));
           }
           return mod + 10;
         }
@@ -22804,7 +29885,10 @@ const ItsaTrapMod = (() => {
           return this.readAttr(character, `${saveName}SaveModifier`).then((bonus) => {
             if (bonus === null) {
               throw new Error(
-                `Could not read the ${saveName} save of ${character.get('name')}. Check the sheet in the trap's theme settings.`
+                themeText('dnd5e.errors.save', {
+                  save: themeLabel('saves', saveName),
+                  name: character.get('name'),
+                })
               );
             }
             return bonus;
@@ -22949,7 +30033,7 @@ const ItsaTrapMod = (() => {
           const hidden = [];
           content.append('.paddedRow trapMessage', json.message || '');
           const target = content.append('.paddedRow');
-          target.append('span.bold', 'Target:');
+          target.append('span.bold', themeText('common.target'));
           target.append('span', character.get('name'));
           for (const r of done) {
             if (r.skipped) {
@@ -23022,95 +30106,95 @@ const ItsaTrapMod = (() => {
             // Steps replace the single attack, save and damage.
             result = result.filter((p) => p.id === 'spotDC');
           }
+          const sheetLabel = (sheet) =>
+            sheet === 'custom' ? themeText('dnd5e.customSheet') : SHEET_LABELS[sheet] || sheet;
           result.unshift({
             id: 'sheet',
-            name: 'Character Sheet',
-            desc: 'The character sheet used in your game.',
+            name: themeText('props.sheet'),
+            desc: themeText('dnd5e.sheetDesc'),
             value: (() => {
               const chosen = getState$2().sheet;
               if (chosen) {
-                return SHEET_LABELS[chosen] || chosen;
+                return sheetLabel(chosen);
               }
               const sheet = this.getSheet();
-              return sheet ? `${SHEET_LABELS[sheet] || sheet}<br/>(auto-detected)` : 'not detected';
+              return sheet
+                ? `${sheetLabel(sheet)}<br/>${themeText('common.autoDetected')}`
+                : themeText('dnd5e.notDetected');
             })(),
-            options: SHEET_CHOICES,
+            options: SHEET_CHOICES.map((value) => {
+              if (value === 'Auto-detect') {
+                return { label: themeText('common.autoDetect'), value };
+              }
+              return value === 'custom' ? { label: themeText('common.custom'), value } : value;
+            }),
           });
           if (this.getSheet() === 'custom') {
             const keys = Object.keys(SHEET_ATTRS.custom).sort();
             result.splice(1, 0, {
               id: 'customAttrs',
-              name: 'Custom Sheet Attrs',
+              name: themeText('props.customAttrs'),
               desc: keys.length
                 ? keys.map((k) => `${k}: ${SHEET_ATTRS.custom[k]}`).join('<br/>')
-                : 'Custom attributes not set.',
-              value: keys.length ? 'Mouse over to see them.' : 'not set',
-              properties: [
-                ['ac', 'Armor Class'],
-                ['strSaveModifier', 'Strength save'],
-                ['dexSaveModifier', 'Dexterity save'],
-                ['conSaveModifier', 'Constitution save'],
-                ['intSaveModifier', 'Intelligence save'],
-                ['wisSaveModifier', 'Wisdom save'],
-                ['chaSaveModifier', 'Charisma save'],
-                ['perceptionModifier', 'Perception'],
-                ['passivePerception', 'Passive Perception'],
-              ].map(([id, name]) => ({
-                id,
-                name,
-                desc: `Attribute name for ${name}.`,
-              })),
+                : themeText('dnd5e.customNotSet'),
+              value: keys.length ? themeText('dnd5e.customHover') : themeText('dnd5e.notSet'),
+              properties: Object.keys(OGL_ATTRS).map((id) => {
+                const name = themeText(`dnd5e.attrs.${id}`);
+                return { id, name, desc: themeText('dnd5e.attrDesc', { name }) };
+              }),
             });
           }
           result.push({
             id: 'addStep',
-            name: 'Add Step',
-            desc: 'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
-            value: steps.length
-              ? steps.map(stepText).join('<br/>')
-              : 'No steps: uses the attack or save above.',
+            name: themeText('dnd5e.addStep'),
+            desc: themeText('dnd5e.addStepDesc'),
+            value: steps.length ? steps.map(stepText).join('<br/>') : themeText('dnd5e.noSteps'),
             properties: [
               {
                 id: 'check',
-                name: 'Step',
-                desc: 'attack, save or damage',
-                options: CHECKS,
+                name: themeText('dnd5e.step'),
+                desc: themeText('dnd5e.stepDesc'),
+                options: themeOptions('dnd5e.checks', CHECKS),
               },
               {
                 id: 'when',
-                name: 'Runs',
-                desc: 'after the step before',
-                options: WHEN,
+                name: themeText('dnd5e.runs'),
+                desc: themeText('dnd5e.runsDesc'),
+                options: themeOptions('dnd5e.when', WHEN),
               },
-              { id: 'number', name: 'Attack bonus or save DC', desc: '' },
+              { id: 'number', name: themeText('dnd5e.number'), desc: '' },
               {
                 id: 'ability',
-                name: 'Save ability',
-                desc: 'for a save',
-                options: ABILITIES,
+                name: themeText('dnd5e.ability'),
+                desc: themeText('dnd5e.abilityDesc'),
+                options: themeOptions('saves', ABILITIES),
               },
-              { id: 'damage', name: 'Damage', desc: 'dice and type' },
+              {
+                id: 'damage',
+                name: themeText('props.damage'),
+                desc: themeText('dnd5e.damageDesc'),
+              },
               {
                 id: 'otherwise',
-                name: 'On a miss or a save',
+                name: themeText('dnd5e.otherwise'),
                 desc: '',
-                options: ['none', 'half'],
+                options: [...themeOptions('common', ['none']), ...themeOptions('dnd5e', ['half'])],
               },
               {
                 id: 'hide',
-                name: 'Hide the save result',
-                desc: 'from players',
-                options: ['no', 'yes'],
+                name: themeText('dnd5e.hide'),
+                desc: themeText('dnd5e.hideDesc'),
+                options: yesNoOptions(['no', 'yes']),
               },
             ],
           });
           if (steps.length) {
             result.push({
               id: 'removeStep',
-              name: 'Remove Step',
-              desc: 'Removes a step by its number.',
-              value: `${steps.length} step(s)`,
-              properties: [{ id: 'n', name: 'Step number', desc: '' }],
+              name: themeText('dnd5e.removeStep'),
+              desc: themeText('dnd5e.removeStepDesc'),
+              value: themeText('dnd5e.stepCount', { n: steps.length }),
+              properties: [{ id: 'n', name: themeText('dnd5e.stepNumber'), desc: '' }],
             });
           }
           return result;
@@ -23157,7 +30241,7 @@ const ItsaTrapMod = (() => {
           if (prop === 'removeStep') {
             const n = Number.parseInt(params[0], 10);
             if (!(n >= 1 && n <= steps.length)) {
-              throw new Error(`There is no step ${params[0]}.`);
+              throw new Error(themeText('dnd5e.errors.noStep', { n: params[0] }));
             }
             steps.splice(n - 1, 1);
           } else {
@@ -23183,13 +30267,13 @@ const ItsaTrapMod = (() => {
             String(p ?? '').trim()
           );
           if (!CHECKS.includes(check)) {
-            throw new Error(`"${check}" is not a step: use attack, save or damage.`);
+            throw new Error(themeText('dnd5e.errors.notStep', { value: check }));
           }
           if (!WHEN.includes(when)) {
-            throw new Error(`"${when}" is not a choice.`);
+            throw new Error(themeText('dnd5e.errors.notChoice', { value: when }));
           }
           if (index === 0 && when !== 'always') {
-            throw new Error('The first step has no step before it, so it must run always.');
+            throw new Error(themeText('dnd5e.errors.firstAlways'));
           }
           const parsed = parseDamage(damage);
           if (!parsed.ok) {
@@ -23204,22 +30288,22 @@ const ItsaTrapMod = (() => {
           if (check === 'attack') {
             const bonus = Number.parseInt(number, 10);
             if (!Number.isFinite(bonus)) {
-              throw new TypeError(`"${number}" is not an attack bonus.`);
+              throw new TypeError(themeText('dnd5e.errors.notBonus', { value: number }));
             }
             step.bonus = bonus;
           } else if (check === 'save') {
             const dc = Number.parseInt(number, 10);
             if (!Number.isFinite(dc) || dc <= 0) {
-              throw new Error(`"${number}" is not a save DC.`);
+              throw new Error(themeText('dnd5e.errors.notDc', { value: number }));
             }
             if (!ABILITIES.includes(ability)) {
-              throw new Error(`"${ability}" is not an ability.`);
+              throw new Error(themeText('dnd5e.errors.notAbility', { value: ability }));
             }
             step.dc = dc;
             step.ability = ability;
             step.hide = hide === 'yes';
           } else if (!parsed.parts.length) {
-            throw new Error('A damage step needs damage.');
+            throw new Error(themeText('dnd5e.errors.needsDamage'));
           }
           return step;
         }
@@ -23299,9 +30383,7 @@ const ItsaTrapMod = (() => {
 
   /* global CharSheetUtils, HtmlBuilder */
 
-  const NO_SHEET =
-    'Could not auto-detect Pathfinder character sheet for your game. Please set it manually ' +
-    'from the trap properties menu under Theme-Specific Properties.';
+  const SYSTEM = 'Pathfinder';
 
   /**
    * Get the state for this script, creating it for the first time if
@@ -23524,7 +30606,8 @@ const ItsaTrapMod = (() => {
         getPerceptionModifier(character) {
           let sheet = this.getSheet();
           sheet = SHEET_ATTRS[sheet];
-          if (!sheet) return Promise.reject(new Error(NO_SHEET));
+          if (!sheet)
+            return Promise.reject(new Error(themeText('common.noSheet', { system: SYSTEM })));
 
           let attrName = sheet.perceptionModifier;
           return CharSheetUtils.getSheetAttr(character, attrName);
@@ -23616,104 +30699,48 @@ const ItsaTrapMod = (() => {
           let trapEffect = new TrapEffect(trapToken).json;
 
           // Prepend an option for specifying the character sheet.
+          const chosen = getState$1().sheet;
+          const detected = chosen ? undefined : this.getSheet();
+          if (!chosen && !detected) warnNoSheet(ItsATrap, SYSTEM);
           result.unshift({
             id: 'sheet',
-            name: 'Character Sheet',
-            desc: 'Specify the character sheet used in your game.',
-            value: (() => {
-              let sheet = getState$1().sheet;
-              if (sheet) return sheet;
-              else {
-                sheet = this.getSheet();
-                if (!sheet) {
-                  setTimeout(() => {
-                    ItsATrap.Chat.whisperGM(NO_SHEET);
-                  }, 100);
-                  return 'auto-detect';
-                }
-                return `${sheet}<br/>(auto-detected)`;
-              }
-            })(),
-            options: ['Auto-detect', 'Roll20', 'Community', 'Simple', 'custom'],
+            name: themeText('props.sheet'),
+            desc: themeText('props.sheetDesc'),
+            value: sheetValue(chosen, detected),
+            options: sheetOptions(['Roll20', 'Community', 'Simple']),
           });
 
           // If the user is using a custom sheet or just bare-bones attributes,
           // display another property to specify the attribute names.
           if (this.getSheet() === 'custom') {
-            result.splice(1, 0, {
-              id: 'customAttrs',
-              name: 'Custom Sheet Attrs',
-              desc: (() => {
-                let attrKeys = _.keys(SHEET_ATTRS.custom);
-                if (_.size(attrKeys) === 0) return 'Custom attributes not specified!';
-                else {
-                  attrKeys.sort();
-                  let result = '';
-                  _.each(attrKeys, (key) => {
-                    let value = SHEET_ATTRS.custom[key];
-                    result += `${key}: ${value}<br/>`;
-                  });
-                  return result;
-                }
-              })(),
-              value: 'Mouse-over to view current settings.',
-              properties: [
-                {
-                  id: 'ac',
-                  name: 'Armor Class',
-                  desc: 'Specify attribute name for Armor Class.',
-                },
-                {
-                  id: 'touch',
-                  name: 'Touch AC',
-                  desc: 'Specify attribute name for Touch AC.',
-                },
-                {
-                  id: 'fortSaveModifier',
-                  name: 'Fortitude',
-                  desc: 'Specify attribute name for Fortitude saving throw modifier.',
-                },
-                {
-                  id: 'refSaveModifier',
-                  name: 'Reflex',
-                  desc: 'Specify attribute name for Reflex saving throw modifier.',
-                },
-                {
-                  id: 'willSaveModifier',
-                  name: 'Will',
-                  desc: 'Specify attribute name for Will saving throw modifier.',
-                },
-                {
-                  id: 'cmd',
-                  name: 'Will',
-                  desc: 'Specify attribute name for CMD.',
-                },
-                {
-                  id: 'perceptionModifier',
-                  name: 'Spot',
-                  desc: 'Specify attribute name for Perception skill modifier.',
-                },
-              ],
-            });
+            // 3.x named the CMD row "Will" and the Perception row "Spot".
+            result.splice(
+              1,
+              0,
+              customAttrsProperty(SHEET_ATTRS.custom, [
+                ['ac', 'armorClass'],
+                ['touch', 'touchAc'],
+                ['fortSaveModifier', 'fortitude'],
+                ['refSaveModifier', 'reflex'],
+                ['willSaveModifier', 'will'],
+                ['cmd', 'cmd'],
+                ['perceptionModifier', 'perception'],
+              ])
+            );
           }
 
           // Insert a global property for enabling passive perception for
           // Pathfinder (by default Pathfinder doesn't have passive perception).
-          result.splice(1, 0, {
-            id: 'enablePassivePerception',
-            name: 'Enable Passive Perception?',
-            desc: 'Specify whether to globally enable passive perception for your Pathfinder game.',
-            value: (() => {
-              if (getState$1().enablePassivePerception) return 'yes';
-              else return 'no';
-            })(),
-            options: ['yes', 'no'],
-          });
+          result.splice(
+            1,
+            0,
+            passivePerceptionProperty(getState$1().enablePassivePerception, SYSTEM)
+          );
 
           // Modify the saving throw types.
           _.find(result, (item) => {
             if (item.id === 'save') {
-              item.properties[0].options = ['none', 'fort', 'ref', 'will'];
+              item.properties[0].options = saveOptions(['fort', 'ref', 'will']);
               return true;
             } else return false;
           });
@@ -23721,30 +30748,7 @@ const ItsaTrapMod = (() => {
           // Modify "attack" to include both the attack bonus and the attack VS.
           _.find(result, (item) => {
             if (item.id === 'attack') {
-              _.extend(item, {
-                name: 'Attack Roll',
-                value: (() => {
-                  let atkBonus = trapEffect.attack;
-                  let atkVs = trapEffect.attackVs;
-
-                  if (atkBonus && atkVs) {
-                    return `+${atkBonus} vs ${atkVs}`;
-                  } else return 'none';
-                })(),
-                properties: [
-                  {
-                    id: 'bonus',
-                    name: 'Attack Bonus',
-                    desc: 'What is the trap attack bonus?',
-                  },
-                  {
-                    id: 'vs',
-                    name: 'AC type',
-                    desc: 'Which AC is the attack against?',
-                    options: ['AC', 'CMD', 'touch AC'],
-                  },
-                ],
-              });
+              attackVsProperty(item, trapEffect, ['AC', 'CMD', 'touch AC']);
               return true;
             } else return false;
           });
@@ -23771,10 +30775,19 @@ const ItsaTrapMod = (() => {
         static htmlTrapActivation(effectResults) {
           return htmlClassicD20Activation(effectResults, (r) => {
             if (r.attackVs === 'CMD') {
-              return { label: 'Maneuver roll:', text: ` vs CMD ${r.cmd}` };
+              return {
+                label: themeText('common.maneuverRoll'),
+                text: ` ${themeText('common.vsDefense', { defense: themeLabel('defenses', 'CMD'), value: r.cmd })}`,
+              };
             }
-            const against = r.attackVs === 'touch AC' ? 'Touch AC' : 'AC';
-            return { label: 'Attack roll:', text: ` vs ${against} ${r.ac}` };
+            const against =
+              r.attackVs === 'touch AC'
+                ? themeText('common.touchAc')
+                : themeLabel('defenses', 'AC');
+            return {
+              label: themeText('common.attackRoll'),
+              text: ` ${themeText('common.vsDefense', { defense: against, value: r.ac })}`,
+            };
           });
         }
 
@@ -23881,9 +30894,7 @@ const ItsaTrapMod = (() => {
                         return CharSheetUtils.rollAsync(`1d20 + ${perception}`);
                       else
                         throw new Error(
-                          'Trap Spotter: Could not get Perception value for Character ' +
-                            character.get('name') +
-                            '.'
+                          themeText('pathfinder.spotterFailed', { name: character.get('name') })
                         );
                     })
                     .then((searchResult) => {
@@ -23893,7 +30904,12 @@ const ItsaTrapMod = (() => {
                       // Inform the GM about the Trap Spotter attempt.
                       sendChat(
                         'Trap theme: ' + this.name,
-                        `/w gm ${character.get('name')} attempted to notice trap "${trap.get('name')}" with Trap Spotter ability. Perception ${total} vs DC ${effect.spotDC}`
+                        `/w gm ${themeText('pathfinder.spotterTried', {
+                          name: character.get('name'),
+                          trap: trap.get('name'),
+                          total,
+                          dc: effect.spotDC,
+                        })}`
                       );
 
                       // Resolve whether the trap was spotted or not.
@@ -23992,7 +31008,7 @@ const ItsaTrapMod = (() => {
       .append('thead.trapTableHead', '', {
         style: { 'background-color': borderColor },
       })
-      .append('th', "IT'S A TRAP!!!");
+      .append('th', themeText('common.heading', { type: themeText('common.trap').toUpperCase() }));
     table
       .append('tbody')
       .append('tr')
@@ -24024,18 +31040,22 @@ const ItsaTrapMod = (() => {
   function appendHitOrMiss(content, effectResult) {
     if (effectResult.trapHit) {
       let row = content.append('.paddedRow');
-      row.append('span.hit', 'HIT! ');
-      if (effectResult.damage) row.append('span', 'Damage: [[' + effectResult.damage + ']]');
+      row.append('span.hit', `${themeText('common.hit')} `);
+      if (effectResult.damage)
+        row.append('span', `${themeText('common.damage')} [[${effectResult.damage}]]`);
       else
         row.append(
           'span',
-          effectResult.character.get('name') + " falls prey to the trap's effects!"
+          themeText('common.namedFallsPrey', { name: effectResult.character.get('name') })
         );
     } else {
       let row = content.append('.paddedRow');
-      row.append('span.miss', 'MISS! ');
+      row.append('span.miss', `${themeText('common.miss')} `);
       if (effectResult.damage && effectResult.missHalf)
-        row.append('span', 'Half damage: [[floor((' + effectResult.damage + ')/2)]].');
+        row.append(
+          'span',
+          `${themeText('common.halfDamage')} [[floor((${effectResult.damage})/2)]].`
+        );
     }
   }
 
@@ -24146,7 +31166,10 @@ const ItsaTrapMod = (() => {
      */
     function noticeTrap(character, trap) {
       let content = new HtmlBuilder();
-      content.append('.paddedRow trapMessage', character.get('name') + ' notices a trap:');
+      content.append(
+        '.paddedRow trapMessage',
+        themeText('common.notices', { name: character.get('name'), type: themeText('common.trap') })
+      );
       content.append('.paddedRow', trap.get('name'));
 
       ItsATrap.noticeTrap(trap, htmlTable(content, '#000').toString(THEME_CSS));
@@ -24166,7 +31189,7 @@ const ItsaTrapMod = (() => {
       // Add message for who triggered it.
       if (effectResult.character) {
         let row = content.append('.paddedRow');
-        row.append('span.bold', 'Target: ');
+        row.append('span.bold', `${themeText('common.target')} `);
         row.append('span', effectResult.character.get('name'));
       }
 
@@ -24174,9 +31197,12 @@ const ItsaTrapMod = (() => {
       if (effectResult.character && effectResult.skill) {
         let rollHtml = htmlRollResult(effectResult.skill.roll, effectResult.skill.rollExpr);
         let row = content.append('.paddedRow');
-        row.append('span.bold', effectResult.skill.name.toUpperCase() + ' check: ');
+        row.append(
+          'span.bold',
+          `${themeText('rim4.check', { skill: effectResult.skill.name.toUpperCase() })} `
+        );
         row.append('span', rollHtml);
-        row.append('span', ' vs Dif ' + effectResult.skill.dif);
+        row.append('span', ` ${themeText('rim4.vsDif', { dif: effectResult.skill.dif })}`);
 
         // Add skill notes.
         let skill = RiM4Dice.getSkill(effectResult.character, effectResult.skill.name);
@@ -24240,52 +31266,43 @@ const ItsaTrapMod = (() => {
          */
         getThemeProperties(trapToken) {
           let trapEffect = new TrapEffect(trapToken).json;
+          let skill = trapEffect.skill;
           return [
-            {
-              id: 'damage',
-              name: 'Damage',
-              desc: `The dice roll expression for the trap's damage.`,
-              value: trapEffect.damage,
-            },
-            {
-              id: 'missHalf',
-              name: 'Miss - Half Damage',
-              desc: 'Does the trap deal half damage on a miss?',
-              value: trapEffect.missHalf ? 'yes' : 'no',
-              options: ['yes', 'no'],
-            },
+            damageProperty(trapEffect.damage),
+            missHalfProperty(trapEffect),
             {
               id: 'skill',
-              name: 'Skill Check',
-              desc: `The skill check for avoiding the trap's effects.`,
-              value: (() => {
-                let skill = trapEffect.skill;
-                if (skill) {
-                  return `${skill.name}(${skill.attr}, Dif: ${skill.dif})`;
-                } else return '';
-              })(),
+              name: themeText('rim4.skill'),
+              desc: themeText('rim4.skillDesc'),
+              value: skill
+                ? themeText('rim4.skillValue', {
+                    name: skill.name,
+                    attr: skill.attr,
+                    dif: skill.dif,
+                  })
+                : '',
               properties: [
                 {
                   id: 'name',
-                  name: 'Skill Name',
-                  desc: 'The name of the skill for the skill check.',
+                  name: themeText('rim4.skillName'),
+                  desc: themeText('rim4.skillNameDesc'),
                 },
                 {
                   id: 'attr',
-                  name: 'Primary Attribute',
-                  desc: 'The primary attribute the skill is based on.',
+                  name: themeText('rim4.attr'),
+                  desc: themeText('rim4.attrDesc'),
                 },
                 {
                   id: 'dif',
-                  name: 'Difficulty',
-                  desc: 'The difficulty of the skill check.',
+                  name: themeText('rim4.dif'),
+                  desc: themeText('rim4.difDesc'),
                 },
               ],
             },
             {
               id: 'spotDif',
-              name: 'Spot Difficulty',
-              desc: 'The Perception check difficulty to spot the trap.',
+              name: themeText('rim4.spotDif'),
+              desc: themeText('rim4.spotDifDesc'),
               value: trapEffect.spotDif,
             },
           ];
@@ -24721,118 +31738,49 @@ const ItsaTrapMod = (() => {
           let trapEffect = new TrapEffect(trapToken).json;
 
           // Prepend an option for specifying the character sheet.
+          const chosen = getState().sheet;
+          const detected = chosen ? undefined : this.getSheet();
+          if (!chosen && !detected) warnNoSheet(ItsATrap, 'Starfinder');
           result.unshift({
             id: 'sheet',
-            name: 'Character Sheet',
-            desc: 'Specify the character sheet used in your game.',
-            value: (() => {
-              let sheet = getState().sheet;
-              if (sheet) return sheet;
-              else {
-                sheet = this.getSheet();
-                if (!sheet) {
-                  setTimeout(() => {
-                    ItsATrap.Chat.whisperGM(
-                      'Could not auto-detect Starfinder character sheet ' +
-                        'for your game. Please set it manually from the trap properties ' +
-                        'menu under Theme-Specific Properties.'
-                    );
-                  }, 100);
-                  return 'auto-detect';
-                }
-                return `${sheet}<br/>(auto-detected)`;
-              }
-            })(),
-            options: ['Auto-detect', 'Roll20', 'Simple', 'custom'],
+            name: themeText('props.sheet'),
+            desc: themeText('props.sheetDesc'),
+            value: sheetValue(chosen, detected),
+            options: sheetOptions(['Roll20', 'Simple']),
           });
 
           // If the user is using a custom sheet or just bare-bones attributes,
           // display another property to specify the attribute names.
           if (this.getSheet() === 'custom') {
-            result.splice(1, 0, {
-              id: 'customAttrs',
-              name: 'Custom Sheet Attrs',
-              desc: (() => {
-                let attrKeys = _.keys(SHEET_ATTRS.custom);
-                if (_.size(attrKeys) === 0) return 'Custom attributes not specified!';
-                else {
-                  attrKeys.sort();
-                  let result = '';
-                  _.each(attrKeys, (key) => {
-                    let value = SHEET_ATTRS.custom[key];
-                    result += `${key}: ${value}<br/>`;
-                  });
-                  return result;
-                }
-              })(),
-              value: 'Mouse-over to view current settings.',
-              properties: [
-                {
-                  id: 'kac',
-                  name: 'Kinetic Armor Class',
-                  desc: 'Specify attribute name for Kinetic Armor Class.',
-                },
-                {
-                  id: 'eac',
-                  name: 'Energy Armor Class',
-                  desc: 'Specify attribute name for Energy Armor Class.',
-                },
-                {
-                  id: 'fortSaveModifier',
-                  name: 'Fort Save',
-                  desc: 'Specify attribute name for Fortitude saving throw modifier.',
-                },
-                {
-                  id: 'refSaveModifier',
-                  name: 'Reflex Save',
-                  desc: 'Specify attribute name for Reflex saving throw modifier.',
-                },
-                {
-                  id: 'willSaveModifier',
-                  name: 'Will Save',
-                  desc: 'Specify attribute name for Will saving throw modifier.',
-                },
-                {
-                  id: 'acm',
-                  name: 'AC vs Combat Maneuvers',
-                  desc: 'Specify attribute name for AC vs Combat Maneuvers.',
-                },
-                {
-                  id: 'starshipAC',
-                  name: 'Starship AC',
-                  desc: 'Specify attribute name for Starship AC.',
-                },
-                {
-                  id: 'starshipTL',
-                  name: 'Starship TL',
-                  desc: 'Specify attribute name for Starship TL.',
-                },
-                {
-                  id: 'perceptionModifier',
-                  name: 'Perception',
-                  desc: 'Specify attribute name for Perception skill modifier.',
-                },
-              ],
-            });
+            result.splice(
+              1,
+              0,
+              customAttrsProperty(SHEET_ATTRS.custom, [
+                ['kac', 'kineticAc'],
+                ['eac', 'energyAc'],
+                ['fortSaveModifier', 'fortSave'],
+                ['refSaveModifier', 'reflexSave'],
+                ['willSaveModifier', 'willSave'],
+                ['acm', 'acm'],
+                ['starshipAC', 'starshipAc'],
+                ['starshipTL', 'starshipTl'],
+                ['perceptionModifier', 'perception'],
+              ])
+            );
           }
 
           // Insert a global property for enabling passive perception for
           // Starfinder (by default Starfinder doesn't have passive perception).
-          result.splice(1, 0, {
-            id: 'enablePassivePerception',
-            name: 'Enable Passive Perception?',
-            desc: 'Specify whether to globally enable passive perception for your Starfinder game.',
-            value: (() => {
-              if (getState().enablePassivePerception) return 'yes';
-              else return 'no';
-            })(),
-            options: ['yes', 'no'],
-          });
+          result.splice(
+            1,
+            0,
+            passivePerceptionProperty(getState().enablePassivePerception, 'Starfinder')
+          );
 
           // Modify the saving throw types.
           _.find(result, (item) => {
             if (item.id === 'save') {
-              item.properties[0].options = ['none', 'fort', 'ref', 'will'];
+              item.properties[0].options = saveOptions(['fort', 'ref', 'will']);
               return true;
             } else return false;
           });
@@ -24840,30 +31788,13 @@ const ItsaTrapMod = (() => {
           // Modify "attack" to include both the attack bonus and the attack VS.
           _.find(result, (item) => {
             if (item.id === 'attack') {
-              _.extend(item, {
-                name: 'Attack Roll',
-                value: (() => {
-                  let atkBonus = trapEffect.attack;
-                  let atkVs = trapEffect.attackVs;
-
-                  if (atkBonus && atkVs) {
-                    return `+${atkBonus} vs ${atkVs}`;
-                  } else return 'none';
-                })(),
-                properties: [
-                  {
-                    id: 'bonus',
-                    name: 'Attack Bonus',
-                    desc: 'What is the trap attack bonus?',
-                  },
-                  {
-                    id: 'vs',
-                    name: 'AC type',
-                    desc: 'Which AC is the attack against?',
-                    options: ['KAC', 'EAC', 'ACM', 'starship AC', 'starship TL'],
-                  },
-                ],
-              });
+              attackVsProperty(item, trapEffect, [
+                'KAC',
+                'EAC',
+                'ACM',
+                'starship AC',
+                'starship TL',
+              ]);
               return true;
             } else return false;
           });
@@ -24878,8 +31809,14 @@ const ItsaTrapMod = (() => {
          */
         static htmlTrapActivation(effectResults) {
           return htmlClassicD20Activation(effectResults, (r) => ({
-            label: r.attackVs === 'ACM' ? 'Maneuver roll:' : 'Attack roll:',
-            text: ` vs ${STARFINDER_DEFENCES.has(r.attackVs) ? r.attackVs : 'KAC'} ${r.ac}`,
+            label: themeText(r.attackVs === 'ACM' ? 'common.maneuverRoll' : 'common.attackRoll'),
+            text: ` ${themeText('common.vsDefense', {
+              defense: themeLabel(
+                'defenses',
+                STARFINDER_DEFENCES.has(r.attackVs) ? r.attackVs : 'KAC'
+              ),
+              value: r.ac,
+            })}`,
           }));
         }
 
@@ -25070,12 +32007,7 @@ const ItsaTrapMod = (() => {
           if (sheet && SHEET_ATTRS[sheet]) attrName = SHEET_ATTRS[sheet].alertness;
 
           if (attrName) return CharSheetUtils.getSheetAttr(character, attrName);
-          else
-            return Promise.reject(
-              new Error(
-                "Please provide name of the attribute for Alertness in the trap's Theme properties."
-              )
-            );
+          else return Promise.reject(new Error(themeText('wodclassic.noAlertnessAttr')));
         }
 
         /**
@@ -25090,12 +32022,7 @@ const ItsaTrapMod = (() => {
           if (sheet && SHEET_ATTRS[sheet]) attrName = SHEET_ATTRS[sheet].perception;
 
           if (attrName) return CharSheetUtils.getSheetAttr(character, attrName);
-          else
-            return Promise.reject(
-              new Error(
-                "Please provide name of the attribute for Perception in the trap's Theme properties."
-              )
-            );
+          else return Promise.reject(new Error(themeText('wodclassic.noPerceptionAttr')));
         }
 
         /**
@@ -25107,41 +32034,44 @@ const ItsaTrapMod = (() => {
           return [
             {
               id: 'attack',
-              name: 'Attack Dice',
-              desc: `The number of dice rolled for the trap's attack.`,
+              name: themeText('wodclassic.attack'),
+              desc: themeText('wodclassic.attackDesc'),
               value: trapEffect.attack,
             },
             {
               id: 'damage',
-              name: 'Damage Dice',
-              desc: `The number of dice rolled for the trap's pre-SOAK damage.`,
+              name: themeText('wodclassic.damage'),
+              desc: themeText('wodclassic.damageDesc'),
               value: trapEffect.damage,
             },
             // Built in, the theme has no One-Click options of its own: the sheet
             // and attribute names are set here, for the whole game.
             {
               id: 'wodcSheet',
-              name: 'Character Sheet',
-              desc: 'The character sheet used in your game, or Other to name the attributes below.',
-              value: getOption('sheet') || 'Other',
-              options: [...Object.keys(SHEET_ATTRS), 'Other'],
+              name: themeText('props.sheet'),
+              desc: themeText('wodclassic.sheetDesc'),
+              value: getOption('sheet') || themeText('wodclassic.other'),
+              options: [
+                ...Object.keys(SHEET_ATTRS),
+                { label: themeText('wodclassic.other'), value: 'Other' },
+              ],
             },
             {
               id: 'wodcPerception',
-              name: 'Perception Attribute',
-              desc: 'The name of the Perception attribute, for sheets that are not listed.',
+              name: themeText('wodclassic.perceptionAttr'),
+              desc: themeText('wodclassic.perceptionAttrDesc'),
               value: getOption('perception') || '',
             },
             {
               id: 'wodcAlertness',
-              name: 'Alertness Attribute',
-              desc: 'The name of the Alertness attribute, for sheets that are not listed.',
+              name: themeText('wodclassic.alertnessAttr'),
+              desc: themeText('wodclassic.alertnessAttrDesc'),
               value: getOption('alertness') || '',
             },
             {
               id: 'perception',
-              name: 'Passive Perception',
-              desc: 'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+              name: themeText('wodclassic.passive'),
+              desc: themeText('wodclassic.passiveDesc'),
               value: trapEffect.perception,
             },
           ];
@@ -25160,22 +32090,22 @@ const ItsaTrapMod = (() => {
 
           if (effectResults.character) {
             const row = content.append('.paddedRow');
-            row.append('span.bold', 'Target:');
+            row.append('span.bold', themeText('common.target'));
             row.append('span', effectResults.character.get('name'));
 
             // Add the attack roll message.
             if (effectResults.attack) {
               let row = content.append('.paddedRow');
-              row.append('span.bold', 'Attack Successes:');
+              row.append('span.bold', themeText('wodclassic.successes'));
               row.append('span', effectResults.attack);
               row = content.append('.paddedRow');
-              row.append('span', 'Character must roll to dodge.');
+              row.append('span', themeText('wodclassic.dodge'));
             }
 
             // Add the pre-SOAK damage message.
             if (effectResults.damage) {
               let row = content.append('.paddedRow');
-              row.append('span.bold', 'Pre-SOAK Damage:');
+              row.append('span.bold', themeText('wodclassic.preSoak'));
               row.append('span', effectResults.damage);
             }
           }
@@ -25229,15 +32159,11 @@ const ItsaTrapMod = (() => {
               let [perception, alertness] = values;
               if (!_.isNumber(perception))
                 throw new Error(
-                  'Passive Perception: Could not get Perception for Character ' +
-                    charToken.get('_id') +
-                    '.'
+                  themeText('common.noPerception', { character: charToken.get('_id') })
                 );
               if (!_.isNumber(alertness))
                 throw new Error(
-                  'Passive Perception: Could not get Alertness for Character ' +
-                    charToken.get('_id') +
-                    '.'
+                  themeText('wodclassic.noAlertness', { character: charToken.get('_id') })
                 );
 
               return this.rollWodcDice(perception + alertness);
@@ -25249,7 +32175,12 @@ const ItsaTrapMod = (() => {
               // Inform the GM about the Trap Spotter attempt.
               sendChat(
                 'Trap theme: ' + this.name,
-                `/w gm ${character.get('name')} attempted to notice trap "${trap.get('name')}" with passive perception. Perception + Alertness ${total} vs ${effect.perception} successes.`
+                `/w gm ${themeText('wodclassic.passiveTried', {
+                  name: character.get('name'),
+                  trap: trap.get('name'),
+                  total,
+                  successes: effect.perception,
+                })}`
               );
 
               // Resolve whether the trap was spotted or not.
@@ -25277,7 +32208,10 @@ const ItsaTrapMod = (() => {
           if (dice && difficulty)
             return CharSheetUtils.rollAsync(`${dice}d10>${difficulty}`).then((roll) => {
               if (roll) return roll.total;
-              else throw new Error('Could not resolve roll expression: ' + rollExpr);
+              else
+                throw new Error(
+                  themeText('wodclassic.noRoll', { expr: `${dice}d10>${difficulty}` })
+                );
             });
           else return Promise.resolve(undefined);
         }
@@ -26062,7 +32996,7 @@ const ItsaTrapMod = (() => {
     ${section('languages', languages)}
     ${section(
       'credits',
-      `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.marketplace, 'Marketplace')}</p>
+      `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.marketplace, t('handout.credits.marketplace', lang))}</p>
        <p style="${STYLE.p}">${h('credits.jumpgate')} ${link(jumpgate.profile, jumpgate.name)}</p>
        <p style="${STYLE.p}">${h('credits.maintainer')} ${link(maintainer.profile, maintainer.name)} • ${link(maintainer.github, 'GitHub')}</p>
        ${p('credits.support')}`
@@ -26234,7 +33168,7 @@ const ItsaTrapMod = (() => {
     }
     token.set({
       [`status_${MARKER.TRAP}`]: true,
-      name: token.get('name') || 'A cunning trap',
+      name: token.get('name') || t('values.defaultTrapName', getLang()),
       aura1_square: true,
       layer: 'gmlayer',
     });
@@ -26718,7 +33652,7 @@ const ItsaTrapMod = (() => {
     const k = e.kaboom;
     let value = '';
     if (k) {
-      const scatter = k.scatter ? ' scatter' : '';
+      const scatter = k.scatter ? ` ${tr('values.scatter')}` : '';
       value = `${k.power} ${k.radius} ${k.type || ''}${scatter}`;
     }
     row('kaboom', 'props.kaboom', value, [
@@ -26757,6 +33691,23 @@ const ItsaTrapMod = (() => {
   }
 
   /**
+   * Builds one option of a theme property's query. An option is a value, or
+   * { label, value } to show a translated label and send the value the theme
+   * saves (Roll20's "label,value" option).
+   *
+   * @param {string|{label: string, value: string}} o Option.
+   * @returns {string} Option for query().
+   */
+  function themeOption(o) {
+    if (o && typeof o === 'object') {
+      const value = decodeEntities(String(o.value ?? ''));
+      const label = decodeEntities(String(o.label ?? value));
+      return label === value ? value : pair(label, value);
+    }
+    return decodeEntities(String(o));
+  }
+
+  /**
    * Builds the query for one theme property.
    *
    * @param {object} item Theme property.
@@ -26767,10 +33718,7 @@ const ItsaTrapMod = (() => {
     if (!item.options) {
       return query(prompt);
     }
-    return query(
-      prompt,
-      item.options.map((o) => decodeEntities(String(o)))
-    );
+    return query(prompt, item.options.map(themeOption));
   }
 
   /**

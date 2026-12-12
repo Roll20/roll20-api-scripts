@@ -238,7 +238,7 @@ export function buildHelpHtml(locale) {
     ${section('languages', languages)}
     ${section(
       'credits',
-      `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.marketplace, 'Marketplace')}</p>
+      `<p style="${STYLE.p}">${h('credits.original')} ${link(original.profile, original.name)} • ${link(original.marketplace, t('handout.credits.marketplace', lang))}</p>
        <p style="${STYLE.p}">${h('credits.jumpgate')} ${link(jumpgate.profile, jumpgate.name)}</p>
        <p style="${STYLE.p}">${h('credits.maintainer')} ${link(maintainer.profile, maintainer.name)} • ${link(maintainer.github, 'GitHub')}</p>
        ${p('credits.support')}`

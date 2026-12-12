@@ -17,7 +17,7 @@ const MOD_DIR = path.join(__dirname, '..');
 const REPO = path.join(MOD_DIR, '..');
 // npm run coverage tests a bundle with a source map instead; the file URL lets V8 report it.
 const BUNDLE_FILE = process.env.IAT_TEST_BUNDLE || path.join(MOD_DIR, 'ItsATrap.js');
-const BUNDLE = fs.readFileSync(BUNDLE_FILE, 'utf8');
+export const BUNDLE = fs.readFileSync(BUNDLE_FILE, 'utf8');
 const BUNDLE_NAME = process.env.IAT_TEST_BUNDLE ? pathToFileURL(BUNDLE_FILE).href : 'ItsATrap.js';
 const UNDERSCORE = fs.readFileSync(require.resolve('underscore/underscore-umd.js'), 'utf8');
 // Character Sheet Utils, which the 3.x themes use, is loaded on request.
@@ -85,6 +85,7 @@ function evaluateDice(expr, die) {
  * @param {boolean} [options.sheetUtils=false] Load Character Sheet Utils, with a
  *   getSheetItem that reads attributes.
  * @param {string[]} [options.scripts] Other Mods to load after It's a Trap! (paths from the repository root).
+ * @param {string} [options.bundle] It's a Trap!'s code, when a test changes it (such as its locales).
  * @returns {object} Sandbox controls.
  */
 export function createSandbox({
@@ -95,6 +96,7 @@ export function createSandbox({
   libs = true,
   sheetUtils = false,
   scripts = [],
+  bundle = BUNDLE,
 } = {}) {
   let nextId = 1;
   let clock = 1_000_000;
@@ -295,7 +297,7 @@ export function createSandbox({
       }
     );
   }
-  vm.runInContext(BUNDLE, sandbox, { filename: BUNDLE_NAME });
+  vm.runInContext(bundle, sandbox, { filename: BUNDLE_NAME });
   for (const script of scripts) {
     vm.runInContext(fs.readFileSync(path.join(REPO, script), 'utf8'), sandbox, {
       filename: script,

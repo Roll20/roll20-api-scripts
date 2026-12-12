@@ -567,7 +567,7 @@ export function announceFor(effect, html) {
     broadcastAsAnnouncer(html);
   }
   if (effect.notes) {
-    whisperGM(`Trap Notes:<br/>${effect.notes}`);
+    whisperGM(`${t('messages.trapNotes', getLang())}<br/>${effect.notes}`);
   }
   const target = effect.victim;
   if (!target) {
@@ -823,7 +823,7 @@ export function runStandaloneAnnounce(effect, html, { triggersOnly = false } = {
     broadcastAsAnnouncer(html);
   }
   if (effect.notes) {
-    whisperGM(`Trap Notes:<br/>${effect.notes}`);
+    whisperGM(`${t('messages.trapNotes', getLang())}<br/>${effect.notes}`);
   }
   if (effect.gmOnly) {
     return;

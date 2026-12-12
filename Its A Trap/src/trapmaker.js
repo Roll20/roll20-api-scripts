@@ -50,7 +50,7 @@ export function makeTrap(token) {
   }
   token.set({
     [`status_${MARKER.TRAP}`]: true,
-    name: token.get('name') || 'A cunning trap',
+    name: token.get('name') || t('values.defaultTrapName', getLang()),
     aura1_square: true,
     layer: 'gmlayer',
   });
@@ -525,7 +525,7 @@ function addKaboomRow(ctx) {
   const k = e.kaboom;
   let value = '';
   if (k) {
-    const scatter = k.scatter ? ' scatter' : '';
+    const scatter = k.scatter ? ` ${tr('values.scatter')}` : '';
     value = `${k.power} ${k.radius} ${k.type || ''}${scatter}`;
   }
   row('kaboom', 'props.kaboom', value, [
@@ -564,6 +564,23 @@ function addCompanionRows(ctx) {
 }
 
 /**
+ * Builds one option of a theme property's query. An option is a value, or
+ * { label, value } to show a translated label and send the value the theme
+ * saves (Roll20's "label,value" option).
+ *
+ * @param {string|{label: string, value: string}} o Option.
+ * @returns {string} Option for query().
+ */
+function themeOption(o) {
+  if (o && typeof o === 'object') {
+    const value = decodeEntities(String(o.value ?? ''));
+    const label = decodeEntities(String(o.label ?? value));
+    return label === value ? value : pair(label, value);
+  }
+  return decodeEntities(String(o));
+}
+
+/**
  * Builds the query for one theme property.
  *
  * @param {object} item Theme property.
@@ -574,10 +591,7 @@ function themeQuery(item) {
   if (!item.options) {
     return query(prompt);
   }
-  return query(
-    prompt,
-    item.options.map((o) => decodeEntities(String(o)))
-  );
+  return query(prompt, item.options.map(themeOption));
 }
 
 /**

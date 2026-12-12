@@ -3,7 +3,7 @@
 // The theme's own code is kept as it was; It's a Trap! runs it when the GM
 // chooses this theme (see registry.js), with its own `on` and API.
 
-import { reportPlain, TrapTheme } from '../themes.js';
+import { damageProperty, missHalfProperty, reportPlain, themeText, TrapTheme } from '../themes.js';
 import { TrapEffect } from '../trapEffect.js';
 
 /* global CharSheetUtils, HtmlBuilder */
@@ -58,7 +58,7 @@ function htmlTable(content, borderColor) {
     .append('thead.trapTableHead', '', {
       style: { 'background-color': borderColor },
     })
-    .append('th', "IT'S A TRAP!!!");
+    .append('th', themeText('common.heading', { type: themeText('common.trap').toUpperCase() }));
   table
     .append('tbody')
     .append('tr')
@@ -90,15 +90,22 @@ function rollSkillCheck(character, skillName) {
 function appendHitOrMiss(content, effectResult) {
   if (effectResult.trapHit) {
     let row = content.append('.paddedRow');
-    row.append('span.hit', 'HIT! ');
-    if (effectResult.damage) row.append('span', 'Damage: [[' + effectResult.damage + ']]');
+    row.append('span.hit', `${themeText('common.hit')} `);
+    if (effectResult.damage)
+      row.append('span', `${themeText('common.damage')} [[${effectResult.damage}]]`);
     else
-      row.append('span', effectResult.character.get('name') + " falls prey to the trap's effects!");
+      row.append(
+        'span',
+        themeText('common.namedFallsPrey', { name: effectResult.character.get('name') })
+      );
   } else {
     let row = content.append('.paddedRow');
-    row.append('span.miss', 'MISS! ');
+    row.append('span.miss', `${themeText('common.miss')} `);
     if (effectResult.damage && effectResult.missHalf)
-      row.append('span', 'Half damage: [[floor((' + effectResult.damage + ')/2)]].');
+      row.append(
+        'span',
+        `${themeText('common.halfDamage')} [[floor((${effectResult.damage})/2)]].`
+      );
   }
 }
 
@@ -209,7 +216,10 @@ export default function install({ on, ItsATrap, globalconfig }) {
    */
   function noticeTrap(character, trap) {
     let content = new HtmlBuilder();
-    content.append('.paddedRow trapMessage', character.get('name') + ' notices a trap:');
+    content.append(
+      '.paddedRow trapMessage',
+      themeText('common.notices', { name: character.get('name'), type: themeText('common.trap') })
+    );
     content.append('.paddedRow', trap.get('name'));
 
     ItsATrap.noticeTrap(trap, htmlTable(content, '#000').toString(THEME_CSS));
@@ -229,7 +239,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
     // Add message for who triggered it.
     if (effectResult.character) {
       let row = content.append('.paddedRow');
-      row.append('span.bold', 'Target: ');
+      row.append('span.bold', `${themeText('common.target')} `);
       row.append('span', effectResult.character.get('name'));
     }
 
@@ -237,9 +247,12 @@ export default function install({ on, ItsATrap, globalconfig }) {
     if (effectResult.character && effectResult.skill) {
       let rollHtml = htmlRollResult(effectResult.skill.roll, effectResult.skill.rollExpr);
       let row = content.append('.paddedRow');
-      row.append('span.bold', effectResult.skill.name.toUpperCase() + ' check: ');
+      row.append(
+        'span.bold',
+        `${themeText('rim4.check', { skill: effectResult.skill.name.toUpperCase() })} `
+      );
       row.append('span', rollHtml);
-      row.append('span', ' vs Dif ' + effectResult.skill.dif);
+      row.append('span', ` ${themeText('rim4.vsDif', { dif: effectResult.skill.dif })}`);
 
       // Add skill notes.
       let skill = RiM4Dice.getSkill(effectResult.character, effectResult.skill.name);
@@ -303,52 +316,39 @@ export default function install({ on, ItsATrap, globalconfig }) {
        */
       getThemeProperties(trapToken) {
         let trapEffect = new TrapEffect(trapToken).json;
+        let skill = trapEffect.skill;
         return [
-          {
-            id: 'damage',
-            name: 'Damage',
-            desc: `The dice roll expression for the trap's damage.`,
-            value: trapEffect.damage,
-          },
-          {
-            id: 'missHalf',
-            name: 'Miss - Half Damage',
-            desc: 'Does the trap deal half damage on a miss?',
-            value: trapEffect.missHalf ? 'yes' : 'no',
-            options: ['yes', 'no'],
-          },
+          damageProperty(trapEffect.damage),
+          missHalfProperty(trapEffect),
           {
             id: 'skill',
-            name: 'Skill Check',
-            desc: `The skill check for avoiding the trap's effects.`,
-            value: (() => {
-              let skill = trapEffect.skill;
-              if (skill) {
-                return `${skill.name}(${skill.attr}, Dif: ${skill.dif})`;
-              } else return '';
-            })(),
+            name: themeText('rim4.skill'),
+            desc: themeText('rim4.skillDesc'),
+            value: skill
+              ? themeText('rim4.skillValue', { name: skill.name, attr: skill.attr, dif: skill.dif })
+              : '',
             properties: [
               {
                 id: 'name',
-                name: 'Skill Name',
-                desc: 'The name of the skill for the skill check.',
+                name: themeText('rim4.skillName'),
+                desc: themeText('rim4.skillNameDesc'),
               },
               {
                 id: 'attr',
-                name: 'Primary Attribute',
-                desc: 'The primary attribute the skill is based on.',
+                name: themeText('rim4.attr'),
+                desc: themeText('rim4.attrDesc'),
               },
               {
                 id: 'dif',
-                name: 'Difficulty',
-                desc: 'The difficulty of the skill check.',
+                name: themeText('rim4.dif'),
+                desc: themeText('rim4.difDesc'),
               },
             ],
           },
           {
             id: 'spotDif',
-            name: 'Spot Difficulty',
-            desc: 'The Perception check difficulty to spot the trap.',
+            name: themeText('rim4.spotDif'),
+            desc: themeText('rim4.spotDifDesc'),
             value: trapEffect.spotDif,
           },
         ];

@@ -4,11 +4,20 @@
 // chooses this theme (see registry.js), with its own `on` and API.
 
 import {
+  attackVsProperty,
+  customAttrsProperty,
   D20TrapTheme,
   htmlClassicD20Activation,
+  passivePerceptionProperty,
   reportD20,
   reportPlain,
+  saveOptions,
+  sheetOptions,
+  sheetValue,
+  themeLabel,
+  themeText,
   TrapTheme,
+  warnNoSheet,
 } from '../themes.js';
 import { TrapEffect } from '../trapEffect.js';
 
@@ -386,118 +395,49 @@ export default function install({ on, ItsATrap, globalconfig }) {
         let trapEffect = new TrapEffect(trapToken).json;
 
         // Prepend an option for specifying the character sheet.
+        const chosen = getState().sheet;
+        const detected = chosen ? undefined : this.getSheet();
+        if (!chosen && !detected) warnNoSheet(ItsATrap, 'Starfinder');
         result.unshift({
           id: 'sheet',
-          name: 'Character Sheet',
-          desc: 'Specify the character sheet used in your game.',
-          value: (() => {
-            let sheet = getState().sheet;
-            if (sheet) return sheet;
-            else {
-              sheet = this.getSheet();
-              if (!sheet) {
-                setTimeout(() => {
-                  ItsATrap.Chat.whisperGM(
-                    'Could not auto-detect Starfinder character sheet ' +
-                      'for your game. Please set it manually from the trap properties ' +
-                      'menu under Theme-Specific Properties.'
-                  );
-                }, 100);
-                return 'auto-detect';
-              }
-              return `${sheet}<br/>(auto-detected)`;
-            }
-          })(),
-          options: ['Auto-detect', 'Roll20', 'Simple', 'custom'],
+          name: themeText('props.sheet'),
+          desc: themeText('props.sheetDesc'),
+          value: sheetValue(chosen, detected),
+          options: sheetOptions(['Roll20', 'Simple']),
         });
 
         // If the user is using a custom sheet or just bare-bones attributes,
         // display another property to specify the attribute names.
         if (this.getSheet() === 'custom') {
-          result.splice(1, 0, {
-            id: 'customAttrs',
-            name: 'Custom Sheet Attrs',
-            desc: (() => {
-              let attrKeys = _.keys(SHEET_ATTRS.custom);
-              if (_.size(attrKeys) === 0) return 'Custom attributes not specified!';
-              else {
-                attrKeys.sort();
-                let result = '';
-                _.each(attrKeys, (key) => {
-                  let value = SHEET_ATTRS.custom[key];
-                  result += `${key}: ${value}<br/>`;
-                });
-                return result;
-              }
-            })(),
-            value: 'Mouse-over to view current settings.',
-            properties: [
-              {
-                id: 'kac',
-                name: 'Kinetic Armor Class',
-                desc: 'Specify attribute name for Kinetic Armor Class.',
-              },
-              {
-                id: 'eac',
-                name: 'Energy Armor Class',
-                desc: 'Specify attribute name for Energy Armor Class.',
-              },
-              {
-                id: 'fortSaveModifier',
-                name: 'Fort Save',
-                desc: 'Specify attribute name for Fortitude saving throw modifier.',
-              },
-              {
-                id: 'refSaveModifier',
-                name: 'Reflex Save',
-                desc: 'Specify attribute name for Reflex saving throw modifier.',
-              },
-              {
-                id: 'willSaveModifier',
-                name: 'Will Save',
-                desc: 'Specify attribute name for Will saving throw modifier.',
-              },
-              {
-                id: 'acm',
-                name: 'AC vs Combat Maneuvers',
-                desc: 'Specify attribute name for AC vs Combat Maneuvers.',
-              },
-              {
-                id: 'starshipAC',
-                name: 'Starship AC',
-                desc: 'Specify attribute name for Starship AC.',
-              },
-              {
-                id: 'starshipTL',
-                name: 'Starship TL',
-                desc: 'Specify attribute name for Starship TL.',
-              },
-              {
-                id: 'perceptionModifier',
-                name: 'Perception',
-                desc: 'Specify attribute name for Perception skill modifier.',
-              },
-            ],
-          });
+          result.splice(
+            1,
+            0,
+            customAttrsProperty(SHEET_ATTRS.custom, [
+              ['kac', 'kineticAc'],
+              ['eac', 'energyAc'],
+              ['fortSaveModifier', 'fortSave'],
+              ['refSaveModifier', 'reflexSave'],
+              ['willSaveModifier', 'willSave'],
+              ['acm', 'acm'],
+              ['starshipAC', 'starshipAc'],
+              ['starshipTL', 'starshipTl'],
+              ['perceptionModifier', 'perception'],
+            ])
+          );
         }
 
         // Insert a global property for enabling passive perception for
         // Starfinder (by default Starfinder doesn't have passive perception).
-        result.splice(1, 0, {
-          id: 'enablePassivePerception',
-          name: 'Enable Passive Perception?',
-          desc: 'Specify whether to globally enable passive perception for your Starfinder game.',
-          value: (() => {
-            if (getState().enablePassivePerception) return 'yes';
-            else return 'no';
-          })(),
-          options: ['yes', 'no'],
-        });
+        result.splice(
+          1,
+          0,
+          passivePerceptionProperty(getState().enablePassivePerception, 'Starfinder')
+        );
 
         // Modify the saving throw types.
         _.find(result, (item) => {
           if (item.id === 'save') {
-            item.properties[0].options = ['none', 'fort', 'ref', 'will'];
+            item.properties[0].options = saveOptions(['fort', 'ref', 'will']);
             return true;
           } else return false;
         });
@@ -505,30 +445,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
         // Modify "attack" to include both the attack bonus and the attack VS.
         _.find(result, (item) => {
           if (item.id === 'attack') {
-            _.extend(item, {
-              name: 'Attack Roll',
-              value: (() => {
-                let atkBonus = trapEffect.attack;
-                let atkVs = trapEffect.attackVs;
-
-                if (atkBonus && atkVs) {
-                  return `+${atkBonus} vs ${atkVs}`;
-                } else return 'none';
-              })(),
-              properties: [
-                {
-                  id: 'bonus',
-                  name: 'Attack Bonus',
-                  desc: 'What is the trap attack bonus?',
-                },
-                {
-                  id: 'vs',
-                  name: 'AC type',
-                  desc: 'Which AC is the attack against?',
-                  options: ['KAC', 'EAC', 'ACM', 'starship AC', 'starship TL'],
-                },
-              ],
-            });
+            attackVsProperty(item, trapEffect, ['KAC', 'EAC', 'ACM', 'starship AC', 'starship TL']);
             return true;
           } else return false;
         });
@@ -543,8 +460,14 @@ export default function install({ on, ItsATrap, globalconfig }) {
        */
       static htmlTrapActivation(effectResults) {
         return htmlClassicD20Activation(effectResults, (r) => ({
-          label: r.attackVs === 'ACM' ? 'Maneuver roll:' : 'Attack roll:',
-          text: ` vs ${STARFINDER_DEFENCES.has(r.attackVs) ? r.attackVs : 'KAC'} ${r.ac}`,
+          label: themeText(r.attackVs === 'ACM' ? 'common.maneuverRoll' : 'common.attackRoll'),
+          text: ` ${themeText('common.vsDefense', {
+            defense: themeLabel(
+              'defenses',
+              STARFINDER_DEFENCES.has(r.attackVs) ? r.attackVs : 'KAC'
+            ),
+            value: r.ac,
+          })}`,
         }));
       }
 

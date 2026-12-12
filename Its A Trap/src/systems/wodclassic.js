@@ -3,7 +3,7 @@
 // The theme's own code is kept as it was; It's a Trap! runs it when the GM
 // chooses this theme (see registry.js), with its own `on` and API.
 
-import { reportPlain, TrapTheme } from '../themes.js';
+import { reportPlain, themeText, TrapTheme } from '../themes.js';
 import { TrapEffect } from '../trapEffect.js';
 
 /* global CharSheetUtils, HtmlBuilder */
@@ -117,12 +117,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
         if (sheet && SHEET_ATTRS[sheet]) attrName = SHEET_ATTRS[sheet].alertness;
 
         if (attrName) return CharSheetUtils.getSheetAttr(character, attrName);
-        else
-          return Promise.reject(
-            new Error(
-              "Please provide name of the attribute for Alertness in the trap's Theme properties."
-            )
-          );
+        else return Promise.reject(new Error(themeText('wodclassic.noAlertnessAttr')));
       }
 
       /**
@@ -137,12 +132,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
         if (sheet && SHEET_ATTRS[sheet]) attrName = SHEET_ATTRS[sheet].perception;
 
         if (attrName) return CharSheetUtils.getSheetAttr(character, attrName);
-        else
-          return Promise.reject(
-            new Error(
-              "Please provide name of the attribute for Perception in the trap's Theme properties."
-            )
-          );
+        else return Promise.reject(new Error(themeText('wodclassic.noPerceptionAttr')));
       }
 
       /**
@@ -154,41 +144,44 @@ export default function install({ on, ItsATrap, globalconfig }) {
         return [
           {
             id: 'attack',
-            name: 'Attack Dice',
-            desc: `The number of dice rolled for the trap's attack.`,
+            name: themeText('wodclassic.attack'),
+            desc: themeText('wodclassic.attackDesc'),
             value: trapEffect.attack,
           },
           {
             id: 'damage',
-            name: 'Damage Dice',
-            desc: `The number of dice rolled for the trap's pre-SOAK damage.`,
+            name: themeText('wodclassic.damage'),
+            desc: themeText('wodclassic.damageDesc'),
             value: trapEffect.damage,
           },
           // Built in, the theme has no One-Click options of its own: the sheet
           // and attribute names are set here, for the whole game.
           {
             id: 'wodcSheet',
-            name: 'Character Sheet',
-            desc: 'The character sheet used in your game, or Other to name the attributes below.',
-            value: getOption('sheet') || 'Other',
-            options: [...Object.keys(SHEET_ATTRS), 'Other'],
+            name: themeText('props.sheet'),
+            desc: themeText('wodclassic.sheetDesc'),
+            value: getOption('sheet') || themeText('wodclassic.other'),
+            options: [
+              ...Object.keys(SHEET_ATTRS),
+              { label: themeText('wodclassic.other'), value: 'Other' },
+            ],
           },
           {
             id: 'wodcPerception',
-            name: 'Perception Attribute',
-            desc: 'The name of the Perception attribute, for sheets that are not listed.',
+            name: themeText('wodclassic.perceptionAttr'),
+            desc: themeText('wodclassic.perceptionAttrDesc'),
             value: getOption('perception') || '',
           },
           {
             id: 'wodcAlertness',
-            name: 'Alertness Attribute',
-            desc: 'The name of the Alertness attribute, for sheets that are not listed.',
+            name: themeText('wodclassic.alertnessAttr'),
+            desc: themeText('wodclassic.alertnessAttrDesc'),
             value: getOption('alertness') || '',
           },
           {
             id: 'perception',
-            name: 'Passive Perception',
-            desc: 'The number of successes a character must get in a Perception + Alertness roll to passively notice a trap. This is rolled automatically the first time a character comes within search range for the trap.',
+            name: themeText('wodclassic.passive'),
+            desc: themeText('wodclassic.passiveDesc'),
             value: trapEffect.perception,
           },
         ];
@@ -207,22 +200,22 @@ export default function install({ on, ItsATrap, globalconfig }) {
 
         if (effectResults.character) {
           const row = content.append('.paddedRow');
-          row.append('span.bold', 'Target:');
+          row.append('span.bold', themeText('common.target'));
           row.append('span', effectResults.character.get('name'));
 
           // Add the attack roll message.
           if (effectResults.attack) {
             let row = content.append('.paddedRow');
-            row.append('span.bold', 'Attack Successes:');
+            row.append('span.bold', themeText('wodclassic.successes'));
             row.append('span', effectResults.attack);
             row = content.append('.paddedRow');
-            row.append('span', 'Character must roll to dodge.');
+            row.append('span', themeText('wodclassic.dodge'));
           }
 
           // Add the pre-SOAK damage message.
           if (effectResults.damage) {
             let row = content.append('.paddedRow');
-            row.append('span.bold', 'Pre-SOAK Damage:');
+            row.append('span.bold', themeText('wodclassic.preSoak'));
             row.append('span', effectResults.damage);
           }
         }
@@ -276,15 +269,11 @@ export default function install({ on, ItsATrap, globalconfig }) {
             let [perception, alertness] = values;
             if (!_.isNumber(perception))
               throw new Error(
-                'Passive Perception: Could not get Perception for Character ' +
-                  charToken.get('_id') +
-                  '.'
+                themeText('common.noPerception', { character: charToken.get('_id') })
               );
             if (!_.isNumber(alertness))
               throw new Error(
-                'Passive Perception: Could not get Alertness for Character ' +
-                  charToken.get('_id') +
-                  '.'
+                themeText('wodclassic.noAlertness', { character: charToken.get('_id') })
               );
 
             return this.rollWodcDice(perception + alertness);
@@ -296,7 +285,12 @@ export default function install({ on, ItsATrap, globalconfig }) {
             // Inform the GM about the Trap Spotter attempt.
             sendChat(
               'Trap theme: ' + this.name,
-              `/w gm ${character.get('name')} attempted to notice trap "${trap.get('name')}" with passive perception. Perception + Alertness ${total} vs ${effect.perception} successes.`
+              `/w gm ${themeText('wodclassic.passiveTried', {
+                name: character.get('name'),
+                trap: trap.get('name'),
+                total,
+                successes: effect.perception,
+              })}`
             );
 
             // Resolve whether the trap was spotted or not.
@@ -324,7 +318,8 @@ export default function install({ on, ItsATrap, globalconfig }) {
         if (dice && difficulty)
           return CharSheetUtils.rollAsync(`${dice}d10>${difficulty}`).then((roll) => {
             if (roll) return roll.total;
-            else throw new Error('Could not resolve roll expression: ' + rollExpr);
+            else
+              throw new Error(themeText('wodclassic.noRoll', { expr: `${dice}d10>${difficulty}` }));
           });
         else return Promise.resolve(undefined);
       }

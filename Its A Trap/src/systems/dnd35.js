@@ -4,11 +4,19 @@
 // chooses this theme (see registry.js), with its own `on` and API.
 
 import {
+  attackVsProperty,
+  customAttrsProperty,
   D20TrapTheme,
   htmlClassicD20Activation,
   reportD20,
   reportPlain,
+  saveOptions,
+  sheetOptions,
+  sheetValue,
+  themeLabel,
+  themeText,
   TrapTheme,
+  warnNoSheet,
 } from '../themes.js';
 import { TrapEffect } from '../trapEffect.js';
 
@@ -300,96 +308,44 @@ export default function install({ on, ItsATrap, globalconfig }) {
         let trapEffect = new TrapEffect(trapToken).json;
 
         // Prepend an option for specifying the character sheet.
+        const chosen = getState().sheet;
+        const detected = chosen ? undefined : this.getSheet();
+        if (!chosen && !detected) warnNoSheet(ItsATrap, 'D&D 3.5E');
         result.unshift({
           id: 'sheet',
-          name: 'Character Sheet',
-          desc: 'Specify the character sheet used in your game.',
-          value: (() => {
-            let sheet = getState().sheet;
-            if (sheet) return sheet;
-            else {
-              sheet = this.getSheet();
-              if (!sheet) {
-                setTimeout(() => {
-                  ItsATrap.Chat.whisperGM(
-                    'Could not auto-detect D&D 3.5E character sheet ' +
-                      'for your game. Please set it manually from the trap properties ' +
-                      'menu under Theme-Specific Properties.'
-                  );
-                }, 100);
-                return 'auto-detect';
-              }
-              return `${sheet}<br/>(auto-detected)`;
-            }
-          })(),
-          options: ['Auto-detect', 'DianaP', 'AdventurePack', 'BlackCompany', 'custom'],
+          name: themeText('props.sheet'),
+          desc: themeText('props.sheetDesc'),
+          value: sheetValue(chosen, detected),
+          options: sheetOptions(['DianaP', 'AdventurePack', 'BlackCompany']),
         });
 
         // If the user is using a custom sheet or just bare-bones attributes,
         // display another property to specify the attribute names.
         if (this.getSheet() === 'custom') {
-          result.splice(1, 0, {
-            id: 'customAttrs',
-            name: 'Custom Sheet Attrs',
-            desc: (() => {
-              let attrKeys = _.keys(SHEET_ATTRS.custom);
-              if (_.size(attrKeys) === 0) return 'Custom attributes not specified!';
-              else {
-                attrKeys.sort();
-                let result = '';
-                _.each(attrKeys, (key) => {
-                  let value = SHEET_ATTRS.custom[key];
-                  result += `${key}: ${value}<br/>`;
-                });
-                return result;
-              }
-            })(),
-            value: 'Mouse-over to view current settings.',
-            properties: [
-              {
-                id: 'ac',
-                name: 'Armor Class',
-                desc: 'Specify attribute name for Armor Class.',
-              },
-              {
-                id: 'touch',
-                name: 'Touch AC',
-                desc: 'Specify attribute name for Touch AC.',
-              },
-              {
-                id: 'fort',
-                name: 'Fortitude',
-                desc: 'Specify attribute name for Fortitude saving throw modifier.',
-              },
-              {
-                id: 'reflex',
-                name: 'Reflex',
-                desc: 'Specify attribute name for Reflex saving throw modifier.',
-              },
-              {
-                id: 'will',
-                name: 'Will',
-                desc: 'Specify attribute name for Will saving throw modifier.',
-              },
-              {
-                id: 'spot',
-                name: 'Spot',
-                desc: 'Specify attribute name for Spot skill modifier.',
-              },
-            ],
-          });
+          result.splice(
+            1,
+            0,
+            customAttrsProperty(SHEET_ATTRS.custom, [
+              ['ac', 'armorClass'],
+              ['touch', 'touchAc'],
+              ['fort', 'fortitude'],
+              ['reflex', 'reflex'],
+              ['will', 'will'],
+              ['spot', 'spot'],
+            ])
+          );
         }
 
         // Modify the saving throw types.
         const saveItem = result.find((item) => item.id === 'save');
         if (saveItem) {
-          saveItem.properties[0].options = ['none', 'fort', 'ref', 'will'];
+          saveItem.properties[0].options = saveOptions(['fort', 'ref', 'will']);
         }
 
         // Rename the default passive detection property to "Spot".
         _.find(result, (item) => {
           if (item.id === 'spotDC') {
-            item.name = 'Passive Spot DC';
+            item.name = themeText('props.passiveSpotDc');
             return true;
           } else return false;
         });
@@ -397,30 +353,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
         // Modify "attack" to include both the attack bonus and the attack VS.
         _.find(result, (item) => {
           if (item.id === 'attack') {
-            _.extend(item, {
-              name: 'Attack Roll',
-              value: (() => {
-                let atkBonus = trapEffect.attack;
-                let atkVs = trapEffect.attackVs;
-
-                if (atkBonus && atkVs) {
-                  return `+${atkBonus} vs ${atkVs}`;
-                } else return 'none';
-              })(),
-              properties: [
-                {
-                  id: 'bonus',
-                  name: 'Attack Bonus',
-                  desc: 'What is the trap attack bonus?',
-                },
-                {
-                  id: 'vs',
-                  name: 'AC type',
-                  desc: 'Which AC is the attack against?',
-                  options: ['AC', 'touch AC'],
-                },
-              ],
-            });
+            attackVsProperty(item, trapEffect, ['AC', 'touch AC']);
             return true;
           } else return false;
         });
@@ -446,8 +379,14 @@ export default function install({ on, ItsATrap, globalconfig }) {
        */
       static htmlTrapActivation(effectResults) {
         return htmlClassicD20Activation(effectResults, (r) => ({
-          label: 'Attack roll:',
-          text: r.attackVs === 'touch AC' ? ` vs Touch AC ${r.ac}` : ` vs AC ${r.ac}`,
+          label: themeText('common.attackRoll'),
+          text: ` ${themeText('common.vsDefense', {
+            defense:
+              r.attackVs === 'touch AC'
+                ? themeText('common.touchAc')
+                : themeLabel('defenses', 'AC'),
+            value: r.ac,
+          })}`,
         }));
       }
 

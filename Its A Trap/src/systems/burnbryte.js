@@ -3,7 +3,7 @@
 // The theme's own code is kept as it was; It's a Trap! runs it when the GM
 // chooses this theme (see registry.js), with its own `on` and API.
 
-import { reportPlain, TrapTheme } from '../themes.js';
+import { reportPlain, themeText, TrapTheme } from '../themes.js';
 import { TrapEffect } from '../trapEffect.js';
 
 /* global CharSheetUtils, HtmlBuilder */
@@ -144,20 +144,20 @@ export default function install({ on, ItsATrap, globalconfig }) {
         return [
           {
             id: 'complexity',
-            name: 'Attack Complexity',
-            desc: `The complexity for skill rolls to avoid the trap's attack.`,
+            name: themeText('burnbryte.complexity'),
+            desc: themeText('burnbryte.complexityDesc'),
             value: trapEffect.complexity,
           },
           {
             id: 'onHit',
-            name: 'On Hit',
-            desc: 'What happens to the target if they fail their skill roll?',
+            name: themeText('burnbryte.onHit'),
+            desc: themeText('burnbryte.onHitDesc'),
             value: trapEffect.onHit,
           },
           {
             id: 'perception',
-            name: 'Perception Complexity',
-            desc: 'Set to 2 or higher to enable passive perception.',
+            name: themeText('burnbryte.perception'),
+            desc: themeText('burnbryte.perceptionDesc'),
             value: trapEffect.perception,
           },
         ];
@@ -180,7 +180,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
 
           if (effectResults.character) {
             let row = content.append('.paddedRow');
-            row.append('span.bold', 'Target:', {
+            row.append('span.bold', themeText('common.target'), {
               style: {
                 'padding-right': '1em',
               },
@@ -190,7 +190,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
             // Add the complexity message.
             if (effectResults.complexity) {
               let row = content.append('.paddedRow');
-              row.append('span.bold', 'Complexity:', {
+              row.append('span.bold', themeText('burnbryte.complexityRow'), {
                 style: {
                   'padding-right': '1em',
                 },
@@ -204,7 +204,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
                 if (onHit.toLowerCase() === 'prompt') onHit = failPrompt;
 
                 let row = content.append('.paddedRow');
-                row.append('span.bold', 'Oh Hit:', {
+                row.append('span.bold', themeText('burnbryte.onHitRow'), {
                   style: {
                     'padding-right': '1em',
                   },
@@ -259,9 +259,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
             let perception = Number(value);
             if (!perception)
               throw new Error(
-                'Passive Perception: Could not get Perception for Character ' +
-                  charToken.get('_id') +
-                  '.'
+                themeText('common.noPerception', { character: charToken.get('_id') })
               );
 
             return TrapThemeBurnBryte.rollBurnBryteDice(perception, effect.perception);
@@ -270,7 +268,12 @@ export default function install({ on, ItsATrap, globalconfig }) {
             // Inform the GM about the Perception attempt.
             sendChat(
               'Trap theme: ' + this.name,
-              `/w gm ${character.get('name')} attempted to notice trap "${trap.get('name')}" with passive perception. Perception ${result.dice} vs complexity ${effect.perception}`
+              `/w gm ${themeText('burnbryte.passiveTried', {
+                name: character.get('name'),
+                trap: trap.get('name'),
+                dice: String(result.dice),
+                complexity: effect.perception,
+              })}`
             );
 
             // Resolve whether the trap was spotted or not.
@@ -301,7 +304,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
               });
               let pass = _.size(roll.rolls[0].mods.match.matches) === 0;
               return { dice, pass };
-            } else throw new Error('Could not resolve dice.');
+            } else throw new Error(themeText('burnbryte.noDice'));
           });
         } else return Promise.resolve(undefined);
       }
@@ -316,7 +319,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
           _type: 'rollabletable',
           name: 'Failure-Prompts',
         })[0];
-        if (!table) throw new Error(`Failure-Prompts table doesn't exist.`);
+        if (!table) throw new Error(themeText('burnbryte.noTable', { table: 'Failure-Prompts' }));
 
         return CharSheetUtils.rollAsync(`1t[Failure-Prompts]`).then((roll) => {
           return roll.rolls[0].results[0].tableItem.name;

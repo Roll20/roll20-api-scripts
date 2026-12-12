@@ -18,7 +18,17 @@
 // Sheets: the D&D 2014 sheet, the D&D 2024 sheet, the Community and Shaped
 // sheets, or attribute names of your own.
 
-import { D20TrapTheme, TrapTheme } from '../themes.js';
+import { t } from '../i18n.js';
+import { getLang } from '../state.js';
+import {
+  D20TrapTheme,
+  saveName,
+  themeLabel,
+  themeOptions,
+  themeText,
+  TrapTheme,
+  yesNoOptions,
+} from '../themes.js';
 import { TrapEffect } from '../trapEffect.js';
 
 /* global CharSheetUtils, HtmlBuilder */
@@ -91,16 +101,19 @@ function stepsOf(json) {
 function appendStepCheck(row, r) {
   if (r.step.check === 'attack') {
     const hit = r.outcome === 'hit';
-    row.append('span.bold', 'Attack roll:');
+    row.append('span.bold', themeText('common.attackRoll'));
     row.append('span', D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.step.bonus}`));
-    row.append('span', ` vs AC ${r.ac} `);
-    row.append(hit ? 'span.hit' : 'span.miss', hit ? 'HIT!' : 'MISS!');
+    row.append('span', ` ${themeText('common.vsAc', { ac: r.ac })} `);
+    row.append(hit ? 'span.hit' : 'span.miss', themeText(hit ? 'common.hit' : 'common.miss'));
   } else if (r.step.check === 'save') {
     const failed = r.outcome === 'saveFailed';
-    row.append('span.bold', `${String(r.step.ability).toUpperCase()} save:`);
+    row.append('span.bold', themeText('common.saveRoll', { save: saveName(r.step.ability) }));
     row.append('span', D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.bonus}`));
-    row.append('span', ` vs DC ${r.step.dc} `);
-    row.append(failed ? 'span.hit' : 'span.miss', failed ? 'FAILED!' : 'SAVED!');
+    row.append('span', ` ${themeText('common.vsDc', { dc: r.step.dc })} `);
+    row.append(
+      failed ? 'span.hit' : 'span.miss',
+      themeText(failed ? 'dnd5e.failed' : 'dnd5e.saved')
+    );
   }
 }
 
@@ -160,7 +173,8 @@ function stepsOutcome(done) {
  * @param {object} r Step result.
  */
 function appendStepDamage(row, r) {
-  const dmg = row.append('span', r.full ? ' Damage: ' : ' Half damage: ');
+  const label = themeText(r.full ? 'common.damage' : 'common.halfDamage');
+  const dmg = row.append('span', ` ${label} `);
   r.damage.forEach((d, i) => {
     if (i) {
       dmg.append('span', ', ');
@@ -245,13 +259,6 @@ export default function install({ on, ItsATrap, globalconfig }) {
   const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
   const CHECKS = ['attack', 'save', 'damage'];
   const WHEN = ['always', 'hit', 'miss', 'saveFailed', 'savePassed'];
-  const WHEN_LABELS = {
-    always: 'always',
-    hit: 'if the last step hit',
-    miss: 'if the last step missed',
-    saveFailed: 'if the last save failed',
-    savePassed: 'if the last save was made',
-  };
   // Words in dice expressions that are not damage types.
   const DICE_WORDS = new Set(['floor', 'ceil', 'round', 'abs']);
 
@@ -291,7 +298,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
         return {
           ok: false,
           parts: [],
-          error: `"${dice}" is not a dice expression Roll20 can roll.`,
+          error: t('problems.badDice', getLang(), { value: dice }),
         };
       }
       parts.push({ dice, type });
@@ -314,7 +321,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
         try {
           resolve(msgs[0].inlinerolls[0].results);
         } catch (err) {
-          reject(new Error(`Could not roll "${expr}".`));
+          reject(new Error(themeText('dnd5e.errors.roll', { expr })));
         }
       });
     });
@@ -328,17 +335,21 @@ export default function install({ on, ItsATrap, globalconfig }) {
    * @returns {string} Text.
    */
   function stepText(step, i) {
-    const when = step.when && step.when !== 'always' ? ` (${WHEN_LABELS[step.when]})` : '';
+    const when =
+      step.when && step.when !== 'always' ? ` (${themeLabel('dnd5e.whenText', step.when)})` : '';
     const dmg = step.damage ? `: ${step.damage}` : '';
     let other = '';
     if (step.otherwise === 'half') {
-      other = step.check === 'save' ? ', half on a save' : ', half on a miss';
+      other = `, ${themeText(step.check === 'save' ? 'dnd5e.halfOnSave' : 'dnd5e.halfOnMiss')}`;
     }
-    let what = 'Damage';
+    let what = themeText('dnd5e.stepDamage');
     if (step.check === 'attack') {
-      what = `Attack ${step.bonus >= 0 ? '+' : ''}${step.bonus}`;
+      what = themeText('dnd5e.stepAttack', {
+        bonus: `${step.bonus >= 0 ? '+' : ''}${step.bonus}`,
+      });
     } else if (step.check === 'save') {
-      what = `${String(step.ability).toUpperCase()} save DC ${step.dc}${step.hide ? ' (hidden)' : ''}`;
+      const hidden = step.hide ? ` ${themeText('dnd5e.hidden')}` : '';
+      what = `${themeText('common.saveDc', { save: saveName(step.ability), dc: step.dc })}${hidden}`;
     }
     return `${i + 1}. ${what}${dmg}${other}${when}`;
   }
@@ -386,7 +397,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
       getAC(character) {
         return this.readAttr(character, 'ac').then((ac) => {
           if (ac === null) {
-            throw new Error(`Could not read the AC of ${character.get('name')}.`);
+            throw new Error(themeText('dnd5e.errors.ac', { name: character.get('name') }));
           }
           return ac;
         });
@@ -400,7 +411,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
         }
         const mod = await this.readAttr(character, 'perceptionModifier');
         if (mod === null) {
-          throw new Error(`Could not read the passive Perception of ${character.get('name')}.`);
+          throw new Error(themeText('dnd5e.errors.passive', { name: character.get('name') }));
         }
         return mod + 10;
       }
@@ -410,7 +421,10 @@ export default function install({ on, ItsATrap, globalconfig }) {
         return this.readAttr(character, `${saveName}SaveModifier`).then((bonus) => {
           if (bonus === null) {
             throw new Error(
-              `Could not read the ${saveName} save of ${character.get('name')}. Check the sheet in the trap's theme settings.`
+              themeText('dnd5e.errors.save', {
+                save: themeLabel('saves', saveName),
+                name: character.get('name'),
+              })
             );
           }
           return bonus;
@@ -555,7 +569,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
         const hidden = [];
         content.append('.paddedRow trapMessage', json.message || '');
         const target = content.append('.paddedRow');
-        target.append('span.bold', 'Target:');
+        target.append('span.bold', themeText('common.target'));
         target.append('span', character.get('name'));
         for (const r of done) {
           if (r.skipped) {
@@ -628,95 +642,95 @@ export default function install({ on, ItsATrap, globalconfig }) {
           // Steps replace the single attack, save and damage.
           result = result.filter((p) => p.id === 'spotDC');
         }
+        const sheetLabel = (sheet) =>
+          sheet === 'custom' ? themeText('dnd5e.customSheet') : SHEET_LABELS[sheet] || sheet;
         result.unshift({
           id: 'sheet',
-          name: 'Character Sheet',
-          desc: 'The character sheet used in your game.',
+          name: themeText('props.sheet'),
+          desc: themeText('dnd5e.sheetDesc'),
           value: (() => {
             const chosen = getState().sheet;
             if (chosen) {
-              return SHEET_LABELS[chosen] || chosen;
+              return sheetLabel(chosen);
             }
             const sheet = this.getSheet();
-            return sheet ? `${SHEET_LABELS[sheet] || sheet}<br/>(auto-detected)` : 'not detected';
+            return sheet
+              ? `${sheetLabel(sheet)}<br/>${themeText('common.autoDetected')}`
+              : themeText('dnd5e.notDetected');
           })(),
-          options: SHEET_CHOICES,
+          options: SHEET_CHOICES.map((value) => {
+            if (value === 'Auto-detect') {
+              return { label: themeText('common.autoDetect'), value };
+            }
+            return value === 'custom' ? { label: themeText('common.custom'), value } : value;
+          }),
         });
         if (this.getSheet() === 'custom') {
           const keys = Object.keys(SHEET_ATTRS.custom).sort();
           result.splice(1, 0, {
             id: 'customAttrs',
-            name: 'Custom Sheet Attrs',
+            name: themeText('props.customAttrs'),
             desc: keys.length
               ? keys.map((k) => `${k}: ${SHEET_ATTRS.custom[k]}`).join('<br/>')
-              : 'Custom attributes not set.',
-            value: keys.length ? 'Mouse over to see them.' : 'not set',
-            properties: [
-              ['ac', 'Armor Class'],
-              ['strSaveModifier', 'Strength save'],
-              ['dexSaveModifier', 'Dexterity save'],
-              ['conSaveModifier', 'Constitution save'],
-              ['intSaveModifier', 'Intelligence save'],
-              ['wisSaveModifier', 'Wisdom save'],
-              ['chaSaveModifier', 'Charisma save'],
-              ['perceptionModifier', 'Perception'],
-              ['passivePerception', 'Passive Perception'],
-            ].map(([id, name]) => ({
-              id,
-              name,
-              desc: `Attribute name for ${name}.`,
-            })),
+              : themeText('dnd5e.customNotSet'),
+            value: keys.length ? themeText('dnd5e.customHover') : themeText('dnd5e.notSet'),
+            properties: Object.keys(OGL_ATTRS).map((id) => {
+              const name = themeText(`dnd5e.attrs.${id}`);
+              return { id, name, desc: themeText('dnd5e.attrDesc', { name }) };
+            }),
           });
         }
         result.push({
           id: 'addStep',
-          name: 'Add Step',
-          desc: 'Steps run in order. Each is an attack, a saving throw or plain damage, and can depend on the step before. Damage: dice and type, such as 2d6 acid + 1d6 necrotic.',
-          value: steps.length
-            ? steps.map(stepText).join('<br/>')
-            : 'No steps: uses the attack or save above.',
+          name: themeText('dnd5e.addStep'),
+          desc: themeText('dnd5e.addStepDesc'),
+          value: steps.length ? steps.map(stepText).join('<br/>') : themeText('dnd5e.noSteps'),
           properties: [
             {
               id: 'check',
-              name: 'Step',
-              desc: 'attack, save or damage',
-              options: CHECKS,
+              name: themeText('dnd5e.step'),
+              desc: themeText('dnd5e.stepDesc'),
+              options: themeOptions('dnd5e.checks', CHECKS),
             },
             {
               id: 'when',
-              name: 'Runs',
-              desc: 'after the step before',
-              options: WHEN,
+              name: themeText('dnd5e.runs'),
+              desc: themeText('dnd5e.runsDesc'),
+              options: themeOptions('dnd5e.when', WHEN),
             },
-            { id: 'number', name: 'Attack bonus or save DC', desc: '' },
+            { id: 'number', name: themeText('dnd5e.number'), desc: '' },
             {
               id: 'ability',
-              name: 'Save ability',
-              desc: 'for a save',
-              options: ABILITIES,
+              name: themeText('dnd5e.ability'),
+              desc: themeText('dnd5e.abilityDesc'),
+              options: themeOptions('saves', ABILITIES),
             },
-            { id: 'damage', name: 'Damage', desc: 'dice and type' },
+            {
+              id: 'damage',
+              name: themeText('props.damage'),
+              desc: themeText('dnd5e.damageDesc'),
+            },
             {
               id: 'otherwise',
-              name: 'On a miss or a save',
+              name: themeText('dnd5e.otherwise'),
               desc: '',
-              options: ['none', 'half'],
+              options: [...themeOptions('common', ['none']), ...themeOptions('dnd5e', ['half'])],
             },
             {
               id: 'hide',
-              name: 'Hide the save result',
-              desc: 'from players',
-              options: ['no', 'yes'],
+              name: themeText('dnd5e.hide'),
+              desc: themeText('dnd5e.hideDesc'),
+              options: yesNoOptions(['no', 'yes']),
             },
           ],
         });
         if (steps.length) {
           result.push({
             id: 'removeStep',
-            name: 'Remove Step',
-            desc: 'Removes a step by its number.',
-            value: `${steps.length} step(s)`,
-            properties: [{ id: 'n', name: 'Step number', desc: '' }],
+            name: themeText('dnd5e.removeStep'),
+            desc: themeText('dnd5e.removeStepDesc'),
+            value: themeText('dnd5e.stepCount', { n: steps.length }),
+            properties: [{ id: 'n', name: themeText('dnd5e.stepNumber'), desc: '' }],
           });
         }
         return result;
@@ -763,7 +777,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
         if (prop === 'removeStep') {
           const n = Number.parseInt(params[0], 10);
           if (!(n >= 1 && n <= steps.length)) {
-            throw new Error(`There is no step ${params[0]}.`);
+            throw new Error(themeText('dnd5e.errors.noStep', { n: params[0] }));
           }
           steps.splice(n - 1, 1);
         } else {
@@ -789,13 +803,13 @@ export default function install({ on, ItsATrap, globalconfig }) {
           String(p ?? '').trim()
         );
         if (!CHECKS.includes(check)) {
-          throw new Error(`"${check}" is not a step: use attack, save or damage.`);
+          throw new Error(themeText('dnd5e.errors.notStep', { value: check }));
         }
         if (!WHEN.includes(when)) {
-          throw new Error(`"${when}" is not a choice.`);
+          throw new Error(themeText('dnd5e.errors.notChoice', { value: when }));
         }
         if (index === 0 && when !== 'always') {
-          throw new Error('The first step has no step before it, so it must run always.');
+          throw new Error(themeText('dnd5e.errors.firstAlways'));
         }
         const parsed = parseDamage(damage);
         if (!parsed.ok) {
@@ -810,22 +824,22 @@ export default function install({ on, ItsATrap, globalconfig }) {
         if (check === 'attack') {
           const bonus = Number.parseInt(number, 10);
           if (!Number.isFinite(bonus)) {
-            throw new TypeError(`"${number}" is not an attack bonus.`);
+            throw new TypeError(themeText('dnd5e.errors.notBonus', { value: number }));
           }
           step.bonus = bonus;
         } else if (check === 'save') {
           const dc = Number.parseInt(number, 10);
           if (!Number.isFinite(dc) || dc <= 0) {
-            throw new Error(`"${number}" is not a save DC.`);
+            throw new Error(themeText('dnd5e.errors.notDc', { value: number }));
           }
           if (!ABILITIES.includes(ability)) {
-            throw new Error(`"${ability}" is not an ability.`);
+            throw new Error(themeText('dnd5e.errors.notAbility', { value: ability }));
           }
           step.dc = dc;
           step.ability = ability;
           step.hide = hide === 'yes';
         } else if (!parsed.parts.length) {
-          throw new Error('A damage step needs damage.');
+          throw new Error(themeText('dnd5e.errors.needsDamage'));
         }
         return step;
       }

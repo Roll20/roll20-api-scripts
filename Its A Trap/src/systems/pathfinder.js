@@ -4,19 +4,26 @@
 // chooses this theme (see registry.js), with its own `on` and API.
 
 import {
+  attackVsProperty,
+  customAttrsProperty,
   D20TrapTheme,
   htmlClassicD20Activation,
+  passivePerceptionProperty,
   reportD20,
   reportPlain,
+  saveOptions,
+  sheetOptions,
+  sheetValue,
+  themeLabel,
+  themeText,
   TrapTheme,
+  warnNoSheet,
 } from '../themes.js';
 import { TrapEffect } from '../trapEffect.js';
 
 /* global CharSheetUtils, HtmlBuilder */
 
-const NO_SHEET =
-  'Could not auto-detect Pathfinder character sheet for your game. Please set it manually ' +
-  'from the trap properties menu under Theme-Specific Properties.';
+const SYSTEM = 'Pathfinder';
 
 /**
  * Get the state for this script, creating it for the first time if
@@ -239,7 +246,8 @@ export default function install({ on, ItsATrap, globalconfig }) {
       getPerceptionModifier(character) {
         let sheet = this.getSheet();
         sheet = SHEET_ATTRS[sheet];
-        if (!sheet) return Promise.reject(new Error(NO_SHEET));
+        if (!sheet)
+          return Promise.reject(new Error(themeText('common.noSheet', { system: SYSTEM })));
 
         let attrName = sheet.perceptionModifier;
         return CharSheetUtils.getSheetAttr(character, attrName);
@@ -331,104 +339,44 @@ export default function install({ on, ItsATrap, globalconfig }) {
         let trapEffect = new TrapEffect(trapToken).json;
 
         // Prepend an option for specifying the character sheet.
+        const chosen = getState().sheet;
+        const detected = chosen ? undefined : this.getSheet();
+        if (!chosen && !detected) warnNoSheet(ItsATrap, SYSTEM);
         result.unshift({
           id: 'sheet',
-          name: 'Character Sheet',
-          desc: 'Specify the character sheet used in your game.',
-          value: (() => {
-            let sheet = getState().sheet;
-            if (sheet) return sheet;
-            else {
-              sheet = this.getSheet();
-              if (!sheet) {
-                setTimeout(() => {
-                  ItsATrap.Chat.whisperGM(NO_SHEET);
-                }, 100);
-                return 'auto-detect';
-              }
-              return `${sheet}<br/>(auto-detected)`;
-            }
-          })(),
-          options: ['Auto-detect', 'Roll20', 'Community', 'Simple', 'custom'],
+          name: themeText('props.sheet'),
+          desc: themeText('props.sheetDesc'),
+          value: sheetValue(chosen, detected),
+          options: sheetOptions(['Roll20', 'Community', 'Simple']),
         });
 
         // If the user is using a custom sheet or just bare-bones attributes,
         // display another property to specify the attribute names.
         if (this.getSheet() === 'custom') {
-          result.splice(1, 0, {
-            id: 'customAttrs',
-            name: 'Custom Sheet Attrs',
-            desc: (() => {
-              let attrKeys = _.keys(SHEET_ATTRS.custom);
-              if (_.size(attrKeys) === 0) return 'Custom attributes not specified!';
-              else {
-                attrKeys.sort();
-                let result = '';
-                _.each(attrKeys, (key) => {
-                  let value = SHEET_ATTRS.custom[key];
-                  result += `${key}: ${value}<br/>`;
-                });
-                return result;
-              }
-            })(),
-            value: 'Mouse-over to view current settings.',
-            properties: [
-              {
-                id: 'ac',
-                name: 'Armor Class',
-                desc: 'Specify attribute name for Armor Class.',
-              },
-              {
-                id: 'touch',
-                name: 'Touch AC',
-                desc: 'Specify attribute name for Touch AC.',
-              },
-              {
-                id: 'fortSaveModifier',
-                name: 'Fortitude',
-                desc: 'Specify attribute name for Fortitude saving throw modifier.',
-              },
-              {
-                id: 'refSaveModifier',
-                name: 'Reflex',
-                desc: 'Specify attribute name for Reflex saving throw modifier.',
-              },
-              {
-                id: 'willSaveModifier',
-                name: 'Will',
-                desc: 'Specify attribute name for Will saving throw modifier.',
-              },
-              {
-                id: 'cmd',
-                name: 'Will',
-                desc: 'Specify attribute name for CMD.',
-              },
-              {
-                id: 'perceptionModifier',
-                name: 'Spot',
-                desc: 'Specify attribute name for Perception skill modifier.',
-              },
-            ],
-          });
+          // 3.x named the CMD row "Will" and the Perception row "Spot".
+          result.splice(
+            1,
+            0,
+            customAttrsProperty(SHEET_ATTRS.custom, [
+              ['ac', 'armorClass'],
+              ['touch', 'touchAc'],
+              ['fortSaveModifier', 'fortitude'],
+              ['refSaveModifier', 'reflex'],
+              ['willSaveModifier', 'will'],
+              ['cmd', 'cmd'],
+              ['perceptionModifier', 'perception'],
+            ])
+          );
         }
 
         // Insert a global property for enabling passive perception for
         // Pathfinder (by default Pathfinder doesn't have passive perception).
-        result.splice(1, 0, {
-          id: 'enablePassivePerception',
-          name: 'Enable Passive Perception?',
-          desc: 'Specify whether to globally enable passive perception for your Pathfinder game.',
-          value: (() => {
-            if (getState().enablePassivePerception) return 'yes';
-            else return 'no';
-          })(),
-          options: ['yes', 'no'],
-        });
+        result.splice(1, 0, passivePerceptionProperty(getState().enablePassivePerception, SYSTEM));
 
         // Modify the saving throw types.
         _.find(result, (item) => {
           if (item.id === 'save') {
-            item.properties[0].options = ['none', 'fort', 'ref', 'will'];
+            item.properties[0].options = saveOptions(['fort', 'ref', 'will']);
             return true;
           } else return false;
         });
@@ -436,30 +384,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
         // Modify "attack" to include both the attack bonus and the attack VS.
         _.find(result, (item) => {
           if (item.id === 'attack') {
-            _.extend(item, {
-              name: 'Attack Roll',
-              value: (() => {
-                let atkBonus = trapEffect.attack;
-                let atkVs = trapEffect.attackVs;
-
-                if (atkBonus && atkVs) {
-                  return `+${atkBonus} vs ${atkVs}`;
-                } else return 'none';
-              })(),
-              properties: [
-                {
-                  id: 'bonus',
-                  name: 'Attack Bonus',
-                  desc: 'What is the trap attack bonus?',
-                },
-                {
-                  id: 'vs',
-                  name: 'AC type',
-                  desc: 'Which AC is the attack against?',
-                  options: ['AC', 'CMD', 'touch AC'],
-                },
-              ],
-            });
+            attackVsProperty(item, trapEffect, ['AC', 'CMD', 'touch AC']);
             return true;
           } else return false;
         });
@@ -486,10 +411,17 @@ export default function install({ on, ItsATrap, globalconfig }) {
       static htmlTrapActivation(effectResults) {
         return htmlClassicD20Activation(effectResults, (r) => {
           if (r.attackVs === 'CMD') {
-            return { label: 'Maneuver roll:', text: ` vs CMD ${r.cmd}` };
+            return {
+              label: themeText('common.maneuverRoll'),
+              text: ` ${themeText('common.vsDefense', { defense: themeLabel('defenses', 'CMD'), value: r.cmd })}`,
+            };
           }
-          const against = r.attackVs === 'touch AC' ? 'Touch AC' : 'AC';
-          return { label: 'Attack roll:', text: ` vs ${against} ${r.ac}` };
+          const against =
+            r.attackVs === 'touch AC' ? themeText('common.touchAc') : themeLabel('defenses', 'AC');
+          return {
+            label: themeText('common.attackRoll'),
+            text: ` ${themeText('common.vsDefense', { defense: against, value: r.ac })}`,
+          };
         });
       }
 
@@ -596,9 +528,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
                       return CharSheetUtils.rollAsync(`1d20 + ${perception}`);
                     else
                       throw new Error(
-                        'Trap Spotter: Could not get Perception value for Character ' +
-                          character.get('name') +
-                          '.'
+                        themeText('pathfinder.spotterFailed', { name: character.get('name') })
                       );
                   })
                   .then((searchResult) => {
@@ -608,7 +538,12 @@ export default function install({ on, ItsATrap, globalconfig }) {
                     // Inform the GM about the Trap Spotter attempt.
                     sendChat(
                       'Trap theme: ' + this.name,
-                      `/w gm ${character.get('name')} attempted to notice trap "${trap.get('name')}" with Trap Spotter ability. Perception ${total} vs DC ${effect.spotDC}`
+                      `/w gm ${themeText('pathfinder.spotterTried', {
+                        name: character.get('name'),
+                        trap: trap.get('name'),
+                        total,
+                        dc: effect.spotDC,
+                      })}`
                     );
 
                     // Resolve whether the trap was spotted or not.

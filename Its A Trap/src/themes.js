@@ -10,10 +10,246 @@ import { reportError, whisperGM } from './announce.js';
 import { rollExpression } from './dice.js';
 import { noticeTrap } from './detection.js';
 import { OUTCOMES } from './constants.js';
+import { t, tRaw } from './i18n.js';
 import { registerTheme } from './registry.js';
+import { getLang } from './state.js';
 import { TrapEffect } from './trapEffect.js';
 
 /* global HtmlBuilder, CharSheetUtils */
+
+/**
+ * Returns a theme text in the language in use, read when it is shown so a
+ * change of language takes effect at once.
+ *
+ * @param {string} key Key under "themes." in the locales.
+ * @param {object} [vars] Placeholder values.
+ * @returns {string} Text.
+ */
+export function themeText(key, vars) {
+  return t(`themes.${key}`, getLang(), vars);
+}
+
+/**
+ * Returns the label for a value a theme saves in English ("touch AC",
+ * "yes", "str"), or the value itself when the locales have no label for it,
+ * such as a value typed by the GM.
+ *
+ * @param {string} group Key group under "themes." (e.g. "saves").
+ * @param {*} value Saved value.
+ * @returns {string} Label.
+ */
+export function themeLabel(group, value) {
+  const text = String(value ?? '');
+  // "touch AC" → "touchAC": keys are single words.
+  const id = text.replaceAll(/ (\w)/g, (_, c) => c.toUpperCase());
+  const label = /^\w+$/.test(id) ? tRaw(`themes.${group}.${id}`, getLang()) : undefined;
+  return typeof label === 'string' ? label : text;
+}
+
+/**
+ * Builds query options that show a translated label and send the English
+ * value the theme saves and compares.
+ *
+ * @param {string} group Key group under "themes.".
+ * @param {string[]} values Saved values.
+ * @returns {{label: string, value: string}[]} Options.
+ */
+export function themeOptions(group, values) {
+  return values.map((value) => ({ label: themeLabel(group, value), value }));
+}
+
+/**
+ * The "yes" and "no" options, saving the English words.
+ *
+ * @param {string[]} [order] Values in the order offered.
+ * @returns {{label: string, value: string}[]} Options.
+ */
+export function yesNoOptions(order = ['yes', 'no']) {
+  return themeOptions('common', order);
+}
+
+/**
+ * Shows a yes/no setting in the language in use.
+ *
+ * @param {*} on Setting.
+ * @returns {string} "yes" or "no", translated.
+ */
+export function yesNo(on) {
+  return themeText(on ? 'common.yes' : 'common.no');
+}
+
+/**
+ * Shows a saving throw or ability ("dex") in capitals for a chat card.
+ *
+ * @param {string} save Saved value.
+ * @returns {string} Label.
+ */
+export function saveName(save) {
+  return themeLabel('saves', save).toUpperCase();
+}
+
+/**
+ * The saving throw options, after "none".
+ *
+ * @param {string[]} saves Saved values.
+ * @returns {{label: string, value: string}[]} Options.
+ */
+export function saveOptions(saves) {
+  return [...themeOptions('common', ['none']), ...themeOptions('saves', saves)];
+}
+
+/**
+ * The common Damage property.
+ *
+ * @param {*} value Shown value.
+ * @returns {object} Theme property.
+ */
+export function damageProperty(value) {
+  return {
+    id: 'damage',
+    name: themeText('props.damage'),
+    desc: themeText('props.damageDesc'),
+    value,
+  };
+}
+
+/**
+ * The common "Miss - Half Damage" property.
+ *
+ * @param {object} e Trap settings.
+ * @returns {object} Theme property.
+ */
+export function missHalfProperty(e) {
+  return {
+    id: 'missHalf',
+    name: themeText('props.missHalf'),
+    desc: themeText('props.missHalfDesc'),
+    value: yesNo(e.missHalf),
+    options: yesNoOptions(),
+  };
+}
+
+/**
+ * The Character Sheet value of the 3.x d20 themes: the sheet chosen, the
+ * one detected, or "auto-detect" when none is found.
+ *
+ * @param {string|undefined} chosen Sheet chosen in TrapMaker.
+ * @param {string|undefined} detected Sheet detected.
+ * @returns {string} Value HTML.
+ */
+export function sheetValue(chosen, detected) {
+  if (chosen) {
+    return chosen === 'custom' ? themeText('common.custom') : chosen;
+  }
+  if (!detected) {
+    return themeText('common.autoDetectValue');
+  }
+  return `${detected}<br/>${themeText('common.autoDetected')}`;
+}
+
+/**
+ * The Character Sheet options of the 3.x d20 themes: Auto-detect, the
+ * sheets by name, and custom.
+ *
+ * @param {string[]} sheets Sheet names.
+ * @returns {(string|{label: string, value: string})[]} Options.
+ */
+export function sheetOptions(sheets) {
+  return [
+    { label: themeText('common.autoDetect'), value: 'Auto-detect' },
+    ...sheets,
+    { label: themeText('common.custom'), value: 'custom' },
+  ];
+}
+
+/**
+ * The Custom Sheet Attrs property of the 3.x d20 themes.
+ *
+ * @param {object} attrs Attribute names chosen, by key.
+ * @param {string[][]} fields [id, key in themes.attrs] for each attribute.
+ * @returns {object} Theme property.
+ */
+export function customAttrsProperty(attrs, fields) {
+  const keys = Object.keys(attrs).sort((a, b) => a.localeCompare(b));
+  return {
+    id: 'customAttrs',
+    name: themeText('props.customAttrs'),
+    desc: keys.length
+      ? keys.map((key) => `${key}: ${attrs[key]}<br/>`).join('')
+      : themeText('common.customAttrsMissing'),
+    value: themeText('common.customAttrsHover'),
+    properties: fields.map(([id, key]) => ({
+      id,
+      name: themeText(`attrs.names.${key}`),
+      desc: themeText(`attrs.specify.${key}`),
+    })),
+  };
+}
+
+/**
+ * The "Enable Passive Perception?" property of the Pathfinder and
+ * Starfinder themes.
+ *
+ * @param {boolean} on Whether it is on.
+ * @param {string} system Game system name.
+ * @returns {object} Theme property.
+ */
+export function passivePerceptionProperty(on, system) {
+  return {
+    id: 'enablePassivePerception',
+    name: themeText('props.passivePerception'),
+    desc: themeText('props.passivePerceptionDesc', { system }),
+    value: yesNo(on),
+    options: yesNoOptions(),
+  };
+}
+
+/**
+ * The attack property of the 3.x d20 themes that choose the AC attacked.
+ *
+ * @param {object} item The d20 attack property, changed in place.
+ * @param {object} e Trap settings.
+ * @param {string[]} defenses AC types offered.
+ * @returns {void}
+ */
+export function attackVsProperty(item, e, defenses) {
+  Object.assign(item, {
+    name: themeText('props.attackRoll'),
+    value:
+      e.attack && e.attackVs
+        ? themeText('common.attackVs', {
+            bonus: e.attack,
+            defense: themeLabel('defenses', e.attackVs),
+          })
+        : themeText('common.none'),
+    properties: [
+      {
+        id: 'bonus',
+        name: themeText('props.attackBonus'),
+        desc: themeText('props.trapAttackBonusDesc'),
+      },
+      {
+        id: 'vs',
+        name: themeText('props.acType'),
+        desc: themeText('props.acTypeDesc'),
+        options: themeOptions('defenses', defenses),
+      },
+    ],
+  });
+}
+
+/**
+ * Whispers the GM that a 3.x d20 theme found no sheet it knows.
+ *
+ * @param {object} ItsATrap It's a Trap!'s API.
+ * @param {string} system Game system name.
+ * @returns {void}
+ */
+export function warnNoSheet(ItsATrap, system) {
+  setTimeout(() => {
+    ItsATrap.Chat.whisperGM(themeText('common.noSheet', { system }));
+  }, 100);
+}
 
 /**
  * Rolls with CharSheetUtils when it is installed (themes expect its result
@@ -108,7 +344,10 @@ export class TrapTheme {
     const effect = new TrapEffect(trap, character);
     content.append(
       '.paddedRow trapMessage',
-      `${character.get('name')} notices a ${effect.type || 'trap'}:`
+      themeText('common.notices', {
+        name: character.get('name'),
+        type: effect.type || themeText('common.trap'),
+      })
     );
     content.append('.paddedRow', effect.detectMessage || trap.get('name'));
     return TrapTheme.htmlTable(content, '#000', effect);
@@ -123,13 +362,13 @@ export class TrapTheme {
    * @returns {object} HtmlBuilder table.
    */
   static htmlTable(content, borderColor, effect) {
-    const type = effect?.type || 'trap';
+    const type = effect?.type || themeText('common.trap');
     const table = new HtmlBuilder('table.trapTable', '', {
       style: { 'border-color': borderColor },
     });
     table
       .append('thead.trapTableHead', '', { style: { 'background-color': borderColor } })
-      .append('th', `IT'S A ${type.toUpperCase()}!!!`);
+      .append('th', themeText('common.heading', { type: type.toUpperCase() }));
     table
       .append('tbody')
       .append('tr')
@@ -208,8 +447,46 @@ export function reportD20(effect, r) {
  */
 function appendTargetRow(content, r) {
   const row = content.append('.paddedRow');
-  row.append('span.bold', 'Target:');
+  row.append('span.bold', themeText('common.target'));
   row.append('span', r.character.get('name'));
+}
+
+/**
+ * The text a trap shows when it hits and deals no damage.
+ *
+ * @param {object} r Effect results.
+ * @returns {string} Text.
+ */
+function fallsPreyText(r) {
+  return themeText('common.fallsPrey', { type: r.type || themeText('common.trap') });
+}
+
+/**
+ * The row a trap shows when the sheet gave no AC.
+ *
+ * @param {object} content HtmlBuilder.
+ * @param {object} r Effect results.
+ */
+function appendAcUnknown(content, r) {
+  content.append('.paddedRow', themeText('common.acUnknown'));
+  if (r.damage) {
+    content.append('.paddedRow', `${themeText('common.damage')} [[${r.damage}]]`);
+  }
+}
+
+/**
+ * Builds a save row: "DEX save: 12 vs DC 15".
+ *
+ * @param {object} r Effect results.
+ * @param {object} rollResult Roll HtmlBuilder.
+ * @returns {object} HtmlBuilder row.
+ */
+function htmlSaveRow(r, rollResult) {
+  const saveMsg = new HtmlBuilder(r.hideSave ? '.paddedRow gmRow' : '.paddedRow');
+  saveMsg.append('span.bold', themeText('common.saveRoll', { save: saveName(r.save) }));
+  saveMsg.append('span', rollResult);
+  saveMsg.append('span', ` ${themeText('common.vsDc', { dc: r.saveDC })}`);
+  return saveMsg;
 }
 
 /**
@@ -236,10 +513,7 @@ function appendClassicAttackRow(content, r, versus) {
  */
 function appendClassicSaveRow(content, r) {
   const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.saveBonus}`);
-  const saveMsg = new HtmlBuilder(r.hideSave ? '.paddedRow gmRow' : '.paddedRow');
-  saveMsg.append('span.bold', `${r.save.toUpperCase()} save:`);
-  saveMsg.append('span', rollResult);
-  saveMsg.append('span', ` vs DC ${r.saveDC}`);
+  const saveMsg = htmlSaveRow(r, rollResult);
   if (r.hideSave) {
     sendChat('Admiral Ackbar', `/w gm ${saveMsg.toString(TrapTheme.css)}`);
   } else {
@@ -255,26 +529,20 @@ function appendClassicSaveRow(content, r) {
  */
 function appendClassicOutcomeRow(content, r) {
   if (r.trapHit === 'AC unknown') {
-    content.append(
-      '.paddedRow',
-      'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.'
-    );
-    if (r.damage) {
-      content.append('.paddedRow', `Damage: [[${r.damage}]]`);
-    }
+    appendAcUnknown(content, r);
   } else if (r.trapHit) {
     const row = content.append('.paddedRow');
-    row.append('span.hit', 'HIT! ');
+    row.append('span.hit', `${themeText('common.hit')} `);
     if (r.damage) {
-      row.append('span', `Damage: [[${r.damage}]]`);
+      row.append('span', `${themeText('common.damage')} [[${r.damage}]]`);
     } else {
-      row.append('span', `You fall prey to the ${r.type || 'trap'}'s effects!`);
+      row.append('span', fallsPreyText(r));
     }
   } else {
     const row = content.append('.paddedRow');
-    row.append('span.miss', 'MISS! ');
+    row.append('span.miss', `${themeText('common.miss')} `);
     if (r.damage && r.missHalf) {
-      row.append('span', `Half damage: [[floor((${r.damage})/2)]].`);
+      row.append('span', `${themeText('common.halfDamage')} [[floor((${r.damage})/2)]].`);
     }
   }
 }
@@ -328,13 +596,10 @@ function d20DamageHtml(r, half) {
  */
 function appendD20SaveRow(content, r) {
   if (!r.saveDC) {
-    throw new Error("You forgot to set the trap's save DC!");
+    throw new Error(themeText('common.noSaveDc'));
   }
   const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.saveBonus}`);
-  const saveMsg = new HtmlBuilder(r.hideSave ? '.paddedRow gmRow' : '.paddedRow');
-  saveMsg.append('span.bold', `${r.save.toUpperCase()} save:`);
-  saveMsg.append('span', rollResult);
-  saveMsg.append('span', ` vs DC ${r.saveDC}`);
+  const saveMsg = htmlSaveRow(r, rollResult);
   if (r.hideSave) {
     whisperGM(saveMsg.toString(TrapTheme.css));
   } else {
@@ -352,17 +617,19 @@ function appendD20SaveRow(content, r) {
 function appendD20HitOrMiss(content, r, fallsPrey) {
   if (r.trapHit) {
     const hit = content.append('.paddedRow');
-    hit.append('span.hit', 'HIT! ');
+    hit.append('span.hit', `${themeText('common.hit')} `);
     if (r.damage) {
-      hit.append('span', 'Damage: ').append('span', d20DamageHtml(r, false));
+      hit.append('span', `${themeText('common.damage')} `).append('span', d20DamageHtml(r, false));
     } else {
       hit.append('span', fallsPrey);
     }
   } else {
     const miss = content.append('.paddedRow');
-    miss.append('span.miss', 'MISS! ');
+    miss.append('span.miss', `${themeText('common.miss')} `);
     if (r.damage && r.missHalf) {
-      miss.append('span', 'Half damage: ').append('span', d20DamageHtml(r, true));
+      miss
+        .append('span', `${themeText('common.halfDamage')} `)
+        .append('span', d20DamageHtml(r, true));
     }
   }
 }
@@ -375,16 +642,10 @@ function appendD20HitOrMiss(content, r, fallsPrey) {
  */
 function appendD20Outcome(content, r) {
   if (r.trapHit !== 'AC unknown') {
-    appendD20HitOrMiss(content, r, `You fall prey to the ${r.type || 'trap'}'s effects!`);
+    appendD20HitOrMiss(content, r, fallsPreyText(r));
     return;
   }
-  content.append(
-    '.paddedRow',
-    'AC could not be determined with the current version of your character sheet. For the time being, please resolve the attack against AC manually.'
-  );
-  if (r.damage) {
-    content.append('.paddedRow', `Damage: [[${r.damage}]]`);
-  }
+  appendAcUnknown(content, r);
 }
 
 /**
@@ -489,52 +750,43 @@ export class D20TrapTheme extends TrapTheme {
   /** @inheritdoc */
   getThemeProperties(trapToken) {
     const e = new TrapEffect(trapToken).json;
-    const hiddenNote = e.hideSave ? ' (hide results)' : '';
+    const hiddenNote = e.hideSave ? ` ${themeText('common.hideResults')}` : '';
     return [
       {
         id: 'attack',
-        name: 'Attack Bonus',
-        desc: "The trap's attack roll bonus vs AC.",
+        name: themeText('props.attackBonus'),
+        desc: themeText('props.attackBonusDesc'),
         value: e.attack || '-',
       },
-      {
-        id: 'damage',
-        name: 'Damage',
-        desc: "The dice roll expression for the trap's damage.",
-        value: e.damage || '-',
-      },
-      {
-        id: 'missHalf',
-        name: 'Miss - Half Damage',
-        desc: 'Does the trap deal half damage on a miss?',
-        value: e.missHalf ? 'yes' : 'no',
-        options: ['yes', 'no'],
-      },
+      damageProperty(e.damage || '-'),
+      missHalfProperty(e),
       {
         id: 'save',
-        name: 'Saving Throw',
-        desc: "The trap's saving throw.",
-        value: e.save ? `${e.save} save DC ${e.saveDC}${hiddenNote}` : 'none',
+        name: themeText('props.save'),
+        desc: themeText('props.saveDesc'),
+        value: e.save
+          ? `${themeText('common.saveDc', { save: themeLabel('saves', e.save), dc: e.saveDC })}${hiddenNote}`
+          : themeText('common.none'),
         properties: [
           {
             id: 'save',
-            name: 'Saving Throw',
-            desc: 'Which saving throw does the trap use?',
-            options: ['none', 'str', 'dex', 'con', 'int', 'wis', 'cha'],
+            name: themeText('props.save'),
+            desc: themeText('props.saveWhich'),
+            options: saveOptions(['str', 'dex', 'con', 'int', 'wis', 'cha']),
           },
-          { id: 'dc', name: 'Save DC', desc: 'What is the DC for the saving throw?' },
+          { id: 'dc', name: themeText('props.saveDc'), desc: themeText('props.saveDcDesc') },
           {
             id: 'hideSave',
-            name: 'Hide Save Result',
-            desc: 'Show the Saving Throw result only to the GM?',
-            options: ['no', 'yes'],
+            name: themeText('props.hideSave'),
+            desc: themeText('props.hideSaveDesc'),
+            options: yesNoOptions(['no', 'yes']),
           },
         ],
       },
       {
         id: 'spotDC',
-        name: 'Passive Perception DC',
-        desc: 'The passive skill check DC to detect the trap.',
+        name: themeText('props.spotDc'),
+        desc: themeText('props.spotDcDesc'),
         value: e.spotDC || '-',
       },
     ];
@@ -574,9 +826,9 @@ export class D20TrapTheme extends TrapTheme {
         const rollResult = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.attack}`);
         content
           .append('.paddedRow')
-          .append('span.bold', 'Attack roll:')
+          .append('span.bold', themeText('common.attackRoll'))
           .append('span', rollResult)
-          .append('span', ` vs AC ${r.ac}`);
+          .append('span', ` ${themeText('common.vsAc', { ac: r.ac })}`);
       }
       if (r.save) {
         appendD20SaveRow(content, r);
@@ -677,36 +929,34 @@ export class D20TrapTheme4E extends D20TrapTheme {
     return [
       {
         id: 'attack',
-        name: 'Attack Roll',
-        desc: "The trap's attack roll bonus vs AC.",
-        value: e.defense ? `+${e.attack} vs ${e.defense}` : 'none',
+        name: themeText('props.attackRoll'),
+        desc: themeText('props.attackBonusDesc'),
+        value: e.defense
+          ? themeText('common.attackVs', {
+              bonus: e.attack,
+              defense: themeLabel('defenses4e', e.defense),
+            })
+          : themeText('common.none'),
         properties: [
-          { id: 'bonus', name: 'Attack Bonus', desc: 'What is the attack roll modifier?' },
+          {
+            id: 'bonus',
+            name: themeText('props.attackBonus'),
+            desc: themeText('props.attackModifierDesc'),
+          },
           {
             id: 'vs',
-            name: 'Defense',
-            desc: 'What defense does the attack target?',
-            options: ['ac', 'fort', 'ref', 'will'],
+            name: themeText('props.defense'),
+            desc: themeText('props.defenseDesc'),
+            options: themeOptions('defenses4e', ['ac', 'fort', 'ref', 'will']),
           },
         ],
       },
-      {
-        id: 'damage',
-        name: 'Damage',
-        desc: "The dice roll expression for the trap's damage.",
-        value: e.damage,
-      },
-      {
-        id: 'missHalf',
-        name: 'Miss - Half Damage',
-        desc: 'Does the trap deal half damage on a miss?',
-        value: e.missHalf ? 'yes' : 'no',
-        options: ['yes', 'no'],
-      },
+      damageProperty(e.damage),
+      missHalfProperty(e),
       {
         id: 'spotDC',
-        name: 'Perception DC',
-        desc: 'The skill check DC to spot the trap.',
+        name: themeText('props.perceptionDc'),
+        desc: themeText('props.perceptionDcDesc'),
         value: e.spotDC,
       },
     ];
@@ -725,15 +975,19 @@ export class D20TrapTheme4E extends D20TrapTheme {
       if (typeof r.attack === 'number' && r.roll) {
         const rollHtml = D20TrapTheme.htmlRollResult(r.roll, `1d20 + ${r.attack}`);
         const row = content.append('.paddedRow');
-        row.append('span.bold', 'Attack roll: ');
-        row.append('span', `${rollHtml} vs ${r.defense} ${r.defenseValue}`);
+        row.append('span.bold', `${themeText('common.attackRoll')} `);
+        const versus = themeText('common.vsDefense', {
+          defense: themeLabel('defenses4e', r.defense),
+          value: r.defenseValue,
+        });
+        row.append('span', `${rollHtml} ${versus}`);
       }
       // A trap that made no attack neither hit nor missed.
       if (r.trapHit !== undefined) {
         appendD20HitOrMiss(
           content,
           r,
-          `${r.character.get('name')} falls prey to the trap's effects!`
+          themeText('common.namedFallsPrey', { name: r.character.get('name') })
         );
       }
     }
@@ -780,7 +1034,7 @@ export class DefaultTheme {
     const content = new HtmlBuilder('div');
     const row = content.append('.paddedRow');
     if (effect.victim) {
-      row.append('span.bold', 'Target:');
+      row.append('span.bold', themeText('common.target'));
       row.append('span', effect.victim.get('name'));
     }
     content.append('.paddedRow', effect.message);

@@ -20,6 +20,8 @@ import {
   runCommands,
   runTokenMod,
 } from './effects.js';
+import { t } from './i18n.js';
+import { getLang } from './state.js';
 import { cloneJson } from './utils.js';
 
 export class TrapEffect {
@@ -262,12 +264,16 @@ export class TrapEffect {
    * @returns {string} Message.
    */
   _createDefaultTrapMessage() {
+    const lang = getLang();
     if (this.victim) {
+      const victim = this.victim.get('name');
       return this.name
-        ? `${this.victim.get('name')} set off a trap: ${this.name}!`
-        : `${this.victim.get('name')} set off a trap!`;
+        ? t('activation.defaultMessage.victimNamed', lang, { victim, trap: this.name })
+        : t('activation.defaultMessage.victim', lang, { victim });
     }
-    return this.name ? `${this.name} was activated!` : 'A trap was activated!';
+    return this.name
+      ? t('activation.defaultMessage.named', lang, { trap: this.name })
+      : t('activation.defaultMessage.plain', lang);
   }
 
   /** Runs the trap's API commands for this target. */
