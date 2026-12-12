@@ -129,6 +129,40 @@ test('condition names are translated wherever they are shown, and stay English i
   assert.ok((await say(g, '--report-token', [g.gob.token])).includes(condNames.Dying));
 });
 
+test('roles, classifications and the generic game system are named in the language', async () => {
+  const { ui } = TRANSLATIONS.fr;
+  const g = await gameIn('fr');
+  const missing = await say(g, '--targets gone --source Aria --condition Prone');
+  assert.ok(missing.includes(ui.role.target), missing);
+  assert.ok(
+    (await say(g, '--source Gone --target Goblin --condition Prone')).includes(ui.role.source)
+  );
+  const set = await say(g, '--classify npc', [g.gob.token]);
+  assert.ok(set.includes(ui.classify.types.npc) && set.includes(ui.classify.scopes.character), set);
+  const shown = await say(g, '--classify show', [g.gob.token]);
+  assert.ok(shown.includes(ui.classify.sources.characterOverride), shown);
+  assert.ok(
+    shown.includes(ui.classify.reasons.characterOverride.replace('{attr}', 'ct_mod_actor_type'))
+  );
+  await say(g, '--classify auto', [g.gob.token]);
+  const fallback = await say(g, '--classify show', [g.gob.token]);
+  assert.ok(
+    fallback.includes(ui.classify.sources.fallback) &&
+      fallback.includes(ui.classify.reasons.fallback)
+  );
+  await say(g, '--classify pc --scope token', [g.gob.token]);
+  const token = await say(g, '--classify show', [g.gob.token]);
+  assert.ok(token.includes(ui.classify.types.pc), token);
+  assert.ok(token.includes(ui.classify.reasons.tokenOverride.replace('{name}', 'Goblin')), token);
+  await say(g, '--config gameSystem generic');
+  const settings = await say(g, '--config');
+  assert.ok(
+    settings.includes(ui.system.generic) && settings.includes(ui.system.noMarker),
+    settings
+  );
+  assert.ok(g.handouts().some((h) => String(h.attrs.notes).includes(ui.system.generic)));
+});
+
 test('help given before its name was retranslated is refreshed, not given twice', async () => {
   for (const [code, old] of Object.entries({
     fi: 'Auttaa',

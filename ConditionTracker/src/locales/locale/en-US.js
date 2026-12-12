@@ -600,6 +600,15 @@ const TRANSLATION = {
         'Thanks for installing {name} {version}. Open the menu, or the wizard to add your first condition. The Help handout explains everything.',
       hint: 'The ready message at each start is off. Turn it on with !condition-tracker --config showReadyMessage true.',
     },
+    role: {
+      source: 'Source',
+      target: 'Target',
+      subject: 'Subject',
+    },
+    system: {
+      generic: 'Generic / Other',
+      noMarker: '(none)',
+    },
     classify: {
       title: 'Actor Classification',
       showTitle: 'Classification Diagnostic',
@@ -615,6 +624,34 @@ const TRANSLATION = {
       fieldType: 'Classification',
       fieldSource: 'Source',
       fieldReason: 'Reason',
+      types: {
+        pc: 'PC',
+        npc: 'NPC',
+        ignored: 'Ignored',
+        unknown: 'Unknown',
+        auto: 'Automatic',
+      },
+      scopes: {
+        token: 'token',
+        character: 'character',
+      },
+      sources: {
+        adapter: 'game system sheet',
+        attribute: 'sheet attribute',
+        controlledBy: 'who controls the character',
+        eligibility: 'eligibility',
+        tokenOverride: 'token override',
+        characterOverride: 'character override',
+        fallback: 'default',
+      },
+      reasons: {
+        noToken: 'no token found',
+        tokenOverride: 'set for the token {name}',
+        unlinked: 'the token is not linked to a character',
+        characterOverride: 'the {attr} attribute on the character',
+        noCharacter: 'character not found',
+        fallback: 'linked to a character with no other clue',
+      },
     },
     cleanup: {
       orphaned: 'Orphaned condition entries',

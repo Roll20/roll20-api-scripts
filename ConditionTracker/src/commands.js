@@ -80,7 +80,7 @@ import { LOCALE_DEFINITIONS, normalizeLocale, t, tRaw } from './i18n.js';
 import { getGmVisibleTo, installMacro } from './macros.js';
 import { getSavedEffectsForToken } from './savedEffects.js';
 import { handleSaved } from './savedEffectsCommands.js';
-import { GAME_SYSTEM_DEFINITIONS, getSystemProfile } from './systems/index.js';
+import { GAME_SYSTEM_DEFINITIONS, getSystemProfile, systemDisplayName } from './systems/index.js';
 import {
   getCurrentTurnTokenId,
   getTokenRowId,
@@ -1761,10 +1761,17 @@ function applyClassifyOverride(token, tokenName, classifyValue, scope, locale) {
   if (scope === 'token') {
     if (classifyValue === ACTOR_TYPE_AUTO) {
       clearActorTokenOverride(tokenId);
-      return t('ui.classify.cleared', locale, { name, scope: 'token' });
+      return t('ui.classify.cleared', locale, {
+        name,
+        scope: t('ui.classify.scopes.token', locale),
+      });
     }
     setActorTokenOverride(tokenId, classifyValue);
-    return t('ui.classify.set', locale, { name, type: classifyValue, scope: 'token' });
+    return t('ui.classify.set', locale, {
+      name,
+      type: actorTypeLabel(classifyValue, locale),
+      scope: t('ui.classify.scopes.token', locale),
+    });
   }
 
   // scope === 'character'
@@ -1775,15 +1782,25 @@ function applyClassifyOverride(token, tokenName, classifyValue, scope, locale) {
       return t('ui.classify.clearedTokenFallback', locale, { name });
     }
     setActorTokenOverride(tokenId, classifyValue);
-    return t('ui.classify.setTokenFallback', locale, { name, type: classifyValue });
+    return t('ui.classify.setTokenFallback', locale, {
+      name,
+      type: actorTypeLabel(classifyValue, locale),
+    });
   }
 
   if (classifyValue === ACTOR_TYPE_AUTO) {
     clearCharacterOverrideAttr(characterId);
-    return t('ui.classify.cleared', locale, { name, scope: 'character' });
+    return t('ui.classify.cleared', locale, {
+      name,
+      scope: t('ui.classify.scopes.character', locale),
+    });
   }
   setCharacterOverrideAttr(characterId, classifyValue);
-  return t('ui.classify.set', locale, { name, type: classifyValue, scope: 'character' });
+  return t('ui.classify.set', locale, {
+    name,
+    type: actorTypeLabel(classifyValue, locale),
+    scope: t('ui.classify.scopes.character', locale),
+  });
 }
 
 /**
@@ -1794,6 +1811,45 @@ function applyClassifyOverride(token, tokenName, classifyValue, scope, locale) {
  * @param {string} locale Output locale.
  * @returns {void}
  */
+const CLASSIFY_SOURCE_KEYS = {
+  'game-system adapter': 'adapter',
+  'generic attribute': 'attribute',
+  'controlledby fallback': 'controlledBy',
+  eligibility: 'eligibility',
+  'token override': 'tokenOverride',
+  'character override': 'characterOverride',
+  'final fallback': 'fallback',
+};
+
+/**
+ * Returns the translated name of an actor type such as pc or npc.
+ *
+ * @param {string} type Actor type.
+ * @param {string} locale Locale code.
+ * @returns {string} Translated name, or the type itself when it has none.
+ */
+function actorTypeLabel(type, locale) {
+  const label = t(`ui.classify.types.${type}`, locale);
+  return label.startsWith('ui.') ? type : label;
+}
+
+/**
+ * Returns the translated source and reason of a classification.
+ *
+ * @param {{source: string, reason: string, reasonKey?: string, reasonArgs?: object}} detail Classification detail.
+ * @param {string} locale Locale code.
+ * @returns {{source: string, reason: string}} Translated source and reason.
+ */
+function classifyDetailText(detail, locale) {
+  const sourceKey = CLASSIFY_SOURCE_KEYS[detail.source];
+  return {
+    source: sourceKey ? t(`ui.classify.sources.${sourceKey}`, locale) : detail.source,
+    reason: detail.reasonKey
+      ? t(`ui.classify.reasons.${detail.reasonKey}`, locale, detail.reasonArgs || {})
+      : detail.reason,
+  };
+}
+
 function handleClassifyShow(playerId, selected, locale) {
   const lines = [heading(t('ui.classify.showHeading', locale))];
   let found = 0;
@@ -1805,14 +1861,15 @@ function handleClassifyShow(playerId, selected, locale) {
 
     const tokenName = getTokenDisplayName(token);
     const detail = classifyTokenDetail(token, tokenName);
+    const text = classifyDetailText(detail, locale);
     lines.push(
       htmlTable(
         [t('ui.col.field', locale), t('ui.col.value', locale)],
         [
           [t('ui.classify.fieldToken', locale), escapeHtml(tokenName || tokenId)],
-          [t('ui.classify.fieldType', locale), escapeHtml(detail.type)],
-          [t('ui.classify.fieldSource', locale), escapeHtml(detail.source)],
-          [t('ui.classify.fieldReason', locale), escapeHtml(detail.reason)],
+          [t('ui.classify.fieldType', locale), escapeHtml(actorTypeLabel(detail.type, locale))],
+          [t('ui.classify.fieldSource', locale), escapeHtml(text.source)],
+          [t('ui.classify.fieldReason', locale), escapeHtml(text.reason)],
         ]
       )
     );
@@ -2015,7 +2072,7 @@ export function updateGameSystemConfig(playerId, value) {
       t('ui.msg.invalidGameSystem', locale),
       htmlTable(
         [t('ui.col.option', locale), t('ui.col.description', locale)],
-        gameSystemTableRows()
+        gameSystemTableRows(locale)
       ),
     ]);
     return;
@@ -2042,8 +2099,11 @@ export function updateGameSystemConfig(playerId, value) {
  *
  * @returns {string[][]} Two-column table rows: [[id, name], ...].
  */
-function gameSystemTableRows() {
-  return GAME_SYSTEM_DEFINITIONS.map((def) => [code(def.id), escapeHtml(def.name)]);
+function gameSystemTableRows(locale) {
+  return GAME_SYSTEM_DEFINITIONS.map((def) => [
+    code(def.id),
+    escapeHtml(systemDisplayName(def, locale)),
+  ]);
 }
 
 /**
@@ -2362,11 +2422,13 @@ export function showConfig(playerId) {
   const allConditions = [...profile.STANDARD_CONDITIONS, ...profile.CUSTOM_EFFECT_TYPES];
   const markerRows = allConditions.map((condition) => [
     escapeHtml(getConditionDisplayName(condition, profile, locale)),
-    code(config.markers[condition] || '(none)'),
+    code(config.markers[condition] || t('ui.system.noMarker', locale)),
   ]);
 
   const systemDef = GAME_SYSTEM_DEFINITIONS.find((d) => d.id === config.gameSystem);
-  const systemLabel = systemDef ? `${config.gameSystem} — ${systemDef.name}` : config.gameSystem;
+  const systemLabel = systemDef
+    ? `${config.gameSystem} — ${systemDisplayName(systemDef, locale)}`
+    : config.gameSystem;
 
   whisper(playerId, t('ui.title.config', locale), [
     heading(t('ui.heading.settings', locale)),
@@ -2451,7 +2513,7 @@ export function showHelp(playerId) {
     t('handout.gameSystems.intro', locale),
     htmlTable(
       [t('handout.gameSystems.colId', locale), t('handout.gameSystems.colName', locale)],
-      gameSystemTableRows()
+      gameSystemTableRows(locale)
     ),
     sectionSpacer(),
     heading(t('handout.availableLocales.heading', locale)),

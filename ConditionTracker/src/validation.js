@@ -157,7 +157,7 @@ export function resolveTokenReference(rawRef, role, locale) {
     return {
       valid: false,
       message: t('ui.msg.tokenRefAmbiguous', locale, {
-        role,
+        role: t(`ui.role.${role}`, locale),
         value: ref,
         matches: listed,
       }),
@@ -192,7 +192,7 @@ export function resolveTokenReference(rawRef, role, locale) {
       return {
         valid: false,
         message: t('ui.msg.tokenRefAmbiguous', locale, {
-          role,
+          role: t(`ui.role.${role}`, locale),
           value: ref,
           matches: listed,
         }),
@@ -210,7 +210,7 @@ export function resolveTokenReference(rawRef, role, locale) {
     return {
       valid: false,
       message: t('ui.msg.tokenRefNotFound', locale, {
-        role,
+        role: t(`ui.role.${role}`, locale),
         value: ref,
       }),
     };
@@ -224,7 +224,7 @@ export function resolveTokenReference(rawRef, role, locale) {
     return {
       valid: false,
       message: t('ui.msg.tokenRefAmbiguous', locale, {
-        role,
+        role: t(`ui.role.${role}`, locale),
         value: ref,
         matches: listed,
       }),

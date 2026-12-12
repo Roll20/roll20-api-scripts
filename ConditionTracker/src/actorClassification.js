@@ -294,7 +294,12 @@ export function classifyToken(token) {
  */
 export function classifyTokenDetail(token, tokenName) {
   if (!token) {
-    return { type: ACTOR_TYPE_IGNORED, source: 'eligibility', reason: 'no token object' };
+    return {
+      type: ACTOR_TYPE_IGNORED,
+      source: 'eligibility',
+      reason: 'no token object',
+      reasonKey: 'noToken',
+    };
   }
 
   const tokenId = token.id;
@@ -304,6 +309,8 @@ export function classifyTokenDetail(token, tokenName) {
       type: tokenOverride,
       source: 'token override',
       reason: `state override for token ${tokenName || tokenId}`,
+      reasonKey: 'tokenOverride',
+      reasonArgs: { name: tokenName || tokenId },
     };
   }
 
@@ -313,6 +320,7 @@ export function classifyTokenDetail(token, tokenName) {
       type: ACTOR_TYPE_IGNORED,
       source: 'eligibility',
       reason: 'unlinked token — no character sheet',
+      reasonKey: 'unlinked',
     };
   }
 
@@ -333,6 +341,8 @@ function characterDetail(characterId) {
       type: charOverride,
       source: 'character override',
       reason: `${ACTOR_OVERRIDE_ATTR} attribute on character`,
+      reasonKey: 'characterOverride',
+      reasonArgs: { attr: ACTOR_OVERRIDE_ATTR },
     };
   }
 
@@ -342,6 +352,7 @@ function characterDetail(characterId) {
       type: ACTOR_TYPE_UNKNOWN,
       source: 'eligibility',
       reason: 'character record not found',
+      reasonKey: 'noCharacter',
     };
   }
 
@@ -352,6 +363,7 @@ function characterDetail(characterId) {
       type: ACTOR_TYPE_NPC,
       source: 'final fallback',
       reason: 'linked token, no detection data found',
+      reasonKey: 'fallback',
     }
   );
 }

@@ -253,7 +253,7 @@ test('--classify shows and changes what a token or its character is', async () =
   assert.match(await say(g, '--classify', [{ id: 'gone' }]), /Warning/);
   assert.match(await say(g, '--classify npc', [{ id: 'gone' }]), /Warning/);
   assert.match(await say(g, '--classify dragon', goblin), /Warning/);
-  assert.match(await show(), /final fallback/);
+  assert.match(await show(), /linked to a character with no other clue/);
 
   await say(g, '--classify ignored', goblin);
   assert.equal(override(), 'ignored');
@@ -267,7 +267,7 @@ test('--classify shows and changes what a token or its character is', async () =
   await say(g, '--classify pc --scope token', goblin);
   assert.match(await show(), /token override/);
   await say(g, '--classify auto --scope token', goblin);
-  assert.match(await show(), /final fallback/);
+  assert.match(await show(), /linked to a character with no other clue/);
 });
 
 test('--classify on a token with no character changes the token itself', async () => {
@@ -275,13 +275,13 @@ test('--classify on a token with no character changes the token itself', async (
   const goblin = [g.gob.token];
   const show = () => say(g, '--classify show', goblin);
   g.gob.token.attrs.represents = '';
-  assert.match(await show(), /unlinked token/);
+  assert.match(await show(), /the token is not linked to a character/);
   await say(g, '--classify npc', goblin);
   assert.match(await show(), /token override/);
   await say(g, '--classify auto', goblin);
-  assert.match(await show(), /unlinked token/);
+  assert.match(await show(), /the token is not linked to a character/);
   g.gob.token.attrs.represents = 'nobody';
-  assert.match(await show(), /character record not found/);
+  assert.match(await show(), /character not found/);
 });
 
 test('a token’s sheet and who controls it tell PCs from NPCs', async () => {
@@ -289,20 +289,20 @@ test('a token’s sheet and who controls it tell PCs from NPCs', async () => {
   const shown = (who) => say(g, '--classify show', [who.token]);
   const sheet = (who, name, current) =>
     g.add('attribute', { _characterid: who.ch.id, name, current });
-  assert.match(await shown(g.aria), />pc<[\s\S]*controlledby fallback/);
+  assert.match(await shown(g.aria), />PC<[\s\S]*who controls the character/);
 
   const npc = sheet(g.aria, 'npc', '1');
-  assert.match(await shown(g.aria), />npc<[\s\S]*game-system adapter/);
+  assert.match(await shown(g.aria), />NPC<[\s\S]*game system sheet/);
   npc.set('current', '0');
-  assert.match(await shown(g.aria), />pc</);
+  assert.match(await shown(g.aria), />PC</);
 
   sheet(g.gob, 'character_type', 'PC');
-  assert.match(await shown(g.gob), />pc<[\s\S]*generic attribute/);
+  assert.match(await shown(g.gob), />PC<[\s\S]*sheet attribute/);
 
   g.orc.ch.set('controlledby', 'gm1');
-  assert.match(await shown(g.orc), />npc</);
+  assert.match(await shown(g.orc), />NPC</);
   g.orc.ch.set('controlledby', 'all');
-  assert.match(await shown(g.orc), />pc</);
+  assert.match(await shown(g.orc), />PC</);
 });
 
 test('a PC at 0 HP can have its conditions removed or be made Incapacitated', async () => {

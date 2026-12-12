@@ -20,7 +20,7 @@ import {
 } from './constants.js';
 import { getLocale, isRtlLocale, LOCALE_DEFINITIONS, t, tRaw } from './i18n.js';
 import { getConfig } from './state.js';
-import { GAME_SYSTEM_DEFINITIONS, getSystemProfile } from './systems/index.js';
+import { GAME_SYSTEM_DEFINITIONS, getSystemProfile, systemDisplayName } from './systems/index.js';
 import { escapeHtml, queryObjects } from './utils.js';
 
 // Zebra rows of the handout's tables, on the house slate card.
@@ -449,7 +449,7 @@ function buildGameSystemsTable(locale) {
     return (
       `<tr>` +
       `<td style="padding:6px 10px;font-family:monospace;color:${COLOR_CODE};background-color:${bg};">${escapeHtml(def.id)}</td>` +
-      `<td style="padding:6px 10px;color:${COLOR_TEXT};background-color:${bg};">${escapeHtml(def.name)}</td>` +
+      `<td style="padding:6px 10px;color:${COLOR_TEXT};background-color:${bg};">${escapeHtml(systemDisplayName(def, locale))}</td>` +
       `</tr>`
     );
   }).join('');
@@ -503,7 +503,9 @@ function buildHandoutHtml(locale) {
   const commandsRef = buildCommandsReferenceSection(hs, hr, lang);
 
   const standardConds = `
-    <h2 style="${STYLE.h2}">${hs('standardConditions.heading', { system: profile.SYSTEM_NAME })}</h2>
+    <h2 style="${STYLE.h2}">${hs('standardConditions.heading', {
+      system: systemDisplayName({ id: config.gameSystem, name: profile.SYSTEM_NAME }, lang),
+    })}</h2>
     ${buildConditionTable(profile, hs('standardConditions.colCondition'), lang)}`;
 
   const customEffects = buildCustomEffectsSection(hs, hr, lang);
