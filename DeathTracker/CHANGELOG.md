@@ -23,6 +23,8 @@ DeathTracker gets the house look shared by MidNiteShadow7's Mods: an optional re
 - Cards and handouts use the shared dark-slate colours of MidNiteShadow7's Mods, keeping DeathTracker's purple accent. Buttons sit in equal-width grids (in the Command Deck too), the settings card's buttons share one width and one height and line up, long values wrap inside the button instead of being cut short, the command list uses the shared layout, and the handout headers lose their ✦ decoration.
 - The Languages table starts with the code (with its flag), then the language and its native name.
 - The start-up message on a new install or an upgrade from 0.1 is now the welcome card.
+- Every translation reviewed and corrected by hand: each language uses its own D&D terms (such as token, handout and death saving throw), one word for each thing, and the exact button and setting names wherever the text mentions them; Help handout paragraphs were rewritten where they read word for word from English. Restore and Reset no longer share a word in German, Czech and Hungarian.
+- The Command Deck handout's heading is translated; it was always in English.
 
 ### Fixed
 

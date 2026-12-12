@@ -5,7 +5,7 @@
  * Name: DeathTracker
  * Script: DeathTracker.js
  * Version: 1.1.0
- * Built: 2026-12-11T00:11:57.605Z
+ * Built: 2026-12-12T06:16:35.990Z
  */
 const DeathTrackerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const DeathTrackerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'DeathTracker';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T00:11:57.605Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T06:16:35.990Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -259,7 +259,7 @@ const DeathTrackerMod = (() => {
   var localeAf = {
     ready: {
       body: '**DeathTracker {version}** is gereed.',
-      hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+      hint: 'Skakel “{setting}” in Instellings aan om elke keer as die API-sandput begin ’n kort gereed-kaart te sien.',
     },
     titles: {
       ready: 'DeathTracker is gereed.',
@@ -275,14 +275,14 @@ const DeathTrackerMod = (() => {
       migrated:
         'Jou DeathTracker 0.1-instellings is oorgedra. !dead werk steeds; !deathtracker is die nuwe opdrag.',
       healthColors:
-        'HealthColors is geïnstalleer: DeathTracker hanteer doodsreddingsgooie en die sterwend-, stabiel- en dood-merkers, en HealthColors die gesondheidskleure en seer-/genesingseffekte. Verander in Instellings wie wat hanteer.',
+        'HealthColors is geïnstalleer: DeathTracker hanteer doodsreddingsgooie en die sterwend-, stabiel- en dood-merkers, en HealthColors die gesondheidskleure en beserings- en genesingseffekte. Verander in Instellings wie wat hanteer.',
       healthColorsSaves:
         'HealthColors hou ook doodsreddingsgooie dop en sit sterwend-merkers. Skakel een van die twee af (!aura deathsaves off) sodat hulle nie oor merkers baklei nie.',
       settingChanged: '{setting} is nou {value}.',
-      settingRejected: '"{value}" is nie ’n geldige waarde vir {setting} nie.',
-      unknownSetting: 'Daar is geen instelling met die naam "{setting}" nie.',
+      settingRejected: '“{value}” is nie ’n geldige waarde vir {setting} nie.',
+      unknownSetting: 'Daar is geen instelling met die naam “{setting}” nie.',
       markerUnknown:
-        'Hierdie speletjie het geen merker "{marker}" nie, so dit sal nie wys nie. Gebruik !deathtracker markers om die name te sien wat jy kan gebruik.',
+        'Hierdie spel het geen merker “{marker}” nie, so dit sal nie wys nie. Gebruik !deathtracker markers om die beskikbare name te sien.',
       checked: '{count} token(s) nagegaan.',
       cleared: 'DeathTracker-merkers van {count} token(s) verwyder.',
       restored: '{count} token(s) teruggesit.',
@@ -292,8 +292,8 @@ const DeathTrackerMod = (() => {
       notDown: 'Geen van daardie tokens is ’n PC met 0 lewenspunte nie.',
       synced: '{name}: {s} sukses(se), {f} mislukking(s).',
       macroCreated:
-        'Die tokenaksie "{macro}" is gemaak. ’n Speler kies sy token en klik daarop nadat hy ’n doodsreddingsgooi gegooi het.',
-      journalRebuilt: 'Die uitdeelstukke "{help}" en "{deck}" is herbou.',
+        'Die tokenaksie “{macro}” is gemaak. ’n Speler kies hul token en klik daarop ná elke doodsreddingsgooi.',
+      journalRebuilt: 'Die uitdeelstukke “{help}” en “{deck}” is herbou.',
       resetDone: 'Die instellings is terug op hul verstekwaardes.',
       restartNotNeeded: 'Geen herbegin nodig nie: die nuwe balk word van nou af gebruik.',
     },
@@ -328,7 +328,7 @@ const DeathTrackerMod = (() => {
       down: 'PC’s wat neer is',
       noneDown: 'Geen PC’s is neer nie.',
       tools: 'Gereedskap',
-      sandbox: 'Mod-sandbox: {version}',
+      sandbox: 'Mod-sandput: {version}',
       sandboxUnknown: 'onbekend',
       hcNote: 'HealthColors is geïnstalleer.',
     },
@@ -337,7 +337,7 @@ const DeathTrackerMod = (() => {
       menu: 'Kieslys',
       status: 'Status',
       checkPage: 'Gaan bladsy na',
-      check: 'Gaan gekose na',
+      check: 'Gaan keuse na',
       settings: 'Instellings',
       help: 'Hulp',
       stable: 'Stabiliseer',
@@ -345,7 +345,7 @@ const DeathTrackerMod = (() => {
       clear: 'Vee merkers uit',
       pc: 'Maak PC',
       npc: 'Maak NPC',
-      auto: 'Besluit outomaties',
+      auto: 'Outomaties',
       markers: 'Merkers',
       macro: 'Maak doodsreddingsgooi-makro',
       rebuild: 'Herbou uitdeelstukke',
@@ -374,7 +374,7 @@ const DeathTrackerMod = (() => {
       showReadyMessage: 'Wys die gereed-boodskap by laai',
       deathSavesBy: 'Doodsreddingsgooie en 0-LP-merkers',
       coloursBy: 'Gesondheidskleure',
-      effectsBy: 'Seer- en genesingseffekte',
+      effectsBy: 'Beserings- en genesingseffekte',
       language: 'Taal',
       hpBar: 'Lewenspuntebalk',
       bloodiedPercent: 'Bebloed op',
@@ -394,8 +394,8 @@ const DeathTrackerMod = (() => {
       deathActionsFor: 'Geld vir',
       tintPlayers: 'Tint PC’s',
       tintNpcs: 'Tint NPC’s',
-      hurtFx: 'Seer-effek',
-      hurtFxType: 'Tipe seer-effek',
+      hurtFx: 'Beseringseffek',
+      hurtFxType: 'Tipe beseringseffek',
       healFx: 'Genesingseffek',
       healFxType: 'Tipe genesingseffek',
     },
@@ -419,7 +419,7 @@ const DeathTrackerMod = (() => {
       restore:
         'Sit dooie tokens wat DeathTracker geskuif het terug op hul laag en in die beurtvolgorde.',
       role: 'Behandel die karakters van die gekose tokens as PC’s of NPC’s, of laat DeathTracker besluit.',
-      markers: 'Lys die merkers wat hierdie speletjie het, met die name om te gebruik.',
+      markers: 'Lys die merkers wat hierdie spel het, met die name wat jy kan gebruik.',
       macro:
         'Maak ’n tokenaksie waarop spelers klik om hul doodsreddingsgooie te stuur (vir blaaie wat DeathTracker nie kan lees nie).',
       dsync: 'Gestuur deur die doodsreddingsgooi-makro.',
@@ -428,11 +428,12 @@ const DeathTrackerMod = (() => {
       reset: 'Stel elke instelling terug na sy verstekwaarde.',
       config:
         'Opdragte van weergawe 0.1: maak die instellings oop, of verander een (config bar|2).',
-      journal: 'Herbou die Hulp- en Command Deck-uitdeelstukke.',
+      journal: 'Herbou die hulp- en opdragpaneel-uitdeelstukke.',
       help: 'Wys hierdie lys.',
-      ids: 'Voeg --ids id1,id2 by om op tokens volgens ID te werk in plaas van die keuse.',
+      ids: 'Voeg --ids id1,id2 by om tokens volgens ID aan te dui in plaas daarvan om hulle te kies.',
     },
     deck: {
+      title: 'Opdragpaneel',
       menuTitle: 'Kieslys',
       menuDesc: 'Die kieslys, status, instellings en hulp.',
       selectedTitle: 'Gekose tokens',
@@ -441,12 +442,12 @@ const DeathTrackerMod = (() => {
       roleDesc: 'Vir die karakters van die gekose tokens.',
       toolsTitle: 'Gereedskap',
       toolsDesc: 'Merkers, die doodsreddingsgooi-makro en hierdie uitdeelstukke.',
-      footer: 'Die volledige gids is in die uitdeelstuk "{help}".',
+      footer: 'Die volledige gids is in die uitdeelstuk “{help}”.',
     },
     handout: {
       versionLabel: 'Weergawe',
       subtitle: 'Bebloed, sterwend, stabiel en dood, uit lewenspunte en doodsreddingsgooie',
-      footer: 'Knoppies vir elke opdrag is in "{deck}".',
+      footer: 'Knoppies vir elke opdrag is in die uitdeelstuk “{deck}”.',
       overview: {
         heading: 'Oorsig',
         body: 'DeathTracker hou die lewenspuntebalk van elke token dop. Dit merk tokens wat bebloed of dood is, hou doodsreddingsgooie dop vir spelerkarakters met 0 lewenspunte, en kan die dooies van die kaart af en uit die beurtvolgorde skuif.',
@@ -455,8 +456,8 @@ const DeathTrackerMod = (() => {
         heading: 'Vinnige begin',
         steps: [
           'Sit lewenspunte in Balk 1 (of kies ’n ander balk in Instellings).',
-          'Beskadig ’n token: op die helfte van sy maksimum kry dit die Bebloed-merker; op 0 kry ’n NPC die Dood-merker.',
-          '’n PC op 0 kry die Sterwend-merker. Merk doodsreddingsgooie op die blad: drie suksesse maak dit Stabiel, drie mislukkings Dood.',
+          'Beskadig ’n token: op die helfte van sy maksimum kry dit die Bebloed-merker, en ’n NPC op 0 kry die Dood-merker.',
+          '’n PC op 0 kry die Sterwend-merker. Merk doodsreddingsgooie op die blad: ná drie suksesse is dit Stabiel, ná drie mislukkings Dood.',
           'Genees dit bo 0 en die merkers verdwyn.',
           'Tik !deathtracker vir die kieslys.',
         ],
@@ -464,8 +465,8 @@ const DeathTrackerMod = (() => {
       statuses: {
         heading: 'Statusse',
         points: [
-          'Gesond: bo die Bebloed-deel van die maksimum lewenspunte (geen merker).',
-          'Bebloed: op of onder daardie deel (50% tensy verander).',
+          'Gesond: lewenspunte bo die Bebloed-drempel (geen merker).',
+          'Bebloed: op of onder daardie drempel (by verstek 50% van die maksimum).',
           'Sterwend: ’n PC met 0 lewenspunte wat doodsreddingsgooie maak.',
           'Stabiel: ’n PC op 0 met drie suksesse, of gestabiliseer met die stable-opdrag.',
           'Dood: ’n NPC op 0, ’n PC met drie mislukkings, of ’n PC wat deur massiewe skade gedood is.',
@@ -475,11 +476,11 @@ const DeathTrackerMod = (() => {
       deathSaves: {
         heading: 'Doodsreddingsgooie',
         points: [
-          'D&D 2024-blad: gelees van die blad soos blokkies gemerk of gooie gegooi word.',
-          'D&D 2014-blad en ander met merkblokkies: gelees uit die sukses- en mislukkingvelde in Instellings.',
-          'Die blad hou ou merke ná genesing, so gooie word getel van die oomblik dat die PC tot 0 daal. Met Vee blokkies op blad uit aan, vee DeathTracker die blad se blokkies uit wanneer die PC tot 0 daal en wanneer dit genees word, en wys dit die D&D 2024-blad se doodsreddingsgooi-blokkies wanneer ’n PC via die tokenbalk tot 0 daal.',
+          'D&D 2024-blad: die gooie word van die blad gelees sodra blokkies gemerk of gooie gegooi word.',
+          'D&D 2014-blad en ander blaaie met merkblokkies: die gooie word gelees uit die sukses- en mislukkingvelde wat in Instellings gestel is.',
+          'Die blad hou ou merke ná genesing, so gooie word getel van die oomblik dat die PC tot 0 daal. As “Vee blokkies op blad uit” aan is, vee DeathTracker die blad se blokkies uit wanneer die PC tot 0 daal en wanneer dit genees word, en wys dit die D&D 2024-blad se doodsreddingsgooi-blokkies wanneer ’n PC via die tokenbalk tot 0 daal.',
           'As die blad nie gelees kan word nie, maak die doodsreddingsgooi-makro (!deathtracker macro): spelers kies hul token en klik daarop ná elke gooi.',
-          'Wie is ’n PC: ’n token of karakter wat deur ’n speler beheer word, of (Spelers of blad) een wie se blad sê dit is nie ’n NPC nie. Gebruik Maak PC / Maak NPC om vir ’n karakter te besluit.',
+          'Wie is ’n PC: ’n token of karakter wat deur ’n speler beheer word, of (met die keuse Spelers of blad) ’n karakter wie se blad nie sê dit is ’n NPC nie. Met Maak PC / Maak NPC besluit jy dit vir ’n bepaalde karakter.',
         ],
       },
       onDeath: {
@@ -487,14 +488,14 @@ const DeathTrackerMod = (() => {
         points: [
           'Skuif die dooies na die GM-laag of die Kaartlaag, en haal hulle uit die beurtvolgorde. Albei is aanvanklik af.',
           'Geld net vir NPC’s, tensy dit op NPC’s en PC’s gestel is.',
-          'Om ’n dooie token te genees haal sy merkers af, maar skuif dit nie terug nie. Kies dit en gebruik Herstel (dit gaan terug in die beurtvolgorde met sy inisiatief).',
-          'Massiewe skade (aanvanklik af): ’n PC wie se balk met minstens sy maksimum onder 0 gaan, sterf dadelik. Die 2024-blad stop by 0, so dit werk net wanneer die waarde onder 0 in die balk getik word.',
+          'Om ’n dooie token te genees haal sy merkers af, maar skuif dit nie terug nie. Kies dit en druk Herstel (dit gaan terug in die beurtvolgorde met sy inisiatief).',
+          'Massiewe skade (aanvanklik af): ’n PC wie se balk met minstens sy maksimum onder 0 gaan, sterf dadelik. Die 2024-blad stop by 0, so dit werk net as jy ’n waarde onder 0 in die balk tik.',
         ],
       },
       healthColors: {
         heading: 'HealthColors en ander Mods',
         points: [
-          'Wie hanteer wat, in Instellings, bepaal watter Mod doodsreddingsgooie (met die sterwend-, stabiel- en dood-merkers), gesondheidskleure en seer-/genesingseffekte hanteer: DeathTracker, HealthColors of Af. HealthColors 2.5 en later wys dieselfde keuse, en ’n verandering in enige van die twee Mods geld vir albei.',
+          '“Wie hanteer wat” in Instellings bepaal watter Mod doodsreddingsgooie (met die sterwend-, stabiel- en dood-merkers), gesondheidskleure en beserings- en genesingseffekte hanteer: DeathTracker, HealthColors of Af. HealthColors 2.5 en later wys dieselfde keuse, en ’n verandering in enige van die twee Mods geld vir albei.',
           'Aanvanklik hanteer DeathTracker doodsreddingsgooie en HealthColors die kleure en effekte. Sonder HealthColors hanteer DeathTracker al drie.',
           'HealthColors voor 2.5 deel nie die keuse nie: skakel sy doodsreddingsgooie af met !aura deathsaves off.',
           'Veranderings wat TokenMod maak, word raakgesien. Ander Mods kan DeathTracker.check(token) roep nadat hulle lewenspunte verander het.',
@@ -511,18 +512,18 @@ const DeathTrackerMod = (() => {
       settings: {
         heading: 'Instellings',
         intro:
-          'Verander hulle in die kieslys, met !deathtracker set <setting> <value>, of in die Mod-biblioteek se opsies.',
+          'Verander hulle in die kieslys, met !deathtracker set <instelling> <waarde>, of in die Mod-biblioteek se opsies.',
         colKey: 'Instelling',
         colDesc: 'Wat dit doen',
         rows: {
           showReadyMessage:
-            "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
+            'Fluister die GM ’n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.',
           deathSavesBy:
             'Wie doodsreddingsgooie dophou en die sterwend-, stabiel- en dood-merkers sit: DeathTracker, HealthColors of off. Gedeel met HealthColors.',
           coloursBy:
             'Wie tokens volgens lewenspunte kleur: DeathTracker (sy tint), HealthColors of off. Gedeel met HealthColors.',
           effectsBy:
-            'Wie die seer- en genesingseffekte speel: DeathTracker, HealthColors of off. Gedeel met HealthColors.',
+            'Wie die beserings- en genesingseffekte speel: DeathTracker, HealthColors of off. Gedeel met HealthColors.',
           language: 'Taal van kieslyste, boodskappe en uitdeelstukke.',
           hpBar: 'Die balk wat die lewenspunte hou (1, 2 of 3).',
           bloodiedPercent:
@@ -542,7 +543,8 @@ const DeathTrackerMod = (() => {
           announce:
             'Wie hoor wanneer ’n PC neergaan, stabiel word, sterf of opstaan: off, gm of controllers.',
           deathLayer: 'Skuif die dooies na: none, gmlayer of map.',
-          deathTurnOrder: 'keep (hou) of remove (verwyder) die dooies uit die beurtvolgorde.',
+          deathTurnOrder:
+            'keep: die dooies bly in die beurtvolgorde; remove: hulle word daaruit verwyder.',
           deathActionsFor: 'npc: skuif en beurtvolgorde geld vir NPC’s; all: ook vir PC’s.',
           tintPlayers: 'Tint PC’s van groen na rooi soos hulle lewenspunte verloor.',
           tintNpcs: 'Tint NPC’s op dieselfde manier.',
@@ -590,8 +592,8 @@ const DeathTrackerMod = (() => {
       },
       languages: {
         heading: 'Tale',
-        body: 'Stel die taal met !deathtracker set language <code>.',
-        switch: "Klik op 'n kode om na daardie taal oor te skakel.",
+        body: 'Stel die taal met !deathtracker set language <kode>.',
+        switch: 'Klik op ’n kode om na daardie taal oor te skakel.',
         colLanguage: 'Taal',
         colNative: 'Eie naam',
         colCode: 'Kode',
@@ -605,7 +607,7 @@ const DeathTrackerMod = (() => {
     },
     errors: {
       gmOnly: 'Net die GM kan daardie DeathTracker-opdrag gebruik.',
-      unknownCommand: 'DeathTracker het geen opdrag "{command}" nie.',
+      unknownCommand: 'DeathTracker het geen opdrag “{command}” nie.',
       noTokens: 'Kies eers een of meer tokens (of voeg --ids by).',
       notYourToken: 'Jy beheer nie daardie token nie.',
       hint: 'Tik !deathtracker help vir die lys opdragte.',
@@ -624,7 +626,7 @@ const DeathTrackerMod = (() => {
       settings: 'Configuració de DeathTracker',
       help: 'Ordres de DeathTracker',
       announce: 'DeathTracker',
-      markers: 'Marcadors de token',
+      markers: 'Marcadors de fitxa',
     },
     messages: {
       readyHint: 'Escriu !deathtracker per obrir el menú.',
@@ -639,17 +641,17 @@ const DeathTrackerMod = (() => {
       unknownSetting: 'No hi ha cap opció anomenada «{setting}».',
       markerUnknown:
         'Aquesta partida no té el marcador «{marker}», així que no es mostrarà. Fes servir !deathtracker markers per veure els noms que pots fer servir.',
-      checked: 'S’han comprovat {count} token(s).',
-      cleared: 'S’han tret els marcadors de DeathTracker de {count} token(s).',
-      restored: 'S’han tornat a lloc {count} token(s).',
-      nothingToRestore: 'DeathTracker no ha mogut cap d’aquests tokens.',
+      checked: 'Fitxes comprovades: {count}.',
+      cleared: 'Fitxes sense els marcadors de DeathTracker: {count}.',
+      restored: 'Fitxes tornades a lloc: {count}.',
+      nothingToRestore: 'DeathTracker no ha mogut cap d’aquestes fitxes.',
       roleSet: '{names}: {role}.',
       stabilised: 'Estables: {count}.',
-      notDown: 'Cap d’aquests tokens és un PJ a 0 punts de cop.',
+      notDown: 'Cap d’aquestes fitxes és un PJ a 0 punts de cop.',
       synced: '{name}: {s} èxit(s), {f} fracàs/fracassos.',
       macroCreated:
-        'S’ha creat l’acció de token «{macro}». Un jugador selecciona el seu token i hi fa clic després de tirar una salvació contra la mort.',
-      journalRebuilt: 'S’han refet els handouts «{help}» i «{deck}».',
+        'S’ha creat l’acció de fitxa «{macro}». Cada jugador selecciona la seva fitxa i hi fa clic després de tirar una salvació contra la mort.',
+      journalRebuilt: 'S’han refet els documents «{help}» i «{deck}».',
       resetDone: 'La configuració ha tornat als valors per defecte.',
       restartNotNeeded: 'No cal reiniciar: la barra nova es fa servir a partir d’ara.',
     },
@@ -665,11 +667,11 @@ const DeathTrackerMod = (() => {
       hp: 'PC {hp}/{max}',
       hpNoMax: 'PC {hp}',
       saves: 'Salvacions contra la mort: {s} èxit(s), {f} fracàs/fracassos',
-      unnamed: 'Un token',
-      noneHere: 'Encara no hi ha tokens amb punts de cop en aquesta pàgina.',
+      unnamed: 'Una fitxa',
+      noneHere: 'Encara no hi ha fitxes amb punts de cop en aquesta pàgina.',
       page: 'Pàgina: {page}',
-      selected: 'Tokens seleccionats',
-      actions: 'Mogut en morir',
+      selected: 'Fitxes seleccionades',
+      actions: 'Moguda en morir',
     },
     announce: {
       dying: '{name} ha caigut i s’està morint.',
@@ -698,12 +700,12 @@ const DeathTrackerMod = (() => {
       stable: 'Estabilitza',
       restore: 'Restaura',
       clear: 'Treu els marcadors',
-      pc: 'Fes-lo PJ',
-      npc: 'Fes-lo PNJ',
+      pc: 'Marca com a PJ',
+      npc: 'Marca com a PNJ',
       auto: 'Decideix automàticament',
       markers: 'Marcadors',
       macro: 'Crea la macro de salvació contra la mort',
-      rebuild: 'Refés els handouts',
+      rebuild: 'Refés els documents',
       reset: 'Restableix la configuració',
       on: 'Activat',
       off: 'Desactivat',
@@ -711,7 +713,7 @@ const DeathTrackerMod = (() => {
     },
     prompts: {
       marker: 'Marcador',
-      percent: 'Ensangonat a o per sota de (% del màxim)',
+      percent: 'Llindar d’ensangonat (% del màxim)',
       fields: 'Noms de camp separats per comes',
       fx: 'Efecte (tipus-color)',
       language: 'Idioma',
@@ -721,18 +723,18 @@ const DeathTrackerMod = (() => {
       hp: 'Punts de cop',
       markers: 'Marcadors',
       deathSaves: 'Salvacions contra la mort (PJ)',
-      onDeath: 'Quan un token mor',
+      onDeath: 'Quan mor una fitxa',
       looks: 'Tint i efectes',
       general: 'General',
     },
     settings: {
       showReadyMessage: 'Mostra el missatge de preparat en carregar',
-      deathSavesBy: 'Salvacions i marcadors a 0 PC',
+      deathSavesBy: 'Salvacions contra la mort i marcadors a 0 PC',
       coloursBy: 'Colors de salut',
       effectsBy: 'Efectes de ferida i curació',
       language: 'Idioma',
       hpBar: 'Barra de punts de cop',
-      bloodiedPercent: 'Ensangonat a',
+      bloodiedPercent: 'Llindar d’ensangonat',
       bloodiedMarker: 'Marcador d’ensangonat',
       dyingMarker: 'Marcador de moribund',
       stableMarker: 'Marcador d’estable',
@@ -743,7 +745,7 @@ const DeathTrackerMod = (() => {
       successFields: 'Camps d’èxit',
       failureFields: 'Camps de fracàs',
       massiveDamage: 'Dany massiu',
-      announce: 'Anuncia',
+      announce: 'Avisos',
       deathLayer: 'Mou els morts a',
       deathTurnOrder: 'Ordre de torns',
       deathActionsFor: 'S’aplica a',
@@ -757,7 +759,7 @@ const DeathTrackerMod = (() => {
     choices: {
       hpBar: { 1: 'Barra 1', 2: 'Barra 2', 3: 'Barra 3' },
       pcDetection: { auto: 'Jugadors o full', players: 'Controlat per un jugador' },
-      deathLayer: { none: 'Es queda on és', gmlayer: 'Capa del DJ', map: 'Capa del mapa' },
+      deathLayer: { none: 'No moure', gmlayer: 'Capa del DJ', map: 'Capa del mapa' },
       deathTurnOrder: { keep: 'Mantén', remove: 'Treu' },
       deathActionsFor: { npc: 'PNJ', all: 'PNJ i PJ' },
       announce: { off: 'Desactivat', gm: 'DJ', controllers: 'DJ i jugadors' },
@@ -767,50 +769,52 @@ const DeathTrackerMod = (() => {
     help: {
       menu: 'Obre el menú.',
       status:
-        'Mostra l’estat dels tokens seleccionats, o de cada token amb seguiment de la teva pàgina.',
-      check: 'Torna a avaluar els tokens seleccionats (all: tots els tokens de la teva pàgina).',
+        'Mostra l’estat de les fitxes seleccionades, o de cada fitxa amb seguiment de la teva pàgina.',
+      check: 'Torna a avaluar les fitxes seleccionades (all: totes les fitxes de la teva pàgina).',
       stable: 'Marca com a estables els PJ seleccionats a 0 punts de cop.',
-      clear: 'Treu els marcadors i el tint de DeathTracker dels tokens seleccionats i oblida’ls.',
+      clear:
+        'Treu els marcadors i el tint de DeathTracker de les fitxes seleccionades i oblida-les.',
       restore:
-        'Torna els tokens morts que DeathTracker ha mogut a la seva capa i a l’ordre de torns.',
-      role: 'Tracta els personatges dels tokens seleccionats com a PJ o PNJ, o deixa que DeathTracker decideixi.',
+        'Torna les fitxes mortes que DeathTracker ha mogut a la seva capa i a l’ordre de torns.',
+      role: 'Tracta els personatges de les fitxes seleccionades com a PJ o PNJ, o deixa que DeathTracker decideixi.',
       markers: 'Llista els marcadors d’aquesta partida, amb els noms que cal fer servir.',
       macro:
-        'Crea una acció de token on els jugadors fan clic per enviar les seves salvacions contra la mort (per als fulls que DeathTracker no pot llegir).',
+        'Crea una acció de fitxa on els jugadors fan clic per enviar les seves salvacions contra la mort (per als fulls que DeathTracker no pot llegir).',
       dsync: 'L’envia la macro de salvació contra la mort.',
       settings: 'Obre la configuració.',
       set: 'Canvia una opció.',
       reset: 'Torna cada opció al seu valor per defecte.',
       config: 'Ordres de la versió 0.1: obre la configuració, o canvia’n una (config bar|2).',
-      journal: 'Refés els handouts d’Ajuda i Command Deck.',
+      journal: 'Refés els documents «Ajuda» i «Tauler d’ordres».',
       help: 'Mostra aquesta llista.',
-      ids: 'Afegeix --ids id1,id2 per treballar amb tokens per ID en lloc de la selecció.',
+      ids: 'Afegeix --ids id1,id2 per treballar amb fitxes per ID en lloc de la selecció.',
     },
     deck: {
+      title: 'Tauler d’ordres',
       menuTitle: 'Menú',
       menuDesc: 'El menú, l’estat, la configuració i l’ajuda.',
-      selectedTitle: 'Tokens seleccionats',
-      selectedDesc: 'Selecciona tokens al mapa i després prem un botó.',
+      selectedTitle: 'Fitxes seleccionades',
+      selectedDesc: 'Selecciona fitxes al mapa i després prem un botó.',
       roleTitle: 'PJ o PNJ',
-      roleDesc: 'Per als personatges dels tokens seleccionats.',
+      roleDesc: 'Per als personatges de les fitxes seleccionades.',
       toolsTitle: 'Eines',
-      toolsDesc: 'Els marcadors, la macro de salvació contra la mort i aquests handouts.',
-      footer: 'La guia completa és al handout «{help}».',
+      toolsDesc: 'Els marcadors, la macro de salvació contra la mort i aquests documents.',
+      footer: 'La guia completa és al document «{help}».',
     },
     handout: {
       versionLabel: 'Versió',
       subtitle:
         'Ensangonat, moribund, estable i mort, a partir dels punts de cop i les salvacions contra la mort',
-      footer: 'Hi ha botons per a cada ordre a «{deck}».',
+      footer: 'Els botons de totes les ordres són a «{deck}».',
       overview: {
         heading: 'Visió general',
-        body: 'DeathTracker vigila la barra de punts de cop de cada token. Marca els tokens que estan ensangonats o morts, porta les tirades de salvació contra la mort dels personatges jugadors a 0 punts de cop, i pot treure els morts del mapa i de l’ordre de torns.',
+        body: 'DeathTracker vigila la barra de punts de cop de cada fitxa. Marca les fitxes que estan ensangonades o mortes, porta les tirades de salvació contra la mort dels personatges jugadors a 0 punts de cop, i pot treure els morts del mapa i de l’ordre de torns.',
       },
       quickStart: {
         heading: 'Inici ràpid',
         steps: [
           'Posa els punts de cop a la Barra 1 (o tria una altra barra a Configuració).',
-          'Fes mal a un token: a la meitat del seu màxim rep el marcador d’ensangonat; a 0, un PNJ rep el marcador de mort.',
+          'Fes mal a una fitxa: a la meitat del seu màxim rep el marcador d’ensangonat; a 0, un PNJ rep el marcador de mort.',
           'Un PJ a 0 rep el marcador de moribund. Marca les salvacions contra la mort al full: tres èxits el deixen Estable, tres fracassos Mort.',
           'Cura’l per sobre de 0 i els marcadors desapareixen.',
           'Escriu !deathtracker per al menú.',
@@ -819,8 +823,8 @@ const DeathTrackerMod = (() => {
       statuses: {
         heading: 'Estats',
         points: [
-          'Sa: per sobre de la proporció d’ensangonat dels punts de cop màxims (sense marcador).',
-          'Ensangonat: en aquesta proporció o per sota (50% si no es canvia).',
+          'Sa: per sobre del llindar d’ensangonat (sense marcador).',
+          'Ensangonat: al llindar o per sota (el 50% dels punts de cop màxims, si no es canvia).',
           'Moribund: un PJ a 0 punts de cop que fa salvacions contra la mort.',
           'Estable: un PJ a 0 amb tres èxits, o estabilitzat amb l’ordre stable.',
           'Mort: un PNJ a 0, un PJ amb tres fracassos, o un PJ mort per dany massiu.',
@@ -832,24 +836,24 @@ const DeathTrackerMod = (() => {
         points: [
           'Full de D&D 2024: es llegeix del full a mesura que es marquen caselles o es tiren salvacions.',
           'Full de D&D 2014 i altres amb caselles: es llegeix dels camps d’èxit i de fracàs de Configuració.',
-          'El full conserva les marques antigues després de curar-se, així que les salvacions es compten des del moment en què el PJ cau a 0. Amb Buida les caselles del full activat, DeathTracker buida les caselles del full quan el PJ cau a 0 i quan es cura, i mostra les caselles de salvació contra la mort del full de D&D 2024 quan un PJ cau a 0 des de la barra del token.',
-          'Si el full no es pot llegir, crea la macro de salvació contra la mort (!deathtracker macro): els jugadors seleccionen el seu token i hi fan clic després de cada salvació.',
-          'Qui és un PJ: un token o personatge controlat per un jugador, o (Jugadors o full) un el full del qual diu que no és un PNJ. Fes servir Fes-lo PJ / Fes-lo PNJ per decidir-ho per a un personatge.',
+          'El full conserva les marques antigues després de curar-se, així que les salvacions es compten des del moment en què el PJ cau a 0. Amb «Buida les caselles del full» activat, DeathTracker buida les caselles del full quan el PJ cau a 0 i quan es cura, i mostra les caselles de salvació contra la mort del full de D&D 2024 quan un PJ cau a 0 des de la barra de la fitxa.',
+          'Si el full no es pot llegir, crea la macro de salvació contra la mort (!deathtracker macro): els jugadors seleccionen la seva fitxa i hi fan clic després de cada salvació.',
+          'Qui és un PJ: una fitxa o un personatge controlat per un jugador o, amb «Jugadors o full», un personatge el full del qual diu que no és un PNJ. Fes servir «Marca com a PJ» / «Marca com a PNJ» per decidir-ho tu en un personatge concret.',
         ],
       },
       onDeath: {
-        heading: 'Quan un token mor',
+        heading: 'Quan mor una fitxa',
         points: [
           'Mou els morts a la capa del DJ o a la capa del mapa, i treu-los de l’ordre de torns. Totes dues opcions estan desactivades al principi.',
-          'S’aplica només als PNJ, tret que s’esculli PNJ i PJ.',
-          'Curar un token mort li treu els marcadors però no el torna a lloc. Selecciona’l i fes servir Restaura (torna a l’ordre de torns amb la seva iniciativa).',
+          'S’aplica només als PNJ, tret que s’esculli «PNJ i PJ».',
+          'Curar una fitxa morta li treu els marcadors, però no la torna a lloc. Selecciona-la i fes servir «Restaura» (torna a l’ordre de torns amb la seva iniciativa).',
           'Dany massiu (desactivat al principi): un PJ la barra del qual baixa de 0 en almenys el seu màxim mor a l’acte. El full de 2024 s’atura a 0, així que això només funciona quan s’escriu a la barra un valor per sota de 0.',
         ],
       },
       healthColors: {
         heading: 'HealthColors i altres Mods',
         points: [
-          'Qui s’encarrega de què, a Configuració, tria quin Mod porta les salvacions contra la mort (amb els marcadors de moribund, estable i mort), els colors de salut i els efectes de ferida i curació: DeathTracker, HealthColors o Desactivat. HealthColors 2.5 i posteriors mostren la mateixa opció, i canviar-la en qualsevol dels dos Mods la canvia per a tots dos.',
+          'L’opció «Qui s’encarrega de què» tria quin Mod porta les salvacions contra la mort (amb els marcadors de moribund, estable i mort), els colors de salut i els efectes de ferida i curació: DeathTracker, HealthColors o Desactivat. HealthColors 2.5 i posteriors mostren la mateixa opció, i canviar-la en qualsevol dels dos Mods la canvia per a tots dos.',
           'Al principi DeathTracker s’encarrega de les salvacions contra la mort i HealthColors dels colors i els efectes. Sense HealthColors, DeathTracker s’encarrega de les tres coses.',
           'HealthColors anterior a la 2.5 no comparteix l’opció: desactiva’n les salvacions contra la mort amb !aura deathsaves off.',
           'Es detecten els canvis fets per TokenMod. Altres Mods poden cridar DeathTracker.check(token) després de canviar els punts de cop.',
@@ -875,10 +879,10 @@ const DeathTrackerMod = (() => {
           deathSavesBy:
             'Qui porta les salvacions contra la mort i posa els marcadors de moribund, estable i mort: DeathTracker, HealthColors o off. Compartit amb HealthColors.',
           coloursBy:
-            'Qui acoloreix els tokens segons els punts de cop: DeathTracker (el seu tint), HealthColors o off. Compartit amb HealthColors.',
+            'Qui acoloreix les fitxes segons els punts de cop: DeathTracker (el seu tint), HealthColors o off. Compartit amb HealthColors.',
           effectsBy:
             'Qui reprodueix els efectes de ferida i curació: DeathTracker, HealthColors o off. Compartit amb HealthColors.',
-          language: 'Idioma dels menús, missatges i handouts.',
+          language: 'Idioma dels menús, els missatges i els documents.',
           hpBar: 'La barra que conté els punts de cop (1, 2 o 3).',
           bloodiedPercent:
             'Ensangonat a o per sota d’aquest percentatge dels punts de cop màxims (0 desactiva Ensangonat).',
@@ -898,12 +902,13 @@ const DeathTrackerMod = (() => {
             'A qui s’avisa quan un PJ cau, s’estabilitza, mor o s’aixeca: off, gm o controllers.',
           deathLayer: 'Mou els morts a: none, gmlayer o map.',
           deathTurnOrder: 'Mantén (keep) o treu (remove) els morts de l’ordre de torns.',
-          deathActionsFor: 'npc: moure i l’ordre de torns s’apliquen als PNJ; all: també als PJ.',
+          deathActionsFor:
+            'npc: moure i treure de l’ordre de torns s’aplica als PNJ; all: també als PJ.',
           tintPlayers: 'Tenyeix els PJ de verd a vermell a mesura que perden punts de cop.',
           tintNpcs: 'Tenyeix els PNJ de la mateixa manera.',
-          hurtFx: 'Reprodueix un efecte quan un token perd punts de cop.',
+          hurtFx: 'Reprodueix un efecte quan una fitxa perd punts de cop.',
           hurtFxType: 'Aquest efecte, com a tipus-color (splatter-blood).',
-          healFx: 'Reprodueix un efecte quan un token guanya punts de cop.',
+          healFx: 'Reprodueix un efecte quan una fitxa guanya punts de cop.',
           healFxType: 'Aquest efecte (glow-holy).',
         },
       },
@@ -913,15 +918,15 @@ const DeathTrackerMod = (() => {
         colFunction: 'Funció',
         colDesc: 'Què fa',
         rows: {
-          check: 'Avalua un token ara (després de canviar-ne els punts de cop des d’un Mod).',
-          getStatus: 'L’estat d’un token: healthy, bloodied, dying, stable, dead o null.',
+          check: 'Avalua una fitxa ara (després de canviar-ne els punts de cop des d’un Mod).',
+          getStatus: 'L’estat d’una fitxa: healthy, bloodied, dying, stable, dead o null.',
           onStatusChange: 'Rep un avís quan canvia un estat ({token, status, previous, isPc}).',
           observe:
             'Versió 0.1: rep (token, prev) després que DeathTracker gestioni un canvi de punts de cop.',
           managing:
             'True quan DeathTracker porta les salvacions contra la mort: estan activades i DeathTracker és qui se n’encarrega (HealthColors ho fa servir).',
           ownersChanged:
-            'Posa al dia els tokens després que canviï qui s’encarrega de què (HealthColors ho crida).',
+            'Posa al dia les fitxes després que canviï qui s’encarrega de què (HealthColors ho crida).',
         },
       },
       upgrading: {
@@ -937,7 +942,7 @@ const DeathTrackerMod = (() => {
         heading: 'Resolució de problemes',
         points: [
           'No passa res: comprova la barra de punts de cop a Configuració, i que la barra conté un nombre.',
-          'Un PJ es tracta com a PNJ: selecciona’l i prem Fes-lo PJ, o deixa que un jugador controli el personatge.',
+          'Un PJ es tracta com a PNJ: selecciona’l i prem «Marca com a PJ», o deixa que un jugador controli el personatge.',
           'Un marcador no es mostra: fes servir !deathtracker markers i tria un nom de la llista.',
           'No es detecten els punts de cop canviats per un altre Mod: aquest Mod ha de cridar DeathTracker.check(token).',
         ],
@@ -960,8 +965,8 @@ const DeathTrackerMod = (() => {
     errors: {
       gmOnly: 'Només el DJ pot fer servir aquesta ordre de DeathTracker.',
       unknownCommand: 'DeathTracker no té l’ordre «{command}».',
-      noTokens: 'Selecciona primer un o més tokens (o afegeix --ids).',
-      notYourToken: 'No controles aquest token.',
+      noTokens: 'Selecciona primer una o més fitxes (o afegeix --ids).',
+      notYourToken: 'No controles aquesta fitxa.',
       hint: 'Escriu !deathtracker help per veure la llista d’ordres.',
     },
   };
@@ -986,7 +991,7 @@ const DeathTrackerMod = (() => {
       healthColors:
         '已安裝 HealthColors：DeathTracker 負責死亡豁免檢定與瀕死、穩定、死亡標記，HealthColors 負責生命值顏色與受傷/治療特效。可在設定中變更由誰負責。',
       healthColorsSaves:
-        'HealthColors 也在追蹤死亡豁免檢定並設定瀕死標記。請關閉其中一個 (!aura deathsaves off)，以免兩者搶著改標記。',
+        'HealthColors 也在追蹤死亡豁免檢定並設定瀕死標記。請關閉其中一方 (!aura deathsaves off)，以免兩者互相覆蓋標記。',
       settingChanged: '{setting} 已設為 {value}。',
       settingRejected: '「{value}」不是 {setting} 的有效值。',
       unknownSetting: '沒有名為「{setting}」的設定。',
@@ -1018,7 +1023,7 @@ const DeathTrackerMod = (() => {
       hp: 'HP {hp}/{max}',
       hpNoMax: 'HP {hp}',
       saves: '死亡豁免檢定：成功 {s} 次，失敗 {f} 次',
-      unnamed: '一個指示物',
+      unnamed: '某個指示物',
       noneHere: '此頁面上還沒有帶生命值的指示物。',
       page: '頁面：{page}',
       selected: '已選取的指示物',
@@ -1027,9 +1032,9 @@ const DeathTrackerMod = (() => {
     announce: {
       dying: '{name} 倒下了，正處於瀕死狀態。',
       stable: '{name} 已穩定。',
-      dead: '{name} 死亡了。',
+      dead: '{name} 已死亡。',
       up: '{name} 重新站起來了。',
-      savesHint: '角色卡上勾選的死亡豁免檢定會在進行時隨即計入。',
+      savesHint: '在角色卡上勾選的死亡豁免檢定會隨即計入。',
     },
     menu: {
       summary: '此頁面',
@@ -1133,11 +1138,12 @@ const DeathTrackerMod = (() => {
       set: '變更一項設定。',
       reset: '將所有設定恢復預設值。',
       config: '0.1 版指令：開啟設定，或變更一項 (config bar|2)。',
-      journal: '重建說明與 Command Deck 講義。',
+      journal: '重建說明與指令面板講義。',
       help: '顯示此列表。',
       ids: '加上 --ids id1,id2 可依 ID 指定指示物，而不是使用選取項。',
     },
     deck: {
+      title: '指令面板',
       menuTitle: '選單',
       menuDesc: '選單、狀態、設定與說明。',
       selectedTitle: '已選取的指示物',
@@ -1273,7 +1279,7 @@ const DeathTrackerMod = (() => {
         points: [
           '你的標記、數值條、染色與特效設定都會沿用。',
           '!dead 仍可使用，!dead config 與 !dead reset 也一樣。',
-          'PC 的 Unconscious 標記現在是瀕死標記。',
+          'PC 的昏迷 (Unconscious) 標記現在改為瀕死標記。',
           '變更數值條不再需要重新啟動。',
         ],
       },
@@ -1305,7 +1311,7 @@ const DeathTrackerMod = (() => {
       gmOnly: '只有 GM 可以使用該 DeathTracker 指令。',
       unknownCommand: 'DeathTracker 沒有「{command}」指令。',
       noTokens: '請先選取一個或多個指示物 (或加上 --ids)。',
-      notYourToken: '你沒有控制該指示物。',
+      notYourToken: '你並未控制該指示物。',
       hint: '輸入 !deathtracker help 查看指令列表。',
     },
   };
@@ -1325,7 +1331,7 @@ const DeathTrackerMod = (() => {
       markers: 'Značky tokenů',
     },
     messages: {
-      readyHint: 'Napište !deathtracker pro otevření nabídky.',
+      readyHint: 'Nabídku otevřete příkazem !deathtracker.',
       migrated:
         'Vaše nastavení z DeathTracker 0.1 bylo převzato. !dead stále funguje; !deathtracker je nový příkaz.',
       healthColors:
@@ -1333,10 +1339,10 @@ const DeathTrackerMod = (() => {
       healthColorsSaves:
         'HealthColors také sleduje záchranné hody proti smrti a nastavuje značky umírání. Jeden z nich vypněte (!aura deathsaves off), aby se o značky nepřetahovaly.',
       settingChanged: '{setting} je nyní {value}.',
-      settingRejected: '"{value}" není platná hodnota pro {setting}.',
-      unknownSetting: 'Žádné nastavení s názvem "{setting}" neexistuje.',
+      settingRejected: '„{value}“ není platná hodnota nastavení {setting}.',
+      unknownSetting: 'Nastavení s názvem „{setting}“ neexistuje.',
       markerUnknown:
-        'Tato hra nemá značku "{marker}", takže se nezobrazí. Použijte !deathtracker markers a uvidíte názvy, které můžete použít.',
+        'Tato hra nemá značku „{marker}“, takže se nezobrazí. Dostupné názvy zobrazíte příkazem !deathtracker markers.',
       checked: 'Zkontrolováno tokenů: {count}.',
       cleared: 'Značky DeathTrackeru odstraněny z tokenů: {count}.',
       restored: 'Vráceno tokenů: {count}.',
@@ -1346,10 +1352,10 @@ const DeathTrackerMod = (() => {
       notDown: 'Žádný z těchto tokenů není PC s 0 životy.',
       synced: '{name}: úspěchy {s}, neúspěchy {f}.',
       macroCreated:
-        'Vytvořena akce tokenu "{macro}". Hráč vybere svůj token a klikne na ni po hodu proti smrti.',
-      journalRebuilt: 'Podklady "{help}" a "{deck}" byly znovu sestaveny.',
+        'Vytvořena akce tokenu „{macro}“. Hráč po hodu proti smrti vybere svůj token a klikne na ni.',
+      journalRebuilt: 'Podklady „{help}“ a „{deck}“ byly znovu sestaveny.',
       resetDone: 'Nastavení je zpět na výchozích hodnotách.',
-      restartNotNeeded: 'Restart není potřeba: nová lišta se používá od teď.',
+      restartNotNeeded: 'Restart není potřeba: nová lišta platí okamžitě.',
     },
     status: {
       healthy: 'Zdravý',
@@ -1398,18 +1404,18 @@ const DeathTrackerMod = (() => {
       clear: 'Odstranit značky',
       pc: 'Nastavit jako PC',
       npc: 'Nastavit jako NPC',
-      auto: 'Rozhodnout automaticky',
+      auto: 'Automaticky',
       markers: 'Značky',
       macro: 'Vytvořit makro hodu proti smrti',
       rebuild: 'Znovu sestavit podklady',
-      reset: 'Obnovit nastavení',
+      reset: 'Výchozí nastavení',
       on: 'Zap',
       off: 'Vyp',
       back: 'Zpět',
     },
     prompts: {
       marker: 'Značka',
-      percent: 'Zakrvácený při nebo pod (% maxima)',
+      percent: 'Zakrvácený na této hodnotě nebo pod ní (% maxima)',
       fields: 'Názvy polí oddělené čárkami',
       fx: 'Efekt (typ-barva)',
       language: 'Jazyk',
@@ -1455,7 +1461,7 @@ const DeathTrackerMod = (() => {
     choices: {
       hpBar: { 1: 'Lišta 1', 2: 'Lišta 2', 3: 'Lišta 3' },
       pcDetection: { auto: 'Hráči nebo deník', players: 'Ovládaný hráčem' },
-      deathLayer: { none: 'Zůstat na místě', gmlayer: 'Vrstva PJ', map: 'Vrstva mapy' },
+      deathLayer: { none: 'Nepřesouvat', gmlayer: 'Vrstva PJ', map: 'Vrstva mapy' },
       deathTurnOrder: { keep: 'Ponechat', remove: 'Odebrat' },
       deathActionsFor: { npc: 'NPC', all: 'NPC i PC' },
       announce: { off: 'Vyp', gm: 'PJ', controllers: 'PJ a hráči' },
@@ -1479,11 +1485,12 @@ const DeathTrackerMod = (() => {
       set: 'Změnit nastavení.',
       reset: 'Vrátit všechna nastavení na výchozí hodnoty.',
       config: 'Příkazy verze 0.1: otevřít nastavení, nebo jedno změnit (config bar|2).',
-      journal: 'Znovu sestavit podklady Help a Command Deck.',
+      journal: 'Znovu sestavit podklady s nápovědou a panelem příkazů.',
       help: 'Zobrazit tento seznam.',
-      ids: 'Přidejte --ids id1,id2 pro práci s tokeny podle ID místo výběru.',
+      ids: 'Přidejte --ids id1,id2, chcete-li určit tokeny podle ID místo výběru.',
     },
     deck: {
+      title: 'Panel příkazů',
       menuTitle: 'Nabídka',
       menuDesc: 'Nabídka, stav, nastavení a nápověda.',
       selectedTitle: 'Vybrané tokeny',
@@ -1492,12 +1499,12 @@ const DeathTrackerMod = (() => {
       roleDesc: 'Pro postavy vybraných tokenů.',
       toolsTitle: 'Nástroje',
       toolsDesc: 'Značky, makro hodu proti smrti a tyto podklady.',
-      footer: 'Úplný návod je v podkladu "{help}".',
+      footer: 'Úplný návod najdete v podkladu „{help}“.',
     },
     handout: {
       versionLabel: 'Verze',
       subtitle: 'Zakrvácený, umírající, stabilizovaný a mrtvý podle životů a hodů proti smrti',
-      footer: 'Tlačítka pro všechny příkazy jsou v "{deck}".',
+      footer: 'Tlačítka všech příkazů najdete v podkladu „{deck}“.',
       overview: {
         heading: 'Přehled',
         body: 'DeathTracker sleduje lištu životů každého tokenu. Označuje tokeny, které jsou zakrvácené nebo mrtvé, sleduje záchranné hody proti smrti hráčských postav s 0 životy a umí přesunout mrtvé z mapy a vyřadit je z pořadí tahů.',
@@ -1505,18 +1512,18 @@ const DeathTrackerMod = (() => {
       quickStart: {
         heading: 'Rychlý start',
         steps: [
-          'Dejte životy do Lišty 1 (nebo zvolte jinou lištu v Nastavení).',
-          'Zraňte token: na polovině maxima dostane značku zakrvácení; na 0 dostane NPC značku smrti.',
+          'Mějte životy v liště 1 (nebo v Nastavení zvolte jinou lištu).',
+          'Zraňte token: na polovině maxima dostane značku zakrvácení, NPC na 0 dostane značku smrti.',
           'PC na 0 dostane značku umírání. Zaškrtávejte hody proti smrti v deníku: tři úspěchy ho stabilizují, tři neúspěchy znamenají smrt.',
           'Vyléčte ho nad 0 a značky zmizí.',
-          'Napište !deathtracker pro nabídku.',
+          'Nabídku otevřete příkazem !deathtracker.',
         ],
       },
       statuses: {
         heading: 'Stavy',
         points: [
-          'Zdravý: nad hranicí zakrvácení z maximálních životů (bez značky).',
-          'Zakrvácený: na této hranici nebo pod ní (50 %, pokud se nezmění).',
+          'Zdravý: životy nad hranicí zakrvácení (bez značky).',
+          'Zakrvácený: na této hranici nebo pod ní (výchozí je 50 % maxima).',
           'Umírající: PC s 0 životy, které hází záchranné hody proti smrti.',
           'Stabilizovaný: PC na 0 se třemi úspěchy, nebo stabilizované příkazem stable.',
           'Mrtvý: NPC na 0, PC se třemi neúspěchy, nebo PC zabité masivním zraněním.',
@@ -1526,11 +1533,11 @@ const DeathTrackerMod = (() => {
       deathSaves: {
         heading: 'Záchranné hody proti smrti',
         points: [
-          'Deník D&D 2024: čte se z deníku, jak se zaškrtávají políčka nebo hází hody.',
-          'Deník D&D 2014 a další se zaškrtávacími políčky: čte se z polí úspěchů a neúspěchů v Nastavení.',
-          'Deník si po vyléčení ponechává stará zaškrtnutí, takže se hody počítají od chvíle, kdy PC klesne na 0. Se zapnutým Mazat políčka v deníku DeathTracker vymaže políčka v deníku, když PC klesne na 0 a když je vyléčeno, a zobrazí políčka hodů proti smrti v deníku D&D 2024, když PC klesne na 0 z lišty tokenu.',
+          'Deník D&D 2024: hody se čtou z deníku, jakmile se zaškrtne políčko nebo hodí kostkou.',
+          'Deník D&D 2014 a další se zaškrtávacími políčky: hody se čtou z polí úspěchů a neúspěchů zadaných v Nastavení.',
+          'Deník si po vyléčení ponechává stará zaškrtnutí, takže se hody počítají od chvíle, kdy PC klesne na 0. Když je zapnuto Mazat políčka v deníku, DeathTracker vymaže políčka v deníku, když PC klesne na 0 a když je vyléčeno, a zobrazí políčka hodů proti smrti v deníku D&D 2024, když PC klesne na 0 z lišty tokenu.',
           'Pokud deník nelze přečíst, vytvořte makro hodu proti smrti (!deathtracker macro): hráči vyberou svůj token a kliknou na něj po každém hodu.',
-          'Kdo je PC: token nebo postava ovládaná hráčem, nebo (Hráči nebo deník) taková, jejíž deník uvádí, že není NPC. Použijte Nastavit jako PC / Nastavit jako NPC pro rozhodnutí u postavy.',
+          'Kdo je PC: token nebo postava ovládaná hráčem, nebo (u volby Hráči nebo deník) postava, jejíž deník neuvádí, že jde o NPC. Tlačítky Nastavit jako PC / Nastavit jako NPC to určíte u konkrétní postavy.',
         ],
       },
       onDeath: {
@@ -1538,14 +1545,14 @@ const DeathTrackerMod = (() => {
         points: [
           'Přesunout mrtvé do vrstvy PJ nebo do vrstvy mapy a vyřadit je z pořadí tahů. Obojí je na začátku vypnuté.',
           'Platí jen pro NPC, pokud není nastaveno NPC i PC.',
-          'Vyléčení mrtvého tokenu odstraní jeho značky, ale nepřesune ho zpět. Vyberte ho a použijte Obnovit (vrátí se do pořadí tahů se svou iniciativou).',
+          'Vyléčení mrtvého tokenu odstraní jeho značky, ale nepřesune ho zpět. Vyberte ho a stiskněte Obnovit (vrátí se do pořadí tahů se svou iniciativou).',
           'Masivní zranění (na začátku vypnuté): PC, jehož lišta klesne pod 0 alespoň o jeho maximum, okamžitě zemře. Deník 2024 se zastaví na 0, takže to funguje jen tehdy, když se do lišty zapíše hodnota pod 0.',
         ],
       },
       healthColors: {
         heading: 'HealthColors a další Mody',
         points: [
-          'Kdo co obsluhuje (v Nastavení) určuje, který Mod obsluhuje hody proti smrti (se značkami umírání, stabilizace a smrti), barvy zdraví a efekty zranění/léčení: DeathTracker, HealthColors nebo Vyp. HealthColors 2.5 a novější nabízí stejnou volbu a její změna v kterémkoli z obou Modů platí pro oba.',
+          'Volba Kdo co obsluhuje v Nastavení určuje, který Mod má na starosti hody proti smrti (se značkami umírání, stabilizace a smrti), barvy zdraví a efekty zranění/léčení: DeathTracker, HealthColors nebo Vyp. HealthColors 2.5 a novější nabízí stejnou volbu a její změna v kterémkoli z obou Modů platí pro oba.',
           'Na začátku obsluhuje DeathTracker hody proti smrti a HealthColors barvy a efekty. Bez HealthColors obsluhuje DeathTracker všechny tři.',
           'HealthColors starší než 2.5 volbu nesdílí: vypněte v něm hody proti smrti příkazem !aura deathsaves off.',
           'Změny provedené TokenModem jsou zachyceny. Ostatní Mody mohou po změně životů zavolat DeathTracker.check(token).',
@@ -1592,7 +1599,7 @@ const DeathTrackerMod = (() => {
           announce:
             'Komu se oznámí, když PC padne, stabilizuje se, zemře nebo vstane: off, gm nebo controllers.',
           deathLayer: 'Přesunout mrtvé do: none, gmlayer nebo map.',
-          deathTurnOrder: 'keep nebo remove mrtvé v pořadí tahů.',
+          deathTurnOrder: 'keep: mrtvé v pořadí tahů ponechat; remove: odebrat je z něj.',
           deathActionsFor: 'npc: přesun a pořadí tahů platí pro NPC; all: i pro PC.',
           tintPlayers: 'Zabarvovat PC od zelené po červenou, jak ztrácejí životy.',
           tintNpcs: 'Zabarvovat NPC stejným způsobem.',
@@ -1631,7 +1638,7 @@ const DeathTrackerMod = (() => {
       troubleshooting: {
         heading: 'Řešení problémů',
         points: [
-          'Nic se neděje: zkontrolujte lištu životů v Nastavení a že lišta obsahuje číslo.',
+          'Nic se neděje: zkontrolujte v Nastavení lištu životů a to, zda je v ní číslo.',
           'S PC se zachází jako s NPC: vyberte ho a stiskněte Nastavit jako PC, nebo nechte postavu ovládat hráče.',
           'Značka se nezobrazuje: použijte !deathtracker markers a vyberte název ze seznamu.',
           'Životy změněné jiným Modem nejsou zachyceny: ten Mod by měl zavolat DeathTracker.check(token).',
@@ -1654,17 +1661,17 @@ const DeathTrackerMod = (() => {
     },
     errors: {
       gmOnly: 'Tento příkaz DeathTrackeru může použít jen PJ.',
-      unknownCommand: 'DeathTracker nemá příkaz "{command}".',
+      unknownCommand: 'DeathTracker nemá příkaz „{command}“.',
       noTokens: 'Nejprve vyberte jeden nebo více tokenů (nebo přidejte --ids).',
       notYourToken: 'Tento token neovládáte.',
-      hint: 'Napište !deathtracker help pro seznam příkazů.',
+      hint: 'Seznam příkazů zobrazíte příkazem !deathtracker help.',
     },
   };
 
   var localeDa = {
     ready: {
       body: '**DeathTracker {version}** er klar.',
-      hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+      hint: 'Slå "{setting}" til under Indstillinger for at se et lille klar-kort, hver gang API-sandkassen starter.',
     },
     titles: {
       ready: 'DeathTracker er klar.',
@@ -1690,11 +1697,11 @@ const DeathTrackerMod = (() => {
         'Dette spil har ingen markør "{marker}", så den vises ikke. Brug !deathtracker markers for at se de navne, du kan bruge.',
       checked: 'Tjekkede {count} token(s).',
       cleared: 'Fjernede DeathTracker-markører fra {count} token(s).',
-      restored: 'Satte {count} token(s) tilbage.',
-      nothingToRestore: 'Ingen af de tokens blev flyttet af DeathTracker.',
+      restored: 'Satte {count} token(s) tilbage på plads.',
+      nothingToRestore: 'Ingen af disse tokens blev flyttet af DeathTracker.',
       roleSet: '{names}: {role}.',
       stabilised: 'Stabil: {count}.',
-      notDown: 'Ingen af de tokens er en PC på 0 livspoint.',
+      notDown: 'Ingen af disse tokens er en PC på 0 livspoint.',
       synced: '{name}: {s} succes(er), {f} fiasko(er).',
       macroCreated:
         'Tokenhandlingen "{macro}" er oprettet. En spiller vælger sin token og klikker på den efter at have slået et dødsredningsslag.',
@@ -1708,7 +1715,7 @@ const DeathTrackerMod = (() => {
       dying: 'Døende',
       stable: 'Stabil',
       dead: 'Død',
-      none: 'Ikke fulgt',
+      none: 'Følges ikke',
       pc: 'PC',
       npc: 'NPC',
       hp: 'LP {hp}/{max}',
@@ -1721,7 +1728,7 @@ const DeathTrackerMod = (() => {
       actions: 'Flyttet, da den døde',
     },
     announce: {
-      dying: '{name} er nede og døende.',
+      dying: '{name} er faldet og er døende.',
       stable: '{name} er stabil.',
       dead: '{name} er død.',
       up: '{name} er på benene igen.',
@@ -1818,7 +1825,8 @@ const DeathTrackerMod = (() => {
       status: 'Vis status for de valgte tokens, eller for hver fulgt token på din side.',
       check: 'Vurdér de valgte tokens igen (all: hver token på din side).',
       stable: 'Markér de valgte PC’er på 0 livspoint som stabile.',
-      clear: 'Tag DeathTrackers markører og farvetone af de valgte tokens, og glem dem.',
+      clear:
+        'Tag DeathTrackers markører og farvetone af de valgte tokens, og stop med at følge dem.',
       restore:
         'Sæt døde tokens, som DeathTracker har flyttet, tilbage på deres lag og i turrækkefølgen.',
       role: 'Behandl de valgte tokens’ karakterer som PC’er eller NPC’er, eller lad DeathTracker afgøre det.',
@@ -1830,11 +1838,12 @@ const DeathTrackerMod = (() => {
       set: 'Skift en indstilling.',
       reset: 'Sæt alle indstillinger tilbage til standard.',
       config: 'Kommandoer fra version 0.1: åbn indstillingerne, eller skift en (config bar|2).',
-      journal: 'Byg handouterne Hjælp og Command Deck op igen.',
+      journal: 'Byg handouterne Hjælp og Kommandopanel op igen.',
       help: 'Vis denne liste.',
       ids: 'Tilføj --ids id1,id2 for at arbejde på tokens efter ID i stedet for markeringen.',
     },
     deck: {
+      title: 'Kommandopanel',
       menuTitle: 'Menu',
       menuDesc: 'Menuen, status, indstillinger og hjælp.',
       selectedTitle: 'Valgte tokens',
@@ -1918,7 +1927,7 @@ const DeathTrackerMod = (() => {
         colDesc: 'Hvad den gør',
         rows: {
           showReadyMessage:
-            'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+            'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
           deathSavesBy:
             'Hvem der følger dødsredningsslag og sætter døende-, stabil- og død-markørerne: DeathTracker, HealthColors eller off. Delt med HealthColors.',
           coloursBy:
@@ -2006,7 +2015,7 @@ const DeathTrackerMod = (() => {
       },
     },
     errors: {
-      gmOnly: 'Kun GM kan bruge den DeathTracker-kommando.',
+      gmOnly: 'Kun GM kan bruge denne DeathTracker-kommando.',
       unknownCommand: 'DeathTracker har ingen kommando "{command}".',
       noTokens: 'Vælg en eller flere tokens først (eller tilføj --ids).',
       notYourToken: 'Du styrer ikke den token.',
@@ -2074,7 +2083,7 @@ const DeathTrackerMod = (() => {
       actions: 'Verplaatst bij overlijden',
     },
     announce: {
-      dying: '{name} is neergegaan en stervende.',
+      dying: '{name} is neergegaan en ligt op sterven.',
       stable: '{name} is stabiel.',
       dead: '{name} is gestorven.',
       up: '{name} staat weer op de been.',
@@ -2100,11 +2109,11 @@ const DeathTrackerMod = (() => {
       stable: 'Stabiliseren',
       restore: 'Terugzetten',
       clear: 'Markeringen wissen',
-      pc: 'Maak PC',
-      npc: 'Maak NPC',
+      pc: 'Markeer als PC',
+      npc: 'Markeer als NPC',
       auto: 'Automatisch bepalen',
       markers: 'Markeringen',
-      macro: 'Doodsreddingsworp-macro maken',
+      macro: 'Macro maken',
       rebuild: 'Handouts opnieuw opbouwen',
       reset: 'Instellingen resetten',
       on: 'Aan',
@@ -2113,7 +2122,7 @@ const DeathTrackerMod = (() => {
     },
     prompts: {
       marker: 'Markering',
-      percent: 'Bebloed op of onder (% van maximum)',
+      percent: 'Drempel voor Bebloed (% van maximum)',
       fields: 'Veldnamen gescheiden door komma’s',
       fx: 'Effect (type-kleur)',
       language: 'Taal',
@@ -2134,7 +2143,7 @@ const DeathTrackerMod = (() => {
       effectsBy: 'Schade- en genezingseffecten',
       language: 'Taal',
       hpBar: 'Levenspuntenbalk',
-      bloodiedPercent: 'Bebloed op',
+      bloodiedPercent: 'Drempel voor Bebloed',
       bloodiedMarker: 'Markering Bebloed',
       dyingMarker: 'Markering Stervend',
       stableMarker: 'Markering Stabiel',
@@ -2145,7 +2154,7 @@ const DeathTrackerMod = (() => {
       successFields: 'Succesvelden',
       failureFields: 'Mislukkingsvelden',
       massiveDamage: 'Enorme schade',
-      announce: 'Aankondigen',
+      announce: 'Meldingen',
       deathLayer: 'Doden verplaatsen naar',
       deathTurnOrder: 'Beurtvolgorde',
       deathActionsFor: 'Geldt voor',
@@ -2159,7 +2168,7 @@ const DeathTrackerMod = (() => {
     choices: {
       hpBar: { 1: 'Balk 1', 2: 'Balk 2', 3: 'Balk 3' },
       pcDetection: { auto: 'Spelers of blad', players: 'Bestuurd door een speler' },
-      deathLayer: { none: 'Blijven liggen', gmlayer: 'GM-laag', map: 'Kaartlaag' },
+      deathLayer: { none: 'Niet verplaatsen', gmlayer: 'GM-laag', map: 'Kaartlaag' },
       deathTurnOrder: { keep: 'Behouden', remove: 'Verwijderen' },
       deathActionsFor: { npc: 'NPC’s', all: 'NPC’s en PC’s' },
       announce: { off: 'Uit', gm: 'GM', controllers: 'GM en spelers' },
@@ -2184,11 +2193,12 @@ const DeathTrackerMod = (() => {
       set: 'Wijzig een instelling.',
       reset: 'Zet elke instelling terug op de standaardwaarde.',
       config: 'Commando’s van versie 0.1: open de instellingen, of wijzig er een (config bar|2).',
-      journal: 'Bouw de handouts Help en Command Deck opnieuw op.',
+      journal: 'Bouw de handouts "Help" en "Commandopaneel" opnieuw op.',
       help: 'Toon deze lijst.',
       ids: 'Voeg --ids id1,id2 toe om tokens op ID te bewerken in plaats van de selectie.',
     },
     deck: {
+      title: 'Commandopaneel',
       menuTitle: 'Menu',
       menuDesc: 'Het menu, de status, de instellingen en de help.',
       selectedTitle: 'Geselecteerde tokens',
@@ -2203,7 +2213,7 @@ const DeathTrackerMod = (() => {
       versionLabel: 'Versie',
       subtitle:
         'Bebloed, stervend, stabiel en dood, op basis van levenspunten en doodsreddingsworpen',
-      footer: 'Knoppen voor elk commando staan in "{deck}".',
+      footer: 'De knoppen voor alle commando’s staan in "{deck}".',
       overview: {
         heading: 'Overzicht',
         body: 'DeathTracker houdt de levenspuntenbalk van elk token in de gaten. Het markeert tokens die bebloed of dood zijn, houdt doodsreddingsworpen bij voor spelerpersonages met 0 levenspunten, en kan de doden van de kaart en uit de beurtvolgorde halen.',
@@ -2221,8 +2231,8 @@ const DeathTrackerMod = (() => {
       statuses: {
         heading: 'Statussen',
         points: [
-          'Gezond: boven het Bebloed-deel van de maximale levenspunten (geen markering).',
-          'Bebloed: op of onder dat deel (50% tenzij gewijzigd).',
+          'Gezond: boven de drempel voor Bebloed (geen markering).',
+          'Bebloed: op of onder die drempel (50% van de maximale levenspunten, tenzij gewijzigd).',
           'Stervend: een PC met 0 levenspunten die doodsreddingsworpen doet.',
           'Stabiel: een PC op 0 met drie successen, of gestabiliseerd met het commando stable.',
           'Dood: een NPC op 0, een PC met drie mislukkingen, of een PC gedood door enorme schade.',
@@ -2234,24 +2244,24 @@ const DeathTrackerMod = (() => {
         points: [
           'D&D 2024-blad: gelezen van het blad zodra vakjes worden aangevinkt of worpen worden gegooid.',
           'D&D 2014-blad en andere met selectievakjes: gelezen uit de succes- en mislukkingsvelden in Instellingen.',
-          'Het blad bewaart oude vinkjes na genezing, dus worpen worden geteld vanaf het moment dat de PC naar 0 gaat. Met Vakjes op blad wissen aan wist DeathTracker de vakjes op het blad wanneer de PC naar 0 gaat en wanneer hij genezen wordt, en toont het de doodsreddingsworp-vakjes van het D&D 2024-blad wanneer een PC via de tokenbalk naar 0 gaat.',
+          'Het blad bewaart oude vinkjes na genezing, dus worpen worden geteld vanaf het moment dat de PC naar 0 gaat. Staat "Vakjes op blad wissen" aan, dan wist DeathTracker de vakjes op het blad wanneer de PC naar 0 gaat en wanneer hij genezen wordt, en toont het de doodsreddingsworp-vakjes van het D&D 2024-blad wanneer een PC via de tokenbalk naar 0 gaat.',
           'Als het blad niet gelezen kan worden, maak dan de doodsreddingsworp-macro (!deathtracker macro): spelers selecteren hun token en klikken erop na elke worp.',
-          'Wie is een PC: een token of personage dat door een speler wordt bestuurd, of (Spelers of blad) een waarvan het blad zegt dat het geen NPC is. Gebruik Maak PC / Maak NPC om het voor een personage te bepalen.',
+          'Wie is een PC: een token of personage dat door een speler wordt bestuurd, of, met "Spelers of blad", een personage waarvan het blad zegt dat het geen NPC is. Met "Markeer als PC" / "Markeer als NPC" bepaal je het per personage zelf.',
         ],
       },
       onDeath: {
         heading: 'Als een token sterft',
         points: [
           'Verplaats de doden naar de GM-laag of de Kaartlaag, en haal ze uit de beurtvolgorde. Beide staan eerst uit.',
-          'Geldt alleen voor NPC’s, tenzij ingesteld op NPC’s en PC’s.',
-          'Een dood token genezen haalt zijn markeringen weg, maar verplaatst het niet terug. Selecteer het en gebruik Terugzetten (het komt terug in de beurtvolgorde met zijn initiatief).',
+          'Geldt alleen voor NPC’s, tenzij ingesteld op "NPC’s en PC’s".',
+          'Een dood token genezen haalt zijn markeringen weg, maar verplaatst het niet terug. Selecteer het en gebruik "Terugzetten" (het komt terug in de beurtvolgorde met zijn initiatief).',
           'Enorme schade (eerst uit): een PC wiens balk minstens zijn maximum onder 0 zakt, sterft meteen. Het 2024-blad stopt bij 0, dus dit werkt alleen als de waarde onder 0 in de balk wordt getypt.',
         ],
       },
       healthColors: {
         heading: 'HealthColors en andere Mods',
         points: [
-          'Wie doet wat, in Instellingen, bepaalt welke Mod doodsreddingsworpen (met de markeringen Stervend, Stabiel en Dood), gezondheidskleuren en schade-/genezingseffecten afhandelt: DeathTracker, HealthColors of Uit. HealthColors 2.5 en later toont dezelfde keuze, en een wijziging in de ene Mod geldt ook voor de andere.',
+          'De instelling "Wie doet wat" bepaalt welke Mod doodsreddingsworpen (met de markeringen Stervend, Stabiel en Dood), gezondheidskleuren en schade-/genezingseffecten afhandelt: DeathTracker, HealthColors of Uit. HealthColors 2.5 en later toont dezelfde keuze, en een wijziging in de ene Mod geldt ook voor de andere.',
           'Eerst handelt DeathTracker de doodsreddingsworpen af en HealthColors de kleuren en effecten. Zonder HealthColors handelt DeathTracker alle drie af.',
           'HealthColors vóór 2.5 deelt de keuze niet: zet daar de doodsreddingsworpen uit met !aura deathsaves off.',
           'Wijzigingen door TokenMod worden opgemerkt. Andere Mods kunnen DeathTracker.check(token) aanroepen na het wijzigen van levenspunten.',
@@ -2273,7 +2283,7 @@ const DeathTrackerMod = (() => {
         colDesc: 'Wat het doet',
         rows: {
           showReadyMessage:
-            'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
+            'Fluistert de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
           deathSavesBy:
             'Wie doodsreddingsworpen bijhoudt en de markeringen Stervend, Stabiel en Dood zet: DeathTracker, HealthColors of off. Gedeeld met HealthColors.',
           coloursBy:
@@ -2299,9 +2309,10 @@ const DeathTrackerMod = (() => {
           announce:
             'Wie het hoort wanneer een PC neergaat, stabiel wordt, sterft of opstaat: off, gm of controllers.',
           deathLayer: 'Verplaats de doden naar: none, gmlayer of map.',
-          deathTurnOrder: 'keep (behouden) of remove (verwijderen) de doden uit de beurtvolgorde.',
+          deathTurnOrder:
+            'De doden in de beurtvolgorde houden (keep) of eruit verwijderen (remove).',
           deathActionsFor:
-            'npc: verplaatsen en beurtvolgorde gelden voor NPC’s; all: ook voor PC’s.',
+            'npc: verplaatsen en uit de beurtvolgorde halen geldt voor NPC’s; all: ook voor PC’s.',
           tintPlayers: 'Kleur PC’s van groen naar rood naarmate ze levenspunten verliezen.',
           tintNpcs: 'Kleur NPC’s op dezelfde manier.',
           hurtFx: 'Speel een effect af wanneer een token levenspunten verliest.',
@@ -2341,7 +2352,7 @@ const DeathTrackerMod = (() => {
         heading: 'Problemen oplossen',
         points: [
           'Er gebeurt niets: controleer de levenspuntenbalk in Instellingen, en of de balk een getal bevat.',
-          'Een PC wordt als NPC behandeld: selecteer hem en druk op Maak PC, of laat een speler het personage besturen.',
+          'Een PC wordt als NPC behandeld: selecteer hem en druk op "Markeer als PC", of laat een speler het personage besturen.',
           'Een markering verschijnt niet: gebruik !deathtracker markers en kies een naam uit de lijst.',
           'Levenspunten gewijzigd door een andere Mod worden niet opgemerkt: die Mod moet DeathTracker.check(token) aanroepen.',
         ],
@@ -2543,6 +2554,7 @@ const DeathTrackerMod = (() => {
       ids: 'Add --ids id1,id2 to work on tokens by ID instead of the selection.',
     },
     deck: {
+      title: 'Command Deck',
       menuTitle: 'Menu',
       menuDesc: 'The menu, status, settings and help.',
       selectedTitle: 'Selected tokens',
@@ -2724,7 +2736,7 @@ const DeathTrackerMod = (() => {
   var localeFi = {
     ready: {
       body: '**DeathTracker {version}** on valmis.',
-      hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+      hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus "{setting}" käyttöön Asetuksissa.',
     },
     titles: {
       ready: 'DeathTracker on valmis.',
@@ -2781,7 +2793,7 @@ const DeathTrackerMod = (() => {
       actions: 'Siirretty kuollessaan',
     },
     announce: {
-      dying: '{name} on kaatunut ja kuolemassa.',
+      dying: '{name} on kaatunut ja kuolemaisillaan.',
       stable: '{name} on vakaa.',
       dead: '{name} on kuollut.',
       up: '{name} on taas jaloillaan.',
@@ -2842,7 +2854,7 @@ const DeathTrackerMod = (() => {
       effectsBy: 'Vahinko- ja parannustehosteet',
       language: 'Kieli',
       hpBar: 'Osumapistepalkki',
-      bloodiedPercent: 'Verinen kun',
+      bloodiedPercent: 'Verisen raja',
       bloodiedMarker: 'Verisen merkki',
       dyingMarker: 'Kuolevan merkki',
       stableMarker: 'Vakaan merkki',
@@ -2879,7 +2891,8 @@ const DeathTrackerMod = (() => {
       status: 'Näytä valittujen nappuloiden tila tai kaikkien sivusi seurattujen nappuloiden tila.',
       check: 'Arvioi valitut nappulat uudelleen (all: kaikki sivusi nappulat).',
       stable: 'Merkitse valitut PH:t, joilla on 0 osumapistettä, vakaiksi.',
-      clear: 'Poista DeathTrackerin merkit ja sävytys valituista nappuloista ja unohda ne.',
+      clear:
+        'Poista DeathTrackerin merkit ja sävytys valituista nappuloista ja lopeta niiden seuraaminen.',
       restore:
         'Palauta DeathTrackerin siirtämät kuolleet nappulat omalle tasolleen ja vuorojärjestykseen.',
       role: 'Kohtele valittujen nappuloiden hahmoja PH:inä tai EPH:inä, tai anna DeathTrackerin päättää.',
@@ -2891,11 +2904,12 @@ const DeathTrackerMod = (() => {
       set: 'Muuta asetusta.',
       reset: 'Palauta kaikki asetukset oletuksiin.',
       config: 'Version 0.1 komennot: avaa asetukset tai muuta yhtä (config bar|2).',
-      journal: 'Rakenna monisteet Help ja Command Deck uudelleen.',
+      journal: 'Rakenna monisteet Ohje ja Komentotaulu uudelleen.',
       help: 'Näytä tämä luettelo.',
       ids: 'Lisää --ids id1,id2 käsitelläksesi nappuloita tunnisteen mukaan valinnan sijaan.',
     },
     deck: {
+      title: 'Komentotaulu',
       menuTitle: 'Valikko',
       menuDesc: 'Valikko, tila, asetukset ja ohje.',
       selectedTitle: 'Valitut nappulat',
@@ -2979,7 +2993,7 @@ const DeathTrackerMod = (() => {
         colDesc: 'Mitä se tekee',
         rows: {
           showReadyMessage:
-            'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
+            'Kuiskaa PJ:lle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
           deathSavesBy:
             'Kuka seuraa kuolemanpelastusheittoja ja asettaa kuolevan, vakaan ja kuolleen merkit: DeathTracker, HealthColors tai off. Yhteinen HealthColorsin kanssa.',
           coloursBy:
@@ -3007,7 +3021,7 @@ const DeathTrackerMod = (() => {
           announce:
             'Kenelle kerrotaan, kun PH kaatuu, vakautuu, kuolee tai nousee: off, gm tai controllers.',
           deathLayer: 'Minne kuolleet siirretään: none, gmlayer tai map.',
-          deathTurnOrder: 'keep tai remove kuolleet vuorojärjestyksessä.',
+          deathTurnOrder: 'Kuolleet vuorojärjestyksessä: keep (pidä) tai remove (poista).',
           deathActionsFor: 'npc: siirto ja vuorojärjestys koskevat EPH:ita; all: myös PH:ita.',
           tintPlayers: 'Sävytä PH:t vihreästä punaiseen, kun ne menettävät osumapisteitä.',
           tintNpcs: 'Sävytä EPH:t samalla tavalla.',
@@ -3025,9 +3039,9 @@ const DeathTrackerMod = (() => {
         rows: {
           check: 'Arvioi nappula nyt (kun olet muuttanut sen osumapisteitä Modista).',
           getStatus: 'Nappulan tila: healthy, bloodied, dying, stable, dead tai null.',
-          onStatusChange: 'Saa tieto, kun tila muuttuu ({token, status, previous, isPc}).',
+          onStatusChange: 'Saa tieto siitä, kun tila muuttuu ({token, status, previous, isPc}).',
           observe:
-            'Versio 0.1: saa tieto (token, prev), kun DeathTracker on käsitellyt osumapisteiden muutoksen.',
+            'Versio 0.1: saa tieto (token, prev) sen jälkeen, kun DeathTracker on käsitellyt osumapisteiden muutoksen.',
           managing:
             'True, kun DeathTracker seuraa kuolemanpelastusheittoja: ne ovat päällä, ja DeathTracker on valittu hoitamaan ne (HealthColors käyttää tätä).',
           ownersChanged:
@@ -3039,7 +3053,7 @@ const DeathTrackerMod = (() => {
         points: [
           'Merkki-, palkki-, sävytys- ja tehosteasetuksesi siirretään.',
           '!dead toimii yhä, samoin !dead config ja !dead reset.',
-          'PH:iden Unconscious-merkki on nyt Kuolevan merkki.',
+          'PH:iden Tajuton-merkki (Unconscious) on nyt Kuolevan merkki.',
           'Palkin vaihtaminen ei enää vaadi uudelleenkäynnistystä.',
         ],
       },
@@ -3089,7 +3103,7 @@ const DeathTrackerMod = (() => {
       settings: 'Paramètres DeathTracker',
       help: 'Commandes DeathTracker',
       announce: 'DeathTracker',
-      markers: 'Marqueurs de token',
+      markers: 'Marqueurs de jeton',
     },
     messages: {
       readyHint: 'Tapez !deathtracker pour ouvrir le menu.',
@@ -3104,17 +3118,17 @@ const DeathTrackerMod = (() => {
       unknownSetting: 'Il n’y a pas de paramètre nommé « {setting} ».',
       markerUnknown:
         'Cette partie n’a pas de marqueur « {marker} », il ne s’affichera donc pas. Utilisez !deathtracker markers pour voir les noms utilisables.',
-      checked: '{count} token(s) vérifié(s).',
-      cleared: 'Marqueurs DeathTracker retirés de {count} token(s).',
-      restored: '{count} token(s) remis en place.',
-      nothingToRestore: 'Aucun de ces tokens n’a été déplacé par DeathTracker.',
+      checked: '{count} jeton(s) vérifié(s).',
+      cleared: 'Marqueurs DeathTracker retirés de {count} jeton(s).',
+      restored: '{count} jeton(s) remis en place.',
+      nothingToRestore: 'Aucun de ces jetons n’a été déplacé par DeathTracker.',
       roleSet: '{names} : {role}.',
       stabilised: 'Stables : {count}.',
-      notDown: 'Aucun de ces tokens n’est un PJ à 0 point de vie.',
+      notDown: 'Aucun de ces jetons n’est un PJ à 0 point de vie.',
       synced: '{name} : {s} réussite(s), {f} échec(s).',
       macroCreated:
-        'L’action de token « {macro} » a été créée. Un joueur sélectionne son token et clique dessus après avoir lancé un jet de sauvegarde contre la mort.',
-      journalRebuilt: 'Les handouts « {help} » et « {deck} » ont été reconstruits.',
+        'L’action de jeton « {macro} » a été créée. Un joueur sélectionne son jeton et clique dessus après avoir lancé un jet de sauvegarde contre la mort.',
+      journalRebuilt: 'Les documents « {help} » et « {deck} » ont été recréés.',
       resetDone: 'Les paramètres sont revenus à leurs valeurs par défaut.',
       restartNotNeeded: 'Pas besoin de redémarrer : la nouvelle barre est utilisée dès maintenant.',
     },
@@ -3130,10 +3144,10 @@ const DeathTrackerMod = (() => {
       hp: 'PV {hp}/{max}',
       hpNoMax: 'PV {hp}',
       saves: 'Jets contre la mort : {s} réussite(s), {f} échec(s)',
-      unnamed: 'Un token',
-      noneHere: 'Aucun token avec des points de vie sur cette page pour l’instant.',
+      unnamed: 'Un jeton',
+      noneHere: 'Aucun jeton avec des points de vie sur cette page pour l’instant.',
       page: 'Page : {page}',
-      selected: 'Tokens sélectionnés',
+      selected: 'Jetons sélectionnés',
       actions: 'Déplacé à sa mort',
     },
     announce: {
@@ -3149,7 +3163,7 @@ const DeathTrackerMod = (() => {
       down: 'PJ à terre',
       noneDown: 'Aucun PJ n’est à terre.',
       tools: 'Outils',
-      sandbox: 'Sandbox des Mods : {version}',
+      sandbox: 'Bac à sable des Mods : {version}',
       sandboxUnknown: 'inconnue',
       hcNote: 'HealthColors est installé.',
     },
@@ -3164,12 +3178,12 @@ const DeathTrackerMod = (() => {
       stable: 'Stabiliser',
       restore: 'Remettre en place',
       clear: 'Retirer les marqueurs',
-      pc: 'Faire un PJ',
-      npc: 'Faire un PNJ',
+      pc: 'Passer en PJ',
+      npc: 'Passer en PNJ',
       auto: 'Décider automatiquement',
       markers: 'Marqueurs',
       macro: 'Créer la macro de jet contre la mort',
-      rebuild: 'Reconstruire les handouts',
+      rebuild: 'Recréer les documents',
       reset: 'Réinitialiser les paramètres',
       on: 'Activé',
       off: 'Désactivé',
@@ -3177,7 +3191,7 @@ const DeathTrackerMod = (() => {
     },
     prompts: {
       marker: 'Marqueur',
-      percent: 'Ensanglanté à ou sous (% du maximum)',
+      percent: 'Seuil Ensanglanté (% du maximum)',
       fields: 'Noms des champs séparés par des virgules',
       fx: 'Effet (type-couleur)',
       language: 'Langue',
@@ -3187,7 +3201,7 @@ const DeathTrackerMod = (() => {
       hp: 'Points de vie',
       markers: 'Marqueurs',
       deathSaves: 'Jets de sauvegarde contre la mort (PJ)',
-      onDeath: 'Quand un token meurt',
+      onDeath: 'Quand un jeton meurt',
       looks: 'Teinte et effets',
       general: 'Général',
     },
@@ -3198,7 +3212,7 @@ const DeathTrackerMod = (() => {
       effectsBy: 'Effets de blessure et de soin',
       language: 'Langue',
       hpBar: 'Barre des points de vie',
-      bloodiedPercent: 'Ensanglanté à',
+      bloodiedPercent: 'Seuil Ensanglanté',
       bloodiedMarker: 'Marqueur Ensanglanté',
       dyingMarker: 'Marqueur Mourant',
       stableMarker: 'Marqueur Stable',
@@ -3209,7 +3223,7 @@ const DeathTrackerMod = (() => {
       successFields: 'Champs de réussite',
       failureFields: 'Champs d’échec',
       massiveDamage: 'Dégâts massifs',
-      announce: 'Annoncer',
+      announce: 'Annonces',
       deathLayer: 'Déplacer les morts vers',
       deathTurnOrder: 'Ordre de tour',
       deathActionsFor: 'S’applique à',
@@ -3223,7 +3237,7 @@ const DeathTrackerMod = (() => {
     choices: {
       hpBar: { 1: 'Barre 1', 2: 'Barre 2', 3: 'Barre 3' },
       pcDetection: { auto: 'Joueurs ou fiche', players: 'Contrôlé par un joueur' },
-      deathLayer: { none: 'Ne bouge pas', gmlayer: 'Calque MJ', map: 'Calque Carte' },
+      deathLayer: { none: 'Ne pas déplacer', gmlayer: 'Calque MJ', map: 'Calque Carte' },
       deathTurnOrder: { keep: 'Garder', remove: 'Retirer' },
       deathActionsFor: { npc: 'PNJ', all: 'PNJ et PJ' },
       announce: { off: 'Désactivé', gm: 'MJ', controllers: 'MJ et joueurs' },
@@ -3232,52 +3246,53 @@ const DeathTrackerMod = (() => {
     },
     help: {
       menu: 'Ouvrir le menu.',
-      status: 'Afficher l’état des tokens sélectionnés, ou de chaque token suivi sur votre page.',
-      check: 'Réévaluer les tokens sélectionnés (all : chaque token de votre page).',
+      status: 'Afficher l’état des jetons sélectionnés, ou de chaque jeton suivi sur votre page.',
+      check: 'Réévaluer les jetons sélectionnés (all : chaque jeton de votre page).',
       stable: 'Marquer comme stables les PJ sélectionnés à 0 point de vie.',
       clear:
-        'Retirer les marqueurs et la teinte de DeathTracker des tokens sélectionnés et les oublier.',
+        'Retirer les marqueurs et la teinte de DeathTracker des jetons sélectionnés et les oublier.',
       restore:
-        'Remettre les tokens morts déplacés par DeathTracker sur leur calque et dans l’ordre de tour.',
-      role: 'Traiter les personnages des tokens sélectionnés comme PJ ou PNJ, ou laisser DeathTracker décider.',
+        'Remettre les jetons morts déplacés par DeathTracker sur leur calque et dans l’ordre de tour.',
+      role: 'Traiter les personnages des jetons sélectionnés comme PJ ou PNJ, ou laisser DeathTracker décider.',
       markers: 'Lister les marqueurs de cette partie, avec les noms à utiliser.',
       macro:
-        'Créer une action de token sur laquelle les joueurs cliquent pour envoyer leurs jets contre la mort (pour les fiches que DeathTracker ne sait pas lire).',
+        'Créer une action de jeton sur laquelle les joueurs cliquent pour envoyer leurs jets contre la mort (pour les fiches que DeathTracker ne sait pas lire).',
       dsync: 'Envoyé par la macro de jet contre la mort.',
       settings: 'Ouvrir les paramètres.',
       set: 'Modifier un paramètre.',
       reset: 'Remettre chaque paramètre à sa valeur par défaut.',
       config:
         'Commandes de la version 0.1 : ouvrir les paramètres, ou en modifier un (config bar|2).',
-      journal: 'Reconstruire les handouts Aide et Command Deck.',
+      journal: 'Recréer les documents « Aide » et « Tableau de commandes ».',
       help: 'Afficher cette liste.',
-      ids: 'Ajoutez --ids id1,id2 pour agir sur des tokens par ID au lieu de la sélection.',
+      ids: 'Ajoutez --ids id1,id2 pour agir sur des jetons par ID au lieu de la sélection.',
     },
     deck: {
+      title: 'Tableau de commandes',
       menuTitle: 'Menu',
       menuDesc: 'Le menu, l’état, les paramètres et l’aide.',
-      selectedTitle: 'Tokens sélectionnés',
-      selectedDesc: 'Sélectionnez des tokens sur la carte, puis appuyez sur un bouton.',
+      selectedTitle: 'Jetons sélectionnés',
+      selectedDesc: 'Sélectionnez des jetons sur la carte, puis appuyez sur un bouton.',
       roleTitle: 'PJ ou PNJ',
-      roleDesc: 'Pour les personnages des tokens sélectionnés.',
+      roleDesc: 'Pour les personnages des jetons sélectionnés.',
       toolsTitle: 'Outils',
-      toolsDesc: 'Les marqueurs, la macro de jet contre la mort et ces handouts.',
-      footer: 'Le guide complet se trouve dans le handout « {help} ».',
+      toolsDesc: 'Les marqueurs, la macro de jet contre la mort et ces documents.',
+      footer: 'Le guide complet se trouve dans le document « {help} ».',
     },
     handout: {
       versionLabel: 'Version',
       subtitle:
         'Ensanglanté, mourant, stable et mort, d’après les points de vie et les jets contre la mort',
-      footer: 'Des boutons pour chaque commande se trouvent dans « {deck} ».',
+      footer: 'Les boutons de toutes les commandes se trouvent dans « {deck} ».',
       overview: {
         heading: 'Présentation',
-        body: 'DeathTracker surveille la barre des points de vie de chaque token. Il marque les tokens ensanglantés ou morts, suit les jets de sauvegarde contre la mort des personnages joueurs à 0 point de vie, et peut retirer les morts de la carte et de l’ordre de tour.',
+        body: 'DeathTracker surveille la barre des points de vie de chaque jeton. Il marque les jetons ensanglantés ou morts, suit les jets de sauvegarde contre la mort des personnages joueurs à 0 point de vie, et peut retirer les morts de la carte et de l’ordre de tour.',
       },
       quickStart: {
         heading: 'Démarrage rapide',
         steps: [
           'Mettez les points de vie dans la Barre 1 (ou choisissez une autre barre dans les Paramètres).',
-          'Infligez des dégâts à un token : à la moitié de son maximum, il reçoit le marqueur Ensanglanté ; à 0, un PNJ reçoit le marqueur Mort.',
+          'Infligez des dégâts à un jeton : à la moitié de son maximum, il reçoit le marqueur Ensanglanté ; à 0, un PNJ reçoit le marqueur Mort.',
           'Un PJ à 0 reçoit le marqueur Mourant. Cochez les jets contre la mort sur la fiche : trois réussites le rendent Stable, trois échecs Mort.',
           'Soignez-le au-dessus de 0 et les marqueurs disparaissent.',
           'Tapez !deathtracker pour le menu.',
@@ -3286,8 +3301,8 @@ const DeathTrackerMod = (() => {
       statuses: {
         heading: 'États',
         points: [
-          'En bonne santé : au-dessus de la part Ensanglanté des points de vie maximum (aucun marqueur).',
-          'Ensanglanté : à cette part ou en dessous (50 % sauf modification).',
+          'En bonne santé : au-dessus du seuil Ensanglanté (aucun marqueur).',
+          'Ensanglanté : au seuil ou en dessous (50 % des points de vie maximum, sauf modification).',
           'Mourant : un PJ à 0 point de vie qui fait des jets de sauvegarde contre la mort.',
           'Stable : un PJ à 0 avec trois réussites, ou stabilisé avec la commande stable.',
           'Mort : un PNJ à 0, un PJ avec trois échecs, ou un PJ tué par des dégâts massifs.',
@@ -3299,27 +3314,27 @@ const DeathTrackerMod = (() => {
         points: [
           'Fiche D&D 2024 : lue sur la fiche quand les cases sont cochées ou les jets lancés.',
           'Fiche D&D 2014 et autres fiches à cases : lue dans les champs de réussite et d’échec des Paramètres.',
-          'La fiche garde les anciennes coches après les soins, donc les jets sont comptés à partir du moment où le PJ tombe à 0. Avec Vider les cases de la fiche activé, DeathTracker vide les cases de la fiche quand le PJ tombe à 0 et quand il est soigné, et affiche les cases de jets contre la mort de la fiche D&D 2024 quand un PJ tombe à 0 depuis la barre du token.',
-          'Si la fiche ne peut pas être lue, créez la macro de jet contre la mort (!deathtracker macro) : les joueurs sélectionnent leur token et cliquent dessus après chaque jet.',
-          'Qui est un PJ : un token ou un personnage contrôlé par un joueur, ou (Joueurs ou fiche) un personnage dont la fiche indique qu’il n’est pas un PNJ. Utilisez Faire un PJ / Faire un PNJ pour décider pour un personnage.',
+          'La fiche garde les anciennes coches après les soins, donc les jets sont comptés à partir du moment où le PJ tombe à 0. Si « Vider les cases de la fiche » est activé, DeathTracker vide les cases de la fiche quand le PJ tombe à 0 et quand il est soigné, et affiche les cases de jets contre la mort de la fiche D&D 2024 quand un PJ tombe à 0 depuis la barre du jeton.',
+          'Si la fiche ne peut pas être lue, créez la macro de jet contre la mort (!deathtracker macro) : les joueurs sélectionnent leur jeton et cliquent dessus après chaque jet.',
+          'Qui est un PJ : un jeton ou un personnage contrôlé par un joueur, ou (Joueurs ou fiche) un personnage dont la fiche indique qu’il n’est pas un PNJ. Utilisez « Passer en PJ » / « Passer en PNJ » pour trancher au cas par cas.',
         ],
       },
       onDeath: {
-        heading: 'Quand un token meurt',
+        heading: 'Quand un jeton meurt',
         points: [
           'Déplacer les morts vers le calque MJ ou le calque Carte, et les retirer de l’ordre de tour. Les deux sont désactivés au départ.',
-          'S’applique aux PNJ seulement, sauf si réglé sur PNJ et PJ.',
-          'Soigner un token mort retire ses marqueurs mais ne le remet pas en place. Sélectionnez-le et utilisez Remettre en place (il revient dans l’ordre de tour avec son initiative).',
+          'Ne concerne que les PNJ, sauf si le paramètre est réglé sur « PNJ et PJ ».',
+          'Soigner un jeton mort retire ses marqueurs mais ne le remet pas en place. Sélectionnez-le et utilisez « Remettre en place » (il revient dans l’ordre de tour avec son initiative).',
           'Dégâts massifs (désactivé au départ) : un PJ dont la barre descend sous 0 d’au moins son maximum meurt sur le coup. La fiche 2024 s’arrête à 0, donc cela ne fonctionne que si la barre est saisie sous 0.',
         ],
       },
       healthColors: {
         heading: 'HealthColors et autres Mods',
         points: [
-          'Qui gère quoi, dans les Paramètres, choisit quel Mod s’occupe des jets contre la mort (avec les marqueurs Mourant, Stable et Mort), des couleurs de santé et des effets de blessure et de soin : DeathTracker, HealthColors ou Désactivé. À partir de la version 2.5, HealthColors affiche le même choix, et le modifier dans l’un des deux Mods le modifie pour les deux.',
+          'Le réglage « Qui gère quoi », dans les Paramètres, détermine quel Mod s’occupe des jets contre la mort (avec les marqueurs Mourant, Stable et Mort), des couleurs de santé et des effets de blessure et de soin : DeathTracker, HealthColors ou Désactivé. À partir de la version 2.5, HealthColors affiche le même choix, et le modifier dans l’un des deux Mods le modifie pour les deux.',
           'Au départ, DeathTracker gère les jets contre la mort et HealthColors les couleurs et les effets. Sans HealthColors, DeathTracker gère les trois.',
           'Les versions de HealthColors antérieures à 2.5 ne partagent pas ce choix : désactivez leurs jets contre la mort avec !aura deathsaves off.',
-          'Les modifications faites par TokenMod sont vues. Les autres Mods peuvent appeler DeathTracker.check(token) après avoir modifié des points de vie.',
+          'Les modifications faites par TokenMod sont prises en compte. Les autres Mods peuvent appeler DeathTracker.check(token) après avoir modifié des points de vie.',
           'DeathTracker ne retire que les marqueurs qu’il a posés lui-même.',
         ],
       },
@@ -3342,13 +3357,13 @@ const DeathTrackerMod = (() => {
           deathSavesBy:
             'Qui suit les jets contre la mort et pose les marqueurs Mourant, Stable et Mort : DeathTracker, HealthColors ou off. Partagé avec HealthColors.',
           coloursBy:
-            'Qui colore les tokens selon leurs points de vie : DeathTracker (sa teinte), HealthColors ou off. Partagé avec HealthColors.',
+            'Qui colore les jetons selon leurs points de vie : DeathTracker (sa teinte), HealthColors ou off. Partagé avec HealthColors.',
           effectsBy:
             'Qui joue les effets de blessure et de soin : DeathTracker, HealthColors ou off. Partagé avec HealthColors.',
-          language: 'Langue des menus, des messages et des handouts.',
+          language: 'Langue des menus, des messages et des documents.',
           hpBar: 'La barre qui contient les points de vie (1, 2 ou 3).',
           bloodiedPercent:
-            'Ensanglanté à ou sous ce pourcentage des points de vie maximum (0 désactive Ensanglanté).',
+            'Ensanglanté à ce pourcentage des points de vie maximum ou en dessous (0 désactive Ensanglanté).',
           bloodiedMarker: 'Marqueur pour Ensanglanté (none pour aucun marqueur).',
           dyingMarker: 'Marqueur pour un PJ mourant.',
           stableMarker: 'Marqueur pour un PJ stable.',
@@ -3370,9 +3385,9 @@ const DeathTrackerMod = (() => {
             'npc : le déplacement et l’ordre de tour s’appliquent aux PNJ ; all : aussi aux PJ.',
           tintPlayers: 'Teinter les PJ du vert au rouge à mesure qu’ils perdent des points de vie.',
           tintNpcs: 'Teinter les PNJ de la même façon.',
-          hurtFx: 'Jouer un effet quand un token perd des points de vie.',
+          hurtFx: 'Jouer un effet quand un jeton perd des points de vie.',
           hurtFxType: 'Cet effet, sous la forme type-couleur (splatter-blood).',
-          healFx: 'Jouer un effet quand un token gagne des points de vie.',
+          healFx: 'Jouer un effet quand un jeton gagne des points de vie.',
           healFxType: 'Cet effet (glow-holy).',
         },
       },
@@ -3383,15 +3398,15 @@ const DeathTrackerMod = (() => {
         colDesc: 'Ce qu’elle fait',
         rows: {
           check:
-            'Évaluer un token tout de suite (après avoir modifié ses points de vie depuis un Mod).',
-          getStatus: 'L’état d’un token : healthy, bloodied, dying, stable, dead ou null.',
+            'Évaluer un jeton tout de suite (après avoir modifié ses points de vie depuis un Mod).',
+          getStatus: 'L’état d’un jeton : healthy, bloodied, dying, stable, dead ou null.',
           onStatusChange: 'Être prévenu quand un état change ({token, status, previous, isPc}).',
           observe:
             'Version 0.1 : être prévenu (token, prev) après que DeathTracker a traité un changement de points de vie.',
           managing:
             'True quand DeathTracker suit les jets contre la mort : ils sont activés et DeathTracker est choisi pour les gérer (HealthColors l’utilise).',
           ownersChanged:
-            'Mettre les tokens à jour après un changement de qui gère quoi (HealthColors l’appelle).',
+            'Mettre les jetons à jour après un changement de qui gère quoi (HealthColors l’appelle).',
         },
       },
       upgrading: {
@@ -3407,9 +3422,9 @@ const DeathTrackerMod = (() => {
         heading: 'Dépannage',
         points: [
           'Rien ne se passe : vérifiez la barre des points de vie dans les Paramètres, et que la barre contient un nombre.',
-          'Un PJ est traité comme un PNJ : sélectionnez-le et appuyez sur Faire un PJ, ou laissez un joueur contrôler le personnage.',
+          'Un PJ est traité comme un PNJ : sélectionnez-le et appuyez sur « Passer en PJ », ou laissez un joueur contrôler le personnage.',
           'Un marqueur ne s’affiche pas : utilisez !deathtracker markers et choisissez un nom dans la liste.',
-          'Les points de vie modifiés par un autre Mod ne sont pas vus : ce Mod doit appeler DeathTracker.check(token).',
+          'Les points de vie modifiés par un autre Mod ne sont pas détectés : ce Mod doit appeler DeathTracker.check(token).',
         ],
       },
       languages: {
@@ -3430,8 +3445,8 @@ const DeathTrackerMod = (() => {
     errors: {
       gmOnly: 'Seul le MJ peut utiliser cette commande DeathTracker.',
       unknownCommand: 'DeathTracker n’a pas de commande « {command} ».',
-      noTokens: 'Sélectionnez d’abord un ou plusieurs tokens (ou ajoutez --ids).',
-      notYourToken: 'Vous ne contrôlez pas ce token.',
+      noTokens: 'Sélectionnez d’abord un ou plusieurs jetons (ou ajoutez --ids).',
+      notYourToken: 'Vous ne contrôlez pas ce jeton.',
       hint: 'Tapez !deathtracker help pour la liste des commandes.',
     },
   };
@@ -3465,7 +3480,7 @@ const DeathTrackerMod = (() => {
         'Dieses Spiel hat keinen Marker „{marker}“, daher wird er nicht angezeigt. Mit !deathtracker markers siehst du die Namen, die du verwenden kannst.',
       checked: '{count} Token geprüft.',
       cleared: 'DeathTracker-Marker von {count} Token entfernt.',
-      restored: '{count} Token zurückgesetzt.',
+      restored: '{count} Token zurückgeholt.',
       nothingToRestore: 'Keiner dieser Token wurde von DeathTracker verschoben.',
       roleSet: '{names}: {role}.',
       stabilised: 'Stabil: {count}.',
@@ -3521,13 +3536,13 @@ const DeathTrackerMod = (() => {
       settings: 'Einstellungen',
       help: 'Hilfe',
       stable: 'Stabilisieren',
-      restore: 'Zurücksetzen',
+      restore: 'Zurückholen',
       clear: 'Marker entfernen',
       pc: 'Zum SC machen',
       npc: 'Zum NSC machen',
       auto: 'Automatisch entscheiden',
       markers: 'Marker',
-      macro: 'Todesrettungswurf-Makro erstellen',
+      macro: 'Makro erstellen',
       rebuild: 'Handouts neu erstellen',
       reset: 'Einstellungen zurücksetzen',
       on: 'An',
@@ -3568,7 +3583,7 @@ const DeathTrackerMod = (() => {
       successFields: 'Erfolgsfelder',
       failureFields: 'Fehlschlagfelder',
       massiveDamage: 'Massiver Schaden',
-      announce: 'Ankündigen',
+      announce: 'Ansagen',
       deathLayer: 'Tote verschieben nach',
       deathTurnOrder: 'Zugreihenfolge',
       deathActionsFor: 'Gilt für',
@@ -3582,7 +3597,7 @@ const DeathTrackerMod = (() => {
     choices: {
       hpBar: { 1: 'Leiste 1', 2: 'Leiste 2', 3: 'Leiste 3' },
       pcDetection: { auto: 'Spieler oder Bogen', players: 'Von einem Spieler gesteuert' },
-      deathLayer: { none: 'Bleibt liegen', gmlayer: 'SL-Ebene', map: 'Kartenebene' },
+      deathLayer: { none: 'Nicht verschieben', gmlayer: 'SL-Ebene', map: 'Kartenebene' },
       deathTurnOrder: { keep: 'Behalten', remove: 'Entfernen' },
       deathActionsFor: { npc: 'NSC', all: 'NSC und SC' },
       announce: { off: 'Aus', gm: 'SL', controllers: 'SL und Spieler' },
@@ -3608,11 +3623,12 @@ const DeathTrackerMod = (() => {
       set: 'Eine Einstellung ändern.',
       reset: 'Jede Einstellung auf ihren Standardwert zurücksetzen.',
       config: 'Befehle aus Version 0.1: die Einstellungen öffnen oder eine ändern (config bar|2).',
-      journal: 'Die Handouts Hilfe und Command Deck neu erstellen.',
+      journal: 'Die Handouts „Hilfe“ und „Befehlsdeck“ neu erstellen.',
       help: 'Diese Liste zeigen.',
       ids: 'Füge --ids id1,id2 hinzu, um statt der Auswahl mit Token nach ID zu arbeiten.',
     },
     deck: {
+      title: 'Befehlsdeck',
       menuTitle: 'Menü',
       menuDesc: 'Menü, Status, Einstellungen und Hilfe.',
       selectedTitle: 'Ausgewählte Token',
@@ -3658,17 +3674,17 @@ const DeathTrackerMod = (() => {
         points: [
           'D&D-2024-Bogen: wird vom Bogen gelesen, wenn Kästchen angekreuzt oder Würfe gewürfelt werden.',
           'D&D-2014-Bogen und andere mit Kontrollkästchen: wird aus den Erfolgs- und Fehlschlagfeldern in den Einstellungen gelesen.',
-          'Der Bogen behält alte Kreuze nach der Heilung, daher werden Würfe ab dem Moment gezählt, in dem der SC auf 0 fällt. Mit Kästchen auf dem Bogen leeren leert DeathTracker die Kästchen des Bogens, wenn der SC auf 0 fällt und wenn er geheilt wird, und zeigt die Todesrettungswurf-Kästchen des D&D-2024-Bogens, wenn ein SC über die Token-Leiste auf 0 fällt.',
+          'Der Bogen behält alte Kreuze nach der Heilung, daher werden Würfe ab dem Moment gezählt, in dem der SC auf 0 fällt. Ist „Kästchen auf dem Bogen leeren“ an, leert DeathTracker die Kästchen des Bogens, wenn der SC auf 0 fällt und wenn er geheilt wird, und zeigt die Todesrettungswurf-Kästchen des D&D-2024-Bogens, wenn ein SC über die Token-Leiste auf 0 fällt.',
           'Wenn der Bogen nicht gelesen werden kann, erstelle das Todesrettungswurf-Makro (!deathtracker macro): Spieler wählen ihren Token aus und klicken es nach jedem Wurf an.',
-          'Wer ist ein SC: ein Token oder Charakter, den ein Spieler steuert, oder (Spieler oder Bogen) einer, dessen Bogen sagt, dass er kein NSC ist. Mit Zum SC machen / Zum NSC machen entscheidest du für einen Charakter.',
+          'Wer ist ein SC: ein Token oder Charakter, den ein Spieler steuert, oder (Spieler oder Bogen) einer, dessen Bogen sagt, dass er kein NSC ist. Mit „Zum SC machen“ / „Zum NSC machen“ legst du es für einen Charakter fest.',
         ],
       },
       onDeath: {
         heading: 'Wenn ein Token stirbt',
         points: [
           'Tote auf die SL-Ebene oder die Kartenebene verschieben und aus der Zugreihenfolge nehmen. Beides ist anfangs aus.',
-          'Gilt nur für NSC, außer es ist auf NSC und SC gestellt.',
-          'Einen toten Token zu heilen, nimmt seine Marker weg, verschiebt ihn aber nicht zurück. Wähle ihn aus und nutze Zurücksetzen (er kommt mit seiner Initiative zurück in die Zugreihenfolge).',
+          'Gilt nur für NSC, außer die Einstellung steht auf „NSC und SC“.',
+          'Einen toten Token zu heilen, nimmt seine Marker weg, verschiebt ihn aber nicht zurück. Wähle ihn aus und nutze „Zurückholen“ (er kommt mit seiner Initiative zurück in die Zugreihenfolge).',
           'Massiver Schaden (anfangs aus): ein SC, dessen Leiste um mindestens sein Maximum unter 0 fällt, stirbt sofort. Der 2024-Bogen hört bei 0 auf, daher funktioniert das nur, wenn die Leiste unter 0 eingetippt wird.',
         ],
       },
@@ -3685,7 +3701,7 @@ const DeathTrackerMod = (() => {
       commands: {
         heading: 'Befehle',
         intro:
-          'Jeder Befehl beginnt mit !deathtracker (oder !dt, oder !dead aus Version 0.1). Nur für den SL, außer dem Todesrettungswurf-Makro.',
+          'Jeder Befehl beginnt mit !deathtracker (oder !dt, oder !dead aus Version 0.1). Nur für die SL, ausgenommen das Todesrettungswurf-Makro.',
         colCommand: 'Befehl',
         colDesc: 'Was er tut',
       },
@@ -3755,7 +3771,7 @@ const DeathTrackerMod = (() => {
         },
       },
       upgrading: {
-        heading: 'Aktualisieren von 0.1',
+        heading: 'Umstieg von 0.1',
         points: [
           'Deine Einstellungen für Marker, Leiste, Tönung und Effekte werden übernommen.',
           '!dead funktioniert weiterhin, ebenso !dead config und !dead reset.',
@@ -3767,7 +3783,7 @@ const DeathTrackerMod = (() => {
         heading: 'Fehlerbehebung',
         points: [
           'Nichts passiert: Prüfe die Trefferpunkte-Leiste in den Einstellungen und ob die Leiste eine Zahl enthält.',
-          'Ein SC wird als NSC behandelt: Wähle ihn aus und drücke Zum SC machen, oder lass einen Spieler den Charakter steuern.',
+          'Ein SC wird als NSC behandelt: Wähle ihn aus und drücke „Zum SC machen“ oder lass einen Spieler den Charakter steuern.',
           'Ein Marker wird nicht angezeigt: Nutze !deathtracker markers und wähle einen Namen aus der Liste.',
           'Von einem anderen Mod geänderte Trefferpunkte werden nicht erkannt: Dieser Mod sollte DeathTracker.check(token) aufrufen.',
         ],
@@ -3781,14 +3797,14 @@ const DeathTrackerMod = (() => {
         colCode: 'Code',
       },
       credits: {
-        heading: 'Danksagung',
+        heading: 'Mitwirkende',
         original: 'Geschrieben von',
         maintainer: 'Für Version 1.0 neu geschrieben von',
         support: 'Ein Problem gefunden oder eine Idee? Kontaktiere MidNiteShadow7 auf Roll20.',
       },
     },
     errors: {
-      gmOnly: 'Nur der SL kann diesen DeathTracker-Befehl verwenden.',
+      gmOnly: 'Nur die SL kann diesen DeathTracker-Befehl verwenden.',
       unknownCommand: 'DeathTracker hat keinen Befehl „{command}“.',
       noTokens: 'Wähle zuerst einen oder mehrere Token aus (oder füge --ids hinzu).',
       notYourToken: 'Du steuerst diesen Token nicht.',
@@ -3819,10 +3835,10 @@ const DeathTrackerMod = (() => {
       healthColorsSaves:
         'Το HealthColors παρακολουθεί κι αυτό τις ρίψεις διάσωσης θανάτου και βάζει δείκτες ετοιμοθάνατου. Απενεργοποιήστε το ένα από τα δύο (!aura deathsaves off) ώστε να μη συγκρούονται για τους δείκτες.',
       settingChanged: 'Η ρύθμιση {setting} είναι τώρα {value}.',
-      settingRejected: 'Το «{value}» δεν είναι έγκυρη τιμή για {setting}.',
+      settingRejected: 'Το «{value}» δεν είναι έγκυρη τιμή για τη ρύθμιση {setting}.',
       unknownSetting: 'Δεν υπάρχει ρύθμιση με όνομα «{setting}».',
       markerUnknown:
-        'Αυτό το παιχνίδι δεν έχει δείκτη «{marker}», οπότε δεν θα εμφανίζεται. Χρησιμοποιήστε το !deathtracker markers για να δείτε τα ονόματα που μπορείτε να χρησιμοποιήσετε.',
+        'Αυτό το παιχνίδι δεν έχει δείκτη «{marker}», οπότε δεν θα εμφανίζεται. Δείτε τα διαθέσιμα ονόματα με !deathtracker markers.',
       checked: 'Ελέγχθηκαν {count} πιόνι(α).',
       cleared: 'Αφαιρέθηκαν οι δείκτες του DeathTracker από {count} πιόνι(α).',
       restored: 'Επαναφέρθηκαν {count} πιόνι(α).',
@@ -3884,13 +3900,13 @@ const DeathTrackerMod = (() => {
       clear: 'Καθαρισμός δεικτών',
       pc: 'Ορισμός ως PC',
       npc: 'Ορισμός ως NPC',
-      auto: 'Αυτόματη απόφαση',
+      auto: 'Αυτόματα',
       markers: 'Δείκτες',
       macro: 'Δημιουργία μακροεντολής ρίψης διάσωσης θανάτου',
       rebuild: 'Αναδημιουργία εντύπων',
       reset: 'Επαναφορά ρυθμίσεων',
-      on: 'Ναι',
-      off: 'Όχι',
+      on: 'Ενεργό',
+      off: 'Ανενεργό',
       back: 'Πίσω',
     },
     prompts: {
@@ -3944,7 +3960,7 @@ const DeathTrackerMod = (() => {
       deathLayer: { none: 'Μένει στη θέση του', gmlayer: 'Επίπεδο GM', map: 'Επίπεδο χάρτη' },
       deathTurnOrder: { keep: 'Διατήρηση', remove: 'Αφαίρεση' },
       deathActionsFor: { npc: 'NPC', all: 'NPC και PC' },
-      announce: { off: 'Όχι', gm: 'GM', controllers: 'GM και παίκτες' },
+      announce: { off: 'Ανενεργό', gm: 'GM', controllers: 'GM και παίκτες' },
       none: 'Κανένας',
       notInstalled: 'δεν είναι εγκατεστημένο',
     },
@@ -3967,11 +3983,12 @@ const DeathTrackerMod = (() => {
       set: 'Αλλαγή μιας ρύθμισης.',
       reset: 'Επαναφορά όλων των ρυθμίσεων στις προεπιλογές.',
       config: 'Εντολές της έκδοσης 0.1: άνοιγμα των ρυθμίσεων ή αλλαγή μίας (config bar|2).',
-      journal: 'Αναδημιουργία των εντύπων Help και Command Deck.',
+      journal: 'Αναδημιουργία των εντύπων βοήθειας και πίνακα εντολών.',
       help: 'Εμφάνιση αυτής της λίστας.',
-      ids: 'Προσθέστε --ids id1,id2 για να δουλέψετε με πιόνια βάσει ID αντί για την επιλογή.',
+      ids: 'Προσθέστε --ids id1,id2 για να ορίσετε πιόνια με βάση το ID αντί να τα επιλέξετε.',
     },
     deck: {
+      title: 'Πίνακας εντολών',
       menuTitle: 'Μενού',
       menuDesc: 'Το μενού, η κατάσταση, οι ρυθμίσεις και η βοήθεια.',
       selectedTitle: 'Επιλεγμένα πιόνια',
@@ -3986,7 +4003,7 @@ const DeathTrackerMod = (() => {
       versionLabel: 'Έκδοση',
       subtitle:
         'Αιμόφυρτος, ετοιμοθάνατος, σταθερός και νεκρός, από τους πόντους ζωής και τις ρίψεις διάσωσης θανάτου',
-      footer: 'Κουμπιά για κάθε εντολή υπάρχουν στο «{deck}».',
+      footer: 'Κουμπιά για κάθε εντολή υπάρχουν στο έντυπο «{deck}».',
       overview: {
         heading: 'Επισκόπηση',
         body: 'Το DeathTracker παρακολουθεί τη μπάρα πόντων ζωής κάθε πιονιού. Σημαδεύει τα πιόνια που είναι αιμόφυρτα ή νεκρά, παρακολουθεί τις ρίψεις διάσωσης θανάτου των χαρακτήρων παικτών με 0 πόντους ζωής και μπορεί να μετακινεί τους νεκρούς εκτός χάρτη και εκτός σειράς γύρου.',
@@ -3995,17 +4012,17 @@ const DeathTrackerMod = (() => {
         heading: 'Γρήγορη εκκίνηση',
         steps: [
           'Βάλτε τους πόντους ζωής στη Μπάρα 1 (ή επιλέξτε άλλη μπάρα στις Ρυθμίσεις).',
-          'Προκαλέστε ζημιά σε ένα πιόνι: στο μισό του μέγιστου παίρνει τον δείκτη Αιμόφυρτου· στο 0 ένας NPC παίρνει τον δείκτη Νεκρού.',
-          'Ένας PC στο 0 παίρνει τον δείκτη Ετοιμοθάνατου. Σημειώστε τις ρίψεις διάσωσης θανάτου στο φύλλο: τρεις επιτυχίες τον κάνουν Σταθερό, τρεις αποτυχίες Νεκρό.',
-          'Θεραπεύστε τον πάνω από το 0 και οι δείκτες φεύγουν.',
+          'Προκαλέστε ζημιά σε ένα πιόνι: στο μισό του μέγιστου παίρνει τον δείκτη Αιμόφυρτου, ενώ ένας NPC στο 0 παίρνει τον δείκτη Νεκρού.',
+          'Ένας PC στο 0 παίρνει τον δείκτη Ετοιμοθάνατου. Σημειώστε τις ρίψεις διάσωσης θανάτου στο φύλλο: με τρεις επιτυχίες γίνεται Σταθερός, με τρεις αποτυχίες Νεκρός.',
+          'Θεραπεύστε τον πάνω από το 0 και οι δείκτες εξαφανίζονται.',
           'Πληκτρολογήστε !deathtracker για το μενού.',
         ],
       },
       statuses: {
         heading: 'Καταστάσεις',
         points: [
-          'Υγιής: πάνω από το όριο Αιμόφυρτου των μέγιστων πόντων ζωής (χωρίς δείκτη).',
-          'Αιμόφυρτος: στο όριο ή χαμηλότερα (50% εκτός αν αλλάξει).',
+          'Υγιής: πόντοι ζωής πάνω από το όριο Αιμόφυρτου (χωρίς δείκτη).',
+          'Αιμόφυρτος: στο όριο ή χαμηλότερα (προεπιλογή: 50% του μέγιστου).',
           'Ετοιμοθάνατος: ένας PC με 0 πόντους ζωής που κάνει ρίψεις διάσωσης θανάτου.',
           'Σταθερός: ένας PC στο 0 με τρεις επιτυχίες ή σταθεροποιημένος με την εντολή stable.',
           'Νεκρός: ένας NPC στο 0, ένας PC με τρεις αποτυχίες ή ένας PC που σκοτώθηκε από τεράστια ζημιά.',
@@ -4015,11 +4032,11 @@ const DeathTrackerMod = (() => {
       deathSaves: {
         heading: 'Ρίψεις διάσωσης θανάτου',
         points: [
-          'Φύλλο D&D 2024: διαβάζεται από το φύλλο καθώς σημειώνονται κουτιά ή ρίχνονται ρίψεις διάσωσης.',
-          'Φύλλο D&D 2014 και άλλα με κουτάκια: διαβάζεται από τα πεδία επιτυχιών και αποτυχιών των Ρυθμίσεων.',
-          'Το φύλλο κρατά τις παλιές σημειώσεις μετά τη θεραπεία, οπότε οι ρίψεις μετρώνται από τη στιγμή που ο PC πέφτει στο 0. Με ενεργό τον Καθαρισμό κουτιών φύλλου, το DeathTracker καθαρίζει τα κουτιά του φύλλου όταν ο PC πέφτει στο 0 και όταν θεραπεύεται, και εμφανίζει τα κουτιά ρίψεων διάσωσης θανάτου του φύλλου D&D 2024 όταν ένας PC πέφτει στο 0 από τη μπάρα του πιονιού.',
+          'Φύλλο D&D 2024: οι ρίψεις διαβάζονται από το φύλλο μόλις σημειωθούν κουτιά ή γίνουν ρίψεις.',
+          'Φύλλο D&D 2014 και άλλα με κουτάκια: οι ρίψεις διαβάζονται από τα πεδία επιτυχιών και αποτυχιών που ορίζονται στις Ρυθμίσεις.',
+          'Το φύλλο κρατά τις παλιές σημειώσεις μετά τη θεραπεία, οπότε οι ρίψεις μετρώνται από τη στιγμή που ο PC πέφτει στο 0. Όταν είναι ενεργός ο Καθαρισμός κουτιών φύλλου, το DeathTracker καθαρίζει τα κουτιά του φύλλου όταν ο PC πέφτει στο 0 και όταν θεραπεύεται, και εμφανίζει τα κουτιά ρίψεων διάσωσης θανάτου του φύλλου D&D 2024 όταν ένας PC πέφτει στο 0 από τη μπάρα του πιονιού.',
           'Αν το φύλλο δεν διαβάζεται, δημιουργήστε τη μακροεντολή ρίψης διάσωσης θανάτου (!deathtracker macro): οι παίκτες επιλέγουν το πιόνι τους και την πατούν μετά από κάθε ρίψη.',
-          'Ποιος είναι PC: ένα πιόνι ή χαρακτήρας που ελέγχεται από παίκτη ή (Παίκτες ή φύλλο) ένας του οποίου το φύλλο λέει ότι δεν είναι NPC. Χρησιμοποιήστε το Ορισμός ως PC / Ορισμός ως NPC για να αποφασίσετε για έναν χαρακτήρα.',
+          'Ποιος είναι PC: ένα πιόνι ή χαρακτήρας που ελέγχεται από παίκτη ή (με την επιλογή «Παίκτες ή φύλλο») χαρακτήρας που το φύλλο του δεν τον δηλώνει NPC. Με τα κουμπιά Ορισμός ως PC / Ορισμός ως NPC το ορίζετε για συγκεκριμένο χαρακτήρα.',
         ],
       },
       onDeath: {
@@ -4027,14 +4044,14 @@ const DeathTrackerMod = (() => {
         points: [
           'Μετακίνηση των νεκρών στο επίπεδο GM ή στο επίπεδο χάρτη και αφαίρεσή τους από τη σειρά γύρου. Αρχικά και τα δύο είναι ανενεργά.',
           'Ισχύει μόνο για NPC, εκτός αν οριστεί σε NPC και PC.',
-          'Η θεραπεία ενός νεκρού πιονιού αφαιρεί τους δείκτες του αλλά δεν το μετακινεί πίσω. Επιλέξτε το και χρησιμοποιήστε την Επαναφορά (επιστρέφει στη σειρά γύρου με την πρωτοβουλία του).',
-          'Τεράστια ζημιά (αρχικά ανενεργή): ένας PC του οποίου η μπάρα πέφτει κάτω από το 0 κατά τουλάχιστον το μέγιστό του πεθαίνει αμέσως. Το φύλλο 2024 σταματά στο 0, οπότε αυτό λειτουργεί μόνο όταν στη μπάρα πληκτρολογηθεί τιμή κάτω από 0.',
+          'Η θεραπεία ενός νεκρού πιονιού αφαιρεί τους δείκτες του αλλά δεν το μετακινεί πίσω. Επιλέξτε το και πατήστε Επαναφορά (επιστρέφει στη σειρά γύρου με την πρωτοβουλία του).',
+          'Τεράστια ζημιά (αρχικά ανενεργή): ένας PC του οποίου η μπάρα πέφτει κάτω από το 0 κατά τουλάχιστον το μέγιστό του πεθαίνει αμέσως. Το φύλλο 2024 σταματά στο 0, οπότε αυτό λειτουργεί μόνο αν πληκτρολογήσετε στη μπάρα τιμή κάτω από 0.',
         ],
       },
       healthColors: {
         heading: 'HealthColors και άλλα Mod',
         points: [
-          'Το «Ποιος χειρίζεται τι», στις Ρυθμίσεις, ορίζει ποιο Mod χειρίζεται τις ρίψεις διάσωσης θανάτου (με τους δείκτες ετοιμοθάνατου, σταθερού και νεκρού), τα χρώματα υγείας και τα εφέ τραυματισμού και θεραπείας: DeathTracker, HealthColors ή Όχι. Το HealthColors 2.5 και νεότερο δείχνει την ίδια επιλογή, και η αλλαγή της σε οποιοδήποτε από τα δύο Mod ισχύει και για τα δύο.',
+          'Το «Ποιος χειρίζεται τι», στις Ρυθμίσεις, ορίζει ποιο Mod χειρίζεται τις ρίψεις διάσωσης θανάτου (με τους δείκτες ετοιμοθάνατου, σταθερού και νεκρού), τα χρώματα υγείας και τα εφέ τραυματισμού και θεραπείας: DeathTracker, HealthColors ή Ανενεργό. Το HealthColors 2.5 και νεότερο δείχνει την ίδια επιλογή, και η αλλαγή της σε οποιοδήποτε από τα δύο Mod ισχύει και για τα δύο.',
           'Αρχικά το DeathTracker χειρίζεται τις ρίψεις διάσωσης θανάτου και το HealthColors τα χρώματα και τα εφέ. Χωρίς το HealthColors, το DeathTracker χειρίζεται και τα τρία.',
           'Το HealthColors πριν από την 2.5 δεν μοιράζεται την επιλογή: απενεργοποιήστε τις ρίψεις διάσωσης θανάτου του με !aura deathsaves off.',
           'Οι αλλαγές από το TokenMod γίνονται αντιληπτές. Άλλα Mod μπορούν να καλούν το DeathTracker.check(token) αφού αλλάξουν πόντους ζωής.',
@@ -4051,18 +4068,18 @@ const DeathTrackerMod = (() => {
       settings: {
         heading: 'Ρυθμίσεις',
         intro:
-          'Αλλάξτε τις στο μενού, με !deathtracker set <setting> <value> ή στις επιλογές της Βιβλιοθήκης Mod.',
+          'Αλλάξτε τις στο μενού, με !deathtracker set <ρύθμιση> <τιμή> ή στις επιλογές της Βιβλιοθήκης Mod.',
         colKey: 'Ρύθμιση',
         colDesc: 'Τι κάνει',
         rows: {
           showReadyMessage:
-            'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
+            'Ψιθυρίζει στον GM μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
           deathSavesBy:
-            'Ποιος παρακολουθεί τις ρίψεις διάσωσης θανάτου και βάζει τους δείκτες ετοιμοθάνατου, σταθερού και νεκρού: DeathTracker, HealthColors ή off. Κοινή με το HealthColors.',
+            'Ποιος παρακολουθεί τις ρίψεις διάσωσης θανάτου και βάζει τους δείκτες ετοιμοθάνατου, σταθερού και νεκρού: DeathTracker, HealthColors ή off. Η ρύθμιση είναι κοινή με το HealthColors.',
           coloursBy:
-            'Ποιος χρωματίζει τα πιόνια ανάλογα με τους πόντους ζωής: DeathTracker (ο χρωματισμός του), HealthColors ή off. Κοινή με το HealthColors.',
+            'Ποιος χρωματίζει τα πιόνια ανάλογα με τους πόντους ζωής: DeathTracker (ο χρωματισμός του), HealthColors ή off. Η ρύθμιση είναι κοινή με το HealthColors.',
           effectsBy:
-            'Ποιος αναπαράγει τα εφέ τραυματισμού και θεραπείας: DeathTracker, HealthColors ή off. Κοινή με το HealthColors.',
+            'Ποιος αναπαράγει τα εφέ τραυματισμού και θεραπείας: DeathTracker, HealthColors ή off. Η ρύθμιση είναι κοινή με το HealthColors.',
           language: 'Γλώσσα των μενού, των μηνυμάτων και των εντύπων.',
           hpBar: 'Η μπάρα που κρατά τους πόντους ζωής (1, 2 ή 3).',
           bloodiedPercent:
@@ -4083,7 +4100,7 @@ const DeathTrackerMod = (() => {
           announce:
             'Ποιος ενημερώνεται όταν ένας PC πέφτει, σταθεροποιείται, πεθαίνει ή σηκώνεται: off, gm ή controllers.',
           deathLayer: 'Μετακίνηση των νεκρών σε: none, gmlayer ή map.',
-          deathTurnOrder: 'keep (διατήρηση) ή remove (αφαίρεση) των νεκρών από τη σειρά γύρου.',
+          deathTurnOrder: 'keep: οι νεκροί μένουν στη σειρά γύρου· remove: αφαιρούνται από αυτήν.',
           deathActionsFor: 'npc: η μετακίνηση και η σειρά γύρου ισχύουν για NPC· all: και για PC.',
           tintPlayers: 'Χρωματισμός των PC από πράσινο σε κόκκινο καθώς χάνουν πόντους ζωής.',
           tintNpcs: 'Χρωματισμός των NPC με τον ίδιο τρόπο.',
@@ -4114,7 +4131,7 @@ const DeathTrackerMod = (() => {
       upgrading: {
         heading: 'Αναβάθμιση από την 0.1',
         points: [
-          'Οι ρυθμίσεις δεικτών, μπάρας, χρωματισμού και εφέ μεταφέρθηκαν.',
+          'Οι ρυθμίσεις σας για δείκτες, μπάρα, χρωματισμό και εφέ μεταφέρονται.',
           'Το !dead λειτουργεί ακόμα, όπως και τα !dead config και !dead reset.',
           'Ο δείκτης Αναίσθητου για τους PC είναι τώρα ο δείκτης Ετοιμοθάνατου.',
           'Η αλλαγή μπάρας δεν χρειάζεται πλέον επανεκκίνηση.',
@@ -4123,7 +4140,7 @@ const DeathTrackerMod = (() => {
       troubleshooting: {
         heading: 'Αντιμετώπιση προβλημάτων',
         points: [
-          'Δεν συμβαίνει τίποτα: ελέγξτε τη μπάρα πόντων ζωής στις Ρυθμίσεις και ότι η μπάρα περιέχει αριθμό.',
+          'Δεν συμβαίνει τίποτα: ελέγξτε στις Ρυθμίσεις τη μπάρα πόντων ζωής και αν η μπάρα περιέχει αριθμό.',
           'Ένας PC αντιμετωπίζεται ως NPC: επιλέξτε τον και πατήστε Ορισμός ως PC ή αφήστε έναν παίκτη να ελέγχει τον χαρακτήρα.',
           'Ένας δείκτης δεν εμφανίζεται: χρησιμοποιήστε το !deathtracker markers και διαλέξτε ένα όνομα από τη λίστα.',
           'Οι αλλαγές πόντων ζωής από άλλο Mod δεν γίνονται αντιληπτές: εκείνο το Mod πρέπει να καλεί το DeathTracker.check(token).',
@@ -4131,7 +4148,7 @@ const DeathTrackerMod = (() => {
       },
       languages: {
         heading: 'Γλώσσες',
-        body: 'Ορίστε τη γλώσσα με !deathtracker set language <code>.',
+        body: 'Ορίστε τη γλώσσα με !deathtracker set language <κωδικός>.',
         switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
         colLanguage: 'Γλώσσα',
         colNative: 'Εγχώρια ονομασία',
@@ -4176,7 +4193,7 @@ const DeathTrackerMod = (() => {
         'HealthColors מותקן: DeathTracker מטפל בהטלות הצלה מפני מוות ובסמני הגוסס, היציב והמת, ו-HealthColors בצבעי הבריאות ובאפקטי הפגיעה והריפוי. שנו מי מטפל במה בהגדרות.',
       healthColorsSaves:
         'גם HealthColors עוקב אחר הטלות הצלה מפני מוות ומציב סמני גסיסה. כבו אחד מהם (!aura deathsaves off) כדי שלא יתחרו על הסמנים.',
-      settingChanged: '{setting} הוא עכשיו {value}.',
+      settingChanged: 'ההגדרה {setting} שונתה ל-{value}.',
       settingRejected: '"{value}" אינו ערך תקין עבור {setting}.',
       unknownSetting: 'אין הגדרה בשם "{setting}".',
       markerUnknown:
@@ -4217,7 +4234,7 @@ const DeathTrackerMod = (() => {
       dying: '{name} נפל וגוסס.',
       stable: '{name} יציב.',
       dead: '{name} מת.',
-      up: '{name} שוב על הרגליים.',
+      up: '{name} קם שוב על רגליו.',
       savesHint: 'הטלות הצלה מפני מוות שמסומנות בדף הדמות נספרות בזמן שהן מתבצעות.',
     },
     menu: {
@@ -4230,7 +4247,7 @@ const DeathTrackerMod = (() => {
       hcNote: 'HealthColors מותקן.',
     },
     buttons: {
-      hideReady: 'הסתר בטעינה',
+      hideReady: 'הסתרה בטעינה',
       menu: 'תפריט',
       status: 'מצב',
       checkPage: 'בדיקת העמוד',
@@ -4240,8 +4257,8 @@ const DeathTrackerMod = (() => {
       stable: 'ייצוב',
       restore: 'החזרה',
       clear: 'ניקוי סמנים',
-      pc: 'הפוך ל-PC',
-      npc: 'הפוך ל-NPC',
+      pc: 'הגדרה כ-PC',
+      npc: 'הגדרה כ-NPC',
       auto: 'החלטה אוטומטית',
       markers: 'סמנים',
       macro: 'יצירת מאקרו להטלת הצלה מפני מוות',
@@ -4268,13 +4285,13 @@ const DeathTrackerMod = (() => {
       general: 'כללי',
     },
     settings: {
-      showReadyMessage: 'הצג את הודעת המוכנות בטעינה',
+      showReadyMessage: 'הצגת הודעת "מוכן" בטעינה',
       deathSavesBy: 'הטלות הצלה וסמנים ב-0 HP',
       coloursBy: 'צבעי בריאות',
       effectsBy: 'אפקטי פגיעה וריפוי',
       language: 'שפה',
       hpBar: 'פס נקודות הפגיעה',
-      bloodiedPercent: 'מדמם החל מ-',
+      bloodiedPercent: 'סף מדמם',
       bloodiedMarker: 'סמן מדמם',
       dyingMarker: 'סמן גוסס',
       stableMarker: 'סמן יציב',
@@ -4309,9 +4326,9 @@ const DeathTrackerMod = (() => {
     help: {
       menu: 'פתיחת התפריט.',
       status: 'הצגת המצב של האסימונים הנבחרים, או של כל אסימון במעקב בעמוד שלכם.',
-      check: 'שיפוט מחדש של האסימונים הנבחרים (all: כל האסימונים בעמוד שלכם).',
+      check: 'בדיקה מחדש של האסימונים הנבחרים (all: כל האסימונים בעמוד שלכם).',
       stable: 'סימון דמויות השחקן הנבחרות ב-0 נקודות פגיעה כיציבות.',
-      clear: 'הסרת הסמנים והצביעה של DeathTracker מהאסימונים הנבחרים ושכחתם.',
+      clear: 'הסרת הסמנים והצביעה של DeathTracker מהאסימונים הנבחרים והפסקת המעקב אחריהם.',
       restore: 'החזרת אסימונים מתים ש-DeathTracker הזיז לשכבה שלהם ולסדר התורות.',
       role: 'התייחסות לדמויות של האסימונים הנבחרים כ-PC או כ-NPC, או לתת ל-DeathTracker להחליט.',
       markers: 'רשימת הסמנים שיש במשחק הזה, עם השמות לשימוש.',
@@ -4322,11 +4339,12 @@ const DeathTrackerMod = (() => {
       set: 'שינוי הגדרה.',
       reset: 'החזרת כל ההגדרות לברירת המחדל.',
       config: 'פקודות גרסה 0.1: פתיחת ההגדרות, או שינוי של אחת מהן (config bar|2).',
-      journal: 'בנייה מחדש של דפי המידע Help ו-Command Deck.',
+      journal: 'בנייה מחדש של דפי המידע "עזרה" ו"לוח פקודות".',
       help: 'הצגת הרשימה הזו.',
       ids: 'הוסיפו --ids id1,id2 כדי לפעול על אסימונים לפי מזהה במקום לפי הבחירה.',
     },
     deck: {
+      title: 'לוח פקודות',
       menuTitle: 'תפריט',
       menuDesc: 'התפריט, המצב, ההגדרות והעזרה.',
       selectedTitle: 'אסימונים נבחרים',
@@ -4352,7 +4370,7 @@ const DeathTrackerMod = (() => {
           'גרמו נזק לאסימון: בחצי מהמקסימום שלו הוא מקבל את סמן המדמם; ב-0 NPC מקבל את סמן המת.',
           'PC ב-0 מקבל את סמן הגוסס. סמנו הטלות הצלה מפני מוות בדף הדמות: שלוש הצלחות הופכות אותו ליציב, שלושה כישלונות למת.',
           'רפאו אותו מעל 0 והסמנים נעלמים.',
-          'הקלידו !deathtracker לתפריט.',
+          'הקלידו !deathtracker כדי לפתוח את התפריט.',
         ],
       },
       statuses: {
@@ -4373,7 +4391,7 @@ const DeathTrackerMod = (() => {
           'דף הדמות של D&D 2014 ואחרים עם תיבות סימון: נקרא משדות ההצלחה והכישלון שבהגדרות.',
           'דף הדמות שומר סימונים ישנים אחרי ריפוי, ולכן ההטלות נספרות מהרגע שה-PC יורד ל-0. כש"ניקוי תיבות בדף הדמות" מופעל, DeathTracker מנקה את התיבות בדף הדמות כשה-PC יורד ל-0 וכשהוא מרופא, ומציג את תיבות הטלות ההצלה מפני מוות בדף הדמות של D&D 2024 כש-PC יורד ל-0 דרך פס האסימון.',
           'אם אי אפשר לקרוא את דף הדמות, צרו את מאקרו הטלת ההצלה מפני מוות (!deathtracker macro): שחקנים בוחרים את האסימון שלהם ולוחצים עליו אחרי כל הטלה.',
-          'מי נחשב PC: אסימון או דמות בשליטת שחקן, או (שחקנים או דף דמות) כזה שדף הדמות שלו אומר שאינו NPC. השתמשו ב"הפוך ל-PC" / "הפוך ל-NPC" כדי להחליט עבור דמות.',
+          'מי נחשב PC: אסימון או דמות בשליטת שחקן, או (שחקנים או דף דמות) כזה שדף הדמות שלו אומר שאינו NPC. השתמשו ב"הגדרה כ-PC" / "הגדרה כ-NPC" כדי להחליט עבור דמות.',
         ],
       },
       onDeath: {
@@ -4410,7 +4428,7 @@ const DeathTrackerMod = (() => {
         colDesc: 'מה היא עושה',
         rows: {
           showReadyMessage:
-            'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
+            'לוחש ל-GM כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
           deathSavesBy:
             'מי עוקב אחר הטלות הצלה מפני מוות ומציב את סמני הגוסס, היציב והמת: DeathTracker, HealthColors או off. משותף עם HealthColors.',
           coloursBy:
@@ -4449,7 +4467,7 @@ const DeathTrackerMod = (() => {
         colFunction: 'פונקציה',
         colDesc: 'מה היא עושה',
         rows: {
-          check: 'שיפוט אסימון עכשיו (אחרי שינוי נקודות הפגיעה שלו מתוך Mod).',
+          check: 'בדיקת אסימון מיד (אחרי שינוי נקודות הפגיעה שלו מתוך Mod).',
           getStatus: 'המצב של אסימון: healthy, bloodied, dying, stable, dead או null.',
           onStatusChange: 'קבלת הודעה כשמצב משתנה ({token, status, previous, isPc}).',
           observe:
@@ -4464,7 +4482,7 @@ const DeathTrackerMod = (() => {
         points: [
           'הגדרות הסמנים, הפס, הצביעה והאפקטים שלכם מועברות.',
           '!dead עדיין עובד, וכך גם !dead config ו-!dead reset.',
-          'סמן Unconscious של דמויות שחקן הוא עכשיו סמן הגוסס.',
+          'סמן מחוסר ההכרה (Unconscious) של דמויות שחקן הוא עכשיו סמן הגוסס.',
           'שינוי הפס כבר לא דורש הפעלה מחדש.',
         ],
       },
@@ -4472,7 +4490,7 @@ const DeathTrackerMod = (() => {
         heading: 'פתרון בעיות',
         points: [
           'שום דבר לא קורה: בדקו את פס נקודות הפגיעה בהגדרות, ושהפס מחזיק מספר.',
-          'PC מטופל כ-NPC: בחרו אותו ולחצו "הפוך ל-PC", או תנו לשחקן לשלוט בדמות.',
+          'PC מטופל כ-NPC: בחרו אותו ולחצו "הגדרה כ-PC", או תנו לשחקן לשלוט בדמות.',
           'סמן לא מוצג: השתמשו ב-!deathtracker markers ובחרו שם מהרשימה.',
           'נקודות פגיעה ש-Mod אחר שינה לא נקלטות: ה-Mod הזה צריך לקרוא ל-DeathTracker.check(token).',
         ],
@@ -4504,7 +4522,7 @@ const DeathTrackerMod = (() => {
   var localeHu = {
     ready: {
       body: 'A **DeathTracker {version}** készen áll.',
-      hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+      hint: 'Ha az API-homokozó minden indításakor szeretnél egy rövid készenléti kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
     },
     titles: {
       ready: 'A DeathTracker készen áll.',
@@ -4516,18 +4534,18 @@ const DeathTrackerMod = (() => {
       markers: 'Tokenjelölők',
     },
     messages: {
-      readyHint: 'Írd be: !deathtracker a menü megnyitásához.',
+      readyHint: 'A menüt a !deathtracker paranccsal nyithatod meg.',
       migrated:
         'A DeathTracker 0.1 beállításaid átkerültek. A !dead továbbra is működik; a !deathtracker az új parancs.',
       healthColors:
         'A HealthColors telepítve van: a DeathTracker kezeli a halál elleni mentődobásokat és a haldokló, stabil és halott jelölőket, a HealthColors pedig az életerő-színeket és a sebződés/gyógyulás effekteket. Hogy ki mit kezel, azt a Beállításokban módosíthatod.',
       healthColorsSaves:
-        'A HealthColors is követi a halál elleni mentődobásokat és haldokló jelölőket tesz fel. Kapcsold ki az egyiket (!aura deathsaves off), hogy ne harcoljanak a jelölőkön.',
+        'A HealthColors is követi a halál elleni mentődobásokat és haldokló jelölőket tesz fel. Kapcsold ki az egyiket (!aura deathsaves off), hogy ne írják felül egymás jelölőit.',
       settingChanged: '{setting} új értéke: {value}.',
-      settingRejected: '"{value}" nem érvényes érték ehhez: {setting}.',
-      unknownSetting: 'Nincs "{setting}" nevű beállítás.',
+      settingRejected: 'A(z) „{value}” nem érvényes érték ehhez: {setting}.',
+      unknownSetting: 'Nincs „{setting}” nevű beállítás.',
       markerUnknown:
-        'Ebben a játékban nincs "{marker}" jelölő, így nem fog látszani. A !deathtracker markers paranccsal láthatod a használható neveket.',
+        'Ebben a játékban nincs „{marker}” jelölő, így nem fog látszani. A !deathtracker markers paranccsal láthatod a használható neveket.',
       checked: 'Ellenőrzött tokenek: {count}.',
       cleared: 'DeathTracker-jelölők eltávolítva ennyi tokenről: {count}.',
       restored: 'Visszahelyezett tokenek: {count}.',
@@ -4537,8 +4555,8 @@ const DeathTrackerMod = (() => {
       notDown: 'Ezek közül egyik token sem 0 életerőpontos JK.',
       synced: '{name}: {s} siker, {f} kudarc.',
       macroCreated:
-        'Elkészült a(z) "{macro}" tokenművelet. A játékos kijelöli a tokenjét, és halál elleni mentődobás után rákattint.',
-      journalRebuilt: 'A(z) "{help}" és "{deck}" segédletek újra elkészültek.',
+        'Elkészült a(z) „{macro}” tokenművelet. A játékos kijelöli a tokenjét, és halál elleni mentődobás után rákattint.',
+      journalRebuilt: 'A(z) „{help}” és „{deck}” segédlet újra elkészült.',
       resetDone: 'A beállítások visszaálltak az alapértékekre.',
       restartNotNeeded: 'Nincs szükség újraindításra: mostantól az új sáv van használatban.',
     },
@@ -4585,11 +4603,11 @@ const DeathTrackerMod = (() => {
       settings: 'Beállítások',
       help: 'Súgó',
       stable: 'Stabilizálás',
-      restore: 'Visszaállítás',
+      restore: 'Visszahelyezés',
       clear: 'Jelölők törlése',
       pc: 'Legyen JK',
       npc: 'Legyen NJK',
-      auto: 'Automatikus döntés',
+      auto: 'Automatikus',
       markers: 'Jelölők',
       macro: 'Halálmentő makró készítése',
       rebuild: 'Segédletek újraépítése',
@@ -4635,7 +4653,7 @@ const DeathTrackerMod = (() => {
       announce: 'Bejelentés',
       deathLayer: 'Halottak áthelyezése ide',
       deathTurnOrder: 'Körsorrend',
-      deathActionsFor: 'Érvényes',
+      deathActionsFor: 'Kire vonatkozik',
       tintPlayers: 'JK-k színezése',
       tintNpcs: 'NJK-k színezése',
       hurtFx: 'Sebződés effekt',
@@ -4673,11 +4691,12 @@ const DeathTrackerMod = (() => {
       reset: 'Minden beállítást visszaállít az alapértékre.',
       config:
         'A 0.1-es verzió parancsai: megnyitja a beállításokat, vagy módosít egyet (config bar|2).',
-      journal: 'Újraépíti a Help és Command Deck segédleteket.',
+      journal: 'Újraépíti a súgó és a parancspult segédletet.',
       help: 'Megmutatja ezt a listát.',
-      ids: 'Add hozzá: --ids id1,id2, hogy a kijelölés helyett azonosító alapján dolgozz a tokeneken.',
+      ids: 'Add hozzá a --ids id1,id2 kapcsolót, ha a kijelölés helyett azonosító alapján adnád meg a tokeneket.',
     },
     deck: {
+      title: 'Parancspult',
       menuTitle: 'Menü',
       menuDesc: 'A menü, az állapot, a beállítások és a súgó.',
       selectedTitle: 'Kijelölt tokenek',
@@ -4686,13 +4705,13 @@ const DeathTrackerMod = (() => {
       roleDesc: 'A kijelölt tokenek karaktereihez.',
       toolsTitle: 'Eszközök',
       toolsDesc: 'Jelölők, a halálmentő makró és ezek a segédletek.',
-      footer: 'A teljes útmutató a(z) "{help}" segédletben található.',
+      footer: 'A teljes útmutató a(z) „{help}” segédletben található.',
     },
     handout: {
       versionLabel: 'Verzió',
       subtitle:
         'Vérző, haldokló, stabil és halott, életerőpontok és halál elleni mentődobások alapján',
-      footer: 'Minden parancshoz tartozó gomb itt található: "{deck}".',
+      footer: 'Minden parancs gombja a(z) „{deck}” segédletben található.',
       overview: {
         heading: 'Áttekintés',
         body: 'A DeathTracker figyeli minden token életerőpont-sávját. Megjelöli a vérző vagy halott tokeneket, követi a 0 életerőpontos játékos karakterek halál elleni mentődobásait, és le tudja venni a halottakat a térképről, illetve ki tudja venni őket a körsorrendből.',
@@ -4701,17 +4720,17 @@ const DeathTrackerMod = (() => {
         heading: 'Gyors kezdés',
         steps: [
           'Tedd az életerőpontokat az 1. sávba (vagy válassz másik sávot a Beállításokban).',
-          'Sebezz meg egy tokent: a maximuma felénél megkapja a Vérző jelölőt; 0-nál egy NJK megkapja a Halott jelölőt.',
-          'Egy 0-n lévő JK megkapja a Haldokló jelölőt. Jelöld be a halál elleni mentődobásokat a karakterlapon: három siker Stabillá teszi, három kudarc Halottá.',
+          'Sebezz meg egy tokent: a maximuma felénél megkapja a Vérző jelölőt, egy NJK pedig 0-nál a Halott jelölőt.',
+          'Egy 0-n lévő JK megkapja a Haldokló jelölőt. Jelöld be a halál elleni mentődobásokat a karakterlapon: három siker után Stabil, három kudarc után Halott lesz.',
           'Gyógyítsd 0 fölé, és a jelölők eltűnnek.',
-          'Írd be: !deathtracker a menühöz.',
+          'A menüt a !deathtracker paranccsal nyithatod meg.',
         ],
       },
       statuses: {
         heading: 'Állapotok',
         points: [
-          'Egészséges: a maximális életerőpontok Vérző határa fölött (nincs jelölő).',
-          'Vérző: ezen a határon vagy alatta (50%, ha nem változtattad).',
+          'Egészséges: az életerőpontok a Vérző határ fölött vannak (nincs jelölő).',
+          'Vérző: ezen a határon vagy alatta (alapértelmezés szerint a maximum 50%-a).',
           'Haldokló: 0 életerőpontos JK, aki halál elleni mentődobásokat dob.',
           'Stabil: 0-n lévő JK három sikerrel, vagy a stable paranccsal stabilizálva.',
           'Halott: 0-n lévő NJK, három kudarcot szerzett JK, vagy hatalmas sebzés által megölt JK.',
@@ -4721,11 +4740,11 @@ const DeathTrackerMod = (() => {
       deathSaves: {
         heading: 'Halál elleni mentődobások',
         points: [
-          'D&D 2024 karakterlap: a karakterlapról olvassuk, ahogy a mezőket bejelölik vagy a dobásokat dobják.',
-          'D&D 2014 karakterlap és más jelölőnégyzetes lapok: a Beállításokban megadott siker- és kudarcmezőkből olvassuk.',
+          'D&D 2024 karakterlap: a dobásokat a karakterlapról olvassuk, amint bejelölik a mezőket vagy dobnak.',
+          'D&D 2014 karakterlap és más jelölőnégyzetes lapok: a dobásokat a Beállításokban megadott siker- és kudarcmezőkből olvassuk.',
           'A karakterlap gyógyulás után is megtartja a régi jelöléseket, ezért a dobásokat attól a pillanattól számoljuk, amikor a JK 0-ra esik. Ha a Karakterlap mezőinek törlése be van kapcsolva, a DeathTracker törli a karakterlap mezőit, amikor a JK 0-ra esik és amikor meggyógyul, és megjeleníti a D&D 2024 karakterlap halálmentő mezőit, amikor egy JK a tokensávról 0-ra esik.',
           'Ha a karakterlap nem olvasható, készítsd el a halálmentő makrót (!deathtracker macro): a játékosok kijelölik a tokenjüket, és minden dobás után rákattintanak.',
-          'Ki számít JK-nak: játékos által irányított token vagy karakter, vagy (Játékosok vagy karakterlap) olyan, amelynek a karakterlapja szerint nem NJK. A Legyen JK / Legyen NJK gombbal dönthetsz egy karakterről.',
+          'Ki számít JK-nak: játékos által irányított token vagy karakter, vagy (a Játékosok vagy karakterlap beállításnál) olyan, amelynek a karakterlapja szerint nem NJK. A Legyen JK / Legyen NJK gombbal egy adott karakterről dönthetsz.',
         ],
       },
       onDeath: {
@@ -4733,14 +4752,14 @@ const DeathTrackerMod = (() => {
         points: [
           'A halottak áthelyezése a KM-rétegre vagy a térképrétegre, és eltávolításuk a körsorrendből. Kezdetben mindkettő ki van kapcsolva.',
           'Csak az NJK-kra érvényes, hacsak nincs NJK-k és JK-k értékre állítva.',
-          'Egy halott token gyógyítása leveszi a jelölőit, de nem helyezi vissza. Jelöld ki, és használd a Visszaállítás gombot (a kezdeményezésével együtt visszakerül a körsorrendbe).',
-          'Hatalmas sebzés (kezdetben kikapcsolva): az a JK, akinek a sávja legalább a maximumával 0 alá megy, azonnal meghal. A 2024-es karakterlap megáll 0-nál, így ez csak akkor működik, ha a sávba 0 alatti értéket írnak.',
+          'Egy halott token gyógyítása leveszi a jelölőit, de nem helyezi vissza. Jelöld ki, és nyomd meg a Visszahelyezés gombot (a kezdeményezésével együtt visszakerül a körsorrendbe).',
+          'Hatalmas sebzés (kezdetben kikapcsolva): az a JK, akinek a sávja legalább a maximumával 0 alá megy, azonnal meghal. A 2024-es karakterlap megáll 0-nál, így ez csak akkor működik, ha 0 alatti értéket írsz a sávba.',
         ],
       },
       healthColors: {
         heading: 'HealthColors és más Modok',
         points: [
-          'A Beállítások "Ki mit kezel" része határozza meg, melyik Mod kezeli a halál elleni mentődobásokat (a haldokló, stabil és halott jelölőkkel együtt), az életerő-színeket és a sebződés/gyógyulás effekteket: DeathTracker, HealthColors vagy Ki. A HealthColors 2.5-ös és újabb verziói ugyanezt a választást mutatják, és ha bármelyik Modban módosítod, mindkettőben megváltozik.',
+          'A Beállítások „Ki mit kezel” része határozza meg, melyik Mod kezeli a halál elleni mentődobásokat (a haldokló, stabil és halott jelölőkkel együtt), az életerő-színeket és a sebződés/gyógyulás effekteket: DeathTracker, HealthColors vagy Ki. A HealthColors 2.5-ös és újabb verziói ugyanezt a választást mutatják, és ha bármelyik Modban módosítod, mindkettőben megváltozik.',
           'Kezdetben a DeathTracker kezeli a halál elleni mentődobásokat, a HealthColors pedig a színeket és az effekteket. HealthColors nélkül a DeathTracker kezeli mindhármat.',
           'A HealthColors 2.5 előtti verziói nem osztják meg a választást: a halálmentőiket a !aura deathsaves off paranccsal kapcsold ki.',
           'A TokenMod által végzett változtatásokat észleli. Más Modok az életerőpontok módosítása után meghívhatják a DeathTracker.check(token) függvényt.',
@@ -4789,7 +4808,7 @@ const DeathTrackerMod = (() => {
           announce:
             'Ki kap értesítést, amikor egy JK elesik, stabil lesz, meghal vagy feláll: off, gm vagy controllers.',
           deathLayer: 'A halottak áthelyezése ide: none, gmlayer vagy map.',
-          deathTurnOrder: 'keep vagy remove a halottakat a körsorrendben.',
+          deathTurnOrder: 'keep: a halottak a körsorrendben maradnak; remove: kikerülnek belőle.',
           deathActionsFor:
             'npc: az áthelyezés és a körsorrend az NJK-kra vonatkozik; all: a JK-kra is.',
           tintPlayers: 'A JK-k színezése zöldtől pirosig, ahogy életerőpontot veszítenek.',
@@ -4853,10 +4872,10 @@ const DeathTrackerMod = (() => {
     },
     errors: {
       gmOnly: 'Ezt a DeathTracker-parancsot csak a KM használhatja.',
-      unknownCommand: 'A DeathTrackernek nincs "{command}" parancsa.',
+      unknownCommand: 'A DeathTrackernek nincs „{command}” parancsa.',
       noTokens: 'Előbb jelölj ki egy vagy több tokent (vagy add meg: --ids).',
       notYourToken: 'Nem te irányítod azt a tokent.',
-      hint: 'Írd be: !deathtracker help a parancsok listájához.',
+      hint: 'A parancsok listáját a !deathtracker help paranccsal láthatod.',
     },
   };
 
@@ -4897,7 +4916,7 @@ const DeathTrackerMod = (() => {
       synced: '{name}: {s} successo/i, {f} fallimento/i.',
       macroCreated:
         'Creata l’azione del token «{macro}». Un giocatore seleziona il suo token e la clicca dopo aver tirato un tiro salvezza contro morte.',
-      journalRebuilt: 'Gli handout «{help}» e «{deck}» sono stati ricreati.',
+      journalRebuilt: 'Le dispense «{help}» e «{deck}» sono state ricreate.',
       resetDone: 'Le impostazioni sono tornate ai valori predefiniti.',
       restartNotNeeded: 'Non serve riavviare: la nuova barra viene usata da adesso.',
     },
@@ -4947,20 +4966,20 @@ const DeathTrackerMod = (() => {
       stable: 'Stabilizza',
       restore: 'Ripristina',
       clear: 'Togli segnalini',
-      pc: 'Rendi PG',
-      npc: 'Rendi PNG',
+      pc: 'Tratta come PG',
+      npc: 'Tratta come PNG',
       auto: 'Decidi in automatico',
       markers: 'Segnalini',
       macro: 'Crea macro dei tiri contro morte',
-      rebuild: 'Ricrea handout',
+      rebuild: 'Ricrea dispense',
       reset: 'Reimposta impostazioni',
       on: 'Attivo',
-      off: 'Spento',
+      off: 'Disattivo',
       back: 'Indietro',
     },
     prompts: {
       marker: 'Segnalino',
-      percent: 'Sanguinante pari o sotto (% del massimo)',
+      percent: 'Soglia Sanguinante (% del massimo)',
       fields: 'Nomi dei campi separati da virgole',
       fx: 'Effetto (tipo-colore)',
       language: 'Lingua',
@@ -4981,7 +5000,7 @@ const DeathTrackerMod = (() => {
       effectsBy: 'Effetti di ferita e cura',
       language: 'Lingua',
       hpBar: 'Barra dei punti ferita',
-      bloodiedPercent: 'Sanguinante a',
+      bloodiedPercent: 'Soglia Sanguinante',
       bloodiedMarker: 'Segnalino Sanguinante',
       dyingMarker: 'Segnalino Morente',
       stableMarker: 'Segnalino Stabile',
@@ -4992,7 +5011,7 @@ const DeathTrackerMod = (() => {
       successFields: 'Campi dei successi',
       failureFields: 'Campi dei fallimenti',
       massiveDamage: 'Danni massicci',
-      announce: 'Annuncia',
+      announce: 'Annunci',
       deathLayer: 'Sposta i morti su',
       deathTurnOrder: 'Ordine dei turni',
       deathActionsFor: 'Si applica a',
@@ -5006,12 +5025,12 @@ const DeathTrackerMod = (() => {
     choices: {
       hpBar: { 1: 'Barra 1', 2: 'Barra 2', 3: 'Barra 3' },
       pcDetection: { auto: 'Giocatori o scheda', players: 'Controllato da un giocatore' },
-      deathLayer: { none: 'Resta dov’è', gmlayer: 'Livello GM', map: 'Livello mappa' },
+      deathLayer: { none: 'Non spostare', gmlayer: 'Livello GM', map: 'Livello mappa' },
       deathTurnOrder: { keep: 'Mantieni', remove: 'Rimuovi' },
       deathActionsFor: { npc: 'PNG', all: 'PNG e PG' },
-      announce: { off: 'Spento', gm: 'GM', controllers: 'GM e giocatori' },
+      announce: { off: 'Disattivo', gm: 'GM', controllers: 'GM e giocatori' },
       none: 'Nessuno',
-      notInstalled: 'non installata',
+      notInstalled: 'non installato',
     },
     help: {
       menu: 'Apri il menu.',
@@ -5030,11 +5049,12 @@ const DeathTrackerMod = (() => {
       set: 'Cambia un’impostazione.',
       reset: 'Riporta ogni impostazione al valore predefinito.',
       config: 'Comandi della versione 0.1: apri le impostazioni, o cambiane una (config bar|2).',
-      journal: 'Ricrea gli handout Aiuto e Command Deck.',
+      journal: 'Ricrea le dispense «Aiuto» e «Plancia comandi».',
       help: 'Mostra questo elenco.',
       ids: 'Aggiungi --ids id1,id2 per agire sui token per ID invece che sulla selezione.',
     },
     deck: {
+      title: 'Plancia comandi',
       menuTitle: 'Menu',
       menuDesc: 'Il menu, lo stato, le impostazioni e l’aiuto.',
       selectedTitle: 'Token selezionati',
@@ -5042,14 +5062,14 @@ const DeathTrackerMod = (() => {
       roleTitle: 'PG o PNG',
       roleDesc: 'Per i personaggi dei token selezionati.',
       toolsTitle: 'Strumenti',
-      toolsDesc: 'I segnalini, la macro dei tiri contro morte e questi handout.',
-      footer: 'La guida completa è nell’handout «{help}».',
+      toolsDesc: 'I segnalini, la macro dei tiri contro morte e queste dispense.',
+      footer: 'La guida completa è nella dispensa «{help}».',
     },
     handout: {
       versionLabel: 'Versione',
       subtitle:
         'Sanguinante, morente, stabile e morto, dai punti ferita e dai tiri salvezza contro morte',
-      footer: 'I pulsanti per ogni comando sono in «{deck}».',
+      footer: 'I pulsanti di tutti i comandi sono in «{deck}».',
       overview: {
         heading: 'Panoramica',
         body: 'DeathTracker osserva la barra dei punti ferita di ogni token. Segna i token sanguinanti o morti, tiene traccia dei tiri salvezza contro morte dei personaggi giocanti a 0 punti ferita, e può togliere i morti dalla mappa e dall’ordine dei turni.',
@@ -5067,8 +5087,8 @@ const DeathTrackerMod = (() => {
       statuses: {
         heading: 'Stati',
         points: [
-          'In salute: sopra la quota Sanguinante dei punti ferita massimi (nessun segnalino).',
-          'Sanguinante: pari o sotto quella quota (50% salvo modifiche).',
+          'In salute: sopra la soglia Sanguinante (nessun segnalino).',
+          'Sanguinante: alla soglia o sotto (il 50% dei punti ferita massimi, salvo modifiche).',
           'Morente: un PG a 0 punti ferita che sta facendo tiri salvezza contro morte.',
           'Stabile: un PG a 0 con tre successi, o stabilizzato con il comando stable.',
           'Morto: un PNG a 0, un PG con tre fallimenti, o un PG ucciso da danni massicci.',
@@ -5080,27 +5100,27 @@ const DeathTrackerMod = (() => {
         points: [
           'Scheda D&D 2024: letti dalla scheda man mano che si spuntano le caselle o si tirano i tiri salvezza.',
           'Scheda D&D 2014 e altre con caselle: letti dai campi dei successi e dei fallimenti nelle Impostazioni.',
-          'La scheda conserva le vecchie spunte dopo la cura, quindi i tiri vengono contati dal momento in cui il PG scende a 0. Con Svuota le caselle della scheda attivo, DeathTracker svuota le caselle della scheda quando il PG scende a 0 e quando viene curato, e mostra le caselle dei tiri contro morte della scheda D&D 2024 quando un PG scende a 0 dalla barra del token.',
+          'La scheda conserva le vecchie spunte dopo la cura, quindi i tiri vengono contati dal momento in cui il PG scende a 0. Con «Svuota le caselle della scheda» attivo, DeathTracker svuota le caselle della scheda quando il PG scende a 0 e quando viene curato, e mostra le caselle dei tiri contro morte della scheda D&D 2024 quando un PG scende a 0 dalla barra del token.',
           'Se la scheda non si può leggere, crea la macro dei tiri contro morte (!deathtracker macro): i giocatori selezionano il loro token e la cliccano dopo ogni tiro.',
-          'Chi è un PG: un token o personaggio controllato da un giocatore, o (Giocatori o scheda) uno la cui scheda dice che non è un PNG. Usa Rendi PG / Rendi PNG per decidere per un personaggio.',
+          'Chi è un PG: un token o personaggio controllato da un giocatore oppure, con «Giocatori o scheda», uno la cui scheda dice che non è un PNG. Usa «Tratta come PG» / «Tratta come PNG» per decidere tu per un singolo personaggio.',
         ],
       },
       onDeath: {
         heading: 'Quando un token muore',
         points: [
-          'Sposta i morti sul livello GM o sul livello mappa, e toglili dall’ordine dei turni. Entrambe le opzioni sono spente all’inizio.',
-          'Si applica solo ai PNG, a meno che non sia impostato su PNG e PG.',
-          'Curare un token morto gli toglie i segnalini ma non lo rimette a posto. Selezionalo e usa Ripristina (torna nell’ordine dei turni con la sua iniziativa).',
-          'Danni massicci (spento all’inizio): un PG la cui barra scende sotto 0 di almeno il suo massimo muore sul colpo. La scheda 2024 si ferma a 0, quindi funziona solo quando nella barra si scrive un valore sotto 0.',
+          'Sposta i morti sul livello GM o sul livello mappa, e toglili dall’ordine dei turni. Entrambe le opzioni sono disattivate all’inizio.',
+          'Si applica solo ai PNG, a meno che l’impostazione non sia «PNG e PG».',
+          'Curare un token morto gli toglie i segnalini ma non lo rimette a posto. Selezionalo e usa «Ripristina» (torna nell’ordine dei turni con la sua iniziativa).',
+          'Danni massicci (disattivato all’inizio): un PG la cui barra scende sotto 0 di almeno il suo massimo muore sul colpo. La scheda 2024 si ferma a 0, quindi funziona solo quando nella barra si scrive un valore sotto 0.',
         ],
       },
       healthColors: {
         heading: 'HealthColors e altre Mod',
         points: [
-          'Chi gestisce cosa, nelle Impostazioni, sceglie quale Mod si occupa dei tiri contro morte (con i segnalini di morente, stabile e morto), dei colori della salute e degli effetti di ferita e cura: DeathTracker, HealthColors o Spento. HealthColors dalla 2.5 in poi mostra la stessa scelta, e cambiarla in una delle due Mod la cambia per entrambe.',
+          'L’impostazione «Chi gestisce cosa» sceglie quale Mod si occupa dei tiri contro morte (con i segnalini di morente, stabile e morto), dei colori della salute e degli effetti di ferita e cura: DeathTracker, HealthColors o Disattivo. HealthColors dalla 2.5 in poi mostra la stessa scelta, e cambiarla in una delle due Mod la cambia per entrambe.',
           'All’inizio DeathTracker gestisce i tiri contro morte e HealthColors i colori e gli effetti. Senza HealthColors, DeathTracker gestisce tutti e tre.',
           'Le versioni di HealthColors precedenti alla 2.5 non condividono la scelta: spegni i loro tiri contro morte con !aura deathsaves off.',
-          'Le modifiche fatte da TokenMod vengono viste. Le altre Mod possono chiamare DeathTracker.check(token) dopo aver cambiato i punti ferita.',
+          'Le modifiche fatte da TokenMod vengono rilevate. Le altre Mod possono chiamare DeathTracker.check(token) dopo aver cambiato i punti ferita.',
           'DeathTracker toglie solo i segnalini che ha messo lui.',
         ],
       },
@@ -5126,7 +5146,7 @@ const DeathTrackerMod = (() => {
             'Chi colora i token in base ai punti ferita: DeathTracker (la sua tinta), HealthColors o off. Condiviso con HealthColors.',
           effectsBy:
             'Chi riproduce gli effetti di ferita e cura: DeathTracker, HealthColors o off. Condiviso con HealthColors.',
-          language: 'Lingua di menu, messaggi e handout.',
+          language: 'Lingua di menu, messaggi e dispense.',
           hpBar: 'La barra che contiene i punti ferita (1, 2 o 3).',
           bloodiedPercent:
             'Sanguinante pari o sotto questa percentuale dei punti ferita massimi (0 disattiva Sanguinante).',
@@ -5188,9 +5208,9 @@ const DeathTrackerMod = (() => {
         heading: 'Risoluzione dei problemi',
         points: [
           'Non succede niente: controlla la barra dei punti ferita nelle Impostazioni, e che la barra contenga un numero.',
-          'Un PG viene trattato come PNG: selezionalo e premi Rendi PG, o lascia che un giocatore controlli il personaggio.',
+          'Un PG viene trattato come PNG: selezionalo e premi «Tratta come PG», o lascia che un giocatore controlli il personaggio.',
           'Un segnalino non si vede: usa !deathtracker markers e scegli un nome dall’elenco.',
-          'I punti ferita cambiati da un’altra Mod non vengono visti: quella Mod deve chiamare DeathTracker.check(token).',
+          'I punti ferita cambiati da un’altra Mod non vengono rilevati: quella Mod deve chiamare DeathTracker.check(token).',
         ],
       },
       languages: {
@@ -5250,13 +5270,13 @@ const DeathTrackerMod = (() => {
       nothingToRestore: 'それらのトークンはどれも DeathTracker が移動したものではありません。',
       roleSet: '{names}: {role}。',
       stabilised: '安定状態: {count}。',
-      notDown: 'それらのトークンにヒット・ポイント 0 の PC はいません。',
+      notDown: 'それらのトークンの中に、ヒット・ポイント 0 の PC はいません。',
       synced: '{name}: 成功 {s} 回、失敗 {f} 回。',
       macroCreated:
         'トークンアクション「{macro}」を作成しました。プレイヤーは死亡セーヴを振った後、自分のトークンを選択してこれをクリックします。',
       journalRebuilt: 'ハンドアウト「{help}」と「{deck}」を作り直しました。',
       resetDone: '設定を初期値に戻しました。',
-      restartNotNeeded: '再起動は不要です。今から新しいバーが使われます。',
+      restartNotNeeded: '再起動は不要です。これ以降は新しいバーが使われます。',
     },
     status: {
       healthy: '健康',
@@ -5281,7 +5301,7 @@ const DeathTrackerMod = (() => {
       stable: '{name} は安定状態になりました。',
       dead: '{name} は死亡しました。',
       up: '{name} は再び立ち上がりました。',
-      savesHint: 'シートでチェックされた死亡セーヴは、行われるたびに数えられます。',
+      savesHint: 'シートでチェックした死亡セーヴは、その都度数えられます。',
     },
     menu: {
       summary: 'このページ',
@@ -5300,7 +5320,7 @@ const DeathTrackerMod = (() => {
       check: '選択を確認',
       settings: '設定',
       help: 'ヘルプ',
-      stable: '容態安定',
+      stable: '容態を安定',
       restore: '元に戻す',
       clear: 'マーカーを外す',
       pc: 'PC にする',
@@ -5385,11 +5405,12 @@ const DeathTrackerMod = (() => {
       set: '設定を変更します。',
       reset: 'すべての設定を初期値に戻します。',
       config: 'バージョン 0.1 のコマンド: 設定を開くか、1 つ変更します (config bar|2)。',
-      journal: 'ヘルプと Command Deck のハンドアウトを作り直します。',
+      journal: 'ヘルプとコマンドデッキのハンドアウトを作り直します。',
       help: 'この一覧を表示します。',
       ids: '--ids id1,id2 を付けると、選択ではなく ID でトークンを指定できます。',
     },
     deck: {
+      title: 'コマンドデッキ',
       menuTitle: 'メニュー',
       menuDesc: 'メニュー、状態、設定、ヘルプ。',
       selectedTitle: '選択したトークン',
@@ -5530,7 +5551,7 @@ const DeathTrackerMod = (() => {
         points: [
           'マーカー、バー、色付け、エフェクトの設定は引き継がれます。',
           '!dead は引き続き使え、!dead config と !dead reset も同様です。',
-          'PC の Unconscious マーカーは瀕死マーカーになりました。',
+          'PC の気絶 (Unconscious) マーカーは瀕死マーカーになりました。',
           'バーを変えても再起動は不要になりました。',
         ],
       },
@@ -5569,7 +5590,7 @@ const DeathTrackerMod = (() => {
 
   var localeKo = {
     ready: {
-      body: '**DeathTracker {version}** 준비 완료.',
+      body: '**DeathTracker {version}** 준비가 되었습니다.',
       hint: 'API 샌드박스가 시작될 때마다 짧은 준비 카드를 보려면 설정에서 "{setting}"을(를) 켜세요.',
     },
     titles: {
@@ -5606,7 +5627,7 @@ const DeathTrackerMod = (() => {
         '토큰 액션 "{macro}"을(를) 만들었습니다. 플레이어는 죽음 내성 굴림을 굴린 뒤 자기 토큰을 선택하고 이것을 클릭합니다.',
       journalRebuilt: '"{help}" 및 "{deck}" 핸드아웃을 다시 만들었습니다.',
       resetDone: '설정을 기본값으로 되돌렸습니다.',
-      restartNotNeeded: '다시 시작할 필요가 없습니다. 지금부터 새 바를 사용합니다.',
+      restartNotNeeded: '다시 시작할 필요가 없습니다. 이제부터 새 바를 사용합니다.',
     },
     status: {
       healthy: '건강',
@@ -5627,11 +5648,11 @@ const DeathTrackerMod = (() => {
       actions: '사망 시 옮겨짐',
     },
     announce: {
-      dying: '{name}이(가) 쓰러져 죽어 가고 있습니다.',
+      dying: '{name}이(가) 쓰러져 빈사 상태입니다.',
       stable: '{name}이(가) 안정되었습니다.',
       dead: '{name}이(가) 사망했습니다.',
       up: '{name}이(가) 다시 일어섰습니다.',
-      savesHint: '시트에 체크한 죽음 내성 굴림은 할 때마다 집계됩니다.',
+      savesHint: '시트에 체크한 죽음 내성 굴림은 그때그때 집계됩니다.',
     },
     menu: {
       summary: '이 페이지',
@@ -5647,7 +5668,7 @@ const DeathTrackerMod = (() => {
       menu: '메뉴',
       status: '상태',
       checkPage: '페이지 확인',
-      check: '선택 확인',
+      check: '선택 토큰 확인',
       settings: '설정',
       help: '도움말',
       stable: '안정화',
@@ -5735,11 +5756,12 @@ const DeathTrackerMod = (() => {
       set: '설정을 바꿉니다.',
       reset: '모든 설정을 기본값으로 되돌립니다.',
       config: '버전 0.1 명령어: 설정을 열거나 하나를 바꿉니다 (config bar|2).',
-      journal: '도움말과 Command Deck 핸드아웃을 다시 만듭니다.',
+      journal: '도움말과 커맨드 덱 핸드아웃을 다시 만듭니다.',
       help: '이 목록을 보여 줍니다.',
       ids: '--ids id1,id2를 붙이면 선택 대신 ID로 토큰을 지정합니다.',
     },
     deck: {
+      title: '커맨드 덱',
       menuTitle: '메뉴',
       menuDesc: '메뉴, 상태, 설정, 도움말.',
       selectedTitle: '선택한 토큰',
@@ -5879,7 +5901,7 @@ const DeathTrackerMod = (() => {
         points: [
           '마커, 바, 색조, 효과 설정은 그대로 이어집니다.',
           '!dead는 계속 작동하며, !dead config와 !dead reset도 마찬가지입니다.',
-          'PC용 Unconscious 마커는 이제 빈사 마커입니다.',
+          'PC용 무의식 상태(Unconscious) 마커는 이제 빈사 마커입니다.',
           '바를 바꿔도 더 이상 다시 시작할 필요가 없습니다.',
         ],
       },
@@ -5939,10 +5961,10 @@ const DeathTrackerMod = (() => {
       healthColorsSaves:
         'HealthColors również śledzi rzuty obronne przed śmiercią i ustawia znaczniki umierania. Wyłącz jeden z nich (!aura deathsaves off), aby nie walczyły o znaczniki.',
       settingChanged: '{setting} ma teraz wartość {value}.',
-      settingRejected: '"{value}" nie jest prawidłową wartością dla {setting}.',
-      unknownSetting: 'Nie ma ustawienia o nazwie "{setting}".',
+      settingRejected: '„{value}” nie jest prawidłową wartością ustawienia {setting}.',
+      unknownSetting: 'Nie ma ustawienia o nazwie „{setting}”.',
       markerUnknown:
-        'Ta gra nie ma znacznika "{marker}", więc nie będzie widoczny. Użyj !deathtracker markers, aby zobaczyć nazwy, których możesz użyć.',
+        'W tej grze nie ma znacznika „{marker}”, więc nie będzie widoczny. Użyj !deathtracker markers, aby zobaczyć dostępne nazwy.',
       checked: 'Sprawdzono żetony: {count}.',
       cleared: 'Usunięto znaczniki DeathTrackera z żetonów: {count}.',
       restored: 'Przywrócono żetony: {count}.',
@@ -5952,10 +5974,10 @@ const DeathTrackerMod = (() => {
       notDown: 'Żaden z tych żetonów nie jest BG z 0 punktów wytrzymałości.',
       synced: '{name}: sukcesy {s}, porażki {f}.',
       macroCreated:
-        'Utworzono akcję żetonu "{macro}". Gracz zaznacza swój żeton i klika ją po rzucie obronnym przed śmiercią.',
-      journalRebuilt: 'Notatki "{help}" i "{deck}" zostały odbudowane.',
+        'Utworzono akcję żetonu „{macro}”. Gracz zaznacza swój żeton i klika ją po rzucie obronnym przed śmiercią.',
+      journalRebuilt: 'Notatki „{help}” i „{deck}” utworzono od nowa.',
       resetDone: 'Ustawienia przywrócono do domyślnych.',
-      restartNotNeeded: 'Restart nie jest potrzebny: nowy pasek jest używany od teraz.',
+      restartNotNeeded: 'Restart nie jest potrzebny: od teraz używany jest nowy pasek.',
     },
     status: {
       healthy: 'Zdrowy',
@@ -5980,7 +6002,7 @@ const DeathTrackerMod = (() => {
       stable: '{name} jest w stanie stabilnym.',
       dead: '{name} nie żyje.',
       up: '{name} znów stoi na nogach.',
-      savesHint: 'Rzuty obronne przed śmiercią zaznaczone na karcie są liczone na bieżąco.',
+      savesHint: 'Rzuty obronne przed śmiercią zaznaczane na karcie są liczone na bieżąco.',
     },
     menu: {
       summary: 'Na tej stronie',
@@ -6004,10 +6026,10 @@ const DeathTrackerMod = (() => {
       clear: 'Usuń znaczniki',
       pc: 'Ustaw jako BG',
       npc: 'Ustaw jako BN',
-      auto: 'Decyduj automatycznie',
+      auto: 'Automatycznie',
       markers: 'Znaczniki',
       macro: 'Utwórz makro rzutów przed śmiercią',
-      rebuild: 'Odbuduj notatki',
+      rebuild: 'Utwórz notatki od nowa',
       reset: 'Resetuj ustawienia',
       on: 'Wł.',
       off: 'Wył.',
@@ -6061,7 +6083,7 @@ const DeathTrackerMod = (() => {
     choices: {
       hpBar: { 1: 'Pasek 1', 2: 'Pasek 2', 3: 'Pasek 3' },
       pcDetection: { auto: 'Gracze lub karta', players: 'Kontrolowany przez gracza' },
-      deathLayer: { none: 'Zostaje na miejscu', gmlayer: 'Warstwa MG', map: 'Warstwa mapy' },
+      deathLayer: { none: 'Bez przenoszenia', gmlayer: 'Warstwa MG', map: 'Warstwa mapy' },
       deathTurnOrder: { keep: 'Zachowaj', remove: 'Usuń' },
       deathActionsFor: { npc: 'BN', all: 'BN i BG' },
       announce: { off: 'Wył.', gm: 'MG', controllers: 'MG i gracze' },
@@ -6087,11 +6109,12 @@ const DeathTrackerMod = (() => {
       set: 'Zmień ustawienie.',
       reset: 'Przywróć wszystkie ustawienia do domyślnych.',
       config: 'Polecenia z wersji 0.1: otwórz ustawienia lub zmień jedno (config bar|2).',
-      journal: 'Odbuduj notatki Help i Command Deck.',
+      journal: 'Utwórz od nowa notatki z pomocą i panelem poleceń.',
       help: 'Pokaż tę listę.',
-      ids: 'Dodaj --ids id1,id2, aby działać na żetonach według ID zamiast zaznaczenia.',
+      ids: 'Dodaj --ids id1,id2, aby wskazać żetony po ID zamiast zaznaczać je na mapie.',
     },
     deck: {
+      title: 'Panel poleceń',
       menuTitle: 'Menu',
       menuDesc: 'Menu, stan, ustawienia i pomoc.',
       selectedTitle: 'Zaznaczone żetony',
@@ -6100,13 +6123,13 @@ const DeathTrackerMod = (() => {
       roleDesc: 'Dla postaci zaznaczonych żetonów.',
       toolsTitle: 'Narzędzia',
       toolsDesc: 'Znaczniki, makro rzutów przed śmiercią i te notatki.',
-      footer: 'Pełny przewodnik znajduje się w notatce "{help}".',
+      footer: 'Pełny przewodnik znajdziesz w notatce „{help}”.',
     },
     handout: {
       versionLabel: 'Wersja',
       subtitle:
         'Zakrwawiony, umierający, stabilny i martwy na podstawie punktów wytrzymałości i rzutów przed śmiercią',
-      footer: 'Przyciski dla wszystkich poleceń są w "{deck}".',
+      footer: 'Przyciski wszystkich poleceń znajdziesz w notatce „{deck}”.',
       overview: {
         heading: 'Przegląd',
         body: 'DeathTracker obserwuje pasek punktów wytrzymałości każdego żetonu. Oznacza żetony zakrwawione lub martwe, śledzi rzuty obronne przed śmiercią bohaterów graczy z 0 punktów wytrzymałości i może usuwać martwych z mapy oraz z kolejności tur.',
@@ -6115,8 +6138,8 @@ const DeathTrackerMod = (() => {
         heading: 'Szybki start',
         steps: [
           'Umieść punkty wytrzymałości w Pasku 1 (lub wybierz inny pasek w Ustawieniach).',
-          'Zadaj żetonowi obrażenia: przy połowie maksimum dostaje znacznik zakrwawienia; przy 0 BN dostaje znacznik śmierci.',
-          'BG z 0 dostaje znacznik umierania. Zaznaczaj rzuty obronne przed śmiercią na karcie: trzy sukcesy czynią go Stabilnym, trzy porażki Martwym.',
+          'Zadaj żetonowi obrażenia: przy połowie maksimum dostaje znacznik zakrwawienia, a BN przy 0 – znacznik śmierci.',
+          'BG przy 0 dostaje znacznik umierania. Zaznaczaj rzuty obronne przed śmiercią na karcie: po trzech sukcesach jest stabilny, po trzech porażkach martwy.',
           'Ulecz go powyżej 0, a znaczniki znikną.',
           'Wpisz !deathtracker, aby otworzyć menu.',
         ],
@@ -6124,22 +6147,22 @@ const DeathTrackerMod = (() => {
       statuses: {
         heading: 'Stany',
         points: [
-          'Zdrowy: powyżej progu zakrwawienia maksymalnych punktów wytrzymałości (bez znacznika).',
-          'Zakrwawiony: na tym progu lub poniżej (50%, jeśli nie zmieniono).',
+          'Zdrowy: punkty wytrzymałości powyżej progu zakrwawienia (bez znacznika).',
+          'Zakrwawiony: na tym progu lub poniżej (domyślnie 50% maksimum).',
           'Umierający: BG z 0 punktów wytrzymałości, który wykonuje rzuty obronne przed śmiercią.',
-          'Stabilny: BG z 0 z trzema sukcesami albo ustabilizowany poleceniem stable.',
-          'Martwy: BN z 0, BG z trzema porażkami albo BG zabity przez ogromne obrażenia.',
+          'Stabilny: BG z 0 PW, który ma trzy sukcesy albo został ustabilizowany poleceniem stable.',
+          'Martwy: BN z 0 PW, BG z trzema porażkami albo BG zabity ogromnymi obrażeniami.',
           'Pusty pasek lub taki, który nie zawiera liczby, nigdy nie jest odczytywany jako 0.',
         ],
       },
       deathSaves: {
         heading: 'Rzuty obronne przed śmiercią',
         points: [
-          'Karta D&D 2024: odczytywane z karty, gdy pola są zaznaczane lub rzuty wykonywane.',
-          'Karta D&D 2014 i inne z polami wyboru: odczytywane z pól sukcesów i porażek podanych w Ustawieniach.',
-          'Karta zachowuje stare zaznaczenia po leczeniu, więc rzuty są liczone od chwili, gdy BG spada do 0. Gdy Czyść pola na karcie jest włączone, DeathTracker czyści pola na karcie, gdy BG spada do 0 i gdy zostaje uleczony, a także pokazuje pola rzutów przed śmiercią na karcie D&D 2024, gdy BG spada do 0 z paska żetonu.',
+          'Karta D&D 2024: rzuty są odczytywane z karty, gdy zaznaczasz pola lub wykonujesz rzuty.',
+          'Karta D&D 2014 i inne z polami wyboru: rzuty są odczytywane z pól sukcesów i porażek podanych w Ustawieniach.',
+          'Karta zachowuje stare zaznaczenia po leczeniu, więc rzuty są liczone od chwili, gdy BG spada do 0. Gdy ustawienie Czyść pola na karcie jest włączone, DeathTracker czyści pola na karcie, gdy BG spada do 0 i gdy zostaje uleczony, a także pokazuje pola rzutów przed śmiercią na karcie D&D 2024, gdy BG spada do 0 z paska żetonu.',
           'Jeśli karty nie da się odczytać, utwórz makro rzutów przed śmiercią (!deathtracker macro): gracze zaznaczają swój żeton i klikają je po każdym rzucie.',
-          'Kto jest BG: żeton lub postać kontrolowana przez gracza albo (Gracze lub karta) taka, której karta mówi, że nie jest BN. Użyj Ustaw jako BG / Ustaw jako BN, aby zdecydować dla postaci.',
+          'Kto jest BG: żeton lub postać kontrolowana przez gracza albo (przy opcji Gracze lub karta) postać, której karta nie oznacza jako BN. Przyciskami Ustaw jako BG / Ustaw jako BN rozstrzygasz to dla konkretnej postaci.',
         ],
       },
       onDeath: {
@@ -6147,14 +6170,14 @@ const DeathTrackerMod = (() => {
         points: [
           'Przenoś martwych na warstwę MG lub warstwę mapy i usuwaj ich z kolejności tur. Obie opcje są początkowo wyłączone.',
           'Dotyczy tylko BN, chyba że ustawiono BN i BG.',
-          'Uleczenie martwego żetonu usuwa jego znaczniki, ale nie przenosi go z powrotem. Zaznacz go i użyj Przywróć (wraca do kolejności tur ze swoją inicjatywą).',
-          'Ogromne obrażenia (początkowo wyłączone): BG, którego pasek spada poniżej 0 o co najmniej swoje maksimum, ginie na miejscu. Karta 2024 zatrzymuje się na 0, więc działa to tylko, gdy w pasku wpisze się wartość poniżej 0.',
+          'Uleczenie martwego żetonu usuwa jego znaczniki, ale nie przenosi go z powrotem. Zaznacz go i naciśnij Przywróć (wraca do kolejności tur ze swoją inicjatywą).',
+          'Ogromne obrażenia (początkowo wyłączone): BG, którego pasek spada poniżej 0 o co najmniej swoje maksimum, ginie na miejscu. Karta 2024 zatrzymuje się na 0, więc działa to tylko wtedy, gdy wpiszesz w pasku wartość poniżej 0.',
         ],
       },
       healthColors: {
         heading: 'HealthColors i inne Mody',
         points: [
-          'Kto czym się zajmuje, w Ustawieniach, określa, który Mod obsługuje rzuty przed śmiercią (wraz ze znacznikami umierania, stabilności i śmierci), kolory zdrowia oraz efekty obrażeń/leczenia: DeathTracker, HealthColors lub Wył. HealthColors 2.5 i nowsze pokazują ten sam wybór, a zmiana w jednym Modzie zmienia go w obu.',
+          'Ustawienia z sekcji Kto czym się zajmuje określają, który Mod obsługuje rzuty przed śmiercią (wraz ze znacznikami umierania, stabilności i śmierci), kolory zdrowia oraz efekty obrażeń/leczenia: DeathTracker, HealthColors lub Wył. HealthColors 2.5 i nowsze pokazują ten sam wybór, a zmiana w jednym Modzie zmienia go w obu.',
           'Na początku DeathTracker obsługuje rzuty przed śmiercią, a HealthColors kolory i efekty. Bez HealthColors DeathTracker obsługuje wszystkie trzy.',
           'HealthColors w wersji starszej niż 2.5 nie współdzieli tego wyboru: wyłącz w nim rzuty przed śmiercią poleceniem !aura deathsaves off.',
           'Zmiany wprowadzone przez TokenMod są widoczne. Inne Mody mogą wywołać DeathTracker.check(token) po zmianie punktów wytrzymałości.',
@@ -6234,7 +6257,7 @@ const DeathTrackerMod = (() => {
       upgrading: {
         heading: 'Aktualizacja z wersji 0.1',
         points: [
-          'Twoje ustawienia znaczników, paska, zabarwienia i efektów zostają przeniesione.',
+          'Twoje ustawienia znaczników, paska, zabarwienia i efektów są przenoszone.',
           '!dead nadal działa, podobnie jak !dead config i !dead reset.',
           'Znacznik Unconscious dla BG to teraz znacznik umierania.',
           'Zmiana paska nie wymaga już restartu.',
@@ -6243,7 +6266,7 @@ const DeathTrackerMod = (() => {
       troubleshooting: {
         heading: 'Rozwiązywanie problemów',
         points: [
-          'Nic się nie dzieje: sprawdź pasek punktów wytrzymałości w Ustawieniach i czy pasek zawiera liczbę.',
+          'Nic się nie dzieje: sprawdź w Ustawieniach pasek punktów wytrzymałości i czy jest w nim liczba.',
           'BG jest traktowany jak BN: zaznacz go i naciśnij Ustaw jako BG albo pozwól graczowi kontrolować postać.',
           'Znacznik się nie wyświetla: użyj !deathtracker markers i wybierz nazwę z listy.',
           'Zmiany punktów wytrzymałości dokonane przez inny Mod nie są widoczne: ten Mod powinien wywołać DeathTracker.check(token).',
@@ -6266,7 +6289,7 @@ const DeathTrackerMod = (() => {
     },
     errors: {
       gmOnly: 'Tylko MG może używać tego polecenia DeathTrackera.',
-      unknownCommand: 'DeathTracker nie ma polecenia "{command}".',
+      unknownCommand: 'DeathTracker nie ma polecenia „{command}”.',
       noTokens: 'Najpierw zaznacz jeden lub więcej żetonów (albo dodaj --ids).',
       notYourToken: 'Nie kontrolujesz tego żetonu.',
       hint: 'Wpisz !deathtracker help, aby zobaczyć listę poleceń.',
@@ -6374,7 +6397,7 @@ const DeathTrackerMod = (() => {
     },
     prompts: {
       marker: 'Marcador',
-      percent: 'Ensanguentado até (% do máximo)',
+      percent: 'Limite de Ensanguentado (% do máximo)',
       fields: 'Nomes dos campos separados por vírgulas',
       fx: 'Efeito (tipo-cor)',
       language: 'Idioma',
@@ -6383,7 +6406,7 @@ const DeathTrackerMod = (() => {
       owners: 'Quem trata do quê',
       hp: 'Pontos de vida',
       markers: 'Marcadores',
-      deathSaves: 'Testes contra a morte (PJs)',
+      deathSaves: 'Testes de resistência contra a morte (PJs)',
       onDeath: 'Quando um token morre',
       looks: 'Tonalidade e efeitos',
       general: 'Geral',
@@ -6395,7 +6418,7 @@ const DeathTrackerMod = (() => {
       effectsBy: 'Efeitos de dano e cura',
       language: 'Idioma',
       hpBar: 'Barra de pontos de vida',
-      bloodiedPercent: 'Ensanguentado a',
+      bloodiedPercent: 'Limite de Ensanguentado',
       bloodiedMarker: 'Marcador de ensanguentado',
       dyingMarker: 'Marcador de a morrer',
       stableMarker: 'Marcador de estável',
@@ -6406,7 +6429,7 @@ const DeathTrackerMod = (() => {
       successFields: 'Campos de sucesso',
       failureFields: 'Campos de falha',
       massiveDamage: 'Dano massivo',
-      announce: 'Anunciar',
+      announce: 'Avisos',
       deathLayer: 'Mover os mortos para',
       deathTurnOrder: 'Ordem de turnos',
       deathActionsFor: 'Aplica-se a',
@@ -6420,7 +6443,7 @@ const DeathTrackerMod = (() => {
     choices: {
       hpBar: { 1: 'Barra 1', 2: 'Barra 2', 3: 'Barra 3' },
       pcDetection: { auto: 'Jogadores ou ficha', players: 'Controlado por um jogador' },
-      deathLayer: { none: 'Fica onde está', gmlayer: 'Camada do MJ', map: 'Camada do mapa' },
+      deathLayer: { none: 'Não mover', gmlayer: 'Camada do MJ', map: 'Camada do mapa' },
       deathTurnOrder: { keep: 'Manter', remove: 'Retirar' },
       deathActionsFor: { npc: 'PNJs', all: 'PNJs e PJs' },
       announce: { off: 'Desligado', gm: 'MJ', controllers: 'MJ e jogadores' },
@@ -6446,11 +6469,12 @@ const DeathTrackerMod = (() => {
       set: 'Altera uma definição.',
       reset: 'Repõe todas as definições nos valores predefinidos.',
       config: 'Comandos da versão 0.1: abre as definições, ou altera uma (config bar|2).',
-      journal: 'Recria os folhetos de Ajuda e do Command Deck.',
+      journal: 'Recria os folhetos "Ajuda" e "Painel de comandos".',
       help: 'Mostra esta lista.',
       ids: 'Acrescente --ids id1,id2 para atuar em tokens por ID em vez da seleção.',
     },
     deck: {
+      title: 'Painel de comandos',
       menuTitle: 'Menu',
       menuDesc: 'O menu, o estado, as definições e a ajuda.',
       selectedTitle: 'Tokens selecionados',
@@ -6465,16 +6489,16 @@ const DeathTrackerMod = (() => {
       versionLabel: 'Versão',
       subtitle:
         'Ensanguentado, a morrer, estável e morto, a partir dos pontos de vida e dos testes contra a morte',
-      footer: 'Há botões para todos os comandos em "{deck}".',
+      footer: 'Os botões de todos os comandos estão em "{deck}".',
       overview: {
         heading: 'Visão geral',
-        body: 'O DeathTracker vigia a barra de pontos de vida de todos os tokens. Marca os tokens que estão ensanguentados ou mortos, segue os testes de salvaguarda contra a morte das personagens dos jogadores com 0 pontos de vida e pode tirar os mortos do mapa e da ordem de turnos.',
+        body: 'O DeathTracker vigia a barra de pontos de vida de todos os tokens. Marca os tokens que estão ensanguentados ou mortos, segue os testes de resistência contra a morte das personagens dos jogadores com 0 pontos de vida e pode tirar os mortos do mapa e da ordem de turnos.',
       },
       quickStart: {
         heading: 'Início rápido',
         steps: [
           'Coloque os pontos de vida na Barra 1 (ou escolha outra barra nas Definições).',
-          'Cause dano a um token: a metade do máximo recebe o marcador de Ensanguentado; a 0 um PNJ recebe o marcador de Morto.',
+          'Cause dano a um token: ao chegar a metade do máximo, recebe o marcador de Ensanguentado; a 0, um PNJ recebe o marcador de Morto.',
           'Um PJ a 0 recebe o marcador de A morrer. Assinale os testes contra a morte na ficha: três sucessos deixam-no Estável, três falhas Morto.',
           'Cure-o acima de 0 e os marcadores desaparecem.',
           'Escreva !deathtracker para abrir o menu.',
@@ -6483,8 +6507,8 @@ const DeathTrackerMod = (() => {
       statuses: {
         heading: 'Estados',
         points: [
-          'Saudável: acima da fração de Ensanguentado dos pontos de vida máximos (sem marcador).',
-          'Ensanguentado: nessa fração ou abaixo dela (50% se não for alterada).',
+          'Saudável: acima do limite de Ensanguentado (sem marcador).',
+          'Ensanguentado: no limite ou abaixo dele (50% dos pontos de vida máximos, se não for alterado).',
           'A morrer: um PJ com 0 pontos de vida que está a fazer testes contra a morte.',
           'Estável: um PJ a 0 com três sucessos, ou estabilizado com o comando stable.',
           'Morto: um PNJ a 0, um PJ com três falhas ou um PJ morto por dano massivo.',
@@ -6492,28 +6516,28 @@ const DeathTrackerMod = (() => {
         ],
       },
       deathSaves: {
-        heading: 'Testes contra a morte',
+        heading: 'Testes de resistência contra a morte',
         points: [
           'Ficha de D&D 2024: lida da ficha à medida que as caixas são assinaladas ou os testes lançados.',
           'Ficha de D&D 2014 e outras com caixas de verificação: lidas dos campos de sucesso e de falha nas Definições.',
-          'A ficha guarda as marcas antigas depois da cura, por isso os testes são contados a partir do momento em que o PJ cai para 0. Com Limpar caixas da ficha ligado, o DeathTracker limpa as caixas da ficha quando o PJ cai para 0 e quando é curado, e mostra as caixas de teste contra a morte da ficha de D&D 2024 quando um PJ cai para 0 pela barra do token.',
+          'A ficha guarda as marcas antigas depois da cura, por isso os testes são contados a partir do momento em que o PJ cai para 0. Com "Limpar caixas da ficha" ligado, o DeathTracker limpa as caixas da ficha quando o PJ cai para 0 e quando é curado, e mostra as caixas de teste contra a morte da ficha de D&D 2024 quando um PJ cai para 0 pela barra do token.',
           'Se a ficha não puder ser lida, crie a macro de teste contra a morte (!deathtracker macro): os jogadores selecionam o seu token e carregam nela depois de cada teste.',
-          'Quem é PJ: um token ou personagem controlado por um jogador, ou (Jogadores ou ficha) um cuja ficha diz que não é PNJ. Use Tornar PJ / Tornar PNJ para decidir por uma personagem.',
+          'Quem é PJ: um token ou uma personagem controlada por um jogador ou, com "Jogadores ou ficha", uma personagem cuja ficha diz que não é PNJ. Use "Tornar PJ" / "Tornar PNJ" para decidir caso a caso.',
         ],
       },
       onDeath: {
         heading: 'Quando um token morre',
         points: [
           'Mova os mortos para a Camada do MJ ou para a Camada do mapa, e retire-os da ordem de turnos. As duas opções começam desligadas.',
-          'Aplica-se só a PNJs, a não ser que esteja definido como PNJs e PJs.',
-          'Curar um token morto retira-lhe os marcadores, mas não o move de volta. Selecione-o e use Repor (volta à ordem de turnos com a sua iniciativa).',
+          'Aplica-se só a PNJs, a não ser que a opção seja "PNJs e PJs".',
+          'Curar um token morto retira-lhe os marcadores, mas não o move de volta. Selecione-o e use "Repor" (volta à ordem de turnos com a sua iniciativa).',
           'Dano massivo (desligado de início): um PJ cuja barra desce abaixo de 0 em pelo menos o seu máximo morre de imediato. A ficha de 2024 para em 0, por isso isto só funciona quando o valor abaixo de 0 é escrito na barra.',
         ],
       },
       healthColors: {
         heading: 'HealthColors e outros Mods',
         points: [
-          'Quem trata do quê, nas Definições, escolhe que Mod trata dos testes contra a morte (com os marcadores de a morrer, estável e morto), das cores de vida e dos efeitos de dano/cura: DeathTracker, HealthColors ou Desligado. O HealthColors 2.5 ou posterior mostra a mesma escolha, e alterá-la num dos Mods altera-a nos dois.',
+          'A definição "Quem trata do quê" escolhe que Mod trata dos testes contra a morte (com os marcadores de a morrer, estável e morto), das cores de vida e dos efeitos de dano/cura: DeathTracker, HealthColors ou Desligado. O HealthColors 2.5 ou posterior mostra a mesma escolha, e alterá-la num dos Mods altera-a nos dois.',
           'De início, o DeathTracker trata dos testes contra a morte e o HealthColors das cores e dos efeitos. Sem o HealthColors, o DeathTracker trata dos três.',
           'O HealthColors anterior à 2.5 não partilha a escolha: desligue os testes contra a morte dele com !aura deathsaves off.',
           'As alterações feitas pelo TokenMod são detetadas. Outros Mods podem chamar DeathTracker.check(token) depois de alterar os pontos de vida.',
@@ -6535,7 +6559,7 @@ const DeathTrackerMod = (() => {
         colDesc: 'O que faz',
         rows: {
           showReadyMessage:
-            'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+            'Sussurra ao MJ um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
           deathSavesBy:
             'Quem segue os testes contra a morte e coloca os marcadores de a morrer, estável e morto: DeathTracker, HealthColors ou off. Partilhado com o HealthColors.',
           coloursBy:
@@ -6562,8 +6586,9 @@ const DeathTrackerMod = (() => {
           announce:
             'Quem é avisado quando um PJ cai, fica estável, morre ou se levanta: off, gm ou controllers.',
           deathLayer: 'Mover os mortos para: none, gmlayer ou map.',
-          deathTurnOrder: 'keep (manter) ou remove (retirar) os mortos da ordem de turnos.',
-          deathActionsFor: 'npc: mover e ordem de turnos aplicam-se a PNJs; all: também a PJs.',
+          deathTurnOrder: 'Manter (keep) ou retirar (remove) os mortos da ordem de turnos.',
+          deathActionsFor:
+            'npc: mover e retirar da ordem de turnos aplica-se só a PNJs; all: também a PJs.',
           tintPlayers: 'Tinge os PJs de verde a vermelho à medida que perdem pontos de vida.',
           tintNpcs: 'Tinge os PNJs da mesma forma.',
           hurtFx: 'Mostra um efeito quando um token perde pontos de vida.',
@@ -6603,7 +6628,7 @@ const DeathTrackerMod = (() => {
         heading: 'Resolução de problemas',
         points: [
           'Não acontece nada: verifique a barra de pontos de vida nas Definições, e se a barra contém um número.',
-          'Um PJ é tratado como PNJ: selecione-o e carregue em Tornar PJ, ou deixe um jogador controlar a personagem.',
+          'Um PJ é tratado como PNJ: selecione-o e carregue em "Tornar PJ" ou deixe um jogador controlar a personagem.',
           'Um marcador não aparece: use !deathtracker markers e escolha um nome da lista.',
           'Os pontos de vida alterados por outro Mod não são detetados: esse Mod deve chamar DeathTracker.check(token).',
         ],
@@ -6731,7 +6756,7 @@ const DeathTrackerMod = (() => {
     },
     prompts: {
       marker: 'Marcador',
-      percent: 'Ensanguentado com até (% do máximo)',
+      percent: 'Limite de Ensanguentado (% do máximo)',
       fields: 'Nomes dos campos separados por vírgulas',
       fx: 'Efeito (tipo-cor)',
       language: 'Idioma',
@@ -6740,7 +6765,7 @@ const DeathTrackerMod = (() => {
       owners: 'Quem cuida do quê',
       hp: 'Pontos de vida',
       markers: 'Marcadores',
-      deathSaves: 'Testes contra a morte (PJs)',
+      deathSaves: 'Testes de resistência contra a morte (PJs)',
       onDeath: 'Quando um token morre',
       looks: 'Tonalidade e efeitos',
       general: 'Geral',
@@ -6752,7 +6777,7 @@ const DeathTrackerMod = (() => {
       effectsBy: 'Efeitos de dano e cura',
       language: 'Idioma',
       hpBar: 'Barra de pontos de vida',
-      bloodiedPercent: 'Ensanguentado com',
+      bloodiedPercent: 'Limite de Ensanguentado',
       bloodiedMarker: 'Marcador de ensanguentado',
       dyingMarker: 'Marcador de morrendo',
       stableMarker: 'Marcador de estável',
@@ -6763,7 +6788,7 @@ const DeathTrackerMod = (() => {
       successFields: 'Campos de sucesso',
       failureFields: 'Campos de falha',
       massiveDamage: 'Dano massivo',
-      announce: 'Anunciar',
+      announce: 'Avisos',
       deathLayer: 'Mover os mortos para',
       deathTurnOrder: 'Ordem de turno',
       deathActionsFor: 'Aplica-se a',
@@ -6777,7 +6802,7 @@ const DeathTrackerMod = (() => {
     choices: {
       hpBar: { 1: 'Barra 1', 2: 'Barra 2', 3: 'Barra 3' },
       pcDetection: { auto: 'Jogadores ou ficha', players: 'Controlado por um jogador' },
-      deathLayer: { none: 'Ficar no lugar', gmlayer: 'Camada do Mestre', map: 'Camada do mapa' },
+      deathLayer: { none: 'Não mover', gmlayer: 'Camada do Mestre', map: 'Camada do mapa' },
       deathTurnOrder: { keep: 'Manter', remove: 'Remover' },
       deathActionsFor: { npc: 'PdMs', all: 'PdMs e PJs' },
       announce: { off: 'Desligado', gm: 'Mestre', controllers: 'Mestre e jogadores' },
@@ -6803,11 +6828,12 @@ const DeathTrackerMod = (() => {
       set: 'Altera uma configuração.',
       reset: 'Volta todas as configurações ao padrão.',
       config: 'Comandos da versão 0.1: abre as configurações, ou altera uma (config bar|2).',
-      journal: 'Recria os folhetos de Ajuda e do Command Deck.',
+      journal: 'Recria os folhetos "Ajuda" e "Painel de comandos".',
       help: 'Mostra esta lista.',
       ids: 'Adicione --ids id1,id2 para agir em tokens por ID em vez da seleção.',
     },
     deck: {
+      title: 'Painel de comandos',
       menuTitle: 'Menu',
       menuDesc: 'O menu, o estado, as configurações e a ajuda.',
       selectedTitle: 'Tokens selecionados',
@@ -6822,7 +6848,7 @@ const DeathTrackerMod = (() => {
       versionLabel: 'Versão',
       subtitle:
         'Ensanguentado, morrendo, estável e morto, a partir dos pontos de vida e dos testes contra a morte',
-      footer: 'Há botões para todos os comandos em "{deck}".',
+      footer: 'Os botões de todos os comandos estão em "{deck}".',
       overview: {
         heading: 'Visão geral',
         body: 'O DeathTracker observa a barra de pontos de vida de todos os tokens. Ele marca os tokens que estão ensanguentados ou mortos, acompanha os testes de resistência contra a morte dos personagens dos jogadores com 0 pontos de vida e pode tirar os mortos do mapa e da ordem de turno.',
@@ -6840,8 +6866,8 @@ const DeathTrackerMod = (() => {
       statuses: {
         heading: 'Estados',
         points: [
-          'Saudável: acima da parcela de Ensanguentado dos pontos de vida máximos (sem marcador).',
-          'Ensanguentado: nessa parcela ou abaixo dela (50% se não for alterada).',
+          'Saudável: acima do limite de Ensanguentado (sem marcador).',
+          'Ensanguentado: no limite ou abaixo dele (50% dos pontos de vida máximos, se não for alterado).',
           'Morrendo: um PJ com 0 pontos de vida que está fazendo testes contra a morte.',
           'Estável: um PJ com 0 e três sucessos, ou estabilizado com o comando stable.',
           'Morto: um PdM com 0, um PJ com três falhas ou um PJ morto por dano massivo.',
@@ -6849,28 +6875,28 @@ const DeathTrackerMod = (() => {
         ],
       },
       deathSaves: {
-        heading: 'Testes contra a morte',
+        heading: 'Testes de resistência contra a morte',
         points: [
           'Ficha de D&D 2024: lida da ficha à medida que as caixas são marcadas ou os testes rolados.',
           'Ficha de D&D 2014 e outras com caixas de seleção: lidas dos campos de sucesso e de falha nas Configurações.',
-          'A ficha guarda as marcações antigas depois da cura, por isso os testes são contados a partir do momento em que o PJ cai a 0. Com Limpar caixas da ficha ligado, o DeathTracker limpa as caixas da ficha quando o PJ cai a 0 e quando é curado, e mostra as caixas de teste contra a morte da ficha de D&D 2024 quando um PJ cai a 0 pela barra do token.',
+          'A ficha guarda as marcações antigas depois da cura, por isso os testes são contados a partir do momento em que o PJ cai a 0. Com "Limpar caixas da ficha" ligado, o DeathTracker limpa as caixas da ficha quando o PJ cai a 0 e quando é curado, e mostra as caixas de teste contra a morte da ficha de D&D 2024 quando um PJ cai a 0 pela barra do token.',
           'Se a ficha não puder ser lida, crie a macro de teste contra a morte (!deathtracker macro): os jogadores selecionam seu token e clicam nela depois de cada teste.',
-          'Quem é PJ: um token ou personagem controlado por um jogador, ou (Jogadores ou ficha) um cuja ficha diz que não é PdM. Use Tornar PJ / Tornar PdM para decidir por um personagem.',
+          'Quem é PJ: um token ou personagem controlado por um jogador ou, com "Jogadores ou ficha", um personagem cuja ficha diz que não é PdM. Use "Tornar PJ" / "Tornar PdM" para decidir caso a caso.',
         ],
       },
       onDeath: {
         heading: 'Quando um token morre',
         points: [
           'Mova os mortos para a Camada do Mestre ou para a Camada do mapa, e tire-os da ordem de turno. As duas opções começam desligadas.',
-          'Aplica-se só a PdMs, a menos que esteja definido como PdMs e PJs.',
-          'Curar um token morto tira seus marcadores, mas não o move de volta. Selecione-o e use Restaurar (ele volta para a ordem de turno com sua iniciativa).',
+          'Vale só para PdMs, a menos que a opção seja "PdMs e PJs".',
+          'Curar um token morto tira seus marcadores, mas não o move de volta. Selecione-o e use "Restaurar" (ele volta para a ordem de turno com sua iniciativa).',
           'Dano massivo (desligado no início): um PJ cuja barra fica abaixo de 0 em pelo menos o seu máximo morre na hora. A ficha de 2024 para em 0, então isso só funciona quando o valor abaixo de 0 é digitado na barra.',
         ],
       },
       healthColors: {
         heading: 'HealthColors e outros Mods',
         points: [
-          'Quem cuida do quê, nas Configurações, escolhe qual Mod cuida dos testes contra a morte (com os marcadores de morrendo, estável e morto), das cores de vida e dos efeitos de dano/cura: DeathTracker, HealthColors ou Desligado. O HealthColors 2.5 ou mais recente mostra a mesma escolha, e mudá-la em um dos Mods muda nos dois.',
+          'A configuração "Quem cuida do quê" escolhe qual Mod cuida dos testes contra a morte (com os marcadores de morrendo, estável e morto), das cores de vida e dos efeitos de dano/cura: DeathTracker, HealthColors ou Desligado. O HealthColors 2.5 ou mais recente mostra a mesma escolha, e mudá-la em um dos Mods muda nos dois.',
           'No início, o DeathTracker cuida dos testes contra a morte e o HealthColors das cores e efeitos. Sem o HealthColors, o DeathTracker cuida dos três.',
           'O HealthColors anterior à 2.5 não compartilha a escolha: desligue os testes contra a morte dele com !aura deathsaves off.',
           'As mudanças feitas pelo TokenMod são percebidas. Outros Mods podem chamar DeathTracker.check(token) depois de mudar os pontos de vida.',
@@ -6892,7 +6918,7 @@ const DeathTrackerMod = (() => {
         colDesc: 'O que faz',
         rows: {
           showReadyMessage:
-            'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
+            'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
           deathSavesBy:
             'Quem acompanha os testes contra a morte e coloca os marcadores de morrendo, estável e morto: DeathTracker, HealthColors ou off. Compartilhado com o HealthColors.',
           coloursBy:
@@ -6919,8 +6945,9 @@ const DeathTrackerMod = (() => {
           announce:
             'Quem é avisado quando um PJ cai, fica estável, morre ou se levanta: off, gm ou controllers.',
           deathLayer: 'Mover os mortos para: none, gmlayer ou map.',
-          deathTurnOrder: 'keep (manter) ou remove (tirar) os mortos da ordem de turno.',
-          deathActionsFor: 'npc: mover e ordem de turno valem para PdMs; all: também para PJs.',
+          deathTurnOrder: 'Manter (keep) ou tirar (remove) os mortos da ordem de turno.',
+          deathActionsFor:
+            'npc: mover e tirar da ordem de turno vale só para PdMs; all: também para PJs.',
           tintPlayers: 'Tinge os PJs de verde a vermelho conforme perdem pontos de vida.',
           tintNpcs: 'Tinge os PdMs da mesma forma.',
           hurtFx: 'Mostra um efeito quando um token perde pontos de vida.',
@@ -6959,7 +6986,7 @@ const DeathTrackerMod = (() => {
         heading: 'Solução de problemas',
         points: [
           'Nada acontece: confira a barra de pontos de vida nas Configurações e se a barra contém um número.',
-          'Um PJ é tratado como PdM: selecione-o e clique em Tornar PJ, ou deixe um jogador controlar o personagem.',
+          'Um PJ é tratado como PdM: selecione-o e clique em "Tornar PJ" ou deixe um jogador controlar o personagem.',
           'Um marcador não aparece: use !deathtracker markers e escolha um nome da lista.',
           'Pontos de vida alterados por outro Mod não são percebidos: esse Mod deve chamar DeathTracker.check(token).',
         ],
@@ -7011,7 +7038,7 @@ const DeathTrackerMod = (() => {
       healthColorsSaves:
         'HealthColors тоже отслеживает спасброски от смерти и ставит маркеры умирающих. Выключите один из них (!aura deathsaves off), чтобы они не спорили из-за маркеров.',
       settingChanged: '{setting} теперь {value}.',
-      settingRejected: '«{value}» — недопустимое значение для {setting}.',
+      settingRejected: '«{value}» — недопустимое значение настройки {setting}.',
       unknownSetting: 'Настройки «{setting}» нет.',
       markerUnknown:
         'В этой игре нет маркера «{marker}», поэтому он не будет виден. Введите !deathtracker markers, чтобы увидеть доступные названия.',
@@ -7076,7 +7103,7 @@ const DeathTrackerMod = (() => {
       clear: 'Снять маркеры',
       pc: 'Сделать ИП',
       npc: 'Сделать НИП',
-      auto: 'Определять автоматически',
+      auto: 'Автоматически',
       markers: 'Маркеры',
       macro: 'Создать макрос спасброска от смерти',
       rebuild: 'Пересоздать раздаточные материалы',
@@ -7157,11 +7184,12 @@ const DeathTrackerMod = (() => {
       set: 'Изменить настройку.',
       reset: 'Вернуть все настройки к значениям по умолчанию.',
       config: 'Команды версии 0.1: открыть настройки или изменить одну (config bar|2).',
-      journal: 'Пересоздать раздаточные материалы «Help» и «Command Deck».',
+      journal: 'Пересоздать раздаточные материалы со справкой и панелью команд.',
       help: 'Показать этот список.',
-      ids: 'Добавьте --ids id1,id2, чтобы работать с жетонами по ID вместо выбранных.',
+      ids: 'Добавьте --ids id1,id2, чтобы указать жетоны по ID, а не выделением.',
     },
     deck: {
+      title: 'Панель команд',
       menuTitle: 'Меню',
       menuDesc: 'Меню, состояние, настройки и справка.',
       selectedTitle: 'Выбранные жетоны',
@@ -7175,7 +7203,7 @@ const DeathTrackerMod = (() => {
     handout: {
       versionLabel: 'Версия',
       subtitle: 'Окровавлен, при смерти, стабилен и мёртв — по хитам и спасброскам от смерти',
-      footer: 'Кнопки для всех команд — в «{deck}».',
+      footer: 'Кнопки для всех команд — в раздаточном материале «{deck}».',
       overview: {
         heading: 'Обзор',
         body: 'DeathTracker следит за полосой хитов каждого жетона. Он отмечает окровавленные и мёртвые жетоны, отслеживает спасброски от смерти персонажей игроков с 0 хитов и может убирать мёртвых с карты и из порядка ходов.',
@@ -7184,17 +7212,17 @@ const DeathTrackerMod = (() => {
         heading: 'Быстрый старт',
         steps: [
           'Укажите хиты в полосе 1 (или выберите другую полосу в настройках).',
-          'Нанесите жетону урон: на половине максимума он получает маркер «Окровавлен»; на 0 НИП получает маркер «Мёртв».',
-          'ИП на 0 получает маркер «При смерти». Отмечайте спасброски от смерти в листе: три успеха делают его стабильным, три провала — мёртвым.',
-          'Вылечите его выше 0, и маркеры исчезнут.',
+          'Нанесите жетону урон: на половине максимума он получает маркер «Окровавлен», а НИП на 0 хитов — маркер «Мёртв».',
+          'ИП на 0 хитов получает маркер «При смерти». Отмечайте спасброски от смерти в листе: после трёх успехов он стабилен, после трёх провалов — мёртв.',
+          'Вылечите его выше 0 хитов, и маркеры исчезнут.',
           'Введите !deathtracker, чтобы открыть меню.',
         ],
       },
       statuses: {
         heading: 'Состояния',
         points: [
-          'Здоров: выше порога «Окровавлен» от максимума хитов (без маркера).',
-          'Окровавлен: на пороге или ниже (50%, если не изменено).',
+          'Здоров: хиты выше порога «Окровавлен» (без маркера).',
+          'Окровавлен: хиты на этом пороге или ниже (по умолчанию 50% от максимума).',
           'При смерти: ИП с 0 хитов, который совершает спасброски от смерти.',
           'Стабилен: ИП с 0 хитов и тремя успехами или стабилизированный командой stable.',
           'Мёртв: НИП с 0 хитов, ИП с тремя провалами или ИП, убитый огромным уроном.',
@@ -7204,20 +7232,20 @@ const DeathTrackerMod = (() => {
       deathSaves: {
         heading: 'Спасброски от смерти',
         points: [
-          'Лист D&D 2024: читается из листа, когда отмечаются ячейки или бросаются спасброски.',
-          'Лист D&D 2014 и другие с флажками: читается из полей успехов и провалов, заданных в настройках.',
+          'Лист D&D 2024: спасброски берутся из листа, когда отмечаются ячейки или совершаются броски.',
+          'Лист D&D 2014 и другие листы с флажками: спасброски берутся из полей успехов и провалов, заданных в настройках.',
           'Лист хранит старые отметки после лечения, поэтому спасброски считаются с момента, когда ИП падает до 0. При включённой настройке «Очищать ячейки листа» DeathTracker очищает ячейки листа, когда ИП падает до 0 и когда его лечат, и показывает ячейки спасбросков от смерти листа D&D 2024, когда ИП падает до 0 через полосу жетона.',
           'Если лист не читается, создайте макрос спасброска от смерти (!deathtracker macro): игроки выбирают свой жетон и нажимают его после каждого спасброска.',
-          'Кто считается ИП: жетон или персонаж под управлением игрока или (Игроки или лист) тот, чей лист говорит, что это не НИП. Используйте «Сделать ИП» / «Сделать НИП», чтобы решить за персонажа.',
+          'Кто считается ИП: жетон или персонаж под управлением игрока либо (при варианте «Игроки или лист») персонаж, в листе которого не указано, что это НИП. Кнопки «Сделать ИП» / «Сделать НИП» задают это для конкретного персонажа.',
         ],
       },
       onDeath: {
         heading: 'Когда жетон умирает',
         points: [
-          'Перемещать мёртвых на слой Мастера или слой карты и убирать их из порядка ходов. Изначально оба выключены.',
+          'Перемещать мёртвых на слой Мастера или слой карты и убирать их из порядка ходов. Изначально обе функции выключены.',
           'Применяется только к НИП, если не выбрано «НИП и ИП».',
           'Лечение мёртвого жетона снимает его маркеры, но не возвращает его на место. Выберите его и нажмите «Вернуть» (он вернётся в порядок ходов со своей инициативой).',
-          'Огромный урон (изначально выключен): ИП, чья полоса опускается ниже 0 хотя бы на его максимум, сразу умирает. Лист 2024 не опускается ниже 0, поэтому это работает, только если в полосу вписано значение меньше 0.',
+          'Огромный урон (изначально выключен): ИП, чья полоса опускается ниже 0 хотя бы на его максимум, сразу умирает. Лист 2024 не опускается ниже 0, поэтому это работает, только если ввести в полосу значение меньше 0.',
         ],
       },
       healthColors: {
@@ -7240,18 +7268,18 @@ const DeathTrackerMod = (() => {
       settings: {
         heading: 'Настройки',
         intro:
-          'Меняйте их в меню, командой !deathtracker set <setting> <value> или в параметрах библиотеки Модов.',
+          'Меняйте их в меню, командой !deathtracker set <настройка> <значение> или в параметрах библиотеки Модов.',
         colKey: 'Настройка',
         colDesc: 'Что делает',
         rows: {
           showReadyMessage:
-            'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
+            'При каждом запуске песочницы API шепчет Мастеру короткую карточку с кнопками Меню, Справка и Настройки.',
           deathSavesBy:
-            'Кто отслеживает спасброски от смерти и ставит маркеры «При смерти», «Стабилен» и «Мёртв»: DeathTracker, HealthColors или никто. Общая с HealthColors.',
+            'Кто отслеживает спасброски от смерти и ставит маркеры «При смерти», «Стабилен» и «Мёртв»: DeathTracker, HealthColors или никто. Настройка общая с HealthColors.',
           coloursBy:
-            'Кто окрашивает жетоны по хитам: DeathTracker (своей окраской), HealthColors или никто. Общая с HealthColors.',
+            'Кто окрашивает жетоны по хитам: DeathTracker (своей окраской), HealthColors или никто. Настройка общая с HealthColors.',
           effectsBy:
-            'Кто показывает эффекты урона и лечения: DeathTracker, HealthColors или никто. Общая с HealthColors.',
+            'Кто показывает эффекты урона и лечения: DeathTracker, HealthColors или никто. Настройка общая с HealthColors.',
           language: 'Язык меню, сообщений и раздаточных материалов.',
           hpBar: 'Полоса, в которой хранятся хиты (1, 2 или 3).',
           bloodiedPercent:
@@ -7271,7 +7299,7 @@ const DeathTrackerMod = (() => {
           announce:
             'Кому сообщать, когда ИП падает, стабилизируется, умирает или встаёт: off, gm или controllers.',
           deathLayer: 'Куда перемещать мёртвых: none, gmlayer или map.',
-          deathTurnOrder: 'keep (оставить) или remove (убрать) мёртвых в порядке ходов.',
+          deathTurnOrder: 'keep — оставить мёртвых в порядке ходов, remove — убрать их оттуда.',
           deathActionsFor: 'npc: перемещение и порядок ходов применяются к НИП; all: также к ИП.',
           tintPlayers: 'Окрашивать ИП от зелёного к красному по мере потери хитов.',
           tintNpcs: 'Так же окрашивать НИП.',
@@ -7311,7 +7339,7 @@ const DeathTrackerMod = (() => {
       troubleshooting: {
         heading: 'Решение проблем',
         points: [
-          'Ничего не происходит: проверьте полосу хитов в настройках и что в полосе записано число.',
+          'Ничего не происходит: проверьте в настройках полосу хитов и то, что в ней записано число.',
           'ИП считается НИП: выберите его и нажмите «Сделать ИП» или дайте игроку управлять персонажем.',
           'Маркер не виден: введите !deathtracker markers и выберите название из списка.',
           'Изменения хитов другим Модом не видны: этот Мод должен вызывать DeathTracker.check(token).',
@@ -7319,7 +7347,7 @@ const DeathTrackerMod = (() => {
       },
       languages: {
         heading: 'Языки',
-        body: 'Выберите язык командой !deathtracker set language <code>.',
+        body: 'Выберите язык командой !deathtracker set language <код>.',
         switch: 'Нажмите на код, чтобы переключиться на этот язык.',
         colLanguage: 'Язык',
         colNative: 'Самоназвание',
@@ -7353,32 +7381,32 @@ const DeathTrackerMod = (() => {
       settings: 'Ajustes de DeathTracker',
       help: 'Comandos de DeathTracker',
       announce: 'DeathTracker',
-      markers: 'Marcadores de token',
+      markers: 'Marcadores de ficha',
     },
     messages: {
       readyHint: 'Escribe !deathtracker para abrir el menú.',
       migrated:
         'Se han conservado tus ajustes de DeathTracker 0.1. !dead sigue funcionando; !deathtracker es el nuevo comando.',
       healthColors:
-        'HealthColors está instalado: DeathTracker se encarga de las salvaciones de muerte y de los marcadores de moribundo, estable y muerto, y HealthColors de los colores de salud y los efectos de daño y curación. Cambia quién se encarga de qué en Ajustes.',
+        'HealthColors está instalado: DeathTracker se encarga de las salvaciones contra muerte y de los marcadores de moribundo, estable y muerto, y HealthColors de los colores de salud y los efectos de daño y curación. Cambia quién se encarga de qué en Ajustes.',
       healthColorsSaves:
-        'HealthColors también lleva las tiradas de salvación de muerte y pone marcadores de moribundo. Desactiva uno de los dos (!aura deathsaves off) para que no se peleen por los marcadores.',
+        'HealthColors también lleva las tiradas de salvación contra muerte y pone marcadores de moribundo. Desactiva uno de los dos (!aura deathsaves off) para que no se peleen por los marcadores.',
       settingChanged: '{setting} ahora es {value}.',
       settingRejected: '«{value}» no es un valor válido para {setting}.',
       unknownSetting: 'No hay ningún ajuste llamado «{setting}».',
       markerUnknown:
         'Esta partida no tiene el marcador «{marker}», así que no se mostrará. Usa !deathtracker markers para ver los nombres que puedes usar.',
-      checked: 'Comprobados {count} token(s).',
-      cleared: 'Quitados los marcadores de DeathTracker de {count} token(s).',
-      restored: 'Devueltos {count} token(s) a su sitio.',
-      nothingToRestore: 'DeathTracker no ha movido ninguno de esos tokens.',
+      checked: 'Comprobadas {count} ficha(s).',
+      cleared: 'Quitados los marcadores de DeathTracker de {count} ficha(s).',
+      restored: 'Devueltas {count} ficha(s) a su sitio.',
+      nothingToRestore: 'DeathTracker no ha movido ninguna de esas fichas.',
       roleSet: '{names}: {role}.',
       stabilised: 'Estables: {count}.',
-      notDown: 'Ninguno de esos tokens es un PJ a 0 puntos de golpe.',
+      notDown: 'Ninguna de esas fichas es un PJ a 0 puntos de golpe.',
       synced: '{name}: {s} éxito(s), {f} fallo(s).',
       macroCreated:
-        'Se ha creado la acción de token «{macro}». Un jugador selecciona su token y hace clic en ella después de tirar una salvación de muerte.',
-      journalRebuilt: 'Se han reconstruido los handouts «{help}» y «{deck}».',
+        'Se ha creado la acción de ficha «{macro}». Cada jugador selecciona su ficha y hace clic en ella después de tirar una salvación contra muerte.',
+      journalRebuilt: 'Se han rehecho los documentos «{help}» y «{deck}».',
       resetDone: 'Los ajustes han vuelto a sus valores predeterminados.',
       restartNotNeeded: 'No hace falta reiniciar: la nueva barra se usa a partir de ahora.',
     },
@@ -7393,26 +7421,27 @@ const DeathTrackerMod = (() => {
       npc: 'PNJ',
       hp: 'PG {hp}/{max}',
       hpNoMax: 'PG {hp}',
-      saves: 'Salvaciones de muerte: {s} éxito(s), {f} fallo(s)',
-      unnamed: 'Un token',
-      noneHere: 'Todavía no hay tokens con puntos de golpe en esta página.',
+      saves: 'Salvaciones contra muerte: {s} éxito(s), {f} fallo(s)',
+      unnamed: 'Una ficha',
+      noneHere: 'Todavía no hay fichas con puntos de golpe en esta página.',
       page: 'Página: {page}',
-      selected: 'Tokens seleccionados',
-      actions: 'Movido al morir',
+      selected: 'Fichas seleccionadas',
+      actions: 'Movida al morir',
     },
     announce: {
       dying: '{name} ha caído y se está muriendo.',
       stable: '{name} está estable.',
       dead: '{name} ha muerto.',
       up: '{name} vuelve a estar en pie.',
-      savesHint: 'Las salvaciones de muerte marcadas en la hoja se cuentan a medida que se hacen.',
+      savesHint:
+        'Las salvaciones contra muerte marcadas en la hoja se cuentan a medida que se hacen.',
     },
     menu: {
       summary: 'En esta página',
       down: 'PJ caídos',
       noneDown: 'No hay ningún PJ caído.',
       tools: 'Herramientas',
-      sandbox: 'Sandbox de Mods: {version}',
+      sandbox: 'Sandbox de los Mods: {version}',
       sandboxUnknown: 'desconocida',
       hcNote: 'HealthColors está instalado.',
     },
@@ -7427,12 +7456,12 @@ const DeathTrackerMod = (() => {
       stable: 'Estabilizar',
       restore: 'Restaurar',
       clear: 'Quitar marcadores',
-      pc: 'Hacer PJ',
-      npc: 'Hacer PNJ',
+      pc: 'Marcar como PJ',
+      npc: 'Marcar como PNJ',
       auto: 'Decidir automáticamente',
       markers: 'Marcadores',
-      macro: 'Crear macro de salvación de muerte',
-      rebuild: 'Reconstruir handouts',
+      macro: 'Crear macro de salvación contra muerte',
+      rebuild: 'Rehacer documentos',
       reset: 'Restablecer ajustes',
       on: 'Activado',
       off: 'Desactivado',
@@ -7440,7 +7469,7 @@ const DeathTrackerMod = (() => {
     },
     prompts: {
       marker: 'Marcador',
-      percent: 'Ensangrentado en o por debajo de (% del máximo)',
+      percent: 'Umbral de ensangrentado (% del máximo)',
       fields: 'Nombres de campo separados por comas',
       fx: 'Efecto (tipo-color)',
       language: 'Idioma',
@@ -7449,30 +7478,30 @@ const DeathTrackerMod = (() => {
       owners: 'Quién se encarga de qué',
       hp: 'Puntos de golpe',
       markers: 'Marcadores',
-      deathSaves: 'Salvaciones de muerte (PJ)',
-      onDeath: 'Cuando un token muere',
+      deathSaves: 'Salvaciones contra muerte (PJ)',
+      onDeath: 'Cuando muere una ficha',
       looks: 'Tinte y efectos',
       general: 'General',
     },
     settings: {
       showReadyMessage: 'Mostrar el mensaje de listo al cargar',
-      deathSavesBy: 'Salvaciones y marcadores a 0 PG',
+      deathSavesBy: 'Salvaciones contra muerte y marcadores a 0 PG',
       coloursBy: 'Colores de salud',
       effectsBy: 'Efectos de daño y curación',
       language: 'Idioma',
       hpBar: 'Barra de puntos de golpe',
-      bloodiedPercent: 'Ensangrentado en',
+      bloodiedPercent: 'Umbral de ensangrentado',
       bloodiedMarker: 'Marcador de ensangrentado',
       dyingMarker: 'Marcador de moribundo',
       stableMarker: 'Marcador de estable',
       deadMarker: 'Marcador de muerto',
       pcDetection: 'Quién es un PJ',
-      deathSaves: 'Llevar salvaciones de muerte',
+      deathSaves: 'Llevar salvaciones contra muerte',
       resetSheetSaves: 'Vaciar casillas de la hoja',
       successFields: 'Campos de éxito',
       failureFields: 'Campos de fallo',
       massiveDamage: 'Daño masivo',
-      announce: 'Anunciar',
+      announce: 'Avisos',
       deathLayer: 'Mover a los muertos a',
       deathTurnOrder: 'Orden de turnos',
       deathActionsFor: 'Se aplica a',
@@ -7486,7 +7515,7 @@ const DeathTrackerMod = (() => {
     choices: {
       hpBar: { 1: 'Barra 1', 2: 'Barra 2', 3: 'Barra 3' },
       pcDetection: { auto: 'Jugadores u hoja', players: 'Controlado por un jugador' },
-      deathLayer: { none: 'Se queda', gmlayer: 'Capa del DJ', map: 'Capa de mapa' },
+      deathLayer: { none: 'No mover', gmlayer: 'Capa del DJ', map: 'Capa de mapa' },
       deathTurnOrder: { keep: 'Mantener', remove: 'Quitar' },
       deathActionsFor: { npc: 'PNJ', all: 'PNJ y PJ' },
       announce: { off: 'Desactivado', gm: 'DJ', controllers: 'DJ y jugadores' },
@@ -7496,51 +7525,52 @@ const DeathTrackerMod = (() => {
     help: {
       menu: 'Abrir el menú.',
       status:
-        'Mostrar el estado de los tokens seleccionados, o de todos los tokens con seguimiento en tu página.',
-      check: 'Volver a evaluar los tokens seleccionados (all: todos los tokens de tu página).',
+        'Mostrar el estado de las fichas seleccionadas, o de todas las fichas con seguimiento en tu página.',
+      check: 'Volver a evaluar las fichas seleccionadas (all: todas las fichas de tu página).',
       stable: 'Marcar como estables los PJ seleccionados a 0 puntos de golpe.',
       clear:
-        'Quitar los marcadores y el tinte de DeathTracker de los tokens seleccionados y olvidarlos.',
-      restore: 'Devolver los tokens muertos que movió DeathTracker a su capa y al orden de turnos.',
-      role: 'Tratar a los personajes de los tokens seleccionados como PJ o PNJ, o dejar que decida DeathTracker.',
+        'Quitar los marcadores y el tinte de DeathTracker de las fichas seleccionadas y olvidarlas.',
+      restore: 'Devolver las fichas muertas que movió DeathTracker a su capa y al orden de turnos.',
+      role: 'Tratar a los personajes de las fichas seleccionadas como PJ o PNJ, o dejar que decida DeathTracker.',
       markers: 'Listar los marcadores de esta partida, con los nombres que hay que usar.',
       macro:
-        'Crear una acción de token en la que los jugadores hacen clic para enviar sus salvaciones de muerte (para hojas que DeathTracker no puede leer).',
-      dsync: 'La envía la macro de salvación de muerte.',
+        'Crear una acción de ficha en la que los jugadores hacen clic para enviar sus salvaciones contra muerte (para hojas que DeathTracker no puede leer).',
+      dsync: 'La envía la macro de salvación contra muerte.',
       settings: 'Abrir los ajustes.',
       set: 'Cambiar un ajuste.',
       reset: 'Devolver todos los ajustes a su valor predeterminado.',
       config: 'Comandos de la versión 0.1: abrir los ajustes, o cambiar uno (config bar|2).',
-      journal: 'Reconstruir los handouts de Ayuda y Command Deck.',
+      journal: 'Rehacer los documentos «Ayuda» y «Panel de comandos».',
       help: 'Mostrar esta lista.',
-      ids: 'Añade --ids id1,id2 para trabajar con tokens por ID en lugar de con la selección.',
+      ids: 'Añade --ids id1,id2 para trabajar con fichas por ID en lugar de con la selección.',
     },
     deck: {
+      title: 'Panel de comandos',
       menuTitle: 'Menú',
       menuDesc: 'El menú, el estado, los ajustes y la ayuda.',
-      selectedTitle: 'Tokens seleccionados',
-      selectedDesc: 'Selecciona tokens en el mapa y pulsa un botón.',
+      selectedTitle: 'Fichas seleccionadas',
+      selectedDesc: 'Selecciona fichas en el mapa y pulsa un botón.',
       roleTitle: 'PJ o PNJ',
-      roleDesc: 'Para los personajes de los tokens seleccionados.',
+      roleDesc: 'Para los personajes de las fichas seleccionadas.',
       toolsTitle: 'Herramientas',
-      toolsDesc: 'Los marcadores, la macro de salvación de muerte y estos handouts.',
-      footer: 'La guía completa está en el handout «{help}».',
+      toolsDesc: 'Los marcadores, la macro de salvación contra muerte y estos documentos.',
+      footer: 'La guía completa está en el documento «{help}».',
     },
     handout: {
       versionLabel: 'Versión',
       subtitle:
-        'Ensangrentado, moribundo, estable y muerto, según los puntos de golpe y las salvaciones de muerte',
-      footer: 'Hay botones para cada comando en «{deck}».',
+        'Ensangrentado, moribundo, estable y muerto, según los puntos de golpe y las salvaciones contra muerte',
+      footer: 'Los botones de todos los comandos están en «{deck}».',
       overview: {
         heading: 'Descripción general',
-        body: 'DeathTracker vigila la barra de puntos de golpe de cada token. Marca los tokens que están ensangrentados o muertos, lleva las tiradas de salvación de muerte de los personajes jugadores a 0 puntos de golpe, y puede quitar a los muertos del mapa y del orden de turnos.',
+        body: 'DeathTracker vigila la barra de puntos de golpe de cada ficha. Marca las fichas que están ensangrentadas o muertas, lleva las tiradas de salvación contra muerte de los personajes jugadores a 0 puntos de golpe, y puede quitar a los muertos del mapa y del orden de turnos.',
       },
       quickStart: {
         heading: 'Inicio rápido',
         steps: [
           'Pon los puntos de golpe en la Barra 1 (o elige otra barra en Ajustes).',
-          'Haz daño a un token: a la mitad de su máximo recibe el marcador de ensangrentado; a 0, un PNJ recibe el marcador de muerto.',
-          'Un PJ a 0 recibe el marcador de moribundo. Marca las salvaciones de muerte en la hoja: tres éxitos lo dejan Estable, tres fallos Muerto.',
+          'Haz daño a una ficha: a la mitad de su máximo recibe el marcador de ensangrentado; a 0, un PNJ recibe el marcador de muerto.',
+          'Un PJ a 0 recibe el marcador de moribundo. Marca las salvaciones contra muerte en la hoja: tres éxitos lo dejan Estable, tres fallos Muerto.',
           'Cúralo por encima de 0 y los marcadores desaparecen.',
           'Escribe !deathtracker para el menú.',
         ],
@@ -7548,39 +7578,39 @@ const DeathTrackerMod = (() => {
       statuses: {
         heading: 'Estados',
         points: [
-          'Sano: por encima de la proporción de ensangrentado de los puntos de golpe máximos (sin marcador).',
-          'Ensangrentado: en esa proporción o por debajo (50 % salvo que se cambie).',
-          'Moribundo: un PJ a 0 puntos de golpe que está haciendo salvaciones de muerte.',
+          'Sano: por encima del umbral de ensangrentado (sin marcador).',
+          'Ensangrentado: en el umbral o por debajo (el 50 % de los puntos de golpe máximos, salvo que se cambie).',
+          'Moribundo: un PJ a 0 puntos de golpe que está haciendo salvaciones contra muerte.',
           'Estable: un PJ a 0 con tres éxitos, o estabilizado con el comando stable.',
           'Muerto: un PNJ a 0, un PJ con tres fallos, o un PJ muerto por daño masivo.',
           'Una barra vacía, o que no contiene un número, nunca se lee como 0.',
         ],
       },
       deathSaves: {
-        heading: 'Salvaciones de muerte',
+        heading: 'Salvaciones contra muerte',
         points: [
           'Hoja de D&D 2024: se lee de la hoja a medida que se marcan casillas o se tiran salvaciones.',
           'Hoja de D&D 2014 y otras con casillas: se lee de los campos de éxito y de fallo de Ajustes.',
-          'La hoja conserva las marcas antiguas tras curarse, así que las salvaciones se cuentan desde el momento en que el PJ cae a 0. Con Vaciar casillas de la hoja activado, DeathTracker vacía las casillas de la hoja cuando el PJ cae a 0 y cuando se cura, y muestra las casillas de salvación de muerte de la hoja de D&D 2024 cuando un PJ cae a 0 desde la barra del token.',
-          'Si no se puede leer la hoja, crea la macro de salvación de muerte (!deathtracker macro): los jugadores seleccionan su token y hacen clic en ella después de cada salvación.',
-          'Quién es un PJ: un token o personaje controlado por un jugador, o (Jugadores u hoja) uno cuya hoja dice que no es un PNJ. Usa Hacer PJ / Hacer PNJ para decidirlo para un personaje.',
+          'La hoja conserva las marcas antiguas tras curarse, así que las salvaciones se cuentan desde el momento en que el PJ cae a 0. Si «Vaciar casillas de la hoja» está activado, DeathTracker vacía las casillas de la hoja cuando el PJ cae a 0 y cuando se cura, y muestra las casillas de salvación contra muerte de la hoja de D&D 2024 cuando un PJ cae a 0 desde la barra de la ficha.',
+          'Si no se puede leer la hoja, crea la macro de salvación contra muerte (!deathtracker macro): los jugadores seleccionan su ficha y hacen clic en ella después de cada salvación.',
+          'Quién es un PJ: una ficha o un personaje controlado por un jugador o, con «Jugadores u hoja», uno cuya hoja indica que no es un PNJ. Usa «Marcar como PJ» / «Marcar como PNJ» para decidirlo tú en un personaje concreto.',
         ],
       },
       onDeath: {
-        heading: 'Cuando un token muere',
+        heading: 'Cuando muere una ficha',
         points: [
           'Mover a los muertos a la capa del DJ o a la capa de mapa, y quitarlos del orden de turnos. Ambas opciones están desactivadas al principio.',
-          'Se aplica solo a los PNJ, salvo que se elija PNJ y PJ.',
-          'Curar un token muerto le quita los marcadores pero no lo devuelve a su sitio. Selecciónalo y usa Restaurar (vuelve al orden de turnos con su iniciativa).',
+          'Se aplica solo a los PNJ, salvo que se elija «PNJ y PJ».',
+          'Curar una ficha muerta le quita los marcadores, pero no la devuelve a su sitio. Selecciónala y usa «Restaurar» (vuelve al orden de turnos con su iniciativa).',
           'Daño masivo (desactivado al principio): un PJ cuya barra baja de 0 en al menos su máximo muere en el acto. La hoja de 2024 se detiene en 0, así que esto solo funciona cuando se escribe en la barra un valor por debajo de 0.',
         ],
       },
       healthColors: {
         heading: 'HealthColors y otros Mods',
         points: [
-          'Quién se encarga de qué, en Ajustes, elige qué Mod lleva las salvaciones de muerte (con los marcadores de moribundo, estable y muerto), los colores de salud y los efectos de daño y curación: DeathTracker, HealthColors o Desactivado. HealthColors 2.5 o posterior muestra la misma elección, y cambiarla en cualquiera de los dos Mods la cambia en ambos.',
-          'Al principio, DeathTracker se encarga de las salvaciones de muerte y HealthColors de los colores y los efectos. Sin HealthColors, DeathTracker se encarga de las tres cosas.',
-          'Las versiones de HealthColors anteriores a la 2.5 no comparten la elección: desactiva sus salvaciones de muerte con !aura deathsaves off.',
+          'El ajuste «Quién se encarga de qué» elige qué Mod lleva las salvaciones contra muerte (con los marcadores de moribundo, estable y muerto), los colores de salud y los efectos de daño y curación: DeathTracker, HealthColors o Desactivado. HealthColors 2.5 o posterior muestra la misma elección, y cambiarla en cualquiera de los dos Mods la cambia en ambos.',
+          'Al principio, DeathTracker se encarga de las salvaciones contra muerte y HealthColors de los colores y los efectos. Sin HealthColors, DeathTracker se encarga de las tres cosas.',
+          'Las versiones de HealthColors anteriores a la 2.5 no comparten la elección: desactiva sus salvaciones contra muerte con !aura deathsaves off.',
           'Se detectan los cambios hechos por TokenMod. Otros Mods pueden llamar a DeathTracker.check(token) después de cambiar los puntos de golpe.',
           'DeathTracker solo quita los marcadores que ha puesto él mismo.',
         ],
@@ -7588,7 +7618,7 @@ const DeathTrackerMod = (() => {
       commands: {
         heading: 'Comandos',
         intro:
-          'Todos los comandos empiezan por !deathtracker (o !dt, o !dead de la versión 0.1). Solo para el DJ, salvo la macro de salvación de muerte.',
+          'Todos los comandos empiezan por !deathtracker (o !dt, o !dead de la versión 0.1). Solo para el DJ, salvo la macro de salvación contra muerte.',
         colCommand: 'Comando',
         colDesc: 'Qué hace',
       },
@@ -7602,12 +7632,12 @@ const DeathTrackerMod = (() => {
           showReadyMessage:
             'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
           deathSavesBy:
-            'Quién lleva las salvaciones de muerte y pone los marcadores de moribundo, estable y muerto: DeathTracker, HealthColors u off. Compartido con HealthColors.',
+            'Quién lleva las salvaciones contra muerte y pone los marcadores de moribundo, estable y muerto: DeathTracker, HealthColors u off. Compartido con HealthColors.',
           coloursBy:
-            'Quién colorea los tokens según sus puntos de golpe: DeathTracker (su tinte), HealthColors u off. Compartido con HealthColors.',
+            'Quién colorea las fichas según sus puntos de golpe: DeathTracker (su tinte), HealthColors u off. Compartido con HealthColors.',
           effectsBy:
             'Quién reproduce los efectos de daño y curación: DeathTracker, HealthColors u off. Compartido con HealthColors.',
-          language: 'Idioma de los menús, mensajes y handouts.',
+          language: 'Idioma de los menús, los mensajes y los documentos.',
           hpBar: 'La barra que contiene los puntos de golpe (1, 2 o 3).',
           bloodiedPercent:
             'Ensangrentado en o por debajo de este porcentaje de los puntos de golpe máximos (0 desactiva Ensangrentado).',
@@ -7617,9 +7647,9 @@ const DeathTrackerMod = (() => {
           deadMarker: 'Marcador de los muertos.',
           pcDetection:
             'auto: controlado por un jugador o la hoja dice PJ; players: solo controlado por un jugador.',
-          deathSaves: 'Llevar las salvaciones de muerte de los PJ a 0 puntos de golpe.',
+          deathSaves: 'Llevar las salvaciones contra muerte de los PJ a 0 puntos de golpe.',
           resetSheetSaves:
-            'Vaciar las casillas de salvación de muerte de la hoja cuando un PJ cae a 0 y cuando se cura, y mostrarlas en la hoja de D&D 2024.',
+            'Vaciar las casillas de salvación contra muerte de la hoja cuando un PJ cae a 0 y cuando se cura, y mostrarlas en la hoja de D&D 2024.',
           successFields: 'Campos de la hoja marcados para los éxitos (2014 y otras hojas).',
           failureFields: 'Campos de la hoja marcados para los fallos.',
           massiveDamage: 'Un PJ cuya barra baja de 0 en al menos su máximo muere en el acto.',
@@ -7628,12 +7658,12 @@ const DeathTrackerMod = (() => {
           deathLayer: 'Mover a los muertos a: none, gmlayer o map.',
           deathTurnOrder: 'Mantener (keep) o quitar (remove) a los muertos del orden de turnos.',
           deathActionsFor:
-            'npc: mover y el orden de turnos se aplican a los PNJ; all: también a los PJ.',
+            'npc: el traslado y la retirada del orden de turnos se aplican a los PNJ; all: también a los PJ.',
           tintPlayers: 'Teñir a los PJ de verde a rojo a medida que pierden puntos de golpe.',
           tintNpcs: 'Teñir a los PNJ de la misma forma.',
-          hurtFx: 'Reproducir un efecto cuando un token pierde puntos de golpe.',
+          hurtFx: 'Reproducir un efecto cuando una ficha pierde puntos de golpe.',
           hurtFxType: 'Ese efecto, como tipo-color (splatter-blood).',
-          healFx: 'Reproducir un efecto cuando un token gana puntos de golpe.',
+          healFx: 'Reproducir un efecto cuando una ficha gana puntos de golpe.',
           healFxType: 'Ese efecto (glow-holy).',
         },
       },
@@ -7643,16 +7673,16 @@ const DeathTrackerMod = (() => {
         colFunction: 'Función',
         colDesc: 'Qué hace',
         rows: {
-          check: 'Evaluar un token ahora (después de cambiar sus puntos de golpe desde un Mod).',
-          getStatus: 'El estado de un token: healthy, bloodied, dying, stable, dead o null.',
+          check: 'Evaluar una ficha ahora (después de cambiar sus puntos de golpe desde un Mod).',
+          getStatus: 'El estado de una ficha: healthy, bloodied, dying, stable, dead o null.',
           onStatusChange:
             'Recibir aviso cuando cambia un estado ({token, status, previous, isPc}).',
           observe:
             'Versión 0.1: recibir (token, prev) después de que DeathTracker procese un cambio de puntos de golpe.',
           managing:
-            'True cuando DeathTracker lleva las salvaciones de muerte: están activadas y DeathTracker es quien se encarga de ellas (HealthColors lo usa).',
+            'True cuando DeathTracker lleva las salvaciones contra muerte: están activadas y DeathTracker es quien se encarga de ellas (HealthColors lo usa).',
           ownersChanged:
-            'Poner los tokens al día después de cambiar quién se encarga de qué (HealthColors lo llama).',
+            'Poner las fichas al día después de cambiar quién se encarga de qué (HealthColors lo llama).',
         },
       },
       upgrading: {
@@ -7668,7 +7698,7 @@ const DeathTrackerMod = (() => {
         heading: 'Solución de problemas',
         points: [
           'No pasa nada: comprueba la barra de puntos de golpe en Ajustes, y que la barra contiene un número.',
-          'Un PJ se trata como PNJ: selecciónalo y pulsa Hacer PJ, o deja que un jugador controle el personaje.',
+          'Un PJ se trata como PNJ: selecciónalo y pulsa «Marcar como PJ», o deja que un jugador controle el personaje.',
           'Un marcador no se muestra: usa !deathtracker markers y elige un nombre de la lista.',
           'No se detectan los puntos de golpe cambiados por otro Mod: ese Mod debe llamar a DeathTracker.check(token).',
         ],
@@ -7692,8 +7722,8 @@ const DeathTrackerMod = (() => {
     errors: {
       gmOnly: 'Solo el DJ puede usar ese comando de DeathTracker.',
       unknownCommand: 'DeathTracker no tiene el comando «{command}».',
-      noTokens: 'Selecciona primero uno o más tokens (o añade --ids).',
-      notYourToken: 'No controlas ese token.',
+      noTokens: 'Selecciona primero una o más fichas (o añade --ids).',
+      notYourToken: 'No controlas esa ficha.',
       hint: 'Escribe !deathtracker help para ver la lista de comandos.',
     },
   };
@@ -7701,7 +7731,7 @@ const DeathTrackerMod = (() => {
   var localeSv = {
     ready: {
       body: '**DeathTracker {version}** är redo.',
-      hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+      hint: 'Slå på "{setting}" under Inställningar om du vill se ett litet redo-kort varje gång API-sandlådan startar.',
     },
     titles: {
       ready: 'DeathTracker är redo.',
@@ -7728,10 +7758,10 @@ const DeathTrackerMod = (() => {
       checked: 'Kontrollerade {count} token(s).',
       cleared: 'Tog bort DeathTrackers markörer från {count} token(s).',
       restored: 'Flyttade tillbaka {count} token(s).',
-      nothingToRestore: 'Ingen av de tokens har flyttats av DeathTracker.',
+      nothingToRestore: 'Ingen av dessa tokens har flyttats av DeathTracker.',
       roleSet: '{names}: {role}.',
       stabilised: 'Stabila: {count}.',
-      notDown: 'Ingen av de tokens är en RP med 0 träffpoäng.',
+      notDown: 'Ingen av dessa tokens är en RP med 0 träffpoäng.',
       synced: '{name}: {s} lyckade, {f} misslyckade.',
       macroCreated:
         'Skapade tokenåtgärden "{macro}". En spelare markerar sin token och klickar på den efter att ha slagit ett dödsräddningsslag.',
@@ -7812,7 +7842,7 @@ const DeathTrackerMod = (() => {
       general: 'Allmänt',
     },
     settings: {
-      showReadyMessage: 'Visa klar-meddelandet vid laddning',
+      showReadyMessage: 'Visa redo-meddelandet vid laddning',
       deathSavesBy: 'Dödsräddningsslag och markörer vid 0 TP',
       coloursBy: 'Hälsofärger',
       effectsBy: 'Skade- och läkeeffekter',
@@ -7854,11 +7884,12 @@ const DeathTrackerMod = (() => {
       menu: 'Öppna menyn.',
       status: 'Visa status för de markerade tokens, eller för alla följda tokens på din sida.',
       check: 'Bedöm de markerade tokens igen (all: alla tokens på din sida).',
-      stable: 'Markera de markerade RP med 0 träffpoäng som stabila.',
-      clear: 'Ta bort DeathTrackers markörer och färgton från de markerade tokens och glöm dem.',
+      stable: 'Gör de markerade RP:na med 0 träffpoäng stabila.',
+      clear:
+        'Ta bort DeathTrackers markörer och färgton från de markerade tokens och sluta följa dem.',
       restore:
         'Flytta tillbaka döda tokens som DeathTracker flyttat till sitt lager och in i turordningen.',
-      role: 'Behandla de markerade tokens rollpersoner som RP eller SLP, eller låt DeathTracker avgöra.',
+      role: 'Behandla de markerade tokens karaktärer som RP eller SLP, eller låt DeathTracker avgöra.',
       markers: 'Lista markörerna i det här spelet, med namnen som ska användas.',
       macro:
         'Skapa en tokenåtgärd som spelare klickar på för att skicka sina dödsräddningsslag (för formulär som DeathTracker inte kan läsa).',
@@ -7867,17 +7898,18 @@ const DeathTrackerMod = (() => {
       set: 'Ändra en inställning.',
       reset: 'Återställ alla inställningar till standard.',
       config: 'Kommandon från version 0.1: öppna inställningarna eller ändra en (config bar|2).',
-      journal: 'Bygg om handouterna Help och Command Deck.',
+      journal: 'Bygg om handouterna Hjälp och Kommandopanel.',
       help: 'Visa den här listan.',
       ids: 'Lägg till --ids id1,id2 för att arbeta med tokens via ID i stället för markeringen.',
     },
     deck: {
+      title: 'Kommandopanel',
       menuTitle: 'Meny',
       menuDesc: 'Menyn, status, inställningar och hjälp.',
       selectedTitle: 'Markerade tokens',
       selectedDesc: 'Markera tokens på kartan och tryck sedan på en knapp.',
       roleTitle: 'RP eller SLP',
-      roleDesc: 'För de markerade tokens rollpersoner.',
+      roleDesc: 'För de markerade tokens karaktärer.',
       toolsTitle: 'Verktyg',
       toolsDesc: 'Markörer, makrot för dödsräddningsslag och de här handouterna.',
       footer: 'Den fullständiga guiden finns i handouten "{help}".',
@@ -7918,7 +7950,7 @@ const DeathTrackerMod = (() => {
           'D&D 2014-formulär och andra med kryssrutor: läses från fälten för lyckade och misslyckade i Inställningar.',
           'Formuläret behåller gamla bockar efter läkning, så slagen räknas från det ögonblick RP:n faller till 0. Med Rensa formulärets rutor påslaget rensar DeathTracker formulärets rutor när RP:n faller till 0 och när den läks, och visar D&D 2024-formulärets rutor för dödsräddningsslag när en RP faller till 0 via tokenmätaren.',
           'Om formuläret inte kan läsas, skapa makrot för dödsräddningsslag (!deathtracker macro): spelarna markerar sin token och klickar på det efter varje slag.',
-          'Vem är en RP: en token eller rollperson som styrs av en spelare, eller (Spelare eller formulär) en vars formulär säger att den inte är en SLP. Använd Gör till RP / Gör till SLP för att bestämma för en rollperson.',
+          'Vem är en RP: en token eller karaktär som styrs av en spelare, eller (Spelare eller formulär) en vars formulär säger att den inte är en SLP. Använd Gör till RP / Gör till SLP för att bestämma för en karaktär.',
         ],
       },
       onDeath: {
@@ -7955,7 +7987,7 @@ const DeathTrackerMod = (() => {
         colDesc: 'Vad den gör',
         rows: {
           showReadyMessage:
-            'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
+            'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
           deathSavesBy:
             'Vem som följer dödsräddningsslag och sätter markörerna för döende, stabil och död: DeathTracker, HealthColors eller av. Delas med HealthColors.',
           coloursBy:
@@ -7981,7 +8013,7 @@ const DeathTrackerMod = (() => {
           announce:
             'Vem som får veta när en RP faller, blir stabil, dör eller reser sig: off, gm eller controllers.',
           deathLayer: 'Flytta de döda till: none, gmlayer eller map.',
-          deathTurnOrder: 'keep eller remove de döda i turordningen.',
+          deathTurnOrder: 'keep (behåll) eller remove (ta bort) de döda i turordningen.',
           deathActionsFor: 'npc: flytt och turordning gäller SLP; all: även RP.',
           tintPlayers: 'Färgtona RP från grönt till rött när de förlorar träffpoäng.',
           tintNpcs: 'Färgtona SLP på samma sätt.',
@@ -8013,7 +8045,7 @@ const DeathTrackerMod = (() => {
         points: [
           'Dina inställningar för markörer, mätare, färgton och effekter förs över.',
           '!dead fungerar fortfarande, liksom !dead config och !dead reset.',
-          'Markören Unconscious för RP är nu markören för döende.',
+          'Markören för medvetslös (Unconscious) för RP är nu markören för döende.',
           'Att byta mätare kräver inte längre en omstart.',
         ],
       },
@@ -8021,9 +8053,9 @@ const DeathTrackerMod = (() => {
         heading: 'Felsökning',
         points: [
           'Inget händer: kontrollera mätaren för träffpoäng i Inställningar, och att mätaren innehåller ett tal.',
-          'En RP behandlas som en SLP: markera den och tryck på Gör till RP, eller låt en spelare styra rollpersonen.',
+          'En RP behandlas som en SLP: markera den och tryck på Gör till RP, eller låt en spelare styra karaktären.',
           'En markör syns inte: använd !deathtracker markers och välj ett namn från listan.',
-          'Träffpoäng som ändrats av en annan Mod uppfattas inte: den Modden bör anropa DeathTracker.check(token).',
+          'Träffpoäng som ändrats av en annan Mod uppfattas inte: den Mod:en bör anropa DeathTracker.check(token).',
         ],
       },
       languages: {
@@ -8042,10 +8074,10 @@ const DeathTrackerMod = (() => {
       },
     },
     errors: {
-      gmOnly: 'Bara SL kan använda det DeathTracker-kommandot.',
+      gmOnly: 'Bara SL kan använda det här DeathTracker-kommandot.',
       unknownCommand: 'DeathTracker har inget kommando "{command}".',
       noTokens: 'Markera en eller flera tokens först (eller lägg till --ids).',
-      notYourToken: 'Du styr inte den token.',
+      notYourToken: 'Du styr inte den tokenen.',
       hint: 'Skriv !deathtracker help för listan med kommandon.',
     },
   };
@@ -8053,7 +8085,7 @@ const DeathTrackerMod = (() => {
   var localeTr = {
     ready: {
       body: '**DeathTracker {version}** hazır.',
-      hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+      hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar’da “{setting}” seçeneğini açın.',
     },
     titles: {
       ready: 'DeathTracker hazır.',
@@ -8071,7 +8103,7 @@ const DeathTrackerMod = (() => {
       healthColors:
         'HealthColors kurulu: ölüm kurtarma atışlarını ve ölmekte, stabil ve ölü işaretçilerini DeathTracker, sağlık renklerini ve hasar/iyileşme efektlerini HealthColors yönetiyor. Neyi kimin yöneteceğini Ayarlar’dan değiştirin.',
       healthColorsSaves:
-        'HealthColors da ölüm kurtarma atışlarını izliyor ve ölmekte işaretçileri koyuyor. İşaretçiler için çakışmamaları adına birini kapatın (!aura deathsaves off).',
+        'HealthColors da ölüm kurtarma atışlarını izliyor ve ölmekte işaretçileri koyuyor. İşaretçilerde çakışmamaları için birini kapatın (!aura deathsaves off).',
       settingChanged: '{setting} artık {value}.',
       settingRejected: '“{value}”, {setting} için geçerli bir değer değil.',
       unknownSetting: '“{setting}” adında bir ayar yok.',
@@ -8121,7 +8153,7 @@ const DeathTrackerMod = (() => {
       down: 'Düşen PC’ler',
       noneDown: 'Düşen PC yok.',
       tools: 'Araçlar',
-      sandbox: 'Mod sandbox’ı: {version}',
+      sandbox: 'Mod korumalı alanı: {version}',
       sandboxUnknown: 'bilinmiyor',
       hcNote: 'HealthColors kurulu.',
     },
@@ -8138,7 +8170,7 @@ const DeathTrackerMod = (() => {
       clear: 'İşaretçileri temizle',
       pc: 'PC yap',
       npc: 'NPC yap',
-      auto: 'Otomatik karar ver',
+      auto: 'Otomatik',
       markers: 'İşaretçiler',
       macro: 'Ölüm kurtarma atışı makrosu oluştur',
       rebuild: 'Belgeleri yeniden oluştur',
@@ -8184,7 +8216,7 @@ const DeathTrackerMod = (() => {
       announce: 'Duyur',
       deathLayer: 'Ölüleri taşı',
       deathTurnOrder: 'Tur sırası',
-      deathActionsFor: 'Uygulandığı',
+      deathActionsFor: 'Kimlere uygulanır',
       tintPlayers: 'PC’leri renklendir',
       tintNpcs: 'NPC’leri renklendir',
       hurtFx: 'Hasar efekti',
@@ -8219,11 +8251,12 @@ const DeathTrackerMod = (() => {
       set: 'Bir ayarı değiştirir.',
       reset: 'Tüm ayarları varsayılanlarına döndürür.',
       config: 'Sürüm 0.1 komutları: ayarları açar veya birini değiştirir (config bar|2).',
-      journal: 'Help ve Command Deck belgelerini yeniden oluşturur.',
+      journal: 'Yardım ve komut paneli belgelerini yeniden oluşturur.',
       help: 'Bu listeyi gösterir.',
-      ids: 'Seçim yerine ID ile jetonlar üzerinde çalışmak için --ids id1,id2 ekleyin.',
+      ids: 'Jetonları seçmek yerine ID ile belirtmek için --ids id1,id2 ekleyin.',
     },
     deck: {
+      title: 'Komut Paneli',
       menuTitle: 'Menü',
       menuDesc: 'Menü, durum, ayarlar ve yardım.',
       selectedTitle: 'Seçili jetonlar',
@@ -8237,7 +8270,7 @@ const DeathTrackerMod = (() => {
     handout: {
       versionLabel: 'Sürüm',
       subtitle: 'Can puanlarından ve ölüm kurtarma atışlarından kanlı, ölmekte, stabil ve ölü',
-      footer: 'Her komutun düğmesi “{deck}” içinde.',
+      footer: 'Her komutun düğmesi “{deck}” belgesinde.',
       overview: {
         heading: 'Genel bakış',
         body: 'DeathTracker her jetonun can puanı çubuğunu izler. Kanlı veya ölü jetonları işaretler, 0 can puanındaki oyuncu karakterlerinin ölüm kurtarma atışlarını izler ve ölüleri haritadan ve tur sırasından çıkarabilir.',
@@ -8245,18 +8278,18 @@ const DeathTrackerMod = (() => {
       quickStart: {
         heading: 'Hızlı başlangıç',
         steps: [
-          'Can puanlarını Çubuk 1’e koyun (veya Ayarlar’dan başka bir çubuk seçin).',
-          'Bir jetona hasar verin: maksimumunun yarısında Kanlı işaretçisini alır; 0’da bir NPC Ölü işaretçisini alır.',
-          '0’daki bir PC Ölmekte işaretçisini alır. Ölüm kurtarma atışlarını sayfada işaretleyin: üç başarı onu Stabil, üç başarısızlık Ölü yapar.',
-          'Onu 0’ın üstüne iyileştirin, işaretçiler kalkar.',
+          'Can puanlarını Çubuk 1’e girin (veya Ayarlar’dan başka bir çubuk seçin).',
+          'Bir jetona hasar verin: maksimumunun yarısında Kanlı işaretçisini alır, bir NPC ise 0’da Ölü işaretçisini alır.',
+          '0’daki bir PC Ölmekte işaretçisini alır. Ölüm kurtarma atışlarını sayfada işaretleyin: üç başarıda Stabil, üç başarısızlıkta Ölü olur.',
+          '0’ın üzerine iyileştirdiğinizde işaretçiler kalkar.',
           'Menü için !deathtracker yazın.',
         ],
       },
       statuses: {
         heading: 'Durumlar',
         points: [
-          'Sağlıklı: maksimum can puanının Kanlı eşiğinin üstünde (işaretçi yok).',
-          'Kanlı: o eşikte veya altında (değiştirilmediyse %50).',
+          'Sağlıklı: can puanı Kanlı eşiğinin üstünde (işaretçi yok).',
+          'Kanlı: bu eşikte veya altında (varsayılan olarak maksimumun %50’si).',
           'Ölmekte: 0 can puanında, ölüm kurtarma atışları yapan bir PC.',
           'Stabil: üç başarısı olan 0’daki bir PC ya da stable komutuyla stabilize edilmiş bir PC.',
           'Ölü: 0’daki bir NPC, üç başarısızlığı olan bir PC ya da büyük hasarla ölen bir PC.',
@@ -8266,19 +8299,19 @@ const DeathTrackerMod = (() => {
       deathSaves: {
         heading: 'Ölüm kurtarma atışları',
         points: [
-          'D&D 2024 sayfası: kutular işaretlendikçe veya atışlar yapıldıkça sayfadan okunur.',
-          'D&D 2014 sayfası ve onay kutulu diğerleri: Ayarlar’daki başarı ve başarısızlık alanlarından okunur.',
-          'Sayfa iyileşmeden sonra eski işaretleri tutar, bu yüzden atışlar PC’nin 0’a düştüğü andan itibaren sayılır. Sayfa kutularını temizle açıkken DeathTracker, PC 0’a düştüğünde ve iyileştiğinde sayfanın kutularını temizler ve bir PC jeton çubuğundan 0’a düştüğünde D&D 2024 sayfasının ölüm kurtarma atışı kutularını gösterir.',
+          'D&D 2024 sayfası: atışlar, kutular işaretlendikçe veya zarlar atıldıkça sayfadan okunur.',
+          'D&D 2014 sayfası ve onay kutulu diğer sayfalar: atışlar, Ayarlar’da belirtilen başarı ve başarısızlık alanlarından okunur.',
+          'Sayfa iyileşmeden sonra eski işaretleri tutar, bu yüzden atışlar PC’nin 0’a düştüğü andan itibaren sayılır. “Sayfa kutularını temizle” açıkken DeathTracker, PC 0’a düştüğünde ve iyileştiğinde sayfanın kutularını temizler ve bir PC jeton çubuğundan 0’a düştüğünde D&D 2024 sayfasının ölüm kurtarma atışı kutularını gösterir.',
           'Sayfa okunamıyorsa ölüm kurtarma atışı makrosunu oluşturun (!deathtracker macro): oyuncular her atıştan sonra jetonlarını seçip ona tıklar.',
-          'Kim PC sayılır: bir oyuncunun kontrol ettiği bir jeton veya karakter ya da (Oyuncular veya sayfa) sayfası NPC olmadığını söyleyen biri. Bir karakter için karar vermek üzere PC yap / NPC yap kullanın.',
+          'Kim PC sayılır: bir oyuncunun kontrol ettiği bir jeton veya karakter ya da (Oyuncular veya sayfa seçeneğinde) sayfasında NPC olarak işaretlenmemiş bir karakter. Belirli bir karakter için PC yap / NPC yap düğmelerini kullanın.',
         ],
       },
       onDeath: {
         heading: 'Bir jeton öldüğünde',
         points: [
-          'Ölüleri GM katmanına veya Harita katmanına taşır ve tur sırasından çıkarır. İkisi de başta kapalıdır.',
+          'Ölüleri GM katmanına veya Harita katmanına taşıyabilir ve tur sırasından çıkarabilir. İkisi de başta kapalıdır.',
           'NPC’ler ve PC’ler olarak ayarlanmadıkça yalnızca NPC’lere uygulanır.',
-          'Ölü bir jetonu iyileştirmek işaretçilerini kaldırır ama onu geri taşımaz. Onu seçip Geri getir’i kullanın (inisiyatifiyle birlikte tur sırasına geri döner).',
+          'Ölü bir jetonu iyileştirmek işaretçilerini kaldırır ama onu geri taşımaz. Onu seçip Geri getir düğmesine basın (inisiyatifiyle birlikte tur sırasına geri döner).',
           'Büyük hasar (başta kapalı): çubuğu en az maksimumu kadar 0’ın altına inen bir PC anında ölür. 2024 sayfası 0’da durur, bu yüzden bu yalnızca çubuğa 0’ın altında bir değer yazıldığında çalışır.',
         ],
       },
@@ -8302,12 +8335,12 @@ const DeathTrackerMod = (() => {
       settings: {
         heading: 'Ayarlar',
         intro:
-          'Bunları menüden, !deathtracker set <setting> <value> ile veya Mod Kütüphanesi seçeneklerinden değiştirin.',
+          'Bunları menüden, !deathtracker set <ayar> <değer> ile veya Mod Kütüphanesi seçeneklerinden değiştirin.',
         colKey: 'Ayar',
         colDesc: 'Ne yapar',
         rows: {
           showReadyMessage:
-            "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
+            'API korumalı alanı her başladığında GM’ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.',
           deathSavesBy:
             'Ölüm kurtarma atışlarını kimin izleyip ölmekte, stabil ve ölü işaretçilerini koyacağı: DeathTracker, HealthColors veya kapalı. HealthColors ile ortaktır.',
           coloursBy:
@@ -8333,7 +8366,7 @@ const DeathTrackerMod = (() => {
           announce:
             'Bir PC düştüğünde, stabil olduğunda, öldüğünde veya ayağa kalktığında kime bildirilir: off, gm veya controllers.',
           deathLayer: 'Ölülerin taşınacağı yer: none, gmlayer veya map.',
-          deathTurnOrder: 'Ölüleri tur sırasında keep (tut) veya remove (çıkar).',
+          deathTurnOrder: 'keep: ölüler tur sırasında kalır; remove: tur sırasından çıkarılır.',
           deathActionsFor: 'npc: taşıma ve tur sırası NPC’lere uygulanır; all: PC’lere de.',
           tintPlayers: 'PC’leri can puanı kaybettikçe yeşilden kırmızıya renklendirir.',
           tintNpcs: 'NPC’leri de aynı şekilde renklendirir.',
@@ -8374,15 +8407,15 @@ const DeathTrackerMod = (() => {
       troubleshooting: {
         heading: 'Sorun giderme',
         points: [
-          'Hiçbir şey olmuyor: Ayarlar’daki can puanı çubuğunu ve çubuğun bir sayı içerdiğini kontrol edin.',
-          'Bir PC, NPC gibi davranılıyor: onu seçip PC yap’a basın ya da karakteri bir oyuncunun kontrol etmesini sağlayın.',
+          'Hiçbir şey olmuyor: Ayarlar’daki can puanı çubuğunu ve çubukta bir sayı olup olmadığını kontrol edin.',
+          'Bir PC, NPC olarak değerlendiriliyor: onu seçip PC yap düğmesine basın ya da karakteri bir oyuncunun kontrol etmesini sağlayın.',
           'Bir işaretçi görünmüyor: !deathtracker markers kullanın ve listeden bir ad seçin.',
           'Başka bir Mod’un değiştirdiği can puanları görülmüyor: o Mod DeathTracker.check(token) çağırmalıdır.',
         ],
       },
       languages: {
         heading: 'Diller',
-        body: 'Dili !deathtracker set language <code> ile ayarlayın.',
+        body: 'Dili !deathtracker set language <kod> ile ayarlayın.',
         switch: 'O dile geçmek için bir koda tıklayın.',
         colLanguage: 'Dil',
         colNative: 'Yerel adı',
@@ -8428,7 +8461,7 @@ const DeathTrackerMod = (() => {
       healthColorsSaves:
         'HealthColors теж відстежує рятівні кидки від смерті та ставить маркери вмираючих. Вимкніть один із них (!aura deathsaves off), щоб вони не змагалися за маркери.',
       settingChanged: '{setting} тепер {value}.',
-      settingRejected: '«{value}» — неприпустиме значення для {setting}.',
+      settingRejected: '«{value}» — неприпустиме значення налаштування {setting}.',
       unknownSetting: 'Налаштування «{setting}» немає.',
       markerUnknown:
         'У цій грі немає маркера «{marker}», тому його не буде видно. Введіть !deathtracker markers, щоб побачити доступні назви.',
@@ -8493,7 +8526,7 @@ const DeathTrackerMod = (() => {
       clear: 'Зняти маркери',
       pc: 'Зробити ПГ',
       npc: 'Зробити НІП',
-      auto: 'Визначати автоматично',
+      auto: 'Автоматично',
       markers: 'Маркери',
       macro: 'Створити макрос рятівного кидка від смерті',
       rebuild: 'Створити роздаткові матеріали заново',
@@ -8573,11 +8606,12 @@ const DeathTrackerMod = (() => {
       set: 'Змінити налаштування.',
       reset: 'Повернути всі налаштування до типових.',
       config: 'Команди версії 0.1: відкрити налаштування або змінити одне (config bar|2).',
-      journal: 'Створити заново роздаткові матеріали «Help» і «Command Deck».',
+      journal: 'Створити заново роздаткові матеріали з довідкою та панеллю команд.',
       help: 'Показати цей список.',
-      ids: 'Додайте --ids id1,id2, щоб працювати з жетонами за ID замість вибраних.',
+      ids: 'Додайте --ids id1,id2, щоб вказати жетони за ID, а не виділенням.',
     },
     deck: {
+      title: 'Панель команд',
       menuTitle: 'Меню',
       menuDesc: 'Меню, стан, налаштування та довідка.',
       selectedTitle: 'Вибрані жетони',
@@ -8592,7 +8626,7 @@ const DeathTrackerMod = (() => {
       versionLabel: 'Версія',
       subtitle:
         'Закривавлений, при смерті, стабільний і мертвий — за хітами та рятівними кидками від смерті',
-      footer: 'Кнопки для всіх команд — у «{deck}».',
+      footer: 'Кнопки для всіх команд — у роздатковому матеріалі «{deck}».',
       overview: {
         heading: 'Огляд',
         body: 'DeathTracker стежить за смугою хітів кожного жетона. Він позначає закривавлені та мертві жетони, відстежує рятівні кидки від смерті персонажів гравців із 0 хітів і може прибирати мертвих із мапи та з порядку ходів.',
@@ -8601,17 +8635,17 @@ const DeathTrackerMod = (() => {
         heading: 'Швидкий старт',
         steps: [
           'Вкажіть хіти в смузі 1 (або виберіть іншу смугу в налаштуваннях).',
-          'Завдайте жетону шкоди: на половині максимуму він отримує маркер «Закривавлений»; на 0 НІП отримує маркер «Мертвий».',
-          'ПГ на 0 отримує маркер «При смерті». Позначайте рятівні кидки від смерті в аркуші: три успіхи роблять його стабільним, три провали — мертвим.',
-          'Вилікуйте його вище 0, і маркери зникнуть.',
+          'Завдайте жетону шкоди: на половині максимуму він отримує маркер «Закривавлений», а НІП на 0 хітів — маркер «Мертвий».',
+          'ПГ на 0 хітів отримує маркер «При смерті». Позначайте рятівні кидки від смерті в аркуші: після трьох успіхів він стабільний, після трьох провалів — мертвий.',
+          'Вилікуйте його вище 0 хітів, і маркери зникнуть.',
           'Введіть !deathtracker, щоб відкрити меню.',
         ],
       },
       statuses: {
         heading: 'Стани',
         points: [
-          'Здоровий: вище порогу «Закривавлений» від максимуму хітів (без маркера).',
-          'Закривавлений: на порозі або нижче (50%, якщо не змінено).',
+          'Здоровий: хіти вище порогу «Закривавлений» (без маркера).',
+          'Закривавлений: хіти на цьому порозі або нижче (типово 50% від максимуму).',
           'При смерті: ПГ із 0 хітів, який робить рятівні кидки від смерті.',
           'Стабільний: ПГ із 0 хітів і трьома успіхами або стабілізований командою stable.',
           'Мертвий: НІП із 0 хітів, ПГ із трьома провалами або ПГ, убитий величезною шкодою.',
@@ -8621,20 +8655,20 @@ const DeathTrackerMod = (() => {
       deathSaves: {
         heading: 'Рятівні кидки від смерті',
         points: [
-          'Аркуш D&D 2024: зчитується з аркуша, коли позначаються клітинки або кидаються рятівні кидки.',
-          'Аркуш D&D 2014 та інші з прапорцями: зчитується з полів успіхів і провалів, заданих у налаштуваннях.',
+          'Аркуш D&D 2024: кидки зчитуються з аркуша, коли позначаються клітинки або робляться кидки.',
+          'Аркуш D&D 2014 та інші аркуші з прапорцями: кидки зчитуються з полів успіхів і провалів, заданих у налаштуваннях.',
           'Аркуш зберігає старі позначки після лікування, тому рятівні кидки рахуються з моменту, коли ПГ падає до 0. Коли ввімкнено «Очищати клітинки аркуша», DeathTracker очищає клітинки аркуша, коли ПГ падає до 0 і коли його лікують, і показує клітинки рятівних кидків від смерті аркуша D&D 2024, коли ПГ падає до 0 через смугу жетона.',
           'Якщо аркуш не зчитується, створіть макрос рятівного кидка від смерті (!deathtracker macro): гравці вибирають свій жетон і натискають його після кожного кидка.',
-          'Хто вважається ПГ: жетон або персонаж під керуванням гравця, або (Гравці або аркуш) той, чий аркуш каже, що це не НІП. Використовуйте «Зробити ПГ» / «Зробити НІП», щоб вирішити за персонажа.',
+          'Хто вважається ПГ: жетон або персонаж під керуванням гравця, або (за варіанта «Гравці або аркуш») персонаж, в аркуші якого не вказано, що це НІП. Кнопки «Зробити ПГ» / «Зробити НІП» задають це для конкретного персонажа.',
         ],
       },
       onDeath: {
         heading: 'Коли жетон гине',
         points: [
-          'Переміщати мертвих на шар Майстра або шар мапи та прибирати їх із порядку ходів. Спочатку обидва вимкнено.',
+          'Переміщати мертвих на шар Майстра або шар мапи та прибирати їх із порядку ходів. Спочатку обидві функції вимкнено.',
           'Застосовується лише до НІП, якщо не вибрано «НІП і ПГ».',
           'Лікування мертвого жетона знімає його маркери, але не повертає його назад. Виберіть його й натисніть «Повернути» (він повернеться в порядок ходів зі своєю ініціативою).',
-          'Величезна шкода (спочатку вимкнено): ПГ, чия смуга опускається нижче 0 щонайменше на його максимум, гине одразу. Аркуш 2024 зупиняється на 0, тому це працює, лише коли в смугу вписано значення нижче 0.',
+          'Величезна шкода (спочатку вимкнено): ПГ, чия смуга опускається нижче 0 щонайменше на його максимум, гине одразу. Аркуш 2024 зупиняється на 0, тому це працює, лише якщо ввести в смугу значення нижче 0.',
         ],
       },
       healthColors: {
@@ -8657,18 +8691,18 @@ const DeathTrackerMod = (() => {
       settings: {
         heading: 'Налаштування',
         intro:
-          'Змінюйте їх у меню, командою !deathtracker set <setting> <value> або в параметрах бібліотеки Модів.',
+          'Змінюйте їх у меню, командою !deathtracker set <налаштування> <значення> або в параметрах бібліотеки Модів.',
         colKey: 'Налаштування',
         colDesc: 'Що робить',
         rows: {
           showReadyMessage:
-            'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Налаштування.',
+            'Під час кожного запуску пісочниці API шепоче Майстрові коротку картку з кнопками Меню, Довідка та Налаштування.',
           deathSavesBy:
-            'Хто відстежує рятівні кидки від смерті й ставить маркери «При смерті», «Стабільний» і «Мертвий»: DeathTracker, HealthColors або ніхто. Спільна з HealthColors.',
+            'Хто відстежує рятівні кидки від смерті й ставить маркери «При смерті», «Стабільний» і «Мертвий»: DeathTracker, HealthColors або ніхто. Налаштування спільне з HealthColors.',
           coloursBy:
-            'Хто забарвлює жетони за хітами: DeathTracker (своїм забарвленням), HealthColors або ніхто. Спільна з HealthColors.',
+            'Хто забарвлює жетони за хітами: DeathTracker (своїм забарвленням), HealthColors або ніхто. Налаштування спільне з HealthColors.',
           effectsBy:
-            'Хто показує ефекти поранення й лікування: DeathTracker, HealthColors або ніхто. Спільна з HealthColors.',
+            'Хто показує ефекти поранення й лікування: DeathTracker, HealthColors або ніхто. Налаштування спільне з HealthColors.',
           language: 'Мова меню, повідомлень і роздаткових матеріалів.',
           hpBar: 'Смуга, у якій зберігаються хіти (1, 2 або 3).',
           bloodiedPercent:
@@ -8689,7 +8723,7 @@ const DeathTrackerMod = (() => {
           announce:
             'Кому повідомляти, коли ПГ падає, стабілізується, гине або встає: off, gm або controllers.',
           deathLayer: 'Куди переміщати мертвих: none, gmlayer або map.',
-          deathTurnOrder: 'keep (залишити) або remove (прибрати) мертвих у порядку ходів.',
+          deathTurnOrder: 'keep — залишити мертвих у порядку ходів, remove — прибрати їх звідти.',
           deathActionsFor: 'npc: переміщення та порядок ходів стосуються НІП; all: також ПГ.',
           tintPlayers: 'Забарвлювати ПГ від зеленого до червоного, коли вони втрачають хіти.',
           tintNpcs: 'Так само забарвлювати НІП.',
@@ -8729,7 +8763,7 @@ const DeathTrackerMod = (() => {
       troubleshooting: {
         heading: 'Розв’язання проблем',
         points: [
-          'Нічого не відбувається: перевірте смугу хітів у налаштуваннях і те, що в смузі записано число.',
+          'Нічого не відбувається: перевірте в налаштуваннях смугу хітів і те, що в ній записано число.',
           'ПГ вважається НІП: виберіть його й натисніть «Зробити ПГ» або дайте гравцеві керувати персонажем.',
           'Маркер не видно: введіть !deathtracker markers і виберіть назву зі списку.',
           'Зміни хітів іншим Модом не видно: цей Мод має викликати DeathTracker.check(token).',
@@ -8737,7 +8771,7 @@ const DeathTrackerMod = (() => {
       },
       languages: {
         heading: 'Мови',
-        body: 'Виберіть мову командою !deathtracker set language <code>.',
+        body: 'Виберіть мову командою !deathtracker set language <код>.',
         switch: 'Натисніть код, щоб перейти на цю мову.',
         colLanguage: 'Мова',
         colNative: 'Власна назва',
@@ -10083,6 +10117,63 @@ const DeathTrackerMod = (() => {
     return CHAR_PX;
   }
 
+  // Letters of scripts that may wrap between any two of them (Chinese,
+  // Japanese and Korean), so a run of them is never one long word.
+  const WRAPS_ANYWHERE = /[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/u;
+
+  // The smallest a label may shrink to, to keep its longest word whole.
+  const MIN_LABEL_SCALE = 0.75;
+
+  // Share of a button's text width a word may fill before it shrinks.
+  const LABEL_FIT = 0.94;
+
+  /**
+   * Measures the widest word of a label: the part that cannot wrap.
+   *
+   * @param {string} text Label.
+   * @returns {number} Width in pixels.
+   */
+  function widestWord(text) {
+    let widest = 0;
+    for (const word of text.split(/\s+/)) {
+      let run = 0;
+      for (const c of word) {
+        run = WRAPS_ANYWHERE.test(c) ? 0 : run + charWidth(c);
+        widest = Math.max(widest, WRAPS_ANYWHERE.test(c) ? charWidth(c) : run);
+      }
+    }
+    return widest;
+  }
+
+  /**
+   * Works out how much a label has to shrink so that its longest word fits on
+   * one line, rather than breaking in the middle (a German label such as
+   * "Einstellungen" in a narrow button). Never below MIN_LABEL_SCALE: a word
+   * longer than that still breaks.
+   *
+   * @param {string} text Label.
+   * @param {number} room Text width in pixels.
+   * @returns {number} Scale, 1 when the label fits as it is.
+   */
+  function labelScale(text, room) {
+    // The widths are a guess: leave a little to spare
+    const fit = room * LABEL_FIT;
+    const widest = widestWord(text);
+    return widest > fit ? Math.max(MIN_LABEL_SCALE, Math.floor((fit / widest) * 100) / 100) : 1;
+  }
+
+  /**
+   * Returns the width a button has for its label.
+   *
+   * @param {object} b Button from button().
+   * @param {number} widthPx Button width in pixels.
+   * @returns {number} Text width in pixels.
+   */
+  function textRoom(b, widthPx) {
+    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
+    return b.prefixHtml ? room - 14 : room;
+  }
+
   /**
    * Guesses how many lines a label takes in a button whose text area is
    * `room` pixels wide, wrapping between words as the browser does (and inside
@@ -10093,6 +10184,8 @@ const DeathTrackerMod = (() => {
    * @returns {number} Lines, at least 1.
    */
   function textLines(text, room) {
+    // A shrunk label fits more of itself on a line
+    room /= labelScale(text, room);
     const space = charWidth(' ');
     let lines = 1;
     let used = 0;
@@ -10120,10 +10213,7 @@ const DeathTrackerMod = (() => {
    * @returns {number} Lines, at least 1.
    */
   function buttonLines(buttons, widthPx) {
-    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
-    const lines = buttons
-      .filter(Boolean)
-      .map((b) => textLines(b.label, b.prefixHtml ? room - 14 : room));
+    const lines = buttons.filter(Boolean).map((b) => textLines(b.label, textRoom(b, widthPx)));
     return Math.max(1, ...lines);
   }
 
@@ -10131,10 +10221,12 @@ const DeathTrackerMod = (() => {
    * Draws one button as a table cell.
    *
    * @param {object} b Button from button().
-   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
+   * @param {{lines: number, px: number, width?: string, colspan?: number}} layout Height in lines,
+   *   width in pixels (to fit the label), width and span.
    * @returns {string} HTML table cell.
    */
-  function buttonCell(b, { lines, width = '', colspan = 1 }) {
+  function buttonCell(b, { lines, px, width = '', colspan = 1 }) {
+    const scale = labelScale(b.label, textRoom(b, px));
     const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
     const cell = [
       `background:${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BG}`,
@@ -10152,7 +10244,7 @@ const DeathTrackerMod = (() => {
       'display:block',
       'padding:1px 4px',
       'text-decoration:none',
-      'font-size:0.9em',
+      `font-size:${scale === 1 ? '0.9' : (0.9 * scale).toFixed(2)}em`,
       `line-height:${BUTTON_LINE_EM}`,
       'white-space:normal',
       'overflow-wrap:anywhere',
@@ -10197,10 +10289,10 @@ const DeathTrackerMod = (() => {
     for (let i = 0; i < list.length; i += columns) {
       const row = list.slice(i, i + columns);
       if (row.length === 1 && columns > 1) {
-        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
+        rows.push(`<tr>${buttonCell(row[0], { lines, px: widthPx, colspan: columns })}</tr>`);
         continue;
       }
-      const cells = row.map((b) => buttonCell(b, { lines, width }));
+      const cells = row.map((b) => buttonCell(b, { lines, px: widthPx / columns, width }));
       while (cells.length < columns) {
         cells.push(`<td style="width:${width};border:none"></td>`);
       }
@@ -10248,7 +10340,7 @@ const DeathTrackerMod = (() => {
         const b = (row.buttons || [])[i];
         cells.push(
           b
-            ? buttonCell(b, { lines, width: `${w}px` })
+            ? buttonCell(b, { lines, px: w, width: `${w}px` })
             : `<td style="width:${w}px;padding:0;border:none"></td>`
         );
       });
@@ -12271,7 +12363,7 @@ const DeathTrackerMod = (() => {
       `<div style="${STYLE.section}">${escapeHtml(tr(titleKey))}</div><div style="${STYLE.desc}">${escapeHtml(tr(descKey))}</div>${buildButtonGrid(buttons, DECK_COLUMNS, HANDOUT_BODY_PX)}`;
 
     return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    ${handoutHeader(SCRIPT_NAME, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
+    ${handoutHeader(SCRIPT_NAME, `${tr('deck.title')} • v${SCRIPT_VERSION}`)}
     ${group('deck.menuTitle', 'deck.menuDesc', [btn('menu', ''), btn('status', 'status all', true), btn('checkPage', 'check all', true), btn('settings', 'settings', true), btn('help', 'help', true)])}
     ${group('deck.selectedTitle', 'deck.selectedDesc', [btn('check', 'check'), btn('stable', 'stable'), btn('restore', 'restore'), btn('clear', 'clear', true)])}
     ${group('deck.roleTitle', 'deck.roleDesc', [btn('pc', 'pc'), btn('npc', 'npc'), btn('auto', 'auto', true)])}
