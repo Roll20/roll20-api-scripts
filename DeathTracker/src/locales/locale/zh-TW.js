@@ -18,7 +18,7 @@ export default {
     healthColors:
       '已安裝 HealthColors：DeathTracker 負責死亡豁免檢定與瀕死、穩定、死亡標記，HealthColors 負責生命值顏色與受傷/治療特效。可在設定中變更由誰負責。',
     healthColorsSaves:
-      'HealthColors 也在追蹤死亡豁免檢定並設定瀕死標記。請關閉其中一個 (!aura deathsaves off)，以免兩者搶著改標記。',
+      'HealthColors 也在追蹤死亡豁免檢定並設定瀕死標記。請關閉其中一方 (!aura deathsaves off)，以免兩者互相覆蓋標記。',
     settingChanged: '{setting} 已設為 {value}。',
     settingRejected: '「{value}」不是 {setting} 的有效值。',
     unknownSetting: '沒有名為「{setting}」的設定。',
@@ -49,7 +49,7 @@ export default {
     hp: 'HP {hp}/{max}',
     hpNoMax: 'HP {hp}',
     saves: '死亡豁免檢定：成功 {s} 次，失敗 {f} 次',
-    unnamed: '一個指示物',
+    unnamed: '某個指示物',
     noneHere: '此頁面上還沒有帶生命值的指示物。',
     page: '頁面：{page}',
     selected: '已選取的指示物',
@@ -58,9 +58,9 @@ export default {
   announce: {
     dying: '{name} 倒下了，正處於瀕死狀態。',
     stable: '{name} 已穩定。',
-    dead: '{name} 死亡了。',
+    dead: '{name} 已死亡。',
     up: '{name} 重新站起來了。',
-    savesHint: '角色卡上勾選的死亡豁免檢定會在進行時隨即計入。',
+    savesHint: '在角色卡上勾選的死亡豁免檢定會隨即計入。',
   },
   menu: {
     summary: '此頁面',
@@ -163,11 +163,12 @@ export default {
     set: '變更一項設定。',
     reset: '將所有設定恢復預設值。',
     config: '0.1 版指令：開啟設定，或變更一項 (config bar|2)。',
-    journal: '重建說明與 Command Deck 講義。',
+    journal: '重建說明與指令面板講義。',
     help: '顯示此列表。',
     ids: '加上 --ids id1,id2 可依 ID 指定指示物，而不是使用選取項。',
   },
   deck: {
+    title: '指令面板',
     menuTitle: '選單',
     menuDesc: '選單、狀態、設定與說明。',
     selectedTitle: '已選取的指示物',
@@ -302,7 +303,7 @@ export default {
       points: [
         '你的標記、數值條、染色與特效設定都會沿用。',
         '!dead 仍可使用，!dead config 與 !dead reset 也一樣。',
-        'PC 的 Unconscious 標記現在是瀕死標記。',
+        'PC 的昏迷 (Unconscious) 標記現在改為瀕死標記。',
         '變更數值條不再需要重新啟動。',
       ],
     },
@@ -334,7 +335,7 @@ export default {
     gmOnly: '只有 GM 可以使用該 DeathTracker 指令。',
     unknownCommand: 'DeathTracker 沒有「{command}」指令。',
     noTokens: '請先選取一個或多個指示物 (或加上 --ids)。',
-    notYourToken: '你沒有控制該指示物。',
+    notYourToken: '你並未控制該指示物。',
     hint: '輸入 !deathtracker help 查看指令列表。',
   },
 };

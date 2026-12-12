@@ -1,7 +1,7 @@
 export default {
   ready: {
     body: '**DeathTracker {version}** on valmis.',
-    hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+    hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus "{setting}" käyttöön Asetuksissa.',
   },
   titles: {
     ready: 'DeathTracker on valmis.',
@@ -58,7 +58,7 @@ export default {
     actions: 'Siirretty kuollessaan',
   },
   announce: {
-    dying: '{name} on kaatunut ja kuolemassa.',
+    dying: '{name} on kaatunut ja kuolemaisillaan.',
     stable: '{name} on vakaa.',
     dead: '{name} on kuollut.',
     up: '{name} on taas jaloillaan.',
@@ -119,7 +119,7 @@ export default {
     effectsBy: 'Vahinko- ja parannustehosteet',
     language: 'Kieli',
     hpBar: 'Osumapistepalkki',
-    bloodiedPercent: 'Verinen kun',
+    bloodiedPercent: 'Verisen raja',
     bloodiedMarker: 'Verisen merkki',
     dyingMarker: 'Kuolevan merkki',
     stableMarker: 'Vakaan merkki',
@@ -156,7 +156,8 @@ export default {
     status: 'Näytä valittujen nappuloiden tila tai kaikkien sivusi seurattujen nappuloiden tila.',
     check: 'Arvioi valitut nappulat uudelleen (all: kaikki sivusi nappulat).',
     stable: 'Merkitse valitut PH:t, joilla on 0 osumapistettä, vakaiksi.',
-    clear: 'Poista DeathTrackerin merkit ja sävytys valituista nappuloista ja unohda ne.',
+    clear:
+      'Poista DeathTrackerin merkit ja sävytys valituista nappuloista ja lopeta niiden seuraaminen.',
     restore:
       'Palauta DeathTrackerin siirtämät kuolleet nappulat omalle tasolleen ja vuorojärjestykseen.',
     role: 'Kohtele valittujen nappuloiden hahmoja PH:inä tai EPH:inä, tai anna DeathTrackerin päättää.',
@@ -168,11 +169,12 @@ export default {
     set: 'Muuta asetusta.',
     reset: 'Palauta kaikki asetukset oletuksiin.',
     config: 'Version 0.1 komennot: avaa asetukset tai muuta yhtä (config bar|2).',
-    journal: 'Rakenna monisteet Help ja Command Deck uudelleen.',
+    journal: 'Rakenna monisteet Ohje ja Komentotaulu uudelleen.',
     help: 'Näytä tämä luettelo.',
     ids: 'Lisää --ids id1,id2 käsitelläksesi nappuloita tunnisteen mukaan valinnan sijaan.',
   },
   deck: {
+    title: 'Komentotaulu',
     menuTitle: 'Valikko',
     menuDesc: 'Valikko, tila, asetukset ja ohje.',
     selectedTitle: 'Valitut nappulat',
@@ -256,7 +258,7 @@ export default {
       colDesc: 'Mitä se tekee',
       rows: {
         showReadyMessage:
-          'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
+          'Kuiskaa PJ:lle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
         deathSavesBy:
           'Kuka seuraa kuolemanpelastusheittoja ja asettaa kuolevan, vakaan ja kuolleen merkit: DeathTracker, HealthColors tai off. Yhteinen HealthColorsin kanssa.',
         coloursBy:
@@ -284,7 +286,7 @@ export default {
         announce:
           'Kenelle kerrotaan, kun PH kaatuu, vakautuu, kuolee tai nousee: off, gm tai controllers.',
         deathLayer: 'Minne kuolleet siirretään: none, gmlayer tai map.',
-        deathTurnOrder: 'keep tai remove kuolleet vuorojärjestyksessä.',
+        deathTurnOrder: 'Kuolleet vuorojärjestyksessä: keep (pidä) tai remove (poista).',
         deathActionsFor: 'npc: siirto ja vuorojärjestys koskevat EPH:ita; all: myös PH:ita.',
         tintPlayers: 'Sävytä PH:t vihreästä punaiseen, kun ne menettävät osumapisteitä.',
         tintNpcs: 'Sävytä EPH:t samalla tavalla.',
@@ -302,9 +304,9 @@ export default {
       rows: {
         check: 'Arvioi nappula nyt (kun olet muuttanut sen osumapisteitä Modista).',
         getStatus: 'Nappulan tila: healthy, bloodied, dying, stable, dead tai null.',
-        onStatusChange: 'Saa tieto, kun tila muuttuu ({token, status, previous, isPc}).',
+        onStatusChange: 'Saa tieto siitä, kun tila muuttuu ({token, status, previous, isPc}).',
         observe:
-          'Versio 0.1: saa tieto (token, prev), kun DeathTracker on käsitellyt osumapisteiden muutoksen.',
+          'Versio 0.1: saa tieto (token, prev) sen jälkeen, kun DeathTracker on käsitellyt osumapisteiden muutoksen.',
         managing:
           'True, kun DeathTracker seuraa kuolemanpelastusheittoja: ne ovat päällä, ja DeathTracker on valittu hoitamaan ne (HealthColors käyttää tätä).',
         ownersChanged:
@@ -316,7 +318,7 @@ export default {
       points: [
         'Merkki-, palkki-, sävytys- ja tehosteasetuksesi siirretään.',
         '!dead toimii yhä, samoin !dead config ja !dead reset.',
-        'PH:iden Unconscious-merkki on nyt Kuolevan merkki.',
+        'PH:iden Tajuton-merkki (Unconscious) on nyt Kuolevan merkki.',
         'Palkin vaihtaminen ei enää vaadi uudelleenkäynnistystä.',
       ],
     },

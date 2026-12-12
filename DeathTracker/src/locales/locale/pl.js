@@ -21,10 +21,10 @@ export default {
     healthColorsSaves:
       'HealthColors również śledzi rzuty obronne przed śmiercią i ustawia znaczniki umierania. Wyłącz jeden z nich (!aura deathsaves off), aby nie walczyły o znaczniki.',
     settingChanged: '{setting} ma teraz wartość {value}.',
-    settingRejected: '"{value}" nie jest prawidłową wartością dla {setting}.',
-    unknownSetting: 'Nie ma ustawienia o nazwie "{setting}".',
+    settingRejected: '„{value}” nie jest prawidłową wartością ustawienia {setting}.',
+    unknownSetting: 'Nie ma ustawienia o nazwie „{setting}”.',
     markerUnknown:
-      'Ta gra nie ma znacznika "{marker}", więc nie będzie widoczny. Użyj !deathtracker markers, aby zobaczyć nazwy, których możesz użyć.',
+      'W tej grze nie ma znacznika „{marker}”, więc nie będzie widoczny. Użyj !deathtracker markers, aby zobaczyć dostępne nazwy.',
     checked: 'Sprawdzono żetony: {count}.',
     cleared: 'Usunięto znaczniki DeathTrackera z żetonów: {count}.',
     restored: 'Przywrócono żetony: {count}.',
@@ -34,10 +34,10 @@ export default {
     notDown: 'Żaden z tych żetonów nie jest BG z 0 punktów wytrzymałości.',
     synced: '{name}: sukcesy {s}, porażki {f}.',
     macroCreated:
-      'Utworzono akcję żetonu "{macro}". Gracz zaznacza swój żeton i klika ją po rzucie obronnym przed śmiercią.',
-    journalRebuilt: 'Notatki "{help}" i "{deck}" zostały odbudowane.',
+      'Utworzono akcję żetonu „{macro}”. Gracz zaznacza swój żeton i klika ją po rzucie obronnym przed śmiercią.',
+    journalRebuilt: 'Notatki „{help}” i „{deck}” utworzono od nowa.',
     resetDone: 'Ustawienia przywrócono do domyślnych.',
-    restartNotNeeded: 'Restart nie jest potrzebny: nowy pasek jest używany od teraz.',
+    restartNotNeeded: 'Restart nie jest potrzebny: od teraz używany jest nowy pasek.',
   },
   status: {
     healthy: 'Zdrowy',
@@ -62,7 +62,7 @@ export default {
     stable: '{name} jest w stanie stabilnym.',
     dead: '{name} nie żyje.',
     up: '{name} znów stoi na nogach.',
-    savesHint: 'Rzuty obronne przed śmiercią zaznaczone na karcie są liczone na bieżąco.',
+    savesHint: 'Rzuty obronne przed śmiercią zaznaczane na karcie są liczone na bieżąco.',
   },
   menu: {
     summary: 'Na tej stronie',
@@ -86,10 +86,10 @@ export default {
     clear: 'Usuń znaczniki',
     pc: 'Ustaw jako BG',
     npc: 'Ustaw jako BN',
-    auto: 'Decyduj automatycznie',
+    auto: 'Automatycznie',
     markers: 'Znaczniki',
     macro: 'Utwórz makro rzutów przed śmiercią',
-    rebuild: 'Odbuduj notatki',
+    rebuild: 'Utwórz notatki od nowa',
     reset: 'Resetuj ustawienia',
     on: 'Wł.',
     off: 'Wył.',
@@ -143,7 +143,7 @@ export default {
   choices: {
     hpBar: { 1: 'Pasek 1', 2: 'Pasek 2', 3: 'Pasek 3' },
     pcDetection: { auto: 'Gracze lub karta', players: 'Kontrolowany przez gracza' },
-    deathLayer: { none: 'Zostaje na miejscu', gmlayer: 'Warstwa MG', map: 'Warstwa mapy' },
+    deathLayer: { none: 'Bez przenoszenia', gmlayer: 'Warstwa MG', map: 'Warstwa mapy' },
     deathTurnOrder: { keep: 'Zachowaj', remove: 'Usuń' },
     deathActionsFor: { npc: 'BN', all: 'BN i BG' },
     announce: { off: 'Wył.', gm: 'MG', controllers: 'MG i gracze' },
@@ -168,11 +168,12 @@ export default {
     set: 'Zmień ustawienie.',
     reset: 'Przywróć wszystkie ustawienia do domyślnych.',
     config: 'Polecenia z wersji 0.1: otwórz ustawienia lub zmień jedno (config bar|2).',
-    journal: 'Odbuduj notatki Help i Command Deck.',
+    journal: 'Utwórz od nowa notatki z pomocą i panelem poleceń.',
     help: 'Pokaż tę listę.',
-    ids: 'Dodaj --ids id1,id2, aby działać na żetonach według ID zamiast zaznaczenia.',
+    ids: 'Dodaj --ids id1,id2, aby wskazać żetony po ID zamiast zaznaczać je na mapie.',
   },
   deck: {
+    title: 'Panel poleceń',
     menuTitle: 'Menu',
     menuDesc: 'Menu, stan, ustawienia i pomoc.',
     selectedTitle: 'Zaznaczone żetony',
@@ -181,13 +182,13 @@ export default {
     roleDesc: 'Dla postaci zaznaczonych żetonów.',
     toolsTitle: 'Narzędzia',
     toolsDesc: 'Znaczniki, makro rzutów przed śmiercią i te notatki.',
-    footer: 'Pełny przewodnik znajduje się w notatce "{help}".',
+    footer: 'Pełny przewodnik znajdziesz w notatce „{help}”.',
   },
   handout: {
     versionLabel: 'Wersja',
     subtitle:
       'Zakrwawiony, umierający, stabilny i martwy na podstawie punktów wytrzymałości i rzutów przed śmiercią',
-    footer: 'Przyciski dla wszystkich poleceń są w "{deck}".',
+    footer: 'Przyciski wszystkich poleceń znajdziesz w notatce „{deck}”.',
     overview: {
       heading: 'Przegląd',
       body: 'DeathTracker obserwuje pasek punktów wytrzymałości każdego żetonu. Oznacza żetony zakrwawione lub martwe, śledzi rzuty obronne przed śmiercią bohaterów graczy z 0 punktów wytrzymałości i może usuwać martwych z mapy oraz z kolejności tur.',
@@ -196,8 +197,8 @@ export default {
       heading: 'Szybki start',
       steps: [
         'Umieść punkty wytrzymałości w Pasku 1 (lub wybierz inny pasek w Ustawieniach).',
-        'Zadaj żetonowi obrażenia: przy połowie maksimum dostaje znacznik zakrwawienia; przy 0 BN dostaje znacznik śmierci.',
-        'BG z 0 dostaje znacznik umierania. Zaznaczaj rzuty obronne przed śmiercią na karcie: trzy sukcesy czynią go Stabilnym, trzy porażki Martwym.',
+        'Zadaj żetonowi obrażenia: przy połowie maksimum dostaje znacznik zakrwawienia, a BN przy 0 – znacznik śmierci.',
+        'BG przy 0 dostaje znacznik umierania. Zaznaczaj rzuty obronne przed śmiercią na karcie: po trzech sukcesach jest stabilny, po trzech porażkach martwy.',
         'Ulecz go powyżej 0, a znaczniki znikną.',
         'Wpisz !deathtracker, aby otworzyć menu.',
       ],
@@ -205,22 +206,22 @@ export default {
     statuses: {
       heading: 'Stany',
       points: [
-        'Zdrowy: powyżej progu zakrwawienia maksymalnych punktów wytrzymałości (bez znacznika).',
-        'Zakrwawiony: na tym progu lub poniżej (50%, jeśli nie zmieniono).',
+        'Zdrowy: punkty wytrzymałości powyżej progu zakrwawienia (bez znacznika).',
+        'Zakrwawiony: na tym progu lub poniżej (domyślnie 50% maksimum).',
         'Umierający: BG z 0 punktów wytrzymałości, który wykonuje rzuty obronne przed śmiercią.',
-        'Stabilny: BG z 0 z trzema sukcesami albo ustabilizowany poleceniem stable.',
-        'Martwy: BN z 0, BG z trzema porażkami albo BG zabity przez ogromne obrażenia.',
+        'Stabilny: BG z 0 PW, który ma trzy sukcesy albo został ustabilizowany poleceniem stable.',
+        'Martwy: BN z 0 PW, BG z trzema porażkami albo BG zabity ogromnymi obrażeniami.',
         'Pusty pasek lub taki, który nie zawiera liczby, nigdy nie jest odczytywany jako 0.',
       ],
     },
     deathSaves: {
       heading: 'Rzuty obronne przed śmiercią',
       points: [
-        'Karta D&D 2024: odczytywane z karty, gdy pola są zaznaczane lub rzuty wykonywane.',
-        'Karta D&D 2014 i inne z polami wyboru: odczytywane z pól sukcesów i porażek podanych w Ustawieniach.',
-        'Karta zachowuje stare zaznaczenia po leczeniu, więc rzuty są liczone od chwili, gdy BG spada do 0. Gdy Czyść pola na karcie jest włączone, DeathTracker czyści pola na karcie, gdy BG spada do 0 i gdy zostaje uleczony, a także pokazuje pola rzutów przed śmiercią na karcie D&D 2024, gdy BG spada do 0 z paska żetonu.',
+        'Karta D&D 2024: rzuty są odczytywane z karty, gdy zaznaczasz pola lub wykonujesz rzuty.',
+        'Karta D&D 2014 i inne z polami wyboru: rzuty są odczytywane z pól sukcesów i porażek podanych w Ustawieniach.',
+        'Karta zachowuje stare zaznaczenia po leczeniu, więc rzuty są liczone od chwili, gdy BG spada do 0. Gdy ustawienie Czyść pola na karcie jest włączone, DeathTracker czyści pola na karcie, gdy BG spada do 0 i gdy zostaje uleczony, a także pokazuje pola rzutów przed śmiercią na karcie D&D 2024, gdy BG spada do 0 z paska żetonu.',
         'Jeśli karty nie da się odczytać, utwórz makro rzutów przed śmiercią (!deathtracker macro): gracze zaznaczają swój żeton i klikają je po każdym rzucie.',
-        'Kto jest BG: żeton lub postać kontrolowana przez gracza albo (Gracze lub karta) taka, której karta mówi, że nie jest BN. Użyj Ustaw jako BG / Ustaw jako BN, aby zdecydować dla postaci.',
+        'Kto jest BG: żeton lub postać kontrolowana przez gracza albo (przy opcji Gracze lub karta) postać, której karta nie oznacza jako BN. Przyciskami Ustaw jako BG / Ustaw jako BN rozstrzygasz to dla konkretnej postaci.',
       ],
     },
     onDeath: {
@@ -228,14 +229,14 @@ export default {
       points: [
         'Przenoś martwych na warstwę MG lub warstwę mapy i usuwaj ich z kolejności tur. Obie opcje są początkowo wyłączone.',
         'Dotyczy tylko BN, chyba że ustawiono BN i BG.',
-        'Uleczenie martwego żetonu usuwa jego znaczniki, ale nie przenosi go z powrotem. Zaznacz go i użyj Przywróć (wraca do kolejności tur ze swoją inicjatywą).',
-        'Ogromne obrażenia (początkowo wyłączone): BG, którego pasek spada poniżej 0 o co najmniej swoje maksimum, ginie na miejscu. Karta 2024 zatrzymuje się na 0, więc działa to tylko, gdy w pasku wpisze się wartość poniżej 0.',
+        'Uleczenie martwego żetonu usuwa jego znaczniki, ale nie przenosi go z powrotem. Zaznacz go i naciśnij Przywróć (wraca do kolejności tur ze swoją inicjatywą).',
+        'Ogromne obrażenia (początkowo wyłączone): BG, którego pasek spada poniżej 0 o co najmniej swoje maksimum, ginie na miejscu. Karta 2024 zatrzymuje się na 0, więc działa to tylko wtedy, gdy wpiszesz w pasku wartość poniżej 0.',
       ],
     },
     healthColors: {
       heading: 'HealthColors i inne Mody',
       points: [
-        'Kto czym się zajmuje, w Ustawieniach, określa, który Mod obsługuje rzuty przed śmiercią (wraz ze znacznikami umierania, stabilności i śmierci), kolory zdrowia oraz efekty obrażeń/leczenia: DeathTracker, HealthColors lub Wył. HealthColors 2.5 i nowsze pokazują ten sam wybór, a zmiana w jednym Modzie zmienia go w obu.',
+        'Ustawienia z sekcji Kto czym się zajmuje określają, który Mod obsługuje rzuty przed śmiercią (wraz ze znacznikami umierania, stabilności i śmierci), kolory zdrowia oraz efekty obrażeń/leczenia: DeathTracker, HealthColors lub Wył. HealthColors 2.5 i nowsze pokazują ten sam wybór, a zmiana w jednym Modzie zmienia go w obu.',
         'Na początku DeathTracker obsługuje rzuty przed śmiercią, a HealthColors kolory i efekty. Bez HealthColors DeathTracker obsługuje wszystkie trzy.',
         'HealthColors w wersji starszej niż 2.5 nie współdzieli tego wyboru: wyłącz w nim rzuty przed śmiercią poleceniem !aura deathsaves off.',
         'Zmiany wprowadzone przez TokenMod są widoczne. Inne Mody mogą wywołać DeathTracker.check(token) po zmianie punktów wytrzymałości.',
@@ -315,7 +316,7 @@ export default {
     upgrading: {
       heading: 'Aktualizacja z wersji 0.1',
       points: [
-        'Twoje ustawienia znaczników, paska, zabarwienia i efektów zostają przeniesione.',
+        'Twoje ustawienia znaczników, paska, zabarwienia i efektów są przenoszone.',
         '!dead nadal działa, podobnie jak !dead config i !dead reset.',
         'Znacznik Unconscious dla BG to teraz znacznik umierania.',
         'Zmiana paska nie wymaga już restartu.',
@@ -324,7 +325,7 @@ export default {
     troubleshooting: {
       heading: 'Rozwiązywanie problemów',
       points: [
-        'Nic się nie dzieje: sprawdź pasek punktów wytrzymałości w Ustawieniach i czy pasek zawiera liczbę.',
+        'Nic się nie dzieje: sprawdź w Ustawieniach pasek punktów wytrzymałości i czy jest w nim liczba.',
         'BG jest traktowany jak BN: zaznacz go i naciśnij Ustaw jako BG albo pozwól graczowi kontrolować postać.',
         'Znacznik się nie wyświetla: użyj !deathtracker markers i wybierz nazwę z listy.',
         'Zmiany punktów wytrzymałości dokonane przez inny Mod nie są widoczne: ten Mod powinien wywołać DeathTracker.check(token).',
@@ -347,7 +348,7 @@ export default {
   },
   errors: {
     gmOnly: 'Tylko MG może używać tego polecenia DeathTrackera.',
-    unknownCommand: 'DeathTracker nie ma polecenia "{command}".',
+    unknownCommand: 'DeathTracker nie ma polecenia „{command}”.',
     noTokens: 'Najpierw zaznacz jeden lub więcej żetonów (albo dodaj --ids).',
     notYourToken: 'Nie kontrolujesz tego żetonu.',
     hint: 'Wpisz !deathtracker help, aby zobaczyć listę poleceń.',

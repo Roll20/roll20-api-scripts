@@ -1,7 +1,7 @@
 export default {
   ready: {
     body: '**DeathTracker {version}** är redo.',
-    hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+    hint: 'Slå på "{setting}" under Inställningar om du vill se ett litet redo-kort varje gång API-sandlådan startar.',
   },
   titles: {
     ready: 'DeathTracker är redo.',
@@ -28,10 +28,10 @@ export default {
     checked: 'Kontrollerade {count} token(s).',
     cleared: 'Tog bort DeathTrackers markörer från {count} token(s).',
     restored: 'Flyttade tillbaka {count} token(s).',
-    nothingToRestore: 'Ingen av de tokens har flyttats av DeathTracker.',
+    nothingToRestore: 'Ingen av dessa tokens har flyttats av DeathTracker.',
     roleSet: '{names}: {role}.',
     stabilised: 'Stabila: {count}.',
-    notDown: 'Ingen av de tokens är en RP med 0 träffpoäng.',
+    notDown: 'Ingen av dessa tokens är en RP med 0 träffpoäng.',
     synced: '{name}: {s} lyckade, {f} misslyckade.',
     macroCreated:
       'Skapade tokenåtgärden "{macro}". En spelare markerar sin token och klickar på den efter att ha slagit ett dödsräddningsslag.',
@@ -112,7 +112,7 @@ export default {
     general: 'Allmänt',
   },
   settings: {
-    showReadyMessage: 'Visa klar-meddelandet vid laddning',
+    showReadyMessage: 'Visa redo-meddelandet vid laddning',
     deathSavesBy: 'Dödsräddningsslag och markörer vid 0 TP',
     coloursBy: 'Hälsofärger',
     effectsBy: 'Skade- och läkeeffekter',
@@ -154,11 +154,12 @@ export default {
     menu: 'Öppna menyn.',
     status: 'Visa status för de markerade tokens, eller för alla följda tokens på din sida.',
     check: 'Bedöm de markerade tokens igen (all: alla tokens på din sida).',
-    stable: 'Markera de markerade RP med 0 träffpoäng som stabila.',
-    clear: 'Ta bort DeathTrackers markörer och färgton från de markerade tokens och glöm dem.',
+    stable: 'Gör de markerade RP:na med 0 träffpoäng stabila.',
+    clear:
+      'Ta bort DeathTrackers markörer och färgton från de markerade tokens och sluta följa dem.',
     restore:
       'Flytta tillbaka döda tokens som DeathTracker flyttat till sitt lager och in i turordningen.',
-    role: 'Behandla de markerade tokens rollpersoner som RP eller SLP, eller låt DeathTracker avgöra.',
+    role: 'Behandla de markerade tokens karaktärer som RP eller SLP, eller låt DeathTracker avgöra.',
     markers: 'Lista markörerna i det här spelet, med namnen som ska användas.',
     macro:
       'Skapa en tokenåtgärd som spelare klickar på för att skicka sina dödsräddningsslag (för formulär som DeathTracker inte kan läsa).',
@@ -167,17 +168,18 @@ export default {
     set: 'Ändra en inställning.',
     reset: 'Återställ alla inställningar till standard.',
     config: 'Kommandon från version 0.1: öppna inställningarna eller ändra en (config bar|2).',
-    journal: 'Bygg om handouterna Help och Command Deck.',
+    journal: 'Bygg om handouterna Hjälp och Kommandopanel.',
     help: 'Visa den här listan.',
     ids: 'Lägg till --ids id1,id2 för att arbeta med tokens via ID i stället för markeringen.',
   },
   deck: {
+    title: 'Kommandopanel',
     menuTitle: 'Meny',
     menuDesc: 'Menyn, status, inställningar och hjälp.',
     selectedTitle: 'Markerade tokens',
     selectedDesc: 'Markera tokens på kartan och tryck sedan på en knapp.',
     roleTitle: 'RP eller SLP',
-    roleDesc: 'För de markerade tokens rollpersoner.',
+    roleDesc: 'För de markerade tokens karaktärer.',
     toolsTitle: 'Verktyg',
     toolsDesc: 'Markörer, makrot för dödsräddningsslag och de här handouterna.',
     footer: 'Den fullständiga guiden finns i handouten "{help}".',
@@ -218,7 +220,7 @@ export default {
         'D&D 2014-formulär och andra med kryssrutor: läses från fälten för lyckade och misslyckade i Inställningar.',
         'Formuläret behåller gamla bockar efter läkning, så slagen räknas från det ögonblick RP:n faller till 0. Med Rensa formulärets rutor påslaget rensar DeathTracker formulärets rutor när RP:n faller till 0 och när den läks, och visar D&D 2024-formulärets rutor för dödsräddningsslag när en RP faller till 0 via tokenmätaren.',
         'Om formuläret inte kan läsas, skapa makrot för dödsräddningsslag (!deathtracker macro): spelarna markerar sin token och klickar på det efter varje slag.',
-        'Vem är en RP: en token eller rollperson som styrs av en spelare, eller (Spelare eller formulär) en vars formulär säger att den inte är en SLP. Använd Gör till RP / Gör till SLP för att bestämma för en rollperson.',
+        'Vem är en RP: en token eller karaktär som styrs av en spelare, eller (Spelare eller formulär) en vars formulär säger att den inte är en SLP. Använd Gör till RP / Gör till SLP för att bestämma för en karaktär.',
       ],
     },
     onDeath: {
@@ -255,7 +257,7 @@ export default {
       colDesc: 'Vad den gör',
       rows: {
         showReadyMessage:
-          'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
+          'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
         deathSavesBy:
           'Vem som följer dödsräddningsslag och sätter markörerna för döende, stabil och död: DeathTracker, HealthColors eller av. Delas med HealthColors.',
         coloursBy:
@@ -281,7 +283,7 @@ export default {
         announce:
           'Vem som får veta när en RP faller, blir stabil, dör eller reser sig: off, gm eller controllers.',
         deathLayer: 'Flytta de döda till: none, gmlayer eller map.',
-        deathTurnOrder: 'keep eller remove de döda i turordningen.',
+        deathTurnOrder: 'keep (behåll) eller remove (ta bort) de döda i turordningen.',
         deathActionsFor: 'npc: flytt och turordning gäller SLP; all: även RP.',
         tintPlayers: 'Färgtona RP från grönt till rött när de förlorar träffpoäng.',
         tintNpcs: 'Färgtona SLP på samma sätt.',
@@ -313,7 +315,7 @@ export default {
       points: [
         'Dina inställningar för markörer, mätare, färgton och effekter förs över.',
         '!dead fungerar fortfarande, liksom !dead config och !dead reset.',
-        'Markören Unconscious för RP är nu markören för döende.',
+        'Markören för medvetslös (Unconscious) för RP är nu markören för döende.',
         'Att byta mätare kräver inte längre en omstart.',
       ],
     },
@@ -321,9 +323,9 @@ export default {
       heading: 'Felsökning',
       points: [
         'Inget händer: kontrollera mätaren för träffpoäng i Inställningar, och att mätaren innehåller ett tal.',
-        'En RP behandlas som en SLP: markera den och tryck på Gör till RP, eller låt en spelare styra rollpersonen.',
+        'En RP behandlas som en SLP: markera den och tryck på Gör till RP, eller låt en spelare styra karaktären.',
         'En markör syns inte: använd !deathtracker markers och välj ett namn från listan.',
-        'Träffpoäng som ändrats av en annan Mod uppfattas inte: den Modden bör anropa DeathTracker.check(token).',
+        'Träffpoäng som ändrats av en annan Mod uppfattas inte: den Mod:en bör anropa DeathTracker.check(token).',
       ],
     },
     languages: {
@@ -342,10 +344,10 @@ export default {
     },
   },
   errors: {
-    gmOnly: 'Bara SL kan använda det DeathTracker-kommandot.',
+    gmOnly: 'Bara SL kan använda det här DeathTracker-kommandot.',
     unknownCommand: 'DeathTracker har inget kommando "{command}".',
     noTokens: 'Markera en eller flera tokens först (eller lägg till --ids).',
-    notYourToken: 'Du styr inte den token.',
+    notYourToken: 'Du styr inte den tokenen.',
     hint: 'Skriv !deathtracker help för listan med kommandon.',
   },
 };

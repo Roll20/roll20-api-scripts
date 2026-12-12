@@ -1,7 +1,7 @@
 export default {
   ready: {
     body: '**DeathTracker {version}** er klar.',
-    hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+    hint: 'Slå "{setting}" til under Indstillinger for at se et lille klar-kort, hver gang API-sandkassen starter.',
   },
   titles: {
     ready: 'DeathTracker er klar.',
@@ -27,11 +27,11 @@ export default {
       'Dette spil har ingen markør "{marker}", så den vises ikke. Brug !deathtracker markers for at se de navne, du kan bruge.',
     checked: 'Tjekkede {count} token(s).',
     cleared: 'Fjernede DeathTracker-markører fra {count} token(s).',
-    restored: 'Satte {count} token(s) tilbage.',
-    nothingToRestore: 'Ingen af de tokens blev flyttet af DeathTracker.',
+    restored: 'Satte {count} token(s) tilbage på plads.',
+    nothingToRestore: 'Ingen af disse tokens blev flyttet af DeathTracker.',
     roleSet: '{names}: {role}.',
     stabilised: 'Stabil: {count}.',
-    notDown: 'Ingen af de tokens er en PC på 0 livspoint.',
+    notDown: 'Ingen af disse tokens er en PC på 0 livspoint.',
     synced: '{name}: {s} succes(er), {f} fiasko(er).',
     macroCreated:
       'Tokenhandlingen "{macro}" er oprettet. En spiller vælger sin token og klikker på den efter at have slået et dødsredningsslag.',
@@ -45,7 +45,7 @@ export default {
     dying: 'Døende',
     stable: 'Stabil',
     dead: 'Død',
-    none: 'Ikke fulgt',
+    none: 'Følges ikke',
     pc: 'PC',
     npc: 'NPC',
     hp: 'LP {hp}/{max}',
@@ -58,7 +58,7 @@ export default {
     actions: 'Flyttet, da den døde',
   },
   announce: {
-    dying: '{name} er nede og døende.',
+    dying: '{name} er faldet og er døende.',
     stable: '{name} er stabil.',
     dead: '{name} er død.',
     up: '{name} er på benene igen.',
@@ -155,7 +155,7 @@ export default {
     status: 'Vis status for de valgte tokens, eller for hver fulgt token på din side.',
     check: 'Vurdér de valgte tokens igen (all: hver token på din side).',
     stable: 'Markér de valgte PC’er på 0 livspoint som stabile.',
-    clear: 'Tag DeathTrackers markører og farvetone af de valgte tokens, og glem dem.',
+    clear: 'Tag DeathTrackers markører og farvetone af de valgte tokens, og stop med at følge dem.',
     restore:
       'Sæt døde tokens, som DeathTracker har flyttet, tilbage på deres lag og i turrækkefølgen.',
     role: 'Behandl de valgte tokens’ karakterer som PC’er eller NPC’er, eller lad DeathTracker afgøre det.',
@@ -167,11 +167,12 @@ export default {
     set: 'Skift en indstilling.',
     reset: 'Sæt alle indstillinger tilbage til standard.',
     config: 'Kommandoer fra version 0.1: åbn indstillingerne, eller skift en (config bar|2).',
-    journal: 'Byg handouterne Hjælp og Command Deck op igen.',
+    journal: 'Byg handouterne Hjælp og Kommandopanel op igen.',
     help: 'Vis denne liste.',
     ids: 'Tilføj --ids id1,id2 for at arbejde på tokens efter ID i stedet for markeringen.',
   },
   deck: {
+    title: 'Kommandopanel',
     menuTitle: 'Menu',
     menuDesc: 'Menuen, status, indstillinger og hjælp.',
     selectedTitle: 'Valgte tokens',
@@ -255,7 +256,7 @@ export default {
       colDesc: 'Hvad den gør',
       rows: {
         showReadyMessage:
-          'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+          'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
         deathSavesBy:
           'Hvem der følger dødsredningsslag og sætter døende-, stabil- og død-markørerne: DeathTracker, HealthColors eller off. Delt med HealthColors.',
         coloursBy:
@@ -342,7 +343,7 @@ export default {
     },
   },
   errors: {
-    gmOnly: 'Kun GM kan bruge den DeathTracker-kommando.',
+    gmOnly: 'Kun GM kan bruge denne DeathTracker-kommando.',
     unknownCommand: 'DeathTracker har ingen kommando "{command}".',
     noTokens: 'Vælg en eller flere tokens først (eller tilføj --ids).',
     notYourToken: 'Du styrer ikke den token.',

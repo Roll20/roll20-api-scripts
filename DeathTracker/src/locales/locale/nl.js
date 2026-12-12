@@ -58,7 +58,7 @@ export default {
     actions: 'Verplaatst bij overlijden',
   },
   announce: {
-    dying: '{name} is neergegaan en stervende.',
+    dying: '{name} is neergegaan en ligt op sterven.',
     stable: '{name} is stabiel.',
     dead: '{name} is gestorven.',
     up: '{name} staat weer op de been.',
@@ -84,11 +84,11 @@ export default {
     stable: 'Stabiliseren',
     restore: 'Terugzetten',
     clear: 'Markeringen wissen',
-    pc: 'Maak PC',
-    npc: 'Maak NPC',
+    pc: 'Markeer als PC',
+    npc: 'Markeer als NPC',
     auto: 'Automatisch bepalen',
     markers: 'Markeringen',
-    macro: 'Doodsreddingsworp-macro maken',
+    macro: 'Macro maken',
     rebuild: 'Handouts opnieuw opbouwen',
     reset: 'Instellingen resetten',
     on: 'Aan',
@@ -97,7 +97,7 @@ export default {
   },
   prompts: {
     marker: 'Markering',
-    percent: 'Bebloed op of onder (% van maximum)',
+    percent: 'Drempel voor Bebloed (% van maximum)',
     fields: 'Veldnamen gescheiden door komma’s',
     fx: 'Effect (type-kleur)',
     language: 'Taal',
@@ -118,7 +118,7 @@ export default {
     effectsBy: 'Schade- en genezingseffecten',
     language: 'Taal',
     hpBar: 'Levenspuntenbalk',
-    bloodiedPercent: 'Bebloed op',
+    bloodiedPercent: 'Drempel voor Bebloed',
     bloodiedMarker: 'Markering Bebloed',
     dyingMarker: 'Markering Stervend',
     stableMarker: 'Markering Stabiel',
@@ -129,7 +129,7 @@ export default {
     successFields: 'Succesvelden',
     failureFields: 'Mislukkingsvelden',
     massiveDamage: 'Enorme schade',
-    announce: 'Aankondigen',
+    announce: 'Meldingen',
     deathLayer: 'Doden verplaatsen naar',
     deathTurnOrder: 'Beurtvolgorde',
     deathActionsFor: 'Geldt voor',
@@ -143,7 +143,7 @@ export default {
   choices: {
     hpBar: { 1: 'Balk 1', 2: 'Balk 2', 3: 'Balk 3' },
     pcDetection: { auto: 'Spelers of blad', players: 'Bestuurd door een speler' },
-    deathLayer: { none: 'Blijven liggen', gmlayer: 'GM-laag', map: 'Kaartlaag' },
+    deathLayer: { none: 'Niet verplaatsen', gmlayer: 'GM-laag', map: 'Kaartlaag' },
     deathTurnOrder: { keep: 'Behouden', remove: 'Verwijderen' },
     deathActionsFor: { npc: 'NPC’s', all: 'NPC’s en PC’s' },
     announce: { off: 'Uit', gm: 'GM', controllers: 'GM en spelers' },
@@ -168,11 +168,12 @@ export default {
     set: 'Wijzig een instelling.',
     reset: 'Zet elke instelling terug op de standaardwaarde.',
     config: 'Commando’s van versie 0.1: open de instellingen, of wijzig er een (config bar|2).',
-    journal: 'Bouw de handouts Help en Command Deck opnieuw op.',
+    journal: 'Bouw de handouts "Help" en "Commandopaneel" opnieuw op.',
     help: 'Toon deze lijst.',
     ids: 'Voeg --ids id1,id2 toe om tokens op ID te bewerken in plaats van de selectie.',
   },
   deck: {
+    title: 'Commandopaneel',
     menuTitle: 'Menu',
     menuDesc: 'Het menu, de status, de instellingen en de help.',
     selectedTitle: 'Geselecteerde tokens',
@@ -187,7 +188,7 @@ export default {
     versionLabel: 'Versie',
     subtitle:
       'Bebloed, stervend, stabiel en dood, op basis van levenspunten en doodsreddingsworpen',
-    footer: 'Knoppen voor elk commando staan in "{deck}".',
+    footer: 'De knoppen voor alle commando’s staan in "{deck}".',
     overview: {
       heading: 'Overzicht',
       body: 'DeathTracker houdt de levenspuntenbalk van elk token in de gaten. Het markeert tokens die bebloed of dood zijn, houdt doodsreddingsworpen bij voor spelerpersonages met 0 levenspunten, en kan de doden van de kaart en uit de beurtvolgorde halen.',
@@ -205,8 +206,8 @@ export default {
     statuses: {
       heading: 'Statussen',
       points: [
-        'Gezond: boven het Bebloed-deel van de maximale levenspunten (geen markering).',
-        'Bebloed: op of onder dat deel (50% tenzij gewijzigd).',
+        'Gezond: boven de drempel voor Bebloed (geen markering).',
+        'Bebloed: op of onder die drempel (50% van de maximale levenspunten, tenzij gewijzigd).',
         'Stervend: een PC met 0 levenspunten die doodsreddingsworpen doet.',
         'Stabiel: een PC op 0 met drie successen, of gestabiliseerd met het commando stable.',
         'Dood: een NPC op 0, een PC met drie mislukkingen, of een PC gedood door enorme schade.',
@@ -218,24 +219,24 @@ export default {
       points: [
         'D&D 2024-blad: gelezen van het blad zodra vakjes worden aangevinkt of worpen worden gegooid.',
         'D&D 2014-blad en andere met selectievakjes: gelezen uit de succes- en mislukkingsvelden in Instellingen.',
-        'Het blad bewaart oude vinkjes na genezing, dus worpen worden geteld vanaf het moment dat de PC naar 0 gaat. Met Vakjes op blad wissen aan wist DeathTracker de vakjes op het blad wanneer de PC naar 0 gaat en wanneer hij genezen wordt, en toont het de doodsreddingsworp-vakjes van het D&D 2024-blad wanneer een PC via de tokenbalk naar 0 gaat.',
+        'Het blad bewaart oude vinkjes na genezing, dus worpen worden geteld vanaf het moment dat de PC naar 0 gaat. Staat "Vakjes op blad wissen" aan, dan wist DeathTracker de vakjes op het blad wanneer de PC naar 0 gaat en wanneer hij genezen wordt, en toont het de doodsreddingsworp-vakjes van het D&D 2024-blad wanneer een PC via de tokenbalk naar 0 gaat.',
         'Als het blad niet gelezen kan worden, maak dan de doodsreddingsworp-macro (!deathtracker macro): spelers selecteren hun token en klikken erop na elke worp.',
-        'Wie is een PC: een token of personage dat door een speler wordt bestuurd, of (Spelers of blad) een waarvan het blad zegt dat het geen NPC is. Gebruik Maak PC / Maak NPC om het voor een personage te bepalen.',
+        'Wie is een PC: een token of personage dat door een speler wordt bestuurd, of, met "Spelers of blad", een personage waarvan het blad zegt dat het geen NPC is. Met "Markeer als PC" / "Markeer als NPC" bepaal je het per personage zelf.',
       ],
     },
     onDeath: {
       heading: 'Als een token sterft',
       points: [
         'Verplaats de doden naar de GM-laag of de Kaartlaag, en haal ze uit de beurtvolgorde. Beide staan eerst uit.',
-        'Geldt alleen voor NPC’s, tenzij ingesteld op NPC’s en PC’s.',
-        'Een dood token genezen haalt zijn markeringen weg, maar verplaatst het niet terug. Selecteer het en gebruik Terugzetten (het komt terug in de beurtvolgorde met zijn initiatief).',
+        'Geldt alleen voor NPC’s, tenzij ingesteld op "NPC’s en PC’s".',
+        'Een dood token genezen haalt zijn markeringen weg, maar verplaatst het niet terug. Selecteer het en gebruik "Terugzetten" (het komt terug in de beurtvolgorde met zijn initiatief).',
         'Enorme schade (eerst uit): een PC wiens balk minstens zijn maximum onder 0 zakt, sterft meteen. Het 2024-blad stopt bij 0, dus dit werkt alleen als de waarde onder 0 in de balk wordt getypt.',
       ],
     },
     healthColors: {
       heading: 'HealthColors en andere Mods',
       points: [
-        'Wie doet wat, in Instellingen, bepaalt welke Mod doodsreddingsworpen (met de markeringen Stervend, Stabiel en Dood), gezondheidskleuren en schade-/genezingseffecten afhandelt: DeathTracker, HealthColors of Uit. HealthColors 2.5 en later toont dezelfde keuze, en een wijziging in de ene Mod geldt ook voor de andere.',
+        'De instelling "Wie doet wat" bepaalt welke Mod doodsreddingsworpen (met de markeringen Stervend, Stabiel en Dood), gezondheidskleuren en schade-/genezingseffecten afhandelt: DeathTracker, HealthColors of Uit. HealthColors 2.5 en later toont dezelfde keuze, en een wijziging in de ene Mod geldt ook voor de andere.',
         'Eerst handelt DeathTracker de doodsreddingsworpen af en HealthColors de kleuren en effecten. Zonder HealthColors handelt DeathTracker alle drie af.',
         'HealthColors vóór 2.5 deelt de keuze niet: zet daar de doodsreddingsworpen uit met !aura deathsaves off.',
         'Wijzigingen door TokenMod worden opgemerkt. Andere Mods kunnen DeathTracker.check(token) aanroepen na het wijzigen van levenspunten.',
@@ -257,7 +258,7 @@ export default {
       colDesc: 'Wat het doet',
       rows: {
         showReadyMessage:
-          'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
+          'Fluistert de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
         deathSavesBy:
           'Wie doodsreddingsworpen bijhoudt en de markeringen Stervend, Stabiel en Dood zet: DeathTracker, HealthColors of off. Gedeeld met HealthColors.',
         coloursBy:
@@ -283,8 +284,9 @@ export default {
         announce:
           'Wie het hoort wanneer een PC neergaat, stabiel wordt, sterft of opstaat: off, gm of controllers.',
         deathLayer: 'Verplaats de doden naar: none, gmlayer of map.',
-        deathTurnOrder: 'keep (behouden) of remove (verwijderen) de doden uit de beurtvolgorde.',
-        deathActionsFor: 'npc: verplaatsen en beurtvolgorde gelden voor NPC’s; all: ook voor PC’s.',
+        deathTurnOrder: 'De doden in de beurtvolgorde houden (keep) of eruit verwijderen (remove).',
+        deathActionsFor:
+          'npc: verplaatsen en uit de beurtvolgorde halen geldt voor NPC’s; all: ook voor PC’s.',
         tintPlayers: 'Kleur PC’s van groen naar rood naarmate ze levenspunten verliezen.',
         tintNpcs: 'Kleur NPC’s op dezelfde manier.',
         hurtFx: 'Speel een effect af wanneer een token levenspunten verliest.',
@@ -324,7 +326,7 @@ export default {
       heading: 'Problemen oplossen',
       points: [
         'Er gebeurt niets: controleer de levenspuntenbalk in Instellingen, en of de balk een getal bevat.',
-        'Een PC wordt als NPC behandeld: selecteer hem en druk op Maak PC, of laat een speler het personage besturen.',
+        'Een PC wordt als NPC behandeld: selecteer hem en druk op "Markeer als PC", of laat een speler het personage besturen.',
         'Een markering verschijnt niet: gebruik !deathtracker markers en kies een naam uit de lijst.',
         'Levenspunten gewijzigd door een andere Mod worden niet opgemerkt: die Mod moet DeathTracker.check(token) aanroepen.',
       ],

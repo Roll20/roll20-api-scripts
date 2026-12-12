@@ -13,7 +13,7 @@ export default {
     markers: 'Značky tokenů',
   },
   messages: {
-    readyHint: 'Napište !deathtracker pro otevření nabídky.',
+    readyHint: 'Nabídku otevřete příkazem !deathtracker.',
     migrated:
       'Vaše nastavení z DeathTracker 0.1 bylo převzato. !dead stále funguje; !deathtracker je nový příkaz.',
     healthColors:
@@ -21,10 +21,10 @@ export default {
     healthColorsSaves:
       'HealthColors také sleduje záchranné hody proti smrti a nastavuje značky umírání. Jeden z nich vypněte (!aura deathsaves off), aby se o značky nepřetahovaly.',
     settingChanged: '{setting} je nyní {value}.',
-    settingRejected: '"{value}" není platná hodnota pro {setting}.',
-    unknownSetting: 'Žádné nastavení s názvem "{setting}" neexistuje.',
+    settingRejected: '„{value}“ není platná hodnota nastavení {setting}.',
+    unknownSetting: 'Nastavení s názvem „{setting}“ neexistuje.',
     markerUnknown:
-      'Tato hra nemá značku "{marker}", takže se nezobrazí. Použijte !deathtracker markers a uvidíte názvy, které můžete použít.',
+      'Tato hra nemá značku „{marker}“, takže se nezobrazí. Dostupné názvy zobrazíte příkazem !deathtracker markers.',
     checked: 'Zkontrolováno tokenů: {count}.',
     cleared: 'Značky DeathTrackeru odstraněny z tokenů: {count}.',
     restored: 'Vráceno tokenů: {count}.',
@@ -34,10 +34,10 @@ export default {
     notDown: 'Žádný z těchto tokenů není PC s 0 životy.',
     synced: '{name}: úspěchy {s}, neúspěchy {f}.',
     macroCreated:
-      'Vytvořena akce tokenu "{macro}". Hráč vybere svůj token a klikne na ni po hodu proti smrti.',
-    journalRebuilt: 'Podklady "{help}" a "{deck}" byly znovu sestaveny.',
+      'Vytvořena akce tokenu „{macro}“. Hráč po hodu proti smrti vybere svůj token a klikne na ni.',
+    journalRebuilt: 'Podklady „{help}“ a „{deck}“ byly znovu sestaveny.',
     resetDone: 'Nastavení je zpět na výchozích hodnotách.',
-    restartNotNeeded: 'Restart není potřeba: nová lišta se používá od teď.',
+    restartNotNeeded: 'Restart není potřeba: nová lišta platí okamžitě.',
   },
   status: {
     healthy: 'Zdravý',
@@ -86,18 +86,18 @@ export default {
     clear: 'Odstranit značky',
     pc: 'Nastavit jako PC',
     npc: 'Nastavit jako NPC',
-    auto: 'Rozhodnout automaticky',
+    auto: 'Automaticky',
     markers: 'Značky',
     macro: 'Vytvořit makro hodu proti smrti',
     rebuild: 'Znovu sestavit podklady',
-    reset: 'Obnovit nastavení',
+    reset: 'Výchozí nastavení',
     on: 'Zap',
     off: 'Vyp',
     back: 'Zpět',
   },
   prompts: {
     marker: 'Značka',
-    percent: 'Zakrvácený při nebo pod (% maxima)',
+    percent: 'Zakrvácený na této hodnotě nebo pod ní (% maxima)',
     fields: 'Názvy polí oddělené čárkami',
     fx: 'Efekt (typ-barva)',
     language: 'Jazyk',
@@ -143,7 +143,7 @@ export default {
   choices: {
     hpBar: { 1: 'Lišta 1', 2: 'Lišta 2', 3: 'Lišta 3' },
     pcDetection: { auto: 'Hráči nebo deník', players: 'Ovládaný hráčem' },
-    deathLayer: { none: 'Zůstat na místě', gmlayer: 'Vrstva PJ', map: 'Vrstva mapy' },
+    deathLayer: { none: 'Nepřesouvat', gmlayer: 'Vrstva PJ', map: 'Vrstva mapy' },
     deathTurnOrder: { keep: 'Ponechat', remove: 'Odebrat' },
     deathActionsFor: { npc: 'NPC', all: 'NPC i PC' },
     announce: { off: 'Vyp', gm: 'PJ', controllers: 'PJ a hráči' },
@@ -166,11 +166,12 @@ export default {
     set: 'Změnit nastavení.',
     reset: 'Vrátit všechna nastavení na výchozí hodnoty.',
     config: 'Příkazy verze 0.1: otevřít nastavení, nebo jedno změnit (config bar|2).',
-    journal: 'Znovu sestavit podklady Help a Command Deck.',
+    journal: 'Znovu sestavit podklady s nápovědou a panelem příkazů.',
     help: 'Zobrazit tento seznam.',
-    ids: 'Přidejte --ids id1,id2 pro práci s tokeny podle ID místo výběru.',
+    ids: 'Přidejte --ids id1,id2, chcete-li určit tokeny podle ID místo výběru.',
   },
   deck: {
+    title: 'Panel příkazů',
     menuTitle: 'Nabídka',
     menuDesc: 'Nabídka, stav, nastavení a nápověda.',
     selectedTitle: 'Vybrané tokeny',
@@ -179,12 +180,12 @@ export default {
     roleDesc: 'Pro postavy vybraných tokenů.',
     toolsTitle: 'Nástroje',
     toolsDesc: 'Značky, makro hodu proti smrti a tyto podklady.',
-    footer: 'Úplný návod je v podkladu "{help}".',
+    footer: 'Úplný návod najdete v podkladu „{help}“.',
   },
   handout: {
     versionLabel: 'Verze',
     subtitle: 'Zakrvácený, umírající, stabilizovaný a mrtvý podle životů a hodů proti smrti',
-    footer: 'Tlačítka pro všechny příkazy jsou v "{deck}".',
+    footer: 'Tlačítka všech příkazů najdete v podkladu „{deck}“.',
     overview: {
       heading: 'Přehled',
       body: 'DeathTracker sleduje lištu životů každého tokenu. Označuje tokeny, které jsou zakrvácené nebo mrtvé, sleduje záchranné hody proti smrti hráčských postav s 0 životy a umí přesunout mrtvé z mapy a vyřadit je z pořadí tahů.',
@@ -192,18 +193,18 @@ export default {
     quickStart: {
       heading: 'Rychlý start',
       steps: [
-        'Dejte životy do Lišty 1 (nebo zvolte jinou lištu v Nastavení).',
-        'Zraňte token: na polovině maxima dostane značku zakrvácení; na 0 dostane NPC značku smrti.',
+        'Mějte životy v liště 1 (nebo v Nastavení zvolte jinou lištu).',
+        'Zraňte token: na polovině maxima dostane značku zakrvácení, NPC na 0 dostane značku smrti.',
         'PC na 0 dostane značku umírání. Zaškrtávejte hody proti smrti v deníku: tři úspěchy ho stabilizují, tři neúspěchy znamenají smrt.',
         'Vyléčte ho nad 0 a značky zmizí.',
-        'Napište !deathtracker pro nabídku.',
+        'Nabídku otevřete příkazem !deathtracker.',
       ],
     },
     statuses: {
       heading: 'Stavy',
       points: [
-        'Zdravý: nad hranicí zakrvácení z maximálních životů (bez značky).',
-        'Zakrvácený: na této hranici nebo pod ní (50 %, pokud se nezmění).',
+        'Zdravý: životy nad hranicí zakrvácení (bez značky).',
+        'Zakrvácený: na této hranici nebo pod ní (výchozí je 50 % maxima).',
         'Umírající: PC s 0 životy, které hází záchranné hody proti smrti.',
         'Stabilizovaný: PC na 0 se třemi úspěchy, nebo stabilizované příkazem stable.',
         'Mrtvý: NPC na 0, PC se třemi neúspěchy, nebo PC zabité masivním zraněním.',
@@ -213,11 +214,11 @@ export default {
     deathSaves: {
       heading: 'Záchranné hody proti smrti',
       points: [
-        'Deník D&D 2024: čte se z deníku, jak se zaškrtávají políčka nebo hází hody.',
-        'Deník D&D 2014 a další se zaškrtávacími políčky: čte se z polí úspěchů a neúspěchů v Nastavení.',
-        'Deník si po vyléčení ponechává stará zaškrtnutí, takže se hody počítají od chvíle, kdy PC klesne na 0. Se zapnutým Mazat políčka v deníku DeathTracker vymaže políčka v deníku, když PC klesne na 0 a když je vyléčeno, a zobrazí políčka hodů proti smrti v deníku D&D 2024, když PC klesne na 0 z lišty tokenu.',
+        'Deník D&D 2024: hody se čtou z deníku, jakmile se zaškrtne políčko nebo hodí kostkou.',
+        'Deník D&D 2014 a další se zaškrtávacími políčky: hody se čtou z polí úspěchů a neúspěchů zadaných v Nastavení.',
+        'Deník si po vyléčení ponechává stará zaškrtnutí, takže se hody počítají od chvíle, kdy PC klesne na 0. Když je zapnuto Mazat políčka v deníku, DeathTracker vymaže políčka v deníku, když PC klesne na 0 a když je vyléčeno, a zobrazí políčka hodů proti smrti v deníku D&D 2024, když PC klesne na 0 z lišty tokenu.',
         'Pokud deník nelze přečíst, vytvořte makro hodu proti smrti (!deathtracker macro): hráči vyberou svůj token a kliknou na něj po každém hodu.',
-        'Kdo je PC: token nebo postava ovládaná hráčem, nebo (Hráči nebo deník) taková, jejíž deník uvádí, že není NPC. Použijte Nastavit jako PC / Nastavit jako NPC pro rozhodnutí u postavy.',
+        'Kdo je PC: token nebo postava ovládaná hráčem, nebo (u volby Hráči nebo deník) postava, jejíž deník neuvádí, že jde o NPC. Tlačítky Nastavit jako PC / Nastavit jako NPC to určíte u konkrétní postavy.',
       ],
     },
     onDeath: {
@@ -225,14 +226,14 @@ export default {
       points: [
         'Přesunout mrtvé do vrstvy PJ nebo do vrstvy mapy a vyřadit je z pořadí tahů. Obojí je na začátku vypnuté.',
         'Platí jen pro NPC, pokud není nastaveno NPC i PC.',
-        'Vyléčení mrtvého tokenu odstraní jeho značky, ale nepřesune ho zpět. Vyberte ho a použijte Obnovit (vrátí se do pořadí tahů se svou iniciativou).',
+        'Vyléčení mrtvého tokenu odstraní jeho značky, ale nepřesune ho zpět. Vyberte ho a stiskněte Obnovit (vrátí se do pořadí tahů se svou iniciativou).',
         'Masivní zranění (na začátku vypnuté): PC, jehož lišta klesne pod 0 alespoň o jeho maximum, okamžitě zemře. Deník 2024 se zastaví na 0, takže to funguje jen tehdy, když se do lišty zapíše hodnota pod 0.',
       ],
     },
     healthColors: {
       heading: 'HealthColors a další Mody',
       points: [
-        'Kdo co obsluhuje (v Nastavení) určuje, který Mod obsluhuje hody proti smrti (se značkami umírání, stabilizace a smrti), barvy zdraví a efekty zranění/léčení: DeathTracker, HealthColors nebo Vyp. HealthColors 2.5 a novější nabízí stejnou volbu a její změna v kterémkoli z obou Modů platí pro oba.',
+        'Volba Kdo co obsluhuje v Nastavení určuje, který Mod má na starosti hody proti smrti (se značkami umírání, stabilizace a smrti), barvy zdraví a efekty zranění/léčení: DeathTracker, HealthColors nebo Vyp. HealthColors 2.5 a novější nabízí stejnou volbu a její změna v kterémkoli z obou Modů platí pro oba.',
         'Na začátku obsluhuje DeathTracker hody proti smrti a HealthColors barvy a efekty. Bez HealthColors obsluhuje DeathTracker všechny tři.',
         'HealthColors starší než 2.5 volbu nesdílí: vypněte v něm hody proti smrti příkazem !aura deathsaves off.',
         'Změny provedené TokenModem jsou zachyceny. Ostatní Mody mohou po změně životů zavolat DeathTracker.check(token).',
@@ -279,7 +280,7 @@ export default {
         announce:
           'Komu se oznámí, když PC padne, stabilizuje se, zemře nebo vstane: off, gm nebo controllers.',
         deathLayer: 'Přesunout mrtvé do: none, gmlayer nebo map.',
-        deathTurnOrder: 'keep nebo remove mrtvé v pořadí tahů.',
+        deathTurnOrder: 'keep: mrtvé v pořadí tahů ponechat; remove: odebrat je z něj.',
         deathActionsFor: 'npc: přesun a pořadí tahů platí pro NPC; all: i pro PC.',
         tintPlayers: 'Zabarvovat PC od zelené po červenou, jak ztrácejí životy.',
         tintNpcs: 'Zabarvovat NPC stejným způsobem.',
@@ -318,7 +319,7 @@ export default {
     troubleshooting: {
       heading: 'Řešení problémů',
       points: [
-        'Nic se neděje: zkontrolujte lištu životů v Nastavení a že lišta obsahuje číslo.',
+        'Nic se neděje: zkontrolujte v Nastavení lištu životů a to, zda je v ní číslo.',
         'S PC se zachází jako s NPC: vyberte ho a stiskněte Nastavit jako PC, nebo nechte postavu ovládat hráče.',
         'Značka se nezobrazuje: použijte !deathtracker markers a vyberte název ze seznamu.',
         'Životy změněné jiným Modem nejsou zachyceny: ten Mod by měl zavolat DeathTracker.check(token).',
@@ -341,9 +342,9 @@ export default {
   },
   errors: {
     gmOnly: 'Tento příkaz DeathTrackeru může použít jen PJ.',
-    unknownCommand: 'DeathTracker nemá příkaz "{command}".',
+    unknownCommand: 'DeathTracker nemá příkaz „{command}“.',
     noTokens: 'Nejprve vyberte jeden nebo více tokenů (nebo přidejte --ids).',
     notYourToken: 'Tento token neovládáte.',
-    hint: 'Napište !deathtracker help pro seznam příkazů.',
+    hint: 'Seznam příkazů zobrazíte příkazem !deathtracker help.',
   },
 };

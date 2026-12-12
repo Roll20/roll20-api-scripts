@@ -97,7 +97,7 @@ export default {
   },
   prompts: {
     marker: 'Marcador',
-    percent: 'Ensanguentado com até (% do máximo)',
+    percent: 'Limite de Ensanguentado (% do máximo)',
     fields: 'Nomes dos campos separados por vírgulas',
     fx: 'Efeito (tipo-cor)',
     language: 'Idioma',
@@ -106,7 +106,7 @@ export default {
     owners: 'Quem cuida do quê',
     hp: 'Pontos de vida',
     markers: 'Marcadores',
-    deathSaves: 'Testes contra a morte (PJs)',
+    deathSaves: 'Testes de resistência contra a morte (PJs)',
     onDeath: 'Quando um token morre',
     looks: 'Tonalidade e efeitos',
     general: 'Geral',
@@ -118,7 +118,7 @@ export default {
     effectsBy: 'Efeitos de dano e cura',
     language: 'Idioma',
     hpBar: 'Barra de pontos de vida',
-    bloodiedPercent: 'Ensanguentado com',
+    bloodiedPercent: 'Limite de Ensanguentado',
     bloodiedMarker: 'Marcador de ensanguentado',
     dyingMarker: 'Marcador de morrendo',
     stableMarker: 'Marcador de estável',
@@ -129,7 +129,7 @@ export default {
     successFields: 'Campos de sucesso',
     failureFields: 'Campos de falha',
     massiveDamage: 'Dano massivo',
-    announce: 'Anunciar',
+    announce: 'Avisos',
     deathLayer: 'Mover os mortos para',
     deathTurnOrder: 'Ordem de turno',
     deathActionsFor: 'Aplica-se a',
@@ -143,7 +143,7 @@ export default {
   choices: {
     hpBar: { 1: 'Barra 1', 2: 'Barra 2', 3: 'Barra 3' },
     pcDetection: { auto: 'Jogadores ou ficha', players: 'Controlado por um jogador' },
-    deathLayer: { none: 'Ficar no lugar', gmlayer: 'Camada do Mestre', map: 'Camada do mapa' },
+    deathLayer: { none: 'Não mover', gmlayer: 'Camada do Mestre', map: 'Camada do mapa' },
     deathTurnOrder: { keep: 'Manter', remove: 'Remover' },
     deathActionsFor: { npc: 'PdMs', all: 'PdMs e PJs' },
     announce: { off: 'Desligado', gm: 'Mestre', controllers: 'Mestre e jogadores' },
@@ -169,11 +169,12 @@ export default {
     set: 'Altera uma configuração.',
     reset: 'Volta todas as configurações ao padrão.',
     config: 'Comandos da versão 0.1: abre as configurações, ou altera uma (config bar|2).',
-    journal: 'Recria os folhetos de Ajuda e do Command Deck.',
+    journal: 'Recria os folhetos "Ajuda" e "Painel de comandos".',
     help: 'Mostra esta lista.',
     ids: 'Adicione --ids id1,id2 para agir em tokens por ID em vez da seleção.',
   },
   deck: {
+    title: 'Painel de comandos',
     menuTitle: 'Menu',
     menuDesc: 'O menu, o estado, as configurações e a ajuda.',
     selectedTitle: 'Tokens selecionados',
@@ -188,7 +189,7 @@ export default {
     versionLabel: 'Versão',
     subtitle:
       'Ensanguentado, morrendo, estável e morto, a partir dos pontos de vida e dos testes contra a morte',
-    footer: 'Há botões para todos os comandos em "{deck}".',
+    footer: 'Os botões de todos os comandos estão em "{deck}".',
     overview: {
       heading: 'Visão geral',
       body: 'O DeathTracker observa a barra de pontos de vida de todos os tokens. Ele marca os tokens que estão ensanguentados ou mortos, acompanha os testes de resistência contra a morte dos personagens dos jogadores com 0 pontos de vida e pode tirar os mortos do mapa e da ordem de turno.',
@@ -206,8 +207,8 @@ export default {
     statuses: {
       heading: 'Estados',
       points: [
-        'Saudável: acima da parcela de Ensanguentado dos pontos de vida máximos (sem marcador).',
-        'Ensanguentado: nessa parcela ou abaixo dela (50% se não for alterada).',
+        'Saudável: acima do limite de Ensanguentado (sem marcador).',
+        'Ensanguentado: no limite ou abaixo dele (50% dos pontos de vida máximos, se não for alterado).',
         'Morrendo: um PJ com 0 pontos de vida que está fazendo testes contra a morte.',
         'Estável: um PJ com 0 e três sucessos, ou estabilizado com o comando stable.',
         'Morto: um PdM com 0, um PJ com três falhas ou um PJ morto por dano massivo.',
@@ -215,28 +216,28 @@ export default {
       ],
     },
     deathSaves: {
-      heading: 'Testes contra a morte',
+      heading: 'Testes de resistência contra a morte',
       points: [
         'Ficha de D&D 2024: lida da ficha à medida que as caixas são marcadas ou os testes rolados.',
         'Ficha de D&D 2014 e outras com caixas de seleção: lidas dos campos de sucesso e de falha nas Configurações.',
-        'A ficha guarda as marcações antigas depois da cura, por isso os testes são contados a partir do momento em que o PJ cai a 0. Com Limpar caixas da ficha ligado, o DeathTracker limpa as caixas da ficha quando o PJ cai a 0 e quando é curado, e mostra as caixas de teste contra a morte da ficha de D&D 2024 quando um PJ cai a 0 pela barra do token.',
+        'A ficha guarda as marcações antigas depois da cura, por isso os testes são contados a partir do momento em que o PJ cai a 0. Com "Limpar caixas da ficha" ligado, o DeathTracker limpa as caixas da ficha quando o PJ cai a 0 e quando é curado, e mostra as caixas de teste contra a morte da ficha de D&D 2024 quando um PJ cai a 0 pela barra do token.',
         'Se a ficha não puder ser lida, crie a macro de teste contra a morte (!deathtracker macro): os jogadores selecionam seu token e clicam nela depois de cada teste.',
-        'Quem é PJ: um token ou personagem controlado por um jogador, ou (Jogadores ou ficha) um cuja ficha diz que não é PdM. Use Tornar PJ / Tornar PdM para decidir por um personagem.',
+        'Quem é PJ: um token ou personagem controlado por um jogador ou, com "Jogadores ou ficha", um personagem cuja ficha diz que não é PdM. Use "Tornar PJ" / "Tornar PdM" para decidir caso a caso.',
       ],
     },
     onDeath: {
       heading: 'Quando um token morre',
       points: [
         'Mova os mortos para a Camada do Mestre ou para a Camada do mapa, e tire-os da ordem de turno. As duas opções começam desligadas.',
-        'Aplica-se só a PdMs, a menos que esteja definido como PdMs e PJs.',
-        'Curar um token morto tira seus marcadores, mas não o move de volta. Selecione-o e use Restaurar (ele volta para a ordem de turno com sua iniciativa).',
+        'Vale só para PdMs, a menos que a opção seja "PdMs e PJs".',
+        'Curar um token morto tira seus marcadores, mas não o move de volta. Selecione-o e use "Restaurar" (ele volta para a ordem de turno com sua iniciativa).',
         'Dano massivo (desligado no início): um PJ cuja barra fica abaixo de 0 em pelo menos o seu máximo morre na hora. A ficha de 2024 para em 0, então isso só funciona quando o valor abaixo de 0 é digitado na barra.',
       ],
     },
     healthColors: {
       heading: 'HealthColors e outros Mods',
       points: [
-        'Quem cuida do quê, nas Configurações, escolhe qual Mod cuida dos testes contra a morte (com os marcadores de morrendo, estável e morto), das cores de vida e dos efeitos de dano/cura: DeathTracker, HealthColors ou Desligado. O HealthColors 2.5 ou mais recente mostra a mesma escolha, e mudá-la em um dos Mods muda nos dois.',
+        'A configuração "Quem cuida do quê" escolhe qual Mod cuida dos testes contra a morte (com os marcadores de morrendo, estável e morto), das cores de vida e dos efeitos de dano/cura: DeathTracker, HealthColors ou Desligado. O HealthColors 2.5 ou mais recente mostra a mesma escolha, e mudá-la em um dos Mods muda nos dois.',
         'No início, o DeathTracker cuida dos testes contra a morte e o HealthColors das cores e efeitos. Sem o HealthColors, o DeathTracker cuida dos três.',
         'O HealthColors anterior à 2.5 não compartilha a escolha: desligue os testes contra a morte dele com !aura deathsaves off.',
         'As mudanças feitas pelo TokenMod são percebidas. Outros Mods podem chamar DeathTracker.check(token) depois de mudar os pontos de vida.',
@@ -258,7 +259,7 @@ export default {
       colDesc: 'O que faz',
       rows: {
         showReadyMessage:
-          'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
+          'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
         deathSavesBy:
           'Quem acompanha os testes contra a morte e coloca os marcadores de morrendo, estável e morto: DeathTracker, HealthColors ou off. Compartilhado com o HealthColors.',
         coloursBy:
@@ -285,8 +286,9 @@ export default {
         announce:
           'Quem é avisado quando um PJ cai, fica estável, morre ou se levanta: off, gm ou controllers.',
         deathLayer: 'Mover os mortos para: none, gmlayer ou map.',
-        deathTurnOrder: 'keep (manter) ou remove (tirar) os mortos da ordem de turno.',
-        deathActionsFor: 'npc: mover e ordem de turno valem para PdMs; all: também para PJs.',
+        deathTurnOrder: 'Manter (keep) ou tirar (remove) os mortos da ordem de turno.',
+        deathActionsFor:
+          'npc: mover e tirar da ordem de turno vale só para PdMs; all: também para PJs.',
         tintPlayers: 'Tinge os PJs de verde a vermelho conforme perdem pontos de vida.',
         tintNpcs: 'Tinge os PdMs da mesma forma.',
         hurtFx: 'Mostra um efeito quando um token perde pontos de vida.',
@@ -325,7 +327,7 @@ export default {
       heading: 'Solução de problemas',
       points: [
         'Nada acontece: confira a barra de pontos de vida nas Configurações e se a barra contém um número.',
-        'Um PJ é tratado como PdM: selecione-o e clique em Tornar PJ, ou deixe um jogador controlar o personagem.',
+        'Um PJ é tratado como PdM: selecione-o e clique em "Tornar PJ" ou deixe um jogador controlar o personagem.',
         'Um marcador não aparece: use !deathtracker markers e escolha um nome da lista.',
         'Pontos de vida alterados por outro Mod não são percebidos: esse Mod deve chamar DeathTracker.check(token).',
       ],
