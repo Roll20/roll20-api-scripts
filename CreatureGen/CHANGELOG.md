@@ -17,6 +17,7 @@ Tokens for the same creature share one journal, and CreatureGen gets the house l
 - A Languages section in the Help handout: click a language's code to switch to it.
 - The Mod's icon in the header of every chat card (handouts show it as their journal icon).
 - The how-to video and a Languages table in the README.
+- Tokens for creatures with low-light vision get a Light Multiplier of 200% (2 in the old lighting), so they see twice as far by any light, as the Pathfinder rule says. 2.0.0 read low-light vision but did not use it.
 
 ### Changed
 

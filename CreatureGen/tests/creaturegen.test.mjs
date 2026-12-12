@@ -239,7 +239,14 @@ describe('importing', () => {
     assert.equal(token.attrs.bar3_value, 13);
     assert.equal(token.attrs.has_bright_light_vision, true);
     assert.equal(token.attrs.night_vision_distance, 60);
+    assert.equal(token.attrs.light_sensitivity_multiplier, undefined);
     assert.ok(api.defaultTokens.has(character.id));
+  });
+  it('gives a creature with low-light vision twice the light range', async () => {
+    const { token } = await imported('basilisk');
+    assert.equal(token.attrs.night_vision_distance, 60);
+    assert.equal(token.attrs.light_sensitivity_multiplier, 200);
+    assert.equal(token.attrs.light_multiplier, 2);
   });
   it('sizes tokens from the creature’s space', async () => {
     const giant = await imported('hill-giant');

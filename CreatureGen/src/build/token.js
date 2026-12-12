@@ -1,7 +1,7 @@
 // Setting up a creature's token: name, bars, size and vision.
 
 import { CELL_PX, SIZE_SQUARES } from '../constants.js';
-import { darkvision } from './fields.js';
+import { darkvision, lowLight } from './fields.js';
 
 /**
  * Reads a Space in feet: "10 ft.", "2-1/2 ft.", "1/2 ft.".
@@ -135,6 +135,12 @@ export function tokenPlan(creature, settings, extra = {}) {
     if (range > 0) {
       changes.has_night_vision = true;
       changes.night_vision_distance = range;
+    }
+    if (lowLight(creature)) {
+      // Low-light vision sees twice as far by any light: Updated Dynamic
+      // Lighting's Light Multiplier at 200%, and the old lighting's at 2.
+      changes.light_sensitivity_multiplier = 200;
+      changes.light_multiplier = 2;
     }
   }
   return changes;

@@ -139,24 +139,24 @@ The command word is not case-sensitive, so 1.32's `!CreatureGen` still works. On
 
 Change a setting in the menu, or with `!creaturegen config <setting> <value>`.
 
-| Setting            | Default | What it does                                                                                                           |
-| ------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `language`         | en-US   | Language for cards, ability names and handouts.                                                                        |
-| `hpBar`            | 1       | The bar that shows hit points (`1`, `2`, `3` or `none`).                                                               |
-| `acBar`            | 3       | The bar that shows Armour Class (`1`, `2`, `3` or `none`).                                                             |
-| `hitPoints`        | average | `average`: the statblock's hit points. `roll`: rolled for each token, including tokens dragged from the journal later. |
-| `playersSeeHp`     | off     | Lets players see the hit points bar.                                                                                   |
-| `showName`         | on      | Shows the creature's name under its token.                                                                             |
-| `resize`           | on      | Sizes the token from the creature's space or size.                                                                     |
-| `vision`           | on      | Gives the token vision, with darkvision from its senses.                                                               |
-| `defaultToken`     | on      | Saves the token as the journal's default token.                                                                        |
-| `shareJournals`    | match   | Whether tokens for the same creature share one journal: `match`, `name` or `never` (see Shared Journals).              |
-| `rollsTo`          | gm      | `gm`: rolls are whispered to the GM. `public`: shown to everyone.                                                      |
-| `cardStyle`        | full    | `full`: a block for each attack. `compact`: one line for each attack.                                                  |
-| `critConfirm`      | on      | Rolls a confirmation on a critical threat.                                                                             |
-| `links`            | aon     | Where spell, feat and skill names link to: `aon` (Archives of Nethys), `d20pfsrd` or `off`.                            |
-| `profile`          | none    | The sheet template: `none`, `pf1-roll20`, `pf1-community`, or the name of your own template handout.                   |
-| `showReadyMessage` | off     | Whispers the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.                    |
+| Setting            | Default | What it does                                                                                                                                       |
+| ------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `language`         | en-US   | Language for cards, ability names and handouts.                                                                                                    |
+| `hpBar`            | 1       | The bar that shows hit points (`1`, `2`, `3` or `none`).                                                                                           |
+| `acBar`            | 3       | The bar that shows Armour Class (`1`, `2`, `3` or `none`).                                                                                         |
+| `hitPoints`        | average | `average`: the statblock's hit points. `roll`: rolled for each token, including tokens dragged from the journal later.                             |
+| `playersSeeHp`     | off     | Lets players see the hit points bar.                                                                                                               |
+| `showName`         | on      | Shows the creature's name under its token.                                                                                                         |
+| `resize`           | on      | Sizes the token from the creature's space or size.                                                                                                 |
+| `vision`           | on      | Gives the token vision, with darkvision from its senses. Low-light vision sets its Light Multiplier to 200%, so it sees twice as far by any light. |
+| `defaultToken`     | on      | Saves the token as the journal's default token.                                                                                                    |
+| `shareJournals`    | match   | Whether tokens for the same creature share one journal: `match`, `name` or `never` (see Shared Journals).                                          |
+| `rollsTo`          | gm      | `gm`: rolls are whispered to the GM. `public`: shown to everyone.                                                                                  |
+| `cardStyle`        | full    | `full`: a block for each attack. `compact`: one line for each attack.                                                                              |
+| `critConfirm`      | on      | Rolls a confirmation on a critical threat.                                                                                                         |
+| `links`            | aon     | Where spell, feat and skill names link to: `aon` (Archives of Nethys), `d20pfsrd` or `off`.                                                        |
+| `profile`          | none    | The sheet template: `none`, `pf1-roll20`, `pf1-community`, or the name of your own template handout.                                               |
+| `showReadyMessage` | off     | Whispers the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.                                                |
 
 ## Upgrading from 1.32
 
