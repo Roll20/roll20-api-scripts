@@ -168,7 +168,7 @@ const TRANSLATION = {
   card: {
     target: 'Objetivo',
     roll: 'Tir.',
-    passFail: '¿É/F?',
+    passFail: 'É/F',
     damage: 'Daño',
     dmg: 'Daño:',
     pass: 'É',

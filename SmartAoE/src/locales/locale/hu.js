@@ -166,7 +166,7 @@ const TRANSLATION = {
   },
   card: {
     target: 'Célpont',
-    roll: 'Dobás',
+    roll: 'Dob.',
     passFail: 'S/B?',
     damage: 'Sebz.',
     dmg: 'Sebz.:',

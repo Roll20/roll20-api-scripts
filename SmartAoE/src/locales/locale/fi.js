@@ -160,7 +160,7 @@ const TRANSLATION = {
   },
   card: {
     target: 'Kohde',
-    roll: 'Heitto',
+    roll: 'Heit.',
     passFail: 'O/E?',
     damage: 'Vah.',
     dmg: 'Vah.:',

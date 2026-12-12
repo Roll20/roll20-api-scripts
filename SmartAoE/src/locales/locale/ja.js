@@ -166,7 +166,7 @@ const TRANSLATION = {
   },
   card: {
     target: '対象',
-    roll: 'ロール',
+    roll: '出目',
     passFail: '成/失',
     damage: 'ダメージ',
     dmg: 'ダメージ：',

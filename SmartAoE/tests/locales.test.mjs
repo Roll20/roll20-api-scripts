@@ -106,9 +106,13 @@ const NARROW = [
   },
   { width: 66, keys: () => ['shapesMenu.variable', 'shapesMenu.size'] },
   { width: VALUE_BUTTON_PX, keys: () => ['values.on', 'values.off'] },
+  // The results card's bold column headings (42 and 58 px wide), checked live: Russian "Брос." fits, Hungarian
+  // "Dobás" did not.
+  { width: 46, keys: () => ['card.roll', 'card.passFail'] },
+  { width: 62, keys: () => ['card.damage'] },
 ];
 
-test('no word is wider than its button', async () => {
+test('no word is wider than its button or column', async () => {
   const wide = [];
   for (const code of ['en-US', ...codes]) {
     const loc = await load(code);

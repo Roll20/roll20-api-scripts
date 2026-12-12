@@ -163,7 +163,7 @@ const TRANSLATION = {
   },
   card: {
     target: 'Ціль',
-    roll: 'Кидок',
+    roll: 'Кид.',
     passFail: 'У/П?',
     damage: 'Шкода',
     dmg: 'Шк.:',
