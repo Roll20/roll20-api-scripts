@@ -17,7 +17,7 @@ import {
   scanSheet,
   undoRemove,
 } from './deck.js';
-import { t } from './i18n.js';
+import { packWord, t } from './i18n.js';
 import { installHandouts } from './journals.js';
 import { createMacro, removeMacro, removeMacrosFor } from './macros.js';
 import {
@@ -254,7 +254,7 @@ function handleAdd(msg, character, words, flags) {
   whisper(
     msg.playerid,
     SCRIPT_NAME,
-    t('messages.added', lang, { name: escapeForChat(entryLabel(id, entry)) })
+    t('messages.added', lang, { name: escapeForChat(packWord(entryLabel(id, entry), lang)) })
   );
   if (what === 'row') {
     showRows(msg, character, a);
@@ -320,7 +320,7 @@ function convertEntry({ msg, sub, id, entry, arg, lang }) {
     msg.playerid,
     SCRIPT_NAME,
     t(sub === 'convert' ? 'messages.converted' : 'messages.reverted', lang, {
-      name: escapeForChat(entryLabel(id, entry)),
+      name: escapeForChat(packWord(entryLabel(id, entry), lang)),
     })
   );
   return true;
@@ -518,7 +518,7 @@ function handlePack(msg, words) {
       } else {
         whisperError(
           msg.playerid,
-          t('errors.badPack', lang, { problem: result.error }),
+          t('errors.badPack', lang, { problem: packWord(result.error, lang) }),
           t('errors.badPackHint', lang)
         );
       }

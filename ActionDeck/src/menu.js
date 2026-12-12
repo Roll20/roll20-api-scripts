@@ -33,7 +33,7 @@ import {
   resourceValue,
   rowName,
 } from './deck.js';
-import { LOCALE_DEFINITIONS, t } from './i18n.js';
+import { LOCALE_DEFINITIONS, packWord, t } from './i18n.js';
 import { allPacks, BUILT_IN_PACKS, packFor } from './packs.js';
 import { folderReport } from './render.js';
 import { controls, rowIds, selectedCharacters } from './sheet.js';
@@ -241,9 +241,9 @@ export function showDeckMenu(msg, character) {
       ])
     );
     for (const { group, entries } of groupedEntries(id)) {
-      parts.push(buildSectionLabel(group || tr('deck.ungrouped')));
+      parts.push(buildSectionLabel(group ? packWord(group, lang) : tr('deck.ungrouped')));
       const rows = entries.map((entry) => {
-        const label = truncate(entryLabel(id, entry), 34);
+        const label = truncate(packWord(entryLabel(id, entry), lang), 34);
         return [
           isStale(id, entry) ? `${label} ✗` : label,
           buildSecondaryButton(tr('buttons.edit'), `${COMMAND} entry ${id} ${entry.id}`),
@@ -267,10 +267,10 @@ export function showDeckInChat(msg, character) {
   const id = character.id;
   const parts = [];
   for (const { group, entries } of groupedEntries(id)) {
-    parts.push(buildSectionLabel(group || t('deck.ungrouped', lang)));
+    parts.push(buildSectionLabel(group ? packWord(group, lang) : t('deck.ungrouped', lang)));
     for (const entry of entries) {
       const made = entryButtons(id, entry).map((b) =>
-        (b.primary ? buildButton : buildSecondaryButton)(b.label, b.command)
+        (b.primary ? buildButton : buildSecondaryButton)(packWord(b.label, lang), b.command)
       );
       if (entry.kind === ENTRY_KIND.RESOURCE && made.length === 2 && !isStale(id, entry)) {
         // As in the deck handout, the count sits between the two buttons.
@@ -278,7 +278,7 @@ export function showDeckInChat(msg, character) {
         const shown = max === null ? `${value}` : `${value} / ${max}`;
         made.splice(1, 0, `<span style="font-weight:bold;margin:0 6px">${shown}</span>`);
       }
-      parts.push(buildRow(truncate(entryLabel(id, entry), 30), made));
+      parts.push(buildRow(truncate(packWord(entryLabel(id, entry), lang), 30), made));
     }
   }
   if (parts.length === 0) {
@@ -299,9 +299,9 @@ export function showAddMenu(msg, character) {
   const tr = (key, vars) => t(key, lang, vars);
   const id = character.id;
   const pack = packFor(id);
-  const parts = [buildSectionLabel(tr('wizard.fromSheet', { pack: pack.name }))];
+  const parts = [buildSectionLabel(tr('wizard.fromSheet', { pack: packWord(pack.name, lang) }))];
   const sections = Object.entries(pack.sections).map(([key, def]) =>
-    buildButton(def.label, `${COMMAND} add ${id} rows ${key}`)
+    buildButton(packWord(def.label, lang), `${COMMAND} add ${id} rows ${key}`)
   );
   parts.push(buildButtonGrid(sections) || `<div>${tr('wizard.noSections')}</div>`);
   const groups = [...new Set(Object.values(pack.checks || {}).map((c) => c.group || 'Checks'))];
@@ -309,13 +309,15 @@ export function showAddMenu(msg, character) {
     parts.push(
       buildSectionLabel(tr('wizard.checks')),
       buildButtonGrid(
-        groups.map((g) => buildButton(g, `${COMMAND} add ${id} checks ${g.replaceAll(' ', '_')}`))
+        groups.map((g) =>
+          buildButton(packWord(g, lang), `${COMMAND} add ${id} checks ${g.replaceAll(' ', '_')}`)
+        )
       )
     );
   }
   parts.push(buildSectionLabel(tr('wizard.counters')));
   const counters = Object.entries(pack.resources).map(([key, def]) =>
-    buildSecondaryButton(def.label, `${COMMAND} add ${id} resource ${key}`)
+    buildSecondaryButton(packWord(def.label, lang), `${COMMAND} add ${id} resource ${key}`)
   );
   if (pack.items) {
     counters.push(buildSecondaryButton(tr('buttons.itemCounter'), `${COMMAND} add ${id} items`));
@@ -383,7 +385,7 @@ export function showRows(msg, character, section) {
       buildSecondaryButton(t('buttons.back', lang), `${COMMAND} add ${id}`),
     ])
   );
-  whisper(msg.playerid, def?.label || section, parts);
+  whisper(msg.playerid, def?.label ? packWord(def.label, lang) : section, parts);
 }
 
 /**
@@ -404,7 +406,7 @@ export function showChecks(msg, character, group) {
     .map(([key, check]) => {
       const have = deck?.entries.some((e) => e.kind === ENTRY_KIND.CHECK && e.key === key);
       return [
-        check.label || key,
+        check.label ? packWord(check.label, lang) : key,
         have
           ? `<span>✓</span>`
           : buildButton(t('buttons.addThis', lang), `${COMMAND} add ${id} check ${key}`),
@@ -415,7 +417,7 @@ export function showChecks(msg, character, group) {
     buildDivider(),
     buildButtonGrid([buildSecondaryButton(t('buttons.back', lang), `${COMMAND} add ${id}`)])
   );
-  whisper(msg.playerid, wanted, parts);
+  whisper(msg.playerid, packWord(wanted, lang), parts);
 }
 
 /**
@@ -531,7 +533,7 @@ function rowControls(msg, id, entry, ref, tr) {
   }
   for (const recipe of recipesFor(id, entry)) {
     rows.push([
-      recipe.label,
+      packWord(recipe.label, getLang()),
       buildSecondaryButton(tr('buttons.convert'), `${COMMAND} convert ${ref} ${recipe.id}`),
     ]);
   }
@@ -553,7 +555,7 @@ export function showEntry(msg, character, entry) {
   const ref = `${id} ${entry.id}`;
   const parts = [
     buildRow(tr('entry.kind'), tr(`entry.kinds.${entry.kind}`)),
-    buildRow(tr('entry.group'), escapeForChat(entry.group || '-')),
+    buildRow(tr('entry.group'), escapeForChat(entry.group ? packWord(entry.group, lang) : '-')),
   ];
   const controls = [];
   if (entry.kind === ENTRY_KIND.ROW || entry.kind === ENTRY_KIND.CHECK) {
@@ -580,7 +582,7 @@ export function showEntry(msg, character, entry) {
       buildSecondaryButton(tr('buttons.back'), `${COMMAND} deck ${id}`),
     ])
   );
-  whisper(msg.playerid, entryLabel(id, entry), parts);
+  whisper(msg.playerid, packWord(entryLabel(id, entry), lang), parts);
 }
 
 /**
@@ -607,10 +609,14 @@ function settingControl(key, settings, label, lang) {
     const packs = allPacks();
     const options = [
       `${t('settings.pack.auto', lang)},auto`,
-      ...Object.values(packs).map((p) => `${p.name.replace(/[|,{}]/g, ' ')},${p.id}`),
+      ...Object.values(packs).map(
+        (p) => `${packWord(p.name, lang).replace(/[|,{}]/g, ' ')},${p.id}`
+      ),
     ].join('|');
     return buildSecondaryButton(
-      packs[settings.pack]?.name || t('settings.pack.auto', lang),
+      packs[settings.pack]
+        ? packWord(packs[settings.pack].name, lang)
+        : t('settings.pack.auto', lang),
       `${COMMAND} set pack ?{${label}|${options}}`
     );
   }
@@ -723,7 +729,7 @@ export function showPacks(playerId) {
       );
     }
     parts.push(
-      `<div><strong>${escapeForChat(pack.name)}</strong>${tag}</div>`,
+      `<div><strong>${escapeForChat(packWord(pack.name, lang))}</strong>${tag}</div>`,
       // Three columns for every pack, so the buttons line up from pack to pack.
       buildButtonGrid(buttons, PACK_BUTTON_COLUMNS)
     );

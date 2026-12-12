@@ -85,6 +85,24 @@ export function tRaw(key, locale) {
 }
 
 /**
+ * Gives a built-in pack's English word (a button, heading, skill or result)
+ * in a language. The pack and the saved deck keep the English, so a word the
+ * locales do not know, such as a row's name or a word from a GM's own pack,
+ * is shown as it is.
+ *
+ * @param {string} text English text.
+ * @param {string} locale Locale code.
+ * @returns {string} Text to show.
+ */
+export function packWord(text, locale) {
+  const key = String(text ?? '')
+    .replaceAll(/[^A-Za-z\d]+(.?)/g, (_, next) => next.toUpperCase())
+    .replace(/^./, (first) => first.toLowerCase());
+  const found = key ? tRaw(`packWords.${key}`, locale) : undefined;
+  return typeof found === 'string' ? found : text;
+}
+
+/**
  * Says whether a locale is written from right to left.
  *
  * @param {string} locale Locale code.

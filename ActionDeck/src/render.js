@@ -23,7 +23,7 @@ import {
   SCRIPT_VERSION,
 } from './constants.js';
 import { entryButtons, entryLabel, groupedEntries, isStale, resourceValue } from './deck.js';
-import { getDirectionStyle, keepCodeLtr, sideStyle, t } from './i18n.js';
+import { getDirectionStyle, keepCodeLtr, packWord, sideStyle, t } from './i18n.js';
 import { controllers, getAttr } from './sheet.js';
 import { getDeck, getLang, getSettings, getState } from './state.js';
 import { ensureIcon, escapeHtml, escapeQueryLabel, toText } from './utils.js';
@@ -103,16 +103,21 @@ export function deckButtonHtml(button) {
  *
  * @param {string} charId Character ID.
  * @param {(entry: object) => object[]} [buttonsOf] Gives an entry's buttons, when they are known already.
+ * @param {string} [lang] Locale code.
  * @returns {{label: string, ref: string}[]} Options; ref is "<entry id>:<button id>".
  */
-export function macroOptions(charId, buttonsOf = (entry) => entryButtons(charId, entry)) {
+export function macroOptions(
+  charId,
+  buttonsOf = (entry) => entryButtons(charId, entry),
+  lang = getLang()
+) {
   const options = [];
   for (const { group, entries } of groupedEntries(charId)) {
     for (const entry of entries) {
-      const name = entryLabel(charId, entry);
+      const name = packWord(entryLabel(charId, entry), lang);
       for (const button of buttonsOf(entry)) {
-        const suffix = button.id === 'main' ? '' : ` (${button.label})`;
-        const prefix = group ? `${group} - ` : '';
+        const suffix = button.id === 'main' ? '' : ` (${packWord(button.label, lang)})`;
+        const prefix = group ? `${packWord(group, lang)} - ` : '';
         options.push({
           label: `${prefix}${name}${suffix}`,
           ref: `${entry.id}:${button.id}`,
@@ -133,7 +138,7 @@ export function macroOptions(charId, buttonsOf = (entry) => entryButtons(charId,
  * @returns {string} Chat command, or an empty string when the deck has no buttons.
  */
 export function macroCommand(charId, lang, buttonsOf) {
-  const options = macroOptions(charId, buttonsOf);
+  const options = macroOptions(charId, buttonsOf, lang);
   if (options.length === 0) {
     return '';
   }
@@ -165,9 +170,10 @@ export function buildDeckHtml(charId, lang) {
     }
     return known.get(entry.id);
   };
+  const buttonHtml = (button) => deckButtonHtml({ ...button, label: packWord(button.label, lang) });
   const sections = groupedEntries(charId).map(({ group, entries }) => {
     const rows = entries.map((entry) => {
-      const label = escapeHtml(entryLabel(charId, entry));
+      const label = escapeHtml(packWord(entryLabel(charId, entry), lang));
       if (isStale(charId, entry)) {
         return `<tr><td style="${STYLE.stale}">${label}</td><td style="${buttonsStyle}"><span style="${detailStyle}">${escapeHtml(t('deck.stale', lang))}</span></td></tr>`;
       }
@@ -175,17 +181,17 @@ export function buildDeckHtml(charId, lang) {
       if (entry.kind === ENTRY_KIND.RESOURCE) {
         const { value, max } = resourceValue(charId, entry);
         const shown = max === null ? `${value}` : `${value} / ${max}`;
-        return `<tr><td style="${STYLE.name}">${label}</td><td style="${buttonsStyle}">${deckButtonHtml(buttons[0])}<span style="${STYLE.value}">${shown}</span>${deckButtonHtml(buttons[1])}</td></tr>`;
+        return `<tr><td style="${STYLE.name}">${label}</td><td style="${buttonsStyle}">${buttonHtml(buttons[0])}<span style="${STYLE.value}">${shown}</span>${buttonHtml(buttons[1])}</td></tr>`;
       }
       if (entry.kind === ENTRY_KIND.COMMAND) {
-        return `<tr><td style="${STYLE.name}" colspan="2">${buttons.map(deckButtonHtml).join('')}</td></tr>`;
+        return `<tr><td style="${STYLE.name}" colspan="2">${buttons.map(buttonHtml).join('')}</td></tr>`;
       }
       const ammo = entry.ammoAttr
         ? `<span style="${detailStyle}">${escapeHtml(entry.ammoLabel)} ${escapeHtml(toText(getAttr(charId, entry.ammoAttr)) || '0')}</span>`
         : '';
-      return `<tr><td style="${STYLE.name}">${label}${ammo}</td><td style="${buttonsStyle}">${buttons.map(deckButtonHtml).join('')}</td></tr>`;
+      return `<tr><td style="${STYLE.name}">${label}${ammo}</td><td style="${buttonsStyle}">${buttons.map(buttonHtml).join('')}</td></tr>`;
     });
-    return { title: group || t('deck.ungrouped', lang), rows };
+    return { title: group ? packWord(group, lang) : t('deck.ungrouped', lang), rows };
   });
   const macro = macroCommand(charId, lang, buttonsOf);
   const footer = macro

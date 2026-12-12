@@ -108,7 +108,8 @@ test('in Hebrew, commands and sums stay left to right, and links are left alone'
   const counter = deck.byAttr('hero_points') || deck.entries.find((e) => e.kind === 'resource');
   attr(api, counter.attr).attrs.max = 3;
   say(`adjust kon ${counter.id} =1`);
-  assert.match(api.lastChat(), /display:inline-block;">Hero Points: 1 \/ 3<\/span>/);
+  // The counter's name is in Hebrew now; the sum stays left to right.
+  assert.ok(api.lastChat().includes(`נקודות גבורה: ${ltr('1 / 3')}`), api.lastChat());
   assert.ok(deckHtml(api).includes(ltr('1 / 3')));
   assert.ok(help(api).includes(ltr('%%pick:section|field%%')));
   // The flag of a language button stays before its code

@@ -8,7 +8,7 @@
 
 import { buildLine, whisper } from './chat.js';
 import { SCRIPT_NAME } from './constants.js';
-import { t } from './i18n.js';
+import { packWord, t } from './i18n.js';
 import { packFor } from './packs.js';
 import { getAttr } from './sheet.js';
 import { getLang, getSettings } from './state.js';
@@ -106,7 +106,7 @@ export function watchForOutcome(msg) {
   const text = t('messages.outcome', lang, {
     character: escapeForChat(getObj('character', item.charId)?.get('name') || '?'),
     target: escapeForChat(token.get('name') || getObj('character', targetChar)?.get('name') || '?'),
-    result: escapeForChat(rule.labels?.[step] || String(step)),
+    result: escapeForChat(rule.labels?.[step] ? packWord(rule.labels[step], lang) : String(step)),
   });
   if (getSettings().outcomes === 'public') {
     sendChat(SCRIPT_NAME, buildLine(text));

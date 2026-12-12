@@ -4,7 +4,7 @@
 import { buildButton, whisper, whisperError, whisperWarning } from './chat.js';
 import { ENTRY_KIND, ENTRY_MODE, SCRIPT_NAME } from './constants.js';
 import { entryButtons, entryLabel, isStale, packButtons, resourceValue, rollName } from './deck.js';
-import { t } from './i18n.js';
+import { packWord, t } from './i18n.js';
 import { buildCard, whisperPrefix } from './layout.js';
 import { TAG_KEY, tagFor } from './outcome.js';
 import { packFor } from './packs.js';
@@ -80,7 +80,10 @@ export function useEntry(msg, charId, entryId, buttonId, answers = {}, targetId 
   const lang = getLang();
   const rolls = entry.kind === ENTRY_KIND.ROW || entry.kind === ENTRY_KIND.CHECK;
   if (!rolls || isStale(charId, entry)) {
-    whisperError(msg.playerid, t('errors.stale', lang, { name: entryLabel(charId, entry) }));
+    whisperError(
+      msg.playerid,
+      t('errors.stale', lang, { name: packWord(entryLabel(charId, entry), lang) })
+    );
     return false;
   }
   const pack = packFor(charId);
@@ -95,8 +98,8 @@ export function useEntry(msg, charId, entryId, buttonId, answers = {}, targetId 
     const link = entryButtons(charId, entry).find((b) => b.id === wanted);
     whisper(
       msg.playerid,
-      entryLabel(charId, entry),
-      `<a href="${escapeForChat(link.command)}">${escapeForChat(link.label)}</a>`
+      packWord(entryLabel(charId, entry), lang),
+      `<a href="${escapeForChat(link.command)}">${escapeForChat(packWord(link.label, lang))}</a>`
     );
     return false;
   }
@@ -164,7 +167,7 @@ export function adjustEntry(msg, charId, entryId, by) {
   if (max !== null) {
     next = Math.min(max, next);
   }
-  const name = entryLabel(charId, entry);
+  const name = packWord(entryLabel(charId, entry), lang);
   if (next === value) {
     whisperWarning(msg.playerid, t('messages.atLimit', lang, { name, value }));
     return null;
