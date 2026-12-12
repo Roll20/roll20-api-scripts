@@ -24,8 +24,8 @@ export default {
     limits: 'Limites',
   },
   buttons: {
-    on: 'Ligado',
-    off: 'Desligado',
+    on: 'Ativo',
+    off: 'Inativo',
     turnOn: 'Ligar',
     turnOff: 'Desligar',
     bloodOn: 'Ligar sangue',
@@ -56,7 +56,7 @@ export default {
     reset: 'Redefinir',
     rebuild: 'Recriar folhetos',
     addLevel: 'Adicionar um nível',
-    replace: 'Substituir',
+    replace: 'Trocar',
     default: 'Padrão',
     remove: 'Remover',
     addSelected: 'Adicionar selecionados',
@@ -103,7 +103,7 @@ export default {
   },
   amounts: {
     light: 'Leve',
-    moderate: 'Moderado',
+    moderate: 'Médio',
     heavy: 'Intenso',
     off: 'Sem sangue',
   },
@@ -143,9 +143,9 @@ export default {
     followBloodied:
       'O primeiro nível começa no limite de Ensanguentado do DeathTracker: {percent}%.',
     amounts:
-      'O que significam Leve, Moderado e Intenso. Os tamanhos são uma porcentagem da largura do token.',
+      'O que significam Leve, Médio e Intenso. Os tamanhos são uma porcentagem da largura do token.',
     images:
-      'Substitua uma imagem colando um endereço, ou selecione um gráfico no mapa e pressione Substituir deixando o endereço vazio.',
+      'Substitua uma imagem colando um endereço, ou selecione um gráfico no mapa e pressione Trocar deixando o endereço vazio.',
   },
   levels: {
     row: 'Nível {n}',
@@ -325,9 +325,9 @@ export default {
     levels: {
       heading: 'Níveis e quantidades de sangue',
       points: [
-        'Um nível é uma fração dos pontos de vida máximos e uma quantidade de sangue. Os padrões: Leve com 50% ou menos, Moderado com 30%, Intenso com 10% e uma poça com 0.',
+        'Um nível é uma fração dos pontos de vida máximos e uma quantidade de sangue. Os padrões: Leve com 50% ou menos, Médio com 30%, Intenso com 10% e uma poça com 0.',
         'Altere, adicione ou remova níveis (de um a cinco) no cartão Níveis ou com !blood level.',
-        'Leve, Moderado e Intenso também são configurações: quantos respingos um golpe produz, o tamanho deles, a chance de sangue por golpe e a chance de rastro por movimento. Veja o cartão Quantidades ou !blood amount.',
+        'Leve, Médio e Intenso também são configurações: quantos respingos um golpe produz, o tamanho deles, a chance de sangue por golpe e a chance de rastro por movimento. Veja o cartão Quantidades ou !blood amount.',
         'Com o DeathTracker instalado, o primeiro nível pode começar no limite de Ensanguentado do DeathTracker.',
       ],
     },
@@ -359,7 +359,7 @@ export default {
         'Seis imagens de respingo e três imagens de poça estão incluídas. Os rastros usam os respingos.',
         'Cada marca é girada em um ângulo aleatório ao ser colocada, de modo que a mesma imagem parece diferente a cada vez.',
         'Cada uma das nove pode ser substituída por uma imagem sua, restaurada ou desligada, no cartão Imagens ou com !blood image set.',
-        'Para usar sua própria arte: solte-a no mapa, selecione-a e pressione Substituir deixando o endereço vazio. Mais imagens podem ser adicionadas da mesma forma com Adicionar selecionados.',
+        'Para usar sua própria arte: solte-a no mapa, selecione-a e pressione Trocar deixando o endereço vazio. Mais imagens podem ser adicionadas da mesma forma com Adicionar selecionados.',
         'Só podem ser usadas imagens enviadas para uma biblioteca do Roll20. O Roll20 não permite que Mods coloquem arte do Marketplace.',
         'O sangue vermelho usa as imagens vermelhas como estão. As outras cores usam um conjunto cinza-escuro que recebe a tonalidade. Uma imagem sua é usada para todas as cores, com a cor aplicada como tonalidade.',
       ],
@@ -392,7 +392,7 @@ export default {
         hpBar:
           'A barra que guarda os pontos de vida: auto, 1, 2 ou 3. Auto segue o DeathTracker, depois o HealthColors, depois a barra 1.',
         followBloodied:
-          'Ligado: o primeiro nível de sangue começa no limite de Ensanguentado do DeathTracker. Requer o DeathTracker.',
+          'Ativo: o primeiro nível de sangue começa no limite de Ensanguentado do DeathTracker. Requer o DeathTracker.',
         bleeders:
           'Quem sangra: all, players, npcs ou selected (somente tokens marcados com set bleed on).',
         spatter: 'Respingos quando um token dentro de um nível de sangue é atingido.',
@@ -411,7 +411,7 @@ export default {
         playersClear: 'Se os jogadores podem limpar o sangue da página deles.',
         watch: 'Procura mudanças de pontos de vida feitas por Mods que não as informam.',
         levels: 'Níveis de sangue por fração dos pontos de vida máximos. Veja !blood level.',
-        amounts: 'O que significam Leve, Moderado e Intenso. Veja !blood amount.',
+        amounts: 'O que significam Leve, Médio e Intenso. Veja !blood amount.',
         images: 'As nove imagens padrão e as adicionais. Veja !blood image.',
         showReadyMessage:
           'Se um cartão é sussurrado ao Mestre sempre que o Mod inicia, com botões para o menu, a Ajuda, as Configurações e Ocultar ao carregar. Desativado por padrão.',

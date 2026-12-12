@@ -56,8 +56,8 @@ export default {
     reset: 'Terugzetten',
     rebuild: 'Handouts opnieuw opbouwen',
     addLevel: 'Niveau toevoegen',
-    replace: 'Vervangen',
-    default: 'Standaard',
+    replace: 'Vervang',
+    default: 'Herstel',
     remove: 'Verwijderen',
     addSelected: 'Selectie toevoegen',
     hideReady: 'Verbergen bij laden',
@@ -144,7 +144,7 @@ export default {
     amounts:
       'Wat Licht, Matig en Zwaar betekenen. Groottes zijn een percentage van de tokenbreedte.',
     images:
-      'Vervang een afbeelding door een geplakt adres, of selecteer één afbeelding op de kaart en druk op Vervangen met het adres leeg gelaten.',
+      'Vervang een afbeelding door een geplakt adres, of selecteer één afbeelding op de kaart en druk op Vervang met het adres leeg gelaten.',
   },
   levels: {
     row: 'Niveau {n}',
@@ -360,7 +360,7 @@ export default {
         'Zes spetterafbeeldingen en drie plasafbeeldingen zijn inbegrepen. Sporen gebruiken de spetters.',
         'Elke vlek wordt bij het plaatsen in een willekeurige hoek gedraaid, zodat dezelfde afbeelding er elke keer anders uitziet.',
         'Elk van de negen kan worden vervangen door je eigen afbeelding, hersteld of uitgezet, via het menu Afbeeldingen of met !blood image set.',
-        'Je eigen art gebruiken: zet het op de kaart, selecteer het, en druk op Vervangen met het adres leeg gelaten. Extra afbeeldingen voeg je op dezelfde manier toe met Selectie toevoegen.',
+        'Je eigen art gebruiken: zet het op de kaart, selecteer het, en druk op Vervang met het adres leeg gelaten. Extra afbeeldingen voeg je op dezelfde manier toe met Selectie toevoegen.',
         'Alleen afbeeldingen die naar een Roll20-bibliotheek zijn geüpload kunnen worden gebruikt. Roll20 laat Mods geen Marketplace-art plaatsen.',
         'Rood bloed gebruikt de rode afbeeldingen zoals ze zijn. Andere kleuren gebruiken een donkergrijze set die wordt ingekleurd. Een eigen afbeelding wordt voor elke kleur gebruikt, met de kleur als tint.',
       ],

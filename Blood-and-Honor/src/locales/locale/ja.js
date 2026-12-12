@@ -57,7 +57,7 @@ export default {
     rebuild: 'ハンドアウトを再作成',
     addLevel: '段階を追加',
     replace: '置き換え',
-    default: 'デフォルト',
+    default: '既定',
     remove: '削除',
     addSelected: '選択を追加',
     hideReady: '読み込み時に隠す',
@@ -152,7 +152,7 @@ export default {
     line: '{percent}% 以下: {amount}',
   },
   images: {
-    default: 'デフォルト',
+    default: '既定',
     replaced: '置き換え済み',
     off: 'オフ',
     extra: {
@@ -166,7 +166,7 @@ export default {
     unnamedPage: '名前のないページ',
     unnamed: '名前のないトークン',
     fromSetting: 'あなたの設定',
-    fromDefault: 'デフォルト',
+    fromDefault: '既定',
     bar: 'バー {bar}（{from}による）',
     counts: 'ページごとの血',
     countsNote:
@@ -181,7 +181,7 @@ export default {
     onOff: 'ゲーム全体で血をオンまたはオフにします。',
     page: '今いるページで血をオンまたはオフにします。',
     clear:
-      '血を消します: 自分のページ（デフォルト）、選択中のトークンの周囲、またはすべてのページ。 --sweep を付けると、記録から漏れた血やバージョン 0.8 が残した血も消します。',
+      '血を消します: 自分のページ（既定）、選択中のトークンの周囲、またはすべてのページ。 --sweep を付けると、記録から漏れた血やバージョン 0.8 が残した血も消します。',
     undo: '直前の被弾または移動で出た血を消します。',
     front: '自分のページの血をマップ画像の手前に戻します。',
     spatter: '選択中の各トークンの位置に血しぶきを置きます。',

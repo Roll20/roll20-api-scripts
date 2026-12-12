@@ -24,8 +24,8 @@ export default {
     limits: 'Límits',
   },
   buttons: {
-    on: 'Activat',
-    off: 'Desactivat',
+    on: 'Actiu',
+    off: 'Inactiu',
     turnOn: 'Activa',
     turnOff: 'Desactiva',
     bloodOn: 'Activa la sang',
@@ -56,7 +56,7 @@ export default {
     reset: 'Restableix',
     rebuild: 'Refés els documents',
     addLevel: 'Afegeix un nivell',
-    replace: 'Substitueix',
+    replace: 'Canvia',
     default: 'Per defecte',
     remove: 'Elimina',
     addSelected: 'Afegeix la selecció',
@@ -103,8 +103,8 @@ export default {
   },
   amounts: {
     light: 'Lleu',
-    moderate: 'Moderada',
-    heavy: 'Abundant',
+    moderate: 'Mitjana',
+    heavy: 'Intensa',
     off: 'Sense sang',
   },
   amountFields: {
@@ -142,9 +142,9 @@ export default {
       'Una fitxa sagna quan els seus punts de vida són iguals o inferiors a un nivell. El nivell més baix assolit en fixa la quantitat.',
     followBloodied: 'El primer nivell comença al llindar Ensangonat de DeathTracker: {percent}%.',
     amounts:
-      "Què volen dir Lleu, Moderada i Abundant. Les mides són un percentatge de l'amplada de la fitxa.",
+      "Què volen dir Lleu, Mitjana i Intensa. Les mides són un percentatge de l'amplada de la fitxa.",
     images:
-      "Substitueix una imatge enganxant-ne l'adreça, o selecciona un gràfic al mapa i prem Substitueix amb l'adreça buida.",
+      "Canvia una imatge enganxant-ne l'adreça, o selecciona un gràfic al mapa i prem Canvia amb l'adreça buida.",
   },
   levels: {
     row: 'Nivell {n}',
@@ -200,7 +200,7 @@ export default {
       "Fixa què vol dir una quantitat: mínim i màxim d'esquitxos per cop (1-5), mida com a percentatge de l'amplada de la fitxa (25-300), probabilitat de sang per cop i probabilitat de rastre per moviment (0-100).",
     amountReset: 'Torna a les quantitats per defecte.',
     imageSet:
-      'Substitueix una de les nou imatges per defecte (spatter1 a spatter6, pool1 a pool3), restaura-la o desactiva-la. Sense adreça, es fa servir el gràfic seleccionat.',
+      'Canvia una de les nou imatges per defecte (spatter1 a spatter6, pool1 a pool3), restaura-la o desactiva-la. Sense adreça, es fa servir el gràfic seleccionat.',
     imageAdd: "Afegeix més imatges des d'una adreça o des dels gràfics seleccionats.",
     imageManage: 'Mostra les imatges, elimina una imatge afegida o torna a les nou per defecte.',
     config: "Mostra la configuració o canvia'n un paràmetre.",
@@ -324,9 +324,9 @@ export default {
     levels: {
       heading: 'Nivells i quantitats de sang',
       points: [
-        'Un nivell és una part dels punts de vida màxims i una quantitat de sang. Per defecte: Lleu al 50% o menys, Moderada al 30%, Abundant al 10% i un bassal a 0.',
+        'Un nivell és una part dels punts de vida màxims i una quantitat de sang. Per defecte: Lleu al 50% o menys, Mitjana al 30%, Intensa al 10% i un bassal a 0.',
         "Canvia, afegeix o elimina nivells (d'un a cinc) des de la targeta Nivells o amb !blood level.",
-        'Lleu, Moderada i Abundant també són paràmetres: quants esquitxos fa un cop, la seva mida, la probabilitat de sang per cop i la probabilitat de rastre per moviment. Mira la targeta Quantitats o !blood amount.',
+        'Lleu, Mitjana i Intensa també són paràmetres: quants esquitxos fa un cop, la seva mida, la probabilitat de sang per cop i la probabilitat de rastre per moviment. Mira la targeta Quantitats o !blood amount.',
         'Amb DeathTracker instal·lat, el primer nivell pot començar al llindar Ensangonat de DeathTracker.',
       ],
     },
@@ -358,7 +358,7 @@ export default {
         "S'hi inclouen sis imatges d'esquitx i tres de bassal. Els rastres fan servir els esquitxos.",
         'Cada marca es gira a un angle aleatori quan es col·loca, de manera que la mateixa imatge es veu diferent cada vegada.',
         'Cadascuna de les nou es pot substituir per una imatge teva, restaurar o desactivar, des de la targeta Imatges o amb !blood image set.',
-        "Per fer servir el teu propi art: deixa'l al mapa, selecciona'l i prem Substitueix amb l'adreça buida. Es poden afegir més imatges de la mateixa manera amb Afegeix la selecció.",
+        "Per fer servir el teu propi art: deixa'l al mapa, selecciona'l i prem Canvia amb l'adreça buida. Es poden afegir més imatges de la mateixa manera amb Afegeix la selecció.",
         'Només es poden fer servir imatges pujades a una biblioteca de Roll20. Roll20 no deixa que els Mods col·loquin art del Marketplace.',
         'La sang vermella fa servir les imatges vermelles tal com són. Els altres colors fan servir un joc gris fosc que es tenyeix. Una imatge teva es fa servir per a tots els colors, amb el color com a tint.',
       ],
@@ -391,7 +391,7 @@ export default {
         hpBar:
           'La barra que conté els punts de vida: auto, 1, 2 o 3. Auto segueix DeathTracker, després HealthColors, després la barra 1.',
         followBloodied:
-          'Activat: el primer nivell de sang comença al llindar Ensangonat de DeathTracker. Cal DeathTracker.',
+          'Actiu: el primer nivell de sang comença al llindar Ensangonat de DeathTracker. Cal DeathTracker.',
         bleeders:
           'Qui sagna: all, players, npcs o selected (només les fitxes marcades amb set bleed on).',
         spatter: "Esquitxos quan una fitxa dins d'un nivell de sang rep un cop.",
@@ -410,10 +410,10 @@ export default {
         playersClear: 'Si els jugadors poden netejar la sang de la seva pàgina.',
         watch: 'Busca canvis de punts de vida fets per Mods que no els notifiquen.',
         levels: 'Nivells de sang segons la part dels punts de vida màxims. Mira !blood level.',
-        amounts: 'Què volen dir Lleu, Moderada i Abundant. Mira !blood amount.',
+        amounts: 'Què volen dir Lleu, Mitjana i Intensa. Mira !blood amount.',
         images: "Les nou imatges per defecte i les que s'hi afegeixin. Mira !blood image.",
         showReadyMessage:
-          "Si cada vegada que s'inicia el Mod es xiuxiueja al DJ una targeta amb botons per al menú, l'Ajuda, la Configuració i Amaga en carregar. Desactivat per defecte.",
+          "Si cada vegada que s'inicia el Mod es xiuxiueja al DJ una targeta amb botons per al menú, l'Ajuda, la Configuració i Amaga en carregar. Inactiu per defecte.",
       },
     },
     api: {

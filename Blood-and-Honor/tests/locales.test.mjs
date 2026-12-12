@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { localeProblems } from '../scripts/check-locale.mjs';
+import { buttonLines } from '../src/chat.js';
 import { TRANSLATIONS } from '../src/locales/index.js';
 import { LOCALE_DEFINITIONS } from '../src/locales/metadata.js';
 
@@ -35,6 +36,29 @@ const SAME_AS_ENGLISH = {
 // Longest word a button label may have: a longer one breaks in the middle
 // in a narrow menu button.
 const LONGEST_BUTTON_WORD = 13;
+
+/**
+ * Narrower buttons, with the width given to buttonLines() for them. The Mod
+ * guesses text a little wider than Roll20 draws it, so these widths are a few
+ * pixels over the real ones, set from what Roll20 showed: in the 62 px buttons
+ * of the images and levels cards "Ersetzen" fits but "Remplacer" and
+ * "Abondant" broke; in the three-wide row of the menu "Éclaboussure" broke.
+ */
+const NARROW_BUTTONS = [
+  [
+    68,
+    [
+      'buttons.replace',
+      'buttons.default',
+      'buttons.off',
+      'amounts.light',
+      'amounts.moderate',
+      'amounts.heavy',
+      'amounts.off',
+    ],
+  ],
+  [90, ['buttons.spatter', 'buttons.pool', 'buttons.trail']],
+];
 
 /**
  * Lists the texts of a locale by key path.
@@ -88,7 +112,28 @@ for (const code of codes) {
       );
     assert.deepEqual(long, []);
   });
+
+  test(`${code} labels of narrow buttons break only between words`, () => {
+    const own = texts(TRANSLATIONS[code]);
+    const broken = NARROW_BUTTONS.flatMap(([width, keys]) =>
+      keys.flatMap((key) =>
+        own[key]
+          .split(/\s+/)
+          .filter((word) => buttonLines([{ label: word }], width) > 1)
+          .map((word) => `${key}: ${word}`)
+      )
+    );
+    assert.deepEqual(broken, []);
+  });
 }
+
+test('the narrow-button check catches the words Roll20 broke, and passes one it did not', () => {
+  const lines = (word, width) => buttonLines([{ label: word }], width);
+  assert.equal(lines('Ersetzen', 68), 1);
+  assert.equal(lines('Remplacer', 68), 2);
+  assert.equal(lines('Abondant', 68), 2);
+  assert.equal(lines('Éclaboussure', 90), 2);
+});
 
 test('the list of texts rightly the same as English names only real texts and languages', () => {
   for (const [key, list] of Object.entries(SAME_AS_ENGLISH)) {

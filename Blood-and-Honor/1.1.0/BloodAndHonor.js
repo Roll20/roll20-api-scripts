@@ -5,7 +5,7 @@
  * Name: Blood and Honor
  * Script: BloodAndHonor.js
  * Version: 1.1.0
- * Built: 2026-12-12T05:15:14.381Z
+ * Built: 2026-12-12T05:33:47.194Z
  */
 const BloodandHonorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const BloodandHonorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Blood and Honor';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T05:15:14.381Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T05:33:47.194Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -741,8 +741,8 @@ const BloodandHonorMod = (() => {
       limits: 'Límits',
     },
     buttons: {
-      on: 'Activat',
-      off: 'Desactivat',
+      on: 'Actiu',
+      off: 'Inactiu',
       turnOn: 'Activa',
       turnOff: 'Desactiva',
       bloodOn: 'Activa la sang',
@@ -773,7 +773,7 @@ const BloodandHonorMod = (() => {
       reset: 'Restableix',
       rebuild: 'Refés els documents',
       addLevel: 'Afegeix un nivell',
-      replace: 'Substitueix',
+      replace: 'Canvia',
       default: 'Per defecte',
       remove: 'Elimina',
       addSelected: 'Afegeix la selecció',
@@ -820,8 +820,8 @@ const BloodandHonorMod = (() => {
     },
     amounts: {
       light: 'Lleu',
-      moderate: 'Moderada',
-      heavy: 'Abundant',
+      moderate: 'Mitjana',
+      heavy: 'Intensa',
       off: 'Sense sang',
     },
     amountFields: {
@@ -859,9 +859,9 @@ const BloodandHonorMod = (() => {
         'Una fitxa sagna quan els seus punts de vida són iguals o inferiors a un nivell. El nivell més baix assolit en fixa la quantitat.',
       followBloodied: 'El primer nivell comença al llindar Ensangonat de DeathTracker: {percent}%.',
       amounts:
-        "Què volen dir Lleu, Moderada i Abundant. Les mides són un percentatge de l'amplada de la fitxa.",
+        "Què volen dir Lleu, Mitjana i Intensa. Les mides són un percentatge de l'amplada de la fitxa.",
       images:
-        "Substitueix una imatge enganxant-ne l'adreça, o selecciona un gràfic al mapa i prem Substitueix amb l'adreça buida.",
+        "Canvia una imatge enganxant-ne l'adreça, o selecciona un gràfic al mapa i prem Canvia amb l'adreça buida.",
     },
     levels: {
       row: 'Nivell {n}',
@@ -917,7 +917,7 @@ const BloodandHonorMod = (() => {
         "Fixa què vol dir una quantitat: mínim i màxim d'esquitxos per cop (1-5), mida com a percentatge de l'amplada de la fitxa (25-300), probabilitat de sang per cop i probabilitat de rastre per moviment (0-100).",
       amountReset: 'Torna a les quantitats per defecte.',
       imageSet:
-        'Substitueix una de les nou imatges per defecte (spatter1 a spatter6, pool1 a pool3), restaura-la o desactiva-la. Sense adreça, es fa servir el gràfic seleccionat.',
+        'Canvia una de les nou imatges per defecte (spatter1 a spatter6, pool1 a pool3), restaura-la o desactiva-la. Sense adreça, es fa servir el gràfic seleccionat.',
       imageAdd: "Afegeix més imatges des d'una adreça o des dels gràfics seleccionats.",
       imageManage: 'Mostra les imatges, elimina una imatge afegida o torna a les nou per defecte.',
       config: "Mostra la configuració o canvia'n un paràmetre.",
@@ -1041,9 +1041,9 @@ const BloodandHonorMod = (() => {
       levels: {
         heading: 'Nivells i quantitats de sang',
         points: [
-          'Un nivell és una part dels punts de vida màxims i una quantitat de sang. Per defecte: Lleu al 50% o menys, Moderada al 30%, Abundant al 10% i un bassal a 0.',
+          'Un nivell és una part dels punts de vida màxims i una quantitat de sang. Per defecte: Lleu al 50% o menys, Mitjana al 30%, Intensa al 10% i un bassal a 0.',
           "Canvia, afegeix o elimina nivells (d'un a cinc) des de la targeta Nivells o amb !blood level.",
-          'Lleu, Moderada i Abundant també són paràmetres: quants esquitxos fa un cop, la seva mida, la probabilitat de sang per cop i la probabilitat de rastre per moviment. Mira la targeta Quantitats o !blood amount.',
+          'Lleu, Mitjana i Intensa també són paràmetres: quants esquitxos fa un cop, la seva mida, la probabilitat de sang per cop i la probabilitat de rastre per moviment. Mira la targeta Quantitats o !blood amount.',
           'Amb DeathTracker instal·lat, el primer nivell pot començar al llindar Ensangonat de DeathTracker.',
         ],
       },
@@ -1075,7 +1075,7 @@ const BloodandHonorMod = (() => {
           "S'hi inclouen sis imatges d'esquitx i tres de bassal. Els rastres fan servir els esquitxos.",
           'Cada marca es gira a un angle aleatori quan es col·loca, de manera que la mateixa imatge es veu diferent cada vegada.',
           'Cadascuna de les nou es pot substituir per una imatge teva, restaurar o desactivar, des de la targeta Imatges o amb !blood image set.',
-          "Per fer servir el teu propi art: deixa'l al mapa, selecciona'l i prem Substitueix amb l'adreça buida. Es poden afegir més imatges de la mateixa manera amb Afegeix la selecció.",
+          "Per fer servir el teu propi art: deixa'l al mapa, selecciona'l i prem Canvia amb l'adreça buida. Es poden afegir més imatges de la mateixa manera amb Afegeix la selecció.",
           'Només es poden fer servir imatges pujades a una biblioteca de Roll20. Roll20 no deixa que els Mods col·loquin art del Marketplace.',
           'La sang vermella fa servir les imatges vermelles tal com són. Els altres colors fan servir un joc gris fosc que es tenyeix. Una imatge teva es fa servir per a tots els colors, amb el color com a tint.',
         ],
@@ -1108,7 +1108,7 @@ const BloodandHonorMod = (() => {
           hpBar:
             'La barra que conté els punts de vida: auto, 1, 2 o 3. Auto segueix DeathTracker, després HealthColors, després la barra 1.',
           followBloodied:
-            'Activat: el primer nivell de sang comença al llindar Ensangonat de DeathTracker. Cal DeathTracker.',
+            'Actiu: el primer nivell de sang comença al llindar Ensangonat de DeathTracker. Cal DeathTracker.',
           bleeders:
             'Qui sagna: all, players, npcs o selected (només les fitxes marcades amb set bleed on).',
           spatter: "Esquitxos quan una fitxa dins d'un nivell de sang rep un cop.",
@@ -1127,10 +1127,10 @@ const BloodandHonorMod = (() => {
           playersClear: 'Si els jugadors poden netejar la sang de la seva pàgina.',
           watch: 'Busca canvis de punts de vida fets per Mods que no els notifiquen.',
           levels: 'Nivells de sang segons la part dels punts de vida màxims. Mira !blood level.',
-          amounts: 'Què volen dir Lleu, Moderada i Abundant. Mira !blood amount.',
+          amounts: 'Què volen dir Lleu, Mitjana i Intensa. Mira !blood amount.',
           images: "Les nou imatges per defecte i les que s'hi afegeixin. Mira !blood image.",
           showReadyMessage:
-            "Si cada vegada que s'inicia el Mod es xiuxiueja al DJ una targeta amb botons per al menú, l'Ajuda, la Configuració i Amaga en carregar. Desactivat per defecte.",
+            "Si cada vegada que s'inicia el Mod es xiuxiueja al DJ una targeta amb botons per al menú, l'Ajuda, la Configuració i Amaga en carregar. Inactiu per defecte.",
         },
       },
       api: {
@@ -2660,8 +2660,8 @@ const BloodandHonorMod = (() => {
       reset: 'Terugzetten',
       rebuild: 'Handouts opnieuw opbouwen',
       addLevel: 'Niveau toevoegen',
-      replace: 'Vervangen',
-      default: 'Standaard',
+      replace: 'Vervang',
+      default: 'Herstel',
       remove: 'Verwijderen',
       addSelected: 'Selectie toevoegen',
       hideReady: 'Verbergen bij laden',
@@ -2749,7 +2749,7 @@ const BloodandHonorMod = (() => {
       amounts:
         'Wat Licht, Matig en Zwaar betekenen. Groottes zijn een percentage van de tokenbreedte.',
       images:
-        'Vervang een afbeelding door een geplakt adres, of selecteer één afbeelding op de kaart en druk op Vervangen met het adres leeg gelaten.',
+        'Vervang een afbeelding door een geplakt adres, of selecteer één afbeelding op de kaart en druk op Vervang met het adres leeg gelaten.',
     },
     levels: {
       row: 'Niveau {n}',
@@ -2965,7 +2965,7 @@ const BloodandHonorMod = (() => {
           'Zes spetterafbeeldingen en drie plasafbeeldingen zijn inbegrepen. Sporen gebruiken de spetters.',
           'Elke vlek wordt bij het plaatsen in een willekeurige hoek gedraaid, zodat dezelfde afbeelding er elke keer anders uitziet.',
           'Elk van de negen kan worden vervangen door je eigen afbeelding, hersteld of uitgezet, via het menu Afbeeldingen of met !blood image set.',
-          'Je eigen art gebruiken: zet het op de kaart, selecteer het, en druk op Vervangen met het adres leeg gelaten. Extra afbeeldingen voeg je op dezelfde manier toe met Selectie toevoegen.',
+          'Je eigen art gebruiken: zet het op de kaart, selecteer het, en druk op Vervang met het adres leeg gelaten. Extra afbeeldingen voeg je op dezelfde manier toe met Selectie toevoegen.',
           'Alleen afbeeldingen die naar een Roll20-bibliotheek zijn geüpload kunnen worden gebruikt. Roll20 laat Mods geen Marketplace-art plaatsen.',
           'Rood bloed gebruikt de rode afbeeldingen zoals ze zijn. Andere kleuren gebruiken een donkergrijze set die wordt ingekleurd. Een eigen afbeelding wordt voor elke kleur gebruikt, met de kleur als tint.',
         ],
@@ -3660,7 +3660,7 @@ const BloodandHonorMod = (() => {
     },
     amounts: {
       light: 'Kevyt',
-      moderate: 'Kohtalainen',
+      moderate: 'Keskinen',
       heavy: 'Runsas',
       off: 'Ei verta',
     },
@@ -3699,7 +3699,7 @@ const BloodandHonorMod = (() => {
         'Token vuotaa verta, kun sen osumapisteet ovat tason kohdalla tai sen alla. Alin saavutettu taso ratkaisee määrän.',
       followBloodied: 'Ensimmäinen taso alkaa DeathTrackerin Verinen-rajasta: {percent}%.',
       amounts:
-        'Mitä Kevyt, Kohtalainen ja Runsas tarkoittavat. Koot ovat prosentteja tokenin leveydestä.',
+        'Mitä Kevyt, Keskinen ja Runsas tarkoittavat. Koot ovat prosentteja tokenin leveydestä.',
       images:
         'Korvaa kuva liittämällä osoite tai valitse kartalta yksi grafiikka ja paina Korvaa jättäen osoitteen tyhjäksi.',
     },
@@ -3880,9 +3880,9 @@ const BloodandHonorMod = (() => {
       levels: {
         heading: 'Veritasot ja määrät',
         points: [
-          'Taso on osuus osumapisteiden enimmäismäärästä yhdistettynä veren määrään. Oletukset: Kevyt 50%:ssa tai alle, Kohtalainen 30%:ssa, Runsas 10%:ssa ja lammikko nollassa.',
+          'Taso on osuus osumapisteiden enimmäismäärästä yhdistettynä veren määrään. Oletukset: Kevyt 50%:ssa tai alle, Keskinen 30%:ssa, Runsas 10%:ssa ja lammikko nollassa.',
           'Muuta, lisää tai poista tasoja (yhdestä viiteen) Tasot-kortista tai komennolla !blood level.',
-          'Myös Kevyt, Kohtalainen ja Runsas ovat säädettävissä: montako roisketta osumasta tulee, niiden koko, veren todennäköisyys osumasta ja vanan todennäköisyys liikkeestä. Katso Määrät-kortti tai !blood amount.',
+          'Myös Kevyt, Keskinen ja Runsas ovat säädettävissä: montako roisketta osumasta tulee, niiden koko, veren todennäköisyys osumasta ja vanan todennäköisyys liikkeestä. Katso Määrät-kortti tai !blood amount.',
           'Kun DeathTracker on asennettu, ensimmäinen taso voi alkaa DeathTrackerin Verinen-rajasta.',
         ],
       },
@@ -3966,7 +3966,7 @@ const BloodandHonorMod = (() => {
           playersClear: 'Saavatko pelaajat poistaa veren omalta sivultaan.',
           watch: 'Etsii osumapistemuutoksia, joista niitä tehneet Modit eivät ilmoita.',
           levels: 'Veritasot osuutena osumapisteiden enimmäismäärästä. Katso !blood level.',
-          amounts: 'Mitä Kevyt, Kohtalainen ja Runsas tarkoittavat. Katso !blood amount.',
+          amounts: 'Mitä Kevyt, Keskinen ja Runsas tarkoittavat. Katso !blood amount.',
           images: 'Yhdeksän oletuskuvaa ja mahdolliset lisäkuvat. Katso !blood image.',
           showReadyMessage:
             'Kuiskataanko pelinjohtajalle kortti aina, kun Mod käynnistyy, painikkeineen valikkoon, Ohjeeseen, Asetuksiin ja Piilota latauksessa -toimintoon. Oletuksena pois.',
@@ -4057,8 +4057,8 @@ const BloodandHonorMod = (() => {
       limits: 'Limites',
     },
     buttons: {
-      on: 'Activé',
-      off: 'Désactivé',
+      on: 'Actif',
+      off: 'Inactif',
       turnOn: 'Activer',
       turnOff: 'Désactiver',
       bloodOn: 'Sang activé',
@@ -4071,7 +4071,7 @@ const BloodandHonorMod = (() => {
       cancel: 'Annuler',
       undo: 'Annuler le dernier',
       front: 'Mettre au premier plan',
-      spatter: 'Éclaboussure',
+      spatter: 'Éclabousser',
       pool: 'Flaque',
       trail: 'Traînée',
       colour: 'Couleur du sang',
@@ -4089,7 +4089,7 @@ const BloodandHonorMod = (() => {
       reset: 'Réinitialiser',
       rebuild: 'Recréer les aides de jeu',
       addLevel: 'Ajouter un niveau',
-      replace: 'Remplacer',
+      replace: 'Changer',
       default: 'Par défaut',
       remove: 'Retirer',
       addSelected: 'Ajouter la sélection',
@@ -4137,7 +4137,7 @@ const BloodandHonorMod = (() => {
     amounts: {
       light: 'Léger',
       moderate: 'Modéré',
-      heavy: 'Abondant',
+      heavy: 'Intense',
       off: 'Pas de sang',
     },
     amountFields: {
@@ -4176,9 +4176,9 @@ const BloodandHonorMod = (() => {
       followBloodied:
         'Le premier niveau commence au seuil Ensanglanté de DeathTracker : {percent} %.',
       amounts:
-        'Ce que signifient Léger, Modéré et Abondant. Les tailles sont un pourcentage de la largeur du jeton.',
+        'Ce que signifient Léger, Modéré et Intense. Les tailles sont un pourcentage de la largeur du jeton.',
       images:
-        "Remplacez une image par une adresse collée, ou sélectionnez une image sur la carte et appuyez sur Remplacer en laissant l'adresse vide.",
+        "Remplacez une image par une adresse collée, ou sélectionnez une image sur la carte et appuyez sur Changer en laissant l'adresse vide.",
     },
     levels: {
       row: 'Niveau {n}',
@@ -4235,7 +4235,7 @@ const BloodandHonorMod = (() => {
         "Définir ce que signifie une quantité : minimum et maximum d'éclaboussures par coup (1-5), taille en pourcentage de la largeur du jeton (25-300), chance de sang par coup et chance de traînée par déplacement (0-100).",
       amountReset: 'Revenir aux quantités par défaut.',
       imageSet:
-        "Remplacer l'une des neuf images par défaut (spatter1 à spatter6, pool1 à pool3), la rétablir ou la désactiver. Sans adresse, l'image sélectionnée est utilisée.",
+        "Changer l'une des neuf images par défaut (spatter1 à spatter6, pool1 à pool3), la rétablir ou la désactiver. Sans adresse, l'image sélectionnée est utilisée.",
       imageAdd:
         'Ajouter des images supplémentaires depuis une adresse ou depuis les images sélectionnées.',
       imageManage:
@@ -4363,9 +4363,9 @@ const BloodandHonorMod = (() => {
       levels: {
         heading: 'Niveaux et quantités de sang',
         points: [
-          'Un niveau est une part des points de vie maximum et une quantité de sang. Par défaut : Léger à 50 % ou moins, Modéré à 30 %, Abondant à 10 %, et une flaque à 0.',
+          'Un niveau est une part des points de vie maximum et une quantité de sang. Par défaut : Léger à 50 % ou moins, Modéré à 30 %, Intense à 10 %, et une flaque à 0.',
           'Modifiez, ajoutez ou retirez des niveaux (de un à cinq) depuis la carte Niveaux ou avec !blood level.',
-          "Léger, Modéré et Abondant sont aussi des réglages : le nombre d'éclaboussures par coup, leur taille, la chance de sang par coup et la chance de traînée par déplacement. Voyez la carte Quantités ou !blood amount.",
+          "Léger, Modéré et Intense sont aussi des réglages : le nombre d'éclaboussures par coup, leur taille, la chance de sang par coup et la chance de traînée par déplacement. Voyez la carte Quantités ou !blood amount.",
           'Si DeathTracker est installé, le premier niveau peut commencer au seuil Ensanglanté de DeathTracker.',
         ],
       },
@@ -4397,7 +4397,7 @@ const BloodandHonorMod = (() => {
           "Six images d'éclaboussure et trois images de flaque sont incluses. Les traînées utilisent les éclaboussures.",
           "Chaque marque est tournée selon un angle aléatoire lorsqu'elle est posée, de sorte que la même image paraît différente à chaque fois.",
           'Chacune des neuf peut être remplacée par votre propre image, rétablie ou désactivée, depuis la carte Images ou avec !blood image set.',
-          "Pour utiliser vos propres illustrations : déposez l'image sur la carte, sélectionnez-la, et appuyez sur Remplacer en laissant l'adresse vide. Des images supplémentaires peuvent être ajoutées de la même façon avec Ajouter la sélection.",
+          "Pour utiliser vos propres illustrations : déposez l'image sur la carte, sélectionnez-la, et appuyez sur Changer en laissant l'adresse vide. Des images supplémentaires peuvent être ajoutées de la même façon avec Ajouter la sélection.",
           'Seules les images téléversées dans une bibliothèque Roll20 peuvent être utilisées. Roll20 ne laisse pas les Mods placer des illustrations du Marketplace.',
           'Le sang rouge utilise les images rouges telles quelles. Les autres couleurs utilisent un jeu gris foncé qui est teinté. Votre propre image sert pour toutes les couleurs, avec la couleur comme teinte.',
         ],
@@ -4451,10 +4451,10 @@ const BloodandHonorMod = (() => {
           watch:
             'Rechercher les changements de points de vie faits par des Mods qui ne les signalent pas.',
           levels: 'Niveaux de sang par part des points de vie maximum. Voir !blood level.',
-          amounts: 'Ce que signifient Léger, Modéré et Abondant. Voir !blood amount.',
+          amounts: 'Ce que signifient Léger, Modéré et Intense. Voir !blood amount.',
           images: 'Les neuf images par défaut et les images supplémentaires. Voir !blood image.',
           showReadyMessage:
-            "Si une carte est chuchotée au MJ à chaque démarrage du Mod, avec des boutons pour le menu, l'Aide, les Réglages et Masquer au chargement. Désactivé par défaut.",
+            "Si une carte est chuchotée au MJ à chaque démarrage du Mod, avec des boutons pour le menu, l'Aide, les Réglages et Masquer au chargement. Inactif par défaut.",
         },
       },
       api: {
@@ -5025,8 +5025,8 @@ const BloodandHonorMod = (() => {
       limits: 'Όρια',
     },
     buttons: {
-      on: 'Ενεργό',
-      off: 'Ανενεργό',
+      on: 'Ανοιχτό',
+      off: 'Κλειστό',
       turnOn: 'Άνοιγμα',
       turnOff: 'Κλείσιμο',
       bloodOn: 'Αίμα ενεργό',
@@ -5058,7 +5058,7 @@ const BloodandHonorMod = (() => {
       rebuild: 'Αναδημιουργία φυλλαδίων',
       addLevel: 'Προσθήκη επιπέδου',
       replace: 'Αλλαγή εικόνας',
-      default: 'Προεπιλογή',
+      default: 'Αρχική',
       remove: 'Αφαίρεση',
       addSelected: 'Προσθήκη επιλεγμένων',
       hideReady: 'Απόκρυψη κατά τη φόρτωση',
@@ -5396,7 +5396,7 @@ const BloodandHonorMod = (() => {
           hpBar:
             'Η μπάρα που κρατά τους πόντους ζωής: auto, 1, 2 ή 3. Το auto ακολουθεί το DeathTracker, μετά το HealthColors, μετά τη μπάρα 1.',
           followBloodied:
-            'Ενεργό: το πρώτο επίπεδο αίματος ξεκινά στο όριο «Αιμόφυρτος» του DeathTracker. Απαιτεί DeathTracker.',
+            'Ανοιχτό: το πρώτο επίπεδο αίματος ξεκινά στο όριο «Αιμόφυρτος» του DeathTracker. Απαιτεί DeathTracker.',
           bleeders:
             'Ποιος αιμορραγεί: all, players, npcs ή selected (μόνο token σημειωμένα με set bleed on).',
           spatter:
@@ -6007,7 +6007,7 @@ const BloodandHonorMod = (() => {
       rebuild: 'Jegyzetek újraépítése',
       addLevel: 'Szint hozzáadása',
       replace: 'Csere',
-      default: 'Alapérték',
+      default: 'Eredeti',
       remove: 'Eltávolítás',
       addSelected: 'Kijelöltek hozzáadása',
       hideReady: 'Elrejtés betöltéskor',
@@ -6486,8 +6486,8 @@ const BloodandHonorMod = (() => {
       reset: 'Ripristina',
       rebuild: 'Ricrea gli handout',
       addLevel: 'Aggiungi un livello',
-      replace: 'Sostituisci',
-      default: 'Predefinita',
+      replace: 'Cambia',
+      default: 'Originale',
       remove: 'Rimuovi',
       addSelected: 'Aggiungi selezionati',
       hideReady: 'Nascondi al caricamento',
@@ -6534,7 +6534,7 @@ const BloodandHonorMod = (() => {
     amounts: {
       light: 'Leggero',
       moderate: 'Moderato',
-      heavy: 'Abbondante',
+      heavy: 'Intenso',
       off: 'Niente sangue',
     },
     amountFields: {
@@ -6573,9 +6573,9 @@ const BloodandHonorMod = (() => {
       followBloodied:
         'Il primo livello inizia dalla soglia Sanguinante di DeathTracker: {percent}%.',
       amounts:
-        'Che cosa significano Leggero, Moderato e Abbondante. Le dimensioni sono una percentuale della larghezza del token.',
+        'Che cosa significano Leggero, Moderato e Intenso. Le dimensioni sono una percentuale della larghezza del token.',
       images:
-        "Sostituisci un'immagine incollando un indirizzo, oppure seleziona un'immagine sulla mappa e premi Sostituisci lasciando vuoto l'indirizzo.",
+        "Cambia un'immagine incollando un indirizzo, oppure seleziona un'immagine sulla mappa e premi Cambia lasciando vuoto l'indirizzo.",
     },
     levels: {
       row: 'Livello {n}',
@@ -6760,9 +6760,9 @@ const BloodandHonorMod = (() => {
       levels: {
         heading: 'Livelli e quantità di sangue',
         points: [
-          'Un livello è una parte dei punti ferita massimi e una quantità di sangue. I valori predefiniti: Leggero al 50% o meno, Moderato al 30%, Abbondante al 10% e una pozza a 0.',
+          'Un livello è una parte dei punti ferita massimi e una quantità di sangue. I valori predefiniti: Leggero al 50% o meno, Moderato al 30%, Intenso al 10% e una pozza a 0.',
           'Cambia, aggiungi o rimuovi livelli (da uno a cinque) dal riquadro Livelli o con !blood level.',
-          'Anche Leggero, Moderato e Abbondante sono impostazioni: quanti schizzi dà un colpo, la loro dimensione, la probabilità di sangue a ogni colpo e la probabilità di scia a ogni movimento. Vedi il riquadro Quantità o !blood amount.',
+          'Anche Leggero, Moderato e Intenso sono impostazioni: quanti schizzi dà un colpo, la loro dimensione, la probabilità di sangue a ogni colpo e la probabilità di scia a ogni movimento. Vedi il riquadro Quantità o !blood amount.',
           'Con DeathTracker installato, il primo livello può iniziare dalla soglia Sanguinante di DeathTracker.',
         ],
       },
@@ -6794,7 +6794,7 @@ const BloodandHonorMod = (() => {
           'Sono incluse sei immagini di schizzi e tre immagini di pozze. Le scie usano gli schizzi.',
           'Ogni segno viene ruotato di un angolo casuale quando viene posato, così la stessa immagine appare diversa ogni volta.',
           'Ognuna delle nove può essere sostituita con una tua immagine, ripristinata o disattivata, dal riquadro Immagini o con !blood image set.',
-          "Per usare la tua grafica: trascinala sulla mappa, selezionala e premi Sostituisci lasciando vuoto l'indirizzo. Altre immagini si aggiungono allo stesso modo con Aggiungi selezionati.",
+          "Per usare la tua grafica: trascinala sulla mappa, selezionala e premi Cambia lasciando vuoto l'indirizzo. Altre immagini si aggiungono allo stesso modo con Aggiungi selezionati.",
           'Si possono usare solo immagini caricate in una libreria di Roll20. Roll20 non permette ai Mod di piazzare grafica del Marketplace.',
           'Il sangue rosso usa le immagini rosse così come sono. Gli altri colori usano una serie grigio scuro che viene tinta. Una tua immagine vale per tutti i colori, con il colore come tinta.',
         ],
@@ -6846,7 +6846,7 @@ const BloodandHonorMod = (() => {
           playersClear: 'Se i giocatori possono pulire il sangue sulla loro pagina.',
           watch: 'Cerca i cambi di punti ferita fatti da Mod che non li segnalano.',
           levels: 'Livelli di sangue per parte dei punti ferita massimi. Vedi !blood level.',
-          amounts: 'Che cosa significano Leggero, Moderato e Abbondante. Vedi !blood amount.',
+          amounts: 'Che cosa significano Leggero, Moderato e Intenso. Vedi !blood amount.',
           images: 'Le nove immagini predefinite e quelle aggiunte. Vedi !blood image.',
           showReadyMessage:
             "Se al Master viene sussurrato un riquadro a ogni avvio del Mod, con pulsanti per il menu, l'Aiuto, le Impostazioni e Nascondi al caricamento. Disattivato per impostazione predefinita.",
@@ -6970,7 +6970,7 @@ const BloodandHonorMod = (() => {
       rebuild: 'ハンドアウトを再作成',
       addLevel: '段階を追加',
       replace: '置き換え',
-      default: 'デフォルト',
+      default: '既定',
       remove: '削除',
       addSelected: '選択を追加',
       hideReady: '読み込み時に隠す',
@@ -7065,7 +7065,7 @@ const BloodandHonorMod = (() => {
       line: '{percent}% 以下: {amount}',
     },
     images: {
-      default: 'デフォルト',
+      default: '既定',
       replaced: '置き換え済み',
       off: 'オフ',
       extra: {
@@ -7079,7 +7079,7 @@ const BloodandHonorMod = (() => {
       unnamedPage: '名前のないページ',
       unnamed: '名前のないトークン',
       fromSetting: 'あなたの設定',
-      fromDefault: 'デフォルト',
+      fromDefault: '既定',
       bar: 'バー {bar}（{from}による）',
       counts: 'ページごとの血',
       countsNote:
@@ -7094,7 +7094,7 @@ const BloodandHonorMod = (() => {
       onOff: 'ゲーム全体で血をオンまたはオフにします。',
       page: '今いるページで血をオンまたはオフにします。',
       clear:
-        '血を消します: 自分のページ（デフォルト）、選択中のトークンの周囲、またはすべてのページ。 --sweep を付けると、記録から漏れた血やバージョン 0.8 が残した血も消します。',
+        '血を消します: 自分のページ（既定）、選択中のトークンの周囲、またはすべてのページ。 --sweep を付けると、記録から漏れた血やバージョン 0.8 が残した血も消します。',
       undo: '直前の被弾または移動で出た血を消します。',
       front: '自分のページの血をマップ画像の手前に戻します。',
       spatter: '選択中の各トークンの位置に血しぶきを置きます。',
@@ -7912,7 +7912,7 @@ const BloodandHonorMod = (() => {
       rebuild: 'Odbuduj handouty',
       addLevel: 'Dodaj poziom',
       replace: 'Zastąp',
-      default: 'Domyślny',
+      default: 'Oryginał',
       remove: 'Usuń',
       addSelected: 'Dodaj zaznaczone',
       hideReady: 'Ukryj przy wczytaniu',
@@ -7958,7 +7958,7 @@ const BloodandHonorMod = (() => {
     },
     amounts: {
       light: 'Lekka',
-      moderate: 'Umiarkowana',
+      moderate: 'Średnia',
       heavy: 'Obfita',
       off: 'Bez krwi',
     },
@@ -7998,7 +7998,7 @@ const BloodandHonorMod = (() => {
       followBloodied:
         'Pierwszy poziom zaczyna się od progu Zakrwawiony z DeathTrackera: {percent}%.',
       amounts:
-        'Co oznaczają ilości Lekka, Umiarkowana i Obfita. Rozmiary to procent szerokości żetonu.',
+        'Co oznaczają ilości Lekka, Średnia i Obfita. Rozmiary to procent szerokości żetonu.',
       images:
         'Zastąp obraz wklejonym adresem albo zaznacz jedną grafikę na mapie i naciśnij Zastąp, zostawiając adres pusty.',
     },
@@ -8179,9 +8179,9 @@ const BloodandHonorMod = (() => {
       levels: {
         heading: 'Poziomy i ilości krwi',
         points: [
-          'Poziom to część maksymalnych punktów wytrzymałości i ilość krwi. Domyślnie: Lekka przy 50% lub poniżej, Umiarkowana przy 30%, Obfita przy 10% oraz kałuża przy 0.',
+          'Poziom to część maksymalnych punktów wytrzymałości i ilość krwi. Domyślnie: Lekka przy 50% lub poniżej, Średnia przy 30%, Obfita przy 10% oraz kałuża przy 0.',
           'Poziomy (od jednego do pięciu) zmienisz, dodasz lub usuniesz na karcie Poziomy albo poleceniem !blood level.',
-          'Lekka, Umiarkowana i Obfita to także ustawienia: ile rozbryzgów daje trafienie, ich rozmiar, szansa na krew przy trafieniu i szansa na ślad przy ruchu. Zobacz kartę Ilości albo !blood amount.',
+          'Lekka, Średnia i Obfita to także ustawienia: ile rozbryzgów daje trafienie, ich rozmiar, szansa na krew przy trafieniu i szansa na ślad przy ruchu. Zobacz kartę Ilości albo !blood amount.',
           'Gdy zainstalowany jest DeathTracker, pierwszy poziom może zaczynać się od jego progu Zakrwawiony.',
         ],
       },
@@ -8267,7 +8267,7 @@ const BloodandHonorMod = (() => {
             'Wyszukuj zmiany punktów wytrzymałości wprowadzone przez Mody, które ich nie zgłaszają.',
           levels:
             'Poziomy krwi według części maksymalnych punktów wytrzymałości. Zobacz !blood level.',
-          amounts: 'Co oznaczają ilości Lekka, Umiarkowana i Obfita. Zobacz !blood amount.',
+          amounts: 'Co oznaczają ilości Lekka, Średnia i Obfita. Zobacz !blood amount.',
           images: 'Dziewięć domyślnych obrazów i wszystkie dodatkowe. Zobacz !blood image.',
           showReadyMessage:
             'Czy przy każdym uruchomieniu Moda MG dostaje szeptem kartę z przyciskami menu, Pomocy, Ustawień i Ukryj przy wczytaniu. Domyślnie wyłączone.',
@@ -8358,8 +8358,8 @@ const BloodandHonorMod = (() => {
       limits: 'Limites',
     },
     buttons: {
-      on: 'Ligado',
-      off: 'Desligado',
+      on: 'Ativo',
+      off: 'Inativo',
       turnOn: 'Ligar',
       turnOff: 'Desligar',
       bloodOn: 'Ligar sangue',
@@ -8390,8 +8390,8 @@ const BloodandHonorMod = (() => {
       reset: 'Repor',
       rebuild: 'Recriar folhetos',
       addLevel: 'Adicionar um nível',
-      replace: 'Substituir',
-      default: 'Predefinição',
+      replace: 'Trocar',
+      default: 'Original',
       remove: 'Remover',
       addSelected: 'Adicionar selecionados',
       hideReady: 'Ocultar ao carregar',
@@ -8437,7 +8437,7 @@ const BloodandHonorMod = (() => {
     },
     amounts: {
       light: 'Ligeiro',
-      moderate: 'Moderado',
+      moderate: 'Médio',
       heavy: 'Intenso',
       off: 'Sem sangue',
     },
@@ -8477,9 +8477,9 @@ const BloodandHonorMod = (() => {
       followBloodied:
         'O primeiro nível começa no limiar de Ensanguentado do DeathTracker: {percent}%.',
       amounts:
-        'O que significam Ligeiro, Moderado e Intenso. Os tamanhos são uma percentagem da largura do token.',
+        'O que significam Ligeiro, Médio e Intenso. Os tamanhos são uma percentagem da largura do token.',
       images:
-        'Substitua uma imagem colando um endereço, ou selecione um gráfico no mapa e prima Substituir deixando o endereço vazio.',
+        'Substitua uma imagem colando um endereço, ou selecione um gráfico no mapa e prima Trocar deixando o endereço vazio.',
     },
     levels: {
       row: 'Nível {n}',
@@ -8660,9 +8660,9 @@ const BloodandHonorMod = (() => {
       levels: {
         heading: 'Níveis e quantidades de sangue',
         points: [
-          'Um nível é uma fração dos pontos de vida máximos e uma quantidade de sangue. As predefinições: Ligeiro com 50% ou menos, Moderado com 30%, Intenso com 10% e uma poça com 0.',
+          'Um nível é uma fração dos pontos de vida máximos e uma quantidade de sangue. As predefinições: Ligeiro com 50% ou menos, Médio com 30%, Intenso com 10% e uma poça com 0.',
           'Altere, adicione ou remova níveis (de um a cinco) no cartão Níveis ou com !blood level.',
-          'Ligeiro, Moderado e Intenso também são definições: quantos salpicos dá um golpe, o tamanho deles, a probabilidade de sangue por golpe e a probabilidade de rasto por movimento. Veja o cartão Quantidades ou !blood amount.',
+          'Ligeiro, Médio e Intenso também são definições: quantos salpicos dá um golpe, o tamanho deles, a probabilidade de sangue por golpe e a probabilidade de rasto por movimento. Veja o cartão Quantidades ou !blood amount.',
           'Com o DeathTracker instalado, o primeiro nível pode começar no limiar de Ensanguentado do DeathTracker.',
         ],
       },
@@ -8694,7 +8694,7 @@ const BloodandHonorMod = (() => {
           'Estão incluídas seis imagens de salpico e três imagens de poça. Os rastos usam os salpicos.',
           'Cada marca é rodada para um ângulo aleatório ao ser colocada, pelo que a mesma imagem parece diferente de cada vez.',
           'Cada uma das nove pode ser substituída por uma imagem sua, reposta ou desligada, no cartão Imagens ou com !blood image set.',
-          'Para usar a sua própria arte: largue-a no mapa, selecione-a e prima Substituir deixando o endereço vazio. Podem ser adicionadas mais imagens da mesma forma com Adicionar selecionados.',
+          'Para usar a sua própria arte: largue-a no mapa, selecione-a e prima Trocar deixando o endereço vazio. Podem ser adicionadas mais imagens da mesma forma com Adicionar selecionados.',
           'Só podem ser usadas imagens carregadas para uma biblioteca do Roll20. O Roll20 não permite que os Mods coloquem arte do Marketplace.',
           'O sangue vermelho usa as imagens vermelhas tal como são. As outras cores usam um conjunto cinzento-escuro que é tingido. Uma imagem sua é usada para todas as cores, com a cor aplicada como tonalidade.',
         ],
@@ -8727,7 +8727,7 @@ const BloodandHonorMod = (() => {
           hpBar:
             'A barra que guarda os pontos de vida: auto, 1, 2 ou 3. Auto segue o DeathTracker, depois o HealthColors, depois a barra 1.',
           followBloodied:
-            'Ligado: o primeiro nível de sangue começa no limiar de Ensanguentado do DeathTracker. Requer o DeathTracker.',
+            'Ativo: o primeiro nível de sangue começa no limiar de Ensanguentado do DeathTracker. Requer o DeathTracker.',
           bleeders:
             'Quem sangra: all, players, npcs ou selected (apenas tokens marcados com set bleed on).',
           spatter: 'Salpicos quando um token dentro de um nível de sangue é atingido.',
@@ -8746,7 +8746,7 @@ const BloodandHonorMod = (() => {
           playersClear: 'Se os jogadores podem limpar o sangue da página deles.',
           watch: 'Procura alterações de pontos de vida feitas por Mods que não as comunicam.',
           levels: 'Níveis de sangue por fração dos pontos de vida máximos. Veja !blood level.',
-          amounts: 'O que significam Ligeiro, Moderado e Intenso. Veja !blood amount.',
+          amounts: 'O que significam Ligeiro, Médio e Intenso. Veja !blood amount.',
           images: 'As nove imagens predefinidas e as adicionais. Veja !blood image.',
           showReadyMessage:
             'Se um cartão é sussurrado ao GM sempre que o Mod arranca, com botões para o menu, a Ajuda, as Definições e Ocultar ao carregar. Desativado por predefinição.',
@@ -8838,8 +8838,8 @@ const BloodandHonorMod = (() => {
       limits: 'Limites',
     },
     buttons: {
-      on: 'Ligado',
-      off: 'Desligado',
+      on: 'Ativo',
+      off: 'Inativo',
       turnOn: 'Ligar',
       turnOff: 'Desligar',
       bloodOn: 'Ligar sangue',
@@ -8870,7 +8870,7 @@ const BloodandHonorMod = (() => {
       reset: 'Redefinir',
       rebuild: 'Recriar folhetos',
       addLevel: 'Adicionar um nível',
-      replace: 'Substituir',
+      replace: 'Trocar',
       default: 'Padrão',
       remove: 'Remover',
       addSelected: 'Adicionar selecionados',
@@ -8917,7 +8917,7 @@ const BloodandHonorMod = (() => {
     },
     amounts: {
       light: 'Leve',
-      moderate: 'Moderado',
+      moderate: 'Médio',
       heavy: 'Intenso',
       off: 'Sem sangue',
     },
@@ -8957,9 +8957,9 @@ const BloodandHonorMod = (() => {
       followBloodied:
         'O primeiro nível começa no limite de Ensanguentado do DeathTracker: {percent}%.',
       amounts:
-        'O que significam Leve, Moderado e Intenso. Os tamanhos são uma porcentagem da largura do token.',
+        'O que significam Leve, Médio e Intenso. Os tamanhos são uma porcentagem da largura do token.',
       images:
-        'Substitua uma imagem colando um endereço, ou selecione um gráfico no mapa e pressione Substituir deixando o endereço vazio.',
+        'Substitua uma imagem colando um endereço, ou selecione um gráfico no mapa e pressione Trocar deixando o endereço vazio.',
     },
     levels: {
       row: 'Nível {n}',
@@ -9140,9 +9140,9 @@ const BloodandHonorMod = (() => {
       levels: {
         heading: 'Níveis e quantidades de sangue',
         points: [
-          'Um nível é uma fração dos pontos de vida máximos e uma quantidade de sangue. Os padrões: Leve com 50% ou menos, Moderado com 30%, Intenso com 10% e uma poça com 0.',
+          'Um nível é uma fração dos pontos de vida máximos e uma quantidade de sangue. Os padrões: Leve com 50% ou menos, Médio com 30%, Intenso com 10% e uma poça com 0.',
           'Altere, adicione ou remova níveis (de um a cinco) no cartão Níveis ou com !blood level.',
-          'Leve, Moderado e Intenso também são configurações: quantos respingos um golpe produz, o tamanho deles, a chance de sangue por golpe e a chance de rastro por movimento. Veja o cartão Quantidades ou !blood amount.',
+          'Leve, Médio e Intenso também são configurações: quantos respingos um golpe produz, o tamanho deles, a chance de sangue por golpe e a chance de rastro por movimento. Veja o cartão Quantidades ou !blood amount.',
           'Com o DeathTracker instalado, o primeiro nível pode começar no limite de Ensanguentado do DeathTracker.',
         ],
       },
@@ -9174,7 +9174,7 @@ const BloodandHonorMod = (() => {
           'Seis imagens de respingo e três imagens de poça estão incluídas. Os rastros usam os respingos.',
           'Cada marca é girada em um ângulo aleatório ao ser colocada, de modo que a mesma imagem parece diferente a cada vez.',
           'Cada uma das nove pode ser substituída por uma imagem sua, restaurada ou desligada, no cartão Imagens ou com !blood image set.',
-          'Para usar sua própria arte: solte-a no mapa, selecione-a e pressione Substituir deixando o endereço vazio. Mais imagens podem ser adicionadas da mesma forma com Adicionar selecionados.',
+          'Para usar sua própria arte: solte-a no mapa, selecione-a e pressione Trocar deixando o endereço vazio. Mais imagens podem ser adicionadas da mesma forma com Adicionar selecionados.',
           'Só podem ser usadas imagens enviadas para uma biblioteca do Roll20. O Roll20 não permite que Mods coloquem arte do Marketplace.',
           'O sangue vermelho usa as imagens vermelhas como estão. As outras cores usam um conjunto cinza-escuro que recebe a tonalidade. Uma imagem sua é usada para todas as cores, com a cor aplicada como tonalidade.',
         ],
@@ -9207,7 +9207,7 @@ const BloodandHonorMod = (() => {
           hpBar:
             'A barra que guarda os pontos de vida: auto, 1, 2 ou 3. Auto segue o DeathTracker, depois o HealthColors, depois a barra 1.',
           followBloodied:
-            'Ligado: o primeiro nível de sangue começa no limite de Ensanguentado do DeathTracker. Requer o DeathTracker.',
+            'Ativo: o primeiro nível de sangue começa no limite de Ensanguentado do DeathTracker. Requer o DeathTracker.',
           bleeders:
             'Quem sangra: all, players, npcs ou selected (somente tokens marcados com set bleed on).',
           spatter: 'Respingos quando um token dentro de um nível de sangue é atingido.',
@@ -9226,7 +9226,7 @@ const BloodandHonorMod = (() => {
           playersClear: 'Se os jogadores podem limpar o sangue da página deles.',
           watch: 'Procura mudanças de pontos de vida feitas por Mods que não as informam.',
           levels: 'Níveis de sangue por fração dos pontos de vida máximos. Veja !blood level.',
-          amounts: 'O que significam Leve, Moderado e Intenso. Veja !blood amount.',
+          amounts: 'O que significam Leve, Médio e Intenso. Veja !blood amount.',
           images: 'As nove imagens padrão e as adicionais. Veja !blood image.',
           showReadyMessage:
             'Se um cartão é sussurrado ao Mestre sempre que o Mod inicia, com botões para o menu, a Ajuda, as Configurações e Ocultar ao carregar. Desativado por padrão.',
@@ -9350,8 +9350,8 @@ const BloodandHonorMod = (() => {
       reset: 'Сбросить',
       rebuild: 'Пересоздать материалы',
       addLevel: 'Добавить уровень',
-      replace: 'Заменить',
-      default: 'По умолчанию',
+      replace: 'Сменить',
+      default: 'Обычное',
       remove: 'Удалить',
       addSelected: 'Добавить выбранные',
       hideReady: 'Скрыть при загрузке',
@@ -9397,7 +9397,7 @@ const BloodandHonorMod = (() => {
     },
     amounts: {
       light: 'Слабое',
-      moderate: 'Умеренное',
+      moderate: 'Среднее',
       heavy: 'Сильное',
       off: 'Без крови',
     },
@@ -9437,9 +9437,9 @@ const BloodandHonorMod = (() => {
       followBloodied:
         'Первый уровень начинается с порога «Окровавлен» из DeathTracker: {percent}%.',
       amounts:
-        'Что означают «Слабое», «Умеренное» и «Сильное». Размеры заданы в процентах от ширины токена.',
+        'Что означают «Слабое», «Среднее» и «Сильное». Размеры заданы в процентах от ширины токена.',
       images:
-        'Замените изображение, вставив адрес, либо выберите одно изображение на карте и нажмите «Заменить», оставив адрес пустым.',
+        'Замените изображение, вставив адрес, либо выберите одно изображение на карте и нажмите «Сменить», оставив адрес пустым.',
     },
     levels: {
       row: 'Уровень {n}',
@@ -9494,7 +9494,7 @@ const BloodandHonorMod = (() => {
         'Задать, что означает количество: минимум и максимум брызг за попадание (1-5), размер в процентах от ширины токена (25-300), шанс при попадании и шанс следа при перемещении (0-100).',
       amountReset: 'Вернуть стандартные значения количества.',
       imageSet:
-        'Заменить одно из девяти стандартных изображений (от spatter1 до spatter6, от pool1 до pool3), восстановить его или выключить. Если адрес не указан, берётся выбранное изображение.',
+        'Сменить одно из девяти стандартных изображений (от spatter1 до spatter6, от pool1 до pool3), восстановить его или выключить. Если адрес не указан, берётся выбранное изображение.',
       imageAdd: 'Добавить дополнительные изображения по адресу или из выбранных изображений.',
       imageManage:
         'Показать изображения, удалить дополнительное изображение или вернуть девять стандартных.',
@@ -9619,9 +9619,9 @@ const BloodandHonorMod = (() => {
       levels: {
         heading: 'Уровни и количество крови',
         points: [
-          'Уровень — это доля от максимума хитов плюс количество крови. По умолчанию: «Слабое» при 50% или ниже, «Умеренное» при 30%, «Сильное» при 10% и лужа при 0.',
+          'Уровень — это доля от максимума хитов плюс количество крови. По умолчанию: «Слабое» при 50% или ниже, «Среднее» при 30%, «Сильное» при 10% и лужа при 0.',
           'Меняйте, добавляйте и удаляйте уровни (от одного до пяти) в карточке «Уровни» или командой !blood level.',
-          '«Слабое», «Умеренное» и «Сильное» тоже настраиваются: сколько брызг даёт попадание, их размер, шанс крови при попадании и шанс следа при перемещении. Смотрите карточку «Количество» или !blood amount.',
+          '«Слабое», «Среднее» и «Сильное» тоже настраиваются: сколько брызг даёт попадание, их размер, шанс крови при попадании и шанс следа при перемещении. Смотрите карточку «Количество» или !blood amount.',
           'Если установлен DeathTracker, первый уровень может начинаться с его порога «Окровавлен».',
         ],
       },
@@ -9653,7 +9653,7 @@ const BloodandHonorMod = (() => {
           'В комплекте шесть изображений брызг и три изображения луж. Для следов используются брызги.',
           'Каждое пятно при появлении поворачивается на случайный угол, поэтому одно и то же изображение каждый раз выглядит по-разному.',
           'Каждое из девяти можно заменить своим изображением, восстановить или выключить в карточке «Изображения» или командой !blood image set.',
-          'Чтобы использовать свой рисунок, перетащите его на карту, выберите и нажмите «Заменить», оставив адрес пустым. Так же можно добавить дополнительные изображения кнопкой «Добавить выбранные».',
+          'Чтобы использовать свой рисунок, перетащите его на карту, выберите и нажмите «Сменить», оставив адрес пустым. Так же можно добавить дополнительные изображения кнопкой «Добавить выбранные».',
           'Можно использовать только изображения, загруженные в библиотеку Roll20. Roll20 не позволяет Модам размещать изображения из Marketplace.',
           'Красная кровь использует красные изображения как есть. Для остальных цветов берётся тёмно-серый набор, который тонируется. Ваше собственное изображение используется для всех цветов, а цвет накладывается как оттенок.',
         ],
@@ -9705,7 +9705,7 @@ const BloodandHonorMod = (() => {
           playersClear: 'Могут ли игроки убирать кровь на своей странице.',
           watch: 'Искать изменения хитов, сделанные Модами, которые о них не сообщают.',
           levels: 'Уровни крови по доле от максимума хитов. Смотрите !blood level.',
-          amounts: 'Что означают «Слабое», «Умеренное» и «Сильное». Смотрите !blood amount.',
+          amounts: 'Что означают «Слабое», «Среднее» и «Сильное». Смотрите !blood amount.',
           images: 'Девять стандартных изображений и все дополнительные. Смотрите !blood image.',
           showReadyMessage:
             'Отправлять ли Мастеру шёпотом карточку при каждом запуске Мода, с кнопками меню, справки, настроек и «Скрыть при загрузке». По умолчанию выключено.',
@@ -9796,8 +9796,8 @@ const BloodandHonorMod = (() => {
       limits: 'Límites',
     },
     buttons: {
-      on: 'Activado',
-      off: 'Desactivado',
+      on: 'Activo',
+      off: 'Inactivo',
       turnOn: 'Activar',
       turnOff: 'Desactivar',
       bloodOn: 'Sangre activada',
@@ -9875,8 +9875,8 @@ const BloodandHonorMod = (() => {
     },
     amounts: {
       light: 'Leve',
-      moderate: 'Moderada',
-      heavy: 'Abundante',
+      moderate: 'Media',
+      heavy: 'Intensa',
       off: 'Sin sangre',
     },
     amountFields: {
@@ -9915,7 +9915,7 @@ const BloodandHonorMod = (() => {
       followBloodied:
         'El primer nivel empieza en el umbral Ensangrentado de DeathTracker: {percent}%.',
       amounts:
-        'Qué significan Leve, Moderada y Abundante. Los tamaños son un porcentaje del ancho del token.',
+        'Qué significan Leve, Media y Intensa. Los tamaños son un porcentaje del ancho del token.',
       images:
         'Sustituye una imagen pegando una dirección, o selecciona un gráfico en el mapa y pulsa Sustituir dejando la dirección vacía.',
     },
@@ -10099,9 +10099,9 @@ const BloodandHonorMod = (() => {
       levels: {
         heading: 'Niveles y cantidades de sangre',
         points: [
-          'Un nivel es una parte de los puntos de golpe máximos y una cantidad de sangre. Por defecto: Leve al 50% o menos, Moderada al 30%, Abundante al 10% y un charco a 0.',
+          'Un nivel es una parte de los puntos de golpe máximos y una cantidad de sangre. Por defecto: Leve al 50% o menos, Media al 30%, Intensa al 10% y un charco a 0.',
           'Cambia, añade o quita niveles (de uno a cinco) desde la tarjeta Niveles o con !blood level.',
-          'Leve, Moderada y Abundante también son ajustes: cuántas salpicaduras da un golpe, su tamaño, la probabilidad de sangre al recibir un golpe y la probabilidad de rastro al moverse. Consulta la tarjeta Cantidades o !blood amount.',
+          'Leve, Media y Intensa también son ajustes: cuántas salpicaduras da un golpe, su tamaño, la probabilidad de sangre al recibir un golpe y la probabilidad de rastro al moverse. Consulta la tarjeta Cantidades o !blood amount.',
           'Con DeathTracker instalado, el primer nivel puede empezar en el umbral Ensangrentado de DeathTracker.',
         ],
       },
@@ -10166,7 +10166,7 @@ const BloodandHonorMod = (() => {
           hpBar:
             'La barra que contiene los puntos de golpe: auto, 1, 2 o 3. Auto sigue a DeathTracker, luego a HealthColors y luego la barra 1.',
           followBloodied:
-            'Activado: el primer nivel de sangre empieza en el umbral Ensangrentado de DeathTracker. Requiere DeathTracker.',
+            'Activo: el primer nivel de sangre empieza en el umbral Ensangrentado de DeathTracker. Requiere DeathTracker.',
           bleeders:
             'Quién sangra: all, players, npcs o selected (solo los tokens marcados con set bleed on).',
           spatter: 'Salpicaduras cuando un token dentro de un nivel de sangre recibe un golpe.',
@@ -10186,10 +10186,10 @@ const BloodandHonorMod = (() => {
           watch: 'Busca cambios de puntos de golpe hechos por Mods que no los comunican.',
           levels:
             'Niveles de sangre según la parte de los puntos de golpe máximos. Consulta !blood level.',
-          amounts: 'Qué significan Leve, Moderada y Abundante. Consulta !blood amount.',
+          amounts: 'Qué significan Leve, Media y Intensa. Consulta !blood amount.',
           images: 'Las nueve imágenes por defecto y las añadidas. Consulta !blood image.',
           showReadyMessage:
-            'Si se susurra al DJ una tarjeta cada vez que se inicia el Mod, con botones para el menú, la Ayuda, los Ajustes y Ocultar al cargar. Desactivado por defecto.',
+            'Si se susurra al DJ una tarjeta cada vez que se inicia el Mod, con botones para el menú, la Ayuda, los Ajustes y Ocultar al cargar. Inactivo por defecto.',
         },
       },
       api: {
@@ -10788,7 +10788,7 @@ const BloodandHonorMod = (() => {
       rebuild: 'Notları yeniden oluştur',
       addLevel: 'Seviye ekle',
       replace: 'Değiştir',
-      default: 'Varsayılan',
+      default: 'Orijinal',
       remove: 'Kaldır',
       addSelected: 'Seçilileri ekle',
       hideReady: 'Başlangıçta gizle',
@@ -11261,8 +11261,8 @@ const BloodandHonorMod = (() => {
       reset: 'Скинути',
       rebuild: 'Перестворити матеріали',
       addLevel: 'Додати рівень',
-      replace: 'Замінити',
-      default: 'Стандартне',
+      replace: 'Змінити',
+      default: 'Типове',
       remove: 'Вилучити',
       addSelected: 'Додати вибране',
       hideReady: 'Не показувати при запуску',
@@ -11349,7 +11349,7 @@ const BloodandHonorMod = (() => {
         'Перший рівень починається з порога «Закривавлений» у DeathTracker: {percent}%.',
       amounts: 'Що означають Легка, Помірна та Сильна. Розміри вказано у відсотках ширини токена.',
       images:
-        'Замініть зображення вставленою адресою або виберіть одне зображення на мапі й натисніть «Замінити», залишивши адресу порожньою.',
+        'Замініть зображення вставленою адресою або виберіть одне зображення на мапі й натисніть «Змінити», залишивши адресу порожньою.',
     },
     levels: {
       row: 'Рівень {n}',
@@ -11404,7 +11404,7 @@ const BloodandHonorMod = (() => {
         'Задати, що означає кількість: найменше й найбільше бризок за удар (1-5), розмір у відсотках ширини токена (25-300), шанс крові від удару та шанс сліду під час руху (0-100).',
       amountReset: 'Повернутися до стандартних кількостей.',
       imageSet:
-        "Замінити одне з дев'яти стандартних зображень (від spatter1 до spatter6, від pool1 до pool3), відновити його або вимкнути. Якщо адресу не вказано, береться вибране зображення.",
+        "Змінити одне з дев'яти стандартних зображень (від spatter1 до spatter6, від pool1 до pool3), відновити його або вимкнути. Якщо адресу не вказано, береться вибране зображення.",
       imageAdd: 'Додати ще зображення за адресою або з вибраних зображень.',
       imageManage:
         "Показати зображення, вилучити додаткове зображення або повернутися до дев'яти стандартних.",
@@ -11562,7 +11562,7 @@ const BloodandHonorMod = (() => {
           'У комплекті шість зображень бризок і три зображення калюж. Сліди використовують зображення бризок.',
           'Кожна пляма під час появи повертається на випадковий кут, тому те саме зображення щоразу виглядає по-іншому.',
           "Кожне з дев'яти можна замінити власним зображенням, відновити або вимкнути на картці «Зображення» або командою !blood image set.",
-          'Щоб використати власний малюнок, перетягніть його на мапу, виберіть і натисніть «Замінити», залишивши адресу порожньою. Так само можна додати ще зображення кнопкою «Додати вибране».',
+          'Щоб використати власний малюнок, перетягніть його на мапу, виберіть і натисніть «Змінити», залишивши адресу порожньою. Так само можна додати ще зображення кнопкою «Додати вибране».',
           'Можна використовувати лише зображення, завантажені до бібліотеки Roll20. Roll20 не дозволяє Модам розміщувати зображення з Marketplace.',
           'Червона кров використовує червоні зображення як є. Інші кольори використовують темно-сірий набір, який тонується. Ваше власне зображення використовується для кожного кольору, а колір накладається як відтінок.',
         ],

@@ -24,8 +24,8 @@ export default {
     limits: 'Όρια',
   },
   buttons: {
-    on: 'Ενεργό',
-    off: 'Ανενεργό',
+    on: 'Ανοιχτό',
+    off: 'Κλειστό',
     turnOn: 'Άνοιγμα',
     turnOff: 'Κλείσιμο',
     bloodOn: 'Αίμα ενεργό',
@@ -57,7 +57,7 @@ export default {
     rebuild: 'Αναδημιουργία φυλλαδίων',
     addLevel: 'Προσθήκη επιπέδου',
     replace: 'Αλλαγή εικόνας',
-    default: 'Προεπιλογή',
+    default: 'Αρχική',
     remove: 'Αφαίρεση',
     addSelected: 'Προσθήκη επιλεγμένων',
     hideReady: 'Απόκρυψη κατά τη φόρτωση',
@@ -394,7 +394,7 @@ export default {
         hpBar:
           'Η μπάρα που κρατά τους πόντους ζωής: auto, 1, 2 ή 3. Το auto ακολουθεί το DeathTracker, μετά το HealthColors, μετά τη μπάρα 1.',
         followBloodied:
-          'Ενεργό: το πρώτο επίπεδο αίματος ξεκινά στο όριο «Αιμόφυρτος» του DeathTracker. Απαιτεί DeathTracker.',
+          'Ανοιχτό: το πρώτο επίπεδο αίματος ξεκινά στο όριο «Αιμόφυρτος» του DeathTracker. Απαιτεί DeathTracker.',
         bleeders:
           'Ποιος αιμορραγεί: all, players, npcs ή selected (μόνο token σημειωμένα με set bleed on).',
         spatter:

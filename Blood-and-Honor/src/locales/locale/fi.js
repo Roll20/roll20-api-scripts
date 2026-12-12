@@ -103,7 +103,7 @@ export default {
   },
   amounts: {
     light: 'Kevyt',
-    moderate: 'Kohtalainen',
+    moderate: 'Keskinen',
     heavy: 'Runsas',
     off: 'Ei verta',
   },
@@ -142,7 +142,7 @@ export default {
       'Token vuotaa verta, kun sen osumapisteet ovat tason kohdalla tai sen alla. Alin saavutettu taso ratkaisee määrän.',
     followBloodied: 'Ensimmäinen taso alkaa DeathTrackerin Verinen-rajasta: {percent}%.',
     amounts:
-      'Mitä Kevyt, Kohtalainen ja Runsas tarkoittavat. Koot ovat prosentteja tokenin leveydestä.',
+      'Mitä Kevyt, Keskinen ja Runsas tarkoittavat. Koot ovat prosentteja tokenin leveydestä.',
     images:
       'Korvaa kuva liittämällä osoite tai valitse kartalta yksi grafiikka ja paina Korvaa jättäen osoitteen tyhjäksi.',
   },
@@ -322,9 +322,9 @@ export default {
     levels: {
       heading: 'Veritasot ja määrät',
       points: [
-        'Taso on osuus osumapisteiden enimmäismäärästä yhdistettynä veren määrään. Oletukset: Kevyt 50%:ssa tai alle, Kohtalainen 30%:ssa, Runsas 10%:ssa ja lammikko nollassa.',
+        'Taso on osuus osumapisteiden enimmäismäärästä yhdistettynä veren määrään. Oletukset: Kevyt 50%:ssa tai alle, Keskinen 30%:ssa, Runsas 10%:ssa ja lammikko nollassa.',
         'Muuta, lisää tai poista tasoja (yhdestä viiteen) Tasot-kortista tai komennolla !blood level.',
-        'Myös Kevyt, Kohtalainen ja Runsas ovat säädettävissä: montako roisketta osumasta tulee, niiden koko, veren todennäköisyys osumasta ja vanan todennäköisyys liikkeestä. Katso Määrät-kortti tai !blood amount.',
+        'Myös Kevyt, Keskinen ja Runsas ovat säädettävissä: montako roisketta osumasta tulee, niiden koko, veren todennäköisyys osumasta ja vanan todennäköisyys liikkeestä. Katso Määrät-kortti tai !blood amount.',
         'Kun DeathTracker on asennettu, ensimmäinen taso voi alkaa DeathTrackerin Verinen-rajasta.',
       ],
     },
@@ -408,7 +408,7 @@ export default {
         playersClear: 'Saavatko pelaajat poistaa veren omalta sivultaan.',
         watch: 'Etsii osumapistemuutoksia, joista niitä tehneet Modit eivät ilmoita.',
         levels: 'Veritasot osuutena osumapisteiden enimmäismäärästä. Katso !blood level.',
-        amounts: 'Mitä Kevyt, Kohtalainen ja Runsas tarkoittavat. Katso !blood amount.',
+        amounts: 'Mitä Kevyt, Keskinen ja Runsas tarkoittavat. Katso !blood amount.',
         images: 'Yhdeksän oletuskuvaa ja mahdolliset lisäkuvat. Katso !blood image.',
         showReadyMessage:
           'Kuiskataanko pelinjohtajalle kortti aina, kun Mod käynnistyy, painikkeineen valikkoon, Ohjeeseen, Asetuksiin ja Piilota latauksessa -toimintoon. Oletuksena pois.',

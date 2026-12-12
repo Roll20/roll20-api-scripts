@@ -24,8 +24,8 @@ export default {
     limits: 'Limites',
   },
   buttons: {
-    on: 'Activé',
-    off: 'Désactivé',
+    on: 'Actif',
+    off: 'Inactif',
     turnOn: 'Activer',
     turnOff: 'Désactiver',
     bloodOn: 'Sang activé',
@@ -38,7 +38,7 @@ export default {
     cancel: 'Annuler',
     undo: 'Annuler le dernier',
     front: 'Mettre au premier plan',
-    spatter: 'Éclaboussure',
+    spatter: 'Éclabousser',
     pool: 'Flaque',
     trail: 'Traînée',
     colour: 'Couleur du sang',
@@ -56,7 +56,7 @@ export default {
     reset: 'Réinitialiser',
     rebuild: 'Recréer les aides de jeu',
     addLevel: 'Ajouter un niveau',
-    replace: 'Remplacer',
+    replace: 'Changer',
     default: 'Par défaut',
     remove: 'Retirer',
     addSelected: 'Ajouter la sélection',
@@ -104,7 +104,7 @@ export default {
   amounts: {
     light: 'Léger',
     moderate: 'Modéré',
-    heavy: 'Abondant',
+    heavy: 'Intense',
     off: 'Pas de sang',
   },
   amountFields: {
@@ -143,9 +143,9 @@ export default {
     followBloodied:
       'Le premier niveau commence au seuil Ensanglanté de DeathTracker : {percent} %.',
     amounts:
-      'Ce que signifient Léger, Modéré et Abondant. Les tailles sont un pourcentage de la largeur du jeton.',
+      'Ce que signifient Léger, Modéré et Intense. Les tailles sont un pourcentage de la largeur du jeton.',
     images:
-      "Remplacez une image par une adresse collée, ou sélectionnez une image sur la carte et appuyez sur Remplacer en laissant l'adresse vide.",
+      "Remplacez une image par une adresse collée, ou sélectionnez une image sur la carte et appuyez sur Changer en laissant l'adresse vide.",
   },
   levels: {
     row: 'Niveau {n}',
@@ -201,7 +201,7 @@ export default {
       "Définir ce que signifie une quantité : minimum et maximum d'éclaboussures par coup (1-5), taille en pourcentage de la largeur du jeton (25-300), chance de sang par coup et chance de traînée par déplacement (0-100).",
     amountReset: 'Revenir aux quantités par défaut.',
     imageSet:
-      "Remplacer l'une des neuf images par défaut (spatter1 à spatter6, pool1 à pool3), la rétablir ou la désactiver. Sans adresse, l'image sélectionnée est utilisée.",
+      "Changer l'une des neuf images par défaut (spatter1 à spatter6, pool1 à pool3), la rétablir ou la désactiver. Sans adresse, l'image sélectionnée est utilisée.",
     imageAdd:
       'Ajouter des images supplémentaires depuis une adresse ou depuis les images sélectionnées.',
     imageManage:
@@ -329,9 +329,9 @@ export default {
     levels: {
       heading: 'Niveaux et quantités de sang',
       points: [
-        'Un niveau est une part des points de vie maximum et une quantité de sang. Par défaut : Léger à 50 % ou moins, Modéré à 30 %, Abondant à 10 %, et une flaque à 0.',
+        'Un niveau est une part des points de vie maximum et une quantité de sang. Par défaut : Léger à 50 % ou moins, Modéré à 30 %, Intense à 10 %, et une flaque à 0.',
         'Modifiez, ajoutez ou retirez des niveaux (de un à cinq) depuis la carte Niveaux ou avec !blood level.',
-        "Léger, Modéré et Abondant sont aussi des réglages : le nombre d'éclaboussures par coup, leur taille, la chance de sang par coup et la chance de traînée par déplacement. Voyez la carte Quantités ou !blood amount.",
+        "Léger, Modéré et Intense sont aussi des réglages : le nombre d'éclaboussures par coup, leur taille, la chance de sang par coup et la chance de traînée par déplacement. Voyez la carte Quantités ou !blood amount.",
         'Si DeathTracker est installé, le premier niveau peut commencer au seuil Ensanglanté de DeathTracker.',
       ],
     },
@@ -363,7 +363,7 @@ export default {
         "Six images d'éclaboussure et trois images de flaque sont incluses. Les traînées utilisent les éclaboussures.",
         "Chaque marque est tournée selon un angle aléatoire lorsqu'elle est posée, de sorte que la même image paraît différente à chaque fois.",
         'Chacune des neuf peut être remplacée par votre propre image, rétablie ou désactivée, depuis la carte Images ou avec !blood image set.',
-        "Pour utiliser vos propres illustrations : déposez l'image sur la carte, sélectionnez-la, et appuyez sur Remplacer en laissant l'adresse vide. Des images supplémentaires peuvent être ajoutées de la même façon avec Ajouter la sélection.",
+        "Pour utiliser vos propres illustrations : déposez l'image sur la carte, sélectionnez-la, et appuyez sur Changer en laissant l'adresse vide. Des images supplémentaires peuvent être ajoutées de la même façon avec Ajouter la sélection.",
         'Seules les images téléversées dans une bibliothèque Roll20 peuvent être utilisées. Roll20 ne laisse pas les Mods placer des illustrations du Marketplace.',
         'Le sang rouge utilise les images rouges telles quelles. Les autres couleurs utilisent un jeu gris foncé qui est teinté. Votre propre image sert pour toutes les couleurs, avec la couleur comme teinte.',
       ],
@@ -417,10 +417,10 @@ export default {
         watch:
           'Rechercher les changements de points de vie faits par des Mods qui ne les signalent pas.',
         levels: 'Niveaux de sang par part des points de vie maximum. Voir !blood level.',
-        amounts: 'Ce que signifient Léger, Modéré et Abondant. Voir !blood amount.',
+        amounts: 'Ce que signifient Léger, Modéré et Intense. Voir !blood amount.',
         images: 'Les neuf images par défaut et les images supplémentaires. Voir !blood image.',
         showReadyMessage:
-          "Si une carte est chuchotée au MJ à chaque démarrage du Mod, avec des boutons pour le menu, l'Aide, les Réglages et Masquer au chargement. Désactivé par défaut.",
+          "Si une carte est chuchotée au MJ à chaque démarrage du Mod, avec des boutons pour le menu, l'Aide, les Réglages et Masquer au chargement. Inactif par défaut.",
       },
     },
     api: {

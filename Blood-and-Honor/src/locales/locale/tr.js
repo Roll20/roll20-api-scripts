@@ -57,7 +57,7 @@ export default {
     rebuild: 'Notları yeniden oluştur',
     addLevel: 'Seviye ekle',
     replace: 'Değiştir',
-    default: 'Varsayılan',
+    default: 'Orijinal',
     remove: 'Kaldır',
     addSelected: 'Seçilileri ekle',
     hideReady: 'Başlangıçta gizle',

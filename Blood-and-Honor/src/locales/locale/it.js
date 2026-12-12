@@ -56,8 +56,8 @@ export default {
     reset: 'Ripristina',
     rebuild: 'Ricrea gli handout',
     addLevel: 'Aggiungi un livello',
-    replace: 'Sostituisci',
-    default: 'Predefinita',
+    replace: 'Cambia',
+    default: 'Originale',
     remove: 'Rimuovi',
     addSelected: 'Aggiungi selezionati',
     hideReady: 'Nascondi al caricamento',
@@ -104,7 +104,7 @@ export default {
   amounts: {
     light: 'Leggero',
     moderate: 'Moderato',
-    heavy: 'Abbondante',
+    heavy: 'Intenso',
     off: 'Niente sangue',
   },
   amountFields: {
@@ -142,9 +142,9 @@ export default {
       'Un token sanguina quando i suoi punti ferita sono pari o inferiori a un livello. Il livello più basso raggiunto decide la quantità.',
     followBloodied: 'Il primo livello inizia dalla soglia Sanguinante di DeathTracker: {percent}%.',
     amounts:
-      'Che cosa significano Leggero, Moderato e Abbondante. Le dimensioni sono una percentuale della larghezza del token.',
+      'Che cosa significano Leggero, Moderato e Intenso. Le dimensioni sono una percentuale della larghezza del token.',
     images:
-      "Sostituisci un'immagine incollando un indirizzo, oppure seleziona un'immagine sulla mappa e premi Sostituisci lasciando vuoto l'indirizzo.",
+      "Cambia un'immagine incollando un indirizzo, oppure seleziona un'immagine sulla mappa e premi Cambia lasciando vuoto l'indirizzo.",
   },
   levels: {
     row: 'Livello {n}',
@@ -326,9 +326,9 @@ export default {
     levels: {
       heading: 'Livelli e quantità di sangue',
       points: [
-        'Un livello è una parte dei punti ferita massimi e una quantità di sangue. I valori predefiniti: Leggero al 50% o meno, Moderato al 30%, Abbondante al 10% e una pozza a 0.',
+        'Un livello è una parte dei punti ferita massimi e una quantità di sangue. I valori predefiniti: Leggero al 50% o meno, Moderato al 30%, Intenso al 10% e una pozza a 0.',
         'Cambia, aggiungi o rimuovi livelli (da uno a cinque) dal riquadro Livelli o con !blood level.',
-        'Anche Leggero, Moderato e Abbondante sono impostazioni: quanti schizzi dà un colpo, la loro dimensione, la probabilità di sangue a ogni colpo e la probabilità di scia a ogni movimento. Vedi il riquadro Quantità o !blood amount.',
+        'Anche Leggero, Moderato e Intenso sono impostazioni: quanti schizzi dà un colpo, la loro dimensione, la probabilità di sangue a ogni colpo e la probabilità di scia a ogni movimento. Vedi il riquadro Quantità o !blood amount.',
         'Con DeathTracker installato, il primo livello può iniziare dalla soglia Sanguinante di DeathTracker.',
       ],
     },
@@ -360,7 +360,7 @@ export default {
         'Sono incluse sei immagini di schizzi e tre immagini di pozze. Le scie usano gli schizzi.',
         'Ogni segno viene ruotato di un angolo casuale quando viene posato, così la stessa immagine appare diversa ogni volta.',
         'Ognuna delle nove può essere sostituita con una tua immagine, ripristinata o disattivata, dal riquadro Immagini o con !blood image set.',
-        "Per usare la tua grafica: trascinala sulla mappa, selezionala e premi Sostituisci lasciando vuoto l'indirizzo. Altre immagini si aggiungono allo stesso modo con Aggiungi selezionati.",
+        "Per usare la tua grafica: trascinala sulla mappa, selezionala e premi Cambia lasciando vuoto l'indirizzo. Altre immagini si aggiungono allo stesso modo con Aggiungi selezionati.",
         'Si possono usare solo immagini caricate in una libreria di Roll20. Roll20 non permette ai Mod di piazzare grafica del Marketplace.',
         'Il sangue rosso usa le immagini rosse così come sono. Gli altri colori usano una serie grigio scuro che viene tinta. Una tua immagine vale per tutti i colori, con il colore come tinta.',
       ],
@@ -412,7 +412,7 @@ export default {
         playersClear: 'Se i giocatori possono pulire il sangue sulla loro pagina.',
         watch: 'Cerca i cambi di punti ferita fatti da Mod che non li segnalano.',
         levels: 'Livelli di sangue per parte dei punti ferita massimi. Vedi !blood level.',
-        amounts: 'Che cosa significano Leggero, Moderato e Abbondante. Vedi !blood amount.',
+        amounts: 'Che cosa significano Leggero, Moderato e Intenso. Vedi !blood amount.',
         images: 'Le nove immagini predefinite e quelle aggiunte. Vedi !blood image.',
         showReadyMessage:
           "Se al Master viene sussurrato un riquadro a ogni avvio del Mod, con pulsanti per il menu, l'Aiuto, le Impostazioni e Nascondi al caricamento. Disattivato per impostazione predefinita.",

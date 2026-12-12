@@ -24,8 +24,8 @@ export default {
     limits: 'Límites',
   },
   buttons: {
-    on: 'Activado',
-    off: 'Desactivado',
+    on: 'Activo',
+    off: 'Inactivo',
     turnOn: 'Activar',
     turnOff: 'Desactivar',
     bloodOn: 'Sangre activada',
@@ -103,8 +103,8 @@ export default {
   },
   amounts: {
     light: 'Leve',
-    moderate: 'Moderada',
-    heavy: 'Abundante',
+    moderate: 'Media',
+    heavy: 'Intensa',
     off: 'Sin sangre',
   },
   amountFields: {
@@ -143,7 +143,7 @@ export default {
     followBloodied:
       'El primer nivel empieza en el umbral Ensangrentado de DeathTracker: {percent}%.',
     amounts:
-      'Qué significan Leve, Moderada y Abundante. Los tamaños son un porcentaje del ancho del token.',
+      'Qué significan Leve, Media y Intensa. Los tamaños son un porcentaje del ancho del token.',
     images:
       'Sustituye una imagen pegando una dirección, o selecciona un gráfico en el mapa y pulsa Sustituir dejando la dirección vacía.',
   },
@@ -325,9 +325,9 @@ export default {
     levels: {
       heading: 'Niveles y cantidades de sangre',
       points: [
-        'Un nivel es una parte de los puntos de golpe máximos y una cantidad de sangre. Por defecto: Leve al 50% o menos, Moderada al 30%, Abundante al 10% y un charco a 0.',
+        'Un nivel es una parte de los puntos de golpe máximos y una cantidad de sangre. Por defecto: Leve al 50% o menos, Media al 30%, Intensa al 10% y un charco a 0.',
         'Cambia, añade o quita niveles (de uno a cinco) desde la tarjeta Niveles o con !blood level.',
-        'Leve, Moderada y Abundante también son ajustes: cuántas salpicaduras da un golpe, su tamaño, la probabilidad de sangre al recibir un golpe y la probabilidad de rastro al moverse. Consulta la tarjeta Cantidades o !blood amount.',
+        'Leve, Media y Intensa también son ajustes: cuántas salpicaduras da un golpe, su tamaño, la probabilidad de sangre al recibir un golpe y la probabilidad de rastro al moverse. Consulta la tarjeta Cantidades o !blood amount.',
         'Con DeathTracker instalado, el primer nivel puede empezar en el umbral Ensangrentado de DeathTracker.',
       ],
     },
@@ -392,7 +392,7 @@ export default {
         hpBar:
           'La barra que contiene los puntos de golpe: auto, 1, 2 o 3. Auto sigue a DeathTracker, luego a HealthColors y luego la barra 1.',
         followBloodied:
-          'Activado: el primer nivel de sangre empieza en el umbral Ensangrentado de DeathTracker. Requiere DeathTracker.',
+          'Activo: el primer nivel de sangre empieza en el umbral Ensangrentado de DeathTracker. Requiere DeathTracker.',
         bleeders:
           'Quién sangra: all, players, npcs o selected (solo los tokens marcados con set bleed on).',
         spatter: 'Salpicaduras cuando un token dentro de un nivel de sangre recibe un golpe.',
@@ -412,10 +412,10 @@ export default {
         watch: 'Busca cambios de puntos de golpe hechos por Mods que no los comunican.',
         levels:
           'Niveles de sangre según la parte de los puntos de golpe máximos. Consulta !blood level.',
-        amounts: 'Qué significan Leve, Moderada y Abundante. Consulta !blood amount.',
+        amounts: 'Qué significan Leve, Media y Intensa. Consulta !blood amount.',
         images: 'Las nueve imágenes por defecto y las añadidas. Consulta !blood image.',
         showReadyMessage:
-          'Si se susurra al DJ una tarjeta cada vez que se inicia el Mod, con botones para el menú, la Ayuda, los Ajustes y Ocultar al cargar. Desactivado por defecto.',
+          'Si se susurra al DJ una tarjeta cada vez que se inicia el Mod, con botones para el menú, la Ayuda, los Ajustes y Ocultar al cargar. Inactivo por defecto.',
       },
     },
     api: {

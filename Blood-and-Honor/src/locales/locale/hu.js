@@ -57,7 +57,7 @@ export default {
     rebuild: 'Jegyzetek újraépítése',
     addLevel: 'Szint hozzáadása',
     replace: 'Csere',
-    default: 'Alapérték',
+    default: 'Eredeti',
     remove: 'Eltávolítás',
     addSelected: 'Kijelöltek hozzáadása',
     hideReady: 'Elrejtés betöltéskor',

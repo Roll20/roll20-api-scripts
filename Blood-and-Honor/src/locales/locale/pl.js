@@ -57,7 +57,7 @@ export default {
     rebuild: 'Odbuduj handouty',
     addLevel: 'Dodaj poziom',
     replace: 'Zastąp',
-    default: 'Domyślny',
+    default: 'Oryginał',
     remove: 'Usuń',
     addSelected: 'Dodaj zaznaczone',
     hideReady: 'Ukryj przy wczytaniu',
@@ -103,7 +103,7 @@ export default {
   },
   amounts: {
     light: 'Lekka',
-    moderate: 'Umiarkowana',
+    moderate: 'Średnia',
     heavy: 'Obfita',
     off: 'Bez krwi',
   },
@@ -141,8 +141,7 @@ export default {
     levels:
       'Żeton krwawi, gdy jego punkty wytrzymałości są na danym poziomie lub poniżej. Najniższy osiągnięty poziom wyznacza ilość.',
     followBloodied: 'Pierwszy poziom zaczyna się od progu Zakrwawiony z DeathTrackera: {percent}%.',
-    amounts:
-      'Co oznaczają ilości Lekka, Umiarkowana i Obfita. Rozmiary to procent szerokości żetonu.',
+    amounts: 'Co oznaczają ilości Lekka, Średnia i Obfita. Rozmiary to procent szerokości żetonu.',
     images:
       'Zastąp obraz wklejonym adresem albo zaznacz jedną grafikę na mapie i naciśnij Zastąp, zostawiając adres pusty.',
   },
@@ -323,9 +322,9 @@ export default {
     levels: {
       heading: 'Poziomy i ilości krwi',
       points: [
-        'Poziom to część maksymalnych punktów wytrzymałości i ilość krwi. Domyślnie: Lekka przy 50% lub poniżej, Umiarkowana przy 30%, Obfita przy 10% oraz kałuża przy 0.',
+        'Poziom to część maksymalnych punktów wytrzymałości i ilość krwi. Domyślnie: Lekka przy 50% lub poniżej, Średnia przy 30%, Obfita przy 10% oraz kałuża przy 0.',
         'Poziomy (od jednego do pięciu) zmienisz, dodasz lub usuniesz na karcie Poziomy albo poleceniem !blood level.',
-        'Lekka, Umiarkowana i Obfita to także ustawienia: ile rozbryzgów daje trafienie, ich rozmiar, szansa na krew przy trafieniu i szansa na ślad przy ruchu. Zobacz kartę Ilości albo !blood amount.',
+        'Lekka, Średnia i Obfita to także ustawienia: ile rozbryzgów daje trafienie, ich rozmiar, szansa na krew przy trafieniu i szansa na ślad przy ruchu. Zobacz kartę Ilości albo !blood amount.',
         'Gdy zainstalowany jest DeathTracker, pierwszy poziom może zaczynać się od jego progu Zakrwawiony.',
       ],
     },
@@ -411,7 +410,7 @@ export default {
           'Wyszukuj zmiany punktów wytrzymałości wprowadzone przez Mody, które ich nie zgłaszają.',
         levels:
           'Poziomy krwi według części maksymalnych punktów wytrzymałości. Zobacz !blood level.',
-        amounts: 'Co oznaczają ilości Lekka, Umiarkowana i Obfita. Zobacz !blood amount.',
+        amounts: 'Co oznaczają ilości Lekka, Średnia i Obfita. Zobacz !blood amount.',
         images: 'Dziewięć domyślnych obrazów i wszystkie dodatkowe. Zobacz !blood image.',
         showReadyMessage:
           'Czy przy każdym uruchomieniu Moda MG dostaje szeptem kartę z przyciskami menu, Pomocy, Ustawień i Ukryj przy wczytaniu. Domyślnie wyłączone.',
