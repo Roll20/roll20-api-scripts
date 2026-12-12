@@ -10,38 +10,38 @@ const TRANSLATION = {
   },
   ready: {
     body: 'A TokenController {version} készen áll.',
-    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+    hint: 'Ha szeretne az API-homokozó minden indulásakor egy rövid készenléti kártyát látni, kapcsolja be a Beállításokban ezt: „{setting}”.',
   },
   messages: {
     migrated:
-      'Frissítve a 4-es verzióról. Megtartott útvonalak: {routes}. Megőrzött járőrözési tokenek: {patrols}. A régi makrók és a !tc parancsok továbbra is működnek.',
+      'Frissítve a 4-es verzióról. Megtartott útvonalak: {routes}. Megtartott járőröző tokenek: {patrols}. A régi makrók és a !tc parancsok továbbra is működnek.',
     removedGuide:
-      'A régi "TokenController Usage Guide" tájékoztatót, amelyet a játékosok láthattak, a csak GM-nek szánt súgó váltotta fel.',
-    pruned: 'Az őrjáratokat elfelejtették, mert a tokenek már nem léteznek: {count}.',
+      'A régi „TokenController Usage Guide” tájékoztatót, amelyet a játékosok is láthattak, a csak a GM számára látható Súgó tájékoztató váltotta fel.',
+    pruned: 'Törölt járőrözések, mert a tokenjeik már nem léteznek: {count}.',
     readyHint:
-      'Írja be a !tokencontroller parancsot a menübe, vagy nyissa meg a Command Deck tájékoztatót.',
+      'Írja be a !tokencontroller parancsot a menühöz, vagy nyissa meg a Command Deck tájékoztatót.',
     combatStarted: {
-      pause: 'A harc elkezdődött: a járőrözést szüneteltetik, amíg véget nem ér.',
-      step: 'A harc megkezdődött: a járőrök minden fordulóban egy lépést tesznek.',
+      pause: 'A harc elkezdődött: a járőrözés szünetel, amíg véget nem ér.',
+      step: 'A harc elkezdődött: a járőrök minden körben egy lépést tesznek.',
     },
     combatEnded: 'A harcnak vége: a járőrök folytatják.',
     routeAdded: 'A „{name}” útvonal hozzáadva ({mode}).',
-    routeUpdated: 'A "{name}" útvonal frissítve. A rajta lévő zsetonok folytatják az új útvonalat.',
-    confirmRemove:
-      'Eltávolítja a "{name}" útvonalat? A rajta lévő tokenek, amelyek leállnak: {count}.',
-    routeRemoved: 'A "{name}" útvonal eltávolítva. A leállított tokenek: {count}.',
+    routeUpdated:
+      'A(z) „{name}” útvonal frissítve. A rajta lévő tokenek az új útvonalon haladnak tovább.',
+    confirmRemove: 'Eltávolítja a(z) „{name}” útvonalat? Ennyi rajta lévő token áll le: {count}.',
+    routeRemoved: 'A(z) „{name}” útvonal eltávolítva. Leállított tokenek: {count}.',
     routeRenamed: 'A(z) „{from}” útvonal átnevezve erre: „{to}”.',
     examplesAdded: 'Példaútvonalak hozzáadva: {count}.',
-    exportHint: 'Másold ki az alábbi szöveget, és illeszd be a {command} után bármely játékba.',
+    exportHint: 'Másolja ki az alábbi szöveget, és bármely játékban illessze be a {command} után.',
     imported:
-      'Importált {added} útvonalak; kihagyva {skipped} (már használt név vagy nem érvényes).',
+      'Importált útvonalak: {added}; kihagyva: {skipped} (a név már foglalt vagy érvénytelen).',
     started: 'A {tokens} a következő napon kezdődött: „{name}”.',
     stopped: 'A leállított tokenek: {count}.',
-    reset: 'A tokenek visszakerültek oda, ahonnan indultak: {count}.',
+    reset: 'Kiindulási helyükre visszatért tokenek: {count}.',
     locked: 'Zárolva: {tokens} ({mode}).',
     unlocked: 'Feloldva: {tokens}.',
     leaderSet: '{token} a vezető. Válassza ki a követőket, majd kattintson a Követés gombra.',
-    following: 'Most követi a következőt: {leader} ({mode}): {tokens}.',
+    following: 'Mostantól {leader} követői ({mode}): {tokens}.',
     unfollowed: 'A már nem követett tokenek: {count}.',
     noRecordings: 'Semmit sem rögzítenek.',
     recordingCancelled: 'A „{name}” felvétel megszakítva.',
@@ -50,12 +50,12 @@ const TRANSLATION = {
     combatOn: 'A harc bekapcsolva.',
     combatOff: 'A harc kikapcsolva.',
     calibrationCleared: 'A rácskalibráció eltávolítva erről az oldalról.',
-    calibrated: 'Az oldalhoz kalibrált rács (cellaméret × {scale}).',
+    calibrated: 'A rács kalibrálva ehhez az oldalhoz (cellaméret × {scale}).',
     paused: 'Minden járőr megállt.',
     resumed: 'A járőrözés újraindult.',
     journalRebuilt: 'Átépített tájékoztatók: {help} és {deck}.',
     markerStopped: 'Stop jelző állította meg: {tokens}.',
-    markerReset: 'Stop jelző visszaküldte oda, ahonnan indultak: {tokens}.',
+    markerReset: 'Stop jelző miatt visszaküldve a kiindulási helyükre: {tokens}.',
   },
   errors: {
     noTokens: 'Nincs kiválasztva token.',
@@ -64,96 +64,95 @@ const TRANSLATION = {
     routeExists: 'Már van egy "{name}" nevű útvonal.',
     code: {
       empty: 'A lépés kódja üres.',
-      badToken: 'A "{code}" lépéskódban van valami, amit nem ért a következő helyen: "{at}".',
+      badToken: 'A(z) „{code}” lépéskód itt nem értelmezhető elemet tartalmaz: „{at}”.',
       tooFar: 'A „{at}” lépés túl hosszú.',
     },
     routeInvalid: 'Ez az útvonal nem menthető.',
     usageAdd: 'Adjon nevet és lépéskódot.',
     usageEdit: 'Adjon meg egy útvonalat és egy új lépéskódot.',
     selectOneDrawing:
-      'Válasszon ki pontosan egy rajzot (egy vonal, sokszög, szabadkézi alakzat, téglalap vagy ellipszis).',
-    drawingEmpty: 'A kiválasztott rajz túl kevés követendő pontot tartalmaz.',
+      'Jelöljön ki pontosan egy rajzot (vonalat, sokszöget, szabadkézi alakzatot, téglalapot vagy ellipszist).',
+    drawingEmpty: 'A kijelölt rajz túl kevés pontból áll ahhoz, hogy követni lehessen.',
     usageRoute: 'Adjon meg egy útvonalat, egy opciót és egy értéket.',
     unknownRouteOption: 'Nincs "{option}" nevű útvonalopció.',
     selectOneToken: 'Válasszon ki pontosan egy tokent.',
-    badRouteValue: 'A „{value}” nem érvényes érték a {option} számára.',
+    badRouteValue: 'A(z) „{value}” nem érvényes érték ehhez: {option}.',
     usageRename: 'Adjon meg egy útvonalat és annak új nevét.',
     usageCopy: 'Adjon útvonalat és nevet a másolatnak.',
     badJson: 'Ez nem útvonalexportálási szöveg.',
     tokenLocked: '{tokens} nem indítható: zárolva.',
-    tokenMarked: '{tokens} nem tud elindulni: Stop jelző van rajtuk.',
-    outsideArea: 'A {tokens} nem tud elindulni: a következőn kívül vannak: "{name}".',
+    tokenMarked: 'Nem indítható el: {tokens}, mert Stop jelző van rajtuk.',
+    outsideArea: 'Nem indítható el: {tokens}, mert a(z) „{name}” területen kívül vannak.',
     selectOneArea:
-      'Válasszon ki pontosan egy zárt rajzot (sokszög, téglalap, ellipszis vagy szabadkézi hurok).',
+      'Jelöljön ki pontosan egy zárt rajzot (sokszöget, téglalapot, ellipszist vagy zárt szabadkézi alakzatot).',
     areaTooSmall:
       'A kiválasztott rajznak legalább három sarokra van szüksége egy terület létrehozásához.',
     idsNotFound: 'Egyik tokenek sem rendelkeznek a következő azonosítókkal: {ids}.',
-    routeOnOtherPage: 'A {tokens} nem indulhat el: a „{name}” egy másik oldalra került.',
+    routeOnOtherPage:
+      'Nem indítható el: {tokens}, mert a(z) „{name}” útvonalat egy másik oldalon rajzolták meg.',
     startOnOtherPage:
-      'A {tokens} nem indulhat el: a „{name}” rögzített kezdete egy másik oldalon található.',
-    routeFull: 'A {tokens} nem indulhat el: "{name}" már rendelkezik {max} tokenekkel.',
+      'Nem indítható el: {tokens}, mert a(z) „{name}” rögzített kezdőpontja egy másik oldalon van.',
+    routeFull: 'Nem indítható el: {tokens}, mert a(z) „{name}” útvonalon már {max} token van.',
     noPage: 'Az oldal nem található.',
-    emptyTrack: 'A {tokens} nem tud elindulni: "{name}" nem rendelkezik mozgással.',
+    emptyTrack:
+      'Nem indítható el: {tokens}, mert a(z) „{name}” útvonalban nincs egyetlen mozgás sem.',
     leaderNotFound: 'Nem található "{name}" token ezen az oldalon.',
     noLeader: 'Vezető még nincs.',
-    followLoop: '{tokens} nem tudja követni az őket követő tokent.',
+    followLoop: '{tokens}: nem követhetnek olyan tokent, amely őket követi.',
     alreadyRecording: 'A {token} már rögzítve van.',
-    recordingTokenGone: 'A(z) „{name}” rögzítési token már nem létezik.',
+    recordingTokenGone: 'A(z) „{name}” felvétel tokenje már nem létezik.',
     recordingEmpty: 'Még nem rögzítettek semmit.',
     unknownSetting: 'Nincs "{key}" nevű beállítás.',
-    badSettingValue: 'A „{value}” nem érvényes érték a {key} számára.',
-    calibrateNeedsTokens:
-      'Válasszon ki egy vagy két tokent, amelyek a cellaközpontokhoz vannak rögzítve.',
+    badSettingValue: 'A(z) „{value}” nem érvényes érték ehhez: {key}.',
+    calibrateNeedsTokens: 'Jelöljön ki egy vagy két, cellaközépre igazított tokent.',
     calibrateFailed: 'A kiválasztott tokenek nem használhatók a rács kalibrálásához.',
     unknownCommand: 'Ismeretlen „{command}” parancs.',
     gmOnly: 'Csak a GM használhatja a TokenControllert.',
-    internal: 'Valami elromlott. A részletek az API-konzolban találhatók.',
+    internal: 'Valami hiba történt. A részletek az API-konzolban láthatók.',
   },
   hints: {
     noTokens: 'Először válassza ki a tokeneket a térképen.',
-    noRouteName: 'Például: !tokencontroller add Guard Walk U2R2D2L2',
+    noRouteName: 'Például: !tokencontroller add Őrjárat U2R2D2L2',
     routeNotFound: 'Az összes útvonal megtekintéséhez írja be a !tokencontroller list parancsot.',
     code: {
       empty: 'Például: U2R2D2L2',
       badToken:
-        'Használja az U, D, L, R, UL, UR, DL vagy DR jeleket számos cellával, W-t a várakozáshoz és S-t a lopakodáshoz.',
-      tooFar: 'Egy lépésben legfeljebb 100 cella lehet; legfeljebb 100 kullancsot vár.',
+        'Használja ezeket: U, D, L, R, UL, UR, DL vagy DR, utánuk a cellák számával; W a várakozás, S a lopakodás.',
+      tooFar: 'Egy lépés legfeljebb 100 cella lehet; egy várakozás legfeljebb 100 lépésnyi.',
     },
     selectOneDrawing:
-      'Rajzolja meg az útvonalat egy rajzeszközzel, jelölje ki (ha a kattintás elmulasztja, húzzon egy négyzetet egy vékony körvonal köré), majd próbálkozzon újra.',
+      'Rajzolja meg az útvonalat egy rajzeszközzel, jelölje ki (ha a vékony körvonalat kattintással nem találja el, húzzon köré egy keretet), majd próbálja újra.',
     usageRoute: 'Opciók: mode, interval, max, random, walls, start.',
     routeOnOtherPage:
       'A megrajzolt útvonalak csak azon az oldalon működnek, amelyre megrajzolták őket.',
-    startOnOtherPage:
-      'Törölje a rögzített kezdést, vagy először helyezze át a tokent arra az oldalra.',
+    startOnOtherPage: 'Törölje a rögzített indítást, vagy előbb tegye át a tokent arra az oldalra.',
     noLeader:
-      'Válassza ki a vezetőt, és kattintson a Vezér gombra, vagy adja meg a nevét: !tokencontroller follow Name',
+      'Jelölje ki a vezetőt, és kattintson a Vezető gombra, vagy adja meg a nevét: !tokencontroller follow Név',
     leaderNotFound:
-      'A token nevét pontosan úgy használja, ahogyan a térképen látható, vagy annak azonosítóját.',
+      'Használja a token nevét pontosan úgy, ahogy a térképen látszik, vagy a token azonosítóját.',
     badJson: 'Illessze be pontosan a !tokencontroller export (vagy v4 exportpaths) szövegét.',
     unknownSetting: 'Az összes beállítás megtekintéséhez írja be a !tokencontroller set parancsot.',
     calibrateNeedsTokens:
-      'Egy token sorakozik a rácson; egy sor szomszédos cellájában lévő két token is rögzíti a cella méretét.',
+      'Egy token a rácsot igazítja be; ha egy sor két szomszédos cellájában áll egy-egy token, a cellaméretet is beállítja.',
     calibrateFailed:
-      'Győződjön meg arról, hogy a tokenek ugyanannak a sornak a szomszédos celláiban vannak (a hexadecimális (H) oldalak oszlopa).',
+      'Ellenőrizze, hogy a tokenek ugyanannak a sornak (Hatszög (H) oldalakon oszlopnak) a szomszédos celláiban vannak-e.',
     unknownCommand: 'Írja be a !tokencontroller help parancsot a parancsok listájához.',
     tokenLocked: 'Először oldja fel a tokent.',
-    tokenMarked: 'Távolítsa el a jelölőt, vagy módosítsa a Stop jelzők beállítást.',
+    tokenMarked: 'Távolítsa el a jelzőt, vagy módosítsa a Stop jelzők beállítást.',
     outsideArea:
-      'Először mozgassa a tokeneket a területen belül, vagy kapcsolja be a Véletlenszerű indítást az útvonalon.',
+      'Előbb vigye a tokeneket a területen belülre, vagy kapcsolja be az útvonal Véletlenszerű indítás opcióját.',
     selectOneArea:
-      'Rajzolja meg a területet egy rajzeszközzel, jelölje ki (ha rákattintva kihagyja, húzzon egy négyzetet egy vékony körvonal köré), majd próbálja újra.',
+      'Rajzolja meg a területet egy rajzeszközzel, jelölje ki (ha a vékony körvonalat kattintással nem találja el, húzzon köré egy keretet), majd próbálja újra.',
     idsNotFound: 'Adja meg a tokenazonosítókat a --ids után, pontosvesszővel elválasztva.',
   },
   warnings: {
-    idsNotFound:
-      'Egyik tokenek sem rendelkeznek ezekkel az azonosítókkal, ezért kimaradtak: {ids}.',
+    idsNotFound: 'Ezekkel az azonosítókkal nincs token, ezért kimaradtak: {ids}.',
     offPage:
-      'Az útvonal egy része lefut az oldalról (lépések: {count}). Ezek a lépések kimaradnak.',
+      'Az útvonal egy része lelóg az oldalról (lépések: {count}). Ezek a lépések kimaradnak.',
     combatTrackerOnly:
       'A Harc észlelése a körkövetőre van állítva, így ennek a kapcsolónak nincs hatása, amíg meg nem változtatja.',
     unitPx:
-      'Az 5-ös verzió minden oldalról beolvassa a cellaméretet, így a régi Pixels Per Unit beállítás már nem használatos. Ha a tokenek nem illeszkednek egymáshoz, használja a !tokencontroller calibrate parancsot.',
+      'Az 5-ös verzió minden oldalról beolvassa a cellaméretet, így a régi Pixels Per Unit beállítást már nem használja. Ha a tokenek nem illeszkednek a rácshoz, használja a !tokencontroller calibrate parancsot.',
   },
   values: {
     on: 'Be',
@@ -233,7 +232,7 @@ const TRANSLATION = {
     },
   },
   menu: {
-    statusRunning: 'Járőrözési tokenek: {patrols}. Útvonalak: {routes}.',
+    statusRunning: 'Járőröző tokenek: {patrols}. Útvonalak: {routes}.',
     statusPaused: 'Minden őrjárat szünetel.',
     statusCombat: {
       pause: 'Harcban: a járőrözés szünetel.',
@@ -241,7 +240,7 @@ const TRANSLATION = {
     },
     routes: 'Útvonalak',
     noRoutes:
-      'Még nincsenek útvonalak. Adjon hozzá egyet, rajzoljon egyet, rögzítsen egyet, vagy adja hozzá a példákat.',
+      'Még nincsenek útvonalak. Adjon hozzá, rajzoljon vagy vegyen fel egyet, vagy adja hozzá a példákat.',
     create: 'Új útvonal',
     selected: 'Kiválasztott tokenek',
     tools: 'Eszközök',
@@ -314,24 +313,24 @@ const TRANSLATION = {
   record: {
     title: '„{name}” felvétel',
     intro:
-      'Felvétel {token} (idáig elmozdul: {count}). Kattintson a nyilakra, vagy húzza a tokent a térképen; minden mozdulatot rögzítenek.',
+      '{token} felvétele (eddigi mozgások: {count}). Kattintson a nyilakra, vagy húzza a tokent a térképen; a program minden mozgást rögzít.',
   },
   settings: {
     showReadyMessage: {
       label: 'Kész üzenet megjelenítése betöltéskor',
-      desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+      desc: 'Az API-homokozó minden indulásakor suttogva küld a GM-nek egy rövid kártyát a Menü, Súgó és Beállítások gombokkal.',
     },
     interval: {
       label: 'Intervallum',
-      desc: 'Ezredmásodpercek a lépések között. Mindegyik útvonal felülírhatja.',
+      desc: 'Ezredmásodperc a lépések között. Minden útvonal saját értéket adhat meg.',
     },
     movement: {
       label: 'Mozgás',
-      desc: 'cell lépésenként egy cellát mozgat; segment egy egész lépést (például az U3-at) egyszerre mozgat, ahogy a 4-es verzió tette.',
+      desc: 'cell: lépésenként egy cellát mozog; segment: egy egész lépést (például U3) egyszerre tesz meg, ahogy a 4-es verzióban.',
     },
     facing: {
       label: 'Tokenek forgatása',
-      desc: 'Fordítsd a tokeneket arrafelé, amerre mennek: off (nem fordul), vagy a token művészet irányába: up (fel), down (le), left (balra) vagy right (jobbra).',
+      desc: 'Elfordítja a tokeneket a haladási irányba: off (nem forgatja), vagy aszerint, merre néz a token képe: up (fel), down (le), left (balra) vagy right (jobbra).',
     },
     combatDetection: {
       label: 'Harc észlelése',
@@ -339,15 +338,15 @@ const TRANSLATION = {
     },
     combatBehaviour: {
       label: 'Viselkedés harcban',
-      desc: 'Mit csinálnak az őrjáratok a harcban: pause (szünet), step (egyszer mozogni minden alkalommal, amikor a kör elhalad) vagy ignore (mozgás tovább).',
+      desc: 'Mit tesznek a járőrök harcban: pause (szünet), step (egy lépés minden alkalommal, amikor a kör továbblép) vagy ignore (mozognak tovább).',
     },
     lockMode: {
       label: 'Zárolási mód',
-      desc: 'Hogyan tart a zár egy tokent: native (a Roll20 saját pozíciózára, így senki sem húzhatja), revert (a mozdulatokat visszavonja) vagy freeze (leállítja a járőrözést és a követést, de továbbra is húzható).',
+      desc: 'Hogyan tartja helyben a Zárolás a tokent: native (a Roll20 saját pozíciózára, így senki sem húzhatja el), revert (a mozgatások visszavonódnak) vagy freeze (leáll a járőrözés és a követés, de a token továbbra is húzható).',
     },
     lockMarker: {
       label: 'Zárolásjelző',
-      desc: 'Állapotjelző megjelenik a zárolt tokeneken, vagy none (nincs). A játékosok láthatják a jelzőket.',
+      desc: 'A zárolt tokeneken megjelenő állapotjelző, vagy none (nincs). A játékosok látják a jelzőket.',
     },
     followMode: {
       label: 'Követési mód',
@@ -355,35 +354,35 @@ const TRANSLATION = {
     },
     manualMove: {
       label: 'Járőrhúzás',
-      desc: 'Amikor húz egy járőrjelzőt: continue (az útvonal onnan folytatódik, ahol elejtette) vagy stop (az őrjárat véget ér).',
+      desc: 'Amikor egy járőröző tokent húz: continue (az útvonal onnan folytatódik, ahol elengedte) vagy stop (a járőrözés véget ér).',
     },
     stopMarkers: {
       label: 'Stop jelzők',
-      desc: 'Állapotjelzők, amelyek leállítják a tokent az útvonaláról, és megállítják a követését, pontosvesszővel elválasztva (például dead;red), vagy none (nincs). Egy ilyen jelzővel rendelkező vezető követői is megállnak.',
+      desc: 'Állapotjelzők, amelyek leveszik a tokent az útvonaláról és leállítják a követést, pontosvesszővel elválasztva (például dead;red), vagy none (nincs). Az ilyen jelzőt viselő vezető követői is megállnak.',
     },
     markerAction: {
       label: 'Stop jelző művelete',
-      desc: 'Mit csinál egy járőr token, ha Stop jelzőt kap: stop (ahol van) vagy reset (visszamegy oda, ahonnan indult).',
+      desc: 'Mit tesz egy járőröző token, ha Stop jelzőt kap: stop (ott marad, ahol van) vagy reset (visszamegy oda, ahonnan indult).',
     },
     wallMode: {
       label: 'Falak',
-      desc: 'Mit tesznek a járőrök és a követők a dinamikus világítású falaknál és a zárt ajtóknál és ablakoknál: ignore (átmenni), hold (várni, amíg szabaddá válik az út, például, amíg kinyílik egy ajtó) vagy turn (az járőrök visszafordulnak). Mindegyik útvonal kiválaszthatja a sajátját, így a szellemek továbbra is áthaladhatnak a falakon.',
+      desc: 'Mit tesznek a járőrök és a követők a dinamikus megvilágítás falainál, valamint a zárt ajtóknál és ablakoknál: ignore (átmennek), hold (várnak, amíg szabad lesz az út, például amíg kinyílik egy ajtó) vagy turn (a járőrök visszafordulnak). Minden útvonal saját beállítást választhat, így a szellemek továbbra is átjárhatnak a falakon.',
     },
     wallCheck: {
       label: 'Falellenőrzés',
-      desc: 'centre: csak a token közepének kell távol maradnia a falaktól. width: az egész token igen, tehát egy nagy token nem tud átnyomni egy szűk résen.',
+      desc: 'centre: csak a token közepének kell elkerülnie a falakat. width: az egész tokennek, így egy nagy token nem fér át egy szűk résen.',
     },
     oneWayWalls: {
       label: 'Egyirányú falak',
-      desc: 'Függetlenül attól, hogy az egyirányú falak megállítják-e a jelzőket (block) vagy sem (pass).',
+      desc: 'Megállítják-e az egyirányú falak a tokeneket (block) vagy sem (pass).',
     },
     transparentWalls: {
       label: 'Átlátszó falak',
-      desc: 'Akár átlátszó falak, amelyek átengedik a fényt, megállítják a jelzőket (block), vagy nem (pass).',
+      desc: 'Megállítják-e a fényt átengedő átlátszó falak a tokeneket (block) vagy sem (pass).',
     },
     buttonStep: {
       label: 'Cellák kattintásonként',
-      desc: 'Milyen messzire mozgatják a rögzítési nyilak a tokent.',
+      desc: 'Milyen messzire mozgatják a felvételi nyilak a tokent.',
     },
     language: {
       label: 'Nyelv',
@@ -406,12 +405,13 @@ const TRANSLATION = {
   help: {
     menu: 'Mutasd a menüt.',
     start: 'Helyezze a kiválasztott tokeneket egy útvonalra.',
-    stop: 'Állítsa le a kiválasztott tokeneket (járőrök és követés), minden jelzőt az útvonalon, vagy all (az összeset).',
-    reset: 'Tegye vissza a tokeneket oda, ahonnan indult, és állítsa le őket.',
+    stop: 'Állítsa le a kijelölt tokeneket (járőrözés és követés), egy útvonal összes tokenjét, vagy all (mindet).',
+    reset: 'Juttassa vissza a tokeneket a kiindulási helyükre, és állítsa le őket.',
     pause: 'Minden járőrözés szüneteltetése vagy folytatása.',
     lock: 'Tartsa a kiválasztott tokeneket a helyükön, vagy engedje el őket.',
-    leader: 'Válassza ki a kiválasztott tokent követendő vezetőként.',
-    follow: 'Kövesse a kiválasztott jelzőket a vezető vagy egy név szerint megadott token.',
+    leader: 'Tegye a kijelölt tokent a követendő vezetővé.',
+    follow:
+      'Állítsa be, hogy a kijelölt tokenek kövessék a vezetőt vagy egy név szerint megadott tokent.',
     unfollow: 'Állítsa le a kiválasztott tokenek követését.',
     add: 'Hozzon létre egy útvonalat lépéskódból, például U2R2D2L2.',
     edit: 'Módosítsa az útvonal lépéskódját.',
@@ -419,13 +419,13 @@ const TRANSLATION = {
     bounce:
       'Hozzon létre egy útvonalat, amelyen a tokenek a kiválasztott zárt rajzon belül vándorolnak, annak széleiről visszapattanva.',
     record:
-      'Rögzítsen egy útvonalat a kiválasztott token gombokkal történő mozgatásával vagy húzásával.',
-    route: 'Útvonalopció módosítása: mode, interval, max, random, walls, start.',
+      'Vegyen fel egy útvonalat a kijelölt token gombokkal vagy húzással történő mozgatásával.',
+    route: 'Útvonalopció módosítása: mode, interval, max, random, walls vagy start.',
     show: 'Az útvonal részleteinek és gombjainak megjelenítése.',
     rename: 'Útvonal átnevezése.',
     copy: 'Útvonal másolása új néven.',
     remove: 'Útvonal eltávolítása (először kérdez).',
-    ids: 'A kiválasztott azonosítók helyett ezekkel az azonosítókkal járjon el a tokenekkel, így más modok, például a ScriptCards vezérelhetik a tokeneket. remove --ids leveszi a tokeneket az útvonalukról; soha nem távolít el útvonalat.',
+    ids: 'A kijelöltek helyett az ezekkel az azonosítókkal rendelkező tokenekre vonatkozik, így más Modok, például a ScriptCards is vezérelhetnek tokeneket. A remove --ids leveszi a tokeneket az útvonalukról; útvonalat sosem távolít el.',
     list: 'Sorolja fel az útvonalakat vagy a vezérelt tokeneket.',
     examples: 'Adja hozzá a példaútvonalakat.',
     export: 'Útvonalak megjelenítése szövegként egy másik játékba másoláshoz.',
@@ -433,12 +433,12 @@ const TRANSLATION = {
     combat: 'Kapcsolja be vagy ki a harcot kézzel.',
     set: 'Módosítson egy beállítást, vagy jelenítse meg az összes beállítást.',
     calibrate:
-      'Sorolja fel a rácsot a cellák közepére rögzített tokenekkel, vagy távolítsa el a kalibrálást.',
+      'Igazítsa be a rácsot cellaközépre igazított tokenek alapján, vagy törölje a kalibrálást.',
     status: 'Mutassa meg, mit csinál a Mod, és hogyan látja ezt az oldalt.',
-    journal: 'Építsd újra a Help és Command Deck segédanyagokat.',
+    journal: 'Építse újra a Súgó és a Command Deck tájékoztatót.',
     help: 'Mutasd ezt a listát.',
     footer:
-      'A teljes utasítás a „{help}” tájékoztatóban található; a gombok a következő helyen találhatók: "{deck}". {legacy} továbbra is működik a 4-es verzió parancsaival.',
+      'A teljes útmutató a(z) „{help}” tájékoztatóban található; a gombok itt: „{deck}”. {legacy} továbbra is működik a 4-es verzió parancsaival.',
   },
   args: {
     route: 'útvonal',
@@ -469,16 +469,16 @@ const TRANSLATION = {
   },
   handout: {
     versionLabel: 'Verzió',
-    subtitle: 'Járőrök, követők és zárak a Jumpgate és Legacy játékokhoz',
+    subtitle: 'Járőrök, követők és zárolások Jumpgate és Legacy játékokhoz',
     overview: {
       heading: 'Áttekintés',
-      body: 'A TokenController a tokeneket mozgatja helyetted. Adjon egy őrnek járőrutat, egy szekér kövesse a vezetőjét, vagy zárjon a helyére egy szobrot. Az útvonalak beírhatók lépéskódként, nyomon követhetők a térképen lévő rajzból, vagy rögzíthetők egy token mozgatásával. Az útvonalak négyzetes, hatszögletű, izometrikus, dimetrikus és rács nélküli oldalakon működnek.',
+      body: 'A TokenController mozgatja Ön helyett a tokeneket. Adjon egy őrnek járőrútvonalat, hagyja, hogy egy szekér kövesse a hajtóját, vagy zároljon egy szobrot a helyére. Az útvonalak beírhatók lépéskódként, átvehetők egy térképen lévő rajzról, vagy felvehetők egy token mozgatásával. Az útvonalak négyzetrácsos, hatszögrácsos, izometrikus, dimetrikus és rács nélküli oldalakon is működnek.',
     },
     quickStart: {
       heading: 'Gyors kezdés',
       steps: [
-        'Nyissa meg a Command Deck tájékoztatót, vagy írja be a !tokencontroller parancsot a menübe.',
-        'Kattintson a Példák lehetőségre néhány kész útvonal hozzáadásához, vagy a Lépéskód lehetőségre a saját beírásához (például U2R2D2L2).',
+        'Nyissa meg a Command Deck tájékoztatót, vagy írja be a !tokencontroller parancsot a menühöz.',
+        'Kattintson a Példák gombra néhány kész útvonal hozzáadásához, vagy a Lépéskód gombra a saját útvonala beírásához (például U2R2D2L2).',
         'Válasszon ki egy vagy több tokent, és kattintson az Indítás gombra az útvonal mellett.',
         'Válasszon ki egy tokent, és kattintson a Leállítás gombra a leállításához, vagy a Visszaállítás gombra, ha vissza szeretné küldeni oda, ahonnan indult.',
       ],
@@ -487,10 +487,10 @@ const TRANSLATION = {
       heading: 'Útvonalak készítése',
       points: [
         'Lépéskód: írja be a mozdulatokat, például U2R2D2L2. A kódok nincsenek helyhez kötve a térképen, így bárhol ugyanaz az útvonal működik.',
-        'Rajzból: rajzoljon vonalat, sokszöget, szabadkézi alakzatot, téglalapot vagy ellipszist a rajzeszközökkel, jelölje ki, majd kattintson a Rajzból elemre. A tokenek végigmennek rajta, csak ezen az oldalon. A rajzot utólag törölheti.',
-        'Rögzítés: válasszon ki egy tokent, és kattintson a Rögzítés gombra. Mozgassa a nyílgombokkal, vagy húzza a térképen (a Roll20 útpontokat követi), majd kattintson a Mentés gombra. A négyzetrácsokon a felvétel szerkeszthető lépéskód lesz.',
-        'A hurokútvonalak újra elölről kezdődnek; oda-vissza utak járnak vissza, ahogy jöttek; ha az útvonalak a végén megállnak. Új útvonalak, amelyek ott végződnek, ahol indulnak; mások oda-vissza járnak.',
-        'Visszapattanási terület: rajzoljon egy zárt alakzatot a terület köré, jelölje ki, majd kattintson a Visszapattanási terület elemre. A rajta indult tokenek egyenes vonalban haladnak, és visszapattannak a széleiről (és a falakról, hacsak az útvonal nem hagyja figyelmen kívül), minden alkalommal véletlenszerűen fordulnak egy kicsit. A véletlenszerű indítás minden tokent a terület véletlenszerű cellájába helyezi.',
+        'Rajzból: rajzoljon vonalat, sokszöget, szabadkézi alakzatot, téglalapot vagy ellipszist a rajzeszközökkel, jelölje ki, majd kattintson a Rajzból gombra. A tokenek végigmennek rajta, de csak azon az oldalon. A rajzot utána törölheti.',
+        'Felvétel: jelöljön ki egy tokent, és kattintson a Felvétel gombra. Mozgassa a nyílgombokkal, vagy húzza a térképen (a Roll20 útpontjait is követi), majd kattintson a Mentés gombra. Négyzetrácson a felvételből szerkeszthető lépéskód lesz.',
+        'A Körbe módú útvonalak elölről kezdődnek újra; az Oda-vissza útvonalak ugyanazon az úton mennek vissza, amelyen jöttek; az Egyszer útvonalak a végén megállnak. Az új útvonalak, amelyek ott érnek véget, ahol kezdődnek, Körbe módúak lesznek; a többiek Oda-vissza járnak.',
+        'Visszapattanási terület: rajzoljon egy zárt alakzatot a terület köré, jelölje ki, majd kattintson a Visszapattanási terület gombra. Az itt elindított tokenek egyenes vonalban haladnak, és visszapattannak a széleiről (és a falakról, hacsak az útvonal nem hagyja figyelmen kívül őket), minden alkalommal kicsit véletlenszerűen fordulva. A Véletlenszerű indítás minden tokent a terület egy véletlenszerű cellájába helyez.',
       ],
     },
     codes: {
@@ -498,22 +498,23 @@ const TRANSLATION = {
       colMeaning: 'Jelentés',
       move: 'Mozgassa fel, le, balra vagy jobbra egy cellát.',
       diagonal: 'Mozgás átlósan.',
-      distance: 'Egy irány utáni szám annyi cellát mozgat meg.',
+      distance: 'Az irány utáni szám megadja, hány cellát lép.',
       face: 'Fordulás egy irányba mozgás nélkül (a „Tokenek forgatása” beállítás szükséges hozzá).',
-      wait: 'Várjon egy lépést, vagy a megadott számú lépést.',
+      wait: 'Várakozás egy lépésig, vagy a megadott számú lépésig.',
       stealth:
-        'Helyezze a tokent a token réteg és a GM réteg közé, így eltűnik és újra megjelenik.',
+        'A token áthelyezése a token réteg és a GM réteg között, így eltűnik, majd újra megjelenik.',
     },
     routeOptions: {
       heading: 'Útvonal opciók',
       colOption: 'Opció',
       colMeaning: 'Jelentés',
       mode: 'loop (hurok), pingpong (oda-vissza) vagy once (egyszer).',
-      interval: 'Ezredmásodperc lépésenként ehhez az útvonalhoz, vagy 0 a globális intervallumhoz.',
-      max: 'A legtöbb token, amely egyszerre lehet az útvonalon, vagy 0 korlát nélkül.',
-      random: 'on: minden token az útvonal egy véletlenszerű pontján kezdődik.',
+      interval:
+        'Ezredmásodperc lépésenként ehhez az útvonalhoz, vagy 0 az általános intervallumhoz.',
+      max: 'Legfeljebb ennyi token lehet egyszerre az útvonalon, vagy 0, ha nincs korlátozás.',
+      random: 'on: minden token az útvonal egy véletlenszerű pontjáról indul.',
       walls:
-        'ignore (sétáljon át a falakon), hold (várjon a falaknál és zárt ajtóknál), turn (forduljon vissza) vagy default (használja a Falak beállítást).',
+        'ignore (átmennek a falakon), hold (várnak a falaknál és a zárt ajtóknál), turn (visszafordulnak) vagy default (a Falak beállítás érvényes).',
       start:
         'set: a tokenek induláskor a kiválasztott token pozíciójára ugranak. clear: ott kezdik, ahol állnak.',
     },
@@ -522,22 +523,22 @@ const TRANSLATION = {
       points: [
         'A token egyszerre csak egy útvonalon van. Ha egy másik útvonalon indítja el, az felváltja az elsőt.',
         'A Leállítás ott hagyja a tokeneket, ahol vannak. A Visszaállítás visszateszi őket oda, ahol az indulás előtt voltak, az eredeti rétegükre.',
-        'A Zárolás egy tokent a helyén tartja. A zárolt tokenek nem járőröznek és nem követik, amíg fel nem oldják.',
-        'Követés: válassza ki a vezetőt, majd kattintson a Vezető gombra, majd válassza ki a követőket, és kattintson a Követés gombra. Beírhatod a vezető nevét is: !tokencontroller follow Goblin Boss. A követők követik a járőröző tokeneket, a húzott tokeneket és a TokenMod által mozgatott tokeneket.',
+        'A Zárolás helyben tartja a tokent. A zárolt tokenek nem járőröznek és nem követnek senkit, amíg fel nem oldják őket.',
+        'Követés: jelölje ki a vezetőt, és kattintson a Vezető gombra, majd jelölje ki a követőket, és kattintson a Követés gombra. A vezető nevét is beírhatja: !tokencontroller follow Goblinvezér. A követők követik a járőröző tokeneket, az Ön által húzott tokeneket és a TokenMod által mozgatott tokeneket.',
         'A követők követhetnek más követőket, láncot vagy oszlopot alkotva.',
-        'Libasorban minden követő elég messze marad hátul ahhoz, hogy ne érjen hozzá az előtte lévő tokenhez, mindkettő hosszabbik oldala alapján, így az egy mezőnél nagyobb szekerek és autók nem fedik egymást.',
-        'Ha elhúz egy járőröző tokent, a járőr onnan folytatja, ahol elengedte, kivéve, ha a Járőrhúzás leállításra van állítva.',
-        'Falak: bekapcsolt falak mellett a járőrök és a követők nem mennek át dinamikus világító falakon vagy zárt ajtókon és ablakokon; nyitott ajtók és ablakok engedik át őket. Adjon az útvonalnak saját walls beállítást (például szellemnek ignore).',
+        'Libasorban minden követő elég hátul marad ahhoz, hogy ne érjen hozzá az előtte haladó tokenhez, mindkettő hosszabbik oldala alapján, így az egy cellánál nagyobb szekerek és kocsik nem fedik egymást.',
+        'Ha elhúz egy járőröző tokent, a járőrözés onnan folytatódik, ahol elengedte, kivéve, ha a Járőrhúzás beállítás értéke Járőr leállítása.',
+        'Falak: bekapcsolt Falak beállítás mellett a járőrök és a követők nem mennek át a dinamikus megvilágítás falain, sem a zárt ajtókon és ablakokon; a nyitott ajtókon és ablakokon átmehetnek. Adjon az útvonalnak saját walls beállítást (például ignore egy szellemnek).',
         'Stop jelzők: az a token, amelyik megkapja az egyik ilyen állapotjelzőt (például dead), elhagyja az útvonalát és abbahagyja a követést, és az ilyen jelzőt kapó vezető követői is megállnak. Beállításuk: !tokencontroller set stopMarkers dead;red. Ez akkor is működik, ha egy másik Mod adja hozzá a jelzőt.',
       ],
     },
     grids: {
       heading: 'Rácsok',
       points: [
-        'A cellaméret és a rács típusa minden oldalról olvasható, így a különböző oldalak különböző rácsokat használhatnak.',
-        'U és D mindig azt jelenti, hogy felfelé és lefelé a képernyőn. A hatszögletű rácsokon a szomszédos cikkcakk nélkül mozog; izometrikus és dimetrikus rácsokon az átlók egy gyémántot kereszteznek.',
-        'Azok az oldalak, amelyeknél a kattanás ki van kapcsolva, 70 képpontos lépésekben mozognak anélkül, hogy egy rácshoz sorakoznának.',
-        'Ha a tokenek lesodródnak a rácsról, illesszen egy tokent egy cella közepére, jelölje ki, és kattintson a Kalibrálás gombra. Válasszon ki két tokent a sor szomszédos celláiban a cella méretének rögzítéséhez.',
+        'A cellaméretet és a rács típusát a Mod minden oldalról külön olvassa be, így a különböző oldalak különböző rácsokat használhatnak.',
+        'Az U és a D mindig a képernyőn felfelé és lefelé irányt jelenti. Hatszögrácson a megfelelő szomszéd nélküli irányok cikcakkban haladnak; izometrikus és dimetrikus rácson az átlós lépések egy rombuszon haladnak át.',
+        'Azokon az oldalakon, ahol ki van kapcsolva a rácshoz igazítás, a mozgás 70 képpontos lépésekben történik, rácshoz igazítás nélkül.',
+        'Ha a tokenek elcsúsznak a rácsról, igazítson egy tokent egy cella közepére, jelölje ki, és kattintson a Kalibrálás gombra. Ha a cellaméretet is rögzíteni szeretné, jelöljön ki két tokent egy sor szomszédos celláiban.',
       ],
     },
     combat: {
@@ -551,15 +552,15 @@ const TRANSLATION = {
     commands: {
       heading: 'Parancsok',
       intro:
-        'Csak a GM-ek használhatják ezeket a parancsokat. Az útvonalakat a menügombok segítségével el lehet nevezni, vagy #id-jükkel hivatkozni lehet rájuk. Tegye a neveket szóközzel „idézőjelbe”, ha egy parancs két nevet vesz fel.',
-      mods: 'Más modok is el tudják küldeni ezeket a parancsokat, például ScriptCard-okról. Nem tudnak kiválasztani tokeneket, ezért a --ids jellel, majd pontosvesszővel elválasztott tokenazonosítókkal nevezik el őket: !tc stop --ids ID1;ID2. A válaszok a GM-hez mennek.',
+        'Ezeket a parancsokat csak a GM-ek használhatják. Az útvonalakra a nevükkel vagy a menügombokban látható #id-jükkel lehet hivatkozni. Ha egy parancs két nevet kap, a szóközt tartalmazó neveket tegye „idézőjelbe”.',
+      mods: 'Más Modok is küldhetik ezeket a parancsokat, például a ScriptCardsból. Ezek nem tudnak tokeneket kijelölni, ezért a --ids után pontosvesszővel elválasztott tokenazonosítókkal adják meg őket: !tc stop --ids ID1;ID2. A válaszok a GM-hez mennek.',
       colCommand: 'Parancs',
       colDesc: 'Mit csinál',
     },
     settings: {
       heading: 'Beállítások',
       intro:
-        'Módosítsa a beállításokat a menüből a !tokencontroller set <beállítás> <érték> paranccsal, vagy a Mod settings oldalon az API Scripts képernyőn.',
+        'A beállításokat a menüből, a !tokencontroller set <beállítás> <érték> paranccsal vagy az API Scripts képernyő Mod-beállítások oldalán módosíthatja.',
       colKey: 'Kulcs',
       colName: 'Beállítás',
       colDesc: 'Leírás',
@@ -567,10 +568,10 @@ const TRANSLATION = {
     upgrading: {
       heading: 'Frissítés a 4-es verzióról',
       points: [
-        'Az ösvények, a járőrözési jelzők, a zárak, a követők és a befejezetlen piszkozatok megmaradnak. A piszkozatok „(tervezet)”-re végződő útvonalakká válnak.',
-        'A 4-es verzió beállításai megmaradnak: intervallum, részlépések, rotáció, harci járőrözés és egységek kattintásonként.',
+        'Az útvonalak, a járőröző tokenek, a zárolások, a követők és a befejezetlen piszkozatok megmaradnak. A piszkozatokból „(draft)” végű útvonalak lesznek.',
+        'A 4-es verzió beállításai megmaradnak: intervallum, részlépések, forgatás, járőrözés harcban és egységek kattintásonként.',
         'A !tc és !token-control parancsok és a T-Cntrl_ makrók továbbra is működnek. A táblázat az új parancsokat mutatja.',
-        'A 4-es verzió minden művelet után elküldte a teljes menüt; Az 5-ös verzió rövid választ küld helyette.',
+        'A 4-es verzió minden művelet után elküldte a teljes menüt; az 5-ös verzió helyette rövid választ küld.',
         'A Pixels Per Unit beállítás megszűnt: a cellaméret minden oldalról származik. A HTML Builderre már nincs szükség.',
         'A régi használati útmutatót, amelyet minden játékos láthatott, ez a csak GM-nek szánt tájékoztató váltja fel.',
       ],
@@ -581,10 +582,10 @@ const TRANSLATION = {
       heading: 'Hibaelhárítás',
       points: [
         'A tokenek nem mozognak: ellenőrizze az Állapot kártyát. A járőrök várnak, ha szünetelnek, ha zárolva vannak, és harcban, ha a Viselkedés harcban beállítás értéke Szünet.',
-        'A tokenek rossz távolságra mozognak: előfordulhat, hogy az oldal rácsmérete vagy rasztere megváltozott; próbáld meg a kalibrálást.',
+        'A tokenek rossz távolságra mozognak: lehet, hogy megváltozott az oldal rácsmérete vagy a rácshoz igazítás; próbálja ki a Kalibrálás gombot.',
         'A megrajzolt útvonal nem indul el: a megrajzolt útvonalak csak azon az oldalon működnek, amelyre rajzolták.',
-        'A követők nem mozognak, ha egy másik Mod mozgatja a vezetőt: csak a TokenMod jelenti a lépéseit. Más modok hívhatják a TokenController.ObserveTokenChange programot.',
-        'Az API-konzolról érkező üzenetekkel kapcsolatos problémák bejelentése a Roll20 fórumon.',
+        'A követők nem mozognak, ha egy másik Mod mozgatja a vezetőt: csak a TokenMod jelzi a mozgatásait. Más Modok meghívhatják a TokenController.ObserveTokenChange függvényt.',
+        'A problémákat jelentse a Roll20 fórumon, az API-konzol esetleges üzeneteivel együtt.',
       ],
     },
     languages: {
@@ -607,8 +608,8 @@ const TRANSLATION = {
     subtitle: 'Parancspult',
     patrolsDesc:
       'Indítsa el, állítsa le és szüneteltesse a járőrözést. Először válassza ki a tokeneket.',
-    createDesc: 'Útvonalakat készíthet lépéskódból, rajzból vagy token rögzítésével.',
-    selectedDesc: 'Zárja le a jelzőket, vagy kényszerítse őket egy vezető követésére.',
+    createDesc: 'Útvonalakat készíthet lépéskódból, rajzból vagy egy token felvételével.',
+    selectedDesc: 'Zárolja a tokeneket, vagy állítsa be, hogy kövessenek egy vezetőt.',
     toolsDesc: 'Harc, beállítások és rácseszközök.',
     footer: 'A teljes utasítás a „{help}” tájékoztatóban található.',
   },

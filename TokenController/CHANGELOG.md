@@ -34,6 +34,7 @@ Followers in single file keep room for tokens bigger than a square, and TokenCon
 - `!tokencontroller set language` refuses names built into JavaScript, such as `constructor`, which set the language to something that is not one. Route options and `#id`s refuse them too.
 - Some text was still in English in every language: the placeholders in the command list (such as `<route>` and `<new name>`), the option or setting a warning about a wrong value names, and the names of the example routes. They are now translated; example routes already added keep their names, and `examples` does not add them again in another language.
 - Long labels broke in the middle of a word in narrow menu buttons, such as German "Einstellungen". A label whose longest word does not fit is now drawn a little smaller, so the word stays whole.
+- The Help handout, the command descriptions, setting descriptions, hints and messages read as word-for-word machine translation in every language, with errors such as hex grids called "hexadecimal", "ticks" translated as the insect and followers as social-media subscribers. They have been rewritten to read naturally in all 23 translations, with one word for each thing and the same button and setting names as the menus. Typed command words and the "(draft)" suffix of old drafts stay in English.
 
 ## [5.0.1] - 2026-11-01
 

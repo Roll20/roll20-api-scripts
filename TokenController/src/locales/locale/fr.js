@@ -14,32 +14,33 @@ const TRANSLATION = {
   },
   messages: {
     migrated:
-      'Mise à jour depuis la version 4. Itinéraires conservés : {routes}. Jetons de patrouille conservés : {patrols}. Vos anciennes macros et commandes !tc fonctionnent toujours.',
+      'Mise à niveau depuis la version 4. Itinéraires conservés : {routes}. Jetons en patrouille conservés : {patrols}. Vos anciennes macros et commandes !tc fonctionnent toujours.',
     removedGuide:
-      'L\'ancien document "TokenController Usage Guide", que les joueurs pouvaient voir, a été remplacé par le document d\'aide réservé aux GM.',
+      "L'ancien document « TokenController Usage Guide », que les joueurs pouvaient voir, a été remplacé par le document d'aide réservé au GM.",
     pruned: "Patrouilles oubliées car leurs jetons n'existent plus : {count}.",
-    readyHint: 'Tapez !tokencontroller pour le menu ou ouvrez le document Command Deck.',
+    readyHint: 'Tapez !tokencontroller pour ouvrir le menu, ou ouvrez le document Command Deck.',
     combatStarted: {
-      pause: "Le combat a commencé : les patrouilles sont mises en pause jusqu'à la fin.",
-      step: "Le combat a commencé : les patrouilles avancent d'un pas à chaque tour.",
+      pause: "Le combat a commencé : les patrouilles sont en pause jusqu'à la fin du combat.",
+      step: "Le combat a commencé : les patrouilles avancent d'une étape à chaque tour.",
     },
     combatEnded: 'Le combat est terminé : les patrouilles continuent.',
     routeAdded: 'Itinéraire "{name}" ajouté ({mode}).',
     routeUpdated:
-      'Itinéraire "{name}" mis à jour. Les jetons dessus continuent avec le nouvel itinéraire.',
-    confirmRemove: 'Supprimer l\'itinéraire "{name}" ? Jetons dessus qui s\'arrêteront : {count}.',
+      'Itinéraire « {name} » mis à jour. Les jetons qui le parcourent continuent sur le nouvel itinéraire.',
+    confirmRemove: "Supprimer l'itinéraire « {name} » ? Jetons qui s'arrêteront : {count}.",
     routeRemoved: 'Itinéraire "{name}" supprimé. Jetons arrêtés : {count}.',
     routeRenamed: 'Itinéraire "{from}" renommé "{to}".',
     examplesAdded: "Exemples d'itinéraires ajoutés : {count}.",
-    exportHint: "Copiez le texte ci-dessous et collez-le après {command} dans n'importe quel jeu.",
-    imported: 'Itinéraires {added} importés ; ignoré {skipped} (nom déjà utilisé ou non valide).',
+    exportHint:
+      "Copiez le texte ci-dessous et collez-le après {command} dans n'importe quelle partie.",
+    imported: '{added} itinéraires importés ; {skipped} ignorés (nom déjà utilisé ou non valide).',
     started: '{tokens} a commencé le "{name}".',
     stopped: 'Jetons arrêtés : {count}.',
-    reset: 'Les jetons sont retournés à leur point de départ : {count}.',
+    reset: 'Jetons ramenés à leur point de départ : {count}.',
     locked: 'Verrouillé : {tokens} ({mode}).',
     unlocked: 'Débloqué : {tokens}.',
-    leaderSet: '{token} est le leader. Sélectionnez les abonnés et cliquez sur Suivre.',
-    following: 'Maintenant, après {leader} ({mode}) : {tokens}.',
+    leaderSet: '{token} est le leader. Sélectionnez les suiveurs et cliquez sur Suivre.',
+    following: 'Suivent désormais {leader} ({mode}) : {tokens}.',
     unfollowed: 'Les jetons ne suivent plus : {count}.',
     noRecordings: "Rien n'est enregistré.",
     recordingCancelled: 'Enregistrement "{name}" annulé.',
@@ -53,7 +54,7 @@ const TRANSLATION = {
     resumed: 'Les patrouilles ont repris.',
     journalRebuilt: 'Documents reconstruits : {help} et {deck}.',
     markerStopped: "Arrêté par un marqueur d'arrêt : {tokens}.",
-    markerReset: "Renvoyé à son point de départ par un marqueur d'arrêt : {tokens}.",
+    markerReset: "Renvoyés à leur point de départ par un marqueur d'arrêt : {tokens}.",
   },
   errors: {
     noTokens: 'Aucun jeton sélectionné.',
@@ -62,8 +63,7 @@ const TRANSLATION = {
     routeExists: 'Il existe déjà un itinéraire appelé "{name}".',
     code: {
       empty: "Le code de l'étape est vide.",
-      badToken:
-        'Le code d\'étape "{code}" contient quelque chose qu\'il ne comprend pas dans "{at}".',
+      badToken: "Le code d'étape « {code} » contient quelque chose d'incompréhensible à « {at} ».",
       tooFar: 'L\'étape "{at}" est trop longue.',
     },
     routeInvalid: "Cet itinéraire n'a pas pu être enregistré.",
@@ -71,7 +71,7 @@ const TRANSLATION = {
     usageEdit: "Donnez un itinéraire et un nouveau code d'étape.",
     selectOneDrawing:
       'Sélectionnez exactement un dessin (une ligne, un polygone, une forme à main levée, un rectangle ou une ellipse).',
-    drawingEmpty: 'Le dessin sélectionné comporte trop peu de points à suivre.',
+    drawingEmpty: 'Le dessin sélectionné a trop peu de points pour être suivi.',
     usageRoute: 'Donnez un itinéraire, une option et une valeur.',
     unknownRouteOption: 'Il n\'existe aucune option d\'itinéraire appelée "{option}".',
     selectOneToken: 'Sélectionnez exactement un jeton.',
@@ -80,49 +80,49 @@ const TRANSLATION = {
     usageCopy: 'Donnez un itinéraire et un nom pour la copie.',
     badJson: "Ce n'est pas un texte d'exportation d'itinéraire.",
     tokenLocked: '{tokens} ne peut pas démarrer : verrouillé.',
-    tokenMarked: "{tokens} ne peut pas démarrer : il a un marqueur d'arrêt.",
-    outsideArea: '{tokens} ne peut pas démarrer : ils se trouvent en dehors de "{name}".',
+    tokenMarked: "Impossible de démarrer {tokens} : ils portent un marqueur d'arrêt.",
+    outsideArea: 'Impossible de démarrer {tokens} : ils sont en dehors de « {name} ».',
     selectOneArea:
       'Sélectionnez exactement un dessin fermé (un polygone, un rectangle, une ellipse ou une boucle à main levée).',
     areaTooSmall: "Le dessin sélectionné a besoin d'au moins trois coins pour créer une zone.",
     idsNotFound: "Aucun jeton n'a ces identifiants : {ids}.",
-    routeOnOtherPage: '{tokens} ne peut pas démarrer : "{name}" a été dessiné sur une autre page.',
+    routeOnOtherPage:
+      'Impossible de démarrer {tokens} : « {name} » a été dessiné sur une autre page.',
     startOnOtherPage:
-      '{tokens} ne peut pas démarrer : le début fixe de "{name}" se trouve sur une autre page.',
-    routeFull: '{tokens} ne peut pas démarrer : "{name}" possède déjà {max} jetons.',
+      'Impossible de démarrer {tokens} : le démarrage fixe de « {name} » se trouve sur une autre page.',
+    routeFull: 'Impossible de démarrer {tokens} : « {name} » a déjà {max} jetons.',
     noPage: 'La page est introuvable.',
-    emptyTrack: '{tokens} ne peut pas démarrer : "{name}" n\'a aucun mouvement.',
+    emptyTrack: 'Impossible de démarrer {tokens} : « {name} » ne contient aucun mouvement.',
     leaderNotFound: 'Aucun jeton appelé "{name}" n\'a été trouvé sur cette page.',
     noLeader: "Il n'y a pas encore de leader.",
-    followLoop: '{tokens} ne peut pas suivre un jeton qui les suit.',
+    followLoop: 'Impossible pour {tokens} de suivre un jeton qui les suit.',
     alreadyRecording: "{token} est déjà en cours d'enregistrement.",
-    recordingTokenGone: 'Le jeton d\'enregistrement "{name}" n\'existe plus.',
+    recordingTokenGone: "Le jeton de l'enregistrement « {name} » n'existe plus.",
     recordingEmpty: "Rien n'a encore été enregistré.",
     unknownSetting: 'Il n\'existe aucun paramètre appelé "{key}".',
     badSettingValue: '"{value}" n\'est pas une valeur valide pour {key}.',
-    calibrateNeedsTokens: 'Sélectionnez un ou deux jetons accrochés aux centres cellulaires.',
+    calibrateNeedsTokens: 'Sélectionnez un ou deux jetons alignés sur le centre des cellules.',
     calibrateFailed: "Les jetons sélectionnés n'ont pas pu être utilisés pour calibrer la grille.",
     unknownCommand: 'Commande inconnue "{command}".',
     gmOnly: 'Seul le MJ peut utiliser TokenController.',
-    internal: "Quelque chose s'est mal passé. Les détails sont dans la console API.",
+    internal: "Une erreur s'est produite. Les détails se trouvent dans la console de l'API.",
   },
   hints: {
     noTokens: "Sélectionnez d'abord les jetons sur la carte.",
     noRouteName: 'Par exemple : !tokencontroller add Guard Walk U2R2D2L2',
-    routeNotFound: 'Tapez !tokencontroller list pour voir toutes les routes.',
+    routeNotFound: 'Tapez !tokencontroller list pour voir tous les itinéraires.',
     code: {
       empty: 'Par exemple : U2R2D2L2',
       badToken:
-        'Utilisez U, D, L, R, UL, UR, DL ou DR avec un certain nombre de cellules, W pour attendre et S pour être furtif.',
-      tooFar:
-        'Une seule étape peut contenir au maximum 100 cellules ; attend au maximum 100 ticks.',
+        "Utilisez U, D, L, R, UL, UR, DL ou DR suivis d'un nombre de cellules, W pour attendre et S pour la furtivité.",
+      tooFar: 'Une étape ne peut pas dépasser 100 cellules, ni une attente 100 ticks.',
     },
     selectOneDrawing:
       "Dessinez l'itinéraire avec un outil de dessin, sélectionnez-le (faites glisser un cadre autour d'un contour fin si le clic le manque), puis réessayez.",
     usageRoute: 'Options : mode, interval, max, random, walls, start.',
     routeOnOtherPage:
       'Les itinéraires dessinés ne fonctionnent que sur la page sur laquelle ils ont été dessinés.',
-    startOnOtherPage: "Effacez le début fixe ou déplacez d'abord le jeton vers cette page.",
+    startOnOtherPage: "Effacez le démarrage fixe, ou déplacez d'abord le jeton sur cette page.",
     noLeader:
       'Sélectionnez le leader et cliquez sur Leader, ou donnez son nom : !tokencontroller follow Name',
     leaderNotFound:
@@ -130,24 +130,24 @@ const TRANSLATION = {
     badJson: 'Collez exactement le texte de !tokencontroller export (ou v4 exportpaths).',
     unknownSetting: 'Tapez !tokencontroller set pour voir tous les paramètres.',
     calibrateNeedsTokens:
-      "Un jeton aligne la grille ; deux jetons dans les cellules voisines d'une rangée fixent également la taille de la cellule.",
+      "Un jeton aligne la grille ; deux jetons dans des cellules voisines d'une même rangée fixent aussi la taille des cellules.",
     calibrateFailed:
-      'Assurez-vous que les jetons se trouvent dans les cellules voisines de la même ligne (colonne des pages Hex (H)).',
-    unknownCommand: 'Tapez !tokencontroller help pour la liste des commandes.',
+      'Assurez-vous que les jetons sont dans des cellules voisines de la même rangée (de la même colonne sur les pages Hex (H)).',
+    unknownCommand: 'Tapez !tokencontroller help pour afficher la liste des commandes.',
     tokenLocked: "Débloquez d'abord le jeton.",
-    tokenMarked: "Supprimez le marqueur ou modifiez le paramètre Marqueurs d'arrêt.",
+    tokenMarked: "Retirez le marqueur, ou modifiez le paramètre « Marqueurs d'arrêt ».",
     outsideArea:
-      "Déplacez d'abord les jetons à l'intérieur de la zone ou activez le démarrage aléatoire pour l'itinéraire.",
+      "Déplacez d'abord les jetons à l'intérieur de la zone, ou activez « Démarrage aléatoire » pour l'itinéraire.",
     selectOneArea:
-      "Dessinez la zone avec un outil de dessin, sélectionnez-la (faites glisser un cadre autour d'un contour fin si vous cliquez dessus), puis réessayez.",
+      "Dessinez la zone avec un outil de dessin, sélectionnez-la (faites glisser un cadre autour d'un contour fin si le clic le manque), puis réessayez.",
     idsNotFound: 'Donnez les ID de jeton après --ids, séparés par des points-virgules.',
   },
   warnings: {
     idsNotFound: 'Aucun jeton ne possède ces identifiants, ils ont donc été ignorés : {ids}.',
     offPage:
-      "Une partie de l'itinéraire s'effectue hors de la page (étapes : {count}). Ces étapes sont ignorées.",
+      "Une partie de l'itinéraire sort de la page (étapes : {count}). Ces étapes sont ignorées.",
     combatTrackerOnly:
-      "La détection de combat est définie sur le suivi des tours, donc ce commutateur n'a aucun effet jusqu'à ce que vous le changiez.",
+      "La Détection de combat est réglée sur le suivi des tours : cet interrupteur n'a donc aucun effet tant que vous ne la changez pas.",
     unitPx:
       "La version 5 lit la taille des cellules de chaque page, de sorte que l'ancien paramètre Pixels par unité n'est plus utilisé. Si les jetons ne s’alignent pas, utilisez !tokencontroller calibrate.",
   },
@@ -229,7 +229,7 @@ const TRANSLATION = {
     },
   },
   menu: {
-    statusRunning: 'Jetons de patrouille : {patrols}. Itinéraires : {routes}.',
+    statusRunning: 'Jetons en patrouille : {patrols}. Itinéraires : {routes}.',
     statusPaused: 'Toutes les patrouilles sont suspendues.',
     statusCombat: {
       pause: 'En combat : les patrouilles sont en pause.',
@@ -310,24 +310,24 @@ const TRANSLATION = {
   record: {
     title: 'Enregistrement de "{name}"',
     intro:
-      "Enregistrement {token} (déplacement jusqu'à présent : {count}). Cliquez sur les flèches ou faites glisser le jeton sur la carte ; chaque mouvement est enregistré.",
+      "Enregistrement de {token} (mouvements jusqu'ici : {count}). Cliquez sur les flèches ou faites glisser le jeton sur la carte ; chaque mouvement est enregistré.",
   },
   settings: {
     showReadyMessage: {
       label: 'Afficher le message « prêt » au chargement',
-      desc: "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
+      desc: "Chuchote au GM une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
     },
     interval: {
       label: 'Intervalle',
-      desc: 'Millisecondes entre les étapes. Chaque itinéraire peut le remplacer.',
+      desc: 'Millisecondes entre les étapes. Chaque itinéraire peut définir le sien.',
     },
     movement: {
       label: 'Mouvement',
-      desc: "cell se déplace d'une cellule par pas ; segment déplace un pas entier (comme U3) à la fois, comme le faisait la version 4.",
+      desc: "cell déplace le jeton d'une cellule par étape ; segment déplace une étape entière (comme U3) d'un coup, comme le faisait la version 4.",
     },
     facing: {
       label: 'Tourner les jetons',
-      desc: "Tournez les jetons vers l'endroit où ils vont : off (ne pas tourner), ou vers la façon dont l'illustration du jeton est orientée : up (haut), down (bas), left (gauche) ou right (droite).",
+      desc: "Tourner les jetons dans leur direction de déplacement : off (ne pas tourner), ou le sens dans lequel regarde l'image du jeton : up (haut), down (bas), left (gauche) ou right (droite).",
     },
     combatDetection: {
       label: 'Détection de combat',
@@ -335,11 +335,11 @@ const TRANSLATION = {
     },
     combatBehaviour: {
       label: 'Comportement de combat',
-      desc: 'Ce que font les patrouilles au combat : pause (faire une pause), step (se déplacer une fois à chaque tour) ou ignore (continuer à avancer).',
+      desc: 'Ce que font les patrouilles en combat : pause (faire une pause), step (avancer une fois à chaque changement de tour) ou ignore (continuer à avancer).',
     },
     lockMode: {
       label: 'Mode de verrouillage',
-      desc: 'Comment Lock détient un jeton : native (le propre verrouillage de position du Roll20, afin que personne ne puisse le faire glisser), revert (les mouvements sont annulés) ou freeze (il arrête de patrouiller et de suivre mais peut toujours être déplacé).',
+      desc: 'Comment Verrouiller retient un jeton : native (le verrouillage de position propre à Roll20, personne ne peut donc le faire glisser), revert (les mouvements sont annulés) ou freeze (il cesse de patrouiller et de suivre, mais peut toujours être déplacé).',
     },
     lockMarker: {
       label: 'Marqueur de verrouillage',
@@ -347,39 +347,39 @@ const TRANSLATION = {
     },
     followMode: {
       label: 'Mode de suivi',
-      desc: 'trail: les adeptes marchent en file indienne sur les traces du leader. formation: les suiveurs gardent leur place autour du leader (faites glisser un suiveur pour changer de place).',
+      desc: 'trail : les suiveurs marchent en file indienne dans les pas du leader. formation : les suiveurs gardent leur place autour du leader (faites glisser un suiveur pour changer sa place).',
     },
     manualMove: {
       label: 'Faire glisser une patrouille',
-      desc: "Lorsque vous faites glisser un jeton de patrouille : continue (l'itinéraire continue là où vous l'avez déposé) ou stop (la patrouille se termine).",
+      desc: "Lorsque vous faites glisser un jeton en patrouille : continue (l'itinéraire reprend là où vous l'avez déposé) ou stop (la patrouille prend fin).",
     },
     stopMarkers: {
       label: "Marqueurs d'arrêt",
-      desc: "Marqueurs d'état qui retirent un jeton de son itinéraire et l'empêchent de suivre, séparés par des points-virgules (par exemple dead;red) ou none (aucun). Les partisans d'un leader avec l'un de ces marqueurs s'arrêtent également.",
+      desc: "Marqueurs de statut qui retirent un jeton de son itinéraire et l'empêchent de suivre, séparés par des points-virgules (par exemple dead;red), ou none (aucun). Les suiveurs d'un leader portant l'un de ces marqueurs s'arrêtent aussi.",
     },
     markerAction: {
       label: "Action du marqueur d'arrêt",
-      desc: "Ce que fait un jeton de patrouille lorsqu'il reçoit un marqueur d'arrêt : stop (il reste là où il se trouve) ou reset (il revient à son point de départ).",
+      desc: "Ce que fait un jeton en patrouille lorsqu'il reçoit un marqueur d'arrêt : stop (il reste là où il se trouve) ou reset (il revient à son point de départ).",
     },
     wallMode: {
       label: 'Murs',
-      desc: "Ce que font les patrouilles et les suiveurs face à des murs à éclairage dynamique et à des portes et fenêtres fermées : ignore (traverser), hold (attendre que la voie soit libre, par exemple jusqu'à ce qu'une porte s'ouvre) ou turn (les patrouilles font demi-tour). Chaque itinéraire peut choisir le sien, afin que les fantômes puissent toujours traverser les murs.",
+      desc: "Ce que font les patrouilles et les suiveurs face aux murs d'éclairage dynamique et aux portes et fenêtres fermées : ignore (traverser), hold (attendre que la voie soit libre, par exemple qu'une porte s'ouvre) ou turn (les patrouilles font demi-tour). Chaque itinéraire peut avoir son propre réglage, pour que les fantômes puissent quand même traverser les murs.",
     },
     wallCheck: {
       label: 'Vérification du mur',
-      desc: "centre: seul le milieu d'un jeton doit rester à l'écart des murs. width: le jeton entier le fait, donc un gros jeton ne peut pas se faufiler à travers un espace étroit.",
+      desc: "centre : seul le centre d'un jeton doit rester à l'écart des murs. width : le jeton entier aussi, si bien qu'un grand jeton ne peut pas se faufiler par un passage étroit.",
     },
     oneWayWalls: {
       label: 'Murs à sens unique',
-      desc: 'Que les murs à sens unique arrêtent les jetons (block) ou non (pass).',
+      desc: 'Indique si les murs à sens unique arrêtent les jetons (block) ou non (pass).',
     },
     transparentWalls: {
       label: 'Murs transparents',
-      desc: "Qu'il s'agisse de murs transparents, qui laissent passer la lumière, arrêtent les jetons (block) ou non (pass).",
+      desc: 'Indique si les murs transparents, qui laissent passer la lumière, arrêtent les jetons (block) ou non (pass).',
     },
     buttonStep: {
       label: 'Cellules par clic',
-      desc: "Jusqu'où les flèches d'enregistrement déplacent un jeton.",
+      desc: "Distance dont les flèches d'enregistrement déplacent un jeton.",
     },
     language: {
       label: 'Langue',
@@ -402,13 +402,12 @@ const TRANSLATION = {
   help: {
     menu: 'Afficher le menu.',
     start: 'Mettez les jetons sélectionnés sur un itinéraire.',
-    stop: 'Arrêtez les jetons sélectionnés (patrouilles et suivis), tous les jetons sur un itinéraire, ou all (tous).',
-    reset: 'Remettez les jetons là où ils ont commencé et arrêtez-les.',
+    stop: "Arrêtez les jetons sélectionnés (patrouille et suivi), tous les jetons d'un itinéraire, ou all (tous).",
+    reset: 'Ramenez les jetons à leur point de départ et arrêtez-les.',
     pause: 'Mettez en pause ou reprenez chaque patrouille.',
-    lock: 'Maintenez les jetons sélectionnés en place ou relâchez-les.',
+    lock: 'Immobilisez les jetons sélectionnés, ou libérez-les.',
     leader: 'Choisissez le jeton sélectionné comme leader à suivre.',
-    follow:
-      'Faites en sorte que les jetons sélectionnés suivent le chef ou un jeton donné par leur nom.',
+    follow: 'Faites suivre aux jetons sélectionnés le leader, ou un jeton désigné par son nom.',
     unfollow: 'Arrêtez les jetons sélectionnés suivants.',
     add: "Créez un itinéraire à partir d'un code d'étape, tel que U2R2D2L2.",
     edit: "Modifier le code d'étape d'un itinéraire.",
@@ -417,25 +416,25 @@ const TRANSLATION = {
       "Créez un itinéraire sur lequel les jetons errent à l'intérieur du dessin fermé sélectionné, rebondissant sur ses bords.",
     record:
       'Enregistrez un itinéraire en déplaçant le jeton sélectionné avec les boutons ou en le faisant glisser.',
-    route: "Modifiez une option d'itinéraire : mode, interval, max, random, walls, start.",
+    route: "Modifiez une option d'itinéraire : mode, interval, max, random, walls ou start.",
     show: "Afficher les détails et les boutons d'un itinéraire.",
     rename: 'Renommer un itinéraire.',
     copy: 'Copiez un itinéraire sous un nouveau nom.',
     remove: 'Supprimer un itinéraire (demande en premier).',
-    ids: "Agissez sur les jetons avec ces identifiants au lieu de ceux sélectionnés, afin que d'autres mods tels que les ScriptCards puissent contrôler les jetons. remove --ids retire les jetons de leurs itinéraires ; il ne supprime jamais un itinéraire.",
-    list: 'Répertoriez les itinéraires ou les jetons contrôlés.',
+    ids: "Agissez sur les jetons ayant ces ID au lieu des jetons sélectionnés, pour que d'autres Mods comme ScriptCards puissent contrôler des jetons. remove --ids retire les jetons de leurs itinéraires ; il ne supprime jamais d'itinéraire.",
+    list: 'Listez les itinéraires, ou les jetons contrôlés.',
     examples: "Ajoutez les exemples d'itinéraires.",
-    export: 'Afficher les itinéraires sous forme de texte à copier dans un autre jeu.',
+    export: 'Affichez les itinéraires sous forme de texte à copier dans une autre partie.',
     import: "Ajoutez des itinéraires à partir du texte d'exportation.",
     combat: 'Activez ou désactivez le combat à la main.',
     set: 'Modifiez un paramètre ou affichez tous les paramètres.',
     calibrate:
-      "Alignez la grille avec les jetons accrochés aux centres cellulaires ou supprimez l'étalonnage.",
-    status: 'Montrez ce que fait le mod et comment il voit cette page.',
-    journal: "Reconstruisez les documents d'aide et de commande.",
+      'Alignez la grille sur des jetons placés au centre des cellules, ou supprimez le calibrage.',
+    status: 'Affichez ce que fait le Mod et comment il perçoit cette page.',
+    journal: "Recréez les documents d'aide et Command Deck.",
     help: 'Montrez cette liste.',
     footer:
-      'Les instructions complètes se trouvent dans le document « {help} » ; les boutons sont dans "{deck}". {legacy} fonctionne toujours avec les commandes de la version 4.',
+      'Les instructions complètes se trouvent dans le document « {help} » ; les boutons sont dans « {deck} ». {legacy} fonctionnent toujours avec les commandes de la version 4.',
   },
   args: {
     route: 'itinéraire',
@@ -469,7 +468,7 @@ const TRANSLATION = {
     subtitle: 'Patrouilles, suiveurs et verrous pour les jeux Jumpgate et Legacy',
     overview: {
       heading: 'Aperçu',
-      body: "TokenController déplace les jetons pour vous. Donnez à un garde un itinéraire de patrouille, demandez à un chariot de suivre son conducteur ou verrouillez une statue en place. Les itinéraires peuvent être saisis sous forme de code d'étape, tracés à partir d'un dessin sur la carte ou enregistrés en déplaçant un jeton. Les itinéraires fonctionnent sur des pages carrées, hexagonales, isométriques, dimétriques et sans grille.",
+      body: "TokenController déplace les jetons pour vous. Donnez un itinéraire de patrouille à un garde, faites suivre son conducteur à une charrette ou verrouillez une statue sur place. Les itinéraires peuvent être saisis sous forme de code d'étape, tracés à partir d'un dessin sur la carte ou enregistrés en déplaçant un jeton. Ils fonctionnent sur les pages à grille carrée, hexagonale, isométrique ou dimétrique, et sans grille.",
     },
     quickStart: {
       heading: 'Démarrage rapide',
@@ -477,7 +476,7 @@ const TRANSLATION = {
         'Ouvrez le document Command Deck ou tapez !tokencontroller pour le menu.',
         "Cliquez sur Exemples pour ajouter des itinéraires prêts à l'emploi ou sur Code d'étape pour saisir le vôtre (par exemple U2R2D2L2).",
         "Sélectionnez un ou plusieurs jetons et cliquez sur Démarrer à côté d'un itinéraire.",
-        "Sélectionnez un jeton et cliquez sur Arrêter pour l'arrêter ou sur Réinitialiser pour le renvoyer là où il a commencé.",
+        "Sélectionnez un jeton et cliquez sur Arrêter pour l'arrêter, ou sur Réinitialiser pour le renvoyer à son point de départ.",
       ],
     },
     routes: {
@@ -485,9 +484,9 @@ const TRANSLATION = {
       points: [
         "Code d'étape : tapez des mouvements tels que U2R2D2L2. Les codes ne sont pas liés à un endroit sur la carte, donc le même itinéraire fonctionne n'importe où.",
         'Depuis le dessin : dessinez une ligne, un polygone, une forme à main levée, un rectangle ou une ellipse avec les outils de dessin, sélectionnez-le et cliquez sur Depuis le dessin. Les jetons le parcourent, sur cette page uniquement. Vous pourrez ensuite supprimer le dessin.',
-        "Enregistrer : sélectionnez un jeton et cliquez sur Enregistrer. Déplacez-le avec les boutons fléchés ou faites-le glisser sur la carte (les waypoints Roll20 sont suivis), puis cliquez sur Sauvegarder. Sur les grilles carrées, l'enregistrement devient un code d'étape que vous pouvez modifier.",
-        "Les itinéraires en boucle recommencent depuis le début ; les itinéraires aller-retour reviennent par où ils sont venus ; une fois que les itinéraires s'arrêtent à la fin. De nouveaux itinéraires qui se terminent là où ils commencent la boucle ; d'autres vont et viennent.",
-        "Zone de rebond : dessinez une forme fermée autour de la zone, sélectionnez-la et cliquez sur Zone de rebond. Les jetons qui y sont lancés se déplacent en lignes droites et rebondissent sur ses bords (et sur les murs, à moins que l'itinéraire ne les ignore), tournant un peu au hasard à chaque fois. Le démarrage aléatoire place chaque jeton dans une cellule aléatoire de la zone.",
+        "Enregistrer : sélectionnez un jeton et cliquez sur Enregistrer. Déplacez-le avec les boutons fléchés ou faites-le glisser sur la carte (les points de passage de Roll20 sont respectés), puis cliquez sur Sauvegarder. Sur les grilles carrées, l'enregistrement devient un code d'étape que vous pouvez modifier.",
+        "Les itinéraires en Boucle recommencent au début ; les itinéraires en Aller-retour reviennent par où ils sont venus ; les itinéraires Une fois s'arrêtent à la fin. Les nouveaux itinéraires qui se terminent là où ils commencent sont en boucle ; les autres font l'aller-retour.",
+        "Zone de rebond : dessinez une forme fermée autour de la zone, sélectionnez-la et cliquez sur Zone de rebond. Les jetons démarrés dessus avancent en ligne droite et rebondissent sur ses bords (et sur les murs, sauf si l'itinéraire les ignore), en changeant un peu de direction au hasard à chaque fois. Démarrage aléatoire place chaque jeton dans une cellule aléatoire de la zone.",
       ],
     },
     codes: {
@@ -495,11 +494,11 @@ const TRANSLATION = {
       colMeaning: 'Signification',
       move: "Déplacez-vous vers le haut, le bas, la gauche ou la droite, d'une cellule.",
       diagonal: 'Déplacez-vous en diagonale.',
-      distance: 'Un nombre après une direction déplace autant de cellules.',
+      distance: "Un nombre après une direction déplace le jeton d'autant de cellules.",
       face: 'Se tourner vers une direction sans bouger (nécessite « Tourner les jetons »).',
-      wait: "Attendez une étape ou le nombre d'étapes indiqué.",
+      wait: "Attendre une étape, ou le nombre d'étapes indiqué.",
       stealth:
-        "Déplacez le jeton entre la couche de jetons et la couche GM pour qu'il disparaisse et réapparaisse.",
+        "Faire passer le jeton du calque des jetons au calque GM et inversement, pour qu'il disparaisse et réapparaisse.",
     },
     routeOptions: {
       heading: "Options d'itinéraire",
@@ -507,56 +506,56 @@ const TRANSLATION = {
       colMeaning: 'Signification',
       mode: 'loop (boucle), pingpong (aller et retour) ou once (une fois).',
       interval: "Millisecondes par étape pour cet itinéraire, ou 0 pour l'intervalle global.",
-      max: 'Le plus grand nombre de jetons pouvant être sur la route en même temps, ou 0 pour aucune limite.',
-      random: 'on: chaque jeton commence à un point aléatoire le long du parcours.',
+      max: "Nombre maximal de jetons pouvant se trouver sur l'itinéraire en même temps, ou 0 pour aucune limite.",
+      random: "on : chaque jeton démarre à un point aléatoire de l'itinéraire.",
       walls:
         'ignore (traverser les murs), hold (attendre devant les murs et les portes fermées), turn (faire demi-tour) ou default (utiliser le paramètre Murs).',
       start:
-        "set: les jetons sautent à la position du jeton sélectionné lorsqu'ils démarrent. clear: ils commencent là où ils en sont.",
+        'set : les jetons sautent à la position du jeton sélectionné au démarrage. clear : ils démarrent là où ils se trouvent.',
     },
     tokens: {
       heading: 'Contrôler les jetons',
       points: [
-        'Un jeton est sur un itinéraire à la fois. Le démarrer sur un autre itinéraire remplace le premier.',
+        "Un jeton ne suit qu'un itinéraire à la fois. Le démarrer sur un autre itinéraire remplace le premier.",
         "Arrêter laisse les jetons là où ils sont. Réinitialiser les remet là où ils étaient avant de commencer, sur leur calque d'origine.",
         "Verrouiller maintient un jeton en place. Les jetons verrouillés ne patrouillent ni ne suivent jusqu'à ce qu'ils soient déverrouillés.",
-        'Suivre : sélectionnez le leader et cliquez sur Leader, puis sélectionnez les suiveurs et cliquez sur Suivre. Vous pouvez également saisir le nom du leader : !tokencontroller follow Goblin Boss. Les suiveurs suivent les jetons qui patrouillent, les jetons que vous faites glisser et les jetons déplacés par TokenMod.',
-        'Les abonnés peuvent suivre d’autres abonnés en créant une chaîne ou une colonne.',
+        'Suivre : sélectionnez le leader et cliquez sur Leader, puis sélectionnez les suiveurs et cliquez sur Suivre. Vous pouvez aussi saisir le nom du leader : !tokencontroller follow Chef gobelin. Les suiveurs suivent les jetons qui patrouillent, les jetons que vous faites glisser et les jetons déplacés par TokenMod.',
+        "Les suiveurs peuvent suivre d'autres suiveurs, formant une chaîne ou une colonne.",
         "En file indienne, chaque suiveur reste assez loin derrière pour ne pas toucher le jeton de devant, d'après le plus grand côté de chacun, si bien que les chariots et voitures plus grands qu'une case ne se chevauchent pas.",
-        "Faire glisser un jeton en patrouille fait continuer la patrouille là où vous le déposez, sauf si Faire glisser une patrouille est réglé sur l'arrêt.",
-        "Murs : lorsque l'option Murs est activée, les patrouilles et les suiveurs ne traversent pas les murs à éclairage dynamique ou les portes et fenêtres fermées ; portes et fenêtres ouvertes les laissent passer. Donnez à un itinéraire sa propre option walls (par exemple ignore pour un fantôme).",
-        "Marqueurs d'arrêt : un jeton qui obtient l'un de ces marqueurs de statut (par exemple dead) quitte son itinéraire et arrête de le suivre, ainsi que les partisans d'un leader qui obtiennent un arrêt également. Définissez-les avec !tokencontroller set stopMarkers dead;red. Cela fonctionne également lorsqu'un autre Mod ajoute le marqueur.",
+        'Faire glisser un jeton en patrouille fait reprendre la patrouille là où vous le déposez, sauf si Faire glisser une patrouille est réglé sur Arrêter la patrouille.',
+        "Murs : lorsque le paramètre Murs est activé, les patrouilles et les suiveurs ne traversent ni les murs d'éclairage dynamique ni les portes et fenêtres fermées ; les portes et fenêtres ouvertes les laissent passer. Donnez à un itinéraire sa propre option walls (par exemple ignore pour un fantôme).",
+        "Marqueurs d'arrêt : un jeton qui reçoit l'un de ces marqueurs de statut (par exemple dead) quitte son itinéraire et cesse de suivre ; si un leader en reçoit un, ses suiveurs s'arrêtent aussi. Définissez-les avec !tokencontroller set stopMarkers dead;red. Cela fonctionne aussi lorsqu'un autre Mod ajoute le marqueur.",
       ],
     },
     grids: {
       heading: 'Grilles',
       points: [
         'La taille des cellules et le type de grille sont lus sur chaque page, de sorte que différentes pages peuvent utiliser différentes grilles.',
-        "U et D signifient toujours haut et bas de l'écran. Sur les grilles hexagonales, se déplace sans voisin correspondant en zigzag ; sur les grilles isométriques et dimétriques, les diagonales croisent un losange.",
-        "Les pages dont l'accrochage est désactivé se déplacent par incréments de 70 pixels sans s'aligner sur une grille.",
-        "Si des jetons s'écartent de la grille, placez-en un sur un centre cellulaire, sélectionnez-le et cliquez sur Calibrer. Sélectionnez deux jetons dans les cellules voisines d'une ligne pour fixer également la taille des cellules.",
+        "U et D signifient toujours vers le haut et vers le bas de l'écran. Sur les grilles hexagonales, les déplacements sans voisin correspondant se font en zigzag ; sur les grilles isométriques et dimétriques, les diagonales traversent un losange.",
+        "Sur les pages où l'alignement sur la grille est désactivé, les jetons se déplacent par pas de 70 pixels sans s'aligner sur une grille.",
+        "Si des jetons s'écartent de la grille, alignez un jeton sur le centre d'une cellule, sélectionnez-le et cliquez sur Calibrer. Sélectionnez deux jetons dans des cellules voisines d'une rangée pour fixer aussi la taille des cellules.",
       ],
     },
     combat: {
       heading: 'Combat',
       points: [
-        'La détection de combat choisit la manière dont le combat est remarqué : le suivi des tours, les boutons Combat activé et Combat désactivé, ou les deux.',
-        "Le comportement de combat choisit ce que font les patrouilles : faire une pause, avancer d'un pas à chaque tour ou continuer à avancer.",
+        'Détection de combat choisit comment le combat est détecté : le suivi des tours, les boutons Combat activé et Combat désactivé, ou les deux.',
+        "Comportement de combat choisit ce que font les patrouilles : faire une pause, avancer d'une étape à chaque changement de tour, ou continuer à avancer.",
         'Tout suspendre arrête toutes les patrouilles à tout moment ; Reprendre les relance.',
       ],
     },
     commands: {
       heading: 'Commandes',
       intro:
-        'Seuls les MJ peuvent utiliser ces commandes. Les itinéraires peuvent être nommés ou référencés par leur #id à partir des boutons de menu. Mettez les noms avec des espaces entre "guillemets" lorsqu\'une commande prend deux noms.',
-      mods: "D'autres Mods peuvent également envoyer ces commandes, par exemple depuis des ScriptCards. Ils ne peuvent pas sélectionner de jetons, ils les nomment donc avec --ids suivi d'ID de jeton séparés par des points-virgules : !tc stop --ids ID1;ID2. Les réponses vont au GM.",
+        'Seuls les GM peuvent utiliser ces commandes. Les itinéraires peuvent être désignés par leur nom, ou par leur #id depuis les boutons du menu. Mettez les noms contenant des espaces entre "guillemets" lorsqu\'une commande attend deux noms.',
+      mods: "D'autres Mods peuvent aussi envoyer ces commandes, par exemple depuis ScriptCards. Comme ils ne peuvent pas sélectionner de jetons, ils les désignent avec --ids suivi des ID de jetons séparés par des points-virgules : !tc stop --ids ID1;ID2. Les réponses vont au GM.",
       colCommand: 'Commande',
       colDesc: 'Ce que ça fait',
     },
     settings: {
       heading: 'Paramètres',
       intro:
-        "Modifiez les paramètres depuis le menu, avec !tokencontroller set <setting> <value>, ou sur la page des paramètres du module dans l'écran Scripts API.",
+        "Modifiez les paramètres depuis le menu, avec !tokencontroller set <paramètre> <valeur>, ou sur la page des paramètres du Mod dans l'écran Scripts API.",
       colKey: 'Clé',
       colName: 'Paramètre',
       colDesc: 'Description',
@@ -564,12 +563,12 @@ const TRANSLATION = {
     upgrading: {
       heading: 'Mise à niveau à partir de la version 4',
       points: [
-        'Les chemins, les jetons de patrouille, les écluses, les suiveurs et les brouillons inachevés sont conservés. Les brouillons deviennent des itinéraires se terminant par "(draft)".',
-        'Vos paramètres version 4 sont conservés : intervalle, sous-étapes, rotation, patrouille de combat et unités par clic.',
+        'Les chemins, les jetons en patrouille, les verrous, les suiveurs et les brouillons inachevés sont conservés. Les brouillons deviennent des itinéraires dont le nom se termine par « (draft) ».',
+        'Vos paramètres de la version 4 sont conservés : intervalle, sous-étapes, rotation, patrouille en combat et unités par clic.',
         'Les commandes !tc et !token-control et les macros T-Cntrl_ continuent de fonctionner. Le tableau montre les nouvelles commandes.',
         "La version 4 envoyait l'intégralité du menu après chaque action ; la version 5 envoie une courte réponse à la place.",
         "Le paramètre Pixels par unité a disparu : la taille des cellules provient de chaque page. HTML Builder n'est plus nécessaire.",
-        "L'ancien document du Guide d'utilisation, que chaque joueur pouvait voir, est remplacé par ce document réservé aux MJ.",
+        "L'ancien document Usage Guide, que tous les joueurs pouvaient voir, est remplacé par ce document réservé au GM.",
       ],
       colV4: 'Version 4',
       colV5: 'Version 5',
@@ -577,16 +576,16 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Dépannage',
       points: [
-        "Les jetons ne bougent pas : vérifiez le statut. Les patrouilles attendent lorsqu'elles sont en pause, lorsqu'elles sont verrouillées et en combat lorsque le comportement de combat est en pause.",
-        "Les jetons se déplacent à la mauvaise distance : la taille de la grille ou l'alignement de la page peut avoir changé ; essayez de calibrer.",
+        "Les jetons ne bougent pas : vérifiez Statut. Les patrouilles attendent lorsqu'elles sont en pause ou verrouillées, et en combat lorsque Comportement de combat est sur Pause.",
+        "Les jetons ne parcourent pas la bonne distance : la taille de la grille ou l'alignement de la page a peut-être changé ; essayez Calibrer.",
         'Un itinéraire dessiné ne démarre pas : les itinéraires dessinés ne fonctionnent que sur la page sur laquelle ils ont été dessinés.',
-        "Les suiveurs ne bougent pas lorsqu'un autre Mod déplace le leader : seul TokenMod rapporte ses mouvements. D'autres mods peuvent appeler TokenController.ObserveTokenChange.",
-        'Signalez les problèmes sur le forum Roll20 avec tous les messages de la console API.',
+        "Les suiveurs ne bougent pas lorsqu'un autre Mod déplace le leader : seul TokenMod signale ses mouvements. Les autres Mods peuvent appeler TokenController.ObserveTokenChange.",
+        "Signalez les problèmes sur le forum Roll20, avec les éventuels messages de la console de l'API.",
       ],
     },
     languages: {
       heading: 'Langues',
-      body: 'TokenController est traduit dans les langues ci-dessous. Choisissez-en un avec le paramètre Langue.',
+      body: 'TokenController est traduit dans les langues ci-dessous. Choisissez-en une avec le paramètre Langue.',
       colCode: 'Code',
       colName: 'Langue',
       colNative: 'Nom natif',
@@ -596,7 +595,7 @@ const TRANSLATION = {
       heading: 'Crédits',
       original: 'Mod original par',
       maintainer: 'Version 5 maintenue par',
-      support: 'Signalez des bugs et des idées sur le forum Roll20 Mod ou sur GitHub.',
+      support: 'Signalez bugs et idées sur le forum des Mods de Roll20 ou sur GitHub.',
     },
     footer: 'Les boutons pour chaque action se trouvent dans le document « {deck} ».',
   },
@@ -605,8 +604,8 @@ const TRANSLATION = {
     patrolsDesc:
       "Démarrez, arrêtez et mettez en pause les patrouilles. Sélectionnez d'abord les jetons.",
     createDesc:
-      "Réalisez des itinéraires à partir d'un code étape, d'un dessin ou en enregistrant un jeton.",
-    selectedDesc: 'Verrouillez les jetons ou faites-les suivre un leader.',
+      "Créez des itinéraires à partir d'un code d'étape, d'un dessin ou en enregistrant un jeton.",
+    selectedDesc: 'Verrouillez des jetons, ou faites-leur suivre un leader.',
     toolsDesc: 'Outils de combat, de paramètres et de grille.',
     footer: 'Les instructions complètes se trouvent dans le document « {help} ».',
   },

@@ -10,36 +10,37 @@ const TRANSLATION = {
   },
   ready: {
     body: 'TokenController {version} è pronto.',
-    hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+    hint: "Per vedere una breve scheda «pronto» ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
   },
   messages: {
     migrated:
-      'Aggiornato dalla versione 4. Percorsi mantenuti: {routes}. Gettoni di pattugliamento conservati: {patrols}. Le tue vecchie macro e i comandi !tc funzionano ancora.',
+      'Aggiornato dalla versione 4. Percorsi conservati: {routes}. Token in pattuglia conservati: {patrols}. Le tue vecchie macro e i comandi !tc funzionano ancora.',
     removedGuide:
-      'Il vecchio volantino "Guida all\'utilizzo del TokenController", che i giocatori potevano vedere, è stato sostituito dal volantino di aiuto riservato ai GM.',
+      'La vecchia dispensa «TokenController Usage Guide», che i giocatori potevano vedere, è stata sostituita dalla dispensa di Aiuto riservata al GM.',
     pruned: 'Pattuglie dimenticate perché i loro token non esistono più: {count}.',
-    readyHint: 'Digita !tokencontroller per il menu o apri il volantino del Command Deck.',
+    readyHint: 'Digita !tokencontroller per aprire il menu, oppure apri la dispensa Command Deck.',
     combatStarted: {
-      pause: 'Il combattimento è iniziato: le pattuglie vengono interrotte fino al termine.',
-      step: 'Il combattimento è iniziato: le pattuglie muovono un passo ogni turno.',
+      pause:
+        'Il combattimento è iniziato: le pattuglie restano in pausa fino alla fine del combattimento.',
+      step: 'Il combattimento è iniziato: le pattuglie avanzano di un passo a ogni turno.',
     },
     combatEnded: 'Il combattimento è finito: le pattuglie continuano.',
     routeAdded: 'Percorso "{name}" aggiunto ({mode}).',
     routeUpdated:
-      'Percorso "{name}" aggiornato. I gettoni su di esso continuano con il nuovo percorso.',
-    confirmRemove: 'Rimuovere il percorso "{name}"? Token su di esso che si fermeranno: {count}.',
-    routeRemoved: 'Percorso "{name}" rimosso. Token interrotti: {count}.',
+      'Percorso «{name}» aggiornato. I token che lo percorrono continuano sul nuovo percorso.',
+    confirmRemove: 'Rimuovere il percorso «{name}»? Token che si fermeranno: {count}.',
+    routeRemoved: 'Percorso «{name}» rimosso. Token fermati: {count}.',
     routeRenamed: 'Percorso "{from}" rinominato in "{to}".',
     examplesAdded: 'Percorsi di esempio aggiunti: {count}.',
-    exportHint: 'Copia il testo qui sotto e incollalo dopo {command} in qualsiasi gioco.',
-    imported: 'Percorsi {added} importati; saltato {skipped} (nome già utilizzato o non valido).',
+    exportHint: 'Copia il testo qui sotto e incollalo dopo {command} in qualsiasi partita.',
+    imported: 'Importati {added} percorsi; saltati {skipped} (nome già usato o non valido).',
     started: '{tokens} iniziato il "{name}".',
     stopped: 'Token interrotti: {count}.',
-    reset: 'I token sono tornati al punto di partenza: {count}.',
+    reset: 'Token riportati al punto di partenza: {count}.',
     locked: 'Bloccato: {tokens} ({mode}).',
     unlocked: 'Sbloccato: {tokens}.',
-    leaderSet: '{token} è il leader. Seleziona i follower e fai clic su Segui.',
-    following: 'Ora segue {leader} ({mode}): {tokens}.',
+    leaderSet: '{token} è il leader. Seleziona i seguaci e fai clic su Segui.',
+    following: 'Ora seguono {leader} ({mode}): {tokens}.',
     unfollowed: 'I token non seguono più: {count}.',
     noRecordings: 'Non viene registrato nulla.',
     recordingCancelled: 'Registrazione "{name}" annullata.',
@@ -53,7 +54,7 @@ const TRANSLATION = {
     resumed: 'Sono riprese le pattuglie.',
     journalRebuilt: 'Schede ricostruite: {help} e {deck}.',
     markerStopped: 'Fermato da un indicatore di arresto: {tokens}.',
-    markerReset: 'Rimandati al punto di partenza tramite un indicatore di stop: {tokens}.',
+    markerReset: 'Riportati al punto di partenza da un indicatore di arresto: {tokens}.',
   },
   errors: {
     noTokens: 'Nessun token selezionato.',
@@ -62,7 +63,7 @@ const TRANSLATION = {
     routeExists: 'Esiste già un percorso chiamato "{name}".',
     code: {
       empty: 'Il codice del passaggio è vuoto.',
-      badToken: 'Il codice del passaggio "{code}" contiene qualcosa che non capisce in "{at}".',
+      badToken: 'Il codice passo «{code}» contiene qualcosa di incomprensibile in «{at}».',
       tooFar: 'Il passaggio "{at}" è troppo lungo.',
     },
     routeInvalid: 'Impossibile salvare il percorso.',
@@ -70,7 +71,7 @@ const TRANSLATION = {
     usageEdit: 'Fornire un percorso e un nuovo codice passo.',
     selectOneDrawing:
       "Seleziona esattamente un disegno (una linea, un poligono, una forma a mano libera, un rettangolo o un'ellisse).",
-    drawingEmpty: 'Il disegno selezionato ha troppo pochi punti da seguire.',
+    drawingEmpty: 'Il disegno selezionato ha troppo pochi punti per essere seguito.',
     usageRoute: "Fornisci un percorso, un'opzione e un valore.",
     unknownRouteOption: 'Non esiste un\'opzione di percorso chiamata "{option}".',
     selectOneToken: 'Seleziona esattamente un token.',
@@ -79,31 +80,32 @@ const TRANSLATION = {
     usageCopy: 'Assegna un percorso e un nome alla copia.',
     badJson: 'Questo non è il testo di esportazione del percorso.',
     tokenLocked: '{tokens} non può essere avviato: bloccato.',
-    tokenMarked: '{tokens} non può iniziare: ha un indicatore di arresto.',
-    outsideArea: '{tokens} non può avviarsi: è esterno a "{name}".',
+    tokenMarked: 'Impossibile avviare {tokens}: hanno un indicatore di arresto.',
+    outsideArea: 'Impossibile avviare {tokens}: sono fuori da «{name}».',
     selectOneArea:
       "Seleziona esattamente un disegno chiuso (un poligono, un rettangolo, un'ellisse o un ciclo a mano libera).",
     areaTooSmall: "Il disegno selezionato necessita di almeno tre angoli per creare un'area.",
     idsNotFound: 'Nessun token ha questi ID: {ids}.',
-    routeOnOtherPage: '{tokens} non può iniziare: "{name}" è stato disegnato su un\'altra pagina.',
+    routeOnOtherPage:
+      "Impossibile avviare {tokens}: «{name}» è stato disegnato su un'altra pagina.",
     startOnOtherPage:
-      '{tokens} non può iniziare: l\'inizio fisso di "{name}" è su un\'altra pagina.',
-    routeFull: '{tokens} non può iniziare: "{name}" ha già token {max}.',
+      "Impossibile avviare {tokens}: l'avvio fisso di «{name}» si trova su un'altra pagina.",
+    routeFull: 'Impossibile avviare {tokens}: «{name}» ha già {max} token.',
     noPage: 'Impossibile trovare la pagina.',
-    emptyTrack: '{tokens} non può iniziare: "{name}" non ha mosse.',
+    emptyTrack: 'Impossibile avviare {tokens}: «{name}» non contiene movimenti.',
     leaderNotFound: 'Nessun token chiamato "{name}" è stato trovato in questa pagina.',
     noLeader: "Non c'è ancora un leader.",
-    followLoop: '{tokens} non può seguire un token che lo segue.',
+    followLoop: 'Impossibile per {tokens} seguire un token che li segue.',
     alreadyRecording: '{token} è già in fase di registrazione.',
-    recordingTokenGone: 'Il token per la registrazione "{name}" non esiste più.',
+    recordingTokenGone: 'Il token della registrazione «{name}» non esiste più.',
     recordingEmpty: 'Non è stato ancora registrato nulla.',
     unknownSetting: 'Non esiste alcuna impostazione chiamata "{key}".',
     badSettingValue: '"{value}" non è un valore valido per {key}.',
     calibrateNeedsTokens: 'Seleziona uno o due token agganciati ai centri delle celle.',
-    calibrateFailed: 'I token selezionati non possono essere utilizzati per calibrare la griglia.',
+    calibrateFailed: 'Non è stato possibile usare i token selezionati per calibrare la griglia.',
     unknownCommand: 'Comando sconosciuto "{command}".',
     gmOnly: 'Solo il GM può utilizzare TokenController.',
-    internal: 'Qualcosa è andato storto. I dettagli si trovano nella console API.',
+    internal: "Qualcosa è andato storto. I dettagli sono nella console dell'API.",
   },
   hints: {
     noTokens: 'Seleziona prima i token sulla mappa.',
@@ -112,16 +114,15 @@ const TRANSLATION = {
     code: {
       empty: 'Ad esempio: U2R2D2L2',
       badToken:
-        'Usa U, D, L, R, UL, UR, DL o DR con un numero di celle, W per aspettare e S per nascondersi.',
-      tooFar:
-        'Un singolo passaggio può contenere al massimo 100 celle; attende al massimo 100 tick.',
+        'Usa U, D, L, R, UL, UR, DL o DR seguiti da un numero di celle, W per attendere e S per la furtività.',
+      tooFar: "Un singolo passo può coprire al massimo 100 celle, un'attesa al massimo 100 tick.",
     },
     selectOneDrawing:
-      'Disegna il percorso con uno strumento di disegno, selezionalo (trascina una casella attorno a un contorno sottile se facendo clic non si riesce a raggiungerlo), quindi riprova.',
+      'Disegna il percorso con uno strumento di disegno, selezionalo (trascina un riquadro attorno a un contorno sottile se il clic non lo prende), quindi riprova.',
     usageRoute: 'Opzioni: mode, interval, max, random, walls, start.',
     routeOnOtherPage:
       'I percorsi disegnati funzionano solo sulla pagina su cui sono stati disegnati.',
-    startOnOtherPage: "Cancella l'inizio fisso o sposta prima il token su quella pagina.",
+    startOnOtherPage: "Cancella l'avvio fisso o sposta prima il token su quella pagina.",
     noLeader:
       'Seleziona il leader e fai clic su Leader, oppure inserisci il suo nome: !tokencontroller follow Nome',
     leaderNotFound:
@@ -129,26 +130,25 @@ const TRANSLATION = {
     badJson: 'Incolla esattamente il testo da !tokencontroller export (o v4 exportpaths).',
     unknownSetting: 'Digita !tokencontroller set per vedere tutte le impostazioni.',
     calibrateNeedsTokens:
-      'Un gettone allinea la griglia; anche due token nelle celle adiacenti di una riga fissano la dimensione della cella.',
+      'Un token allinea la griglia; due token in celle adiacenti di una riga fissano anche la dimensione della cella.',
     calibrateFailed:
-      'Assicurati che i token si trovino nelle celle vicine della stessa riga (colonna sulle pagine esadecimali (H)).',
-    unknownCommand: "Digitare !tokencontroller help per l'elenco dei comandi.",
+      'Assicurati che i token si trovino in celle adiacenti della stessa riga (della stessa colonna nelle pagine Hex (H)).',
+    unknownCommand: "Digita !tokencontroller help per vedere l'elenco dei comandi.",
     tokenLocked: 'Sblocca prima il token.',
-    tokenMarked: "Rimuovere il contrassegno o modificare l'impostazione Indicatori di arresto.",
+    tokenMarked: "Rimuovi l'indicatore o modifica l'impostazione «Indicatori di arresto».",
     outsideArea:
-      "Sposta prima i gettoni all'interno dell'area o attiva l'avvio casuale del percorso.",
+      "Sposta prima i token all'interno dell'area o attiva «Avvio casuale» per il percorso.",
     selectOneArea:
-      "Disegna l'area con uno strumento di disegno, selezionala (trascina una casella attorno a un contorno sottile se facendo clic non si riesce a raggiungerlo), quindi riprova.",
-    idsNotFound: 'Fornisci gli ID token dopo --ids, separati da punto e virgola.',
+      "Disegna l'area con uno strumento di disegno, selezionala (trascina un riquadro attorno a un contorno sottile se il clic non lo prende), quindi riprova.",
+    idsNotFound: 'Indica gli ID dei token dopo --ids, separati da punto e virgola.',
   },
   warnings: {
     idsNotFound: 'Nessun token ha questi ID, quindi sono stati ignorati: {ids}.',
-    offPage:
-      'Parte del percorso esce dalla pagina (passi: {count}). Questi passaggi vengono saltati.',
+    offPage: 'Parte del percorso esce dalla pagina (passi: {count}). Questi passi vengono saltati.',
     combatTrackerOnly:
-      'Il rilevamento del combattimento è impostato sul contaturni, quindi questo interruttore non ha effetto finché non lo cambi.',
+      'Rilevamento del combattimento è impostato sul tracciatore dei turni, quindi questo interruttore non ha effetto finché non lo cambi.',
     unitPx:
-      'La versione 5 legge la dimensione della cella da ciascuna pagina, quindi la vecchia impostazione Pixel per unità non viene più utilizzata. Se i token non si allineano, utilizzare !tokencontroller calibrate.',
+      'La versione 5 legge la dimensione della cella da ciascuna pagina, quindi la vecchia impostazione Pixel per unità non viene più usata. Se i token non si allineano, usa !tokencontroller calibrate.',
   },
   values: {
     on: 'Attivo',
@@ -190,7 +190,7 @@ const TRANSLATION = {
     combatBehaviour: {
       pause: 'Pausa',
       step: 'Muovi a ogni turno',
-      ignore: 'Continua a muovere',
+      ignore: 'Continua a muoversi',
     },
     lockMode: {
       native: 'Blocco della posizione di Roll20',
@@ -228,7 +228,7 @@ const TRANSLATION = {
     },
   },
   menu: {
-    statusRunning: 'Gettoni di pattugliamento: {patrols}. Percorsi: {routes}.',
+    statusRunning: 'Token in pattuglia: {patrols}. Percorsi: {routes}.',
     statusPaused: 'Tutte le pattuglie sono in pausa.',
     statusCombat: {
       pause: 'In combattimento: le pattuglie vengono messe in pausa.',
@@ -309,7 +309,7 @@ const TRANSLATION = {
   record: {
     title: 'Registrazione "{name}"',
     intro:
-      'Registrazione {token} (si sposta finora: {count}). Clicca sulle frecce, oppure trascina il token sulla mappa; ogni mossa viene registrata.',
+      'Registrazione di {token} (movimenti finora: {count}). Fai clic sulle frecce o trascina il token sulla mappa; ogni movimento viene registrato.',
   },
   settings: {
     showReadyMessage: {
@@ -318,31 +318,31 @@ const TRANSLATION = {
     },
     interval: {
       label: 'Intervallo',
-      desc: 'Millisecondi tra i passaggi. Ogni percorso può sovrascriverlo.',
+      desc: "Millisecondi tra un passo e l'altro. Ogni percorso può sostituirlo con il proprio.",
     },
     movement: {
       label: 'Movimento',
-      desc: 'cell si sposta di una cella per passo; segment sposta un intero passo (come U3) contemporaneamente, come faceva la versione 4.',
+      desc: 'cell sposta il token di una cella per passo; segment sposta un passo intero (come U3) in una volta sola, come faceva la versione 4.',
     },
     facing: {
-      label: 'Gira i gettoni',
-      desc: 'Gira i gettoni in modo che siano rivolti verso la direzione in cui stanno andando: off (non girare), o nel modo in cui è rivolta la grafica dei gettoni: up (su), down (giù), left (sinistra) o right (destra).',
+      label: 'Gira i token',
+      desc: "Gira i token verso la direzione in cui vanno: off (non girare), oppure secondo il verso in cui è rivolta l'immagine del token: up (su), down (giù), left (sinistra) o right (destra).",
     },
     combatDetection: {
       label: 'Rilevamento del combattimento',
-      desc: 'Come viene notato il combattimento: tracker (il tracciatore dei turni è aperto e contiene qualcuno), manual (i pulsanti Combattimento attivo e Combattimento disattivato) o both (entrambi).',
+      desc: 'Come viene rilevato il combattimento: tracker (il tracciatore dei turni è aperto e contiene qualcuno), manual (i pulsanti Combattimento attivo e Combattimento disattivato) o both (entrambi).',
     },
     combatBehaviour: {
       label: 'Comportamento di combattimento',
-      desc: 'Cosa fanno le pattuglie in combattimento: pause (pausa), step (muoviti una volta ogni volta che passa il turno) o ignore (continua a muoverti).',
+      desc: 'Cosa fanno le pattuglie in combattimento: pause (mettersi in pausa), step (muoversi una volta ogni volta che passa il turno) o ignore (continuare a muoversi).',
     },
     lockMode: {
       label: 'Modalità di blocco',
-      desc: 'Come Lock trattiene un token: native (il blocco della posizione di Roll20, quindi nessuno può trascinarlo), revert (le mosse vengono annullate) o freeze (smette di pattugliare e seguire ma può ancora essere trascinato).',
+      desc: 'Come Blocca trattiene un token: native (il blocco della posizione proprio di Roll20, così nessuno può trascinarlo), revert (i movimenti vengono annullati) o freeze (smette di pattugliare e di seguire, ma si può ancora trascinare).',
     },
     lockMarker: {
       label: 'Indicatore di blocco',
-      desc: 'Indicatore di stato mostrato sui token bloccati o none (nessuno). I giocatori possono vedere i marcatori.',
+      desc: 'Indicatore di stato mostrato sui token bloccati, oppure none (nessuno). I giocatori possono vedere gli indicatori.',
     },
     followMode: {
       label: 'Modalità Segui',
@@ -350,31 +350,31 @@ const TRANSLATION = {
     },
     manualMove: {
       label: 'Trascinare una pattuglia',
-      desc: 'Quando trascini un segnalino pattuglia: continue (il percorso prosegue da dove lo hai lasciato) o stop (la pattuglia termina).',
+      desc: 'Quando trascini un token in pattuglia: continue (il percorso riprende da dove lo hai lasciato) o stop (la pattuglia termina).',
     },
     stopMarkers: {
       label: 'Indicatori di arresto',
-      desc: 'Indicatori di stato che tolgono un gettone dal suo percorso e gli impediscono di seguirlo, separati da punto e virgola (ad esempio dead;red) o none (nessuno). Anche i seguaci di un leader con uno di questi segnalini si fermano.',
+      desc: 'Indicatori di stato che tolgono un token dal suo percorso e lo fanno smettere di seguire, separati da punto e virgola (ad esempio dead;red), oppure none (nessuno). Anche i seguaci di un leader con uno di questi indicatori si fermano.',
     },
     markerAction: {
       label: "Azione dell'indicatore di arresto",
-      desc: "Cosa fa un segnalino di pattuglia quando riceve un indicatore di arresto: stop (rimane dov'è) o reset (torna al punto di partenza).",
+      desc: "Cosa fa un token in pattuglia quando riceve un indicatore di arresto: stop (resta dov'è) o reset (torna al punto di partenza).",
     },
     wallMode: {
       label: 'Muri',
-      desc: "Cosa fanno le pattuglie e i seguaci con l'illuminazione dinamica dei muri e delle porte e finestre chiuse: ignore (attraversare), hold (aspettare finché la strada è libera, ad esempio finché non si apre una porta) o turn (le pattuglie tornano indietro). Ogni percorso può scegliere il proprio, quindi i fantasmi possono ancora camminare attraverso i muri.",
+      desc: 'Cosa fanno le pattuglie e i seguaci davanti ai muri di illuminazione dinamica e alle porte e finestre chiuse: ignore (attraversarli), hold (aspettare che la strada sia libera, ad esempio che si apra una porta) o turn (le pattuglie tornano indietro). Ogni percorso può avere la propria impostazione, così i fantasmi possono comunque attraversare i muri.',
     },
     wallCheck: {
       label: 'Controllo del muro',
-      desc: "centre: solo la parte centrale del gettone deve restare lontana dai muri. width: lo fa l'intero gettone, quindi un gettone grande non può passare attraverso uno spazio stretto.",
+      desc: "centre: solo il centro del token deve restare lontano dai muri. width: deve farlo l'intero token, quindi un token grande non può infilarsi in un passaggio stretto.",
     },
     oneWayWalls: {
       label: 'Muri a senso unico',
-      desc: 'Se i muri unidirezionali fermano i gettoni (block) o meno (pass).',
+      desc: 'Se i muri a senso unico fermano i token (block) oppure no (pass).',
     },
     transparentWalls: {
       label: 'Muri trasparenti',
-      desc: 'Sia che le pareti trasparenti, che lasciano passare la luce, fermino i gettoni (block) oppure no (pass).',
+      desc: 'Se i muri trasparenti, che lasciano passare la luce, fermano i token (block) oppure no (pass).',
     },
     buttonStep: {
       label: 'Celle per clic',
@@ -400,14 +400,13 @@ const TRANSLATION = {
   },
   help: {
     menu: 'Mostra il menù.',
-    start: 'Metti i gettoni selezionati su un percorso.',
-    stop: 'Ferma i gettoni selezionati (pattuglie e seguiti), ogni gettone su un percorso o all (tutti).',
-    reset: 'Riporta i gettoni al punto in cui hanno iniziato e fermali.',
+    start: 'Avvia i token selezionati su un percorso.',
+    stop: 'Ferma i token selezionati (in pattuglia o al seguito), tutti i token di un percorso o all (tutti).',
+    reset: 'Riporta i token al punto di partenza e fermali.',
     pause: 'Metti in pausa o riprendi ogni pattuglia.',
-    lock: 'Mantieni i gettoni selezionati in posizione o rilasciali.',
+    lock: 'Tieni fermi i token selezionati o liberali.',
     leader: 'Scegli il token selezionato come leader da seguire.',
-    follow:
-      'Fai in modo che i gettoni selezionati seguano il leader o un gettone indicato per nome.',
+    follow: 'Fai seguire ai token selezionati il leader o un token indicato per nome.',
     unfollow: 'Arresta i token selezionati che seguono.',
     add: 'Crea un percorso da un codice passo, come U2R2D2L2.',
     edit: 'Modificare il codice passo di un percorso.',
@@ -415,25 +414,25 @@ const TRANSLATION = {
     bounce:
       "Crea un percorso sul quale i token vagano all'interno del disegno chiuso selezionato, rimbalzando sui suoi bordi.",
     record: 'Registra un percorso spostando il token selezionato con i pulsanti o trascinandolo.',
-    route: "Cambia un'opzione di percorso: mode, interval, max, random, walls, start.",
+    route: "Cambia un'opzione del percorso: mode, interval, max, random, walls o start.",
     show: 'Mostra i dettagli e i pulsanti di un percorso.',
     rename: 'Rinominare un percorso.',
     copy: 'Copia un percorso con un nuovo nome.',
     remove: 'Rimuovere un percorso (chiede prima).',
-    ids: 'Agisci sui token con questi ID invece che su quelli selezionati, in modo che altri Mod come ScriptCard possano controllare i token. remove --ids toglie i token dai loro percorsi; non rimuove mai un percorso.',
+    ids: 'Agisci sui token con questi ID invece che su quelli selezionati, così altri Mod come ScriptCards possono controllare i token. remove --ids toglie i token dai loro percorsi; non rimuove mai un percorso.',
     list: 'Elenca i percorsi o i token controllati.',
     examples: 'Aggiungi i percorsi di esempio.',
-    export: 'Mostra percorsi come testo da copiare in un altro gioco.',
+    export: "Mostra i percorsi come testo da copiare in un'altra partita.",
     import: 'Aggiungi percorsi dal testo di esportazione.',
     combat: 'Attiva o disattiva il combattimento manualmente.',
     set: "Modifica un'impostazione o mostra tutte le impostazioni.",
     calibrate:
-      'Allinea la griglia con i gettoni agganciati ai centri delle celle o rimuovi la calibrazione.',
+      'Allinea la griglia con token agganciati al centro delle celle, o rimuovi la calibrazione.',
     status: 'Mostra cosa sta facendo il Mod e come vede questa pagina.',
-    journal: 'Ricostruisci le dispense del mazzo di aiuto e di comando.',
+    journal: 'Ricrea le dispense Aiuto e Command Deck.',
     help: 'Mostra questo elenco.',
     footer:
-      'Le istruzioni complete si trovano nel volantino "{help}"; i pulsanti sono in "{deck}". {legacy} funziona ancora con i comandi della versione 4.',
+      'Le istruzioni complete sono nella dispensa «{help}»; i pulsanti sono in «{deck}». {legacy} funzionano ancora con i comandi della versione 4.',
   },
   args: {
     route: 'percorso',
@@ -464,28 +463,28 @@ const TRANSLATION = {
   },
   handout: {
     versionLabel: 'Versione',
-    subtitle: 'Pattuglie, seguaci e serrature per i giochi Jumpgate e Legacy',
+    subtitle: 'Pattuglie, seguaci e blocchi per le partite Jumpgate e Legacy',
     overview: {
       heading: 'Panoramica',
-      body: 'TokenController sposta i token per te. Dai a una guardia un percorso di pattuglia, fai in modo che un carro segua il suo conducente o chiudi una statua sul posto. I percorsi possono essere digitati come codice passo, tracciati da un disegno sulla mappa o registrati spostando un token. I percorsi funzionano su pagine quadrate, esagonali, isometriche, dimetriche e senza griglia.',
+      body: 'TokenController sposta i token al posto tuo. Dai a una guardia un percorso di pattuglia, fai seguire a un carro il suo conducente o blocca una statua sul posto. I percorsi si possono digitare come codice passo, ricalcare da un disegno sulla mappa o registrare spostando un token. Funzionano su pagine con griglia quadrata, esagonale, isometrica, dimetrica e senza griglia.',
     },
     quickStart: {
       heading: 'Avvio rapido',
       steps: [
-        'Apri il volantino del Command Deck o digita !tokencontroller per il menu.',
+        'Apri la dispensa Command Deck o digita !tokencontroller per aprire il menu.',
         'Fai clic su Esempi per aggiungere alcuni percorsi già pronti o su Codice passo per digitarne uno tuo (ad esempio U2R2D2L2).',
         'Seleziona uno o più token e fai clic su Avvia accanto a un percorso.',
-        'Seleziona un token e fai clic su Ferma per fermarlo o su Reimposta per rimandarlo al punto in cui è iniziato.',
+        'Seleziona un token e fai clic su Ferma per fermarlo, o su Reimposta per riportarlo al punto di partenza.',
       ],
     },
     routes: {
       heading: 'Creare percorsi',
       points: [
         'Codice passo: digita mosse come U2R2D2L2. I codici non sono legati a un luogo sulla mappa, quindi lo stesso percorso funziona ovunque.',
-        "Dal disegno: disegna una linea, un poligono, una forma a mano libera, un rettangolo o un'ellisse con gli strumenti di disegno, selezionala e fai clic su Da disegno. I token la percorrono, solo su quella pagina. Successivamente è possibile eliminare il disegno.",
-        'Registra: seleziona un token e fai clic su Registra. Spostarlo con i pulsanti freccia o trascinarlo sulla mappa (vengono seguiti 20 waypoint), quindi fare clic su Salva. Sulle griglie quadrate la registrazione diventa un codice passo che è possibile modificare.',
-        'I percorsi ad anello riprendono da capo; i percorsi di andata e ritorno ripercorrono la strada da cui sono venuti; una volta che i percorsi si fermano alla fine. Nuovi percorsi che terminano dove iniziano il giro; altri vanno avanti e indietro.',
-        "Area di rimbalzo: disegna una forma chiusa attorno all'area, selezionala e fai clic su Area di rimbalzo. I gettoni avviati su di esso viaggiano in linea retta e rimbalzano sui suoi bordi (e sui muri, a meno che il percorso non li ignori), girando un po' a caso ogni volta. L'avvio casuale inserisce ciascun gettone in una cella casuale dell'area.",
+        "Da disegno: disegna una linea, un poligono, una forma a mano libera, un rettangolo o un'ellisse con gli strumenti di disegno, selezionalo e fai clic su Da disegno. I token lo percorrono, solo su quella pagina. Dopo puoi eliminare il disegno.",
+        'Registra: seleziona un token e fai clic su Registra. Spostalo con i pulsanti freccia o trascinalo sulla mappa (i waypoint di Roll20 vengono seguiti), poi fai clic su Salva. Sulle griglie quadrate la registrazione diventa un codice passo che puoi modificare.',
+        "I percorsi Ciclo ricominciano dall'inizio; i percorsi Avanti e indietro tornano per la strada da cui sono venuti; i percorsi Una volta si fermano alla fine. I nuovi percorsi che finiscono dove iniziano vanno in ciclo; gli altri vanno avanti e indietro.",
+        "Area di rimbalzo: disegna una forma chiusa attorno all'area, selezionala e fai clic su Area di rimbalzo. I token avviati su di essa si muovono in linea retta e rimbalzano sui bordi (e sui muri, a meno che il percorso non li ignori), girando un po' a caso ogni volta. Avvio casuale mette ogni token in una cella casuale dell'area.",
       ],
     },
     codes: {
@@ -493,11 +492,11 @@ const TRANSLATION = {
       colMeaning: 'Significato',
       move: 'Spostati su, giù, a sinistra o a destra, di una cella.',
       diagonal: 'Muoviti in diagonale.',
-      distance: 'Un numero dopo una direzione sposta altrettante celle.',
-      face: 'Si gira verso una direzione senza muoversi (richiede «Gira i gettoni»).',
-      wait: 'Attendi un passaggio o il numero di passaggi specificato.',
+      distance: 'Un numero dopo una direzione sposta il token di altrettante celle.',
+      face: 'Girarsi verso una direzione senza muoversi (richiede «Gira i token»).',
+      wait: 'Attendere un passo o il numero di passi indicato.',
       stealth:
-        'Sposta il token tra il livello token e il livello GM, in modo che svanisca e riapparisca.',
+        'Spostare il token tra il livello dei token e il livello del GM, così che scompaia e ricompaia.',
     },
     routeOptions: {
       heading: 'Opzioni del percorso',
@@ -508,21 +507,21 @@ const TRANSLATION = {
       max: 'Il numero massimo di token che possono trovarsi sul percorso contemporaneamente o 0 per nessun limite.',
       random: 'on: ogni token inizia in un punto casuale lungo il percorso.',
       walls:
-        "ignore (cammina attraverso i muri), hold (aspetta davanti ai muri e alle porte chiuse), turn (torna indietro) o default (usa l'impostazione Muri).",
+        "ignore (attraversa i muri), hold (aspetta davanti ai muri e alle porte chiuse), turn (torna indietro) o default (usa l'impostazione Muri).",
       start:
-        'set: i token saltano alla posizione del token selezionato quando iniziano. clear: iniziano da dove si trovano.',
+        'set: i token saltano alla posizione del token selezionato quando partono. clear: partono da dove si trovano.',
     },
     tokens: {
       heading: 'Controllare i token',
       points: [
-        'Un token si trova su un percorso alla volta. Avviarlo su un altro percorso sostituisce il primo.',
+        'Un token può stare su un solo percorso alla volta. Avviarlo su un altro percorso sostituisce il primo.',
         "Ferma lascia i token dove sono. Reimposta li riporta dov'erano prima di partire, sul loro livello originale.",
-        'La serratura mantiene un gettone in posizione. I gettoni bloccati non pattugliano né seguono finché non vengono sbloccati.',
-        'Segui: seleziona il leader e fai clic su Leader, quindi seleziona i follower e fai clic su Segui. Puoi anche digitare il nome del leader: !tokencontroller follow Goblin Boss. I follower seguono i token che pattugliano, i token che trascini e i token spostati da TokenMod.',
-        'I follower possono seguire altri follower, creando una catena o una colonna.',
-        'In fila indiana, ogni seguace resta abbastanza indietro da non toccare il segnalino davanti, in base al lato più lungo di ciascuno, così carri e auto più grandi di una casella non si sovrappongono.',
-        'Se trascini un token in pattuglia, la pattuglia continua dal punto in cui lo lasci, a meno che Trascinare una pattuglia non sia impostato su fermare.',
-        "Muri: con l'impostazione Muri attiva, pattuglie e seguaci non attraversano muri con illuminazione dinamica o porte e finestre chiuse; porte e finestre aperte li lasciano passare. Assegna a un percorso una propria opzione walls (ad esempio ignore per un fantasma).",
+        'Blocca tiene fermo un token. I token bloccati non pattugliano né seguono finché non vengono sbloccati.',
+        'Segui: seleziona il leader e fai clic su Leader, poi seleziona i seguaci e fai clic su Segui. Puoi anche digitare il nome del leader: !tokencontroller follow Capo goblin. I seguaci seguono i token che pattugliano, i token che trascini e i token spostati da TokenMod.',
+        'I seguaci possono seguire altri seguaci, formando una catena o una colonna.',
+        'In fila indiana, ogni seguace resta abbastanza indietro da non toccare il token davanti, in base al lato più lungo di ciascuno, così carri e auto più grandi di una casella non si sovrappongono.',
+        'Se trascini un token in pattuglia, la pattuglia continua dal punto in cui lo lasci, a meno che Trascinare una pattuglia non sia impostato su Ferma la pattuglia.',
+        "Muri: con l'impostazione Muri attiva, pattuglie e seguaci non attraversano i muri di illuminazione dinamica né le porte e finestre chiuse; le porte e le finestre aperte li lasciano passare. Assegna a un percorso una propria opzione walls (ad esempio ignore per un fantasma).",
         "Indicatori di arresto: un token che riceve uno di questi indicatori di stato (ad esempio dead) lascia il suo percorso e smette di seguire, e si fermano anche i seguaci di un leader che ne riceve uno. Impostali con !tokencontroller set stopMarkers dead;red. Funziona anche quando l'indicatore viene aggiunto da un altro Mod.",
       ],
     },
@@ -530,31 +529,31 @@ const TRANSLATION = {
       heading: 'Griglie',
       points: [
         'La dimensione della cella e il tipo di griglia vengono letti da ogni pagina, quindi pagine diverse possono utilizzare griglie diverse.',
-        'U e D significano sempre su e giù per lo schermo. Sulle griglie esagonali, le mosse senza vicini corrispondenti zigzagano; sulle griglie isometriche e dimetriche, le diagonali incrociano un diamante.',
-        "Le pagine con l'aggancio disattivato si spostano a incrementi di 70 pixel senza allinearsi a una griglia.",
-        'Se i token escono dalla griglia, aggancia un token al centro della cella, selezionalo e fai clic su Calibra. Seleziona due token nelle celle adiacenti di una riga per fissare anche la dimensione della cella.',
+        'U e D significano sempre su e giù sullo schermo. Sulle griglie esagonali, le mosse senza un vicino corrispondente procedono a zigzag; sulle griglie isometriche e dimetriche, le diagonali attraversano un rombo.',
+        "Sulle pagine con l'aggancio disattivato i token si spostano a passi di 70 pixel senza allinearsi a una griglia.",
+        'Se i token escono dalla griglia, aggancia un token al centro di una cella, selezionalo e fai clic su Calibra. Seleziona due token in celle adiacenti di una riga per fissare anche la dimensione della cella.',
       ],
     },
     combat: {
       heading: 'Combattimento',
       points: [
         'Rilevamento del combattimento sceglie come viene rilevato il combattimento: dal tracciatore dei turni, dai pulsanti Combattimento attivo e Combattimento disattivato o da entrambi.',
-        'Il Comportamento di Combattimento sceglie cosa fanno le pattuglie: fermarsi, muoversi di un passo ogni volta che passa il turno o continuare a muoversi.',
+        'Comportamento di combattimento sceglie cosa fanno le pattuglie: mettersi in pausa, avanzare di un passo ogni volta che passa il turno o continuare a muoversi.',
         'Metti tutto in pausa ferma tutte le pattuglie in qualsiasi momento; Riprendi le fa ripartire.',
       ],
     },
     commands: {
       heading: 'Comandi',
       intro:
-        'Solo i GM possono utilizzare questi comandi. È possibile nominare i percorsi o fare riferimento al loro #id dai pulsanti del menu. Metti i nomi con spazi tra "virgolette" quando un comando richiede due nomi.',
-      mods: 'Anche altri mod possono inviare questi comandi, ad esempio da ScriptCards. Non possono selezionare i token, quindi li nominano con --ids seguito da ID token separati da punto e virgola: !tc stop --ids ID1;ID2. Le risposte vanno al GM.',
+        'Solo i GM possono usare questi comandi. I percorsi si possono indicare per nome o con il loro #id dai pulsanti del menu. Metti tra "virgolette" i nomi con spazi quando un comando richiede due nomi.',
+      mods: 'Anche altri Mod possono inviare questi comandi, ad esempio da ScriptCards. Non potendo selezionare i token, li indicano con --ids seguito dagli ID dei token separati da punto e virgola: !tc stop --ids ID1;ID2. Le risposte vanno al GM.',
       colCommand: 'Comando',
       colDesc: 'Cosa fa',
     },
     settings: {
       heading: 'Impostazioni',
       intro:
-        'Modifica le impostazioni dal menu, con !tokencontroller set <setting> <value>, o nella pagina Mod settings nella schermata API Scripts.',
+        'Modifica le impostazioni dal menu, con !tokencontroller set <impostazione> <valore>, o nella pagina delle impostazioni del Mod nella schermata API Scripts.',
       colKey: 'Chiave',
       colName: 'Impostazione',
       colDesc: 'Descrizione',
@@ -562,12 +561,12 @@ const TRANSLATION = {
     upgrading: {
       heading: 'Aggiornamento dalla versione 4',
       points: [
-        'Vengono conservati i percorsi, i gettoni di pattugliamento, le serrature, i seguaci e le bozze non completate. Le bozze diventano percorsi che terminano con "(bozza)".',
-        'Le impostazioni della versione 4 vengono mantenute: intervallo, passaggi secondari, rotazione, pattuglia di combattimento e unità per clic.',
+        'Vengono conservati i percorsi, i token in pattuglia, i blocchi, i seguaci e le bozze non completate. Le bozze diventano percorsi il cui nome termina con «(draft)».',
+        'Le tue impostazioni della versione 4 vengono mantenute: intervallo, sotto-passi, rotazione, pattuglia in combattimento e unità per clic.',
         'I comandi !tc e !token-control e le macro T-Cntrl_ continuano a funzionare. La tabella mostra i nuovi comandi.',
         "La versione 4 inviava l'intero menu dopo ogni azione; la versione 5 invia invece una breve risposta.",
-        "L'impostazione Pixel per unità è scomparsa: la dimensione della cella proviene da ciascuna pagina. Il costruttore HTML non è più necessario.",
-        "Il vecchio volantino della Guida all'Uso, che ogni giocatore poteva vedere, è sostituito da questo volantino riservato solo al GM.",
+        "L'impostazione Pixel per unità è stata rimossa: la dimensione della cella viene letta da ciascuna pagina. HTML Builder non è più necessario.",
+        'La vecchia dispensa Usage Guide, che ogni giocatore poteva vedere, è sostituita da questa dispensa riservata al GM.',
       ],
       colV4: 'Versione 4',
       colV5: 'Versione 5',
@@ -575,16 +574,16 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Risoluzione dei problemi',
       points: [
-        'I gettoni non si muovono: controlla lo Stato. Le pattuglie attendono mentre sono in pausa, mentre sono bloccate e in combattimento quando il comportamento di combattimento è in pausa.',
-        "I token si muovono alla distanza sbagliata: la dimensione della griglia o l'aggancio della pagina potrebbero essere cambiati; prova a calibrare.",
-        'Un percorso disegnato non si avvierà: i percorsi tracciati funzionano solo nella pagina su cui sono stati disegnati.',
-        'I follower non si muovono quando un altro Mod sposta il leader: solo TokenMod riporta le sue mosse. Altri mod possono chiamare TokenController.ObserveTokenChange.',
-        'Segnala problemi sul forum Roll20 con qualsiasi messaggio dalla console API.',
+        'I token non si muovono: controlla Stato. Le pattuglie aspettano quando sono in pausa o bloccate, e in combattimento quando Comportamento di combattimento è su Pausa.',
+        "I token si spostano della distanza sbagliata: la dimensione della griglia o l'aggancio della pagina potrebbero essere cambiati; prova Calibra.",
+        'Un percorso disegnato non parte: i percorsi disegnati funzionano solo sulla pagina su cui sono stati disegnati.',
+        'I seguaci non si muovono quando un altro Mod sposta il leader: solo TokenMod segnala i suoi movimenti. Gli altri Mod possono chiamare TokenController.ObserveTokenChange.',
+        "Segnala i problemi sul forum di Roll20, allegando gli eventuali messaggi della console dell'API.",
       ],
     },
     languages: {
       heading: 'Lingue',
-      body: "TokenController è tradotto nelle lingue seguenti. Scegline uno con l'impostazione Lingua.",
+      body: "TokenController è tradotto nelle lingue seguenti. Scegline una con l'impostazione Lingua.",
       colCode: 'Codice',
       colName: 'Lingua',
       colNative: 'Nome nativo',
@@ -594,18 +593,17 @@ const TRANSLATION = {
       heading: 'Riconoscimenti',
       original: 'Mod originale di',
       maintainer: 'Versione 5 mantenuta da',
-      support: 'Segnala bug e idee sul forum Roll20 Mod o su GitHub.',
+      support: 'Segnala bug e idee sul forum dei Mod di Roll20 o su GitHub.',
     },
-    footer: 'I pulsanti per ogni azione si trovano nel volantino "{deck}".',
+    footer: 'I pulsanti per ogni azione si trovano nella dispensa «{deck}».',
   },
   deck: {
     subtitle: 'Pannello dei comandi',
     patrolsDesc: 'Avvia, ferma e metti in pausa le pattuglie. Seleziona prima i token.',
-    createDesc:
-      'Crea percorsi partendo da un codice passo, da un disegno o registrando un gettone.',
+    createDesc: 'Crea percorsi partendo da un codice passo, da un disegno o registrando un token.',
     selectedDesc: 'Blocca i token o fai in modo che seguano un leader.',
     toolsDesc: 'Combattimento, impostazioni e strumenti della griglia.',
-    footer: 'Le istruzioni complete si trovano nel volantino "{help}".',
+    footer: 'Le istruzioni complete si trovano nella dispensa «{help}».',
   },
 };
 

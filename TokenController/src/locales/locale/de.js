@@ -10,16 +10,16 @@ const TRANSLATION = {
   },
   ready: {
     body: 'TokenController {version} ist bereit.',
-    hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalte „{setting}“ in den Einstellungen ein.',
+    hint: 'Um bei jedem Start der API-Sandbox eine kurze Bereit-Karte zu sehen, schalten Sie in den Einstellungen „{setting}“ ein.',
   },
   messages: {
     migrated:
-      'Von Version 4 aktualisiert. Routen beibehalten: {routes}. Behaltene Patrouillentoken: {patrols}. Ihre alten Makros und !tc-Befehle funktionieren weiterhin.',
+      'Von Version 4 aktualisiert. Übernommene Routen: {routes}. Übernommene patrouillierende Token: {patrols}. Ihre alten Makros und !tc-Befehle funktionieren weiterhin.',
     removedGuide:
-      'Das alte „TokenController Usage Guide“-Handout, das die Spieler sehen konnten, wurde durch das Nur-GM-Hilfe-Handout ersetzt.',
-    pruned: 'Patrouillen vergessen, weil ihre Token nicht mehr existieren: {count}.',
+      'Das alte Handout „TokenController Usage Guide“, das die Spieler sehen konnten, wurde durch das Hilfe-Handout ersetzt, das nur der GM sieht.',
+    pruned: 'Vergessene Patrouillen, deren Token nicht mehr existieren: {count}.',
     readyHint:
-      'Geben Sie !tokencontroller für das Menü ein oder öffnen Sie das Command Deck-Handout.',
+      'Geben Sie !tokencontroller ein, um das Menü zu öffnen, oder öffnen Sie das Handout „Command Deck“.',
     combatStarted: {
       pause: 'Der Kampf hat begonnen: Die Patrouillen werden bis zum Ende unterbrochen.',
       step: 'Der Kampf hat begonnen: Patrouillen bewegen sich in jeder Runde einen Schritt.',
@@ -27,24 +27,23 @@ const TRANSLATION = {
     combatEnded: 'Der Kampf ist beendet: Die Patrouillen gehen weiter.',
     routeAdded: 'Route „{name}“ hinzugefügt ({mode}).',
     routeUpdated:
-      'Route „{name}“ aktualisiert. Darauf befindliche Token fahren mit der neuen Route fort.',
-    confirmRemove:
-      'Route „{name}“ entfernen? Darauf befinden sich Token, die angehalten werden: {count}.',
+      'Route „{name}“ aktualisiert. Token darauf setzen ihren Weg auf der neuen Route fort.',
+    confirmRemove: 'Route „{name}“ entfernen? Token auf dieser Route, die dann anhalten: {count}.',
     routeRemoved: 'Route „{name}“ entfernt. Gestoppte Token: {count}.',
     routeRenamed: 'Route „{from}“ umbenannt in „{to}“.',
     examplesAdded: 'Beispielrouten hinzugefügt: {count}.',
     exportHint:
-      'Kopieren Sie den Text unten und fügen Sie ihn nach {command} in ein beliebiges Spiel ein.',
+      'Kopieren Sie den Text unten und fügen Sie ihn in einem beliebigen Spiel hinter {command} ein.',
     imported:
-      'Importierte {added} Routen; übersprungen {skipped} (Name bereits verwendet oder ungültig).',
+      '{added} Routen importiert; {skipped} übersprungen (Name schon vergeben oder ungültig).',
     started: '{tokens} begann am „{name}“.',
     stopped: 'Gestoppte Token: {count}.',
-    reset: 'Die Tokens kehrten dorthin zurück, wo sie begonnen haben: {count}.',
+    reset: 'Token an ihren Ausgangspunkt zurückgesetzt: {count}.',
     locked: 'Gesperrt: {tokens} ({mode}).',
     unlocked: 'Entsperrt: {tokens}.',
     leaderSet:
-      '{token} ist der Anführer. Wählen Sie die Follower aus und klicken Sie auf „Folgen“.',
-    following: 'Nun folgt {leader} ({mode}): {tokens}.',
+      '{token} ist der Anführer. Wählen Sie die Folgenden aus und klicken Sie auf „Folgen“.',
+    following: 'Folgen jetzt {leader} ({mode}): {tokens}.',
     unfollowed: 'Token folgen nicht mehr: {count}.',
     noRecordings: 'Es wird nichts aufgezeichnet.',
     recordingCancelled: 'Aufnahme „{name}“ abgebrochen.',
@@ -53,13 +52,12 @@ const TRANSLATION = {
     combatOn: 'Kampf eingeschaltet.',
     combatOff: 'Kampf ausgeschaltet.',
     calibrationCleared: 'Die Gitterkalibrierung wurde von dieser Seite entfernt.',
-    calibrated: 'Raster für diese Seite kalibriert (Zellengröße × {scale}).',
+    calibrated: 'Raster für diese Seite kalibriert (Zellgröße × {scale}).',
     paused: 'Alle Patrouillen pausierten.',
     resumed: 'Die Patrouillen wurden wieder aufgenommen.',
     journalRebuilt: 'Handouts neu erstellt: {help} und {deck}.',
     markerStopped: 'Gestoppt durch eine Stoppmarkierung: {tokens}.',
-    markerReset:
-      'Durch einen Stoppmarker dorthin zurückgeschickt, wo sie begonnen haben: {tokens}.',
+    markerReset: 'Von einer Stoppmarkierung an ihren Ausgangspunkt zurückgeschickt: {tokens}.',
   },
   errors: {
     noTokens: 'Keine Token ausgewählt.',
@@ -68,7 +66,7 @@ const TRANSLATION = {
     routeExists: 'Es gibt bereits eine Route namens „{name}“.',
     code: {
       empty: 'Der Schrittcode ist leer.',
-      badToken: 'Der Schrittcode „{code}“ hat etwas, das er bei „{at}“ nicht versteht.',
+      badToken: 'Im Schrittcode „{code}“ steht bei „{at}“ etwas, das nicht verstanden wird.',
       tooFar: 'Der Schritt „{at}“ ist zu lang.',
     },
     routeInvalid: 'Diese Route konnte nicht gespeichert werden.',
@@ -76,7 +74,7 @@ const TRANSLATION = {
     usageEdit: 'Geben Sie eine Route und einen neuen Schrittcode ein.',
     selectOneDrawing:
       'Wählen Sie genau eine Zeichnung aus (eine Linie, ein Polygon, eine Freihandform, ein Rechteck oder eine Ellipse).',
-    drawingEmpty: 'Die ausgewählte Zeichnung enthält zu wenige Punkte, denen gefolgt werden kann.',
+    drawingEmpty: 'Die ausgewählte Zeichnung hat zu wenige Punkte, um ihr zu folgen.',
     usageRoute: 'Geben Sie eine Route, eine Option und einen Wert an.',
     unknownRouteOption: 'Es gibt keine Routenoption namens „{option}“.',
     selectOneToken: 'Wählen Sie genau einen Token aus.',
@@ -85,25 +83,26 @@ const TRANSLATION = {
     usageCopy: 'Geben Sie eine Route und einen Namen für die Kopie ein.',
     badJson: 'Das ist kein Routenexporttext.',
     tokenLocked: '{tokens} kann nicht gestartet werden: gesperrt.',
-    tokenMarked: '{tokens} kann nicht starten: Sie haben eine Stoppmarkierung.',
-    outsideArea: '{tokens} kann nicht gestartet werden: Sie liegen außerhalb von „{name}“.',
+    tokenMarked: 'Start nicht möglich für {tokens}: sie tragen eine Stoppmarkierung.',
+    outsideArea: 'Start nicht möglich für {tokens}: sie stehen außerhalb von „{name}“.',
     selectOneArea:
       'Wählen Sie genau eine geschlossene Zeichnung (ein Polygon, ein Rechteck, eine Ellipse oder eine Freihandschleife) aus.',
     areaTooSmall:
       'Die ausgewählte Zeichnung benötigt mindestens drei Ecken, um eine Fläche zu bilden.',
     idsNotFound: 'Keine Token haben diese IDs: {ids}.',
     routeOnOtherPage:
-      '{tokens} kann nicht gestartet werden: „{name}“ wurde auf einer anderen Seite gezeichnet.',
+      'Start nicht möglich für {tokens}: „{name}“ wurde auf einer anderen Seite gezeichnet.',
     startOnOtherPage:
-      '{tokens} kann nicht starten: Der feste Anfang von „{name}“ liegt auf einer anderen Seite.',
-    routeFull: '{tokens} kann nicht gestartet werden: „{name}“ verfügt bereits über {max} Token.',
+      'Start nicht möglich für {tokens}: Der feste Start von „{name}“ liegt auf einer anderen Seite.',
+    routeFull: 'Start nicht möglich für {tokens}: Auf „{name}“ sind bereits {max} Token.',
     noPage: 'Die Seite konnte nicht gefunden werden.',
-    emptyTrack: '{tokens} kann nicht starten: „{name}“ hat keine Züge.',
+    emptyTrack: 'Start nicht möglich für {tokens}: „{name}“ enthält keine Bewegungen.',
     leaderNotFound: 'Auf dieser Seite wurde kein Token mit dem Namen „{name}“ gefunden.',
     noLeader: 'Es gibt noch keinen Anführer.',
-    followLoop: '{tokens} kann einem Token, das ihnen folgt, nicht folgen.',
+    followLoop:
+      'Folgen nicht möglich für {tokens}: sie können keinem Token folgen, der ihnen selbst folgt.',
     alreadyRecording: '{token} wird bereits aufgezeichnet.',
-    recordingTokenGone: 'Das Token für die Aufzeichnung „{name}“ existiert nicht mehr.',
+    recordingTokenGone: 'Der Token für die Aufnahme „{name}“ existiert nicht mehr.',
     recordingEmpty: 'Es wurde noch nichts aufgezeichnet.',
     unknownSetting: 'Es gibt keine Einstellung namens „{key}“.',
     badSettingValue: '„{value}“ ist kein gültiger Wert für {key}.',
@@ -113,7 +112,7 @@ const TRANSLATION = {
       'Die ausgewählten Token konnten nicht zur Kalibrierung des Rasters verwendet werden.',
     unknownCommand: 'Unbekannter Befehl „{command}“.',
     gmOnly: 'Nur der GM kann TokenController verwenden.',
-    internal: 'Etwas ist schief gelaufen. Details finden Sie in der API-Konsole.',
+    internal: 'Etwas ist schiefgelaufen. Details stehen in der API-Konsole.',
   },
   hints: {
     noTokens: 'Wählen Sie zuerst die Token auf der Karte aus.',
@@ -122,45 +121,46 @@ const TRANSLATION = {
     code: {
       empty: 'Zum Beispiel: U2R2D2L2',
       badToken:
-        'Verwenden Sie U, D, L, R, UL, UR, DL oder DR mit mehreren Zellen, W zum Warten und S zum Stealth.',
+        'Verwenden Sie U, D, L, R, UL, UR, DL oder DR mit einer Anzahl von Zellen, W zum Warten und S für Heimlichkeit.',
       tooFar:
-        'Ein einzelner Schritt kann höchstens 100 Zellen umfassen; wartet höchstens 100 Ticks.',
+        'Ein einzelner Schritt darf höchstens 100 Zellen weit sein, eine Wartezeit höchstens 100 Ticks lang.',
     },
     selectOneDrawing:
-      'Zeichnen Sie die Route mit einem Zeichenwerkzeug, wählen Sie sie aus (ziehen Sie einen Rahmen um einen dünnen Umriss, wenn Sie darauf klicken, und versuchen Sie es erneut).',
+      'Zeichnen Sie die Route mit einem Zeichenwerkzeug, wählen Sie sie aus (ziehen Sie einen Rahmen um einen dünnen Umriss, falls ein Klick ihn verfehlt) und versuchen Sie es dann erneut.',
     usageRoute: 'Optionen: mode, interval, max, random, walls, start.',
     routeOnOtherPage:
       'Gezeichnete Routen funktionieren nur auf der Seite, auf der sie gezeichnet wurden.',
     startOnOtherPage:
-      'Löschen Sie den festen Anfang oder verschieben Sie das Token zuerst auf diese Seite.',
+      'Löschen Sie den festen Start oder bringen Sie den Token zuerst auf diese Seite.',
     noLeader:
       'Wählen Sie den Anführer aus und klicken Sie auf „Anführer“ oder geben Sie seinen Namen ein: !tokencontroller follow Name',
     leaderNotFound:
       'Verwenden Sie den Token-Namen genau so, wie er auf der Karte angezeigt wird, oder seine Token-ID.',
-    badJson: 'Fügen Sie den Text aus !tokencontroller export (oder v4 exportpaths) genau ein.',
+    badJson:
+      'Fügen Sie den Text aus !tokencontroller export (oder v4 exportpaths) unverändert ein.',
     unknownSetting: 'Geben Sie !tokencontroller set ein, um alle Einstellungen anzuzeigen.',
     calibrateNeedsTokens:
-      'Ein Spielstein richtet das Raster aus; Zwei Spielsteine in benachbarten Zellen einer Zeile legen ebenfalls die Zellengröße fest.',
+      'Ein Token richtet das Raster aus; zwei Token in benachbarten Zellen einer Reihe legen zusätzlich die Zellgröße fest.',
     calibrateFailed:
-      'Stellen Sie sicher, dass sich die Token in benachbarten Zellen derselben Zeile (Spalte auf Hex-Seiten (H)) befinden.',
-    unknownCommand: 'Geben Sie !tokencontroller help für die Liste der Befehle ein.',
+      'Achten Sie darauf, dass die Token in benachbarten Zellen derselben Reihe stehen (auf Hex-Seiten (H) derselben Spalte).',
+    unknownCommand: 'Geben Sie !tokencontroller help ein, um die Liste der Befehle zu sehen.',
     tokenLocked: 'Entsperren Sie zuerst den Token.',
     tokenMarked:
       'Entfernen Sie die Markierung oder ändern Sie die Einstellung „Stoppmarkierungen“.',
     outsideArea:
-      'Bewegen Sie die Spielsteine zuerst innerhalb des Bereichs oder aktivieren Sie „Zufälliger Start“ für die Route.',
+      'Bewegen Sie die Token zuerst in den Bereich oder schalten Sie „Zufälliger Start“ für die Route ein.',
     selectOneArea:
-      'Zeichnen Sie den Bereich mit einem Zeichenwerkzeug, wählen Sie ihn aus (ziehen Sie einen Rahmen um einen dünnen Umriss, falls dieser beim Klicken übersehen wird), und versuchen Sie es erneut.',
+      'Zeichnen Sie den Bereich mit einem Zeichenwerkzeug, wählen Sie ihn aus (ziehen Sie einen Rahmen um einen dünnen Umriss, falls ein Klick ihn verfehlt) und versuchen Sie es dann erneut.',
     idsNotFound: 'Geben Sie nach --ids Token-IDs an, getrennt durch Semikolons.',
   },
   warnings: {
-    idsNotFound: 'Keine Token haben diese IDs, daher wurden sie übersprungen: {ids}.',
+    idsNotFound: 'Zu diesen IDs gibt es keine Token, daher wurden sie übersprungen: {ids}.',
     offPage:
       'Ein Teil der Route verläuft außerhalb der Seite (Schritte: {count}). Diese Schritte werden übersprungen.',
     combatTrackerOnly:
-      'Die Kampferkennung ist auf den Runden-Tracker eingestellt, sodass dieser Schalter keine Wirkung hat, bis Sie ihn ändern.',
+      'Die Kampferkennung steht auf Turn-Tracker, daher hat dieser Schalter keine Wirkung, bis Sie das ändern.',
     unitPx:
-      'Version 5 liest die Zellengröße von jeder Seite, sodass die alte Einstellung „Pixel pro Einheit“ nicht mehr verwendet wird. Wenn die Token nicht ausgerichtet sind, verwenden Sie !tokencontroller calibrate.',
+      'Version 5 liest die Zellgröße von jeder Seite, daher wird die alte Einstellung „Pixel pro Einheit“ nicht mehr verwendet. Wenn die Token nicht am Raster ausgerichtet sind, verwenden Sie !tokencontroller calibrate.',
   },
   values: {
     on: 'Ein',
@@ -240,7 +240,7 @@ const TRANSLATION = {
     },
   },
   menu: {
-    statusRunning: 'Patrouillentoken: {patrols}. Routen: {routes}.',
+    statusRunning: 'Patrouillierende Token: {patrols}. Routen: {routes}.',
     statusPaused: 'Alle Patrouillen sind pausiert.',
     statusCombat: {
       pause: 'Im Kampf: Patrouillen werden pausiert.',
@@ -248,7 +248,7 @@ const TRANSLATION = {
     },
     routes: 'Routen',
     noRoutes:
-      'Noch keine Routen. Fügen Sie eines hinzu, zeichnen Sie eines, zeichnen Sie eines auf oder fügen Sie die Beispiele hinzu.',
+      'Noch keine Routen. Fügen Sie eine hinzu, zeichnen Sie eine, nehmen Sie eine auf oder fügen Sie die Beispiele hinzu.',
     create: 'Neue Route',
     selected: 'Ausgewählte Token',
     tools: 'Werkzeuge',
@@ -321,24 +321,24 @@ const TRANSLATION = {
   record: {
     title: 'Aufnahme „{name}“',
     intro:
-      'Aufnahme {token} (Bisherige Verschiebungen: {count}). Klicken Sie auf die Pfeile oder ziehen Sie das Token auf der Karte. Jede Bewegung wird aufgezeichnet.',
+      'Aufnahme von {token} (bisherige Bewegungen: {count}). Klicken Sie auf die Pfeile oder ziehen Sie den Token auf der Karte; jede Bewegung wird aufgezeichnet.',
   },
   settings: {
     showReadyMessage: {
       label: 'Bereit-Meldung beim Laden zeigen',
-      desc: 'Flüstert der SL bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen Menü, Hilfe und Einstellungen.',
+      desc: 'Flüstert dem GM bei jedem Start der API-Sandbox eine kurze Karte mit den Schaltflächen „Menü“, „Hilfe“ und „Einstellungen“.',
     },
     interval: {
       label: 'Intervall',
-      desc: 'Millisekunden zwischen Schritten. Jede Route kann es überschreiben.',
+      desc: 'Millisekunden zwischen den Schritten. Jede Route kann diesen Wert überschreiben.',
     },
     movement: {
       label: 'Bewegung',
-      desc: 'cell bewegt sich eine Zelle pro Schritt; segment bewegt einen ganzen Schritt (z. B. U3) auf einmal, wie es in Version 4 der Fall war.',
+      desc: 'cell bewegt den Token eine Zelle pro Schritt; segment bewegt einen ganzen Schritt (z. B. U3) auf einmal, wie in Version 4.',
     },
     facing: {
       label: 'Token drehen',
-      desc: 'Drehen Sie die Token in die Richtung, in die sie gehen: off (nicht drehen), oder in die Richtung, in die das Spielsteinbild zeigt: up (nach oben), down (unten), left (links) oder right (rechts).',
+      desc: 'Token in Bewegungsrichtung drehen: off (nicht drehen) oder die Richtung, in die das Token-Bild zeigt: up (oben), down (unten), left (links) oder right (rechts).',
     },
     combatDetection: {
       label: 'Kampferkennung',
@@ -346,51 +346,51 @@ const TRANSLATION = {
     },
     combatBehaviour: {
       label: 'Kampfverhalten',
-      desc: 'Was Patrouillen im Kampf tun: pause (Pause), step (sich einmal bewegen, wenn die Runde vorbei ist) oder ignore (sich weiterbewegen).',
+      desc: 'Was Patrouillen im Kampf tun: pause (anhalten), step (bei jedem Zugwechsel einen Schritt gehen) oder ignore (weitergehen).',
     },
     lockMode: {
       label: 'Sperrmodus',
-      desc: 'Wie Lock ein Token hält: native (Roll20s eigene Positionssperre, sodass niemand es ziehen kann), revert (Bewegungen werden rückgängig gemacht) oder freeze (es hört auf zu patrouillieren und zu folgen, kann aber immer noch gezogen werden).',
+      desc: 'Wie „Sperren“ einen Token festhält: native (die eigene Positionssperre von Roll20, sodass niemand ihn ziehen kann), revert (Bewegungen werden rückgängig gemacht) oder freeze (er patrouilliert und folgt nicht mehr, lässt sich aber weiterhin ziehen).',
     },
     lockMarker: {
       label: 'Sperrmarkierung',
-      desc: 'Statusmarkierung wird auf gesperrten Token angezeigt oder none (keine). Spieler können Markierungen sehen.',
+      desc: 'Statusmarkierung, die auf gesperrten Token angezeigt wird, oder none (keine). Spieler können Markierungen sehen.',
     },
     followMode: {
       label: 'Folgemodus',
-      desc: 'trail: Anhänger gehen im Gänsemarsch in die Fußstapfen des Anführers. formation: Anhänger behalten ihren Platz um den Anführer herum (ziehen Sie einen Anhänger, um seinen Platz zu ändern).',
+      desc: 'trail: Die Folgenden gehen im Gänsemarsch in den Fußstapfen des Anführers. formation: Die Folgenden behalten ihren Platz um den Anführer (ziehen Sie einen Folgenden, um seinen Platz zu ändern).',
     },
     manualMove: {
       label: 'Eine Patrouille ziehen',
-      desc: 'Wenn Sie einen Patrouillenmarker ziehen: continue (die Route wird an der Stelle fortgesetzt, an der Sie sie abgelegt haben) oder stop (die Patrouille endet).',
+      desc: 'Wenn Sie einen patrouillierenden Token ziehen: continue (die Route geht dort weiter, wo Sie ihn abgelegt haben) oder stop (die Patrouille endet).',
     },
     stopMarkers: {
       label: 'Stoppmarkierungen',
-      desc: 'Statusmarkierungen, die einen Token von seiner Route abhalten und ihn daran hindern, ihm zu folgen, getrennt durch Semikolons (z. B. dead;red) oder none (keine). Anhänger eines Anführers mit einem dieser Marker bleiben ebenfalls stehen.',
+      desc: 'Statusmarkierungen, die einen Token von seiner Route nehmen und sein Folgen beenden, getrennt durch Semikolons (z. B. dead;red), oder none (keine). Folgende eines Anführers mit einer dieser Markierungen halten ebenfalls an.',
     },
     markerAction: {
       label: 'Aktion der Stoppmarkierung',
-      desc: 'Was ein Patrouillenmarker tut, wenn er eine Stoppmarkierung erhält: stop (er bleibt dort, wo er ist) oder reset (er geht dorthin zurück, wo er begonnen hat).',
+      desc: 'Was ein patrouillierender Token tut, wenn er eine Stoppmarkierung erhält: stop (er bleibt, wo er ist) oder reset (er kehrt zu seinem Ausgangspunkt zurück).',
     },
     wallMode: {
       label: 'Wände',
-      desc: 'Was Patrouillen und Verfolger bei dynamischen Beleuchtungswänden und geschlossenen Türen und Fenstern tun: ignore (durchgehen), hold (warten, bis der Weg frei ist, zum Beispiel bis sich eine Tür öffnet) oder turn (Streifen umdrehen). Jeder Weg kann seinen eigenen wählen, sodass Geister immer noch durch Wände gehen können.',
+      desc: 'Was Patrouillen und Folgende an Wänden der dynamischen Beleuchtung sowie an geschlossenen Türen und Fenstern tun: ignore (hindurchgehen), hold (warten, bis der Weg frei ist, zum Beispiel bis sich eine Tür öffnet) oder turn (Patrouillen kehren um). Jede Route kann das selbst festlegen, sodass Geister trotzdem durch Wände gehen können.',
     },
     wallCheck: {
       label: 'Wandprüfung',
-      desc: 'centre: Nur die Mitte eines Spielsteins darf von Wänden fern bleiben. width: Der gesamte Token reicht aus, daher kann sich ein großer Token nicht durch eine schmale Lücke quetschen.',
+      desc: 'centre: Nur die Mitte eines Tokens muss von Wänden frei bleiben. width: Der ganze Token muss frei bleiben, sodass sich ein großer Token nicht durch eine schmale Lücke zwängen kann.',
     },
     oneWayWalls: {
       label: 'Einwegwände',
-      desc: 'Ob Einwegwände Token stoppen (block) oder nicht (pass).',
+      desc: 'Ob Einwegwände Token aufhalten (block) oder nicht (pass).',
     },
     transparentWalls: {
       label: 'Durchsichtige Wände',
-      desc: 'Ob transparente Wände, die Licht durchlassen, Spielsteine stoppen (block) oder nicht (pass).',
+      desc: 'Ob transparente Wände, die Licht durchlassen, Token aufhalten (block) oder nicht (pass).',
     },
     buttonStep: {
       label: 'Zellen pro Klick',
-      desc: 'Wie weit bewegen die Aufzeichnungspfeile einen Spielstein?',
+      desc: 'Wie weit die Aufnahmepfeile einen Token bewegen.',
     },
     language: {
       label: 'Sprache',
@@ -413,37 +413,37 @@ const TRANSLATION = {
   help: {
     menu: 'Zeigen Sie das Menü an.',
     start: 'Platzieren Sie die ausgewählten Token auf einer Route.',
-    stop: 'Stoppen Sie die ausgewählten Token (Patrouillen und Verfolger), jeden Token auf einer Route oder all (alle).',
+    stop: 'Stoppen Sie die ausgewählten Token (Patrouille und Folgen), alle Token auf einer Route oder all (alle).',
     reset: 'Bringen Sie die Token dorthin zurück, wo sie begonnen haben, und stoppen Sie sie.',
     pause: 'Unterbrechen Sie jede Patrouille oder setzen Sie sie fort.',
     lock: 'Halten Sie die ausgewählten Token fest oder lassen Sie sie los.',
-    leader: 'Wählen Sie den ausgewählten Token als Anführer aus, dem Sie folgen möchten.',
+    leader: 'Bestimmen Sie den ausgewählten Token zum Anführer, dem gefolgt werden soll.',
     follow:
-      'Lassen Sie die ausgewählten Spielsteine dem Anführer oder einem namentlich genannten Spielstein folgen.',
+      'Lassen Sie die ausgewählten Token dem Anführer folgen oder einem Token, den Sie mit Namen angeben.',
     unfollow: 'Stoppen Sie die folgenden ausgewählten Token.',
     add: 'Erstellen Sie eine Route aus einem Schrittcode, z. B. U2R2D2L2.',
     edit: 'Ändern Sie den Schrittcode einer Route.',
     draw: 'Erstellen Sie eine Route, die der ausgewählten Zeichnung auf dieser Seite folgt.',
     bounce:
-      'Erstellen Sie eine Route, auf der Spielsteine innerhalb der ausgewählten geschlossenen Zeichnung wandern und von deren Rändern abprallen.',
+      'Erstellen Sie eine Route, auf der Token innerhalb der ausgewählten geschlossenen Zeichnung umherwandern und von deren Rändern abprallen.',
     record:
-      'Zeichnen Sie eine Route auf, indem Sie das ausgewählte Token mit den Tasten verschieben oder ziehen.',
-    route: 'Ändern Sie eine Routenoption: mode, interval, max, random, walls, start.',
+      'Zeichnen Sie eine Route auf, indem Sie den ausgewählten Token mit den Schaltflächen bewegen oder ihn ziehen.',
+    route: 'Ändern Sie eine Routenoption: mode, interval, max, random, walls oder start.',
     show: 'Zeigt die Details und Schaltflächen einer Route an.',
     rename: 'Benennen Sie eine Route um.',
     copy: 'Kopieren Sie eine Route unter einem neuen Namen.',
     remove: 'Eine Route entfernen (fragt zuerst).',
-    ids: 'Handeln Sie auf die Token mit diesen IDs anstelle der ausgewählten, sodass andere Mods wie ScriptCards Token steuern können. remove --ids entfernt die Token von ihren Routen; Es wird niemals eine Route entfernt.',
-    list: 'Listen Sie die Routen oder die kontrollierten Token auf.',
+    ids: 'Wenden Sie den Befehl auf die Token mit diesen IDs statt auf die ausgewählten an, damit andere Mods wie ScriptCards Token steuern können. remove --ids nimmt die Token von ihren Routen; eine Route wird dabei nie entfernt.',
+    list: 'Listen Sie die Routen oder die gesteuerten Token auf.',
     examples: 'Fügen Sie die Beispielrouten hinzu.',
-    export: 'Routen als Text anzeigen, um sie in ein anderes Spiel zu kopieren.',
+    export: 'Zeigen Sie Routen als Text an, um sie in ein anderes Spiel zu kopieren.',
     import: 'Routen aus Exporttext hinzufügen.',
     combat: 'Schalten Sie den Kampf manuell ein oder aus.',
     set: 'Ändern Sie eine Einstellung oder zeigen Sie alle Einstellungen an.',
     calibrate:
-      'Richten Sie das Raster so aus, dass die Token in die Zellmitte eingerastet sind, oder entfernen Sie die Kalibrierung.',
-    status: 'Zeigen Sie, was der Mod macht und wie er diese Seite sieht.',
-    journal: 'Erstellen Sie die Handzettel für das Hilfe- und Befehlsdeck neu.',
+      'Richten Sie das Raster an Token aus, die in Zellmitten eingerastet sind, oder entfernen Sie die Kalibrierung.',
+    status: 'Zeigen Sie an, was der Mod gerade tut und wie er diese Seite sieht.',
+    journal: 'Erstellen Sie das Hilfe-Handout und das Handout „Command Deck“ neu.',
     help: 'Diese Liste anzeigen.',
     footer:
       'Vollständige Anweisungen finden Sie im Handout „{help}“. Schaltflächen befinden sich in „{deck}“. {legacy} funktionieren weiterhin mit den Befehlen der Version 4.',
@@ -477,28 +477,28 @@ const TRANSLATION = {
   },
   handout: {
     versionLabel: 'Version',
-    subtitle: 'Patrouillen, Anhänger und Schlösser für Jumpgate- und Legacy-Spiele',
+    subtitle: 'Patrouillen, Folgen und Sperren für Jumpgate- und Legacy-Spiele',
     overview: {
       heading: 'Überblick',
-      body: 'TokenController verschiebt Token für Sie. Geben Sie einem Wachmann eine Patrouillenroute, lassen Sie einen Karren seinem Fahrer folgen oder fixieren Sie eine Statue. Routen können als Schrittcode eingegeben, anhand einer Zeichnung auf der Karte verfolgt oder durch Verschieben eines Tokens aufgezeichnet werden. Routen funktionieren auf quadratischen, sechseckigen, isometrischen, dimetrischen und rasterlosen Seiten.',
+      body: 'TokenController bewegt Token für Sie. Geben Sie einer Wache eine Patrouillenroute, lassen Sie einen Karren seinem Kutscher folgen oder sperren Sie eine Statue an ihrem Platz. Routen können als Schrittcode eingegeben, von einer Zeichnung auf der Karte übernommen oder durch Bewegen eines Tokens aufgezeichnet werden. Routen funktionieren auf quadratischen, Hex-, isometrischen, dimetrischen und rasterlosen Seiten.',
     },
     quickStart: {
       heading: 'Schnellstart',
       steps: [
-        'Öffnen Sie das Command Deck-Handout oder geben Sie !tokencontroller für das Menü ein.',
-        'Klicken Sie auf Beispiele, um einige vorgefertigte Routen hinzuzufügen, oder auf Schrittcode, um Ihren eigenen einzugeben (z. B. U2R2D2L2).',
+        'Öffnen Sie das Handout „Command Deck“ oder geben Sie !tokencontroller ein, um das Menü zu öffnen.',
+        'Klicken Sie auf „Beispiele“, um einige fertige Routen hinzuzufügen, oder auf „Schrittcode“, um eine eigene einzugeben (z. B. U2R2D2L2).',
         'Wählen Sie einen oder mehrere Token aus und klicken Sie neben einer Route auf „Starten“.',
-        'Wählen Sie ein Token aus und klicken Sie auf „Stopp“, um es zu stoppen, oder auf „Zurücksetzen“, um es an den Ausgangspunkt zurückzusetzen.',
+        'Wählen Sie einen Token aus und klicken Sie auf „Stoppen“, um ihn anzuhalten, oder auf „Zurücksetzen“, um ihn an seinen Ausgangspunkt zurückzuschicken.',
       ],
     },
     routes: {
       heading: 'Routen erstellen',
       points: [
-        'Schrittcode: Geben Sie Bewegungen wie U2R2D2L2 ein. Codes sind nicht an einen Ort auf der Karte gebunden, sodass überall dieselbe Route funktioniert.',
-        'Aus Zeichnung: Zeichnen Sie mit den Zeichenwerkzeugen eine Linie, ein Polygon, eine Freihandform, ein Rechteck oder eine Ellipse, wählen Sie sie aus und klicken Sie auf „Aus Zeichnung“. Token laufen daran entlang, nur auf dieser Seite. Sie können die Zeichnung anschließend löschen.',
-        'Aufzeichnen: Wählen Sie ein Token aus und klicken Sie auf Aufzeichnen. Bewegen Sie es mit den Pfeiltasten oder ziehen Sie es auf der Karte (Roll20 Wegpunkte werden verfolgt) und klicken Sie dann auf Speichern. Auf quadratischen Rastern wird die Aufnahme zu einem Schrittcode, den Sie bearbeiten können.',
-        'Rundrouten beginnen wieder von vorne; Hin- und Herrouten gehen den Weg zurück, den sie gekommen sind; Sobald Routen am Ende anhalten. Neue Routen, die dort enden, wo sie beginnen, Schleife; andere gehen hin und her.',
-        'Prallbereich: Zeichnen Sie eine geschlossene Form um den Bereich, wählen Sie ihn aus und klicken Sie auf Prallbereich. Darauf begonnene Spielsteine bewegen sich in geraden Linien und prallen von seinen Kanten (und von Wänden, es sei denn, die Route ignoriert sie) ab, wobei sie sich jedes Mal ein wenig zufällig drehen. Beim zufälligen Start wird jeder Spielstein in eine zufällige Zelle des Bereichs gelegt.',
+        'Schrittcode: Geben Sie Bewegungen wie U2R2D2L2 ein. Codes sind nicht an einen Ort auf der Karte gebunden, sodass dieselbe Route überall funktioniert.',
+        'Aus Zeichnung: Zeichnen Sie mit den Zeichenwerkzeugen eine Linie, ein Polygon, eine Freihandform, ein Rechteck oder eine Ellipse, wählen Sie sie aus und klicken Sie auf „Aus Zeichnung“. Token laufen daran entlang, nur auf dieser Seite. Sie können die Zeichnung danach löschen.',
+        'Aufzeichnen: Wählen Sie einen Token aus und klicken Sie auf „Aufzeichnen“. Bewegen Sie ihn mit den Pfeilschaltflächen oder ziehen Sie ihn auf der Karte (Roll20-Wegpunkte werden berücksichtigt) und klicken Sie dann auf „Speichern“. Auf quadratischen Rastern wird die Aufnahme zu einem Schrittcode, den Sie bearbeiten können.',
+        'Routen im Modus „Schleife“ beginnen wieder von vorn; Routen im Modus „Hin und her“ gehen den Weg zurück, den sie gekommen sind; Routen im Modus „Einmal“ halten am Ende an. Neue Routen, die dort enden, wo sie beginnen, laufen als Schleife, alle anderen hin und her.',
+        'Prallbereich: Zeichnen Sie eine geschlossene Form um den Bereich, wählen Sie sie aus und klicken Sie auf „Prallbereich“. Token, die darauf gestartet werden, bewegen sich geradlinig und prallen von den Rändern ab (und von Wänden, sofern die Route sie nicht ignoriert), wobei sie jedes Mal ein wenig zufällig die Richtung ändern. „Zufälliger Start“ setzt jeden Token in eine zufällige Zelle des Bereichs.',
       ],
     },
     codes: {
@@ -506,11 +506,11 @@ const TRANSLATION = {
       colMeaning: 'Bedeutung',
       move: 'Eine Zelle nach oben, unten, links oder rechts bewegen.',
       diagonal: 'Bewegen Sie sich diagonal.',
-      distance: 'Eine Zahl hinter einer Richtung verschiebt so viele Zellen.',
+      distance: 'Eine Zahl nach einer Richtung bewegt den Token so viele Zellen weit.',
       face: 'In eine Richtung drehen, ohne sich zu bewegen (erfordert „Token drehen“).',
-      wait: 'Warten Sie einen Schritt oder die angegebene Anzahl von Schritten.',
+      wait: 'Einen Schritt oder die angegebene Anzahl von Schritten warten.',
       stealth:
-        'Bewegen Sie den Token zwischen der Token-Ebene und der GM-Ebene, sodass er verschwindet und wieder erscheint.',
+        'Den Token zwischen der Token-Ebene und der GM-Ebene wechseln lassen, sodass er verschwindet und wieder auftaucht.',
     },
     routeOptions: {
       heading: 'Routenoptionen',
@@ -518,7 +518,7 @@ const TRANSLATION = {
       colMeaning: 'Bedeutung',
       mode: 'loop (Schleife), pingpong (Hin und her) oder once (Einmal).',
       interval: 'Millisekunden pro Schritt für diese Route oder 0 für das globale Intervall.',
-      max: 'Die meisten Token, die gleichzeitig auf der Route sein können, oder 0 für keine Begrenzung.',
+      max: 'Höchstzahl der Token, die gleichzeitig auf der Route sein können, oder 0 für keine Begrenzung.',
       random: 'on: Jeder Token beginnt an einem zufälligen Punkt entlang der Route.',
       walls:
         'ignore (durch Wände gehen), hold (an Wänden und geschlossenen Türen warten), turn (umdrehen) oder default (die Einstellung „Wände“ verwenden).',
@@ -528,46 +528,46 @@ const TRANSLATION = {
     tokens: {
       heading: 'Token steuern',
       points: [
-        'Ein Token befindet sich jeweils auf einer Route. Das Starten auf einer anderen Route ersetzt die erste.',
-        'Stoppen lässt Token dort, wo sie sind. Zurücksetzen bringt sie dorthin zurück, wo sie vor dem Start waren, auf ihre ursprüngliche Ebene.',
-        'Sperren hält einen Token an Ort und Stelle. Gesperrte Token patrouillieren oder folgen nicht, bis sie entsperrt werden.',
-        'Folgen: Wählen Sie den Anführer aus und klicken Sie auf „Anführer“. Wählen Sie dann die Follower aus und klicken Sie auf „Folgen“. Sie können auch den Namen des Anführers eingeben: !tokencontroller follow Goblin Boss. Follower folgen Token, die patrouillieren, Token, die Sie ziehen, und Token, die von TokenMod verschoben werden.',
-        'Follower können anderen Followern folgen und so eine Kette oder Spalte bilden.',
+        'Ein Token ist immer nur auf einer Route. Wird er auf einer anderen Route gestartet, ersetzt diese die erste.',
+        '„Stoppen“ lässt Token dort, wo sie sind. „Zurücksetzen“ bringt sie dorthin zurück, wo sie vor dem Start waren, und auf ihre ursprüngliche Ebene.',
+        '„Sperren“ hält einen Token an seinem Platz. Gesperrte Token patrouillieren und folgen nicht, bis sie entsperrt werden.',
+        'Folgen: Wählen Sie den Anführer aus und klicken Sie auf „Anführer“, wählen Sie dann die Folgenden aus und klicken Sie auf „Folgen“. Sie können auch den Namen des Anführers eingeben: !tokencontroller follow Goblin-Boss. Folgende folgen Token, die patrouillieren, Token, die Sie ziehen, und Token, die TokenMod bewegt.',
+        'Folgende können anderen Folgenden folgen und so eine Kette oder Kolonne bilden.',
         'Im Gänsemarsch bleibt jeder Folgende so weit zurück, dass er den Token vor ihm nicht berührt, gemessen an der längeren Seite beider, sodass Wagen und Autos, die größer als ein Feld sind, sich nicht überlappen.',
-        'Wenn Sie einen patrouillierenden Token ziehen, geht die Patrouille dort weiter, wo Sie ihn ablegen, es sei denn, „Eine Patrouille ziehen“ ist auf Stoppen eingestellt.',
-        'Wände: Wenn die Einstellung „Wände“ aktiviert ist, gehen Patrouillen und Begleiter nicht durch dynamische Beleuchtungswände oder geschlossene Türen und Fenster; Offene Türen und Fenster lassen sie durch. Geben Sie einer Route eine eigene Option walls (z. B. ignore für einen Geist).',
-        'Stoppmarkierungen: Ein Spielstein, der eine dieser Statusmarkierungen erhält (z. B. dead), verlässt seine Route und hört auf, ihm zu folgen, und die Anhänger eines Anführers, der einen Stopp erhält, ebenfalls. Setzen Sie sie mit !tokencontroller set stopMarkers dead;red. Dies funktioniert auch, wenn ein anderer Mod die Markierung hinzufügt.',
+        'Wenn Sie einen patrouillierenden Token ziehen, setzt die Patrouille dort fort, wo Sie ihn ablegen, es sei denn, „Eine Patrouille ziehen“ steht auf „Patrouille stoppen“.',
+        'Wände: Ist die Einstellung „Wände“ aktiv, gehen Patrouillen und Folgende nicht durch Wände der dynamischen Beleuchtung oder durch geschlossene Türen und Fenster; offene Türen und Fenster lassen sie durch. Geben Sie einer Route eine eigene Option walls (z. B. ignore für einen Geist).',
+        'Stoppmarkierungen: Ein Token, der eine dieser Statusmarkierungen erhält (z. B. dead), verlässt seine Route und hört auf zu folgen; erhält ein Anführer eine davon, halten auch seine Folgenden an. Legen Sie sie mit !tokencontroller set stopMarkers dead;red fest. Das funktioniert auch, wenn ein anderer Mod die Markierung setzt.',
       ],
     },
     grids: {
       heading: 'Raster',
       points: [
         'Die Zellengröße und der Rastertyp werden von jeder Seite gelesen, sodass verschiedene Seiten unterschiedliche Raster verwenden können.',
-        'U und D bedeuten immer auf und ab auf dem Bildschirm. Auf Hex-Gittern erfolgt die Bewegung ohne passenden Nachbarn im Zickzack; Auf isometrischen und dimetrischen Gittern kreuzen Diagonalen eine Raute.',
-        'Seiten mit deaktivierter Einrastfunktion werden in 70-Pixel-Schritten verschoben, ohne dass sie in einem Raster ausgerichtet werden.',
-        'Wenn Token vom Raster abweichen, rasten Sie einen Token in der Mitte einer Zelle ein, wählen Sie ihn aus und klicken Sie auf Kalibrieren. Wählen Sie zwei Token in benachbarten Zellen einer Zeile aus, um auch die Zellengröße festzulegen.',
+        'U und D bedeuten immer auf und ab auf dem Bildschirm. Auf Hex-Rastern verlaufen Bewegungen ohne passendes Nachbarfeld im Zickzack; auf isometrischen und dimetrischen Rastern überqueren Diagonalen eine Raute.',
+        'Auf Seiten mit ausgeschaltetem Einrasten bewegen sich Token in 70-Pixel-Schritten, ohne sich an einem Raster auszurichten.',
+        'Wenn Token vom Raster abweichen, rasten Sie einen Token in einer Zellmitte ein, wählen Sie ihn aus und klicken Sie auf „Kalibrieren“. Wählen Sie zwei Token in benachbarten Zellen einer Reihe aus, um zusätzlich die Zellgröße festzulegen.',
       ],
     },
     combat: {
       heading: 'Kampf',
       points: [
-        'Die Kampferkennung legt fest, wie der Kampf erkannt wird: der Turn-Tracker, die Schaltflächen „Kampf ein“ und „Kampf aus“ oder beides.',
-        'Das Kampfverhalten legt fest, was Patrouillen tun: pausieren, bei jedem Durchgang einen Schritt weitergehen oder in Bewegung bleiben.',
+        '„Kampferkennung“ legt fest, wie der Kampf erkannt wird: über den Turn-Tracker, über die Schaltflächen „Kampf ein“ und „Kampf aus“ oder über beides.',
+        '„Kampfverhalten“ legt fest, was Patrouillen tun: anhalten, bei jedem Zugwechsel einen Schritt gehen oder sich weiterbewegen.',
         '„Alle anhalten“ stoppt jederzeit jede Patrouille; „Fortsetzen“ startet sie wieder.',
       ],
     },
     commands: {
       heading: 'Befehle',
       intro:
-        'Nur GMs können diese Befehle verwenden. Routen können über die Menüschaltflächen benannt oder mit ihrer #id bezeichnet werden. Setzen Sie Namen mit Leerzeichen in „Anführungszeichen“, wenn ein Befehl zwei Namen annimmt.',
-      mods: 'Auch andere Mods können diese Befehle senden, beispielsweise von ScriptCards. Sie können keine Token auswählen und benennen sie daher mit --ids, gefolgt von durch Semikolons getrennten Token-IDs: !tc stop --ids ID1;ID2. Antworten gehen an den GM.',
+        'Nur GMs können diese Befehle verwenden. Routen können mit ihrem Namen oder mit ihrer #id aus den Menüschaltflächen angegeben werden. Setzen Sie Namen mit Leerzeichen in "Anführungszeichen", wenn ein Befehl zwei Namen erwartet.',
+      mods: 'Auch andere Mods können diese Befehle senden, zum Beispiel aus ScriptCards. Da sie keine Token auswählen können, geben sie sie mit --ids an, gefolgt von Token-IDs, getrennt durch Semikolons: !tc stop --ids ID1;ID2. Antworten gehen an den GM.',
       colCommand: 'Befehl',
       colDesc: 'Was es bewirkt',
     },
     settings: {
       heading: 'Einstellungen',
       intro:
-        'Ändern Sie die Einstellungen über das Menü, mit !tokencontroller set <setting> <value>, oder auf der Seite „Mod-Einstellungen“ im Bildschirm „API-Skripte“.',
+        'Ändern Sie die Einstellungen über das Menü, mit !tokencontroller set <Einstellung> <Wert>, oder auf der Seite „Mod-Einstellungen“ im Bildschirm „API-Skripte“.',
       colKey: 'Schlüssel',
       colName: 'Einstellung',
       colDesc: 'Beschreibung',
@@ -575,12 +575,12 @@ const TRANSLATION = {
     upgrading: {
       heading: 'Upgrade von Version 4',
       points: [
-        'Pfade, Patrouillenmarken, Schlösser, Anhänger und unvollendete Entwürfe bleiben erhalten. Entwürfe werden zu Routen, die mit „(Entwurf)“ enden.',
+        'Pfade, patrouillierende Token, Sperren, Folgende und unfertige Entwürfe bleiben erhalten. Entwürfe werden zu Routen, deren Name auf „(draft)“ endet.',
         'Ihre Einstellungen der Version 4 bleiben erhalten: Intervall, Unterschritte, Rotation, Kampfpatrouille und Einheiten pro Klick.',
         'Die Befehle !tc und !token-control sowie die T-Cntrl_-Makros funktionieren weiterhin. Die Tabelle zeigt die neuen Befehle.',
         'Version 4 sendete nach jeder Aktion das gesamte Menü; Version 5 sendet stattdessen eine kurze Antwort.',
-        'Die Einstellung „Pixel pro Einheit“ ist weg: Die Zellengröße stammt von jeder Seite. HTML Builder wird nicht mehr benötigt.',
-        'Das alte Handout zur Benutzungsanleitung, das jeder Spieler sehen konnte, wird durch dieses Nur-GM-Handout ersetzt.',
+        'Die Einstellung „Pixel pro Einheit“ entfällt: Die Zellgröße kommt von jeder Seite. HTML Builder wird nicht mehr benötigt.',
+        'Das alte Handout „Usage Guide“, das jeder Spieler sehen konnte, wird durch dieses Handout ersetzt, das nur der GM sieht.',
       ],
       colV4: 'Version 4',
       colV5: 'Version 5',
@@ -588,16 +588,16 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Fehlerbehebung',
       points: [
-        'Token bewegen sich nicht: Überprüfen Sie den Status. Patrouillen warten, während sie pausiert sind, während sie gesperrt sind, und im Kampf, wenn Kampfverhalten auf Pause steht.',
-        'Token bewegen sich im falschen Abstand: Die Rastergröße oder Ausrichtung der Seite hat sich möglicherweise geändert; Versuchen Sie es mit Kalibrieren.',
+        'Token bewegen sich nicht: Prüfen Sie „Status“. Patrouillen warten, solange sie pausiert oder gesperrt sind, und im Kampf, wenn „Kampfverhalten“ auf „Pause“ steht.',
+        'Token bewegen sich um die falsche Entfernung: Rastergröße oder Einrasten der Seite haben sich vielleicht geändert; versuchen Sie „Kalibrieren“.',
         'Eine gezeichnete Route startet nicht: Gezeichnete Routen funktionieren nur auf der Seite, auf der sie gezeichnet wurden.',
-        'Anhänger bewegen sich nicht, wenn ein anderer Mod den Anführer bewegt: Nur TokenMod meldet seine Bewegungen. Andere Mods können TokenController.ObserveTokenChange aufrufen.',
-        'Melden Sie Probleme im Roll20-Forum mit Nachrichten von der API-Konsole.',
+        'Folgende bewegen sich nicht, wenn ein anderer Mod den Anführer bewegt: Nur TokenMod meldet seine Bewegungen. Andere Mods können TokenController.ObserveTokenChange aufrufen.',
+        'Melden Sie Probleme im Roll20-Forum und fügen Sie etwaige Meldungen aus der API-Konsole bei.',
       ],
     },
     languages: {
       heading: 'Sprachen',
-      body: 'TokenController ist in die folgenden Sprachen übersetzt. Wählen Sie eine mit der Spracheinstellung aus.',
+      body: 'TokenController ist in die folgenden Sprachen übersetzt. Wählen Sie eine über die Einstellung „Sprache“ aus.',
       colCode: 'Code',
       colName: 'Sprache',
       colNative: 'Eigenname',
