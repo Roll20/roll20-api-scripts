@@ -19,7 +19,6 @@ const NOTE = [
   '      if (Array.from(w).reduce((s, c) => s + charWidth(c), 0) > room) log(`TOO WIDE|${w}|${text}`);',
   '    }',
 ].join('\n');
-assert.ok(bundle.includes('function textLines(text, room) {'), 'the bundle measures labels');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ced-'));
 const file = path.join(dir, 'bundle.js');
 fs.writeFileSync(file, bundle.replace('function textLines(text, room) {', NOTE));
@@ -39,6 +38,10 @@ const MENUS = [
   '!ced encounter list',
   '!ced journal rebuild',
 ];
+
+test('the bundle still measures button labels where this test looks', () => {
+  assert.ok(bundle.includes('function textLines(text, room) {'));
+});
 
 for (const { code } of LOCALE_DEFINITIONS) {
   test(`${code}: every word fits its button`, () => {

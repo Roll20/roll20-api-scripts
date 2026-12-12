@@ -69,6 +69,18 @@ function layerLabel(layer, lang) {
 }
 
 /**
+ * Names a token's boss preset in the GM's language. A record saved under a
+ * preset this version doesn't know shows its stored word.
+ *
+ * @param {string} key Preset key saved on the token's record.
+ * @param {string} lang Locale code.
+ * @returns {string} Preset name.
+ */
+function bossPresetLabel(key, lang) {
+  return Object.hasOwn(BOSS_PRESETS, key) ? presetName(BOSS_PRESETS[key], lang) : key;
+}
+
+/**
  * Builds an HTML table row for a single tracked token.
  *
  * @param {object} record Token state record.
@@ -96,7 +108,7 @@ function buildTokenRow(record, token, lang) {
     : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
   const presetCell = record.preset
-    ? `<td style="${TD_CHANGED_STYLE}">${textHtml(Object.hasOwn(BOSS_PRESETS, record.preset) ? presetName(BOSS_PRESETS[record.preset], lang) : record.preset)}</td>`
+    ? `<td style="${TD_CHANGED_STYLE}">${textHtml(bossPresetLabel(record.preset, lang))}</td>`
     : `<td style="${TD_MUTED_STYLE}">—</td>`;
 
   return [
