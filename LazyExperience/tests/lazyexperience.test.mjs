@@ -36,6 +36,13 @@ test('the menu shows a half share as 0.5 of a share, not rounded', async () => {
   assert.match(text, /XP per share\s+20\s/);
 });
 
+test('a share with a decimal comma, as many languages write it, is taken too', async () => {
+  const g = await game();
+  await g.command(`!lazyxp share 0,5 --ids ${g.atala.id}`);
+  await g.command('!lazyxp');
+  assert.match(g.lastChat().replace(/<[^>]+>/g, ' '), /Shares\s+1\.5\s/);
+});
+
 test('the Party card rounds a share to two decimals', async () => {
   const g = await game();
   await g.command(`!lazyxp share 0.33333 --ids ${g.atala.id}`);

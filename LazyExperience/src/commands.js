@@ -674,7 +674,8 @@ function cmdNonEarner(ctx) {
  */
 function cmdShare(ctx) {
   const { who, args, flags, lang } = ctx;
-  const text = toText(args[0]);
+  // A decimal comma (0,5) as many languages write it, as well as 0.5
+  const text = toText(args[0]).replace(',', '.');
   const share = Number(text.replace('%', '')) / (text.endsWith('%') ? 100 : 1);
   if (!Number.isFinite(share) || share < 0 || share > 10) {
     whisperError(who, t('errors.badShare', lang));
