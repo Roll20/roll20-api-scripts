@@ -16,12 +16,12 @@ export default {
     characterNotFound: '(a karakter nem található)',
     unknownCharacter: 'Ismeretlen karakter ({id})',
     fields: '{count} mező',
-    tint: 'Színezés',
+    tint: 'Árnyalat',
     aura1: 'Aura 1',
     redX: 'Piros X',
   },
   welcome: {
-    body: 'A **HealthColors {version}** kész. Az életerő szerint színezi a tokeneket, ahogy változik az ÉP-jük. Nyisd meg a menüt, hogy kiválaszd az életerősávot, az aurát vagy a színezést, és hogy mit kezel a DeathTracker.',
+    body: 'A **HealthColors {version}** kész. Az életerő szerint színezi a tokeneket, ahogy változik az ÉP-jük. Nyisd meg a menüt, hogy kiválaszd az életerősávot, az aurát vagy az árnyalatot, és hogy mit kezel a DeathTracker.',
   },
   ready: {
     body: 'A **HealthColors {version}** kész.',
@@ -37,9 +37,9 @@ export default {
     openHelp: 'Súgó megnyitása',
     rebuildHelp: 'Súgó újraépítése',
     listFx: 'Effektek listája',
-    syncSelected: 'Kijelöltek szinkronizálása',
+    syncSelected: 'Kijelöltek szinkronja',
     markers: 'Jelölők',
-    heal: 'Gyógyulás',
+    heal: 'Gyógyítás',
     hurt: 'Sebzés',
     dying: 'Haldokló',
     stable: 'Stabil',
@@ -49,7 +49,7 @@ export default {
     updateSelected: 'A kijelölt tokenek újraszínezése most',
     refreshAll: 'Az oldal összes tokenjének újraszínezése',
     postSettings: 'A beállítások csak olvasható másolatának közzététele a játék csetjében',
-    tint: 'Váltás az Aura 1 gyűrű és a token színezése között',
+    tint: 'Váltás az Aura 1 gyűrű és a token árnyalata között',
     perc: '0 = soha, 100 = mindig',
     names: 'Igen = mindig látszik, Nem = mindig rejtett, Ki = a token beállítása marad',
   },
@@ -93,7 +93,7 @@ export default {
       healthBar: 'Életerősáv',
       colourWith: 'Színezés módja',
       palette: 'Paletta',
-      showAtOrBelow: 'Megjelenítés ennyi ÉP % alatt',
+      showAtOrBelow: 'Megjelenítés ennyi ÉP % és alatta',
       percValue: 'JK {pc} / NJK {npc}',
       oneOff: 'Nem kapcsolt tokenek követése',
       trackPcNpc: 'JK / NJK követése',
@@ -125,7 +125,7 @@ export default {
     notes: {
       ownersShared: 'Közös a DeathTrackerrel: ha itt módosítod, ott is módosul.',
       ownersAlone: 'A DeathTracker nincs telepítve, így ezeket a HealthColors kezeli, hacsak nincs Ki értékre állítva.',
-      tintOn: 'A színezés mód aktív: ezek akkor lépnek életbe, amikor visszaváltasz Aura 1-re.',
+      tintOn: 'Az árnyalat mód aktív: ezek akkor lépnek életbe, amikor visszaváltasz Aura 1-re.',
       deathSavesElsewhere:
         'A halálmentőket és a 0 ÉP jelölőket a(z) {owner} kezeli, ezért ezek a beállítások nincsenek használatban.',
       sandbox:
@@ -188,9 +188,9 @@ export default {
     missingHurt:
       'A(z) "{name}" sebző effekt nem található. Javítsd a **!aura hurt <effect>** paranccsal (lásd **!aura listfx**); addig az alapértelmezett sebző effekt játszódik le.',
     missingUseHeal:
-      '"{character}" "{name}" gyógyító effektje nem található. Javítsd a karakter USEHEAL attribútumát; addig az alapértelmezett gyógyító effekt játszódik le.',
+      '"{character}" karakter "{name}" gyógyító effektje nem található. Javítsd a karakter USEHEAL attribútumát; addig az alapértelmezett gyógyító effekt játszódik le.',
     missingUseBlood:
-      '"{character}" "{name}" sebző effektje nem található. Javítsd a karakter USEBLOOD attribútumát; addig az alapértelmezett sebző effekt játszódik le.',
+      '"{character}" karakter "{name}" sebző effektje nem található. Javítsd a karakter USEBLOOD attribútumát; addig az alapértelmezett sebző effekt játszódik le.',
     recreating: 'Az alapértelmezett sebző és gyógyító effektek újralétrehozása.',
     list: {
       title: 'Gyógyító és sebző effektek',
@@ -199,7 +199,7 @@ export default {
       colName: 'Egyéni effekt',
       colId: 'Azonosító',
       empty:
-        'Ebben a játékban még nincsenek egyéni effektek (az Effects menu [Effektek menü] alatt hozhatod létre őket).',
+        'Ebben a játékban még nincsenek egyéni effektek (az Effects menüben hozhatod létre őket).',
       builtin: 'A beépített effektek neve típus-szín, például glow-holy vagy explode-blood.',
       types: 'Típusok: {list}',
       colours: 'Színek: {list}',
@@ -326,7 +326,7 @@ export default {
     subtitle: 'Súgó és referencia',
     overview: {
       heading: 'Áttekintés',
-      body: 'A HealthColors minden tokent az életereje szerint színez, így mindenki egy pillantással látja, mennyire sérült. **Aura módban** Aura 1 életerőgyűrűt rajzol; **színezés módban** az egész tokent színezi. A színek a kiválasztott paletta mentén haladnak az egészségestől a sérültig, 0 ÉP-nél feketére, a maximális ÉP felett kékre váltanak. A beállítások menüjéhez írd be: **!aura**. Ez a segédlet csak a mesélőnek szól, és minden alkalommal újraépül, amikor a szkript betöltődik vagy egy beállítás megváltozik.',
+      body: 'A HealthColors minden tokent az életereje szerint színez, így mindenki egy pillantással látja, mennyire sérült. **Aura módban** Aura 1 életerőgyűrűt rajzol; **árnyalat módban** az egész tokent átszínezi. A színek a kiválasztott paletta mentén haladnak az egészségestől a sérültig, 0 ÉP-nél feketére, a maximális ÉP felett kékre váltanak. A beállítások menüjéhez írd be: **!aura**. Ez a segédlet csak a mesélőnek szól, és minden alkalommal újraépül, amikor a szkript betöltődik vagy egy beállítás megváltozik.',
     },
     commands: {
       heading: 'Parancsok',
@@ -352,10 +352,10 @@ export default {
       resetAll: 'Az alapértékek visszaállítása, az alapértelmezett effektek újraépítése és minden token frissítése.',
       set: 'Egy beállítás módosítása, például language vagy showReadyMessage.',
       ownerDeathSaves: 'Ki követi a halálmentőket, és ki teszi fel a haldokló, stabil és halott jelölőket.',
-      ownerColours: 'Ki színezi a tokeneket az életerő szerint (aura vagy színezés).',
+      ownerColours: 'Ki színezi a tokeneket az életerő szerint (aura vagy árnyalat).',
       ownerEffects: 'Ki játssza le a sebző és gyógyító effekteket.',
       bar: 'Az ÉP-t tároló tokensáv kiválasztása. A 4. sávhoz a Maximum Token Bubbles/Bars értékének 4-nek kell lennie.',
-      tint: 'Váltás az Aura 1 mód és a színezés mód között.',
+      tint: 'Váltás az Aura 1 mód és az árnyalat mód között.',
       palette: 'Az életerő-színpaletta kiválasztása.',
       perc: 'Az az ÉP %, amelyen vagy amely alatt a szín megjelenik: 0 = soha, 100 = mindig.',
       pcNpc: 'Életerő követése játékos karakterek vagy NJK-k tokenjein.',
@@ -377,7 +377,7 @@ export default {
       fx: 'A gyógyító és sebző részecske-effektek be- vagy kikapcsolása.',
       heal: 'Gyógyító effekt: hex szín, beépített effekt (glow-holy), egyéni effekt neve vagy azonosítója, vagy default.',
       hurt: 'Sebző effekt: ugyanazok a fajták, mint a gyógyításnál (pl. explode-blood).',
-      listfx: 'Egyéni effektek listája Gyógyulás és Sebzés gombokkal, valamint a beépített effektek nevei.',
+      listfx: 'Egyéni effektek listája Gyógyítás és Sebzés gombokkal, valamint a beépített effektek nevei.',
       resetFx: 'A -DefaultHeal és -DefaultHurt egyéni effektek újraépítése.',
       deadfx:
         'Jukebox szám(ok), amely(ek) egy token halálakor szól(nak) (vesszővel elválasztva véletlenszerű választáshoz), vagy None.',
@@ -406,19 +406,19 @@ export default {
         '**Auto** = Hex hatszögrácsos oldalakon, ha a sugár legalább egy rácsmező, egyébként Circle. **Auto Border** = a körvonalas változatok. **Keep** = a token alakja soha nem változik. Vagy válaszd ezek egyikét: Circle, Square, Hex, Circle Border, Square Border vagy Hex Border. A Border alakok körvonalat rajzolnak a token árnyékolása nélkül. A kétszavas alakok szóközzel vagy anélkül is beírhatók.',
       opacity: 'Átlátszatlanság',
       opacityDesc: '100 alatt a térkép átlátszik a gyűrűn.',
-      lock: 'Játékoszár',
+      lock: 'Zárolás a játékosok elől',
       lockDesc: 'Megakadályozza, hogy az irányító játékosok szerkesszék az Aura 1-et, amíg a HealthColors kezeli.',
       after:
-        'Ezek bármelyikének módosítása azonnal frissít minden tokent. Aura módban az Aura 1 kézi módosításai visszaállnak, amikor az ÉP változik vagy a token mentésre kerül (a **Keep** alakkal magad kezelheted az alakokat). A színezés módra váltás törli az Aura 1-et, alakját visszaállítja Circle-re (kivéve Keep esetén), és a játékosok újra szerkeszthetik. Az Aura 2-höz a HealthColors soha nem nyúl.',
+        'Ezek bármelyikének módosítása azonnal frissít minden tokent. Aura módban az Aura 1 kézi módosításai visszaállnak, amikor az ÉP változik vagy a token mentésre kerül (a **Keep** alakkal magad kezelheted az alakokat). Az árnyalat módra váltás törli az Aura 1-et, alakját visszaállítja Circle-re (kivéve Keep esetén), és a játékosok újra szerkeszthetik. Az Aura 2-höz a HealthColors soha nem nyúl.',
     },
     palettes: {
       heading: 'Színpaletták',
       intro:
-        'Választás: **!aura palette <name>**; minden token azonnal frissül. A színek egyenletesen mennek át a High (100 % ÉP) értéktől a Mid (50 %) értéken át a Low (épp 0 felett) értékig.',
+        'Választás: **!aura palette <name>**; minden token azonnal frissül. A színek fokozatosan mennek át a Magas (100 % ÉP) szinttől a Közepesen (50 %) át az Alacsonyig (épp 0 felett).',
       colPalette: 'Paletta',
-      colHigh: 'High (100 %)',
-      colMid: 'Mid (50 %)',
-      colLow: 'Low (közel 0)',
+      colHigh: 'Magas (100 %)',
+      colMid: 'Közepes (50 %)',
+      colLow: 'Alacsony (közel 0)',
       colDead: 'Halott (0 ÉP)',
       inUse: '(használatban)',
       above: 'A maximális ÉP felett (ideiglenes ÉP) a szín mindig kék:',
@@ -426,7 +426,7 @@ export default {
     attributes: {
       heading: 'Attribútum-referencia',
       intro:
-        'A HealthColors ezeket az attribútumokat adja a karakterhez, amikor először feldolgozza (USECOLOR értéke **YES**, a többié **DEFAULT**). Az Attributes and Abilities [Attribútumok és képességek] fülön szerkesztheted őket, ha egy karakternek el kell térnie a globális beállításoktól.',
+        'A HealthColors ezeket az attribútumokat adja a karakterhez, amikor először feldolgozza (USECOLOR értéke **YES**, a többié **DEFAULT**). Az Attributes and Abilities fülön szerkesztheted őket, ha egy karakternek el kell térnie a globális beállításoktól.',
       colAttribute: 'Attribútum',
       colControls: 'Mit szabályoz',
       colValues: 'Értékek',
@@ -472,10 +472,10 @@ export default {
       heading: 'Tippek és hibaelhárítás',
       items: [
         '**Az aura láthatósága:** a gyűrű sugara oldalegységben értendő a token szélétől. Az alapértelmezett 0,35 visszafogottnak tűnhet; növeld (pl. 3-ra), vagy használj Border alakot a markánsabb gyűrűhöz.',
-        '**Kézi módosítások:** aura módban az Aura 1 színének, sugarának vagy alakjának kézi módosításai visszaállnak, amikor az ÉP változik vagy a token mentésre kerül. A Keep alakkal magad kezelheted az alakokat, színezés módban pedig az Aura 1 szabad marad.',
+        '**Kézi módosítások:** aura módban az Aura 1 színének, sugarának vagy alakjának kézi módosításai visszaállnak, amikor az ÉP változik vagy a token mentésre kerül. A Keep alakkal magad kezelheted az alakokat, árnyalat módban pedig az Aura 1 szabad marad.',
         '**Auto alak:** az Auto hatszögrácsos oldalakon (függőleges vagy vízszintes) Hex alakot használ, ha a sugár legalább egy rácsmező (pl. 5 ft), egyébként Circle alakot. A Roll20 a hatszög és négyzet aurákat egész rácsmezőkben rajzolja, így kis sugárnál ezekkel az alakokkal alig vagy egyáltalán nem látszik semmi.',
         '**Frissítés 2.3-as vagy régebbi verzióról:** ha az Aura 1 alakja Keep, a régi Circle alapértéket átállítottuk, hogy a meglévő alakok ne változzanak. Válaszd az Auto vagy egy másik alakot, hogy a HealthColors kezelje.',
-        '**Palettaváltás:** a paletta, a sugár, az alak, az átlátszatlanság vagy a játékoszár módosítása azonnal frissít minden tokent.',
+        '**Palettaváltás:** a paletta, a sugár, az alak, az átlátszatlanság vagy a játékosok elől való zárolás módosítása azonnal frissít minden tokent.',
         '**Egyedi tokenek:** kapcsold be a Nem kapcsolt tokenek követése opciót, hogy a karakterhez nem kapcsolt tokenek is színeződjenek.',
         '**Hiányzó maximális ÉP:** az a token, amelynek életerősávjában nincs maximum, színezetlen marad, amíg maximumot nem kap.',
         '**4. sáv:** a 4. sáv csak akkor működik, ha a Game Settings → Maximum Token Bubbles/Bars értéke 4.',
@@ -493,7 +493,7 @@ export default {
       healthBar: 'Életerősáv',
       mode: 'Mód',
       palette: 'Paletta',
-      perc: 'Megjelenítés ennyi ÉP % alatt (JK / NJK)',
+      perc: 'Megjelenítés ennyi ÉP % és alatta (JK / NJK)',
       track: 'JK / NJK követése',
       dead: 'Halott jelölő JK / NJK',
       radius: 'Aura 1 sugár (egység)',

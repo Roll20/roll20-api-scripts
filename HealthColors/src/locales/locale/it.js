@@ -4,7 +4,7 @@ export default {
   common: {
     yes: 'Sì',
     no: 'No',
-    off: 'Off',
+    off: 'Disattivo',
     none: 'nessuno',
     on: 'attivo',
     unnamedToken: '(token senza nome)',
@@ -25,7 +25,7 @@ export default {
   },
   ready: {
     body: '**HealthColors {version}** è pronto.',
-    hint: 'Per vedere una breve scheda di avvio ogni volta che parte la sandbox API, attiva "{setting}" nel menu.',
+    hint: 'Per vedere un breve riquadro di avvio ogni volta che parte la sandbox API, attiva "{setting}" nel menu.',
   },
   buttons: {
     menu: 'Menu',
@@ -51,7 +51,7 @@ export default {
     postSettings: 'Pubblica in chat una copia in sola lettura di queste impostazioni',
     tint: 'Passa dall’anello Aura 1 alla tinta del token e viceversa',
     perc: '0 = mai, 100 = sempre',
-    names: 'Sì = mostra sempre, No = nascondi sempre, Off = lascia l’impostazione del token',
+    names: 'Sì = mostra sempre, No = nascondi sempre, Disattivo = lascia com’è l’impostazione del token',
   },
   prompts: {
     healthBar: 'Barra della salute',
@@ -93,7 +93,7 @@ export default {
       healthBar: 'Barra della salute',
       colourWith: 'Colora con',
       palette: 'Tavolozza',
-      showAtOrBelow: 'Mostra a PF % pari o inferiore',
+      showAtOrBelow: 'Mostra con % di PF o meno',
       percValue: 'PG {pc} / PNG {npc}',
       oneOff: 'Monitora token non collegati',
       trackPcNpc: 'Monitora PG / PNG',
@@ -124,7 +124,7 @@ export default {
     },
     notes: {
       ownersShared: 'Condiviso con DeathTracker: modificarli qui li modifica anche lì.',
-      ownersAlone: 'DeathTracker non è installato, quindi li gestisce HealthColors, salvo se impostati su Off.',
+      ownersAlone: 'DeathTracker non è installato, quindi li gestisce HealthColors, salvo se impostati su Disattivo.',
       tintOn: 'La modalità tinta è attiva: queste valgono quando torni ad Aura 1.',
       deathSavesElsewhere:
         'I tiri salvezza contro morte e i segnalini a 0 PF sono gestiti da {owner}, quindi queste impostazioni non vengono usate.',
@@ -138,7 +138,7 @@ export default {
       colours: 'Colori della salute',
       effects: 'Effetti di ferita e cura',
     },
-    off: 'Off',
+    off: 'Disattivo',
     notInstalled: '{name} (non installato)',
     usage: 'Usa **!aura owner <deathsaves|colours|effects> <HealthColors|DeathTracker|off>**.',
   },
@@ -198,7 +198,7 @@ export default {
       colSet: 'Imposta',
       colName: 'Effetto personalizzato',
       colId: 'Id',
-      empty: 'Nessun effetto personalizzato in questa partita (creali nel menu Effects [Effetti]).',
+      empty: 'Nessun effetto personalizzato in questa partita (creali nel menu Effects).',
       builtin: 'Gli effetti integrati si chiamano tipo-colore, ad esempio glow-holy o explode-blood.',
       types: 'Tipi: {list}',
       colours: 'Colori: {list}',
@@ -316,7 +316,7 @@ export default {
     },
     showReadyMessage: {
       label: 'Mostra il messaggio di avvio al caricamento',
-      desc: 'Sussurra al GM una breve scheda con i pulsanti Menu e Aiuto ogni volta che parte la sandbox API.',
+      desc: 'Sussurra al GM un breve riquadro con i pulsanti Menu e Aiuto ogni volta che parte la sandbox API.',
     },
   },
   handout: {
@@ -356,11 +356,11 @@ export default {
       bar: 'Sceglie la barra del token che contiene i PF. La barra 4 richiede Maximum Token Bubbles/Bars impostato su 4.',
       tint: 'Passa dalla modalità Aura 1 alla modalità tinta e viceversa.',
       palette: 'Sceglie la tavolozza dei colori della salute.',
-      perc: 'PF % pari o inferiore a cui il colore appare: 0 = mai, 100 = sempre.',
+      perc: 'Percentuale di PF dalla quale (e sotto la quale) compare il colore: 0 = mai, 100 = sempre.',
       pcNpc: 'Monitora la salute sui token dei personaggi giocanti o dei PNG.',
       dead: 'Aggiunge il segnalino morto (X rossa) a PNG o PG a 0 PF.',
       oneoff: 'Monitora anche i token non collegati a un personaggio.',
-      size: 'Raggio dell’anello in unità di pagina (di solito piedi) oltre il bordo del token. Predefinito 0.35.',
+      size: 'Raggio dell’anello in unità di pagina (di solito piedi) oltre il bordo del token. Predefinito 0,35.',
       a1shape:
         'Forma dell’anello: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border o Hex Border.',
       opacity: 'Opacità dell’anello in percentuale. 100 = pieno.',
@@ -369,7 +369,7 @@ export default {
       a2size: 'Riferimento del raggio di Aura 2.',
       a2shape: 'Riferimento della forma di Aura 2 (una qualsiasi delle sei forme di Roll20).',
       a2tint: 'Riferimento del colore di Aura 2.',
-      gmpc: 'Il GM vede le targhette dei PG: Sì = sempre, No = mai, Off = lascia l’impostazione di Roll20.',
+      gmpc: 'Il GM vede le targhette dei PG: Sì = sempre, No = mai, Disattivo = lascia l’impostazione di Roll20.',
       gmnpc: 'Il GM vede le targhette dei PNG.',
       pcpc: 'I giocatori vedono le targhette dei PG.',
       pcnpc: 'I giocatori vedono le targhette dei PNG.',
@@ -425,7 +425,7 @@ export default {
     attributes: {
       heading: 'Riferimento degli attributi',
       intro:
-        'HealthColors aggiunge questi attributi a un personaggio la prima volta che lo elabora (USECOLOR come **YES**, gli altri come **DEFAULT**). Modificali nella scheda Attributes and Abilities [Attributi e abilità] per far differire un personaggio dalle impostazioni globali.',
+        'HealthColors aggiunge questi attributi a un personaggio la prima volta che lo elabora (USECOLOR come **YES**, gli altri come **DEFAULT**). Modificali nella sezione Attributes and Abilities della scheda per far differire un personaggio dalle impostazioni globali.',
       colAttribute: 'Attributo',
       colControls: 'Controlla',
       colValues: 'Valori',
@@ -448,7 +448,7 @@ export default {
       off: '(disattivo)',
       deathSaves: 'Integrazione tiri salvezza contro morte',
       deathSavesBody:
-        'Disattivata per impostazione predefinita; attivala con **!aura deathsaves on**. Per i personaggi giocanti a 0 PF mostra **morente** (predefinito skull), **stabile** dopo 3 successi (predefinito green) e **morto** dopo 3 fallimenti (X rossa), seguendo automaticamente i campi monitorati dei tiri salvezza. I PNG mantengono il semplice segnalino morto. Regole in ordine: 3 o più fallimenti = morto, altrimenti 3 o più successi = stabile, altrimenti morente. Curarsi sopra 0 PF rimuove i segnalini.',
+        'Disattivata per impostazione predefinita; attivala con **!aura deathsaves on**. Per i personaggi giocanti a 0 PF mostra **morente** (predefinito skull), **stabile** dopo 3 successi (predefinito green) e **morto** dopo 3 fallimenti (X rossa), seguendo automaticamente i campi monitorati dei tiri salvezza. I PNG mantengono il semplice segnalino morto. Regole in ordine: 3 o più fallimenti = morto, altrimenti 3 o più successi = stabile, altrimenti morente. Una cura che riporta sopra 0 PF rimuove i segnalini.',
       deathSavesFields:
         'Campi monitorati: successo {success}, fallimento {failure}. Per un segnalino personalizzato come Unconscious, ricava il tag esatto da **!aura deathsaves markers**. Le schede D&D 2024 (Beacon) richiedono Mod Script Sandbox v{version} (Game Settings → Mod Scripts). Questa partita: {sandbox}.',
       tokenMod:
@@ -456,7 +456,7 @@ export default {
       smartAoe:
         'Quando SmartAoE è installato, HealthColors ascolta le sue modifiche ai token, così i danni e le cure ad area ricolorano i token e aggiornano i segnalini morto. Se un’AoE ha impostato zeroHPmarker, viene usato il segnalino di SmartAoE: HealthColors non aggiunge alcun segnalino morto (o morente) a un token a 0 PF che ha già un segnalino 0 PF di SmartAoE. Il suono di morte viene comunque riprodotto.',
       deathTracker:
-        'HealthColors e DeathTracker 1.0 o successivo possono entrambi tenere traccia dei tiri salvezza contro morte con i segnalini morente, stabile e morto, colorare i token in base alla salute e riprodurre gli effetti di ferita e cura. Chi gestisce cosa nel menu sceglie HealthColors, DeathTracker o Off per ciascuno, e le impostazioni di DeathTracker mostrano la stessa scelta: cambiarla in una delle due Mod la cambia per entrambe. All’inizio DeathTracker gestisce i tiri salvezza e HealthColors colori ed effetti; senza DeathTracker, HealthColors gestisce tutti e tre. Il suono di morte e le targhette sono sempre di HealthColors, e il segnalino sanguinante sempre di DeathTracker.',
+        'HealthColors e DeathTracker 1.0 o successivo possono entrambi tenere traccia dei tiri salvezza contro morte con i segnalini morente, stabile e morto, colorare i token in base alla salute e riprodurre gli effetti di ferita e cura. Chi gestisce cosa nel menu sceglie HealthColors, DeathTracker o Disattivo per ciascuno, e le impostazioni di DeathTracker mostrano la stessa scelta: cambiarla in una delle due Mod la cambia per entrambe. All’inizio DeathTracker gestisce i tiri salvezza e HealthColors colori ed effetti; senza DeathTracker, HealthColors gestisce tutti e tre. Il suono di morte e le targhette sono sempre di HealthColors, e il segnalino sanguinante sempre di DeathTracker.',
       attributeScripts: 'AlterBars, ChatSetAttr e altri script per attributi',
       attributeScriptsBody:
         'Gli script che cambiano l’attributo dei PF invece della barra del token vengono rilevati dal listener degli attributi; non serve configurare nulla.',
@@ -470,12 +470,12 @@ export default {
     tips: {
       heading: 'Consigli e risoluzione dei problemi',
       items: [
-        '**Visibilità dell’aura:** il raggio dell’anello è in unità di pagina dal bordo del token. Il valore predefinito 0.35 può sembrare discreto; aumentalo (es. 3) o usa una forma Border per un anello più marcato.',
+        '**Visibilità dell’aura:** il raggio dell’anello è in unità di pagina dal bordo del token. Il valore predefinito 0,35 può risultare poco visibile; aumentalo (es. 3) o usa una forma Border per un anello più marcato.',
         '**Modifiche manuali:** in modalità aura, le modifiche manuali a colore, raggio o forma di Aura 1 vengono ripristinate quando i PF cambiano o il token viene salvato. Usa la forma Keep per gestire le forme da solo, oppure la modalità tinta per lasciare libera Aura 1.',
         '**Forma Auto:** Auto usa Hex sulle pagine a griglia esagonale (verticale o orizzontale) quando il raggio è almeno una cella (es. 5 ft), altrimenti Circle. Roll20 disegna le aure esagonali e quadrate in celle intere, quindi con queste forme un raggio piccolo mostra poco o nulla.',
         '**Aggiornato dalla 2.3 o precedente:** se la forma di Aura 1 mostra Keep, il vecchio Circle predefinito è stato cambiato per non alterare le forme esistenti. Scegli Auto o un’altra forma per farla gestire a HealthColors.',
         '**Cambi di tavolozza:** cambiare tavolozza, raggio, forma, opacità o blocco giocatori aggiorna subito tutti i token.',
-        '**Token singoli:** attiva Monitora token non collegati per colorare i token non collegati a un personaggio.',
+        '**Token non collegati:** attiva Monitora token non collegati per colorare i token non collegati a un personaggio.',
         '**PF massimi mancanti:** un token senza massimo nella barra della salute resta senza colore finché non viene impostato un massimo.',
         '**Barra 4:** la barra 4 funziona solo quando Game Settings → Maximum Token Bubbles/Bars è impostato su 4.',
         '**"Effetto … non trovato":** un effetto personalizzato scelto (cura o ferita globale, oppure USEBLOOD o USEHEAL di un personaggio) non esiste più. Esegui !aura listfx e scegli un effetto valido; nel frattempo viene usata l’esplosione predefinita.',
@@ -492,7 +492,7 @@ export default {
       healthBar: 'Barra della salute',
       mode: 'Modalità',
       palette: 'Tavolozza',
-      perc: 'Mostra a PF % pari o inferiore (PG / PNG)',
+      perc: 'Mostra con % di PF o meno (PG / PNG)',
       track: 'Monitora PG / PNG',
       dead: 'Segnalino morto su PG / PNG',
       radius: 'Raggio Aura 1 (unità)',

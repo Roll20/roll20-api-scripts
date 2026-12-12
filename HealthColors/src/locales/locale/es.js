@@ -93,7 +93,7 @@ export default {
       healthBar: 'Barra de salud',
       colourWith: 'Colorear con',
       palette: 'Paleta',
-      showAtOrBelow: 'Mostrar con PG % igual o inferior a',
+      showAtOrBelow: 'Mostrar con % de PG o menos',
       percValue: 'PJ {pc} / PNJ {npc}',
       oneOff: 'Seguir fichas no vinculadas',
       trackPcNpc: 'Seguir PJ / PNJ',
@@ -199,7 +199,7 @@ export default {
       colSet: 'Asignar',
       colName: 'Efecto personalizado',
       colId: 'Id',
-      empty: 'Aún no hay efectos personalizados en esta partida (créalos en el Effects menu (menú de efectos)).',
+      empty: 'Aún no hay efectos personalizados en esta partida (créalos en el menú Effects).',
       builtin: 'Los efectos integrados se llaman tipo-color, por ejemplo glow-holy o explode-blood.',
       types: 'Tipos: {list}',
       colours: 'Colores: {list}',
@@ -246,7 +246,7 @@ export default {
   },
   sandbox: {
     beaconNotice: [
-      '**{character}**: las salvaciones contra muerte no se guardan como atributos heredados (una hoja Beacon como D&D 2024).',
+      '**{character}**: las salvaciones contra muerte no se guardan como atributos legacy (una hoja Beacon como D&D 2024).',
       'HealthColors las lee mediante la API de elementos de hoja, que solo devuelve valores **en directo** en **Mod Script Sandbox v{version}** o posterior.',
     ],
     beaconOld: [
@@ -278,19 +278,19 @@ export default {
     sheetItem: 'API de elementos de hoja (getSheetItem)',
     available: 'disponible',
     notAvailable: 'no disponible',
-    legacy: 'Atributos heredados',
-    legacyValue: '{total} en total; campos vigilados guardados como atributos heredados: {hits}/{watched}',
+    legacy: 'Atributos legacy',
+    legacyValue: '{total} en total; campos vigilados guardados como atributos legacy: {hits}/{watched}',
     markersNow: 'Marcadores actuales',
     beaconOld:
-      'En esta hoja (Beacon) las salvaciones contra muerte no son atributos heredados y esta partida usa Mod Script Sandbox {sandbox}. La lectura en directo requiere v{version}: en v1.0 los valores se leen como los predeterminados de la hoja y los marcadores no seguirán la hoja.',
+      'En esta hoja (Beacon) las salvaciones contra muerte no son atributos legacy y esta partida usa Mod Script Sandbox {sandbox}. La lectura en directo requiere v{version}: en v1.0 los valores se leen como los predeterminados de la hoja y los marcadores no seguirán la hoja.',
     beaconUnknown:
-      'En esta hoja (Beacon) las salvaciones contra muerte no son atributos heredados. La lectura en directo requiere Mod Script Sandbox v{version}; este sandbox no informó de su versión, así que revisa el banner de inicio de la consola de la API.',
+      'En esta hoja (Beacon) las salvaciones contra muerte no son atributos legacy. La lectura en directo requiere Mod Script Sandbox v{version}; este sandbox no informó de su versión, así que revisa el banner de inicio de la consola de la API.',
     beaconOk:
-      'En esta hoja (Beacon) las salvaciones contra muerte no son atributos heredados; se leen en directo mediante la API de elementos de hoja.',
+      'En esta hoja (Beacon) las salvaciones contra muerte no son atributos legacy; se leen en directo mediante la API de elementos de hoja.',
     attrs: {
       selectFirst: 'Selecciona una ficha y luego ejecuta **!aura deathsaves attrs [filter]**.',
       notLinked: 'La ficha seleccionada no está vinculada a un personaje.',
-      none: 'No hay atributos heredados en "{character}" que coincidan con "{filter}". Las hojas Beacon (como D&D 2024) guardan muchos campos fuera de los atributos heredados, así que no aparecen aquí.',
+      none: 'No hay atributos legacy en "{character}" que coincidan con "{filter}". Las hojas Beacon (como D&D 2024) guardan muchos campos fuera de los atributos legacy, así que no aparecen aquí.',
       header: '{character}: {count} atributo(s) que coinciden con "{filter}"',
     },
     watch: {
@@ -359,11 +359,11 @@ export default {
       bar: 'Elegir la barra de la ficha que contiene los PG. La barra 4 requiere Maximum Token Bubbles/Bars en 4.',
       tint: 'Cambiar entre el modo Aura 1 y el modo tinte.',
       palette: 'Elegir la paleta de colores de salud.',
-      perc: 'PG % igual o inferior al que se muestra el color: 0 = nunca, 100 = siempre.',
+      perc: 'Porcentaje de PG a partir del cual (y por debajo) se muestra el color: 0 = nunca, 100 = siempre.',
       pcNpc: 'Seguir la salud de las fichas de personajes jugadores o de PNJ.',
       dead: 'Añadir el marcador de muerte (X roja) a PNJ o PJ a 0 PG.',
       oneoff: 'Seguir también las fichas no vinculadas a un personaje.',
-      size: 'Radio del anillo en unidades de página (normalmente pies) más allá del borde de la ficha. Predeterminado 0.35.',
+      size: 'Radio del anillo en unidades de página (normalmente pies) más allá del borde de la ficha. Por defecto, 0,35.',
       a1shape:
         'Forma del anillo: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border o Hex Border.',
       opacity: 'Opacidad del anillo en porcentaje. 100 = sólido.',
@@ -394,7 +394,7 @@ export default {
       dsDebug: 'Informe de diagnóstico de las fichas seleccionadas.',
       dsWatch: 'Vigilancia de depuración de los campos vigilados.',
       dsWatchStatus: 'Depuración: mostrar los campos y personajes vigilados.',
-      dsAttrs: 'Depuración: listar los atributos heredados del personaje seleccionado.',
+      dsAttrs: 'Depuración: listar los atributos legacy del personaje seleccionado.',
     },
     shapes: {
       heading: 'Formas y apariencia del aura',
@@ -417,11 +417,11 @@ export default {
     palettes: {
       heading: 'Paletas de colores',
       intro:
-        'Elige con **!aura palette <name>**; todas las fichas se actualizan al instante. Los colores se mezclan suavemente desde High (100 % PG) pasando por Mid (50 %) hasta Low (justo por encima de 0).',
+        'Elige con **!aura palette <name>**; todas las fichas se actualizan al instante. Los colores se mezclan suavemente desde Alto (100 % de PG), pasando por Medio (50 %), hasta Bajo (justo por encima de 0).',
       colPalette: 'Paleta',
-      colHigh: 'High (100 %)',
-      colMid: 'Mid (50 %)',
-      colLow: 'Low (casi 0)',
+      colHigh: 'Alto (100 %)',
+      colMid: 'Medio (50 %)',
+      colLow: 'Bajo (casi 0)',
       colDead: 'Muerto (0 PG)',
       inUse: '(en uso)',
       above: 'Por encima de los PG máximos (PG temporales) el color siempre es azul:',
@@ -429,7 +429,7 @@ export default {
     attributes: {
       heading: 'Referencia de atributos',
       intro:
-        'HealthColors añade estos atributos a un personaje la primera vez que lo procesa (USECOLOR como **YES**, los demás como **DEFAULT**). Edítalos en la pestaña Attributes and Abilities (Atributos y habilidades) para que un personaje difiera de los ajustes globales.',
+        'HealthColors añade estos atributos a un personaje la primera vez que lo procesa (USECOLOR como **YES**, los demás como **DEFAULT**). Edítalos en la pestaña Attributes and Abilities de la hoja para que un personaje difiera de los ajustes globales.',
       colAttribute: 'Atributo',
       colControls: 'Controla',
       colValues: 'Valores',
@@ -452,7 +452,7 @@ export default {
       off: '(desactivado)',
       deathSaves: 'Integración de salvaciones contra muerte',
       deathSavesBody:
-        'Desactivada por defecto; actívala con **!aura deathsaves on**. Para los personajes jugadores a 0 PG muestra **moribundo** (predeterminado skull), **estable** tras 3 éxitos (predeterminado green) y **muerto** tras 3 fallos (X roja), siguiendo automáticamente los campos de salvación vigilados. Los PNJ conservan el marcador de muerte simple. Reglas en orden: 3 o más fallos = muerto; si no, 3 o más éxitos = estable; si no, moribundo. Curar por encima de 0 PG quita los marcadores.',
+        'Desactivada por defecto; actívala con **!aura deathsaves on**. Para los personajes jugadores a 0 PG muestra **moribundo** (predeterminado skull), **estable** tras 3 éxitos (predeterminado green) y **muerto** tras 3 fallos (X roja), siguiendo automáticamente los campos de salvación vigilados. Los PNJ conservan solo el marcador de muerte. Reglas en orden: 3 o más fallos = muerto; si no, 3 o más éxitos = estable; si no, moribundo. Curar por encima de 0 PG quita los marcadores.',
       deathSavesFields:
         'Campos vigilados: éxito {success}, fallo {failure}. Para un marcador personalizado como Unconscious, obtén su etiqueta exacta con **!aura deathsaves markers**. Las hojas de D&D 2024 (Beacon) necesitan Mod Script Sandbox v{version} (Game Settings → Mod Scripts). Esta partida: {sandbox}.',
       tokenMod:
@@ -474,12 +474,12 @@ export default {
     tips: {
       heading: 'Consejos y solución de problemas',
       items: [
-        '**Visibilidad del aura:** el radio del anillo está en unidades de página desde el borde de la ficha. El valor predeterminado 0.35 puede verse discreto; súbelo (p. ej. a 3) o usa una forma de borde para un anillo más marcado.',
+        '**Visibilidad del aura:** el radio del anillo está en unidades de página desde el borde de la ficha. El valor predeterminado, 0,35, puede quedar discreto; súbelo (p. ej. a 3) o usa una forma de borde para un anillo más marcado.',
         '**Cambios manuales:** en modo aura, los cambios manuales de color, radio o forma del Aura 1 se deshacen cuando cambian los PG o se guarda la ficha. Usa la forma Keep para gestionar las formas tú mismo, o el modo tinte para dejar libre el Aura 1.',
         '**Forma Auto:** Auto usa Hex en páginas con cuadrícula hexagonal (vertical u horizontal) cuando el radio es de al menos una casilla (p. ej. 5 pies), y Circle en los demás casos. Roll20 dibuja las auras hexagonales y cuadradas en casillas enteras, así que con un radio pequeño esas formas apenas se ven o no se ven.',
         '**Actualizado desde 2.3 o anterior:** si la forma del Aura 1 muestra Keep, el antiguo valor predeterminado Circle se cambió para no alterar las formas existentes. Elige Auto u otra forma para que HealthColors la gestione.',
         '**Cambios de paleta:** cambiar la paleta, el radio, la forma, la opacidad o el bloqueo de jugadores actualiza todas las fichas al instante.',
-        '**Fichas sueltas:** activa Seguir fichas no vinculadas para colorear fichas que no están vinculadas a un personaje.',
+        '**Fichas no vinculadas:** activa Seguir fichas no vinculadas para colorear fichas que no están vinculadas a un personaje.',
         '**Falta el máximo de PG:** una ficha sin máximo en la barra de salud queda sin colorear hasta que se fije un máximo.',
         '**Barra 4:** la barra 4 solo funciona cuando Game Settings → Maximum Token Bubbles/Bars está en 4.',
         '**"No se encontró el efecto …":** un efecto personalizado que elegiste (curación o daño global, o el USEBLOOD o USEHEAL de un personaje) ya no existe. Ejecuta !aura listfx y elige un efecto válido; mientras tanto se reproduce el estallido predeterminado.',
@@ -496,7 +496,7 @@ export default {
       healthBar: 'Barra de salud',
       mode: 'Modo',
       palette: 'Paleta',
-      perc: 'Mostrar con PG % igual o inferior a (PJ / PNJ)',
+      perc: 'Mostrar con % de PG o menos (PJ / PNJ)',
       track: 'Seguir PJ / PNJ',
       dead: 'Marcador de muerte en PJ / PNJ',
       radius: 'Radio del Aura 1 (unidades)',

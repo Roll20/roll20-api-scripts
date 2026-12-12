@@ -21,7 +21,7 @@ export default {
     redX: 'Rode X',
   },
   welcome: {
-    body: '**HealthColors {version}** is klaar. Het kleurt tokens naar gezondheid zodra hun HP verandert. Open het menu om de gezondheidsbalk, aura of tint te kiezen en wie wat regelt samen met DeathTracker.',
+    body: '**HealthColors {version}** is klaar. Het kleurt tokens naar gezondheid zodra hun HP verandert. Open het menu om de gezondheidsbalk, aura of tint te kiezen en in te stellen wie wat regelt naast DeathTracker.',
   },
   ready: {
     body: '**HealthColors {version}** is klaar.',
@@ -35,12 +35,12 @@ export default {
     updateSelected: 'Selectie bijwerken',
     postSettings: 'Instellingen plaatsen',
     openHelp: 'Help openen',
-    rebuildHelp: 'Help herbouwen',
-    listFx: 'FX tonen',
-    syncSelected: 'Selectie synchroniseren',
+    rebuildHelp: 'Help opnieuw maken',
+    listFx: 'Effecten tonen',
+    syncSelected: 'Selectie syncen',
     markers: 'Markeringen',
-    heal: 'Genezen',
-    hurt: 'Gewond',
+    heal: 'Genezing',
+    hurt: 'Verwonding',
     dying: 'Stervend',
     stable: 'Stabiel',
     open: 'Openen',
@@ -149,7 +149,7 @@ export default {
     barSet: 'Gezondheidsbalk ingesteld op {bar}. Elke token wordt vernieuwd…',
     barInvalid:
       'Ongeldige balk “{bar}”. Gebruik **!aura bar 1**, 2, 3 of 4 (balk 4 vereist dat Maximum Token Bubbles/Bars (maximaal aantal token-bubbels/-balken) op 4 staat).',
-    handoutRebuilt: 'Help-handout herbouwd.',
+    handoutRebuilt: 'Help-handout opnieuw gemaakt.',
     handoutFailed: 'Kon de Help-handout niet maken. Bekijk de API-console.',
     stateReset: 'Alle instellingen staan weer op hun standaardwaarden.',
     notToken: 'Een script vroeg HealthColors iets bij te werken dat geen token is.',
@@ -170,7 +170,7 @@ export default {
   install: {
     creatingHurt: 'Het standaard verwondingseffect (-DefaultHurt) wordt gemaakt.',
     creatingHeal: 'Het standaard genezingseffect (-DefaultHeal) wordt gemaakt.',
-    resetAll: 'Alles gereset: standaardwaarden hersteld, standaardeffecten herbouwd en elke token vernieuwd.',
+    resetAll: 'Alles gereset: standaardwaarden hersteld, standaardeffecten opnieuw gemaakt en elke token vernieuwd.',
   },
   oneClick: {
     title: 'One-Click-opties',
@@ -193,16 +193,16 @@ export default {
     recreating: 'De standaard verwondings- en genezingseffecten worden opnieuw gemaakt.',
     list: {
       title: 'Genezings- en verwondingseffecten',
-      current: 'Nu: genezen **{heal}**, gewond **{hurt}**',
+      current: 'Nu: genezing **{heal}**, verwonding **{hurt}**',
       colSet: 'Instellen',
       colName: 'Eigen effect',
       colId: 'Id',
-      empty: 'Nog geen eigen effecten in dit spel (maak ze in het Effects menu (effectenmenu)).',
+      empty: 'Nog geen eigen effecten in dit spel (maak ze in het menu Effects).',
       builtin: 'Ingebouwde effecten heten type-kleur, bijvoorbeeld glow-holy of explode-blood.',
       types: 'Types: {list}',
       colours: 'Kleuren: {list}',
       howTo:
-        'Stel er een in met **!aura heal <effect>** of **!aura hurt <effect>**; een 6-cijferige hexkleur kleurt in plaats daarvan de standaard uitbarsting.',
+        'Stel er een in met **!aura heal <effect>** of **!aura hurt <effect>**; een 6-cijferige hexkleur kleurt in plaats daarvan het standaardeffect.',
     },
   },
   deathSaves: {
@@ -242,7 +242,7 @@ export default {
   },
   sandbox: {
     beaconNotice: [
-      '**{character}**: doodsreddingen worden niet als oude attributen opgeslagen (een Beacon-sheet zoals D&D 2024).',
+      '**{character}**: doodsreddingen worden niet als legacy-attributen opgeslagen (een Beacon-sheet zoals D&D 2024).',
       'HealthColors leest ze via de sheet-item-API, die alleen **live** waarden teruggeeft op **Mod Script Sandbox v{version}** of nieuwer.',
     ],
     beaconOld: [
@@ -273,19 +273,19 @@ export default {
     sheetItem: 'Sheet-item-API (getSheetItem)',
     available: 'beschikbaar',
     notAvailable: 'niet beschikbaar',
-    legacy: 'Oude attributen',
-    legacyValue: '{total} in totaal; bewaakte velden opgeslagen als oude attributen: {hits}/{watched}',
+    legacy: 'Legacy-attributen',
+    legacyValue: '{total} in totaal; bewaakte velden opgeslagen als legacy-attributen: {hits}/{watched}',
     markersNow: 'Huidige markeringen',
     beaconOld:
-      'Doodsreddingen zijn op deze sheet (Beacon) geen oude attributen en dit spel draait op Mod Script Sandbox {sandbox}. Live uitlezen vereist v{version}: op v1.0 worden de waarden als standaardwaarden van de sheet gelezen en volgen de markeringen de sheet niet.',
+      'Doodsreddingen zijn op deze sheet (Beacon) geen legacy-attributen en dit spel draait op Mod Script Sandbox {sandbox}. Live uitlezen vereist v{version}: op v1.0 worden de waarden als standaardwaarden van de sheet gelezen en volgen de markeringen de sheet niet.',
     beaconUnknown:
-      'Doodsreddingen zijn op deze sheet (Beacon) geen oude attributen. Live uitlezen vereist Mod Script Sandbox v{version}; deze sandbox heeft zijn versie niet gemeld, dus kijk naar de opstartbanner van de API-console.',
+      'Doodsreddingen zijn op deze sheet (Beacon) geen legacy-attributen. Live uitlezen vereist Mod Script Sandbox v{version}; deze sandbox heeft zijn versie niet gemeld, dus kijk naar de opstartbanner van de API-console.',
     beaconOk:
-      'Doodsreddingen zijn op deze sheet (Beacon) geen oude attributen; ze worden live gelezen via de sheet-item-API.',
+      'Doodsreddingen zijn op deze sheet (Beacon) geen legacy-attributen; ze worden live gelezen via de sheet-item-API.',
     attrs: {
       selectFirst: 'Selecteer een token en voer dan **!aura deathsaves attrs [filter]** uit.',
       notLinked: 'De geselecteerde token is niet aan een personage gekoppeld.',
-      none: 'Geen oude attributen op “{character}” die overeenkomen met “{filter}”. Beacon-sheets (zoals D&D 2024) bewaren veel velden buiten de oude attributen, dus die verschijnen hier niet.',
+      none: 'Geen legacy-attributen op “{character}” die overeenkomen met “{filter}”. Beacon-sheets (zoals D&D 2024) bewaren veel velden buiten de legacy-attributen, dus die verschijnen hier niet.',
       header: '{character}: {count} attribu(u)t(en) die overeenkomen met “{filter}”',
     },
     watch: {
@@ -313,7 +313,7 @@ export default {
     },
     showReadyMessage: {
       label: 'Klaar-bericht tonen bij laden',
-      desc: 'Fluister de GM een korte kaart met Menu- en Help-knoppen toe, elke keer dat de API-sandbox start.',
+      desc: 'Fluistert de GM elke keer dat de API-sandbox start een korte kaart toe met de knoppen Menu en Help.',
     },
   },
   handout: {
@@ -321,7 +321,7 @@ export default {
     subtitle: 'Help en naslag',
     overview: {
       heading: 'Overzicht',
-      body: 'HealthColors kleurt elke token naar zijn gezondheid, zodat iedereen in één oogopslag ziet hoe gewond hij is. In **aura-modus** tekent het een Aura 1-gezondheidsring; in **tint-modus** kleurt het de hele token. Kleuren lopen van gezond naar gewond langs het gekozen palet, worden zwart bij 0 HP en blauw boven max HP. Typ **!aura** voor het instellingenmenu. Deze handout is alleen voor de GM en wordt herbouwd telkens als het script laadt of een instelling verandert.',
+      body: 'HealthColors kleurt elke token naar zijn gezondheid, zodat iedereen in één oogopslag ziet hoe gewond hij is. In **aura-modus** tekent het een Aura 1-gezondheidsring; in **tint-modus** kleurt het de hele token. Kleuren lopen van gezond naar gewond langs het gekozen palet, worden zwart bij 0 HP en blauw boven max HP. Typ **!aura** voor het instellingenmenu. Deze handout is alleen voor de GM en wordt opnieuw gemaakt telkens als het script laadt of een instelling verandert.',
     },
     commands: {
       heading: 'Commando’s',
@@ -339,12 +339,12 @@ export default {
       },
       menu: 'Open het instellingenmenu voor de GM.',
       settings: 'Plaats een alleen-lezen kopie van de instellingen in de spelchat.',
-      handout: 'Herbouw deze Help-handout.',
+      handout: 'Maak deze Help-handout opnieuw.',
       onOff: 'Zet HealthColors aan of uit voor het hele spel.',
-      forceall: 'Kleur elke token op de Objects-laag (objectlaag) opnieuw.',
+      forceall: 'Kleur elke token op de laag Objects opnieuw.',
       update: 'Kleur alleen de geselecteerde tokens opnieuw.',
       reset: 'Zet alle instellingen terug op hun standaardwaarden.',
-      resetAll: 'Herstel de standaardwaarden, herbouw de standaardeffecten en vernieuw elke token.',
+      resetAll: 'Herstel de standaardwaarden, maak de standaardeffecten opnieuw en vernieuw elke token.',
       set: 'Wijzig een instelling, zoals language of showReadyMessage.',
       ownerDeathSaves: 'Wie doodsreddingen volgt en de stervend-, stabiel- en dood-markeringen zet.',
       ownerColours: 'Wie tokens naar gezondheid kleurt (aura of tint).',
@@ -356,7 +356,7 @@ export default {
       pcNpc: 'Volg de gezondheid op tokens van spelerspersonages of NPC’s.',
       dead: 'Voeg de dood-markering (Rode X) toe aan NPC’s of PC’s op 0 HP.',
       oneoff: 'Volg ook tokens die niet aan een personage gekoppeld zijn.',
-      size: 'Straal van de ring in pagina-eenheden (meestal voet) buiten de rand van de token. Standaard 0.35.',
+      size: 'Straal van de ring in pagina-eenheden (meestal voet) buiten de rand van de token. Standaard 0,35.',
       a1shape:
         'Vorm van de ring: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border of Hex Border.',
       opacity: 'Dekking van de ring in procenten. 100 = volledig dekkend.',
@@ -372,8 +372,8 @@ export default {
       fx: 'Zet de deeltjeseffecten voor genezing en verwonding aan of uit.',
       heal: 'Genezingseffect: een hexkleur, een ingebouwd effect (glow-holy), een eigen effectnaam of -id, of default.',
       hurt: 'Verwondingseffect: dezelfde soorten als bij genezing (bijv. explode-blood).',
-      listfx: 'Toon eigen effecten met knoppen Genezen en Gewond, plus de namen van de ingebouwde effecten.',
-      resetFx: 'Herbouw de eigen effecten -DefaultHeal en -DefaultHurt.',
+      listfx: 'Toon eigen effecten met de knoppen Genezing en Verwonding, plus de namen van de ingebouwde effecten.',
+      resetFx: 'Maak de eigen effecten -DefaultHeal en -DefaultHurt opnieuw.',
       deadfx:
         'Jukebox-nummer(s) dat speelt als een token sterft (scheid met komma’s voor een willekeurig nummer), of None.',
       dsOnOff: 'Zet Doodsredding-integratie aan of uit.',
@@ -386,7 +386,7 @@ export default {
       dsDebug: 'Diagnoserapport voor de geselecteerde tokens.',
       dsWatch: 'Debug-bewaker voor de bewaakte velden.',
       dsWatchStatus: 'Debug: toon de bewaakte velden en personages.',
-      dsAttrs: 'Debug: toon de oude attributen van het geselecteerde personage.',
+      dsAttrs: 'Debug: toon de legacy-attributen van het geselecteerde personage.',
     },
     shapes: {
       heading: 'Auravormen en uiterlijk',
@@ -398,7 +398,7 @@ export default {
       radiusDesc: 'Pagina-eenheden buiten de rand van de token (voet op een standaard 5 ft-raster).',
       shape: 'Vorm',
       shapeDesc:
-        '**Auto** = Hex op pagina’s met een zeshoekraster als de straal minstens één rastervak is, anders Circle. **Auto Border** = de omlijnde versies. **Keep** = de vorm van de token nooit wijzigen. Of kies Circle, Square, Hex, Circle Border, Square Border of Hex Border. Randvormen tekenen een omlijning zonder de token te arceren. Vormen van twee woorden kun je met of zonder spatie typen.',
+        '**Auto** = Hex op pagina’s met een zeshoekraster als de straal minstens één rastervak is, anders Circle. **Auto Border** = de omlijnde versies. **Keep** = de vorm van de token nooit wijzigen. Of kies Circle, Square, Hex, Circle Border, Square Border of Hex Border. Randvormen tekenen een omlijning zonder de token zelf in te kleuren. Vormen van twee woorden kun je met of zonder spatie typen.',
       opacity: 'Dekking',
       opacityDesc: 'Onder 100 schijnt de kaart door de ring heen.',
       lock: 'Spelervergrendeling',
@@ -421,7 +421,7 @@ export default {
     attributes: {
       heading: 'Attribuutnaslag',
       intro:
-        'HealthColors voegt deze attributen toe aan een personage de eerste keer dat het dat personage verwerkt (USECOLOR als **YES**, de andere als **DEFAULT**). Bewerk ze op het tabblad Attributes and Abilities (attributen en vaardigheden) om één personage af te laten wijken van de globale instellingen.',
+        'HealthColors voegt deze attributen toe aan een personage de eerste keer dat het dat personage verwerkt (USECOLOR als **YES**, de andere als **DEFAULT**). Bewerk ze op het tabblad Attributes and Abilities om één personage af te laten wijken van de globale instellingen.',
       colAttribute: 'Attribuut',
       colControls: 'Bepaalt',
       colValues: 'Waarden',
@@ -466,7 +466,7 @@ export default {
     tips: {
       heading: 'Tips en probleemoplossing',
       items: [
-        '**Zichtbaarheid van de aura:** de straal van de ring is in pagina-eenheden vanaf de rand van de token. De standaard 0.35 kan subtiel ogen; verhoog hem (bijv. 3) of gebruik een randvorm voor een opvallendere ring.',
+        '**Zichtbaarheid van de aura:** de straal van de ring is in pagina-eenheden vanaf de rand van de token. De standaardwaarde 0,35 kan subtiel ogen; verhoog hem (bijv. 3) of gebruik een randvorm voor een opvallendere ring.',
         '**Handmatige wijzigingen:** in aura-modus worden handmatige wijzigingen aan de kleur, straal of vorm van Aura 1 teruggezet zodra de HP verandert of de token wordt opgeslagen. Gebruik Vorm Keep om vormen zelf te beheren, of tint-modus om Aura 1 vrij te houden.',
         '**Auto-vorm:** Auto gebruikt Hex op pagina’s met een zeshoekraster (verticaal of horizontaal) zodra de straal minstens één rastervak is (bijv. 5 ft), en anders Circle. Roll20 tekent zeshoekige en vierkante aura’s in hele rastervakken, dus een kleine straal toont met die vormen weinig of niets.',
         '**Bijgewerkt vanaf 2.3 of ouder:** als de vorm van Aura 1 Keep toont, is de oude standaard Circle omgezet zodat bestaande vormen niet veranderden. Kies Auto of een andere vorm om HealthColors die te laten beheren.',
@@ -474,10 +474,10 @@ export default {
         '**Losse tokens:** zet Niet-gekoppelde tokens volgen aan om tokens te kleuren die niet aan een personage gekoppeld zijn.',
         '**Ontbrekende max HP:** een token zonder max in de gezondheidsbalk blijft ongekleurd tot er een max is ingesteld.',
         '**Balk 4:** balk 4 werkt alleen als Game Settings → Maximum Token Bubbles/Bars (maximaal aantal token-bubbels/-balken) op 4 staat.',
-        '**“Effect … is niet gevonden”:** een eigen effect dat je hebt gekozen (globaal genezen of gewond, of de USEBLOOD of USEHEAL van een personage) bestaat niet meer. Voer !aura listfx uit en kies een geldig effect; intussen speelt de standaard uitbarsting.',
-        '**Effectkleuren kloppen niet:** sommige combinaties van sandbox en browser tekenen effectkleuren onnauwkeurig. HealthColors werkt zijn standaardeffecten bij en roept ze aan via id om de kleuren stabiel te houden; !aura reset-fx herbouwt ze.',
+        '**“Effect … is niet gevonden”:** een eigen effect dat je hebt gekozen (het globale genezings- of verwondingseffect, of de USEBLOOD of USEHEAL van een personage) bestaat niet meer. Voer !aura listfx uit en kies een geldig effect; intussen speelt het standaardeffect.',
+        '**Effectkleuren kloppen niet:** sommige combinaties van sandbox en browser tekenen effectkleuren onnauwkeurig. HealthColors werkt zijn standaardeffecten bij en roept ze aan via id om de kleuren stabiel te houden; !aura reset-fx maakt ze opnieuw.',
         '**Doodsredding-markeringen worden niet bijgewerkt:** zet het spel bij D&D 2024-sheets op Mod Script Sandbox v1.5. Gebruik !aura deathsaves debug op de token, en !aura deathsaves sync om opnieuw te controleren.',
-        '**Deze handout:** wordt herbouwd als het script laadt en na elke wijziging van een instelling. Voer !aura handout uit als hij zoek is.',
+        '**Deze handout:** wordt opnieuw gemaakt als het script laadt en na elke wijziging van een instelling. Voer !aura handout uit als hij zoek is.',
       ],
     },
     current: {

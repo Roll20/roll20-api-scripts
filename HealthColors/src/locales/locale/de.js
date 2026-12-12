@@ -37,7 +37,7 @@ export default {
     openHelp: 'Hilfe öffnen',
     rebuildHelp: 'Hilfe neu erstellen',
     listFx: 'Effekte auflisten',
-    syncSelected: 'Auswahl synchronisieren',
+    syncSelected: 'Auswahl abgleichen',
     markers: 'Marker',
     heal: 'Heilung',
     hurt: 'Schaden',
@@ -160,11 +160,11 @@ export default {
     setInvalid:
       '{setting} kann nicht auf "{value}" gesetzt werden. Möglich: {allowed}. Der Wert ist weiterhin {current}.',
     languageSet: 'HealthColors spricht jetzt {language}.',
-    languageUnknown: 'Unbekannte Sprache "{language}". Verwende einen dieser Codes: {codes}.',
+    languageUnknown: 'Unbekannte Sprache "{language}". Einen dieser Codes verwenden: {codes}.',
   },
   refresh: {
     start: '{count} Tokens werden aktualisiert…',
-    done: 'Tokens fertig aktualisiert.',
+    done: 'Alle Tokens sind aktualisiert.',
     selectFirst:
       'Zuerst einen oder mehrere Tokens auswählen, dann **Auswahl aktualisieren** drücken (oder **!aura update** ausführen).',
     updated: '{count} Token(s) aktualisiert:',
@@ -200,12 +200,12 @@ export default {
       colSet: 'Setzen',
       colName: 'Eigener Effekt',
       colId: 'ID',
-      empty: 'Noch keine eigenen Effekte in diesem Spiel (im Effects menu [Effekte-Menü] erstellen).',
+      empty: 'Noch keine eigenen Effekte in diesem Spiel (im Menü Effects erstellen).',
       builtin: 'Eingebaute Effekte heißen Typ-Farbe, zum Beispiel glow-holy oder explode-blood.',
       types: 'Typen: {list}',
       colours: 'Farben: {list}',
       howTo:
-        'Mit **!aura heal <effect>** oder **!aura hurt <effect>** einen Effekt setzen; eine 6-stellige Hex-Farbe färbt stattdessen den Standard-Ausbruch um.',
+        'Mit **!aura heal <effect>** oder **!aura hurt <effect>** einen Effekt setzen; eine 6-stellige Hex-Farbe färbt stattdessen den Standardeffekt um.',
     },
   },
   deathSaves: {
@@ -414,11 +414,11 @@ export default {
     palettes: {
       heading: 'Farbpaletten',
       intro:
-        'Mit **!aura palette <name>** wählen; alle Tokens werden sofort aktualisiert. Die Farben gehen fließend von High (100 % TP) über Mid (50 %) zu Low (knapp über 0) über.',
+        'Mit **!aura palette <name>** wählen; alle Tokens werden sofort aktualisiert. Die Farben gehen fließend von Hoch (100 % TP) über Mittel (50 %) bis Niedrig (knapp über 0) über.',
       colPalette: 'Palette',
-      colHigh: 'High (100 %)',
-      colMid: 'Mid (50 %)',
-      colLow: 'Low (nahe 0)',
+      colHigh: 'Hoch (100 %)',
+      colMid: 'Mittel (50 %)',
+      colLow: 'Niedrig (nahe 0)',
       colDead: 'Tot (0 TP)',
       inUse: '(aktiv)',
       above: 'Über den maximalen TP (temporäre TP) ist die Farbe immer blau:',
@@ -426,7 +426,7 @@ export default {
     attributes: {
       heading: 'Attributreferenz',
       intro:
-        'HealthColors fügt einem Charakter diese Attribute hinzu, wenn es ihn zum ersten Mal verarbeitet (USECOLOR als **YES**, die anderen als **DEFAULT**). Im Tab Attributes and Abilities [Attribute und Fähigkeiten] bearbeiten, damit ein Charakter von den globalen Einstellungen abweicht.',
+        'HealthColors fügt einem Charakter diese Attribute hinzu, wenn es ihn zum ersten Mal verarbeitet (USECOLOR als **YES**, die anderen als **DEFAULT**). Auf dem Tab Attributes and Abilities bearbeiten, damit ein Charakter von den globalen Einstellungen abweicht.',
       colAttribute: 'Attribut',
       colControls: 'Steuert',
       colValues: 'Werte',
@@ -479,8 +479,8 @@ export default {
         '**Einzelne Tokens:** Unverknüpfte Tokens verfolgen einschalten, um Tokens ohne verknüpften Charakter zu färben.',
         '**Fehlende Max-TP:** Ein Token ohne Maximum in der Gesundheitsleiste bleibt ungefärbt, bis ein Maximum gesetzt ist.',
         '**Leiste 4:** Leiste 4 funktioniert nur, wenn Game Settings → Maximum Token Bubbles/Bars auf 4 steht.',
-        '**"Effekt … wurde nicht gefunden":** Ein gewählter eigener Effekt (globale Heilung oder globaler Schaden oder USEBLOOD bzw. USEHEAL eines Charakters) existiert nicht mehr. !aura listfx ausführen und einen gültigen Effekt wählen; bis dahin wird der Standard-Ausbruch abgespielt.',
-        '**Effektfarben sehen falsch aus:** Manche Kombinationen aus Sandbox und Browser stellen Effektfarben ungenau dar. HealthColors aktualisiert seine Standardeffekte und erzeugt sie per ID, damit die Farben stabil bleiben; !aura reset-fx erstellt sie neu.',
+        '**"Effekt … wurde nicht gefunden":** Ein gewählter eigener Effekt (globaler Heil- oder Schadenseffekt oder USEBLOOD bzw. USEHEAL eines Charakters) existiert nicht mehr. !aura listfx ausführen und einen gültigen Effekt wählen; bis dahin wird der Standardeffekt abgespielt.',
+        '**Effektfarben sehen falsch aus:** Manche Kombinationen aus Sandbox und Browser stellen Effektfarben ungenau dar. HealthColors aktualisiert seine Standardeffekte und ruft sie per ID auf, damit die Farben stabil bleiben; !aura reset-fx erstellt sie neu.',
         '**Todesrettungswurf-Marker aktualisieren sich nicht:** Bei D&D-2024-Bögen das Spiel auf Mod Script Sandbox v1.5 umstellen. !aura deathsaves debug auf den Token anwenden und mit !aura deathsaves sync erneut prüfen.',
         '**Dieses Handout:** Es wird beim Laden des Skripts und nach jeder Einstellungsänderung neu erstellt. Fehlt es, !aura handout ausführen.',
       ],

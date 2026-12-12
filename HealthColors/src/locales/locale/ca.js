@@ -25,7 +25,7 @@ export default {
   },
   ready: {
     body: '**HealthColors {version}** està a punt.',
-    hint: 'Per veure una targeta breu cada vegada que s’inicia el sandbox de l’API, activa «{setting}» al menú.',
+    hint: 'Per veure una targeta d’inici breu cada vegada que s’inicia el sandbox de l’API, activa «{setting}» al menú.',
   },
   buttons: {
     menu: 'Menú',
@@ -36,7 +36,7 @@ export default {
     postSettings: 'Publica la configuració',
     openHelp: 'Obre l’ajuda',
     rebuildHelp: 'Refés l’ajuda',
-    listFx: 'Llista d’FX',
+    listFx: 'Llista d’efectes',
     syncSelected: 'Sincronitza la selecció',
     markers: 'Marcadors',
     heal: 'Curació',
@@ -93,7 +93,7 @@ export default {
       healthBar: 'Barra de salut',
       colourWith: 'Acolorir amb',
       palette: 'Paleta',
-      showAtOrBelow: 'Mostra a PV % o menys',
+      showAtOrBelow: 'Mostra amb % de PV o menys',
       percValue: 'PJ {pc} / PNJ {npc}',
       oneOff: 'Segueix fitxes no vinculades',
       trackPcNpc: 'Segueix PJ / PNJ',
@@ -106,7 +106,7 @@ export default {
       shape: 'Forma',
       opacity: 'Opacitat %',
       lock: 'Bloqueja per als jugadors',
-      fx: 'FX de curació / ferida',
+      fx: 'Efectes de curació / ferida',
       healFx: 'Efecte de curació',
       hurtFx: 'Efecte de ferida',
       deathSound: 'So de mort',
@@ -149,7 +149,7 @@ export default {
     updating: 'Actualitzant fitxes…',
     barSet: 'Barra de salut establerta a {bar}. Actualitzant totes les fitxes…',
     barInvalid:
-      'Barra no vàlida «{bar}». Fes servir **!aura bar 1**, 2, 3 o 4 (la barra 4 necessita Maximum Token Bubbles/Bars (màxim de bombolles/barres per fitxa) a 4).',
+      'Barra no vàlida «{bar}». Fes servir **!aura bar 1**, 2, 3 o 4 (la barra 4 necessita Maximum Token Bubbles/Bars a 4).',
     handoutRebuilt: 'Document d’ajuda refet.',
     handoutFailed: 'No s’ha pogut crear el document d’ajuda. Consulta la consola de l’API.',
     stateReset: 'Totes les opcions tornen als valors per defecte.',
@@ -198,7 +198,7 @@ export default {
       colSet: 'Assigna',
       colName: 'Efecte personalitzat',
       colId: 'Id',
-      empty: 'Encara no hi ha efectes personalitzats en aquesta partida (crea’ls a l’Effects menu (menú d’efectes)).',
+      empty: 'Encara no hi ha efectes personalitzats en aquesta partida (crea’ls al menú Effects).',
       builtin: 'Els efectes integrats es diuen tipus-color, per exemple glow-holy o explode-blood.',
       types: 'Tipus: {list}',
       colours: 'Colors: {list}',
@@ -244,7 +244,7 @@ export default {
   },
   sandbox: {
     beaconNotice: [
-      '**{character}**: les salvacions contra la mort no es desen com a atributs antics (un full Beacon com D&D 2024).',
+      '**{character}**: les salvacions contra la mort no es desen com a atributs legacy (un full Beacon com D&D 2024).',
       'HealthColors les llegeix a través de l’API d’elements del full, que només retorna valors **en directe** a **Mod Script Sandbox v{version}** o posterior.',
     ],
     beaconOld: [
@@ -276,19 +276,19 @@ export default {
     sheetItem: 'API d’elements del full (getSheetItem)',
     available: 'disponible',
     notAvailable: 'no disponible',
-    legacy: 'Atributs antics',
-    legacyValue: '{total} en total; camps vigilats desats com a atributs antics: {hits}/{watched}',
+    legacy: 'Atributs legacy',
+    legacyValue: '{total} en total; camps vigilats desats com a atributs legacy: {hits}/{watched}',
     markersNow: 'Marcadors ara',
     beaconOld:
-      'Les salvacions contra la mort no són atributs antics en aquest full (Beacon) i aquesta partida fa servir Mod Script Sandbox {sandbox}. La lectura en directe necessita v{version}: a v1.0 els valors es llegeixen com els valors per defecte del full i els marcadors no seguiran el full.',
+      'Les salvacions contra la mort no són atributs legacy en aquest full (Beacon) i aquesta partida fa servir Mod Script Sandbox {sandbox}. La lectura en directe necessita v{version}: a v1.0 els valors es llegeixen com els valors per defecte del full i els marcadors no seguiran el full.',
     beaconUnknown:
-      'Les salvacions contra la mort no són atributs antics en aquest full (Beacon). La lectura en directe necessita Mod Script Sandbox v{version}; aquest sandbox no ha informat de la seva versió, així que consulta el bàner d’inici de la consola de l’API.',
+      'Les salvacions contra la mort no són atributs legacy en aquest full (Beacon). La lectura en directe necessita Mod Script Sandbox v{version}; aquest sandbox no ha informat de la seva versió, així que consulta el bàner d’inici de la consola de l’API.',
     beaconOk:
-      'Les salvacions contra la mort no són atributs antics en aquest full (Beacon); es llegeixen en directe a través de l’API d’elements del full.',
+      'Les salvacions contra la mort no són atributs legacy en aquest full (Beacon); es llegeixen en directe a través de l’API d’elements del full.',
     attrs: {
       selectFirst: 'Selecciona una fitxa i després executa **!aura deathsaves attrs [filter]**.',
       notLinked: 'La fitxa seleccionada no està vinculada a cap personatge.',
-      none: 'Cap atribut antic de «{character}» coincideix amb «{filter}». Els fulls Beacon (com D&D 2024) guarden molts camps fora dels atributs antics, així que no apareixen aquí.',
+      none: 'Cap atribut antic de «{character}» coincideix amb «{filter}». Els fulls Beacon (com D&D 2024) guarden molts camps fora dels atributs legacy, així que no apareixen aquí.',
       header: '{character}: {count} atribut(s) que coincideixen amb «{filter}»',
     },
     watch: {
@@ -344,7 +344,7 @@ export default {
       settings: 'Publica una còpia de només lectura de la configuració al xat de la partida.',
       handout: 'Refà aquest document d’ajuda.',
       onOff: 'Activa o desactiva HealthColors per a tota la partida.',
-      forceall: 'Torna a acolorir totes les fitxes de la capa Objects (objectes).',
+      forceall: 'Torna a acolorir totes les fitxes de la capa Objects.',
       update: 'Torna a acolorir només les fitxes seleccionades.',
       reset: 'Restableix totes les opcions als valors per defecte.',
       resetAll: 'Restaura els valors per defecte, refà els efectes per defecte i actualitza totes les fitxes.',
@@ -352,14 +352,14 @@ export default {
       ownerDeathSaves: 'Qui segueix les salvacions contra la mort i posa els marcadors de moribund, estable i mort.',
       ownerColours: 'Qui acoloreix les fitxes segons la salut (aura o tint).',
       ownerEffects: 'Qui reprodueix els efectes de ferida i curació.',
-      bar: 'Tria la barra de la fitxa que conté els PV. La barra 4 necessita Maximum Token Bubbles/Bars (màxim de bombolles/barres per fitxa) a 4.',
+      bar: 'Tria la barra de la fitxa que conté els PV. La barra 4 necessita Maximum Token Bubbles/Bars a 4.',
       tint: 'Canvia entre el mode Aura 1 i el mode tint.',
       palette: 'Tria la paleta de colors de salut.',
-      perc: 'PV % a partir del qual (o per sota) es mostra el color: 0 = mai, 100 = sempre.',
+      perc: 'Percentatge de PV a partir del qual (i per sota) es mostra el color: 0 = mai, 100 = sempre.',
       pcNpc: 'Segueix la salut de les fitxes de personatges jugadors o de PNJ.',
       dead: 'Afegeix el marcador de mort (X vermella) als PNJ o PJ a 0 PV.',
       oneoff: 'Segueix també les fitxes que no estan vinculades a cap personatge.',
-      size: 'Radi de l’anell en unitats de pàgina (normalment peus) més enllà de la vora de la fitxa. Per defecte 0.35.',
+      size: 'Radi de l’anell en unitats de pàgina (normalment peus) més enllà de la vora de la fitxa. Per defecte, 0,35.',
       a1shape:
         'Forma de l’anell: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border o Hex Border.',
       opacity: 'Opacitat de l’anell en percentatge. 100 = opac.',
@@ -387,9 +387,9 @@ export default {
       dsMarkers: 'Llista les etiquetes dels marcadors d’estat de la partida.',
       dsSync: 'Torna a comprovar ara els marcadors de salvació contra la mort de les fitxes seleccionades.',
       dsDebug: 'Informe de diagnòstic de les fitxes seleccionades.',
-      dsWatch: 'Vigilant de depuració per als camps vigilats.',
+      dsWatch: 'Vigilància de depuració dels camps vigilats.',
       dsWatchStatus: 'Depuració: mostra els camps i personatges vigilats.',
-      dsAttrs: 'Depuració: llista els atributs antics del personatge seleccionat.',
+      dsAttrs: 'Depuració: llista els atributs legacy del personatge seleccionat.',
     },
     shapes: {
       heading: 'Formes i aspecte de l’aura',
@@ -401,7 +401,7 @@ export default {
       radiusDesc: 'Unitats de pàgina més enllà de la vora de la fitxa (peus en una quadrícula estàndard de 5 ft).',
       shape: 'Forma',
       shapeDesc:
-        '**Auto** = Hex a les pàgines amb quadrícula hexagonal quan el radi és com a mínim una cel·la, si no Circle. **Auto Border** = les versions de contorn. **Keep** = no canviïs mai la forma de la fitxa. O tria Circle, Square, Hex, Circle Border, Square Border o Hex Border. Les formes de contorn dibuixen una vora sense ombrejar la fitxa. Les formes de dues paraules es poden escriure amb espai o sense.',
+        '**Auto** = Hex a les pàgines amb quadrícula hexagonal quan el radi és com a mínim una cel·la, si no Circle. **Auto Border** = les versions de contorn. **Keep** = no canvia mai la forma de la fitxa. O tria Circle, Square, Hex, Circle Border, Square Border o Hex Border. Les formes de contorn dibuixen una vora sense ombrejar la fitxa. Les formes de dues paraules es poden escriure amb espai o sense.',
       opacity: 'Opacitat',
       opacityDesc: 'Per sota de 100 el mapa es veu a través de l’anell.',
       lock: 'Bloqueig de jugadors',
@@ -424,7 +424,7 @@ export default {
     attributes: {
       heading: 'Referència d’atributs',
       intro:
-        'HealthColors afegeix aquests atributs a un personatge la primera vegada que el processa (USECOLOR com a **YES**, els altres com a **DEFAULT**). Edita’ls a la pestanya Attributes and Abilities (atributs i habilitats) perquè un personatge es diferenciï de la configuració global.',
+        'HealthColors afegeix aquests atributs a un personatge la primera vegada que el processa (USECOLOR com a **YES**, els altres com a **DEFAULT**). Edita’ls a la pestanya Attributes and Abilities del full perquè un personatge es diferenciï de la configuració global.',
       colAttribute: 'Atribut',
       colControls: 'Controla',
       colValues: 'Valors',
@@ -447,7 +447,7 @@ export default {
       off: '(desactivat)',
       deathSaves: 'Integració de salvacions contra la mort',
       deathSavesBody:
-        'Desactivada per defecte; activa-la amb **!aura deathsaves on**. Per als personatges jugadors a 0 PV mostra **moribund** (per defecte skull), **estable** després de 3 èxits (per defecte green) i **mort** després de 3 fracassos (X vermella), seguint automàticament els camps de salvació vigilats. Els PNJ mantenen el marcador de mort normal. Regles per ordre: 3 o més fracassos = mort, si no 3 o més èxits = estable, si no moribund. Curar per sobre de 0 PV esborra els marcadors.',
+        'Desactivada per defecte; activa-la amb **!aura deathsaves on**. Per als personatges jugadors a 0 PV mostra **moribund** (per defecte skull), **estable** després de 3 èxits (per defecte green) i **mort** després de 3 fracassos (X vermella), seguint automàticament els camps de salvació vigilats. Els PNJ només reben el marcador de mort. Regles per ordre: 3 o més fracassos = mort, si no 3 o més èxits = estable, si no moribund. Curar per sobre de 0 PV esborra els marcadors.',
       deathSavesFields:
         'Camps vigilats: èxit {success}, fracàs {failure}. Per a un marcador personalitzat com Unconscious, obtén-ne l’etiqueta exacta amb **!aura deathsaves markers**. Els fulls de D&D 2024 (Beacon) necessiten Mod Script Sandbox v{version} (Game Settings → Mod Scripts). Aquesta partida: {sandbox}.',
       tokenMod:
@@ -469,14 +469,14 @@ export default {
     tips: {
       heading: 'Consells i resolució de problemes',
       items: [
-        '**Visibilitat de l’aura:** el radi de l’anell és en unitats de pàgina des de la vora de la fitxa. El valor per defecte 0.35 pot quedar discret; augmenta’l (p. ex. 3) o fes servir una forma de contorn per a un anell més marcat.',
+        '**Visibilitat de l’aura:** el radi de l’anell és en unitats de pàgina des de la vora de la fitxa. El valor per defecte, 0,35, pot quedar discret; augmenta’l (p. ex. 3) o fes servir una forma de contorn per a un anell més marcat.',
         '**Canvis manuals:** en mode aura, els canvis manuals de color, radi o forma de l’Aura 1 es desfan quan canvien els PV o es desa la fitxa. Fes servir la forma Keep per gestionar tu les formes, o el mode tint per deixar lliure l’Aura 1.',
         '**Forma Auto:** Auto fa servir Hex a les pàgines amb quadrícula hexagonal (vertical o horitzontal) quan el radi és com a mínim una cel·la (p. ex. 5 ft), i Circle en cas contrari. Roll20 dibuixa les aures hexagonals i quadrades en cel·les senceres, així que un radi petit mostra poc o res amb aquestes formes.',
         '**Actualitzat des de la 2.3 o anterior:** si la forma de l’Aura 1 mostra Keep, l’antic Circle per defecte es va canviar perquè no es modifiquessin les formes existents. Tria Auto o una altra forma perquè HealthColors la gestioni.',
         '**Canvis de paleta:** canviar la paleta, el radi, la forma, l’opacitat o el bloqueig de jugadors actualitza totes les fitxes immediatament.',
-        '**Fitxes soltes:** activa Segueix fitxes no vinculades per acolorir fitxes que no estan vinculades a cap personatge.',
+        '**Fitxes no vinculades:** activa Segueix fitxes no vinculades per acolorir fitxes que no estan vinculades a cap personatge.',
         '**Sense PV màxims:** una fitxa sense màxim a la barra de salut es queda sense color fins que se n’estableixi un.',
-        '**Barra 4:** la barra 4 només funciona quan Game Settings → Maximum Token Bubbles/Bars (màxim de bombolles/barres per fitxa) està a 4.',
+        '**Barra 4:** la barra 4 només funciona quan Game Settings → Maximum Token Bubbles/Bars està a 4.',
         '**«No s’ha trobat l’efecte …»:** un efecte personalitzat que vas triar (curació o ferida global, o l’USEBLOOD o USEHEAL d’un personatge) ja no existeix. Executa !aura listfx i tria un efecte vàlid; mentrestant sona l’esclat per defecte.',
         '**Els colors dels efectes no quadren:** algunes combinacions de sandbox i navegador dibuixen els colors dels efectes amb poca precisió. HealthColors actualitza els seus efectes per defecte i els genera per id per mantenir els colors estables; !aura reset-fx els refà.',
         '**Els marcadors de salvació contra la mort no s’actualitzen:** amb els fulls de D&D 2024, canvia la partida a Mod Script Sandbox v1.5. Fes servir !aura deathsaves debug sobre la fitxa, i !aura deathsaves sync per tornar-ho a comprovar.',
@@ -491,7 +491,7 @@ export default {
       healthBar: 'Barra de salut',
       mode: 'Mode',
       palette: 'Paleta',
-      perc: 'Mostra a PV % o menys (PJ / PNJ)',
+      perc: 'Mostra amb % de PV o menys (PJ / PNJ)',
       track: 'Segueix PJ / PNJ',
       dead: 'Marcador de mort en PJ / PNJ',
       radius: 'Radi de l’Aura 1 (unitats)',
@@ -511,7 +511,7 @@ export default {
       switch: 'Fes clic en un codi per canviar a aquell idioma.',
       colCode: 'Codi',
       colName: 'Idioma',
-      colNative: 'Nom propi',
+      colNative: 'Nom original',
     },
     credits: {
       heading: 'Crèdits',

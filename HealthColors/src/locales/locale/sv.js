@@ -16,7 +16,7 @@ export default {
     characterNotFound: '(rollperson hittades inte)',
     unknownCharacter: 'Okänd rollperson ({id})',
     fields: '{count} fält',
-    tint: 'Tonad',
+    tint: 'Toning',
     aura1: 'Aura 1',
     redX: 'Rött kryss',
   },
@@ -25,7 +25,7 @@ export default {
   },
   ready: {
     body: '**HealthColors {version}** är redo.',
-    hint: 'Slå på "{setting}" i menyn för att se ett kort startkort varje gång API-sandlådan startar.',
+    hint: 'Slå på "{setting}" i menyn för att se ett litet redo-kort varje gång API-sandlådan startar.',
   },
   buttons: {
     menu: 'Meny',
@@ -33,7 +33,7 @@ export default {
     hideReady: 'Dölj vid start',
     refreshAll: 'Uppdatera alla',
     updateSelected: 'Uppdatera markerade',
-    postSettings: 'Visa inställningar',
+    postSettings: 'Skicka inställningar',
     openHelp: 'Öppna hjälp',
     rebuildHelp: 'Bygg om hjälp',
     listFx: 'Lista effekter',
@@ -120,7 +120,7 @@ export default {
       aura2RadiusShape: 'Aura 2 radie / form',
       aura2Colour: 'Aura 2-färg',
       language: 'Språk',
-      showReady: 'Startmeddelande vid start',
+      showReady: 'Redo-meddelande vid start',
     },
     notes: {
       ownersShared: 'Delas med DeathTracker: ändrar du dem här ändras de även där.',
@@ -197,7 +197,7 @@ export default {
       colSet: 'Välj',
       colName: 'Egen effekt',
       colId: 'Id',
-      empty: 'Inga egna effekter i det här spelet än (skapa dem i Effects menu (effektmenyn)).',
+      empty: 'Inga egna effekter i det här spelet än (skapa dem i menyn Effects).',
       builtin: 'Inbyggda effekter heter typ-färg, till exempel glow-holy eller explode-blood.',
       types: 'Typer: {list}',
       colours: 'Färger: {list}',
@@ -312,8 +312,8 @@ export default {
       desc: 'Språk för menyer, meddelanden och hjälphandouten.',
     },
     showReadyMessage: {
-      label: 'Visa startmeddelandet vid start',
-      desc: 'Viska ett kort kort med knapparna Meny och Hjälp till SL varje gång API-sandlådan startar.',
+      label: 'Visa redo-meddelandet vid start',
+      desc: 'Viska ett litet kort med knapparna Meny och Hjälp till SL varje gång API-sandlådan startar.',
     },
   },
   handout: {
@@ -359,7 +359,7 @@ export default {
       size: 'Ringens radie i sidenheter (oftast fot) utanför tokenkanten. Standard 0.35.',
       a1shape:
         'Ringens form: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border eller Hex Border.',
-      opacity: 'Ringens opacitet i procent. 100 = heltäckande.',
+      opacity: 'Ringens opacitet i procent. 100 = helt ogenomskinlig.',
       lock: 'Hindra (eller tillåt) kontrollerande spelare att redigera Aura 1.',
       a1tint: 'Referensfärg för Aura 1 (auraläget färgar ringen efter hälsa).',
       a2size: 'Referensradie för Aura 2.',
@@ -408,11 +408,11 @@ export default {
     palettes: {
       heading: 'Färgpaletter',
       intro:
-        'Välj med **!aura palette <name>**; alla tokens uppdateras direkt. Färgerna övergår mjukt från High (100 % HP) via Mid (50 %) till Low (strax över 0).',
+        'Välj med **!aura palette <name>**; alla tokens uppdateras direkt. Färgerna övergår mjukt från Hög (100 % HP) via Mellan (50 %) till Låg (strax över 0).',
       colPalette: 'Palett',
-      colHigh: 'High (100 %)',
-      colMid: 'Mid (50 %)',
-      colLow: 'Low (nära 0)',
+      colHigh: 'Hög (100 %)',
+      colMid: 'Mellan (50 %)',
+      colLow: 'Låg (nära 0)',
       colDead: 'Död (0 HP)',
       inUse: '(används)',
       above: 'Över max-HP (tillfälliga HP) är färgen alltid blå:',
@@ -437,7 +437,7 @@ export default {
     },
     integrations: {
       heading: 'Valfria integrationer',
-      detected: '(hittad)',
+      detected: '(upptäckt)',
       notInstalled: '(inte installerad)',
       on: '(på)',
       off: '(av)',
@@ -451,7 +451,7 @@ export default {
       smartAoe:
         'När SmartAoE är installerad lyssnar HealthColors på dess tokenändringar, så skada och läkning över ett område färgar om tokens och uppdaterar dödsmarkörer. Om en AoE har en zeroHPmarker inställd används SmartAoE:s markör i stället: HealthColors lägger ingen dödsmarkör (eller döende-markör) på en token vid 0 HP som redan har en 0 HP-markör från SmartAoE. Dödsljudet spelas ändå.',
       deathTracker:
-        'HealthColors och DeathTracker 1.0 eller senare kan båda spåra dödsräddningsslag med markörerna för döende, stabil och död, färga tokens efter hälsa och spela skade- och läkeffekter. Vem sköter vad i menyn väljer HealthColors, DeathTracker eller Av för varje del, och DeathTrackers inställningar visar samma val: ändrar du det i någon av Mods ändras det för båda. Från början sköter DeathTracker dödsräddningsslagen och HealthColors färger och effekter; utan DeathTracker sköter HealthColors alla tre. Dödsljudet och namnskyltarna sköts alltid av HealthColors, och bloodied-markören alltid av DeathTracker.',
+        'HealthColors och DeathTracker 1.0 eller senare kan båda spåra dödsräddningsslag med markörerna för döende, stabil och död, färga tokens efter hälsa och spela skade- och läkeffekter. Vem sköter vad i menyn väljer HealthColors, DeathTracker eller Av för varje del, och DeathTrackers inställningar visar samma val: ändrar du det i den ena Mod ändras det i båda. Från början sköter DeathTracker dödsräddningsslagen och HealthColors färger och effekter; utan DeathTracker sköter HealthColors alla tre. Dödsljudet och namnskyltarna sköts alltid av HealthColors, och bloodied-markören alltid av DeathTracker.',
       attributeScripts: 'AlterBars, ChatSetAttr och andra attributskript',
       attributeScriptsBody:
         'Skript som ändrar HP-attributet i stället för tokenstapeln fångas upp av attributlyssnaren; inget behöver ställas in.',
@@ -499,7 +499,7 @@ export default {
       deathSound: 'Dödsljud',
       deathSaves: 'Integration av dödsräddningsslag',
       language: 'Språk',
-      showReady: 'Startmeddelande vid start',
+      showReady: 'Redo-meddelande vid start',
     },
     languages: {
       heading: 'Språk',

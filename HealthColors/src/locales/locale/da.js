@@ -25,7 +25,7 @@ export default {
   },
   ready: {
     body: '**HealthColors {version}** er klar.',
-    hint: 'Slå “{setting}” til i menuen for at se et kort klar-kort, hver gang API-sandkassen starter.',
+    hint: 'Slå “{setting}” til i menuen for at se et lille klar-kort, hver gang API-sandkassen starter.',
   },
   buttons: {
     menu: 'Menu',
@@ -36,10 +36,10 @@ export default {
     postSettings: 'Del indstillinger',
     openHelp: 'Åbn hjælp',
     rebuildHelp: 'Genopbyg hjælp',
-    listFx: 'Vis FX',
+    listFx: 'Vis effekter',
     syncSelected: 'Synkroniser valgte',
     markers: 'Markører',
-    heal: 'Helbred',
+    heal: 'Helbredelse',
     hurt: 'Skade',
     dying: 'Døende',
     stable: 'Stabil',
@@ -191,16 +191,16 @@ export default {
     recreating: 'Genskaber standard-skades- og helbredelseseffekterne.',
     list: {
       title: 'Helbredelses- og skadeseffekter',
-      current: 'Nu: helbred **{heal}**, skade **{hurt}**',
+      current: 'Nu: helbredelse **{heal}**, skade **{hurt}**',
       colSet: 'Sæt',
       colName: 'Brugerdefineret effekt',
       colId: 'Id',
-      empty: 'Ingen brugerdefinerede effekter i dette spil endnu (lav dem i Effects menu (effektmenuen)).',
+      empty: 'Ingen brugerdefinerede effekter i dette spil endnu (lav dem i menuen Effects).',
       builtin: 'Indbyggede effekter hedder type-farve, for eksempel glow-holy eller explode-blood.',
       types: 'Typer: {list}',
       colours: 'Farver: {list}',
       howTo:
-        'Sæt en med **!aura heal <effect>** eller **!aura hurt <effect>**; en 6-cifret hex-farve farver i stedet standard-udbruddet om.',
+        'Sæt en med **!aura heal <effect>** eller **!aura hurt <effect>**; en 6-cifret hex-farve farver i stedet standardeffekten om.',
     },
   },
   deathSaves: {
@@ -240,7 +240,7 @@ export default {
   },
   sandbox: {
     beaconNotice: [
-      '**{character}**: dødsredninger gemmes ikke som gamle attributter (et Beacon-ark som D&D 2024).',
+      '**{character}**: dødsredninger gemmes ikke som legacy-attributter (et Beacon-ark som D&D 2024).',
       'HealthColors læser dem via ark-element-API’et, som kun giver **live** værdier på **Mod Script Sandbox v{version}** eller nyere.',
     ],
     beaconOld: [
@@ -271,18 +271,18 @@ export default {
     sheetItem: 'Ark-element-API (getSheetItem)',
     available: 'tilgængelig',
     notAvailable: 'ikke tilgængelig',
-    legacy: 'Gamle attributter',
-    legacyValue: '{total} i alt; overvågede felter gemt som gamle attributter: {hits}/{watched}',
+    legacy: 'Legacy-attributter',
+    legacyValue: '{total} i alt; overvågede felter gemt som legacy-attributter: {hits}/{watched}',
     markersNow: 'Markører nu',
     beaconOld:
-      'Dødsredninger er ikke gamle attributter på dette ark (Beacon), og dette spil kører Mod Script Sandbox {sandbox}. Live-aflæsning kræver v{version}: på v1.0 læses værdierne som arkets standardværdier, og markørerne følger ikke arket.',
+      'Dødsredninger er ikke legacy-attributter på dette ark (Beacon), og dette spil kører Mod Script Sandbox {sandbox}. Live-aflæsning kræver v{version}: på v1.0 læses værdierne som arkets standardværdier, og markørerne følger ikke arket.',
     beaconUnknown:
-      'Dødsredninger er ikke gamle attributter på dette ark (Beacon). Live-aflæsning kræver Mod Script Sandbox v{version}; denne sandkasse oplyste ikke sin version, så tjek API-konsollens startbanner.',
-    beaconOk: 'Dødsredninger er ikke gamle attributter på dette ark (Beacon); de læses live via ark-element-API’et.',
+      'Dødsredninger er ikke legacy-attributter på dette ark (Beacon). Live-aflæsning kræver Mod Script Sandbox v{version}; denne sandkasse oplyste ikke sin version, så tjek API-konsollens startbanner.',
+    beaconOk: 'Dødsredninger er ikke legacy-attributter på dette ark (Beacon); de læses live via ark-element-API’et.',
     attrs: {
       selectFirst: 'Vælg et token, og kør så **!aura deathsaves attrs [filter]**.',
       notLinked: 'Det valgte token er ikke tilknyttet en karakter.',
-      none: 'Ingen gamle attributter på “{character}” matcher “{filter}”. Beacon-ark (som D&D 2024) har mange felter uden for de gamle attributter, så de vises ikke her.',
+      none: 'Ingen legacy-attributter på “{character}” matcher “{filter}”. Beacon-ark (som D&D 2024) har mange felter uden for de legacy-attributter, så de vises ikke her.',
       header: '{character}: {count} attribut(ter) der matcher “{filter}”',
     },
     watch: {
@@ -310,7 +310,7 @@ export default {
     },
     showReadyMessage: {
       label: 'Vis klar-beskeden ved start',
-      desc: 'Hvisk et kort kort med Menu- og Hjælp-knapper til GM’en, hver gang API-sandkassen starter.',
+      desc: 'Hvisker et lille kort med knapperne Menu og Hjælp til GM’en, hver gang API-sandkassen starter.',
     },
   },
   handout: {
@@ -338,7 +338,7 @@ export default {
       settings: 'Del en skrivebeskyttet kopi af indstillingerne i spillets chat.',
       handout: 'Genopbyg dette Hjælp-handout.',
       onOff: 'Slå HealthColors til eller fra for hele spillet.',
-      forceall: 'Farv alle tokens på Objects-laget (objektlaget) igen.',
+      forceall: 'Farv alle tokens på Objects-laget igen.',
       update: 'Farv kun de valgte tokens igen.',
       reset: 'Nulstil alle indstillinger til standardværdierne.',
       resetAll: 'Gendan standardværdierne, genopbyg standardeffekterne og opdater alle tokens.',
@@ -353,7 +353,7 @@ export default {
       pcNpc: 'Spor helbred på spillerkarakter- eller NPC-tokens.',
       dead: 'Tilføj død-markøren (Rødt X) til NPC’er eller PC’er ved 0 HP.',
       oneoff: 'Spor også tokens, der ikke er tilknyttet en karakter.',
-      size: 'Ringens radius i sideenheder (normalt fod) uden for tokenets kant. Standard 0.35.',
+      size: 'Ringens radius i sideenheder (normalt fod) uden for tokenets kant. Standard 0,35.',
       a1shape:
         'Ringens form: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border eller Hex Border.',
       opacity: 'Ringens uigennemsigtighed i procent. 100 = massiv.',
@@ -369,7 +369,7 @@ export default {
       fx: 'Slå partikeleffekterne for helbredelse og skade til eller fra.',
       heal: 'Helbredelseseffekt: en hex-farve, en indbygget effekt (glow-holy), et brugerdefineret effektnavn eller -id, eller default.',
       hurt: 'Skadeseffekt: de samme typer som helbredelse (f.eks. explode-blood).',
-      listfx: 'Vis brugerdefinerede effekter med Helbred- og Skade-knapper samt navnene på de indbyggede effekter.',
+      listfx: 'Vis brugerdefinerede effekter med knapperne Helbredelse og Skade samt navnene på de indbyggede effekter.',
       resetFx: 'Genopbyg de brugerdefinerede effekter -DefaultHeal og -DefaultHurt.',
       deadfx:
         'Jukebox-nummer/-numre, der afspilles, når et token dør (adskil med kommaer for et tilfældigt), eller None.',
@@ -383,11 +383,11 @@ export default {
       dsDebug: 'Diagnoserapport for de valgte tokens.',
       dsWatch: 'Fejlfindingsovervåger for de overvågede felter.',
       dsWatchStatus: 'Fejlfinding: vis de overvågede felter og karakterer.',
-      dsAttrs: 'Fejlfinding: vis den valgte karakters gamle attributter.',
+      dsAttrs: 'Fejlfinding: vis den valgte karakters legacy-attributter.',
     },
     shapes: {
       heading: 'Auraformer og udseende',
-      intro: 'I aura-tilstand ejer HealthColors Aura 1 på alle farvede tokens og sætter:',
+      intro: 'I aura-tilstand styrer HealthColors Aura 1 på alle farvede tokens og sætter:',
       colSetting: 'Indstilling',
       colCommand: 'Kommando',
       colDesc: 'Hvad den gør',
@@ -395,13 +395,13 @@ export default {
       radiusDesc: 'Sideenheder uden for tokenets kant (fod på et standard 5 ft-gitter).',
       shape: 'Form',
       shapeDesc:
-        '**Auto** = Hex på sider med sekskantgitter, når radius er mindst én gittercelle, ellers Circle. **Auto Border** = omridsversionerne. **Keep** = ændr aldrig tokenets form. Eller vælg Circle, Square, Hex, Circle Border, Square Border eller Hex Border. Omridsformer tegner en kontur uden at skygge tokenet. Former på to ord kan skrives med eller uden mellemrum.',
+        '**Auto** = Hex på sider med sekskantgitter, når radius er mindst én gittercelle, ellers Circle. **Auto Border** = omridsversionerne. **Keep** = ændr aldrig tokenets form. Eller vælg Circle, Square, Hex, Circle Border, Square Border eller Hex Border. Omridsformer tegner en kontur uden at farve selve tokenet. Former på to ord kan skrives med eller uden mellemrum.',
       opacity: 'Uigennemsigtighed',
       opacityDesc: 'Under 100 kan kortet ses gennem ringen.',
       lock: 'Spillerlås',
       lockDesc: 'Forhindrer styrende spillere i at redigere Aura 1, mens HealthColors styrer den.',
       after:
-        'Ændrer du nogen af disse, opdateres alle tokens med det samme. Manuelle Aura 1-ændringer i aura-tilstand sættes tilbage, når HP ændrer sig, eller tokenet gemmes (brug Form **Keep** for selv at styre formerne). Skift til farvetone-tilstand rydder Aura 1, sætter dens form tilbage til Circle (medmindre Keep) og lader spillerne redigere den igen. HealthColors rører aldrig Aura 2.',
+        'Ændrer du nogen af disse, opdateres alle tokens med det samme. Manuelle Aura 1-ændringer i aura-tilstand sættes tilbage, når HP ændrer sig, eller tokenet gemmes (brug Form **Keep** for selv at styre formerne). Et skift til farvetone-tilstand rydder Aura 1, sætter dens form tilbage til Circle (medmindre Keep) og lader spillerne redigere den igen. HealthColors rører aldrig Aura 2.',
     },
     palettes: {
       heading: 'Farvepaletter',
@@ -418,7 +418,7 @@ export default {
     attributes: {
       heading: 'Attributreference',
       intro:
-        'HealthColors tilføjer disse attributter til en karakter første gang, den behandler den (USECOLOR som **YES**, de andre som **DEFAULT**). Rediger dem på fanen Attributes and Abilities (attributter og evner) for at lade én karakter afvige fra de globale indstillinger.',
+        'HealthColors tilføjer disse attributter til en karakter første gang, den behandler den (USECOLOR som **YES**, de andre som **DEFAULT**). Rediger dem på fanen Attributes and Abilities for at lade én karakter afvige fra de globale indstillinger.',
       colAttribute: 'Attribut',
       colControls: 'Styrer',
       colValues: 'Værdier',
@@ -463,7 +463,7 @@ export default {
     tips: {
       heading: 'Tips og fejlfinding',
       items: [
-        '**Auraens synlighed:** ringens radius er i sideenheder fra tokenets kant. Standardværdien 0.35 kan se diskret ud; hæv den (f.eks. 3), eller brug en omridsform for en kraftigere ring.',
+        '**Auraens synlighed:** ringens radius er i sideenheder fra tokenets kant. Standardværdien 0,35 kan se diskret ud; hæv den (f.eks. 3), eller brug en omridsform for en kraftigere ring.',
         '**Manuelle ændringer:** i aura-tilstand sættes manuelle ændringer af Aura 1’s farve, radius eller form tilbage, når HP ændrer sig, eller tokenet gemmes. Brug Form Keep for selv at styre formerne, eller farvetone-tilstand for at holde Aura 1 fri.',
         '**Auto-form:** Auto bruger Hex på sider med sekskantgitter (lodret eller vandret), når radius er mindst én gittercelle (f.eks. 5 ft), og ellers Circle. Roll20 tegner sekskant- og firkantauraer i hele gitterceller, så en lille radius viser lidt eller intet med de former.',
         '**Opgraderet fra 2.3 eller ældre:** hvis Aura 1-formen viser Keep, blev den gamle standard Circle skiftet, så eksisterende former ikke blev ændret. Vælg Auto eller en anden form for at lade HealthColors styre den.',
@@ -471,8 +471,8 @@ export default {
         '**Enkeltstående tokens:** slå Spor ikke-tilknyttede tokens til for at farve tokens, der ikke er tilknyttet en karakter.',
         '**Manglende maks. HP:** et token uden maks. i helbredsbjælken forbliver ufarvet, indtil et maks. er sat.',
         '**Bjælke 4:** bjælke 4 virker kun, når Game Settings → Maximum Token Bubbles/Bars (maks. token-bobler/-bjælker) er sat til 4.',
-        '**“Effekt … blev ikke fundet”:** en brugerdefineret effekt, du har valgt (global helbredelse eller skade, eller en karakters USEBLOOD eller USEHEAL), findes ikke længere. Kør !aura listfx, og vælg en gyldig effekt; standard-udbruddet afspilles imens.',
-        '**Effektfarver ser forkerte ud:** nogle kombinationer af sandkasse og browser tegner effektfarver unøjagtigt. HealthColors opdaterer sine standardeffekter og skaber dem efter id for at holde farverne stabile; !aura reset-fx genopbygger dem.',
+        '**“Effekt … blev ikke fundet”:** en brugerdefineret effekt, du har valgt (den globale helbredelses- eller skadeseffekt, eller en karakters USEBLOOD eller USEHEAL), findes ikke længere. Kør !aura listfx, og vælg en gyldig effekt; standardeffekten afspilles imens.',
+        '**Effektfarver ser forkerte ud:** nogle kombinationer af sandkasse og browser tegner effektfarver unøjagtigt. HealthColors opdaterer sine standardeffekter og afspiller dem via id for at holde farverne stabile; !aura reset-fx genopbygger dem.',
         '**Dødsredningsmarkører opdateres ikke:** på D&D 2024-ark skal spillet skiftes til Mod Script Sandbox v1.5. Brug !aura deathsaves debug på tokenet, og !aura deathsaves sync for at tjekke igen.',
         '**Dette handout:** det genopbygges, når scriptet indlæses, og efter hver ændring af en indstilling. Kør !aura handout, hvis det forsvinder.',
       ],

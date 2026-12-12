@@ -56,8 +56,8 @@ export default {
   prompts: {
     healthBar: 'Barra de saúde',
     palette: 'Paleta',
-    pcPercent: 'Percentagem PJ',
-    npcPercent: 'Percentagem PNJ',
+    pcPercent: 'Percentagem de PJ',
+    npcPercent: 'Percentagem de PNJ',
     setting: 'Definição',
     radius: 'Raio em unidades da página',
     shape: 'Forma',
@@ -250,10 +250,10 @@ export default {
     ],
     beaconOld: [
       'Este jogo usa o **Mod Script Sandbox {sandbox}**, por isso as leituras devolvem os valores predefinidos da ficha (muitas vezes tudo 0) e os marcadores NÃO vão seguir a ficha.',
-      'Mude em Game Settings → Mod (API) Scripts → Mod Script Sandbox → **v1.5 (Latest)** e depois Restart. A faixa de arranque da consola da API deverá então mostrar **Sandbox [v1.5 …]**.',
+      'Mude em Game Settings → Mod (API) Scripts → Mod Script Sandbox → **v1.5 (Latest)** e depois Restart. O banner de arranque da consola da API deverá então mostrar **Sandbox [v1.5 …]**.',
     ],
     beaconUnknown: [
-      'Esta sandbox não indicou a sua versão, por isso verifique a faixa de arranque da consola da API:',
+      'Esta sandbox não indicou a sua versão, por isso verifique o banner de arranque da consola da API:',
       '**Sandbox [v1.0 …]**: as leituras devolvem os valores predefinidos da ficha (muitas vezes tudo 0) e os marcadores NÃO vão seguir a ficha. Mude em Game Settings → Mod (API) Scripts → Mod Script Sandbox → **v1.5 (Latest)** e depois Restart.',
       '**Sandbox [v1.5 …]**: está tudo pronto; ignore este aviso.',
     ],
@@ -283,7 +283,7 @@ export default {
     beaconOld:
       'Nesta ficha (Beacon) as salvaguardas contra a morte não são atributos legacy e este jogo usa o Mod Script Sandbox {sandbox}. A leitura em tempo real precisa da v{version}: na v1.0 os valores são lidos como predefinições da ficha e os marcadores não vão seguir a ficha.',
     beaconUnknown:
-      'Nesta ficha (Beacon) as salvaguardas contra a morte não são atributos legacy. A leitura em tempo real precisa do Mod Script Sandbox v{version}; esta sandbox não indicou a sua versão, por isso verifique a faixa de arranque da consola da API.',
+      'Nesta ficha (Beacon) as salvaguardas contra a morte não são atributos legacy. A leitura em tempo real precisa do Mod Script Sandbox v{version}; esta sandbox não indicou a sua versão, por isso verifique o banner de arranque da consola da API.',
     beaconOk:
       'Nesta ficha (Beacon) as salvaguardas contra a morte não são atributos legacy; são lidas em tempo real através da API sheet-item.',
     attrs: {
@@ -357,7 +357,7 @@ export default {
       bar: 'Escolhe a barra do token que contém os PV. A barra 4 precisa de Maximum Token Bubbles/Bars definido como 4.',
       tint: 'Alterna entre o modo Aura 1 e o modo tonalidade.',
       palette: 'Escolhe a paleta de cores de saúde.',
-      perc: 'PV % a partir do qual (ou abaixo) a cor aparece: 0 = nunca, 100 = sempre.',
+      perc: 'Percentagem de PV igual ou inferior à qual a cor aparece: 0 = nunca, 100 = sempre.',
       pcNpc: 'Acompanha a saúde nos tokens de personagens de jogador ou de PNJ.',
       dead: 'Adiciona o marcador de morto (X vermelho) a PNJ ou PJ a 0 PV.',
       oneoff: 'Acompanha também tokens não ligados a uma personagem.',

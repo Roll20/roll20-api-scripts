@@ -30,10 +30,10 @@ export default {
   buttons: {
     menu: 'Valikko',
     help: 'Ohje',
-    hideReady: 'Piilota käynnistyksessä',
+    hideReady: 'Piilota alussa',
     refreshAll: 'Päivitä kaikki',
     updateSelected: 'Päivitä valitut',
-    postSettings: 'Julkaise asetukset',
+    postSettings: 'Lähetä asetukset',
     openHelp: 'Avaa ohje',
     rebuildHelp: 'Luo ohje uudelleen',
     listFx: 'Listaa efektit',
@@ -48,7 +48,7 @@ export default {
   tips: {
     updateSelected: 'Väritä valitut pelimerkit uudelleen nyt',
     refreshAll: 'Väritä sivun kaikki pelimerkit uudelleen',
-    postSettings: 'Julkaise vain luku -kopio näistä asetuksista pelin chattiin',
+    postSettings: 'Lähetä näistä asetuksista vain luku -kopio pelin chattiin',
     tint: 'Vaihda Aura 1 -renkaan ja pelimerkin sävytyksen välillä',
     perc: '0 = ei koskaan, 100 = aina',
     names: 'Kyllä = näytä aina, Ei = piilota aina, Pois = älä koske pelimerkin asetukseen',
@@ -196,7 +196,7 @@ export default {
       colSet: 'Aseta',
       colName: 'Mukautettu efekti',
       colId: 'Id',
-      empty: 'Tässä pelissä ei vielä ole mukautettuja efektejä (luo niitä Effects menu -valikossa).',
+      empty: 'Tässä pelissä ei vielä ole mukautettuja efektejä (luo niitä Effects-valikossa).',
       builtin: 'Sisäänrakennetut efektit nimetään muodossa tyyppi-väri, esimerkiksi glow-holy tai explode-blood.',
       types: 'Tyypit: {list}',
       colours: 'Värit: {list}',
@@ -206,7 +206,7 @@ export default {
   },
   deathSaves: {
     enabled:
-      'Kuolemanheittojen integrointi on päällä. Kuolemanheittomerkinnät seuraavat nyt seurattuja kenttiä automaattisesti.',
+      'Kuolemanheittojen integrointi on päällä. Kuolemanheittomerkinnät päivittyvät nyt automaattisesti seurattujen kenttien mukaan.',
     disabled: 'Kuolemanheittojen integrointi on pois päältä.',
     markerMissingDying:
       'Kuolemassa-merkintä "{tag}" ei ole tämän pelin merkintä, joten se ei näy. Suorita **!aura deathsaves markers** nähdäksesi oikeat tunnisteet ja sitten **!aura deathsaves dyingmarker <tag>**.',
@@ -218,8 +218,8 @@ export default {
     selectForSync: 'Valitse pelimerkit ja suorita sitten **!aura deathsaves sync**.',
     syncQueued:
       'Kuolemanheittojen synkronointi jonossa {synced} pelaajahahmolle. Ohitettiin {npcs} NPC:tä ja {unlinked} linkittämätöntä tai puuttuvaa valintaa.',
-    successSet: 'Kuolemanheittojen onnistumiskentä(t): "{fields}".',
-    failureSet: 'Kuolemanheittojen epäonnistumiskentä(t): "{fields}".',
+    successSet: 'Kuolemanheittojen onnistumiskentiksi asetettu "{fields}".',
+    failureSet: 'Kuolemanheittojen epäonnistumiskentiksi asetettu "{fields}".',
     dyingDisabled: 'Kuolemassa-merkintä poistettu käytöstä.',
     stableDisabled: 'Vakaa-merkintä poistettu käytöstä.',
     dyingSet: 'Kuolemassa-merkinnäksi asetettu "{tag}".',
@@ -246,12 +246,12 @@ export default {
       'HealthColors lukee ne sheet-item-rajapinnan kautta, joka palauttaa **reaaliaikaiset** arvot vain **Mod Script Sandbox v{version}** -versiossa tai uudemmassa.',
     ],
     beaconOld: [
-      'Tämä peli käyttää versiota **Mod Script Sandbox {sandbox}**, joten luvut palauttavat lomakkeen oletusarvot (usein kaikki 0) eivätkä merkinnät seuraa lomaketta.',
+      'Tämä peli käyttää versiota **Mod Script Sandbox {sandbox}**, joten luetut arvot ovat lomakkeen oletusarvoja (usein kaikki 0) eivätkä merkinnät seuraa lomaketta.',
       'Vaihda kohdassa Game Settings → Mod (API) Scripts → Mod Script Sandbox → **v1.5 (Latest)** ja valitse Restart. API-konsolin käynnistysbannerissa pitäisi sitten lukea **Sandbox [v1.5 …]**.',
     ],
     beaconUnknown: [
       'Tämä hiekkalaatikko ei ilmoittanut versiotaan, joten tarkista API-konsolin käynnistysbanneri:',
-      '**Sandbox [v1.0 …]**: luvut palauttavat lomakkeen oletusarvot (usein kaikki 0) eivätkä merkinnät seuraa lomaketta. Vaihda kohdassa Game Settings → Mod (API) Scripts → Mod Script Sandbox → **v1.5 (Latest)** ja valitse Restart.',
+      '**Sandbox [v1.0 …]**: luetut arvot ovat lomakkeen oletusarvoja (usein kaikki 0) eivätkä merkinnät seuraa lomaketta. Vaihda kohdassa Game Settings → Mod (API) Scripts → Mod Script Sandbox → **v1.5 (Latest)** ja valitse Restart.',
       '**Sandbox [v1.5 …]**: kaikki kunnossa; ohita tämä ilmoitus.',
     ],
     beaconOnce:
@@ -339,7 +339,7 @@ export default {
         deathSaves: 'Kuolemanheittojen integrointi (valinnainen, vain PC:t)',
       },
       menu: 'Avaa pelinjohtajan asetusvalikko.',
-      settings: 'Julkaise vain luku -kopio asetuksista pelin chattiin.',
+      settings: 'Lähetä asetuksista vain luku -kopio pelin chattiin.',
       handout: 'Luo tämä ohjemoniste uudelleen.',
       onOff: 'Ota HealthColors käyttöön tai pois käytöstä koko pelissä.',
       forceall: 'Väritä Objects-tason kaikki pelimerkit uudelleen.',
@@ -357,11 +357,11 @@ export default {
       pcNpc: 'Seuraa terveyttä pelaajahahmojen tai NPC:iden pelimerkeissä.',
       dead: 'Lisää kuollut-merkintä (Punainen X) NPC:ille tai PC:ille 0 HP:ssa.',
       oneoff: 'Seuraa myös pelimerkkejä, joita ei ole linkitetty hahmoon.',
-      size: 'Renkaan säde sivun yksiköissä (yleensä jalkoina) pelimerkin reunasta. Oletus 0,35.',
+      size: 'Renkaan säde sivun yksiköissä (yleensä jalkoina) pelimerkin reunasta. Oletus 0.35.',
       a1shape:
         'Renkaan muoto: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border tai Hex Border.',
       opacity: 'Renkaan peittävyys prosentteina. 100 = täysin peittävä.',
-      lock: 'Estä (tai salli) hallitsevia pelaajia muokkaamasta Aura 1:tä.',
+      lock: 'Estä (tai salli) pelimerkkiä hallitsevia pelaajia muokkaamasta Aura 1:tä.',
       a1tint: 'Aura 1 -värin viitearvo (auratila värittää renkaan terveyden mukaan).',
       a2size: 'Aura 2 -säteen viitearvo.',
       a2shape: 'Aura 2 -muodon viitearvo (mikä tahansa Roll20:n kuudesta muodosta).',
@@ -403,18 +403,18 @@ export default {
       opacity: 'Peittävyys',
       opacityDesc: 'Alle 100:lla kartta näkyy renkaan läpi.',
       lock: 'Pelaajalukko',
-      lockDesc: 'Estää hallitsevia pelaajia muokkaamasta Aura 1:tä, kun HealthColors hallitsee sitä.',
+      lockDesc: 'Estää pelimerkkiä hallitsevia pelaajia muokkaamasta Aura 1:tä, kun HealthColors hallitsee sitä.',
       after:
         'Minkä tahansa näistä muuttaminen päivittää kaikki pelimerkit heti. Aura 1:n käsin tehdyt muutokset auratilassa palautetaan, kun HP muuttuu tai pelimerkki tallennetaan (käytä muotoa **Keep**, jos haluat hallita muotoja itse). Sävytystilaan vaihtaminen tyhjentää Aura 1:n, palauttaa sen muodoksi Circle (ellei Keep) ja antaa pelaajien taas muokata sitä. HealthColors ei koskaan koske Aura 2:een.',
     },
     palettes: {
       heading: 'Väripaletit',
       intro:
-        'Valitse komennolla **!aura palette <name>**; kaikki pelimerkit päivittyvät heti. Värit liukuvat tasaisesti arvosta High (100 % HP) arvon Mid (50 %) kautta arvoon Low (juuri yli 0).',
+        'Valitse komennolla **!aura palette <name>**; kaikki pelimerkit päivittyvät heti. Värit liukuvat tasaisesti tasolta Korkea (100 % HP) tason Keski (50 %) kautta tasolle Matala (juuri yli 0).',
       colPalette: 'Paletti',
-      colHigh: 'High (100 %)',
-      colMid: 'Mid (50 %)',
-      colLow: 'Low (lähes 0)',
+      colHigh: 'Korkea (100 %)',
+      colMid: 'Keski (50 %)',
+      colLow: 'Matala (lähes 0)',
       colDead: 'Kuollut (0 HP)',
       inUse: '(käytössä)',
       above: 'Maksimi-HP:n yläpuolella (väliaikainen HP) väri on aina sininen:',
@@ -445,7 +445,7 @@ export default {
       off: '(pois)',
       deathSaves: 'Kuolemanheittojen integrointi',
       deathSavesBody:
-        'Oletuksena pois päältä; ota se käyttöön komennolla **!aura deathsaves on**. Pelaajahahmoille 0 HP:ssa se näyttää **kuolemassa** (oletus skull), **vakaa** 3 onnistumisen jälkeen (oletus green) ja **kuollut** 3 epäonnistumisen jälkeen (Punainen X) seuraten seurattuja kuolemanheittokenttiä automaattisesti. NPC:t saavat pelkän kuollut-merkinnän. Säännöt järjestyksessä: vähintään 3 epäonnistumista = kuollut, muuten vähintään 3 onnistumista = vakaa, muuten kuolemassa. Parantuminen yli 0 HP:n poistaa merkinnät.',
+        'Oletuksena pois päältä; ota se käyttöön komennolla **!aura deathsaves on**. Pelaajahahmoille 0 HP:ssa se näyttää **kuolemassa** (oletus skull), **vakaa** 3 onnistumisen jälkeen (oletus green) ja **kuollut** 3 epäonnistumisen jälkeen (Punainen X) automaattisesti seurattujen kuolemanheittokenttien mukaan. NPC:t saavat pelkän kuollut-merkinnän. Säännöt järjestyksessä: vähintään 3 epäonnistumista = kuollut, muuten vähintään 3 onnistumista = vakaa, muuten kuolemassa. Parantuminen yli 0 HP:n poistaa merkinnät.',
       deathSavesFields:
         'Seuratut kentät: onnistuminen {success}, epäonnistuminen {failure}. Mukautetun merkinnän, kuten Unconscious, tarkan tunnisteen saat komennolla **!aura deathsaves markers**. D&D 2024 (Beacon) -lomakkeet tarvitsevat Mod Script Sandbox v{version} -version (Game Settings → Mod Scripts). Tämä peli: {sandbox}.',
       tokenMod:
@@ -467,12 +467,12 @@ export default {
     tips: {
       heading: 'Vinkit ja vianetsintä',
       items: [
-        '**Auran näkyvyys:** renkaan säde on sivun yksiköissä pelimerkin reunasta. Oletusarvo 0,35 voi näyttää hienovaraiselta; kasvata sitä (esim. 3) tai käytä reunamuotoa näkyvämpää rengasta varten.',
+        '**Auran näkyvyys:** renkaan säde on sivun yksiköissä pelimerkin reunasta. Oletusarvo 0.35 voi näyttää hienovaraiselta; kasvata sitä (esim. 3) tai käytä reunamuotoa näkyvämpää rengasta varten.',
         '**Käsin tehdyt muutokset:** auratilassa Aura 1:n käsin muutettu väri, säde tai muoto palautetaan, kun HP muuttuu tai pelimerkki tallennetaan. Käytä muotoa Keep hallitaksesi muotoja itse tai sävytystilaa pitääksesi Aura 1:n vapaana.',
         '**Auto-muoto:** Auto käyttää muotoa Hex kuusikulmioruudukon sivuilla (pysty- tai vaakasuuntaisilla), kun säde on vähintään yksi ruutu (esim. 5 ft), ja muuten Circle. Roll20 piirtää kuusikulmio- ja neliöaurat kokonaisina ruutuina, joten pieni säde näkyy näillä muodoilla vain vähän tai ei lainkaan.',
         '**Päivitetty versiosta 2.3 tai vanhemmasta:** jos Aura 1:n muoto on Keep, vanha oletus Circle vaihdettiin, jotta olemassa olevia muotoja ei muutettu. Valitse Auto tai muu muoto, jotta HealthColors hallitsee sitä.',
         '**Paletin muutokset:** paletin, säteen, muodon, peittävyyden tai pelaajalukon muuttaminen päivittää kaikki pelimerkit heti.',
-        '**Kertakäyttöiset pelimerkit:** ota käyttöön Seuraa linkittämättömiä pelimerkkejä värittääksesi pelimerkit, joita ei ole linkitetty hahmoon.',
+        '**Irralliset pelimerkit:** ota käyttöön Seuraa linkittämättömiä pelimerkkejä värittääksesi pelimerkit, joita ei ole linkitetty hahmoon.',
         '**Puuttuva maksimi-HP:** pelimerkki, jonka terveyspalkissa ei ole maksimia, jää värittämättä, kunnes maksimi asetetaan.',
         '**Palkki 4:** palkki 4 toimii vain, kun Game Settings → Maximum Token Bubbles/Bars on 4.',
         '**"Efektiä … ei löytynyt":** valitsemaasi mukautettua efektiä (yleinen parannus tai vahinko, tai hahmon USEBLOOD tai USEHEAL) ei enää ole. Suorita !aura listfx ja valitse kelvollinen efekti; sillä välin toistetaan oletuspurkaus.',
@@ -513,7 +513,7 @@ export default {
     },
     credits: {
       heading: 'Tekijät',
-      body: 'Alkuperäinen tekijä DXWarlock · 1.7.1-muokkaus Surok · versio 2 MidNiteShadow7.',
+      body: 'Alkuperäinen tekijä DXWarlock · 1.7.1-muokkaus: Surok · versio 2: MidNiteShadow7.',
       maintainer: 'Ylläpitäjä',
     },
   },

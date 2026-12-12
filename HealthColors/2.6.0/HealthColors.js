@@ -5,7 +5,7 @@
  * Name: HealthColors (One-Click: Aura/Tint HealthColors)
  * Script: HealthColors.js
  * Version: 2.6.0
- * Built: 2026-12-12T04:38:46.454Z
+ * Built: 2026-12-12T04:53:04.953Z
  */
 const HealthColorsMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HealthColorsMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'HealthColors';
   const VERSION = '2.6.0';
-  const UPDATED = '2026-12-12T04:38:46.454Z';
+  const UPDATED = '2026-12-12T04:53:04.953Z';
 
   /** State shape version: a different value wipes state.HealthColors on load. */
   const SCHEMA_VERSION = '1.1.0';
@@ -94,7 +94,7 @@ const HealthColorsMod = (() => {
       redX: 'Rooi X',
     },
     welcome: {
-      body: '**HealthColors {version}** is gereed. Dit kleur tokens volgens gesondheid soos hul HP verander. Maak die menu oop om die gesondheidsbalk, aura of tint te kies en wie wat hanteer saam met DeathTracker.',
+      body: '**HealthColors {version}** is gereed. Dit kleur tokens volgens gesondheid soos hul HP verander. Maak die menu oop om die gesondheidsbalk, aura of tint te kies en te bepaal wie wat hanteer saam met DeathTracker.',
     },
     ready: {
       body: '**HealthColors {version}** is gereed.',
@@ -109,7 +109,7 @@ const HealthColorsMod = (() => {
       postSettings: 'Plaas instellings',
       openHelp: 'Maak hulp oop',
       rebuildHelp: 'Herbou hulp',
-      listFx: 'Lys FX',
+      listFx: 'Lys effekte',
       syncSelected: 'Sinkroniseer gekose',
       markers: 'Merkers',
       heal: 'Genees',
@@ -269,12 +269,12 @@ const HealthColorsMod = (() => {
         colSet: 'Stel',
         colName: 'Pasgemaakte effek',
         colId: 'Id',
-        empty: 'Nog geen pasgemaakte effekte in hierdie spel nie (maak hulle in die Effects menu (effektekieslys)).',
+        empty: 'Nog geen pasgemaakte effekte in hierdie spel nie (maak hulle in die Effects-menu).',
         builtin: 'Ingeboude effekte heet tipe-kleur, byvoorbeeld glow-holy of explode-blood.',
         types: 'Tipes: {list}',
         colours: 'Kleure: {list}',
         howTo:
-          'Stel een met **!aura heal <effect>** of **!aura hurt <effect>**; ’n 6-syfer hekskleur kleur eerder die verstek-uitbarsting.',
+          'Stel een met **!aura heal <effect>** of **!aura hurt <effect>**; ’n 6-syfer hekskleur kleur eerder die verstekeffek.',
       },
     },
     deathSaves: {
@@ -314,7 +314,7 @@ const HealthColorsMod = (() => {
     },
     sandbox: {
       beaconNotice: [
-        '**{character}**: doodsreddings word nie as ou attribute gestoor nie (’n Beacon-blad soos D&D 2024).',
+        '**{character}**: doodsreddings word nie as legacy-attribute gestoor nie (’n Beacon-blad soos D&D 2024).',
         'HealthColors lees dit deur die blad-item-API, wat net **lewendige** waardes gee op **Mod Script Sandbox v{version}** of later.',
       ],
       beaconOld: [
@@ -346,19 +346,19 @@ const HealthColorsMod = (() => {
       sheetItem: 'Blad-item-API (getSheetItem)',
       available: 'beskikbaar',
       notAvailable: 'nie beskikbaar nie',
-      legacy: 'Ou attribute',
-      legacyValue: '{total} altesaam; dopgehoude velde as ou attribute gestoor: {hits}/{watched}',
+      legacy: 'Legacy-attribute',
+      legacyValue: '{total} altesaam; dopgehoude velde as legacy-attribute gestoor: {hits}/{watched}',
       markersNow: 'Merkers nou',
       beaconOld:
-        'Doodsreddings is nie ou attribute op hierdie blad nie (Beacon) en hierdie spel loop op Mod Script Sandbox {sandbox}. Lewendige lees benodig v{version}: op v1.0 lees die waardes as bladverstekwaardes en die merkers sal nie die blad volg nie.',
+        'Doodsreddings is nie legacy-attribute op hierdie blad nie (Beacon) en hierdie spel loop op Mod Script Sandbox {sandbox}. Lewendige lees benodig v{version}: op v1.0 lees die waardes as bladverstekwaardes en die merkers sal nie die blad volg nie.',
       beaconUnknown:
-        'Doodsreddings is nie ou attribute op hierdie blad nie (Beacon). Lewendige lees benodig Mod Script Sandbox v{version}; hierdie sandbox het nie sy weergawe gerapporteer nie, so kyk na die API-konsole se beginbanier.',
+        'Doodsreddings is nie legacy-attribute op hierdie blad nie (Beacon). Lewendige lees benodig Mod Script Sandbox v{version}; hierdie sandbox het nie sy weergawe gerapporteer nie, so kyk na die API-konsole se beginbanier.',
       beaconOk:
-        'Doodsreddings is nie ou attribute op hierdie blad nie (Beacon); hulle word lewendig deur die blad-item-API gelees.',
+        'Doodsreddings is nie legacy-attribute op hierdie blad nie (Beacon); hulle word lewendig deur die blad-item-API gelees.',
       attrs: {
         selectFirst: 'Kies ’n token en voer dan **!aura deathsaves attrs [filter]** uit.',
         notLinked: 'Die gekose token is nie aan ’n karakter gekoppel nie.',
-        none: 'Geen ou attribute op “{character}” wat by “{filter}” pas nie. Beacon-blaaie (soos D&D 2024) hou baie velde buite die ou attribute, so hulle verskyn nie hier nie.',
+        none: 'Geen legacy-attribute op “{character}” wat by “{filter}” pas nie. Beacon-blaaie (soos D&D 2024) hou baie velde buite die legacy-attribute, so hulle verskyn nie hier nie.',
         header: '{character}: {count} attribu(u)t(e) wat by “{filter}” pas',
       },
       watch: {
@@ -394,7 +394,7 @@ const HealthColorsMod = (() => {
       subtitle: 'Hulp en verwysing',
       overview: {
         heading: 'Oorsig',
-        body: 'HealthColors kleur elke token volgens sy gesondheid sodat almal in een oogopslag kan sien hoe seergemaak dit is. In **aura-modus** teken dit ’n Aura 1-gesondheidsring; in **tint-modus** tint dit die hele token. Kleure skuif van gesond na beseer langs die gekose palet, word swart by 0 HP en blou bo maks-HP. Tik **!aura** vir die instellingsmenu. Hierdie handout is net vir die GM en word herbou elke keer as die skrip laai of ’n instelling verander.',
+        body: 'HealthColors kleur elke token volgens sy gesondheid sodat almal in een oogopslag kan sien hoe erg dit beseer is. In **aura-modus** teken dit ’n Aura 1-gesondheidsring; in **tint-modus** kleur dit die hele token. Kleure skuif van gesond na beseer langs die gekose palet, word swart by 0 HP en blou bo maks-HP. Tik **!aura** vir die instellingsmenu. Hierdie handout is net vir die GM en word herbou elke keer as die skrip laai of ’n instelling verander.',
       },
       commands: {
         heading: 'Opdragte',
@@ -429,7 +429,7 @@ const HealthColorsMod = (() => {
         pcNpc: 'Volg gesondheid op spelerkarakter- of NPC-tokens.',
         dead: 'Voeg die dood-merker (Rooi X) by NPC’s of PC’s op 0 HP.',
         oneoff: 'Volg ook tokens wat nie aan ’n karakter gekoppel is nie.',
-        size: 'Ringradius in bladsy-eenhede (gewoonlik voet) buite die token se rand. Verstek 0.35.',
+        size: 'Ringradius in bladsy-eenhede (gewoonlik voet) buite die token se rand. Verstek 0,35.',
         a1shape: 'Ringvorm: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border of Hex Border.',
         opacity: 'Ring se ondeursigtigheid in persent. 100 = solied.',
         lock: 'Keer (of laat toe) dat beherende spelers Aura 1 wysig.',
@@ -444,7 +444,7 @@ const HealthColorsMod = (() => {
         fx: 'Skakel die genees- en beseringsdeeltjie-effekte aan of af.',
         heal: 'Geneeseffek: ’n hekskleur, ’n ingeboude effek (glow-holy), ’n pasgemaakte effeknaam of -id, of default.',
         hurt: 'Beseringseffek: dieselfde soorte as genees (bv. explode-blood).',
-        listfx: 'Lys pasgemaakte effekte met Genees- en Beseer-knoppies, plus die ingeboude effekname.',
+        listfx: 'Lys pasgemaakte effekte met die knoppies Genees en Beseer, plus die ingeboude effekname.',
         resetFx: 'Herbou die -DefaultHeal- en -DefaultHurt-pasgemaakte effekte.',
         deadfx:
           'Jukebox-snit(te) om te speel wanneer ’n token sterf (skei met kommas vir ’n willekeurige een), of None.',
@@ -458,11 +458,11 @@ const HealthColorsMod = (() => {
         dsDebug: 'Diagnostiese verslag vir die gekose tokens.',
         dsWatch: 'Ontfout-dophouer vir die dopgehoude velde.',
         dsWatchStatus: 'Ontfouting: wys die dopgehoude velde en karakters.',
-        dsAttrs: 'Ontfouting: lys die gekose karakter se ou attribute.',
+        dsAttrs: 'Ontfouting: lys die gekose karakter se legacy-attribute.',
       },
       shapes: {
         heading: 'Aura-vorms en voorkoms',
-        intro: 'In aura-modus besit HealthColors Aura 1 op elke gekleurde token en stel:',
+        intro: 'In aura-modus beheer HealthColors Aura 1 op elke gekleurde token en stel:',
         colSetting: 'Instelling',
         colCommand: 'Opdrag',
         colDesc: 'Wat dit doen',
@@ -470,13 +470,13 @@ const HealthColorsMod = (() => {
         radiusDesc: 'Bladsy-eenhede buite die token se rand (voet op ’n standaard 5 ft-rooster).',
         shape: 'Vorm',
         shapeDesc:
-          '**Auto** = Hex op heksrooster-bladsye wanneer die radius minstens een roostersel is, anders Circle. **Auto Border** = die omlynweergawes. **Keep** = verander nooit die token se vorm nie. Of kies Circle, Square, Hex, Circle Border, Square Border of Hex Border. Randvorms teken ’n omlyn sonder om die token te skadu. Tweewoordvorms kan met of sonder die spasie getik word.',
+          '**Auto** = Hex op heksrooster-bladsye wanneer die radius minstens een roostersel is, anders Circle. **Auto Border** = die buitelynweergawes. **Keep** = verander nooit die token se vorm nie. Of kies Circle, Square, Hex, Circle Border, Square Border of Hex Border. Randvorms teken ’n buitelyn sonder om die token self in te kleur. Tweewoordvorms kan met of sonder die spasie getik word.',
         opacity: 'Ondeursigtigheid',
         opacityDesc: 'Onder 100 wys die kaart deur die ring.',
         lock: 'Spelerslot',
         lockDesc: 'Keer dat beherende spelers Aura 1 wysig terwyl HealthColors dit bestuur.',
         after:
-          'Om enige hiervan te verander, verfris elke token dadelik. Handmatige Aura 1-veranderinge in aura-modus word teruggesit wanneer HP verander of die token gestoor word (gebruik Vorm **Keep** om self vorms te bestuur). Om na tint-modus oor te skakel, maak Aura 1 skoon, sit sy vorm terug na Circle (tensy Keep) en laat spelers dit weer wysig. Aura 2 word nooit deur HealthColors aangeraak nie.',
+          'As jy enige hiervan verander, word elke token dadelik verfris. Handmatige Aura 1-veranderinge in aura-modus word teruggesit wanneer HP verander of die token gestoor word (gebruik Vorm **Keep** om self vorms te bestuur). Wanneer jy na tint-modus oorskakel, word Aura 1 skoongemaak, sy vorm teruggesit na Circle (tensy Keep) en kan spelers dit weer wysig. Aura 2 word nooit deur HealthColors aangeraak nie.',
       },
       palettes: {
         heading: 'Kleurpalette',
@@ -493,7 +493,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Attribuutverwysing',
         intro:
-          'HealthColors voeg hierdie attribute by ’n karakter die eerste keer dat dit hom verwerk (USECOLOR as **YES**, die ander as **DEFAULT**). Wysig hulle op die Attributes and Abilities-oortjie (attribute en vermoëns) om een karakter van die globale instellings te laat verskil.',
+          'HealthColors voeg hierdie attribute by ’n karakter die eerste keer dat dit hom verwerk (USECOLOR as **YES**, die ander as **DEFAULT**). Wysig hulle op die Attributes and Abilities-oortjie om een karakter van die globale instellings te laat verskil.',
         colAttribute: 'Attribuut',
         colControls: 'Beheer',
         colValues: 'Waardes',
@@ -538,16 +538,16 @@ const HealthColorsMod = (() => {
       tips: {
         heading: 'Wenke en probleemoplossing',
         items: [
-          '**Aura-sigbaarheid:** die ringradius is in bladsy-eenhede vanaf die token se rand. Die verstek 0.35 kan subtiel lyk; verhoog dit (bv. 3) of gebruik ’n randvorm vir ’n sterker ring.',
+          '**Aura-sigbaarheid:** die ringradius is in bladsy-eenhede vanaf die token se rand. Die verstekwaarde 0,35 kan subtiel lyk; verhoog dit (bv. 3) of gebruik ’n randvorm vir ’n sterker ring.',
           '**Handmatige veranderinge:** in aura-modus word handmatige Aura 1-kleur-, radius- of vormveranderinge teruggesit wanneer HP verander of die token gestoor word. Gebruik Vorm Keep om self vorms te bestuur, of tint-modus om Aura 1 vry te hou.',
           '**Auto-vorm:** Auto gebruik Hex op heksrooster-bladsye (vertikaal of horisontaal) sodra die radius minstens een roostersel is (bv. 5 ft), en anders Circle. Roll20 teken heks- en vierkantaura’s in hele roosterselle, so ’n klein radius wys min of niks met daardie vorms.',
           '**Opgegradeer van 2.3 of vroeër:** as Aura 1-vorm Keep wys, is die ou verstek Circle oorgeskakel sodat bestaande vorms nie verander word nie. Kies Auto of ’n ander vorm om HealthColors dit te laat bestuur.',
-          '**Paletveranderinge:** om die palet, radius, vorm, ondeursigtigheid of spelerslot te verander, verfris elke token dadelik.',
+          '**Paletveranderinge:** as jy die palet, radius, vorm, ondeursigtigheid of spelerslot verander, word elke token dadelik verfris.',
           '**Eenmalige tokens:** skakel Volg ongekoppelde tokens aan om tokens te kleur wat nie aan ’n karakter gekoppel is nie.',
           '**Ontbrekende maks-HP:** ’n token sonder ’n maks in die gesondheidsbalk bly ongekleur totdat ’n maks gestel word.',
           '**Balk 4:** balk 4 werk net wanneer Game Settings → Maximum Token Bubbles/Bars (maksimum token-borrels/-balke) op 4 gestel is.',
-          '**“Effek … is nie gevind nie”:** ’n pasgemaakte effek wat jy gekies het (globale genees of beseer, of ’n karakter se USEBLOOD of USEHEAL) bestaan nie meer nie. Voer !aura listfx uit en kies ’n geldige effek; die verstek-uitbarsting speel intussen.',
-          '**Effekkleure lyk verkeerd:** sommige sandbox- en blaaierkombinasies teken effekkleure onakkuraat. HealthColors werk sy verstekeffekte by en skep hulle volgens id om kleure bestendig te hou; !aura reset-fx herbou hulle.',
+          '**“Effek … is nie gevind nie”:** ’n pasgemaakte effek wat jy gekies het (die globale genees- of beseringseffek, of ’n karakter se USEBLOOD of USEHEAL) bestaan nie meer nie. Voer !aura listfx uit en kies ’n geldige effek; die verstekeffek speel intussen.',
+          '**Effekkleure lyk verkeerd:** sommige sandbox- en blaaierkombinasies teken effekkleure onakkuraat. HealthColors werk sy verstekeffekte by en roep hulle volgens id op om kleure bestendig te hou; !aura reset-fx herbou hulle.',
           '**Doodsredding-merkers werk nie by nie:** op D&D 2024-blaaie, skakel die spel oor na Mod Script Sandbox v1.5. Gebruik !aura deathsaves debug op die token, en !aura deathsaves sync om weer te kontroleer.',
           '**Hierdie handout:** dit word herbou wanneer die skrip laai en na elke instellingsverandering. Voer !aura handout uit as dit soek raak.',
         ],
@@ -617,7 +617,7 @@ const HealthColorsMod = (() => {
     },
     ready: {
       body: '**HealthColors {version}** està a punt.',
-      hint: 'Per veure una targeta breu cada vegada que s’inicia el sandbox de l’API, activa «{setting}» al menú.',
+      hint: 'Per veure una targeta d’inici breu cada vegada que s’inicia el sandbox de l’API, activa «{setting}» al menú.',
     },
     buttons: {
       menu: 'Menú',
@@ -628,7 +628,7 @@ const HealthColorsMod = (() => {
       postSettings: 'Publica la configuració',
       openHelp: 'Obre l’ajuda',
       rebuildHelp: 'Refés l’ajuda',
-      listFx: 'Llista d’FX',
+      listFx: 'Llista d’efectes',
       syncSelected: 'Sincronitza la selecció',
       markers: 'Marcadors',
       heal: 'Curació',
@@ -685,7 +685,7 @@ const HealthColorsMod = (() => {
         healthBar: 'Barra de salut',
         colourWith: 'Acolorir amb',
         palette: 'Paleta',
-        showAtOrBelow: 'Mostra a PV % o menys',
+        showAtOrBelow: 'Mostra amb % de PV o menys',
         percValue: 'PJ {pc} / PNJ {npc}',
         oneOff: 'Segueix fitxes no vinculades',
         trackPcNpc: 'Segueix PJ / PNJ',
@@ -698,7 +698,7 @@ const HealthColorsMod = (() => {
         shape: 'Forma',
         opacity: 'Opacitat %',
         lock: 'Bloqueja per als jugadors',
-        fx: 'FX de curació / ferida',
+        fx: 'Efectes de curació / ferida',
         healFx: 'Efecte de curació',
         hurtFx: 'Efecte de ferida',
         deathSound: 'So de mort',
@@ -741,7 +741,7 @@ const HealthColorsMod = (() => {
       updating: 'Actualitzant fitxes…',
       barSet: 'Barra de salut establerta a {bar}. Actualitzant totes les fitxes…',
       barInvalid:
-        'Barra no vàlida «{bar}». Fes servir **!aura bar 1**, 2, 3 o 4 (la barra 4 necessita Maximum Token Bubbles/Bars (màxim de bombolles/barres per fitxa) a 4).',
+        'Barra no vàlida «{bar}». Fes servir **!aura bar 1**, 2, 3 o 4 (la barra 4 necessita Maximum Token Bubbles/Bars a 4).',
       handoutRebuilt: 'Document d’ajuda refet.',
       handoutFailed: 'No s’ha pogut crear el document d’ajuda. Consulta la consola de l’API.',
       stateReset: 'Totes les opcions tornen als valors per defecte.',
@@ -790,7 +790,7 @@ const HealthColorsMod = (() => {
         colSet: 'Assigna',
         colName: 'Efecte personalitzat',
         colId: 'Id',
-        empty: 'Encara no hi ha efectes personalitzats en aquesta partida (crea’ls a l’Effects menu (menú d’efectes)).',
+        empty: 'Encara no hi ha efectes personalitzats en aquesta partida (crea’ls al menú Effects).',
         builtin: 'Els efectes integrats es diuen tipus-color, per exemple glow-holy o explode-blood.',
         types: 'Tipus: {list}',
         colours: 'Colors: {list}',
@@ -837,7 +837,7 @@ const HealthColorsMod = (() => {
     },
     sandbox: {
       beaconNotice: [
-        '**{character}**: les salvacions contra la mort no es desen com a atributs antics (un full Beacon com D&D 2024).',
+        '**{character}**: les salvacions contra la mort no es desen com a atributs legacy (un full Beacon com D&D 2024).',
         'HealthColors les llegeix a través de l’API d’elements del full, que només retorna valors **en directe** a **Mod Script Sandbox v{version}** o posterior.',
       ],
       beaconOld: [
@@ -869,19 +869,19 @@ const HealthColorsMod = (() => {
       sheetItem: 'API d’elements del full (getSheetItem)',
       available: 'disponible',
       notAvailable: 'no disponible',
-      legacy: 'Atributs antics',
-      legacyValue: '{total} en total; camps vigilats desats com a atributs antics: {hits}/{watched}',
+      legacy: 'Atributs legacy',
+      legacyValue: '{total} en total; camps vigilats desats com a atributs legacy: {hits}/{watched}',
       markersNow: 'Marcadors ara',
       beaconOld:
-        'Les salvacions contra la mort no són atributs antics en aquest full (Beacon) i aquesta partida fa servir Mod Script Sandbox {sandbox}. La lectura en directe necessita v{version}: a v1.0 els valors es llegeixen com els valors per defecte del full i els marcadors no seguiran el full.',
+        'Les salvacions contra la mort no són atributs legacy en aquest full (Beacon) i aquesta partida fa servir Mod Script Sandbox {sandbox}. La lectura en directe necessita v{version}: a v1.0 els valors es llegeixen com els valors per defecte del full i els marcadors no seguiran el full.',
       beaconUnknown:
-        'Les salvacions contra la mort no són atributs antics en aquest full (Beacon). La lectura en directe necessita Mod Script Sandbox v{version}; aquest sandbox no ha informat de la seva versió, així que consulta el bàner d’inici de la consola de l’API.',
+        'Les salvacions contra la mort no són atributs legacy en aquest full (Beacon). La lectura en directe necessita Mod Script Sandbox v{version}; aquest sandbox no ha informat de la seva versió, així que consulta el bàner d’inici de la consola de l’API.',
       beaconOk:
-        'Les salvacions contra la mort no són atributs antics en aquest full (Beacon); es llegeixen en directe a través de l’API d’elements del full.',
+        'Les salvacions contra la mort no són atributs legacy en aquest full (Beacon); es llegeixen en directe a través de l’API d’elements del full.',
       attrs: {
         selectFirst: 'Selecciona una fitxa i després executa **!aura deathsaves attrs [filter]**.',
         notLinked: 'La fitxa seleccionada no està vinculada a cap personatge.',
-        none: 'Cap atribut antic de «{character}» coincideix amb «{filter}». Els fulls Beacon (com D&D 2024) guarden molts camps fora dels atributs antics, així que no apareixen aquí.',
+        none: 'Cap atribut antic de «{character}» coincideix amb «{filter}». Els fulls Beacon (com D&D 2024) guarden molts camps fora dels atributs legacy, així que no apareixen aquí.',
         header: '{character}: {count} atribut(s) que coincideixen amb «{filter}»',
       },
       watch: {
@@ -938,7 +938,7 @@ const HealthColorsMod = (() => {
         settings: 'Publica una còpia de només lectura de la configuració al xat de la partida.',
         handout: 'Refà aquest document d’ajuda.',
         onOff: 'Activa o desactiva HealthColors per a tota la partida.',
-        forceall: 'Torna a acolorir totes les fitxes de la capa Objects (objectes).',
+        forceall: 'Torna a acolorir totes les fitxes de la capa Objects.',
         update: 'Torna a acolorir només les fitxes seleccionades.',
         reset: 'Restableix totes les opcions als valors per defecte.',
         resetAll: 'Restaura els valors per defecte, refà els efectes per defecte i actualitza totes les fitxes.',
@@ -946,14 +946,14 @@ const HealthColorsMod = (() => {
         ownerDeathSaves: 'Qui segueix les salvacions contra la mort i posa els marcadors de moribund, estable i mort.',
         ownerColours: 'Qui acoloreix les fitxes segons la salut (aura o tint).',
         ownerEffects: 'Qui reprodueix els efectes de ferida i curació.',
-        bar: 'Tria la barra de la fitxa que conté els PV. La barra 4 necessita Maximum Token Bubbles/Bars (màxim de bombolles/barres per fitxa) a 4.',
+        bar: 'Tria la barra de la fitxa que conté els PV. La barra 4 necessita Maximum Token Bubbles/Bars a 4.',
         tint: 'Canvia entre el mode Aura 1 i el mode tint.',
         palette: 'Tria la paleta de colors de salut.',
-        perc: 'PV % a partir del qual (o per sota) es mostra el color: 0 = mai, 100 = sempre.',
+        perc: 'Percentatge de PV a partir del qual (i per sota) es mostra el color: 0 = mai, 100 = sempre.',
         pcNpc: 'Segueix la salut de les fitxes de personatges jugadors o de PNJ.',
         dead: 'Afegeix el marcador de mort (X vermella) als PNJ o PJ a 0 PV.',
         oneoff: 'Segueix també les fitxes que no estan vinculades a cap personatge.',
-        size: 'Radi de l’anell en unitats de pàgina (normalment peus) més enllà de la vora de la fitxa. Per defecte 0.35.',
+        size: 'Radi de l’anell en unitats de pàgina (normalment peus) més enllà de la vora de la fitxa. Per defecte, 0,35.',
         a1shape:
           'Forma de l’anell: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border o Hex Border.',
         opacity: 'Opacitat de l’anell en percentatge. 100 = opac.',
@@ -981,9 +981,9 @@ const HealthColorsMod = (() => {
         dsMarkers: 'Llista les etiquetes dels marcadors d’estat de la partida.',
         dsSync: 'Torna a comprovar ara els marcadors de salvació contra la mort de les fitxes seleccionades.',
         dsDebug: 'Informe de diagnòstic de les fitxes seleccionades.',
-        dsWatch: 'Vigilant de depuració per als camps vigilats.',
+        dsWatch: 'Vigilància de depuració dels camps vigilats.',
         dsWatchStatus: 'Depuració: mostra els camps i personatges vigilats.',
-        dsAttrs: 'Depuració: llista els atributs antics del personatge seleccionat.',
+        dsAttrs: 'Depuració: llista els atributs legacy del personatge seleccionat.',
       },
       shapes: {
         heading: 'Formes i aspecte de l’aura',
@@ -995,7 +995,7 @@ const HealthColorsMod = (() => {
         radiusDesc: 'Unitats de pàgina més enllà de la vora de la fitxa (peus en una quadrícula estàndard de 5 ft).',
         shape: 'Forma',
         shapeDesc:
-          '**Auto** = Hex a les pàgines amb quadrícula hexagonal quan el radi és com a mínim una cel·la, si no Circle. **Auto Border** = les versions de contorn. **Keep** = no canviïs mai la forma de la fitxa. O tria Circle, Square, Hex, Circle Border, Square Border o Hex Border. Les formes de contorn dibuixen una vora sense ombrejar la fitxa. Les formes de dues paraules es poden escriure amb espai o sense.',
+          '**Auto** = Hex a les pàgines amb quadrícula hexagonal quan el radi és com a mínim una cel·la, si no Circle. **Auto Border** = les versions de contorn. **Keep** = no canvia mai la forma de la fitxa. O tria Circle, Square, Hex, Circle Border, Square Border o Hex Border. Les formes de contorn dibuixen una vora sense ombrejar la fitxa. Les formes de dues paraules es poden escriure amb espai o sense.',
         opacity: 'Opacitat',
         opacityDesc: 'Per sota de 100 el mapa es veu a través de l’anell.',
         lock: 'Bloqueig de jugadors',
@@ -1018,7 +1018,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Referència d’atributs',
         intro:
-          'HealthColors afegeix aquests atributs a un personatge la primera vegada que el processa (USECOLOR com a **YES**, els altres com a **DEFAULT**). Edita’ls a la pestanya Attributes and Abilities (atributs i habilitats) perquè un personatge es diferenciï de la configuració global.',
+          'HealthColors afegeix aquests atributs a un personatge la primera vegada que el processa (USECOLOR com a **YES**, els altres com a **DEFAULT**). Edita’ls a la pestanya Attributes and Abilities del full perquè un personatge es diferenciï de la configuració global.',
         colAttribute: 'Atribut',
         colControls: 'Controla',
         colValues: 'Valors',
@@ -1041,7 +1041,7 @@ const HealthColorsMod = (() => {
         off: '(desactivat)',
         deathSaves: 'Integració de salvacions contra la mort',
         deathSavesBody:
-          'Desactivada per defecte; activa-la amb **!aura deathsaves on**. Per als personatges jugadors a 0 PV mostra **moribund** (per defecte skull), **estable** després de 3 èxits (per defecte green) i **mort** després de 3 fracassos (X vermella), seguint automàticament els camps de salvació vigilats. Els PNJ mantenen el marcador de mort normal. Regles per ordre: 3 o més fracassos = mort, si no 3 o més èxits = estable, si no moribund. Curar per sobre de 0 PV esborra els marcadors.',
+          'Desactivada per defecte; activa-la amb **!aura deathsaves on**. Per als personatges jugadors a 0 PV mostra **moribund** (per defecte skull), **estable** després de 3 èxits (per defecte green) i **mort** després de 3 fracassos (X vermella), seguint automàticament els camps de salvació vigilats. Els PNJ només reben el marcador de mort. Regles per ordre: 3 o més fracassos = mort, si no 3 o més èxits = estable, si no moribund. Curar per sobre de 0 PV esborra els marcadors.',
         deathSavesFields:
           'Camps vigilats: èxit {success}, fracàs {failure}. Per a un marcador personalitzat com Unconscious, obtén-ne l’etiqueta exacta amb **!aura deathsaves markers**. Els fulls de D&D 2024 (Beacon) necessiten Mod Script Sandbox v{version} (Game Settings → Mod Scripts). Aquesta partida: {sandbox}.',
         tokenMod:
@@ -1063,14 +1063,14 @@ const HealthColorsMod = (() => {
       tips: {
         heading: 'Consells i resolució de problemes',
         items: [
-          '**Visibilitat de l’aura:** el radi de l’anell és en unitats de pàgina des de la vora de la fitxa. El valor per defecte 0.35 pot quedar discret; augmenta’l (p. ex. 3) o fes servir una forma de contorn per a un anell més marcat.',
+          '**Visibilitat de l’aura:** el radi de l’anell és en unitats de pàgina des de la vora de la fitxa. El valor per defecte, 0,35, pot quedar discret; augmenta’l (p. ex. 3) o fes servir una forma de contorn per a un anell més marcat.',
           '**Canvis manuals:** en mode aura, els canvis manuals de color, radi o forma de l’Aura 1 es desfan quan canvien els PV o es desa la fitxa. Fes servir la forma Keep per gestionar tu les formes, o el mode tint per deixar lliure l’Aura 1.',
           '**Forma Auto:** Auto fa servir Hex a les pàgines amb quadrícula hexagonal (vertical o horitzontal) quan el radi és com a mínim una cel·la (p. ex. 5 ft), i Circle en cas contrari. Roll20 dibuixa les aures hexagonals i quadrades en cel·les senceres, així que un radi petit mostra poc o res amb aquestes formes.',
           '**Actualitzat des de la 2.3 o anterior:** si la forma de l’Aura 1 mostra Keep, l’antic Circle per defecte es va canviar perquè no es modifiquessin les formes existents. Tria Auto o una altra forma perquè HealthColors la gestioni.',
           '**Canvis de paleta:** canviar la paleta, el radi, la forma, l’opacitat o el bloqueig de jugadors actualitza totes les fitxes immediatament.',
-          '**Fitxes soltes:** activa Segueix fitxes no vinculades per acolorir fitxes que no estan vinculades a cap personatge.',
+          '**Fitxes no vinculades:** activa Segueix fitxes no vinculades per acolorir fitxes que no estan vinculades a cap personatge.',
           '**Sense PV màxims:** una fitxa sense màxim a la barra de salut es queda sense color fins que se n’estableixi un.',
-          '**Barra 4:** la barra 4 només funciona quan Game Settings → Maximum Token Bubbles/Bars (màxim de bombolles/barres per fitxa) està a 4.',
+          '**Barra 4:** la barra 4 només funciona quan Game Settings → Maximum Token Bubbles/Bars està a 4.',
           '**«No s’ha trobat l’efecte …»:** un efecte personalitzat que vas triar (curació o ferida global, o l’USEBLOOD o USEHEAL d’un personatge) ja no existeix. Executa !aura listfx i tria un efecte vàlid; mentrestant sona l’esclat per defecte.',
           '**Els colors dels efectes no quadren:** algunes combinacions de sandbox i navegador dibuixen els colors dels efectes amb poca precisió. HealthColors actualitza els seus efectes per defecte i els genera per id per mantenir els colors estables; !aura reset-fx els refà.',
           '**Els marcadors de salvació contra la mort no s’actualitzen:** amb els fulls de D&D 2024, canvia la partida a Mod Script Sandbox v1.5. Fes servir !aura deathsaves debug sobre la fitxa, i !aura deathsaves sync per tornar-ho a comprovar.',
@@ -1085,7 +1085,7 @@ const HealthColorsMod = (() => {
         healthBar: 'Barra de salut',
         mode: 'Mode',
         palette: 'Paleta',
-        perc: 'Mostra a PV % o menys (PJ / PNJ)',
+        perc: 'Mostra amb % de PV o menys (PJ / PNJ)',
         track: 'Segueix PJ / PNJ',
         dead: 'Marcador de mort en PJ / PNJ',
         radius: 'Radi de l’Aura 1 (unitats)',
@@ -1105,7 +1105,7 @@ const HealthColorsMod = (() => {
         switch: 'Fes clic en un codi per canviar a aquell idioma.',
         colCode: 'Codi',
         colName: 'Idioma',
-        colNative: 'Nom propi',
+        colNative: 'Nom original',
       },
       credits: {
         heading: 'Crèdits',
@@ -1134,7 +1134,7 @@ const HealthColorsMod = (() => {
       unknownCharacter: '未知角色（{id}）',
       fields: '{count} 個欄位',
       tint: '染色',
-      aura1: 'Aura 1',
+      aura1: '光環 1',
       redX: '紅色 X',
     },
     welcome: {
@@ -1166,7 +1166,7 @@ const HealthColorsMod = (() => {
       updateSelected: '立即為所選棋子重新上色',
       refreshAll: '為頁面上所有棋子重新上色',
       postSettings: '將這些設定的唯讀副本張貼到遊戲聊天室',
-      tint: '在 Aura 1 光環與棋子染色之間切換',
+      tint: '在光環 1 與棋子染色之間切換',
       perc: '0 = 永不，100 = 總是',
       names: '是 = 總是顯示，否 = 總是隱藏，關閉 = 不更動棋子設定',
     },
@@ -1200,7 +1200,7 @@ const HealthColorsMod = (() => {
         general: '一般',
         tracking: '追蹤與標記',
         names: '名牌',
-        aura: 'Aura 1 光環',
+        aura: '光環 1',
         fx: '特效與音效',
         deathSaves: '死亡豁免整合',
         reference: '參考值（不套用）',
@@ -1233,16 +1233,16 @@ const HealthColorsMod = (() => {
         dyingStable: '瀕死 / 穩定標記',
         deadMarker: '死亡標記',
         tools: '工具',
-        aura1Colour: 'Aura 1 顏色',
-        aura2RadiusShape: 'Aura 2 半徑 / 形狀',
-        aura2Colour: 'Aura 2 顏色',
+        aura1Colour: '光環 1 顏色',
+        aura2RadiusShape: '光環 2 半徑 / 形狀',
+        aura2Colour: '光環 2 顏色',
         language: '語言',
         showReady: '載入時顯示就緒訊息',
       },
       notes: {
-        ownersShared: '與 DeathTracker 共用：在這裡變更，那邊也會一起變更。',
+        ownersShared: '與 DeathTracker 共用：在這裡變更，DeathTracker 中也會一起變更。',
         ownersAlone: '未安裝 DeathTracker，因此除非設為關閉，否則由 HealthColors 負責這些項目。',
-        tintOn: '染色模式已開啟：切回 Aura 1 時才會套用這些設定。',
+        tintOn: '染色模式已開啟：切回光環 1 時才會套用這些設定。',
         deathSavesElsewhere: '死亡豁免與 0 HP 標記由 {owner} 負責，因此不會使用這些設定。',
         sandbox: 'Beacon 角色卡需要 Mod Script Sandbox v{version} 才能即時同步死亡豁免（本遊戲：{sandbox}）。',
       },
@@ -1310,7 +1310,7 @@ const HealthColorsMod = (() => {
         colSet: '設定',
         colName: '自訂特效',
         colId: 'Id',
-        empty: '本遊戲還沒有自訂特效（可在 Effects menu（特效選單）中製作）。',
+        empty: '本遊戲還沒有自訂特效（可在 Effects 選單（特效）中製作）。',
         builtin: '內建特效以「類型-顏色」命名，例如 glow-holy 或 explode-blood。',
         types: '類型：{list}',
         colours: '顏色：{list}',
@@ -1359,11 +1359,11 @@ const HealthColorsMod = (() => {
       ],
       beaconOld: [
         '本遊戲執行的是 **Mod Script Sandbox {sandbox}**，因此讀到的是角色卡預設值（通常全為 0），標記將「不會」跟隨角色卡。',
-        '請到 Game Settings → Mod (API) Scripts → Mod Script Sandbox 切換為 **v1.5 (Latest)**，然後重新啟動。之後 API 主控台的啟動橫幅應顯示 **Sandbox [v1.5 …]**。',
+        '請到 Game Settings → Mod (API) Scripts → Mod Script Sandbox 切換為 **v1.5 (Latest)**，然後按 Restart 重新啟動。之後 API 主控台的啟動橫幅應顯示 **Sandbox [v1.5 …]**。',
       ],
       beaconUnknown: [
         '此沙盒未回報版本，請查看 API 主控台的啟動橫幅：',
-        '**Sandbox [v1.0 …]**：讀到的是角色卡預設值（通常全為 0），標記將「不會」跟隨角色卡。請到 Game Settings → Mod (API) Scripts → Mod Script Sandbox 切換為 **v1.5 (Latest)**，然後重新啟動。',
+        '**Sandbox [v1.0 …]**：讀到的是角色卡預設值（通常全為 0），標記將「不會」跟隨角色卡。請到 Game Settings → Mod (API) Scripts → Mod Script Sandbox 切換為 **v1.5 (Latest)**，然後按 Restart 重新啟動。',
         '**Sandbox [v1.5 …]**：設定正確，可忽略此通知。',
       ],
       beaconOnce: '每次沙盒啟動只顯示一次。**!aura deathsaves debug** 會顯示每個棋子的這些詳細資訊。',
@@ -1432,7 +1432,7 @@ const HealthColorsMod = (() => {
       subtitle: '說明與參考',
       overview: {
         heading: '概覽',
-        body: 'HealthColors 會依生命值為每個棋子上色，讓大家一眼就看出它傷得多重。在 **光環模式** 下會畫出 Aura 1 生命光環；在 **染色模式** 下會為整個棋子染色。顏色會沿著所選色盤從健康漸變到受傷，0 HP 時變黑，高於最大 HP 時變藍。輸入 **!aura** 開啟設定選單。此講義僅供 GM 閱讀，每次腳本載入或設定變更時都會重建。',
+        body: 'HealthColors 會依生命值為每個棋子上色，讓大家一眼就看出它傷得多重。在 **光環模式** 下會畫出生命光環（光環 1）；在 **染色模式** 下會為整個棋子染色。顏色會沿著所選色盤從健康漸變到受傷，0 HP 時變黑，高於最大 HP 時變藍。輸入 **!aura** 開啟設定選單。此講義僅供 GM 閱讀，每次腳本載入或設定變更時都會重建。',
       },
       commands: {
         heading: '指令',
@@ -1442,7 +1442,7 @@ const HealthColorsMod = (() => {
           general: '一般',
           owners: '分工（與 DeathTracker 共用）',
           health: '生命值追蹤',
-          aura: 'Aura 1 生命光環（光環模式）',
+          aura: '以光環 1 顯示生命光環（光環模式）',
           reference: '參考值（不套用到棋子）',
           names: '名牌',
           fx: '特效與音效',
@@ -1461,7 +1461,7 @@ const HealthColorsMod = (() => {
         ownerColours: '由誰依生命值為棋子上色（光環或染色）。',
         ownerEffects: '由誰播放受傷與治療特效。',
         bar: '選擇存放 HP 的棋子條。生命條 4 需要將 Maximum Token Bubbles/Bars（棋子泡泡/條的上限）設為 4。',
-        tint: '在 Aura 1 模式與染色模式之間切換。',
+        tint: '在光環 1 模式與染色模式之間切換。',
         palette: '選擇生命顏色色盤。',
         perc: 'HP % 等於或低於此值時顯示顏色：0 = 永不，100 = 總是。',
         pcNpc: '追蹤玩家角色或 NPC 棋子的生命值。',
@@ -1470,11 +1470,11 @@ const HealthColorsMod = (() => {
         size: '光環在棋子邊緣外的半徑，以頁面單位計（通常為呎）。預設 0.35。',
         a1shape: '光環形狀：Auto、Auto Border、Keep、Circle、Square、Hex、Circle Border、Square Border 或 Hex Border。',
         opacity: '光環不透明度百分比。100 = 完全不透明。',
-        lock: '禁止（或允許）控制棋子的玩家編輯 Aura 1。',
-        a1tint: 'Aura 1 顏色參考（光環模式會依生命值為光環上色）。',
-        a2size: 'Aura 2 半徑參考。',
-        a2shape: 'Aura 2 形狀參考（Roll20 六種形狀之一）。',
-        a2tint: 'Aura 2 顏色參考。',
+        lock: '禁止（或允許）控制棋子的玩家編輯光環 1。',
+        a1tint: '光環 1 顏色參考（光環模式會依生命值為光環上色）。',
+        a2size: '光環 2 半徑參考。',
+        a2shape: '光環 2 形狀參考（Roll20 六種形狀之一）。',
+        a2tint: '光環 2 顏色參考。',
         gmpc: 'GM 是否看見 PC 名牌：是 = 總是，否 = 永不，關閉 = 不更動 Roll20 設定。',
         gmnpc: 'GM 是否看見 NPC 名牌。',
         pcpc: '玩家是否看見 PC 名牌。',
@@ -1499,7 +1499,7 @@ const HealthColorsMod = (() => {
       },
       shapes: {
         heading: '光環形狀與外觀',
-        intro: '在光環模式下，HealthColors 會接管每個已上色棋子的 Aura 1，並設定：',
+        intro: '在光環模式下，HealthColors 會接管每個已上色棋子的光環 1，並設定：',
         colSetting: '設定',
         colCommand: '指令',
         colDesc: '作用',
@@ -1507,13 +1507,13 @@ const HealthColorsMod = (() => {
         radiusDesc: '棋子邊緣外的頁面單位（標準 5 ft 網格上為呎）。',
         shape: '形狀',
         shapeDesc:
-          '**Auto** = 在六角網格頁面上且半徑至少一格時使用 Hex，否則使用 Circle。**Auto Border** = 對應的外框版本。**Keep** = 永不更改棋子的形狀。也可選擇 Circle、Square、Hex、Circle Border、Square Border 或 Hex Border。外框形狀只畫輪廓，不會為棋子加上陰影。兩個字的形狀輸入時可加或不加空格。',
+          '**Auto** = 在六角網格頁面上且半徑至少一格時使用 Hex，否則使用 Circle。**Auto Border** = 對應的外框版本。**Keep** = 永不更改棋子的形狀。也可選擇 Circle、Square、Hex、Circle Border、Square Border 或 Hex Border。外框形狀只畫出輪廓，不會為棋子填色。由兩個英文單字組成的形狀，輸入時可加或不加空格。',
         opacity: '不透明度',
         opacityDesc: '低於 100 時，地圖會透過光環顯示出來。',
         lock: '玩家鎖定',
-        lockDesc: '在 HealthColors 管理 Aura 1 期間，禁止控制棋子的玩家編輯它。',
+        lockDesc: '在 HealthColors 管理光環 1 期間，禁止控制棋子的玩家編輯它。',
         after:
-          '變更其中任何一項都會立即重新整理所有棋子。在光環模式下，手動對 Aura 1 的變更會在 HP 變化或棋子儲存時被還原（使用形狀 **Keep** 可自行管理形狀）。切換到染色模式會清除 Aura 1、將其形狀恢復為 Circle（Keep 除外），並讓玩家可以再次編輯。HealthColors 從不更動 Aura 2。',
+          '變更其中任何一項都會立即重新整理所有棋子。在光環模式下，手動對光環 1 的變更會在 HP 變化或棋子儲存時被還原（使用形狀 **Keep** 可自行管理形狀）。切換到染色模式會清除光環 1、將其形狀恢復為 Circle（Keep 除外），並讓玩家可以再次編輯。HealthColors 從不更動光環 2。',
       },
       palettes: {
         heading: '色盤',
@@ -1575,11 +1575,11 @@ const HealthColorsMod = (() => {
         heading: '提示與疑難排解',
         items: [
           '**光環可見度：** 光環半徑以頁面單位從棋子邊緣起算。預設 0.35 可能不太明顯；可以調高（例如 3）或改用外框形狀，讓光環更醒目。',
-          '**手動變更：** 在光環模式下，手動變更 Aura 1 的顏色、半徑或形狀，會在 HP 變化或棋子儲存時被還原。使用形狀 Keep 可自行管理形狀，或改用染色模式讓 Aura 1 保持空閒。',
+          '**手動變更：** 在光環模式下，手動變更光環 1 的顏色、半徑或形狀，會在 HP 變化或棋子儲存時被還原。使用形狀 Keep 可自行管理形狀，或改用染色模式讓光環 1 可自由使用。',
           '**Auto 形狀：** 在六角網格頁面（直向或橫向）上，當半徑至少一格（例如 5 ft）時 Auto 使用 Hex，否則使用 Circle。Roll20 以整格繪製六角與方形光環，因此半徑太小時這些形狀幾乎看不到。',
-          '**從 2.3 或更早版本升級：** 若 Aura 1 形狀顯示 Keep，是因為舊的預設值 Circle 已被切換，以免更動既有形狀。選擇 Auto 或其他形狀即可交由 HealthColors 管理。',
+          '**從 2.3 或更早版本升級：** 若光環 1 形狀顯示 Keep，是因為舊的預設值 Circle 已被切換，以免更動既有形狀。選擇 Auto 或其他形狀即可交由 HealthColors 管理。',
           '**色盤變更：** 變更色盤、半徑、形狀、不透明度或玩家鎖定，都會立即重新整理所有棋子。',
-          '**單次棋子：** 開啟「追蹤未連結的棋子」，即可為未連結到角色的棋子上色。',
+          '**未連結的棋子：** 開啟「追蹤未連結的棋子」，即可為未連結到角色的棋子上色。',
           '**缺少最大 HP：** 生命條沒有最大值的棋子在設定最大值之前不會上色。',
           '**生命條 4：** 只有當 Game Settings → Maximum Token Bubbles/Bars（棋子泡泡/條的上限）設為 4 時，生命條 4 才有作用。',
           '**「找不到特效 …」：** 你選擇的自訂特效（全域治療或受傷，或角色的 USEBLOOD 或 USEHEAL）已不存在。執行 !aura listfx 並選擇有效的特效；在此期間會播放預設爆發特效。',
@@ -1599,10 +1599,10 @@ const HealthColorsMod = (() => {
         perc: 'HP % 等於或低於時顯示（PC / NPC）',
         track: '追蹤 PC / NPC',
         dead: 'PC / NPC 的死亡標記',
-        radius: 'Aura 1 半徑（單位）',
-        shape: 'Aura 1 形狀',
-        opacity: 'Aura 1 不透明度 %',
-        lock: '鎖定 Aura 1（玩家）',
+        radius: '光環 1 半徑（單位）',
+        shape: '光環 1 形狀',
+        opacity: '光環 1 不透明度 %',
+        lock: '鎖定光環 1（玩家）',
         oneOff: '追蹤未連結的棋子',
         fx: '治療 / 受傷特效',
         deathSound: '死亡音效',
@@ -1665,7 +1665,7 @@ const HealthColorsMod = (() => {
       openHelp: 'Otevřít nápovědu',
       rebuildHelp: 'Znovu vytvořit nápovědu',
       listFx: 'Seznam efektů',
-      syncSelected: 'Synchronizovat vybrané',
+      syncSelected: 'Synchr. vybrané',
       markers: 'Značky',
       heal: 'Léčení',
       hurt: 'Zranění',
@@ -1677,7 +1677,7 @@ const HealthColorsMod = (() => {
       updateSelected: 'Hned znovu obarvit vybrané žetony',
       refreshAll: 'Znovu obarvit všechny žetony na stránce',
       postSettings: 'Zveřejnit kopii tohoto nastavení jen pro čtení do herního chatu',
-      tint: 'Přepnout mezi prstencem Aura 1 a tónováním žetonu',
+      tint: 'Přepnout mezi prstencem Aury 1 a tónováním žetonu',
       perc: '0 = nikdy, 100 = vždy',
       names: 'Ano = vždy zobrazit, Ne = vždy skrýt, Vyp. = nechat nastavení žetonu beze změny',
     },
@@ -1699,7 +1699,7 @@ const HealthColorsMod = (() => {
       stableMarker: 'Značka stabilizace',
       colour: 'Barva (6místný hex)',
       language: 'Jazyk',
-      ownerDeathSaves: 'Záchrany proti smrti a značky při 0 HP',
+      ownerDeathSaves: 'Záchranné hody proti smrti a značky při 0 HP',
       ownerColours: 'Barvy zdraví',
       ownerEffects: 'Efekty zranění a léčení',
     },
@@ -1711,15 +1711,15 @@ const HealthColorsMod = (() => {
         general: 'Obecné',
         tracking: 'Sledování a značky',
         names: 'Jmenovky',
-        aura: 'Prstenec Aura 1',
+        aura: 'Prstenec Aury 1',
         fx: 'Efekty a zvuk',
-        deathSaves: 'Integrace záchran proti smrti',
+        deathSaves: 'Integrace záchranných hodů proti smrti',
         reference: 'Referenční hodnoty (nepoužívají se)',
       },
       rows: {
         enabled: 'Zapnuto',
         healthBar: 'Pruh zdraví',
-        colourWith: 'Barvit pomocí',
+        colourWith: 'Čím barvit',
         palette: 'Paleta',
         showAtOrBelow: 'Zobrazit při HP % nebo méně',
         percValue: 'PC {pc} / NPC {npc}',
@@ -1733,7 +1733,7 @@ const HealthColorsMod = (() => {
         radius: 'Poloměr (jednotky)',
         shape: 'Tvar',
         opacity: 'Neprůhlednost %',
-        lock: 'Zamknout pro hráče',
+        lock: 'Zámek pro hráče',
         fx: 'Efekty léčení / zranění',
         healFx: 'Efekt léčení',
         hurtFx: 'Efekt zranění',
@@ -1744,25 +1744,25 @@ const HealthColorsMod = (() => {
         dyingStable: 'Značka umírání / stabilizace',
         deadMarker: 'Značka smrti',
         tools: 'Nástroje',
-        aura1Colour: 'Barva Aura 1',
-        aura2RadiusShape: 'Poloměr / tvar Aura 2',
-        aura2Colour: 'Barva Aura 2',
+        aura1Colour: 'Barva Aury 1',
+        aura2RadiusShape: 'Poloměr / tvar Aury 2',
+        aura2Colour: 'Barva Aury 2',
         language: 'Jazyk',
         showReady: 'Zpráva o připravenosti při startu',
       },
       notes: {
         ownersShared: 'Sdíleno s DeathTracker: když to změníš tady, změní se to i tam.',
         ownersAlone: 'DeathTracker není nainstalován, takže to obstarává HealthColors, pokud není nastaveno Vyp.',
-        tintOn: 'Režim tónování je zapnutý: tato nastavení platí, až se přepneš zpět na Aura 1.',
+        tintOn: 'Režim tónování je zapnutý: tato nastavení platí, až se přepneš zpět na Auru 1.',
         deathSavesElsewhere:
-          'Záchrany proti smrti a značky při 0 HP obstarává {owner}, takže se tato nastavení nepoužívají.',
+          'Záchranné hody proti smrti a značky při 0 HP obstarává {owner}, takže se tato nastavení nepoužívají.',
         sandbox:
-          'Deníky Beacon potřebují pro živou synchronizaci záchran proti smrti Mod Script Sandbox v{version} (tato hra: {sandbox}).',
+          'Deníky Beacon potřebují pro živou synchronizaci záchranných hodů proti smrti Mod Script Sandbox v{version} (tato hra: {sandbox}).',
       },
     },
     owners: {
       areas: {
-        deathSaves: 'Záchrany proti smrti a značky při 0 HP',
+        deathSaves: 'Záchranné hody proti smrti a značky při 0 HP',
         colours: 'Barvy zdraví',
         effects: 'Efekty zranění a léčení',
       },
@@ -1776,7 +1776,7 @@ const HealthColorsMod = (() => {
       updating: 'Aktualizuji žetony…',
       barSet: 'Pruh zdraví nastaven na {bar}. Obnovuji všechny žetony…',
       barInvalid:
-        'Neplatný pruh „{bar}“. Použij **!aura bar 1**, 2, 3 nebo 4 (pruh 4 vyžaduje Maximum Token Bubbles/Bars (max. počet bublin/pruhů žetonu) nastavené na 4).',
+        'Neplatný pruh „{bar}“. Použij **!aura bar 1**, 2, 3 nebo 4 (pruh 4 vyžaduje nastavení Maximum Token Bubbles/Bars na 4).',
       handoutRebuilt: 'Handout s nápovědou znovu vytvořen.',
       handoutFailed: 'Handout s nápovědou se nepodařilo vytvořit. Podívej se do konzole API.',
       stateReset: 'Všechna nastavení jsou zpět na výchozích hodnotách.',
@@ -1825,7 +1825,7 @@ const HealthColorsMod = (() => {
         colSet: 'Nastavit',
         colName: 'Vlastní efekt',
         colId: 'Id',
-        empty: 'V této hře zatím nejsou žádné vlastní efekty (vytvoříš je v Effects menu (nabídka efektů)).',
+        empty: 'V této hře zatím nejsou žádné vlastní efekty (vytvoříš je v nabídce Effects).',
         builtin: 'Vestavěné efekty se jmenují typ-barva, například glow-holy nebo explode-blood.',
         types: 'Typy: {list}',
         colours: 'Barvy: {list}',
@@ -1834,21 +1834,20 @@ const HealthColorsMod = (() => {
       },
     },
     deathSaves: {
-      enabled:
-        'Integrace záchran proti smrti je zapnutá. Značky záchran proti smrti teď automaticky sledují hlídaná pole.',
-      disabled: 'Integrace záchran proti smrti je vypnutá.',
+      enabled: 'Integrace záchranných hodů proti smrti je zapnutá. Značky teď automaticky sledují hlídaná pole.',
+      disabled: 'Integrace záchranných hodů proti smrti je vypnutá.',
       markerMissingDying:
         'Značka umírání „{tag}“ v této hře neexistuje, takže se nezobrazí. Spusť **!aura deathsaves markers** pro správné štítky a pak **!aura deathsaves dyingmarker <tag>**.',
       markerMissingStable:
         'Značka stabilizace „{tag}“ v této hře neexistuje, takže se nezobrazí. Spusť **!aura deathsaves markers** pro správné štítky a pak **!aura deathsaves stablemarker <tag>**.',
-      isOff: 'Integrace záchran proti smrti je vypnutá. Nejdřív ji zapni pomocí **!aura deathsaves on**.',
+      isOff: 'Integrace záchranných hodů proti smrti je vypnutá. Nejdřív ji zapni pomocí **!aura deathsaves on**.',
       handledBy:
-        'Záchrany proti smrti obstarává {owner}, ne HealthColors. Změň to pomocí **!aura owner deathsaves HealthColors**.',
+        'Záchranné hody proti smrti obstarává {owner}, ne HealthColors. Změň to pomocí **!aura owner deathsaves HealthColors**.',
       selectForSync: 'Vyber žetony a pak spusť **!aura deathsaves sync**.',
       syncQueued:
-        'Synchronizace záchran proti smrti zařazena pro hráčské postavy: {synced}. Přeskočeno NPC: {npcs}, nepropojených nebo chybějících výběrů: {unlinked}.',
-      successSet: 'Pole úspěchů záchran proti smrti nastavena na „{fields}“.',
-      failureSet: 'Pole neúspěchů záchran proti smrti nastavena na „{fields}“.',
+        'Synchronizace záchranných hodů proti smrti zařazena pro hráčské postavy: {synced}. Přeskočeno NPC: {npcs}, nepropojených nebo chybějících výběrů: {unlinked}.',
+      successSet: 'Pole úspěchů záchranných hodů proti smrti nastavena na „{fields}“.',
+      failureSet: 'Pole neúspěchů záchranných hodů proti smrti nastavena na „{fields}“.',
       dyingDisabled: 'Značka umírání vypnuta.',
       stableDisabled: 'Značka stabilizace vypnuta.',
       dyingSet: 'Značka umírání nastavena na „{tag}“.',
@@ -1858,7 +1857,7 @@ const HealthColorsMod = (() => {
       stableSetMissing:
         'Značka stabilizace nastavena na „{tag}“, ale v této hře neexistuje a nezobrazí se. Spusť **!aura deathsaves markers** a najdi přesný štítek (vlastní značky vypadají jako Name::id).',
       usage:
-        'Záchrany proti smrti: použij on, off, toggle, success <field,…>, failure <field,…>, dyingmarker <marker>, stablemarker <marker>, markers, attrs <filter>, watch [status|reset|off], watchstatus, sync nebo debug.',
+        'Záchranné hody proti smrti: použij on, off, toggle, success <field,…>, failure <field,…>, dyingmarker <marker>, stablemarker <marker>, markers, attrs <filter>, watch [status|reset|off], watchstatus, sync nebo debug.',
       markers: {
         title: 'Značky kampaně',
         intro: 'Tlačítky nastavíš značku **umírání** nebo **stabilizace**.',
@@ -1871,7 +1870,7 @@ const HealthColorsMod = (() => {
     },
     sandbox: {
       beaconNotice: [
-        '**{character}**: záchrany proti smrti nejsou uloženy jako starší atributy (deník Beacon, např. D&D 2024).',
+        '**{character}**: záchranné hody proti smrti nejsou uloženy jako starší atributy (deník Beacon, např. D&D 2024).',
         'HealthColors je čte přes API položek deníku, které vrací **živé** hodnoty jen na **Mod Script Sandbox v{version}** nebo novějším.',
       ],
       beaconOld: [
@@ -1888,14 +1887,14 @@ const HealthColorsMod = (() => {
       unknown: 'neznámá',
     },
     debug: {
-      title: 'Ladění záchran proti smrti',
+      title: 'Ladění záchranných hodů proti smrti',
       selectForDebug: 'Vyber žeton a pak spusť **!aura deathsaves debug**.',
       token: 'Žeton',
       character: 'Postava',
       isPlayer: 'Hráčská postava',
       bar: 'Pruh zdraví',
       barValue: '{bar}: hodnota „{value}“, max „{max}“',
-      on: 'Integrace záchran proti smrti zapnutá',
+      on: 'Integrace záchranných hodů proti smrti zapnutá',
       successFields: 'Pole úspěchů',
       failureFields: 'Pole neúspěchů',
       resolved: 'Načtené hodnoty',
@@ -1907,11 +1906,11 @@ const HealthColorsMod = (() => {
       legacyValue: 'celkem {total}; hlídaná pole uložená jako starší atributy: {hits}/{watched}',
       markersNow: 'Aktuální značky',
       beaconOld:
-        'Záchrany proti smrti nejsou na tomto deníku (Beacon) staršími atributy a tato hra běží na Mod Script Sandbox {sandbox}. Živé čtení vyžaduje v{version}: na v1.0 se hodnoty čtou jako výchozí hodnoty deníku a značky nebudou sledovat deník.',
+        'Záchranné hody proti smrti nejsou na tomto deníku (Beacon) staršími atributy a tato hra běží na Mod Script Sandbox {sandbox}. Živé čtení vyžaduje v{version}: na v1.0 se hodnoty čtou jako výchozí hodnoty deníku a značky nebudou sledovat deník.',
       beaconUnknown:
-        'Záchrany proti smrti nejsou na tomto deníku (Beacon) staršími atributy. Živé čtení vyžaduje Mod Script Sandbox v{version}; tento sandbox nenahlásil svou verzi, takže se podívej na úvodní banner konzole API.',
+        'Záchranné hody proti smrti nejsou na tomto deníku (Beacon) staršími atributy. Živé čtení vyžaduje Mod Script Sandbox v{version}; tento sandbox nenahlásil svou verzi, takže se podívej na úvodní banner konzole API.',
       beaconOk:
-        'Záchrany proti smrti nejsou na tomto deníku (Beacon) staršími atributy; čtou se živě přes API položek deníku.',
+        'Záchranné hody proti smrti nejsou na tomto deníku (Beacon) staršími atributy; čtou se živě přes API položek deníku.',
       attrs: {
         selectFirst: 'Vyber žeton a pak spusť **!aura deathsaves attrs [filter]**.',
         notLinked: 'Vybraný žeton není propojen s postavou.',
@@ -1920,12 +1919,12 @@ const HealthColorsMod = (() => {
       },
       watch: {
         selectFirst: 'Vyber žetony a pak spusť **!aura deathsaves watch** (nebo watch reset či watch off).',
-        noFields: 'Nejsou žádná pole záchran proti smrti k hlídání. Nejdřív nastav pole úspěchů a neúspěchů.',
-        disabled: 'Živé hlídání záchran proti smrti vypnuto pro {character}.',
+        noFields: 'Nejsou žádná pole záchranných hodů proti smrti k hlídání. Nejdřív nastav pole úspěchů a neúspěchů.',
+        disabled: 'Živé hlídání záchranných hodů proti smrti vypnuto pro {character}.',
         enabled: '{character}: živé hlídání zapnuto; počáteční hodnoty zaznamenány ({summary}).',
         reset: '{character}: počáteční hodnoty znovu zaznamenány ({summary}).',
         noChange: '{character}: živé hlídání zapnuto, nic se nezměnilo ({summary}).',
-        statusTitle: 'Hlídání záchran proti smrti',
+        statusTitle: 'Hlídání záchranných hodů proti smrti',
         configured: 'Hlídaná pole',
         active: 'Hlídané postavy',
         noneActive: 'Žádné postavy se nehlídají.',
@@ -1951,7 +1950,7 @@ const HealthColorsMod = (() => {
       subtitle: 'Nápověda a reference',
       overview: {
         heading: 'Přehled',
-        body: 'HealthColors barví každý žeton podle jeho zdraví, aby všichni na první pohled viděli, jak moc je zraněný. V **režimu aury** kreslí prstenec zdraví Aura 1; v **režimu tónování** tónuje celý žeton. Barvy přecházejí podle zvolené palety od zdravého ke zraněnému, při 0 HP zčernají a nad maximem HP zmodrají. Napiš **!aura** pro nabídku nastavení. Tento handout je jen pro GM a znovu se vytvoří při každém načtení skriptu nebo změně nastavení.',
+        body: 'HealthColors barví každý žeton podle jeho zdraví, aby všichni na první pohled viděli, jak moc je zraněný. V **režimu aury** kreslí prstenec zdraví Aury 1; v **režimu tónování** tónuje celý žeton. Barvy přecházejí podle zvolené palety od zdravého ke zraněnému, při 0 HP zčernají a nad maximem HP zmodrají. Napiš **!aura** pro nabídku nastavení. Tento handout je jen pro GM a znovu se vytvoří při každém načtení skriptu nebo změně nastavení.',
       },
       commands: {
         heading: 'Příkazy',
@@ -1961,11 +1960,11 @@ const HealthColorsMod = (() => {
           general: 'Obecné',
           owners: 'Kdo co obstarává (sdíleno s DeathTracker)',
           health: 'Sledování zdraví',
-          aura: 'Prstenec zdraví Aura 1 (režim aury)',
+          aura: 'Prstenec zdraví Aury 1 (režim aury)',
           reference: 'Referenční hodnoty (na žetony se nepoužívají)',
           names: 'Jmenovky',
           fx: 'Efekty a zvuk',
-          deathSaves: 'Integrace záchran proti smrti (volitelná, jen PC)',
+          deathSaves: 'Integrace záchranných hodů proti smrti (volitelná, jen PC)',
         },
         menu: 'Otevře nabídku nastavení pro GM.',
         settings: 'Zveřejní kopii nastavení jen pro čtení do herního chatu.',
@@ -1976,11 +1975,11 @@ const HealthColorsMod = (() => {
         reset: 'Vrátí všechna nastavení na výchozí hodnoty.',
         resetAll: 'Obnoví výchozí hodnoty, znovu vytvoří výchozí efekty a obnoví všechny žetony.',
         set: 'Změní nastavení, například language nebo showReadyMessage.',
-        ownerDeathSaves: 'Kdo sleduje záchrany proti smrti a nastavuje značky umírání, stabilizace a smrti.',
+        ownerDeathSaves: 'Kdo sleduje záchranné hody proti smrti a nastavuje značky umírání, stabilizace a smrti.',
         ownerColours: 'Kdo barví žetony podle zdraví (aura nebo tónování).',
         ownerEffects: 'Kdo přehrává efekty zranění a léčení.',
         bar: 'Vybere pruh žetonu, který obsahuje HP. Pruh 4 vyžaduje Maximum Token Bubbles/Bars (max. počet bublin/pruhů žetonu) nastavené na 4.',
-        tint: 'Přepíná mezi režimem Aura 1 a režimem tónování.',
+        tint: 'Přepíná mezi režimem Aury 1 a režimem tónování.',
         palette: 'Vybere paletu barev zdraví.',
         perc: 'HP %, při kterém nebo pod kterým se barva zobrazí: 0 = nikdy, 100 = vždy.',
         pcNpc: 'Sleduje zdraví na žetonech hráčských postav nebo NPC.',
@@ -1990,11 +1989,11 @@ const HealthColorsMod = (() => {
         a1shape:
           'Tvar prstence: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border nebo Hex Border.',
         opacity: 'Neprůhlednost prstence v procentech. 100 = plná.',
-        lock: 'Zakáže (nebo povolí) ovládajícím hráčům upravovat Aura 1.',
-        a1tint: 'Reference barvy Aura 1 (režim aury barví prstenec podle zdraví).',
-        a2size: 'Reference poloměru Aura 2.',
-        a2shape: 'Reference tvaru Aura 2 (kterýkoli ze šesti tvarů Roll20).',
-        a2tint: 'Reference barvy Aura 2.',
+        lock: 'Zakáže (nebo povolí) ovládajícím hráčům upravovat Auru 1.',
+        a1tint: 'Reference barvy Aury 1 (režim aury barví prstenec podle zdraví).',
+        a2size: 'Reference poloměru Aury 2.',
+        a2shape: 'Reference tvaru Aury 2 (kterýkoli ze šesti tvarů Roll20).',
+        a2tint: 'Reference barvy Aury 2.',
         gmpc: 'GM vidí jmenovky PC: Ano = vždy, Ne = nikdy, Vyp. = ponechat nastavení Roll20.',
         gmnpc: 'GM vidí jmenovky NPC.',
         pcpc: 'Hráči vidí jmenovky PC.',
@@ -2006,13 +2005,13 @@ const HealthColorsMod = (() => {
         resetFx: 'Znovu vytvoří vlastní efekty -DefaultHeal a -DefaultHurt.',
         deadfx:
           'Skladba (skladby) z Jukeboxu, která zazní, když žeton zemře (odděl čárkami pro náhodný výběr), nebo None.',
-        dsOnOff: 'Zapne nebo vypne integraci záchran proti smrti.',
+        dsOnOff: 'Zapne nebo vypne integraci záchranných hodů proti smrti.',
         dsSuccess: 'Název (názvy) pole úspěchů.',
         dsFailure: 'Název (názvy) pole neúspěchů.',
         dsDying: 'Značka pro umírající PC (výchozí skull).',
         dsStable: 'Značka pro stabilizované PC (výchozí green).',
         dsMarkers: 'Vypíše štítky stavových značek této hry.',
-        dsSync: 'Hned znovu zkontroluje značky záchran proti smrti u vybraných žetonů.',
+        dsSync: 'Hned znovu zkontroluje značky záchranných hodů proti smrti u vybraných žetonů.',
         dsDebug: 'Diagnostická zpráva pro vybrané žetony.',
         dsWatch: 'Ladicí hlídač pro hlídaná pole.',
         dsWatchStatus: 'Ladění: zobrazí hlídaná pole a postavy.',
@@ -2020,7 +2019,7 @@ const HealthColorsMod = (() => {
       },
       shapes: {
         heading: 'Tvary a vzhled aury',
-        intro: 'V režimu aury HealthColors spravuje Aura 1 na každém obarveném žetonu a nastavuje:',
+        intro: 'V režimu aury HealthColors spravuje Auru 1 na každém obarveném žetonu a nastavuje:',
         colSetting: 'Nastavení',
         colCommand: 'Příkaz',
         colDesc: 'Co dělá',
@@ -2032,9 +2031,9 @@ const HealthColorsMod = (() => {
         opacity: 'Neprůhlednost',
         opacityDesc: 'Pod 100 prosvítá mapa prstencem.',
         lock: 'Zámek pro hráče',
-        lockDesc: 'Zabrání ovládajícím hráčům upravovat Aura 1, dokud ji spravuje HealthColors.',
+        lockDesc: 'Zabrání ovládajícím hráčům upravovat Auru 1, dokud ji spravuje HealthColors.',
         after:
-          'Změna kteréhokoli z těchto nastavení hned obnoví všechny žetony. Ruční změny Aura 1 v režimu aury se vrátí, když se změní HP nebo se žeton uloží (s tvarem **Keep** spravuješ tvary sám). Přepnutí do režimu tónování vymaže Aura 1, vrátí její tvar na Circle (pokud není Keep) a hráči ji mohou znovu upravovat. Aura 2 HealthColors nikdy nemění.',
+          'Změna kteréhokoli z těchto nastavení hned obnoví všechny žetony. Ruční změny Aury 1 v režimu aury se vrátí, když se změní HP nebo se žeton uloží (s tvarem **Keep** spravuješ tvary sám). Přepnutí do režimu tónování vymaže Auru 1, vrátí její tvar na Circle (pokud není Keep) a hráči ji mohou znovu upravovat. Auru 2 HealthColors nikdy nemění.',
       },
       palettes: {
         heading: 'Barevné palety',
@@ -2072,9 +2071,9 @@ const HealthColorsMod = (() => {
         notInstalled: '(není nainstalováno)',
         on: '(zap.)',
         off: '(vyp.)',
-        deathSaves: 'Integrace záchran proti smrti',
+        deathSaves: 'Integrace záchranných hodů proti smrti',
         deathSavesBody:
-          'Ve výchozím stavu vypnutá; zapni ji pomocí **!aura deathsaves on**. U hráčských postav při 0 HP zobrazuje **umírání** (výchozí skull), **stabilizaci** po 3 úspěších (výchozí green) a **smrt** po 3 neúspěších (Červené X) a automaticky sleduje hlídaná pole záchran proti smrti. NPC si ponechávají obyčejnou značku smrti. Pravidla v pořadí: 3 a více neúspěchů = smrt, jinak 3 a více úspěchů = stabilizace, jinak umírání. Léčení nad 0 HP značky odstraní.',
+          'Ve výchozím stavu vypnutá; zapni ji pomocí **!aura deathsaves on**. U hráčských postav při 0 HP zobrazuje **umírání** (výchozí skull), **stabilizaci** po 3 úspěších (výchozí green) a **smrt** po 3 neúspěších (Červené X) a automaticky sleduje hlídaná pole záchranných hodů proti smrti. NPC si ponechávají obyčejnou značku smrti. Pravidla v pořadí: 3 a více neúspěchů = smrt, jinak 3 a více úspěchů = stabilizace, jinak umírání. Léčení nad 0 HP značky odstraní.',
         deathSavesFields:
           'Hlídaná pole: úspěch {success}, neúspěch {failure}. Přesný štítek vlastní značky, například Unconscious, zjistíš pomocí **!aura deathsaves markers**. Deníky D&D 2024 (Beacon) vyžadují Mod Script Sandbox v{version} (Game Settings → Mod Scripts). Tato hra: {sandbox}.',
         tokenMod:
@@ -2082,7 +2081,7 @@ const HealthColorsMod = (() => {
         smartAoe:
           'Když je nainstalovaný SmartAoE, HealthColors poslouchá jeho změny žetonů, takže plošné zranění a léčení přebarví žetony a aktualizují značky smrti. Pokud má AoE nastavenou zeroHPmarker, použije se značka SmartAoE: HealthColors nepřidá žádnou značku smrti (ani umírání) žetonu s 0 HP, který už nese značku 0 HP od SmartAoE. Zvuk smrti se přesto přehraje.',
         deathTracker:
-          'HealthColors i DeathTracker 1.0 nebo novější umí sledovat záchrany proti smrti se značkami umírání, stabilizace a smrti, barvit žetony podle zdraví a přehrávat efekty zranění a léčení. Volba Kdo co obstarává v nabídce vybírá pro každou oblast HealthColors, DeathTracker nebo Vyp. a nastavení DeathTracker ukazuje stejnou volbu: změna v kterémkoli Modu platí pro oba. Na začátku obstarává DeathTracker záchrany proti smrti a HealthColors barvy a efekty; bez DeathTracker obstarává HealthColors všechny tři. Zvuk smrti a jmenovky má vždy na starost HealthColors a značku zkrvavení vždy DeathTracker.',
+          'HealthColors i DeathTracker 1.0 nebo novější umí sledovat záchranné hody proti smrti se značkami umírání, stabilizace a smrti, barvit žetony podle zdraví a přehrávat efekty zranění a léčení. Volba Kdo co obstarává v nabídce vybírá pro každou oblast HealthColors, DeathTracker nebo Vyp. a nastavení DeathTracker ukazuje stejnou volbu: změna v kterémkoli Modu platí pro oba. Na začátku obstarává DeathTracker záchranné hody proti smrti a HealthColors barvy a efekty; bez DeathTracker obstarává HealthColors všechny tři. Zvuk smrti a jmenovky má vždy na starost HealthColors a značku zkrvavení vždy DeathTracker.',
         attributeScripts: 'AlterBars, ChatSetAttr a další skripty pro atributy',
         attributeScriptsBody:
           'Skripty, které mění atribut HP místo pruhu žetonu, zachytí posluchač atributů; není třeba nic nastavovat.',
@@ -2097,16 +2096,16 @@ const HealthColorsMod = (() => {
         heading: 'Tipy a řešení problémů',
         items: [
           '**Viditelnost aury:** poloměr prstence je v jednotkách stránky od okraje žetonu. Výchozí 0.35 může působit nenápadně; zvyš ho (např. 3) nebo použij obrysový tvar pro výraznější prstenec.',
-          '**Ruční změny:** v režimu aury se ruční změny barvy, poloměru nebo tvaru Aura 1 vrátí, když se změní HP nebo se žeton uloží. S tvarem Keep spravuješ tvary sám, nebo použij režim tónování, aby Aura 1 zůstala volná.',
+          '**Ruční změny:** v režimu aury se ruční změny barvy, poloměru nebo tvaru Aury 1 vrátí, když se změní HP nebo se žeton uloží. S tvarem Keep spravuješ tvary sám, nebo použij režim tónování, aby Aura 1 zůstala volná.',
           '**Tvar Auto:** Auto používá Hex na stránkách s šestiúhelníkovou mřížkou (svislou i vodorovnou), jakmile je poloměr aspoň jedno pole mřížky (např. 5 ft), jinak Circle. Roll20 kreslí šestiúhelníkové a čtvercové aury po celých polích, takže malý poloměr s těmito tvary ukáže málo nebo nic.',
-          '**Upgrade z 2.3 nebo starší:** pokud tvar Aura 1 ukazuje Keep, starý výchozí Circle byl přepnut, aby se existující tvary nezměnily. Vyber Auto nebo jiný tvar, ať je spravuje HealthColors.',
+          '**Upgrade z 2.3 nebo starší:** pokud tvar Aury 1 ukazuje Keep, starý výchozí Circle byl přepnut, aby se existující tvary nezměnily. Vyber Auto nebo jiný tvar, ať je spravuje HealthColors.',
           '**Změny palety:** změna palety, poloměru, tvaru, neprůhlednosti nebo zámku pro hráče hned obnoví všechny žetony.',
           '**Jednorázové žetony:** zapni Sledovat nepropojené žetony, chceš-li barvit žetony, které nejsou propojené s postavou.',
           '**Chybějící max HP:** žeton bez maxima v pruhu zdraví zůstane neobarvený, dokud se maximum nenastaví.',
           '**Pruh 4:** pruh 4 funguje jen tehdy, když je Game Settings → Maximum Token Bubbles/Bars (max. počet bublin/pruhů žetonu) nastaveno na 4.',
           '**„Efekt … nebyl nalezen“:** vlastní efekt, který jsi vybral (globální léčení nebo zranění, případně USEBLOOD nebo USEHEAL postavy), už neexistuje. Spusť !aura listfx a vyber platný efekt; mezitím se přehrává výchozí záblesk.',
           '**Barvy efektů vypadají špatně:** některé kombinace sandboxu a prohlížeče kreslí barvy efektů nepřesně. HealthColors aktualizuje své výchozí efekty a spouští je podle id, aby barvy zůstaly stálé; !aura reset-fx je znovu vytvoří.',
-          '**Značky záchran proti smrti se neaktualizují:** u deníků D&D 2024 přepni hru na Mod Script Sandbox v1.5. Použij !aura deathsaves debug na žeton a !aura deathsaves sync pro novou kontrolu.',
+          '**Značky záchranných hodů proti smrti se neaktualizují:** u deníků D&D 2024 přepni hru na Mod Script Sandbox v1.5. Použij !aura deathsaves debug na žeton a !aura deathsaves sync pro novou kontrolu.',
           '**Tento handout:** znovu se vytvoří při načtení skriptu a po každé změně nastavení. Pokud zmizí, spusť !aura handout.',
         ],
       },
@@ -2121,14 +2120,14 @@ const HealthColorsMod = (() => {
         perc: 'Zobrazit při HP % nebo méně (PC / NPC)',
         track: 'Sledovat PC / NPC',
         dead: 'Značka smrti u PC / NPC',
-        radius: 'Poloměr Aura 1 (jednotky)',
-        shape: 'Tvar Aura 1',
-        opacity: 'Neprůhlednost Aura 1 %',
-        lock: 'Zamknout Aura 1 (hráči)',
+        radius: 'Poloměr Aury 1 (jednotky)',
+        shape: 'Tvar Aury 1',
+        opacity: 'Neprůhlednost Aury 1 %',
+        lock: 'Zámek Aury 1 (hráči)',
         oneOff: 'Sledovat nepropojené žetony',
         fx: 'Efekty léčení / zranění',
         deathSound: 'Zvuk smrti',
-        deathSaves: 'Integrace záchran proti smrti',
+        deathSaves: 'Integrace záchranných hodů proti smrti',
         language: 'Jazyk',
         showReady: 'Zpráva o připravenosti při startu',
       },
@@ -2175,7 +2174,7 @@ const HealthColorsMod = (() => {
     },
     ready: {
       body: '**HealthColors {version}** er klar.',
-      hint: 'Slå “{setting}” til i menuen for at se et kort klar-kort, hver gang API-sandkassen starter.',
+      hint: 'Slå “{setting}” til i menuen for at se et lille klar-kort, hver gang API-sandkassen starter.',
     },
     buttons: {
       menu: 'Menu',
@@ -2186,10 +2185,10 @@ const HealthColorsMod = (() => {
       postSettings: 'Del indstillinger',
       openHelp: 'Åbn hjælp',
       rebuildHelp: 'Genopbyg hjælp',
-      listFx: 'Vis FX',
+      listFx: 'Vis effekter',
       syncSelected: 'Synkroniser valgte',
       markers: 'Markører',
-      heal: 'Helbred',
+      heal: 'Helbredelse',
       hurt: 'Skade',
       dying: 'Døende',
       stable: 'Stabil',
@@ -2341,16 +2340,16 @@ const HealthColorsMod = (() => {
       recreating: 'Genskaber standard-skades- og helbredelseseffekterne.',
       list: {
         title: 'Helbredelses- og skadeseffekter',
-        current: 'Nu: helbred **{heal}**, skade **{hurt}**',
+        current: 'Nu: helbredelse **{heal}**, skade **{hurt}**',
         colSet: 'Sæt',
         colName: 'Brugerdefineret effekt',
         colId: 'Id',
-        empty: 'Ingen brugerdefinerede effekter i dette spil endnu (lav dem i Effects menu (effektmenuen)).',
+        empty: 'Ingen brugerdefinerede effekter i dette spil endnu (lav dem i menuen Effects).',
         builtin: 'Indbyggede effekter hedder type-farve, for eksempel glow-holy eller explode-blood.',
         types: 'Typer: {list}',
         colours: 'Farver: {list}',
         howTo:
-          'Sæt en med **!aura heal <effect>** eller **!aura hurt <effect>**; en 6-cifret hex-farve farver i stedet standard-udbruddet om.',
+          'Sæt en med **!aura heal <effect>** eller **!aura hurt <effect>**; en 6-cifret hex-farve farver i stedet standardeffekten om.',
       },
     },
     deathSaves: {
@@ -2390,7 +2389,7 @@ const HealthColorsMod = (() => {
     },
     sandbox: {
       beaconNotice: [
-        '**{character}**: dødsredninger gemmes ikke som gamle attributter (et Beacon-ark som D&D 2024).',
+        '**{character}**: dødsredninger gemmes ikke som legacy-attributter (et Beacon-ark som D&D 2024).',
         'HealthColors læser dem via ark-element-API’et, som kun giver **live** værdier på **Mod Script Sandbox v{version}** eller nyere.',
       ],
       beaconOld: [
@@ -2421,18 +2420,18 @@ const HealthColorsMod = (() => {
       sheetItem: 'Ark-element-API (getSheetItem)',
       available: 'tilgængelig',
       notAvailable: 'ikke tilgængelig',
-      legacy: 'Gamle attributter',
-      legacyValue: '{total} i alt; overvågede felter gemt som gamle attributter: {hits}/{watched}',
+      legacy: 'Legacy-attributter',
+      legacyValue: '{total} i alt; overvågede felter gemt som legacy-attributter: {hits}/{watched}',
       markersNow: 'Markører nu',
       beaconOld:
-        'Dødsredninger er ikke gamle attributter på dette ark (Beacon), og dette spil kører Mod Script Sandbox {sandbox}. Live-aflæsning kræver v{version}: på v1.0 læses værdierne som arkets standardværdier, og markørerne følger ikke arket.',
+        'Dødsredninger er ikke legacy-attributter på dette ark (Beacon), og dette spil kører Mod Script Sandbox {sandbox}. Live-aflæsning kræver v{version}: på v1.0 læses værdierne som arkets standardværdier, og markørerne følger ikke arket.',
       beaconUnknown:
-        'Dødsredninger er ikke gamle attributter på dette ark (Beacon). Live-aflæsning kræver Mod Script Sandbox v{version}; denne sandkasse oplyste ikke sin version, så tjek API-konsollens startbanner.',
-      beaconOk: 'Dødsredninger er ikke gamle attributter på dette ark (Beacon); de læses live via ark-element-API’et.',
+        'Dødsredninger er ikke legacy-attributter på dette ark (Beacon). Live-aflæsning kræver Mod Script Sandbox v{version}; denne sandkasse oplyste ikke sin version, så tjek API-konsollens startbanner.',
+      beaconOk: 'Dødsredninger er ikke legacy-attributter på dette ark (Beacon); de læses live via ark-element-API’et.',
       attrs: {
         selectFirst: 'Vælg et token, og kør så **!aura deathsaves attrs [filter]**.',
         notLinked: 'Det valgte token er ikke tilknyttet en karakter.',
-        none: 'Ingen gamle attributter på “{character}” matcher “{filter}”. Beacon-ark (som D&D 2024) har mange felter uden for de gamle attributter, så de vises ikke her.',
+        none: 'Ingen legacy-attributter på “{character}” matcher “{filter}”. Beacon-ark (som D&D 2024) har mange felter uden for de legacy-attributter, så de vises ikke her.',
         header: '{character}: {count} attribut(ter) der matcher “{filter}”',
       },
       watch: {
@@ -2460,7 +2459,7 @@ const HealthColorsMod = (() => {
       },
       showReadyMessage: {
         label: 'Vis klar-beskeden ved start',
-        desc: 'Hvisk et kort kort med Menu- og Hjælp-knapper til GM’en, hver gang API-sandkassen starter.',
+        desc: 'Hvisker et lille kort med knapperne Menu og Hjælp til GM’en, hver gang API-sandkassen starter.',
       },
     },
     handout: {
@@ -2488,7 +2487,7 @@ const HealthColorsMod = (() => {
         settings: 'Del en skrivebeskyttet kopi af indstillingerne i spillets chat.',
         handout: 'Genopbyg dette Hjælp-handout.',
         onOff: 'Slå HealthColors til eller fra for hele spillet.',
-        forceall: 'Farv alle tokens på Objects-laget (objektlaget) igen.',
+        forceall: 'Farv alle tokens på Objects-laget igen.',
         update: 'Farv kun de valgte tokens igen.',
         reset: 'Nulstil alle indstillinger til standardværdierne.',
         resetAll: 'Gendan standardværdierne, genopbyg standardeffekterne og opdater alle tokens.',
@@ -2503,7 +2502,7 @@ const HealthColorsMod = (() => {
         pcNpc: 'Spor helbred på spillerkarakter- eller NPC-tokens.',
         dead: 'Tilføj død-markøren (Rødt X) til NPC’er eller PC’er ved 0 HP.',
         oneoff: 'Spor også tokens, der ikke er tilknyttet en karakter.',
-        size: 'Ringens radius i sideenheder (normalt fod) uden for tokenets kant. Standard 0.35.',
+        size: 'Ringens radius i sideenheder (normalt fod) uden for tokenets kant. Standard 0,35.',
         a1shape:
           'Ringens form: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border eller Hex Border.',
         opacity: 'Ringens uigennemsigtighed i procent. 100 = massiv.',
@@ -2519,7 +2518,8 @@ const HealthColorsMod = (() => {
         fx: 'Slå partikeleffekterne for helbredelse og skade til eller fra.',
         heal: 'Helbredelseseffekt: en hex-farve, en indbygget effekt (glow-holy), et brugerdefineret effektnavn eller -id, eller default.',
         hurt: 'Skadeseffekt: de samme typer som helbredelse (f.eks. explode-blood).',
-        listfx: 'Vis brugerdefinerede effekter med Helbred- og Skade-knapper samt navnene på de indbyggede effekter.',
+        listfx:
+          'Vis brugerdefinerede effekter med knapperne Helbredelse og Skade samt navnene på de indbyggede effekter.',
         resetFx: 'Genopbyg de brugerdefinerede effekter -DefaultHeal og -DefaultHurt.',
         deadfx:
           'Jukebox-nummer/-numre, der afspilles, når et token dør (adskil med kommaer for et tilfældigt), eller None.',
@@ -2533,11 +2533,11 @@ const HealthColorsMod = (() => {
         dsDebug: 'Diagnoserapport for de valgte tokens.',
         dsWatch: 'Fejlfindingsovervåger for de overvågede felter.',
         dsWatchStatus: 'Fejlfinding: vis de overvågede felter og karakterer.',
-        dsAttrs: 'Fejlfinding: vis den valgte karakters gamle attributter.',
+        dsAttrs: 'Fejlfinding: vis den valgte karakters legacy-attributter.',
       },
       shapes: {
         heading: 'Auraformer og udseende',
-        intro: 'I aura-tilstand ejer HealthColors Aura 1 på alle farvede tokens og sætter:',
+        intro: 'I aura-tilstand styrer HealthColors Aura 1 på alle farvede tokens og sætter:',
         colSetting: 'Indstilling',
         colCommand: 'Kommando',
         colDesc: 'Hvad den gør',
@@ -2545,13 +2545,13 @@ const HealthColorsMod = (() => {
         radiusDesc: 'Sideenheder uden for tokenets kant (fod på et standard 5 ft-gitter).',
         shape: 'Form',
         shapeDesc:
-          '**Auto** = Hex på sider med sekskantgitter, når radius er mindst én gittercelle, ellers Circle. **Auto Border** = omridsversionerne. **Keep** = ændr aldrig tokenets form. Eller vælg Circle, Square, Hex, Circle Border, Square Border eller Hex Border. Omridsformer tegner en kontur uden at skygge tokenet. Former på to ord kan skrives med eller uden mellemrum.',
+          '**Auto** = Hex på sider med sekskantgitter, når radius er mindst én gittercelle, ellers Circle. **Auto Border** = omridsversionerne. **Keep** = ændr aldrig tokenets form. Eller vælg Circle, Square, Hex, Circle Border, Square Border eller Hex Border. Omridsformer tegner en kontur uden at farve selve tokenet. Former på to ord kan skrives med eller uden mellemrum.',
         opacity: 'Uigennemsigtighed',
         opacityDesc: 'Under 100 kan kortet ses gennem ringen.',
         lock: 'Spillerlås',
         lockDesc: 'Forhindrer styrende spillere i at redigere Aura 1, mens HealthColors styrer den.',
         after:
-          'Ændrer du nogen af disse, opdateres alle tokens med det samme. Manuelle Aura 1-ændringer i aura-tilstand sættes tilbage, når HP ændrer sig, eller tokenet gemmes (brug Form **Keep** for selv at styre formerne). Skift til farvetone-tilstand rydder Aura 1, sætter dens form tilbage til Circle (medmindre Keep) og lader spillerne redigere den igen. HealthColors rører aldrig Aura 2.',
+          'Ændrer du nogen af disse, opdateres alle tokens med det samme. Manuelle Aura 1-ændringer i aura-tilstand sættes tilbage, når HP ændrer sig, eller tokenet gemmes (brug Form **Keep** for selv at styre formerne). Et skift til farvetone-tilstand rydder Aura 1, sætter dens form tilbage til Circle (medmindre Keep) og lader spillerne redigere den igen. HealthColors rører aldrig Aura 2.',
       },
       palettes: {
         heading: 'Farvepaletter',
@@ -2568,7 +2568,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Attributreference',
         intro:
-          'HealthColors tilføjer disse attributter til en karakter første gang, den behandler den (USECOLOR som **YES**, de andre som **DEFAULT**). Rediger dem på fanen Attributes and Abilities (attributter og evner) for at lade én karakter afvige fra de globale indstillinger.',
+          'HealthColors tilføjer disse attributter til en karakter første gang, den behandler den (USECOLOR som **YES**, de andre som **DEFAULT**). Rediger dem på fanen Attributes and Abilities for at lade én karakter afvige fra de globale indstillinger.',
         colAttribute: 'Attribut',
         colControls: 'Styrer',
         colValues: 'Værdier',
@@ -2613,7 +2613,7 @@ const HealthColorsMod = (() => {
       tips: {
         heading: 'Tips og fejlfinding',
         items: [
-          '**Auraens synlighed:** ringens radius er i sideenheder fra tokenets kant. Standardværdien 0.35 kan se diskret ud; hæv den (f.eks. 3), eller brug en omridsform for en kraftigere ring.',
+          '**Auraens synlighed:** ringens radius er i sideenheder fra tokenets kant. Standardværdien 0,35 kan se diskret ud; hæv den (f.eks. 3), eller brug en omridsform for en kraftigere ring.',
           '**Manuelle ændringer:** i aura-tilstand sættes manuelle ændringer af Aura 1’s farve, radius eller form tilbage, når HP ændrer sig, eller tokenet gemmes. Brug Form Keep for selv at styre formerne, eller farvetone-tilstand for at holde Aura 1 fri.',
           '**Auto-form:** Auto bruger Hex på sider med sekskantgitter (lodret eller vandret), når radius er mindst én gittercelle (f.eks. 5 ft), og ellers Circle. Roll20 tegner sekskant- og firkantauraer i hele gitterceller, så en lille radius viser lidt eller intet med de former.',
           '**Opgraderet fra 2.3 eller ældre:** hvis Aura 1-formen viser Keep, blev den gamle standard Circle skiftet, så eksisterende former ikke blev ændret. Vælg Auto eller en anden form for at lade HealthColors styre den.',
@@ -2621,8 +2621,8 @@ const HealthColorsMod = (() => {
           '**Enkeltstående tokens:** slå Spor ikke-tilknyttede tokens til for at farve tokens, der ikke er tilknyttet en karakter.',
           '**Manglende maks. HP:** et token uden maks. i helbredsbjælken forbliver ufarvet, indtil et maks. er sat.',
           '**Bjælke 4:** bjælke 4 virker kun, når Game Settings → Maximum Token Bubbles/Bars (maks. token-bobler/-bjælker) er sat til 4.',
-          '**“Effekt … blev ikke fundet”:** en brugerdefineret effekt, du har valgt (global helbredelse eller skade, eller en karakters USEBLOOD eller USEHEAL), findes ikke længere. Kør !aura listfx, og vælg en gyldig effekt; standard-udbruddet afspilles imens.',
-          '**Effektfarver ser forkerte ud:** nogle kombinationer af sandkasse og browser tegner effektfarver unøjagtigt. HealthColors opdaterer sine standardeffekter og skaber dem efter id for at holde farverne stabile; !aura reset-fx genopbygger dem.',
+          '**“Effekt … blev ikke fundet”:** en brugerdefineret effekt, du har valgt (den globale helbredelses- eller skadeseffekt, eller en karakters USEBLOOD eller USEHEAL), findes ikke længere. Kør !aura listfx, og vælg en gyldig effekt; standardeffekten afspilles imens.',
+          '**Effektfarver ser forkerte ud:** nogle kombinationer af sandkasse og browser tegner effektfarver unøjagtigt. HealthColors opdaterer sine standardeffekter og afspiller dem via id for at holde farverne stabile; !aura reset-fx genopbygger dem.',
           '**Dødsredningsmarkører opdateres ikke:** på D&D 2024-ark skal spillet skiftes til Mod Script Sandbox v1.5. Brug !aura deathsaves debug på tokenet, og !aura deathsaves sync for at tjekke igen.',
           '**Dette handout:** det genopbygges, når scriptet indlæses, og efter hver ændring af en indstilling. Kør !aura handout, hvis det forsvinder.',
         ],
@@ -2688,7 +2688,7 @@ const HealthColorsMod = (() => {
       redX: 'Rode X',
     },
     welcome: {
-      body: '**HealthColors {version}** is klaar. Het kleurt tokens naar gezondheid zodra hun HP verandert. Open het menu om de gezondheidsbalk, aura of tint te kiezen en wie wat regelt samen met DeathTracker.',
+      body: '**HealthColors {version}** is klaar. Het kleurt tokens naar gezondheid zodra hun HP verandert. Open het menu om de gezondheidsbalk, aura of tint te kiezen en in te stellen wie wat regelt naast DeathTracker.',
     },
     ready: {
       body: '**HealthColors {version}** is klaar.',
@@ -2702,12 +2702,12 @@ const HealthColorsMod = (() => {
       updateSelected: 'Selectie bijwerken',
       postSettings: 'Instellingen plaatsen',
       openHelp: 'Help openen',
-      rebuildHelp: 'Help herbouwen',
-      listFx: 'FX tonen',
-      syncSelected: 'Selectie synchroniseren',
+      rebuildHelp: 'Help opnieuw maken',
+      listFx: 'Effecten tonen',
+      syncSelected: 'Selectie syncen',
       markers: 'Markeringen',
-      heal: 'Genezen',
-      hurt: 'Gewond',
+      heal: 'Genezing',
+      hurt: 'Verwonding',
       dying: 'Stervend',
       stable: 'Stabiel',
       open: 'Openen',
@@ -2816,7 +2816,7 @@ const HealthColorsMod = (() => {
       barSet: 'Gezondheidsbalk ingesteld op {bar}. Elke token wordt vernieuwd…',
       barInvalid:
         'Ongeldige balk “{bar}”. Gebruik **!aura bar 1**, 2, 3 of 4 (balk 4 vereist dat Maximum Token Bubbles/Bars (maximaal aantal token-bubbels/-balken) op 4 staat).',
-      handoutRebuilt: 'Help-handout herbouwd.',
+      handoutRebuilt: 'Help-handout opnieuw gemaakt.',
       handoutFailed: 'Kon de Help-handout niet maken. Bekijk de API-console.',
       stateReset: 'Alle instellingen staan weer op hun standaardwaarden.',
       notToken: 'Een script vroeg HealthColors iets bij te werken dat geen token is.',
@@ -2837,7 +2837,7 @@ const HealthColorsMod = (() => {
     install: {
       creatingHurt: 'Het standaard verwondingseffect (-DefaultHurt) wordt gemaakt.',
       creatingHeal: 'Het standaard genezingseffect (-DefaultHeal) wordt gemaakt.',
-      resetAll: 'Alles gereset: standaardwaarden hersteld, standaardeffecten herbouwd en elke token vernieuwd.',
+      resetAll: 'Alles gereset: standaardwaarden hersteld, standaardeffecten opnieuw gemaakt en elke token vernieuwd.',
     },
     oneClick: {
       title: 'One-Click-opties',
@@ -2860,16 +2860,16 @@ const HealthColorsMod = (() => {
       recreating: 'De standaard verwondings- en genezingseffecten worden opnieuw gemaakt.',
       list: {
         title: 'Genezings- en verwondingseffecten',
-        current: 'Nu: genezen **{heal}**, gewond **{hurt}**',
+        current: 'Nu: genezing **{heal}**, verwonding **{hurt}**',
         colSet: 'Instellen',
         colName: 'Eigen effect',
         colId: 'Id',
-        empty: 'Nog geen eigen effecten in dit spel (maak ze in het Effects menu (effectenmenu)).',
+        empty: 'Nog geen eigen effecten in dit spel (maak ze in het menu Effects).',
         builtin: 'Ingebouwde effecten heten type-kleur, bijvoorbeeld glow-holy of explode-blood.',
         types: 'Types: {list}',
         colours: 'Kleuren: {list}',
         howTo:
-          'Stel er een in met **!aura heal <effect>** of **!aura hurt <effect>**; een 6-cijferige hexkleur kleurt in plaats daarvan de standaard uitbarsting.',
+          'Stel er een in met **!aura heal <effect>** of **!aura hurt <effect>**; een 6-cijferige hexkleur kleurt in plaats daarvan het standaardeffect.',
       },
     },
     deathSaves: {
@@ -2909,7 +2909,7 @@ const HealthColorsMod = (() => {
     },
     sandbox: {
       beaconNotice: [
-        '**{character}**: doodsreddingen worden niet als oude attributen opgeslagen (een Beacon-sheet zoals D&D 2024).',
+        '**{character}**: doodsreddingen worden niet als legacy-attributen opgeslagen (een Beacon-sheet zoals D&D 2024).',
         'HealthColors leest ze via de sheet-item-API, die alleen **live** waarden teruggeeft op **Mod Script Sandbox v{version}** of nieuwer.',
       ],
       beaconOld: [
@@ -2940,19 +2940,19 @@ const HealthColorsMod = (() => {
       sheetItem: 'Sheet-item-API (getSheetItem)',
       available: 'beschikbaar',
       notAvailable: 'niet beschikbaar',
-      legacy: 'Oude attributen',
-      legacyValue: '{total} in totaal; bewaakte velden opgeslagen als oude attributen: {hits}/{watched}',
+      legacy: 'Legacy-attributen',
+      legacyValue: '{total} in totaal; bewaakte velden opgeslagen als legacy-attributen: {hits}/{watched}',
       markersNow: 'Huidige markeringen',
       beaconOld:
-        'Doodsreddingen zijn op deze sheet (Beacon) geen oude attributen en dit spel draait op Mod Script Sandbox {sandbox}. Live uitlezen vereist v{version}: op v1.0 worden de waarden als standaardwaarden van de sheet gelezen en volgen de markeringen de sheet niet.',
+        'Doodsreddingen zijn op deze sheet (Beacon) geen legacy-attributen en dit spel draait op Mod Script Sandbox {sandbox}. Live uitlezen vereist v{version}: op v1.0 worden de waarden als standaardwaarden van de sheet gelezen en volgen de markeringen de sheet niet.',
       beaconUnknown:
-        'Doodsreddingen zijn op deze sheet (Beacon) geen oude attributen. Live uitlezen vereist Mod Script Sandbox v{version}; deze sandbox heeft zijn versie niet gemeld, dus kijk naar de opstartbanner van de API-console.',
+        'Doodsreddingen zijn op deze sheet (Beacon) geen legacy-attributen. Live uitlezen vereist Mod Script Sandbox v{version}; deze sandbox heeft zijn versie niet gemeld, dus kijk naar de opstartbanner van de API-console.',
       beaconOk:
-        'Doodsreddingen zijn op deze sheet (Beacon) geen oude attributen; ze worden live gelezen via de sheet-item-API.',
+        'Doodsreddingen zijn op deze sheet (Beacon) geen legacy-attributen; ze worden live gelezen via de sheet-item-API.',
       attrs: {
         selectFirst: 'Selecteer een token en voer dan **!aura deathsaves attrs [filter]** uit.',
         notLinked: 'De geselecteerde token is niet aan een personage gekoppeld.',
-        none: 'Geen oude attributen op “{character}” die overeenkomen met “{filter}”. Beacon-sheets (zoals D&D 2024) bewaren veel velden buiten de oude attributen, dus die verschijnen hier niet.',
+        none: 'Geen legacy-attributen op “{character}” die overeenkomen met “{filter}”. Beacon-sheets (zoals D&D 2024) bewaren veel velden buiten de legacy-attributen, dus die verschijnen hier niet.',
         header: '{character}: {count} attribu(u)t(en) die overeenkomen met “{filter}”',
       },
       watch: {
@@ -2980,7 +2980,7 @@ const HealthColorsMod = (() => {
       },
       showReadyMessage: {
         label: 'Klaar-bericht tonen bij laden',
-        desc: 'Fluister de GM een korte kaart met Menu- en Help-knoppen toe, elke keer dat de API-sandbox start.',
+        desc: 'Fluistert de GM elke keer dat de API-sandbox start een korte kaart toe met de knoppen Menu en Help.',
       },
     },
     handout: {
@@ -2988,7 +2988,7 @@ const HealthColorsMod = (() => {
       subtitle: 'Help en naslag',
       overview: {
         heading: 'Overzicht',
-        body: 'HealthColors kleurt elke token naar zijn gezondheid, zodat iedereen in één oogopslag ziet hoe gewond hij is. In **aura-modus** tekent het een Aura 1-gezondheidsring; in **tint-modus** kleurt het de hele token. Kleuren lopen van gezond naar gewond langs het gekozen palet, worden zwart bij 0 HP en blauw boven max HP. Typ **!aura** voor het instellingenmenu. Deze handout is alleen voor de GM en wordt herbouwd telkens als het script laadt of een instelling verandert.',
+        body: 'HealthColors kleurt elke token naar zijn gezondheid, zodat iedereen in één oogopslag ziet hoe gewond hij is. In **aura-modus** tekent het een Aura 1-gezondheidsring; in **tint-modus** kleurt het de hele token. Kleuren lopen van gezond naar gewond langs het gekozen palet, worden zwart bij 0 HP en blauw boven max HP. Typ **!aura** voor het instellingenmenu. Deze handout is alleen voor de GM en wordt opnieuw gemaakt telkens als het script laadt of een instelling verandert.',
       },
       commands: {
         heading: 'Commando’s',
@@ -3006,12 +3006,12 @@ const HealthColorsMod = (() => {
         },
         menu: 'Open het instellingenmenu voor de GM.',
         settings: 'Plaats een alleen-lezen kopie van de instellingen in de spelchat.',
-        handout: 'Herbouw deze Help-handout.',
+        handout: 'Maak deze Help-handout opnieuw.',
         onOff: 'Zet HealthColors aan of uit voor het hele spel.',
-        forceall: 'Kleur elke token op de Objects-laag (objectlaag) opnieuw.',
+        forceall: 'Kleur elke token op de laag Objects opnieuw.',
         update: 'Kleur alleen de geselecteerde tokens opnieuw.',
         reset: 'Zet alle instellingen terug op hun standaardwaarden.',
-        resetAll: 'Herstel de standaardwaarden, herbouw de standaardeffecten en vernieuw elke token.',
+        resetAll: 'Herstel de standaardwaarden, maak de standaardeffecten opnieuw en vernieuw elke token.',
         set: 'Wijzig een instelling, zoals language of showReadyMessage.',
         ownerDeathSaves: 'Wie doodsreddingen volgt en de stervend-, stabiel- en dood-markeringen zet.',
         ownerColours: 'Wie tokens naar gezondheid kleurt (aura of tint).',
@@ -3023,7 +3023,7 @@ const HealthColorsMod = (() => {
         pcNpc: 'Volg de gezondheid op tokens van spelerspersonages of NPC’s.',
         dead: 'Voeg de dood-markering (Rode X) toe aan NPC’s of PC’s op 0 HP.',
         oneoff: 'Volg ook tokens die niet aan een personage gekoppeld zijn.',
-        size: 'Straal van de ring in pagina-eenheden (meestal voet) buiten de rand van de token. Standaard 0.35.',
+        size: 'Straal van de ring in pagina-eenheden (meestal voet) buiten de rand van de token. Standaard 0,35.',
         a1shape:
           'Vorm van de ring: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border of Hex Border.',
         opacity: 'Dekking van de ring in procenten. 100 = volledig dekkend.',
@@ -3039,8 +3039,8 @@ const HealthColorsMod = (() => {
         fx: 'Zet de deeltjeseffecten voor genezing en verwonding aan of uit.',
         heal: 'Genezingseffect: een hexkleur, een ingebouwd effect (glow-holy), een eigen effectnaam of -id, of default.',
         hurt: 'Verwondingseffect: dezelfde soorten als bij genezing (bijv. explode-blood).',
-        listfx: 'Toon eigen effecten met knoppen Genezen en Gewond, plus de namen van de ingebouwde effecten.',
-        resetFx: 'Herbouw de eigen effecten -DefaultHeal en -DefaultHurt.',
+        listfx: 'Toon eigen effecten met de knoppen Genezing en Verwonding, plus de namen van de ingebouwde effecten.',
+        resetFx: 'Maak de eigen effecten -DefaultHeal en -DefaultHurt opnieuw.',
         deadfx:
           'Jukebox-nummer(s) dat speelt als een token sterft (scheid met komma’s voor een willekeurig nummer), of None.',
         dsOnOff: 'Zet Doodsredding-integratie aan of uit.',
@@ -3053,7 +3053,7 @@ const HealthColorsMod = (() => {
         dsDebug: 'Diagnoserapport voor de geselecteerde tokens.',
         dsWatch: 'Debug-bewaker voor de bewaakte velden.',
         dsWatchStatus: 'Debug: toon de bewaakte velden en personages.',
-        dsAttrs: 'Debug: toon de oude attributen van het geselecteerde personage.',
+        dsAttrs: 'Debug: toon de legacy-attributen van het geselecteerde personage.',
       },
       shapes: {
         heading: 'Auravormen en uiterlijk',
@@ -3065,7 +3065,7 @@ const HealthColorsMod = (() => {
         radiusDesc: 'Pagina-eenheden buiten de rand van de token (voet op een standaard 5 ft-raster).',
         shape: 'Vorm',
         shapeDesc:
-          '**Auto** = Hex op pagina’s met een zeshoekraster als de straal minstens één rastervak is, anders Circle. **Auto Border** = de omlijnde versies. **Keep** = de vorm van de token nooit wijzigen. Of kies Circle, Square, Hex, Circle Border, Square Border of Hex Border. Randvormen tekenen een omlijning zonder de token te arceren. Vormen van twee woorden kun je met of zonder spatie typen.',
+          '**Auto** = Hex op pagina’s met een zeshoekraster als de straal minstens één rastervak is, anders Circle. **Auto Border** = de omlijnde versies. **Keep** = de vorm van de token nooit wijzigen. Of kies Circle, Square, Hex, Circle Border, Square Border of Hex Border. Randvormen tekenen een omlijning zonder de token zelf in te kleuren. Vormen van twee woorden kun je met of zonder spatie typen.',
         opacity: 'Dekking',
         opacityDesc: 'Onder 100 schijnt de kaart door de ring heen.',
         lock: 'Spelervergrendeling',
@@ -3088,7 +3088,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Attribuutnaslag',
         intro:
-          'HealthColors voegt deze attributen toe aan een personage de eerste keer dat het dat personage verwerkt (USECOLOR als **YES**, de andere als **DEFAULT**). Bewerk ze op het tabblad Attributes and Abilities (attributen en vaardigheden) om één personage af te laten wijken van de globale instellingen.',
+          'HealthColors voegt deze attributen toe aan een personage de eerste keer dat het dat personage verwerkt (USECOLOR als **YES**, de andere als **DEFAULT**). Bewerk ze op het tabblad Attributes and Abilities om één personage af te laten wijken van de globale instellingen.',
         colAttribute: 'Attribuut',
         colControls: 'Bepaalt',
         colValues: 'Waarden',
@@ -3133,7 +3133,7 @@ const HealthColorsMod = (() => {
       tips: {
         heading: 'Tips en probleemoplossing',
         items: [
-          '**Zichtbaarheid van de aura:** de straal van de ring is in pagina-eenheden vanaf de rand van de token. De standaard 0.35 kan subtiel ogen; verhoog hem (bijv. 3) of gebruik een randvorm voor een opvallendere ring.',
+          '**Zichtbaarheid van de aura:** de straal van de ring is in pagina-eenheden vanaf de rand van de token. De standaardwaarde 0,35 kan subtiel ogen; verhoog hem (bijv. 3) of gebruik een randvorm voor een opvallendere ring.',
           '**Handmatige wijzigingen:** in aura-modus worden handmatige wijzigingen aan de kleur, straal of vorm van Aura 1 teruggezet zodra de HP verandert of de token wordt opgeslagen. Gebruik Vorm Keep om vormen zelf te beheren, of tint-modus om Aura 1 vrij te houden.',
           '**Auto-vorm:** Auto gebruikt Hex op pagina’s met een zeshoekraster (verticaal of horizontaal) zodra de straal minstens één rastervak is (bijv. 5 ft), en anders Circle. Roll20 tekent zeshoekige en vierkante aura’s in hele rastervakken, dus een kleine straal toont met die vormen weinig of niets.',
           '**Bijgewerkt vanaf 2.3 of ouder:** als de vorm van Aura 1 Keep toont, is de oude standaard Circle omgezet zodat bestaande vormen niet veranderden. Kies Auto of een andere vorm om HealthColors die te laten beheren.',
@@ -3141,10 +3141,10 @@ const HealthColorsMod = (() => {
           '**Losse tokens:** zet Niet-gekoppelde tokens volgen aan om tokens te kleuren die niet aan een personage gekoppeld zijn.',
           '**Ontbrekende max HP:** een token zonder max in de gezondheidsbalk blijft ongekleurd tot er een max is ingesteld.',
           '**Balk 4:** balk 4 werkt alleen als Game Settings → Maximum Token Bubbles/Bars (maximaal aantal token-bubbels/-balken) op 4 staat.',
-          '**“Effect … is niet gevonden”:** een eigen effect dat je hebt gekozen (globaal genezen of gewond, of de USEBLOOD of USEHEAL van een personage) bestaat niet meer. Voer !aura listfx uit en kies een geldig effect; intussen speelt de standaard uitbarsting.',
-          '**Effectkleuren kloppen niet:** sommige combinaties van sandbox en browser tekenen effectkleuren onnauwkeurig. HealthColors werkt zijn standaardeffecten bij en roept ze aan via id om de kleuren stabiel te houden; !aura reset-fx herbouwt ze.',
+          '**“Effect … is niet gevonden”:** een eigen effect dat je hebt gekozen (het globale genezings- of verwondingseffect, of de USEBLOOD of USEHEAL van een personage) bestaat niet meer. Voer !aura listfx uit en kies een geldig effect; intussen speelt het standaardeffect.',
+          '**Effectkleuren kloppen niet:** sommige combinaties van sandbox en browser tekenen effectkleuren onnauwkeurig. HealthColors werkt zijn standaardeffecten bij en roept ze aan via id om de kleuren stabiel te houden; !aura reset-fx maakt ze opnieuw.',
           '**Doodsredding-markeringen worden niet bijgewerkt:** zet het spel bij D&D 2024-sheets op Mod Script Sandbox v1.5. Gebruik !aura deathsaves debug op de token, en !aura deathsaves sync om opnieuw te controleren.',
-          '**Deze handout:** wordt herbouwd als het script laadt en na elke wijziging van een instelling. Voer !aura handout uit als hij zoek is.',
+          '**Deze handout:** wordt opnieuw gemaakt als het script laadt en na elke wijziging van een instelling. Voer !aura handout uit als hij zoek is.',
         ],
       },
       current: {
@@ -3735,10 +3735,10 @@ const HealthColorsMod = (() => {
     buttons: {
       menu: 'Valikko',
       help: 'Ohje',
-      hideReady: 'Piilota käynnistyksessä',
+      hideReady: 'Piilota alussa',
       refreshAll: 'Päivitä kaikki',
       updateSelected: 'Päivitä valitut',
-      postSettings: 'Julkaise asetukset',
+      postSettings: 'Lähetä asetukset',
       openHelp: 'Avaa ohje',
       rebuildHelp: 'Luo ohje uudelleen',
       listFx: 'Listaa efektit',
@@ -3753,7 +3753,7 @@ const HealthColorsMod = (() => {
     tips: {
       updateSelected: 'Väritä valitut pelimerkit uudelleen nyt',
       refreshAll: 'Väritä sivun kaikki pelimerkit uudelleen',
-      postSettings: 'Julkaise vain luku -kopio näistä asetuksista pelin chattiin',
+      postSettings: 'Lähetä näistä asetuksista vain luku -kopio pelin chattiin',
       tint: 'Vaihda Aura 1 -renkaan ja pelimerkin sävytyksen välillä',
       perc: '0 = ei koskaan, 100 = aina',
       names: 'Kyllä = näytä aina, Ei = piilota aina, Pois = älä koske pelimerkin asetukseen',
@@ -3901,7 +3901,7 @@ const HealthColorsMod = (() => {
         colSet: 'Aseta',
         colName: 'Mukautettu efekti',
         colId: 'Id',
-        empty: 'Tässä pelissä ei vielä ole mukautettuja efektejä (luo niitä Effects menu -valikossa).',
+        empty: 'Tässä pelissä ei vielä ole mukautettuja efektejä (luo niitä Effects-valikossa).',
         builtin: 'Sisäänrakennetut efektit nimetään muodossa tyyppi-väri, esimerkiksi glow-holy tai explode-blood.',
         types: 'Tyypit: {list}',
         colours: 'Värit: {list}',
@@ -3911,7 +3911,7 @@ const HealthColorsMod = (() => {
     },
     deathSaves: {
       enabled:
-        'Kuolemanheittojen integrointi on päällä. Kuolemanheittomerkinnät seuraavat nyt seurattuja kenttiä automaattisesti.',
+        'Kuolemanheittojen integrointi on päällä. Kuolemanheittomerkinnät päivittyvät nyt automaattisesti seurattujen kenttien mukaan.',
       disabled: 'Kuolemanheittojen integrointi on pois päältä.',
       markerMissingDying:
         'Kuolemassa-merkintä "{tag}" ei ole tämän pelin merkintä, joten se ei näy. Suorita **!aura deathsaves markers** nähdäksesi oikeat tunnisteet ja sitten **!aura deathsaves dyingmarker <tag>**.',
@@ -3923,8 +3923,8 @@ const HealthColorsMod = (() => {
       selectForSync: 'Valitse pelimerkit ja suorita sitten **!aura deathsaves sync**.',
       syncQueued:
         'Kuolemanheittojen synkronointi jonossa {synced} pelaajahahmolle. Ohitettiin {npcs} NPC:tä ja {unlinked} linkittämätöntä tai puuttuvaa valintaa.',
-      successSet: 'Kuolemanheittojen onnistumiskentä(t): "{fields}".',
-      failureSet: 'Kuolemanheittojen epäonnistumiskentä(t): "{fields}".',
+      successSet: 'Kuolemanheittojen onnistumiskentiksi asetettu "{fields}".',
+      failureSet: 'Kuolemanheittojen epäonnistumiskentiksi asetettu "{fields}".',
       dyingDisabled: 'Kuolemassa-merkintä poistettu käytöstä.',
       stableDisabled: 'Vakaa-merkintä poistettu käytöstä.',
       dyingSet: 'Kuolemassa-merkinnäksi asetettu "{tag}".',
@@ -3951,12 +3951,12 @@ const HealthColorsMod = (() => {
         'HealthColors lukee ne sheet-item-rajapinnan kautta, joka palauttaa **reaaliaikaiset** arvot vain **Mod Script Sandbox v{version}** -versiossa tai uudemmassa.',
       ],
       beaconOld: [
-        'Tämä peli käyttää versiota **Mod Script Sandbox {sandbox}**, joten luvut palauttavat lomakkeen oletusarvot (usein kaikki 0) eivätkä merkinnät seuraa lomaketta.',
+        'Tämä peli käyttää versiota **Mod Script Sandbox {sandbox}**, joten luetut arvot ovat lomakkeen oletusarvoja (usein kaikki 0) eivätkä merkinnät seuraa lomaketta.',
         'Vaihda kohdassa Game Settings → Mod (API) Scripts → Mod Script Sandbox → **v1.5 (Latest)** ja valitse Restart. API-konsolin käynnistysbannerissa pitäisi sitten lukea **Sandbox [v1.5 …]**.',
       ],
       beaconUnknown: [
         'Tämä hiekkalaatikko ei ilmoittanut versiotaan, joten tarkista API-konsolin käynnistysbanneri:',
-        '**Sandbox [v1.0 …]**: luvut palauttavat lomakkeen oletusarvot (usein kaikki 0) eivätkä merkinnät seuraa lomaketta. Vaihda kohdassa Game Settings → Mod (API) Scripts → Mod Script Sandbox → **v1.5 (Latest)** ja valitse Restart.',
+        '**Sandbox [v1.0 …]**: luetut arvot ovat lomakkeen oletusarvoja (usein kaikki 0) eivätkä merkinnät seuraa lomaketta. Vaihda kohdassa Game Settings → Mod (API) Scripts → Mod Script Sandbox → **v1.5 (Latest)** ja valitse Restart.',
         '**Sandbox [v1.5 …]**: kaikki kunnossa; ohita tämä ilmoitus.',
       ],
       beaconOnce:
@@ -4044,7 +4044,7 @@ const HealthColorsMod = (() => {
           deathSaves: 'Kuolemanheittojen integrointi (valinnainen, vain PC:t)',
         },
         menu: 'Avaa pelinjohtajan asetusvalikko.',
-        settings: 'Julkaise vain luku -kopio asetuksista pelin chattiin.',
+        settings: 'Lähetä asetuksista vain luku -kopio pelin chattiin.',
         handout: 'Luo tämä ohjemoniste uudelleen.',
         onOff: 'Ota HealthColors käyttöön tai pois käytöstä koko pelissä.',
         forceall: 'Väritä Objects-tason kaikki pelimerkit uudelleen.',
@@ -4062,11 +4062,11 @@ const HealthColorsMod = (() => {
         pcNpc: 'Seuraa terveyttä pelaajahahmojen tai NPC:iden pelimerkeissä.',
         dead: 'Lisää kuollut-merkintä (Punainen X) NPC:ille tai PC:ille 0 HP:ssa.',
         oneoff: 'Seuraa myös pelimerkkejä, joita ei ole linkitetty hahmoon.',
-        size: 'Renkaan säde sivun yksiköissä (yleensä jalkoina) pelimerkin reunasta. Oletus 0,35.',
+        size: 'Renkaan säde sivun yksiköissä (yleensä jalkoina) pelimerkin reunasta. Oletus 0.35.',
         a1shape:
           'Renkaan muoto: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border tai Hex Border.',
         opacity: 'Renkaan peittävyys prosentteina. 100 = täysin peittävä.',
-        lock: 'Estä (tai salli) hallitsevia pelaajia muokkaamasta Aura 1:tä.',
+        lock: 'Estä (tai salli) pelimerkkiä hallitsevia pelaajia muokkaamasta Aura 1:tä.',
         a1tint: 'Aura 1 -värin viitearvo (auratila värittää renkaan terveyden mukaan).',
         a2size: 'Aura 2 -säteen viitearvo.',
         a2shape: 'Aura 2 -muodon viitearvo (mikä tahansa Roll20:n kuudesta muodosta).',
@@ -4108,18 +4108,18 @@ const HealthColorsMod = (() => {
         opacity: 'Peittävyys',
         opacityDesc: 'Alle 100:lla kartta näkyy renkaan läpi.',
         lock: 'Pelaajalukko',
-        lockDesc: 'Estää hallitsevia pelaajia muokkaamasta Aura 1:tä, kun HealthColors hallitsee sitä.',
+        lockDesc: 'Estää pelimerkkiä hallitsevia pelaajia muokkaamasta Aura 1:tä, kun HealthColors hallitsee sitä.',
         after:
           'Minkä tahansa näistä muuttaminen päivittää kaikki pelimerkit heti. Aura 1:n käsin tehdyt muutokset auratilassa palautetaan, kun HP muuttuu tai pelimerkki tallennetaan (käytä muotoa **Keep**, jos haluat hallita muotoja itse). Sävytystilaan vaihtaminen tyhjentää Aura 1:n, palauttaa sen muodoksi Circle (ellei Keep) ja antaa pelaajien taas muokata sitä. HealthColors ei koskaan koske Aura 2:een.',
       },
       palettes: {
         heading: 'Väripaletit',
         intro:
-          'Valitse komennolla **!aura palette <name>**; kaikki pelimerkit päivittyvät heti. Värit liukuvat tasaisesti arvosta High (100 % HP) arvon Mid (50 %) kautta arvoon Low (juuri yli 0).',
+          'Valitse komennolla **!aura palette <name>**; kaikki pelimerkit päivittyvät heti. Värit liukuvat tasaisesti tasolta Korkea (100 % HP) tason Keski (50 %) kautta tasolle Matala (juuri yli 0).',
         colPalette: 'Paletti',
-        colHigh: 'High (100 %)',
-        colMid: 'Mid (50 %)',
-        colLow: 'Low (lähes 0)',
+        colHigh: 'Korkea (100 %)',
+        colMid: 'Keski (50 %)',
+        colLow: 'Matala (lähes 0)',
         colDead: 'Kuollut (0 HP)',
         inUse: '(käytössä)',
         above: 'Maksimi-HP:n yläpuolella (väliaikainen HP) väri on aina sininen:',
@@ -4150,7 +4150,7 @@ const HealthColorsMod = (() => {
         off: '(pois)',
         deathSaves: 'Kuolemanheittojen integrointi',
         deathSavesBody:
-          'Oletuksena pois päältä; ota se käyttöön komennolla **!aura deathsaves on**. Pelaajahahmoille 0 HP:ssa se näyttää **kuolemassa** (oletus skull), **vakaa** 3 onnistumisen jälkeen (oletus green) ja **kuollut** 3 epäonnistumisen jälkeen (Punainen X) seuraten seurattuja kuolemanheittokenttiä automaattisesti. NPC:t saavat pelkän kuollut-merkinnän. Säännöt järjestyksessä: vähintään 3 epäonnistumista = kuollut, muuten vähintään 3 onnistumista = vakaa, muuten kuolemassa. Parantuminen yli 0 HP:n poistaa merkinnät.',
+          'Oletuksena pois päältä; ota se käyttöön komennolla **!aura deathsaves on**. Pelaajahahmoille 0 HP:ssa se näyttää **kuolemassa** (oletus skull), **vakaa** 3 onnistumisen jälkeen (oletus green) ja **kuollut** 3 epäonnistumisen jälkeen (Punainen X) automaattisesti seurattujen kuolemanheittokenttien mukaan. NPC:t saavat pelkän kuollut-merkinnän. Säännöt järjestyksessä: vähintään 3 epäonnistumista = kuollut, muuten vähintään 3 onnistumista = vakaa, muuten kuolemassa. Parantuminen yli 0 HP:n poistaa merkinnät.',
         deathSavesFields:
           'Seuratut kentät: onnistuminen {success}, epäonnistuminen {failure}. Mukautetun merkinnän, kuten Unconscious, tarkan tunnisteen saat komennolla **!aura deathsaves markers**. D&D 2024 (Beacon) -lomakkeet tarvitsevat Mod Script Sandbox v{version} -version (Game Settings → Mod Scripts). Tämä peli: {sandbox}.',
         tokenMod:
@@ -4172,12 +4172,12 @@ const HealthColorsMod = (() => {
       tips: {
         heading: 'Vinkit ja vianetsintä',
         items: [
-          '**Auran näkyvyys:** renkaan säde on sivun yksiköissä pelimerkin reunasta. Oletusarvo 0,35 voi näyttää hienovaraiselta; kasvata sitä (esim. 3) tai käytä reunamuotoa näkyvämpää rengasta varten.',
+          '**Auran näkyvyys:** renkaan säde on sivun yksiköissä pelimerkin reunasta. Oletusarvo 0.35 voi näyttää hienovaraiselta; kasvata sitä (esim. 3) tai käytä reunamuotoa näkyvämpää rengasta varten.',
           '**Käsin tehdyt muutokset:** auratilassa Aura 1:n käsin muutettu väri, säde tai muoto palautetaan, kun HP muuttuu tai pelimerkki tallennetaan. Käytä muotoa Keep hallitaksesi muotoja itse tai sävytystilaa pitääksesi Aura 1:n vapaana.',
           '**Auto-muoto:** Auto käyttää muotoa Hex kuusikulmioruudukon sivuilla (pysty- tai vaakasuuntaisilla), kun säde on vähintään yksi ruutu (esim. 5 ft), ja muuten Circle. Roll20 piirtää kuusikulmio- ja neliöaurat kokonaisina ruutuina, joten pieni säde näkyy näillä muodoilla vain vähän tai ei lainkaan.',
           '**Päivitetty versiosta 2.3 tai vanhemmasta:** jos Aura 1:n muoto on Keep, vanha oletus Circle vaihdettiin, jotta olemassa olevia muotoja ei muutettu. Valitse Auto tai muu muoto, jotta HealthColors hallitsee sitä.',
           '**Paletin muutokset:** paletin, säteen, muodon, peittävyyden tai pelaajalukon muuttaminen päivittää kaikki pelimerkit heti.',
-          '**Kertakäyttöiset pelimerkit:** ota käyttöön Seuraa linkittämättömiä pelimerkkejä värittääksesi pelimerkit, joita ei ole linkitetty hahmoon.',
+          '**Irralliset pelimerkit:** ota käyttöön Seuraa linkittämättömiä pelimerkkejä värittääksesi pelimerkit, joita ei ole linkitetty hahmoon.',
           '**Puuttuva maksimi-HP:** pelimerkki, jonka terveyspalkissa ei ole maksimia, jää värittämättä, kunnes maksimi asetetaan.',
           '**Palkki 4:** palkki 4 toimii vain, kun Game Settings → Maximum Token Bubbles/Bars on 4.',
           '**"Efektiä … ei löytynyt":** valitsemaasi mukautettua efektiä (yleinen parannus tai vahinko, tai hahmon USEBLOOD tai USEHEAL) ei enää ole. Suorita !aura listfx ja valitse kelvollinen efekti; sillä välin toistetaan oletuspurkaus.',
@@ -4218,7 +4218,7 @@ const HealthColorsMod = (() => {
       },
       credits: {
         heading: 'Tekijät',
-        body: 'Alkuperäinen tekijä DXWarlock · 1.7.1-muokkaus Surok · versio 2 MidNiteShadow7.',
+        body: 'Alkuperäinen tekijä DXWarlock · 1.7.1-muokkaus: Surok · versio 2: MidNiteShadow7.',
         maintainer: 'Ylläpitäjä',
       },
     },
@@ -4319,7 +4319,7 @@ const HealthColorsMod = (() => {
         healthBar: 'Barre de santé',
         colourWith: 'Colorer avec',
         palette: 'Palette',
-        showAtOrBelow: 'Afficher à PV % ou moins',
+        showAtOrBelow: 'Afficher à % de PV ou moins',
         percValue: 'PJ {pc} / PNJ {npc}',
         oneOff: 'Suivre les jetons non liés',
         trackPcNpc: 'Suivre PJ / PNJ',
@@ -4424,8 +4424,7 @@ const HealthColorsMod = (() => {
         colSet: 'Définir',
         colName: 'Effet personnalisé',
         colId: 'Id',
-        empty:
-          'Aucun effet personnalisé dans cette partie pour l’instant (créez-les dans l’Effects menu [menu Effets]).',
+        empty: 'Aucun effet personnalisé dans cette partie pour l’instant (créez-les dans le menu Effects).',
         builtin: 'Les effets intégrés sont nommés type-couleur, par exemple glow-holy ou explode-blood.',
         types: 'Types : {list}',
         colours: 'Couleurs : {list}',
@@ -4552,12 +4551,12 @@ const HealthColorsMod = (() => {
       subtitle: 'Aide et référence',
       overview: {
         heading: 'Présentation',
-        body: 'HealthColors colore chaque jeton selon sa santé pour que chacun voie d’un coup d’œil à quel point il est blessé. En **mode aura**, il dessine un anneau de santé Aura 1 ; en **mode teinte**, il teinte tout le jeton. Les couleurs passent de « en bonne santé » à « blessé » le long de la palette choisie, deviennent noires à 0 PV et bleues au-dessus des PV max. Tapez **!aura** pour le menu des réglages. Ce document est réservé au MJ et est reconstruit à chaque chargement du script ou changement de réglage.',
+        body: 'HealthColors colore chaque jeton selon sa santé pour que chacun voie d’un coup d’œil à quel point il est blessé. En **mode aura**, il dessine un anneau de santé Aura 1 ; en **mode teinte**, il teinte tout le jeton. Les couleurs vont de l’indemne au blessé selon la palette choisie, deviennent noires à 0 PV et bleues au-dessus des PV max. Tapez **!aura** pour le menu des réglages. Ce document est réservé au MJ et est reconstruit à chaque chargement du script ou changement de réglage.',
       },
       commands: {
         heading: 'Commandes',
         colCommand: 'Commande',
-        colDesc: 'Effet',
+        colDesc: 'Rôle',
         sections: {
           general: 'Général',
           owners: 'Qui gère quoi (partagé avec DeathTracker)',
@@ -4583,7 +4582,7 @@ const HealthColorsMod = (() => {
         bar: 'Choisir la barre du jeton qui contient les PV. La barre 4 nécessite Maximum Token Bubbles/Bars réglé sur 4.',
         tint: 'Basculer entre le mode Aura 1 et le mode teinte.',
         palette: 'Choisir la palette de couleurs de santé.',
-        perc: 'PV % à partir duquel (ou en dessous) la couleur s’affiche : 0 = jamais, 100 = toujours.',
+        perc: 'Seuil de PV (en %) à partir duquel la couleur s’affiche, et en dessous : 0 = jamais, 100 = toujours.',
         pcNpc: 'Suivre la santé des jetons de personnages joueurs ou de PNJ.',
         dead: 'Ajouter le marqueur de mort (X rouge) aux PNJ ou aux PJ à 0 PV.',
         oneoff: 'Suivre aussi les jetons qui ne sont pas liés à un personnage.',
@@ -4624,7 +4623,7 @@ const HealthColorsMod = (() => {
         intro: 'En mode aura, HealthColors contrôle Aura 1 sur chaque jeton coloré et règle :',
         colSetting: 'Réglage',
         colCommand: 'Commande',
-        colDesc: 'Effet',
+        colDesc: 'Rôle',
         radius: 'Rayon',
         radiusDesc: 'Unités de page au-delà du bord du jeton (pieds sur une grille standard de 5 ft).',
         shape: 'Forme',
@@ -4640,11 +4639,11 @@ const HealthColorsMod = (() => {
       palettes: {
         heading: 'Palettes de couleurs',
         intro:
-          'Choisissez avec **!aura palette <name>** ; tous les jetons sont actualisés immédiatement. Les couleurs se fondent progressivement de High (100 % PV) à Low (juste au-dessus de 0) en passant par Mid (50 %).',
+          'Choisissez avec **!aura palette <name>** ; tous les jetons sont actualisés immédiatement. Les couleurs se fondent progressivement de Haut (100 % des PV) à Bas (juste au-dessus de 0) en passant par Moyen (50 %).',
         colPalette: 'Palette',
-        colHigh: 'High (100 %)',
-        colMid: 'Mid (50 %)',
-        colLow: 'Low (près de 0)',
+        colHigh: 'Haut (100 %)',
+        colMid: 'Moyen (50 %)',
+        colLow: 'Bas (près de 0)',
         colDead: 'Mort (0 PV)',
         inUse: '(utilisée)',
         above: 'Au-dessus des PV max (PV temporaires), la couleur est toujours bleue :',
@@ -4652,7 +4651,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Référence des attributs',
         intro:
-          'HealthColors ajoute ces attributs à un personnage la première fois qu’il le traite (USECOLOR à **YES**, les autres à **DEFAULT**). Modifiez-les dans l’onglet Attributes and Abilities [Attributs et capacités] pour qu’un personnage diffère des réglages globaux.',
+          'HealthColors ajoute ces attributs à un personnage la première fois qu’il le traite (USECOLOR à **YES**, les autres à **DEFAULT**). Modifiez-les dans l’onglet Attributes and Abilities de la fiche pour qu’un personnage diffère des réglages globaux.',
         colAttribute: 'Attribut',
         colControls: 'Contrôle',
         colValues: 'Valeurs',
@@ -4702,7 +4701,7 @@ const HealthColorsMod = (() => {
           '**Forme Auto :** Auto utilise Hex sur les pages à grille hexagonale (verticale ou horizontale) dès que le rayon atteint au moins une case (p. ex. 5 ft), et Circle sinon. Roll20 dessine les auras hexagonales et carrées en cases entières, donc un petit rayon montre peu ou rien avec ces formes.',
           '**Mise à jour depuis 2.3 ou antérieur :** si la forme d’Aura 1 indique Keep, l’ancien Circle par défaut a été changé pour ne pas modifier les formes existantes. Choisissez Auto ou une autre forme pour que HealthColors la gère.',
           '**Changements de palette :** modifier la palette, le rayon, la forme, l’opacité ou le verrou joueurs actualise immédiatement tous les jetons.',
-          '**Jetons isolés :** activez Suivre les jetons non liés pour colorer les jetons qui ne sont pas liés à un personnage.',
+          '**Jetons non liés :** activez Suivre les jetons non liés pour colorer les jetons qui ne sont pas liés à un personnage.',
           '**PV max manquants :** un jeton sans max dans la barre de santé reste non coloré tant qu’aucun max n’est défini.',
           '**Barre 4 :** la barre 4 ne fonctionne que si Game Settings → Maximum Token Bubbles/Bars est réglé sur 4.',
           '**« L’effet … est introuvable » :** un effet personnalisé que vous avez choisi (soin ou dégâts global, ou USEBLOOD ou USEHEAL d’un personnage) n’existe plus. Lancez !aura listfx et choisissez un effet valide ; la gerbe par défaut est jouée en attendant.',
@@ -4719,7 +4718,7 @@ const HealthColorsMod = (() => {
         healthBar: 'Barre de santé',
         mode: 'Mode',
         palette: 'Palette',
-        perc: 'Afficher à PV % ou moins (PJ / PNJ)',
+        perc: 'Afficher à % de PV ou moins (PJ / PNJ)',
         track: 'Suivre PJ / PNJ',
         dead: 'Marqueur de mort sur PJ / PNJ',
         radius: 'Rayon Aura 1 (unités)',
@@ -4788,7 +4787,7 @@ const HealthColorsMod = (() => {
       openHelp: 'Hilfe öffnen',
       rebuildHelp: 'Hilfe neu erstellen',
       listFx: 'Effekte auflisten',
-      syncSelected: 'Auswahl synchronisieren',
+      syncSelected: 'Auswahl abgleichen',
       markers: 'Marker',
       heal: 'Heilung',
       hurt: 'Schaden',
@@ -4911,11 +4910,11 @@ const HealthColorsMod = (() => {
       setInvalid:
         '{setting} kann nicht auf "{value}" gesetzt werden. Möglich: {allowed}. Der Wert ist weiterhin {current}.',
       languageSet: 'HealthColors spricht jetzt {language}.',
-      languageUnknown: 'Unbekannte Sprache "{language}". Verwende einen dieser Codes: {codes}.',
+      languageUnknown: 'Unbekannte Sprache "{language}". Einen dieser Codes verwenden: {codes}.',
     },
     refresh: {
       start: '{count} Tokens werden aktualisiert…',
-      done: 'Tokens fertig aktualisiert.',
+      done: 'Alle Tokens sind aktualisiert.',
       selectFirst:
         'Zuerst einen oder mehrere Tokens auswählen, dann **Auswahl aktualisieren** drücken (oder **!aura update** ausführen).',
       updated: '{count} Token(s) aktualisiert:',
@@ -4951,12 +4950,12 @@ const HealthColorsMod = (() => {
         colSet: 'Setzen',
         colName: 'Eigener Effekt',
         colId: 'ID',
-        empty: 'Noch keine eigenen Effekte in diesem Spiel (im Effects menu [Effekte-Menü] erstellen).',
+        empty: 'Noch keine eigenen Effekte in diesem Spiel (im Menü Effects erstellen).',
         builtin: 'Eingebaute Effekte heißen Typ-Farbe, zum Beispiel glow-holy oder explode-blood.',
         types: 'Typen: {list}',
         colours: 'Farben: {list}',
         howTo:
-          'Mit **!aura heal <effect>** oder **!aura hurt <effect>** einen Effekt setzen; eine 6-stellige Hex-Farbe färbt stattdessen den Standard-Ausbruch um.',
+          'Mit **!aura heal <effect>** oder **!aura hurt <effect>** einen Effekt setzen; eine 6-stellige Hex-Farbe färbt stattdessen den Standardeffekt um.',
       },
     },
     deathSaves: {
@@ -5166,11 +5165,11 @@ const HealthColorsMod = (() => {
       palettes: {
         heading: 'Farbpaletten',
         intro:
-          'Mit **!aura palette <name>** wählen; alle Tokens werden sofort aktualisiert. Die Farben gehen fließend von High (100 % TP) über Mid (50 %) zu Low (knapp über 0) über.',
+          'Mit **!aura palette <name>** wählen; alle Tokens werden sofort aktualisiert. Die Farben gehen fließend von Hoch (100 % TP) über Mittel (50 %) bis Niedrig (knapp über 0) über.',
         colPalette: 'Palette',
-        colHigh: 'High (100 %)',
-        colMid: 'Mid (50 %)',
-        colLow: 'Low (nahe 0)',
+        colHigh: 'Hoch (100 %)',
+        colMid: 'Mittel (50 %)',
+        colLow: 'Niedrig (nahe 0)',
         colDead: 'Tot (0 TP)',
         inUse: '(aktiv)',
         above: 'Über den maximalen TP (temporäre TP) ist die Farbe immer blau:',
@@ -5178,7 +5177,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Attributreferenz',
         intro:
-          'HealthColors fügt einem Charakter diese Attribute hinzu, wenn es ihn zum ersten Mal verarbeitet (USECOLOR als **YES**, die anderen als **DEFAULT**). Im Tab Attributes and Abilities [Attribute und Fähigkeiten] bearbeiten, damit ein Charakter von den globalen Einstellungen abweicht.',
+          'HealthColors fügt einem Charakter diese Attribute hinzu, wenn es ihn zum ersten Mal verarbeitet (USECOLOR als **YES**, die anderen als **DEFAULT**). Auf dem Tab Attributes and Abilities bearbeiten, damit ein Charakter von den globalen Einstellungen abweicht.',
         colAttribute: 'Attribut',
         colControls: 'Steuert',
         colValues: 'Werte',
@@ -5231,8 +5230,8 @@ const HealthColorsMod = (() => {
           '**Einzelne Tokens:** Unverknüpfte Tokens verfolgen einschalten, um Tokens ohne verknüpften Charakter zu färben.',
           '**Fehlende Max-TP:** Ein Token ohne Maximum in der Gesundheitsleiste bleibt ungefärbt, bis ein Maximum gesetzt ist.',
           '**Leiste 4:** Leiste 4 funktioniert nur, wenn Game Settings → Maximum Token Bubbles/Bars auf 4 steht.',
-          '**"Effekt … wurde nicht gefunden":** Ein gewählter eigener Effekt (globale Heilung oder globaler Schaden oder USEBLOOD bzw. USEHEAL eines Charakters) existiert nicht mehr. !aura listfx ausführen und einen gültigen Effekt wählen; bis dahin wird der Standard-Ausbruch abgespielt.',
-          '**Effektfarben sehen falsch aus:** Manche Kombinationen aus Sandbox und Browser stellen Effektfarben ungenau dar. HealthColors aktualisiert seine Standardeffekte und erzeugt sie per ID, damit die Farben stabil bleiben; !aura reset-fx erstellt sie neu.',
+          '**"Effekt … wurde nicht gefunden":** Ein gewählter eigener Effekt (globaler Heil- oder Schadenseffekt oder USEBLOOD bzw. USEHEAL eines Charakters) existiert nicht mehr. !aura listfx ausführen und einen gültigen Effekt wählen; bis dahin wird der Standardeffekt abgespielt.',
+          '**Effektfarben sehen falsch aus:** Manche Kombinationen aus Sandbox und Browser stellen Effektfarben ungenau dar. HealthColors aktualisiert seine Standardeffekte und ruft sie per ID auf, damit die Farben stabil bleiben; !aura reset-fx erstellt sie neu.',
           '**Todesrettungswurf-Marker aktualisieren sich nicht:** Bei D&D-2024-Bögen das Spiel auf Mod Script Sandbox v1.5 umstellen. !aura deathsaves debug auf den Token anwenden und mit !aura deathsaves sync erneut prüfen.',
           '**Dieses Handout:** Es wird beim Laden des Skripts und nach jeder Einstellungsänderung neu erstellt. Fehlt es, !aura handout ausführen.',
         ],
@@ -5476,8 +5475,7 @@ const HealthColorsMod = (() => {
         colSet: 'Ορισμός',
         colName: 'Προσαρμοσμένο εφέ',
         colId: 'Id',
-        empty:
-          'Δεν υπάρχουν ακόμη προσαρμοσμένα εφέ σε αυτό το παιχνίδι (δημιουργήστε τα στο Effects menu [μενού εφέ]).',
+        empty: 'Δεν υπάρχουν ακόμη προσαρμοσμένα εφέ σε αυτό το παιχνίδι (δημιουργήστε τα στο μενού Effects).',
         builtin: 'Τα ενσωματωμένα εφέ ονομάζονται τύπος-χρώμα, για παράδειγμα glow-holy ή explode-blood.',
         types: 'Τύποι: {list}',
         colours: 'Χρώματα: {list}',
@@ -5648,7 +5646,7 @@ const HealthColorsMod = (() => {
         a2size: 'Αναφορά ακτίνας Aura 2.',
         a2shape: 'Αναφορά σχήματος Aura 2 (οποιοδήποτε από τα έξι σχήματα του Roll20).',
         a2tint: 'Αναφορά χρώματος Aura 2.',
-        gmpc: 'Ο GM βλέπει τις πινακίδες ονομάτων των PC: Ναι = πάντα, Όχι = ποτέ, Ανενεργό = διατήρηση της ρύθμισης του Roll20.',
+        gmpc: 'Ο GM βλέπει τις πινακίδες ονομάτων των PC: Ναι = πάντα, Όχι = ποτέ, Ανενεργό = μένει η ρύθμιση του Roll20.',
         gmnpc: 'Ο GM βλέπει τις πινακίδες ονομάτων των NPC.',
         pcpc: 'Οι παίκτες βλέπουν τις πινακίδες ονομάτων των PC.',
         pcnpc: 'Οι παίκτες βλέπουν τις πινακίδες ονομάτων των NPC.',
@@ -5693,11 +5691,11 @@ const HealthColorsMod = (() => {
       palettes: {
         heading: 'Παλέτες χρωμάτων',
         intro:
-          'Επιλέξτε με **!aura palette <name>**· όλα τα πιόνια ανανεώνονται αμέσως. Τα χρώματα μεταβαίνουν ομαλά από High (100 % HP) μέσω Mid (50 %) σε Low (λίγο πάνω από 0).',
+          'Επιλέξτε με **!aura palette <name>**· όλα τα πιόνια ανανεώνονται αμέσως. Τα χρώματα μεταβαίνουν ομαλά από το Υψηλό (100 % HP) μέσω του Μεσαίου (50 %) στο Χαμηλό (λίγο πάνω από 0).',
         colPalette: 'Παλέτα',
-        colHigh: 'High (100 %)',
-        colMid: 'Mid (50 %)',
-        colLow: 'Low (κοντά στο 0)',
+        colHigh: 'Υψηλό (100 %)',
+        colMid: 'Μεσαίο (50 %)',
+        colLow: 'Χαμηλό (κοντά στο 0)',
         colDead: 'Νεκρός (0 HP)',
         inUse: '(σε χρήση)',
         above: 'Πάνω από τα μέγιστα HP (προσωρινά HP) το χρώμα είναι πάντα μπλε:',
@@ -5705,7 +5703,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Αναφορά χαρακτηριστικών',
         intro:
-          'Το HealthColors προσθέτει αυτά τα χαρακτηριστικά σε έναν χαρακτήρα την πρώτη φορά που τον επεξεργάζεται (USECOLOR ως **YES**, τα υπόλοιπα ως **DEFAULT**). Επεξεργαστείτε τα στην καρτέλα Attributes and Abilities [Χαρακτηριστικά και Ικανότητες] ώστε ένας χαρακτήρας να διαφέρει από τις γενικές ρυθμίσεις.',
+          'Το HealthColors προσθέτει αυτά τα χαρακτηριστικά σε έναν χαρακτήρα την πρώτη φορά που τον επεξεργάζεται (USECOLOR ως **YES**, τα υπόλοιπα ως **DEFAULT**). Επεξεργαστείτε τα στην καρτέλα Attributes and Abilities ώστε ένας χαρακτήρας να διαφέρει από τις γενικές ρυθμίσεις.',
         colAttribute: 'Χαρακτηριστικό',
         colControls: 'Ελέγχει',
         colValues: 'Τιμές',
@@ -5735,16 +5733,16 @@ const HealthColorsMod = (() => {
         tokenMod:
           'Όταν το TokenMod είναι εγκατεστημένο, το HealthColors ακούει τις αλλαγές του στα πιόνια, οπότε HP που ορίζονται με !token-mod ενημερώνουν χρώματα, δείκτες και εφέ όπως μια χειροκίνητη αλλαγή.',
         smartAoe:
-          'Όταν το SmartAoE είναι εγκατεστημένο, το HealthColors ακούει τις αλλαγές του στα πιόνια, οπότε η ζημιά και η θεραπεία περιοχής επαναχρωματίζουν τα πιόνια και ενημερώνουν τους δείκτες θανάτου. Αν ένα AoE έχει ορισμένο zeroHPmarker, χρησιμοποιείται ο δείκτης του SmartAoE: το HealthColors δεν προσθέτει δείκτη θανάτου (ή ετοιμοθάνατου) σε πιόνι στα 0 HP που έχει ήδη δείκτη 0 HP του SmartAoE. Ο ήχος θανάτου παίζει κανονικά.',
+          'Όταν το SmartAoE είναι εγκατεστημένο, το HealthColors ακούει τις αλλαγές του στα πιόνια, οπότε η ζημιά και η θεραπεία περιοχής επαναχρωματίζουν τα πιόνια και ενημερώνουν τους δείκτες θανάτου. Αν ένα AoE έχει ορισμένο zeroHPmarker, χρησιμοποιείται ο δείκτης του SmartAoE: το HealthColors δεν προσθέτει δείκτη θανάτου (ή ετοιμοθάνατου) σε πιόνι στα 0 HP που έχει ήδη δείκτη 0 HP του SmartAoE. Ο ήχος θανάτου παίζει κανονικά ούτως ή άλλως.',
         deathTracker:
-          'Το HealthColors και το DeathTracker 1.0 ή νεότερο μπορούν και τα δύο να παρακολουθούν ρίψεις θανάτου με τους δείκτες ετοιμοθάνατου, σταθερού και νεκρού, να χρωματίζουν τα πιόνια ανάλογα με την υγεία και να παίζουν εφέ ζημιάς και θεραπείας. Το Ποιος χειρίζεται τι στο μενού επιλέγει HealthColors, DeathTracker ή Ανενεργό για το καθένα, και οι ρυθμίσεις του DeathTracker δείχνουν την ίδια επιλογή: η αλλαγή της σε οποιοδήποτε από τα δύο Mods την αλλάζει και στα δύο. Αρχικά το DeathTracker χειρίζεται τις ρίψεις θανάτου και το HealthColors τα χρώματα και τα εφέ· χωρίς το DeathTracker, το HealthColors χειρίζεται και τα τρία. Ο ήχος θανάτου και οι πινακίδες ονομάτων ανήκουν πάντα στο HealthColors και ο δείκτης bloodied πάντα στο DeathTracker.',
+          'Το HealthColors και το DeathTracker 1.0 ή νεότερο μπορούν και τα δύο να παρακολουθούν ρίψεις θανάτου με τους δείκτες ετοιμοθάνατου, σταθερού και νεκρού, να χρωματίζουν τα πιόνια ανάλογα με την υγεία και να παίζουν εφέ ζημιάς και θεραπείας. Το Ποιος χειρίζεται τι στο μενού επιλέγει HealthColors, DeathTracker ή Ανενεργό για το καθένα, και οι ρυθμίσεις του DeathTracker δείχνουν την ίδια επιλογή: αν την αλλάξετε σε ένα από τα δύο Mods, αλλάζει και στα δύο. Αρχικά το DeathTracker χειρίζεται τις ρίψεις θανάτου και το HealthColors τα χρώματα και τα εφέ· χωρίς το DeathTracker, το HealthColors χειρίζεται και τα τρία. Ο ήχος θανάτου και οι πινακίδες ονομάτων ανήκουν πάντα στο HealthColors και ο δείκτης bloodied πάντα στο DeathTracker.',
         attributeScripts: 'AlterBars, ChatSetAttr και άλλα scripts χαρακτηριστικών',
         attributeScriptsBody:
           'Τα scripts που αλλάζουν το χαρακτηριστικό HP αντί για τη μπάρα του πιονιού εντοπίζονται από τον ακροατή χαρακτηριστικών· δεν χρειάζεται καμία ρύθμιση.',
         oneClick: 'Επιλογές εγκατάστασης One-Click',
         oneClickBody:
           'Κάθε ρύθμιση μπορεί να οριστεί εκ των προτέρων στο παράθυρο εγκατάστασης One-Click. Οι τιμές εφαρμόζονται στην πρώτη εκκίνηση και κάθε φορά που αποθηκεύεται το παράθυρο· οι αλλαγές μέσα στο παιχνίδι με !aura διατηρούνται μεταξύ των αποθηκεύσεων.',
-        api: 'API script',
+        api: 'API για scripts',
         apiBody:
           'Άλλα scripts μπορούν να ζητήσουν από το HealthColors να επαναχρωματίσει ένα πιόνι με HealthColors.update(token, prev), όπου prev είναι οι προηγούμενες τιμές του πιονιού (ή τίποτα).',
       },
@@ -5793,7 +5791,7 @@ const HealthColorsMod = (() => {
         switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε αυτή τη γλώσσα.',
         colCode: 'Κωδικός',
         colName: 'Γλώσσα',
-        colNative: 'Εγχώρια ονομασία',
+        colNative: 'Όνομα στη γλώσσα της',
       },
       credits: {
         heading: 'Συντελεστές',
@@ -5899,7 +5897,7 @@ const HealthColorsMod = (() => {
         colourWith: 'צביעה באמצעות',
         palette: 'פלטה',
         showAtOrBelow: 'הצגה ב-HP % זה ומטה',
-        percValue: 'PC {pc} / NPC {npc}',
+        percValue: 'PC {pc} \u200f/\u200f NPC {npc}',
         oneOff: 'מעקב אחר אסימונים לא מקושרים',
         trackPcNpc: 'מעקב PC \u200f/\u200f NPC',
         deadPcNpc: 'סמן מוות PC \u200f/\u200f NPC',
@@ -5933,7 +5931,7 @@ const HealthColorsMod = (() => {
         tintOn: 'מצב גוון פעיל: ההגדרות האלה יחולו כשתחזרו ל-Aura 1.',
         deathSavesElsewhere: 'הטלות המוות וסמני 0 HP מטופלים על ידי {owner}, ולכן ההגדרות האלה אינן בשימוש.',
         sandbox:
-          'גיליונות Beacon דורשים Mod Script Sandbox v{version} לסנכרון חי של הטלות המוות (במשחק הזה: {sandbox}).',
+          'גיליונות Beacon דורשים Mod Script Sandbox v{version} לסנכרון הטלות המוות בזמן אמת (במשחק הזה: {sandbox}).',
       },
     },
     owners: {
@@ -6000,7 +5998,7 @@ const HealthColorsMod = (() => {
         colSet: 'הגדרה',
         colName: 'אפקט מותאם',
         colId: 'מזהה',
-        empty: 'אין עדיין אפקטים מותאמים במשחק הזה (אפשר ליצור אותם ב-Effects menu [תפריט האפקטים]).',
+        empty: 'אין עדיין אפקטים מותאמים במשחק הזה (אפשר ליצור אותם בתפריט Effects).',
         builtin: 'אפקטים מובנים נקראים סוג-צבע, למשל glow-holy או explode-blood.',
         types: 'סוגים: {list}',
         colours: 'צבעים: {list}',
@@ -6199,7 +6197,7 @@ const HealthColorsMod = (() => {
         radiusDesc: 'יחידות דף מעבר לקצה האסימון (רגל ברשת רגילה של 5 ft).',
         shape: 'צורה',
         shapeDesc:
-          '**Auto** = Hex בדפים עם רשת משושים כשהרדיוס הוא לפחות משבצת אחת, אחרת Circle. **Auto Border** = גרסאות המתאר. **Keep** = לעולם לא לשנות את צורת האסימון. או לבחור Circle, Square, Hex, Circle Border, Square Border או Hex Border. צורות Border מציירות קו מתאר בלי להצליל את האסימון. אפשר להקליד צורות בנות שתי מילים עם רווח או בלעדיו.',
+          '**Auto** = Hex בדפים עם רשת משושים כשהרדיוס הוא לפחות משבצת אחת, אחרת Circle. **Auto Border** = גרסאות המתאר. **Keep** = לעולם לא לשנות את צורת האסימון. או לבחור Circle, Square, Hex, Circle Border, Square Border או Hex Border. צורות Border מציירות קו מתאר בלי למלא את האסימון בצבע. אפשר להקליד צורות בנות שתי מילים עם רווח או בלעדיו.',
         opacity: 'אטימות',
         opacityDesc: 'מתחת ל-100 המפה נראית דרך הטבעת.',
         lock: 'נעילת שחקנים',
@@ -6210,11 +6208,11 @@ const HealthColorsMod = (() => {
       palettes: {
         heading: 'פלטות צבעים',
         intro:
-          'הבחירה נעשית עם **!aura palette <name>**; כל האסימונים מתרעננים מיד. הצבעים עוברים בהדרגה מ-High (100 % HP) דרך Mid (50 %) ועד Low (מעט מעל 0).',
+          'הבחירה נעשית עם **!aura palette <name>**; כל האסימונים מתרעננים מיד. הצבעים עוברים בהדרגה מגבוה (100 % HP) דרך בינוני (50 %) ועד נמוך (מעט מעל 0).',
         colPalette: 'פלטה',
-        colHigh: 'High (100 %)',
-        colMid: 'Mid (50 %)',
-        colLow: 'Low (קרוב ל-0)',
+        colHigh: 'גבוה (100 %)',
+        colMid: 'בינוני (50 %)',
+        colLow: 'נמוך (קרוב ל-0)',
         colDead: 'מת (0 HP)',
         inUse: '(בשימוש)',
         above: 'מעל ה-HP המרבי (HP זמני) הצבע תמיד כחול:',
@@ -6222,7 +6220,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'מדריך תכונות',
         intro:
-          'HealthColors מוסיף את התכונות האלה לדמות בפעם הראשונה שהוא מעבד אותה (USECOLOR כ-**YES**, והשאר כ-**DEFAULT**). אפשר לערוך אותן בלשונית Attributes and Abilities [תכונות ויכולות] כדי שדמות מסוימת תהיה שונה מההגדרות הכלליות.',
+          'HealthColors מוסיף את התכונות האלה לדמות בפעם הראשונה שהוא מעבד אותה (USECOLOR כ-**YES**, והשאר כ-**DEFAULT**). אפשר לערוך אותן בלשונית Attributes and Abilities כדי שדמות מסוימת תהיה שונה מההגדרות הכלליות.',
         colAttribute: 'תכונה',
         colControls: 'שולטת ב',
         colValues: 'ערכים',
@@ -6289,9 +6287,9 @@ const HealthColorsMod = (() => {
         healthBar: 'פס בריאות',
         mode: 'מצב',
         palette: 'פלטה',
-        perc: 'הצגה ב-HP % זה ומטה (PC / NPC)',
-        track: 'מעקב PC / NPC',
-        dead: 'סמן מוות על PC / NPC',
+        perc: 'הצגה ב-HP % זה ומטה (PC \u200f/\u200f NPC)',
+        track: 'מעקב PC \u200f/\u200f NPC',
+        dead: 'סמן מוות על PC \u200f/\u200f NPC',
         radius: 'רדיוס Aura 1 (יחידות)',
         shape: 'צורת Aura 1',
         opacity: 'אטימות Aura 1 %',
@@ -6337,12 +6335,12 @@ const HealthColorsMod = (() => {
       characterNotFound: '(a karakter nem található)',
       unknownCharacter: 'Ismeretlen karakter ({id})',
       fields: '{count} mező',
-      tint: 'Színezés',
+      tint: 'Árnyalat',
       aura1: 'Aura 1',
       redX: 'Piros X',
     },
     welcome: {
-      body: 'A **HealthColors {version}** kész. Az életerő szerint színezi a tokeneket, ahogy változik az ÉP-jük. Nyisd meg a menüt, hogy kiválaszd az életerősávot, az aurát vagy a színezést, és hogy mit kezel a DeathTracker.',
+      body: 'A **HealthColors {version}** kész. Az életerő szerint színezi a tokeneket, ahogy változik az ÉP-jük. Nyisd meg a menüt, hogy kiválaszd az életerősávot, az aurát vagy az árnyalatot, és hogy mit kezel a DeathTracker.',
     },
     ready: {
       body: 'A **HealthColors {version}** kész.',
@@ -6358,9 +6356,9 @@ const HealthColorsMod = (() => {
       openHelp: 'Súgó megnyitása',
       rebuildHelp: 'Súgó újraépítése',
       listFx: 'Effektek listája',
-      syncSelected: 'Kijelöltek szinkronizálása',
+      syncSelected: 'Kijelöltek szinkronja',
       markers: 'Jelölők',
-      heal: 'Gyógyulás',
+      heal: 'Gyógyítás',
       hurt: 'Sebzés',
       dying: 'Haldokló',
       stable: 'Stabil',
@@ -6370,7 +6368,7 @@ const HealthColorsMod = (() => {
       updateSelected: 'A kijelölt tokenek újraszínezése most',
       refreshAll: 'Az oldal összes tokenjének újraszínezése',
       postSettings: 'A beállítások csak olvasható másolatának közzététele a játék csetjében',
-      tint: 'Váltás az Aura 1 gyűrű és a token színezése között',
+      tint: 'Váltás az Aura 1 gyűrű és a token árnyalata között',
       perc: '0 = soha, 100 = mindig',
       names: 'Igen = mindig látszik, Nem = mindig rejtett, Ki = a token beállítása marad',
     },
@@ -6414,7 +6412,7 @@ const HealthColorsMod = (() => {
         healthBar: 'Életerősáv',
         colourWith: 'Színezés módja',
         palette: 'Paletta',
-        showAtOrBelow: 'Megjelenítés ennyi ÉP % alatt',
+        showAtOrBelow: 'Megjelenítés ennyi ÉP % és alatta',
         percValue: 'JK {pc} / NJK {npc}',
         oneOff: 'Nem kapcsolt tokenek követése',
         trackPcNpc: 'JK / NJK követése',
@@ -6447,7 +6445,7 @@ const HealthColorsMod = (() => {
         ownersShared: 'Közös a DeathTrackerrel: ha itt módosítod, ott is módosul.',
         ownersAlone:
           'A DeathTracker nincs telepítve, így ezeket a HealthColors kezeli, hacsak nincs Ki értékre állítva.',
-        tintOn: 'A színezés mód aktív: ezek akkor lépnek életbe, amikor visszaváltasz Aura 1-re.',
+        tintOn: 'Az árnyalat mód aktív: ezek akkor lépnek életbe, amikor visszaváltasz Aura 1-re.',
         deathSavesElsewhere:
           'A halálmentőket és a 0 ÉP jelölőket a(z) {owner} kezeli, ezért ezek a beállítások nincsenek használatban.',
         sandbox:
@@ -6510,9 +6508,9 @@ const HealthColorsMod = (() => {
       missingHurt:
         'A(z) "{name}" sebző effekt nem található. Javítsd a **!aura hurt <effect>** paranccsal (lásd **!aura listfx**); addig az alapértelmezett sebző effekt játszódik le.',
       missingUseHeal:
-        '"{character}" "{name}" gyógyító effektje nem található. Javítsd a karakter USEHEAL attribútumát; addig az alapértelmezett gyógyító effekt játszódik le.',
+        '"{character}" karakter "{name}" gyógyító effektje nem található. Javítsd a karakter USEHEAL attribútumát; addig az alapértelmezett gyógyító effekt játszódik le.',
       missingUseBlood:
-        '"{character}" "{name}" sebző effektje nem található. Javítsd a karakter USEBLOOD attribútumát; addig az alapértelmezett sebző effekt játszódik le.',
+        '"{character}" karakter "{name}" sebző effektje nem található. Javítsd a karakter USEBLOOD attribútumát; addig az alapértelmezett sebző effekt játszódik le.',
       recreating: 'Az alapértelmezett sebző és gyógyító effektek újralétrehozása.',
       list: {
         title: 'Gyógyító és sebző effektek',
@@ -6520,8 +6518,7 @@ const HealthColorsMod = (() => {
         colSet: 'Beállítás',
         colName: 'Egyéni effekt',
         colId: 'Azonosító',
-        empty:
-          'Ebben a játékban még nincsenek egyéni effektek (az Effects menu [Effektek menü] alatt hozhatod létre őket).',
+        empty: 'Ebben a játékban még nincsenek egyéni effektek (az Effects menüben hozhatod létre őket).',
         builtin: 'A beépített effektek neve típus-szín, például glow-holy vagy explode-blood.',
         types: 'Típusok: {list}',
         colours: 'Színek: {list}',
@@ -6648,7 +6645,7 @@ const HealthColorsMod = (() => {
       subtitle: 'Súgó és referencia',
       overview: {
         heading: 'Áttekintés',
-        body: 'A HealthColors minden tokent az életereje szerint színez, így mindenki egy pillantással látja, mennyire sérült. **Aura módban** Aura 1 életerőgyűrűt rajzol; **színezés módban** az egész tokent színezi. A színek a kiválasztott paletta mentén haladnak az egészségestől a sérültig, 0 ÉP-nél feketére, a maximális ÉP felett kékre váltanak. A beállítások menüjéhez írd be: **!aura**. Ez a segédlet csak a mesélőnek szól, és minden alkalommal újraépül, amikor a szkript betöltődik vagy egy beállítás megváltozik.',
+        body: 'A HealthColors minden tokent az életereje szerint színez, így mindenki egy pillantással látja, mennyire sérült. **Aura módban** Aura 1 életerőgyűrűt rajzol; **árnyalat módban** az egész tokent átszínezi. A színek a kiválasztott paletta mentén haladnak az egészségestől a sérültig, 0 ÉP-nél feketére, a maximális ÉP felett kékre váltanak. A beállítások menüjéhez írd be: **!aura**. Ez a segédlet csak a mesélőnek szól, és minden alkalommal újraépül, amikor a szkript betöltődik vagy egy beállítás megváltozik.',
       },
       commands: {
         heading: 'Parancsok',
@@ -6674,10 +6671,10 @@ const HealthColorsMod = (() => {
         resetAll: 'Az alapértékek visszaállítása, az alapértelmezett effektek újraépítése és minden token frissítése.',
         set: 'Egy beállítás módosítása, például language vagy showReadyMessage.',
         ownerDeathSaves: 'Ki követi a halálmentőket, és ki teszi fel a haldokló, stabil és halott jelölőket.',
-        ownerColours: 'Ki színezi a tokeneket az életerő szerint (aura vagy színezés).',
+        ownerColours: 'Ki színezi a tokeneket az életerő szerint (aura vagy árnyalat).',
         ownerEffects: 'Ki játssza le a sebző és gyógyító effekteket.',
         bar: 'Az ÉP-t tároló tokensáv kiválasztása. A 4. sávhoz a Maximum Token Bubbles/Bars értékének 4-nek kell lennie.',
-        tint: 'Váltás az Aura 1 mód és a színezés mód között.',
+        tint: 'Váltás az Aura 1 mód és az árnyalat mód között.',
         palette: 'Az életerő-színpaletta kiválasztása.',
         perc: 'Az az ÉP %, amelyen vagy amely alatt a szín megjelenik: 0 = soha, 100 = mindig.',
         pcNpc: 'Életerő követése játékos karakterek vagy NJK-k tokenjein.',
@@ -6699,7 +6696,7 @@ const HealthColorsMod = (() => {
         fx: 'A gyógyító és sebző részecske-effektek be- vagy kikapcsolása.',
         heal: 'Gyógyító effekt: hex szín, beépített effekt (glow-holy), egyéni effekt neve vagy azonosítója, vagy default.',
         hurt: 'Sebző effekt: ugyanazok a fajták, mint a gyógyításnál (pl. explode-blood).',
-        listfx: 'Egyéni effektek listája Gyógyulás és Sebzés gombokkal, valamint a beépített effektek nevei.',
+        listfx: 'Egyéni effektek listája Gyógyítás és Sebzés gombokkal, valamint a beépített effektek nevei.',
         resetFx: 'A -DefaultHeal és -DefaultHurt egyéni effektek újraépítése.',
         deadfx:
           'Jukebox szám(ok), amely(ek) egy token halálakor szól(nak) (vesszővel elválasztva véletlenszerű választáshoz), vagy None.',
@@ -6728,19 +6725,19 @@ const HealthColorsMod = (() => {
           '**Auto** = Hex hatszögrácsos oldalakon, ha a sugár legalább egy rácsmező, egyébként Circle. **Auto Border** = a körvonalas változatok. **Keep** = a token alakja soha nem változik. Vagy válaszd ezek egyikét: Circle, Square, Hex, Circle Border, Square Border vagy Hex Border. A Border alakok körvonalat rajzolnak a token árnyékolása nélkül. A kétszavas alakok szóközzel vagy anélkül is beírhatók.',
         opacity: 'Átlátszatlanság',
         opacityDesc: '100 alatt a térkép átlátszik a gyűrűn.',
-        lock: 'Játékoszár',
+        lock: 'Zárolás a játékosok elől',
         lockDesc: 'Megakadályozza, hogy az irányító játékosok szerkesszék az Aura 1-et, amíg a HealthColors kezeli.',
         after:
-          'Ezek bármelyikének módosítása azonnal frissít minden tokent. Aura módban az Aura 1 kézi módosításai visszaállnak, amikor az ÉP változik vagy a token mentésre kerül (a **Keep** alakkal magad kezelheted az alakokat). A színezés módra váltás törli az Aura 1-et, alakját visszaállítja Circle-re (kivéve Keep esetén), és a játékosok újra szerkeszthetik. Az Aura 2-höz a HealthColors soha nem nyúl.',
+          'Ezek bármelyikének módosítása azonnal frissít minden tokent. Aura módban az Aura 1 kézi módosításai visszaállnak, amikor az ÉP változik vagy a token mentésre kerül (a **Keep** alakkal magad kezelheted az alakokat). Az árnyalat módra váltás törli az Aura 1-et, alakját visszaállítja Circle-re (kivéve Keep esetén), és a játékosok újra szerkeszthetik. Az Aura 2-höz a HealthColors soha nem nyúl.',
       },
       palettes: {
         heading: 'Színpaletták',
         intro:
-          'Választás: **!aura palette <name>**; minden token azonnal frissül. A színek egyenletesen mennek át a High (100 % ÉP) értéktől a Mid (50 %) értéken át a Low (épp 0 felett) értékig.',
+          'Választás: **!aura palette <name>**; minden token azonnal frissül. A színek fokozatosan mennek át a Magas (100 % ÉP) szinttől a Közepesen (50 %) át az Alacsonyig (épp 0 felett).',
         colPalette: 'Paletta',
-        colHigh: 'High (100 %)',
-        colMid: 'Mid (50 %)',
-        colLow: 'Low (közel 0)',
+        colHigh: 'Magas (100 %)',
+        colMid: 'Közepes (50 %)',
+        colLow: 'Alacsony (közel 0)',
         colDead: 'Halott (0 ÉP)',
         inUse: '(használatban)',
         above: 'A maximális ÉP felett (ideiglenes ÉP) a szín mindig kék:',
@@ -6748,7 +6745,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Attribútum-referencia',
         intro:
-          'A HealthColors ezeket az attribútumokat adja a karakterhez, amikor először feldolgozza (USECOLOR értéke **YES**, a többié **DEFAULT**). Az Attributes and Abilities [Attribútumok és képességek] fülön szerkesztheted őket, ha egy karakternek el kell térnie a globális beállításoktól.',
+          'A HealthColors ezeket az attribútumokat adja a karakterhez, amikor először feldolgozza (USECOLOR értéke **YES**, a többié **DEFAULT**). Az Attributes and Abilities fülön szerkesztheted őket, ha egy karakternek el kell térnie a globális beállításoktól.',
         colAttribute: 'Attribútum',
         colControls: 'Mit szabályoz',
         colValues: 'Értékek',
@@ -6794,10 +6791,10 @@ const HealthColorsMod = (() => {
         heading: 'Tippek és hibaelhárítás',
         items: [
           '**Az aura láthatósága:** a gyűrű sugara oldalegységben értendő a token szélétől. Az alapértelmezett 0,35 visszafogottnak tűnhet; növeld (pl. 3-ra), vagy használj Border alakot a markánsabb gyűrűhöz.',
-          '**Kézi módosítások:** aura módban az Aura 1 színének, sugarának vagy alakjának kézi módosításai visszaállnak, amikor az ÉP változik vagy a token mentésre kerül. A Keep alakkal magad kezelheted az alakokat, színezés módban pedig az Aura 1 szabad marad.',
+          '**Kézi módosítások:** aura módban az Aura 1 színének, sugarának vagy alakjának kézi módosításai visszaállnak, amikor az ÉP változik vagy a token mentésre kerül. A Keep alakkal magad kezelheted az alakokat, árnyalat módban pedig az Aura 1 szabad marad.',
           '**Auto alak:** az Auto hatszögrácsos oldalakon (függőleges vagy vízszintes) Hex alakot használ, ha a sugár legalább egy rácsmező (pl. 5 ft), egyébként Circle alakot. A Roll20 a hatszög és négyzet aurákat egész rácsmezőkben rajzolja, így kis sugárnál ezekkel az alakokkal alig vagy egyáltalán nem látszik semmi.',
           '**Frissítés 2.3-as vagy régebbi verzióról:** ha az Aura 1 alakja Keep, a régi Circle alapértéket átállítottuk, hogy a meglévő alakok ne változzanak. Válaszd az Auto vagy egy másik alakot, hogy a HealthColors kezelje.',
-          '**Palettaváltás:** a paletta, a sugár, az alak, az átlátszatlanság vagy a játékoszár módosítása azonnal frissít minden tokent.',
+          '**Palettaváltás:** a paletta, a sugár, az alak, az átlátszatlanság vagy a játékosok elől való zárolás módosítása azonnal frissít minden tokent.',
           '**Egyedi tokenek:** kapcsold be a Nem kapcsolt tokenek követése opciót, hogy a karakterhez nem kapcsolt tokenek is színeződjenek.',
           '**Hiányzó maximális ÉP:** az a token, amelynek életerősávjában nincs maximum, színezetlen marad, amíg maximumot nem kap.',
           '**4. sáv:** a 4. sáv csak akkor működik, ha a Game Settings → Maximum Token Bubbles/Bars értéke 4.',
@@ -6815,7 +6812,7 @@ const HealthColorsMod = (() => {
         healthBar: 'Életerősáv',
         mode: 'Mód',
         palette: 'Paletta',
-        perc: 'Megjelenítés ennyi ÉP % alatt (JK / NJK)',
+        perc: 'Megjelenítés ennyi ÉP % és alatta (JK / NJK)',
         track: 'JK / NJK követése',
         dead: 'Halott jelölő JK / NJK',
         radius: 'Aura 1 sugár (egység)',
@@ -6851,7 +6848,7 @@ const HealthColorsMod = (() => {
     common: {
       yes: 'Sì',
       no: 'No',
-      off: 'Off',
+      off: 'Disattivo',
       none: 'nessuno',
       on: 'attivo',
       unnamedToken: '(token senza nome)',
@@ -6872,7 +6869,7 @@ const HealthColorsMod = (() => {
     },
     ready: {
       body: '**HealthColors {version}** è pronto.',
-      hint: 'Per vedere una breve scheda di avvio ogni volta che parte la sandbox API, attiva "{setting}" nel menu.',
+      hint: 'Per vedere un breve riquadro di avvio ogni volta che parte la sandbox API, attiva "{setting}" nel menu.',
     },
     buttons: {
       menu: 'Menu',
@@ -6898,7 +6895,7 @@ const HealthColorsMod = (() => {
       postSettings: 'Pubblica in chat una copia in sola lettura di queste impostazioni',
       tint: 'Passa dall’anello Aura 1 alla tinta del token e viceversa',
       perc: '0 = mai, 100 = sempre',
-      names: 'Sì = mostra sempre, No = nascondi sempre, Off = lascia l’impostazione del token',
+      names: 'Sì = mostra sempre, No = nascondi sempre, Disattivo = lascia com’è l’impostazione del token',
     },
     prompts: {
       healthBar: 'Barra della salute',
@@ -6940,7 +6937,7 @@ const HealthColorsMod = (() => {
         healthBar: 'Barra della salute',
         colourWith: 'Colora con',
         palette: 'Tavolozza',
-        showAtOrBelow: 'Mostra a PF % pari o inferiore',
+        showAtOrBelow: 'Mostra con % di PF o meno',
         percValue: 'PG {pc} / PNG {npc}',
         oneOff: 'Monitora token non collegati',
         trackPcNpc: 'Monitora PG / PNG',
@@ -6971,7 +6968,7 @@ const HealthColorsMod = (() => {
       },
       notes: {
         ownersShared: 'Condiviso con DeathTracker: modificarli qui li modifica anche lì.',
-        ownersAlone: 'DeathTracker non è installato, quindi li gestisce HealthColors, salvo se impostati su Off.',
+        ownersAlone: 'DeathTracker non è installato, quindi li gestisce HealthColors, salvo se impostati su Disattivo.',
         tintOn: 'La modalità tinta è attiva: queste valgono quando torni ad Aura 1.',
         deathSavesElsewhere:
           'I tiri salvezza contro morte e i segnalini a 0 PF sono gestiti da {owner}, quindi queste impostazioni non vengono usate.',
@@ -6985,7 +6982,7 @@ const HealthColorsMod = (() => {
         colours: 'Colori della salute',
         effects: 'Effetti di ferita e cura',
       },
-      off: 'Off',
+      off: 'Disattivo',
       notInstalled: '{name} (non installato)',
       usage: 'Usa **!aura owner <deathsaves|colours|effects> <HealthColors|DeathTracker|off>**.',
     },
@@ -7045,7 +7042,7 @@ const HealthColorsMod = (() => {
         colSet: 'Imposta',
         colName: 'Effetto personalizzato',
         colId: 'Id',
-        empty: 'Nessun effetto personalizzato in questa partita (creali nel menu Effects [Effetti]).',
+        empty: 'Nessun effetto personalizzato in questa partita (creali nel menu Effects).',
         builtin: 'Gli effetti integrati si chiamano tipo-colore, ad esempio glow-holy o explode-blood.',
         types: 'Tipi: {list}',
         colours: 'Colori: {list}',
@@ -7163,7 +7160,7 @@ const HealthColorsMod = (() => {
       },
       showReadyMessage: {
         label: 'Mostra il messaggio di avvio al caricamento',
-        desc: 'Sussurra al GM una breve scheda con i pulsanti Menu e Aiuto ogni volta che parte la sandbox API.',
+        desc: 'Sussurra al GM un breve riquadro con i pulsanti Menu e Aiuto ogni volta che parte la sandbox API.',
       },
     },
     handout: {
@@ -7203,11 +7200,11 @@ const HealthColorsMod = (() => {
         bar: 'Sceglie la barra del token che contiene i PF. La barra 4 richiede Maximum Token Bubbles/Bars impostato su 4.',
         tint: 'Passa dalla modalità Aura 1 alla modalità tinta e viceversa.',
         palette: 'Sceglie la tavolozza dei colori della salute.',
-        perc: 'PF % pari o inferiore a cui il colore appare: 0 = mai, 100 = sempre.',
+        perc: 'Percentuale di PF dalla quale (e sotto la quale) compare il colore: 0 = mai, 100 = sempre.',
         pcNpc: 'Monitora la salute sui token dei personaggi giocanti o dei PNG.',
         dead: 'Aggiunge il segnalino morto (X rossa) a PNG o PG a 0 PF.',
         oneoff: 'Monitora anche i token non collegati a un personaggio.',
-        size: 'Raggio dell’anello in unità di pagina (di solito piedi) oltre il bordo del token. Predefinito 0.35.',
+        size: 'Raggio dell’anello in unità di pagina (di solito piedi) oltre il bordo del token. Predefinito 0,35.',
         a1shape:
           'Forma dell’anello: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border o Hex Border.',
         opacity: 'Opacità dell’anello in percentuale. 100 = pieno.',
@@ -7216,7 +7213,7 @@ const HealthColorsMod = (() => {
         a2size: 'Riferimento del raggio di Aura 2.',
         a2shape: 'Riferimento della forma di Aura 2 (una qualsiasi delle sei forme di Roll20).',
         a2tint: 'Riferimento del colore di Aura 2.',
-        gmpc: 'Il GM vede le targhette dei PG: Sì = sempre, No = mai, Off = lascia l’impostazione di Roll20.',
+        gmpc: 'Il GM vede le targhette dei PG: Sì = sempre, No = mai, Disattivo = lascia l’impostazione di Roll20.',
         gmnpc: 'Il GM vede le targhette dei PNG.',
         pcpc: 'I giocatori vedono le targhette dei PG.',
         pcnpc: 'I giocatori vedono le targhette dei PNG.',
@@ -7273,7 +7270,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Riferimento degli attributi',
         intro:
-          'HealthColors aggiunge questi attributi a un personaggio la prima volta che lo elabora (USECOLOR come **YES**, gli altri come **DEFAULT**). Modificali nella scheda Attributes and Abilities [Attributi e abilità] per far differire un personaggio dalle impostazioni globali.',
+          'HealthColors aggiunge questi attributi a un personaggio la prima volta che lo elabora (USECOLOR come **YES**, gli altri come **DEFAULT**). Modificali nella sezione Attributes and Abilities della scheda per far differire un personaggio dalle impostazioni globali.',
         colAttribute: 'Attributo',
         colControls: 'Controlla',
         colValues: 'Valori',
@@ -7296,7 +7293,7 @@ const HealthColorsMod = (() => {
         off: '(disattivo)',
         deathSaves: 'Integrazione tiri salvezza contro morte',
         deathSavesBody:
-          'Disattivata per impostazione predefinita; attivala con **!aura deathsaves on**. Per i personaggi giocanti a 0 PF mostra **morente** (predefinito skull), **stabile** dopo 3 successi (predefinito green) e **morto** dopo 3 fallimenti (X rossa), seguendo automaticamente i campi monitorati dei tiri salvezza. I PNG mantengono il semplice segnalino morto. Regole in ordine: 3 o più fallimenti = morto, altrimenti 3 o più successi = stabile, altrimenti morente. Curarsi sopra 0 PF rimuove i segnalini.',
+          'Disattivata per impostazione predefinita; attivala con **!aura deathsaves on**. Per i personaggi giocanti a 0 PF mostra **morente** (predefinito skull), **stabile** dopo 3 successi (predefinito green) e **morto** dopo 3 fallimenti (X rossa), seguendo automaticamente i campi monitorati dei tiri salvezza. I PNG mantengono il semplice segnalino morto. Regole in ordine: 3 o più fallimenti = morto, altrimenti 3 o più successi = stabile, altrimenti morente. Una cura che riporta sopra 0 PF rimuove i segnalini.',
         deathSavesFields:
           'Campi monitorati: successo {success}, fallimento {failure}. Per un segnalino personalizzato come Unconscious, ricava il tag esatto da **!aura deathsaves markers**. Le schede D&D 2024 (Beacon) richiedono Mod Script Sandbox v{version} (Game Settings → Mod Scripts). Questa partita: {sandbox}.',
         tokenMod:
@@ -7304,7 +7301,7 @@ const HealthColorsMod = (() => {
         smartAoe:
           'Quando SmartAoE è installato, HealthColors ascolta le sue modifiche ai token, così i danni e le cure ad area ricolorano i token e aggiornano i segnalini morto. Se un’AoE ha impostato zeroHPmarker, viene usato il segnalino di SmartAoE: HealthColors non aggiunge alcun segnalino morto (o morente) a un token a 0 PF che ha già un segnalino 0 PF di SmartAoE. Il suono di morte viene comunque riprodotto.',
         deathTracker:
-          'HealthColors e DeathTracker 1.0 o successivo possono entrambi tenere traccia dei tiri salvezza contro morte con i segnalini morente, stabile e morto, colorare i token in base alla salute e riprodurre gli effetti di ferita e cura. Chi gestisce cosa nel menu sceglie HealthColors, DeathTracker o Off per ciascuno, e le impostazioni di DeathTracker mostrano la stessa scelta: cambiarla in una delle due Mod la cambia per entrambe. All’inizio DeathTracker gestisce i tiri salvezza e HealthColors colori ed effetti; senza DeathTracker, HealthColors gestisce tutti e tre. Il suono di morte e le targhette sono sempre di HealthColors, e il segnalino sanguinante sempre di DeathTracker.',
+          'HealthColors e DeathTracker 1.0 o successivo possono entrambi tenere traccia dei tiri salvezza contro morte con i segnalini morente, stabile e morto, colorare i token in base alla salute e riprodurre gli effetti di ferita e cura. Chi gestisce cosa nel menu sceglie HealthColors, DeathTracker o Disattivo per ciascuno, e le impostazioni di DeathTracker mostrano la stessa scelta: cambiarla in una delle due Mod la cambia per entrambe. All’inizio DeathTracker gestisce i tiri salvezza e HealthColors colori ed effetti; senza DeathTracker, HealthColors gestisce tutti e tre. Il suono di morte e le targhette sono sempre di HealthColors, e il segnalino sanguinante sempre di DeathTracker.',
         attributeScripts: 'AlterBars, ChatSetAttr e altri script per attributi',
         attributeScriptsBody:
           'Gli script che cambiano l’attributo dei PF invece della barra del token vengono rilevati dal listener degli attributi; non serve configurare nulla.',
@@ -7318,12 +7315,12 @@ const HealthColorsMod = (() => {
       tips: {
         heading: 'Consigli e risoluzione dei problemi',
         items: [
-          '**Visibilità dell’aura:** il raggio dell’anello è in unità di pagina dal bordo del token. Il valore predefinito 0.35 può sembrare discreto; aumentalo (es. 3) o usa una forma Border per un anello più marcato.',
+          '**Visibilità dell’aura:** il raggio dell’anello è in unità di pagina dal bordo del token. Il valore predefinito 0,35 può risultare poco visibile; aumentalo (es. 3) o usa una forma Border per un anello più marcato.',
           '**Modifiche manuali:** in modalità aura, le modifiche manuali a colore, raggio o forma di Aura 1 vengono ripristinate quando i PF cambiano o il token viene salvato. Usa la forma Keep per gestire le forme da solo, oppure la modalità tinta per lasciare libera Aura 1.',
           '**Forma Auto:** Auto usa Hex sulle pagine a griglia esagonale (verticale o orizzontale) quando il raggio è almeno una cella (es. 5 ft), altrimenti Circle. Roll20 disegna le aure esagonali e quadrate in celle intere, quindi con queste forme un raggio piccolo mostra poco o nulla.',
           '**Aggiornato dalla 2.3 o precedente:** se la forma di Aura 1 mostra Keep, il vecchio Circle predefinito è stato cambiato per non alterare le forme esistenti. Scegli Auto o un’altra forma per farla gestire a HealthColors.',
           '**Cambi di tavolozza:** cambiare tavolozza, raggio, forma, opacità o blocco giocatori aggiorna subito tutti i token.',
-          '**Token singoli:** attiva Monitora token non collegati per colorare i token non collegati a un personaggio.',
+          '**Token non collegati:** attiva Monitora token non collegati per colorare i token non collegati a un personaggio.',
           '**PF massimi mancanti:** un token senza massimo nella barra della salute resta senza colore finché non viene impostato un massimo.',
           '**Barra 4:** la barra 4 funziona solo quando Game Settings → Maximum Token Bubbles/Bars è impostato su 4.',
           '**"Effetto … non trovato":** un effetto personalizzato scelto (cura o ferita globale, oppure USEBLOOD o USEHEAL di un personaggio) non esiste più. Esegui !aura listfx e scegli un effetto valido; nel frattempo viene usata l’esplosione predefinita.',
@@ -7340,7 +7337,7 @@ const HealthColorsMod = (() => {
         healthBar: 'Barra della salute',
         mode: 'Modalità',
         palette: 'Tavolozza',
-        perc: 'Mostra a PF % pari o inferiore (PG / PNG)',
+        perc: 'Mostra con % di PF o meno (PG / PNG)',
         track: 'Monitora PG / PNG',
         dead: 'Segnalino morto su PG / PNG',
         radius: 'Raggio Aura 1 (unità)',
@@ -7382,7 +7379,7 @@ const HealthColorsMod = (() => {
       unnamedToken: '(名前のないトークン)',
       unnamed: '(名前なし)',
       any: '(任意)',
-      missing: '(なし)',
+      missing: '(欠落)',
       notFound: '(見つかりません)',
       noneConfigured: '(未設定)',
       characterNotFound: '(キャラクターが見つかりません)',
@@ -7477,7 +7474,7 @@ const HealthColorsMod = (() => {
         radius: '半径 (単位)',
         shape: '形',
         opacity: '不透明度 %',
-        lock: 'プレイヤーにはロック',
+        lock: 'プレイヤーの編集をロック',
         fx: '回復 / ダメージ エフェクト',
         healFx: '回復エフェクト',
         hurtFx: 'ダメージエフェクト',
@@ -7495,7 +7492,7 @@ const HealthColorsMod = (() => {
         showReady: '起動時の準備完了メッセージ',
       },
       notes: {
-        ownersShared: 'DeathTracker と共有: ここで変更すると向こうも変わります。',
+        ownersShared: 'DeathTracker と共有: ここで変更すると DeathTracker 側も変わります。',
         ownersAlone: 'DeathTracker がインストールされていないため、オフにしない限り HealthColors が担当します。',
         tintOn: '色合いモードがオンです: これらはオーラ1に戻したときに適用されます。',
         deathSavesElsewhere: '死亡セーヴと HP 0 のマーカーは {owner} が担当しているため、これらの設定は使われません。',
@@ -7568,7 +7565,7 @@ const HealthColorsMod = (() => {
         colSet: '設定',
         colName: 'カスタムエフェクト',
         colId: 'Id',
-        empty: 'このゲームにはまだカスタムエフェクトがありません (Effects メニュー [エフェクト] で作成してください)。',
+        empty: 'このゲームにはまだカスタムエフェクトがありません (Effects メニューで作成してください)。',
         builtin: '組み込みエフェクトは「種類-色」の名前です。例: glow-holy、explode-blood。',
         types: '種類: {list}',
         colours: '色: {list}',
@@ -7694,7 +7691,7 @@ const HealthColorsMod = (() => {
       subtitle: 'ヘルプとリファレンス',
       overview: {
         heading: '概要',
-        body: 'HealthColors は各トークンを体力に応じて色分けし、どれだけ傷ついているかを誰でもひと目で分かるようにします。**オーラモード** ではオーラ1で体力リングを描き、**色合いモード** ではトークン全体に色を付けます。色は選んだパレットに沿って健康からダメージへと変わり、HP 0 で黒、最大 HP を超えると青になります。設定メニューは **!aura** と入力してください。このハンドアウトは GM 専用で、スクリプトの読み込み時や設定の変更時に毎回再作成されます。',
+        body: 'HealthColors は各トークンを体力に応じて色分けし、どれだけ傷ついているかを誰でもひと目で分かるようにします。**オーラモード** ではオーラ1で体力リングを描き、**色合いモード** ではトークン全体に色を付けます。色は選んだパレットに沿って無傷から重傷へと変わり、HP 0 で黒、最大 HP を超えると青になります。設定メニューは **!aura** と入力してください。このハンドアウトは GM 専用で、スクリプトの読み込み時や設定の変更時に毎回再作成されます。',
       },
       commands: {
         heading: 'コマンド',
@@ -7842,7 +7839,7 @@ const HealthColorsMod = (() => {
           '**Auto の形:** Auto は、六角グリッド (縦または横) のページで半径が1マス (例: 5 ft) 以上なら Hex を、それ以外は Circle を使います。Roll20 は六角形と四角形のオーラをマス単位で描くため、半径が小さいとこれらの形ではほとんど何も表示されません。',
           '**2.3 以前からのアップグレード:** オーラ1の形が Keep になっている場合、既存の形を変えないよう旧既定値の Circle から切り替えられています。HealthColors に管理させるには Auto などの形を選んでください。',
           '**パレットの変更:** パレット、半径、形、不透明度、プレイヤーロックを変えると、すべてのトークンがすぐに更新されます。',
-          '**単発トークン:** キャラクターにリンクされていないトークンを色付けするには、「リンクなしトークンを追跡」をオンにしてください。',
+          '**リンクなしのトークン:** キャラクターにリンクされていないトークンを色付けするには、「リンクなしトークンを追跡」をオンにしてください。',
           '**最大 HP がない:** 体力バーに最大値がないトークンは、最大値が設定されるまで色付けされません。',
           '**バー4:** バー4は Game Settings → Maximum Token Bubbles/Bars が 4 のときだけ使えます。',
           '**「エフェクト … が見つかりませんでした」:** 選んだカスタムエフェクト (全体の回復・ダメージ、またはキャラクターの USEBLOOD・USEHEAL) がもう存在しません。!aura listfx を実行して有効なエフェクトを選んでください。それまでは既定のバーストが再生されます。',
@@ -7879,12 +7876,12 @@ const HealthColorsMod = (() => {
         switch: 'コードをクリックするとその言語に切り替わります。',
         colCode: 'コード',
         colName: '言語',
-        colNative: '現地語での名前',
+        colNative: '現地語での表記',
       },
       credits: {
         heading: 'クレジット',
         body: '原作者 DXWarlock · 1.7.1 改変 Surok · バージョン2 MidNiteShadow7。',
-        maintainer: 'メンテナンス',
+        maintainer: 'メンテナー',
       },
     },
   };
@@ -7901,7 +7898,7 @@ const HealthColorsMod = (() => {
       unnamedToken: '(이름 없는 토큰)',
       unnamed: '(이름 없음)',
       any: '(모두)',
-      missing: '(없음)',
+      missing: '(누락)',
       notFound: '(찾을 수 없음)',
       noneConfigured: '(설정 안 됨)',
       characterNotFound: '(캐릭터를 찾을 수 없음)',
@@ -7996,7 +7993,7 @@ const HealthColorsMod = (() => {
         radius: '반경 (단위)',
         shape: '모양',
         opacity: '불투명도 %',
-        lock: '플레이어 잠금',
+        lock: '플레이어 편집 잠금',
         fx: '치유 / 피해 효과',
         healFx: '치유 효과',
         hurtFx: '피해 효과',
@@ -8014,7 +8011,7 @@ const HealthColorsMod = (() => {
         showReady: '시작 시 준비 메시지',
       },
       notes: {
-        ownersShared: 'DeathTracker와 공유됩니다. 여기서 바꾸면 그쪽도 바뀝니다.',
+        ownersShared: 'DeathTracker와 공유됩니다. 여기서 바꾸면 DeathTracker에서도 바뀝니다.',
         ownersAlone: 'DeathTracker가 설치되어 있지 않으므로, 끔으로 설정하지 않는 한 HealthColors가 담당합니다.',
         tintOn: '색조 모드가 켜져 있습니다. 이 설정은 오라 1로 다시 전환할 때 적용됩니다.',
         deathSavesElsewhere: '죽음 내성 굴림과 HP 0 마커는 {owner}이(가) 담당하므로 이 설정은 사용되지 않습니다.',
@@ -8087,7 +8084,7 @@ const HealthColorsMod = (() => {
         colSet: '설정',
         colName: '사용자 지정 효과',
         colId: 'Id',
-        empty: '이 게임에는 아직 사용자 지정 효과가 없습니다 (Effects 메뉴 [효과]에서 만드세요).',
+        empty: '이 게임에는 아직 사용자 지정 효과가 없습니다 (Effects 메뉴에서 만드세요).',
         builtin: '기본 제공 효과의 이름은 종류-색상 형식입니다. 예: glow-holy, explode-blood.',
         types: '종류: {list}',
         colours: '색상: {list}',
@@ -8107,7 +8104,7 @@ const HealthColorsMod = (() => {
         '죽음 내성은 HealthColors가 아니라 {owner}이(가) 담당합니다. **!aura owner deathsaves HealthColors**로 바꿀 수 있습니다.',
       selectForSync: '토큰을 선택한 다음 **!aura deathsaves sync**를 실행하세요.',
       syncQueued:
-        '플레이어 캐릭터 {synced}명의 죽음 내성 동기화를 예약했습니다. NPC {npcs}개와 연결 안 됨 또는 없는 선택 {unlinked}개는 건너뛰었습니다.',
+        '플레이어 캐릭터 {synced}명의 죽음 내성 동기화를 예약했습니다. NPC {npcs}명과, 연결되지 않았거나 찾을 수 없는 선택 항목 {unlinked}개는 건너뛰었습니다.',
       successSet: '죽음 내성 성공 필드를 "{fields}"(으)로 설정했습니다.',
       failureSet: '죽음 내성 실패 필드를 "{fields}"(으)로 설정했습니다.',
       dyingDisabled: '빈사 마커를 껐습니다.',
@@ -8292,12 +8289,12 @@ const HealthColorsMod = (() => {
         lock: '플레이어 잠금',
         lockDesc: 'HealthColors가 관리하는 동안 토큰을 조종하는 플레이어가 오라 1을 편집하지 못하게 합니다.',
         after:
-          '이 값 중 하나를 바꾸면 모든 토큰이 바로 새로 고쳐집니다. 오라 모드에서 오라 1을 직접 바꾸면 HP가 바뀌거나 토큰이 저장될 때 원래대로 돌아갑니다 (모양을 직접 관리하려면 모양을 **Keep**으로 하세요). 색조 모드로 전환하면 오라 1이 지워지고, 모양이 Circle로 돌아가며 (Keep 제외), 플레이어가 다시 편집할 수 있습니다. HealthColors는 오라 2를 절대 건드리지 않습니다.',
+          '이 값 중 하나를 바꾸면 모든 토큰을 바로 새로 고칩니다. 오라 모드에서 오라 1을 직접 바꾸면 HP가 바뀌거나 토큰이 저장될 때 원래대로 돌아갑니다 (모양을 직접 관리하려면 모양을 **Keep**으로 하세요). 색조 모드로 전환하면 오라 1이 지워지고, 모양이 Circle로 돌아가며 (Keep 제외), 플레이어가 다시 편집할 수 있습니다. HealthColors는 오라 2를 절대 건드리지 않습니다.',
       },
       palettes: {
         heading: '색상 팔레트',
         intro:
-          '**!aura palette <name>**으로 선택하면 모든 토큰이 바로 새로 고쳐집니다. 색은 높음(HP 100 %)에서 중간(50 %)을 거쳐 낮음(0 바로 위)까지 부드럽게 이어집니다.',
+          '**!aura palette <name>**으로 선택하면 모든 토큰을 바로 새로 고칩니다. 색은 높음(HP 100 %)에서 중간(50 %)을 거쳐 낮음(0 바로 위)까지 부드럽게 이어집니다.',
         colPalette: '팔레트',
         colHigh: '높음 (100 %)',
         colMid: '중간 (50 %)',
@@ -8354,16 +8351,16 @@ const HealthColorsMod = (() => {
       tips: {
         heading: '팁 및 문제 해결',
         items: [
-          '**오라 보이기:** 링 반경은 토큰 가장자리부터의 페이지 단위입니다. 기본값 0.35는 눈에 잘 띄지 않을 수 있으니, 값을 올리거나 (예: 3) Border 모양을 써서 링을 더 뚜렷하게 하세요.',
+          '**오라가 잘 안 보일 때:** 링 반경은 토큰 가장자리부터의 페이지 단위입니다. 기본값 0.35는 눈에 잘 띄지 않을 수 있으니, 값을 올리거나 (예: 3) Border 모양을 써서 링을 더 뚜렷하게 하세요.',
           '**직접 변경:** 오라 모드에서 오라 1의 색, 반경, 모양을 직접 바꾸면 HP가 바뀌거나 토큰이 저장될 때 원래대로 돌아갑니다. 모양을 직접 관리하려면 Keep을, 오라 1을 자유롭게 쓰려면 색조 모드를 쓰세요.',
           '**Auto 모양:** Auto는 육각 격자(세로 또는 가로) 페이지에서 반경이 한 칸(예: 5 ft) 이상이면 Hex를, 그렇지 않으면 Circle을 씁니다. Roll20은 육각형과 사각형 오라를 칸 단위로 그리므로, 반경이 작으면 이 모양으로는 거의 또는 전혀 보이지 않습니다.',
           '**2.3 이하에서 업그레이드:** 오라 1 모양이 Keep으로 되어 있다면, 기존 모양이 바뀌지 않도록 예전 기본값 Circle에서 바뀐 것입니다. HealthColors가 관리하게 하려면 Auto나 다른 모양을 고르세요.',
-          '**팔레트 변경:** 팔레트, 반경, 모양, 불투명도, 플레이어 잠금을 바꾸면 모든 토큰이 바로 새로 고쳐집니다.',
-          '**일회성 토큰:** 캐릭터에 연결되지 않은 토큰을 색칠하려면 "연결 안 된 토큰 추적"을 켜세요.',
+          '**팔레트 변경:** 팔레트, 반경, 모양, 불투명도, 플레이어 잠금을 바꾸면 모든 토큰을 바로 새로 고칩니다.',
+          '**연결 안 된 토큰:** 캐릭터에 연결되지 않은 토큰을 색칠하려면 "연결 안 된 토큰 추적"을 켜세요.',
           '**최대 HP 없음:** 체력 바에 최대값이 없는 토큰은 최대값이 설정될 때까지 색칠되지 않습니다.',
           '**바 4:** 바 4는 Game Settings → Maximum Token Bubbles/Bars가 4일 때만 작동합니다.',
           '**"효과 …을(를) 찾을 수 없습니다":** 선택한 사용자 지정 효과(전역 치유 또는 피해, 또는 캐릭터의 USEBLOOD나 USEHEAL)가 더 이상 없습니다. !aura listfx를 실행해 올바른 효과를 고르세요. 그동안에는 기본 폭발 효과가 재생됩니다.',
-          '**효과 색이 이상해 보임:** 일부 샌드박스와 브라우저 조합에서는 효과 색이 부정확하게 그려집니다. HealthColors는 기본 효과를 업데이트하고 id로 생성해 색을 안정적으로 유지합니다. !aura reset-fx로 다시 만들 수 있습니다.',
+          '**효과 색이 이상할 때:** 일부 샌드박스와 브라우저 조합에서는 효과 색이 부정확하게 그려집니다. HealthColors는 기본 효과를 업데이트하고 id로 생성해 색을 안정적으로 유지합니다. !aura reset-fx로 다시 만들 수 있습니다.',
           '**죽음 내성 마커가 업데이트되지 않음:** D&D 2024 시트에서는 게임을 Mod Script Sandbox v1.5로 바꾸세요. 토큰에 !aura deathsaves debug를 쓰고, !aura deathsaves sync로 다시 확인하세요.',
           '**이 핸드아웃:** 스크립트가 로드될 때와 설정이 바뀔 때마다 다시 만들어집니다. 사라졌다면 !aura handout을 실행하세요.',
         ],
@@ -8396,7 +8393,7 @@ const HealthColorsMod = (() => {
         switch: '코드를 클릭하면 그 언어로 바뀝니다.',
         colCode: '코드',
         colName: '언어',
-        colNative: '고유 이름',
+        colNative: '현지어 이름',
       },
       credits: {
         heading: '만든 사람',
@@ -8423,7 +8420,7 @@ const HealthColorsMod = (() => {
       noneConfigured: '(nic nie skonfigurowano)',
       characterNotFound: '(nie znaleziono postaci)',
       unknownCharacter: 'Nieznana postać ({id})',
-      fields: 'Pola: {count}',
+      fields: 'pola: {count}',
       tint: 'Zabarwienie',
       aura1: 'Aura 1',
       redX: 'Czerwony X',
@@ -8443,7 +8440,7 @@ const HealthColorsMod = (() => {
       updateSelected: 'Aktualizuj zaznaczone',
       postSettings: 'Wyślij ustawienia',
       openHelp: 'Otwórz pomoc',
-      rebuildHelp: 'Odtwórz pomoc',
+      rebuildHelp: 'Odbuduj pomoc',
       listFx: 'Lista efektów',
       syncSelected: 'Synchronizuj zaznaczone',
       markers: 'Znaczniki',
@@ -8457,7 +8454,7 @@ const HealthColorsMod = (() => {
       updateSelected: 'Pokoloruj teraz ponownie zaznaczone żetony',
       refreshAll: 'Pokoloruj ponownie wszystkie żetony na stronie',
       postSettings: 'Wyślij na czat gry kopię tych ustawień tylko do odczytu',
-      tint: 'Przełącz między pierścieniem Aura 1 a zabarwieniem żetonu',
+      tint: 'Przełącz między pierścieniem Aury 1 a zabarwieniem żetonu',
       perc: '0 = nigdy, 100 = zawsze',
       names: 'Tak = zawsze pokazuj, Nie = zawsze ukrywaj, Wył. = zostaw ustawienie żetonu',
     },
@@ -8491,15 +8488,15 @@ const HealthColorsMod = (() => {
         general: 'Ogólne',
         tracking: 'Śledzenie i znaczniki',
         names: 'Tabliczki z nazwami',
-        aura: 'Pierścień Aura 1',
+        aura: 'Pierścień Aury 1',
         fx: 'Efekty i dźwięk',
-        deathSaves: 'Integracja rzutów przed śmiercią',
+        deathSaves: 'Integracja rzutów obronnych przed śmiercią',
         reference: 'Wartości poglądowe (niestosowane)',
       },
       rows: {
         enabled: 'Włączony',
         healthBar: 'Pasek zdrowia',
-        colourWith: 'Koloruj przez',
+        colourWith: 'Sposób kolorowania',
         palette: 'Paleta',
         showAtOrBelow: 'Pokazuj przy PW % lub niżej',
         percValue: 'BG {pc} / BN {npc}',
@@ -8513,7 +8510,7 @@ const HealthColorsMod = (() => {
         radius: 'Promień (jednostki)',
         shape: 'Kształt',
         opacity: 'Krycie %',
-        lock: 'Zablokuj dla graczy',
+        lock: 'Blokada dla graczy',
         fx: 'Efekty leczenia / obrażeń',
         healFx: 'Efekt leczenia',
         hurtFx: 'Efekt obrażeń',
@@ -8524,9 +8521,9 @@ const HealthColorsMod = (() => {
         dyingStable: 'Znacznik umierającego / stabilnego',
         deadMarker: 'Znacznik śmierci',
         tools: 'Narzędzia',
-        aura1Colour: 'Kolor Aura 1',
-        aura2RadiusShape: 'Promień / kształt Aura 2',
-        aura2Colour: 'Kolor Aura 2',
+        aura1Colour: 'Kolor Aury 1',
+        aura2RadiusShape: 'Promień / kształt Aury 2',
+        aura2Colour: 'Kolor Aury 2',
         language: 'Język',
         showReady: 'Komunikat gotowości przy starcie',
       },
@@ -8534,11 +8531,11 @@ const HealthColorsMod = (() => {
         ownersShared: 'Wspólne z DeathTracker: zmiana tutaj zmienia je również tam.',
         ownersAlone:
           'DeathTracker nie jest zainstalowany, więc HealthColors obsługuje te obszary, chyba że ustawisz Wył.',
-        tintOn: 'Tryb zabarwienia jest włączony: te ustawienia działają po powrocie do Aura 1.',
+        tintOn: 'Tryb zabarwienia jest włączony: te ustawienia działają po powrocie do Aury 1.',
         deathSavesElsewhere:
-          'Rzutami przed śmiercią i znacznikami przy 0 PW zajmuje się {owner}, więc te ustawienia nie są używane.',
+          'Rzutami obronnymi przed śmiercią i znacznikami przy 0 PW zajmuje się {owner}, więc te ustawienia nie są używane.',
         sandbox:
-          'Karty Beacon wymagają Mod Script Sandbox v{version} do synchronizacji rzutów przed śmiercią na żywo (ta gra: {sandbox}).',
+          'Karty Beacon wymagają Mod Script Sandbox v{version} do synchronizacji rzutów obronnych przed śmiercią na żywo (ta gra: {sandbox}).',
       },
     },
     owners: {
@@ -8558,7 +8555,7 @@ const HealthColorsMod = (() => {
       barSet: 'Pasek zdrowia ustawiony na {bar}. Odświeżanie wszystkich żetonów…',
       barInvalid:
         'Nieprawidłowy pasek „{bar}”. Użyj **!aura bar 1**, 2, 3 lub 4 (pasek 4 wymaga ustawienia Maximum Token Bubbles/Bars na 4).',
-      handoutRebuilt: 'Notatka pomocy została odtworzona.',
+      handoutRebuilt: 'Notatka pomocy została utworzona ponownie.',
       handoutFailed: 'Nie udało się utworzyć notatki pomocy. Sprawdź konsolę API.',
       stateReset: 'Wszystkie ustawienia wróciły do wartości domyślnych.',
       notToken: 'Skrypt poprosił HealthColors o aktualizację czegoś, co nie jest żetonem.',
@@ -8579,7 +8576,8 @@ const HealthColorsMod = (() => {
     install: {
       creatingHurt: 'Tworzenie domyślnego efektu obrażeń (-DefaultHurt).',
       creatingHeal: 'Tworzenie domyślnego efektu leczenia (-DefaultHeal).',
-      resetAll: 'Pełny reset: przywrócono wartości domyślne, odtworzono domyślne efekty i odświeżono wszystkie żetony.',
+      resetAll:
+        'Pełny reset: przywrócono wartości domyślne, ponownie utworzono domyślne efekty i odświeżono wszystkie żetony.',
     },
     oneClick: {
       title: 'Opcje One-Click',
@@ -8599,7 +8597,7 @@ const HealthColorsMod = (() => {
         'Nie znaleziono efektu leczenia „{name}” dla „{character}”. Popraw atrybut USEHEAL tej postaci; zamiast niego odtwarzany jest domyślny efekt leczenia.',
       missingUseBlood:
         'Nie znaleziono efektu obrażeń „{name}” dla „{character}”. Popraw atrybut USEBLOOD tej postaci; zamiast niego odtwarzany jest domyślny efekt obrażeń.',
-      recreating: 'Odtwarzanie domyślnych efektów obrażeń i leczenia.',
+      recreating: 'Ponowne tworzenie domyślnych efektów obrażeń i leczenia.',
       list: {
         title: 'Efekty leczenia i obrażeń',
         current: 'Teraz: leczenie **{heal}**, obrażenia **{hurt}**',
@@ -8616,20 +8614,21 @@ const HealthColorsMod = (() => {
     },
     deathSaves: {
       enabled:
-        'Integracja rzutów przed śmiercią jest włączona. Znaczniki rzutów przed śmiercią śledzą teraz automatycznie obserwowane pola.',
-      disabled: 'Integracja rzutów przed śmiercią jest wyłączona.',
+        'Integracja rzutów obronnych przed śmiercią jest włączona. Znaczniki śledzą teraz automatycznie obserwowane pola.',
+      disabled: 'Integracja rzutów obronnych przed śmiercią jest wyłączona.',
       markerMissingDying:
         'Znacznik umierającego „{tag}” nie jest znacznikiem w tej grze, więc nie będzie widoczny. Uruchom **!aura deathsaves markers**, aby poznać właściwe tagi, a potem **!aura deathsaves dyingmarker <tag>**.',
       markerMissingStable:
         'Znacznik stabilnego „{tag}” nie jest znacznikiem w tej grze, więc nie będzie widoczny. Uruchom **!aura deathsaves markers**, aby poznać właściwe tagi, a potem **!aura deathsaves stablemarker <tag>**.',
-      isOff: 'Integracja rzutów przed śmiercią jest wyłączona. Najpierw włącz ją przez **!aura deathsaves on**.',
+      isOff:
+        'Integracja rzutów obronnych przed śmiercią jest wyłączona. Najpierw włącz ją przez **!aura deathsaves on**.',
       handledBy:
-        'Rzutami przed śmiercią zajmuje się {owner}, nie HealthColors. Zmień to przez **!aura owner deathsaves HealthColors**.',
+        'Rzutami obronnymi przed śmiercią zajmuje się {owner}, nie HealthColors. Zmień to przez **!aura owner deathsaves HealthColors**.',
       selectForSync: 'Zaznacz żetony, a potem uruchom **!aura deathsaves sync**.',
       syncQueued:
-        'Synchronizacja rzutów przed śmiercią zaplanowana dla bohaterów graczy: {synced}. Pominięto BN: {npcs} oraz niepowiązane lub brakujące zaznaczenia: {unlinked}.',
-      successSet: 'Pola sukcesów rzutów przed śmiercią ustawione na „{fields}”.',
-      failureSet: 'Pola porażek rzutów przed śmiercią ustawione na „{fields}”.',
+        'Synchronizacja rzutów obronnych przed śmiercią zaplanowana dla bohaterów graczy: {synced}. Pominięto BN: {npcs} oraz niepowiązane lub brakujące zaznaczenia: {unlinked}.',
+      successSet: 'Pola sukcesów rzutów obronnych przed śmiercią ustawione na „{fields}”.',
+      failureSet: 'Pola porażek rzutów obronnych przed śmiercią ustawione na „{fields}”.',
       dyingDisabled: 'Znacznik umierającego wyłączony.',
       stableDisabled: 'Znacznik stabilnego wyłączony.',
       dyingSet: 'Znacznik umierającego ustawiony na „{tag}”.',
@@ -8639,7 +8638,7 @@ const HealthColorsMod = (() => {
       stableSetMissing:
         'Znacznik stabilnego ustawiony na „{tag}”, ale nie jest to znacznik w tej grze i nie będzie widoczny. Uruchom **!aura deathsaves markers**, aby znaleźć dokładny tag (własne znaczniki wyglądają jak Name::id).',
       usage:
-        'Rzuty przed śmiercią: użyj on, off, toggle, success <field,…>, failure <field,…>, dyingmarker <marker>, stablemarker <marker>, markers, attrs <filter>, watch [status|reset|off], watchstatus, sync lub debug.',
+        'Rzuty obronne przed śmiercią: użyj on, off, toggle, success <field,…>, failure <field,…>, dyingmarker <marker>, stablemarker <marker>, markers, attrs <filter>, watch [status|reset|off], watchstatus, sync lub debug.',
       markers: {
         title: 'Znaczniki kampanii',
         intro: 'Użyj przycisków, aby ustawić znacznik **umierającego** lub **stabilnego**.',
@@ -8652,7 +8651,7 @@ const HealthColorsMod = (() => {
     },
     sandbox: {
       beaconNotice: [
-        '**{character}**: rzuty przed śmiercią nie są zapisane jako atrybuty legacy (karta Beacon, np. D&D 2024).',
+        '**{character}**: rzuty obronne przed śmiercią nie są zapisane jako atrybuty legacy (karta Beacon, np. D&D 2024).',
         'HealthColors odczytuje je przez API sheet-item, które zwraca wartości **na żywo** tylko w **Mod Script Sandbox v{version}** lub nowszej.',
       ],
       beaconOld: [
@@ -8669,14 +8668,14 @@ const HealthColorsMod = (() => {
       unknown: 'nieznana',
     },
     debug: {
-      title: 'Debugowanie rzutów przed śmiercią',
+      title: 'Debugowanie rzutów obronnych przed śmiercią',
       selectForDebug: 'Zaznacz żeton, a potem uruchom **!aura deathsaves debug**.',
       token: 'Żeton',
       character: 'Postać',
       isPlayer: 'Bohater gracza',
       bar: 'Pasek zdrowia',
       barValue: '{bar}: wartość „{value}”, maks. „{max}”',
-      on: 'Integracja rzutów przed śmiercią włączona',
+      on: 'Integracja rzutów obronnych przed śmiercią włączona',
       successFields: 'Pola sukcesów',
       failureFields: 'Pola porażek',
       resolved: 'Odczytane wartości',
@@ -8688,11 +8687,11 @@ const HealthColorsMod = (() => {
       legacyValue: '{total} łącznie; obserwowane pola zapisane jako atrybuty legacy: {hits}/{watched}',
       markersNow: 'Obecne znaczniki',
       beaconOld:
-        'Na tej karcie (Beacon) rzuty przed śmiercią nie są atrybutami legacy, a ta gra działa na Mod Script Sandbox {sandbox}. Odczyt na żywo wymaga v{version}: w v1.0 wartości są odczytywane jako domyślne wartości karty i znaczniki nie będą podążać za kartą.',
+        'Na tej karcie (Beacon) rzuty obronne przed śmiercią nie są atrybutami legacy, a ta gra działa na Mod Script Sandbox {sandbox}. Odczyt na żywo wymaga v{version}: w v1.0 wartości są odczytywane jako domyślne wartości karty i znaczniki nie będą podążać za kartą.',
       beaconUnknown:
-        'Na tej karcie (Beacon) rzuty przed śmiercią nie są atrybutami legacy. Odczyt na żywo wymaga Mod Script Sandbox v{version}; ta piaskownica nie podała swojej wersji, więc sprawdź baner startowy konsoli API.',
+        'Na tej karcie (Beacon) rzuty obronne przed śmiercią nie są atrybutami legacy. Odczyt na żywo wymaga Mod Script Sandbox v{version}; ta piaskownica nie podała swojej wersji, więc sprawdź baner startowy konsoli API.',
       beaconOk:
-        'Na tej karcie (Beacon) rzuty przed śmiercią nie są atrybutami legacy; są odczytywane na żywo przez API sheet-item.',
+        'Na tej karcie (Beacon) rzuty obronne przed śmiercią nie są atrybutami legacy; są odczytywane na żywo przez API sheet-item.',
       attrs: {
         selectFirst: 'Zaznacz żeton, a potem uruchom **!aura deathsaves attrs [filter]**.',
         notLinked: 'Zaznaczony żeton nie jest powiązany z postacią.',
@@ -8701,12 +8700,12 @@ const HealthColorsMod = (() => {
       },
       watch: {
         selectFirst: 'Zaznacz żetony, a potem uruchom **!aura deathsaves watch** (albo watch reset lub watch off).',
-        noFields: 'Brak pól rzutów przed śmiercią do obserwowania. Najpierw ustaw pola sukcesów i porażek.',
-        disabled: 'Obserwacja na żywo rzutów przed śmiercią wyłączona dla {character}.',
+        noFields: 'Brak pól rzutów obronnych przed śmiercią do obserwowania. Najpierw ustaw pola sukcesów i porażek.',
+        disabled: 'Obserwacja na żywo rzutów obronnych przed śmiercią wyłączona dla {character}.',
         enabled: '{character}: obserwacja na żywo włączona; zapisano wartości początkowe ({summary}).',
         reset: '{character}: ponownie zapisano wartości początkowe ({summary}).',
         noChange: '{character}: obserwacja na żywo włączona, nic się nie zmieniło ({summary}).',
-        statusTitle: 'Obserwacja rzutów przed śmiercią',
+        statusTitle: 'Obserwacja rzutów obronnych przed śmiercią',
         configured: 'Obserwowane pola',
         active: 'Obserwowane postacie',
         noneActive: 'Żadna postać nie jest obserwowana.',
@@ -8732,7 +8731,7 @@ const HealthColorsMod = (() => {
       subtitle: 'Pomoc i informacje',
       overview: {
         heading: 'Przegląd',
-        body: 'HealthColors koloruje każdy żeton według jego zdrowia, aby wszyscy od razu widzieli, jak bardzo jest ranny. W **trybie aury** rysuje pierścień zdrowia za pomocą Aura 1; w **trybie zabarwienia** barwi cały żeton. Kolory przechodzą od zdrowego do rannego wzdłuż wybranej palety, przy 0 PW stają się czarne, a powyżej maks. PW niebieskie. Wpisz **!aura**, aby otworzyć menu ustawień. Ta notatka jest tylko dla MG i jest odtwarzana przy każdym wczytaniu skryptu lub zmianie ustawienia.',
+        body: 'HealthColors koloruje każdy żeton według jego zdrowia, aby wszyscy od razu widzieli, jak bardzo jest ranny. W **trybie aury** rysuje pierścień zdrowia za pomocą Aury 1; w **trybie zabarwienia** barwi cały żeton. Kolory przechodzą od zdrowego do rannego wzdłuż wybranej palety, przy 0 PW stają się czarne, a powyżej maks. PW niebieskie. Wpisz **!aura**, aby otworzyć menu ustawień. Ta notatka jest tylko dla MG i jest tworzona od nowa przy każdym wczytaniu skryptu lub zmianie ustawienia.',
       },
       commands: {
         heading: 'Polecenia',
@@ -8742,26 +8741,27 @@ const HealthColorsMod = (() => {
           general: 'Ogólne',
           owners: 'Kto czym się zajmuje (wspólne z DeathTracker)',
           health: 'Śledzenie zdrowia',
-          aura: 'Pierścień zdrowia Aura 1 (tryb aury)',
+          aura: 'Pierścień zdrowia Aury 1 (tryb aury)',
           reference: 'Wartości poglądowe (niestosowane do żetonów)',
           names: 'Tabliczki z nazwami',
           fx: 'Efekty i dźwięk',
-          deathSaves: 'Integracja rzutów przed śmiercią (opcjonalna, tylko BG)',
+          deathSaves: 'Integracja rzutów obronnych przed śmiercią (opcjonalna, tylko BG)',
         },
         menu: 'Otwiera menu ustawień MG.',
         settings: 'Wysyła na czat gry kopię ustawień tylko do odczytu.',
-        handout: 'Odtwarza tę notatkę pomocy.',
+        handout: 'Tworzy od nowa tę notatkę pomocy.',
         onOff: 'Włącza lub wyłącza HealthColors w całej grze.',
         forceall: 'Ponownie koloruje wszystkie żetony na warstwie Objects.',
         update: 'Ponownie koloruje tylko zaznaczone żetony.',
         reset: 'Przywraca wszystkie ustawienia do wartości domyślnych.',
-        resetAll: 'Przywraca wartości domyślne, odtwarza domyślne efekty i odświeża wszystkie żetony.',
+        resetAll: 'Przywraca wartości domyślne, tworzy ponownie domyślne efekty i odświeża wszystkie żetony.',
         set: 'Zmienia ustawienie, np. language lub showReadyMessage.',
-        ownerDeathSaves: 'Kto śledzi rzuty przed śmiercią i nadaje znaczniki umierającego, stabilnego i martwego.',
+        ownerDeathSaves:
+          'Kto śledzi rzuty obronne przed śmiercią i nadaje znaczniki umierającego, stabilnego i martwego.',
         ownerColours: 'Kto koloruje żetony według zdrowia (aura lub zabarwienie).',
         ownerEffects: 'Kto odtwarza efekty obrażeń i leczenia.',
         bar: 'Wybiera pasek żetonu, w którym są PW. Pasek 4 wymaga ustawienia Maximum Token Bubbles/Bars na 4.',
-        tint: 'Przełącza między trybem Aura 1 a trybem zabarwienia.',
+        tint: 'Przełącza między trybem Aury 1 a trybem zabarwienia.',
         palette: 'Wybiera paletę kolorów zdrowia.',
         perc: 'PW %, przy którym lub poniżej którego pojawia się kolor: 0 = nigdy, 100 = zawsze.',
         pcNpc: 'Śledzi zdrowie na żetonach bohaterów graczy lub BN.',
@@ -8771,11 +8771,11 @@ const HealthColorsMod = (() => {
         a1shape:
           'Kształt pierścienia: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border lub Hex Border.',
         opacity: 'Krycie pierścienia w procentach. 100 = pełne.',
-        lock: 'Blokuje (lub pozwala) graczom kontrolującym żeton edytować Aura 1.',
-        a1tint: 'Poglądowy kolor Aura 1 (tryb aury koloruje pierścień według zdrowia).',
-        a2size: 'Poglądowy promień Aura 2.',
-        a2shape: 'Poglądowy kształt Aura 2 (dowolny z sześciu kształtów Roll20).',
-        a2tint: 'Poglądowy kolor Aura 2.',
+        lock: 'Blokuje (lub pozwala) graczom kontrolującym żeton edytować Aurę 1.',
+        a1tint: 'Poglądowy kolor Aury 1 (tryb aury koloruje pierścień według zdrowia).',
+        a2size: 'Poglądowy promień Aury 2.',
+        a2shape: 'Poglądowy kształt Aury 2 (dowolny z sześciu kształtów Roll20).',
+        a2tint: 'Poglądowy kolor Aury 2.',
         gmpc: 'MG widzi tabliczki BG: Tak = zawsze, Nie = nigdy, Wył. = zostaw ustawienie Roll20.',
         gmnpc: 'MG widzi tabliczki BN.',
         pcpc: 'Gracze widzą tabliczki BG.',
@@ -8784,15 +8784,15 @@ const HealthColorsMod = (() => {
         heal: 'Efekt leczenia: kolor hex, wbudowany efekt (glow-holy), nazwa lub id własnego efektu, albo default.',
         hurt: 'Efekt obrażeń: te same rodzaje co przy leczeniu (np. explode-blood).',
         listfx: 'Wyświetla własne efekty z przyciskami Leczenie i Obrażenia oraz nazwy efektów wbudowanych.',
-        resetFx: 'Odtwarza własne efekty -DefaultHeal i -DefaultHurt.',
+        resetFx: 'Tworzy ponownie własne efekty -DefaultHeal i -DefaultHurt.',
         deadfx: 'Utwory z Jukebox odtwarzane, gdy żeton ginie (rozdziel przecinkami, by losować jeden), albo None.',
-        dsOnOff: 'Włącza lub wyłącza integrację rzutów przed śmiercią.',
+        dsOnOff: 'Włącza lub wyłącza integrację rzutów obronnych przed śmiercią.',
         dsSuccess: 'Nazwy pól sukcesów.',
         dsFailure: 'Nazwy pól porażek.',
         dsDying: 'Znacznik umierającego BG (domyślnie skull).',
         dsStable: 'Znacznik stabilnego BG (domyślnie green).',
         dsMarkers: 'Wyświetla tagi znaczników stanu w grze.',
-        dsSync: 'Sprawdza teraz ponownie znaczniki rzutów przed śmiercią zaznaczonych żetonów.',
+        dsSync: 'Sprawdza teraz ponownie znaczniki rzutów obronnych przed śmiercią zaznaczonych żetonów.',
         dsDebug: 'Raport diagnostyczny dla zaznaczonych żetonów.',
         dsWatch: 'Obserwator debugowania dla obserwowanych pól.',
         dsWatchStatus: 'Debugowanie: pokazuje obserwowane pola i postacie.',
@@ -8800,7 +8800,7 @@ const HealthColorsMod = (() => {
       },
       shapes: {
         heading: 'Kształty i wygląd aury',
-        intro: 'W trybie aury HealthColors zarządza Aura 1 na każdym kolorowanym żetonie i ustawia:',
+        intro: 'W trybie aury HealthColors zarządza Aurą 1 na każdym kolorowanym żetonie i ustawia:',
         colSetting: 'Ustawienie',
         colCommand: 'Polecenie',
         colDesc: 'Co robi',
@@ -8811,10 +8811,10 @@ const HealthColorsMod = (() => {
           '**Auto** = Hex na stronach z siatką heksagonalną, gdy promień ma co najmniej jedno pole, w przeciwnym razie Circle. **Auto Border** = wersje konturowe. **Keep** = nigdy nie zmieniaj kształtu żetonu. Albo wybierz Circle, Square, Hex, Circle Border, Square Border lub Hex Border. Kształty Border rysują kontur bez cieniowania żetonu. Kształty dwuwyrazowe można wpisać ze spacją lub bez.',
         opacity: 'Krycie',
         opacityDesc: 'Poniżej 100 mapa prześwituje przez pierścień.',
-        lock: 'Blokada graczy',
-        lockDesc: 'Uniemożliwia graczom kontrolującym żeton edycję Aura 1, gdy zarządza nią HealthColors.',
+        lock: 'Blokada dla graczy',
+        lockDesc: 'Uniemożliwia graczom kontrolującym żeton edycję Aury 1, gdy zarządza nią HealthColors.',
         after:
-          'Zmiana któregokolwiek z tych ustawień od razu odświeża wszystkie żetony. Ręczne zmiany Aura 1 w trybie aury są cofane, gdy zmieniają się PW lub żeton zostaje zapisany (użyj kształtu **Keep**, aby samemu zarządzać kształtami). Przełączenie na tryb zabarwienia czyści Aura 1, przywraca jej kształt Circle (chyba że Keep) i znów pozwala graczom ją edytować. HealthColors nigdy nie zmienia Aura 2.',
+          'Zmiana któregokolwiek z tych ustawień od razu odświeża wszystkie żetony. Ręczne zmiany Aury 1 w trybie aury są cofane, gdy zmieniają się PW lub żeton zostaje zapisany (użyj kształtu **Keep**, aby samemu zarządzać kształtami). Przełączenie na tryb zabarwienia czyści Aurę 1, przywraca jej kształt Circle (chyba że Keep) i znów pozwala graczom ją edytować. HealthColors nigdy nie zmienia Aury 2.',
       },
       palettes: {
         heading: 'Palety kolorów',
@@ -8852,9 +8852,9 @@ const HealthColorsMod = (() => {
         notInstalled: '(nie zainstalowano)',
         on: '(wł.)',
         off: '(wył.)',
-        deathSaves: 'Integracja rzutów przed śmiercią',
+        deathSaves: 'Integracja rzutów obronnych przed śmiercią',
         deathSavesBody:
-          'Domyślnie wyłączona; włącz ją przez **!aura deathsaves on**. Dla bohaterów graczy przy 0 PW pokazuje **umierający** (domyślnie skull), **stabilny** po 3 sukcesach (domyślnie green) i **martwy** po 3 porażkach (czerwony X), automatycznie śledząc obserwowane pola rzutów przed śmiercią. BN zachowują zwykły znacznik śmierci. Reguły po kolei: 3 lub więcej porażek = martwy, w przeciwnym razie 3 lub więcej sukcesów = stabilny, w przeciwnym razie umierający. Leczenie powyżej 0 PW usuwa znaczniki.',
+          'Domyślnie wyłączona; włącz ją przez **!aura deathsaves on**. Dla bohaterów graczy przy 0 PW pokazuje **umierający** (domyślnie skull), **stabilny** po 3 sukcesach (domyślnie green) i **martwy** po 3 porażkach (czerwony X), automatycznie śledząc obserwowane pola rzutów obronnych przed śmiercią. BN zachowują zwykły znacznik śmierci. Reguły po kolei: 3 lub więcej porażek = martwy, w przeciwnym razie 3 lub więcej sukcesów = stabilny, w przeciwnym razie umierający. Leczenie powyżej 0 PW usuwa znaczniki.',
         deathSavesFields:
           'Obserwowane pola: sukces {success}, porażka {failure}. Dla własnego znacznika, np. Unconscious, sprawdź dokładny tag w **!aura deathsaves markers**. Karty D&D 2024 (Beacon) wymagają Mod Script Sandbox v{version} (Game Settings → Mod Scripts). Ta gra: {sandbox}.',
         tokenMod:
@@ -8862,7 +8862,7 @@ const HealthColorsMod = (() => {
         smartAoe:
           'Gdy SmartAoE jest zainstalowany, HealthColors nasłuchuje jego zmian żetonów, więc obrażenia i leczenie obszarowe ponownie kolorują żetony i aktualizują znaczniki śmierci. Jeśli AoE ma ustawiony zeroHPmarker, używany jest znacznik SmartAoE: HealthColors nie dodaje znacznika śmierci (ani umierającego) do żetonu przy 0 PW, który ma już znacznik 0 PW od SmartAoE. Dźwięk śmierci i tak jest odtwarzany.',
         deathTracker:
-          'HealthColors i DeathTracker 1.0 lub nowszy mogą oba śledzić rzuty przed śmiercią ze znacznikami umierającego, stabilnego i martwego, kolorować żetony według zdrowia oraz odtwarzać efekty obrażeń i leczenia. Opcja Kto czym się zajmuje w menu wybiera dla każdego obszaru HealthColors, DeathTracker lub Wył., a ustawienia DeathTracker pokazują ten sam wybór: zmiana w którymkolwiek Modzie zmienia go w obu. Na początku DeathTracker zajmuje się rzutami przed śmiercią, a HealthColors kolorami i efektami; bez DeathTracker HealthColors obsługuje wszystkie trzy. Dźwięk śmierci i tabliczki z nazwami zawsze należą do HealthColors, a znacznik ciężko rannego (bloodied) zawsze do DeathTracker.',
+          'HealthColors i DeathTracker 1.0 lub nowszy mogą oba śledzić rzuty obronne przed śmiercią ze znacznikami umierającego, stabilnego i martwego, kolorować żetony według zdrowia oraz odtwarzać efekty obrażeń i leczenia. Opcja Kto czym się zajmuje w menu wybiera dla każdego obszaru HealthColors, DeathTracker lub Wył., a ustawienia DeathTracker pokazują ten sam wybór: zmiana w którymkolwiek Modzie zmienia go w obu. Na początku DeathTracker zajmuje się rzutami obronnymi przed śmiercią, a HealthColors kolorami i efektami; bez DeathTracker HealthColors obsługuje wszystkie trzy. Dźwięk śmierci i tabliczki z nazwami zawsze należą do HealthColors, a znacznik ciężko rannego (bloodied) zawsze do DeathTracker.',
         attributeScripts: 'AlterBars, ChatSetAttr i inne skrypty atrybutów',
         attributeScriptsBody:
           'Skrypty, które zmieniają atrybut PW zamiast paska żetonu, są wychwytywane przez nasłuch atrybutów; niczego nie trzeba konfigurować.',
@@ -8877,17 +8877,17 @@ const HealthColorsMod = (() => {
         heading: 'Wskazówki i rozwiązywanie problemów',
         items: [
           '**Widoczność aury:** promień pierścienia jest podany w jednostkach strony od krawędzi żetonu. Domyślne 0.35 może wyglądać skromnie; zwiększ go (np. 3) lub użyj kształtu Border, aby pierścień był wyraźniejszy.',
-          '**Ręczne zmiany:** w trybie aury ręczne zmiany koloru, promienia lub kształtu Aura 1 są cofane, gdy zmieniają się PW lub żeton zostaje zapisany. Użyj kształtu Keep, aby samemu zarządzać kształtami, albo trybu zabarwienia, aby Aura 1 była wolna.',
+          '**Ręczne zmiany:** w trybie aury ręczne zmiany koloru, promienia lub kształtu Aury 1 są cofane, gdy zmieniają się PW lub żeton zostaje zapisany. Użyj kształtu Keep, aby samemu zarządzać kształtami, albo trybu zabarwienia, aby Aura 1 była wolna.',
           '**Kształt Auto:** Auto używa Hex na stronach z siatką heksagonalną (pionową lub poziomą), gdy promień ma co najmniej jedno pole (np. 5 ft), a w przeciwnym razie Circle. Roll20 rysuje aury heksagonalne i kwadratowe w całych polach, więc przy małym promieniu te kształty pokazują niewiele lub nic.',
-          '**Aktualizacja z 2.3 lub starszej:** jeśli kształt Aura 1 pokazuje Keep, dawny domyślny Circle został przełączony, aby istniejące kształty się nie zmieniły. Wybierz Auto lub inny kształt, aby HealthColors nim zarządzał.',
-          '**Zmiany palety:** zmiana palety, promienia, kształtu, krycia lub blokady graczy od razu odświeża wszystkie żetony.',
+          '**Aktualizacja z 2.3 lub starszej:** jeśli kształt Aury 1 pokazuje Keep, dawny domyślny Circle został przełączony, aby istniejące kształty się nie zmieniły. Wybierz Auto lub inny kształt, aby HealthColors nim zarządzał.',
+          '**Zmiany palety:** zmiana palety, promienia, kształtu, krycia lub blokady dla graczy od razu odświeża wszystkie żetony.',
           '**Pojedyncze żetony:** włącz Śledź niepowiązane żetony, aby kolorować żetony niepowiązane z postacią.',
           '**Brak maks. PW:** żeton bez maksimum w pasku zdrowia pozostaje niepokolorowany, dopóki maksimum nie zostanie ustawione.',
           '**Pasek 4:** pasek 4 działa tylko wtedy, gdy Game Settings → Maximum Token Bubbles/Bars jest ustawione na 4.',
           '**„Nie znaleziono efektu …”:** wybrany własny efekt (globalne leczenie lub obrażenia albo USEBLOOD lub USEHEAL postaci) już nie istnieje. Uruchom !aura listfx i wybierz prawidłowy efekt; w międzyczasie odtwarzany jest domyślny wybuch.',
-          '**Kolory efektów wyglądają źle:** niektóre połączenia piaskownicy i przeglądarki rysują kolory efektów niedokładnie. HealthColors aktualizuje swoje domyślne efekty i tworzy je według id, aby kolory były stabilne; !aura reset-fx je odtwarza.',
-          '**Znaczniki rzutów przed śmiercią się nie aktualizują:** na kartach D&D 2024 przełącz grę na Mod Script Sandbox v1.5. Użyj !aura deathsaves debug na żetonie oraz !aura deathsaves sync, aby sprawdzić ponownie.',
-          '**Ta notatka:** jest odtwarzana przy wczytaniu skryptu i po każdej zmianie ustawień. Uruchom !aura handout, jeśli zniknie.',
+          '**Kolory efektów wyglądają źle:** niektóre połączenia piaskownicy i przeglądarki rysują kolory efektów niedokładnie. HealthColors aktualizuje swoje domyślne efekty i tworzy je według id, aby kolory były stabilne; !aura reset-fx tworzy je ponownie.',
+          '**Znaczniki rzutów obronnych przed śmiercią się nie aktualizują:** na kartach D&D 2024 przełącz grę na Mod Script Sandbox v1.5. Użyj !aura deathsaves debug na żetonie oraz !aura deathsaves sync, aby sprawdzić ponownie.',
+          '**Ta notatka:** jest tworzona od nowa przy wczytaniu skryptu i po każdej zmianie ustawień. Uruchom !aura handout, jeśli zniknie.',
         ],
       },
       current: {
@@ -8901,14 +8901,14 @@ const HealthColorsMod = (() => {
         perc: 'Pokazuj przy PW % lub niżej (BG / BN)',
         track: 'Śledź BG / BN',
         dead: 'Znacznik śmierci na BG / BN',
-        radius: 'Promień Aura 1 (jednostki)',
-        shape: 'Kształt Aura 1',
-        opacity: 'Krycie Aura 1 %',
-        lock: 'Zablokuj Aura 1 (gracze)',
+        radius: 'Promień Aury 1 (jednostki)',
+        shape: 'Kształt Aury 1',
+        opacity: 'Krycie Aury 1 %',
+        lock: 'Blokada Aury 1 (gracze)',
         oneOff: 'Śledź niepowiązane żetony',
         fx: 'Efekty leczenia / obrażeń',
         deathSound: 'Dźwięk śmierci',
-        deathSaves: 'Integracja rzutów przed śmiercią',
+        deathSaves: 'Integracja rzutów obronnych przed śmiercią',
         language: 'Język',
         showReady: 'Komunikat gotowości przy starcie',
       },
@@ -8986,8 +8986,8 @@ const HealthColorsMod = (() => {
     prompts: {
       healthBar: 'Barra de saúde',
       palette: 'Paleta',
-      pcPercent: 'Percentagem PJ',
-      npcPercent: 'Percentagem PNJ',
+      pcPercent: 'Percentagem de PJ',
+      npcPercent: 'Percentagem de PNJ',
       setting: 'Definição',
       radius: 'Raio em unidades da página',
       shape: 'Forma',
@@ -9181,10 +9181,10 @@ const HealthColorsMod = (() => {
       ],
       beaconOld: [
         'Este jogo usa o **Mod Script Sandbox {sandbox}**, por isso as leituras devolvem os valores predefinidos da ficha (muitas vezes tudo 0) e os marcadores NÃO vão seguir a ficha.',
-        'Mude em Game Settings → Mod (API) Scripts → Mod Script Sandbox → **v1.5 (Latest)** e depois Restart. A faixa de arranque da consola da API deverá então mostrar **Sandbox [v1.5 …]**.',
+        'Mude em Game Settings → Mod (API) Scripts → Mod Script Sandbox → **v1.5 (Latest)** e depois Restart. O banner de arranque da consola da API deverá então mostrar **Sandbox [v1.5 …]**.',
       ],
       beaconUnknown: [
-        'Esta sandbox não indicou a sua versão, por isso verifique a faixa de arranque da consola da API:',
+        'Esta sandbox não indicou a sua versão, por isso verifique o banner de arranque da consola da API:',
         '**Sandbox [v1.0 …]**: as leituras devolvem os valores predefinidos da ficha (muitas vezes tudo 0) e os marcadores NÃO vão seguir a ficha. Mude em Game Settings → Mod (API) Scripts → Mod Script Sandbox → **v1.5 (Latest)** e depois Restart.',
         '**Sandbox [v1.5 …]**: está tudo pronto; ignore este aviso.',
       ],
@@ -9214,7 +9214,7 @@ const HealthColorsMod = (() => {
       beaconOld:
         'Nesta ficha (Beacon) as salvaguardas contra a morte não são atributos legacy e este jogo usa o Mod Script Sandbox {sandbox}. A leitura em tempo real precisa da v{version}: na v1.0 os valores são lidos como predefinições da ficha e os marcadores não vão seguir a ficha.',
       beaconUnknown:
-        'Nesta ficha (Beacon) as salvaguardas contra a morte não são atributos legacy. A leitura em tempo real precisa do Mod Script Sandbox v{version}; esta sandbox não indicou a sua versão, por isso verifique a faixa de arranque da consola da API.',
+        'Nesta ficha (Beacon) as salvaguardas contra a morte não são atributos legacy. A leitura em tempo real precisa do Mod Script Sandbox v{version}; esta sandbox não indicou a sua versão, por isso verifique o banner de arranque da consola da API.',
       beaconOk:
         'Nesta ficha (Beacon) as salvaguardas contra a morte não são atributos legacy; são lidas em tempo real através da API sheet-item.',
       attrs: {
@@ -9288,7 +9288,7 @@ const HealthColorsMod = (() => {
         bar: 'Escolhe a barra do token que contém os PV. A barra 4 precisa de Maximum Token Bubbles/Bars definido como 4.',
         tint: 'Alterna entre o modo Aura 1 e o modo tonalidade.',
         palette: 'Escolhe a paleta de cores de saúde.',
-        perc: 'PV % a partir do qual (ou abaixo) a cor aparece: 0 = nunca, 100 = sempre.',
+        perc: 'Percentagem de PV igual ou inferior à qual a cor aparece: 0 = nunca, 100 = sempre.',
         pcNpc: 'Acompanha a saúde nos tokens de personagens de jogador ou de PNJ.',
         dead: 'Adiciona o marcador de morto (X vermelho) a PNJ ou PJ a 0 PV.',
         oneoff: 'Acompanha também tokens não ligados a uma personagem.',
@@ -9511,8 +9511,8 @@ const HealthColorsMod = (() => {
     prompts: {
       healthBar: 'Barra de saúde',
       palette: 'Paleta',
-      pcPercent: 'Porcentagem PJ',
-      npcPercent: 'Porcentagem PdM',
+      pcPercent: 'Porcentagem de PJ',
+      npcPercent: 'Porcentagem de PdM',
       setting: 'Configuração',
       radius: 'Raio em unidades da página',
       shape: 'Forma',
@@ -9537,7 +9537,7 @@ const HealthColorsMod = (() => {
         owners: 'Quem cuida do quê',
         general: 'Geral',
         tracking: 'Acompanhamento e marcadores',
-        names: 'Plaquinhas de nome',
+        names: 'Placas de nome',
         aura: 'Anel da Aura 1',
         fx: 'Efeitos e som',
         deathSaves: 'Integração de testes contra a morte',
@@ -9792,7 +9792,7 @@ const HealthColorsMod = (() => {
           health: 'Acompanhamento de saúde',
           aura: 'Anel de saúde da Aura 1 (modo aura)',
           reference: 'Valores de referência (não aplicados aos tokens)',
-          names: 'Plaquinhas de nome',
+          names: 'Placas de nome',
           fx: 'Efeitos e som',
           deathSaves: 'Integração de testes contra a morte (opcional, só PJ)',
         },
@@ -9811,7 +9811,7 @@ const HealthColorsMod = (() => {
         bar: 'Escolhe a barra do token que guarda os PV. A barra 4 precisa de Maximum Token Bubbles/Bars definido como 4.',
         tint: 'Alterna entre o modo Aura 1 e o modo tonalidade.',
         palette: 'Escolhe a paleta de cores de saúde.',
-        perc: 'PV % a partir do qual (ou abaixo) a cor aparece: 0 = nunca, 100 = sempre.',
+        perc: 'Porcentagem de PV igual ou abaixo da qual a cor aparece: 0 = nunca, 100 = sempre.',
         pcNpc: 'Acompanha a saúde nos tokens de personagens de jogador ou de PdM.',
         dead: 'Adiciona o marcador de morto (X vermelho) a PdM ou PJ com 0 PV.',
         oneoff: 'Também acompanha tokens não vinculados a um personagem.',
@@ -9824,10 +9824,10 @@ const HealthColorsMod = (() => {
         a2size: 'Referência do raio da Aura 2.',
         a2shape: 'Referência da forma da Aura 2 (qualquer uma das seis formas do Roll20).',
         a2tint: 'Referência da cor da Aura 2.',
-        gmpc: 'O Mestre vê as plaquinhas de nome dos PJ: Sim = sempre, Não = nunca, Desativado = manter a configuração do Roll20.',
-        gmnpc: 'O Mestre vê as plaquinhas de nome dos PdM.',
-        pcpc: 'Os jogadores veem as plaquinhas de nome dos PJ.',
-        pcnpc: 'Os jogadores veem as plaquinhas de nome dos PdM.',
+        gmpc: 'O Mestre vê as placas de nome dos PJ: Sim = sempre, Não = nunca, Desativado = manter a configuração do Roll20.',
+        gmnpc: 'O Mestre vê as placas de nome dos PdM.',
+        pcpc: 'Os jogadores veem as placas de nome dos PJ.',
+        pcnpc: 'Os jogadores veem as placas de nome dos PdM.',
         fx: 'Liga ou desliga os efeitos de partículas de cura e dano.',
         heal: 'Efeito de cura: uma cor hex, um efeito embutido (glow-holy), o nome ou id de um efeito personalizado, ou default.',
         hurt: 'Efeito de dano: os mesmos tipos da cura (ex.: explode-blood).',
@@ -9842,7 +9842,7 @@ const HealthColorsMod = (() => {
         dsMarkers: 'Lista as tags dos marcadores de status do jogo.',
         dsSync: 'Confere de novo agora os marcadores dos testes contra a morte dos tokens selecionados.',
         dsDebug: 'Relatório de diagnóstico dos tokens selecionados.',
-        dsWatch: 'Monitor de depuração dos campos monitorados.',
+        dsWatch: 'Observador de depuração para os campos monitorados.',
         dsWatchStatus: 'Depuração: mostra os campos e os personagens monitorados.',
         dsAttrs: 'Depuração: lista os atributos legados do personagem selecionado.',
       },
@@ -9910,7 +9910,7 @@ const HealthColorsMod = (() => {
         smartAoe:
           'Quando o SmartAoE está instalado, o HealthColors escuta as mudanças que ele faz nos tokens, então dano e cura em área colorem os tokens de novo e atualizam os marcadores de morto. Se uma AoE tiver um zeroHPmarker definido, o marcador do SmartAoE é usado: o HealthColors não adiciona marcador de morto (nem de morrendo) a um token com 0 PV que já tenha um marcador de 0 PV do SmartAoE. O som de morte continua tocando.',
         deathTracker:
-          'O HealthColors e o DeathTracker 1.0 ou posterior podem ambos acompanhar os testes contra a morte com os marcadores de morrendo, estável e morto, colorir os tokens de acordo com a saúde e reproduzir efeitos de dano e cura. Quem cuida do quê, no menu, escolhe HealthColors, DeathTracker ou Desativado para cada um, e as configurações do DeathTracker mostram a mesma escolha: mudar em qualquer um dos Mods muda nos dois. No início, o DeathTracker cuida dos testes contra a morte e o HealthColors das cores e dos efeitos; sem o DeathTracker, o HealthColors cuida dos três. O som de morte e as plaquinhas de nome são sempre do HealthColors, e o marcador de sangrando (bloodied) sempre do DeathTracker.',
+          'O HealthColors e o DeathTracker 1.0 ou posterior podem ambos acompanhar os testes contra a morte com os marcadores de morrendo, estável e morto, colorir os tokens de acordo com a saúde e reproduzir efeitos de dano e cura. Quem cuida do quê, no menu, escolhe HealthColors, DeathTracker ou Desativado para cada um, e as configurações do DeathTracker mostram a mesma escolha: mudar em qualquer um dos Mods muda nos dois. No início, o DeathTracker cuida dos testes contra a morte e o HealthColors das cores e dos efeitos; sem o DeathTracker, o HealthColors cuida dos três. O som de morte e as placas de nome são sempre do HealthColors, e o marcador de sangrando (bloodied) sempre do DeathTracker.',
         attributeScripts: 'AlterBars, ChatSetAttr e outros scripts de atributos',
         attributeScriptsBody:
           'Scripts que mudam o atributo de PV em vez da barra do token são detectados pelo ouvinte de atributos; não é preciso configurar nada.',
@@ -10069,7 +10069,7 @@ const HealthColorsMod = (() => {
       rows: {
         enabled: 'Включено',
         healthBar: 'Полоса здоровья',
-        colourWith: 'Окрашивать через',
+        colourWith: 'Чем окрашивать',
         palette: 'Палитра',
         showAtOrBelow: 'Показывать при HP % не выше',
         percValue: 'PC {pc} / NPC {npc}',
@@ -10083,7 +10083,7 @@ const HealthColorsMod = (() => {
         radius: 'Радиус (единицы)',
         shape: 'Форма',
         opacity: 'Непрозрачность %',
-        lock: 'Запретить игрокам',
+        lock: 'Блокировка для игроков',
         fx: 'Эффекты лечения / урона',
         healFx: 'Эффект лечения',
         hurtFx: 'Эффект урона',
@@ -10133,7 +10133,7 @@ const HealthColorsMod = (() => {
       notToken: 'Скрипт попросил HealthColors обновить объект, который не является токеном.',
       setUsage: 'Используйте **!aura set <setting> <value>**. Настройки: {settings}.',
       setUnknown: 'Неизвестная настройка «{setting}».',
-      setDone: '{setting} теперь {value}.',
+      setDone: '{setting}: теперь {value}.',
       setInvalid:
         'Нельзя задать для {setting} значение «{value}». Используйте: {allowed}. Значение по-прежнему {current}.',
       languageSet: 'Язык HealthColors: {language}.',
@@ -10144,7 +10144,7 @@ const HealthColorsMod = (() => {
       done: 'Обновление токенов завершено.',
       selectFirst:
         'Сначала выберите один или несколько токенов, затем нажмите **Обновить выбранные** (или выполните **!aura update**).',
-      updated: 'Обновлено токенов: {count}:',
+      updated: 'Обновлено токенов ({count}):',
     },
     install: {
       creatingHurt: 'Создаю эффект урона по умолчанию (-DefaultHurt).',
@@ -10177,7 +10177,7 @@ const HealthColorsMod = (() => {
         colSet: 'Задать',
         colName: 'Свой эффект',
         colId: 'Id',
-        empty: 'В этой игре пока нет своих эффектов (создайте их в Effects menu (меню эффектов)).',
+        empty: 'В этой игре пока нет своих эффектов (создайте их в меню Effects).',
         builtin: 'Встроенные эффекты называются тип-цвет, например glow-holy или explode-blood.',
         types: 'Типы: {list}',
         colours: 'Цвета: {list}',
@@ -10187,7 +10187,7 @@ const HealthColorsMod = (() => {
     },
     deathSaves: {
       enabled:
-        'Интеграция спасбросков от смерти включена. Маркеры спасбросков теперь автоматически следуют за отслеживаемыми полями.',
+        'Интеграция спасбросков от смерти включена. Маркеры спасбросков от смерти теперь автоматически следуют за отслеживаемыми полями.',
       disabled: 'Интеграция спасбросков от смерти выключена.',
       markerMissingDying:
         'Маркера «при смерти» «{tag}» нет в этой игре, поэтому он не будет показан. Выполните **!aura deathsaves markers**, чтобы узнать правильные теги, затем **!aura deathsaves dyingmarker <tag>**.',
@@ -10357,7 +10357,7 @@ const HealthColorsMod = (() => {
         listfx: 'Показать свои эффекты с кнопками «Лечение» и «Урон», а также имена встроенных эффектов.',
         resetFx: 'Пересоздать свои эффекты -DefaultHeal и -DefaultHurt.',
         deadfx:
-          'Трек(и) Jukebox (музыкального автомата), играющие при смерти токена (через запятую — для случайного выбора), или None.',
+          'Трек Jukebox, который звучит при смерти токена (несколько треков через запятую — играет случайный), или None.',
         dsOnOff: 'Включить или выключить интеграцию спасбросков от смерти.',
         dsSuccess: 'Имя (имена) полей успехов.',
         dsFailure: 'Имя (имена) полей провалов.',
@@ -10366,7 +10366,7 @@ const HealthColorsMod = (() => {
         dsMarkers: 'Показать теги маркеров состояния в игре.',
         dsSync: 'Заново проверить маркеры спасбросков у выбранных токенов.',
         dsDebug: 'Диагностический отчёт по выбранным токенам.',
-        dsWatch: 'Отладочное отслеживание выбранных полей.',
+        dsWatch: 'Отладочное наблюдение за отслеживаемыми полями.',
         dsWatchStatus: 'Отладка: показать отслеживаемые поля и персонажей.',
         dsAttrs: 'Отладка: показать устаревшие атрибуты выбранного персонажа.',
       },
@@ -10391,11 +10391,11 @@ const HealthColorsMod = (() => {
       palettes: {
         heading: 'Цветовые палитры',
         intro:
-          'Выбирается командой **!aura palette <name>**; все токены сразу обновляются. Цвета плавно переходят от High (100 % HP) через Mid (50 %) к Low (чуть выше 0).',
+          'Выбирается командой **!aura palette <name>**; все токены сразу обновляются. Цвета плавно переходят от высокого (100 % HP) через средний (50 %) к низкому (чуть выше 0).',
         colPalette: 'Палитра',
-        colHigh: 'High (100 %)',
-        colMid: 'Mid (50 %)',
-        colLow: 'Low (около 0)',
+        colHigh: 'Высокий (100 %)',
+        colMid: 'Средний (50 %)',
+        colLow: 'Низкий (около 0)',
         colDead: 'Смерть (0 HP)',
         inUse: '(используется)',
         above: 'Выше максимума HP (временные HP) цвет всегда синий:',
@@ -10595,7 +10595,7 @@ const HealthColorsMod = (() => {
         healthBar: 'Barra de salud',
         colourWith: 'Colorear con',
         palette: 'Paleta',
-        showAtOrBelow: 'Mostrar con PG % igual o inferior a',
+        showAtOrBelow: 'Mostrar con % de PG o menos',
         percValue: 'PJ {pc} / PNJ {npc}',
         oneOff: 'Seguir fichas no vinculadas',
         trackPcNpc: 'Seguir PJ / PNJ',
@@ -10701,7 +10701,7 @@ const HealthColorsMod = (() => {
         colSet: 'Asignar',
         colName: 'Efecto personalizado',
         colId: 'Id',
-        empty: 'Aún no hay efectos personalizados en esta partida (créalos en el Effects menu (menú de efectos)).',
+        empty: 'Aún no hay efectos personalizados en esta partida (créalos en el menú Effects).',
         builtin: 'Los efectos integrados se llaman tipo-color, por ejemplo glow-holy o explode-blood.',
         types: 'Tipos: {list}',
         colours: 'Colores: {list}',
@@ -10748,7 +10748,7 @@ const HealthColorsMod = (() => {
     },
     sandbox: {
       beaconNotice: [
-        '**{character}**: las salvaciones contra muerte no se guardan como atributos heredados (una hoja Beacon como D&D 2024).',
+        '**{character}**: las salvaciones contra muerte no se guardan como atributos legacy (una hoja Beacon como D&D 2024).',
         'HealthColors las lee mediante la API de elementos de hoja, que solo devuelve valores **en directo** en **Mod Script Sandbox v{version}** o posterior.',
       ],
       beaconOld: [
@@ -10780,19 +10780,19 @@ const HealthColorsMod = (() => {
       sheetItem: 'API de elementos de hoja (getSheetItem)',
       available: 'disponible',
       notAvailable: 'no disponible',
-      legacy: 'Atributos heredados',
-      legacyValue: '{total} en total; campos vigilados guardados como atributos heredados: {hits}/{watched}',
+      legacy: 'Atributos legacy',
+      legacyValue: '{total} en total; campos vigilados guardados como atributos legacy: {hits}/{watched}',
       markersNow: 'Marcadores actuales',
       beaconOld:
-        'En esta hoja (Beacon) las salvaciones contra muerte no son atributos heredados y esta partida usa Mod Script Sandbox {sandbox}. La lectura en directo requiere v{version}: en v1.0 los valores se leen como los predeterminados de la hoja y los marcadores no seguirán la hoja.',
+        'En esta hoja (Beacon) las salvaciones contra muerte no son atributos legacy y esta partida usa Mod Script Sandbox {sandbox}. La lectura en directo requiere v{version}: en v1.0 los valores se leen como los predeterminados de la hoja y los marcadores no seguirán la hoja.',
       beaconUnknown:
-        'En esta hoja (Beacon) las salvaciones contra muerte no son atributos heredados. La lectura en directo requiere Mod Script Sandbox v{version}; este sandbox no informó de su versión, así que revisa el banner de inicio de la consola de la API.',
+        'En esta hoja (Beacon) las salvaciones contra muerte no son atributos legacy. La lectura en directo requiere Mod Script Sandbox v{version}; este sandbox no informó de su versión, así que revisa el banner de inicio de la consola de la API.',
       beaconOk:
-        'En esta hoja (Beacon) las salvaciones contra muerte no son atributos heredados; se leen en directo mediante la API de elementos de hoja.',
+        'En esta hoja (Beacon) las salvaciones contra muerte no son atributos legacy; se leen en directo mediante la API de elementos de hoja.',
       attrs: {
         selectFirst: 'Selecciona una ficha y luego ejecuta **!aura deathsaves attrs [filter]**.',
         notLinked: 'La ficha seleccionada no está vinculada a un personaje.',
-        none: 'No hay atributos heredados en "{character}" que coincidan con "{filter}". Las hojas Beacon (como D&D 2024) guardan muchos campos fuera de los atributos heredados, así que no aparecen aquí.',
+        none: 'No hay atributos legacy en "{character}" que coincidan con "{filter}". Las hojas Beacon (como D&D 2024) guardan muchos campos fuera de los atributos legacy, así que no aparecen aquí.',
         header: '{character}: {count} atributo(s) que coinciden con "{filter}"',
       },
       watch: {
@@ -10861,11 +10861,11 @@ const HealthColorsMod = (() => {
         bar: 'Elegir la barra de la ficha que contiene los PG. La barra 4 requiere Maximum Token Bubbles/Bars en 4.',
         tint: 'Cambiar entre el modo Aura 1 y el modo tinte.',
         palette: 'Elegir la paleta de colores de salud.',
-        perc: 'PG % igual o inferior al que se muestra el color: 0 = nunca, 100 = siempre.',
+        perc: 'Porcentaje de PG a partir del cual (y por debajo) se muestra el color: 0 = nunca, 100 = siempre.',
         pcNpc: 'Seguir la salud de las fichas de personajes jugadores o de PNJ.',
         dead: 'Añadir el marcador de muerte (X roja) a PNJ o PJ a 0 PG.',
         oneoff: 'Seguir también las fichas no vinculadas a un personaje.',
-        size: 'Radio del anillo en unidades de página (normalmente pies) más allá del borde de la ficha. Predeterminado 0.35.',
+        size: 'Radio del anillo en unidades de página (normalmente pies) más allá del borde de la ficha. Por defecto, 0,35.',
         a1shape:
           'Forma del anillo: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border o Hex Border.',
         opacity: 'Opacidad del anillo en porcentaje. 100 = sólido.',
@@ -10896,7 +10896,7 @@ const HealthColorsMod = (() => {
         dsDebug: 'Informe de diagnóstico de las fichas seleccionadas.',
         dsWatch: 'Vigilancia de depuración de los campos vigilados.',
         dsWatchStatus: 'Depuración: mostrar los campos y personajes vigilados.',
-        dsAttrs: 'Depuración: listar los atributos heredados del personaje seleccionado.',
+        dsAttrs: 'Depuración: listar los atributos legacy del personaje seleccionado.',
       },
       shapes: {
         heading: 'Formas y apariencia del aura',
@@ -10919,11 +10919,11 @@ const HealthColorsMod = (() => {
       palettes: {
         heading: 'Paletas de colores',
         intro:
-          'Elige con **!aura palette <name>**; todas las fichas se actualizan al instante. Los colores se mezclan suavemente desde High (100 % PG) pasando por Mid (50 %) hasta Low (justo por encima de 0).',
+          'Elige con **!aura palette <name>**; todas las fichas se actualizan al instante. Los colores se mezclan suavemente desde Alto (100 % de PG), pasando por Medio (50 %), hasta Bajo (justo por encima de 0).',
         colPalette: 'Paleta',
-        colHigh: 'High (100 %)',
-        colMid: 'Mid (50 %)',
-        colLow: 'Low (casi 0)',
+        colHigh: 'Alto (100 %)',
+        colMid: 'Medio (50 %)',
+        colLow: 'Bajo (casi 0)',
         colDead: 'Muerto (0 PG)',
         inUse: '(en uso)',
         above: 'Por encima de los PG máximos (PG temporales) el color siempre es azul:',
@@ -10931,7 +10931,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Referencia de atributos',
         intro:
-          'HealthColors añade estos atributos a un personaje la primera vez que lo procesa (USECOLOR como **YES**, los demás como **DEFAULT**). Edítalos en la pestaña Attributes and Abilities (Atributos y habilidades) para que un personaje difiera de los ajustes globales.',
+          'HealthColors añade estos atributos a un personaje la primera vez que lo procesa (USECOLOR como **YES**, los demás como **DEFAULT**). Edítalos en la pestaña Attributes and Abilities de la hoja para que un personaje difiera de los ajustes globales.',
         colAttribute: 'Atributo',
         colControls: 'Controla',
         colValues: 'Valores',
@@ -10954,7 +10954,7 @@ const HealthColorsMod = (() => {
         off: '(desactivado)',
         deathSaves: 'Integración de salvaciones contra muerte',
         deathSavesBody:
-          'Desactivada por defecto; actívala con **!aura deathsaves on**. Para los personajes jugadores a 0 PG muestra **moribundo** (predeterminado skull), **estable** tras 3 éxitos (predeterminado green) y **muerto** tras 3 fallos (X roja), siguiendo automáticamente los campos de salvación vigilados. Los PNJ conservan el marcador de muerte simple. Reglas en orden: 3 o más fallos = muerto; si no, 3 o más éxitos = estable; si no, moribundo. Curar por encima de 0 PG quita los marcadores.',
+          'Desactivada por defecto; actívala con **!aura deathsaves on**. Para los personajes jugadores a 0 PG muestra **moribundo** (predeterminado skull), **estable** tras 3 éxitos (predeterminado green) y **muerto** tras 3 fallos (X roja), siguiendo automáticamente los campos de salvación vigilados. Los PNJ conservan solo el marcador de muerte. Reglas en orden: 3 o más fallos = muerto; si no, 3 o más éxitos = estable; si no, moribundo. Curar por encima de 0 PG quita los marcadores.',
         deathSavesFields:
           'Campos vigilados: éxito {success}, fallo {failure}. Para un marcador personalizado como Unconscious, obtén su etiqueta exacta con **!aura deathsaves markers**. Las hojas de D&D 2024 (Beacon) necesitan Mod Script Sandbox v{version} (Game Settings → Mod Scripts). Esta partida: {sandbox}.',
         tokenMod:
@@ -10976,12 +10976,12 @@ const HealthColorsMod = (() => {
       tips: {
         heading: 'Consejos y solución de problemas',
         items: [
-          '**Visibilidad del aura:** el radio del anillo está en unidades de página desde el borde de la ficha. El valor predeterminado 0.35 puede verse discreto; súbelo (p. ej. a 3) o usa una forma de borde para un anillo más marcado.',
+          '**Visibilidad del aura:** el radio del anillo está en unidades de página desde el borde de la ficha. El valor predeterminado, 0,35, puede quedar discreto; súbelo (p. ej. a 3) o usa una forma de borde para un anillo más marcado.',
           '**Cambios manuales:** en modo aura, los cambios manuales de color, radio o forma del Aura 1 se deshacen cuando cambian los PG o se guarda la ficha. Usa la forma Keep para gestionar las formas tú mismo, o el modo tinte para dejar libre el Aura 1.',
           '**Forma Auto:** Auto usa Hex en páginas con cuadrícula hexagonal (vertical u horizontal) cuando el radio es de al menos una casilla (p. ej. 5 pies), y Circle en los demás casos. Roll20 dibuja las auras hexagonales y cuadradas en casillas enteras, así que con un radio pequeño esas formas apenas se ven o no se ven.',
           '**Actualizado desde 2.3 o anterior:** si la forma del Aura 1 muestra Keep, el antiguo valor predeterminado Circle se cambió para no alterar las formas existentes. Elige Auto u otra forma para que HealthColors la gestione.',
           '**Cambios de paleta:** cambiar la paleta, el radio, la forma, la opacidad o el bloqueo de jugadores actualiza todas las fichas al instante.',
-          '**Fichas sueltas:** activa Seguir fichas no vinculadas para colorear fichas que no están vinculadas a un personaje.',
+          '**Fichas no vinculadas:** activa Seguir fichas no vinculadas para colorear fichas que no están vinculadas a un personaje.',
           '**Falta el máximo de PG:** una ficha sin máximo en la barra de salud queda sin colorear hasta que se fije un máximo.',
           '**Barra 4:** la barra 4 solo funciona cuando Game Settings → Maximum Token Bubbles/Bars está en 4.',
           '**"No se encontró el efecto …":** un efecto personalizado que elegiste (curación o daño global, o el USEBLOOD o USEHEAL de un personaje) ya no existe. Ejecuta !aura listfx y elige un efecto válido; mientras tanto se reproduce el estallido predeterminado.',
@@ -10998,7 +10998,7 @@ const HealthColorsMod = (() => {
         healthBar: 'Barra de salud',
         mode: 'Modo',
         palette: 'Paleta',
-        perc: 'Mostrar con PG % igual o inferior a (PJ / PNJ)',
+        perc: 'Mostrar con % de PG o menos (PJ / PNJ)',
         track: 'Seguir PJ / PNJ',
         dead: 'Marcador de muerte en PJ / PNJ',
         radius: 'Radio del Aura 1 (unidades)',
@@ -11046,7 +11046,7 @@ const HealthColorsMod = (() => {
       characterNotFound: '(rollperson hittades inte)',
       unknownCharacter: 'Okänd rollperson ({id})',
       fields: '{count} fält',
-      tint: 'Tonad',
+      tint: 'Toning',
       aura1: 'Aura 1',
       redX: 'Rött kryss',
     },
@@ -11055,7 +11055,7 @@ const HealthColorsMod = (() => {
     },
     ready: {
       body: '**HealthColors {version}** är redo.',
-      hint: 'Slå på "{setting}" i menyn för att se ett kort startkort varje gång API-sandlådan startar.',
+      hint: 'Slå på "{setting}" i menyn för att se ett litet redo-kort varje gång API-sandlådan startar.',
     },
     buttons: {
       menu: 'Meny',
@@ -11063,7 +11063,7 @@ const HealthColorsMod = (() => {
       hideReady: 'Dölj vid start',
       refreshAll: 'Uppdatera alla',
       updateSelected: 'Uppdatera markerade',
-      postSettings: 'Visa inställningar',
+      postSettings: 'Skicka inställningar',
       openHelp: 'Öppna hjälp',
       rebuildHelp: 'Bygg om hjälp',
       listFx: 'Lista effekter',
@@ -11150,7 +11150,7 @@ const HealthColorsMod = (() => {
         aura2RadiusShape: 'Aura 2 radie / form',
         aura2Colour: 'Aura 2-färg',
         language: 'Språk',
-        showReady: 'Startmeddelande vid start',
+        showReady: 'Redo-meddelande vid start',
       },
       notes: {
         ownersShared: 'Delas med DeathTracker: ändrar du dem här ändras de även där.',
@@ -11228,7 +11228,7 @@ const HealthColorsMod = (() => {
         colSet: 'Välj',
         colName: 'Egen effekt',
         colId: 'Id',
-        empty: 'Inga egna effekter i det här spelet än (skapa dem i Effects menu (effektmenyn)).',
+        empty: 'Inga egna effekter i det här spelet än (skapa dem i menyn Effects).',
         builtin: 'Inbyggda effekter heter typ-färg, till exempel glow-holy eller explode-blood.',
         types: 'Typer: {list}',
         colours: 'Färger: {list}',
@@ -11343,8 +11343,8 @@ const HealthColorsMod = (() => {
         desc: 'Språk för menyer, meddelanden och hjälphandouten.',
       },
       showReadyMessage: {
-        label: 'Visa startmeddelandet vid start',
-        desc: 'Viska ett kort kort med knapparna Meny och Hjälp till SL varje gång API-sandlådan startar.',
+        label: 'Visa redo-meddelandet vid start',
+        desc: 'Viska ett litet kort med knapparna Meny och Hjälp till SL varje gång API-sandlådan startar.',
       },
     },
     handout: {
@@ -11390,7 +11390,7 @@ const HealthColorsMod = (() => {
         size: 'Ringens radie i sidenheter (oftast fot) utanför tokenkanten. Standard 0.35.',
         a1shape:
           'Ringens form: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border eller Hex Border.',
-        opacity: 'Ringens opacitet i procent. 100 = heltäckande.',
+        opacity: 'Ringens opacitet i procent. 100 = helt ogenomskinlig.',
         lock: 'Hindra (eller tillåt) kontrollerande spelare att redigera Aura 1.',
         a1tint: 'Referensfärg för Aura 1 (auraläget färgar ringen efter hälsa).',
         a2size: 'Referensradie för Aura 2.',
@@ -11439,11 +11439,11 @@ const HealthColorsMod = (() => {
       palettes: {
         heading: 'Färgpaletter',
         intro:
-          'Välj med **!aura palette <name>**; alla tokens uppdateras direkt. Färgerna övergår mjukt från High (100 % HP) via Mid (50 %) till Low (strax över 0).',
+          'Välj med **!aura palette <name>**; alla tokens uppdateras direkt. Färgerna övergår mjukt från Hög (100 % HP) via Mellan (50 %) till Låg (strax över 0).',
         colPalette: 'Palett',
-        colHigh: 'High (100 %)',
-        colMid: 'Mid (50 %)',
-        colLow: 'Low (nära 0)',
+        colHigh: 'Hög (100 %)',
+        colMid: 'Mellan (50 %)',
+        colLow: 'Låg (nära 0)',
         colDead: 'Död (0 HP)',
         inUse: '(används)',
         above: 'Över max-HP (tillfälliga HP) är färgen alltid blå:',
@@ -11468,7 +11468,7 @@ const HealthColorsMod = (() => {
       },
       integrations: {
         heading: 'Valfria integrationer',
-        detected: '(hittad)',
+        detected: '(upptäckt)',
         notInstalled: '(inte installerad)',
         on: '(på)',
         off: '(av)',
@@ -11482,7 +11482,7 @@ const HealthColorsMod = (() => {
         smartAoe:
           'När SmartAoE är installerad lyssnar HealthColors på dess tokenändringar, så skada och läkning över ett område färgar om tokens och uppdaterar dödsmarkörer. Om en AoE har en zeroHPmarker inställd används SmartAoE:s markör i stället: HealthColors lägger ingen dödsmarkör (eller döende-markör) på en token vid 0 HP som redan har en 0 HP-markör från SmartAoE. Dödsljudet spelas ändå.',
         deathTracker:
-          'HealthColors och DeathTracker 1.0 eller senare kan båda spåra dödsräddningsslag med markörerna för döende, stabil och död, färga tokens efter hälsa och spela skade- och läkeffekter. Vem sköter vad i menyn väljer HealthColors, DeathTracker eller Av för varje del, och DeathTrackers inställningar visar samma val: ändrar du det i någon av Mods ändras det för båda. Från början sköter DeathTracker dödsräddningsslagen och HealthColors färger och effekter; utan DeathTracker sköter HealthColors alla tre. Dödsljudet och namnskyltarna sköts alltid av HealthColors, och bloodied-markören alltid av DeathTracker.',
+          'HealthColors och DeathTracker 1.0 eller senare kan båda spåra dödsräddningsslag med markörerna för döende, stabil och död, färga tokens efter hälsa och spela skade- och läkeffekter. Vem sköter vad i menyn väljer HealthColors, DeathTracker eller Av för varje del, och DeathTrackers inställningar visar samma val: ändrar du det i den ena Mod ändras det i båda. Från början sköter DeathTracker dödsräddningsslagen och HealthColors färger och effekter; utan DeathTracker sköter HealthColors alla tre. Dödsljudet och namnskyltarna sköts alltid av HealthColors, och bloodied-markören alltid av DeathTracker.',
         attributeScripts: 'AlterBars, ChatSetAttr och andra attributskript',
         attributeScriptsBody:
           'Skript som ändrar HP-attributet i stället för tokenstapeln fångas upp av attributlyssnaren; inget behöver ställas in.',
@@ -11530,7 +11530,7 @@ const HealthColorsMod = (() => {
         deathSound: 'Dödsljud',
         deathSaves: 'Integration av dödsräddningsslag',
         language: 'Språk',
-        showReady: 'Startmeddelande vid start',
+        showReady: 'Redo-meddelande vid start',
       },
       languages: {
         heading: 'Språk',
@@ -11607,7 +11607,7 @@ const HealthColorsMod = (() => {
       healthBar: 'Sağlık çubuğu',
       palette: 'Palet',
       pcPercent: 'OK yüzdesi',
-      npcPercent: 'OYK yüzdesi',
+      npcPercent: 'OOK yüzdesi',
       setting: 'Ayar',
       radius: 'Sayfa biriminde yarıçap',
       shape: 'Şekil',
@@ -11644,12 +11644,12 @@ const HealthColorsMod = (() => {
         colourWith: 'Renklendirme',
         palette: 'Palet',
         showAtOrBelow: 'HP % bu değer veya altındaysa göster',
-        percValue: 'OK {pc} / OYK {npc}',
+        percValue: 'OK {pc} / OOK {npc}',
         oneOff: "Bağlantısız token'ları takip et",
-        trackPcNpc: 'OK / OYK takibi',
-        deadPcNpc: 'Ölü işareti OK / OYK',
+        trackPcNpc: 'OK / OOK takibi',
+        deadPcNpc: 'Ölü işareti OK / OOK',
         pcs: 'OK',
-        npcs: 'OYK',
+        npcs: 'OOK',
         gmSees: 'GM görür',
         playersSee: 'Oyuncular görür',
         radius: 'Yarıçap (birim)',
@@ -11748,7 +11748,7 @@ const HealthColorsMod = (() => {
         colSet: 'Ata',
         colName: 'Özel efekt',
         colId: 'Id',
-        empty: 'Bu oyunda henüz özel efekt yok (Effects menu (efekt menüsü) içinden oluşturun).',
+        empty: 'Bu oyunda henüz özel efekt yok (Effects menüsünden oluşturun).',
         builtin: 'Yerleşik efektler tür-renk biçiminde adlandırılır, örneğin glow-holy veya explode-blood.',
         types: 'Türler: {list}',
         colours: 'Renkler: {list}',
@@ -11769,7 +11769,7 @@ const HealthColorsMod = (() => {
         'Ölüm kurtarma zarlarını HealthColors değil {owner} yürütüyor. **!aura owner deathsaves HealthColors** ile değiştirin.',
       selectForSync: "Token'ları seçin, ardından **!aura deathsaves sync** çalıştırın.",
       syncQueued:
-        '{synced} oyuncu karakteri için ölüm kurtarma eşitlemesi sıraya alındı. {npcs} OYK ve {unlinked} bağlantısız veya eksik seçim atlandı.',
+        '{synced} oyuncu karakteri için ölüm kurtarma eşitlemesi sıraya alındı. {npcs} OOK ve {unlinked} bağlantısız veya eksik seçim atlandı.',
       successSet: 'Ölüm kurtarma başarı alan(lar)ı "{fields}" olarak ayarlandı.',
       failureSet: 'Ölüm kurtarma başarısızlık alan(lar)ı "{fields}" olarak ayarlandı.',
       dyingDisabled: 'Ölmekte işareti kapatıldı.',
@@ -11867,7 +11867,7 @@ const HealthColorsMod = (() => {
       },
       showReadyMessage: {
         label: 'Açılışta hazır mesajını göster',
-        desc: "API sandbox her başladığında GM'e Menü ve Yardım düğmeli kısa bir kart fısılda.",
+        desc: "API sandbox her başladığında GM'e Menü ve Yardım düğmeli kısa bir kart fısıldar.",
       },
     },
     handout: {
@@ -11889,7 +11889,7 @@ const HealthColorsMod = (() => {
           reference: "Referans değerler (token'lara uygulanmaz)",
           names: 'İsim etiketleri',
           fx: 'Efektler ve ses',
-          deathSaves: 'Ölüm Kurtarma Entegrasyonu (isteğe bağlı, yalnızca OK)',
+          deathSaves: 'Ölüm Kurtarma Entegrasyonu (isteğe bağlı, yalnızca oyuncu karakterleri)',
         },
         menu: 'GM ayarlar menüsünü aç.',
         settings: 'Ayarların salt okunur bir kopyasını oyun sohbetine gönder.',
@@ -11908,10 +11908,10 @@ const HealthColorsMod = (() => {
         tint: 'Aura 1 modu ile renk tonu modu arasında geçiş yap.',
         palette: 'Sağlık renk paletini seç.',
         perc: 'Rengin gösterileceği HP % eşiği (bu değer ve altı): 0 = asla, 100 = her zaman.',
-        pcNpc: "Oyuncu karakteri veya OYK token'larında sağlığı takip et.",
-        dead: "0 HP'deki OYK'lere veya OK'lere ölü (Kırmızı X) işaretini ekle.",
+        pcNpc: "Oyuncu karakteri veya OOK token'larında sağlığı takip et.",
+        dead: "0 HP'deki OOK'lere veya OK'lere ölü (Kırmızı X) işaretini ekle.",
         oneoff: "Bir karaktere bağlı olmayan token'ları da takip et.",
-        size: 'Token kenarının ötesinde sayfa birimiyle (genellikle feet) halka yarıçapı. Varsayılan 0.35.',
+        size: 'Token kenarının ötesinde sayfa birimiyle (genellikle feet) halka yarıçapı. Varsayılan 0,35.',
         a1shape:
           'Halka şekli: Auto, Auto Border, Keep, Circle, Square, Hex, Circle Border, Square Border veya Hex Border.',
         opacity: 'Yüzde olarak halka opaklığı. 100 = tam opak.',
@@ -11921,9 +11921,9 @@ const HealthColorsMod = (() => {
         a2shape: "Aura 2 şekil referansı (Roll20'nin altı şeklinden herhangi biri).",
         a2tint: 'Aura 2 renk referansı.',
         gmpc: 'GM, OK isim etiketlerini görür: Evet = her zaman, Hayır = asla, Kapalı = Roll20 ayarını değiştirme.',
-        gmnpc: 'GM, OYK isim etiketlerini görür.',
+        gmnpc: 'GM, OOK isim etiketlerini görür.',
         pcpc: 'Oyuncular OK isim etiketlerini görür.',
-        pcnpc: 'Oyuncular OYK isim etiketlerini görür.',
+        pcnpc: 'Oyuncular OOK isim etiketlerini görür.',
         fx: 'İyileşme ve hasar parçacık efektlerini aç veya kapat.',
         heal: "İyileşme efekti: bir hex renk, yerleşik bir efekt (glow-holy), özel efekt adı veya id'si ya da default.",
         hurt: 'Hasar efekti: iyileşmeyle aynı türler (ör. explode-blood).',
@@ -11963,11 +11963,11 @@ const HealthColorsMod = (() => {
       palettes: {
         heading: 'Renk paletleri',
         intro:
-          "**!aura palette <name>** ile seçin; tüm token'lar hemen yenilenir. Renkler High (%100 HP) ile Mid (%50) üzerinden Low (0'ın hemen üstü) arasında yumuşakça geçiş yapar.",
+          "**!aura palette <name>** ile seçin; tüm token'lar hemen yenilenir. Renkler Yüksek'ten (%100 HP) Orta (%50) üzerinden Düşük'e (0'ın hemen üstü) yumuşakça geçer.",
         colPalette: 'Palet',
-        colHigh: 'High (%100)',
-        colMid: 'Mid (%50)',
-        colLow: "Low (0'a yakın)",
+        colHigh: 'Yüksek (%100)',
+        colMid: 'Orta (%50)',
+        colLow: "Düşük (0'a yakın)",
         colDead: 'Ölü (0 HP)',
         inUse: '(kullanımda)',
         above: "Maksimum HP'nin üstünde (geçici HP) renk her zaman mavidir:",
@@ -11975,7 +11975,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Nitelik başvurusu',
         intro:
-          'HealthColors bu nitelikleri bir karakteri ilk işlediğinde ekler (USECOLOR **YES** olarak, diğerleri **DEFAULT** olarak). Bir karakterin genel ayarlardan farklı olması için bunları Attributes and Abilities (Nitelikler ve Yetenekler) sekmesinde düzenleyin.',
+          'HealthColors bu nitelikleri bir karakteri ilk işlediğinde ekler (USECOLOR **YES** olarak, diğerleri **DEFAULT** olarak). Bir karakterin genel ayarlardan farklı olması için bunları Attributes and Abilities sekmesinde düzenleyin.',
         colAttribute: 'Nitelik',
         colControls: 'Denetler',
         colValues: 'Değerler',
@@ -11998,7 +11998,7 @@ const HealthColorsMod = (() => {
         off: '(kapalı)',
         deathSaves: 'Ölüm Kurtarma Entegrasyonu',
         deathSavesBody:
-          "Varsayılan olarak kapalıdır; **!aura deathsaves on** ile açın. 0 HP'deki oyuncu karakterleri için **ölmekte** (varsayılan skull), 3 başarıdan sonra **stabil** (varsayılan green) ve 3 başarısızlıktan sonra **ölü** (Kırmızı X) gösterir ve izlenen ölüm kurtarma alanlarını otomatik olarak takip eder. OYK'ler basit ölü işaretini korur. Sırayla kurallar: 3 veya daha fazla başarısızlık = ölü, değilse 3 veya daha fazla başarı = stabil, değilse ölmekte. 0 HP'nin üstüne iyileşmek işaretleri kaldırır.",
+          "Varsayılan olarak kapalıdır; **!aura deathsaves on** ile açın. 0 HP'deki oyuncu karakterleri için **ölmekte** (varsayılan skull), 3 başarıdan sonra **stabil** (varsayılan green) ve 3 başarısızlıktan sonra **ölü** (Kırmızı X) gösterir ve izlenen ölüm kurtarma alanlarını otomatik olarak takip eder. OOK'ler basit ölü işaretini korur. Sırayla kurallar: 3 veya daha fazla başarısızlık = ölü, değilse 3 veya daha fazla başarı = stabil, değilse ölmekte. 0 HP'nin üstüne iyileşmek işaretleri kaldırır.",
         deathSavesFields:
           'İzlenen alanlar: başarı {success}, başarısızlık {failure}. Unconscious gibi özel bir işaretin tam etiketini **!aura deathsaves markers** ile öğrenin. D&D 2024 (Beacon) sayfaları Mod Script Sandbox v{version} gerektirir (Game Settings → Mod Scripts). Bu oyun: {sandbox}.',
         tokenMod:
@@ -12020,7 +12020,7 @@ const HealthColorsMod = (() => {
       tips: {
         heading: 'İpuçları ve sorun giderme',
         items: [
-          '**Aura görünürlüğü:** halka yarıçapı token kenarından itibaren sayfa birimiyle ölçülür. Varsayılan 0.35 belli belirsiz görünebilir; artırın (ör. 3) veya daha belirgin bir halka için çerçeve şekli kullanın.',
+          '**Aura görünürlüğü:** halka yarıçapı token kenarından itibaren sayfa birimiyle ölçülür. Varsayılan 0,35 belli belirsiz görünebilir; artırın (ör. 3) veya daha belirgin bir halka için çerçeve şekli kullanın.',
           "**Elle değişiklikler:** aura modunda Aura 1'in rengine, yarıçapına veya şekline elle yapılan değişiklikler HP değiştiğinde veya token kaydedildiğinde geri alınır. Şekilleri kendiniz yönetmek için Keep şeklini, Aura 1'i serbest bırakmak için renk tonu modunu kullanın.",
           '**Auto şekli:** Auto, yarıçap en az bir ızgara hücresi (ör. 5 ft) olduğunda altıgen ızgaralı sayfalarda (dikey veya yatay) Hex, aksi halde Circle kullanır. Roll20 altıgen ve kare auraları tam ızgara hücreleriyle çizer, bu yüzden küçük bir yarıçap bu şekillerde çok az görünür veya hiç görünmez.',
           "**2.3 veya önceki sürümden yükseltme:** Aura 1 şekli Keep gösteriyorsa, mevcut şekiller değişmesin diye eski varsayılan Circle değiştirilmiştir. HealthColors'ın yönetmesi için Auto veya başka bir şekil seçin.",
@@ -12042,9 +12042,9 @@ const HealthColorsMod = (() => {
         healthBar: 'Sağlık çubuğu',
         mode: 'Mod',
         palette: 'Palet',
-        perc: 'HP % bu değer veya altındaysa göster (OK / OYK)',
-        track: 'OK / OYK takibi',
-        dead: 'OK / OYK üzerinde ölü işareti',
+        perc: 'HP % bu değer veya altındaysa göster (OK / OOK)',
+        track: 'OK / OOK takibi',
+        dead: 'OK / OOK üzerinde ölü işareti',
         radius: 'Aura 1 yarıçapı (birim)',
         shape: 'Aura 1 şekli',
         opacity: 'Aura 1 opaklığı %',
@@ -12104,7 +12104,7 @@ const HealthColorsMod = (() => {
     buttons: {
       menu: 'Меню',
       help: 'Довідка',
-      hideReady: 'Сховати під час запуску',
+      hideReady: 'Не показувати',
       refreshAll: 'Оновити всі',
       updateSelected: 'Оновити вибрані',
       postSettings: 'Показати налаштування',
@@ -12165,11 +12165,11 @@ const HealthColorsMod = (() => {
       rows: {
         enabled: 'Увімкнено',
         healthBar: "Смуга здоров'я",
-        colourWith: 'Фарбувати через',
+        colourWith: 'Чим забарвлювати',
         palette: 'Палітра',
         showAtOrBelow: 'Показувати при HP % не вище',
         percValue: 'PC {pc} / NPC {npc}',
-        oneOff: "Відстежувати незв'язані токени",
+        oneOff: "Відстежувати непов'язані токени",
         trackPcNpc: 'Відстежувати PC / NPC',
         deadPcNpc: 'Маркер смерті PC / NPC',
         pcs: 'PC',
@@ -12179,7 +12179,7 @@ const HealthColorsMod = (() => {
         radius: 'Радіус (одиниці)',
         shape: 'Форма',
         opacity: 'Непрозорість %',
-        lock: 'Заборонити гравцям',
+        lock: 'Блокування для гравців',
         fx: 'Ефекти лікування / поранення',
         healFx: 'Ефект лікування',
         hurtFx: 'Ефект поранення',
@@ -12229,7 +12229,7 @@ const HealthColorsMod = (() => {
       notToken: "Скрипт попросив HealthColors оновити об'єкт, який не є токеном.",
       setUsage: 'Використовуйте **!aura set <setting> <value>**. Налаштування: {settings}.',
       setUnknown: 'Невідоме налаштування «{setting}».',
-      setDone: '{setting} тепер {value}.',
+      setDone: '{setting}: тепер {value}.',
       setInvalid:
         'Не можна задати для {setting} значення «{value}». Використовуйте: {allowed}. Значення й далі {current}.',
       languageSet: 'Мова HealthColors: {language}.',
@@ -12240,7 +12240,7 @@ const HealthColorsMod = (() => {
       done: 'Оновлення токенів завершено.',
       selectFirst:
         'Спочатку виберіть один або кілька токенів, потім натисніть **Оновити вибрані** (або виконайте **!aura update**).',
-      updated: 'Оновлено токенів: {count}:',
+      updated: 'Оновлено токенів ({count}):',
     },
     install: {
       creatingHurt: 'Створюю типовий ефект поранення (-DefaultHurt).',
@@ -12272,7 +12272,7 @@ const HealthColorsMod = (() => {
         colSet: 'Задати',
         colName: 'Власний ефект',
         colId: 'Id',
-        empty: 'У цій грі ще немає власних ефектів (створіть їх у Effects menu (меню ефектів)).',
+        empty: 'У цій грі ще немає власних ефектів (створіть їх у меню Effects).',
         builtin: 'Вбудовані ефекти мають назви тип-колір, наприклад glow-holy або explode-blood.',
         types: 'Типи: {list}',
         colours: 'Кольори: {list}',
@@ -12282,7 +12282,7 @@ const HealthColorsMod = (() => {
     },
     deathSaves: {
       enabled:
-        'Інтеграцію рятівних кидків від смерті увімкнено. Маркери тепер автоматично стежать за відстежуваними полями.',
+        'Інтеграцію рятівних кидків від смерті увімкнено. Маркери рятівних кидків тепер автоматично стежать за відстежуваними полями.',
       disabled: 'Інтеграцію рятівних кидків від смерті вимкнено.',
       markerMissingDying:
         'Маркера «при смерті» «{tag}» немає в цій грі, тому його не буде видно. Виконайте **!aura deathsaves markers**, щоб дізнатися правильні теги, потім **!aura deathsaves dyingmarker <tag>**.',
@@ -12293,7 +12293,7 @@ const HealthColorsMod = (() => {
         'Рятівними кидками від смерті займається {owner}, а не HealthColors. Змініть це командою **!aura owner deathsaves HealthColors**.',
       selectForSync: 'Виберіть токени, потім виконайте **!aura deathsaves sync**.',
       syncQueued:
-        "Синхронізацію рятівних кидків поставлено в чергу для персонажів гравців: {synced}. Пропущено NPC: {npcs}, незв'язаних або відсутніх вибраних об'єктів: {unlinked}.",
+        "Синхронізацію рятівних кидків поставлено в чергу для персонажів гравців: {synced}. Пропущено NPC: {npcs}, непов'язаних або відсутніх вибраних об'єктів: {unlinked}.",
       successSet: 'Поля успіхів рятівних кидків: «{fields}».',
       failureSet: 'Поля провалів рятівних кидків: «{fields}».',
       dyingDisabled: 'Маркер «при смерті» вимкнено.',
@@ -12452,8 +12452,7 @@ const HealthColorsMod = (() => {
         hurt: 'Ефект поранення: ті самі варіанти, що й для лікування (наприклад, explode-blood).',
         listfx: 'Показати власні ефекти з кнопками «Лікування» та «Поранення», а також назви вбудованих ефектів.',
         resetFx: 'Перебудувати власні ефекти -DefaultHeal і -DefaultHurt.',
-        deadfx:
-          'Трек(и) Jukebox (музичного автомата), що грають, коли токен гине (через кому — для випадкового вибору), або None.',
+        deadfx: 'Трек Jukebox, що звучить, коли токен гине (кілька треків через кому — грає випадковий), або None.',
         dsOnOff: 'Увімкнути або вимкнути інтеграцію рятівних кидків від смерті.',
         dsSuccess: 'Назва (назви) полів успіхів.',
         dsFailure: 'Назва (назви) полів провалів.',
@@ -12462,7 +12461,7 @@ const HealthColorsMod = (() => {
         dsMarkers: 'Показати теги маркерів стану в грі.',
         dsSync: 'Знову перевірити маркери рятівних кидків у вибраних токенів.',
         dsDebug: 'Діагностичний звіт для вибраних токенів.',
-        dsWatch: 'Налагоджувальне відстеження вибраних полів.',
+        dsWatch: 'Налагоджувальне спостереження за відстежуваними полями.',
         dsWatchStatus: 'Налагодження: показати відстежувані поля й персонажів.',
         dsAttrs: 'Налагодження: показати застарілі атрибути вибраного персонажа.',
       },
@@ -12487,11 +12486,11 @@ const HealthColorsMod = (() => {
       palettes: {
         heading: 'Палітри кольорів',
         intro:
-          'Вибирається командою **!aura palette <name>**; усі токени одразу оновлюються. Кольори плавно переходять від High (100 % HP) через Mid (50 %) до Low (трохи вище 0).',
+          'Вибирається командою **!aura palette <name>**; усі токени одразу оновлюються. Кольори плавно переходять від високого (100 % HP) через середній (50 %) до низького (трохи вище 0).',
         colPalette: 'Палітра',
-        colHigh: 'High (100 %)',
-        colMid: 'Mid (50 %)',
-        colLow: 'Low (біля 0)',
+        colHigh: 'Високий (100 %)',
+        colMid: 'Середній (50 %)',
+        colLow: 'Низький (біля 0)',
         colDead: 'Смерть (0 HP)',
         inUse: '(використовується)',
         above: 'Понад максимум HP (тимчасові HP) колір завжди синій:',
@@ -12549,7 +12548,7 @@ const HealthColorsMod = (() => {
           '**Форма Auto:** Auto використовує Hex на сторінках із шестикутною сіткою (вертикальною чи горизонтальною), коли радіус не менший за одну клітинку (наприклад, 5 футів), і Circle в інших випадках. Roll20 малює шестикутні й квадратні аури цілими клітинками, тому за малого радіуса ці форми майже або зовсім не видно.',
           '**Оновлення з 2.3 або ранішої версії:** якщо форма Аури 1 показує Keep, старе типове значення Circle було замінено, щоб не змінювати наявні форми. Виберіть Auto або іншу форму, щоб нею керував HealthColors.',
           '**Зміна палітри:** зміна палітри, радіуса, форми, непрозорості чи блокування для гравців одразу оновлює всі токени.',
-          "**Разові токени:** увімкніть «Відстежувати незв'язані токени», щоб забарвлювати токени, не пов'язані з персонажем.",
+          "**Разові токени:** увімкніть «Відстежувати непов'язані токени», щоб забарвлювати токени, не пов'язані з персонажем.",
           "**Немає максимуму HP:** токен без максимуму в смузі здоров'я залишається незабарвленим, доки максимум не задано.",
           '**Смуга 4:** смуга 4 працює, лише якщо в Game Settings → Maximum Token Bubbles/Bars задано 4.',
           '**«Ефект … не знайдено»:** вибраного вами власного ефекту (глобального лікування чи поранення або USEBLOOD чи USEHEAL персонажа) більше немає. Виконайте !aura listfx і виберіть наявний ефект; поки що відтворюється типовий спалах.',
@@ -12573,7 +12572,7 @@ const HealthColorsMod = (() => {
         shape: 'Форма Аури 1',
         opacity: 'Непрозорість Аури 1 %',
         lock: 'Блокування Аури 1 (гравці)',
-        oneOff: "Відстежувати незв'язані токени",
+        oneOff: "Відстежувати непов'язані токени",
         fx: 'Ефекти лікування / поранення',
         deathSound: 'Звук смерті',
         deathSaves: 'Інтеграція рятівних кидків від смерті',
