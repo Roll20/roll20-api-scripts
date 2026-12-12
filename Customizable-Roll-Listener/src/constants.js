@@ -48,9 +48,10 @@ export const TEMPLATE_LINKS = {
   sheets: 'https://github.com/Roll20/roll20-character-sheets',
 };
 
-// Template names of common sheets, shown in the Help handout.
+// Template names of common sheets, shown in the Help handout. A sheet without
+// a product name has a translation key (handout.templates.*) instead.
 export const COMMON_TEMPLATES = [
-  { sheet: 'Any game (built in)', names: 'default' },
+  { key: 'anyGame', names: 'default' },
   {
     sheet: 'D&D 5E by Roll20 (2014)',
     names: 'simple, atk, dmg, atkdmg, spell, desc, npcaction, npcfullatk, npcatk, npcdmg',

@@ -50,17 +50,17 @@ const TRANSLATION = {
     templates:
       'Plantilles de tirada separades per espais - none per a cap plantilla - buit per a qualsevol - Inspecciona mostra la plantilla d’una tirada',
     types: 'Tipus de missatge separats per espais - buit per a qualsevol excepte api',
-    text: 'Text a cercar - vegeu el document d’Ajuda - buit per a qualsevol',
+    text: 'Text a cercar - consulta el document d’ajuda - buit per a qualsevol',
     exclude: 'Text que atura l’oient - separa els fragments amb && - buit per a cap',
     regex: 'Com s’ha de llegir el text',
-    who: 'Noms de parlants o personatges separats per comes - buit per a tothom',
+    who: 'Noms d’autors o personatges separats per comes - buit per a tothom',
     players: 'Noms de jugadors separats per comes - buit per a tothom',
     fields:
-      'Camps de la plantilla, com ara subcategory=Attack && title~sword - buit per a qualsevol',
+      'Camps de la plantilla com ara subcategory=Attack && title~sword - buit per a qualsevol',
     results: 'Resultat de la tirada',
     total:
-      'Total de la tirada, com ara 15 o 19-20 - vegeu el document d’Ajuda - buit per a qualsevol',
-    natural: 'Resultat natural del dau, com ara 20 o 1-2 - buit per a qualsevol',
+      'Total de la tirada com ara 15 o 19-20 - consulta el document d’ajuda - buit per a qualsevol',
+    natural: 'Resultat natural del dau com ara 20 o 1-2 - buit per a qualsevol',
     dice: 'Quins daus miren les comprovacions',
     cooldown: 'Segons d’espera abans de tornar a activar-se - 0 per a cap',
     speaker: 'Envia les ordres com a',
@@ -98,7 +98,7 @@ const TRANSLATION = {
     text: 'Text',
     exclude: 'Text exclòs',
     regex: 'El text és',
-    who: 'Parlants / personatges',
+    who: 'Autors / personatges',
     players: 'Jugadors',
     fields: 'Camps de la plantilla',
     results: 'Resultat de la tirada',
@@ -128,13 +128,13 @@ const TRANSLATION = {
       desc: 'Idioma dels menús, missatges i documents.',
     },
     showReadyMessage: {
-      label: 'Mostra el missatge de preparat en carregar',
+      label: 'Mostra el missatge «a punt» en carregar',
       desc: "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
     },
   },
   inspect: {
     type: 'Tipus',
-    who: 'Parlant',
+    who: 'Autor',
     character: 'Personatge',
     player: 'Jugador',
     template: 'Plantilla de tirada',
@@ -156,7 +156,7 @@ const TRANSLATION = {
       disabled: 'desactivat',
       type: 'el tipus de missatge no coincideix',
       template: 'la plantilla de tirada no coincideix',
-      who: 'el parlant o personatge no coincideix',
+      who: 'l’autor o el personatge no coincideix',
       player: 'el jugador no coincideix',
       field: 'el camp de la plantilla no coincideix',
       text: 'no s’ha trobat el text',
@@ -263,7 +263,7 @@ const TRANSLATION = {
   store: {
     bio: 'Aquest personatge pertany al mod Customizable Roll Listener. Cada habilitat és un oient: l’habilitat conté les ordres que s’executen i la seva descripció conté les regles de l’oient.',
     bioHelp:
-      'Pots editar les ordres aquí. Canvia les regles amb !crl o des del document Tauler d’ordres. Si esborres una habilitat, també n’esborres l’oient.',
+      'Pots editar les ordres aquí. Canvia les regles amb !crl o des del document Tauler d’ordres (Command Deck al Diari). Si esborres una habilitat, també n’esborres l’oient.',
   },
   deck: {
     subtitle: 'Tauler d’ordres',
@@ -288,7 +288,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Inici ràpid',
       steps: [
-        'Escriu !crl al xat (o fes clic a Oients al document Tauler d’ordres).',
+        'Escriu !crl al xat (o fes clic a Oients al document Tauler d’ordres, Command Deck al Diari).',
         'Fes clic a Oient nou i posa-li un nom, com ara So de crític.',
         'Fes clic a Canvia al costat de Resultat de la tirada i tria Crític.',
         'Fes clic a Defineix les ordres i introdueix què s’ha d’executar, per exemple !roll20AM --audio,play|Crit.',
@@ -302,11 +302,11 @@ const TRANSLATION = {
         'Taula de pifies amb un 1 natural a la plantilla d’atac de D&D 5e 2014: --templates atkdmg atk --natural 1',
         'Reacciona al resultat d’una taula aleatòria: --text Combat',
         'Només per a un personatge: --who Alice',
-        'Un total de 20 o més a la primera tirada en línia d’una tirada de "Força": --text Força && ## --total >=20',
+        'Un total de 20 o més a la primera tirada en línia d’una tirada de "Strength": --text Strength && ## --total >=20',
       ],
       code: [
         '!crl new So de crític --results crit --commands !roll20AM --audio,play|Crit',
-        '!crl new Pifia --natural 1 --dice 20 --commands /em fa una pifia! \\\\ /roll 1t[Pifies]',
+        '!crl new Pifia --natural 1 --dice 20 --commands /em fa una pifia! \\\\ /roll 1t[Fumbles]',
         '!crl new Narrador --results crit fumble --speaker crl --commands /desc ${who} ha tret un ${result}!',
       ],
     },
@@ -320,7 +320,7 @@ const TRANSLATION = {
         '## al text representa una tirada en línia; aleshores les comprovacions de tirada només miren les tirades que s’hi troben. Sense ##, es comprova cada tirada del missatge.',
         'El text pot ser una expressió regular en lloc de text normal (--regex on).',
         'Text exclòs: fragments de text, separats per &&, que aturen l’oient quan n’apareix qualsevol, com ara --text sword --exclude dagger. Es cerquen com el text i es llegeixen com a expressions regulars amb --regex on.',
-        'Parlants / personatges: el nom que es mostra al xat, o el nom del personatge a la plantilla de tirada. Jugadors: el nom visible del jugador.',
+        'Autors / personatges: el nom que es mostra al xat, o el nom del personatge a la plantilla de tirada. Jugadors: el nom visible del jugador.',
         'Camps de la plantilla: condicions sobre els camps que llista Inspecciona, com ara subcategory=Attack o title~sword, separades per &&. = i != comparen el valor sencer, ~ i !~ hi busquen text, i no es distingeix entre majúscules i minúscules. Un camp que falta compta com a buit. Fes-lo servir en lloc de --text quan vulguis un sol camp, perquè --text també cerca a l’HTML ocult d’una targeta de Beacon.',
       ],
     },
@@ -334,6 +334,7 @@ const TRANSLATION = {
       ],
       colSheet: 'Full',
       colNames: 'Noms de plantilla',
+      anyGame: 'Qualsevol joc (integrat)',
       links: 'Més informació sobre les plantilles de tirada:',
       builtIn: 'Roll20: plantilles de tirada integrades',
       dnd5e2014: 'Roll20: plantilles de tirada de D&D 5e (2014)',
@@ -343,12 +344,12 @@ const TRANSLATION = {
       heading: 'Comprovacions de tirada',
       points: [
         'Resultat de la tirada: crític (la cara més alta del dau, o l’interval cs), pifia (un 1, o l’interval cf), èxit (almenys un dau assoleix l’objectiu escrit a la tirada, com ara 1d20>15 o la reserva de daus 5d6>4), fracàs (una tirada amb objectiu i cap èxit). Diversos resultats volen dir qualsevol d’ells.',
-        'L’èxit i el fracàs només funcionen amb tirades que porten el seu propi objectiu. Els atacs, les salvacions i les proves dels fulls de D&D són tirades simples com ara 1d20+5, perquè el full no coneix ni l’AC ni la DC, així que mai no són un èxit ni un fracàs. Per reaccionar quan s’assoleix una AC o una DC, fes servir Total de la tirada, com ara >=15.',
+        'L’èxit i el fracàs només funcionen amb tirades que porten el seu propi objectiu. Els atacs, les tirades de salvació i les proves dels fulls de D&D són tirades simples com ara 1d20+5, perquè el full no coneix ni la CA ni la CD, així que mai no són un èxit ni un fracàs. Per reaccionar quan s’assoleix una CA o una CD, fes servir Total de la tirada, com ara >=15.',
         'Total de la tirada: un nombre, una comparació com ara >=15, o un interval com ara 19-20.',
         'Dau natural: la cara en què ha caigut un dau, com ara 20, o <=2.',
-        'Daus comprovats: auto només mira els d20 quan se n’ha tirat un, de manera que els daus de dany que treuen la cara més alta no compten com a crítics. Tria any (qualsevol dau), o una mida com ara d100, per canviar-ho.',
+        'Daus comprovats: auto només mira els d20 quan se n’ha tirat un, de manera que els daus de dany que treuen la cara més alta no compten com a crítics. Tria Qualsevol dau, o una mida com ara d100, per canviar-ho.',
         'Els daus descartats (avantatge i desavantatge) i els daus tornats a tirar s’ignoren.',
-        'El full D&D 5E by Roll20 (2014) sempre tira dos d20 (r1 i r2). CRL comprova el que el full conserva: r1 en una tirada normal, el més alt amb avantatge i el més baix amb desavantatge. Quan el full està configurat per tirar sempre amb avantatge, mostra tots dos i el jugador tria, així que CRL comprova tots dos. Un escoltador amb r2=## al text continua comprovant r2.',
+        'El full D&D 5E by Roll20 (2014) sempre tira dos d20 (r1 i r2). CRL comprova el que el full conserva: r1 en una tirada normal, el més alt amb avantatge i el més baix amb desavantatge. Quan el full està configurat per tirar sempre amb avantatge, mostra tots dos i el jugador tria, així que CRL comprova tots dos. Un oient amb r2=## al text continua comprovant r2.',
         'Un oient s’activa quan almenys una tirada compleix totes les comprovacions de tirada.',
       ],
     },
@@ -356,7 +357,7 @@ const TRANSLATION = {
       heading: 'Ordres de xat',
       intro:
         'Totes les ordres són només per al DJ. Un oient es pot indicar pel seu nom o pel seu ID.',
-      mods: 'Altres mods, com ara ScriptCards, també poden enviar aquestes ordres. Les seves respostes es xiuxiuegen al GM.',
+      mods: 'Altres mods, com ara ScriptCards, també poden enviar aquestes ordres. Les seves respostes es xiuxiuegen al DJ.',
       colCommand: 'Ordre',
       colDesc: 'Què fa',
     },
@@ -367,13 +368,13 @@ const TRANSLATION = {
       colOption: 'Opció',
       colDesc: 'Significat',
       templates:
-        'Noms de plantilles de tirada, separats per espais. none = cap plantilla. Vegeu Noms de plantilles de tirada més amunt.',
+        'Noms de plantilles de tirada, separats per espais. none = cap plantilla. Consulta Noms de plantilles de tirada més amunt.',
       types: 'Tipus de missatge, separats per espais: {types}.',
       text: 'Text a cercar. Separa els fragments amb &&. ## marca una tirada en línia.',
       exclude:
         'Text que atura l’oient: si apareix qualsevol fragment, no s’activa. Separa els fragments amb &&. Es cerca com --text.',
       regex: 'on per llegir el text com a expressions regulars, off per a text normal.',
-      who: 'Noms de parlants o personatges, separats per comes.',
+      who: 'Noms d’autors o personatges, separats per comes.',
       players: 'Noms visibles dels jugadors, separats per comes.',
       fields:
         'Condicions sobre camps de la plantilla, separades per &&: name=value (és), name!=value (no és), name~text (conté), name!~text (no conté). Amb --regex on, ~ llegeix una expressió regular.',
@@ -421,9 +422,9 @@ const TRANSLATION = {
     inspector: {
       heading: 'L’inspector',
       points: [
-        'Fes clic a Inspecciona el missatge següent i després fes la tirada. CRL et xiuxiueja el que ha vist: el tipus de missatge, el parlant, el personatge, la plantilla i els seus camps, cada tirada amb els seus daus, el text que cerquen els oients, el contingut en brut (el missatge tal com l’ha enviat Roll20, amb les imatges incrustades escurçades, on --text també cerca) i per què cada oient s’ha activat o no.',
+        'Fes clic a Inspecciona el missatge següent i després fes la tirada. CRL et xiuxiueja el que ha vist: el tipus de missatge, l’autor, el personatge, la plantilla i els seus camps, cada tirada amb els seus daus, el text que cerquen els oients, el contingut en brut (el missatge tal com l’ha enviat Roll20, amb les imatges incrustades escurçades, on --text també cerca) i per què cada oient s’ha activat o no.',
         'Fes-lo servir per trobar el nom de la plantilla d’un full, o per veure què envia un full Beacon (com ara D&D 2024).',
-        'Els fulls Beacon publiquen targetes de tirada en lloc de plantilles de tirada. CRL les llegeix: la plantilla és la primera classe de la targeta (dnd-2024 per a D&D 2024), el personatge, el títol (com ara Dexterity Check) i la subcategoria es converteixen en camps, i cada tirada del desglossament és una tirada, de manera que funcionen les comprovacions de crític, pifia, total i dau natural.',
+        'Els fulls Beacon publiquen targetes de tirada en lloc de plantilles de tirada. CRL les llegeix: la plantilla és la primera classe de la targeta (dnd-2024 per a D&D 2024), el personatge, el títol (com ara prova de Destresa) i la subcategoria es converteixen en camps, i cada tirada del desglossament és una tirada, de manera que funcionen les comprovacions de crític, pifia, total i dau natural.',
       ],
     },
     settings: {
@@ -465,7 +466,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Idiomes',
-      body: 'Tria un idioma amb !crl config language o l’opció One-Click Idioma. Idiomes disponibles:',
+      body: 'Tria un idioma amb !crl config language o l’opció Language de One-Click. Idiomes disponibles:',
       colCode: 'Codi',
       colName: 'Idioma',
       colNative: 'Nom natiu',

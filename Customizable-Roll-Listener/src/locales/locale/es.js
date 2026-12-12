@@ -50,16 +50,16 @@ const TRANSLATION = {
     templates:
       'Plantillas de tirada separadas por espacios - none para sin plantilla - vacío para cualquiera - Inspeccionar muestra la plantilla de una tirada',
     types: 'Tipos de mensaje separados por espacios - vacío para cualquiera excepto api',
-    text: 'Texto que buscar - consulta el folleto Help - vacío para cualquiera',
+    text: 'Texto que buscar - consulta el folleto de ayuda - vacío para cualquiera',
     exclude: 'Texto que detiene al oyente - separa los fragmentos con && - vacío para ninguno',
     regex: 'Cómo interpretar el texto',
-    who: 'Nombres de hablantes o personajes separados por comas - vacío para cualquiera',
+    who: 'Nombres de autores o personajes separados por comas - vacío para cualquiera',
     players: 'Nombres de jugadores separados por comas - vacío para cualquiera',
-    fields:
-      'Campos de la plantilla, como subcategory=Attack && title~sword - vacío para cualquiera',
+    fields: 'Campos de la plantilla como subcategory=Attack && title~sword - vacío para cualquiera',
     results: 'Resultado de la tirada',
-    total: 'Total de la tirada, como 15 o 19-20 - consulta el folleto Help - vacío para cualquiera',
-    natural: 'Resultado natural del dado, como 20 o 1-2 - vacío para cualquiera',
+    total:
+      'Total de la tirada como 15 o 19-20 - consulta el folleto de ayuda - vacío para cualquiera',
+    natural: 'Resultado natural del dado como 20 o 1-2 - vacío para cualquiera',
     dice: 'Qué dados miran las comprobaciones',
     cooldown: 'Segundos de espera antes de volver a activarse - 0 para ninguno',
     speaker: 'Enviar comandos como',
@@ -79,7 +79,7 @@ const TRANSLATION = {
     diceAny: 'Cualquier dado',
     seconds: '{seconds} s',
     speaker: {
-      default: 'Ajuste predeterminado',
+      default: 'Ajuste por defecto',
       crl: 'CRL',
       roller: 'Quien tira',
     },
@@ -97,7 +97,7 @@ const TRANSLATION = {
     text: 'Texto',
     exclude: 'Texto excluido',
     regex: 'El texto es',
-    who: 'Hablantes / personajes',
+    who: 'Autores / personajes',
     players: 'Jugadores',
     fields: 'Campos de la plantilla',
     results: 'Resultado de la tirada',
@@ -127,13 +127,13 @@ const TRANSLATION = {
       desc: 'Idioma de los menús, mensajes y folletos.',
     },
     showReadyMessage: {
-      label: 'Mostrar el mensaje de listo al cargar',
+      label: 'Mostrar el aviso de listo al cargar',
       desc: 'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
     },
   },
   inspect: {
     type: 'Tipo',
-    who: 'Hablante',
+    who: 'Autor',
     character: 'Personaje',
     player: 'Jugador',
     template: 'Plantilla de tirada',
@@ -155,7 +155,7 @@ const TRANSLATION = {
       disabled: 'desactivado',
       type: 'el tipo de mensaje no coincide',
       template: 'la plantilla de tirada no coincide',
-      who: 'el hablante o el personaje no coincide',
+      who: 'el autor o el personaje no coincide',
       player: 'el jugador no coincide',
       field: 'el campo de la plantilla no coincide',
       text: 'texto no encontrado',
@@ -262,7 +262,7 @@ const TRANSLATION = {
   store: {
     bio: 'Este personaje pertenece al mod Customizable Roll Listener. Cada habilidad es un oyente: la habilidad contiene los comandos que se ejecutan y su descripción contiene las reglas del oyente.',
     bioHelp:
-      'Aquí puedes editar los comandos. Cambia las reglas con !crl o desde el folleto Command Deck. Borrar una habilidad borra su oyente.',
+      'Aquí puedes editar los comandos. Cambia las reglas con !crl o desde el folleto Command Deck (Panel de comandos). Borrar una habilidad borra su oyente.',
   },
   deck: {
     subtitle: 'Panel de comandos',
@@ -287,7 +287,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Inicio rápido',
       steps: [
-        'Escribe !crl en el chat (o haz clic en Oyentes en el folleto Command Deck).',
+        'Escribe !crl en el chat (o haz clic en Oyentes en el folleto Command Deck, el Panel de comandos).',
         'Haz clic en Nuevo oyente y ponle un nombre, como Sonido Crítico.',
         'Haz clic en Cambiar junto a Resultado de la tirada y elige Crítico.',
         'Haz clic en Definir comandos e introduce lo que se debe ejecutar, por ejemplo !roll20AM --audio,play|Crit.',
@@ -299,9 +299,9 @@ const TRANSLATION = {
       points: [
         'Sonido con cualquier crítico, desde cualquier hoja: --results crit',
         'Tabla de pifias con un 1 natural en la plantilla de ataque de D&D 5e 2014: --templates atkdmg atk --natural 1',
-        'Reaccionar al resultado de una tabla aleatoria: --text Combate',
+        'Reaccionar al resultado de una tabla aleatoria: --text Combat',
         'Solo para un personaje: --who Alice',
-        'Un total de 20 o más en la primera tirada en línea de una tirada de "Fuerza": --text Fuerza && ## --total >=20',
+        'Un total de 20 o más en la primera tirada en línea de una tirada de "Strength": --text Strength && ## --total >=20',
       ],
       code: [
         '!crl new Sonido Crítico --results crit --commands !roll20AM --audio,play|Crit',
@@ -319,7 +319,7 @@ const TRANSLATION = {
         '## en el texto representa una tirada en línea; entonces las comprobaciones de tirada solo miran las tiradas que haya ahí. Sin ##, se comprueban todas las tiradas del mensaje.',
         'El texto puede ser una expresión regular en lugar de texto normal (--regex on).',
         'Texto excluido: fragmentos de texto, separados por &&, que detienen al oyente cuando aparece cualquiera de ellos, como --text sword --exclude dagger. Se buscan como el texto y se leen como expresiones regulares con --regex on.',
-        'Hablantes / personajes: el nombre que se muestra en el chat, o el nombre del personaje en la plantilla de tirada. Jugadores: el nombre visible del jugador.',
+        'Autores / personajes: el nombre que se muestra en el chat, o el nombre del personaje en la plantilla de tirada. Jugadores: el nombre visible del jugador.',
         'Campos de la plantilla: condiciones sobre los campos que lista Inspeccionar, como subcategory=Attack o title~sword, separadas por &&. = y != comparan el valor completo, ~ y !~ buscan texto en él, y no se distingue entre mayúsculas y minúsculas. Un campo que falta cuenta como vacío. Úsalo en lugar de --text cuando te refieras a un solo campo, porque --text también busca en el HTML oculto de una tarjeta de Beacon.',
       ],
     },
@@ -333,6 +333,7 @@ const TRANSLATION = {
       ],
       colSheet: 'Hoja',
       colNames: 'Nombres de plantilla',
+      anyGame: 'Cualquier juego (integrado)',
       links: 'Más sobre las plantillas de tirada:',
       builtIn: 'Roll20: plantillas de tirada integradas',
       dnd5e2014: 'Roll20: plantillas de tirada de D&D 5e (2014)',
@@ -342,7 +343,7 @@ const TRANSLATION = {
       heading: 'Comprobaciones de tirada',
       points: [
         'Resultado de la tirada: crítico (la cara más alta del dado, o el rango cs), pifia (un 1, o el rango cf), éxito (al menos un dado alcanza el objetivo escrito en la tirada, como en 1d20>15 o la reserva de dados 5d6>4), fallo (una tirada con objetivo y ningún éxito). Si hay varios resultados, vale cualquiera de ellos.',
-        'El éxito y el fallo solo funcionan con tiradas que llevan su propio objetivo. Los ataques, salvaciones y pruebas de las hojas de D&D son tiradas simples como 1d20+5, porque la hoja no conoce la AC ni la DC, así que nunca son un éxito ni un fallo. Para reaccionar cuando se alcanza una AC o una DC, usa Total de la tirada, como >=15.',
+        'El éxito y el fallo solo funcionan con tiradas que llevan su propio objetivo. Los ataques, tiradas de salvación y pruebas de las hojas de D&D son tiradas simples como 1d20+5, porque la hoja no conoce la CA ni la CD, así que nunca son un éxito ni un fallo. Para reaccionar cuando se alcanza una CA o una CD, usa Total de la tirada, como >=15.',
         'Total de la tirada: un número, una comparación como >=15 o un rango como 19-20.',
         'Dado natural: la cara en la que cayó un dado, como 20 o <=2.',
         'Dados comprobados: auto solo mira los d20 cuando se ha tirado alguno, así que los dados de daño que sacan su cara más alta no cuentan como críticos. Elige Cualquier dado, o un tamaño como d100, para cambiarlo.',
@@ -355,7 +356,7 @@ const TRANSLATION = {
       heading: 'Comandos de chat',
       intro:
         'Todos los comandos son solo para el DJ. Un oyente se puede indicar por su nombre o por su ID.',
-      mods: 'Otros mods, como ScriptCards, también pueden enviar estos comandos. Sus respuestas se susurran al GM.',
+      mods: 'Otros mods, como ScriptCards, también pueden enviar estos comandos. Sus respuestas se susurran al DJ.',
       colCommand: 'Comando',
       colDesc: 'Qué hace',
     },
@@ -372,7 +373,7 @@ const TRANSLATION = {
       exclude:
         'Texto que detiene al oyente: si aparece cualquier fragmento, no se activa. Separa los fragmentos con &&. Se busca como --text.',
       regex: 'on para leer el texto como expresiones regulares, off para texto normal.',
-      who: 'Nombres de hablantes o personajes, separados por comas.',
+      who: 'Nombres de autores o personajes, separados por comas.',
       players: 'Nombres visibles de los jugadores, separados por comas.',
       fields:
         'Condiciones sobre campos de la plantilla, separadas por &&: name=value (es), name!=value (no es), name~text (contiene), name!~text (no contiene). Con --regex on, ~ lee una expresión regular.',
@@ -421,7 +422,7 @@ const TRANSLATION = {
     inspector: {
       heading: 'El inspector',
       points: [
-        'Haz clic en Inspeccionar siguiente mensaje y haz la tirada. CRL te susurra lo que ha visto: el tipo de mensaje, el hablante, el personaje, la plantilla y sus campos, cada tirada con sus dados, el texto en el que buscan los oyentes, el contenido sin procesar (el mensaje tal como lo envió Roll20, con las imágenes incrustadas acortadas, donde --text también busca) y por qué cada oyente se activó o no.',
+        'Haz clic en Inspeccionar siguiente mensaje y haz la tirada. CRL te susurra lo que ha visto: el tipo de mensaje, el autor, el personaje, la plantilla y sus campos, cada tirada con sus dados, el texto en el que buscan los oyentes, el contenido sin procesar (el mensaje tal como lo envió Roll20, con las imágenes incrustadas acortadas, donde --text también busca) y por qué cada oyente se activó o no.',
         'Úsalo para averiguar el nombre de plantilla de una hoja, o para ver qué envía una hoja Beacon (como D&D 2024).',
         'Las hojas Beacon publican tarjetas de tirada en lugar de plantillas de tirada. CRL las lee: la plantilla es la primera clase de la tarjeta (dnd-2024 para D&D 2024), el personaje, el título (como Prueba de Destreza) y la subcategoría pasan a ser campos, y cada tirada del desglose es una tirada, así que funcionan las comprobaciones de crítico, pifia, total y dado natural.',
       ],
@@ -484,7 +485,7 @@ const TRANSLATION = {
   },
   ready: {
     body: '**Customizable Roll Listener {version}** está listo.',
-    hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
+    hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa "{setting}" en Ajustes.',
   },
 };
 

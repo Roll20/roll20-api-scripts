@@ -49,16 +49,16 @@ const TRANSLATION = {
     commands: 'Parancsok – a sorokat két fordított perjellel válassza el',
     templates:
       'Dobássablonok szóközzel elválasztva – none: sablon nélkül – üres: bármelyik – a vizsgáló megmutatja egy dobás sablonját',
-    types: 'Üzenettípusok szóközzel elválasztva – üres: bármelyik, kivéve api',
+    types: 'Üzenettípusok szóközzel elválasztva – üres: bármelyik az api kivételével',
     text: 'Keresett szöveg – lásd a Súgó segédanyagot – üres: bármi',
-    exclude: 'Szöveg, amely leállítja a figyelőt – a részeket &&-vel válassza el – üres: nincs',
+    exclude: 'A figyelőt leállító szöveg – a részeket &&-vel válassza el – üres: nincs',
     regex: 'Hogyan értelmezze a szöveget',
     who: 'Beszélők vagy karakterek nevei vesszővel elválasztva – üres: bárki',
     players: 'Játékosnevek vesszővel elválasztva – üres: bárki',
-    fields: 'Sablonmezők, pl. subcategory=Attack && title~sword – üres: bármelyik',
+    fields: 'Sablonmezők (pl. subcategory=Attack && title~sword) – üres: bármelyik',
     results: 'Dobás eredménye',
-    total: 'Dobás összege, pl. 15 vagy 19-20 – lásd a Súgó segédanyagot – üres: bármennyi',
-    natural: 'Natúr kockaérték, pl. 20 vagy 1-2 – üres: bármennyi',
+    total: 'Dobás összege (pl. 15 vagy 19-20) – lásd a Súgó segédanyagot – üres: bármennyi',
+    natural: 'Natúr kockaérték (pl. 20 vagy 1-2) – üres: bármennyi',
     dice: 'Mely kockákat nézzék az ellenőrzések',
     cooldown: 'Várakozás másodpercben az újbóli aktiválás előtt – 0: nincs',
     speaker: 'Parancsok küldője',
@@ -104,7 +104,7 @@ const TRANSLATION = {
     natural: 'Natúr kocka',
     dice: 'Ellenőrzött kockák',
     cooldown: 'Várakozási idő',
-    stop: 'Megállás ennél',
+    stop: 'Megállás ez után',
     speaker: 'Küldő',
     commands: 'Parancsok',
   },
@@ -127,7 +127,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Kész üzenet megjelenítése betöltéskor',
-      desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+      desc: 'Az API-sandbox minden indulásakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
     },
   },
   inspect: {
@@ -149,7 +149,7 @@ const TRANSLATION = {
     text: 'Szöveg (ahogy a figyelők látják)',
     raw: 'Nyers tartalom',
     listeners: 'Figyelők',
-    matched: 'aktiválódna {result}',
+    matched: 'aktiválódna: {result}',
     reasons: {
       disabled: 'kikapcsolva',
       type: 'az üzenettípus nem egyezik',
@@ -188,7 +188,7 @@ const TRANSLATION = {
     journalRebuilt: 'A(z) „{help}” és „{deck}” segédanyag újraépítve.',
   },
   errors: {
-    gmOnly: 'A Customizable Roll Listener parancsait csak GM használhatja.',
+    gmOnly: 'A Customizable Roll Listener parancsait csak a KM használhatja.',
     unexpected: 'Hiba történt: {message}',
     unknownCommand: 'Ismeretlen parancs: „{command}”.',
     badOption: 'Ismeretlen opció: --{option}.',
@@ -212,7 +212,7 @@ const TRANSLATION = {
     badSettingValue: 'A(z) „{value}” érték érvénytelen ehhez: {key}.',
   },
   hints: {
-    gmOnly: 'Kérje meg a GM-et, hogy állítson be figyelőket.',
+    gmOnly: 'Kérje meg a KM-et, hogy állítson be figyelőket.',
     unknownCommand: 'Az összes parancsot a !crl help paranccsal láthatja.',
     badOption:
       'A lehetőségek: --templates, --types, --text, --exclude, --regex, --who, --players, --fields, --results, --total, --natural, --dice, --cooldown, --stop, --speaker, --enabled, --name és --commands.',
@@ -226,7 +226,7 @@ const TRANSLATION = {
     badResult: 'Használja: crit, fumble, success vagy fail.',
     badComparison:
       'Adjon meg számot, összehasonlítást (pl. >=15 vagy <3) vagy tartományt (pl. 19-20).',
-    badDice: 'Használja: auto, any, vagy egy kockaméret, pl. 20 vagy d20.',
+    badDice: 'Használja: auto, any vagy egy kockaméret, pl. 20 vagy d20.',
     badCooldown: 'Adjon meg egész számú másodpercet 0 és 3600 között.',
     badSpeaker: 'Használja: default, crl vagy roller.',
     badSetting: 'A beállítások a következők: {keys}.',
@@ -273,7 +273,7 @@ const TRANSLATION = {
     tools: 'Eszközök',
     toolsDesc:
       'Chatüzenet vizsgálata, beállítások módosítása, segédanyagok újraépítése vagy a súgó olvasása.',
-    footer: 'Minden parancs csak GM-nek érhető el. Részletek a(z) „{help}” segédanyagban.',
+    footer: 'Minden parancs csak a KM számára érhető el. Részletek a(z) „{help}” segédanyagban.',
   },
   handout: {
     versionLabel: 'Verzió',
@@ -332,6 +332,7 @@ const TRANSLATION = {
       ],
       colSheet: 'Lap',
       colNames: 'Sablonnevek',
+      anyGame: 'Bármely játék (beépített)',
       links: 'Bővebben a dobássablonokról:',
       builtIn: 'Roll20: beépített dobássablonok',
       dnd5e2014: 'Roll20: D&D 5e (2014) dobássablonok',
@@ -341,7 +342,7 @@ const TRANSLATION = {
       heading: 'Dobásellenőrzések',
       points: [
         'Dobás eredménye: kritikus (a kocka legnagyobb értéke vagy a cs tartomány), kritikus hiba (1-es vagy a cf tartomány), siker (legalább egy kocka eléri a dobásba írt célt, pl. 1d20>15 vagy az 5d6>4 kockakészlet), kudarc (céllal rendelkező dobás siker nélkül). Több eredmény esetén bármelyik megfelel.',
-        'A siker és a kudarc csak olyan dobásoknál működik, amelyek saját célt tartalmaznak. A D&D-lapok támadásai, mentődobásai és próbái egyszerű dobások, pl. 1d20+5, mert a lap nem ismeri az AC-t vagy a DC-t, így sosem számítanak sikernek vagy kudarcnak. Ha arra szeretne reagálni, hogy a dobás eléri az AC-t vagy a DC-t, használja a Dobás összege beállítást, pl. >=15.',
+        'A siker és a kudarc csak olyan dobásoknál működik, amelyek saját célt tartalmaznak. A D&D-lapok támadásai, mentődobásai és képességpróbái egyszerű dobások, pl. 1d20+5, mert a lap nem ismeri az AC-t vagy a DC-t, így sosem számítanak sikernek vagy kudarcnak. Ha arra szeretne reagálni, hogy a dobás eléri az AC-t vagy a DC-t, használja a Dobás összege beállítást, pl. >=15.',
         'Dobás összege: szám, összehasonlítás (pl. >=15) vagy tartomány (pl. 19-20).',
         'Natúr kocka: az érték, amelyre a kocka esett, pl. 20 vagy <=2.',
         'Ellenőrzött kockák: az Automatikus csak a d20-akat nézi, ha dobtak ilyet, így a maximumot dobó sebzéskockák nem számítanak kritikusnak. Ezen a Bármely kocka vagy egy méret (pl. d100) választásával változtathat.',
@@ -353,8 +354,8 @@ const TRANSLATION = {
     commands: {
       heading: 'Chatparancsok',
       intro:
-        'Minden parancs csak GM-nek érhető el. A figyelőre a nevével vagy az azonosítójával hivatkozhat.',
-      mods: 'Más modok, például a ScriptCards is küldhetik ezeket a parancsokat. Válaszaikat a GM-nek suttogják.',
+        'Minden parancs csak a KM számára érhető el. A figyelőre a nevével vagy az azonosítójával hivatkozhat.',
+      mods: 'Más modok, például a ScriptCards is küldhetik ezeket a parancsokat. Válaszaikat a KM kapja meg suttogásban.',
       colCommand: 'Parancs',
       colDesc: 'Mit csinál',
     },
@@ -379,7 +380,7 @@ const TRANSLATION = {
         'crit, fumble, success és/vagy fail. A success és a fail csak akkor működik, ha a dobásban van cél, pl. 1d20>15.',
       total: 'Dobás összege: 15, >=15, <5 vagy 19-20.',
       natural: 'Natúr kockaérték: 20, <=2 vagy 19-20.',
-      dice: 'auto, any, vagy egy kockaméret, pl. 20.',
+      dice: 'auto, any vagy egy kockaméret, pl. 20.',
       cooldown: 'Ennyi másodperc után aktiválódhat újra a figyelő.',
       stop: 'on: ha ez a figyelő aktiválódik, a későbbieket már nem ellenőrzi.',
       speaker: 'default, crl vagy roller.',
@@ -411,9 +412,9 @@ const TRANSLATION = {
         'Minden sor külön chatüzenetként megy el, kivéve a több sorra kiterjedő {{ … }} blokkot (dobássablon vagy ScriptCards-szkript), amely egyben marad.',
         'A parancsok a CRL vagy a dobó karakter nevében mennek el, a figyelő vagy a beállítások szerint. Más modok a CRL által küldött parancsokat az API-tól érkezőnek látják.',
         'A parancsokban használhatók beágyazott dobások, dobássablonok, @{Character|attribute} és %{Character|ability}. A kijelölt tokenre mutató hivatkozások (@{selected|…}) és a lekérdezések (?{…}) nem működnek, mert nincs kitől kérdezni.',
-        'A figyelők ellenőrzése sorrendben történik. A Megállás ennél beállítású figyelő megakadályozza, hogy a későbbi figyelők ugyanarra az üzenetre aktiválódjanak.',
+        'A figyelők ellenőrzése sorrendben történik. A Megállás ez után beállítású figyelő megakadályozza, hogy a későbbi figyelők ugyanarra az üzenetre aktiválódjanak.',
         'A várakozási idő alatt a figyelő ennyi másodpercig nem aktiválódhat újra.',
-        'A CRL figyelmen kívül hagyja a saját üzeneteit. Ha egy figyelő mégis több mint 20-szor aktiválódik 10 másodpercen belül, a CRL kikapcsolja, és értesíti a GM-et.',
+        'A CRL figyelmen kívül hagyja a saját üzeneteit. Ha egy figyelő mégis több mint 20-szor aktiválódik 10 másodpercen belül, a CRL kikapcsolja, és értesíti a KM-et.',
       ],
     },
     inspector: {
@@ -421,7 +422,7 @@ const TRANSLATION = {
       points: [
         'Kattintson a Következő üzenet vizsgálata gombra, majd dobjon. A CRL visszasúgja, mit látott: az üzenet típusát, a beszélőt, a karaktert, a sablont és a mezőit, minden dobást a kockáival, a szöveget, amelyben a figyelők keresnek, a nyers tartalmat (az üzenetet úgy, ahogy a Roll20 elküldte, rövidített beágyazott képekkel; a --text ebben is keres), és hogy az egyes figyelők miért aktiválódtak vagy miért nem.',
         'Ezzel megtalálhatja egy lap sablonnevét, vagy megnézheti, mit küld egy Beacon lap (például a D&D 2024).',
-        'A Beacon lapok dobássablonok helyett dobáskártyákat küldenek. A CRL ezeket is beolvassa: a sablon a kártya első osztálya (D&D 2024 esetén dnd-2024), a karakter, a cím (pl. Dexterity Check) és az alkategória mezők lesznek, a lebontás minden dobása pedig dobásnak számít, így a kritikus, kritikus hiba, összeg és natúr ellenőrzések működnek.',
+        'A Beacon lapok dobássablonok helyett dobáskártyákat küldenek. A CRL ezeket is beolvassa: a sablon a kártya első osztálya (D&D 2024 esetén dnd-2024), a karakter, a cím (pl. Dexterity Check) és a subcategory mezők lesznek, a lebontás minden dobása pedig dobásnak számít, így a kritikus, kritikus hiba, összeg és natúr ellenőrzések működnek.',
       ],
     },
     settings: {
@@ -466,8 +467,8 @@ const TRANSLATION = {
       body: 'Nyelvet a !crl config language paranccsal vagy a Language One-Click opcióval választhat. Támogatott nyelvek:',
       colCode: 'Kód',
       colName: 'Nyelv',
-      colNative: 'Eredeti név',
-      switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
+      colNative: 'Saját nyelvén',
+      switch: 'Kattintson egy kódra az adott nyelvre váltáshoz.',
     },
     credits: {
       heading: 'Köszönetnyilvánítás',
@@ -478,11 +479,11 @@ const TRANSLATION = {
     },
   },
   welcome: {
-    body: 'A **Customizable Roll Listener {version}** telepítve van. Csevegőparancsokat futtat, amikor egy illeszkedő dobás vagy üzenet jelenik meg a csevegőben. Az első figyelőt az {button} gombbal hozhatod létre, vagy nyisd meg a Súgó segédletet.',
+    body: 'A **Customizable Roll Listener {version}** telepítve van. Chatparancsokat futtat, amikor egy illeszkedő dobás vagy üzenet jelenik meg a chatben. Az első figyelőt a(z) {button} gombbal hozhatja létre, vagy nyissa meg a Súgó segédanyagot.',
   },
   ready: {
     body: 'A **Customizable Roll Listener {version}** készen áll.',
-    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+    hint: 'Ha az API-sandbox minden indulásakor szeretne egy rövid kész-kártyát látni, kapcsolja be a Beállításokban ezt: „{setting}”.',
   },
 };
 

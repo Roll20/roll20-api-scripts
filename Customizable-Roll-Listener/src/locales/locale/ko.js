@@ -38,7 +38,7 @@ const TRANSLATION = {
     turnOn: '감지 켜기',
     turnOff: '감지 끄기',
     hideReady: '불러올 때 숨기기',
-    allowApi: 'API 명령 확인',
+    allowApi: 'API 명령어 확인',
     allowApiAll: '모든 리스너 고치기',
     confirmAllowApi: '예, 변경합니다',
   },
@@ -149,7 +149,7 @@ const TRANSLATION = {
     text: '텍스트(리스너가 읽는 형태)',
     raw: '원본 내용',
     listeners: '리스너',
-    matched: '발동함 {result}',
+    matched: '발동: {result}',
     reasons: {
       disabled: '꺼져 있음',
       type: '메시지 유형이 일치하지 않음',
@@ -172,11 +172,11 @@ const TRANSLATION = {
     listeningOff: '감지가 꺼져 있습니다. 켜려면 !crl on을 입력하세요.',
     readyHint: '리스너 {count}개. 메뉴는 !crl, 전체 명령어는 !crl help를 입력하세요.',
     apiSkipped:
-      '리스너 "{name}"은(는) 이 API 명령과 일치하지만 API 명령을 건너뜁니다. 버전 1 리스너는 API 명령도 확인했지만, 2.2.0 이전 업그레이드에서 이 동작이 빠졌습니다.',
+      '리스너 "{name}"은(는) 이 API 명령어와 일치하지만 API 명령어를 건너뜁니다. 버전 1 리스너는 API 명령어도 확인했지만, 2.2.0 이전 업그레이드에서 이 동작이 빠졌습니다.',
     confirmAllowApi:
-      'API 명령을 건너뛰는 리스너 {count}개: {names}. 버전 1 리스너처럼 모두 API 명령을 확인하게 할까요? 버전 2에서 만든 리스너도 API 명령을 건너뛰므로, 각 리스너가 !splay 같은 명령에 반응해야 할 때만 계속하세요.',
-    allowApiDone: '이제 리스너 {count}개가 API 명령을 확인합니다.',
-    allowApiNone: '모든 리스너가 이미 API 명령을 확인합니다.',
+      'API 명령어를 건너뛰는 리스너 {count}개: {names}. 버전 1 리스너처럼 모두 API 명령어를 확인하게 할까요? 버전 2에서 만든 리스너도 API 명령어를 건너뛰므로, 각 리스너가 모두 !splay 같은 명령어에 반응해야 할 때만 계속하세요.',
+    allowApiDone: '이제 리스너 {count}개가 API 명령어를 확인합니다.',
+    allowApiNone: '모든 리스너가 이미 API 명령어를 확인합니다.',
     loopStopped:
       '리스너 "{name}"이(가) 짧은 시간에 너무 자주 발동해 꺼졌습니다. 명령어가 리스너를 다시 발동시키는 것으로 보입니다.',
     noCommands: '리스너 "{name}"에는 실행할 명령어가 없습니다.',
@@ -243,7 +243,7 @@ const TRANSLATION = {
     test: '주사위 눈 20이 나온 것처럼 리스너의 명령어를 지금 실행합니다.',
     delete: '리스너와 그 명령어를 삭제합니다(먼저 확인).',
     allowApi:
-      'API 명령을 건너뛰는 모든 리스너가 버전 1 리스너처럼 API 명령을 확인하게 합니다(먼저 확인).',
+      'API 명령어를 건너뛰는 모든 리스너가 버전 1 리스너처럼 API 명령어를 확인하게 합니다(먼저 확인).',
     inspect: '다음 채팅 메시지의 분석 내용과 그 메시지로 발동할 리스너를 귓속말로 보냅니다.',
     inspectOff: '검사할 메시지 대기를 중지합니다.',
     onOff: '감지 전체를 켜거나 끕니다.',
@@ -274,7 +274,7 @@ const TRANSLATION = {
   },
   handout: {
     versionLabel: '버전',
-    subtitle: '주사위 소리를 듣고, 액션으로 답하라',
+    subtitle: '주사위 소리를 듣고, 액션을 들어라',
     footer: '모든 명령어의 버튼은 "{deck}" 핸드아웃에 있습니다.',
     overview: {
       heading: '개요',
@@ -301,7 +301,7 @@ const TRANSLATION = {
       ],
       code: [
         '!crl new 치명타 소리 --results crit --commands !roll20AM --audio,play|Crit',
-        '!crl new 펌블 --natural 1 --dice 20 --commands /em 펌블! \\\\ /roll 1t[Fumbles]',
+        '!crl new 펌블 --natural 1 --dice 20 --commands /em 펌블을 냈다! \\\\ /roll 1t[Fumbles]',
         '!crl new 내레이터 --results crit fumble --speaker crl --commands /desc ${who}의 굴림 결과: ${result}!',
       ],
     },
@@ -329,6 +329,7 @@ const TRANSLATION = {
       ],
       colSheet: '시트',
       colNames: '템플릿 이름',
+      anyGame: '모든 게임(기본 제공)',
       links: '롤 템플릿 더 알아보기:',
       builtIn: 'Roll20: 기본 제공 롤 템플릿',
       dnd5e2014: 'Roll20: D&D 5e(2014) 롤 템플릿',
@@ -350,7 +351,7 @@ const TRANSLATION = {
     commands: {
       heading: '채팅 명령어',
       intro: '모든 명령어는 GM 전용입니다. 리스너는 이름이나 ID로 지정할 수 있습니다.',
-      mods: 'ScriptCards 같은 다른 모드도 이 명령을 보낼 수 있습니다. 응답은 GM에게 귓속말로 전달됩니다.',
+      mods: 'ScriptCards 같은 다른 모드도 이 명령어를 보낼 수 있습니다. 응답은 GM에게 귓속말로 전달됩니다.',
       colCommand: '명령어',
       colDesc: '기능',
     },
@@ -438,8 +439,8 @@ const TRANSLATION = {
         '일반 문자로만 된 텍스트는 일반 텍스트가 되며 이제 대소문자를 구분하지 않습니다. 정규식 기호를 쓴 텍스트는 정규식으로 남습니다.',
         '굴림 결과는 있지만 ##이 없는 리스너는 예전에는 "not parseable" 오류로 실패했지만, 이제는 메시지의 모든 굴림을 확인합니다.',
         '이제 실패는 목표값이 있는 굴림에서 성공이 없는 경우를 뜻합니다. 목표값과 정확히 같은 굴림은 성공입니다.',
-        '버전 1은 !splay fireballsound 같은 API 명령을 포함해 모든 메시지를 확인했으므로, 변환된 리스너는 모든 메시지 유형을 확인합니다. 버전 2.0.0~2.1.0에서 업그레이드된 리스너는 API 명령을 건너뜁니다. 그런 리스너가 처음으로 API 명령과 일치했을 때 CRL이 GM에게 이를 고치는 버튼을 귓속말로 보냅니다.',
-        '업그레이드된 리스너를 한 번에 고치려면 !crl allowapi를 입력하세요. API 명령을 건너뛰는 리스너를 보여 주고 변경하기 전에 묻습니다.',
+        '버전 1은 !splay fireballsound 같은 API 명령어를 포함해 모든 메시지를 확인했으므로, 변환된 리스너는 모든 메시지 유형을 확인합니다. 버전 2.0.0~2.1.0에서 업그레이드된 리스너는 API 명령어를 건너뜁니다. 그런 리스너가 처음으로 API 명령어와 일치하게 되면 CRL이 GM에게 이를 고치는 버튼을 귓속말로 보냅니다.',
+        '업그레이드된 리스너를 한 번에 고치려면 !crl allowapi를 입력하세요. API 명령어를 건너뛰는 리스너를 보여 주고 변경하기 전에 묻습니다.',
         '버전 1 명령어도 계속 쓸 수 있습니다:',
       ],
       colV1: '버전 1',
@@ -473,7 +474,7 @@ const TRANSLATION = {
     },
   },
   welcome: {
-    body: "**Customizable Roll Listener {version}** 설치 완료. 조건에 맞는 굴림이나 메시지가 채팅에 나타나면 채팅 명령을 실행합니다. '{button}'로 첫 리스너를 만들거나 도움말 핸드아웃을 여세요.",
+    body: "**Customizable Roll Listener {version}** 설치 완료. 조건에 맞는 굴림이나 메시지가 채팅에 나타나면 채팅 명령어를 실행합니다. '{button}'로 첫 리스너를 만들거나 도움말 핸드아웃을 여세요.",
   },
   ready: {
     body: '**Customizable Roll Listener {version}** 준비 완료.',

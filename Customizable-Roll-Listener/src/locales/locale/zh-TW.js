@@ -150,7 +150,7 @@ const TRANSLATION = {
     text: '文字（監聽器讀取的樣子）',
     raw: '原始內容',
     listeners: '監聽器',
-    matched: '會觸發 {result}',
+    matched: '會觸發：{result}',
     reasons: {
       disabled: '已關閉',
       type: '訊息類型不符',
@@ -174,7 +174,7 @@ const TRANSLATION = {
     apiSkipped:
       '監聽器「{name}」會符合這個 API 指令，但它設定為略過 API 指令。第 1 版的監聽器會檢查這些指令；2.2.0 之前的升級遺失了這個行為。',
     confirmAllowApi:
-      '有 {count} 個監聽器會略過 API 指令：{names}。要讓它們全部像版本 1 的監聽器一樣檢查 API 指令嗎？在版本 2 建立的監聽器也會略過 API 指令，因此只有在每個監聽器都應回應 !splay 這類指令時才繼續。',
+      '有 {count} 個監聽器會略過 API 指令：{names}。要讓它們全部像第 1 版的監聽器一樣檢查 API 指令嗎？在第 2 版建立的監聽器也會略過 API 指令，因此只有在每個監聽器都應回應 !splay 這類指令時才繼續。',
     allowApiDone: '現在有 {count} 個監聽器會檢查 API 指令。',
     allowApiNone: '所有監聽器都已檢查 API 指令。',
     loopStopped:
@@ -229,7 +229,7 @@ const TRANSLATION = {
     badCooldown: '請使用 0 到 3600 之間的整數秒數。',
     badSpeaker: '請使用 default、crl 或 roller。',
     badSetting: '可用設定：{keys}。',
-    noStore: '請檢查 API 主控台中的錯誤，然後重新啟動沙箱。',
+    noStore: '請檢查 API 主控台中的錯誤，然後重新啟動沙盒。',
   },
   help: {
     menu: '顯示監聽器列表。',
@@ -241,12 +241,12 @@ const TRANSLATION = {
     move: '調整監聽器在檢查順序中的位置。',
     test: '立即執行監聽器的指令，如同擲出原始 20。',
     delete: '刪除監聽器及其指令（會先詢問）。',
-    allowApi: '讓每個略過 API 指令的監聽器像版本 1 的監聽器一樣檢查它們（會先詢問）。',
+    allowApi: '讓每個略過 API 指令的監聽器像第 1 版的監聽器一樣檢查這些指令（會先詢問）。',
     inspect: '密語下一則聊天訊息的分析，以及它會觸發哪些監聽器。',
     inspectOff: '停止等待要檢查的訊息。',
     onOff: '開啟或關閉所有監聽。',
     config: '顯示或變更全域設定。',
-    journal: '重建說明和 Command Deck 講義。',
+    journal: '重建說明講義和指令面板（Command Deck）講義。',
     help: '顯示此列表。',
     optionsTitle: '選項',
     options:
@@ -258,7 +258,7 @@ const TRANSLATION = {
   store: {
     bio: '此角色屬於 Customizable Roll Listener 模組。每個能力就是一個監聽器：能力存放要執行的指令，其描述存放監聽器的規則。',
     bioHelp:
-      '你可以在這裡編輯指令。規則請用 !crl 或從 Command Deck 講義變更。刪除能力會一併刪除其監聽器。',
+      '你可以在這裡編輯指令。規則請用 !crl 或在指令面板（Command Deck）講義中變更。刪除能力會一併刪除其監聽器。',
   },
   deck: {
     subtitle: '指令面板',
@@ -281,8 +281,8 @@ const TRANSLATION = {
     quickStart: {
       heading: '快速入門',
       steps: [
-        '在聊天中輸入 !crl（或在 Command Deck 講義中點選「監聽器」）。',
-        '點選「新增監聽器」並為它命名，例如 Crit Sound。',
+        '在聊天中輸入 !crl（或在指令面板（Command Deck）講義中點選「監聽器」）。',
+        '點選「新增監聽器」並為它命名，例如「爆擊音效」。',
         '點選「擲骰結果」旁的「變更」，並選擇「爆擊」。',
         '點選「設定指令」並輸入要執行的內容，例如 !roll20AM --audio,play|Crit。',
         '點選「測試」檢查指令，然後擲一次攻擊。若沒有觸發，請使用「檢查下一則訊息」。',
@@ -298,7 +298,7 @@ const TRANSLATION = {
         '在「Strength」擲骰的第一個行內擲骰中總值達 20 以上：--text Strength && ## --total >=20',
       ],
       code: [
-        '!crl new Crit Sound --results crit --commands !roll20AM --audio,play|Crit',
+        '!crl new 爆擊音效 --results crit --commands !roll20AM --audio,play|Crit',
         '!crl new 大失敗 --natural 1 --dice 20 --commands /em 大失敗了！ \\\\ /roll 1t[Fumbles]',
         '!crl new 旁白 --results crit fumble --speaker crl --commands /desc ${who} 擲出了 ${result}！',
       ],
@@ -327,6 +327,7 @@ const TRANSLATION = {
       ],
       colSheet: '角色卡',
       colNames: '模板名稱',
+      anyGame: '任何遊戲（內建）',
       links: '更多關於擲骰模板的資訊：',
       builtIn: 'Roll20：內建擲骰模板',
       dnd5e2014: 'Roll20：D&D 5e（2014）擲骰模板',
@@ -348,7 +349,7 @@ const TRANSLATION = {
     commands: {
       heading: '聊天指令',
       intro: '所有指令僅限 GM 使用。可用名稱或 ID 指定監聽器。',
-      mods: '其他 Mod（例如 ScriptCards）也可以發送這些指令。它們的回覆會以密語傳給 GM。',
+      mods: '其他模組（例如 ScriptCards）也可以發送這些指令。它們的回覆會以密語傳給 GM。',
       colCommand: '指令',
       colDesc: '作用',
     },
@@ -433,8 +434,8 @@ const TRANSLATION = {
         '第 1 版的監聽器會在首次啟動時轉換，並保留其指令。',
         '只含一般字元的文字會變成純文字，現在比對時不分大小寫。使用正規表達式符號的文字仍維持為正規表達式。',
         '有擲骰結果但沒有 ## 的監聽器以前會因 "not parseable" 而失敗；現在它們會檢查訊息中的每一次擲骰。',
-        'Fail 現在表示有目標值但沒有任何成功的擲骰；剛好等於目標值的擲骰算成功。',
-        '第 1 版會檢查每則訊息，包括 !splay fireballsound 這類 API 指令，因此轉換後的監聽器會檢查所有訊息類型。由 2.0.0 至 2.1.0 版升級的監聽器會略過 API 指令；當這類監聽器第一次本該符合 API 指令時，CRL 會私訊 GM 一個修正按鈕。',
+        '「失敗」（fail）現在表示有目標值但沒有任何成功的擲骰；剛好等於目標值的擲骰算成功。',
+        '第 1 版會檢查每則訊息，包括 !splay fireballsound 這類 API 指令，因此轉換後的監聽器會檢查所有訊息類型。由 2.0.0 至 2.1.0 版升級的監聽器會略過 API 指令；當這類監聽器第一次本該符合 API 指令時，CRL 會以密語傳給 GM 一個修正按鈕。',
         '若要一次修正所有升級的監聽器，請輸入 !crl allowapi。它會列出略過 API 指令的監聽器，並在變更前詢問。',
         '第 1 版的指令仍然可用：',
       ],
@@ -446,7 +447,7 @@ const TRANSLATION = {
       points: [
         '沒有任何反應：確認「監聽」已開啟且監聽器已開啟，然後使用檢查器查看是哪個篩選條件不符。',
         '無法辨識某張角色卡的擲骰：檢查其中一次；它顯示的模板名稱和欄位就是要篩選的對象。',
-        'Beacon 角色卡（例如 D&D 2024）需要使用 Experimental Mod 沙箱，模組才能看到它們的擲骰。',
+        'Beacon 角色卡（例如 D&D 2024）需要使用 Experimental Mod 沙盒，模組才能看到它們的擲骰。',
         '在 !crl 中輸入含有 @{…} 或 %{…} 的指令時，它們會遺失；請改在日誌中編輯能力。',
         '傷害骰被算作爆擊：將「檢查的骰子」設為 d20。',
         '錯誤會寫入 API 主控台，並帶有前綴 "Customizable Roll Listener"。',

@@ -48,7 +48,7 @@ const TRANSLATION = {
     target: 'Lytterens navn',
     commands: 'Kommandoer – adskil linjer med to omvendte skråstreger',
     templates:
-      'Slagskabeloner adskilt af mellemrum – none for ingen skabelon – tom for alle – Inspicér viser et slags skabelon',
+      'Slagskabeloner adskilt af mellemrum – none for ingen skabelon – tom for alle – Inspicér viser skabelonen for et slag',
     types: 'Beskedtyper adskilt af mellemrum – tom for alle undtagen api',
     text: 'Tekst at søge efter – se Hjælp-handoutet – tom for alle',
     exclude: 'Tekst der stopper lytteren – adskil stykker med && – tom for ingen',
@@ -64,7 +64,7 @@ const TRANSLATION = {
     speaker: 'Send kommandoer som',
   },
   choices: {
-    critOrFumble: 'Kritisk eller fumle',
+    critOrFumble: 'Kritisk eller fumble',
   },
   values: {
     on: 'Til',
@@ -85,7 +85,7 @@ const TRANSLATION = {
   },
   results: {
     crit: 'Kritisk',
-    fumble: 'Fumle',
+    fumble: 'Fumble',
     success: 'Succes',
     fail: 'Fiasko',
   },
@@ -127,7 +127,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Vis klar-beskeden ved indlæsning',
-      desc: 'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+      desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM’en, hver gang API-sandboxen starter.',
     },
   },
   inspect: {
@@ -145,7 +145,7 @@ const TRANSLATION = {
     target: 'har et succesmål',
     notKept: 'ikke beholdt af arket, så ikke tjekket',
     crit: 'krit',
-    fumble: 'fumle',
+    fumble: 'fumble',
     text: 'Tekst (som lyttere læser den)',
     raw: 'Råt indhold',
     listeners: 'Lyttere',
@@ -221,7 +221,7 @@ const TRANSLATION = {
       'Brug op til {max} tegn, uden disse: | { } [ ] \\ @ % # ? ~ eller "--", og start ikke med "-".',
     badOnOff: 'Brug on eller off.',
     badField:
-      'Brug et feltnavn, derefter = (er), != (er ikke), ~ (indeholder) eller !~ (indeholder ikke), og derefter værdien, som subcategory=Attack. Inspicér viser et slags felter.',
+      'Brug et feltnavn, derefter = (er), != (er ikke), ~ (indeholder) eller !~ (indeholder ikke), og derefter værdien, som subcategory=Attack. Inspicér viser felterne i et slag.',
     badType: 'Beskedtyper er: {types}.',
     badResult: 'Brug crit, fumble, success eller fail.',
     badComparison: 'Brug et tal, en sammenligning som >=15 eller <3, eller et interval som 19-20.',
@@ -269,7 +269,7 @@ const TRANSLATION = {
     listeningDesc: 'Slå alle lyttere til eller fra på én gang.',
     tools: 'Værktøjer',
     toolsDesc: 'Inspicér en chatbesked, ændr indstillinger, genopbyg handouts eller læs hjælpen.',
-    footer: 'Alle kommandoer er kun for GM. Se handoutet "{help}" for detaljer.',
+    footer: 'Alle kommandoer er kun for GM’en. Se handoutet "{help}" for detaljer.',
   },
   handout: {
     versionLabel: 'Version',
@@ -277,7 +277,7 @@ const TRANSLATION = {
     footer: 'Knapper til alle kommandoer findes i handoutet "{deck}".',
     overview: {
       heading: 'Overblik',
-      body: 'Customizable Roll Listener (CRL) holder øje med chatten og kører kommandoer efter dit valg, når en besked matcher en lytter. En lytter kan se på slagskabelonen, teksten, hvem der sendte beskeden, og slagene i den: kritiske slag, fumler, succeser, fiaskoer, totaler og naturlige terningresultater. Kommandoer kan være alt, hvad du kunne skrive i chatten, også andre mods’ kommandoer, så CRL kan afspille lyde, slå på tabeller, sende emotes, sætte statusmarkører og meget mere.',
+      body: 'Customizable Roll Listener (CRL) holder øje med chatten og kører kommandoer efter dit valg, når en besked matcher en lytter. En lytter kan se på slagskabelonen, teksten, hvem der sendte beskeden, og slagene i den: kritiske slag, fumbles, succeser, fiaskoer, totaler og naturlige terningresultater. Kommandoer kan være alt, hvad du kunne skrive i chatten, også andre mods’ kommandoer, så CRL kan afspille lyde, slå på tabeller, sende emotes, sætte statusmarkører og meget mere.',
     },
     quickStart: {
       heading: 'Hurtig start',
@@ -293,14 +293,14 @@ const TRANSLATION = {
       heading: 'Eksempler',
       points: [
         'Lyd ved ethvert kritisk slag fra ethvert ark: --results crit',
-        'Fumletabel ved en naturlig 1 i angrebsskabelonen til D&D 5e 2014: --templates atkdmg atk --natural 1',
+        'Fumbletabel ved en naturlig 1 i angrebsskabelonen til D&D 5e 2014: --templates atkdmg atk --natural 1',
         'Reagér på et resultat fra en slagtabel: --text Combat',
         'Kun for én figur: --who Alice',
         'En total på 20 eller mere på det første inline-slag i et "Strength"-slag: --text Strength && ## --total >=20',
       ],
       code: [
         '!crl new Kritlyd --results crit --commands !roll20AM --audio,play|Crit',
-        '!crl new Fumle --natural 1 --dice 20 --commands /em fumler! \\\\ /roll 1t[Fumbles]',
+        '!crl new Fumble --natural 1 --dice 20 --commands /em fumler! \\\\ /roll 1t[Fumbles]',
         '!crl new Fortæller --results crit fumble --speaker crl --commands /desc ${who} slog ${result}!',
       ],
     },
@@ -328,6 +328,7 @@ const TRANSLATION = {
       ],
       colSheet: 'Ark',
       colNames: 'Skabelonnavne',
+      anyGame: 'Alle spil (indbygget)',
       links: 'Mere om slagskabeloner:',
       builtIn: 'Roll20: indbyggede slagskabeloner',
       dnd5e2014: 'Roll20: slagskabeloner til D&D 5e (2014)',
@@ -336,25 +337,25 @@ const TRANSLATION = {
     rolls: {
       heading: 'Slagtjek',
       points: [
-        'Slagresultat: kritisk (terningens højeste side eller cs-intervallet), fumle (en 1’er eller cf-intervallet), succes (mindst én terning når det mål, der står i slaget, som 1d20>15 eller terningpuljen 5d6>4), fiasko (et slag med et mål og ingen succeser). Flere resultater betyder et hvilket som helst af dem.',
+        'Slagresultat: kritisk (terningens højeste side eller cs-intervallet), fumble (en 1’er eller cf-intervallet), succes (mindst én terning når det mål, der står i slaget, som 1d20>15 eller terningpuljen 5d6>4), fiasko (et slag med et mål og ingen succeser). Flere resultater betyder et hvilket som helst af dem.',
         'Succes og fiasko virker kun med slag, der har deres eget mål. Angreb, redningsslag og evneprøver fra D&D-ark er almindelige slag som 1d20+5, fordi arket ikke kender AC eller DC, så de er aldrig en succes eller en fiasko. Brug Slagtotal, som >=15, for at reagere på at nå en AC eller DC.',
         'Slagtotal: et tal, en sammenligning som >=15 eller et interval som 19-20.',
         'Naturlig terning: den side, en terning landede på, f.eks. 20 eller <=2.',
         'Tjekkede terninger: auto ser kun på d20’ere, når der blev slået en, så skadesterninger, der slår deres højeste side, tæller ikke som kritiske slag. Vælg Enhver terning eller en størrelse som d100 for at ændre det.',
         'Fravalgte terninger (fordel og ulempe) og omslåede terninger ignoreres.',
-        "D&D 5E by Roll20 (2014)-arket slår altid to d20'ere (r1 og r2). CRL tjekker den, arket beholder: r1 ved et normalt slag, den højeste med fordel og den laveste med ulempe. Når arket er sat til altid at slå med fordel, viser det begge, og spilleren vælger, så CRL tjekker begge. En lytter med r2=## i sin tekst tjekker stadig r2.",
+        'D&D 5E by Roll20 (2014)-arket slår altid to d20’ere (r1 og r2). CRL tjekker den, arket beholder: r1 ved et normalt slag, den højeste med fordel og den laveste med ulempe. Når arket er sat til altid at slå med fordel, viser det begge, og spilleren vælger, så CRL tjekker begge. En lytter med r2=## i sin tekst tjekker stadig r2.',
         'En lytter udløses, når mindst ét slag opfylder alle slagtjek.',
       ],
     },
     commands: {
       heading: 'Chatkommandoer',
-      intro: 'Alle kommandoer er kun for GM. En lytter kan angives med sit navn eller sit ID.',
-      mods: 'Andre mods, såsom ScriptCards, kan også sende disse kommandoer. Deres svar bliver hvisket til GM.',
+      intro: 'Alle kommandoer er kun for GM’en. En lytter kan angives med sit navn eller sit ID.',
+      mods: 'Andre mods, såsom ScriptCards, kan også sende disse kommandoer. Deres svar bliver hvisket til GM’en.',
       colCommand: 'Kommando',
       colDesc: 'Hvad den gør',
     },
     options: {
-      heading: 'Lytterindstillinger',
+      heading: 'Valgmuligheder for lyttere',
       intro:
         'Tilføj disse til !crl new eller !crl edit. Lad en værdi være tom, eller brug -, for at rydde den. --commands skal komme sidst.',
       colOption: 'Valgmulighed',
@@ -416,7 +417,7 @@ const TRANSLATION = {
       points: [
         'Klik på Inspicér næste besked, og slå så slaget. CRL hvisker, hvad den så: beskedtypen, taleren, figuren, skabelonen og dens felter, hvert slag med dets terninger, teksten som lyttere søger i, det rå indhold (beskeden, som Roll20 sendte den, med indlejrede billeder forkortet, og som --text også søger i), og hvorfor hver lytter blev eller ikke blev udløst.',
         'Brug den til at finde et arks skabelonnavn eller til at se, hvad et Beacon-ark (f.eks. D&D 2024) sender.',
-        'Beacon-ark sender slagkort i stedet for slagskabeloner. CRL læser dem: skabelonen er kortets første klasse (dnd-2024 for D&D 2024), figuren, titlen (f.eks. Dexterity Check) og underkategorien bliver til felter, og hvert slag i opgørelsen er et slag, så crit-, fumble-, total- og natural-tjek virker.',
+        'Beacon-ark sender slagkort i stedet for slagskabeloner. CRL læser dem: skabelonen er kortets første klasse (dnd-2024 for D&D 2024), figuren, titlen (f.eks. Dexterity Check) og subcategory bliver til felter, og hvert slag i opgørelsen er et slag, så crit-, fumble-, total- og natural-tjek virker.',
       ],
     },
     settings: {
@@ -437,7 +438,7 @@ const TRANSLATION = {
         'Lyttere fra version 1 konverteres ved første start og beholder deres kommandoer.',
         'Tekst med kun almindelige tegn bliver almindelig tekst og skelner nu ikke mellem store og små bogstaver. Tekst med symboler fra regulære udtryk forbliver et regulært udtryk.',
         'Lyttere med et slagresultat men uden ## fejlede tidligere med "not parseable"; nu tjekker de alle slag i beskeden.',
-        'Fail betyder nu et slag mod et mål uden succeser; et slag præcis på målet er en succes.',
+        'Fiasko betyder nu et slag mod et mål uden succeser; et slag præcis på målet er en succes.',
         'Version 1 tjekkede alle beskeder, også API-kommandoer som !splay fireballsound, så konverterede lyttere tjekker alle beskedtyper. Lyttere opgraderet af version 2.0.0 til 2.1.0 springer API-kommandoer over; første gang en ville have matchet en API-kommando, hvisker CRL en knap til GM’en, der retter det.',
         'Skriv !crl allowapi for at rette alle opgraderede lyttere på én gang. Den viser de lyttere, der springer API-kommandoer over, og spørger, før den ændrer dem.',
         'Kommandoerne fra version 1 virker stadig:',
@@ -461,7 +462,7 @@ const TRANSLATION = {
       body: 'Vælg et sprog med !crl config language eller One-Click-indstillingen Language. Understøttede sprog:',
       colCode: 'Kode',
       colName: 'Sprog',
-      colNative: 'Oprindeligt navn',
+      colNative: 'Navn på eget sprog',
       switch: 'Klik på en kode for at skifte til det sprog.',
     },
     credits: {
@@ -473,11 +474,11 @@ const TRANSLATION = {
     },
   },
   welcome: {
-    body: '**Customizable Roll Listener {version}** er installeret. Den kører chatkommandoer, når et matchende slag eller en matchende besked dukker op i chatten. Lav din første lytter med {button}, eller åbn Hjælp-uddelingsarket.',
+    body: '**Customizable Roll Listener {version}** er installeret. Den kører chatkommandoer, når et matchende slag eller en matchende besked dukker op i chatten. Lav din første lytter med {button}, eller åbn Hjælp-handoutet.',
   },
   ready: {
     body: '**Customizable Roll Listener {version}** er klar.',
-    hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+    hint: 'Slå "{setting}" til under Indstillinger for at se et lille klar-kort, hver gang API-sandboxen starter.',
   },
 };
 

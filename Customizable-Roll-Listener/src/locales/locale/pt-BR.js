@@ -49,16 +49,16 @@ const TRANSLATION = {
     commands: 'Comandos - separe as linhas com duas barras invertidas',
     templates:
       'Modelos de rolagem separados por espaços - none para nenhum modelo - vazio para qualquer um - Inspecionar mostra o modelo de uma rolagem',
-    types: 'Tipos de mensagem separados por espaços - vazio para qualquer um, exceto api',
+    types: 'Tipos de mensagem separados por espaços - vazio para qualquer um exceto api',
     text: 'Texto a procurar - veja o folheto Help - vazio para qualquer um',
     exclude: 'Texto que bloqueia o ouvinte - separe os trechos com && - vazio para nenhum',
     regex: 'Como ler o texto',
-    who: 'Nomes de falantes ou personagens separados por vírgulas - vazio para qualquer um',
+    who: 'Nomes de autores ou personagens separados por vírgulas - vazio para qualquer um',
     players: 'Nomes de jogadores separados por vírgulas - vazio para qualquer um',
-    fields: 'Campos do modelo, como subcategory=Attack && title~sword - vazio para qualquer um',
+    fields: 'Campos do modelo como subcategory=Attack && title~sword - vazio para qualquer um',
     results: 'Resultado da rolagem',
-    total: 'Total da rolagem, como 15 ou 19-20 - veja o folheto Help - vazio para qualquer um',
-    natural: 'Resultado natural do dado, como 20 ou 1-2 - vazio para qualquer um',
+    total: 'Total da rolagem como 15 ou 19-20 - veja o folheto Help - vazio para qualquer um',
+    natural: 'Resultado natural do dado como 20 ou 1-2 - vazio para qualquer um',
     dice: 'Quais dados as verificações consideram',
     cooldown: 'Segundos de espera antes de acionar novamente - 0 para nenhum',
     speaker: 'Enviar comandos como',
@@ -96,7 +96,7 @@ const TRANSLATION = {
     text: 'Texto',
     exclude: 'Texto excluído',
     regex: 'O texto é',
-    who: 'Falantes / personagens',
+    who: 'Autores / personagens',
     players: 'Jogadores',
     fields: 'Campos do modelo',
     results: 'Resultado da rolagem',
@@ -132,7 +132,7 @@ const TRANSLATION = {
   },
   inspect: {
     type: 'Tipo',
-    who: 'Falante',
+    who: 'Autor',
     character: 'Personagem',
     player: 'Jogador',
     template: 'Modelo de rolagem',
@@ -154,7 +154,7 @@ const TRANSLATION = {
       disabled: 'desligado',
       type: 'o tipo de mensagem não corresponde',
       template: 'o modelo de rolagem não corresponde',
-      who: 'o falante ou personagem não corresponde',
+      who: 'o autor ou o personagem não corresponde',
       player: 'o jogador não corresponde',
       field: 'o campo do modelo não corresponde',
       text: 'texto não encontrado',
@@ -262,7 +262,7 @@ const TRANSLATION = {
   store: {
     bio: 'Este personagem pertence ao mod Customizable Roll Listener. Cada habilidade é um ouvinte: a habilidade guarda os comandos a executar, e sua descrição guarda as regras do ouvinte.',
     bioHelp:
-      'Você pode editar os comandos aqui. Altere as regras com !crl ou pelo folheto Command Deck. Excluir uma habilidade exclui o ouvinte dela.',
+      'Você pode editar os comandos aqui. Altere as regras com !crl ou pelo folheto Command Deck (Painel de comandos). Excluir uma habilidade exclui o ouvinte dela.',
   },
   deck: {
     subtitle: 'Painel de comandos',
@@ -287,7 +287,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Início rápido',
       steps: [
-        'Digite !crl no chat (ou clique em Ouvintes no folheto Command Deck).',
+        'Digite !crl no chat (ou clique em Ouvintes no folheto Command Deck, o Painel de comandos).',
         'Clique em Novo ouvinte e dê um nome a ele, como Som de Crítico.',
         'Clique em Alterar ao lado de Resultado da rolagem e escolha Crítico.',
         'Clique em Definir comandos e informe o que executar, por exemplo !roll20AM --audio,play|Crit.',
@@ -299,9 +299,9 @@ const TRANSLATION = {
       points: [
         'Som em qualquer acerto crítico, de qualquer ficha: --results crit',
         'Tabela de falhas críticas com 1 natural no modelo de ataque do D&D 5e 2014: --templates atkdmg atk --natural 1',
-        'Reagir ao resultado de uma tabela rolável: --text Combate',
+        'Reagir ao resultado de uma tabela rolável: --text Combat',
         'Só para um personagem: --who Alice',
-        'Total de 20 ou mais na primeira rolagem em linha de uma rolagem de "Força": --text Força && ## --total >=20',
+        'Total de 20 ou mais na primeira rolagem em linha de uma rolagem de "Strength": --text Strength && ## --total >=20',
       ],
       code: [
         '!crl new Som de Crítico --results crit --commands !roll20AM --audio,play|Crit',
@@ -319,7 +319,7 @@ const TRANSLATION = {
         '## no texto representa uma rolagem em linha; as verificações de rolagem então consideram só as rolagens encontradas ali. Sem ##, todas as rolagens da mensagem são verificadas.',
         'O texto pode ser uma expressão regular em vez de texto simples (--regex on).',
         'Texto excluído: trechos de texto, separados por &&, que bloqueiam o ouvinte quando qualquer um deles aparece, como --text sword --exclude dagger. Eles são procurados como o texto e lidos como expressões regulares com --regex on.',
-        'Falantes / personagens: o nome mostrado no chat, ou o nome do personagem no modelo de rolagem. Jogadores: o nome de exibição do jogador.',
+        'Autores / personagens: o nome mostrado no chat, ou o nome do personagem no modelo de rolagem. Jogadores: o nome de exibição do jogador.',
         'Campos do modelo: condições sobre os campos que Inspecionar lista, como subcategory=Attack ou title~sword, separadas por &&. = e != comparam o valor inteiro, ~ e !~ procuram texto nele, e maiúsculas e minúsculas são ignoradas. Um campo ausente conta como vazio. Use isso em vez de --text quando quiser um único campo, porque --text também procura no HTML oculto de um cartão do Beacon.',
       ],
     },
@@ -333,6 +333,7 @@ const TRANSLATION = {
       ],
       colSheet: 'Ficha',
       colNames: 'Nomes de modelos',
+      anyGame: 'Qualquer jogo (nativo)',
       links: 'Mais sobre modelos de rolagem:',
       builtIn: 'Roll20: modelos de rolagem nativos',
       dnd5e2014: 'Roll20: modelos de rolagem do D&D 5e (2014)',
@@ -342,7 +343,7 @@ const TRANSLATION = {
       heading: 'Verificações de rolagem',
       points: [
         'Resultado da rolagem: crítico (a face mais alta do dado, ou o intervalo cs), falha crítica (um 1, ou o intervalo cf), sucesso (pelo menos um dado atinge o alvo escrito na rolagem, como em 1d20>15 ou na parada de dados 5d6>4), falha (uma rolagem com alvo e nenhum sucesso). Vários resultados significam qualquer um deles.',
-        'Sucesso e falha só funcionam com rolagens que trazem o próprio alvo. Ataques, testes de resistência e testes de habilidade das fichas de D&D são rolagens simples como 1d20+5, porque a ficha não conhece a AC nem a DC, então nunca são um sucesso nem uma falha. Para reagir quando uma AC ou DC é alcançada, use Total da rolagem, como >=15.',
+        'Sucesso e falha só funcionam com rolagens que trazem o próprio alvo. Ataques, testes de resistência e testes de habilidade das fichas de D&D são rolagens simples como 1d20+5, porque a ficha não conhece a CA nem a CD, então nunca são um sucesso nem uma falha. Para reagir quando uma CA ou CD é alcançada, use Total da rolagem, como >=15.',
         'Total da rolagem: um número, uma comparação como >=15 ou um intervalo como 19-20.',
         'Dado natural: a face que o dado mostrou, como 20 ou <=2.',
         'Dados verificados: auto considera só os d20 quando algum foi rolado, então dados de dano que tiram a face mais alta não contam como críticos. Escolha Qualquer dado, ou um tamanho como d100, para mudar isso.',
@@ -355,7 +356,7 @@ const TRANSLATION = {
       heading: 'Comandos de chat',
       intro:
         'Todos os comandos são exclusivos do mestre. Um ouvinte pode ser indicado pelo nome ou pelo ID.',
-      mods: 'Outros mods, como ScriptCards, também podem enviar esses comandos. Suas respostas são sussurradas para o GM.',
+      mods: 'Outros mods, como ScriptCards, também podem enviar esses comandos. Suas respostas são sussurradas para o mestre.',
       colCommand: 'Comando',
       colDesc: 'O que faz',
     },
@@ -372,7 +373,7 @@ const TRANSLATION = {
       exclude:
         'Texto que bloqueia o ouvinte: se qualquer trecho aparecer, ele não é acionado. Separe os trechos com &&. Procurado como --text.',
       regex: 'on para ler o texto como expressões regulares, off para texto simples.',
-      who: 'Nomes de falantes ou personagens, separados por vírgulas.',
+      who: 'Nomes de autores ou personagens, separados por vírgulas.',
       players: 'Nomes de exibição dos jogadores, separados por vírgulas.',
       fields:
         'Condições sobre campos do modelo, separadas por &&: name=value (é), name!=value (não é), name~text (contém), name!~text (não contém). Com --regex on, ~ lê uma expressão regular.',
@@ -420,7 +421,7 @@ const TRANSLATION = {
     inspector: {
       heading: 'O inspetor',
       points: [
-        'Clique em Inspecionar próxima mensagem e faça a rolagem. O CRL sussurra o que viu: o tipo de mensagem, o falante, o personagem, o modelo e seus campos, cada rolagem com seus dados, o texto em que os ouvintes procuram, o conteúdo bruto (a mensagem como o Roll20 a enviou, com as imagens incorporadas encurtadas, em que --text também procura) e por que cada ouvinte foi ou não acionado.',
+        'Clique em Inspecionar próxima mensagem e faça a rolagem. O CRL sussurra o que viu: o tipo de mensagem, o autor, o personagem, o modelo e seus campos, cada rolagem com seus dados, o texto em que os ouvintes procuram, o conteúdo bruto (a mensagem como o Roll20 a enviou, com as imagens incorporadas encurtadas, em que --text também procura) e por que cada ouvinte foi ou não acionado.',
         'Use-o para descobrir o nome do modelo de uma ficha, ou para ver o que uma ficha Beacon (como a de D&D 2024) envia.',
         'As fichas Beacon publicam cartões de rolagem em vez de modelos de rolagem. O CRL os lê: o modelo é a primeira classe do cartão (dnd-2024 para D&D 2024), o personagem, o título (como Teste de Destreza) e a subcategoria viram campos, e cada rolagem do detalhamento é uma rolagem, então as verificações de crítico, falha crítica, total e dado natural funcionam.',
       ],
@@ -479,7 +480,7 @@ const TRANSLATION = {
     },
   },
   welcome: {
-    body: 'O **Customizable Roll Listener {version}** está instalado. Ele executa comandos de chat quando uma rolagem ou mensagem correspondente aparece no chat. Crie seu primeiro ouvinte com {button}, ou abra o handout de Ajuda.',
+    body: 'O **Customizable Roll Listener {version}** está instalado. Ele executa comandos de chat quando uma rolagem ou mensagem correspondente aparece no chat. Crie seu primeiro ouvinte com {button}, ou abra o folheto de ajuda.',
   },
   ready: {
     body: '**Customizable Roll Listener {version}** está pronto.',

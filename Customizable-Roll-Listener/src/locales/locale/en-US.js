@@ -329,6 +329,7 @@ export default {
       ],
       colSheet: 'Sheet',
       colNames: 'Template names',
+      anyGame: 'Any game (built in)',
       links: 'More about roll templates:',
       builtIn: 'Roll20: built-in roll templates',
       dnd5e2014: 'Roll20: D&D 5e (2014) roll templates',

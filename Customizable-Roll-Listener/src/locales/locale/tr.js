@@ -4,7 +4,7 @@ const TRANSLATION = {
     languages: 'Dil Seçin',
     help: 'CRL Komutları',
     confirm: 'Lütfen Onaylayın',
-    inspect: 'CRL Denetleyicisi',
+    inspect: 'CRL İnceleyicisi',
     listener: 'Dinleyici: {name}',
     listenerCommands: 'Komutlar: {name}',
   },
@@ -35,8 +35,8 @@ const TRANSLATION = {
     enable: 'Aç',
     disable: 'Kapat',
     menu: 'Dinleyiciler',
-    turnOn: 'Dinleme Açık',
-    turnOff: 'Dinleme Kapalı',
+    turnOn: 'Dinlemeyi Aç',
+    turnOff: 'Dinlemeyi Kapat',
     hideReady: 'Yüklemede gizle',
     allowApi: 'API Komutlarını Denetle',
     allowApiAll: 'Tüm Dinleyicileri Düzelt',
@@ -48,7 +48,7 @@ const TRANSLATION = {
     target: 'Dinleyici adı',
     commands: 'Komutlar - satırları iki ters eğik çizgiyle ayırın',
     templates:
-      'Boşlukla ayrılmış atış şablonları - şablonsuz için none - hepsi için boş - İnceleme, atışın şablonunu gösterir',
+      'Boşlukla ayrılmış atış şablonları - şablonsuz için none - hepsi için boş - İnceleyici atışın şablonunu gösterir',
     types: 'Boşlukla ayrılmış mesaj türleri - api dışındaki hepsi için boş',
     text: 'Aranacak metin - Yardım belgesine bakın - hepsi için boş',
     exclude: 'Dinleyiciyi durduran metin - parçaları && ile ayırın - hiçbiri için boş',
@@ -61,7 +61,7 @@ const TRANSLATION = {
     natural: '20 veya 1-2 gibi doğal zar sonucu - hepsi için boş',
     dice: 'Kontrollerin baktığı zarlar',
     cooldown: 'Yeniden tetiklenmeden önce beklenecek saniye - beklemesiz için 0',
-    speaker: 'Komutları gönderen',
+    speaker: 'Komutlar kimin adına gönderilsin',
   },
   choices: {
     critOrFumble: 'Kritik başarı veya kritik başarısızlık',
@@ -105,7 +105,7 @@ const TRANSLATION = {
     dice: 'Kontrol edilen zarlar',
     cooldown: 'Bekleme süresi',
     stop: 'Bundan sonra dur',
-    speaker: 'Gönderen',
+    speaker: 'Kimin adına',
     commands: 'Komutlar',
   },
   settings: {
@@ -114,7 +114,7 @@ const TRANSLATION = {
       desc: 'Tüm dinleyicileri tek seferde açar veya kapatır.',
     },
     speaker: {
-      label: 'Komutları gönderen',
+      label: 'Komutlar kimin adına gönderilir',
       desc: 'Dinleyici aksini belirtmedikçe dinleyici komutlarının kimin adına gönderileceği: CRL ya da mesajı dinleyiciyi tetikleyen karakter (veya oyuncu).',
     },
     listenToMods: {
@@ -127,7 +127,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Yüklemede hazır mesajını göster',
-      desc: "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
+      desc: "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmelerini içeren kısa bir kart fısıldanır.",
     },
   },
   inspect: {
@@ -143,7 +143,7 @@ const TRANSLATION = {
     dice: 'zarlar',
     table: 'tablo',
     target: 'başarı hedefi var',
-    notKept: 'karakter kâğıdı bunu tutmadı, bu yüzden denetlenmez',
+    notKept: 'sayfa bu atışı tutmadı, bu yüzden kontrol edilmez',
     crit: 'kritik başarı',
     fumble: 'kritik başarısızlık',
     text: 'Metin (dinleyicilerin okuduğu hâliyle)',
@@ -183,7 +183,7 @@ const TRANSLATION = {
     confirmDelete: '"{name}" dinleyicisi ve komutları silinsin mi? Bu işlem geri alınamaz.',
     deleted: '"{name}" dinleyicisi silindi.',
     inspectOn: 'Bir sonraki sohbet mesajı incelenecek ve sonuç size fısıltıyla gönderilecek.',
-    inspectOff: 'Denetleyici kapatıldı.',
+    inspectOff: 'İnceleyici kapatıldı.',
     journalRebuilt: '"{help}" ve "{deck}" belgeleri yeniden oluşturuldu.',
   },
   errors: {
@@ -220,7 +220,7 @@ const TRANSLATION = {
       'En fazla {max} karakter kullanın; şunları kullanmayın: | { } [ ] \\ @ % # ? ~ veya "--". Ad "-" ile başlamamalı.',
     badOnOff: 'on veya off kullanın.',
     badField:
-      'Bir alan adı, ardından = (eşittir), != (eşit değildir), ~ (içerir) veya !~ (içermez), ardından değeri kullanın; örneğin subcategory=Attack. İnceleme, atışın alanlarını gösterir.',
+      'Bir alan adı, ardından = (eşittir), != (eşit değildir), ~ (içerir) veya !~ (içermez), ardından değeri yazın; örneğin subcategory=Attack. İnceleyici atışın alanlarını gösterir.',
     badType: 'Mesaj türleri: {types}.',
     badResult: 'crit, fumble, success veya fail kullanın.',
     badComparison:
@@ -230,7 +230,7 @@ const TRANSLATION = {
     badSpeaker: 'default, crl veya roller kullanın.',
     badSetting: 'Ayarlar: {keys}.',
     noStore:
-      "API konsolunda hata olup olmadığını kontrol edin, ardından sandbox'ı yeniden başlatın.",
+      'API konsolunda hata olup olmadığını kontrol edin, ardından korumalı alanı yeniden başlatın.',
   },
   help: {
     menu: 'Dinleyici listesini gösterir.',
@@ -314,12 +314,12 @@ const TRANSLATION = {
         'Bir dinleyici, sahip olduğu tüm filtreler eşleştiğinde tetiklenir. Boş filtreler her şeyle eşleşir.',
         'Atış şablonları: atkdmg veya simple gibi şablon adı. "none", şablonu olmayan mesajlarla eşleşir. Birden fazla ad, bunlardan herhangi biri anlamına gelir.',
         'Mesaj türleri: general, rollresult, gmrollresult, emote, whisper, desc, advancedroll (Beacon sayfaları) ve api. Boş olduğunda api komutları dışındaki tüm türler kontrol edilir.',
-        "Metin: && ile ayrılmış, hepsinin geçmesi gereken bir veya daha fazla metin parçası. Eşleştirmede büyük/küçük harf ayrımı yapılmaz. Metin, atış toplamlarında ve atış tablosu sonuçlarında ve mesajın ham içeriğinde de aranır; İnceleme bunu Ham içerik altında gösterir: bir Beacon kartı için bu, kartın HTML'idir.",
+        "Metin: && ile ayrılmış, hepsinin geçmesi gereken bir veya daha fazla metin parçası. Eşleştirmede büyük/küçük harf ayrımı yapılmaz. Metin, atış toplamlarında ve atış tablosu sonuçlarında ve mesajın ham içeriğinde de aranır; İnceleyici bunu Ham içerik başlığı altında gösterir: bir Beacon kartı için bu, kartın HTML'idir.",
         'Metindeki ## bir satır içi atışı temsil eder; atış kontrolleri bu durumda yalnızca orada bulunan atışlara bakar. ## yoksa mesajdaki her atış kontrol edilir.',
         'Metin, düz metin yerine düzenli ifade olabilir (--regex on).',
         'Hariç tutulan metin: && ile ayrılmış, herhangi biri geçtiğinde dinleyiciyi durduran metin parçaları; örneğin --text sword --exclude dagger. Metin gibi aranır ve --regex on ile düzenli ifade olarak okunur.',
         'Gönderenler / karakterler: sohbette görünen ad veya atış şablonundaki karakter adı. Oyuncular: oyuncunun görünen adı.',
-        "Şablon alanları: İnceleme tarafından listelenen alanlar üzerindeki koşullar, örneğin subcategory=Attack veya title~sword, && ile ayrılır. = ve != tüm değeri karşılaştırır, ~ ve !~ içinde metin arar ve büyük/küçük harf ayrımı yapılmaz. Eksik bir alan boş sayılır. Tek bir alanı kastettiğinizde --text yerine bunu kullanın, çünkü --text bir Beacon kartının gizli HTML'inde de arama yapar.",
+        "Şablon alanları: İnceleyicinin listelediği alanlara ilişkin, && ile ayrılmış koşullar; örneğin subcategory=Attack veya title~sword. = ve != tüm değeri karşılaştırır, ~ ve !~ içinde metin arar ve büyük/küçük harf ayrımı yapılmaz. Eksik bir alan boş sayılır. Tek bir alanı kastettiğinizde --text yerine bunu kullanın, çünkü --text bir Beacon kartının gizli HTML'inde de arama yapar.",
       ],
     },
     templates: {
@@ -332,6 +332,7 @@ const TRANSLATION = {
       ],
       colSheet: 'Sayfa',
       colNames: 'Şablon adları',
+      anyGame: 'Her oyun (yerleşik)',
       links: 'Atış şablonları hakkında daha fazlası:',
       builtIn: 'Roll20: yerleşik atış şablonları',
       dnd5e2014: 'Roll20: D&D 5e (2014) atış şablonları',
@@ -341,12 +342,12 @@ const TRANSLATION = {
       heading: 'Atış Kontrolleri',
       points: [
         'Atış sonucu: kritik başarı (zarın en yüksek yüzü veya cs aralığı), kritik başarısızlık (1 veya cf aralığı), başarı (en az bir zar, atışa yazılmış hedefi tutturur; örneğin 1d20>15 veya 5d6>4 zar havuzu), başarısızlık (hedefi olan ama hiç başarı içermeyen atış). Birden fazla sonuç, bunlardan herhangi biri anlamına gelir.',
-        "Başarı ve başarısızlık yalnızca kendi hedefini taşıyan atışlarda çalışır. D&D karakter kâğıtlarındaki saldırılar, kurtarma atışları ve yetenek kontrolleri 1d20+5 gibi düz atışlardır; kâğıt AC'yi veya DC'yi bilmediği için bunlar asla başarı ya da başarısızlık olmaz. Bir AC'ye veya DC'ye ulaşıldığında tepki vermek için >=15 gibi Atış toplamı kullanın.",
+        "Başarı ve başarısızlık yalnızca kendi hedefini taşıyan atışlarda çalışır. D&D karakter sayfalarındaki saldırılar, kurtarma atışları ve yetenek kontrolleri 1d20+5 gibi düz atışlardır; sayfa AC'yi veya DC'yi bilmediği için bunlar asla başarı ya da başarısızlık olmaz. Bir AC'ye veya DC'ye ulaşıldığında tepki vermek için >=15 gibi Atış toplamı kullanın.",
         'Atış toplamı: bir sayı, >=15 gibi bir karşılaştırma veya 19-20 gibi bir aralık.',
         'Doğal zar: zarın geldiği yüz, örneğin 20 veya <=2.',
         "Kontrol edilen zarlar: auto, d20 atıldıysa yalnızca d20'lere bakar; böylece en yüksek yüzü gelen hasar zarları kritik sayılmaz. Bunu değiştirmek için herhangi bir zarı ya da d100 gibi bir boyutu seçin.",
         'Düşürülen zarlar (avantaj ve dezavantaj) ve yeniden atılan zarlar dikkate alınmaz.',
-        "D&D 5E by Roll20 (2014) karakter kâğıdı her zaman iki d20 atar (r1 ve r2). CRL, kâğıdın tuttuğunu denetler: normal atışta r1, avantajla yüksek olanı, dezavantajla düşük olanı. Kâğıt her zaman avantajla atacak şekilde ayarlıysa ikisini de gösterir ve oyuncu seçer, bu yüzden CRL ikisini de denetler. Metninde r2=## olan bir dinleyici yine r2'yi denetler.",
+        "D&D 5E by Roll20 (2014) karakter sayfası her zaman iki d20 atar (r1 ve r2). CRL, sayfanın tuttuğu zarı kontrol eder: normal atışta r1, avantajda yüksek olanı, dezavantajda düşük olanı. Sayfa her zaman avantajla atacak şekilde ayarlıysa ikisini de gösterir ve oyuncu seçer, bu yüzden CRL ikisini de kontrol eder. Metninde r2=## olan bir dinleyici yine r2'yi kontrol eder.",
         'Bir dinleyici, en az bir atış tüm atış kontrollerini karşıladığında tetiklenir.',
       ],
     },
@@ -417,7 +418,7 @@ const TRANSLATION = {
       ],
     },
     inspector: {
-      heading: 'Denetleyici',
+      heading: 'İnceleyici',
       points: [
         "Sonraki Mesajı İncele'ye tıklayın, ardından atışı yapın. CRL gördüklerini fısıldar: mesaj türü, gönderen, karakter, şablon ve alanları, zarlarıyla birlikte her atış, dinleyicilerin aradığı metin, ham içerik (mesajın Roll20'nin gönderdiği hâli, gömülü görseller kısaltılmış olarak; --text de burada arar) ve her dinleyicinin neden tetiklendiği ya da tetiklenmediği.",
         'Bir sayfanın şablon adını bulmak veya bir Beacon sayfasının (D&D 2024 gibi) ne gönderdiğini görmek için kullanın.',
@@ -453,9 +454,9 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Sorun Giderme',
       points: [
-        "Hiçbir şey olmuyor: Dinleme'nin ve dinleyicinin açık olduğunu kontrol edin, ardından hangi filtrenin tutmadığını görmek için denetleyiciyi kullanın.",
+        "Hiçbir şey olmuyor: Dinleme'nin ve dinleyicinin açık olduğunu kontrol edin, ardından hangi filtrenin tutmadığını görmek için inceleyiciyi kullanın.",
         'Bir sayfanın atışları tanınmıyor: birini inceleyin; gösterilen şablon adı ve alanlar filtrelemeniz gereken şeylerdir.',
-        "Modların Beacon sayfalarının (D&D 2024 gibi) atışlarını görebilmesi için Experimental Mod sandbox'ı gerekir.",
+        'Modların Beacon sayfalarının (D&D 2024 gibi) atışlarını görebilmesi için Experimental Mod korumalı alanı gerekir.',
         "@{…} veya %{…} kullanan komutlar !crl ile yazıldığında bunları kaybeder; bunun yerine yeteneği Günlük'te düzenleyin.",
         "Hasar zarları kritik sayılıyor: Kontrol edilen zarlar'ı d20 olarak ayarlayın.",
         'Hatalar API konsoluna "Customizable Roll Listener" önekiyle yazılır.',

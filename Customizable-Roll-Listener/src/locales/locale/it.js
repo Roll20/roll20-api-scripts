@@ -55,11 +55,10 @@ const TRANSLATION = {
     regex: 'Come leggere il testo',
     who: 'Nomi di mittenti o personaggi separati da virgole - vuoto per chiunque',
     players: 'Nomi dei giocatori separati da virgole - vuoto per chiunque',
-    fields:
-      'Campi del template, ad esempio subcategory=Attack && title~sword - vuoto per qualsiasi',
+    fields: 'Campi del template come subcategory=Attack && title~sword - vuoto per qualsiasi',
     results: 'Risultato del tiro',
-    total: 'Totale del tiro, ad esempio 15 o 19-20 - vedi la dispensa Help - vuoto per qualsiasi',
-    natural: 'Risultato naturale del dado, ad esempio 20 o 1-2 - vuoto per qualsiasi',
+    total: 'Totale del tiro come 15 o 19-20 - vedi la dispensa Help - vuoto per qualsiasi',
+    natural: 'Risultato naturale del dado come 20 o 1-2 - vuoto per qualsiasi',
     dice: 'Quali dadi esaminano i controlli',
     cooldown: 'Secondi di attesa prima di attivarsi di nuovo - 0 per nessuna attesa',
     speaker: 'Invia i comandi come',
@@ -68,8 +67,8 @@ const TRANSLATION = {
     critOrFumble: 'Critico o fallimento critico',
   },
   values: {
-    on: 'Attivo',
-    off: 'Disattivo',
+    on: 'Attivato',
+    off: 'Disattivato',
     none: 'Nessuno',
     any: 'Qualsiasi',
     allButApi: 'Qualsiasi (non comandi API)',
@@ -127,8 +126,8 @@ const TRANSLATION = {
       desc: 'Lingua di menu, messaggi e dispense.',
     },
     showReadyMessage: {
-      label: 'Mostra il messaggio di pronto al caricamento',
-      desc: "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
+      label: 'Mostra il messaggio «pronto» al caricamento',
+      desc: "Sussurra al GM un breve riquadro con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
     },
   },
   inspect: {
@@ -155,7 +154,7 @@ const TRANSLATION = {
       disabled: 'disattivato',
       type: 'il tipo di messaggio non corrisponde',
       template: 'il template di tiro non corrisponde',
-      who: 'mittente o personaggio non corrisponde',
+      who: 'il mittente o il personaggio non corrisponde',
       player: 'il giocatore non corrisponde',
       field: 'il campo del template non corrisponde',
       text: 'testo non trovato',
@@ -262,7 +261,7 @@ const TRANSLATION = {
   store: {
     bio: "Questo personaggio appartiene al mod Customizable Roll Listener. Ogni abilità è un listener: l'abilità contiene i comandi da eseguire e la sua descrizione contiene le regole del listener.",
     bioHelp:
-      "Puoi modificare i comandi qui. Cambia le regole con !crl o dalla dispensa Command Deck. Eliminare un'abilità elimina il suo listener.",
+      "Puoi modificare i comandi qui. Cambia le regole con !crl o dalla dispensa Command Deck (Pannello comandi). Eliminare un'abilità elimina il suo listener.",
   },
   deck: {
     subtitle: 'Pannello comandi',
@@ -286,7 +285,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Guida rapida',
       steps: [
-        'Digita !crl in chat (o fai clic su Listener nella dispensa Command Deck).',
+        'Digita !crl in chat (o fai clic su Listener nella dispensa Command Deck, il Pannello comandi).',
         'Fai clic su Nuovo listener e dagli un nome, ad esempio Suono Critico.',
         'Fai clic su Cambia accanto a Risultato del tiro e scegli Critico.',
         'Fai clic su Imposta comandi e inserisci cosa eseguire, ad esempio !roll20AM --audio,play|Crit.',
@@ -298,9 +297,9 @@ const TRANSLATION = {
       points: [
         'Suono a ogni colpo critico, da qualsiasi scheda: --results crit',
         'Tabella dei fallimenti critici con un 1 naturale nel template di attacco di D&D 5e 2014: --templates atkdmg atk --natural 1',
-        'Reagire al risultato di una tabella casuale: --text Combattimento',
+        'Reagire al risultato di una tabella casuale: --text Combat',
         'Solo per un personaggio: --who Alice',
-        'Un totale di 20 o più nel primo tiro inline di un tiro di "Forza": --text Forza && ## --total >=20',
+        'Un totale di 20 o più nel primo tiro inline di un tiro di "Strength": --text Strength && ## --total >=20',
       ],
       code: [
         '!crl new Suono Critico --results crit --commands !roll20AM --audio,play|Crit',
@@ -332,6 +331,7 @@ const TRANSLATION = {
       ],
       colSheet: 'Scheda',
       colNames: 'Nomi dei template',
+      anyGame: 'Qualsiasi gioco (integrato)',
       links: 'Altre informazioni sui template di tiro:',
       builtIn: 'Roll20: template di tiro integrati',
       dnd5e2014: 'Roll20: template di tiro di D&D 5e (2014)',
@@ -341,7 +341,7 @@ const TRANSLATION = {
       heading: 'Controlli sui tiri',
       points: [
         "Risultato del tiro: critico (la faccia più alta del dado, o l'intervallo cs), fallimento critico (un 1, o l'intervallo cf), successo (almeno un dado raggiunge la soglia scritta nel tiro, come 1d20>15 o la riserva di dadi 5d6>4), fallimento (un tiro con una soglia e nessun successo). Più risultati indicano uno qualsiasi di essi.",
-        'Successo e fallimento funzionano solo con tiri che contengono la propria soglia. Attacchi, tiri salvezza e prove delle schede di D&D sono tiri semplici come 1d20+5, perché la scheda non conosce la AC o la DC, quindi non sono mai un successo o un fallimento. Per reagire al raggiungimento di una AC o una DC, usa Totale del tiro, come >=15.',
+        'Successo e fallimento funzionano solo con tiri che contengono la propria soglia. Attacchi, tiri salvezza e prove delle schede di D&D sono tiri semplici come 1d20+5, perché la scheda non conosce la CA o la CD, quindi non sono mai un successo o un fallimento. Per reagire al raggiungimento di una CA o di una CD, usa Totale del tiro, come >=15.',
         'Totale del tiro: un numero, un confronto come >=15 o un intervallo come 19-20.',
         'Dado naturale: la faccia su cui è caduto un dado, ad esempio 20, o <=2.',
         'Dadi controllati: auto esamina solo i d20 quando ne è stato tirato uno, così i dadi dei danni che fanno il massimo non contano come critici. Scegli qualsiasi dado, o una dimensione come d100, per cambiare questo comportamento.',
@@ -482,7 +482,7 @@ const TRANSLATION = {
   },
   ready: {
     body: '**Customizable Roll Listener {version}** è pronto.',
-    hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+    hint: "Per vedere un breve riquadro «pronto» ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
   },
 };
 

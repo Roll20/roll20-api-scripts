@@ -268,8 +268,8 @@ export function buildHelpHtml(locale) {
     [String.raw`!crl \\set,listen=on|off`, `${COMMAND} on / ${COMMAND} off`],
   ].map(([v1, v2]) => [code(v1), code(v2)]);
 
-  const templates = COMMON_TEMPLATES.map(({ sheet, names }) => [
-    escapeHtml(sheet),
+  const templates = COMMON_TEMPLATES.map(({ sheet, key, names }) => [
+    escapeHtml(sheet ?? t(`handout.templates.${key}`, lang)),
     names
       .split(', ')
       .map((name) => code(name))
