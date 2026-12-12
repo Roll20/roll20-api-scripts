@@ -5,7 +5,7 @@
  * Name: Blood and Honor
  * Script: BloodAndHonor.js
  * Version: 1.1.0
- * Built: 2026-12-12T05:42:29.283Z
+ * Built: 2026-12-12T12:30:19.878Z
  */
 const BloodandHonorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const BloodandHonorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Blood and Honor';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T05:42:29.283Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T12:30:19.878Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -447,7 +447,7 @@ const BloodandHonorMod = (() => {
       configReset: 'Stel elke instelling terug na sy verstekwaarde.',
       status:
         'Wys die bloed op elke bladsy, die vlakke, die trefpuntbalk en die ander Mods wat gevind is.',
-      journal: 'Herbou die Help- en Command Deck-uitdeelstukke.',
+      journal: 'Herbou die Help- en Opdragpaneel-uitdeelstukke.',
       help: 'Wys hierdie lys.',
       ids: "Voeg --ids id1,id2 by 'n opdrag om tokens te noem in plaas van om hulle te selekteer.",
     },
@@ -518,7 +518,7 @@ const BloodandHonorMod = (() => {
       settingRejected: "{value} is nie 'n geldige waarde vir {setting} nie.",
     },
     deck: {
-      subtitle: 'Opdragbord',
+      subtitle: 'Opdragpaneel',
       menuTitle: 'Kieslys',
       menuDesc: 'Die kieslys, wat op elke bladsy is, die instellings en die hulp.',
       switchTitle: 'Skakelaars',
@@ -924,7 +924,7 @@ const BloodandHonorMod = (() => {
       configReset: 'Torna tots els paràmetres al valor per defecte.',
       status:
         'Mostra la sang de cada pàgina, els nivells, la barra de punts de vida i els altres Mods trobats.',
-      journal: 'Refà els documents Help i Command Deck.',
+      journal: "Refà els documents Help i Tauler d'ordres.",
       help: 'Mostra aquesta llista.',
       ids: 'Afegeix --ids id1,id2 a una ordre per indicar les fitxes en lloc de seleccionar-les.',
     },
@@ -1394,7 +1394,7 @@ const BloodandHonorMod = (() => {
       config: '顯示設定，或變更其中一項。',
       configReset: '將所有設定還原為預設值。',
       status: '顯示各頁面的血跡、等級、生命值狀態條，以及偵測到的其他 Mod。',
-      journal: '重建 Help 與 Command Deck 講義。',
+      journal: '重建 Help 與指令面板講義。',
       help: '顯示此清單。',
       ids: '在指令後加上 --ids id1,id2 可直接指名指示物，不必先選取。',
     },
@@ -1709,7 +1709,7 @@ const BloodandHonorMod = (() => {
       menu: 'Nabídka',
       back: 'Zpět',
       reset: 'Obnovit výchozí',
-      rebuild: 'Znovu vytvořit materiály',
+      rebuild: 'Znovu vytvořit podklady',
       addLevel: 'Přidat úroveň',
       replace: 'Nahradit',
       default: 'Výchozí',
@@ -1859,7 +1859,7 @@ const BloodandHonorMod = (() => {
       config: 'Zobrazí nastavení, nebo některé změní.',
       configReset: 'Vrátí všechna nastavení na výchozí hodnoty.',
       status: 'Zobrazí krev na každé stránce, úrovně, lištu životů a nalezené další Mody.',
-      journal: 'Znovu vytvoří materiály Help a Command Deck.',
+      journal: 'Znovu vytvoří podklady Help a Panel příkazů.',
       help: 'Zobrazí tento seznam.',
       ids: 'Přidáním --ids id1,id2 k příkazu žetony vyjmenujete, místo abyste je označovali.',
     },
@@ -1892,7 +1892,7 @@ const BloodandHonorMod = (() => {
       imageRemoved: 'Obrázek odebrán.',
       settingChanged: '{setting}: {value}.',
       resetDone: 'Všechna nastavení jsou zpět na výchozích hodnotách.',
-      journalRebuilt: 'Materiály {help} a {deck} byly znovu vytvořeny.',
+      journalRebuilt: 'Podklady {help} a {deck} byly znovu vytvořeny.',
     },
     ready: {
       body: 'Blood and Honor {version} je připraven.',
@@ -1942,8 +1942,8 @@ const BloodandHonorMod = (() => {
       selectedTitle: 'Označené žetony',
       selectedDesc: 'Pravidla pro postavy označených žetonů.',
       toolsTitle: 'Příprava',
-      toolsDesc: 'Úrovně krve, množství, obrázky a materiály.',
-      footer: 'Úplný návod najdete v materiálu {help}.',
+      toolsDesc: 'Úrovně krve, množství, obrázky a podklady.',
+      footer: 'Úplný návod najdete v podkladu {help}.',
     },
     handout: {
       versionLabel: 'Verze',
@@ -2038,7 +2038,7 @@ const BloodandHonorMod = (() => {
         colKey: 'Nastavení',
         colDesc: 'Co dělá',
         rows: {
-          language: 'Jazyk nabídek, zpráv a materiálů.',
+          language: 'Jazyk nabídek, zpráv a podkladů.',
           enabled: 'Hlavní vypínač veškeré automatické krve.',
           hpBar:
             'Lišta, ve které jsou životy: auto, 1, 2 nebo 3. Auto se řídí DeathTrackerem, potom HealthColors, potom lištou 1.',
@@ -2122,7 +2122,7 @@ const BloodandHonorMod = (() => {
         maintainer: 'Verze 1.0:',
         support: 'Potíže prosím hlaste na fóru Roll20 nebo na GitHubu.',
       },
-      footer: 'Tlačítka pro všechny příkazy najdete v materiálu {deck}.',
+      footer: 'Tlačítka pro všechny příkazy najdete v podkladu {deck}.',
     },
   };
 
@@ -2335,7 +2335,7 @@ const BloodandHonorMod = (() => {
       configReset: 'Sæt alle indstillinger tilbage til standard.',
       status:
         'Vis blodet på hver side, niveauerne, hit point-bjælken og de andre Mods, der er fundet.',
-      journal: 'Genopbyg handoutsene Help og Command Deck.',
+      journal: 'Genopbyg handoutsene Help og Kommandopanel.',
       help: 'Vis denne liste.',
       ids: 'Tilføj --ids id1,id2 til en kommando for at angive tokens i stedet for at markere dem.',
     },
@@ -2406,7 +2406,7 @@ const BloodandHonorMod = (() => {
       settingRejected: '{value} er ikke en gyldig værdi for {setting}.',
     },
     deck: {
-      subtitle: 'Kommandotavle',
+      subtitle: 'Kommandopanel',
       menuTitle: 'Menu',
       menuDesc: 'Menuen, hvad der er på hver side, indstillingerne og hjælpen.',
       switchTitle: 'Kontakter',
@@ -2853,7 +2853,7 @@ const BloodandHonorMod = (() => {
     },
     errors: {
       hint: 'Typ !blood help voor de commando’s.',
-      gmOnly: 'Alleen de SL kan dit commando gebruiken.',
+      gmOnly: 'Alleen de GM kan dit commando gebruiken.',
       noTokens: 'Selecteer eerst een of meer tokens.',
       onOrOff: 'Geef on of off op.',
       badScope: 'Geef page, selected of all op.',
@@ -2885,7 +2885,7 @@ const BloodandHonorMod = (() => {
       settingRejected: '{value} is geen geldige waarde voor {setting}.',
     },
     deck: {
-      subtitle: 'Opdrachtenpaneel',
+      subtitle: 'Command Deck',
       menuTitle: 'Menu',
       menuDesc: 'Het menu, wat er op elke pagina ligt, de instellingen en de hulp.',
       switchTitle: 'Schakelaars',
@@ -2954,7 +2954,7 @@ const BloodandHonorMod = (() => {
         points: [
           'De standaardbloedkleur is een instelling: red, green, black, blue, purple, orange, yellow, white of een willekeurige hexkleur.',
           'Selecteer tokens en gebruik Bloedkleur, Bloedt of Bloedt nooit om een regel in te stellen. De regel wordt bij het personage bewaard, dus elke kopie van een monster volgt hem. Een token zonder personage houdt zijn eigen regel.',
-          'De woorden van versie 0.8 in de SL-notities van een token werken nog steeds: noblood, en bloodcolor_ gevolgd door een kleurnaam.',
+          'De woorden van versie 0.8 in de GM-notities van een token werken nog steeds: noblood, en bloodcolor_ gevolgd door een kleurnaam.',
           'Zet een pagina uit om daar geen bloed te krijgen, bijvoorbeeld voor een stad of een wereldkaart.',
           'Een spoor laat zien waar een gewond wezen heen ging. Als dat een verborgen monster zou verraden, zet dan Wie bloedt op Alleen spelers of zet de pagina uit.',
         ],
@@ -2976,13 +2976,13 @@ const BloodandHonorMod = (() => {
           'DeathTracker 1.0 of later: op Automatisch wordt dezelfde hitpointbalk gebruikt; het eerste bloedniveau kan de Bebloed-drempel volgen; en de plas kan worden gelegd wanneer DeathTracker een token als dood markeert (voor een spelerspersonage na drie mislukte death saves).',
           'HealthColors: op Automatisch wordt zijn hitpointbalk gebruikt wanneer DeathTracker niet is geïnstalleerd. HealthColors kleurt het token, DeathTracker markeert het, Blood and Honor markeert de vloer.',
           'TokenMod en SmartAoE: hitpoints en verplaatsingen die zij wijzigen worden meteen gezien.',
-          'AlterBars en andere Mods die een balk wijzigen zonder dat te melden: kort na elk Mod-commando wordt opnieuw gekeken naar de hitpoints van tokens op de pagina’s waar spelers of de SL zijn. Dit kan in de instellingen worden uitgezet.',
+          'AlterBars en andere Mods die een balk wijzigen zonder dat te melden: kort na elk Mod-commando wordt opnieuw gekeken naar de hitpoints van tokens op de pagina’s waar spelers of de GM zijn. Dit kan in de instellingen worden uitgezet.',
           'Combat Encounter Director 1.0.3 of later: herstellen en het laden van een encounter kunnen het bloed wissen.',
         ],
       },
       commands: {
         heading: 'Commando’s',
-        intro: 'Alle commando’s zijn voor de SL. Elke knop in het menu voert een van deze uit.',
+        intro: 'Alle commando’s zijn voor de GM. Elke knop in het menu voert een van deze uit.',
         colCommand: 'Commando',
         colDesc: 'Wat het doet',
       },
@@ -3020,7 +3020,7 @@ const BloodandHonorMod = (() => {
           amounts: 'Wat Licht, Matig en Zwaar betekenen. Zie !blood amount.',
           images: 'De negen standaardafbeeldingen en eventuele extra. Zie !blood image.',
           showReadyMessage:
-            'Of de SL bij elke start van de Mod een kaartje gefluisterd krijgt, met knoppen voor het menu, Help, Instellingen en Verbergen bij laden. Standaard uit.',
+            'Of de GM bij elke start van de Mod een kaartje gefluisterd krijgt, met knoppen voor het menu, Help, Instellingen en Verbergen bij laden. Standaard uit.',
         },
       },
       api: {
@@ -3049,7 +3049,7 @@ const BloodandHonorMod = (() => {
           'Er is geen script om te bewerken. Afbeeldingen zijn inbegrepen, en de hitpointbalk is een instelling.',
           '!clearblood is nu !blood clear, en het verwijdert het bloed in plaats van het naar de hoek te verplaatsen.',
           'Gebruik !blood clear all --sweep om bloed te verwijderen dat 0.8 heeft achtergelaten.',
-          'noblood en bloodcolor_ in SL-notities werken nog steeds. De kleuren komen nu overeen met hun namen.',
+          'noblood en bloodcolor_ in GM-notities werken nog steeds. De kleuren komen nu overeen met hun namen.',
           'Plassen worden één keer per val gelegd, niet bij elke wijziging op 0.',
         ],
       },
@@ -3763,7 +3763,7 @@ const BloodandHonorMod = (() => {
       config: 'Näyttää asetukset tai muuttaa yhtä.',
       configReset: 'Palauttaa kaikki asetukset oletuksiin.',
       status: 'Näyttää veren joka sivulla, tasot, osumapistepalkin ja löydetyt muut Modit.',
-      journal: 'Luo monisteet Help ja Command Deck uudelleen.',
+      journal: 'Luo monisteet Help ja Komentopaneeli uudelleen.',
       help: 'Näyttää tämän luettelon.',
       ids: 'Lisää komentoon --ids id1,id2, niin voit nimetä tokenit valitsemisen sijaan.',
     },
@@ -4087,7 +4087,7 @@ const BloodandHonorMod = (() => {
       menu: 'Menu',
       back: 'Retour',
       reset: 'Réinitialiser',
-      rebuild: 'Recréer les aides de jeu',
+      rebuild: 'Recréer les documents',
       addLevel: 'Ajouter un niveau',
       replace: 'Changer',
       default: 'Par défaut',
@@ -4244,7 +4244,7 @@ const BloodandHonorMod = (() => {
       configReset: 'Remettre tous les réglages à leur valeur par défaut.',
       status:
         'Afficher le sang de chaque page, les niveaux, la barre de points de vie et les autres Mods trouvés.',
-      journal: 'Recréer les aides de jeu Help et Command Deck.',
+      journal: 'Recréer les documents Help et Panneau de commandes.',
       help: 'Afficher cette liste.',
       ids: 'Ajoutez --ids id1,id2 à une commande pour désigner des jetons au lieu de les sélectionner.',
     },
@@ -4277,7 +4277,7 @@ const BloodandHonorMod = (() => {
       imageRemoved: 'Image retirée.',
       settingChanged: '{setting} : {value}.',
       resetDone: 'Tous les réglages sont revenus à leur valeur par défaut.',
-      journalRebuilt: 'Aides de jeu {help} et {deck} recréées.',
+      journalRebuilt: 'Documents {help} et {deck} recréés.',
     },
     ready: {
       body: 'Blood and Honor {version} est prêt.',
@@ -4329,8 +4329,8 @@ const BloodandHonorMod = (() => {
       selectedTitle: 'Jetons sélectionnés',
       selectedDesc: 'Règles des personnages des jetons sélectionnés.',
       toolsTitle: 'Configuration',
-      toolsDesc: 'Niveaux de sang, quantités, images et aides de jeu.',
-      footer: "Les instructions complètes sont dans l'aide de jeu {help}.",
+      toolsDesc: 'Niveaux de sang, quantités, images et documents.',
+      footer: 'Les instructions complètes sont dans le document {help}.',
     },
     handout: {
       versionLabel: 'Version',
@@ -4426,7 +4426,7 @@ const BloodandHonorMod = (() => {
         colKey: 'Réglage',
         colDesc: "Ce qu'il fait",
         rows: {
-          language: 'Langue des menus, des messages et des aides de jeu.',
+          language: 'Langue des menus, des messages et des documents.',
           enabled: 'Interrupteur général de tout le sang automatique.',
           hpBar:
             'La barre qui contient les points de vie : auto, 1, 2 ou 3. Auto suit DeathTracker, puis HealthColors, puis la barre 1.',
@@ -4513,7 +4513,7 @@ const BloodandHonorMod = (() => {
         maintainer: 'Version 1.0 par',
         support: 'Merci de signaler les problèmes sur le forum Roll20 ou sur GitHub.',
       },
-      footer: "Les boutons de chaque commande sont dans l'aide de jeu {deck}.",
+      footer: 'Les boutons de chaque commande sont dans le document {deck}.',
     },
   };
 
@@ -4801,7 +4801,7 @@ const BloodandHonorMod = (() => {
       settingRejected: '{value} ist kein gültiger Wert für {setting}.',
     },
     deck: {
-      subtitle: 'Kommandozentrale',
+      subtitle: 'Command Deck',
       menuTitle: 'Menü',
       menuDesc: 'Das Menü, was auf jeder Seite liegt, die Einstellungen und die Hilfe.',
       switchTitle: 'Schalter',
@@ -5016,8 +5016,8 @@ const BloodandHonorMod = (() => {
     },
     sections: {
       clear: 'Καθαρισμός αίματος',
-      byHand: 'Τοποθέτηση αίματος στα επιλεγμένα token',
-      selected: 'Κανόνες για τα επιλεγμένα token',
+      byHand: 'Τοποθέτηση αίματος στα επιλεγμένα πιόνια',
+      selected: 'Κανόνες για τα επιλεγμένα πιόνια',
       setUp: 'Ρύθμιση',
       general: 'Γενικά',
       hp: 'Πόντοι ζωής',
@@ -5083,7 +5083,7 @@ const BloodandHonorMod = (() => {
         all: 'Όλοι',
         players: 'Μόνο παίκτες',
         npcs: 'Μόνο NPC',
-        selected: 'Μόνο τα επιλεγμένα token',
+        selected: 'Μόνο τα επιλεγμένα πιόνια',
       },
       poolOn: {
         zero: 'Στους 0 πόντους ζωής',
@@ -5111,7 +5111,7 @@ const BloodandHonorMod = (() => {
     amountFields: {
       min: 'Ελάχιστες πιτσιλιές ανά χτύπημα',
       max: 'Μέγιστες πιτσιλιές ανά χτύπημα',
-      size: 'Μέγεθος πιτσιλιάς (% του πλάτους του token)',
+      size: 'Μέγεθος πιτσιλιάς (% του πλάτους του πιονιού)',
       hit: 'Πιθανότητα αίματος σε χτύπημα',
       move: 'Πιθανότητα ίχνους σε μετακίνηση',
     },
@@ -5140,10 +5140,10 @@ const BloodandHonorMod = (() => {
       barFrom: 'Αυτόματα: η μπάρα που χρησιμοποιεί το {mod}.',
       needsDeathTracker: 'Απαιτεί DeathTracker 1.0 ή νεότερο.',
       levels:
-        'Ένα token αιμορραγεί μόλις οι πόντοι ζωής του φτάσουν σε ένα επίπεδο ή πιο κάτω. Το χαμηλότερο επίπεδο που έχει φτάσει ορίζει την ποσότητα.',
+        'Ένα πιόνι αιμορραγεί μόλις οι πόντοι ζωής του φτάσουν σε ένα επίπεδο ή πιο κάτω. Το χαμηλότερο επίπεδο που έχει φτάσει ορίζει την ποσότητα.',
       followBloodied: 'Το πρώτο επίπεδο ξεκινά στο όριο «Αιμόφυρτος» του DeathTracker: {percent}%.',
       amounts:
-        'Τι σημαίνουν Ελαφριά, Μέτρια και Βαριά. Τα μεγέθη είναι ποσοστό του πλάτους του token.',
+        'Τι σημαίνουν Ελαφριά, Μέτρια και Βαριά. Τα μεγέθη είναι ποσοστό του πλάτους του πιονιού.',
       images:
         'Αντικαταστήστε μια εικόνα επικολλώντας μια διεύθυνση ή επιλέξτε ένα γραφικό στον χάρτη και πατήστε Αλλαγή εικόνας αφήνοντας τη διεύθυνση κενή.',
     },
@@ -5166,7 +5166,7 @@ const BloodandHonorMod = (() => {
     },
     status: {
       unnamedPage: 'Σελίδα χωρίς όνομα',
-      unnamed: 'Token χωρίς όνομα',
+      unnamed: 'Πιόνι χωρίς όνομα',
       fromSetting: 'τη ρύθμισή σας',
       fromDefault: 'την προεπιλογή',
       bar: 'Μπάρα {bar} (από {from})',
@@ -5183,23 +5183,23 @@ const BloodandHonorMod = (() => {
       onOff: 'Ενεργοποιεί ή απενεργοποιεί το αίμα για όλο το παιχνίδι.',
       page: 'Ενεργοποιεί ή απενεργοποιεί το αίμα για τη σελίδα στην οποία βρίσκεστε.',
       clear:
-        'Αφαιρεί αίμα: από τη σελίδα σας (η προεπιλογή), γύρω από τα επιλεγμένα token ή από όλες τις σελίδες. Το --sweep αφαιρεί επίσης αίμα που έχει χαθεί από την καταγραφή και αίμα που άφησε η έκδοση 0.8.',
+        'Αφαιρεί αίμα: από τη σελίδα σας (η προεπιλογή), γύρω από τα επιλεγμένα πιόνια ή από όλες τις σελίδες. Το --sweep αφαιρεί επίσης αίμα που έχει χαθεί από την καταγραφή και αίμα που άφησε η έκδοση 0.8.',
       undo: 'Αφαιρεί το αίμα από το τελευταίο χτύπημα ή την τελευταία μετακίνηση.',
       front: 'Φέρνει ξανά το αίμα της σελίδας σας μπροστά από την εικόνα του χάρτη.',
-      spatter: 'Τοποθετεί μια πιτσιλιά σε κάθε επιλεγμένο token.',
-      pool: 'Τοποθετεί μια λίμνη κάτω από κάθε επιλεγμένο token.',
-      trail: 'Τοποθετεί ένα ίχνος κατά μήκος της τελευταίας μετακίνησης κάθε επιλεγμένου token.',
+      spatter: 'Τοποθετεί μια πιτσιλιά σε κάθε επιλεγμένο πιόνι.',
+      pool: 'Τοποθετεί μια λίμνη κάτω από κάθε επιλεγμένο πιόνι.',
+      trail: 'Τοποθετεί ένα ίχνος κατά μήκος της τελευταίας μετακίνησης κάθε επιλεγμένου πιονιού.',
       setColour:
-        'Ορίζει το χρώμα αίματος των χαρακτήρων των επιλεγμένων token: red, green, black, blue, purple, orange, yellow, white ή ένα δεκαεξαδικό χρώμα όπως #3a7d2c.',
+        'Ορίζει το χρώμα αίματος των χαρακτήρων των επιλεγμένων πιονιών: red, green, black, blue, purple, orange, yellow, white ή ένα δεκαεξαδικό χρώμα όπως #3a7d2c.',
       setBleed:
-        'Κάνει τους χαρακτήρες των επιλεγμένων token να αιμορραγούν ή να μην αιμορραγούν ποτέ. Όταν το «Ποιος αιμορραγεί» είναι στο «Μόνο τα επιλεγμένα token», έτσι επιλέγονται.',
+        'Κάνει τους χαρακτήρες των επιλεγμένων πιονιών να αιμορραγούν ή να μην αιμορραγούν ποτέ. Όταν το «Ποιος αιμορραγεί» είναι στο «Μόνο τα επιλεγμένα πιόνια», έτσι επιλέγονται.',
       setClear:
-        'Αφαιρεί τους κανόνες χρώματος και αιμορραγίας των χαρακτήρων των επιλεγμένων token.',
+        'Αφαιρεί τους κανόνες χρώματος και αιμορραγίας των χαρακτήρων των επιλεγμένων πιονιών.',
       level:
         'Αλλάζει ένα επίπεδο αίματος: το ποσοστό του επί των μέγιστων πόντων ζωής και την ποσότητά του.',
       levelManage: 'Προσθέτει ένα επίπεδο, αφαιρεί ένα ή επιστρέφει στα προεπιλεγμένα επίπεδα.',
       amount:
-        'Ορίζει τι σημαίνει μια ποσότητα: ελάχιστες και μέγιστες πιτσιλιές ανά χτύπημα (1-5), μέγεθος ως ποσοστό του πλάτους του token (25-300), πιθανότητα σε χτύπημα και πιθανότητα ίχνους σε μετακίνηση (0-100).',
+        'Ορίζει τι σημαίνει μια ποσότητα: ελάχιστες και μέγιστες πιτσιλιές ανά χτύπημα (1-5), μέγεθος ως ποσοστό του πλάτους του πιονιού (25-300), πιθανότητα σε χτύπημα και πιθανότητα ίχνους σε μετακίνηση (0-100).',
       amountReset: 'Επιστρέφει στις προεπιλεγμένες ποσότητες.',
       imageSet:
         'Αντικαθιστά μία από τις εννέα προεπιλεγμένες εικόνες (spatter1 έως spatter6, pool1 έως pool3), την επαναφέρει ή την απενεργοποιεί. Χωρίς διεύθυνση, χρησιμοποιείται το επιλεγμένο γραφικό.',
@@ -5210,13 +5210,13 @@ const BloodandHonorMod = (() => {
       configReset: 'Επαναφέρει όλες τις ρυθμίσεις στις προεπιλογές τους.',
       status:
         'Εμφανίζει το αίμα σε κάθε σελίδα, τα επίπεδα, τη μπάρα πόντων ζωής και τα άλλα Mod που βρέθηκαν.',
-      journal: 'Αναδημιουργεί τα φυλλάδια Help και Command Deck.',
+      journal: 'Αναδημιουργεί τα φυλλάδια Help και Πίνακας εντολών.',
       help: 'Εμφανίζει αυτή τη λίστα.',
-      ids: 'Προσθέστε --ids id1,id2 σε μια εντολή για να ορίσετε token με το id τους αντί να τα επιλέξετε.',
+      ids: 'Προσθέστε --ids id1,id2 σε μια εντολή για να ορίσετε πιόνια με το id τους αντί να τα επιλέξετε.',
     },
     messages: {
       readyHint:
-        'Το αίμα εμφανίζεται στον χάρτη καθώς τα token τραυματίζονται. Πληκτρολογήστε <code>{command}</code> για το μενού. Δεν χρειάζεται καμία ρύθμιση.',
+        'Το αίμα εμφανίζεται στον χάρτη καθώς τα πιόνια τραυματίζονται. Πληκτρολογήστε <code>{command}</code> για το μενού. Δεν χρειάζεται καμία ρύθμιση.',
       noImages:
         'Το Blood and Honor δεν έχει εικόνες να χρησιμοποιήσει: όλες οι εικόνες είναι απενεργοποιημένες. Ανοίξτε το !blood image list και επαναφέρετε μία.',
       cleared: 'Αίμα που αφαιρέθηκε: {count}.',
@@ -5252,7 +5252,7 @@ const BloodandHonorMod = (() => {
     errors: {
       hint: 'Πληκτρολογήστε !blood help για τις εντολές.',
       gmOnly: 'Μόνο ο GM μπορεί να χρησιμοποιήσει αυτή την εντολή.',
-      noTokens: 'Επιλέξτε πρώτα ένα ή περισσότερα token.',
+      noTokens: 'Επιλέξτε πρώτα ένα ή περισσότερα πιόνια.',
       onOrOff: 'Γράψτε on ή off.',
       badScope: 'Γράψτε page, selected ή all.',
       badAmountName: 'Το {name} δεν είναι ποσότητα. Χρησιμοποιήστε light, moderate ή heavy.',
@@ -5289,11 +5289,11 @@ const BloodandHonorMod = (() => {
       switchTitle: 'Διακόπτες',
       switchDesc: 'Αίμα για όλο το παιχνίδι ή για τη σελίδα στην οποία βρίσκεστε.',
       clearTitle: 'Καθαρισμός',
-      clearDesc: 'Αφαιρεί αίμα από τη σελίδα σας ή γύρω από τα επιλεγμένα token.',
+      clearDesc: 'Αφαιρεί αίμα από τη σελίδα σας ή γύρω από τα επιλεγμένα πιόνια.',
       byHandTitle: 'Τοποθέτηση αίματος με το χέρι',
-      byHandDesc: 'Επιλέξτε πρώτα token. Το ίχνος ακολουθεί την τελευταία μετακίνηση.',
-      selectedTitle: 'Επιλεγμένα token',
-      selectedDesc: 'Κανόνες για τους χαρακτήρες των επιλεγμένων token.',
+      byHandDesc: 'Επιλέξτε πρώτα πιόνια. Το ίχνος ακολουθεί την τελευταία μετακίνηση.',
+      selectedTitle: 'Επιλεγμένα πιόνια',
+      selectedDesc: 'Κανόνες για τους χαρακτήρες των επιλεγμένων πιονιών.',
       toolsTitle: 'Ρύθμιση',
       toolsDesc: 'Επίπεδα αίματος, ποσότητες, εικόνες και τα φυλλάδια.',
       footer: 'Οι πλήρεις οδηγίες βρίσκονται στο φυλλάδιο {help}.',
@@ -5303,27 +5303,27 @@ const BloodandHonorMod = (() => {
       subtitle: 'Αίμα στον χάρτη όσο εξελίσσεται η μάχη',
       overview: {
         heading: 'Επισκόπηση',
-        body: 'Το Blood and Honor αφήνει αίμα στον χάρτη χωρίς να χρειάζεται καμία εντολή: μια πιτσιλιά όταν ένα τραυματισμένο token δέχεται χτύπημα, ένα ίχνος όταν μετακινείται και μια λίμνη όταν πέφτει στους 0 πόντους ζωής. Το αίμα είναι απλά γραφικά στο επίπεδο του χάρτη, οπότε μένει εκεί που χύθηκε μέχρι να το καθαρίσετε.',
+        body: 'Το Blood and Honor αφήνει αίμα στον χάρτη χωρίς να χρειάζεται καμία εντολή: μια πιτσιλιά όταν ένα τραυματισμένο πιόνι δέχεται χτύπημα, ένα ίχνος όταν μετακινείται και μια λίμνη όταν πέφτει στους 0 πόντους ζωής. Το αίμα είναι απλά γραφικά στο επίπεδο του χάρτη, οπότε μένει εκεί που χύθηκε μέχρι να το καθαρίσετε.',
       },
       quickStart: {
         heading: 'Γρήγορη εκκίνηση',
         steps: [
           'Εγκαταστήστε το Mod. Οι προεπιλεγμένες εικόνες αίματος περιλαμβάνονται, οπότε δεν χρειάζεται να επεξεργαστείτε τίποτα.',
-          'Κρατήστε τους πόντους ζωής σε μια μπάρα του token που έχει μέγιστη τιμή. Στο Αυτόματα, χρησιμοποιείται η μπάρα του DeathTracker ή του HealthColors· αλλιώς η μπάρα 1.',
-          'Ρίξτε ένα token στους μισούς πόντους ζωής του ή λιγότερους και θα εμφανιστεί αίμα. Μετακινήστε το και θα αφήσει ίχνος. Ρίξτε το στο 0 και θα αφήσει λίμνη.',
+          'Κρατήστε τους πόντους ζωής σε μια μπάρα του πιονιού που έχει μέγιστη τιμή. Στο Αυτόματα, χρησιμοποιείται η μπάρα του DeathTracker ή του HealthColors· αλλιώς η μπάρα 1.',
+          'Ρίξτε ένα πιόνι στους μισούς πόντους ζωής του ή λιγότερους και θα εμφανιστεί αίμα. Μετακινήστε το και θα αφήσει ίχνος. Ρίξτε το στο 0 και θα αφήσει λίμνη.',
           'Πληκτρολογήστε !blood για το μενού: εκεί καθαρίζετε το αίμα και ορίζετε ποιος αιμορραγεί, τα επίπεδα, τα χρώματα και τις εικόνες.',
         ],
       },
       bleeding: {
         heading: 'Τι αιμορραγεί και πότε',
         points: [
-          'Αιμορραγούν μόνο τα token στο επίπεδο των token που έχουν τιμή πόντων ζωής και μέγιστη τιμή. Μια κενή μπάρα δεν θεωρείται ποτέ 0.',
-          'Πιτσιλιά: οι πόντοι ζωής έπεσαν και το token βρίσκεται σε κάποιο επίπεδο αίματος. Όσο μεγαλύτερο το χτύπημα, τόσο μεγαλύτερη η πιτσιλιά.',
-          'Ίχνος: το token μετακινήθηκε ενώ βρισκόταν σε κάποιο επίπεδο αίματος. Οι σταγόνες ακολουθούν τη διαδρομή του, μαζί με τα ενδιάμεσα σημεία.',
-          'Λίμνη: οι πόντοι ζωής έπεσαν από πάνω από 0 στο 0 ή πιο κάτω, μία φορά για κάθε πτώση. Με το DeathTracker, η λίμνη μπορεί να περιμένει μέχρι να πεθάνει το token.',
-          'Ποιος αιμορραγεί το ορίζει η ρύθμιση «Ποιος αιμορραγεί»: όλοι, μόνο παίκτες, μόνο NPC ή μόνο τα token που επιλέγετε.',
-          'Ένα token που θεραπεύεται πάνω από το πρώτο επίπεδο σταματά να αιμορραγεί. Ένα token στο 0 δεν αφήνει ίχνος.',
-          'Το μέγεθος των κηλίδων ακολουθεί το token: ένα Μεγάλο πλάσμα αφήνει μεγαλύτερες κηλίδες.',
+          'Αιμορραγούν μόνο τα πιόνια στο επίπεδο των πιονιών που έχουν τιμή πόντων ζωής και μέγιστη τιμή. Μια κενή μπάρα δεν θεωρείται ποτέ 0.',
+          'Πιτσιλιά: οι πόντοι ζωής έπεσαν και το πιόνι βρίσκεται σε κάποιο επίπεδο αίματος. Όσο μεγαλύτερο το χτύπημα, τόσο μεγαλύτερη η πιτσιλιά.',
+          'Ίχνος: το πιόνι μετακινήθηκε ενώ βρισκόταν σε κάποιο επίπεδο αίματος. Οι σταγόνες ακολουθούν τη διαδρομή του, μαζί με τα ενδιάμεσα σημεία.',
+          'Λίμνη: οι πόντοι ζωής έπεσαν από πάνω από 0 στο 0 ή πιο κάτω, μία φορά για κάθε πτώση. Με το DeathTracker, η λίμνη μπορεί να περιμένει μέχρι να πεθάνει το πιόνι.',
+          'Ποιος αιμορραγεί το ορίζει η ρύθμιση «Ποιος αιμορραγεί»: όλοι, μόνο παίκτες, μόνο NPC ή μόνο τα πιόνια που επιλέγετε.',
+          'Ένα πιόνι που θεραπεύεται πάνω από το πρώτο επίπεδο σταματά να αιμορραγεί. Ένα πιόνι στο 0 δεν αφήνει ίχνος.',
+          'Το μέγεθος των κηλίδων ακολουθεί το πιόνι: ένα Μεγάλο πλάσμα αφήνει μεγαλύτερες κηλίδες.',
         ],
       },
       levels: {
@@ -5338,7 +5338,7 @@ const BloodandHonorMod = (() => {
       clearing: {
         heading: 'Καθαρισμός αίματος',
         points: [
-          'Το Καθαρισμός σελίδας αφαιρεί το αίμα από τη σελίδα στην οποία βρίσκεστε. Το Καθαρισμός γύρω από τα επιλεγμένα αφαιρεί το αίμα κοντά στα επιλεγμένα token. Το Καθαρισμός όλων των σελίδων αφαιρεί τα πάντα.',
+          'Το Καθαρισμός σελίδας αφαιρεί το αίμα από τη σελίδα στην οποία βρίσκεστε. Το Καθαρισμός γύρω από τα επιλεγμένα αφαιρεί το αίμα κοντά στα επιλεγμένα πιόνια. Το Καθαρισμός όλων των σελίδων αφαιρεί τα πάντα.',
           'Το Αναίρεση τελευταίου αφαιρεί το αίμα από το τελευταίο χτύπημα ή την τελευταία μετακίνηση.',
           'Κάθε σελίδα έχει ένα όριο (150 από προεπιλογή). Πάνω από το όριο, φεύγουν πρώτα οι παλαιότερες σταγόνες ίχνους, μετά οι πιτσιλιές και τελευταίες οι λίμνες.',
           'Μπορείτε να ορίσετε διάρκεια σε λεπτά, μετά την οποία το αίμα εξαφανίζεται από μόνο του.',
@@ -5351,8 +5351,8 @@ const BloodandHonorMod = (() => {
         heading: 'Χρώματα και κανόνες για έναν χαρακτήρα',
         points: [
           'Το προεπιλεγμένο χρώμα αίματος είναι ρύθμιση: red, green, black, blue, purple, orange, yellow, white ή οποιοδήποτε δεκαεξαδικό χρώμα.',
-          'Επιλέξτε token και πατήστε Χρώμα αίματος, Αιμορραγεί ή Δεν αιμορραγεί ποτέ για να ορίσετε έναν κανόνα. Ο κανόνας αποθηκεύεται στον χαρακτήρα, οπότε τον ακολουθεί κάθε αντίγραφο ενός τέρατος. Ένα token χωρίς χαρακτήρα κρατά τον δικό του κανόνα.',
-          'Οι λέξεις της έκδοσης 0.8 στις σημειώσεις GM ενός token εξακολουθούν να λειτουργούν: noblood, και bloodcolor_ ακολουθούμενο από ένα όνομα χρώματος.',
+          'Επιλέξτε πιόνια και πατήστε Χρώμα αίματος, Αιμορραγεί ή Δεν αιμορραγεί ποτέ για να ορίσετε έναν κανόνα. Ο κανόνας αποθηκεύεται στον χαρακτήρα, οπότε τον ακολουθεί κάθε αντίγραφο ενός τέρατος. Ένα πιόνι χωρίς χαρακτήρα κρατά τον δικό του κανόνα.',
+          'Οι λέξεις της έκδοσης 0.8 στις σημειώσεις GM ενός πιονιού εξακολουθούν να λειτουργούν: noblood, και bloodcolor_ ακολουθούμενο από ένα όνομα χρώματος.',
           'Απενεργοποιήστε μια σελίδα όπου δεν θέλετε αίμα, για παράδειγμα μια πόλη ή έναν χάρτη του κόσμου.',
           'Ένα ίχνος δείχνει πού πήγε ένα τραυματισμένο πλάσμα. Αν αυτό θα πρόδιδε ένα κρυμμένο τέρας, ορίστε το «Ποιος αιμορραγεί» σε «Μόνο παίκτες» ή απενεργοποιήστε τη σελίδα.',
         ],
@@ -5371,10 +5371,10 @@ const BloodandHonorMod = (() => {
       otherMods: {
         heading: 'Συνεργασία με άλλα Mod',
         points: [
-          'DeathTracker 1.0 ή νεότερο: στο Αυτόματα χρησιμοποιείται η ίδια μπάρα πόντων ζωής· το πρώτο επίπεδο αίματος μπορεί να ακολουθεί το όριο «Αιμόφυρτος» του· και η λίμνη μπορεί να μπαίνει όταν σημειώνει ένα token ως νεκρό (για χαρακτήρα παίκτη, μετά από τρεις αποτυχημένες ρίψεις διάσωσης θανάτου).',
-          'HealthColors: στο Αυτόματα χρησιμοποιείται η δική του μπάρα πόντων ζωής όταν το DeathTracker δεν είναι εγκατεστημένο. Το HealthColors χρωματίζει το token, το DeathTracker το σημαδεύει και το Blood and Honor λερώνει το πάτωμα.',
+          'DeathTracker 1.0 ή νεότερο: στο Αυτόματα χρησιμοποιείται η ίδια μπάρα πόντων ζωής· το πρώτο επίπεδο αίματος μπορεί να ακολουθεί το όριο «Αιμόφυρτος» του· και η λίμνη μπορεί να μπαίνει όταν σημειώνει ένα πιόνι ως νεκρό (για χαρακτήρα παίκτη, μετά από τρεις αποτυχημένες ρίψεις διάσωσης θανάτου).',
+          'HealthColors: στο Αυτόματα χρησιμοποιείται η δική του μπάρα πόντων ζωής όταν το DeathTracker δεν είναι εγκατεστημένο. Το HealthColors χρωματίζει το πιόνι, το DeathTracker το σημαδεύει και το Blood and Honor λερώνει το πάτωμα.',
           'TokenMod και SmartAoE: οι πόντοι ζωής και οι μετακινήσεις που αλλάζουν γίνονται αντιληπτά αμέσως.',
-          'AlterBars και άλλα Mod που αλλάζουν μια μπάρα χωρίς να το δηλώνουν: οι πόντοι ζωής των token στις σελίδες όπου βρίσκονται οι παίκτες ή ο GM ελέγχονται ξανά λίγο μετά από κάθε εντολή Mod. Αυτό μπορεί να απενεργοποιηθεί στις ρυθμίσεις.',
+          'AlterBars και άλλα Mod που αλλάζουν μια μπάρα χωρίς να το δηλώνουν: οι πόντοι ζωής των πιονιών στις σελίδες όπου βρίσκονται οι παίκτες ή ο GM ελέγχονται ξανά λίγο μετά από κάθε εντολή Mod. Αυτό μπορεί να απενεργοποιηθεί στις ρυθμίσεις.',
           'Combat Encounter Director 1.0.3 ή νεότερο: η επαναφορά σελίδας και η φόρτωση συνάντησης μπορούν να καθαρίσουν το αίμα.',
         ],
       },
@@ -5398,16 +5398,16 @@ const BloodandHonorMod = (() => {
           followBloodied:
             'Ανοιχτό: το πρώτο επίπεδο αίματος ξεκινά στο όριο «Αιμόφυρτος» του DeathTracker. Απαιτεί DeathTracker.',
           bleeders:
-            'Ποιος αιμορραγεί: all, players, npcs ή selected (μόνο token σημειωμένα με set bleed on).',
+            'Ποιος αιμορραγεί: all, players, npcs ή selected (μόνο πιόνια σημειωμένα με set bleed on).',
           spatter:
-            'Πιτσιλιές όταν δέχεται χτύπημα ένα token που βρίσκεται σε κάποιο επίπεδο αίματος.',
-          trail: 'Ίχνη όταν μετακινείται ένα token που βρίσκεται σε κάποιο επίπεδο αίματος.',
-          pool: 'Μια λίμνη όταν ένα token πέφτει στους 0 πόντους ζωής.',
+            'Πιτσιλιές όταν δέχεται χτύπημα ένα πιόνι που βρίσκεται σε κάποιο επίπεδο αίματος.',
+          trail: 'Ίχνη όταν μετακινείται ένα πιόνι που βρίσκεται σε κάποιο επίπεδο αίματος.',
+          pool: 'Μια λίμνη όταν ένα πιόνι πέφτει στους 0 πόντους ζωής.',
           trailSpacing:
             'Τετράγωνα ανάμεσα στις σταγόνες κατά μήκος μιας μετακίνησης (1 έως 10). Η βαριά αιμορραγία τα μειώνει στο μισό.',
           trailMax: 'Μέγιστες σταγόνες από μία μετακίνηση (1 έως 20).',
           poolOn:
-            'Πότε μπαίνει η λίμνη: zero (στους 0 πόντους ζωής) ή dead (όταν το DeathTracker σημειώνει το token ως νεκρό).',
+            'Πότε μπαίνει η λίμνη: zero (στους 0 πόντους ζωής) ή dead (όταν το DeathTracker σημειώνει το πιόνι ως νεκρό).',
           pageCap:
             'Μέγιστα γραφικά αίματος σε μια σελίδα (10 έως 500). Τα παλαιότερα αφαιρούνται πρώτα.',
           lifetime:
@@ -5431,14 +5431,14 @@ const BloodandHonorMod = (() => {
         colDesc: 'Τι κάνει',
         rows: {
           spatter:
-            'Τοποθετεί τώρα μια πιτσιλιά σε ένα token. Το μέγεθος είναι ποσοστό του πλάτους του token. Επιστρέφει το γραφικό.',
-          pool: 'Τοποθετεί τώρα μια λίμνη κάτω από ένα token. Επιστρέφει το γραφικό.',
+            'Τοποθετεί τώρα μια πιτσιλιά σε ένα πιόνι. Το μέγεθος είναι ποσοστό του πλάτους του πιονιού. Επιστρέφει το γραφικό.',
+          pool: 'Τοποθετεί τώρα μια λίμνη κάτω από ένα πιόνι. Επιστρέφει το γραφικό.',
           trail:
-            'Τοποθετεί ένα ίχνος κατά μήκος μιας λίστας σημείων ή κατά μήκος της τελευταίας μετακίνησης του token.',
+            'Τοποθετεί ένα ίχνος κατά μήκος μιας λίστας σημείων ή κατά μήκος της τελευταίας μετακίνησης του πιονιού.',
           check:
-            'Αξιολογεί ένα token αφού το Mod σας άλλαξε τους πόντους ζωής του (το Roll20 δεν παράγει συμβάν για αυτή την αλλαγή).',
+            'Αξιολογεί ένα πιόνι αφού το Mod σας άλλαξε τους πόντους ζωής του (το Roll20 δεν παράγει συμβάν για αυτή την αλλαγή).',
           clear:
-            'Αφαιρεί αίμα από μια σελίδα, γύρω από ένα token ή από όλες τις σελίδες. Επιστρέφει το πλήθος.',
+            'Αφαιρεί αίμα από μια σελίδα, γύρω από ένα πιόνι ή από όλες τις σελίδες. Επιστρέφει το πλήθος.',
           count: 'Πόσο αίμα είναι καταγεγραμμένο σε μια σελίδα.',
           isEnabled: 'Αν το αίμα είναι ενεργό, για το παιχνίδι ή για μια σελίδα.',
         },
@@ -5456,10 +5456,10 @@ const BloodandHonorMod = (() => {
       troubleshooting: {
         heading: 'Αντιμετώπιση προβλημάτων',
         points: [
-          'Δεν υπάρχει αίμα: ελέγξτε ότι το Αίμα είναι ενεργό και η σελίδα ενεργή, ότι το token έχει τιμή και μέγιστη τιμή στη μπάρα πόντων ζωής, και ότι το «Ποιος αιμορραγεί» το περιλαμβάνει. Το !blood status δείχνει ποια μπάρα διαβάζεται.',
+          'Δεν υπάρχει αίμα: ελέγξτε ότι το Αίμα είναι ενεργό και η σελίδα ενεργή, ότι το πιόνι έχει τιμή και μέγιστη τιμή στη μπάρα πόντων ζωής, και ότι το «Ποιος αιμορραγεί» το περιλαμβάνει. Το !blood status δείχνει ποια μπάρα διαβάζεται.',
           'Το αίμα τοποθετήθηκε αλλά δεν φαίνεται: πατήστε Μεταφορά μπροστά. Η εικόνα του χάρτη μπορεί να σχεδιαστεί πάνω από αίμα που δημιουργήθηκε πριν ανοίξει κάποιος τη σελίδα.',
           'Πάρα πολύ αίμα: χαμηλώστε το όριο, ορίστε διάρκεια ή χαμηλώστε τις πιθανότητες στην κάρτα Ποσότητες.',
-          'Η ζημιά από άλλο Mod δεν αφήνει αίμα: βεβαιωθείτε ότι η ρύθμιση «Παρακολούθηση αλλαγών πόντων ζωής από άλλα Mod» είναι ενεργή και ότι το token βρίσκεται σε σελίδα όπου είστε εσείς ή οι παίκτες.',
+          'Η ζημιά από άλλο Mod δεν αφήνει αίμα: βεβαιωθείτε ότι η ρύθμιση «Παρακολούθηση αλλαγών πόντων ζωής από άλλα Mod» είναι ενεργή και ότι το πιόνι βρίσκεται σε σελίδα όπου είστε εσείς ή οι παίκτες.',
           'Η δική σας εικόνα απορρίπτεται: πρέπει να είναι ανεβασμένη στη βιβλιοθήκη σας στο Roll20. Τα γραφικά του Marketplace δεν μπορούν να χρησιμοποιηθούν από Mod.',
         ],
       },
@@ -5595,7 +5595,7 @@ const BloodandHonorMod = (() => {
     amountFields: {
       min: 'מספר הנתזים הקטן ביותר בפגיעה',
       max: 'מספר הנתזים הגדול ביותר בפגיעה',
-      size: 'גודל הנתז (% מרוחב הטוקן)',
+      size: 'גודל הנתז (% מרוחב האסימון)',
       hit: 'הסיכוי לדם בפגיעה',
       move: 'הסיכוי לשובל בתנועה',
     },
@@ -5623,9 +5623,9 @@ const BloodandHonorMod = (() => {
       barFrom: 'אוטומטי: הפס שבו משתמש {mod}.',
       needsDeathTracker: 'נדרש DeathTracker 1.0 ומעלה.',
       levels:
-        'טוקן מדמם כשנקודות הפגיעה שלו שוות לרמה או נמוכות ממנה. הרמה הנמוכה ביותר שהושגה קובעת את הכמות.',
+        'אסימון מדמם כשנקודות הפגיעה שלו שוות לרמה או נמוכות ממנה. הרמה הנמוכה ביותר שהושגה קובעת את הכמות.',
       followBloodied: 'הרמה הראשונה מתחילה בסף "מדמם" של DeathTracker: {percent}%.',
-      amounts: 'מה פירוש קל, בינוני וכבד. הגדלים הם אחוז מרוחב הטוקן.',
+      amounts: 'מה פירוש קל, בינוני וכבד. הגדלים הם אחוז מרוחב האסימון.',
       images: 'החליפו תמונה בכתובת מודבקת, או בחרו תמונה אחת על המפה ולחצו על החלפה כשהכתובת ריקה.',
     },
     levels: {
@@ -5647,7 +5647,7 @@ const BloodandHonorMod = (() => {
     },
     status: {
       unnamedPage: 'עמוד ללא שם',
-      unnamed: 'טוקן ללא שם',
+      unnamed: 'אסימון ללא שם',
       fromSetting: 'ההגדרה שלכם',
       fromDefault: 'ברירת המחדל',
       bar: 'פס {bar} (לפי {from})',
@@ -5667,9 +5667,9 @@ const BloodandHonorMod = (() => {
         'הסרת דם: בעמוד שלכם (ברירת המחדל), סביב הטוקנים הנבחרים או בכל העמודים. --sweep מסיר גם דם שהרישום איבד ודם שהשאירה גרסה 0.8.',
       undo: 'הסרת הדם מהפגיעה או מהתנועה האחרונה.',
       front: 'החזרת הדם שבעמוד שלכם אל מעל תמונת המפה.',
-      spatter: 'הנחת נתז ליד כל טוקן נבחר.',
-      pool: 'הנחת שלולית מתחת לכל טוקן נבחר.',
-      trail: 'הנחת שובל לאורך התנועה האחרונה של כל טוקן נבחר.',
+      spatter: 'הנחת נתז ליד כל אסימון נבחר.',
+      pool: 'הנחת שלולית מתחת לכל אסימון נבחר.',
+      trail: 'הנחת שובל לאורך התנועה האחרונה של כל אסימון נבחר.',
       setColour:
         'קביעת צבע הדם של הדמויות של הטוקנים הנבחרים: red, green, black, blue, purple, orange, yellow, white או צבע הקסדצימלי כמו #3a7d2c.',
       setBleed:
@@ -5678,7 +5678,7 @@ const BloodandHonorMod = (() => {
       level: 'שינוי רמת דם: האחוז שלה מנקודות הפגיעה המרביות והכמות שלה.',
       levelManage: 'הוספת רמה, הסרת רמה או חזרה לרמות ברירת המחדל.',
       amount:
-        'קביעת המשמעות של כמות: מספר הנתזים הקטן ביותר והגדול ביותר בפגיעה (1-5), הגודל באחוזים מרוחב הטוקן (25-300), הסיכוי בפגיעה והסיכוי לשובל בתנועה (0-100).',
+        'קביעת המשמעות של כמות: מספר הנתזים הקטן ביותר והגדול ביותר בפגיעה (1-5), הגודל באחוזים מרוחב האסימון (25-300), הסיכוי בפגיעה והסיכוי לשובל בתנועה (0-100).',
       amountReset: 'חזרה לכמויות ברירת המחדל.',
       imageSet:
         'החלפת אחת מתשע תמונות ברירת המחדל (spatter1 עד spatter6, pool1 עד pool3), שחזורה או כיבויה. ללא כתובת, נעשה שימוש בתמונה הנבחרת.',
@@ -5687,7 +5687,7 @@ const BloodandHonorMod = (() => {
       config: 'הצגת ההגדרות, או שינוי של אחת מהן.',
       configReset: 'החזרת כל ההגדרות לברירת המחדל.',
       status: 'הצגת הדם בכל עמוד, הרמות, פס נקודות הפגיעה והמודים האחרים שנמצאו.',
-      journal: 'בנייה מחדש של דפי המידע Help ו-Command Deck.',
+      journal: 'בנייה מחדש של דפי המידע Help ולוח פקודות.',
       help: 'הצגת הרשימה הזאת.',
       ids: 'הוסיפו --ids id1,id2 לפקודה כדי לציין טוקנים במקום לבחור אותם.',
     },
@@ -5728,7 +5728,7 @@ const BloodandHonorMod = (() => {
     errors: {
       hint: 'הקלידו !blood help כדי לראות את הפקודות.',
       gmOnly: 'רק המנחה יכול להשתמש בפקודה הזאת.',
-      noTokens: 'בחרו קודם טוקן אחד או יותר.',
+      noTokens: 'בחרו קודם אסימון אחד או יותר.',
       onOrOff: 'ציינו on או off.',
       badScope: 'ציינו page, selected או all.',
       badAmountName: '{name} אינו כמות. השתמשו ב-light, moderate או heavy.',
@@ -5776,14 +5776,14 @@ const BloodandHonorMod = (() => {
       subtitle: 'דם על המפה ככל שהקרב נמשך',
       overview: {
         heading: 'סקירה',
-        body: 'Blood and Honor משאיר דם על המפה בלי שום פקודה: נתז כשטוקן פצוע נפגע, שובל כשהוא זז, ושלולית כשהוא יורד ל-0 נקודות פגיעה. הדם הוא תמונות רגילות בשכבת המפה, ולכן הוא נשאר במקום שבו נפל עד שתנקו אותו.',
+        body: 'Blood and Honor משאיר דם על המפה בלי שום פקודה: נתז כשאסימון פצוע נפגע, שובל כשהוא זז, ושלולית כשהוא יורד ל-0 נקודות פגיעה. הדם הוא תמונות רגילות בשכבת המפה, ולכן הוא נשאר במקום שבו נפל עד שתנקו אותו.',
       },
       quickStart: {
         heading: 'התחלה מהירה',
         steps: [
           'התקינו את המוד. תמונות דם של ברירת המחדל כלולות, ולכן אין מה לערוך.',
-          'שמרו את נקודות הפגיעה בפס של הטוקן, עם ערך מרבי. במצב אוטומטי המוד עוקב אחר הפס שבו משתמשים DeathTracker או HealthColors; אחרת פס 1.',
-          'הורידו טוקן לחצי מנקודות הפגיעה שלו או פחות, ויופיע דם. הזיזו אותו והוא ישאיר שובל. הורידו אותו ל-0 והוא ישאיר שלולית.',
+          'שמרו את נקודות הפגיעה בפס של האסימון, עם ערך מרבי. במצב אוטומטי המוד עוקב אחר הפס שבו משתמשים DeathTracker או HealthColors; אחרת פס 1.',
+          'הורידו אסימון לחצי מנקודות הפגיעה שלו או פחות, ויופיע דם. הזיזו אותו והוא ישאיר שובל. הורידו אותו ל-0 והוא ישאיר שלולית.',
           'הקלידו !blood כדי לפתוח את התפריט: ניקוי דם, שינוי מי מדמם, הרמות, הצבעים והתמונות.',
         ],
       },
@@ -5791,12 +5791,12 @@ const BloodandHonorMod = (() => {
         heading: 'מה מדמם, ומתי',
         points: [
           'רק טוקנים בשכבת הטוקנים שיש להם ערך נקודות פגיעה וערך מרבי מדממים. פס ריק לעולם אינו נקרא כ-0.',
-          'נתז: נקודות הפגיעה ירדו והטוקן נמצא בתוך רמת דם. פגיעה גדולה יותר יוצרת נתז גדול יותר.',
-          'שובל: הטוקן זז בזמן שהיה בתוך רמת דם. הטיפות עוקבות אחר המסלול שעבר, כולל נקודות הציון.',
-          'שלולית: נקודות הפגיעה ירדו מערך שמעל 0 אל 0 או פחות, פעם אחת בכל נפילה. עם DeathTracker, השלולית יכולה לחכות עד שהטוקן מת.',
+          'נתז: נקודות הפגיעה ירדו והאסימון נמצא בתוך רמת דם. פגיעה גדולה יותר יוצרת נתז גדול יותר.',
+          'שובל: האסימון זז בזמן שהיה בתוך רמת דם. הטיפות עוקבות אחר המסלול שעבר, כולל נקודות הציון.',
+          'שלולית: נקודות הפגיעה ירדו מערך שמעל 0 אל 0 או פחות, פעם אחת בכל נפילה. עם DeathTracker, השלולית יכולה לחכות עד שהאסימון מת.',
           'מי מדמם היא הגדרה: כולם, שחקנים בלבד, דב״שים בלבד, או רק הטוקנים שתבחרו.',
-          'טוקן שרופא אל מעל הרמה הראשונה מפסיק לדמם. טוקן ב-0 אינו משאיר שובל.',
-          'גודל הדם נקבע לפי הטוקן: יצור גדול משאיר דם גדול יותר.',
+          'אסימון שרופא אל מעל הרמה הראשונה מפסיק לדמם. אסימון ב-0 אינו משאיר שובל.',
+          'גודל הדם נקבע לפי האסימון: יצור גדול משאיר דם גדול יותר.',
         ],
       },
       levels: {
@@ -5824,8 +5824,8 @@ const BloodandHonorMod = (() => {
         heading: 'צבעים וכללים לדמות',
         points: [
           'צבע הדם של ברירת המחדל הוא הגדרה: red, green, black, blue, purple, orange, yellow, white או כל צבע הקסדצימלי.',
-          'בחרו טוקנים והשתמשו בכפתורים צבע הדם, מדמם או לעולם לא מדמם כדי לקבוע כלל. הכלל נשמר עבור הדמות, כך שכל עותק של מפלצת פועל לפיו. טוקן ללא דמות שומר על כלל משלו.',
-          'המילים של גרסה 0.8 בהערות המנחה של טוקן עדיין פועלות: noblood, וכן bloodcolor_ ואחריו שם של צבע.',
+          'בחרו טוקנים והשתמשו בכפתורים צבע הדם, מדמם או לעולם לא מדמם כדי לקבוע כלל. הכלל נשמר עבור הדמות, כך שכל עותק של מפלצת פועל לפיו. אסימון ללא דמות שומר על כלל משלו.',
+          'המילים של גרסה 0.8 בהערות המנחה של אסימון עדיין פועלות: noblood, וכן bloodcolor_ ואחריו שם של צבע.',
           'כבו עמוד כדי לעצור בו את הדם, למשל בעיר או במפת עולם.',
           'שובל מראה לאן הלך יצור פצוע. אם זה עלול לחשוף מפלצת נסתרת, קבעו את מי מדמם לשחקנים בלבד או כבו את העמוד.',
         ],
@@ -5844,8 +5844,8 @@ const BloodandHonorMod = (() => {
       otherMods: {
         heading: 'עבודה עם מודים אחרים',
         points: [
-          'DeathTracker 1.0 ומעלה: במצב אוטומטי נעשה שימוש באותו פס נקודות פגיעה; רמת הדם הראשונה יכולה לעקוב אחר סף "מדמם" שלו; והשלולית יכולה להיות מונחת כשהוא מסמן טוקן כמת (אצל דמות שחקן, אחרי שלושה כישלונות בהצלות מוות).',
-          'HealthColors: במצב אוטומטי נעשה שימוש בפס נקודות הפגיעה שלו כש-DeathTracker אינו מותקן. HealthColors צובע את הטוקן, DeathTracker מסמן אותו, ו-Blood and Honor מסמן את הרצפה.',
+          'DeathTracker 1.0 ומעלה: במצב אוטומטי נעשה שימוש באותו פס נקודות פגיעה; רמת הדם הראשונה יכולה לעקוב אחר סף "מדמם" שלו; והשלולית יכולה להיות מונחת כשהוא מסמן אסימון כמת (אצל דמות שחקן, אחרי שלושה כישלונות בהצלות מוות).',
+          'HealthColors: במצב אוטומטי נעשה שימוש בפס נקודות הפגיעה שלו כש-DeathTracker אינו מותקן. HealthColors צובע את האסימון, DeathTracker מסמן אותו, ו-Blood and Honor מסמן את הרצפה.',
           'TokenMod ו-SmartAoE: נקודות פגיעה ותנועות שהם משנים נראות מיד.',
           'AlterBars ומודים אחרים שמשנים פס בלי להודיע על כך: נקודות הפגיעה של טוקנים בעמודים שבהם נמצאים השחקנים או המנחה נבדקות שוב זמן קצר אחרי כל פקודת מוד. אפשר לכבות זאת בהגדרות.',
           'Combat Encounter Director 1.0.3 ומעלה: איפוס וטעינת היתקלות יכולים לנקות את הדם.',
@@ -5872,13 +5872,13 @@ const BloodandHonorMod = (() => {
             'פועל: רמת הדם הראשונה מתחילה בסף "מדמם" של DeathTracker. נדרש DeathTracker.',
           bleeders:
             'מי מדמם: all, players, npcs או selected (רק טוקנים שסומנו בעזרת set bleed on).',
-          spatter: 'נתזים כשטוקן שנמצא בתוך רמת דם נפגע.',
-          trail: 'שובלים כשטוקן שנמצא בתוך רמת דם זז.',
-          pool: 'שלולית כשטוקן יורד ל-0 נקודות פגיעה.',
+          spatter: 'נתזים כשאסימון שנמצא בתוך רמת דם נפגע.',
+          trail: 'שובלים כשאסימון שנמצא בתוך רמת דם זז.',
+          pool: 'שלולית כשאסימון יורד ל-0 נקודות פגיעה.',
           trailSpacing: 'משבצות בין טיפות לאורך תנועה (1 עד 10). דימום כבד מקטין זאת בחצי.',
           trailMax: 'מספר הטיפות המרבי בתנועה אחת (1 עד 20).',
           poolOn:
-            'מתי השלולית מונחת: zero (ב-0 נקודות פגיעה) או dead (כש-DeathTracker מסמן את הטוקן כמת).',
+            'מתי השלולית מונחת: zero (ב-0 נקודות פגיעה) או dead (כש-DeathTracker מסמן את האסימון כמת).',
           pageCap: 'מספר תמונות הדם המרבי בעמוד אחד (10 עד 500). הישנות ביותר מוסרות ראשונות.',
           lifetime: 'דקות עד שהדם מוסר מעצמו (0 עד 1440). 0 משאיר אותו עד לניקוי.',
           colour: 'צבע הדם של ברירת המחדל: שם של צבע או צבע הקסדצימלי.',
@@ -5898,12 +5898,12 @@ const BloodandHonorMod = (() => {
         colFunction: 'פונקציה',
         colDesc: 'מה היא עושה',
         rows: {
-          spatter: 'הנחת נתז ליד טוקן עכשיו. הגודל הוא אחוז מרוחב הטוקן. מחזירה את התמונה.',
-          pool: 'הנחת שלולית מתחת לטוקן עכשיו. מחזירה את התמונה.',
-          trail: 'הנחת שובל לאורך רשימת נקודות, או לאורך התנועה האחרונה של הטוקן.',
+          spatter: 'הנחת נתז ליד אסימון עכשיו. הגודל הוא אחוז מרוחב האסימון. מחזירה את התמונה.',
+          pool: 'הנחת שלולית מתחת לאסימון עכשיו. מחזירה את התמונה.',
+          trail: 'הנחת שובל לאורך רשימת נקודות, או לאורך התנועה האחרונה של האסימון.',
           check:
-            'בדיקת טוקן אחרי שהמוד שלכם שינה את נקודות הפגיעה שלו (Roll20 אינו מפעיל אירוע במקרה כזה).',
-          clear: 'הסרת דם מעמוד, מסביב לטוקן או מכל העמודים. מחזירה את המספר.',
+            'בדיקת אסימון אחרי שהמוד שלכם שינה את נקודות הפגיעה שלו (Roll20 אינו מפעיל אירוע במקרה כזה).',
+          clear: 'הסרת דם מעמוד, מסביב לאסימון או מכל העמודים. מחזירה את המספר.',
           count: 'כמה דם רשום בעמוד.',
           isEnabled: 'האם הדם פועל, למשחק או לעמוד.',
         },
@@ -5921,10 +5921,10 @@ const BloodandHonorMod = (() => {
       troubleshooting: {
         heading: 'פתרון בעיות',
         points: [
-          'אין דם: ודאו שההגדרה דם פועלת ושהעמוד פועל, שלטוקן יש ערך וערך מרבי בפס נקודות הפגיעה, ושההגדרה מי מדמם כוללת אותו. !blood status מראה איזה פס נקרא.',
+          'אין דם: ודאו שההגדרה דם פועלת ושהעמוד פועל, שלאסימון יש ערך וערך מרבי בפס נקודות הפגיעה, ושההגדרה מי מדמם כוללת אותו. !blood status מראה איזה פס נקרא.',
           'הדם הונח אבל אינו נראה: לחצו על הבאה לחזית. תמונת המפה עלולה להצטייר מעל דם שנוצר לפני שמישהו פתח את העמוד.',
           'יותר מדי דם: הנמיכו את התקרה, קבעו משך חיים או הנמיכו את הסיכויים בכרטיס כמויות.',
-          'נזק ממוד אחר אינו משאיר דם: ודאו שההגדרה "מעקב אחר שינויי נקודות פגיעה של מודים אחרים" פועלת, ושהטוקן נמצא בעמוד שבו אתם או השחקנים נמצאים.',
+          'נזק ממוד אחר אינו משאיר דם: ודאו שההגדרה "מעקב אחר שינויי נקודות פגיעה של מודים אחרים" פועלת, ושהאסימון נמצא בעמוד שבו אתם או השחקנים נמצאים.',
           'התמונה שלכם נדחית: היא חייבת להיות מועלית לספריית Roll20 שלכם. מודים אינם יכולים להשתמש באמנות מה-Marketplace.',
         ],
       },
@@ -6159,7 +6159,7 @@ const BloodandHonorMod = (() => {
       configReset: 'Minden beállítást visszaállít az alapértelmezettre.',
       status:
         'Megmutatja az egyes oldalakon lévő vért, a szinteket, az életerőpont-sávot és a megtalált más Modokat.',
-      journal: 'Újraépíti a Help és a Command Deck jegyzetet.',
+      journal: 'Újraépíti a Help és a Parancspult jegyzetet.',
       help: 'Megmutatja ezt a listát.',
       ids: 'Adj egy parancshoz --ids id1,id2 kiegészítést, hogy kijelölés helyett megnevezd a tokeneket.',
     },
@@ -6484,7 +6484,7 @@ const BloodandHonorMod = (() => {
       menu: 'Menu',
       back: 'Indietro',
       reset: 'Ripristina',
-      rebuild: 'Ricrea gli handout',
+      rebuild: 'Ricrea le dispense',
       addLevel: 'Aggiungi un livello',
       replace: 'Cambia',
       default: 'Originale',
@@ -6640,7 +6640,7 @@ const BloodandHonorMod = (() => {
       configReset: 'Riporta ogni impostazione al valore predefinito.',
       status:
         'Mostra il sangue su ogni pagina, i livelli, la barra dei punti ferita e gli altri Mod trovati.',
-      journal: 'Ricrea gli handout Help e Command Deck.',
+      journal: 'Ricrea le dispense Help e Pannello comandi.',
       help: 'Mostra questo elenco.',
       ids: 'Aggiungi --ids id1,id2 a un comando per indicare i token invece di selezionarli.',
     },
@@ -6673,7 +6673,7 @@ const BloodandHonorMod = (() => {
       imageRemoved: 'Immagine rimossa.',
       settingChanged: '{setting}: {value}.',
       resetDone: 'Ogni impostazione è tornata al valore predefinito.',
-      journalRebuilt: 'Handout {help} e {deck} ricreati.',
+      journalRebuilt: 'Dispense {help} e {deck} ricreate.',
     },
     ready: {
       body: 'Blood and Honor {version} è pronto.',
@@ -6714,7 +6714,7 @@ const BloodandHonorMod = (() => {
       settingRejected: '{value} non è un valore valido per {setting}.',
     },
     deck: {
-      subtitle: 'Pannello dei comandi',
+      subtitle: 'Pannello comandi',
       menuTitle: 'Menu',
       menuDesc: "Il menu, che cosa c'è su ogni pagina, le impostazioni e l'aiuto.",
       switchTitle: 'Interruttori',
@@ -6726,8 +6726,8 @@ const BloodandHonorMod = (() => {
       selectedTitle: 'Token selezionati',
       selectedDesc: 'Regole per i personaggi dei token selezionati.',
       toolsTitle: 'Configurazione',
-      toolsDesc: 'Livelli di sangue, quantità, immagini e handout.',
-      footer: "Le istruzioni complete sono nell'handout {help}.",
+      toolsDesc: 'Livelli di sangue, quantità, immagini e dispense.',
+      footer: 'Le istruzioni complete sono nella dispensa {help}.',
     },
     handout: {
       versionLabel: 'Versione',
@@ -6822,7 +6822,7 @@ const BloodandHonorMod = (() => {
         colKey: 'Impostazione',
         colDesc: 'Che cosa fa',
         rows: {
-          language: 'Lingua di menu, messaggi e handout.',
+          language: 'Lingua di menu, messaggi e dispense.',
           enabled: 'Interruttore generale per tutto il sangue automatico.',
           hpBar:
             'La barra che contiene i punti ferita: auto, 1, 2 o 3. Auto segue DeathTracker, poi HealthColors, poi la barra 1.',
@@ -6907,7 +6907,7 @@ const BloodandHonorMod = (() => {
         maintainer: 'Versione 1.0 di',
         support: 'Segnala i problemi sul forum di Roll20 o su GitHub.',
       },
-      footer: "I pulsanti per ogni comando sono nell'handout {deck}.",
+      footer: 'I pulsanti per ogni comando sono nella dispensa {deck}.',
     },
   };
 
@@ -7117,7 +7117,7 @@ const BloodandHonorMod = (() => {
       config: '設定を表示するか、1 つ変更します。',
       configReset: 'すべての設定をデフォルトに戻します。',
       status: '各ページの血、段階、ヒット・ポイントのバー、見つかった他の Mod を表示します。',
-      journal: 'Help と Command Deck のハンドアウトを再作成します。',
+      journal: 'Help とコマンドデッキのハンドアウトを再作成します。',
       help: 'この一覧を表示します。',
       ids: 'コマンドに --ids id1,id2 を付けると、選択する代わりにトークンを指定できます。',
     },
@@ -7588,7 +7588,7 @@ const BloodandHonorMod = (() => {
       config: '설정을 표시하거나 하나를 변경합니다.',
       configReset: '모든 설정을 기본값으로 되돌립니다.',
       status: '각 페이지의 피, 단계, 히트 포인트 바, 발견된 다른 Mod를 표시합니다.',
-      journal: 'Help 및 Command Deck 핸드아웃을 다시 만듭니다.',
+      journal: 'Help 및 명령 덱 핸드아웃을 다시 만듭니다.',
       help: '이 목록을 표시합니다.',
       ids: '명령어에 --ids id1,id2를 붙이면 토큰을 선택하는 대신 직접 지정할 수 있습니다.',
     },
@@ -7659,7 +7659,7 @@ const BloodandHonorMod = (() => {
       settingRejected: '{value}: {setting}에 사용할 수 없는 값입니다.',
     },
     deck: {
-      subtitle: '명령어 덱',
+      subtitle: '명령 덱',
       menuTitle: '메뉴',
       menuDesc: '메뉴, 각 페이지의 상태, 설정, 도움말.',
       switchTitle: '스위치',
@@ -7909,7 +7909,7 @@ const BloodandHonorMod = (() => {
       menu: 'Menu',
       back: 'Wstecz',
       reset: 'Przywróć',
-      rebuild: 'Odbuduj handouty',
+      rebuild: 'Odbuduj notatki',
       addLevel: 'Dodaj poziom',
       replace: 'Zastąp',
       default: 'Oryginał',
@@ -8062,7 +8062,7 @@ const BloodandHonorMod = (() => {
       configReset: 'Przywróć wszystkim ustawieniom wartości domyślne.',
       status:
         'Pokaż krew na każdej stronie, poziomy, pasek punktów wytrzymałości i znalezione inne Mody.',
-      journal: 'Odbuduj handouty Help i Command Deck.',
+      journal: 'Odbuduj notatki Help i Panel poleceń.',
       help: 'Pokaż tę listę.',
       ids: 'Dodaj --ids id1,id2 do polecenia, aby wskazać żetony zamiast je zaznaczać.',
     },
@@ -8095,7 +8095,7 @@ const BloodandHonorMod = (() => {
       imageRemoved: 'Usunięto obraz.',
       settingChanged: '{setting}: {value}.',
       resetDone: 'Wszystkie ustawienia wróciły do wartości domyślnych.',
-      journalRebuilt: 'Odbudowano handouty {help} i {deck}.',
+      journalRebuilt: 'Odbudowano notatki {help} i {deck}.',
     },
     ready: {
       body: 'Blood and Honor {version} jest gotowy.',
@@ -8145,8 +8145,8 @@ const BloodandHonorMod = (() => {
       selectedTitle: 'Zaznaczone żetony',
       selectedDesc: 'Reguły dla postaci zaznaczonych żetonów.',
       toolsTitle: 'Konfiguracja',
-      toolsDesc: 'Poziomy krwi, ilości, obrazy i handouty.',
-      footer: 'Pełna instrukcja znajduje się w handoucie {help}.',
+      toolsDesc: 'Poziomy krwi, ilości, obrazy i notatki.',
+      footer: 'Pełna instrukcja znajduje się w notatce {help}.',
     },
     handout: {
       versionLabel: 'Wersja',
@@ -8241,7 +8241,7 @@ const BloodandHonorMod = (() => {
         colKey: 'Ustawienie',
         colDesc: 'Co robi',
         rows: {
-          language: 'Język menu, komunikatów i handoutów.',
+          language: 'Język menu, komunikatów i notatek.',
           enabled: 'Główny wyłącznik całej automatycznej krwi.',
           hpBar:
             'Pasek z punktami wytrzymałości: auto, 1, 2 lub 3. Auto podąża za DeathTrackerem, potem za HealthColors, potem używa paska 1.',
@@ -8328,7 +8328,7 @@ const BloodandHonorMod = (() => {
         maintainer: 'Wersja 1.0:',
         support: 'Problemy zgłaszaj na forum Roll20 albo na GitHubie.',
       },
-      footer: 'Przyciski do wszystkich poleceń są w handoucie {deck}.',
+      footer: 'Przyciski do wszystkich poleceń są w notatce {deck}.',
     },
   };
 
@@ -8542,7 +8542,7 @@ const BloodandHonorMod = (() => {
       configReset: 'Repõe todas as definições nos valores predefinidos.',
       status:
         'Mostra o sangue em cada página, os níveis, a barra de pontos de vida e os outros Mods encontrados.',
-      journal: 'Recria os folhetos Help e Command Deck.',
+      journal: 'Recria os folhetos Help e Painel de comandos.',
       help: 'Mostra esta lista.',
       ids: 'Acrescente --ids id1,id2 a um comando para indicar tokens em vez de os selecionar.',
     },
@@ -8583,7 +8583,7 @@ const BloodandHonorMod = (() => {
     },
     errors: {
       hint: 'Escreva !blood help para ver os comandos.',
-      gmOnly: 'Só o GM pode usar este comando.',
+      gmOnly: 'Só o Mestre pode usar este comando.',
       noTokens: 'Selecione primeiro um ou mais tokens.',
       onOrOff: 'Indique on ou off.',
       badScope: 'Indique page, selected ou all.',
@@ -8683,7 +8683,7 @@ const BloodandHonorMod = (() => {
         points: [
           'A cor predefinida do sangue é uma definição: red, green, black, blue, purple, orange, yellow, white ou qualquer cor hexadecimal.',
           'Selecione tokens e use Cor do sangue, Sangra ou Nunca sangra para definir uma regra. A regra fica guardada para a personagem, por isso todas as cópias de um monstro a seguem. Um token sem personagem guarda a sua própria regra.',
-          'As palavras da versão 0.8 nas notas do GM de um token continuam a funcionar: noblood, e bloodcolor_ seguido do nome de uma cor.',
+          'As palavras da versão 0.8 nas notas do Mestre de um token continuam a funcionar: noblood, e bloodcolor_ seguido do nome de uma cor.',
           'Desligue uma página para impedir o sangue nela, por exemplo numa cidade ou num mapa do mundo.',
           'Um rasto mostra para onde foi uma criatura ferida. Se isso puder denunciar um monstro escondido, defina Quem sangra como Apenas jogadores ou desligue a página.',
         ],
@@ -8705,13 +8705,13 @@ const BloodandHonorMod = (() => {
           'DeathTracker 1.0 ou posterior: em Automático é usada a mesma barra de pontos de vida; o primeiro nível de sangue pode seguir o limiar de Ensanguentado dele; e a poça pode ser colocada quando ele marca um token como morto (para uma personagem de jogador, depois de três falhas em testes de resistência contra a morte).',
           'HealthColors: em Automático, a barra de pontos de vida dele é usada quando o DeathTracker não está instalado. O HealthColors pinta o token, o DeathTracker marca-o e o Blood and Honor marca o chão.',
           'TokenMod e SmartAoE: os pontos de vida e os movimentos que alteram são detetados de imediato.',
-          'AlterBars e outros Mods que alteram uma barra sem o comunicar: os pontos de vida dos tokens nas páginas em que estão os jogadores ou o GM são verificados de novo pouco depois de cada comando de Mod. Isto pode ser desligado nas definições.',
+          'AlterBars e outros Mods que alteram uma barra sem o comunicar: os pontos de vida dos tokens nas páginas em que estão os jogadores ou o Mestre são verificados de novo pouco depois de cada comando de Mod. Isto pode ser desligado nas definições.',
           'Combat Encounter Director 1.0.3 ou posterior: a reposição e o carregamento de um encontro podem limpar o sangue.',
         ],
       },
       commands: {
         heading: 'Comandos',
-        intro: 'Todos os comandos são para o GM. Cada botão do menu executa um deles.',
+        intro: 'Todos os comandos são para o Mestre. Cada botão do menu executa um deles.',
         colCommand: 'Comando',
         colDesc: 'O que faz',
       },
@@ -8749,7 +8749,7 @@ const BloodandHonorMod = (() => {
           amounts: 'O que significam Ligeiro, Médio e Intenso. Veja !blood amount.',
           images: 'As nove imagens predefinidas e as adicionais. Veja !blood image.',
           showReadyMessage:
-            'Se um cartão é sussurrado ao GM sempre que o Mod arranca, com botões para o menu, a Ajuda, as Definições e Ocultar ao carregar. Desativado por predefinição.',
+            'Se um cartão é sussurrado ao Mestre sempre que o Mod arranca, com botões para o menu, a Ajuda, as Definições e Ocultar ao carregar. Desativado por predefinição.',
         },
       },
       api: {
@@ -8778,7 +8778,7 @@ const BloodandHonorMod = (() => {
           'Não há script para editar. As imagens estão incluídas e a barra de pontos de vida é uma definição.',
           '!clearblood é agora !blood clear, e apaga o sangue em vez de o mover para o canto.',
           'Para remover o sangue deixado pela 0.8, use !blood clear all --sweep.',
-          'noblood e bloodcolor_ nas notas do GM continuam a funcionar. As cores correspondem agora aos seus nomes.',
+          'noblood e bloodcolor_ nas notas do Mestre continuam a funcionar. As cores correspondem agora aos seus nomes.',
           'As poças são colocadas uma vez por cada queda, não a cada alteração em 0.',
         ],
       },
@@ -8788,7 +8788,7 @@ const BloodandHonorMod = (() => {
           'Sem sangue: verifique se o Sangue está ligado e a página está ligada, se o token tem um valor e um máximo na barra de pontos de vida e se Quem sangra o inclui. !blood status mostra qual a barra que é lida.',
           'O sangue foi colocado mas não se vê: prima Trazer para a frente. A imagem do mapa pode ser desenhada por cima do sangue criado antes de alguém abrir a página.',
           'Sangue a mais: baixe o limite, defina uma duração ou baixe as probabilidades no cartão Quantidades.',
-          'O dano de outro Mod não deixa sangue: confirme que "Vigiar alterações de pontos de vida de outros Mods" está ligado e que o token está numa página onde esteja o GM ou os jogadores.',
+          'O dano de outro Mod não deixa sangue: confirme que "Vigiar alterações de pontos de vida de outros Mods" está ligado e que o token está numa página onde esteja o Mestre ou os jogadores.',
           'A sua imagem é recusada: tem de ser carregada para a sua biblioteca do Roll20. A arte do Marketplace não pode ser usada por Mods.',
         ],
       },
@@ -9022,7 +9022,7 @@ const BloodandHonorMod = (() => {
       configReset: 'Volta todas as configurações ao padrão.',
       status:
         'Mostra o sangue em cada página, os níveis, a barra de pontos de vida e os outros Mods encontrados.',
-      journal: 'Recria os folhetos Help e Command Deck.',
+      journal: 'Recria os folhetos Help e Painel de comandos.',
       help: 'Mostra esta lista.',
       ids: 'Adicione --ids id1,id2 a um comando para indicar tokens em vez de selecioná-los.',
     },
@@ -9348,7 +9348,7 @@ const BloodandHonorMod = (() => {
       menu: 'Меню',
       back: 'Назад',
       reset: 'Сбросить',
-      rebuild: 'Пересоздать материалы',
+      rebuild: 'Пересоздать раздаточные материалы',
       addLevel: 'Добавить уровень',
       replace: 'Сменить',
       default: 'Обычное',
@@ -9501,7 +9501,7 @@ const BloodandHonorMod = (() => {
       config: 'Показать настройки или изменить одну из них.',
       configReset: 'Вернуть все настройки к значениям по умолчанию.',
       status: 'Показать кровь на каждой странице, уровни, полоску хитов и найденные другие Моды.',
-      journal: 'Пересоздать материалы Help и Command Deck.',
+      journal: 'Пересоздать раздаточные материалы Help и Панель команд.',
       help: 'Показать этот список.',
       ids: 'Добавьте к команде --ids id1,id2, чтобы указать токены, не выбирая их.',
     },
@@ -9534,7 +9534,7 @@ const BloodandHonorMod = (() => {
       imageRemoved: 'Изображение удалено.',
       settingChanged: '{setting}: {value}.',
       resetDone: 'Все настройки возвращены к значениям по умолчанию.',
-      journalRebuilt: 'Материалы пересозданы: {help} и {deck}.',
+      journalRebuilt: 'Раздаточные материалы пересозданы: {help} и {deck}.',
     },
     ready: {
       body: 'Blood and Honor {version} готов.',
@@ -9585,8 +9585,8 @@ const BloodandHonorMod = (() => {
       selectedTitle: 'Выбранные токены',
       selectedDesc: 'Правила для персонажей выбранных токенов.',
       toolsTitle: 'Настройка',
-      toolsDesc: 'Уровни крови, количество, изображения и материалы.',
-      footer: 'Полные инструкции — в материале {help}.',
+      toolsDesc: 'Уровни крови, количество, изображения и раздаточные материалы.',
+      footer: 'Полные инструкции — в раздаточном материале {help}.',
     },
     handout: {
       versionLabel: 'Версия',
@@ -9681,7 +9681,7 @@ const BloodandHonorMod = (() => {
         colKey: 'Настройка',
         colDesc: 'Что делает',
         rows: {
-          language: 'Язык меню, сообщений и материалов.',
+          language: 'Язык меню, сообщений и раздаточных материалов.',
           enabled: 'Главный переключатель всей автоматической крови.',
           hpBar:
             'Полоска, в которой хранятся хиты: auto, 1, 2 или 3. Auto следует за DeathTracker, затем за HealthColors, затем берёт полоску 1.',
@@ -9766,7 +9766,7 @@ const BloodandHonorMod = (() => {
         maintainer: 'Версия 1.0:',
         support: 'Сообщайте о проблемах на форуме Roll20 или на GitHub.',
       },
-      footer: 'Кнопки для всех команд — в материале {deck}.',
+      footer: 'Кнопки для всех команд — в раздаточном материале {deck}.',
     },
   };
 
@@ -9787,8 +9787,8 @@ const BloodandHonorMod = (() => {
     },
     sections: {
       clear: 'Limpiar sangre',
-      byHand: 'Poner sangre en los tokens seleccionados',
-      selected: 'Reglas para los tokens seleccionados',
+      byHand: 'Poner sangre en las fichas seleccionadas',
+      selected: 'Reglas para las fichas seleccionadas',
       setUp: 'Configurar',
       general: 'General',
       hp: 'Puntos de golpe',
@@ -9826,7 +9826,7 @@ const BloodandHonorMod = (() => {
       menu: 'Menú',
       back: 'Atrás',
       reset: 'Restablecer',
-      rebuild: 'Reconstruir handouts',
+      rebuild: 'Reconstruir documentos',
       addLevel: 'Añadir un nivel',
       replace: 'Sustituir',
       default: 'Por defecto',
@@ -9854,7 +9854,7 @@ const BloodandHonorMod = (() => {
         all: 'Todos',
         players: 'Solo jugadores',
         npcs: 'Solo PNJ',
-        selected: 'Solo los tokens elegidos',
+        selected: 'Solo las fichas elegidas',
       },
       poolOn: {
         zero: 'A 0 puntos de golpe',
@@ -9882,7 +9882,7 @@ const BloodandHonorMod = (() => {
     amountFields: {
       min: 'Mínimo de salpicaduras por golpe',
       max: 'Máximo de salpicaduras por golpe',
-      size: 'Tamaño de la salpicadura (% del ancho del token)',
+      size: 'Tamaño de la salpicadura (% del ancho de la ficha)',
       hit: 'Probabilidad de sangre al recibir un golpe',
       move: 'Probabilidad de rastro al moverse',
     },
@@ -9911,11 +9911,11 @@ const BloodandHonorMod = (() => {
       barFrom: 'Auto: la barra que usa {mod}.',
       needsDeathTracker: 'Requiere DeathTracker 1.0 o posterior.',
       levels:
-        'Un token sangra cuando sus puntos de golpe están en un nivel o por debajo. El nivel más bajo alcanzado fija la cantidad.',
+        'Una ficha sangra cuando sus puntos de golpe están en un nivel o por debajo. El nivel más bajo alcanzado fija la cantidad.',
       followBloodied:
         'El primer nivel empieza en el umbral Ensangrentado de DeathTracker: {percent}%.',
       amounts:
-        'Qué significan Leve, Media y Intensa. Los tamaños son un porcentaje del ancho del token.',
+        'Qué significan Leve, Media y Intensa. Los tamaños son un porcentaje del ancho de la ficha.',
       images:
         'Sustituye una imagen pegando una dirección, o selecciona un gráfico en el mapa y pulsa Sustituir dejando la dirección vacía.',
     },
@@ -9938,7 +9938,7 @@ const BloodandHonorMod = (() => {
     },
     status: {
       unnamedPage: 'Página sin nombre',
-      unnamed: 'Token sin nombre',
+      unnamed: 'Ficha sin nombre',
       fromSetting: 'tu ajuste',
       fromDefault: 'el valor por defecto',
       bar: 'Barra {bar} (según {from})',
@@ -9955,23 +9955,23 @@ const BloodandHonorMod = (() => {
       onOff: 'Activa o desactiva la sangre para toda la partida.',
       page: 'Activa o desactiva la sangre en la página en la que estás.',
       clear:
-        'Quita la sangre: de tu página (por defecto), de alrededor de los tokens seleccionados o de todas las páginas. --sweep quita también la sangre de la que el Mod ha perdido la pista y la que dejó la versión 0.8.',
+        'Quita la sangre: de tu página (por defecto), de alrededor de las fichas seleccionadas o de todas las páginas. --sweep quita también la sangre de la que el Mod ha perdido la pista y la que dejó la versión 0.8.',
       undo: 'Quita la sangre del último golpe o movimiento.',
       front: 'Vuelve a poner la sangre de tu página por delante de la imagen del mapa.',
-      spatter: 'Pone una salpicadura en cada token seleccionado.',
-      pool: 'Pone un charco bajo cada token seleccionado.',
-      trail: 'Pone un rastro a lo largo del último movimiento de cada token seleccionado.',
+      spatter: 'Pone una salpicadura en cada ficha seleccionada.',
+      pool: 'Pone un charco bajo cada ficha seleccionada.',
+      trail: 'Pone un rastro a lo largo del último movimiento de cada ficha seleccionada.',
       setColour:
-        'Fija el color de la sangre de los personajes de los tokens seleccionados: red, green, black, blue, purple, orange, yellow, white o un color hexadecimal como #3a7d2c.',
+        'Fija el color de la sangre de los personajes de las fichas seleccionadas: red, green, black, blue, purple, orange, yellow, white o un color hexadecimal como #3a7d2c.',
       setBleed:
-        'Hace que los personajes de los tokens seleccionados sangren o no sangren nunca. Con Quién sangra en Solo los tokens elegidos, así es como se eligen.',
+        'Hace que los personajes de las fichas seleccionadas sangren o no sangren nunca. Con Quién sangra en Solo las fichas elegidas, así es como se eligen.',
       setClear:
-        'Quita las reglas de color y de sangrado de los personajes de los tokens seleccionados.',
+        'Quita las reglas de color y de sangrado de los personajes de las fichas seleccionadas.',
       level:
         'Cambia un nivel de sangre: su porcentaje de los puntos de golpe máximos y su cantidad.',
       levelManage: 'Añade un nivel, quita uno o vuelve a los niveles por defecto.',
       amount:
-        'Fija qué significa una cantidad: mínimo y máximo de salpicaduras por golpe (1-5), tamaño como porcentaje del ancho del token (25-300), probabilidad al recibir un golpe y probabilidad de rastro al moverse (0-100).',
+        'Fija qué significa una cantidad: mínimo y máximo de salpicaduras por golpe (1-5), tamaño como porcentaje del ancho de la ficha (25-300), probabilidad al recibir un golpe y probabilidad de rastro al moverse (0-100).',
       amountReset: 'Vuelve a las cantidades por defecto.',
       imageSet:
         'Sustituye una de las nueve imágenes por defecto (spatter1 a spatter6, pool1 a pool3), la restaura o la desactiva. Sin dirección, se usa el gráfico seleccionado.',
@@ -9982,13 +9982,13 @@ const BloodandHonorMod = (() => {
       configReset: 'Devuelve todos los ajustes a sus valores por defecto.',
       status:
         'Muestra la sangre de cada página, los niveles, la barra de puntos de golpe y los otros Mods encontrados.',
-      journal: 'Reconstruye los handouts de Ayuda y Command Deck.',
+      journal: 'Reconstruye los documentos de Ayuda y Panel de comandos.',
       help: 'Muestra esta lista.',
-      ids: 'Añade --ids id1,id2 a un comando para indicar los tokens en lugar de seleccionarlos.',
+      ids: 'Añade --ids id1,id2 a un comando para indicar las fichas en lugar de seleccionarlos.',
     },
     messages: {
       readyHint:
-        'La sangre se pone en el mapa a medida que los tokens resultan heridos. Escribe <code>{command}</code> para abrir el menú. No hace falta configurar nada.',
+        'La sangre se pone en el mapa a medida que las fichas resultan heridas. Escribe <code>{command}</code> para abrir el menú. No hace falta configurar nada.',
       noImages:
         'Blood and Honor no tiene imágenes que usar: todas están desactivadas. Abre !blood image list y restaura alguna.',
       cleared: 'Sangre quitada: {count}.',
@@ -10015,7 +10015,7 @@ const BloodandHonorMod = (() => {
       imageRemoved: 'Imagen quitada.',
       settingChanged: '{setting}: {value}.',
       resetDone: 'Todos los ajustes han vuelto a sus valores por defecto.',
-      journalRebuilt: 'Se han reconstruido los handouts {help} y {deck}.',
+      journalRebuilt: 'Se han reconstruido los documentos {help} y {deck}.',
     },
     ready: {
       body: 'Blood and Honor {version} está listo.',
@@ -10024,7 +10024,7 @@ const BloodandHonorMod = (() => {
     errors: {
       hint: 'Escribe !blood help para ver los comandos.',
       gmOnly: 'Solo el DJ puede usar este comando.',
-      noTokens: 'Selecciona primero uno o más tokens.',
+      noTokens: 'Selecciona primero una o más fichas.',
       onOrOff: 'Indica on u off.',
       badScope: 'Indica page, selected o all.',
       badAmountName: '{name} no es una cantidad. Usa light, moderate o heavy.',
@@ -10059,41 +10059,41 @@ const BloodandHonorMod = (() => {
       switchTitle: 'Interruptores',
       switchDesc: 'Sangre para toda la partida o para la página en la que estás.',
       clearTitle: 'Limpiar',
-      clearDesc: 'Quita la sangre de tu página o de alrededor de los tokens seleccionados.',
+      clearDesc: 'Quita la sangre de tu página o de alrededor de las fichas seleccionadas.',
       byHandTitle: 'Poner sangre a mano',
-      byHandDesc: 'Selecciona primero los tokens. Un rastro sigue el último movimiento.',
-      selectedTitle: 'Tokens seleccionados',
-      selectedDesc: 'Reglas para los personajes de los tokens seleccionados.',
+      byHandDesc: 'Selecciona primero las fichas. Un rastro sigue el último movimiento.',
+      selectedTitle: 'Fichas seleccionadas',
+      selectedDesc: 'Reglas para los personajes de las fichas seleccionadas.',
       toolsTitle: 'Configurar',
-      toolsDesc: 'Niveles de sangre, cantidades, imágenes y los handouts.',
-      footer: 'Las instrucciones completas están en el handout {help}.',
+      toolsDesc: 'Niveles de sangre, cantidades, imágenes y los documentos.',
+      footer: 'Las instrucciones completas están en el documento {help}.',
     },
     handout: {
       versionLabel: 'Versión',
       subtitle: 'Sangre en el mapa a medida que avanza el combate',
       overview: {
         heading: 'Resumen',
-        body: 'Blood and Honor deja sangre en el mapa sin necesidad de comandos: una salpicadura cuando un token herido recibe un golpe, un rastro cuando se mueve y un charco cuando cae a 0 puntos de golpe. La sangre son gráficos normales en la capa de mapa, así que se queda donde cayó hasta que la limpies.',
+        body: 'Blood and Honor deja sangre en el mapa sin necesidad de comandos: una salpicadura cuando una ficha herida recibe un golpe, un rastro cuando se mueve y un charco cuando cae a 0 puntos de golpe. La sangre son gráficos normales en la capa de mapa, así que se queda donde cayó hasta que la limpies.',
       },
       quickStart: {
         heading: 'Inicio rápido',
         steps: [
           'Instala el Mod. Incluye imágenes de sangre por defecto, así que no hay nada que editar.',
-          'Lleva los puntos de golpe en una barra del token que tenga máximo. En Auto, el Mod sigue la barra que usa DeathTracker o HealthColors; si no hay ninguno, la barra 1.',
-          'Daña un token hasta la mitad de sus puntos de golpe o menos y aparecerá sangre. Muévelo y dejará un rastro. Bájalo a 0 y dejará un charco.',
+          'Lleva los puntos de golpe en una barra de la ficha que tenga máximo. En Auto, el Mod sigue la barra que usa DeathTracker o HealthColors; si no hay ninguno, la barra 1.',
+          'Daña una ficha hasta la mitad de sus puntos de golpe o menos y aparecerá sangre. Muévela y dejará un rastro. Bájala a 0 y dejará un charco.',
           'Escribe !blood para abrir el menú: desde ahí puedes limpiar la sangre y elegir quién sangra, los niveles, los colores y las imágenes.',
         ],
       },
       bleeding: {
         heading: 'Qué sangra y cuándo',
         points: [
-          'Solo sangran los tokens de la capa de tokens que tienen un valor de puntos de golpe y un máximo. Una barra vacía nunca cuenta como 0.',
-          'Salpicadura: los puntos de golpe han bajado y el token está dentro de un nivel de sangre. Cuanto más fuerte el golpe, mayor la salpicadura.',
-          'Rastro: el token se ha movido estando dentro de un nivel de sangre. Las gotas siguen el camino recorrido, puntos de ruta incluidos.',
-          'Charco: los puntos de golpe han pasado de más de 0 a 0 o menos, una vez por cada caída. Con DeathTracker, el charco puede esperar hasta que el token esté muerto.',
-          'Quién sangra es un ajuste: todos, solo jugadores, solo PNJ o solo los tokens que elijas.',
-          'Un token curado por encima del primer nivel deja de sangrar. Un token a 0 no deja rastro.',
-          'El tamaño de la sangre sigue al token: una criatura Grande deja manchas más grandes.',
+          'Solo sangran las fichas de la capa de fichas que tienen un valor de puntos de golpe y un máximo. Una barra vacía nunca cuenta como 0.',
+          'Salpicadura: los puntos de golpe han bajado y la ficha está dentro de un nivel de sangre. Cuanto más fuerte el golpe, mayor la salpicadura.',
+          'Rastro: la ficha se ha movido estando dentro de un nivel de sangre. Las gotas siguen el camino recorrido, puntos de ruta incluidos.',
+          'Charco: los puntos de golpe han pasado de más de 0 a 0 o menos, una vez por cada caída. Con DeathTracker, el charco puede esperar hasta que la ficha esté muerta.',
+          'Quién sangra es un ajuste: todos, solo jugadores, solo PNJ o solo las fichas que elijas.',
+          'Una ficha curada por encima del primer nivel deja de sangrar. Una ficha a 0 no deja rastro.',
+          'El tamaño de la sangre sigue a la ficha: una criatura Grande deja manchas más grandes.',
         ],
       },
       levels: {
@@ -10108,7 +10108,7 @@ const BloodandHonorMod = (() => {
       clearing: {
         heading: 'Limpiar la sangre',
         points: [
-          'Limpiar página quita la sangre de la página en la que estás. Limpiar alrededor de la selección quita la sangre cercana a los tokens seleccionados. Limpiar todas las páginas lo quita todo.',
+          'Limpiar página quita la sangre de la página en la que estás. Limpiar alrededor de la selección quita la sangre cercana a las fichas seleccionadas. Limpiar todas las páginas lo quita todo.',
           'Deshacer lo último quita la sangre del último golpe o movimiento.',
           'Cada página tiene un límite (150 por defecto). Al superarlo, se van primero las gotas de rastro más antiguas, luego las salpicaduras y luego los charcos.',
           'Se puede fijar una duración en minutos, tras la cual la sangre se quita sola.',
@@ -10121,8 +10121,8 @@ const BloodandHonorMod = (() => {
         heading: 'Colores y reglas para un personaje',
         points: [
           'El color de sangre por defecto es un ajuste: red, green, black, blue, purple, orange, yellow, white o cualquier color hexadecimal.',
-          'Selecciona tokens y usa Color de la sangre, Sangra o Nunca sangra para fijar una regla. La regla se guarda para el personaje, así que todas las copias de un monstruo la siguen. Un token sin personaje conserva su propia regla.',
-          'Las palabras de la versión 0.8 en las notas del DJ de un token siguen funcionando: noblood, y bloodcolor_ seguido de un nombre de color.',
+          'Selecciona fichas y usa Color de la sangre, Sangra o Nunca sangra para fijar una regla. La regla se guarda para el personaje, así que todas las copias de un monstruo la siguen. Una ficha sin personaje conserva su propia regla.',
+          'Las palabras de la versión 0.8 en las notas del DJ de una ficha siguen funcionando: noblood, y bloodcolor_ seguido de un nombre de color.',
           'Desactiva una página para que no haya sangre en ella, por ejemplo en una ciudad o un mapa del mundo.',
           'Un rastro muestra por dónde ha ido una criatura herida. Si eso delatara a un monstruo oculto, pon Quién sangra en Solo jugadores o desactiva la página.',
         ],
@@ -10141,10 +10141,10 @@ const BloodandHonorMod = (() => {
       otherMods: {
         heading: 'Funcionamiento con otros Mods',
         points: [
-          'DeathTracker 1.0 o posterior: en Auto se usa la misma barra de puntos de golpe; el primer nivel de sangre puede seguir su umbral Ensangrentado; y el charco puede ponerse cuando marca un token como muerto (para un personaje jugador, tras tres tiradas de salvación contra muerte falladas).',
-          'HealthColors: en Auto se usa su barra de puntos de golpe cuando DeathTracker no está instalado. HealthColors colorea el token, DeathTracker lo marca, Blood and Honor marca el suelo.',
+          'DeathTracker 1.0 o posterior: en Auto se usa la misma barra de puntos de golpe; el primer nivel de sangre puede seguir su umbral Ensangrentado; y el charco puede ponerse cuando marca una ficha como muerta (para un personaje jugador, tras tres tiradas de salvación contra muerte falladas).',
+          'HealthColors: en Auto se usa su barra de puntos de golpe cuando DeathTracker no está instalado. HealthColors colorea la ficha, DeathTracker lo marca, Blood and Honor marca el suelo.',
           'TokenMod y SmartAoE: los puntos de golpe y los movimientos que cambian se detectan al instante.',
-          'AlterBars y otros Mods que cambian una barra sin avisar: los puntos de golpe de los tokens de las páginas en las que están los jugadores o el DJ se vuelven a comprobar poco después de cada comando de Mod. Esto se puede desactivar en los ajustes.',
+          'AlterBars y otros Mods que cambian una barra sin avisar: los puntos de golpe de las fichas de las páginas en las que están los jugadores o el DJ se vuelven a comprobar poco después de cada comando de Mod. Esto se puede desactivar en los ajustes.',
           'Combat Encounter Director 1.0.3 o posterior: el restablecimiento y la carga de un encuentro pueden limpiar la sangre.',
         ],
       },
@@ -10161,22 +10161,22 @@ const BloodandHonorMod = (() => {
         colKey: 'Ajuste',
         colDesc: 'Qué hace',
         rows: {
-          language: 'Idioma de los menús, los mensajes y los handouts.',
+          language: 'Idioma de los menús, los mensajes y los documentos.',
           enabled: 'Interruptor general de toda la sangre automática.',
           hpBar:
             'La barra que contiene los puntos de golpe: auto, 1, 2 o 3. Auto sigue a DeathTracker, luego a HealthColors y luego la barra 1.',
           followBloodied:
             'Activo: el primer nivel de sangre empieza en el umbral Ensangrentado de DeathTracker. Requiere DeathTracker.',
           bleeders:
-            'Quién sangra: all, players, npcs o selected (solo los tokens marcados con set bleed on).',
-          spatter: 'Salpicaduras cuando un token dentro de un nivel de sangre recibe un golpe.',
-          trail: 'Rastros cuando un token dentro de un nivel de sangre se mueve.',
-          pool: 'Un charco cuando un token cae a 0 puntos de golpe.',
+            'Quién sangra: all, players, npcs o selected (solo las fichas marcadas con set bleed on).',
+          spatter: 'Salpicaduras cuando una ficha dentro de un nivel de sangre recibe un golpe.',
+          trail: 'Rastros cuando una ficha dentro de un nivel de sangre se mueve.',
+          pool: 'Un charco cuando una ficha cae a 0 puntos de golpe.',
           trailSpacing:
             'Casillas entre gotas a lo largo de un movimiento (de 1 a 10). El sangrado abundante la reduce a la mitad.',
           trailMax: 'Máximo de gotas por movimiento (de 1 a 20).',
           poolOn:
-            'Cuándo se pone el charco: zero (a 0 puntos de golpe) o dead (cuando DeathTracker marca el token como muerto).',
+            'Cuándo se pone el charco: zero (a 0 puntos de golpe) o dead (cuando DeathTracker marca la ficha como muerta).',
           pageCap:
             'Máximo de gráficos de sangre en una página (de 10 a 500). Los más antiguos se quitan primero.',
           lifetime:
@@ -10200,14 +10200,14 @@ const BloodandHonorMod = (() => {
         colDesc: 'Qué hace',
         rows: {
           spatter:
-            'Pone una salpicadura en un token ahora. El tamaño es un porcentaje del ancho del token. Devuelve el gráfico.',
-          pool: 'Pone un charco bajo un token ahora. Devuelve el gráfico.',
+            'Pone una salpicadura en una ficha ahora. El tamaño es un porcentaje del ancho de la ficha. Devuelve el gráfico.',
+          pool: 'Pone un charco bajo una ficha ahora. Devuelve el gráfico.',
           trail:
-            'Pone un rastro a lo largo de una lista de puntos, o a lo largo del último movimiento del token.',
+            'Pone un rastro a lo largo de una lista de puntos, o a lo largo del último movimiento de la ficha.',
           check:
-            'Evalúa un token después de que tu Mod haya cambiado sus puntos de golpe (Roll20 no genera ningún evento para eso).',
+            'Evalúa una ficha después de que tu Mod haya cambiado sus puntos de golpe (Roll20 no genera ningún evento para eso).',
           clear:
-            'Quita la sangre de una página, de alrededor de un token o de todas las páginas. Devuelve el recuento.',
+            'Quita la sangre de una página, de alrededor de una ficha o de todas las páginas. Devuelve el recuento.',
           count: 'Cuánta sangre hay registrada en una página.',
           isEnabled: 'Si la sangre está activada, para la partida o para una página.',
         },
@@ -10225,10 +10225,10 @@ const BloodandHonorMod = (() => {
       troubleshooting: {
         heading: 'Solución de problemas',
         points: [
-          'No hay sangre: comprueba que Sangre está activada y la página también, que el token tiene un valor y un máximo en la barra de puntos de golpe, y que Quién sangra lo incluye. !blood status muestra qué barra se lee.',
+          'No hay sangre: comprueba que Sangre está activada y la página también, que la ficha tiene un valor y un máximo en la barra de puntos de golpe, y que Quién sangra lo incluye. !blood status muestra qué barra se lee.',
           'Se ha puesto sangre pero no se ve: pulsa Traer al frente. La imagen del mapa puede dibujarse encima de la sangre creada antes de que alguien abriera la página.',
           'Demasiada sangre: baja el límite, fija una duración o baja las probabilidades en la tarjeta Cantidades.',
-          'El daño de otro Mod no deja sangre: asegúrate de que «Vigilar los cambios de puntos de golpe de otros Mods» está activado y de que el token está en una página en la que estáis tú o los jugadores.',
+          'El daño de otro Mod no deja sangre: asegúrate de que «Vigilar los cambios de puntos de golpe de otros Mods» está activado y de que la ficha está en una página en la que estáis tú o los jugadores.',
           'Tu propia imagen se rechaza: debe estar subida a tu biblioteca de Roll20. Los Mods no pueden usar arte del Marketplace.',
         ],
       },
@@ -10248,7 +10248,7 @@ const BloodandHonorMod = (() => {
         maintainer: 'Versión 1.0 por',
         support: 'Informa de los problemas en el foro de Roll20 o en GitHub.',
       },
-      footer: 'Los botones de todos los comandos están en el handout {deck}.',
+      footer: 'Los botones de todos los comandos están en el documento {deck}.',
     },
   };
 
@@ -10461,7 +10461,7 @@ const BloodandHonorMod = (() => {
       configReset: 'Återställ alla inställningar till standard.',
       status:
         'Visa blodet på varje sida, nivåerna, mätaren för kroppspoäng och andra Mods som hittats.',
-      journal: 'Bygg om handouterna Help och Command Deck.',
+      journal: 'Bygg om handouterna Help och Kommandopanel.',
       help: 'Visa den här listan.',
       ids: 'Lägg till --ids id1,id2 i ett kommando för att ange tokens i stället för att markera dem.',
     },
@@ -10502,7 +10502,7 @@ const BloodandHonorMod = (() => {
     },
     errors: {
       hint: 'Skriv !blood help för att se kommandona.',
-      gmOnly: 'Bara GM kan använda det här kommandot.',
+      gmOnly: 'Bara SL kan använda det här kommandot.',
       noTokens: 'Markera en eller flera tokens först.',
       onOrOff: 'Ange on eller off.',
       badScope: 'Ange page, selected eller all.',
@@ -10532,7 +10532,7 @@ const BloodandHonorMod = (() => {
       settingRejected: '{value} är inget giltigt värde för {setting}.',
     },
     deck: {
-      subtitle: 'Kommandotavla',
+      subtitle: 'Kommandopanel',
       menuTitle: 'Meny',
       menuDesc: 'Menyn, vad som finns på varje sida, inställningarna och hjälpen.',
       switchTitle: 'Reglage',
@@ -10601,7 +10601,7 @@ const BloodandHonorMod = (() => {
         points: [
           'Standardfärgen för blod är en inställning: red, green, black, blue, purple, orange, yellow, white eller valfri hexfärg.',
           'Markera tokens och använd Blodfärg, Blöder eller Blöder aldrig för att sätta en regel. Regeln sparas för rollpersonen, så varje kopia av ett monster följer den. En token utan rollperson behåller sin egen regel.',
-          'Orden från version 0.8 i en tokens GM-anteckningar fungerar fortfarande: noblood, och bloodcolor_ följt av ett färgnamn.',
+          'Orden från version 0.8 i en tokens SL-anteckningar fungerar fortfarande: noblood, och bloodcolor_ följt av ett färgnamn.',
           'Stäng av en sida för att stoppa blod där, till exempel för en stad eller en världskarta.',
           'Ett spår visar vart en sårad varelse tog vägen. Om det skulle avslöja ett gömt monster, sätt Vilka som blöder till Bara spelare eller stäng av sidan.',
         ],
@@ -10623,13 +10623,13 @@ const BloodandHonorMod = (() => {
           'DeathTracker 1.0 eller senare: på Auto används samma mätare för kroppspoäng; den första blodnivån kan följa dess tröskel för Blödande; och pölen kan läggas när den markerar en token som död (för en rollperson efter tre misslyckade dödsräddningsslag).',
           'HealthColors: på Auto används dess mätare för kroppspoäng när DeathTracker inte är installerat. HealthColors färgar tokenen, DeathTracker markerar den och Blood and Honor markerar golvet.',
           'TokenMod och SmartAoE: kroppspoäng och förflyttningar som de ändrar upptäcks direkt.',
-          'AlterBars och andra Mods som ändrar en mätare utan att säga till: kroppspoängen för tokens på de sidor där spelarna eller GM befinner sig kontrolleras igen strax efter varje Mod-kommando. Detta kan stängas av i inställningarna.',
+          'AlterBars och andra Mods som ändrar en mätare utan att säga till: kroppspoängen för tokens på de sidor där spelarna eller SL befinner sig kontrolleras igen strax efter varje Mod-kommando. Detta kan stängas av i inställningarna.',
           'Combat Encounter Director 1.0.3 eller senare: återställning och inläsning av ett möte kan rensa blodet.',
         ],
       },
       commands: {
         heading: 'Kommandon',
-        intro: 'Alla kommandon är till för GM. Varje knapp i menyn kör ett av dem.',
+        intro: 'Alla kommandon är till för SL. Varje knapp i menyn kör ett av dem.',
         colCommand: 'Kommando',
         colDesc: 'Vad det gör',
       },
@@ -10666,7 +10666,7 @@ const BloodandHonorMod = (() => {
           amounts: 'Vad Lätt, Måttlig och Kraftig betyder. Se !blood amount.',
           images: 'De nio standardbilderna och eventuella ytterligare bilder. Se !blood image.',
           showReadyMessage:
-            'Om GM får ett kort viskat varje gång Modden startar, med knappar för menyn, Hjälp, Inställningar och Dölj vid start. Av som standard.',
+            'Om SL får ett kort viskat varje gång Modden startar, med knappar för menyn, Hjälp, Inställningar och Dölj vid start. Av som standard.',
         },
       },
       api: {
@@ -10695,7 +10695,7 @@ const BloodandHonorMod = (() => {
           'Det finns inget skript att redigera. Bilder ingår, och mätaren för kroppspoäng är en inställning.',
           '!clearblood heter nu !blood clear, och det raderar blodet i stället för att flytta det till hörnet.',
           'För att ta bort blod som 0.8 lämnat kvar, använd !blood clear all --sweep.',
-          'noblood och bloodcolor_ i GM-anteckningar fungerar fortfarande. Färgerna stämmer nu med sina namn.',
+          'noblood och bloodcolor_ i SL-anteckningar fungerar fortfarande. Färgerna stämmer nu med sina namn.',
           'Pölar läggs en gång för varje fall, inte vid varje ändring på 0.',
         ],
       },
@@ -10785,7 +10785,7 @@ const BloodandHonorMod = (() => {
       menu: 'Menü',
       back: 'Geri',
       reset: 'Sıfırla',
-      rebuild: 'Notları yeniden oluştur',
+      rebuild: 'Belgeleri yeniden oluştur',
       addLevel: 'Seviye ekle',
       replace: 'Değiştir',
       default: 'Orijinal',
@@ -10936,7 +10936,7 @@ const BloodandHonorMod = (() => {
       configReset: 'Tüm ayarları varsayılana döndürür.',
       status:
         "Her sayfadaki kanı, seviyeleri, can puanı çubuğunu ve bulunan diğer Mod'ları gösterir.",
-      journal: 'Help ve Command Deck notlarını yeniden oluşturur.',
+      journal: 'Help ve Komut Paneli belgelerini yeniden oluşturur.',
       help: 'Bu listeyi gösterir.',
       ids: 'Tokenları seçmek yerine kimlikleriyle belirtmek için komuta --ids id1,id2 ekleyin.',
     },
@@ -10969,7 +10969,7 @@ const BloodandHonorMod = (() => {
       imageRemoved: 'Görsel kaldırıldı.',
       settingChanged: '{setting}: {value}.',
       resetDone: 'Tüm ayarlar varsayılana döndü.',
-      journalRebuilt: '{help} ve {deck} notları yeniden oluşturuldu.',
+      journalRebuilt: '{help} ve {deck} belgeleri yeniden oluşturuldu.',
     },
     ready: {
       body: 'Blood and Honor {version} hazır.',
@@ -11019,8 +11019,8 @@ const BloodandHonorMod = (() => {
       selectedTitle: 'Seçili tokenlar',
       selectedDesc: 'Seçili tokenların karakterleri için kurallar.',
       toolsTitle: 'Kurulum',
-      toolsDesc: 'Kan seviyeleri, miktarlar, görseller ve notlar.',
-      footer: 'Tüm yönergeler {help} notundadır.',
+      toolsDesc: 'Kan seviyeleri, miktarlar, görseller ve belgeler.',
+      footer: 'Tüm yönergeler {help} belgesindedir.',
     },
     handout: {
       versionLabel: 'Sürüm',
@@ -11115,7 +11115,7 @@ const BloodandHonorMod = (() => {
         colKey: 'Ayar',
         colDesc: 'Ne yapar',
         rows: {
-          language: 'Menülerin, iletilerin ve notların dili.',
+          language: 'Menülerin, iletilerin ve belgelerin dili.',
           enabled: 'Tüm otomatik kan için ana anahtar.',
           hpBar:
             "Can puanını tutan çubuk: auto, 1, 2 veya 3. auto önce DeathTracker'ı, sonra HealthColors'ı izler; ikisi de yoksa çubuk 1'i kullanır.",
@@ -11199,7 +11199,7 @@ const BloodandHonorMod = (() => {
         maintainer: '1.0 sürümü:',
         support: "Lütfen sorunları Roll20 forumunda veya GitHub'da bildirin.",
       },
-      footer: 'Her komutun düğmesi {deck} notundadır.',
+      footer: 'Her komutun düğmesi {deck} belgesindedir.',
     },
   };
 
@@ -11259,7 +11259,7 @@ const BloodandHonorMod = (() => {
       menu: 'Меню',
       back: 'Назад',
       reset: 'Скинути',
-      rebuild: 'Перестворити матеріали',
+      rebuild: 'Перестворити роздаткові матеріали',
       addLevel: 'Додати рівень',
       replace: 'Змінити',
       default: 'Типове',
@@ -11411,7 +11411,7 @@ const BloodandHonorMod = (() => {
       config: 'Показати налаштування або змінити одне з них.',
       configReset: 'Повернути всі налаштування до стандартних.',
       status: 'Показати кров на кожній сторінці, рівні, смужку хітів і знайдені інші Моди.',
-      journal: 'Перестворити матеріали Help і Command Deck.',
+      journal: 'Перестворити роздаткові матеріали Help і Панель команд.',
       help: 'Показати цей список.',
       ids: 'Додайте до команди --ids id1,id2, щоб указати токени, не вибираючи їх.',
     },
@@ -11444,7 +11444,7 @@ const BloodandHonorMod = (() => {
       imageRemoved: 'Зображення вилучено.',
       settingChanged: '{setting}: {value}.',
       resetDone: 'Усі налаштування повернуто до стандартних.',
-      journalRebuilt: 'Матеріали {help} і {deck} перестворено.',
+      journalRebuilt: 'Роздаткові матеріали {help} і {deck} перестворено.',
     },
     ready: {
       body: 'Blood and Honor {version} готовий.',
@@ -11494,8 +11494,8 @@ const BloodandHonorMod = (() => {
       selectedTitle: 'Вибрані токени',
       selectedDesc: 'Правила для персонажів вибраних токенів.',
       toolsTitle: 'Налаштування',
-      toolsDesc: 'Рівні крові, кількості, зображення та матеріали.',
-      footer: 'Повні інструкції — у матеріалі {help}.',
+      toolsDesc: 'Рівні крові, кількості, зображення та роздаткові матеріали.',
+      footer: 'Повні інструкції — у роздатковому матеріалі {help}.',
     },
     handout: {
       versionLabel: 'Версія',
@@ -11590,7 +11590,7 @@ const BloodandHonorMod = (() => {
         colKey: 'Налаштування',
         colDesc: 'Що робить',
         rows: {
-          language: 'Мова меню, повідомлень і матеріалів.',
+          language: 'Мова меню, повідомлень і роздаткових матеріалів.',
           enabled: 'Головний перемикач для всієї автоматичної крові.',
           hpBar:
             'Смужка, у якій зберігаються хіти: auto, 1, 2 або 3. Auto бере смужку DeathTracker, потім HealthColors, потім смужку 1.',
@@ -11675,7 +11675,7 @@ const BloodandHonorMod = (() => {
         maintainer: 'Версія 1.0:',
         support: 'Про проблеми, будь ласка, повідомляйте на форумі Roll20 або на GitHub.',
       },
-      footer: 'Кнопки для кожної команди — у матеріалі {deck}.',
+      footer: 'Кнопки для кожної команди — у роздатковому матеріалі {deck}.',
     },
   };
 
