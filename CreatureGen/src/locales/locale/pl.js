@@ -68,7 +68,7 @@ export default {
     },
     profile: {
       none: 'Brak (tylko atrybuty CGen_)',
-      custom: '{name} (notatka)',
+      custom: '{name} (materiał)',
     },
   },
   buttons: {
@@ -78,13 +78,13 @@ export default {
     back: 'Wstecz',
     settings: 'Ustawienia',
     help: 'Polecenia',
-    helpHandout: 'Notatka z pomocą',
+    helpHandout: 'Materiał z pomocą',
     importSelected: 'Importuj zaznaczone żetony',
     copyTemplate: 'Dostosuj szablon karty',
     check: 'Sprawdź szablon karty',
     checkReport: 'Pełny raport ze sprawdzenia',
     importNamed: 'Importuj z nazwą',
-    importHandout: 'Importuj z notatki',
+    importHandout: 'Importuj z materiału',
     update: 'Aktualizuj zaznaczone dzienniki',
     showPlayers: 'Pokaż graczom',
     hideReady: 'Ukryj przy wczytaniu',
@@ -95,7 +95,7 @@ export default {
       'Nie wybrano szablonu karty, więc zapisywane są tylko atrybuty CGen_. Działają z każdą kartą.',
     template: 'Szablon: {name} (atrybutów: {count}).',
     missing:
-      'Brakuje notatki szablonu „{name}”, więc import zapisuje tylko atrybuty CGen_. Wybierz inny szablon albo utwórz notatkę ponownie.',
+      'Brakuje materiału szablonu „{name}”, więc import zapisuje tylko atrybuty CGen_. Wybierz inny szablon albo utwórz materiał ponownie.',
     sheets: 'Porównano z postaciami, których nie utworzył CreatureGen: {count}.',
     found: 'Te postacie używają karty {names}.',
     wrongSheet:
@@ -131,7 +131,7 @@ export default {
     problems: 'Rzeczy do sprawdzenia: {count}. Niczego nie zapisano.',
     clean: 'Nie znaleziono problemów. Niczego nie zapisano.',
     footer:
-      'Utworzone przez !creaturegen check. To próba na sucho: na postaciach nic nie zmieniono. Uruchom ponownie, aby odświeżyć tę notatkę.',
+      'Utworzone przez !creaturegen check. To próba na sucho: na postaciach nic nie zmieniono. Uruchom ponownie, aby odświeżyć ten materiał.',
     was: 'było {value}',
     columns: {
       attribute: 'Atrybut',
@@ -150,7 +150,7 @@ export default {
   },
   prompts: {
     name: 'Nazwa stwora',
-    handout: 'Nazwa notatki',
+    handout: 'Nazwa materiału',
     template: 'Karta wyjściowa',
     templateName: 'Nazwa twojego szablonu',
     templateDefault: 'Moja karta',
@@ -260,9 +260,9 @@ export default {
     legacyDesign:
       'Wyglądy kart z wersji 1.32 zniknęły. Wybierz pełne lub zwięzłe karty ataków w ustawieniach: {command}',
     debugGone: 'Dziennik debugowania z wersji 1.32 zniknął. Problemy są zapisywane w konsoli Mod.',
-    handoutsRebuilt: 'Notatki pomocy i panelu poleceń zostały utworzone od nowa.',
+    handoutsRebuilt: 'Materiały pomocy i panelu poleceń zostały utworzone od nowa.',
     templateMade:
-      'Utworzono notatkę „{name}” z szablonu {sheet} i wybrano ją w ustawieniach. Odkomentuj i zmień wybrane wiersze: późniejsze wiersze zastępują wcześniejsze.',
+      'Utworzono materiał „{name}” z szablonu {sheet} i wybrano go w ustawieniach. Odkomentuj i zmień wybrane wiersze: późniejsze wiersze zastępują wcześniejsze.',
     templateNotes: [
       'Ten szablon zaczyna od wbudowanego (wiersz extends poniżej).',
       'Aby zmienić, dokąd trafia wartość, skopiuj jej wiersz pod wiersz extends bez znaku # i zmień atrybut.',
@@ -275,7 +275,7 @@ export default {
     noName: 'Nie znaleziono nazwy stwora.',
     missing: 'Nie znaleziono w bloku statystyk: {field}.',
     profileMissing:
-      'Nie znaleziono notatki szablonu karty dla „{name}”, więc zapisano tylko atrybuty CGen_.',
+      'Nie znaleziono materiału szablonu karty dla „{name}”, więc zapisano tylko atrybuty CGen_.',
     profileLines: 'Niezrozumiałe wiersze w szablonie karty „{name}”: {lines}',
     pressParse:
       'Karta Pathfinder Community: otwórz każdy nowy dziennik, przejdź do zakładki NPC i naciśnij „Parse”, aby wypełnić kartę z pól bloku statystyk. Pozostaw zaznaczone „Manual Recalc after Parse”: przeliczenie karty liczy punkty wytrzymałości od nowa według połowy kości i gubi sumę z bloku statystyk.',
@@ -289,10 +289,10 @@ export default {
     selectTokens: 'Najpierw zaznacz jeden lub więcej żetonów.',
     noStatblock: 'W notatkach MG nie znaleziono bloku statystyk.',
     noStatblockHandout: 'W notatkach ani w notatkach MG nie znaleziono bloku statystyk.',
-    noHandout: 'Nie ma notatki o nazwie „{name}”.',
+    noHandout: 'Nie ma materiału o nazwie „{name}”.',
     noTemplate: 'Nie ma wbudowanego szablonu karty o nazwie „{name}”. Wybierz jeden z: {sheets}',
-    templateExists: 'Notatka „{name}” już istnieje. Nadaj swojemu szablonowi inną nazwę.',
-    handoutName: 'Podaj nazwę notatki po --from-handout.',
+    templateExists: 'Materiał „{name}” już istnieje. Nadaj swojemu szablonowi inną nazwę.',
+    handoutName: 'Podaj nazwę materiału po --from-handout.',
     noPlayer: 'Nie ma gracza o nazwie „{name}”.',
     notLinked: 'Ten żeton nie reprezentuje dziennika.',
     notCreatureGen: 'Ten dziennik nie został utworzony przez CreatureGen.',
@@ -309,16 +309,16 @@ export default {
       'Importuje blok statystyk z notatek MG każdego zaznaczonego żetonu: tworzy dziennik i konfiguruje żeton. Gdy nic nie jest zaznaczone, pokazuje menu.',
     name: 'Nadaje nowemu dziennikowi tę nazwę (tylko jeden żeton).',
     player: 'Tworzy stwora dla tego gracza: trafia do jego dziennika, a gracz go kontroluje.',
-    fromHandout: 'Importuje blok statystyk z notatki. Zaznaczony żeton również zostaje dla niego skonfigurowany.',
+    fromHandout: 'Importuje blok statystyk z materiału. Zaznaczony żeton również zostaje dla niego skonfigurowany.',
     update:
       'Odtwarza dzienniki zaznaczonych żetonów z ich edytowanych bloków statystyk, zachowując nazwę każdego dziennika, odnośniki i twoje własne zdolności.',
     menu: 'Pokazuje menu.',
     config: 'Pokazuje ustawienia albo zmienia jedno z nich.',
     template:
-      'Kopiuje wbudowany szablon karty (pf1-roll20 lub pf1-community) do notatki, którą możesz zmieniać, i wybiera go w ustawieniach.',
+      'Kopiuje wbudowany szablon karty (pf1-roll20 lub pf1-community) do materiału, który możesz zmieniać, i wybiera go w ustawieniach.',
     check:
-      'Sprawdza szablon karty bez zapisywania czegokolwiek: porównuje go z postaciami w grze, a dla zaznaczonych żetonów pokazuje wartości, które zapisałyby ich bloki statystyk. Pełny raport trafia do notatki „CreatureGen - Check”.',
-    deck: 'Tworzy od nowa notatki pomocy i panelu poleceń.',
+      'Sprawdza szablon karty bez zapisywania czegokolwiek: porównuje go z postaciami w grze, a dla zaznaczonych żetonów pokazuje wartości, które zapisałyby ich bloki statystyk. Pełny raport trafia do materiału „CreatureGen - Check”.',
+    deck: 'Tworzy od nowa materiały pomocy i panelu poleceń.',
     help: 'Pokazuje tę listę.',
     act: 'To, co uruchamiają zdolności stwora. Nie trzeba tego wpisywać.',
   },
@@ -331,7 +331,7 @@ export default {
     templatesDesc: 'Skopiuj wbudowany szablon, aby go zmienić, albo sprawdź wybrany bez zapisywania czegokolwiek.',
     menuTitle: 'Menu i ustawienia',
     menuDesc: 'Menu, ustawienia i lista poleceń.',
-    footer: 'Wszystko jest wyjaśnione w notatce „{help}”.',
+    footer: 'Wszystko jest wyjaśnione w materiale „{help}”.',
   },
   handout: {
     subtitle: 'Z bloków statystyk Pathfinder do żetonów gotowych do walki • v{version}',
@@ -355,7 +355,7 @@ export default {
         'Odczytywane są układy z Archives of Nethys, d20pfsrd, plików PDF Paizo i Hero Lab, niezależnie od wielkości liter (DEFENSE lub Defense).',
         'Wiersze zawinięte przez plik PDF lub Hero Lab są z powrotem łączone.',
         'Notatki MG mogą być zwykłym tekstem, tekstem sformatowanym lub sformatowane jako kod.',
-        'Blok statystyk może też pochodzić z notatki: !creaturegen --from-handout, a po nim nazwa notatki, odczytuje jej treść, a jeśli jej nie ma, jej notatki MG.',
+        'Blok statystyk może też pochodzić z materiału: !creaturegen --from-handout, a po nim nazwa materiału, odczytuje jego notatki, a jeśli ich nie ma, jego notatki MG.',
       ],
     },
     commands: {
@@ -383,7 +383,7 @@ export default {
       default: 'Domyślnie',
       does: 'Co robi',
       rows: {
-        language: 'Język kart, nazw zdolności i notatek.',
+        language: 'Język kart, nazw zdolności i materiałów.',
         hpBar: 'Pasek pokazujący punkty wytrzymałości albo żaden.',
         acBar: 'Pasek pokazujący Klasę Pancerza albo żaden.',
         hitPoints:
@@ -400,7 +400,7 @@ export default {
         critConfirm: 'Rzuca na potwierdzenie przy zagrożeniu krytycznym.',
         links: 'Dokąd prowadzą odnośniki z nazw czarów, atutów i umiejętności.',
         profile:
-          'Które pola karty postaci wypełniać dodatkowo: wbudowany szablon albo twoja własna notatka z szablonem.',
+          'Które pola karty postaci wypełniać dodatkowo: wbudowany szablon albo twój własny materiał z szablonem.',
         showReadyMessage:
           'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
       },
@@ -414,7 +414,7 @@ export default {
         'Pathfinder Community (pf1-community): wypełnia pola importu bloku statystyk NPC. Otwórz zakładkę NPC dziennika i naciśnij „Parse”, aby obliczyć sumy. CreatureGen zaznacza „Manual Recalc after Parse”, ponieważ przeliczenie karty liczy punkty wytrzymałości od nowa według połowy kości i gubi sumę z bloku statystyk. Późniejsze naciśnięcie własnego przycisku „Recalc” karty działa tak samo.',
       ],
       custom:
-        'Aby zmienić szablon albo wypełniać inną kartę, utwórz własny: naciśnij Dostosuj szablon karty w menu albo wpisz !creaturegen template pf1-roll20 Moja karta. Powstaje notatka o nazwie „{prefix}”, po której następuje jego nazwa. Każdy wiersz to pole stwora, znak równości i atrybut karty:',
+        'Aby zmienić szablon albo wypełniać inną kartę, utwórz własny: naciśnij Dostosuj szablon karty w menu albo wpisz !creaturegen template pf1-roll20 Moja karta. Powstaje materiał o nazwie „{prefix}”, po której następuje jego nazwa. Każdy wiersz to pole stwora, znak równości i atrybut karty:',
       rules:
         'Dodaj |max, aby zapisać maksimum atrybutu. Wartość w cudzysłowie jest zapisywana dosłownie. „extends” w pierwszym wierszu zaczyna od wbudowanego szablonu, a późniejszy wiersz dla tego samego atrybutu zastępuje wcześniejszy. „skip” pomija atrybut. skill:Stealth to premia jednej umiejętności; umiejętność, której stwór nie ma, pozostaje nietknięta. Wiersze zaczynające się od # to notatki.',
       check:
@@ -454,6 +454,6 @@ export default {
       fixes: 'Późniejsze poprawki: Dan Power (przedrostek CGen_, 2016) i Riley D. (2017).',
       ogl: 'Bloki statystyk Pathfinder to Open Game Content na licencji Open Game Licence; Pathfinder jest znakiem towarowym Paizo Inc.',
     },
-    footer: 'Przyciski znajdują się w notatce „{deck}”.',
+    footer: 'Przyciski znajdują się w materiale „{deck}”.',
   },
 };

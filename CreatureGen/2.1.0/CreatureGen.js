@@ -5,7 +5,7 @@
  * Name: CreatureGen
  * Script: CreatureGen.js
  * Version: 2.1.0
- * Built: 2026-12-12T12:53:46.722Z
+ * Built: 2026-12-12T13:18:32.142Z
  * ------------------------------------------------
  * Copyright (C) 2015 Ken L. (CreatureGen 1.0 to 1.32), with contributions by
  * Andy W., Shu Zong C., Carlos R. L. Rodrigues and Dan Power.
@@ -26,7 +26,7 @@ const CreatureGenMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'CreatureGen';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T12:53:46.722Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T13:18:32.142Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -6271,7 +6271,7 @@ const CreatureGenMod = (() => {
       },
       profile: {
         none: 'Nincs (csak CGen_ attribútumok)',
-        custom: '{name} (jegyzet)',
+        custom: '{name} (segédanyag)',
       },
     },
     buttons: {
@@ -6281,13 +6281,13 @@ const CreatureGenMod = (() => {
       back: 'Vissza',
       settings: 'Beállítások',
       help: 'Parancsok',
-      helpHandout: 'Súgó jegyzet',
+      helpHandout: 'Súgó segédanyag',
       importSelected: 'Kijelölt tokenek importálása',
       copyTemplate: 'Lapsablon testreszabása',
       check: 'Lapsablon ellenőrzése',
       checkReport: 'Teljes ellenőrzési jelentés',
       importNamed: 'Importálás névvel',
-      importHandout: 'Importálás jegyzetből',
+      importHandout: 'Importálás segédanyagból',
       update: 'Kijelölt naplók frissítése',
       showPlayers: 'Megmutatás a játékosoknak',
       hideReady: 'Elrejtés betöltéskor',
@@ -6298,7 +6298,7 @@ const CreatureGenMod = (() => {
         'Nincs kiválasztott lapsablon, így csak a CGen_ attribútumok íródnak. Ezek bármely karakterlappal működnek.',
       template: 'Sablon: {name} ({count} attribútum).',
       missing:
-        'A(z) „{name}” sablon jegyzet hiányzik, így az importálás csak a CGen_ attribútumokat írja. Válassz másik sablont, vagy készítsd el újra a jegyzetet.',
+        'A(z) „{name}” sablon segédanyag hiányzik, így az importálás csak a CGen_ attribútumokat írja. Válassz másik sablont, vagy készítsd el újra a segédanyagot.',
       sheets: 'Összevetve {count} olyan karakterrel, amelyet nem a CreatureGen készített.',
       found: 'Ezek a karakterek a(z) {names} lapot használják.',
       wrongSheet:
@@ -6336,7 +6336,7 @@ const CreatureGenMod = (() => {
       problems: 'Átnézendő tételek: {count}. Semmi sem íródott.',
       clean: 'Nem találtunk problémát. Semmi sem íródott.',
       footer:
-        'Készítette: !creaturegen check. Ez próbafuttatás: a karaktereken semmi sem változott. Futtasd újra a jegyzet frissítéséhez.',
+        'Készítette: !creaturegen check. Ez próbafuttatás: a karaktereken semmi sem változott. Futtasd újra a segédanyag frissítéséhez.',
       was: 'korábban: {value}',
       columns: {
         attribute: 'Attribútum',
@@ -6355,7 +6355,7 @@ const CreatureGenMod = (() => {
     },
     prompts: {
       name: 'A lény neve',
-      handout: 'A jegyzet neve',
+      handout: 'A segédanyag neve',
       template: 'Kiinduló lap',
       templateName: 'A sablonod neve',
       templateDefault: 'Saját lap',
@@ -6467,9 +6467,9 @@ const CreatureGenMod = (() => {
       legacyDesign:
         'Az 1.32-es kártyadizájnok megszűntek. Válassz teljes vagy tömör támadáskártyákat a beállításokban: {command}',
       debugGone: 'Az 1.32-es hibakeresési napló megszűnt. A problémák a Mod konzolba kerülnek.',
-      handoutsRebuilt: 'A Súgó és a Parancspult jegyzet újra elkészült.',
+      handoutsRebuilt: 'A Súgó és a Parancspult segédanyag újra elkészült.',
       templateMade:
-        'A(z) „{name}” jegyzet elkészült a(z) {sheet} sablonból, és ki lett választva a beállításokban. Vedd ki a megjegyzésjelet a kívánt sorok elől, és módosítsd őket: a későbbi sorok felülírják a korábbiakat.',
+        'A(z) „{name}” segédanyag elkészült a(z) {sheet} sablonból, és ki lett választva a beállításokban. Vedd ki a megjegyzésjelet a kívánt sorok elől, és módosítsd őket: a későbbi sorok felülírják a korábbiakat.',
       templateNotes: [
         'Ez a sablon egy beépítettre épül (lásd lent az extends sort).',
         'Ha módosítanád, hová kerül egy érték, másold a sorát # nélkül az extends sor alá, és írd át az attribútumot.',
@@ -6482,7 +6482,7 @@ const CreatureGenMod = (() => {
       noName: 'Nem található lénynév.',
       missing: 'Nem található a statblokkban: {field}.',
       profileMissing:
-        'A(z) „{name}” lapsablon jegyzete nem található, így csak a CGen_ attribútumok íródtak.',
+        'A(z) „{name}” lapsablon segédanyaga nem található, így csak a CGen_ attribútumok íródtak.',
       profileLines: 'Nem értelmezhető sorok a(z) „{name}” lapsablonban: {lines}',
       pressParse:
         'Pathfinder Community lap: nyiss meg minden új naplót, menj az NPC fülre, és nyomd meg a „Parse” gombot, hogy a lap kitöltődjön a statblokk mezőiből. Hagyd bejelölve a „Manual Recalc after Parse” opciót: a lap újraszámolása fél kockával számolja újra az életerőpontokat, és elveszíti a statblokk összegét.',
@@ -6496,10 +6496,10 @@ const CreatureGenMod = (() => {
       selectTokens: 'Előbb jelölj ki egy vagy több tokent.',
       noStatblock: 'Nem található statblokk a KM-jegyzetében.',
       noStatblockHandout: 'Nem található statblokk a jegyzeteiben vagy a KM-jegyzeteiben.',
-      noHandout: 'Nincs „{name}” nevű jegyzet.',
+      noHandout: 'Nincs „{name}” nevű segédanyag.',
       noTemplate: 'Nincs „{name}” nevű beépített lapsablon. Válassz ezek közül: {sheets}',
-      templateExists: 'A(z) „{name}” jegyzet már létezik. Adj más nevet a sablonodnak.',
-      handoutName: 'Add meg a jegyzet nevét a --from-handout után.',
+      templateExists: 'A(z) „{name}” segédanyag már létezik. Adj más nevet a sablonodnak.',
+      handoutName: 'Add meg a segédanyag nevét a --from-handout után.',
       noPlayer: 'Nincs „{name}” nevű játékos.',
       notLinked: 'A token nem képvisel naplót.',
       notCreatureGen: 'A naplót nem a CreatureGen készítette.',
@@ -6517,16 +6517,16 @@ const CreatureGenMod = (() => {
       name: 'Ezt a nevet adja az új naplónak (csak egy token esetén).',
       player: 'A lényt ennek a játékosnak készíti: az ő naplójába kerül, és ő irányítja.',
       fromHandout:
-        'Egy jegyzetben lévő statblokkot importál. Egy kijelölt tokent is beállít hozzá.',
+        'Egy segédanyagban lévő statblokkot importál. Egy kijelölt tokent is beállít hozzá.',
       update:
         'Újraépíti a kijelölt tokenek naplóit a szerkesztett statblokkjaikból, megtartva minden napló nevét, hivatkozásait és a saját képességeidet.',
       menu: 'Megmutatja a menüt.',
       config: 'Megmutatja a beállításokat, vagy módosít egyet.',
       template:
-        'Átmásol egy beépített lapsablont (pf1-roll20 vagy pf1-community) egy szerkeszthető jegyzetbe, és kiválasztja a beállításokban.',
+        'Átmásol egy beépített lapsablont (pf1-roll20 vagy pf1-community) egy szerkeszthető segédanyagba, és kiválasztja a beállításokban.',
       check:
-        'Ellenőrzi a lapsablont anélkül, hogy bármit írna: a játék saját karakterein, kijelölt tokeneknél pedig a statblokkjaik által írandó értékeken. A teljes jelentés a „CreatureGen - Check” jegyzetbe kerül.',
-      deck: 'Újraépíti a Súgó és a Parancspult jegyzetet.',
+        'Ellenőrzi a lapsablont anélkül, hogy bármit írna: a játék saját karakterein, kijelölt tokeneknél pedig a statblokkjaik által írandó értékeken. A teljes jelentés a „CreatureGen - Check” segédanyagba kerül.',
+      deck: 'Újraépíti a Súgó és a Parancspult segédanyagot.',
       help: 'Megmutatja ezt a listát.',
       act: 'Ezt futtatják a lény képességei. Nem kell begépelned.',
     },
@@ -6540,7 +6540,7 @@ const CreatureGenMod = (() => {
         'Másold le a beépített sablont a módosításhoz, vagy ellenőrizd a kiválasztottat úgy, hogy semmi sem íródik.',
       menuTitle: 'Menü és beállítások',
       menuDesc: 'A menü, a beállítások és a parancslista.',
-      footer: 'Minden el van magyarázva a(z) „{help}” jegyzetben.',
+      footer: 'Minden el van magyarázva a(z) „{help}” segédanyagban.',
     },
     handout: {
       subtitle: 'Pathfinder statblokkokból harcra kész tokenek • v{version}',
@@ -6564,7 +6564,7 @@ const CreatureGenMod = (() => {
           'Az Archives of Nethys, a d20pfsrd, a Paizo PDF-ek és a Hero Lab elrendezését is beolvassa, kis- és nagybetűvel egyaránt (DEFENSE vagy Defense).',
           'A PDF vagy a Hero Lab által tördelt sorokat újra összefűzi.',
           'A KM-jegyzet lehet sima szöveg, formázott szöveg vagy kódként formázott szöveg.',
-          'A statblokk jegyzetből is jöhet: a !creaturegen --from-handout, utána a jegyzet nevével, a jegyzet jegyzetét olvassa be, vagy ha az üres, a KM-jegyzetét.',
+          'A statblokk segédanyagból is jöhet: a !creaturegen --from-handout, utána a segédanyag nevével, a segédanyag jegyzetét olvassa be, vagy ha az üres, a KM-jegyzetét.',
         ],
       },
       commands: {
@@ -6592,7 +6592,7 @@ const CreatureGenMod = (() => {
         default: 'Alapérték',
         does: 'Mit csinál',
         rows: {
-          language: 'A kártyák, képességnevek és jegyzetek nyelve.',
+          language: 'A kártyák, képességnevek és segédanyagok nyelve.',
           hpBar: 'Az életerőpontokat mutató sáv, vagy egyik sem.',
           acBar: 'A védelmi osztályt mutató sáv, vagy egyik sem.',
           hitPoints:
@@ -6610,7 +6610,7 @@ const CreatureGenMod = (() => {
           critConfirm: 'Kritikus fenyegetésnél megerősítő dobást tesz.',
           links: 'Hová mutatnak a varázslat-, adottság- és képzettségnevek linkjei.',
           profile:
-            'Melyik karakterlap saját mezőit töltse ki még: egy beépített sablon, vagy a saját sablon jegyzeted.',
+            'Melyik karakterlap saját mezőit töltse ki még: egy beépített sablon, vagy a saját sablon segédanyagod.',
           showReadyMessage:
             'Az API-homokozó minden indulásakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
         },
@@ -6624,7 +6624,7 @@ const CreatureGenMod = (() => {
           'Pathfinder Community (pf1-community): kitölti az NJK statblokk-importálási mezőit. Nyisd meg a napló NPC fülét, és nyomd meg a „Parse” gombot az összegek kiszámításához. A CreatureGen bejelöli a „Manual Recalc after Parse” opciót, mert a lap újraszámolása fél kockával számolja újra az életerőpontokat, és elveszíti a statblokk összegét. Ugyanez történik, ha később megnyomod a lap saját „Recalc” gombját.',
         ],
         custom:
-          'Egy sablon módosításához vagy egy másik lap kitöltéséhez készíts sajátot: nyomd meg a menüben a Lapsablon testreszabása gombot, vagy írd be: !creaturegen template pf1-roll20 Saját lap. Ez egy „{prefix}” kezdetű jegyzetet készít, utána a sablon nevével. Minden sor egy lénymező, egy egyenlőségjel és a lap attribútuma:',
+          'Egy sablon módosításához vagy egy másik lap kitöltéséhez készíts sajátot: nyomd meg a menüben a Lapsablon testreszabása gombot, vagy írd be: !creaturegen template pf1-roll20 Saját lap. Ez egy „{prefix}” kezdetű segédanyagot készít, utána a sablon nevével. Minden sor egy lénymező, egy egyenlőségjel és a lap attribútuma:',
         rules:
           'A |max hozzáadásával egy attribútum maximumát írhatod. Az idézőjeles érték változatlanul íródik. Az első sorban álló „extends” egy beépített sablonból indul, és ugyanarra az attribútumra vonatkozó későbbi sor felülírja a korábbit. A „skip” kihagy egy attribútumot. A skill:Stealth egyetlen képzettség bónusza; a lény által nem birtokolt képzettséget érintetlenül hagyja. A # jellel kezdődő sorok megjegyzések.',
         check:
@@ -6664,7 +6664,7 @@ const CreatureGenMod = (() => {
         fixes: 'Későbbi javítások: Dan Power (a CGen_ előtag, 2016) és Riley D. (2017).',
         ogl: 'A Pathfinder statblokkok az Open Game Licence (nyílt játéklicenc) alá tartozó Open Game Content részei; a Pathfinder a Paizo Inc. védjegye.',
       },
-      footer: 'A gombok a(z) „{deck}” jegyzetben vannak.',
+      footer: 'A gombok a(z) „{deck}” segédanyagban vannak.',
     },
   };
 
@@ -8131,7 +8131,7 @@ const CreatureGenMod = (() => {
       },
       profile: {
         none: 'Brak (tylko atrybuty CGen_)',
-        custom: '{name} (notatka)',
+        custom: '{name} (materiał)',
       },
     },
     buttons: {
@@ -8141,13 +8141,13 @@ const CreatureGenMod = (() => {
       back: 'Wstecz',
       settings: 'Ustawienia',
       help: 'Polecenia',
-      helpHandout: 'Notatka z pomocą',
+      helpHandout: 'Materiał z pomocą',
       importSelected: 'Importuj zaznaczone żetony',
       copyTemplate: 'Dostosuj szablon karty',
       check: 'Sprawdź szablon karty',
       checkReport: 'Pełny raport ze sprawdzenia',
       importNamed: 'Importuj z nazwą',
-      importHandout: 'Importuj z notatki',
+      importHandout: 'Importuj z materiału',
       update: 'Aktualizuj zaznaczone dzienniki',
       showPlayers: 'Pokaż graczom',
       hideReady: 'Ukryj przy wczytaniu',
@@ -8158,7 +8158,7 @@ const CreatureGenMod = (() => {
         'Nie wybrano szablonu karty, więc zapisywane są tylko atrybuty CGen_. Działają z każdą kartą.',
       template: 'Szablon: {name} (atrybutów: {count}).',
       missing:
-        'Brakuje notatki szablonu „{name}”, więc import zapisuje tylko atrybuty CGen_. Wybierz inny szablon albo utwórz notatkę ponownie.',
+        'Brakuje materiału szablonu „{name}”, więc import zapisuje tylko atrybuty CGen_. Wybierz inny szablon albo utwórz materiał ponownie.',
       sheets: 'Porównano z postaciami, których nie utworzył CreatureGen: {count}.',
       found: 'Te postacie używają karty {names}.',
       wrongSheet:
@@ -8194,7 +8194,7 @@ const CreatureGenMod = (() => {
       problems: 'Rzeczy do sprawdzenia: {count}. Niczego nie zapisano.',
       clean: 'Nie znaleziono problemów. Niczego nie zapisano.',
       footer:
-        'Utworzone przez !creaturegen check. To próba na sucho: na postaciach nic nie zmieniono. Uruchom ponownie, aby odświeżyć tę notatkę.',
+        'Utworzone przez !creaturegen check. To próba na sucho: na postaciach nic nie zmieniono. Uruchom ponownie, aby odświeżyć ten materiał.',
       was: 'było {value}',
       columns: {
         attribute: 'Atrybut',
@@ -8213,7 +8213,7 @@ const CreatureGenMod = (() => {
     },
     prompts: {
       name: 'Nazwa stwora',
-      handout: 'Nazwa notatki',
+      handout: 'Nazwa materiału',
       template: 'Karta wyjściowa',
       templateName: 'Nazwa twojego szablonu',
       templateDefault: 'Moja karta',
@@ -8326,9 +8326,9 @@ const CreatureGenMod = (() => {
         'Wyglądy kart z wersji 1.32 zniknęły. Wybierz pełne lub zwięzłe karty ataków w ustawieniach: {command}',
       debugGone:
         'Dziennik debugowania z wersji 1.32 zniknął. Problemy są zapisywane w konsoli Mod.',
-      handoutsRebuilt: 'Notatki pomocy i panelu poleceń zostały utworzone od nowa.',
+      handoutsRebuilt: 'Materiały pomocy i panelu poleceń zostały utworzone od nowa.',
       templateMade:
-        'Utworzono notatkę „{name}” z szablonu {sheet} i wybrano ją w ustawieniach. Odkomentuj i zmień wybrane wiersze: późniejsze wiersze zastępują wcześniejsze.',
+        'Utworzono materiał „{name}” z szablonu {sheet} i wybrano go w ustawieniach. Odkomentuj i zmień wybrane wiersze: późniejsze wiersze zastępują wcześniejsze.',
       templateNotes: [
         'Ten szablon zaczyna od wbudowanego (wiersz extends poniżej).',
         'Aby zmienić, dokąd trafia wartość, skopiuj jej wiersz pod wiersz extends bez znaku # i zmień atrybut.',
@@ -8341,7 +8341,7 @@ const CreatureGenMod = (() => {
       noName: 'Nie znaleziono nazwy stwora.',
       missing: 'Nie znaleziono w bloku statystyk: {field}.',
       profileMissing:
-        'Nie znaleziono notatki szablonu karty dla „{name}”, więc zapisano tylko atrybuty CGen_.',
+        'Nie znaleziono materiału szablonu karty dla „{name}”, więc zapisano tylko atrybuty CGen_.',
       profileLines: 'Niezrozumiałe wiersze w szablonie karty „{name}”: {lines}',
       pressParse:
         'Karta Pathfinder Community: otwórz każdy nowy dziennik, przejdź do zakładki NPC i naciśnij „Parse”, aby wypełnić kartę z pól bloku statystyk. Pozostaw zaznaczone „Manual Recalc after Parse”: przeliczenie karty liczy punkty wytrzymałości od nowa według połowy kości i gubi sumę z bloku statystyk.',
@@ -8355,10 +8355,10 @@ const CreatureGenMod = (() => {
       selectTokens: 'Najpierw zaznacz jeden lub więcej żetonów.',
       noStatblock: 'W notatkach MG nie znaleziono bloku statystyk.',
       noStatblockHandout: 'W notatkach ani w notatkach MG nie znaleziono bloku statystyk.',
-      noHandout: 'Nie ma notatki o nazwie „{name}”.',
+      noHandout: 'Nie ma materiału o nazwie „{name}”.',
       noTemplate: 'Nie ma wbudowanego szablonu karty o nazwie „{name}”. Wybierz jeden z: {sheets}',
-      templateExists: 'Notatka „{name}” już istnieje. Nadaj swojemu szablonowi inną nazwę.',
-      handoutName: 'Podaj nazwę notatki po --from-handout.',
+      templateExists: 'Materiał „{name}” już istnieje. Nadaj swojemu szablonowi inną nazwę.',
+      handoutName: 'Podaj nazwę materiału po --from-handout.',
       noPlayer: 'Nie ma gracza o nazwie „{name}”.',
       notLinked: 'Ten żeton nie reprezentuje dziennika.',
       notCreatureGen: 'Ten dziennik nie został utworzony przez CreatureGen.',
@@ -8376,16 +8376,16 @@ const CreatureGenMod = (() => {
       name: 'Nadaje nowemu dziennikowi tę nazwę (tylko jeden żeton).',
       player: 'Tworzy stwora dla tego gracza: trafia do jego dziennika, a gracz go kontroluje.',
       fromHandout:
-        'Importuje blok statystyk z notatki. Zaznaczony żeton również zostaje dla niego skonfigurowany.',
+        'Importuje blok statystyk z materiału. Zaznaczony żeton również zostaje dla niego skonfigurowany.',
       update:
         'Odtwarza dzienniki zaznaczonych żetonów z ich edytowanych bloków statystyk, zachowując nazwę każdego dziennika, odnośniki i twoje własne zdolności.',
       menu: 'Pokazuje menu.',
       config: 'Pokazuje ustawienia albo zmienia jedno z nich.',
       template:
-        'Kopiuje wbudowany szablon karty (pf1-roll20 lub pf1-community) do notatki, którą możesz zmieniać, i wybiera go w ustawieniach.',
+        'Kopiuje wbudowany szablon karty (pf1-roll20 lub pf1-community) do materiału, który możesz zmieniać, i wybiera go w ustawieniach.',
       check:
-        'Sprawdza szablon karty bez zapisywania czegokolwiek: porównuje go z postaciami w grze, a dla zaznaczonych żetonów pokazuje wartości, które zapisałyby ich bloki statystyk. Pełny raport trafia do notatki „CreatureGen - Check”.',
-      deck: 'Tworzy od nowa notatki pomocy i panelu poleceń.',
+        'Sprawdza szablon karty bez zapisywania czegokolwiek: porównuje go z postaciami w grze, a dla zaznaczonych żetonów pokazuje wartości, które zapisałyby ich bloki statystyk. Pełny raport trafia do materiału „CreatureGen - Check”.',
+      deck: 'Tworzy od nowa materiały pomocy i panelu poleceń.',
       help: 'Pokazuje tę listę.',
       act: 'To, co uruchamiają zdolności stwora. Nie trzeba tego wpisywać.',
     },
@@ -8399,7 +8399,7 @@ const CreatureGenMod = (() => {
         'Skopiuj wbudowany szablon, aby go zmienić, albo sprawdź wybrany bez zapisywania czegokolwiek.',
       menuTitle: 'Menu i ustawienia',
       menuDesc: 'Menu, ustawienia i lista poleceń.',
-      footer: 'Wszystko jest wyjaśnione w notatce „{help}”.',
+      footer: 'Wszystko jest wyjaśnione w materiale „{help}”.',
     },
     handout: {
       subtitle: 'Z bloków statystyk Pathfinder do żetonów gotowych do walki • v{version}',
@@ -8423,7 +8423,7 @@ const CreatureGenMod = (() => {
           'Odczytywane są układy z Archives of Nethys, d20pfsrd, plików PDF Paizo i Hero Lab, niezależnie od wielkości liter (DEFENSE lub Defense).',
           'Wiersze zawinięte przez plik PDF lub Hero Lab są z powrotem łączone.',
           'Notatki MG mogą być zwykłym tekstem, tekstem sformatowanym lub sformatowane jako kod.',
-          'Blok statystyk może też pochodzić z notatki: !creaturegen --from-handout, a po nim nazwa notatki, odczytuje jej treść, a jeśli jej nie ma, jej notatki MG.',
+          'Blok statystyk może też pochodzić z materiału: !creaturegen --from-handout, a po nim nazwa materiału, odczytuje jego notatki, a jeśli ich nie ma, jego notatki MG.',
         ],
       },
       commands: {
@@ -8451,7 +8451,7 @@ const CreatureGenMod = (() => {
         default: 'Domyślnie',
         does: 'Co robi',
         rows: {
-          language: 'Język kart, nazw zdolności i notatek.',
+          language: 'Język kart, nazw zdolności i materiałów.',
           hpBar: 'Pasek pokazujący punkty wytrzymałości albo żaden.',
           acBar: 'Pasek pokazujący Klasę Pancerza albo żaden.',
           hitPoints:
@@ -8469,7 +8469,7 @@ const CreatureGenMod = (() => {
           critConfirm: 'Rzuca na potwierdzenie przy zagrożeniu krytycznym.',
           links: 'Dokąd prowadzą odnośniki z nazw czarów, atutów i umiejętności.',
           profile:
-            'Które pola karty postaci wypełniać dodatkowo: wbudowany szablon albo twoja własna notatka z szablonem.',
+            'Które pola karty postaci wypełniać dodatkowo: wbudowany szablon albo twój własny materiał z szablonem.',
           showReadyMessage:
             'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
         },
@@ -8483,7 +8483,7 @@ const CreatureGenMod = (() => {
           'Pathfinder Community (pf1-community): wypełnia pola importu bloku statystyk NPC. Otwórz zakładkę NPC dziennika i naciśnij „Parse”, aby obliczyć sumy. CreatureGen zaznacza „Manual Recalc after Parse”, ponieważ przeliczenie karty liczy punkty wytrzymałości od nowa według połowy kości i gubi sumę z bloku statystyk. Późniejsze naciśnięcie własnego przycisku „Recalc” karty działa tak samo.',
         ],
         custom:
-          'Aby zmienić szablon albo wypełniać inną kartę, utwórz własny: naciśnij Dostosuj szablon karty w menu albo wpisz !creaturegen template pf1-roll20 Moja karta. Powstaje notatka o nazwie „{prefix}”, po której następuje jego nazwa. Każdy wiersz to pole stwora, znak równości i atrybut karty:',
+          'Aby zmienić szablon albo wypełniać inną kartę, utwórz własny: naciśnij Dostosuj szablon karty w menu albo wpisz !creaturegen template pf1-roll20 Moja karta. Powstaje materiał o nazwie „{prefix}”, po której następuje jego nazwa. Każdy wiersz to pole stwora, znak równości i atrybut karty:',
         rules:
           'Dodaj |max, aby zapisać maksimum atrybutu. Wartość w cudzysłowie jest zapisywana dosłownie. „extends” w pierwszym wierszu zaczyna od wbudowanego szablonu, a późniejszy wiersz dla tego samego atrybutu zastępuje wcześniejszy. „skip” pomija atrybut. skill:Stealth to premia jednej umiejętności; umiejętność, której stwór nie ma, pozostaje nietknięta. Wiersze zaczynające się od # to notatki.',
         check:
@@ -8523,7 +8523,7 @@ const CreatureGenMod = (() => {
         fixes: 'Późniejsze poprawki: Dan Power (przedrostek CGen_, 2016) i Riley D. (2017).',
         ogl: 'Bloki statystyk Pathfinder to Open Game Content na licencji Open Game Licence; Pathfinder jest znakiem towarowym Paizo Inc.',
       },
-      footer: 'Przyciski znajdują się w notatce „{deck}”.',
+      footer: 'Przyciski znajdują się w materiale „{deck}”.',
     },
   };
 

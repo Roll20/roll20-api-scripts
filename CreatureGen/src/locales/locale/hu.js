@@ -68,7 +68,7 @@ export default {
     },
     profile: {
       none: 'Nincs (csak CGen_ attribútumok)',
-      custom: '{name} (jegyzet)',
+      custom: '{name} (segédanyag)',
     },
   },
   buttons: {
@@ -78,13 +78,13 @@ export default {
     back: 'Vissza',
     settings: 'Beállítások',
     help: 'Parancsok',
-    helpHandout: 'Súgó jegyzet',
+    helpHandout: 'Súgó segédanyag',
     importSelected: 'Kijelölt tokenek importálása',
     copyTemplate: 'Lapsablon testreszabása',
     check: 'Lapsablon ellenőrzése',
     checkReport: 'Teljes ellenőrzési jelentés',
     importNamed: 'Importálás névvel',
-    importHandout: 'Importálás jegyzetből',
+    importHandout: 'Importálás segédanyagból',
     update: 'Kijelölt naplók frissítése',
     showPlayers: 'Megmutatás a játékosoknak',
     hideReady: 'Elrejtés betöltéskor',
@@ -95,7 +95,7 @@ export default {
       'Nincs kiválasztott lapsablon, így csak a CGen_ attribútumok íródnak. Ezek bármely karakterlappal működnek.',
     template: 'Sablon: {name} ({count} attribútum).',
     missing:
-      'A(z) „{name}” sablon jegyzet hiányzik, így az importálás csak a CGen_ attribútumokat írja. Válassz másik sablont, vagy készítsd el újra a jegyzetet.',
+      'A(z) „{name}” sablon segédanyag hiányzik, így az importálás csak a CGen_ attribútumokat írja. Válassz másik sablont, vagy készítsd el újra a segédanyagot.',
     sheets: 'Összevetve {count} olyan karakterrel, amelyet nem a CreatureGen készített.',
     found: 'Ezek a karakterek a(z) {names} lapot használják.',
     wrongSheet:
@@ -131,7 +131,7 @@ export default {
     problems: 'Átnézendő tételek: {count}. Semmi sem íródott.',
     clean: 'Nem találtunk problémát. Semmi sem íródott.',
     footer:
-      'Készítette: !creaturegen check. Ez próbafuttatás: a karaktereken semmi sem változott. Futtasd újra a jegyzet frissítéséhez.',
+      'Készítette: !creaturegen check. Ez próbafuttatás: a karaktereken semmi sem változott. Futtasd újra a segédanyag frissítéséhez.',
     was: 'korábban: {value}',
     columns: {
       attribute: 'Attribútum',
@@ -150,7 +150,7 @@ export default {
   },
   prompts: {
     name: 'A lény neve',
-    handout: 'A jegyzet neve',
+    handout: 'A segédanyag neve',
     template: 'Kiinduló lap',
     templateName: 'A sablonod neve',
     templateDefault: 'Saját lap',
@@ -260,9 +260,9 @@ export default {
     legacyDesign:
       'Az 1.32-es kártyadizájnok megszűntek. Válassz teljes vagy tömör támadáskártyákat a beállításokban: {command}',
     debugGone: 'Az 1.32-es hibakeresési napló megszűnt. A problémák a Mod konzolba kerülnek.',
-    handoutsRebuilt: 'A Súgó és a Parancspult jegyzet újra elkészült.',
+    handoutsRebuilt: 'A Súgó és a Parancspult segédanyag újra elkészült.',
     templateMade:
-      'A(z) „{name}” jegyzet elkészült a(z) {sheet} sablonból, és ki lett választva a beállításokban. Vedd ki a megjegyzésjelet a kívánt sorok elől, és módosítsd őket: a későbbi sorok felülírják a korábbiakat.',
+      'A(z) „{name}” segédanyag elkészült a(z) {sheet} sablonból, és ki lett választva a beállításokban. Vedd ki a megjegyzésjelet a kívánt sorok elől, és módosítsd őket: a későbbi sorok felülírják a korábbiakat.',
     templateNotes: [
       'Ez a sablon egy beépítettre épül (lásd lent az extends sort).',
       'Ha módosítanád, hová kerül egy érték, másold a sorát # nélkül az extends sor alá, és írd át az attribútumot.',
@@ -275,7 +275,7 @@ export default {
     noName: 'Nem található lénynév.',
     missing: 'Nem található a statblokkban: {field}.',
     profileMissing:
-      'A(z) „{name}” lapsablon jegyzete nem található, így csak a CGen_ attribútumok íródtak.',
+      'A(z) „{name}” lapsablon segédanyaga nem található, így csak a CGen_ attribútumok íródtak.',
     profileLines: 'Nem értelmezhető sorok a(z) „{name}” lapsablonban: {lines}',
     pressParse:
       'Pathfinder Community lap: nyiss meg minden új naplót, menj az NPC fülre, és nyomd meg a „Parse” gombot, hogy a lap kitöltődjön a statblokk mezőiből. Hagyd bejelölve a „Manual Recalc after Parse” opciót: a lap újraszámolása fél kockával számolja újra az életerőpontokat, és elveszíti a statblokk összegét.',
@@ -289,10 +289,10 @@ export default {
     selectTokens: 'Előbb jelölj ki egy vagy több tokent.',
     noStatblock: 'Nem található statblokk a KM-jegyzetében.',
     noStatblockHandout: 'Nem található statblokk a jegyzeteiben vagy a KM-jegyzeteiben.',
-    noHandout: 'Nincs „{name}” nevű jegyzet.',
+    noHandout: 'Nincs „{name}” nevű segédanyag.',
     noTemplate: 'Nincs „{name}” nevű beépített lapsablon. Válassz ezek közül: {sheets}',
-    templateExists: 'A(z) „{name}” jegyzet már létezik. Adj más nevet a sablonodnak.',
-    handoutName: 'Add meg a jegyzet nevét a --from-handout után.',
+    templateExists: 'A(z) „{name}” segédanyag már létezik. Adj más nevet a sablonodnak.',
+    handoutName: 'Add meg a segédanyag nevét a --from-handout után.',
     noPlayer: 'Nincs „{name}” nevű játékos.',
     notLinked: 'A token nem képvisel naplót.',
     notCreatureGen: 'A naplót nem a CreatureGen készítette.',
@@ -309,16 +309,16 @@ export default {
       'Importálja a statblokkot minden kijelölt token KM-jegyzetéből: naplót készít, és beállítja a tokent. Ha nincs kijelölés, a menüt mutatja.',
     name: 'Ezt a nevet adja az új naplónak (csak egy token esetén).',
     player: 'A lényt ennek a játékosnak készíti: az ő naplójába kerül, és ő irányítja.',
-    fromHandout: 'Egy jegyzetben lévő statblokkot importál. Egy kijelölt tokent is beállít hozzá.',
+    fromHandout: 'Egy segédanyagban lévő statblokkot importál. Egy kijelölt tokent is beállít hozzá.',
     update:
       'Újraépíti a kijelölt tokenek naplóit a szerkesztett statblokkjaikból, megtartva minden napló nevét, hivatkozásait és a saját képességeidet.',
     menu: 'Megmutatja a menüt.',
     config: 'Megmutatja a beállításokat, vagy módosít egyet.',
     template:
-      'Átmásol egy beépített lapsablont (pf1-roll20 vagy pf1-community) egy szerkeszthető jegyzetbe, és kiválasztja a beállításokban.',
+      'Átmásol egy beépített lapsablont (pf1-roll20 vagy pf1-community) egy szerkeszthető segédanyagba, és kiválasztja a beállításokban.',
     check:
-      'Ellenőrzi a lapsablont anélkül, hogy bármit írna: a játék saját karakterein, kijelölt tokeneknél pedig a statblokkjaik által írandó értékeken. A teljes jelentés a „CreatureGen - Check” jegyzetbe kerül.',
-    deck: 'Újraépíti a Súgó és a Parancspult jegyzetet.',
+      'Ellenőrzi a lapsablont anélkül, hogy bármit írna: a játék saját karakterein, kijelölt tokeneknél pedig a statblokkjaik által írandó értékeken. A teljes jelentés a „CreatureGen - Check” segédanyagba kerül.',
+    deck: 'Újraépíti a Súgó és a Parancspult segédanyagot.',
     help: 'Megmutatja ezt a listát.',
     act: 'Ezt futtatják a lény képességei. Nem kell begépelned.',
   },
@@ -331,7 +331,7 @@ export default {
     templatesDesc: 'Másold le a beépített sablont a módosításhoz, vagy ellenőrizd a kiválasztottat úgy, hogy semmi sem íródik.',
     menuTitle: 'Menü és beállítások',
     menuDesc: 'A menü, a beállítások és a parancslista.',
-    footer: 'Minden el van magyarázva a(z) „{help}” jegyzetben.',
+    footer: 'Minden el van magyarázva a(z) „{help}” segédanyagban.',
   },
   handout: {
     subtitle: 'Pathfinder statblokkokból harcra kész tokenek • v{version}',
@@ -355,7 +355,7 @@ export default {
         'Az Archives of Nethys, a d20pfsrd, a Paizo PDF-ek és a Hero Lab elrendezését is beolvassa, kis- és nagybetűvel egyaránt (DEFENSE vagy Defense).',
         'A PDF vagy a Hero Lab által tördelt sorokat újra összefűzi.',
         'A KM-jegyzet lehet sima szöveg, formázott szöveg vagy kódként formázott szöveg.',
-        'A statblokk jegyzetből is jöhet: a !creaturegen --from-handout, utána a jegyzet nevével, a jegyzet jegyzetét olvassa be, vagy ha az üres, a KM-jegyzetét.',
+        'A statblokk segédanyagból is jöhet: a !creaturegen --from-handout, utána a segédanyag nevével, a segédanyag jegyzetét olvassa be, vagy ha az üres, a KM-jegyzetét.',
       ],
     },
     commands: {
@@ -383,7 +383,7 @@ export default {
       default: 'Alapérték',
       does: 'Mit csinál',
       rows: {
-        language: 'A kártyák, képességnevek és jegyzetek nyelve.',
+        language: 'A kártyák, képességnevek és segédanyagok nyelve.',
         hpBar: 'Az életerőpontokat mutató sáv, vagy egyik sem.',
         acBar: 'A védelmi osztályt mutató sáv, vagy egyik sem.',
         hitPoints:
@@ -400,7 +400,7 @@ export default {
         critConfirm: 'Kritikus fenyegetésnél megerősítő dobást tesz.',
         links: 'Hová mutatnak a varázslat-, adottság- és képzettségnevek linkjei.',
         profile:
-          'Melyik karakterlap saját mezőit töltse ki még: egy beépített sablon, vagy a saját sablon jegyzeted.',
+          'Melyik karakterlap saját mezőit töltse ki még: egy beépített sablon, vagy a saját sablon segédanyagod.',
         showReadyMessage:
           'Az API-homokozó minden indulásakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
       },
@@ -414,7 +414,7 @@ export default {
         'Pathfinder Community (pf1-community): kitölti az NJK statblokk-importálási mezőit. Nyisd meg a napló NPC fülét, és nyomd meg a „Parse” gombot az összegek kiszámításához. A CreatureGen bejelöli a „Manual Recalc after Parse” opciót, mert a lap újraszámolása fél kockával számolja újra az életerőpontokat, és elveszíti a statblokk összegét. Ugyanez történik, ha később megnyomod a lap saját „Recalc” gombját.',
       ],
       custom:
-        'Egy sablon módosításához vagy egy másik lap kitöltéséhez készíts sajátot: nyomd meg a menüben a Lapsablon testreszabása gombot, vagy írd be: !creaturegen template pf1-roll20 Saját lap. Ez egy „{prefix}” kezdetű jegyzetet készít, utána a sablon nevével. Minden sor egy lénymező, egy egyenlőségjel és a lap attribútuma:',
+        'Egy sablon módosításához vagy egy másik lap kitöltéséhez készíts sajátot: nyomd meg a menüben a Lapsablon testreszabása gombot, vagy írd be: !creaturegen template pf1-roll20 Saját lap. Ez egy „{prefix}” kezdetű segédanyagot készít, utána a sablon nevével. Minden sor egy lénymező, egy egyenlőségjel és a lap attribútuma:',
       rules:
         'A |max hozzáadásával egy attribútum maximumát írhatod. Az idézőjeles érték változatlanul íródik. Az első sorban álló „extends” egy beépített sablonból indul, és ugyanarra az attribútumra vonatkozó későbbi sor felülírja a korábbit. A „skip” kihagy egy attribútumot. A skill:Stealth egyetlen képzettség bónusza; a lény által nem birtokolt képzettséget érintetlenül hagyja. A # jellel kezdődő sorok megjegyzések.',
       check:
@@ -454,6 +454,6 @@ export default {
       fixes: 'Későbbi javítások: Dan Power (a CGen_ előtag, 2016) és Riley D. (2017).',
       ogl: 'A Pathfinder statblokkok az Open Game Licence (nyílt játéklicenc) alá tartozó Open Game Content részei; a Pathfinder a Paizo Inc. védjegye.',
     },
-    footer: 'A gombok a(z) „{deck}” jegyzetben vannak.',
+    footer: 'A gombok a(z) „{deck}” segédanyagban vannak.',
   },
 };
