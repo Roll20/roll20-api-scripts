@@ -30,3 +30,4 @@ First release of A.D.A.M. (Animated Direction And Movement): directional movemen
 - `!adam --help`, `!adam --version`, `!adam --credits`.
 - `!adam --install-macro` creates a shared `ADAM-Menu` macro.
 - Journal Command Deck compatible — all commands work from journal buttons.
+- Damaged saved data does not stop A.D.A.M.: settings of no use get their defaults, unreadable profiles and drafts are skipped, token records are repaired, the API console says what was found, and anything replaced is kept in `state.ADAM.damaged`.

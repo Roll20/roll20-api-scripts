@@ -199,6 +199,12 @@ A.D.A.M. keeps a GM-only handout, **ADAM - Help**, with the A.D.A.M. icon as its
 
 ---
 
+## Damaged Saved Data
+
+If A.D.A.M.'s saved data has been damaged (for example by another Mod or a hand edit), A.D.A.M. still starts and keeps working. A setting that cannot be used gets its default; a profile or draft that cannot be read is skipped and left where it is; a token's record is repaired when it is next used. Each start writes what it found to the API console, such as `ADAM: the saved setting gridSize = "abc" is not usable; using 70` or `ADAM: skipped unreadable profiles a, b`. Anything A.D.A.M. has to replace is kept in `state.ADAM.damaged`.
+
+---
+
 ## Easter Egg Alias
 
 ```text
