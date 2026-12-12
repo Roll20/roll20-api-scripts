@@ -1,6 +1,6 @@
 const TRANSLATION = {
   welcome: {
-    body: '**InspirationTracker {version}** on valmis. Avaa valikko antaaksesi tai käyttääksesi inspiraatiota, tai seurueen yleiskatsaus nähdäksesi, kenellä sitä on.',
+    body: '**InspirationTracker {version}** on valmis. Avaa valikko antaaksesi tai käyttääksesi inspiraatiota, tai avaa seurueen yleiskatsaus nähdäksesi, kenellä sitä on.',
   },
   ready: {
     body: '**InspirationTracker {version}** on valmis.',
@@ -37,7 +37,7 @@ const TRANSLATION = {
     passAlready: 'Hahmolla {to} se on jo. Valitse joku muu.',
     declined: '{name} luopuu ylimääräisestä: {term}.',
     undoAlready: 'Hahmolla {name} se on jo taas.',
-    synced: 'Luettuja lomakkeita: {checked}. Inspiraatio: {inspired}.',
+    synced: 'Luettuja lomakkeita: {checked}. Hahmoja, joilla on inspiraatio: {inspired}.',
     migrated:
       'Version 0.1 asetukset säilytettiin: tunnus, erikoistehoste ja sen tyyppi. Uudet asetukset alkavat oletusarvoista.',
     legacyCommand: 'Vanha komentosi {command} toimii yhä, kuten myös {main}.',
@@ -218,7 +218,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Näytä valmis-viesti latauksessa',
-      desc: 'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
+      desc: 'Kuiskaa GM:lle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
     },
   },
   status: {
@@ -315,7 +315,7 @@ const TRANSLATION = {
       heading: 'Luovuttaminen eteenpäin (2024-säännöt)',
       points: [
         'Hahmolla ei voi olla Sankarillista inspiraatiota kahdesti. Kun hahmo, jolla se on, saisi sen uudelleen, sen pelaajia pyydetään antamaan se toiselle seurueen jäsenelle, jolla sitä ei ole.',
-        'Valinnassa tarjotaan jokainen seurueen jäsen, jolla ei ole Sankarillista inspiraatiota, sekä Luovu. Se vanhenee tunnin kuluttua.',
+        'Pelaajat voivat valita kenet tahansa seurueen jäsenen, jolla ei ole Sankarillista inspiraatiota, tai Luovu. Valinta vanhenee tunnin kuluttua.',
         'Vuoden 2014 säännöissä GM:lle vain ilmoitetaan, että hahmolla on jo Inspiraatio.',
         'Kytke Luovuta eteenpäin pois, jos haluat aina saada vain sen viestin.',
       ],
@@ -339,15 +339,15 @@ const TRANSLATION = {
         'Seurueen kortti ja pelaajan oma kortti kertovat, missä kunkin hahmon pisteet säilytetään: lomakkeen ruudun nimi tai attribuutti. Attribuuttia ei näytetä hahmolomakkeella.',
         'Luvun voi hyvin muuttaa lomakkeella käsin: tunnus seuraa perässä.',
         'Napsauta Varannot nimetäksesi oletusvarannon uudelleen, asettaaksesi sen hinnan ja enimmäismäärän tai lisätäksesi varantoja. Muita varantoja käytetään niiden Seurue-painikkeesta tai lisäämällä komentoon --pool ja varannon nimi.',
-        'Bardic Inspiration toimii omana varantonaan: napsauta Lisää varanto ja anna nimeksi Bardic Inspiration, aseta Enimmäismäärä arvoon 1 ja valitse Tunnus. GM antaa 1 pisteen kyseisen varannon Seurue-kortista, kun bardi jakaa nopan, ja nopan haltija napsauttaa Käytä, kun käyttää sen. Mod merkitsee, kenellä on noppa; pelaaja heittää sen itse.',
+        'Bardic Inspiration toimii omana varantonaan: napsauta Lisää varanto ja anna nimeksi Bardic Inspiration, aseta Enimmäismäärä arvoon 1 ja valitse Tunnus. GM antaa 1 pisteen kyseisen varannon Seurue-kortista, kun bardi jakaa nopan, ja nopan haltija napsauttaa Käytä, kun hän käyttää nopan. Mod merkitsee, kenellä on noppa; pelaaja heittää sen itse.',
       ],
     },
     markers: {
       heading: 'Pelimerkkien tunnukset',
       points: [
         'Valitse tunnus Tunnus-asetuksella. Roll20:n värilliset pisteet, oletustunnukset ja omat tunnussarjasi näytetään.',
-        'Tunnuksen lisääminen pelimerkkiin käsin tai TokenModilla antaa hahmolle inspiraation. Sen poistaminen käyttää sen.',
-        'Tunnuksen vaihtaminen siirtää sen heti jokaiseen pelimerkkiin.',
+        'Tunnuksen lisääminen pelimerkkiin käsin tai TokenModilla antaa hahmolle inspiraation. Sen poistaminen lasketaan käytöksi.',
+        'Kun vaihdat tunnuksen, uusi tunnus vaihtuu heti jokaiseen pelimerkkiin.',
         'D&D 2024 -lomakkeen omia tilatunnuksia ei tarjota, koska lomake asettaa ne itse.',
         'Tunnus-asetus koskee lomakkeen inspiraatioruutua. Jokaisella pistevarannolla on oma Tunnuksensa Varannot-kortissa, ja aluksi se on Ei mitään. Valitse kumpaan tahansa Ei mitään, jolloin pelimerkkeihin ei lisätä tunnusta: seurueen kortti näyttää silti, kenellä on inspiraatio tai kuinka monta pistettä.',
       ],
@@ -356,7 +356,7 @@ const TRANSLATION = {
       heading: 'Komennot',
       intro:
         'Jokainen komento alkaa sanalla !inspiration. Komennot kohdistuvat valittuihin pelimerkkeihin, ellei --ids ole annettu.',
-      mods: 'Myös muut Mods voivat lähettää näitä komentoja, esimerkiksi ScriptCardsista. Muut Mods voivat myös kutsua funktioita InspirationTracker.give, spend, remove ja isInspired.',
+      mods: 'Myös muut Modit voivat lähettää näitä komentoja, esimerkiksi ScriptCardsista. Muut Modit voivat myös kutsua funktioita InspirationTracker.give, spend, remove ja isInspired.',
       colCommand: 'Komento',
       colDesc: 'Mitä se tekee',
     },

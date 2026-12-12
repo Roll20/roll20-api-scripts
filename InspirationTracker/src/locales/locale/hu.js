@@ -1,10 +1,10 @@
 const TRANSLATION = {
   welcome: {
-    body: 'A **InspirationTracker {version}** készen áll. Nyisd meg a menüt az ihlet adásához vagy elköltéséhez, vagy a csapat áttekintését, hogy lásd, kinek van.',
+    body: 'Az **InspirationTracker {version}** készen áll. Nyisd meg a menüt az ihlet adásához vagy elköltéséhez, vagy a csapat áttekintését, hogy lásd, kinek van.',
   },
   ready: {
-    body: 'A **InspirationTracker {version}** készen áll.',
-    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+    body: 'Az **InspirationTracker {version}** készen áll.',
+    hint: 'Ha az API-homokozó minden indításakor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
   },
   terms: {
     heroic: 'Hősi ihlet',
@@ -142,7 +142,7 @@ const TRANSLATION = {
     sync: 'Szinkronizálás',
     status: 'Állapot',
     help: 'Súgó',
-    reset: 'Beállítások visszaállítása',
+    reset: 'Alaphelyzet',
     refresh: 'Frissítés',
     undo: 'Visszavonás',
     decline: 'Lemondok róla',
@@ -218,7 +218,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Kész üzenet megjelenítése betöltéskor',
-      desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+      desc: 'Az API-homokozó minden indításakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
     },
   },
   status: {
@@ -293,11 +293,11 @@ const TRANSLATION = {
       colSheet: 'Lap',
       colWhere: 'Hol tárolódik az ihlet',
       colSheet2014: 'D&D 5E by Roll20 (2014 OGL)',
-      where2014: 'Az Ihlet mező, "inspiration" attribútum.',
+      where2014: 'Az Inspiration mező, "inspiration" attribútum.',
       colSheet2024: 'D&D Fifth Edition (5E & 5.5E, 2024)',
-      where2024: 'A Hősi ihlet mező, amelyet a getSheetItem és a setSheetItem olvas és ír.',
+      where2024: 'A Heroic Inspiration mező, amelyet a getSheetItem és a setSheetItem olvas és ír.',
       points: [
-        'A mező bejelölése vagy törlése a lapon azonnal észlelhető: a jelölő követi, és a törlés felhasználásnak számít.',
+        'A mező bejelölése vagy törlése a lapon azonnal észlelhető: a jelölő is igazodik hozzá, és a törlés felhasználásnak számít.',
         'Ha a Megnevezés értéke „A lap szerint”, minden D&D 2024 karakter a lapbeállításaiban választott szabályokat használja: a 2024-es szabályok Hősi ihletet, a 2014-esek Ihletet mondanak.',
         'Az egyik lappal sem rendelkező karakterek érintetlenek maradnak, így az NJK-tokenek nem változnak.',
       ],
@@ -315,7 +315,7 @@ const TRANSLATION = {
       heading: 'Továbbadás (2024-es szabályok)',
       points: [
         'Egy karakternek nem lehet kétszer Hősi ihlete. Ha egy karakter, akinek már van, újra megkapná, a játékosait megkérdezzük, hogy odaadják-e egy másik csapattagnak, akinek nincs.',
-        'A választás minden Hősi ihlet nélküli csapattagot felkínál, valamint a Lemondok róla lehetőséget. Egy óra múlva lejár.',
+        'A játékosok bármelyik Hősi ihlet nélküli csapattagot választhatják, vagy a Lemondok róla lehetőséget. A választás egy óra múlva lejár.',
         'A 2014-es szabályok szerint a KM csak értesítést kap, hogy a karakternek már van Ihlete.',
         'Kapcsold ki a Továbbadást, ha mindig inkább ezt az üzenetet szeretnéd kapni.',
       ],
@@ -337,17 +337,17 @@ const TRANSLATION = {
         'A rendszer elutasítja a felhasználást, ha a karakternek nincs elég pontja. A KM értesítést kap arról, ki mit használt fel, Visszavonás gombbal.',
         'Ha a Tárolás helye „A lap erőforrásmezője”, a lapnak azt az erőforrásmezőjét használja, amely a készlet nevét viseli, például egy Ihlet nevű Other Resource mezőt a 2014-es D&D lapon. Ha a lapon nincs ilyen nevű mező, vagy a beállítás „Attribútum”, a pontok egy egyszerű attribútumban tárolódnak, például: inspiration_pool. A D&D 2024 lap mindig az attribútumot használja.',
         'A csapat kártyája és a játékos saját kártyája megmutatja, hol tárolódnak az egyes karakterek pontjai: a lapon lévő mező neve vagy az attribútum. Az attribútum nem látszik a karakterlapon.',
-        'A számot nyugodtan átírhatod kézzel a lapon: a jelölő követi.',
+        'A számot nyugodtan átírhatod kézzel a lapon: a jelölő igazodik hozzá.',
         'Kattints a Készletek gombra az alapértelmezett készlet átnevezéséhez, árának és maximumának beállításához vagy további készletek hozzáadásához. A többi készlet a saját Csapat gombjáról használható, vagy úgy, hogy a parancshoz hozzáadod a --pool kapcsolót és a készlet nevét.',
-        'A Bardic Inspiration saját készletként működik: kattints a Készlet hozzáadása gombra, és nevezd el Bardic Inspiration néven, állítsd a Maximum értékét 1-re, és válaszd ki a Jelölőt. A GM 1 pontot ad a készlet Csapat kártyájáról, amikor a bárd kockát oszt, a birtokosa pedig a Felhasznál gombra kattint, amikor él vele. A Mod jelöli, kinél van kocka; a játékos maga dobja el.',
+        'A Bardic Inspiration saját készletként működik: kattints a Készlet hozzáadása gombra, és nevezd el Bardic Inspiration néven, állítsd a Maximum értékét 1-re, és válaszd ki a Jelölőt. A KM 1 pontot ad a készlet Csapat kártyájáról, amikor a bárd kockát oszt, a birtokosa pedig a Felhasznál gombra kattint, amikor él vele. A Mod jelöli, kinél van kocka; a játékos maga dobja el.',
       ],
     },
     markers: {
       heading: 'Tokenjelölők',
       points: [
         'A jelölőt a Jelölő beállítással választhatod ki. A Roll20 színes pöttyei, az alapértelmezett jelölők és az egyéni jelölőkészleteid szerepelnek a listában.',
-        'Ha kézzel vagy TokenModdal teszed fel a jelölőt egy tokenre, a karakter ihletet kap. Ha leveszed, felhasználja.',
-        'A jelölő módosítása azonnal áthelyezi minden tokenen.',
+        'Ha kézzel vagy TokenModdal teszed fel a jelölőt egy tokenre, a karakter ihletet kap. Ha leveszed, az felhasználásnak számít.',
+        'Ha másik jelölőt választasz, az azonnal minden tokenen lecserélődik.',
         'A D&D 2024 lap saját állapotjelölői nem szerepelnek, mert azokat a lap maga állítja be.',
         'A Jelölő beállítás a lap ihletmezőjéhez tartozik. Minden pontkészletnek saját Jelölője van a Készletek kártyán, és kezdetben Nincs. Válaszd bármelyiknél a Nincs lehetőséget, és a tokenekre nem kerül jelölő: a csapat kártyája továbbra is mutatja, kinek van ihlete, vagy hány pontja van.',
       ],

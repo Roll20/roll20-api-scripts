@@ -4,7 +4,7 @@ const TRANSLATION = {
   },
   ready: {
     body: '**InspirationTracker {version}** är redo.',
-    hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+    hint: 'Slå på "{setting}" under Inställningar för att se ett litet klar-kort varje gång API-sandlådan startar.',
   },
   terms: {
     heroic: 'Heroisk inspiration',
@@ -45,7 +45,7 @@ const TRANSLATION = {
       'Kör {command} för att ge spelarna en Använd-knapp. Den lägger till en token-åtgärd för alla.',
     macro:
       'Makrot "{name}" är klart: spelarna ser det som en token-åtgärd när de markerar en token de styr.',
-    journal: 'Utdelningarna Hjälp och Kommandopanel har byggts om.',
+    journal: 'Utdelningarna Hjälp och Command Deck har byggts om.',
   },
   pool: {
     gained: '{name} får {amount} {term} ({before} → {after}).',
@@ -194,7 +194,7 @@ const TRANSLATION = {
       desc: 'Kalla det Inspiration eller Heroisk inspiration. "Från formuläret" använder reglerna som valts på varje D&D 2024-formulär, och Inspiration på 2014-formuläret.',
     },
     announce: {
-      label: 'Meddela',
+      label: 'Meddelanden',
       desc: 'Vem som ser chattmeddelandet när inspiration fås eller används.',
     },
     fx: {
@@ -219,7 +219,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Visa klar-meddelandet vid laddning',
-      desc: 'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
+      desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till GM varje gång API-sandlådan startar.',
     },
   },
   status: {
@@ -262,7 +262,7 @@ const TRANSLATION = {
     set: 'Visar inställningarna, eller ändrar en.',
     reset: 'Återställer alla inställningar till standard, utom språket.',
     status: 'Visar versionen, hittade formulär och de viktigaste inställningarna.',
-    journal: 'Bygger om utdelningarna Hjälp och Kommandopanel.',
+    journal: 'Bygger om utdelningarna Hjälp och Command Deck.',
     help: 'Visar den här listan.',
   },
   helpPlayer: {
@@ -277,12 +277,12 @@ const TRANSLATION = {
     subtitle: 'Inspiration, Heroisk inspiration och poängpotter för alla spel',
     overview: {
       heading: 'Översikt',
-      body: 'InspirationTracker håller D&D-inspiration i takt på rollformuläret, token och i chatten. Ge den från menyn, formuläret eller tokenmarkören, så visar alla tokens för den rollpersonen markören. Spelare kan använda den med ett klick, och GM meddelas, med en Ångra-knapp. Det fungerar med D&D 2024-formuläret, där det kallas Heroisk inspiration, och med 2014 OGL-formuläret.',
+      body: 'InspirationTracker håller D&D-inspiration i synk mellan rollformuläret, token och chatten. Ge den från menyn, formuläret eller tokenmarkören, så visar alla tokens för den rollpersonen markören. Spelare kan använda den med ett klick, och GM meddelas, med en Ångra-knapp. InspirationTracker fungerar med D&D 2024-formuläret, där den kallas Heroisk inspiration, och med 2014 OGL-formuläret.',
     },
     quickStart: {
       heading: 'Snabbstart',
       steps: [
-        'Öppna utdelningen Kommandopanel, eller skriv !inspiration för menyn.',
+        'Öppna utdelningen Command Deck, eller skriv !inspiration för menyn.',
         'Markera en token och klicka på Ge. Rollpersonen får inspiration och dess tokens visar markören.',
         'Klicka på Spelarmakro en gång, så att spelarna får token-åtgärden "Inspiration" för att använda den.',
         'Klicka på Grupp för att se vem som har inspiration.',
@@ -297,7 +297,7 @@ const TRANSLATION = {
       colSheet2024: 'D&D Fifth Edition (5E & 5.5E, 2024)',
       where2024: 'Rutan Heroisk inspiration, läst och skriven med getSheetItem och setSheetItem.',
       points: [
-        'Att kryssa i eller ur rutan på ett formulär märks direkt: markören följer med, och att kryssa ur den räknas som att använda den.',
+        'Kryssar du i eller ur rutan på ett formulär märks det direkt: markören följer med, och att kryssa ur den räknas som att använda den.',
         'Med Benämning satt till "Från formuläret" använder varje D&D 2024-rollperson reglerna som valts i formulärets inställningar: 2024 års regler säger Heroisk inspiration, 2014 års regler säger Inspiration.',
         'Rollpersoner utan något av formulären lämnas i fred, så SLP-tokens ändras inte.',
       ],
@@ -314,8 +314,8 @@ const TRANSLATION = {
     passOn: {
       heading: 'Skicka vidare (2024 års regler)',
       points: [
-        'En rollperson kan inte ha Heroisk inspiration två gånger. När en som har den skulle få den igen tillfrågas dess spelare om att ge den till en annan gruppmedlem som inte har den.',
-        'Valet erbjuder alla gruppmedlemmar utan Heroisk inspiration, samt Släpp den. Det går ut efter en timme.',
+        'En rollperson kan inte ha Heroisk inspiration två gånger. När en rollperson som redan har den skulle få den igen, tillfrågas rollpersonens spelare om de vill ge den till en annan gruppmedlem som inte har den.',
+        'Spelarna kan välja bland alla gruppmedlemmar utan Heroisk inspiration, eller Släpp den. Valet går ut efter en timme.',
         'Enligt 2014 års regler meddelas GM bara att rollpersonen redan har Inspiration.',
         'Stäng av Skicka vidare för att alltid få det meddelandet i stället.',
       ],
@@ -333,7 +333,7 @@ const TRANSLATION = {
       points: [
         'En poängpott är ett tal som byggs upp och används några åt gången: en pott med inspirationspoäng, hjältepoäng, tur, bennies och liknande. Den fungerar med alla rollformulär.',
         'Sätt Spårning till Poängpott, så verkar Ge, Ta bort och Använd på standardpotten och frågar hur många poäng.',
-        'Förstärk använder poäng för att höja ett slag: skriv den bonus du vill ha, så avgör pottens Poäng per +1 kostnaden. Med 2 poäng per +1 kostar en bonus på 4 alltså 8 poäng. Mod meddelar användningen; lägg själv bonusen på slaget.',
+        'Förstärk använder poäng för att höja ett slag: skriv den bonus du vill ha, så avgör pottens Poäng per +1 kostnaden. Med 2 poäng per +1 kostar en bonus på 4 alltså 8 poäng. Mod:en meddelar användningen; lägg själv bonusen på slaget.',
         'En användning nekas när rollpersonen inte har tillräckligt med poäng. GM får veta vem som använde vad, med en Ångra-knapp.',
         'Sparas i "Formulärets resursruta" använder den resursruta på formuläret som har pottens namn, till exempel en Other Resource-ruta med namnet Inspiration på D&D 2014-formuläret. När formuläret inte har någon ruta med det namnet, eller med "Attribut", sparas poängen i ett vanligt attribut, till exempel inspiration_pool. D&D 2024-formuläret använder alltid attributet.',
         'Gruppkortet och en spelares eget kort säger var varje rollpersons poäng sparas: namnet på rutan på formuläret, eller attributet. Ett attribut visas inte på rollformuläret.',
@@ -346,8 +346,8 @@ const TRANSLATION = {
       heading: 'Tokenmarkörer',
       points: [
         'Välj markören med inställningen Markör. Roll20:s färgade prickar, standardmarkörerna och dina egna markörsamlingar listas.',
-        'Att lägga till markören på en token för hand, eller med TokenMod, ger rollpersonen inspiration. Att ta bort den använder den.',
-        'Att byta markör flyttar den på alla tokens direkt.',
+        'Lägger du markören på en token för hand, eller med TokenMod, får rollpersonen inspiration. Tar du bort den räknas den som använd.',
+        'Byter du markör, byts den direkt på alla tokens.',
         'D&D 2024-formulärets egna tillståndsmarkörer erbjuds inte, eftersom formuläret sätter dem själv.',
         'Inställningen Markör gäller formulärets inspirationsruta. Varje poängpott har en egen Markör på Potter-kortet och börjar med Ingen. Välj Ingen för någon av dem för att inte sätta någon markör på tokens: gruppkortet visar fortfarande vem som har inspiration, eller hur många poäng.',
       ],
@@ -402,7 +402,7 @@ const TRANSLATION = {
     footer: 'Knappar för alla åtgärder finns i utdelningen "{deck}".',
   },
   deck: {
-    subtitle: 'Kommandopanel',
+    subtitle: 'Command Deck',
     selectedDesc: 'Markera en eller flera tokens och klicka sedan.',
     partyDesc: 'Se vem som har inspiration, och välj vilka som är med i gruppen.',
     poolsTitle: 'Poängpott',

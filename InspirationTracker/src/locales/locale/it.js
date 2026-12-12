@@ -4,14 +4,14 @@ const TRANSLATION = {
   },
   ready: {
     body: '**InspirationTracker {version}** è pronto.',
-    hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+    hint: "Per vedere un breve riquadro di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Opzioni.",
   },
   terms: {
     heroic: 'Ispirazione eroica',
     classic: 'Ispirazione',
   },
   titles: {
-    settings: 'Impostazioni di InspirationTracker',
+    settings: 'Opzioni di InspirationTracker',
     help: 'Comandi di InspirationTracker',
     party: 'Ispirazione del gruppo',
     poolParty: '{term} del gruppo',
@@ -30,7 +30,7 @@ const TRANSLATION = {
     none: "{name} non ha l'{term}.",
     busy: '{name} è ancora in aggiornamento. Riprova tra un momento.',
     passOffer:
-      "{name} ha già l'{term} e non può averla due volte. Dalla a un membro del gruppo che non ce l'ha, oppure lasciala perdere.",
+      "{name} ha già l'{term} e non può averla due volte. Cedila a un membro del gruppo che non ce l'abbia, oppure lasciala perdere.",
     passNobody: "Tutti gli altri membri del gruppo ce l'hanno già.",
     passAsked: "È stato chiesto ai giocatori di {name} chi deve ricevere l'{term}.",
     passed: "{from} dà l'{term} a {to}!",
@@ -110,7 +110,7 @@ const TRANSLATION = {
     undoGone: 'Quella spesa è già stata annullata, oppure è troppo vecchia.',
     unknownMarker: 'Non esiste un segnalino chiamato «{value}».',
     unknownMarkerHint:
-      'Usa il pulsante Segnalino nelle impostazioni per sceglierne uno dai tuoi set di segnalini.',
+      'Usa il pulsante Segnalino nelle Opzioni per sceglierne uno dai tuoi set di segnalini.',
     badSetting: 'Impossibile impostare {key} su «{value}».',
     badSettingHint: 'Scrivi !inspiration set per vedere ogni impostazione e le sue opzioni.',
     unknownCommand: 'Comando sconosciuto: {command}.',
@@ -139,12 +139,12 @@ const TRANSLATION = {
     party: 'Gruppo',
     partyAdd: 'Aggiungi al gruppo',
     partyRemove: 'Togli dal gruppo',
-    settings: 'Impostazioni',
+    settings: 'Opzioni',
     macro: 'Macro giocatori',
     sync: 'Sincronizza',
     status: 'Stato',
     help: 'Aiuto',
-    reset: 'Ripristina impostazioni',
+    reset: 'Ripristina opzioni',
     refresh: 'Aggiorna',
     undo: 'Annulla',
     decline: 'Lascia perdere',
@@ -220,7 +220,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Mostra il messaggio di pronto al caricamento',
-      desc: "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
+      desc: "Sussurra al GM un breve riquadro con i pulsanti Menu, Aiuto e Opzioni ogni volta che parte la sandbox dell'API.",
     },
   },
   status: {
@@ -260,7 +260,7 @@ const TRANSLATION = {
     macro:
       "Aggiunge l'azione del token «Inspiration», che i giocatori cliccano per spendere l'ispirazione.",
     sync: 'Rilegge ogni scheda e sistema i segnalini.',
-    set: 'Mostra le impostazioni, oppure ne cambia una.',
+    set: 'Mostra le opzioni, oppure ne cambia una.',
     reset: 'Riporta ogni impostazione al valore predefinito, tranne la lingua.',
     status: 'Mostra la versione, le schede trovate e le impostazioni principali.',
     journal: 'Ricrea le dispense di aiuto e Command Deck.',
@@ -278,7 +278,7 @@ const TRANSLATION = {
     subtitle: 'Ispirazione, Ispirazione eroica e riserve di punti per qualsiasi gioco',
     overview: {
       heading: 'Panoramica',
-      body: "InspirationTracker mantiene allineata l'ispirazione di D&D tra scheda del personaggio, token e chat. Dalla dal menu, dalla scheda o dal segnalino del token, e ogni token di quel personaggio mostra il segnalino. I giocatori possono spenderla con un clic, e il GM viene avvisato, con un pulsante Annulla. Funziona con la scheda D&D 2024, dove si chiama Ispirazione eroica, e con la scheda OGL 2014.",
+      body: "InspirationTracker mantiene allineata l'ispirazione di D&D tra scheda del personaggio, token e chat. Puoi assegnarla dal menu, dalla scheda o dal segnalino del token, e ogni token di quel personaggio mostrerà il segnalino. I giocatori la spendono con un solo clic e il GM riceve un avviso con un pulsante Annulla. Funziona con la scheda D&D 2024, dove si chiama Ispirazione eroica, e con la scheda OGL 2014.",
     },
     quickStart: {
       heading: 'Avvio rapido',
@@ -306,7 +306,7 @@ const TRANSLATION = {
     players: {
       heading: 'Giocatori',
       points: [
-        "I giocatori possono spendere l'ispirazione per i personaggi che controllano: fai clic su Spendi in chat, oppure sull'azione del token Inspiration.",
+        "I giocatori possono spendere l'ispirazione dei personaggi che controllano: basta fare clic su Spendi in chat, oppure sull'azione del token Inspiration.",
         "Il GM riceve un messaggio che indica chi l'ha spesa, con un pulsante Annulla.",
         "Scrivendo !inspiration un giocatore vede i suoi personaggi e se hanno l'ispirazione.",
         'Disattiva I giocatori possono spendere per lasciare la spesa nelle mani del GM.',
@@ -340,7 +340,7 @@ const TRANSLATION = {
         "Il riquadro del gruppo in chat e quello personale di un giocatore dicono dove sono conservati i punti di ogni personaggio: il nome della casella della scheda, oppure l'attributo. Un attributo non è mostrato sulla scheda del personaggio.",
         'Cambiare a mano il numero sulla scheda va benissimo: il segnalino lo segue.',
         'Fai clic su Riserve per rinominare la riserva predefinita, impostarne costo e massimo, o aggiungere altre riserve. Le altre riserve si usano dal loro pulsante Gruppo, oppure aggiungendo --pool e il nome della riserva a un comando.',
-        'Bardic Inspiration funziona come una riserva a sé: fai clic su Aggiungi riserva e chiamala Bardic Inspiration, imposta il Massimo a 1 e scegli il Segnalino. Il GM dà 1 dal riquadro Gruppo di quella riserva quando il bardo assegna un dado, e chi lo possiede fa clic su Spendi quando lo usa. Il Mod segna chi possiede un dado; il giocatore lo tira da sé.',
+        "L'Ispirazione bardica si può gestire come una riserva a sé: fai clic su Aggiungi riserva, chiamala Ispirazione bardica, imposta il Massimo a 1 e scegli il Segnalino. Quando il bardo concede un dado, il GM dà 1 dal riquadro del gruppo di quella riserva, e chi ha il dado fa clic su Spendi quando lo usa. La Mod indica soltanto chi ha un dado; a tirarlo è il giocatore.",
       ],
     },
     markers: {
@@ -362,9 +362,8 @@ const TRANSLATION = {
       colDesc: 'Cosa fa',
     },
     settings: {
-      heading: 'Impostazioni',
-      intro:
-        'Cambiale con il pulsante Impostazioni, oppure scrivi !inspiration set <setting> <value>.',
+      heading: 'Opzioni',
+      intro: 'Cambiale con il pulsante Opzioni, oppure scrivi !inspiration set <setting> <value>.',
       colKey: 'Impostazione',
       colName: 'Nome',
       colDesc: 'Cosa fa',
@@ -409,7 +408,7 @@ const TRANSLATION = {
     poolsTitle: 'Riserva di punti',
     poolsDesc:
       'Con Tracciamento impostato su Riserva di punti: seleziona i token, fai clic e scrivi il numero.',
-    toolsDesc: 'Menu, impostazioni, la macro giocatori e aiuto.',
+    toolsDesc: 'Menu, opzioni, la macro giocatori e aiuto.',
     footer: 'Le istruzioni complete sono nella dispensa «{help}».',
   },
 };

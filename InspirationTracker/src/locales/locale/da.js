@@ -4,7 +4,7 @@ const TRANSLATION = {
   },
   ready: {
     body: '**InspirationTracker {version}** er klar.',
-    hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+    hint: 'Slå "{setting}" til under Indstillinger for at se et lille klar-kort, hver gang API-sandkassen starter.',
   },
   terms: {
     heroic: 'Heroisk inspiration',
@@ -73,7 +73,7 @@ const TRANSLATION = {
     partyTotal: 'Gruppen i alt: {total} {term}.',
     keptBox: 'Felt på arket: {name}',
     keptAttribute: 'Attribut: {attribute}',
-    keptNote: 'Et attribut vises ikke på figurarket.',
+    keptNote: 'En attribut vises ikke på figurarket.',
   },
   prompts: {
     points: 'Point',
@@ -193,7 +193,7 @@ const TRANSLATION = {
       desc: 'Kald det Inspiration eller Heroisk inspiration. "Fra arket" bruger reglerne valgt på hvert D&D 2024-ark, og Inspiration på 2014-arket.',
     },
     announce: {
-      label: 'Meddel',
+      label: 'Meddelelser',
       desc: 'Hvem der ser chatbeskeden, når inspiration opnås eller bruges.',
     },
     fx: {
@@ -218,7 +218,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Vis klar-beskeden ved indlæsning',
-      desc: 'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+      desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
     },
   },
   status: {
@@ -297,7 +297,7 @@ const TRANSLATION = {
       points: [
         'Når feltet på et ark sættes eller ryddes, opdages det med det samme: markøren følger med, og at rydde det tæller som at bruge det.',
         'Med Ordlyd sat til "Fra arket" bruger hver D&D 2024-figur de regler, der er valgt i arkets indstillinger: 2024-regler siger Heroisk inspiration, 2014-regler siger Inspiration.',
-        'Figurer uden nogen af arkene lades i fred, så NPC-brikker ændres ikke.',
+        'Figurer, der bruger et andet ark, lades i fred, så NPC-brikker bliver ikke ændret.',
       ],
     },
     players: {
@@ -312,8 +312,8 @@ const TRANSLATION = {
     passOn: {
       heading: 'Giv den videre (2024-regler)',
       points: [
-        'En figur kan ikke have Heroisk inspiration to gange. Når en, der har den, ville få den igen, bliver dens spillere bedt om at give den til et andet gruppemedlem, der ikke har den.',
-        'Valget tilbyder alle gruppemedlemmer uden Heroisk inspiration, samt Lad den gå. Det udløber efter en time.',
+        'En figur kan ikke have Heroisk inspiration to gange. Når en figur, der allerede har den, ville få den igen, bliver figurens spillere bedt om at give den til et andet gruppemedlem, der ikke har den.',
+        'Spillerne kan vælge mellem alle gruppemedlemmer uden Heroisk inspiration eller Lad den gå. Valget udløber efter en time.',
         'Efter 2014-reglerne får GM bare besked om, at figuren allerede har Inspiration.',
         'Slå Giv videre fra for altid at få den besked i stedet.',
       ],
@@ -331,21 +331,21 @@ const TRANSLATION = {
       points: [
         'En pointpulje er et tal, der bygges op og bruges nogle få ad gangen: en pulje af inspirationspoint, heltepoint, held, bennies og lignende. Den virker med ethvert figurark.',
         'Sæt Sporing til Pointpulje, så virker Giv, Fjern og Brug på standardpuljen og spørger, hvor mange point.',
-        'Boost bruger point på at hæve et slag: skriv den ønskede bonus, og puljens Point pr. +1 afgør prisen. Ved 2 point pr. +1 koster en bonus på 4 i alt 8 point. Mod’en meddeler forbruget; læg selv bonussen til slaget.',
+        'Boost bruger point på at hæve et slag: skriv den ønskede bonus, og puljens Point pr. +1 afgør prisen. Ved 2 point pr. +1 koster en bonus på 4 i alt 8 point. Mod’et meddeler forbruget; læg selv bonussen til slaget.',
         'Et forbrug afvises, når figuren ikke har point nok. GM får besked om, hvem der brugte hvad, med en Fortryd-knap.',
         'Gemmes i "Arkets ressourcefelt" bruger det ressourcefelt på arket, der har puljens navn, fx et Other Resource-felt ved navn Inspiration på 2014 D&D-arket. Når arket ikke har et felt med det navn, eller med "Attribut", gemmes pointene i en almindelig attribut, fx inspiration_pool. D&D 2024-arket bruger altid attributten.',
-        'Gruppekortet og en spillers eget kort fortæller, hvor hver figurs point gemmes: navnet på feltet på arket eller attributtet. Et attribut vises ikke på figurarket.',
+        'Gruppekortet og en spillers eget kort fortæller, hvor hver figurs point gemmes: navnet på feltet på arket eller attributten. En attribut vises ikke på figurarket.',
         'Det er fint at ændre tallet på arket i hånden: markøren følger med.',
         'Klik på Puljer for at omdøbe standardpuljen, sætte dens pris og maksimum eller tilføje flere puljer. Andre puljer bruges fra deres Gruppe-knap eller ved at føje --pool og puljens navn til en kommando.',
-        "Bardic Inspiration fungerer som sin egen pulje: klik på Tilføj pulje og kald den Bardic Inspiration, sæt dens Maksimum til 1 og vælg dens Markør. GM'en giver 1 fra den puljes Gruppe-kort, når barden deler en terning ud, og indehaveren klikker på Brug, når den bruges. Mod'et markerer, hvem der har en terning; spilleren slår den selv.",
+        "Bardic Inspiration fungerer som sin egen pulje: klik på Tilføj pulje og kald den Bardic Inspiration, sæt dens Maksimum til 1 og vælg dens Markør. GM giver 1 fra den puljes Gruppe-kort, når barden deler en terning ud, og indehaveren klikker på Brug, når den bruges. Mod'et markerer, hvem der har en terning; spilleren slår den selv.",
       ],
     },
     markers: {
       heading: 'Brikmarkører',
       points: [
         'Vælg markøren med indstillingen Markør. Roll20’s farvede prikker, standardmarkørerne og dine egne markørsæt vises.',
-        'At sætte markøren på en brik i hånden eller med TokenMod giver figuren inspiration. At fjerne den bruger den.',
-        'Når markøren ændres, flyttes den straks på alle brikker.',
+        'Sætter du markøren på en brik i hånden eller med TokenMod, får figuren inspiration. Fjerner du den, tæller det som brugt.',
+        'Vælger du en anden markør, skiftes den straks på alle brikker.',
         'D&D 2024-arkets egne tilstandsmarkører tilbydes ikke, fordi arket selv sætter dem.',
         'Indstillingen Markør gælder arkets inspirationsfelt. Hver pointpulje har sin egen Markør på Puljer-kortet og starter med Ingen. Vælg Ingen for en af dem for ikke at sætte nogen markør på brikker: gruppekortet viser stadig, hvem der har inspiration, eller hvor mange point.',
       ],

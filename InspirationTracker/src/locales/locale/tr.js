@@ -1,10 +1,10 @@
 const TRANSLATION = {
   welcome: {
-    body: '**InspirationTracker {version}** hazır. İlham vermek ya da harcamak için menüyü, kimde olduğunu görmek için grup özetini açın.',
+    body: '**InspirationTracker {version}** hazır. İlham vermek ya da harcamak için menüyü, kimde olduğunu görmek için grup özetini aç.',
   },
   ready: {
     body: '**InspirationTracker {version}** hazır.',
-    hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+    hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini aç.',
   },
   terms: {
     heroic: 'Kahramanlık İlhamı',
@@ -45,7 +45,7 @@ const TRANSLATION = {
       'Oyunculara bir Harca düğmesi vermek için {command} çalıştır. Herkes için bir jeton eylemi ekler.',
     macro:
       '"{name}" makrosu hazır: oyuncular kontrol ettikleri bir jetonu seçtiklerinde onu jeton eylemi olarak görür.',
-    journal: 'Yardım ve Komut Paneli belgeleri yeniden oluşturuldu.',
+    journal: 'Yardım ve Command Deck belgeleri yeniden oluşturuldu.',
   },
   pool: {
     gained: '{name}, {amount} {term} kazandı ({before} → {after}).',
@@ -194,7 +194,7 @@ const TRANSLATION = {
       desc: 'İlham ya da Kahramanlık İlhamı olarak adlandır. "Sayfadan", her D&D 2024 sayfasında seçilen kuralları, 2014 sayfasında ise İlham adını kullanır.',
     },
     announce: {
-      label: 'Duyur',
+      label: 'Duyuru',
       desc: 'İlham kazanıldığında veya harcandığında sohbet mesajını kimin göreceği.',
     },
     fx: {
@@ -240,7 +240,7 @@ const TRANSLATION = {
     give: 'Seçili karakterlere ilham verir.',
     remove: 'Seçili karakterlerden ilhamı, harcanmış saymadan geri alır.',
     toggle: 'İlhamı olmayan seçili karakterlere ilham verir, olanlardan geri alır.',
-    spend: "Seçili karakterler için ilham harcar ve GM'e bildirir.",
+    spend: "Seçili karakterler için ilham harcar ve GM'ye bildirir.",
     party:
       'Gruptaki kimde ilham olduğunu, vermek, kaldırmak veya harcamak için düğmelerle gösterir.',
     partyEdit: 'Seçili karakterleri gruba ekler veya gruptan çıkarır.',
@@ -260,7 +260,7 @@ const TRANSLATION = {
     set: 'Ayarları gösterir veya birini değiştirir.',
     reset: 'Dil dışındaki tüm ayarları varsayılana döndürür.',
     status: 'Sürümü, bulunan sayfaları ve temel ayarları gösterir.',
-    journal: 'Yardım ve Komut Paneli belgelerini yeniden oluşturur.',
+    journal: 'Yardım ve Command Deck belgelerini yeniden oluşturur.',
     help: 'Bu listeyi gösterir.',
   },
   helpPlayer: {
@@ -280,9 +280,9 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Hızlı Başlangıç',
       steps: [
-        'Komut Paneli belgesini aç veya menü için !inspiration yaz.',
+        'Command Deck belgesini aç veya menü için !inspiration yaz.',
         'Bir jeton seç ve Ver düğmesine tıkla. Karakter ilham kazanır ve jetonları işaretçiyi gösterir.',
-        'Oyuncuların ilham harcamak için "Inspiration" jeton eylemine sahip olması için Oyuncu Makrosu düğmesine bir kez tıkla.',
+        'Oyuncu Makrosu düğmesine bir kez tıkla; böylece oyuncular ilham harcamak için "Inspiration" jeton eylemini alır.',
         'Kimde ilham olduğunu görmek için Grup düğmesine tıkla.',
       ],
     },
@@ -291,9 +291,9 @@ const TRANSLATION = {
       colSheet: 'Sayfa',
       colWhere: 'İlhamın tutulduğu yer',
       colSheet2014: 'D&D 5E by Roll20 (2014 OGL)',
-      where2014: 'İlham kutusu, "inspiration" özniteliği.',
+      where2014: 'Inspiration kutusu, "inspiration" özelliği.',
       colSheet2024: 'D&D Fifth Edition (5E & 5.5E, 2024)',
-      where2024: 'Kahramanlık İlhamı kutusu; getSheetItem ve setSheetItem ile okunur ve yazılır.',
+      where2024: 'Heroic Inspiration kutusu; getSheetItem ve setSheetItem ile okunur ve yazılır.',
       points: [
         'Bir sayfadaki kutunun işaretlenmesi veya temizlenmesi hemen fark edilir: işaretçi de değişir ve kutuyu temizlemek harcama sayılır.',
         'Adlandırma "Sayfadan" olarak ayarlıysa her D&D 2024 karakteri kendi sayfa ayarlarında seçilen kuralları kullanır: 2024 kuralları Kahramanlık İlhamı, 2014 kuralları İlham der.',
@@ -306,15 +306,15 @@ const TRANSLATION = {
         'Oyuncular kontrol ettikleri karakterler için ilham harcayabilir: sohbette Harca düğmesine veya "Inspiration" jeton eylemine tıklayarak.',
         'GM, kimin harcadığını bildiren ve bir Geri Al düğmesi içeren bir mesaj alır.',
         'Bir oyuncu !inspiration yazınca karakterlerini ve ilhamları olup olmadığını görür.',
-        "Harcamayı yalnızca GM'e bırakmak için Oyuncular Harcayabilir ayarını kapat.",
+        "Harcamayı yalnızca GM'ye bırakmak için Oyuncular Harcayabilir ayarını kapat.",
       ],
     },
     passOn: {
       heading: 'Devretme (2024 Kuralları)',
       points: [
-        'Bir karakterde iki kez Kahramanlık İlhamı olamaz. Ona sahip bir karakter yeniden kazanacaksa, oyuncularından onu sahip olmayan başka bir grup üyesine vermeleri istenir.',
-        'Seçimde Kahramanlık İlhamı olmayan tüm grup üyeleri ve Bırak seçeneği bulunur. Bir saat sonra süresi dolar.',
-        "2014 kurallarında GM'e yalnızca karakterin zaten İlham sahibi olduğu bildirilir.",
+        'Bir karakterde iki kez Kahramanlık İlhamı olamaz. Zaten buna sahip bir karakter onu yeniden kazanacaksa, oyuncularından onu buna sahip olmayan başka bir grup üyesine vermeleri istenir.',
+        'Oyuncular Kahramanlık İlhamı olmayan herhangi bir grup üyesini ya da Bırak seçeneğini seçebilir. Seçimin süresi bir saat sonra dolar.',
+        "2014 kurallarında GM'ye yalnızca karakterin zaten İlham sahibi olduğu bildirilir.",
         'Her zaman bu mesajı almak için Devret ayarını kapat.',
       ],
     },
@@ -322,7 +322,7 @@ const TRANSLATION = {
       heading: 'Grup',
       points: [
         'Grup, bir oyuncunun kontrol ettiği tüm karakterlerdir. Değiştirmek için jetonları seç ve Gruba Ekle veya Gruptan Çıkar düğmesine tıkla.',
-        "GM'in genel görünümünde her üye için Ver, Kaldır ve Harca düğmeleri vardır.",
+        "GM'nin genel görünümünde her üye için Ver, Kaldır ve Harca düğmeleri vardır.",
         'Oyuncuların da genel görünümü görmesi için Oyuncular Grubu Görür ayarını aç. Harca düğmelerini yalnızca kendi karakterleri için görürler.',
       ],
     },
@@ -332,7 +332,7 @@ const TRANSLATION = {
         'Puan havuzu, birikip azar azar harcanan bir sayıdır: ilham puanları, kahraman puanları, şans, bennies ve benzeri. Her karakter sayfasıyla çalışır.',
         'Takip ayarını Puan havuzu yap; Ver, Kaldır ve Harca varsayılan havuz üzerinde çalışır ve kaç puan olduğunu sorar.',
         'Güçlendir, bir zarı yükseltmek için puan harcar: istediğin bonusu yaz, bedeli havuzun +1 başına puan ayarı belirler. +1 başına 2 puanda, 4 bonus 8 puana mal olur. Mod harcamayı duyurur; bonusu zara kendin ekle.',
-        "Karakterin yeterli puanı yoksa harcama reddedilir. GM'e kimin ne harcadığı bir Geri Al düğmesiyle bildirilir.",
+        "Karakterin yeterli puanı yoksa harcama reddedilir. GM'ye kimin ne harcadığı bir Geri Al düğmesiyle bildirilir.",
         'Tutulduğu yer ayarındaki "Sayfadaki kaynak kutusu", sayfada havuzun adını taşıyan kaynak kutusunu kullanır; örneğin 2014 D&D sayfasında Inspiration adlı bir Other Resource kutusu. Sayfada bu adda bir kutu yoksa veya "Özellik" seçiliyse puanlar inspiration_pool gibi düz bir özellikte tutulur. D&D 2024 sayfası her zaman özelliği kullanır.',
         'Grup kartı ve oyuncunun kendi kartı, her karakterin puanlarının nerede tutulduğunu söyler: sayfadaki kutunun adı ya da özellik. Bir özellik karakter sayfasında gösterilmez.',
         'Sayfadaki sayıyı elle değiştirmek sorun olmaz: işaretçi buna uyar.',
@@ -344,8 +344,8 @@ const TRANSLATION = {
       heading: 'Jeton İşaretçileri',
       points: [
         "İşaretçiyi İşaretçi ayarıyla seç. Roll20'nin renkli noktaları, varsayılan işaretçiler ve özel işaretçi setlerin listelenir.",
-        'İşaretçiyi bir jetona elle veya TokenMod ile eklemek karaktere ilham verir. Kaldırmak ilhamı harcar.',
-        'İşaretçiyi değiştirmek onu tüm jetonlarda hemen taşır.',
+        'İşaretçiyi bir jetona elle veya TokenMod ile eklemek karaktere ilham verir. İşaretçiyi kaldırmak harcama sayılır.',
+        'Başka bir işaretçi seçersen tüm jetonlarda hemen değişir.',
         'D&D 2024 sayfasının kendi durum işaretçileri sunulmaz, çünkü sayfa onları kendisi ayarlar.',
         'İşaretçi ayarı sayfadaki ilham kutusu içindir. Her puan havuzunun Havuzlar kartında kendi İşaretçisi vardır ve başlangıçta Yok olarak gelir. Jetonlara işaretçi konmaması için ikisinden birinde Yok seçeneğini seç: Grup kartı kimde ilham olduğunu veya kaç puan olduğunu göstermeye devam eder.',
       ],
@@ -388,7 +388,7 @@ const TRANSLATION = {
       colCode: 'Kod',
       colName: 'Dil',
       colNative: 'Yerel adı',
-      switch: 'O dile geçmek için bir koda tıklayın.',
+      switch: 'O dile geçmek için bir koda tıkla.',
     },
     credits: {
       heading: 'Emeği Geçenler',
@@ -399,7 +399,7 @@ const TRANSLATION = {
     footer: 'Her işlem için düğmeler "{deck}" belgesinde.',
   },
   deck: {
-    subtitle: 'Komut Paneli',
+    subtitle: 'Command Deck',
     selectedDesc: 'Bir veya daha fazla jeton seç, sonra tıkla.',
     partyDesc: 'Kimde ilham olduğunu gör ve grupta kimlerin olacağını seç.',
     poolsTitle: 'Puan havuzu',

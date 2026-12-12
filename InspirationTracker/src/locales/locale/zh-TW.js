@@ -1,6 +1,6 @@
 const TRANSLATION = {
   welcome: {
-    body: '**InspirationTracker {version}** 已就緒。 開啟選單即可給予或使用激勵，或開啟隊伍總覽查看誰擁有激勵。',
+    body: '**InspirationTracker {version}** 已就緒。開啟選單即可給予或使用激勵，或開啟隊伍總覽查看誰擁有激勵。',
   },
   ready: {
     body: '**InspirationTracker {version}** 已就緒。',
@@ -17,13 +17,13 @@ const TRANSLATION = {
     poolParty: '隊伍{term}',
     pools: '點數池',
     yours: '你的角色',
-    status: 'InspirationTracker 狀態報告',
+    status: 'InspirationTracker 狀態',
   },
   messages: {
     gained: '{name} 獲得了{term}！',
     spent: '{name} 使用了{term}。',
     spentBy: '{player} 替 {name} 花費了{term}。',
-    spentSheet: '{name} 已不再擁有{term}（在角色卡或棋子上變更）。',
+    spentSheet: '{name} 已不再擁有{term}（已在角色卡或棋子上變更）。',
     restored: '{name} 重新獲得了{term}。',
     removed: '已移除 {name} 的{term}。',
     already: '{name} 已經擁有{term}。',
@@ -85,7 +85,7 @@ const TRANSLATION = {
     poolInvalid: '點數池不能命名為「{value}」。',
     poolExists: '已經有名為「{value}」的點數池。',
     poolFull: '沒有空間再新增點數池了。',
-    poolNameHint: '請使用最多 40 個字母、數字和空格組成，且未被其他點數池使用的名稱。',
+    poolNameHint: '請使用由文字、數字和空格組成、最多 40 個字元，且未被其他點數池使用的名稱。',
     poolDefault: '預設點數池「{name}」無法刪除，但可以重新命名。',
     poolMarkerHint: '請從你的標記組中選擇「標記」設定和其他點數池都沒有使用的標記。',
     poolSetHint: '輸入 !inspiration pools 以查看所有點數池及其設定。',
@@ -301,7 +301,7 @@ const TRANSLATION = {
     passOn: {
       heading: '轉交（2024 規則）',
       points: [
-        '角色無法同時擁有兩份英雄激勵。已擁有者再次獲得時，會詢問其玩家是否要交給另一位沒有的隊伍成員。',
+        '角色無法同時擁有兩份英雄激勵。已擁有者再次獲得時，會詢問其玩家要交給哪一位沒有英雄激勵的隊伍成員。',
         '選項包含所有沒有英雄激勵的隊伍成員，以及「放棄」。一小時後過期。',
         '依 2014 規則，只會通知 GM 該角色已擁有激勵。',
         '關閉「轉交」即可一律只收到該訊息。',
@@ -324,9 +324,9 @@ const TRANSLATION = {
         '角色的點數不足時，花費會被拒絕。GM 會收到誰花費了多少的通知，並附有「復原」按鈕。',
         '儲存位置設為「角色卡資源欄位」時，會使用角色卡上與點數池同名的資源欄位，例如 2014 版 D&D 角色卡上名為 Inspiration 的 Other Resource 欄位。若角色卡上沒有同名欄位，或設為「屬性」，點數會存放在一般屬性中，例如 inspiration_pool。D&D 2024 角色卡一律使用屬性。',
         '隊伍卡片和玩家自己的卡片會標示每個角色的點數存放位置：角色卡欄位的名稱，或屬性。屬性不會顯示在角色卡上。',
-        '直接在角色卡上手動修改數字也沒問題：標記會隨之更新。',
+        '在角色卡上手動修改數字也沒問題：標記會自動跟著更新。',
         '點擊「點數池」可重新命名預設點數池、設定其費用與上限，或新增更多點數池。其他點數池可從各自的「隊伍」按鈕使用，或在指令中加上 --pool 與點數池名稱。',
-        'Bardic Inspiration 可以當作獨立的點數池使用：點擊「新增點數池」並命名為 Bardic Inspiration，將「上限」設為 1，並選擇它的「標記」。吟遊詩人給出骰子時，GM 從該點數池的「隊伍」卡片給予 1 點，持有者使用時點擊「花費」。Mod 只標示誰持有骰子；骰子由玩家自己擲。',
+        '吟遊激勵（Bardic Inspiration）可以當作獨立的點數池使用：點擊「新增點數池」並命名為 Bardic Inspiration，將「上限」設為 1，並選擇它的「標記」。吟遊詩人給出骰子時，GM 從該點數池的「隊伍」卡片給予 1 點，持有者使用時點擊「花費」。Mod 只標示誰持有骰子；骰子由玩家自己擲。',
       ],
     },
     markers: {
@@ -342,7 +342,7 @@ const TRANSLATION = {
     commands: {
       heading: '指令',
       intro: '所有指令都以 !inspiration 開頭。除非指定 --ids，否則指令會作用於所選棋子。',
-      mods: '其他 Mods 也可以傳送這些指令，例如從 ScriptCards。其他 Mods 也可以呼叫 InspirationTracker.give、spend、remove 和 isInspired。',
+      mods: '其他 Mod 也可以傳送這些指令，例如從 ScriptCards 傳送。它們也可以呼叫 InspirationTracker.give、spend、remove 和 isInspired。',
       colCommand: '指令',
       colDesc: '功能',
     },

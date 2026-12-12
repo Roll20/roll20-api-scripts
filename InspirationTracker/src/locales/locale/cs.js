@@ -1,10 +1,10 @@
 const TRANSLATION = {
   welcome: {
-    body: '**InspirationTracker {version}** je připraven. Otevřete nabídku pro udělení nebo utracení inspirace, nebo přehled družiny, kde uvidíte, kdo ji má.',
+    body: '**InspirationTracker {version}** je připraven. Otevři nabídku, chceš-li udělit nebo využít inspiraci, nebo přehled družiny, kde uvidíš, kdo ji má.',
   },
   ready: {
     body: '**InspirationTracker {version}** je připraven.',
-    hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+    hint: 'Chceš-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapni v Nastavení „{setting}“.',
   },
   terms: {
     heroic: 'Hrdinská inspirace',
@@ -85,7 +85,7 @@ const TRANSLATION = {
     unknownPoolHint: 'Zásoby: {pools}.',
     badAmount: '„{value}“ není počet bodů.',
     badAmountHint: 'Použij celé číslo od 1 do 9999.',
-    boostNoPool: 'Posílit utrácí body ze zásoby.',
+    boostNoPool: 'Posílit využívá body ze zásoby.',
     poolInvalid: 'Zásoba se nemůže jmenovat „{value}“.',
     poolExists: 'Zásoba „{value}“ už existuje.',
     poolFull: 'Na další zásobu už není místo.',
@@ -182,14 +182,14 @@ const TRANSLATION = {
     },
     tracking: {
       label: 'Sledování',
-      desc: 'S čím pracují Dát a Využít: s políčkem inspirace v denících D&D, kterou postava buď má, nebo nemá, nebo se zásobou bodů, které se hromadí a utrácejí po několika.',
+      desc: 'S čím pracují Dát a Využít: s políčkem inspirace v denících D&D, kterou postava buď má, nebo nemá, nebo se zásobou bodů, které se hromadí a využívají po několika.',
     },
     marker: {
       label: 'Značka',
       desc: 'Značka tokenu zobrazená, dokud má postava inspiraci. Uvedeny jsou i vlastní sady značek. Zvol Žádná, a žádná značka se nezobrazí.',
     },
     wording: {
-      label: 'Název',
+      label: 'Pojmenování',
       desc: 'Říkat tomu Inspirace, nebo Hrdinská inspirace. „Podle deníku“ použije pravidla zvolená v každém deníku D&D 2024 a v deníku 2014 Inspiraci.',
     },
     announce: {
@@ -218,7 +218,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Zobrazit zprávu o připravenosti při načtení',
-      desc: 'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
+      desc: 'Při každém spuštění sandboxu API pošle GM šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
     },
   },
   status: {
@@ -245,7 +245,7 @@ const TRANSLATION = {
     ids: 'Pracuje se zadanými ID tokenů nebo postav místo vybraných tokenů.',
     points:
       'Se zásobou bodů: dá, odebere nebo využije daný počet bodů. Bez čísla 1. remove all odebere všechny body.',
-    boost: 'Se zásobou bodů: utratí body a přidá k hodu daný bonus, za cenu zásoby za každé +1.',
+    boost: 'Se zásobou bodů: využije body a přidá k hodu daný bonus, za cenu zásoby za každé +1.',
     poolFlag: 'Pracuje se jmenovanou zásobou místo výchozí.',
     pools: 'Zobrazí zásoby bodů a jejich nastavení.',
     poolEdit: 'Přidá zásobu, nebo jednu smaže. Body v denících zůstanou, jak jsou.',
@@ -263,7 +263,7 @@ const TRANSLATION = {
   helpPlayer: {
     menu: 'Zobrazí tvé postavy a zda mají inspiraci.',
     spend: 'Využije inspiraci za vybranou postavu.',
-    boost: 'Utratí body ze zásoby a přidá k hodu daný bonus.',
+    boost: 'Využije body ze zásoby a přidá k hodu daný bonus.',
     party: 'Zobrazí družinu, pokud to GM dovolí.',
     help: 'Zobrazí tento seznam.',
   },
@@ -293,9 +293,9 @@ const TRANSLATION = {
       where2024:
         'Políčko Heroic Inspiration, čtené a zapisované pomocí getSheetItem a setSheetItem.',
       points: [
-        'Zaškrtnutí nebo zrušení políčka v deníku se projeví okamžitě: značka ho následuje a zrušení se počítá jako využití.',
-        'Když je Název nastaven na „Podle deníku“, každá postava D&D 2024 použije pravidla zvolená v nastavení svého deníku: pravidla 2024 říkají Hrdinská inspirace, pravidla 2014 Inspirace.',
-        'Postav bez kteréhokoli z těchto deníků se nic netýká, takže tokeny CP se nemění.',
+        'Zaškrtnutí nebo zrušení políčka v deníku se projeví okamžitě: značka se podle něj upraví a zrušení se počítá jako využití.',
+        'Když je Pojmenování nastaveno na „Podle deníku“, každá postava D&D 2024 použije pravidla zvolená v nastavení svého deníku: pravidla 2024 říkají Hrdinská inspirace, pravidla 2014 Inspirace.',
+        'Postav, které nepoužívají ani jeden z těchto deníků, se Mod nedotýká, takže tokeny CP se nemění.',
       ],
     },
     players: {
@@ -311,7 +311,7 @@ const TRANSLATION = {
       heading: 'Předání (pravidla 2024)',
       points: [
         'Postava nemůže mít Hrdinskou inspiraci dvakrát. Když by ji postava, která ji už má, získala znovu, jsou její hráči požádáni, aby ji předali jinému členovi družiny, který ji nemá.',
-        'Volba nabízí každého člena družiny bez Hrdinské inspirace a možnost Vzdát se. Vyprší po hodině.',
+        'Hráči mohou vybrat kteréhokoli člena družiny bez Hrdinské inspirace, nebo možnost Vzdát se. Volba vyprší po hodině.',
         'Podle pravidel 2014 dostane GM jen zprávu, že postava už Inspiraci má.',
         'Vypni Předání, pokud chceš vždy dostávat jen tuto zprávu.',
       ],
@@ -327,13 +327,13 @@ const TRANSLATION = {
     pools: {
       heading: 'Zásoby bodů',
       points: [
-        'Zásoba bodů je číslo, které se hromadí a utrácí po několika: zásoba bodů inspirace, hrdinských bodů, štěstí, bennies a podobně. Funguje s jakýmkoli deníkem postavy.',
+        'Zásoba bodů je číslo, které se hromadí a využívá po několika: zásoba bodů inspirace, hrdinských bodů, štěstí, bennies a podobně. Funguje s jakýmkoli deníkem postavy.',
         'Nastav Sledování na Zásoba bodů a Dát, Odebrat a Využít budou pracovat s výchozí zásobou a zeptají se na počet bodů.',
-        'Posílit utrácí body za zvýšení hodu: napiš požadovaný bonus a cenu určí Body za +1 dané zásoby. Při 2 bodech za +1 stojí bonus 4 celkem 8 bodů. Mod útratu oznámí; bonus si k hodu přičti sám.',
-        'Útrata je odmítnuta, když postava nemá dost bodů. GM dostane zprávu, kdo co utratil, s tlačítkem Vrátit.',
+        'Posílit využívá body ke zvýšení hodu: napiš požadovaný bonus a cenu určí Body za +1 dané zásoby. Při 2 bodech za +1 stojí bonus 4 celkem 8 bodů. Mod využití oznámí; bonus si k hodu přičti sám.',
+        'Využití je odmítnuto, když postava nemá dost bodů. GM dostane zprávu, kdo co využil, s tlačítkem Vrátit.',
         'Uloženo v „Políčko zdroje v deníku“ používá políčko zdroje v deníku, které nese název zásoby, například políčko Other Resource pojmenované Inspiration v deníku D&D 2014. Když deník políčko s tímto názvem nemá, nebo při volbě „Atribut“, jsou body uloženy v obyčejném atributu, například inspiration_pool. Deník D&D 2024 používá atribut vždy.',
         'Karta družiny i hráčova vlastní karta uvádějí, kde jsou body každé postavy uloženy: název políčka v deníku, nebo atribut. Atribut se v deníku postavy nezobrazuje.',
-        'Ruční změna čísla v deníku nevadí: značka ji následuje.',
+        'Číslo v deníku klidně měň ručně: značka se podle něj upraví.',
         'Klikni na Zásoby, chceš-li přejmenovat výchozí zásobu, nastavit její cenu a maximum, nebo přidat další zásoby. Ostatní zásoby se používají jejich tlačítkem Družina, nebo přidáním --pool a názvu zásoby k příkazu.',
         'Bardic Inspiration funguje jako samostatná zásoba: klikni na Přidat zásobu a pojmenuj ji Bardic Inspiration, nastav její Maximum na 1 a vyber její Značku. GM dá 1 z karty Družina této zásoby, když bard rozdá kostku, a její držitel klikne na Využít, když ji použije. Mod označuje, kdo kostku drží; hráč si jí hodí sám.',
       ],
@@ -342,8 +342,8 @@ const TRANSLATION = {
       heading: 'Značky tokenů',
       points: [
         'Značku vyber v nastavení Značka. Uvedeny jsou barevné tečky Roll20, výchozí značky a tvé vlastní sady značek.',
-        'Přidání značky na token ručně nebo pomocí TokenMod dá postavě inspiraci. Její odebrání ji využije.',
-        'Změna značky ji okamžitě přesune na všech tokenech.',
+        'Přidání značky na token ručně nebo pomocí TokenMod dá postavě inspiraci. Odebrání značky se počítá jako využití.',
+        'Když zvolíš jinou značku, okamžitě se vymění na všech tokenech.',
         'Vlastní značky stavů deníku D&D 2024 se nenabízejí, protože je deník nastavuje sám.',
         'Nastavení Značka patří políčku inspirace v deníku. Každá zásoba bodů má vlastní Značku na kartě Zásoby a začíná s volbou Žádná. Zvol Žádná u kterékoli z nich, a na tokeny se značka nedává: karta družiny dál ukazuje, kdo má inspiraci nebo kolik bodů.',
       ],
@@ -352,7 +352,7 @@ const TRANSLATION = {
       heading: 'Příkazy',
       intro:
         'Každý příkaz začíná !inspiration. Příkazy pracují s vybranými tokeny, pokud není zadáno --ids.',
-      mods: 'Tyto příkazy mohou posílat i jiné Mods, například ze ScriptCards. Jiné Mods mohou také volat InspirationTracker.give, spend, remove a isInspired.',
+      mods: 'Tyto příkazy mohou posílat i jiné Mody, například ze ScriptCards. Jiné Mody mohou také volat InspirationTracker.give, spend, remove a isInspired.',
       colCommand: 'Příkaz',
       colDesc: 'Co dělá',
     },
@@ -386,13 +386,13 @@ const TRANSLATION = {
       colCode: 'Kód',
       colName: 'Jazyk',
       colNative: 'Původní název',
-      switch: 'Kliknutím na kód přepnete na daný jazyk.',
+      switch: 'Kliknutím na kód přepneš na daný jazyk.',
     },
     credits: {
       heading: 'Poděkování',
       original: 'Původní Mod od',
       maintainer: 'Verzi 1 udržuje',
-      support: 'Chyby a nápady hlas na fóru Roll20 pro Mods nebo na GitHubu.',
+      support: 'Chyby a nápady hlas na fóru Roll20 o Modech nebo na GitHubu.',
     },
     footer: 'Tlačítka pro všechny akce jsou v dokumentu „{deck}“.',
   },
