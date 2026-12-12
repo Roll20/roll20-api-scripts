@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-12T11:11:29.991Z
+ * Built: 2026-12-12T11:31:57.407Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T11:11:29.991Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T11:31:57.407Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -28031,8 +28031,10 @@ const ItsaTrapMod = (() => {
      */
     static htmlTable(content, borderColor, effect) {
       const type = effect?.type || themeText('common.trap');
+      // Hebrew cards run right to left, like the Mod's own cards.
+      const direction = isRtl(getLang()) ? { direction: 'rtl', 'text-align': 'right' } : {};
       const table = new HtmlBuilder('table.trapTable', '', {
-        style: { 'border-color': borderColor },
+        style: { 'border-color': borderColor, ...direction },
       });
       table
         .append('thead.trapTableHead', '', { style: { 'background-color': borderColor } })
@@ -33333,9 +33335,9 @@ const ItsaTrapMod = (() => {
     row('name', 'props.name', trap.get('name'), [
       query(tr('prompts.name'), null, trap.get('name')),
     ]);
-    row('type', 'props.type', e.type || 'trap', [
-      query(tr('prompts.type'), null, e.type || 'trap'),
-    ]);
+    // An unset type is the trap theme's word for a trap, in the game language.
+    const type = e.type || tr('themes.common.trap');
+    row('type', 'props.type', type, [query(tr('prompts.type'), null, type)]);
     row('message', 'props.message', e.message, [query(tr('prompts.message'))]);
     row('disabled', 'props.disabled', yn(trap.get(`status_${MARKER.DISABLED}`)), [
       query(tr('prompts.disabled'), yesNo),

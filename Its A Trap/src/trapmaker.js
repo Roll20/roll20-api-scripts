@@ -171,7 +171,9 @@ function addCoreRows(ctx) {
   const { trap, e, tr, row, yesNo, yn } = ctx;
   ctx.rows.push(buildSectionLabel(tr('sections.core')));
   row('name', 'props.name', trap.get('name'), [query(tr('prompts.name'), null, trap.get('name'))]);
-  row('type', 'props.type', e.type || 'trap', [query(tr('prompts.type'), null, e.type || 'trap')]);
+  // An unset type is the trap theme's word for a trap, in the game language.
+  const type = e.type || tr('themes.common.trap');
+  row('type', 'props.type', type, [query(tr('prompts.type'), null, type)]);
   row('message', 'props.message', e.message, [query(tr('prompts.message'))]);
   row('disabled', 'props.disabled', yn(trap.get(`status_${MARKER.DISABLED}`)), [
     query(tr('prompts.disabled'), yesNo),

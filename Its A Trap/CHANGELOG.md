@@ -38,6 +38,8 @@ It's a Trap! gets the house look shared by MidNiteShadow7's Mods (an optional re
 - A language It's a Trap! doesn't have, such as `!itsatrap lang klingon`, switched the game to English. It is now refused, and the language stays as it was. The same goes for the One-Click option.
 - Names built into JavaScript, such as `constructor`, were taken for languages. They are now refused too.
 - In Hebrew, chat cards, warnings and errors run from right to left, so sentences that mix Hebrew with numbers or English come out in the right order. Values sit on the left of their labels, and commands, names and distances keep their own order. The Help handout's table headings sit on the right, and flags no longer cover the language codes. Other languages are unchanged.
+- In Hebrew, the trap themes' cards run right to left too.
+- TrapMaker showed an unset trap type as the English "trap"; it now shows the word in the game's language.
 - Trap headings and save names in capitals follow the language: Turkish keeps the dot on İ and Greek drops its accents.
 - D&D 5E: a damage type in a step can be written in any alphabet, such as `2d6 ácido` or `1d4 κρύο`; it had to be in plain Latin letters.
 - Burn Bryte: the "Oh Hit:" row of a trap's card now reads "On Hit:".

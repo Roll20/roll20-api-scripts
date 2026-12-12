@@ -10,7 +10,7 @@ import { reportError, whisperGM } from './announce.js';
 import { rollExpression } from './dice.js';
 import { noticeTrap } from './detection.js';
 import { OUTCOMES } from './constants.js';
-import { t, tRaw } from './i18n.js';
+import { isRtl, t, tRaw } from './i18n.js';
 import { registerTheme } from './registry.js';
 import { getLang } from './state.js';
 import { TrapEffect } from './trapEffect.js';
@@ -374,8 +374,10 @@ export class TrapTheme {
    */
   static htmlTable(content, borderColor, effect) {
     const type = effect?.type || themeText('common.trap');
+    // Hebrew cards run right to left, like the Mod's own cards.
+    const direction = isRtl(getLang()) ? { direction: 'rtl', 'text-align': 'right' } : {};
     const table = new HtmlBuilder('table.trapTable', '', {
-      style: { 'border-color': borderColor },
+      style: { 'border-color': borderColor, ...direction },
     });
     table
       .append('thead.trapTableHead', '', { style: { 'background-color': borderColor } })

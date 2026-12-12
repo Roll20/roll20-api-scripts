@@ -391,6 +391,26 @@ test('trap headings are put in capitals as the language writes them', async () =
   }
 });
 
+test('Hebrew: a theme card runs right to left', async () => {
+  const { api, token } = startWith('dnd5e', { attrs: { appliedUpdates: 1 } });
+  api.command('!itsatrap lang he');
+  const trap = addTrap(api, { config: { message: 'Click!' } });
+  api.clearChat();
+  api.sandbox.ItsATrap.activate(trap, { source: 'manual', triggerToken: token });
+  await api.settle(30);
+  assert.match(api.allChat(), /<table style="[^"]*direction: ?rtl/);
+});
+
+test('TrapMaker shows the default trap type in the game language', () => {
+  const { api } = startWith('dnd5e');
+  api.command('!itsatrap lang de');
+  const trap = addTrap(api, { config: { message: 'Click!' } });
+  api.clearChat();
+  api.command(`!itsatrap trapmaker ${trap.id}`);
+  assert.doesNotMatch(api.allChat(), />trap</);
+  assert.match(api.allChat(), />Falle</);
+});
+
 test('D&D 5E: a token with no sheet is affected, with the message and no rolls', async () => {
   const { api, token } = startWith('dnd5e', { attrs: { appliedUpdates: 1 } });
   token.set('represents', '');
