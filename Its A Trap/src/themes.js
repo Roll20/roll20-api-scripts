@@ -489,8 +489,8 @@ function appendAcUnknown(content, r) {
  * Builds a save row: "DEX save: 12 vs DC 15".
  *
  * @param {object} r Effect results.
- * @param {object} rollResult Roll HtmlBuilder.
- * @returns {object} HtmlBuilder row.
+ * @param {*} rollResult Roll HtmlBuilder.
+ * @returns {*} HtmlBuilder row.
  */
 function htmlSaveRow(r, rollResult) {
   const saveMsg = new HtmlBuilder(r.hideSave ? '.paddedRow gmRow' : '.paddedRow');
@@ -808,7 +808,7 @@ export class D20TrapTheme extends TrapTheme {
    *
    * @param {object} result Roll results.
    * @param {string} tooltip Tooltip.
-   * @returns {object} HtmlBuilder span.
+   * @returns {*} HtmlBuilder span.
    */
   static htmlRollResult(result, tooltip) {
     const d20 = result?.rolls?.[0]?.results?.[0]?.v;

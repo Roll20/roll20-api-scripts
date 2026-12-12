@@ -192,6 +192,33 @@ function appendStepDamage(row, r) {
 }
 
 /**
+ * Describes a step in words.
+ *
+ * @param {object} step Step.
+ * @param {number} i Index.
+ * @returns {string} Text.
+ */
+function stepText(step, i) {
+  const when =
+    step.when && step.when !== 'always' ? ` (${themeLabel('dnd5e.whenText', step.when)})` : '';
+  const dmg = step.damage ? `: ${step.damage}` : '';
+  let other = '';
+  if (step.otherwise === 'half') {
+    other = `, ${themeText(step.check === 'save' ? 'dnd5e.halfOnSave' : 'dnd5e.halfOnMiss')}`;
+  }
+  let what = themeText('dnd5e.stepDamage');
+  if (step.check === 'attack') {
+    what = themeText('dnd5e.stepAttack', {
+      bonus: `${step.bonus >= 0 ? '+' : ''}${step.bonus}`,
+    });
+  } else if (step.check === 'save') {
+    const hidden = step.hide ? ` ${themeText('dnd5e.hidden')}` : '';
+    what = `${themeText('common.saveDc', { save: saveName(step.ability), dc: step.dc })}${hidden}`;
+  }
+  return `${i + 1}. ${what}${dmg}${other}${when}`;
+}
+
+/**
  * Installs the theme.
  *
  * @param {object} env It's a Trap!'s `on`, API and One-Click options.
@@ -329,33 +356,6 @@ export default function install({ on, ItsATrap, globalconfig }) {
         }
       });
     });
-  }
-
-  /**
-   * Describes a step in words.
-   *
-   * @param {object} step Step.
-   * @param {number} i Index.
-   * @returns {string} Text.
-   */
-  function stepText(step, i) {
-    const when =
-      step.when && step.when !== 'always' ? ` (${themeLabel('dnd5e.whenText', step.when)})` : '';
-    const dmg = step.damage ? `: ${step.damage}` : '';
-    let other = '';
-    if (step.otherwise === 'half') {
-      other = `, ${themeText(step.check === 'save' ? 'dnd5e.halfOnSave' : 'dnd5e.halfOnMiss')}`;
-    }
-    let what = themeText('dnd5e.stepDamage');
-    if (step.check === 'attack') {
-      what = themeText('dnd5e.stepAttack', {
-        bonus: `${step.bonus >= 0 ? '+' : ''}${step.bonus}`,
-      });
-    } else if (step.check === 'save') {
-      const hidden = step.hide ? ` ${themeText('dnd5e.hidden')}` : '';
-      what = `${themeText('common.saveDc', { save: saveName(step.ability), dc: step.dc })}${hidden}`;
-    }
-    return `${i + 1}. ${what}${dmg}${other}${when}`;
   }
 
   on('ready', () => {
@@ -666,7 +666,7 @@ export default function install({ on, ItsATrap, globalconfig }) {
             if (value === 'Auto-detect') {
               return { label: themeText('common.autoDetect'), value };
             }
-            return value === 'custom' ? { label: themeText('common.custom'), value } : value;
+            return { label: value === 'custom' ? themeText('common.custom') : value, value };
           }),
         });
         if (this.getSheet() === 'custom') {

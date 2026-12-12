@@ -568,16 +568,16 @@ function addCompanionRows(ctx) {
  * { label, value } to show a translated label and send the value the theme
  * saves (Roll20's "label,value" option).
  *
- * @param {string|{label: string, value: string}} o Option.
+ * @param {string|number|{label: string, value: string}} o Option.
  * @returns {string} Option for query().
  */
 function themeOption(o) {
-  if (o && typeof o === 'object') {
-    const value = decodeEntities(String(o.value ?? ''));
-    const label = decodeEntities(String(o.label ?? value));
-    return label === value ? value : pair(label, value);
+  if (typeof o === 'string' || typeof o === 'number') {
+    return decodeEntities(`${o}`);
   }
-  return decodeEntities(String(o));
+  const value = decodeEntities(String(o.value ?? ''));
+  const label = decodeEntities(String(o.label ?? value));
+  return label === value ? value : pair(label, value);
 }
 
 /**

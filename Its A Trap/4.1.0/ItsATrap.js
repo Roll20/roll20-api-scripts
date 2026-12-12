@@ -5,7 +5,7 @@
  * Name: It's a Trap!
  * Script: ItsATrap.js
  * Version: 4.1.0
- * Built: 2026-12-12T10:48:55.496Z
+ * Built: 2026-12-12T11:11:29.991Z
  */
 const ItsaTrapMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ItsaTrapMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = "It's a Trap!";
   const SCRIPT_VERSION = '4.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T10:48:55.496Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T11:11:29.991Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -28146,8 +28146,8 @@ const ItsaTrapMod = (() => {
    * Builds a save row: "DEX save: 12 vs DC 15".
    *
    * @param {object} r Effect results.
-   * @param {object} rollResult Roll HtmlBuilder.
-   * @returns {object} HtmlBuilder row.
+   * @param {*} rollResult Roll HtmlBuilder.
+   * @returns {*} HtmlBuilder row.
    */
   function htmlSaveRow(r, rollResult) {
     const saveMsg = new HtmlBuilder(r.hideSave ? '.paddedRow gmRow' : '.paddedRow');
@@ -28467,7 +28467,7 @@ const ItsaTrapMod = (() => {
      *
      * @param {object} result Roll results.
      * @param {string} tooltip Tooltip.
-     * @returns {object} HtmlBuilder span.
+     * @returns {*} HtmlBuilder span.
      */
     static htmlRollResult(result, tooltip) {
       const d20 = result?.rolls?.[0]?.results?.[0]?.v;
@@ -29692,6 +29692,33 @@ const ItsaTrapMod = (() => {
   }
 
   /**
+   * Describes a step in words.
+   *
+   * @param {object} step Step.
+   * @param {number} i Index.
+   * @returns {string} Text.
+   */
+  function stepText(step, i) {
+    const when =
+      step.when && step.when !== 'always' ? ` (${themeLabel('dnd5e.whenText', step.when)})` : '';
+    const dmg = step.damage ? `: ${step.damage}` : '';
+    let other = '';
+    if (step.otherwise === 'half') {
+      other = `, ${themeText(step.check === 'save' ? 'dnd5e.halfOnSave' : 'dnd5e.halfOnMiss')}`;
+    }
+    let what = themeText('dnd5e.stepDamage');
+    if (step.check === 'attack') {
+      what = themeText('dnd5e.stepAttack', {
+        bonus: `${step.bonus >= 0 ? '+' : ''}${step.bonus}`,
+      });
+    } else if (step.check === 'save') {
+      const hidden = step.hide ? ` ${themeText('dnd5e.hidden')}` : '';
+      what = `${themeText('common.saveDc', { save: saveName(step.ability), dc: step.dc })}${hidden}`;
+    }
+    return `${i + 1}. ${what}${dmg}${other}${when}`;
+  }
+
+  /**
    * Installs the theme.
    *
    * @param {object} env It's a Trap!'s `on`, API and One-Click options.
@@ -29829,33 +29856,6 @@ const ItsaTrapMod = (() => {
           }
         });
       });
-    }
-
-    /**
-     * Describes a step in words.
-     *
-     * @param {object} step Step.
-     * @param {number} i Index.
-     * @returns {string} Text.
-     */
-    function stepText(step, i) {
-      const when =
-        step.when && step.when !== 'always' ? ` (${themeLabel('dnd5e.whenText', step.when)})` : '';
-      const dmg = step.damage ? `: ${step.damage}` : '';
-      let other = '';
-      if (step.otherwise === 'half') {
-        other = `, ${themeText(step.check === 'save' ? 'dnd5e.halfOnSave' : 'dnd5e.halfOnMiss')}`;
-      }
-      let what = themeText('dnd5e.stepDamage');
-      if (step.check === 'attack') {
-        what = themeText('dnd5e.stepAttack', {
-          bonus: `${step.bonus >= 0 ? '+' : ''}${step.bonus}`,
-        });
-      } else if (step.check === 'save') {
-        const hidden = step.hide ? ` ${themeText('dnd5e.hidden')}` : '';
-        what = `${themeText('common.saveDc', { save: saveName(step.ability), dc: step.dc })}${hidden}`;
-      }
-      return `${i + 1}. ${what}${dmg}${other}${when}`;
     }
 
     on('ready', () => {
@@ -30166,7 +30166,7 @@ const ItsaTrapMod = (() => {
               if (value === 'Auto-detect') {
                 return { label: themeText('common.autoDetect'), value };
               }
-              return value === 'custom' ? { label: themeText('common.custom'), value } : value;
+              return { label: value === 'custom' ? themeText('common.custom') : value, value };
             }),
           });
           if (this.getSheet() === 'custom') {
@@ -33735,16 +33735,16 @@ const ItsaTrapMod = (() => {
    * { label, value } to show a translated label and send the value the theme
    * saves (Roll20's "label,value" option).
    *
-   * @param {string|{label: string, value: string}} o Option.
+   * @param {string|number|{label: string, value: string}} o Option.
    * @returns {string} Option for query().
    */
   function themeOption(o) {
-    if (o && typeof o === 'object') {
-      const value = decodeEntities(String(o.value ?? ''));
-      const label = decodeEntities(String(o.label ?? value));
-      return label === value ? value : pair(label, value);
+    if (typeof o === 'string' || typeof o === 'number') {
+      return decodeEntities(`${o}`);
     }
-    return decodeEntities(String(o));
+    const value = decodeEntities(String(o.value ?? ''));
+    const label = decodeEntities(String(o.label ?? value));
+    return label === value ? value : pair(label, value);
   }
 
   /**
