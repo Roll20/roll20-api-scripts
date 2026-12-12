@@ -5,7 +5,7 @@
  * Name: TokenController
  * Script: TokenController.js
  * Version: 5.1.0
- * Built: 2026-12-11T09:36:03.055Z
+ * Built: 2026-12-12T03:11:13.956Z
  */
 const TokenControllerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const TokenControllerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'TokenController';
   const SCRIPT_VERSION = '5.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T09:36:03.055Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T03:11:13.956Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -183,19 +183,20 @@ const TokenControllerMod = (() => {
     ['help', 'help'],
   ];
 
-  // v4's built-in example paths, offered again by `examples`.
+  // v4's built-in example paths, offered again by `examples`. Each is named in
+  // the language in use (examples.<key>); name is v4's English name.
   const EXAMPLE_ROUTES = [
-    { name: 'Square', code: 'U2R2D2L2' },
-    { name: 'Big Square', code: 'U3R3D3L3' },
-    { name: 'Horizontal', code: 'R4L4' },
-    { name: 'Vertical', code: 'U4D4' },
-    { name: 'Rectangle', code: 'U1R2D1L2' },
-    { name: 'Pause Square', code: 'U2WR2WD2WL2W' },
-    { name: 'Zigzag', code: 'U1R1U1R1D1L1D1L1' },
-    { name: 'Diamond', code: 'UR2DR2DL2UL2' },
-    { name: 'Blinker', code: 'S' },
-    { name: 'T-Patrol', code: 'U3U0WWR2R0WWL4WWR2D3WW' },
-    { name: 'Figure-8', code: 'R2U2L2D2L2U2R2D2' },
+    { key: 'square', name: 'Square', code: 'U2R2D2L2' },
+    { key: 'bigSquare', name: 'Big Square', code: 'U3R3D3L3' },
+    { key: 'horizontal', name: 'Horizontal', code: 'R4L4' },
+    { key: 'vertical', name: 'Vertical', code: 'U4D4' },
+    { key: 'rectangle', name: 'Rectangle', code: 'U1R2D1L2' },
+    { key: 'pauseSquare', name: 'Pause Square', code: 'U2WR2WD2WL2W' },
+    { key: 'zigzag', name: 'Zigzag', code: 'U1R1U1R1D1L1D1L1' },
+    { key: 'diamond', name: 'Diamond', code: 'UR2DR2DL2UL2' },
+    { key: 'blinker', name: 'Blinker', code: 'S' },
+    { key: 'tPatrol', name: 'T-Patrol', code: 'U3U0WWR2R0WWL4WWR2D3WW' },
+    { key: 'figure8', name: 'Figure-8', code: 'R2U2L2D2L2U2R2D2' },
   ];
 
   // Colour palette for chat cards and handouts.
@@ -655,6 +656,33 @@ const TokenControllerMod = (() => {
       help: 'Wys hierdie lys.',
       footer:
         'Volledige instruksies is in die "{help}"-uitdeelstuk; knoppies is in "{deck}". {legacy} werk steeds met die weergawe 4-opdragte.',
+    },
+    args: {
+      route: 'roete',
+      name: 'naam',
+      code: 'kode',
+      leader: 'leier',
+      follower: 'volgeling',
+      option: 'opsie',
+      value: 'waarde',
+      setting: 'instelling',
+      newName: 'nuwe naam',
+      json: 'json',
+      ms: 'ms',
+      path: 'pad',
+    },
+    examples: {
+      square: 'Vierkant',
+      bigSquare: 'Groot vierkant',
+      horizontal: 'Horisontaal',
+      vertical: 'Vertikaal',
+      rectangle: 'Reghoek',
+      pauseSquare: 'Vierkant met wag',
+      zigzag: 'Sigsag',
+      diamond: 'Ruit',
+      blinker: 'Flikker',
+      tPatrol: 'T-patrollie',
+      figure8: 'Agt',
     },
     handout: {
       versionLabel: 'Weergawe',
@@ -1236,6 +1264,33 @@ const TokenControllerMod = (() => {
       footer:
         'Les instruccions completes es troben al fullet "{help}"; els botons es troben a "{deck}". {legacy} encara funciona amb les ordres de la versió 4.',
     },
+    args: {
+      route: 'ruta',
+      name: 'nom',
+      code: 'codi',
+      leader: 'líder',
+      follower: 'seguidor',
+      option: 'opció',
+      value: 'valor',
+      setting: 'paràmetre',
+      newName: 'nom nou',
+      json: 'json',
+      ms: 'ms',
+      path: 'camí',
+    },
+    examples: {
+      square: 'Quadrat',
+      bigSquare: 'Quadrat gran',
+      horizontal: 'Horitzontal',
+      vertical: 'Vertical',
+      rectangle: 'Rectangle',
+      pauseSquare: 'Quadrat amb pauses',
+      zigzag: 'Ziga-zaga',
+      diamond: 'Rombe',
+      blinker: 'Intermitent',
+      tPatrol: 'Patrulla en T',
+      figure8: 'Vuit',
+    },
     handout: {
       versionLabel: 'Versió',
       subtitle: 'Patrulles, seguidors i bloquejos per als jocs Jumpgate i Legacy',
@@ -1800,6 +1855,33 @@ const TokenControllerMod = (() => {
       journal: '重建幫助和命令平台講義。',
       help: '顯示此清單。',
       footer: '完整說明位於「{help}」講義中；按鈕位於「{deck}」。 {legacy} 仍然適用於版本 4 指令。',
+    },
+    args: {
+      route: '路線',
+      name: '名稱',
+      code: '代碼',
+      leader: '領導者',
+      follower: '跟隨者',
+      option: '選項',
+      value: '值',
+      setting: '設定',
+      newName: '新名稱',
+      json: 'json',
+      ms: '毫秒',
+      path: '路徑',
+    },
+    examples: {
+      square: '正方形',
+      bigSquare: '大正方形',
+      horizontal: '水平',
+      vertical: '垂直',
+      rectangle: '長方形',
+      pauseSquare: '停頓正方形',
+      zigzag: '之字形',
+      diamond: '菱形',
+      blinker: '閃爍',
+      tPatrol: 'T 形巡邏',
+      figure8: '8 字形',
     },
     handout: {
       versionLabel: '版本',
@@ -2376,6 +2458,33 @@ const TokenControllerMod = (() => {
       footer:
         'Úplné pokyny jsou v letáku „{help}“; tlačítka jsou v „{deck}“. {legacy} stále funguje s příkazy verze 4.',
     },
+    args: {
+      route: 'trasa',
+      name: 'název',
+      code: 'kód',
+      leader: 'vůdce',
+      follower: 'následovník',
+      option: 'volba',
+      value: 'hodnota',
+      setting: 'nastavení',
+      newName: 'nový název',
+      json: 'json',
+      ms: 'ms',
+      path: 'cesta',
+    },
+    examples: {
+      square: 'Čtverec',
+      bigSquare: 'Velký čtverec',
+      horizontal: 'Vodorovně',
+      vertical: 'Svisle',
+      rectangle: 'Obdélník',
+      pauseSquare: 'Čtverec s pauzami',
+      zigzag: 'Cikcak',
+      diamond: 'Kosočtverec',
+      blinker: 'Blikač',
+      tPatrol: 'Hlídka do T',
+      figure8: 'Osmička',
+    },
     handout: {
       versionLabel: 'Verze',
       subtitle: 'Hlídky, následovníci a zámky pro hry Jumpgate a Legacy',
@@ -2949,6 +3058,33 @@ const TokenControllerMod = (() => {
       help: 'Vis denne liste.',
       footer:
         'Fuldstændige instruktioner findes i "{help}" uddelingsark; knapperne er i "{deck}". {legacy} fungerer stadig med version 4-kommandoerne.',
+    },
+    args: {
+      route: 'rute',
+      name: 'navn',
+      code: 'kode',
+      leader: 'leder',
+      follower: 'følger',
+      option: 'valg',
+      value: 'værdi',
+      setting: 'indstilling',
+      newName: 'nyt navn',
+      json: 'json',
+      ms: 'ms',
+      path: 'sti',
+    },
+    examples: {
+      square: 'Firkant',
+      bigSquare: 'Stor firkant',
+      horizontal: 'Vandret',
+      vertical: 'Lodret',
+      rectangle: 'Rektangel',
+      pauseSquare: 'Firkant med pauser',
+      zigzag: 'Zigzag',
+      diamond: 'Rombe',
+      blinker: 'Blinker',
+      tPatrol: 'T-patrulje',
+      figure8: 'Ottetal',
     },
     handout: {
       versionLabel: 'Version',
@@ -3532,6 +3668,33 @@ const TokenControllerMod = (() => {
       footer:
         'Volledige instructies vindt u in de uitreikblad "{help}"; knoppen bevinden zich in "{deck}". {legacy} werkt nog steeds met de opdrachten van versie 4.',
     },
+    args: {
+      route: 'route',
+      name: 'naam',
+      code: 'code',
+      leader: 'leider',
+      follower: 'volger',
+      option: 'optie',
+      value: 'waarde',
+      setting: 'instelling',
+      newName: 'nieuwe naam',
+      json: 'json',
+      ms: 'ms',
+      path: 'pad',
+    },
+    examples: {
+      square: 'Vierkant',
+      bigSquare: 'Groot vierkant',
+      horizontal: 'Horizontaal',
+      vertical: 'Verticaal',
+      rectangle: 'Rechthoek',
+      pauseSquare: 'Vierkant met pauzes',
+      zigzag: 'Zigzag',
+      diamond: 'Ruit',
+      blinker: 'Knipperaar',
+      tPatrol: 'T-patrouille',
+      figure8: 'Acht',
+    },
     handout: {
       versionLabel: 'Versie',
       subtitle: 'Patrouilles, volgers en sloten voor Jumpgate- en Legacy-spellen',
@@ -4105,6 +4268,33 @@ const TokenControllerMod = (() => {
       help: 'Show this list.',
       footer:
         'Full instructions are in the "{help}" handout; buttons are in "{deck}". {legacy} still work with the version 4 commands.',
+    },
+    args: {
+      route: 'route',
+      name: 'name',
+      code: 'code',
+      leader: 'leader',
+      follower: 'follower',
+      option: 'option',
+      value: 'value',
+      setting: 'setting',
+      newName: 'new name',
+      json: 'json',
+      ms: 'ms',
+      path: 'path',
+    },
+    examples: {
+      square: 'Square',
+      bigSquare: 'Big Square',
+      horizontal: 'Horizontal',
+      vertical: 'Vertical',
+      rectangle: 'Rectangle',
+      pauseSquare: 'Pause Square',
+      zigzag: 'Zigzag',
+      diamond: 'Diamond',
+      blinker: 'Blinker',
+      tPatrol: 'T-Patrol',
+      figure8: 'Figure-8',
     },
     handout: {
       versionLabel: 'Version',
@@ -4682,6 +4872,33 @@ const TokenControllerMod = (() => {
       help: 'Näytä tämä luettelo.',
       footer:
         'Täydelliset ohjeet ovat monisteessa "{help}". painikkeet ovat kohdassa "{deck}". {legacy} toimivat edelleen version 4 komentojen kanssa.',
+    },
+    args: {
+      route: 'reitti',
+      name: 'nimi',
+      code: 'koodi',
+      leader: 'johtaja',
+      follower: 'seuraaja',
+      option: 'valinta',
+      value: 'arvo',
+      setting: 'asetus',
+      newName: 'uusi nimi',
+      json: 'json',
+      ms: 'ms',
+      path: 'polku',
+    },
+    examples: {
+      square: 'Neliö',
+      bigSquare: 'Iso neliö',
+      horizontal: 'Vaakasuora',
+      vertical: 'Pystysuora',
+      rectangle: 'Suorakulmio',
+      pauseSquare: 'Neliö tauoin',
+      zigzag: 'Siksak',
+      diamond: 'Vinoneliö',
+      blinker: 'Vilkkuja',
+      tPatrol: 'T-partio',
+      figure8: 'Kahdeksikko',
     },
     handout: {
       versionLabel: 'Versio',
@@ -5271,6 +5488,33 @@ const TokenControllerMod = (() => {
       help: 'Montrez cette liste.',
       footer:
         'Les instructions complètes se trouvent dans le document « {help} » ; les boutons sont dans "{deck}". {legacy} fonctionne toujours avec les commandes de la version 4.',
+    },
+    args: {
+      route: 'itinéraire',
+      name: 'nom',
+      code: 'code',
+      leader: 'leader',
+      follower: 'suiveur',
+      option: 'option',
+      value: 'valeur',
+      setting: 'paramètre',
+      newName: 'nouveau nom',
+      json: 'json',
+      ms: 'ms',
+      path: 'chemin',
+    },
+    examples: {
+      square: 'Carré',
+      bigSquare: 'Grand carré',
+      horizontal: 'Horizontal',
+      vertical: 'Vertical',
+      rectangle: 'Rectangle',
+      pauseSquare: 'Carré avec pauses',
+      zigzag: 'Zigzag',
+      diamond: 'Losange',
+      blinker: 'Clignotant',
+      tPatrol: 'Patrouille en T',
+      figure8: 'Huit',
     },
     handout: {
       versionLabel: 'Version',
@@ -5871,6 +6115,33 @@ const TokenControllerMod = (() => {
       footer:
         'Vollständige Anweisungen finden Sie im Handout „{help}“. Schaltflächen befinden sich in „{deck}“. {legacy} funktionieren weiterhin mit den Befehlen der Version 4.',
     },
+    args: {
+      route: 'Route',
+      name: 'Name',
+      code: 'Code',
+      leader: 'Anführer',
+      follower: 'Folgender',
+      option: 'Option',
+      value: 'Wert',
+      setting: 'Einstellung',
+      newName: 'neuer Name',
+      json: 'JSON',
+      ms: 'ms',
+      path: 'Pfad',
+    },
+    examples: {
+      square: 'Quadrat',
+      bigSquare: 'Großes Quadrat',
+      horizontal: 'Waagerecht',
+      vertical: 'Senkrecht',
+      rectangle: 'Rechteck',
+      pauseSquare: 'Quadrat mit Pausen',
+      zigzag: 'Zickzack',
+      diamond: 'Raute',
+      blinker: 'Blinker',
+      tPatrol: 'T-Patrouille',
+      figure8: 'Acht',
+    },
     handout: {
       versionLabel: 'Version',
       subtitle: 'Patrouillen, Anhänger und Schlösser für Jumpgate- und Legacy-Spiele',
@@ -6464,6 +6735,33 @@ const TokenControllerMod = (() => {
       footer:
         'Πλήρεις οδηγίες βρίσκονται στο φυλλάδιο "{help}". τα κουμπιά βρίσκονται στο "{deck}". Το {legacy} εξακολουθεί να λειτουργεί με τις εντολές της έκδοσης 4.',
     },
+    args: {
+      route: 'διαδρομή',
+      name: 'όνομα',
+      code: 'κωδικός',
+      leader: 'αρχηγός',
+      follower: 'ακόλουθος',
+      option: 'επιλογή',
+      value: 'τιμή',
+      setting: 'ρύθμιση',
+      newName: 'νέο όνομα',
+      json: 'json',
+      ms: 'ms',
+      path: 'μονοπάτι',
+    },
+    examples: {
+      square: 'Τετράγωνο',
+      bigSquare: 'Μεγάλο τετράγωνο',
+      horizontal: 'Οριζόντια',
+      vertical: 'Κάθετα',
+      rectangle: 'Ορθογώνιο',
+      pauseSquare: 'Τετράγωνο με παύσεις',
+      zigzag: 'Ζιγκ-ζαγκ',
+      diamond: 'Ρόμβος',
+      blinker: 'Αναβοσβήνει',
+      tPatrol: 'Περιπολία σε Τ',
+      figure8: 'Οχτάρι',
+    },
     handout: {
       versionLabel: 'Έκδοση',
       subtitle: 'Περιπολίες, ακόλουθοι και κλειδαριές για παιχνίδια Jumpgate και Legacy',
@@ -7033,6 +7331,33 @@ const TokenControllerMod = (() => {
       footer:
         'ההנחיות המלאות נמצאות בדף "{help}"; הלחצנים נמצאים ב-"{deck}". {legacy} עדיין עובד עם פקודות גרסה 4.',
     },
+    args: {
+      route: 'מסלול',
+      name: 'שם',
+      code: 'קוד',
+      leader: 'מנהיג',
+      follower: 'עוקב',
+      option: 'אפשרות',
+      value: 'ערך',
+      setting: 'הגדרה',
+      newName: 'שם חדש',
+      json: 'json',
+      ms: 'ms',
+      path: 'נתיב',
+    },
+    examples: {
+      square: 'ריבוע',
+      bigSquare: 'ריבוע גדול',
+      horizontal: 'אופקי',
+      vertical: 'אנכי',
+      rectangle: 'מלבן',
+      pauseSquare: 'ריבוע עם הפסקות',
+      zigzag: 'זיגזג',
+      diamond: 'מעוין',
+      blinker: 'מהבהב',
+      tPatrol: 'סיור T',
+      figure8: 'שמונה',
+    },
     handout: {
       versionLabel: 'גרסה',
       subtitle: 'סיורים, עוקבים ומנעולים למשחקי Jumpgate ו-Legacy',
@@ -7073,7 +7398,7 @@ const TokenControllerMod = (() => {
         heading: 'אפשרויות מסלול',
         colOption: 'אופציה',
         colMeaning: 'משמעות',
-        mode: 'loop (לוּלָאָה), pingpong (הלוך ושוב) או once (פַּעַם).',
+        mode: 'loop (לולאה), pingpong (הלוך ושוב) או once (פעם אחת).',
         interval: 'אלפיות שניות לכל שלב עבור מסלול זה, או 0 עבור המרווח הגלובלי.',
         max: 'הכי הרבה אסימונים שיכולים להיות במסלול בבת אחת, או 0 ללא הגבלה.',
         random: 'on: כל אסימון מתחיל בנקודה אקראית לאורך המסלול.',
@@ -7621,6 +7946,33 @@ const TokenControllerMod = (() => {
       help: 'Mutasd ezt a listát.',
       footer:
         'A teljes utasítás a „{help}” tájékoztatóban található; a gombok a következő helyen találhatók: "{deck}". {legacy} továbbra is működik a 4-es verzió parancsaival.',
+    },
+    args: {
+      route: 'útvonal',
+      name: 'név',
+      code: 'kód',
+      leader: 'vezető',
+      follower: 'követő',
+      option: 'beállítás',
+      value: 'érték',
+      setting: 'beállítás',
+      newName: 'új név',
+      json: 'json',
+      ms: 'ms',
+      path: 'útvonal',
+    },
+    examples: {
+      square: 'Négyzet',
+      bigSquare: 'Nagy négyzet',
+      horizontal: 'Vízszintes',
+      vertical: 'Függőleges',
+      rectangle: 'Téglalap',
+      pauseSquare: 'Négyzet szünetekkel',
+      zigzag: 'Cikcakk',
+      diamond: 'Rombusz',
+      blinker: 'Villogó',
+      tPatrol: 'T-járőr',
+      figure8: 'Nyolcas',
     },
     handout: {
       versionLabel: 'Verzió',
@@ -8209,6 +8561,33 @@ const TokenControllerMod = (() => {
       footer:
         'Le istruzioni complete si trovano nel volantino "{help}"; i pulsanti sono in "{deck}". {legacy} funziona ancora con i comandi della versione 4.',
     },
+    args: {
+      route: 'percorso',
+      name: 'nome',
+      code: 'codice',
+      leader: 'leader',
+      follower: 'seguace',
+      option: 'opzione',
+      value: 'valore',
+      setting: 'impostazione',
+      newName: 'nuovo nome',
+      json: 'json',
+      ms: 'ms',
+      path: 'tracciato',
+    },
+    examples: {
+      square: 'Quadrato',
+      bigSquare: 'Quadrato grande',
+      horizontal: 'Orizzontale',
+      vertical: 'Verticale',
+      rectangle: 'Rettangolo',
+      pauseSquare: 'Quadrato con pause',
+      zigzag: 'Zigzag',
+      diamond: 'Rombo',
+      blinker: 'Lampeggiante',
+      tPatrol: 'Pattuglia a T',
+      figure8: 'Otto',
+    },
     handout: {
       versionLabel: 'Versione',
       subtitle: 'Pattuglie, seguaci e serrature per i giochi Jumpgate e Legacy',
@@ -8789,6 +9168,33 @@ const TokenControllerMod = (() => {
       footer:
         '完全な手順は配布資料「{help}」に記載されています。ボタンは「{deck}」にあります。 {legacy} は引き続きバージョン 4 コマンドで動作します。',
     },
+    args: {
+      route: 'ルート',
+      name: '名前',
+      code: 'コード',
+      leader: 'リーダー',
+      follower: 'フォロワー',
+      option: 'オプション',
+      value: '値',
+      setting: '設定',
+      newName: '新しい名前',
+      json: 'json',
+      ms: 'ミリ秒',
+      path: 'パス',
+    },
+    examples: {
+      square: '正方形',
+      bigSquare: '大きな正方形',
+      horizontal: '横',
+      vertical: '縦',
+      rectangle: '長方形',
+      pauseSquare: '休む正方形',
+      zigzag: 'ジグザグ',
+      diamond: 'ひし形',
+      blinker: '点滅',
+      tPatrol: 'T字パトロール',
+      figure8: '8の字',
+    },
     handout: {
       versionLabel: 'バージョン',
       subtitle: 'Jumpgate および Legacy ゲームのパトロール、フォロワー、ロック',
@@ -9364,6 +9770,33 @@ const TokenControllerMod = (() => {
       help: '이 목록을 보여주세요.',
       footer:
         '전체 지침은 "{help}" 유인물에 있습니다. 버튼은 "{deck}"에 있습니다. {legacy}는 여전히 버전 4 명령으로 작동합니다.',
+    },
+    args: {
+      route: '경로',
+      name: '이름',
+      code: '코드',
+      leader: '리더',
+      follower: '추종자',
+      option: '옵션',
+      value: '값',
+      setting: '설정',
+      newName: '새 이름',
+      json: 'json',
+      ms: 'ms',
+      path: '패스',
+    },
+    examples: {
+      square: '정사각형',
+      bigSquare: '큰 정사각형',
+      horizontal: '가로',
+      vertical: '세로',
+      rectangle: '직사각형',
+      pauseSquare: '쉬는 정사각형',
+      zigzag: '지그재그',
+      diamond: '마름모',
+      blinker: '깜빡이',
+      tPatrol: 'T자 순찰',
+      figure8: '8자',
     },
     handout: {
       versionLabel: '버전',
@@ -9947,6 +10380,33 @@ const TokenControllerMod = (() => {
       footer:
         'Pełne instrukcje znajdują się w ulotce „{help}”; przyciski znajdują się w „{deck}”. {legacy} nadal działa z poleceniami wersji 4.',
     },
+    args: {
+      route: 'trasa',
+      name: 'nazwa',
+      code: 'kod',
+      leader: 'lider',
+      follower: 'podążający',
+      option: 'opcja',
+      value: 'wartość',
+      setting: 'ustawienie',
+      newName: 'nowa nazwa',
+      json: 'json',
+      ms: 'ms',
+      path: 'ścieżka',
+    },
+    examples: {
+      square: 'Kwadrat',
+      bigSquare: 'Duży kwadrat',
+      horizontal: 'Poziomo',
+      vertical: 'Pionowo',
+      rectangle: 'Prostokąt',
+      pauseSquare: 'Kwadrat z przerwami',
+      zigzag: 'Zygzak',
+      diamond: 'Romb',
+      blinker: 'Migacz',
+      tPatrol: 'Patrol w kształcie T',
+      figure8: 'Ósemka',
+    },
     handout: {
       versionLabel: 'Wersja',
       subtitle: 'Patrole, obserwatorzy i blokady w grach Jumpgate i Legacy',
@@ -10526,6 +10986,33 @@ const TokenControllerMod = (() => {
       footer:
         'As instruções completas estão no folheto "{help}"; os botões estão em "{deck}". {legacy} ainda funciona com os comandos da versão 4.',
     },
+    args: {
+      route: 'rota',
+      name: 'nome',
+      code: 'código',
+      leader: 'líder',
+      follower: 'seguidor',
+      option: 'opção',
+      value: 'valor',
+      setting: 'definição',
+      newName: 'novo nome',
+      json: 'json',
+      ms: 'ms',
+      path: 'caminho',
+    },
+    examples: {
+      square: 'Quadrado',
+      bigSquare: 'Quadrado grande',
+      horizontal: 'Horizontal',
+      vertical: 'Vertical',
+      rectangle: 'Retângulo',
+      pauseSquare: 'Quadrado com pausas',
+      zigzag: 'Ziguezague',
+      diamond: 'Losango',
+      blinker: 'Pisca',
+      tPatrol: 'Patrulha em T',
+      figure8: 'Oito',
+    },
     handout: {
       versionLabel: 'Versão',
       subtitle: 'Patrulhas, seguidores e bloqueios para jogos Jumpgate e Legacy',
@@ -11101,6 +11588,33 @@ const TokenControllerMod = (() => {
       help: 'Mostre esta lista.',
       footer:
         'As instruções completas estão no folheto "{help}"; os botões estão em "{deck}". {legacy} ainda funciona com os comandos da versão 4.',
+    },
+    args: {
+      route: 'rota',
+      name: 'nome',
+      code: 'código',
+      leader: 'líder',
+      follower: 'seguidor',
+      option: 'opção',
+      value: 'valor',
+      setting: 'configuração',
+      newName: 'novo nome',
+      json: 'json',
+      ms: 'ms',
+      path: 'caminho',
+    },
+    examples: {
+      square: 'Quadrado',
+      bigSquare: 'Quadrado grande',
+      horizontal: 'Horizontal',
+      vertical: 'Vertical',
+      rectangle: 'Retângulo',
+      pauseSquare: 'Quadrado com pausas',
+      zigzag: 'Ziguezague',
+      diamond: 'Losango',
+      blinker: 'Pisca-pisca',
+      tPatrol: 'Patrulha em T',
+      figure8: 'Oito',
     },
     handout: {
       versionLabel: 'Versão',
@@ -11686,6 +12200,33 @@ const TokenControllerMod = (() => {
       footer:
         'Полные инструкции находятся в раздаточном материале «{help}»; кнопки находятся в «{deck}». {legacy} по-прежнему работает с командами версии 4.',
     },
+    args: {
+      route: 'маршрут',
+      name: 'название',
+      code: 'код',
+      leader: 'лидер',
+      follower: 'последователь',
+      option: 'параметр',
+      value: 'значение',
+      setting: 'настройка',
+      newName: 'новое название',
+      json: 'json',
+      ms: 'мс',
+      path: 'путь',
+    },
+    examples: {
+      square: 'Квадрат',
+      bigSquare: 'Большой квадрат',
+      horizontal: 'По горизонтали',
+      vertical: 'По вертикали',
+      rectangle: 'Прямоугольник',
+      pauseSquare: 'Квадрат с паузами',
+      zigzag: 'Зигзаг',
+      diamond: 'Ромб',
+      blinker: 'Мигалка',
+      tPatrol: 'Т-образный патруль',
+      figure8: 'Восьмёрка',
+    },
     handout: {
       versionLabel: 'Версия',
       subtitle: 'Патрули, компаньоны и замки для игр Jumpgate и Legacy.',
@@ -12268,6 +12809,33 @@ const TokenControllerMod = (() => {
       footer:
         'Las instrucciones completas se encuentran en el folleto "{help}"; Los botones están en "{deck}". {legacy} todavía funciona con los comandos de la versión 4.',
     },
+    args: {
+      route: 'ruta',
+      name: 'nombre',
+      code: 'código',
+      leader: 'líder',
+      follower: 'seguidor',
+      option: 'opción',
+      value: 'valor',
+      setting: 'ajuste',
+      newName: 'nuevo nombre',
+      json: 'json',
+      ms: 'ms',
+      path: 'trazado',
+    },
+    examples: {
+      square: 'Cuadrado',
+      bigSquare: 'Cuadrado grande',
+      horizontal: 'Horizontal',
+      vertical: 'Vertical',
+      rectangle: 'Rectángulo',
+      pauseSquare: 'Cuadrado con pausas',
+      zigzag: 'Zigzag',
+      diamond: 'Rombo',
+      blinker: 'Intermitente',
+      tPatrol: 'Patrulla en T',
+      figure8: 'Ocho',
+    },
     handout: {
       versionLabel: 'Versión',
       subtitle: 'Patrullas, seguidores y candados para juegos Jumpgate y Legacy',
@@ -12847,6 +13415,33 @@ const TokenControllerMod = (() => {
       footer:
         'Fullständiga instruktioner finns i "{help}"-handouten; knapparna finns i "{deck}". {legacy} fungerar fortfarande med version 4-kommandona.',
     },
+    args: {
+      route: 'rutt',
+      name: 'namn',
+      code: 'kod',
+      leader: 'ledare',
+      follower: 'följare',
+      option: 'alternativ',
+      value: 'värde',
+      setting: 'inställning',
+      newName: 'nytt namn',
+      json: 'json',
+      ms: 'ms',
+      path: 'bana',
+    },
+    examples: {
+      square: 'Kvadrat',
+      bigSquare: 'Stor kvadrat',
+      horizontal: 'Vågrätt',
+      vertical: 'Lodrätt',
+      rectangle: 'Rektangel',
+      pauseSquare: 'Kvadrat med pauser',
+      zigzag: 'Sicksack',
+      diamond: 'Romb',
+      blinker: 'Blinker',
+      tPatrol: 'T-patrull',
+      figure8: 'Åtta',
+    },
     handout: {
       versionLabel: 'Version',
       subtitle: 'Patruller, följare och lås för Jumpgate och Legacy-spel',
@@ -13425,6 +14020,33 @@ const TokenControllerMod = (() => {
       help: 'Bu listeyi göster.',
       footer:
         'Talimatların tamamı "{help}" broşüründe yer almaktadır; düğmeler "{deck}" konumundadır. {legacy} hala sürüm 4 komutlarıyla çalışıyor.',
+    },
+    args: {
+      route: 'rota',
+      name: 'ad',
+      code: 'kod',
+      leader: 'lider',
+      follower: 'takipçi',
+      option: 'seçenek',
+      value: 'değer',
+      setting: 'ayar',
+      newName: 'yeni ad',
+      json: 'json',
+      ms: 'ms',
+      path: 'yol',
+    },
+    examples: {
+      square: 'Kare',
+      bigSquare: 'Büyük kare',
+      horizontal: 'Yatay',
+      vertical: 'Dikey',
+      rectangle: 'Dikdörtgen',
+      pauseSquare: 'Molalı kare',
+      zigzag: 'Zikzak',
+      diamond: 'Eşkenar dörtgen',
+      blinker: 'Yanıp sönen',
+      tPatrol: 'T devriyesi',
+      figure8: 'Sekiz',
     },
     handout: {
       versionLabel: 'Sürüm',
@@ -14009,6 +14631,33 @@ const TokenControllerMod = (() => {
       footer:
         'Повні інструкції наведено в роздатковому матеріалі "{help}". кнопки знаходяться в "{deck}". {legacy} все ще працює з командами версії 4.',
     },
+    args: {
+      route: 'маршрут',
+      name: 'назва',
+      code: 'код',
+      leader: 'лідер',
+      follower: 'послідовник',
+      option: 'параметр',
+      value: 'значення',
+      setting: 'налаштування',
+      newName: 'нова назва',
+      json: 'json',
+      ms: 'мс',
+      path: 'шлях',
+    },
+    examples: {
+      square: 'Квадрат',
+      bigSquare: 'Великий квадрат',
+      horizontal: 'По горизонталі',
+      vertical: 'По вертикалі',
+      rectangle: 'Прямокутник',
+      pauseSquare: 'Квадрат із паузами',
+      zigzag: 'Зигзаг',
+      diamond: 'Ромб',
+      blinker: 'Блимавка',
+      tPatrol: 'Т-подібний патруль',
+      figure8: 'Вісімка',
+    },
     handout: {
       versionLabel: 'Версія',
       subtitle: 'Патрулі, послідовники та замки для ігор Jumpgate та Legacy',
@@ -14524,7 +15173,8 @@ const TokenControllerMod = (() => {
 
   // A chat command with the words, options and <placeholders> after it. In one
   // group, so that splitting text by it keeps the commands.
-  const COMMAND_IN_TEXT = /(![a-z](?:[\w#|/;\u2026[\]-]|&[lg]t;| (?=[\w#|/![-]|&lt;))*)/i;
+  const COMMAND_IN_TEXT =
+    /(![a-z](?:&lt;[^&<>]*&gt;|[\w#|/;\u2026[\]-]|&[lg]t;| (?=[\w#|/![-]|&lt;))*)/i;
 
   // An option such as --ids, or #id (not a hyphen inside a word, nor &#039;).
   const OPTION_IN_TEXT = /(?<![\p{L}\p{N}&])(?:--?|#)[a-z][\w-]*/giu;
@@ -14609,6 +15259,48 @@ const TokenControllerMod = (() => {
    * @returns {string} Translated and interpolated string. Returns the key when not found.
    */
   function t(key, locale, vars = {}) {
+    return translate(key, locale, vars);
+  }
+
+  // Placeholders of the command syntax that are words, and their keys under args
+  const ARG_KEYS = {
+    route: 'route',
+    name: 'name',
+    code: 'code',
+    leader: 'leader',
+    follower: 'follower',
+    option: 'option',
+    value: 'value',
+    setting: 'setting',
+    'new name': 'newName',
+    json: 'json',
+    ms: 'ms',
+    path: 'path',
+  };
+
+  /**
+   * Translates the word placeholders of a command's syntax, such as <route>.
+   * The command words around them stay as they are typed.
+   *
+   * @param {string} text Command syntax.
+   * @param {string} locale Locale code.
+   * @returns {string} The syntax with its placeholders in the language.
+   */
+  function localiseArgs(text, locale) {
+    return text.replaceAll(/<([a-z ]+)>/g, (whole, word) =>
+      Object.hasOwn(ARG_KEYS, word) ? `<${translate(`args.${ARG_KEYS[word]}`, locale)}>` : whole
+    );
+  }
+
+  /**
+   * Looks a text up and fills in its placeholders.
+   *
+   * @param {string} key Dot path of the text.
+   * @param {string} locale Locale code.
+   * @param {object} vars Values for the placeholders.
+   * @returns {string} The text, or the key when there is none.
+   */
+  function translate(key, locale, vars = {}) {
     const lang = getLocale(locale);
     const parts = key.split('.');
     let value = getNestedValue(TRANSLATIONS[lang], parts);
@@ -17328,6 +18020,51 @@ const TokenControllerMod = (() => {
     return CHAR_PX;
   }
 
+  // Letters of scripts that may wrap between any two of them (Chinese,
+  // Japanese and Korean), so a run of them is never one long word.
+  const WRAPS_ANYWHERE = /[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/u;
+
+  // The smallest a label may shrink to, to keep its longest word whole.
+  const MIN_LABEL_SCALE = 0.75;
+
+  // Share of a button's text width a word may fill before it shrinks.
+  const LABEL_FIT = 0.94;
+
+  /**
+   * Measures the widest word of a label: the part that cannot wrap.
+   *
+   * @param {string} text Label.
+   * @returns {number} Width in pixels.
+   */
+  function widestWord(text) {
+    let widest = 0;
+    for (const word of text.split(/\s+/)) {
+      let run = 0;
+      for (const c of word) {
+        run = WRAPS_ANYWHERE.test(c) ? 0 : run + charWidth(c);
+        widest = Math.max(widest, WRAPS_ANYWHERE.test(c) ? charWidth(c) : run);
+      }
+    }
+    return widest;
+  }
+
+  /**
+   * Works out how much a label has to shrink so that its longest word fits on
+   * one line, rather than breaking in the middle (a German label such as
+   * "Einstellungen" in a narrow menu button). Never below MIN_LABEL_SCALE: a
+   * word longer than that still breaks.
+   *
+   * @param {string} text Label.
+   * @param {number} room Text width in pixels.
+   * @returns {number} Scale, 1 when the label fits as it is.
+   */
+  function labelScale(text, room) {
+    // The widths are a guess: leave a little to spare
+    const fit = room * LABEL_FIT;
+    const widest = widestWord(text);
+    return widest > fit ? Math.max(MIN_LABEL_SCALE, Math.floor((fit / widest) * 100) / 100) : 1;
+  }
+
   /**
    * Guesses how many lines a label takes in a button whose text area is
    * `room` pixels wide, wrapping between words as the browser does (and inside
@@ -17338,6 +18075,8 @@ const TokenControllerMod = (() => {
    * @returns {number} Lines, at least 1.
    */
   function textLines(text, room) {
+    // A shrunk label fits more of itself on a line
+    room /= labelScale(text, room);
     const space = charWidth(' ');
     let lines = 1;
     let used = 0;
@@ -17365,9 +18104,19 @@ const TokenControllerMod = (() => {
    * @returns {number} Lines, at least 1.
    */
   function buttonLines(buttons, widthPx) {
-    const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
+    const room = textRoom(widthPx);
     const lines = buttons.filter(Boolean).map((b) => textLines(b.label, room));
     return Math.max(1, ...lines);
+  }
+
+  /**
+   * Returns the width a button of a given width has for its label.
+   *
+   * @param {number} widthPx Button width in pixels.
+   * @returns {number} Text width in pixels.
+   */
+  function textRoom(widthPx) {
+    return Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
   }
 
   /**
@@ -17377,10 +18126,11 @@ const TokenControllerMod = (() => {
    * sets its own, so the link is see-through over the cell's look.
    *
    * @param {object} b Button from button().
-   * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
+   * @param {{lines: number, room: number, width?: string, colspan?: number}} layout Height in lines,
+   *   width the label has in pixels, width and span.
    * @returns {string} HTML table cell.
    */
-  function buttonCell(b, { lines, width = '', colspan = 1 }) {
+  function buttonCell(b, { lines, room, width = '', colspan = 1 }) {
     const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
     const cell = [
       `background:${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BG}`,
@@ -17401,7 +18151,7 @@ const TokenControllerMod = (() => {
       'padding:1px 4px',
       'font-weight:normal',
       'text-decoration:none',
-      'font-size:0.9em',
+      `font-size:${(0.9 * labelScale(b.label, room)).toFixed(2)}em`,
       `line-height:${BUTTON_LINE_EM}`,
       'white-space:normal',
       'overflow-wrap:anywhere',
@@ -17440,16 +18190,19 @@ const TokenControllerMod = (() => {
     if (list.length === 0) {
       return '';
     }
-    const lines = layout.lines || buttonLines(list, (layout.widthPx || CHAT_BODY_PX) / columns);
+    const columnPx = (layout.widthPx || CHAT_BODY_PX) / columns;
+    const lines = layout.lines || buttonLines(list, columnPx);
     const width = `${(100 / columns).toFixed(2)}%`;
     const rows = [];
     for (let i = 0; i < list.length; i += columns) {
       const row = list.slice(i, i + columns);
       if (row.length === 1 && columns > 1) {
-        rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
+        rows.push(
+          `<tr>${buttonCell(row[0], { lines, room: textRoom(columnPx * columns), colspan: columns })}</tr>`
+        );
         continue;
       }
-      const cells = row.map((b) => buttonCell(b, { lines, width }));
+      const cells = row.map((b) => buttonCell(b, { lines, room: textRoom(columnPx), width }));
       while (cells.length < columns) {
         cells.push(`<td style="width:${width};border:none"></td>`);
       }
@@ -17499,7 +18252,7 @@ const TokenControllerMod = (() => {
         const b = (row.buttons || [])[i];
         cells.push(
           b
-            ? buttonCell(b, { lines, width: `${w}px` })
+            ? buttonCell(b, { lines, room: textRoom(w), width: `${w}px` })
             : `<td style="width:${w}px;padding:0;border:none"></td>`
         );
       });
@@ -19877,7 +20630,7 @@ const TokenControllerMod = (() => {
     const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
 
     const commands = HELP_COMMANDS.map(([text, key]) => [
-      code(`${COMMAND} ${text}`.trim()),
+      code(`${COMMAND} ${localiseArgs(text, lang)}`.trim()),
       escapeHtml(t(`help.${key}`, lang)),
     ]);
 
@@ -19915,7 +20668,7 @@ const TokenControllerMod = (() => {
       ['!tc duplicate', `${COMMAND} copy`],
       ['!tc exportpaths / importpaths', `${COMMAND} export / import`],
       ['!tc follow <follower> <leader>', `${COMMAND} follow <leader>`],
-    ].map(([v4, v5]) => [code(v4), code(v5)]);
+    ].map(([v4, v5]) => [code(localiseArgs(v4, lang)), code(localiseArgs(v5, lang))]);
 
     const locales = LOCALE_DEFINITIONS.map((locale) => [
       buildLocaleButton(locale, lang),
@@ -21047,7 +21800,10 @@ const TokenControllerMod = (() => {
    */
   function showHelp(playerId) {
     const rows = HELP_COMMANDS.map(([text, key]) =>
-      buildRow(text ? `${COMMAND} ${text}` : COMMAND, escapeHtml(tr$1(`help.${key}`)))
+      buildRow(
+        text ? `${COMMAND} ${localiseArgs(text, lang())}` : COMMAND,
+        escapeHtml(tr$1(`help.${key}`))
+      )
     );
     rows.push(
       `<div style="font-size:0.85em;margin-top:4px">${escapeHtml(tr$1('help.footer', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME, legacy: LEGACY_PREFIXES.join(', ') }))}</div>`
@@ -21307,12 +22063,24 @@ const TokenControllerMod = (() => {
       key === 'randomStart' && value.toLowerCase() === 'toggle' ? !route.randomStart : value;
     const result = validateRouteOption(key, raw);
     if (!result.valid) {
-      fail(msg.playerid, 'badRouteValue', { option, value });
+      fail(msg.playerid, 'badRouteValue', {
+        option: tr$1(ROUTE_OPTION_LABELS[key] || option),
+        value,
+      });
       return false;
     }
     updateRoute(route.id, { [key]: result.value });
     return true;
   }
+
+  // Labels of the route options, as the route card shows them.
+  const ROUTE_OPTION_LABELS = {
+    mode: 'route.mode',
+    interval: 'route.interval',
+    maxTokens: 'route.maxTokens',
+    randomStart: 'route.randomStart',
+    walls: 'route.walls',
+  };
 
   /**
    * `route <route> <option> <value>`: change a route option.
@@ -21440,8 +22208,14 @@ const TokenControllerMod = (() => {
   function commandExamples(msg) {
     let added = 0;
     for (const example of EXAMPLE_ROUTES) {
-      if (!findRoute(example.name)) {
-        const fields = { name: example.name, kind: ROUTE_KIND_CODE, code: example.code };
+      const name = tr$1(`examples.${example.key}`);
+      // One added in English, or in another language before, counts as there
+      const known = [
+        example.name,
+        ...SUPPORTED_LOCALES.map((code) => t(`examples.${example.key}`, code)),
+      ];
+      if (!known.some((n) => findRoute(n))) {
+        const fields = { name, kind: ROUTE_KIND_CODE, code: example.code };
         if (addRoute({ mode: defaultMode(fields), ...fields })) {
           added++;
         }
@@ -21991,7 +22765,7 @@ const TokenControllerMod = (() => {
     const raw = joinWords(words.slice(1));
     const result = setConfigValue(key, raw);
     if (!result.valid) {
-      fail(msg.playerid, 'badSettingValue', { key, value: raw });
+      fail(msg.playerid, 'badSettingValue', { key: tr$1(`settings.${key}.label`), value: raw });
       return;
     }
     clearTrackCache();

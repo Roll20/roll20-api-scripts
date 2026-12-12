@@ -312,6 +312,51 @@ function charWidth(c) {
   return CHAR_PX;
 }
 
+// Letters of scripts that may wrap between any two of them (Chinese,
+// Japanese and Korean), so a run of them is never one long word.
+const WRAPS_ANYWHERE = /[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/u;
+
+// The smallest a label may shrink to, to keep its longest word whole.
+const MIN_LABEL_SCALE = 0.75;
+
+// Share of a button's text width a word may fill before it shrinks.
+const LABEL_FIT = 0.94;
+
+/**
+ * Measures the widest word of a label: the part that cannot wrap.
+ *
+ * @param {string} text Label.
+ * @returns {number} Width in pixels.
+ */
+function widestWord(text) {
+  let widest = 0;
+  for (const word of text.split(/\s+/)) {
+    let run = 0;
+    for (const c of word) {
+      run = WRAPS_ANYWHERE.test(c) ? 0 : run + charWidth(c);
+      widest = Math.max(widest, WRAPS_ANYWHERE.test(c) ? charWidth(c) : run);
+    }
+  }
+  return widest;
+}
+
+/**
+ * Works out how much a label has to shrink so that its longest word fits on
+ * one line, rather than breaking in the middle (a German label such as
+ * "Einstellungen" in a narrow menu button). Never below MIN_LABEL_SCALE: a
+ * word longer than that still breaks.
+ *
+ * @param {string} text Label.
+ * @param {number} room Text width in pixels.
+ * @returns {number} Scale, 1 when the label fits as it is.
+ */
+export function labelScale(text, room) {
+  // The widths are a guess: leave a little to spare
+  const fit = room * LABEL_FIT;
+  const widest = widestWord(text);
+  return widest > fit ? Math.max(MIN_LABEL_SCALE, Math.floor((fit / widest) * 100) / 100) : 1;
+}
+
 /**
  * Guesses how many lines a label takes in a button whose text area is
  * `room` pixels wide, wrapping between words as the browser does (and inside
@@ -322,6 +367,8 @@ function charWidth(c) {
  * @returns {number} Lines, at least 1.
  */
 function textLines(text, room) {
+  // A shrunk label fits more of itself on a line
+  room /= labelScale(text, room);
   const space = charWidth(' ');
   let lines = 1;
   let used = 0;
@@ -349,9 +396,19 @@ function textLines(text, room) {
  * @returns {number} Lines, at least 1.
  */
 export function buttonLines(buttons, widthPx) {
-  const room = Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
+  const room = textRoom(widthPx);
   const lines = buttons.filter(Boolean).map((b) => textLines(b.label, room));
   return Math.max(1, ...lines);
+}
+
+/**
+ * Returns the width a button of a given width has for its label.
+ *
+ * @param {number} widthPx Button width in pixels.
+ * @returns {number} Text width in pixels.
+ */
+function textRoom(widthPx) {
+  return Math.max(20, widthPx - BUTTON_TEXT_INSET_PX);
 }
 
 /**
@@ -361,10 +418,11 @@ export function buttonLines(buttons, widthPx) {
  * sets its own, so the link is see-through over the cell's look.
  *
  * @param {object} b Button from button().
- * @param {{lines: number, width?: string, colspan?: number}} layout Height in lines, width and span.
+ * @param {{lines: number, room: number, width?: string, colspan?: number}} layout Height in lines,
+ *   width the label has in pixels, width and span.
  * @returns {string} HTML table cell.
  */
-function buttonCell(b, { lines, width = '', colspan = 1 }) {
+function buttonCell(b, { lines, room, width = '', colspan = 1 }) {
   const height = (lines * BUTTON_LINE_EM * 0.9 + BUTTON_CELL_PAD_EM).toFixed(2);
   const cell = [
     `background:${b.primary ? COLOR_BUTTON_BG : COLOR_BUTTON_ALT_BG}`,
@@ -385,7 +443,7 @@ function buttonCell(b, { lines, width = '', colspan = 1 }) {
     'padding:1px 4px',
     'font-weight:normal',
     'text-decoration:none',
-    'font-size:0.9em',
+    `font-size:${(0.9 * labelScale(b.label, room)).toFixed(2)}em`,
     `line-height:${BUTTON_LINE_EM}`,
     'white-space:normal',
     'overflow-wrap:anywhere',
@@ -419,16 +477,19 @@ export function buildButtonGrid(buttons, columns = 2, layout = {}) {
   if (list.length === 0) {
     return '';
   }
-  const lines = layout.lines || buttonLines(list, (layout.widthPx || CHAT_BODY_PX) / columns);
+  const columnPx = (layout.widthPx || CHAT_BODY_PX) / columns;
+  const lines = layout.lines || buttonLines(list, columnPx);
   const width = `${(100 / columns).toFixed(2)}%`;
   const rows = [];
   for (let i = 0; i < list.length; i += columns) {
     const row = list.slice(i, i + columns);
     if (row.length === 1 && columns > 1) {
-      rows.push(`<tr>${buttonCell(row[0], { lines, colspan: columns })}</tr>`);
+      rows.push(
+        `<tr>${buttonCell(row[0], { lines, room: textRoom(columnPx * columns), colspan: columns })}</tr>`
+      );
       continue;
     }
-    const cells = row.map((b) => buttonCell(b, { lines, width }));
+    const cells = row.map((b) => buttonCell(b, { lines, room: textRoom(columnPx), width }));
     while (cells.length < columns) {
       cells.push(`<td style="width:${width};border:none"></td>`);
     }
@@ -478,7 +539,7 @@ export function buildButtonRows(rows, layout = {}) {
       const b = (row.buttons || [])[i];
       cells.push(
         b
-          ? buttonCell(b, { lines, width: `${w}px` })
+          ? buttonCell(b, { lines, room: textRoom(w), width: `${w}px` })
           : `<td style="width:${w}px;padding:0;border:none"></td>`
       );
     });
