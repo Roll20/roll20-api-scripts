@@ -63,7 +63,7 @@ export default {
       'La réplica de «{name}» vuelve a estar activa. Se han encontrado {count} diferencia(s).',
     settingsReset: 'Se han restablecido los ajustes predeterminados.',
     resetMoved: 'Usa {command} para restablecer los ajustes predeterminados.',
-    handouts: 'Se han reconstruido los folletos Help y Command Deck.',
+    handouts: 'Se han reconstruido los documentos Ayuda y Panel de comandos.',
     pruned: 'Limpieza hecha: {links} vínculo(s) vacío(s), {pages} página(s) que faltaban.',
     startRepair:
       '{name}: {drifted} desajustado(s), {recreated} recreado(s), {removed} eliminado(s), {mirrored} objeto(s) nuevo(s) copiado(s).',
@@ -214,7 +214,7 @@ export default {
     copyAll: 'Copiar todo',
     keepAll: 'Dejar todo aquí',
     unlink: 'Desvincular',
-    rebuild: 'Reconstruir folletos',
+    rebuild: 'Reconstruir documentos',
   },
   settings: {
     deleteMode: 'Al eliminar un objeto',
@@ -255,7 +255,7 @@ export default {
       'Cuando se inicia el sandbox: reparar en silencio, reparar e informar, o no hacer nada.',
     playerMenu: 'Solo el DJ, o también los jugadores pueden preguntar en qué página están.',
     recycleSize: 'Cuántas eliminaciones guarda cada grupo para Deshacer.',
-    language: 'Idioma de los menús, mensajes y folletos.',
+    language: 'Idioma de los menús, mensajes y documentos.',
     showReadyMessage:
       'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
   },
@@ -329,11 +329,11 @@ export default {
     settings: 'Muestra los ajustes, globales o de un grupo.',
     set: 'Cambia un ajuste. Las listas admiten +name o -name.',
     settingsReset: 'Restablece los ajustes predeterminados (pregunta antes).',
-    handouts: 'Reconstruye los folletos Help y Command Deck.',
+    handouts: 'Reconstruye los documentos Ayuda y Panel de comandos.',
     help: 'Muestra esta lista.',
     ids: 'Actúa sobre estos objetos en lugar de los seleccionados.',
     page: 'Actúa sobre esta página en lugar de la que estás viendo.',
-    footer: 'El folleto {help} lo explica todo; {deck} tiene botones.',
+    footer: 'El documento {help} lo explica todo; {deck} tiene botones.',
   },
   deck: {
     title: 'Panel de comandos',
@@ -344,7 +344,7 @@ export default {
     selectedTitle: 'Objetos seleccionados',
     selectedDesc: 'Oculta o muestra las copias de los objetos seleccionados.',
     toolsTitle: 'Herramientas',
-    toolsDesc: 'Reparar, deshacer, pausar y folletos.',
+    toolsDesc: 'Reparar, deshacer, pausar y documentos.',
     footer: 'Consulta {help} para saber cómo funciona SyncPage.',
   },
   handout: {
@@ -461,7 +461,7 @@ export default {
     },
     languages: {
       heading: 'Idiomas',
-      body: 'Elige el idioma en la tarjeta de ajustes. Los menús, los mensajes y estos folletos lo siguen.',
+      body: 'Elige el idioma en la tarjeta de ajustes. Los menús, los mensajes y estos documentos lo siguen.',
       colLanguage: 'Idioma',
       colNative: 'Nombre nativo',
       colCode: 'Código',

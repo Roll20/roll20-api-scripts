@@ -62,7 +62,7 @@ export default {
     resumed: 'Odzwierciedlanie grupy „{name}” znów działa. Znalezione różnice: {count}.',
     settingsReset: 'Przywrócono domyślne ustawienia.',
     resetMoved: 'Użyj {command}, aby przywrócić domyślne ustawienia.',
-    handouts: 'Odtworzono notatki z pomocą i panelem poleceń.',
+    handouts: 'Odtworzono materiały z pomocą i panelem poleceń.',
     pruned: 'Uporządkowano: puste powiązania: {links}, brakujące strony: {pages}.',
     startRepair:
       '{name}: rozsynchronizowane: {drifted}, odtworzone: {recreated}, usunięte: {removed}, skopiowane nowe obiekty: {mirrored}.',
@@ -114,7 +114,7 @@ export default {
     elsewhere: 'poza tą grupą',
     visibility: 'Zaznaczone obiekty: kliknij, aby ukryć lub pokazać na stronie',
     selectHint:
-      'Zaznacz tokeny i otwórz tę kartę ponownie, aby ukrywać lub pokazywać je strona po stronie.',
+      'Zaznacz żetony i otwórz tę kartę ponownie, aby ukrywać lub pokazywać je strona po stronie.',
     shown: 'widoczne',
     hidden: 'ukryte',
     layoutSaved: 'Zapamiętano układ graczy (liczba: {count}).',
@@ -152,7 +152,7 @@ export default {
     days: '{count} dni temu',
   },
   types: {
-    graphic: 'Token',
+    graphic: 'Żeton',
     text: 'Tekst',
     path: 'Rysunek',
     pathv2: 'Rysunek',
@@ -213,14 +213,14 @@ export default {
     copyAll: 'Kopiuj wszystkie',
     keepAll: 'Zostaw wszystkie tutaj',
     unlink: 'Odłącz',
-    rebuild: 'Odtwórz notatki',
+    rebuild: 'Odtwórz materiały',
   },
   settings: {
     deleteMode: 'Gdy obiekt zostanie usunięty',
     hideMode: 'Sposób ukrywania kopii',
     pairLeftovers: 'Obiekty bez dopasowania',
     newObjects: 'Nowe obiekty',
-    localProps: 'Osobne dla strony (tokeny)',
+    localProps: 'Osobne dla strony (żetony)',
     localPageSettings: 'Osobne dla strony (ustawienia strony)',
     excludeLayers: 'Warstwy bez synchronizacji',
     syncPageSettings: 'Odzwierciedlaj ustawienia strony',
@@ -244,7 +244,7 @@ export default {
     newObjects:
       'Odzwierciedlaj: kopiowane są obiekty utworzone na dowolnej stronie. Tylko źródło: kopiowane są tylko obiekty utworzone na stronie źródłowej.',
     localProps:
-      'Właściwości tokenów, które każda strona zachowuje dla siebie, np. widzenie dla jednego gracza.',
+      'Właściwości żetonów, które każda strona zachowuje dla siebie, np. widzenie dla jednego gracza.',
     localPageSettings:
       'Ustawienia strony, które każda strona zachowuje dla siebie, np. ciemność dla jednej grupy graczy.',
     excludeLayers: 'Obiekty na tych warstwach zostają na swojej stronie.',
@@ -254,7 +254,7 @@ export default {
       'Przy uruchomieniu piaskownicy API: napraw po cichu, napraw i zgłoś albo nic nie rób.',
     playerMenu: 'Tylko MG albo gracze też mogą sprawdzić, na której stronie są.',
     recycleSize: 'Ile usunięć każda grupa przechowuje dla funkcji Cofnij.',
-    language: 'Język menu, komunikatów i notatek.',
+    language: 'Język menu, komunikatów i materiałów.',
     showReadyMessage:
       'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
   },
@@ -291,7 +291,7 @@ export default {
     },
     excludeLayers: {
       map: 'Mapa',
-      objects: 'Tokeny',
+      objects: 'Żetony',
       gmlayer: 'MG',
       foreground: 'Pierwszy plan',
       walls: 'Ściany',
@@ -309,7 +309,7 @@ export default {
     groupSource: 'Ustawia tę stronę jako źródło grupy (wzorzec dla napraw).',
     groupDelete: 'Usuwa grupę (najpierw pyta). Obiekty zostają.',
     players:
-      'Pokazuje, kto jest na której stronie, z przyciskami do przenoszenia graczy oraz ukrywania i pokazywania zaznaczonych tokenów na każdej stronie.',
+      'Pokazuje, kto jest na której stronie, z przyciskami do przenoszenia graczy oraz ukrywania i pokazywania zaznaczonych żetonów na każdej stronie.',
     move: 'Przenosi jednego gracza na stronę (rozdzielenie drużyny).',
     moveAll: 'Przenosi wszystkich graczy z grupy na jedną stronę i zapamiętuje, gdzie byli.',
     layout: 'Zapamiętuje lub przywraca, na której stronie jest każdy gracz.',
@@ -325,11 +325,11 @@ export default {
     settings: 'Pokazuje ustawienia, globalne lub jednej grupy.',
     set: 'Zmienia ustawienie. Listy przyjmują +name lub -name.',
     settingsReset: 'Przywraca domyślne ustawienia (najpierw pyta).',
-    handouts: 'Odtwarza notatki z pomocą i panelem poleceń.',
+    handouts: 'Odtwarza materiały z pomocą i panelem poleceń.',
     help: 'Pokazuje tę listę.',
     ids: 'Działa na tych obiektach zamiast na zaznaczonych.',
     page: 'Działa na tej stronie zamiast na tej, którą oglądasz.',
-    footer: 'Notatka {help} wyjaśnia wszystko, a w {deck} są przyciski.',
+    footer: 'Materiał {help} wyjaśnia wszystko, a w {deck} są przyciski.',
   },
   deck: {
     title: 'Panel poleceń',
@@ -340,7 +340,7 @@ export default {
     selectedTitle: 'Zaznaczone obiekty',
     selectedDesc: 'Ukryj lub pokaż kopie zaznaczonych obiektów.',
     toolsTitle: 'Narzędzia',
-    toolsDesc: 'Naprawa, cofanie, wstrzymanie i notatki.',
+    toolsDesc: 'Naprawa, cofanie, wstrzymanie i materiały.',
     footer: 'Zobacz {help}, aby dowiedzieć się, jak działa SyncPage.',
   },
   handout: {
@@ -349,8 +349,8 @@ export default {
     footer: 'Otwórz {deck}, aby użyć przycisków.',
     overview: {
       heading: 'Przegląd',
-      body: 'SyncPage dba o to, by strony były ze sobą zgodne. Strony w grupie synchronizacji współdzielą tokeny, rysunki, ściany, drzwi, okna, teksty i ustawienia strony: co zmienia się na jednej stronie, zmienia się na pozostałych. Dzięki funkcji Roll20 rozdzielania drużyny umieszczasz graczy na różnych kopiach, a potem ukrywasz lub pokazujesz elementy na każdej kopii osobno, tak aby każdy gracz widział tylko to, co powinna widzieć jego postać.',
-      why: 'Roll20 nie potrafi ukryć obiektu tylko przed niektórymi graczami na jednej stronie. Dynamiczne oświetlenie daje każdemu tokenowi własne widzenie, ale nie „ten BN jest niewidzialny tylko dla łotrzyka”. Odzwierciedlone strony to umożliwiają.',
+      body: 'SyncPage dba o to, by strony były ze sobą zgodne. Strony w grupie synchronizacji współdzielą żetony, rysunki, ściany, drzwi, okna, teksty i ustawienia strony: co zmienia się na jednej stronie, zmienia się na pozostałych. Dzięki funkcji Roll20 rozdzielania drużyny umieszczasz graczy na różnych kopiach, a potem ukrywasz lub pokazujesz elementy na każdej kopii osobno, tak aby każdy gracz widział tylko to, co powinna widzieć jego postać.',
+      why: 'Roll20 nie potrafi ukryć obiektu tylko przed niektórymi graczami na jednej stronie. Dynamiczne oświetlenie daje każdemu żetonowi własne widzenie, ale nie „ten BN jest niewidzialny tylko dla łotrzyka”. Odzwierciedlone strony to umożliwiają.',
     },
     quickStart: {
       heading: 'Szybki start',
@@ -358,16 +358,16 @@ export default {
         'Przejdź do strony mapy i wpisz !syncpage, a potem kliknij „Utwórz grupę z tej strony”.',
         'Użyj na tej stronie opcji Roll20 Duplikuj stronę (menu karty strony). Kopiuje ona grafiki z marketplace, czego API nie potrafi.',
         'Przejdź do kopii i kliknij „Dodaj tę stronę do grupy”. SyncPage paruje pasujące obiekty i kopiuje wszystko, czego brakuje.',
-        'Otwórz kartę Gracze, aby przenieść graczy na kopię, a potem zaznacz tokeny i ukryj je na jednej stronie.',
+        'Otwórz kartę Gracze, aby przenieść graczy na kopię, a potem zaznacz żetony i ukryj je na jednej stronie.',
       ],
     },
     mirroring: {
       heading: 'Co jest odzwierciedlane',
       points: [
-        'Tokeny (w tym światła Jumpgate), teksty, rysunki Legacy i Jumpgate, ściany każdego rodzaju, drzwi i okna.',
+        'Żetony (w tym światła Jumpgate), teksty, rysunki Legacy i Jumpgate, ściany każdego rodzaju, drzwi i okna.',
         'Nowe obiekty, zmiany i usunięcia, w obu kierunkach. Usunięcia działają według ustawienia „Gdy obiekt zostanie usunięty”.',
         'Ustawienia strony, takie jak oświetlenie, siatka i rozmiar, chyba że są wyłączone lub zachowane osobno dla strony.',
-        'Warstwy można wyłączyć dla grupy, a właściwości tokenów, takie jak widzenie, można zachować osobno dla każdej strony.',
+        'Warstwy można wyłączyć dla grupy, a właściwości żetonów, takie jak widzenie, można zachować osobno dla każdej strony.',
         'Zmiany, które inne Mody wprowadzają przez TokenMod, też są odzwierciedlane. Inne Mody mogą wywołać SyncPage.notify; naprawa wyłapie resztę.',
         'Jeśli ustawienie „Gdy obiekt zostanie usunięty” ma wartość „Pytaj”, SyncPage szepcze kartę, gdy coś zostanie usunięte na jednej stronie: Usuń wszędzie, Zostaw pozostałe lub Cofnij.',
         'Obiekty na stronie dołączanej do grupy, które do niczego nie pasują, podlegają ustawieniu „Obiekty bez dopasowania”. Przy wartości „Pytaj” karta proponuje dla każdego obiektu: Kopiuj lub Zostaw tutaj, albo Kopiuj wszystkie i Zostaw wszystkie tutaj.',
@@ -376,7 +376,7 @@ export default {
     visibility: {
       heading: 'Ukrywanie na stronach',
       points: [
-        'Zaznacz tokeny i użyj Ukryj tutaj, Ukryj na innych stronach lub siatki na karcie Gracze.',
+        'Zaznacz żetony i użyj Ukryj tutaj, Ukryj na innych stronach lub siatki na karcie Gracze.',
         'Ukrywana jest tylko kopia z tej strony. Zmiany z innych stron nigdy nie cofają ukrycia.',
         'Tryb Warstwa MG przenosi kopię na warstwę MG. Tryb Usuń usuwa ją i tworzy na nowo przy pokazaniu, więc na stronie nie zostaje nic, co gracze mogliby znaleźć.',
       ],
@@ -386,7 +386,7 @@ export default {
       points: [
         'Karta Gracze wymienia każdego gracza i stronę, na której jest, z przyciskiem dla każdej strony, aby go przenieść (rozdzielenie drużyny).',
         '„Wszyscy na” zbiera graczy na jednej stronie i zapamiętuje, gdzie byli; „Przywróć układ” odsyła ich z powrotem.',
-        'Zaznacz tokeny przed otwarciem karty, aby zobaczyć siatkę ich kopii: kliknij stronę, aby ukryć lub pokazać na niej token.',
+        'Zaznacz żetony przed otwarciem karty, aby zobaczyć siatkę ich kopii: kliknij stronę, aby ukryć lub pokazać na niej żeton.',
         'Jeśli ustawienie „Kto może otworzyć kartę graczy” ma wartość „Też gracze”, gracz, który wpisze !syncpage, dowie się, na której stronie jest.',
       ],
     },
@@ -451,14 +451,14 @@ export default {
     troubleshooting: {
       heading: 'Rozwiązywanie problemów',
       points: [
-        'Token skopiowany z niewłaściwym obrazem: API nie potrafi kopiować grafik z marketplace. Zrób kopię opcją Duplikuj stronę i dodaj ją do grupy.',
+        'Żeton skopiowany z niewłaściwym obrazem: API nie potrafi kopiować grafik z marketplace. Zrób kopię opcją Duplikuj stronę i dodaj ją do grupy.',
         'Kopie rozsynchronizowane po zmianach innego Moda: uruchom Napraw albo poproś autora tego Moda o wywołanie SyncPage.notify.',
         'Chcesz celowo przestawić jedną kopię? Wstrzymaj grupę, wprowadź zmiany, potem kliknij Wznów i zrezygnuj z naprawy.',
       ],
     },
     languages: {
       heading: 'Języki',
-      body: 'Ustaw język na karcie ustawień. Menu, komunikaty i te notatki będą go używać.',
+      body: 'Ustaw język na karcie ustawień. Menu, komunikaty i te materiały będą go używać.',
       colLanguage: 'Język',
       colNative: 'Nazwa rodzima',
       colCode: 'Kod',

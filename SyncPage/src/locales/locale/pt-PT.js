@@ -62,7 +62,7 @@ export default {
     resumed: 'O espelhamento de «{name}» está de novo ativo. Encontrada(s) {count} diferença(s).',
     settingsReset: 'As definições foram repostas para as predefinições.',
     resetMoved: 'Usa {command} para repor as definições predefinidas.',
-    handouts: 'Os folhetos Help e Command Deck foram reconstruídos.',
+    handouts: 'Os folhetos Ajuda e Painel de comandos foram reconstruídos.',
     pruned: 'Limpeza feita: {links} vínculo(s) vazio(s), {pages} página(s) em falta.',
     startRepair:
       '{name}: {drifted} dessincronizado(s), {recreated} recriado(s), {removed} removido(s), {mirrored} objeto(s) novo(s) copiado(s).',
@@ -326,7 +326,7 @@ export default {
     settings: 'Mostra as definições, globais ou de um grupo.',
     set: 'Altera uma definição. As listas aceitam +name ou -name.',
     settingsReset: 'Repõe as definições predefinidas (pede confirmação).',
-    handouts: 'Reconstrói os folhetos Help e Command Deck.',
+    handouts: 'Reconstrói os folhetos Ajuda e Painel de comandos.',
     help: 'Mostra esta lista.',
     ids: 'Atua sobre estes objetos em vez dos selecionados.',
     page: 'Atua sobre esta página em vez da que estás a ver.',

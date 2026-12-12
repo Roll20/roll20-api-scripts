@@ -329,7 +329,7 @@ export default {
     footer: 'Das Handout {help} erklärt alles; {deck} hat Schaltflächen.',
   },
   deck: {
-    title: 'Befehlsdeck',
+    title: 'Command Deck',
     menuTitle: 'Menü',
     menuDesc: 'Das Hauptmenü, die Spieler und die Einstellungen.',
     groupsTitle: 'Gruppen',

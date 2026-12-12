@@ -36,7 +36,7 @@ export default {
     hidden: '{count} kopie(ën) verborgen. {skipped} object(en) zijn niet gekoppeld.',
     shown: '{count} kopie(ën) getoond. {skipped} object(en) zijn niet gekoppeld.',
     hideFallback:
-      '{count} kopie(ën) gebruiken een afbeelding die de API niet opnieuw kan maken. Ze zijn daarom naar de SL-laag verplaatst in plaats van verwijderd.',
+      '{count} kopie(ën) gebruiken een afbeelding die de API niet opnieuw kan maken. Ze zijn daarom naar de GM-laag verplaatst in plaats van verwijderd.',
     deletedAsk: "{name} is verwijderd op {page}. De kopieën op de andere pagina's zijn er nog.",
     deletedEverywhere: '{count} andere kopie(ën) verwijderd. "Ongedaan maken" zet ze terug.',
     keptOthers: 'De andere kopieën blijven.',
@@ -68,7 +68,7 @@ export default {
   },
   errors: {
     hint: 'Typ {command} help voor de opdrachten.',
-    gmOnly: 'Alleen de spelleider kan SyncPage gebruiken.',
+    gmOnly: 'Alleen de GM kan SyncPage gebruiken.',
     unknownCommand: 'Onbekende opdracht: {command}.',
     unknownSetting: 'Onbekende instelling: {key}.',
     badValue: '"{value}" is geen geldige waarde voor {key}.',
@@ -237,7 +237,7 @@ export default {
     deleteMode:
       'Overal: verwijderen op een willekeurige pagina verwijdert elke kopie. Alleen bronpagina: alleen verwijderingen op de bronpagina worden doorgegeven. Ontkoppelen: verwijderingen worden nooit doorgegeven. Vragen: u krijgt de keuze gefluisterd.',
     hideMode:
-      'SL-laag: de kopie gaat naar de SL-laag. Verwijderen: de kopie wordt verwijderd en bij tonen opnieuw gemaakt, zodat spelers niets kunnen vinden.',
+      'GM-laag: de kopie gaat naar de GM-laag. Verwijderen: de kopie wordt verwijderd en bij tonen opnieuw gemaakt, zodat spelers niets kunnen vinden.',
     pairLeftovers:
       "Als een pagina bij een groep komt of wordt hersteld: vragen, naar de andere pagina's kopiëren of op hun pagina laten.",
     newObjects:
@@ -250,11 +250,11 @@ export default {
     syncPageSettings:
       "Pagina-instellingen (belichting, raster, grootte…) kopiëren tussen de pagina's van de groep.",
     repairOnStart: 'Als de sandbox start: stil herstellen, herstellen en melden, of niets doen.',
-    playerMenu: 'Alleen SL, of spelers mogen vragen op welke pagina ze zijn.',
+    playerMenu: 'Alleen GM, of spelers mogen vragen op welke pagina ze zijn.',
     recycleSize: 'Hoeveel verwijderingen elke groep bewaart voor "Ongedaan maken".',
     language: "Taal van menu's, berichten en handouts.",
     showReadyMessage:
-      'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
+      'Fluistert de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
   },
   options: {
     deleteMode: {
@@ -263,11 +263,11 @@ export default {
       unlink: 'Ontkoppelen',
       ask: 'Vragen',
     },
-    hideMode: { gmlayer: 'SL-laag', remove: 'Verwijderen' },
+    hideMode: { gmlayer: 'GM-laag', remove: 'Verwijderen' },
     pairLeftovers: { ask: 'Vragen', copy: 'Kopiëren', leave: 'Laten' },
     newObjects: { mirror: 'Spiegelen', sourceOnly: 'Alleen bron' },
     localProps: {
-      gmnotes: 'SL-notities',
+      gmnotes: 'GM-notities',
       name: 'Naam',
       bars: 'Balken',
       markers: 'Markeringen',
@@ -290,12 +290,12 @@ export default {
     excludeLayers: {
       map: 'Kaart',
       objects: 'Tokens',
-      gmlayer: 'SL',
+      gmlayer: 'GM',
       foreground: 'Voorgrond',
       walls: 'Muren',
     },
     repairOnStart: { quiet: 'Stil', report: 'Met melding', off: 'Uit' },
-    playerMenu: { gm: 'Alleen SL', players: 'Ook spelers' },
+    playerMenu: { gm: 'Alleen GM', players: 'Ook spelers' },
   },
   help: {
     menu: 'Het menu openen.',
@@ -331,7 +331,7 @@ export default {
     footer: 'De handout {help} legt alles uit; {deck} heeft knoppen.',
   },
   deck: {
-    title: 'Commandopaneel',
+    title: 'Command Deck',
     menuTitle: 'Menu',
     menuDesc: 'Het hoofdmenu, de spelers en de instellingen.',
     groupsTitle: 'Groepen',
@@ -378,7 +378,7 @@ export default {
       points: [
         'Selecteer tokens en gebruik Hier verbergen, Elders verbergen of het raster op de spelerskaart.',
         "Alleen de kopie op die pagina wordt verborgen. Wijzigingen van andere pagina's maken het verbergen nooit ongedaan.",
-        'De modus SL-laag verplaatst de kopie naar de SL-laag. De modus Verwijderen verwijdert de kopie en maakt die bij tonen opnieuw, zodat spelers niets op de pagina kunnen vinden.',
+        'De modus GM-laag verplaatst de kopie naar de GM-laag. De modus Verwijderen verwijdert de kopie en maakt die bij tonen opnieuw, zodat spelers niets op de pagina kunnen vinden.',
       ],
     },
     players: {
@@ -409,7 +409,7 @@ export default {
     },
     commands: {
       heading: 'Opdrachten',
-      intro: 'Alleen voor de SL. !sync werkt ook.',
+      intro: 'Alleen voor de GM. !sync werkt ook.',
       colCommand: 'Opdracht',
       colDesc: 'Wat het doet',
     },
@@ -444,7 +444,7 @@ export default {
       points: [
         'Een pagina waarvan de naam eindigt op "_synced" komt in een groep met de pagina met dezelfde naam zonder die toevoeging, die de bron wordt. U kunt de pagina\'s daarna hernoemen.',
         'Oude koppelingen blijven behouden; al het andere wordt gekoppeld op positie en afbeelding.',
-        'Show/Hide-markeringen in de SL-notities worden verborgen kopieën, en de markeringstekst wordt uit de SL-notities verwijderd.',
+        'Show/Hide-markeringen in de GM-notities worden verborgen kopieën, en de markeringstekst wordt uit de GM-notities verwijderd.',
         'Een eigen opdracht uit de oude configuratie werkt nog steeds. "True Copy" bestaat niet meer: gebruik "Pagina dupliceren".',
       ],
     },

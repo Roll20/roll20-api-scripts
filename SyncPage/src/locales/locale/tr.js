@@ -61,7 +61,7 @@ export default {
     resumed: '"{name}" için yansıtma yeniden açık. {count} fark bulundu.',
     settingsReset: 'Ayarlar varsayılanlarına döndürüldü.',
     resetMoved: 'Varsayılan ayarlara dönmek için {command} kullanın.',
-    handouts: 'Yardım ve Komut Paneli notları yeniden oluşturuldu.',
+    handouts: 'Yardım ve Komut Paneli belgeleri yeniden oluşturuldu.',
     pruned: 'Toparlandı: {links} boş bağlantı, {pages} eksik sayfa.',
     startRepair:
       '{name}: {drifted} sapmış, {recreated} yeniden oluşturuldu, {removed} kaldırıldı, {mirrored} yeni nesne kopyalandı.',
@@ -212,7 +212,7 @@ export default {
     copyAll: 'Hepsini kopyala',
     keepAll: 'Hepsini burada tut',
     unlink: 'Bağlantıyı kaldır',
-    rebuild: 'Notları yenile',
+    rebuild: 'Belgeleri yenile',
   },
   settings: {
     deleteMode: 'Bir nesne silindiğinde',
@@ -253,7 +253,7 @@ export default {
       "API sandbox'ı başladığında: sessizce onar, onar ve bildir ya da hiçbir şey yapma.",
     playerMenu: 'Yalnızca GM ya da oyuncular da hangi sayfada olduklarını sorabilir.',
     recycleSize: 'Her grubun Geri Al için sakladığı kaldırma sayısı.',
-    language: 'Menülerin, mesajların ve notların dili.',
+    language: 'Menülerin, mesajların ve belgelerin dili.',
     showReadyMessage:
       "API sandbox'ı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
   },
@@ -325,11 +325,11 @@ export default {
     settings: 'Ayarları genel olarak veya bir grup için gösterir.',
     set: 'Bir ayarı değiştirir. Listeler +name veya -name alır.',
     settingsReset: 'Varsayılan ayarlara döner (önce sorar).',
-    handouts: 'Yardım ve Komut Paneli notlarını yeniden oluşturur.',
+    handouts: 'Yardım ve Komut Paneli belgelerini yeniden oluşturur.',
     help: 'Bu listeyi gösterir.',
     ids: 'Seçili nesneler yerine bu nesnelere uygular.',
     page: 'Baktığınız sayfa yerine bu sayfaya uygular.',
-    footer: '{help} notu her şeyi açıklar; {deck} düğmeler içerir.',
+    footer: '{help} belgesi her şeyi açıklar; {deck} düğmeler içerir.',
   },
   deck: {
     title: 'Komut Paneli',
@@ -340,13 +340,13 @@ export default {
     selectedTitle: 'Seçili nesneler',
     selectedDesc: 'Seçili nesnelerin kopyalarını gizleyin veya gösterin.',
     toolsTitle: 'Araçlar',
-    toolsDesc: 'Onarım, geri alma, duraklatma ve notlar.',
-    footer: "SyncPage'in nasıl çalıştığı için {help} notuna bakın.",
+    toolsDesc: 'Onarım, geri alma, duraklatma ve belgeler.',
+    footer: "SyncPage'in nasıl çalıştığı için {help} belgesine bakın.",
   },
   handout: {
     versionLabel: 'Sürüm',
     subtitle: 'Bölünmüş ekipler için bağlı sayfalar',
-    footer: 'Düğmeler için {deck} notunu açın.',
+    footer: 'Düğmeler için {deck} belgesini açın.',
     overview: {
       heading: 'Genel bakış',
       body: "SyncPage sayfaları uyum içinde tutar. Bir eşitleme grubundaki sayfalar token'larını, çizimlerini, duvarlarını, kapılarını, pencerelerini, metinlerini ve sayfa ayarlarını paylaşır: bir sayfada ne değişirse diğerlerinde de değişir. Roll20'nin ekibi bölme özelliğiyle oyuncuları farklı kopyalara koyar, sonra her kopyada bir şeyleri gizler veya gösterirsiniz; böylece her oyuncu yalnızca karakterinin görmesi gerekeni görür.",
@@ -457,7 +457,7 @@ export default {
     },
     languages: {
       heading: 'Diller',
-      body: 'Dili ayarlar kartında seçin. Menüler, mesajlar ve bu notlar o dilde gösterilir.',
+      body: 'Dili ayarlar kartında seçin. Menüler, mesajlar ve bu belgeler o dilde gösterilir.',
       colLanguage: 'Dil',
       colNative: 'Yerel adı',
       colCode: 'Kod',

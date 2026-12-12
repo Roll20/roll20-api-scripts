@@ -63,7 +63,7 @@ export default {
     resumed: 'La réplication de « {name} » est réactivée. {count} différence(s) trouvée(s).',
     settingsReset: 'Paramètres remis à leurs valeurs par défaut.',
     resetMoved: 'Utilisez {command} pour rétablir les paramètres par défaut.',
-    handouts: 'Les aides de jeu « Help » et « Command Deck » ont été recréées.',
+    handouts: 'Les documents « Aide » et « Panneau de commandes » ont été recréés.',
     pruned: 'Nettoyage : {links} lien(s) vide(s), {pages} page(s) manquante(s).',
     startRepair:
       '{name} : {drifted} divergent(s), {recreated} recréé(s), {removed} supprimé(s), {mirrored} objet(s) nouveau(x) copié(s).',
@@ -214,7 +214,7 @@ export default {
     copyAll: 'Tout copier',
     keepAll: 'Tout garder ici',
     unlink: 'Dissocier',
-    rebuild: 'Recréer les aides',
+    rebuild: 'Recréer les documents',
   },
   settings: {
     deleteMode: 'Quand un objet est supprimé',
@@ -255,7 +255,7 @@ export default {
       'Au démarrage du bac à sable : réparer discrètement, réparer avec un rapport, ou ne rien faire.',
     playerMenu: 'MJ seulement, ou les joueurs peuvent demander sur quelle page ils sont.',
     recycleSize: 'Nombre de suppressions que chaque groupe garde pour « Annuler ».',
-    language: 'Langue des menus, des messages et des aides de jeu.',
+    language: 'Langue des menus, des messages et des documents.',
     showReadyMessage:
       "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
   },
@@ -327,14 +327,14 @@ export default {
     settings: 'Afficher les paramètres, globaux ou pour un groupe.',
     set: 'Modifier un paramètre. Les listes acceptent +name ou -name.',
     settingsReset: 'Rétablir les paramètres par défaut (avec confirmation).',
-    handouts: 'Reconstruire les aides de jeu « Help » et « Command Deck ».',
+    handouts: 'Reconstruire les documents « Aide » et « Panneau de commandes ».',
     help: 'Afficher cette liste.',
     ids: 'Agir sur ces objets au lieu des objets sélectionnés.',
     page: 'Agir sur cette page au lieu de celle affichée.',
-    footer: "L'aide de jeu {help} explique tout ; {deck} contient des boutons.",
+    footer: 'Le document {help} explique tout ; {deck} contient des boutons.',
   },
   deck: {
-    title: 'Tableau de commandes',
+    title: 'Panneau de commandes',
     menuTitle: 'Menu',
     menuDesc: 'Le menu principal, les joueurs et les paramètres.',
     groupsTitle: 'Groupes',
@@ -343,7 +343,7 @@ export default {
     selectedTitle: 'Objets sélectionnés',
     selectedDesc: 'Masquer ou afficher les copies des objets sélectionnés.',
     toolsTitle: 'Outils',
-    toolsDesc: 'Réparation, annulation, pause et aides de jeu.',
+    toolsDesc: 'Réparation, annulation, pause et documents.',
     footer: 'Le fonctionnement de SyncPage est expliqué dans {help}.',
   },
   handout: {
@@ -461,7 +461,7 @@ export default {
     },
     languages: {
       heading: 'Langues',
-      body: 'Choisissez la langue sur la carte des paramètres. Les menus, les messages et ces aides de jeu la suivent.',
+      body: 'Choisissez la langue sur la carte des paramètres. Les menus, les messages et ces documents la suivent.',
       colLanguage: 'Langue',
       colNative: 'Nom natif',
       colCode: 'Code',

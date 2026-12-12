@@ -63,7 +63,7 @@ export default {
     resumed: "La rèplica de «{name}» torna a estar activa. S'han trobat {count} diferència(es).",
     settingsReset: "S'han restablert els paràmetres per defecte.",
     resetMoved: 'Fes servir {command} per restablir els paràmetres per defecte.',
-    handouts: "S'han refet els fullets Help i Command Deck.",
+    handouts: "S'han refet els documents Ajuda i Tauler d’ordres.",
     pruned: 'Neteja feta: {links} enllaç(os) buit(s), {pages} pàgina(es) que faltaven.',
     startRepair:
       '{name}: {drifted} desajustat(s), {recreated} recreat(s), {removed} suprimit(s), {mirrored} objecte(s) nou(s) copiat(s).',
@@ -214,7 +214,7 @@ export default {
     copyAll: 'Copia-ho tot',
     keepAll: 'Deixa-ho tot aquí',
     unlink: 'Desenllaça',
-    rebuild: 'Refés els fullets',
+    rebuild: 'Refés els documents',
   },
   settings: {
     deleteMode: 'Quan se suprimeix un objecte',
@@ -255,7 +255,7 @@ export default {
       "Quan s'inicia el sandbox: reparar en silenci, reparar i informar, o no fer res.",
     playerMenu: 'Només el DJ, o també els jugadors poden preguntar en quina pàgina són.',
     recycleSize: 'Quantes supressions guarda cada grup per a Desfés.',
-    language: 'Idioma dels menús, els missatges i els fullets.',
+    language: 'Idioma dels menús, els missatges i els documents.',
     showReadyMessage:
       "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Paràmetres cada vegada que s'inicia el sandbox de l'API.",
   },
@@ -327,11 +327,11 @@ export default {
     settings: "Mostra els paràmetres, globals o d'un grup.",
     set: 'Canvia un paràmetre. Les llistes admeten +name o -name.',
     settingsReset: 'Restableix els paràmetres per defecte (demana confirmació).',
-    handouts: 'Refà els fullets Help i Command Deck.',
+    handouts: 'Refà els documents Ajuda i Tauler d’ordres.',
     help: 'Mostra aquesta llista.',
     ids: 'Actua sobre aquests objectes en lloc dels seleccionats.',
     page: 'Actua sobre aquesta pàgina en lloc de la que estàs veient.',
-    footer: 'El fullet {help} ho explica tot; {deck} té botons.',
+    footer: 'El document {help} ho explica tot; {deck} té botons.',
   },
   deck: {
     title: 'Tauler d’ordres',
@@ -342,7 +342,7 @@ export default {
     selectedTitle: 'Objectes seleccionats',
     selectedDesc: 'Amaga o mostra les còpies dels objectes seleccionats.',
     toolsTitle: 'Eines',
-    toolsDesc: 'Reparar, desfer, posar en pausa i fullets.',
+    toolsDesc: 'Reparar, desfer, posar en pausa i documents.',
     footer: 'Consulta {help} per saber com funciona SyncPage.',
   },
   handout: {
@@ -459,7 +459,7 @@ export default {
     },
     languages: {
       heading: 'Idiomes',
-      body: "Tria l'idioma a la targeta de paràmetres. Els menús, els missatges i aquests fullets el segueixen.",
+      body: "Tria l'idioma a la targeta de paràmetres. Els menús, els missatges i aquests documents el segueixen.",
       colLanguage: 'Idioma',
       colNative: 'Nom natiu',
       colCode: 'Codi',

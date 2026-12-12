@@ -61,7 +61,7 @@ export default {
     resumed: 'Zrcadlení skupiny „{name}“ opět běží. Nalezené rozdíly: {count}.',
     settingsReset: 'Nastavení bylo obnoveno na výchozí hodnoty.',
     resetMoved: 'Výchozí nastavení obnovíte příkazem {command}.',
-    handouts: 'Dokumenty s nápovědou a panelem příkazů byly znovu vytvořeny.',
+    handouts: 'Podklady s nápovědou a panelem příkazů byly znovu vytvořeny.',
     pruned: 'Uklizeno: prázdné vazby: {links}, chybějící stránky: {pages}.',
     startRepair:
       '{name}: odchýlené: {drifted}, znovu vytvořené: {recreated}, odstraněné: {removed}, zkopírované nové objekty: {mirrored}.',
@@ -113,7 +113,7 @@ export default {
     elsewhere: 'mimo tuto skupinu',
     visibility: 'Vybrané objekty: kliknutím je na stránce skryjete nebo zobrazíte',
     selectHint:
-      'Vyberte tokeny a otevřete tuto kartu znovu, abyste je mohli skrývat nebo zobrazovat stránku po stránce.',
+      'Vyberte žetony a otevřete tuto kartu znovu, abyste je mohli skrývat nebo zobrazovat stránku po stránce.',
     shown: 'zobrazeno',
     hidden: 'skryto',
     layoutSaved: 'Uložené rozložení hráčů: {count}.',
@@ -151,7 +151,7 @@ export default {
     days: 'před {count} d',
   },
   types: {
-    graphic: 'Token',
+    graphic: 'Žeton',
     text: 'Text',
     path: 'Kresba',
     pathv2: 'Kresba',
@@ -212,14 +212,14 @@ export default {
     copyAll: 'Kopírovat vše',
     keepAll: 'Ponechat vše zde',
     unlink: 'Odpojit',
-    rebuild: 'Obnovit dokumenty',
+    rebuild: 'Obnovit podklady',
   },
   settings: {
     deleteMode: 'Při smazání objektu',
     hideMode: 'Způsob skrývání kopií',
     pairLeftovers: 'Objekty bez protějšku',
     newObjects: 'Nové objekty',
-    localProps: 'Zvlášť pro stránku (tokeny)',
+    localProps: 'Zvlášť pro stránku (žetony)',
     localPageSettings: 'Zvlášť pro stránku (nastavení stránky)',
     excludeLayers: 'Nesynchronizované vrstvy',
     syncPageSettings: 'Zrcadlit nastavení stránky',
@@ -243,7 +243,7 @@ export default {
     newObjects:
       'Zrcadlit: kopírují se objekty vytvořené na kterékoli stránce. Jen zdroj: kopírují se jen objekty vytvořené na zdrojové stránce.',
     localProps:
-      'Vlastnosti tokenů, které si každá stránka uchovává zvlášť, například vidění pro jednoho hráče.',
+      'Vlastnosti žetonů, které si každá stránka uchovává zvlášť, například vidění pro jednoho hráče.',
     localPageSettings:
       'Nastavení stránky, která si každá stránka uchovává zvlášť, například tma pro jednu skupinu hráčů.',
     excludeLayers: 'Objekty v těchto vrstvách zůstávají na své stránce.',
@@ -253,7 +253,7 @@ export default {
       'Při spuštění sandboxu API: opravit potichu, opravit a ohlásit, nebo nedělat nic.',
     playerMenu: 'Jen PJ, nebo se i hráči mohou zeptat, na které stránce jsou.',
     recycleSize: 'Kolik odstranění si každá skupina uchová pro Zpět.',
-    language: 'Jazyk nabídek, zpráv a dokumentů.',
+    language: 'Jazyk nabídek, zpráv a podkladů.',
     showReadyMessage:
       'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
   },
@@ -290,7 +290,7 @@ export default {
     },
     excludeLayers: {
       map: 'Mapa',
-      objects: 'Tokeny',
+      objects: 'Žetony',
       gmlayer: 'PJ',
       foreground: 'Popředí',
       walls: 'Zdi',
@@ -309,7 +309,7 @@ export default {
     groupSource: 'Nastaví tuto stránku jako zdroj skupiny (vzor pro opravy).',
     groupDelete: 'Smaže skupinu (nejprve se zeptá). Objekty zůstanou.',
     players:
-      'Ukáže, kdo je na které stránce, s tlačítky pro přesun hráčů a pro skrytí nebo zobrazení vybraných tokenů na jednotlivých stránkách.',
+      'Ukáže, kdo je na které stránce, s tlačítky pro přesun hráčů a pro skrytí nebo zobrazení vybraných žetonů na jednotlivých stránkách.',
     move: 'Přesune jednoho hráče na stránku (rozdělení družiny).',
     moveAll: 'Přesune všechny hráče ve skupině na jednu stránku a zapamatuje si, kde byli.',
     layout: 'Uloží nebo obnoví, na které stránce je každý hráč.',
@@ -325,11 +325,11 @@ export default {
     settings: 'Zobrazí nastavení, globální nebo pro jednu skupinu.',
     set: 'Změní nastavení. Seznamy přijímají +name nebo -name.',
     settingsReset: 'Obnoví výchozí nastavení (nejprve se zeptá).',
-    handouts: 'Znovu vytvoří dokumenty s nápovědou a panelem příkazů.',
+    handouts: 'Znovu vytvoří podklady s nápovědou a panelem příkazů.',
     help: 'Zobrazí tento seznam.',
     ids: 'Působí na tyto objekty místo vybraných.',
     page: 'Působí na tuto stránku místo té, kterou si prohlížíte.',
-    footer: 'Dokument {help} vysvětluje vše; {deck} obsahuje tlačítka.',
+    footer: 'Podklad {help} vysvětluje vše; {deck} obsahuje tlačítka.',
   },
   deck: {
     title: 'Panel příkazů',
@@ -341,7 +341,7 @@ export default {
     selectedTitle: 'Vybrané objekty',
     selectedDesc: 'Skrytí nebo zobrazení kopií vybraných objektů.',
     toolsTitle: 'Nástroje',
-    toolsDesc: 'Oprava, vrácení, pozastavení a dokumenty.',
+    toolsDesc: 'Oprava, vrácení, pozastavení a podklady.',
     footer: 'Jak SyncPage funguje, najdete v {help}.',
   },
   handout: {
@@ -350,8 +350,8 @@ export default {
     footer: 'Tlačítka najdete v {deck}.',
     overview: {
       heading: 'Přehled',
-      body: 'SyncPage udržuje stránky v souladu. Stránky ve skupině synchronizace sdílejí tokeny, kresby, zdi, dveře, okna, texty a nastavení stránky: co se změní na jedné stránce, změní se i na ostatních. Pomocí funkce Roll20 pro rozdělení družiny rozmístíte hráče na různé kopie a pak na každé kopii zvlášť skryjete nebo zobrazíte věci, takže každý hráč vidí jen to, co má vidět jeho postava.',
-      why: 'Roll20 neumí na jedné stránce skrýt objekt jen před některými hráči. Dynamické osvětlení dá každému tokenu vlastní vidění, ale ne „toto NPC je neviditelné jen pro zloděje“. Zrcadlené stránky to umí.',
+      body: 'SyncPage udržuje stránky v souladu. Stránky ve skupině synchronizace sdílejí žetony, kresby, zdi, dveře, okna, texty a nastavení stránky: co se změní na jedné stránce, změní se i na ostatních. Pomocí funkce Roll20 pro rozdělení družiny rozmístíte hráče na různé kopie a pak na každé kopii zvlášť skryjete nebo zobrazíte věci, takže každý hráč vidí jen to, co má vidět jeho postava.',
+      why: 'Roll20 neumí na jedné stránce skrýt objekt jen před některými hráči. Dynamické osvětlení dá každému žetonu vlastní vidění, ale ne „toto NPC je neviditelné jen pro zloděje“. Zrcadlené stránky to umí.',
     },
     quickStart: {
       heading: 'Rychlý start',
@@ -359,16 +359,16 @@ export default {
         'Přejděte na stránku s mapou, napište !syncpage a klikněte na „Vytvořit skupinu z této stránky“.',
         'Použijte na tu stránku funkci Roll20 Duplikovat stránku (nabídka karty stránky). Zkopíruje grafiku z marketplace, což API neumí.',
         'Přejděte na kopii a klikněte na „Přidat tuto stránku do skupiny“. SyncPage spáruje odpovídající objekty a zkopíruje vše, co chybí.',
-        'Otevřete kartu Hráči a přesuňte hráče na kopii, pak vyberte tokeny a skryjte je na jedné stránce.',
+        'Otevřete kartu Hráči a přesuňte hráče na kopii, pak vyberte žetony a skryjte je na jedné stránce.',
       ],
     },
     mirroring: {
       heading: 'Co se zrcadlí',
       points: [
-        'Tokeny (včetně světel Jumpgate), texty, kresby Legacy i Jumpgate, zdi všech druhů, dveře a okna.',
+        'Žetony (včetně světel Jumpgate), texty, kresby Legacy i Jumpgate, zdi všech druhů, dveře a okna.',
         'Nové objekty, změny a smazání, oběma směry. Smazání se řídí nastavením „Při smazání objektu“.',
         'Nastavení stránky, jako osvětlení, mřížka a velikost, pokud nejsou vypnutá nebo vedená zvlášť pro každou stránku.',
-        'Vrstvy lze pro skupinu vynechat a vlastnosti tokenů, jako vidění, lze uchovávat zvlášť pro každou stránku.',
+        'Vrstvy lze pro skupinu vynechat a vlastnosti žetonů, jako vidění, lze uchovávat zvlášť pro každou stránku.',
         'Zrcadlí se i změny, které jiné Mody provedou přes TokenMod. Jiné Mody mohou volat SyncPage.notify; zbytek zachytí oprava.',
         'Když je „Při smazání objektu“ nastaveno na Zeptat se, SyncPage pošle šeptem kartu, jakmile se na jedné stránce něco smaže: Smazat všude, Ponechat ostatní nebo Zpět.',
         'Objekty na stránce přidávané do skupiny, které ničemu neodpovídají, se řídí nastavením „Objekty bez protějšku“. Při hodnotě Zeptat se karta nabídne u každého objektu Kopírovat nebo Ponechat zde, případně Kopírovat vše a Ponechat vše zde.',
@@ -377,7 +377,7 @@ export default {
     visibility: {
       heading: 'Skrývání po stránkách',
       points: [
-        'Vyberte tokeny a použijte Skrýt zde, Skrýt na ostatních stránkách nebo mřížku na kartě Hráči.',
+        'Vyberte žetony a použijte Skrýt zde, Skrýt na ostatních stránkách nebo mřížku na kartě Hráči.',
         'Skryje se jen kopie na té stránce. Změny z jiných stránek skrytí nikdy nezruší.',
         'Režim Vrstva PJ přesune kopii do vrstvy PJ. Režim Odstranit ji smaže a při zobrazení vytvoří znovu, takže na stránce nezůstane nic, co by hráči mohli najít.',
       ],
@@ -387,7 +387,7 @@ export default {
       points: [
         'Karta Hráči uvádí každého hráče a stránku, na které je, s tlačítkem pro každou stránku k jeho přesunu (rozdělení družiny).',
         '„Všichni na“ shromáždí hráče na jedné stránce a zapamatuje si, kde byli; „Obnovit rozložení“ je vrátí zpět.',
-        'Před otevřením karty vyberte tokeny a uvidíte mřížku jejich kopií: kliknutím na stránku token na ní skryjete nebo zobrazíte.',
+        'Před otevřením karty vyberte žetony a uvidíte mřížku jejich kopií: kliknutím na stránku žeton na ní skryjete nebo zobrazíte.',
         'Když je „Kdo smí otevřít kartu hráčů“ nastaveno na I hráči, hráč, který napíše !syncpage, se dozví, na které stránce je.',
       ],
     },
@@ -451,14 +451,14 @@ export default {
     troubleshooting: {
       heading: 'Řešení potíží',
       points: [
-        'Token zkopírovaný se špatným obrázkem: API neumí kopírovat grafiku z marketplace. Vytvořte kopii funkcí Duplikovat stránku a přidejte ji do skupiny.',
+        'Žeton zkopírovaný se špatným obrázkem: API neumí kopírovat grafiku z marketplace. Vytvořte kopii funkcí Duplikovat stránku a přidejte ji do skupiny.',
         'Kopie se rozešly poté, co jiný Mod něco změnil: spusťte Opravit, nebo požádejte autora toho Modu, aby volal SyncPage.notify.',
         'Chcete záměrně přeuspořádat jednu kopii? Pozastavte skupinu, proveďte změny, pak klikněte na Pokračovat a opravu odmítněte.',
       ],
     },
     languages: {
       heading: 'Jazyky',
-      body: 'Jazyk nastavte na kartě nastavení. V něm se zobrazují nabídky, zprávy i tyto dokumenty.',
+      body: 'Jazyk nastavte na kartě nastavení. V něm se zobrazují nabídky, zprávy i tyto podklady.',
       colLanguage: 'Jazyk',
       colNative: 'Původní název',
       colCode: 'Kód',

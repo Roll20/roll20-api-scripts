@@ -63,7 +63,7 @@ export default {
     resumed: 'Il rispecchiamento di «{name}» è di nuovo attivo. Differenze trovate: {count}.',
     settingsReset: 'Impostazioni riportate ai valori predefiniti.',
     resetMoved: 'Usa {command} per ripristinare le impostazioni predefinite.',
-    handouts: 'Le dispense Help e Command Deck sono state ricreate.',
+    handouts: 'Le dispense Aiuto e Pannello comandi sono state ricreate.',
     pruned: 'Pulizia: collegamenti vuoti {links}, pagine mancanti {pages}.',
     startRepair:
       '{name}: disallineati {drifted}, ricreati {recreated}, rimossi {removed}, nuovi oggetti copiati {mirrored}.',
@@ -327,7 +327,7 @@ export default {
     settings: 'Mostra le impostazioni, globali o di un gruppo.',
     set: "Cambia un'impostazione. Le liste accettano +name o -name.",
     settingsReset: 'Ripristina le impostazioni predefinite (chiede conferma).',
-    handouts: 'Ricrea le dispense Help e Command Deck.',
+    handouts: 'Ricrea le dispense Aiuto e Pannello comandi.',
     help: 'Mostra questo elenco.',
     ids: 'Agisce su questi oggetti invece che su quelli selezionati.',
     page: 'Agisce su questa pagina invece che su quella visualizzata.',

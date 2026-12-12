@@ -36,7 +36,7 @@ export default {
     hidden: 'Skjulte {count} kopi(er). {skipped} objekt(er) er ikke linket.',
     shown: 'Viste {count} kopi(er). {skipped} objekt(er) er ikke linket.',
     hideFallback:
-      "{count} kopi(er) bruger et billede, som API'et ikke kan genskabe, så de blev flyttet til SL-laget i stedet for at blive fjernet.",
+      "{count} kopi(er) bruger et billede, som API'et ikke kan genskabe, så de blev flyttet til GM-laget i stedet for at blive fjernet.",
     deletedAsk: '{name} blev slettet på {page}. Kopierne på de andre sider er der stadig.',
     deletedEverywhere: 'Slettede {count} andre kopi(er). Fortryd lægger dem tilbage.',
     keptOthers: 'De andre kopier bliver.',
@@ -68,7 +68,7 @@ export default {
   },
   errors: {
     hint: 'Skriv {command} help for at se kommandoerne.',
-    gmOnly: 'Kun SL kan bruge SyncPage.',
+    gmOnly: 'Kun GM kan bruge SyncPage.',
     unknownCommand: 'Ukendt kommando: {command}.',
     unknownSetting: 'Ukendt indstilling: {key}.',
     badValue: '"{value}" er ikke en gyldig værdi for {key}.',
@@ -234,9 +234,9 @@ export default {
   },
   settingsHelp: {
     deleteMode:
-      'Overalt: sletter du på en side, slettes alle kopier. Kun kildesiden: kun sletninger på kildesiden spredes. Frakobl: sletninger spredes aldrig. Spørg: SL får et valg hvisket.',
+      'Overalt: sletter du på en side, slettes alle kopier. Kun kildesiden: kun sletninger på kildesiden spredes. Frakobl: sletninger spredes aldrig. Spørg: GM får et valg hvisket.',
     hideMode:
-      'SL-lag: kopien flyttes til SL-laget. Fjern: kopien slettes og laves igen, når den vises, så der intet er tilbage, som spillerne kan finde.',
+      'GM-lag: kopien flyttes til GM-laget. Fjern: kopien slettes og laves igen, når den vises, så der intet er tilbage, som spillerne kan finde.',
     pairLeftovers:
       'Når en side kommer med i en gruppe eller repareres: spørg, kopier dem til de andre sider, eller lad dem blive på deres side.',
     newObjects:
@@ -248,19 +248,19 @@ export default {
     excludeLayers: 'Objekter på disse lag bliver på deres egen side.',
     syncPageSettings: 'Kopier sideindstillinger (lys, gitter, størrelse…) mellem gruppens sider.',
     repairOnStart: 'Når sandkassen starter: reparer stille, reparer og rapporter, eller gør intet.',
-    playerMenu: 'Kun SL, eller spillere må spørge, hvilken side de er på.',
+    playerMenu: 'Kun GM, eller spillere må spørge, hvilken side de er på.',
     recycleSize: 'Hvor mange fjernelser hver gruppe gemmer til Fortryd.',
     language: 'Sprog for menuer, beskeder og handouts.',
     showReadyMessage:
-      'Hvisker et lille kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+      'Hvisker et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
   },
   options: {
     deleteMode: { all: 'Overalt', source: 'Kun kildesiden', unlink: 'Frakobl', ask: 'Spørg' },
-    hideMode: { gmlayer: 'SL-lag', remove: 'Fjern' },
+    hideMode: { gmlayer: 'GM-lag', remove: 'Fjern' },
     pairLeftovers: { ask: 'Spørg', copy: 'Kopier', leave: 'Lad ligge' },
     newObjects: { mirror: 'Spejl', sourceOnly: 'Kun kilden' },
     localProps: {
-      gmnotes: 'SL-noter',
+      gmnotes: 'GM-noter',
       name: 'Navn',
       bars: 'Bjælker',
       markers: 'Markører',
@@ -283,12 +283,12 @@ export default {
     excludeLayers: {
       map: 'Kort',
       objects: 'Tokens',
-      gmlayer: 'SL',
+      gmlayer: 'GM',
       foreground: 'Forgrund',
       walls: 'Vægge',
     },
     repairOnStart: { quiet: 'Stille', report: 'Med rapport', off: 'Fra' },
-    playerMenu: { gm: 'Kun SL', players: 'Også spillere' },
+    playerMenu: { gm: 'Kun GM', players: 'Også spillere' },
   },
   help: {
     menu: 'Åbn menuen.',
@@ -369,7 +369,7 @@ export default {
       points: [
         'Vælg tokens, og brug Skjul her, Skjul på andre sider eller gitteret på spillerkortet.',
         'Kun den sides kopi skjules. Ændringer fra andre sider ophæver aldrig skjulningen.',
-        'Tilstanden SL-lag flytter kopien til SL-laget. Tilstanden Fjern sletter den og laver den igen, når den vises, så der intet er tilbage på siden, som spillerne kan finde.',
+        'Tilstanden GM-lag flytter kopien til GM-laget. Tilstanden Fjern sletter den og laver den igen, når den vises, så der intet er tilbage på siden, som spillerne kan finde.',
       ],
     },
     players: {
@@ -400,7 +400,7 @@ export default {
     },
     commands: {
       heading: 'Kommandoer',
-      intro: 'Kun SL. !sync virker også.',
+      intro: 'Kun GM. !sync virker også.',
       colCommand: 'Kommando',
       colDesc: 'Hvad den gør',
     },
@@ -434,7 +434,7 @@ export default {
       points: [
         'En side, hvis navn ender på "_synced", kommer i gruppe med siden med samme navn uden endelsen, og den bliver kilden. Du kan omdøbe siderne bagefter.',
         'Gamle links bevares; alt andet parres efter placering og billede.',
-        'Show/Hide-flag i SL-noter bliver til skjulte kopier, og flagteksten fjernes fra SL-noterne.',
+        'Show/Hide-flag i GM-noter bliver til skjulte kopier, og flagteksten fjernes fra GM-noterne.',
         'En egen kommando fra den gamle konfiguration virker stadig. "True Copy" findes ikke længere: brug Dupliker side.',
       ],
     },

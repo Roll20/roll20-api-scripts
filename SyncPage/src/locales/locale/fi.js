@@ -36,7 +36,7 @@ export default {
     hidden: 'Piilotettu kopioita: {count}. Linkittämättömiä objekteja: {skipped}.',
     shown: 'Näytetty kopioita: {count}. Linkittämättömiä objekteja: {skipped}.',
     hideFallback:
-      'Kopioita, joiden kuvaa API ei voi luoda uudelleen: {count}. Ne siirrettiin PJ-tasolle poistamisen sijaan.',
+      'Kopioita, joiden kuvaa API ei voi luoda uudelleen: {count}. Ne siirrettiin pelinjohtajan tasolle poistamisen sijaan.',
     deletedAsk: '{name} poistettiin sivulta {page}. Sen kopiot muilla sivuilla ovat yhä tallella.',
     deletedEverywhere: 'Poistettu muita kopioita: {count}. Kumoa palauttaa ne.',
     keptOthers: 'Muut kopiot jäävät.',
@@ -69,7 +69,7 @@ export default {
   },
   errors: {
     hint: 'Näet komennot kirjoittamalla {command} help.',
-    gmOnly: 'Vain PJ voi käyttää SyncPagea.',
+    gmOnly: 'Vain pelinjohtaja voi käyttää SyncPagea.',
     unknownCommand: 'Tuntematon komento: {command}.',
     unknownSetting: 'Tuntematon asetus: {key}.',
     badValue: '"{value}" ei ole kelvollinen arvo asetukselle {key}.',
@@ -152,7 +152,7 @@ export default {
     days: '{count} päivää sitten',
   },
   types: {
-    graphic: 'Tokeni',
+    graphic: 'Token',
     text: 'Teksti',
     path: 'Piirros',
     pathv2: 'Piirros',
@@ -237,7 +237,7 @@ export default {
     deleteMode:
       'Kaikkialta: poisto millä tahansa sivulla poistaa kaikki kopiot. Vain lähdesivu: vain lähdesivun poistot leviävät. Pura linkitys: ei leviä koskaan. Kysy: kuiskaa valinnan.',
     hideMode:
-      'PJ-taso: kopio siirretään PJ-tasolle. Poista: kopio poistetaan ja luodaan uudelleen, kun se näytetään, joten pelaajille ei jää mitään löydettävää.',
+      'Pelinjohtajan taso: kopio siirretään pelinjohtajan tasolle. Poista: kopio poistetaan ja luodaan uudelleen, kun se näytetään, joten pelaajille ei jää mitään löydettävää.',
     pairLeftovers:
       'Kun sivu liittyy ryhmään tai korjataan: kysy, kopioi ne muille sivuille tai jätä ne omalle sivulleen.',
     newObjects:
@@ -250,11 +250,11 @@ export default {
     syncPageSettings: 'Kopioi sivun asetukset (valaistus, ruudukko, koko…) ryhmän sivujen välillä.',
     repairOnStart:
       'Kun API-hiekkalaatikko käynnistyy: korjaa hiljaa, korjaa ja raportoi tai älä tee mitään.',
-    playerMenu: 'Vain PJ, tai pelaajat saavat kysyä, millä sivulla he ovat.',
+    playerMenu: 'Vain pelinjohtaja, tai pelaajat saavat kysyä, millä sivulla he ovat.',
     recycleSize: 'Kuinka monta poistoa kukin ryhmä säilyttää Kumoa-toimintoa varten.',
     language: 'Valikkojen, viestien ja monisteiden kieli.',
     showReadyMessage:
-      'Kuiskaa PJ:lle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
+      'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
   },
   options: {
     deleteMode: {
@@ -263,11 +263,11 @@ export default {
       unlink: 'Pura linkitys',
       ask: 'Kysy',
     },
-    hideMode: { gmlayer: 'PJ-taso', remove: 'Poista' },
+    hideMode: { gmlayer: 'Pelinjohtajan taso', remove: 'Poista' },
     pairLeftovers: { ask: 'Kysy', copy: 'Kopioi', leave: 'Jätä' },
     newObjects: { mirror: 'Peilaa', sourceOnly: 'Vain lähde' },
     localProps: {
-      gmnotes: 'PJ:n muistiinpanot',
+      gmnotes: 'Pelinjohtajan muistiinpanot',
       name: 'Nimi',
       bars: 'Palkit',
       markers: 'Merkit',
@@ -290,12 +290,12 @@ export default {
     excludeLayers: {
       map: 'Kartta',
       objects: 'Tokenit',
-      gmlayer: 'PJ',
+      gmlayer: 'Pelinjohtaja',
       foreground: 'Etuala',
       walls: 'Seinät',
     },
     repairOnStart: { quiet: 'Hiljaa', report: 'Raportoiden', off: 'Pois' },
-    playerMenu: { gm: 'Vain PJ', players: 'Myös pelaajat' },
+    playerMenu: { gm: 'Vain pelinjohtaja', players: 'Myös pelaajat' },
   },
   help: {
     menu: 'Avaa valikko.',
@@ -376,7 +376,7 @@ export default {
       points: [
         'Valitse tokenit ja käytä painikkeita Piilota tässä tai Piilota muilla sivuilla, tai Pelaajat-kortin ruudukkoa.',
         'Vain kyseisen sivun kopio piilotetaan. Muiden sivujen muutokset eivät koskaan kumoa piilotusta.',
-        'PJ-taso-tila siirtää kopion PJ-tasolle. Poista-tila poistaa sen ja luo sen uudelleen, kun se näytetään, joten sivulle ei jää pelaajille mitään löydettävää.',
+        'Pelinjohtajan taso -tila siirtää kopion pelinjohtajan tasolle. Poista-tila poistaa sen ja luo sen uudelleen, kun se näytetään, joten sivulle ei jää pelaajille mitään löydettävää.',
       ],
     },
     players: {
@@ -407,7 +407,7 @@ export default {
     },
     commands: {
       heading: 'Komennot',
-      intro: 'Vain PJ. Myös !sync toimii.',
+      intro: 'Vain pelinjohtajalle. Myös !sync toimii.',
       colCommand: 'Komento',
       colDesc: 'Mitä se tekee',
     },
@@ -441,14 +441,14 @@ export default {
       points: [
         'Sivu, jonka nimi päättyy "_synced", liittyy ryhmään saman nimisen sivun kanssa ilman päätettä, ja siitä tulee lähde. Voit nimetä sivut uudelleen jälkeenpäin.',
         'Vanhat linkit säilytetään; kaikki muu paritetaan sijainnin ja kuvan mukaan.',
-        'PJ:n muistiinpanojen Show/Hide-liput muuttuvat piilotetuiksi kopioiksi, ja lipun teksti poistetaan muistiinpanoista.',
+        'Pelinjohtajan muistiinpanojen Show/Hide-liput muuttuvat piilotetuiksi kopioiksi, ja lipun teksti poistetaan muistiinpanoista.',
         'Vanhoissa asetuksissa määritetty oma komento toimii yhä. "True Copy" on poistettu: käytä Monista sivu -toimintoa.',
       ],
     },
     troubleshooting: {
       heading: 'Vianetsintä',
       points: [
-        'Tokeni kopioitui väärällä kuvalla: API ei voi kopioida kauppapaikan kuvia. Tee kopio Monista sivu -toiminnolla ja lisää se ryhmään.',
+        'Token kopioitui väärällä kuvalla: API ei voi kopioida kauppapaikan kuvia. Tee kopio Monista sivu -toiminnolla ja lisää se ryhmään.',
         'Kopiot epätahdissa, kun toinen Mod muutti jotain: aja Korjaa tai pyydä kyseisen Modin tekijää kutsumaan SyncPage.notify.',
         'Haluatko muuttaa yhtä kopiota tarkoituksella? Keskeytä ryhmä, tee muutokset, valitse sitten Jatka ja jätä korjaus tekemättä.',
       ],

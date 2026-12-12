@@ -64,7 +64,7 @@ export default {
     resumed: 'A(z) „{name}” tükrözése újra fut. {count} eltérés található.',
     settingsReset: 'A beállítások visszaálltak az alapértelmezettre.',
     resetMoved: 'Az alapértelmezett beállítások visszaállításához használd ezt: {command}.',
-    handouts: 'A súgó- és parancspult-segédletek újra elkészültek.',
+    handouts: 'A súgó- és parancspult-segédanyagok újra elkészültek.',
     pruned: 'Rendrakás: {links} üres kapcsolat, {pages} hiányzó oldal.',
     startRepair:
       '{name}: {drifted} eltérő, {recreated} újra létrehozva, {removed} eltávolítva, {mirrored} új objektum másolva.',
@@ -215,7 +215,7 @@ export default {
     copyAll: 'Összes másolása',
     keepAll: 'Mind marad itt',
     unlink: 'Leválasztás',
-    rebuild: 'Segédletek újraépítése',
+    rebuild: 'Segédanyagok újraépítése',
   },
   settings: {
     deleteMode: 'Objektum törlésekor',
@@ -256,7 +256,7 @@ export default {
       'Amikor az API-sandbox elindul: csendes javítás, javítás jelentéssel, vagy semmi.',
     playerMenu: 'Csak a KM, vagy a játékosok is megkérdezhetik, melyik oldalon vannak.',
     recycleSize: 'Hány eltávolítást őriz meg csoportonként a Visszavonás számára.',
-    language: 'A menük, üzenetek és segédletek nyelve.',
+    language: 'A menük, üzenetek és segédanyagok nyelve.',
     showReadyMessage:
       'Az API-sandbox minden indulásakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
   },
@@ -328,11 +328,11 @@ export default {
     settings: 'Megmutatja a beállításokat, globálisan vagy egy csoportra.',
     set: 'Módosít egy beállítást. A listák +name vagy -name formát fogadnak.',
     settingsReset: 'Visszaállítja az alapértelmezett beállításokat (előbb rákérdez).',
-    handouts: 'Újraépíti a súgó- és parancspult-segédleteket.',
+    handouts: 'Újraépíti a súgó- és parancspult-segédanyagokat.',
     help: 'Megmutatja ezt a listát.',
     ids: 'Ezekre az objektumokra hat a kijelöltek helyett.',
     page: 'Erre az oldalra hat ahelyett, amelyiket nézed.',
-    footer: 'A(z) {help} segédlet mindent elmagyaráz; a(z) {deck} gombokat tartalmaz.',
+    footer: 'A(z) {help} segédanyag mindent elmagyaráz; a(z) {deck} gombokat tartalmaz.',
   },
   deck: {
     title: 'Parancspult',
@@ -344,7 +344,7 @@ export default {
     selectedTitle: 'Kijelölt objektumok',
     selectedDesc: 'A kijelölt objektumok másolatainak elrejtése vagy megjelenítése.',
     toolsTitle: 'Eszközök',
-    toolsDesc: 'Javítás, visszavonás, szünet és segédletek.',
+    toolsDesc: 'Javítás, visszavonás, szünet és segédanyagok.',
     footer: 'A SyncPage működéséről lásd: {help}.',
   },
   handout: {
@@ -462,7 +462,7 @@ export default {
     },
     languages: {
       heading: 'Nyelvek',
-      body: 'A nyelvet a beállításkártyán állíthatod be. A menük, az üzenetek és ezek a segédletek ezen a nyelven jelennek meg.',
+      body: 'A nyelvet a beállításkártyán állíthatod be. A menük, az üzenetek és ezek a segédanyagok ezen a nyelven jelennek meg.',
       colLanguage: 'Nyelv',
       colNative: 'Saját név',
       colCode: 'Kód',

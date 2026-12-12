@@ -21,6 +21,7 @@ SyncPage gets the house look shared by MidNiteShadow7's Mods: an optional ready 
 - Short replies, such as confirmations and the page a player is on, are a one-line message instead of a whole card.
 - Buttons in chat cards and handouts are the same size and line up: equal columns, one height for every button of a grid (the settings card uses one height throughout), and long labels such as page and group names wrap inside the button instead of being cut short with "…". Buttons beside a label (Restore in the recycle bin, Copy and Keep here for unmatched objects) sit in columns of fixed width. The Command Deck uses the same grid, and the language codes in the Help handout share one width.
 - The Languages tables in the Help handout and the README are in the order Code, Language, Native name.
+- Every translation was read and corrected: game and Roll20 terms, one word for each thing, and Help handout paragraphs that read naturally. Each language now uses the same word for token, Command Deck, handout and GM as MidNiteShadow7's other Mods, and the Command Deck handout's heading is translated.
 - The chat commands, cards, repair, upgrade and state checks are split into smaller functions, with no change in behaviour.
 
 ### Fixed

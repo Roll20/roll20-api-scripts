@@ -36,7 +36,7 @@ export default {
     hidden: '{count} kopie(ë) versteek. {skipped} objek(te) is nie gekoppel nie.',
     shown: '{count} kopie(ë) gewys. {skipped} objek(te) is nie gekoppel nie.',
     hideFallback:
-      '{count} kopie(ë) gebruik ’n prent wat die API nie kan herskep nie. Hulle is daarom na die SL-laag geskuif in plaas daarvan om verwyder te word.',
+      '{count} kopie(ë) gebruik ’n prent wat die API nie kan herskep nie. Hulle is daarom na die GM-laag geskuif in plaas daarvan om verwyder te word.',
     deletedAsk: '{name} is op {page} geskrap. Die kopieë op die ander bladsye is nog daar.',
     deletedEverywhere: '{count} ander kopie(ë) geskrap. “Ontdoen” sit hulle terug.',
     keptOthers: 'Die ander kopieë bly.',
@@ -68,7 +68,7 @@ export default {
   },
   errors: {
     hint: 'Tik {command} help vir die opdragte.',
-    gmOnly: 'Net die spelleier kan SyncPage gebruik.',
+    gmOnly: 'Net die GM kan SyncPage gebruik.',
     unknownCommand: 'Onbekende opdrag: {command}.',
     unknownSetting: 'Onbekende instelling: {key}.',
     badValue: '“{value}” is nie ’n geldige waarde vir {key} nie.',
@@ -237,7 +237,7 @@ export default {
     deleteMode:
       'Oral: skrap op enige bladsy skrap elke kopie. Net bronbladsy: net skrappings op die bronbladsy word versprei. Ontkoppel: nooit versprei nie. Vra: ’n keuse word gefluister.',
     hideMode:
-      'SL-laag: die kopie skuif na die SL-laag. Verwyder: die kopie word geskrap en weer gemaak wanneer dit gewys word, sodat spelers niks kan vind nie.',
+      'GM-laag: die kopie skuif na die GM-laag. Verwyder: die kopie word geskrap en weer gemaak wanneer dit gewys word, sodat spelers niks kan vind nie.',
     pairLeftovers:
       'Wanneer ’n bladsy by ’n groep aansluit of herstel word: vra, kopieer hulle na die ander bladsye, of laat hulle op hul bladsy staan.',
     newObjects:
@@ -249,19 +249,19 @@ export default {
     syncPageSettings:
       'Kopieer bladsy-instellings (beligting, rooster, grootte…) tussen die groep se bladsye.',
     repairOnStart: 'Wanneer die sandput begin: herstel stil, herstel en rapporteer, of doen niks.',
-    playerMenu: 'Net SL, of spelers mag vra op watter bladsy hulle is.',
+    playerMenu: 'Net GM, of spelers mag vra op watter bladsy hulle is.',
     recycleSize: 'Hoeveel verwyderings elke groep vir “Ontdoen” hou.',
     language: 'Taal van kieslyste, boodskappe en uitdeelstukke.',
     showReadyMessage:
-      "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
+      "Fluister die GM 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
   },
   options: {
     deleteMode: { all: 'Oral', source: 'Net bronbladsy', unlink: 'Ontkoppel', ask: 'Vra' },
-    hideMode: { gmlayer: 'SL-laag', remove: 'Verwyder' },
+    hideMode: { gmlayer: 'GM-laag', remove: 'Verwyder' },
     pairLeftovers: { ask: 'Vra', copy: 'Kopieer', leave: 'Laat staan' },
     newObjects: { mirror: 'Weerspieël', sourceOnly: 'Net bron' },
     localProps: {
-      gmnotes: 'SL-notas',
+      gmnotes: 'GM-notas',
       name: 'Naam',
       bars: 'Balke',
       markers: 'Merkers',
@@ -284,12 +284,12 @@ export default {
     excludeLayers: {
       map: 'Kaart',
       objects: 'Tokens',
-      gmlayer: 'SL',
+      gmlayer: 'GM',
       foreground: 'Voorgrond',
       walls: 'Mure',
     },
     repairOnStart: { quiet: 'Stil', report: 'En rapporteer', off: 'Af' },
-    playerMenu: { gm: 'Net SL', players: 'Spelers ook' },
+    playerMenu: { gm: 'Net GM', players: 'Spelers ook' },
   },
   help: {
     menu: 'Maak die kieslys oop.',
@@ -371,7 +371,7 @@ export default {
       points: [
         'Kies tokens en gebruik Versteek hier, Versteek elders, of die rooster op die spelerskaart.',
         'Net daardie bladsy se kopie word versteek. Veranderinge van ander bladsye maak die versteek nooit ongedaan nie.',
-        'Die SL-laagmodus skuif die kopie na die SL-laag. Die Verwydermodus skrap dit en maak dit weer wanneer dit gewys word, sodat niks op die bladsy oorbly vir spelers om te vind nie.',
+        'Die GM-laagmodus skuif die kopie na die GM-laag. Die Verwydermodus skrap dit en maak dit weer wanneer dit gewys word, sodat niks op die bladsy oorbly vir spelers om te vind nie.',
       ],
     },
     players: {
@@ -402,7 +402,7 @@ export default {
     },
     commands: {
       heading: 'Opdragte',
-      intro: 'Net vir die SL. !sync werk ook.',
+      intro: 'Net vir die GM. !sync werk ook.',
       colCommand: 'Opdrag',
       colDesc: 'Wat dit doen',
     },
@@ -437,7 +437,7 @@ export default {
       points: [
         '’n Bladsy waarvan die naam op “_synced” eindig, sluit by ’n groep aan saam met die bladsy met dieselfde naam daarsonder, wat die bron word. U kan die bladsye daarna hernoem.',
         'Ou skakels word behou; alles anders word volgens posisie en prent gepaar.',
-        'Show/Hide-merkers in SL-notas word versteekte kopieë, en die merkerteks word uit die SL-notas verwyder.',
+        'Show/Hide-merkers in GM-notas word versteekte kopieë, en die merkerteks word uit die GM-notas verwyder.',
         '’n Pasgemaakte opdrag uit die ou konfigurasie werk steeds. “True Copy” bestaan nie meer nie: gebruik “Dupliseer bladsy”.',
       ],
     },

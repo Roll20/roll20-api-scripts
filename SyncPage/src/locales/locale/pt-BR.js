@@ -62,7 +62,7 @@ export default {
     resumed: 'O espelhamento de “{name}” está ativo de novo. {count} diferença(s) encontrada(s).',
     settingsReset: 'As configurações voltaram ao padrão.',
     resetMoved: 'Use {command} para restaurar as configurações padrão.',
-    handouts: 'Os folhetos Help e Command Deck foram recriados.',
+    handouts: 'Os folhetos Ajuda e Painel de comandos foram recriados.',
     pruned: 'Limpeza feita: {links} vínculo(s) vazio(s), {pages} página(s) inexistente(s).',
     startRepair:
       '{name}: {drifted} dessincronizado(s), {recreated} recriado(s), {removed} removido(s), {mirrored} objeto(s) novo(s) copiado(s).',
@@ -326,7 +326,7 @@ export default {
     settings: 'Mostra as configurações, globais ou de um grupo.',
     set: 'Altera uma configuração. Listas aceitam +name ou -name.',
     settingsReset: 'Restaura as configurações padrão (pede confirmação).',
-    handouts: 'Recria os folhetos Help e Command Deck.',
+    handouts: 'Recria os folhetos Ajuda e Painel de comandos.',
     help: 'Mostra esta lista.',
     ids: 'Age sobre estes objetos em vez dos selecionados.',
     page: 'Age sobre esta página em vez da que você está vendo.',
