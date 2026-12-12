@@ -33,6 +33,9 @@ Beam-like effects can be aimed at tokens, areas and players, a reticle token mar
 - In Hebrew, chat cards, one-line messages, warnings and errors now read from right to left, as the handouts did, with values and buttons on the left. Before, sentences mixing Hebrew with numbers or English came out in the wrong order. Commands and English in the text, in chat and in the handouts, stay left to right.
 - A trigger added to several effects at once with `area=selected` now watches the selected token's area in all of them. Before, if that token was itself one of the effects, the ones after it watched their own areas instead.
 - `!pagefx set language` with a language PageFX does not have switched the game to English. It is now refused, and the language stays as it was.
+- Some text was still in English in every language: the words in the command syntax (such as `<radius>` and `[name]`) in the help card and Help handout, and the Command Deck's name under its heading. They are now translated; the words you type stay the same.
+- The translations in all 23 languages were read through and corrected: wrong words for firing an effect (several read as shooting, summoning or executing), aiming, spawning and the Command Deck, Help handout paragraphs that read word for word from English, and the same thing called by different names. Labels too long for a narrow button were shortened.
+- A long word in a narrow button, such as a Hungarian preset name, broke in the middle. Such a label is now drawn a little smaller so the word stays whole.
 - An error from Roll20 while PageFX checked which pages players are on stopped its regular check for the rest of the session. It is now logged, and the check carries on.
 
 ## [2.0.0] - 2026-11-07
