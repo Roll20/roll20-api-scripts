@@ -5,7 +5,7 @@
  * Name: CreatureGen
  * Script: CreatureGen.js
  * Version: 2.1.0
- * Built: 2026-12-10T23:15:41.860Z
+ * Built: 2026-12-12T05:08:08.665Z
  * ------------------------------------------------
  * Copyright (C) 2015 Ken L. (CreatureGen 1.0 to 1.32), with contributions by
  * Andy W., Shu Zong C., Carlos R. L. Rodrigues and Dan Power.
@@ -26,7 +26,7 @@ const CreatureGenMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'CreatureGen';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-10T23:15:41.860Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T05:08:08.665Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -453,6 +453,16 @@ const CreatureGenMod = (() => {
   }
 
   /**
+   * Says whether a creature has low-light vision.
+   *
+   * @param {object} creature Parsed creature.
+   * @returns {boolean} True when it has.
+   */
+  function lowLight(creature) {
+    return (creature.senses || []).some((s) => /\blow-light vision\b/i.test(s.name));
+  }
+
+  /**
    * Writes a creature's attack options as statblock text: the attacks of one
    * option joined by commas, options joined by "or".
    *
@@ -627,7 +637,7 @@ const CreatureGenMod = (() => {
     },
     ready: {
       body: 'CreatureGen {version} is gereed.',
-      hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+      hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandbox begin ’n kort gereed-kaart te sien.',
     },
     menu: {
       intro:
@@ -805,6 +815,10 @@ const CreatureGenMod = (() => {
       cmbTitle: '{name}: gevegsmaneuver',
       cmb: 'CMB',
       cmd: 'CMD',
+      bab: 'BAB',
+      cr: 'CR',
+      xp: 'XP',
+      perception: 'Waarneming',
       attack: 'Aanval',
       damage: 'Skade',
       confirm: 'Bevestig kritiek',
@@ -830,23 +844,23 @@ const CreatureGenMod = (() => {
       cha: 'Char',
       feats: 'Talente',
       spellsTitle: '{name}: spreuke',
-      cl: 'TV {cl}',
+      cl: 'CL {cl}',
       concentration: 'Konsentrasie',
       concentrationTitle: '{name}: konsentrasie',
-      clCheck: 'Towenaarsvlaktoets',
-      clCheckTitle: '{name}: towenaarsvlaktoets',
+      clCheck: 'CL-toets',
+      clCheckTitle: '{name}: CL-toets',
       specialsTitle: '{name}: spesiale vermoëns',
       aura: 'Aura',
       specialAttacks: 'Spesiale aanvalle',
       defensiveAbilities: 'Verdedigingsvermoëns',
-      dr: 'SW',
+      dr: 'DR',
       immune: 'Immuun',
       resist: 'Weerstand',
-      sr: 'SpW',
+      sr: 'SR',
       weaknesses: 'Swakhede',
       regeneration: 'Regenerasie',
       fastHealing: 'Vinnige genesing',
-      sq: 'SE',
+      sq: 'SQ',
       specialAbilities: 'Spesiale vermoëns',
       senses: 'Sintuie',
       defense: 'Verdediging',
@@ -854,7 +868,7 @@ const CreatureGenMod = (() => {
       statistics: 'Statistieke',
       ac: 'PK',
       hp: 'LP',
-      saves: 'Reddings',
+      saves: 'Reddingsrolle',
       speed: 'Spoed',
       space: 'Ruimte; bereik',
       abilities: 'Vermoëns',
@@ -973,7 +987,7 @@ const CreatureGenMod = (() => {
         title: 'Statblokke',
         items: [
           'Die statblok moet met die naamreël en sy CR begin, byvoorbeeld “Troll CR 5”. Teks bo die naamreël word as die wese se beskrywing behou.',
-          'Archives of Nethys-, d20pfsrd-, Paizo-PDF- en Hero Lab-uitlegte word gelees, in hoof- of kleinletters (DEFENSE or Defense).',
+          'Archives of Nethys-, d20pfsrd-, Paizo-PDF- en Hero Lab-uitlegte word gelees, in hoof- of kleinletters (DEFENSE of Defense).',
           'Reëls wat deur ’n PDF of Hero Lab afgebreek is, word weer saamgevoeg.',
           'SL-notas kan gewone teks, ryk teks of as kode geformateer wees.',
           '’n Statblok kan ook uit ’n uitdeelstuk kom: !creaturegen --from-handout gevolg deur sy naam lees die uitdeelstuk se notas, of anders sy SL-notas.',
@@ -990,10 +1004,10 @@ const CreatureGenMod = (() => {
           'Elke vermoë is ’n kort Mod-opdrag wat die joernaal by sy ID noem, dus is dit veilig om die joernaal te hernoem. Die Mod rol die dobbelstene en teken die kaart.',
         items: [
           'Inis rol inisiatief en voeg die gekose speelstukke by die beurtvolgorde.',
-          'Taai, Refl en Wil rol reddings, met enige voorwaardelike bonusse hieronder gewys.',
-          'Aanvalle lys elke aanvalsopsie. Om een te kies, rol elke aanval daarin, met skade, kritieke dreigemente, bevestigingsrolle en kritieke skade.',
+          'Taai, Refl en Wil rol reddingsrolle, met enige voorwaardelike bonusse hieronder gewys.',
+          'Aanvalle lys elke aanvalsopsie. As jy een kies, word elke aanval daarin gerol, met skade, kritieke dreigemente, bevestigingsrolle en kritieke skade.',
           'Vaardighede lys die vaardighede en vermoëtoetse, en skakel die talente na die reëls.',
-          'Spreuke lys elke spreukblok met reëlskakels en MK’s, met konsentrasie- en towenaarsvlaktoetse.',
+          'Spreuke lys elke spreukblok met reëlskakels en DC’s, met konsentrasie- en CL-toetse.',
           'Spesiaal lys auras, spesiale aanvalle, verdedigings en eienskappe, en elke spesiale vermoë se teks.',
           'Statblok wys ’n opsomming; Beskryf wys die beskrywing aan almal.',
         ],
@@ -1012,7 +1026,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'Laat spelers die lewenspuntebalk sien.',
           showName: 'Wys die wese se naam onder sy speelstuk.',
           resize: 'Bepaal die speelstuk se grootte uit die wese se ruimte of grootte.',
-          vision: 'Gee die speelstuk sig, met donkersig uit sy sintuie.',
+          vision:
+            'Gee die speelstuk sig, met donkersig uit sy sintuie. Skemersig stel sy ligvermenigvuldiger op 200%, sodat dit by enige lig twee keer so ver sien.',
           defaultToken: 'Stoor die speelstuk as die joernaal se verstekspeelstuk.',
           shareJournals:
             'Of speelstukke vir dieselfde wese een joernaal deel. match: as die naam en die statblok ooreenstem. name: een joernaal per naam; die eerste joernaal word behou, en ’n speelstuk met ’n ander statblok word daarvolgens opgestel. never: ’n joernaal vir elke speelstuk.',
@@ -1023,7 +1038,7 @@ const CreatureGenMod = (() => {
           profile:
             'Watter karakterblad se eie velde ook ingevul word: ’n ingeboude sjabloon, of jou eie sjabloon-uitdeelstuk.',
           showReadyMessage:
-            "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
+            'Fluister die SL ’n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandbox begin.',
         },
       },
       profiles: {
@@ -1032,7 +1047,7 @@ const CreatureGenMod = (() => {
           'CreatureGen skryf altyd sy CGen_-eienskappe, wat sy vermoëns met enige blad gebruik. ’n Bladsjabloon vul ook ’n karakterblad se eie velde in. Kies een onder Bladsjabloon in die instellings:',
         builtIn: [
           'Pathfinder by Roll20 (pf1-roll20): vul die NSK-blad direk in en merk die joernaal as ’n NSK.',
-          'Pathfinder Community (pf1-community): vul die NSK-statblok se invoervelde in. Maak die joernaal se NPC-oortjie oop en druk “Parse” om die totale uit te werk. CreatureGen merk “Manual Recalc after Parse”, want die blad se herberekening werk lewenspunte weer teen halwe dobbelstene uit en verloor die statblok se totaal. Om later die blad se eie “Recalc”-knoppie te druk, doen dieselfde.',
+          'Pathfinder Community (pf1-community): vul die NSK-statblok se invoervelde in. Maak die joernaal se NPC-oortjie oop en druk “Parse” om die totale uit te werk. CreatureGen merk “Manual Recalc after Parse”, want die blad se herberekening werk lewenspunte weer teen halwe dobbelstene uit en verloor die statblok se totaal. As jy later die blad se eie “Recalc”-knoppie druk, gebeur dieselfde.',
         ],
         custom:
           'Om ’n sjabloon te verander, of ’n ander blad in te vul, maak jou eie: druk Pas ’n bladsjabloon aan in die kieslys, of tik !creaturegen template pf1-roll20 My blad. Dit maak ’n uitdeelstuk genaamd “{prefix}” gevolg deur sy naam. Elke reël is ’n wese-veld, ’n gelykaanteken en die blad se eienskap:',
@@ -1045,7 +1060,7 @@ const CreatureGenMod = (() => {
       languages: {
         title: 'Tale',
         body: 'Kies die taal met {command} <kode>.',
-        switch: "Klik op 'n kode om na daardie taal oor te skakel.",
+        switch: 'Klik op ’n kode om na daardie taal oor te skakel.',
         colCode: 'Kode',
         colName: 'Taal',
         colNative: 'Eie naam',
@@ -1093,7 +1108,7 @@ const CreatureGenMod = (() => {
     },
     menu: {
       intro:
-        'Enganxa un bloc d’estadístiques de Pathfinder a les notes del DJ d’una fitxa, selecciona la fitxa i importa’l.',
+        'Enganxa un bloc d’estadístiques de Pathfinder a les notes del DJ d’una fitxa, selecciona la fitxa i importa-la.',
       version: 'Versió {version}',
       settingsTitle: 'Configuració i ajuda',
     },
@@ -1267,6 +1282,10 @@ const CreatureGenMod = (() => {
       cmbTitle: '{name}: maniobra de combat',
       cmb: 'BMC',
       cmd: 'DMC',
+      bab: 'BAB',
+      cr: 'VD',
+      xp: 'PX',
+      perception: 'Percepció',
       attack: 'Atac',
       damage: 'Dany',
       confirm: 'Confirma el crític',
@@ -1329,13 +1348,13 @@ const CreatureGenMod = (() => {
       legacyState:
         'S’ha eliminat la configuració que va deixar CreatureGen 1.32. Els dissenys de targeta ara són una opció de configuració.',
       addedToTurnOrder: 'Afegides a l’ordre de torns: {count}.',
-      importSummary: 'Creats o actualitzats: {made}. Fallits: {failed}.',
+      importSummary: 'Creades o actualitzades: {made}. Fallides: {failed}.',
       importSummaryLinked:
-        'Creats: {made}. Vinculades a un diari existent: {linked}. Fallits: {failed}.',
+        'Creades: {made}. Vinculades a un diari existent: {linked}. Fallides: {failed}.',
       linked: '(vinculada al diari existent)',
       linkedDiffers:
         'El bloc d’estadístiques d’aquesta fitxa és diferent del del diari, així que no s’ha fet servir. Per canviar el diari, edita el bloc a les seves notes del DJ i actualitza’l.',
-      updated: '(actualitzat)',
+      updated: '(actualitzada)',
       unnamedToken: 'Fitxa sense nom',
       legacyDesign:
         'Els dissenys de targeta de la 1.32 ja no hi són. Tria targetes d’atac completes o compactes a la configuració: {command}',
@@ -1436,8 +1455,8 @@ const CreatureGenMod = (() => {
       statblocks: {
         title: 'Blocs d’estadístiques',
         items: [
-          'El bloc d’estadístiques ha de començar amb la línia del nom i el seu CR, per exemple «Troll CR 5». El text que hi hagi a sobre de la línia del nom es conserva com a descripció de la criatura.',
-          'Es llegeixen els formats d’Archives of Nethys, d20pfsrd, els PDF de Paizo i Hero Lab, tant en majúscules com en minúscules (DEFENSE or Defense).',
+          'El bloc d’estadístiques ha de començar amb la línia del nom i el seu VD (CR), per exemple «Troll CR 5». El text que hi hagi a sobre de la línia del nom es conserva com a descripció de la criatura.',
+          'Es llegeixen els formats d’Archives of Nethys, d20pfsrd, els PDF de Paizo i Hero Lab, tant en majúscules com en minúscules (DEFENSE o Defense).',
           'Les línies tallades per un PDF o per Hero Lab es tornen a unir.',
           'Les notes del DJ poden ser text pla, text enriquit o text amb format de codi.',
           'Un bloc també pot venir d’un document: !creaturegen --from-handout seguit del seu nom llegeix les notes del document, o si no, les seves notes del DJ.',
@@ -1476,7 +1495,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'Permet que els jugadors vegin la barra de punts de cop.',
           showName: 'Mostra el nom de la criatura sota la seva fitxa.',
           resize: 'Dona mida a la fitxa segons l’espai o la mida de la criatura.',
-          vision: 'Dona visió a la fitxa, amb visió a les fosques segons els seus sentits.',
+          vision:
+            'Dona visió a la fitxa, amb visió a les fosques segons els seus sentits. La visió en penombra posa el seu multiplicador de llum al 200%, de manera que hi veu el doble de lluny amb qualsevol llum.',
           defaultToken: 'Desa la fitxa com a fitxa per defecte del diari.',
           shareJournals:
             'Si les fitxes d’una mateixa criatura comparteixen un sol diari. match: quan el nom i el bloc coincideixen. name: un diari per nom; es conserva el primer diari, i una fitxa amb un altre bloc es configura a partir d’aquest. never: un diari per a cada fitxa.',
@@ -1526,7 +1546,7 @@ const CreatureGenMod = (() => {
       troubleshooting: {
         title: 'Resolució de problemes',
         items: [
-          'No s’ha trobat cap bloc d’estadístiques: les notes del DJ han de començar amb la línia del nom i el CR de la criatura. Comprova que en enganxar-lo s’han conservat els salts de línia.',
+          'No s’ha trobat cap bloc d’estadístiques: les notes del DJ han de començar amb la línia del nom i el VD de la criatura. Comprova que en enganxar-lo s’han conservat els salts de línia.',
           'Falta una secció a les targetes: pot ser que el bloc faci servir un encapçalament que CreatureGen no coneix. Selecciona la fitxa i executa !creaturegen check per veure què s’ha llegit.',
           'Els camps propis del full queden buits: tria una plantilla de full a la configuració i després actualitza el diari amb !creaturegen --update. Executa !creaturegen check per comparar la plantilla amb els fulls de la teva partida.',
           'Els totals del full Pathfinder Community són incorrectes: prem «Parse» a la pestanya NPC amb «Manual Recalc after Parse» marcat.',
@@ -1722,17 +1742,21 @@ const CreatureGenMod = (() => {
       ranged: '遠程',
       maneuvers: '戰技',
       cmbTitle: '{name}：戰技',
-      cmb: 'CMB',
-      cmd: 'CMD',
+      cmb: '戰技加值',
+      cmd: '戰技防禦',
+      bab: '基本攻擊加值',
+      cr: '挑戰等級',
+      xp: '經驗值',
+      perception: '察覺',
       attack: '攻擊',
       damage: '傷害',
       confirm: '重擊確認',
       critDamage: '重擊傷害（×{multi}）',
       threat: '（重擊威脅）',
-      natural1: '（自然 1）',
+      natural1: '（骰出 1）',
       touch: '接觸',
       flatFooted: '措手不及',
-      plus: '加',
+      plus: '另加',
       for: '造成',
       or: '或',
       skillsTitle: '{name}：技能',
@@ -1771,8 +1795,8 @@ const CreatureGenMod = (() => {
       defense: '防禦',
       offense: '攻擊',
       statistics: '數據',
-      ac: 'AC',
-      hp: 'HP',
+      ac: '防禦等級',
+      hp: '生命值',
       saves: '豁免',
       speed: '速度',
       space: '佔位；觸及',
@@ -1883,7 +1907,7 @@ const CreatureGenMod = (() => {
         title: '數據區塊',
         items: [
           '數據區塊必須以名稱行與其 CR 開頭，例如「Troll CR 5」。名稱行上方的文字會保留為生物的描述。',
-          '可讀取 Archives of Nethys、d20pfsrd、Paizo PDF 與 Hero Lab 的版面，大小寫皆可（DEFENSE or Defense）。',
+          '可讀取 Archives of Nethys、d20pfsrd、Paizo PDF 與 Hero Lab 的版面，大小寫皆可（DEFENSE 或 Defense）。',
           '被 PDF 或 Hero Lab 斷開的行會重新接合。',
           'GM 筆記可以是純文字、格式化文字，或設定為程式碼格式。',
           '數據區塊也可以來自講義：!creaturegen --from-handout 加上講義名稱，會讀取講義的筆記，若無則讀取其 GM 筆記。',
@@ -1921,7 +1945,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: '讓玩家看見生命值條。',
           showName: '在標記下方顯示生物名稱。',
           resize: '依生物的佔位或體型設定標記大小。',
-          vision: '給予標記視野，並依其感官加上黑暗視覺。',
+          vision:
+            '給予標記視野，並依其感官加上黑暗視覺。微光視覺會把它的光線倍率設為 200%，在任何光線下都能看到兩倍遠。',
           defaultToken: '將標記儲存為日誌的預設標記。',
           shareJournals:
             '同一生物的標記是否共用一個日誌。match：名稱與數據區塊都相同時。name：每個名稱一個日誌；保留第一個日誌，數據區塊不同的標記會依它設定。never：每個標記一個日誌。',
@@ -2173,6 +2198,10 @@ const CreatureGenMod = (() => {
       cmbTitle: '{name}: bojový manévr',
       cmb: 'BBM',
       cmd: 'OBM',
+      bab: 'ZÚB',
+      cr: 'CR',
+      xp: 'ZK',
+      perception: 'Vnímání',
       attack: 'Útok',
       damage: 'Zranění',
       confirm: 'Potvrdit kritický zásah',
@@ -2194,7 +2223,7 @@ const CreatureGenMod = (() => {
       dex: 'Obr',
       con: 'Odl',
       int: 'Int',
-      wis: 'Moud',
+      wis: 'Mdr',
       cha: 'Cha',
       feats: 'Odbornosti',
       spellsTitle: '{name}: kouzla',
@@ -2264,7 +2293,7 @@ const CreatureGenMod = (() => {
         'Podklad se šablonou listu postavy pro „{name}“ nebyl nalezen, takže byly zapsány jen atributy CGen_.',
       profileLines: 'Řádky šablony listu postavy „{name}“, kterým nebylo rozumět: {lines}',
       pressParse:
-        'List Pathfinder Community: otevřete každý nový deník, přejděte na jeho kartu NPC a stiskněte „Parse“, aby se list vyplnil z polí statbloku. Nechte zaškrtnuté „Manual Recalc after Parse“: přepočet listu by spočítal životy znovu s polovičními kostkami a ztratil by součet ze statbloku.',
+        'List Pathfinder Community: otevřete každý nový deník, přejděte na jeho záložku NPC a stiskněte „Parse“, aby se list vyplnil z polí statbloku. Nechte zaškrtnuté „Manual Recalc after Parse“: přepočet listu by spočítal životy znovu s polovičními kostkami a ztratil by součet ze statbloku.',
     },
     errors: {
       gmOnly: 'Tento příkaz může použít jen PJ.',
@@ -2322,7 +2351,7 @@ const CreatureGenMod = (() => {
       footer: 'Vše je vysvětleno v podkladu „{help}“.',
     },
     handout: {
-      subtitle: 'Ze statbloků Pathfinderu žetony připravené k boji • v{version}',
+      subtitle: 'Ze statbloků Pathfinderu na žetony připravené k boji • v{version}',
       intro:
         'CreatureGen přečte statblok z Pathfinderu (první edice), vytvoří deník s jeho atributy a schopnostmi a nastaví jeho žeton: jméno, životy, obranné číslo, velikost a vidění.',
       quickStart: {
@@ -2340,7 +2369,7 @@ const CreatureGenMod = (() => {
         title: 'Statbloky',
         items: [
           'Statblok musí začínat řádkem se jménem a jeho CR, například „Troll CR 5“. Text nad řádkem se jménem se ponechá jako popis tvora.',
-          'Čtou se rozvržení z Archives of Nethys, d20pfsrd, PDF od Paizo a Hero Lab, a to velkými i malými písmeny (DEFENSE or Defense).',
+          'Čtou se rozvržení z Archives of Nethys, d20pfsrd, PDF od Paizo a Hero Lab, a to velkými i malými písmeny (DEFENSE nebo Defense).',
           'Řádky zalomené PDF nebo Hero Lab se znovu spojí.',
           'Poznámky PJ mohou být prostý text, formátovaný text nebo text naformátovaný jako kód.',
           'Statblok může pocházet i z podkladu: !creaturegen --from-handout a za ním jeho název přečte poznámky podkladu, případně jeho poznámky PJ.',
@@ -2361,7 +2390,7 @@ const CreatureGenMod = (() => {
           'Útoky vypíší všechny možnosti útoku. Výběr jedné hodí všechny útoky v ní, se zraněním, hrozbami kritického zásahu, potvrzovacími hody a kritickým zraněním.',
           'Dovednosti vypíší dovednosti a ověření vlastností a propojí odbornosti s pravidly.',
           'Kouzla vypíší každý blok kouzel s odkazy na pravidla a SO, s ověřeními soustředění a úrovně sesilatele.',
-          'Zvláštní vypíše aury, zvláštní útoky, obrany a vlastnosti a text každé zvláštní schopnosti.',
+          'Zvláštní vypíší aury, zvláštní útoky, obrany a vlastnosti a text každé zvláštní schopnosti.',
           'Statblok ukáže souhrn; Popis ukáže popis všem.',
         ],
       },
@@ -2379,7 +2408,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'Hráči vidí ukazatel životů.',
           showName: 'Zobrazí jméno tvora pod jeho žetonem.',
           resize: 'Určí velikost žetonu podle prostoru nebo velikosti tvora.',
-          vision: 'Dá žetonu vidění, s viděním ve tmě podle jeho smyslů.',
+          vision:
+            'Dá žetonu vidění, s viděním ve tmě podle jeho smyslů. Vidění za šera mu nastaví násobitel světla na 200 %, takže při jakémkoli světle vidí dvakrát dál.',
           defaultToken: 'Uloží žeton jako výchozí žeton deníku.',
           shareJournals:
             'Zda žetony stejného tvora sdílejí jeden deník. match: když se shoduje jméno i statblok. name: jeden deník na jméno; ponechá se první deník a žeton s jiným statblokem se nastaví podle něj. never: deník pro každý žeton.',
@@ -2399,7 +2429,7 @@ const CreatureGenMod = (() => {
           'CreatureGen vždy zapisuje své atributy CGen_, které jeho schopnosti používají s jakýmkoli listem. Šablona listu postavy navíc vyplní vlastní pole listu postavy. Zvolte ji v nastavení pod položkou Šablona listu postavy:',
         builtIn: [
           'Pathfinder by Roll20 (pf1-roll20): vyplní přímo list CP a označí deník jako CP.',
-          'Pathfinder Community (pf1-community): vyplní pole pro import statbloku CP. Otevřete kartu NPC deníku a stiskněte „Parse“, aby se spočítaly součty. CreatureGen zaškrtne „Manual Recalc after Parse“, protože přepočet listu by spočítal životy znovu s polovičními kostkami a ztratil by součet ze statbloku. Totéž udělá i pozdější stisknutí vlastního tlačítka „Recalc“ na listu.',
+          'Pathfinder Community (pf1-community): vyplní pole pro import statbloku CP. Otevřete záložku NPC deníku a stiskněte „Parse“, aby se spočítaly součty. CreatureGen zaškrtne „Manual Recalc after Parse“, protože přepočet listu by spočítal životy znovu s polovičními kostkami a ztratil by součet ze statbloku. Totéž udělá i pozdější stisknutí vlastního tlačítka „Recalc“ na listu.',
         ],
         custom:
           'Chcete-li šablonu změnit nebo vyplnit jiný list, vytvořte si vlastní: v nabídce stiskněte Upravit šablonu listu postavy, nebo napište !creaturegen template pf1-roll20 Můj list. Vytvoří se podklad s názvem „{prefix}“ a za ním název šablony. Každý řádek obsahuje pole tvora, rovnítko a atribut listu:',
@@ -2411,7 +2441,7 @@ const CreatureGenMod = (() => {
       },
       languages: {
         title: 'Jazyky',
-        body: 'Jazyk vyber příkazem {command} <code>.',
+        body: 'Jazyk vyberte příkazem {command} <code>.',
         switch: 'Kliknutím na kód přepnete na daný jazyk.',
         colCode: 'Kód',
         colName: 'Jazyk',
@@ -2432,7 +2462,7 @@ const CreatureGenMod = (() => {
           'Nebyl nalezen žádný statblok: poznámky PJ musí začínat řádkem se jménem tvora a jeho CR. Zkontrolujte, že vložený text zachoval zalomení řádků.',
           'Na kartách chybí některá část: statblok možná používá nadpis, který CreatureGen nezná. Vyberte žeton a spusťte !creaturegen check, abyste viděli, co bylo přečteno.',
           'Vlastní pole listu zůstávají prázdná: v nastavení zvolte šablonu listu postavy a pak deník aktualizujte příkazem !creaturegen --update. Spusťte !creaturegen check a porovnejte šablonu s listy ve své hře.',
-          'Součty na listu Pathfinder Community jsou špatně: stiskněte „Parse“ na kartě NPC se zaškrtnutým „Manual Recalc after Parse“.',
+          'Součty na listu Pathfinder Community jsou špatně: stiskněte „Parse“ na záložce NPC se zaškrtnutým „Manual Recalc after Parse“.',
         ],
       },
       credits: {
@@ -2455,7 +2485,7 @@ const CreatureGenMod = (() => {
     },
     ready: {
       body: 'CreatureGen {version} er klar.',
-      hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+      hint: 'Slå "{setting}" til under Indstillinger for at se et lille klar-kort, hver gang API-sandkassen starter.',
     },
     menu: {
       intro: 'Indsæt en Pathfinder-statblok i et tokens GM-noter, vælg tokenet, og importér det.',
@@ -2631,8 +2661,12 @@ const CreatureGenMod = (() => {
       ranged: 'Afstand',
       maneuvers: 'Kampmanøvrer',
       cmbTitle: '{name}: kampmanøvre',
-      cmb: 'KMB',
-      cmd: 'KMF',
+      cmb: 'CMB',
+      cmd: 'CMD',
+      bab: 'BAB',
+      cr: 'CR',
+      xp: 'XP',
+      perception: 'Opmærksomhed',
       attack: 'Angreb',
       damage: 'Skade',
       confirm: 'Bekræft kritisk',
@@ -2658,23 +2692,23 @@ const CreatureGenMod = (() => {
       cha: 'Kar',
       feats: 'Talenter',
       spellsTitle: '{name}: besværgelser',
-      cl: 'BN {cl}',
+      cl: 'CL {cl}',
       concentration: 'Koncentration',
       concentrationTitle: '{name}: koncentration',
-      clCheck: 'Besværgerniveauslag',
-      clCheckTitle: '{name}: besværgerniveauslag',
+      clCheck: 'CL-slag',
+      clCheckTitle: '{name}: CL-slag',
       specialsTitle: '{name}: særlige evner',
       aura: 'Aura',
       specialAttacks: 'Særlige angreb',
       defensiveAbilities: 'Forsvarsevner',
-      dr: 'SR',
+      dr: 'DR',
       immune: 'Immun',
       resist: 'Modstand',
-      sr: 'MM',
+      sr: 'SR',
       weaknesses: 'Svagheder',
       regeneration: 'Regeneration',
       fastHealing: 'Hurtig heling',
-      sq: 'SE',
+      sq: 'SQ',
       specialAbilities: 'Særlige evner',
       senses: 'Sanser',
       defense: 'Forsvar',
@@ -2767,7 +2801,7 @@ const CreatureGenMod = (() => {
         'Tjekker arkskabelonen uden at skrive noget: mod spillets egne karakterer og, for valgte tokens, de værdier, deres statblokke ville skrive. Den fulde rapport kommer i handoutet »CreatureGen - Check«.',
       deck: 'Genopbygger Hjælp- og Command Deck-handoutsene.',
       help: 'Viser denne liste.',
-      act: 'Det, et væsens evner kører. Du behøver ikke skrive det.',
+      act: 'Kommandoen, som et væsens evner kører. Du behøver ikke skrive den.',
     },
     deck: {
       importTitle: 'Import',
@@ -2800,7 +2834,7 @@ const CreatureGenMod = (() => {
         title: 'Statblokke',
         items: [
           'Statblokken skal starte med navnelinjen og dens CR, for eksempel »Troll CR 5«. Tekst over navnelinjen gemmes som væsenets beskrivelse.',
-          'Layouts fra Archives of Nethys, d20pfsrd, Paizos PDF’er og Hero Lab kan læses, med store eller små bogstaver (DEFENSE or Defense).',
+          'Layouts fra Archives of Nethys, d20pfsrd, Paizos PDF’er og Hero Lab kan læses, med store eller små bogstaver (DEFENSE eller Defense).',
           'Linjer, som en PDF eller Hero Lab har brudt, sættes sammen igen.',
           'GM-noter kan være almindelig tekst, formateret tekst eller formateret som kode.',
           'En statblok kan også komme fra et handout: !creaturegen --from-handout efterfulgt af dets navn læser handoutets noter eller ellers dets GM-noter.',
@@ -2820,7 +2854,7 @@ const CreatureGenMod = (() => {
           'Udh, Ref og Vil slår redningsslag og viser eventuelle betingede bonusser nedenunder.',
           'Angreb viser hver angrebsmulighed. Vælger du en, slås alle dens angreb med skade, kritiske trusler, bekræftelsesslag og kritisk skade.',
           'Færdigheder viser færdighederne og egenskabsslagene og linker talenterne til reglerne.',
-          'Besværgelser viser hver besværgelsesblok med regellinks og SV, samt koncentrations- og besværgerniveauslag.',
+          'Besværgelser viser hver besværgelsesblok med regellinks og DC, samt koncentrations- og CL-slag.',
           'Særlige viser auraer, særlige angreb, forsvar og egenskaber samt teksten til hver særlig evne.',
           'Statblok viser et resumé; Beskriv viser beskrivelsen for alle.',
         ],
@@ -2839,7 +2873,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'Lader spillerne se bjælken med livspoint.',
           showName: 'Viser væsenets navn under dets token.',
           resize: 'Tilpasser tokenets størrelse efter væsenets plads eller størrelse.',
-          vision: 'Giver tokenet syn, med mørkesyn ud fra dets sanser.',
+          vision:
+            'Giver tokenet syn, med mørkesyn ud fra dets sanser. Tusmørkesyn sætter dets lysmultiplikator til 200 %, så det ser dobbelt så langt i alt lys.',
           defaultToken: 'Gemmer tokenet som karakterens standardtoken.',
           shareJournals:
             'Om tokens for det samme væsen deler én karakter. match: når navnet og statblokken passer. name: én karakter pr. navn; den første karakter beholdes, og et token med en anden statblok sættes op ud fra den. never: en karakter til hvert token.',
@@ -2850,7 +2885,7 @@ const CreatureGenMod = (() => {
           profile:
             'Hvilket karakterarks egne felter der også skal udfyldes: en indbygget skabelon eller dit eget skabelon-handout.',
           showReadyMessage:
-            'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+            'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM’en, hver gang API-sandkassen starter.',
         },
       },
       profiles: {
@@ -3092,8 +3127,12 @@ const CreatureGenMod = (() => {
       ranged: 'Afstand',
       maneuvers: 'Gevechtsmanoeuvres',
       cmbTitle: '{name}: gevechtsmanoeuvre',
-      cmb: 'GMB',
-      cmd: 'GMV',
+      cmb: 'CMB',
+      cmd: 'CMD',
+      bab: 'BAB',
+      cr: 'CR',
+      xp: 'XP',
+      perception: 'Waarneming',
       attack: 'Aanval',
       damage: 'Schade',
       confirm: 'Kritiek bevestigen',
@@ -3119,23 +3158,23 @@ const CreatureGenMod = (() => {
       cha: 'Cha',
       feats: 'Talenten',
       spellsTitle: '{name}: spreuken',
-      cl: 'SN {cl}',
+      cl: 'CL {cl}',
       concentration: 'Concentratie',
       concentrationTitle: '{name}: concentratie',
-      clCheck: 'Spreukwerpersniveauproef',
-      clCheckTitle: '{name}: spreukwerpersniveauproef',
+      clCheck: 'Casterlevelproef',
+      clCheckTitle: '{name}: casterlevelproef',
       specialsTitle: '{name}: speciale vermogens',
       aura: 'Aura',
       specialAttacks: 'Speciale aanvallen',
       defensiveAbilities: 'Verdedigende vermogens',
-      dr: 'SR',
+      dr: 'DR',
       immune: 'Immuun',
       resist: 'Weerstand',
-      sr: 'MW',
+      sr: 'SR',
       weaknesses: 'Zwakheden',
       regeneration: 'Regeneratie',
       fastHealing: 'Snelle genezing',
-      sq: 'BE',
+      sq: 'SQ',
       specialAbilities: 'Speciale vermogens',
       senses: 'Zintuigen',
       defense: 'Verdediging',
@@ -3263,7 +3302,7 @@ const CreatureGenMod = (() => {
         title: 'Statblokken',
         items: [
           'Het statblok moet beginnen met de naamregel en de CR, bijvoorbeeld ‘Troll CR 5’. Tekst boven de naamregel wordt bewaard als beschrijving van het wezen.',
-          'Opmaak uit de Archives of Nethys, d20pfsrd, pdf’s van Paizo en Hero Lab wordt gelezen, in hoofd- of kleine letters (DEFENSE or Defense).',
+          'Opmaak uit de Archives of Nethys, d20pfsrd, pdf’s van Paizo en Hero Lab wordt gelezen, in hoofd- of kleine letters (DEFENSE of Defense).',
           'Regels die door een pdf of Hero Lab zijn afgebroken, worden weer samengevoegd.',
           'GM-notities kunnen platte tekst, opgemaakte tekst of als code opgemaakte tekst zijn.',
           'Een statblok kan ook uit een handout komen: !creaturegen --from-handout gevolgd door de naam leest de notities van de handout, of anders de GM-notities.',
@@ -3283,7 +3322,7 @@ const CreatureGenMod = (() => {
           'Taai, Refl en Wil werpen reddingsworpen, met eventuele voorwaardelijke bonussen eronder.',
           'Aanvallen toont elke aanvalsoptie. Kies er een en elke aanval erin wordt geworpen, met schade, kritieke dreigingen, bevestigingsworpen en kritieke schade.',
           'Vaardigheden toont de vaardigheden en eigenschapsproeven en linkt de talenten naar de regels.',
-          'Spreuken toont elk spreukblok met regellinks en MG’s, met concentratie- en spreukwerpersniveauproeven.',
+          'Spreuken toont elk spreukblok met regellinks en DC’s, met concentratie- en casterlevelproeven.',
           'Speciaal toont aura’s, speciale aanvallen, verdedigingen en bijzondere eigenschappen, en de tekst van elk speciaal vermogen.',
           'Statblok toont een samenvatting; Beschrijf toont de beschrijving aan iedereen.',
         ],
@@ -3303,7 +3342,8 @@ const CreatureGenMod = (() => {
           showName: 'Toont de naam van het wezen onder de token.',
           resize:
             'Bepaalt de grootte van de token op basis van de ruimte of grootte van het wezen.',
-          vision: 'Geeft de token zicht, met duisterzicht uit de zintuigen.',
+          vision:
+            'Geeft de token zicht, met duisterzicht uit de zintuigen. Schemerzicht zet de lichtvermenigvuldiger op 200%, zodat de token bij elk licht twee keer zo ver ziet.',
           defaultToken: 'Slaat de token op als standaardtoken van het personage.',
           shareJournals:
             'Of tokens voor hetzelfde wezen één personage delen. match: als de naam en het statblok overeenkomen. name: één personage per naam; het eerste personage blijft behouden, en een token met een ander statblok wordt op basis daarvan ingericht. never: een personage voor elke token.',
@@ -3314,7 +3354,7 @@ const CreatureGenMod = (() => {
           profile:
             'Welk personageblad ook eigen velden ingevuld krijgt: een ingebouwd sjabloon, of je eigen sjabloonhandout.',
           showReadyMessage:
-            'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
+            'Fluistert de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
         },
       },
       profiles: {
@@ -3556,6 +3596,10 @@ const CreatureGenMod = (() => {
       cmbTitle: '{name}: combat manoeuvre',
       cmb: 'CMB',
       cmd: 'CMD',
+      bab: 'BAB',
+      cr: 'CR',
+      xp: 'XP',
+      perception: 'Perception',
       attack: 'Attack',
       damage: 'Damage',
       confirm: 'Confirm critical',
@@ -3761,7 +3805,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'Lets players see the hit points bar.',
           showName: 'Shows the creature’s name under its token.',
           resize: 'Sizes the token from the creature’s space or size.',
-          vision: 'Gives the token vision, with darkvision from its senses.',
+          vision:
+            'Gives the token vision, with darkvision from its senses. Low-light vision sets its Light Multiplier to 200%, so it sees twice as far by any light.',
           defaultToken: 'Saves the token as the journal’s default token.',
           shareJournals:
             'Whether tokens for the same creature share one journal. match: when the name and the statblock match. name: one journal per name; the first journal is kept, and a token with another statblock is set up from it. never: a journal for each token.',
@@ -3862,7 +3907,7 @@ const CreatureGenMod = (() => {
       shareJournals: 'Samannimiset tokenit',
       rollsTo: 'Heitot näkyvät',
       cardStyle: 'Hyökkäyskortit',
-      critConfirm: 'Heitä kriittisten vahvistukset',
+      critConfirm: 'Kriittisten vahvistusheitot',
       links: 'Sääntölinkit',
       profile: 'Lomakepohja',
       showReadyMessage: 'Näytä valmis-viesti latauksessa',
@@ -3991,7 +4036,7 @@ const CreatureGenMod = (() => {
       attacks: 'Hyökkäykset',
       skills: 'Taidot',
       spells: 'Loitsut',
-      specials: 'Erikois',
+      specials: 'Erikoiskyvyt',
       statblock: 'Statblokki',
       describe: 'Kuvaus',
     },
@@ -4011,8 +4056,12 @@ const CreatureGenMod = (() => {
       ranged: 'Kaukotaistelu',
       maneuvers: 'Taisteluliikkeet',
       cmbTitle: '{name}: taisteluliike',
-      cmb: 'TLB',
-      cmd: 'TLP',
+      cmb: 'CMB',
+      cmd: 'CMD',
+      bab: 'BAB',
+      cr: 'CR',
+      xp: 'XP',
+      perception: 'Havaitseminen',
       attack: 'Hyökkäys',
       damage: 'Vahinko',
       confirm: 'Vahvista kriittinen',
@@ -4047,14 +4096,14 @@ const CreatureGenMod = (() => {
       aura: 'Aura',
       specialAttacks: 'Erikoishyökkäykset',
       defensiveAbilities: 'Puolustuskyvyt',
-      dr: 'VV',
+      dr: 'DR',
       immune: 'Immuuni',
       resist: 'Vastustus',
-      sr: 'LV',
+      sr: 'SR',
       weaknesses: 'Heikkoudet',
       regeneration: 'Uusiutuminen',
       fastHealing: 'Nopea paraneminen',
-      sq: 'EO',
+      sq: 'SQ',
       specialAbilities: 'Erikoiskyvyt',
       senses: 'Aistit',
       defense: 'Puolustus',
@@ -4172,7 +4221,7 @@ const CreatureGenMod = (() => {
           'Kopioi statblokki Archives of Nethysistä, PDF:stä tai Hero Labista nimiriviltä alaspäin.',
           'Laita token kartalle, avaa sen asetukset ja liitä statblokki sen GM-muistiinpanoihin.',
           'Valitse token ja kirjoita !creaturegen.',
-          'Käytä tokenin kykyjä: Aloite, Sit, Ref, Tahto, Hyökkäykset, Taidot, Loitsut ja Erikois.',
+          'Käytä tokenin kykyjä: Aloite, Sit, Ref, Tahto, Hyökkäykset, Taidot, Loitsut ja Erikoiskyvyt.',
         ],
         shared:
           'Valitse useita tokeneita tuodaksesi ne kaikki kerralla. Saman olennon tokenit jakavat yhden hahmon, ja kukin pitää omat osumapisteensä. Jaetun hahmon päivittäminen muuttaa sitä kaikille sen tokeneille. Asetus Samannimiset tokenit määrää, miten hahmoja jaetaan.',
@@ -4181,7 +4230,7 @@ const CreatureGenMod = (() => {
         title: 'Statblokit',
         items: [
           'Statblokin täytyy alkaa nimirivillä ja sen CR:llä, esimerkiksi ”Troll CR 5”. Nimirivin yläpuolella oleva teksti säilytetään olennon kuvauksena.',
-          'Archives of Nethysin, d20pfsrd:n, Paizon PDF-tiedostojen ja Hero Labin asettelut luetaan, isoilla tai pienillä kirjaimilla (DEFENSE or Defense).',
+          'Archives of Nethysin, d20pfsrd:n, Paizon PDF-tiedostojen ja Hero Labin asettelut luetaan, isoilla tai pienillä kirjaimilla (DEFENSE tai Defense).',
           'PDF:n tai Hero Labin katkaisemat rivit yhdistetään takaisin.',
           'GM-muistiinpanot voivat olla pelkkää tekstiä, muotoiltua tekstiä tai koodiksi muotoiltuja.',
           'Statblokki voi tulla myös monisteesta: !creaturegen --from-handout ja sen perässä monisteen nimi lukee monisteen muistiinpanot tai muuten sen GM-muistiinpanot.',
@@ -4202,7 +4251,7 @@ const CreatureGenMod = (() => {
           'Hyökkäykset luettelee jokaisen hyökkäysvaihtoehdon. Yhden valitseminen heittää sen kaikki hyökkäykset vahinkoineen, kriittisine uhkineen, vahvistusheittoineen ja kriittisine vahinkoineen.',
           'Taidot luettelee taidot ja ominaisuuskokeet ja linkittää erikoistaidot sääntöihin.',
           'Loitsut luettelee jokaisen loitsulohkon sääntölinkkeineen ja vaikeusluokkineen sekä keskittymis- ja loitsijatasokokeet.',
-          'Erikois luettelee aurat, erikoishyökkäykset, puolustukset ja erityisominaisuudet sekä jokaisen erikoiskyvyn tekstin.',
+          'Erikoiskyvyt luettelee aurat, erikoishyökkäykset, puolustukset ja erityisominaisuudet sekä jokaisen erikoiskyvyn tekstin.',
           'Statblokki näyttää yhteenvedon; Kuvaus näyttää kuvauksen kaikille.',
         ],
       },
@@ -4220,7 +4269,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'Antaa pelaajien nähdä osumapisteiden palkin.',
           showName: 'Näyttää olennon nimen sen tokenin alla.',
           resize: 'Mitoittaa tokenin olennon tilan tai koon mukaan.',
-          vision: 'Antaa tokenille näön ja aistien mukaisen pimeänäön.',
+          vision:
+            'Antaa tokenille näön ja aistien mukaisen pimeänäön. Hämäränäkö asettaa sen valokertoimeksi 200 %, joten se näkee missä tahansa valossa kaksi kertaa kauemmas.',
           defaultToken: 'Tallentaa tokenin hahmon oletustokeniksi.',
           shareJournals:
             'Jakavatko saman olennon tokenit yhden hahmon. match: kun nimi ja statblokki täsmäävät. name: yksi hahmo nimeä kohden; ensimmäinen hahmo säilyy, ja token, jolla on eri statblokki, asetetaan sen mukaan. never: oma hahmo jokaiselle tokenille.',
@@ -4264,7 +4314,7 @@ const CreatureGenMod = (() => {
           'Version 1.32 tekemät hahmot säilyttävät CGen_-attribuuttinsa, joten niitä käyttävät makrot toimivat edelleen.',
           'Valitse version 1.32 token ja kirjoita !creaturegen --update korvataksesi sen vanhat kyvyt uusilla. Itse lisäämäsi kyvyt säilyvät.',
           'Vanhat valitsimet toimivat edelleen: -name, -player ja -help. -set-design ja -set-attack ohjaavat nyt asetuksiin.',
-          'cgen_tmp.js ja cgen_confirm.js eivät ole enää tarpeen: kriittisen vahvistus on sisäänrakennettu.',
+          'cgen_tmp.js ja cgen_confirm.js eivät ole enää tarpeen: kriittisten osumien vahvistus on sisäänrakennettu.',
         ],
       },
       troubleshooting: {
@@ -4296,7 +4346,7 @@ const CreatureGenMod = (() => {
     },
     ready: {
       body: 'CreatureGen {version} est prêt.',
-      hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Réglages.",
+      hint: "Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l'API, activez « {setting} » dans les Paramètres.",
     },
     menu: {
       intro:
@@ -4470,10 +4520,14 @@ const CreatureGenMod = (() => {
       rangedTitle: '{name} : distance',
       melee: 'Corps à corps',
       ranged: 'Distance',
-      maneuvers: 'Manœuvres offensives',
-      cmbTitle: '{name} : manœuvre offensive',
+      maneuvers: 'Manœuvres de combat',
+      cmbTitle: '{name} : manœuvre de combat',
       cmb: 'BMO',
       cmd: 'DMD',
+      bab: 'BBA',
+      cr: 'FP',
+      xp: 'PX',
+      perception: 'Perception',
       attack: 'Attaque',
       damage: 'Dégâts',
       confirm: 'Confirmer le critique',
@@ -4523,7 +4577,7 @@ const CreatureGenMod = (() => {
       statistics: 'Statistiques',
       ac: 'CA',
       hp: 'pv',
-      saves: 'Sauvegardes',
+      saves: 'Jets de sauvegarde',
       speed: 'Vitesse',
       space: 'Espace ; allonge',
       abilities: 'Caractéristiques',
@@ -4535,7 +4589,7 @@ const CreatureGenMod = (() => {
         'Collez un profil Pathfinder dans les notes du MJ d’un jeton, sélectionnez le jeton et tapez {command}.',
       legacyState:
         'Les paramètres laissés par CreatureGen 1.32 ont été supprimés. Les styles de carte sont désormais un paramètre.',
-      addedToTurnOrder: 'Ajoutés à l’ordre de jeu : {count}.',
+      addedToTurnOrder: 'Ajoutés à l’ordre d’initiative : {count}.',
       importSummary: 'Créés ou mis à jour : {made}. Échecs : {failed}.',
       importSummaryLinked:
         'Créés : {made}. Liés à un personnage existant : {linked}. Échecs : {failed}.',
@@ -4548,7 +4602,7 @@ const CreatureGenMod = (() => {
         'Les styles de carte de la 1.32 ont disparu. Choisissez des cartes d’attaque complètes ou compactes dans les paramètres : {command}',
       debugGone:
         'Le journal de débogage de la 1.32 a disparu. Les problèmes sont écrits dans la console des Mods.',
-      handoutsRebuilt: 'Les aides de jeu d’aide et du Command Deck ont été reconstruites.',
+      handoutsRebuilt: 'Les aides de jeu Aide et Command Deck ont été recréées.',
       templateMade:
         'Aide de jeu « {name} » créée à partir du modèle {sheet} et choisie dans les paramètres. Décommentez et modifiez les lignes voulues : les lignes suivantes remplacent les précédentes.',
       templateNotes: [
@@ -4608,9 +4662,9 @@ const CreatureGenMod = (() => {
         'Copie un modèle de fiche intégré (pf1-roll20 ou pf1-community) dans une aide de jeu modifiable et le choisit dans les paramètres.',
       check:
         'Vérifie le modèle de fiche sans rien écrire : par rapport aux personnages de la partie et, pour les jetons sélectionnés, aux valeurs que leurs profils écriraient. Le rapport complet va dans l’aide de jeu « CreatureGen - Check ».',
-      deck: 'Reconstruit les aides de jeu d’aide et du Command Deck.',
+      deck: 'Recrée les aides de jeu Aide et Command Deck.',
       help: 'Affiche cette liste.',
-      act: 'Ce que lancent les capacités d’une créature. Inutile de la taper.',
+      act: 'Ce que lancent les capacités d’une créature. Inutile de la saisir.',
     },
     deck: {
       importTitle: 'Importer',
@@ -4643,7 +4697,7 @@ const CreatureGenMod = (() => {
         title: 'Profils',
         items: [
           'Le profil doit commencer par la ligne du nom et son FP (CR), par exemple « Troll CR 5 ». Le texte au-dessus de la ligne du nom est conservé comme description de la créature.',
-          'Les mises en page des Archives of Nethys, de d20pfsrd, des PDF de Paizo et de Hero Lab sont lues, en majuscules comme en minuscules (DEFENSE or Defense).',
+          'Les mises en page des Archives of Nethys, de d20pfsrd, des PDF de Paizo et de Hero Lab sont lues, en majuscules comme en minuscules (DEFENSE ou Defense).',
           'Les lignes coupées par un PDF ou par Hero Lab sont recollées.',
           'Les notes du MJ peuvent être en texte brut, en texte enrichi ou mises en forme comme du code.',
           'Un profil peut aussi venir d’une aide de jeu : !creaturegen --from-handout suivi de son nom lit les notes de l’aide de jeu, ou à défaut ses notes du MJ.',
@@ -4659,7 +4713,7 @@ const CreatureGenMod = (() => {
         intro:
           'Chaque capacité est une courte commande de Mod qui désigne le personnage par son identifiant : le renommer ne pose donc aucun problème. Le Mod lance les dés et dessine la carte.',
         items: [
-          'Init lance l’initiative et ajoute les jetons sélectionnés à l’ordre de jeu.',
+          'Init lance l’initiative et ajoute les jetons sélectionnés à l’ordre d’initiative.',
           'Vig, Réf et Vol lancent les jets de sauvegarde, avec les éventuels bonus conditionnels affichés en dessous.',
           'Attaques liste chaque option d’attaque. En choisir une lance toutes ses attaques, avec dégâts, critiques possibles, jets de confirmation et dégâts critiques.',
           'Compétences liste les compétences et les tests de caractéristique, et lie les dons aux règles.',
@@ -4682,7 +4736,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'Permet aux joueurs de voir la barre des points de vie.',
           showName: 'Affiche le nom de la créature sous son jeton.',
           resize: 'Dimensionne le jeton selon l’espace ou la taille de la créature.',
-          vision: 'Donne la vision au jeton, avec la vision dans le noir selon ses sens.',
+          vision:
+            'Donne la vision au jeton, avec la vision dans le noir selon ses sens. La vision nocturne règle son multiplicateur de lumière à 200 % : il voit deux fois plus loin avec n’importe quelle lumière.',
           defaultToken: 'Enregistre le jeton comme jeton par défaut du personnage.',
           shareJournals:
             'Indique si les jetons d’une même créature partagent un seul personnage. match : quand le nom et le profil correspondent. name : un personnage par nom ; le premier personnage est conservé, et un jeton avec un autre profil est configuré à partir de lui. never : un personnage pour chaque jeton.',
@@ -4693,7 +4748,7 @@ const CreatureGenMod = (() => {
           profile:
             'Les champs de quelle fiche de personnage remplir en plus : un modèle intégré ou votre propre aide de jeu de modèle.',
           showReadyMessage:
-            "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l'API.",
+            "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
         },
       },
       profiles: {
@@ -4799,7 +4854,7 @@ const CreatureGenMod = (() => {
         roll: 'Für jedes Token würfeln',
       },
       shareJournals: {
-        match: 'Teilen, wenn der Spielwerteblock passt',
+        match: 'Teilen bei gleichen Werten',
         name: 'Ein Journal pro Name',
         never: 'Ein Journal für jedes Token',
       },
@@ -4937,6 +4992,10 @@ const CreatureGenMod = (() => {
       cmbTitle: '{name}: Kampfmanöver',
       cmb: 'KMB',
       cmd: 'KMV',
+      bab: 'GAB',
+      cr: 'HG',
+      xp: 'EP',
+      perception: 'Wahrnehmung',
       attack: 'Angriff',
       damage: 'Schaden',
       confirm: 'Kritischen Treffer bestätigen',
@@ -5146,7 +5205,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'Lässt Spieler die Trefferpunkteleiste sehen.',
           showName: 'Zeigt den Namen der Kreatur unter ihrem Token.',
           resize: 'Bemisst das Token nach Angriffsfläche oder Größe der Kreatur.',
-          vision: 'Gibt dem Token Sicht, mit Dunkelsicht aus seinen Sinnen.',
+          vision:
+            'Gibt dem Token Sicht, mit Dunkelsicht aus seinen Sinnen. Dämmersicht setzt seinen Lichtmultiplikator auf 200 %, sodass es bei jedem Licht doppelt so weit sieht.',
           defaultToken: 'Speichert das Token als Standardtoken des Journals.',
           shareJournals:
             'Ob Tokens für dieselbe Kreatur ein Journal teilen. match: wenn Name und Spielwerteblock übereinstimmen. name: ein Journal pro Name; das erste Journal bleibt, und ein Token mit einem anderen Spielwerteblock wird danach eingerichtet. never: ein Journal für jedes Token.',
@@ -5286,8 +5346,8 @@ const CreatureGenMod = (() => {
       },
     },
     buttons: {
-      on: 'Ναι',
-      off: 'Όχι',
+      on: 'Ενεργό',
+      off: 'Ανενεργό',
       menu: 'Μενού',
       back: 'Πίσω',
       settings: 'Ρυθμίσεις',
@@ -5401,6 +5461,10 @@ const CreatureGenMod = (() => {
       cmbTitle: '{name}: μαχητικός ελιγμός',
       cmb: 'CMB',
       cmd: 'CMD',
+      bab: 'BAB',
+      cr: 'CR',
+      xp: 'XP',
+      perception: 'Αντίληψη',
       attack: 'Επίθεση',
       damage: 'Ζημιά',
       confirm: 'Επιβεβαίωση κρίσιμου',
@@ -5611,7 +5675,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'Επιτρέπει στους παίκτες να βλέπουν την μπάρα πόντων ζωής.',
           showName: 'Εμφανίζει το όνομα του πλάσματος κάτω από το token του.',
           resize: 'Ορίζει το μέγεθος του token από τον χώρο ή το μέγεθος του πλάσματος.',
-          vision: 'Δίνει όραση στο token, με όραση στο σκοτάδι από τις αισθήσεις του.',
+          vision:
+            'Δίνει όραση στο token, με όραση στο σκοτάδι από τις αισθήσεις του. Η όραση χαμηλού φωτισμού ορίζει τον πολλαπλασιαστή φωτός του στο 200%, ώστε να βλέπει διπλάσια απόσταση με κάθε φως.',
           defaultToken: 'Αποθηκεύει το token ως προεπιλεγμένο token του journal.',
           shareJournals:
             'Αν τα tokens του ίδιου πλάσματος μοιράζονται ένα journal. match: όταν ταιριάζουν το όνομα και το statblock. name: ένα journal ανά όνομα· κρατιέται το πρώτο journal και ένα token με άλλο statblock ρυθμίζεται από αυτό. never: ένα journal για κάθε token.',
@@ -5622,7 +5687,7 @@ const CreatureGenMod = (() => {
           profile:
             'Ποιου φύλλου χαρακτήρα τα δικά του πεδία θα συμπληρώνονται επίσης: ένα ενσωματωμένο πρότυπο ή το δικό σας handout προτύπου.',
           showReadyMessage:
-            'Ψιθυρίζει στον ΑΠ μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
+            'Ψιθυρίζει στον GM μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
         },
       },
       profiles: {
@@ -5692,7 +5757,7 @@ const CreatureGenMod = (() => {
     },
     menu: {
       intro:
-        'הדביקו בלוק נתונים של Pathfinder בהערות השה״מ של אסימון, בחרו את האסימון ואז ייבאו אותו.',
+        'הדביקו בלוק נתונים של Pathfinder בהערות השה״ם של אסימון, בחרו את האסימון ואז ייבאו אותו.',
       version: 'גרסה {version}',
       settingsTitle: 'הגדרות ועזרה',
     },
@@ -5717,7 +5782,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'הטלות אישור קריטי',
       links: 'קישורי חוקים',
       profile: 'תבנית גיליון',
-      showReadyMessage: 'הצג את הודעת המוכנות בטעינה',
+      showReadyMessage: 'הודעת "מוכן" בטעינה',
     },
     choices: {
       bar: {
@@ -5734,7 +5799,7 @@ const CreatureGenMod = (() => {
         never: 'יומן לכל אסימון',
       },
       rollsTo: {
-        gm: 'השה״מ',
+        gm: 'השה״ם',
         public: 'כולם',
       },
       cardStyle: {
@@ -5767,7 +5832,7 @@ const CreatureGenMod = (() => {
       importHandout: 'ייבוא מדף מידע',
       update: 'עדכון היומנים הנבחרים',
       showPlayers: 'הצגה לשחקנים',
-      hideReady: 'הסתר בטעינה',
+      hideReady: 'הסתרה בטעינה',
     },
     check: {
       title: 'בדיקת תבנית גיליון',
@@ -5796,7 +5861,7 @@ const CreatureGenMod = (() => {
       wouldJoin: 'ייבוא יקשר אותו ליומן {name}',
       wouldJoinDiffers: 'ייבוא יקשר אותו ליומן {name}, שבלוק הנתונים שלו שונה',
       moreTokens: 'ועוד {count} אסימונים: ראו את הדוח המלא.',
-      skipped: '{count} מיומנויות חסרות נותרו ללא שינוי',
+      skipped: '{count} מיומנויות שאין ליצור נותרו ללא שינוי',
       changes: 'עדכון ישנה {count}',
       sections: {
         problems: 'לבדיקה ({count})',
@@ -5862,6 +5927,10 @@ const CreatureGenMod = (() => {
       cmbTitle: '{name}: תמרון קרב',
       cmb: 'CMB',
       cmd: 'CMD',
+      bab: 'BAB',
+      cr: 'CR',
+      xp: 'XP',
+      perception: 'תפיסה',
       attack: 'התקפה',
       damage: 'נזק',
       confirm: 'אישור קריטי',
@@ -5920,14 +5989,14 @@ const CreatureGenMod = (() => {
     },
     messages: {
       readyHint:
-        'הדביקו בלוק נתונים של Pathfinder בהערות השה״מ של אסימון, בחרו את האסימון והקלידו {command}.',
+        'הדביקו בלוק נתונים של Pathfinder בהערות השה״ם של אסימון, בחרו את האסימון והקלידו {command}.',
       legacyState: 'הגדרות שהשאיר CreatureGen 1.32 הוסרו. עיצובי הכרטיסים הם עכשיו הגדרה.',
       addedToTurnOrder: 'נוספו לסדר התורות: {count}.',
       importSummary: 'נוצרו או עודכנו: {made}. נכשלו: {failed}.',
       importSummaryLinked: 'נוצרו: {made}. קושרו ליומן קיים: {linked}. נכשלו: {failed}.',
       linked: '(קושר ליומן הקיים)',
       linkedDiffers:
-        'בלוק הנתונים של האסימון הזה שונה מזה של היומן, ולכן לא נעשה בו שימוש. כדי לשנות את היומן, ערכו את בלוק הנתונים בהערות השה״מ שלו ועדכנו אותו.',
+        'בלוק הנתונים של האסימון הזה שונה מזה של היומן, ולכן לא נעשה בו שימוש. כדי לשנות את היומן, ערכו את בלוק הנתונים בהערות השה״ם שלו ועדכנו אותו.',
       updated: '(עודכן)',
       unnamedToken: 'אסימון ללא שם',
       legacyDesign:
@@ -5953,14 +6022,14 @@ const CreatureGenMod = (() => {
         'גיליון Pathfinder Community: פתחו כל יומן חדש, עברו ללשונית NPC ולחצו "Parse" כדי למלא את הגיליון משדות בלוק הנתונים. השאירו את "Manual Recalc after Parse" מסומן: החישוב מחדש של הגיליון מחשב שוב את נקודות הפגיעה לפי חצי קובייה ומאבד את הסכום שבבלוק הנתונים.',
     },
     errors: {
-      gmOnly: 'רק השה״מ יכול להשתמש בפקודה הזו.',
+      gmOnly: 'רק השה״ם יכול להשתמש בפקודה הזו.',
       unknownCommand: 'פקודה לא מוכרת: {command}',
       unknownCommandHint: 'הקלידו {command} לרשימת הפקודות.',
       badSetting: 'ההגדרה או הערך אינם תקינים: {key} {value}',
       badSettingHint: 'פתחו את ההגדרות עם {command}.',
       selectTokens: 'בחרו קודם אסימון אחד או יותר.',
-      noStatblock: 'לא נמצא בלוק נתונים בהערות השה״מ שלו.',
-      noStatblockHandout: 'לא נמצא בלוק נתונים בהערות או בהערות השה״מ שלו.',
+      noStatblock: 'לא נמצא בלוק נתונים בהערות השה״ם שלו.',
+      noStatblockHandout: 'לא נמצא בלוק נתונים בהערות או בהערות השה״ם שלו.',
       noHandout: 'אין דף מידע בשם "{name}".',
       noTemplate: 'אין תבנית גיליון מובנית בשם "{name}". בחרו אחת מתוך: {sheets}',
       templateExists: 'דף המידע "{name}" כבר קיים. תנו לתבנית שלכם שם אחר.',
@@ -5978,7 +6047,7 @@ const CreatureGenMod = (() => {
     },
     help: {
       import:
-        'מייבא את בלוק הנתונים מהערות השה״מ של כל אסימון נבחר: יוצר יומן ומגדיר את האסימון. אם לא נבחר דבר, מציג את התפריט.',
+        'מייבא את בלוק הנתונים מהערות השה״ם של כל אסימון נבחר: יוצר יומן ומגדיר את האסימון. אם לא נבחר דבר, מציג את התפריט.',
       name: 'נותן ליומן החדש את השם הזה (לאסימון אחד בלבד).',
       player: 'יוצר את היצור עבור השחקן הזה: הוא נכנס ליומן שלו והוא שולט בו.',
       fromHandout: 'מייבא את בלוק הנתונים מדף מידע. אסימון נבחר מוגדר עבורו גם כן.',
@@ -5996,7 +6065,7 @@ const CreatureGenMod = (() => {
     },
     deck: {
       importTitle: 'ייבוא',
-      importDesc: 'בחרו אסימונים עם בלוק נתונים בהערות השה״מ שלהם.',
+      importDesc: 'בחרו אסימונים עם בלוק נתונים בהערות השה״ם שלהם.',
       updateTitle: 'עדכון',
       updateDesc: 'בחרו אסימונים שערכתם את בלוקי הנתונים ביומנים שלהם.',
       templatesTitle: 'תבניות גיליון',
@@ -6013,7 +6082,7 @@ const CreatureGenMod = (() => {
         title: 'התחלה מהירה',
         steps: [
           'העתיקו בלוק נתונים מ-Archives of Nethys, מקובץ PDF או מ-Hero Lab, משורת השם ומטה.',
-          'הניחו אסימון על המפה, פתחו את ההגדרות שלו והדביקו את בלוק הנתונים בהערות השה״מ שלו.',
+          'הניחו אסימון על המפה, פתחו את ההגדרות שלו והדביקו את בלוק הנתונים בהערות השה״ם שלו.',
           'בחרו את האסימון והקלידו !creaturegen.',
           'השתמשו ביכולות האסימון: יוזמה, עמידות, רפלקס, רצון, התקפות, מיומנויות, לחשים ומיוחד.',
         ],
@@ -6026,8 +6095,8 @@ const CreatureGenMod = (() => {
           'בלוק הנתונים חייב להתחיל בשורת השם ובדרגת האתגר (CR) שלה, למשל "Troll CR 5". טקסט שמעל שורת השם נשמר כתיאור היצור.',
           'נקראים מבנים של Archives of Nethys, של d20pfsrd, של קובצי PDF של Paizo ושל Hero Lab, באותיות גדולות או קטנות (DEFENSE או Defense).',
           'שורות ששבר קובץ PDF או Hero Lab מחוברות בחזרה.',
-          'הערות השה״מ יכולות להיות טקסט רגיל, טקסט מעוצב או טקסט בעיצוב קוד.',
-          'בלוק נתונים יכול להגיע גם מדף מידע: הפקודה !creaturegen --from-handout ואחריה שם דף המידע קוראת את ההערות של דף המידע, ואם אין, את הערות השה״מ שלו.',
+          'הערות השה״ם יכולות להיות טקסט רגיל, טקסט מעוצב או טקסט בעיצוב קוד.',
+          'בלוק נתונים יכול להגיע גם מדף מידע: הפקודה !creaturegen --from-handout ואחריה שם דף המידע קוראת את ההערות של דף המידע, ואם אין, את הערות השה״ם שלו.',
         ],
       },
       commands: {
@@ -6063,17 +6132,18 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'מאפשר לשחקנים לראות את פס נקודות הפגיעה.',
           showName: 'מציג את שם היצור מתחת לאסימון שלו.',
           resize: 'קובע את גודל האסימון לפי השטח או הגודל של היצור.',
-          vision: 'נותן לאסימון ראייה, עם ראיית חושך לפי החושים שלו.',
+          vision:
+            'נותן לאסימון ראייה, עם ראיית חושך לפי החושים שלו. ראיית אור עמום קובעת את מכפיל האור שלו ל־200%, כך שהוא רואה למרחק כפול בכל אור.',
           defaultToken: 'שומר את האסימון כאסימון ברירת המחדל של היומן.',
           shareJournals:
             'האם אסימונים של אותו יצור חולקים יומן אחד. match: כשהשם ובלוק הנתונים תואמים. name: יומן אחד לכל שם; היומן הראשון נשמר, ואסימון עם בלוק נתונים אחר מוגדר לפיו. never: יומן לכל אסימון.',
-          rollsTo: 'האם ההטלות נלחשות לשה״מ או מוצגות לכולם.',
+          rollsTo: 'האם ההטלות נלחשות לשה״ם או מוצגות לכולם.',
           cardStyle: 'כרטיסי התקפה מלאים, או שורה אחת לכל התקפה.',
           critConfirm: 'מטיל הטלת אישור באיום קריטי.',
           links: 'לאן מקשרים שמות של לחשים, כישרונות ומיומנויות.',
           profile: 'אילו שדות של גיליון דמות למלא בנוסף: תבנית מובנית, או דף מידע של תבנית משלכם.',
           showReadyMessage:
-            'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
+            'לוחש לשה״ם כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
         },
       },
       profiles: {
@@ -6112,7 +6182,7 @@ const CreatureGenMod = (() => {
       troubleshooting: {
         title: 'פתרון בעיות',
         items: [
-          'לא נמצא בלוק נתונים: הערות השה״מ חייבות להתחיל בשורת השם של היצור ובדרגת האתגר (CR). ודאו שההדבקה שמרה על מעברי השורה.',
+          'לא נמצא בלוק נתונים: הערות השה״ם חייבות להתחיל בשורת השם של היצור ובדרגת האתגר (CR). ודאו שההדבקה שמרה על מעברי השורה.',
           'חסר פרק בכרטיסים: ייתכן שבלוק הנתונים משתמש בכותרת ש-CreatureGen לא מכיר. בחרו את האסימון והריצו !creaturegen check כדי לראות מה נקרא.',
           'השדות של הגיליון עצמו נשארים ריקים: בחרו תבנית גיליון בהגדרות, ואז עדכנו את היומן בעזרת הפקודה !creaturegen --update. הריצו !creaturegen check כדי להשוות את התבנית לגיליונות שבמשחק שלכם.',
           'הסכומים בגיליון Pathfinder Community שגויים: לחצו "Parse" בלשונית NPC כשהאפשרות "Manual Recalc after Parse" מסומנת.',
@@ -6138,7 +6208,7 @@ const CreatureGenMod = (() => {
     },
     ready: {
       body: 'A CreatureGen {version} készen áll.',
-      hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+      hint: 'Ha az API-homokozó minden indulásakor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
     },
     menu: {
       intro:
@@ -6317,6 +6387,10 @@ const CreatureGenMod = (() => {
       cmbTitle: '{name}: harci manőver',
       cmb: 'HMB',
       cmd: 'HMV',
+      bab: 'BAB',
+      cr: 'CR',
+      xp: 'XP',
+      perception: 'Észlelés',
       attack: 'Támadás',
       damage: 'Sebzés',
       confirm: 'Kritikus megerősítése',
@@ -6392,7 +6466,7 @@ const CreatureGenMod = (() => {
       debugGone: 'Az 1.32-es hibakeresési napló megszűnt. A problémák a Mod konzolba kerülnek.',
       handoutsRebuilt: 'A Súgó és a Command Deck kézirat újra elkészült.',
       templateMade:
-        'A(z) „{name}” kézirat elkészült a(z) {sheet} sablonból, és ki is választottam a beállításokban. Vedd ki a megjegyzésjelet a kívánt sorok elől, és módosítsd őket: a későbbi sorok felülírják a korábbiakat.',
+        'A(z) „{name}” kézirat elkészült a(z) {sheet} sablonból, és ki lett választva a beállításokban. Vedd ki a megjegyzésjelet a kívánt sorok elől, és módosítsd őket: a későbbi sorok felülírják a korábbiakat.',
       templateNotes: [
         'Ez a sablon egy beépítettre épül (lásd lent az extends sort).',
         'Ha módosítanád, hová kerül egy érték, másold a sorát # nélkül az extends sor alá, és írd át az attribútumot.',
@@ -6523,7 +6597,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'A játékosok láthatják az életerőpont-sávot.',
           showName: 'Megmutatja a lény nevét a tokenje alatt.',
           resize: 'A tokent a lény helyfoglalása vagy mérete szerint méretezi.',
-          vision: 'Látást ad a tokennek, az érzékeiből vett sötétlátással.',
+          vision:
+            'Látást ad a tokennek, az érzékeiből vett sötétlátással. A félhomálylátás 200%-ra állítja a fényszorzóját, így bármilyen fénynél kétszer olyan messzire lát.',
           defaultToken: 'Elmenti a tokent a napló alapértelmezett tokenjeként.',
           shareJournals:
             'Az azonos lényhez tartozó tokenek közös naplón osztoznak-e. match: ha a név és a statblokk is egyezik. name: egy napló névenként; az első napló marad, és a más statblokkú token ebből lesz beállítva. never: minden tokennek saját napló.',
@@ -6534,7 +6609,7 @@ const CreatureGenMod = (() => {
           profile:
             'Melyik karakterlap saját mezőit töltse ki még: egy beépített sablon, vagy a saját sablon kéziratod.',
           showReadyMessage:
-            'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+            'Az API-homokozó minden indulásakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
         },
       },
       profiles: {
@@ -6599,7 +6674,7 @@ const CreatureGenMod = (() => {
     },
     ready: {
       body: 'CreatureGen {version} è pronto.',
-      hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+      hint: "Per vedere un breve riquadro di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
     },
     menu: {
       intro:
@@ -6610,7 +6685,7 @@ const CreatureGenMod = (() => {
     sections: {
       general: 'Generale',
       token: 'Token',
-      cards: 'Tiri e schede',
+      cards: 'Tiri e riquadri',
     },
     settings: {
       language: 'Lingua',
@@ -6624,7 +6699,7 @@ const CreatureGenMod = (() => {
       defaultToken: 'Imposta il token predefinito',
       shareJournals: 'Token con lo stesso nome',
       rollsTo: 'I tiri vanno a',
-      cardStyle: 'Schede di attacco',
+      cardStyle: 'Riquadri di attacco',
       critConfirm: 'Tira le conferme dei critici',
       links: 'Collegamenti alle regole',
       profile: 'Modello di scheda',
@@ -6778,6 +6853,10 @@ const CreatureGenMod = (() => {
       cmbTitle: '{name}: manovra in combattimento',
       cmb: 'BMC',
       cmd: 'DMC',
+      bab: 'BAB',
+      cr: 'GS',
+      xp: 'PE',
+      perception: 'Percezione',
       attack: 'Attacco',
       damage: 'Danni',
       confirm: 'Conferma critico',
@@ -6785,7 +6864,7 @@ const CreatureGenMod = (() => {
       threat: '(minaccia di critico)',
       natural1: '(1 naturale)',
       touch: 'contatto',
-      flatFooted: 'impreparato',
+      flatFooted: 'colto alla sprovvista',
       plus: 'più',
       for: 'danni',
       or: 'o',
@@ -6838,7 +6917,7 @@ const CreatureGenMod = (() => {
       readyHint:
         'Incolla il blocco statistiche Pathfinder nelle note del GM di un token, seleziona il token e digita {command}.',
       legacyState:
-        'Le impostazioni lasciate da CreatureGen 1.32 sono state rimosse. Gli stili delle schede ora sono un’impostazione.',
+        'Le impostazioni lasciate da CreatureGen 1.32 sono state rimosse. Gli stili dei riquadri ora sono un’impostazione.',
       addedToTurnOrder: 'Aggiunti all’ordine dei turni: {count}.',
       importSummary: 'Creati o aggiornati: {made}. Non riusciti: {failed}.',
       importSummaryLinked:
@@ -6849,7 +6928,7 @@ const CreatureGenMod = (() => {
       updated: '(aggiornato)',
       unnamedToken: 'Token senza nome',
       legacyDesign:
-        'Gli stili delle schede della 1.32 non esistono più. Scegli schede di attacco complete o compatte nelle impostazioni: {command}',
+        'Gli stili dei riquadri della 1.32 non esistono più. Scegli riquadri di attacco completi o compatte nelle impostazioni: {command}',
       debugGone:
         'Il registro di debug della 1.32 non esiste più. I problemi vengono scritti nella console delle Mod.',
       handoutsRebuilt: 'Le dispense di aiuto e del Command Deck sono state ricreate.',
@@ -6946,7 +7025,7 @@ const CreatureGenMod = (() => {
       statblocks: {
         title: 'Blocchi statistiche',
         items: [
-          'Il blocco statistiche deve iniziare con la riga del nome e il suo GS, per esempio «Troll CR 5». Il testo sopra la riga del nome viene conservato come descrizione della creatura.',
+          'Il blocco statistiche deve iniziare con la riga del nome e il suo GS (CR), per esempio «Troll CR 5». Il testo sopra la riga del nome viene conservato come descrizione della creatura.',
           'Vengono letti i formati di Archives of Nethys, d20pfsrd, dei PDF Paizo e di Hero Lab, in maiuscolo o minuscolo (DEFENSE o Defense).',
           'Le righe spezzate da un PDF o da Hero Lab vengono ricongiunte.',
           'Le note del GM possono essere testo semplice, testo formattato o formattate come codice.',
@@ -6961,7 +7040,7 @@ const CreatureGenMod = (() => {
       abilities: {
         title: 'Le capacità della creatura',
         intro:
-          'Ogni capacità è un breve comando della Mod che indica il diario tramite il suo ID, quindi rinominare il diario non crea problemi. La Mod tira i dadi e disegna la scheda.',
+          'Ogni capacità è un breve comando della Mod che indica il diario tramite il suo ID, quindi rinominare il diario non crea problemi. La Mod tira i dadi e disegna il riquadro.',
         items: [
           'Iniz tira l’iniziativa e aggiunge i token selezionati all’ordine dei turni.',
           'Temp, Rifl e Vol tirano i tiri salvezza, con gli eventuali bonus condizionali mostrati sotto.',
@@ -6978,7 +7057,7 @@ const CreatureGenMod = (() => {
         default: 'Predefinito',
         does: 'Cosa fa',
         rows: {
-          language: 'Lingua per schede, nomi delle capacità e dispense.',
+          language: 'Lingua per riquadri, nomi delle capacità e dispense.',
           hpBar: 'La barra che mostra i punti ferita, o nessuna.',
           acBar: 'La barra che mostra la Classe Armatura, o nessuna.',
           hitPoints:
@@ -6986,18 +7065,19 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'Permette ai giocatori di vedere la barra dei punti ferita.',
           showName: 'Mostra il nome della creatura sotto il suo token.',
           resize: 'Dimensiona il token in base allo spazio o alla taglia della creatura.',
-          vision: 'Dà la visione al token, con la scurovisione dai suoi sensi.',
+          vision:
+            'Dà la visione al token, con la scurovisione dai suoi sensi. La visione crepuscolare porta il suo moltiplicatore di luce al 200%, così vede due volte più lontano con qualsiasi luce.',
           defaultToken: 'Salva il token come token predefinito del diario.',
           shareJournals:
             'Se i token della stessa creatura condividono un solo diario. match: quando il nome e il blocco statistiche corrispondono. name: un diario per nome; si mantiene il primo diario, e un token con un altro blocco statistiche viene preparato a partire da quello. never: un diario per ogni token.',
           rollsTo: 'Se i tiri vengono sussurrati al GM o mostrati a tutti.',
-          cardStyle: 'Schede di attacco complete o una riga per attacco.',
+          cardStyle: 'Riquadri di attacco completi o una riga per attacco.',
           critConfirm: 'Tira una conferma su una minaccia di critico.',
           links: 'Dove portano i collegamenti dei nomi di incantesimi, talenti e abilità.',
           profile:
             'Quali campi di una scheda del personaggio compilare in più: un modello integrato o la tua dispensa con un modello.',
           showReadyMessage:
-            "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
+            "Sussurra al GM un breve riquadro con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
         },
       },
       profiles: {
@@ -7037,7 +7117,7 @@ const CreatureGenMod = (() => {
         title: 'Risoluzione dei problemi',
         items: [
           'Nessun blocco statistiche trovato: le note del GM devono iniziare con la riga del nome della creatura e il GS. Controlla che l’incolla abbia mantenuto gli a capo.',
-          'Manca una sezione nelle schede: il blocco statistiche potrebbe usare un’intestazione che CreatureGen non conosce. Seleziona il token ed esegui !creaturegen check per vedere cosa è stato letto.',
+          'Manca una sezione nei riquadri: il blocco statistiche potrebbe usare un’intestazione che CreatureGen non conosce. Seleziona il token ed esegui !creaturegen check per vedere cosa è stato letto.',
           'I campi propri della scheda restano vuoti: scegli un modello di scheda nelle impostazioni, poi aggiorna il diario con !creaturegen --update. Esegui !creaturegen check per confrontare il modello con le schede della tua partita.',
           'I totali della scheda Pathfinder Community sono sbagliati: premi “Parse” nella sezione NPC con “Manual Recalc after Parse” selezionato.',
         ],
@@ -7091,7 +7171,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'クリティカル確定ロールを行う',
       links: 'ルールへのリンク',
       profile: 'シートテンプレート',
-      showReadyMessage: '読み込み時に準備完了メッセージを表示',
+      showReadyMessage: '起動時に準備完了を表示',
     },
     choices: {
       bar: {
@@ -7141,7 +7221,7 @@ const CreatureGenMod = (() => {
       importHandout: 'ハンドアウトからインポート',
       update: '選択したジャーナルを更新',
       showPlayers: 'プレイヤーに見せる',
-      hideReady: '読み込み時に隠す',
+      hideReady: '起動時に隠す',
     },
     check: {
       title: 'シートテンプレートの確認',
@@ -7174,7 +7254,7 @@ const CreatureGenMod = (() => {
       wouldJoinDiffers:
         'インポートするとジャーナル「{name}」にリンクします（データ・ブロックが異なります）',
       moreTokens: 'ほかに {count} 個のトークン：レポート全文を見てください。',
-      skipped: 'シートにない技能 {count} 個はそのまま',
+      skipped: 'クリーチャーが持たない技能 {count} 個はそのまま',
       changes: '更新すると {count} 個が変わります',
       sections: {
         problems: '要確認（{count}）',
@@ -7240,6 +7320,10 @@ const CreatureGenMod = (() => {
       cmbTitle: '{name}：戦技',
       cmb: '戦技ボーナス',
       cmd: '戦技防御値',
+      bab: '基本攻撃ボーナス',
+      cr: '脅威度',
+      xp: '経験点',
+      perception: '知覚',
       attack: '攻撃',
       damage: 'ダメージ',
       confirm: 'クリティカル確定',
@@ -7448,7 +7532,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'プレイヤーにヒット・ポイントのバーを見せます。',
           showName: 'クリーチャーの名前をトークンの下に表示します。',
           resize: 'クリーチャーの接敵面またはサイズからトークンの大きさを決めます。',
-          vision: 'トークンに視覚を与え、感覚に暗視があれば暗視も与えます。',
+          vision:
+            'トークンに視覚を与え、感覚に暗視があれば暗視も与えます。夜目があれば光の倍率を200%にし、どんな光でも2倍遠くまで見えるようにします。',
           defaultToken: 'トークンをジャーナルのデフォルト・トークンとして保存します。',
           shareJournals:
             '同じクリーチャーのトークンが 1 つのジャーナルを共有するかどうか。match：名前とデータ・ブロックが一致するとき。name：名前ごとに 1 つのジャーナル。最初のジャーナルが残り、別のデータ・ブロックを持つトークンはそれを元に設定されます。never：トークンごとにジャーナル。',
@@ -7552,7 +7637,7 @@ const CreatureGenMod = (() => {
       critConfirm: '치명타 확정 굴림',
       links: '규칙 링크',
       profile: '시트 템플릿',
-      showReadyMessage: '불러올 때 준비 메시지 표시',
+      showReadyMessage: '시작 시 준비 메시지',
     },
     choices: {
       bar: {
@@ -7602,7 +7687,7 @@ const CreatureGenMod = (() => {
       importHandout: '핸드아웃에서 가져오기',
       update: '선택한 저널 업데이트',
       showPlayers: '플레이어에게 보이기',
-      hideReady: '불러올 때 숨기기',
+      hideReady: '시작 시 숨기기',
     },
     check: {
       title: '시트 템플릿 확인',
@@ -7633,7 +7718,7 @@ const CreatureGenMod = (() => {
       wouldJoin: '가져오면 저널 {name}에 연결함',
       wouldJoinDiffers: '가져오면 저널 {name}에 연결함 (능력치 블록이 다름)',
       moreTokens: '그 밖에 토큰 {count}개: 전체 보고서를 보세요.',
-      skipped: '시트에 없는 기술 {count}개는 그대로 둠',
+      skipped: '크리처에게 없는 기술 {count}개는 그대로 둠',
       changes: '업데이트하면 {count}개가 바뀜',
       sections: {
         problems: '확인할 것 ({count})',
@@ -7678,7 +7763,7 @@ const CreatureGenMod = (() => {
       skills: '기술',
       spells: '주문',
       specials: '특수',
-      statblock: '능력치',
+      statblock: '능력치 블록',
       describe: '묘사',
     },
     cards: {
@@ -7698,13 +7783,17 @@ const CreatureGenMod = (() => {
       maneuvers: '전투 기동',
       cmbTitle: '{name}: 전투 기동',
       cmb: '전투기동 보너스',
-      cmd: '전투기동 방어',
+      cmd: '전투기동 방어도',
+      bab: '기본 공격 보너스',
+      cr: '도전 지수',
+      xp: '경험치',
+      perception: '지각',
       attack: '공격',
       damage: '피해',
       confirm: '치명타 확정',
       critDamage: '치명타 피해 (×{multi})',
       threat: '(치명타 위협)',
-      natural1: '(자연 1)',
+      natural1: '(1이 나옴)',
       touch: '접촉',
       flatFooted: '무방비',
       plus: '추가',
@@ -7714,7 +7803,7 @@ const CreatureGenMod = (() => {
       skillTitle: '{name}: {skill}',
       noSkills: '기술 목록이 없습니다.',
       racialModifiers: '종족 보정치',
-      abilityChecks: '능력 판정',
+      abilityChecks: '능력치 판정',
       checkTitle: '{name}: {ability} 판정',
       str: '근력',
       dex: '민첩',
@@ -7745,13 +7834,13 @@ const CreatureGenMod = (() => {
       senses: '감각',
       defense: '방어',
       offense: '공격',
-      statistics: '능력치',
-      ac: 'AC',
+      statistics: '통계',
+      ac: '방어도',
       hp: 'HP',
       saves: '내성',
       speed: '이동 속도',
       space: '공간; 간격',
-      abilities: '능력',
+      abilities: '능력치',
       combat: '전투',
       languages: '언어',
     },
@@ -7840,7 +7929,7 @@ const CreatureGenMod = (() => {
       updateDesc: '저널의 능력치 블록을 편집한 토큰을 선택하세요.',
       templatesTitle: '시트 템플릿',
       templatesDesc:
-        '기본 제공 템플릿을 복사해 변경하거나, 아무것도 쓰지 않고 선택한 템플릿을 확인합니다.',
+        '내장 템플릿을 복사해 변경하거나, 아무것도 기록하지 않고 선택한 템플릿을 확인합니다.',
       menuTitle: '메뉴와 설정',
       menuDesc: '메뉴, 설정, 명령어 목록.',
       footer: '모든 설명은 “{help}” 핸드아웃에 있습니다.',
@@ -7883,10 +7972,10 @@ const CreatureGenMod = (() => {
           '우선권은 우선권을 굴리고 선택한 토큰을 턴 순서에 추가합니다.',
           '인내, 반사, 의지는 내성을 굴리며, 조건부 보너스가 있으면 아래에 보여 줍니다.',
           '공격은 각 공격 선택지를 나열합니다. 하나를 고르면 그 안의 모든 공격을 피해, 치명타 위협, 확정 굴림, 치명타 피해와 함께 굴립니다.',
-          '기술은 기술과 능력 판정을 나열하고 재주를 규칙에 링크합니다.',
+          '기술은 기술과 능력치 판정을 나열하고 재주를 규칙에 링크합니다.',
           '주문은 각 주문 블록을 규칙 링크와 DC와 함께 나열하고, 집중과 시전자 레벨 판정도 제공합니다.',
           '특수는 오라, 특수 공격, 방어, 특수 성질과 각 특수 능력의 설명을 나열합니다.',
-          '능력치는 요약을 보여 주고, 묘사는 설명을 모두에게 보여 줍니다.',
+          '능력치 블록은 요약을 보여 주고, 묘사는 설명을 모두에게 보여 줍니다.',
         ],
       },
       settings: {
@@ -7903,7 +7992,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: '플레이어가 히트 포인트 막대를 볼 수 있게 합니다.',
           showName: '크리처의 이름을 토큰 아래에 보여 줍니다.',
           resize: '크리처의 공간이나 크기에 따라 토큰 크기를 정합니다.',
-          vision: '토큰에 시야를 주고, 감각에 따라 암시야도 줍니다.',
+          vision:
+            '토큰에 시야를 주고, 감각에 따라 암시야도 줍니다. 저광 시야가 있으면 빛 배율을 200%로 설정해 어떤 빛에서도 두 배 멀리 봅니다.',
           defaultToken: '토큰을 저널의 기본 토큰으로 저장합니다.',
           shareJournals:
             '같은 크리처의 토큰이 저널 하나를 공유할지 여부. match: 이름과 능력치 블록이 같을 때. name: 이름마다 저널 하나. 첫 저널을 유지하고, 다른 능력치 블록을 가진 토큰은 그 저널로 설정합니다. never: 토큰마다 저널 하나.',
@@ -8155,6 +8245,10 @@ const CreatureGenMod = (() => {
       cmbTitle: '{name}: manewr bojowy',
       cmb: 'BMB',
       cmd: 'OMB',
+      bab: 'BAB',
+      cr: 'SW',
+      xp: 'PD',
+      perception: 'Percepcja',
       attack: 'Atak',
       damage: 'Obrażenia',
       confirm: 'Potwierdzenie krytyka',
@@ -8162,7 +8256,7 @@ const CreatureGenMod = (() => {
       threat: '(zagrożenie krytyczne)',
       natural1: '(naturalna 1)',
       touch: 'dotyk',
-      flatFooted: 'zaskoczony',
+      flatFooted: 'nieprzygotowany',
       plus: 'oraz',
       for: 'obrażenia',
       or: 'lub',
@@ -8190,8 +8284,8 @@ const CreatureGenMod = (() => {
       specialAttacks: 'Ataki specjalne',
       defensiveAbilities: 'Zdolności obronne',
       dr: 'RO',
-      immune: 'Odporność',
-      resist: 'Odporność na',
+      immune: 'Niewrażliwość',
+      resist: 'Odporność',
       sr: 'OC',
       weaknesses: 'Słabości',
       regeneration: 'Regeneracja',
@@ -8317,12 +8411,12 @@ const CreatureGenMod = (() => {
           'Używaj zdolności tokena: Inic, Wytr, Ref, Wola, Ataki, Umiejętn., Czary i Specjalne.',
         ],
         shared:
-          'Zaznacz kilka tokenów, aby zaimportować je wszystkie naraz. Tokeny tego samego stworzenia mają wspólny dziennik, a każdy zachowuje własne punkty wytrzymałości. Aktualizacja wspólnego dziennika zmienia go dla wszystkich jego tokenów. Sposób współdzielenia dzienników zmienisz w pozycji Tokeny o tej samej nazwie w ustawieniach.',
+          'Zaznacz kilka tokenów, aby zaimportować je wszystkie naraz. Tokeny tego samego stwora mają wspólny dziennik, a każdy zachowuje własne punkty wytrzymałości. Aktualizacja wspólnego dziennika zmienia go dla wszystkich jego tokenów. Sposób współdzielenia dzienników zmienisz w pozycji Tokeny o tej samej nazwie w ustawieniach.',
       },
       statblocks: {
         title: 'Bloki statystyk',
         items: [
-          'Blok statystyk musi zaczynać się od wiersza z nazwą i jej CR, na przykład „Troll CR 5”. Tekst nad wierszem z nazwą zostaje zachowany jako opis stwora.',
+          'Blok statystyk musi zaczynać się od wiersza z nazwą i SW (CR), na przykład „Troll CR 5”. Tekst nad wierszem z nazwą zostaje zachowany jako opis stwora.',
           'Odczytywane są układy z Archives of Nethys, d20pfsrd, plików PDF Paizo i Hero Lab, niezależnie od wielkości liter (DEFENSE lub Defense).',
           'Wiersze zawinięte przez plik PDF lub Hero Lab są z powrotem łączone.',
           'Notatki MG mogą być zwykłym tekstem, tekstem sformatowanym lub sformatowane jako kod.',
@@ -8362,10 +8456,11 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'Pozwala graczom widzieć pasek punktów wytrzymałości.',
           showName: 'Pokazuje nazwę stwora pod jego tokenem.',
           resize: 'Ustala rozmiar tokena według przestrzeni lub rozmiaru stwora.',
-          vision: 'Nadaje tokenowi widzenie, z widzeniem w ciemności według jego zmysłów.',
+          vision:
+            'Nadaje tokenowi widzenie, z widzeniem w ciemności według jego zmysłów. Widzenie w słabym świetle ustawia jego mnożnik światła na 200%, więc przy każdym świetle widzi dwa razy dalej.',
           defaultToken: 'Zapisuje token jako domyślny token dziennika.',
           shareJournals:
-            'Czy tokeny tego samego stworzenia mają wspólny dziennik. match: gdy nazwa i blok statystyk się zgadzają. name: jeden dziennik na nazwę; pierwszy dziennik zostaje zachowany, a token z innym blokiem statystyk jest konfigurowany według niego. never: dziennik dla każdego tokena.',
+            'Czy tokeny tego samego stwora mają wspólny dziennik. match: gdy nazwa i blok statystyk się zgadzają. name: jeden dziennik na nazwę; pierwszy dziennik zostaje zachowany, a token z innym blokiem statystyk jest konfigurowany według niego. never: dziennik dla każdego tokena.',
           rollsTo: 'Czy rzuty są szeptane do MG, czy pokazywane wszystkim.',
           cardStyle: 'Pełne karty ataków albo jeden wiersz na atak.',
           critConfirm: 'Rzuca na potwierdzenie przy zagrożeniu krytycznym.',
@@ -8412,7 +8507,7 @@ const CreatureGenMod = (() => {
       troubleshooting: {
         title: 'Rozwiązywanie problemów',
         items: [
-          'Nie znaleziono bloku statystyk: notatki MG muszą zaczynać się od wiersza z nazwą stwora i jego CR. Sprawdź, czy przy wklejaniu zachowały się podziały wierszy.',
+          'Nie znaleziono bloku statystyk: notatki MG muszą zaczynać się od wiersza z nazwą stwora i jego SW. Sprawdź, czy przy wklejaniu zachowały się podziały wierszy.',
           'Na kartach brakuje sekcji: blok statystyk może używać nagłówka, którego CreatureGen nie zna. Zaznacz token i uruchom !creaturegen check, aby zobaczyć, co zostało odczytane.',
           'Własne pola karty pozostają puste: wybierz szablon karty w ustawieniach, a potem zaktualizuj dziennik poleceniem !creaturegen --update. Uruchom !creaturegen check, aby porównać szablon z kartami w twojej grze.',
           'Sumy na karcie Pathfinder Community są błędne: naciśnij „Parse” w zakładce NPC przy zaznaczonym „Manual Recalc after Parse”.',
@@ -8479,7 +8574,7 @@ const CreatureGenMod = (() => {
         roll: 'Lançar para cada token',
       },
       shareJournals: {
-        match: 'Partilhar se o bloco de estatísticas coincidir',
+        match: 'Partilhar se o bloco coincidir',
         name: 'Um diário por nome',
         never: 'Um diário para cada token',
       },
@@ -8617,6 +8712,10 @@ const CreatureGenMod = (() => {
       cmbTitle: '{name}: manobra de combate',
       cmb: 'BMC',
       cmd: 'DMC',
+      bab: 'BBA',
+      cr: 'ND',
+      xp: 'XP',
+      perception: 'Perceção',
       attack: 'Ataque',
       damage: 'Dano',
       confirm: 'Confirmar crítico',
@@ -8787,7 +8886,7 @@ const CreatureGenMod = (() => {
       statblocks: {
         title: 'Blocos de estatísticas',
         items: [
-          'O bloco de estatísticas tem de começar pela linha do nome e o respetivo ND, por exemplo «Troll CR 5». O texto acima da linha do nome é guardado como descrição da criatura.',
+          'O bloco de estatísticas tem de começar pela linha do nome e o respetivo ND (CR), por exemplo «Troll CR 5». O texto acima da linha do nome é guardado como descrição da criatura.',
           'São lidos os formatos do Archives of Nethys, do d20pfsrd, dos PDF da Paizo e do Hero Lab, em maiúsculas ou minúsculas (DEFENSE ou Defense).',
           'As linhas quebradas por um PDF ou pelo Hero Lab voltam a ser unidas.',
           'As notas do MJ podem ser texto simples, texto formatado ou formatadas como código.',
@@ -8827,7 +8926,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'Permite que os jogadores vejam a barra de pontos de vida.',
           showName: 'Mostra o nome da criatura por baixo do token.',
           resize: 'Dimensiona o token de acordo com o espaço ou o tamanho da criatura.',
-          vision: 'Dá visão ao token, com visão no escuro de acordo com os seus sentidos.',
+          vision:
+            'Dá visão ao token, com visão no escuro de acordo com os seus sentidos. A visão na penumbra define o seu multiplicador de luz para 200%, pelo que vê o dobro da distância com qualquer luz.',
           defaultToken: 'Guarda o token como token predefinido do diário.',
           shareJournals:
             'Se os tokens da mesma criatura partilham um único diário. match: quando o nome e o bloco de estatísticas coincidem. name: um diário por nome; mantém-se o primeiro diário, e um token com outro bloco de estatísticas é configurado a partir dele. never: um diário para cada token.',
@@ -8838,7 +8938,7 @@ const CreatureGenMod = (() => {
           profile:
             'Que campos próprios de uma ficha de personagem preencher também: um modelo incorporado ou o seu próprio folheto de modelo.',
           showReadyMessage:
-            'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+            'Sussurra ao MJ um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
         },
       },
       profiles: {
@@ -8944,7 +9044,7 @@ const CreatureGenMod = (() => {
         roll: 'Rolar para cada token',
       },
       shareJournals: {
-        match: 'Compartilhar se o bloco de estatísticas for igual',
+        match: 'Compartilhar se o bloco for igual',
         name: 'Um diário por nome',
         never: 'Um diário para cada token',
       },
@@ -9082,6 +9182,10 @@ const CreatureGenMod = (() => {
       cmbTitle: '{name}: manobra de combate',
       cmb: 'BMC',
       cmd: 'DMC',
+      bab: 'BBA',
+      cr: 'ND',
+      xp: 'XP',
+      perception: 'Percepção',
       attack: 'Ataque',
       damage: 'Dano',
       confirm: 'Confirmar crítico',
@@ -9089,7 +9193,7 @@ const CreatureGenMod = (() => {
       threat: '(ameaça de crítico)',
       natural1: '(1 natural)',
       touch: 'toque',
-      flatFooted: 'surpreso',
+      flatFooted: 'desprevenido',
       plus: 'mais',
       for: 'dano',
       or: 'ou',
@@ -9252,7 +9356,7 @@ const CreatureGenMod = (() => {
       statblocks: {
         title: 'Blocos de estatísticas',
         items: [
-          'O bloco de estatísticas precisa começar pela linha do nome e o ND, por exemplo “Troll CR 5”. O texto acima da linha do nome é mantido como descrição da criatura.',
+          'O bloco de estatísticas precisa começar pela linha do nome e o ND (CR), por exemplo “Troll CR 5”. O texto acima da linha do nome é mantido como descrição da criatura.',
           'São lidos os formatos do Archives of Nethys, do d20pfsrd, dos PDFs da Paizo e do Hero Lab, em maiúsculas ou minúsculas (DEFENSE ou Defense).',
           'Linhas quebradas por um PDF ou pelo Hero Lab são unidas de novo.',
           'As notas do Mestre podem ser texto simples, texto formatado ou formatadas como código.',
@@ -9292,7 +9396,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'Deixa os jogadores verem a barra de pontos de vida.',
           showName: 'Mostra o nome da criatura embaixo do token.',
           resize: 'Ajusta o tamanho do token pelo espaço ou tamanho da criatura.',
-          vision: 'Dá visão ao token, com visão no escuro a partir dos sentidos dele.',
+          vision:
+            'Dá visão ao token, com visão no escuro a partir dos sentidos dele. Visão na penumbra ajusta o multiplicador de luz dele para 200%, então ele enxerga o dobro da distância com qualquer luz.',
           defaultToken: 'Salva o token como token padrão do diário.',
           shareJournals:
             'Se os tokens da mesma criatura compartilham um único diário. match: quando o nome e o bloco de estatísticas são iguais. name: um diário por nome; o primeiro diário é mantido, e um token com outro bloco de estatísticas é configurado a partir dele. never: um diário para cada token.',
@@ -9303,7 +9408,7 @@ const CreatureGenMod = (() => {
           profile:
             'Quais campos próprios de uma ficha de personagem preencher também: um modelo embutido ou o seu próprio folheto de modelo.',
           showReadyMessage:
-            'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
+            'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
         },
       },
       profiles: {
@@ -9384,7 +9489,7 @@ const CreatureGenMod = (() => {
     settings: {
       language: 'Язык',
       hpBar: 'Полоса хитов',
-      acBar: 'Полоса КБ',
+      acBar: 'Полоса КД',
       hitPoints: 'Хиты',
       playersSeeHp: 'Игроки видят хиты',
       showName: 'Показывать имя токена',
@@ -9397,7 +9502,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Бросать подтверждение крита',
       links: 'Ссылки на правила',
       profile: 'Шаблон листа',
-      showReadyMessage: 'Показывать сообщение о готовности при загрузке',
+      showReadyMessage: 'Сообщение о готовности',
     },
     choices: {
       bar: {
@@ -9439,13 +9544,13 @@ const CreatureGenMod = (() => {
       settings: 'Настройки',
       help: 'Команды',
       helpHandout: 'Раздатка справки',
-      importSelected: 'Импортировать выделенные токены',
+      importSelected: 'Импорт выделенных токенов',
       copyTemplate: 'Настроить шаблон листа',
       check: 'Проверить шаблон листа',
       checkReport: 'Полный отчёт',
       importNamed: 'Импорт с именем',
       importHandout: 'Импорт из раздатки',
-      update: 'Обновить выбранные журналы',
+      update: 'Обновить выделенные журналы',
       showPlayers: 'Показать игрокам',
       hideReady: 'Скрыть при загрузке',
     },
@@ -9545,13 +9650,17 @@ const CreatureGenMod = (() => {
       maneuvers: 'Боевые манёвры',
       cmbTitle: '{name}: боевой манёвр',
       cmb: 'БМ',
-      cmd: 'ЗМ',
+      cmd: 'ЗБМ',
+      bab: 'ББА',
+      cr: 'ПО',
+      xp: 'Опыт',
+      perception: 'Внимательность',
       attack: 'Атака',
       damage: 'Урон',
       confirm: 'Подтверждение крита',
       critDamage: 'Критический урон (×{multi})',
       threat: '(угроза крита)',
-      natural1: '(естественная 1)',
+      natural1: '(выпала 1)',
       touch: 'касание',
       flatFooted: 'застигнутый врасплох',
       plus: 'плюс',
@@ -9583,7 +9692,7 @@ const CreatureGenMod = (() => {
       dr: 'СУ',
       immune: 'Иммунитет',
       resist: 'Сопротивление',
-      sr: 'СЗ',
+      sr: 'СМ',
       weaknesses: 'Уязвимости',
       regeneration: 'Регенерация',
       fastHealing: 'Быстрое лечение',
@@ -9593,7 +9702,7 @@ const CreatureGenMod = (() => {
       defense: 'Защита',
       offense: 'Нападение',
       statistics: 'Параметры',
-      ac: 'КБ',
+      ac: 'КД',
       hp: 'хиты',
       saves: 'Спасброски',
       speed: 'Скорость',
@@ -9697,7 +9806,7 @@ const CreatureGenMod = (() => {
     handout: {
       subtitle: 'Блоки характеристик Pathfinder в готовые к бою токены • v{version}',
       intro:
-        'CreatureGen читает блок характеристик Pathfinder (первой редакции), создаёт журнал с его атрибутами и способностями и настраивает токен: имя, хиты, КБ, размер и зрение.',
+        'CreatureGen читает блок характеристик Pathfinder (первой редакции), создаёт журнал с его атрибутами и способностями и настраивает токен: имя, хиты, КД, размер и зрение.',
       quickStart: {
         title: 'Быстрый старт',
         steps: [
@@ -9746,13 +9855,14 @@ const CreatureGenMod = (() => {
         rows: {
           language: 'Язык карточек, названий способностей и раздаток.',
           hpBar: 'Полоса, показывающая хиты, или никакая.',
-          acBar: 'Полоса, показывающая КБ, или никакая.',
+          acBar: 'Полоса, показывающая КД, или никакая.',
           hitPoints:
             'Брать хиты из блока характеристик или бросать их для каждого токена, включая токены, позже перетащенные из журнала.',
           playersSeeHp: 'Позволяет игрокам видеть полосу хитов.',
           showName: 'Показывает имя существа под его токеном.',
           resize: 'Задаёт размер токена по пространству или размеру существа.',
-          vision: 'Даёт токену зрение, с тёмным зрением из его чувств.',
+          vision:
+            'Даёт токену зрение, с тёмным зрением из его чувств. Сумеречное зрение ставит его множитель света на 200%, и он видит вдвое дальше при любом свете.',
           defaultToken: 'Сохраняет токен как токен журнала по умолчанию.',
           shareJournals:
             'Используют ли токены одного существа общий журнал. match: когда совпадают имя и блок характеристик. name: один журнал на имя; первый журнал сохраняется, а токен с другим блоком характеристик настраивается по нему. never: журнал для каждого токена.',
@@ -9763,7 +9873,7 @@ const CreatureGenMod = (() => {
           profile:
             'Какие собственные поля листа персонажа заполнять дополнительно: встроенный шаблон или ваша раздатка шаблона.',
           showReadyMessage:
-            'При каждом запуске песочницы API шепчет ведущему короткую карточку с кнопками Меню, Справка и Настройки.',
+            'При каждом запуске песочницы API шепчет мастеру короткую карточку с кнопками Меню, Справка и Настройки.',
         },
       },
       profiles: {
@@ -10007,6 +10117,10 @@ const CreatureGenMod = (() => {
       cmbTitle: '{name}: maniobra de combate',
       cmb: 'BMC',
       cmd: 'DMC',
+      bab: 'BAB',
+      cr: 'VD',
+      xp: 'PX',
+      perception: 'Percepción',
       attack: 'Ataque',
       damage: 'Daño',
       confirm: 'Confirmar crítico',
@@ -10056,7 +10170,7 @@ const CreatureGenMod = (() => {
       statistics: 'Estadísticas',
       ac: 'CA',
       hp: 'pg',
-      saves: 'Salvaciones',
+      saves: 'Tiradas de salvación',
       speed: 'Velocidad',
       space: 'Espacio; alcance',
       abilities: 'Características',
@@ -10177,7 +10291,7 @@ const CreatureGenMod = (() => {
       statblocks: {
         title: 'Bloques de estadísticas',
         items: [
-          'El bloque de estadísticas debe empezar por la línea del nombre y su VD, por ejemplo «Troll CR 5». El texto que haya encima de la línea del nombre se guarda como descripción de la criatura.',
+          'El bloque de estadísticas debe empezar por la línea del nombre y su VD (CR), por ejemplo «Troll CR 5». El texto que haya encima de la línea del nombre se guarda como descripción de la criatura.',
           'Se leen los formatos de Archives of Nethys, d20pfsrd, los PDF de Paizo y Hero Lab, en mayúsculas o minúsculas (DEFENSE o Defense).',
           'Las líneas cortadas por un PDF o por Hero Lab se vuelven a unir.',
           'Las notas del DJ pueden ser texto sin formato, texto enriquecido o tener formato de código.',
@@ -10217,7 +10331,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'Permite a los jugadores ver la barra de puntos de golpe.',
           showName: 'Muestra el nombre de la criatura bajo su ficha.',
           resize: 'Ajusta la ficha al espacio o al tamaño de la criatura.',
-          vision: 'Da visión a la ficha, con visión en la oscuridad según sus sentidos.',
+          vision:
+            'Da visión a la ficha, con visión en la oscuridad según sus sentidos. La visión en la penumbra pone su multiplicador de luz al 200 %, así que ve el doble de lejos con cualquier luz.',
           defaultToken: 'Guarda la ficha como ficha predeterminada de la entrada del diario.',
           shareJournals:
             'Si las fichas de una misma criatura comparten una sola entrada del diario. match: cuando el nombre y el bloque de estadísticas coinciden. name: una entrada por nombre; se conserva la primera entrada y una ficha con otro bloque de estadísticas se prepara a partir de ella. never: una entrada para cada ficha.',
@@ -10293,11 +10408,11 @@ const CreatureGenMod = (() => {
     },
     ready: {
       body: 'CreatureGen {version} är redo.',
-      hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+      hint: 'Slå på "{setting}" under Inställningar för att se ett litet klar-kort varje gång API-sandlådan startar.',
     },
     menu: {
       intro:
-        'Klistra in ett statblock för Pathfinder i en tokens SL-anteckningar, markera token och importera det.',
+        'Klistra in ett statblock för Pathfinder i en tokens SL-anteckningar, markera token och importera den.',
       version: 'Version {version}',
       settingsTitle: 'Inställningar och hjälp',
     },
@@ -10353,7 +10468,7 @@ const CreatureGenMod = (() => {
       },
       profile: {
         none: 'Ingen (bara CGen_-attribut)',
-        custom: '{name} (utdelning)',
+        custom: '{name} (handout)',
       },
     },
     buttons: {
@@ -10363,13 +10478,13 @@ const CreatureGenMod = (() => {
       back: 'Tillbaka',
       settings: 'Inställningar',
       help: 'Kommandon',
-      helpHandout: 'Hjälputdelning',
+      helpHandout: 'Hjälp-handout',
       importSelected: 'Importera markerade tokens',
       copyTemplate: 'Anpassa en arkmall',
       check: 'Kontrollera arkmallen',
       checkReport: 'Fullständig kontrollrapport',
       importNamed: 'Importera med ett namn',
-      importHandout: 'Importera från en utdelning',
+      importHandout: 'Importera från en handout',
       update: 'Uppdatera markerade journaler',
       showPlayers: 'Visa för spelarna',
       hideReady: 'Dölj vid laddning',
@@ -10380,7 +10495,7 @@ const CreatureGenMod = (() => {
         'Ingen arkmall är vald, så bara CGen_-attributen skrivs. De fungerar med alla ark.',
       template: 'Mall: {name} ({count} attribut).',
       missing:
-        'Mallutdelningen ”{name}” saknas, så importer skriver bara CGen_-attributen. Välj en annan mall eller skapa utdelningen igen.',
+        'Mallhandouten ”{name}” saknas, så importer skriver bara CGen_-attributen. Välj en annan mall eller skapa handouten igen.',
       sheets: 'Jämfört med {count} rollpersoner som CreatureGen inte skapade.',
       found: 'De rollpersonerna använder arket {names}.',
       wrongSheet:
@@ -10416,7 +10531,7 @@ const CreatureGenMod = (() => {
       problems: 'Saker att titta på: {count}. Ingenting skrevs.',
       clean: 'Inga problem hittades. Ingenting skrevs.',
       footer:
-        'Skapad av !creaturegen check. Det är en provkörning: ingenting på rollpersonerna ändrades. Kör den igen för att uppdatera utdelningen.',
+        'Skapad av !creaturegen check. Det är en provkörning: ingenting på rollpersonerna ändrades. Kör den igen för att uppdatera handouten.',
       was: 'var {value}',
       columns: {
         attribute: 'Attribut',
@@ -10435,7 +10550,7 @@ const CreatureGenMod = (() => {
     },
     prompts: {
       name: 'Namn på varelsen',
-      handout: 'Utdelningens namn',
+      handout: 'Handoutens namn',
       template: 'Ark att utgå från',
       templateName: 'Namn på din mall',
       templateDefault: 'Mitt ark',
@@ -10470,6 +10585,10 @@ const CreatureGenMod = (() => {
       cmbTitle: '{name}: stridsmanöver',
       cmb: 'CMB',
       cmd: 'CMD',
+      bab: 'BAB',
+      cr: 'CR',
+      xp: 'XP',
+      perception: 'Uppmärksamhet',
       attack: 'Attack',
       damage: 'Skada',
       confirm: 'Bekräfta kritisk träff',
@@ -10484,7 +10603,7 @@ const CreatureGenMod = (() => {
       skillsTitle: '{name}: färdigheter',
       skillTitle: '{name}: {skill}',
       noSkills: 'Inga färdigheter angivna.',
-      racialModifiers: 'Rasmodifikationer',
+      racialModifiers: 'Rasmodifierare',
       abilityChecks: 'Grundegenskapsslag',
       checkTitle: '{name}: slag för {ability}',
       str: 'Sty',
@@ -10504,14 +10623,14 @@ const CreatureGenMod = (() => {
       aura: 'Aura',
       specialAttacks: 'Särskilda attacker',
       defensiveAbilities: 'Försvarsförmågor',
-      dr: 'SkR',
+      dr: 'DR',
       immune: 'Immun',
       resist: 'Motstånd',
-      sr: 'MR',
+      sr: 'SR',
       weaknesses: 'Svagheter',
       regeneration: 'Regeneration',
       fastHealing: 'Snabb läkning',
-      sq: 'SE',
+      sq: 'SQ',
       specialAbilities: 'Särskilda förmågor',
       senses: 'Sinnen',
       defense: 'Försvar',
@@ -10543,9 +10662,9 @@ const CreatureGenMod = (() => {
       legacyDesign:
         'Kortdesignerna från 1.32 är borta. Välj fullständiga eller kompakta attackkort i inställningarna: {command}',
       debugGone: 'Felsökningsloggen från 1.32 är borta. Problem skrivs till Mod-konsolen.',
-      handoutsRebuilt: 'Utdelningarna Help och Command Deck byggdes om.',
+      handoutsRebuilt: 'Handoutsen Help och Command Deck byggdes om.',
       templateMade:
-        'Skapade utdelningen ”{name}” från mallen {sheet} och valde den i inställningarna. Avkommentera och ändra de rader du vill: senare rader ersätter tidigare.',
+        'Skapade handouten ”{name}” från mallen {sheet} och valde den i inställningarna. Avkommentera och ändra de rader du vill: senare rader ersätter tidigare.',
       templateNotes: [
         'Den här mallen utgår från en inbyggd mall (raden extends nedan).',
         'För att ändra vart ett värde går, kopiera dess rad under raden extends utan # och ändra attributet.',
@@ -10558,7 +10677,7 @@ const CreatureGenMod = (() => {
       noName: 'Inget namn på varelsen hittades.',
       missing: 'Hittades inte i statblocket: {field}.',
       profileMissing:
-        'Arkmallsutdelningen för ”{name}” hittades inte, så bara CGen_-attribut skrevs.',
+        'Arkmallshandouten för ”{name}” hittades inte, så bara CGen_-attribut skrevs.',
       profileLines: 'Rader i arkmallen ”{name}” som inte förstods: {lines}',
       pressParse:
         'Arket Pathfinder Community: öppna varje ny journal, gå till fliken NPC och tryck på ”Parse” för att fylla i arket från statblocksfälten. Låt ”Manual Recalc after Parse” vara ikryssad: arkets omräkning räknar ut kroppspoängen igen med halva tärningar och tappar statblockets summa.',
@@ -10572,10 +10691,10 @@ const CreatureGenMod = (() => {
       selectTokens: 'Markera en eller flera tokens först.',
       noStatblock: 'Inget statblock hittades i dess SL-anteckningar.',
       noStatblockHandout: 'Inget statblock hittades i dess anteckningar eller SL-anteckningar.',
-      noHandout: 'Ingen utdelning heter ”{name}”.',
+      noHandout: 'Ingen handout heter ”{name}”.',
       noTemplate: 'Det finns ingen inbyggd arkmall som heter ”{name}”. Välj en av: {sheets}',
-      templateExists: 'Utdelningen ”{name}” finns redan. Ge din mall ett annat namn.',
-      handoutName: 'Ange utdelningens namn efter --from-handout.',
+      templateExists: 'Handouten ”{name}” finns redan. Ge din mall ett annat namn.',
+      handoutName: 'Ange handoutens namn efter --from-handout.',
       noPlayer: 'Ingen spelare heter ”{name}”.',
       notLinked: 'Token representerar ingen journal.',
       notCreatureGen: 'Journalen skapades inte av CreatureGen.',
@@ -10594,16 +10713,16 @@ const CreatureGenMod = (() => {
       player:
         'Skapar varelsen åt den här spelaren: den hamnar i spelarens journal och spelaren kontrollerar den.',
       fromHandout:
-        'Importerar statblocket i en utdelning. En markerad token ställs också in för det.',
+        'Importerar statblocket i en handout. En markerad token ställs också in för det.',
       update:
         'Bygger om de markerade tokens journaler från deras redigerade statblock och behåller varje journals namn, länkar och dina egna förmågor.',
       menu: 'Visar menyn.',
       config: 'Visar inställningarna eller ändrar en.',
       template:
-        'Kopierar en inbyggd arkmall (pf1-roll20 eller pf1-community) till en utdelning som du kan ändra och väljer den i inställningarna.',
+        'Kopierar en inbyggd arkmall (pf1-roll20 eller pf1-community) till en handout som du kan ändra och väljer den i inställningarna.',
       check:
-        'Kontrollerar arkmallen utan att skriva något: mot spelets egna rollpersoner och, för markerade tokens, de värden deras statblock skulle skriva. Den fullständiga rapporten hamnar i utdelningen ”CreatureGen - Check”.',
-      deck: 'Bygger om utdelningarna Help och Command Deck.',
+        'Kontrollerar arkmallen utan att skriva något: mot spelets egna rollpersoner och, för markerade tokens, de värden deras statblock skulle skriva. Den fullständiga rapporten hamnar i handouten ”CreatureGen - Check”.',
+      deck: 'Bygger om handoutsen Help och Command Deck.',
       help: 'Visar den här listan.',
       act: 'Det som en varelses förmågor kör. Du behöver inte skriva det.',
     },
@@ -10617,7 +10736,7 @@ const CreatureGenMod = (() => {
         'Kopiera en inbyggd mall för att ändra den, eller kontrollera den valda utan att skriva något.',
       menuTitle: 'Meny och inställningar',
       menuDesc: 'Menyn, inställningarna och kommandolistan.',
-      footer: 'Allt förklaras i utdelningen ”{help}”.',
+      footer: 'Allt förklaras i handouten ”{help}”.',
     },
     handout: {
       subtitle: 'Statblock för Pathfinder till stridsklara tokens • v{version}',
@@ -10641,7 +10760,7 @@ const CreatureGenMod = (() => {
           'Upplägg från Archives of Nethys, d20pfsrd, Paizos PDF:er och Hero Lab läses, med stora eller små bokstäver (DEFENSE eller Defense).',
           'Rader som brutits av en PDF eller Hero Lab fogas ihop igen.',
           'SL-anteckningarna kan vara vanlig text, formaterad text eller formaterade som kod.',
-          'Ett statblock kan också komma från en utdelning: !creaturegen --from-handout följt av dess namn läser utdelningens anteckningar, annars dess SL-anteckningar.',
+          'Ett statblock kan också komma från en handout: !creaturegen --from-handout följt av dess namn läser handoutens anteckningar, annars dess SL-anteckningar.',
         ],
       },
       commands: {
@@ -10656,7 +10775,7 @@ const CreatureGenMod = (() => {
         items: [
           'Init slår initiativ och lägger till de markerade tokens i turordningen.',
           'Tål, Ref och Vilja slår räddningsslag och visar eventuella villkorade bonusar nedanför.',
-          'Attacker listar varje attackalternativ. Att välja ett slår varje attack i det, med skada, hot om kritisk träff, bekräftelseslag och kritisk skada.',
+          'Attacker listar varje attackalternativ. Väljer du ett slås varje attack i det, med skada, hot om kritisk träff, bekräftelseslag och kritisk skada.',
           'Färdigheter listar färdigheterna och grundegenskapsslagen och länkar talangerna till reglerna.',
           'Besvärjelser listar varje besvärjelseblock med regellänkar och SG, med slag för koncentration och besvärjarnivå.',
           'Särskilt listar auror, särskilda attacker, försvar och egenskaper, och texten för varje särskild förmåga.',
@@ -10669,7 +10788,7 @@ const CreatureGenMod = (() => {
         default: 'Standard',
         does: 'Vad den gör',
         rows: {
-          language: 'Språk för kort, förmågenamn och utdelningar.',
+          language: 'Språk för kort, förmågenamn och handouts.',
           hpBar: 'Stapeln som visar kroppspoäng, eller ingen.',
           acBar: 'Stapeln som visar rustningsklass, eller ingen.',
           hitPoints:
@@ -10677,7 +10796,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'Låter spelarna se stapeln för kroppspoäng.',
           showName: 'Visar varelsens namn under dess token.',
           resize: 'Anpassar tokens storlek efter varelsens utrymme eller storlek.',
-          vision: 'Ger token syn, med mörkersyn från dess sinnen.',
+          vision:
+            'Ger token syn, med mörkersyn från dess sinnen. Skymningssyn sätter dess ljusmultiplikator till 200 %, så att den ser dubbelt så långt i allt ljus.',
           defaultToken: 'Sparar token som journalens standardtoken.',
           shareJournals:
             'Om tokens för samma varelse delar en journal. match: när namnet och statblocket stämmer. name: en journal per namn; den första journalen behålls, och en token med ett annat statblock ställs in utifrån den. never: en journal för varje token.',
@@ -10686,21 +10806,21 @@ const CreatureGenMod = (() => {
           critConfirm: 'Slår en bekräftelse vid hot om kritisk träff.',
           links: 'Vart namn på besvärjelser, talanger och färdigheter länkar.',
           profile:
-            'Vilket rollformulärs egna fält som också ska fyllas i: en inbyggd mall eller din egen mallutdelning.',
+            'Vilket rollpersonsarks egna fält som också ska fyllas i: en inbyggd mall eller din egen mallhandout.',
           showReadyMessage:
-            'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
+            'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
         },
       },
       profiles: {
         title: 'Arkmallar',
         intro:
-          'CreatureGen skriver alltid sina CGen_-attribut, som dess förmågor använder med alla ark. En arkmall fyller också i ett rollformulärs egna fält. Välj en under Arkmall i inställningarna:',
+          'CreatureGen skriver alltid sina CGen_-attribut, som dess förmågor använder med alla ark. En arkmall fyller också i ett rollpersonsarks egna fält. Välj en under Arkmall i inställningarna:',
         builtIn: [
           'Pathfinder by Roll20 (pf1-roll20): fyller i NPC-arket direkt och markerar journalen som en SLP.',
           'Pathfinder Community (pf1-community): fyller i importfälten för NPC-statblocket. Öppna journalens flik NPC och tryck på ”Parse” för att räkna ut summorna. CreatureGen kryssar i ”Manual Recalc after Parse”, eftersom arkets omräkning räknar ut kroppspoängen igen med halva tärningar och tappar statblockets summa. Att senare trycka på arkets egen knapp ”Recalc” gör samma sak.',
         ],
         custom:
-          'För att ändra en mall, eller fylla i ett annat ark, skapa en egen: tryck på Anpassa en arkmall i menyn eller skriv !creaturegen template pf1-roll20 Mitt ark. Det skapar en utdelning som heter ”{prefix}” följt av dess namn. Varje rad är ett varelsefält, ett likhetstecken och arkets attribut:',
+          'För att ändra en mall, eller fylla i ett annat ark, skapa en egen: tryck på Anpassa en arkmall i menyn eller skriv !creaturegen template pf1-roll20 Mitt ark. Det skapar en handout som heter ”{prefix}” följt av dess namn. Varje rad är ett varelsefält, ett likhetstecken och arkets attribut:',
         rules:
           'Lägg till |max för att skriva ett attributs maxvärde. Ett värde inom citattecken skrivs som det är. ”extends” på första raden utgår från en inbyggd mall, och en senare rad för samma attribut ersätter en tidigare. ”skip” utelämnar ett attribut. skill:Stealth är bonusen för en färdighet; en färdighet som varelsen inte har lämnas orörd. Rader som börjar med # är anteckningar.',
         check:
@@ -10740,7 +10860,7 @@ const CreatureGenMod = (() => {
         fixes: 'Senare rättningar av Dan Power (prefixet CGen_, 2016) och Riley D. (2017).',
         ogl: 'Statblock för Pathfinder är Open Game Content enligt Open Game Licence; Pathfinder är ett varumärke som tillhör Paizo Inc.',
       },
-      footer: 'Knapparna finns i utdelningen ”{deck}”.',
+      footer: 'Knapparna finns i handouten ”{deck}”.',
     },
   };
 
@@ -10782,7 +10902,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Kritik doğrulama zarı at',
       links: 'Kural bağlantıları',
       profile: 'Sayfa şablonu',
-      showReadyMessage: 'Yüklemede hazır mesajını göster',
+      showReadyMessage: 'Yüklemede hazır mesajı',
     },
     choices: {
       bar: {
@@ -10825,7 +10945,7 @@ const CreatureGenMod = (() => {
       help: 'Komutlar',
       helpHandout: 'Yardım belgesi',
       importSelected: 'Seçili token’ları içe aktar',
-      copyTemplate: 'Sayfa şablonu özelleştir',
+      copyTemplate: 'Sayfa şablonunu özelleştir',
       check: 'Sayfa şablonunu denetle',
       checkReport: 'Tam denetim raporu',
       importNamed: 'Bir adla içe aktar',
@@ -10866,7 +10986,7 @@ const CreatureGenMod = (() => {
       wouldJoinDiffers:
         'bir içe aktarma onu istatistik bloğu farklı olan {name} günlük kaydına bağlardı',
       moreTokens: 'Ve {count} token daha: tam rapora bakın.',
-      skipped: 'sayfada olmayan {count} beceri olduğu gibi bırakıldı',
+      skipped: 'yaratıkta olmayan {count} beceri olduğu gibi bırakıldı',
       changes: 'bir güncelleme {count} değeri değiştirirdi',
       sections: {
         problems: 'Bakılacaklar ({count})',
@@ -10932,6 +11052,10 @@ const CreatureGenMod = (() => {
       cmbTitle: '{name}: savaş manevrası',
       cmb: 'SMB',
       cmd: 'SMS',
+      bab: 'TSB',
+      cr: 'CR',
+      xp: 'TP',
+      perception: 'Algı',
       attack: 'Saldırı',
       damage: 'Hasar',
       confirm: 'Kritiği doğrula',
@@ -11139,7 +11263,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'Oyuncuların can puanı çubuğunu görmesini sağlar.',
           showName: 'Yaratığın adını token’ının altında gösterir.',
           resize: 'Token’ı yaratığın alanına veya boyutuna göre boyutlandırır.',
-          vision: 'Token’a duyularından gelen karanlık görüşle birlikte görüş verir.',
+          vision:
+            'Token’a duyularından gelen karanlık görüşle birlikte görüş verir. Loş ışık görüşü ışık çarpanını %200 yapar; böylece her ışıkta iki kat uzağı görür.',
           defaultToken: 'Token’ı günlük kaydının varsayılan token’ı olarak kaydeder.',
           shareJournals:
             'Aynı yaratığın token’larının tek bir günlük kaydını paylaşıp paylaşmayacağı. match: ad ve istatistik bloğu eşleştiğinde. name: her ad için bir günlük kaydı; ilk günlük kaydı korunur ve istatistik bloğu farklı olan bir token ondan ayarlanır. never: her token için bir günlük kaydı.',
@@ -11162,7 +11287,7 @@ const CreatureGenMod = (() => {
           'Pathfinder Community (pf1-community): NPC istatistik bloğu içe aktarma alanlarını doldurur. Toplamları hesaplamak için günlük kaydının NPC sekmesini açın ve “Parse” düğmesine basın. CreatureGen “Manual Recalc after Parse” kutusunu işaretler, çünkü sayfanın yeniden hesaplaması can puanını yarım zarla yeniden hesaplar ve istatistik bloğundaki toplamı kaybeder. Sonradan sayfanın kendi “Recalc” düğmesine basmak da aynı sonucu verir.',
         ],
         custom:
-          'Bir şablonu değiştirmek ya da başka bir sayfayı doldurmak için kendinizinkini oluşturun: menüde “Sayfa şablonu özelleştir” düğmesine basın ya da !creaturegen template pf1-roll20 Sayfam yazın. Bu, “{prefix}” ve ardından adından oluşan bir belge oluşturur. Her satır bir yaratık alanı, bir eşittir işareti ve sayfanın özniteliğidir:',
+          'Bir şablonu değiştirmek ya da başka bir sayfayı doldurmak için kendinizinkini oluşturun: menüde “Sayfa şablonunu özelleştir” düğmesine basın ya da !creaturegen template pf1-roll20 Sayfam yazın. Bu, “{prefix}” ve ardından adından oluşan bir belge oluşturur. Her satır bir yaratık alanı, bir eşittir işareti ve sayfanın özniteliğidir:',
         rules:
           'Bir özniteliğin en yüksek değerini yazmak için |max ekleyin. Tırnak içindeki bir değer olduğu gibi yazılır. İlk satırdaki “extends” yerleşik bir şablondan başlar ve aynı öznitelik için sonraki bir satır öncekinin yerini alır. “skip” bir özniteliği dışarıda bırakır. skill:Stealth tek bir becerinin bonusudur; yaratıkta olmayan bir beceriye dokunulmaz. # ile başlayan satırlar nottur.',
         check:
@@ -11243,7 +11368,7 @@ const CreatureGenMod = (() => {
       critConfirm: 'Кидати підтвердження критів',
       links: 'Посилання на правила',
       profile: 'Шаблон аркуша',
-      showReadyMessage: 'Показувати повідомлення про готовність під час завантаження',
+      showReadyMessage: 'Повідомлення про готовність',
     },
     choices: {
       bar: {
@@ -11293,7 +11418,7 @@ const CreatureGenMod = (() => {
       importHandout: 'Імпортувати з роздатки',
       update: 'Оновити вибрані журнали',
       showPlayers: 'Показати гравцям',
-      hideReady: 'Сховати під час завантаження',
+      hideReady: 'Сховати під час запуску',
     },
     check: {
       title: 'Перевірка шаблону аркуша',
@@ -11325,7 +11450,7 @@ const CreatureGenMod = (() => {
       wouldJoin: 'імпорт повʼязав би його з журналом {name}',
       wouldJoinDiffers: 'імпорт повʼязав би його з журналом {name}, статблок якого відрізняється',
       moreTokens: 'І ще токенів: {count}. Дивіться повний звіт.',
-      skipped: 'навичок, яких бракує аркушу, не зачеплено: {count}',
+      skipped: 'навичок, яких немає в істоти, не зачеплено: {count}',
       changes: 'оновлення змінило б: {count}',
       sections: {
         problems: 'Варто переглянути ({count})',
@@ -11391,12 +11516,16 @@ const CreatureGenMod = (() => {
       cmbTitle: '{name}: бойовий маневр',
       cmb: 'БМ',
       cmd: 'ЗБМ',
+      bab: 'ББА',
+      cr: 'РН',
+      xp: 'Досвід',
+      perception: 'Уважність',
       attack: 'Атака',
       damage: 'Шкода',
       confirm: 'Підтвердити крит',
       critDamage: 'Критична шкода (×{multi})',
       threat: '(загроза криту)',
-      natural1: '(природна 1)',
+      natural1: '(випала 1)',
       touch: 'дотик',
       flatFooted: 'зненацька',
       plus: 'плюс',
@@ -11451,7 +11580,7 @@ const CreatureGenMod = (() => {
       readyHint:
         'Вставте статблок Pathfinder у нотатки ГМ токена, виберіть токен і введіть {command}.',
       legacyState:
-        'Налаштування, залишені CreatureGen 1.32, видалено. Дизайн карток тепер є налаштуванням.',
+        'Налаштування, залишені CreatureGen 1.32, видалено. Вигляд карток тепер задається в налаштуваннях.',
       addedToTurnOrder: 'Додано до порядку ходів: {count}.',
       importSummary: 'Створено або оновлено: {made}. Не вдалося: {failed}.',
       importSummaryLinked:
@@ -11462,7 +11591,7 @@ const CreatureGenMod = (() => {
       updated: '(оновлено)',
       unnamedToken: 'Токен без імені',
       legacyDesign:
-        'Дизайнів карток із 1.32 більше немає. Виберіть повні або компактні картки атак у налаштуваннях: {command}',
+        'Вигляду карток із 1.32 більше немає. Виберіть повні або компактні картки атак у налаштуваннях: {command}',
       debugGone: 'Журналу налагодження з 1.32 більше немає. Проблеми записуються в консоль Mod.',
       handoutsRebuilt: 'Роздатки Help і Command Deck створено заново.',
       templateMade:
@@ -11556,7 +11685,7 @@ const CreatureGenMod = (() => {
       statblocks: {
         title: 'Статблоки',
         items: [
-          'Статблок має починатися з рядка з іменем і показником небезпеки (CR), наприклад «Troll CR 5». Текст над рядком з іменем зберігається як опис істоти.',
+          'Статблок має починатися з рядка з іменем і рівнем небезпеки (CR), наприклад «Troll CR 5». Текст над рядком з іменем зберігається як опис істоти.',
           'Читаються формати Archives of Nethys, d20pfsrd, PDF від Paizo та Hero Lab, у будь-якому регістрі (DEFENSE або Defense).',
           'Рядки, розірвані PDF чи Hero Lab, знову зʼєднуються.',
           'Нотатки ГМ можуть бути звичайним текстом, форматованим текстом або оформлені як код.',
@@ -11596,7 +11725,8 @@ const CreatureGenMod = (() => {
           playersSeeHp: 'Дозволяє гравцям бачити смугу очок здоровʼя.',
           showName: 'Показує імʼя істоти під її токеном.',
           resize: 'Задає розмір токена за простором або розміром істоти.',
-          vision: 'Дає токену зір, з темним зором з його чуттів.',
+          vision:
+            'Дає токену зір, з темним зором з його чуттів. Сутінковий зір встановлює йому множник світла 200%, тож він бачить удвічі далі за будь-якого світла.',
           defaultToken: 'Зберігає токен як типовий токен журналу.',
           shareJournals:
             'Чи мають токени однієї істоти спільний журнал. match: коли збігаються імʼя і статблок. name: один журнал на імʼя; перший журнал зберігається, а токен з іншим статблоком налаштовується за ним. never: журнал для кожного токена.',
@@ -11607,7 +11737,7 @@ const CreatureGenMod = (() => {
           profile:
             'Власні поля якого аркуша персонажа також заповнювати: вбудований шаблон або ваша власна роздатка шаблону.',
           showReadyMessage:
-            'Під час кожного запуску пісочниці API шепоче ведучому коротку картку з кнопками Меню, Довідка та Налаштування.',
+            'Під час кожного запуску пісочниці API шепоче ГМ коротку картку з кнопками Меню, Довідка та Налаштування.',
         },
       },
       profiles: {
@@ -11646,7 +11776,7 @@ const CreatureGenMod = (() => {
       troubleshooting: {
         title: 'Усунення несправностей',
         items: [
-          'Статблок не знайдено: нотатки ГМ мають починатися з рядка з іменем істоти та її показником небезпеки (CR). Перевірте, чи збереглися під час вставлення розриви рядків.',
+          'Статблок не знайдено: нотатки ГМ мають починатися з рядка з іменем істоти та її рівнем небезпеки (CR). Перевірте, чи збереглися під час вставлення розриви рядків.',
           'На картках бракує розділу: можливо, статблок використовує заголовок, якого CreatureGen не знає. Виберіть токен і виконайте !creaturegen check, щоб побачити, що було прочитано.',
           'Власні поля аркуша лишаються порожніми: виберіть шаблон аркуша в налаштуваннях, потім оновіть журнал командою !creaturegen --update. Виконайте !creaturegen check, щоб порівняти шаблон з аркушами вашої гри.',
           'Підсумки на аркуші Pathfinder Community неправильні: натисніть «Parse» на вкладці NPC з позначкою «Manual Recalc after Parse».',
@@ -14153,13 +14283,23 @@ const CreatureGenMod = (() => {
         text || text === 0 ? labelled(t(`cards.${key}`, lang), escapeHtml(String(text))) : '';
       const english = (text) => isolateEnglish(text, lang);
       const body = [
-        noteLine([c.cr ? `CR ${c.cr}` : '', c.xp ? `XP ${c.xp}` : ''].filter(Boolean).join(' · ')),
+        noteLine(
+          [
+            c.cr ? `${t('cards.cr', lang)} ${c.cr}` : '',
+            c.xp ? `${t('cards.xp', lang)} ${c.xp}` : '',
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        ),
         noteLine(english([c.alignment, c.size, c.type].filter(Boolean).join(' '))),
         line('init', signed(c.init ?? 0)),
         line(
           'senses',
           english(
-            [listText(c.senses), c.perception !== null ? `Perception ${signed(c.perception)}` : '']
+            [
+              listText(c.senses),
+              c.perception !== null ? `${t('cards.perception', lang)} ${signed(c.perception)}` : '',
+            ]
               .filter(Boolean)
               .join('; ')
           )
@@ -14201,7 +14341,7 @@ const CreatureGenMod = (() => {
         line(
           'combat',
           english(
-            `BAB ${signed(c.bab ?? 0)}; CMB ${signed(c.cmb.value ?? 0)}; CMD ${c.cmd.value ?? '—'}`
+            `${t('cards.bab', lang)} ${signed(c.bab ?? 0)}; ${t('cards.cmb', lang)} ${signed(c.cmb.value ?? 0)}; ${t('cards.cmd', lang)} ${c.cmd.value ?? '—'}`
           )
         ),
         line('languages', english(c.languages)),
@@ -15007,6 +15147,12 @@ treasure = other_items_treasure`;
       if (range > 0) {
         changes.has_night_vision = true;
         changes.night_vision_distance = range;
+      }
+      if (lowLight(creature)) {
+        // Low-light vision sees twice as far by any light: Updated Dynamic
+        // Lighting's Light Multiplier at 200%, and the old lighting's at 2.
+        changes.light_sensitivity_multiplier = 200;
+        changes.light_multiplier = 2;
       }
     }
     return changes;
