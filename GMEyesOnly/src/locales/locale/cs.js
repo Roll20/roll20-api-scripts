@@ -15,7 +15,7 @@ const TRANSLATION = {
     status: 'Stav GMEyesOnly',
     help: 'Příkazy GMEyesOnly',
     party: 'Družina',
-    log: 'Deník tajných hodů',
+    log: 'Záznam tajných hodů',
     trays: 'Misky na kostky',
     journal: 'Materiály',
   },
@@ -24,7 +24,7 @@ const TRANSLATION = {
   },
   ready: {
     body: '**GMEyesOnly {version}** je připraven.',
-    hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+    hint: 'Pokud chceš při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapni v Nastavení „{setting}“.',
   },
   menu: {
     rolls: 'Tajné hody',
@@ -48,6 +48,7 @@ const TRANSLATION = {
   rollLabels: {
     save: 'Záchranný hod: {name}',
     ability: 'Ověření: {name}',
+    lore: 'Znalost: {name}',
   },
   rollNames: {
     str: 'Síla',
@@ -152,7 +153,7 @@ const TRANSLATION = {
     count: 'Hody proti smrti: úspěchy **{s}**, neúspěchy **{f}**.',
     stable: '**{name}** je stabilizován(a).',
     dead: '**{name}** zemřel(a).',
-    revive: '**{name}** hodil(a) přirozenou 20 a získává zpět 1 životní bod.',
+    revive: '**{name}** hodil(a) přirozenou 20 a získává zpět 1 život.',
     written: 'Zapsáno do deníku postavy.',
     notWritten: 'Nezapsáno do deníku postavy (nastavení „Zapisovat hody proti smrti“).',
     nobody: 'Nikdo neumírá. Vyber žetony a hoď za ně proti smrti.',
@@ -203,7 +204,7 @@ const TRANSLATION = {
       'Misky vidí jen PJ. Zapni „Hráči dostanou Tajnou misku na kostky“ a sdílej tu tajnou.',
   },
   log: {
-    title: 'Deník tajných hodů',
+    title: 'Záznam tajných hodů',
     subtitle: 'nejnovější nahoře, nejvýše {count}',
     empty: 'Zatím žádné tajné hody.',
     time: 'Čas (UTC)',
@@ -242,11 +243,11 @@ const TRANSLATION = {
   },
   journal: {
     rebuilt:
-      'Materiály Nápověda, Panel příkazů, Družina, Deník a Miska na kostky byly znovu vytvořeny.',
+      'Materiály Nápověda, Panel příkazů, Družina, Záznam a Miska na kostky byly znovu vytvořeny.',
   },
   values: {
-    on: 'Zap.',
-    off: 'Vyp.',
+    on: 'Zapnuto',
+    off: 'Vypnuto',
   },
   prompts: {
     dc: 'SO (prázdné = žádné)',
@@ -265,7 +266,7 @@ const TRANSLATION = {
     diceSecret: 'Tajné kostky',
     diceSuper: 'Přísně tajné kostky',
     trays: 'Misky na kostky',
-    log: 'Deník',
+    log: 'Záznam',
     triggers: 'Spouště',
     triggerReset: 'Obnovit všechny spouště',
     settings: 'Nastavení',
@@ -285,7 +286,7 @@ const TRANSLATION = {
     all: 'Všichni',
     none: 'Nikdo',
     playersPage: 'Stránka hráčů',
-    clearLog: 'Vymazat deník',
+    clearLog: 'Vymazat záznam',
     reset: 'Obnovit',
     remove: 'Odebrat',
     hideReady: 'Skrýt při načtení',
@@ -335,7 +336,7 @@ const TRANSLATION = {
     },
     playerSuperSecret: {
       label: 'Hráči smějí házet přísně tajně',
-      desc: 'Vyp.: hráči házejí jen tajně, protože hráč, který o hodu ví, maří přísně tajný hod.',
+      desc: 'Vypnuto: hráči házejí jen tajně, protože hráč, který o hodu ví, maří přísně tajný hod.',
     },
     askDc: {
       label: 'Ptát se na SO',
@@ -344,7 +345,7 @@ const TRANSLATION = {
     },
     askOptions: {
       label: 'Ukázat krok možností',
-      desc: 'Výhoda, další oprava, tajný nebo přísně tajný před každým hodem. Vyp.: hodit hned.',
+      desc: 'Výhoda, další oprava, tajný nebo přísně tajný před každým hodem. Vypnuto: hodit hned.',
     },
     revealEvery: {
       label: 'Tlačítko Odhalit u každého hodu',
@@ -361,15 +362,15 @@ const TRANSLATION = {
     },
     groupRoll20Cards: {
       label: 'Skupinové hody ukazují karty Roll20',
-      desc: 'Vyp.: skupinový hod pošle jednu skupinovou kartu místo jedné karty Roll20 za každou postavu.',
+      desc: 'Vypnuto: skupinový hod pošle jednu skupinovou kartu místo jedné karty Roll20 za každou postavu.',
     },
     playerTray: {
       label: 'Hráči dostanou Tajnou misku na kostky',
-      desc: 'Vloží materiál Tajná miska na kostky do deníku každého hráče.',
+      desc: 'Vloží materiál Tajná miska na kostky do záložky Journal každého hráče.',
     },
     logSize: {
-      label: 'Velikost deníku',
-      desc: 'Kolik hodů Deník tajných hodů ukazuje.',
+      label: 'Velikost záznamu',
+      desc: 'Kolik hodů Záznam tajných hodů ukazuje.',
     },
     deathSaveRecord: {
       label: 'Zapisovat hody proti smrti',
@@ -401,12 +402,12 @@ const TRANSLATION = {
     dice: 'Tajný hod obyčejnými kostkami, např. „dice 2d6+1 --ssr“.',
     group:
       'PJ: hod za každého zaškrtnutého člena družiny; jedna skupinová karta s úspěchem či neúspěchem.',
-    party: 'PJ: otevře materiál Družina a zaškrtni, kdo se účastní skupinových hodů.',
+    party: 'PJ: otevře materiál Družina, kde zaškrtneš, kdo se účastní skupinových hodů.',
     deathsaves:
       'PJ: tajné hody proti smrti za všechny umírající (DeathTracker), nebo za vybrané žetony.',
     reveal: 'PJ: ukáže tajný hod házejícímu, nebo všem s „all“.',
     reroll: 'PJ: hodí znovu se stejnými volbami.',
-    log: 'PJ: otevře materiál Deník tajných hodů („clear“ ho vymaže).',
+    log: 'PJ: otevře materiál Záznam tajných hodů („clear“ ho vymaže).',
     tray: 'PJ: vytvoří materiály Tajná a Přísně tajná miska na kostky.',
     triggerSet: 'PJ: udělá z vybraných žetonů spoušť pasti.',
     trigger: 'PJ: odebere, vypíše nebo obnoví spouště.',
@@ -421,10 +422,10 @@ const TRANSLATION = {
     rollsDesc: 'Tajné hody za vybrané žetony, družinu nebo umírající.',
     diceTitle: 'Kostky',
     diceDesc: 'Obyčejné kostky, tajné nebo přísně tajné, a misky na kostky.',
-    partyTitle: 'Družina a deník',
+    partyTitle: 'Družina a záznam',
     partyDesc: 'Kdo se účastní skupinových hodů a všechny dosavadní tajné hody.',
     triggersTitle: 'Spouště',
-    triggersDesc: 'Žetony pastí, které hází za každého, kdo na ně šlápne.',
+    triggersDesc: 'Žetony pastí, které házejí za každého, kdo na ně šlápne.',
     toolsDesc: 'Nastavení, kontrola tajných hodů, stav a nápověda.',
     footer: 'Úplný návod je v materiálu „{help}“.',
   },
@@ -434,7 +435,7 @@ const TRANSLATION = {
     footer: 'Tlačítka pro všechny příkazy jsou v materiálu „{deck}“.',
     overview: {
       heading: 'Přehled',
-      body: 'GMEyesOnly usnadňuje tajné hody (/sr) a přísně tajné hody (/ssr) v Roll20: nabídky záchranných hodů, ověření vlastností, dovedností a hodů proti smrti čtou opravu z deníku postavy, PJ vidí úspěch či neúspěch proti SO, hody lze odhalit později a deník je všechny uchovává. Součástí jsou i skupinové hody, misky na kostky a spouště pastí. Funguje s každou hrou: D&D 5e (deníky 2014 i 2024) a Pathfinder 2e mají hody vestavěné a obyčejné kostky fungují všude.',
+      body: 'GMEyesOnly usnadňuje tajné hody (/sr) a přísně tajné hody (/ssr) v Roll20: nabídky záchranných hodů, ověření vlastností, dovedností a hodů proti smrti čtou opravu z deníku postavy, PJ vidí úspěch či neúspěch proti SO, hody lze odhalit později a záznam je všechny uchovává. Součástí jsou i skupinové hody, misky na kostky a spouště pastí. Funguje s každou hrou: D&D 5e (deníky 2014 i 2024) a Pathfinder 2e mají hody vestavěné a obyčejné kostky fungují všude.',
     },
     quickStart: {
       heading: 'Rychlý start',
@@ -453,7 +454,7 @@ const TRANSLATION = {
         'Když je něco, co karta Roll20 neukáže (SO, úspěch či neúspěch, skupinový hod, hod proti smrti), následuje krátký řádek pro PJ s výsledkem a tlačítkem Odhalit.',
         'Ve hrách na starém klientovi Roll20 (Legacy) se tajné hody vůbec nezobrazí, takže GMEyesOnly místo nich pošle vlastní kartu s hodem. Dokud kontrola neproběhla, posílá také vlastní kartu, takže se nic neztratí.',
         'Hráč, který hodí tajně, vidí „Poslal(a) jsi tajný hod PJ“, stejně jako v Roll20. Přísně tajný hod hráči neukáže nic.',
-        'Do deníku se zapisují i tajné hody napsané ručně nebo hozené přes Dice Roller v Roll20 či reakce žetonů.',
+        'Do záznamu se zapisují i tajné hody napsané ručně nebo hozené přes Dice Roller v Roll20 či reakce žetonů.',
       ],
     },
     players: {
@@ -477,7 +478,7 @@ const TRANSLATION = {
     deathSaves: {
       heading: 'Hody proti smrti',
       points: [
-        'Hody proti smrti v D&D 5e: 10 a víc je úspěch, přirozená 1 se počítá jako dva neúspěchy, přirozená 20 vrátí postavu s 1 životním bodem. Tři úspěchy: stabilizace; tři neúspěchy: smrt.',
+        'Hody proti smrti v D&D 5e: 10 a víc je úspěch, přirozená 1 se počítá jako dva neúspěchy, přirozená 20 vrátí postavu s 1 životem. Tři úspěchy: stabilizace; tři neúspěchy: smrt.',
         'Se zapnutým „Zapisovat hody proti smrti“ zaškrtává GMEyesOnly políčka v deníku postavy a DeathTracker nebo HealthColors je počítají jako obvykle. Umírající hráč políčka vidí ve svém deníku.',
         'S nainstalovaným DeathTracker dostane PJ tlačítko hodu proti smrti, když hráčská postava začne umírat, a !eyesonly deathsaves hází za všechny umírající.',
         'Pathfinder 2e: ověření zotavení má SO 10 + hodnota Umírající; potom změň Umírající v deníku postavy.',
@@ -517,7 +518,7 @@ const TRANSLATION = {
       colDesc: 'K čemu slouží',
       party: 'Jen PJ: zaškrtávací políčka pro skupinové hody a tlačítka skupinových hodů.',
       superTray: 'Jen PJ: mřížka kostek pro přísně tajné hody.',
-      tray: 'Mřížka kostek pro tajné hody; v denících hráčů, když to PJ dovolí.',
+      tray: 'Mřížka kostek pro tajné hody; v záložce Journal hráčů, když to PJ dovolí.',
       log: 'Jen PJ: nejnovější tajné hody s tlačítky Odhalit.',
       deck: 'Jen PJ: tlačítka pro všechny příkazy.',
     },
@@ -550,16 +551,16 @@ const TRANSLATION = {
         'Nezobrazí se karta tajného hodu Roll20: hra možná běží na starém klientovi (Legacy). Spusť kontrolu (!eyesonly check); GMEyesOnly pak pošle vlastní karty.',
         'Oprava ukazuje +0: deník postavy tu hodnotu nemá. Karta říká „Nenalezeno v deníku postavy“.',
         'Deníky D&D 2024 potřebují sandbox s podporou getSheetItem (API server v1.5 nebo Experimental).',
-        'Roll20 může přehrát zvuk chatu, i když přijde přísně tajný hod.',
+        'Roll20 může i při příchodu přísně tajného hodu přehrát zvuk chatu.',
       ],
     },
     languages: {
       heading: 'Jazyky',
-      body: 'Jazyk vyber příkazem !eyesonly set language <code>.',
+      body: 'Jazyk vyber příkazem !eyesonly set language <kód>.',
       colCode: 'Kód',
       colName: 'Jazyk',
       colNative: 'Původní název',
-      switch: 'Kliknutím na kód přepnete na daný jazyk.',
+      switch: 'Kliknutím na kód přepneš na daný jazyk.',
     },
     credits: {
       heading: 'Poděkování',

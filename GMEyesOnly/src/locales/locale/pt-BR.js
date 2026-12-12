@@ -39,7 +39,7 @@ const TRANSLATION = {
   },
   groups: {
     save: 'Testes de resistência',
-    ability: 'Testes de atributo',
+    ability: 'Testes de habilidade',
     skill: 'Perícias',
     passive: 'Passivas',
     other: 'Contra a morte e outros',
@@ -49,6 +49,7 @@ const TRANSLATION = {
   rollLabels: {
     save: 'Resistência de {name}',
     ability: 'Teste de {name}',
+    lore: 'Saber: {name}',
   },
   rollNames: {
     str: 'Força',
@@ -220,7 +221,7 @@ const TRANSLATION = {
   trigger: {
     set: '{count} gatilho(s) definido(s).',
     cleared: '{count} gatilho(s) removido(s).',
-    reset: '{count} gatilho(s) prontos de novo.',
+    reset: '{count} gatilho(s) pronto(s) de novo.',
     none: 'Ainda não há gatilhos.',
     howTo:
       'Selecione um token (um escondido na camada do Mestre funciona bem) e depois: !eyesonly trigger set save dex --dc 13',
@@ -336,12 +337,12 @@ const TRANSLATION = {
       options: { sr: 'Secreta', ssr: 'Supersecreta' },
     },
     playerSuperSecret: {
-      label: 'Jogadores podem rolar supersecreto',
+      label: 'Jogadores podem fazer rolagens supersecretas',
       desc: 'Desligado: os jogadores só fazem rolagens secretas, pois um jogador que sabe que houve uma rolagem anula uma supersecreta.',
     },
     askDc: {
       label: 'Pedir uma CD',
-      desc: 'Em cada rolagem, só em rolagens em grupo, ou nunca. Só o mestre é perguntado.',
+      desc: 'Em cada rolagem, só em rolagens em grupo, ou nunca. Só o Mestre é perguntado.',
       options: { always: 'Cada rolagem', group: 'Rolagens em grupo', never: 'Nunca' },
     },
     askOptions: {
@@ -397,7 +398,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Mostrar a mensagem de pronto ao carregar',
-      desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
+      desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
     },
   },
   help: {
@@ -440,7 +441,7 @@ const TRANSLATION = {
     footer: 'Os botões de cada comando estão no folheto "{deck}".',
     overview: {
       heading: 'Visão geral',
-      body: 'O GMEyesOnly facilita as Rolagens Secretas (/sr) e Supersecretas (/ssr) do Roll20: menus de testes de resistência, testes de atributo, perícias e testes contra a morte leem o modificador da ficha, o Mestre vê sucesso ou falha contra uma CD, as rolagens podem ser reveladas depois e um registro guarda todas elas. Inclui rolagens em grupo, bandejas de dados e gatilhos de armadilha. Funciona com qualquer jogo: D&D 5e (fichas de 2014 e 2024) e Pathfinder 2e têm suas rolagens embutidas, e dados simples funcionam em qualquer lugar.',
+      body: 'O GMEyesOnly facilita as Rolagens Secretas (/sr) e Supersecretas (/ssr) do Roll20: menus de testes de resistência, testes de habilidade, perícias e testes contra a morte leem o modificador da ficha, o Mestre vê sucesso ou falha contra uma CD, as rolagens podem ser reveladas depois e um registro guarda todas elas. Inclui rolagens em grupo, bandejas de dados e gatilhos de armadilha. Funciona com qualquer jogo: D&D 5e (fichas de 2014 e 2024) e Pathfinder 2e têm suas rolagens embutidas, e dados simples funcionam em qualquer lugar.',
     },
     quickStart: {
       heading: 'Início rápido',
@@ -466,7 +467,7 @@ const TRANSLATION = {
       heading: 'Jogadores',
       points: [
         'Os jogadores rolam pelos personagens que controlam, pelo !eyesonly ou pela Bandeja de dados secreta.',
-        'Os jogadores fazem rolagens secretas; as supersecretas são para o Mestre, a menos que "Jogadores podem rolar supersecreto" esteja ligado.',
+        'Os jogadores fazem rolagens secretas; as supersecretas são para o Mestre, a menos que "Jogadores podem fazer rolagens supersecretas" esteja ligado.',
         'Os modificadores vêm da ficha, então os jogadores não precisam saber os nomes dos atributos.',
       ],
     },
@@ -475,7 +476,7 @@ const TRANSLATION = {
       points: [
         'O folheto Grupo lista cada personagem de jogador (controlado por um jogador, ou personagem de jogador segundo a ficha) com uma caixa de marcação. Clique em um nome para marcar ou desmarcar; Todos, Nenhum e Página dos jogadores definem todos de uma vez.',
         'Clique em uma rolagem no folheto Grupo, ou em Rolagem em grupo no menu, para rolar por todos os marcados. Um cartão de grupo mostra cada total e sucesso ou falha.',
-        'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez. Com Revelar a cada jogador, cada jogador vê só a própria rolagem e o mestre recebe um único resumo.',
+        'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez. Com Revelar a cada jogador, cada jogador vê só a própria rolagem e o Mestre recebe um único resumo.',
         'Selecionar vários tokens e rolar também cria um cartão de grupo.',
         'Percepção passiva e os outros valores passivos não precisam de dados.',
       ],
@@ -511,7 +512,7 @@ const TRANSLATION = {
     systems: {
       heading: 'Sistemas de jogo',
       points: [
-        'D&D 5e, fichas de 2014 e 2024: testes de resistência, testes de atributo, as 18 perícias, Percepção, Investigação e Intuição passivas, testes contra a morte, iniciativa e concentração, com vantagem e desvantagem.',
+        'D&D 5e, fichas de 2014 e 2024: testes de resistência, testes de habilidade, as 18 perícias, Percepção, Investigação e Intuição passivas, testes contra a morte, iniciativa e concentração, com vantagem e desvantagem.',
         'Pathfinder 2e (ficha do Roll20): testes de resistência, Percepção, perícias e todos os Conhecimentos, testes simples e testes de recuperação, com quatro graus de sucesso.',
         'Genérico: d20 + modificador, d100 abaixo de um alvo, 2d6, 3d6 e X em 6, para qualquer jogo sem suporte de ficha.',
         'Automático escolhe pela ficha de cada personagem; a configuração Sistema de jogo fixa um para o jogo inteiro.',
@@ -556,7 +557,7 @@ const TRANSLATION = {
       points: [
         'Nenhum cartão secreto do Roll20 aparece: o jogo pode estar no cliente Legacy. Execute a verificação (!eyesonly check); o GMEyesOnly passa então a enviar os próprios cartões.',
         'Um modificador aparece como +0: a ficha não tem esse valor. O cartão diz "Não encontrado na ficha".',
-        'As fichas de D&D 2024 precisam da sandbox que suporta getSheetItem (servidor da API v1.5 ou Experimental).',
+        'As fichas de D&D 2024 precisam do sandbox que suporta getSheetItem (servidor da API v1.5 ou Experimental).',
         'O Roll20 ainda pode tocar o som do chat quando chega uma rolagem supersecreta.',
       ],
     },

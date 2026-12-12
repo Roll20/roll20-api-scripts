@@ -31,7 +31,7 @@ const TRANSLATION = {
     tools: 'Eines',
     pickCharacter: 'Qui tira?',
     noCharacters:
-      'No controles cap personatge. Selecciona un testimoni que controlis, o demana-ho al GM.',
+      'No controles cap personatge. Selecciona un testimoni que controlis, o demana-ho al DJ.',
     rollingFor: 'Tirant per **{who}**.',
     optionsFor: '**{roll}** per **{who}**.',
     theParty: 'el grup',
@@ -39,7 +39,7 @@ const TRANSLATION = {
   },
   groups: {
     save: 'Salvacions',
-    ability: "Proves d'atribut",
+    ability: 'Proves de característica',
     skill: 'Habilitats',
     passive: 'Passives',
     other: 'Contra la mort i altres',
@@ -49,6 +49,7 @@ const TRANSLATION = {
   rollLabels: {
     save: 'Salvació de {name}',
     ability: 'Prova de {name}',
+    lore: 'Saber: {name}',
   },
   rollNames: {
     str: 'Força',
@@ -59,7 +60,7 @@ const TRANSLATION = {
     cha: 'Carisma',
     acrobatics: 'Acrobàcies',
     animal_handling: 'Tracte amb animals',
-    arcana: 'Arcà',
+    arcana: 'Arcans',
     athletics: 'Atletisme',
     deception: 'Engany',
     history: 'Història',
@@ -80,7 +81,7 @@ const TRANSLATION = {
     occultism: 'Ocultisme',
     society: 'Societat',
     thievery: 'Lladronici',
-    fortitude: 'Fortitud',
+    fortitude: 'Fortalesa',
     reflex: 'Reflexos',
     will: 'Voluntat',
     passive_perception: 'Percepció passiva',
@@ -137,10 +138,10 @@ const TRANSLATION = {
     supportUnknown:
       'Aquesta targeta és aquí perquè la targeta secreta del mateix Roll20 pot no aparèixer en aquesta partida.',
     revealedTo: 'Mostrada a {count} jugador(s).',
-    revealedNobody: 'Cap jugador controla aquest personatge, així que només el GM la va veure.',
+    revealedNobody: 'Cap jugador controla aquest personatge, així que només el DJ la va veure.',
   },
   player: {
-    sent: 'Has enviat una tirada secreta al GM',
+    sent: 'Has enviat una tirada secreta al DJ',
   },
   group: {
     passes: '{passes} de {total} han superat la prova.',
@@ -155,7 +156,7 @@ const TRANSLATION = {
     dead: '**{name}** ha mort.',
     revive: '**{name}** ha tret un 20 natural i recupera 1 punt de vida.',
     written: 'Escrit a la fitxa.',
-    notWritten: 'No escrit a la fitxa (opció «Anotar salvacions contra la mort»).',
+    notWritten: 'No escrit a la fitxa (opció «Anota les salvacions contra la mort»).',
     nobody: "Ningú s'està morint. Selecciona testimonis per tirar-los salvacions contra la mort.",
     recovered: "**{name}** ja no s'està morint (Moribund {from} → 0).",
     dyingNow: '**{name}**: Moribund {from} → {to}.',
@@ -170,8 +171,8 @@ const TRANSLATION = {
       'Les tirades secretes funcionen en aquesta partida. GMEyesOnly ara deixa les targetes a Roll20 i només hi afegeix CD, resultat i Revela quan hi ha alguna cosa a afegir.',
     learned:
       'Una tirada secreta escrita en aquesta partida ha arribat a GMEyesOnly, així que les targetes secretes del mateix Roll20 es mostren aquí. GMEyesOnly deixarà de repetir-les.',
-    recorded: 'Suport de tirades secretes: **{status}**.',
-    status: 'Suport de tirades secretes: **{status}**.',
+    recorded: 'Compatibilitat amb tirades secretes: **{status}**.',
+    status: 'Compatibilitat amb tirades secretes: **{status}**.',
   },
   support: {
     unknown: 'encara no comprovat',
@@ -192,9 +193,9 @@ const TRANSLATION = {
     title: 'Safata de daus secreta',
     superTitle: 'Safata de daus supersecreta',
     intro:
-      'Fes clic per tirar en secret: el GM veu el resultat; tu veus «Has enviat una tirada secreta al GM».',
+      'Fes clic per tirar en secret: el DJ veu el resultat; tu veus «Has enviat una tirada secreta al DJ».',
     superIntro:
-      'Tirades supersecretes: ningú excepte el GM sap que han passat. El llançador de daus del mateix Roll20 no té pestanya Supersecreta.',
+      'Tirades supersecretes: ningú excepte el DJ sap que han passat. El llançador de daus del mateix Roll20 no té la pestanya Super-Secret.',
     advantage: 'Avantatge',
     disadvantage: 'Desavantatge',
     modifier: '+ modificador',
@@ -202,7 +203,7 @@ const TRANSLATION = {
     forSelected: 'Tira pel testimoni seleccionat',
     shared: 'Els jugadors poden veure la Safata de daus secreta.',
     notShared:
-      'Només el GM veu les safates. Activa «Els jugadors reben la Safata de daus secreta» per compartir la secreta.',
+      'Només el DJ veu les safates. Activa «Els jugadors reben la Safata de daus secreta» per compartir la secreta.',
   },
   log: {
     title: 'Registre de tirades secretes',
@@ -223,7 +224,7 @@ const TRANSLATION = {
     reset: '{count} activador(s) a punt de nou.',
     none: 'Encara no hi ha activadors.',
     howTo:
-      "Selecciona un testimoni (un d'amagat a la capa del GM funciona bé) i després: !eyesonly trigger set save dex --dc 13",
+      "Selecciona un testimoni (un d'amagat a la capa del DJ funciona bé) i després: !eyesonly trigger set save dex --dc 13",
     fired: 'Activador: **{area}**',
     noRoll: '**{name}** ha disparat un activador, però la seva fitxa no té la tirada «{roll}».',
     unnamed: 'activador sense nom',
@@ -235,15 +236,15 @@ const TRANSLATION = {
   },
   status: {
     version: 'Versió',
-    support: 'Suport de tirades secretes',
+    support: 'Compatibilitat amb tirades secretes',
     pack: 'Sistema',
-    partyPack: 'Tirades del grup de',
+    partyPack: 'Tirades de grup segons',
     triggers: 'Activadors',
     mods: 'Altres Mods trobats',
     noMods: 'cap',
   },
   journal: {
-    rebuilt: "Documents d'Ajuda, Tauler d'ordres, Grup, Registre i Safata de daus refets.",
+    rebuilt: "Documents d'Ajuda, Command Deck, Grup, Registre i Safata de daus refets.",
   },
   values: {
     on: 'Activat',
@@ -293,7 +294,7 @@ const TRANSLATION = {
   },
   errors: {
     internal: "Alguna cosa ha anat malament. La consola de l'API té els detalls.",
-    gmOnly: 'Només el GM pot fer això.',
+    gmOnly: 'Només el DJ pot fer això.',
     noTarget: 'Qui tira?',
     noTargetHint: 'Selecciona un testimoni que controlis, o obre el menú amb !eyesonly.',
     rollUsage: 'Digues quina tirada: un grup i una tirada.',
@@ -336,7 +337,7 @@ const TRANSLATION = {
       options: { sr: 'Secreta', ssr: 'Supersecreta' },
     },
     playerSuperSecret: {
-      label: 'Els jugadors poden tirar supersecret',
+      label: 'Els jugadors poden tirar en supersecret',
       desc: 'Desactivat: els jugadors només fan tirades secretes, ja que un jugador que sap que hi ha hagut una tirada anul·la una de supersecreta.',
     },
     askDc: {
@@ -350,10 +351,10 @@ const TRANSLATION = {
     },
     revealEvery: {
       label: 'Botó Revela a cada tirada',
-      desc: 'Afegeix una línia per al GM amb Revela fins i tot sense CD (partides on Roll20 mostra la seva pròpia targeta).',
+      desc: 'Afegeix una línia per al DJ amb Revela fins i tot sense CD (partides on Roll20 mostra la seva pròpia targeta).',
     },
     revealTo: {
-      label: 'Revela ho mostra a',
+      label: 'Revela a',
       desc: 'Qui ha tirat i els jugadors del personatge, o tothom.',
       options: { roller: 'Qui ha tirat', all: 'Tothom' },
     },
@@ -374,17 +375,17 @@ const TRANSLATION = {
       desc: 'Quantes tirades mostra el Registre de tirades secretes.',
     },
     deathSaveRecord: {
-      label: 'Anotar salvacions contra la mort',
+      label: 'Anota les salvacions contra la mort',
       desc: 'D&D 5e: marca les caselles de salvació contra la mort a la fitxa, perquè DeathTracker o HealthColors les comptin. El jugador moribund pot veure les caselles.',
       options: { sheet: 'A la fitxa', off: 'Només la targeta' },
     },
     deathSavePrompt: {
-      label: 'Avisa quan un PJ es mor',
-      desc: 'Amb DeathTracker: xiuxiueja al GM un botó de salvació contra la mort quan un personatge jugador comença a morir-se.',
+      label: "Avisa quan un PJ s'està morint",
+      desc: 'Amb DeathTracker: xiuxiueja al DJ un botó de salvació contra la mort quan un personatge jugador comença a morir-se.',
     },
     deathSaveTurn: {
       label: "Avisa a l'inici del seu torn",
-      desc: "Amb DeathTracker: xiuxiueja al GM un botó de salvació contra la mort quan arriba el torn d'un personatge moribund.",
+      desc: "Amb DeathTracker: xiuxiueja al DJ un botó de salvació contra la mort quan arriba el torn d'un personatge moribund.",
     },
     triggerOnce: {
       label: 'Els activadors tiren',
@@ -396,7 +397,7 @@ const TRANSLATION = {
       },
     },
     showReadyMessage: {
-      label: 'Mostra el missatge de preparat en carregar',
+      label: 'Mostra el missatge «a punt» en carregar',
       desc: "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s'inicia el sandbox de l'API.",
     },
   },
@@ -405,24 +406,24 @@ const TRANSLATION = {
     roll: 'Tira pel(s) testimoni(s) seleccionat(s) o pel teu personatge, p. ex. «roll skill stealth --dc 15 --ssr».',
     ids: 'Tira per aquests testimonis o personatges en lloc dels seleccionats.',
     dice: 'Tira daus simples en secret, p. ex. «dice 2d6+1 --ssr».',
-    group: 'GM: tira per cada membre del grup marcat; una targeta de grup amb èxit o fracàs.',
-    party: 'GM: obre el document Grup per marcar qui participa en les tirades de grup.',
+    group: 'DJ: tira per cada membre del grup marcat; una targeta de grup amb èxit o fracàs.',
+    party: 'DJ: obre el document Grup per marcar qui participa en les tirades de grup.',
     deathsaves:
-      'GM: salvacions contra la mort secretes per a tots els moribunds (DeathTracker), o per als testimonis seleccionats.',
-    reveal: "GM: mostra una tirada secreta a qui l'ha feta, o a tothom amb «all».",
-    reroll: 'GM: torna-la a tirar amb les mateixes opcions.',
-    log: 'GM: obre el document Registre de tirades secretes («clear» el buida).',
-    tray: 'GM: crea els documents Safata de daus secreta i supersecreta.',
-    triggerSet: 'GM: converteix el(s) testimoni(s) seleccionat(s) en un activador de trampa.',
-    trigger: 'GM: elimina, llista o reinicia activadors.',
-    check: 'GM: comprova si aquesta partida mostra les targetes secretes del mateix Roll20.',
-    set: 'GM: mostra o canvia la configuració.',
-    status: 'GM: versió, suport de tirades secretes i altres Mods trobats.',
-    journal: 'GM: refà els documents.',
+      'DJ: salvacions contra la mort secretes per a tots els moribunds (DeathTracker), o per als testimonis seleccionats.',
+    reveal: "DJ: mostra una tirada secreta a qui l'ha feta, o a tothom amb «all».",
+    reroll: 'DJ: torna-la a tirar amb les mateixes opcions.',
+    log: 'DJ: obre el document Registre de tirades secretes («clear» el buida).',
+    tray: 'DJ: crea els documents Safata de daus secreta i supersecreta.',
+    triggerSet: 'DJ: converteix el(s) testimoni(s) seleccionat(s) en un activador de trampa.',
+    trigger: 'DJ: elimina, llista o reinicia activadors.',
+    check: 'DJ: comprova si aquesta partida mostra les targetes secretes del mateix Roll20.',
+    set: 'DJ: mostra o canvia la configuració.',
+    status: 'DJ: versió, compatibilitat amb tirades secretes i altres Mods trobats.',
+    journal: 'DJ: refà els documents.',
     help: 'Mostra aquesta llista.',
   },
   deck: {
-    subtitle: "Tauler d'ordres",
+    subtitle: 'Command Deck',
     rollsDesc: 'Tirades secretes per als testimonis seleccionats, el grup o els moribunds.',
     diceTitle: 'Daus',
     diceDesc: 'Daus simples, secrets o supersecrets, i les safates de daus.',
@@ -439,25 +440,25 @@ const TRANSLATION = {
     footer: 'Els botons de cada ordre són al document «{deck}».',
     overview: {
       heading: 'Visió general',
-      body: "GMEyesOnly facilita les tirades secretes (/sr) i supersecretes (/ssr) de Roll20: menús per a salvacions, proves d'atribut, habilitats i salvacions contra la mort llegeixen el modificador de la fitxa, el GM veu l'èxit o el fracàs contra una CD, les tirades es poden revelar més tard i un registre les guarda totes. Inclou tirades de grup, safates de daus i activadors de trampa. Funciona amb qualsevol joc: D&D 5e (fitxes de 2014 i 2024) i Pathfinder 2e tenen les seves tirades incorporades, i els daus simples funcionen a tot arreu.",
+      body: "GMEyesOnly facilita les tirades secretes (/sr) i supersecretes (/ssr) de Roll20: menús per a salvacions, proves de característica, habilitats i salvacions contra la mort llegeixen el modificador de la fitxa, el DJ veu l'èxit o el fracàs contra una CD, les tirades es poden revelar més tard i un registre les guarda totes. Inclou tirades de grup, safates de daus i activadors de trampa. Funciona amb qualsevol joc: D&D 5e (fitxes de 2014 i 2024) i Pathfinder 2e tenen les seves tirades incorporades, i els daus simples funcionen a tot arreu.",
     },
     quickStart: {
       heading: 'Inici ràpid',
       steps: [
-        "Escriu !eyesonly (o obre el Tauler d'ordres) i fes clic a Comprova. La comprovació mostra si aquesta partida té les targetes de tirada secreta de Roll20.",
+        'Escriu !eyesonly (o obre el Command Deck) i fes clic a Comprova. La comprovació mostra si aquesta partida té les targetes de tirada secreta de Roll20.',
         'Selecciona un testimoni i fes clic a Tira pels seleccionats: tria un tipus de tirada, després la tirada i després les opcions.',
         'Els jugadors escriuen !eyesonly per tirar pels seus propis personatges.',
-        'Per a una tirada del grup, obre Grup, marca qui hi participa i fes clic a una tirada.',
+        'Per a una tirada de grup, obre Grup, marca qui hi participa i fes clic a una tirada.',
         'Fes clic a Revela en una targeta quan arribi el moment.',
       ],
     },
     cards: {
-      heading: 'Què veu el GM',
+      heading: 'Què veu el DJ',
       points: [
-        "Cada tirada s'envia com un /sr o /ssr de veritat, així que en les partides que els tenen el GM veu la targeta secreta del mateix Roll20.",
-        'Quan hi ha alguna cosa que la targeta de Roll20 no pot mostrar (una CD, èxit o fracàs, una tirada de grup, una salvació contra la mort), la segueix una línia curta per al GM amb el resultat i un botó Revela.',
+        "Cada tirada s'envia com un /sr o /ssr de veritat, així que en les partides que els tenen el DJ veu la targeta secreta del mateix Roll20.",
+        'Quan hi ha alguna cosa que la targeta de Roll20 no pot mostrar (una CD, èxit o fracàs, una tirada de grup, una salvació contra la mort), la segueix una línia curta per al DJ amb el resultat i un botó Revela.',
         "En les partides al client Legacy de Roll20, les tirades secretes no es mostren gens, així que GMEyesOnly envia la seva pròpia targeta amb la tirada. Fins que no s'ha fet la comprovació, també envia la seva pròpia targeta, perquè no es perdi res.",
-        'Un jugador que fa una tirada secreta veu «Has enviat una tirada secreta al GM», com a Roll20. Una tirada supersecreta no mostra res al jugador.',
+        'Un jugador que fa una tirada secreta veu «Has enviat una tirada secreta al DJ», com a Roll20. Una tirada supersecreta no mostra res al jugador.',
         'Les tirades secretes escrites a mà, o fetes amb el llançador de daus de Roll20 o les Reaccions dels testimonis, també queden registrades.',
       ],
     },
@@ -465,7 +466,7 @@ const TRANSLATION = {
       heading: 'Jugadors',
       points: [
         'Els jugadors tiren pels personatges que controlen, des de !eyesonly o la Safata de daus secreta.',
-        'Els jugadors fan tirades secretes; les supersecretes són per al GM tret que «Els jugadors poden tirar supersecret» estigui activat.',
+        'Els jugadors fan tirades secretes; les supersecretes són per al DJ tret que «Els jugadors poden tirar en supersecret» estigui activat.',
         'Els modificadors surten de la fitxa, així que els jugadors no necessiten saber els noms dels atributs.',
       ],
     },
@@ -483,16 +484,16 @@ const TRANSLATION = {
       heading: 'Salvacions contra la mort',
       points: [
         'Salvacions contra la mort de D&D 5e: 10 o més és un èxit, un 1 natural compta com dos fracassos, un 20 natural torna el personatge amb 1 punt de vida. Tres èxits: estable; tres fracassos: mort.',
-        'Amb «Anotar salvacions contra la mort» activat, GMEyesOnly marca les caselles de la fitxa, i DeathTracker o HealthColors les compten com sempre. El jugador moribund pot veure les caselles a la seva fitxa.',
-        'Amb DeathTracker instal·lat, el GM rep un botó de salvació contra la mort quan un personatge jugador comença a morir-se, i !eyesonly deathsaves tira per tots els moribunds.',
+        'Amb «Anota les salvacions contra la mort» activat, GMEyesOnly marca les caselles de la fitxa, i DeathTracker o HealthColors les compten com sempre. El jugador moribund pot veure les caselles a la seva fitxa.',
+        'Amb DeathTracker instal·lat, el DJ rep un botó de salvació contra la mort quan un personatge jugador comença a morir-se, i !eyesonly deathsaves tira per tots els moribunds.',
         'Pathfinder 2e: la prova de recuperació fa servir CD 10 + el valor de Moribund; després canvia Moribund a la fitxa.',
       ],
     },
     trays: {
       heading: 'Safates de daus',
       points: [
-        "La Safata de daus supersecreta (només el GM) i la Safata de daus secreta estan disposades com el llançador de daus de Roll20: un clic tira d'1 a 6 de qualsevol dau.",
-        'El llançador de daus de Roll20 no té pestanya Supersecreta; la Safata de daus supersecreta omple aquest buit.',
+        "La Safata de daus supersecreta (només el DJ) i la Safata de daus secreta estan disposades com el llançador de daus de Roll20: un clic tira d'1 a 6 daus de qualsevol mena.",
+        'El llançador de daus de Roll20 no té la pestanya Super-Secret; la Safata de daus supersecreta omple aquest buit.',
         'La Safata de daus secreta només arriba als jugadors quan «Els jugadors reben la Safata de daus secreta» està activat.',
         'Els botons de sota la graella obren el menú de tirades per al testimoni seleccionat.',
       ],
@@ -500,8 +501,8 @@ const TRANSLATION = {
     triggers: {
       heading: 'Activadors de trampa',
       points: [
-        'Selecciona un testimoni (un testimoni amagat a la capa del GM funciona bé) i executa !eyesonly trigger set save dex --dc 13.',
-        "Quan el testimoni d'un personatge jugador s'atura a dins, GMEyesOnly tira de manera supersecreta per ell i xiuxiueja el resultat al GM.",
+        'Selecciona un testimoni (un testimoni amagat a la capa del DJ funciona bé) i executa !eyesonly trigger set save dex --dc 13.',
+        "Quan el testimoni d'un personatge jugador s'atura a dins, GMEyesOnly tira de manera supersecreta per ell i xiuxiueja el resultat al DJ.",
         '--once each: cada personatge tira un cop; --once first: només el primer personatge; --once always: cada vegada que entra un testimoni.',
         "--radius 2 fa servir un cercle de 2 caselles de la graella al voltant de l'activador en lloc de la seva pròpia mida.",
         'També es detecten els moviments fets amb TokenMod.',
@@ -510,9 +511,9 @@ const TRANSLATION = {
     systems: {
       heading: 'Sistemes de joc',
       points: [
-        "D&D 5e, fitxes de 2014 i 2024: salvacions, proves d'atribut, les 18 habilitats, Percepció, Investigació i Perspicàcia passives, salvacions contra la mort, iniciativa i concentració, amb avantatge i desavantatge.",
-        "Pathfinder 2e (fitxa de Roll20): salvacions, Percepció, habilitats i tots els Coneixements, proves planes i proves de recuperació, amb quatre graus d'èxit.",
-        "Genèric: d20 + modificador, d100 per sota d'un objectiu, 2d6, 3d6 i X de 6, per a qualsevol joc sense suport de fitxa.",
+        'D&D 5e, fitxes de 2014 i 2024: salvacions, proves de característica, les 18 habilitats, Percepció, Investigació i Perspicàcia passives, salvacions contra la mort, iniciativa i concentració, amb avantatge i desavantatge.',
+        "Pathfinder 2e (fitxa de Roll20): salvacions, Percepció, habilitats i tots els Sabers, proves planes i proves de recuperació, amb quatre graus d'èxit.",
+        "Genèric: d20 + modificador, d100 per sota d'un objectiu, 2d6, 3d6 i X de 6, per a qualsevol joc sense fitxa compatible.",
         "Automàtic tria segons la fitxa de cada personatge; l'opció Sistema de joc en fixa un per a tota la partida.",
       ],
     },
@@ -520,11 +521,11 @@ const TRANSLATION = {
       heading: 'Documents',
       colName: 'Document',
       colDesc: 'Per a què serveix',
-      party: 'Només el GM: caselles per a les tirades de grup, i els botons de tirada de grup.',
-      superTray: 'Només el GM: graella de daus per a tirades supersecretes.',
-      tray: 'Graella de daus per a tirades secretes; als diaris dels jugadors quan el GM ho permet.',
-      log: 'Només el GM: les tirades secretes més noves, amb botons Revela.',
-      deck: 'Només el GM: botons per a cada ordre.',
+      party: 'Només el DJ: caselles per a les tirades de grup, i els botons de tirada de grup.',
+      superTray: 'Només el DJ: graella de daus per a tirades supersecretes.',
+      tray: 'Graella de daus per a tirades secretes; als diaris dels jugadors quan el DJ ho permet.',
+      log: 'Només el DJ: les tirades secretes més noves, amb botons Revela.',
+      deck: 'Només el DJ: botons per a cada ordre.',
     },
     mods: {
       heading: 'Treballar amb altres Mods',

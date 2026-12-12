@@ -48,6 +48,7 @@ const TRANSLATION = {
   rollLabels: {
     save: '{name} save',
     ability: '{name} check',
+    lore: 'Lore: {name}',
   },
   rollNames: {
     str: 'Strength',

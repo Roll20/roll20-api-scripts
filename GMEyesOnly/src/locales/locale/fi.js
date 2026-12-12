@@ -32,14 +32,14 @@ const TRANSLATION = {
     pickCharacter: 'Kuka heittää?',
     noCharacters:
       'Et hallitse yhtään hahmoa. Valitse hallitsemasi nappula tai kysy pelinjohtajalta.',
-    rollingFor: 'Heitto hahmolle **{who}**.',
+    rollingFor: 'Heitetään hahmolle **{who}**.',
     optionsFor: '**{roll}** hahmolle **{who}**.',
     theParty: 'seurue',
     pack: 'Heitot järjestelmästä: {pack}',
   },
   groups: {
     save: 'Pelastusheitot',
-    ability: 'Ominaisuusheitot',
+    ability: 'Ominaisuudet',
     skill: 'Taidot',
     passive: 'Passiiviset',
     other: 'Kuolemanheitto ja muut',
@@ -47,8 +47,9 @@ const TRANSLATION = {
     flat: 'Tasaheitot',
   },
   rollLabels: {
-    save: '{name}: pelastusheitto',
-    ability: '{name}: ominaisuusheitto',
+    save: 'Pelastusheitto: {name}',
+    ability: 'Ominaisuusheitto: {name}',
+    lore: 'Tietämys: {name}',
   },
   rollNames: {
     str: 'Voima',
@@ -63,7 +64,7 @@ const TRANSLATION = {
     athletics: 'Atletiikka',
     deception: 'Harhautus',
     history: 'Historia',
-    insight: 'Oivallus',
+    insight: 'Ihmistuntemus',
     intimidation: 'Pelottelu',
     investigation: 'Tutkiminen',
     medicine: 'Lääkintä',
@@ -79,13 +80,13 @@ const TRANSLATION = {
     diplomacy: 'Diplomatia',
     occultism: 'Okkultismi',
     society: 'Yhteiskunta',
-    thievery: 'Varkaus',
+    thievery: 'Varastelu',
     fortitude: 'Sitkeys',
     reflex: 'Refleksit',
     will: 'Tahto',
     passive_perception: 'Passiivinen havaitseminen',
     passive_investigation: 'Passiivinen tutkiminen',
-    passive_insight: 'Passiivinen oivallus',
+    passive_insight: 'Passiivinen ihmistuntemus',
     death: 'Kuolemanheitto',
     initiative: 'Aloite',
     concentration: 'Keskittyminen',
@@ -108,7 +109,7 @@ const TRANSLATION = {
   modes: {
     sr: 'Salainen',
     ssr: 'Supersalainen',
-    ssrShort: 'super',
+    ssrShort: 'supersalainen',
   },
   outcomes: {
     critSuccess: 'Kriittinen onnistuminen',
@@ -144,7 +145,7 @@ const TRANSLATION = {
   },
   group: {
     passes: '{passes}/{total} onnistui.',
-    skipped: 'Tällaista heittoa ei ole: {names}',
+    skipped: 'Ei tätä heittoa: {names}',
     revealedTo: 'Näytetty näiden pelaajille: {names}',
     revealedNobody: 'Kukaan pelaaja ei hallitse: {names}',
   },
@@ -157,15 +158,15 @@ const TRANSLATION = {
     written: 'Kirjattu lomakkeelle.',
     notWritten: 'Ei kirjattu lomakkeelle (asetus "Kirjaa kuolemanheitot").',
     nobody: 'Kukaan ei ole kuolemaisillaan. Valitse nappulat heittääksesi niille kuolemanheitot.',
-    recovered: '**{name}** ei ole enää kuolemaisillaan (Dying {from} → 0).',
-    dyingNow: '**{name}**: Dying {from} → {to}.',
-    recoveryManual: 'Muuta Dying-arvoa lomakkeella.',
+    recovered: '**{name}** ei ole enää kuolemaisillaan (Kuoleva {from} → 0).',
+    dyingNow: '**{name}**: Kuoleva {from} → {to}.',
+    recoveryManual: 'Muuta Kuoleva-arvoa lomakkeella.',
   },
   check: {
     intro:
       'Napsauta alla olevaa painiketta. Se lähettää pienen salaisen heiton **omasta selaimestasi**, mikä näyttää, onko tässä pelissä Roll20:n salaiset heitot.',
     legacyHint:
-      'Jos Roll20 sanoo **Unrecognized command**, tämä peli käyttää vanhaa asiakasohjelmaa: napsauta **Vanha asiakas**. GMEyesOnly lähettää silloin aina oman korttinsa.',
+      'Jos Roll20 sanoo **Unrecognized command**, tämä peli käyttää Legacy-asiakasohjelmaa: napsauta **Legacy-asiakas**. GMEyesOnly lähettää silloin aina oman korttinsa.',
     works:
       'Salaiset heitot toimivat tässä pelissä. GMEyesOnly jättää nyt kortit Roll20:lle ja lisää vain DC:n, tuloksen ja Paljasta-painikkeen, kun lisättävää on.',
     learned:
@@ -176,7 +177,7 @@ const TRANSLATION = {
   support: {
     unknown: 'ei vielä tarkistettu',
     yes: 'Roll20 näyttää salaiset kortit',
-    no: 'Vanha asiakas: GMEyesOnly näyttää omat korttinsa',
+    no: 'Legacy-asiakas: GMEyesOnly näyttää omat korttinsa',
     since: '{status} ({date} alkaen)',
   },
   party: {
@@ -218,14 +219,14 @@ const TRANSLATION = {
     yes: 'kyllä',
   },
   trigger: {
-    set: '{count} laukaisinta asetettu.',
-    cleared: '{count} laukaisinta poistettu.',
-    reset: '{count} laukaisinta taas valmiina.',
+    set: 'Laukaisimia asetettu: {count}.',
+    cleared: 'Laukaisimia poistettu: {count}.',
+    reset: 'Laukaisimia taas valmiina: {count}.',
     none: 'Ei vielä laukaisimia.',
     howTo:
       'Valitse nappula (piilotettu nappula PJ-tasolla toimii hyvin) ja sitten: !eyesonly trigger set save dex --dc 13',
     fired: 'Laukaisin: **{area}**',
-    noRoll: '**{name}** laukaisi laukaisimen, mutta lomakkeella ei ole heittoa "{roll}".',
+    noRoll: '**{name}** aktivoi laukaisimen, mutta lomakkeella ei ole heittoa "{roll}".',
     unnamed: 'nimetön laukaisin',
     spent: 'käytetty',
     once_each: 'kerran hahmoa kohden',
@@ -274,7 +275,7 @@ const TRANSLATION = {
     status: 'Tila',
     check: 'Tarkista',
     checkNow: 'Tarkista salaiset heitot',
-    legacy: 'Vanha asiakas',
+    legacy: 'Legacy-asiakas',
     works: 'Se toimi',
     reveal: 'Paljasta',
     revealShort: 'Paljasta',
@@ -457,7 +458,7 @@ const TRANSLATION = {
       points: [
         'Jokainen heitto lähetetään oikeana /sr- tai /ssr-heittona, joten peleissä, joissa ne ovat, pelinjohtaja näkee Roll20:n oman salaisen kortin.',
         'Kun on jotain, mitä Roll20:n kortti ei voi näyttää (DC, onnistuminen tai epäonnistuminen, ryhmäheitto, kuolemanheitto), sen perään tulee lyhyt pelinjohtajan rivi, jossa on tulos ja Paljasta-painike.',
-        'Roll20:n vanhaa asiakasohjelmaa käyttävissä peleissä salaiset heitot eivät näy lainkaan, joten GMEyesOnly lähettää niiden sijaan oman korttinsa heiton kanssa. Kunnes tarkistus on suoritettu, se lähettää myös oman korttinsa, joten mitään ei menetetä.',
+        'Roll20:n Legacy-asiakasohjelmaa käyttävissä peleissä salaiset heitot eivät näy lainkaan, joten GMEyesOnly lähettää niiden sijaan oman korttinsa heiton kanssa. Kunnes tarkistus on suoritettu, se lähettää myös oman korttinsa, joten mitään ei menetetä.',
         'Salaisen heiton tekevä pelaaja näkee "Lähetit salaisen heiton pelinjohtajalle", kuten Roll20:ssä. Supersalainen heitto ei näytä pelaajalle mitään.',
         'Myös käsin kirjoitetut tai Roll20:n Dice Rollerilla tai nappuloiden reaktioilla (Reactions) tehdyt salaiset heitot kirjataan lokiin.',
       ],
@@ -486,7 +487,7 @@ const TRANSLATION = {
         'D&D 5e:n kuolemanheitot: 10 tai enemmän onnistuu, luonnollinen 1 lasketaan kahdeksi epäonnistumiseksi, luonnollinen 20 tuo hahmon takaisin 1 osumapisteellä. Kolme onnistumista: vakaa; kolme epäonnistumista: kuollut.',
         'Kun "Kirjaa kuolemanheitot" on päällä, GMEyesOnly rastittaa lomakkeen ruudut, ja DeathTracker tai HealthColors laskee ne tavalliseen tapaan. Kuolemaisillaan oleva pelaaja näkee ruudut lomakkeellaan.',
         'Kun DeathTracker on asennettu, pelinjohtaja saa kuolemanheittopainikkeen, kun pelaajahahmo alkaa tehdä kuolemaa, ja !eyesonly deathsaves heittää kaikille kuolemaisillaan oleville.',
-        'Pathfinder 2e: toipumisheitto käyttää DC 10 + Dying-arvo; muuta Dying-arvoa lomakkeella jälkeenpäin.',
+        'Pathfinder 2e: toipumisheiton DC on 10 + Kuoleva-arvo; muuta Kuoleva-arvoa lomakkeella jälkeenpäin.',
       ],
     },
     trays: {
@@ -511,8 +512,8 @@ const TRANSLATION = {
     systems: {
       heading: 'Pelijärjestelmät',
       points: [
-        'D&D 5e, 2014- ja 2024-lomakkeet: pelastusheitot, ominaisuusheitot, kaikki 18 taitoa, passiivinen havaitseminen, tutkiminen ja oivallus, kuolemanheitot, aloite ja keskittyminen, edun ja haitan kanssa.',
-        'Pathfinder 2e (Roll20-lomake): pelastusheitot, havaitseminen, taidot ja jokainen Lore, tasaheitot ja toipumisheitot, neljällä onnistumisasteella.',
+        'D&D 5e, 2014- ja 2024-lomakkeet: pelastusheitot, ominaisuusheitot, kaikki 18 taitoa, passiivinen havaitseminen, tutkiminen ja ihmistuntemus, kuolemanheitot, aloite ja keskittyminen, edun ja haitan kanssa.',
+        'Pathfinder 2e (Roll20-lomake): pelastusheitot, havaitseminen, taidot ja kaikki Tietämys-taidot (Lore), tasaheitot ja toipumisheitot, neljällä onnistumisasteella.',
         'Yleiset: d20 + muunnin, d100 tavoitteen alle, 2d6, 3d6 ja X kuudesta, mihin tahansa peliin ilman lomaketukea.',
         'Automaattinen valitsee kunkin hahmon lomakkeen mukaan; Pelijärjestelmä-asetus kiinnittää yhden koko peliin.',
       ],
@@ -539,7 +540,7 @@ const TRANSLATION = {
     commands: {
       heading: 'Komennot',
       intro:
-        'Jokainen komento alkaa !eyesonly. Liput: --dc N, --adv, --dis, --mod N, --sr, --ssr, --ids <token,token>.',
+        'Jokainen komento alkaa sanalla !eyesonly. Liput: --dc N, --adv, --dis, --mod N, --sr, --ssr, --ids <token,token>.',
       colCommand: 'Komento',
       colDesc: 'Mitä se tekee',
     },
@@ -553,9 +554,9 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Vianmääritys',
       points: [
-        'Roll20:n salaista korttia ei näy: peli saattaa käyttää vanhaa asiakasohjelmaa. Suorita tarkistus (!eyesonly check); GMEyesOnly lähettää silloin omat korttinsa.',
+        'Roll20:n salaista korttia ei näy: peli saattaa käyttää Legacy-asiakasohjelmaa. Suorita tarkistus (!eyesonly check); GMEyesOnly lähettää silloin omat korttinsa.',
         'Muunnin näyttää +0: lomakkeella ei ole tätä arvoa. Kortissa lukee "Ei löytynyt lomakkeelta".',
-        'D&D 2024 -lomakkeet tarvitsevat hiekkalaatikon, joka tukee getSheetItem-funktiota (API server v1.5 tai Experimental).',
+        'D&D 2024 -lomakkeet tarvitsevat hiekkalaatikon, joka tukee getSheetItem-funktiota (API-palvelin v1.5 tai Experimental).',
         'Roll20 saattaa silti soittaa keskusteluäänensä, kun supersalainen heitto saapuu.',
       ],
     },

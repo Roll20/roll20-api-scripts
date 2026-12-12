@@ -46,8 +46,9 @@ const TRANSLATION = {
     flat: '단순 판정',
   },
   rollLabels: {
-    save: '{name} 내성',
+    save: '{name} 내성 굴림',
     ability: '{name} 판정',
+    lore: '학식: {name}',
   },
   rollNames: {
     str: '근력',
@@ -114,12 +115,12 @@ const TRANSLATION = {
     success: '성공',
     failure: '실패',
     critFailure: '대실패',
-    revive: '자연 20: 다시 일어섬',
-    twoFailures: '자연 1: 실패 2회',
+    revive: '내추럴 20: 다시 일어섬',
+    twoFailures: '내추럴 1: 실패 2회',
   },
   flags: {
-    nat20: '자연 20',
-    nat1: '자연 1',
+    nat20: '내추럴 20',
+    nat1: '내추럴 1',
   },
   card: {
     character: '캐릭터',
@@ -152,7 +153,7 @@ const TRANSLATION = {
     count: '죽음 내성 굴림: 성공 **{s}**회, 실패 **{f}**회.',
     stable: '**{name}**이(가) 안정되었습니다.',
     dead: '**{name}**이(가) 사망했습니다.',
-    revive: '**{name}**이(가) 자연 20을 굴려 히트 포인트 1을 회복합니다.',
+    revive: '**{name}**이(가) 내추럴 20을 굴려 히트 포인트 1을 회복합니다.',
     written: '시트에 기록했습니다.',
     notWritten: '시트에 기록하지 않았습니다 (설정 "죽음 내성 굴림 기록").',
     nobody: '죽어가는 캐릭터가 없습니다. 토큰을 선택하면 그 캐릭터의 죽음 내성 굴림을 굴립니다.',
@@ -164,7 +165,7 @@ const TRANSLATION = {
     intro:
       '아래 버튼을 클릭하세요. **내 브라우저에서** 작은 비밀 굴림을 보내, 이 게임에 Roll20의 비밀 굴림이 있는지 알려 줍니다.',
     legacyHint:
-      'Roll20이 **Unrecognized command**라고 하면 이 게임은 레거시 클라이언트입니다: **레거시 클라이언트**를 클릭하세요. 그러면 GMEyesOnly가 항상 자체 카드를 보냅니다.',
+      'Roll20이 **Unrecognized command**라고 하면 이 게임은 Legacy 클라이언트입니다: **Legacy 클라이언트**를 클릭하세요. 그러면 GMEyesOnly가 항상 자체 카드를 보냅니다.',
     works:
       '이 게임에서는 비밀 굴림이 작동합니다. 이제 GMEyesOnly는 카드를 Roll20에 맡기고, 더할 것이 있을 때만 DC, 결과, 공개를 덧붙입니다.',
     learned:
@@ -175,7 +176,7 @@ const TRANSLATION = {
   support: {
     unknown: '아직 확인하지 않음',
     yes: 'Roll20이 비밀 카드를 보여 줌',
-    no: '레거시 클라이언트: GMEyesOnly가 자체 카드를 보여 줌',
+    no: 'Legacy 클라이언트: GMEyesOnly가 자체 카드를 보여 줌',
     since: '{status} ({date}부터)',
   },
   party: {
@@ -273,8 +274,8 @@ const TRANSLATION = {
     status: '상태',
     check: '확인',
     checkNow: '비밀 굴림 확인',
-    legacy: '레거시 클라이언트',
-    works: '작동했음',
+    legacy: 'Legacy 클라이언트',
+    works: '작동했습니다',
     reveal: '공개',
     revealShort: '공개',
     revealAll: '모두에게 공개',
@@ -283,7 +284,7 @@ const TRANSLATION = {
     extraMod: '+ 수정치',
     back: '뒤로',
     all: '모두',
-    none: '없음',
+    none: '모두 해제',
     playersPage: '플레이어 페이지',
     clearLog: '기록 지우기',
     reset: '초기화',
@@ -402,7 +403,7 @@ const TRANSLATION = {
     group: 'GM: 체크한 모든 파티원으로 굴립니다. 성공/실패가 담긴 단체 카드 한 장.',
     party: 'GM: 파티 핸드아웃을 열어 단체 굴림에 참여할 사람을 체크합니다.',
     deathsaves: 'GM: 죽어가는 모두 (DeathTracker) 또는 선택한 토큰의 비밀 죽음 내성 굴림.',
-    reveal: 'GM: 비밀 굴림을 굴린 사람에게, 또는 "all"로 모두에게 보여 줍니다.',
+    reveal: 'GM: 비밀 굴림을 굴린 사람에게, 또는 "all"로 모두에게 공개합니다.',
     reroll: 'GM: 같은 선택으로 다시 굴립니다.',
     log: 'GM: 비밀 굴림 기록 핸드아웃을 엽니다 ("clear"로 비움).',
     tray: 'GM: 비밀 및 초비밀 주사위 트레이 핸드아웃을 만듭니다.',
@@ -422,7 +423,7 @@ const TRANSLATION = {
     partyTitle: '파티와 기록',
     partyDesc: '단체 굴림 참여자와 지금까지의 모든 비밀 굴림.',
     triggersTitle: '트리거',
-    triggersDesc: '밟은 캐릭터를 위해 굴리는 함정 토큰.',
+    triggersDesc: '밟은 캐릭터 대신 자동으로 굴려 주는 함정 토큰.',
     toolsDesc: '설정, 비밀 굴림 확인, 상태, 도움말.',
     footer: '자세한 설명은 "{help}" 핸드아웃에 있습니다.',
   },
@@ -449,7 +450,7 @@ const TRANSLATION = {
       points: [
         '모든 굴림은 진짜 /sr 또는 /ssr로 보내지므로, 이를 지원하는 게임에서는 GM이 Roll20 자체 비밀 카드를 봅니다.',
         'Roll20 카드로 보여 줄 수 없는 것 (DC, 성공/실패, 단체 굴림, 죽음 내성 굴림)이 있으면 결과와 공개 버튼이 있는 짧은 GM용 줄이 뒤따릅니다.',
-        'Roll20 레거시 클라이언트 게임에서는 비밀 굴림이 전혀 보이지 않으므로, GMEyesOnly가 대신 굴림이 담긴 자체 카드를 보냅니다. 확인을 실행하기 전까지도 자체 카드를 보내므로 놓치는 것이 없습니다.',
+        'Roll20 Legacy 클라이언트 게임에서는 비밀 굴림이 전혀 보이지 않으므로, GMEyesOnly가 대신 굴림이 담긴 자체 카드를 보냅니다. 확인을 실행하기 전까지도 자체 카드를 보내므로 놓치는 것이 없습니다.',
         '비밀 굴림을 한 플레이어에게는 Roll20처럼 "GM에게 비밀 굴림을 보냈습니다"가 보입니다. 초비밀 굴림은 플레이어에게 아무것도 보이지 않습니다.',
         '직접 입력한 비밀 굴림이나 Roll20 주사위 굴리기, 토큰 반응으로 한 굴림도 기록됩니다.',
       ],
@@ -465,7 +466,7 @@ const TRANSLATION = {
     group: {
       heading: '단체 굴림',
       points: [
-        '파티 핸드아웃에는 모든 플레이어 캐릭터(플레이어가 조종하거나 시트상 플레이어 캐릭터인 캐릭터)가 체크 칸과 함께 나옵니다. 이름을 클릭해 체크하거나 해제하고, 모두, 없음, 플레이어 페이지로 한꺼번에 설정합니다.',
+        '파티 핸드아웃에는 모든 플레이어 캐릭터(플레이어가 조종하거나 시트상 플레이어 캐릭터인 캐릭터)가 체크 칸과 함께 나옵니다. 이름을 클릭해 체크하거나 해제하고, 모두, 모두 해제, 플레이어 페이지로 한꺼번에 설정합니다.',
         '파티 핸드아웃의 굴림이나 메뉴의 단체 굴림을 클릭하면 체크한 모두가 굴립니다. 단체 카드 한 장에 각자의 합계와 성공/실패가 나옵니다.',
         '각 플레이어에게 공개, 모두에게 공개, 또는 한 줄씩 공개할 수 있습니다. 각 플레이어에게 공개를 쓰면 각 플레이어는 자기 굴림만 보고, GM은 요약 하나를 받습니다.',
         '토큰 여러 개를 선택해 굴려도 단체 카드가 됩니다.',
@@ -475,7 +476,7 @@ const TRANSLATION = {
     deathSaves: {
       heading: '죽음 내성 굴림',
       points: [
-        'D&D 5e 죽음 내성 굴림: 10 이상이면 성공, 자연 1은 실패 2회, 자연 20이면 히트 포인트 1로 일어납니다. 성공 3회면 안정, 실패 3회면 사망.',
+        'D&D 5e 죽음 내성 굴림: 10 이상이면 성공, 내추럴 1은 실패 2회, 내추럴 20이면 히트 포인트 1로 일어납니다. 성공 3회면 안정, 실패 3회면 사망.',
         '"죽음 내성 굴림 기록"이 켜져 있으면 GMEyesOnly가 시트의 칸에 체크하고, DeathTracker나 HealthColors가 평소처럼 셉니다. 죽어가는 플레이어는 자기 시트에서 그 칸을 볼 수 있습니다.',
         'DeathTracker가 설치되어 있으면 플레이어 캐릭터가 죽어가기 시작할 때 GM이 죽음 내성 굴림 버튼을 받고, !eyesonly deathsaves로 죽어가는 모두가 굴립니다.',
         'Pathfinder 2e: 회복 판정은 DC 10 + 빈사 값을 씁니다. 그 뒤 시트의 빈사 값을 바꾸세요.',
@@ -504,7 +505,7 @@ const TRANSLATION = {
       heading: '게임 시스템',
       points: [
         'D&D 5e, 2014 및 2024 시트: 내성 굴림, 능력 판정, 18개 기술 전부, 상시 감지·수사·통찰, 죽음 내성 굴림, 우선권, 집중. 이점과 불리점 지원.',
-        'Pathfinder 2e (Roll20 시트): 내성, 감지, 기술과 모든 전승, 단순 판정, 회복 판정. 네 단계 성공도 지원.',
+        'Pathfinder 2e (Roll20 시트): 내성 굴림, 감지, 기술과 모든 학식, 단순 판정, 회복 판정. 네 단계 성공도 지원.',
         '일반: d20 + 수정치, d100 목표값 이하, 2d6, 3d6, 6 중 X. 시트 지원이 없는 어떤 게임에도.',
         '자동은 각 캐릭터의 시트로 고릅니다. 게임 시스템 설정으로 게임 전체를 하나로 고정할 수 있습니다.',
       ],
@@ -545,7 +546,7 @@ const TRANSLATION = {
     troubleshooting: {
       heading: '문제 해결',
       points: [
-        'Roll20 비밀 카드가 보이지 않음: 게임이 레거시 클라이언트일 수 있습니다. 확인 (!eyesonly check)을 실행하면 GMEyesOnly가 자체 카드를 보냅니다.',
+        'Roll20 비밀 카드가 보이지 않음: 게임이 Legacy 클라이언트일 수 있습니다. 확인 (!eyesonly check)을 실행하면 GMEyesOnly가 자체 카드를 보냅니다.',
         '수정치가 +0으로 나옴: 시트에 그 값이 없습니다. 카드에 "시트에서 찾지 못함"이라고 나옵니다.',
         'D&D 2024 시트에는 getSheetItem을 지원하는 샌드박스 (API 서버 v1.5 또는 Experimental)가 필요합니다.',
         '초비밀 굴림이 도착할 때 Roll20이 채팅 알림음을 낼 수 있습니다.',
@@ -556,11 +557,11 @@ const TRANSLATION = {
       body: '!eyesonly set language <code>로 언어를 고르세요.',
       colCode: '코드',
       colName: '언어',
-      colNative: '고유 이름',
+      colNative: '해당 언어 표기',
       switch: '코드를 클릭하면 그 언어로 바뀝니다.',
     },
     credits: {
-      heading: '만든 사람',
+      heading: '크레디트',
       maintainer: '작성자',
       thanks: '아이디어를 준 Hellion에게 감사드립니다.',
     },

@@ -24,7 +24,7 @@ const TRANSLATION = {
   },
   ready: {
     body: 'A **GMEyesOnly {version}** készen áll.',
-    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid indulási kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
   },
   menu: {
     rolls: 'Titkos dobások',
@@ -32,8 +32,8 @@ const TRANSLATION = {
     pickCharacter: 'Ki dob?',
     noCharacters:
       'Nem irányítasz egyetlen karaktert sem. Jelölj ki egy általad irányított tokent, vagy kérdezd a KM-et.',
-    rollingFor: 'Dobás neki: **{who}**.',
-    optionsFor: '**{roll}** neki: **{who}**.',
+    rollingFor: 'Dobó: **{who}**.',
+    optionsFor: '**{roll}** – dobó: **{who}**.',
     theParty: 'a csapat',
     pack: 'Dobások innen: {pack}',
   },
@@ -49,6 +49,7 @@ const TRANSLATION = {
   rollLabels: {
     save: '{name} mentődobás',
     ability: '{name} próba',
+    lore: 'Tudás: {name}',
   },
   rollNames: {
     str: 'Erő',
@@ -67,7 +68,7 @@ const TRANSLATION = {
     intimidation: 'Megfélemlítés',
     investigation: 'Nyomozás',
     medicine: 'Gyógyítás',
-    nature: 'Természetismeret',
+    nature: 'Természet',
     perception: 'Észlelés',
     performance: 'Előadás',
     persuasion: 'Meggyőzés',
@@ -89,7 +90,7 @@ const TRANSLATION = {
     death: 'Halálmentő dobás',
     initiative: 'Kezdeményezés',
     concentration: 'Koncentráció',
-    flat_concealed: 'Egyszerű próba (takarásban, NF 5)',
+    flat_concealed: 'Egyszerű próba (homályban, NF 5)',
     flat_hidden: 'Egyszerű próba (rejtve, NF 11)',
     flat_persistent: 'Egyszerű próba (tartós sebzés, NF 15)',
     flat_custom: 'Egyszerű próba',
@@ -144,8 +145,8 @@ const TRANSLATION = {
   },
   group: {
     passes: '{total} közül {passes} sikerült.',
-    skipped: 'Nincs ilyen dobás nekik: {names}',
-    revealedTo: 'Megmutatva ezek játékosainak: {names}',
+    skipped: 'Nincs ilyen dobásuk: {names}',
+    revealedTo: 'Megmutatva e karakterek játékosainak: {names}',
     revealedNobody: 'Egy játékos sem irányítja: {names}',
   },
   death: {
@@ -153,7 +154,7 @@ const TRANSLATION = {
     count: 'Halálmentő dobások: **{s}** siker, **{f}** kudarc.',
     stable: '**{name}** stabil.',
     dead: '**{name}** meghalt.',
-    revive: '**{name}** természetes 20-at dobott, és visszanyer 1 életpontot.',
+    revive: '**{name}** természetes 20-at dobott, és visszanyer 1 életerőpontot.',
     written: 'Beírva a karakterlapra.',
     notWritten: 'Nincs beírva a karakterlapra („Halálmentők rögzítése” beállítás).',
     nobody: 'Senki sem haldoklik. Jelölj ki tokeneket, hogy halálmentőt dobj nekik.',
@@ -202,7 +203,7 @@ const TRANSLATION = {
     forSelected: 'Dobás a kijelölt tokennek',
     shared: 'A játékosok látják a Titkos kockatálcát.',
     notShared:
-      'Csak a KM látja a tálcákat. Kapcsold be a „Játékosok megkapják a Titkos kockatálcát” beállítást a titkos megosztásához.',
+      'Csak a KM látja a tálcákat. Kapcsold be a „Játékosok megkapják a Titkos kockatálcát” beállítást a Titkos tálca megosztásához.',
   },
   log: {
     title: 'Titkos dobások naplója',
@@ -231,7 +232,7 @@ const TRANSLATION = {
     once_each: 'karakterenként egyszer',
     once_first: 'csak az első karakter',
     once_always: 'minden alkalommal',
-    firedCount: '{count}× dobva',
+    firedCount: '{count} dobás',
   },
   status: {
     version: 'Verzió',
@@ -344,7 +345,7 @@ const TRANSLATION = {
       options: { always: 'Minden dobás', group: 'Csoportos dobások', never: 'Soha' },
     },
     askOptions: {
-      label: 'Beállítási lépés mutatása',
+      label: 'Dobásopciók megjelenítése',
       desc: 'Előny, extra módosító, titkos vagy szupertitkos minden dobás előtt. Ki: azonnali dobás.',
     },
     revealEvery: {
@@ -352,7 +353,7 @@ const TRANSLATION = {
       desc: 'Felfedés gombos KM-sort ad hozzá akkor is, ha nincs NF (olyan játékokban, ahol a Roll20 a saját kártyáját mutatja).',
     },
     revealTo: {
-      label: 'A felfedés kinek mutatja',
+      label: 'Kinek szól a felfedés',
       desc: 'A dobónak és a karakter játékosainak, vagy mindenkinek.',
       options: { roller: 'A dobónak', all: 'Mindenkinek' },
     },
@@ -366,7 +367,7 @@ const TRANSLATION = {
     },
     playerTray: {
       label: 'Játékosok megkapják a Titkos kockatálcát',
-      desc: 'A Titkos kockatálca jegyzet bekerül minden játékos naplójába.',
+      desc: 'A Titkos kockatálca jegyzet minden játékosnál megjelenik a Journal fülön.',
     },
     logSize: {
       label: 'Napló mérete',
@@ -395,7 +396,7 @@ const TRANSLATION = {
       },
     },
     showReadyMessage: {
-      label: 'Kész üzenet megjelenítése betöltéskor',
+      label: 'Indulási üzenet megjelenítése betöltéskor',
       desc: 'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
     },
   },
@@ -446,7 +447,7 @@ const TRANSLATION = {
         'Írd be: !eyesonly (vagy nyisd meg a Parancspultot), és kattints az Ellenőrzés gombra. Az ellenőrzés megmutatja, vannak-e ebben a játékban Roll20 titkos dobás kártyák.',
         'Jelölj ki egy tokent, és kattints a Dobás a kijelöltnek gombra: válassz dobásfajtát, aztán dobást, aztán beállításokat.',
         'A játékosok a !eyesonly paranccsal dobnak a saját karaktereiknek.',
-        'Csapatdobáshoz nyisd meg a Csapatot, pipáld ki a résztvevőket, és kattints egy dobásra.',
+        'Csapatdobáshoz nyisd meg a Csapat jegyzetet, pipáld ki a résztvevőket, és kattints egy dobásra.',
         'Kattints a kártyán a Felfedés gombra, amikor eljön a pillanat.',
       ],
     },
@@ -473,15 +474,15 @@ const TRANSLATION = {
       points: [
         'A Csapat jegyzet minden játékoskaraktert (amelyet egy játékos irányít, vagy a karakterlapja szerint játékoskarakter) felsorol egy jelölőnégyzettel. Kattints egy névre a ki- vagy bepipáláshoz; a Mind, Egyik sem és Játékosok oldala gomb egyszerre állítja be az összeset.',
         'Kattints egy dobásra a Csapat jegyzetben, vagy a menüben a Csoportos dobás gombra, hogy minden kipipáltnak dobj. Egy csoportkártya mutatja az összes eredményt és a sikert vagy kudarcot.',
-        'Felfedés minden játékosnak, Felfedés mindenkinek, vagy soronkénti felfedés. A Felfedés minden játékosnak gombbal minden játékos csak a saját dobását látja, a KM pedig egy összefoglalót kap.',
-        'Több token kijelölése és dobás szintén csoportkártyát ad.',
+        'Felfedhetsz a Felfedés minden játékosnak vagy a Felfedés mindenkinek gombbal, vagy soronként. A Felfedés minden játékosnak gombbal minden játékos csak a saját dobását látja, a KM pedig egy összefoglalót kap.',
+        'Ha több tokent jelölsz ki és dobsz, az is csoportkártyát ad.',
         'A Passzív Észleléshez és a többi passzív értékhez nem kell kocka.',
       ],
     },
     deathSaves: {
       heading: 'Halálmentő dobások',
       points: [
-        'D&D 5e halálmentők: 10 vagy több siker, a természetes 1 két kudarcnak számít, a természetes 20 1 életponttal hozza vissza a karaktert. Három siker: stabil; három kudarc: halott.',
+        'D&D 5e halálmentők: a 10 vagy több siker, a természetes 1 két kudarcnak számít, a természetes 20 1 életerőponttal hozza vissza a karaktert. Három siker után a karakter stabil, három kudarc után meghal.',
         'Ha a „Halálmentők rögzítése” be van kapcsolva, a GMEyesOnly bepipálja a karakterlap négyzeteit, a DeathTracker vagy a HealthColors pedig a szokásos módon számolja őket. A haldokló játékos látja a négyzeteket a lapján.',
         'Telepített DeathTrackerrel a KM halálmentő gombot kap, amikor egy játékoskarakter haldokolni kezd, a !eyesonly deathsaves pedig minden haldoklónak dob.',
         'Pathfinder 2e: a felépülési próba NF-je 10 + a Haldokló érték; utána módosítsd a Haldokló értéket a lapon.',
@@ -500,7 +501,7 @@ const TRANSLATION = {
       heading: 'Csapdakioldók',
       points: [
         'Jelölj ki egy tokent (jól működik egy rejtett token a KM rétegen), és futtasd: !eyesonly trigger set save dex --dc 13.',
-        'Amikor egy játékoskarakter tokenje benne áll meg, a GMEyesOnly szupertitkosan dob neki, és az eredményt a KM-nek suttogja.',
+        'Amikor egy játékoskarakter tokenje a kioldón belül áll meg, a GMEyesOnly szupertitkosan dob neki, és az eredményt a KM-nek suttogja.',
         '--once each: minden karakter egyszer dob; --once first: csak az első karakter; --once always: minden alkalommal, amikor egy token belép.',
         'A --radius 2 a kioldó körüli 2 rácsmezős kört használja a saját mérete helyett.',
         'A TokenModdal végzett mozgásokat is érzékeli.',
@@ -521,7 +522,7 @@ const TRANSLATION = {
       colDesc: 'Mire való',
       party: 'Csak KM: jelölőnégyzetek a csoportos dobásokhoz és a csoportos dobás gombjai.',
       superTray: 'Csak KM: kockarács szupertitkos dobásokhoz.',
-      tray: 'Kockarács titkos dobásokhoz; a játékosok naplójában, ha a KM engedi.',
+      tray: 'Kockarács titkos dobásokhoz; a játékosok Journal fülén is, ha a KM engedi.',
       log: 'Csak KM: a legújabb titkos dobások Felfedés gombokkal.',
       deck: 'Csak KM: gombok minden parancshoz.',
     },
@@ -531,7 +532,7 @@ const TRANSLATION = {
         'DeathTracker: halálmentő gombok a haldoklóknak, a karakterlapon lévő halálmentőket pedig azonnal számolja.',
         'HealthColors: a karakterlapra írt halálmentőket a szokásos módon számolja.',
         'TokenMod: a kioldó tokenek érzékelik a TokenModdal végzett mozgásokat.',
-        'Más Modok titkosan dobhatnak a GMEyesOnly.roll() segítségével, és minden dobást hallhatnak a GMEyesOnly.onRoll() révén; lásd a README-t.',
+        'Más Modok titkosan dobhatnak a GMEyesOnly.roll() segítségével, és a GMEyesOnly.onRoll() révén minden dobásról értesülhetnek; lásd a README-t.',
       ],
     },
     commands: {

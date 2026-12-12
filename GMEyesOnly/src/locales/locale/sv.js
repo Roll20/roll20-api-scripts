@@ -24,7 +24,7 @@ const TRANSLATION = {
   },
   ready: {
     body: '**GMEyesOnly {version}** är redo.',
-    hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+    hint: 'Slå på "{setting}" under Inställningar om du vill få ett litet startkort varje gång API-sandlådan startar.',
   },
   menu: {
     rolls: 'Hemliga slag',
@@ -38,7 +38,7 @@ const TRANSLATION = {
   },
   groups: {
     save: 'Räddningsslag',
-    ability: 'Grundegenskapsslag',
+    ability: 'Egenskapsslag',
     skill: 'Färdigheter',
     passive: 'Passiva',
     other: 'Dödsslag och övrigt',
@@ -47,7 +47,8 @@ const TRANSLATION = {
   },
   rollLabels: {
     save: 'Räddningsslag: {name}',
-    ability: 'Grundegenskapsslag: {name}',
+    ability: 'Egenskapsslag: {name}',
+    lore: 'Kunskap: {name}',
   },
   rollNames: {
     str: 'Styrka',
@@ -63,7 +64,7 @@ const TRANSLATION = {
     deception: 'Bedrägeri',
     history: 'Historia',
     insight: 'Insikt',
-    intimidation: 'Hot',
+    intimidation: 'Hotfullhet',
     investigation: 'Undersökning',
     medicine: 'Medicin',
     nature: 'Natur',
@@ -82,9 +83,9 @@ const TRANSLATION = {
     fortitude: 'Uthållighet',
     reflex: 'Reflexer',
     will: 'Vilja',
-    passive_perception: 'Passiv Uppmärksamhet',
-    passive_investigation: 'Passiv Undersökning',
-    passive_insight: 'Passiv Insikt',
+    passive_perception: 'Passiv uppmärksamhet',
+    passive_investigation: 'Passiv undersökning',
+    passive_insight: 'Passiv insikt',
     death: 'Dödsslag',
     initiative: 'Initiativ',
     concentration: 'Koncentration',
@@ -92,7 +93,7 @@ const TRANSLATION = {
     flat_hidden: 'Rakt slag (gömd, DC 11)',
     flat_persistent: 'Rakt slag (ihållande skada, DC 15)',
     flat_custom: 'Rakt slag',
-    recovery: 'Återhämtningsslag',
+    recovery: 'Slag för återhämtning',
     check_d20: 'd20 + modifikator',
     check_d100: 'd100 under målvärdet',
     check_2d6: '2d6 + modifikator',
@@ -107,7 +108,7 @@ const TRANSLATION = {
   modes: {
     sr: 'Hemligt',
     ssr: 'Superhemligt',
-    ssrShort: 'super',
+    ssrShort: 'superhemligt',
   },
   outcomes: {
     critSuccess: 'Kritisk framgång',
@@ -132,7 +133,7 @@ const TRANSLATION = {
     passive: 'Passivt',
     noDice: 'Inga tärningar: värdet från formuläret',
     noResult: 'Roll20 gav inget resultat. Försök igen, eller kontrollera tärningarna.',
-    notOnSheet: 'Hittades inte på formuläret: slaget med +0.',
+    notOnSheet: 'Hittades inte på formuläret: slogs med +0.',
     supportUnknown:
       'Det här kortet visas eftersom Roll20:s eget hemliga kort kanske inte syns i det här spelet.',
     revealedTo: 'Visat för {count} spelare.',
@@ -142,9 +143,9 @@ const TRANSLATION = {
     sent: 'Du har skickat ett hemligt slag till GM',
   },
   group: {
-    passes: '{passes} av {total} klarade det.',
+    passes: '{passes} av {total} klarade slaget.',
     skipped: 'Inget sådant slag för: {names}',
-    revealedTo: 'Visat för spelarna till: {names}',
+    revealedTo: 'Visat för spelarna som styr: {names}',
     revealedNobody: 'Ingen spelare styr: {names}',
   },
   death: {
@@ -154,7 +155,7 @@ const TRANSLATION = {
     dead: '**{name}** har dött.',
     revive: '**{name}** slog en naturlig 20 och får tillbaka 1 kroppspoäng.',
     written: 'Skrivet på formuläret.',
-    notWritten: 'Inte skrivet på formuläret (inställningen "Spara dödsslag").',
+    notWritten: 'Inte skrivet på formuläret (inställningen "Registrera dödsslag").',
     nobody: 'Ingen är döende. Välj tokens för att slå dödsslag för dem.',
     recovered: '**{name}** är inte längre döende (Döende {from} → 0).',
     dyingNow: '**{name}**: Döende {from} → {to}.',
@@ -182,7 +183,7 @@ const TRANSLATION = {
     title: 'Gruppen',
     intro:
       'Kryssa i vilka som deltar i gruppslag och välj sedan ett slag nedan. Varje slag frågar efter en DC (lämna tomt för ingen).',
-    none: 'Inga spelarrollpersoner än: en rollperson räknas när en spelare styr den eller dess formulär är ett spelarrollpersonsformulär.',
+    none: 'Inga spelarrollpersoner än: en rollperson räknas när en spelare styr den eller när formuläret är för en spelarrollperson.',
     mode: 'Gruppslag är',
     packNote: 'Slag från: {pack}',
     open: 'Grupplistan och knapparna för gruppslag finns i handouten:',
@@ -217,14 +218,14 @@ const TRANSLATION = {
     yes: 'ja',
   },
   trigger: {
-    set: '{count} utlösare satta.',
-    cleared: '{count} utlösare borttagna.',
-    reset: '{count} utlösare redo igen.',
+    set: '{count} utlösare har placerats.',
+    cleared: '{count} utlösare har tagits bort.',
+    reset: '{count} utlösare är redo igen.',
     none: 'Inga utlösare än.',
     howTo:
       'Välj en token (en dold på GM-lagret fungerar bra), och sedan: !eyesonly trigger set save dex --dc 13',
     fired: 'Utlösare: **{area}**',
-    noRoll: '**{name}** löste ut en utlösare, men formuläret har inget slag "{roll}".',
+    noRoll: '**{name}** aktiverade en utlösare, men formuläret saknar slaget "{roll}".',
     unnamed: 'namnlös utlösare',
     spent: 'förbrukad',
     once_each: 'en gång per rollperson',
@@ -283,12 +284,12 @@ const TRANSLATION = {
     extraMod: '+ modifikator',
     back: 'Tillbaka',
     all: 'Alla',
-    none: 'Ingen',
+    none: 'Inga',
     playersPage: 'Spelarnas sida',
     clearLog: 'Töm loggen',
     reset: 'Återställ',
     remove: 'Ta bort',
-    hideReady: 'Dölj vid laddning',
+    hideReady: 'Dölj vid start',
   },
   errors: {
     internal: 'Något gick fel. API-konsolen har detaljerna.',
@@ -339,11 +340,11 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Fråga efter DC',
-      desc: 'Varje slag, bara gruppslag, eller aldrig. Bara SL tillfrågas.',
+      desc: 'Varje slag, bara gruppslag, eller aldrig. Bara GM tillfrågas.',
       options: { always: 'Varje slag', group: 'Gruppslag', never: 'Aldrig' },
     },
     askOptions: {
-      label: 'Visa alternativsteget',
+      label: 'Visa steget med alternativ',
       desc: 'Fördel, extra modifikator, hemligt eller superhemligt före varje slag. Av: slå direkt.',
     },
     revealEvery: {
@@ -372,12 +373,12 @@ const TRANSLATION = {
       desc: 'Hur många slag Logg över hemliga slag visar.',
     },
     deathSaveRecord: {
-      label: 'Spara dödsslag',
+      label: 'Registrera dödsslag',
       desc: 'D&D 5e: kryssa i dödsslagsrutorna på formuläret, så att DeathTracker eller HealthColors räknar dem. Den döende spelaren kan se rutorna.',
       options: { sheet: 'På formuläret', off: 'Bara kortet' },
     },
     deathSavePrompt: {
-      label: 'Påminn när en RP är döende',
+      label: 'Påminn när en spelarrollperson är döende',
       desc: 'Med DeathTracker: viska en dödsslagsknapp till GM när en spelarrollperson börjar dö.',
     },
     deathSaveTurn: {
@@ -394,8 +395,8 @@ const TRANSLATION = {
       },
     },
     showReadyMessage: {
-      label: 'Visa klar-meddelandet vid laddning',
-      desc: 'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
+      label: 'Visa startkortet vid start',
+      desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till GM varje gång API-sandlådan startar.',
     },
   },
   help: {
@@ -436,7 +437,7 @@ const TRANSLATION = {
     footer: 'Knappar för varje kommando finns i handouten "{deck}".',
     overview: {
       heading: 'Översikt',
-      body: 'GMEyesOnly gör Roll20:s hemliga slag (/sr) och superhemliga slag (/ssr) enkla: menyer för räddningsslag, grundegenskapsslag, färdigheter och dödsslag läser modifikatorn från formuläret, GM ser klarat eller misslyckat mot en DC, slag kan avslöjas senare och en logg sparar dem alla. Gruppslag, tärningsbrickor och fällutlösare ingår. Det fungerar med alla spel: D&D 5e (formulär från 2014 och 2024) och Pathfinder 2e har sina slag inbyggda, och vanliga tärningar fungerar överallt.',
+      body: 'GMEyesOnly gör Roll20:s hemliga slag (/sr) och superhemliga slag (/ssr) enkla: menyer för räddningsslag, egenskapsslag, färdigheter och dödsslag läser modifikatorn från formuläret, GM ser klarat eller misslyckat mot en DC, slag kan avslöjas senare och en logg sparar dem alla. Gruppslag, tärningsbrickor och fällutlösare ingår. Det fungerar med alla spel: D&D 5e (formulär från 2014 och 2024) och Pathfinder 2e har sina slag inbyggda, och vanliga tärningar fungerar överallt.',
     },
     quickStart: {
       heading: 'Snabbstart',
@@ -444,7 +445,7 @@ const TRANSLATION = {
         'Skriv !eyesonly (eller öppna Kommandopanelen) och klicka på Kontrollera. Kontrollen visar om det här spelet har Roll20:s kort för hemliga slag.',
         'Välj en token och klicka på Slå för valda: välj en sorts slag, sedan slaget, sedan alternativen.',
         'Spelarna skriver !eyesonly för att slå för sina egna rollpersoner.',
-        'För ett slag för gruppen, öppna Gruppen, kryssa i vilka som deltar och klicka på ett slag.',
+        'För ett gruppslag: öppna Gruppen, kryssa i vilka som deltar och klicka på ett slag.',
         'Klicka på Avslöja på ett kort när ögonblicket kommer.',
       ],
     },
@@ -469,18 +470,18 @@ const TRANSLATION = {
     group: {
       heading: 'Gruppslag',
       points: [
-        'Handouten Gruppen listar varje spelarrollperson (styrd av en spelare, eller en spelarrollperson enligt sitt formulär) med en kryssruta. Klicka på ett namn för att kryssa i eller ur det; Alla, Ingen och Spelarnas sida ställer in alla på en gång.',
+        'Handouten Gruppen listar varje spelarrollperson (styrd av en spelare, eller en spelarrollperson enligt sitt formulär) med en kryssruta. Klicka på ett namn för att kryssa i eller ur det; Alla, Inga och Spelarnas sida ställer in alla på en gång.',
         'Klicka på ett slag i handouten Gruppen, eller på Gruppslag i menyn, för att slå för alla ikryssade. Ett gruppkort visar varje summa och klarat eller misslyckat.',
-        'Avslöja för varje spelare, Avslöja för alla, eller avslöja en rad i taget. Med Avslöja för varje spelare ser varje spelare bara sitt eget slag, och SL får en sammanfattning.',
+        'Avslöja för varje spelare, Avslöja för alla, eller avslöja en rad i taget. Med Avslöja för varje spelare ser varje spelare bara sitt eget slag, och GM får en sammanfattning.',
         'Att välja flera tokens och slå ger också ett gruppkort.',
-        'Passiv Uppmärksamhet och de andra passiva värdena behöver inga tärningar.',
+        'Passiv uppmärksamhet och de andra passiva värdena behöver inga tärningar.',
       ],
     },
     deathSaves: {
       heading: 'Dödsslag',
       points: [
-        'Dödsslag i D&D 5e: 10 eller mer lyckas, en naturlig 1 räknas som två misslyckanden, en naturlig 20 tar tillbaka rollpersonen med 1 kroppspoäng. Tre framgångar: stabil; tre misslyckanden: död.',
-        'Med "Spara dödsslag" på kryssar GMEyesOnly i formulärets rutor, och DeathTracker eller HealthColors räknar dem som vanligt. Den döende spelaren kan se rutorna på sitt formulär.',
+        'Dödsslag i D&D 5e: 10 eller mer lyckas, en naturlig 1 räknas som två misslyckanden, en naturlig 20 ställer rollpersonen på fötter igen med 1 kroppspoäng. Tre framgångar: stabil; tre misslyckanden: död.',
+        'Med "Registrera dödsslag" på kryssar GMEyesOnly i formulärets rutor, och DeathTracker eller HealthColors räknar dem som vanligt. Den döende spelaren kan se rutorna på sitt formulär.',
         'När DeathTracker är installerat får GM en dödsslagsknapp när en spelarrollperson börjar dö, och !eyesonly deathsaves slår för alla döende.',
         'Pathfinder 2e: återhämtningsslaget använder DC 10 + värdet för Döende; ändra Döende på formuläret efteråt.',
       ],
@@ -507,8 +508,8 @@ const TRANSLATION = {
     systems: {
       heading: 'Spelsystem',
       points: [
-        'D&D 5e, formulär från 2014 och 2024: räddningsslag, grundegenskapsslag, alla 18 färdigheter, passiv Uppmärksamhet, Undersökning och Insikt, dödsslag, initiativ och koncentration, med fördel och nackdel.',
-        'Pathfinder 2e (Roll20-formuläret): räddningsslag, Uppmärksamhet, färdigheter och varje Lore, raka slag och återhämtningsslag, med fyra grader av framgång.',
+        'D&D 5e, formulär från 2014 och 2024: räddningsslag, egenskapsslag, alla 18 färdigheter, passiv uppmärksamhet, undersökning och insikt, dödsslag, initiativ och koncentration, med fördel och nackdel.',
+        'Pathfinder 2e (Roll20-formuläret): räddningsslag, Uppmärksamhet, färdigheter med alla kunskapsfärdigheter (Lore), raka slag och återhämtningsslag, med fyra grader av framgång.',
         'Allmänt: d20 + modifikator, d100 under ett målvärde, 2d6, 3d6 och X på 6, för alla spel utan formulärstöd.',
         'Auto väljer efter varje rollpersons formulär; inställningen Spelsystem bestämmer ett för hela spelet.',
       ],
@@ -564,7 +565,7 @@ const TRANSLATION = {
       switch: 'Klicka på en kod för att byta till det språket.',
     },
     credits: {
-      heading: 'Tack',
+      heading: 'Medverkande',
       maintainer: 'Skrivet av',
       thanks: 'Tack till Hellion för idén.',
     },

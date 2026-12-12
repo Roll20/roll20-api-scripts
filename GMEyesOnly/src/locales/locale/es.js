@@ -38,10 +38,10 @@ const TRANSLATION = {
     pack: 'Tiradas de: {pack}',
   },
   groups: {
-    save: 'Salvaciones',
+    save: 'Tiradas de salvación',
     ability: 'Pruebas de característica',
     skill: 'Habilidades',
-    passive: 'Pasiva',
+    passive: 'Pasivas',
     other: 'Salvación contra muerte y otras',
     check: 'Dados',
     flat: 'Pruebas planas',
@@ -49,6 +49,7 @@ const TRANSLATION = {
   rollLabels: {
     save: 'Salvación de {name}',
     ability: 'Prueba de {name}',
+    lore: 'Saber: {name}',
   },
   rollNames: {
     str: 'Fuerza',
@@ -171,8 +172,8 @@ const TRANSLATION = {
       'Las tiradas secretas funcionan en esta partida. GMEyesOnly deja ahora las tarjetas a Roll20 y solo añade CD, resultado y Revelar cuando hay algo que añadir.',
     learned:
       'Una tirada secreta escrita en esta partida llegó a GMEyesOnly, así que aquí se muestran las tarjetas secretas propias de Roll20. GMEyesOnly dejará de repetirlas.',
-    recorded: 'Soporte de tiradas secretas: **{status}**.',
-    status: 'Soporte de tiradas secretas: **{status}**.',
+    recorded: 'Compatibilidad con tiradas secretas: **{status}**.',
+    status: 'Compatibilidad con tiradas secretas: **{status}**.',
   },
   support: {
     unknown: 'aún sin comprobar',
@@ -236,9 +237,9 @@ const TRANSLATION = {
   },
   status: {
     version: 'Versión',
-    support: 'Soporte de tiradas secretas',
+    support: 'Compatibilidad con tiradas secretas',
     pack: 'Sistema',
-    partyPack: 'Tiradas de grupo de',
+    partyPack: 'Tiradas de grupo según',
     triggers: 'Activadores',
     mods: 'Otros Mods encontrados',
     noMods: 'ninguno',
@@ -257,7 +258,7 @@ const TRANSLATION = {
   },
   buttons: {
     menu: 'Menú',
-    rollSelected: 'Tirar por la selección',
+    rollSelected: 'Tirar por seleccionadas',
     groupRoll: 'Tirada de grupo',
     party: 'Grupo',
     deathSaves: 'Salvaciones contra muerte',
@@ -342,7 +343,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Pedir una CD',
-      desc: 'En cada tirada, solo en tiradas de grupo, o nunca. Solo se le pregunta al DM.',
+      desc: 'En cada tirada, solo en tiradas de grupo, o nunca. Solo se le pregunta al DJ.',
       options: { always: 'Cada tirada', group: 'Tiradas de grupo', never: 'Nunca' },
     },
     askOptions: {
@@ -354,7 +355,7 @@ const TRANSLATION = {
       desc: 'Añadir una línea para el DJ con Revelar aunque no haya CD (partidas donde Roll20 muestra su propia tarjeta).',
     },
     revealTo: {
-      label: 'Revelar muestra a',
+      label: 'Revelar a',
       desc: 'Quien tiró y los jugadores del personaje, o todos.',
       options: { roller: 'Quien tiró', all: 'Todos' },
     },
@@ -397,7 +398,7 @@ const TRANSLATION = {
       },
     },
     showReadyMessage: {
-      label: 'Mostrar el mensaje de listo al cargar',
+      label: 'Mostrar el aviso «listo» al cargar',
       desc: 'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
     },
   },
@@ -418,7 +419,7 @@ const TRANSLATION = {
     trigger: 'DJ: quitar, listar o reiniciar activadores.',
     check: 'DJ: comprobar si esta partida muestra las tarjetas secretas propias de Roll20.',
     set: 'DJ: mostrar o cambiar los ajustes.',
-    status: 'DJ: versión, soporte de tiradas secretas y otros Mods encontrados.',
+    status: 'DJ: versión, compatibilidad con tiradas secretas y otros Mods encontrados.',
     journal: 'DJ: reconstruir los documentos.',
     help: 'Mostrar esta lista.',
   },
@@ -440,13 +441,13 @@ const TRANSLATION = {
     footer: 'Los botones de cada comando están en el documento «{deck}».',
     overview: {
       heading: 'Resumen',
-      body: 'GMEyesOnly facilita las tiradas secretas (/sr) y supersecretas (/ssr) de Roll20: los menús de salvaciones, pruebas de característica, habilidades y salvaciones contra muerte leen el modificador de la hoja, el DJ ve el éxito o el fallo contra una CD, las tiradas se pueden revelar después, y un registro las guarda todas. Incluye tiradas de grupo, bandejas de dados y activadores de trampas. Funciona con cualquier juego: D&D 5e (hojas de 2014 y 2024) y Pathfinder 2e traen sus tiradas incorporadas, y los dados simples funcionan en todas partes.',
+      body: 'GMEyesOnly facilita las tiradas secretas (/sr) y supersecretas (/ssr) de Roll20: los menús de tiradas de salvación, pruebas de característica, habilidades y salvaciones contra muerte leen el modificador de la hoja, el DJ ve el éxito o el fallo contra una CD, las tiradas se pueden revelar después, y un registro las guarda todas. Incluye tiradas de grupo, bandejas de dados y activadores de trampas. Funciona con cualquier juego: D&D 5e (hojas de 2014 y 2024) y Pathfinder 2e traen sus tiradas incorporadas, y los dados simples funcionan en todas partes.',
     },
     quickStart: {
       heading: 'Inicio rápido',
       steps: [
         'Escribe !eyesonly (o abre el Command Deck) y haz clic en Comprobar. La comprobación muestra si esta partida tiene las tarjetas de tirada secreta de Roll20.',
-        'Selecciona una ficha y haz clic en Tirar por la selección: elige un tipo de tirada, luego la tirada, luego las opciones.',
+        'Selecciona una ficha y haz clic en Tirar por seleccionadas: elige un tipo de tirada, luego la tirada, luego las opciones.',
         'Los jugadores escriben !eyesonly para tirar por sus propios personajes.',
         'Para una tirada de grupo, abre Grupo, marca quién participa y haz clic en una tirada.',
         'Haz clic en Revelar en una tarjeta cuando llegue el momento.',
@@ -475,7 +476,7 @@ const TRANSLATION = {
       points: [
         'El documento Grupo lista cada personaje jugador (controlado por un jugador, o personaje jugador según su hoja) con una casilla. Haz clic en un nombre para marcarlo o desmarcarlo; Todos, Ninguno y Página de los jugadores los cambian todos.',
         'Haz clic en una tirada del documento Grupo, o en Tirada de grupo en el menú, para tirar por todos los marcados. Una tarjeta de grupo muestra cada total y el éxito o el fallo.',
-        'Revelar a cada jugador, Revelar a todos, o revelar fila por fila. Con Revelar a cada jugador, cada jugador solo ve su propia tirada y el DM recibe un único resumen.',
+        'Revelar a cada jugador, Revelar a todos, o revelar fila por fila. Con Revelar a cada jugador, cada jugador solo ve su propia tirada y el DJ recibe un único resumen.',
         'Seleccionar varias fichas y tirar también crea una tarjeta de grupo.',
         'La Percepción pasiva y los demás valores pasivos no necesitan dados.',
       ],
@@ -504,16 +505,16 @@ const TRANSLATION = {
         'Selecciona una ficha (una ficha oculta en la capa del DJ va bien) y ejecuta !eyesonly trigger set save dex --dc 13.',
         'Cuando la ficha de un personaje jugador se detiene dentro, GMEyesOnly tira en supersecreto por él y le susurra el resultado al DJ.',
         '--once each: cada personaje tira una vez; --once first: solo el primer personaje; --once always: cada vez que entra una ficha.',
-        '--radius 2 usa un círculo de 2 casillas alrededor del activador en lugar de su propio tamaño.',
+        '--radius 2 usa un círculo de 2 casillas de la cuadrícula alrededor del activador en lugar de su propio tamaño.',
         'También se detectan los movimientos hechos con TokenMod.',
       ],
     },
     systems: {
       heading: 'Sistemas de juego',
       points: [
-        'D&D 5e, hojas de 2014 y 2024: salvaciones, pruebas de característica, las 18 habilidades, Percepción, Investigación y Perspicacia pasivas, salvaciones contra muerte, iniciativa y concentración, con ventaja y desventaja.',
-        'Pathfinder 2e (hoja de Roll20): salvaciones, Percepción, habilidades y cada Saber, pruebas planas y pruebas de recuperación, con cuatro grados de éxito.',
-        'Genérico: d20 + modificador, d100 por debajo de un objetivo, 2d6, 3d6 y X de 6, para cualquier juego sin soporte de hoja.',
+        'D&D 5e, hojas de 2014 y 2024: tiradas de salvación, pruebas de característica, las 18 habilidades, Percepción, Investigación y Perspicacia pasivas, salvaciones contra muerte, iniciativa y concentración, con ventaja y desventaja.',
+        'Pathfinder 2e (hoja de Roll20): tiradas de salvación, Percepción, habilidades y cada Saber, pruebas planas y pruebas de recuperación, con cuatro grados de éxito.',
+        'Genérico: d20 + modificador, d100 por debajo de un objetivo, 2d6, 3d6 y X de 6, para cualquier juego sin hoja compatible.',
         'Automático elige según la hoja de cada personaje; el ajuste Sistema de juego fija uno para toda la partida.',
       ],
     },

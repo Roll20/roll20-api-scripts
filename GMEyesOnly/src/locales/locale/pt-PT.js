@@ -39,7 +39,7 @@ const TRANSLATION = {
   },
   groups: {
     save: 'Testes de resistência',
-    ability: 'Testes de atributo',
+    ability: 'Testes de habilidade',
     skill: 'Perícias',
     passive: 'Passivos',
     other: 'Contra a morte e outros',
@@ -49,6 +49,7 @@ const TRANSLATION = {
   rollLabels: {
     save: 'Resistência de {name}',
     ability: 'Teste de {name}',
+    lore: 'Saber: {name}',
   },
   rollNames: {
     str: 'Força',
@@ -58,13 +59,13 @@ const TRANSLATION = {
     wis: 'Sabedoria',
     cha: 'Carisma',
     acrobatics: 'Acrobacia',
-    animal_handling: 'Lidar com Animais',
+    animal_handling: 'Adestrar Animais',
     arcana: 'Arcanismo',
     athletics: 'Atletismo',
-    deception: 'Enganar',
+    deception: 'Enganação',
     history: 'História',
     insight: 'Intuição',
-    intimidation: 'Intimidar',
+    intimidation: 'Intimidação',
     investigation: 'Investigação',
     medicine: 'Medicina',
     nature: 'Natureza',
@@ -115,7 +116,7 @@ const TRANSLATION = {
     success: 'Sucesso',
     failure: 'Falha',
     critFailure: 'Falha crítica',
-    revive: '20 natural: de volta de pé',
+    revive: '20 natural: de pé outra vez',
     twoFailures: '1 natural: duas falhas',
   },
   flags: {
@@ -192,7 +193,7 @@ const TRANSLATION = {
     title: 'Tabuleiro de dados secreto',
     superTitle: 'Tabuleiro de dados supersecreto',
     intro:
-      'Clique para lançar em segredo: o GM vê o resultado; vê «Enviou um lançamento secreto ao GM».',
+      'Clique para lançar em segredo: o GM vê o resultado e a si só aparece «Enviou um lançamento secreto ao GM».',
     superIntro:
       'Lançamentos supersecretos: ninguém além do GM sabe que aconteceram. O lançador de dados do próprio Roll20 não tem separador Supersecreto.',
     advantage: 'Vantagem',
@@ -220,7 +221,7 @@ const TRANSLATION = {
   trigger: {
     set: '{count} gatilho(s) definido(s).',
     cleared: '{count} gatilho(s) removido(s).',
-    reset: '{count} gatilho(s) prontos outra vez.',
+    reset: '{count} gatilho(s) pronto(s) outra vez.',
     none: 'Ainda não há gatilhos.',
     howTo:
       'Selecione um token (um escondido na camada do GM funciona bem) e depois: !eyesonly trigger set save dex --dc 13',
@@ -337,12 +338,12 @@ const TRANSLATION = {
       options: { sr: 'Secreto', ssr: 'Supersecreto' },
     },
     playerSuperSecret: {
-      label: 'Jogadores podem lançar supersecreto',
+      label: 'Jogadores podem fazer lançamentos supersecretos',
       desc: 'Desligado: os jogadores só fazem lançamentos secretos, pois um jogador que sabe que houve um lançamento anula um supersecreto.',
     },
     askDc: {
       label: 'Pedir uma CD',
-      desc: 'Em cada lançamento, só em lançamentos de grupo, ou nunca. Só o mestre é questionado.',
+      desc: 'Em cada lançamento, só em lançamentos de grupo, ou nunca. Só o GM é questionado.',
       options: { always: 'Cada lançamento', group: 'Lançamentos de grupo', never: 'Nunca' },
     },
     askOptions: {
@@ -398,7 +399,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Mostrar a mensagem de pronto ao carregar',
-      desc: 'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+      desc: 'Sussurra ao GM um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
     },
   },
   help: {
@@ -442,7 +443,7 @@ const TRANSLATION = {
     footer: 'Os botões para cada comando estão no folheto «{deck}».',
     overview: {
       heading: 'Visão geral',
-      body: 'O GMEyesOnly facilita os lançamentos secretos (/sr) e supersecretos (/ssr) do Roll20: menus para testes de resistência, testes de atributo, perícias e testes contra a morte leem o modificador da ficha, o GM vê sucesso ou falha contra uma CD, os lançamentos podem ser revelados mais tarde e um registo guarda-os todos. Inclui lançamentos de grupo, tabuleiros de dados e gatilhos de armadilha. Funciona com qualquer jogo: D&D 5e (fichas de 2014 e 2024) e Pathfinder 2e têm os seus lançamentos incluídos, e os dados simples funcionam em todo o lado.',
+      body: 'O GMEyesOnly facilita os lançamentos secretos (/sr) e supersecretos (/ssr) do Roll20: menus para testes de resistência, testes de habilidade, perícias e testes contra a morte leem o modificador da ficha, o GM vê sucesso ou falha contra uma CD, os lançamentos podem ser revelados mais tarde e um registo guarda-os todos. Inclui lançamentos de grupo, tabuleiros de dados e gatilhos de armadilha. Funciona com qualquer jogo: D&D 5e (fichas de 2014 e 2024) e Pathfinder 2e têm os seus lançamentos incluídos, e os dados simples funcionam em todo o lado.',
     },
     quickStart: {
       heading: 'Início rápido',
@@ -468,7 +469,7 @@ const TRANSLATION = {
       heading: 'Jogadores',
       points: [
         'Os jogadores lançam pelas personagens que controlam, a partir de !eyesonly ou do Tabuleiro de dados secreto.',
-        'Os jogadores fazem lançamentos secretos; os supersecretos são para o GM, a menos que «Jogadores podem lançar supersecreto» esteja ligado.',
+        'Os jogadores fazem lançamentos secretos; os supersecretos são para o GM, a menos que «Jogadores podem fazer lançamentos supersecretos» esteja ligado.',
         'Os modificadores vêm da ficha, por isso os jogadores não precisam de saber os nomes dos atributos.',
       ],
     },
@@ -477,7 +478,7 @@ const TRANSLATION = {
       points: [
         'O folheto Grupo lista cada personagem de jogador (controlada por um jogador, ou personagem de jogador segundo a ficha) com uma caixa. Clique num nome para o marcar ou desmarcar; Todos, Nenhum e Página dos jogadores definem todos de uma vez.',
         'Clique num lançamento no folheto Grupo, ou em Lançamento de grupo no menu, para lançar por todos os marcados. Um cartão de grupo mostra cada total e sucesso ou falha.',
-        'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez. Com Revelar a cada jogador, cada jogador vê só o seu próprio lançamento e o mestre recebe um único resumo.',
+        'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez. Com Revelar a cada jogador, cada jogador vê só o seu próprio lançamento e o GM recebe um único resumo.',
         'Selecionar vários tokens e lançar também cria um cartão de grupo.',
         'A Perceção passiva e os outros valores passivos não precisam de dados.',
       ],
@@ -513,7 +514,7 @@ const TRANSLATION = {
     systems: {
       heading: 'Sistemas de jogo',
       points: [
-        'D&D 5e, fichas de 2014 e 2024: testes de resistência, testes de atributo, as 18 perícias, Perceção, Investigação e Intuição passivas, testes contra a morte, iniciativa e concentração, com vantagem e desvantagem.',
+        'D&D 5e, fichas de 2014 e 2024: testes de resistência, testes de habilidade, as 18 perícias, Perceção, Investigação e Intuição passivas, testes contra a morte, iniciativa e concentração, com vantagem e desvantagem.',
         'Pathfinder 2e (ficha do Roll20): testes de resistência, Perceção, perícias e todos os Conhecimentos, testes simples e testes de recuperação, com quatro graus de sucesso.',
         'Genérico: d20 + modificador, d100 abaixo de um alvo, 2d6, 3d6 e X em 6, para qualquer jogo sem suporte de ficha.',
         'Automático escolhe pela ficha de cada personagem; a definição Sistema de jogo fixa um para todo o jogo.',

@@ -43,11 +43,12 @@ const TRANSLATION = {
     passive: '被動',
     other: '死亡豁免與其他',
     check: '骰子',
-    flat: '固定檢定',
+    flat: '平骰檢定',
   },
   rollLabels: {
     save: '{name}豁免',
     ability: '{name}檢定',
+    lore: '學識：{name}',
   },
   rollNames: {
     str: '力量',
@@ -88,10 +89,10 @@ const TRANSLATION = {
     death: '死亡豁免',
     initiative: '先攻',
     concentration: '專注',
-    flat_concealed: '固定檢定（隱蔽，DC 5）',
-    flat_hidden: '固定檢定（隱藏，DC 11）',
-    flat_persistent: '固定檢定（持續傷害，DC 15）',
-    flat_custom: '固定檢定',
+    flat_concealed: '平骰檢定（隱蔽，DC 5）',
+    flat_hidden: '平骰檢定（隱藏，DC 11）',
+    flat_persistent: '平骰檢定（持續傷害，DC 15）',
+    flat_custom: '平骰檢定',
     recovery: '恢復檢定',
     check_d20: 'd20 + 調整值',
     check_d100: 'd100 低於目標',
@@ -163,7 +164,7 @@ const TRANSLATION = {
     intro:
       '點擊下面的按鈕。它會**從你自己的瀏覽器**送出一次小小的秘密擲骰，藉此得知這個遊戲是否有 Roll20 的秘密擲骰。',
     legacyHint:
-      '如果 Roll20 顯示 **Unrecognized command**，這個遊戲使用的是舊版客戶端：請點擊**舊版客戶端**。之後 GMEyesOnly 會一律送出自己的卡片。',
+      '如果 Roll20 顯示 **Unrecognized command**，這個遊戲使用的是Legacy 客戶端：請點擊**Legacy 客戶端**。之後 GMEyesOnly 會一律送出自己的卡片。',
     works:
       '這個遊戲可以使用秘密擲骰。GMEyesOnly 現在會把卡片交給 Roll20，只在需要時補上 DC、結果和公開。',
     learned:
@@ -174,7 +175,7 @@ const TRANSLATION = {
   support: {
     unknown: '尚未檢查',
     yes: 'Roll20 會顯示秘密卡',
-    no: '舊版客戶端：GMEyesOnly 顯示自己的卡片',
+    no: 'Legacy 客戶端：GMEyesOnly 顯示自己的卡片',
     since: '{status}（自 {date} 起）',
   },
   party: {
@@ -250,7 +251,7 @@ const TRANSLATION = {
   },
   buttons: {
     menu: '選單',
-    rollSelected: '為選取的擲骰',
+    rollSelected: '為選取標記擲骰',
     groupRoll: '團體擲骰',
     party: '隊伍',
     deathSaves: '死亡豁免',
@@ -268,7 +269,7 @@ const TRANSLATION = {
     status: '狀態',
     check: '檢查',
     checkNow: '檢查秘密擲骰',
-    legacy: '舊版客戶端',
+    legacy: 'Legacy 客戶端',
     works: '成功了',
     reveal: '公開',
     revealShort: '公開',
@@ -397,7 +398,7 @@ const TRANSLATION = {
     group: 'GM：為每位勾選的隊伍成員擲骰；一張團體卡片顯示通過或失敗。',
     party: 'GM：打開隊伍講義，勾選參加團體擲骰的人。',
     deathsaves: 'GM：為所有瀕死者（DeathTracker）或選取的標記進行秘密死亡豁免。',
-    reveal: 'GM：把秘密擲骰給擲骰者看，或用「all」給所有人看。',
+    reveal: 'GM：向擲骰者公開秘密擲骰，或用「all」向所有人公開。',
     reroll: 'GM：以相同選擇再擲一次。',
     log: 'GM：打開秘密擲骰紀錄講義（「clear」會清空）。',
     tray: 'GM：建立秘密和超秘密骰盤講義。',
@@ -417,7 +418,7 @@ const TRANSLATION = {
     partyTitle: '隊伍與紀錄',
     partyDesc: '誰參加團體擲骰，以及至今所有秘密擲骰。',
     triggersTitle: '觸發點',
-    triggersDesc: '為踩到的人擲骰的陷阱標記。',
+    triggersDesc: '有人踩上時就為其擲骰的陷阱標記。',
     toolsDesc: '設定、秘密擲骰檢查、狀態和說明。',
     footer: '完整說明在「{help}」講義中。',
   },
@@ -433,7 +434,7 @@ const TRANSLATION = {
       heading: '快速開始',
       steps: [
         '輸入 !eyesonly（或打開指令面板）並點擊檢查。檢查會告訴你這個遊戲是否有 Roll20 的秘密擲骰卡。',
-        '選取一個標記並點擊為選取的擲骰：依序選擇擲骰類別、擲骰，再選選項。',
+        '選取一個標記並點擊為選取標記擲骰：依序選擇擲骰類別、擲骰，再選選項。',
         '玩家輸入 !eyesonly 為自己的角色擲骰。',
         '要隊伍擲骰，打開隊伍，勾選參加的人並點擊一項擲骰。',
         '時機到了，就點擊卡片上的公開。',
@@ -444,7 +445,7 @@ const TRANSLATION = {
       points: [
         '每次擲骰都以真正的 /sr 或 /ssr 送出，所以在支援的遊戲中，GM 會看到 Roll20 自己的秘密卡。',
         '當有 Roll20 卡片無法顯示的內容（DC、成功或失敗、團體擲骰、死亡豁免）時，後面會接一行簡短的 GM 訊息，附上結果和公開按鈕。',
-        '在使用 Roll20 舊版客戶端的遊戲中，秘密擲骰完全不會顯示，所以 GMEyesOnly 會改送附有擲骰結果的自己的卡片。在執行檢查之前，它也會送出自己的卡片，所以什麼都不會遺漏。',
+        '在使用 Roll20 Legacy 客戶端的遊戲中，秘密擲骰完全不會顯示，所以 GMEyesOnly 會改送附有擲骰結果的自己的卡片。在執行檢查之前，它也會送出自己的卡片，所以什麼都不會遺漏。',
         '進行秘密擲骰的玩家會看到「你已向 GM 送出一次秘密擲骰」，與 Roll20 相同。超秘密擲骰則不會讓玩家看到任何東西。',
         '手動輸入的秘密擲骰，或用 Roll20 擲骰器或標記反應進行的秘密擲骰，也會被記錄。',
       ],
@@ -454,7 +455,7 @@ const TRANSLATION = {
       points: [
         '玩家從 !eyesonly 或秘密骰盤為自己控制的角色擲骰。',
         '玩家進行秘密擲骰；除非開啟「玩家可以超秘密擲骰」，超秘密擲骰只供 GM 使用。',
-        '調整值取自角色卡，所以玩家不需要知道屬性名稱。',
+        '調整值取自角色卡，所以玩家不需要知道角色卡的欄位名稱。',
       ],
     },
     group: {
@@ -499,7 +500,7 @@ const TRANSLATION = {
       heading: '遊戲系統',
       points: [
         'D&D 5e，2014 與 2024 角色卡：豁免、屬性檢定、全部 18 項技能、被動察覺、調查和洞悉、死亡豁免、先攻和專注，支援優勢和劣勢。',
-        'Pathfinder 2e（Roll20 角色卡）：豁免、察覺、技能和所有學識、固定檢定和恢復檢定，支援四種成功程度。',
+        'Pathfinder 2e（Roll20 角色卡）：豁免、察覺、技能和所有學識、平骰檢定和恢復檢定，支援四種成功程度。',
         '通用：d20 + 調整值、d100 低於目標、2d6、3d6 和 6 中 X，適用於沒有角色卡支援的任何遊戲。',
         '自動會依每個角色的角色卡選擇；遊戲系統設定可為整個遊戲固定一種。',
       ],
@@ -533,14 +534,14 @@ const TRANSLATION = {
     settings: {
       heading: '設定',
       intro: '用 !eyesonly set 或設定按鈕修改設定。',
-      colKey: '鍵',
+      colKey: '鍵名',
       colName: '設定',
       colDesc: '作用',
     },
     troubleshooting: {
       heading: '疑難排解',
       points: [
-        '沒有顯示 Roll20 秘密卡：遊戲可能使用舊版客戶端。執行檢查（!eyesonly check）；之後 GMEyesOnly 會送出自己的卡片。',
+        '沒有顯示 Roll20 秘密卡：遊戲可能使用Legacy 客戶端。執行檢查（!eyesonly check）；之後 GMEyesOnly 會送出自己的卡片。',
         '調整值顯示 +0：角色卡上沒有該數值。卡片會顯示「角色卡上找不到」。',
         'D&D 2024 角色卡需要支援 getSheetItem 的沙盒（API 伺服器 v1.5 或 Experimental）。',
         '超秘密擲骰送達時，Roll20 仍可能播放聊天音效。',
@@ -551,7 +552,7 @@ const TRANSLATION = {
       body: '用 !eyesonly set language <code> 選擇語言。',
       colCode: '代碼',
       colName: '語言',
-      colNative: '原文名稱',
+      colNative: '本地名稱',
       switch: '點選代碼即可切換到該語言。',
     },
     credits: {

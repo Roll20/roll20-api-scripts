@@ -20,11 +20,11 @@ const TRANSLATION = {
     journal: 'Dispense',
   },
   welcome: {
-    body: '**GMEyesOnly {version}** è pronto. Apri il menu per fare tiri segreti, o esegui la verifica per vedere se questa partita mostra le schede dei tiri segreti di Roll20.',
+    body: '**GMEyesOnly {version}** è pronto. Apri il menu per fare tiri segreti, o esegui la verifica per vedere se questa partita mostra i riquadri dei tiri segreti di Roll20.',
   },
   ready: {
     body: '**GMEyesOnly {version}** è pronto.',
-    hint: "Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
+    hint: "Per vedere un breve riquadro di avvio ogni volta che parte la sandbox dell'API, attiva «{setting}» nelle Impostazioni.",
   },
   menu: {
     rolls: 'Tiri segreti',
@@ -41,14 +41,15 @@ const TRANSLATION = {
     save: 'Tiri salvezza',
     ability: 'Prove di caratteristica',
     skill: 'Abilità',
-    passive: 'Passivo',
-    other: 'Tiro contro morte e altro',
+    passive: 'Passivi',
+    other: 'Contro morte e altri',
     check: 'Dadi',
     flat: 'Prove secche',
   },
   rollLabels: {
     save: 'Tiro salvezza su {name}',
     ability: 'Prova di {name}',
+    lore: 'Conoscenze: {name}',
   },
   rollNames: {
     str: 'Forza',
@@ -135,7 +136,7 @@ const TRANSLATION = {
     noResult: 'Roll20 non ha restituito un risultato. Riprova, o controlla i dadi.',
     notOnSheet: 'Non trovato sulla scheda: tirato con +0.',
     supportUnknown:
-      'Questa scheda è qui perché la scheda segreta di Roll20 potrebbe non comparire in questa partita.',
+      'Questo riquadro è qui perché il riquadro segreto di Roll20 potrebbe non comparire in questa partita.',
     revealedTo: 'Mostrato a {count} giocatore/i.',
     revealedNobody:
       'Nessun giocatore controlla questo personaggio, quindi l’ha visto solo il Master.',
@@ -144,20 +145,21 @@ const TRANSLATION = {
     sent: 'Hai inviato un tiro segreto al Master',
   },
   group: {
-    passes: '{passes} su {total} superati.',
+    passes: '{passes} su {total} riusciti.',
     skipped: 'Nessun tiro simile per: {names}',
     revealedTo: 'Mostrato ai giocatori di: {names}',
     revealedNobody: 'Nessun giocatore controlla: {names}',
   },
   death: {
     prompt: '**{name}** sta morendo.',
-    count: 'Tiri contro morte: **{s}** successi, **{f}** fallimenti.',
+    count: 'Tiri salvezza contro morte: **{s}** successi, **{f}** fallimenti.',
     stable: '**{name}** è stabile.',
     dead: '**{name}** è morto.',
     revive: '**{name}** ha ottenuto un 20 naturale e recupera 1 punto ferita.',
     written: 'Scritto sulla scheda.',
-    notWritten: 'Non scritto sulla scheda (impostazione «Registra i tiri contro morte»).',
-    nobody: 'Nessuno sta morendo. Seleziona delle pedine per tirare i loro tiri contro morte.',
+    notWritten: 'Non scritto sulla scheda (impostazione «Registra i tiri salvezza contro morte»).',
+    nobody:
+      'Nessuno sta morendo. Seleziona delle pedine per tirare i loro tiri salvezza contro morte.',
     recovered: '**{name}** non sta più morendo (Morente {from} → 0).',
     dyingNow: '**{name}**: Morente {from} → {to}.',
     recoveryManual: 'Cambia il valore Morente sulla scheda.',
@@ -166,18 +168,18 @@ const TRANSLATION = {
     intro:
       'Fai clic sul pulsante qui sotto. Invia un piccolo tiro segreto **dal tuo browser**, che mostra se questa partita ha i tiri segreti di Roll20.',
     legacyHint:
-      'Se Roll20 risponde **Unrecognized command**, questa partita usa il client Legacy: fai clic su **Client Legacy**. GMEyesOnly invierà allora sempre la propria scheda.',
+      'Se Roll20 risponde **Unrecognized command**, questa partita usa il client Legacy: fai clic su **Client Legacy**. GMEyesOnly invierà allora sempre il proprio riquadro.',
     works:
-      'I tiri segreti funzionano in questa partita. GMEyesOnly ora lascia le schede a Roll20 e aggiunge solo CD, esito e Rivela quando c’è qualcosa da aggiungere.',
+      'I tiri segreti funzionano in questa partita. GMEyesOnly ora lascia i riquadri a Roll20 e aggiunge solo CD, esito e Rivela quando c’è qualcosa da aggiungere.',
     learned:
-      'Un tiro segreto digitato in questa partita ha raggiunto GMEyesOnly, quindi qui compaiono le schede segrete di Roll20. GMEyesOnly smetterà di ripeterle.',
+      'Un tiro segreto digitato in questa partita ha raggiunto GMEyesOnly, quindi qui compaiono i riquadri segreti di Roll20. GMEyesOnly smetterà di ripeterle.',
     recorded: 'Supporto dei tiri segreti: **{status}**.',
     status: 'Supporto dei tiri segreti: **{status}**.',
   },
   support: {
     unknown: 'non ancora verificato',
-    yes: 'Roll20 mostra le schede segrete',
-    no: 'Client Legacy: GMEyesOnly mostra le proprie schede',
+    yes: 'Roll20 mostra i riquadri segreti',
+    no: 'Client Legacy: GMEyesOnly mostra i propri riquadri',
     since: '{status} (dal {date})',
   },
   party: {
@@ -195,7 +197,7 @@ const TRANSLATION = {
     intro:
       'Fai clic per tirare in segreto: il Master vede il risultato; tu vedi «Hai inviato un tiro segreto al Master».',
     superIntro:
-      'Tiri super-segreti: nessuno tranne il Master sa che sono avvenuti. Il Dice Roller di Roll20 non ha una scheda Super-Secret.',
+      'Tiri super-segreti: nessuno tranne il Master sa che sono avvenuti. Il Dice Roller di Roll20 non ha la scheda Super-Secret.',
     advantage: 'Vantaggio',
     disadvantage: 'Svantaggio',
     modifier: '+ modificatore',
@@ -224,7 +226,7 @@ const TRANSLATION = {
     reset: '{count} innesco/i di nuovo pronto/i.',
     none: 'Ancora nessun innesco.',
     howTo:
-      'Seleziona una pedina (una nascosta sul livello del GM va bene), poi: !eyesonly trigger set save dex --dc 13',
+      'Seleziona una pedina (una nascosta sul livello del Master va bene), poi: !eyesonly trigger set save dex --dc 13',
     fired: 'Innesco: **{area}**',
     noRoll: '**{name}** ha fatto scattare un innesco, ma la sua scheda non ha il tiro «{roll}».',
     unnamed: 'innesco senza nome',
@@ -238,7 +240,7 @@ const TRANSLATION = {
     version: 'Versione',
     support: 'Supporto dei tiri segreti',
     pack: 'Sistema',
-    partyPack: 'Tiri di gruppo da',
+    partyPack: 'Tiri di gruppo secondo',
     triggers: 'Inneschi',
     mods: 'Altre Mod trovate',
     noMods: 'nessuna',
@@ -260,8 +262,8 @@ const TRANSLATION = {
     rollSelected: 'Tira per i selezionati',
     groupRoll: 'Tiro di gruppo',
     party: 'Gruppo',
-    deathSaves: 'Tiri contro morte',
-    deathSave: 'Tiro contro morte segreto',
+    deathSaves: 'Tiri salvezza contro morte',
+    deathSave: 'Tiro salvezza contro morte segreto',
     deathSaveSuper: 'Super-segreto',
     dice: 'Dadi',
     diceSecret: 'Dadi segreti',
@@ -310,15 +312,16 @@ const TRANSLATION = {
     cannotReroll: 'Quel tiro non si può ripetere.',
     nobodyRolled: 'Nessuno ha potuto fare quel tiro.',
     nobodyRolledHint: 'Spunta i membri del gruppo nella dispensa Gruppo (!eyesonly party).',
-    noDeathSave: '{name} non ha un tiro contro morte su questa scheda.',
+    noDeathSave: '{name} non ha un tiro salvezza contro morte su questa scheda.',
     triggerUsage: 'Seleziona la pedina o le pedine di innesco e indica quale tiro.',
     unknownCommand: 'Comando sconosciuto: {command}',
-    groupDeath: 'I tiri contro morte si fanno per chi sta morendo: usa Tiri contro morte.',
+    groupDeath:
+      'I tiri salvezza contro morte si fanno per chi sta morendo: usa Tiri salvezza contro morte.',
   },
   settings: {
     language: {
       label: 'Lingua',
-      desc: 'Lingua di menu, schede e dispense.',
+      desc: 'Lingua di menu, riquadri e dispense.',
     },
     pack: {
       label: 'Sistema di gioco',
@@ -341,7 +344,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Chiedi una CD',
-      desc: 'A ogni tiro, solo nei tiri di gruppo, o mai. Viene chiesto solo al GM.',
+      desc: 'A ogni tiro, solo nei tiri di gruppo, o mai. Viene chiesto solo al Master.',
       options: { always: 'Ogni tiro', group: 'Tiri di gruppo', never: 'Mai' },
     },
     askOptions: {
@@ -350,10 +353,10 @@ const TRANSLATION = {
     },
     revealEvery: {
       label: 'Pulsante Rivela su ogni tiro',
-      desc: 'Aggiungi una riga per il Master con Rivela anche senza CD (partite in cui Roll20 mostra la propria scheda).',
+      desc: 'Aggiungi una riga per il Master con Rivela anche senza CD (partite in cui Roll20 mostra il proprio riquadro).',
     },
     revealTo: {
-      label: 'Rivela mostra a',
+      label: 'Rivela a',
       desc: 'Chi ha tirato e i giocatori del personaggio, o tutti.',
       options: { roller: 'Chi ha tirato', all: 'Tutti' },
     },
@@ -362,8 +365,8 @@ const TRANSLATION = {
       desc: 'Includi la CD e l’esito quando un tiro viene rivelato.',
     },
     groupRoll20Cards: {
-      label: 'I tiri di gruppo mostrano le schede di Roll20',
-      desc: 'No: un tiro di gruppo invia una sola scheda di gruppo invece di una scheda di Roll20 per personaggio.',
+      label: 'I tiri di gruppo mostrano i riquadri di Roll20',
+      desc: 'No: un tiro di gruppo invia un solo riquadro di gruppo invece di un riquadro di Roll20 per personaggio.',
     },
     playerTray: {
       label: 'I giocatori ricevono il vassoio dei dadi segreto',
@@ -374,17 +377,17 @@ const TRANSLATION = {
       desc: 'Quanti tiri mostra il Registro dei tiri segreti.',
     },
     deathSaveRecord: {
-      label: 'Registra i tiri contro morte',
-      desc: 'D&D 5e: spunta le caselle dei tiri contro morte sulla scheda, così DeathTracker o HealthColors li contano. Il giocatore morente può vedere le caselle.',
-      options: { sheet: 'Sulla scheda', off: 'Solo scheda in chat' },
+      label: 'Registra i tiri salvezza contro morte',
+      desc: 'D&D 5e: spunta le caselle dei tiri salvezza contro morte sulla scheda, così DeathTracker o HealthColors li contano. Il giocatore morente può vedere le caselle.',
+      options: { sheet: 'Sulla scheda', off: 'Solo riquadro' },
     },
     deathSavePrompt: {
       label: 'Avvisa quando un PG sta morendo',
-      desc: 'Con DeathTracker: sussurra al Master un pulsante per il tiro contro morte quando un personaggio giocante inizia a morire.',
+      desc: 'Con DeathTracker: sussurra al Master un pulsante per il tiro salvezza contro morte quando un personaggio giocante inizia a morire.',
     },
     deathSaveTurn: {
       label: 'Avvisa all’inizio del suo turno',
-      desc: 'Con DeathTracker: sussurra al Master un pulsante per il tiro contro morte quando arriva il turno di un personaggio morente.',
+      desc: 'Con DeathTracker: sussurra al Master un pulsante per il tiro salvezza contro morte quando arriva il turno di un personaggio morente.',
     },
     triggerOnce: {
       label: 'Gli inneschi tirano',
@@ -396,8 +399,8 @@ const TRANSLATION = {
       },
     },
     showReadyMessage: {
-      label: 'Mostra il messaggio di pronto al caricamento',
-      desc: "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
+      label: 'Mostra il messaggio di avvio al caricamento',
+      desc: "Sussurra al Master un breve riquadro con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
     },
   },
   help: {
@@ -405,17 +408,18 @@ const TRANSLATION = {
     roll: 'Tira per la pedina o le pedine selezionate o per il tuo personaggio, es. «roll skill stealth --dc 15 --ssr».',
     ids: 'Tira per queste pedine o personaggi invece di quelli selezionati.',
     dice: 'Tira dadi semplici in segreto, es. «dice 2d6+1 --ssr».',
-    group: 'Master: tira per ogni membro spuntato; una scheda di gruppo con successo o fallimento.',
+    group:
+      'Master: tira per ogni membro spuntato; un riquadro di gruppo con successo o fallimento.',
     party: 'Master: apri la dispensa Gruppo per spuntare chi partecipa ai tiri di gruppo.',
     deathsaves:
-      'Master: tiri contro morte segreti per chiunque stia morendo (DeathTracker), o per le pedine selezionate.',
+      'Master: tiri salvezza contro morte segreti per chiunque stia morendo (DeathTracker), o per le pedine selezionate.',
     reveal: 'Master: mostra un tiro segreto a chi l’ha fatto, o a tutti con «all».',
     reroll: 'Master: ritiralo con le stesse scelte.',
     log: 'Master: apri la dispensa Registro dei tiri segreti («clear» la svuota).',
     tray: 'Master: crea le dispense Vassoio dei dadi segreto e super-segreto.',
     triggerSet: 'Master: rendi la pedina o le pedine selezionate un innesco di trappola.',
     trigger: 'Master: rimuovi, elenca o ripristina gli inneschi.',
-    check: 'Master: verifica se questa partita mostra le schede segrete di Roll20.',
+    check: 'Master: verifica se questa partita mostra i riquadri segreti di Roll20.',
     set: 'Master: mostra o cambia le impostazioni.',
     status: 'Master: versione, supporto dei tiri segreti e altre Mod trovate.',
     journal: 'Master: ricrea le dispense.',
@@ -439,24 +443,24 @@ const TRANSLATION = {
     footer: 'I pulsanti per ogni comando sono nella dispensa «{deck}».',
     overview: {
       heading: 'Panoramica',
-      body: 'GMEyesOnly rende facili i tiri segreti (/sr) e super-segreti (/ssr) di Roll20: i menu per tiri salvezza, prove di caratteristica, abilità e tiri contro morte leggono il modificatore dalla scheda, il Master vede successo o fallimento rispetto a una CD, i tiri si possono rivelare in seguito, e un registro li conserva tutti. Sono inclusi tiri di gruppo, vassoi dei dadi e inneschi di trappole. Funziona con qualsiasi gioco: D&D 5e (schede 2014 e 2024) e Pathfinder 2e hanno i loro tiri integrati, e i dadi semplici funzionano ovunque.',
+      body: 'GMEyesOnly rende facili i tiri segreti (/sr) e super-segreti (/ssr) di Roll20: i menu per tiri salvezza, prove di caratteristica, abilità e tiri salvezza contro morte leggono il modificatore dalla scheda, il Master vede successo o fallimento rispetto a una CD, i tiri si possono rivelare in seguito, e un registro li conserva tutti. Sono inclusi tiri di gruppo, vassoi dei dadi e inneschi di trappole. Funziona con qualsiasi gioco: D&D 5e (schede 2014 e 2024) e Pathfinder 2e hanno i loro tiri integrati, e i dadi semplici funzionano ovunque.',
     },
     quickStart: {
       heading: 'Per iniziare',
       steps: [
-        'Digita !eyesonly (o apri il Command Deck) e fai clic su Verifica. La verifica mostra se questa partita ha le schede dei tiri segreti di Roll20.',
+        'Digita !eyesonly (o apri il Command Deck) e fai clic su Verifica. La verifica mostra se questa partita ha i riquadri dei tiri segreti di Roll20.',
         'Seleziona una pedina e fai clic su Tira per i selezionati: scegli un tipo di tiro, poi il tiro, poi le opzioni.',
         'I giocatori digitano !eyesonly per tirare per i propri personaggi.',
         'Per un tiro di gruppo, apri Gruppo, spunta chi partecipa e fai clic su un tiro.',
-        'Fai clic su Rivela su una scheda quando arriva il momento.',
+        'Fai clic su Rivela in un riquadro quando arriva il momento.',
       ],
     },
     cards: {
       heading: 'Cosa vede il Master',
       points: [
-        'Ogni tiro viene inviato come un vero /sr o /ssr, quindi nelle partite che li hanno il Master vede la scheda segreta di Roll20.',
-        'Quando c’è qualcosa che la scheda di Roll20 non può mostrare (una CD, successo o fallimento, un tiro di gruppo, un tiro contro morte), segue una breve riga per il Master con l’esito e un pulsante Rivela.',
-        'Nelle partite con il client Legacy di Roll20, i tiri segreti non compaiono affatto, quindi GMEyesOnly invia invece la propria scheda con il tiro. Finché la verifica non è stata eseguita, invia comunque la propria scheda, così non si perde nulla.',
+        'Ogni tiro viene inviato come un vero /sr o /ssr, quindi nelle partite che li hanno il Master vede il riquadro segreto di Roll20.',
+        'Quando c’è qualcosa che il riquadro di Roll20 non può mostrare (una CD, successo o fallimento, un tiro di gruppo, un tiro salvezza contro morte), segue una breve riga per il Master con l’esito e un pulsante Rivela.',
+        'Nelle partite con il client Legacy di Roll20, i tiri segreti non compaiono affatto, quindi GMEyesOnly invia invece il proprio riquadro con il tiro. Finché la verifica non è stata eseguita, invia comunque il proprio riquadro, così non si perde nulla.',
         'Un giocatore che fa un tiro segreto vede «Hai inviato un tiro segreto al Master», come in Roll20. Un tiro super-segreto non mostra nulla al giocatore.',
         'Anche i tiri segreti digitati a mano, o fatti con il Dice Roller di Roll20 o con le Reazioni delle pedine, vengono registrati.',
       ],
@@ -473,18 +477,18 @@ const TRANSLATION = {
       heading: 'Tiri di gruppo',
       points: [
         'La dispensa Gruppo elenca ogni personaggio giocante (controllato da un giocatore, o personaggio giocante secondo la sua scheda) con una casella. Fai clic su un nome per spuntarlo o togliere la spunta; Tutti, Nessuno e Pagina dei giocatori li impostano tutti.',
-        'Fai clic su un tiro nella dispensa Gruppo, o su Tiro di gruppo nel menu, per tirare per tutti gli spuntati. Una scheda di gruppo mostra ogni totale e successo o fallimento.',
-        'Rivela a ogni giocatore, Rivela a tutti, o rivela una riga alla volta. Con Rivela a ogni giocatore, ogni giocatore vede solo il proprio tiro e il GM riceve un unico riepilogo.',
-        'Anche selezionare più pedine e tirare crea una scheda di gruppo.',
+        'Fai clic su un tiro nella dispensa Gruppo, o su Tiro di gruppo nel menu, per tirare per tutti gli spuntati. Un riquadro di gruppo mostra ogni totale e il successo o il fallimento.',
+        'Rivela a ogni giocatore, Rivela a tutti, o rivela una riga alla volta. Con Rivela a ogni giocatore, ogni giocatore vede solo il proprio tiro e il Master riceve un unico riepilogo.',
+        'Anche selezionare più pedine e tirare crea un riquadro di gruppo.',
         'La Percezione passiva e gli altri valori passivi non richiedono dadi.',
       ],
     },
     deathSaves: {
-      heading: 'Tiri contro morte',
+      heading: 'Tiri salvezza contro morte',
       points: [
         'Tiri salvezza contro morte di D&D 5e: 10 o più è un successo, un 1 naturale conta come due fallimenti, un 20 naturale riporta il personaggio in piedi con 1 punto ferita. Tre successi: stabile; tre fallimenti: morto.',
-        'Con «Registra i tiri contro morte» attivo, GMEyesOnly spunta le caselle della scheda, e DeathTracker o HealthColors le contano come al solito. Il giocatore morente può vedere le caselle sulla sua scheda.',
-        'Con DeathTracker installato, il Master riceve un pulsante per il tiro contro morte quando un personaggio giocante inizia a morire, e !eyesonly deathsaves tira per chiunque stia morendo.',
+        'Con «Registra i tiri salvezza contro morte» attivo, GMEyesOnly spunta le caselle della scheda, e DeathTracker o HealthColors le contano come al solito. Il giocatore morente può vedere le caselle sulla sua scheda.',
+        'Con DeathTracker installato, il Master riceve un pulsante per il tiro salvezza contro morte quando un personaggio giocante inizia a morire, e !eyesonly deathsaves tira per chiunque stia morendo.',
         'Pathfinder 2e: la prova di recupero usa CD 10 + il valore Morente; cambia Morente sulla scheda dopo.',
       ],
     },
@@ -492,7 +496,7 @@ const TRANSLATION = {
       heading: 'Vassoi dei dadi',
       points: [
         'Il vassoio dei dadi super-segreto (solo Master) e il vassoio dei dadi segreto sono disposti come il Dice Roller di Roll20: un clic tira da 1 a 6 dadi di qualsiasi tipo.',
-        'Il Dice Roller di Roll20 non ha una scheda Super-Secret; il vassoio dei dadi super-segreto colma questa lacuna.',
+        'Il Dice Roller di Roll20 non ha la scheda Super-Secret; il vassoio dei dadi super-segreto colma questa lacuna.',
         'Il vassoio dei dadi segreto arriva ai giocatori solo quando «I giocatori ricevono il vassoio dei dadi segreto» è attivo.',
         'I pulsanti sotto la griglia aprono il menu dei tiri per la pedina selezionata.',
       ],
@@ -500,19 +504,19 @@ const TRANSLATION = {
     triggers: {
       heading: 'Inneschi di trappole',
       points: [
-        'Seleziona una pedina (una pedina nascosta sul livello del GM va bene) ed esegui !eyesonly trigger set save dex --dc 13.',
+        'Seleziona una pedina (una pedina nascosta sul livello del Master va bene) ed esegui !eyesonly trigger set save dex --dc 13.',
         'Quando la pedina di un personaggio giocante si ferma al suo interno, GMEyesOnly tira in super-segreto per lui e sussurra il risultato al Master.',
         '--once each: ogni personaggio tira una volta; --once first: solo il primo personaggio; --once always: ogni volta che una pedina entra.',
-        '--radius 2 usa un cerchio di 2 quadretti attorno all’innesco invece della sua dimensione.',
+        '--radius 2 usa un cerchio di 2 quadretti della griglia attorno all’innesco invece della sua dimensione.',
         'Anche gli spostamenti fatti con TokenMod vengono rilevati.',
       ],
     },
     systems: {
       heading: 'Sistemi di gioco',
       points: [
-        'D&D 5e, schede 2014 e 2024: tiri salvezza, prove di caratteristica, tutte le 18 abilità, Percezione, Indagare e Intuizione passive, tiri contro morte, iniziativa e concentrazione, con vantaggio e svantaggio.',
-        'Pathfinder 2e (scheda di Roll20): tiri salvezza, Percezione, abilità e ogni Sapere, prove secche e prove di recupero, con quattro gradi di successo.',
-        'Generico: d20 + modificatore, d100 sotto un bersaglio, 2d6, 3d6 e X su 6, per qualsiasi gioco senza supporto della scheda.',
+        'D&D 5e, schede 2014 e 2024: tiri salvezza, prove di caratteristica, tutte le 18 abilità, Percezione, Indagare e Intuizione passive, tiri salvezza contro morte, iniziativa e concentrazione, con vantaggio e svantaggio.',
+        'Pathfinder 2e (scheda di Roll20): tiri salvezza, Percezione, abilità e tutte le Conoscenze, prove secche e prove di recupero, con quattro gradi di successo.',
+        'Generico: d20 + modificatore, d100 sotto un bersaglio, 2d6, 3d6 e X su 6, per qualsiasi gioco senza una scheda supportata.',
         'Automatico sceglie in base alla scheda di ogni personaggio; l’impostazione Sistema di gioco ne fissa uno per tutta la partita.',
       ],
     },
@@ -529,8 +533,8 @@ const TRANSLATION = {
     mods: {
       heading: 'Con altre Mod',
       points: [
-        'DeathTracker: pulsanti per i tiri contro morte di chi sta morendo, e i tiri contro morte sulla scheda vengono contati subito.',
-        'HealthColors: i tiri contro morte scritti sulla scheda vengono contati come al solito.',
+        'DeathTracker: pulsanti per i tiri salvezza contro morte di chi sta morendo, e i tiri salvezza contro morte sulla scheda vengono contati subito.',
+        'HealthColors: i tiri salvezza contro morte scritti sulla scheda vengono contati come al solito.',
         'TokenMod: le pedine di innesco vedono gli spostamenti fatti con TokenMod.',
         'Altre Mod possono tirare in segreto tramite GMEyesOnly.roll() e ricevere ogni tiro con GMEyesOnly.onRoll(); vedi il README.',
       ],
@@ -552,8 +556,8 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Risoluzione dei problemi',
       points: [
-        'Non compare nessuna scheda segreta di Roll20: la partita potrebbe usare il client Legacy. Esegui la verifica (!eyesonly check); GMEyesOnly invierà allora le proprie schede.',
-        'Un modificatore mostra +0: la scheda non ha quel valore. La scheda in chat dice «Non trovato sulla scheda».',
+        'Non compare nessun riquadro segreto di Roll20: la partita potrebbe usare il client Legacy. Esegui la verifica (!eyesonly check); GMEyesOnly invierà allora i propri riquadri.',
+        'Un modificatore mostra +0: la scheda non ha quel valore. Il riquadro dice «Non trovato sulla scheda».',
         'Le schede di D&D 2024 richiedono la sandbox che supporta getSheetItem (server API v1.5 o Experimental).',
         'Roll20 potrebbe comunque riprodurre il suono della chat quando arriva un tiro super-segreto.',
       ],
