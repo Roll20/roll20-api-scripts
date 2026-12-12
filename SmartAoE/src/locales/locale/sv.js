@@ -8,7 +8,7 @@ const TRANSLATION = {
     macro: 'Makro för besvärjelsemallar',
   },
   welcome: {
-    body: '**SmartAoE {version}** är redo. Markera besvärjarens token och välj en besvärjelsemall, eller öppna hjälpdokumentet för alla alternativ.',
+    body: '**SmartAoE {version}** är redo. Markera besvärjarens token och välj en besvärjelsemall, eller öppna hjälp-handouten för alla alternativ.',
   },
   ready: {
     body: '**SmartAoE {version}** är redo.',
@@ -53,7 +53,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Språk',
-      desc: 'Språk för menyer, meddelanden, chattkort och hjälpdokumentet.',
+      desc: 'Språk för menyer, meddelanden, chattkort och hjälp-handouten.',
     },
     spellRules: {
       label: 'Besvärjelseregler',
@@ -65,7 +65,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Visa startkortet vid laddning',
-      desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till spelledaren varje gång API-sandlådan startar.',
+      desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
     },
   },
   spells: {
@@ -98,8 +98,8 @@ const TRANSLATION = {
     },
   },
   messages: {
-    helpLink: 'Öppna hjälpdokumentet för SmartAoE',
-    helpMissing: 'Kunde inte skapa hjälpdokumentet; se API-konsolen.',
+    helpLink: 'Öppna hjälp-handouten för SmartAoE',
+    helpMissing: 'Kunde inte skapa hjälp-handouten; se API-konsolen.',
     cacheCleared:
       'SmartAoE-cachen har rensats och alla AoE har kopplats loss. AoE som fortfarande ligger på kartan måste tas bort för hand.',
     characterMade:
@@ -119,7 +119,7 @@ const TRANSLATION = {
     moveFirst: 'Flytta AoE:ns kontrolltoken för att rita området innan du utlöser det.',
   },
   errors: {
-    gmOnly: 'Bara spelledaren kan göra det.',
+    gmOnly: 'Bara SL kan göra det.',
     badSetting: '"{value}" är inte ett värde för inställningen {key}.',
     badSettingHint: 'Öppna Inställningar och välj ett värde i listan.',
     selectToken: 'Markera en token eller ange ett token-id för att fortsätta.',
@@ -178,7 +178,7 @@ const TRANSLATION = {
     subtitle: 'Hjälp och referens',
     overview: {
       heading: 'Översikt',
-      body: 'SmartAoE ritar verkansområden på kartor med rutnät och avgör konsekvent vilka rutor och varelser som är innanför. Den kan slå räddningsslag, ge skada (med motstånd, sårbarheter och immuniteter), lägga till tillståndsmarkörer och skicka ett resultatkort till chatten. Det här dokumentet är bara för spelledaren och byggs om varje gång Moden laddas.',
+      body: 'SmartAoE ritar verkansområden på kartor med rutnät och avgör konsekvent vilka rutor och varelser som är innanför. Den kan slå räddningsslag, ge skada (med motstånd, sårbarheter och immuniteter), lägga till tillståndsmarkörer och skicka ett resultatkort till chatten. Den här handouten är bara för SL och byggs om varje gång Moden laddas.',
     },
     quickStart: {
       heading: 'Snabbstart',
@@ -214,8 +214,8 @@ const TRANSLATION = {
       spells:
         'Viska menyn med besvärjelsemallar; lägg till 2014, 2024, tce eller all för en annan lista, eller macro för att skapa makrot AoESpells.',
       spell: 'Skapa AoE:n för en besvärjelsemall för den markerade token; extra parametrar läggs till efter.',
-      set: 'Visa inställningarna, eller ändra en (bara spelledaren).',
-      help: 'Bygg om det här hjälpdokumentet och viska en länk till det.',
+      set: 'Visa inställningarna, eller ändra en (bara SL).',
+      help: 'Bygg om den här hjälp-handouten och viska en länk till den.',
       trigger:
         'Utlös AoE:n för den markerade kontrolltoken (eller den vars id anges) på allt som är innanför. Det går också att markera en av AoE:ns rutor.',
       query:
@@ -404,7 +404,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Språk',
-      body: 'SmartAoEs menyer, meddelanden, chattkort och det här dokumentet kan visas på dessa språk. Besvärjelsenamn och --parameters förblir på engelska.',
+      body: 'SmartAoEs menyer, meddelanden, chattkort och den här handouten kan visas på dessa språk. Besvärjelsenamn och --parameters förblir på engelska.',
       switch: 'Klicka på en kod för att byta till det språket.',
       colCode: 'Kod',
       colName: 'Språk',

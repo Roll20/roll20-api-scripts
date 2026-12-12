@@ -5,7 +5,7 @@
  * Name: SmartAoE
  * Script: SmartAoE.js
  * Version: 1.1.0
- * Built: 2026-12-12T04:06:08.076Z
+ * Built: 2026-12-12T14:52:28.039Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -164,7 +164,7 @@ const SmartAoEMod = (() => {
       macro: 'Makro vir spreuksjablone',
     },
     welcome: {
-      body: "**SmartAoE {version}** is gereed. Kies die towenaar se token en dan 'n spreuksjabloon, of maak die hulpdokument oop vir al die opsies.",
+      body: "**SmartAoE {version}** is gereed. Kies die towenaar se token en dan 'n spreuksjabloon, of maak die hulp-uitdeelstuk oop vir al die opsies.",
     },
     ready: {
       body: '**SmartAoE {version}** is gereed.',
@@ -209,7 +209,7 @@ const SmartAoEMod = (() => {
     settings: {
       language: {
         label: 'Taal',
-        desc: 'Taal vir kieslyste, boodskappe, kletskaarte en die hulpdokument.',
+        desc: 'Taal vir kieslyste, boodskappe, kletskaarte en die hulp-uitdeelstuk.',
       },
       spellRules: {
         label: 'Towerspreukreëls',
@@ -221,7 +221,7 @@ const SmartAoEMod = (() => {
       },
       showReadyMessage: {
         label: 'Wys die gereed-boodskap by laai',
-        desc: "Fluister die SL elke keer as die API-sandput begin 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies.",
+        desc: "Fluister die GM elke keer as die API-sandput begin 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies.",
       },
     },
     spells: {
@@ -254,8 +254,8 @@ const SmartAoEMod = (() => {
       },
     },
     messages: {
-      helpLink: 'Maak die SmartAoE-hulpdokument oop',
-      helpMissing: 'Kon nie die hulpdokument skep nie; sien die API-konsole.',
+      helpLink: 'Maak die hulp-uitdeelstuk van SmartAoE oop',
+      helpMissing: 'Kon nie die hulp-uitdeelstuk skep nie; sien die API-konsole.',
       cacheCleared:
         "Die SmartAoE-kas is uitgevee en alle AoE's is ontkoppel. AoE's wat nog op die kaart is, moet met die hand uitgevee word.",
       characterMade:
@@ -275,7 +275,7 @@ const SmartAoEMod = (() => {
       moveFirst: 'Skuif die AoE se beheertoken om die area te teken voordat jy dit aktiveer.',
     },
     errors: {
-      gmOnly: 'Net die SL kan dit doen.',
+      gmOnly: 'Net die GM kan dit doen.',
       badSetting: '"{value}" is nie \'n waarde vir die instelling {key} nie.',
       badSettingHint: "Maak Instellings oop en kies 'n waarde uit die lys.",
       selectToken: "Kies 'n token of gee 'n token-id om voort te gaan.",
@@ -334,7 +334,7 @@ const SmartAoEMod = (() => {
       subtitle: 'Hulp en naslaan',
       overview: {
         heading: 'Oorsig',
-        body: "SmartAoE teken effekgebiede op kaarte met 'n rooster en besluit konsekwent watter blokkies en wesens binne is. Dit kan reddingsgooie gooi, skade toedien (met weerstande, kwesbaarhede en immuniteite), toestandmerkers byvoeg en 'n resultatekaart plaas. Hierdie dokument is net vir die SL en word elke keer herbou as die Mod laai.",
+        body: "SmartAoE teken effekgebiede op kaarte met 'n rooster en besluit konsekwent watter blokkies en wesens binne is. Dit kan reddingsgooie gooi, skade toedien (met weerstande, kwesbaarhede en immuniteite), toestandmerkers byvoeg en 'n resultatekaart plaas. Hierdie uitdeelstuk is net vir die GM en word elke keer herbou as die Mod laai.",
       },
       quickStart: {
         heading: 'Vinnige begin',
@@ -370,8 +370,8 @@ const SmartAoEMod = (() => {
         spells:
           "Fluister die spreuksjablone-kieslys; voeg 2014, 2024, tce of all by vir 'n ander lys, of macro om die AoESpells-makro te maak.",
         spell: 'Skep die AoE van een spreuksjabloon vir die gekose token; ekstra parameters word daarna bygevoeg.',
-        set: 'Wys die instellings, of verander een (net die SL).',
-        help: "Herbou hierdie hulpdokument en fluister 'n skakel daarna.",
+        set: 'Wys die instellings, of verander een (net die GM).',
+        help: "Herbou hierdie hulp-uitdeelstuk en fluister 'n skakel daarna.",
         trigger:
           'Aktiveer die gekose beheertoken se AoE (of die een waarvan die id gegee is) op alles daarbinne. Om een van die AoE-blokkies te kies, werk ook.',
         query:
@@ -560,7 +560,7 @@ const SmartAoEMod = (() => {
       },
       languages: {
         heading: 'Tale',
-        body: 'SmartAoE se kieslyste, boodskappe, kletskaarte en hierdie dokument kan in hierdie tale gewys word. Towerspreukname en --parameters bly in Engels.',
+        body: 'SmartAoE se kieslyste, boodskappe, kletskaarte en hierdie uitdeelstuk kan in hierdie tale gewys word. Towerspreukname en --parameters bly in Engels.',
         switch: "Klik op 'n kode om na daardie taal oor te skakel.",
         colCode: 'Kode',
         colName: 'Taal',
@@ -585,7 +585,7 @@ const SmartAoEMod = (() => {
       macro: 'Macro de plantilles d’encanteri',
     },
     welcome: {
-      body: '**SmartAoE {version}** està a punt. Selecciona el token del llançador i tria una plantilla d’encanteri, o obre el handout d’Ajuda per veure totes les opcions.',
+      body: '**SmartAoE {version}** està a punt. Selecciona la fitxa del llançador i tria una plantilla d’encanteri, o obre el document d’Ajuda per veure totes les opcions.',
     },
     ready: {
       body: '**SmartAoE {version}** està a punt.',
@@ -609,12 +609,12 @@ const SmartAoEMod = (() => {
       off: 'Desactivat',
     },
     menu: {
-      body: 'Primer selecciona el token del llançador i després tria què vols dibuixar.',
+      body: 'Primer selecciona la fitxa del llançador i després tria què vols dibuixar.',
       tools: 'Eines',
       clearConfirm: 'Escriu YES per oblidar tots els vincles d’AoE',
     },
     shapesMenu: {
-      body: 'Primer selecciona el token del llançador i després tria una forma i una mida.',
+      body: 'Primer selecciona la fitxa del llançador i després tria una forma i una mida.',
       atRange: 'A distància',
       fromCaster: 'Des del llançador',
       square: 'Quadrat / cub',
@@ -630,7 +630,7 @@ const SmartAoEMod = (() => {
     settings: {
       language: {
         label: 'Idioma',
-        desc: 'Idioma dels menús, missatges, targetes de xat i del handout d’Ajuda.',
+        desc: 'Idioma dels menús, missatges, targetes de xat i del document d’Ajuda.',
       },
       spellRules: {
         label: 'Regles d’encanteris',
@@ -642,12 +642,12 @@ const SmartAoEMod = (() => {
       },
       showReadyMessage: {
         label: 'Mostra el missatge d’inici en carregar',
-        desc: 'Xiuxiueja al màster una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s’iniciï el sandbox de l’API.',
+        desc: 'Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s’iniciï el sandbox de l’API.',
       },
     },
     spells: {
       intro:
-        'Selecciona el token del llançador i fes clic en un encanteri. Els encanteris marcats amb ⟳ perduren: activa’ls per a una criatura amb Trigger-Target.',
+        'Selecciona la fitxa del llançador i fes clic en un encanteri. Els encanteris marcats amb ⟳ perduren: activa’ls per a una criatura amb Trigger-Target.',
       listFor: 'Es mostra: {list}.',
       lists: {
         2014: 'Player’s Handbook de 2014 i Tasha’s',
@@ -676,12 +676,12 @@ const SmartAoEMod = (() => {
       },
     },
     messages: {
-      helpLink: 'Obre el handout d’ajuda de SmartAoE',
-      helpMissing: 'No s’ha pogut crear el handout d’ajuda; mira la consola de l’API.',
+      helpLink: 'Obre el document d’ajuda de SmartAoE',
+      helpMissing: 'No s’ha pogut crear el document d’ajuda; mira la consola de l’API.',
       cacheCleared:
         'S’ha buidat la memòria cau de SmartAoE i s’han desvinculat totes les AoE. Les AoE que encara siguin al mapa s’han d’esborrar a mà.',
       characterMade:
-        'SmartAoE ha creat el personatge {name} (amb un token per defecte i habilitats) per fer-lo servir com a token de control.',
+        'SmartAoE ha creat el personatge {name} (amb una fitxa per defecte i habilitats) per fer-lo servir com a fitxa de control.',
       macroMade:
         'SmartAoE ha creat la macro de col·lecció {name}. Potser en voldràs retallar les opcions perquè s’adeqüin al teu sistema de joc.',
       macroFailed: 'SmartAoE no ha pogut crear la macro de col·lecció {name}.',
@@ -695,22 +695,22 @@ const SmartAoEMod = (() => {
         'No s’ha pogut fer servir el color del jugador per a {key}, així que es fa servir el color per defecte.',
       gridlessUnits:
         'Unitats "u" en un mapa sense quadrícula: el radi es calcula en píxels i probablement serà molt més petit del que esperes.',
-      moveFirst: 'Mou el token de control de l’AoE per dibuixar l’àrea abans d’activar-la.',
+      moveFirst: 'Mou la fitxa de control de l’AoE per dibuixar l’àrea abans d’activar-la.',
     },
     errors: {
-      gmOnly: 'Només el màster pot fer això.',
+      gmOnly: 'Només el DJ pot fer això.',
       badSetting: '"{value}" no és un valor vàlid per a l’opció {key}.',
       badSettingHint: 'Obre la Configuració i tria un valor de la llista.',
-      selectToken: 'Selecciona un token o indica l’id d’un token per continuar.',
-      selectCaster: 'Selecciona el token del llançador, o indica’n l’id amb --selectedID.',
-      selectTokenToPing: 'Selecciona un token, o indica’n l’id, per assenyalar-lo.',
-      selectTokenToRotate: 'Selecciona un token per continuar.',
+      selectToken: 'Selecciona una fitxa o indica l’id d’una fitxa per continuar.',
+      selectCaster: 'Selecciona la fitxa del llançador, o indica’n l’id amb --selectedID.',
+      selectTokenToPing: 'Selecciona una fitxa, o indica’n l’id, per assenyalar-la.',
+      selectTokenToRotate: 'Selecciona una fitxa per continuar.',
       selectControlToken:
-        'Selecciona un token de control d’AoE (o el seu llançador) per activar-lo, o indica l’id del token.',
+        'Selecciona una fitxa de control d’AoE (o el seu llançador) per activar-la, o indica l’id de la fitxa.',
       notAnAoE:
-        'Aquest token no forma part de cap SmartAoE. Selecciona un token de control d’AoE (o el seu llançador).',
-      noToken: 'No hi ha cap token amb l’id {id}.',
-      noTokenMaybeDeleted: 'No hi ha cap token amb l’id {id}. Potser s’ha esborrat, o l’id és incorrecte.',
+        'Aquesta fitxa no forma part de cap SmartAoE. Selecciona una fitxa de control d’AoE (o el seu llançador).',
+      noToken: 'No hi ha cap fitxa amb l’id {id}.',
+      noTokenMaybeDeleted: 'No hi ha cap fitxa amb l’id {id}. Potser s’ha esborrat, o l’id és incorrecte.',
       apiNeedsIds: 'Quan un altre Mod crida SmartAoE, ha de passar tant --selectedID com --playerID.',
       noOrigin:
         'No s’ha pogut trobar el llançador a partir de --selectedID. Si s’ha passat l’id d’un personatge, comprova a quina pàgina és la cinta dels jugadors.',
@@ -718,17 +718,17 @@ const SmartAoEMod = (() => {
       resourceNotNumber: 'El valor actual de {name} no és un nombre ({value}).',
       resourceLimit: 'No s’ha trobat el límit de {alias} ("{limit}") o no és un nombre{shown}.',
       resourceWrite:
-        'No s’ha pogut actualitzar {alias} ("{name}") a la fitxa, així que no s’ha creat l’AoE. Pot ser que la fitxa no deixi que els Mods el canviïn.',
+        'No s’ha pogut actualitzar {alias} ("{name}") al full de personatge, així que no s’ha creat l’AoE. Pot ser que el full de personatge no deixi que els Mods el canviïn.',
       notEnoughUp: 'No hi ha prou {alias}! {alias} gastat = {current} de {limit}, cost = {cost}',
       notEnoughDown: 'No hi ha prou {alias}! {alias} actual = {current}, cost = {cost}',
       createFailed: 'Roll20 no ha pogut crear el dibuix de l’AoE, així que no s’ha creat l’AoE.',
-      offMap: 'El --offset indicat deixaria el token de control fora del mapa.',
+      offMap: 'El --offset indicat deixaria la fitxa de control fora del mapa.',
       selfShape:
         'Només un cercle o quadrat flotant amb un radi fix pot fer servir --controlTokName|self (per exemple --aoeType|circle, float amb --radius|15ft).',
-      noControlCharacter: 'El personatge "{name}" ha de ser al diari amb un token per defecte.',
-      noControlSide: 'El token de control no té la cara {side} (en té {count}).',
+      noControlCharacter: 'El personatge "{name}" ha de ser al diari amb una fitxa per defecte.',
+      noControlSide: 'La fitxa de control no té la cara {side} (en té {count}).',
       noImage:
-        'No s’ha pogut trobar la imatge del token per defecte de {name}. La imatge ha d’estar pujada a la teva biblioteca de Roll20.',
+        'No s’ha pogut trobar la imatge de la fitxa per defecte de {name}. La imatge ha d’estar pujada a la teva biblioteca de Roll20.',
       unexpected: 'Alguna cosa ha anat malament: {message}',
       rollsFailed: 'Alguna cosa ha anat malament en processar les tirades. Roll20 ha dit: {message}',
       jukebox: 'No hi ha cap pista de la jukebox anomenada {name} en aquesta partida.',
@@ -759,16 +759,16 @@ const SmartAoEMod = (() => {
       subtitle: 'Ajuda i referència',
       overview: {
         heading: 'Visió general',
-        body: 'SmartAoE dibuixa àrees d’efecte en mapes amb quadrícula i decideix de manera coherent quines caselles i criatures hi queden dins. Pot fer les tirades de salvació, aplicar dany (amb resistències, vulnerabilitats i immunitats), afegir marcadors d’estat i publicar una targeta de resultats. Aquest handout és només per al màster i es refà cada vegada que el Mod es carrega.',
+        body: 'SmartAoE dibuixa àrees d’efecte en mapes amb quadrícula i decideix de manera coherent quines caselles i criatures hi queden dins. Pot fer les tirades de salvació, aplicar dany (amb resistències, vulnerabilitats i immunitats), afegir marcadors d’estat i publicar una targeta de resultats. Aquest document és només per al DJ i es refà cada vegada que el Mod es carrega.',
       },
       quickStart: {
         heading: 'Inici ràpid',
         steps: [
-          'Selecciona el token del llançador i executa `!smartaoe menu`, després tria una plantilla d’encanteri (o executa una macro `!smartaoe` teva; la macro `AoEGenerator` xiuxiueja un menú de formes simples).',
-          'Mou el token de control (el punt de mira) per apuntar; els cons i les línies van del llançador cap a ell.',
-          'Selecciona el token de control i executa `!smarttrigger` (acció de token Trigger-ALL). Es fan les tirades de salvació i es publica una targeta de resultats.',
+          'Selecciona la fitxa del llançador i executa `!smartaoe menu`, després tria una plantilla d’encanteri (o executa una macro `!smartaoe` teva; la macro `AoEGenerator` xiuxiueja un menú de formes simples).',
+          'Mou la fitxa de control (el punt de mira) per apuntar; els cons i les línies van del llançador cap a ella.',
+          'Selecciona la fitxa de control i executa `!smarttrigger` (acció de fitxa Trigger-ALL). Es fan les tirades de salvació i es publica una targeta de resultats.',
           'Amb `--autoApply|true` el dany i els marcadors s’apliquen de seguida; si no, fes servir els botons de la targeta.',
-          'Esborra el token de control (o fes servir `--instant|true`) per treure l’AoE.',
+          'Esborra la fitxa de control (o fes servir `--instant|true`) per treure l’AoE.',
         ],
       },
       spells: {
@@ -779,7 +779,7 @@ const SmartAoEMod = (() => {
           'Menú: `!smartaoe spells` (afegeix `2014`, `2024`, `tce` o `all` per a una altra llista), o la macro AoESpells creada amb `!smartaoe spells macro`.',
           'Un encanteri: `!smartaoe spell fireball`, amb els teus paràmetres al darrere, per exemple `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
           'Els encanteris marcats amb ⟳ creen una àrea que perdura: activa-la per a una criatura que hi entri o hi comenci el torn amb Trigger-Target (`!smartquery`). Els altres es treuen un cop activats.',
-          'Els cubs i les esferes floten: mou el token de control per col·locar-los. Les emanacions es mouen amb el llançador.',
+          'Els cubs i les esferes floten: mou la fitxa de control per col·locar-los. Les emanacions es mouen amb el llançador.',
         ],
         colSpell: 'Encanteri',
         colShape: 'Forma',
@@ -790,21 +790,22 @@ const SmartAoEMod = (() => {
         heading: 'Ordres',
         colCommand: 'Ordre',
         colDesc: 'Descripció',
-        create: 'Crea una AoE per al token seleccionat (o --selectedID). Mira Paràmetres més avall.',
+        create: 'Crea una AoE per a la fitxa seleccionada (o --selectedID). Mira Paràmetres més avall.',
         menu: 'Xiuxiueja el menú: plantilles d’encanteri, formes, configuració i ajuda.',
         spells:
           'Xiuxiueja el menú de plantilles d’encanteri; afegeix 2014, 2024, tce o all per a una altra llista, o macro per crear la macro AoESpells.',
-        spell: 'Crea l’AoE d’una plantilla d’encanteri per al token seleccionat; els paràmetres extra van al darrere.',
-        set: 'Mostra la configuració, o en canvia una opció (només el màster).',
-        help: 'Refà aquest handout d’ajuda i xiuxiueja’n un enllaç.',
+        spell:
+          'Crea l’AoE d’una plantilla d’encanteri per a la fitxa seleccionada; els paràmetres extra van al darrere.',
+        set: 'Mostra la configuració, o en canvia una opció (només el DJ).',
+        help: 'Refà aquest document d’ajuda i xiuxiueja’n un enllaç.',
         trigger:
-          'Activa l’AoE del token de control seleccionat (o la del token amb l’id indicat) sobre tot el que hi hagi a dins. També funciona seleccionar una de les caselles de l’AoE.',
+          'Activa l’AoE de la fitxa de control seleccionada (o la de la fitxa amb l’id indicat) sobre tot el que hi hagi a dins. També funciona seleccionar una de les caselles de l’AoE.',
         query:
-          'Activa només les AoE que se superposen a la casella d’un token, p. ex. `!smartquery @{target|Choose a Target|token_id}` per a efectes d’inici/final de torn.',
+          'Activa només les AoE que se superposen a la casella d’una fitxa, p. ex. `!smartquery @{target|Choose a Target|token_id}` per a efectes d’inici/final de torn.',
         rotate: 'Mou l’origen d’un con a la cantonada o cara següent del llançador.',
-        remove: 'Treu totes les AoE i els tokens de control vinculats al token seleccionat.',
+        remove: 'Treu totes les AoE i les fitxes de control vinculades a la fitxa seleccionada.',
         clearCache:
-          'Oblida tots els vincles d’AoE desats a la partida (els tokens i els dibuixos es queden). Fes-ho servir només si els vincles estan malmesos.',
+          'Oblida tots els vincles d’AoE desats a la partida (les fitxes i els dibuixos es queden). Fes-ho servir només si els vincles estan malmesos.',
         apply: 'La fan servir els botons Aplica de la targeta de xat. Normalment no s’escriu a mà.',
       },
       params: {
@@ -816,7 +817,7 @@ const SmartAoEMod = (() => {
         colDefault: 'Per defecte',
         groups: {
           shape: 'Forma i col·locació',
-          control: 'Token de control i aspecte',
+          control: 'Fitxa de control i aspecte',
           saves: 'Salvacions, dany i marcadors',
           card: 'Targeta de xat',
         },
@@ -833,9 +834,9 @@ const SmartAoEMod = (() => {
             values: 'desplaçament x, y de l’origen respecte al llançador, en caselles de la quadrícula',
             def: '0, 0',
           },
-          forceIntersection: { values: 'ajusta el token de control a les interseccions de la quadrícula', def: 'auto' },
-          minArea: { values: 'fracció (0–1) d’una casella / token que ha d’estar coberta', def: '0.01' },
-          instant: { values: 'esborra el token de control un cop activat', def: 'false' },
+          forceIntersection: { values: 'ajusta la fitxa de control a les interseccions de la quadrícula', def: 'auto' },
+          minArea: { values: 'fracció (0–1) d’una casella / fitxa que ha d’estar coberta', def: '0.01' },
+          instant: { values: 'esborra la fitxa de control un cop activada', def: 'false' },
           affectsCaster: { values: 'el llançador pot quedar afectat', def: 'false' },
           blockedBy: {
             values: 'walls (s’atura als murs i portes tancades), "walls, spread" (també gira les cantonades) o none',
@@ -843,15 +844,15 @@ const SmartAoEMod = (() => {
           },
           aoeLayer: { values: 'objects/token, gm o map (map evita el problema de capes de Jumpgate)', def: 'objects' },
           ids: {
-            values: 'id del token del llançador / id del jugador que el controla (per a crides d’altres Mods)',
+            values: 'id de la fitxa del llançador / id del jugador que el controla (per a crides d’altres Mods)',
             def: 'selecció',
           },
           controlTokName: {
-            values: 'personatge del qual es fa servir el token per defecte, o self',
+            values: 'personatge del qual es fa servir la fitxa per defecte, o self',
             def: 'AoEControlToken',
           },
-          controlTokSize: { values: 'mida en caselles / cara d’un token de diverses cares', def: '1 / per defecte' },
-          isDrawing: { values: 'indicador de dibuix del token de control / text de l’indicació', def: 'false / cap' },
+          controlTokSize: { values: 'mida en caselles / cara d’una fitxa de diverses cares', def: '1 / per defecte' },
+          isDrawing: { values: 'indicador de dibuix de la fitxa de control / text de l’indicació', def: 'false / cap' },
           aoeColor: { values: '#RRGGBBAA farciment / #RRGGBB contorn, o player', def: '#ff000050 / #ff0000' },
           gridColor: {
             values: 'color de les línies de la quadrícula (alfa 00 les amaga) / contorn sense farciment',
@@ -887,11 +888,11 @@ const SmartAoEMod = (() => {
           rules: { values: 'operació per a resistència / vulnerabilitat (la immunitat és *0)', def: '*0.5 / *2' },
           resource: {
             values:
-              'nomAtribut, cost, àlies, límit: un recurs (p. ex. un espai d’encanteri) que gasta el llançador. Baixa fins a 0 o, amb un límit (un nombre, max o un atribut), puja fins a aquest límit. Els espais d’encanteri de la fitxa 2024 (lvlN_slots_expended) pugen fins a lvlN_slots_total sense límit',
+              'nomAtribut, cost, àlies, límit: un recurs (p. ex. un espai d’encanteri) que gasta el llançador. Baixa fins a 0 o, amb un límit (un nombre, max o un atribut), puja fins a aquest límit. Els espais d’encanteri del full de personatge 2024 (lvlN_slots_expended) pugen fins a lvlN_slots_total sense límit',
             def: 'cost 1',
           },
           conditions: { values: 'marcador(s) en una salvació fallada / superada (@# afegeix un nombre)', def: 'cap' },
-          zeroHP: { values: 'marcador quan l’última barra arriba a 0 / treu el token a 0', def: 'cap / false' },
+          zeroHP: { values: 'marcador quan l’última barra arriba a 0 / treu la fitxa a 0', def: 'cap / false' },
           casterCondition: { values: 'marcador al llançador, o "marcador, onFail"', def: 'cap' },
           cardText: { values: 'títol, subtítols i descripció de la targeta (%br% = salt de línia)', def: 'SmartAoE' },
           hideNames: { values: 'mostra els objectius com a Target_1, Target_2…', def: 'false' },
@@ -914,7 +915,7 @@ const SmartAoEMod = (() => {
       grid: {
         heading: 'Regles de quadrícula per sistema de joc',
         intro:
-          'Dues opcions decideixen quines caselles i criatures afecta una AoE: `--minGridArea` (quina part d’una casella ha d’estar coberta perquè compti) i `--minTokArea` (quina part d’un token ha de ser a les caselles comptades). Totes dues valen `0.01` per defecte, així que gairebé qualsevol superposició compta. Ajusta-les a les regles de la teva partida:',
+          'Dues opcions decideixen quines caselles i criatures afecta una AoE: `--minGridArea` (quina part d’una casella ha d’estar coberta perquè compti) i `--minTokArea` (quina part d’una fitxa ha de ser a les caselles comptades). Totes dues valen `0.01` per defecte, així que gairebé qualsevol superposició compta. Ajusta-les a les regles de la teva partida:',
         colRules: 'Regles',
         colSettings: 'Opcions',
         rows: [
@@ -949,19 +950,19 @@ const SmartAoEMod = (() => {
         ],
         ruling:
           '**Les caselles dibuixades són les que manen.** SmartAoE calcula quina part de cada casella cobreix la forma i només dibuixa les caselles que compten, així que no cal jutjar a ull la vora de cap plantilla, sigui quina sigui la regla que facis servir.',
-        size: '**Mida de la criatura.** Són les caselles les que decideixen qui queda afectat, no la part de la criatura que cobreix l’àrea. Un token queda afectat quan almenys una fracció `--minTokArea` de la seva superfície és en caselles comptades. Amb el valor per defecte `0.01`, una criatura Diminuta en una casella comptada queda afectada per petit que sigui el token, i un token que ocupa més d’una casella queda afectat si qualsevol part seva és en una casella comptada. Puja `--minTokArea` (p. ex. `0.5`) només si la teva taula vol que la major part de l’espai de la criatura sigui a dins.',
+        size: '**Mida de la criatura.** Són les caselles les que decideixen qui queda afectat, no la part de la criatura que cobreix l’àrea. Una fitxa queda afectada quan almenys una fracció `--minTokArea` de la seva superfície és en caselles comptades. Amb el valor per defecte `0.01`, una criatura Diminuta en una casella comptada queda afectada per petita que sigui la fitxa, i una fitxa que ocupa més d’una casella queda afectada si qualsevol part seva és en una casella comptada. Puja `--minTokArea` (p. ex. `0.5`) només si la teva taula vol que la major part de l’espai de la criatura sigui a dins.',
         note: 'SmartAoE necessita una pàgina amb quadrícula. Només són orientacions: consulta el teu llibre de regles, ja que les taules sovint tenen regles de la casa per a les àrees d’efecte.',
       },
       integration: {
         heading: 'Altres Mods',
-        body: 'Els Mods poden reaccionar als canvis de tokens de SmartAoE amb `SmartAoE.ObserveTokenChange(fn)`, i llegir les etiquetes de marcador de 0 PV que ha fet servir amb `SmartAoE.ZeroHPMarkers()`. HealthColors fa servir totes dues coses.',
+        body: 'Els Mods poden reaccionar als canvis de fitxes de SmartAoE amb `SmartAoE.ObserveTokenChange(fn)`, i llegir les etiquetes de marcador de 0 PV que ha fet servir amb `SmartAoE.ZeroHPMarkers()`. HealthColors fa servir totes dues coses.',
       },
       tips: {
         heading: 'Consells i limitacions conegudes',
         rows: [
           [
             'Capes a Jumpgate',
-            'A Jumpgate les caselles de l’AoE poden tapar els tokens (un problema de Roll20). Afegeix `--aoeLayer|map`, o actualitza el navegador. En fer clic al token de control pot ser que se seleccioni una casella; l’activació continua funcionant.',
+            'A Jumpgate les caselles de l’AoE poden tapar les fitxes (un problema de Roll20). Afegeix `--aoeLayer|map`, o actualitza el navegador. En fer clic a la fitxa de control pot ser que se seleccioni una casella; l’activació continua funcionant.',
           ],
           [
             'Quadrats i cercles units',
@@ -969,7 +970,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Llargada de les línies',
-            'Les línies fan servir la distància real, així que les diagonals són més curtes que si comptes caselles com a 5e. Deixa de banda `--radius` i col·loca el token a mà per a un recompte exacte.',
+            'Les línies fan servir la distància real, així que les diagonals són més curtes que si comptes caselles com a 5e. Deixa de banda `--radius` i col·loca la fitxa a mà per a un recompte exacte.',
           ],
           [
             'Crides des d’altres Mods',
@@ -980,8 +981,8 @@ const SmartAoEMod = (() => {
             'El `!forselected` de SelectManager descarta les tirades en línia, així que escriu les tirades com `<<…>>` en lloc de `[[…]]`, p. ex. `--damageFormula1|<<8d6>>`.',
           ],
           [
-            'Fitxes 2024 (Beacon)',
-            'Fes servir el Mod Script Sandbox v1.5. Les salvacions, els atributs de tipus de dany, `--ignore` i `--resource` llegeixen la fitxa 2024; els espais d’encanteri (`lvlN_slots_expended`) pugen fins a `lvlN_slots_total`. La Resistència a la màgia surt d’una aptitud amb aquest nom.',
+            'Fulls de personatge 2024 (Beacon)',
+            'Fes servir el Mod Script Sandbox v1.5. Les salvacions, els atributs de tipus de dany, `--ignore` i `--resource` llegeixen el full de personatge 2024; els espais d’encanteri (`lvlN_slots_expended`) pugen fins a `lvlN_slots_total`. La Resistència a la màgia surt d’una aptitud amb aquest nom.',
           ],
           [
             'Vincles obsolets',
@@ -998,7 +999,7 @@ const SmartAoEMod = (() => {
       },
       languages: {
         heading: 'Idiomes',
-        body: 'Els menús, missatges, targetes de xat i aquest handout de SmartAoE es poden mostrar en aquests idiomes. Els noms dels encanteris i els --parameters es queden en anglès.',
+        body: 'Els menús, missatges, targetes de xat i aquest document de SmartAoE es poden mostrar en aquests idiomes. Els noms dels encanteris i els --parameters es queden en anglès.',
         switch: 'Fes clic en un codi per canviar a aquell idioma.',
         colCode: 'Codi',
         colName: 'Idioma',
@@ -1023,7 +1024,7 @@ const SmartAoEMod = (() => {
       macro: '法術模板巨集',
     },
     welcome: {
-      body: '**SmartAoE {version}** 已就緒。選取施法者的棋子並挑選法術模板，或開啟說明講義查看所有選項。',
+      body: '**SmartAoE {version}** 已就緒。選取施法者的指示物並挑選法術模板，或開啟說明講義查看所有選項。',
     },
     ready: {
       body: '**SmartAoE {version}** 已就緒。',
@@ -1047,12 +1048,12 @@ const SmartAoEMod = (() => {
       off: '關',
     },
     menu: {
-      body: '請先選取施法者的棋子，再選擇要繪製的內容。',
+      body: '請先選取施法者的指示物，再選擇要繪製的內容。',
       tools: '工具',
       clearConfirm: '輸入 YES 以清除所有 AoE 連結',
     },
     shapesMenu: {
-      body: '請先選取施法者的棋子，再選擇形狀與大小。',
+      body: '請先選取施法者的指示物，再選擇形狀與大小。',
       atRange: '在射程內施放',
       fromCaster: '從施法者發出',
       square: '正方形 / 立方體',
@@ -1084,7 +1085,7 @@ const SmartAoEMod = (() => {
       },
     },
     spells: {
-      intro: '選取施法者的棋子，然後點選法術。標有 ⟳ 的法術會持續：請用 Trigger-Target 對生物觸發。',
+      intro: '選取施法者的指示物，然後點選法術。標有 ⟳ 的法術會持續：請用 Trigger-Target 對生物觸發。',
       listFor: '顯示：{list}。',
       lists: {
         2014: '2014 年版《玩家手冊》與 Tasha’s',
@@ -1113,7 +1114,7 @@ const SmartAoEMod = (() => {
       helpLink: '開啟 SmartAoE 說明講義',
       helpMissing: '無法建立說明講義，請查看 API 主控台。',
       cacheCleared: 'SmartAoE 快取已清除，所有 AoE 的連結都已解除。仍在地圖上的 AoE 必須手動刪除。',
-      characterMade: 'SmartAoE 已建立角色 {name}（含預設棋子與能力），作為控制棋子使用。',
+      characterMade: 'SmartAoE 已建立角色 {name}（含預設指示物與能力），作為控制指示物使用。',
       macroMade: 'SmartAoE 已建立集合巨集 {name}。你可以視遊戲系統刪減其中的選項。',
       macroFailed: 'SmartAoE 無法建立集合巨集 {name}。',
       damageApplied: '對 {name} 造成 {amount} 點傷害',
@@ -1124,20 +1125,20 @@ const SmartAoEMod = (() => {
       coneWidth: '無法算出錐形的寬度，因此使用 90° 錐形。',
       playerColour: '無法為 {key} 使用玩家顏色，因此使用預設顏色。',
       gridlessUnits: '在無格子的地圖上使用單位「u」：半徑會以像素計算，可能比預期小得多。',
-      moveFirst: '觸發前，請先移動 AoE 的控制棋子來繪製區域。',
+      moveFirst: '觸發前，請先移動 AoE 的控制指示物來繪製區域。',
     },
     errors: {
       gmOnly: '只有 GM 能這麼做。',
       badSetting: '「{value}」不是設定 {key} 的有效值。',
       badSettingHint: '請開啟設定，從清單中選擇一個值。',
-      selectToken: '請選取一個棋子或提供棋子 ID 以繼續。',
-      selectCaster: '請選取施法者的棋子，或用 --selectedID 提供其 ID。',
-      selectTokenToPing: '請選取一個棋子或提供其棋子 ID，以對它發出提示（ping）。',
-      selectTokenToRotate: '請選取一個棋子以繼續。',
-      selectControlToken: '請選取要觸發的 AoE 控制棋子（或其施法者），或提供其棋子 ID。',
-      notAnAoE: '該棋子不屬於任何 SmartAoE。請選取 AoE 控制棋子（或其施法者）。',
-      noToken: '沒有 ID 為 {id} 的棋子。',
-      noTokenMaybeDeleted: '沒有 ID 為 {id} 的棋子。它可能已被刪除，或 ID 有誤。',
+      selectToken: '請選取一個指示物或提供指示物 ID 以繼續。',
+      selectCaster: '請選取施法者的指示物，或用 --selectedID 提供其 ID。',
+      selectTokenToPing: '請選取一個指示物或提供其指示物 ID，以對它發出提示（ping）。',
+      selectTokenToRotate: '請選取一個指示物以繼續。',
+      selectControlToken: '請選取要觸發的 AoE 控制指示物（或其施法者），或提供其指示物 ID。',
+      notAnAoE: '該指示物不屬於任何 SmartAoE。請選取 AoE 控制指示物（或其施法者）。',
+      noToken: '沒有 ID 為 {id} 的指示物。',
+      noTokenMaybeDeleted: '沒有 ID 為 {id} 的指示物。它可能已被刪除，或 ID 有誤。',
       apiNeedsIds: '其他 Mod 呼叫 SmartAoE 時，必須同時傳入 --selectedID 與 --playerID。',
       noOrigin: '無法從 --selectedID 找到施法者。如果傳入的是角色 ID，請檢查玩家緞帶位於哪一頁。',
       resourceMissing: '找不到資源「{name}」。',
@@ -1147,12 +1148,12 @@ const SmartAoEMod = (() => {
       notEnoughUp: '{alias} 不足！已使用 {alias} = {current}／{limit}，消耗 = {cost}',
       notEnoughDown: '{alias} 不足！目前 {alias} = {current}，消耗 = {cost}',
       createFailed: 'Roll20 無法建立 AoE 圖形，因此未建立 AoE。',
-      offMap: '所給的 --offset 會讓控制棋子跑到地圖外。',
+      offMap: '所給的 --offset 會讓控制指示物跑到地圖外。',
       selfShape:
         '只有半徑固定的浮動圓形或正方形能使用 --controlTokName|self（例如 --aoeType|circle, float 搭配 --radius|15ft）。',
-      noControlCharacter: '角色「{name}」必須在日誌中，且具有預設棋子。',
-      noControlSide: '控制棋子沒有第 {side} 面（它有 {count} 面）。',
-      noImage: '找不到 {name} 的預設棋子圖片。圖片必須上傳到你的 Roll20 圖庫。',
+      noControlCharacter: '角色「{name}」必須在日誌中，且具有預設指示物。',
+      noControlSide: '控制指示物沒有第 {side} 面（它有 {count} 面）。',
+      noImage: '找不到 {name} 的預設指示物圖片。圖片必須上傳到你的 Roll20 圖庫。',
       unexpected: '發生錯誤：{message}',
       rollsFailed: '處理擲骰時發生錯誤。Roll20 回報：{message}',
       jukebox: '此遊戲中沒有名為 {name} 的點唱機曲目。',
@@ -1188,11 +1189,11 @@ const SmartAoEMod = (() => {
       quickStart: {
         heading: '快速入門',
         steps: [
-          '選取施法者的棋子並執行 `!smartaoe menu`，然後挑選法術模板（或執行你自己的 `!smartaoe` 巨集；`AoEGenerator` 巨集會以密語傳出基本形狀的選單）。',
-          '移動控制棋子（準星）來瞄準；錐形和直線會從施法者朝它延伸。',
-          '選取控制棋子並執行 `!smarttrigger`（棋子動作 Trigger-ALL）。系統會擲豁免檢定並張貼結果卡片。',
+          '選取施法者的指示物並執行 `!smartaoe menu`，然後挑選法術模板（或執行你自己的 `!smartaoe` 巨集；`AoEGenerator` 巨集會以密語傳出基本形狀的選單）。',
+          '移動控制指示物（準星）來瞄準；錐形和直線會從施法者朝它延伸。',
+          '選取控制指示物並執行 `!smarttrigger`（指示物動作 Trigger-ALL）。系統會擲豁免檢定並張貼結果卡片。',
           '使用 `--autoApply|true` 時，傷害與標記會立即套用；否則請使用卡片上的按鈕。',
-          '刪除控制棋子（或使用 `--instant|true`）即可移除 AoE。',
+          '刪除控制指示物（或使用 `--instant|true`）即可移除 AoE。',
         ],
       },
       spells: {
@@ -1203,7 +1204,7 @@ const SmartAoEMod = (() => {
           '選單：`!smartaoe spells`（加上 `2014`、`2024`、`tce` 或 `all` 可切換清單），或由 `!smartaoe spells macro` 建立的 AoESpells 巨集。',
           '單一法術：`!smartaoe spell fireball`，後面接你自己的參數，例如 `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`。',
           '標有 ⟳ 的法術會產生持續的區域：當生物進入或在其中開始回合時，用 Trigger-Target（`!smartquery`）對它觸發。其他法術觸發後即移除。',
-          '立方體與球體為浮動：移動控制棋子來放置。散發會隨施法者移動。',
+          '立方體與球體為浮動：移動控制指示物來放置。散發會隨施法者移動。',
         ],
         colSpell: '法術',
         colShape: '形狀',
@@ -1214,18 +1215,18 @@ const SmartAoEMod = (() => {
         heading: '指令',
         colCommand: '指令',
         colDesc: '說明',
-        create: '為選取的棋子（或 --selectedID）建立 AoE。請見下方的參數。',
+        create: '為選取的指示物（或 --selectedID）建立 AoE。請見下方的參數。',
         menu: '以密語傳出選單：法術模板、形狀、設定與說明。',
         spells: '以密語傳出法術模板選單；加上 2014、2024、tce 或 all 可切換清單，加上 macro 可建立 AoESpells 巨集。',
-        spell: '為選取的棋子建立單一法術模板的 AoE；額外參數加在其後。',
+        spell: '為選取的指示物建立單一法術模板的 AoE；額外參數加在其後。',
         set: '顯示設定，或變更其中一項（僅限 GM）。',
         help: '重建此說明講義，並以密語傳出它的連結。',
-        trigger: '對選取的控制棋子的 AoE（或指定 ID 的 AoE）範圍內的所有對象觸發。選取 AoE 的某一格也可以。',
+        trigger: '對選取的控制指示物的 AoE（或指定 ID 的 AoE）範圍內的所有對象觸發。選取 AoE 的某一格也可以。',
         query:
-          '只觸發與某個棋子所在格重疊的 AoE，例如回合開始／結束時的效果可用 `!smartquery @{target|Choose a Target|token_id}`。',
+          '只觸發與某個指示物所在格重疊的 AoE，例如回合開始／結束時的效果可用 `!smartquery @{target|Choose a Target|token_id}`。',
         rotate: '將錐形的起點移到施法者的下一個角或邊。',
-        remove: '移除連結到選取棋子的所有 AoE 與控制棋子。',
-        clearCache: '忘記遊戲中儲存的所有 AoE 連結（棋子與圖形會保留）。僅在連結損壞時使用。',
+        remove: '移除連結到選取指示物的所有 AoE 與控制指示物。',
+        clearCache: '忘記遊戲中儲存的所有 AoE 連結（指示物與圖形會保留）。僅在連結損壞時使用。',
         apply: '供聊天卡片的套用按鈕使用。通常不需手動輸入。',
       },
       params: {
@@ -1236,7 +1237,7 @@ const SmartAoEMod = (() => {
         colDefault: '預設',
         groups: {
           shape: '形狀與位置',
-          control: '控制棋子與外觀',
+          control: '控制指示物與外觀',
           saves: '豁免、傷害與標記',
           card: '聊天卡片',
         },
@@ -1250,9 +1251,9 @@ const SmartAoEMod = (() => {
           width: { values: '牆的厚度（僅 wall）', def: '1 格' },
           origin: { values: 'center、nearest，或 "nearest, face"', def: 'center' },
           offset: { values: '起點相對施法者的 x, y 偏移（以格為單位）', def: '0, 0' },
-          forceIntersection: { values: '將控制棋子吸附到格線交點', def: 'auto' },
-          minArea: { values: '一格／棋子必須被覆蓋的比例（0–1）', def: '0.01' },
-          instant: { values: '觸發後刪除控制棋子', def: 'false' },
+          forceIntersection: { values: '將控制指示物吸附到格線交點', def: 'auto' },
+          minArea: { values: '一格／指示物必須被覆蓋的比例（0–1）', def: '0.01' },
+          instant: { values: '觸發後刪除控制指示物', def: 'false' },
           affectsCaster: { values: '施法者也可能受影響', def: 'false' },
           blockedBy: {
             values: 'walls（在牆與關閉的門前停止）、"walls, spread"（也會繞過轉角）或 none',
@@ -1260,12 +1261,12 @@ const SmartAoEMod = (() => {
           },
           aoeLayer: { values: 'objects/token、gm 或 map（map 可避開 Jumpgate 的圖層問題）', def: 'objects' },
           ids: {
-            values: '施法者棋子 ID／操控玩家 ID（供其他 Mod 呼叫時使用）',
+            values: '施法者指示物 ID／操控玩家 ID（供其他 Mod 呼叫時使用）',
             def: '目前選取',
           },
-          controlTokName: { values: '使用其預設棋子的角色，或 self', def: 'AoEControlToken' },
-          controlTokSize: { values: '以格為單位的大小／多面棋子的面', def: '1／預設' },
-          isDrawing: { values: '控制棋子的繪圖旗標／提示文字', def: 'false／none' },
+          controlTokName: { values: '使用其預設指示物的角色，或 self', def: 'AoEControlToken' },
+          controlTokSize: { values: '以格為單位的大小／多面指示物的面', def: '1／預設' },
+          isDrawing: { values: '控制指示物的繪圖旗標／提示文字', def: 'false／none' },
           aoeColor: { values: '#RRGGBBAA 填色／#RRGGBB 外框，或 player', def: '#ff000050 / #ff0000' },
           gridColor: { values: '格線顏色（alpha 00 為隱藏）／無填色的外框', def: '#000000 / false' },
           fx: { values: '在每個受影響的格子上播放 Roll20 特效 <type>-<colour>', def: 'none' },
@@ -1291,7 +1292,7 @@ const SmartAoEMod = (() => {
             def: '消耗 1',
           },
           conditions: { values: '豁免失敗／成功時的標記（@# 會加上數字）', def: 'none' },
-          zeroHP: { values: '最後一條歸 0 時的標記／歸 0 時移除棋子', def: 'none / false' },
+          zeroHP: { values: '最後一條歸 0 時的標記／歸 0 時移除指示物', def: 'none / false' },
           casterCondition: { values: '施法者身上的標記，或 "marker, onFail"', def: 'none' },
           cardText: { values: '卡片標題、副標題與描述（%br% = 換行）', def: 'SmartAoE' },
           hideNames: { values: '將目標顯示為「目標_1」、「目標_2」…', def: 'false' },
@@ -1314,7 +1315,7 @@ const SmartAoEMod = (() => {
       grid: {
         heading: '各遊戲系統的格子規則',
         intro:
-          '有兩個設定決定 AoE 命中哪些格子和生物：`--minGridArea`（一格要被覆蓋多少才算入）與 `--minTokArea`（棋子要有多少位於算入的格子中）。兩者預設皆為 `0.01`，因此幾乎任何重疊都算。請依你的遊戲規則設定：',
+          '有兩個設定決定 AoE 命中哪些格子和生物：`--minGridArea`（一格要被覆蓋多少才算入）與 `--minTokArea`（指示物要有多少位於算入的格子中）。兩者預設皆為 `0.01`，因此幾乎任何重疊都算。請依你的遊戲規則設定：',
         colRules: '規則',
         colSettings: '設定',
         rows: [
@@ -1340,24 +1341,24 @@ const SmartAoEMod = (() => {
         ],
         ruling:
           '**繪出的格子就是裁定結果。** SmartAoE 會計算形狀覆蓋每一格的比例，只繪出算入的格子，所以無論使用哪種規則，都不必用肉眼判斷模板邊緣。',
-        size: '**生物體型。** 命中由格子決定，而不是由區域覆蓋生物多少來決定。棋子至少有 `--minTokArea` 位於算入的格子中時就會被命中。在預設的 `0.01` 下，位於算入格子中的微型生物無論棋子多小都會被命中，而跨越多格的棋子只要有任何部分在算入的格子中就會被命中。只有在你的團希望生物大部分空間都在範圍內時，才調高 `--minTokArea`（例如 `0.5`）。',
+        size: '**生物體型。** 命中由格子決定，而不是由區域覆蓋生物多少來決定。指示物至少有 `--minTokArea` 位於算入的格子中時就會被命中。在預設的 `0.01` 下，位於算入格子中的微型生物無論指示物多小都會被命中，而跨越多格的指示物只要有任何部分在算入的格子中就會被命中。只有在你的團希望生物大部分空間都在範圍內時，才調高 `--minTokArea`（例如 `0.5`）。',
         note: 'SmartAoE 需要有格子的頁面。以上僅供參考：請查閱你的規則書，因為各團常會自訂效果範圍的規則。',
       },
       integration: {
         heading: '其他 Mod',
-        body: 'Mod 可用 `SmartAoE.ObserveTokenChange(fn)` 回應 SmartAoE 造成的棋子變更，並用 `SmartAoE.ZeroHPMarkers()` 讀取它使用過的 0 HP 標記代碼。HealthColors 兩者都有使用。',
+        body: 'Mod 可用 `SmartAoE.ObserveTokenChange(fn)` 回應 SmartAoE 造成的指示物變更，並用 `SmartAoE.ZeroHPMarkers()` 讀取它使用過的 0 HP 標記代碼。HealthColors 兩者都有使用。',
       },
       tips: {
         heading: '提示與已知限制',
         rows: [
           [
             'Jumpgate 圖層',
-            '在 Jumpgate 中，AoE 格子可能蓋住棋子（Roll20 的問題）。請加上 `--aoeLayer|map`，或重新整理瀏覽器。點擊控制棋子時可能會改選到格子；Trigger 仍然有效。',
+            '在 Jumpgate 中，AoE 格子可能蓋住指示物（Roll20 的問題）。請加上 `--aoeLayer|map`，或重新整理瀏覽器。點擊控制指示物時可能會改選到格子；Trigger 仍然有效。',
           ],
           ['固定在施法者身上的正方形與圓形', '沒有 `float` 的固定半徑正方形與圓形只適用於佔一格的施法者。'],
           [
             '直線長度',
-            '直線使用實際距離，因此斜向會比 5e 的格子計算短。若要精確計算，請省略 `--radius` 並手動放置棋子。',
+            '直線使用實際距離，因此斜向會比 5e 的格子計算短。若要精確計算，請省略 `--radius` 並手動放置指示物。',
           ],
           [
             '由其他 Mod 呼叫',
@@ -1408,7 +1409,7 @@ const SmartAoEMod = (() => {
       macro: 'Makro šablon kouzel',
     },
     welcome: {
-      body: '**SmartAoE {version}** je připraven. Vyber žeton sesilatele a zvol šablonu kouzla, nebo otevři handout s nápovědou, kde najdeš všechny možnosti.',
+      body: '**SmartAoE {version}** je připraven. Vyber žeton sesilatele a zvol šablonu kouzla, nebo otevři podklad s nápovědou, kde najdeš všechny možnosti.',
     },
     ready: {
       body: '**SmartAoE {version}** je připraven.',
@@ -1453,7 +1454,7 @@ const SmartAoEMod = (() => {
     settings: {
       language: {
         label: 'Jazyk',
-        desc: 'Jazyk nabídek, zpráv, karet v chatu a handoutu s nápovědou.',
+        desc: 'Jazyk nabídek, zpráv, karet v chatu a podkladu s nápovědou.',
       },
       spellRules: {
         label: 'Pravidla kouzel',
@@ -1497,8 +1498,8 @@ const SmartAoEMod = (() => {
       },
     },
     messages: {
-      helpLink: 'Otevřít handout s nápovědou SmartAoE',
-      helpMissing: 'Handout s nápovědou se nepodařilo vytvořit; viz konzole API.',
+      helpLink: 'Otevřít podklad s nápovědou SmartAoE',
+      helpMissing: 'Podklad s nápovědou se nepodařilo vytvořit; viz konzole API.',
       cacheCleared:
         'Mezipaměť SmartAoE byla vymazána a všechny AoE byly odpojeny. AoE, které zůstaly na mapě, je třeba smazat ručně.',
       characterMade: 'SmartAoE vytvořil postavu {name} (výchozí žeton a schopnosti), která slouží jako ovládací žeton.',
@@ -1575,7 +1576,7 @@ const SmartAoEMod = (() => {
       subtitle: 'Nápověda a přehled',
       overview: {
         heading: 'Přehled',
-        body: 'SmartAoE kreslí oblasti účinku na mapách s mřížkou a jednotně určuje, která pole a kteří tvorové jsou uvnitř. Umí házet záchranné hody, udělovat zranění (s odolnostmi, zranitelnostmi a imunitami), přidávat značky stavů a zveřejnit kartu s výsledky. Tento handout vidí jen PJ a při každém načtení Modu se vytvoří znovu.',
+        body: 'SmartAoE kreslí oblasti účinku na mapách s mřížkou a jednotně určuje, která pole a kteří tvorové jsou uvnitř. Umí házet záchranné hody, udělovat zranění (s odolnostmi, zranitelnostmi a imunitami), přidávat značky stavů a zveřejnit kartu s výsledky. Tento podklad vidí jen PJ a při každém načtení Modu se vytvoří znovu.',
       },
       quickStart: {
         heading: 'Rychlý start',
@@ -1612,7 +1613,7 @@ const SmartAoEMod = (() => {
           'Pošeptá menu šablon kouzel; pro jiný seznam přidej 2014, 2024, tce nebo all, nebo macro pro vytvoření makra AoESpells.',
         spell: 'Vytvoří AoE jedné šablony kouzla pro vybraný žeton; další parametry se přidávají za ni.',
         set: 'Zobrazí nastavení nebo jedno změní (jen PJ).',
-        help: 'Znovu vytvoří tento handout s nápovědou a pošeptá na něj odkaz.',
+        help: 'Znovu vytvoří tento podklad s nápovědou a pošeptá na něj odkaz.',
         trigger:
           'Spustí AoE vybraného ovládacího žetonu (nebo toho se zadaným id) na všechno uvnitř. Funguje i výběr jednoho z polí AoE.',
         query:
@@ -1801,7 +1802,7 @@ const SmartAoEMod = (() => {
       },
       languages: {
         heading: 'Jazyky',
-        body: 'Nabídky, zprávy, karty v chatu SmartAoE a tento handout lze zobrazit v těchto jazycích. Názvy kouzel a --parameters zůstávají anglicky.',
+        body: 'Nabídky, zprávy, karty v chatu SmartAoE a tento podklad lze zobrazit v těchto jazycích. Názvy kouzel a --parameters zůstávají anglicky.',
         switch: 'Kliknutím na kód přepneš na daný jazyk.',
         colCode: 'Kód',
         colName: 'Jazyk',
@@ -1826,7 +1827,7 @@ const SmartAoEMod = (() => {
       macro: 'Makro til besværgelsesskabeloner',
     },
     welcome: {
-      body: '**SmartAoE {version}** er klar. Markér besværgerens token, og vælg en besværgelsesskabelon, eller åbn hjælpedokumentet for alle muligheder.',
+      body: '**SmartAoE {version}** er klar. Markér besværgerens token, og vælg en besværgelsesskabelon, eller åbn hjælpe-handoutet for alle muligheder.',
     },
     ready: {
       body: '**SmartAoE {version}** er klar.',
@@ -1871,7 +1872,7 @@ const SmartAoEMod = (() => {
     settings: {
       language: {
         label: 'Sprog',
-        desc: 'Sprog for menuer, beskeder, chatkort og hjælpedokumentet.',
+        desc: 'Sprog for menuer, beskeder, chatkort og hjælpe-handoutet.',
       },
       spellRules: {
         label: 'Besværgelsesregler',
@@ -1883,7 +1884,7 @@ const SmartAoEMod = (() => {
       },
       showReadyMessage: {
         label: 'Vis klar-beskeden ved start',
-        desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til spillederen, hver gang API-sandkassen starter.',
+        desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
       },
     },
     spells: {
@@ -1916,8 +1917,8 @@ const SmartAoEMod = (() => {
       },
     },
     messages: {
-      helpLink: 'Åbn hjælpedokumentet til SmartAoE',
-      helpMissing: 'Kunne ikke oprette hjælpedokumentet; se API-konsollen.',
+      helpLink: 'Åbn hjælpe-handoutet til SmartAoE',
+      helpMissing: 'Kunne ikke oprette hjælpe-handoutet; se API-konsollen.',
       cacheCleared:
         'SmartAoE-cachen er ryddet, og alle AoE er koblet fra. AoE, der stadig ligger på kortet, skal slettes i hånden.',
       characterMade: 'SmartAoE lavede figuren {name} (en standardtoken og evner) til brug som kontroltoken.',
@@ -1936,7 +1937,7 @@ const SmartAoEMod = (() => {
       moveFirst: 'Flyt AoE’ens kontroltoken for at tegne området, før du udløser det.',
     },
     errors: {
-      gmOnly: 'Kun spillederen kan gøre det.',
+      gmOnly: 'Kun GM kan gøre det.',
       badSetting: '"{value}" er ikke en værdi for indstillingen {key}.',
       badSettingHint: 'Åbn Indstillinger og vælg en værdi fra listen.',
       selectToken: 'Markér en token, eller angiv et token-id for at fortsætte.',
@@ -1995,7 +1996,7 @@ const SmartAoEMod = (() => {
       subtitle: 'Hjælp og reference',
       overview: {
         heading: 'Oversigt',
-        body: 'SmartAoE tegner virkningsområder på kort med gitter og afgør konsekvent, hvilke felter og væsner der er inden for. Den kan slå redningskast, give skade (med modstand, sårbarheder og immuniteter), tilføje tilstandsmarkører og sende et resultatkort i chatten. Dette dokument er kun for spillederen og bygges igen, hver gang Mod’en indlæses.',
+        body: 'SmartAoE tegner virkningsområder på kort med gitter og afgør konsekvent, hvilke felter og væsner der er inden for. Den kan slå redningskast, give skade (med modstand, sårbarheder og immuniteter), tilføje tilstandsmarkører og sende et resultatkort i chatten. Dette handout er kun for GM og bygges igen, hver gang Mod’en indlæses.',
       },
       quickStart: {
         heading: 'Kom hurtigt i gang',
@@ -2031,8 +2032,8 @@ const SmartAoEMod = (() => {
         spells:
           'Hvisk menuen med besværgelsesskabeloner; tilføj 2014, 2024, tce eller all for en anden liste, eller macro for at lave makroen AoESpells.',
         spell: 'Lav AoE’en for én besværgelsesskabelon for den markerede token; ekstra parametre tilføjes efter.',
-        set: 'Vis indstillingerne, eller ændr en (kun spillederen).',
-        help: 'Byg dette hjælpedokument igen, og hvisk et link til det.',
+        set: 'Vis indstillingerne, eller ændr en (kun GM).',
+        help: 'Byg dette hjælpe-handout igen, og hvisk et link til det.',
         trigger:
           'Udløs den markerede kontroltokens AoE (eller den, hvis id er angivet) på alt inden for den. Det virker også at markere et af AoE’ens felter.',
         query:
@@ -2223,7 +2224,7 @@ const SmartAoEMod = (() => {
       },
       languages: {
         heading: 'Sprog',
-        body: 'SmartAoEs menuer, beskeder, chatkort og dette dokument kan vises på disse sprog. Besværgelsesnavne og --parameters forbliver på engelsk.',
+        body: 'SmartAoEs menuer, beskeder, chatkort og dette handout kan vises på disse sprog. Besværgelsesnavne og --parameters forbliver på engelsk.',
         switch: 'Klik på en kode for at skifte til det sprog.',
         colCode: 'Kode',
         colName: 'Sprog',
@@ -4397,7 +4398,7 @@ const SmartAoEMod = (() => {
       macro: 'Μακροεντολή προτύπων ξορκιών',
     },
     welcome: {
-      body: 'Το **SmartAoE {version}** είναι έτοιμο. Επιλέξτε το token του μάγου και διαλέξτε ένα πρότυπο ξορκιού, ή ανοίξτε το handout Βοήθειας για όλες τις επιλογές.',
+      body: 'Το **SmartAoE {version}** είναι έτοιμο. Επιλέξτε το πιόνι του μάγου και διαλέξτε ένα πρότυπο ξορκιού, ή ανοίξτε το φυλλάδιο Βοήθειας για όλες τις επιλογές.',
     },
     ready: {
       body: 'Το **SmartAoE {version}** είναι έτοιμο.',
@@ -4421,12 +4422,12 @@ const SmartAoEMod = (() => {
       off: 'Ανενεργό',
     },
     menu: {
-      body: 'Επιλέξτε πρώτα το token του μάγου και μετά διαλέξτε τι θα σχεδιαστεί.',
+      body: 'Επιλέξτε πρώτα το πιόνι του μάγου και μετά διαλέξτε τι θα σχεδιαστεί.',
       tools: 'Εργαλεία',
       clearConfirm: 'Γράψτε YES για να ξεχαστούν όλες οι συνδέσεις AoE',
     },
     shapesMenu: {
-      body: 'Επιλέξτε πρώτα το token του μάγου και μετά ένα σχήμα και μέγεθος.',
+      body: 'Επιλέξτε πρώτα το πιόνι του μάγου και μετά ένα σχήμα και μέγεθος.',
       atRange: 'Από απόσταση',
       fromCaster: 'Από τον μάγο',
       square: 'Τετράγωνο / κύβος',
@@ -4442,7 +4443,7 @@ const SmartAoEMod = (() => {
     settings: {
       language: {
         label: 'Γλώσσα',
-        desc: 'Γλώσσα για μενού, μηνύματα, κάρτες συνομιλίας και το handout Βοήθειας.',
+        desc: 'Γλώσσα για μενού, μηνύματα, κάρτες συνομιλίας και το φυλλάδιο Βοήθειας.',
       },
       spellRules: {
         label: 'Κανόνες ξορκιών',
@@ -4459,7 +4460,7 @@ const SmartAoEMod = (() => {
     },
     spells: {
       intro:
-        'Επιλέξτε το token του μάγου και μετά κάντε κλικ σε ένα ξόρκι. Τα ξόρκια με ⟳ διαρκούν: ενεργοποιήστε τα για ένα πλάσμα με το Trigger-Target.',
+        'Επιλέξτε το πιόνι του μάγου και μετά κάντε κλικ σε ένα ξόρκι. Τα ξόρκια με ⟳ διαρκούν: ενεργοποιήστε τα για ένα πλάσμα με το Trigger-Target.',
       listFor: 'Εμφανίζονται: {list}.',
       lists: {
         2014: 'Player’s Handbook 2014 και Tasha’s',
@@ -4488,12 +4489,12 @@ const SmartAoEMod = (() => {
       },
     },
     messages: {
-      helpLink: 'Άνοιγμα του handout βοήθειας του SmartAoE',
-      helpMissing: 'Δεν ήταν δυνατή η δημιουργία του handout βοήθειας· δείτε την κονσόλα του API.',
+      helpLink: 'Άνοιγμα του φυλλαδίου βοήθειας του SmartAoE',
+      helpMissing: 'Δεν ήταν δυνατή η δημιουργία του φυλλαδίου βοήθειας· δείτε την κονσόλα του API.',
       cacheCleared:
         'Η cache του SmartAoE καθαρίστηκε και όλα τα AoE αποσυνδέθηκαν. Όσα AoE βρίσκονται ακόμη στον χάρτη πρέπει να διαγραφούν με το χέρι.',
       characterMade:
-        'Το SmartAoE δημιούργησε τον χαρακτήρα {name} (με προεπιλεγμένο token και ικανότητες) για χρήση ως token ελέγχου.',
+        'Το SmartAoE δημιούργησε τον χαρακτήρα {name} (με προεπιλεγμένο πιόνι και ικανότητες) για χρήση ως πιόνι ελέγχου.',
       macroMade:
         'Το SmartAoE δημιούργησε τη μακροεντολή συλλογής {name}. Ίσως θέλετε να περιορίσετε τις επιλογές της ώστε να ταιριάζουν στο σύστημα του παιχνιδιού σας.',
       macroFailed: 'Το SmartAoE δεν μπόρεσε να δημιουργήσει τη μακροεντολή συλλογής {name}.',
@@ -4507,20 +4508,20 @@ const SmartAoEMod = (() => {
         'Δεν ήταν δυνατή η χρήση του χρώματος του παίκτη για το {key}, οπότε χρησιμοποιείται το προεπιλεγμένο χρώμα.',
       gridlessUnits:
         'Μονάδες «u» σε χάρτη χωρίς πλέγμα: η ακτίνα υπολογίζεται σε pixel και πιθανότατα θα είναι πολύ μικρότερη από το αναμενόμενο.',
-      moveFirst: 'Μετακινήστε το token ελέγχου του AoE για να σχεδιαστεί η περιοχή πριν την ενεργοποιήσετε.',
+      moveFirst: 'Μετακινήστε το πιόνι ελέγχου του AoE για να σχεδιαστεί η περιοχή πριν την ενεργοποιήσετε.',
     },
     errors: {
       gmOnly: 'Μόνο ο GM μπορεί να το κάνει αυτό.',
       badSetting: 'Το «{value}» δεν είναι έγκυρη τιμή για τη ρύθμιση {key}.',
       badSettingHint: 'Ανοίξτε τις Ρυθμίσεις και διαλέξτε μια τιμή από τη λίστα.',
-      selectToken: 'Επιλέξτε ένα token ή δώστε ένα id token για να συνεχίσετε.',
-      selectCaster: 'Επιλέξτε το token του μάγου ή δώστε το id του με --selectedID.',
-      selectTokenToPing: 'Επιλέξτε ένα token ή δώστε το id του για να το επισημάνετε (ping).',
-      selectTokenToRotate: 'Επιλέξτε ένα token για να συνεχίσετε.',
-      selectControlToken: 'Επιλέξτε ένα token ελέγχου AoE (ή τον μάγο του) για ενεργοποίηση, ή δώστε το id του.',
-      notAnAoE: 'Αυτό το token δεν ανήκει σε κάποιο SmartAoE. Επιλέξτε ένα token ελέγχου AoE (ή τον μάγο του).',
-      noToken: 'Δεν υπάρχει token με id {id}.',
-      noTokenMaybeDeleted: 'Δεν υπάρχει token με id {id}. Ίσως έχει διαγραφεί ή το id είναι λάθος.',
+      selectToken: 'Επιλέξτε ένα πιόνι ή δώστε ένα id πιονιού για να συνεχίσετε.',
+      selectCaster: 'Επιλέξτε το πιόνι του μάγου ή δώστε το id του με --selectedID.',
+      selectTokenToPing: 'Επιλέξτε ένα πιόνι ή δώστε το id του για να το επισημάνετε (ping).',
+      selectTokenToRotate: 'Επιλέξτε ένα πιόνι για να συνεχίσετε.',
+      selectControlToken: 'Επιλέξτε ένα πιόνι ελέγχου AoE (ή τον μάγο του) για ενεργοποίηση, ή δώστε το id του.',
+      notAnAoE: 'Αυτό το πιόνι δεν ανήκει σε κάποιο SmartAoE. Επιλέξτε ένα πιόνι ελέγχου AoE (ή τον μάγο του).',
+      noToken: 'Δεν υπάρχει πιόνι με id {id}.',
+      noTokenMaybeDeleted: 'Δεν υπάρχει πιόνι με id {id}. Ίσως έχει διαγραφεί ή το id είναι λάθος.',
       apiNeedsIds: 'Όταν το SmartAoE καλείται από άλλο Mod, πρέπει να δίνονται και το --selectedID και το --playerID.',
       noOrigin:
         'Δεν βρέθηκε ο μάγος από το --selectedID. Αν δόθηκε id χαρακτήρα, ελέγξτε σε ποια σελίδα βρίσκεται η κορδέλα των παικτών.',
@@ -4532,13 +4533,13 @@ const SmartAoEMod = (() => {
       notEnoughUp: 'Δεν αρκεί το {alias}! {alias} σε χρήση = {current} από {limit}, κόστος = {cost}',
       notEnoughDown: 'Δεν αρκεί το {alias}! Τρέχον {alias} = {current}, κόστος = {cost}',
       createFailed: 'Το Roll20 δεν μπόρεσε να δημιουργήσει το σχέδιο του AoE, οπότε το AoE δεν δημιουργήθηκε.',
-      offMap: 'Το --offset που δόθηκε θα έβγαζε το token ελέγχου έξω από τον χάρτη.',
+      offMap: 'Το --offset που δόθηκε θα έβγαζε το πιόνι ελέγχου έξω από τον χάρτη.',
       selfShape:
         'Μόνο ένας αιωρούμενος κύκλος ή τετράγωνο με ορισμένη ακτίνα μπορεί να χρησιμοποιήσει το --controlTokName|self (για παράδειγμα --aoeType|circle, float με --radius|15ft).',
-      noControlCharacter: 'Ο χαρακτήρας «{name}» πρέπει να υπάρχει στο journal με προεπιλεγμένο token.',
-      noControlSide: 'Το token ελέγχου δεν έχει πλευρά {side} (έχει {count}).',
+      noControlCharacter: 'Ο χαρακτήρας «{name}» πρέπει να υπάρχει στο journal με προεπιλεγμένο πιόνι.',
+      noControlSide: 'Το πιόνι ελέγχου δεν έχει πλευρά {side} (έχει {count}).',
       noImage:
-        'Δεν βρέθηκε η εικόνα του προεπιλεγμένου token του {name}. Η εικόνα πρέπει να έχει ανέβει στη βιβλιοθήκη σας στο Roll20.',
+        'Δεν βρέθηκε η εικόνα του προεπιλεγμένου πιονιού του {name}. Η εικόνα πρέπει να έχει ανέβει στη βιβλιοθήκη σας στο Roll20.',
       unexpected: 'Κάτι πήγε στραβά: {message}',
       rollsFailed: 'Κάτι πήγε στραβά κατά την επεξεργασία των ρίψεων. Το Roll20 απάντησε: {message}',
       jukebox: 'Δεν υπάρχει κομμάτι jukebox με όνομα {name} σε αυτό το παιχνίδι.',
@@ -4569,16 +4570,16 @@ const SmartAoEMod = (() => {
       subtitle: 'Βοήθεια και αναφορά',
       overview: {
         heading: 'Επισκόπηση',
-        body: 'Το SmartAoE σχεδιάζει περιοχές επίδρασης σε χάρτες με πλέγμα και αποφασίζει με συνέπεια ποια τετράγωνα και πλάσματα βρίσκονται μέσα. Μπορεί να ρίξει ρίψεις σωτηρίας, να εφαρμόσει ζημιά (με αντιστάσεις, ευπάθειες και ανοσίες), να προσθέσει σημάδια καταστάσεων και να δημοσιεύσει κάρτα αποτελεσμάτων. Αυτό το handout είναι μόνο για τον GM και ξαναφτιάχνεται κάθε φορά που φορτώνει το Mod.',
+        body: 'Το SmartAoE σχεδιάζει περιοχές επίδρασης σε χάρτες με πλέγμα και αποφασίζει με συνέπεια ποια τετράγωνα και πλάσματα βρίσκονται μέσα. Μπορεί να ρίξει ρίψεις σωτηρίας, να εφαρμόσει ζημιά (με αντιστάσεις, ευπάθειες και ανοσίες), να προσθέσει σημάδια καταστάσεων και να δημοσιεύσει κάρτα αποτελεσμάτων. Αυτό το φυλλάδιο είναι μόνο για τον GM και ξαναφτιάχνεται κάθε φορά που φορτώνει το Mod.',
       },
       quickStart: {
         heading: 'Γρήγορη εκκίνηση',
         steps: [
-          'Επιλέξτε το token του μάγου και τρέξτε `!smartaoe menu`, μετά διαλέξτε ένα πρότυπο ξορκιού (ή τρέξτε μια δική σας μακροεντολή `!smartaoe`· η μακροεντολή `AoEGenerator` ψιθυρίζει ένα μενού με απλά σχήματα).',
-          'Μετακινήστε το token ελέγχου (το στόχαστρο) για να σημαδέψετε· οι κώνοι και οι γραμμές ξεκινούν από τον μάγο και κατευθύνονται προς αυτό.',
-          'Επιλέξτε το token ελέγχου και τρέξτε `!smarttrigger` (ενέργεια token Trigger-ALL). Γίνονται οι ρίψεις σωτηρίας και δημοσιεύεται κάρτα αποτελεσμάτων.',
+          'Επιλέξτε το πιόνι του μάγου και τρέξτε `!smartaoe menu`, μετά διαλέξτε ένα πρότυπο ξορκιού (ή τρέξτε μια δική σας μακροεντολή `!smartaoe`· η μακροεντολή `AoEGenerator` ψιθυρίζει ένα μενού με απλά σχήματα).',
+          'Μετακινήστε το πιόνι ελέγχου (το στόχαστρο) για να σημαδέψετε· οι κώνοι και οι γραμμές ξεκινούν από τον μάγο και κατευθύνονται προς αυτό.',
+          'Επιλέξτε το πιόνι ελέγχου και τρέξτε `!smarttrigger` (ενέργεια πιονιού Trigger-ALL). Γίνονται οι ρίψεις σωτηρίας και δημοσιεύεται κάρτα αποτελεσμάτων.',
           'Με `--autoApply|true` η ζημιά και τα σημάδια εφαρμόζονται αμέσως· αλλιώς χρησιμοποιήστε τα κουμπιά της κάρτας.',
-          'Διαγράψτε το token ελέγχου (ή χρησιμοποιήστε `--instant|true`) για να αφαιρέσετε το AoE.',
+          'Διαγράψτε το πιόνι ελέγχου (ή χρησιμοποιήστε `--instant|true`) για να αφαιρέσετε το AoE.',
         ],
       },
       spells: {
@@ -4589,7 +4590,7 @@ const SmartAoEMod = (() => {
           'Μενού: `!smartaoe spells` (προσθέστε `2014`, `2024`, `tce` ή `all` για άλλη λίστα), ή η μακροεντολή AoESpells που δημιουργεί το `!smartaoe spells macro`.',
           'Ένα ξόρκι: `!smartaoe spell fireball`, με τις δικές σας παραμέτρους μετά, για παράδειγμα `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
           'Τα ξόρκια με ⟳ δημιουργούν περιοχή που διαρκεί: ενεργοποιήστε την για ένα πλάσμα που μπαίνει σε αυτήν ή ξεκινά τη σειρά του μέσα σε αυτήν με το Trigger-Target (`!smartquery`). Τα υπόλοιπα αφαιρούνται μόλις ενεργοποιηθούν.',
-          'Οι κύβοι και οι σφαίρες αιωρούνται: μετακινήστε το token ελέγχου για να τους τοποθετήσετε. Οι εκπομπές (emanations) κινούνται μαζί με τον μάγο.',
+          'Οι κύβοι και οι σφαίρες αιωρούνται: μετακινήστε το πιόνι ελέγχου για να τους τοποθετήσετε. Οι εκπομπές (emanations) κινούνται μαζί με τον μάγο.',
         ],
         colSpell: 'Ξόρκι',
         colShape: 'Σχήμα',
@@ -4600,21 +4601,21 @@ const SmartAoEMod = (() => {
         heading: 'Εντολές',
         colCommand: 'Εντολή',
         colDesc: 'Περιγραφή',
-        create: 'Δημιουργεί ένα AoE για το επιλεγμένο token (ή το --selectedID). Δείτε τις Παραμέτρους παρακάτω.',
+        create: 'Δημιουργεί ένα AoE για το επιλεγμένο πιόνι (ή το --selectedID). Δείτε τις Παραμέτρους παρακάτω.',
         menu: 'Ψιθυρίζει το μενού: πρότυπα ξορκιών, σχήματα, ρυθμίσεις και βοήθεια.',
         spells:
           'Ψιθυρίζει το μενού προτύπων ξορκιών· προσθέστε 2014, 2024, tce ή all για άλλη λίστα, ή macro για να δημιουργηθεί η μακροεντολή AoESpells.',
-        spell: 'Δημιουργεί το AoE ενός προτύπου ξορκιού για το επιλεγμένο token· οι επιπλέον παράμετροι μπαίνουν μετά.',
+        spell: 'Δημιουργεί το AoE ενός προτύπου ξορκιού για το επιλεγμένο πιόνι· οι επιπλέον παράμετροι μπαίνουν μετά.',
         set: 'Εμφανίζει τις ρυθμίσεις ή αλλάζει μία (μόνο ο GM).',
-        help: 'Ξαναφτιάχνει αυτό το handout βοήθειας και ψιθυρίζει έναν σύνδεσμο προς αυτό.',
+        help: 'Ξαναφτιάχνει αυτό το φυλλάδιο βοήθειας και ψιθυρίζει έναν σύνδεσμο προς αυτό.',
         trigger:
-          'Ενεργοποιεί το AoE του επιλεγμένου token ελέγχου (ή αυτού με το δοσμένο id) σε ό,τι βρίσκεται μέσα του. Λειτουργεί και η επιλογή ενός από τα τετράγωνα του AoE.',
+          'Ενεργοποιεί το AoE του επιλεγμένου πιονιού ελέγχου (ή αυτού με το δοσμένο id) σε ό,τι βρίσκεται μέσα του. Λειτουργεί και η επιλογή ενός από τα τετράγωνα του AoE.',
         query:
-          'Ενεργοποιεί μόνο τα AoE που επικαλύπτουν το τετράγωνο ενός token, π.χ. `!smartquery @{target|Choose a Target|token_id}` για επιδράσεις στην αρχή/στο τέλος της σειράς.',
+          'Ενεργοποιεί μόνο τα AoE που επικαλύπτουν το τετράγωνο ενός πιονιού, π.χ. `!smartquery @{target|Choose a Target|token_id}` για επιδράσεις στην αρχή/στο τέλος της σειράς.',
         rotate: 'Μετακινεί την αφετηρία ενός κώνου στην επόμενη γωνία ή πλευρά του μάγου.',
-        remove: 'Αφαιρεί όλα τα AoE και τα token ελέγχου που συνδέονται με το επιλεγμένο token.',
+        remove: 'Αφαιρεί όλα τα AoE και τα πιόνια ελέγχου που συνδέονται με το επιλεγμένο πιόνι.',
         clearCache:
-          'Ξεχνά κάθε αποθηκευμένη σύνδεση AoE στο παιχνίδι (τα token και τα σχέδια μένουν). Χρησιμοποιήστε το μόνο αν οι συνδέσεις έχουν αλλοιωθεί.',
+          'Ξεχνά κάθε αποθηκευμένη σύνδεση AoE στο παιχνίδι (τα πιόνια και τα σχέδια μένουν). Χρησιμοποιήστε το μόνο αν οι συνδέσεις έχουν αλλοιωθεί.',
         apply:
           'Χρησιμοποιείται από τα κουμπιά εφαρμογής της κάρτας συνομιλίας. Συνήθως δεν πληκτρολογείται με το χέρι.',
       },
@@ -4627,7 +4628,7 @@ const SmartAoEMod = (() => {
         colDefault: 'Προεπιλογή',
         groups: {
           shape: 'Σχήμα και τοποθέτηση',
-          control: 'Token ελέγχου και εμφάνιση',
+          control: 'Πιόνι ελέγχου και εμφάνιση',
           saves: 'Ρίψεις σωτηρίας, ζημιά και σημάδια',
           card: 'Κάρτα συνομιλίας',
         },
@@ -4641,9 +4642,9 @@ const SmartAoEMod = (() => {
           width: { values: 'πάχος τοίχου (μόνο για wall)', def: '1 τετράγωνο' },
           origin: { values: 'center, nearest, ή "nearest, face"', def: 'center' },
           offset: { values: 'μετατόπιση x, y της αφετηρίας από τον μάγο, σε τετράγωνα πλέγματος', def: '0, 0' },
-          forceIntersection: { values: 'κούμπωμα του token ελέγχου στις διασταυρώσεις του πλέγματος', def: 'auto' },
-          minArea: { values: 'κλάσμα (0–1) ενός τετραγώνου / token που πρέπει να καλύπτεται', def: '0.01' },
-          instant: { values: 'διαγραφή του token ελέγχου μόλις ενεργοποιηθεί', def: 'false' },
+          forceIntersection: { values: 'κούμπωμα του πιονιού ελέγχου στις διασταυρώσεις του πλέγματος', def: 'auto' },
+          minArea: { values: 'κλάσμα (0–1) ενός τετραγώνου / πιονιού που πρέπει να καλύπτεται', def: '0.01' },
+          instant: { values: 'διαγραφή του πιονιού ελέγχου μόλις ενεργοποιηθεί', def: 'false' },
           affectsCaster: { values: 'ο μάγος μπορεί να επηρεαστεί', def: 'false' },
           blockedBy: {
             values:
@@ -4655,15 +4656,15 @@ const SmartAoEMod = (() => {
             def: 'objects',
           },
           ids: {
-            values: 'id του token του μάγου / id του παίκτη που ελέγχει (για κλήσεις από άλλα Mods)',
+            values: 'id του πιονιού του μάγου / id του παίκτη που ελέγχει (για κλήσεις από άλλα Mods)',
             def: 'επιλογή',
           },
           controlTokName: {
-            values: 'χαρακτήρας του οποίου χρησιμοποιείται το προεπιλεγμένο token, ή self',
+            values: 'χαρακτήρας του οποίου χρησιμοποιείται το προεπιλεγμένο πιόνι, ή self',
             def: 'AoEControlToken',
           },
-          controlTokSize: { values: 'μέγεθος σε τετράγωνα / πλευρά token πολλών πλευρών', def: '1 / προεπιλογή' },
-          isDrawing: { values: 'σημαία σχεδίου του token ελέγχου / κείμενο tooltip', def: 'false / κανένα' },
+          controlTokSize: { values: 'μέγεθος σε τετράγωνα / πλευρά πιονιού πολλών πλευρών', def: '1 / προεπιλογή' },
+          isDrawing: { values: 'σημαία σχεδίου του πιονιού ελέγχου / κείμενο tooltip', def: 'false / κανένα' },
           aoeColor: { values: '#RRGGBBAA γέμισμα / #RRGGBB περίγραμμα, ή player', def: '#ff000050 / #ff0000' },
           gridColor: {
             values: 'χρώμα γραμμών πλέγματος (το alpha 00 τις κρύβει) / περίγραμμα χωρίς γέμισμα',
@@ -4707,7 +4708,7 @@ const SmartAoEMod = (() => {
             def: 'κανένα',
           },
           zeroHP: {
-            values: 'σημάδι όταν η τελευταία μπάρα φτάσει στο 0 / αφαίρεση του token στο 0',
+            values: 'σημάδι όταν η τελευταία μπάρα φτάσει στο 0 / αφαίρεση του πιονιού στο 0',
             def: 'κανένα / false',
           },
           casterCondition: { values: 'σημάδι στον μάγο, ή "marker, onFail"', def: 'κανένα' },
@@ -4732,7 +4733,7 @@ const SmartAoEMod = (() => {
       grid: {
         heading: 'Κανόνες πλέγματος ανά σύστημα παιχνιδιού',
         intro:
-          'Δύο ρυθμίσεις αποφασίζουν ποια τετράγωνα και πλάσματα πλήττει ένα AoE: το `--minGridArea` (πόσο από ένα τετράγωνο πρέπει να καλύπτεται για να μετρήσει) και το `--minTokArea` (πόσο από ένα token πρέπει να βρίσκεται στα τετράγωνα που μετράνε). Και τα δύο έχουν προεπιλογή `0.01`, οπότε σχεδόν οποιαδήποτε επικάλυψη μετράει. Ρυθμίστε τα σύμφωνα με τους κανόνες του παιχνιδιού σας:',
+          'Δύο ρυθμίσεις αποφασίζουν ποια τετράγωνα και πλάσματα πλήττει ένα AoE: το `--minGridArea` (πόσο από ένα τετράγωνο πρέπει να καλύπτεται για να μετρήσει) και το `--minTokArea` (πόσο από ένα πιόνι πρέπει να βρίσκεται στα τετράγωνα που μετράνε). Και τα δύο έχουν προεπιλογή `0.01`, οπότε σχεδόν οποιαδήποτε επικάλυψη μετράει. Ρυθμίστε τα σύμφωνα με τους κανόνες του παιχνιδιού σας:',
         colRules: 'Κανόνες',
         colSettings: 'Ρυθμίσεις',
         rows: [
@@ -4764,19 +4765,19 @@ const SmartAoEMod = (() => {
         ],
         ruling:
           '**Μετράνε τα σχεδιασμένα τετράγωνα.** Το SmartAoE υπολογίζει πόσο από κάθε τετράγωνο καλύπτει το σχήμα και σχεδιάζει μόνο τα τετράγωνα που μετράνε, οπότε δεν υπάρχει άκρη προτύπου να κρίνετε με το μάτι, όποιον κανόνα κι αν χρησιμοποιείτε.',
-        size: '**Μέγεθος πλάσματος.** Τα χτυπήματα αποφασίζονται με βάση τα τετράγωνα, όχι το πόσο από ένα πλάσμα καλύπτει η περιοχή. Ένα token πλήττεται όταν τουλάχιστον `--minTokArea` από αυτό βρίσκεται σε τετράγωνα που μετράνε. Με την προεπιλογή `0.01`, ένα Μικροσκοπικό πλάσμα σε τετράγωνο που μετράει πλήττεται όσο μικρό κι αν είναι το token του, και ένα token που απλώνεται σε πολλά τετράγωνα πλήττεται αν οποιοδήποτε μέρος του είναι σε τετράγωνο που μετράει. Αυξήστε το `--minTokArea` (π.χ. `0.5`) μόνο αν το τραπέζι σας θέλει το μεγαλύτερο μέρος του χώρου ενός πλάσματος να είναι μέσα.',
+        size: '**Μέγεθος πλάσματος.** Τα χτυπήματα αποφασίζονται με βάση τα τετράγωνα, όχι το πόσο από ένα πλάσμα καλύπτει η περιοχή. Ένα πιόνι πλήττεται όταν τουλάχιστον `--minTokArea` από αυτό βρίσκεται σε τετράγωνα που μετράνε. Με την προεπιλογή `0.01`, ένα Μικροσκοπικό πλάσμα σε τετράγωνο που μετράει πλήττεται όσο μικρό κι αν είναι το πιόνι του, και ένα πιόνι που απλώνεται σε πολλά τετράγωνα πλήττεται αν οποιοδήποτε μέρος του είναι σε τετράγωνο που μετράει. Αυξήστε το `--minTokArea` (π.χ. `0.5`) μόνο αν το τραπέζι σας θέλει το μεγαλύτερο μέρος του χώρου ενός πλάσματος να είναι μέσα.',
         note: 'Το SmartAoE χρειάζεται σελίδα με πλέγμα. Αυτές είναι κατευθυντήριες γραμμές: ελέγξτε το εγχειρίδιο κανόνων σας, καθώς τα τραπέζια συχνά έχουν δικούς τους κανόνες για τις περιοχές επίδρασης.',
       },
       integration: {
         heading: 'Άλλα Mods',
-        body: 'Τα Mods μπορούν να αντιδρούν στις αλλαγές token του SmartAoE με `SmartAoE.ObserveTokenChange(fn)` και να διαβάζουν τις ετικέτες σημαδιών 0 HP που έχει χρησιμοποιήσει με `SmartAoE.ZeroHPMarkers()`. Το HealthColors χρησιμοποιεί και τα δύο.',
+        body: 'Τα Mods μπορούν να αντιδρούν στις αλλαγές πιονιών του SmartAoE με `SmartAoE.ObserveTokenChange(fn)` και να διαβάζουν τις ετικέτες σημαδιών 0 HP που έχει χρησιμοποιήσει με `SmartAoE.ZeroHPMarkers()`. Το HealthColors χρησιμοποιεί και τα δύο.',
       },
       tips: {
         heading: 'Συμβουλές και γνωστοί περιορισμοί',
         rows: [
           [
             'Στρώσεις στο Jumpgate',
-            'Στο Jumpgate τα τετράγωνα του AoE μπορεί να καλύπτουν τα token (πρόβλημα του Roll20). Προσθέστε `--aoeLayer|map` ή ανανεώστε τον browser. Το κλικ στο token ελέγχου μπορεί να επιλέξει ένα τετράγωνο αντί γι’ αυτό· το Trigger εξακολουθεί να λειτουργεί.',
+            'Στο Jumpgate τα τετράγωνα του AoE μπορεί να καλύπτουν τα πιόνια (πρόβλημα του Roll20). Προσθέστε `--aoeLayer|map` ή ανανεώστε τον browser. Το κλικ στο πιόνι ελέγχου μπορεί να επιλέξει ένα τετράγωνο αντί γι’ αυτό· το Trigger εξακολουθεί να λειτουργεί.',
           ],
           [
             'Προσαρτημένα τετράγωνα και κύκλοι',
@@ -4784,7 +4785,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Μήκη γραμμών',
-            'Οι γραμμές χρησιμοποιούν πραγματική απόσταση, οπότε οι διαγώνιοι είναι μικρότερες από τη μέτρηση πλέγματος του 5e. Παραλείψτε το `--radius` και τοποθετήστε το token με το χέρι για ακριβή μέτρηση.',
+            'Οι γραμμές χρησιμοποιούν πραγματική απόσταση, οπότε οι διαγώνιοι είναι μικρότερες από τη μέτρηση πλέγματος του 5e. Παραλείψτε το `--radius` και τοποθετήστε το πιόνι με το χέρι για ακριβή μέτρηση.',
           ],
           [
             'Κλήση από άλλα Mods',
@@ -4813,7 +4814,7 @@ const SmartAoEMod = (() => {
       },
       languages: {
         heading: 'Γλώσσες',
-        body: 'Τα μενού, τα μηνύματα, οι κάρτες συνομιλίας του SmartAoE και αυτό το handout μπορούν να εμφανιστούν σε αυτές τις γλώσσες. Τα ονόματα των ξορκιών και οι --parameters μένουν στα αγγλικά.',
+        body: 'Τα μενού, τα μηνύματα, οι κάρτες συνομιλίας του SmartAoE και αυτό το φυλλάδιο μπορούν να εμφανιστούν σε αυτές τις γλώσσες. Τα ονόματα των ξορκιών και οι --parameters μένουν στα αγγλικά.',
         switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε εκείνη τη γλώσσα.',
         colCode: 'Κωδικός',
         colName: 'Γλώσσα',
@@ -4838,7 +4839,7 @@ const SmartAoEMod = (() => {
       macro: 'מאקרו תבניות לחשים',
     },
     welcome: {
-      body: '**SmartAoE {version}** מוכן. בחרו את האסימון של מטיל הלחש ובחרו תבנית לחש, או פתחו את דף העזרה (handout) לכל האפשרויות.',
+      body: '**SmartAoE {version}** מוכן. בחרו את האסימון של מטיל הלחש ובחרו תבנית לחש, או פתחו את דף המידע של העזרה לכל האפשרויות.',
     },
     ready: {
       body: '**SmartAoE {version}** מוכן.',
@@ -4883,7 +4884,7 @@ const SmartAoEMod = (() => {
     settings: {
       language: {
         label: 'שפה',
-        desc: 'השפה של התפריטים, ההודעות, כרטיסי הצ׳אט ודף העזרה.',
+        desc: 'השפה של התפריטים, ההודעות, כרטיסי הצ׳אט ודף המידע של העזרה.',
       },
       spellRules: {
         label: 'כללי לחשים',
@@ -4895,7 +4896,7 @@ const SmartAoEMod = (() => {
       },
       showReadyMessage: {
         label: 'הצג את הודעת "מוכן" בטעינה',
-        desc: 'שולח ל-GM בלחישה כרטיס קצר עם כפתורי תפריט, עזרה והגדרות בכל פעם שה-API sandbox מתחיל.',
+        desc: 'שולח למנחה בלחישה כרטיס קצר עם כפתורי תפריט, עזרה והגדרות בכל פעם שה-API sandbox מתחיל.',
       },
     },
     spells: {
@@ -4926,8 +4927,8 @@ const SmartAoEMod = (() => {
       },
     },
     messages: {
-      helpLink: 'פתחו את דף העזרה של SmartAoE',
-      helpMissing: 'לא ניתן היה ליצור את דף העזרה; ראו את קונסולת ה-API.',
+      helpLink: 'פתחו את דף המידע של SmartAoE',
+      helpMissing: 'לא ניתן היה ליצור את דף המידע של העזרה; ראו את קונסולת ה-API.',
       cacheCleared: 'המטמון של SmartAoE נוקה וכל ה-AoE נותקו. AoE שעדיין נמצאים על המפה יש למחוק ידנית.',
       characterMade: 'SmartAoE יצר את הדמות {name} (עם אסימון ברירת מחדל ויכולות) לשימוש כאסימון השליטה.',
       macroMade: 'SmartAoE יצר את מאקרו האוסף {name}. ייתכן שתרצו לקצץ את האפשרויות שלו כך שיתאימו למערכת המשחק שלכם.',
@@ -4943,7 +4944,7 @@ const SmartAoEMod = (() => {
       moveFirst: 'הזיזו את אסימון השליטה של ה-AoE כדי לצייר את האזור לפני שמפעילים אותו.',
     },
     errors: {
-      gmOnly: 'רק ה-GM יכול לעשות זאת.',
+      gmOnly: 'רק המנחה יכול לעשות זאת.',
       badSetting: '"{value}" אינו ערך תקין להגדרה {key}.',
       badSettingHint: 'פתחו את ההגדרות ובחרו ערך מהרשימה.',
       selectToken: 'בחרו אסימון או ציינו מזהה (id) של אסימון כדי להמשיך.',
@@ -5000,7 +5001,7 @@ const SmartAoEMod = (() => {
       subtitle: 'עזרה ומדריך',
       overview: {
         heading: 'סקירה',
-        body: 'SmartAoE מצייר אזורי השפעה על מפות עם רשת וקובע באופן עקבי אילו משבצות ויצורים נמצאים בתוכם. הוא יכול לגלגל גלגולי הצלה, להחיל נזק (עם עמידויות, פגיעויות וחסינויות), להוסיף סמני מצב ולפרסם כרטיס תוצאות. דף העזרה הזה מיועד ל-GM בלבד ונבנה מחדש בכל פעם שה-Mod נטען.',
+        body: 'SmartAoE מצייר אזורי השפעה על מפות עם רשת וקובע באופן עקבי אילו משבצות ויצורים נמצאים בתוכם. הוא יכול לגלגל גלגולי הצלה, להחיל נזק (עם עמידויות, פגיעויות וחסינויות), להוסיף סמני מצב ולפרסם כרטיס תוצאות. דף המידע הזה מיועד למנחה בלבד ונבנה מחדש בכל פעם שה-Mod נטען.',
       },
       quickStart: {
         heading: 'התחלה מהירה',
@@ -5036,8 +5037,8 @@ const SmartAoEMod = (() => {
         spells:
           'שולח בלחישה את תפריט תבניות הלחשים; הוסיפו 2014, 2024, tce או all לרשימה אחרת, או macro כדי ליצור את המאקרו AoESpells.',
         spell: 'יוצר את ה-AoE של תבנית לחש אחת עבור האסימון הנבחר; פרמטרים נוספים מתווספים אחריו.',
-        set: 'מציג את ההגדרות, או משנה אחת מהן (GM בלבד).',
-        help: 'בונה מחדש את דף העזרה הזה ושולח בלחישה קישור אליו.',
+        set: 'מציג את ההגדרות, או משנה אחת מהן (מנחה בלבד).',
+        help: 'בונה מחדש את דף המידע הזה ושולח בלחישה קישור אליו.',
         trigger:
           'מפעיל את ה-AoE של אסימון השליטה הנבחר (או זה שהמזהה שלו צוין) על כל מה שבתוכו. גם בחירה של אחת ממשבצות ה-AoE עובדת.',
         query:
@@ -5209,7 +5210,7 @@ const SmartAoEMod = (() => {
       },
       languages: {
         heading: 'שפות',
-        body: 'התפריטים, ההודעות, כרטיסי הצ׳אט של SmartAoE ודף העזרה הזה יכולים להיות מוצגים בשפות האלה. שמות הלחשים והפרמטרים (--parameters) נשארים באנגלית.',
+        body: 'התפריטים, ההודעות, כרטיסי הצ׳אט של SmartAoE ודף המידע הזה יכולים להיות מוצגים בשפות האלה. שמות הלחשים והפרמטרים (--parameters) נשארים באנגלית.',
         switch: 'לחצו על קוד כדי לעבור לשפה הזו.',
         colCode: 'קוד',
         colName: 'שפה',
@@ -5234,7 +5235,7 @@ const SmartAoEMod = (() => {
       macro: 'Varázslatsablon-makró',
     },
     welcome: {
-      body: 'A **SmartAoE {version}** kész. Jelöld ki a varázsló tokenjét, és válassz egy varázslatsablont, vagy nyisd meg a Súgó handoutot az összes lehetőségért.',
+      body: 'A **SmartAoE {version}** kész. Jelöld ki a varázsló tokenjét, és válassz egy varázslatsablont, vagy nyisd meg a Súgó segédanyagot az összes lehetőségért.',
     },
     ready: {
       body: 'A **SmartAoE {version}** kész.',
@@ -5279,7 +5280,7 @@ const SmartAoEMod = (() => {
     settings: {
       language: {
         label: 'Nyelv',
-        desc: 'A menük, üzenetek, csevegőkártyák és a Súgó handout nyelve.',
+        desc: 'A menük, üzenetek, csevegőkártyák és a Súgó segédanyag nyelve.',
       },
       spellRules: {
         label: 'Varázslatszabályok',
@@ -5324,8 +5325,8 @@ const SmartAoEMod = (() => {
       },
     },
     messages: {
-      helpLink: 'A SmartAoE súgó handout megnyitása',
-      helpMissing: 'Nem sikerült létrehozni a súgó handoutot; lásd az API konzolt.',
+      helpLink: 'A SmartAoE súgó segédanyag megnyitása',
+      helpMissing: 'Nem sikerült létrehozni a súgó segédanyagot; lásd az API konzolt.',
       cacheCleared:
         'A SmartAoE gyorsítótára törölve, és minden AoE kapcsolata megszűnt. A térképen maradt AoE-ket kézzel kell törölni.',
       characterMade:
@@ -5405,7 +5406,7 @@ const SmartAoEMod = (() => {
       subtitle: 'Súgó és referencia',
       overview: {
         heading: 'Áttekintés',
-        body: 'A SmartAoE hatásterületeket rajzol rácsos térképekre, és következetesen eldönti, mely mezők és lények vannak benne. Képes mentődobásokat dobni, sebzést alkalmazni (ellenállásokkal, sebezhetőségekkel és immunitásokkal), állapotjelölőket hozzáadni és eredménykártyát közzétenni. Ez a handout csak a KM számára látható, és a Mod minden betöltésekor újraépül.',
+        body: 'A SmartAoE hatásterületeket rajzol rácsos térképekre, és következetesen eldönti, mely mezők és lények vannak benne. Képes mentődobásokat dobni, sebzést alkalmazni (ellenállásokkal, sebezhetőségekkel és immunitásokkal), állapotjelölőket hozzáadni és eredménykártyát közzétenni. Ez a segédanyag csak a KM számára látható, és a Mod minden betöltésekor újraépül.',
       },
       quickStart: {
         heading: 'Gyors kezdés',
@@ -5442,7 +5443,7 @@ const SmartAoEMod = (() => {
           'A varázslatsablonok menü suttogása; más listához add hozzá: 2014, 2024, tce vagy all, illetve macro az AoESpells makró elkészítéséhez.',
         spell: 'Egy varázslatsablon AoE-jének létrehozása a kijelölt tokenhez; az extra paraméterek utána jönnek.',
         set: 'A beállítások megjelenítése vagy egy módosítása (csak KM).',
-        help: 'Ennek a súgó handoutnak az újraépítése és egy rá mutató link suttogása.',
+        help: 'Ennek a súgó segédanyagnak az újraépítése és egy rá mutató link suttogása.',
         trigger:
           'A kijelölt vezérlőtoken AoE-jének (vagy a megadott azonosítójúnak) kiváltása mindenre, ami benne van. Az AoE egyik mezőjének kijelölése is működik.',
         query:
@@ -5638,7 +5639,7 @@ const SmartAoEMod = (() => {
       },
       languages: {
         heading: 'Nyelvek',
-        body: 'A SmartAoE menüi, üzenetei, csevegőkártyái és ez a handout ezeken a nyelveken jeleníthetők meg. A varázslatnevek és a --parameters angolul maradnak.',
+        body: 'A SmartAoE menüi, üzenetei, csevegőkártyái és ez a segédanyag ezeken a nyelveken jeleníthetők meg. A varázslatnevek és a --parameters angolul maradnak.',
         switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
         colCode: 'Kód',
         colName: 'Nyelv',
@@ -5663,7 +5664,7 @@ const SmartAoEMod = (() => {
       macro: 'Macro dei modelli di incantesimi',
     },
     welcome: {
-      body: '**SmartAoE {version}** è pronto. Seleziona la pedina di un incantatore e scegli un modello di incantesimo, oppure apri la dispensa di aiuto per tutte le opzioni.',
+      body: '**SmartAoE {version}** è pronto. Seleziona il token di un incantatore e scegli un modello di incantesimo, oppure apri la dispensa di aiuto per tutte le opzioni.',
     },
     ready: {
       body: '**SmartAoE {version}** è pronto.',
@@ -5687,12 +5688,12 @@ const SmartAoEMod = (() => {
       off: 'Disattivato',
     },
     menu: {
-      body: 'Seleziona prima la pedina dell’incantatore, poi scegli cosa disegnare.',
+      body: 'Seleziona prima il token dell’incantatore, poi scegli cosa disegnare.',
       tools: 'Strumenti',
       clearConfirm: 'Scrivi YES per dimenticare tutti i collegamenti delle aree di effetto',
     },
     shapesMenu: {
-      body: 'Seleziona prima la pedina dell’incantatore, poi scegli una forma e una dimensione.',
+      body: 'Seleziona prima il token dell’incantatore, poi scegli una forma e una dimensione.',
       atRange: 'A distanza',
       fromCaster: 'Dall’incantatore',
       square: 'Quadrato / cubo',
@@ -5725,7 +5726,7 @@ const SmartAoEMod = (() => {
     },
     spells: {
       intro:
-        'Seleziona la pedina dell’incantatore, poi fai clic su un incantesimo. Gli incantesimi segnati con ⟳ durano: attivali per una creatura con Trigger-Target.',
+        'Seleziona il token dell’incantatore, poi fai clic su un incantesimo. Gli incantesimi segnati con ⟳ durano: attivali per una creatura con Trigger-Target.',
       listFor: 'Elenco mostrato: {list}.',
       lists: {
         2014: 'Manuale del Giocatore 2014 e Tasha',
@@ -5759,7 +5760,7 @@ const SmartAoEMod = (() => {
       cacheCleared:
         'La cache di SmartAoE è stata svuotata e tutte le aree di effetto sono state scollegate. Quelle ancora sulla mappa vanno eliminate a mano.',
       characterMade:
-        'SmartAoE ha creato il personaggio {name} (con una pedina predefinita e abilità) da usare come pedina di controllo.',
+        'SmartAoE ha creato il personaggio {name} (con un token predefinito e abilità) da usare come token di controllo.',
       macroMade:
         'SmartAoE ha creato la macro di raccolta {name}. Potresti voler ridurre le sue opzioni per adattarle al tuo sistema di gioco.',
       macroFailed: 'SmartAoE non è riuscito a creare la macro di raccolta {name}.',
@@ -5772,22 +5773,22 @@ const SmartAoEMod = (() => {
       playerColour: 'Impossibile usare il colore del giocatore per {key}, quindi si usa il colore predefinito.',
       gridlessUnits:
         'Unità «u» su una mappa senza griglia: il raggio viene calcolato in pixel e sarà probabilmente molto più piccolo del previsto.',
-      moveFirst: 'Sposta la pedina di controllo dell’area per disegnarla prima di attivarla.',
+      moveFirst: 'Sposta il token di controllo dell’area per disegnarla prima di attivarla.',
     },
     errors: {
       gmOnly: 'Solo il GM può farlo.',
       badSetting: '«{value}» non è un valore per l’impostazione {key}.',
       badSettingHint: 'Apri le Impostazioni e scegli un valore dall’elenco.',
-      selectToken: 'Seleziona una pedina o indica l’id di una pedina per continuare.',
-      selectCaster: 'Seleziona la pedina dell’incantatore, oppure indica il suo id con --selectedID.',
-      selectTokenToPing: 'Seleziona una pedina, o indica il suo id, per segnalarla.',
-      selectTokenToRotate: 'Seleziona una pedina per continuare.',
+      selectToken: 'Seleziona un token o indica l’id di un token per continuare.',
+      selectCaster: 'Seleziona il token dell’incantatore, oppure indica il suo id con --selectedID.',
+      selectTokenToPing: 'Seleziona un token, o indica il suo id, per segnalarlo.',
+      selectTokenToRotate: 'Seleziona un token per continuare.',
       selectControlToken:
-        'Seleziona una pedina di controllo AoE (o il suo incantatore) da attivare, oppure indica il suo id.',
+        'Seleziona un token di controllo AoE (o il suo incantatore) da attivare, oppure indica il suo id.',
       notAnAoE:
-        'Quella pedina non fa parte di nessuna area SmartAoE. Seleziona una pedina di controllo AoE (o il suo incantatore).',
-      noToken: 'Non c’è nessuna pedina con l’id {id}.',
-      noTokenMaybeDeleted: 'Non c’è nessuna pedina con l’id {id}. Forse è stata eliminata, oppure l’id è sbagliato.',
+        'Quel token non fa parte di nessuna area SmartAoE. Seleziona un token di controllo AoE (o il suo incantatore).',
+      noToken: 'Non c’è nessun token con l’id {id}.',
+      noTokenMaybeDeleted: 'Non c’è nessun token con l’id {id}. Forse è stato eliminato, oppure l’id è sbagliato.',
       apiNeedsIds:
         'Quando SmartAoE viene chiamato da un’altra Mod, questa deve passare sia --selectedID sia --playerID.',
       noOrigin:
@@ -5800,13 +5801,13 @@ const SmartAoEMod = (() => {
       notEnoughUp: '{alias} insufficiente! {alias} usato = {current} di {limit}, costo = {cost}',
       notEnoughDown: '{alias} insufficiente! {alias} attuale = {current}, costo = {cost}',
       createFailed: 'Roll20 non è riuscito a creare il disegno dell’area, quindi l’area non è stata creata.',
-      offMap: 'Il --offset indicato porterebbe la pedina di controllo fuori dalla mappa.',
+      offMap: 'Il --offset indicato porterebbe il token di controllo fuori dalla mappa.',
       selfShape:
         'Solo un cerchio o un quadrato fluttuante con un raggio fisso può usare --controlTokName|self (per esempio --aoeType|circle, float con --radius|15ft).',
-      noControlCharacter: 'Il personaggio «{name}» deve essere nel diario con una pedina predefinita.',
-      noControlSide: 'La pedina di controllo non ha la faccia {side} (ne ha {count}).',
+      noControlCharacter: 'Il personaggio «{name}» deve essere nel diario con un token predefinito.',
+      noControlSide: 'Il token di controllo non ha la faccia {side} (ne ha {count}).',
       noImage:
-        'Impossibile trovare l’immagine della pedina predefinita di {name}. L’immagine deve essere caricata nella tua libreria di Roll20.',
+        'Impossibile trovare l’immagine del token predefinito di {name}. L’immagine deve essere caricata nella tua libreria di Roll20.',
       unexpected: 'Qualcosa è andato storto: {message}',
       rollsFailed: 'Qualcosa è andato storto durante l’elaborazione dei tiri. Roll20 ha risposto: {message}',
       jukebox: 'In questa partita non c’è nessuna traccia del jukebox chiamata {name}.',
@@ -5842,11 +5843,11 @@ const SmartAoEMod = (() => {
       quickStart: {
         heading: 'Guida rapida',
         steps: [
-          'Seleziona la pedina dell’incantatore ed esegui `!smartaoe menu`, poi scegli un modello di incantesimo (oppure esegui una tua macro `!smartaoe`; la macro `AoEGenerator` sussurra un menu di forme semplici).',
-          'Sposta la pedina di controllo (il mirino) per mirare; coni e linee partono dall’incantatore verso di essa.',
-          'Seleziona la pedina di controllo ed esegui `!smarttrigger` (azione della pedina Trigger-ALL). Vengono effettuati i tiri salvezza e pubblicato un riquadro dei risultati.',
+          'Seleziona il token dell’incantatore ed esegui `!smartaoe menu`, poi scegli un modello di incantesimo (oppure esegui una tua macro `!smartaoe`; la macro `AoEGenerator` sussurra un menu di forme semplici).',
+          'Sposta il token di controllo (il mirino) per mirare; coni e linee partono dall’incantatore verso di esso.',
+          'Seleziona il token di controllo ed esegui `!smarttrigger` (azione del token Trigger-ALL). Vengono effettuati i tiri salvezza e pubblicato un riquadro dei risultati.',
           'Con `--autoApply|true` danni e segnalini vengono applicati subito; altrimenti usa i pulsanti nel riquadro.',
-          'Elimina la pedina di controllo (o usa `--instant|true`) per rimuovere l’area di effetto.',
+          'Elimina il token di controllo (o usa `--instant|true`) per rimuovere l’area di effetto.',
         ],
       },
       spells: {
@@ -5857,7 +5858,7 @@ const SmartAoEMod = (() => {
           'Menu: `!smartaoe spells` (aggiungi `2014`, `2024`, `tce` o `all` per un altro elenco), oppure la macro AoESpells creata da `!smartaoe spells macro`.',
           'Un incantesimo: `!smartaoe spell fireball`, seguito dai tuoi parametri, per esempio `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
           'Gli incantesimi segnati con ⟳ creano un’area che dura: attivala per una creatura che vi entra o vi inizia il turno con Trigger-Target (`!smartquery`). Gli altri vengono rimossi una volta attivati.',
-          'Cubi e sfere fluttuano: sposta la pedina di controllo per posizionarli. Le emanazioni si spostano con l’incantatore.',
+          'Cubi e sfere fluttuano: sposta il token di controllo per posizionarli. Le emanazioni si spostano con l’incantatore.',
         ],
         colSpell: 'Incantesimo',
         colShape: 'Forma',
@@ -5868,21 +5869,21 @@ const SmartAoEMod = (() => {
         heading: 'Comandi',
         colCommand: 'Comando',
         colDesc: 'Descrizione',
-        create: 'Crea un’area di effetto per la pedina selezionata (o --selectedID). Vedi i parametri più sotto.',
+        create: 'Crea un’area di effetto per il token selezionato (o --selectedID). Vedi i parametri più sotto.',
         menu: 'Sussurra il menu: modelli di incantesimi, forme, impostazioni e aiuto.',
         spells:
           'Sussurra il menu dei modelli di incantesimi; aggiungi 2014, 2024, tce o all per un altro elenco, oppure macro per creare la macro AoESpells.',
-        spell: 'Crea l’area di un modello di incantesimo per la pedina selezionata; i parametri extra vanno dopo.',
+        spell: 'Crea l’area di un modello di incantesimo per il token selezionato; i parametri extra vanno dopo.',
         set: 'Mostra le impostazioni, o ne cambia una (solo GM).',
         help: 'Ricrea questa dispensa di aiuto e sussurra un link a essa.',
         trigger:
-          'Attiva l’area della pedina di controllo selezionata (o quella di cui è dato l’id) su tutto ciò che contiene. Funziona anche selezionare uno dei quadretti dell’area.',
+          'Attiva l’area del token di controllo selezionato (o quello di cui è dato l’id) su tutto ciò che contiene. Funziona anche selezionare uno dei quadretti dell’area.',
         query:
-          'Attiva solo le aree che si sovrappongono al quadretto di una pedina, ad es. `!smartquery @{target|Choose a Target|token_id}` per gli effetti a inizio o fine turno.',
+          'Attiva solo le aree che si sovrappongono al quadretto di un token, ad es. `!smartquery @{target|Choose a Target|token_id}` per gli effetti a inizio o fine turno.',
         rotate: 'Sposta l’origine di un cono all’angolo o al lato successivo dell’incantatore.',
-        remove: 'Rimuove tutte le aree e le pedine di controllo collegate alla pedina selezionata.',
+        remove: 'Rimuove tutte le aree e i token di controllo collegati al token selezionato.',
         clearCache:
-          'Dimentica tutti i collegamenti delle aree salvati nella partita (pedine e disegni restano). Usalo solo se i collegamenti sono danneggiati.',
+          'Dimentica tutti i collegamenti delle aree salvati nella partita (token e disegni restano). Usalo solo se i collegamenti sono danneggiati.',
         apply: 'Usato dai pulsanti Applica del riquadro della chat. Di norma non si scrive a mano.',
       },
       params: {
@@ -5893,7 +5894,7 @@ const SmartAoEMod = (() => {
         colDefault: 'Predefinito',
         groups: {
           shape: 'Forma e posizionamento',
-          control: 'Pedina di controllo e aspetto',
+          control: 'Token di controllo e aspetto',
           saves: 'Tiri salvezza, danni e segnalini',
           card: 'Riquadro della chat',
         },
@@ -5907,9 +5908,9 @@ const SmartAoEMod = (() => {
           width: { values: 'spessore del muro (solo wall)', def: '1 quadretto' },
           origin: { values: 'center, nearest, oppure "nearest, face"', def: 'center' },
           offset: { values: 'spostamento x, y dell’origine rispetto all’incantatore, in quadretti', def: '0, 0' },
-          forceIntersection: { values: 'aggancia la pedina di controllo alle intersezioni della griglia', def: 'auto' },
-          minArea: { values: 'frazione (0–1) di un quadretto / una pedina che deve essere coperta', def: '0.01' },
-          instant: { values: 'elimina la pedina di controllo una volta attivata', def: 'false' },
+          forceIntersection: { values: 'aggancia il token di controllo alle intersezioni della griglia', def: 'auto' },
+          minArea: { values: 'frazione (0–1) di un quadretto / un token che deve essere coperta', def: '0.01' },
+          instant: { values: 'elimina il token di controllo una volta attivato', def: 'false' },
           affectsCaster: { values: 'l’incantatore può essere colpito', def: 'false' },
           blockedBy: {
             values: 'walls (si ferma a muri e porte chiuse), "walls, spread" (aggira anche gli angoli) o none',
@@ -5920,19 +5921,19 @@ const SmartAoEMod = (() => {
             def: 'objects',
           },
           ids: {
-            values: 'id della pedina dell’incantatore / id del giocatore che controlla (per chiamate da altre Mod)',
+            values: 'id del token dell’incantatore / id del giocatore che controlla (per chiamate da altre Mod)',
             def: 'selezione',
           },
           controlTokName: {
-            values: 'personaggio di cui si usa la pedina predefinita, oppure self',
+            values: 'personaggio di cui si usa il token predefinito, oppure self',
             def: 'AoEControlToken',
           },
           controlTokSize: {
-            values: 'dimensione in quadretti / faccia di una pedina a più facce',
+            values: 'dimensione in quadretti / faccia di un token a più facce',
             def: '1 / predefinita',
           },
           isDrawing: {
-            values: 'flag di disegno della pedina di controllo / testo del suggerimento',
+            values: 'flag di disegno del token di controllo / testo del suggerimento',
             def: 'false / nessuno',
           },
           aoeColor: { values: 'riempimento #RRGGBBAA / contorno #RRGGBB, oppure player', def: '#ff000050 / #ff0000' },
@@ -5975,7 +5976,7 @@ const SmartAoEMod = (() => {
             def: 'nessuno',
           },
           zeroHP: {
-            values: 'segnalino quando l’ultima barra arriva a 0 / rimuovi la pedina a 0',
+            values: 'segnalino quando l’ultima barra arriva a 0 / rimuovi il token a 0',
             def: 'nessuno / false',
           },
           casterCondition: { values: 'segnalino sull’incantatore, oppure "segnalino, onFail"', def: 'nessuno' },
@@ -6000,7 +6001,7 @@ const SmartAoEMod = (() => {
       grid: {
         heading: 'Regole della griglia per sistema di gioco',
         intro:
-          'Due impostazioni decidono quali quadretti e quali creature un’area colpisce: `--minGridArea` (quanta parte di un quadretto deve essere coperta perché conti) e `--minTokArea` (quanta parte di una pedina deve stare nei quadretti contati). Entrambe valgono `0.01` per impostazione predefinita, quindi quasi ogni sovrapposizione conta. Regolale secondo le regole del tuo gioco:',
+          'Due impostazioni decidono quali quadretti e quali creature un’area colpisce: `--minGridArea` (quanta parte di un quadretto deve essere coperta perché conti) e `--minTokArea` (quanta parte di un token deve stare nei quadretti contati). Entrambe valgono `0.01` per impostazione predefinita, quindi quasi ogni sovrapposizione conta. Regolale secondo le regole del tuo gioco:',
         colRules: 'Regole',
         colSettings: 'Impostazioni',
         rows: [
@@ -6032,19 +6033,19 @@ const SmartAoEMod = (() => {
         ],
         ruling:
           '**Decidono i quadretti disegnati.** SmartAoE calcola quanta parte di ogni quadretto la forma copre e disegna solo i quadretti che contano, quindi non c’è un bordo della sagoma da giudicare a occhio, qualunque regola tu usi.',
-        size: '**Taglia delle creature.** A decidere chi è colpito sono i quadretti, non quanta parte della creatura copre l’area. Una pedina è colpita quando almeno una frazione `--minTokArea` della sua superficie sta in quadretti contati. Con il valore predefinito `0.01`, una creatura Minuscola in un quadretto contato è colpita per quanto piccola sia la sua pedina, e una pedina a cavallo di più quadretti è colpita se una sua parte qualsiasi è in un quadretto contato. Alza `--minTokArea` (ad es. `0.5`) solo se il tuo tavolo vuole che gran parte dello spazio di una creatura sia dentro.',
+        size: '**Taglia delle creature.** A decidere chi è colpito sono i quadretti, non quanta parte della creatura copre l’area. Un token è colpito quando almeno una frazione `--minTokArea` della sua superficie sta in quadretti contati. Con il valore predefinito `0.01`, una creatura Minuscola in un quadretto contato è colpita per quanto piccolo sia il suo token, e un token a cavallo di più quadretti è colpito se una sua parte qualsiasi è in un quadretto contato. Alza `--minTokArea` (ad es. `0.5`) solo se il tuo tavolo vuole che gran parte dello spazio di una creatura sia dentro.',
         note: 'SmartAoE ha bisogno di una pagina con griglia. Queste sono indicazioni: controlla il tuo manuale, perché molti tavoli usano regole della casa per le aree di effetto.',
       },
       integration: {
         heading: 'Altre Mod',
-        body: 'Le Mod possono reagire alle modifiche alle pedine fatte da SmartAoE con `SmartAoE.ObserveTokenChange(fn)` e leggere i segnalini di 0 PF che ha usato con `SmartAoE.ZeroHPMarkers()`. HealthColors li usa entrambi.',
+        body: 'Le Mod possono reagire alle modifiche ai token fatte da SmartAoE con `SmartAoE.ObserveTokenChange(fn)` e leggere i segnalini di 0 PF che ha usato con `SmartAoE.ZeroHPMarkers()`. HealthColors li usa entrambi.',
       },
       tips: {
         heading: 'Consigli e limiti noti',
         rows: [
           [
             'Livelli in Jumpgate',
-            'In Jumpgate i quadretti dell’area possono coprire le pedine (un problema di Roll20). Aggiungi `--aoeLayer|map` o ricarica il browser. Facendo clic sulla pedina di controllo può venire selezionato un quadretto; l’attivazione funziona lo stesso.',
+            'In Jumpgate i quadretti dell’area possono coprire i token (un problema di Roll20). Aggiungi `--aoeLayer|map` o ricarica il browser. Facendo clic sul token di controllo può venire selezionato un quadretto; l’attivazione funziona lo stesso.',
           ],
           [
             'Quadrati e cerchi agganciati',
@@ -6052,7 +6053,7 @@ const SmartAoEMod = (() => {
           ],
           [
             'Lunghezza delle linee',
-            'Le linee usano la distanza reale, quindi le diagonali sono più corte del conteggio a quadretti della 5e. Ometti `--radius` e posiziona la pedina a mano per un conteggio esatto.',
+            'Le linee usano la distanza reale, quindi le diagonali sono più corte del conteggio a quadretti della 5e. Ometti `--radius` e posiziona il token a mano per un conteggio esatto.',
           ],
           [
             'Chiamate da altre Mod',
@@ -6915,7 +6916,7 @@ const SmartAoEMod = (() => {
       macro: 'Makro szablonów czarów',
     },
     welcome: {
-      body: '**SmartAoE {version}** jest gotowy. Zaznacz żeton czarującego i wybierz szablon czaru albo otwórz notatkę pomocy, aby zobaczyć wszystkie opcje.',
+      body: '**SmartAoE {version}** jest gotowy. Zaznacz żeton czarującego i wybierz szablon czaru albo otwórz materiał pomocy, aby zobaczyć wszystkie opcje.',
     },
     ready: {
       body: '**SmartAoE {version}** jest gotowy.',
@@ -6960,7 +6961,7 @@ const SmartAoEMod = (() => {
     settings: {
       language: {
         label: 'Język',
-        desc: 'Język menu, komunikatów, kart na czacie i notatki pomocy.',
+        desc: 'Język menu, komunikatów, kart na czacie i materiału pomocy.',
       },
       spellRules: {
         label: 'Zasady czarów',
@@ -7003,8 +7004,8 @@ const SmartAoEMod = (() => {
       },
     },
     messages: {
-      helpLink: 'Otwórz notatkę pomocy SmartAoE',
-      helpMissing: 'Nie udało się utworzyć notatki pomocy; zobacz konsolę API.',
+      helpLink: 'Otwórz materiał pomocy SmartAoE',
+      helpMissing: 'Nie udało się utworzyć materiału pomocy; zobacz konsolę API.',
       cacheCleared:
         'Pamięć podręczna SmartAoE została wyczyszczona, a wszystkie AoE odłączone. AoE, które zostały na mapie, trzeba usunąć ręcznie.',
       characterMade: 'SmartAoE utworzył postać {name} (domyślny żeton i zdolności) do użycia jako żeton sterujący.',
@@ -7082,7 +7083,7 @@ const SmartAoEMod = (() => {
       subtitle: 'Pomoc i dokumentacja',
       overview: {
         heading: 'Przegląd',
-        body: 'SmartAoE rysuje obszary działania na mapach z siatką i konsekwentnie ustala, które pola i stworzenia są w środku. Potrafi wykonać rzuty obronne, zadać obrażenia (z odpornościami, podatnościami i niewrażliwościami), dodać znaczniki stanów i opublikować kartę wyników. Ta notatka jest tylko dla MG i jest odtwarzana przy każdym wczytaniu Moda.',
+        body: 'SmartAoE rysuje obszary działania na mapach z siatką i konsekwentnie ustala, które pola i stworzenia są w środku. Potrafi wykonać rzuty obronne, zadać obrażenia (z odpornościami, podatnościami i niewrażliwościami), dodać znaczniki stanów i opublikować kartę wyników. Ten materiał jest tylko dla MG i jest odtwarzany przy każdym wczytaniu Moda.',
       },
       quickStart: {
         heading: 'Szybki start',
@@ -7119,7 +7120,7 @@ const SmartAoEMod = (() => {
           'Szepcze menu szablonów czarów; dodaj 2014, 2024, tce albo all, aby wybrać inną listę, lub macro, aby utworzyć makro AoESpells.',
         spell: 'Tworzy AoE jednego szablonu czaru dla zaznaczonego żetonu; dodatkowe parametry dopisuje się po nim.',
         set: 'Pokazuje ustawienia albo zmienia jedno z nich (tylko MG).',
-        help: 'Odtwarza tę notatkę pomocy i szepcze link do niej.',
+        help: 'Odtwarza ten materiał pomocy i szepcze link do niego.',
         trigger:
           'Wyzwala AoE zaznaczonego żetonu sterującego (lub tego o podanym id) na wszystkim, co jest w środku. Zaznaczenie jednego z pól AoE też działa.',
         query:
@@ -7309,7 +7310,7 @@ const SmartAoEMod = (() => {
       },
       languages: {
         heading: 'Języki',
-        body: 'Menu, komunikaty, karty czatu SmartAoE i ta notatka mogą być wyświetlane w tych językach. Nazwy czarów i --parameters pozostają po angielsku.',
+        body: 'Menu, komunikaty, karty czatu SmartAoE i ten materiał mogą być wyświetlane w tych językach. Nazwy czarów i --parameters pozostają po angielsku.',
         switch: 'Kliknij kod, aby przełączyć na ten język.',
         colCode: 'Kod',
         colName: 'Język',
@@ -7334,7 +7335,7 @@ const SmartAoEMod = (() => {
       macro: 'Macro de modelos de feitiço',
     },
     welcome: {
-      body: '**SmartAoE {version}** está pronto. Selecione o token do conjurador e escolha um modelo de feitiço, ou abra o handout de Ajuda para ver todas as opções.',
+      body: '**SmartAoE {version}** está pronto. Selecione o token do conjurador e escolha um modelo de feitiço, ou abra o folheto de Ajuda para ver todas as opções.',
     },
     ready: {
       body: '**SmartAoE {version}** está pronto.',
@@ -7379,7 +7380,7 @@ const SmartAoEMod = (() => {
     settings: {
       language: {
         label: 'Idioma',
-        desc: 'Idioma dos menus, mensagens, cartões de chat e do handout de Ajuda.',
+        desc: 'Idioma dos menus, mensagens, cartões de chat e do folheto de Ajuda.',
       },
       spellRules: {
         label: 'Regras de feitiços',
@@ -7425,8 +7426,8 @@ const SmartAoEMod = (() => {
       },
     },
     messages: {
-      helpLink: 'Abrir o handout de ajuda do SmartAoE',
-      helpMissing: 'Não foi possível criar o handout de ajuda; veja a consola da API.',
+      helpLink: 'Abrir o folheto de ajuda do SmartAoE',
+      helpMissing: 'Não foi possível criar o folheto de ajuda; veja a consola da API.',
       cacheCleared:
         'A cache do SmartAoE foi limpa e todas as AoE foram desligadas. As AoE que ainda estejam no mapa têm de ser apagadas à mão.',
       characterMade:
@@ -7507,7 +7508,7 @@ const SmartAoEMod = (() => {
       subtitle: 'Ajuda e referência',
       overview: {
         heading: 'Visão geral',
-        body: 'O SmartAoE desenha áreas de efeito em mapas com grelha e decide de forma coerente que quadrados e criaturas ficam dentro delas. Pode rolar testes de resistência, aplicar dano (com resistências, vulnerabilidades e imunidades), acrescentar marcadores de condição e publicar um cartão de resultados. Este handout é só para o Mestre de Jogo e é refeito sempre que o Mod carrega.',
+        body: 'O SmartAoE desenha áreas de efeito em mapas com grelha e decide de forma coerente que quadrados e criaturas ficam dentro delas. Pode rolar testes de resistência, aplicar dano (com resistências, vulnerabilidades e imunidades), acrescentar marcadores de condição e publicar um cartão de resultados. Este folheto é só para o Mestre de Jogo e é refeito sempre que o Mod carrega.',
       },
       quickStart: {
         heading: 'Início rápido',
@@ -7544,7 +7545,7 @@ const SmartAoEMod = (() => {
           'Sussurra o menu de modelos de feitiço; acrescente 2014, 2024, tce ou all para outra lista, ou macro para criar a macro AoESpells.',
         spell: 'Cria a AoE de um modelo de feitiço para o token selecionado; os parâmetros extra vêm a seguir.',
         set: 'Mostra as definições, ou altera uma (só o Mestre de Jogo).',
-        help: 'Refaz este handout de ajuda e sussurra uma ligação para ele.',
+        help: 'Refaz este folheto de ajuda e sussurra uma ligação para ele.',
         trigger:
           'Ativa a AoE do token de controlo selecionado (ou daquele cujo id é indicado) em tudo o que estiver dentro dela. Selecionar um dos quadrados da AoE também funciona.',
         query:
@@ -7743,7 +7744,7 @@ const SmartAoEMod = (() => {
       },
       languages: {
         heading: 'Idiomas',
-        body: 'Os menus, mensagens, cartões de chat e este handout do SmartAoE podem ser mostrados nestes idiomas. Os nomes dos feitiços e os --parameters ficam em inglês.',
+        body: 'Os menus, mensagens, cartões de chat e este folheto do SmartAoE podem ser mostrados nestes idiomas. Os nomes dos feitiços e os --parameters ficam em inglês.',
         switch: 'Clique num código para mudar para esse idioma.',
         colCode: 'Código',
         colName: 'Idioma',
@@ -7768,7 +7769,7 @@ const SmartAoEMod = (() => {
       macro: 'Macro de modelos de magia',
     },
     welcome: {
-      body: '**SmartAoE {version}** está pronto. Selecione o token do conjurador e escolha um modelo de magia, ou abra o handout de Ajuda para ver todas as opções.',
+      body: '**SmartAoE {version}** está pronto. Selecione o token do conjurador e escolha um modelo de magia, ou abra o folheto de Ajuda para ver todas as opções.',
     },
     ready: {
       body: '**SmartAoE {version}** está pronto.',
@@ -7813,7 +7814,7 @@ const SmartAoEMod = (() => {
     settings: {
       language: {
         label: 'Idioma',
-        desc: 'Idioma dos menus, mensagens, cartões de chat e do handout de Ajuda.',
+        desc: 'Idioma dos menus, mensagens, cartões de chat e do folheto de Ajuda.',
       },
       spellRules: {
         label: 'Regras de magia',
@@ -7858,8 +7859,8 @@ const SmartAoEMod = (() => {
       },
     },
     messages: {
-      helpLink: 'Abrir o handout de ajuda do SmartAoE',
-      helpMissing: 'Não foi possível criar o handout de ajuda; veja o console da API.',
+      helpLink: 'Abrir o folheto de ajuda do SmartAoE',
+      helpMissing: 'Não foi possível criar o folheto de ajuda; veja o console da API.',
       cacheCleared:
         'O cache do SmartAoE foi limpo e todas as AoEs foram desvinculadas. As AoEs que ainda estiverem no mapa precisam ser apagadas à mão.',
       characterMade:
@@ -7940,7 +7941,7 @@ const SmartAoEMod = (() => {
       subtitle: 'Ajuda e referência',
       overview: {
         heading: 'Visão geral',
-        body: 'O SmartAoE desenha áreas de efeito em mapas com grade e decide de forma consistente quais quadrados e criaturas ficam dentro delas. Ele pode rolar testes de resistência, aplicar dano (com resistências, vulnerabilidades e imunidades), adicionar marcadores de condição e publicar um cartão de resultados. Este handout é só para o Mestre e é recriado sempre que o Mod carrega.',
+        body: 'O SmartAoE desenha áreas de efeito em mapas com grade e decide de forma consistente quais quadrados e criaturas ficam dentro delas. Ele pode rolar testes de resistência, aplicar dano (com resistências, vulnerabilidades e imunidades), adicionar marcadores de condição e publicar um cartão de resultados. Este folheto é só para o Mestre e é recriado sempre que o Mod carrega.',
       },
       quickStart: {
         heading: 'Início rápido',
@@ -7977,7 +7978,7 @@ const SmartAoEMod = (() => {
           'Sussurra o menu de modelos de magia; adicione 2014, 2024, tce ou all para outra lista, ou macro para criar a macro AoESpells.',
         spell: 'Cria a AoE de um modelo de magia para o token selecionado; parâmetros extras vêm depois.',
         set: 'Mostra as configurações, ou altera uma (só o Mestre).',
-        help: 'Recria este handout de ajuda e sussurra um link para ele.',
+        help: 'Recria este folheto de ajuda e sussurra um link para ele.',
         trigger:
           'Ativa a AoE do token de controle selecionado (ou daquele cujo id foi informado) em tudo o que estiver dentro dela. Selecionar um dos quadrados da AoE também funciona.',
         query:
@@ -8173,7 +8174,7 @@ const SmartAoEMod = (() => {
       },
       languages: {
         heading: 'Idiomas',
-        body: 'Os menus, mensagens, cartões de chat e este handout do SmartAoE podem ser mostrados nestes idiomas. Os nomes das magias e os --parameters ficam em inglês.',
+        body: 'Os menus, mensagens, cartões de chat e este folheto do SmartAoE podem ser mostrados nestes idiomas. Os nomes das magias e os --parameters ficam em inglês.',
         switch: 'Clique num código para mudar para esse idioma.',
         colCode: 'Código',
         colName: 'Idioma',
@@ -8198,7 +8199,7 @@ const SmartAoEMod = (() => {
       macro: 'Макрос шаблонов заклинаний',
     },
     welcome: {
-      body: '**SmartAoE {version}** готов. Выберите токен заклинателя и шаблон заклинания или откройте раздатку справки, чтобы увидеть все возможности.',
+      body: '**SmartAoE {version}** готов. Выберите токен заклинателя и шаблон заклинания или откройте раздаточный материал справки, чтобы увидеть все возможности.',
     },
     ready: {
       body: '**SmartAoE {version}** готов.',
@@ -8243,7 +8244,7 @@ const SmartAoEMod = (() => {
     settings: {
       language: {
         label: 'Язык',
-        desc: 'Язык меню, сообщений, карточек в чате и раздатки справки.',
+        desc: 'Язык меню, сообщений, карточек в чате и раздаточного материала справки.',
       },
       spellRules: {
         label: 'Правила заклинаний',
@@ -8287,8 +8288,8 @@ const SmartAoEMod = (() => {
       },
     },
     messages: {
-      helpLink: 'Открыть раздатку справки SmartAoE',
-      helpMissing: 'Не удалось создать раздатку справки; см. консоль API.',
+      helpLink: 'Открыть раздаточный материал справки SmartAoE',
+      helpMissing: 'Не удалось создать раздаточный материал справки; см. консоль API.',
       cacheCleared: 'Кэш SmartAoE очищен, все AoE отвязаны. AoE, оставшиеся на карте, нужно удалить вручную.',
       characterMade:
         'SmartAoE создал персонажа {name} (токен по умолчанию и способности) для использования в качестве управляющего токена.',
@@ -8366,7 +8367,7 @@ const SmartAoEMod = (() => {
       subtitle: 'Справка и описание',
       overview: {
         heading: 'Обзор',
-        body: 'SmartAoE рисует области действия на картах с сеткой и последовательно определяет, какие клетки и существа находятся внутри. Он умеет бросать спасброски, наносить урон (с учётом сопротивлений, уязвимостей и иммунитетов), ставить маркеры состояний и выводить в чат карточку с результатами. Эта раздатка видна только Мастеру и пересоздаётся при каждой загрузке мода.',
+        body: 'SmartAoE рисует области действия на картах с сеткой и последовательно определяет, какие клетки и существа находятся внутри. Он умеет бросать спасброски, наносить урон (с учётом сопротивлений, уязвимостей и иммунитетов), ставить маркеры состояний и выводить в чат карточку с результатами. Этот раздаточный материал виден только Мастеру и пересоздаётся при каждой загрузке мода.',
       },
       quickStart: {
         heading: 'Быстрый старт',
@@ -8404,7 +8405,7 @@ const SmartAoEMod = (() => {
         spell:
           'Создать AoE одного шаблона заклинания для выбранного токена; дополнительные параметры добавляются после него.',
         set: 'Показать настройки или изменить одну из них (только Мастер).',
-        help: 'Пересоздать эту раздатку справки и шепнуть ссылку на неё.',
+        help: 'Пересоздать этот раздаточный материал справки и шепнуть ссылку на него.',
         trigger:
           'Активировать AoE выбранного управляющего токена (или того, чей id указан) для всего, что внутри. Можно также выбрать одну из клеток AoE.',
         query:
@@ -8593,7 +8594,7 @@ const SmartAoEMod = (() => {
       },
       languages: {
         heading: 'Языки',
-        body: 'Меню, сообщения, карточки в чате SmartAoE и эта раздатка могут показываться на этих языках. Названия заклинаний и --parameters остаются на английском.',
+        body: 'Меню, сообщения, карточки в чате SmartAoE и этот раздаточный материал могут показываться на этих языках. Названия заклинаний и --parameters остаются на английском.',
         switch: 'Нажмите на код, чтобы переключиться на этот язык.',
         colCode: 'Код',
         colName: 'Язык',
@@ -8675,7 +8676,7 @@ const SmartAoEMod = (() => {
       },
       showReadyMessage: {
         label: 'Mostrar el mensaje de inicio al cargar',
-        desc: 'Susurra al DM una breve tarjeta con los botones Menú, Ayuda y Ajustes cada vez que arranca el entorno de la API.',
+        desc: 'Susurra al DJ una breve tarjeta con los botones Menú, Ayuda y Ajustes cada vez que arranca el entorno de la API.',
       },
     },
     spells: {
@@ -8730,7 +8731,7 @@ const SmartAoEMod = (() => {
       moveFirst: 'Mueve la ficha de control del área para dibujarla antes de activarla.',
     },
     errors: {
-      gmOnly: 'Solo el DM puede hacer eso.',
+      gmOnly: 'Solo el DJ puede hacer eso.',
       badSetting: '«{value}» no es un valor para el ajuste {key}.',
       badSettingHint: 'Abre Ajustes y elige un valor de la lista.',
       selectToken: 'Selecciona una ficha o indica un id de ficha para continuar.',
@@ -8790,7 +8791,7 @@ const SmartAoEMod = (() => {
       subtitle: 'Ayuda y referencia',
       overview: {
         heading: 'Descripción general',
-        body: 'SmartAoE dibuja áreas de efecto en mapas con cuadrícula y decide de forma coherente qué casillas y criaturas quedan dentro. Puede hacer las tiradas de salvación, aplicar daño (con resistencias, vulnerabilidades e inmunidades), añadir marcadores de estado y publicar una tarjeta de resultados. Este documento es solo para el DM y se reconstruye cada vez que se carga el Mod.',
+        body: 'SmartAoE dibuja áreas de efecto en mapas con cuadrícula y decide de forma coherente qué casillas y criaturas quedan dentro. Puede hacer las tiradas de salvación, aplicar daño (con resistencias, vulnerabilidades e inmunidades), añadir marcadores de estado y publicar una tarjeta de resultados. Este documento es solo para el DJ y se reconstruye cada vez que se carga el Mod.',
       },
       quickStart: {
         heading: 'Inicio rápido',
@@ -8828,7 +8829,7 @@ const SmartAoEMod = (() => {
           'Susurra el menú de plantillas de conjuros; añade 2014, 2024, tce o all para otra lista, o macro para crear la macro AoESpells.',
         spell:
           'Crea el área de una plantilla de conjuro para la ficha seleccionada; los parámetros adicionales van detrás.',
-        set: 'Muestra los ajustes o cambia uno (solo el DM).',
+        set: 'Muestra los ajustes o cambia uno (solo el DJ).',
         help: 'Reconstruye este documento de ayuda y susurra un enlace a él.',
         trigger:
           'Activa el área de la ficha de control seleccionada (o la del id indicado) sobre todo lo que haya dentro. También funciona seleccionar una de las casillas del área.',
@@ -9059,7 +9060,7 @@ const SmartAoEMod = (() => {
       macro: 'Makro för besvärjelsemallar',
     },
     welcome: {
-      body: '**SmartAoE {version}** är redo. Markera besvärjarens token och välj en besvärjelsemall, eller öppna hjälpdokumentet för alla alternativ.',
+      body: '**SmartAoE {version}** är redo. Markera besvärjarens token och välj en besvärjelsemall, eller öppna hjälp-handouten för alla alternativ.',
     },
     ready: {
       body: '**SmartAoE {version}** är redo.',
@@ -9104,7 +9105,7 @@ const SmartAoEMod = (() => {
     settings: {
       language: {
         label: 'Språk',
-        desc: 'Språk för menyer, meddelanden, chattkort och hjälpdokumentet.',
+        desc: 'Språk för menyer, meddelanden, chattkort och hjälp-handouten.',
       },
       spellRules: {
         label: 'Besvärjelseregler',
@@ -9116,7 +9117,7 @@ const SmartAoEMod = (() => {
       },
       showReadyMessage: {
         label: 'Visa startkortet vid laddning',
-        desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till spelledaren varje gång API-sandlådan startar.',
+        desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
       },
     },
     spells: {
@@ -9150,8 +9151,8 @@ const SmartAoEMod = (() => {
       },
     },
     messages: {
-      helpLink: 'Öppna hjälpdokumentet för SmartAoE',
-      helpMissing: 'Kunde inte skapa hjälpdokumentet; se API-konsolen.',
+      helpLink: 'Öppna hjälp-handouten för SmartAoE',
+      helpMissing: 'Kunde inte skapa hjälp-handouten; se API-konsolen.',
       cacheCleared:
         'SmartAoE-cachen har rensats och alla AoE har kopplats loss. AoE som fortfarande ligger på kartan måste tas bort för hand.',
       characterMade:
@@ -9171,7 +9172,7 @@ const SmartAoEMod = (() => {
       moveFirst: 'Flytta AoE:ns kontrolltoken för att rita området innan du utlöser det.',
     },
     errors: {
-      gmOnly: 'Bara spelledaren kan göra det.',
+      gmOnly: 'Bara SL kan göra det.',
       badSetting: '"{value}" är inte ett värde för inställningen {key}.',
       badSettingHint: 'Öppna Inställningar och välj ett värde i listan.',
       selectToken: 'Markera en token eller ange ett token-id för att fortsätta.',
@@ -9230,7 +9231,7 @@ const SmartAoEMod = (() => {
       subtitle: 'Hjälp och referens',
       overview: {
         heading: 'Översikt',
-        body: 'SmartAoE ritar verkansområden på kartor med rutnät och avgör konsekvent vilka rutor och varelser som är innanför. Den kan slå räddningsslag, ge skada (med motstånd, sårbarheter och immuniteter), lägga till tillståndsmarkörer och skicka ett resultatkort till chatten. Det här dokumentet är bara för spelledaren och byggs om varje gång Moden laddas.',
+        body: 'SmartAoE ritar verkansområden på kartor med rutnät och avgör konsekvent vilka rutor och varelser som är innanför. Den kan slå räddningsslag, ge skada (med motstånd, sårbarheter och immuniteter), lägga till tillståndsmarkörer och skicka ett resultatkort till chatten. Den här handouten är bara för SL och byggs om varje gång Moden laddas.',
       },
       quickStart: {
         heading: 'Snabbstart',
@@ -9266,8 +9267,8 @@ const SmartAoEMod = (() => {
         spells:
           'Viska menyn med besvärjelsemallar; lägg till 2014, 2024, tce eller all för en annan lista, eller macro för att skapa makrot AoESpells.',
         spell: 'Skapa AoE:n för en besvärjelsemall för den markerade token; extra parametrar läggs till efter.',
-        set: 'Visa inställningarna, eller ändra en (bara spelledaren).',
-        help: 'Bygg om det här hjälpdokumentet och viska en länk till det.',
+        set: 'Visa inställningarna, eller ändra en (bara SL).',
+        help: 'Bygg om den här hjälp-handouten och viska en länk till den.',
         trigger:
           'Utlös AoE:n för den markerade kontrolltoken (eller den vars id anges) på allt som är innanför. Det går också att markera en av AoE:ns rutor.',
         query:
@@ -9456,7 +9457,7 @@ const SmartAoEMod = (() => {
       },
       languages: {
         heading: 'Språk',
-        body: 'SmartAoEs menyer, meddelanden, chattkort och det här dokumentet kan visas på dessa språk. Besvärjelsenamn och --parameters förblir på engelska.',
+        body: 'SmartAoEs menyer, meddelanden, chattkort och den här handouten kan visas på dessa språk. Besvärjelsenamn och --parameters förblir på engelska.',
         switch: 'Klicka på en kod för att byta till det språket.',
         colCode: 'Kod',
         colName: 'Språk',
@@ -9481,7 +9482,7 @@ const SmartAoEMod = (() => {
       macro: 'Büyü Şablonları Makrosu',
     },
     welcome: {
-      body: '**SmartAoE {version}** hazır. Büyücünün token’ını seçip bir büyü şablonuna tıklayın ya da tüm seçenekler için Yardım handout’unu açın.',
+      body: '**SmartAoE {version}** hazır. Büyücünün token’ını seçip bir büyü şablonuna tıklayın ya da tüm seçenekler için Yardım belgesini açın.',
     },
     ready: {
       body: '**SmartAoE {version}** hazır.',
@@ -9526,7 +9527,7 @@ const SmartAoEMod = (() => {
     settings: {
       language: {
         label: 'Dil',
-        desc: 'Menüler, mesajlar, sohbet kartları ve Yardım handout’u için dil.',
+        desc: 'Menüler, mesajlar, sohbet kartları ve Yardım belgesi için dil.',
       },
       spellRules: {
         label: 'Büyü kuralları',
@@ -9570,8 +9571,8 @@ const SmartAoEMod = (() => {
       },
     },
     messages: {
-      helpLink: 'SmartAoE yardım handout’unu aç',
-      helpMissing: 'Yardım handout’u oluşturulamadı; API konsoluna bakın.',
+      helpLink: 'SmartAoE yardım belgesini aç',
+      helpMissing: 'Yardım belgesi oluşturulamadı; API konsoluna bakın.',
       cacheCleared:
         'SmartAoE önbelleği temizlendi ve tüm AoE’lerin bağlantısı kaldırıldı. Haritada kalan AoE’lerin elle silinmesi gerekir.',
       characterMade:
@@ -9650,7 +9651,7 @@ const SmartAoEMod = (() => {
       subtitle: 'Yardım ve Başvuru',
       overview: {
         heading: 'Genel bakış',
-        body: 'SmartAoE, ızgaralı haritalarda etki alanları çizer ve hangi karelerin ve yaratıkların içeride olduğuna tutarlı biçimde karar verir. Kurtarma zarları atabilir, hasar uygulayabilir (dirençler, zayıflıklar ve bağışıklıklarla), durum işaretçileri ekleyebilir ve bir sonuç kartı paylaşabilir. Bu handout yalnızca GM içindir ve Mod her yüklendiğinde yeniden oluşturulur.',
+        body: 'SmartAoE, ızgaralı haritalarda etki alanları çizer ve hangi karelerin ve yaratıkların içeride olduğuna tutarlı biçimde karar verir. Kurtarma zarları atabilir, hasar uygulayabilir (dirençler, zayıflıklar ve bağışıklıklarla), durum işaretçileri ekleyebilir ve bir sonuç kartı paylaşabilir. Bu belge yalnızca GM içindir ve Mod her yüklendiğinde yeniden oluşturulur.',
       },
       quickStart: {
         heading: 'Hızlı başlangıç',
@@ -9687,7 +9688,7 @@ const SmartAoEMod = (() => {
           'Büyü şablonları menüsünü fısıldar; başka bir liste için 2014, 2024, tce ya da all, AoESpells makrosunu oluşturmak için macro ekleyin.',
         spell: 'Seçili token için tek bir büyü şablonunun AoE’sini oluşturur; ek parametreler ardından eklenir.',
         set: 'Ayarları gösterir ya da birini değiştirir (yalnızca GM).',
-        help: 'Bu yardım handout’unu yeniden oluşturur ve ona bir bağlantı fısıldar.',
+        help: 'Bu yardım belgesini yeniden oluşturur ve ona bir bağlantı fısıldar.',
         trigger:
           'Seçili kontrol token’ının (ya da kimliği verilenin) AoE’sini içindeki her şey üzerinde tetikler. AoE karelerinden birini seçmek de işe yarar.',
         query:
@@ -9875,7 +9876,7 @@ const SmartAoEMod = (() => {
       },
       languages: {
         heading: 'Diller',
-        body: 'SmartAoE’nin menüleri, mesajları, sohbet kartları ve bu handout bu dillerde gösterilebilir. Büyü adları ve --parameters İngilizce kalır.',
+        body: 'SmartAoE’nin menüleri, mesajları, sohbet kartları ve bu belge bu dillerde gösterilebilir. Büyü adları ve --parameters İngilizce kalır.',
         switch: 'O dile geçmek için bir koda tıklayın.',
         colCode: 'Kod',
         colName: 'Dil',
@@ -9900,7 +9901,7 @@ const SmartAoEMod = (() => {
       macro: 'Макрос шаблонів заклинань',
     },
     welcome: {
-      body: '**SmartAoE {version}** готовий. Виберіть токен заклинача й шаблон заклинання або відкрийте роздатку довідки, щоб побачити всі можливості.',
+      body: '**SmartAoE {version}** готовий. Виберіть токен заклинача й шаблон заклинання або відкрийте роздатковий матеріал довідки, щоб побачити всі можливості.',
     },
     ready: {
       body: '**SmartAoE {version}** готовий.',
@@ -9945,7 +9946,7 @@ const SmartAoEMod = (() => {
     settings: {
       language: {
         label: 'Мова',
-        desc: 'Мова меню, повідомлень, карток у чаті та роздатки довідки.',
+        desc: 'Мова меню, повідомлень, карток у чаті та роздаткового матеріалу довідки.',
       },
       spellRules: {
         label: 'Правила заклинань',
@@ -9989,8 +9990,8 @@ const SmartAoEMod = (() => {
       },
     },
     messages: {
-      helpLink: 'Відкрити роздатку довідки SmartAoE',
-      helpMissing: 'Не вдалося створити роздатку довідки; див. консоль API.',
+      helpLink: 'Відкрити роздатковий матеріал довідки SmartAoE',
+      helpMissing: 'Не вдалося створити роздатковий матеріал довідки; див. консоль API.',
       cacheCleared: 'Кеш SmartAoE очищено, усі AoE відв’язано. AoE, що лишилися на мапі, треба видалити вручну.',
       characterMade:
         'SmartAoE створив персонажа {name} (токен за замовчуванням і здібності) для використання як керувального токена.',
@@ -10068,7 +10069,7 @@ const SmartAoEMod = (() => {
       subtitle: 'Довідка й опис',
       overview: {
         heading: 'Огляд',
-        body: 'SmartAoE малює області дії на мапах із сіткою та послідовно визначає, які клітинки й істоти всередині. Він уміє кидати рятівні кидки, завдавати шкоди (з урахуванням опору, вразливостей та імунітетів), ставити маркери станів і виводити в чат картку з результатами. Ця роздатка видима лише Майстрові й перестворюється під час кожного завантаження мода.',
+        body: 'SmartAoE малює області дії на мапах із сіткою та послідовно визначає, які клітинки й істоти всередині. Він уміє кидати рятівні кидки, завдавати шкоди (з урахуванням опору, вразливостей та імунітетів), ставити маркери станів і виводити в чат картку з результатами. Цей роздатковий матеріал видимий лише Майстрові й перестворюється під час кожного завантаження мода.',
       },
       quickStart: {
         heading: 'Швидкий старт',
@@ -10106,7 +10107,7 @@ const SmartAoEMod = (() => {
         spell:
           'Створити AoE одного шаблону заклинання для вибраного токена; додаткові параметри додаються після нього.',
         set: 'Показати налаштування або змінити одне з них (лише Майстер).',
-        help: 'Перестворити цю роздатку довідки й шепнути посилання на неї.',
+        help: 'Перестворити цей роздатковий матеріал довідки й шепнути посилання на нього.',
         trigger:
           'Активувати AoE вибраного керувального токена (або того, чий id указано) для всього, що всередині. Можна також вибрати одну з клітинок AoE.',
         query:
@@ -10304,7 +10305,7 @@ const SmartAoEMod = (() => {
       },
       languages: {
         heading: 'Мови',
-        body: 'Меню, повідомлення, картки в чаті SmartAoE й ця роздатка можуть показуватися цими мовами. Назви заклинань і --parameters лишаються англійською.',
+        body: 'Меню, повідомлення, картки в чаті SmartAoE й цей роздатковий матеріал можуть показуватися цими мовами. Назви заклинань і --parameters лишаються англійською.',
         switch: 'Натисніть на код, щоб перейти на цю мову.',
         colCode: 'Код',
         colName: 'Мова',

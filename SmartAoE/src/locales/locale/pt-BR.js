@@ -8,7 +8,7 @@ const TRANSLATION = {
     macro: 'Macro de modelos de magia',
   },
   welcome: {
-    body: '**SmartAoE {version}** está pronto. Selecione o token do conjurador e escolha um modelo de magia, ou abra o handout de Ajuda para ver todas as opções.',
+    body: '**SmartAoE {version}** está pronto. Selecione o token do conjurador e escolha um modelo de magia, ou abra o folheto de Ajuda para ver todas as opções.',
   },
   ready: {
     body: '**SmartAoE {version}** está pronto.',
@@ -53,7 +53,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Idioma',
-      desc: 'Idioma dos menus, mensagens, cartões de chat e do handout de Ajuda.',
+      desc: 'Idioma dos menus, mensagens, cartões de chat e do folheto de Ajuda.',
     },
     spellRules: {
       label: 'Regras de magia',
@@ -98,8 +98,8 @@ const TRANSLATION = {
     },
   },
   messages: {
-    helpLink: 'Abrir o handout de ajuda do SmartAoE',
-    helpMissing: 'Não foi possível criar o handout de ajuda; veja o console da API.',
+    helpLink: 'Abrir o folheto de ajuda do SmartAoE',
+    helpMissing: 'Não foi possível criar o folheto de ajuda; veja o console da API.',
     cacheCleared:
       'O cache do SmartAoE foi limpo e todas as AoEs foram desvinculadas. As AoEs que ainda estiverem no mapa precisam ser apagadas à mão.',
     characterMade:
@@ -179,7 +179,7 @@ const TRANSLATION = {
     subtitle: 'Ajuda e referência',
     overview: {
       heading: 'Visão geral',
-      body: 'O SmartAoE desenha áreas de efeito em mapas com grade e decide de forma consistente quais quadrados e criaturas ficam dentro delas. Ele pode rolar testes de resistência, aplicar dano (com resistências, vulnerabilidades e imunidades), adicionar marcadores de condição e publicar um cartão de resultados. Este handout é só para o Mestre e é recriado sempre que o Mod carrega.',
+      body: 'O SmartAoE desenha áreas de efeito em mapas com grade e decide de forma consistente quais quadrados e criaturas ficam dentro delas. Ele pode rolar testes de resistência, aplicar dano (com resistências, vulnerabilidades e imunidades), adicionar marcadores de condição e publicar um cartão de resultados. Este folheto é só para o Mestre e é recriado sempre que o Mod carrega.',
     },
     quickStart: {
       heading: 'Início rápido',
@@ -216,7 +216,7 @@ const TRANSLATION = {
         'Sussurra o menu de modelos de magia; adicione 2014, 2024, tce ou all para outra lista, ou macro para criar a macro AoESpells.',
       spell: 'Cria a AoE de um modelo de magia para o token selecionado; parâmetros extras vêm depois.',
       set: 'Mostra as configurações, ou altera uma (só o Mestre).',
-      help: 'Recria este handout de ajuda e sussurra um link para ele.',
+      help: 'Recria este folheto de ajuda e sussurra um link para ele.',
       trigger:
         'Ativa a AoE do token de controle selecionado (ou daquele cujo id foi informado) em tudo o que estiver dentro dela. Selecionar um dos quadrados da AoE também funciona.',
       query:
@@ -403,7 +403,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Idiomas',
-      body: 'Os menus, mensagens, cartões de chat e este handout do SmartAoE podem ser mostrados nestes idiomas. Os nomes das magias e os --parameters ficam em inglês.',
+      body: 'Os menus, mensagens, cartões de chat e este folheto do SmartAoE podem ser mostrados nestes idiomas. Os nomes das magias e os --parameters ficam em inglês.',
       switch: 'Clique num código para mudar para esse idioma.',
       colCode: 'Código',
       colName: 'Idioma',

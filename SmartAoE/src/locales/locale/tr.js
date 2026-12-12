@@ -8,7 +8,7 @@ const TRANSLATION = {
     macro: 'Büyü Şablonları Makrosu',
   },
   welcome: {
-    body: '**SmartAoE {version}** hazır. Büyücünün token’ını seçip bir büyü şablonuna tıklayın ya da tüm seçenekler için Yardım handout’unu açın.',
+    body: '**SmartAoE {version}** hazır. Büyücünün token’ını seçip bir büyü şablonuna tıklayın ya da tüm seçenekler için Yardım belgesini açın.',
   },
   ready: {
     body: '**SmartAoE {version}** hazır.',
@@ -53,7 +53,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Dil',
-      desc: 'Menüler, mesajlar, sohbet kartları ve Yardım handout’u için dil.',
+      desc: 'Menüler, mesajlar, sohbet kartları ve Yardım belgesi için dil.',
     },
     spellRules: {
       label: 'Büyü kuralları',
@@ -97,8 +97,8 @@ const TRANSLATION = {
     },
   },
   messages: {
-    helpLink: 'SmartAoE yardım handout’unu aç',
-    helpMissing: 'Yardım handout’u oluşturulamadı; API konsoluna bakın.',
+    helpLink: 'SmartAoE yardım belgesini aç',
+    helpMissing: 'Yardım belgesi oluşturulamadı; API konsoluna bakın.',
     cacheCleared:
       'SmartAoE önbelleği temizlendi ve tüm AoE’lerin bağlantısı kaldırıldı. Haritada kalan AoE’lerin elle silinmesi gerekir.',
     characterMade:
@@ -176,7 +176,7 @@ const TRANSLATION = {
     subtitle: 'Yardım ve Başvuru',
     overview: {
       heading: 'Genel bakış',
-      body: 'SmartAoE, ızgaralı haritalarda etki alanları çizer ve hangi karelerin ve yaratıkların içeride olduğuna tutarlı biçimde karar verir. Kurtarma zarları atabilir, hasar uygulayabilir (dirençler, zayıflıklar ve bağışıklıklarla), durum işaretçileri ekleyebilir ve bir sonuç kartı paylaşabilir. Bu handout yalnızca GM içindir ve Mod her yüklendiğinde yeniden oluşturulur.',
+      body: 'SmartAoE, ızgaralı haritalarda etki alanları çizer ve hangi karelerin ve yaratıkların içeride olduğuna tutarlı biçimde karar verir. Kurtarma zarları atabilir, hasar uygulayabilir (dirençler, zayıflıklar ve bağışıklıklarla), durum işaretçileri ekleyebilir ve bir sonuç kartı paylaşabilir. Bu belge yalnızca GM içindir ve Mod her yüklendiğinde yeniden oluşturulur.',
     },
     quickStart: {
       heading: 'Hızlı başlangıç',
@@ -213,7 +213,7 @@ const TRANSLATION = {
         'Büyü şablonları menüsünü fısıldar; başka bir liste için 2014, 2024, tce ya da all, AoESpells makrosunu oluşturmak için macro ekleyin.',
       spell: 'Seçili token için tek bir büyü şablonunun AoE’sini oluşturur; ek parametreler ardından eklenir.',
       set: 'Ayarları gösterir ya da birini değiştirir (yalnızca GM).',
-      help: 'Bu yardım handout’unu yeniden oluşturur ve ona bir bağlantı fısıldar.',
+      help: 'Bu yardım belgesini yeniden oluşturur ve ona bir bağlantı fısıldar.',
       trigger:
         'Seçili kontrol token’ının (ya da kimliği verilenin) AoE’sini içindeki her şey üzerinde tetikler. AoE karelerinden birini seçmek de işe yarar.',
       query:
@@ -401,7 +401,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Diller',
-      body: 'SmartAoE’nin menüleri, mesajları, sohbet kartları ve bu handout bu dillerde gösterilebilir. Büyü adları ve --parameters İngilizce kalır.',
+      body: 'SmartAoE’nin menüleri, mesajları, sohbet kartları ve bu belge bu dillerde gösterilebilir. Büyü adları ve --parameters İngilizce kalır.',
       switch: 'O dile geçmek için bir koda tıklayın.',
       colCode: 'Kod',
       colName: 'Dil',

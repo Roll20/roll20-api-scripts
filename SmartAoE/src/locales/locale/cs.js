@@ -8,7 +8,7 @@ const TRANSLATION = {
     macro: 'Makro šablon kouzel',
   },
   welcome: {
-    body: '**SmartAoE {version}** je připraven. Vyber žeton sesilatele a zvol šablonu kouzla, nebo otevři handout s nápovědou, kde najdeš všechny možnosti.',
+    body: '**SmartAoE {version}** je připraven. Vyber žeton sesilatele a zvol šablonu kouzla, nebo otevři podklad s nápovědou, kde najdeš všechny možnosti.',
   },
   ready: {
     body: '**SmartAoE {version}** je připraven.',
@@ -53,7 +53,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Jazyk',
-      desc: 'Jazyk nabídek, zpráv, karet v chatu a handoutu s nápovědou.',
+      desc: 'Jazyk nabídek, zpráv, karet v chatu a podkladu s nápovědou.',
     },
     spellRules: {
       label: 'Pravidla kouzel',
@@ -96,8 +96,8 @@ const TRANSLATION = {
     },
   },
   messages: {
-    helpLink: 'Otevřít handout s nápovědou SmartAoE',
-    helpMissing: 'Handout s nápovědou se nepodařilo vytvořit; viz konzole API.',
+    helpLink: 'Otevřít podklad s nápovědou SmartAoE',
+    helpMissing: 'Podklad s nápovědou se nepodařilo vytvořit; viz konzole API.',
     cacheCleared:
       'Mezipaměť SmartAoE byla vymazána a všechny AoE byly odpojeny. AoE, které zůstaly na mapě, je třeba smazat ručně.',
     characterMade: 'SmartAoE vytvořil postavu {name} (výchozí žeton a schopnosti), která slouží jako ovládací žeton.',
@@ -173,7 +173,7 @@ const TRANSLATION = {
     subtitle: 'Nápověda a přehled',
     overview: {
       heading: 'Přehled',
-      body: 'SmartAoE kreslí oblasti účinku na mapách s mřížkou a jednotně určuje, která pole a kteří tvorové jsou uvnitř. Umí házet záchranné hody, udělovat zranění (s odolnostmi, zranitelnostmi a imunitami), přidávat značky stavů a zveřejnit kartu s výsledky. Tento handout vidí jen PJ a při každém načtení Modu se vytvoří znovu.',
+      body: 'SmartAoE kreslí oblasti účinku na mapách s mřížkou a jednotně určuje, která pole a kteří tvorové jsou uvnitř. Umí házet záchranné hody, udělovat zranění (s odolnostmi, zranitelnostmi a imunitami), přidávat značky stavů a zveřejnit kartu s výsledky. Tento podklad vidí jen PJ a při každém načtení Modu se vytvoří znovu.',
     },
     quickStart: {
       heading: 'Rychlý start',
@@ -210,7 +210,7 @@ const TRANSLATION = {
         'Pošeptá menu šablon kouzel; pro jiný seznam přidej 2014, 2024, tce nebo all, nebo macro pro vytvoření makra AoESpells.',
       spell: 'Vytvoří AoE jedné šablony kouzla pro vybraný žeton; další parametry se přidávají za ni.',
       set: 'Zobrazí nastavení nebo jedno změní (jen PJ).',
-      help: 'Znovu vytvoří tento handout s nápovědou a pošeptá na něj odkaz.',
+      help: 'Znovu vytvoří tento podklad s nápovědou a pošeptá na něj odkaz.',
       trigger:
         'Spustí AoE vybraného ovládacího žetonu (nebo toho se zadaným id) na všechno uvnitř. Funguje i výběr jednoho z polí AoE.',
       query:
@@ -399,7 +399,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Jazyky',
-      body: 'Nabídky, zprávy, karty v chatu SmartAoE a tento handout lze zobrazit v těchto jazycích. Názvy kouzel a --parameters zůstávají anglicky.',
+      body: 'Nabídky, zprávy, karty v chatu SmartAoE a tento podklad lze zobrazit v těchto jazycích. Názvy kouzel a --parameters zůstávají anglicky.',
       switch: 'Kliknutím na kód přepneš na daný jazyk.',
       colCode: 'Kód',
       colName: 'Jazyk',

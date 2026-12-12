@@ -8,7 +8,7 @@ const TRANSLATION = {
     macro: 'Makro szablonów czarów',
   },
   welcome: {
-    body: '**SmartAoE {version}** jest gotowy. Zaznacz żeton czarującego i wybierz szablon czaru albo otwórz notatkę pomocy, aby zobaczyć wszystkie opcje.',
+    body: '**SmartAoE {version}** jest gotowy. Zaznacz żeton czarującego i wybierz szablon czaru albo otwórz materiał pomocy, aby zobaczyć wszystkie opcje.',
   },
   ready: {
     body: '**SmartAoE {version}** jest gotowy.',
@@ -53,7 +53,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Język',
-      desc: 'Język menu, komunikatów, kart na czacie i notatki pomocy.',
+      desc: 'Język menu, komunikatów, kart na czacie i materiału pomocy.',
     },
     spellRules: {
       label: 'Zasady czarów',
@@ -96,8 +96,8 @@ const TRANSLATION = {
     },
   },
   messages: {
-    helpLink: 'Otwórz notatkę pomocy SmartAoE',
-    helpMissing: 'Nie udało się utworzyć notatki pomocy; zobacz konsolę API.',
+    helpLink: 'Otwórz materiał pomocy SmartAoE',
+    helpMissing: 'Nie udało się utworzyć materiału pomocy; zobacz konsolę API.',
     cacheCleared:
       'Pamięć podręczna SmartAoE została wyczyszczona, a wszystkie AoE odłączone. AoE, które zostały na mapie, trzeba usunąć ręcznie.',
     characterMade: 'SmartAoE utworzył postać {name} (domyślny żeton i zdolności) do użycia jako żeton sterujący.',
@@ -175,7 +175,7 @@ const TRANSLATION = {
     subtitle: 'Pomoc i dokumentacja',
     overview: {
       heading: 'Przegląd',
-      body: 'SmartAoE rysuje obszary działania na mapach z siatką i konsekwentnie ustala, które pola i stworzenia są w środku. Potrafi wykonać rzuty obronne, zadać obrażenia (z odpornościami, podatnościami i niewrażliwościami), dodać znaczniki stanów i opublikować kartę wyników. Ta notatka jest tylko dla MG i jest odtwarzana przy każdym wczytaniu Moda.',
+      body: 'SmartAoE rysuje obszary działania na mapach z siatką i konsekwentnie ustala, które pola i stworzenia są w środku. Potrafi wykonać rzuty obronne, zadać obrażenia (z odpornościami, podatnościami i niewrażliwościami), dodać znaczniki stanów i opublikować kartę wyników. Ten materiał jest tylko dla MG i jest odtwarzany przy każdym wczytaniu Moda.',
     },
     quickStart: {
       heading: 'Szybki start',
@@ -212,7 +212,7 @@ const TRANSLATION = {
         'Szepcze menu szablonów czarów; dodaj 2014, 2024, tce albo all, aby wybrać inną listę, lub macro, aby utworzyć makro AoESpells.',
       spell: 'Tworzy AoE jednego szablonu czaru dla zaznaczonego żetonu; dodatkowe parametry dopisuje się po nim.',
       set: 'Pokazuje ustawienia albo zmienia jedno z nich (tylko MG).',
-      help: 'Odtwarza tę notatkę pomocy i szepcze link do niej.',
+      help: 'Odtwarza ten materiał pomocy i szepcze link do niego.',
       trigger:
         'Wyzwala AoE zaznaczonego żetonu sterującego (lub tego o podanym id) na wszystkim, co jest w środku. Zaznaczenie jednego z pól AoE też działa.',
       query:
@@ -401,7 +401,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Języki',
-      body: 'Menu, komunikaty, karty czatu SmartAoE i ta notatka mogą być wyświetlane w tych językach. Nazwy czarów i --parameters pozostają po angielsku.',
+      body: 'Menu, komunikaty, karty czatu SmartAoE i ten materiał mogą być wyświetlane w tych językach. Nazwy czarów i --parameters pozostają po angielsku.',
       switch: 'Kliknij kod, aby przełączyć na ten język.',
       colCode: 'Kod',
       colName: 'Język',

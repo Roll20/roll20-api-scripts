@@ -65,7 +65,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Mostrar el mensaje de inicio al cargar',
-      desc: 'Susurra al DM una breve tarjeta con los botones Menú, Ayuda y Ajustes cada vez que arranca el entorno de la API.',
+      desc: 'Susurra al DJ una breve tarjeta con los botones Menú, Ayuda y Ajustes cada vez que arranca el entorno de la API.',
     },
   },
   spells: {
@@ -120,7 +120,7 @@ const TRANSLATION = {
     moveFirst: 'Mueve la ficha de control del área para dibujarla antes de activarla.',
   },
   errors: {
-    gmOnly: 'Solo el DM puede hacer eso.',
+    gmOnly: 'Solo el DJ puede hacer eso.',
     badSetting: '«{value}» no es un valor para el ajuste {key}.',
     badSettingHint: 'Abre Ajustes y elige un valor de la lista.',
     selectToken: 'Selecciona una ficha o indica un id de ficha para continuar.',
@@ -180,7 +180,7 @@ const TRANSLATION = {
     subtitle: 'Ayuda y referencia',
     overview: {
       heading: 'Descripción general',
-      body: 'SmartAoE dibuja áreas de efecto en mapas con cuadrícula y decide de forma coherente qué casillas y criaturas quedan dentro. Puede hacer las tiradas de salvación, aplicar daño (con resistencias, vulnerabilidades e inmunidades), añadir marcadores de estado y publicar una tarjeta de resultados. Este documento es solo para el DM y se reconstruye cada vez que se carga el Mod.',
+      body: 'SmartAoE dibuja áreas de efecto en mapas con cuadrícula y decide de forma coherente qué casillas y criaturas quedan dentro. Puede hacer las tiradas de salvación, aplicar daño (con resistencias, vulnerabilidades e inmunidades), añadir marcadores de estado y publicar una tarjeta de resultados. Este documento es solo para el DJ y se reconstruye cada vez que se carga el Mod.',
     },
     quickStart: {
       heading: 'Inicio rápido',
@@ -217,7 +217,7 @@ const TRANSLATION = {
         'Susurra el menú de plantillas de conjuros; añade 2014, 2024, tce o all para otra lista, o macro para crear la macro AoESpells.',
       spell:
         'Crea el área de una plantilla de conjuro para la ficha seleccionada; los parámetros adicionales van detrás.',
-      set: 'Muestra los ajustes o cambia uno (solo el DM).',
+      set: 'Muestra los ajustes o cambia uno (solo el DJ).',
       help: 'Reconstruye este documento de ayuda y susurra un enlace a él.',
       trigger:
         'Activa el área de la ficha de control seleccionada (o la del id indicado) sobre todo lo que haya dentro. También funciona seleccionar una de las casillas del área.',

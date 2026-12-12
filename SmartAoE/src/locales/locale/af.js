@@ -8,7 +8,7 @@ const TRANSLATION = {
     macro: 'Makro vir spreuksjablone',
   },
   welcome: {
-    body: "**SmartAoE {version}** is gereed. Kies die towenaar se token en dan 'n spreuksjabloon, of maak die hulpdokument oop vir al die opsies.",
+    body: "**SmartAoE {version}** is gereed. Kies die towenaar se token en dan 'n spreuksjabloon, of maak die hulp-uitdeelstuk oop vir al die opsies.",
   },
   ready: {
     body: '**SmartAoE {version}** is gereed.',
@@ -53,7 +53,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Taal',
-      desc: 'Taal vir kieslyste, boodskappe, kletskaarte en die hulpdokument.',
+      desc: 'Taal vir kieslyste, boodskappe, kletskaarte en die hulp-uitdeelstuk.',
     },
     spellRules: {
       label: 'Towerspreukreëls',
@@ -65,7 +65,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Wys die gereed-boodskap by laai',
-      desc: "Fluister die SL elke keer as die API-sandput begin 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies.",
+      desc: "Fluister die GM elke keer as die API-sandput begin 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies.",
     },
   },
   spells: {
@@ -98,8 +98,8 @@ const TRANSLATION = {
     },
   },
   messages: {
-    helpLink: 'Maak die SmartAoE-hulpdokument oop',
-    helpMissing: 'Kon nie die hulpdokument skep nie; sien die API-konsole.',
+    helpLink: 'Maak die hulp-uitdeelstuk van SmartAoE oop',
+    helpMissing: 'Kon nie die hulp-uitdeelstuk skep nie; sien die API-konsole.',
     cacheCleared:
       "Die SmartAoE-kas is uitgevee en alle AoE's is ontkoppel. AoE's wat nog op die kaart is, moet met die hand uitgevee word.",
     characterMade:
@@ -119,7 +119,7 @@ const TRANSLATION = {
     moveFirst: 'Skuif die AoE se beheertoken om die area te teken voordat jy dit aktiveer.',
   },
   errors: {
-    gmOnly: 'Net die SL kan dit doen.',
+    gmOnly: 'Net die GM kan dit doen.',
     badSetting: '"{value}" is nie \'n waarde vir die instelling {key} nie.',
     badSettingHint: "Maak Instellings oop en kies 'n waarde uit die lys.",
     selectToken: "Kies 'n token of gee 'n token-id om voort te gaan.",
@@ -178,7 +178,7 @@ const TRANSLATION = {
     subtitle: 'Hulp en naslaan',
     overview: {
       heading: 'Oorsig',
-      body: "SmartAoE teken effekgebiede op kaarte met 'n rooster en besluit konsekwent watter blokkies en wesens binne is. Dit kan reddingsgooie gooi, skade toedien (met weerstande, kwesbaarhede en immuniteite), toestandmerkers byvoeg en 'n resultatekaart plaas. Hierdie dokument is net vir die SL en word elke keer herbou as die Mod laai.",
+      body: "SmartAoE teken effekgebiede op kaarte met 'n rooster en besluit konsekwent watter blokkies en wesens binne is. Dit kan reddingsgooie gooi, skade toedien (met weerstande, kwesbaarhede en immuniteite), toestandmerkers byvoeg en 'n resultatekaart plaas. Hierdie uitdeelstuk is net vir die GM en word elke keer herbou as die Mod laai.",
     },
     quickStart: {
       heading: 'Vinnige begin',
@@ -214,8 +214,8 @@ const TRANSLATION = {
       spells:
         "Fluister die spreuksjablone-kieslys; voeg 2014, 2024, tce of all by vir 'n ander lys, of macro om die AoESpells-makro te maak.",
       spell: 'Skep die AoE van een spreuksjabloon vir die gekose token; ekstra parameters word daarna bygevoeg.',
-      set: 'Wys die instellings, of verander een (net die SL).',
-      help: "Herbou hierdie hulpdokument en fluister 'n skakel daarna.",
+      set: 'Wys die instellings, of verander een (net die GM).',
+      help: "Herbou hierdie hulp-uitdeelstuk en fluister 'n skakel daarna.",
       trigger:
         'Aktiveer die gekose beheertoken se AoE (of die een waarvan die id gegee is) op alles daarbinne. Om een van die AoE-blokkies te kies, werk ook.',
       query:
@@ -395,7 +395,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Tale',
-      body: 'SmartAoE se kieslyste, boodskappe, kletskaarte en hierdie dokument kan in hierdie tale gewys word. Towerspreukname en --parameters bly in Engels.',
+      body: 'SmartAoE se kieslyste, boodskappe, kletskaarte en hierdie uitdeelstuk kan in hierdie tale gewys word. Towerspreukname en --parameters bly in Engels.',
       switch: "Klik op 'n kode om na daardie taal oor te skakel.",
       colCode: 'Kode',
       colName: 'Taal',

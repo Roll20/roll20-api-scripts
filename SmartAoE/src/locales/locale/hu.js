@@ -8,7 +8,7 @@ const TRANSLATION = {
     macro: 'Varázslatsablon-makró',
   },
   welcome: {
-    body: 'A **SmartAoE {version}** kész. Jelöld ki a varázsló tokenjét, és válassz egy varázslatsablont, vagy nyisd meg a Súgó handoutot az összes lehetőségért.',
+    body: 'A **SmartAoE {version}** kész. Jelöld ki a varázsló tokenjét, és válassz egy varázslatsablont, vagy nyisd meg a Súgó segédanyagot az összes lehetőségért.',
   },
   ready: {
     body: 'A **SmartAoE {version}** kész.',
@@ -53,7 +53,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Nyelv',
-      desc: 'A menük, üzenetek, csevegőkártyák és a Súgó handout nyelve.',
+      desc: 'A menük, üzenetek, csevegőkártyák és a Súgó segédanyag nyelve.',
     },
     spellRules: {
       label: 'Varázslatszabályok',
@@ -98,8 +98,8 @@ const TRANSLATION = {
     },
   },
   messages: {
-    helpLink: 'A SmartAoE súgó handout megnyitása',
-    helpMissing: 'Nem sikerült létrehozni a súgó handoutot; lásd az API konzolt.',
+    helpLink: 'A SmartAoE súgó segédanyag megnyitása',
+    helpMissing: 'Nem sikerült létrehozni a súgó segédanyagot; lásd az API konzolt.',
     cacheCleared:
       'A SmartAoE gyorsítótára törölve, és minden AoE kapcsolata megszűnt. A térképen maradt AoE-ket kézzel kell törölni.',
     characterMade:
@@ -179,7 +179,7 @@ const TRANSLATION = {
     subtitle: 'Súgó és referencia',
     overview: {
       heading: 'Áttekintés',
-      body: 'A SmartAoE hatásterületeket rajzol rácsos térképekre, és következetesen eldönti, mely mezők és lények vannak benne. Képes mentődobásokat dobni, sebzést alkalmazni (ellenállásokkal, sebezhetőségekkel és immunitásokkal), állapotjelölőket hozzáadni és eredménykártyát közzétenni. Ez a handout csak a KM számára látható, és a Mod minden betöltésekor újraépül.',
+      body: 'A SmartAoE hatásterületeket rajzol rácsos térképekre, és következetesen eldönti, mely mezők és lények vannak benne. Képes mentődobásokat dobni, sebzést alkalmazni (ellenállásokkal, sebezhetőségekkel és immunitásokkal), állapotjelölőket hozzáadni és eredménykártyát közzétenni. Ez a segédanyag csak a KM számára látható, és a Mod minden betöltésekor újraépül.',
     },
     quickStart: {
       heading: 'Gyors kezdés',
@@ -216,7 +216,7 @@ const TRANSLATION = {
         'A varázslatsablonok menü suttogása; más listához add hozzá: 2014, 2024, tce vagy all, illetve macro az AoESpells makró elkészítéséhez.',
       spell: 'Egy varázslatsablon AoE-jének létrehozása a kijelölt tokenhez; az extra paraméterek utána jönnek.',
       set: 'A beállítások megjelenítése vagy egy módosítása (csak KM).',
-      help: 'Ennek a súgó handoutnak az újraépítése és egy rá mutató link suttogása.',
+      help: 'Ennek a súgó segédanyagnak az újraépítése és egy rá mutató link suttogása.',
       trigger:
         'A kijelölt vezérlőtoken AoE-jének (vagy a megadott azonosítójúnak) kiváltása mindenre, ami benne van. Az AoE egyik mezőjének kijelölése is működik.',
       query:
@@ -406,7 +406,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Nyelvek',
-      body: 'A SmartAoE menüi, üzenetei, csevegőkártyái és ez a handout ezeken a nyelveken jeleníthetők meg. A varázslatnevek és a --parameters angolul maradnak.',
+      body: 'A SmartAoE menüi, üzenetei, csevegőkártyái és ez a segédanyag ezeken a nyelveken jeleníthetők meg. A varázslatnevek és a --parameters angolul maradnak.',
       switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
       colCode: 'Kód',
       colName: 'Nyelv',

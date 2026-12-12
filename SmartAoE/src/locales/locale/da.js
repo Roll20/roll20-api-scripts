@@ -8,7 +8,7 @@ const TRANSLATION = {
     macro: 'Makro til besværgelsesskabeloner',
   },
   welcome: {
-    body: '**SmartAoE {version}** er klar. Markér besværgerens token, og vælg en besværgelsesskabelon, eller åbn hjælpedokumentet for alle muligheder.',
+    body: '**SmartAoE {version}** er klar. Markér besværgerens token, og vælg en besværgelsesskabelon, eller åbn hjælpe-handoutet for alle muligheder.',
   },
   ready: {
     body: '**SmartAoE {version}** er klar.',
@@ -53,7 +53,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Sprog',
-      desc: 'Sprog for menuer, beskeder, chatkort og hjælpedokumentet.',
+      desc: 'Sprog for menuer, beskeder, chatkort og hjælpe-handoutet.',
     },
     spellRules: {
       label: 'Besværgelsesregler',
@@ -65,7 +65,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Vis klar-beskeden ved start',
-      desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til spillederen, hver gang API-sandkassen starter.',
+      desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
     },
   },
   spells: {
@@ -98,8 +98,8 @@ const TRANSLATION = {
     },
   },
   messages: {
-    helpLink: 'Åbn hjælpedokumentet til SmartAoE',
-    helpMissing: 'Kunne ikke oprette hjælpedokumentet; se API-konsollen.',
+    helpLink: 'Åbn hjælpe-handoutet til SmartAoE',
+    helpMissing: 'Kunne ikke oprette hjælpe-handoutet; se API-konsollen.',
     cacheCleared:
       'SmartAoE-cachen er ryddet, og alle AoE er koblet fra. AoE, der stadig ligger på kortet, skal slettes i hånden.',
     characterMade: 'SmartAoE lavede figuren {name} (en standardtoken og evner) til brug som kontroltoken.',
@@ -118,7 +118,7 @@ const TRANSLATION = {
     moveFirst: 'Flyt AoE’ens kontroltoken for at tegne området, før du udløser det.',
   },
   errors: {
-    gmOnly: 'Kun spillederen kan gøre det.',
+    gmOnly: 'Kun GM kan gøre det.',
     badSetting: '"{value}" er ikke en værdi for indstillingen {key}.',
     badSettingHint: 'Åbn Indstillinger og vælg en værdi fra listen.',
     selectToken: 'Markér en token, eller angiv et token-id for at fortsætte.',
@@ -177,7 +177,7 @@ const TRANSLATION = {
     subtitle: 'Hjælp og reference',
     overview: {
       heading: 'Oversigt',
-      body: 'SmartAoE tegner virkningsområder på kort med gitter og afgør konsekvent, hvilke felter og væsner der er inden for. Den kan slå redningskast, give skade (med modstand, sårbarheder og immuniteter), tilføje tilstandsmarkører og sende et resultatkort i chatten. Dette dokument er kun for spillederen og bygges igen, hver gang Mod’en indlæses.',
+      body: 'SmartAoE tegner virkningsområder på kort med gitter og afgør konsekvent, hvilke felter og væsner der er inden for. Den kan slå redningskast, give skade (med modstand, sårbarheder og immuniteter), tilføje tilstandsmarkører og sende et resultatkort i chatten. Dette handout er kun for GM og bygges igen, hver gang Mod’en indlæses.',
     },
     quickStart: {
       heading: 'Kom hurtigt i gang',
@@ -213,8 +213,8 @@ const TRANSLATION = {
       spells:
         'Hvisk menuen med besværgelsesskabeloner; tilføj 2014, 2024, tce eller all for en anden liste, eller macro for at lave makroen AoESpells.',
       spell: 'Lav AoE’en for én besværgelsesskabelon for den markerede token; ekstra parametre tilføjes efter.',
-      set: 'Vis indstillingerne, eller ændr en (kun spillederen).',
-      help: 'Byg dette hjælpedokument igen, og hvisk et link til det.',
+      set: 'Vis indstillingerne, eller ændr en (kun GM).',
+      help: 'Byg dette hjælpe-handout igen, og hvisk et link til det.',
       trigger:
         'Udløs den markerede kontroltokens AoE (eller den, hvis id er angivet) på alt inden for den. Det virker også at markere et af AoE’ens felter.',
       query:
@@ -401,7 +401,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Sprog',
-      body: 'SmartAoEs menuer, beskeder, chatkort og dette dokument kan vises på disse sprog. Besværgelsesnavne og --parameters forbliver på engelsk.',
+      body: 'SmartAoEs menuer, beskeder, chatkort og dette handout kan vises på disse sprog. Besværgelsesnavne og --parameters forbliver på engelsk.',
       switch: 'Klik på en kode for at skifte til det sprog.',
       colCode: 'Kode',
       colName: 'Sprog',

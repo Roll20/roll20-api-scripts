@@ -8,7 +8,7 @@ const TRANSLATION = {
     macro: 'Macro de modelos de feitiço',
   },
   welcome: {
-    body: '**SmartAoE {version}** está pronto. Selecione o token do conjurador e escolha um modelo de feitiço, ou abra o handout de Ajuda para ver todas as opções.',
+    body: '**SmartAoE {version}** está pronto. Selecione o token do conjurador e escolha um modelo de feitiço, ou abra o folheto de Ajuda para ver todas as opções.',
   },
   ready: {
     body: '**SmartAoE {version}** está pronto.',
@@ -53,7 +53,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Idioma',
-      desc: 'Idioma dos menus, mensagens, cartões de chat e do handout de Ajuda.',
+      desc: 'Idioma dos menus, mensagens, cartões de chat e do folheto de Ajuda.',
     },
     spellRules: {
       label: 'Regras de feitiços',
@@ -99,8 +99,8 @@ const TRANSLATION = {
     },
   },
   messages: {
-    helpLink: 'Abrir o handout de ajuda do SmartAoE',
-    helpMissing: 'Não foi possível criar o handout de ajuda; veja a consola da API.',
+    helpLink: 'Abrir o folheto de ajuda do SmartAoE',
+    helpMissing: 'Não foi possível criar o folheto de ajuda; veja a consola da API.',
     cacheCleared:
       'A cache do SmartAoE foi limpa e todas as AoE foram desligadas. As AoE que ainda estejam no mapa têm de ser apagadas à mão.',
     characterMade:
@@ -180,7 +180,7 @@ const TRANSLATION = {
     subtitle: 'Ajuda e referência',
     overview: {
       heading: 'Visão geral',
-      body: 'O SmartAoE desenha áreas de efeito em mapas com grelha e decide de forma coerente que quadrados e criaturas ficam dentro delas. Pode rolar testes de resistência, aplicar dano (com resistências, vulnerabilidades e imunidades), acrescentar marcadores de condição e publicar um cartão de resultados. Este handout é só para o Mestre de Jogo e é refeito sempre que o Mod carrega.',
+      body: 'O SmartAoE desenha áreas de efeito em mapas com grelha e decide de forma coerente que quadrados e criaturas ficam dentro delas. Pode rolar testes de resistência, aplicar dano (com resistências, vulnerabilidades e imunidades), acrescentar marcadores de condição e publicar um cartão de resultados. Este folheto é só para o Mestre de Jogo e é refeito sempre que o Mod carrega.',
     },
     quickStart: {
       heading: 'Início rápido',
@@ -217,7 +217,7 @@ const TRANSLATION = {
         'Sussurra o menu de modelos de feitiço; acrescente 2014, 2024, tce ou all para outra lista, ou macro para criar a macro AoESpells.',
       spell: 'Cria a AoE de um modelo de feitiço para o token selecionado; os parâmetros extra vêm a seguir.',
       set: 'Mostra as definições, ou altera uma (só o Mestre de Jogo).',
-      help: 'Refaz este handout de ajuda e sussurra uma ligação para ele.',
+      help: 'Refaz este folheto de ajuda e sussurra uma ligação para ele.',
       trigger:
         'Ativa a AoE do token de controlo selecionado (ou daquele cujo id é indicado) em tudo o que estiver dentro dela. Selecionar um dos quadrados da AoE também funciona.',
       query:
@@ -413,7 +413,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Idiomas',
-      body: 'Os menus, mensagens, cartões de chat e este handout do SmartAoE podem ser mostrados nestes idiomas. Os nomes dos feitiços e os --parameters ficam em inglês.',
+      body: 'Os menus, mensagens, cartões de chat e este folheto do SmartAoE podem ser mostrados nestes idiomas. Os nomes dos feitiços e os --parameters ficam em inglês.',
       switch: 'Clique num código para mudar para esse idioma.',
       colCode: 'Código',
       colName: 'Idioma',
