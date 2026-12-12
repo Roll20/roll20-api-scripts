@@ -18,7 +18,7 @@ const load = async (code) =>
 const tokens = (s) =>
   [...String(s).matchAll(/\{\w+\}|\$\{[\w:]+\}|--[a-z][a-z-]*|![a-z]\w*|\*\*|##|&&/g)]
     .map((m) => m[0])
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
 
 /**
  * Checks one translated string against its English original.

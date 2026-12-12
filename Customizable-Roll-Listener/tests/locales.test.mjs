@@ -102,7 +102,7 @@ test('the locale check finds what is missing, changed or not in English', () => 
   const en = { a: 'Hello {name}, type !crl --text', list: ['One', 'Two'], prompts: { p: 'x' } };
   const fr = { a: 'Bonjour, tapez !crl --texte', list: ['Un'], prompts: { p: 'x, y' }, b: 'z' };
   assert.deepEqual(localeProblems(en, fr), [
-    'a: placeholders !crl --text {name} became !crl --texte',
+    'a: placeholders --text !crl {name} became --texte !crl',
     'list: needs an array of 2',
     'prompts.p: has | , { or } which break Roll20 queries',
     'b: not in en-US',
