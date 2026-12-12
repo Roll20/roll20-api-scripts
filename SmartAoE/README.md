@@ -29,7 +29,7 @@ Full original documentation: [Roll20 wiki – SmartAoE](https://wiki.roll20.net/
    - an **`AoEControlToken`** character with a reticle token and a set of ready-made abilities (squares, circles, PF circles, cones, lines and walls of common sizes, plus caster-centred versions);
    - token actions on that character: **CW**, **CCW**, **Trigger-ALL** and **Trigger-Target**;
    - a GM collection macro **`AoEGenerator`** that whispers a chat menu of those abilities;
-   - a GM-only **SmartAoE — Help & Reference** handout in the Journal (rebuilt on every start; `!smarthelp` rebuilds it and whispers a link).
+   - a GM-only **SmartAoE — Help & Reference** handout in the Journal (its name is in your language; rebuilt on every start; `!smarthelp` rebuilds it and whispers a link).
 3. SmartAoE whispers the GM a welcome card the first time it starts. After that it says nothing at start-up unless **Show the ready message at load** is on; the ready card's **Hide at load** button turns it off again.
 
 To use your own control token image, edit the `AoEControlToken` character's default token, or create another character and pass its name with `--controlTokName`.
@@ -138,7 +138,7 @@ Change them with `!smartaoe set` (a card with a button for each), `!smartaoe set
 
 ## Languages
 
-Menus, messages, chat cards and the Help handout come in 24 languages. Choose one with **Language** in the settings, `!smartaoe set language <code>`, or by clicking its code in the Languages table of the **SmartAoE — Help & Reference** handout. Commands, `--parameters` and spell names stay in English.
+Menus, messages, chat cards and the Help handout come in 24 languages. Choose one with **Language** in the settings, `!smartaoe set language <code>`, or by clicking its code in the Languages table of the **SmartAoE — Help & Reference** handout. Switching renames the handout into the new language rather than making another. Commands, `--parameters` and spell names stay in English.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |

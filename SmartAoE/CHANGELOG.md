@@ -14,7 +14,7 @@ SmartAoE gets spell templates for common area spells, the house look shared by M
 - **Settings** (`!smartaoe set`, or the Mod's page in the API Scripts screen): **Language**, **Spell rules** (which _Player's Handbook_ the templates follow: its list, the sizes that changed, such as _Sleep_, and the grid rule) and **Show the ready message at load**.
 - **`!smartaoe menu`**: spell templates, the plain shapes menu (`!smartaoe shapes`, the same shapes as the AoEGenerator macro, as a card of equal buttons in your language), Help and Settings, and for the GM a button to make the AoESpells macro and one to clear the AoE links (it asks you to type YES).
 - **A welcome card** the first time SmartAoE starts, and an optional **ready card** at every start with Menu, Help, Settings and Hide at load buttons. It is off by default.
-- **Languages.** Menus, messages, chat cards and the Help handout can be shown in 24 languages. Click a language's code in the Help handout's Languages table to switch. Spell names and `--parameters` stay in English.
+- **Languages.** Menus, messages, chat cards and the Help handout can be shown in 24 languages. Click a language's code in the Help handout's Languages table to switch; the handout's name follows the language. Every translation was read through and corrected: official game terms where a translation of the rules exists, one word for each thing, natural handout paragraphs, and labels short enough that no button breaks inside a word. Spell names, typed words and `--parameters` stay in English.
 
 ### Changed
 
