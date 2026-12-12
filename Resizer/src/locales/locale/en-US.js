@@ -1,4 +1,8 @@
 export default {
+  names: {
+    help: 'Help',
+    deck: 'Command Deck',
+  },
   titles: {
     history: 'Resizer History',
     pages: 'Resizer Pages',

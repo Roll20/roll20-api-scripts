@@ -20,10 +20,8 @@ export const MAX_COMMAND_NAME_LENGTH = 30;
 // The player ID Roll20 gives chat messages sent by Mods with sendChat.
 export const API_PLAYER_ID = 'API';
 
-export const HANDOUT_HELP_NAME = 'Resizer - Help';
-// The deck's name is not translated, so it always matches the handout's name.
-export const DECK_TITLE = 'Command Deck';
-export const HANDOUT_DECK_NAME = `Resizer - ${DECK_TITLE}`;
+// Handout names: this, then names.help or names.deck in the GM's language.
+export const HANDOUT_PREFIX = 'Resizer - ';
 // Journal icon (the handouts' avatar): the plain Resizer icon in Roll20's
 // file store. Roll20 keeps it as `.../max.webp?<number>`, so an icon is matched
 // on its image path. Only the webp files exist (thumb.png is a 404).

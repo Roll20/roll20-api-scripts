@@ -3,13 +3,8 @@
 // every Mod: off by default; Menu, Help, Settings and Hide-at-load buttons.
 
 import { buildButton, buildButtonGrid, buildNote, buildSecondaryButton, whisper } from './chat.js';
-import {
-  DECK_TITLE,
-  HANDOUT_DECK_NAME,
-  HANDOUT_HELP_NAME,
-  SCRIPT_NAME,
-  SCRIPT_VERSION,
-} from './constants.js';
+import { SCRIPT_NAME, SCRIPT_VERSION } from './constants.js';
+import { findHandout } from './handouts.js';
 import { t } from './i18n.js';
 import { getCommand, getLang, getSettings, getState } from './state.js';
 import { escapeHtml } from './utils.js';
@@ -17,12 +12,12 @@ import { escapeHtml } from './utils.js';
 /**
  * Returns a link that opens a handout, or a command when the handout is missing.
  *
- * @param {string} name Handout name.
+ * @param {'help'|'deck'} kind Which handout.
  * @param {string} fallback Command to run when there is no such handout.
  * @returns {string} Link target.
  */
-function handoutTarget(name, fallback) {
-  const handout = findObjs({ _type: 'handout', name })[0];
+function handoutTarget(kind, fallback) {
+  const handout = findHandout(kind);
   return handout ? `http://journal.roll20.net/handout/${handout.id}` : fallback;
 }
 
@@ -36,7 +31,7 @@ function handoutTarget(name, fallback) {
 function helpButton(lang) {
   return buildSecondaryButton(
     t('buttons.help', lang),
-    handoutTarget(HANDOUT_HELP_NAME, `${getCommand()} help`)
+    handoutTarget('help', `${getCommand()} help`)
   );
 }
 
@@ -91,7 +86,7 @@ export function buildWelcomeBody(upgraded) {
     buildButtonGrid(
       [
         buildButton(t('buttons.menu', lang), cmd),
-        buildButton(DECK_TITLE, handoutTarget(HANDOUT_DECK_NAME, `${cmd} journal rebuild`)),
+        buildButton(t('names.deck', lang), handoutTarget('deck', `${cmd} journal rebuild`)),
         helpButton(lang),
         buildSecondaryButton(t('buttons.settings', lang), `${cmd} settings`),
       ],

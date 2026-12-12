@@ -16,7 +16,7 @@ import {
   SIZE_UNITS,
 } from './constants.js';
 import { parseFactor } from './geometry.js';
-import { t } from './i18n.js';
+import { LOCALE_DEFINITIONS, t } from './i18n.js';
 import { installHandouts } from './journals.js';
 import {
   describeEntry,
@@ -555,8 +555,13 @@ const HANDLERS = {
       installHandouts();
     }
     const lang = getLang();
-    const shown = match === 'command' ? getCommand() : String(getSettings()[match]);
-    notify({ ...ctx, lang }, t('messages.settingChanged', lang, { key: match, value: shown }));
+    notify(
+      { ...ctx, lang },
+      t('messages.settingChanged', lang, {
+        key: t(`settings.${match}`, lang),
+        value: settingText(match, lang),
+      })
+    );
     if (match === 'command') {
       installHandouts();
     }
@@ -573,6 +578,24 @@ const HANDLERS = {
     notify(ctx, t('messages.handoutsRebuilt', ctx.lang));
   },
 };
+
+/**
+ * Says what a setting is now, as the Settings card shows it.
+ *
+ * @param {string} key Setting.
+ * @param {string} lang Locale.
+ * @returns {string} Text such as "On", "Deutsch" or "!resizer".
+ */
+function settingText(key, lang) {
+  if (key === 'command') {
+    return getCommand();
+  }
+  if (key === 'language') {
+    const locale = LOCALE_DEFINITIONS.find((d) => d.code === lang);
+    return locale?.nativeName || locale?.name || lang;
+  }
+  return t(getSettings()[key] ? 'menu.on' : 'menu.off', lang);
+}
 
 /**
  * Runs one command.

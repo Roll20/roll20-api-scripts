@@ -531,6 +531,17 @@ describe('settings and menus', () => {
     }
   });
 
+  test('a changed setting is named as the Settings card names it', () => {
+    const { game } = setup();
+    game.command('!resizer set keepTokenSize on');
+    assert.match(game.allChat(), /Keep token size when zooming is now On\./);
+    game.command('!resizer set command rz');
+    assert.match(game.allChat(), /Command is now !rz\./);
+    game.command('!rz set language de');
+    assert.match(game.allChat(), /Deutsch/);
+    assert.doesNotMatch(game.allChat(), /language|keepTokenSize/);
+  });
+
   test('a language Resizer does not have is refused', () => {
     const { game } = setup();
     game.command('!resizer set language fr');
@@ -573,7 +584,7 @@ describe('settings and menus', () => {
     const { game } = setup();
     game.command('!resizer set language he');
     assert.equal(game.rState().settings.language, 'he');
-    const help = game.ofType('handout').find((h) => h.get('name') === 'Resizer - Help');
+    const help = game.ofType('handout').find((h) => h.get('name') === 'Resizer - עזרה');
     assert.match(help.get('notes'), /direction:rtl/);
   });
 });

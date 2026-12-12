@@ -14,8 +14,6 @@ import {
 } from './chat.js';
 import {
   CREATURE_SIZES,
-  HANDOUT_DECK_NAME,
-  HANDOUT_HELP_NAME,
   MAX_LISTED,
   MAX_PICKER_PAGES,
   PIXELS_PER_UNIT,
@@ -23,6 +21,7 @@ import {
   SCRIPT_VERSION,
 } from './constants.js';
 import { cellPixels } from './geometry.js';
+import { findHandout, handoutName } from './handouts.js';
 import { LOCALE_DEFINITIONS, t } from './i18n.js';
 import { attrsOf, objectName } from './objects.js';
 import { allPages, currentPage } from './pages.js';
@@ -405,8 +404,9 @@ export function showSettings(playerId) {
 export function showHelp(playerId, commands) {
   const lang = getLang();
   const cmd = getCommand();
-  const link = (name) => {
-    const handout = findObjs({ _type: 'handout', name })[0];
+  const link = (kind) => {
+    const name = handoutName(kind, lang);
+    const handout = findHandout(kind);
     return handout
       ? `<a href="http://journal.roll20.net/handout/${handout.id}" style="color:inherit">${escapeHtml(name)}</a>`
       : escapeHtml(name);
@@ -421,6 +421,6 @@ export function showHelp(playerId, commands) {
   whisper(playerId, t('titles.help', lang), [
     `<div style="font-size:0.9em">${rows}</div>`,
     buildDivider(),
-    `<div style="font-size:0.85em">${escapeHtml(t('menu.handouts', lang))} ${link(HANDOUT_HELP_NAME)} • ${link(HANDOUT_DECK_NAME)}</div>`,
+    `<div style="font-size:0.85em">${escapeHtml(t('menu.handouts', lang))} ${link('help')} • ${link('deck')}</div>`,
   ]);
 }

@@ -4,7 +4,9 @@ import path from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import de from '../src/locales/locale/de.js';
 import enUS from '../src/locales/locale/en-US.js';
+import fr from '../src/locales/locale/fr.js';
 import { COMMAND_LIST, CREATURE_SIZES, DEFAULT_SETTINGS } from '../src/constants.js';
 import { createSandbox } from './roll20-stub.mjs';
 
@@ -38,6 +40,8 @@ describe('English text', () => {
       ...Object.keys(CREATURE_SIZES).map((s) => `sizes.${s}`),
       ...Object.keys(DEFAULT_SETTINGS).map((s) => `handout.settings.rows.${s}`),
       ...Object.keys(DEFAULT_SETTINGS).map((s) => `settings.${s}`),
+      'names.help',
+      'names.deck',
     ];
     for (const key of need) {
       if (typeof lookup(key) !== 'string') {
@@ -45,6 +49,52 @@ describe('English text', () => {
       }
     }
     assert.deepEqual(missing, []);
+  });
+});
+
+describe('handout names', () => {
+  const names = (game) =>
+    game
+      .ofType('handout')
+      .map((h) => h.get('name'))
+      .sort();
+
+  test('the handouts take the name of the language, and keep their place in the Journal', () => {
+    const game = createSandbox();
+    game.ready();
+    const ids = game.ofType('handout').map((h) => h.id);
+    game.command('!resizer set language de');
+    assert.deepEqual(
+      names(game),
+      [`Resizer - ${de.names.deck}`, `Resizer - ${de.names.help}`].sort()
+    );
+    game.command('!resizer set language fr');
+    assert.deepEqual(
+      names(game),
+      [`Resizer - ${fr.names.deck}`, `Resizer - ${fr.names.help}`].sort()
+    );
+    assert.deepEqual(
+      game.ofType('handout').map((h) => h.id),
+      ids,
+      'the same handouts, renamed'
+    );
+    game.command('!resizer set language en-US');
+    assert.deepEqual(names(game), ['Resizer - Command Deck', 'Resizer - Help']);
+  });
+
+  test('cards link to a handout whatever language its name is in', () => {
+    const game = createSandbox({
+      state: { RESIZER: { schemaVersion: 2, settings: { language: 'de' } } },
+    });
+    game.ready();
+    const help = game.ofType('handout').find((h) => h.get('name') === `Resizer - ${de.names.help}`);
+    // Renamed by hand, or written before the language changed outside Resizer
+    help.set('name', 'Resizer - Help');
+    game.command('!resizer help');
+    assert.ok(game.lastChat().includes(`journal.roll20.net/handout/${help.id}`));
+    game.command('!resizer journal rebuild');
+    assert.equal(help.get('name'), `Resizer - ${de.names.help}`);
+    assert.equal(game.ofType('handout').length, 2);
   });
 });
 

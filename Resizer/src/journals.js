@@ -4,6 +4,7 @@
 
 import { alignedGrid, unifyButtonHeights } from './buttons.js';
 import { buildLocaleFlag } from './chat.js';
+import { findHandouts, handoutName } from './handouts.js';
 import {
   AUTHOR_LINKS,
   COMMAND_LIST,
@@ -19,10 +20,7 @@ import {
   COLOR_HEADER_TEXT,
   COLOR_MUTED,
   COLOR_TEXT,
-  DECK_TITLE,
   DEFAULT_SETTINGS,
-  HANDOUT_DECK_NAME,
-  HANDOUT_HELP_NAME,
   HANDOUT_ICON,
   HANDOUT_ICON_PATH,
   SCRIPT_NAME,
@@ -235,7 +233,7 @@ export function buildHelpHtml(locale) {
     ${section('troubleshooting', list(raw('troubleshooting.points')))}
     ${section('languages', languagesBody)}
     ${section('credits', creditsBody)}
-    <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: HANDOUT_DECK_NAME })}</div>
+    <div style="${STYLE.footer}">${SCRIPT_NAME} ${SCRIPT_VERSION} • ${h('footer', { deck: handoutName('deck', lang) })}</div>
   </div>`;
   return keepCodeLtr(html, lang);
 }
@@ -301,7 +299,7 @@ export function buildDeckHtml(locale) {
     btn(tr('buttons.undo'), 'undo'),
     btn(tr('buttons.history'), 'history', true),
   ];
-  const deckSubtitle = `${DECK_TITLE} • v${SCRIPT_VERSION}`;
+  const deckSubtitle = `${tr('names.deck')} • v${SCRIPT_VERSION}`;
 
   const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
     ${handoutHeader(SCRIPT_NAME, deckSubtitle)}
@@ -310,7 +308,7 @@ export function buildDeckHtml(locale) {
     ${group('deck.mapTitle', 'deck.mapDesc', mapButtons)}
     ${group('deck.pageTitle', 'deck.pageDesc', pageButtons)}
     ${group('deck.historyTitle', 'deck.historyDesc', historyButtons)}
-    <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: HANDOUT_HELP_NAME }))}</div>
+    <div style="${STYLE.footer}">${escapeHtml(tr('deck.footer', { help: handoutName('help', lang) }))}</div>
   </div>`;
   return keepCodeLtr(html, lang);
 }
@@ -318,15 +316,20 @@ export function buildDeckHtml(locale) {
 /**
  * Creates or updates a handout, removing duplicates with the same name.
  *
- * @param {string} name Handout name.
+ * @param {'help'|'deck'} kind Which handout.
  * @param {string} html Handout notes HTML.
  * @returns {void}
  */
-function upsertHandout(name, html) {
-  const [primary, ...duplicates] = findObjs({ _type: 'handout', name });
+function upsertHandout(kind, html) {
+  const name = handoutName(kind);
+  const [primary, ...duplicates] = findHandouts(kind);
   const handout = primary || createObj('handout', { name, avatar: HANDOUT_ICON });
   if (!handout) {
     return;
+  }
+  // A handout named in the language used before takes the new language's name
+  if (handout.get('name') !== name) {
+    handout.set('name', name);
   }
   handout.set({ inplayerjournals: '', controlledby: '' });
   if (!String(handout.get('avatar') || '').includes(HANDOUT_ICON_PATH)) {
@@ -345,6 +348,6 @@ function upsertHandout(name, html) {
  */
 export function installHandouts() {
   const lang = getLang();
-  upsertHandout(HANDOUT_HELP_NAME, buildHelpHtml(lang));
-  upsertHandout(HANDOUT_DECK_NAME, buildDeckHtml(lang));
+  upsertHandout('help', buildHelpHtml(lang));
+  upsertHandout('deck', buildDeckHtml(lang));
 }

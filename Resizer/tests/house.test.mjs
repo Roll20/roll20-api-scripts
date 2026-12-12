@@ -98,7 +98,7 @@ describe('Help handout languages', () => {
     const game = createSandbox();
     game.ready();
     game.command('!resizer set language fr');
-    const help = game.ofType('handout').find((h) => h.get('name') === 'Resizer - Help');
+    const help = game.ofType('handout').find((h) => h.get('name') === 'Resizer - Aide');
     assert.match(help.get('notes'), /<a href="!resizer set language fr" style="background:#0f8a80/);
   });
 });
