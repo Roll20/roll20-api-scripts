@@ -105,7 +105,8 @@ describe('in Hebrew', () => {
   test('commands, numbers and English names keep their order', () => {
     const { ids, run } = start('he');
     assert.ok(run('null').includes(`<span style="${LTR}">!pagefx null create</span>`));
-    assert.ok(run('help').includes(`<code style="${LTR}">!pagefx fire [כמות]</code>`));
+    assert.ok(run('help').includes(`<code style="${LTR}">!pagefx fire [כמות\u200E]</code>`));
+    assert.ok(run('help').includes('direction random | &lt;לרוחב\u200E&gt; &lt;למטה\u200E&gt;'));
     const card = run(`edit ${ids}`);
     assert.ok(card.includes(`<span style="${LTR}">2, -1</span>`));
     assert.ok(card.includes(`: <span style="${LTR}">Rain (heavy)</span></div>`), 'the title');

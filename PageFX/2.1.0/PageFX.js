@@ -5,7 +5,7 @@
  * Name: PageFX
  * Script: PageFX.js
  * Version: 2.1.0
- * Built: 2026-12-12T06:39:26.314Z
+ * Built: 2026-12-12T11:11:08.515Z
  */
 const PageFXMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const PageFXMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'PageFX';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T06:39:26.314Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T11:11:08.515Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -13918,8 +13918,12 @@ const PageFXMod = (() => {
    * @returns {string} The syntax with its placeholders in the language.
    */
   function localiseArgs(text, locale) {
+    // In a right-to-left language each word is followed by a left-to-right mark,
+    // so its closing bracket, and a placeholder after it, stay in the command's
+    // order: without it "<across> <down>" in Hebrew reads backwards.
+    const mark = isRtl(locale) ? '\u200E' : '';
     return text.replaceAll(/([<[])([a-z]+)([>\]])/g, (whole, open, word, close) =>
-      ARG_WORDS.has(word) ? open + t(`args.${word}`, locale) + close : whole
+      ARG_WORDS.has(word) ? open + t(`args.${word}`, locale) + mark + close : whole
     );
   }
 

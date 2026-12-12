@@ -254,7 +254,11 @@ const ARG_WORDS = new Set([
  * @returns {string} The syntax with its placeholders in the language.
  */
 export function localiseArgs(text, locale) {
+  // In a right-to-left language each word is followed by a left-to-right mark,
+  // so its closing bracket, and a placeholder after it, stay in the command's
+  // order: without it "<across> <down>" in Hebrew reads backwards.
+  const mark = isRtl(locale) ? '\u200E' : '';
   return text.replaceAll(/([<[])([a-z]+)([>\]])/g, (whole, open, word, close) =>
-    ARG_WORDS.has(word) ? open + t(`args.${word}`, locale) + close : whole
+    ARG_WORDS.has(word) ? open + t(`args.${word}`, locale) + mark + close : whole
   );
 }
