@@ -35,7 +35,7 @@ export default {
     synced: '{name}: {s} siker, {f} kudarc.',
     macroCreated:
       'Elkészült a(z) „{macro}” tokenművelet. A játékos kijelöli a tokenjét, és halál elleni mentődobás után rákattint.',
-    journalRebuilt: 'A(z) „{help}” és „{deck}” segédlet újra elkészült.',
+    journalRebuilt: 'A(z) „{help}” és „{deck}” segédanyag újra elkészült.',
     resetDone: 'A beállítások visszaálltak az alapértékekre.',
     restartNotNeeded: 'Nincs szükség újraindításra: mostantól az új sáv van használatban.',
   },
@@ -89,7 +89,7 @@ export default {
     auto: 'Automatikus',
     markers: 'Jelölők',
     macro: 'Halálmentő makró készítése',
-    rebuild: 'Segédletek újraépítése',
+    rebuild: 'Segédanyagok újraépítése',
     reset: 'Beállítások visszaállítása',
     on: 'Be',
     off: 'Ki',
@@ -169,7 +169,7 @@ export default {
     reset: 'Minden beállítást visszaállít az alapértékre.',
     config:
       'A 0.1-es verzió parancsai: megnyitja a beállításokat, vagy módosít egyet (config bar|2).',
-    journal: 'Újraépíti a súgó és a parancspult segédletet.',
+    journal: 'Újraépíti a súgó és a parancspult segédanyagot.',
     help: 'Megmutatja ezt a listát.',
     ids: 'Add hozzá a --ids id1,id2 kapcsolót, ha a kijelölés helyett azonosító alapján adnád meg a tokeneket.',
   },
@@ -182,14 +182,14 @@ export default {
     roleTitle: 'JK vagy NJK',
     roleDesc: 'A kijelölt tokenek karaktereihez.',
     toolsTitle: 'Eszközök',
-    toolsDesc: 'Jelölők, a halálmentő makró és ezek a segédletek.',
-    footer: 'A teljes útmutató a(z) „{help}” segédletben található.',
+    toolsDesc: 'Jelölők, a halálmentő makró és ezek a segédanyagok.',
+    footer: 'A teljes útmutató a(z) „{help}” segédanyagban található.',
   },
   handout: {
     versionLabel: 'Verzió',
     subtitle:
       'Vérző, haldokló, stabil és halott, életerőpontok és halál elleni mentődobások alapján',
-    footer: 'Minden parancs gombja a(z) „{deck}” segédletben található.',
+    footer: 'Minden parancs gombja a(z) „{deck}” segédanyagban található.',
     overview: {
       heading: 'Áttekintés',
       body: 'A DeathTracker figyeli minden token életerőpont-sávját. Megjelöli a vérző vagy halott tokeneket, követi a 0 életerőpontos játékos karakterek halál elleni mentődobásait, és le tudja venni a halottakat a térképről, illetve ki tudja venni őket a körsorrendből.',
@@ -266,7 +266,7 @@ export default {
           'Ki színezi a tokeneket az életerőpontok szerint: DeathTracker (a saját színezése), HealthColors vagy off. Közös a HealthColors-szal.',
         effectsBy:
           'Ki játssza le a sebződés/gyógyulás effekteket: DeathTracker, HealthColors vagy off. Közös a HealthColors-szal.',
-        language: 'A menük, üzenetek és segédletek nyelve.',
+        language: 'A menük, üzenetek és segédanyagok nyelve.',
         hpBar: 'Az életerőpontokat tartalmazó sáv (1, 2 vagy 3).',
         bloodiedPercent:
           'Vérző a maximális életerőpontok ennyi százalékán vagy alatta (0 kikapcsolja a Vérzőt).',

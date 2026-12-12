@@ -25,6 +25,7 @@ DeathTracker gets the house look shared by MidNiteShadow7's Mods: an optional re
 - The start-up message on a new install or an upgrade from 0.1 is now the welcome card.
 - Every translation reviewed and corrected by hand: each language uses its own D&D terms (such as token, handout and death saving throw), one word for each thing, and the exact button and setting names wherever the text mentions them; Help handout paragraphs were rewritten where they read word for word from English. Restore and Reset no longer share a word in German, Czech and Hungarian.
 - The Command Deck handout's heading is translated; it was always in English.
+- Each language now uses the same word for token, Command Deck, handout and GM as the other Mods (for example žeton in Czech, token in Finnish and Turkish, токен in Russian and Ukrainian, מנחה for GM in Hebrew).
 
 ### Fixed
 

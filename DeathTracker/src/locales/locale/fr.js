@@ -170,12 +170,12 @@ export default {
     reset: 'Remettre chaque paramètre à sa valeur par défaut.',
     config:
       'Commandes de la version 0.1 : ouvrir les paramètres, ou en modifier un (config bar|2).',
-    journal: 'Recréer les documents « Aide » et « Tableau de commandes ».',
+    journal: 'Recréer les documents « Aide » et « Panneau de commandes ».',
     help: 'Afficher cette liste.',
     ids: 'Ajoutez --ids id1,id2 pour agir sur des jetons par ID au lieu de la sélection.',
   },
   deck: {
-    title: 'Tableau de commandes',
+    title: 'Panneau de commandes',
     menuTitle: 'Menu',
     menuDesc: 'Le menu, l’état, les paramètres et l’aide.',
     selectedTitle: 'Jetons sélectionnés',

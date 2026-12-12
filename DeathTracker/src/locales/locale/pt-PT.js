@@ -144,10 +144,10 @@ export default {
   choices: {
     hpBar: { 1: 'Barra 1', 2: 'Barra 2', 3: 'Barra 3' },
     pcDetection: { auto: 'Jogadores ou ficha', players: 'Controlado por um jogador' },
-    deathLayer: { none: 'Não mover', gmlayer: 'Camada do MJ', map: 'Camada do mapa' },
+    deathLayer: { none: 'Não mover', gmlayer: 'Camada do Mestre', map: 'Camada do mapa' },
     deathTurnOrder: { keep: 'Manter', remove: 'Retirar' },
     deathActionsFor: { npc: 'PNJs', all: 'PNJs e PJs' },
-    announce: { off: 'Desligado', gm: 'MJ', controllers: 'MJ e jogadores' },
+    announce: { off: 'Desligado', gm: 'Mestre', controllers: 'Mestre e jogadores' },
     none: 'Nenhum',
     notInstalled: 'não instalado',
   },
@@ -228,7 +228,7 @@ export default {
     onDeath: {
       heading: 'Quando um token morre',
       points: [
-        'Mova os mortos para a Camada do MJ ou para a Camada do mapa, e retire-os da ordem de turnos. As duas opções começam desligadas.',
+        'Mova os mortos para a Camada do Mestre ou para a Camada do mapa, e retire-os da ordem de turnos. As duas opções começam desligadas.',
         'Aplica-se só a PNJs, a não ser que a opção seja "PNJs e PJs".',
         'Curar um token morto retira-lhe os marcadores, mas não o move de volta. Selecione-o e use "Repor" (volta à ordem de turnos com a sua iniciativa).',
         'Dano massivo (desligado de início): um PJ cuja barra desce abaixo de 0 em pelo menos o seu máximo morre de imediato. A ficha de 2024 para em 0, por isso isto só funciona quando o valor abaixo de 0 é escrito na barra.',
@@ -247,7 +247,7 @@ export default {
     commands: {
       heading: 'Comandos',
       intro:
-        'Todos os comandos começam por !deathtracker (ou !dt, ou !dead da versão 0.1). Só para o MJ, exceto a macro de teste contra a morte.',
+        'Todos os comandos começam por !deathtracker (ou !dt, ou !dead da versão 0.1). Só para o Mestre, exceto a macro de teste contra a morte.',
       colCommand: 'Comando',
       colDesc: 'O que faz',
     },
@@ -259,7 +259,7 @@ export default {
       colDesc: 'O que faz',
       rows: {
         showReadyMessage:
-          'Sussurra ao MJ um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+          'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
         deathSavesBy:
           'Quem segue os testes contra a morte e coloca os marcadores de a morrer, estável e morto: DeathTracker, HealthColors ou off. Partilhado com o HealthColors.',
         coloursBy:
@@ -349,7 +349,7 @@ export default {
     },
   },
   errors: {
-    gmOnly: 'Só o MJ pode usar esse comando do DeathTracker.',
+    gmOnly: 'Só o Mestre pode usar esse comando do DeathTracker.',
     unknownCommand: 'O DeathTracker não tem o comando "{command}".',
     noTokens: 'Selecione primeiro um ou mais tokens (ou acrescente --ids).',
     notYourToken: 'Não controla esse token.',

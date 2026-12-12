@@ -35,7 +35,7 @@ export default {
     synced: '{name}: sukcesy {s}, porażki {f}.',
     macroCreated:
       'Utworzono akcję żetonu „{macro}”. Gracz zaznacza swój żeton i klika ją po rzucie obronnym przed śmiercią.',
-    journalRebuilt: 'Notatki „{help}” i „{deck}” utworzono od nowa.',
+    journalRebuilt: 'Materiały „{help}” i „{deck}” utworzono od nowa.',
     resetDone: 'Ustawienia przywrócono do domyślnych.',
     restartNotNeeded: 'Restart nie jest potrzebny: od teraz używany jest nowy pasek.',
   },
@@ -89,7 +89,7 @@ export default {
     auto: 'Automatycznie',
     markers: 'Znaczniki',
     macro: 'Utwórz makro rzutów przed śmiercią',
-    rebuild: 'Utwórz notatki od nowa',
+    rebuild: 'Utwórz materiały od nowa',
     reset: 'Resetuj ustawienia',
     on: 'Wł.',
     off: 'Wył.',
@@ -168,7 +168,7 @@ export default {
     set: 'Zmień ustawienie.',
     reset: 'Przywróć wszystkie ustawienia do domyślnych.',
     config: 'Polecenia z wersji 0.1: otwórz ustawienia lub zmień jedno (config bar|2).',
-    journal: 'Utwórz od nowa notatki z pomocą i panelem poleceń.',
+    journal: 'Utwórz od nowa materiały z pomocą i panelem poleceń.',
     help: 'Pokaż tę listę.',
     ids: 'Dodaj --ids id1,id2, aby wskazać żetony po ID zamiast zaznaczać je na mapie.',
   },
@@ -181,14 +181,14 @@ export default {
     roleTitle: 'BG czy BN',
     roleDesc: 'Dla postaci zaznaczonych żetonów.',
     toolsTitle: 'Narzędzia',
-    toolsDesc: 'Znaczniki, makro rzutów przed śmiercią i te notatki.',
-    footer: 'Pełny przewodnik znajdziesz w notatce „{help}”.',
+    toolsDesc: 'Znaczniki, makro rzutów przed śmiercią i te materiały.',
+    footer: 'Pełny przewodnik znajdziesz w materiale „{help}”.',
   },
   handout: {
     versionLabel: 'Wersja',
     subtitle:
       'Zakrwawiony, umierający, stabilny i martwy na podstawie punktów wytrzymałości i rzutów przed śmiercią',
-    footer: 'Przyciski wszystkich poleceń znajdziesz w notatce „{deck}”.',
+    footer: 'Przyciski wszystkich poleceń znajdziesz w materiale „{deck}”.',
     overview: {
       heading: 'Przegląd',
       body: 'DeathTracker obserwuje pasek punktów wytrzymałości każdego żetonu. Oznacza żetony zakrwawione lub martwe, śledzi rzuty obronne przed śmiercią bohaterów graczy z 0 punktów wytrzymałości i może usuwać martwych z mapy oraz z kolejności tur.',
@@ -265,7 +265,7 @@ export default {
           'Kto barwi żetony według punktów wytrzymałości: DeathTracker (jego zabarwienie), HealthColors lub off. Wspólne z HealthColors.',
         effectsBy:
           'Kto odtwarza efekty obrażeń i leczenia: DeathTracker, HealthColors lub off. Wspólne z HealthColors.',
-        language: 'Język menu, komunikatów i notatek.',
+        language: 'Język menu, komunikatów i materiałów.',
         hpBar: 'Pasek z punktami wytrzymałości (1, 2 lub 3).',
         bloodiedPercent:
           'Zakrwawiony przy tym procencie maksymalnych punktów wytrzymałości lub poniżej (0 wyłącza zakrwawienie).',

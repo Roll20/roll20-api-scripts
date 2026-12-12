@@ -49,6 +49,8 @@ const KEPT = new Set(
     'Help',
     'token',
     'handout',
+    'Command',
+    'Deck',
   ].map((w) => w.toLowerCase())
 );
 
@@ -87,11 +89,123 @@ test('no locale keeps English text, other than names and shared words', async ()
   assert.deepEqual(found, {});
   assert.deepEqual(
     untranslated(
-      { a: 'Command Deck', b: 'NPC', c: '{name}: `--ids`' },
-      { a: 'Command Deck', b: 'NPC', c: '{name}: `--ids`' }
+      { a: 'Rebuild handouts', b: 'NPC', c: '{name}: `--ids`', d: 'Command Deck' },
+      { a: 'Rebuild handouts', b: 'NPC', c: '{name}: `--ids`', d: 'Command Deck' }
     ),
     ['a']
   );
+});
+
+// One word per language for token, Command Deck, handout and GM, the same in
+// every Mod (mod-standardisation/shared-glossary.md). The deck title and the GM
+// choice must use the glossary words, and no text may use one of the other words.
+const GLOSSARY = {
+  af: {
+    deck: 'Opdragpaneel',
+    gm: /^GM$/,
+    other: /\b[Hh]andouts?\b|\bSL\b|[Ss]pelleier|Bevelpaneel|[Ss]peelstuk/,
+  },
+  ca: {
+    deck: 'Tauler d’ordres',
+    gm: /^DJ$/,
+    other: /testimoni|\bGM\b|\bMJ\b|\btoken|full informatiu/i,
+  },
+  cs: { deck: 'Panel příkazů', gm: /^PJ$/, other: /materiál|\btoken|\bGM\b|figurk/i },
+  da: {
+    deck: 'Kommandopanel',
+    gm: /^GM$/,
+    other: /[Ss]pilbrik|[Uu]ddelingsark|\bSL\b|Kommandodæk/,
+  },
+  de: {
+    deck: 'Command Deck',
+    gm: /^SL$/,
+    other: /Spielstein|Spielfigur|Befehls|Handzettel|\bGM\b/,
+  },
+  el: { deck: 'Πίνακας εντολών', gm: /^GM$/, other: /\btoken|Αφηγητ|Πάνελ εντολών|έντυπ|εντύπ/i },
+  es: {
+    deck: 'Panel de comandos',
+    gm: /^DJ$/,
+    other: /\btoken|\bMJ\b|\bGM\b|Panel de órdenes|folleto|ficha de personaje/i,
+  },
+  fi: { deck: 'Komentopaneeli', gm: /^Pelinjohtaja$/, other: /nappul|Komentotaulu|\bPJ\b|\bGM\b/ },
+  fr: {
+    deck: 'Panneau de commandes',
+    gm: /^MJ$/,
+    other: /Tableau de commandes|\bpions?\b|\btokens?\b|\bGM\b/i,
+  },
+  he: { deck: 'לוח פקודות', gm: /^מנחה$/, other: /\bGM\b|טוקן|מנהל המשחק|חפיסת פקודות/ },
+  hu: { deck: 'Parancspult', gm: /^KM$/, other: /\bGM\b|zseton|segédlet|kiosztó|jegyzet/i },
+  it: { deck: 'Pannello comandi', gm: /^GM$/, other: /pedin|Plancia comandi|\bMaster\b|\bDM\b/i },
+  ja: { deck: 'コマンドデッキ', gm: /^GM$/, other: /コマンド・デッキ|コマンドパネル|駒/ },
+  ko: { deck: '명령 덱', gm: /^GM$/, other: /명령 패널|커맨드 덱|유인물/ },
+  nl: { deck: 'Command Deck', gm: /^GM$/, other: /Commandopaneel|\bSL\b|spelleider|\bpion/i },
+  pl: { deck: 'Panel poleceń', gm: /^MG$/, other: /\btoken|\bGM\b|pionek|pionk|notat/i },
+  'pt-BR': {
+    deck: 'Painel de comandos',
+    gm: /^Mestre$/,
+    other: /\bGM\b|\bMJ\b|\bpeças?\b|apostila/i,
+  },
+  'pt-PT': {
+    deck: 'Painel de comandos',
+    gm: /^Mestre$/,
+    other: /\bGM\b|\bMJ\b|\bpeças?\b|apostila/i,
+  },
+  ru: {
+    deck: 'Панель команд',
+    gm: /^Мастер/,
+    other: /жетон|фишк|\bGM\b|ГМ|(?<!раздаточн[а-я]* )материал/i,
+  },
+  sv: { deck: 'Kommandopanel', gm: /^SL$/, other: /\bGM\b|spelpjäs|Kommandodäck/i },
+  tr: { deck: 'Komut Paneli', gm: /^GM$/, other: /jeton|notunda|Komut Destesi/i },
+  uk: {
+    deck: 'Панель команд',
+    gm: /^Майстр/,
+    other: /жетон|фішк|\bGM\b|(?<!роздатков[а-яії]* )матеріал/i,
+  },
+  'zh-TW': { deck: '指令面板', gm: /^GM$/, other: /代幣|牌組|指令卡/ },
+};
+
+/**
+ * Lists every text of a locale with its key path, without the code, command
+ * words and typed setting values that stay in English.
+ *
+ * @param {object} texts Locale texts.
+ * @param {string} [where] Key path.
+ * @returns {Array<[string, string]>} Key paths and texts.
+ */
+function prose(texts, where = '') {
+  return Object.entries(texts).flatMap(([k, v]) => {
+    const at = where ? `${where}.${k}` : k;
+    if (v && typeof v === 'object') return prose(v, at);
+    if (typeof v !== 'string') return [];
+    const text = v
+      .replace(
+        /<[^>]*>|`[^`]*`|\{[^}]*\}|DeathTracker\.\w+\([^)]*\)|\(token, prev\)|TokenMod/g,
+        ' '
+      )
+      .replace(/![\w-]+|--[\w-]+|\b(?:off|gm|controllers)\b/g, ' ');
+    return [[at, text]];
+  });
+}
+
+test('every language uses the shared glossary words', async () => {
+  const dir = path.join(path.dirname(CHECK_LOCALE), '..', 'src', 'locales', 'locale');
+  const codes = fs
+    .readdirSync(dir)
+    .map((f) => f.replace(/\.js$/, ''))
+    .filter((c) => c !== 'en-US');
+  assert.deepEqual(codes.sort(), Object.keys(GLOSSARY).sort());
+  for (const [code, words] of Object.entries(GLOSSARY)) {
+    const texts = (await import(pathToFileURL(path.join(dir, `${code}.js`)).href)).default;
+    assert.equal(texts.deck.title, words.deck, `${code}: deck.title`);
+    assert.match(texts.choices.announce.gm, words.gm, `${code}: choices.announce.gm`);
+    for (const [at, text] of prose(texts)) {
+      assert.doesNotMatch(text, words.other, `${code}: ${at}`);
+    }
+  }
+  assert.deepEqual(prose({ a: { b: 'Call DeathTracker.check(token): off, gm' } }), [
+    ['a.b', 'Call  :  ,  '],
+  ]);
 });
 
 test('check-locale fails for a locale that does not load', () => {
