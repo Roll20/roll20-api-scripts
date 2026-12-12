@@ -256,13 +256,13 @@ const TRANSLATION = {
     set: 'Ändert eine Einstellung: language, gmPagePreview, intensity, maxSpawnsPerSecond oder showReadyMessage.',
     rescan:
       'Übernimmt neue Tokens mit dem Namen PageFX oder NullFX und vergisst Effekte, deren Tokens gelöscht wurden.',
-    journal: 'Erstellt die Handouts mit der Hilfe und dem Befehlspult neu.',
+    journal: 'Erstellt die Handouts mit der Hilfe und dem Command Deck neu.',
     help: 'Zeigt diese Liste.',
     handout:
       'Die vollständige Anleitung steht im Handout „{help}“; Schaltflächen für einen Klick findest du in „{deck}“.',
   },
   deck: {
-    title: 'Befehlspult',
+    title: 'Command Deck',
     menuTitle: 'Menü',
     menuDesc: 'Das Hauptmenü listet die Effekte auf deiner Seite auf. Status listet alle auf.',
     newTitle: 'Neu',
@@ -290,7 +290,7 @@ const TRANSLATION = {
       heading: 'Schnellstart',
       steps: [
         'Setze ein Token dorthin, wo der Effekt sein soll (auf der SL-Ebene bleibt es vor den Spielern verborgen), und wähle es aus.',
-        'Gib !pagefx presets ein oder öffne das Befehlspult und klicke auf Vorlagen, dann klicke auf eine Vorlage wie Starker Regen.',
+        'Gib !pagefx presets ein oder öffne das Command Deck und klicke auf Vorlagen, dann klicke auf eine Vorlage wie Starker Regen.',
         'Ändere die Größe der Aura 1 des Tokens, um den Bereich festzulegen, den der Effekt füllt. Die Aura ist vor den Spielern verborgen.',
         'Verschiebe die Spieler auf die Seite. Der Effekt startet und stoppt wieder, wenn sie gehen.',
         'Gib !pagefx ein, um das Menü zu öffnen, und klicke bei einem Effekt auf Bearbeiten, um ihn zu ändern.',
@@ -351,7 +351,7 @@ const TRANSLATION = {
       heading: 'Effektfreie Bereiche',
       points: [
         'Ein effektfreier Bereich ist ein Token, in dem nie ein Effekt spawnt, zum Beispiel das Innere eines Hauses im Sturm. Sein Bereich ist das Token und seine Aura 1.',
-        'Wähle das Token aus und klicke im Menü oder im Befehlspult auf Effektfreier Bereich. Tokens mit dem Namen NullFX sind wie in Version 1 ebenfalls effektfreie Bereiche.',
+        'Wähle das Token aus und klicke im Menü oder im Command Deck auf Effektfreier Bereich. Tokens mit dem Namen NullFX sind wie in Version 1 ebenfalls effektfreie Bereiche.',
       ],
     },
     commands: {
@@ -531,8 +531,7 @@ const TRANSLATION = {
     badTarget:
       'Verwende !pagefx target token <Token-ID>, target area <Token-ID>, target nearest, target trigger oder target none.',
     targetMissing: 'Dieses Token ist nicht mehr im Spiel.',
-    targetOtherPage:
-      'Das Token, auf das gezielt wird, muss auf derselben Seite sein wie „{name}“.',
+    targetOtherPage: 'Das Token, auf das gezielt wird, muss auf derselben Seite sein wie „{name}“.',
     targetNotBeam:
       'Nur strahlartige Effekte (beam, breath, splatter oder eigene FX mit angle -1) können zielen. Ändere zuerst, was „{name}“ spawnt.',
     noReticle: 'Diese Kopie von PageFX hat kein Zielkreuz-Bild.',

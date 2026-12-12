@@ -46,7 +46,7 @@ const TRANSLATION = {
     nullCreated: 'Nowe obszary bez efektów: {count}.',
     nullRemoved: 'Usunięte obszary bez efektów: {count}.',
     presetApplied: 'Zastosowano {name}: {count}.',
-    journalRebuilt: 'Handouty „{help}” i „{deck}” zostały odbudowane.',
+    journalRebuilt: 'Materiały „{help}” i „{deck}” zostały odbudowane.',
     triggerAdded: 'Dodano wyzwalacz: {count}.',
     triggerRemoved: 'Usunięto wyzwalacz: {count}.',
     triggersCleared: 'Usunięto wyzwalacze z efektów: {count}.',
@@ -140,7 +140,7 @@ const TRANSLATION = {
     presets: 'Presety',
     remove: 'Usuń',
     help: 'Pomoc',
-    rebuild: 'Odbuduj handouty',
+    rebuild: 'Odbuduj materiały',
     onRound: 'Co rundę',
     onTurn: 'Tura żetonu',
     onEnter: 'Żeton wchodzi',
@@ -254,7 +254,7 @@ const TRANSLATION = {
     set: 'Zmienia ustawienie: language, gmPagePreview, intensity, maxSpawnsPerSecond lub showReadyMessage.',
     rescan:
       'Przejmuje nowe żetony o nazwie PageFX lub NullFX i zapomina efekty, których żetony usunięto.',
-    journal: 'Odbudowuje handouty „Pomoc” i „Panel poleceń”.',
+    journal: 'Odbudowuje materiały „Pomoc” i „Panel poleceń”.',
     help: 'Pokazuje tę listę.',
     handout:
       'Pełna instrukcja jest w handoucie „{help}”; przyciski na jedno kliknięcie są w „{deck}”.',
@@ -271,7 +271,7 @@ const TRANSLATION = {
     allTitle: 'Wszystko',
     allDesc: 'Zatrzymaj wszystkie efekty albo uruchom je wszystkie ponownie.',
     toolsTitle: 'Narzędzia',
-    toolsDesc: 'Przejmij skopiowane żetony, zapomnij usunięte i odbuduj te handouty.',
+    toolsDesc: 'Przejmij skopiowane żetony, zapomnij usunięte i odbuduj te materiały.',
     footer: 'Pełną instrukcję znajdziesz w handoucie „{help}”.',
   },
   handout: {
@@ -366,7 +366,7 @@ const TRANSLATION = {
       colKey: 'Ustawienie',
       colDesc: 'Co robi',
       rows: {
-        language: 'Język menu, komunikatów i handoutów PageFX.',
+        language: 'Język menu, komunikatów i materiałów PageFX.',
         gmPagePreview:
           'Uruchamia efekty także na stronie, którą ogląda każdy MG (domyślnie wyłączone).',
         intensity: 'Mnoży częstotliwość emisji wszystkich efektów (domyślnie 1).',
@@ -525,7 +525,7 @@ const TRANSLATION = {
     badDirection:
       'Podaj random albo liczbę pól w poziomie i w dół, na przykład: !pagefx direction 2 -1',
     badTarget:
-      'Użyj !pagefx target token <token id>, target area <token id>, target nearest, target trigger lub target none.',
+      'Użyj !pagefx target token <ID żetonu>, target area <ID żetonu>, target nearest, target trigger lub target none.',
     targetMissing: 'Tego żetonu nie ma już w grze.',
     targetOtherPage: 'Żeton, w który celujesz, musi być na tej samej stronie co „{name}”.',
     targetNotBeam:

@@ -9,7 +9,7 @@ const TRANSLATION = {
     effect: 'Efekt: {name}',
   },
   welcome: {
-    body: 'PageFX {version} je nainstalován. Vyberte token na mapě a stiskněte Předvolby, aby se jeho oblast zaplnila deštěm, žhavými uhlíky, světluškami a dalším, nebo otevřete nabídku.',
+    body: 'PageFX {version} je nainstalován. Vyberte žeton na mapě a stiskněte Předvolby, aby se jeho oblast zaplnila deštěm, žhavými uhlíky, světluškami a dalším, nebo otevřete nabídku.',
   },
   ready: {
     body: 'PageFX {version} je připraven.',
@@ -18,9 +18,9 @@ const TRANSLATION = {
   messages: {
     readyHint: 'Nabídku otevřete příkazem !pagefx.',
     adopted:
-      'Z tokenů PageFX 1.x převzato efektů: {effects}, oblastí bez efektů: {nulls}. Fungují dál jako dřív.',
+      'Ze žetonů PageFX 1.x převzato efektů: {effects}, oblastí bez efektů: {nulls}. Fungují dál jako dřív.',
     rescanned:
-      'Nové prohledání našlo nové efekty ({effects}) a nové oblasti bez efektů ({nulls}) a zapomnělo efekty ({dropped}), jejichž tokeny byly smazány.',
+      'Nové prohledání našlo nové efekty ({effects}) a nové oblasti bez efektů ({nulls}) a zapomnělo efekty ({dropped}), jejichž žetony byly smazány.',
     allPaused: 'Všechny efekty jsou pozastavené. Znovu je spustíte příkazem !pagefx resume.',
     allResumed: 'Efekty opět běží.',
     turnedOn: 'Zapnuto: {count}.',
@@ -30,15 +30,15 @@ const TRANSLATION = {
     resumed: 'Obnoveno: {count}.',
     fired: 'Vypuštěno efektů: {count}.',
     created: 'Nové efekty: {count}. Na kartě každého z nich vyberte, co má vypouštět.',
-    deleted: 'Odebrané efekty: {count}. Jejich tokeny zůstaly na mapě.',
+    deleted: 'Odebrané efekty: {count}. Jejich žetony zůstaly na mapě.',
     renamed: 'Přejmenováno: {count}.',
     fxSet: 'Efekt změněn: {count}.',
     intervalSet: 'Časování změněno: {count}.',
     directionSet: 'Směr změněn: {count}.',
     targetSet: 'Zaměření změněno: {count}.',
-    iconSet: 'Obrázek zaměřovače dostalo tokenů: {count}.',
+    iconSet: 'Obrázek zaměřovače dostalo žetonů: {count}.',
     anchorCreated:
-      'Nový efekt na tokenu se zaměřovačem uprostřed vaší stránky, na vrstvě PJ. Přesuňte ho tam, kde má efekt být.',
+      'Nový efekt na žetonu se zaměřovačem uprostřed vaší stránky, na vrstvě PJ. Přesuňte ho tam, kde má efekt být.',
     areaSet: 'Oblast změněna: {count}.',
     intensitySet: 'Intenzita změněna: {count}.',
     layerAdded: 'Vrstva přidána: {count}.',
@@ -66,10 +66,10 @@ const TRANSLATION = {
     effectCount: 'efekty: {count}',
     actions: 'Nový',
     selectHint:
-      'Nejprve vyberte token na mapě a pak stiskněte Nový efekt nebo Oblast bez efektů. Token určuje, kde se efekt objeví; jeho „Aura 1“ je oblast.',
+      'Nejprve vyberte žeton na mapě a pak stiskněte Nový efekt nebo Oblast bez efektů. Žeton určuje, kde se efekt objeví; jeho „Aura 1“ je oblast.',
     state: 'Stav',
     area: 'Oblast',
-    areaValue: '{radius} {units} za okrajem tokenu, {shape}',
+    areaValue: '{radius} {units} za okrajem žetonu, {shape}',
     circle: 'kruh',
     square: 'čtverec',
     circleOption: 'Kruh',
@@ -83,25 +83,25 @@ const TRANSLATION = {
     directionOffset: 'končí o {dx}, {dy} políček dál',
     target: {
       token: 'zaměřeno na {name}',
-      area: 'zaměřeno na oblast tokenu {name}',
-      nearest: 'zaměřeno na nejbližší token hráče',
-      trigger: 'zaměřeno na token, který spustil spouštěč',
+      area: 'zaměřeno na oblast žetonu {name}',
+      nearest: 'zaměřeno na nejbližší žeton hráče',
+      trigger: 'zaměřeno na žeton, který spustil spouštěč',
     },
     targetOr: '{target}, nebo {direction}, když není na stránce',
-    aimToken: 'Samotný token',
+    aimToken: 'Samotný žeton',
     aimArea: 'Kdekoli v jeho Aura 1',
-    aimNearest: 'Nejbližší token hráče',
-    aimTrigger: 'Token, který spustil spouštěč',
+    aimNearest: 'Nejbližší žeton hráče',
+    aimTrigger: 'Žeton, který spustil spouštěč',
     aimNone: 'Nic (použít směr)',
     v1Note:
-      'Tento efekt se stále řídí poli „GM Notes“ a lištami svého tokenu jako v PageFX 1.x. Když ho změníte tady, přestane to platit.',
+      'Tento efekt se stále řídí poli „GM Notes“ a lištami svého žetonu jako v PageFX 1.x. Když ho změníte tady, přestane to platit.',
     preset: 'Předvolba',
     presetsHint:
-      'Vyberte na mapě jeden nebo více tokenů a pak stiskněte předvolbu. Tokeny, které ještě nejsou efekty, se jimi stanou, a jejich „Aura 1“ je oblast, kterou předvolba vyplní.',
+      'Vyberte na mapě jeden nebo více žetonů a pak stiskněte předvolbu. Žetony, které ještě nejsou efekty, se jimi stanou, a jejich „Aura 1“ je oblast, kterou předvolba vyplní.',
     triggers: 'Spouštěče',
     noTriggers: 'Žádné spouštěče: efekt běží vždy, když jsou na jeho stránce hráči.',
     triggerHint:
-      'Pro spouštěč tahu nebo oblast podle jiného tokenu nejprve vyberte ten token na mapě.',
+      'Pro spouštěč tahu nebo oblast podle jiného žetonu nejprve vyberte ten žeton na mapě.',
     yes: 'Ano',
     no: 'Ne',
   },
@@ -130,7 +130,7 @@ const TRANSLATION = {
     timing: 'Časování',
     random: 'Náhodný směr',
     offset: 'Nastavit směr',
-    aimToken: 'Zaměřit na token',
+    aimToken: 'Zaměřit na žeton',
     aim: 'Zaměřit',
     icon: 'Obrázek zaměřovače',
     addLayer: 'Přidat vrstvu',
@@ -143,8 +143,8 @@ const TRANSLATION = {
     rebuild: 'Obnovit podklady',
     onRound: 'Každé kolo',
     onTurn: 'Na tahu',
-    onEnter: 'Token vstoupí',
-    onLeave: 'Token odejde',
+    onEnter: 'Žeton vstoupí',
+    onLeave: 'Žeton odejde',
     menu: 'Nabídka',
     change: 'Změnit',
     hideReady: 'Skrýt při načtení',
@@ -177,19 +177,19 @@ const TRANSLATION = {
     dx: 'Políčka doprava ke konci (záporné číslo doleva)',
     dy: 'Políčka dolů ke konci (záporné číslo nahoru)',
     aimAt: 'Zaměřit na',
-    aimToken: 'Token, na který zaměřit',
+    aimToken: 'Žeton, na který zaměřit',
     name: 'Název efektu',
-    radius: 'Poloměr oblasti za okrajem tokenu v jednotkách stránky',
+    radius: 'Poloměr oblasti za okrajem žetonu v jednotkách stránky',
     shape: 'Tvar oblasti',
     intensity: 'Intenzita ({min} až {max})',
     maxSpawns: 'Vypuštění za sekundu na jedné stránce (1 až {max})',
     preset: 'Předvolba',
     then: 'Potom',
     every: 'Po kolika kolech',
-    who: 'Které tokeny se počítají',
+    who: 'Které žetony se počítají',
     area: 'Které oblasti se to týká',
     once: 'Jen poprvé?',
-    confirmDelete: 'Smazat tento efekt? Token zůstane na mapě.',
+    confirmDelete: 'Smazat tento efekt? Žeton zůstane na mapě.',
   },
   settings: {
     language: 'Jazyk',
@@ -216,7 +216,7 @@ const TRANSLATION = {
     broken: 'Nemůže běžet',
     nullAreas: 'Oblasti bez efektů',
     noEffects:
-      'Zatím žádné efekty. Vyberte token a napište !pagefx create, nebo otevřete nabídku příkazem !pagefx.',
+      'Zatím žádné efekty. Vyberte žeton a napište !pagefx create, nebo otevřete nabídku příkazem !pagefx.',
     gmPreview: 'Náhled stránky PJ',
     intensity: 'Intenzita',
     maxSpawns: 'Max. vypuštění za sekundu na stránku',
@@ -224,9 +224,9 @@ const TRANSLATION = {
   help: {
     menu: 'Otevře nabídku: efekty na vaší stránce a tlačítka pro všechno ostatní.',
     create:
-      'Udělá z vybraných tokenů efekty. Jejich „Aura 1“ je oblast; pokud ji nemají, přidá se.',
+      'Udělá z vybraných žetonů efekty. Jejich „Aura 1“ je oblast; pokud ji nemají, přidá se.',
     edit: 'Zobrazí kartu každého vybraného efektu s tlačítky pro jeho změnu.',
-    preset: 'Dá vybraným tokenům předvolbu; pokud je třeba, nejprve z nich udělá efekty.',
+    preset: 'Dá vybraným žetonům předvolbu; pokud je třeba, nejprve z nich udělá efekty.',
     presets: 'Vypíše předvolby podle balíčků.',
     switches:
       'Zapne nebo vypne vybrané efekty, nebo je pozastaví a obnoví. Když není nic vybráno, on a resume znovu spustí vše a off a pause vše zastaví (jako !pageFX on a off ve verzi 1).',
@@ -237,9 +237,9 @@ const TRANSLATION = {
     direction:
       'U paprskovitých efektů nastaví, kde každé vypuštění končí: random, nebo počet políček doprava a dolů od místa, kde začíná.',
     target:
-      'Zaměří paprskovitou vrstvu na token, kamkoli do Aura 1 tokenu, na nejbližší token hráče nebo na token, který spustil spouštěč; none se vrátí ke směru.',
-    icon: 'Dá vybraným tokenům efektů obrázek zaměřovače PageFX. Pokud nic není vybráno, create umístí nový token se zaměřovačem doprostřed vaší stránky.',
-    area: 'Nastaví oblast: poloměr „Aura 1“ tokenu v jednotkách stránky a její tvar.',
+      'Zaměří paprskovitou vrstvu na žeton, kamkoli do Aura 1 žetonu, na nejbližší žeton hráče nebo na žeton, který spustil spouštěč; none se vrátí ke směru.',
+    icon: 'Dá vybraným žetonům efektů obrázek zaměřovače PageFX. Pokud nic není vybráno, create umístí nový žeton se zaměřovačem doprostřed vaší stránky.',
+    area: 'Nastaví oblast: poloměr „Aura 1“ žetonu v jednotkách stránky a její tvar.',
     intensity:
       'Násobí, jak často se vybrané efekty vypouštějí (0,1 až 5). S global ji změní pro všechny efekty.',
     name: 'Přejmenuje vybrané efekty.',
@@ -247,13 +247,13 @@ const TRANSLATION = {
     triggerAdd:
       'Přidá spouštěč: při round, turn, enter nebo leave provede start, stop, toggle, fire nebo burst. Volby: every=2, round=3, count=5, who=players|all|named, names=A;B, area=selected, once.',
     triggerRemove: 'Odebere z vybraných efektů jeden spouštěč nebo všechny.',
-    null: 'Udělá z vybraných tokenů oblasti bez efektů, kde se nikdy nic neobjeví, nebo to zruší.',
-    delete: 'Odebere efekt z vybraných tokenů. Tokeny zůstanou na mapě.',
+    null: 'Udělá z vybraných žetonů oblasti bez efektů, kde se nikdy nic neobjeví, nebo to zruší.',
+    delete: 'Odebere efekt z vybraných žetonů. Žetony zůstanou na mapě.',
     status: 'Vypíše všechny efekty, jejich stránky a zda běží.',
     settings: 'Zobrazí nastavení.',
     set: 'Změní nastavení: language, gmPagePreview, intensity, maxSpawnsPerSecond nebo showReadyMessage.',
     rescan:
-      'Převezme nové tokeny pojmenované PageFX nebo NullFX a zapomene efekty, jejichž tokeny byly smazány.',
+      'Převezme nové žetony pojmenované PageFX nebo NullFX a zapomene efekty, jejichž žetony byly smazány.',
     journal: 'Znovu vytvoří podklady „Nápověda“ a „Panel příkazů“.',
     help: 'Zobrazí tento seznam.',
     handout: 'Úplný návod je v podkladu „{help}“; tlačítka na jedno kliknutí jsou v „{deck}“.',
@@ -264,13 +264,13 @@ const TRANSLATION = {
     menuDesc: 'Hlavní nabídka ukazuje efekty na vaší stránce. Stav ukazuje všechny.',
     newTitle: 'Nový',
     newDesc:
-      'Nejprve vyberte na mapě jeden nebo více tokenů. Jejich „Aura 1“ se stane oblastí, kterou efekt vyplní.',
+      'Nejprve vyberte na mapě jeden nebo více žetonů. Jejich „Aura 1“ se stane oblastí, kterou efekt vyplní.',
     selectedTitle: 'Vybrané efekty',
-    selectedDesc: 'Vyberte na mapě tokeny efektů a pak stiskněte tlačítko.',
+    selectedDesc: 'Vyberte na mapě žetony efektů a pak stiskněte tlačítko.',
     allTitle: 'Všechno',
     allDesc: 'Zastavte všechny efekty, nebo je všechny znovu spusťte.',
     toolsTitle: 'Nástroje',
-    toolsDesc: 'Převezměte zkopírované tokeny, zapomeňte smazané a znovu vytvořte tyto podklady.',
+    toolsDesc: 'Převezměte zkopírované žetony, zapomeňte smazané a znovu vytvořte tyto podklady.',
     footer: 'Úplný návod najdete v podkladu „{help}“.',
   },
   handout: {
@@ -279,16 +279,16 @@ const TRANSLATION = {
     footer: 'Ovládání na jedno kliknutí najdete v podkladu „{deck}“.',
     overview: {
       heading: 'Přehled',
-      body: 'PageFX vyplní oblast mapy efekty, které neustále pokračují: déšť, sníh, žhavé uhlíky, pára, světlušky a další. Místo každého efektu určuje token a jeho „Aura 1“ je oblast. Efekty běží na každé stránce, kde jsou hráči, včetně stránek, kam byla poslána rozdělená družina, a zastaví se, když hráči odejdou. Vše se nastavuje z nabídek v chatu a spouštěče mohou efekty spouštět nebo zastavovat, jak běží kola boje nebo jak se pohybují tokeny.',
+      body: 'PageFX vyplní oblast mapy efekty, které neustále pokračují: déšť, sníh, žhavé uhlíky, pára, světlušky a další. Místo každého efektu určuje žeton a jeho „Aura 1“ je oblast. Efekty běží na každé stránce, kde jsou hráči, včetně stránek, kam byla poslána rozdělená družina, a zastaví se, když hráči odejdou. Vše se nastavuje z nabídek v chatu a spouštěče mohou efekty spouštět nebo zastavovat, jak běží kola boje nebo jak se pohybují žetony.',
       demo: 'Podívejte se na krátké demo (z verze 1)',
       video: 'Podívejte se na návodné video',
     },
     quickStart: {
       heading: 'Rychlý start',
       steps: [
-        'Umístěte token tam, kde má efekt být (ve vrstvě PJ zůstane hráčům skrytý), a vyberte ho.',
+        'Umístěte žeton tam, kde má efekt být (ve vrstvě PJ zůstane hráčům skrytý), a vyberte ho.',
         'Napište !pagefx presets, nebo otevřete Panel příkazů a klikněte na Předvolby, pak klikněte na předvolbu, třeba Silný déšť.',
-        'Změnou velikosti „Aura 1“ tokenu nastavte oblast, kterou efekt vyplní. Aura je hráčům skrytá.',
+        'Změnou velikosti „Aura 1“ žetonu nastavte oblast, kterou efekt vyplní. Aura je hráčům skrytá.',
         'Přesuňte hráče na stránku. Efekt se spustí a zase se zastaví, když odejdou.',
         'Napište !pagefx pro otevření nabídky a kliknutím na Upravit u efektu ho změňte.',
       ],
@@ -296,7 +296,7 @@ const TRANSLATION = {
     effects: {
       heading: 'Efekty',
       points: [
-        'Efekt je token a k němu nastavení, která si PageFX pamatuje. Posunutím tokenu posunete efekt a změnou jeho „Aura 1“ změníte oblast. Smazáním tokenu smažete efekt.',
+        'Efekt je žeton a k němu nastavení, která si PageFX pamatuje. Posunutím žetonu posunete efekt a změnou jeho „Aura 1“ změníte oblast. Smazáním žetonu smažete efekt.',
         'Každý efekt má jednu nebo více vrstev. Každá vrstva vypouští jednu věc, znovu a znovu, s náhodným čekáním mezi nejkratší a nejdelší dobou.',
         'Vrstva může vypouštět vestavěný efekt Roll20 (typ a barva, třeba burn-fire), vlastní FX uložené ve hře, nebo definici vlastního FX vloženou jako JSON. Chybějící hodnoty v definici se doplní, takže i krátká definice se vykreslí.',
         'Paprskovité efekty (beam, breath, splatter a vlastní FX s úhlem -1) se kreslí mezi dvěma body. Jejich směr je náhodný, nebo daný pevným počtem políček doprava a dolů.',
@@ -308,9 +308,9 @@ const TRANSLATION = {
     aiming: {
       heading: 'Zaměřování a kotvy',
       points: [
-        'Paprskovitou vrstvu lze místo směru zaměřit: na token, kamkoli do Aura 1 tokenu, na nejbližší token hráče nebo na token, který spustil některý ze spouštěčů efektu. Použijte tlačítka Zaměřit na token a Zaměřit na kartě efektu, nebo !pagefx target. Když cíl není na stránce, vrstva použije svůj směr.',
+        'Paprskovitou vrstvu lze místo směru zaměřit: na žeton, kamkoli do Aura 1 žetonu, na nejbližší žeton hráče nebo na žeton, který spustil některý ze spouštěčů efektu. Použijte tlačítka Zaměřit na žeton a Zaměřit na kartě efektu, nebo !pagefx target. Když cíl není na stránce, vrstva použije svůj směr.',
         'Částicové efekty zaměřit nelze: Roll20 posílá změněný vlastní FX hráčům několik sekund.',
-        'Když stisknete Nový efekt bez výběru, umístí se token se zaměřovačem na vrstvu PJ doprostřed vaší stránky, připravený k přesunu tam, kde má efekt být. Obrázek zaměřovače dá stejný vzhled tokenům efektů, které už máte.',
+        'Když stisknete Nový efekt bez výběru, umístí se žeton se zaměřovačem na vrstvu PJ doprostřed vaší stránky, připravený k přesunu tam, kde má efekt být. Obrázek zaměřovače dá stejný vzhled žetonům efektů, které už máte.',
       ],
     },
     pages: {
@@ -338,23 +338,23 @@ const TRANSLATION = {
         'Spouštěč efekt spustí, zastaví, přepne nebo vypustí, když se něco stane. Přidáte je z karty efektu nebo příkazem !pagefx trigger add.',
       points: [
         'Každé kolo: Roll20 nevede číslo kola, takže kolo začne, když se pořadí tahů posune z posledního záznamu zpět na začátek. Pokud v pořadí tahů je vlastní záznam pojmenovaný „Round“, použije se místo toho on. Zvolte každých několik kol, nebo jedno konkrétní kolo. První kolo boje se jako změna nepočítá.',
-        'Na tahu: když se zvolený token dostane na začátek pořadí tahů. Před kliknutím na tlačítko vyberte token na mapě.',
-        'Token vstoupí nebo odejde: když token vstoupí do oblasti efektu nebo z ní odejde, případně do „Aura 1“ jiného tokenu, který vyberete. Ve výchozím stavu se počítají jen tokeny ovládané hráčem; můžete zvolit jakýkoli token nebo zadat jména.',
+        'Na tahu: když se zvolený žeton dostane na začátek pořadí tahů. Před kliknutím na tlačítko vyberte žeton na mapě.',
+        'Žeton vstoupí nebo odejde: když žeton vstoupí do oblasti efektu nebo z ní odejde, případně do „Aura 1“ jiného žetonu, který vyberete. Ve výchozím stavu se počítají jen žetony ovládané hráčem; můžete zvolit jakýkoli žeton nebo zadat jména.',
         'Vypustit dávku vypustí efekt několikrát najednou. Jen poprvé zajistí, že se spouštěč aktivuje jen jednou.',
-        'Roll20 Modům nic neřekne, když jiný Mod posune token. Mody, které posouvají tokeny, mohou potom zavolat PageFX.checkToken(token).',
+        'Roll20 Modům nic neřekne, když jiný Mod posune žeton. Mody, které posouvají žetony, mohou potom zavolat PageFX.checkToken(token).',
       ],
     },
     nullAreas: {
       heading: 'Oblasti bez efektů',
       points: [
-        'Oblast bez efektů je token, kde se nikdy žádný efekt neobjeví, třeba vnitřek domu za bouře. Její oblastí je token a jeho „Aura 1“.',
-        'Vyberte token a klikněte na Oblast bez efektů v nabídce nebo v Panelu příkazů. Tokeny pojmenované NullFX, jako ve verzi 1, jsou také oblasti bez efektů.',
+        'Oblast bez efektů je žeton, kde se nikdy žádný efekt neobjeví, třeba vnitřek domu za bouře. Její oblastí je žeton a jeho „Aura 1“.',
+        'Vyberte žeton a klikněte na Oblast bez efektů v nabídce nebo v Panelu příkazů. Žetony pojmenované NullFX, jako ve verzi 1, jsou také oblasti bez efektů.',
       ],
     },
     commands: {
       heading: 'Příkazy',
       intro:
-        'Tyto příkazy mohou používat jen PJ. Působí na vybrané tokeny nebo na tokeny zadané pomocí --ids. Příkazy pro vrstvy působí na vrstvu 1, pokud --layer neurčí jinak. Mohou je posílat i jiné Mody; odpovědi jdou PJ.',
+        'Tyto příkazy mohou používat jen PJ. Působí na vybrané žetony nebo na žetony zadané pomocí --ids. Příkazy pro vrstvy působí na vrstvu 1, pokud --layer neurčí jinak. Mohou je posílat i jiné Mody; odpovědi jdou PJ.',
       colCommand: 'Příkaz',
       colDesc: 'Co dělá',
     },
@@ -377,7 +377,7 @@ const TRANSLATION = {
     },
     api: {
       heading: 'Pro jiné Mody',
-      intro: 'PageFX zveřejňuje objekt PageFX. Kde funkce přijímá token, funguje i ID tokenu.',
+      intro: 'PageFX zveřejňuje objekt PageFX. Kde funkce přijímá žeton, funguje i ID žetonu.',
       colFunction: 'Funkce',
       colDesc: 'Co dělá',
       rows: {
@@ -390,17 +390,17 @@ const TRANSLATION = {
           'Zaměří paprskovitou vrstvu: "nearest", "trigger", {token: id}, {area: id} nebo null pro její směr. create() přijímá také volbu target.',
         fire: 'Hned vypustí jeden efekt.',
         create:
-          'Udělá z tokenu efekt s volbami name, fx, interval, direction a intensity; nebo efekt odebere.',
+          'Udělá ze žetonu efekt s volbami name, fx, interval, direction a intensity; nebo efekt odebere.',
         getEffect: 'Přečte efekt, vypíše efekty (na jedné stránce) nebo zjistí, zda efekt běží.',
         registerPreset: 'Přidá předvolbu pro tuto relaci, nebo je vypíše.',
-        checkToken: 'Zkontroluje token, který váš Mod posunul, vůči spouštěčům vstupu a odchodu.',
+        checkToken: 'Zkontroluje žeton, který váš Mod posunul, vůči spouštěčům vstupu a odchodu.',
       },
     },
     upgrading: {
       heading: 'Přechod z verze 1',
       points: [
-        'Tokeny pojmenované PageFX a NullFX se při prvním spuštění převezmou a fungují dál jako dřív.',
-        'Dokud efekt nezměníte z chatu, stále ho řídí pole „GM Notes“ jeho tokenu, „Bar 1“ (doba mezi vypuštěními) a „Bar 2“ (směr paprsku) a značka interdiction ho stále vypíná. Jakmile ho změníte z chatu, pole „GM Notes“ a lišty jsou zase vaše.',
+        'Žetony pojmenované PageFX a NullFX se při prvním spuštění převezmou a fungují dál jako dřív.',
+        'Dokud efekt nezměníte z chatu, stále ho řídí pole „GM Notes“ jeho žetonu, „Bar 1“ (doba mezi vypuštěními) a „Bar 2“ (směr paprsku) a značka interdiction ho stále vypíná. Jakmile ho změníte z chatu, pole „GM Notes“ a lišty jsou zase vaše.',
         'Verze 1 kreslila efekty jen na stránce s hráčskou záložkou a uložená vlastní FX vypouštěla dvakrát. Obojí je opraveno.',
         'Příkazy verze 1 stále fungují:',
       ],
@@ -443,14 +443,14 @@ const TRANSLATION = {
     enter: 'Když {who} vstoupí do {area}',
     leave: 'Když {who} odejde z {area}',
     areaSelf: 'oblasti tohoto efektu',
-    areaSelected: 'aury vybraného tokenu',
-    areaOf: 'aury tokenu {name}',
-    unnamed: 'token',
+    areaSelected: 'aury vybraného žetonu',
+    areaOf: 'aury žetonu {name}',
+    unnamed: 'žeton',
     once: '(jen poprvé)',
     onceUsed: '(jen poprvé, už použito)',
     who: {
-      players: 'token hráče',
-      all: 'jakýkoli token',
+      players: 'žeton hráče',
+      all: 'jakýkoli žeton',
     },
     action: {
       start: 'spustit',
@@ -509,8 +509,8 @@ const TRANSLATION = {
   },
   errors: {
     unknownCommand: 'Neznámý příkaz: {command}',
-    noEffects: 'Vyberte jeden nebo více tokenů PageFX, nebo zadejte jejich ID pomocí --ids.',
-    selectToken: 'Nejprve vyberte jeden nebo více tokenů, nebo zadejte jejich ID pomocí --ids.',
+    noEffects: 'Vyberte jeden nebo více žetonů PageFX, nebo zadejte jejich ID pomocí --ids.',
+    selectToken: 'Nejprve vyberte jeden nebo více žetonů, nebo zadejte jejich ID pomocí --ids.',
     unknownIds: 'Toto nejsou efekty PageFX: {ids}',
     badSetting: 'Neznámé nastavení nebo hodnota: {setting} {value}',
     noLayer: '„{name}“ nemá vrstvu {n}.',
@@ -522,9 +522,9 @@ const TRANSLATION = {
     badDirection:
       'Zadejte random, nebo počet políček doprava a dolů, například: !pagefx direction 2 -1',
     badTarget:
-      'Použijte !pagefx target token <token id>, target area <token id>, target nearest, target trigger nebo target none.',
-    targetMissing: 'Tento token už ve hře není.',
-    targetOtherPage: 'Token, na který se zaměřuje, musí být na stejné stránce jako „{name}“.',
+      'Použijte !pagefx target token <ID žetonu>, target area <ID žetonu>, target nearest, target trigger nebo target none.',
+    targetMissing: 'Tento žeton už ve hře není.',
+    targetOtherPage: 'Žeton, na který se zaměřuje, musí být na stejné stránce jako „{name}“.',
     targetNotBeam:
       'Zaměřit lze jen paprskovité efekty (beam, breath, splatter nebo vlastní FX s úhlem -1). Nejprve změňte, co „{name}“ vypouští.',
     noReticle: 'Tato kopie PageFX nemá obrázek zaměřovače.',
@@ -535,9 +535,9 @@ const TRANSLATION = {
     triggerUsage:
       'Použijte !pagefx trigger add <round|turn|enter|leave> <start|stop|toggle|fire|burst> [every=2] [round=3] [count=5] [who=players|all|named] [names=A;B] [area=self|selected] [once], nebo !pagefx trigger remove <number>.',
     triggerToken:
-      'Nejprve vyberte na mapě token, kterého se tento spouštěč týká, nebo zadejte token=<id>.',
+      'Nejprve vyberte na mapě žeton, kterého se tento spouštěč týká, nebo zadejte token=<id>.',
     triggerNames:
-      'Zadejte jména tokenů pomocí names=, oddělená znakem ; (například names=Goblin;Orc).',
+      'Zadejte jména žetonů pomocí names=, oddělená znakem ; (například names=Goblin;Orc).',
     tooManyTriggers: 'Efekt může mít nanejvýš {max} spouštěčů.',
     noTrigger: '„{name}“ nemá spouštěč {n}.',
     journalUsage: 'Použijte !pagefx journal rebuild.',

@@ -38,7 +38,7 @@ const TRANSLATION = {
     targetSet: 'Doel gewijzigd: {count}.',
     iconSet: 'Richtkruisafbeelding gegeven aan {count} token(s).',
     anchorCreated:
-      'Nieuw effect op een richtkruistoken midden op je pagina, in de SL-laag. Verplaats het naar waar het effect moet komen.',
+      'Nieuw effect op een richtkruistoken midden op je pagina, in de GM-laag. Verplaats het naar waar het effect moet komen.',
     areaSet: 'Gebied gewijzigd: {count}.',
     intensitySet: 'Intensiteit gewijzigd: {count}.',
     layerAdded: 'Laag toegevoegd: {count}.',
@@ -94,7 +94,7 @@ const TRANSLATION = {
     aimTrigger: 'Het token dat een trigger activeerde',
     aimNone: 'Niets (gebruik de richting)',
     v1Note:
-      'Dit effect volgt nog de SL-notities (‘GM Notes’) en balken van zijn token, zoals in PageFX 1.x. Als je het hier wijzigt, stopt dat.',
+      'Dit effect volgt nog de GM-notities (‘GM Notes’) en balken van zijn token, zoals in PageFX 1.x. Als je het hier wijzigt, stopt dat.',
     preset: 'Preset',
     presetsHint:
       'Selecteer een of meer tokens op de kaart en klik dan op een preset. Tokens die nog geen effect zijn, worden effecten, en hun Aura 1 is het gebied dat de preset vult.',
@@ -195,7 +195,7 @@ const TRANSLATION = {
     language: 'Taal',
     globalIntensity: 'Intensiteit voor alle effecten',
     gmPreviewHint:
-      'Als dit aan staat, lopen effecten ook op de pagina waar elke SL naar kijkt, zelfs als er geen spelers zijn.',
+      'Als dit aan staat, lopen effecten ook op de pagina waar elke GM naar kijkt, zelfs als er geen spelers zijn.',
     maxSpawnsHint:
       'Op een pagina die om meer vraagt, worden de effecten uitgedund. Roll20 blijft soepel tot ongeveer 60.',
     showReadyMessage: {
@@ -217,7 +217,7 @@ const TRANSLATION = {
     nullAreas: 'Effectvrije gebieden',
     noEffects:
       'Nog geen effecten. Selecteer een token en typ !pagefx create, of open het menu met !pagefx.',
-    gmPreview: 'SL-paginavoorbeeld',
+    gmPreview: 'GM-paginavoorbeeld',
     intensity: 'Intensiteit',
     maxSpawns: 'Maximum aantal spawns per seconde, per pagina',
   },
@@ -254,13 +254,13 @@ const TRANSLATION = {
     set: 'Wijzigt een instelling: language, gmPagePreview, intensity, maxSpawnsPerSecond of showReadyMessage.',
     rescan:
       'Neemt nieuwe tokens met de naam PageFX of NullFX over, en vergeet effecten waarvan de tokens verwijderd zijn.',
-    journal: 'Maakt de handouts met de uitleg en het commandopaneel opnieuw.',
+    journal: 'Maakt de handouts met de uitleg en het Command Deck opnieuw.',
     help: 'Toont deze lijst.',
     handout:
       'De volledige uitleg staat in de handout ‘{help}’; knoppen voor één klik staan in ‘{deck}’.',
   },
   deck: {
-    title: 'Commandopaneel',
+    title: 'Command Deck',
     menuTitle: 'Menu',
     menuDesc: 'Het hoofdmenu toont de effecten op jouw pagina. Status toont ze allemaal.',
     newTitle: 'Nieuw',
@@ -287,8 +287,8 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Snel aan de slag',
       steps: [
-        'Zet een token waar het effect moet komen (op de SL-laag blijft het verborgen voor spelers) en selecteer het.',
-        'Typ !pagefx presets, of open het commandopaneel en klik op Presets, en klik dan op een preset zoals Zware regen.',
+        'Zet een token waar het effect moet komen (op de GM-laag blijft het verborgen voor spelers) en selecteer het.',
+        'Typ !pagefx presets, of open het Command Deck en klik op Presets, en klik dan op een preset zoals Zware regen.',
         'Pas de grootte van de Aura 1 van het token aan om het gebied te bepalen dat het effect vult. De aura is verborgen voor spelers.',
         'Verplaats de spelers naar de pagina. Het effect start, en stopt weer als ze vertrekken.',
         'Typ !pagefx om het menu te openen, en klik bij een effect op Bewerken om het te wijzigen.',
@@ -311,15 +311,15 @@ const TRANSLATION = {
       points: [
         'Een straalvormige laag kan op een doel worden gericht in plaats van een richting te krijgen: op een token, ergens in de Aura 1 van een token, op het dichtstbijzijnde spelerstoken of op het token dat een van de triggers van het effect activeerde. Gebruik de knoppen Richten op token en Richten op de infokaart van het effect, of !pagefx target. Als het doel niet op de pagina staat, gebruikt de laag zijn richting.',
         'Deeltjeseffecten kunnen niet worden gericht: Roll20 doet er een paar seconden over om een gewijzigde eigen FX naar de spelers te sturen.',
-        'Klik op Nieuw effect zonder selectie om een richtkruistoken in de SL-laag midden op je pagina te zetten, klaar om te verplaatsen naar waar het effect moet komen. Richtkruis geeft effecttokens die je al hebt hetzelfde uiterlijk.',
+        'Klik op Nieuw effect zonder selectie om een richtkruistoken in de GM-laag midden op je pagina te zetten, klaar om te verplaatsen naar waar het effect moet komen. Richtkruis geeft effecttokens die je al hebt hetzelfde uiterlijk.',
       ],
     },
     pages: {
       heading: 'Op welke pagina’s effecten lopen',
       points: [
         'Effecten lopen op de pagina met het spelerslint en op elke pagina waar een speler apart naartoe is verplaatst.',
-        'Zet SL-paginavoorbeeld aan om effecten ook te laten lopen op de pagina waar elke SL naar kijkt, zodat je ze zonder spelers kunt uitproberen.',
-        'Elke pagina krijgt hooguit het maximum aantal spawns per seconde (standaard 30). Vragen de effecten om meer, dan worden sommige spawns overgeslagen, en krijgt de SL één keer een melding.',
+        'Zet GM-paginavoorbeeld aan om effecten ook te laten lopen op de pagina waar elke GM naar kijkt, zodat je ze zonder spelers kunt uitproberen.',
+        'Elke pagina krijgt hooguit het maximum aantal spawns per seconde (standaard 30). Vragen de effecten om meer, dan worden sommige spawns overgeslagen, en krijgt de GM één keer een melding.',
         'Als een andere Mod het spelerslint verplaatst of de groep opsplitst, meldt Roll20 dat aan niemand. Daarom kijkt PageFX om de paar seconden en haalt het de achterstand in.',
       ],
     },
@@ -349,13 +349,13 @@ const TRANSLATION = {
       heading: 'Effectvrije gebieden',
       points: [
         'Een effectvrij gebied is een token waar nooit een effect spawnt, zoals de binnenkant van een huis in een storm. Zijn gebied is het token en zijn Aura 1.',
-        'Selecteer het token en klik op Effectvrij gebied in het menu of het commandopaneel. Tokens met de naam NullFX zijn, net als in versie 1, ook effectvrije gebieden.',
+        'Selecteer het token en klik op Effectvrij gebied in het menu of het Command Deck. Tokens met de naam NullFX zijn, net als in versie 1, ook effectvrije gebieden.',
       ],
     },
     commands: {
       heading: 'Commando’s',
       intro:
-        'Alleen SL’s kunnen deze commando’s gebruiken. Ze werken op de geselecteerde tokens, of op de tokens die met --ids zijn opgegeven. Laagcommando’s werken op laag 1, tenzij --layer iets anders zegt. Andere Mods kunnen ze ook sturen; antwoorden gaan naar de SL.',
+        'Alleen GM’s kunnen deze commando’s gebruiken. Ze werken op de geselecteerde tokens, of op de tokens die met --ids zijn opgegeven. Laagcommando’s werken op laag 1, tenzij --layer iets anders zegt. Andere Mods kunnen ze ook sturen; antwoorden gaan naar de GM.',
       colCommand: 'Commando',
       colDesc: 'Wat het doet',
     },
@@ -368,7 +368,7 @@ const TRANSLATION = {
       rows: {
         language: 'De taal van de menu’s, berichten en handouts van PageFX.',
         gmPagePreview:
-          'Laat effecten ook lopen op de pagina waar elke SL naar kijkt (standaard uit).',
+          'Laat effecten ook lopen op de pagina waar elke GM naar kijkt (standaard uit).',
         intensity: 'Vermenigvuldigt hoe vaak elk effect spawnt (standaard 1).',
         maxSpawnsPerSecond:
           'Het hoogste aantal spawns op één pagina per seconde, 1 tot 60 (standaard 30).',
@@ -404,7 +404,7 @@ const TRANSLATION = {
       heading: 'Upgraden vanaf versie 1',
       points: [
         'Tokens met de naam PageFX en NullFX worden bij de eerste start overgenomen en werken gewoon zoals voorheen.',
-        'Totdat je een effect via de chat wijzigt, sturen de SL-notities (‘GM Notes’), balk 1 (tijd tussen spawns) en balk 2 (straalrichting) van zijn token het nog aan, en zet de statusmarkering interdiction het nog uit. Zodra je het via de chat wijzigt, zijn de SL-notities en balken weer van jou.',
+        'Totdat je een effect via de chat wijzigt, sturen de GM-notities (‘GM Notes’), balk 1 (tijd tussen spawns) en balk 2 (straalrichting) van zijn token het nog aan, en zet de statusmarkering interdiction het nog uit. Zodra je het via de chat wijzigt, zijn de GM-notities en balken weer van jou.',
         'Versie 1 tekende effecten alleen op de pagina met het spelerslint, en spawnde opgeslagen eigen FX twee keer. Beide zijn opgelost.',
         'De commando’s van versie 1 werken nog steeds:',
       ],
@@ -414,7 +414,7 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Problemen oplossen',
       points: [
-        'Een effect loopt niet: open zijn infokaart. De regel Toestand zegt waarom: uit, gepauzeerd, geen effect gekozen, kan niet lopen (met de reden), of niet op een actieve pagina (geen spelers daar; zet SL-paginavoorbeeld aan om het uit te proberen).',
+        'Een effect loopt niet: open zijn infokaart. De regel Toestand zegt waarom: uit, gepauzeerd, geen effect gekozen, kan niet lopen (met de reden), of niet op een actieve pagina (geen spelers daar; zet GM-paginavoorbeeld aan om het uit te proberen).',
         'Je ziet niets: heel kleine of kortlevende deeltjes zijn moeilijk te zien op een drukke kaart. Probeer een preset, verhoog de intensiteit, of maak het gebied kleiner.',
         'Effecten zien er dun uit: de pagina zit misschien aan het maximum aantal spawns per seconde. Verlaag een paar intensiteiten, of verhoog de limiet.',
         'Effecten gestopt na het kopiëren van een pagina of spel: gebruik Opnieuw zoeken.',

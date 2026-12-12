@@ -46,7 +46,7 @@ const TRANSLATION = {
     nullCreated: 'Új effektmentes területek: {count}.',
     nullRemoved: 'Eltávolított effektmentes területek: {count}.',
     presetApplied: '{name} alkalmazva: {count}.',
-    journalRebuilt: 'A „{help}” és a „{deck}” handout újra elkészült.',
+    journalRebuilt: 'A „{help}” és a „{deck}” segédanyag újra elkészült.',
     triggerAdded: 'Eseményindító hozzáadva: {count}.',
     triggerRemoved: 'Eseményindító eltávolítva: {count}.',
     triggersCleared: 'Eseményindítók eltávolítva ennyi effektről: {count}.',
@@ -141,7 +141,7 @@ const TRANSLATION = {
     presets: 'Sablonok',
     remove: 'Eltávolítás',
     help: 'Súgó',
-    rebuild: 'Handoutok újraépítése',
+    rebuild: 'Segédanyagok újraépítése',
     onRound: 'Minden fordulóban',
     onTurn: 'Token köre',
     onEnter: 'Token belép',
@@ -254,10 +254,10 @@ const TRANSLATION = {
     set: 'Módosít egy beállítást: language, gmPagePreview, intensity, maxSpawnsPerSecond vagy showReadyMessage.',
     rescan:
       'Átveszi a PageFX vagy NullFX nevű új tokeneket, és elfelejti azokat az effekteket, amelyek tokenjeit törölték.',
-    journal: 'Újraépíti a Súgó és a Parancspult handoutot.',
+    journal: 'Újraépíti a Súgó és a Parancspult segédanyagot.',
     help: 'Megmutatja ezt a listát.',
     handout:
-      'A teljes útmutató a „{help}” handoutban van; az egykattintásos gombok a „{deck}” handoutban.',
+      'A teljes útmutató a „{help}” segédanyagban van; az egykattintásos gombok a „{deck}” segédanyagban.',
   },
   deck: {
     title: 'Parancspult',
@@ -272,13 +272,13 @@ const TRANSLATION = {
     allDesc: 'Minden effekt megállítása vagy mindegyik újraindítása.',
     toolsTitle: 'Eszközök',
     toolsDesc:
-      'Másolt tokenek átvétele, törölt tokenek elfelejtése és ezeknek a handoutoknak az újraépítése.',
-    footer: 'A teljes útmutatót a „{help}” handoutban találod.',
+      'Másolt tokenek átvétele, törölt tokenek elfelejtése és ezeknek a segédanyagoknak az újraépítése.',
+    footer: 'A teljes útmutatót a „{help}” segédanyagban találod.',
   },
   handout: {
     versionLabel: 'Verzió',
     subtitle: 'Időjárás- és környezeti effektek Roll20 térképekhez',
-    footer: 'Az egykattintásos vezérléshez használd a „{deck}” handoutot.',
+    footer: 'Az egykattintásos vezérléshez használd a „{deck}” segédanyagot.',
     overview: {
       heading: 'Áttekintés',
       body: 'A PageFX folyamatosan futó effektekkel tölti ki a térkép egy területét: eső, hó, parázs, gőz, szentjánosbogarak és még sok más. Minden effekt helyét egy token jelöli, és az „Aura 1” a terület. Az effektek minden olyan oldalon futnak, ahol játékosok vannak, azokon is, ahová egy kettévált csapat egy részét küldték, és leállnak, amikor a játékosok távoznak. Mindent a csevegő menüiből lehet beállítani, és az eseményindítók elindíthatják vagy leállíthatják az effekteket, ahogy a harci fordulók telnek vagy a tokenek mozognak.',
@@ -289,7 +289,7 @@ const TRANSLATION = {
       heading: 'Gyors kezdés',
       steps: [
         'Tegyél egy tokent oda, ahol az effektnek lennie kell (a KM rétegen rejtve marad a játékosok elől), és jelöld ki.',
-        'Írd be: !pagefx presets, vagy nyisd meg a Parancspult handoutot, és kattints a Sablonok gombra, majd kattints egy sablonra, például: Felhőszakadás.',
+        'Írd be: !pagefx presets, vagy nyisd meg a Parancspult segédanyagot, és kattints a Sablonok gombra, majd kattints egy sablonra, például: Felhőszakadás.',
         'Méretezd át a token „Aura 1” auráját, hogy beállítsd a területet, amelyet az effekt kitölt. Az aura rejtve marad a játékosok elől.',
         'Vidd át a játékosokat az oldalra. Az effekt elindul, és újra leáll, amikor távoznak.',
         'Írd be: !pagefx, hogy megnyisd a menüt, és kattints egy effektnél a Szerkesztés gombra a módosításhoz.',
@@ -350,7 +350,7 @@ const TRANSLATION = {
       heading: 'Effektmentes területek',
       points: [
         'Az effektmentes terület egy token, ahol soha nem jelenik meg effekt, például egy ház belseje viharban. A területe maga a token és az „Aura 1”.',
-        'Jelöld ki a tokent, és kattints az Effektmentes terület gombra a menüben vagy a Parancspult handoutban. A NullFX nevű tokenek, mint az 1. verzióban, szintén effektmentes területek.',
+        'Jelöld ki a tokent, és kattints az Effektmentes terület gombra a menüben vagy a Parancspult segédanyagban. A NullFX nevű tokenek, mint az 1. verzióban, szintén effektmentes területek.',
       ],
     },
     commands: {
@@ -367,7 +367,7 @@ const TRANSLATION = {
       colKey: 'Beállítás',
       colDesc: 'Mit csinál',
       rows: {
-        language: 'A PageFX menüinek, üzeneteinek és handoutjainak nyelve.',
+        language: 'A PageFX menüinek, üzeneteinek és segédanyagainak nyelve.',
         gmPagePreview:
           'Az effektek azon az oldalon is fussanak, amelyet egy KM éppen néz (alapból ki).',
         intensity: 'Megszorozza, milyen gyakran jelenik meg minden effekt (alapból 1).',

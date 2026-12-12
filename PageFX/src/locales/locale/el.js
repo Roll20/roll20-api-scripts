@@ -528,7 +528,7 @@ const TRANSLATION = {
     badDirection:
       'Δώστε random, ή κελιά οριζόντια και προς τα κάτω, για παράδειγμα: !pagefx direction 2 -1',
     badTarget:
-      'Χρησιμοποιήστε !pagefx target token <token id>, target area <token id>, target nearest, target trigger ή target none.',
+      'Χρησιμοποιήστε !pagefx target token <ID πιονιού>, target area <ID πιονιού>, target nearest, target trigger ή target none.',
     targetMissing: 'Αυτό το πιόνι δεν υπάρχει πια στο παιχνίδι.',
     targetOtherPage: 'Το πιόνι-στόχος πρέπει να βρίσκεται στην ίδια σελίδα με το «{name}».',
     targetNotBeam:

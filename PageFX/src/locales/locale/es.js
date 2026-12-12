@@ -46,7 +46,7 @@ const TRANSLATION = {
     nullCreated: 'Zonas sin efectos nuevas: {count}.',
     nullRemoved: 'Zonas sin efectos quitadas: {count}.',
     presetApplied: 'Preajuste {name} aplicado: {count}.',
-    journalRebuilt: 'Se han reconstruido los folletos «{help}» y «{deck}».',
+    journalRebuilt: 'Se han reconstruido los documentos «{help}» y «{deck}».',
     triggerAdded: 'Disparador añadido: {count}.',
     triggerRemoved: 'Disparador quitado: {count}.',
     triggersCleared: 'Disparadores quitados de {count} efecto(s).',
@@ -140,7 +140,7 @@ const TRANSLATION = {
     presets: 'Preajustes',
     remove: 'Quitar',
     help: 'Ayuda',
-    rebuild: 'Reconstruir folletos',
+    rebuild: 'Reconstruir documentos',
     onRound: 'Cada ronda',
     onTurn: 'En su turno',
     onEnter: 'Entra una ficha',
@@ -255,10 +255,10 @@ const TRANSLATION = {
     set: 'Cambia un ajuste: language, gmPagePreview, intensity, maxSpawnsPerSecond o showReadyMessage.',
     rescan:
       'Adopta las fichas nuevas llamadas PageFX o NullFX y olvida los efectos cuyas fichas se borraron.',
-    journal: 'Reconstruye los folletos de ayuda y del panel de comandos.',
+    journal: 'Reconstruye los documentos de ayuda y del panel de comandos.',
     help: 'Muestra esta lista.',
     handout:
-      'Las instrucciones completas están en el folleto «{help}»; los botones de un clic están en «{deck}».',
+      'Las instrucciones completas están en el documento «{help}»; los botones de un clic están en «{deck}».',
   },
   deck: {
     title: 'Panel de comandos',
@@ -272,13 +272,13 @@ const TRANSLATION = {
     allTitle: 'Todo',
     allDesc: 'Detén todos los efectos o vuelve a ponerlos todos en marcha.',
     toolsTitle: 'Herramientas',
-    toolsDesc: 'Recoge fichas copiadas o borradas y reconstruye estos folletos.',
-    footer: 'Consulta el folleto «{help}» para ver las instrucciones completas.',
+    toolsDesc: 'Recoge fichas copiadas o borradas y reconstruye estos documentos.',
+    footer: 'Consulta el documento «{help}» para ver las instrucciones completas.',
   },
   handout: {
     versionLabel: 'Versión',
     subtitle: 'Efectos meteorológicos y ambientales para mapas de Roll20',
-    footer: 'Usa el folleto «{deck}» para tener controles de un clic.',
+    footer: 'Usa el documento «{deck}» para tener controles de un clic.',
     overview: {
       heading: 'Descripción general',
       body: 'PageFX llena un área del mapa con efectos continuos: lluvia, nieve, brasas, vapor, luciérnagas y más. Una ficha marca el lugar de cada efecto, y su Aura 1 es el área. Los efectos funcionan en todas las páginas que tienen jugadores, incluidas las páginas a las que se ha enviado parte de un grupo dividido, y se detienen cuando los jugadores se van. Todo se configura desde menús del chat, y los disparadores pueden iniciar o detener efectos a medida que pasan las rondas de combate o se mueven las fichas.',
@@ -367,7 +367,7 @@ const TRANSLATION = {
       colKey: 'Ajuste',
       colDesc: 'Qué hace',
       rows: {
-        language: 'El idioma de los menús, mensajes y folletos de PageFX.',
+        language: 'El idioma de los menús, mensajes y documentos de PageFX.',
         gmPagePreview:
           'Hace que los efectos funcionen también en la página que mira cada DJ (desactivado por defecto).',
         intensity: 'Multiplica la frecuencia con que aparece cada efecto (1 por defecto).',

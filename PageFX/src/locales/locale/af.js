@@ -38,7 +38,7 @@ const TRANSLATION = {
     targetSet: 'Teiken verander: {count}.',
     iconSet: 'Teikenkruis-beeld aan {count} token(s) gegee.',
     anchorCreated:
-      'Nuwe effek op ’n teikenkruis-token in die middel van jou bladsy, op die SL-laag. Skuif dit na waar die effek moet wees.',
+      'Nuwe effek op ’n teikenkruis-token in die middel van jou bladsy, op die GM-laag. Skuif dit na waar die effek moet wees.',
     areaSet: 'Gebied verander: {count}.',
     intensitySet: 'Intensiteit verander: {count}.',
     layerAdded: 'Laag bygevoeg: {count}.',
@@ -94,7 +94,7 @@ const TRANSLATION = {
     aimTrigger: 'Die token wat ’n sneller laat afgaan het',
     aimNone: 'Niks (gebruik die rigting)',
     v1Note:
-      'Hierdie effek volg steeds sy token se SL-notas (“GM Notes”) en stawe, soos in PageFX 1.x. As jy dit hier verander, hou dit op.',
+      'Hierdie effek volg steeds sy token se GM-notas (“GM Notes”) en stawe, soos in PageFX 1.x. As jy dit hier verander, hou dit op.',
     preset: 'Voorinstelling',
     presetsHint:
       'Kies een of meer tokens op die kaart en klik dan op ’n voorinstelling. Tokens wat nog nie effekte is nie, word effekte, en hulle Aura 1 is die gebied wat die voorinstelling vul.',
@@ -195,7 +195,7 @@ const TRANSLATION = {
     language: 'Taal',
     globalIntensity: 'Intensiteit vir alle effekte',
     gmPreviewHint:
-      'Wanneer dit aan is, loop effekte ook op die bladsy waarna elke SL kyk, selfs sonder spelers daar.',
+      'Wanneer dit aan is, loop effekte ook op die bladsy waarna elke GM kyk, selfs sonder spelers daar.',
     maxSpawnsHint:
       'Effekte word uitgedun op ’n bladsy wat vir meer vra. Roll20 bly glad tot omtrent 60.',
     showReadyMessage: {
@@ -217,7 +217,7 @@ const TRANSLATION = {
     nullAreas: 'Effekvrye gebiede',
     noEffects:
       'Nog geen effekte nie. Kies ’n token en tik !pagefx create, of maak die kieslys oop met !pagefx.',
-    gmPreview: 'SL-bladsyvoorskou',
+    gmPreview: 'GM-bladsyvoorskou',
     intensity: 'Intensiteit',
     maxSpawns: 'Maks. verskynings per sekonde, per bladsy',
   },
@@ -287,7 +287,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Vinnige begin',
       steps: [
-        'Sit ’n token waar die effek moet wees (op die SL-laag bly dit vir spelers versteek) en kies dit.',
+        'Sit ’n token waar die effek moet wees (op die GM-laag bly dit vir spelers versteek) en kies dit.',
         'Tik !pagefx presets, of maak die opdragpaneel oop en klik op Voorinstellings, en klik dan op ’n voorinstelling soos Swaar reën.',
         'Verander die grootte van die token se Aura 1 om die gebied te stel wat die effek vul. Die aura is vir spelers versteek.',
         'Skuif die spelers na die bladsy. Die effek begin, en hou weer op wanneer hulle weggaan.',
@@ -311,15 +311,15 @@ const TRANSLATION = {
       points: [
         '’n Straalagtige laag kan gerig word in plaas van ’n rigting te kry: op ’n token, enige plek in ’n token se Aura 1, op die naaste spelertoken, of op die token wat een van die effek se snellers laat afgaan het. Gebruik die knoppies Rig op ’n token en Rig op die effek se infokaart, of !pagefx target. Wanneer die teiken nie op die bladsy is nie, gebruik die laag sy rigting.',
         'Deeltjie-effekte kan nie gerig word nie: Roll20 neem ’n paar sekondes om ’n veranderde eie FX na die spelers te stuur.',
-        'Klik Nuwe effek terwyl niks gekies is nie om ’n teikenkruis-token op die SL-laag in die middel van jou bladsy te plaas, gereed om te skuif na waar die effek moet wees. Teikenkruis-beeld gee effek-tokens wat jy reeds het dieselfde voorkoms.',
+        'Klik Nuwe effek terwyl niks gekies is nie om ’n teikenkruis-token op die GM-laag in die middel van jou bladsy te plaas, gereed om te skuif na waar die effek moet wees. Teikenkruis-beeld gee effek-tokens wat jy reeds het dieselfde voorkoms.',
       ],
     },
     pages: {
       heading: 'Op watter bladsye effekte loop',
       points: [
         'Effekte loop op die bladsy met die spelerslint en op elke bladsy waarheen ’n speler apart geskuif is.',
-        'Skakel SL-bladsyvoorskou aan om effekte ook te laat loop op die bladsy waarna elke SL kyk, sodat jy hulle sonder spelers kan uittoets.',
-        'Elke bladsy kry hoogstens Maks. verskynings per sekonde (30 by verstek). As effekte vir meer vra, word sommige verskynings oorgeslaan, en die SL word een keer laat weet.',
+        'Skakel GM-bladsyvoorskou aan om effekte ook te laat loop op die bladsy waarna elke GM kyk, sodat jy hulle sonder spelers kan uittoets.',
+        'Elke bladsy kry hoogstens Maks. verskynings per sekonde (30 by verstek). As effekte vir meer vra, word sommige verskynings oorgeslaan, en die GM word een keer laat weet.',
         'Wanneer ’n ander Mod die spelerslint skuif of die groep verdeel, sê Roll20 vir niemand nie, daarom kyk PageFX elke paar sekondes en haal dit in.',
       ],
     },
@@ -355,7 +355,7 @@ const TRANSLATION = {
     commands: {
       heading: 'Opdragte',
       intro:
-        'Net SL’e kan hierdie opdragte gebruik. Hulle werk op die gekose tokens, of op die tokens wat met --ids gegee is. Laagopdragte werk op laag 1 tensy --layer iets anders sê. Ander Mods kan hulle ook stuur; antwoorde gaan na die SL.',
+        'Net GM’e kan hierdie opdragte gebruik. Hulle werk op die gekose tokens, of op die tokens wat met --ids gegee is. Laagopdragte werk op laag 1 tensy --layer iets anders sê. Ander Mods kan hulle ook stuur; antwoorde gaan na die GM.',
       colCommand: 'Opdrag',
       colDesc: 'Wat dit doen',
     },
@@ -367,7 +367,7 @@ const TRANSLATION = {
       colDesc: 'Wat dit doen',
       rows: {
         language: 'Die taal van PageFX se kieslyste, boodskappe en uitdeelstukke.',
-        gmPagePreview: 'Laat effekte ook loop op die bladsy waarna elke SL kyk (by verstek af).',
+        gmPagePreview: 'Laat effekte ook loop op die bladsy waarna elke GM kyk (by verstek af).',
         intensity: 'Vermenigvuldig hoe gereeld elke effek verskyn (1 by verstek).',
         maxSpawnsPerSecond:
           'Die meeste verskynings op een bladsy elke sekonde, 1 tot 60 (30 by verstek).',
@@ -401,7 +401,7 @@ const TRANSLATION = {
       heading: 'Opgradering van weergawe 1',
       points: [
         'Tokens met die naam PageFX en NullFX word met die eerste begin oorgeneem en werk soos voorheen.',
-        'Totdat jy ’n effek in die klets verander, word dit steeds deur sy token se SL-notas (“GM Notes”), Bar 1 (tyd tussen verskynings) en Bar 2 (straalrigting) beheer, en die statusmerker interdiction skakel dit steeds af. Sodra jy dit in die klets verander, is die SL-notas en stawe weer joune.',
+        'Totdat jy ’n effek in die klets verander, word dit steeds deur sy token se GM-notas (“GM Notes”), Bar 1 (tyd tussen verskynings) en Bar 2 (straalrigting) beheer, en die statusmerker interdiction skakel dit steeds af. Sodra jy dit in die klets verander, is die GM-notas en stawe weer joune.',
         'Weergawe 1 het effekte net op die spelerslintbladsy geteken, en gestoorde eie FX twee keer laat verskyn. Albei is reggestel.',
         'Die opdragte van weergawe 1 werk steeds:',
       ],
@@ -411,7 +411,7 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Probleemoplossing',
       points: [
-        '’n Effek loop nie: maak sy infokaart oop. Die reël Toestand sê hoekom: af, onderbreek, geen effek gekies nie, kan nie loop nie (met die rede), of nie op ’n aktiewe bladsy nie (geen spelers daar nie; skakel SL-bladsyvoorskou aan om dit uit te toets).',
+        '’n Effek loop nie: maak sy infokaart oop. Die reël Toestand sê hoekom: af, onderbreek, geen effek gekies nie, kan nie loop nie (met die rede), of nie op ’n aktiewe bladsy nie (geen spelers daar nie; skakel GM-bladsyvoorskou aan om dit uit te toets).',
         'Jy sien niks: baie klein of kortstondige deeltjies is moeilik om op ’n besige kaart te sien. Probeer ’n voorinstelling, verhoog die intensiteit, of maak die gebied kleiner.',
         'Effekte lyk yl: die bladsy is dalk by Maks. verskynings per sekonde. Verlaag ’n paar intensiteite, of verhoog die limiet.',
         'Effekte het opgehou nadat ’n bladsy of speletjie gekopieer is: gebruik Soek weer.',

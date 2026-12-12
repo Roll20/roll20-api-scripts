@@ -38,7 +38,7 @@ const TRANSLATION = {
     targetSet: 'Sigte ændret: {count}.',
     iconSet: 'Sigtekorn-billede givet til {count} token(s).',
     anchorCreated:
-      'Ny effekt på en sigtekorn-token midt på din side, på SL-laget. Flyt den derhen, hvor effekten skal være.',
+      'Ny effekt på en sigtekorn-token midt på din side, på GM-laget. Flyt den derhen, hvor effekten skal være.',
     areaSet: 'Område ændret: {count}.',
     intensitySet: 'Intensitet ændret: {count}.',
     layerAdded: 'Lag tilføjet: {count}.',
@@ -94,7 +94,7 @@ const TRANSLATION = {
     aimTrigger: 'Den token, der satte en udløser i gang',
     aimNone: 'Intet (brug retningen)',
     v1Note:
-      'Denne effekt følger stadig sin tokens SL-noter (»GM Notes«) og bjælker, som i PageFX 1.x. Hvis du ændrer den her, stopper det.',
+      'Denne effekt følger stadig sin tokens GM-noter (»GM Notes«) og bjælker, som i PageFX 1.x. Hvis du ændrer den her, stopper det.',
     preset: 'Skabelon',
     presetsHint:
       'Vælg en eller flere tokens på kortet, og tryk så på en skabelon. Tokens, der endnu ikke er effekter, bliver til effekter, og deres Aura 1 er det område, skabelonen fylder.',
@@ -195,12 +195,12 @@ const TRANSLATION = {
     language: 'Sprog',
     globalIntensity: 'Intensitet for alle effekter',
     gmPreviewHint:
-      'Når den er slået til, kører effekter også på den side, hver SL kigger på, selv uden spillere der.',
+      'Når den er slået til, kører effekter også på den side, hver GM kigger på, selv uden spillere der.',
     maxSpawnsHint:
       'Effekterne tyndes ud på en side, der beder om flere. Roll20 kører glat op til omkring 60.',
     showReadyMessage: {
       label: 'Vis klar-beskeden ved indlæsning',
-      desc: 'Når den er slået til, hvisker PageFX et klar-kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+      desc: 'Når den er slået til, hvisker PageFX et klar-kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
     },
   },
   status: {
@@ -217,7 +217,7 @@ const TRANSLATION = {
     nullAreas: 'Effektfrie områder',
     noEffects:
       'Ingen effekter endnu. Vælg en token og skriv !pagefx create, eller åbn menuen med !pagefx.',
-    gmPreview: 'SL-sideforhåndsvisning',
+    gmPreview: 'GM-sideforhåndsvisning',
     intensity: 'Intensitet',
     maxSpawns: 'Maks. spawns i sekundet pr. side',
   },
@@ -288,7 +288,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Kom hurtigt i gang',
       steps: [
-        'Sæt en token, hvor effekten skal være (på SL-laget er den skjult for spillerne), og vælg den.',
+        'Sæt en token, hvor effekten skal være (på GM-laget er den skjult for spillerne), og vælg den.',
         'Skriv !pagefx presets, eller åbn kommandopanelet og klik på Skabeloner, og klik så på en skabelon som Kraftig regn.',
         'Ændr størrelsen på tokenens Aura 1 for at bestemme det område, effekten fylder. Auraen er skjult for spillerne.',
         'Flyt spillerne til siden. Effekten starter og stopper igen, når de går.',
@@ -312,15 +312,15 @@ const TRANSLATION = {
       points: [
         'Et strålelignende lag kan rettes i stedet for at få en retning: mod en token, et vilkårligt sted i en tokens Aura 1, mod den nærmeste spillertoken eller mod den token, der satte en af effektens udløsere i gang. Brug knapperne Ret mod en token og Ret mod på effektens infokort, eller !pagefx target. Når målet ikke er på siden, bruger laget sin retning.',
         'Partikeleffekter kan ikke rettes: Roll20 bruger nogle sekunder på at sende en ændret egen FX til spillerne.',
-        'Tryk på Ny effekt uden at have valgt noget for at placere en sigtekorn-token på SL-laget midt på din side, klar til at flytte derhen, hvor effekten skal være. Sigtekorn-billede giver effekt-tokens, du allerede har, det samme udseende.',
+        'Tryk på Ny effekt uden at have valgt noget for at placere en sigtekorn-token på GM-laget midt på din side, klar til at flytte derhen, hvor effekten skal være. Sigtekorn-billede giver effekt-tokens, du allerede har, det samme udseende.',
       ],
     },
     pages: {
       heading: 'Hvilke sider der kører',
       points: [
         'Effekter kører på siden med spillerbåndet og på hver side, som en spiller er flyttet til for sig selv.',
-        'Slå SL-sideforhåndsvisning til for også at køre effekter på den side, hver SL kigger på, så du kan prøve dem uden spillere.',
-        'Hver side får højst Maks. spawns i sekundet (30 som standard). Beder effekterne om flere, springes nogle spawns over, og SL får besked én gang.',
+        'Slå GM-sideforhåndsvisning til for også at køre effekter på den side, hver GM kigger på, så du kan prøve dem uden spillere.',
+        'Hver side får højst Maks. spawns i sekundet (30 som standard). Beder effekterne om flere, springes nogle spawns over, og GM får besked én gang.',
         'Når en anden Mod flytter spillerbåndet eller deler gruppen, siger Roll20 det ikke til nogen. Derfor kigger PageFX efter med få sekunders mellemrum og indhenter det.',
       ],
     },
@@ -356,7 +356,7 @@ const TRANSLATION = {
     commands: {
       heading: 'Kommandoer',
       intro:
-        'Kun SL’er kan bruge disse kommandoer. De virker på de valgte tokens eller på de tokens, der er angivet med --ids. Lagkommandoer virker på lag 1, medmindre --layer siger andet. Andre Mods kan også sende dem; svarene går til SL.',
+        'Kun GM’er kan bruge disse kommandoer. De virker på de valgte tokens eller på de tokens, der er angivet med --ids. Lagkommandoer virker på lag 1, medmindre --layer siger andet. Andre Mods kan også sende dem; svarene går til GM.',
       colCommand: 'Kommando',
       colDesc: 'Hvad den gør',
     },
@@ -368,7 +368,7 @@ const TRANSLATION = {
       colDesc: 'Hvad den gør',
       rows: {
         language: 'Sproget i PageFX’ menuer, beskeder og handouts.',
-        gmPagePreview: 'Kør også effekter på den side, hver SL kigger på (fra som standard).',
+        gmPagePreview: 'Kør også effekter på den side, hver GM kigger på (fra som standard).',
         intensity: 'Ganger, hvor ofte hver effekt spawner (1 som standard).',
         maxSpawnsPerSecond: 'Flest spawns på én side i sekundet, 1 til 60 (30 som standard).',
         showReadyMessage:
@@ -401,7 +401,7 @@ const TRANSLATION = {
       heading: 'Opgradering fra version 1',
       points: [
         'Tokens med navnet PageFX og NullFX overtages ved første start og virker som før.',
-        'Indtil du ændrer en effekt fra chatten, styres den stadig af sin tokens SL-noter (»GM Notes«), Bar 1 (tid mellem spawns) og Bar 2 (strålens retning), og statusmarkøren interdiction slår den stadig fra. Når du ændrer den fra chatten, er SL-noterne og bjælkerne dine igen.',
+        'Indtil du ændrer en effekt fra chatten, styres den stadig af sin tokens GM-noter (»GM Notes«), Bar 1 (tid mellem spawns) og Bar 2 (strålens retning), og statusmarkøren interdiction slår den stadig fra. Når du ændrer den fra chatten, er GM-noterne og bjælkerne dine igen.',
         'Version 1 tegnede kun effekter på siden med spillerbåndet og spawnede gemte egne FX to gange. Begge dele er rettet.',
         'Kommandoerne fra version 1 virker stadig:',
       ],
@@ -411,7 +411,7 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Fejlfinding',
       points: [
-        'En effekt kører ikke: åbn dens infokort. Linjen Tilstand siger hvorfor: fra, på pause, ingen effekt valgt, kan ikke køre (med årsagen) eller ikke på en aktiv side (ingen spillere der; slå SL-sideforhåndsvisning til for at prøve den).',
+        'En effekt kører ikke: åbn dens infokort. Linjen Tilstand siger hvorfor: fra, på pause, ingen effekt valgt, kan ikke køre (med årsagen) eller ikke på en aktiv side (ingen spillere der; slå GM-sideforhåndsvisning til for at prøve den).',
         'Du ser intet: meget små eller kortlivede partikler er svære at se på et travlt kort. Prøv en skabelon, hæv intensiteten, eller gør området mindre.',
         'Effekterne ser tynde ud: siden er måske nået Maks. spawns i sekundet. Sænk nogle intensiteter, eller hæv grænsen.',
         'Effekterne stoppede efter kopiering af en side eller et spil: kør Søg igen.',

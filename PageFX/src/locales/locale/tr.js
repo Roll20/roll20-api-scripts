@@ -9,7 +9,7 @@ const TRANSLATION = {
     effect: 'Efekt: {name}',
   },
   welcome: {
-    body: 'PageFX {version} kuruldu. Haritada bir jeton seçip Hazır ayarlar’a basarak alanını yağmur, kor, ateş böcekleri ve daha fazlasıyla doldurun ya da menüyü açın.',
+    body: 'PageFX {version} kuruldu. Haritada bir token seçip Hazır ayarlar’a basarak alanını yağmur, kor, ateş böcekleri ve daha fazlasıyla doldurun ya da menüyü açın.',
   },
   ready: {
     body: 'PageFX {version} hazır.',
@@ -18,9 +18,9 @@ const TRANSLATION = {
   messages: {
     readyHint: 'Menüyü açmak için !pagefx yazın.',
     adopted:
-      'PageFX 1.x jetonlarından {effects} efekt ve {nulls} efektsiz alan devralındı. Eskisi gibi çalışmaya devam ediyorlar.',
+      'PageFX 1.x tokenlerinden {effects} efekt ve {nulls} efektsiz alan devralındı. Eskisi gibi çalışmaya devam ediyorlar.',
     rescanned:
-      'Yeniden tarama {effects} yeni efekt ve {nulls} yeni efektsiz alan buldu; jetonları silinmiş {dropped} efekti unuttu.',
+      'Yeniden tarama {effects} yeni efekt ve {nulls} yeni efektsiz alan buldu; tokenleri silinmiş {dropped} efekti unuttu.',
     allPaused: 'Tüm efektler duraklatıldı. Yeniden başlatmak için !pagefx resume kullanın.',
     allResumed: 'Efektler yeniden çalışıyor.',
     turnedOn: 'Açıldı: {count}.',
@@ -30,15 +30,15 @@ const TRANSLATION = {
     resumed: 'Sürdürüldü: {count}.',
     fired: 'Oluşturulan efekt: {count}.',
     created: 'Yeni efekt: {count}. Her birinin ne oluşturacağını kartından seçin.',
-    deleted: 'Kaldırılan efekt: {count}. Jetonları hâlâ haritada.',
+    deleted: 'Kaldırılan efekt: {count}. Tokenleri hâlâ haritada.',
     renamed: 'Yeniden adlandırıldı: {count}.',
     fxSet: 'Efekt değiştirildi: {count}.',
     intervalSet: 'Zamanlama değiştirildi: {count}.',
     directionSet: 'Yön değiştirildi: {count}.',
     targetSet: 'Hedef değiştirildi: {count}.',
-    iconSet: '{count} jetona nişan görseli verildi.',
+    iconSet: '{count} tokene nişan görseli verildi.',
     anchorCreated:
-      'Sayfanızın ortasında, GM katmanında bir nişan jetonu üzerinde yeni efekt oluşturuldu. Efektin olması gereken yere taşıyın.',
+      'Sayfanızın ortasında, GM katmanında bir nişan tokeni üzerinde yeni efekt oluşturuldu. Efektin olması gereken yere taşıyın.',
     areaSet: 'Alan değiştirildi: {count}.',
     intensitySet: 'Yoğunluk değiştirildi: {count}.',
     layerAdded: 'Katman eklendi: {count}.',
@@ -66,10 +66,10 @@ const TRANSLATION = {
     effectCount: '{count} efekt',
     actions: 'Yeni',
     selectHint:
-      'Önce haritada bir jeton seçin, sonra “Yeni efekt” veya “Efektsiz alan” düğmesine basın. Jeton efektin nerede görüneceğini belirler; Aura 1’i ise alandır.',
+      'Önce haritada bir token seçin, sonra “Yeni efekt” veya “Efektsiz alan” düğmesine basın. Token efektin nerede görüneceğini belirler; Aura 1’i ise alandır.',
     state: 'Durum',
     area: 'Alan',
-    areaValue: 'jetonun {radius} {units} ötesine kadar, {shape}',
+    areaValue: 'tokenin {radius} {units} ötesine kadar, {shape}',
     circle: 'daire',
     square: 'kare',
     circleOption: 'Daire',
@@ -84,24 +84,24 @@ const TRANSLATION = {
     target: {
       token: '{name} hedefli',
       area: '{name} alanı hedefli',
-      nearest: 'en yakın oyuncu jetonu hedefli',
-      trigger: 'bir tetikleyiciyi çalıştıran jeton hedefli',
+      nearest: 'en yakın oyuncu tokeni hedefli',
+      trigger: 'bir tetikleyiciyi çalıştıran token hedefli',
     },
     targetOr: '{target}, sayfada değilse {direction}',
-    aimToken: 'Jetonun kendisi',
+    aimToken: 'Tokenin kendisi',
     aimArea: 'Aura 1’inin herhangi bir yeri',
-    aimNearest: 'En yakın oyuncu jetonu',
-    aimTrigger: 'Bir tetikleyiciyi çalıştıran jeton',
+    aimNearest: 'En yakın oyuncu tokeni',
+    aimTrigger: 'Bir tetikleyiciyi çalıştıran token',
     aimNone: 'Hiçbiri (yönü kullan)',
     v1Note:
-      'Bu efekt, PageFX 1.x’te olduğu gibi hâlâ jetonunun GM Notes alanını ve çubuklarını izliyor. Burada değiştirmek bunu sona erdirir.',
+      'Bu efekt, PageFX 1.x’te olduğu gibi hâlâ tokeninin GM Notes alanını ve çubuklarını izliyor. Burada değiştirmek bunu sona erdirir.',
     preset: 'Hazır ayar',
     presetsHint:
-      'Haritada bir veya daha fazla jeton seçin, sonra bir hazır ayara basın. Henüz efekt olmayan jetonlar efekte dönüşür ve Aura 1’leri hazır ayarın dolduracağı alan olur.',
+      'Haritada bir veya daha fazla token seçin, sonra bir hazır ayara basın. Henüz efekt olmayan tokenler efekte dönüşür ve Aura 1’leri hazır ayarın dolduracağı alan olur.',
     triggers: 'Tetikleyiciler',
     noTriggers: 'Tetikleyici yok: efekt, sayfasında oyuncu olduğu sürece çalışır.',
     triggerHint:
-      'Sıra tetikleyicisi veya başka bir jetonun alanı için önce o jetonu haritada seçin.',
+      'Sıra tetikleyicisi veya başka bir tokenin alanı için önce o tokeni haritada seçin.',
     yes: 'Evet',
     no: 'Hayır',
   },
@@ -130,7 +130,7 @@ const TRANSLATION = {
     timing: 'Zamanlama',
     random: 'Rastgele yön',
     offset: 'Yön belirle',
-    aimToken: 'Jetona nişan al',
+    aimToken: 'Tokene nişan al',
     aim: 'Nişan al',
     icon: 'Nişan görseli',
     addLayer: 'Katman ekle',
@@ -143,8 +143,8 @@ const TRANSLATION = {
     rebuild: 'Belgeleri yenile',
     onRound: 'Her turda',
     onTurn: 'Sırası gelince',
-    onEnter: 'Jeton girince',
-    onLeave: 'Jeton çıkınca',
+    onEnter: 'Token girince',
+    onLeave: 'Token çıkınca',
     menu: 'Menü',
     change: 'Değiştir',
     hideReady: 'Yüklemede gizle',
@@ -177,19 +177,19 @@ const TRANSLATION = {
     dx: 'Bitişe kadar yatay kare (eksi sola)',
     dy: 'Bitişe kadar aşağı kare (eksi yukarı)',
     aimAt: 'Nişan alınacak yer',
-    aimToken: 'Nişan alınacak jeton',
+    aimToken: 'Nişan alınacak token',
     name: 'Efekt adı',
-    radius: 'Jetonun ötesindeki alan yarıçapı (sayfa birimi)',
+    radius: 'Tokenin ötesindeki alan yarıçapı (sayfa birimi)',
     shape: 'Alan şekli',
     intensity: 'Yoğunluk ({min} ile {max} arası)',
     maxSpawns: 'Bir sayfada saniyedeki oluşturma (1 ile {max} arası)',
     preset: 'Hazır ayar',
     then: 'Sonra',
     every: 'Kaç turda bir',
-    who: 'Hangi jetonlar sayılsın',
+    who: 'Hangi tokenler sayılsın',
     area: 'Hangi alan',
     once: 'Yalnızca ilk sefer mi?',
-    confirmDelete: 'Bu efekt silinsin mi? Jeton haritada kalır.',
+    confirmDelete: 'Bu efekt silinsin mi? Token haritada kalır.',
   },
   settings: {
     language: 'Dil',
@@ -216,7 +216,7 @@ const TRANSLATION = {
     broken: 'Çalışamıyor',
     nullAreas: 'Efektsiz alanlar',
     noEffects:
-      'Henüz efekt yok. Bir jeton seçip !pagefx create yazın veya menüyü !pagefx ile açın.',
+      'Henüz efekt yok. Bir token seçip !pagefx create yazın veya menüyü !pagefx ile açın.',
     gmPreview: 'GM sayfa önizlemesi',
     intensity: 'Yoğunluk',
     maxSpawns: 'Sayfa başına saniyede en fazla oluşturma',
@@ -224,9 +224,9 @@ const TRANSLATION = {
   help: {
     menu: 'Menüyü açar: sayfanızdaki efektler ve diğer her şey için düğmeler.',
     create:
-      'Seçili jetonları efekte dönüştürür. Aura 1’leri alandır; aurası olmayana bir tane eklenir.',
+      'Seçili tokenleri efekte dönüştürür. Aura 1’leri alandır; aurası olmayana bir tane eklenir.',
     edit: 'Seçili her efektin kartını, değiştirme düğmeleriyle birlikte gösterir.',
-    preset: 'Seçili jetonlara bir hazır ayar verir; gerekirse önce onları efekte dönüştürür.',
+    preset: 'Seçili tokenlere bir hazır ayar verir; gerekirse önce onları efekte dönüştürür.',
     presets: 'Hazır ayarları paketlere göre listeler.',
     switches:
       'Seçili efektleri açar veya kapatır ya da duraklatıp sürdürür. Hiçbir şey seçili değilse on ve resume her şeyi yeniden başlatır, off ve pause her şeyi bekletir (sürüm 1’deki !pageFX on ve off gibi).',
@@ -237,9 +237,9 @@ const TRANSLATION = {
     direction:
       'Işın benzeri efektlerde her oluşturmanın nerede biteceğini belirler: rastgele ya da başladığı yerden yatay ve aşağı doğru kare sayısı.',
     target:
-      'Işın benzeri bir katmanı bir jetona, bir jetonun Aura 1’inin herhangi bir yerine, en yakın oyuncu jetonuna ya da bir tetikleyiciyi çalıştıran jetona yöneltir; none yöne geri döner.',
-    icon: 'Seçili efekt jetonlarına PageFX nişan görselini verir. Hiçbir şey seçili değilse create, sayfanızın ortasına yeni bir nişan jetonu koyar.',
-    area: 'Alanı belirler: jetonun Aura 1 yarıçapı (sayfa birimi) ve şekli.',
+      'Işın benzeri bir katmanı bir tokene, bir tokenin Aura 1’inin herhangi bir yerine, en yakın oyuncu tokenine ya da bir tetikleyiciyi çalıştıran tokene yöneltir; none yöne geri döner.',
+    icon: 'Seçili efekt tokenlerine PageFX nişan görselini verir. Hiçbir şey seçili değilse create, sayfanızın ortasına yeni bir nişan tokeni koyar.',
+    area: 'Alanı belirler: tokenin Aura 1 yarıçapı (sayfa birimi) ve şekli.',
     intensity:
       'Seçili efektlerin oluşturma sıklığını çarpar (0.1 ile 5 arası). global ile her efekt için değiştirir.',
     name: 'Seçili efektleri yeniden adlandırır.',
@@ -247,13 +247,13 @@ const TRANSLATION = {
     triggerAdd:
       'Tetikleyici ekler: round, turn, enter veya leave olduğunda start, stop, toggle, fire veya burst yapar. Seçenekler: every=2, round=3, count=5, who=players|all|named, names=A;B, area=selected, once.',
     triggerRemove: 'Seçili efektlerden bir tetikleyiciyi veya hepsini kaldırır.',
-    null: 'Seçili jetonları hiçbir efektin oluşmadığı efektsiz alanlara dönüştürür ya da bu durumu kaldırır.',
-    delete: 'Seçili jetonlardaki efekti kaldırır. Jetonlar haritada kalır.',
+    null: 'Seçili tokenleri hiçbir efektin oluşmadığı efektsiz alanlara dönüştürür ya da bu durumu kaldırır.',
+    delete: 'Seçili tokenlerdeki efekti kaldırır. Tokenler haritada kalır.',
     status: 'Her efekti, sayfasını ve çalışıp çalışmadığını listeler.',
     settings: 'Ayarları gösterir.',
     set: 'Bir ayarı değiştirir: language, gmPagePreview, intensity, maxSpawnsPerSecond veya showReadyMessage.',
     rescan:
-      'PageFX veya NullFX adlı yeni jetonları devralır ve jetonları silinmiş efektleri unutur.',
+      'PageFX veya NullFX adlı yeni tokenleri devralır ve tokenleri silinmiş efektleri unutur.',
     journal: '“Yardım” ve “Komut Paneli” belgelerini yeniden oluşturur.',
     help: 'Bu listeyi gösterir.',
     handout: 'Tüm talimatlar “{help}” belgesinde, tek tıklamalık düğmeler “{deck}” belgesinde.',
@@ -264,13 +264,13 @@ const TRANSLATION = {
     menuDesc: 'Ana menü sayfanızdaki efektleri listeler. “Durum” hepsini listeler.',
     newTitle: 'Yeni',
     newDesc:
-      'Önce haritada bir veya daha fazla jeton seçin. Aura 1’leri efektin dolduracağı alan olur.',
+      'Önce haritada bir veya daha fazla token seçin. Aura 1’leri efektin dolduracağı alan olur.',
     selectedTitle: 'Seçili efektler',
-    selectedDesc: 'Haritada efekt jetonlarını seçin, sonra bir düğmeye basın.',
+    selectedDesc: 'Haritada efekt tokenlerini seçin, sonra bir düğmeye basın.',
     allTitle: 'Her şey',
     allDesc: 'Tüm efektleri beklet veya hepsini yeniden başlat.',
     toolsTitle: 'Araçlar',
-    toolsDesc: 'Kopyalanan veya silinen jetonları algıla ve bu belgeleri yeniden oluştur.',
+    toolsDesc: 'Kopyalanan veya silinen tokenleri algıla ve bu belgeleri yeniden oluştur.',
     footer: 'Tüm talimatlar için “{help}” belgesine bakın.',
   },
   handout: {
@@ -279,16 +279,16 @@ const TRANSLATION = {
     footer: 'Tek tıklamalık kontroller için “{deck}” belgesini kullanın.',
     overview: {
       heading: 'Genel Bakış',
-      body: 'PageFX haritanın bir alanını süregiden efektlerle doldurur: yağmur, kar, köz, buhar, ateş böcekleri ve daha fazlası. Her efektin yerini bir jeton belirler ve jetonun Aura 1’i alandır. Efektler, bölünmüş bir grubun gönderildiği sayfalar da dahil olmak üzere oyuncu bulunan her sayfada çalışır ve oyuncular ayrılınca durur. Her şey sohbet menülerinden ayarlanır; tetikleyiciler de savaş turları geçtikçe veya jetonlar hareket ettikçe efektleri başlatıp durdurabilir.',
+      body: 'PageFX haritanın bir alanını süregiden efektlerle doldurur: yağmur, kar, köz, buhar, ateş böcekleri ve daha fazlası. Her efektin yerini bir token belirler ve tokenin Aura 1’i alandır. Efektler, bölünmüş bir grubun gönderildiği sayfalar da dahil olmak üzere oyuncu bulunan her sayfada çalışır ve oyuncular ayrılınca durur. Her şey sohbet menülerinden ayarlanır; tetikleyiciler de savaş turları geçtikçe veya tokenler hareket ettikçe efektleri başlatıp durdurabilir.',
       demo: 'Kısa bir tanıtım videosu izleyin (sürüm 1’den)',
       video: 'Nasıl yapılır videosunu izleyin',
     },
     quickStart: {
       heading: 'Hızlı Başlangıç',
       steps: [
-        'Efektin olacağı yere bir jeton koyun (GM katmanı onu oyunculardan gizler) ve seçin.',
+        'Efektin olacağı yere bir token koyun (GM katmanı onu oyunculardan gizler) ve seçin.',
         '!pagefx presets yazın veya Komut Paneli’ni açıp “Hazır ayarlar” düğmesine tıklayın, ardından “Şiddetli yağmur” gibi bir hazır ayara tıklayın.',
-        'Efektin dolduracağı alanı belirlemek için jetonun Aura 1’ini yeniden boyutlandırın. Aura oyunculardan gizlidir.',
+        'Efektin dolduracağı alanı belirlemek için tokenin Aura 1’ini yeniden boyutlandırın. Aura oyunculardan gizlidir.',
         'Oyuncuları sayfaya taşıyın. Efekt başlar ve onlar ayrılınca yeniden durur.',
         'Menüyü açmak için !pagefx yazın ve bir efekti değiştirmek için “Düzenle” düğmesine tıklayın.',
       ],
@@ -296,7 +296,7 @@ const TRANSLATION = {
     effects: {
       heading: 'Efektler',
       points: [
-        'Bir efekt, bir jeton ile PageFX’in sakladığı ayarlardan oluşur. Efekti taşımak için jetonu taşıyın, alanı değiştirmek için Aura 1’ini değiştirin. Jetonu silmek efekti de siler.',
+        'Bir efekt, bir token ile PageFX’in sakladığı ayarlardan oluşur. Efekti taşımak için tokeni taşıyın, alanı değiştirmek için Aura 1’ini değiştirin. Tokeni silmek efekti de siler.',
         'Her efektin bir veya daha fazla katmanı vardır. Her katman, en kısa ve en uzun süresi arasında rastgele beklemelerle tek bir şeyi tekrar tekrar oluşturur.',
         'Bir katman yerleşik bir Roll20 efekti (burn-fire gibi tür ve renk), oyunda kayıtlı bir özel FX veya JSON olarak yapıştırılmış bir özel FX tanımı oluşturabilir. Tanımdaki eksik değerler doldurulur, bu yüzden kısa bir tanım da çizilir.',
         'Işın benzeri efektler (beam, breath, splatter ve açısı -1 olan özel FX’ler) iki nokta arasında çizilir. Yönleri rastgeledir ya da sabit sayıda kare yatay ve aşağıdır.',
@@ -308,9 +308,9 @@ const TRANSLATION = {
     aiming: {
       heading: 'Nişan alma ve çapalar',
       points: [
-        'Işın benzeri bir katmana yön vermek yerine nişan aldırılabilir: bir jetona, bir jetonun Aura 1’inin herhangi bir yerine, en yakın oyuncu jetonuna ya da efektin tetikleyicilerinden birini çalıştıran jetona. Efekt kartındaki Jetona nişan al ve Nişan al düğmelerini ya da !pagefx target komutunu kullanın. Hedef sayfada değilse katman kendi yönünü kullanır.',
+        'Işın benzeri bir katmana yön vermek yerine nişan aldırılabilir: bir tokene, bir tokenin Aura 1’inin herhangi bir yerine, en yakın oyuncu tokenine ya da efektin tetikleyicilerinden birini çalıştıran tokene. Efekt kartındaki Tokene nişan al ve Nişan al düğmelerini ya da !pagefx target komutunu kullanın. Hedef sayfada değilse katman kendi yönünü kullanır.',
         'Parçacık efektlerine nişan alınamaz: Roll20, değiştirilmiş bir özel FX’i oyunculara göndermek için birkaç saniye harcar.',
-        'Hiçbir şey seçili değilken Yeni efekt’e basarsanız sayfanızın ortasında GM katmanına bir nişan jetonu konur; efektin olması gereken yere taşımaya hazırdır. Nişan görseli, elinizdeki efekt jetonlarına aynı görünümü verir.',
+        'Hiçbir şey seçili değilken Yeni efekt’e basarsanız sayfanızın ortasında GM katmanına bir nişan tokeni konur; efektin olması gereken yere taşımaya hazırdır. Nişan görseli, elinizdeki efekt tokenlerine aynı görünümü verir.',
       ],
     },
     pages: {
@@ -338,23 +338,23 @@ const TRANSLATION = {
         'Bir tetikleyici, bir şey olduğunda efekti başlatır, durdurur, açıp kapatır veya oynatır. Tetikleyicileri efektin kartından ya da !pagefx trigger add ile ekleyin.',
       points: [
         'Her turda: Roll20 tur numarası tutmaz; bu yüzden sıra listesi son kayıttan yeniden en üste ilerletildiğinde yeni tur başlar. “Round” adlı özel bir sıra listesi kaydı varsa onun yerine o kullanılır. Kaç turda bir olacağını veya tek bir turu seçin. Bir savaşın ilk turu değişiklik sayılmaz.',
-        'Sırası gelince: seçilen bir jeton sıra listesinin en üstüne geldiğinde. Düğmeye tıklamadan önce jetonu haritada seçin.',
-        'Jeton girince veya çıkınca: bir jeton efektin alanına ya da seçtiğiniz başka bir jetonun Aura 1’ine girdiğinde veya oradan çıktığında. Varsayılan olarak yalnızca oyuncuların kontrol ettiği jetonlar sayılır; herhangi bir jetonu seçebilir veya adlar verebilirsiniz.',
+        'Sırası gelince: seçilen bir token sıra listesinin en üstüne geldiğinde. Düğmeye tıklamadan önce tokeni haritada seçin.',
+        'Token girince veya çıkınca: bir token efektin alanına ya da seçtiğiniz başka bir tokenin Aura 1’ine girdiğinde veya oradan çıktığında. Varsayılan olarak yalnızca oyuncuların kontrol ettiği tokenler sayılır; herhangi bir tokeni seçebilir veya adlar verebilirsiniz.',
         '“Art arda oynat” efekti aynı anda birkaç kez oluşturur. “Yalnızca ilk sefer” tetikleyicinin yalnızca bir kez çalışmasını sağlar.',
-        'Başka bir Mod bir jetonu taşıdığında Roll20 Mod’lara hiçbir şey bildirmez. Jeton taşıyan Mod’lar ardından PageFX.checkToken(token) çağırabilir.',
+        'Başka bir Mod bir tokeni taşıdığında Roll20 Mod’lara hiçbir şey bildirmez. Token taşıyan Mod’lar ardından PageFX.checkToken(token) çağırabilir.',
       ],
     },
     nullAreas: {
       heading: 'Efektsiz Alanlar',
       points: [
-        'Efektsiz alan, fırtınadaki bir evin içi gibi hiçbir efektin oluşmadığı bir jetondur. Alanı, jetonun kendisi ve Aura 1’idir.',
-        'Jetonu seçin ve menüde veya Komut Paneli’nde “Efektsiz alan” düğmesine tıklayın. Sürüm 1’deki gibi NullFX adlı jetonlar da efektsiz alandır.',
+        'Efektsiz alan, fırtınadaki bir evin içi gibi hiçbir efektin oluşmadığı bir tokendir. Alanı, tokenin kendisi ve Aura 1’idir.',
+        'Tokeni seçin ve menüde veya Komut Paneli’nde “Efektsiz alan” düğmesine tıklayın. Sürüm 1’deki gibi NullFX adlı tokenler da efektsiz alandır.',
       ],
     },
     commands: {
       heading: 'Komutlar',
       intro:
-        'Bu komutları yalnızca GM’ler kullanabilir. Seçili jetonlara veya --ids ile verilen jetonlara etki ederler. Katman komutları, --layer aksini belirtmedikçe katman 1’e etki eder. Diğer Mod’lar da bu komutları gönderebilir; yanıtlar GM’ye gider.',
+        'Bu komutları yalnızca GM’ler kullanabilir. Seçili tokenlere veya --ids ile verilen tokenlere etki ederler. Katman komutları, --layer aksini belirtmedikçe katman 1’e etki eder. Diğer Mod’lar da bu komutları gönderebilir; yanıtlar GM’ye gider.',
       colCommand: 'Komut',
       colDesc: 'Ne yapar',
     },
@@ -378,7 +378,7 @@ const TRANSLATION = {
     api: {
       heading: 'Diğer Mod’lar İçin',
       intro:
-        'PageFX bir PageFX nesnesi yayımlar. Bir işlevin jeton aldığı yerlerde jetonun kimliği de kullanılabilir.',
+        'PageFX bir PageFX nesnesi yayımlar. Bir işlevin token aldığı yerlerde tokenin kimliği de kullanılabilir.',
       colFunction: 'İşlev',
       colDesc: 'Ne yapar',
       rows: {
@@ -391,19 +391,19 @@ const TRANSLATION = {
           'Işın benzeri bir katmana nişan aldırır: "nearest", "trigger", {token: id}, {area: id} veya yönüne dönmek için null. create() da bir target seçeneği alır.',
         fire: 'Bir efekti şimdi oluşturur.',
         create:
-          'Bir jetonu name, fx, interval, direction ve intensity seçenekleriyle efekte dönüştürür ya da efekti kaldırır.',
+          'Bir tokeni name, fx, interval, direction ve intensity seçenekleriyle efekte dönüştürür ya da efekti kaldırır.',
         getEffect:
           'Bir efekti okur, efektleri (bir sayfadakileri) listeler veya bir efektin çalışıp çalışmadığını sorar.',
         registerPreset: 'Bu oturum için bir hazır ayar ekler veya hazır ayarları listeler.',
         checkToken:
-          'Mod’unuzun taşıdığı bir jetonu giriş ve çıkış tetikleyicilerine karşı denetler.',
+          'Mod’unuzun taşıdığı bir tokeni giriş ve çıkış tetikleyicilerine karşı denetler.',
       },
     },
     upgrading: {
       heading: 'Sürüm 1’den Yükseltme',
       points: [
-        'PageFX ve NullFX adlı jetonlar ilk başlatmada devralınır ve eskisi gibi çalışmaya devam eder.',
-        'Bir efekti sohbetten değiştirene kadar onu hâlâ jetonunun GM Notes alanı, Bar 1 (oluşturmalar arası süre) ve Bar 2 (ışın yönü) yönetir, yasak işareti de hâlâ onu kapatır. Sohbetten değiştirdiğiniz anda GM Notes ve çubuklar yeniden sizindir.',
+        'PageFX ve NullFX adlı tokenler ilk başlatmada devralınır ve eskisi gibi çalışmaya devam eder.',
+        'Bir efekti sohbetten değiştirene kadar onu hâlâ tokeninin GM Notes alanı, Bar 1 (oluşturmalar arası süre) ve Bar 2 (ışın yönü) yönetir, yasak işareti de hâlâ onu kapatır. Sohbetten değiştirdiğiniz anda GM Notes ve çubuklar yeniden sizindir.',
         'Sürüm 1 efektleri yalnızca oyuncu şeridi sayfasında çiziyor ve kayıtlı özel FX’leri iki kez oluşturuyordu. İkisi de düzeltildi.',
         'Sürüm 1 komutları hâlâ çalışır:',
       ],
@@ -442,18 +442,18 @@ const TRANSLATION = {
     eachRound: 'Her yeni turda',
     everyRounds: 'Her {n} turda bir',
     onRound: '{n}. turda',
-    turn: '{name} jetonunun sırası başladığında',
+    turn: '{name} tokeninin sırası başladığında',
     enter: '{who} {area} içine girdiğinde',
     leave: '{who} {area} dışına çıktığında',
     areaSelf: 'bu efektin alanı',
-    areaSelected: 'seçili jetonun aurası',
-    areaOf: '{name} jetonunun aurası',
-    unnamed: 'bir jeton',
+    areaSelected: 'seçili tokenin aurası',
+    areaOf: '{name} tokeninin aurası',
+    unnamed: 'bir token',
     once: '(yalnızca ilk sefer)',
     onceUsed: '(yalnızca ilk sefer, zaten kullanıldı)',
     who: {
-      players: 'bir oyuncu jetonu',
-      all: 'herhangi bir jeton',
+      players: 'bir oyuncu tokeni',
+      all: 'herhangi bir token',
     },
     action: {
       start: 'başlat',
@@ -512,8 +512,8 @@ const TRANSLATION = {
   },
   errors: {
     unknownCommand: 'Bilinmeyen komut: {command}',
-    noEffects: 'Bir veya daha fazla PageFX jetonu seçin ya da kimliklerini --ids ile verin.',
-    selectToken: 'Önce bir veya daha fazla jeton seçin ya da kimliklerini --ids ile verin.',
+    noEffects: 'Bir veya daha fazla PageFX tokeni seçin ya da kimliklerini --ids ile verin.',
+    selectToken: 'Önce bir veya daha fazla token seçin ya da kimliklerini --ids ile verin.',
     unknownIds: 'Bunlar PageFX efekti değil: {ids}',
     badSetting: 'Bilinmeyen ayar veya değer: {setting} {value}',
     noLayer: '“{name}” efektinde {n}. katman yok.',
@@ -526,8 +526,8 @@ const TRANSLATION = {
     badDirection: 'random ya da yatay ve aşağı kare sayısı verin, örneğin: !pagefx direction 2 -1',
     badTarget:
       '!pagefx target token <token id>, target area <token id>, target nearest, target trigger veya target none kullanın.',
-    targetMissing: 'Bu jeton artık oyunda değil.',
-    targetOtherPage: 'Nişan alınacak jeton, “{name}” ile aynı sayfada olmalı.',
+    targetMissing: 'Bu token artık oyunda değil.',
+    targetOtherPage: 'Nişan alınacak token, “{name}” ile aynı sayfada olmalı.',
     targetNotBeam:
       'Yalnızca ışın benzeri efektlere (beam, breath, splatter veya angle -1 olan özel FX) nişan alınabilir. Önce “{name}” efektinin ne oluşturduğunu değiştirin.',
     noReticle: 'PageFX’in bu kopyasında nişan görseli yok.',
@@ -538,8 +538,8 @@ const TRANSLATION = {
     triggerUsage:
       '!pagefx trigger add <round|turn|enter|leave> <start|stop|toggle|fire|burst> [every=2] [round=3] [count=5] [who=players|all|named] [names=A;B] [area=self|selected] [once] veya !pagefx trigger remove <number> kullanın.',
     triggerToken:
-      'Önce bu tetikleyicinin ilgili olduğu jetonu haritada seçin ya da token=<id> verin.',
-    triggerNames: 'Jeton adlarını names= ile, ; ile ayırarak verin (örneğin names=Goblin;Orc).',
+      'Önce bu tetikleyicinin ilgili olduğu tokeni haritada seçin ya da token=<id> verin.',
+    triggerNames: 'Token adlarını names= ile, ; ile ayırarak verin (örneğin names=Goblin;Orc).',
     tooManyTriggers: 'Bir efektin en fazla {max} tetikleyicisi olabilir.',
     noTrigger: '“{name}” efektinde {n}. tetikleyici yok.',
     journalUsage: '!pagefx journal rebuild kullanın.',

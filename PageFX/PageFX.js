@@ -5,7 +5,7 @@
  * Name: PageFX
  * Script: PageFX.js
  * Version: 2.1.0
- * Built: 2026-12-12T11:11:08.515Z
+ * Built: 2026-12-12T14:32:45.157Z
  */
 const PageFXMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const PageFXMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'PageFX';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T11:11:08.515Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T14:32:45.157Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -239,7 +239,7 @@ const PageFXMod = (() => {
       targetSet: 'Teiken verander: {count}.',
       iconSet: 'Teikenkruis-beeld aan {count} token(s) gegee.',
       anchorCreated:
-        'Nuwe effek op ’n teikenkruis-token in die middel van jou bladsy, op die SL-laag. Skuif dit na waar die effek moet wees.',
+        'Nuwe effek op ’n teikenkruis-token in die middel van jou bladsy, op die GM-laag. Skuif dit na waar die effek moet wees.',
       areaSet: 'Gebied verander: {count}.',
       intensitySet: 'Intensiteit verander: {count}.',
       layerAdded: 'Laag bygevoeg: {count}.',
@@ -295,7 +295,7 @@ const PageFXMod = (() => {
       aimTrigger: 'Die token wat ’n sneller laat afgaan het',
       aimNone: 'Niks (gebruik die rigting)',
       v1Note:
-        'Hierdie effek volg steeds sy token se SL-notas (“GM Notes”) en stawe, soos in PageFX 1.x. As jy dit hier verander, hou dit op.',
+        'Hierdie effek volg steeds sy token se GM-notas (“GM Notes”) en stawe, soos in PageFX 1.x. As jy dit hier verander, hou dit op.',
       preset: 'Voorinstelling',
       presetsHint:
         'Kies een of meer tokens op die kaart en klik dan op ’n voorinstelling. Tokens wat nog nie effekte is nie, word effekte, en hulle Aura 1 is die gebied wat die voorinstelling vul.',
@@ -396,7 +396,7 @@ const PageFXMod = (() => {
       language: 'Taal',
       globalIntensity: 'Intensiteit vir alle effekte',
       gmPreviewHint:
-        'Wanneer dit aan is, loop effekte ook op die bladsy waarna elke SL kyk, selfs sonder spelers daar.',
+        'Wanneer dit aan is, loop effekte ook op die bladsy waarna elke GM kyk, selfs sonder spelers daar.',
       maxSpawnsHint:
         'Effekte word uitgedun op ’n bladsy wat vir meer vra. Roll20 bly glad tot omtrent 60.',
       showReadyMessage: {
@@ -418,7 +418,7 @@ const PageFXMod = (() => {
       nullAreas: 'Effekvrye gebiede',
       noEffects:
         'Nog geen effekte nie. Kies ’n token en tik !pagefx create, of maak die kieslys oop met !pagefx.',
-      gmPreview: 'SL-bladsyvoorskou',
+      gmPreview: 'GM-bladsyvoorskou',
       intensity: 'Intensiteit',
       maxSpawns: 'Maks. verskynings per sekonde, per bladsy',
     },
@@ -489,7 +489,7 @@ const PageFXMod = (() => {
       quickStart: {
         heading: 'Vinnige begin',
         steps: [
-          'Sit ’n token waar die effek moet wees (op die SL-laag bly dit vir spelers versteek) en kies dit.',
+          'Sit ’n token waar die effek moet wees (op die GM-laag bly dit vir spelers versteek) en kies dit.',
           'Tik !pagefx presets, of maak die opdragpaneel oop en klik op Voorinstellings, en klik dan op ’n voorinstelling soos Swaar reën.',
           'Verander die grootte van die token se Aura 1 om die gebied te stel wat die effek vul. Die aura is vir spelers versteek.',
           'Skuif die spelers na die bladsy. Die effek begin, en hou weer op wanneer hulle weggaan.',
@@ -513,15 +513,15 @@ const PageFXMod = (() => {
         points: [
           '’n Straalagtige laag kan gerig word in plaas van ’n rigting te kry: op ’n token, enige plek in ’n token se Aura 1, op die naaste spelertoken, of op die token wat een van die effek se snellers laat afgaan het. Gebruik die knoppies Rig op ’n token en Rig op die effek se infokaart, of !pagefx target. Wanneer die teiken nie op die bladsy is nie, gebruik die laag sy rigting.',
           'Deeltjie-effekte kan nie gerig word nie: Roll20 neem ’n paar sekondes om ’n veranderde eie FX na die spelers te stuur.',
-          'Klik Nuwe effek terwyl niks gekies is nie om ’n teikenkruis-token op die SL-laag in die middel van jou bladsy te plaas, gereed om te skuif na waar die effek moet wees. Teikenkruis-beeld gee effek-tokens wat jy reeds het dieselfde voorkoms.',
+          'Klik Nuwe effek terwyl niks gekies is nie om ’n teikenkruis-token op die GM-laag in die middel van jou bladsy te plaas, gereed om te skuif na waar die effek moet wees. Teikenkruis-beeld gee effek-tokens wat jy reeds het dieselfde voorkoms.',
         ],
       },
       pages: {
         heading: 'Op watter bladsye effekte loop',
         points: [
           'Effekte loop op die bladsy met die spelerslint en op elke bladsy waarheen ’n speler apart geskuif is.',
-          'Skakel SL-bladsyvoorskou aan om effekte ook te laat loop op die bladsy waarna elke SL kyk, sodat jy hulle sonder spelers kan uittoets.',
-          'Elke bladsy kry hoogstens Maks. verskynings per sekonde (30 by verstek). As effekte vir meer vra, word sommige verskynings oorgeslaan, en die SL word een keer laat weet.',
+          'Skakel GM-bladsyvoorskou aan om effekte ook te laat loop op die bladsy waarna elke GM kyk, sodat jy hulle sonder spelers kan uittoets.',
+          'Elke bladsy kry hoogstens Maks. verskynings per sekonde (30 by verstek). As effekte vir meer vra, word sommige verskynings oorgeslaan, en die GM word een keer laat weet.',
           'Wanneer ’n ander Mod die spelerslint skuif of die groep verdeel, sê Roll20 vir niemand nie, daarom kyk PageFX elke paar sekondes en haal dit in.',
         ],
       },
@@ -557,7 +557,7 @@ const PageFXMod = (() => {
       commands: {
         heading: 'Opdragte',
         intro:
-          'Net SL’e kan hierdie opdragte gebruik. Hulle werk op die gekose tokens, of op die tokens wat met --ids gegee is. Laagopdragte werk op laag 1 tensy --layer iets anders sê. Ander Mods kan hulle ook stuur; antwoorde gaan na die SL.',
+          'Net GM’e kan hierdie opdragte gebruik. Hulle werk op die gekose tokens, of op die tokens wat met --ids gegee is. Laagopdragte werk op laag 1 tensy --layer iets anders sê. Ander Mods kan hulle ook stuur; antwoorde gaan na die GM.',
         colCommand: 'Opdrag',
         colDesc: 'Wat dit doen',
       },
@@ -569,7 +569,7 @@ const PageFXMod = (() => {
         colDesc: 'Wat dit doen',
         rows: {
           language: 'Die taal van PageFX se kieslyste, boodskappe en uitdeelstukke.',
-          gmPagePreview: 'Laat effekte ook loop op die bladsy waarna elke SL kyk (by verstek af).',
+          gmPagePreview: 'Laat effekte ook loop op die bladsy waarna elke GM kyk (by verstek af).',
           intensity: 'Vermenigvuldig hoe gereeld elke effek verskyn (1 by verstek).',
           maxSpawnsPerSecond:
             'Die meeste verskynings op een bladsy elke sekonde, 1 tot 60 (30 by verstek).',
@@ -603,7 +603,7 @@ const PageFXMod = (() => {
         heading: 'Opgradering van weergawe 1',
         points: [
           'Tokens met die naam PageFX en NullFX word met die eerste begin oorgeneem en werk soos voorheen.',
-          'Totdat jy ’n effek in die klets verander, word dit steeds deur sy token se SL-notas (“GM Notes”), Bar 1 (tyd tussen verskynings) en Bar 2 (straalrigting) beheer, en die statusmerker interdiction skakel dit steeds af. Sodra jy dit in die klets verander, is die SL-notas en stawe weer joune.',
+          'Totdat jy ’n effek in die klets verander, word dit steeds deur sy token se GM-notas (“GM Notes”), Bar 1 (tyd tussen verskynings) en Bar 2 (straalrigting) beheer, en die statusmerker interdiction skakel dit steeds af. Sodra jy dit in die klets verander, is die GM-notas en stawe weer joune.',
           'Weergawe 1 het effekte net op die spelerslintbladsy geteken, en gestoorde eie FX twee keer laat verskyn. Albei is reggestel.',
           'Die opdragte van weergawe 1 werk steeds:',
         ],
@@ -613,7 +613,7 @@ const PageFXMod = (() => {
       troubleshooting: {
         heading: 'Probleemoplossing',
         points: [
-          '’n Effek loop nie: maak sy infokaart oop. Die reël Toestand sê hoekom: af, onderbreek, geen effek gekies nie, kan nie loop nie (met die rede), of nie op ’n aktiewe bladsy nie (geen spelers daar nie; skakel SL-bladsyvoorskou aan om dit uit te toets).',
+          '’n Effek loop nie: maak sy infokaart oop. Die reël Toestand sê hoekom: af, onderbreek, geen effek gekies nie, kan nie loop nie (met die rede), of nie op ’n aktiewe bladsy nie (geen spelers daar nie; skakel GM-bladsyvoorskou aan om dit uit te toets).',
           'Jy sien niks: baie klein of kortstondige deeltjies is moeilik om op ’n besige kaart te sien. Probeer ’n voorinstelling, verhoog die intensiteit, of maak die gebied kleiner.',
           'Effekte lyk yl: die bladsy is dalk by Maks. verskynings per sekonde. Verlaag ’n paar intensiteite, of verhoog die limiet.',
           'Effekte het opgehou nadat ’n bladsy of speletjie gekopieer is: gebruik Soek weer.',
@@ -1843,7 +1843,7 @@ const PageFXMod = (() => {
       effect: 'Efekt: {name}',
     },
     welcome: {
-      body: 'PageFX {version} je nainstalován. Vyberte token na mapě a stiskněte Předvolby, aby se jeho oblast zaplnila deštěm, žhavými uhlíky, světluškami a dalším, nebo otevřete nabídku.',
+      body: 'PageFX {version} je nainstalován. Vyberte žeton na mapě a stiskněte Předvolby, aby se jeho oblast zaplnila deštěm, žhavými uhlíky, světluškami a dalším, nebo otevřete nabídku.',
     },
     ready: {
       body: 'PageFX {version} je připraven.',
@@ -1852,9 +1852,9 @@ const PageFXMod = (() => {
     messages: {
       readyHint: 'Nabídku otevřete příkazem !pagefx.',
       adopted:
-        'Z tokenů PageFX 1.x převzato efektů: {effects}, oblastí bez efektů: {nulls}. Fungují dál jako dřív.',
+        'Ze žetonů PageFX 1.x převzato efektů: {effects}, oblastí bez efektů: {nulls}. Fungují dál jako dřív.',
       rescanned:
-        'Nové prohledání našlo nové efekty ({effects}) a nové oblasti bez efektů ({nulls}) a zapomnělo efekty ({dropped}), jejichž tokeny byly smazány.',
+        'Nové prohledání našlo nové efekty ({effects}) a nové oblasti bez efektů ({nulls}) a zapomnělo efekty ({dropped}), jejichž žetony byly smazány.',
       allPaused: 'Všechny efekty jsou pozastavené. Znovu je spustíte příkazem !pagefx resume.',
       allResumed: 'Efekty opět běží.',
       turnedOn: 'Zapnuto: {count}.',
@@ -1864,15 +1864,15 @@ const PageFXMod = (() => {
       resumed: 'Obnoveno: {count}.',
       fired: 'Vypuštěno efektů: {count}.',
       created: 'Nové efekty: {count}. Na kartě každého z nich vyberte, co má vypouštět.',
-      deleted: 'Odebrané efekty: {count}. Jejich tokeny zůstaly na mapě.',
+      deleted: 'Odebrané efekty: {count}. Jejich žetony zůstaly na mapě.',
       renamed: 'Přejmenováno: {count}.',
       fxSet: 'Efekt změněn: {count}.',
       intervalSet: 'Časování změněno: {count}.',
       directionSet: 'Směr změněn: {count}.',
       targetSet: 'Zaměření změněno: {count}.',
-      iconSet: 'Obrázek zaměřovače dostalo tokenů: {count}.',
+      iconSet: 'Obrázek zaměřovače dostalo žetonů: {count}.',
       anchorCreated:
-        'Nový efekt na tokenu se zaměřovačem uprostřed vaší stránky, na vrstvě PJ. Přesuňte ho tam, kde má efekt být.',
+        'Nový efekt na žetonu se zaměřovačem uprostřed vaší stránky, na vrstvě PJ. Přesuňte ho tam, kde má efekt být.',
       areaSet: 'Oblast změněna: {count}.',
       intensitySet: 'Intenzita změněna: {count}.',
       layerAdded: 'Vrstva přidána: {count}.',
@@ -1900,10 +1900,10 @@ const PageFXMod = (() => {
       effectCount: 'efekty: {count}',
       actions: 'Nový',
       selectHint:
-        'Nejprve vyberte token na mapě a pak stiskněte Nový efekt nebo Oblast bez efektů. Token určuje, kde se efekt objeví; jeho „Aura 1“ je oblast.',
+        'Nejprve vyberte žeton na mapě a pak stiskněte Nový efekt nebo Oblast bez efektů. Žeton určuje, kde se efekt objeví; jeho „Aura 1“ je oblast.',
       state: 'Stav',
       area: 'Oblast',
-      areaValue: '{radius} {units} za okrajem tokenu, {shape}',
+      areaValue: '{radius} {units} za okrajem žetonu, {shape}',
       circle: 'kruh',
       square: 'čtverec',
       circleOption: 'Kruh',
@@ -1917,25 +1917,25 @@ const PageFXMod = (() => {
       directionOffset: 'končí o {dx}, {dy} políček dál',
       target: {
         token: 'zaměřeno na {name}',
-        area: 'zaměřeno na oblast tokenu {name}',
-        nearest: 'zaměřeno na nejbližší token hráče',
-        trigger: 'zaměřeno na token, který spustil spouštěč',
+        area: 'zaměřeno na oblast žetonu {name}',
+        nearest: 'zaměřeno na nejbližší žeton hráče',
+        trigger: 'zaměřeno na žeton, který spustil spouštěč',
       },
       targetOr: '{target}, nebo {direction}, když není na stránce',
-      aimToken: 'Samotný token',
+      aimToken: 'Samotný žeton',
       aimArea: 'Kdekoli v jeho Aura 1',
-      aimNearest: 'Nejbližší token hráče',
-      aimTrigger: 'Token, který spustil spouštěč',
+      aimNearest: 'Nejbližší žeton hráče',
+      aimTrigger: 'Žeton, který spustil spouštěč',
       aimNone: 'Nic (použít směr)',
       v1Note:
-        'Tento efekt se stále řídí poli „GM Notes“ a lištami svého tokenu jako v PageFX 1.x. Když ho změníte tady, přestane to platit.',
+        'Tento efekt se stále řídí poli „GM Notes“ a lištami svého žetonu jako v PageFX 1.x. Když ho změníte tady, přestane to platit.',
       preset: 'Předvolba',
       presetsHint:
-        'Vyberte na mapě jeden nebo více tokenů a pak stiskněte předvolbu. Tokeny, které ještě nejsou efekty, se jimi stanou, a jejich „Aura 1“ je oblast, kterou předvolba vyplní.',
+        'Vyberte na mapě jeden nebo více žetonů a pak stiskněte předvolbu. Žetony, které ještě nejsou efekty, se jimi stanou, a jejich „Aura 1“ je oblast, kterou předvolba vyplní.',
       triggers: 'Spouštěče',
       noTriggers: 'Žádné spouštěče: efekt běží vždy, když jsou na jeho stránce hráči.',
       triggerHint:
-        'Pro spouštěč tahu nebo oblast podle jiného tokenu nejprve vyberte ten token na mapě.',
+        'Pro spouštěč tahu nebo oblast podle jiného žetonu nejprve vyberte ten žeton na mapě.',
       yes: 'Ano',
       no: 'Ne',
     },
@@ -1964,7 +1964,7 @@ const PageFXMod = (() => {
       timing: 'Časování',
       random: 'Náhodný směr',
       offset: 'Nastavit směr',
-      aimToken: 'Zaměřit na token',
+      aimToken: 'Zaměřit na žeton',
       aim: 'Zaměřit',
       icon: 'Obrázek zaměřovače',
       addLayer: 'Přidat vrstvu',
@@ -1977,8 +1977,8 @@ const PageFXMod = (() => {
       rebuild: 'Obnovit podklady',
       onRound: 'Každé kolo',
       onTurn: 'Na tahu',
-      onEnter: 'Token vstoupí',
-      onLeave: 'Token odejde',
+      onEnter: 'Žeton vstoupí',
+      onLeave: 'Žeton odejde',
       menu: 'Nabídka',
       change: 'Změnit',
       hideReady: 'Skrýt při načtení',
@@ -2011,19 +2011,19 @@ const PageFXMod = (() => {
       dx: 'Políčka doprava ke konci (záporné číslo doleva)',
       dy: 'Políčka dolů ke konci (záporné číslo nahoru)',
       aimAt: 'Zaměřit na',
-      aimToken: 'Token, na který zaměřit',
+      aimToken: 'Žeton, na který zaměřit',
       name: 'Název efektu',
-      radius: 'Poloměr oblasti za okrajem tokenu v jednotkách stránky',
+      radius: 'Poloměr oblasti za okrajem žetonu v jednotkách stránky',
       shape: 'Tvar oblasti',
       intensity: 'Intenzita ({min} až {max})',
       maxSpawns: 'Vypuštění za sekundu na jedné stránce (1 až {max})',
       preset: 'Předvolba',
       then: 'Potom',
       every: 'Po kolika kolech',
-      who: 'Které tokeny se počítají',
+      who: 'Které žetony se počítají',
       area: 'Které oblasti se to týká',
       once: 'Jen poprvé?',
-      confirmDelete: 'Smazat tento efekt? Token zůstane na mapě.',
+      confirmDelete: 'Smazat tento efekt? Žeton zůstane na mapě.',
     },
     settings: {
       language: 'Jazyk',
@@ -2050,7 +2050,7 @@ const PageFXMod = (() => {
       broken: 'Nemůže běžet',
       nullAreas: 'Oblasti bez efektů',
       noEffects:
-        'Zatím žádné efekty. Vyberte token a napište !pagefx create, nebo otevřete nabídku příkazem !pagefx.',
+        'Zatím žádné efekty. Vyberte žeton a napište !pagefx create, nebo otevřete nabídku příkazem !pagefx.',
       gmPreview: 'Náhled stránky PJ',
       intensity: 'Intenzita',
       maxSpawns: 'Max. vypuštění za sekundu na stránku',
@@ -2058,9 +2058,9 @@ const PageFXMod = (() => {
     help: {
       menu: 'Otevře nabídku: efekty na vaší stránce a tlačítka pro všechno ostatní.',
       create:
-        'Udělá z vybraných tokenů efekty. Jejich „Aura 1“ je oblast; pokud ji nemají, přidá se.',
+        'Udělá z vybraných žetonů efekty. Jejich „Aura 1“ je oblast; pokud ji nemají, přidá se.',
       edit: 'Zobrazí kartu každého vybraného efektu s tlačítky pro jeho změnu.',
-      preset: 'Dá vybraným tokenům předvolbu; pokud je třeba, nejprve z nich udělá efekty.',
+      preset: 'Dá vybraným žetonům předvolbu; pokud je třeba, nejprve z nich udělá efekty.',
       presets: 'Vypíše předvolby podle balíčků.',
       switches:
         'Zapne nebo vypne vybrané efekty, nebo je pozastaví a obnoví. Když není nic vybráno, on a resume znovu spustí vše a off a pause vše zastaví (jako !pageFX on a off ve verzi 1).',
@@ -2071,9 +2071,9 @@ const PageFXMod = (() => {
       direction:
         'U paprskovitých efektů nastaví, kde každé vypuštění končí: random, nebo počet políček doprava a dolů od místa, kde začíná.',
       target:
-        'Zaměří paprskovitou vrstvu na token, kamkoli do Aura 1 tokenu, na nejbližší token hráče nebo na token, který spustil spouštěč; none se vrátí ke směru.',
-      icon: 'Dá vybraným tokenům efektů obrázek zaměřovače PageFX. Pokud nic není vybráno, create umístí nový token se zaměřovačem doprostřed vaší stránky.',
-      area: 'Nastaví oblast: poloměr „Aura 1“ tokenu v jednotkách stránky a její tvar.',
+        'Zaměří paprskovitou vrstvu na žeton, kamkoli do Aura 1 žetonu, na nejbližší žeton hráče nebo na žeton, který spustil spouštěč; none se vrátí ke směru.',
+      icon: 'Dá vybraným žetonům efektů obrázek zaměřovače PageFX. Pokud nic není vybráno, create umístí nový žeton se zaměřovačem doprostřed vaší stránky.',
+      area: 'Nastaví oblast: poloměr „Aura 1“ žetonu v jednotkách stránky a její tvar.',
       intensity:
         'Násobí, jak často se vybrané efekty vypouštějí (0,1 až 5). S global ji změní pro všechny efekty.',
       name: 'Přejmenuje vybrané efekty.',
@@ -2081,13 +2081,13 @@ const PageFXMod = (() => {
       triggerAdd:
         'Přidá spouštěč: při round, turn, enter nebo leave provede start, stop, toggle, fire nebo burst. Volby: every=2, round=3, count=5, who=players|all|named, names=A;B, area=selected, once.',
       triggerRemove: 'Odebere z vybraných efektů jeden spouštěč nebo všechny.',
-      null: 'Udělá z vybraných tokenů oblasti bez efektů, kde se nikdy nic neobjeví, nebo to zruší.',
-      delete: 'Odebere efekt z vybraných tokenů. Tokeny zůstanou na mapě.',
+      null: 'Udělá z vybraných žetonů oblasti bez efektů, kde se nikdy nic neobjeví, nebo to zruší.',
+      delete: 'Odebere efekt z vybraných žetonů. Žetony zůstanou na mapě.',
       status: 'Vypíše všechny efekty, jejich stránky a zda běží.',
       settings: 'Zobrazí nastavení.',
       set: 'Změní nastavení: language, gmPagePreview, intensity, maxSpawnsPerSecond nebo showReadyMessage.',
       rescan:
-        'Převezme nové tokeny pojmenované PageFX nebo NullFX a zapomene efekty, jejichž tokeny byly smazány.',
+        'Převezme nové žetony pojmenované PageFX nebo NullFX a zapomene efekty, jejichž žetony byly smazány.',
       journal: 'Znovu vytvoří podklady „Nápověda“ a „Panel příkazů“.',
       help: 'Zobrazí tento seznam.',
       handout: 'Úplný návod je v podkladu „{help}“; tlačítka na jedno kliknutí jsou v „{deck}“.',
@@ -2098,13 +2098,13 @@ const PageFXMod = (() => {
       menuDesc: 'Hlavní nabídka ukazuje efekty na vaší stránce. Stav ukazuje všechny.',
       newTitle: 'Nový',
       newDesc:
-        'Nejprve vyberte na mapě jeden nebo více tokenů. Jejich „Aura 1“ se stane oblastí, kterou efekt vyplní.',
+        'Nejprve vyberte na mapě jeden nebo více žetonů. Jejich „Aura 1“ se stane oblastí, kterou efekt vyplní.',
       selectedTitle: 'Vybrané efekty',
-      selectedDesc: 'Vyberte na mapě tokeny efektů a pak stiskněte tlačítko.',
+      selectedDesc: 'Vyberte na mapě žetony efektů a pak stiskněte tlačítko.',
       allTitle: 'Všechno',
       allDesc: 'Zastavte všechny efekty, nebo je všechny znovu spusťte.',
       toolsTitle: 'Nástroje',
-      toolsDesc: 'Převezměte zkopírované tokeny, zapomeňte smazané a znovu vytvořte tyto podklady.',
+      toolsDesc: 'Převezměte zkopírované žetony, zapomeňte smazané a znovu vytvořte tyto podklady.',
       footer: 'Úplný návod najdete v podkladu „{help}“.',
     },
     handout: {
@@ -2113,16 +2113,16 @@ const PageFXMod = (() => {
       footer: 'Ovládání na jedno kliknutí najdete v podkladu „{deck}“.',
       overview: {
         heading: 'Přehled',
-        body: 'PageFX vyplní oblast mapy efekty, které neustále pokračují: déšť, sníh, žhavé uhlíky, pára, světlušky a další. Místo každého efektu určuje token a jeho „Aura 1“ je oblast. Efekty běží na každé stránce, kde jsou hráči, včetně stránek, kam byla poslána rozdělená družina, a zastaví se, když hráči odejdou. Vše se nastavuje z nabídek v chatu a spouštěče mohou efekty spouštět nebo zastavovat, jak běží kola boje nebo jak se pohybují tokeny.',
+        body: 'PageFX vyplní oblast mapy efekty, které neustále pokračují: déšť, sníh, žhavé uhlíky, pára, světlušky a další. Místo každého efektu určuje žeton a jeho „Aura 1“ je oblast. Efekty běží na každé stránce, kde jsou hráči, včetně stránek, kam byla poslána rozdělená družina, a zastaví se, když hráči odejdou. Vše se nastavuje z nabídek v chatu a spouštěče mohou efekty spouštět nebo zastavovat, jak běží kola boje nebo jak se pohybují žetony.',
         demo: 'Podívejte se na krátké demo (z verze 1)',
         video: 'Podívejte se na návodné video',
       },
       quickStart: {
         heading: 'Rychlý start',
         steps: [
-          'Umístěte token tam, kde má efekt být (ve vrstvě PJ zůstane hráčům skrytý), a vyberte ho.',
+          'Umístěte žeton tam, kde má efekt být (ve vrstvě PJ zůstane hráčům skrytý), a vyberte ho.',
           'Napište !pagefx presets, nebo otevřete Panel příkazů a klikněte na Předvolby, pak klikněte na předvolbu, třeba Silný déšť.',
-          'Změnou velikosti „Aura 1“ tokenu nastavte oblast, kterou efekt vyplní. Aura je hráčům skrytá.',
+          'Změnou velikosti „Aura 1“ žetonu nastavte oblast, kterou efekt vyplní. Aura je hráčům skrytá.',
           'Přesuňte hráče na stránku. Efekt se spustí a zase se zastaví, když odejdou.',
           'Napište !pagefx pro otevření nabídky a kliknutím na Upravit u efektu ho změňte.',
         ],
@@ -2130,7 +2130,7 @@ const PageFXMod = (() => {
       effects: {
         heading: 'Efekty',
         points: [
-          'Efekt je token a k němu nastavení, která si PageFX pamatuje. Posunutím tokenu posunete efekt a změnou jeho „Aura 1“ změníte oblast. Smazáním tokenu smažete efekt.',
+          'Efekt je žeton a k němu nastavení, která si PageFX pamatuje. Posunutím žetonu posunete efekt a změnou jeho „Aura 1“ změníte oblast. Smazáním žetonu smažete efekt.',
           'Každý efekt má jednu nebo více vrstev. Každá vrstva vypouští jednu věc, znovu a znovu, s náhodným čekáním mezi nejkratší a nejdelší dobou.',
           'Vrstva může vypouštět vestavěný efekt Roll20 (typ a barva, třeba burn-fire), vlastní FX uložené ve hře, nebo definici vlastního FX vloženou jako JSON. Chybějící hodnoty v definici se doplní, takže i krátká definice se vykreslí.',
           'Paprskovité efekty (beam, breath, splatter a vlastní FX s úhlem -1) se kreslí mezi dvěma body. Jejich směr je náhodný, nebo daný pevným počtem políček doprava a dolů.',
@@ -2142,9 +2142,9 @@ const PageFXMod = (() => {
       aiming: {
         heading: 'Zaměřování a kotvy',
         points: [
-          'Paprskovitou vrstvu lze místo směru zaměřit: na token, kamkoli do Aura 1 tokenu, na nejbližší token hráče nebo na token, který spustil některý ze spouštěčů efektu. Použijte tlačítka Zaměřit na token a Zaměřit na kartě efektu, nebo !pagefx target. Když cíl není na stránce, vrstva použije svůj směr.',
+          'Paprskovitou vrstvu lze místo směru zaměřit: na žeton, kamkoli do Aura 1 žetonu, na nejbližší žeton hráče nebo na žeton, který spustil některý ze spouštěčů efektu. Použijte tlačítka Zaměřit na žeton a Zaměřit na kartě efektu, nebo !pagefx target. Když cíl není na stránce, vrstva použije svůj směr.',
           'Částicové efekty zaměřit nelze: Roll20 posílá změněný vlastní FX hráčům několik sekund.',
-          'Když stisknete Nový efekt bez výběru, umístí se token se zaměřovačem na vrstvu PJ doprostřed vaší stránky, připravený k přesunu tam, kde má efekt být. Obrázek zaměřovače dá stejný vzhled tokenům efektů, které už máte.',
+          'Když stisknete Nový efekt bez výběru, umístí se žeton se zaměřovačem na vrstvu PJ doprostřed vaší stránky, připravený k přesunu tam, kde má efekt být. Obrázek zaměřovače dá stejný vzhled žetonům efektů, které už máte.',
         ],
       },
       pages: {
@@ -2172,23 +2172,23 @@ const PageFXMod = (() => {
           'Spouštěč efekt spustí, zastaví, přepne nebo vypustí, když se něco stane. Přidáte je z karty efektu nebo příkazem !pagefx trigger add.',
         points: [
           'Každé kolo: Roll20 nevede číslo kola, takže kolo začne, když se pořadí tahů posune z posledního záznamu zpět na začátek. Pokud v pořadí tahů je vlastní záznam pojmenovaný „Round“, použije se místo toho on. Zvolte každých několik kol, nebo jedno konkrétní kolo. První kolo boje se jako změna nepočítá.',
-          'Na tahu: když se zvolený token dostane na začátek pořadí tahů. Před kliknutím na tlačítko vyberte token na mapě.',
-          'Token vstoupí nebo odejde: když token vstoupí do oblasti efektu nebo z ní odejde, případně do „Aura 1“ jiného tokenu, který vyberete. Ve výchozím stavu se počítají jen tokeny ovládané hráčem; můžete zvolit jakýkoli token nebo zadat jména.',
+          'Na tahu: když se zvolený žeton dostane na začátek pořadí tahů. Před kliknutím na tlačítko vyberte žeton na mapě.',
+          'Žeton vstoupí nebo odejde: když žeton vstoupí do oblasti efektu nebo z ní odejde, případně do „Aura 1“ jiného žetonu, který vyberete. Ve výchozím stavu se počítají jen žetony ovládané hráčem; můžete zvolit jakýkoli žeton nebo zadat jména.',
           'Vypustit dávku vypustí efekt několikrát najednou. Jen poprvé zajistí, že se spouštěč aktivuje jen jednou.',
-          'Roll20 Modům nic neřekne, když jiný Mod posune token. Mody, které posouvají tokeny, mohou potom zavolat PageFX.checkToken(token).',
+          'Roll20 Modům nic neřekne, když jiný Mod posune žeton. Mody, které posouvají žetony, mohou potom zavolat PageFX.checkToken(token).',
         ],
       },
       nullAreas: {
         heading: 'Oblasti bez efektů',
         points: [
-          'Oblast bez efektů je token, kde se nikdy žádný efekt neobjeví, třeba vnitřek domu za bouře. Její oblastí je token a jeho „Aura 1“.',
-          'Vyberte token a klikněte na Oblast bez efektů v nabídce nebo v Panelu příkazů. Tokeny pojmenované NullFX, jako ve verzi 1, jsou také oblasti bez efektů.',
+          'Oblast bez efektů je žeton, kde se nikdy žádný efekt neobjeví, třeba vnitřek domu za bouře. Její oblastí je žeton a jeho „Aura 1“.',
+          'Vyberte žeton a klikněte na Oblast bez efektů v nabídce nebo v Panelu příkazů. Žetony pojmenované NullFX, jako ve verzi 1, jsou také oblasti bez efektů.',
         ],
       },
       commands: {
         heading: 'Příkazy',
         intro:
-          'Tyto příkazy mohou používat jen PJ. Působí na vybrané tokeny nebo na tokeny zadané pomocí --ids. Příkazy pro vrstvy působí na vrstvu 1, pokud --layer neurčí jinak. Mohou je posílat i jiné Mody; odpovědi jdou PJ.',
+          'Tyto příkazy mohou používat jen PJ. Působí na vybrané žetony nebo na žetony zadané pomocí --ids. Příkazy pro vrstvy působí na vrstvu 1, pokud --layer neurčí jinak. Mohou je posílat i jiné Mody; odpovědi jdou PJ.',
         colCommand: 'Příkaz',
         colDesc: 'Co dělá',
       },
@@ -2211,7 +2211,7 @@ const PageFXMod = (() => {
       },
       api: {
         heading: 'Pro jiné Mody',
-        intro: 'PageFX zveřejňuje objekt PageFX. Kde funkce přijímá token, funguje i ID tokenu.',
+        intro: 'PageFX zveřejňuje objekt PageFX. Kde funkce přijímá žeton, funguje i ID žetonu.',
         colFunction: 'Funkce',
         colDesc: 'Co dělá',
         rows: {
@@ -2224,17 +2224,17 @@ const PageFXMod = (() => {
             'Zaměří paprskovitou vrstvu: "nearest", "trigger", {token: id}, {area: id} nebo null pro její směr. create() přijímá také volbu target.',
           fire: 'Hned vypustí jeden efekt.',
           create:
-            'Udělá z tokenu efekt s volbami name, fx, interval, direction a intensity; nebo efekt odebere.',
+            'Udělá ze žetonu efekt s volbami name, fx, interval, direction a intensity; nebo efekt odebere.',
           getEffect: 'Přečte efekt, vypíše efekty (na jedné stránce) nebo zjistí, zda efekt běží.',
           registerPreset: 'Přidá předvolbu pro tuto relaci, nebo je vypíše.',
-          checkToken: 'Zkontroluje token, který váš Mod posunul, vůči spouštěčům vstupu a odchodu.',
+          checkToken: 'Zkontroluje žeton, který váš Mod posunul, vůči spouštěčům vstupu a odchodu.',
         },
       },
       upgrading: {
         heading: 'Přechod z verze 1',
         points: [
-          'Tokeny pojmenované PageFX a NullFX se při prvním spuštění převezmou a fungují dál jako dřív.',
-          'Dokud efekt nezměníte z chatu, stále ho řídí pole „GM Notes“ jeho tokenu, „Bar 1“ (doba mezi vypuštěními) a „Bar 2“ (směr paprsku) a značka interdiction ho stále vypíná. Jakmile ho změníte z chatu, pole „GM Notes“ a lišty jsou zase vaše.',
+          'Žetony pojmenované PageFX a NullFX se při prvním spuštění převezmou a fungují dál jako dřív.',
+          'Dokud efekt nezměníte z chatu, stále ho řídí pole „GM Notes“ jeho žetonu, „Bar 1“ (doba mezi vypuštěními) a „Bar 2“ (směr paprsku) a značka interdiction ho stále vypíná. Jakmile ho změníte z chatu, pole „GM Notes“ a lišty jsou zase vaše.',
           'Verze 1 kreslila efekty jen na stránce s hráčskou záložkou a uložená vlastní FX vypouštěla dvakrát. Obojí je opraveno.',
           'Příkazy verze 1 stále fungují:',
         ],
@@ -2277,14 +2277,14 @@ const PageFXMod = (() => {
       enter: 'Když {who} vstoupí do {area}',
       leave: 'Když {who} odejde z {area}',
       areaSelf: 'oblasti tohoto efektu',
-      areaSelected: 'aury vybraného tokenu',
-      areaOf: 'aury tokenu {name}',
-      unnamed: 'token',
+      areaSelected: 'aury vybraného žetonu',
+      areaOf: 'aury žetonu {name}',
+      unnamed: 'žeton',
       once: '(jen poprvé)',
       onceUsed: '(jen poprvé, už použito)',
       who: {
-        players: 'token hráče',
-        all: 'jakýkoli token',
+        players: 'žeton hráče',
+        all: 'jakýkoli žeton',
       },
       action: {
         start: 'spustit',
@@ -2343,8 +2343,8 @@ const PageFXMod = (() => {
     },
     errors: {
       unknownCommand: 'Neznámý příkaz: {command}',
-      noEffects: 'Vyberte jeden nebo více tokenů PageFX, nebo zadejte jejich ID pomocí --ids.',
-      selectToken: 'Nejprve vyberte jeden nebo více tokenů, nebo zadejte jejich ID pomocí --ids.',
+      noEffects: 'Vyberte jeden nebo více žetonů PageFX, nebo zadejte jejich ID pomocí --ids.',
+      selectToken: 'Nejprve vyberte jeden nebo více žetonů, nebo zadejte jejich ID pomocí --ids.',
       unknownIds: 'Toto nejsou efekty PageFX: {ids}',
       badSetting: 'Neznámé nastavení nebo hodnota: {setting} {value}',
       noLayer: '„{name}“ nemá vrstvu {n}.',
@@ -2356,9 +2356,9 @@ const PageFXMod = (() => {
       badDirection:
         'Zadejte random, nebo počet políček doprava a dolů, například: !pagefx direction 2 -1',
       badTarget:
-        'Použijte !pagefx target token <token id>, target area <token id>, target nearest, target trigger nebo target none.',
-      targetMissing: 'Tento token už ve hře není.',
-      targetOtherPage: 'Token, na který se zaměřuje, musí být na stejné stránce jako „{name}“.',
+        'Použijte !pagefx target token <ID žetonu>, target area <ID žetonu>, target nearest, target trigger nebo target none.',
+      targetMissing: 'Tento žeton už ve hře není.',
+      targetOtherPage: 'Žeton, na který se zaměřuje, musí být na stejné stránce jako „{name}“.',
       targetNotBeam:
         'Zaměřit lze jen paprskovité efekty (beam, breath, splatter nebo vlastní FX s úhlem -1). Nejprve změňte, co „{name}“ vypouští.',
       noReticle: 'Tato kopie PageFX nemá obrázek zaměřovače.',
@@ -2369,9 +2369,9 @@ const PageFXMod = (() => {
       triggerUsage:
         'Použijte !pagefx trigger add <round|turn|enter|leave> <start|stop|toggle|fire|burst> [every=2] [round=3] [count=5] [who=players|all|named] [names=A;B] [area=self|selected] [once], nebo !pagefx trigger remove <number>.',
       triggerToken:
-        'Nejprve vyberte na mapě token, kterého se tento spouštěč týká, nebo zadejte token=<id>.',
+        'Nejprve vyberte na mapě žeton, kterého se tento spouštěč týká, nebo zadejte token=<id>.',
       triggerNames:
-        'Zadejte jména tokenů pomocí names=, oddělená znakem ; (například names=Goblin;Orc).',
+        'Zadejte jména žetonů pomocí names=, oddělená znakem ; (například names=Goblin;Orc).',
       tooManyTriggers: 'Efekt může mít nanejvýš {max} spouštěčů.',
       noTrigger: '„{name}“ nemá spouštěč {n}.',
       journalUsage: 'Použijte !pagefx journal rebuild.',
@@ -2420,7 +2420,7 @@ const PageFXMod = (() => {
       targetSet: 'Sigte ændret: {count}.',
       iconSet: 'Sigtekorn-billede givet til {count} token(s).',
       anchorCreated:
-        'Ny effekt på en sigtekorn-token midt på din side, på SL-laget. Flyt den derhen, hvor effekten skal være.',
+        'Ny effekt på en sigtekorn-token midt på din side, på GM-laget. Flyt den derhen, hvor effekten skal være.',
       areaSet: 'Område ændret: {count}.',
       intensitySet: 'Intensitet ændret: {count}.',
       layerAdded: 'Lag tilføjet: {count}.',
@@ -2476,7 +2476,7 @@ const PageFXMod = (() => {
       aimTrigger: 'Den token, der satte en udløser i gang',
       aimNone: 'Intet (brug retningen)',
       v1Note:
-        'Denne effekt følger stadig sin tokens SL-noter (»GM Notes«) og bjælker, som i PageFX 1.x. Hvis du ændrer den her, stopper det.',
+        'Denne effekt følger stadig sin tokens GM-noter (»GM Notes«) og bjælker, som i PageFX 1.x. Hvis du ændrer den her, stopper det.',
       preset: 'Skabelon',
       presetsHint:
         'Vælg en eller flere tokens på kortet, og tryk så på en skabelon. Tokens, der endnu ikke er effekter, bliver til effekter, og deres Aura 1 er det område, skabelonen fylder.',
@@ -2577,12 +2577,12 @@ const PageFXMod = (() => {
       language: 'Sprog',
       globalIntensity: 'Intensitet for alle effekter',
       gmPreviewHint:
-        'Når den er slået til, kører effekter også på den side, hver SL kigger på, selv uden spillere der.',
+        'Når den er slået til, kører effekter også på den side, hver GM kigger på, selv uden spillere der.',
       maxSpawnsHint:
         'Effekterne tyndes ud på en side, der beder om flere. Roll20 kører glat op til omkring 60.',
       showReadyMessage: {
         label: 'Vis klar-beskeden ved indlæsning',
-        desc: 'Når den er slået til, hvisker PageFX et klar-kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+        desc: 'Når den er slået til, hvisker PageFX et klar-kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
       },
     },
     status: {
@@ -2599,7 +2599,7 @@ const PageFXMod = (() => {
       nullAreas: 'Effektfrie områder',
       noEffects:
         'Ingen effekter endnu. Vælg en token og skriv !pagefx create, eller åbn menuen med !pagefx.',
-      gmPreview: 'SL-sideforhåndsvisning',
+      gmPreview: 'GM-sideforhåndsvisning',
       intensity: 'Intensitet',
       maxSpawns: 'Maks. spawns i sekundet pr. side',
     },
@@ -2670,7 +2670,7 @@ const PageFXMod = (() => {
       quickStart: {
         heading: 'Kom hurtigt i gang',
         steps: [
-          'Sæt en token, hvor effekten skal være (på SL-laget er den skjult for spillerne), og vælg den.',
+          'Sæt en token, hvor effekten skal være (på GM-laget er den skjult for spillerne), og vælg den.',
           'Skriv !pagefx presets, eller åbn kommandopanelet og klik på Skabeloner, og klik så på en skabelon som Kraftig regn.',
           'Ændr størrelsen på tokenens Aura 1 for at bestemme det område, effekten fylder. Auraen er skjult for spillerne.',
           'Flyt spillerne til siden. Effekten starter og stopper igen, når de går.',
@@ -2694,15 +2694,15 @@ const PageFXMod = (() => {
         points: [
           'Et strålelignende lag kan rettes i stedet for at få en retning: mod en token, et vilkårligt sted i en tokens Aura 1, mod den nærmeste spillertoken eller mod den token, der satte en af effektens udløsere i gang. Brug knapperne Ret mod en token og Ret mod på effektens infokort, eller !pagefx target. Når målet ikke er på siden, bruger laget sin retning.',
           'Partikeleffekter kan ikke rettes: Roll20 bruger nogle sekunder på at sende en ændret egen FX til spillerne.',
-          'Tryk på Ny effekt uden at have valgt noget for at placere en sigtekorn-token på SL-laget midt på din side, klar til at flytte derhen, hvor effekten skal være. Sigtekorn-billede giver effekt-tokens, du allerede har, det samme udseende.',
+          'Tryk på Ny effekt uden at have valgt noget for at placere en sigtekorn-token på GM-laget midt på din side, klar til at flytte derhen, hvor effekten skal være. Sigtekorn-billede giver effekt-tokens, du allerede har, det samme udseende.',
         ],
       },
       pages: {
         heading: 'Hvilke sider der kører',
         points: [
           'Effekter kører på siden med spillerbåndet og på hver side, som en spiller er flyttet til for sig selv.',
-          'Slå SL-sideforhåndsvisning til for også at køre effekter på den side, hver SL kigger på, så du kan prøve dem uden spillere.',
-          'Hver side får højst Maks. spawns i sekundet (30 som standard). Beder effekterne om flere, springes nogle spawns over, og SL får besked én gang.',
+          'Slå GM-sideforhåndsvisning til for også at køre effekter på den side, hver GM kigger på, så du kan prøve dem uden spillere.',
+          'Hver side får højst Maks. spawns i sekundet (30 som standard). Beder effekterne om flere, springes nogle spawns over, og GM får besked én gang.',
           'Når en anden Mod flytter spillerbåndet eller deler gruppen, siger Roll20 det ikke til nogen. Derfor kigger PageFX efter med få sekunders mellemrum og indhenter det.',
         ],
       },
@@ -2738,7 +2738,7 @@ const PageFXMod = (() => {
       commands: {
         heading: 'Kommandoer',
         intro:
-          'Kun SL’er kan bruge disse kommandoer. De virker på de valgte tokens eller på de tokens, der er angivet med --ids. Lagkommandoer virker på lag 1, medmindre --layer siger andet. Andre Mods kan også sende dem; svarene går til SL.',
+          'Kun GM’er kan bruge disse kommandoer. De virker på de valgte tokens eller på de tokens, der er angivet med --ids. Lagkommandoer virker på lag 1, medmindre --layer siger andet. Andre Mods kan også sende dem; svarene går til GM.',
         colCommand: 'Kommando',
         colDesc: 'Hvad den gør',
       },
@@ -2750,7 +2750,7 @@ const PageFXMod = (() => {
         colDesc: 'Hvad den gør',
         rows: {
           language: 'Sproget i PageFX’ menuer, beskeder og handouts.',
-          gmPagePreview: 'Kør også effekter på den side, hver SL kigger på (fra som standard).',
+          gmPagePreview: 'Kør også effekter på den side, hver GM kigger på (fra som standard).',
           intensity: 'Ganger, hvor ofte hver effekt spawner (1 som standard).',
           maxSpawnsPerSecond: 'Flest spawns på én side i sekundet, 1 til 60 (30 som standard).',
           showReadyMessage:
@@ -2783,7 +2783,7 @@ const PageFXMod = (() => {
         heading: 'Opgradering fra version 1',
         points: [
           'Tokens med navnet PageFX og NullFX overtages ved første start og virker som før.',
-          'Indtil du ændrer en effekt fra chatten, styres den stadig af sin tokens SL-noter (»GM Notes«), Bar 1 (tid mellem spawns) og Bar 2 (strålens retning), og statusmarkøren interdiction slår den stadig fra. Når du ændrer den fra chatten, er SL-noterne og bjælkerne dine igen.',
+          'Indtil du ændrer en effekt fra chatten, styres den stadig af sin tokens GM-noter (»GM Notes«), Bar 1 (tid mellem spawns) og Bar 2 (strålens retning), og statusmarkøren interdiction slår den stadig fra. Når du ændrer den fra chatten, er GM-noterne og bjælkerne dine igen.',
           'Version 1 tegnede kun effekter på siden med spillerbåndet og spawnede gemte egne FX to gange. Begge dele er rettet.',
           'Kommandoerne fra version 1 virker stadig:',
         ],
@@ -2793,7 +2793,7 @@ const PageFXMod = (() => {
       troubleshooting: {
         heading: 'Fejlfinding',
         points: [
-          'En effekt kører ikke: åbn dens infokort. Linjen Tilstand siger hvorfor: fra, på pause, ingen effekt valgt, kan ikke køre (med årsagen) eller ikke på en aktiv side (ingen spillere der; slå SL-sideforhåndsvisning til for at prøve den).',
+          'En effekt kører ikke: åbn dens infokort. Linjen Tilstand siger hvorfor: fra, på pause, ingen effekt valgt, kan ikke køre (med årsagen) eller ikke på en aktiv side (ingen spillere der; slå GM-sideforhåndsvisning til for at prøve den).',
           'Du ser intet: meget små eller kortlivede partikler er svære at se på et travlt kort. Prøv en skabelon, hæv intensiteten, eller gør området mindre.',
           'Effekterne ser tynde ud: siden er måske nået Maks. spawns i sekundet. Sænk nogle intensiteter, eller hæv grænsen.',
           'Effekterne stoppede efter kopiering af en side eller et spil: kør Søg igen.',
@@ -2968,7 +2968,7 @@ const PageFXMod = (() => {
       targetSet: 'Doel gewijzigd: {count}.',
       iconSet: 'Richtkruisafbeelding gegeven aan {count} token(s).',
       anchorCreated:
-        'Nieuw effect op een richtkruistoken midden op je pagina, in de SL-laag. Verplaats het naar waar het effect moet komen.',
+        'Nieuw effect op een richtkruistoken midden op je pagina, in de GM-laag. Verplaats het naar waar het effect moet komen.',
       areaSet: 'Gebied gewijzigd: {count}.',
       intensitySet: 'Intensiteit gewijzigd: {count}.',
       layerAdded: 'Laag toegevoegd: {count}.',
@@ -3024,7 +3024,7 @@ const PageFXMod = (() => {
       aimTrigger: 'Het token dat een trigger activeerde',
       aimNone: 'Niets (gebruik de richting)',
       v1Note:
-        'Dit effect volgt nog de SL-notities (‘GM Notes’) en balken van zijn token, zoals in PageFX 1.x. Als je het hier wijzigt, stopt dat.',
+        'Dit effect volgt nog de GM-notities (‘GM Notes’) en balken van zijn token, zoals in PageFX 1.x. Als je het hier wijzigt, stopt dat.',
       preset: 'Preset',
       presetsHint:
         'Selecteer een of meer tokens op de kaart en klik dan op een preset. Tokens die nog geen effect zijn, worden effecten, en hun Aura 1 is het gebied dat de preset vult.',
@@ -3125,7 +3125,7 @@ const PageFXMod = (() => {
       language: 'Taal',
       globalIntensity: 'Intensiteit voor alle effecten',
       gmPreviewHint:
-        'Als dit aan staat, lopen effecten ook op de pagina waar elke SL naar kijkt, zelfs als er geen spelers zijn.',
+        'Als dit aan staat, lopen effecten ook op de pagina waar elke GM naar kijkt, zelfs als er geen spelers zijn.',
       maxSpawnsHint:
         'Op een pagina die om meer vraagt, worden de effecten uitgedund. Roll20 blijft soepel tot ongeveer 60.',
       showReadyMessage: {
@@ -3147,7 +3147,7 @@ const PageFXMod = (() => {
       nullAreas: 'Effectvrije gebieden',
       noEffects:
         'Nog geen effecten. Selecteer een token en typ !pagefx create, of open het menu met !pagefx.',
-      gmPreview: 'SL-paginavoorbeeld',
+      gmPreview: 'GM-paginavoorbeeld',
       intensity: 'Intensiteit',
       maxSpawns: 'Maximum aantal spawns per seconde, per pagina',
     },
@@ -3184,13 +3184,13 @@ const PageFXMod = (() => {
       set: 'Wijzigt een instelling: language, gmPagePreview, intensity, maxSpawnsPerSecond of showReadyMessage.',
       rescan:
         'Neemt nieuwe tokens met de naam PageFX of NullFX over, en vergeet effecten waarvan de tokens verwijderd zijn.',
-      journal: 'Maakt de handouts met de uitleg en het commandopaneel opnieuw.',
+      journal: 'Maakt de handouts met de uitleg en het Command Deck opnieuw.',
       help: 'Toont deze lijst.',
       handout:
         'De volledige uitleg staat in de handout ‘{help}’; knoppen voor één klik staan in ‘{deck}’.',
     },
     deck: {
-      title: 'Commandopaneel',
+      title: 'Command Deck',
       menuTitle: 'Menu',
       menuDesc: 'Het hoofdmenu toont de effecten op jouw pagina. Status toont ze allemaal.',
       newTitle: 'Nieuw',
@@ -3217,8 +3217,8 @@ const PageFXMod = (() => {
       quickStart: {
         heading: 'Snel aan de slag',
         steps: [
-          'Zet een token waar het effect moet komen (op de SL-laag blijft het verborgen voor spelers) en selecteer het.',
-          'Typ !pagefx presets, of open het commandopaneel en klik op Presets, en klik dan op een preset zoals Zware regen.',
+          'Zet een token waar het effect moet komen (op de GM-laag blijft het verborgen voor spelers) en selecteer het.',
+          'Typ !pagefx presets, of open het Command Deck en klik op Presets, en klik dan op een preset zoals Zware regen.',
           'Pas de grootte van de Aura 1 van het token aan om het gebied te bepalen dat het effect vult. De aura is verborgen voor spelers.',
           'Verplaats de spelers naar de pagina. Het effect start, en stopt weer als ze vertrekken.',
           'Typ !pagefx om het menu te openen, en klik bij een effect op Bewerken om het te wijzigen.',
@@ -3241,15 +3241,15 @@ const PageFXMod = (() => {
         points: [
           'Een straalvormige laag kan op een doel worden gericht in plaats van een richting te krijgen: op een token, ergens in de Aura 1 van een token, op het dichtstbijzijnde spelerstoken of op het token dat een van de triggers van het effect activeerde. Gebruik de knoppen Richten op token en Richten op de infokaart van het effect, of !pagefx target. Als het doel niet op de pagina staat, gebruikt de laag zijn richting.',
           'Deeltjeseffecten kunnen niet worden gericht: Roll20 doet er een paar seconden over om een gewijzigde eigen FX naar de spelers te sturen.',
-          'Klik op Nieuw effect zonder selectie om een richtkruistoken in de SL-laag midden op je pagina te zetten, klaar om te verplaatsen naar waar het effect moet komen. Richtkruis geeft effecttokens die je al hebt hetzelfde uiterlijk.',
+          'Klik op Nieuw effect zonder selectie om een richtkruistoken in de GM-laag midden op je pagina te zetten, klaar om te verplaatsen naar waar het effect moet komen. Richtkruis geeft effecttokens die je al hebt hetzelfde uiterlijk.',
         ],
       },
       pages: {
         heading: 'Op welke pagina’s effecten lopen',
         points: [
           'Effecten lopen op de pagina met het spelerslint en op elke pagina waar een speler apart naartoe is verplaatst.',
-          'Zet SL-paginavoorbeeld aan om effecten ook te laten lopen op de pagina waar elke SL naar kijkt, zodat je ze zonder spelers kunt uitproberen.',
-          'Elke pagina krijgt hooguit het maximum aantal spawns per seconde (standaard 30). Vragen de effecten om meer, dan worden sommige spawns overgeslagen, en krijgt de SL één keer een melding.',
+          'Zet GM-paginavoorbeeld aan om effecten ook te laten lopen op de pagina waar elke GM naar kijkt, zodat je ze zonder spelers kunt uitproberen.',
+          'Elke pagina krijgt hooguit het maximum aantal spawns per seconde (standaard 30). Vragen de effecten om meer, dan worden sommige spawns overgeslagen, en krijgt de GM één keer een melding.',
           'Als een andere Mod het spelerslint verplaatst of de groep opsplitst, meldt Roll20 dat aan niemand. Daarom kijkt PageFX om de paar seconden en haalt het de achterstand in.',
         ],
       },
@@ -3279,13 +3279,13 @@ const PageFXMod = (() => {
         heading: 'Effectvrije gebieden',
         points: [
           'Een effectvrij gebied is een token waar nooit een effect spawnt, zoals de binnenkant van een huis in een storm. Zijn gebied is het token en zijn Aura 1.',
-          'Selecteer het token en klik op Effectvrij gebied in het menu of het commandopaneel. Tokens met de naam NullFX zijn, net als in versie 1, ook effectvrije gebieden.',
+          'Selecteer het token en klik op Effectvrij gebied in het menu of het Command Deck. Tokens met de naam NullFX zijn, net als in versie 1, ook effectvrije gebieden.',
         ],
       },
       commands: {
         heading: 'Commando’s',
         intro:
-          'Alleen SL’s kunnen deze commando’s gebruiken. Ze werken op de geselecteerde tokens, of op de tokens die met --ids zijn opgegeven. Laagcommando’s werken op laag 1, tenzij --layer iets anders zegt. Andere Mods kunnen ze ook sturen; antwoorden gaan naar de SL.',
+          'Alleen GM’s kunnen deze commando’s gebruiken. Ze werken op de geselecteerde tokens, of op de tokens die met --ids zijn opgegeven. Laagcommando’s werken op laag 1, tenzij --layer iets anders zegt. Andere Mods kunnen ze ook sturen; antwoorden gaan naar de GM.',
         colCommand: 'Commando',
         colDesc: 'Wat het doet',
       },
@@ -3298,7 +3298,7 @@ const PageFXMod = (() => {
         rows: {
           language: 'De taal van de menu’s, berichten en handouts van PageFX.',
           gmPagePreview:
-            'Laat effecten ook lopen op de pagina waar elke SL naar kijkt (standaard uit).',
+            'Laat effecten ook lopen op de pagina waar elke GM naar kijkt (standaard uit).',
           intensity: 'Vermenigvuldigt hoe vaak elk effect spawnt (standaard 1).',
           maxSpawnsPerSecond:
             'Het hoogste aantal spawns op één pagina per seconde, 1 tot 60 (standaard 30).',
@@ -3334,7 +3334,7 @@ const PageFXMod = (() => {
         heading: 'Upgraden vanaf versie 1',
         points: [
           'Tokens met de naam PageFX en NullFX worden bij de eerste start overgenomen en werken gewoon zoals voorheen.',
-          'Totdat je een effect via de chat wijzigt, sturen de SL-notities (‘GM Notes’), balk 1 (tijd tussen spawns) en balk 2 (straalrichting) van zijn token het nog aan, en zet de statusmarkering interdiction het nog uit. Zodra je het via de chat wijzigt, zijn de SL-notities en balken weer van jou.',
+          'Totdat je een effect via de chat wijzigt, sturen de GM-notities (‘GM Notes’), balk 1 (tijd tussen spawns) en balk 2 (straalrichting) van zijn token het nog aan, en zet de statusmarkering interdiction het nog uit. Zodra je het via de chat wijzigt, zijn de GM-notities en balken weer van jou.',
           'Versie 1 tekende effecten alleen op de pagina met het spelerslint, en spawnde opgeslagen eigen FX twee keer. Beide zijn opgelost.',
           'De commando’s van versie 1 werken nog steeds:',
         ],
@@ -3344,7 +3344,7 @@ const PageFXMod = (() => {
       troubleshooting: {
         heading: 'Problemen oplossen',
         points: [
-          'Een effect loopt niet: open zijn infokaart. De regel Toestand zegt waarom: uit, gepauzeerd, geen effect gekozen, kan niet lopen (met de reden), of niet op een actieve pagina (geen spelers daar; zet SL-paginavoorbeeld aan om het uit te proberen).',
+          'Een effect loopt niet: open zijn infokaart. De regel Toestand zegt waarom: uit, gepauzeerd, geen effect gekozen, kan niet lopen (met de reden), of niet op een actieve pagina (geen spelers daar; zet GM-paginavoorbeeld aan om het uit te proberen).',
           'Je ziet niets: heel kleine of kortlevende deeltjes zijn moeilijk te zien op een drukke kaart. Probeer een preset, verhoog de intensiteit, of maak het gebied kleiner.',
           'Effecten zien er dun uit: de pagina zit misschien aan het maximum aantal spawns per seconde. Verlaag een paar intensiteiten, of verhoog de limiet.',
           'Effecten gestopt na het kopiëren van een pagina of spel: gebruik Opnieuw zoeken.',
@@ -4037,7 +4037,7 @@ const PageFXMod = (() => {
       effect: 'Tehoste: {name}',
     },
     welcome: {
-      body: 'PageFX {version} on asennettu. Valitse nappula kartalta ja paina Valmisasetukset täyttääksesi sen alueen sateella, hehkuvilla kekäleillä, tulikärpäsillä ja muulla, tai avaa valikko.',
+      body: 'PageFX {version} on asennettu. Valitse token kartalta ja paina Valmisasetukset täyttääksesi sen alueen sateella, hehkuvilla kekäleillä, tulikärpäsillä ja muulla, tai avaa valikko.',
     },
     ready: {
       body: 'PageFX {version} on valmis.',
@@ -4046,9 +4046,9 @@ const PageFXMod = (() => {
     messages: {
       readyHint: 'Avaa valikko kirjoittamalla !pagefx.',
       adopted:
-        'Otettiin hallintaan {effects} tehoste(tta) ja {nulls} tehosteeton(ta) alue(tta) PageFX 1.x -nappuloista. Ne toimivat kuten ennenkin.',
+        'Otettiin hallintaan {effects} tehoste(tta) ja {nulls} tehosteeton(ta) alue(tta) PageFX 1.x -tokeneista. Ne toimivat kuten ennenkin.',
       rescanned:
-        'Uudelleenhaku löysi {effects} uutta tehostetta ja {nulls} uutta tehosteetonta aluetta, ja unohti {dropped} tehostetta, joiden nappulat oli poistettu.',
+        'Uudelleenhaku löysi {effects} uutta tehostetta ja {nulls} uutta tehosteetonta aluetta, ja unohti {dropped} tehostetta, joiden tokenit oli poistettu.',
       allPaused: 'Kaikki tehosteet ovat tauolla. Käynnistä ne uudelleen komennolla !pagefx resume.',
       allResumed: 'Tehosteet ovat taas käynnissä.',
       turnedOn: 'Kytketty päälle: {count}.',
@@ -4058,15 +4058,15 @@ const PageFXMod = (() => {
       resumed: 'Jatkettu: {count}.',
       fired: 'Tuotettiin {count} tehoste(tta).',
       created: 'Uusia tehosteita: {count}. Valitse kunkin kortilta, mitä se tuottaa.',
-      deleted: 'Poistettuja tehosteita: {count}. Niiden nappulat ovat yhä kartalla.',
+      deleted: 'Poistettuja tehosteita: {count}. Niiden tokenit ovat yhä kartalla.',
       renamed: 'Nimetty uudelleen: {count}.',
       fxSet: 'Tehoste vaihdettu: {count}.',
       intervalSet: 'Ajoitus vaihdettu: {count}.',
       directionSet: 'Suunta vaihdettu: {count}.',
       targetSet: 'Tähtäys muutettu: {count}.',
-      iconSet: 'Tähtäinkuva annettu nappuloille: {count}.',
+      iconSet: 'Tähtäinkuva annettu tokeneille: {count}.',
       anchorCreated:
-        'Uusi tehoste tähtäinnappulalla sivusi keskellä, pelinjohtajan tasolla. Siirrä se sinne, missä tehosteen pitää olla.',
+        'Uusi tehoste tähtäintokenilla sivusi keskellä, pelinjohtajan tasolla. Siirrä se sinne, missä tehosteen pitää olla.',
       areaSet: 'Alue vaihdettu: {count}.',
       intensitySet: 'Voimakkuus vaihdettu: {count}.',
       layerAdded: 'Kerros lisätty: {count}.',
@@ -4094,10 +4094,10 @@ const PageFXMod = (() => {
       effectCount: '{count} tehoste(tta)',
       actions: 'Uusi',
       selectHint:
-        'Valitse ensin nappula kartalta ja paina sitten Uusi tehoste tai Tehosteeton alue. Nappula merkitsee tehosteen paikan; sen "Aura 1" on alue.',
+        'Valitse ensin token kartalta ja paina sitten Uusi tehoste tai Tehosteeton alue. Token merkitsee tehosteen paikan; sen "Aura 1" on alue.',
       state: 'Tila',
       area: 'Alue',
-      areaValue: '{radius} {units} nappulan ympärillä, {shape}',
+      areaValue: '{radius} {units} tokenin ympärillä, {shape}',
       circle: 'ympyrä',
       square: 'neliö',
       circleOption: 'Ympyrä',
@@ -4112,24 +4112,24 @@ const PageFXMod = (() => {
       target: {
         token: 'tähtää kohteeseen {name}',
         area: 'tähtää kohteen {name} alueelle',
-        nearest: 'tähtää lähimpään pelaajan nappulaan',
-        trigger: 'tähtää nappulaan, joka käynnisti laukaisimen',
+        nearest: 'tähtää lähimpään pelaajan tokeniin',
+        trigger: 'tähtää tokeniin, joka käynnisti laukaisimen',
       },
       targetOr: '{target}, tai {direction}, kun se ei ole sivulla',
-      aimToken: 'Itse nappula',
+      aimToken: 'Itse token',
       aimArea: 'Mikä tahansa kohta sen Aura 1:ssä',
-      aimNearest: 'Lähin pelaajan nappula',
-      aimTrigger: 'Nappula, joka käynnisti laukaisimen',
+      aimNearest: 'Lähin pelaajan token',
+      aimTrigger: 'Token, joka käynnisti laukaisimen',
       aimNone: 'Ei mitään (käytä suuntaa)',
       v1Note:
-        'Tämä tehoste noudattaa yhä nappulansa "GM Notes" -kenttää ja palkkeja, kuten PageFX 1.x:ssä. Jos muutat sitä täällä, tämä loppuu.',
+        'Tämä tehoste noudattaa yhä tokeninsa "GM Notes" -kenttää ja palkkeja, kuten PageFX 1.x:ssä. Jos muutat sitä täällä, tämä loppuu.',
       preset: 'Valmisasetus',
       presetsHint:
-        'Valitse yksi tai useampi nappula kartalta ja paina sitten valmisasetusta. Nappuloista, jotka eivät vielä ole tehosteita, tulee tehosteita, ja niiden "Aura 1" on alue, jonka valmisasetus täyttää.',
+        'Valitse yksi tai useampi token kartalta ja paina sitten valmisasetusta. Tokeneista, jotka eivät vielä ole tehosteita, tulee tehosteita, ja niiden "Aura 1" on alue, jonka valmisasetus täyttää.',
       triggers: 'Laukaisimet',
       noTriggers: 'Ei laukaisimia: tehoste toimii aina, kun sen sivulla on pelaajia.',
       triggerHint:
-        'Vuorolaukaisinta tai toisen nappulan aluetta varten valitse ensin se nappula kartalta.',
+        'Vuorolaukaisinta tai toisen tokenin aluetta varten valitse ensin se token kartalta.',
       yes: 'Kyllä',
       no: 'Ei',
     },
@@ -4158,7 +4158,7 @@ const PageFXMod = (() => {
       timing: 'Ajoitus',
       random: 'Satunnainen suunta',
       offset: 'Aseta suunta',
-      aimToken: 'Tähtää nappulaan',
+      aimToken: 'Tähtää tokeniin',
       aim: 'Tähtää',
       icon: 'Tähtäinkuva',
       addLayer: 'Lisää kerros',
@@ -4171,8 +4171,8 @@ const PageFXMod = (() => {
       rebuild: 'Rakenna monisteet',
       onRound: 'Joka kierros',
       onTurn: 'Vuorolla',
-      onEnter: 'Nappula tulee',
-      onLeave: 'Nappula poistuu',
+      onEnter: 'Token tulee',
+      onLeave: 'Token poistuu',
       menu: 'Valikko',
       change: 'Vaihda',
       hideReady: 'Piilota latauksessa',
@@ -4205,19 +4205,19 @@ const PageFXMod = (() => {
       dx: 'Ruutuja vaakasuunnassa loppuun (negatiivinen = vasemmalle)',
       dy: 'Ruutuja pystysuunnassa loppuun (negatiivinen = ylös)',
       aimAt: 'Tähtää kohteeseen',
-      aimToken: 'Nappula, johon tähdätään',
+      aimToken: 'Token, johon tähdätään',
       name: 'Tehosteen nimi',
-      radius: 'Alueen säde nappulan ympärillä (sivun yksiköissä)',
+      radius: 'Alueen säde tokenin ympärillä (sivun yksiköissä)',
       shape: 'Alueen muoto',
       intensity: 'Voimakkuus ({min}–{max})',
       maxSpawns: 'Ilmentymiä sekunnissa yhdellä sivulla (1–{max})',
       preset: 'Valmisasetus',
       then: 'Sitten',
       every: 'Kuinka monen kierroksen välein',
-      who: 'Mitkä nappulat lasketaan',
+      who: 'Mitkä tokenit lasketaan',
       area: 'Mikä alue',
       once: 'Vain ensimmäisellä kerralla?',
-      confirmDelete: 'Poistetaanko tämä tehoste? Nappula jää kartalle.',
+      confirmDelete: 'Poistetaanko tämä tehoste? Token jää kartalle.',
     },
     settings: {
       language: 'Kieli',
@@ -4244,7 +4244,7 @@ const PageFXMod = (() => {
       broken: 'Ei voi toimia',
       nullAreas: 'Tehosteettomat alueet',
       noEffects:
-        'Ei vielä tehosteita. Valitse nappula ja kirjoita !pagefx create, tai avaa valikko komennolla !pagefx.',
+        'Ei vielä tehosteita. Valitse token ja kirjoita !pagefx create, tai avaa valikko komennolla !pagefx.',
       gmPreview: 'Pelinjohtajan sivun esikatselu',
       intensity: 'Voimakkuus',
       maxSpawns: 'Ilmentymiä enintään sekunnissa sivua kohden',
@@ -4252,10 +4252,10 @@ const PageFXMod = (() => {
     help: {
       menu: 'Avaa valikon: sivusi tehosteet ja painikkeet kaikkeen muuhun.',
       create:
-        'Tekee valituista nappuloista tehosteita. Niiden "Aura 1" on alue; sellainen lisätään, jos niillä ei ole sitä.',
+        'Tekee valituista tokeneista tehosteita. Niiden "Aura 1" on alue; sellainen lisätään, jos niillä ei ole sitä.',
       edit: 'Näyttää jokaisen valitun tehosteen kortin ja painikkeet sen muuttamiseen.',
       preset:
-        'Antaa valituille nappuloille valmisasetuksen ja tekee niistä ensin tehosteita tarvittaessa.',
+        'Antaa valituille tokeneille valmisasetuksen ja tekee niistä ensin tehosteita tarvittaessa.',
       presets: 'Luettelee valmisasetukset paketeittain.',
       switches:
         'Kytkee valitut tehosteet päälle tai pois, tai tauottaa ja jatkaa niitä. Kun mitään ei ole valittu, on ja resume käynnistävät kaiken uudelleen ja off ja pause pysäyttävät kaiken (kuten !pageFX on ja off tekivät versiossa 1).',
@@ -4266,9 +4266,9 @@ const PageFXMod = (() => {
       direction:
         'Sädemäisille tehosteille asettaa, mihin kukin ilmentymä päättyy: satunnaisesti tai tietyn ruutumäärän päähän vaaka- ja pystysuunnassa lähtöpisteestään.',
       target:
-        'Tähtää sädemäisen kerroksen nappulaan, mihin tahansa kohtaan nappulan Aura 1:ssä, lähimpään pelaajan nappulaan tai nappulaan, joka käynnisti laukaisimen; none palaa suuntaan.',
-      icon: 'Antaa valituille tehostenappuloille PageFX:n tähtäinkuvan. Jos mitään ei ole valittu, create asettaa uuden tähtäinnappulan sivusi keskelle.',
-      area: 'Asettaa alueen: nappulan "Aura 1" -säteen sivun yksiköissä sekä sen muodon.',
+        'Tähtää sädemäisen kerroksen tokeniin, mihin tahansa kohtaan tokenin Aura 1:ssä, lähimpään pelaajan tokeniin tai tokeniin, joka käynnisti laukaisimen; none palaa suuntaan.',
+      icon: 'Antaa valituille tehostetokeneille PageFX:n tähtäinkuvan. Jos mitään ei ole valittu, create asettaa uuden tähtäintokenin sivusi keskelle.',
+      area: 'Asettaa alueen: tokenin "Aura 1" -säteen sivun yksiköissä sekä sen muodon.',
       intensity:
         'Säätää kertoimella, kuinka usein valitut tehosteet tuottavat ilmentymiä (0.1–5). Sanalla global muuttaa sen kaikille tehosteille.',
       name: 'Nimeää valitut tehosteet uudelleen.',
@@ -4276,32 +4276,31 @@ const PageFXMod = (() => {
       triggerAdd:
         'Lisää laukaisimen: tilanteessa round, turn, enter tai leave tee start, stop, toggle, fire tai burst. Valinnat: every=2, round=3, count=5, who=players|all|named, names=A;B, area=selected, once.',
       triggerRemove: 'Poistaa yhden laukaisimen tai kaikki valituista tehosteista.',
-      null: 'Tekee valituista nappuloista tehosteettomia alueita, joihin ei koskaan ilmesty tehosteita, tai lopettaa sen.',
-      delete: 'Poistaa tehosteen valituista nappuloista. Nappulat jäävät kartalle.',
+      null: 'Tekee valituista tokeneista tehosteettomia alueita, joihin ei koskaan ilmesty tehosteita, tai lopettaa sen.',
+      delete: 'Poistaa tehosteen valituista tokeneista. Tokenit jäävät kartalle.',
       status: 'Luettelee kaikki tehosteet, niiden sivun ja sen, ovatko ne käynnissä.',
       settings: 'Näyttää asetukset.',
       set: 'Muuttaa asetusta: language, gmPagePreview, intensity, maxSpawnsPerSecond tai showReadyMessage.',
       rescan:
-        'Ottaa hallintaan uudet nappulat, joiden nimi on PageFX tai NullFX, ja unohtaa tehosteet, joiden nappulat on poistettu.',
-      journal: 'Rakentaa Ohje- ja Komentotaulu-monisteet uudelleen.',
+        'Ottaa hallintaan uudet tokenit, joiden nimi on PageFX tai NullFX, ja unohtaa tehosteet, joiden tokenit on poistettu.',
+      journal: 'Rakentaa Ohje- ja Komentopaneeli-monisteet uudelleen.',
       help: 'Näyttää tämän luettelon.',
       handout:
         'Täydet ohjeet ovat monisteessa "{help}"; yhden napsautuksen painikkeet ovat monisteessa "{deck}".',
     },
     deck: {
-      title: 'Komentotaulu',
+      title: 'Komentopaneeli',
       menuTitle: 'Valikko',
       menuDesc: 'Päävalikko luettelee sivusi tehosteet. Tila luettelee ne kaikki.',
       newTitle: 'Uusi',
       newDesc:
-        'Valitse ensin yksi tai useampi nappula kartalta. Niiden "Aura 1" on alue, jonka tehoste täyttää.',
+        'Valitse ensin yksi tai useampi token kartalta. Niiden "Aura 1" on alue, jonka tehoste täyttää.',
       selectedTitle: 'Valitut tehosteet',
-      selectedDesc: 'Valitse tehostenappulat kartalta ja paina sitten painiketta.',
+      selectedDesc: 'Valitse tehostetokenit kartalta ja paina sitten painiketta.',
       allTitle: 'Kaikki',
       allDesc: 'Pysäytä kaikki tehosteet tai käynnistä ne kaikki uudelleen.',
       toolsTitle: 'Työkalut',
-      toolsDesc:
-        'Ota haltuun kopioidut tai poistetut nappulat ja rakenna nämä monisteet uudelleen.',
+      toolsDesc: 'Ota haltuun kopioidut tai poistetut tokenit ja rakenna nämä monisteet uudelleen.',
       footer: 'Täydet ohjeet ovat monisteessa "{help}".',
     },
     handout: {
@@ -4310,16 +4309,16 @@ const PageFXMod = (() => {
       footer: 'Yhden napsautuksen ohjaimet ovat monisteessa "{deck}".',
       overview: {
         heading: 'Yleiskatsaus',
-        body: 'PageFX täyttää kartan alueen jatkuvilla tehosteilla: sateella, lumella, hiilloksella, höyryllä, tulikärpäsillä ja muulla. Nappula merkitsee kunkin tehosteen paikan, ja sen "Aura 1" on alue. Tehosteet toimivat jokaisella sivulla, jolla on pelaajia, myös sivuilla, joille jaetun ryhmän osa on lähetetty, ja pysähtyvät, kun pelaajat lähtevät. Kaikki asetetaan chat-valikoista, ja laukaisimet voivat käynnistää tai pysäyttää tehosteita taistelukierrosten kuluessa tai nappuloiden liikkuessa.',
+        body: 'PageFX täyttää kartan alueen jatkuvilla tehosteilla: sateella, lumella, hiilloksella, höyryllä, tulikärpäsillä ja muulla. Token merkitsee kunkin tehosteen paikan, ja sen "Aura 1" on alue. Tehosteet toimivat jokaisella sivulla, jolla on pelaajia, myös sivuilla, joille jaetun ryhmän osa on lähetetty, ja pysähtyvät, kun pelaajat lähtevät. Kaikki asetetaan chat-valikoista, ja laukaisimet voivat käynnistää tai pysäyttää tehosteita taistelukierrosten kuluessa tai tokenien liikkuessa.',
         demo: 'Katso lyhyt esittely (versiosta 1)',
         video: 'Katso ohjevideo',
       },
       quickStart: {
         heading: 'Pikaopas',
         steps: [
-          'Aseta nappula paikkaan, jossa tehosteen kuuluu olla (pelinjohtajan taso piilottaa sen pelaajilta), ja valitse se.',
-          'Kirjoita !pagefx presets tai avaa Komentotaulu ja napsauta Valmisasetukset, ja napsauta sitten valmisasetusta, kuten Rankkasade.',
-          'Muuta nappulan "Aura 1" -kokoa asettaaksesi alueen, jonka tehoste täyttää. Aura on piilotettu pelaajilta.',
+          'Aseta token paikkaan, jossa tehosteen kuuluu olla (pelinjohtajan taso piilottaa sen pelaajilta), ja valitse se.',
+          'Kirjoita !pagefx presets tai avaa Komentopaneeli ja napsauta Valmisasetukset, ja napsauta sitten valmisasetusta, kuten Rankkasade.',
+          'Muuta tokenin "Aura 1" -kokoa asettaaksesi alueen, jonka tehoste täyttää. Aura on piilotettu pelaajilta.',
           'Siirrä pelaajat sivulle. Tehoste käynnistyy ja pysähtyy taas, kun he lähtevät.',
           'Avaa valikko kirjoittamalla !pagefx, ja napsauta tehosteen kohdalla Muokkaa muuttaaksesi sitä.',
         ],
@@ -4327,7 +4326,7 @@ const PageFXMod = (() => {
       effects: {
         heading: 'Tehosteet',
         points: [
-          'Tehoste on nappula sekä asetukset, jotka PageFX tallentaa. Siirrä nappulaa siirtääksesi tehostetta, ja muuta sen "Aura 1" -auran kokoa muuttaaksesi aluetta. Nappulan poistaminen poistaa tehosteen.',
+          'Tehoste on token sekä asetukset, jotka PageFX tallentaa. Siirrä tokenia siirtääksesi tehostetta, ja muuta sen "Aura 1" -auran kokoa muuttaaksesi aluetta. Tokenin poistaminen poistaa tehosteen.',
           'Jokaisella tehosteella on yksi tai useampi kerros. Jokainen kerros tuottaa yhtä asiaa yhä uudelleen, satunnaisella odotuksella lyhimmän ja pisimmän aikansa välillä.',
           'Kerros voi tuottaa Roll20:n sisäänrakennetun tehosteen (tyyppi ja väri, kuten burn-fire), peliin tallennetun oman FX:n tai JSON-muodossa liitetyn oman FX:n määrityksen. Määrityksestä puuttuvat arvot täydennetään, joten lyhytkin määritys piirtyy.',
           'Sädemäiset tehosteet (beam, breath, splatter ja omat FX:t, joiden kulma on -1) piirretään kahden pisteen välille. Niiden suunta on satunnainen tai kiinteä määrä ruutuja vaaka- ja pystysuunnassa.',
@@ -4339,9 +4338,9 @@ const PageFXMod = (() => {
       aiming: {
         heading: 'Tähtääminen ja ankkurit',
         points: [
-          'Sädemäisen kerroksen voi suunnan sijaan tähdätä: nappulaan, mihin tahansa kohtaan nappulan Aura 1:ssä, lähimpään pelaajan nappulaan tai nappulaan, joka käynnisti jonkin tehosteen laukaisimista. Käytä tehosteen kortin painikkeita Tähtää nappulaan ja Tähtää, tai komentoa !pagefx target. Kun kohde ei ole sivulla, kerros käyttää suuntaansa.',
+          'Sädemäisen kerroksen voi suunnan sijaan tähdätä: tokeniin, mihin tahansa kohtaan tokenin Aura 1:ssä, lähimpään pelaajan tokeniin tai tokeniin, joka käynnisti jonkin tehosteen laukaisimista. Käytä tehosteen kortin painikkeita Tähtää tokeniin ja Tähtää, tai komentoa !pagefx target. Kun kohde ei ole sivulla, kerros käyttää suuntaansa.',
           'Hiukkastehosteita ei voi tähdätä: Roll20 tarvitsee muutaman sekunnin muutetun oman FX:n lähettämiseen pelaajille.',
-          'Paina Uusi tehoste ilman valintaa asettaaksesi tähtäinnappulan pelinjohtajan tasolle sivusi keskelle, valmiina siirrettäväksi sinne, missä tehosteen pitää olla. Tähtäinkuva antaa jo olemassa oleville tehostenappuloille saman ulkonäön.',
+          'Paina Uusi tehoste ilman valintaa asettaaksesi tähtäintokenin pelinjohtajan tasolle sivusi keskelle, valmiina siirrettäväksi sinne, missä tehosteen pitää olla. Tähtäinkuva antaa jo olemassa oleville tehostetokeneille saman ulkonäön.',
         ],
       },
       pages: {
@@ -4369,23 +4368,23 @@ const PageFXMod = (() => {
           'Laukaisin käynnistää, pysäyttää, vaihtaa tai toistaa tehosteen, kun jotain tapahtuu. Lisää niitä tehosteen kortilta tai komennolla !pagefx trigger add.',
         points: [
           'Joka kierros: Roll20 ei pidä kirjaa kierrosnumerosta, joten kierros alkaa, kun vuorojärjestys siirtyy viimeisestä merkinnästä takaisin ensimmäiseen. Jos vuorojärjestyksessä on oma merkintä nimeltä ”Round”, sitä käytetään sen sijaan. Valitse joka n:s kierros tai yksi tietty kierros. Taistelun ensimmäistä kierrosta ei lasketa muutokseksi.',
-          'Vuorolla: kun valittu nappula nousee vuorojärjestyksen kärkeen. Valitse nappula kartalta ennen painikkeen napsauttamista.',
-          'Nappula tulee tai poistuu: kun nappula liikkuu tehosteen alueelle tai sieltä pois, tai valitsemasi toisen nappulan "Aura 1" -alueelle tai sieltä pois. Oletuksena lasketaan vain pelaajan hallitsemat nappulat; valitse mikä tahansa nappula tai anna nimiä.',
+          'Vuorolla: kun valittu token nousee vuorojärjestyksen kärkeen. Valitse token kartalta ennen painikkeen napsauttamista.',
+          'Token tulee tai poistuu: kun token liikkuu tehosteen alueelle tai sieltä pois, tai valitsemasi toisen tokenin "Aura 1" -alueelle tai sieltä pois. Oletuksena lasketaan vain pelaajan hallitsemat tokenit; valitse mikä tahansa token tai anna nimiä.',
           '”Toista sarjana” tuottaa tehosteen useita kertoja kerralla. ”Vain ensimmäisellä kerralla” saa laukaisimen toimimaan vain kerran.',
-          'Roll20 ei kerro Modeille mitään, kun toinen Mod siirtää nappulaa. Nappuloita siirtävät Modit voivat kutsua jälkeenpäin PageFX.checkToken(token).',
+          'Roll20 ei kerro Modeille mitään, kun toinen Mod siirtää tokenia. Tokeneita siirtävät Modit voivat kutsua jälkeenpäin PageFX.checkToken(token).',
         ],
       },
       nullAreas: {
         heading: 'Tehosteettomat alueet',
         points: [
-          'Tehosteeton alue on nappula, jonka kohdalle ei koskaan ilmesty tehosteita, kuten talon sisätila myrskyssä. Sen alue on nappula ja sen "Aura 1".',
-          'Valitse nappula ja napsauta Tehosteeton alue valikossa tai Komentotaulussa. Myös NullFX-nimiset nappulat ovat tehosteettomia alueita, kuten versiossa 1.',
+          'Tehosteeton alue on token, jonka kohdalle ei koskaan ilmesty tehosteita, kuten talon sisätila myrskyssä. Sen alue on token ja sen "Aura 1".',
+          'Valitse token ja napsauta Tehosteeton alue valikossa tai Komentopaneelissa. Myös NullFX-nimiset tokenit ovat tehosteettomia alueita, kuten versiossa 1.',
         ],
       },
       commands: {
         heading: 'Komennot',
         intro:
-          'Vain pelinjohtajat voivat käyttää näitä komentoja. Ne kohdistuvat valittuihin nappuloihin tai --ids-valinnalla annettuihin nappuloihin. Kerroskomennot kohdistuvat kerrokseen 1, ellei --layer kerro muuta. Myös muut Modit voivat lähettää niitä; vastaukset menevät pelinjohtajalle.',
+          'Vain pelinjohtajat voivat käyttää näitä komentoja. Ne kohdistuvat valittuihin tokeneihin tai --ids-valinnalla annettuihin tokeneihin. Kerroskomennot kohdistuvat kerrokseen 1, ellei --layer kerro muuta. Myös muut Modit voivat lähettää niitä; vastaukset menevät pelinjohtajalle.',
         colCommand: 'Komento',
         colDesc: 'Mitä se tekee',
       },
@@ -4408,8 +4407,7 @@ const PageFXMod = (() => {
       },
       api: {
         heading: 'Muille Modeille',
-        intro:
-          'PageFX julkaisee PageFX-olion. Kun funktio ottaa nappulan, myös nappulan ID kelpaa.',
+        intro: 'PageFX julkaisee PageFX-olion. Kun funktio ottaa tokenin, myös tokenin ID kelpaa.',
         colFunction: 'Funktio',
         colDesc: 'Mitä se tekee',
         rows: {
@@ -4422,18 +4420,18 @@ const PageFXMod = (() => {
             'Tähtää sädemäisen kerroksen: "nearest", "trigger", {token: id}, {area: id} tai null sen suunnaksi. create() ottaa myös target-valinnan.',
           fire: 'Tuottaa yhden tehosteen nyt.',
           create:
-            'Tekee nappulasta tehosteen valinnoilla name, fx, interval, direction ja intensity; tai poistaa tehosteen.',
+            'Tekee tokenista tehosteen valinnoilla name, fx, interval, direction ja intensity; tai poistaa tehosteen.',
           getEffect:
             'Lukee tehosteen, luettelee tehosteet (yhdeltä sivulta) tai kertoo, onko tehoste käynnissä.',
           registerPreset: 'Lisää valmisasetuksen tälle istunnolle tai luettelee ne.',
-          checkToken: 'Tarkistaa Modisi siirtämän nappulan tulo- ja poistumislaukaisimia vasten.',
+          checkToken: 'Tarkistaa Modisi siirtämän tokenin tulo- ja poistumislaukaisimia vasten.',
         },
       },
       upgrading: {
         heading: 'Päivitys versiosta 1',
         points: [
-          'PageFX- ja NullFX-nimiset nappulat otetaan hallintaan ensimmäisellä käynnistyksellä, ja ne toimivat kuten ennenkin.',
-          'Kunnes muutat tehostetta chatista, sen nappulan "GM Notes", "Bar 1" (ilmentymien välinen aika) ja "Bar 2" (säteen suunta) ohjaavat sitä yhä, ja kieltomerkki kytkee sen yhä pois. Kun muutat sitä chatista, "GM Notes" ja palkit ovat taas omassa käytössäsi.',
+          'PageFX- ja NullFX-nimiset tokenit otetaan hallintaan ensimmäisellä käynnistyksellä, ja ne toimivat kuten ennenkin.',
+          'Kunnes muutat tehostetta chatista, sen tokenin "GM Notes", "Bar 1" (ilmentymien välinen aika) ja "Bar 2" (säteen suunta) ohjaavat sitä yhä, ja kieltomerkki kytkee sen yhä pois. Kun muutat sitä chatista, "GM Notes" ja palkit ovat taas omassa käytössäsi.',
           'Versio 1 piirsi tehosteita vain pelaajanauhan sivulle ja tuotti tallennetut omat FX:t kahdesti. Molemmat on korjattu.',
           'Version 1 komennot toimivat yhä:',
         ],
@@ -4472,18 +4470,18 @@ const PageFXMod = (() => {
       eachRound: 'Joka uusi kierros',
       everyRounds: 'Joka {n}. kierros',
       onRound: 'Kierroksella {n}',
-      turn: 'Kun nappulan {name} vuoro alkaa',
+      turn: 'Kun tokenin {name} vuoro alkaa',
       enter: 'Kun {who} tulee alueelle {area}',
       leave: 'Kun {who} poistuu alueelta {area}',
       areaSelf: 'tämän tehosteen alue',
-      areaSelected: 'valitun nappulan aura',
-      areaOf: 'nappulan {name} aura',
-      unnamed: 'nappula',
+      areaSelected: 'valitun tokenin aura',
+      areaOf: 'tokenin {name} aura',
+      unnamed: 'token',
       once: '(vain ensimmäisellä kerralla)',
       onceUsed: '(vain ensimmäisellä kerralla, jo käytetty)',
       who: {
-        players: 'pelaajan nappula',
-        all: 'mikä tahansa nappula',
+        players: 'pelaajan token',
+        all: 'mikä tahansa token',
       },
       action: {
         start: 'käynnistä se',
@@ -4542,8 +4540,8 @@ const PageFXMod = (() => {
     },
     errors: {
       unknownCommand: 'Tuntematon komento: {command}',
-      noEffects: 'Valitse yksi tai useampi PageFX-nappula tai anna niiden ID:t valinnalla --ids.',
-      selectToken: 'Valitse ensin yksi tai useampi nappula tai anna niiden ID:t valinnalla --ids.',
+      noEffects: 'Valitse yksi tai useampi PageFX-token tai anna niiden ID:t valinnalla --ids.',
+      selectToken: 'Valitse ensin yksi tai useampi token tai anna niiden ID:t valinnalla --ids.',
       unknownIds: 'Nämä eivät ole PageFX-tehosteita: {ids}',
       badSetting: 'Tuntematon asetus tai arvo: {setting} {value}',
       noLayer: 'Tehosteella "{name}" ei ole kerrosta {n}.',
@@ -4556,9 +4554,9 @@ const PageFXMod = (() => {
       badDirection:
         'Anna random tai ruudut vaaka- ja pystysuunnassa, esimerkiksi: !pagefx direction 2 -1',
       badTarget:
-        'Käytä komentoa !pagefx target token <nappulan id>, target area <nappulan id>, target nearest, target trigger tai target none.',
-      targetMissing: 'Tuo nappula ei ole enää pelissä.',
-      targetOtherPage: 'Nappulan, johon tähdätään, täytyy olla samalla sivulla kuin "{name}".',
+        'Käytä komentoa !pagefx target token <tokenin id>, target area <tokenin id>, target nearest, target trigger tai target none.',
+      targetMissing: 'Tuo token ei ole enää pelissä.',
+      targetOtherPage: 'Tokenin, johon tähdätään, täytyy olla samalla sivulla kuin "{name}".',
       targetNotBeam:
         'Vain sädemäisiä tehosteita (beam, breath, splatter tai omat FX:t, joiden kulma on -1) voi tähdätä. Muuta ensin, mitä "{name}" tuottaa.',
       noReticle: 'Tässä PageFX-kopiossa ei ole tähtäinkuvaa.',
@@ -4569,9 +4567,9 @@ const PageFXMod = (() => {
       triggerUsage:
         'Käytä komentoa !pagefx trigger add <round|turn|enter|leave> <start|stop|toggle|fire|burst> [every=2] [round=3] [count=5] [who=players|all|named] [names=A;B] [area=self|selected] [once] tai !pagefx trigger remove <numero>.',
       triggerToken:
-        'Valitse ensin kartalta nappula, jota tämä laukaisin koskee, tai anna token=<id>.',
+        'Valitse ensin kartalta token, jota tämä laukaisin koskee, tai anna token=<id>.',
       triggerNames:
-        'Anna nappuloiden nimet valinnalla names= puolipisteellä ; erotettuina (esimerkiksi names=Goblin;Orc).',
+        'Anna tokenien nimet valinnalla names= puolipisteellä ; erotettuina (esimerkiksi names=Goblin;Orc).',
       tooManyTriggers: 'Tehosteella voi olla enintään {max} laukaisinta.',
       noTrigger: 'Tehosteella "{name}" ei ole laukaisinta {n}.',
       journalUsage: 'Käytä komentoa !pagefx journal rebuild.',
@@ -5393,13 +5391,13 @@ const PageFXMod = (() => {
       set: 'Ändert eine Einstellung: language, gmPagePreview, intensity, maxSpawnsPerSecond oder showReadyMessage.',
       rescan:
         'Übernimmt neue Tokens mit dem Namen PageFX oder NullFX und vergisst Effekte, deren Tokens gelöscht wurden.',
-      journal: 'Erstellt die Handouts mit der Hilfe und dem Befehlspult neu.',
+      journal: 'Erstellt die Handouts mit der Hilfe und dem Command Deck neu.',
       help: 'Zeigt diese Liste.',
       handout:
         'Die vollständige Anleitung steht im Handout „{help}“; Schaltflächen für einen Klick findest du in „{deck}“.',
     },
     deck: {
-      title: 'Befehlspult',
+      title: 'Command Deck',
       menuTitle: 'Menü',
       menuDesc: 'Das Hauptmenü listet die Effekte auf deiner Seite auf. Status listet alle auf.',
       newTitle: 'Neu',
@@ -5427,7 +5425,7 @@ const PageFXMod = (() => {
         heading: 'Schnellstart',
         steps: [
           'Setze ein Token dorthin, wo der Effekt sein soll (auf der SL-Ebene bleibt es vor den Spielern verborgen), und wähle es aus.',
-          'Gib !pagefx presets ein oder öffne das Befehlspult und klicke auf Vorlagen, dann klicke auf eine Vorlage wie Starker Regen.',
+          'Gib !pagefx presets ein oder öffne das Command Deck und klicke auf Vorlagen, dann klicke auf eine Vorlage wie Starker Regen.',
           'Ändere die Größe der Aura 1 des Tokens, um den Bereich festzulegen, den der Effekt füllt. Die Aura ist vor den Spielern verborgen.',
           'Verschiebe die Spieler auf die Seite. Der Effekt startet und stoppt wieder, wenn sie gehen.',
           'Gib !pagefx ein, um das Menü zu öffnen, und klicke bei einem Effekt auf Bearbeiten, um ihn zu ändern.',
@@ -5488,7 +5486,7 @@ const PageFXMod = (() => {
         heading: 'Effektfreie Bereiche',
         points: [
           'Ein effektfreier Bereich ist ein Token, in dem nie ein Effekt spawnt, zum Beispiel das Innere eines Hauses im Sturm. Sein Bereich ist das Token und seine Aura 1.',
-          'Wähle das Token aus und klicke im Menü oder im Befehlspult auf Effektfreier Bereich. Tokens mit dem Namen NullFX sind wie in Version 1 ebenfalls effektfreie Bereiche.',
+          'Wähle das Token aus und klicke im Menü oder im Command Deck auf Effektfreier Bereich. Tokens mit dem Namen NullFX sind wie in Version 1 ebenfalls effektfreie Bereiche.',
         ],
       },
       commands: {
@@ -6221,7 +6219,7 @@ const PageFXMod = (() => {
       badDirection:
         'Δώστε random, ή κελιά οριζόντια και προς τα κάτω, για παράδειγμα: !pagefx direction 2 -1',
       badTarget:
-        'Χρησιμοποιήστε !pagefx target token <token id>, target area <token id>, target nearest, target trigger ή target none.',
+        'Χρησιμοποιήστε !pagefx target token <ID πιονιού>, target area <ID πιονιού>, target nearest, target trigger ή target none.',
       targetMissing: 'Αυτό το πιόνι δεν υπάρχει πια στο παιχνίδι.',
       targetOtherPage: 'Το πιόνι-στόχος πρέπει να βρίσκεται στην ίδια σελίδα με το «{name}».',
       targetNotBeam:
@@ -6833,7 +6831,7 @@ const PageFXMod = (() => {
       nullCreated: 'Új effektmentes területek: {count}.',
       nullRemoved: 'Eltávolított effektmentes területek: {count}.',
       presetApplied: '{name} alkalmazva: {count}.',
-      journalRebuilt: 'A „{help}” és a „{deck}” handout újra elkészült.',
+      journalRebuilt: 'A „{help}” és a „{deck}” segédanyag újra elkészült.',
       triggerAdded: 'Eseményindító hozzáadva: {count}.',
       triggerRemoved: 'Eseményindító eltávolítva: {count}.',
       triggersCleared: 'Eseményindítók eltávolítva ennyi effektről: {count}.',
@@ -6929,7 +6927,7 @@ const PageFXMod = (() => {
       presets: 'Sablonok',
       remove: 'Eltávolítás',
       help: 'Súgó',
-      rebuild: 'Handoutok újraépítése',
+      rebuild: 'Segédanyagok újraépítése',
       onRound: 'Minden fordulóban',
       onTurn: 'Token köre',
       onEnter: 'Token belép',
@@ -7042,10 +7040,10 @@ const PageFXMod = (() => {
       set: 'Módosít egy beállítást: language, gmPagePreview, intensity, maxSpawnsPerSecond vagy showReadyMessage.',
       rescan:
         'Átveszi a PageFX vagy NullFX nevű új tokeneket, és elfelejti azokat az effekteket, amelyek tokenjeit törölték.',
-      journal: 'Újraépíti a Súgó és a Parancspult handoutot.',
+      journal: 'Újraépíti a Súgó és a Parancspult segédanyagot.',
       help: 'Megmutatja ezt a listát.',
       handout:
-        'A teljes útmutató a „{help}” handoutban van; az egykattintásos gombok a „{deck}” handoutban.',
+        'A teljes útmutató a „{help}” segédanyagban van; az egykattintásos gombok a „{deck}” segédanyagban.',
     },
     deck: {
       title: 'Parancspult',
@@ -7060,13 +7058,13 @@ const PageFXMod = (() => {
       allDesc: 'Minden effekt megállítása vagy mindegyik újraindítása.',
       toolsTitle: 'Eszközök',
       toolsDesc:
-        'Másolt tokenek átvétele, törölt tokenek elfelejtése és ezeknek a handoutoknak az újraépítése.',
-      footer: 'A teljes útmutatót a „{help}” handoutban találod.',
+        'Másolt tokenek átvétele, törölt tokenek elfelejtése és ezeknek a segédanyagoknak az újraépítése.',
+      footer: 'A teljes útmutatót a „{help}” segédanyagban találod.',
     },
     handout: {
       versionLabel: 'Verzió',
       subtitle: 'Időjárás- és környezeti effektek Roll20 térképekhez',
-      footer: 'Az egykattintásos vezérléshez használd a „{deck}” handoutot.',
+      footer: 'Az egykattintásos vezérléshez használd a „{deck}” segédanyagot.',
       overview: {
         heading: 'Áttekintés',
         body: 'A PageFX folyamatosan futó effektekkel tölti ki a térkép egy területét: eső, hó, parázs, gőz, szentjánosbogarak és még sok más. Minden effekt helyét egy token jelöli, és az „Aura 1” a terület. Az effektek minden olyan oldalon futnak, ahol játékosok vannak, azokon is, ahová egy kettévált csapat egy részét küldték, és leállnak, amikor a játékosok távoznak. Mindent a csevegő menüiből lehet beállítani, és az eseményindítók elindíthatják vagy leállíthatják az effekteket, ahogy a harci fordulók telnek vagy a tokenek mozognak.',
@@ -7077,7 +7075,7 @@ const PageFXMod = (() => {
         heading: 'Gyors kezdés',
         steps: [
           'Tegyél egy tokent oda, ahol az effektnek lennie kell (a KM rétegen rejtve marad a játékosok elől), és jelöld ki.',
-          'Írd be: !pagefx presets, vagy nyisd meg a Parancspult handoutot, és kattints a Sablonok gombra, majd kattints egy sablonra, például: Felhőszakadás.',
+          'Írd be: !pagefx presets, vagy nyisd meg a Parancspult segédanyagot, és kattints a Sablonok gombra, majd kattints egy sablonra, például: Felhőszakadás.',
           'Méretezd át a token „Aura 1” auráját, hogy beállítsd a területet, amelyet az effekt kitölt. Az aura rejtve marad a játékosok elől.',
           'Vidd át a játékosokat az oldalra. Az effekt elindul, és újra leáll, amikor távoznak.',
           'Írd be: !pagefx, hogy megnyisd a menüt, és kattints egy effektnél a Szerkesztés gombra a módosításhoz.',
@@ -7138,7 +7136,7 @@ const PageFXMod = (() => {
         heading: 'Effektmentes területek',
         points: [
           'Az effektmentes terület egy token, ahol soha nem jelenik meg effekt, például egy ház belseje viharban. A területe maga a token és az „Aura 1”.',
-          'Jelöld ki a tokent, és kattints az Effektmentes terület gombra a menüben vagy a Parancspult handoutban. A NullFX nevű tokenek, mint az 1. verzióban, szintén effektmentes területek.',
+          'Jelöld ki a tokent, és kattints az Effektmentes terület gombra a menüben vagy a Parancspult segédanyagban. A NullFX nevű tokenek, mint az 1. verzióban, szintén effektmentes területek.',
         ],
       },
       commands: {
@@ -7155,7 +7153,7 @@ const PageFXMod = (() => {
         colKey: 'Beállítás',
         colDesc: 'Mit csinál',
         rows: {
-          language: 'A PageFX menüinek, üzeneteinek és handoutjainak nyelve.',
+          language: 'A PageFX menüinek, üzeneteinek és segédanyagainak nyelve.',
           gmPagePreview:
             'Az effektek azon az oldalon is fussanak, amelyet egy KM éppen néz (alapból ki).',
           intensity: 'Megszorozza, milyen gyakran jelenik meg minden effekt (alapból 1).',
@@ -9045,7 +9043,7 @@ const PageFXMod = (() => {
       nullCreated: 'Nowe obszary bez efektów: {count}.',
       nullRemoved: 'Usunięte obszary bez efektów: {count}.',
       presetApplied: 'Zastosowano {name}: {count}.',
-      journalRebuilt: 'Handouty „{help}” i „{deck}” zostały odbudowane.',
+      journalRebuilt: 'Materiały „{help}” i „{deck}” zostały odbudowane.',
       triggerAdded: 'Dodano wyzwalacz: {count}.',
       triggerRemoved: 'Usunięto wyzwalacz: {count}.',
       triggersCleared: 'Usunięto wyzwalacze z efektów: {count}.',
@@ -9139,7 +9137,7 @@ const PageFXMod = (() => {
       presets: 'Presety',
       remove: 'Usuń',
       help: 'Pomoc',
-      rebuild: 'Odbuduj handouty',
+      rebuild: 'Odbuduj materiały',
       onRound: 'Co rundę',
       onTurn: 'Tura żetonu',
       onEnter: 'Żeton wchodzi',
@@ -9254,7 +9252,7 @@ const PageFXMod = (() => {
       set: 'Zmienia ustawienie: language, gmPagePreview, intensity, maxSpawnsPerSecond lub showReadyMessage.',
       rescan:
         'Przejmuje nowe żetony o nazwie PageFX lub NullFX i zapomina efekty, których żetony usunięto.',
-      journal: 'Odbudowuje handouty „Pomoc” i „Panel poleceń”.',
+      journal: 'Odbudowuje materiały „Pomoc” i „Panel poleceń”.',
       help: 'Pokazuje tę listę.',
       handout:
         'Pełna instrukcja jest w handoucie „{help}”; przyciski na jedno kliknięcie są w „{deck}”.',
@@ -9271,7 +9269,7 @@ const PageFXMod = (() => {
       allTitle: 'Wszystko',
       allDesc: 'Zatrzymaj wszystkie efekty albo uruchom je wszystkie ponownie.',
       toolsTitle: 'Narzędzia',
-      toolsDesc: 'Przejmij skopiowane żetony, zapomnij usunięte i odbuduj te handouty.',
+      toolsDesc: 'Przejmij skopiowane żetony, zapomnij usunięte i odbuduj te materiały.',
       footer: 'Pełną instrukcję znajdziesz w handoucie „{help}”.',
     },
     handout: {
@@ -9366,7 +9364,7 @@ const PageFXMod = (() => {
         colKey: 'Ustawienie',
         colDesc: 'Co robi',
         rows: {
-          language: 'Język menu, komunikatów i handoutów PageFX.',
+          language: 'Język menu, komunikatów i materiałów PageFX.',
           gmPagePreview:
             'Uruchamia efekty także na stronie, którą ogląda każdy MG (domyślnie wyłączone).',
           intensity: 'Mnoży częstotliwość emisji wszystkich efektów (domyślnie 1).',
@@ -9526,7 +9524,7 @@ const PageFXMod = (() => {
       badDirection:
         'Podaj random albo liczbę pól w poziomie i w dół, na przykład: !pagefx direction 2 -1',
       badTarget:
-        'Użyj !pagefx target token <token id>, target area <token id>, target nearest, target trigger lub target none.',
+        'Użyj !pagefx target token <ID żetonu>, target area <ID żetonu>, target nearest, target trigger lub target none.',
       targetMissing: 'Tego żetonu nie ma już w grze.',
       targetOtherPage: 'Żeton, w który celujesz, musi być na tej samej stronie co „{name}”.',
       targetNotBeam:
@@ -10797,7 +10795,7 @@ const PageFXMod = (() => {
       presets: 'Пресеты',
       remove: 'Удалить',
       help: 'Справка',
-      rebuild: 'Пересоздать материалы',
+      rebuild: 'Пересоздать раздаточные материалы',
       onRound: 'Каждый раунд',
       onTurn: 'Ход токена',
       onEnter: 'Токен входит',
@@ -10912,13 +10910,13 @@ const PageFXMod = (() => {
       set: 'Изменить настройку: language, gmPagePreview, intensity, maxSpawnsPerSecond или showReadyMessage.',
       rescan:
         'Взять под управление новые токены с именами PageFX или NullFX и забыть эффекты, чьи токены удалены.',
-      journal: 'Пересоздать раздаточные материалы «Справка» и «Командная панель».',
+      journal: 'Пересоздать раздаточные материалы «Справка» и «Панель команд».',
       help: 'Показать этот список.',
       handout:
         'Полные инструкции — в раздаточном материале «{help}», кнопки в один щелчок — в «{deck}».',
     },
     deck: {
-      title: 'Командная панель',
+      title: 'Панель команд',
       menuTitle: 'Меню',
       menuDesc: 'Главное меню показывает эффекты на вашей странице. «Состояние» показывает все.',
       newTitle: 'Новое',
@@ -10929,7 +10927,8 @@ const PageFXMod = (() => {
       allTitle: 'Всё сразу',
       allDesc: 'Остановить все эффекты или снова запустить их все.',
       toolsTitle: 'Инструменты',
-      toolsDesc: 'Подхватить скопированные или удалённые токены и пересоздать эти материалы.',
+      toolsDesc:
+        'Подхватить скопированные или удалённые токены и пересоздать эти раздаточные материалы.',
       footer: 'Полные инструкции — в раздаточном материале «{help}».',
     },
     handout: {
@@ -10946,7 +10945,7 @@ const PageFXMod = (() => {
         heading: 'Быстрый старт',
         steps: [
           'Поставьте токен туда, где должен быть эффект (на слое мастера он скрыт от игроков), и выберите его.',
-          'Введите !pagefx presets или откройте «Командную панель» и нажмите «Пресеты», затем нажмите пресет, например «Сильный дождь».',
+          'Введите !pagefx presets или откройте «Панель команд» и нажмите «Пресеты», затем нажмите пресет, например «Сильный дождь».',
           'Измените размер Aura 1 токена, чтобы задать область, которую заполняет эффект. Аура скрыта от игроков.',
           'Переместите игроков на страницу. Эффект запустится и остановится, когда они уйдут.',
           'Введите !pagefx, чтобы открыть меню, и нажмите «Изменить» у эффекта, чтобы изменить его.',
@@ -11007,7 +11006,7 @@ const PageFXMod = (() => {
         heading: 'Области без эффектов',
         points: [
           'Область без эффектов — это токен, где эффекты никогда не появляются, например внутри дома во время бури. Её область — это токен и его Aura 1.',
-          'Выберите токен и нажмите «Область без эффектов» в меню или на «Командной панели». Токены с именем NullFX, как в версии 1, тоже являются областями без эффектов.',
+          'Выберите токен и нажмите «Область без эффектов» в меню или на «Панели команд». Токены с именем NullFX, как в версии 1, тоже являются областями без эффектов.',
         ],
       },
       commands: {
@@ -11254,7 +11253,7 @@ const PageFXMod = (() => {
       nullCreated: 'Zonas sin efectos nuevas: {count}.',
       nullRemoved: 'Zonas sin efectos quitadas: {count}.',
       presetApplied: 'Preajuste {name} aplicado: {count}.',
-      journalRebuilt: 'Se han reconstruido los folletos «{help}» y «{deck}».',
+      journalRebuilt: 'Se han reconstruido los documentos «{help}» y «{deck}».',
       triggerAdded: 'Disparador añadido: {count}.',
       triggerRemoved: 'Disparador quitado: {count}.',
       triggersCleared: 'Disparadores quitados de {count} efecto(s).',
@@ -11348,7 +11347,7 @@ const PageFXMod = (() => {
       presets: 'Preajustes',
       remove: 'Quitar',
       help: 'Ayuda',
-      rebuild: 'Reconstruir folletos',
+      rebuild: 'Reconstruir documentos',
       onRound: 'Cada ronda',
       onTurn: 'En su turno',
       onEnter: 'Entra una ficha',
@@ -11463,10 +11462,10 @@ const PageFXMod = (() => {
       set: 'Cambia un ajuste: language, gmPagePreview, intensity, maxSpawnsPerSecond o showReadyMessage.',
       rescan:
         'Adopta las fichas nuevas llamadas PageFX o NullFX y olvida los efectos cuyas fichas se borraron.',
-      journal: 'Reconstruye los folletos de ayuda y del panel de comandos.',
+      journal: 'Reconstruye los documentos de ayuda y del panel de comandos.',
       help: 'Muestra esta lista.',
       handout:
-        'Las instrucciones completas están en el folleto «{help}»; los botones de un clic están en «{deck}».',
+        'Las instrucciones completas están en el documento «{help}»; los botones de un clic están en «{deck}».',
     },
     deck: {
       title: 'Panel de comandos',
@@ -11480,13 +11479,13 @@ const PageFXMod = (() => {
       allTitle: 'Todo',
       allDesc: 'Detén todos los efectos o vuelve a ponerlos todos en marcha.',
       toolsTitle: 'Herramientas',
-      toolsDesc: 'Recoge fichas copiadas o borradas y reconstruye estos folletos.',
-      footer: 'Consulta el folleto «{help}» para ver las instrucciones completas.',
+      toolsDesc: 'Recoge fichas copiadas o borradas y reconstruye estos documentos.',
+      footer: 'Consulta el documento «{help}» para ver las instrucciones completas.',
     },
     handout: {
       versionLabel: 'Versión',
       subtitle: 'Efectos meteorológicos y ambientales para mapas de Roll20',
-      footer: 'Usa el folleto «{deck}» para tener controles de un clic.',
+      footer: 'Usa el documento «{deck}» para tener controles de un clic.',
       overview: {
         heading: 'Descripción general',
         body: 'PageFX llena un área del mapa con efectos continuos: lluvia, nieve, brasas, vapor, luciérnagas y más. Una ficha marca el lugar de cada efecto, y su Aura 1 es el área. Los efectos funcionan en todas las páginas que tienen jugadores, incluidas las páginas a las que se ha enviado parte de un grupo dividido, y se detienen cuando los jugadores se van. Todo se configura desde menús del chat, y los disparadores pueden iniciar o detener efectos a medida que pasan las rondas de combate o se mueven las fichas.',
@@ -11575,7 +11574,7 @@ const PageFXMod = (() => {
         colKey: 'Ajuste',
         colDesc: 'Qué hace',
         rows: {
-          language: 'El idioma de los menús, mensajes y folletos de PageFX.',
+          language: 'El idioma de los menús, mensajes y documentos de PageFX.',
           gmPagePreview:
             'Hace que los efectos funcionen también en la página que mira cada DJ (desactivado por defecto).',
           intensity: 'Multiplica la frecuencia con que aparece cada efecto (1 por defecto).',
@@ -12319,7 +12318,7 @@ const PageFXMod = (() => {
       effect: 'Efekt: {name}',
     },
     welcome: {
-      body: 'PageFX {version} kuruldu. Haritada bir jeton seçip Hazır ayarlar’a basarak alanını yağmur, kor, ateş böcekleri ve daha fazlasıyla doldurun ya da menüyü açın.',
+      body: 'PageFX {version} kuruldu. Haritada bir token seçip Hazır ayarlar’a basarak alanını yağmur, kor, ateş böcekleri ve daha fazlasıyla doldurun ya da menüyü açın.',
     },
     ready: {
       body: 'PageFX {version} hazır.',
@@ -12328,9 +12327,9 @@ const PageFXMod = (() => {
     messages: {
       readyHint: 'Menüyü açmak için !pagefx yazın.',
       adopted:
-        'PageFX 1.x jetonlarından {effects} efekt ve {nulls} efektsiz alan devralındı. Eskisi gibi çalışmaya devam ediyorlar.',
+        'PageFX 1.x tokenlerinden {effects} efekt ve {nulls} efektsiz alan devralındı. Eskisi gibi çalışmaya devam ediyorlar.',
       rescanned:
-        'Yeniden tarama {effects} yeni efekt ve {nulls} yeni efektsiz alan buldu; jetonları silinmiş {dropped} efekti unuttu.',
+        'Yeniden tarama {effects} yeni efekt ve {nulls} yeni efektsiz alan buldu; tokenleri silinmiş {dropped} efekti unuttu.',
       allPaused: 'Tüm efektler duraklatıldı. Yeniden başlatmak için !pagefx resume kullanın.',
       allResumed: 'Efektler yeniden çalışıyor.',
       turnedOn: 'Açıldı: {count}.',
@@ -12340,15 +12339,15 @@ const PageFXMod = (() => {
       resumed: 'Sürdürüldü: {count}.',
       fired: 'Oluşturulan efekt: {count}.',
       created: 'Yeni efekt: {count}. Her birinin ne oluşturacağını kartından seçin.',
-      deleted: 'Kaldırılan efekt: {count}. Jetonları hâlâ haritada.',
+      deleted: 'Kaldırılan efekt: {count}. Tokenleri hâlâ haritada.',
       renamed: 'Yeniden adlandırıldı: {count}.',
       fxSet: 'Efekt değiştirildi: {count}.',
       intervalSet: 'Zamanlama değiştirildi: {count}.',
       directionSet: 'Yön değiştirildi: {count}.',
       targetSet: 'Hedef değiştirildi: {count}.',
-      iconSet: '{count} jetona nişan görseli verildi.',
+      iconSet: '{count} tokene nişan görseli verildi.',
       anchorCreated:
-        'Sayfanızın ortasında, GM katmanında bir nişan jetonu üzerinde yeni efekt oluşturuldu. Efektin olması gereken yere taşıyın.',
+        'Sayfanızın ortasında, GM katmanında bir nişan tokeni üzerinde yeni efekt oluşturuldu. Efektin olması gereken yere taşıyın.',
       areaSet: 'Alan değiştirildi: {count}.',
       intensitySet: 'Yoğunluk değiştirildi: {count}.',
       layerAdded: 'Katman eklendi: {count}.',
@@ -12376,10 +12375,10 @@ const PageFXMod = (() => {
       effectCount: '{count} efekt',
       actions: 'Yeni',
       selectHint:
-        'Önce haritada bir jeton seçin, sonra “Yeni efekt” veya “Efektsiz alan” düğmesine basın. Jeton efektin nerede görüneceğini belirler; Aura 1’i ise alandır.',
+        'Önce haritada bir token seçin, sonra “Yeni efekt” veya “Efektsiz alan” düğmesine basın. Token efektin nerede görüneceğini belirler; Aura 1’i ise alandır.',
       state: 'Durum',
       area: 'Alan',
-      areaValue: 'jetonun {radius} {units} ötesine kadar, {shape}',
+      areaValue: 'tokenin {radius} {units} ötesine kadar, {shape}',
       circle: 'daire',
       square: 'kare',
       circleOption: 'Daire',
@@ -12394,24 +12393,24 @@ const PageFXMod = (() => {
       target: {
         token: '{name} hedefli',
         area: '{name} alanı hedefli',
-        nearest: 'en yakın oyuncu jetonu hedefli',
-        trigger: 'bir tetikleyiciyi çalıştıran jeton hedefli',
+        nearest: 'en yakın oyuncu tokeni hedefli',
+        trigger: 'bir tetikleyiciyi çalıştıran token hedefli',
       },
       targetOr: '{target}, sayfada değilse {direction}',
-      aimToken: 'Jetonun kendisi',
+      aimToken: 'Tokenin kendisi',
       aimArea: 'Aura 1’inin herhangi bir yeri',
-      aimNearest: 'En yakın oyuncu jetonu',
-      aimTrigger: 'Bir tetikleyiciyi çalıştıran jeton',
+      aimNearest: 'En yakın oyuncu tokeni',
+      aimTrigger: 'Bir tetikleyiciyi çalıştıran token',
       aimNone: 'Hiçbiri (yönü kullan)',
       v1Note:
-        'Bu efekt, PageFX 1.x’te olduğu gibi hâlâ jetonunun GM Notes alanını ve çubuklarını izliyor. Burada değiştirmek bunu sona erdirir.',
+        'Bu efekt, PageFX 1.x’te olduğu gibi hâlâ tokeninin GM Notes alanını ve çubuklarını izliyor. Burada değiştirmek bunu sona erdirir.',
       preset: 'Hazır ayar',
       presetsHint:
-        'Haritada bir veya daha fazla jeton seçin, sonra bir hazır ayara basın. Henüz efekt olmayan jetonlar efekte dönüşür ve Aura 1’leri hazır ayarın dolduracağı alan olur.',
+        'Haritada bir veya daha fazla token seçin, sonra bir hazır ayara basın. Henüz efekt olmayan tokenler efekte dönüşür ve Aura 1’leri hazır ayarın dolduracağı alan olur.',
       triggers: 'Tetikleyiciler',
       noTriggers: 'Tetikleyici yok: efekt, sayfasında oyuncu olduğu sürece çalışır.',
       triggerHint:
-        'Sıra tetikleyicisi veya başka bir jetonun alanı için önce o jetonu haritada seçin.',
+        'Sıra tetikleyicisi veya başka bir tokenin alanı için önce o tokeni haritada seçin.',
       yes: 'Evet',
       no: 'Hayır',
     },
@@ -12440,7 +12439,7 @@ const PageFXMod = (() => {
       timing: 'Zamanlama',
       random: 'Rastgele yön',
       offset: 'Yön belirle',
-      aimToken: 'Jetona nişan al',
+      aimToken: 'Tokene nişan al',
       aim: 'Nişan al',
       icon: 'Nişan görseli',
       addLayer: 'Katman ekle',
@@ -12453,8 +12452,8 @@ const PageFXMod = (() => {
       rebuild: 'Belgeleri yenile',
       onRound: 'Her turda',
       onTurn: 'Sırası gelince',
-      onEnter: 'Jeton girince',
-      onLeave: 'Jeton çıkınca',
+      onEnter: 'Token girince',
+      onLeave: 'Token çıkınca',
       menu: 'Menü',
       change: 'Değiştir',
       hideReady: 'Yüklemede gizle',
@@ -12487,19 +12486,19 @@ const PageFXMod = (() => {
       dx: 'Bitişe kadar yatay kare (eksi sola)',
       dy: 'Bitişe kadar aşağı kare (eksi yukarı)',
       aimAt: 'Nişan alınacak yer',
-      aimToken: 'Nişan alınacak jeton',
+      aimToken: 'Nişan alınacak token',
       name: 'Efekt adı',
-      radius: 'Jetonun ötesindeki alan yarıçapı (sayfa birimi)',
+      radius: 'Tokenin ötesindeki alan yarıçapı (sayfa birimi)',
       shape: 'Alan şekli',
       intensity: 'Yoğunluk ({min} ile {max} arası)',
       maxSpawns: 'Bir sayfada saniyedeki oluşturma (1 ile {max} arası)',
       preset: 'Hazır ayar',
       then: 'Sonra',
       every: 'Kaç turda bir',
-      who: 'Hangi jetonlar sayılsın',
+      who: 'Hangi tokenler sayılsın',
       area: 'Hangi alan',
       once: 'Yalnızca ilk sefer mi?',
-      confirmDelete: 'Bu efekt silinsin mi? Jeton haritada kalır.',
+      confirmDelete: 'Bu efekt silinsin mi? Token haritada kalır.',
     },
     settings: {
       language: 'Dil',
@@ -12526,7 +12525,7 @@ const PageFXMod = (() => {
       broken: 'Çalışamıyor',
       nullAreas: 'Efektsiz alanlar',
       noEffects:
-        'Henüz efekt yok. Bir jeton seçip !pagefx create yazın veya menüyü !pagefx ile açın.',
+        'Henüz efekt yok. Bir token seçip !pagefx create yazın veya menüyü !pagefx ile açın.',
       gmPreview: 'GM sayfa önizlemesi',
       intensity: 'Yoğunluk',
       maxSpawns: 'Sayfa başına saniyede en fazla oluşturma',
@@ -12534,9 +12533,9 @@ const PageFXMod = (() => {
     help: {
       menu: 'Menüyü açar: sayfanızdaki efektler ve diğer her şey için düğmeler.',
       create:
-        'Seçili jetonları efekte dönüştürür. Aura 1’leri alandır; aurası olmayana bir tane eklenir.',
+        'Seçili tokenleri efekte dönüştürür. Aura 1’leri alandır; aurası olmayana bir tane eklenir.',
       edit: 'Seçili her efektin kartını, değiştirme düğmeleriyle birlikte gösterir.',
-      preset: 'Seçili jetonlara bir hazır ayar verir; gerekirse önce onları efekte dönüştürür.',
+      preset: 'Seçili tokenlere bir hazır ayar verir; gerekirse önce onları efekte dönüştürür.',
       presets: 'Hazır ayarları paketlere göre listeler.',
       switches:
         'Seçili efektleri açar veya kapatır ya da duraklatıp sürdürür. Hiçbir şey seçili değilse on ve resume her şeyi yeniden başlatır, off ve pause her şeyi bekletir (sürüm 1’deki !pageFX on ve off gibi).',
@@ -12547,9 +12546,9 @@ const PageFXMod = (() => {
       direction:
         'Işın benzeri efektlerde her oluşturmanın nerede biteceğini belirler: rastgele ya da başladığı yerden yatay ve aşağı doğru kare sayısı.',
       target:
-        'Işın benzeri bir katmanı bir jetona, bir jetonun Aura 1’inin herhangi bir yerine, en yakın oyuncu jetonuna ya da bir tetikleyiciyi çalıştıran jetona yöneltir; none yöne geri döner.',
-      icon: 'Seçili efekt jetonlarına PageFX nişan görselini verir. Hiçbir şey seçili değilse create, sayfanızın ortasına yeni bir nişan jetonu koyar.',
-      area: 'Alanı belirler: jetonun Aura 1 yarıçapı (sayfa birimi) ve şekli.',
+        'Işın benzeri bir katmanı bir tokene, bir tokenin Aura 1’inin herhangi bir yerine, en yakın oyuncu tokenine ya da bir tetikleyiciyi çalıştıran tokene yöneltir; none yöne geri döner.',
+      icon: 'Seçili efekt tokenlerine PageFX nişan görselini verir. Hiçbir şey seçili değilse create, sayfanızın ortasına yeni bir nişan tokeni koyar.',
+      area: 'Alanı belirler: tokenin Aura 1 yarıçapı (sayfa birimi) ve şekli.',
       intensity:
         'Seçili efektlerin oluşturma sıklığını çarpar (0.1 ile 5 arası). global ile her efekt için değiştirir.',
       name: 'Seçili efektleri yeniden adlandırır.',
@@ -12557,13 +12556,13 @@ const PageFXMod = (() => {
       triggerAdd:
         'Tetikleyici ekler: round, turn, enter veya leave olduğunda start, stop, toggle, fire veya burst yapar. Seçenekler: every=2, round=3, count=5, who=players|all|named, names=A;B, area=selected, once.',
       triggerRemove: 'Seçili efektlerden bir tetikleyiciyi veya hepsini kaldırır.',
-      null: 'Seçili jetonları hiçbir efektin oluşmadığı efektsiz alanlara dönüştürür ya da bu durumu kaldırır.',
-      delete: 'Seçili jetonlardaki efekti kaldırır. Jetonlar haritada kalır.',
+      null: 'Seçili tokenleri hiçbir efektin oluşmadığı efektsiz alanlara dönüştürür ya da bu durumu kaldırır.',
+      delete: 'Seçili tokenlerdeki efekti kaldırır. Tokenler haritada kalır.',
       status: 'Her efekti, sayfasını ve çalışıp çalışmadığını listeler.',
       settings: 'Ayarları gösterir.',
       set: 'Bir ayarı değiştirir: language, gmPagePreview, intensity, maxSpawnsPerSecond veya showReadyMessage.',
       rescan:
-        'PageFX veya NullFX adlı yeni jetonları devralır ve jetonları silinmiş efektleri unutur.',
+        'PageFX veya NullFX adlı yeni tokenleri devralır ve tokenleri silinmiş efektleri unutur.',
       journal: '“Yardım” ve “Komut Paneli” belgelerini yeniden oluşturur.',
       help: 'Bu listeyi gösterir.',
       handout: 'Tüm talimatlar “{help}” belgesinde, tek tıklamalık düğmeler “{deck}” belgesinde.',
@@ -12574,13 +12573,13 @@ const PageFXMod = (() => {
       menuDesc: 'Ana menü sayfanızdaki efektleri listeler. “Durum” hepsini listeler.',
       newTitle: 'Yeni',
       newDesc:
-        'Önce haritada bir veya daha fazla jeton seçin. Aura 1’leri efektin dolduracağı alan olur.',
+        'Önce haritada bir veya daha fazla token seçin. Aura 1’leri efektin dolduracağı alan olur.',
       selectedTitle: 'Seçili efektler',
-      selectedDesc: 'Haritada efekt jetonlarını seçin, sonra bir düğmeye basın.',
+      selectedDesc: 'Haritada efekt tokenlerini seçin, sonra bir düğmeye basın.',
       allTitle: 'Her şey',
       allDesc: 'Tüm efektleri beklet veya hepsini yeniden başlat.',
       toolsTitle: 'Araçlar',
-      toolsDesc: 'Kopyalanan veya silinen jetonları algıla ve bu belgeleri yeniden oluştur.',
+      toolsDesc: 'Kopyalanan veya silinen tokenleri algıla ve bu belgeleri yeniden oluştur.',
       footer: 'Tüm talimatlar için “{help}” belgesine bakın.',
     },
     handout: {
@@ -12589,16 +12588,16 @@ const PageFXMod = (() => {
       footer: 'Tek tıklamalık kontroller için “{deck}” belgesini kullanın.',
       overview: {
         heading: 'Genel Bakış',
-        body: 'PageFX haritanın bir alanını süregiden efektlerle doldurur: yağmur, kar, köz, buhar, ateş böcekleri ve daha fazlası. Her efektin yerini bir jeton belirler ve jetonun Aura 1’i alandır. Efektler, bölünmüş bir grubun gönderildiği sayfalar da dahil olmak üzere oyuncu bulunan her sayfada çalışır ve oyuncular ayrılınca durur. Her şey sohbet menülerinden ayarlanır; tetikleyiciler de savaş turları geçtikçe veya jetonlar hareket ettikçe efektleri başlatıp durdurabilir.',
+        body: 'PageFX haritanın bir alanını süregiden efektlerle doldurur: yağmur, kar, köz, buhar, ateş böcekleri ve daha fazlası. Her efektin yerini bir token belirler ve tokenin Aura 1’i alandır. Efektler, bölünmüş bir grubun gönderildiği sayfalar da dahil olmak üzere oyuncu bulunan her sayfada çalışır ve oyuncular ayrılınca durur. Her şey sohbet menülerinden ayarlanır; tetikleyiciler de savaş turları geçtikçe veya tokenler hareket ettikçe efektleri başlatıp durdurabilir.',
         demo: 'Kısa bir tanıtım videosu izleyin (sürüm 1’den)',
         video: 'Nasıl yapılır videosunu izleyin',
       },
       quickStart: {
         heading: 'Hızlı Başlangıç',
         steps: [
-          'Efektin olacağı yere bir jeton koyun (GM katmanı onu oyunculardan gizler) ve seçin.',
+          'Efektin olacağı yere bir token koyun (GM katmanı onu oyunculardan gizler) ve seçin.',
           '!pagefx presets yazın veya Komut Paneli’ni açıp “Hazır ayarlar” düğmesine tıklayın, ardından “Şiddetli yağmur” gibi bir hazır ayara tıklayın.',
-          'Efektin dolduracağı alanı belirlemek için jetonun Aura 1’ini yeniden boyutlandırın. Aura oyunculardan gizlidir.',
+          'Efektin dolduracağı alanı belirlemek için tokenin Aura 1’ini yeniden boyutlandırın. Aura oyunculardan gizlidir.',
           'Oyuncuları sayfaya taşıyın. Efekt başlar ve onlar ayrılınca yeniden durur.',
           'Menüyü açmak için !pagefx yazın ve bir efekti değiştirmek için “Düzenle” düğmesine tıklayın.',
         ],
@@ -12606,7 +12605,7 @@ const PageFXMod = (() => {
       effects: {
         heading: 'Efektler',
         points: [
-          'Bir efekt, bir jeton ile PageFX’in sakladığı ayarlardan oluşur. Efekti taşımak için jetonu taşıyın, alanı değiştirmek için Aura 1’ini değiştirin. Jetonu silmek efekti de siler.',
+          'Bir efekt, bir token ile PageFX’in sakladığı ayarlardan oluşur. Efekti taşımak için tokeni taşıyın, alanı değiştirmek için Aura 1’ini değiştirin. Tokeni silmek efekti de siler.',
           'Her efektin bir veya daha fazla katmanı vardır. Her katman, en kısa ve en uzun süresi arasında rastgele beklemelerle tek bir şeyi tekrar tekrar oluşturur.',
           'Bir katman yerleşik bir Roll20 efekti (burn-fire gibi tür ve renk), oyunda kayıtlı bir özel FX veya JSON olarak yapıştırılmış bir özel FX tanımı oluşturabilir. Tanımdaki eksik değerler doldurulur, bu yüzden kısa bir tanım da çizilir.',
           'Işın benzeri efektler (beam, breath, splatter ve açısı -1 olan özel FX’ler) iki nokta arasında çizilir. Yönleri rastgeledir ya da sabit sayıda kare yatay ve aşağıdır.',
@@ -12618,9 +12617,9 @@ const PageFXMod = (() => {
       aiming: {
         heading: 'Nişan alma ve çapalar',
         points: [
-          'Işın benzeri bir katmana yön vermek yerine nişan aldırılabilir: bir jetona, bir jetonun Aura 1’inin herhangi bir yerine, en yakın oyuncu jetonuna ya da efektin tetikleyicilerinden birini çalıştıran jetona. Efekt kartındaki Jetona nişan al ve Nişan al düğmelerini ya da !pagefx target komutunu kullanın. Hedef sayfada değilse katman kendi yönünü kullanır.',
+          'Işın benzeri bir katmana yön vermek yerine nişan aldırılabilir: bir tokene, bir tokenin Aura 1’inin herhangi bir yerine, en yakın oyuncu tokenine ya da efektin tetikleyicilerinden birini çalıştıran tokene. Efekt kartındaki Tokene nişan al ve Nişan al düğmelerini ya da !pagefx target komutunu kullanın. Hedef sayfada değilse katman kendi yönünü kullanır.',
           'Parçacık efektlerine nişan alınamaz: Roll20, değiştirilmiş bir özel FX’i oyunculara göndermek için birkaç saniye harcar.',
-          'Hiçbir şey seçili değilken Yeni efekt’e basarsanız sayfanızın ortasında GM katmanına bir nişan jetonu konur; efektin olması gereken yere taşımaya hazırdır. Nişan görseli, elinizdeki efekt jetonlarına aynı görünümü verir.',
+          'Hiçbir şey seçili değilken Yeni efekt’e basarsanız sayfanızın ortasında GM katmanına bir nişan tokeni konur; efektin olması gereken yere taşımaya hazırdır. Nişan görseli, elinizdeki efekt tokenlerine aynı görünümü verir.',
         ],
       },
       pages: {
@@ -12648,23 +12647,23 @@ const PageFXMod = (() => {
           'Bir tetikleyici, bir şey olduğunda efekti başlatır, durdurur, açıp kapatır veya oynatır. Tetikleyicileri efektin kartından ya da !pagefx trigger add ile ekleyin.',
         points: [
           'Her turda: Roll20 tur numarası tutmaz; bu yüzden sıra listesi son kayıttan yeniden en üste ilerletildiğinde yeni tur başlar. “Round” adlı özel bir sıra listesi kaydı varsa onun yerine o kullanılır. Kaç turda bir olacağını veya tek bir turu seçin. Bir savaşın ilk turu değişiklik sayılmaz.',
-          'Sırası gelince: seçilen bir jeton sıra listesinin en üstüne geldiğinde. Düğmeye tıklamadan önce jetonu haritada seçin.',
-          'Jeton girince veya çıkınca: bir jeton efektin alanına ya da seçtiğiniz başka bir jetonun Aura 1’ine girdiğinde veya oradan çıktığında. Varsayılan olarak yalnızca oyuncuların kontrol ettiği jetonlar sayılır; herhangi bir jetonu seçebilir veya adlar verebilirsiniz.',
+          'Sırası gelince: seçilen bir token sıra listesinin en üstüne geldiğinde. Düğmeye tıklamadan önce tokeni haritada seçin.',
+          'Token girince veya çıkınca: bir token efektin alanına ya da seçtiğiniz başka bir tokenin Aura 1’ine girdiğinde veya oradan çıktığında. Varsayılan olarak yalnızca oyuncuların kontrol ettiği tokenler sayılır; herhangi bir tokeni seçebilir veya adlar verebilirsiniz.',
           '“Art arda oynat” efekti aynı anda birkaç kez oluşturur. “Yalnızca ilk sefer” tetikleyicinin yalnızca bir kez çalışmasını sağlar.',
-          'Başka bir Mod bir jetonu taşıdığında Roll20 Mod’lara hiçbir şey bildirmez. Jeton taşıyan Mod’lar ardından PageFX.checkToken(token) çağırabilir.',
+          'Başka bir Mod bir tokeni taşıdığında Roll20 Mod’lara hiçbir şey bildirmez. Token taşıyan Mod’lar ardından PageFX.checkToken(token) çağırabilir.',
         ],
       },
       nullAreas: {
         heading: 'Efektsiz Alanlar',
         points: [
-          'Efektsiz alan, fırtınadaki bir evin içi gibi hiçbir efektin oluşmadığı bir jetondur. Alanı, jetonun kendisi ve Aura 1’idir.',
-          'Jetonu seçin ve menüde veya Komut Paneli’nde “Efektsiz alan” düğmesine tıklayın. Sürüm 1’deki gibi NullFX adlı jetonlar da efektsiz alandır.',
+          'Efektsiz alan, fırtınadaki bir evin içi gibi hiçbir efektin oluşmadığı bir tokendir. Alanı, tokenin kendisi ve Aura 1’idir.',
+          'Tokeni seçin ve menüde veya Komut Paneli’nde “Efektsiz alan” düğmesine tıklayın. Sürüm 1’deki gibi NullFX adlı tokenler da efektsiz alandır.',
         ],
       },
       commands: {
         heading: 'Komutlar',
         intro:
-          'Bu komutları yalnızca GM’ler kullanabilir. Seçili jetonlara veya --ids ile verilen jetonlara etki ederler. Katman komutları, --layer aksini belirtmedikçe katman 1’e etki eder. Diğer Mod’lar da bu komutları gönderebilir; yanıtlar GM’ye gider.',
+          'Bu komutları yalnızca GM’ler kullanabilir. Seçili tokenlere veya --ids ile verilen tokenlere etki ederler. Katman komutları, --layer aksini belirtmedikçe katman 1’e etki eder. Diğer Mod’lar da bu komutları gönderebilir; yanıtlar GM’ye gider.',
         colCommand: 'Komut',
         colDesc: 'Ne yapar',
       },
@@ -12688,7 +12687,7 @@ const PageFXMod = (() => {
       api: {
         heading: 'Diğer Mod’lar İçin',
         intro:
-          'PageFX bir PageFX nesnesi yayımlar. Bir işlevin jeton aldığı yerlerde jetonun kimliği de kullanılabilir.',
+          'PageFX bir PageFX nesnesi yayımlar. Bir işlevin token aldığı yerlerde tokenin kimliği de kullanılabilir.',
         colFunction: 'İşlev',
         colDesc: 'Ne yapar',
         rows: {
@@ -12701,19 +12700,19 @@ const PageFXMod = (() => {
             'Işın benzeri bir katmana nişan aldırır: "nearest", "trigger", {token: id}, {area: id} veya yönüne dönmek için null. create() da bir target seçeneği alır.',
           fire: 'Bir efekti şimdi oluşturur.',
           create:
-            'Bir jetonu name, fx, interval, direction ve intensity seçenekleriyle efekte dönüştürür ya da efekti kaldırır.',
+            'Bir tokeni name, fx, interval, direction ve intensity seçenekleriyle efekte dönüştürür ya da efekti kaldırır.',
           getEffect:
             'Bir efekti okur, efektleri (bir sayfadakileri) listeler veya bir efektin çalışıp çalışmadığını sorar.',
           registerPreset: 'Bu oturum için bir hazır ayar ekler veya hazır ayarları listeler.',
           checkToken:
-            'Mod’unuzun taşıdığı bir jetonu giriş ve çıkış tetikleyicilerine karşı denetler.',
+            'Mod’unuzun taşıdığı bir tokeni giriş ve çıkış tetikleyicilerine karşı denetler.',
         },
       },
       upgrading: {
         heading: 'Sürüm 1’den Yükseltme',
         points: [
-          'PageFX ve NullFX adlı jetonlar ilk başlatmada devralınır ve eskisi gibi çalışmaya devam eder.',
-          'Bir efekti sohbetten değiştirene kadar onu hâlâ jetonunun GM Notes alanı, Bar 1 (oluşturmalar arası süre) ve Bar 2 (ışın yönü) yönetir, yasak işareti de hâlâ onu kapatır. Sohbetten değiştirdiğiniz anda GM Notes ve çubuklar yeniden sizindir.',
+          'PageFX ve NullFX adlı tokenler ilk başlatmada devralınır ve eskisi gibi çalışmaya devam eder.',
+          'Bir efekti sohbetten değiştirene kadar onu hâlâ tokeninin GM Notes alanı, Bar 1 (oluşturmalar arası süre) ve Bar 2 (ışın yönü) yönetir, yasak işareti de hâlâ onu kapatır. Sohbetten değiştirdiğiniz anda GM Notes ve çubuklar yeniden sizindir.',
           'Sürüm 1 efektleri yalnızca oyuncu şeridi sayfasında çiziyor ve kayıtlı özel FX’leri iki kez oluşturuyordu. İkisi de düzeltildi.',
           'Sürüm 1 komutları hâlâ çalışır:',
         ],
@@ -12752,18 +12751,18 @@ const PageFXMod = (() => {
       eachRound: 'Her yeni turda',
       everyRounds: 'Her {n} turda bir',
       onRound: '{n}. turda',
-      turn: '{name} jetonunun sırası başladığında',
+      turn: '{name} tokeninin sırası başladığında',
       enter: '{who} {area} içine girdiğinde',
       leave: '{who} {area} dışına çıktığında',
       areaSelf: 'bu efektin alanı',
-      areaSelected: 'seçili jetonun aurası',
-      areaOf: '{name} jetonunun aurası',
-      unnamed: 'bir jeton',
+      areaSelected: 'seçili tokenin aurası',
+      areaOf: '{name} tokeninin aurası',
+      unnamed: 'bir token',
       once: '(yalnızca ilk sefer)',
       onceUsed: '(yalnızca ilk sefer, zaten kullanıldı)',
       who: {
-        players: 'bir oyuncu jetonu',
-        all: 'herhangi bir jeton',
+        players: 'bir oyuncu tokeni',
+        all: 'herhangi bir token',
       },
       action: {
         start: 'başlat',
@@ -12822,8 +12821,8 @@ const PageFXMod = (() => {
     },
     errors: {
       unknownCommand: 'Bilinmeyen komut: {command}',
-      noEffects: 'Bir veya daha fazla PageFX jetonu seçin ya da kimliklerini --ids ile verin.',
-      selectToken: 'Önce bir veya daha fazla jeton seçin ya da kimliklerini --ids ile verin.',
+      noEffects: 'Bir veya daha fazla PageFX tokeni seçin ya da kimliklerini --ids ile verin.',
+      selectToken: 'Önce bir veya daha fazla token seçin ya da kimliklerini --ids ile verin.',
       unknownIds: 'Bunlar PageFX efekti değil: {ids}',
       badSetting: 'Bilinmeyen ayar veya değer: {setting} {value}',
       noLayer: '“{name}” efektinde {n}. katman yok.',
@@ -12837,8 +12836,8 @@ const PageFXMod = (() => {
         'random ya da yatay ve aşağı kare sayısı verin, örneğin: !pagefx direction 2 -1',
       badTarget:
         '!pagefx target token <token id>, target area <token id>, target nearest, target trigger veya target none kullanın.',
-      targetMissing: 'Bu jeton artık oyunda değil.',
-      targetOtherPage: 'Nişan alınacak jeton, “{name}” ile aynı sayfada olmalı.',
+      targetMissing: 'Bu token artık oyunda değil.',
+      targetOtherPage: 'Nişan alınacak token, “{name}” ile aynı sayfada olmalı.',
       targetNotBeam:
         'Yalnızca ışın benzeri efektlere (beam, breath, splatter veya angle -1 olan özel FX) nişan alınabilir. Önce “{name}” efektinin ne oluşturduğunu değiştirin.',
       noReticle: 'PageFX’in bu kopyasında nişan görseli yok.',
@@ -12849,8 +12848,8 @@ const PageFXMod = (() => {
       triggerUsage:
         '!pagefx trigger add <round|turn|enter|leave> <start|stop|toggle|fire|burst> [every=2] [round=3] [count=5] [who=players|all|named] [names=A;B] [area=self|selected] [once] veya !pagefx trigger remove <number> kullanın.',
       triggerToken:
-        'Önce bu tetikleyicinin ilgili olduğu jetonu haritada seçin ya da token=<id> verin.',
-      triggerNames: 'Jeton adlarını names= ile, ; ile ayırarak verin (örneğin names=Goblin;Orc).',
+        'Önce bu tetikleyicinin ilgili olduğu tokeni haritada seçin ya da token=<id> verin.',
+      triggerNames: 'Token adlarını names= ile, ; ile ayırarak verin (örneğin names=Goblin;Orc).',
       tooManyTriggers: 'Bir efektin en fazla {max} tetikleyicisi olabilir.',
       noTrigger: '“{name}” efektinde {n}. tetikleyici yok.',
       journalUsage: '!pagefx journal rebuild kullanın.',
@@ -13000,7 +12999,7 @@ const PageFXMod = (() => {
       presets: 'Пресети',
       remove: 'Видалити',
       help: 'Довідка',
-      rebuild: 'Оновити матеріали',
+      rebuild: 'Оновити роздаткові матеріали',
       onRound: 'Щораунду',
       onTurn: 'Хід токена',
       onEnter: 'Токен входить',
@@ -13114,13 +13113,13 @@ const PageFXMod = (() => {
       set: 'Змінити налаштування: language, gmPagePreview, intensity, maxSpawnsPerSecond або showReadyMessage.',
       rescan:
         'Взяти під керування нові токени з іменами PageFX або NullFX і забути ефекти, чиї токени видалено.',
-      journal: 'Створити заново роздаткові матеріали «Довідка» та «Командна панель».',
+      journal: 'Створити заново роздаткові матеріали «Довідка» та «Панель команд».',
       help: 'Показати цей список.',
       handout:
         'Повні інструкції — у роздатковому матеріалі «{help}», кнопки в один клік — у «{deck}».',
     },
     deck: {
-      title: 'Командна панель',
+      title: 'Панель команд',
       menuTitle: 'Меню',
       menuDesc: 'Головне меню показує ефекти на вашій сторінці. «Стан» показує всі.',
       newTitle: 'Нове',
@@ -13131,7 +13130,8 @@ const PageFXMod = (() => {
       allTitle: 'Усе одразу',
       allDesc: 'Зупинити всі ефекти або знову запустити їх усі.',
       toolsTitle: 'Інструменти',
-      toolsDesc: 'Підхопити скопійовані або видалені токени та створити ці матеріали заново.',
+      toolsDesc:
+        'Підхопити скопійовані або видалені токени та створити ці роздаткові матеріали заново.',
       footer: 'Повні інструкції — у роздатковому матеріалі «{help}».',
     },
     handout: {
@@ -13148,7 +13148,7 @@ const PageFXMod = (() => {
         heading: 'Швидкий старт',
         steps: [
           'Поставте токен туди, де має бути ефект (на шарі майстра він прихований від гравців), і виберіть його.',
-          'Введіть !pagefx presets або відкрийте «Командну панель» і натисніть «Пресети», потім натисніть пресет, наприклад «Сильний дощ».',
+          'Введіть !pagefx presets або відкрийте «Панель команд» і натисніть «Пресети», потім натисніть пресет, наприклад «Сильний дощ».',
           'Змініть розмір Aura 1 токена, щоб задати область, яку заповнює ефект. Аура прихована від гравців.',
           'Перемістіть гравців на сторінку. Ефект запуститься і зупиниться, коли вони підуть.',
           'Введіть !pagefx, щоб відкрити меню, і натисніть «Змінити» біля ефекту, щоб змінити його.',
@@ -13209,7 +13209,7 @@ const PageFXMod = (() => {
         heading: 'Області без ефектів',
         points: [
           'Область без ефектів — це токен, де ефекти ніколи не з’являються, наприклад усередині будинку під час бурі. Її область — це токен і його Aura 1.',
-          'Виберіть токен і натисніть «Область без ефектів» у меню або на «Командній панелі». Токени з іменем NullFX, як у версії 1, теж є областями без ефектів.',
+          'Виберіть токен і натисніть «Область без ефектів» у меню або на «Панелі команд». Токени з іменем NullFX, як у версії 1, теж є областями без ефектів.',
         ],
       },
       commands: {
