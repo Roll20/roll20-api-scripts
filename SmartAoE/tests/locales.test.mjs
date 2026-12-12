@@ -1,0 +1,125 @@
+// The translations (keys and placeholders are checked by scripts/check-locale.mjs, run in scripts.test.mjs): no
+// English left in a language apart from the words that stay English, typed words kept, and Hebrew without vowel points.
+
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { buttonLines, CHAT_BODY_PX, VALUE_BUTTON_PX } from '../src/chat.js';
+
+const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'locales', 'locale');
+const load = async (code) => (await import(pathToFileURL(path.join(dir, `${code}.js`)).href)).default;
+const codes = fs
+  .readdirSync(dir)
+  .map((f) => f.replace(/\.js$/, ''))
+  .filter((c) => c !== 'en-US');
+
+/** Every string of a locale by its key path. */
+const leaves = function (value, where = '', out = new Map()) {
+  if (typeof value === 'string') {
+    out.set(where, value);
+  } else if (value && typeof value === 'object') {
+    for (const [k, v] of Object.entries(value)) leaves(v, where ? `${where}.${k}` : k, out);
+  }
+  return out;
+};
+
+// Words that stay English in every language: names, typed words and units.
+const KEPT = new Set(
+  `SmartAoE Roll20 Jumpgate Legacy Beacon HealthColors SelectManager AoEControlToken AoEGenerator AoESpells YES Trigger
+  Target ALL GitHub Variable ft MidNiteShadow7 David djmoorehead`
+    .split(/\s+/)
+    .filter(Boolean),
+);
+
+// Words spelled the same in English and in a language, allowed there when a text is only those words.
+const SAME_WORDS = {
+  af: 'Parameter',
+  cs: 'Menu',
+  da: 'Menu Version Parameter',
+  de: 'Version Parameter Name Code',
+  fr: 'Menu Version Description Code',
+  it: 'Menu',
+  nl: 'Menu Help Parameter Code Credits',
+  pl: 'Menu',
+  'pt-BR': 'Menu',
+  'pt-PT': 'Menu',
+  sv: 'Version Parameter',
+};
+
+// Keys whose English text may be kept as it is: it is a name, a typed word, a number or a book's own title.
+const MAY_MATCH =
+  /^(name|title|handout\.examples\.rows\.|handout\.params\.rows\..*\.(def|values)|spells\.books\.|card\.(dmg|pass|fail)|values\.|settings\.spellRules\.options\.|languages\.)/;
+
+/** The English words of a text, without `code`, --parameters, placeholders and kept words. */
+const englishWords = (text) =>
+  String(text)
+    .replace(/`[^`]*`|--\w+(\|\S*)?|\{\w+\}|![a-z]+|@\{[^}]*\}|\[\[[^\]]*\]\]|https?:\S+/g, ' ')
+    .match(/[A-Za-z]{4,}/g)
+    ?.filter((w) => !KEPT.has(w)) ?? [];
+
+test('no English is left in a translation', async () => {
+  const en = leaves(await load('en-US'));
+  const left = [];
+  for (const code of codes) {
+    const loc = leaves(await load(code));
+    for (const [key, english] of en) {
+      if (MAY_MATCH.test(key) || englishWords(english).length === 0) continue;
+      const same = new Set((SAME_WORDS[code] ?? '').split(' '));
+      if (englishWords(english).every((w) => same.has(w))) continue;
+      if (loc.get(key) === english) left.push(`${code} ${key}: ${english}`);
+    }
+  }
+  assert.deepEqual(left, []);
+});
+
+test('typed words stay as they are in every language', async () => {
+  const en = leaves(await load('en-US'));
+  const problems = [];
+  for (const code of codes) {
+    const loc = leaves(await load(code));
+    for (const [key, english] of en) {
+      const typed = String(english).match(/!smartaoe[^`\n]*|--\w+/g) ?? [];
+      for (const word of typed.filter((w) => w.startsWith('--'))) {
+        if (!loc.get(key)?.includes(word)) problems.push(`${code} ${key}: lost ${word}`);
+      }
+    }
+    if (!/\bYES\b/.test(loc.get('menu.clearConfirm') ?? '')) problems.push(`${code} menu.clearConfirm: lost YES`);
+  }
+  assert.deepEqual(problems, []);
+});
+
+test('Hebrew has no vowel points', async () => {
+  const he = leaves(await load('he'));
+  const pointed = [...he].filter(([, text]) => /[\u0591-\u05C7]/.test(text)).map(([key]) => key);
+  assert.deepEqual(pointed, []);
+});
+
+// A word longer than its button breaks in the middle (German compounds did in another Mod). The guess of a word's
+// width runs a little wide: "Tasha's" fits a four-column button in Roll20, so those are checked at 66 px, not 62.5.
+const NARROW = [
+  { width: CHAT_BODY_PX / 2, keys: (loc) => Object.keys(loc.buttons).map((k) => `buttons.${k}`) },
+  {
+    width: 66,
+    keys: () => ['buttons.allBooks', 'buttons.rules2014', 'buttons.rules2024', 'spells.books.tce'],
+  },
+  { width: 66, keys: () => ['shapesMenu.variable', 'shapesMenu.size'] },
+  { width: VALUE_BUTTON_PX, keys: () => ['values.on', 'values.off'] },
+];
+
+test('no word is wider than its button', async () => {
+  const wide = [];
+  for (const code of ['en-US', ...codes]) {
+    const loc = await load(code);
+    const all = leaves(loc);
+    for (const { width, keys } of NARROW) {
+      for (const key of keys(loc)) {
+        const words = String(all.get(key)).replace('{size}', '40').split(/\s+/);
+        const broken = words.filter((word) => buttonLines([{ label: word }], width) > 1);
+        if (broken.length) wide.push(`${code} ${key}: ${broken.join(' ')}`);
+      }
+    }
+  }
+  assert.deepEqual(wide, []);
+});
