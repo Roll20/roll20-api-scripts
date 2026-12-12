@@ -255,6 +255,6 @@ const ARG_WORDS = new Set([
  */
 export function localiseArgs(text, locale) {
   return text.replaceAll(/([<[])([a-z]+)([>\]])/g, (whole, open, word, close) =>
-    ARG_WORDS.has(word) ? `${open}${t(`args.${word}`, locale)}${close}` : whole
+    ARG_WORDS.has(word) ? open + t(`args.${word}`, locale) + close : whole
   );
 }

@@ -5,7 +5,7 @@
  * Name: PageFX
  * Script: PageFX.js
  * Version: 2.1.0
- * Built: 2026-12-12T06:28:03.603Z
+ * Built: 2026-12-12T06:39:26.314Z
  */
 const PageFXMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const PageFXMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'PageFX';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T06:28:03.603Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T06:39:26.314Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -13919,7 +13919,7 @@ const PageFXMod = (() => {
    */
   function localiseArgs(text, locale) {
     return text.replaceAll(/([<[])([a-z]+)([>\]])/g, (whole, open, word, close) =>
-      ARG_WORDS.has(word) ? `${open}${t(`args.${word}`, locale)}${close}` : whole
+      ARG_WORDS.has(word) ? open + t(`args.${word}`, locale) + close : whole
     );
   }
 
