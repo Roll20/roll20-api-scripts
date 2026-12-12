@@ -575,6 +575,7 @@ test('a short command with a good value still changes the setting', async () => 
   const g = await game();
   for (const [command, key, value] of [
     ['size 3', 'AuraSize', 3],
+    ['size 0,5', 'AuraSize', 0.5],
     ['a1shape circle border', 'Aura1Shape', 'Circle Border'],
     ['opacity 1', 'auraOpacity', 1],
     ['a2tint #00ff00', 'Aura2Color', '00FF00'],

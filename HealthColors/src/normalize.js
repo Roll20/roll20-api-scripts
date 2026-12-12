@@ -35,14 +35,15 @@ export function normalizePercent(value, fallback) {
   return Number.isInteger(parsed) && parsed >= 0 && parsed <= 100 ? parsed : fallback;
 }
 /**
- * Normalizes a positive numeric setting.
+ * Normalizes a positive numeric setting. A decimal comma is read as a point.
  *
  * @param {string|number} value    - Candidate numeric value.
  * @param {number}        fallback - Fallback value when invalid.
  * @returns {number} A valid non-negative number.
  */
 export function normalizePositiveNumber(value, fallback) {
-  const parsed = Number.parseFloat(value);
+  // Many languages write 0.35 as 0,35, and the Help handout does too
+  const parsed = Number.parseFloat(String(value ?? '').replace(',', '.'));
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
 }
 /**

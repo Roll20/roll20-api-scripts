@@ -5,7 +5,7 @@
  * Name: HealthColors (One-Click: Aura/Tint HealthColors)
  * Script: HealthColors.js
  * Version: 2.6.0
- * Built: 2026-12-12T04:53:04.953Z
+ * Built: 2026-12-12T04:53:14.241Z
  */
 const HealthColorsMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HealthColorsMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'HealthColors';
   const VERSION = '2.6.0';
-  const UPDATED = '2026-12-12T04:53:04.953Z';
+  const UPDATED = '2026-12-12T04:53:14.241Z';
 
   /** State shape version: a different value wipes state.HealthColors on load. */
   const SCHEMA_VERSION = '1.1.0';
@@ -14043,14 +14043,15 @@ const HealthColorsMod = (() => {
     return Number.isInteger(parsed) && parsed >= 0 && parsed <= 100 ? parsed : fallback;
   }
   /**
-   * Normalizes a positive numeric setting.
+   * Normalizes a positive numeric setting. A decimal comma is read as a point.
    *
    * @param {string|number} value    - Candidate numeric value.
    * @param {number}        fallback - Fallback value when invalid.
    * @returns {number} A valid non-negative number.
    */
   function normalizePositiveNumber(value, fallback) {
-    const parsed = Number.parseFloat(value);
+    // Many languages write 0.35 as 0,35, and the Help handout does too
+    const parsed = Number.parseFloat(String(value ?? '').replace(',', '.'));
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
   }
   /**
