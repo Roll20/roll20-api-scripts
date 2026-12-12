@@ -66,12 +66,12 @@ const TRANSLATION = {
     hexLayer: {
       auto: 'Otomatik (varsa ön plan)',
       foreground: 'ön plan katmanı',
-      objects: 'jeton katmanı',
+      objects: 'token katmanı',
     },
     revealBy: {
-      players: 'Oyuncu jetonları',
-      characters: 'Karakter jetonları',
-      all: 'Tüm jetonlar',
+      players: 'Oyuncu tokenleri',
+      characters: 'Karakter tokenleri',
+      all: 'Tüm tokenler',
     },
     revealMode: {
       clear: 'Temizleme',
@@ -99,7 +99,7 @@ const TRANSLATION = {
     },
     hexLayer: {
       label: 'Altıgen Katmanı',
-      desc: 'Yeni altıgenlerin çizildiği katman. Otomatik, önce ön plan katmanını (jetonların üstünde) dener; oyun bunu desteklemiyorsa jeton katmanını kullanır.',
+      desc: 'Yeni altıgenlerin çizildiği katman. Otomatik, önce ön plan katmanını (tokenlerin üstünde) dener; oyun bunu desteklemiyorsa token katmanını kullanır.',
     },
     fillColor: {
       label: 'Dolgu Rengi',
@@ -123,11 +123,11 @@ const TRANSLATION = {
     },
     maxDistance: {
       label: 'Altıgen Açığa Çıkarma Mesafesi',
-      desc: 'Altıgenlere doldurma sırasında kaydedilir, bu yüzden doldurmadan önce ayarlayın: sonradan değiştirmek haritada zaten bulunan altıgenleri etkilemez. Bir jeton ne kadar uzağı görürse görsün, bu altıgenleri açığa çıkarmak için en fazla bu kadar altıgen uzakta olmalıdır; 0 olduğunda yalnızca bir jeton içlerine girince açığa çıkarlar. Dağlar veya ormanlar için kullanışlıdır. Sınır istemiyorsanız boş bırakın.',
+      desc: 'Altıgenlere doldurma sırasında kaydedilir, bu yüzden doldurmadan önce ayarlayın: sonradan değiştirmek haritada zaten bulunan altıgenleri etkilemez. Bir token ne kadar uzağı görürse görsün, bu altıgenleri açığa çıkarmak için en fazla bu kadar altıgen uzakta olmalıdır; 0 olduğunda yalnızca bir token içlerine girince açığa çıkarlar. Dağlar veya ormanlar için kullanışlıdır. Sınır istemiyorsanız boş bırakın.',
     },
     revealDistance: {
       label: 'Görüş Mesafesi',
-      desc: 'Hareket eden bir jetonun çevresinde kaç altıgenin açığa çıkacağı (0 ile 20 arası). 0 olduğunda yalnızca jetonun içinden geçtiği altıgenler açığa çıkar.',
+      desc: 'Hareket eden bir tokenin çevresinde kaç altıgenin açığa çıkacağı (0 ile 20 arası). 0 olduğunda yalnızca tokenin içinden geçtiği altıgenler açığa çıkar.',
     },
     lineOfSight: {
       label: 'Görüş Hattı',
@@ -135,15 +135,15 @@ const TRANSLATION = {
     },
     revealPath: {
       label: 'Yol Boyunca Açığa Çıkar',
-      desc: 'Açıkken, yalnızca jetonun durduğu yer değil, sürüklenirken içinden geçtiği her altıgen de (ara noktalar dahil) açığa çıkar.',
+      desc: 'Açıkken, yalnızca tokenin durduğu yer değil, sürüklenirken içinden geçtiği her altıgen de (ara noktalar dahil) açığa çıkar.',
     },
     revealBy: {
-      label: 'Açığa Çıkaran Jetonlar',
-      desc: 'Jeton katmanındaki hangi jetonların altıgenleri açığa çıkardığı: bir oyuncunun kontrol ettiği jetonlar, herhangi bir karakteri temsil eden jetonlar ya da tüm jetonlar.',
+      label: 'Açığa Çıkaran Tokenler',
+      desc: 'Token katmanındaki hangi tokenlerin altıgenleri açığa çıkardığı: bir oyuncunun kontrol ettiği tokenler, herhangi bir karakteri temsil eden tokenler ya da tüm tokenler.',
     },
     revealMode: {
       label: 'Açığa Çıkarma Modu',
-      desc: 'Temizleme modunda görüş alanındaki altıgenler kaldırılır. Bakış modunda ise yarı saydam olurlar ve ancak bir jeton içlerine girince kaldırılırlar.',
+      desc: 'Temizleme modunda görüş alanındaki altıgenler kaldırılır. Bakış modunda ise yarı saydam olurlar ve ancak bir token içlerine girince kaldırılırlar.',
     },
     announce: {
       label: 'Keşifleri Duyur',
@@ -158,8 +158,8 @@ const TRANSLATION = {
       desc: "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmelerini içeren kısa bir kart fısıldanır.",
     },
     hideCoveredTokens: {
-      label: 'Örtülü Jetonları Gizle',
-      desc: 'Roll20 adları, çubukları ve auraları altıgenlerin üzerine çizer. Açıkken, örtülü bir altıgenin altındaki jetonların oyunculara görünen adı, çubukları ve auraları kapatılır; altıgen açığa çıkınca yeniden açılır.',
+      label: 'Örtülü Tokenleri Gizle',
+      desc: 'Roll20 adları, çubukları ve auraları altıgenlerin üzerine çizer. Açıkken, örtülü bir altıgenin altındaki tokenlerin oyunculara görünen adı, çubukları ve auraları kapatılır; altıgen açığa çıkınca yeniden açılır.',
     },
   },
   status: {
@@ -168,11 +168,11 @@ const TRANSLATION = {
     layer: 'Altıgen katmanı',
     hexes: 'Altıgenler',
     named: 'Adlandırılmış altıgenler',
-    icons: 'Konum jetonları',
+    icons: 'Konum tokenleri',
     areas: 'Alan konumları',
     places: 'Gizli yerler',
     foundPlaces: 'Bulunan yerler',
-    explorers: 'Kâşif jetonları',
+    explorers: 'Kâşif tokenleri',
     glimpsed: 'Bakış altındaki altıgenler',
     pending: 'Doldurma bekleyen konumlar',
     calibrated: 'Kalibre edildi',
@@ -193,14 +193,14 @@ const TRANSLATION = {
     unnamed: 'Silinen adlar: {count}.',
     marked:
       'Mevcut altıgenlere gizlenen konumlar: {attached}. Kendilerini kaplayacak bir sonraki doldurmayı bekleyenler: {pending}.',
-    unmarked: 'Artık konum olmayan jetonlar: {count}.',
+    unmarked: 'Artık konum olmayan tokenler: {count}.',
     placed: '"{name}" adlı gizli yerler: {count}. Nişangâhları GM katmanında.',
     placesRemoved: 'Kaldırılan gizli yerler: {count}.',
-    explorersSet: 'Kâşif jetonları: {count}. Açığa çıkan altıgenler: {revealed}.',
-    explorersCleared: 'Artık kâşif olmayan jetonlar: {count}.',
+    explorersSet: 'Kâşif tokenleri: {count}. Açığa çıkan altıgenler: {revealed}.',
+    explorersCleared: 'Artık kâşif olmayan tokenler: {count}.',
     settingChanged: '{setting}: {value} olarak ayarlandı.',
     rescanned:
-      'Yeniden tarama tamamlandı. Tutulan: {kept}. Sahiplenilen: {adopted}. Yeniden kaydedilen: {moved}. Eksik ve unutulan: {dropped}. Yeniden bağlanan etiketler: {labels}. Yeniden bağlanan konum jetonları: {icons}.',
+      'Yeniden tarama tamamlandı. Tutulan: {kept}. Sahiplenilen: {adopted}. Yeniden kaydedilen: {moved}. Eksik ve unutulan: {dropped}. Yeniden bağlanan etiketler: {labels}. Yeniden bağlanan konum tokenleri: {icons}.',
     calibrated:
       'Izgara kalibre edildi (sütun adımı {colStep}px, satır adımı {rowStep}px). Yeniden tarama: {kept} tutuldu, {moved} yeniden kaydedildi, {adopted} sahiplenildi.',
     calibrationReset:
@@ -213,7 +213,7 @@ const TRANSLATION = {
   },
   warnings: {
     foregroundUnavailable:
-      'Bu oyun ön plan katmanına çizimi desteklemediği için altıgenler jeton katmanına çizildi.',
+      'Bu oyun ön plan katmanına çizimi desteklemediği için altıgenler token katmanına çizildi.',
     someFailed: 'Çizilemeyen altıgenler: {count}. Ayrıntılar için API konsoluna bakın.',
   },
   errors: {
@@ -222,18 +222,18 @@ const TRANSLATION = {
     noPolygons: 'Doldurulacak bir veya daha fazla çizilmiş şekil seçin.',
     emptyArea: 'Seçilen alanda hiç altıgen merkezi yok.',
     tooMany: 'Bu, tek seferde çok fazla altıgen oluştururdu ({count}).',
-    nothingToConceal: 'Örtülecek çizilmiş şekilleri veya jetonları seçin.',
-    nothingToReveal: 'Açığa çıkarılacak altıgenleri, çizilmiş şekilleri veya jetonları seçin.',
-    noTokens: 'Önce bir veya daha fazla jeton seçin.',
-    noLocations: 'Önce bir veya daha fazla jeton ya da harita iğnesi seçin.',
-    noHexes: 'Önce bir veya daha fazla altıgen (ya da altıgenlerin üzerinde duran jetonlar) seçin.',
+    nothingToConceal: 'Örtülecek çizilmiş şekilleri veya tokenleri seçin.',
+    nothingToReveal: 'Açığa çıkarılacak altıgenleri, çizilmiş şekilleri veya tokenleri seçin.',
+    noTokens: 'Önce bir veya daha fazla token seçin.',
+    noLocations: 'Önce bir veya daha fazla token ya da harita iğnesi seçin.',
+    noHexes: 'Önce bir veya daha fazla altıgen (ya da altıgenlerin üzerinde duran tokenler) seçin.',
     nothingToUndo: 'Geri alınacak bir doldurma yok.',
     unknownCommand: 'Bilinmeyen komut: {command}',
     unknownSetting: 'Bilinmeyen ayar: {key}',
     unknownPageSetting: 'Sayfa bazında ayarlanabilen ayarlar: {keys}',
     invalidValue: '"{value}", {key} için geçerli bir değer değil.',
-    calibrateNeedsTokens: 'Altıgen merkezlerine yapıştırılmış bir veya iki jeton seçin.',
-    calibrateFailed: 'Bu jetonlar kalibrasyon için kullanılamaz.',
+    calibrateNeedsTokens: 'Altıgen merkezlerine yapıştırılmış bir veya iki token seçin.',
+    calibrateFailed: 'Bu tokenler kalibrasyon için kullanılamaz.',
     unexpected: 'Bir şeyler ters gitti: {message}',
   },
   hints: {
@@ -244,13 +244,13 @@ const TRANSLATION = {
     emptyArea: 'Daha büyük bir şekil çizin veya sayfanın ızgara ayarlarını kontrol edin.',
     tooMany: 'Daha küçük bir alanı doldurun veya alanı birkaç şekle bölün.',
     noHexes:
-      'Altıgenler ön plan katmanında veya jeton katmanında; onları seçmek için o katmana geçin.',
+      'Altıgenler ön plan katmanında veya token katmanında; onları seçmek için o katmana geçin.',
     unknownCommand: 'Komutların listesi için !hexploration help yazın.',
     unknownSetting: 'Tüm ayarları görmek için !hexploration set yazın.',
     calibrateNeedsTokens:
-      'Bir jetonu bir altıgenin merkezine yapıştırın ve seçin. Altıgen boyutunu da düzeltmek için aynı satırdaki (Hex V) veya sütundaki (Hex H) komşu altıgene yapıştırılmış ikinci bir jeton seçin.',
+      'Bir tokeni bir altıgenin merkezine yapıştırın ve seçin. Altıgen boyutunu da düzeltmek için aynı satırdaki (Hex V) veya sütundaki (Hex H) komşu altıgene yapıştırılmış ikinci bir token seçin.',
     calibrateFailed:
-      'İki jeton aynı satırda (Hex V) veya aynı sütunda (Hex H) olmalı ve aralarında en az bir altıgen mesafe bulunmalıdır.',
+      'İki token aynı satırda (Hex V) veya aynı sütunda (Hex H) olmalı ve aralarında en az bir altıgen mesafe bulunmalıdır.',
     unexpected: 'Ayrıntılar API konsolu günlüğünde.',
   },
   help: {
@@ -259,26 +259,26 @@ const TRANSLATION = {
     fillInverse: 'Seçili şekillerin içi hariç tüm sayfayı kaplar.',
     undo: 'Son doldurmayı, ters doldurmayı veya örtmeyi geri alır ve kullandığı şekilleri geri getirir.',
     reveal:
-      'Seçili altıgenleri ve seçili şekillerle jetonların altındaki altıgenleri açığa çıkarır.',
+      'Seçili altıgenleri ve seçili şekillerle tokenlerin altındaki altıgenleri açığa çıkarır.',
     revealPage: 'Sayfadaki tüm altıgenleri duyuru yapmadan açığa çıkarır.',
-    conceal: 'Seçili şekillerin ve jetonların altındaki alanı yeniden altıgenlerle örter.',
-    explore: 'Seçili jetonların çevresini, sanki oraya yeni gitmişler gibi açığa çıkarır.',
+    conceal: 'Seçili şekillerin ve tokenlerin altındaki alanı yeniden altıgenlerle örter.',
+    explore: 'Seçili tokenlerin çevresini, sanki oraya yeni gitmişler gibi açığa çıkarır.',
     resetPage: 'Sayfadaki tüm altıgenleri kaldırır (önce onay ister).',
-    name: 'Seçili altıgenleri veya seçili jetonların altındaki altıgenleri adlandırır. Adı silmek için boş bırakın.',
-    mark: 'Seçili jetonları gizli konumlara dönüştürür.',
-    unmark: 'Seçili jetonları gizli konum olmaktan çıkarır.',
+    name: 'Seçili altıgenleri veya seçili tokenlerin altındaki altıgenleri adlandırır. Adı silmek için boş bırakın.',
+    mark: 'Seçili tokenleri gizli konumlara dönüştürür.',
+    unmark: 'Seçili tokenleri gizli konum olmaktan çıkarır.',
     place:
-      'Seçili altıgenleri (ya da seçili jetonların veya iğnelerin altındaki altıgenleri) GM katmanında bir nişangâhla işaretlenen gizli yerlere dönüştürür. Kaldırmak için adı boş bırakın.',
+      'Seçili altıgenleri (ya da seçili tokenlerin veya iğnelerin altındaki altıgenleri) GM katmanında bir nişangâhla işaretlenen gizli yerlere dönüştürür. Kaldırmak için adı boş bırakın.',
     explorer:
-      'Seçili jetonların, neyi temsil ederlerse etsinler altıgenleri açığa çıkarmasını sağlar: ev, araba, gemi ya da grup işareti.',
-    explorerOff: 'Seçili jetonları kâşif olmaktan çıkarır.',
+      'Seçili tokenlerin, neyi temsil ederlerse etsinler altıgenleri açığa çıkarmasını sağlar: ev, araba, gemi ya da grup işareti.',
+    explorerOff: 'Seçili tokenleri kâşif olmaktan çıkarır.',
     set: 'Bir ayarı değiştirir veya tüm ayarları gösterir.',
     pageSet: 'Bir açığa çıkarma ayarını yalnızca geçerli sayfada geçersiz kılar.',
     pageClear: 'Geçerli sayfanın geçersiz kılmalarını kaldırır.',
     rescan:
       'Sayfanın altıgen listesini yeniden oluşturur; örneğin bir sayfayı veya oyunu kopyaladıktan sonra.',
     calibrate:
-      'Altıgen ızgarayı, altıgen merkezlerine yapıştırılmış bir veya iki seçili jetona göre hizalar.',
+      'Altıgen ızgarayı, altıgen merkezlerine yapıştırılmış bir veya iki seçili tokene göre hizalar.',
     calibrateReset: 'Geçerli sayfanın kalibrasyonunu kaldırır.',
     status: "Hexploration'ın geçerli sayfa hakkında bildiklerini gösterir.",
     journal: 'Yardım ve Komut Paneli belgelerini yeniden oluşturur.',
@@ -289,9 +289,9 @@ const TRANSLATION = {
     drawDesc:
       "Bir alanın çevresine şekiller çizin, onları seçin ve Doldur'a tıklayın. Doldurmayı Geri Al, son doldurmayı geri alır.",
     revealDesc:
-      'Altıgenleri, şekilleri veya jetonları açığa çıkarmak ya da yeniden örtmek için seçin. Keşfet, seçili jetonların çevresini sanki oraya yeni gitmişler gibi açığa çıkarır.',
+      'Altıgenleri, şekilleri veya tokenleri açığa çıkarmak ya da yeniden örtmek için seçin. Keşfet, seçili tokenlerin çevresini sanki oraya yeni gitmişler gibi açığa çıkarır.',
     placesDesc:
-      'Jetonları veya iğneleri konum olarak gizlemek için seçin; GM nişangâhlı bir gizli yer için altıgenleri seçin; kâşif yapmak için bir ev ya da gemi jetonu seçin.',
+      'Tokenleri veya iğneleri konum olarak gizlemek için seçin; GM nişangâhlı bir gizli yer için altıgenleri seçin; kâşif yapmak için bir ev ya da gemi tokeni seçin.',
     toolsDesc:
       'Ayarlar, sayfa geçersiz kılmaları, durum, kopyalanan sayfaları yeniden tarama ve ızgara kalibrasyonu.',
     footer: 'Talimatların tamamı için "{help}" belgesine bakın.',
@@ -311,8 +311,8 @@ const TRANSLATION = {
         'Izgarası Hex (V) veya Hex (H) olarak ayarlanmış bir sayfa açın.',
         'Gizlenecek alanın çevresine bir veya daha fazla şekil (çokgen, dikdörtgen, elips veya serbest şekil) çizin.',
         "Şekilleri seçin ve Komut Paneli'nde Doldur'a tıklayın (veya !hexploration fill yazın). Şekillerin yerini altıgenler alır.",
-        "İsteğe bağlı: doldurmadan önce önemli yerlerin jetonlarını seçin ve Konum Olarak İşaretle'ye tıklayın. Bu jetonlar altıgenlerin altına gizlenir ve keşfedildiklerinde duyurulur.",
-        'Bir oyuncu jetonunu taşıyın. İçinden geçtiği her altıgen ve Görüş Mesafesi içindeki altıgenler açığa çıkar.',
+        "İsteğe bağlı: doldurmadan önce önemli yerlerin tokenlerini seçin ve Konum Olarak İşaretle'ye tıklayın. Bu tokenler altıgenlerin altına gizlenir ve keşfedildiklerinde duyurulur.",
+        'Bir oyuncu tokenini taşıyın. İçinden geçtiği her altıgen ve Görüş Mesafesi içindeki altıgenler açığa çıkar.',
       ],
     },
     commands: {
@@ -326,22 +326,22 @@ const TRANSLATION = {
     revealing: {
       heading: 'Açığa Çıkarma Nasıl Çalışır?',
       points: [
-        'Altıgenleri yalnızca jeton katmanındaki jetonlar açığa çıkarır. Hangi jetonların sayılacağını Açığa Çıkaran Jetonlar ayarı belirler: varsayılan olarak oyuncu jetonları; böylece GM haritayı açmadan canavarları hareket ettirebilir.',
-        'Bir jeton kapladığı her altıgeni (büyük jetonlar birkaç altıgen kaplar) ve Yol Boyunca Açığa Çıkar açıkken, sürüklendiği rotadaki her altıgeni ara noktalar dahil açığa çıkarır.',
-        'Görüş Mesafesi, bu altıgenlerin her birinin çevresindeki altıgenleri en yakından başlayarak açığa çıkarır. Görüş Hattı açıkken, bir altıgen ile jeton arasında örtülü bir altıgen bulunduğu sürece o altıgen açığa çıkmaz. Yakın altıgenler genellikle önce açığa çıktığından açık arazide Görüş Hattı hiçbir şeyi değiştirmez: yalnızca Görüş Mesafesi 2 veya daha fazlaysa ve örtülü kalan altıgenler varsa (örneğin Altıgen Açığa Çıkarma Mesafesi ile doldurulmuş arazi) önem taşır.',
-        "Altıgen Açığa Çıkarma Mesafesi her altıgene doldurma sırasında kaydedilir, bu yüzden doldurmadan önce ayarlayın; sonradan değiştirmek haritada zaten bulunan altıgenleri etkilemez. Bir jeton ne kadar uzağı görürse görsün, bu altıgenleri açığa çıkarmak için en fazla o kadar altıgen uzakta olmalıdır; 0 olduğunda yalnızca bir jeton içlerine girince açığa çıkarlar. Bir sıradağ için: Altıgen Açığa Çıkarma Mesafesi'ni 0 yapın, dağları doldurun, ayarı yeniden boşaltın (sınırsız), ardından ötedeki araziyi doldurun. Görüş Mesafesi 3 ve Görüş Hattı açıkken grup çevresindeki açık araziyi görür, ama dağları ya da arkalarında olanları göremez. Her dağ altıgeni, bir jeton içine girdiğinde açığa çıkar.",
-        "Bakış modunda görüş alanındaki altıgenler kaybolmak yerine yarı saydam olur ve bir jeton içlerine girince kaldırılır. Bakış altındaki altıgenler Görüş Hattı'nı engellemez.",
-        'Roll20, jeton adlarını, çubuklarını ve auralarını altıgenlerin üzerine çizer. Örtülü Jetonları Gizle açıkken, örtülü bir altıgenin altındaki jetonun oyunculara görünen adı, çubukları ve auraları jeton açığa çıkana kadar kapatılır; böylece gizli canavarlar kendilerini belli etmez. Jeton örtülüyken bunlardan birini açarsanız gizli kalır ve jeton açığa çıktığında açılır.',
-        "API, diğer modların yaptığı hareketleri bildirmez. TokenMod hareketleri otomatik olarak algılanır; diğer modlar için jetonları seçip Keşfet'e tıklayın veya kendi modunuzdan Hexploration.revealAround(token) çağırın.",
+        'Altıgenleri yalnızca token katmanındaki tokenler açığa çıkarır. Hangi tokenlerin sayılacağını Açığa Çıkaran Tokenler ayarı belirler: varsayılan olarak oyuncu tokenleri; böylece GM haritayı açmadan canavarları hareket ettirebilir.',
+        'Bir token kapladığı her altıgeni (büyük tokenler birkaç altıgen kaplar) ve Yol Boyunca Açığa Çıkar açıkken, sürüklendiği rotadaki her altıgeni ara noktalar dahil açığa çıkarır.',
+        'Görüş Mesafesi, bu altıgenlerin her birinin çevresindeki altıgenleri en yakından başlayarak açığa çıkarır. Görüş Hattı açıkken, bir altıgen ile token arasında örtülü bir altıgen bulunduğu sürece o altıgen açığa çıkmaz. Yakın altıgenler genellikle önce açığa çıktığından açık arazide Görüş Hattı hiçbir şeyi değiştirmez: yalnızca Görüş Mesafesi 2 veya daha fazlaysa ve örtülü kalan altıgenler varsa (örneğin Altıgen Açığa Çıkarma Mesafesi ile doldurulmuş arazi) önem taşır.',
+        "Altıgen Açığa Çıkarma Mesafesi her altıgene doldurma sırasında kaydedilir, bu yüzden doldurmadan önce ayarlayın; sonradan değiştirmek haritada zaten bulunan altıgenleri etkilemez. Bir token ne kadar uzağı görürse görsün, bu altıgenleri açığa çıkarmak için en fazla o kadar altıgen uzakta olmalıdır; 0 olduğunda yalnızca bir token içlerine girince açığa çıkarlar. Bir sıradağ için: Altıgen Açığa Çıkarma Mesafesi'ni 0 yapın, dağları doldurun, ayarı yeniden boşaltın (sınırsız), ardından ötedeki araziyi doldurun. Görüş Mesafesi 3 ve Görüş Hattı açıkken grup çevresindeki açık araziyi görür, ama dağları ya da arkalarında olanları göremez. Her dağ altıgeni, bir token içine girdiğinde açığa çıkar.",
+        "Bakış modunda görüş alanındaki altıgenler kaybolmak yerine yarı saydam olur ve bir token içlerine girince kaldırılır. Bakış altındaki altıgenler Görüş Hattı'nı engellemez.",
+        'Roll20, token adlarını, çubuklarını ve auralarını altıgenlerin üzerine çizer. Örtülü Tokenleri Gizle açıkken, örtülü bir altıgenin altındaki tokenin oyunculara görünen adı, çubukları ve auraları token açığa çıkana kadar kapatılır; böylece gizli canavarlar kendilerini belli etmez. Token örtülüyken bunlardan birini açarsanız gizli kalır ve token açığa çıktığında açılır.',
+        "API, diğer modların yaptığı hareketleri bildirmez. TokenMod hareketleri otomatik olarak algılanır; diğer modlar için tokenleri seçip Keşfet'e tıklayın veya kendi modunuzdan Hexploration.revealAround(token) çağırın.",
       ],
     },
     locations: {
       heading: 'Adlandırılmış Altıgenler ve Konumlar',
       points: [
-        'Konum Olarak İşaretle, seçili jetonları gizli konumlara dönüştürür. Zaten bir altıgenin altında olan jeton hemen gizlenir; diğerlerini onları kaplayan bir sonraki doldurma gizler.',
-        "white-tower (beyaz kule) durum işaretçisi olan jetonlar da sürüm 1'de olduğu gibi doldurma sırasında konum sayılır.",
-        'Gizli konum jetonları GM katmanına taşınır. Altıgenleri açığa çıktığında adları görünür şekilde kendi katmanlarına (jeton ya da harita katmanı) dönerler ve keşifleri duyurulur.',
-        "Altıgeni Adlandır, bir altıgene jeton olmadan ad verir. GM, adı GM katmanında bir etiket olarak görür; altıgen açığa çıktığında ad duyurulur. Jumpgate, GM katmanını ön plan katmanının altına çizer; bu nedenle Jumpgate'te etiketler yalnızca Altıgen Katmanı jeton katmanına ayarlıyken görünür.",
+        'Konum Olarak İşaretle, seçili tokenleri gizli konumlara dönüştürür. Zaten bir altıgenin altında olan token hemen gizlenir; diğerlerini onları kaplayan bir sonraki doldurma gizler.',
+        "white-tower (beyaz kule) durum işaretçisi olan tokenler da sürüm 1'de olduğu gibi doldurma sırasında konum sayılır.",
+        'Gizli konum tokenleri GM katmanına taşınır. Altıgenleri açığa çıktığında adları görünür şekilde kendi katmanlarına (token ya da harita katmanı) dönerler ve keşifleri duyurulur.',
+        "Altıgeni Adlandır, bir altıgene token olmadan ad verir. GM, adı GM katmanında bir etiket olarak görür; altıgen açığa çıktığında ad duyurulur. Jumpgate, GM katmanını ön plan katmanının altına çizer; bu nedenle Jumpgate'te etiketler yalnızca Altıgen Katmanı token katmanına ayarlıyken görünür.",
         "Keşifleri Duyur, duyuruyu herkesin mi, yalnızca GM'nin mi yoksa hiç kimsenin mi göreceğini belirler. Keşifleri Pingle ayrıca oyuncuların görünümünü konuma taşır.",
       ],
     },
@@ -349,15 +349,15 @@ const TRANSLATION = {
       heading: 'İğneler, Alanlar, Gizli Yerler ve Kâşifler',
       points: [
         'Konum Olarak İşaretle harita iğnelerinde de çalışır. İğnenin altıgeni örtülüyken iğneyi yalnızca GM görür; altıgen açığa çıktığında iğne yeniden görünür ve başlığı duyurulur.',
-        'Birden çok altıgeni kaplayan bir konum jetonu, köy ya da orman gibi bir alan konumudur. Bu altıgenlerin hepsinin altına gizlenir ve herhangi birinin açığa çıkması tüm alanı açığa çıkarır.',
-        "Gizli Yer, seçili altıgenleri adlandırır ve gizli yerlerin nerede olduğunu görebilmeniz için GM katmanında her birinin üzerine kırmızı bir nişangâh çizer. Bir yer bulunduğunda duyurulur; nişangâhı griye döner ve GM için kalır. Adı boş bir Gizli Yer, bulunmuş olsun olmasın yerleri kaldırır. Ad etiketlerinde olduğu gibi, Jumpgate'te nişangâhlar örtülü altıgenlerin üzerinde yalnızca Altıgen Katmanı jeton katmanına ayarlıyken görünür.",
-        'Kâşif, seçili jetonların neyi temsil ederlerse etsinler ve onları kim kontrol ederse etsin altıgenleri açığa çıkarmasını sağlar; böylece karakter jetonu yerine bir ev, araba, gemi ya da grup işareti keşif yapabilir. Kâşifler jeton katmanında ya da harita katmanında olabilir.',
+        'Birden çok altıgeni kaplayan bir konum tokeni, köy ya da orman gibi bir alan konumudur. Bu altıgenlerin hepsinin altına gizlenir ve herhangi birinin açığa çıkması tüm alanı açığa çıkarır.',
+        "Gizli Yer, seçili altıgenleri adlandırır ve gizli yerlerin nerede olduğunu görebilmeniz için GM katmanında her birinin üzerine kırmızı bir nişangâh çizer. Bir yer bulunduğunda duyurulur; nişangâhı griye döner ve GM için kalır. Adı boş bir Gizli Yer, bulunmuş olsun olmasın yerleri kaldırır. Ad etiketlerinde olduğu gibi, Jumpgate'te nişangâhlar örtülü altıgenlerin üzerinde yalnızca Altıgen Katmanı token katmanına ayarlıyken görünür.",
+        'Kâşif, seçili tokenlerin neyi temsil ederlerse etsinler ve onları kim kontrol ederse etsin altıgenleri açığa çıkarmasını sağlar; böylece karakter tokeni yerine bir ev, araba, gemi ya da grup işareti keşif yapabilir. Kâşifler token katmanında ya da harita katmanında olabilir.',
       ],
     },
     settings: {
       heading: 'Ayarlar',
       intro:
-        'Ayarları !hexploration set ile (veya Ayarlar düğmesiyle) değiştirin. Altıgen Katmanı, Açığa Çıkaran Jetonlar ve Dil, modun ayarlar sayfasından da ayarlanabilir.',
+        'Ayarları !hexploration set ile (veya Ayarlar düğmesiyle) değiştirin. Altıgen Katmanı, Açığa Çıkaran Tokenler ve Dil, modun ayarlar sayfasından da ayarlanabilir.',
       colKey: 'Anahtar',
       colName: 'Ayar',
       colDesc: 'Açıklama',
@@ -367,18 +367,18 @@ const TRANSLATION = {
       heading: 'Jumpgate ve Legacy',
       points: [
         'Hexploration, oyunun hangi motoru kullandığını belirler ve uygun türde şekil çizer. İki düzenleyiciden herhangi birinde çizilen şekiller doldurulabilir.',
-        'Altıgen Katmanı Otomatik olarak ayarlandığında altıgenler ön plan katmanına, jetonların üzerine çizilir; böylece oyuncular altında ne olduğunu göremez. Ön plan katmanı kullanılamıyorsa onun yerine jeton katmanı kullanılır.',
-        "Jumpgate matematiksel olarak düzgün altıgenler çizer; bunların şekli Legacy altıgenlerinden biraz farklıdır. Altıgenler sayfanın ızgarasıyla hizalı değilse bir jetonu bir altıgenin merkezine yapıştırın, seçin ve Kalibre Et'e tıklayın. Altıgen boyutunu da düzeltmek için aynı satırdaki (Hex V) veya sütundaki (Hex H) komşu altıgenlerde iki jeton seçin.",
-        "Bir sayfa veya oyun kopyalandığında altıgenleri yeni kimlikler alır. Onları ad etiketleri ve konum jetonlarıyla birlikte yeniden bulmak için sayfada Yeniden Tara'yı çalıştırın.",
+        'Altıgen Katmanı Otomatik olarak ayarlandığında altıgenler ön plan katmanına, tokenlerin üzerine çizilir; böylece oyuncular altında ne olduğunu göremez. Ön plan katmanı kullanılamıyorsa onun yerine token katmanı kullanılır.',
+        "Jumpgate matematiksel olarak düzgün altıgenler çizer; bunların şekli Legacy altıgenlerinden biraz farklıdır. Altıgenler sayfanın ızgarasıyla hizalı değilse bir tokeni bir altıgenin merkezine yapıştırın, seçin ve Kalibre Et'e tıklayın. Altıgen boyutunu da düzeltmek için aynı satırdaki (Hex V) veya sütundaki (Hex H) komşu altıgenlerde iki token seçin.",
+        "Bir sayfa veya oyun kopyalandığında altıgenleri yeni kimlikler alır. Onları ad etiketleri ve konum tokenleriyle birlikte yeniden bulmak için sayfada Yeniden Tara'yı çalıştırın.",
       ],
     },
     upgrading: {
       heading: "Sürüm 1'den Yükseltme",
       points: [
         "Sürüm 2'nin artık PathMath, MatrixMath, Vector Math veya HTML Builder'a ihtiyacı yok. Başka bir mod kullanmıyorsa bunları kaldırabilirsiniz.",
-        'Mevcut altıgen haritalar, adlar, konum jetonları ve ayarlar ilk başlangıçta otomatik olarak yükseltilir.',
+        'Mevcut altıgen haritalar, adlar, konum tokenleri ve ayarlar ilk başlangıçta otomatik olarak yükseltilir.',
         'Hexploration_menu makrosu dahil sürüm 1 komutları hâlâ çalışır.',
-        "Sürüm 1, bir karakteri temsil eden her jetonun altıgenleri açığa çıkarmasına izin veriyordu. Bu davranışı korumak için Açığa Çıkaran Jetonlar'ı Karakter jetonları olarak ayarlayın.",
+        "Sürüm 1, bir karakteri temsil eden her tokenin altıgenleri açığa çıkarmasına izin veriyordu. Bu davranışı korumak için Açığa Çıkaran Tokenler'i Karakter tokenleri olarak ayarlayın.",
       ],
       colV1: 'Sürüm 1 komutu',
       colV2: 'Sürüm 2 komutu',
@@ -386,8 +386,8 @@ const TRANSLATION = {
     troubleshooting: {
       heading: 'Sorun Giderme',
       points: [
-        'Bir jeton hareket ettiğinde hiçbir şey olmuyor: jetonun jeton katmanında olduğunu ve Açığa Çıkaran Jetonlar ayarına uyduğunu, sayfada da altıgenler bulunduğunu (!hexploration status) kontrol edin.',
-        "Altıgenler ızgaradan kaymış: Kalibre Et'i kullanın, ardından haritanın farklı yerlerindeki birkaç altıgeni bir jetonla kontrol edin.",
+        'Bir token hareket ettiğinde hiçbir şey olmuyor: tokenin token katmanında olduğunu ve Açığa Çıkaran Tokenler ayarına uyduğunu, sayfada da altıgenler bulunduğunu (!hexploration status) kontrol edin.',
+        "Altıgenler ızgaradan kaymış: Kalibre Et'i kullanın, ardından haritanın farklı yerlerindeki birkaç altıgeni bir tokenle kontrol edin.",
         "Bir sayfayı veya oyunu kopyaladıktan sonra altıgenler açığa çıkmıyor: sayfada Yeniden Tara'yı çalıştırın.",
         'Doldur, alanda altıgen merkezi olmadığını söylüyor: şekil en az bir altıgenin merkezini içermelidir.',
         'Diğer her durumda API konsolu günlüğünü kontrol edin ve yardım isterken oradaki mesajları ekleyin.',

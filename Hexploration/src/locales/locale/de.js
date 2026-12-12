@@ -53,7 +53,7 @@ const TRANSLATION = {
     clearOverrides: 'Abweichungen löschen',
     confirmReset: 'Ja, alle Hexfelder entfernen',
     hideReady: 'Beim Laden ausblenden',
-    deck: 'Befehlsdeck',
+    deck: 'Command Deck',
   },
   prompts: {
     name: 'Name des Orts (leer lassen, um ihn zu löschen)',
@@ -284,7 +284,7 @@ const TRANSLATION = {
       'Das Hexfeldraster an einem oder zwei ausgewählten Token ausrichten, die in Hexfeld-Mittelpunkten eingerastet sind.',
     calibrateReset: 'Die Kalibrierung der aktuellen Seite entfernen.',
     status: 'Zeigen, was Hexploration über die aktuelle Seite weiß.',
-    journal: 'Die Handouts „Hilfe“ und „Befehlsdeck“ neu erstellen.',
+    journal: 'Die Handouts „Hilfe“ und „Command Deck“ neu erstellen.',
     help: 'Diese Liste anzeigen.',
     handout: 'Die vollständige Anleitung steht im Handout „{name}“.',
   },
@@ -313,7 +313,7 @@ const TRANSLATION = {
       steps: [
         'Öffne eine Seite, deren Raster auf Hex (V) oder Hex (H) steht.',
         'Zeichne eine oder mehrere Formen (Polygon, Rechteck, Ellipse oder Freihand) um das Gebiet, das verdeckt werden soll.',
-        'Wähle die Formen aus und klicke im Befehlsdeck auf Füllen (oder gib !hexploration fill ein). Die Formen werden durch Hexfelder ersetzt.',
+        'Wähle die Formen aus und klicke im Command Deck auf Füllen (oder gib !hexploration fill ein). Die Formen werden durch Hexfelder ersetzt.',
         'Optional: Wähle vor dem Füllen Token für wichtige Orte aus und klicke auf „Ort markieren“. Sie werden unter den Hexfeldern versteckt und bei ihrer Entdeckung angekündigt.',
         'Bewege einen Spieler-Token. Jedes Hexfeld, das er durchquert, und die Hexfelder innerhalb seiner Sichtweite werden aufgedeckt.',
       ],

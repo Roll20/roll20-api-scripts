@@ -59,6 +59,17 @@ const STYLE = {
 const HANDOUT_NAME_KEYS = { help: 'buttons.help', deck: 'buttons.deck' };
 const ENGLISH_HANDOUT_NAMES = { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME };
 
+// Command Deck names that earlier 2.1.0 translations gave the handout, before
+// every Mod settled on one word per language (2026-12-12); still found and
+// renamed.
+const FORMER_DECK_NAMES = [
+  'Opdragdek',
+  'Befehlsdeck',
+  'Tableau de commandes',
+  'Plancia comandi',
+  'Opdrachtendeck',
+];
+
 /**
  * Returns a handout's name in a language, such as "Hexploration - Hilfe".
  *
@@ -80,6 +91,7 @@ function knownHandoutNames(kind) {
   return new Set([
     ENGLISH_HANDOUT_NAMES[kind],
     ...SUPPORTED_LOCALES.map((locale) => handoutName(kind, locale)),
+    ...(kind === 'deck' ? FORMER_DECK_NAMES.map((name) => `${SCRIPT_NAME} - ${name}`) : []),
   ]);
 }
 

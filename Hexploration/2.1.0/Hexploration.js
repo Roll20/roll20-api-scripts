@@ -5,7 +5,7 @@
  * Name: Hexploration
  * Script: Hexploration.js
  * Version: 2.1.0
- * Built: 2026-12-12T06:38:09.684Z
+ * Built: 2026-12-12T13:29:05.758Z
  */
 const HexplorationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HexplorationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Hexploration';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T06:38:09.684Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T13:29:05.758Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -245,7 +245,7 @@ const HexplorationMod = (() => {
       clearOverrides: 'Vee oorskrywings uit',
       confirmReset: 'Ja, verwyder alle seshoeke',
       hideReady: 'Versteek by laai',
-      deck: 'Opdragdek',
+      deck: 'Opdragpaneel',
     },
     prompts: {
       name: 'Liggingnaam (laat leeg om skoon te maak)',
@@ -271,7 +271,7 @@ const HexplorationMod = (() => {
       },
       announce: {
         all: 'Almal',
-        gm: 'Slegs SL',
+        gm: 'Slegs GM',
         off: 'Af',
       },
       orientation: {
@@ -303,7 +303,7 @@ const HexplorationMod = (() => {
       },
       labelColor: {
         label: 'Etiketkleur',
-        desc: 'Kleur van die naametikette wat net die SL sien, op benoemde seshoeke.',
+        desc: 'Kleur van die naametikette wat net die GM sien, op benoemde seshoeke.',
       },
       glimpseColor: {
         label: 'Glimpkleur',
@@ -347,7 +347,7 @@ const HexplorationMod = (() => {
       },
       showReadyMessage: {
         label: 'Wys die gereed-boodskap by laai',
-        desc: "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
+        desc: "Fluister die GM 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
       },
       hideCoveredTokens: {
         label: 'Versteek bedekte tokens',
@@ -386,7 +386,7 @@ const HexplorationMod = (() => {
       marked:
         'Liggings versteek in bestaande seshoeke: {attached}. Wag vir die volgende vulling wat hulle bedek: {pending}.',
       unmarked: 'Tokens wat nie meer liggings is nie: {count}.',
-      placed: 'Versteekte plekke benoem as "{name}": {count}. Hulle visiere is op die SL-laag.',
+      placed: 'Versteekte plekke benoem as "{name}": {count}. Hulle visiere is op die GM-laag.',
       placesRemoved: 'Versteekte plekke verwyder: {count}.',
       explorersSet: 'Verkennertokens: {count}. Seshoeke onthul: {revealed}.',
       explorersCleared: 'Tokens wat nie meer verkenners is nie: {count}.',
@@ -461,7 +461,7 @@ const HexplorationMod = (() => {
       mark: 'Verander die geselekteerde tokens in versteekte liggings.',
       unmark: 'Die geselekteerde tokens is nie meer versteekte liggings nie.',
       place:
-        "Maak die geselekteerde seshoeke (of die seshoeke onder die geselekteerde tokens of spelde) versteekte plekke, gemerk met 'n visier op die SL-laag. Laat die naam leeg om hulle te verwyder.",
+        "Maak die geselekteerde seshoeke (of die seshoeke onder die geselekteerde tokens of spelde) versteekte plekke, gemerk met 'n visier op die GM-laag. Laat die naam leeg om hulle te verwyder.",
       explorer:
         "Laat die geselekteerde tokens seshoeke onthul, wat hulle ook al voorstel, soos 'n huis, wa, skip of groepmerker.",
       explorerOff: 'Die geselekteerde tokens is nie meer verkenners nie.',
@@ -474,7 +474,7 @@ const HexplorationMod = (() => {
         'Belyn die seshoekrooster met een of twee geselekteerde tokens wat op seshoekmiddelpunte vasgeklik is.',
       calibrateReset: 'Verwyder die huidige bladsy se kalibrasie.',
       status: 'Wys wat Hexploration van die huidige bladsy weet.',
-      journal: 'Herbou die Hulp- en Opdragdek-uitdeelstukke.',
+      journal: 'Herbou die Hulp- en Opdragpaneel-uitdeelstukke.',
       help: 'Wys hierdie lys.',
       handout: 'Volledige instruksies is in die "{name}"-uitdeelstuk.',
     },
@@ -484,7 +484,7 @@ const HexplorationMod = (() => {
       revealDesc:
         'Kies seshoeke, vorms of tokens om hulle te onthul of weer te bedek. Verken onthul rondom geselekteerde tokens asof hulle daarheen beweeg het.',
       placesDesc:
-        "Kies tokens of spelde om hulle as liggings te versteek; kies seshoeke vir 'n versteekte plek met 'n SL-visier; kies 'n huis- of skiptoken om dit 'n verkenner te maak.",
+        "Kies tokens of spelde om hulle as liggings te versteek; kies seshoeke vir 'n versteekte plek met 'n GM-visier; kies 'n huis- of skiptoken om dit 'n verkenner te maak.",
       toolsDesc:
         'Instellings, bladsy-oorskrywings, status, herskandering van gekopieerde bladsye en kalibrering van die rooster.',
       footer: 'Sien die "{help}"-uitdeelstuk vir volledige instruksies.',
@@ -503,7 +503,7 @@ const HexplorationMod = (() => {
         steps: [
           "Maak 'n bladsy oop waarvan die rooster op Hex (V) of Hex (H) gestel is.",
           'Teken een of meer vorms (veelhoek, reghoek, ellips of vryhand) om die gebied wat jy wil versteek.',
-          'Kies die vorms en klik op Vul in die Opdragdek (of tik !hexploration fill). Die vorms word deur seshoeke vervang.',
+          'Kies die vorms en klik op Vul in die Opdragpaneel (of tik !hexploration fill). Die vorms word deur seshoeke vervang.',
           'Opsioneel: kies voor die vulling tokens vir belangrike plekke en klik op Merk ligging. Hulle word onder die seshoeke versteek en aangekondig wanneer hulle ontdek word.',
           "Beweeg 'n speler-token. Elke seshoek waardeur dit beweeg, en die seshoeke binne sy Sigafstand, word onthul.",
         ],
@@ -511,15 +511,15 @@ const HexplorationMod = (() => {
       commands: {
         heading: 'Opdragte',
         intro:
-          'Slegs die SL kan hierdie opdragte gebruik. Die meeste werk op die geselekteerde voorwerpe; die res werk op die bladsy wat jy bekyk.',
-        mods: 'Ander Mods, soos ScriptCards, kan ook hierdie opdragte stuur. Hulle antwoorde word aan die SL gefluister.',
+          'Slegs die GM kan hierdie opdragte gebruik. Die meeste werk op die geselekteerde voorwerpe; die res werk op die bladsy wat jy bekyk.',
+        mods: 'Ander Mods, soos ScriptCards, kan ook hierdie opdragte stuur. Hulle antwoorde word aan die GM gefluister.',
         colCommand: 'Opdrag',
         colDesc: 'Wat dit doen',
       },
       revealing: {
         heading: 'Hoe onthulling werk',
         points: [
-          'Slegs tokens op die tokenlaag onthul seshoeke. Watter tokens tel, word deur Tokens wat onthul bepaal: by verstek speler-tokens, sodat die SL monsters kan skuif sonder om die kaart te ontbloot.',
+          'Slegs tokens op die tokenlaag onthul seshoeke. Watter tokens tel, word deur Tokens wat onthul bepaal: by verstek speler-tokens, sodat die GM monsters kan skuif sonder om die kaart te ontbloot.',
           "'n Token onthul elke seshoek wat dit bedek (groot tokens bedek verskeie) en, met Onthul langs pad aan, elke seshoek op die roete waarlangs dit gesleep is, insluitend tussenpunte.",
           "Sigafstand onthul die seshoeke rondom elk van daardie seshoeke, die naaste eerste. Met Siglyn aan word 'n seshoek nie onthul solank 'n bedekte seshoek tussen dit en die token lê nie. Nader seshoeke word gewoonlik eerste onthul, so in oop terrein verander Siglyn niks nie: dit maak slegs saak met 'n Sigafstand van 2 of meer en seshoeke wat bedek bly, soos terrein wat met 'n Seshoek-onthullingsafstand gevul is.",
           "Seshoek-onthullingsafstand word op elke seshoek gestoor wanneer dit gevul word, so stel dit in voordat jy vul; om dit later te verander, raak nie seshoeke wat reeds op die kaart is nie. 'n Token moet binne soveel seshoeke wees om hulle te onthul, hoe ver dit ook al kan sien, en met 0 word hulle slegs onthul deur hulle binne te gaan. Vir 'n bergreeks: stel Seshoek-onthullingsafstand op 0, vul die berge, stel dit terug na geen, en vul dan die land daaragter. Met Sigafstand 3 en Siglyn aan sien die groep die oop grond rondom hulle, maar nie die berge of wat agter hulle lê nie. Elke bergseshoek word onthul wanneer 'n token daarin instap.",
@@ -533,17 +533,17 @@ const HexplorationMod = (() => {
         points: [
           "Merk ligging verander die geselekteerde tokens in versteekte liggings. 'n Token wat reeds onder 'n seshoek is, word dadelik versteek; anders word dit versteek deur die volgende vulling wat dit bedek.",
           'Tokens met die white-tower-statusmerker (wit toring) word ook as liggings hanteer wanneer jy vul, soos in weergawe 1.',
-          'Versteekte liggingtokens word na die SL-laag geskuif. Wanneer hul seshoek onthul word, keer hulle terug na hul eie laag (token- of kaartlaag) met hul naam sigbaar, en hul ontdekking word aangekondig.',
-          "Benoem seshoek gee 'n seshoek 'n naam sonder 'n token. Die naam word aan die SL gewys as 'n etiket op die SL-laag en aangekondig wanneer die seshoek onthul word. Jumpgate teken die SL-laag onder die voorgrondlaag, dus is die etikette in Jumpgate slegs sigbaar wanneer Seshoeklaag op die tokenlaag gestel is.",
-          'Kondig ontdekkings aan bepaal of almal, net die SL, of niemand die aankondiging sien nie. Ping ontdekkings skuif ook die spelers se uitsig na die ligging.',
+          'Versteekte liggingtokens word na die GM-laag geskuif. Wanneer hul seshoek onthul word, keer hulle terug na hul eie laag (token- of kaartlaag) met hul naam sigbaar, en hul ontdekking word aangekondig.',
+          "Benoem seshoek gee 'n seshoek 'n naam sonder 'n token. Die naam word aan die GM gewys as 'n etiket op die GM-laag en aangekondig wanneer die seshoek onthul word. Jumpgate teken die GM-laag onder die voorgrondlaag, dus is die etikette in Jumpgate slegs sigbaar wanneer Seshoeklaag op die tokenlaag gestel is.",
+          'Kondig ontdekkings aan bepaal of almal, net die GM, of niemand die aankondiging sien nie. Ping ontdekkings skuif ook die spelers se uitsig na die ligging.',
         ],
       },
       places: {
         heading: 'Spelde, gebiede, versteekte plekke en verkenners',
         points: [
-          'Merk ligging werk ook op kaartspelde. Terwyl sy seshoek bedek is, is die speld net vir die SL sigbaar; wanneer die seshoek onthul word, word die speld weer gewys en sy titel aangekondig.',
+          'Merk ligging werk ook op kaartspelde. Terwyl sy seshoek bedek is, is die speld net vir die GM sigbaar; wanneer die seshoek onthul word, word die speld weer gewys en sy titel aangekondig.',
           "'n Liggingtoken wat verskeie seshoeke bedek, is 'n gebiedligging, soos 'n dorpie of 'n woud. Dit word onder al daardie seshoeke versteek, en as enige een van hulle onthul word, word die hele gebied ontbloot.",
-          "Versteekte plek benoem die geselekteerde seshoeke en teken 'n rooi visier oor elkeen op die SL-laag, sodat jy kan sien waar versteekte plekke is. Wanneer 'n plek gevind word, word dit aangekondig, en sy visier word grys en bly vir die SL. Versteekte plek met 'n leë naam verwyder die plekke, gevind of nie. Soos naametikette wys visiere in Jumpgate net oor bedekte seshoeke wanneer Seshoeklaag op die tokenlaag gestel is.",
+          "Versteekte plek benoem die geselekteerde seshoeke en teken 'n rooi visier oor elkeen op die GM-laag, sodat jy kan sien waar versteekte plekke is. Wanneer 'n plek gevind word, word dit aangekondig, en sy visier word grys en bly vir die GM. Versteekte plek met 'n leë naam verwyder die plekke, gevind of nie. Soos naametikette wys visiere in Jumpgate net oor bedekte seshoeke wanneer Seshoeklaag op die tokenlaag gestel is.",
           "Verkenner laat die geselekteerde tokens seshoeke onthul, wat hulle ook al voorstel en wie hulle ook al beheer, sodat 'n huis, wa, skip of groepmerker in plaas van 'n karaktertoken kan verken. Verkenners kan op die tokenlaag of die kaartlaag wees.",
         ],
       },
@@ -1090,12 +1090,12 @@ const HexplorationMod = (() => {
       hexLayer: {
         auto: '自動（可用時使用前景層）',
         foreground: '前景層',
-        objects: '令牌層',
+        objects: '指示物層',
       },
       revealBy: {
-        players: '玩家令牌',
-        characters: '角色令牌',
-        all: '所有令牌',
+        players: '玩家指示物',
+        characters: '角色指示物',
+        all: '所有指示物',
       },
       revealMode: {
         clear: '清除',
@@ -1123,7 +1123,7 @@ const HexplorationMod = (() => {
       },
       hexLayer: {
         label: '六角格圖層',
-        desc: '新六角格繪製在哪個圖層。「自動」會先嘗試前景層（令牌上方），若遊戲不支援，則改用令牌層。',
+        desc: '新六角格繪製在哪個圖層。「自動」會先嘗試前景層（指示物上方），若遊戲不支援，則改用指示物層。',
       },
       fillColor: {
         label: '填充顏色',
@@ -1147,11 +1147,11 @@ const HexplorationMod = (() => {
       },
       maxDistance: {
         label: '六角格揭示距離',
-        desc: '六角格在填充時會儲存此值，因此請在填充前設定：之後再更改不會影響地圖上已有的六角格。無論令牌能看多遠，都必須位於這麼多格以內才能揭示它們；設為 0 時，只有進入六角格才會揭示。可用於山脈或森林。留空則無限制。',
+        desc: '六角格在填充時會儲存此值，因此請在填充前設定：之後再更改不會影響地圖上已有的六角格。無論指示物能看多遠，都必須位於這麼多格以內才能揭示它們；設為 0 時，只有進入六角格才會揭示。可用於山脈或森林。留空則無限制。',
       },
       revealDistance: {
         label: '視距',
-        desc: '移動中的令牌周圍會揭示多少格六角格（0 到 20）。設為 0 時只揭示令牌經過的六角格。',
+        desc: '移動中的指示物周圍會揭示多少格六角格（0 到 20）。設為 0 時只揭示指示物經過的六角格。',
       },
       lineOfSight: {
         label: '視線',
@@ -1159,15 +1159,15 @@ const HexplorationMod = (() => {
       },
       revealPath: {
         label: '沿路徑揭示',
-        desc: '啟用後，令牌在拖曳過程中經過的每個六角格（包括路徑點）都會被揭示，而不只是其停下的位置。',
+        desc: '啟用後，指示物在拖曳過程中經過的每個六角格（包括路徑點）都會被揭示，而不只是其停下的位置。',
       },
       revealBy: {
-        label: '可揭示的令牌',
-        desc: '令牌層上哪些令牌會揭示六角格：由玩家控制的令牌、代表任何角色的令牌，或所有令牌。',
+        label: '可揭示的指示物',
+        desc: '指示物層上哪些指示物會揭示六角格：由玩家控制的指示物、代表任何角色的指示物，或所有指示物。',
       },
       revealMode: {
         label: '揭示模式',
-        desc: '「清除」會移除視野內的六角格。「瞥見」則改為讓六角格變得半透明，令牌進入時才將其移除。',
+        desc: '「清除」會移除視野內的六角格。「瞥見」則改為讓六角格變得半透明，指示物進入時才將其移除。',
       },
       announce: {
         label: '公告發現',
@@ -1182,8 +1182,8 @@ const HexplorationMod = (() => {
         desc: '每次 API 沙盒啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
       },
       hideCoveredTokens: {
-        label: '隱藏被覆蓋的令牌',
-        desc: 'Roll20 會在六角格上方繪製名稱、條和光環。啟用後，位於被覆蓋六角格下的令牌，其玩家可見的名稱、條和光環會關閉，並在揭開後重新開啟。',
+        label: '隱藏被覆蓋的指示物',
+        desc: 'Roll20 會在六角格上方繪製名稱、條和光環。啟用後，位於被覆蓋六角格下的指示物，其玩家可見的名稱、條和光環會關閉，並在揭開後重新開啟。',
       },
     },
     status: {
@@ -1192,11 +1192,11 @@ const HexplorationMod = (() => {
       layer: '六角格圖層',
       hexes: '六角格',
       named: '已命名的六角格',
-      icons: '地點令牌',
+      icons: '地點指示物',
       areas: '區域地點',
       places: '隱藏地點',
       foundPlaces: '已發現的地點',
-      explorers: '探索者令牌',
+      explorers: '探索者指示物',
       glimpsed: '被瞥見的六角格',
       pending: '等待填充的地點',
       calibrated: '已校準',
@@ -1214,14 +1214,14 @@ const HexplorationMod = (() => {
       named: '名為「{name}」的六角格：{count}。',
       unnamed: '已清除的名稱：{count}。',
       marked: '隱藏在現有六角格中的地點：{attached}。等待下一次填充覆蓋的地點：{pending}。',
-      unmarked: '不再是地點的令牌：{count}。',
+      unmarked: '不再是地點的指示物：{count}。',
       placed: '名為「{name}」的隱藏地點：{count}。其準星位於 GM 圖層。',
       placesRemoved: '已移除的隱藏地點：{count}。',
-      explorersSet: '探索者令牌：{count}。已揭示的六角格：{revealed}。',
-      explorersCleared: '不再是探索者的令牌：{count}。',
+      explorersSet: '探索者指示物：{count}。已揭示的六角格：{revealed}。',
+      explorersCleared: '不再是探索者的指示物：{count}。',
       settingChanged: '{setting} 已設為 {value}。',
       rescanned:
-        '重新掃描完成。保留：{kept}。新納入：{adopted}。重新歸檔：{moved}。遺失並移除紀錄：{dropped}。重新連結的標籤：{labels}。重新連結的地點令牌：{icons}。',
+        '重新掃描完成。保留：{kept}。新納入：{adopted}。重新歸檔：{moved}。遺失並移除紀錄：{dropped}。重新連結的標籤：{labels}。重新連結的地點指示物：{icons}。',
       calibrated:
         '網格已校準（行步長 {colStep}px，列步長 {rowStep}px）。重新掃描：保留 {kept}，重新歸檔 {moved}，新納入 {adopted}。',
       calibrationReset: '已移除校準。重新掃描：保留 {kept}，重新歸檔 {moved}，新納入 {adopted}。',
@@ -1232,7 +1232,7 @@ const HexplorationMod = (() => {
         '已不存在而移除紀錄的六角格：{dropped}。如果此遊戲或頁面是複製而來，請在該頁面上執行「重新掃描」，以重新取回其六角格。',
     },
     warnings: {
-      foregroundUnavailable: '此遊戲不支援在前景層上繪製，因此六角格改為繪製在令牌層上。',
+      foregroundUnavailable: '此遊戲不支援在前景層上繪製，因此六角格改為繪製在指示物層上。',
       someFailed: '無法繪製的六角格：{count}。詳細資訊請查看 API 主控台。',
     },
     errors: {
@@ -1241,18 +1241,18 @@ const HexplorationMod = (() => {
       noPolygons: '請選取一個或多個要填充的形狀。',
       emptyArea: '所選區域不包含任何六角格中心。',
       tooMany: '一次要建立的六角格太多（{count}）。',
-      nothingToConceal: '請選取要隱藏的形狀或令牌。',
-      nothingToReveal: '請選取要揭示的六角格、形狀或令牌。',
-      noTokens: '請先選取一個或多個令牌。',
-      noLocations: '請先選取一個或多個令牌或地圖圖釘。',
-      noHexes: '請先選取一個或多個六角格（或站在六角格上的令牌）。',
+      nothingToConceal: '請選取要隱藏的形狀或指示物。',
+      nothingToReveal: '請選取要揭示的六角格、形狀或指示物。',
+      noTokens: '請先選取一個或多個指示物。',
+      noLocations: '請先選取一個或多個指示物或地圖圖釘。',
+      noHexes: '請先選取一個或多個六角格（或站在六角格上的指示物）。',
       nothingToUndo: '沒有可撤銷的填充。',
       unknownCommand: '未知指令：{command}',
       unknownSetting: '未知設定：{key}',
       unknownPageSetting: '可按頁面設定的項目：{keys}',
       invalidValue: '「{value}」不是 {key} 的有效值。',
-      calibrateNeedsTokens: '請選取一或兩個吸附在六角格中心的令牌。',
-      calibrateFailed: '這些令牌不能用於校準。',
+      calibrateNeedsTokens: '請選取一或兩個吸附在六角格中心的指示物。',
+      calibrateFailed: '這些指示物不能用於校準。',
       unexpected: '發生錯誤：{message}',
     },
     hints: {
@@ -1261,12 +1261,12 @@ const HexplorationMod = (() => {
       noPolygons: '在區域周圍繪製多邊形、矩形、橢圓形或手繪形狀，選取它後再試一次。',
       emptyArea: '繪製更大的形狀，或檢查頁面網格設定。',
       tooMany: '填充較小的區域，或將區域分割成多個形狀。',
-      noHexes: '六角格位於前景層或令牌層；切換到該層以選取它們。',
+      noHexes: '六角格位於前景層或指示物層；切換到該層以選取它們。',
       unknownCommand: '輸入 !hexploration help 以列出指令。',
       unknownSetting: '輸入 !hexploration set 以查看所有設定。',
       calibrateNeedsTokens:
-        '將令牌吸附到六角格的中心並選取它。若再選取一個吸附在同一列 (Hex V) 或同一行 (Hex H) 相鄰六角格中的令牌，也可以修正六角格大小。',
-      calibrateFailed: '兩個令牌必須位於同一列 (Hex V) 或同一行 (Hex H)，且至少相隔一個六角格。',
+        '將指示物吸附到六角格的中心並選取它。若再選取一個吸附在同一列 (Hex V) 或同一行 (Hex H) 相鄰六角格中的指示物，也可以修正六角格大小。',
+      calibrateFailed: '兩個指示物必須位於同一列 (Hex V) 或同一行 (Hex H)，且至少相隔一個六角格。',
       unexpected: '詳細資訊請查看 API 主控台日誌。',
     },
     help: {
@@ -1274,23 +1274,23 @@ const HexplorationMod = (() => {
       fill: '用六角格覆蓋選取的形狀。',
       fillInverse: '用六角格覆蓋整個頁面，但不包括所選形狀的內部。',
       undo: '撤銷上次填充、反向填充或隱藏，並恢復其使用的形狀。',
-      reveal: '揭示選取的六角格，以及選取的形狀和令牌下方的六角格。',
+      reveal: '揭示選取的六角格，以及選取的形狀和指示物下方的六角格。',
       revealPage: '揭示頁面上的所有六角格，不發出公告。',
-      conceal: '再次用六角格覆蓋所選形狀和令牌下方的區域。',
-      explore: '揭示所選令牌的周圍，就像它們剛移動到那裡一樣。',
+      conceal: '再次用六角格覆蓋所選形狀和指示物下方的區域。',
+      explore: '揭示所選指示物的周圍，就像它們剛移動到那裡一樣。',
       resetPage: '移除頁面上的所有六角格（會先確認）。',
-      name: '為選取的六角格或選取令牌下的六角格命名。將名稱留空即可清除。',
-      mark: '將選取的令牌變成隱藏地點。',
-      unmark: '讓選取的令牌不再是隱藏地點。',
+      name: '為選取的六角格或選取指示物下的六角格命名。將名稱留空即可清除。',
+      mark: '將選取的指示物變成隱藏地點。',
+      unmark: '讓選取的指示物不再是隱藏地點。',
       place:
-        '將選取的六角格（或選取的令牌或圖釘下的六角格）設為隱藏地點，並在 GM 圖層上以準星標示。將名稱留空即可移除。',
-      explorer: '讓選取的令牌揭示六角格，不論它代表什麼：房屋、馬車、船隻或隊伍標記。',
-      explorerOff: '讓選取的令牌不再是探索者。',
+        '將選取的六角格（或選取的指示物或圖釘下的六角格）設為隱藏地點，並在 GM 圖層上以準星標示。將名稱留空即可移除。',
+      explorer: '讓選取的指示物揭示六角格，不論它代表什麼：房屋、馬車、船隻或隊伍標記。',
+      explorerOff: '讓選取的指示物不再是探索者。',
       set: '更改設定或顯示所有設定。',
       pageSet: '僅在目前頁面覆寫某項揭示設定。',
       pageClear: '移除目前頁面的覆寫。',
       rescan: '重建頁面的六角格清單，例如在複製頁面或遊戲之後。',
-      calibrate: '將六角格網格與一或兩個吸附到六角格中心的選取令牌對齊。',
+      calibrate: '將六角格網格與一或兩個吸附到六角格中心的選取指示物對齊。',
       calibrateReset: '移除目前頁面的校準。',
       status: '顯示 Hexploration 所掌握的目前頁面資訊。',
       journal: '重建「說明」與「指令面板」講義。',
@@ -1300,9 +1300,9 @@ const HexplorationMod = (() => {
     deck: {
       drawDesc: '在區域周圍繪製形狀，選取後填充。「撤銷填充」會還原上一次填充。',
       revealDesc:
-        '選取六角格、形狀或令牌以揭示或再次覆蓋它們。「探索」會揭示所選令牌的周圍，就像它們已移動過去一樣。',
+        '選取六角格、形狀或指示物以揭示或再次覆蓋它們。「探索」會揭示所選指示物的周圍，就像它們已移動過去一樣。',
       placesDesc:
-        '選取令牌或圖釘，將其作為地點隱藏；選取六角格，建立帶有 GM 準星的隱藏地點；選取房屋或船隻令牌，使其成為探索者。',
+        '選取指示物或圖釘，將其作為地點隱藏；選取六角格，建立帶有 GM 準星的隱藏地點；選取房屋或船隻指示物，使其成為探索者。',
       toolsDesc: '設定、頁面覆寫、狀態、重新掃描複製的頁面，以及校準網格。',
       footer: '完整說明請參閱「{help}」講義。',
     },
@@ -1321,8 +1321,8 @@ const HexplorationMod = (() => {
           '開啟網格設為 Hex (V) 或 Hex (H) 的頁面。',
           '在要隱藏的區域周圍繪製一個或多個形狀（多邊形、矩形、橢圓形或手繪）。',
           '選取形狀，然後在指令面板中點選「填充」（或輸入 !hexploration fill）。形狀會被六角格取代。',
-          '可選：填充前，選取重要地點的令牌並點選「標記地點」。它們會隱藏在六角格下，被發現時發出公告。',
-          '移動玩家令牌。它經過的每個六角格以及其視距內的六角格都會被揭示。',
+          '可選：填充前，選取重要地點的指示物並點選「標記地點」。它們會隱藏在六角格下，被發現時發出公告。',
+          '移動玩家指示物。它經過的每個六角格以及其視距內的六角格都會被揭示。',
         ],
       },
       commands: {
@@ -1335,22 +1335,22 @@ const HexplorationMod = (() => {
       revealing: {
         heading: '揭示的運作方式',
         points: [
-          '只有令牌層上的令牌才會揭示六角格。哪些令牌有效由「可揭示的令牌」決定：預設為玩家令牌，因此 GM 可以移動怪物而不揭開地圖。',
-          '令牌會揭示它覆蓋的每個六角格（大型令牌會覆蓋數個），若啟用「沿路徑揭示」，還會揭示它被拖曳經過的路線上的每個六角格，包括路徑點。',
-          '「視距」會由近而遠揭示這些六角格周圍的六角格。啟用「視線」時，只要六角格與令牌之間有被覆蓋的六角格，該六角格就不會被揭示。較近的六角格通常會先被揭示，因此在開闊地區「視線」不會帶來任何改變：只有在「視距」為 2 或以上，且有持續被覆蓋的六角格（例如以「六角格揭示距離」填充的地形）時才有作用。',
-          '「六角格揭示距離」會在六角格填充時儲存在每個六角格上，因此請在填充前設定；之後再更改不會影響地圖上已有的六角格。無論令牌能看多遠，都必須位於該格數以內才能揭示它們；設為 0 時，只有進入六角格才會揭示。以山脈為例：將「六角格揭示距離」設為 0，填充山脈，再將其設回無，然後填充山脈後方的土地。在「視距」為 3 且啟用「視線」時，隊伍能看到周圍的開闊地，但看不到山脈或山後的事物。每個山脈六角格會在令牌走進時被揭示。',
-          '在「瞥見」模式中，視野內的六角格會變為半透明而非消失，並在令牌進入時被移除。處於瞥見狀態的六角格不會阻擋「視線」。',
-          'Roll20 會把令牌的名稱、條和光環繪製在六角格上方。啟用「隱藏被覆蓋的令牌」後，位於被覆蓋六角格下的令牌，其玩家可見的名稱、條和光環會關閉，直到被揭開為止，讓隱藏的怪物不會暴露行蹤。若在令牌仍被覆蓋時開啟其中任何一項，它會保持隱藏，並在令牌被揭開時開啟。',
-          'API 不會回報其他 Mod 造成的移動。TokenMod 的移動會自動偵測；若是其他 Mod，請選取令牌並點選「探索」，或從你自己的 Mod 呼叫 Hexploration.revealAround(token)。',
+          '只有指示物層上的指示物才會揭示六角格。哪些指示物有效由「可揭示的指示物」決定：預設為玩家指示物，因此 GM 可以移動怪物而不揭開地圖。',
+          '指示物會揭示它覆蓋的每個六角格（大型指示物會覆蓋數個），若啟用「沿路徑揭示」，還會揭示它被拖曳經過的路線上的每個六角格，包括路徑點。',
+          '「視距」會由近而遠揭示這些六角格周圍的六角格。啟用「視線」時，只要六角格與指示物之間有被覆蓋的六角格，該六角格就不會被揭示。較近的六角格通常會先被揭示，因此在開闊地區「視線」不會帶來任何改變：只有在「視距」為 2 或以上，且有持續被覆蓋的六角格（例如以「六角格揭示距離」填充的地形）時才有作用。',
+          '「六角格揭示距離」會在六角格填充時儲存在每個六角格上，因此請在填充前設定；之後再更改不會影響地圖上已有的六角格。無論指示物能看多遠，都必須位於該格數以內才能揭示它們；設為 0 時，只有進入六角格才會揭示。以山脈為例：將「六角格揭示距離」設為 0，填充山脈，再將其設回無，然後填充山脈後方的土地。在「視距」為 3 且啟用「視線」時，隊伍能看到周圍的開闊地，但看不到山脈或山後的事物。每個山脈六角格會在指示物走進時被揭示。',
+          '在「瞥見」模式中，視野內的六角格會變為半透明而非消失，並在指示物進入時被移除。處於瞥見狀態的六角格不會阻擋「視線」。',
+          'Roll20 會把指示物的名稱、條和光環繪製在六角格上方。啟用「隱藏被覆蓋的指示物」後，位於被覆蓋六角格下的指示物，其玩家可見的名稱、條和光環會關閉，直到被揭開為止，讓隱藏的怪物不會暴露行蹤。若在指示物仍被覆蓋時開啟其中任何一項，它會保持隱藏，並在指示物被揭開時開啟。',
+          'API 不會回報其他 Mod 造成的移動。TokenMod 的移動會自動偵測；若是其他 Mod，請選取指示物並點選「探索」，或從你自己的 Mod 呼叫 Hexploration.revealAround(token)。',
         ],
       },
       locations: {
         heading: '命名六角格和地點',
         points: [
-          '「標記地點」會將選取的令牌變成隱藏地點。已在六角格下的令牌會立即隱藏；否則會在下一次覆蓋它的填充時隱藏。',
-          '與版本 1 一樣，帶有白塔（white-tower）狀態標記的令牌在填充時也會被視為地點。',
-          '隱藏的地點令牌會移到 GM 圖層。當其所在的六角格被揭示時，它們會回到原本的圖層（令牌層或地圖層）並顯示名稱，同時發出發現公告。',
-          '「命名六角格」可在沒有令牌的情況下為六角格命名。名稱會以標籤形式顯示在 GM 圖層上供 GM 查看，並在該六角格被揭示時發出公告。Jumpgate 會把 GM 圖層繪製在前景層之下，因此在 Jumpgate 中，只有當「六角格圖層」設為令牌層時才會顯示標籤。',
+          '「標記地點」會將選取的指示物變成隱藏地點。已在六角格下的指示物會立即隱藏；否則會在下一次覆蓋它的填充時隱藏。',
+          '與版本 1 一樣，帶有白塔（white-tower）狀態標記的指示物在填充時也會被視為地點。',
+          '隱藏的地點指示物會移到 GM 圖層。當其所在的六角格被揭示時，它們會回到原本的圖層（指示物層或地圖層）並顯示名稱，同時發出發現公告。',
+          '「命名六角格」可在沒有指示物的情況下為六角格命名。名稱會以標籤形式顯示在 GM 圖層上供 GM 查看，並在該六角格被揭示時發出公告。Jumpgate 會把 GM 圖層繪製在前景層之下，因此在 Jumpgate 中，只有當「六角格圖層」設為指示物層時才會顯示標籤。',
           '「公告發現」決定公告給所有人看、只給 GM 看，或不給任何人看。「Ping 發現地點」還會把玩家的視野移到該地點。',
         ],
       },
@@ -1358,15 +1358,15 @@ const HexplorationMod = (() => {
         heading: '圖釘、區域、隱藏地點與探索者',
         points: [
           '「標記地點」也適用於地圖圖釘。在其六角格被覆蓋時，圖釘只有 GM 看得到；六角格被揭示時，圖釘會再次顯示並公告其標題。',
-          '覆蓋多個六角格的地點令牌是區域地點，例如村莊或森林。它會隱藏在所有這些六角格下，揭示其中任何一格就會揭開整個區域。',
-          '「隱藏地點」會為選取的六角格命名，並在 GM 圖層上於每格上方畫出紅色準星，讓你看到隱藏地點的位置。地點被發現時會發出公告，其準星會變成灰色並保留給 GM。名稱留空的「隱藏地點」會移除地點，不論是否已被發現。與名稱標籤一樣，在 Jumpgate 中只有當「六角格圖層」設為令牌層時，準星才會顯示在被覆蓋的六角格上方。',
-          '「探索者」讓選取的令牌揭示六角格，不論它代表什麼、由誰控制，因此房屋、馬車、船隻或隊伍標記都能代替角色令牌進行探索。探索者可以位於令牌層或地圖層。',
+          '覆蓋多個六角格的地點指示物是區域地點，例如村莊或森林。它會隱藏在所有這些六角格下，揭示其中任何一格就會揭開整個區域。',
+          '「隱藏地點」會為選取的六角格命名，並在 GM 圖層上於每格上方畫出紅色準星，讓你看到隱藏地點的位置。地點被發現時會發出公告，其準星會變成灰色並保留給 GM。名稱留空的「隱藏地點」會移除地點，不論是否已被發現。與名稱標籤一樣，在 Jumpgate 中只有當「六角格圖層」設為指示物層時，準星才會顯示在被覆蓋的六角格上方。',
+          '「探索者」讓選取的指示物揭示六角格，不論它代表什麼、由誰控制，因此房屋、馬車、船隻或隊伍標記都能代替角色指示物進行探索。探索者可以位於指示物層或地圖層。',
         ],
       },
       settings: {
         heading: '設定',
         intro:
-          '使用 !hexploration set（或「設定」按鈕）變更設定。「六角格圖層」、「可揭示的令牌」與「語言」也可以在 Mod 的設定頁面上設定。',
+          '使用 !hexploration set（或「設定」按鈕）變更設定。「六角格圖層」、「可揭示的指示物」與「語言」也可以在 Mod 的設定頁面上設定。',
         colKey: '鍵名',
         colName: '設定',
         colDesc: '說明',
@@ -1376,18 +1376,18 @@ const HexplorationMod = (() => {
         heading: 'Jumpgate 與 Legacy',
         points: [
           'Hexploration 會判斷遊戲使用哪種引擎，並繪製相應類型的形狀。在任一編輯器中繪製的形狀都可以填充。',
-          '將「六角格圖層」設為「自動」時，六角格會繪製在令牌上方的前景層，因此玩家看不到下方的內容。如果前景層無法使用，則改用令牌層。',
-          'Jumpgate 繪製的是數學上規則的六角格，形狀與 Legacy 六角格略有不同。如果六角格與頁面網格沒有對齊，請將一個令牌吸附到六角格中心，選取它並點選「校準」。若在同一列 (Hex V) 或同一行 (Hex H) 的相鄰六角格中選取兩個令牌，還能一併修正六角格大小。',
-          '複製頁面或遊戲時，其中的六角格會得到新的 ID。在該頁面上執行「重新掃描」，即可重新納入這些六角格及其名稱標籤和地點令牌。',
+          '將「六角格圖層」設為「自動」時，六角格會繪製在指示物上方的前景層，因此玩家看不到下方的內容。如果前景層無法使用，則改用指示物層。',
+          'Jumpgate 繪製的是數學上規則的六角格，形狀與 Legacy 六角格略有不同。如果六角格與頁面網格沒有對齊，請將一個指示物吸附到六角格中心，選取它並點選「校準」。若在同一列 (Hex V) 或同一行 (Hex H) 的相鄰六角格中選取兩個指示物，還能一併修正六角格大小。',
+          '複製頁面或遊戲時，其中的六角格會得到新的 ID。在該頁面上執行「重新掃描」，即可重新納入這些六角格及其名稱標籤和地點指示物。',
         ],
       },
       upgrading: {
         heading: '從版本 1 升級',
         points: [
           '版本 2 不再需要 PathMath、MatrixMath、Vector Math 或 HTML Builder。除非有其他 Mod 用到它們，否則可以移除。',
-          '現有的六角格地圖、名稱、地點令牌與設定會在首次啟動時自動升級。',
+          '現有的六角格地圖、名稱、地點指示物與設定會在首次啟動時自動升級。',
           '版本 1 的指令（包括 Hexploration_menu 巨集）仍然有效。',
-          '版本 1 允許任何代表角色的令牌揭示六角格。若要保留此行為，請將「可揭示的令牌」設為「角色令牌」。',
+          '版本 1 允許任何代表角色的指示物揭示六角格。若要保留此行為，請將「可揭示的指示物」設為「角色指示物」。',
         ],
         colV1: '版本 1 指令',
         colV2: '版本 2 指令',
@@ -1395,8 +1395,8 @@ const HexplorationMod = (() => {
       troubleshooting: {
         heading: '疑難排解',
         points: [
-          '令牌移動時沒有任何反應：檢查令牌是否在令牌層上且符合「可揭示的令牌」，以及頁面上是否有六角格（!hexploration status）。',
-          '六角格偏離網格：使用「校準」，然後在地圖各處的幾個六角格上放置令牌進行檢查。',
+          '指示物移動時沒有任何反應：檢查指示物是否在指示物層上且符合「可揭示的指示物」，以及頁面上是否有六角格（!hexploration status）。',
+          '六角格偏離網格：使用「校準」，然後在地圖各處的幾個六角格上放置指示物進行檢查。',
           '複製頁面或遊戲後六角格不再揭示：請在該頁面上執行「重新掃描」。',
           '「填充」提示該區域沒有六角格中心：形狀必須包含至少一個六角格的中心。',
           '遇到其他問題時，請查看 API 主控台日誌，並在尋求協助時附上其中的訊息。',
@@ -1423,7 +1423,7 @@ const HexplorationMod = (() => {
 
   const TRANSLATION$j = {
     welcome: {
-      body: '**Hexploration {version}** je připraven. Nakreslete tvary přes oblast, kterou chcete skrýt, vyberte je a klikněte na „Vyplnit“. Leták „{deck}“ má tlačítko pro každý příkaz.',
+      body: '**Hexploration {version}** je připraven. Nakreslete tvary přes oblast, kterou chcete skrýt, vyberte je a klikněte na „Vyplnit“. Podklad „{deck}“ má tlačítko pro každý příkaz.',
     },
     ready: {
       body: '**Hexploration {version}** je připraven.',
@@ -1518,7 +1518,7 @@ const HexplorationMod = (() => {
     settings: {
       language: {
         label: 'Jazyk',
-        desc: 'Jazyk nabídek, zpráv a letáků.',
+        desc: 'Jazyk nabídek, zpráv a podkladů.',
       },
       hexLayer: {
         label: 'Vrstva hexů',
@@ -1628,7 +1628,7 @@ const HexplorationMod = (() => {
         'Mřížka zkalibrována (krok sloupce {colStep}px, krok řádku {rowStep}px). Opětovné skenování: ponecháno {kept}, přeřazeno {moved}, převzato {adopted}.',
       calibrationReset:
         'Kalibrace odstraněna. Opětovné skenování: ponecháno {kept}, přeřazeno {moved}, převzato {adopted}.',
-      journalRebuilt: 'Letáky „{help}“ a „{deck}“ byly znovu vytvořeny.',
+      journalRebuilt: 'Podklady „{help}“ a „{deck}“ byly znovu vytvořeny.',
       migrated:
         'Vaše hexové mapy z Hexploration 1.x byly aktualizovány. Pokud byla tato hra zkopírována z hry Legacy, spusťte „Znovu skenovat“ na každé stránce s hexovou mapou.',
       pruned:
@@ -1702,9 +1702,9 @@ const HexplorationMod = (() => {
         'Srovnat hexovou mřížku podle jednoho nebo dvou vybraných žetonů přichycených na středy hexů.',
       calibrateReset: 'Odstranit kalibraci aktuální stránky.',
       status: 'Zobrazit, co Hexploration ví o aktuální stránce.',
-      journal: 'Znovu vytvořit letáky „Nápověda“ a „Panel příkazů“.',
+      journal: 'Znovu vytvořit podklady „Nápověda“ a „Panel příkazů“.',
       help: 'Zobrazit tento seznam.',
-      handout: 'Úplný návod najdete v letáku „{name}“.',
+      handout: 'Úplný návod najdete v podkladu „{name}“.',
     },
     deck: {
       drawDesc:
@@ -1715,12 +1715,12 @@ const HexplorationMod = (() => {
         'Vyberte žetony nebo špendlíky a skryjte je jako lokace; vyberte hexy pro skryté místo se zaměřovačem PJ; vyberte žeton domu nebo lodi a udělejte z něj průzkumníka.',
       toolsDesc:
         'Nastavení, přepsání stránek, stav, opětovné skenování zkopírovaných stránek a kalibrace mřížky.',
-      footer: 'Úplný návod najdete v letáku „{help}“.',
+      footer: 'Úplný návod najdete v podkladu „{help}“.',
     },
     handout: {
       versionLabel: 'Verze',
       subtitle: 'Průzkum hex po hexu pro Roll20',
-      footer: 'Pro ovládání jedním kliknutím použijte leták „{deck}“.',
+      footer: 'Pro ovládání jedním kliknutím použijte podklad „{deck}“.',
       overview: {
         heading: 'Přehled',
         body: 'Hexploration zakryje hexovou mapu neprůhlednými hexy. Jak se družina pohybuje, hexy, kterými prochází (a pokud chcete, i hexy kolem ní), mizí, takže se mapa odkrývá hex po hexu. Pod hexy můžete ukrýt lokace, které se po nalezení oznámí. Mod funguje ve hrách Jumpgate i Legacy, na mřížkách Hex (V) a Hex (H) libovolné velikosti.',
@@ -1835,7 +1835,7 @@ const HexplorationMod = (() => {
 
   const TRANSLATION$i = {
     welcome: {
-      body: '**Hexploration {version}** er klar. Tegn figurer over det område, der skal skjules, vælg dem og klik på Fyld. Uddelingsarket "{deck}" har en knap til hver kommando.',
+      body: '**Hexploration {version}** er klar. Tegn figurer over det område, der skal skjules, vælg dem og klik på Fyld. Handoutet "{deck}" har en knap til hver kommando.',
     },
     ready: {
       body: '**Hexploration {version}** er klar.',
@@ -1914,7 +1914,7 @@ const HexplorationMod = (() => {
       },
       announce: {
         all: 'Alle',
-        gm: 'Kun SL',
+        gm: 'Kun GM',
         off: 'Fra',
       },
       orientation: {
@@ -1930,7 +1930,7 @@ const HexplorationMod = (() => {
     settings: {
       language: {
         label: 'Sprog',
-        desc: 'Sprog til menuer, beskeder og uddelingsark.',
+        desc: 'Sprog til menuer, beskeder og handouts.',
       },
       hexLayer: {
         label: 'Lag for hexfelter',
@@ -1946,7 +1946,7 @@ const HexplorationMod = (() => {
       },
       labelColor: {
         label: 'Etiketfarve',
-        desc: 'Farven på navneetiketterne, som kun SL kan se, på navngivne hexfelter.',
+        desc: 'Farven på navneetiketterne, som kun GM kan se, på navngivne hexfelter.',
       },
       glimpseColor: {
         label: 'Glimtfarve',
@@ -1990,7 +1990,7 @@ const HexplorationMod = (() => {
       },
       showReadyMessage: {
         label: 'Vis klar-beskeden ved indlæsning',
-        desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+        desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
       },
       hideCoveredTokens: {
         label: 'Skjul dækkede tokens',
@@ -2029,7 +2029,7 @@ const HexplorationMod = (() => {
       marked:
         'Steder skjult i eksisterende hexfelter: {attached}. Venter på den næste udfyldning, der dækker dem: {pending}.',
       unmarked: 'Tokens, der ikke længere er steder: {count}.',
-      placed: 'Skjulte steder med navnet "{name}": {count}. Deres sigtekorn er på SL-laget.',
+      placed: 'Skjulte steder med navnet "{name}": {count}. Deres sigtekorn er på GM-laget.',
       placesRemoved: 'Skjulte steder fjernet: {count}.',
       explorersSet: 'Udforskertokens: {count}. Afslørede hexfelter: {revealed}.',
       explorersCleared: 'Tokens, der ikke længere er udforskere: {count}.',
@@ -2040,7 +2040,7 @@ const HexplorationMod = (() => {
         'Gitter kalibreret (kolonnetrin {colStep}px, rækketrin {rowStep}px). Ny scanning: beholdt {kept}, omplaceret {moved}, overtaget {adopted}.',
       calibrationReset:
         'Kalibrering fjernet. Ny scanning: beholdt {kept}, omplaceret {moved}, overtaget {adopted}.',
-      journalRebuilt: 'Uddelingsarkene "{help}" og "{deck}" er blevet genopbygget.',
+      journalRebuilt: 'Handoutsene "{help}" og "{deck}" er blevet genopbygget.',
       migrated:
         'Dine Hexploration 1.x-hexkort er blevet opgraderet. Hvis dette spil blev kopieret fra et Legacy-spil, skal du køre Scan igen på hver side med et hexkort.',
       pruned:
@@ -2102,7 +2102,7 @@ const HexplorationMod = (() => {
       mark: 'Gør de valgte tokens til skjulte steder.',
       unmark: 'De valgte tokens er ikke længere skjulte steder.',
       place:
-        'Gør de valgte hexfelter (eller hexfelterne under de valgte tokens eller nåle) til skjulte steder, markeret med et sigtekorn på SL-laget. Lad navnet stå tomt for at fjerne dem.',
+        'Gør de valgte hexfelter (eller hexfelterne under de valgte tokens eller nåle) til skjulte steder, markeret med et sigtekorn på GM-laget. Lad navnet stå tomt for at fjerne dem.',
       explorer:
         'Lad de valgte tokens afsløre hexfelter, uanset hvad de forestiller, for eksempel et hus, en vogn, et skib eller en gruppemarkør.',
       explorerOff: 'De valgte tokens er ikke længere udforskere.',
@@ -2115,9 +2115,9 @@ const HexplorationMod = (() => {
         'Sæt hex-gitteret på linje med et eller to valgte tokens, der er fastgjort til hexfeltcentre.',
       calibrateReset: 'Fjern den aktuelle sides kalibrering.',
       status: 'Vis, hvad Hexploration ved om den aktuelle side.',
-      journal: 'Genopbyg uddelingsarkene Hjælp og Kommandopanel.',
+      journal: 'Genopbyg handoutsene Hjælp og Kommandopanel.',
       help: 'Vis denne liste.',
-      handout: 'Den fulde vejledning findes i uddelingsarket "{name}".',
+      handout: 'Den fulde vejledning findes i handoutet "{name}".',
     },
     deck: {
       drawDesc:
@@ -2125,15 +2125,15 @@ const HexplorationMod = (() => {
       revealDesc:
         'Vælg hexfelter, figurer eller tokens for at afsløre dem eller dække dem igen. Udforsk afslører omkring valgte tokens, som om de var flyttet.',
       placesDesc:
-        'Vælg tokens eller nåle for at skjule dem som steder; vælg hexfelter til et skjult sted med et SL-sigtekorn; vælg et hus- eller skibstoken for at gøre det til udforsker.',
+        'Vælg tokens eller nåle for at skjule dem som steder; vælg hexfelter til et skjult sted med et GM-sigtekorn; vælg et hus- eller skibstoken for at gøre det til udforsker.',
       toolsDesc:
         'Indstillinger, sideundtagelser, status, ny scanning af kopierede sider og kalibrering af gitteret.',
-      footer: 'Se uddelingsarket "{help}" for den fulde vejledning.',
+      footer: 'Se handoutet "{help}" for den fulde vejledning.',
     },
     handout: {
       versionLabel: 'Version',
       subtitle: 'Udforskning hexfelt for hexfelt i Roll20',
-      footer: 'Brug uddelingsarket "{deck}" til knapper med et enkelt klik.',
+      footer: 'Brug handoutet "{deck}" til knapper med et enkelt klik.',
       overview: {
         heading: 'Oversigt',
         body: 'Hexploration dækker et hexkort med uigennemsigtige hexfelter. Efterhånden som gruppen bevæger sig, fjernes de hexfelter, den passerer igennem (og, hvis du vil, hexfelterne omkring den), så kortet afdækkes ét hexfelt ad gangen. Skjulte steder kan placeres under hexfelter og annonceres, når de findes. Det fungerer i Jumpgate- og Legacy-spil, på Hex (V)- og Hex (H)-gitre af enhver størrelse.',
@@ -2152,15 +2152,15 @@ const HexplorationMod = (() => {
       commands: {
         heading: 'Kommandoer',
         intro:
-          'Kun SL kan bruge disse kommandoer. De fleste handler på de valgte objekter; resten handler på den side, du ser.',
-        mods: 'Andre Mods, såsom ScriptCards, kan også sende disse kommandoer. Deres svar bliver hvisket til SL.',
+          'Kun GM kan bruge disse kommandoer. De fleste handler på de valgte objekter; resten handler på den side, du ser.',
+        mods: 'Andre Mods, såsom ScriptCards, kan også sende disse kommandoer. Deres svar bliver hvisket til GM.',
         colCommand: 'Kommando',
         colDesc: 'Hvad den gør',
       },
       revealing: {
         heading: 'Sådan fungerer afsløring',
         points: [
-          'Kun tokens på tokenlaget afslører hexfelter. Hvilke tokens der tæller, bestemmes af Afslørende tokens: som standard spillertokens, så SL kan flytte monstre uden at afdække kortet.',
+          'Kun tokens på tokenlaget afslører hexfelter. Hvilke tokens der tæller, bestemmes af Afslørende tokens: som standard spillertokens, så GM kan flytte monstre uden at afdække kortet.',
           'Et token afslører hvert hexfelt, det dækker (store tokens dækker flere), og med Afslør langs ruten slået til hvert hexfelt på den rute, det blev trukket langs, inklusive mellempunkter.',
           'Synsafstand afslører hexfelterne omkring hvert af disse hexfelter, de nærmeste først. Med Synslinje slået til afsløres et hexfelt ikke, så længe der ligger et dækket hexfelt mellem det og tokenet. Nærmere hexfelter afsløres som regel først, så i åbent terræn ændrer Synslinje intet: Den har kun betydning med en Synsafstand på 2 eller mere og hexfelter, der forbliver dækket, såsom terræn udfyldt med en Afsløringsafstand for hexfelter.',
           'Afsløringsafstand for hexfelter gemmes på hvert hexfelt, når det udfyldes, så indstil den før udfyldning; ændres den senere, påvirker det ikke hexfelter, der allerede er på kortet. Et token skal være inden for så mange hexfelter for at afsløre dem, uanset hvor langt det kan se, og med 0 afsløres de kun ved at gå ind i dem. Til en bjergkæde: Sæt Afsløringsafstand for hexfelter til 0, udfyld bjergene, sæt den tilbage til ingen, og udfyld derefter landet bagved. Med Synsafstand 3 og Synslinje slået til ser gruppen det åbne terræn omkring sig, men ikke bjergene eller det, der ligger bag dem. Hvert bjerghexfelt afsløres, når et token går ind i det.',
@@ -2174,17 +2174,17 @@ const HexplorationMod = (() => {
         points: [
           'Marker sted forvandler de valgte tokens til skjulte steder. Et token, der allerede ligger under et hexfelt, skjules med det samme; ellers skjules det af den næste udfyldning, der dækker det.',
           'Tokens med statusmarkøren white-tower (det hvide tårn) behandles også som steder, når du udfylder, som i version 1.',
-          'Skjulte stedtokens flyttes til SL-laget. Når deres hexfelt afsløres, vender de tilbage til deres eget lag (tokenlaget eller kortlaget) med deres navn vist, og deres opdagelse annonceres.',
-          'Navngiv hexfelt giver et hexfelt et navn uden et token. Navnet vises for SL som en etiket på SL-laget og annonceres, når hexfeltet afsløres. Jumpgate tegner SL-laget under forgrundslaget, så i Jumpgate vises etiketterne kun, når Lag for hexfelter er sat til tokenlaget.',
-          'Annoncer opdagelser bestemmer, om alle, kun SL eller ingen ser meddelelsen. Ping opdagelser flytter desuden spillernes visning hen til stedet.',
+          'Skjulte stedtokens flyttes til GM-laget. Når deres hexfelt afsløres, vender de tilbage til deres eget lag (tokenlaget eller kortlaget) med deres navn vist, og deres opdagelse annonceres.',
+          'Navngiv hexfelt giver et hexfelt et navn uden et token. Navnet vises for GM som en etiket på GM-laget og annonceres, når hexfeltet afsløres. Jumpgate tegner GM-laget under forgrundslaget, så i Jumpgate vises etiketterne kun, når Lag for hexfelter er sat til tokenlaget.',
+          'Annoncer opdagelser bestemmer, om alle, kun GM eller ingen ser meddelelsen. Ping opdagelser flytter desuden spillernes visning hen til stedet.',
         ],
       },
       places: {
         heading: 'Nåle, områder, skjulte steder og udforskere',
         points: [
-          'Marker sted virker også på kortnåle. Mens dens hexfelt er dækket, er nålen kun synlig for SL; når hexfeltet afsløres, vises nålen igen, og dens titel annonceres.',
+          'Marker sted virker også på kortnåle. Mens dens hexfelt er dækket, er nålen kun synlig for GM; når hexfeltet afsløres, vises nålen igen, og dens titel annonceres.',
           'Et stedtoken, der dækker flere hexfelter, er et områdested, for eksempel en landsby eller en skov. Det skjules under alle disse hexfelter, og når et af dem afsløres, afdækkes hele området.',
-          'Skjult sted navngiver de valgte hexfelter og tegner et rødt sigtekorn over hvert af dem på SL-laget, så du kan se, hvor de skjulte steder er. Når et sted findes, annonceres det, og dets sigtekorn bliver gråt og bliver stående for SL. Skjult sted med et tomt navn fjerner stederne, fundne eller ej. Ligesom navneetiketter vises sigtekorn i Jumpgate kun over dækkede hexfelter, når Lag for hexfelter er sat til tokenlaget.',
+          'Skjult sted navngiver de valgte hexfelter og tegner et rødt sigtekorn over hvert af dem på GM-laget, så du kan se, hvor de skjulte steder er. Når et sted findes, annonceres det, og dets sigtekorn bliver gråt og bliver stående for GM. Skjult sted med et tomt navn fjerner stederne, fundne eller ej. Ligesom navneetiketter vises sigtekorn i Jumpgate kun over dækkede hexfelter, når Lag for hexfelter er sat til tokenlaget.',
           'Udforsker lader de valgte tokens afsløre hexfelter, uanset hvad de forestiller, og hvem der styrer dem, så et hus, en vogn, et skib eller en gruppemarkør kan udforske i stedet for et karaktertoken. Udforskere kan ligge på tokenlaget eller kortlaget.',
         ],
       },
@@ -2301,7 +2301,7 @@ const HexplorationMod = (() => {
       clearOverrides: 'Uitzonderingen wissen',
       confirmReset: 'Ja, alle hexen verwijderen',
       hideReady: 'Verbergen bij laden',
-      deck: 'Opdrachtendeck',
+      deck: 'Command Deck',
     },
     prompts: {
       name: 'Naam van de locatie (leeg laten om te wissen)',
@@ -2327,7 +2327,7 @@ const HexplorationMod = (() => {
       },
       announce: {
         all: 'Iedereen',
-        gm: 'Alleen spelleider',
+        gm: 'Alleen GM',
         off: 'Uit',
       },
       orientation: {
@@ -2359,7 +2359,7 @@ const HexplorationMod = (() => {
       },
       labelColor: {
         label: 'Labelkleur',
-        desc: 'Kleur van de naamlabels op benoemde hexen, die alleen de spelleider ziet.',
+        desc: 'Kleur van de naamlabels op benoemde hexen, die alleen de GM ziet.',
       },
       glimpseColor: {
         label: 'Doorkijkkleur',
@@ -2403,7 +2403,7 @@ const HexplorationMod = (() => {
       },
       showReadyMessage: {
         label: 'Klaar-bericht tonen bij laden',
-        desc: 'Fluistert de spelleider bij elke start van de API-sandbox een korte kaart met de knoppen Menu, Help en Instellingen.',
+        desc: 'Fluistert de GM bij elke start van de API-sandbox een korte kaart met de knoppen Menu, Help en Instellingen.',
       },
       hideCoveredTokens: {
         label: 'Bedekte tokens verbergen',
@@ -2442,8 +2442,7 @@ const HexplorationMod = (() => {
       marked:
         'Locaties verborgen in bestaande hexen: {attached}. Wachtend op de volgende vulling die ze bedekt: {pending}.',
       unmarked: 'Tokens die geen locatie meer zijn: {count}.',
-      placed:
-        'Verborgen plekken met de naam ‘{name}’: {count}. Hun vizieren staan op de spelleiderslaag.',
+      placed: 'Verborgen plekken met de naam ‘{name}’: {count}. Hun vizieren staan op de GM-laag.',
       placesRemoved: 'Verwijderde verborgen plekken: {count}.',
       explorersSet: 'Verkennertokens: {count}. Onthulde hexen: {revealed}.',
       explorersCleared: 'Tokens die geen verkenner meer zijn: {count}.',
@@ -2518,7 +2517,7 @@ const HexplorationMod = (() => {
       mark: 'Van de geselecteerde tokens verborgen locaties maken.',
       unmark: 'De geselecteerde tokens zijn geen verborgen locaties meer.',
       place:
-        'Van de geselecteerde hexen (of de hexen onder de geselecteerde tokens of pins) verborgen plekken maken, gemarkeerd met een vizier op de spelleiderslaag. Laat de naam leeg om ze te verwijderen.',
+        'Van de geselecteerde hexen (of de hexen onder de geselecteerde tokens of pins) verborgen plekken maken, gemarkeerd met een vizier op de GM-laag. Laat de naam leeg om ze te verwijderen.',
       explorer:
         'De geselecteerde tokens hexen laten onthullen, wat ze ook voorstellen: een huis, een wagen, een schip of een groepsmarker.',
       explorerOff: 'De geselecteerde tokens zijn geen verkenners meer.',
@@ -2531,7 +2530,7 @@ const HexplorationMod = (() => {
         'Het hexraster uitlijnen op een of twee geselecteerde tokens die op hexmiddelpunten zijn uitgelijnd.',
       calibrateReset: 'De kalibratie van de huidige pagina verwijderen.',
       status: 'Tonen wat Hexploration over de huidige pagina weet.',
-      journal: 'De hand-outs Help en Opdrachtendeck opnieuw maken.',
+      journal: 'De hand-outs Help en Command Deck opnieuw maken.',
       help: 'Deze lijst tonen.',
       handout: 'De volledige uitleg staat in de hand-out ‘{name}’.',
     },
@@ -2541,7 +2540,7 @@ const HexplorationMod = (() => {
       revealDesc:
         'Selecteer hexen, vormen of tokens om ze te onthullen of weer te bedekken. Verkennen onthult rond de geselecteerde tokens alsof ze bewogen hebben.',
       placesDesc:
-        'Selecteer tokens of pins om ze als locatie te verbergen; hexen voor een verborgen plek met een vizier voor de spelleider; of een huis- of scheepstoken om er een verkenner van te maken.',
+        'Selecteer tokens of pins om ze als locatie te verbergen; hexen voor een verborgen plek met een vizier voor de GM; of een huis- of scheepstoken om er een verkenner van te maken.',
       toolsDesc:
         'Instellingen, pagina-uitzonderingen, status, opnieuw scannen van gekopieerde pagina’s en het raster kalibreren.',
       footer: 'De volledige uitleg staat in de hand-out ‘{help}’.',
@@ -2560,7 +2559,7 @@ const HexplorationMod = (() => {
         steps: [
           'Open een pagina waarvan het raster op Hex (V) of Hex (H) staat.',
           'Teken een of meer vormen (veelhoek, rechthoek, ellips of vrije vorm) rond het gebied dat je wilt verbergen.',
-          'Selecteer de vormen en klik op Vullen in het Opdrachtendeck (of typ !hexploration fill). De vormen worden vervangen door hexen.',
+          'Selecteer de vormen en klik op Vullen in het Command Deck (of typ !hexploration fill). De vormen worden vervangen door hexen.',
           'Optioneel: selecteer vóór het vullen tokens voor belangrijke plaatsen en klik op Locatie markeren. Ze worden onder de hexen verborgen en aangekondigd zodra ze worden ontdekt.',
           'Verplaats een spelertoken. Elke hex waar hij doorheen gaat, en de hexen binnen zijn Zichtafstand, worden onthuld.',
         ],
@@ -2568,15 +2567,15 @@ const HexplorationMod = (() => {
       commands: {
         heading: 'Opdrachten',
         intro:
-          'Alleen de spelleider kan deze opdrachten gebruiken. De meeste werken op de geselecteerde objecten; de rest op de pagina die je bekijkt.',
-        mods: 'Andere mods, zoals ScriptCards, kunnen deze opdrachten ook sturen. Hun antwoorden worden naar de spelleider gefluisterd.',
+          'Alleen de GM kan deze opdrachten gebruiken. De meeste werken op de geselecteerde objecten; de rest op de pagina die je bekijkt.',
+        mods: 'Andere mods, zoals ScriptCards, kunnen deze opdrachten ook sturen. Hun antwoorden worden naar de GM gefluisterd.',
         colCommand: 'Opdracht',
         colDesc: 'Wat het doet',
       },
       revealing: {
         heading: 'Hoe onthullen werkt',
         points: [
-          'Alleen tokens op de tokenlaag onthullen hexen. Welke tokens meetellen, bepaal je met Onthullende tokens: standaard spelertokens, zodat de spelleider monsters kan verplaatsen zonder de kaart te onthullen.',
+          'Alleen tokens op de tokenlaag onthullen hexen. Welke tokens meetellen, bepaal je met Onthullende tokens: standaard spelertokens, zodat de GM monsters kan verplaatsen zonder de kaart te onthullen.',
           'Een token onthult elke hex die hij bedekt (grote tokens bedekken er meerdere) en, met Langs de route onthullen aan, elke hex op de route waarlangs hij is gesleept, tussenpunten inbegrepen.',
           'Zichtafstand onthult de hexen rond elk van die hexen, de dichtstbijzijnde eerst. Met Zichtlijn aan wordt een hex niet onthuld zolang er een bedekte hex tussen die hex en de token ligt. Omdat dichterbij gelegen hexen meestal eerst worden onthuld, verandert Zichtlijn in open terrein niets: het telt alleen bij een Zichtafstand van 2 of meer en bij hexen die bedekt blijven, zoals terrein dat met een Onthulafstand is gevuld.',
           'De Onthulafstand wordt bij het vullen in elke hex opgeslagen, dus stel hem in vóór het vullen; later wijzigen heeft geen effect op hexen die al op de kaart liggen. Een token moet binnen dat aantal hexen staan om ze te onthullen, hoe ver hij ook kan kijken, en bij 0 worden ze alleen onthuld als je erin stapt. Voor een bergketen: zet de Onthulafstand op 0, vul de bergen, maak hem weer leeg en vul daarna het land erachter. Met Zichtafstand 3 en Zichtlijn aan ziet de groep het open terrein om zich heen, maar niet de bergen of wat erachter ligt. Elke berghex wordt pas onthuld als een token erin stapt.',
@@ -2590,17 +2589,17 @@ const HexplorationMod = (() => {
         points: [
           'Locatie markeren maakt van de geselecteerde tokens verborgen locaties. Een token die al onder een hex ligt, wordt meteen verborgen; anders verbergt de volgende vulling die hem bedekt hem.',
           'Tokens met de statusmarker witte toren worden bij het vullen ook als locatie behandeld, zoals in versie 1.',
-          'Verborgen locatietokens worden naar de spelleiderslaag verplaatst. Wordt hun hex onthuld, dan gaan ze terug naar hun eigen laag (token- of kaartlaag) met hun naam zichtbaar, en wordt hun ontdekking aangekondigd.',
-          'Hex benoemen geeft een hex een naam, zonder token. De spelleider ziet de naam als label op de spelleiderslaag, en de naam wordt aangekondigd zodra de hex wordt onthuld. Jumpgate tekent de spelleiderslaag onder de voorgrondlaag, dus in Jumpgate zijn de labels alleen zichtbaar als Hexlaag op de tokenlaag staat.',
-          'Ontdekkingen aankondigen bepaalt of iedereen, alleen de spelleider of niemand de aankondiging ziet. Ontdekkingen pingen brengt bovendien het beeld van de spelers naar de locatie.',
+          'Verborgen locatietokens worden naar de GM-laag verplaatst. Wordt hun hex onthuld, dan gaan ze terug naar hun eigen laag (token- of kaartlaag) met hun naam zichtbaar, en wordt hun ontdekking aangekondigd.',
+          'Hex benoemen geeft een hex een naam, zonder token. De GM ziet de naam als label op de GM-laag, en de naam wordt aangekondigd zodra de hex wordt onthuld. Jumpgate tekent de GM-laag onder de voorgrondlaag, dus in Jumpgate zijn de labels alleen zichtbaar als Hexlaag op de tokenlaag staat.',
+          'Ontdekkingen aankondigen bepaalt of iedereen, alleen de GM of niemand de aankondiging ziet. Ontdekkingen pingen brengt bovendien het beeld van de spelers naar de locatie.',
         ],
       },
       places: {
         heading: 'Pins, gebieden, verborgen plekken en verkenners',
         points: [
-          'Locatie markeren werkt ook met kaartpins. Zolang de hex bedekt is, ziet alleen de spelleider de pin; wordt de hex onthuld, dan verschijnt de pin weer en wordt de titel aangekondigd.',
+          'Locatie markeren werkt ook met kaartpins. Zolang de hex bedekt is, ziet alleen de GM de pin; wordt de hex onthuld, dan verschijnt de pin weer en wordt de titel aangekondigd.',
           'Een locatietoken die meerdere hexen bedekt, is een gebiedslocatie, zoals een dorp of een bos. Hij wordt onder al die hexen verborgen, en zodra er één wordt onthuld, komt het hele gebied tevoorschijn.',
-          'Verborgen plek geeft de geselecteerde hexen een naam en tekent op de spelleiderslaag een rood vizier over elk ervan, zodat je ziet waar verborgen plekken liggen. Wordt een plek gevonden, dan wordt die aangekondigd; het vizier wordt grijs en blijft zichtbaar voor de spelleider. Verborgen plek met een lege naam verwijdert de plekken, gevonden of niet. Net als naamlabels zijn vizieren in Jumpgate boven bedekte hexen alleen zichtbaar als Hexlaag op de tokenlaag staat.',
+          'Verborgen plek geeft de geselecteerde hexen een naam en tekent op de GM-laag een rood vizier over elk ervan, zodat je ziet waar verborgen plekken liggen. Wordt een plek gevonden, dan wordt die aangekondigd; het vizier wordt grijs en blijft zichtbaar voor de GM. Verborgen plek met een lege naam verwijdert de plekken, gevonden of niet. Net als naamlabels zijn vizieren in Jumpgate boven bedekte hexen alleen zichtbaar als Hexlaag op de tokenlaag staat.',
           'Verkenner laat de geselecteerde tokens hexen onthullen, wat ze ook voorstellen en wie ze ook bestuurt, zodat een huis, wagen, schip of groepsmarker kan verkennen in plaats van een personagetoken. Verkenners mogen op de tokenlaag of de kaartlaag staan.',
         ],
       },
@@ -3138,12 +3137,12 @@ const HexplorationMod = (() => {
       hexLayer: {
         auto: 'Automaattinen (etualan taso, jos käytettävissä)',
         foreground: 'etualan taso',
-        objects: 'merkkitaso',
+        objects: 'tokentaso',
       },
       revealBy: {
-        players: 'Pelaajien merkit',
-        characters: 'Hahmojen merkit',
-        all: 'Kaikki merkit',
+        players: 'Pelaajien tokenit',
+        characters: 'Hahmojen tokenit',
+        all: 'Kaikki tokenit',
       },
       revealMode: {
         clear: 'Poisto',
@@ -3171,7 +3170,7 @@ const HexplorationMod = (() => {
       },
       hexLayer: {
         label: 'Heksataso',
-        desc: 'Taso, jolle uudet heksat piirretään. Automaattinen kokeilee etualan tasoa (merkkien yläpuolella) ja käyttää merkkitasoa, jos peli ei tue etualan tasoa.',
+        desc: 'Taso, jolle uudet heksat piirretään. Automaattinen kokeilee etualan tasoa (tokenien yläpuolella) ja käyttää tokentasoa, jos peli ei tue etualan tasoa.',
       },
       fillColor: {
         label: 'Täyttöväri',
@@ -3195,11 +3194,11 @@ const HexplorationMod = (() => {
       },
       maxDistance: {
         label: 'Heksojen paljastusetäisyys',
-        desc: 'Tallennetaan heksoihin täytön yhteydessä, joten aseta se ennen täyttöä: myöhempi muutos ei vaikuta kartalla jo oleviin heksoihin. Merkin on oltava enintään näin monen heksan päässä, jotta se paljastaa ne, vaikka näkisi kauemmas; arvolla 0 ne paljastuvat vain, kun merkki astuu niihin. Sopii vuorille ja metsille. Jätä tyhjäksi, jos et halua rajaa.',
+        desc: 'Tallennetaan heksoihin täytön yhteydessä, joten aseta se ennen täyttöä: myöhempi muutos ei vaikuta kartalla jo oleviin heksoihin. Tokenin on oltava enintään näin monen heksan päässä, jotta se paljastaa ne, vaikka näkisi kauemmas; arvolla 0 ne paljastuvat vain, kun token astuu niihin. Sopii vuorille ja metsille. Jätä tyhjäksi, jos et halua rajaa.',
       },
       revealDistance: {
         label: 'Näköetäisyys',
-        desc: 'Kuinka monta heksaa liikkuvan merkin ympäriltä paljastuu (0–20). Arvolla 0 paljastuvat vain heksat, joiden läpi merkki kulkee.',
+        desc: 'Kuinka monta heksaa liikkuvan tokenin ympäriltä paljastuu (0–20). Arvolla 0 paljastuvat vain heksat, joiden läpi token kulkee.',
       },
       lineOfSight: {
         label: 'Näköyhteys',
@@ -3207,15 +3206,15 @@ const HexplorationMod = (() => {
       },
       revealPath: {
         label: 'Paljasta reitin varrelta',
-        desc: 'Kun asetus on päällä, paljastuu jokainen heksa, jonka läpi merkki kulkee raahattaessa (välipisteet mukaan lukien), eikä vain se, johon merkki pysähtyy.',
+        desc: 'Kun asetus on päällä, paljastuu jokainen heksa, jonka läpi token kulkee raahattaessa (välipisteet mukaan lukien), eikä vain se, johon token pysähtyy.',
       },
       revealBy: {
-        label: 'Paljastavat merkit',
-        desc: 'Mitkä merkkitason merkit paljastavat heksoja: pelaajan hallitsemat merkit, mitä tahansa hahmoa edustavat merkit vai kaikki merkit.',
+        label: 'Paljastavat tokenit',
+        desc: 'Mitkä tokentason tokenit paljastavat heksoja: pelaajan hallitsemat tokenit, mitä tahansa hahmoa edustavat tokenit vai kaikki tokenit.',
       },
       revealMode: {
         label: 'Paljastustila',
-        desc: 'Poisto-tilassa näköetäisyydellä olevat heksat poistetaan. Vilkaisu-tilassa ne muuttuvat läpikuultaviksi ja poistuvat vasta, kun merkki astuu niihin.',
+        desc: 'Poisto-tilassa näköetäisyydellä olevat heksat poistetaan. Vilkaisu-tilassa ne muuttuvat läpikuultaviksi ja poistuvat vasta, kun token astuu niihin.',
       },
       announce: {
         label: 'Ilmoita löydöt',
@@ -3230,8 +3229,8 @@ const HexplorationMod = (() => {
         desc: 'Pelinjohtajalle kuiskataan lyhyt kortti, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun API-hiekkalaatikko käynnistyy.',
       },
       hideCoveredTokens: {
-        label: 'Piilota peitetyt merkit',
-        desc: 'Roll20 piirtää nimet, palkit ja aurat heksojen päälle. Kun asetus on päällä, peitetyn heksan alla olevien merkkien pelaajille näkyvä nimi, palkit ja aurat kytketään pois päältä ja takaisin päälle, kun heksa paljastuu.',
+        label: 'Piilota peitetyt tokenit',
+        desc: 'Roll20 piirtää nimet, palkit ja aurat heksojen päälle. Kun asetus on päällä, peitetyn heksan alla olevien tokenien pelaajille näkyvä nimi, palkit ja aurat kytketään pois päältä ja takaisin päälle, kun heksa paljastuu.',
       },
     },
     status: {
@@ -3240,11 +3239,11 @@ const HexplorationMod = (() => {
       layer: 'Heksataso',
       hexes: 'Heksat',
       named: 'Nimetyt heksat',
-      icons: 'Sijaintimerkit',
+      icons: 'Sijaintitokenit',
       areas: 'Aluesijainnit',
       places: 'Piilotetut paikat',
       foundPlaces: 'Löydetyt paikat',
-      explorers: 'Tutkijamerkit',
+      explorers: 'Tutkijatokenit',
       glimpsed: 'Vilkaistut heksat',
       pending: 'Täyttöä odottavat sijainnit',
       calibrated: 'Kalibroitu',
@@ -3265,15 +3264,15 @@ const HexplorationMod = (() => {
       unnamed: 'Poistetut nimet: {count}.',
       marked:
         'Olemassa oleviin heksoihin piilotetut sijainnit: {attached}. Seuraavaa niitä peittävää täyttöä odottavat: {pending}.',
-      unmarked: 'Merkit, jotka eivät enää ole sijainteja: {count}.',
+      unmarked: 'Tokenit, jotka eivät enää ole sijainteja: {count}.',
       placed:
         'Piilotetut paikat nimeltä ”{name}”: {count}. Niiden tähtäimet ovat pelinjohtajan tasolla.',
       placesRemoved: 'Poistetut piilotetut paikat: {count}.',
-      explorersSet: 'Tutkijamerkit: {count}. Paljastetut heksat: {revealed}.',
-      explorersCleared: 'Merkit, jotka eivät enää ole tutkijoita: {count}.',
+      explorersSet: 'Tutkijatokenit: {count}. Paljastetut heksat: {revealed}.',
+      explorersCleared: 'Tokenit, jotka eivät enää ole tutkijoita: {count}.',
       settingChanged: 'Asetuksen ”{setting}” arvoksi asetettiin {value}.',
       rescanned:
-        'Uudelleenskannaus valmis. Säilytetty: {kept}. Otettu haltuun: {adopted}. Sijoitettu uudelleen: {moved}. Kadonneet ja unohdetut: {dropped}. Uudelleen linkitetyt nimilaput: {labels}. Uudelleen linkitetyt sijaintimerkit: {icons}.',
+        'Uudelleenskannaus valmis. Säilytetty: {kept}. Otettu haltuun: {adopted}. Sijoitettu uudelleen: {moved}. Kadonneet ja unohdetut: {dropped}. Uudelleen linkitetyt nimilaput: {labels}. Uudelleen linkitetyt sijaintitokenit: {icons}.',
       calibrated:
         'Ruudukko kalibroitu (sarakeaskel {colStep}px, riviaskel {rowStep}px). Uudelleenskannaus: säilytetty {kept}, sijoitettu uudelleen {moved}, otettu haltuun {adopted}.',
       calibrationReset:
@@ -3286,7 +3285,7 @@ const HexplorationMod = (() => {
     },
     warnings: {
       foregroundUnavailable:
-        'Tämä peli ei tue piirtämistä etualan tasolle, joten heksat piirrettiin merkkitasolle.',
+        'Tämä peli ei tue piirtämistä etualan tasolle, joten heksat piirrettiin tokentasolle.',
       someFailed: 'Heksat, joita ei voitu piirtää: {count}. Lisätietoja on API-konsolissa.',
     },
     errors: {
@@ -3295,19 +3294,19 @@ const HexplorationMod = (() => {
       noPolygons: 'Valitse yksi tai useampi piirretty muoto täytettäväksi.',
       emptyArea: 'Valitulla alueella ei ole yhtään heksan keskipistettä.',
       tooMany: 'Kerralla syntyisi liian monta heksaa ({count}).',
-      nothingToConceal: 'Valitse peitettävät piirretyt muodot tai merkit.',
-      nothingToReveal: 'Valitse paljastettavat heksat, piirretyt muodot tai merkit.',
-      noTokens: 'Valitse ensin yksi tai useampi merkki.',
-      noLocations: 'Valitse ensin yksi tai useampi merkki tai karttaneula.',
-      noHexes: 'Valitse ensin yksi tai useampi heksa (tai heksoilla seisova merkki).',
+      nothingToConceal: 'Valitse peitettävät piirretyt muodot tai tokenit.',
+      nothingToReveal: 'Valitse paljastettavat heksat, piirretyt muodot tai tokenit.',
+      noTokens: 'Valitse ensin yksi tai useampi token.',
+      noLocations: 'Valitse ensin yksi tai useampi token tai karttaneula.',
+      noHexes: 'Valitse ensin yksi tai useampi heksa (tai heksoilla seisova token).',
       nothingToUndo: 'Kumottavaa täyttöä ei ole.',
       unknownCommand: 'Tuntematon komento: {command}',
       unknownSetting: 'Tuntematon asetus: {key}',
       unknownPageSetting: 'Sivukohtaisesti asetettavat asetukset: {keys}',
       invalidValue: '”{value}” ei ole kelvollinen arvo asetukselle {key}.',
       calibrateNeedsTokens:
-        'Valitse yksi tai kaksi merkkiä, jotka on kohdistettu heksojen keskipisteisiin.',
-      calibrateFailed: 'Näitä merkkejä ei voi käyttää kalibrointiin.',
+        'Valitse yksi tai kaksi tokenia, jotka on kohdistettu heksojen keskipisteisiin.',
+      calibrateFailed: 'Näitä tokeneita ei voi käyttää kalibrointiin.',
       unexpected: 'Jotain meni pieleen: {message}',
     },
     hints: {
@@ -3318,13 +3317,13 @@ const HexplorationMod = (() => {
       emptyArea: 'Piirrä suurempi muoto tai tarkista sivun ruudukkoasetukset.',
       tooMany: 'Täytä pienempi alue tai jaa alue useaan muotoon.',
       noHexes:
-        'Heksat ovat etualan tasolla tai merkkitasolla; vaihda kyseiselle tasolle, jotta voit valita ne.',
+        'Heksat ovat etualan tasolla tai tokentasolla; vaihda kyseiselle tasolle, jotta voit valita ne.',
       unknownCommand: 'Komentoluettelon saat kirjoittamalla !hexploration help.',
       unknownSetting: 'Näet kaikki asetukset kirjoittamalla !hexploration set.',
       calibrateNeedsTokens:
-        'Kohdista merkki heksan keskelle ja valitse se. Jos haluat korjata myös heksan koon, valitse toinen merkki, joka on kohdistettu viereiseen heksaan samalla rivillä (Hex V) tai samassa sarakkeessa (Hex H).',
+        'Kohdista token heksan keskelle ja valitse se. Jos haluat korjata myös heksan koon, valitse toinen token, joka on kohdistettu viereiseen heksaan samalla rivillä (Hex V) tai samassa sarakkeessa (Hex H).',
       calibrateFailed:
-        'Kahden merkin on oltava samalla rivillä (Hex V) tai samassa sarakkeessa (Hex H), vähintään yhden heksan päässä toisistaan.',
+        'Kahden tokenin on oltava samalla rivillä (Hex V) tai samassa sarakkeessa (Hex H), vähintään yhden heksan päässä toisistaan.',
       unexpected: 'Yksityiskohdat ovat API-konsolin lokissa.',
     },
     help: {
@@ -3332,27 +3331,27 @@ const HexplorationMod = (() => {
       fill: 'Peitä valitut piirretyt muodot heksoilla.',
       fillInverse: 'Peitä koko sivu valittujen muotojen sisäpuolta lukuun ottamatta.',
       undo: 'Kumoa viimeisin täyttö, käänteinen täyttö tai peitto ja palauta sen käyttämät muodot.',
-      reveal: 'Paljasta valitut heksat sekä valittujen muotojen ja merkkien alla olevat heksat.',
+      reveal: 'Paljasta valitut heksat sekä valittujen muotojen ja tokenien alla olevat heksat.',
       revealPage: 'Paljasta sivun kaikki heksat ilman ilmoituksia.',
-      conceal: 'Peitä valittujen muotojen ja merkkien alla oleva alue uudelleen heksoilla.',
+      conceal: 'Peitä valittujen muotojen ja tokenien alla oleva alue uudelleen heksoilla.',
       explore:
-        'Paljasta valittujen merkkien ympäristö ikään kuin ne olisivat juuri siirtyneet sinne.',
+        'Paljasta valittujen tokenien ympäristö ikään kuin ne olisivat juuri siirtyneet sinne.',
       resetPage: 'Poista sivulta kaikki heksat (kysyy ensin).',
-      name: 'Nimeä valitut heksat tai valittujen merkkien alla olevat heksat. Jätä nimi tyhjäksi, niin nimi poistetaan.',
-      mark: 'Muuta valitut merkit piilotetuiksi sijainneiksi.',
-      unmark: 'Valitut merkit eivät enää ole piilotettuja sijainteja.',
+      name: 'Nimeä valitut heksat tai valittujen tokenien alla olevat heksat. Jätä nimi tyhjäksi, niin nimi poistetaan.',
+      mark: 'Muuta valitut tokenit piilotetuiksi sijainneiksi.',
+      unmark: 'Valitut tokenit eivät enää ole piilotettuja sijainteja.',
       place:
-        'Tee valituista heksoista (tai valittujen merkkien tai neulojen alla olevista heksoista) piilotettuja paikkoja, jotka merkitään tähtäimellä pelinjohtajan tasolle. Jätä nimi tyhjäksi, niin paikat poistetaan.',
+        'Tee valituista heksoista (tai valittujen tokenien tai neulojen alla olevista heksoista) piilotettuja paikkoja, jotka merkitään tähtäimellä pelinjohtajan tasolle. Jätä nimi tyhjäksi, niin paikat poistetaan.',
       explorer:
-        'Anna valittujen merkkien paljastaa heksoja riippumatta siitä, mitä ne esittävät: talo, vankkurit, laiva tai seurueen merkki.',
-      explorerOff: 'Valitut merkit lakkaavat olemasta tutkijoita.',
+        'Anna valittujen tokenien paljastaa heksoja riippumatta siitä, mitä ne esittävät: talo, vankkurit, laiva tai seurueen merkki.',
+      explorerOff: 'Valitut tokenit lakkaavat olemasta tutkijoita.',
       set: 'Muuta asetusta tai näytä kaikki asetukset.',
       pageSet: 'Ohita paljastusasetus vain nykyisellä sivulla.',
       pageClear: 'Poista nykyisen sivun ohitukset.',
       rescan:
         'Rakenna sivun heksaluettelo uudelleen, esimerkiksi sivun tai pelin kopioinnin jälkeen.',
       calibrate:
-        'Kohdista heksaruudukko yhteen tai kahteen valittuun merkkiin, jotka on kohdistettu heksojen keskipisteisiin.',
+        'Kohdista heksaruudukko yhteen tai kahteen valittuun tokeniin, jotka on kohdistettu heksojen keskipisteisiin.',
       calibrateReset: 'Poista nykyisen sivun kalibrointi.',
       status: 'Näytä, mitä Hexploration tietää nykyisestä sivusta.',
       journal: 'Luo monisteet ”Ohje” ja ”Komentopaneeli” uudelleen.',
@@ -3363,9 +3362,9 @@ const HexplorationMod = (() => {
       drawDesc:
         'Piirrä muotoja alueen ympärille, valitse ne ja täytä. Kumoa täyttö peruu viimeisimmän täytön.',
       revealDesc:
-        'Valitse heksoja, muotoja tai merkkejä paljastaaksesi ne tai peittääksesi ne uudelleen. Tutki paljastaa valittujen merkkien ympäristön ikään kuin ne olisivat juuri siirtyneet sinne.',
+        'Valitse heksoja, muotoja tai tokeneita paljastaaksesi ne tai peittääksesi ne uudelleen. Tutki paljastaa valittujen tokenien ympäristön ikään kuin ne olisivat juuri siirtyneet sinne.',
       placesDesc:
-        'Valitse merkkejä tai neuloja piilottaaksesi ne sijainneiksi; valitse heksoja tehdäksesi piilotetun paikan, jolla on pelinjohtajan tähtäin; valitse talon tai laivan merkki tehdäksesi siitä tutkijan.',
+        'Valitse tokeneita tai neuloja piilottaaksesi ne sijainneiksi; valitse heksoja tehdäksesi piilotetun paikan, jolla on pelinjohtajan tähtäin; valitse talon tai laivan token tehdäksesi siitä tutkijan.',
       toolsDesc:
         'Asetukset, sivujen ohitukset, tila, kopioitujen sivujen uudelleenskannaus ja ruudukon kalibrointi.',
       footer: 'Täydelliset ohjeet ovat monisteessa ”{help}”.',
@@ -3385,8 +3384,8 @@ const HexplorationMod = (() => {
           'Avaa sivu, jonka ruudukkona on Hex (V) tai Hex (H).',
           'Piirrä piilotettavan alueen ympärille yksi tai useampi muoto (monikulmio, suorakulmio, ellipsi tai vapaalla kädellä piirretty muoto).',
           'Valitse muodot ja napsauta Komentopaneeli-monisteessa ”Täytä” (tai kirjoita !hexploration fill). Muodot korvataan heksoilla.',
-          'Valinnaisesti: valitse ennen täyttöä tärkeiden paikkojen merkit ja napsauta ”Merkitse sijainti”. Ne piilotetaan heksojen alle, ja niistä ilmoitetaan, kun ne löydetään.',
-          'Siirrä pelaajan merkkiä. Jokainen heksa, jonka läpi se kulkee, ja sen Näköetäisyyden sisällä olevat heksat paljastuvat.',
+          'Valinnaisesti: valitse ennen täyttöä tärkeiden paikkojen tokenit ja napsauta ”Merkitse sijainti”. Ne piilotetaan heksojen alle, ja niistä ilmoitetaan, kun ne löydetään.',
+          'Siirrä pelaajan tokenia. Jokainen heksa, jonka läpi se kulkee, ja sen Näköetäisyyden sisällä olevat heksat paljastuvat.',
         ],
       },
       commands: {
@@ -3400,22 +3399,22 @@ const HexplorationMod = (() => {
       revealing: {
         heading: 'Näin paljastaminen toimii',
         points: [
-          'Heksoja paljastavat vain merkkitason merkit. Asetus Paljastavat merkit määrää, mitkä merkit lasketaan: oletuksena pelaajien merkit, joten pelinjohtaja voi siirtää hirviöitä paljastamatta karttaa.',
-          'Merkki paljastaa jokaisen heksan, jonka se peittää (suuret merkit peittävät useita), ja kun Paljasta reitin varrelta on päällä, myös jokaisen heksan reitillä, jota pitkin sitä raahattiin, välipisteet mukaan lukien.',
-          'Näköetäisyys paljastaa kunkin näiden heksojen ympärillä olevat heksat, lähimmät ensin. Kun Näköyhteys on päällä, heksa ei paljastu niin kauan kuin sen ja merkin välissä on peitetty heksa. Lähemmät heksat paljastuvat yleensä ensin, joten avoimessa maastossa Näköyhteys ei muuta mitään: sillä on merkitystä vain, kun Näköetäisyys on 2 tai enemmän ja jotkin heksat pysyvät peitettyinä, kuten Heksojen paljastusetäisyys -asetuksella täytetty maasto.',
-          'Heksojen paljastusetäisyys tallennetaan jokaiseen heksaan täytön yhteydessä, joten aseta se ennen täyttöä; myöhempi muutos ei vaikuta kartalla jo oleviin heksoihin. Merkin on oltava enintään näin monen heksan päässä, jotta se paljastaa ne, vaikka näkisi kauemmas, ja arvolla 0 ne paljastuvat vain, kun merkki astuu niihin. Vuorijono: aseta Heksojen paljastusetäisyys arvoon 0, täytä vuoret, tyhjennä arvo (ei rajaa) ja täytä sitten vuorten takainen maa. Kun Näköetäisyys on 3 ja Näköyhteys päällä, seurue näkee ympärillään olevan avoimen maaston mutta ei vuoria eikä sitä, mitä niiden takana on. Kukin vuoriheksa paljastuu, kun merkki astuu siihen.',
-          'Vilkaisu-tilassa näköetäisyydellä olevat heksat eivät katoa vaan muuttuvat läpikuultaviksi, ja ne poistetaan, kun merkki astuu niihin. Vilkaistut heksat eivät estä Näköyhteyttä.',
-          'Roll20 piirtää merkkien nimet, palkit ja aurat heksojen päälle. Kun Piilota peitetyt merkit on päällä, peitetyn heksan alla olevan merkin pelaajille näkyvä nimi, palkit ja aurat kytketään pois, kunnes merkki paljastuu, joten piilotetut hirviöt eivät paljasta itseään. Jos kytket jonkin niistä päälle merkin ollessa peitettynä, se pysyy piilossa ja kytkeytyy päälle, kun merkki paljastuu.',
-          'API ei ilmoita muiden modien tekemistä siirroista. TokenModin siirrot huomataan automaattisesti; muiden modien kohdalla valitse merkit ja napsauta ”Tutki” tai kutsu omasta modistasi Hexploration.revealAround(token).',
+          'Heksoja paljastavat vain tokentason tokenit. Asetus Paljastavat tokenit määrää, mitkä tokenit lasketaan: oletuksena pelaajien tokenit, joten pelinjohtaja voi siirtää hirviöitä paljastamatta karttaa.',
+          'Token paljastaa jokaisen heksan, jonka se peittää (suuret tokenit peittävät useita), ja kun Paljasta reitin varrelta on päällä, myös jokaisen heksan reitillä, jota pitkin sitä raahattiin, välipisteet mukaan lukien.',
+          'Näköetäisyys paljastaa kunkin näiden heksojen ympärillä olevat heksat, lähimmät ensin. Kun Näköyhteys on päällä, heksa ei paljastu niin kauan kuin sen ja tokenin välissä on peitetty heksa. Lähemmät heksat paljastuvat yleensä ensin, joten avoimessa maastossa Näköyhteys ei muuta mitään: sillä on merkitystä vain, kun Näköetäisyys on 2 tai enemmän ja jotkin heksat pysyvät peitettyinä, kuten Heksojen paljastusetäisyys -asetuksella täytetty maasto.',
+          'Heksojen paljastusetäisyys tallennetaan jokaiseen heksaan täytön yhteydessä, joten aseta se ennen täyttöä; myöhempi muutos ei vaikuta kartalla jo oleviin heksoihin. Tokenin on oltava enintään näin monen heksan päässä, jotta se paljastaa ne, vaikka näkisi kauemmas, ja arvolla 0 ne paljastuvat vain, kun token astuu niihin. Vuorijono: aseta Heksojen paljastusetäisyys arvoon 0, täytä vuoret, tyhjennä arvo (ei rajaa) ja täytä sitten vuorten takainen maa. Kun Näköetäisyys on 3 ja Näköyhteys päällä, seurue näkee ympärillään olevan avoimen maaston mutta ei vuoria eikä sitä, mitä niiden takana on. Kukin vuoriheksa paljastuu, kun token astuu siihen.',
+          'Vilkaisu-tilassa näköetäisyydellä olevat heksat eivät katoa vaan muuttuvat läpikuultaviksi, ja ne poistetaan, kun token astuu niihin. Vilkaistut heksat eivät estä Näköyhteyttä.',
+          'Roll20 piirtää tokenien nimet, palkit ja aurat heksojen päälle. Kun Piilota peitetyt tokenit on päällä, peitetyn heksan alla olevan tokenin pelaajille näkyvä nimi, palkit ja aurat kytketään pois, kunnes token paljastuu, joten piilotetut hirviöt eivät paljasta itseään. Jos kytket jonkin niistä päälle tokenin ollessa peitettynä, se pysyy piilossa ja kytkeytyy päälle, kun token paljastuu.',
+          'API ei ilmoita muiden modien tekemistä siirroista. TokenModin siirrot huomataan automaattisesti; muiden modien kohdalla valitse tokenit ja napsauta ”Tutki” tai kutsu omasta modistasi Hexploration.revealAround(token).',
         ],
       },
       locations: {
         heading: 'Nimetyt heksat ja sijainnit',
         points: [
-          'Merkitse sijainti muuttaa valitut merkit piilotetuiksi sijainneiksi. Jo heksan alla oleva merkki piilotetaan heti; muut piilottaa seuraava täyttö, joka peittää ne.',
-          'Myös merkit, joilla on valkoisen tornin tilamerkki (white-tower), käsitellään täytössä sijainteina, kuten versiossa 1.',
-          'Piilotettujen sijaintien merkit siirretään pelinjohtajan tasolle. Kun niiden heksa paljastuu, ne palaavat omalle tasolleen (merkki- tai karttatasolle) nimi näkyvissä, ja niiden löytymisestä ilmoitetaan.',
-          'Nimeä heksa antaa heksalle nimen ilman merkkiä. Pelinjohtaja näkee nimen nimilappuna pelinjohtajan tasolla, ja nimi ilmoitetaan, kun heksa paljastuu. Jumpgate piirtää pelinjohtajan tason etualan tason alle, joten Jumpgatessa nimilaput näkyvät vain, kun Heksataso-asetuksena on merkkitaso.',
+          'Merkitse sijainti muuttaa valitut tokenit piilotetuiksi sijainneiksi. Jo heksan alla oleva token piilotetaan heti; muut piilottaa seuraava täyttö, joka peittää ne.',
+          'Myös tokenit, joilla on valkoisen tornin tilamerkki (white-tower), käsitellään täytössä sijainteina, kuten versiossa 1.',
+          'Piilotettujen sijaintien tokenit siirretään pelinjohtajan tasolle. Kun niiden heksa paljastuu, ne palaavat omalle tasolleen (token- tai karttatasolle) nimi näkyvissä, ja niiden löytymisestä ilmoitetaan.',
+          'Nimeä heksa antaa heksalle nimen ilman tokenia. Pelinjohtaja näkee nimen nimilappuna pelinjohtajan tasolla, ja nimi ilmoitetaan, kun heksa paljastuu. Jumpgate piirtää pelinjohtajan tason etualan tason alle, joten Jumpgatessa nimilaput näkyvät vain, kun Heksataso-asetuksena on tokentaso.',
           'Ilmoita löydöt määrää, näkevätkö ilmoituksen kaikki, vain pelinjohtaja vai ei kukaan. Pingaa löydöt siirtää lisäksi pelaajien näkymän sijaintiin.',
         ],
       },
@@ -3423,15 +3422,15 @@ const HexplorationMod = (() => {
         heading: 'Neulat, alueet, piilotetut paikat ja tutkijat',
         points: [
           'Merkitse sijainti toimii myös karttaneuloille. Kun neulan heksa on peitetty, neula näkyy vain pelinjohtajalle; kun heksa paljastuu, neula tulee taas näkyviin ja sen otsikko ilmoitetaan.',
-          'Sijaintimerkki, joka peittää useita heksoja, on aluesijainti, kuten kylä tai metsä. Se piilotetaan kaikkien näiden heksojen alle, ja minkä tahansa niistä paljastuminen paljastaa koko alueen.',
-          'Piilotettu paikka nimeää valitut heksat ja piirtää kunkin päälle punaisen tähtäimen pelinjohtajan tasolle, jotta näet, missä piilotetut paikat ovat. Kun paikka löydetään, siitä ilmoitetaan, ja sen tähtäin muuttuu harmaaksi ja jää pelinjohtajan näkyviin. Piilotettu paikka tyhjällä nimellä poistaa paikat, löydetyt tai ei. Nimilappujen tapaan tähtäimet näkyvät Jumpgatessa peitettyjen heksojen päällä vain, kun Heksataso on merkkitaso.',
-          'Tutkija antaa valittujen merkkien paljastaa heksoja riippumatta siitä, mitä ne esittävät ja kuka niitä ohjaa, joten hahmomerkin sijaan tutkia voi talo, vankkurit, laiva tai seurueen merkki. Tutkijat voivat olla merkkitasolla tai karttatasolla.',
+          'Sijaintitoken, joka peittää useita heksoja, on aluesijainti, kuten kylä tai metsä. Se piilotetaan kaikkien näiden heksojen alle, ja minkä tahansa niistä paljastuminen paljastaa koko alueen.',
+          'Piilotettu paikka nimeää valitut heksat ja piirtää kunkin päälle punaisen tähtäimen pelinjohtajan tasolle, jotta näet, missä piilotetut paikat ovat. Kun paikka löydetään, siitä ilmoitetaan, ja sen tähtäin muuttuu harmaaksi ja jää pelinjohtajan näkyviin. Piilotettu paikka tyhjällä nimellä poistaa paikat, löydetyt tai ei. Nimilappujen tapaan tähtäimet näkyvät Jumpgatessa peitettyjen heksojen päällä vain, kun Heksataso on tokentaso.',
+          'Tutkija antaa valittujen tokenien paljastaa heksoja riippumatta siitä, mitä ne esittävät ja kuka niitä ohjaa, joten hahmotokenin sijaan tutkia voi talo, vankkurit, laiva tai seurueen merkki. Tutkijat voivat olla tokentasolla tai karttatasolla.',
         ],
       },
       settings: {
         heading: 'Asetukset',
         intro:
-          'Asetuksia muutetaan komennolla !hexploration set (tai Asetukset-painikkeella). Asetukset Heksataso, Paljastavat merkit ja Kieli voi määrittää myös modin asetussivulla.',
+          'Asetuksia muutetaan komennolla !hexploration set (tai Asetukset-painikkeella). Asetukset Heksataso, Paljastavat tokenit ja Kieli voi määrittää myös modin asetussivulla.',
         colKey: 'Avain',
         colName: 'Asetus',
         colDesc: 'Kuvaus',
@@ -3441,18 +3440,18 @@ const HexplorationMod = (() => {
         heading: 'Jumpgate ja Legacy',
         points: [
           'Hexploration selvittää, mitä moottoria peli käyttää, ja piirtää sen mukaisia muotoja. Kummassa tahansa editorissa piirretyt muodot voi täyttää.',
-          'Kun Heksataso on Automaattinen, heksat piirretään etualan tasolle merkkien yläpuolelle, joten pelaajat eivät näe, mitä niiden alla on. Jos etualan taso ei ole käytettävissä, käytetään merkkitasoa.',
-          'Jumpgate piirtää matemaattisesti säännöllisiä heksoja, jotka ovat hieman eri muotoisia kuin Legacy-heksat. Jos heksat eivät osu sivun ruudukkoon, kohdista merkki heksan keskelle, valitse se ja napsauta ”Kalibroi”. Jos haluat korjata myös heksan koon, valitse kaksi merkkiä saman rivin (Hex V) tai sarakkeen (Hex H) vierekkäisistä heksoista.',
-          'Kun sivu tai peli kopioidaan, sen heksat saavat uudet tunnisteet. Suorita sivulla Skannaa uudelleen, jotta ne löytyvät taas nimilappuineen ja sijaintimerkkeineen.',
+          'Kun Heksataso on Automaattinen, heksat piirretään etualan tasolle tokenien yläpuolelle, joten pelaajat eivät näe, mitä niiden alla on. Jos etualan taso ei ole käytettävissä, käytetään tokentasoa.',
+          'Jumpgate piirtää matemaattisesti säännöllisiä heksoja, jotka ovat hieman eri muotoisia kuin Legacy-heksat. Jos heksat eivät osu sivun ruudukkoon, kohdista token heksan keskelle, valitse se ja napsauta ”Kalibroi”. Jos haluat korjata myös heksan koon, valitse kaksi tokenia saman rivin (Hex V) tai sarakkeen (Hex H) vierekkäisistä heksoista.',
+          'Kun sivu tai peli kopioidaan, sen heksat saavat uudet tunnisteet. Suorita sivulla Skannaa uudelleen, jotta ne löytyvät taas nimilappuineen ja sijaintitokeneineen.',
         ],
       },
       upgrading: {
         heading: 'Päivitys versiosta 1',
         points: [
           'Versio 2 ei enää tarvitse PathMath-, MatrixMath-, Vector Math- tai HTML Builder -modia. Voit poistaa ne, ellei jokin muu modi käytä niitä.',
-          'Nykyiset heksakartat, nimet, sijaintimerkit ja asetukset päivitetään automaattisesti ensimmäisellä käynnistyskerralla.',
+          'Nykyiset heksakartat, nimet, sijaintitokenit ja asetukset päivitetään automaattisesti ensimmäisellä käynnistyskerralla.',
           'Version 1 komennot, myös Hexploration_menu-makro, toimivat edelleen.',
-          'Versiossa 1 mikä tahansa hahmoa edustava merkki paljasti heksoja. Säilytä tämä toiminta asettamalla Paljastavat merkit arvoon Hahmojen merkit.',
+          'Versiossa 1 mikä tahansa hahmoa edustava token paljasti heksoja. Säilytä tämä toiminta asettamalla Paljastavat tokenit arvoon Hahmojen tokenit.',
         ],
         colV1: 'Version 1 komento',
         colV2: 'Version 2 komento',
@@ -3460,8 +3459,8 @@ const HexplorationMod = (() => {
       troubleshooting: {
         heading: 'Vianetsintä',
         points: [
-          'Mitään ei tapahdu, kun merkki liikkuu: tarkista, että merkki on merkkitasolla ja vastaa Paljastavat merkit -asetusta ja että sivulla on heksoja (!hexploration status).',
-          'Heksat ovat siirtyneet ruudukosta: käytä Kalibroi-toimintoa ja tarkista sitten merkillä muutama heksa eri puolilta karttaa.',
+          'Mitään ei tapahdu, kun token liikkuu: tarkista, että token on tokentasolla ja vastaa Paljastavat tokenit -asetusta ja että sivulla on heksoja (!hexploration status).',
+          'Heksat ovat siirtyneet ruudukosta: käytä Kalibroi-toimintoa ja tarkista sitten tokenilla muutama heksa eri puolilta karttaa.',
           'Heksat lakkasivat paljastumasta sivun tai pelin kopioinnin jälkeen: suorita sivulla Skannaa uudelleen.',
           'Täytä ilmoittaa, ettei alueella ole heksojen keskipisteitä: muodon on sisällettävä vähintään yhden heksan keskipiste.',
           'Muissa ongelmissa tarkista API-konsolin loki ja liitä sen viestit mukaan, kun pyydät apua.',
@@ -3541,7 +3540,7 @@ const HexplorationMod = (() => {
       clearOverrides: 'Effacer les exceptions',
       confirmReset: 'Oui, supprimer tous les hexagones',
       hideReady: 'Masquer au chargement',
-      deck: 'Tableau de commandes',
+      deck: 'Panneau de commandes',
     },
     prompts: {
       name: 'Nom du lieu (laissez vide pour effacer)',
@@ -3774,7 +3773,7 @@ const HexplorationMod = (() => {
         "Aligner la grille d'hexagones sur un ou deux jetons sélectionnés, aimantés au centre d'hexagones.",
       calibrateReset: 'Supprimer le calibrage de la page actuelle.',
       status: "Afficher ce qu'Hexploration sait de la page actuelle.",
-      journal: 'Recréer les documents Aide et Tableau de commandes.',
+      journal: 'Recréer les documents Aide et Panneau de commandes.',
       help: 'Afficher cette liste.',
       handout: 'Les instructions complètes sont dans le document « {name} ».',
     },
@@ -3803,7 +3802,7 @@ const HexplorationMod = (() => {
         steps: [
           'Ouvrez une page dont la grille est réglée sur Hex (V) ou Hex (H).',
           'Dessinez une ou plusieurs formes (polygone, rectangle, ellipse ou main levée) autour de la zone à cacher.',
-          'Sélectionnez les formes et cliquez sur Remplir dans le Tableau de commandes (ou tapez !hexploration fill). Les formes sont remplacées par des hexagones.',
+          'Sélectionnez les formes et cliquez sur Remplir dans le Panneau de commandes (ou tapez !hexploration fill). Les formes sont remplacées par des hexagones.',
           "Facultatif : avant de remplir, sélectionnez les jetons des lieux importants et cliquez sur Marquer un lieu. Ils sont cachés sous les hexagones et annoncés lorsqu'ils sont découverts.",
           "Déplacez un jeton de joueur. Chaque hexagone qu'il traverse, ainsi que les hexagones à sa Distance de vue, est révélé.",
         ],
@@ -3960,7 +3959,7 @@ const HexplorationMod = (() => {
       clearOverrides: 'Abweichungen löschen',
       confirmReset: 'Ja, alle Hexfelder entfernen',
       hideReady: 'Beim Laden ausblenden',
-      deck: 'Befehlsdeck',
+      deck: 'Command Deck',
     },
     prompts: {
       name: 'Name des Orts (leer lassen, um ihn zu löschen)',
@@ -4194,7 +4193,7 @@ const HexplorationMod = (() => {
         'Das Hexfeldraster an einem oder zwei ausgewählten Token ausrichten, die in Hexfeld-Mittelpunkten eingerastet sind.',
       calibrateReset: 'Die Kalibrierung der aktuellen Seite entfernen.',
       status: 'Zeigen, was Hexploration über die aktuelle Seite weiß.',
-      journal: 'Die Handouts „Hilfe“ und „Befehlsdeck“ neu erstellen.',
+      journal: 'Die Handouts „Hilfe“ und „Command Deck“ neu erstellen.',
       help: 'Diese Liste anzeigen.',
       handout: 'Die vollständige Anleitung steht im Handout „{name}“.',
     },
@@ -4223,7 +4222,7 @@ const HexplorationMod = (() => {
         steps: [
           'Öffne eine Seite, deren Raster auf Hex (V) oder Hex (H) steht.',
           'Zeichne eine oder mehrere Formen (Polygon, Rechteck, Ellipse oder Freihand) um das Gebiet, das verdeckt werden soll.',
-          'Wähle die Formen aus und klicke im Befehlsdeck auf Füllen (oder gib !hexploration fill ein). Die Formen werden durch Hexfelder ersetzt.',
+          'Wähle die Formen aus und klicke im Command Deck auf Füllen (oder gib !hexploration fill ein). Die Formen werden durch Hexfelder ersetzt.',
           'Optional: Wähle vor dem Füllen Token für wichtige Orte aus und klicke auf „Ort markieren“. Sie werden unter den Hexfeldern versteckt und bei ihrer Entdeckung angekündigt.',
           'Bewege einen Spieler-Token. Jedes Hexfeld, das er durchquert, und die Hexfelder innerhalb seiner Sichtweite werden aufgedeckt.',
         ],
@@ -4393,12 +4392,12 @@ const HexplorationMod = (() => {
       hexLayer: {
         auto: 'Αυτόματο (πρώτο πλάνο, αν είναι διαθέσιμο)',
         foreground: 'επίπεδο πρώτου πλάνου',
-        objects: 'επίπεδο διακριτικών',
+        objects: 'επίπεδο πιονιών',
       },
       revealBy: {
-        players: 'Διακριτικά παικτών',
-        characters: 'Διακριτικά χαρακτήρων',
-        all: 'Όλα τα διακριτικά',
+        players: 'Πιόνια παικτών',
+        characters: 'Πιόνια χαρακτήρων',
+        all: 'Όλα τα πιόνια',
       },
       revealMode: {
         clear: 'Καθαρισμός',
@@ -4426,7 +4425,7 @@ const HexplorationMod = (() => {
       },
       hexLayer: {
         label: 'Επίπεδο εξαγώνων',
-        desc: 'Το επίπεδο όπου σχεδιάζονται τα νέα εξάγωνα. Το «Αυτόματο» δοκιμάζει το επίπεδο πρώτου πλάνου (πάνω από τα διακριτικά) και, αν το παιχνίδι δεν το υποστηρίζει, χρησιμοποιεί το επίπεδο διακριτικών.',
+        desc: 'Το επίπεδο όπου σχεδιάζονται τα νέα εξάγωνα. Το «Αυτόματο» δοκιμάζει το επίπεδο πρώτου πλάνου (πάνω από τα πιόνια) και, αν το παιχνίδι δεν το υποστηρίζει, χρησιμοποιεί το επίπεδο πιονιών.',
       },
       fillColor: {
         label: 'Χρώμα γεμίσματος',
@@ -4450,11 +4449,11 @@ const HexplorationMod = (() => {
       },
       maxDistance: {
         label: 'Απόσταση αποκάλυψης εξαγώνων',
-        desc: 'Αποθηκεύεται στα εξάγωνα τη στιγμή του γεμίσματος, οπότε ορίστε την πριν γεμίσετε: αν την αλλάξετε αργότερα, τα εξάγωνα που υπάρχουν ήδη στον χάρτη δεν επηρεάζονται. Για να τα αποκαλύψει, ένα διακριτικό πρέπει να απέχει το πολύ τόσα εξάγωνα, όσο μακριά κι αν βλέπει· με 0 αποκαλύπτονται μόνο όταν ένα διακριτικό μπει μέσα τους. Χρήσιμη για βουνά ή δάση. Αφήστε την κενή για να μην υπάρχει όριο.',
+        desc: 'Αποθηκεύεται στα εξάγωνα τη στιγμή του γεμίσματος, οπότε ορίστε την πριν γεμίσετε: αν την αλλάξετε αργότερα, τα εξάγωνα που υπάρχουν ήδη στον χάρτη δεν επηρεάζονται. Για να τα αποκαλύψει, ένα πιόνι πρέπει να απέχει το πολύ τόσα εξάγωνα, όσο μακριά κι αν βλέπει· με 0 αποκαλύπτονται μόνο όταν ένα πιόνι μπει μέσα τους. Χρήσιμη για βουνά ή δάση. Αφήστε την κενή για να μην υπάρχει όριο.',
       },
       revealDistance: {
         label: 'Απόσταση όρασης',
-        desc: 'Πόσα εξάγωνα γύρω από ένα κινούμενο διακριτικό αποκαλύπτονται (0 έως 20). Με 0 αποκαλύπτονται μόνο τα εξάγωνα από τα οποία περνά το διακριτικό.',
+        desc: 'Πόσα εξάγωνα γύρω από ένα κινούμενο πιόνι αποκαλύπτονται (0 έως 20). Με 0 αποκαλύπτονται μόνο τα εξάγωνα από τα οποία περνά το πιόνι.',
       },
       lineOfSight: {
         label: 'Γραμμή όρασης',
@@ -4462,15 +4461,15 @@ const HexplorationMod = (() => {
       },
       revealPath: {
         label: 'Αποκάλυψη στη διαδρομή',
-        desc: 'Όταν είναι ενεργή, αποκαλύπτεται κάθε εξάγωνο από το οποίο περνά ένα διακριτικό καθώς σύρεται (μαζί με τα ενδιάμεσα σημεία), όχι μόνο εκεί όπου σταματά.',
+        desc: 'Όταν είναι ενεργή, αποκαλύπτεται κάθε εξάγωνο από το οποίο περνά ένα πιόνι καθώς σύρεται (μαζί με τα ενδιάμεσα σημεία), όχι μόνο εκεί όπου σταματά.',
       },
       revealBy: {
-        label: 'Διακριτικά που αποκαλύπτουν',
-        desc: 'Ποια διακριτικά στο επίπεδο διακριτικών αποκαλύπτουν εξάγωνα: διακριτικά που ελέγχει κάποιος παίκτης, διακριτικά που αντιπροσωπεύουν οποιονδήποτε χαρακτήρα ή όλα τα διακριτικά.',
+        label: 'Πιόνια που αποκαλύπτουν',
+        desc: 'Ποια πιόνια στο επίπεδο πιονιών αποκαλύπτουν εξάγωνα: πιόνια που ελέγχει κάποιος παίκτης, πιόνια που αντιπροσωπεύουν οποιονδήποτε χαρακτήρα ή όλα τα πιόνια.',
       },
       revealMode: {
         label: 'Λειτουργία αποκάλυψης',
-        desc: 'Με τον «Καθαρισμό» αφαιρούνται τα εξάγωνα εντός όρασης. Με τη «Ματιά» γίνονται ημιδιαφανή και αφαιρούνται μόνο όταν μπει μέσα τους ένα διακριτικό.',
+        desc: 'Με τον «Καθαρισμό» αφαιρούνται τα εξάγωνα εντός όρασης. Με τη «Ματιά» γίνονται ημιδιαφανή και αφαιρούνται μόνο όταν μπει μέσα τους ένα πιόνι.',
       },
       announce: {
         label: 'Ανακοίνωση ανακαλύψεων',
@@ -4485,8 +4484,8 @@ const HexplorationMod = (() => {
         desc: 'Κάθε φορά που ξεκινά το sandbox του API, ο GM λαμβάνει ψιθυριστά μια σύντομη κάρτα με τα κουμπιά «Μενού», «Βοήθεια» και «Ρυθμίσεις».',
       },
       hideCoveredTokens: {
-        label: 'Απόκρυψη καλυμμένων διακριτικών',
-        desc: 'Το Roll20 σχεδιάζει ονόματα, μπάρες και αύρες πάνω από τα εξάγωνα. Όταν είναι ενεργό, στα διακριτικά κάτω από καλυμμένο εξάγωνο απενεργοποιούνται το ορατό στους παίκτες όνομα, οι μπάρες και οι αύρες, και ενεργοποιούνται ξανά όταν το εξάγωνο αποκαλυφθεί.',
+        label: 'Απόκρυψη καλυμμένων πιονιών',
+        desc: 'Το Roll20 σχεδιάζει ονόματα, μπάρες και αύρες πάνω από τα εξάγωνα. Όταν είναι ενεργό, στα πιόνια κάτω από καλυμμένο εξάγωνο απενεργοποιούνται το ορατό στους παίκτες όνομα, οι μπάρες και οι αύρες, και ενεργοποιούνται ξανά όταν το εξάγωνο αποκαλυφθεί.',
       },
     },
     status: {
@@ -4495,11 +4494,11 @@ const HexplorationMod = (() => {
       layer: 'Επίπεδο εξαγώνων',
       hexes: 'Εξάγωνα',
       named: 'Ονομασμένα εξάγωνα',
-      icons: 'Διακριτικά τοποθεσιών',
+      icons: 'Πιόνια τοποθεσιών',
       areas: 'Τοποθεσίες περιοχής',
       places: 'Κρυφά μέρη',
       foundPlaces: 'Μέρη που βρέθηκαν',
-      explorers: 'Διακριτικά εξερευνητών',
+      explorers: 'Πιόνια εξερευνητών',
       glimpsed: 'Εξάγωνα σε ματιά',
       pending: 'Τοποθεσίες που περιμένουν γέμισμα',
       calibrated: 'Βαθμονομημένο',
@@ -4520,14 +4519,14 @@ const HexplorationMod = (() => {
       unnamed: 'Ονόματα που διαγράφηκαν: {count}.',
       marked:
         'Τοποθεσίες κρυμμένες σε υπάρχοντα εξάγωνα: {attached}. Σε αναμονή για το επόμενο γέμισμα που θα τις καλύψει: {pending}.',
-      unmarked: 'Διακριτικά που δεν είναι πλέον τοποθεσίες: {count}.',
+      unmarked: 'Πιόνια που δεν είναι πλέον τοποθεσίες: {count}.',
       placed: 'Κρυφά μέρη με όνομα «{name}»: {count}. Τα στόχαστρά τους βρίσκονται στο επίπεδο GM.',
       placesRemoved: 'Κρυφά μέρη που αφαιρέθηκαν: {count}.',
-      explorersSet: 'Διακριτικά εξερευνητών: {count}. Εξάγωνα που αποκαλύφθηκαν: {revealed}.',
-      explorersCleared: 'Διακριτικά που δεν είναι πλέον εξερευνητές: {count}.',
+      explorersSet: 'Πιόνια εξερευνητών: {count}. Εξάγωνα που αποκαλύφθηκαν: {revealed}.',
+      explorersCleared: 'Πιόνια που δεν είναι πλέον εξερευνητές: {count}.',
       settingChanged: '«{setting}»: ορίστηκε σε {value}.',
       rescanned:
-        'Η επανασάρωση ολοκληρώθηκε. Διατηρήθηκαν: {kept}. Υιοθετήθηκαν: {adopted}. Μετακινήθηκαν: {moved}. Λείπουν και ξεχάστηκαν: {dropped}. Επανασυνδέθηκαν ετικέτες: {labels}. Επανασυνδέθηκαν διακριτικά τοποθεσιών: {icons}.',
+        'Η επανασάρωση ολοκληρώθηκε. Διατηρήθηκαν: {kept}. Υιοθετήθηκαν: {adopted}. Μετακινήθηκαν: {moved}. Λείπουν και ξεχάστηκαν: {dropped}. Επανασυνδέθηκαν ετικέτες: {labels}. Επανασυνδέθηκαν πιόνια τοποθεσιών: {icons}.',
       calibrated:
         'Το πλέγμα βαθμονομήθηκε (βήμα στήλης {colStep}px, βήμα σειράς {rowStep}px). Επανασάρωση: διατηρήθηκαν {kept}, μετακινήθηκαν {moved}, υιοθετήθηκαν {adopted}.',
       calibrationReset:
@@ -4540,7 +4539,7 @@ const HexplorationMod = (() => {
     },
     warnings: {
       foregroundUnavailable:
-        'Αυτό το παιχνίδι δεν υποστηρίζει σχεδίαση στο επίπεδο πρώτου πλάνου, οπότε τα εξάγωνα σχεδιάστηκαν στο επίπεδο διακριτικών.',
+        'Αυτό το παιχνίδι δεν υποστηρίζει σχεδίαση στο επίπεδο πρώτου πλάνου, οπότε τα εξάγωνα σχεδιάστηκαν στο επίπεδο πιονιών.',
       someFailed:
         'Εξάγωνα που δεν ήταν δυνατό να σχεδιαστούν: {count}. Λεπτομέρειες θα βρείτε στην κονσόλα του API.',
     },
@@ -4550,18 +4549,18 @@ const HexplorationMod = (() => {
       noPolygons: 'Επιλέξτε ένα ή περισσότερα σχεδιασμένα σχήματα για γέμισμα.',
       emptyArea: 'Η επιλεγμένη περιοχή δεν περιέχει κανένα κέντρο εξαγώνου.',
       tooMany: 'Θα δημιουργούνταν πάρα πολλά εξάγωνα με τη μία ({count}).',
-      nothingToConceal: 'Επιλέξτε σχεδιασμένα σχήματα ή διακριτικά για απόκρυψη.',
-      nothingToReveal: 'Επιλέξτε εξάγωνα, σχεδιασμένα σχήματα ή διακριτικά για αποκάλυψη.',
-      noTokens: 'Επιλέξτε πρώτα ένα ή περισσότερα διακριτικά.',
-      noLocations: 'Επιλέξτε πρώτα ένα ή περισσότερα διακριτικά ή πινέζες χάρτη.',
-      noHexes: 'Επιλέξτε πρώτα ένα ή περισσότερα εξάγωνα (ή διακριτικά που στέκονται σε εξάγωνα).',
+      nothingToConceal: 'Επιλέξτε σχεδιασμένα σχήματα ή πιόνια για απόκρυψη.',
+      nothingToReveal: 'Επιλέξτε εξάγωνα, σχεδιασμένα σχήματα ή πιόνια για αποκάλυψη.',
+      noTokens: 'Επιλέξτε πρώτα ένα ή περισσότερα πιόνια.',
+      noLocations: 'Επιλέξτε πρώτα ένα ή περισσότερα πιόνια ή πινέζες χάρτη.',
+      noHexes: 'Επιλέξτε πρώτα ένα ή περισσότερα εξάγωνα (ή πιόνια που στέκονται σε εξάγωνα).',
       nothingToUndo: 'Δεν υπάρχει γέμισμα για αναίρεση.',
       unknownCommand: 'Άγνωστη εντολή: {command}',
       unknownSetting: 'Άγνωστη ρύθμιση: {key}',
       unknownPageSetting: 'Ρυθμίσεις που μπορούν να οριστούν ανά σελίδα: {keys}',
       invalidValue: 'Το «{value}» δεν είναι έγκυρη τιμή για {key}.',
-      calibrateNeedsTokens: 'Επιλέξτε ένα ή δύο διακριτικά κουμπωμένα σε κέντρα εξαγώνων.',
-      calibrateFailed: 'Αυτά τα διακριτικά δεν μπορούν να χρησιμοποιηθούν για βαθμονόμηση.',
+      calibrateNeedsTokens: 'Επιλέξτε ένα ή δύο πιόνια κουμπωμένα σε κέντρα εξαγώνων.',
+      calibrateFailed: 'Αυτά τα πιόνια δεν μπορούν να χρησιμοποιηθούν για βαθμονόμηση.',
       unexpected: 'Κάτι πήγε στραβά: {message}',
     },
     hints: {
@@ -4572,13 +4571,13 @@ const HexplorationMod = (() => {
       emptyArea: 'Σχεδιάστε ένα μεγαλύτερο σχήμα ή ελέγξτε τις ρυθμίσεις πλέγματος της σελίδας.',
       tooMany: 'Γεμίστε μια μικρότερη περιοχή ή χωρίστε την σε περισσότερα σχήματα.',
       noHexes:
-        'Τα εξάγωνα βρίσκονται στο επίπεδο πρώτου πλάνου ή στο επίπεδο διακριτικών· μεταβείτε σε αυτό το επίπεδο για να τα επιλέξετε.',
+        'Τα εξάγωνα βρίσκονται στο επίπεδο πρώτου πλάνου ή στο επίπεδο πιονιών· μεταβείτε σε αυτό το επίπεδο για να τα επιλέξετε.',
       unknownCommand: 'Πληκτρολογήστε !hexploration help για να δείτε τις εντολές.',
       unknownSetting: 'Πληκτρολογήστε !hexploration set για να δείτε όλες τις ρυθμίσεις.',
       calibrateNeedsTokens:
-        'Κουμπώστε ένα διακριτικό στο κέντρο ενός εξαγώνου και επιλέξτε το. Για να διορθώσετε και το μέγεθος του εξαγώνου, επιλέξτε κι ένα δεύτερο διακριτικό κουμπωμένο σε γειτονικό εξάγωνο της ίδιας σειράς (Hex V) ή στήλης (Hex H).',
+        'Κουμπώστε ένα πιόνι στο κέντρο ενός εξαγώνου και επιλέξτε το. Για να διορθώσετε και το μέγεθος του εξαγώνου, επιλέξτε κι ένα δεύτερο πιόνι κουμπωμένο σε γειτονικό εξάγωνο της ίδιας σειράς (Hex V) ή στήλης (Hex H).',
       calibrateFailed:
-        'Τα δύο διακριτικά πρέπει να βρίσκονται στην ίδια σειρά (Hex V) ή στην ίδια στήλη (Hex H), σε απόσταση τουλάχιστον ενός εξαγώνου μεταξύ τους.',
+        'Τα δύο πιόνια πρέπει να βρίσκονται στην ίδια σειρά (Hex V) ή στην ίδια στήλη (Hex H), σε απόσταση τουλάχιστον ενός εξαγώνου μεταξύ τους.',
       unexpected: 'Οι λεπτομέρειες βρίσκονται στο αρχείο καταγραφής της κονσόλας του API.',
     },
     help: {
@@ -4587,26 +4586,26 @@ const HexplorationMod = (() => {
       fillInverse: 'Κάλυψη ολόκληρης της σελίδας εκτός από το εσωτερικό των επιλεγμένων σχημάτων.',
       undo: 'Αναίρεση του τελευταίου γεμίσματος, αντίστροφου γεμίσματος ή απόκρυψης και επαναφορά των σχημάτων που χρησιμοποίησε.',
       reveal:
-        'Αποκάλυψη των επιλεγμένων εξαγώνων και των εξαγώνων κάτω από τα επιλεγμένα σχήματα και διακριτικά.',
+        'Αποκάλυψη των επιλεγμένων εξαγώνων και των εξαγώνων κάτω από τα επιλεγμένα σχήματα και πιόνια.',
       revealPage: 'Αποκάλυψη όλων των εξαγώνων της σελίδας χωρίς ανακοινώσεις.',
-      conceal: 'Νέα κάλυψη με εξάγωνα της περιοχής κάτω από τα επιλεγμένα σχήματα και διακριτικά.',
-      explore: 'Αποκάλυψη γύρω από τα επιλεγμένα διακριτικά, σαν να είχαν μόλις μετακινηθεί εκεί.',
+      conceal: 'Νέα κάλυψη με εξάγωνα της περιοχής κάτω από τα επιλεγμένα σχήματα και πιόνια.',
+      explore: 'Αποκάλυψη γύρω από τα επιλεγμένα πιόνια, σαν να είχαν μόλις μετακινηθεί εκεί.',
       resetPage: 'Αφαίρεση όλων των εξαγώνων της σελίδας (ζητά πρώτα επιβεβαίωση).',
-      name: 'Ονομασία των επιλεγμένων εξαγώνων ή των εξαγώνων κάτω από τα επιλεγμένα διακριτικά. Αφήστε το όνομα κενό για να το διαγράψετε.',
-      mark: 'Μετατροπή των επιλεγμένων διακριτικών σε κρυφές τοποθεσίες.',
-      unmark: 'Τα επιλεγμένα διακριτικά παύουν να είναι κρυφές τοποθεσίες.',
+      name: 'Ονομασία των επιλεγμένων εξαγώνων ή των εξαγώνων κάτω από τα επιλεγμένα πιόνια. Αφήστε το όνομα κενό για να το διαγράψετε.',
+      mark: 'Μετατροπή των επιλεγμένων πιονιών σε κρυφές τοποθεσίες.',
+      unmark: 'Τα επιλεγμένα πιόνια παύουν να είναι κρυφές τοποθεσίες.',
       place:
-        'Μετατροπή των επιλεγμένων εξαγώνων (ή των εξαγώνων κάτω από τα επιλεγμένα διακριτικά ή πινέζες) σε κρυφά μέρη, σημειωμένα με στόχαστρο στο επίπεδο GM. Αφήστε το όνομα κενό για να τα αφαιρέσετε.',
+        'Μετατροπή των επιλεγμένων εξαγώνων (ή των εξαγώνων κάτω από τα επιλεγμένα πιόνια ή πινέζες) σε κρυφά μέρη, σημειωμένα με στόχαστρο στο επίπεδο GM. Αφήστε το όνομα κενό για να τα αφαιρέσετε.',
       explorer:
-        'Τα επιλεγμένα διακριτικά αποκαλύπτουν εξάγωνα, ό,τι κι αν αναπαριστούν: σπίτι, άμαξα, πλοίο ή δείκτη ομάδας.',
-      explorerOff: 'Τα επιλεγμένα διακριτικά παύουν να είναι εξερευνητές.',
+        'Τα επιλεγμένα πιόνια αποκαλύπτουν εξάγωνα, ό,τι κι αν αναπαριστούν: σπίτι, άμαξα, πλοίο ή δείκτη ομάδας.',
+      explorerOff: 'Τα επιλεγμένα πιόνια παύουν να είναι εξερευνητές.',
       set: 'Αλλαγή μιας ρύθμισης ή εμφάνιση όλων των ρυθμίσεων.',
       pageSet: 'Παράκαμψη μιας ρύθμισης αποκάλυψης μόνο στην τρέχουσα σελίδα.',
       pageClear: 'Αφαίρεση των παρακάμψεων της τρέχουσας σελίδας.',
       rescan:
         'Νέα σύνταξη της λίστας εξαγώνων της σελίδας, για παράδειγμα μετά την αντιγραφή μιας σελίδας ή ενός παιχνιδιού.',
       calibrate:
-        'Ευθυγράμμιση του εξαγωνικού πλέγματος με ένα ή δύο επιλεγμένα διακριτικά κουμπωμένα σε κέντρα εξαγώνων.',
+        'Ευθυγράμμιση του εξαγωνικού πλέγματος με ένα ή δύο επιλεγμένα πιόνια κουμπωμένα σε κέντρα εξαγώνων.',
       calibrateReset: 'Αφαίρεση της βαθμονόμησης της τρέχουσας σελίδας.',
       status: 'Εμφάνιση όσων γνωρίζει το Hexploration για την τρέχουσα σελίδα.',
       journal: 'Νέα δημιουργία των φυλλαδίων «Βοήθεια» και «Πίνακας εντολών».',
@@ -4617,9 +4616,9 @@ const HexplorationMod = (() => {
       drawDesc:
         'Σχεδιάστε σχήματα γύρω από μια περιοχή, επιλέξτε τα και πατήστε «Γέμισμα». Η «Αναίρεση γεμίσματος» αναιρεί το τελευταίο γέμισμα.',
       revealDesc:
-        'Επιλέξτε εξάγωνα, σχήματα ή διακριτικά για να τα αποκαλύψετε ή να τα καλύψετε ξανά. Η «Εξερεύνηση» αποκαλύπτει γύρω από τα επιλεγμένα διακριτικά σαν να είχαν μόλις μετακινηθεί εκεί.',
+        'Επιλέξτε εξάγωνα, σχήματα ή πιόνια για να τα αποκαλύψετε ή να τα καλύψετε ξανά. Η «Εξερεύνηση» αποκαλύπτει γύρω από τα επιλεγμένα πιόνια σαν να είχαν μόλις μετακινηθεί εκεί.',
       placesDesc:
-        'Επιλέξτε διακριτικά ή πινέζες για να τα κρύψετε ως τοποθεσίες· επιλέξτε εξάγωνα για κρυφό μέρος με στόχαστρο του GM· επιλέξτε διακριτικό σπιτιού ή πλοίου για να το κάνετε εξερευνητή.',
+        'Επιλέξτε πιόνια ή πινέζες για να τα κρύψετε ως τοποθεσίες· επιλέξτε εξάγωνα για κρυφό μέρος με στόχαστρο του GM· επιλέξτε πιόνι σπιτιού ή πλοίου για να το κάνετε εξερευνητή.',
       toolsDesc:
         'Ρυθμίσεις, παρακάμψεις σελίδων, κατάσταση, επανασάρωση αντιγραμμένων σελίδων και βαθμονόμηση του πλέγματος.',
       footer: 'Πλήρεις οδηγίες θα βρείτε στο φυλλάδιο «{help}».',
@@ -4639,8 +4638,8 @@ const HexplorationMod = (() => {
           'Ανοίξτε μια σελίδα με πλέγμα Hex (V) ή Hex (H).',
           'Σχεδιάστε γύρω από την περιοχή που θέλετε να κρύψετε ένα ή περισσότερα σχήματα (πολύγωνο, ορθογώνιο, έλλειψη ή σχήμα με ελεύθερο χέρι).',
           'Επιλέξτε τα σχήματα και κάντε κλικ στο «Γέμισμα» στον «Πίνακα εντολών» (ή πληκτρολογήστε !hexploration fill). Τα σχήματα αντικαθίστανται από εξάγωνα.',
-          'Προαιρετικά: πριν από το γέμισμα, επιλέξτε διακριτικά για σημαντικά μέρη και κάντε κλικ στην «Επισήμανση τοποθεσίας». Κρύβονται κάτω από τα εξάγωνα και ανακοινώνονται όταν ανακαλυφθούν.',
-          'Μετακινήστε ένα διακριτικό παίκτη. Κάθε εξάγωνο από το οποίο περνά, και τα εξάγωνα εντός της «Απόστασης όρασης» του, αποκαλύπτονται.',
+          'Προαιρετικά: πριν από το γέμισμα, επιλέξτε πιόνια για σημαντικά μέρη και κάντε κλικ στην «Επισήμανση τοποθεσίας». Κρύβονται κάτω από τα εξάγωνα και ανακοινώνονται όταν ανακαλυφθούν.',
+          'Μετακινήστε ένα πιόνι παίκτη. Κάθε εξάγωνο από το οποίο περνά, και τα εξάγωνα εντός της «Απόστασης όρασης» του, αποκαλύπτονται.',
         ],
       },
       commands: {
@@ -4654,22 +4653,22 @@ const HexplorationMod = (() => {
       revealing: {
         heading: 'Πώς λειτουργεί η αποκάλυψη',
         points: [
-          'Εξάγωνα αποκαλύπτουν μόνο τα διακριτικά στο επίπεδο διακριτικών. Ποια μετράνε ορίζεται από τη ρύθμιση «Διακριτικά που αποκαλύπτουν»: από προεπιλογή τα διακριτικά των παικτών, ώστε ο GM να μπορεί να μετακινεί τέρατα χωρίς να αποκαλύπτει τον χάρτη.',
-          'Ένα διακριτικό αποκαλύπτει κάθε εξάγωνο που καταλαμβάνει (τα μεγάλα διακριτικά καταλαμβάνουν πολλά) και, με ενεργή την «Αποκάλυψη στη διαδρομή», κάθε εξάγωνο της διαδρομής στην οποία σύρθηκε, μαζί με τα ενδιάμεσα σημεία.',
-          'Η «Απόσταση όρασης» αποκαλύπτει τα εξάγωνα γύρω από καθένα από αυτά τα εξάγωνα, ξεκινώντας από τα πλησιέστερα. Με ενεργή τη «Γραμμή όρασης», ένα εξάγωνο δεν αποκαλύπτεται όσο ανάμεσα σε αυτό και στο διακριτικό βρίσκεται καλυμμένο εξάγωνο. Τα πλησιέστερα εξάγωνα συνήθως αποκαλύπτονται πρώτα, οπότε σε ανοιχτό έδαφος η «Γραμμή όρασης» δεν αλλάζει τίποτα: μετράει μόνο με «Απόσταση όρασης» 2 ή μεγαλύτερη και εξάγωνα που μένουν καλυμμένα, όπως έδαφος που γεμίστηκε με «Απόσταση αποκάλυψης εξαγώνων».',
-          'Η «Απόσταση αποκάλυψης εξαγώνων» αποθηκεύεται σε κάθε εξάγωνο τη στιγμή του γεμίσματος, οπότε ορίστε την πριν γεμίσετε· αν την αλλάξετε αργότερα, τα εξάγωνα που υπάρχουν ήδη στον χάρτη δεν επηρεάζονται. Για να τα αποκαλύψει, ένα διακριτικό πρέπει να απέχει το πολύ τόσα εξάγωνα, όσο μακριά κι αν βλέπει, και με 0 αποκαλύπτονται μόνο όταν μπει μέσα τους. Για μια οροσειρά: ορίστε την «Απόσταση αποκάλυψης εξαγώνων» σε 0, γεμίστε τα βουνά, αδειάστε ξανά την τιμή (χωρίς όριο) και μετά γεμίστε τη γη πέρα από αυτά. Με «Απόσταση όρασης» 3 και ενεργή τη «Γραμμή όρασης», η ομάδα βλέπει το ανοιχτό έδαφος γύρω της, αλλά όχι τα βουνά ή ό,τι υπάρχει πίσω τους. Κάθε ορεινό εξάγωνο αποκαλύπτεται όταν ένα διακριτικό μπει σε αυτό.',
-          'Στη λειτουργία «Ματιά», τα εξάγωνα εντός όρασης γίνονται ημιδιαφανή αντί να εξαφανίζονται και αφαιρούνται όταν μπει μέσα τους ένα διακριτικό. Τα εξάγωνα σε ματιά δεν εμποδίζουν τη «Γραμμή όρασης».',
-          'Το Roll20 σχεδιάζει τα ονόματα, τις μπάρες και τις αύρες των διακριτικών πάνω από τα εξάγωνα. Με ενεργή την «Απόκρυψη καλυμμένων διακριτικών», ένα διακριτικό κάτω από καλυμμένο εξάγωνο έχει απενεργοποιημένα το ορατό στους παίκτες όνομα, τις μπάρες και τις αύρες μέχρι να αποκαλυφθεί, ώστε τα κρυμμένα τέρατα να μην προδίδονται. Αν ενεργοποιήσετε κάποιο από αυτά ενώ το διακριτικό είναι καλυμμένο, παραμένει κρυφό και ενεργοποιείται όταν το διακριτικό αποκαλυφθεί.',
-          'Το API δεν αναφέρει κινήσεις που κάνουν άλλα mods. Οι κινήσεις του TokenMod εντοπίζονται αυτόματα· για άλλα mods, επιλέξτε τα διακριτικά και κάντε κλικ στην «Εξερεύνηση» ή καλέστε το Hexploration.revealAround(token) από το δικό σας mod.',
+          'Εξάγωνα αποκαλύπτουν μόνο τα πιόνια στο επίπεδο πιονιών. Ποια μετράνε ορίζεται από τη ρύθμιση «Πιόνια που αποκαλύπτουν»: από προεπιλογή τα πιόνια των παικτών, ώστε ο GM να μπορεί να μετακινεί τέρατα χωρίς να αποκαλύπτει τον χάρτη.',
+          'Ένα πιόνι αποκαλύπτει κάθε εξάγωνο που καταλαμβάνει (τα μεγάλα πιόνια καταλαμβάνουν πολλά) και, με ενεργή την «Αποκάλυψη στη διαδρομή», κάθε εξάγωνο της διαδρομής στην οποία σύρθηκε, μαζί με τα ενδιάμεσα σημεία.',
+          'Η «Απόσταση όρασης» αποκαλύπτει τα εξάγωνα γύρω από καθένα από αυτά τα εξάγωνα, ξεκινώντας από τα πλησιέστερα. Με ενεργή τη «Γραμμή όρασης», ένα εξάγωνο δεν αποκαλύπτεται όσο ανάμεσα σε αυτό και στο πιόνι βρίσκεται καλυμμένο εξάγωνο. Τα πλησιέστερα εξάγωνα συνήθως αποκαλύπτονται πρώτα, οπότε σε ανοιχτό έδαφος η «Γραμμή όρασης» δεν αλλάζει τίποτα: μετράει μόνο με «Απόσταση όρασης» 2 ή μεγαλύτερη και εξάγωνα που μένουν καλυμμένα, όπως έδαφος που γεμίστηκε με «Απόσταση αποκάλυψης εξαγώνων».',
+          'Η «Απόσταση αποκάλυψης εξαγώνων» αποθηκεύεται σε κάθε εξάγωνο τη στιγμή του γεμίσματος, οπότε ορίστε την πριν γεμίσετε· αν την αλλάξετε αργότερα, τα εξάγωνα που υπάρχουν ήδη στον χάρτη δεν επηρεάζονται. Για να τα αποκαλύψει, ένα πιόνι πρέπει να απέχει το πολύ τόσα εξάγωνα, όσο μακριά κι αν βλέπει, και με 0 αποκαλύπτονται μόνο όταν μπει μέσα τους. Για μια οροσειρά: ορίστε την «Απόσταση αποκάλυψης εξαγώνων» σε 0, γεμίστε τα βουνά, αδειάστε ξανά την τιμή (χωρίς όριο) και μετά γεμίστε τη γη πέρα από αυτά. Με «Απόσταση όρασης» 3 και ενεργή τη «Γραμμή όρασης», η ομάδα βλέπει το ανοιχτό έδαφος γύρω της, αλλά όχι τα βουνά ή ό,τι υπάρχει πίσω τους. Κάθε ορεινό εξάγωνο αποκαλύπτεται όταν ένα πιόνι μπει σε αυτό.',
+          'Στη λειτουργία «Ματιά», τα εξάγωνα εντός όρασης γίνονται ημιδιαφανή αντί να εξαφανίζονται και αφαιρούνται όταν μπει μέσα τους ένα πιόνι. Τα εξάγωνα σε ματιά δεν εμποδίζουν τη «Γραμμή όρασης».',
+          'Το Roll20 σχεδιάζει τα ονόματα, τις μπάρες και τις αύρες των πιονιών πάνω από τα εξάγωνα. Με ενεργή την «Απόκρυψη καλυμμένων πιονιών», ένα πιόνι κάτω από καλυμμένο εξάγωνο έχει απενεργοποιημένα το ορατό στους παίκτες όνομα, τις μπάρες και τις αύρες μέχρι να αποκαλυφθεί, ώστε τα κρυμμένα τέρατα να μην προδίδονται. Αν ενεργοποιήσετε κάποιο από αυτά ενώ το πιόνι είναι καλυμμένο, παραμένει κρυφό και ενεργοποιείται όταν το πιόνι αποκαλυφθεί.',
+          'Το API δεν αναφέρει κινήσεις που κάνουν άλλα mods. Οι κινήσεις του TokenMod εντοπίζονται αυτόματα· για άλλα mods, επιλέξτε τα πιόνια και κάντε κλικ στην «Εξερεύνηση» ή καλέστε το Hexploration.revealAround(token) από το δικό σας mod.',
         ],
       },
       locations: {
         heading: 'Ονομασμένα εξάγωνα και τοποθεσίες',
         points: [
-          'Η «Επισήμανση τοποθεσίας» μετατρέπει τα επιλεγμένα διακριτικά σε κρυφές τοποθεσίες. Ένα διακριτικό που βρίσκεται ήδη κάτω από εξάγωνο κρύβεται αμέσως· τα υπόλοιπα τα κρύβει το επόμενο γέμισμα που θα τα καλύψει.',
-          'Τα διακριτικά με τον δείκτη κατάστασης «white-tower» (λευκός πύργος) θεωρούνται κι αυτά τοποθεσίες κατά το γέμισμα, όπως στην έκδοση 1.',
-          'Τα διακριτικά των κρυφών τοποθεσιών μεταφέρονται στο επίπεδο GM. Όταν το εξάγωνό τους αποκαλυφθεί, επιστρέφουν στο δικό τους επίπεδο (διακριτικών ή χάρτη) με ορατό το όνομά τους, και η ανακάλυψή τους ανακοινώνεται.',
-          'Η «Ονομασία εξαγώνου» δίνει όνομα σε ένα εξάγωνο χωρίς διακριτικό. Ο GM βλέπει το όνομα ως ετικέτα στο επίπεδο GM, και το όνομα ανακοινώνεται όταν αποκαλυφθεί το εξάγωνο. Το Jumpgate σχεδιάζει το επίπεδο GM κάτω από το επίπεδο πρώτου πλάνου, οπότε στο Jumpgate οι ετικέτες φαίνονται μόνο όταν το «Επίπεδο εξαγώνων» έχει οριστεί στο επίπεδο διακριτικών.',
+          'Η «Επισήμανση τοποθεσίας» μετατρέπει τα επιλεγμένα πιόνια σε κρυφές τοποθεσίες. Ένα πιόνι που βρίσκεται ήδη κάτω από εξάγωνο κρύβεται αμέσως· τα υπόλοιπα τα κρύβει το επόμενο γέμισμα που θα τα καλύψει.',
+          'Τα πιόνια με τον δείκτη κατάστασης «white-tower» (λευκός πύργος) θεωρούνται κι αυτά τοποθεσίες κατά το γέμισμα, όπως στην έκδοση 1.',
+          'Τα πιόνια των κρυφών τοποθεσιών μεταφέρονται στο επίπεδο GM. Όταν το εξάγωνό τους αποκαλυφθεί, επιστρέφουν στο δικό τους επίπεδο (πιονιών ή χάρτη) με ορατό το όνομά τους, και η ανακάλυψή τους ανακοινώνεται.',
+          'Η «Ονομασία εξαγώνου» δίνει όνομα σε ένα εξάγωνο χωρίς πιόνι. Ο GM βλέπει το όνομα ως ετικέτα στο επίπεδο GM, και το όνομα ανακοινώνεται όταν αποκαλυφθεί το εξάγωνο. Το Jumpgate σχεδιάζει το επίπεδο GM κάτω από το επίπεδο πρώτου πλάνου, οπότε στο Jumpgate οι ετικέτες φαίνονται μόνο όταν το «Επίπεδο εξαγώνων» έχει οριστεί στο επίπεδο πιονιών.',
           'Η «Ανακοίνωση ανακαλύψεων» ορίζει αν την ανακοίνωση θα τη βλέπουν όλοι, μόνο ο GM ή κανείς. Το «Ping στις ανακαλύψεις» μεταφέρει επιπλέον την προβολή των παικτών στην τοποθεσία.',
         ],
       },
@@ -4677,15 +4676,15 @@ const HexplorationMod = (() => {
         heading: 'Πινέζες, περιοχές, κρυφά μέρη και εξερευνητές',
         points: [
           'Η «Επισήμανση τοποθεσίας» λειτουργεί και σε πινέζες χάρτη. Όσο το εξάγωνο της πινέζας είναι καλυμμένο, μόνο ο GM τη βλέπει· όταν το εξάγωνο αποκαλυφθεί, η πινέζα εμφανίζεται ξανά και ο τίτλος της ανακοινώνεται.',
-          'Ένα διακριτικό τοποθεσίας που καταλαμβάνει πολλά εξάγωνα είναι τοποθεσία περιοχής, όπως ένα χωριό ή ένα δάσος. Κρύβεται κάτω από όλα αυτά τα εξάγωνα, και η αποκάλυψη οποιουδήποτε από αυτά ξεσκεπάζει ολόκληρη την περιοχή.',
-          'Το «Κρυφό μέρος» ονομάζει τα επιλεγμένα εξάγωνα και σχεδιάζει ένα κόκκινο στόχαστρο πάνω από το καθένα στο επίπεδο GM, ώστε να βλέπετε πού βρίσκονται τα κρυφά μέρη. Όταν βρεθεί ένα μέρος, ανακοινώνεται, και το στόχαστρό του γίνεται γκρι και μένει για τον GM. Το «Κρυφό μέρος» με κενό όνομα αφαιρεί τα μέρη, είτε βρέθηκαν είτε όχι. Όπως οι ετικέτες, στο Jumpgate τα στόχαστρα φαίνονται πάνω από καλυμμένα εξάγωνα μόνο όταν το «Επίπεδο εξαγώνων» είναι το επίπεδο διακριτικών.',
-          'Ο «Εξερευνητής» επιτρέπει στα επιλεγμένα διακριτικά να αποκαλύπτουν εξάγωνα, ό,τι κι αν αναπαριστούν και όποιος κι αν τα ελέγχει, ώστε ένα σπίτι, μια άμαξα, ένα πλοίο ή ένας δείκτης ομάδας να εξερευνά αντί για διακριτικό χαρακτήρα. Οι εξερευνητές μπορούν να βρίσκονται στο επίπεδο διακριτικών ή στο επίπεδο χάρτη.',
+          'Ένα πιόνι τοποθεσίας που καταλαμβάνει πολλά εξάγωνα είναι τοποθεσία περιοχής, όπως ένα χωριό ή ένα δάσος. Κρύβεται κάτω από όλα αυτά τα εξάγωνα, και η αποκάλυψη οποιουδήποτε από αυτά ξεσκεπάζει ολόκληρη την περιοχή.',
+          'Το «Κρυφό μέρος» ονομάζει τα επιλεγμένα εξάγωνα και σχεδιάζει ένα κόκκινο στόχαστρο πάνω από το καθένα στο επίπεδο GM, ώστε να βλέπετε πού βρίσκονται τα κρυφά μέρη. Όταν βρεθεί ένα μέρος, ανακοινώνεται, και το στόχαστρό του γίνεται γκρι και μένει για τον GM. Το «Κρυφό μέρος» με κενό όνομα αφαιρεί τα μέρη, είτε βρέθηκαν είτε όχι. Όπως οι ετικέτες, στο Jumpgate τα στόχαστρα φαίνονται πάνω από καλυμμένα εξάγωνα μόνο όταν το «Επίπεδο εξαγώνων» είναι το επίπεδο πιονιών.',
+          'Ο «Εξερευνητής» επιτρέπει στα επιλεγμένα πιόνια να αποκαλύπτουν εξάγωνα, ό,τι κι αν αναπαριστούν και όποιος κι αν τα ελέγχει, ώστε ένα σπίτι, μια άμαξα, ένα πλοίο ή ένας δείκτης ομάδας να εξερευνά αντί για πιόνι χαρακτήρα. Οι εξερευνητές μπορούν να βρίσκονται στο επίπεδο πιονιών ή στο επίπεδο χάρτη.',
         ],
       },
       settings: {
         heading: 'Ρυθμίσεις',
         intro:
-          'Οι ρυθμίσεις αλλάζουν με το !hexploration set (ή με το κουμπί «Ρυθμίσεις»). Το «Επίπεδο εξαγώνων», τα «Διακριτικά που αποκαλύπτουν» και η «Γλώσσα» ορίζονται επίσης στη σελίδα ρυθμίσεων του mod.',
+          'Οι ρυθμίσεις αλλάζουν με το !hexploration set (ή με το κουμπί «Ρυθμίσεις»). Το «Επίπεδο εξαγώνων», τα «Πιόνια που αποκαλύπτουν» και η «Γλώσσα» ορίζονται επίσης στη σελίδα ρυθμίσεων του mod.',
         colKey: 'Κλειδί',
         colName: 'Ρύθμιση',
         colDesc: 'Περιγραφή',
@@ -4695,18 +4694,18 @@ const HexplorationMod = (() => {
         heading: 'Jumpgate και Legacy',
         points: [
           'Το Hexploration εντοπίζει ποια μηχανή χρησιμοποιεί το παιχνίδι και σχεδιάζει το αντίστοιχο είδος σχήματος. Μπορούν να γεμιστούν σχήματα που σχεδιάστηκαν σε οποιονδήποτε από τους δύο επεξεργαστές.',
-          'Με το «Επίπεδο εξαγώνων» σε «Αυτόματο», τα εξάγωνα σχεδιάζονται στο επίπεδο πρώτου πλάνου, πάνω από τα διακριτικά, ώστε οι παίκτες να μη βλέπουν τι υπάρχει από κάτω. Αν το επίπεδο πρώτου πλάνου δεν είναι διαθέσιμο, χρησιμοποιείται το επίπεδο διακριτικών.',
-          'Το Jumpgate σχεδιάζει μαθηματικά κανονικά εξάγωνα, με ελαφρώς διαφορετικό σχήμα από τα εξάγωνα του Legacy. Αν τα εξάγωνα δεν ευθυγραμμίζονται με το πλέγμα μιας σελίδας, κουμπώστε ένα διακριτικό στο κέντρο ενός εξαγώνου, επιλέξτε το και κάντε κλικ στη «Βαθμονόμηση». Για να διορθώσετε και το μέγεθος του εξαγώνου, επιλέξτε δύο διακριτικά σε γειτονικά εξάγωνα της ίδιας σειράς (Hex V) ή στήλης (Hex H).',
-          'Όταν αντιγράφεται μια σελίδα ή ένα παιχνίδι, τα εξάγωνά του παίρνουν νέα αναγνωριστικά. Εκτελέστε «Επανασάρωση» στη σελίδα για να βρεθούν ξανά, μαζί με τις ετικέτες και τα διακριτικά τοποθεσιών τους.',
+          'Με το «Επίπεδο εξαγώνων» σε «Αυτόματο», τα εξάγωνα σχεδιάζονται στο επίπεδο πρώτου πλάνου, πάνω από τα πιόνια, ώστε οι παίκτες να μη βλέπουν τι υπάρχει από κάτω. Αν το επίπεδο πρώτου πλάνου δεν είναι διαθέσιμο, χρησιμοποιείται το επίπεδο πιονιών.',
+          'Το Jumpgate σχεδιάζει μαθηματικά κανονικά εξάγωνα, με ελαφρώς διαφορετικό σχήμα από τα εξάγωνα του Legacy. Αν τα εξάγωνα δεν ευθυγραμμίζονται με το πλέγμα μιας σελίδας, κουμπώστε ένα πιόνι στο κέντρο ενός εξαγώνου, επιλέξτε το και κάντε κλικ στη «Βαθμονόμηση». Για να διορθώσετε και το μέγεθος του εξαγώνου, επιλέξτε δύο πιόνια σε γειτονικά εξάγωνα της ίδιας σειράς (Hex V) ή στήλης (Hex H).',
+          'Όταν αντιγράφεται μια σελίδα ή ένα παιχνίδι, τα εξάγωνά του παίρνουν νέα αναγνωριστικά. Εκτελέστε «Επανασάρωση» στη σελίδα για να βρεθούν ξανά, μαζί με τις ετικέτες και τα πιόνια τοποθεσιών τους.',
         ],
       },
       upgrading: {
         heading: 'Αναβάθμιση από την έκδοση 1',
         points: [
           'Η έκδοση 2 δεν χρειάζεται πλέον τα PathMath, MatrixMath, Vector Math και HTML Builder. Μπορείτε να τα αφαιρέσετε, εκτός αν τα χρησιμοποιεί κάποιο άλλο mod.',
-          'Οι υπάρχοντες εξαγωνικοί χάρτες, τα ονόματα, τα διακριτικά τοποθεσιών και οι ρυθμίσεις αναβαθμίζονται αυτόματα στην πρώτη εκκίνηση.',
+          'Οι υπάρχοντες εξαγωνικοί χάρτες, τα ονόματα, τα πιόνια τοποθεσιών και οι ρυθμίσεις αναβαθμίζονται αυτόματα στην πρώτη εκκίνηση.',
           'Οι εντολές της έκδοσης 1, μαζί με τη μακροεντολή Hexploration_menu, εξακολουθούν να λειτουργούν.',
-          'Στην έκδοση 1 εξάγωνα μπορούσε να αποκαλύπτει κάθε διακριτικό που αντιπροσώπευε χαρακτήρα. Για να το διατηρήσετε, ορίστε τα «Διακριτικά που αποκαλύπτουν» σε «Διακριτικά χαρακτήρων».',
+          'Στην έκδοση 1 εξάγωνα μπορούσε να αποκαλύπτει κάθε πιόνι που αντιπροσώπευε χαρακτήρα. Για να το διατηρήσετε, ορίστε τα «Πιόνια που αποκαλύπτουν» σε «Πιόνια χαρακτήρων».',
         ],
         colV1: 'Εντολή έκδοσης 1',
         colV2: 'Εντολή έκδοσης 2',
@@ -4714,8 +4713,8 @@ const HexplorationMod = (() => {
       troubleshooting: {
         heading: 'Αντιμετώπιση προβλημάτων',
         points: [
-          'Δεν συμβαίνει τίποτα όταν μετακινείται ένα διακριτικό: ελέγξτε ότι το διακριτικό βρίσκεται στο επίπεδο διακριτικών και ταιριάζει με τη ρύθμιση «Διακριτικά που αποκαλύπτουν», και ότι η σελίδα έχει εξάγωνα (!hexploration status).',
-          'Τα εξάγωνα είναι μετατοπισμένα σε σχέση με το πλέγμα: χρησιμοποιήστε τη «Βαθμονόμηση» και μετά ελέγξτε με ένα διακριτικό μερικά εξάγωνα σε διάφορα σημεία του χάρτη.',
+          'Δεν συμβαίνει τίποτα όταν μετακινείται ένα πιόνι: ελέγξτε ότι το πιόνι βρίσκεται στο επίπεδο πιονιών και ταιριάζει με τη ρύθμιση «Πιόνια που αποκαλύπτουν», και ότι η σελίδα έχει εξάγωνα (!hexploration status).',
+          'Τα εξάγωνα είναι μετατοπισμένα σε σχέση με το πλέγμα: χρησιμοποιήστε τη «Βαθμονόμηση» και μετά ελέγξτε με ένα πιόνι μερικά εξάγωνα σε διάφορα σημεία του χάρτη.',
           'Τα εξάγωνα σταμάτησαν να αποκαλύπτονται μετά την αντιγραφή μιας σελίδας ή ενός παιχνιδιού: εκτελέστε «Επανασάρωση» στη σελίδα.',
           'Το «Γέμισμα» αναφέρει ότι η περιοχή δεν έχει κέντρα εξαγώνων: το σχήμα πρέπει να περιέχει το κέντρο τουλάχιστον ενός εξαγώνου.',
           'Για οτιδήποτε άλλο, ελέγξτε το αρχείο καταγραφής της κονσόλας του API και συμπεριλάβετε τα μηνύματά του όταν ζητάτε βοήθεια.',
@@ -5149,7 +5148,7 @@ const HexplorationMod = (() => {
 
   const TRANSLATION$b = {
     welcome: {
-      body: 'A **Hexploration {version}** készen áll. Rajzoljon alakzatokat az elrejtendő terület fölé, jelölje ki őket, és kattintson a „Kitöltés” gombra. A „{deck}” tájékoztatóban minden parancshoz van egy gomb.',
+      body: 'A **Hexploration {version}** készen áll. Rajzoljon alakzatokat az elrejtendő terület fölé, jelölje ki őket, és kattintson a „Kitöltés” gombra. A „{deck}” segédanyagban minden parancshoz van egy gomb.',
     },
     ready: {
       body: 'A **Hexploration {version}** készen áll.',
@@ -5244,7 +5243,7 @@ const HexplorationMod = (() => {
     settings: {
       language: {
         label: 'Nyelv',
-        desc: 'A menük, üzenetek és tájékoztatók nyelve.',
+        desc: 'A menük, üzenetek és segédanyagok nyelve.',
       },
       hexLayer: {
         label: 'Hatszögréteg',
@@ -5354,7 +5353,7 @@ const HexplorationMod = (() => {
         'Rács kalibrálva (oszloplépés {colStep}px, sorlépés {rowStep}px). Újraszkennelés: megtartva {kept}, áthelyezve {moved}, átvéve {adopted}.',
       calibrationReset:
         'Kalibrálás törölve. Újraszkennelés: megtartva {kept}, áthelyezve {moved}, átvéve {adopted}.',
-      journalRebuilt: 'A „{help}” és a „{deck}” tájékoztató újra elkészült.',
+      journalRebuilt: 'A „{help}” és a „{deck}” segédanyag újra elkészült.',
       migrated:
         'A Hexploration 1.x hatszögtérképei frissültek. Ha ezt a játékot Legacy játékból másolták, futtassa az „Újraszkennelés” parancsot minden hatszögtérkép-oldalon.',
       pruned:
@@ -5430,9 +5429,9 @@ const HexplorationMod = (() => {
         'A hatszögrács igazítása egy vagy két kijelölt, hatszögközéppontra illesztett tokenhez.',
       calibrateReset: 'Az aktuális oldal kalibrálásának törlése.',
       status: 'Megmutatja, mit tud a Hexploration az aktuális oldalról.',
-      journal: 'A „Súgó” és a „Parancspult” tájékoztató újraépítése.',
+      journal: 'A „Súgó” és a „Parancspult” segédanyag újraépítése.',
       help: 'Ez a lista.',
-      handout: 'A teljes útmutató a „{name}” tájékoztatóban található.',
+      handout: 'A teljes útmutató a „{name}” segédanyagban található.',
     },
     deck: {
       drawDesc:
@@ -5443,12 +5442,12 @@ const HexplorationMod = (() => {
         'Jelöljön ki tokeneket vagy tűket, hogy helyszínként elrejtse őket; jelöljön ki hatszögeket egy KM-célkeresztes rejtett helyhez; jelöljön ki egy ház- vagy hajótokent, hogy felfedezővé tegye.',
       toolsDesc:
         'Beállítások, oldalszintű felülbírálások, állapot, a másolt oldalak újraszkennelése és a rács kalibrálása.',
-      footer: 'A teljes útmutatót a „{help}” tájékoztatóban találja.',
+      footer: 'A teljes útmutatót a „{help}” segédanyagban találja.',
     },
     handout: {
       versionLabel: 'Verzió',
       subtitle: 'Hatszögről hatszögre haladó felfedezés a Roll20-ban',
-      footer: 'Az egykattintásos vezérléshez használja a „{deck}” tájékoztatót.',
+      footer: 'Az egykattintásos vezérléshez használja a „{deck}” segédanyagot.',
       overview: {
         heading: 'Áttekintés',
         body: 'A Hexploration átlátszatlan hatszögekkel fedi le a hatszögtérképet. Ahogy a csapat halad, eltűnnek azok a hatszögek, amelyeken áthalad (és ha szeretné, a körülötte lévők is), így a térkép hatszögről hatszögre tárul fel. A hatszögek alá rejtett helyszíneket tehet, amelyeket megtalálásukkor a mod bejelent. Jumpgate és Legacy játékokban is működik, bármekkora Hex (V) és Hex (H) rácson.',
@@ -5616,7 +5615,7 @@ const HexplorationMod = (() => {
       clearOverrides: 'Cancella eccezioni',
       confirmReset: 'Sì, rimuovi tutti gli esagoni',
       hideReady: 'Nascondi al caricamento',
-      deck: 'Plancia comandi',
+      deck: 'Pannello comandi',
     },
     prompts: {
       name: 'Nome della località (lascia vuoto per cancellarlo)',
@@ -5629,12 +5628,12 @@ const HexplorationMod = (() => {
       hexLayer: {
         auto: 'Automatico (primo piano se disponibile)',
         foreground: 'livello in primo piano',
-        objects: 'livello dei segnalini',
+        objects: 'livello dei token',
       },
       revealBy: {
-        players: 'Segnalini dei giocatori',
-        characters: 'Segnalini dei personaggi',
-        all: 'Tutti i segnalini',
+        players: 'Token dei giocatori',
+        characters: 'Token dei personaggi',
+        all: 'Tutti i token',
       },
       revealMode: {
         clear: 'Elimina',
@@ -5642,7 +5641,7 @@ const HexplorationMod = (() => {
       },
       announce: {
         all: 'Tutti',
-        gm: 'Solo il Master',
+        gm: 'Solo il GM',
         off: 'Disattivo',
       },
       orientation: {
@@ -5662,7 +5661,7 @@ const HexplorationMod = (() => {
       },
       hexLayer: {
         label: 'Livello degli esagoni',
-        desc: 'Livello su cui vengono disegnati i nuovi esagoni. Automatico prova il livello in primo piano (sopra i segnalini) e ripiega sul livello dei segnalini se la partita non lo supporta.',
+        desc: 'Livello su cui vengono disegnati i nuovi esagoni. Automatico prova il livello in primo piano (sopra i token) e ripiega sul livello dei token se la partita non lo supporta.',
       },
       fillColor: {
         label: 'Colore di riempimento',
@@ -5674,7 +5673,7 @@ const HexplorationMod = (() => {
       },
       labelColor: {
         label: 'Colore delle etichette',
-        desc: 'Colore delle etichette con i nomi, visibili solo al Master, sugli esagoni con nome.',
+        desc: 'Colore delle etichette con i nomi, visibili solo al GM, sugli esagoni con nome.',
       },
       glimpseColor: {
         label: 'Colore intravisto',
@@ -5686,11 +5685,11 @@ const HexplorationMod = (() => {
       },
       maxDistance: {
         label: 'Distanza di rivelazione',
-        desc: 'Viene salvata negli esagoni al momento del riempimento, quindi impostala prima di riempire: cambiarla dopo non ha effetto sugli esagoni già sulla mappa. Un segnalino deve trovarsi entro questo numero di esagoni per rivelarli, per quanto lontano possa vedere; con 0 si rivelano solo entrandoci. Utile per montagne o foreste. Lascia vuoto per nessun limite.',
+        desc: 'Viene salvata negli esagoni al momento del riempimento, quindi impostala prima di riempire: cambiarla dopo non ha effetto sugli esagoni già sulla mappa. Un token deve trovarsi entro questo numero di esagoni per rivelarli, per quanto lontano possa vedere; con 0 si rivelano solo entrandoci. Utile per montagne o foreste. Lascia vuoto per nessun limite.',
       },
       revealDistance: {
         label: 'Distanza di vista',
-        desc: 'Quanti esagoni vengono rivelati attorno a un segnalino che si muove (da 0 a 20). Con 0 si rivelano solo gli esagoni attraversati dal segnalino.',
+        desc: 'Quanti esagoni vengono rivelati attorno a un token che si muove (da 0 a 20). Con 0 si rivelano solo gli esagoni attraversati dal token.',
       },
       lineOfSight: {
         label: 'Linea di vista',
@@ -5698,15 +5697,15 @@ const HexplorationMod = (() => {
       },
       revealPath: {
         label: 'Rivela lungo il percorso',
-        desc: 'Se attiva, viene rivelato ogni esagono che un segnalino attraversa mentre viene trascinato (punti di passaggio compresi), non solo quello in cui si ferma.',
+        desc: 'Se attiva, viene rivelato ogni esagono che un token attraversa mentre viene trascinato (punti di passaggio compresi), non solo quello in cui si ferma.',
       },
       revealBy: {
-        label: 'Segnalini che rivelano',
-        desc: 'Quali segnalini del livello dei segnalini rivelano gli esagoni: quelli controllati da un giocatore, quelli che rappresentano un personaggio qualsiasi o tutti.',
+        label: 'Token che rivelano',
+        desc: 'Quali token del livello dei token rivelano gli esagoni: quelli controllati da un giocatore, quelli che rappresentano un personaggio qualsiasi o tutti.',
       },
       revealMode: {
         label: 'Modalità di rivelazione',
-        desc: 'Elimina rimuove gli esagoni in vista. Intravedi invece li rende semitrasparenti; vengono rimossi quando un segnalino ci entra.',
+        desc: 'Elimina rimuove gli esagoni in vista. Intravedi invece li rende semitrasparenti; vengono rimossi quando un token ci entra.',
       },
       announce: {
         label: 'Annuncia le scoperte',
@@ -5718,11 +5717,11 @@ const HexplorationMod = (() => {
       },
       showReadyMessage: {
         label: 'Mostra il messaggio di avvio al caricamento',
-        desc: "Sussurra al Master una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
+        desc: "Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
       },
       hideCoveredTokens: {
-        label: 'Nascondi i segnalini coperti',
-        desc: 'Roll20 disegna nomi, barre e aure sopra gli esagoni. Se attiva, ai segnalini sotto un esagono coperto vengono spenti il nome visibile ai giocatori, le barre e le aure, che si riaccendono quando vengono scoperti.',
+        label: 'Nascondi i token coperti',
+        desc: 'Roll20 disegna nomi, barre e aure sopra gli esagoni. Se attiva, ai token sotto un esagono coperto vengono spenti il nome visibile ai giocatori, le barre e le aure, che si riaccendono quando vengono scoperti.',
       },
     },
     status: {
@@ -5731,11 +5730,11 @@ const HexplorationMod = (() => {
       layer: 'Livello degli esagoni',
       hexes: 'Esagoni',
       named: 'Esagoni con nome',
-      icons: 'Segnalini di località',
+      icons: 'Token di località',
       areas: 'Località estese',
       places: 'Luoghi nascosti',
       foundPlaces: 'Luoghi trovati',
-      explorers: 'Segnalini esploratori',
+      explorers: 'Token esploratori',
       glimpsed: 'Esagoni intravisti',
       pending: 'Località in attesa di un riempimento',
       calibrated: 'Calibrato',
@@ -5756,15 +5755,14 @@ const HexplorationMod = (() => {
       unnamed: 'Nomi cancellati: {count}.',
       marked:
         'Località nascoste in esagoni esistenti: {attached}. In attesa del prossimo riempimento che le copra: {pending}.',
-      unmarked: 'Segnalini che non sono più località: {count}.',
-      placed:
-        'Luoghi nascosti chiamati «{name}»: {count}. I loro mirini sono sul livello del Master.',
+      unmarked: 'Token che non sono più località: {count}.',
+      placed: 'Luoghi nascosti chiamati «{name}»: {count}. I loro mirini sono sul livello del GM.',
       placesRemoved: 'Luoghi nascosti rimossi: {count}.',
-      explorersSet: 'Segnalini esploratori: {count}. Esagoni rivelati: {revealed}.',
-      explorersCleared: 'Segnalini che non sono più esploratori: {count}.',
+      explorersSet: 'Token esploratori: {count}. Esagoni rivelati: {revealed}.',
+      explorersCleared: 'Token che non sono più esploratori: {count}.',
       settingChanged: '{setting} impostato su {value}.',
       rescanned:
-        'Riscansione completata. Conservati: {kept}. Adottati: {adopted}. Ricollocati: {moved}. Mancanti e dimenticati: {dropped}. Etichette ricollegate: {labels}. Segnalini di località ricollegati: {icons}.',
+        'Riscansione completata. Conservati: {kept}. Adottati: {adopted}. Ricollocati: {moved}. Mancanti e dimenticati: {dropped}. Etichette ricollegate: {labels}. Token di località ricollegati: {icons}.',
       calibrated:
         'Griglia calibrata (passo colonna {colStep}px, passo riga {rowStep}px). Riscansione: conservati {kept}, ricollocati {moved}, adottati {adopted}.',
       calibrationReset:
@@ -5777,7 +5775,7 @@ const HexplorationMod = (() => {
     },
     warnings: {
       foregroundUnavailable:
-        'Questa partita non permette di disegnare sul livello in primo piano, quindi gli esagoni sono stati disegnati sul livello dei segnalini.',
+        'Questa partita non permette di disegnare sul livello in primo piano, quindi gli esagoni sono stati disegnati sul livello dei token.',
       someFailed:
         "Esagoni che non è stato possibile disegnare: {count}. I dettagli sono nella console dell'API.",
     },
@@ -5787,18 +5785,18 @@ const HexplorationMod = (() => {
       noPolygons: 'Seleziona una o più forme disegnate da riempire.',
       emptyArea: "L'area selezionata non contiene alcun centro di esagono.",
       tooMany: 'Così si creerebbero troppi esagoni in una volta sola ({count}).',
-      nothingToConceal: 'Seleziona forme disegnate o segnalini da nascondere.',
-      nothingToReveal: 'Seleziona esagoni, forme disegnate o segnalini da rivelare.',
-      noTokens: 'Seleziona prima uno o più segnalini.',
-      noLocations: 'Seleziona prima uno o più segnalini o puntine della mappa.',
-      noHexes: 'Seleziona prima uno o più esagoni (o segnalini che si trovano sugli esagoni).',
+      nothingToConceal: 'Seleziona forme disegnate o token da nascondere.',
+      nothingToReveal: 'Seleziona esagoni, forme disegnate o token da rivelare.',
+      noTokens: 'Seleziona prima uno o più token.',
+      noLocations: 'Seleziona prima uno o più token o puntine della mappa.',
+      noHexes: 'Seleziona prima uno o più esagoni (o token che si trovano sugli esagoni).',
       nothingToUndo: "Non c'è nessun riempimento da annullare.",
       unknownCommand: 'Comando sconosciuto: {command}',
       unknownSetting: 'Impostazione sconosciuta: {key}',
       unknownPageSetting: 'Impostazioni modificabili per pagina: {keys}',
       invalidValue: '«{value}» non è un valore valido per {key}.',
-      calibrateNeedsTokens: 'Seleziona uno o due segnalini agganciati al centro degli esagoni.',
-      calibrateFailed: 'Questi segnalini non si possono usare per calibrare.',
+      calibrateNeedsTokens: 'Seleziona uno o due token agganciati al centro degli esagoni.',
+      calibrateFailed: 'Questi token non si possono usare per calibrare.',
       unexpected: 'Qualcosa è andato storto: {message}',
     },
     hints: {
@@ -5810,13 +5808,13 @@ const HexplorationMod = (() => {
       emptyArea: 'Disegna una forma più grande o controlla la griglia della pagina.',
       tooMany: "Riempi un'area più piccola o dividi l'area in più forme.",
       noHexes:
-        'Gli esagoni si trovano sul livello in primo piano o su quello dei segnalini; passa a quel livello per selezionarli.',
+        'Gli esagoni si trovano sul livello in primo piano o su quello dei token; passa a quel livello per selezionarli.',
       unknownCommand: 'Scrivi !hexploration help per vedere i comandi.',
       unknownSetting: 'Scrivi !hexploration set per vedere tutte le impostazioni.',
       calibrateNeedsTokens:
-        'Aggancia un segnalino al centro di un esagono e selezionalo. Per correggere anche la dimensione degli esagoni, seleziona un secondo segnalino agganciato a un esagono vicino nella stessa riga (Hex V) o colonna (Hex H).',
+        'Aggancia un token al centro di un esagono e selezionalo. Per correggere anche la dimensione degli esagoni, seleziona un secondo token agganciato a un esagono vicino nella stessa riga (Hex V) o colonna (Hex H).',
       calibrateFailed:
-        'I due segnalini devono trovarsi nella stessa riga (Hex V) o nella stessa colonna (Hex H), ad almeno un esagono di distanza.',
+        'I due token devono trovarsi nella stessa riga (Hex V) o nella stessa colonna (Hex H), ad almeno un esagono di distanza.',
       unexpected: "I dettagli sono nel registro della console dell'API.",
     },
     help: {
@@ -5824,29 +5822,29 @@ const HexplorationMod = (() => {
       fill: 'Copri di esagoni le forme disegnate selezionate.',
       fillInverse: "Copri l'intera pagina tranne l'interno delle forme selezionate.",
       undo: "Annulla l'ultimo riempimento, riempimento al contrario o occultamento, e ripristina le forme usate.",
-      reveal: 'Rivela gli esagoni selezionati e quelli sotto le forme e i segnalini selezionati.',
+      reveal: 'Rivela gli esagoni selezionati e quelli sotto le forme e i token selezionati.',
       revealPage: 'Rivela tutti gli esagoni della pagina senza annunci.',
-      conceal: "Copri di nuovo con esagoni l'area sotto le forme e i segnalini selezionati.",
-      explore: 'Rivela attorno ai segnalini selezionati come se si fossero appena spostati lì.',
+      conceal: "Copri di nuovo con esagoni l'area sotto le forme e i token selezionati.",
+      explore: 'Rivela attorno ai token selezionati come se si fossero appena spostati lì.',
       resetPage: 'Rimuovi tutti gli esagoni della pagina (chiede conferma).',
-      name: 'Dai un nome agli esagoni selezionati o a quelli sotto i segnalini selezionati. Lascia il nome vuoto per cancellarlo.',
-      mark: 'Trasforma i segnalini selezionati in località nascoste.',
-      unmark: 'Fai sì che i segnalini selezionati non siano più località nascoste.',
+      name: 'Dai un nome agli esagoni selezionati o a quelli sotto i token selezionati. Lascia il nome vuoto per cancellarlo.',
+      mark: 'Trasforma i token selezionati in località nascoste.',
+      unmark: 'Fai sì che i token selezionati non siano più località nascoste.',
       place:
-        'Rendi gli esagoni selezionati (o quelli sotto i segnalini o le puntine selezionati) luoghi nascosti, segnati da un mirino sul livello del Master. Lascia il nome vuoto per rimuoverli.',
+        'Rendi gli esagoni selezionati (o quelli sotto i token o le puntine selezionati) luoghi nascosti, segnati da un mirino sul livello del GM. Lascia il nome vuoto per rimuoverli.',
       explorer:
-        'Permetti ai segnalini selezionati di rivelare esagoni, qualunque cosa rappresentino: una casa, un carro, una nave o un segnalino del gruppo.',
-      explorerOff: 'Fai sì che i segnalini selezionati non siano più esploratori.',
+        'Permetti ai token selezionati di rivelare esagoni, qualunque cosa rappresentino: una casa, un carro, una nave o un token del gruppo.',
+      explorerOff: 'Fai sì che i token selezionati non siano più esploratori.',
       set: "Modifica un'impostazione o mostra tutte le impostazioni.",
       pageSet: "Cambia un'impostazione di rivelazione solo nella pagina corrente.",
       pageClear: 'Rimuovi le eccezioni della pagina corrente.',
       rescan:
         "Ricostruisci l'elenco degli esagoni della pagina, ad esempio dopo aver copiato una pagina o una partita.",
       calibrate:
-        'Allinea la griglia di esagoni a uno o due segnalini selezionati agganciati al centro degli esagoni.',
+        'Allinea la griglia di esagoni a uno o due token selezionati agganciati al centro degli esagoni.',
       calibrateReset: 'Rimuovi la calibrazione della pagina corrente.',
       status: 'Mostra cosa sa Hexploration della pagina corrente.',
-      journal: 'Ricrea le dispense Aiuto e Plancia comandi.',
+      journal: 'Ricrea le dispense Aiuto e Pannello comandi.',
       help: 'Mostra questo elenco.',
       handout: 'Le istruzioni complete sono nella dispensa «{name}».',
     },
@@ -5854,9 +5852,9 @@ const HexplorationMod = (() => {
       drawDesc:
         "Disegna delle forme attorno a un'area, selezionale e riempi. Annulla riempimento annulla l'ultimo riempimento.",
       revealDesc:
-        'Seleziona esagoni, forme o segnalini per rivelarli o coprirli di nuovo. Esplora rivela attorno ai segnalini selezionati come se si fossero spostati.',
+        'Seleziona esagoni, forme o token per rivelarli o coprirli di nuovo. Esplora rivela attorno ai token selezionati come se si fossero spostati.',
       placesDesc:
-        'Seleziona segnalini o puntine per nasconderli come località; esagoni per un luogo nascosto con un mirino del Master; un segnalino di casa o di nave per renderlo esploratore.',
+        'Seleziona token o puntine per nasconderli come località; esagoni per un luogo nascosto con un mirino del GM; un token di casa o di nave per renderlo esploratore.',
       toolsDesc:
         'Impostazioni, eccezioni di pagina, stato, riscansione delle pagine copiate e calibrazione della griglia.',
       footer: 'Le istruzioni complete sono nella dispensa «{help}».',
@@ -5875,54 +5873,54 @@ const HexplorationMod = (() => {
         steps: [
           'Apri una pagina con la griglia impostata su Hex (V) o Hex (H).',
           "Disegna una o più forme (poligono, rettangolo, ellisse o mano libera) attorno all'area da nascondere.",
-          'Seleziona le forme e fai clic su Riempi nella Plancia comandi (oppure scrivi !hexploration fill). Le forme vengono sostituite da esagoni.',
-          'Facoltativo: prima di riempire, seleziona i segnalini dei luoghi importanti e fai clic su Segna località. Vengono nascosti sotto gli esagoni e annunciati quando vengono scoperti.',
-          'Muovi un segnalino di un giocatore. Ogni esagono che attraversa, e gli esagoni entro la sua Distanza di vista, vengono rivelati.',
+          'Seleziona le forme e fai clic su Riempi nel Pannello comandi (oppure scrivi !hexploration fill). Le forme vengono sostituite da esagoni.',
+          'Facoltativo: prima di riempire, seleziona i token dei luoghi importanti e fai clic su Segna località. Vengono nascosti sotto gli esagoni e annunciati quando vengono scoperti.',
+          'Muovi un token di un giocatore. Ogni esagono che attraversa, e gli esagoni entro la sua Distanza di vista, vengono rivelati.',
         ],
       },
       commands: {
         heading: 'Comandi',
         intro:
-          'Solo il Master può usare questi comandi. La maggior parte agisce sugli oggetti selezionati; gli altri sulla pagina che stai guardando.',
-        mods: 'Anche altri mod, come ScriptCards, possono inviare questi comandi. Le risposte vengono sussurrate al Master.',
+          'Solo il GM può usare questi comandi. La maggior parte agisce sugli oggetti selezionati; gli altri sulla pagina che stai guardando.',
+        mods: 'Anche altri mod, come ScriptCards, possono inviare questi comandi. Le risposte vengono sussurrate al GM.',
         colCommand: 'Comando',
         colDesc: 'Cosa fa',
       },
       revealing: {
         heading: 'Come funziona la rivelazione',
         points: [
-          'Solo i segnalini sul livello dei segnalini rivelano gli esagoni. Quali contano lo decide Segnalini che rivelano: di base i segnalini dei giocatori, così il Master può muovere i mostri senza scoprire la mappa.',
-          'Un segnalino rivela ogni esagono che occupa (i segnalini grandi ne occupano diversi) e, con Rivela lungo il percorso attivo, ogni esagono del tragitto lungo cui è stato trascinato, punti di passaggio compresi.',
-          "La Distanza di vista rivela gli esagoni attorno a ciascuno di quegli esagoni, partendo dai più vicini. Con Linea di vista attiva, un esagono non viene rivelato finché tra lui e il segnalino c'è un esagono coperto. Dato che di solito gli esagoni più vicini si rivelano per primi, in campo aperto Linea di vista non cambia nulla: conta solo con una Distanza di vista di 2 o più e con esagoni che restano coperti, come un terreno riempito con una Distanza di rivelazione.",
-          "La Distanza di rivelazione viene salvata in ogni esagono al momento del riempimento, quindi impostala prima di riempire; cambiarla dopo non ha effetto sugli esagoni già sulla mappa. Un segnalino deve trovarsi entro quel numero di esagoni per rivelarli, per quanto lontano possa vedere, e con 0 si rivelano solo entrandoci. Per una catena montuosa: imposta la Distanza di rivelazione a 0, riempi le montagne, riportala a vuoto e poi riempi le terre al di là. Con Distanza di vista 3 e Linea di vista attiva, il gruppo vede il terreno aperto intorno a sé, ma non le montagne né ciò che c'è dietro. Ogni esagono di montagna si rivela quando un segnalino ci entra.",
-          'In modalità Intravedi, gli esagoni in vista diventano semitrasparenti invece di sparire, e vengono rimossi quando un segnalino ci entra. Gli esagoni intravisti non bloccano la Linea di vista.',
-          'Roll20 disegna nomi, barre e aure dei segnalini sopra gli esagoni. Con Nascondi i segnalini coperti attivo, a un segnalino sotto un esagono coperto vengono spenti il nome visibile ai giocatori, le barre e le aure finché non viene scoperto, così i mostri nascosti non si tradiscono. Se ne riaccendi uno mentre il segnalino è coperto, resta nascosto e si accende quando il segnalino viene scoperto.',
-          "L'API non segnala gli spostamenti fatti da altri mod. Quelli di TokenMod vengono rilevati automaticamente; per gli altri mod, seleziona i segnalini e fai clic su Esplora, oppure chiama Hexploration.revealAround(token) dal tuo mod.",
+          'Solo i token sul livello dei token rivelano gli esagoni. Quali contano lo decide Token che rivelano: di base i token dei giocatori, così il GM può muovere i mostri senza scoprire la mappa.',
+          'Un token rivela ogni esagono che occupa (i token grandi ne occupano diversi) e, con Rivela lungo il percorso attivo, ogni esagono del tragitto lungo cui è stato trascinato, punti di passaggio compresi.',
+          "La Distanza di vista rivela gli esagoni attorno a ciascuno di quegli esagoni, partendo dai più vicini. Con Linea di vista attiva, un esagono non viene rivelato finché tra lui e il token c'è un esagono coperto. Dato che di solito gli esagoni più vicini si rivelano per primi, in campo aperto Linea di vista non cambia nulla: conta solo con una Distanza di vista di 2 o più e con esagoni che restano coperti, come un terreno riempito con una Distanza di rivelazione.",
+          "La Distanza di rivelazione viene salvata in ogni esagono al momento del riempimento, quindi impostala prima di riempire; cambiarla dopo non ha effetto sugli esagoni già sulla mappa. Un token deve trovarsi entro quel numero di esagoni per rivelarli, per quanto lontano possa vedere, e con 0 si rivelano solo entrandoci. Per una catena montuosa: imposta la Distanza di rivelazione a 0, riempi le montagne, riportala a vuoto e poi riempi le terre al di là. Con Distanza di vista 3 e Linea di vista attiva, il gruppo vede il terreno aperto intorno a sé, ma non le montagne né ciò che c'è dietro. Ogni esagono di montagna si rivela quando un token ci entra.",
+          'In modalità Intravedi, gli esagoni in vista diventano semitrasparenti invece di sparire, e vengono rimossi quando un token ci entra. Gli esagoni intravisti non bloccano la Linea di vista.',
+          'Roll20 disegna nomi, barre e aure dei token sopra gli esagoni. Con Nascondi i token coperti attivo, a un token sotto un esagono coperto vengono spenti il nome visibile ai giocatori, le barre e le aure finché non viene scoperto, così i mostri nascosti non si tradiscono. Se ne riaccendi uno mentre il token è coperto, resta nascosto e si accende quando il token viene scoperto.',
+          "L'API non segnala gli spostamenti fatti da altri mod. Quelli di TokenMod vengono rilevati automaticamente; per gli altri mod, seleziona i token e fai clic su Esplora, oppure chiama Hexploration.revealAround(token) dal tuo mod.",
         ],
       },
       locations: {
         heading: 'Esagoni con nome e località',
         points: [
-          'Segna località trasforma i segnalini selezionati in località nascoste. Un segnalino già sotto un esagono viene nascosto subito; altrimenti lo nasconde il prossimo riempimento che lo copre.',
-          'Anche i segnalini con il marcatore di stato a torre bianca vengono trattati come località durante il riempimento, come nella versione 1.',
-          'I segnalini di località nascosti vengono spostati sul livello del Master. Quando il loro esagono viene rivelato, tornano al loro livello (segnalini o mappa) con il nome visibile, e la scoperta viene annunciata.',
-          "Nomina esagono dà un nome a un esagono senza bisogno di un segnalino. Il Master vede il nome come etichetta sul livello del Master, e viene annunciato quando l'esagono viene rivelato. Jumpgate disegna il livello del Master sotto il livello in primo piano, quindi in Jumpgate le etichette si vedono solo se Livello degli esagoni è impostato sul livello dei segnalini.",
-          "Annuncia le scoperte stabilisce chi vede l'annuncio: tutti, solo il Master o nessuno. Ping sulle scoperte porta inoltre la visuale dei giocatori sulla località.",
+          'Segna località trasforma i token selezionati in località nascoste. Un token già sotto un esagono viene nascosto subito; altrimenti lo nasconde il prossimo riempimento che lo copre.',
+          'Anche i token con il marcatore di stato a torre bianca vengono trattati come località durante il riempimento, come nella versione 1.',
+          'I token di località nascosti vengono spostati sul livello del GM. Quando il loro esagono viene rivelato, tornano al loro livello (token o mappa) con il nome visibile, e la scoperta viene annunciata.',
+          "Nomina esagono dà un nome a un esagono senza bisogno di un token. Il GM vede il nome come etichetta sul livello del GM, e viene annunciato quando l'esagono viene rivelato. Jumpgate disegna il livello del GM sotto il livello in primo piano, quindi in Jumpgate le etichette si vedono solo se Livello degli esagoni è impostato sul livello dei token.",
+          "Annuncia le scoperte stabilisce chi vede l'annuncio: tutti, solo il GM o nessuno. Ping sulle scoperte porta inoltre la visuale dei giocatori sulla località.",
         ],
       },
       places: {
         heading: 'Puntine, aree, luoghi nascosti ed esploratori',
         points: [
-          "Segna località funziona anche con le puntine della mappa. Finché il suo esagono è coperto, la puntina è visibile solo al Master; quando l'esagono viene rivelato, la puntina ricompare e il suo titolo viene annunciato.",
-          "Un segnalino di località che occupa più esagoni è una località estesa, come un villaggio o una foresta. Viene nascosto sotto tutti quegli esagoni, e rivelarne uno qualsiasi scopre l'intera area.",
-          'Luogo nascosto dà un nome agli esagoni selezionati e disegna un mirino rosso su ciascuno, sul livello del Master, così vedi dove si trovano i luoghi nascosti. Quando un luogo viene trovato, viene annunciato, e il suo mirino diventa grigio e resta visibile al Master. Luogo nascosto con il nome vuoto rimuove i luoghi, trovati o no. Come le etichette dei nomi, in Jumpgate i mirini si vedono sopra gli esagoni coperti solo se Livello degli esagoni è impostato sul livello dei segnalini.',
-          'Esploratore permette ai segnalini selezionati di rivelare esagoni qualunque cosa rappresentino e chiunque li controlli, così una casa, un carro, una nave o un segnalino del gruppo può esplorare al posto di un segnalino di personaggio. Gli esploratori possono stare sul livello dei segnalini o sul livello della mappa.',
+          "Segna località funziona anche con le puntine della mappa. Finché il suo esagono è coperto, la puntina è visibile solo al GM; quando l'esagono viene rivelato, la puntina ricompare e il suo titolo viene annunciato.",
+          "Un token di località che occupa più esagoni è una località estesa, come un villaggio o una foresta. Viene nascosto sotto tutti quegli esagoni, e rivelarne uno qualsiasi scopre l'intera area.",
+          'Luogo nascosto dà un nome agli esagoni selezionati e disegna un mirino rosso su ciascuno, sul livello del GM, così vedi dove si trovano i luoghi nascosti. Quando un luogo viene trovato, viene annunciato, e il suo mirino diventa grigio e resta visibile al GM. Luogo nascosto con il nome vuoto rimuove i luoghi, trovati o no. Come le etichette dei nomi, in Jumpgate i mirini si vedono sopra gli esagoni coperti solo se Livello degli esagoni è impostato sul livello dei token.',
+          'Esploratore permette ai token selezionati di rivelare esagoni qualunque cosa rappresentino e chiunque li controlli, così una casa, un carro, una nave o un token del gruppo può esplorare al posto di un token di personaggio. Gli esploratori possono stare sul livello dei token o sul livello della mappa.',
         ],
       },
       settings: {
         heading: 'Impostazioni',
         intro:
-          'Cambia le impostazioni con !hexploration set (o con il pulsante Impostazioni). Livello degli esagoni, Segnalini che rivelano e Lingua si possono impostare anche nella pagina delle impostazioni del mod.',
+          'Cambia le impostazioni con !hexploration set (o con il pulsante Impostazioni). Livello degli esagoni, Token che rivelano e Lingua si possono impostare anche nella pagina delle impostazioni del mod.',
         colKey: 'Chiave',
         colName: 'Impostazione',
         colDesc: 'Descrizione',
@@ -5932,18 +5930,18 @@ const HexplorationMod = (() => {
         heading: 'Jumpgate e Legacy',
         points: [
           'Hexploration capisce quale motore usa la partita e disegna il tipo di forma adatto. Si possono riempire forme disegnate con entrambi gli editor.',
-          "Con Livello degli esagoni su Automatico, gli esagoni vengono disegnati sul livello in primo piano, sopra i segnalini, così i giocatori non vedono cosa c'è sotto. Se il livello in primo piano non è disponibile, si usa il livello dei segnalini.",
-          'Jumpgate disegna esagoni matematicamente regolari, di forma leggermente diversa da quelli di Legacy. Se gli esagoni non combaciano con la griglia di una pagina, aggancia un segnalino al centro di un esagono, selezionalo e fai clic su Calibra. Seleziona due segnalini in esagoni vicini della stessa riga (Hex V) o colonna (Hex H) per correggere anche la dimensione degli esagoni.',
-          'Quando una pagina o una partita viene copiata, i suoi esagoni ricevono nuovi ID. Esegui Riscansiona sulla pagina per recuperarli, insieme alle etichette dei nomi e ai segnalini di località.',
+          "Con Livello degli esagoni su Automatico, gli esagoni vengono disegnati sul livello in primo piano, sopra i token, così i giocatori non vedono cosa c'è sotto. Se il livello in primo piano non è disponibile, si usa il livello dei token.",
+          'Jumpgate disegna esagoni matematicamente regolari, di forma leggermente diversa da quelli di Legacy. Se gli esagoni non combaciano con la griglia di una pagina, aggancia un token al centro di un esagono, selezionalo e fai clic su Calibra. Seleziona due token in esagoni vicini della stessa riga (Hex V) o colonna (Hex H) per correggere anche la dimensione degli esagoni.',
+          'Quando una pagina o una partita viene copiata, i suoi esagoni ricevono nuovi ID. Esegui Riscansiona sulla pagina per recuperarli, insieme alle etichette dei nomi e ai token di località.',
         ],
       },
       upgrading: {
         heading: 'Aggiornare dalla versione 1',
         points: [
           'La versione 2 non ha più bisogno di PathMath, MatrixMath, Vector Math né HTML Builder. Puoi rimuoverli, a meno che un altro mod non li usi.',
-          'Le mappe a esagoni, i nomi, i segnalini di località e le impostazioni esistenti vengono aggiornati automaticamente al primo avvio.',
+          'Le mappe a esagoni, i nomi, i token di località e le impostazioni esistenti vengono aggiornati automaticamente al primo avvio.',
           'I comandi della versione 1, compresa la macro Hexploration_menu, funzionano ancora.',
-          'Nella versione 1 qualsiasi segnalino che rappresentasse un personaggio rivelava gli esagoni. Imposta Segnalini che rivelano su Segnalini dei personaggi per mantenere questo comportamento.',
+          'Nella versione 1 qualsiasi token che rappresentasse un personaggio rivelava gli esagoni. Imposta Token che rivelano su Token dei personaggi per mantenere questo comportamento.',
         ],
         colV1: 'Comando della versione 1',
         colV2: 'Comando della versione 2',
@@ -5951,8 +5949,8 @@ const HexplorationMod = (() => {
       troubleshooting: {
         heading: 'Risoluzione dei problemi',
         points: [
-          'Non succede nulla quando un segnalino si muove: controlla che il segnalino sia sul livello dei segnalini e rientri in Segnalini che rivelano, e che la pagina abbia degli esagoni (!hexploration status).',
-          'Gli esagoni sono sfalsati rispetto alla griglia: usa Calibra, poi controlla con un segnalino su qualche esagono sparso per la mappa.',
+          'Non succede nulla quando un token si muove: controlla che il token sia sul livello dei token e rientri in Token che rivelano, e che la pagina abbia degli esagoni (!hexploration status).',
+          'Gli esagoni sono sfalsati rispetto alla griglia: usa Calibra, poi controlla con un token su qualche esagono sparso per la mappa.',
           'Gli esagoni non si rivelano più dopo aver copiato una pagina o una partita: esegui Riscansiona sulla pagina.',
           "Riempi dice che l'area non contiene centri di esagono: la forma deve contenere il centro di almeno un esagono.",
           "Per tutto il resto, controlla il registro della console dell'API e includi i suoi messaggi quando chiedi aiuto.",
@@ -6800,7 +6798,7 @@ const HexplorationMod = (() => {
 
   const TRANSLATION$7 = {
     welcome: {
-      body: '**Hexploration {version}** jest gotowy. Narysuj kształty nad obszarem do ukrycia, zaznacz je i kliknij „Wypełnij”. Notatka „{deck}” ma przycisk dla każdego polecenia.',
+      body: '**Hexploration {version}** jest gotowy. Narysuj kształty nad obszarem do ukrycia, zaznacz je i kliknij „Wypełnij”. Materiał „{deck}” ma przycisk dla każdego polecenia.',
     },
     ready: {
       body: '**Hexploration {version}** jest gotowy.',
@@ -6895,7 +6893,7 @@ const HexplorationMod = (() => {
     settings: {
       language: {
         label: 'Język',
-        desc: 'Język menu, komunikatów i notatek.',
+        desc: 'Język menu, komunikatów i materiałów.',
       },
       hexLayer: {
         label: 'Warstwa heksów',
@@ -7005,7 +7003,7 @@ const HexplorationMod = (() => {
         'Skalibrowano siatkę (krok kolumny {colStep}px, krok wiersza {rowStep}px). Ponowne skanowanie: zachowane {kept}, przeniesione {moved}, przejęte {adopted}.',
       calibrationReset:
         'Usunięto kalibrację. Ponowne skanowanie: zachowane {kept}, przeniesione {moved}, przejęte {adopted}.',
-      journalRebuilt: 'Notatki „{help}” i „{deck}” zostały utworzone na nowo.',
+      journalRebuilt: 'Materiały „{help}” i „{deck}” zostały utworzone na nowo.',
       migrated:
         'Twoje mapy heksowe z Hexploration 1.x zostały zaktualizowane. Jeśli ta gra została skopiowana z gry Legacy, uruchom „Skanuj ponownie” na każdej stronie z mapą heksową.',
       pruned:
@@ -7080,9 +7078,9 @@ const HexplorationMod = (() => {
         'Dopasuj siatkę heksów do jednego lub dwóch zaznaczonych żetonów przyciągniętych do środków heksów.',
       calibrateReset: 'Usuń kalibrację bieżącej strony.',
       status: 'Pokaż, co Hexploration wie o bieżącej stronie.',
-      journal: 'Utwórz na nowo notatki „Pomoc” i „Panel poleceń”.',
+      journal: 'Utwórz na nowo materiały „Pomoc” i „Panel poleceń”.',
       help: 'Pokaż tę listę.',
-      handout: 'Pełne instrukcje znajdziesz w notatce „{name}”.',
+      handout: 'Pełne instrukcje znajdziesz w materiale „{name}”.',
     },
     deck: {
       drawDesc:
@@ -7093,12 +7091,12 @@ const HexplorationMod = (() => {
         'Zaznacz żetony lub pinezki, aby ukryć je jako lokalizacje; zaznacz heksy, aby utworzyć ukryte miejsce z celownikiem MG; zaznacz żeton domu lub statku, aby uczynić go odkrywcą.',
       toolsDesc:
         'Ustawienia, nadpisania stron, status, ponowne skanowanie skopiowanych stron i kalibracja siatki.',
-      footer: 'Pełne instrukcje znajdziesz w notatce „{help}”.',
+      footer: 'Pełne instrukcje znajdziesz w materiale „{help}”.',
     },
     handout: {
       versionLabel: 'Wersja',
       subtitle: 'Eksploracja heks po heksie w Roll20',
-      footer: 'Notatka „{deck}” pozwala sterować wszystkim jednym kliknięciem.',
+      footer: 'Materiał „{deck}” pozwala sterować wszystkim jednym kliknięciem.',
       overview: {
         heading: 'Przegląd',
         body: 'Hexploration zakrywa mapę heksową nieprzezroczystymi heksami. Gdy drużyna się porusza, heksy, przez które przechodzi (oraz, jeśli chcesz, heksy wokół niej), są usuwane, więc mapa odsłania się heks po heksie. Pod heksami można ukryć lokalizacje, które zostaną ogłoszone po znalezieniu. Mod działa w grach Jumpgate i Legacy, na siatkach Hex (V) i Hex (H) dowolnej wielkości.',
@@ -8126,7 +8124,7 @@ const HexplorationMod = (() => {
       },
       announce: {
         all: 'Все',
-        gm: 'Только Мастер',
+        gm: 'Только мастер',
         off: 'Выкл.',
       },
       orientation: {
@@ -8158,7 +8156,7 @@ const HexplorationMod = (() => {
       },
       labelColor: {
         label: 'Цвет подписей',
-        desc: 'Цвет подписей с названиями на именованных гексах, видимых только Мастеру.',
+        desc: 'Цвет подписей с названиями на именованных гексах, видимых только мастеру.',
       },
       glimpseColor: {
         label: 'Цвет проблеска',
@@ -8202,7 +8200,7 @@ const HexplorationMod = (() => {
       },
       showReadyMessage: {
         label: 'Показывать сообщение о готовности при загрузке',
-        desc: 'При каждом запуске песочницы API Мастеру шёпотом приходит короткая карточка с кнопками «Меню», «Справка» и «Настройки».',
+        desc: 'При каждом запуске песочницы API мастеру шёпотом приходит короткая карточка с кнопками «Меню», «Справка» и «Настройки».',
       },
       hideCoveredTokens: {
         label: 'Скрывать токены под гексами',
@@ -8241,7 +8239,7 @@ const HexplorationMod = (() => {
       marked:
         'Локации, скрытые в существующих гексах: {attached}. Ждут следующей заливки, которая их накроет: {pending}.',
       unmarked: 'Токены, которые больше не являются локациями: {count}.',
-      placed: 'Скрытые места с названием «{name}»: {count}. Их прицелы находятся на слое Мастера.',
+      placed: 'Скрытые места с названием «{name}»: {count}. Их прицелы находятся на слое мастера.',
       placesRemoved: 'Удалено скрытых мест: {count}.',
       explorersSet: 'Токены-исследователи: {count}. Раскрыто гексов: {revealed}.',
       explorersCleared: 'Токены, которые больше не исследователи: {count}.',
@@ -8315,7 +8313,7 @@ const HexplorationMod = (() => {
       mark: 'Превратить выделенные токены в скрытые локации.',
       unmark: 'Выделенные токены перестают быть скрытыми локациями.',
       place:
-        'Сделать выделенные гексы (или гексы под выделенными токенами или пинами) скрытыми местами, отмеченными прицелом на слое Мастера. Оставьте название пустым, чтобы удалить их.',
+        'Сделать выделенные гексы (или гексы под выделенными токенами или пинами) скрытыми местами, отмеченными прицелом на слое мастера. Оставьте название пустым, чтобы удалить их.',
       explorer:
         'Позволить выделенным токенам раскрывать гексы, что бы они ни изображали: дом, повозку, корабль или маркер отряда.',
       explorerOff: 'Выделенные токены перестают быть исследователями.',
@@ -8338,7 +8336,7 @@ const HexplorationMod = (() => {
       revealDesc:
         'Выделите гексы, фигуры или токены, чтобы раскрыть их или снова скрыть. «Исследовать» раскрывает гексы вокруг выделенных токенов, как будто они туда переместились.',
       placesDesc:
-        'Выделите токены или пины, чтобы спрятать их как локации; выделите гексы, чтобы сделать скрытое место с прицелом Мастера; выделите токен дома или корабля, чтобы сделать его исследователем.',
+        'Выделите токены или пины, чтобы спрятать их как локации; выделите гексы, чтобы сделать скрытое место с прицелом мастера; выделите токен дома или корабля, чтобы сделать его исследователем.',
       toolsDesc:
         'Настройки, переопределения страниц, статус, повторное сканирование скопированных страниц и калибровка сетки.',
       footer: 'Полная инструкция — в раздаточном материале «{help}».',
@@ -8365,15 +8363,15 @@ const HexplorationMod = (() => {
       commands: {
         heading: 'Команды',
         intro:
-          'Эти команды доступны только Мастеру. Большинство из них действует на выделенные объекты, остальные — на страницу, которую вы просматриваете.',
-        mods: 'Другие моды, например ScriptCards, тоже могут отправлять эти команды. Ответы приходят Мастеру шёпотом.',
+          'Эти команды доступны только мастеру. Большинство из них действует на выделенные объекты, остальные — на страницу, которую вы просматриваете.',
+        mods: 'Другие моды, например ScriptCards, тоже могут отправлять эти команды. Ответы приходят мастеру шёпотом.',
         colCommand: 'Команда',
         colDesc: 'Что делает',
       },
       revealing: {
         heading: 'Как работает раскрытие',
         points: [
-          'Гексы раскрывают только токены на слое токенов. Какие именно, задаёт настройка «Раскрывающие токены»: по умолчанию это токены игроков, поэтому Мастер может двигать монстров, не открывая карту.',
+          'Гексы раскрывают только токены на слое токенов. Какие именно, задаёт настройка «Раскрывающие токены»: по умолчанию это токены игроков, поэтому мастер может двигать монстров, не открывая карту.',
           'Токен раскрывает каждый гекс, который он занимает (большие токены занимают несколько), а при включённой настройке «Раскрывать вдоль пути» — и каждый гекс на маршруте, по которому его перетаскивали, включая промежуточные точки.',
           '«Дальность обзора» раскрывает гексы вокруг каждого из этих гексов, начиная с ближайших. Когда «Линия видимости» включена, гекс не раскрывается, пока между ним и токеном лежит закрытый гекс. Ближние гексы обычно раскрываются первыми, поэтому на открытой местности «Линия видимости» ничего не меняет: она важна, только если «Дальность обзора» равна 2 или больше и есть гексы, которые остаются закрытыми, например местность, залитая с «Дальностью раскрытия гексов».',
           '«Дальность раскрытия гексов» записывается в каждый гекс при заливке, поэтому задайте её до заливки: если изменить её позже, гексы, уже лежащие на карте, не изменятся. Чтобы раскрыть такие гексы, токен должен быть не дальше этого числа гексов от них, как бы далеко он ни видел, а при 0 они раскрываются, только когда токен в них входит. Горный хребет: установите «Дальность раскрытия гексов» на 0, залейте горы, снова очистите значение (без ограничения), затем залейте земли за ними. При «Дальности обзора» 3 и включённой «Линии видимости» отряд видит открытую местность вокруг себя, но не горы и не то, что за ними. Каждый горный гекс раскрывается, когда в него входит токен.',
@@ -8387,17 +8385,17 @@ const HexplorationMod = (() => {
         points: [
           '«Отметить локацию» превращает выделенные токены в скрытые локации. Токен, который уже лежит под гексом, прячется сразу; остальные спрячет следующая заливка, которая их накроет.',
           'Токены с маркером состояния «белая башня» (white-tower) при заливке тоже считаются локациями, как в версии 1.',
-          'Токены скрытых локаций переносятся на слой Мастера. Когда их гекс раскрывается, они возвращаются на свой слой (токенов или карты) с видимым именем, и об их обнаружении объявляется.',
-          '«Назвать гекс» даёт гексу название без токена. Мастер видит название как подпись на слое Мастера, а когда гекс раскрывается, о нём объявляется. Jumpgate рисует слой Мастера под слоем переднего плана, поэтому в Jumpgate подписи видны, только если «Слой гексов» установлен на слой токенов.',
-          '«Объявлять находки» определяет, увидят ли объявление все, только Мастер или никто. «Пинговать находки» вдобавок переносит вид игроков к локации.',
+          'Токены скрытых локаций переносятся на слой мастера. Когда их гекс раскрывается, они возвращаются на свой слой (токенов или карты) с видимым именем, и об их обнаружении объявляется.',
+          '«Назвать гекс» даёт гексу название без токена. Мастер видит название как подпись на слое мастера, а когда гекс раскрывается, о нём объявляется. Jumpgate рисует слой мастера под слоем переднего плана, поэтому в Jumpgate подписи видны, только если «Слой гексов» установлен на слой токенов.',
+          '«Объявлять находки» определяет, увидят ли объявление все, только мастер или никто. «Пинговать находки» вдобавок переносит вид игроков к локации.',
         ],
       },
       places: {
         heading: 'Пины, области, скрытые места и исследователи',
         points: [
-          '«Отметить локацию» работает и с пинами на карте. Пока гекс пина закрыт, пин видит только Мастер; когда гекс раскрывается, пин снова появляется, а его заголовок объявляется.',
+          '«Отметить локацию» работает и с пинами на карте. Пока гекс пина закрыт, пин видит только мастер; когда гекс раскрывается, пин снова появляется, а его заголовок объявляется.',
           'Токен локации, занимающий несколько гексов, — это локация-область, например деревня или лес. Он спрятан под всеми этими гексами, и раскрытие любого из них открывает всю область.',
-          '«Скрытое место» даёт название выделенным гексам и рисует над каждым красный прицел на слое Мастера, чтобы было видно, где скрытые места. Когда место найдено, о нём объявляется, а его прицел становится серым и остаётся для Мастера. «Скрытое место» с пустым названием удаляет места, найденные или нет. Как и подписи, в Jumpgate прицелы видны над закрытыми гексами, только если «Слой гексов» установлен на слой токенов.',
+          '«Скрытое место» даёт название выделенным гексам и рисует над каждым красный прицел на слое мастера, чтобы было видно, где скрытые места. Когда место найдено, о нём объявляется, а его прицел становится серым и остаётся для мастера. «Скрытое место» с пустым названием удаляет места, найденные или нет. Как и подписи, в Jumpgate прицелы видны над закрытыми гексами, только если «Слой гексов» установлен на слой токенов.',
           '«Исследователь» позволяет выделенным токенам раскрывать гексы, что бы они ни изображали и кто бы ими ни управлял, так что вместо токена персонажа исследовать может дом, повозка, корабль или маркер отряда. Исследователи могут быть на слое токенов или на слое карты.',
         ],
       },
@@ -8461,7 +8459,7 @@ const HexplorationMod = (() => {
 
   const TRANSLATION$3 = {
     welcome: {
-      body: '**Hexploration {version}** está listo. Dibuja formas sobre la zona que quieres ocultar, selecciónalas y haz clic en Rellenar. El folleto «{deck}» tiene un botón para cada comando.',
+      body: '**Hexploration {version}** está listo. Dibuja formas sobre la zona que quieres ocultar, selecciónalas y haz clic en Rellenar. El documento «{deck}» tiene un botón para cada comando.',
     },
     ready: {
       body: '**Hexploration {version}** está listo.',
@@ -8556,7 +8554,7 @@ const HexplorationMod = (() => {
     settings: {
       language: {
         label: 'Idioma',
-        desc: 'Idioma de los menús, mensajes y folletos.',
+        desc: 'Idioma de los menús, mensajes y documentos.',
       },
       hexLayer: {
         label: 'Capa de hexágonos',
@@ -8666,7 +8664,7 @@ const HexplorationMod = (() => {
         'Cuadrícula calibrada (paso de columna {colStep}px, paso de fila {rowStep}px). Reescaneo: conservados {kept}, reubicados {moved}, adoptados {adopted}.',
       calibrationReset:
         'Calibración eliminada. Reescaneo: conservados {kept}, reubicados {moved}, adoptados {adopted}.',
-      journalRebuilt: 'Se han vuelto a crear los folletos «{help}» y «{deck}».',
+      journalRebuilt: 'Se han vuelto a crear los documentos «{help}» y «{deck}».',
       migrated:
         'Tus mapas de hexágonos de Hexploration 1.x se han actualizado. Si esta partida se copió de una partida Legacy, usa Reescanear en cada página con mapa de hexágonos.',
       pruned:
@@ -8744,9 +8742,9 @@ const HexplorationMod = (() => {
         'Alinear la cuadrícula de hexágonos con una o dos fichas seleccionadas ajustadas al centro de hexágonos.',
       calibrateReset: 'Quitar la calibración de la página actual.',
       status: 'Mostrar lo que Hexploration sabe de la página actual.',
-      journal: 'Volver a crear los folletos Ayuda y Panel de comandos.',
+      journal: 'Volver a crear los documentos Ayuda y Panel de comandos.',
       help: 'Mostrar esta lista.',
-      handout: 'Las instrucciones completas están en el folleto «{name}».',
+      handout: 'Las instrucciones completas están en el documento «{name}».',
     },
     deck: {
       drawDesc:
@@ -8757,12 +8755,12 @@ const HexplorationMod = (() => {
         'Selecciona fichas o chinchetas para ocultarlas como lugares; hexágonos para un sitio oculto con retícula del DJ; o una ficha de casa o barco para convertirla en exploradora.',
       toolsDesc:
         'Configuración, excepciones de página, estado, reescaneo de páginas copiadas y calibración de la cuadrícula.',
-      footer: 'Las instrucciones completas están en el folleto «{help}».',
+      footer: 'Las instrucciones completas están en el documento «{help}».',
     },
     handout: {
       versionLabel: 'Versión',
       subtitle: 'Exploración hexágono a hexágono para Roll20',
-      footer: 'Usa el folleto «{deck}» para tener todo a un clic.',
+      footer: 'Usa el documento «{deck}» para tener todo a un clic.',
       overview: {
         heading: 'Descripción general',
         body: 'Hexploration cubre un mapa de hexágonos con hexágonos opacos. A medida que el grupo avanza, los hexágonos por los que pasa (y, si quieres, los que lo rodean) desaparecen, y el mapa se va descubriendo hexágono a hexágono. Puedes esconder lugares bajo los hexágonos, que se anuncian cuando alguien los encuentra. Funciona en partidas de Jumpgate y Legacy, sobre cuadrículas Hex (V) y Hex (H) de cualquier tamaño.',
@@ -9356,12 +9354,12 @@ const HexplorationMod = (() => {
       hexLayer: {
         auto: 'Otomatik (varsa ön plan)',
         foreground: 'ön plan katmanı',
-        objects: 'jeton katmanı',
+        objects: 'token katmanı',
       },
       revealBy: {
-        players: 'Oyuncu jetonları',
-        characters: 'Karakter jetonları',
-        all: 'Tüm jetonlar',
+        players: 'Oyuncu tokenleri',
+        characters: 'Karakter tokenleri',
+        all: 'Tüm tokenler',
       },
       revealMode: {
         clear: 'Temizleme',
@@ -9389,7 +9387,7 @@ const HexplorationMod = (() => {
       },
       hexLayer: {
         label: 'Altıgen Katmanı',
-        desc: 'Yeni altıgenlerin çizildiği katman. Otomatik, önce ön plan katmanını (jetonların üstünde) dener; oyun bunu desteklemiyorsa jeton katmanını kullanır.',
+        desc: 'Yeni altıgenlerin çizildiği katman. Otomatik, önce ön plan katmanını (tokenlerin üstünde) dener; oyun bunu desteklemiyorsa token katmanını kullanır.',
       },
       fillColor: {
         label: 'Dolgu Rengi',
@@ -9413,11 +9411,11 @@ const HexplorationMod = (() => {
       },
       maxDistance: {
         label: 'Altıgen Açığa Çıkarma Mesafesi',
-        desc: 'Altıgenlere doldurma sırasında kaydedilir, bu yüzden doldurmadan önce ayarlayın: sonradan değiştirmek haritada zaten bulunan altıgenleri etkilemez. Bir jeton ne kadar uzağı görürse görsün, bu altıgenleri açığa çıkarmak için en fazla bu kadar altıgen uzakta olmalıdır; 0 olduğunda yalnızca bir jeton içlerine girince açığa çıkarlar. Dağlar veya ormanlar için kullanışlıdır. Sınır istemiyorsanız boş bırakın.',
+        desc: 'Altıgenlere doldurma sırasında kaydedilir, bu yüzden doldurmadan önce ayarlayın: sonradan değiştirmek haritada zaten bulunan altıgenleri etkilemez. Bir token ne kadar uzağı görürse görsün, bu altıgenleri açığa çıkarmak için en fazla bu kadar altıgen uzakta olmalıdır; 0 olduğunda yalnızca bir token içlerine girince açığa çıkarlar. Dağlar veya ormanlar için kullanışlıdır. Sınır istemiyorsanız boş bırakın.',
       },
       revealDistance: {
         label: 'Görüş Mesafesi',
-        desc: 'Hareket eden bir jetonun çevresinde kaç altıgenin açığa çıkacağı (0 ile 20 arası). 0 olduğunda yalnızca jetonun içinden geçtiği altıgenler açığa çıkar.',
+        desc: 'Hareket eden bir tokenin çevresinde kaç altıgenin açığa çıkacağı (0 ile 20 arası). 0 olduğunda yalnızca tokenin içinden geçtiği altıgenler açığa çıkar.',
       },
       lineOfSight: {
         label: 'Görüş Hattı',
@@ -9425,15 +9423,15 @@ const HexplorationMod = (() => {
       },
       revealPath: {
         label: 'Yol Boyunca Açığa Çıkar',
-        desc: 'Açıkken, yalnızca jetonun durduğu yer değil, sürüklenirken içinden geçtiği her altıgen de (ara noktalar dahil) açığa çıkar.',
+        desc: 'Açıkken, yalnızca tokenin durduğu yer değil, sürüklenirken içinden geçtiği her altıgen de (ara noktalar dahil) açığa çıkar.',
       },
       revealBy: {
-        label: 'Açığa Çıkaran Jetonlar',
-        desc: 'Jeton katmanındaki hangi jetonların altıgenleri açığa çıkardığı: bir oyuncunun kontrol ettiği jetonlar, herhangi bir karakteri temsil eden jetonlar ya da tüm jetonlar.',
+        label: 'Açığa Çıkaran Tokenler',
+        desc: 'Token katmanındaki hangi tokenlerin altıgenleri açığa çıkardığı: bir oyuncunun kontrol ettiği tokenler, herhangi bir karakteri temsil eden tokenler ya da tüm tokenler.',
       },
       revealMode: {
         label: 'Açığa Çıkarma Modu',
-        desc: 'Temizleme modunda görüş alanındaki altıgenler kaldırılır. Bakış modunda ise yarı saydam olurlar ve ancak bir jeton içlerine girince kaldırılırlar.',
+        desc: 'Temizleme modunda görüş alanındaki altıgenler kaldırılır. Bakış modunda ise yarı saydam olurlar ve ancak bir token içlerine girince kaldırılırlar.',
       },
       announce: {
         label: 'Keşifleri Duyur',
@@ -9448,8 +9446,8 @@ const HexplorationMod = (() => {
         desc: "API korumalı alanı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmelerini içeren kısa bir kart fısıldanır.",
       },
       hideCoveredTokens: {
-        label: 'Örtülü Jetonları Gizle',
-        desc: 'Roll20 adları, çubukları ve auraları altıgenlerin üzerine çizer. Açıkken, örtülü bir altıgenin altındaki jetonların oyunculara görünen adı, çubukları ve auraları kapatılır; altıgen açığa çıkınca yeniden açılır.',
+        label: 'Örtülü Tokenleri Gizle',
+        desc: 'Roll20 adları, çubukları ve auraları altıgenlerin üzerine çizer. Açıkken, örtülü bir altıgenin altındaki tokenlerin oyunculara görünen adı, çubukları ve auraları kapatılır; altıgen açığa çıkınca yeniden açılır.',
       },
     },
     status: {
@@ -9458,11 +9456,11 @@ const HexplorationMod = (() => {
       layer: 'Altıgen katmanı',
       hexes: 'Altıgenler',
       named: 'Adlandırılmış altıgenler',
-      icons: 'Konum jetonları',
+      icons: 'Konum tokenleri',
       areas: 'Alan konumları',
       places: 'Gizli yerler',
       foundPlaces: 'Bulunan yerler',
-      explorers: 'Kâşif jetonları',
+      explorers: 'Kâşif tokenleri',
       glimpsed: 'Bakış altındaki altıgenler',
       pending: 'Doldurma bekleyen konumlar',
       calibrated: 'Kalibre edildi',
@@ -9483,14 +9481,14 @@ const HexplorationMod = (() => {
       unnamed: 'Silinen adlar: {count}.',
       marked:
         'Mevcut altıgenlere gizlenen konumlar: {attached}. Kendilerini kaplayacak bir sonraki doldurmayı bekleyenler: {pending}.',
-      unmarked: 'Artık konum olmayan jetonlar: {count}.',
+      unmarked: 'Artık konum olmayan tokenler: {count}.',
       placed: '"{name}" adlı gizli yerler: {count}. Nişangâhları GM katmanında.',
       placesRemoved: 'Kaldırılan gizli yerler: {count}.',
-      explorersSet: 'Kâşif jetonları: {count}. Açığa çıkan altıgenler: {revealed}.',
-      explorersCleared: 'Artık kâşif olmayan jetonlar: {count}.',
+      explorersSet: 'Kâşif tokenleri: {count}. Açığa çıkan altıgenler: {revealed}.',
+      explorersCleared: 'Artık kâşif olmayan tokenler: {count}.',
       settingChanged: '{setting}: {value} olarak ayarlandı.',
       rescanned:
-        'Yeniden tarama tamamlandı. Tutulan: {kept}. Sahiplenilen: {adopted}. Yeniden kaydedilen: {moved}. Eksik ve unutulan: {dropped}. Yeniden bağlanan etiketler: {labels}. Yeniden bağlanan konum jetonları: {icons}.',
+        'Yeniden tarama tamamlandı. Tutulan: {kept}. Sahiplenilen: {adopted}. Yeniden kaydedilen: {moved}. Eksik ve unutulan: {dropped}. Yeniden bağlanan etiketler: {labels}. Yeniden bağlanan konum tokenleri: {icons}.',
       calibrated:
         'Izgara kalibre edildi (sütun adımı {colStep}px, satır adımı {rowStep}px). Yeniden tarama: {kept} tutuldu, {moved} yeniden kaydedildi, {adopted} sahiplenildi.',
       calibrationReset:
@@ -9503,7 +9501,7 @@ const HexplorationMod = (() => {
     },
     warnings: {
       foregroundUnavailable:
-        'Bu oyun ön plan katmanına çizimi desteklemediği için altıgenler jeton katmanına çizildi.',
+        'Bu oyun ön plan katmanına çizimi desteklemediği için altıgenler token katmanına çizildi.',
       someFailed: 'Çizilemeyen altıgenler: {count}. Ayrıntılar için API konsoluna bakın.',
     },
     errors: {
@@ -9512,19 +9510,19 @@ const HexplorationMod = (() => {
       noPolygons: 'Doldurulacak bir veya daha fazla çizilmiş şekil seçin.',
       emptyArea: 'Seçilen alanda hiç altıgen merkezi yok.',
       tooMany: 'Bu, tek seferde çok fazla altıgen oluştururdu ({count}).',
-      nothingToConceal: 'Örtülecek çizilmiş şekilleri veya jetonları seçin.',
-      nothingToReveal: 'Açığa çıkarılacak altıgenleri, çizilmiş şekilleri veya jetonları seçin.',
-      noTokens: 'Önce bir veya daha fazla jeton seçin.',
-      noLocations: 'Önce bir veya daha fazla jeton ya da harita iğnesi seçin.',
+      nothingToConceal: 'Örtülecek çizilmiş şekilleri veya tokenleri seçin.',
+      nothingToReveal: 'Açığa çıkarılacak altıgenleri, çizilmiş şekilleri veya tokenleri seçin.',
+      noTokens: 'Önce bir veya daha fazla token seçin.',
+      noLocations: 'Önce bir veya daha fazla token ya da harita iğnesi seçin.',
       noHexes:
-        'Önce bir veya daha fazla altıgen (ya da altıgenlerin üzerinde duran jetonlar) seçin.',
+        'Önce bir veya daha fazla altıgen (ya da altıgenlerin üzerinde duran tokenler) seçin.',
       nothingToUndo: 'Geri alınacak bir doldurma yok.',
       unknownCommand: 'Bilinmeyen komut: {command}',
       unknownSetting: 'Bilinmeyen ayar: {key}',
       unknownPageSetting: 'Sayfa bazında ayarlanabilen ayarlar: {keys}',
       invalidValue: '"{value}", {key} için geçerli bir değer değil.',
-      calibrateNeedsTokens: 'Altıgen merkezlerine yapıştırılmış bir veya iki jeton seçin.',
-      calibrateFailed: 'Bu jetonlar kalibrasyon için kullanılamaz.',
+      calibrateNeedsTokens: 'Altıgen merkezlerine yapıştırılmış bir veya iki token seçin.',
+      calibrateFailed: 'Bu tokenler kalibrasyon için kullanılamaz.',
       unexpected: 'Bir şeyler ters gitti: {message}',
     },
     hints: {
@@ -9535,13 +9533,13 @@ const HexplorationMod = (() => {
       emptyArea: 'Daha büyük bir şekil çizin veya sayfanın ızgara ayarlarını kontrol edin.',
       tooMany: 'Daha küçük bir alanı doldurun veya alanı birkaç şekle bölün.',
       noHexes:
-        'Altıgenler ön plan katmanında veya jeton katmanında; onları seçmek için o katmana geçin.',
+        'Altıgenler ön plan katmanında veya token katmanında; onları seçmek için o katmana geçin.',
       unknownCommand: 'Komutların listesi için !hexploration help yazın.',
       unknownSetting: 'Tüm ayarları görmek için !hexploration set yazın.',
       calibrateNeedsTokens:
-        'Bir jetonu bir altıgenin merkezine yapıştırın ve seçin. Altıgen boyutunu da düzeltmek için aynı satırdaki (Hex V) veya sütundaki (Hex H) komşu altıgene yapıştırılmış ikinci bir jeton seçin.',
+        'Bir tokeni bir altıgenin merkezine yapıştırın ve seçin. Altıgen boyutunu da düzeltmek için aynı satırdaki (Hex V) veya sütundaki (Hex H) komşu altıgene yapıştırılmış ikinci bir token seçin.',
       calibrateFailed:
-        'İki jeton aynı satırda (Hex V) veya aynı sütunda (Hex H) olmalı ve aralarında en az bir altıgen mesafe bulunmalıdır.',
+        'İki token aynı satırda (Hex V) veya aynı sütunda (Hex H) olmalı ve aralarında en az bir altıgen mesafe bulunmalıdır.',
       unexpected: 'Ayrıntılar API konsolu günlüğünde.',
     },
     help: {
@@ -9550,26 +9548,26 @@ const HexplorationMod = (() => {
       fillInverse: 'Seçili şekillerin içi hariç tüm sayfayı kaplar.',
       undo: 'Son doldurmayı, ters doldurmayı veya örtmeyi geri alır ve kullandığı şekilleri geri getirir.',
       reveal:
-        'Seçili altıgenleri ve seçili şekillerle jetonların altındaki altıgenleri açığa çıkarır.',
+        'Seçili altıgenleri ve seçili şekillerle tokenlerin altındaki altıgenleri açığa çıkarır.',
       revealPage: 'Sayfadaki tüm altıgenleri duyuru yapmadan açığa çıkarır.',
-      conceal: 'Seçili şekillerin ve jetonların altındaki alanı yeniden altıgenlerle örter.',
-      explore: 'Seçili jetonların çevresini, sanki oraya yeni gitmişler gibi açığa çıkarır.',
+      conceal: 'Seçili şekillerin ve tokenlerin altındaki alanı yeniden altıgenlerle örter.',
+      explore: 'Seçili tokenlerin çevresini, sanki oraya yeni gitmişler gibi açığa çıkarır.',
       resetPage: 'Sayfadaki tüm altıgenleri kaldırır (önce onay ister).',
-      name: 'Seçili altıgenleri veya seçili jetonların altındaki altıgenleri adlandırır. Adı silmek için boş bırakın.',
-      mark: 'Seçili jetonları gizli konumlara dönüştürür.',
-      unmark: 'Seçili jetonları gizli konum olmaktan çıkarır.',
+      name: 'Seçili altıgenleri veya seçili tokenlerin altındaki altıgenleri adlandırır. Adı silmek için boş bırakın.',
+      mark: 'Seçili tokenleri gizli konumlara dönüştürür.',
+      unmark: 'Seçili tokenleri gizli konum olmaktan çıkarır.',
       place:
-        'Seçili altıgenleri (ya da seçili jetonların veya iğnelerin altındaki altıgenleri) GM katmanında bir nişangâhla işaretlenen gizli yerlere dönüştürür. Kaldırmak için adı boş bırakın.',
+        'Seçili altıgenleri (ya da seçili tokenlerin veya iğnelerin altındaki altıgenleri) GM katmanında bir nişangâhla işaretlenen gizli yerlere dönüştürür. Kaldırmak için adı boş bırakın.',
       explorer:
-        'Seçili jetonların, neyi temsil ederlerse etsinler altıgenleri açığa çıkarmasını sağlar: ev, araba, gemi ya da grup işareti.',
-      explorerOff: 'Seçili jetonları kâşif olmaktan çıkarır.',
+        'Seçili tokenlerin, neyi temsil ederlerse etsinler altıgenleri açığa çıkarmasını sağlar: ev, araba, gemi ya da grup işareti.',
+      explorerOff: 'Seçili tokenleri kâşif olmaktan çıkarır.',
       set: 'Bir ayarı değiştirir veya tüm ayarları gösterir.',
       pageSet: 'Bir açığa çıkarma ayarını yalnızca geçerli sayfada geçersiz kılar.',
       pageClear: 'Geçerli sayfanın geçersiz kılmalarını kaldırır.',
       rescan:
         'Sayfanın altıgen listesini yeniden oluşturur; örneğin bir sayfayı veya oyunu kopyaladıktan sonra.',
       calibrate:
-        'Altıgen ızgarayı, altıgen merkezlerine yapıştırılmış bir veya iki seçili jetona göre hizalar.',
+        'Altıgen ızgarayı, altıgen merkezlerine yapıştırılmış bir veya iki seçili tokene göre hizalar.',
       calibrateReset: 'Geçerli sayfanın kalibrasyonunu kaldırır.',
       status: "Hexploration'ın geçerli sayfa hakkında bildiklerini gösterir.",
       journal: 'Yardım ve Komut Paneli belgelerini yeniden oluşturur.',
@@ -9580,9 +9578,9 @@ const HexplorationMod = (() => {
       drawDesc:
         "Bir alanın çevresine şekiller çizin, onları seçin ve Doldur'a tıklayın. Doldurmayı Geri Al, son doldurmayı geri alır.",
       revealDesc:
-        'Altıgenleri, şekilleri veya jetonları açığa çıkarmak ya da yeniden örtmek için seçin. Keşfet, seçili jetonların çevresini sanki oraya yeni gitmişler gibi açığa çıkarır.',
+        'Altıgenleri, şekilleri veya tokenleri açığa çıkarmak ya da yeniden örtmek için seçin. Keşfet, seçili tokenlerin çevresini sanki oraya yeni gitmişler gibi açığa çıkarır.',
       placesDesc:
-        'Jetonları veya iğneleri konum olarak gizlemek için seçin; GM nişangâhlı bir gizli yer için altıgenleri seçin; kâşif yapmak için bir ev ya da gemi jetonu seçin.',
+        'Tokenleri veya iğneleri konum olarak gizlemek için seçin; GM nişangâhlı bir gizli yer için altıgenleri seçin; kâşif yapmak için bir ev ya da gemi tokeni seçin.',
       toolsDesc:
         'Ayarlar, sayfa geçersiz kılmaları, durum, kopyalanan sayfaları yeniden tarama ve ızgara kalibrasyonu.',
       footer: 'Talimatların tamamı için "{help}" belgesine bakın.',
@@ -9602,8 +9600,8 @@ const HexplorationMod = (() => {
           'Izgarası Hex (V) veya Hex (H) olarak ayarlanmış bir sayfa açın.',
           'Gizlenecek alanın çevresine bir veya daha fazla şekil (çokgen, dikdörtgen, elips veya serbest şekil) çizin.',
           "Şekilleri seçin ve Komut Paneli'nde Doldur'a tıklayın (veya !hexploration fill yazın). Şekillerin yerini altıgenler alır.",
-          "İsteğe bağlı: doldurmadan önce önemli yerlerin jetonlarını seçin ve Konum Olarak İşaretle'ye tıklayın. Bu jetonlar altıgenlerin altına gizlenir ve keşfedildiklerinde duyurulur.",
-          'Bir oyuncu jetonunu taşıyın. İçinden geçtiği her altıgen ve Görüş Mesafesi içindeki altıgenler açığa çıkar.',
+          "İsteğe bağlı: doldurmadan önce önemli yerlerin tokenlerini seçin ve Konum Olarak İşaretle'ye tıklayın. Bu tokenler altıgenlerin altına gizlenir ve keşfedildiklerinde duyurulur.",
+          'Bir oyuncu tokenini taşıyın. İçinden geçtiği her altıgen ve Görüş Mesafesi içindeki altıgenler açığa çıkar.',
         ],
       },
       commands: {
@@ -9617,22 +9615,22 @@ const HexplorationMod = (() => {
       revealing: {
         heading: 'Açığa Çıkarma Nasıl Çalışır?',
         points: [
-          'Altıgenleri yalnızca jeton katmanındaki jetonlar açığa çıkarır. Hangi jetonların sayılacağını Açığa Çıkaran Jetonlar ayarı belirler: varsayılan olarak oyuncu jetonları; böylece GM haritayı açmadan canavarları hareket ettirebilir.',
-          'Bir jeton kapladığı her altıgeni (büyük jetonlar birkaç altıgen kaplar) ve Yol Boyunca Açığa Çıkar açıkken, sürüklendiği rotadaki her altıgeni ara noktalar dahil açığa çıkarır.',
-          'Görüş Mesafesi, bu altıgenlerin her birinin çevresindeki altıgenleri en yakından başlayarak açığa çıkarır. Görüş Hattı açıkken, bir altıgen ile jeton arasında örtülü bir altıgen bulunduğu sürece o altıgen açığa çıkmaz. Yakın altıgenler genellikle önce açığa çıktığından açık arazide Görüş Hattı hiçbir şeyi değiştirmez: yalnızca Görüş Mesafesi 2 veya daha fazlaysa ve örtülü kalan altıgenler varsa (örneğin Altıgen Açığa Çıkarma Mesafesi ile doldurulmuş arazi) önem taşır.',
-          "Altıgen Açığa Çıkarma Mesafesi her altıgene doldurma sırasında kaydedilir, bu yüzden doldurmadan önce ayarlayın; sonradan değiştirmek haritada zaten bulunan altıgenleri etkilemez. Bir jeton ne kadar uzağı görürse görsün, bu altıgenleri açığa çıkarmak için en fazla o kadar altıgen uzakta olmalıdır; 0 olduğunda yalnızca bir jeton içlerine girince açığa çıkarlar. Bir sıradağ için: Altıgen Açığa Çıkarma Mesafesi'ni 0 yapın, dağları doldurun, ayarı yeniden boşaltın (sınırsız), ardından ötedeki araziyi doldurun. Görüş Mesafesi 3 ve Görüş Hattı açıkken grup çevresindeki açık araziyi görür, ama dağları ya da arkalarında olanları göremez. Her dağ altıgeni, bir jeton içine girdiğinde açığa çıkar.",
-          "Bakış modunda görüş alanındaki altıgenler kaybolmak yerine yarı saydam olur ve bir jeton içlerine girince kaldırılır. Bakış altındaki altıgenler Görüş Hattı'nı engellemez.",
-          'Roll20, jeton adlarını, çubuklarını ve auralarını altıgenlerin üzerine çizer. Örtülü Jetonları Gizle açıkken, örtülü bir altıgenin altındaki jetonun oyunculara görünen adı, çubukları ve auraları jeton açığa çıkana kadar kapatılır; böylece gizli canavarlar kendilerini belli etmez. Jeton örtülüyken bunlardan birini açarsanız gizli kalır ve jeton açığa çıktığında açılır.',
-          "API, diğer modların yaptığı hareketleri bildirmez. TokenMod hareketleri otomatik olarak algılanır; diğer modlar için jetonları seçip Keşfet'e tıklayın veya kendi modunuzdan Hexploration.revealAround(token) çağırın.",
+          'Altıgenleri yalnızca token katmanındaki tokenler açığa çıkarır. Hangi tokenlerin sayılacağını Açığa Çıkaran Tokenler ayarı belirler: varsayılan olarak oyuncu tokenleri; böylece GM haritayı açmadan canavarları hareket ettirebilir.',
+          'Bir token kapladığı her altıgeni (büyük tokenler birkaç altıgen kaplar) ve Yol Boyunca Açığa Çıkar açıkken, sürüklendiği rotadaki her altıgeni ara noktalar dahil açığa çıkarır.',
+          'Görüş Mesafesi, bu altıgenlerin her birinin çevresindeki altıgenleri en yakından başlayarak açığa çıkarır. Görüş Hattı açıkken, bir altıgen ile token arasında örtülü bir altıgen bulunduğu sürece o altıgen açığa çıkmaz. Yakın altıgenler genellikle önce açığa çıktığından açık arazide Görüş Hattı hiçbir şeyi değiştirmez: yalnızca Görüş Mesafesi 2 veya daha fazlaysa ve örtülü kalan altıgenler varsa (örneğin Altıgen Açığa Çıkarma Mesafesi ile doldurulmuş arazi) önem taşır.',
+          "Altıgen Açığa Çıkarma Mesafesi her altıgene doldurma sırasında kaydedilir, bu yüzden doldurmadan önce ayarlayın; sonradan değiştirmek haritada zaten bulunan altıgenleri etkilemez. Bir token ne kadar uzağı görürse görsün, bu altıgenleri açığa çıkarmak için en fazla o kadar altıgen uzakta olmalıdır; 0 olduğunda yalnızca bir token içlerine girince açığa çıkarlar. Bir sıradağ için: Altıgen Açığa Çıkarma Mesafesi'ni 0 yapın, dağları doldurun, ayarı yeniden boşaltın (sınırsız), ardından ötedeki araziyi doldurun. Görüş Mesafesi 3 ve Görüş Hattı açıkken grup çevresindeki açık araziyi görür, ama dağları ya da arkalarında olanları göremez. Her dağ altıgeni, bir token içine girdiğinde açığa çıkar.",
+          "Bakış modunda görüş alanındaki altıgenler kaybolmak yerine yarı saydam olur ve bir token içlerine girince kaldırılır. Bakış altındaki altıgenler Görüş Hattı'nı engellemez.",
+          'Roll20, token adlarını, çubuklarını ve auralarını altıgenlerin üzerine çizer. Örtülü Tokenleri Gizle açıkken, örtülü bir altıgenin altındaki tokenin oyunculara görünen adı, çubukları ve auraları token açığa çıkana kadar kapatılır; böylece gizli canavarlar kendilerini belli etmez. Token örtülüyken bunlardan birini açarsanız gizli kalır ve token açığa çıktığında açılır.',
+          "API, diğer modların yaptığı hareketleri bildirmez. TokenMod hareketleri otomatik olarak algılanır; diğer modlar için tokenleri seçip Keşfet'e tıklayın veya kendi modunuzdan Hexploration.revealAround(token) çağırın.",
         ],
       },
       locations: {
         heading: 'Adlandırılmış Altıgenler ve Konumlar',
         points: [
-          'Konum Olarak İşaretle, seçili jetonları gizli konumlara dönüştürür. Zaten bir altıgenin altında olan jeton hemen gizlenir; diğerlerini onları kaplayan bir sonraki doldurma gizler.',
-          "white-tower (beyaz kule) durum işaretçisi olan jetonlar da sürüm 1'de olduğu gibi doldurma sırasında konum sayılır.",
-          'Gizli konum jetonları GM katmanına taşınır. Altıgenleri açığa çıktığında adları görünür şekilde kendi katmanlarına (jeton ya da harita katmanı) dönerler ve keşifleri duyurulur.',
-          "Altıgeni Adlandır, bir altıgene jeton olmadan ad verir. GM, adı GM katmanında bir etiket olarak görür; altıgen açığa çıktığında ad duyurulur. Jumpgate, GM katmanını ön plan katmanının altına çizer; bu nedenle Jumpgate'te etiketler yalnızca Altıgen Katmanı jeton katmanına ayarlıyken görünür.",
+          'Konum Olarak İşaretle, seçili tokenleri gizli konumlara dönüştürür. Zaten bir altıgenin altında olan token hemen gizlenir; diğerlerini onları kaplayan bir sonraki doldurma gizler.',
+          "white-tower (beyaz kule) durum işaretçisi olan tokenler da sürüm 1'de olduğu gibi doldurma sırasında konum sayılır.",
+          'Gizli konum tokenleri GM katmanına taşınır. Altıgenleri açığa çıktığında adları görünür şekilde kendi katmanlarına (token ya da harita katmanı) dönerler ve keşifleri duyurulur.',
+          "Altıgeni Adlandır, bir altıgene token olmadan ad verir. GM, adı GM katmanında bir etiket olarak görür; altıgen açığa çıktığında ad duyurulur. Jumpgate, GM katmanını ön plan katmanının altına çizer; bu nedenle Jumpgate'te etiketler yalnızca Altıgen Katmanı token katmanına ayarlıyken görünür.",
           "Keşifleri Duyur, duyuruyu herkesin mi, yalnızca GM'nin mi yoksa hiç kimsenin mi göreceğini belirler. Keşifleri Pingle ayrıca oyuncuların görünümünü konuma taşır.",
         ],
       },
@@ -9640,15 +9638,15 @@ const HexplorationMod = (() => {
         heading: 'İğneler, Alanlar, Gizli Yerler ve Kâşifler',
         points: [
           'Konum Olarak İşaretle harita iğnelerinde de çalışır. İğnenin altıgeni örtülüyken iğneyi yalnızca GM görür; altıgen açığa çıktığında iğne yeniden görünür ve başlığı duyurulur.',
-          'Birden çok altıgeni kaplayan bir konum jetonu, köy ya da orman gibi bir alan konumudur. Bu altıgenlerin hepsinin altına gizlenir ve herhangi birinin açığa çıkması tüm alanı açığa çıkarır.',
-          "Gizli Yer, seçili altıgenleri adlandırır ve gizli yerlerin nerede olduğunu görebilmeniz için GM katmanında her birinin üzerine kırmızı bir nişangâh çizer. Bir yer bulunduğunda duyurulur; nişangâhı griye döner ve GM için kalır. Adı boş bir Gizli Yer, bulunmuş olsun olmasın yerleri kaldırır. Ad etiketlerinde olduğu gibi, Jumpgate'te nişangâhlar örtülü altıgenlerin üzerinde yalnızca Altıgen Katmanı jeton katmanına ayarlıyken görünür.",
-          'Kâşif, seçili jetonların neyi temsil ederlerse etsinler ve onları kim kontrol ederse etsin altıgenleri açığa çıkarmasını sağlar; böylece karakter jetonu yerine bir ev, araba, gemi ya da grup işareti keşif yapabilir. Kâşifler jeton katmanında ya da harita katmanında olabilir.',
+          'Birden çok altıgeni kaplayan bir konum tokeni, köy ya da orman gibi bir alan konumudur. Bu altıgenlerin hepsinin altına gizlenir ve herhangi birinin açığa çıkması tüm alanı açığa çıkarır.',
+          "Gizli Yer, seçili altıgenleri adlandırır ve gizli yerlerin nerede olduğunu görebilmeniz için GM katmanında her birinin üzerine kırmızı bir nişangâh çizer. Bir yer bulunduğunda duyurulur; nişangâhı griye döner ve GM için kalır. Adı boş bir Gizli Yer, bulunmuş olsun olmasın yerleri kaldırır. Ad etiketlerinde olduğu gibi, Jumpgate'te nişangâhlar örtülü altıgenlerin üzerinde yalnızca Altıgen Katmanı token katmanına ayarlıyken görünür.",
+          'Kâşif, seçili tokenlerin neyi temsil ederlerse etsinler ve onları kim kontrol ederse etsin altıgenleri açığa çıkarmasını sağlar; böylece karakter tokeni yerine bir ev, araba, gemi ya da grup işareti keşif yapabilir. Kâşifler token katmanında ya da harita katmanında olabilir.',
         ],
       },
       settings: {
         heading: 'Ayarlar',
         intro:
-          'Ayarları !hexploration set ile (veya Ayarlar düğmesiyle) değiştirin. Altıgen Katmanı, Açığa Çıkaran Jetonlar ve Dil, modun ayarlar sayfasından da ayarlanabilir.',
+          'Ayarları !hexploration set ile (veya Ayarlar düğmesiyle) değiştirin. Altıgen Katmanı, Açığa Çıkaran Tokenler ve Dil, modun ayarlar sayfasından da ayarlanabilir.',
         colKey: 'Anahtar',
         colName: 'Ayar',
         colDesc: 'Açıklama',
@@ -9658,18 +9656,18 @@ const HexplorationMod = (() => {
         heading: 'Jumpgate ve Legacy',
         points: [
           'Hexploration, oyunun hangi motoru kullandığını belirler ve uygun türde şekil çizer. İki düzenleyiciden herhangi birinde çizilen şekiller doldurulabilir.',
-          'Altıgen Katmanı Otomatik olarak ayarlandığında altıgenler ön plan katmanına, jetonların üzerine çizilir; böylece oyuncular altında ne olduğunu göremez. Ön plan katmanı kullanılamıyorsa onun yerine jeton katmanı kullanılır.',
-          "Jumpgate matematiksel olarak düzgün altıgenler çizer; bunların şekli Legacy altıgenlerinden biraz farklıdır. Altıgenler sayfanın ızgarasıyla hizalı değilse bir jetonu bir altıgenin merkezine yapıştırın, seçin ve Kalibre Et'e tıklayın. Altıgen boyutunu da düzeltmek için aynı satırdaki (Hex V) veya sütundaki (Hex H) komşu altıgenlerde iki jeton seçin.",
-          "Bir sayfa veya oyun kopyalandığında altıgenleri yeni kimlikler alır. Onları ad etiketleri ve konum jetonlarıyla birlikte yeniden bulmak için sayfada Yeniden Tara'yı çalıştırın.",
+          'Altıgen Katmanı Otomatik olarak ayarlandığında altıgenler ön plan katmanına, tokenlerin üzerine çizilir; böylece oyuncular altında ne olduğunu göremez. Ön plan katmanı kullanılamıyorsa onun yerine token katmanı kullanılır.',
+          "Jumpgate matematiksel olarak düzgün altıgenler çizer; bunların şekli Legacy altıgenlerinden biraz farklıdır. Altıgenler sayfanın ızgarasıyla hizalı değilse bir tokeni bir altıgenin merkezine yapıştırın, seçin ve Kalibre Et'e tıklayın. Altıgen boyutunu da düzeltmek için aynı satırdaki (Hex V) veya sütundaki (Hex H) komşu altıgenlerde iki token seçin.",
+          "Bir sayfa veya oyun kopyalandığında altıgenleri yeni kimlikler alır. Onları ad etiketleri ve konum tokenleriyle birlikte yeniden bulmak için sayfada Yeniden Tara'yı çalıştırın.",
         ],
       },
       upgrading: {
         heading: "Sürüm 1'den Yükseltme",
         points: [
           "Sürüm 2'nin artık PathMath, MatrixMath, Vector Math veya HTML Builder'a ihtiyacı yok. Başka bir mod kullanmıyorsa bunları kaldırabilirsiniz.",
-          'Mevcut altıgen haritalar, adlar, konum jetonları ve ayarlar ilk başlangıçta otomatik olarak yükseltilir.',
+          'Mevcut altıgen haritalar, adlar, konum tokenleri ve ayarlar ilk başlangıçta otomatik olarak yükseltilir.',
           'Hexploration_menu makrosu dahil sürüm 1 komutları hâlâ çalışır.',
-          "Sürüm 1, bir karakteri temsil eden her jetonun altıgenleri açığa çıkarmasına izin veriyordu. Bu davranışı korumak için Açığa Çıkaran Jetonlar'ı Karakter jetonları olarak ayarlayın.",
+          "Sürüm 1, bir karakteri temsil eden her tokenin altıgenleri açığa çıkarmasına izin veriyordu. Bu davranışı korumak için Açığa Çıkaran Tokenler'i Karakter tokenleri olarak ayarlayın.",
         ],
         colV1: 'Sürüm 1 komutu',
         colV2: 'Sürüm 2 komutu',
@@ -9677,8 +9675,8 @@ const HexplorationMod = (() => {
       troubleshooting: {
         heading: 'Sorun Giderme',
         points: [
-          'Bir jeton hareket ettiğinde hiçbir şey olmuyor: jetonun jeton katmanında olduğunu ve Açığa Çıkaran Jetonlar ayarına uyduğunu, sayfada da altıgenler bulunduğunu (!hexploration status) kontrol edin.',
-          "Altıgenler ızgaradan kaymış: Kalibre Et'i kullanın, ardından haritanın farklı yerlerindeki birkaç altıgeni bir jetonla kontrol edin.",
+          'Bir token hareket ettiğinde hiçbir şey olmuyor: tokenin token katmanında olduğunu ve Açığa Çıkaran Tokenler ayarına uyduğunu, sayfada da altıgenler bulunduğunu (!hexploration status) kontrol edin.',
+          "Altıgenler ızgaradan kaymış: Kalibre Et'i kullanın, ardından haritanın farklı yerlerindeki birkaç altıgeni bir tokenle kontrol edin.",
           "Bir sayfayı veya oyunu kopyaladıktan sonra altıgenler açığa çıkmıyor: sayfada Yeniden Tara'yı çalıştırın.",
           'Doldur, alanda altıgen merkezi olmadığını söylüyor: şekil en az bir altıgenin merkezini içermelidir.',
           'Diğer her durumda API konsolu günlüğünü kontrol edin ve yardım isterken oradaki mesajları ekleyin.',
@@ -9784,7 +9782,7 @@ const HexplorationMod = (() => {
       },
       announce: {
         all: 'Усі',
-        gm: 'Лише Майстер',
+        gm: 'Лише майстер',
         off: 'Вимкнено',
       },
       orientation: {
@@ -9816,7 +9814,7 @@ const HexplorationMod = (() => {
       },
       labelColor: {
         label: 'Колір підписів',
-        desc: 'Колір підписів із назвами на іменованих гексах, які бачить лише Майстер.',
+        desc: 'Колір підписів із назвами на іменованих гексах, які бачить лише майстер.',
       },
       glimpseColor: {
         label: 'Колір проблиску',
@@ -9860,7 +9858,7 @@ const HexplorationMod = (() => {
       },
       showReadyMessage: {
         label: 'Показувати повідомлення про готовність під час запуску',
-        desc: 'Під час кожного запуску пісочниці API Майстер пошепки отримує коротку картку з кнопками «Меню», «Довідка» й «Налаштування».',
+        desc: 'Під час кожного запуску пісочниці API майстер пошепки отримує коротку картку з кнопками «Меню», «Довідка» й «Налаштування».',
       },
       hideCoveredTokens: {
         label: 'Ховати токени під гексами',
@@ -9899,7 +9897,7 @@ const HexplorationMod = (() => {
       marked:
         'Локації, приховані в наявних гексах: {attached}. Чекають на наступну заливку, яка їх накриє: {pending}.',
       unmarked: 'Токени, які більше не є локаціями: {count}.',
-      placed: 'Приховані місця з назвою «{name}»: {count}. Їхні приціли на шарі Майстра.',
+      placed: 'Приховані місця з назвою «{name}»: {count}. Їхні приціли на шарі майстра.',
       placesRemoved: 'Видалено прихованих місць: {count}.',
       explorersSet: 'Токени-дослідники: {count}. Розкрито гексів: {revealed}.',
       explorersCleared: 'Токени, які більше не є дослідниками: {count}.',
@@ -9972,7 +9970,7 @@ const HexplorationMod = (() => {
       mark: 'Перетворити виділені токени на приховані локації.',
       unmark: 'Виділені токени перестають бути прихованими локаціями.',
       place:
-        'Зробити виділені гекси (або гекси під виділеними токенами чи пінами) прихованими місцями, позначеними прицілом на шарі Майстра. Залиште назву порожньою, щоб видалити їх.',
+        'Зробити виділені гекси (або гекси під виділеними токенами чи пінами) прихованими місцями, позначеними прицілом на шарі майстра. Залиште назву порожньою, щоб видалити їх.',
       explorer:
         'Дозволити виділеним токенам розкривати гекси, хай що вони зображують: будинок, віз, корабель чи маркер загону.',
       explorerOff: 'Виділені токени перестають бути дослідниками.',
@@ -9994,7 +9992,7 @@ const HexplorationMod = (() => {
       revealDesc:
         'Виділіть гекси, фігури або токени, щоб розкрити їх або знову приховати. «Дослідити» розкриває гекси навколо виділених токенів, ніби вони туди перемістилися.',
       placesDesc:
-        'Виділіть токени або піни, щоб приховати їх як локації; виділіть гекси, щоб зробити приховане місце з прицілом Майстра; виділіть токен будинку чи корабля, щоб зробити його дослідником.',
+        'Виділіть токени або піни, щоб приховати їх як локації; виділіть гекси, щоб зробити приховане місце з прицілом майстра; виділіть токен будинку чи корабля, щоб зробити його дослідником.',
       toolsDesc:
         'Налаштування, перевизначення сторінок, статус, повторне сканування скопійованих сторінок і калібрування сітки.',
       footer: 'Повна інструкція — у роздатковому матеріалі «{help}».',
@@ -10021,15 +10019,15 @@ const HexplorationMod = (() => {
       commands: {
         heading: 'Команди',
         intro:
-          'Ці команди доступні лише Майстрові. Більшість із них діє на виділені об’єкти, решта — на сторінку, яку ви переглядаєте.',
-        mods: 'Інші моди, наприклад ScriptCards, теж можуть надсилати ці команди. Відповіді надходять Майстрові пошепки.',
+          'Ці команди доступні лише майстрові. Більшість із них діє на виділені об’єкти, решта — на сторінку, яку ви переглядаєте.',
+        mods: 'Інші моди, наприклад ScriptCards, теж можуть надсилати ці команди. Відповіді надходять майстрові пошепки.',
         colCommand: 'Команда',
         colDesc: 'Що робить',
       },
       revealing: {
         heading: 'Як працює розкриття',
         points: [
-          'Гекси розкривають лише токени на шарі токенів. Які саме, визначає налаштування «Токени, що розкривають»: типово це токени гравців, тож Майстер може пересувати монстрів, не відкриваючи мапу.',
+          'Гекси розкривають лише токени на шарі токенів. Які саме, визначає налаштування «Токени, що розкривають»: типово це токени гравців, тож майстер може пересувати монстрів, не відкриваючи мапу.',
           'Токен розкриває кожен гекс, який займає (великі токени займають кілька), а з увімкненим налаштуванням «Розкривати вздовж шляху» — і кожен гекс на маршруті, яким його перетягували, включно з проміжними точками.',
           '«Дальність огляду» розкриває гекси навколо кожного з цих гексів, починаючи з найближчих. Коли «Лінія видимості» ввімкнена, гекс не розкривається, доки між ним і токеном лежить закритий гекс. Ближчі гекси зазвичай розкриваються першими, тож на відкритій місцевості «Лінія видимості» нічого не змінює: вона важлива лише тоді, коли «Дальність огляду» становить 2 або більше і є гекси, що залишаються закритими, наприклад місцевість, залита з «Відстанню розкриття гексів».',
           '«Відстань розкриття гексів» записується в кожен гекс під час заливки, тому задайте її до заливки: якщо змінити її пізніше, гекси, що вже є на мапі, не зміняться. Щоб розкрити такі гекси, токен має бути не далі за цю кількість гексів від них, хоч би як далеко він бачив, а при 0 вони розкриваються, лише коли токен на них заходить. Гірський хребет: встановіть «Відстань розкриття гексів» на 0, залийте гори, знову очистьте значення (без обмеження), а потім залийте землі за ними. З «Дальністю огляду» 3 і ввімкненою «Лінією видимості» загін бачить відкриту місцевість навколо себе, але не гори й не те, що за ними. Кожен гірський гекс розкривається, коли на нього заходить токен.',
@@ -10043,17 +10041,17 @@ const HexplorationMod = (() => {
         points: [
           '«Позначити локацію» перетворює виділені токени на приховані локації. Токен, який уже лежить під гексом, ховається відразу; решту сховає наступна заливка, що їх накриє.',
           'Токени з маркером стану «біла вежа» (white-tower) під час заливки теж вважаються локаціями, як у версії 1.',
-          'Токени прихованих локацій переносяться на шар Майстра. Коли їхній гекс розкривається, вони повертаються на свій шар (токенів або мапи) з видимим ім’ям, а про їхнє виявлення оголошується.',
-          '«Назвати гекс» дає гексу назву без токена. Майстер бачить назву як підпис на шарі Майстра, а коли гекс розкривається, її оголошують. Jumpgate малює шар Майстра під шаром переднього плану, тому в Jumpgate підписи видно лише тоді, коли «Шар гексів» установлено на шар токенів.',
-          '«Оголошувати знахідки» визначає, чи бачитимуть оголошення всі, лише Майстер чи ніхто. «Пінгувати знахідки» ще й переносить погляд гравців до локації.',
+          'Токени прихованих локацій переносяться на шар майстра. Коли їхній гекс розкривається, вони повертаються на свій шар (токенів або мапи) з видимим ім’ям, а про їхнє виявлення оголошується.',
+          '«Назвати гекс» дає гексу назву без токена. Майстер бачить назву як підпис на шарі майстра, а коли гекс розкривається, її оголошують. Jumpgate малює шар майстра під шаром переднього плану, тому в Jumpgate підписи видно лише тоді, коли «Шар гексів» установлено на шар токенів.',
+          '«Оголошувати знахідки» визначає, чи бачитимуть оголошення всі, лише майстер чи ніхто. «Пінгувати знахідки» ще й переносить погляд гравців до локації.',
         ],
       },
       places: {
         heading: 'Піни, області, приховані місця й дослідники',
         points: [
-          '«Позначити локацію» працює і з пінами на мапі. Поки гекс піна закритий, пін бачить лише Майстер; коли гекс розкривається, пін знову з’являється, а його заголовок оголошується.',
+          '«Позначити локацію» працює і з пінами на мапі. Поки гекс піна закритий, пін бачить лише майстер; коли гекс розкривається, пін знову з’являється, а його заголовок оголошується.',
           'Токен локації, що займає кілька гексів, — це локація-область, наприклад село чи ліс. Він схований під усіма цими гексами, і розкриття будь-якого з них відкриває всю область.',
-          '«Приховане місце» дає назву виділеним гексам і малює над кожним червоний приціл на шарі Майстра, щоб було видно, де приховані місця. Коли місце знайдено, про нього оголошується, а його приціл сіріє й лишається для Майстра. «Приховане місце» з порожньою назвою видаляє місця, знайдені чи ні. Як і підписи, у Jumpgate приціли видно над закритими гексами, лише коли «Шар гексів» установлено на шар токенів.',
+          '«Приховане місце» дає назву виділеним гексам і малює над кожним червоний приціл на шарі майстра, щоб було видно, де приховані місця. Коли місце знайдено, про нього оголошується, а його приціл сіріє й лишається для майстра. «Приховане місце» з порожньою назвою видаляє місця, знайдені чи ні. Як і підписи, у Jumpgate приціли видно над закритими гексами, лише коли «Шар гексів» установлено на шар токенів.',
           '«Дослідник» дозволяє виділеним токенам розкривати гекси, хай що вони зображують і хто б ними не керував, тож замість токена персонажа досліджувати може будинок, віз, корабель чи маркер загону. Дослідники можуть бути на шарі токенів або на шарі мапи.',
         ],
       },
@@ -15006,6 +15004,17 @@ const HexplorationMod = (() => {
   const HANDOUT_NAME_KEYS = { help: 'buttons.help', deck: 'buttons.deck' };
   const ENGLISH_HANDOUT_NAMES = { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME };
 
+  // Command Deck names that earlier 2.1.0 translations gave the handout, before
+  // every Mod settled on one word per language (2026-12-12); still found and
+  // renamed.
+  const FORMER_DECK_NAMES = [
+    'Opdragdek',
+    'Befehlsdeck',
+    'Tableau de commandes',
+    'Plancia comandi',
+    'Opdrachtendeck',
+  ];
+
   /**
    * Returns a handout's name in a language, such as "Hexploration - Hilfe".
    *
@@ -15027,6 +15036,7 @@ const HexplorationMod = (() => {
     return new Set([
       ENGLISH_HANDOUT_NAMES[kind],
       ...SUPPORTED_LOCALES.map((locale) => handoutName(kind, locale)),
+      ...(kind === 'deck' ? FORMER_DECK_NAMES.map((name) => `${SCRIPT_NAME} - ${name}`) : []),
     ]);
   }
 

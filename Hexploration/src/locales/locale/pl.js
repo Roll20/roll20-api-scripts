@@ -1,6 +1,6 @@
 const TRANSLATION = {
   welcome: {
-    body: '**Hexploration {version}** jest gotowy. Narysuj kształty nad obszarem do ukrycia, zaznacz je i kliknij „Wypełnij”. Notatka „{deck}” ma przycisk dla każdego polecenia.',
+    body: '**Hexploration {version}** jest gotowy. Narysuj kształty nad obszarem do ukrycia, zaznacz je i kliknij „Wypełnij”. Materiał „{deck}” ma przycisk dla każdego polecenia.',
   },
   ready: {
     body: '**Hexploration {version}** jest gotowy.',
@@ -95,7 +95,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Język',
-      desc: 'Język menu, komunikatów i notatek.',
+      desc: 'Język menu, komunikatów i materiałów.',
     },
     hexLayer: {
       label: 'Warstwa heksów',
@@ -205,7 +205,7 @@ const TRANSLATION = {
       'Skalibrowano siatkę (krok kolumny {colStep}px, krok wiersza {rowStep}px). Ponowne skanowanie: zachowane {kept}, przeniesione {moved}, przejęte {adopted}.',
     calibrationReset:
       'Usunięto kalibrację. Ponowne skanowanie: zachowane {kept}, przeniesione {moved}, przejęte {adopted}.',
-    journalRebuilt: 'Notatki „{help}” i „{deck}” zostały utworzone na nowo.',
+    journalRebuilt: 'Materiały „{help}” i „{deck}” zostały utworzone na nowo.',
     migrated:
       'Twoje mapy heksowe z Hexploration 1.x zostały zaktualizowane. Jeśli ta gra została skopiowana z gry Legacy, uruchom „Skanuj ponownie” na każdej stronie z mapą heksową.',
     pruned:
@@ -280,9 +280,9 @@ const TRANSLATION = {
       'Dopasuj siatkę heksów do jednego lub dwóch zaznaczonych żetonów przyciągniętych do środków heksów.',
     calibrateReset: 'Usuń kalibrację bieżącej strony.',
     status: 'Pokaż, co Hexploration wie o bieżącej stronie.',
-    journal: 'Utwórz na nowo notatki „Pomoc” i „Panel poleceń”.',
+    journal: 'Utwórz na nowo materiały „Pomoc” i „Panel poleceń”.',
     help: 'Pokaż tę listę.',
-    handout: 'Pełne instrukcje znajdziesz w notatce „{name}”.',
+    handout: 'Pełne instrukcje znajdziesz w materiale „{name}”.',
   },
   deck: {
     drawDesc:
@@ -293,12 +293,12 @@ const TRANSLATION = {
       'Zaznacz żetony lub pinezki, aby ukryć je jako lokalizacje; zaznacz heksy, aby utworzyć ukryte miejsce z celownikiem MG; zaznacz żeton domu lub statku, aby uczynić go odkrywcą.',
     toolsDesc:
       'Ustawienia, nadpisania stron, status, ponowne skanowanie skopiowanych stron i kalibracja siatki.',
-    footer: 'Pełne instrukcje znajdziesz w notatce „{help}”.',
+    footer: 'Pełne instrukcje znajdziesz w materiale „{help}”.',
   },
   handout: {
     versionLabel: 'Wersja',
     subtitle: 'Eksploracja heks po heksie w Roll20',
-    footer: 'Notatka „{deck}” pozwala sterować wszystkim jednym kliknięciem.',
+    footer: 'Materiał „{deck}” pozwala sterować wszystkim jednym kliknięciem.',
     overview: {
       heading: 'Przegląd',
       body: 'Hexploration zakrywa mapę heksową nieprzezroczystymi heksami. Gdy drużyna się porusza, heksy, przez które przechodzi (oraz, jeśli chcesz, heksy wokół niej), są usuwane, więc mapa odsłania się heks po heksie. Pod heksami można ukryć lokalizacje, które zostaną ogłoszone po znalezieniu. Mod działa w grach Jumpgate i Legacy, na siatkach Hex (V) i Hex (H) dowolnej wielkości.',

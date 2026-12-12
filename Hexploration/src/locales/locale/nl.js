@@ -53,7 +53,7 @@ const TRANSLATION = {
     clearOverrides: 'Uitzonderingen wissen',
     confirmReset: 'Ja, alle hexen verwijderen',
     hideReady: 'Verbergen bij laden',
-    deck: 'Opdrachtendeck',
+    deck: 'Command Deck',
   },
   prompts: {
     name: 'Naam van de locatie (leeg laten om te wissen)',
@@ -79,7 +79,7 @@ const TRANSLATION = {
     },
     announce: {
       all: 'Iedereen',
-      gm: 'Alleen spelleider',
+      gm: 'Alleen GM',
       off: 'Uit',
     },
     orientation: {
@@ -111,7 +111,7 @@ const TRANSLATION = {
     },
     labelColor: {
       label: 'Labelkleur',
-      desc: 'Kleur van de naamlabels op benoemde hexen, die alleen de spelleider ziet.',
+      desc: 'Kleur van de naamlabels op benoemde hexen, die alleen de GM ziet.',
     },
     glimpseColor: {
       label: 'Doorkijkkleur',
@@ -155,7 +155,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Klaar-bericht tonen bij laden',
-      desc: 'Fluistert de spelleider bij elke start van de API-sandbox een korte kaart met de knoppen Menu, Help en Instellingen.',
+      desc: 'Fluistert de GM bij elke start van de API-sandbox een korte kaart met de knoppen Menu, Help en Instellingen.',
     },
     hideCoveredTokens: {
       label: 'Bedekte tokens verbergen',
@@ -194,8 +194,7 @@ const TRANSLATION = {
     marked:
       'Locaties verborgen in bestaande hexen: {attached}. Wachtend op de volgende vulling die ze bedekt: {pending}.',
     unmarked: 'Tokens die geen locatie meer zijn: {count}.',
-    placed:
-      'Verborgen plekken met de naam ‘{name}’: {count}. Hun vizieren staan op de spelleiderslaag.',
+    placed: 'Verborgen plekken met de naam ‘{name}’: {count}. Hun vizieren staan op de GM-laag.',
     placesRemoved: 'Verwijderde verborgen plekken: {count}.',
     explorersSet: 'Verkennertokens: {count}. Onthulde hexen: {revealed}.',
     explorersCleared: 'Tokens die geen verkenner meer zijn: {count}.',
@@ -269,7 +268,7 @@ const TRANSLATION = {
     mark: 'Van de geselecteerde tokens verborgen locaties maken.',
     unmark: 'De geselecteerde tokens zijn geen verborgen locaties meer.',
     place:
-      'Van de geselecteerde hexen (of de hexen onder de geselecteerde tokens of pins) verborgen plekken maken, gemarkeerd met een vizier op de spelleiderslaag. Laat de naam leeg om ze te verwijderen.',
+      'Van de geselecteerde hexen (of de hexen onder de geselecteerde tokens of pins) verborgen plekken maken, gemarkeerd met een vizier op de GM-laag. Laat de naam leeg om ze te verwijderen.',
     explorer:
       'De geselecteerde tokens hexen laten onthullen, wat ze ook voorstellen: een huis, een wagen, een schip of een groepsmarker.',
     explorerOff: 'De geselecteerde tokens zijn geen verkenners meer.',
@@ -282,7 +281,7 @@ const TRANSLATION = {
       'Het hexraster uitlijnen op een of twee geselecteerde tokens die op hexmiddelpunten zijn uitgelijnd.',
     calibrateReset: 'De kalibratie van de huidige pagina verwijderen.',
     status: 'Tonen wat Hexploration over de huidige pagina weet.',
-    journal: 'De hand-outs Help en Opdrachtendeck opnieuw maken.',
+    journal: 'De hand-outs Help en Command Deck opnieuw maken.',
     help: 'Deze lijst tonen.',
     handout: 'De volledige uitleg staat in de hand-out ‘{name}’.',
   },
@@ -292,7 +291,7 @@ const TRANSLATION = {
     revealDesc:
       'Selecteer hexen, vormen of tokens om ze te onthullen of weer te bedekken. Verkennen onthult rond de geselecteerde tokens alsof ze bewogen hebben.',
     placesDesc:
-      'Selecteer tokens of pins om ze als locatie te verbergen; hexen voor een verborgen plek met een vizier voor de spelleider; of een huis- of scheepstoken om er een verkenner van te maken.',
+      'Selecteer tokens of pins om ze als locatie te verbergen; hexen voor een verborgen plek met een vizier voor de GM; of een huis- of scheepstoken om er een verkenner van te maken.',
     toolsDesc:
       'Instellingen, pagina-uitzonderingen, status, opnieuw scannen van gekopieerde pagina’s en het raster kalibreren.',
     footer: 'De volledige uitleg staat in de hand-out ‘{help}’.',
@@ -311,7 +310,7 @@ const TRANSLATION = {
       steps: [
         'Open een pagina waarvan het raster op Hex (V) of Hex (H) staat.',
         'Teken een of meer vormen (veelhoek, rechthoek, ellips of vrije vorm) rond het gebied dat je wilt verbergen.',
-        'Selecteer de vormen en klik op Vullen in het Opdrachtendeck (of typ !hexploration fill). De vormen worden vervangen door hexen.',
+        'Selecteer de vormen en klik op Vullen in het Command Deck (of typ !hexploration fill). De vormen worden vervangen door hexen.',
         'Optioneel: selecteer vóór het vullen tokens voor belangrijke plaatsen en klik op Locatie markeren. Ze worden onder de hexen verborgen en aangekondigd zodra ze worden ontdekt.',
         'Verplaats een spelertoken. Elke hex waar hij doorheen gaat, en de hexen binnen zijn Zichtafstand, worden onthuld.',
       ],
@@ -319,15 +318,15 @@ const TRANSLATION = {
     commands: {
       heading: 'Opdrachten',
       intro:
-        'Alleen de spelleider kan deze opdrachten gebruiken. De meeste werken op de geselecteerde objecten; de rest op de pagina die je bekijkt.',
-      mods: 'Andere mods, zoals ScriptCards, kunnen deze opdrachten ook sturen. Hun antwoorden worden naar de spelleider gefluisterd.',
+        'Alleen de GM kan deze opdrachten gebruiken. De meeste werken op de geselecteerde objecten; de rest op de pagina die je bekijkt.',
+      mods: 'Andere mods, zoals ScriptCards, kunnen deze opdrachten ook sturen. Hun antwoorden worden naar de GM gefluisterd.',
       colCommand: 'Opdracht',
       colDesc: 'Wat het doet',
     },
     revealing: {
       heading: 'Hoe onthullen werkt',
       points: [
-        'Alleen tokens op de tokenlaag onthullen hexen. Welke tokens meetellen, bepaal je met Onthullende tokens: standaard spelertokens, zodat de spelleider monsters kan verplaatsen zonder de kaart te onthullen.',
+        'Alleen tokens op de tokenlaag onthullen hexen. Welke tokens meetellen, bepaal je met Onthullende tokens: standaard spelertokens, zodat de GM monsters kan verplaatsen zonder de kaart te onthullen.',
         'Een token onthult elke hex die hij bedekt (grote tokens bedekken er meerdere) en, met Langs de route onthullen aan, elke hex op de route waarlangs hij is gesleept, tussenpunten inbegrepen.',
         'Zichtafstand onthult de hexen rond elk van die hexen, de dichtstbijzijnde eerst. Met Zichtlijn aan wordt een hex niet onthuld zolang er een bedekte hex tussen die hex en de token ligt. Omdat dichterbij gelegen hexen meestal eerst worden onthuld, verandert Zichtlijn in open terrein niets: het telt alleen bij een Zichtafstand van 2 of meer en bij hexen die bedekt blijven, zoals terrein dat met een Onthulafstand is gevuld.',
         'De Onthulafstand wordt bij het vullen in elke hex opgeslagen, dus stel hem in vóór het vullen; later wijzigen heeft geen effect op hexen die al op de kaart liggen. Een token moet binnen dat aantal hexen staan om ze te onthullen, hoe ver hij ook kan kijken, en bij 0 worden ze alleen onthuld als je erin stapt. Voor een bergketen: zet de Onthulafstand op 0, vul de bergen, maak hem weer leeg en vul daarna het land erachter. Met Zichtafstand 3 en Zichtlijn aan ziet de groep het open terrein om zich heen, maar niet de bergen of wat erachter ligt. Elke berghex wordt pas onthuld als een token erin stapt.',
@@ -341,17 +340,17 @@ const TRANSLATION = {
       points: [
         'Locatie markeren maakt van de geselecteerde tokens verborgen locaties. Een token die al onder een hex ligt, wordt meteen verborgen; anders verbergt de volgende vulling die hem bedekt hem.',
         'Tokens met de statusmarker witte toren worden bij het vullen ook als locatie behandeld, zoals in versie 1.',
-        'Verborgen locatietokens worden naar de spelleiderslaag verplaatst. Wordt hun hex onthuld, dan gaan ze terug naar hun eigen laag (token- of kaartlaag) met hun naam zichtbaar, en wordt hun ontdekking aangekondigd.',
-        'Hex benoemen geeft een hex een naam, zonder token. De spelleider ziet de naam als label op de spelleiderslaag, en de naam wordt aangekondigd zodra de hex wordt onthuld. Jumpgate tekent de spelleiderslaag onder de voorgrondlaag, dus in Jumpgate zijn de labels alleen zichtbaar als Hexlaag op de tokenlaag staat.',
-        'Ontdekkingen aankondigen bepaalt of iedereen, alleen de spelleider of niemand de aankondiging ziet. Ontdekkingen pingen brengt bovendien het beeld van de spelers naar de locatie.',
+        'Verborgen locatietokens worden naar de GM-laag verplaatst. Wordt hun hex onthuld, dan gaan ze terug naar hun eigen laag (token- of kaartlaag) met hun naam zichtbaar, en wordt hun ontdekking aangekondigd.',
+        'Hex benoemen geeft een hex een naam, zonder token. De GM ziet de naam als label op de GM-laag, en de naam wordt aangekondigd zodra de hex wordt onthuld. Jumpgate tekent de GM-laag onder de voorgrondlaag, dus in Jumpgate zijn de labels alleen zichtbaar als Hexlaag op de tokenlaag staat.',
+        'Ontdekkingen aankondigen bepaalt of iedereen, alleen de GM of niemand de aankondiging ziet. Ontdekkingen pingen brengt bovendien het beeld van de spelers naar de locatie.',
       ],
     },
     places: {
       heading: 'Pins, gebieden, verborgen plekken en verkenners',
       points: [
-        'Locatie markeren werkt ook met kaartpins. Zolang de hex bedekt is, ziet alleen de spelleider de pin; wordt de hex onthuld, dan verschijnt de pin weer en wordt de titel aangekondigd.',
+        'Locatie markeren werkt ook met kaartpins. Zolang de hex bedekt is, ziet alleen de GM de pin; wordt de hex onthuld, dan verschijnt de pin weer en wordt de titel aangekondigd.',
         'Een locatietoken die meerdere hexen bedekt, is een gebiedslocatie, zoals een dorp of een bos. Hij wordt onder al die hexen verborgen, en zodra er één wordt onthuld, komt het hele gebied tevoorschijn.',
-        'Verborgen plek geeft de geselecteerde hexen een naam en tekent op de spelleiderslaag een rood vizier over elk ervan, zodat je ziet waar verborgen plekken liggen. Wordt een plek gevonden, dan wordt die aangekondigd; het vizier wordt grijs en blijft zichtbaar voor de spelleider. Verborgen plek met een lege naam verwijdert de plekken, gevonden of niet. Net als naamlabels zijn vizieren in Jumpgate boven bedekte hexen alleen zichtbaar als Hexlaag op de tokenlaag staat.',
+        'Verborgen plek geeft de geselecteerde hexen een naam en tekent op de GM-laag een rood vizier over elk ervan, zodat je ziet waar verborgen plekken liggen. Wordt een plek gevonden, dan wordt die aangekondigd; het vizier wordt grijs en blijft zichtbaar voor de GM. Verborgen plek met een lege naam verwijdert de plekken, gevonden of niet. Net als naamlabels zijn vizieren in Jumpgate boven bedekte hexen alleen zichtbaar als Hexlaag op de tokenlaag staat.',
         'Verkenner laat de geselecteerde tokens hexen onthullen, wat ze ook voorstellen en wie ze ook bestuurt, zodat een huis, wagen, schip of groepsmarker kan verkennen in plaats van een personagetoken. Verkenners mogen op de tokenlaag of de kaartlaag staan.',
       ],
     },

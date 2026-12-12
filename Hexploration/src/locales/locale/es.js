@@ -1,6 +1,6 @@
 const TRANSLATION = {
   welcome: {
-    body: '**Hexploration {version}** está listo. Dibuja formas sobre la zona que quieres ocultar, selecciónalas y haz clic en Rellenar. El folleto «{deck}» tiene un botón para cada comando.',
+    body: '**Hexploration {version}** está listo. Dibuja formas sobre la zona que quieres ocultar, selecciónalas y haz clic en Rellenar. El documento «{deck}» tiene un botón para cada comando.',
   },
   ready: {
     body: '**Hexploration {version}** está listo.',
@@ -95,7 +95,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Idioma',
-      desc: 'Idioma de los menús, mensajes y folletos.',
+      desc: 'Idioma de los menús, mensajes y documentos.',
     },
     hexLayer: {
       label: 'Capa de hexágonos',
@@ -205,7 +205,7 @@ const TRANSLATION = {
       'Cuadrícula calibrada (paso de columna {colStep}px, paso de fila {rowStep}px). Reescaneo: conservados {kept}, reubicados {moved}, adoptados {adopted}.',
     calibrationReset:
       'Calibración eliminada. Reescaneo: conservados {kept}, reubicados {moved}, adoptados {adopted}.',
-    journalRebuilt: 'Se han vuelto a crear los folletos «{help}» y «{deck}».',
+    journalRebuilt: 'Se han vuelto a crear los documentos «{help}» y «{deck}».',
     migrated:
       'Tus mapas de hexágonos de Hexploration 1.x se han actualizado. Si esta partida se copió de una partida Legacy, usa Reescanear en cada página con mapa de hexágonos.',
     pruned:
@@ -282,9 +282,9 @@ const TRANSLATION = {
       'Alinear la cuadrícula de hexágonos con una o dos fichas seleccionadas ajustadas al centro de hexágonos.',
     calibrateReset: 'Quitar la calibración de la página actual.',
     status: 'Mostrar lo que Hexploration sabe de la página actual.',
-    journal: 'Volver a crear los folletos Ayuda y Panel de comandos.',
+    journal: 'Volver a crear los documentos Ayuda y Panel de comandos.',
     help: 'Mostrar esta lista.',
-    handout: 'Las instrucciones completas están en el folleto «{name}».',
+    handout: 'Las instrucciones completas están en el documento «{name}».',
   },
   deck: {
     drawDesc:
@@ -295,12 +295,12 @@ const TRANSLATION = {
       'Selecciona fichas o chinchetas para ocultarlas como lugares; hexágonos para un sitio oculto con retícula del DJ; o una ficha de casa o barco para convertirla en exploradora.',
     toolsDesc:
       'Configuración, excepciones de página, estado, reescaneo de páginas copiadas y calibración de la cuadrícula.',
-    footer: 'Las instrucciones completas están en el folleto «{help}».',
+    footer: 'Las instrucciones completas están en el documento «{help}».',
   },
   handout: {
     versionLabel: 'Versión',
     subtitle: 'Exploración hexágono a hexágono para Roll20',
-    footer: 'Usa el folleto «{deck}» para tener todo a un clic.',
+    footer: 'Usa el documento «{deck}» para tener todo a un clic.',
     overview: {
       heading: 'Descripción general',
       body: 'Hexploration cubre un mapa de hexágonos con hexágonos opacos. A medida que el grupo avanza, los hexágonos por los que pasa (y, si quieres, los que lo rodean) desaparecen, y el mapa se va descubriendo hexágono a hexágono. Puedes esconder lugares bajo los hexágonos, que se anuncian cuando alguien los encuentra. Funciona en partidas de Jumpgate y Legacy, sobre cuadrículas Hex (V) y Hex (H) de cualquier tamaño.',

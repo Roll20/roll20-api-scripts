@@ -379,9 +379,9 @@ describe('when Roll20 does not do as it is asked', () => {
         .map((h) => h.attrs.name)
         .sort();
     game.command('!hexploration set language de');
-    assert.deepEqual(names(), ['Hexploration - Befehlsdeck', 'Hexploration - Hilfe'].sort());
+    assert.deepEqual(names(), ['Hexploration - Command Deck', 'Hexploration - Hilfe'].sort());
     assert.equal(help.attrs.name, 'Hexploration - Hilfe');
-    assert.match(deck.attrs.notes, /Befehlsdeck • v/);
+    assert.match(deck.attrs.notes, /Command Deck • v/);
     assert.match(reply(game, 'help'), /Hexploration - Hilfe/);
     game.ready();
     assert.equal(game.ofType('handout').length, 2);
@@ -396,6 +396,18 @@ describe('when Roll20 does not do as it is asked', () => {
     const help = game.ofType('handout').find((h) => h.attrs.name.endsWith('ヘルプ'));
     assert.ok(help);
     assert.ok(game.lastChat().includes(`journal.roll20.net/handout/${help.id}`));
+  });
+
+  it('a Command Deck saved under an earlier translated name is found and renamed', () => {
+    const game = start({ language: 'fr' });
+    const old = game
+      .ofType('handout')
+      .find((h) => h.attrs.name === 'Hexploration - Panneau de commandes');
+    old.attrs.name = 'Hexploration - Tableau de commandes';
+    game.command('!hexploration journal rebuild');
+    const decks = game.ofType('handout').filter((h) => /commandes|Command Deck/.test(h.attrs.name));
+    assert.deepEqual(decks, [old]);
+    assert.equal(old.attrs.name, 'Hexploration - Panneau de commandes');
   });
 
   it('copies under the English and the translated name are merged into one', () => {

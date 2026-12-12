@@ -1,6 +1,6 @@
 const TRANSLATION = {
   welcome: {
-    body: 'A **Hexploration {version}** készen áll. Rajzoljon alakzatokat az elrejtendő terület fölé, jelölje ki őket, és kattintson a „Kitöltés” gombra. A „{deck}” tájékoztatóban minden parancshoz van egy gomb.',
+    body: 'A **Hexploration {version}** készen áll. Rajzoljon alakzatokat az elrejtendő terület fölé, jelölje ki őket, és kattintson a „Kitöltés” gombra. A „{deck}” segédanyagban minden parancshoz van egy gomb.',
   },
   ready: {
     body: 'A **Hexploration {version}** készen áll.',
@@ -95,7 +95,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Nyelv',
-      desc: 'A menük, üzenetek és tájékoztatók nyelve.',
+      desc: 'A menük, üzenetek és segédanyagok nyelve.',
     },
     hexLayer: {
       label: 'Hatszögréteg',
@@ -205,7 +205,7 @@ const TRANSLATION = {
       'Rács kalibrálva (oszloplépés {colStep}px, sorlépés {rowStep}px). Újraszkennelés: megtartva {kept}, áthelyezve {moved}, átvéve {adopted}.',
     calibrationReset:
       'Kalibrálás törölve. Újraszkennelés: megtartva {kept}, áthelyezve {moved}, átvéve {adopted}.',
-    journalRebuilt: 'A „{help}” és a „{deck}” tájékoztató újra elkészült.',
+    journalRebuilt: 'A „{help}” és a „{deck}” segédanyag újra elkészült.',
     migrated:
       'A Hexploration 1.x hatszögtérképei frissültek. Ha ezt a játékot Legacy játékból másolták, futtassa az „Újraszkennelés” parancsot minden hatszögtérkép-oldalon.',
     pruned:
@@ -280,9 +280,9 @@ const TRANSLATION = {
       'A hatszögrács igazítása egy vagy két kijelölt, hatszögközéppontra illesztett tokenhez.',
     calibrateReset: 'Az aktuális oldal kalibrálásának törlése.',
     status: 'Megmutatja, mit tud a Hexploration az aktuális oldalról.',
-    journal: 'A „Súgó” és a „Parancspult” tájékoztató újraépítése.',
+    journal: 'A „Súgó” és a „Parancspult” segédanyag újraépítése.',
     help: 'Ez a lista.',
-    handout: 'A teljes útmutató a „{name}” tájékoztatóban található.',
+    handout: 'A teljes útmutató a „{name}” segédanyagban található.',
   },
   deck: {
     drawDesc:
@@ -293,12 +293,12 @@ const TRANSLATION = {
       'Jelöljön ki tokeneket vagy tűket, hogy helyszínként elrejtse őket; jelöljön ki hatszögeket egy KM-célkeresztes rejtett helyhez; jelöljön ki egy ház- vagy hajótokent, hogy felfedezővé tegye.',
     toolsDesc:
       'Beállítások, oldalszintű felülbírálások, állapot, a másolt oldalak újraszkennelése és a rács kalibrálása.',
-    footer: 'A teljes útmutatót a „{help}” tájékoztatóban találja.',
+    footer: 'A teljes útmutatót a „{help}” segédanyagban találja.',
   },
   handout: {
     versionLabel: 'Verzió',
     subtitle: 'Hatszögről hatszögre haladó felfedezés a Roll20-ban',
-    footer: 'Az egykattintásos vezérléshez használja a „{deck}” tájékoztatót.',
+    footer: 'Az egykattintásos vezérléshez használja a „{deck}” segédanyagot.',
     overview: {
       heading: 'Áttekintés',
       body: 'A Hexploration átlátszatlan hatszögekkel fedi le a hatszögtérképet. Ahogy a csapat halad, eltűnnek azok a hatszögek, amelyeken áthalad (és ha szeretné, a körülötte lévők is), így a térkép hatszögről hatszögre tárul fel. A hatszögek alá rejtett helyszíneket tehet, amelyeket megtalálásukkor a mod bejelent. Jumpgate és Legacy játékokban is működik, bármekkora Hex (V) és Hex (H) rácson.',

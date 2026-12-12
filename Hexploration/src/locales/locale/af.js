@@ -53,7 +53,7 @@ const TRANSLATION = {
     clearOverrides: 'Vee oorskrywings uit',
     confirmReset: 'Ja, verwyder alle seshoeke',
     hideReady: 'Versteek by laai',
-    deck: 'Opdragdek',
+    deck: 'Opdragpaneel',
   },
   prompts: {
     name: 'Liggingnaam (laat leeg om skoon te maak)',
@@ -79,7 +79,7 @@ const TRANSLATION = {
     },
     announce: {
       all: 'Almal',
-      gm: 'Slegs SL',
+      gm: 'Slegs GM',
       off: 'Af',
     },
     orientation: {
@@ -111,7 +111,7 @@ const TRANSLATION = {
     },
     labelColor: {
       label: 'Etiketkleur',
-      desc: 'Kleur van die naametikette wat net die SL sien, op benoemde seshoeke.',
+      desc: 'Kleur van die naametikette wat net die GM sien, op benoemde seshoeke.',
     },
     glimpseColor: {
       label: 'Glimpkleur',
@@ -155,7 +155,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Wys die gereed-boodskap by laai',
-      desc: "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
+      desc: "Fluister die GM 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
     },
     hideCoveredTokens: {
       label: 'Versteek bedekte tokens',
@@ -194,7 +194,7 @@ const TRANSLATION = {
     marked:
       'Liggings versteek in bestaande seshoeke: {attached}. Wag vir die volgende vulling wat hulle bedek: {pending}.',
     unmarked: 'Tokens wat nie meer liggings is nie: {count}.',
-    placed: 'Versteekte plekke benoem as "{name}": {count}. Hulle visiere is op die SL-laag.',
+    placed: 'Versteekte plekke benoem as "{name}": {count}. Hulle visiere is op die GM-laag.',
     placesRemoved: 'Versteekte plekke verwyder: {count}.',
     explorersSet: 'Verkennertokens: {count}. Seshoeke onthul: {revealed}.',
     explorersCleared: 'Tokens wat nie meer verkenners is nie: {count}.',
@@ -269,7 +269,7 @@ const TRANSLATION = {
     mark: 'Verander die geselekteerde tokens in versteekte liggings.',
     unmark: 'Die geselekteerde tokens is nie meer versteekte liggings nie.',
     place:
-      "Maak die geselekteerde seshoeke (of die seshoeke onder die geselekteerde tokens of spelde) versteekte plekke, gemerk met 'n visier op die SL-laag. Laat die naam leeg om hulle te verwyder.",
+      "Maak die geselekteerde seshoeke (of die seshoeke onder die geselekteerde tokens of spelde) versteekte plekke, gemerk met 'n visier op die GM-laag. Laat die naam leeg om hulle te verwyder.",
     explorer:
       "Laat die geselekteerde tokens seshoeke onthul, wat hulle ook al voorstel, soos 'n huis, wa, skip of groepmerker.",
     explorerOff: 'Die geselekteerde tokens is nie meer verkenners nie.',
@@ -282,7 +282,7 @@ const TRANSLATION = {
       'Belyn die seshoekrooster met een of twee geselekteerde tokens wat op seshoekmiddelpunte vasgeklik is.',
     calibrateReset: 'Verwyder die huidige bladsy se kalibrasie.',
     status: 'Wys wat Hexploration van die huidige bladsy weet.',
-    journal: 'Herbou die Hulp- en Opdragdek-uitdeelstukke.',
+    journal: 'Herbou die Hulp- en Opdragpaneel-uitdeelstukke.',
     help: 'Wys hierdie lys.',
     handout: 'Volledige instruksies is in die "{name}"-uitdeelstuk.',
   },
@@ -292,7 +292,7 @@ const TRANSLATION = {
     revealDesc:
       'Kies seshoeke, vorms of tokens om hulle te onthul of weer te bedek. Verken onthul rondom geselekteerde tokens asof hulle daarheen beweeg het.',
     placesDesc:
-      "Kies tokens of spelde om hulle as liggings te versteek; kies seshoeke vir 'n versteekte plek met 'n SL-visier; kies 'n huis- of skiptoken om dit 'n verkenner te maak.",
+      "Kies tokens of spelde om hulle as liggings te versteek; kies seshoeke vir 'n versteekte plek met 'n GM-visier; kies 'n huis- of skiptoken om dit 'n verkenner te maak.",
     toolsDesc:
       'Instellings, bladsy-oorskrywings, status, herskandering van gekopieerde bladsye en kalibrering van die rooster.',
     footer: 'Sien die "{help}"-uitdeelstuk vir volledige instruksies.',
@@ -311,7 +311,7 @@ const TRANSLATION = {
       steps: [
         "Maak 'n bladsy oop waarvan die rooster op Hex (V) of Hex (H) gestel is.",
         'Teken een of meer vorms (veelhoek, reghoek, ellips of vryhand) om die gebied wat jy wil versteek.',
-        'Kies die vorms en klik op Vul in die Opdragdek (of tik !hexploration fill). Die vorms word deur seshoeke vervang.',
+        'Kies die vorms en klik op Vul in die Opdragpaneel (of tik !hexploration fill). Die vorms word deur seshoeke vervang.',
         'Opsioneel: kies voor die vulling tokens vir belangrike plekke en klik op Merk ligging. Hulle word onder die seshoeke versteek en aangekondig wanneer hulle ontdek word.',
         "Beweeg 'n speler-token. Elke seshoek waardeur dit beweeg, en die seshoeke binne sy Sigafstand, word onthul.",
       ],
@@ -319,15 +319,15 @@ const TRANSLATION = {
     commands: {
       heading: 'Opdragte',
       intro:
-        'Slegs die SL kan hierdie opdragte gebruik. Die meeste werk op die geselekteerde voorwerpe; die res werk op die bladsy wat jy bekyk.',
-      mods: 'Ander Mods, soos ScriptCards, kan ook hierdie opdragte stuur. Hulle antwoorde word aan die SL gefluister.',
+        'Slegs die GM kan hierdie opdragte gebruik. Die meeste werk op die geselekteerde voorwerpe; die res werk op die bladsy wat jy bekyk.',
+      mods: 'Ander Mods, soos ScriptCards, kan ook hierdie opdragte stuur. Hulle antwoorde word aan die GM gefluister.',
       colCommand: 'Opdrag',
       colDesc: 'Wat dit doen',
     },
     revealing: {
       heading: 'Hoe onthulling werk',
       points: [
-        'Slegs tokens op die tokenlaag onthul seshoeke. Watter tokens tel, word deur Tokens wat onthul bepaal: by verstek speler-tokens, sodat die SL monsters kan skuif sonder om die kaart te ontbloot.',
+        'Slegs tokens op die tokenlaag onthul seshoeke. Watter tokens tel, word deur Tokens wat onthul bepaal: by verstek speler-tokens, sodat die GM monsters kan skuif sonder om die kaart te ontbloot.',
         "'n Token onthul elke seshoek wat dit bedek (groot tokens bedek verskeie) en, met Onthul langs pad aan, elke seshoek op die roete waarlangs dit gesleep is, insluitend tussenpunte.",
         "Sigafstand onthul die seshoeke rondom elk van daardie seshoeke, die naaste eerste. Met Siglyn aan word 'n seshoek nie onthul solank 'n bedekte seshoek tussen dit en die token lê nie. Nader seshoeke word gewoonlik eerste onthul, so in oop terrein verander Siglyn niks nie: dit maak slegs saak met 'n Sigafstand van 2 of meer en seshoeke wat bedek bly, soos terrein wat met 'n Seshoek-onthullingsafstand gevul is.",
         "Seshoek-onthullingsafstand word op elke seshoek gestoor wanneer dit gevul word, so stel dit in voordat jy vul; om dit later te verander, raak nie seshoeke wat reeds op die kaart is nie. 'n Token moet binne soveel seshoeke wees om hulle te onthul, hoe ver dit ook al kan sien, en met 0 word hulle slegs onthul deur hulle binne te gaan. Vir 'n bergreeks: stel Seshoek-onthullingsafstand op 0, vul die berge, stel dit terug na geen, en vul dan die land daaragter. Met Sigafstand 3 en Siglyn aan sien die groep die oop grond rondom hulle, maar nie die berge of wat agter hulle lê nie. Elke bergseshoek word onthul wanneer 'n token daarin instap.",
@@ -341,17 +341,17 @@ const TRANSLATION = {
       points: [
         "Merk ligging verander die geselekteerde tokens in versteekte liggings. 'n Token wat reeds onder 'n seshoek is, word dadelik versteek; anders word dit versteek deur die volgende vulling wat dit bedek.",
         'Tokens met die white-tower-statusmerker (wit toring) word ook as liggings hanteer wanneer jy vul, soos in weergawe 1.',
-        'Versteekte liggingtokens word na die SL-laag geskuif. Wanneer hul seshoek onthul word, keer hulle terug na hul eie laag (token- of kaartlaag) met hul naam sigbaar, en hul ontdekking word aangekondig.',
-        "Benoem seshoek gee 'n seshoek 'n naam sonder 'n token. Die naam word aan die SL gewys as 'n etiket op die SL-laag en aangekondig wanneer die seshoek onthul word. Jumpgate teken die SL-laag onder die voorgrondlaag, dus is die etikette in Jumpgate slegs sigbaar wanneer Seshoeklaag op die tokenlaag gestel is.",
-        'Kondig ontdekkings aan bepaal of almal, net die SL, of niemand die aankondiging sien nie. Ping ontdekkings skuif ook die spelers se uitsig na die ligging.',
+        'Versteekte liggingtokens word na die GM-laag geskuif. Wanneer hul seshoek onthul word, keer hulle terug na hul eie laag (token- of kaartlaag) met hul naam sigbaar, en hul ontdekking word aangekondig.',
+        "Benoem seshoek gee 'n seshoek 'n naam sonder 'n token. Die naam word aan die GM gewys as 'n etiket op die GM-laag en aangekondig wanneer die seshoek onthul word. Jumpgate teken die GM-laag onder die voorgrondlaag, dus is die etikette in Jumpgate slegs sigbaar wanneer Seshoeklaag op die tokenlaag gestel is.",
+        'Kondig ontdekkings aan bepaal of almal, net die GM, of niemand die aankondiging sien nie. Ping ontdekkings skuif ook die spelers se uitsig na die ligging.',
       ],
     },
     places: {
       heading: 'Spelde, gebiede, versteekte plekke en verkenners',
       points: [
-        'Merk ligging werk ook op kaartspelde. Terwyl sy seshoek bedek is, is die speld net vir die SL sigbaar; wanneer die seshoek onthul word, word die speld weer gewys en sy titel aangekondig.',
+        'Merk ligging werk ook op kaartspelde. Terwyl sy seshoek bedek is, is die speld net vir die GM sigbaar; wanneer die seshoek onthul word, word die speld weer gewys en sy titel aangekondig.',
         "'n Liggingtoken wat verskeie seshoeke bedek, is 'n gebiedligging, soos 'n dorpie of 'n woud. Dit word onder al daardie seshoeke versteek, en as enige een van hulle onthul word, word die hele gebied ontbloot.",
-        "Versteekte plek benoem die geselekteerde seshoeke en teken 'n rooi visier oor elkeen op die SL-laag, sodat jy kan sien waar versteekte plekke is. Wanneer 'n plek gevind word, word dit aangekondig, en sy visier word grys en bly vir die SL. Versteekte plek met 'n leë naam verwyder die plekke, gevind of nie. Soos naametikette wys visiere in Jumpgate net oor bedekte seshoeke wanneer Seshoeklaag op die tokenlaag gestel is.",
+        "Versteekte plek benoem die geselekteerde seshoeke en teken 'n rooi visier oor elkeen op die GM-laag, sodat jy kan sien waar versteekte plekke is. Wanneer 'n plek gevind word, word dit aangekondig, en sy visier word grys en bly vir die GM. Versteekte plek met 'n leë naam verwyder die plekke, gevind of nie. Soos naametikette wys visiere in Jumpgate net oor bedekte seshoeke wanneer Seshoeklaag op die tokenlaag gestel is.",
         "Verkenner laat die geselekteerde tokens seshoeke onthul, wat hulle ook al voorstel en wie hulle ook al beheer, sodat 'n huis, wa, skip of groepmerker in plaas van 'n karaktertoken kan verken. Verkenners kan op die tokenlaag of die kaartlaag wees.",
       ],
     },

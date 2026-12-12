@@ -53,7 +53,7 @@ const TRANSLATION = {
     clearOverrides: 'Effacer les exceptions',
     confirmReset: 'Oui, supprimer tous les hexagones',
     hideReady: 'Masquer au chargement',
-    deck: 'Tableau de commandes',
+    deck: 'Panneau de commandes',
   },
   prompts: {
     name: 'Nom du lieu (laissez vide pour effacer)',
@@ -284,7 +284,7 @@ const TRANSLATION = {
       "Aligner la grille d'hexagones sur un ou deux jetons sélectionnés, aimantés au centre d'hexagones.",
     calibrateReset: 'Supprimer le calibrage de la page actuelle.',
     status: "Afficher ce qu'Hexploration sait de la page actuelle.",
-    journal: 'Recréer les documents Aide et Tableau de commandes.',
+    journal: 'Recréer les documents Aide et Panneau de commandes.',
     help: 'Afficher cette liste.',
     handout: 'Les instructions complètes sont dans le document « {name} ».',
   },
@@ -313,7 +313,7 @@ const TRANSLATION = {
       steps: [
         'Ouvrez une page dont la grille est réglée sur Hex (V) ou Hex (H).',
         'Dessinez une ou plusieurs formes (polygone, rectangle, ellipse ou main levée) autour de la zone à cacher.',
-        'Sélectionnez les formes et cliquez sur Remplir dans le Tableau de commandes (ou tapez !hexploration fill). Les formes sont remplacées par des hexagones.',
+        'Sélectionnez les formes et cliquez sur Remplir dans le Panneau de commandes (ou tapez !hexploration fill). Les formes sont remplacées par des hexagones.',
         "Facultatif : avant de remplir, sélectionnez les jetons des lieux importants et cliquez sur Marquer un lieu. Ils sont cachés sous les hexagones et annoncés lorsqu'ils sont découverts.",
         "Déplacez un jeton de joueur. Chaque hexagone qu'il traverse, ainsi que les hexagones à sa Distance de vue, est révélé.",
       ],

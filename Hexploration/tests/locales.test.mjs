@@ -45,7 +45,41 @@ const SAME_AS_ENGLISH = {
   Help: 'nl',
   Credits: 'nl',
   Description: 'fr',
+  // The shared glossary keeps the Command Deck's name in English here.
+  'Command Deck': 'de nl',
 };
+
+// Every Mod uses one word per language for token, Command Deck, handout and
+// GM (mod-standardisation/shared-glossary.md, 2026-12-12). These are the
+// other words a translation used for them before, and must not use again.
+const OTHER_WORDS = {
+  af: [/\bSL\b/, /Opdragdek/],
+  ca: [/\bGM\b/, /\bMJ\b/],
+  cs: [/[Ll]eták/, /\bGM\b/],
+  da: [/\bSL\b/, /[Uu]ddelingsark/],
+  de: [/Befehlsdeck/, /Spielstein/, /\bGM\b/],
+  el: [/[Δδ]ιακριτικ/, /ΑΠ/, /έντυπ/],
+  es: [/[Ff]ollet/, /\bGM\b/],
+  fi: [/(?<!\p{L})[Mm]erk(ki|it|kien|in|kiä|kejä|kiin|illä|kitaso\p{L}*)(?!\p{L})/u, /\bGM\b/],
+  fr: [/Tableau de commandes/, /\bGM\b/, /couche/],
+  he: [/\bGM\b/],
+  hu: [/tájékoztató/, /\bGM\b/],
+  it: [/[Ss]egnalin/, /Plancia/, /Master/],
+  ja: [/配布資料/],
+  ko: [/유인물/],
+  nl: [/[Ss]pelleider/, /Opdrachtendeck/],
+  pl: [/[Nn]otat/, /\bGM\b/],
+  'pt-BR': [/[Ff]icha/],
+  'pt-PT': [/[Ff]icha/],
+  ru: [/ГМ/, /[Жж]етон/, /[Фф]ишк/],
+  sv: [/\bGM\b/, /utdelning/, /åhörarkopi/],
+  tr: [/[Jj]eton/, /[Bb]roşür/],
+  uk: [/[Жж]етон/, /ведуч/],
+  'zh-TW': [/令牌/],
+};
+
+// Finnish keeps "merkki" for a party marker, which is not a token.
+const NOT_A_TOKEN = /seurueen merkki/g;
 
 for (const [code, translation] of Object.entries(TRANSLATIONS)) {
   if (code === 'en-US') {
@@ -72,6 +106,13 @@ for (const [code, translation] of Object.entries(TRANSLATIONS)) {
           allowed.includes(code) || allowed.includes('*'),
           `${code}: ${path} is still "${text}"`
         );
+      }
+    }
+  });
+  test(`${code} uses the shared words for token, Command Deck, handout and GM`, () => {
+    for (const [path, text] of texts(translation)) {
+      for (const word of OTHER_WORDS[code] || []) {
+        assert.doesNotMatch(text.replaceAll(NOT_A_TOKEN, ''), word, `${code}: ${path}`);
       }
     }
   });

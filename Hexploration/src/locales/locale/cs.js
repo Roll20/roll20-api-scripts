@@ -1,6 +1,6 @@
 const TRANSLATION = {
   welcome: {
-    body: '**Hexploration {version}** je připraven. Nakreslete tvary přes oblast, kterou chcete skrýt, vyberte je a klikněte na „Vyplnit“. Leták „{deck}“ má tlačítko pro každý příkaz.',
+    body: '**Hexploration {version}** je připraven. Nakreslete tvary přes oblast, kterou chcete skrýt, vyberte je a klikněte na „Vyplnit“. Podklad „{deck}“ má tlačítko pro každý příkaz.',
   },
   ready: {
     body: '**Hexploration {version}** je připraven.',
@@ -95,7 +95,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Jazyk',
-      desc: 'Jazyk nabídek, zpráv a letáků.',
+      desc: 'Jazyk nabídek, zpráv a podkladů.',
     },
     hexLayer: {
       label: 'Vrstva hexů',
@@ -205,7 +205,7 @@ const TRANSLATION = {
       'Mřížka zkalibrována (krok sloupce {colStep}px, krok řádku {rowStep}px). Opětovné skenování: ponecháno {kept}, přeřazeno {moved}, převzato {adopted}.',
     calibrationReset:
       'Kalibrace odstraněna. Opětovné skenování: ponecháno {kept}, přeřazeno {moved}, převzato {adopted}.',
-    journalRebuilt: 'Letáky „{help}“ a „{deck}“ byly znovu vytvořeny.',
+    journalRebuilt: 'Podklady „{help}“ a „{deck}“ byly znovu vytvořeny.',
     migrated:
       'Vaše hexové mapy z Hexploration 1.x byly aktualizovány. Pokud byla tato hra zkopírována z hry Legacy, spusťte „Znovu skenovat“ na každé stránce s hexovou mapou.',
     pruned:
@@ -279,9 +279,9 @@ const TRANSLATION = {
       'Srovnat hexovou mřížku podle jednoho nebo dvou vybraných žetonů přichycených na středy hexů.',
     calibrateReset: 'Odstranit kalibraci aktuální stránky.',
     status: 'Zobrazit, co Hexploration ví o aktuální stránce.',
-    journal: 'Znovu vytvořit letáky „Nápověda“ a „Panel příkazů“.',
+    journal: 'Znovu vytvořit podklady „Nápověda“ a „Panel příkazů“.',
     help: 'Zobrazit tento seznam.',
-    handout: 'Úplný návod najdete v letáku „{name}“.',
+    handout: 'Úplný návod najdete v podkladu „{name}“.',
   },
   deck: {
     drawDesc:
@@ -292,12 +292,12 @@ const TRANSLATION = {
       'Vyberte žetony nebo špendlíky a skryjte je jako lokace; vyberte hexy pro skryté místo se zaměřovačem PJ; vyberte žeton domu nebo lodi a udělejte z něj průzkumníka.',
     toolsDesc:
       'Nastavení, přepsání stránek, stav, opětovné skenování zkopírovaných stránek a kalibrace mřížky.',
-    footer: 'Úplný návod najdete v letáku „{help}“.',
+    footer: 'Úplný návod najdete v podkladu „{help}“.',
   },
   handout: {
     versionLabel: 'Verze',
     subtitle: 'Průzkum hex po hexu pro Roll20',
-    footer: 'Pro ovládání jedním kliknutím použijte leták „{deck}“.',
+    footer: 'Pro ovládání jedním kliknutím použijte podklad „{deck}“.',
     overview: {
       heading: 'Přehled',
       body: 'Hexploration zakryje hexovou mapu neprůhlednými hexy. Jak se družina pohybuje, hexy, kterými prochází (a pokud chcete, i hexy kolem ní), mizí, takže se mapa odkrývá hex po hexu. Pod hexy můžete ukrýt lokace, které se po nalezení oznámí. Mod funguje ve hrách Jumpgate i Legacy, na mřížkách Hex (V) a Hex (H) libovolné velikosti.',
