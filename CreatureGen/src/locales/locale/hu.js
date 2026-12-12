@@ -8,7 +8,7 @@ export default {
   ready: {
     body: 'A CreatureGen {version} készen áll.',
     hint:
-      'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+      'Ha az API-homokozó minden indulásakor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
   },
   menu: {
     intro:
@@ -185,6 +185,10 @@ export default {
     cmbTitle: '{name}: harci manőver',
     cmb: 'HMB',
     cmd: 'HMV',
+    bab: 'BAB',
+    cr: 'CR',
+    xp: 'XP',
+    perception: 'Észlelés',
     attack: 'Támadás',
     damage: 'Sebzés',
     confirm: 'Kritikus megerősítése',
@@ -258,7 +262,7 @@ export default {
     debugGone: 'Az 1.32-es hibakeresési napló megszűnt. A problémák a Mod konzolba kerülnek.',
     handoutsRebuilt: 'A Súgó és a Command Deck kézirat újra elkészült.',
     templateMade:
-      'A(z) „{name}” kézirat elkészült a(z) {sheet} sablonból, és ki is választottam a beállításokban. Vedd ki a megjegyzésjelet a kívánt sorok elől, és módosítsd őket: a későbbi sorok felülírják a korábbiakat.',
+      'A(z) „{name}” kézirat elkészült a(z) {sheet} sablonból, és ki lett választva a beállításokban. Vedd ki a megjegyzésjelet a kívánt sorok elől, és módosítsd őket: a későbbi sorok felülírják a korábbiakat.',
     templateNotes: [
       'Ez a sablon egy beépítettre épül (lásd lent az extends sort).',
       'Ha módosítanád, hová kerül egy érték, másold a sorát # nélkül az extends sor alá, és írd át az attribútumot.',
@@ -387,7 +391,7 @@ export default {
         playersSeeHp: 'A játékosok láthatják az életerőpont-sávot.',
         showName: 'Megmutatja a lény nevét a tokenje alatt.',
         resize: 'A tokent a lény helyfoglalása vagy mérete szerint méretezi.',
-        vision: 'Látást ad a tokennek, az érzékeiből vett sötétlátással.',
+        vision: 'Látást ad a tokennek, az érzékeiből vett sötétlátással. A félhomálylátás 200%-ra állítja a fényszorzóját, így bármilyen fénynél kétszer olyan messzire lát.',
         defaultToken: 'Elmenti a tokent a napló alapértelmezett tokenjeként.',
         shareJournals:
           'Az azonos lényhez tartozó tokenek közös naplón osztoznak-e. match: ha a név és a statblokk is egyezik. name: egy napló névenként; az első napló marad, és a más statblokkú token ebből lesz beállítva. never: minden tokennek saját napló.',
@@ -398,7 +402,7 @@ export default {
         profile:
           'Melyik karakterlap saját mezőit töltse ki még: egy beépített sablon, vagy a saját sablon kéziratod.',
         showReadyMessage:
-          'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+          'Az API-homokozó minden indulásakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
       },
     },
     profiles: {

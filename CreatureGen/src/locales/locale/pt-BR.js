@@ -49,7 +49,7 @@ export default {
       roll: 'Rolar para cada token',
     },
     shareJournals: {
-      match: 'Compartilhar se o bloco de estatísticas for igual',
+      match: 'Compartilhar se o bloco for igual',
       name: 'Um diário por nome',
       never: 'Um diário para cada token',
     },
@@ -186,6 +186,10 @@ export default {
     cmbTitle: '{name}: manobra de combate',
     cmb: 'BMC',
     cmd: 'DMC',
+    bab: 'BBA',
+    cr: 'ND',
+    xp: 'XP',
+    perception: 'Percepção',
     attack: 'Ataque',
     damage: 'Dano',
     confirm: 'Confirmar crítico',
@@ -193,7 +197,7 @@ export default {
     threat: '(ameaça de crítico)',
     natural1: '(1 natural)',
     touch: 'toque',
-    flatFooted: 'surpreso',
+    flatFooted: 'desprevenido',
     plus: 'mais',
     for: 'dano',
     or: 'ou',
@@ -351,7 +355,7 @@ export default {
     statblocks: {
       title: 'Blocos de estatísticas',
       items: [
-        'O bloco de estatísticas precisa começar pela linha do nome e o ND, por exemplo “Troll CR 5”. O texto acima da linha do nome é mantido como descrição da criatura.',
+        'O bloco de estatísticas precisa começar pela linha do nome e o ND (CR), por exemplo “Troll CR 5”. O texto acima da linha do nome é mantido como descrição da criatura.',
         'São lidos os formatos do Archives of Nethys, do d20pfsrd, dos PDFs da Paizo e do Hero Lab, em maiúsculas ou minúsculas (DEFENSE ou Defense).',
         'Linhas quebradas por um PDF ou pelo Hero Lab são unidas de novo.',
         'As notas do Mestre podem ser texto simples, texto formatado ou formatadas como código.',
@@ -391,7 +395,7 @@ export default {
         playersSeeHp: 'Deixa os jogadores verem a barra de pontos de vida.',
         showName: 'Mostra o nome da criatura embaixo do token.',
         resize: 'Ajusta o tamanho do token pelo espaço ou tamanho da criatura.',
-        vision: 'Dá visão ao token, com visão no escuro a partir dos sentidos dele.',
+        vision: 'Dá visão ao token, com visão no escuro a partir dos sentidos dele. Visão na penumbra ajusta o multiplicador de luz dele para 200%, então ele enxerga o dobro da distância com qualquer luz.',
         defaultToken: 'Salva o token como token padrão do diário.',
         shareJournals:
           'Se os tokens da mesma criatura compartilham um único diário. match: quando o nome e o bloco de estatísticas são iguais. name: um diário por nome; o primeiro diário é mantido, e um token com outro bloco de estatísticas é configurado a partir dele. never: um diário para cada token.',
@@ -402,7 +406,7 @@ export default {
         profile:
           'Quais campos próprios de uma ficha de personagem preencher também: um modelo embutido ou o seu próprio folheto de modelo.',
         showReadyMessage:
-          'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
+          'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
       },
     },
     profiles: {

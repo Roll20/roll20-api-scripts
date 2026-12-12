@@ -8,7 +8,7 @@ export default {
   ready: {
     body: 'CreatureGen {version} is gereed.',
     hint:
-      'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+      'Skakel "{setting}" in Instellings aan om elke keer as die API-sandbox begin ’n kort gereed-kaart te sien.',
   },
   menu: {
     intro:
@@ -185,6 +185,10 @@ export default {
     cmbTitle: '{name}: gevegsmaneuver',
     cmb: 'CMB',
     cmd: 'CMD',
+    bab: 'BAB',
+    cr: 'CR',
+    xp: 'XP',
+    perception: 'Waarneming',
     attack: 'Aanval',
     damage: 'Skade',
     confirm: 'Bevestig kritiek',
@@ -210,23 +214,23 @@ export default {
     cha: 'Char',
     feats: 'Talente',
     spellsTitle: '{name}: spreuke',
-    cl: 'TV {cl}',
+    cl: 'CL {cl}',
     concentration: 'Konsentrasie',
     concentrationTitle: '{name}: konsentrasie',
-    clCheck: 'Towenaarsvlaktoets',
-    clCheckTitle: '{name}: towenaarsvlaktoets',
+    clCheck: 'CL-toets',
+    clCheckTitle: '{name}: CL-toets',
     specialsTitle: '{name}: spesiale vermoëns',
     aura: 'Aura',
     specialAttacks: 'Spesiale aanvalle',
     defensiveAbilities: 'Verdedigingsvermoëns',
-    dr: 'SW',
+    dr: 'DR',
     immune: 'Immuun',
     resist: 'Weerstand',
-    sr: 'SpW',
+    sr: 'SR',
     weaknesses: 'Swakhede',
     regeneration: 'Regenerasie',
     fastHealing: 'Vinnige genesing',
-    sq: 'SE',
+    sq: 'SQ',
     specialAbilities: 'Spesiale vermoëns',
     senses: 'Sintuie',
     defense: 'Verdediging',
@@ -234,7 +238,7 @@ export default {
     statistics: 'Statistieke',
     ac: 'PK',
     hp: 'LP',
-    saves: 'Reddings',
+    saves: 'Reddingsrolle',
     speed: 'Spoed',
     space: 'Ruimte; bereik',
     abilities: 'Vermoëns',
@@ -349,7 +353,7 @@ export default {
       title: 'Statblokke',
       items: [
         'Die statblok moet met die naamreël en sy CR begin, byvoorbeeld “Troll CR 5”. Teks bo die naamreël word as die wese se beskrywing behou.',
-        'Archives of Nethys-, d20pfsrd-, Paizo-PDF- en Hero Lab-uitlegte word gelees, in hoof- of kleinletters (DEFENSE or Defense).',
+        'Archives of Nethys-, d20pfsrd-, Paizo-PDF- en Hero Lab-uitlegte word gelees, in hoof- of kleinletters (DEFENSE of Defense).',
         'Reëls wat deur ’n PDF of Hero Lab afgebreek is, word weer saamgevoeg.',
         'SL-notas kan gewone teks, ryk teks of as kode geformateer wees.',
         '’n Statblok kan ook uit ’n uitdeelstuk kom: !creaturegen --from-handout gevolg deur sy naam lees die uitdeelstuk se notas, of anders sy SL-notas.',
@@ -366,10 +370,10 @@ export default {
         'Elke vermoë is ’n kort Mod-opdrag wat die joernaal by sy ID noem, dus is dit veilig om die joernaal te hernoem. Die Mod rol die dobbelstene en teken die kaart.',
       items: [
         'Inis rol inisiatief en voeg die gekose speelstukke by die beurtvolgorde.',
-        'Taai, Refl en Wil rol reddings, met enige voorwaardelike bonusse hieronder gewys.',
-        'Aanvalle lys elke aanvalsopsie. Om een te kies, rol elke aanval daarin, met skade, kritieke dreigemente, bevestigingsrolle en kritieke skade.',
+        'Taai, Refl en Wil rol reddingsrolle, met enige voorwaardelike bonusse hieronder gewys.',
+        'Aanvalle lys elke aanvalsopsie. As jy een kies, word elke aanval daarin gerol, met skade, kritieke dreigemente, bevestigingsrolle en kritieke skade.',
         'Vaardighede lys die vaardighede en vermoëtoetse, en skakel die talente na die reëls.',
-        'Spreuke lys elke spreukblok met reëlskakels en MK’s, met konsentrasie- en towenaarsvlaktoetse.',
+        'Spreuke lys elke spreukblok met reëlskakels en DC’s, met konsentrasie- en CL-toetse.',
         'Spesiaal lys auras, spesiale aanvalle, verdedigings en eienskappe, en elke spesiale vermoë se teks.',
         'Statblok wys ’n opsomming; Beskryf wys die beskrywing aan almal.',
       ],
@@ -388,7 +392,7 @@ export default {
         playersSeeHp: 'Laat spelers die lewenspuntebalk sien.',
         showName: 'Wys die wese se naam onder sy speelstuk.',
         resize: 'Bepaal die speelstuk se grootte uit die wese se ruimte of grootte.',
-        vision: 'Gee die speelstuk sig, met donkersig uit sy sintuie.',
+        vision: 'Gee die speelstuk sig, met donkersig uit sy sintuie. Skemersig stel sy ligvermenigvuldiger op 200%, sodat dit by enige lig twee keer so ver sien.',
         defaultToken: 'Stoor die speelstuk as die joernaal se verstekspeelstuk.',
         shareJournals:
           'Of speelstukke vir dieselfde wese een joernaal deel. match: as die naam en die statblok ooreenstem. name: een joernaal per naam; die eerste joernaal word behou, en ’n speelstuk met ’n ander statblok word daarvolgens opgestel. never: ’n joernaal vir elke speelstuk.',
@@ -399,7 +403,7 @@ export default {
         profile:
           'Watter karakterblad se eie velde ook ingevul word: ’n ingeboude sjabloon, of jou eie sjabloon-uitdeelstuk.',
         showReadyMessage:
-          'Fluister die SL \'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.',
+          'Fluister die SL ’n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandbox begin.',
       },
     },
     profiles: {
@@ -408,7 +412,7 @@ export default {
         'CreatureGen skryf altyd sy CGen_-eienskappe, wat sy vermoëns met enige blad gebruik. ’n Bladsjabloon vul ook ’n karakterblad se eie velde in. Kies een onder Bladsjabloon in die instellings:',
       builtIn: [
         'Pathfinder by Roll20 (pf1-roll20): vul die NSK-blad direk in en merk die joernaal as ’n NSK.',
-        'Pathfinder Community (pf1-community): vul die NSK-statblok se invoervelde in. Maak die joernaal se NPC-oortjie oop en druk “Parse” om die totale uit te werk. CreatureGen merk “Manual Recalc after Parse”, want die blad se herberekening werk lewenspunte weer teen halwe dobbelstene uit en verloor die statblok se totaal. Om later die blad se eie “Recalc”-knoppie te druk, doen dieselfde.',
+        'Pathfinder Community (pf1-community): vul die NSK-statblok se invoervelde in. Maak die joernaal se NPC-oortjie oop en druk “Parse” om die totale uit te werk. CreatureGen merk “Manual Recalc after Parse”, want die blad se herberekening werk lewenspunte weer teen halwe dobbelstene uit en verloor die statblok se totaal. As jy later die blad se eie “Recalc”-knoppie druk, gebeur dieselfde.',
       ],
       custom:
         'Om ’n sjabloon te verander, of ’n ander blad in te vul, maak jou eie: druk Pas ’n bladsjabloon aan in die kieslys, of tik !creaturegen template pf1-roll20 My blad. Dit maak ’n uitdeelstuk genaamd “{prefix}” gevolg deur sy naam. Elke reël is ’n wese-veld, ’n gelykaanteken en die blad se eienskap:',
@@ -421,7 +425,7 @@ export default {
     languages: {
       title: 'Tale',
       body: 'Kies die taal met {command} <kode>.',
-      switch: 'Klik op \'n kode om na daardie taal oor te skakel.',
+      switch: 'Klik op ’n kode om na daardie taal oor te skakel.',
       colCode: 'Kode',
       colName: 'Taal',
       colNative: 'Eie naam',

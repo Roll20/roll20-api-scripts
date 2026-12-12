@@ -49,7 +49,7 @@ export default {
       roll: 'Lançar para cada token',
     },
     shareJournals: {
-      match: 'Partilhar se o bloco de estatísticas coincidir',
+      match: 'Partilhar se o bloco coincidir',
       name: 'Um diário por nome',
       never: 'Um diário para cada token',
     },
@@ -186,6 +186,10 @@ export default {
     cmbTitle: '{name}: manobra de combate',
     cmb: 'BMC',
     cmd: 'DMC',
+    bab: 'BBA',
+    cr: 'ND',
+    xp: 'XP',
+    perception: 'Perceção',
     attack: 'Ataque',
     damage: 'Dano',
     confirm: 'Confirmar crítico',
@@ -351,7 +355,7 @@ export default {
     statblocks: {
       title: 'Blocos de estatísticas',
       items: [
-        'O bloco de estatísticas tem de começar pela linha do nome e o respetivo ND, por exemplo «Troll CR 5». O texto acima da linha do nome é guardado como descrição da criatura.',
+        'O bloco de estatísticas tem de começar pela linha do nome e o respetivo ND (CR), por exemplo «Troll CR 5». O texto acima da linha do nome é guardado como descrição da criatura.',
         'São lidos os formatos do Archives of Nethys, do d20pfsrd, dos PDF da Paizo e do Hero Lab, em maiúsculas ou minúsculas (DEFENSE ou Defense).',
         'As linhas quebradas por um PDF ou pelo Hero Lab voltam a ser unidas.',
         'As notas do MJ podem ser texto simples, texto formatado ou formatadas como código.',
@@ -391,7 +395,7 @@ export default {
         playersSeeHp: 'Permite que os jogadores vejam a barra de pontos de vida.',
         showName: 'Mostra o nome da criatura por baixo do token.',
         resize: 'Dimensiona o token de acordo com o espaço ou o tamanho da criatura.',
-        vision: 'Dá visão ao token, com visão no escuro de acordo com os seus sentidos.',
+        vision: 'Dá visão ao token, com visão no escuro de acordo com os seus sentidos. A visão na penumbra define o seu multiplicador de luz para 200%, pelo que vê o dobro da distância com qualquer luz.',
         defaultToken: 'Guarda o token como token predefinido do diário.',
         shareJournals:
           'Se os tokens da mesma criatura partilham um único diário. match: quando o nome e o bloco de estatísticas coincidem. name: um diário por nome; mantém-se o primeiro diário, e um token com outro bloco de estatísticas é configurado a partir dele. never: um diário para cada token.',
@@ -402,7 +406,7 @@ export default {
         profile:
           'Que campos próprios de uma ficha de personagem preencher também: um modelo incorporado ou o seu próprio folheto de modelo.',
         showReadyMessage:
-          'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+          'Sussurra ao MJ um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
       },
     },
     profiles: {

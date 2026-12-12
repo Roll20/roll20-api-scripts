@@ -8,11 +8,11 @@ export default {
   ready: {
     body: 'CreatureGen {version} är redo.',
     hint:
-      'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+      'Slå på "{setting}" under Inställningar för att se ett litet klar-kort varje gång API-sandlådan startar.',
   },
   menu: {
     intro:
-      'Klistra in ett statblock för Pathfinder i en tokens SL-anteckningar, markera token och importera det.',
+      'Klistra in ett statblock för Pathfinder i en tokens SL-anteckningar, markera token och importera den.',
     version: 'Version {version}',
     settingsTitle: 'Inställningar och hjälp',
   },
@@ -68,7 +68,7 @@ export default {
     },
     profile: {
       none: 'Ingen (bara CGen_-attribut)',
-      custom: '{name} (utdelning)',
+      custom: '{name} (handout)',
     },
   },
   buttons: {
@@ -78,13 +78,13 @@ export default {
     back: 'Tillbaka',
     settings: 'Inställningar',
     help: 'Kommandon',
-    helpHandout: 'Hjälputdelning',
+    helpHandout: 'Hjälp-handout',
     importSelected: 'Importera markerade tokens',
     copyTemplate: 'Anpassa en arkmall',
     check: 'Kontrollera arkmallen',
     checkReport: 'Fullständig kontrollrapport',
     importNamed: 'Importera med ett namn',
-    importHandout: 'Importera från en utdelning',
+    importHandout: 'Importera från en handout',
     update: 'Uppdatera markerade journaler',
     showPlayers: 'Visa för spelarna',
     hideReady: 'Dölj vid laddning',
@@ -95,7 +95,7 @@ export default {
       'Ingen arkmall är vald, så bara CGen_-attributen skrivs. De fungerar med alla ark.',
     template: 'Mall: {name} ({count} attribut).',
     missing:
-      'Mallutdelningen ”{name}” saknas, så importer skriver bara CGen_-attributen. Välj en annan mall eller skapa utdelningen igen.',
+      'Mallhandouten ”{name}” saknas, så importer skriver bara CGen_-attributen. Välj en annan mall eller skapa handouten igen.',
     sheets: 'Jämfört med {count} rollpersoner som CreatureGen inte skapade.',
     found: 'De rollpersonerna använder arket {names}.',
     wrongSheet:
@@ -132,7 +132,7 @@ export default {
     problems: 'Saker att titta på: {count}. Ingenting skrevs.',
     clean: 'Inga problem hittades. Ingenting skrevs.',
     footer:
-      'Skapad av !creaturegen check. Det är en provkörning: ingenting på rollpersonerna ändrades. Kör den igen för att uppdatera utdelningen.',
+      'Skapad av !creaturegen check. Det är en provkörning: ingenting på rollpersonerna ändrades. Kör den igen för att uppdatera handouten.',
     was: 'var {value}',
     columns: {
       attribute: 'Attribut',
@@ -151,7 +151,7 @@ export default {
   },
   prompts: {
     name: 'Namn på varelsen',
-    handout: 'Utdelningens namn',
+    handout: 'Handoutens namn',
     template: 'Ark att utgå från',
     templateName: 'Namn på din mall',
     templateDefault: 'Mitt ark',
@@ -186,6 +186,10 @@ export default {
     cmbTitle: '{name}: stridsmanöver',
     cmb: 'CMB',
     cmd: 'CMD',
+    bab: 'BAB',
+    cr: 'CR',
+    xp: 'XP',
+    perception: 'Uppmärksamhet',
     attack: 'Attack',
     damage: 'Skada',
     confirm: 'Bekräfta kritisk träff',
@@ -200,7 +204,7 @@ export default {
     skillsTitle: '{name}: färdigheter',
     skillTitle: '{name}: {skill}',
     noSkills: 'Inga färdigheter angivna.',
-    racialModifiers: 'Rasmodifikationer',
+    racialModifiers: 'Rasmodifierare',
     abilityChecks: 'Grundegenskapsslag',
     checkTitle: '{name}: slag för {ability}',
     str: 'Sty',
@@ -220,14 +224,14 @@ export default {
     aura: 'Aura',
     specialAttacks: 'Särskilda attacker',
     defensiveAbilities: 'Försvarsförmågor',
-    dr: 'SkR',
+    dr: 'DR',
     immune: 'Immun',
     resist: 'Motstånd',
-    sr: 'MR',
+    sr: 'SR',
     weaknesses: 'Svagheter',
     regeneration: 'Regeneration',
     fastHealing: 'Snabb läkning',
-    sq: 'SE',
+    sq: 'SQ',
     specialAbilities: 'Särskilda förmågor',
     senses: 'Sinnen',
     defense: 'Försvar',
@@ -258,9 +262,9 @@ export default {
     legacyDesign:
       'Kortdesignerna från 1.32 är borta. Välj fullständiga eller kompakta attackkort i inställningarna: {command}',
     debugGone: 'Felsökningsloggen från 1.32 är borta. Problem skrivs till Mod-konsolen.',
-    handoutsRebuilt: 'Utdelningarna Help och Command Deck byggdes om.',
+    handoutsRebuilt: 'Handoutsen Help och Command Deck byggdes om.',
     templateMade:
-      'Skapade utdelningen ”{name}” från mallen {sheet} och valde den i inställningarna. Avkommentera och ändra de rader du vill: senare rader ersätter tidigare.',
+      'Skapade handouten ”{name}” från mallen {sheet} och valde den i inställningarna. Avkommentera och ändra de rader du vill: senare rader ersätter tidigare.',
     templateNotes: [
       'Den här mallen utgår från en inbyggd mall (raden extends nedan).',
       'För att ändra vart ett värde går, kopiera dess rad under raden extends utan # och ändra attributet.',
@@ -273,7 +277,7 @@ export default {
     noName: 'Inget namn på varelsen hittades.',
     missing: 'Hittades inte i statblocket: {field}.',
     profileMissing:
-      'Arkmallsutdelningen för ”{name}” hittades inte, så bara CGen_-attribut skrevs.',
+      'Arkmallshandouten för ”{name}” hittades inte, så bara CGen_-attribut skrevs.',
     profileLines: 'Rader i arkmallen ”{name}” som inte förstods: {lines}',
     pressParse:
       'Arket Pathfinder Community: öppna varje ny journal, gå till fliken NPC och tryck på ”Parse” för att fylla i arket från statblocksfälten. Låt ”Manual Recalc after Parse” vara ikryssad: arkets omräkning räknar ut kroppspoängen igen med halva tärningar och tappar statblockets summa.',
@@ -287,10 +291,10 @@ export default {
     selectTokens: 'Markera en eller flera tokens först.',
     noStatblock: 'Inget statblock hittades i dess SL-anteckningar.',
     noStatblockHandout: 'Inget statblock hittades i dess anteckningar eller SL-anteckningar.',
-    noHandout: 'Ingen utdelning heter ”{name}”.',
+    noHandout: 'Ingen handout heter ”{name}”.',
     noTemplate: 'Det finns ingen inbyggd arkmall som heter ”{name}”. Välj en av: {sheets}',
-    templateExists: 'Utdelningen ”{name}” finns redan. Ge din mall ett annat namn.',
-    handoutName: 'Ange utdelningens namn efter --from-handout.',
+    templateExists: 'Handouten ”{name}” finns redan. Ge din mall ett annat namn.',
+    handoutName: 'Ange handoutens namn efter --from-handout.',
     noPlayer: 'Ingen spelare heter ”{name}”.',
     notLinked: 'Token representerar ingen journal.',
     notCreatureGen: 'Journalen skapades inte av CreatureGen.',
@@ -307,16 +311,16 @@ export default {
       'Importerar statblocket i varje markerad tokens SL-anteckningar: skapar en journal och ställer in token. Utan markering visas menyn.',
     name: 'Ger den nya journalen det här namnet (bara en token).',
     player: 'Skapar varelsen åt den här spelaren: den hamnar i spelarens journal och spelaren kontrollerar den.',
-    fromHandout: 'Importerar statblocket i en utdelning. En markerad token ställs också in för det.',
+    fromHandout: 'Importerar statblocket i en handout. En markerad token ställs också in för det.',
     update:
       'Bygger om de markerade tokens journaler från deras redigerade statblock och behåller varje journals namn, länkar och dina egna förmågor.',
     menu: 'Visar menyn.',
     config: 'Visar inställningarna eller ändrar en.',
     template:
-      'Kopierar en inbyggd arkmall (pf1-roll20 eller pf1-community) till en utdelning som du kan ändra och väljer den i inställningarna.',
+      'Kopierar en inbyggd arkmall (pf1-roll20 eller pf1-community) till en handout som du kan ändra och väljer den i inställningarna.',
     check:
-      'Kontrollerar arkmallen utan att skriva något: mot spelets egna rollpersoner och, för markerade tokens, de värden deras statblock skulle skriva. Den fullständiga rapporten hamnar i utdelningen ”CreatureGen - Check”.',
-    deck: 'Bygger om utdelningarna Help och Command Deck.',
+      'Kontrollerar arkmallen utan att skriva något: mot spelets egna rollpersoner och, för markerade tokens, de värden deras statblock skulle skriva. Den fullständiga rapporten hamnar i handouten ”CreatureGen - Check”.',
+    deck: 'Bygger om handoutsen Help och Command Deck.',
     help: 'Visar den här listan.',
     act: 'Det som en varelses förmågor kör. Du behöver inte skriva det.',
   },
@@ -329,7 +333,7 @@ export default {
     templatesDesc: 'Kopiera en inbyggd mall för att ändra den, eller kontrollera den valda utan att skriva något.',
     menuTitle: 'Meny och inställningar',
     menuDesc: 'Menyn, inställningarna och kommandolistan.',
-    footer: 'Allt förklaras i utdelningen ”{help}”.',
+    footer: 'Allt förklaras i handouten ”{help}”.',
   },
   handout: {
     subtitle: 'Statblock för Pathfinder till stridsklara tokens • v{version}',
@@ -353,7 +357,7 @@ export default {
         'Upplägg från Archives of Nethys, d20pfsrd, Paizos PDF:er och Hero Lab läses, med stora eller små bokstäver (DEFENSE eller Defense).',
         'Rader som brutits av en PDF eller Hero Lab fogas ihop igen.',
         'SL-anteckningarna kan vara vanlig text, formaterad text eller formaterade som kod.',
-        'Ett statblock kan också komma från en utdelning: !creaturegen --from-handout följt av dess namn läser utdelningens anteckningar, annars dess SL-anteckningar.',
+        'Ett statblock kan också komma från en handout: !creaturegen --from-handout följt av dess namn läser handoutens anteckningar, annars dess SL-anteckningar.',
       ],
     },
     commands: {
@@ -368,7 +372,7 @@ export default {
       items: [
         'Init slår initiativ och lägger till de markerade tokens i turordningen.',
         'Tål, Ref och Vilja slår räddningsslag och visar eventuella villkorade bonusar nedanför.',
-        'Attacker listar varje attackalternativ. Att välja ett slår varje attack i det, med skada, hot om kritisk träff, bekräftelseslag och kritisk skada.',
+        'Attacker listar varje attackalternativ. Väljer du ett slås varje attack i det, med skada, hot om kritisk träff, bekräftelseslag och kritisk skada.',
         'Färdigheter listar färdigheterna och grundegenskapsslagen och länkar talangerna till reglerna.',
         'Besvärjelser listar varje besvärjelseblock med regellänkar och SG, med slag för koncentration och besvärjarnivå.',
         'Särskilt listar auror, särskilda attacker, försvar och egenskaper, och texten för varje särskild förmåga.',
@@ -381,7 +385,7 @@ export default {
       default: 'Standard',
       does: 'Vad den gör',
       rows: {
-        language: 'Språk för kort, förmågenamn och utdelningar.',
+        language: 'Språk för kort, förmågenamn och handouts.',
         hpBar: 'Stapeln som visar kroppspoäng, eller ingen.',
         acBar: 'Stapeln som visar rustningsklass, eller ingen.',
         hitPoints:
@@ -389,7 +393,7 @@ export default {
         playersSeeHp: 'Låter spelarna se stapeln för kroppspoäng.',
         showName: 'Visar varelsens namn under dess token.',
         resize: 'Anpassar tokens storlek efter varelsens utrymme eller storlek.',
-        vision: 'Ger token syn, med mörkersyn från dess sinnen.',
+        vision: 'Ger token syn, med mörkersyn från dess sinnen. Skymningssyn sätter dess ljusmultiplikator till 200 %, så att den ser dubbelt så långt i allt ljus.',
         defaultToken: 'Sparar token som journalens standardtoken.',
         shareJournals:
           'Om tokens för samma varelse delar en journal. match: när namnet och statblocket stämmer. name: en journal per namn; den första journalen behålls, och en token med ett annat statblock ställs in utifrån den. never: en journal för varje token.',
@@ -398,21 +402,21 @@ export default {
         critConfirm: 'Slår en bekräftelse vid hot om kritisk träff.',
         links: 'Vart namn på besvärjelser, talanger och färdigheter länkar.',
         profile:
-          'Vilket rollformulärs egna fält som också ska fyllas i: en inbyggd mall eller din egen mallutdelning.',
+          'Vilket rollpersonsarks egna fält som också ska fyllas i: en inbyggd mall eller din egen mallhandout.',
         showReadyMessage:
-          'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
+          'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
       },
     },
     profiles: {
       title: 'Arkmallar',
       intro:
-        'CreatureGen skriver alltid sina CGen_-attribut, som dess förmågor använder med alla ark. En arkmall fyller också i ett rollformulärs egna fält. Välj en under Arkmall i inställningarna:',
+        'CreatureGen skriver alltid sina CGen_-attribut, som dess förmågor använder med alla ark. En arkmall fyller också i ett rollpersonsarks egna fält. Välj en under Arkmall i inställningarna:',
       builtIn: [
         'Pathfinder by Roll20 (pf1-roll20): fyller i NPC-arket direkt och markerar journalen som en SLP.',
         'Pathfinder Community (pf1-community): fyller i importfälten för NPC-statblocket. Öppna journalens flik NPC och tryck på ”Parse” för att räkna ut summorna. CreatureGen kryssar i ”Manual Recalc after Parse”, eftersom arkets omräkning räknar ut kroppspoängen igen med halva tärningar och tappar statblockets summa. Att senare trycka på arkets egen knapp ”Recalc” gör samma sak.',
       ],
       custom:
-        'För att ändra en mall, eller fylla i ett annat ark, skapa en egen: tryck på Anpassa en arkmall i menyn eller skriv !creaturegen template pf1-roll20 Mitt ark. Det skapar en utdelning som heter ”{prefix}” följt av dess namn. Varje rad är ett varelsefält, ett likhetstecken och arkets attribut:',
+        'För att ändra en mall, eller fylla i ett annat ark, skapa en egen: tryck på Anpassa en arkmall i menyn eller skriv !creaturegen template pf1-roll20 Mitt ark. Det skapar en handout som heter ”{prefix}” följt av dess namn. Varje rad är ett varelsefält, ett likhetstecken och arkets attribut:',
       rules:
         'Lägg till |max för att skriva ett attributs maxvärde. Ett värde inom citattecken skrivs som det är. ”extends” på första raden utgår från en inbyggd mall, och en senare rad för samma attribut ersätter en tidigare. ”skip” utelämnar ett attribut. skill:Stealth är bonusen för en färdighet; en färdighet som varelsen inte har lämnas orörd. Rader som börjar med # är anteckningar.',
       check:
@@ -452,6 +456,6 @@ export default {
       fixes: 'Senare rättningar av Dan Power (prefixet CGen_, 2016) och Riley D. (2017).',
       ogl: 'Statblock för Pathfinder är Open Game Content enligt Open Game Licence; Pathfinder är ett varumärke som tillhör Paizo Inc.',
     },
-    footer: 'Knapparna finns i utdelningen ”{deck}”.',
+    footer: 'Knapparna finns i handouten ”{deck}”.',
   },
 };

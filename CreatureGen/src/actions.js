@@ -749,13 +749,20 @@ const ACTIONS = {
       text || text === 0 ? labelled(t(`cards.${key}`, lang), escapeHtml(String(text))) : '';
     const english = (text) => isolateEnglish(text, lang);
     const body = [
-      noteLine([c.cr ? `CR ${c.cr}` : '', c.xp ? `XP ${c.xp}` : ''].filter(Boolean).join(' · ')),
+      noteLine(
+        [c.cr ? `${t('cards.cr', lang)} ${c.cr}` : '', c.xp ? `${t('cards.xp', lang)} ${c.xp}` : '']
+          .filter(Boolean)
+          .join(' · ')
+      ),
       noteLine(english([c.alignment, c.size, c.type].filter(Boolean).join(' '))),
       line('init', signed(c.init ?? 0)),
       line(
         'senses',
         english(
-          [listText(c.senses), c.perception !== null ? `Perception ${signed(c.perception)}` : '']
+          [
+            listText(c.senses),
+            c.perception !== null ? `${t('cards.perception', lang)} ${signed(c.perception)}` : '',
+          ]
             .filter(Boolean)
             .join('; ')
         )
@@ -792,7 +799,7 @@ const ACTIONS = {
       line(
         'combat',
         english(
-          `BAB ${signed(c.bab ?? 0)}; CMB ${signed(c.cmb.value ?? 0)}; CMD ${c.cmd.value ?? '—'}`
+          `${t('cards.bab', lang)} ${signed(c.bab ?? 0)}; ${t('cards.cmb', lang)} ${signed(c.cmb.value ?? 0)}; ${t('cards.cmd', lang)} ${c.cmd.value ?? '—'}`
         )
       ),
       line('languages', english(c.languages)),

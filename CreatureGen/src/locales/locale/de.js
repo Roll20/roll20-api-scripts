@@ -49,7 +49,7 @@ export default {
       roll: 'Für jedes Token würfeln',
     },
     shareJournals: {
-      match: 'Teilen, wenn der Spielwerteblock passt',
+      match: 'Teilen bei gleichen Werten',
       name: 'Ein Journal pro Name',
       never: 'Ein Journal für jedes Token',
     },
@@ -186,6 +186,10 @@ export default {
     cmbTitle: '{name}: Kampfmanöver',
     cmb: 'KMB',
     cmd: 'KMV',
+    bab: 'GAB',
+    cr: 'HG',
+    xp: 'EP',
+    perception: 'Wahrnehmung',
     attack: 'Angriff',
     damage: 'Schaden',
     confirm: 'Kritischen Treffer bestätigen',
@@ -389,7 +393,7 @@ export default {
         playersSeeHp: 'Lässt Spieler die Trefferpunkteleiste sehen.',
         showName: 'Zeigt den Namen der Kreatur unter ihrem Token.',
         resize: 'Bemisst das Token nach Angriffsfläche oder Größe der Kreatur.',
-        vision: 'Gibt dem Token Sicht, mit Dunkelsicht aus seinen Sinnen.',
+        vision: 'Gibt dem Token Sicht, mit Dunkelsicht aus seinen Sinnen. Dämmersicht setzt seinen Lichtmultiplikator auf 200 %, sodass es bei jedem Licht doppelt so weit sieht.',
         defaultToken: 'Speichert das Token als Standardtoken des Journals.',
         shareJournals:
           'Ob Tokens für dieselbe Kreatur ein Journal teilen. match: wenn Name und Spielwerteblock übereinstimmen. name: ein Journal pro Name; das erste Journal bleibt, und ein Token mit einem anderen Spielwerteblock wird danach eingerichtet. never: ein Journal für jedes Token.',

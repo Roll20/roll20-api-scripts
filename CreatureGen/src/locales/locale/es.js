@@ -186,6 +186,10 @@ export default {
     cmbTitle: '{name}: maniobra de combate',
     cmb: 'BMC',
     cmd: 'DMC',
+    bab: 'BAB',
+    cr: 'VD',
+    xp: 'PX',
+    perception: 'Percepción',
     attack: 'Ataque',
     damage: 'Daño',
     confirm: 'Confirmar crítico',
@@ -235,7 +239,7 @@ export default {
     statistics: 'Estadísticas',
     ac: 'CA',
     hp: 'pg',
-    saves: 'Salvaciones',
+    saves: 'Tiradas de salvación',
     speed: 'Velocidad',
     space: 'Espacio; alcance',
     abilities: 'Características',
@@ -351,7 +355,7 @@ export default {
     statblocks: {
       title: 'Bloques de estadísticas',
       items: [
-        'El bloque de estadísticas debe empezar por la línea del nombre y su VD, por ejemplo «Troll CR 5». El texto que haya encima de la línea del nombre se guarda como descripción de la criatura.',
+        'El bloque de estadísticas debe empezar por la línea del nombre y su VD (CR), por ejemplo «Troll CR 5». El texto que haya encima de la línea del nombre se guarda como descripción de la criatura.',
         'Se leen los formatos de Archives of Nethys, d20pfsrd, los PDF de Paizo y Hero Lab, en mayúsculas o minúsculas (DEFENSE o Defense).',
         'Las líneas cortadas por un PDF o por Hero Lab se vuelven a unir.',
         'Las notas del DJ pueden ser texto sin formato, texto enriquecido o tener formato de código.',
@@ -391,7 +395,7 @@ export default {
         playersSeeHp: 'Permite a los jugadores ver la barra de puntos de golpe.',
         showName: 'Muestra el nombre de la criatura bajo su ficha.',
         resize: 'Ajusta la ficha al espacio o al tamaño de la criatura.',
-        vision: 'Da visión a la ficha, con visión en la oscuridad según sus sentidos.',
+        vision: 'Da visión a la ficha, con visión en la oscuridad según sus sentidos. La visión en la penumbra pone su multiplicador de luz al 200 %, así que ve el doble de lejos con cualquier luz.',
         defaultToken: 'Guarda la ficha como ficha predeterminada de la entrada del diario.',
         shareJournals:
           'Si las fichas de una misma criatura comparten una sola entrada del diario. match: cuando el nombre y el bloque de estadísticas coinciden. name: una entrada por nombre; se conserva la primera entrada y una ficha con otro bloque de estadísticas se prepara a partir de ella. never: una entrada para cada ficha.',

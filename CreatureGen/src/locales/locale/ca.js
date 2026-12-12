@@ -12,7 +12,7 @@ export default {
   },
   menu: {
     intro:
-      'Enganxa un bloc d’estadístiques de Pathfinder a les notes del DJ d’una fitxa, selecciona la fitxa i importa’l.',
+      'Enganxa un bloc d’estadístiques de Pathfinder a les notes del DJ d’una fitxa, selecciona la fitxa i importa-la.',
     version: 'Versió {version}',
     settingsTitle: 'Configuració i ajuda',
   },
@@ -186,6 +186,10 @@ export default {
     cmbTitle: '{name}: maniobra de combat',
     cmb: 'BMC',
     cmd: 'DMC',
+    bab: 'BAB',
+    cr: 'VD',
+    xp: 'PX',
+    perception: 'Percepció',
     attack: 'Atac',
     damage: 'Dany',
     confirm: 'Confirma el crític',
@@ -247,13 +251,13 @@ export default {
       'Enganxa un bloc d’estadístiques de Pathfinder a les notes del DJ d’una fitxa, selecciona la fitxa i escriu {command}.',
     legacyState: 'S’ha eliminat la configuració que va deixar CreatureGen 1.32. Els dissenys de targeta ara són una opció de configuració.',
     addedToTurnOrder: 'Afegides a l’ordre de torns: {count}.',
-    importSummary: 'Creats o actualitzats: {made}. Fallits: {failed}.',
+    importSummary: 'Creades o actualitzades: {made}. Fallides: {failed}.',
     importSummaryLinked:
-      'Creats: {made}. Vinculades a un diari existent: {linked}. Fallits: {failed}.',
+      'Creades: {made}. Vinculades a un diari existent: {linked}. Fallides: {failed}.',
     linked: '(vinculada al diari existent)',
     linkedDiffers:
       'El bloc d’estadístiques d’aquesta fitxa és diferent del del diari, així que no s’ha fet servir. Per canviar el diari, edita el bloc a les seves notes del DJ i actualitza’l.',
-    updated: '(actualitzat)',
+    updated: '(actualitzada)',
     unnamedToken: 'Fitxa sense nom',
     legacyDesign:
       'Els dissenys de targeta de la 1.32 ja no hi són. Tria targetes d’atac completes o compactes a la configuració: {command}',
@@ -349,8 +353,8 @@ export default {
     statblocks: {
       title: 'Blocs d’estadístiques',
       items: [
-        'El bloc d’estadístiques ha de començar amb la línia del nom i el seu CR, per exemple «Troll CR 5». El text que hi hagi a sobre de la línia del nom es conserva com a descripció de la criatura.',
-        'Es llegeixen els formats d’Archives of Nethys, d20pfsrd, els PDF de Paizo i Hero Lab, tant en majúscules com en minúscules (DEFENSE or Defense).',
+        'El bloc d’estadístiques ha de començar amb la línia del nom i el seu VD (CR), per exemple «Troll CR 5». El text que hi hagi a sobre de la línia del nom es conserva com a descripció de la criatura.',
+        'Es llegeixen els formats d’Archives of Nethys, d20pfsrd, els PDF de Paizo i Hero Lab, tant en majúscules com en minúscules (DEFENSE o Defense).',
         'Les línies tallades per un PDF o per Hero Lab es tornen a unir.',
         'Les notes del DJ poden ser text pla, text enriquit o text amb format de codi.',
         'Un bloc també pot venir d’un document: !creaturegen --from-handout seguit del seu nom llegeix les notes del document, o si no, les seves notes del DJ.',
@@ -389,7 +393,7 @@ export default {
         playersSeeHp: 'Permet que els jugadors vegin la barra de punts de cop.',
         showName: 'Mostra el nom de la criatura sota la seva fitxa.',
         resize: 'Dona mida a la fitxa segons l’espai o la mida de la criatura.',
-        vision: 'Dona visió a la fitxa, amb visió a les fosques segons els seus sentits.',
+        vision: 'Dona visió a la fitxa, amb visió a les fosques segons els seus sentits. La visió en penombra posa el seu multiplicador de llum al 200%, de manera que hi veu el doble de lluny amb qualsevol llum.',
         defaultToken: 'Desa la fitxa com a fitxa per defecte del diari.',
         shareJournals:
           'Si les fitxes d’una mateixa criatura comparteixen un sol diari. match: quan el nom i el bloc coincideixen. name: un diari per nom; es conserva el primer diari, i una fitxa amb un altre bloc es configura a partir d’aquest. never: un diari per a cada fitxa.',
@@ -439,7 +443,7 @@ export default {
     troubleshooting: {
       title: 'Resolució de problemes',
       items: [
-        'No s’ha trobat cap bloc d’estadístiques: les notes del DJ han de començar amb la línia del nom i el CR de la criatura. Comprova que en enganxar-lo s’han conservat els salts de línia.',
+        'No s’ha trobat cap bloc d’estadístiques: les notes del DJ han de començar amb la línia del nom i el VD de la criatura. Comprova que en enganxar-lo s’han conservat els salts de línia.',
         'Falta una secció a les targetes: pot ser que el bloc faci servir un encapçalament que CreatureGen no coneix. Selecciona la fitxa i executa !creaturegen check per veure què s’ha llegit.',
         'Els camps propis del full queden buits: tria una plantilla de full a la configuració i després actualitza el diari amb !creaturegen --update. Executa !creaturegen check per comparar la plantilla amb els fulls de la teva partida.',
         'Els totals del full Pathfinder Community són incorrectes: prem «Parse» a la pestanya NPC amb «Manual Recalc after Parse» marcat.',

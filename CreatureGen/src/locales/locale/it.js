@@ -8,7 +8,7 @@ export default {
   ready: {
     body: 'CreatureGen {version} è pronto.',
     hint:
-      'Per vedere una breve scheda di avvio ogni volta che parte la sandbox dell\'API, attiva «{setting}» nelle Impostazioni.',
+      'Per vedere un breve riquadro di avvio ogni volta che parte la sandbox dell\'API, attiva «{setting}» nelle Impostazioni.',
   },
   menu: {
     intro:
@@ -19,7 +19,7 @@ export default {
   sections: {
     general: 'Generale',
     token: 'Token',
-    cards: 'Tiri e schede',
+    cards: 'Tiri e riquadri',
   },
   settings: {
     language: 'Lingua',
@@ -33,7 +33,7 @@ export default {
     defaultToken: 'Imposta il token predefinito',
     shareJournals: 'Token con lo stesso nome',
     rollsTo: 'I tiri vanno a',
-    cardStyle: 'Schede di attacco',
+    cardStyle: 'Riquadri di attacco',
     critConfirm: 'Tira le conferme dei critici',
     links: 'Collegamenti alle regole',
     profile: 'Modello di scheda',
@@ -186,6 +186,10 @@ export default {
     cmbTitle: '{name}: manovra in combattimento',
     cmb: 'BMC',
     cmd: 'DMC',
+    bab: 'BAB',
+    cr: 'GS',
+    xp: 'PE',
+    perception: 'Percezione',
     attack: 'Attacco',
     damage: 'Danni',
     confirm: 'Conferma critico',
@@ -193,7 +197,7 @@ export default {
     threat: '(minaccia di critico)',
     natural1: '(1 naturale)',
     touch: 'contatto',
-    flatFooted: 'impreparato',
+    flatFooted: 'colto alla sprovvista',
     plus: 'più',
     for: 'danni',
     or: 'o',
@@ -245,7 +249,7 @@ export default {
   messages: {
     readyHint:
       'Incolla il blocco statistiche Pathfinder nelle note del GM di un token, seleziona il token e digita {command}.',
-    legacyState: 'Le impostazioni lasciate da CreatureGen 1.32 sono state rimosse. Gli stili delle schede ora sono un’impostazione.',
+    legacyState: 'Le impostazioni lasciate da CreatureGen 1.32 sono state rimosse. Gli stili dei riquadri ora sono un’impostazione.',
     addedToTurnOrder: 'Aggiunti all’ordine dei turni: {count}.',
     importSummary: 'Creati o aggiornati: {made}. Non riusciti: {failed}.',
     importSummaryLinked:
@@ -256,7 +260,7 @@ export default {
     updated: '(aggiornato)',
     unnamedToken: 'Token senza nome',
     legacyDesign:
-      'Gli stili delle schede della 1.32 non esistono più. Scegli schede di attacco complete o compatte nelle impostazioni: {command}',
+      'Gli stili dei riquadri della 1.32 non esistono più. Scegli riquadri di attacco completi o compatte nelle impostazioni: {command}',
     debugGone: 'Il registro di debug della 1.32 non esiste più. I problemi vengono scritti nella console delle Mod.',
     handoutsRebuilt: 'Le dispense di aiuto e del Command Deck sono state ricreate.',
     templateMade:
@@ -349,7 +353,7 @@ export default {
     statblocks: {
       title: 'Blocchi statistiche',
       items: [
-        'Il blocco statistiche deve iniziare con la riga del nome e il suo GS, per esempio «Troll CR 5». Il testo sopra la riga del nome viene conservato come descrizione della creatura.',
+        'Il blocco statistiche deve iniziare con la riga del nome e il suo GS (CR), per esempio «Troll CR 5». Il testo sopra la riga del nome viene conservato come descrizione della creatura.',
         'Vengono letti i formati di Archives of Nethys, d20pfsrd, dei PDF Paizo e di Hero Lab, in maiuscolo o minuscolo (DEFENSE o Defense).',
         'Le righe spezzate da un PDF o da Hero Lab vengono ricongiunte.',
         'Le note del GM possono essere testo semplice, testo formattato o formattate come codice.',
@@ -364,7 +368,7 @@ export default {
     abilities: {
       title: 'Le capacità della creatura',
       intro:
-        'Ogni capacità è un breve comando della Mod che indica il diario tramite il suo ID, quindi rinominare il diario non crea problemi. La Mod tira i dadi e disegna la scheda.',
+        'Ogni capacità è un breve comando della Mod che indica il diario tramite il suo ID, quindi rinominare il diario non crea problemi. La Mod tira i dadi e disegna il riquadro.',
       items: [
         'Iniz tira l’iniziativa e aggiunge i token selezionati all’ordine dei turni.',
         'Temp, Rifl e Vol tirano i tiri salvezza, con gli eventuali bonus condizionali mostrati sotto.',
@@ -381,7 +385,7 @@ export default {
       default: 'Predefinito',
       does: 'Cosa fa',
       rows: {
-        language: 'Lingua per schede, nomi delle capacità e dispense.',
+        language: 'Lingua per riquadri, nomi delle capacità e dispense.',
         hpBar: 'La barra che mostra i punti ferita, o nessuna.',
         acBar: 'La barra che mostra la Classe Armatura, o nessuna.',
         hitPoints:
@@ -389,18 +393,18 @@ export default {
         playersSeeHp: 'Permette ai giocatori di vedere la barra dei punti ferita.',
         showName: 'Mostra il nome della creatura sotto il suo token.',
         resize: 'Dimensiona il token in base allo spazio o alla taglia della creatura.',
-        vision: 'Dà la visione al token, con la scurovisione dai suoi sensi.',
+        vision: 'Dà la visione al token, con la scurovisione dai suoi sensi. La visione crepuscolare porta il suo moltiplicatore di luce al 200%, così vede due volte più lontano con qualsiasi luce.',
         defaultToken: 'Salva il token come token predefinito del diario.',
         shareJournals:
           'Se i token della stessa creatura condividono un solo diario. match: quando il nome e il blocco statistiche corrispondono. name: un diario per nome; si mantiene il primo diario, e un token con un altro blocco statistiche viene preparato a partire da quello. never: un diario per ogni token.',
         rollsTo: 'Se i tiri vengono sussurrati al GM o mostrati a tutti.',
-        cardStyle: 'Schede di attacco complete o una riga per attacco.',
+        cardStyle: 'Riquadri di attacco completi o una riga per attacco.',
         critConfirm: 'Tira una conferma su una minaccia di critico.',
         links: 'Dove portano i collegamenti dei nomi di incantesimi, talenti e abilità.',
         profile:
           'Quali campi di una scheda del personaggio compilare in più: un modello integrato o la tua dispensa con un modello.',
         showReadyMessage:
-          'Sussurra al GM una breve scheda con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell\'API.',
+          'Sussurra al GM un breve riquadro con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell\'API.',
       },
     },
     profiles: {
@@ -440,7 +444,7 @@ export default {
       title: 'Risoluzione dei problemi',
       items: [
         'Nessun blocco statistiche trovato: le note del GM devono iniziare con la riga del nome della creatura e il GS. Controlla che l’incolla abbia mantenuto gli a capo.',
-        'Manca una sezione nelle schede: il blocco statistiche potrebbe usare un’intestazione che CreatureGen non conosce. Seleziona il token ed esegui !creaturegen check per vedere cosa è stato letto.',
+        'Manca una sezione nei riquadri: il blocco statistiche potrebbe usare un’intestazione che CreatureGen non conosce. Seleziona il token ed esegui !creaturegen check per vedere cosa è stato letto.',
         'I campi propri della scheda restano vuoti: scegli un modello di scheda nelle impostazioni, poi aggiorna il diario con !creaturegen --update. Esegui !creaturegen check per confrontare il modello con le schede della tua partita.',
         'I totali della scheda Pathfinder Community sono sbagliati: premi “Parse” nella sezione NPC con “Manual Recalc after Parse” selezionato.',
       ],

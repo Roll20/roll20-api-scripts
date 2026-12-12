@@ -185,6 +185,10 @@ export default {
     cmbTitle: '{name}: bojový manévr',
     cmb: 'BBM',
     cmd: 'OBM',
+    bab: 'ZÚB',
+    cr: 'CR',
+    xp: 'ZK',
+    perception: 'Vnímání',
     attack: 'Útok',
     damage: 'Zranění',
     confirm: 'Potvrdit kritický zásah',
@@ -206,7 +210,7 @@ export default {
     dex: 'Obr',
     con: 'Odl',
     int: 'Int',
-    wis: 'Moud',
+    wis: 'Mdr',
     cha: 'Cha',
     feats: 'Odbornosti',
     spellsTitle: '{name}: kouzla',
@@ -274,7 +278,7 @@ export default {
       'Podklad se šablonou listu postavy pro „{name}“ nebyl nalezen, takže byly zapsány jen atributy CGen_.',
     profileLines: 'Řádky šablony listu postavy „{name}“, kterým nebylo rozumět: {lines}',
     pressParse:
-      'List Pathfinder Community: otevřete každý nový deník, přejděte na jeho kartu NPC a stiskněte „Parse“, aby se list vyplnil z polí statbloku. Nechte zaškrtnuté „Manual Recalc after Parse“: přepočet listu by spočítal životy znovu s polovičními kostkami a ztratil by součet ze statbloku.',
+      'List Pathfinder Community: otevřete každý nový deník, přejděte na jeho záložku NPC a stiskněte „Parse“, aby se list vyplnil z polí statbloku. Nechte zaškrtnuté „Manual Recalc after Parse“: přepočet listu by spočítal životy znovu s polovičními kostkami a ztratil by součet ze statbloku.',
   },
   errors: {
     gmOnly: 'Tento příkaz může použít jen PJ.',
@@ -330,7 +334,7 @@ export default {
     footer: 'Vše je vysvětleno v podkladu „{help}“.',
   },
   handout: {
-    subtitle: 'Ze statbloků Pathfinderu žetony připravené k boji • v{version}',
+    subtitle: 'Ze statbloků Pathfinderu na žetony připravené k boji • v{version}',
     intro:
       'CreatureGen přečte statblok z Pathfinderu (první edice), vytvoří deník s jeho atributy a schopnostmi a nastaví jeho žeton: jméno, životy, obranné číslo, velikost a vidění.',
     quickStart: {
@@ -348,7 +352,7 @@ export default {
       title: 'Statbloky',
       items: [
         'Statblok musí začínat řádkem se jménem a jeho CR, například „Troll CR 5“. Text nad řádkem se jménem se ponechá jako popis tvora.',
-        'Čtou se rozvržení z Archives of Nethys, d20pfsrd, PDF od Paizo a Hero Lab, a to velkými i malými písmeny (DEFENSE or Defense).',
+        'Čtou se rozvržení z Archives of Nethys, d20pfsrd, PDF od Paizo a Hero Lab, a to velkými i malými písmeny (DEFENSE nebo Defense).',
         'Řádky zalomené PDF nebo Hero Lab se znovu spojí.',
         'Poznámky PJ mohou být prostý text, formátovaný text nebo text naformátovaný jako kód.',
         'Statblok může pocházet i z podkladu: !creaturegen --from-handout a za ním jeho název přečte poznámky podkladu, případně jeho poznámky PJ.',
@@ -369,7 +373,7 @@ export default {
         'Útoky vypíší všechny možnosti útoku. Výběr jedné hodí všechny útoky v ní, se zraněním, hrozbami kritického zásahu, potvrzovacími hody a kritickým zraněním.',
         'Dovednosti vypíší dovednosti a ověření vlastností a propojí odbornosti s pravidly.',
         'Kouzla vypíší každý blok kouzel s odkazy na pravidla a SO, s ověřeními soustředění a úrovně sesilatele.',
-        'Zvláštní vypíše aury, zvláštní útoky, obrany a vlastnosti a text každé zvláštní schopnosti.',
+        'Zvláštní vypíší aury, zvláštní útoky, obrany a vlastnosti a text každé zvláštní schopnosti.',
         'Statblok ukáže souhrn; Popis ukáže popis všem.',
       ],
     },
@@ -387,7 +391,7 @@ export default {
         playersSeeHp: 'Hráči vidí ukazatel životů.',
         showName: 'Zobrazí jméno tvora pod jeho žetonem.',
         resize: 'Určí velikost žetonu podle prostoru nebo velikosti tvora.',
-        vision: 'Dá žetonu vidění, s viděním ve tmě podle jeho smyslů.',
+        vision: 'Dá žetonu vidění, s viděním ve tmě podle jeho smyslů. Vidění za šera mu nastaví násobitel světla na 200 %, takže při jakémkoli světle vidí dvakrát dál.',
         defaultToken: 'Uloží žeton jako výchozí žeton deníku.',
         shareJournals:
           'Zda žetony stejného tvora sdílejí jeden deník. match: když se shoduje jméno i statblok. name: jeden deník na jméno; ponechá se první deník a žeton s jiným statblokem se nastaví podle něj. never: deník pro každý žeton.',
@@ -407,7 +411,7 @@ export default {
         'CreatureGen vždy zapisuje své atributy CGen_, které jeho schopnosti používají s jakýmkoli listem. Šablona listu postavy navíc vyplní vlastní pole listu postavy. Zvolte ji v nastavení pod položkou Šablona listu postavy:',
       builtIn: [
         'Pathfinder by Roll20 (pf1-roll20): vyplní přímo list CP a označí deník jako CP.',
-        'Pathfinder Community (pf1-community): vyplní pole pro import statbloku CP. Otevřete kartu NPC deníku a stiskněte „Parse“, aby se spočítaly součty. CreatureGen zaškrtne „Manual Recalc after Parse“, protože přepočet listu by spočítal životy znovu s polovičními kostkami a ztratil by součet ze statbloku. Totéž udělá i pozdější stisknutí vlastního tlačítka „Recalc“ na listu.',
+        'Pathfinder Community (pf1-community): vyplní pole pro import statbloku CP. Otevřete záložku NPC deníku a stiskněte „Parse“, aby se spočítaly součty. CreatureGen zaškrtne „Manual Recalc after Parse“, protože přepočet listu by spočítal životy znovu s polovičními kostkami a ztratil by součet ze statbloku. Totéž udělá i pozdější stisknutí vlastního tlačítka „Recalc“ na listu.',
       ],
       custom:
         'Chcete-li šablonu změnit nebo vyplnit jiný list, vytvořte si vlastní: v nabídce stiskněte Upravit šablonu listu postavy, nebo napište !creaturegen template pf1-roll20 Můj list. Vytvoří se podklad s názvem „{prefix}“ a za ním název šablony. Každý řádek obsahuje pole tvora, rovnítko a atribut listu:',
@@ -419,7 +423,7 @@ export default {
     },
     languages: {
       title: 'Jazyky',
-      body: 'Jazyk vyber příkazem {command} <code>.',
+      body: 'Jazyk vyberte příkazem {command} <code>.',
       switch: 'Kliknutím na kód přepnete na daný jazyk.',
       colCode: 'Kód',
       colName: 'Jazyk',
@@ -440,7 +444,7 @@ export default {
         'Nebyl nalezen žádný statblok: poznámky PJ musí začínat řádkem se jménem tvora a jeho CR. Zkontrolujte, že vložený text zachoval zalomení řádků.',
         'Na kartách chybí některá část: statblok možná používá nadpis, který CreatureGen nezná. Vyberte žeton a spusťte !creaturegen check, abyste viděli, co bylo přečteno.',
         'Vlastní pole listu zůstávají prázdná: v nastavení zvolte šablonu listu postavy a pak deník aktualizujte příkazem !creaturegen --update. Spusťte !creaturegen check a porovnejte šablonu s listy ve své hře.',
-        'Součty na listu Pathfinder Community jsou špatně: stiskněte „Parse“ na kartě NPC se zaškrtnutým „Manual Recalc after Parse“.',
+        'Součty na listu Pathfinder Community jsou špatně: stiskněte „Parse“ na záložce NPC se zaškrtnutým „Manual Recalc after Parse“.',
       ],
     },
     credits: {

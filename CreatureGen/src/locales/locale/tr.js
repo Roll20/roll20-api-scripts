@@ -37,7 +37,7 @@ export default {
     critConfirm: 'Kritik doğrulama zarı at',
     links: 'Kural bağlantıları',
     profile: 'Sayfa şablonu',
-    showReadyMessage: 'Yüklemede hazır mesajını göster',
+    showReadyMessage: 'Yüklemede hazır mesajı',
   },
   choices: {
     bar: {
@@ -80,7 +80,7 @@ export default {
     help: 'Komutlar',
     helpHandout: 'Yardım belgesi',
     importSelected: 'Seçili token’ları içe aktar',
-    copyTemplate: 'Sayfa şablonu özelleştir',
+    copyTemplate: 'Sayfa şablonunu özelleştir',
     check: 'Sayfa şablonunu denetle',
     checkReport: 'Tam denetim raporu',
     importNamed: 'Bir adla içe aktar',
@@ -120,7 +120,7 @@ export default {
     wouldJoinDiffers:
       'bir içe aktarma onu istatistik bloğu farklı olan {name} günlük kaydına bağlardı',
     moreTokens: 'Ve {count} token daha: tam rapora bakın.',
-    skipped: 'sayfada olmayan {count} beceri olduğu gibi bırakıldı',
+    skipped: 'yaratıkta olmayan {count} beceri olduğu gibi bırakıldı',
     changes: 'bir güncelleme {count} değeri değiştirirdi',
     sections: {
       problems: 'Bakılacaklar ({count})',
@@ -186,6 +186,10 @@ export default {
     cmbTitle: '{name}: savaş manevrası',
     cmb: 'SMB',
     cmd: 'SMS',
+    bab: 'TSB',
+    cr: 'CR',
+    xp: 'TP',
+    perception: 'Algı',
     attack: 'Saldırı',
     damage: 'Hasar',
     confirm: 'Kritiği doğrula',
@@ -389,7 +393,7 @@ export default {
         playersSeeHp: 'Oyuncuların can puanı çubuğunu görmesini sağlar.',
         showName: 'Yaratığın adını token’ının altında gösterir.',
         resize: 'Token’ı yaratığın alanına veya boyutuna göre boyutlandırır.',
-        vision: 'Token’a duyularından gelen karanlık görüşle birlikte görüş verir.',
+        vision: 'Token’a duyularından gelen karanlık görüşle birlikte görüş verir. Loş ışık görüşü ışık çarpanını %200 yapar; böylece her ışıkta iki kat uzağı görür.',
         defaultToken: 'Token’ı günlük kaydının varsayılan token’ı olarak kaydeder.',
         shareJournals:
           'Aynı yaratığın token’larının tek bir günlük kaydını paylaşıp paylaşmayacağı. match: ad ve istatistik bloğu eşleştiğinde. name: her ad için bir günlük kaydı; ilk günlük kaydı korunur ve istatistik bloğu farklı olan bir token ondan ayarlanır. never: her token için bir günlük kaydı.',
@@ -412,7 +416,7 @@ export default {
         'Pathfinder Community (pf1-community): NPC istatistik bloğu içe aktarma alanlarını doldurur. Toplamları hesaplamak için günlük kaydının NPC sekmesini açın ve “Parse” düğmesine basın. CreatureGen “Manual Recalc after Parse” kutusunu işaretler, çünkü sayfanın yeniden hesaplaması can puanını yarım zarla yeniden hesaplar ve istatistik bloğundaki toplamı kaybeder. Sonradan sayfanın kendi “Recalc” düğmesine basmak da aynı sonucu verir.',
       ],
       custom:
-        'Bir şablonu değiştirmek ya da başka bir sayfayı doldurmak için kendinizinkini oluşturun: menüde “Sayfa şablonu özelleştir” düğmesine basın ya da !creaturegen template pf1-roll20 Sayfam yazın. Bu, “{prefix}” ve ardından adından oluşan bir belge oluşturur. Her satır bir yaratık alanı, bir eşittir işareti ve sayfanın özniteliğidir:',
+        'Bir şablonu değiştirmek ya da başka bir sayfayı doldurmak için kendinizinkini oluşturun: menüde “Sayfa şablonunu özelleştir” düğmesine basın ya da !creaturegen template pf1-roll20 Sayfam yazın. Bu, “{prefix}” ve ardından adından oluşan bir belge oluşturur. Her satır bir yaratık alanı, bir eşittir işareti ve sayfanın özniteliğidir:',
       rules:
         'Bir özniteliğin en yüksek değerini yazmak için |max ekleyin. Tırnak içindeki bir değer olduğu gibi yazılır. İlk satırdaki “extends” yerleşik bir şablondan başlar ve aynı öznitelik için sonraki bir satır öncekinin yerini alır. “skip” bir özniteliği dışarıda bırakır. skill:Stealth tek bir becerinin bonusudur; yaratıkta olmayan bir beceriye dokunulmaz. # ile başlayan satırlar nottur.',
       check:

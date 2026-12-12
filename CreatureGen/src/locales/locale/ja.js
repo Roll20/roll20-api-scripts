@@ -37,7 +37,7 @@ export default {
     critConfirm: 'クリティカル確定ロールを行う',
     links: 'ルールへのリンク',
     profile: 'シートテンプレート',
-    showReadyMessage: '読み込み時に準備完了メッセージを表示',
+    showReadyMessage: '起動時に準備完了を表示',
   },
   choices: {
     bar: {
@@ -87,7 +87,7 @@ export default {
     importHandout: 'ハンドアウトからインポート',
     update: '選択したジャーナルを更新',
     showPlayers: 'プレイヤーに見せる',
-    hideReady: '読み込み時に隠す',
+    hideReady: '起動時に隠す',
   },
   check: {
     title: 'シートテンプレートの確認',
@@ -119,7 +119,7 @@ export default {
     wouldJoin: 'インポートするとジャーナル「{name}」にリンクします',
     wouldJoinDiffers: 'インポートするとジャーナル「{name}」にリンクします（データ・ブロックが異なります）',
     moreTokens: 'ほかに {count} 個のトークン：レポート全文を見てください。',
-    skipped: 'シートにない技能 {count} 個はそのまま',
+    skipped: 'クリーチャーが持たない技能 {count} 個はそのまま',
     changes: '更新すると {count} 個が変わります',
     sections: {
       problems: '要確認（{count}）',
@@ -185,6 +185,10 @@ export default {
     cmbTitle: '{name}：戦技',
     cmb: '戦技ボーナス',
     cmd: '戦技防御値',
+    bab: '基本攻撃ボーナス',
+    cr: '脅威度',
+    xp: '経験点',
+    perception: '知覚',
     attack: '攻撃',
     damage: 'ダメージ',
     confirm: 'クリティカル確定',
@@ -387,7 +391,7 @@ export default {
         playersSeeHp: 'プレイヤーにヒット・ポイントのバーを見せます。',
         showName: 'クリーチャーの名前をトークンの下に表示します。',
         resize: 'クリーチャーの接敵面またはサイズからトークンの大きさを決めます。',
-        vision: 'トークンに視覚を与え、感覚に暗視があれば暗視も与えます。',
+        vision: 'トークンに視覚を与え、感覚に暗視があれば暗視も与えます。夜目があれば光の倍率を200%にし、どんな光でも2倍遠くまで見えるようにします。',
         defaultToken: 'トークンをジャーナルのデフォルト・トークンとして保存します。',
         shareJournals:
           '同じクリーチャーのトークンが 1 つのジャーナルを共有するかどうか。match：名前とデータ・ブロックが一致するとき。name：名前ごとに 1 つのジャーナル。最初のジャーナルが残り、別のデータ・ブロックを持つトークンはそれを元に設定されます。never：トークンごとにジャーナル。',

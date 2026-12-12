@@ -185,6 +185,10 @@ export default {
     cmbTitle: '{name}: combat manoeuvre',
     cmb: 'CMB',
     cmd: 'CMD',
+    bab: 'BAB',
+    cr: 'CR',
+    xp: 'XP',
+    perception: 'Perception',
     attack: 'Attack',
     damage: 'Damage',
     confirm: 'Confirm critical',
@@ -388,7 +392,8 @@ export default {
         playersSeeHp: 'Lets players see the hit points bar.',
         showName: 'Shows the creature’s name under its token.',
         resize: 'Sizes the token from the creature’s space or size.',
-        vision: 'Gives the token vision, with darkvision from its senses.',
+        vision:
+          'Gives the token vision, with darkvision from its senses. Low-light vision sets its Light Multiplier to 200%, so it sees twice as far by any light.',
         defaultToken: 'Saves the token as the journal’s default token.',
         shareJournals:
           'Whether tokens for the same creature share one journal. match: when the name and the statblock match. name: one journal per name; the first journal is kept, and a token with another statblock is set up from it. never: a journal for each token.',

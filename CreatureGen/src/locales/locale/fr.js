@@ -8,7 +8,7 @@ export default {
   ready: {
     body: 'CreatureGen {version} est prêt.',
     hint:
-      'Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l\'API, activez « {setting} » dans les Réglages.',
+      'Pour voir une courte carte « prêt » à chaque démarrage du bac à sable de l\'API, activez « {setting} » dans les Paramètres.',
   },
   menu: {
     intro:
@@ -182,10 +182,14 @@ export default {
     rangedTitle: '{name} : distance',
     melee: 'Corps à corps',
     ranged: 'Distance',
-    maneuvers: 'Manœuvres offensives',
-    cmbTitle: '{name} : manœuvre offensive',
+    maneuvers: 'Manœuvres de combat',
+    cmbTitle: '{name} : manœuvre de combat',
     cmb: 'BMO',
     cmd: 'DMD',
+    bab: 'BBA',
+    cr: 'FP',
+    xp: 'PX',
+    perception: 'Perception',
     attack: 'Attaque',
     damage: 'Dégâts',
     confirm: 'Confirmer le critique',
@@ -235,7 +239,7 @@ export default {
     statistics: 'Statistiques',
     ac: 'CA',
     hp: 'pv',
-    saves: 'Sauvegardes',
+    saves: 'Jets de sauvegarde',
     speed: 'Vitesse',
     space: 'Espace ; allonge',
     abilities: 'Caractéristiques',
@@ -247,7 +251,7 @@ export default {
       'Collez un profil Pathfinder dans les notes du MJ d’un jeton, sélectionnez le jeton et tapez {command}.',
     legacyState:
       'Les paramètres laissés par CreatureGen 1.32 ont été supprimés. Les styles de carte sont désormais un paramètre.',
-    addedToTurnOrder: 'Ajoutés à l’ordre de jeu : {count}.',
+    addedToTurnOrder: 'Ajoutés à l’ordre d’initiative : {count}.',
     importSummary: 'Créés ou mis à jour : {made}. Échecs : {failed}.',
     importSummaryLinked:
       'Créés : {made}. Liés à un personnage existant : {linked}. Échecs : {failed}.',
@@ -260,7 +264,7 @@ export default {
       'Les styles de carte de la 1.32 ont disparu. Choisissez des cartes d’attaque complètes ou compactes dans les paramètres : {command}',
     debugGone:
       'Le journal de débogage de la 1.32 a disparu. Les problèmes sont écrits dans la console des Mods.',
-    handoutsRebuilt: 'Les aides de jeu d’aide et du Command Deck ont été reconstruites.',
+    handoutsRebuilt: 'Les aides de jeu Aide et Command Deck ont été recréées.',
     templateMade:
       'Aide de jeu « {name} » créée à partir du modèle {sheet} et choisie dans les paramètres. Décommentez et modifiez les lignes voulues : les lignes suivantes remplacent les précédentes.',
     templateNotes: [
@@ -318,9 +322,9 @@ export default {
       'Copie un modèle de fiche intégré (pf1-roll20 ou pf1-community) dans une aide de jeu modifiable et le choisit dans les paramètres.',
     check:
       'Vérifie le modèle de fiche sans rien écrire : par rapport aux personnages de la partie et, pour les jetons sélectionnés, aux valeurs que leurs profils écriraient. Le rapport complet va dans l’aide de jeu « CreatureGen - Check ».',
-    deck: 'Reconstruit les aides de jeu d’aide et du Command Deck.',
+    deck: 'Recrée les aides de jeu Aide et Command Deck.',
     help: 'Affiche cette liste.',
-    act: 'Ce que lancent les capacités d’une créature. Inutile de la taper.',
+    act: 'Ce que lancent les capacités d’une créature. Inutile de la saisir.',
   },
   deck: {
     importTitle: 'Importer',
@@ -352,7 +356,7 @@ export default {
       title: 'Profils',
       items: [
         'Le profil doit commencer par la ligne du nom et son FP (CR), par exemple « Troll CR 5 ». Le texte au-dessus de la ligne du nom est conservé comme description de la créature.',
-        'Les mises en page des Archives of Nethys, de d20pfsrd, des PDF de Paizo et de Hero Lab sont lues, en majuscules comme en minuscules (DEFENSE or Defense).',
+        'Les mises en page des Archives of Nethys, de d20pfsrd, des PDF de Paizo et de Hero Lab sont lues, en majuscules comme en minuscules (DEFENSE ou Defense).',
         'Les lignes coupées par un PDF ou par Hero Lab sont recollées.',
         'Les notes du MJ peuvent être en texte brut, en texte enrichi ou mises en forme comme du code.',
         'Un profil peut aussi venir d’une aide de jeu : !creaturegen --from-handout suivi de son nom lit les notes de l’aide de jeu, ou à défaut ses notes du MJ.',
@@ -368,7 +372,7 @@ export default {
       intro:
         'Chaque capacité est une courte commande de Mod qui désigne le personnage par son identifiant : le renommer ne pose donc aucun problème. Le Mod lance les dés et dessine la carte.',
       items: [
-        'Init lance l’initiative et ajoute les jetons sélectionnés à l’ordre de jeu.',
+        'Init lance l’initiative et ajoute les jetons sélectionnés à l’ordre d’initiative.',
         'Vig, Réf et Vol lancent les jets de sauvegarde, avec les éventuels bonus conditionnels affichés en dessous.',
         'Attaques liste chaque option d’attaque. En choisir une lance toutes ses attaques, avec dégâts, critiques possibles, jets de confirmation et dégâts critiques.',
         'Compétences liste les compétences et les tests de caractéristique, et lie les dons aux règles.',
@@ -391,7 +395,7 @@ export default {
         playersSeeHp: 'Permet aux joueurs de voir la barre des points de vie.',
         showName: 'Affiche le nom de la créature sous son jeton.',
         resize: 'Dimensionne le jeton selon l’espace ou la taille de la créature.',
-        vision: 'Donne la vision au jeton, avec la vision dans le noir selon ses sens.',
+        vision: 'Donne la vision au jeton, avec la vision dans le noir selon ses sens. La vision nocturne règle son multiplicateur de lumière à 200 % : il voit deux fois plus loin avec n’importe quelle lumière.',
         defaultToken: 'Enregistre le jeton comme jeton par défaut du personnage.',
         shareJournals:
           'Indique si les jetons d’une même créature partagent un seul personnage. match : quand le nom et le profil correspondent. name : un personnage par nom ; le premier personnage est conservé, et un jeton avec un autre profil est configuré à partir de lui. never : un personnage pour chaque jeton.',
@@ -402,7 +406,7 @@ export default {
         profile:
           'Les champs de quelle fiche de personnage remplir en plus : un modèle intégré ou votre propre aide de jeu de modèle.',
         showReadyMessage:
-          'Chuchote au MJ une courte carte avec les boutons Menu, Aide et Réglages à chaque démarrage du bac à sable de l\'API.',
+          'Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l\'API.',
       },
     },
     profiles: {
