@@ -21,8 +21,43 @@ const tokens = (s) =>
     .sort((x, y) => x.localeCompare(y));
 
 // Words every language keeps in English: names, abbreviations and commands.
-const KEPT =
-  /\{\w+\}|--?[a-z-]+|!creaturegen|CGen_\w+|\b(?:CreatureGen|Roll20|Pathfinder|Archives of Nethys|d20pfsrd|Hero Lab|Paizo|pf1-roll20|pf1-community|Mod|Aura|[A-Z]{2,4}|[A-Z][a-z]{0,2}|hp)\b/g;
+const KEPT_NAMES = [
+  'CreatureGen',
+  'Roll20',
+  'Pathfinder',
+  'Archives of Nethys',
+  'd20pfsrd',
+  'Hero Lab',
+  'Paizo',
+  'pf1-roll20',
+  'pf1-community',
+  'Mod',
+  'Aura',
+  'hp',
+];
+const KEPT = [
+  /\{\w+\}/g, // placeholders
+  /--?[a-z-]+|!creaturegen|CGen_\w+/g, // commands, options and attributes
+  /\b[A-Z]{2,4}\b/g, // abbreviations such as CMD and CR
+  /\b[A-Z][a-z]{0,2}\b/g, // short abbreviations such as Str and Fort
+];
+
+/**
+ * Takes out the words every language keeps in English.
+ *
+ * @param {string} text English text.
+ * @returns {string} What is left to translate.
+ */
+function withoutKept(text) {
+  let rest = text;
+  for (const name of KEPT_NAMES) {
+    rest = rest.replaceAll(name, ' ');
+  }
+  for (const pattern of KEPT) {
+    rest = rest.replace(pattern, ' ');
+  }
+  return rest;
+}
 
 // Texts that are the same word in that language as in English, checked by
 // hand (Import, Token, Menu, Initiative, Combat, Regeneration and so on).
@@ -107,7 +142,7 @@ const SAME = {
  * @returns {boolean} True when it still needs translating.
  */
 function stillEnglish(a, b) {
-  return a === b && /\p{L}{2,}/u.test(a.replace(KEPT, ''));
+  return a === b && /\p{L}{2,}/u.test(withoutKept(a));
 }
 
 const en = await load('en-US');
