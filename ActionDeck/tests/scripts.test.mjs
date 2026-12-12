@@ -86,10 +86,11 @@ const FR = {
  * @param {string[]} args Arguments.
  * @param {object} [others] Locales beside English, by code.
  * @param {object} [options] More options for run().
+ * @param {object} [options.en] English, in place of EN.
  * @returns {Promise<object>} What happened, with the asked texts and a saved() reader.
  */
-async function sync(t, args, others = { fr: FR }, options = {}) {
-  const files = { [`${LOCALES}/en-US.js`]: locale(EN) };
+async function sync(t, args, others = { fr: FR }, { en = EN, ...options } = {}) {
+  const files = { [`${LOCALES}/en-US.js`]: locale(en) };
   for (const [code, data] of Object.entries(others)) {
     files[`${LOCALES}/${code}.js`] = locale(data);
   }
@@ -138,6 +139,25 @@ describe('developer scripts', { concurrency: 6 }, () => {
     assert.ok(done.untouched('fr'));
     // Formatted as the Mod's other files are
     assert.match(done.read(`${LOCALES}/de.js`), /^const TRANSLATION = \{\n {2}menu: \{\n/);
+  });
+
+  test('sync-locales drops what English lost even when nothing needs translating', async (t) => {
+    const done = await sync(t, ['--yes'], {
+      fr: { ...FR, old: 'Ancien', menu: { ...FR.menu, gone: 'x' } },
+    });
+    assert.equal(done.status, 0, done.out);
+    assert.deepEqual(done.asked, []);
+    assert.match(done.out, /fr: missing 0, translated 0, pruned 2/);
+    assert.deepEqual(await done.saved('fr'), FR);
+  });
+
+  test('sync-locales keeps a group whose only key is value', async (t) => {
+    const en = { ...EN, c: { value: 'V' }, d: { value: 'Day' } };
+    const fr = { ...FR, c: { value: 'V' } };
+    const done = await sync(t, ['--yes'], { fr }, { en });
+    assert.equal(done.status, 0, done.out);
+    assert.deepEqual(done.asked, ['fr: Day']);
+    assert.deepEqual(await done.saved('fr'), { ...fr, d: { value: 'fr(Day)' } });
   });
 
   test('a dry run says what would be translated and changes nothing', async (t) => {
