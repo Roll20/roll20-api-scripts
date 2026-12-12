@@ -262,7 +262,7 @@ const TRANSLATION = {
       title: 'מצב',
       note: 'מצבים: {states}',
       state: 'קובע את מצב התנועה או הפעולה של הטוקן.',
-      action: 'שם נוסף לאפשרות --state. מקבל גם spellcast ו-mage-hand.',
+      action: 'שם נוסף לאפשרות <code>--state</code>. מקבל גם spellcast ו-mage-hand.',
     },
     menu: {
       title: 'תפריט',
@@ -309,10 +309,10 @@ const TRANSLATION = {
     },
     simon: {
       title: 'כינוי ביצת פסחא',
-      move: 'כמו {command} --move.',
-      state: 'כמו {command} --state.',
-      face: 'כמו {command} --face.',
-      action: 'כמו {command} --action.',
+      move: 'כמו <code>{command} --move</code>.',
+      state: 'כמו <code>{command} --state</code>.',
+      face: 'כמו <code>{command} --face</code>.',
+      action: 'כמו <code>{command} --action</code>.',
     },
     journal: {
       title: 'לוחות בקרה ביומן',

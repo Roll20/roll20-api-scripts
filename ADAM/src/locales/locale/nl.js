@@ -270,7 +270,7 @@ const TRANSLATION = {
       title: 'Status',
       note: 'Statussen: {states}',
       state: 'Stelt de bewegings- of actiestatus van het token in.',
-      action: 'Andere naam voor --state. Accepteert ook spellcast en mage-hand.',
+      action: 'Andere naam voor <code>--state</code>. Accepteert ook spellcast en mage-hand.',
     },
     menu: {
       title: 'Menu',
@@ -317,10 +317,10 @@ const TRANSLATION = {
     },
     simon: {
       title: 'Paasei-alias',
-      move: 'Hetzelfde als {command} --move.',
-      state: 'Hetzelfde als {command} --state.',
-      face: 'Hetzelfde als {command} --face.',
-      action: 'Hetzelfde als {command} --action.',
+      move: 'Hetzelfde als <code>{command} --move</code>.',
+      state: 'Hetzelfde als <code>{command} --state</code>.',
+      face: 'Hetzelfde als <code>{command} --face</code>.',
+      action: 'Hetzelfde als <code>{command} --action</code>.',
     },
     journal: {
       title: 'Knoppenpanelen in het journaal',

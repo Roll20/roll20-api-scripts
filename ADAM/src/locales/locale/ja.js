@@ -270,7 +270,7 @@ const TRANSLATION = {
       title: '状態',
       note: '状態: {states}',
       state: 'トークンの移動やアクションの状態を設定します。',
-      action: '--state の別名です。spellcast と mage-hand も使えます。',
+      action: '<code>--state</code> の別名です。spellcast と mage-hand も使えます。',
     },
     menu: {
       title: 'メニュー',
@@ -316,10 +316,10 @@ const TRANSLATION = {
     },
     simon: {
       title: 'イースターエッグの別名',
-      move: '{command} --move と同じです。',
-      state: '{command} --state と同じです。',
-      face: '{command} --face と同じです。',
-      action: '{command} --action と同じです。',
+      move: '<code>{command} --move</code> と同じです。',
+      state: '<code>{command} --state</code> と同じです。',
+      face: '<code>{command} --face</code> と同じです。',
+      action: '<code>{command} --action</code> と同じです。',
     },
     journal: {
       title: 'ジャーナルに置くコントロールパネル',

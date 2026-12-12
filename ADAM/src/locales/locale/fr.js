@@ -271,7 +271,7 @@ const TRANSLATION = {
       title: 'État',
       note: 'États : {states}',
       state: 'Règle l’état de déplacement ou d’action du jeton.',
-      action: 'Autre nom de --state. Accepte aussi spellcast et mage-hand.',
+      action: 'Autre nom de <code>--state</code>. Accepte aussi spellcast et mage-hand.',
     },
     menu: {
       title: 'Menu',
@@ -318,10 +318,10 @@ const TRANSLATION = {
     },
     simon: {
       title: 'Alias easter egg',
-      move: 'Identique à {command} --move.',
-      state: 'Identique à {command} --state.',
-      face: 'Identique à {command} --face.',
-      action: 'Identique à {command} --action.',
+      move: 'Identique à <code>{command} --move</code>.',
+      state: 'Identique à <code>{command} --state</code>.',
+      face: 'Identique à <code>{command} --face</code>.',
+      action: 'Identique à <code>{command} --action</code>.',
     },
     journal: {
       title: 'Panneaux de commande dans le journal',

@@ -268,7 +268,7 @@ const TRANSLATION = {
       title: 'Estat',
       note: 'Estats: {states}',
       state: "Estableix l'estat de moviment o d'acció de la fitxa.",
-      action: 'Un altre nom per a --state. També accepta spellcast i mage-hand.',
+      action: 'Un altre nom per a <code>--state</code>. També accepta spellcast i mage-hand.',
     },
     menu: {
       title: 'Menú',
@@ -314,10 +314,10 @@ const TRANSLATION = {
     },
     simon: {
       title: "Àlies d'ou de Pasqua",
-      move: 'El mateix que {command} --move.',
-      state: 'El mateix que {command} --state.',
-      face: 'El mateix que {command} --face.',
-      action: 'El mateix que {command} --action.',
+      move: 'El mateix que <code>{command} --move</code>.',
+      state: 'El mateix que <code>{command} --state</code>.',
+      face: 'El mateix que <code>{command} --face</code>.',
+      action: 'El mateix que <code>{command} --action</code>.',
     },
     journal: {
       title: 'Panells de botons al diari',

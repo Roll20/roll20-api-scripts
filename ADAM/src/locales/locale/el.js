@@ -270,7 +270,7 @@ const TRANSLATION = {
       title: 'Κατάσταση',
       note: 'Καταστάσεις: {states}',
       state: 'Ορίζει την κατάσταση κίνησης ή ενέργειας του πιονιού.',
-      action: 'Άλλο όνομα για το --state. Δέχεται επίσης spellcast και mage-hand.',
+      action: 'Άλλο όνομα για το <code>--state</code>. Δέχεται επίσης spellcast και mage-hand.',
     },
     menu: {
       title: 'Μενού',
@@ -318,10 +318,10 @@ const TRANSLATION = {
     },
     simon: {
       title: 'Αστείο ψευδώνυμο',
-      move: 'Το ίδιο με το {command} --move.',
-      state: 'Το ίδιο με το {command} --state.',
-      face: 'Το ίδιο με το {command} --face.',
-      action: 'Το ίδιο με το {command} --action.',
+      move: 'Το ίδιο με το <code>{command} --move</code>.',
+      state: 'Το ίδιο με το <code>{command} --state</code>.',
+      face: 'Το ίδιο με το <code>{command} --face</code>.',
+      action: 'Το ίδιο με το <code>{command} --action</code>.',
     },
     journal: {
       title: 'Πίνακες ελέγχου στο ημερολόγιο',

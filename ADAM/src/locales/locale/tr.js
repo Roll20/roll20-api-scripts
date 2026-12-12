@@ -268,7 +268,8 @@ const TRANSLATION = {
       title: 'Durum',
       note: 'Durumlar: {states}',
       state: 'Tokenin hareket veya eylem durumunu ayarlar.',
-      action: '--state için başka bir ad. spellcast ve mage-hand değerlerini de kabul eder.',
+      action:
+        '<code>--state</code> için başka bir ad. spellcast ve mage-hand değerlerini de kabul eder.',
     },
     menu: {
       title: 'Menü',
@@ -315,10 +316,10 @@ const TRANSLATION = {
     },
     simon: {
       title: 'Sürpriz takma ad',
-      move: '{command} --move ile aynı.',
-      state: '{command} --state ile aynı.',
-      face: '{command} --face ile aynı.',
-      action: '{command} --action ile aynı.',
+      move: '<code>{command} --move</code> ile aynı.',
+      state: '<code>{command} --state</code> ile aynı.',
+      face: '<code>{command} --face</code> ile aynı.',
+      action: '<code>{command} --action</code> ile aynı.',
     },
     journal: {
       title: 'Günlükte kontrol panelleri',

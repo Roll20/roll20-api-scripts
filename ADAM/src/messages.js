@@ -461,13 +461,13 @@ export function buildNote(html) {
  * what it does underneath.
  *
  * @param {string} command Command text (escaped here).
- * @param {string} description What it does (escaped here).
+ * @param {string} description What it does (trusted HTML from the locale files).
  * @returns {string} HTML string.
  */
 export function buildCommandHelp(command, description) {
   return [
     `<div style="margin:7px 0 1px 0;font-family:monospace;font-size:0.85em;color:${COLOR_ACCENT};word-break:break-word">${escapeHtml(command)}</div>`,
-    `<div style="font-size:0.9em;line-height:1.35">${escapeHtml(description)}</div>`,
+    `<div style="font-size:0.9em;line-height:1.35">${description}</div>`,
   ].join('');
 }
 

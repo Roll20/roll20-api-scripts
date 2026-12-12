@@ -5,14 +5,14 @@
  * Name: ADAM
  * Script: ADAM.js
  * Version: 1.0.0
- * Built: 2026-12-12T03:24:03.524Z
+ * Built: 2026-12-12T03:35:04.746Z
  */
 const ADAMMod = (() => {
   'use strict';
 
   const SCRIPT_NAME = 'ADAM';
   const ADAM_VERSION = '1.0.0';
-  const ADAM_LAST_UPDATED = '2026-12-12T03:24:03.524Z';
+  const ADAM_LAST_UPDATED = '2026-12-12T03:35:04.746Z';
 
   // House colours shared by MidNiteShadow7's Mods: the dark-slate layout from
   // GMEyesOnly, with ADAM's own teal as the accent and button colour.
@@ -1140,7 +1140,7 @@ const ADAMMod = (() => {
         title: 'Toestand',
         note: 'Toestande: {states}',
         state: 'Stel die token se bewegings- of aksietoestand.',
-        action: "'n Ander naam vir --state. Aanvaar ook spellcast en mage-hand.",
+        action: "'n Ander naam vir <code>--state</code>. Aanvaar ook spellcast en mage-hand.",
       },
       menu: {
         title: 'Kieslys',
@@ -1186,10 +1186,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Paaseier-alias',
-        move: 'Dieselfde as {command} --move.',
-        state: 'Dieselfde as {command} --state.',
-        face: 'Dieselfde as {command} --face.',
-        action: 'Dieselfde as {command} --action.',
+        move: 'Dieselfde as <code>{command} --move</code>.',
+        state: 'Dieselfde as <code>{command} --state</code>.',
+        face: 'Dieselfde as <code>{command} --face</code>.',
+        action: 'Dieselfde as <code>{command} --action</code>.',
       },
       journal: {
         title: 'Knoppiepanele in die joernaal',
@@ -1471,7 +1471,7 @@ const ADAMMod = (() => {
         title: 'Estat',
         note: 'Estats: {states}',
         state: "Estableix l'estat de moviment o d'acció de la fitxa.",
-        action: 'Un altre nom per a --state. També accepta spellcast i mage-hand.',
+        action: 'Un altre nom per a <code>--state</code>. També accepta spellcast i mage-hand.',
       },
       menu: {
         title: 'Menú',
@@ -1518,10 +1518,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: "Àlies d'ou de Pasqua",
-        move: 'El mateix que {command} --move.',
-        state: 'El mateix que {command} --state.',
-        face: 'El mateix que {command} --face.',
-        action: 'El mateix que {command} --action.',
+        move: 'El mateix que <code>{command} --move</code>.',
+        state: 'El mateix que <code>{command} --state</code>.',
+        face: 'El mateix que <code>{command} --face</code>.',
+        action: 'El mateix que <code>{command} --action</code>.',
       },
       journal: {
         title: 'Panells de botons al diari',
@@ -1791,7 +1791,7 @@ const ADAMMod = (() => {
         title: '狀態',
         note: '狀態：{states}',
         state: '設定標記的移動或動作狀態。',
-        action: '--state 的另一個名稱。也接受 spellcast 和 mage-hand。',
+        action: '<code>--state</code> 的另一個名稱。也接受 spellcast 和 mage-hand。',
       },
       menu: {
         title: '選單',
@@ -1837,10 +1837,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: '彩蛋別名',
-        move: '與 {command} --move 相同。',
-        state: '與 {command} --state 相同。',
-        face: '與 {command} --face 相同。',
-        action: '與 {command} --action 相同。',
+        move: '與 <code>{command} --move</code> 相同。',
+        state: '與 <code>{command} --state</code> 相同。',
+        face: '與 <code>{command} --face</code> 相同。',
+        action: '與 <code>{command} --action</code> 相同。',
       },
       journal: {
         title: '日誌中的控制面板',
@@ -2120,7 +2120,7 @@ const ADAMMod = (() => {
         title: 'Stav',
         note: 'Stavy: {states}',
         state: 'Nastaví tokenu stav pohybu nebo akce.',
-        action: 'Jiný název pro --state. Přijímá také spellcast a mage-hand.',
+        action: 'Jiný název pro <code>--state</code>. Přijímá také spellcast a mage-hand.',
       },
       menu: {
         title: 'Nabídka',
@@ -2167,10 +2167,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Vtipný alias',
-        move: 'Totéž co {command} --move.',
-        state: 'Totéž co {command} --state.',
-        face: 'Totéž co {command} --face.',
-        action: 'Totéž co {command} --action.',
+        move: 'Totéž co <code>{command} --move</code>.',
+        state: 'Totéž co <code>{command} --state</code>.',
+        face: 'Totéž co <code>{command} --face</code>.',
+        action: 'Totéž co <code>{command} --action</code>.',
       },
       journal: {
         title: 'Ovládací panely v deníku',
@@ -2452,7 +2452,7 @@ const ADAMMod = (() => {
         title: 'Tilstand',
         note: 'Tilstande: {states}',
         state: 'Sætter tokenets bevægelses- eller handlingstilstand.',
-        action: 'Et andet navn for --state. Tager også spellcast og mage-hand.',
+        action: 'Et andet navn for <code>--state</code>. Tager også spellcast og mage-hand.',
       },
       menu: {
         title: 'Menu',
@@ -2499,10 +2499,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Påskeæg-alias',
-        move: 'Det samme som {command} --move.',
-        state: 'Det samme som {command} --state.',
-        face: 'Det samme som {command} --face.',
-        action: 'Det samme som {command} --action.',
+        move: 'Det samme som <code>{command} --move</code>.',
+        state: 'Det samme som <code>{command} --state</code>.',
+        face: 'Det samme som <code>{command} --face</code>.',
+        action: 'Det samme som <code>{command} --action</code>.',
       },
       journal: {
         title: 'Knappaneler i journalen',
@@ -2786,7 +2786,7 @@ const ADAMMod = (() => {
         title: 'Status',
         note: 'Statussen: {states}',
         state: 'Stelt de bewegings- of actiestatus van het token in.',
-        action: 'Andere naam voor --state. Accepteert ook spellcast en mage-hand.',
+        action: 'Andere naam voor <code>--state</code>. Accepteert ook spellcast en mage-hand.',
       },
       menu: {
         title: 'Menu',
@@ -2834,10 +2834,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Paasei-alias',
-        move: 'Hetzelfde als {command} --move.',
-        state: 'Hetzelfde als {command} --state.',
-        face: 'Hetzelfde als {command} --face.',
-        action: 'Hetzelfde als {command} --action.',
+        move: 'Hetzelfde als <code>{command} --move</code>.',
+        state: 'Hetzelfde als <code>{command} --state</code>.',
+        face: 'Hetzelfde als <code>{command} --face</code>.',
+        action: 'Hetzelfde als <code>{command} --action</code>.',
       },
       journal: {
         title: 'Knoppenpanelen in het journaal',
@@ -3117,7 +3117,7 @@ const ADAMMod = (() => {
         title: 'State',
         note: 'States: {states}',
         state: "Set the token's movement or action state.",
-        action: 'Another name for --state. Also accepts spellcast and mage-hand.',
+        action: 'Another name for <code>--state</code>. Also accepts spellcast and mage-hand.',
       },
       menu: {
         title: 'Menu',
@@ -3164,10 +3164,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Easter egg alias',
-        move: 'The same as {command} --move.',
-        state: 'The same as {command} --state.',
-        face: 'The same as {command} --face.',
-        action: 'The same as {command} --action.',
+        move: 'The same as <code>{command} --move</code>.',
+        state: 'The same as <code>{command} --state</code>.',
+        face: 'The same as <code>{command} --face</code>.',
+        action: 'The same as <code>{command} --action</code>.',
       },
       journal: {
         title: 'Control panels in the journal',
@@ -3461,7 +3461,8 @@ const ADAMMod = (() => {
         title: 'Tila',
         note: 'Tilat: {states}',
         state: 'Asettaa tokenin liike- tai toimintatilan.',
-        action: 'Toinen nimi valinnalle --state. Hyväksyy myös arvot spellcast ja mage-hand.',
+        action:
+          'Toinen nimi valinnalle <code>--state</code>. Hyväksyy myös arvot spellcast ja mage-hand.',
       },
       menu: {
         title: 'Valikko',
@@ -3509,10 +3510,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Pääsiäismuna-alias',
-        move: 'Sama kuin {command} --move.',
-        state: 'Sama kuin {command} --state.',
-        face: 'Sama kuin {command} --face.',
-        action: 'Sama kuin {command} --action.',
+        move: 'Sama kuin <code>{command} --move</code>.',
+        state: 'Sama kuin <code>{command} --state</code>.',
+        face: 'Sama kuin <code>{command} --face</code>.',
+        action: 'Sama kuin <code>{command} --action</code>.',
       },
       journal: {
         title: 'Ohjauspaneelit päiväkirjassa',
@@ -3798,7 +3799,7 @@ const ADAMMod = (() => {
         title: 'État',
         note: 'États : {states}',
         state: 'Règle l’état de déplacement ou d’action du jeton.',
-        action: 'Autre nom de --state. Accepte aussi spellcast et mage-hand.',
+        action: 'Autre nom de <code>--state</code>. Accepte aussi spellcast et mage-hand.',
       },
       menu: {
         title: 'Menu',
@@ -3845,10 +3846,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Alias easter egg',
-        move: 'Identique à {command} --move.',
-        state: 'Identique à {command} --state.',
-        face: 'Identique à {command} --face.',
-        action: 'Identique à {command} --action.',
+        move: 'Identique à <code>{command} --move</code>.',
+        state: 'Identique à <code>{command} --state</code>.',
+        face: 'Identique à <code>{command} --face</code>.',
+        action: 'Identique à <code>{command} --action</code>.',
       },
       journal: {
         title: 'Panneaux de commande dans le journal',
@@ -4133,7 +4134,7 @@ const ADAMMod = (() => {
         title: 'Zustand',
         note: 'Zustände: {states}',
         state: 'Setzt den Bewegungs- oder Aktionszustand des Tokens.',
-        action: 'Anderer Name für --state. Versteht außerdem spellcast und mage-hand.',
+        action: 'Anderer Name für <code>--state</code>. Versteht außerdem spellcast und mage-hand.',
       },
       menu: {
         title: 'Menü',
@@ -4181,10 +4182,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Easter-Egg-Alias',
-        move: 'Dasselbe wie {command} --move.',
-        state: 'Dasselbe wie {command} --state.',
-        face: 'Dasselbe wie {command} --face.',
-        action: 'Dasselbe wie {command} --action.',
+        move: 'Dasselbe wie <code>{command} --move</code>.',
+        state: 'Dasselbe wie <code>{command} --state</code>.',
+        face: 'Dasselbe wie <code>{command} --face</code>.',
+        action: 'Dasselbe wie <code>{command} --action</code>.',
       },
       journal: {
         title: 'Steuerfelder im Journal',
@@ -4469,7 +4470,7 @@ const ADAMMod = (() => {
         title: 'Κατάσταση',
         note: 'Καταστάσεις: {states}',
         state: 'Ορίζει την κατάσταση κίνησης ή ενέργειας του πιονιού.',
-        action: 'Άλλο όνομα για το --state. Δέχεται επίσης spellcast και mage-hand.',
+        action: 'Άλλο όνομα για το <code>--state</code>. Δέχεται επίσης spellcast και mage-hand.',
       },
       menu: {
         title: 'Μενού',
@@ -4517,10 +4518,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Αστείο ψευδώνυμο',
-        move: 'Το ίδιο με το {command} --move.',
-        state: 'Το ίδιο με το {command} --state.',
-        face: 'Το ίδιο με το {command} --face.',
-        action: 'Το ίδιο με το {command} --action.',
+        move: 'Το ίδιο με το <code>{command} --move</code>.',
+        state: 'Το ίδιο με το <code>{command} --state</code>.',
+        face: 'Το ίδιο με το <code>{command} --face</code>.',
+        action: 'Το ίδιο με το <code>{command} --action</code>.',
       },
       journal: {
         title: 'Πίνακες ελέγχου στο ημερολόγιο',
@@ -4797,7 +4798,7 @@ const ADAMMod = (() => {
         title: 'מצב',
         note: 'מצבים: {states}',
         state: 'קובע את מצב התנועה או הפעולה של הטוקן.',
-        action: 'שם נוסף לאפשרות --state. מקבל גם spellcast ו-mage-hand.',
+        action: 'שם נוסף לאפשרות <code>--state</code>. מקבל גם spellcast ו-mage-hand.',
       },
       menu: {
         title: 'תפריט',
@@ -4844,10 +4845,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'כינוי ביצת פסחא',
-        move: 'כמו {command} --move.',
-        state: 'כמו {command} --state.',
-        face: 'כמו {command} --face.',
-        action: 'כמו {command} --action.',
+        move: 'כמו <code>{command} --move</code>.',
+        state: 'כמו <code>{command} --state</code>.',
+        face: 'כמו <code>{command} --face</code>.',
+        action: 'כמו <code>{command} --action</code>.',
       },
       journal: {
         title: 'לוחות בקרה ביומן',
@@ -5132,7 +5133,8 @@ const ADAMMod = (() => {
         title: 'Állapot',
         note: 'Állapotok: {states}',
         state: 'Beállítja a token mozgási vagy cselekvési állapotát.',
-        action: 'A --state másik neve. A spellcast és a mage-hand értéket is elfogadja.',
+        action:
+          'A <code>--state</code> másik neve. A spellcast és a mage-hand értéket is elfogadja.',
       },
       menu: {
         title: 'Menü',
@@ -5180,10 +5182,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Tréfás álnév',
-        move: 'Ugyanaz, mint a {command} --move.',
-        state: 'Ugyanaz, mint a {command} --state.',
-        face: 'Ugyanaz, mint a {command} --face.',
-        action: 'Ugyanaz, mint a {command} --action.',
+        move: 'Ugyanaz, mint a <code>{command} --move</code>.',
+        state: 'Ugyanaz, mint a <code>{command} --state</code>.',
+        face: 'Ugyanaz, mint a <code>{command} --face</code>.',
+        action: 'Ugyanaz, mint a <code>{command} --action</code>.',
       },
       journal: {
         title: 'Vezérlőpultok a naplóban',
@@ -5466,7 +5468,7 @@ const ADAMMod = (() => {
         title: 'Stato',
         note: 'Stati: {states}',
         state: 'Imposta lo stato di movimento o di azione del token.',
-        action: 'Altro nome di --state. Accetta anche spellcast e mage-hand.',
+        action: 'Altro nome di <code>--state</code>. Accetta anche spellcast e mage-hand.',
       },
       menu: {
         title: 'Menu',
@@ -5513,10 +5515,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Alias easter egg',
-        move: 'Uguale a {command} --move.',
-        state: 'Uguale a {command} --state.',
-        face: 'Uguale a {command} --face.',
-        action: 'Uguale a {command} --action.',
+        move: 'Uguale a <code>{command} --move</code>.',
+        state: 'Uguale a <code>{command} --state</code>.',
+        face: 'Uguale a <code>{command} --face</code>.',
+        action: 'Uguale a <code>{command} --action</code>.',
       },
       journal: {
         title: 'Pannelli di controllo nel diario',
@@ -5803,7 +5805,7 @@ const ADAMMod = (() => {
         title: '状態',
         note: '状態: {states}',
         state: 'トークンの移動やアクションの状態を設定します。',
-        action: '--state の別名です。spellcast と mage-hand も使えます。',
+        action: '<code>--state</code> の別名です。spellcast と mage-hand も使えます。',
       },
       menu: {
         title: 'メニュー',
@@ -5850,10 +5852,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'イースターエッグの別名',
-        move: '{command} --move と同じです。',
-        state: '{command} --state と同じです。',
-        face: '{command} --face と同じです。',
-        action: '{command} --action と同じです。',
+        move: '<code>{command} --move</code> と同じです。',
+        state: '<code>{command} --state</code> と同じです。',
+        face: '<code>{command} --face</code> と同じです。',
+        action: '<code>{command} --action</code> と同じです。',
       },
       journal: {
         title: 'ジャーナルに置くコントロールパネル',
@@ -6134,7 +6136,7 @@ const ADAMMod = (() => {
         title: '상태',
         note: '상태: {states}',
         state: '토큰의 이동 상태나 행동 상태를 설정합니다.',
-        action: '--state의 다른 이름입니다. spellcast와 mage-hand도 쓸 수 있습니다.',
+        action: '<code>--state</code>의 다른 이름입니다. spellcast와 mage-hand도 쓸 수 있습니다.',
       },
       menu: {
         title: '메뉴',
@@ -6180,10 +6182,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: '이스터 에그 별칭',
-        move: '{command} --move와 같습니다.',
-        state: '{command} --state와 같습니다.',
-        face: '{command} --face와 같습니다.',
-        action: '{command} --action과 같습니다.',
+        move: '<code>{command} --move</code>와 같습니다.',
+        state: '<code>{command} --state</code>와 같습니다.',
+        face: '<code>{command} --face</code>와 같습니다.',
+        action: '<code>{command} --action</code>과 같습니다.',
       },
       journal: {
         title: '저널의 컨트롤 패널',
@@ -6465,7 +6467,7 @@ const ADAMMod = (() => {
         title: 'Stan',
         note: 'Stany: {states}',
         state: 'Ustawia stan ruchu lub akcji tokena.',
-        action: 'Inna nazwa --state. Przyjmuje też spellcast i mage-hand.',
+        action: 'Inna nazwa <code>--state</code>. Przyjmuje też spellcast i mage-hand.',
       },
       menu: {
         title: 'Menu',
@@ -6512,10 +6514,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Żartobliwy alias',
-        move: 'To samo co {command} --move.',
-        state: 'To samo co {command} --state.',
-        face: 'To samo co {command} --face.',
-        action: 'To samo co {command} --action.',
+        move: 'To samo co <code>{command} --move</code>.',
+        state: 'To samo co <code>{command} --state</code>.',
+        face: 'To samo co <code>{command} --face</code>.',
+        action: 'To samo co <code>{command} --action</code>.',
       },
       journal: {
         title: 'Panele sterowania w dzienniku',
@@ -6798,7 +6800,7 @@ const ADAMMod = (() => {
         title: 'Estado',
         note: 'Estados: {states}',
         state: 'Define o estado de movimento ou de ação do token.',
-        action: 'Outro nome para --state. Aceita também spellcast e mage-hand.',
+        action: 'Outro nome para <code>--state</code>. Aceita também spellcast e mage-hand.',
       },
       menu: {
         title: 'Menu',
@@ -6845,10 +6847,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Alias easter egg',
-        move: 'O mesmo que {command} --move.',
-        state: 'O mesmo que {command} --state.',
-        face: 'O mesmo que {command} --face.',
-        action: 'O mesmo que {command} --action.',
+        move: 'O mesmo que <code>{command} --move</code>.',
+        state: 'O mesmo que <code>{command} --state</code>.',
+        face: 'O mesmo que <code>{command} --face</code>.',
+        action: 'O mesmo que <code>{command} --action</code>.',
       },
       journal: {
         title: 'Painéis de controlo no diário',
@@ -7131,7 +7133,7 @@ const ADAMMod = (() => {
         title: 'Estado',
         note: 'Estados: {states}',
         state: 'Define o estado de movimento ou de ação do token.',
-        action: 'Outro nome para --state. Também aceita spellcast e mage-hand.',
+        action: 'Outro nome para <code>--state</code>. Também aceita spellcast e mage-hand.',
       },
       menu: {
         title: 'Menu',
@@ -7177,10 +7179,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Alias easter egg',
-        move: 'O mesmo que {command} --move.',
-        state: 'O mesmo que {command} --state.',
-        face: 'O mesmo que {command} --face.',
-        action: 'O mesmo que {command} --action.',
+        move: 'O mesmo que <code>{command} --move</code>.',
+        state: 'O mesmo que <code>{command} --state</code>.',
+        face: 'O mesmo que <code>{command} --face</code>.',
+        action: 'O mesmo que <code>{command} --action</code>.',
       },
       journal: {
         title: 'Painéis de controle no diário',
@@ -7460,7 +7462,7 @@ const ADAMMod = (() => {
         title: 'Состояние',
         note: 'Состояния: {states}',
         state: 'Задать токену состояние движения или действия.',
-        action: 'Другое имя для --state. Также принимает spellcast и mage-hand.',
+        action: 'Другое имя для <code>--state</code>. Также принимает spellcast и mage-hand.',
       },
       menu: {
         title: 'Меню',
@@ -7507,10 +7509,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Шуточный псевдоним',
-        move: 'То же, что {command} --move.',
-        state: 'То же, что {command} --state.',
-        face: 'То же, что {command} --face.',
-        action: 'То же, что {command} --action.',
+        move: 'То же, что <code>{command} --move</code>.',
+        state: 'То же, что <code>{command} --state</code>.',
+        face: 'То же, что <code>{command} --face</code>.',
+        action: 'То же, что <code>{command} --action</code>.',
       },
       journal: {
         title: 'Панели управления в журнале',
@@ -7795,7 +7797,7 @@ const ADAMMod = (() => {
         title: 'Estado',
         note: 'Estados: {states}',
         state: 'Fija el estado de movimiento o de acción del token.',
-        action: 'Otro nombre de --state. También admite spellcast y mage-hand.',
+        action: 'Otro nombre de <code>--state</code>. También admite spellcast y mage-hand.',
       },
       menu: {
         title: 'Menú',
@@ -7843,10 +7845,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Alias de huevo de Pascua',
-        move: 'Lo mismo que {command} --move.',
-        state: 'Lo mismo que {command} --state.',
-        face: 'Lo mismo que {command} --face.',
-        action: 'Lo mismo que {command} --action.',
+        move: 'Lo mismo que <code>{command} --move</code>.',
+        state: 'Lo mismo que <code>{command} --state</code>.',
+        face: 'Lo mismo que <code>{command} --face</code>.',
+        action: 'Lo mismo que <code>{command} --action</code>.',
       },
       journal: {
         title: 'Paneles de control en el diario',
@@ -8126,7 +8128,7 @@ const ADAMMod = (() => {
         title: 'Tillstånd',
         note: 'Tillstånd: {states}',
         state: 'Ställer in tokens förflyttnings- eller handlingstillstånd.',
-        action: 'Ett annat namn för --state. Godtar även spellcast och mage-hand.',
+        action: 'Ett annat namn för <code>--state</code>. Godtar även spellcast och mage-hand.',
       },
       menu: {
         title: 'Meny',
@@ -8173,10 +8175,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Påskäggsalias',
-        move: 'Samma som {command} --move.',
-        state: 'Samma som {command} --state.',
-        face: 'Samma som {command} --face.',
-        action: 'Samma som {command} --action.',
+        move: 'Samma som <code>{command} --move</code>.',
+        state: 'Samma som <code>{command} --state</code>.',
+        face: 'Samma som <code>{command} --face</code>.',
+        action: 'Samma som <code>{command} --action</code>.',
       },
       journal: {
         title: 'Knappaneler i journalen',
@@ -8459,7 +8461,8 @@ const ADAMMod = (() => {
         title: 'Durum',
         note: 'Durumlar: {states}',
         state: 'Tokenin hareket veya eylem durumunu ayarlar.',
-        action: '--state için başka bir ad. spellcast ve mage-hand değerlerini de kabul eder.',
+        action:
+          '<code>--state</code> için başka bir ad. spellcast ve mage-hand değerlerini de kabul eder.',
       },
       menu: {
         title: 'Menü',
@@ -8506,10 +8509,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Sürpriz takma ad',
-        move: '{command} --move ile aynı.',
-        state: '{command} --state ile aynı.',
-        face: '{command} --face ile aynı.',
-        action: '{command} --action ile aynı.',
+        move: '<code>{command} --move</code> ile aynı.',
+        state: '<code>{command} --state</code> ile aynı.',
+        face: '<code>{command} --face</code> ile aynı.',
+        action: '<code>{command} --action</code> ile aynı.',
       },
       journal: {
         title: 'Günlükte kontrol panelleri',
@@ -8789,7 +8792,7 @@ const ADAMMod = (() => {
         title: 'Стан',
         note: 'Стани: {states}',
         state: 'Задати токену стан руху або дії.',
-        action: 'Інша назва для --state. Також приймає spellcast і mage-hand.',
+        action: 'Інша назва для <code>--state</code>. Також приймає spellcast і mage-hand.',
       },
       menu: {
         title: 'Меню',
@@ -8836,10 +8839,10 @@ const ADAMMod = (() => {
       },
       simon: {
         title: 'Жартівливий псевдонім',
-        move: 'Те саме, що {command} --move.',
-        state: 'Те саме, що {command} --state.',
-        face: 'Те саме, що {command} --face.',
-        action: 'Те саме, що {command} --action.',
+        move: 'Те саме, що <code>{command} --move</code>.',
+        state: 'Те саме, що <code>{command} --state</code>.',
+        face: 'Те саме, що <code>{command} --face</code>.',
+        action: 'Те саме, що <code>{command} --action</code>.',
       },
       journal: {
         title: 'Панелі керування в журналі',
@@ -9724,13 +9727,13 @@ const ADAMMod = (() => {
    * what it does underneath.
    *
    * @param {string} command Command text (escaped here).
-   * @param {string} description What it does (escaped here).
+   * @param {string} description What it does (trusted HTML from the locale files).
    * @returns {string} HTML string.
    */
   function buildCommandHelp(command, description) {
     return [
       `<div style="margin:7px 0 1px 0;font-family:monospace;font-size:0.85em;color:${COLOR_ACCENT};word-break:break-word">${escapeHtml(command)}</div>`,
-      `<div style="font-size:0.9em;line-height:1.35">${escapeHtml(description)}</div>`,
+      `<div style="font-size:0.9em;line-height:1.35">${description}</div>`,
     ].join('');
   }
 
@@ -10443,6 +10446,22 @@ const ADAMMod = (() => {
   }
 
   /**
+   * Gives the commands in a description from the locale files the look of the
+   * handout's other commands.
+   *
+   * @param {string} html Trusted HTML, with commands in `<code>`.
+   * @param {string} lang Locale code of the text around it.
+   * @returns {string} HTML.
+   */
+  function codeSpans(html, lang) {
+    const style = `${STYLE.code}${getCodeDirectionStyle(lang)}`;
+    return html.replaceAll(
+      /<code>([^<]*)<\/code>/g,
+      (_, text) => `<span style="${style}">${text}</span>`
+    );
+  }
+
+  /**
    * Builds the twemoji flag image for a locale.
    *
    * @param {object} locale Locale metadata.
@@ -10512,7 +10531,7 @@ const ADAMMod = (() => {
         const noteHtml = note ? `<p style="${STYLE.note}">${escapeHtml(note)}</p>` : '';
         const list = table(
           [h('commands.colCommand'), h('commands.colDescription')],
-          rows.map(([command, description]) => [code(command, lang), escapeHtml(description)]),
+          rows.map(([command, description]) => [code(command, lang), codeSpans(description, lang)]),
           lang
         );
         return `<h3 style="${STYLE.h3}">${escapeHtml(title)}</h3>${noteHtml}${list}`;

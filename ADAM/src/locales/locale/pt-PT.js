@@ -268,7 +268,7 @@ const TRANSLATION = {
       title: 'Estado',
       note: 'Estados: {states}',
       state: 'Define o estado de movimento ou de ação do token.',
-      action: 'Outro nome para --state. Aceita também spellcast e mage-hand.',
+      action: 'Outro nome para <code>--state</code>. Aceita também spellcast e mage-hand.',
     },
     menu: {
       title: 'Menu',
@@ -315,10 +315,10 @@ const TRANSLATION = {
     },
     simon: {
       title: 'Alias easter egg',
-      move: 'O mesmo que {command} --move.',
-      state: 'O mesmo que {command} --state.',
-      face: 'O mesmo que {command} --face.',
-      action: 'O mesmo que {command} --action.',
+      move: 'O mesmo que <code>{command} --move</code>.',
+      state: 'O mesmo que <code>{command} --state</code>.',
+      face: 'O mesmo que <code>{command} --face</code>.',
+      action: 'O mesmo que <code>{command} --action</code>.',
     },
     journal: {
       title: 'Painéis de controlo no diário',

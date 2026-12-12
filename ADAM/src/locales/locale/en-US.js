@@ -266,7 +266,7 @@ const TRANSLATION = {
       title: 'State',
       note: 'States: {states}',
       state: "Set the token's movement or action state.",
-      action: 'Another name for --state. Also accepts spellcast and mage-hand.',
+      action: 'Another name for <code>--state</code>. Also accepts spellcast and mage-hand.',
     },
     menu: {
       title: 'Menu',
@@ -312,10 +312,10 @@ const TRANSLATION = {
     },
     simon: {
       title: 'Easter egg alias',
-      move: 'The same as {command} --move.',
-      state: 'The same as {command} --state.',
-      face: 'The same as {command} --face.',
-      action: 'The same as {command} --action.',
+      move: 'The same as <code>{command} --move</code>.',
+      state: 'The same as <code>{command} --state</code>.',
+      face: 'The same as <code>{command} --face</code>.',
+      action: 'The same as <code>{command} --action</code>.',
     },
     journal: {
       title: 'Control panels in the journal',

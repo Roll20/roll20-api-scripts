@@ -268,7 +268,7 @@ const TRANSLATION = {
       title: 'Stan',
       note: 'Stany: {states}',
       state: 'Ustawia stan ruchu lub akcji tokena.',
-      action: 'Inna nazwa --state. Przyjmuje też spellcast i mage-hand.',
+      action: 'Inna nazwa <code>--state</code>. Przyjmuje też spellcast i mage-hand.',
     },
     menu: {
       title: 'Menu',
@@ -315,10 +315,10 @@ const TRANSLATION = {
     },
     simon: {
       title: 'Żartobliwy alias',
-      move: 'To samo co {command} --move.',
-      state: 'To samo co {command} --state.',
-      face: 'To samo co {command} --face.',
-      action: 'To samo co {command} --action.',
+      move: 'To samo co <code>{command} --move</code>.',
+      state: 'To samo co <code>{command} --state</code>.',
+      face: 'To samo co <code>{command} --face</code>.',
+      action: 'To samo co <code>{command} --action</code>.',
     },
     journal: {
       title: 'Panele sterowania w dzienniku',

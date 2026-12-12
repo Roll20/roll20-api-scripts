@@ -266,7 +266,7 @@ const TRANSLATION = {
       title: '상태',
       note: '상태: {states}',
       state: '토큰의 이동 상태나 행동 상태를 설정합니다.',
-      action: '--state의 다른 이름입니다. spellcast와 mage-hand도 쓸 수 있습니다.',
+      action: '<code>--state</code>의 다른 이름입니다. spellcast와 mage-hand도 쓸 수 있습니다.',
     },
     menu: {
       title: '메뉴',
@@ -312,10 +312,10 @@ const TRANSLATION = {
     },
     simon: {
       title: '이스터 에그 별칭',
-      move: '{command} --move와 같습니다.',
-      state: '{command} --state와 같습니다.',
-      face: '{command} --face와 같습니다.',
-      action: '{command} --action과 같습니다.',
+      move: '<code>{command} --move</code>와 같습니다.',
+      state: '<code>{command} --state</code>와 같습니다.',
+      face: '<code>{command} --face</code>와 같습니다.',
+      action: '<code>{command} --action</code>과 같습니다.',
     },
     journal: {
       title: '저널의 컨트롤 패널',

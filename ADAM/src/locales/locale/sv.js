@@ -265,7 +265,7 @@ const TRANSLATION = {
       title: 'Tillstånd',
       note: 'Tillstånd: {states}',
       state: 'Ställer in tokens förflyttnings- eller handlingstillstånd.',
-      action: 'Ett annat namn för --state. Godtar även spellcast och mage-hand.',
+      action: 'Ett annat namn för <code>--state</code>. Godtar även spellcast och mage-hand.',
     },
     menu: {
       title: 'Meny',
@@ -312,10 +312,10 @@ const TRANSLATION = {
     },
     simon: {
       title: 'Påskäggsalias',
-      move: 'Samma som {command} --move.',
-      state: 'Samma som {command} --state.',
-      face: 'Samma som {command} --face.',
-      action: 'Samma som {command} --action.',
+      move: 'Samma som <code>{command} --move</code>.',
+      state: 'Samma som <code>{command} --state</code>.',
+      face: 'Samma som <code>{command} --face</code>.',
+      action: 'Samma som <code>{command} --action</code>.',
     },
     journal: {
       title: 'Knappaneler i journalen',

@@ -269,7 +269,7 @@ const TRANSLATION = {
       title: 'Estado',
       note: 'Estados: {states}',
       state: 'Fija el estado de movimiento o de acción del token.',
-      action: 'Otro nombre de --state. También admite spellcast y mage-hand.',
+      action: 'Otro nombre de <code>--state</code>. También admite spellcast y mage-hand.',
     },
     menu: {
       title: 'Menú',
@@ -316,10 +316,10 @@ const TRANSLATION = {
     },
     simon: {
       title: 'Alias de huevo de Pascua',
-      move: 'Lo mismo que {command} --move.',
-      state: 'Lo mismo que {command} --state.',
-      face: 'Lo mismo que {command} --face.',
-      action: 'Lo mismo que {command} --action.',
+      move: 'Lo mismo que <code>{command} --move</code>.',
+      state: 'Lo mismo que <code>{command} --state</code>.',
+      face: 'Lo mismo que <code>{command} --face</code>.',
+      action: 'Lo mismo que <code>{command} --action</code>.',
     },
     journal: {
       title: 'Paneles de control en el diario',

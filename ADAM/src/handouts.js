@@ -102,6 +102,22 @@ function code(text, lang) {
 }
 
 /**
+ * Gives the commands in a description from the locale files the look of the
+ * handout's other commands.
+ *
+ * @param {string} html Trusted HTML, with commands in `<code>`.
+ * @param {string} lang Locale code of the text around it.
+ * @returns {string} HTML.
+ */
+function codeSpans(html, lang) {
+  const style = `${STYLE.code}${getCodeDirectionStyle(lang)}`;
+  return html.replaceAll(
+    /<code>([^<]*)<\/code>/g,
+    (_, text) => `<span style="${style}">${text}</span>`
+  );
+}
+
+/**
  * Builds the twemoji flag image for a locale.
  *
  * @param {object} locale Locale metadata.
@@ -171,7 +187,7 @@ export function buildHelpHtml(locale) {
       const noteHtml = note ? `<p style="${STYLE.note}">${escapeHtml(note)}</p>` : '';
       const list = table(
         [h('commands.colCommand'), h('commands.colDescription')],
-        rows.map(([command, description]) => [code(command, lang), escapeHtml(description)]),
+        rows.map(([command, description]) => [code(command, lang), codeSpans(description, lang)]),
         lang
       );
       return `<h3 style="${STYLE.h3}">${escapeHtml(title)}</h3>${noteHtml}${list}`;

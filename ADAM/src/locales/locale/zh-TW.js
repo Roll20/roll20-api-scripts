@@ -256,7 +256,7 @@ const TRANSLATION = {
       title: '狀態',
       note: '狀態：{states}',
       state: '設定標記的移動或動作狀態。',
-      action: '--state 的另一個名稱。也接受 spellcast 和 mage-hand。',
+      action: '<code>--state</code> 的另一個名稱。也接受 spellcast 和 mage-hand。',
     },
     menu: {
       title: '選單',
@@ -302,10 +302,10 @@ const TRANSLATION = {
     },
     simon: {
       title: '彩蛋別名',
-      move: '與 {command} --move 相同。',
-      state: '與 {command} --state 相同。',
-      face: '與 {command} --face 相同。',
-      action: '與 {command} --action 相同。',
+      move: '與 <code>{command} --move</code> 相同。',
+      state: '與 <code>{command} --state</code> 相同。',
+      face: '與 <code>{command} --face</code> 相同。',
+      action: '與 <code>{command} --action</code> 相同。',
     },
     journal: {
       title: '日誌中的控制面板',

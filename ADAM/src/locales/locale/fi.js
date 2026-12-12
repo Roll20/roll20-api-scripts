@@ -268,7 +268,8 @@ const TRANSLATION = {
       title: 'Tila',
       note: 'Tilat: {states}',
       state: 'Asettaa tokenin liike- tai toimintatilan.',
-      action: 'Toinen nimi valinnalle --state. Hyväksyy myös arvot spellcast ja mage-hand.',
+      action:
+        'Toinen nimi valinnalle <code>--state</code>. Hyväksyy myös arvot spellcast ja mage-hand.',
     },
     menu: {
       title: 'Valikko',
@@ -315,10 +316,10 @@ const TRANSLATION = {
     },
     simon: {
       title: 'Pääsiäismuna-alias',
-      move: 'Sama kuin {command} --move.',
-      state: 'Sama kuin {command} --state.',
-      face: 'Sama kuin {command} --face.',
-      action: 'Sama kuin {command} --action.',
+      move: 'Sama kuin <code>{command} --move</code>.',
+      state: 'Sama kuin <code>{command} --state</code>.',
+      face: 'Sama kuin <code>{command} --face</code>.',
+      action: 'Sama kuin <code>{command} --action</code>.',
     },
     journal: {
       title: 'Ohjauspaneelit päiväkirjassa',

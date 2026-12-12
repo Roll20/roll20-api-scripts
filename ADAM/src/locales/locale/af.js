@@ -268,7 +268,7 @@ const TRANSLATION = {
       title: 'Toestand',
       note: 'Toestande: {states}',
       state: 'Stel die token se bewegings- of aksietoestand.',
-      action: "'n Ander naam vir --state. Aanvaar ook spellcast en mage-hand.",
+      action: "'n Ander naam vir <code>--state</code>. Aanvaar ook spellcast en mage-hand.",
     },
     menu: {
       title: 'Kieslys',
@@ -314,10 +314,10 @@ const TRANSLATION = {
     },
     simon: {
       title: 'Paaseier-alias',
-      move: 'Dieselfde as {command} --move.',
-      state: 'Dieselfde as {command} --state.',
-      face: 'Dieselfde as {command} --face.',
-      action: 'Dieselfde as {command} --action.',
+      move: 'Dieselfde as <code>{command} --move</code>.',
+      state: 'Dieselfde as <code>{command} --state</code>.',
+      face: 'Dieselfde as <code>{command} --face</code>.',
+      action: 'Dieselfde as <code>{command} --action</code>.',
     },
     journal: {
       title: 'Knoppiepanele in die joernaal',

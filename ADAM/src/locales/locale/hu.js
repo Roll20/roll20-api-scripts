@@ -268,7 +268,7 @@ const TRANSLATION = {
       title: 'Állapot',
       note: 'Állapotok: {states}',
       state: 'Beállítja a token mozgási vagy cselekvési állapotát.',
-      action: 'A --state másik neve. A spellcast és a mage-hand értéket is elfogadja.',
+      action: 'A <code>--state</code> másik neve. A spellcast és a mage-hand értéket is elfogadja.',
     },
     menu: {
       title: 'Menü',
@@ -315,10 +315,10 @@ const TRANSLATION = {
     },
     simon: {
       title: 'Tréfás álnév',
-      move: 'Ugyanaz, mint a {command} --move.',
-      state: 'Ugyanaz, mint a {command} --state.',
-      face: 'Ugyanaz, mint a {command} --face.',
-      action: 'Ugyanaz, mint a {command} --action.',
+      move: 'Ugyanaz, mint a <code>{command} --move</code>.',
+      state: 'Ugyanaz, mint a <code>{command} --state</code>.',
+      face: 'Ugyanaz, mint a <code>{command} --face</code>.',
+      action: 'Ugyanaz, mint a <code>{command} --action</code>.',
     },
     journal: {
       title: 'Vezérlőpultok a naplóban',

@@ -265,7 +265,7 @@ const TRANSLATION = {
       title: 'Состояние',
       note: 'Состояния: {states}',
       state: 'Задать токену состояние движения или действия.',
-      action: 'Другое имя для --state. Также принимает spellcast и mage-hand.',
+      action: 'Другое имя для <code>--state</code>. Также принимает spellcast и mage-hand.',
     },
     menu: {
       title: 'Меню',
@@ -312,10 +312,10 @@ const TRANSLATION = {
     },
     simon: {
       title: 'Шуточный псевдоним',
-      move: 'То же, что {command} --move.',
-      state: 'То же, что {command} --state.',
-      face: 'То же, что {command} --face.',
-      action: 'То же, что {command} --action.',
+      move: 'То же, что <code>{command} --move</code>.',
+      state: 'То же, что <code>{command} --state</code>.',
+      face: 'То же, что <code>{command} --face</code>.',
+      action: 'То же, что <code>{command} --action</code>.',
     },
     journal: {
       title: 'Панели управления в журнале',

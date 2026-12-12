@@ -265,7 +265,7 @@ const TRANSLATION = {
       title: 'Stav',
       note: 'Stavy: {states}',
       state: 'Nastaví tokenu stav pohybu nebo akce.',
-      action: 'Jiný název pro --state. Přijímá také spellcast a mage-hand.',
+      action: 'Jiný název pro <code>--state</code>. Přijímá také spellcast a mage-hand.',
     },
     menu: {
       title: 'Nabídka',
@@ -312,10 +312,10 @@ const TRANSLATION = {
     },
     simon: {
       title: 'Vtipný alias',
-      move: 'Totéž co {command} --move.',
-      state: 'Totéž co {command} --state.',
-      face: 'Totéž co {command} --face.',
-      action: 'Totéž co {command} --action.',
+      move: 'Totéž co <code>{command} --move</code>.',
+      state: 'Totéž co <code>{command} --state</code>.',
+      face: 'Totéž co <code>{command} --face</code>.',
+      action: 'Totéž co <code>{command} --action</code>.',
     },
     journal: {
       title: 'Ovládací panely v deníku',
