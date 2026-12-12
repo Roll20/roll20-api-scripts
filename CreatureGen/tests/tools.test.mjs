@@ -285,7 +285,14 @@ describe('developer scripts', { concurrency: 6 }, () => {
 
   test('the translation check names everything wrong with a translation', async (t) => {
     const en = locale({
-      menu: { title: 'Menu', hello: 'Hello {name}', left: 'Import selected tokens', cr: 'CR {cr}' },
+      menu: {
+        title: 'Menu',
+        hello: 'Hello {name}',
+        left: 'Import selected tokens',
+        cr: 'CR {cr}',
+        deck: 'The Command Deck handout',
+        notes: 'GM notes',
+      },
       steps: ['One', 'Two'],
       group: { a: 'A' },
       prompts: { name: 'Name' },
@@ -297,6 +304,8 @@ describe('developer scripts', { concurrency: 6 }, () => {
         hello: 'Bonjour {nom}',
         left: 'Import selected tokens',
         cr: 'CR {cr}',
+        deck: 'L’aide de jeu Command Deck',
+        notes: 'Notes du MJ',
         extra: 'x',
       },
       steps: ['Un'],
@@ -307,8 +316,10 @@ describe('developer scripts', { concurrency: 6 }, () => {
     const done = await run(t, 'check-locale.mjs', ['fr'], { files });
     assert.equal(done.status, 1);
     for (const problem of [
-      'fr: 7 problems',
+      'fr: 9 problems',
       'menu.left: still in English',
+      'menu.left: uses token, which the shared glossary replaces',
+      'menu.deck: uses Command Deck, which the shared glossary replaces',
       'menu.title: missing',
       'menu.hello: placeholders {name} became {nom}',
       'menu.extra: not in en-US',

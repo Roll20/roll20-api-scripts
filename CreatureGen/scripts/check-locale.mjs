@@ -62,7 +62,7 @@ function withoutKept(text) {
 // Texts that are the same word in that language as in English, checked by
 // hand (Import, Token, Menu, Initiative, Combat, Regeneration and so on).
 const SAME = {
-  af: ['check.was', 'cards.plus'],
+  af: ['sections.token', 'check.was', 'cards.plus'],
   ca: ['sections.general', 'check.columns.status', 'abilities.fort', 'cards.fort', 'cards.combat'],
   cs: ['titles.import', 'cards.plus', 'deck.importTitle'],
   da: [
@@ -133,6 +133,50 @@ const SAME = {
     'deck.importTitle',
   ],
 };
+
+// The shared glossary (mod-standardisation/shared-glossary.md) gives each
+// language one word for token, Command Deck, handout and GM in every Mod.
+// These are the other words a translation must not use for them.
+const DECK = /Command Deck/;
+const TOKEN = /token/i;
+const HANDOUT = /handout/i;
+const GM = /(?<!\p{L})GM(?!\p{L})/u;
+const OTHER_WORDS = {
+  af: [DECK, /speelstuk/i, /(?<!\p{L})SL(?!\p{L})/u],
+  ca: [DECK, TOKEN, HANDOUT, GM],
+  cs: [DECK, TOKEN, HANDOUT, GM],
+  da: [DECK],
+  de: [GM, /Spielmarke/i],
+  el: [DECK, TOKEN, HANDOUT],
+  es: [DECK, TOKEN, HANDOUT, GM, /follet/i],
+  fi: [DECK, HANDOUT, GM, /pelimerk/i],
+  fr: [DECK, TOKEN, HANDOUT, GM, /aides? de jeu/i],
+  he: [DECK, TOKEN, HANDOUT, GM, /שה״ם|שה"ם/],
+  hu: [DECK, HANDOUT, GM, /kézirat/i],
+  it: [DECK, HANDOUT, /segnalin/i],
+  ja: [DECK],
+  ko: [DECK],
+  nl: [/spelleid/i],
+  pl: [DECK, TOKEN, /handou/i, GM],
+  'pt-BR': [DECK, HANDOUT, GM, /(?<!\p{L})MJ(?!\p{L})/u],
+  'pt-PT': [DECK, HANDOUT, GM, /(?<!\p{L})MJ(?!\p{L})/u],
+  ru: [DECK, HANDOUT, GM, /раздатк|(?<!\p{L})ГМ(?!\p{L})/iu],
+  sv: [DECK, GM],
+  tr: [DECK, HANDOUT],
+  uk: [DECK, HANDOUT, GM, /роздатк(?!ов)|(?<!\p{L})ГМ(?!\p{L})/iu],
+  'zh-TW': [DECK, HANDOUT, /標記(?!為)/],
+};
+
+/**
+ * Finds a word the shared glossary replaces, outside commands and placeholders.
+ *
+ * @param {string} text A translation.
+ * @returns {RegExp|undefined} The first other word's pattern, if any.
+ */
+function otherWord(text) {
+  const rest = String(text).replace(/\{\w+\}|--[a-z-]+|!creaturegen|CGen_\w+/g, ' ');
+  return OTHER_WORDS[code]?.find((pattern) => pattern.test(rest));
+}
 
 /**
  * Says whether a translation is still the English text, beyond kept words.
@@ -208,6 +252,10 @@ function checkText(a, b, where, problems) {
   }
   if (stillEnglish(a, b) && !SAME[code]?.includes(where)) {
     problems.push(`${where}: still in English`);
+  }
+  const other = otherWord(b);
+  if (other) {
+    problems.push(`${where}: uses ${other.source}, which the shared glossary replaces`);
   }
   if (where.startsWith('prompts.') && /[|,{}]/.test(b)) {
     problems.push(`${where}: has | , { or } which break Roll20 queries`);
