@@ -53,7 +53,7 @@ export default {
     help: 'Hilfe',
     menu: 'Menü',
     back: 'Zurück',
-    reset: 'Zurücksetzen',
+    reset: 'Auf Standard',
     rebuild: 'Handouts neu erstellen',
     addLevel: 'Stufe hinzufügen',
     replace: 'Ersetzen',

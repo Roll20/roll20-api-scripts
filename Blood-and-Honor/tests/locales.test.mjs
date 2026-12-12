@@ -42,7 +42,8 @@ const LONGEST_BUTTON_WORD = 13;
  * guesses text a little wider than Roll20 draws it, so these widths are a few
  * pixels over the real ones, set from what Roll20 showed: in the 62 px buttons
  * of the images and levels cards "Ersetzen" fits but "Remplacer" and
- * "Abondant" broke; in the three-wide row of the menu "Éclaboussure" broke.
+ * "Abondant" broke; in the rows of three of the menu and the amounts card "Éclaboussure"
+ * and "Zurücksetzen" broke.
  */
 const NARROW_BUTTONS = [
   [
@@ -57,7 +58,17 @@ const NARROW_BUTTONS = [
       'amounts.off',
     ],
   ],
-  [90, ['buttons.spatter', 'buttons.pool', 'buttons.trail']],
+  [
+    90,
+    [
+      'buttons.spatter',
+      'buttons.pool',
+      'buttons.trail',
+      'buttons.reset',
+      'buttons.levels',
+      'buttons.back',
+    ],
+  ],
 ];
 
 /**
@@ -133,6 +144,7 @@ test('the narrow-button check catches the words Roll20 broke, and passes one it 
   assert.equal(lines('Remplacer', 68), 2);
   assert.equal(lines('Abondant', 68), 2);
   assert.equal(lines('Éclaboussure', 90), 2);
+  assert.equal(lines('Zurücksetzen', 90), 2);
 });
 
 test('the list of texts rightly the same as English names only real texts and languages', () => {

@@ -5,7 +5,7 @@
  * Name: Blood and Honor
  * Script: BloodAndHonor.js
  * Version: 1.1.0
- * Built: 2026-12-12T05:33:47.194Z
+ * Built: 2026-12-12T05:42:29.283Z
  */
 const BloodandHonorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const BloodandHonorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Blood and Honor';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T05:33:47.194Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T05:42:29.283Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -4572,7 +4572,7 @@ const BloodandHonorMod = (() => {
       help: 'Hilfe',
       menu: 'Menü',
       back: 'Zurück',
-      reset: 'Zurücksetzen',
+      reset: 'Auf Standard',
       rebuild: 'Handouts neu erstellen',
       addLevel: 'Stufe hinzufügen',
       replace: 'Ersetzen',
