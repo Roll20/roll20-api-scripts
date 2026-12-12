@@ -25,6 +25,7 @@ Map pins and whole areas as hidden locations, GM reticles for hidden places, exp
 - Every button in a card or handout is the same size as its neighbours and lines up with them: menus and the Command Deck use even columns with one button height, and each setting's value is a button of one fixed width in a single column (long values wrap inside it).
 - The Languages table starts with the language code (with its flag), then the English and native names.
 - The translations in all 23 other languages have been read through and corrected: game terms, the word for a hex, the same name for each thing in buttons, settings and the Help handout, and Help paragraphs that read naturally.
+- A button label whose longest word would not fit, such as German "Einstellungen" in the menu, is drawn a little smaller so the word stays whole.
 - The Help and Command Deck handouts are named in the GM's language, such as "Hexploration - Hilfe", and renamed when the language changes. The Command Deck's title is translated too.
 
 ### Fixed
