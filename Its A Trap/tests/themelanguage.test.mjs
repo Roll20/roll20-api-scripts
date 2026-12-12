@@ -27,9 +27,11 @@ const STRING = /'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g;
  * @returns {string} Bundle.
  */
 function markedBundle() {
+  // The built bundle is indented inside its wrapper; the coverage bundle is not.
   const start = BUNDLE.indexOf('var localeDe = {');
-  const themes = BUNDLE.indexOf('\n    themes: {', start);
-  const end = BUNDLE.indexOf('\n    },\n  };', themes);
+  const indent = /\n( *)var localeDe = \{/.exec(BUNDLE)[1];
+  const themes = BUNDLE.indexOf(`\n${indent}  themes: {`, start);
+  const end = BUNDLE.indexOf(`\n${indent}  },\n${indent}};`, themes);
   assert.ok(start > 0 && themes > start && end > themes, 'the German themes block is found');
   const block = BUNDLE.slice(themes, end).replaceAll(
     STRING,
