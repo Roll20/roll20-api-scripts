@@ -729,6 +729,10 @@ test('the settings menu puts its buttons in one fixed-width column of one height
   assert.ok(cells.length >= 15, `found ${cells.length} button cells`);
   assert.equal(new Set(cells.map((m) => m[1])).size, 1);
   assert.doesNotMatch(card, /…|text-overflow/);
+  // The death save fields show a space after each comma, to wrap between them,
+  // while the button's query keeps the setting as it is.
+  assert.match(card, />deathsave_succ1, deathsave_succ2, deathsave_succ3</);
+  assert.match(card, /\|deathsave_fail1,deathsave_fail2,deathsave_fail3\}/);
 });
 
 test('buildButtonGrid gives equal columns, one height, and a leftover button the whole row', () => {

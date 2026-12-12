@@ -32,7 +32,7 @@ import { getOwner, healthColorsShares, OWNER_SETTINGS } from './owners.js';
 import { getSandboxVersion } from './sheet.js';
 import { getLang, getRecord, getSettings } from './state.js';
 import { isPc } from './tracker.js';
-import { escapeForChat, escapeHtml, toText, truncate } from './utils.js';
+import { escapeForChat, escapeHtml, splitList, toText, truncate } from './utils.js';
 
 // Every command, with the key of its description under help.*. Shared by the
 // help card and the Help handout.
@@ -252,6 +252,10 @@ export function describeValue(key, value, lang) {
   }
   if (key === 'language') {
     return LOCALE_DEFINITIONS.find((d) => d.code === value)?.nativeName || value;
+  }
+  if (key === 'successFields' || key === 'failureFields') {
+    // A space after each comma lets a narrow button wrap between the fields
+    return splitList(value).join(', ');
   }
   return toText(value);
 }

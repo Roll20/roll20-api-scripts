@@ -33,6 +33,7 @@ DeathTracker gets the house look shared by MidNiteShadow7's Mods: an optional re
 - `!deathtracker set language` with a language DeathTracker does not have switched the game to English. It is now refused, and the language stays as it was.
 - In Hebrew, chat cards, warnings and errors now read from right to left, as the handouts did. Before, sentences mixing Hebrew with numbers or English came out in the wrong order. Commands shown in the text, in chat and in the Help handout, stay left to right, and the Help handout's table headings line up with their columns.
 - A long word in a narrow button, such as German "Einstellungen", is drawn a little smaller so that it stays whole; before, it broke in the middle. Chinese, Japanese and Korean labels, which wrap between letters, are unchanged.
+- The settings card's death save field lists broke in the middle of a field name in their narrow buttons. They are now shown with a space after each comma, so they wrap between fields; the setting itself is unchanged.
 - The locale check (`scripts/check-locale.mjs`) never compared `!dt` between languages, because its pattern held a stray backspace character where a word boundary was meant.
 
 ## [1.0.0] - 2026-11-10
