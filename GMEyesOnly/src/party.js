@@ -31,7 +31,7 @@ import { STYLE, handoutButton, handoutHeader, upsertHandout } from './handouts.j
 import { outcomeText, revealRoll } from './cards.js';
 import { getPack } from './packs.js';
 import { keepGroup, getConfig, getGroup, getRoll, getState, isTicked, setTicked } from './state.js';
-import { groupName, rollName, tr } from './text.js';
+import { groupName, packName, rollName, tr } from './text.js';
 import { escapeHtml, queryText } from './utils.js';
 import { makeRoll, packFor, resolveRoll } from './rolls.js';
 
@@ -149,7 +149,7 @@ export function buildPartyHtml() {
     ${rows}
     <div style="margin:6px 0">${buildButtonGrid(tickButtons, 3, HANDOUT_BODY_PX)}</div>
     <div style="${STYLE.section}">${escapeHtml(tr('party.mode'))}</div>${buildButtonGrid(modeButtons, 2, HANDOUT_BODY_PX)}
-    <p style="${STYLE.desc}">${escapeHtml(tr('party.packNote', { pack: pack.label }))}</p>
+    <p style="${STYLE.desc}">${escapeHtml(tr('party.packNote', { pack: packName(pack) }))}</p>
     ${groups}
   </div>`;
 }

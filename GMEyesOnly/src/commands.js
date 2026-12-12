@@ -64,7 +64,7 @@ import {
   setConfigValue,
 } from './state.js';
 import { setSupportByGm, startCheck, statusText } from './support.js';
-import { rich, tr } from './text.js';
+import { packName, rich, tr } from './text.js';
 import { buildTrays, refreshTrayAccess } from './trays.js';
 import { buildTriggerList, clearTriggers, resetTriggers, setTriggers } from './triggers.js';
 import { escapeHtml, isGmOrMod, isToken, splitList, tokenize, toNumber, toText } from './utils.js';
@@ -517,7 +517,7 @@ function doStatus() {
     buildRow(tr('status.version'), escapeHtml(SCRIPT_VERSION)),
     buildRow(tr('status.support'), escapeHtml(statusText())),
     buildRow(tr('status.pack'), escapeHtml(tr(`settings.pack.options.${getConfig().pack}`))),
-    buildRow(tr('status.partyPack'), escapeHtml(partyPack().label)),
+    buildRow(tr('status.partyPack'), escapeHtml(packName(partyPack()))),
     buildRow(tr('status.triggers'), String(Object.keys(getTriggers()).length)),
     buildRow(tr('status.mods'), escapeHtml(mods.length ? mods.join(', ') : tr('status.noMods'))),
   ]);

@@ -21,7 +21,7 @@ import { packFor } from './rolls.js';
 import { partyPack } from './party.js';
 import { getConfig, getSupport } from './state.js';
 import { supportLine } from './support.js';
-import { groupName, rich, rollName, tr } from './text.js';
+import { groupName, packName, rich, rollName, tr } from './text.js';
 import { escapeHtml, queryText } from './utils.js';
 
 /**
@@ -222,7 +222,7 @@ export function sendKinds(playerId, spec, who) {
   whisper(playerIsGM(playerId) ? null : playerId, tr('titles.kinds'), [
     `<div>${rich('menu.rollingFor', { who })}</div>`,
     buildButtonGrid(buttons),
-    buildNote(tr('menu.pack', { pack: pack.label })),
+    buildNote(tr('menu.pack', { pack: packName(pack) })),
   ]);
 }
 

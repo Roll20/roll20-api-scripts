@@ -49,8 +49,8 @@ export function trRaw(key) {
  * @returns {string} Name.
  */
 export function rollName(groupId, roll) {
-  if (roll.plainLabel) {
-    return roll.label;
+  if (roll.lore !== undefined) {
+    return tr('rollLabels.lore', { name: roll.lore });
   }
   const own = trRaw(`rollNames.${groupId}_${roll.id}`);
   if (typeof own === 'string') {
@@ -60,6 +60,17 @@ export function rollName(groupId, roll) {
   const name = typeof base === 'string' ? base : roll.label;
   const pattern = trRaw(`rollLabels.${groupId}`);
   return typeof pattern === 'string' ? pattern.replace('{name}', name) : name;
+}
+
+/**
+ * Returns a game system's name in the Mod's language.
+ *
+ * @param {object} pack Pack.
+ * @returns {string} Name.
+ */
+export function packName(pack) {
+  const v = trRaw(`settings.pack.options.${pack.id}`);
+  return typeof v === 'string' ? v : pack.label;
 }
 
 /**

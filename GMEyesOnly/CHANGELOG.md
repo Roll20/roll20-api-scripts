@@ -14,6 +14,7 @@ GMEyesOnly gets the house look shared by MidNiteShadow7's Mods: an optional read
 - **Language buttons** in the Help handout: each code in the Languages table switches GMEyesOnly to that language; the language in use is highlighted.
 - Every button in chat cards and handouts is the same size as its neighbours and lines up with them: menus are grids of equal columns, the settings buttons form one fixed-width column, and long values wrap inside the button.
 - The GMEyesOnly icon at the left of every chat card's header (handouts already show it as their Journal icon).
+- Every language was read through again: game terms follow each language's official D&D 5e and Pathfinder 2e books where they exist, each thing has one name throughout, the Help paragraphs read naturally, and button labels have no words long enough to break in the middle.
 - The how-to video in the README.
 
 ### Fixed
@@ -22,6 +23,7 @@ GMEyesOnly gets the house look shared by MidNiteShadow7's Mods: an optional read
 - Chat cards, one-line messages and errors now read from right to left in Hebrew: values sit opposite their labels, handout headings start on the right, and commands, dice and signed numbers keep their order. Other languages are unchanged.
 - `!eyesonly set language` now refuses names built into JavaScript, such as `constructor`, as it does other unknown languages.
 - The **Back** button on the last two steps of the roll menu showed as `[object Object]`. It is a button again, and goes back one step.
+- Game system names (such as "D&D 5e (2014 and 2024)") and Pathfinder 2e Lore skills ("Lore: Sailing") were shown in English in every language. They are now translated.
 
 ## [1.0.0] - 2026-12-07
 

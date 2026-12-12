@@ -330,7 +330,7 @@ export function loreRolls(charId) {
     out.push({
       id: `lore-${rowId}`,
       label: `Lore: ${name}`,
-      plainLabel: true,
+      lore: name,
       dice: 'd20',
       outcome: 'pf2',
       mod: [`repeating_lore_${rowId}_lore`],

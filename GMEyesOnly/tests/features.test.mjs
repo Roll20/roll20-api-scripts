@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { game, store2024 } from './game.mjs';
 import { createSandbox, decode } from './roll20-stub.mjs';
+import { t } from '../src/i18n.js';
 
 /** Runs a command and returns what it put in chat. */
 async function say(g, command, selected = [], playerid = 'gm1') {
@@ -352,6 +353,26 @@ test('Pathfinder 2e has flat checks and the Lore skills on the sheet', async () 
   assert.equal((menu.match(/Lore: /g) || []).length, 1, 'an unnamed Lore row is left out');
   await g.command('!eyesonly roll skill lore--abc', [token]);
   assert.equal(lastRoll(g).mod, 6);
+});
+
+test('Lore skills and game system names are in the language of the Mod', async () => {
+  const g = await game();
+  const { token } = g.character('Valeros', {
+    attrs: {
+      ...PF2_SHEET,
+      'repeating_lore_-abc_lore_name': 'Warfare',
+      'repeating_lore_-abc_lore': 6,
+    },
+  });
+  await g.command('!eyesonly set language de');
+  const menu = await say(g, `!eyesonly pick skill --ids ${token.id}`);
+  assert.ok(menu.includes(t('rollLabels.lore', 'de').replace('{name}', 'Warfare')), menu);
+  assert.doesNotMatch(menu, /Lore: /);
+  const kinds = await say(g, `!eyesonly kinds --ids ${token.id}`);
+  assert.ok(kinds.includes(t('settings.pack.options.pf2e', 'de')), kinds);
+  const status = await say(g, '!eyesonly status');
+  assert.ok(status.includes(t('settings.pack.options.dnd5e', 'de')), status);
+  assert.doesNotMatch(status, /2014 and 2024/);
 });
 
 test('Pathfinder 2e degrees: ten either side of the DC, and a natural 1 is one worse', async () => {
