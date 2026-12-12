@@ -5,7 +5,7 @@
  * Name: Concentration
  * Script: Concentration.js
  * Version: 1.2.0
- * Built: 2026-12-12T12:49:13.182Z
+ * Built: 2026-12-12T13:16:44.442Z
  */
 const ConcentrationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ConcentrationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Concentration';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T12:49:13.182Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T13:16:44.442Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -4465,7 +4465,7 @@ const ConcentrationMod = (() => {
       confirmReset:
         'Minden beállítást visszaállítasz az alapértékre, és törlöd az előnylistát? A térképen lévő koncentrációjelölők megmaradnak.',
       reset: 'A beállítások visszaálltak az alapértékre.',
-      journal: 'Jegyzetek újraépítve: {help} és {deck}.',
+      journal: 'Segédanyagok újraépítve: {help} és {deck}.',
     },
     notices: {
       started: '{name} mostantól erre koncentrál: {spell}.',
@@ -4496,7 +4496,7 @@ const ConcentrationMod = (() => {
       concentratingCount: 'Most koncentrál: {count}',
       settings: 'Beállítások',
       footer:
-        'Írd be: {command}, hogy visszatérj ide. Minden gomb megtalálható a(z) „{deck}” jegyzetben is.',
+        'Írd be: {command}, hogy visszatérj ide. Minden gomb megtalálható a(z) „{deck}” segédanyagban is.',
     },
     status: {
       none: 'Senki sem koncentrál.',
@@ -4518,7 +4518,7 @@ const ConcentrationMod = (() => {
       menu: 'Menü',
       concentrate: 'Koncentrálás erre…',
       toggle: 'Váltás',
-      journal: 'Jegyzetek újraépítése',
+      journal: 'Segédanyagok újraépítése',
       deck: 'Parancspult',
       hideReady: 'Elrejtés betöltéskor',
     },
@@ -4543,7 +4543,7 @@ const ConcentrationMod = (() => {
     settings: {
       language: {
         label: 'Nyelv',
-        desc: 'A csevegőüzenetek és a jegyzetek nyelve.',
+        desc: 'A csevegőüzenetek és a segédanyagok nyelve.',
       },
       command: {
         label: 'Parancs',
@@ -4605,10 +4605,11 @@ const ConcentrationMod = (() => {
       advantageMenu: 'Válaszd ki, mely karakterek dobják előnnyel a koncentrációs mentődobást.',
       toggleAdvantage: 'Be- vagy kikapcsolja az előnyt egy karakternél.',
       roll: 'Mentődobás az emlékeztető Dobás vagy Előny gombjáról.',
-      journal: 'Újraépíti a Súgó és a Parancspult jegyzetet.',
+      journal: 'Újraépíti a Súgó és a Parancspult segédanyagot.',
       reset: 'Minden beállítást visszaállít az alapértékre.',
       help: 'Megmutatja ezt a listát.',
-      footer: 'A teljes útmutató a(z) „{help}” jegyzetben van; a gombok a(z) „{deck}” jegyzetben.',
+      footer:
+        'A teljes útmutató a(z) „{help}” segédanyagban van; a gombok a(z) „{deck}” segédanyagban.',
       playerFooter: 'Előbb jelöld ki a tokenedet.',
     },
     errors: {
@@ -4639,8 +4640,8 @@ const ConcentrationMod = (() => {
       table: 'Az asztal',
       tableDesc: 'Ki koncentrál, és kinek van előnye a mentődobásokra.',
       tools: 'Eszközök',
-      toolsDesc: 'Beállítások, a parancslista és a jegyzetek.',
-      footer: 'A teljes útmutató a(z) „{help}” jegyzetben van.',
+      toolsDesc: 'Beállítások, a parancslista és a segédanyagok.',
+      footer: 'A teljes útmutató a(z) „{help}” segédanyagban van.',
     },
     handout: {
       versionLabel: 'Verzió',
@@ -4740,7 +4741,7 @@ const ConcentrationMod = (() => {
         maintainer: 'Karbantartó:',
         support: 'Hibákat és ötleteket a Roll20 Mod fórumon vagy a GitHubon jelezhetsz.',
       },
-      footer: 'Minden művelet gombja a(z) „{deck}” jegyzetben van.',
+      footer: 'Minden művelet gombja a(z) „{deck}” segédanyagban van.',
     },
   };
 
@@ -5690,7 +5691,7 @@ const ConcentrationMod = (() => {
       confirmReset:
         'Przywrócić wszystkie ustawienia domyślne i wyczyścić listę ułatwień? Znaczniki koncentracji na mapie zostaną.',
       reset: 'Przywrócono ustawienia domyślne.',
-      journal: 'Odtworzono notatki: {help} i {deck}.',
+      journal: 'Odtworzono materiały: {help} i {deck}.',
     },
     notices: {
       started: '{name} koncentruje się teraz na zaklęciu {spell}.',
@@ -5720,7 +5721,7 @@ const ConcentrationMod = (() => {
     menu: {
       concentratingCount: 'Koncentruje się teraz: {count}',
       settings: 'Ustawienia',
-      footer: 'Wpisz {command}, aby tu wrócić. Wszystkie przyciski są też w notatce „{deck}”.',
+      footer: 'Wpisz {command}, aby tu wrócić. Wszystkie przyciski są też w materiale „{deck}”.',
     },
     status: {
       none: 'Nikt się nie koncentruje.',
@@ -5742,7 +5743,7 @@ const ConcentrationMod = (() => {
       menu: 'Menu',
       concentrate: 'Koncentruj się na…',
       toggle: 'Przełącz',
-      journal: 'Odtwórz notatki',
+      journal: 'Odtwórz materiały',
       deck: 'Panel poleceń',
       hideReady: 'Ukryj przy wczytaniu',
     },
@@ -5767,7 +5768,7 @@ const ConcentrationMod = (() => {
     settings: {
       language: {
         label: 'Język',
-        desc: 'Język wiadomości na czacie i notatek.',
+        desc: 'Język wiadomości na czacie i materiałów.',
       },
       command: {
         label: 'Polecenie',
@@ -5829,10 +5830,10 @@ const ConcentrationMod = (() => {
       advantageMenu: 'Pozwala wybrać, które postacie wykonują rzuty na koncentrację z ułatwieniem.',
       toggleAdvantage: 'Włącza lub wyłącza ułatwienie dla jednej postaci.',
       roll: 'Wykonuje rzut z przycisku Rzuć lub Ułatwienie w przypomnieniu.',
-      journal: 'Odtwarza notatki Pomoc i Panel poleceń.',
+      journal: 'Odtwarza materiały Pomoc i Panel poleceń.',
       reset: 'Przywraca wszystkie ustawienia domyślne.',
       help: 'Pokazuje tę listę.',
-      footer: 'Pełna instrukcja jest w notatce „{help}”; przyciski są w notatce „{deck}”.',
+      footer: 'Pełna instrukcja jest w materiale „{help}”; przyciski są w materiale „{deck}”.',
       playerFooter: 'Najpierw zaznacz swój żeton.',
     },
     errors: {
@@ -5863,8 +5864,8 @@ const ConcentrationMod = (() => {
       table: 'Przy stole',
       tableDesc: 'Zobacz, kto się koncentruje i kto ma ułatwienie w rzutach.',
       tools: 'Narzędzia',
-      toolsDesc: 'Ustawienia, lista poleceń i notatki.',
-      footer: 'Pełna instrukcja jest w notatce „{help}”.',
+      toolsDesc: 'Ustawienia, lista poleceń i materiały.',
+      footer: 'Pełna instrukcja jest w materiale „{help}”.',
     },
     handout: {
       versionLabel: 'Wersja',
@@ -5964,7 +5965,7 @@ const ConcentrationMod = (() => {
         maintainer: 'Opiekun:',
         support: 'Zgłaszaj błędy i pomysły na forum Modów Roll20 lub na GitHubie.',
       },
-      footer: 'Przyciski do wszystkich działań są w notatce „{deck}”.',
+      footer: 'Przyciski do wszystkich działań są w materiale „{deck}”.',
     },
   };
 

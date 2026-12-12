@@ -25,7 +25,7 @@ const TRANSLATION = {
     confirmReset:
       'Minden beállítást visszaállítasz az alapértékre, és törlöd az előnylistát? A térképen lévő koncentrációjelölők megmaradnak.',
     reset: 'A beállítások visszaálltak az alapértékre.',
-    journal: 'Jegyzetek újraépítve: {help} és {deck}.',
+    journal: 'Segédanyagok újraépítve: {help} és {deck}.',
   },
   notices: {
     started: '{name} mostantól erre koncentrál: {spell}.',
@@ -56,7 +56,7 @@ const TRANSLATION = {
     concentratingCount: 'Most koncentrál: {count}',
     settings: 'Beállítások',
     footer:
-      'Írd be: {command}, hogy visszatérj ide. Minden gomb megtalálható a(z) „{deck}” jegyzetben is.',
+      'Írd be: {command}, hogy visszatérj ide. Minden gomb megtalálható a(z) „{deck}” segédanyagban is.',
   },
   status: {
     none: 'Senki sem koncentrál.',
@@ -78,7 +78,7 @@ const TRANSLATION = {
     menu: 'Menü',
     concentrate: 'Koncentrálás erre…',
     toggle: 'Váltás',
-    journal: 'Jegyzetek újraépítése',
+    journal: 'Segédanyagok újraépítése',
     deck: 'Parancspult',
     hideReady: 'Elrejtés betöltéskor',
   },
@@ -103,7 +103,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Nyelv',
-      desc: 'A csevegőüzenetek és a jegyzetek nyelve.',
+      desc: 'A csevegőüzenetek és a segédanyagok nyelve.',
     },
     command: {
       label: 'Parancs',
@@ -165,10 +165,11 @@ const TRANSLATION = {
     advantageMenu: 'Válaszd ki, mely karakterek dobják előnnyel a koncentrációs mentődobást.',
     toggleAdvantage: 'Be- vagy kikapcsolja az előnyt egy karakternél.',
     roll: 'Mentődobás az emlékeztető Dobás vagy Előny gombjáról.',
-    journal: 'Újraépíti a Súgó és a Parancspult jegyzetet.',
+    journal: 'Újraépíti a Súgó és a Parancspult segédanyagot.',
     reset: 'Minden beállítást visszaállít az alapértékre.',
     help: 'Megmutatja ezt a listát.',
-    footer: 'A teljes útmutató a(z) „{help}” jegyzetben van; a gombok a(z) „{deck}” jegyzetben.',
+    footer:
+      'A teljes útmutató a(z) „{help}” segédanyagban van; a gombok a(z) „{deck}” segédanyagban.',
     playerFooter: 'Előbb jelöld ki a tokenedet.',
   },
   errors: {
@@ -198,8 +199,8 @@ const TRANSLATION = {
     table: 'Az asztal',
     tableDesc: 'Ki koncentrál, és kinek van előnye a mentődobásokra.',
     tools: 'Eszközök',
-    toolsDesc: 'Beállítások, a parancslista és a jegyzetek.',
-    footer: 'A teljes útmutató a(z) „{help}” jegyzetben van.',
+    toolsDesc: 'Beállítások, a parancslista és a segédanyagok.',
+    footer: 'A teljes útmutató a(z) „{help}” segédanyagban van.',
   },
   handout: {
     versionLabel: 'Verzió',
@@ -299,7 +300,7 @@ const TRANSLATION = {
       maintainer: 'Karbantartó:',
       support: 'Hibákat és ötleteket a Roll20 Mod fórumon vagy a GitHubon jelezhetsz.',
     },
-    footer: 'Minden művelet gombja a(z) „{deck}” jegyzetben van.',
+    footer: 'Minden művelet gombja a(z) „{deck}” segédanyagban van.',
   },
 };
 

@@ -25,7 +25,7 @@ const TRANSLATION = {
     confirmReset:
       'Przywrócić wszystkie ustawienia domyślne i wyczyścić listę ułatwień? Znaczniki koncentracji na mapie zostaną.',
     reset: 'Przywrócono ustawienia domyślne.',
-    journal: 'Odtworzono notatki: {help} i {deck}.',
+    journal: 'Odtworzono materiały: {help} i {deck}.',
   },
   notices: {
     started: '{name} koncentruje się teraz na zaklęciu {spell}.',
@@ -55,7 +55,7 @@ const TRANSLATION = {
   menu: {
     concentratingCount: 'Koncentruje się teraz: {count}',
     settings: 'Ustawienia',
-    footer: 'Wpisz {command}, aby tu wrócić. Wszystkie przyciski są też w notatce „{deck}”.',
+    footer: 'Wpisz {command}, aby tu wrócić. Wszystkie przyciski są też w materiale „{deck}”.',
   },
   status: {
     none: 'Nikt się nie koncentruje.',
@@ -77,7 +77,7 @@ const TRANSLATION = {
     menu: 'Menu',
     concentrate: 'Koncentruj się na…',
     toggle: 'Przełącz',
-    journal: 'Odtwórz notatki',
+    journal: 'Odtwórz materiały',
     deck: 'Panel poleceń',
     hideReady: 'Ukryj przy wczytaniu',
   },
@@ -102,7 +102,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Język',
-      desc: 'Język wiadomości na czacie i notatek.',
+      desc: 'Język wiadomości na czacie i materiałów.',
     },
     command: {
       label: 'Polecenie',
@@ -164,10 +164,10 @@ const TRANSLATION = {
     advantageMenu: 'Pozwala wybrać, które postacie wykonują rzuty na koncentrację z ułatwieniem.',
     toggleAdvantage: 'Włącza lub wyłącza ułatwienie dla jednej postaci.',
     roll: 'Wykonuje rzut z przycisku Rzuć lub Ułatwienie w przypomnieniu.',
-    journal: 'Odtwarza notatki Pomoc i Panel poleceń.',
+    journal: 'Odtwarza materiały Pomoc i Panel poleceń.',
     reset: 'Przywraca wszystkie ustawienia domyślne.',
     help: 'Pokazuje tę listę.',
-    footer: 'Pełna instrukcja jest w notatce „{help}”; przyciski są w notatce „{deck}”.',
+    footer: 'Pełna instrukcja jest w materiale „{help}”; przyciski są w materiale „{deck}”.',
     playerFooter: 'Najpierw zaznacz swój żeton.',
   },
   errors: {
@@ -198,8 +198,8 @@ const TRANSLATION = {
     table: 'Przy stole',
     tableDesc: 'Zobacz, kto się koncentruje i kto ma ułatwienie w rzutach.',
     tools: 'Narzędzia',
-    toolsDesc: 'Ustawienia, lista poleceń i notatki.',
-    footer: 'Pełna instrukcja jest w notatce „{help}”.',
+    toolsDesc: 'Ustawienia, lista poleceń i materiały.',
+    footer: 'Pełna instrukcja jest w materiale „{help}”.',
   },
   handout: {
     versionLabel: 'Wersja',
@@ -299,7 +299,7 @@ const TRANSLATION = {
       maintainer: 'Opiekun:',
       support: 'Zgłaszaj błędy i pomysły na forum Modów Roll20 lub na GitHubie.',
     },
-    footer: 'Przyciski do wszystkich działań są w notatce „{deck}”.',
+    footer: 'Przyciski do wszystkich działań są w materiale „{deck}”.',
   },
 };
 

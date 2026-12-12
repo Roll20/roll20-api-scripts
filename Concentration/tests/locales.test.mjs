@@ -101,12 +101,16 @@ const GLOSSARY = {
     other: /Tableau de commandes|\bpions?\b|\btokens?\b|\bGM\b/i,
   },
   he: { deck: 'לוח פקודות', gm: 'מנחה', other: /\bGM\b|טוקן|מנהל המשחק|חפיסת פקודות/ },
-  hu: { deck: 'Parancspult', gm: 'KM', other: /\bGM\b|zseton|segédlet|kiosztó/i },
+  hu: {
+    deck: 'Parancspult',
+    gm: 'KM',
+    other: /\bGM\b|zseton|segédlet|kiosztó|jegyzet(?!eket ír)/i,
+  },
   it: { deck: 'Pannello comandi', gm: 'GM', other: /pedin|Plancia comandi|\bMaster\b|\bDM\b/i },
   ja: { deck: 'コマンドデッキ', gm: 'GM', other: /コマンド・デッキ|コマンドパネル|駒/ },
   ko: { deck: '명령 덱', gm: 'GM', other: /명령 패널|유인물/ },
   nl: { deck: 'Command Deck', gm: 'GM', other: /Commandopaneel|\bSL\b|spelleider|\bpion/i },
-  pl: { deck: 'Panel poleceń', gm: 'MG', other: /\btoken|\bGM\b|pionek|pionk/i },
+  pl: { deck: 'Panel poleceń', gm: 'MG', other: /\btoken|\bGM\b|pionek|pionk|notat/i },
   'pt-BR': { deck: 'Painel de comandos', gm: 'Mestre', other: /\bGM\b|\bpeças?\b|apostila/i },
   'pt-PT': { deck: 'Painel de comandos', gm: 'Mestre', other: /\bGM\b|\bpeças?\b|apostila/i },
   ru: {
