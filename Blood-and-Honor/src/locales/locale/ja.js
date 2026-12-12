@@ -118,7 +118,7 @@ export default {
     language: '言語',
     enabled: '血',
     hpBar: 'ヒット・ポイントのバー',
-    followBloodied: 'DeathTracker の重傷（Bloodied）から開始',
+    followBloodied: 'DeathTracker の「重傷」から開始',
     bleeders: '出血する対象',
     spatter: '被弾時の血しぶき',
     trail: '移動時の血の跡',
@@ -140,8 +140,7 @@ export default {
     needsDeathTracker: 'DeathTracker 1.0 以降が必要です。',
     levels:
       'トークンはヒット・ポイントがいずれかの段階以下になると出血します。到達した最も低い段階が量を決めます。',
-    followBloodied:
-      '最初の段階は DeathTracker の重傷（Bloodied）のしきい値から始まります: {percent}%。',
+    followBloodied: '最初の段階は DeathTracker の「重傷」のしきい値から始まります: {percent}%。',
     amounts: '少量・中量・大量の意味。大きさはトークン幅に対する割合です。',
     images:
       '貼り付けたアドレスで画像を置き換えるか、マップ上の画像を 1 つ選択し、アドレスを空欄のまま「置き換え」を押します。',
@@ -276,6 +275,7 @@ export default {
     settingRejected: '{value} は {setting} の値として正しくありません。',
   },
   deck: {
+    subtitle: 'コマンドデッキ',
     menuTitle: 'メニュー',
     menuDesc: 'メニュー、各ページの状況、設定、ヘルプ。',
     switchTitle: 'スイッチ',
@@ -324,7 +324,7 @@ export default {
         '段階は、最大ヒット・ポイントに対する割合と血の量の組み合わせです。デフォルトは、50% 以下で少量、30% で中量、10% で大量、0 で血だまりです。',
         '段階（1 ～ 5 個）は、「段階」カードまたは !blood level で変更、追加、削除できます。',
         '少量・中量・大量も設定です: 1 回の被弾で出る血しぶきの数、その大きさ、被弾時に血が出る確率、移動時に血の跡が残る確率。「量」カードまたは !blood amount を参照してください。',
-        'DeathTracker がインストールされていれば、最初の段階を DeathTracker の重傷（Bloodied）のしきい値から始められます。',
+        'DeathTracker がインストールされていれば、最初の段階を DeathTracker の「重傷」のしきい値から始められます。',
       ],
     },
     clearing: {
@@ -363,7 +363,7 @@ export default {
     otherMods: {
       heading: '他の Mod との連携',
       points: [
-        'DeathTracker 1.0 以降: 自動のとき同じヒット・ポイントのバーを使います。最初の出血段階を重傷（Bloodied）のしきい値に合わせられます。また、DeathTracker がトークンを死亡とした時点（プレイヤー・キャラクターなら死亡セーヴに 3 回失敗した後）で血だまりを置けます。',
+        'DeathTracker 1.0 以降: 自動のとき同じヒット・ポイントのバーを使います。最初の出血段階を「重傷」のしきい値に合わせられます。また、DeathTracker がトークンを死亡とした時点（プレイヤー・キャラクターなら死亡セーヴに 3 回失敗した後）で血だまりを置けます。',
         'HealthColors: 自動のとき、DeathTracker がインストールされていなければ HealthColors のヒット・ポイントのバーを使います。HealthColors はトークンに色を付け、DeathTracker は印を付け、Blood and Honor は床に印を付けます。',
         'TokenMod と SmartAoE: これらが変更したヒット・ポイントや移動はすぐに反映されます。',
         'AlterBars など、通知せずにバーを変更する Mod: プレイヤーまたは GM がいるページのトークンのヒット・ポイントを、Mod のコマンドのたびに少し後で確認し直します。これは設定でオフにできます。',
@@ -388,7 +388,7 @@ export default {
         hpBar:
           'ヒット・ポイントを入れるバー: auto、1、2、3 のいずれか。auto は DeathTracker、次に HealthColors、次にバー 1 の順に従います。',
         followBloodied:
-          'オン: 最初の出血段階が DeathTracker の重傷（Bloodied）のしきい値から始まります。DeathTracker が必要です。',
+          'オン: 最初の出血段階が DeathTracker の「重傷」のしきい値から始まります。DeathTracker が必要です。',
         bleeders:
           '出血する対象: all、players、npcs、selected のいずれか（selected は set bleed on で指定したトークンのみ）。',
         spatter: '出血段階の範囲内のトークンが攻撃を受けたときの血しぶき。',
@@ -407,7 +407,7 @@ export default {
         amounts: '少量・中量・大量の意味。 !blood amount を参照。',
         images: '9 枚のデフォルト画像と追加した画像。 !blood image を参照。',
         showReadyMessage:
-          'Mod が起動するたびに、メニュー・ヘルプ・設定・「読み込み時に隠す」のボタン付きカードを GM にささやくかどうか。既定ではオフです。',
+          'Mod が起動するたびに、メニュー・ヘルプ・設定・「読み込み時に隠す」のボタン付きカードを GM にささやくかどうか。デフォルトではオフです。',
       },
     },
     api: {
@@ -444,7 +444,7 @@ export default {
         '血が出ない: 「血」がオンでページもオンか、トークンのヒット・ポイントのバーに値と最大値があるか、「出血する対象」に含まれているかを確認してください。 !blood status で、どのバーを読んでいるかが分かります。',
         '血を置いたのに見えない: 「最前面へ」を押してください。誰かがページを開く前に作られた血の上に、マップ画像が描かれることがあります。',
         '血が多すぎる: 上限を下げる、残る時間を設定する、または「量」カードで確率を下げてください。',
-        '他の Mod によるダメージで血が出ない: 他の Mod の監視がオンになっていること、トークンがあなたまたはプレイヤーのいるページにあることを確認してください。',
+        '他の Mod によるダメージで血が出ない: 「他の Mod によるヒット・ポイントの変化を監視」がオンになっていること、トークンがあなたまたはプレイヤーのいるページにあることを確認してください。',
         '自分の画像が拒否される: Roll20 のライブラリにアップロードした画像である必要があります。Marketplace のアートは Mod からは使えません。',
       ],
     },

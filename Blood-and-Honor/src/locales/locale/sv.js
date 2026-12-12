@@ -17,7 +17,7 @@ export default {
     clear: 'Rensa blod',
     byHand: 'Lägg blod vid de markerade tokens',
     selected: 'Regler för de markerade tokens',
-    setUp: 'Ställ in',
+    setUp: 'Anpassa',
     general: 'Allmänt',
     hp: 'Kroppspoäng',
     blood: 'Blod',
@@ -60,7 +60,7 @@ export default {
     default: 'Standard',
     remove: 'Ta bort',
     addSelected: 'Lägg till markerade',
-    hideReady: 'Dölj vid laddning',
+    hideReady: 'Dölj vid start',
   },
   prompts: {
     clearAll: 'Ta bort blodet på alla sidor?',
@@ -110,7 +110,7 @@ export default {
   amountFields: {
     min: 'Minsta antal stänk vid en träff',
     max: 'Största antal stänk vid en träff',
-    size: 'Stänkstorlek (% av tokens bredd)',
+    size: 'Stänkstorlek (% av tokenens bredd)',
     hit: 'Chans till blod vid en träff',
     move: 'Chans till spår vid en förflyttning',
   },
@@ -118,20 +118,20 @@ export default {
     language: 'Språk',
     enabled: 'Blod',
     hpBar: 'Mätare för kroppspoäng',
-    followBloodied: 'Börja vid DeathTrackers Blodig',
+    followBloodied: 'Börja vid DeathTrackers Blödande',
     bleeders: 'Vilka som blöder',
     spatter: 'Stänk vid träff',
     trail: 'Spår vid förflyttning',
     pool: 'Pöl vid fall',
     trailSpacing: 'Avstånd i spåret (rutor)',
     trailMax: 'Flest droppar från en förflyttning',
-    poolOn: 'Lägg pölen',
+    poolOn: 'När pölen läggs',
     pageCap: 'Mest blod på en sida',
     lifetime: 'Blodets livslängd (minuter, 0 = behåll)',
     colour: 'Blodfärg',
     playersClear: 'Spelare får rensa blod',
     watch: 'Bevaka andra Mods ändringar av kroppspoäng',
-    showReadyMessage: 'Visa klar-meddelandet vid laddning',
+    showReadyMessage: 'Visa startkortet vid start',
   },
   notes: {
     barDefault:
@@ -140,9 +140,9 @@ export default {
     needsDeathTracker: 'Kräver DeathTracker 1.0 eller senare.',
     levels:
       'En token blöder när dess kroppspoäng ligger på eller under en nivå. Den lägsta nivå som nåtts bestämmer mängden.',
-    followBloodied: 'Den första nivån börjar vid DeathTrackers tröskel för Blodig: {percent}%.',
+    followBloodied: 'Den första nivån börjar vid DeathTrackers tröskel för Blödande: {percent}%.',
     amounts:
-      'Vad Lätt, Måttlig och Kraftig betyder. Storlekarna är en procentandel av tokens bredd.',
+      'Vad Lätt, Måttlig och Kraftig betyder. Storlekarna är en procentandel av tokenens bredd.',
     images:
       'Ersätt en bild med en inklistrad adress, eller markera en bild på kartan och tryck på Ersätt med adressen tom.',
   },
@@ -189,14 +189,14 @@ export default {
     pool: 'Lägg en pöl under varje markerad token.',
     trail: 'Lägg ett spår längs varje markerad tokens senaste förflyttning.',
     setColour:
-      'Ange blodfärgen för de markerade tokens rollpersoner: red, green, black, blue, purple, orange, yellow, white eller en hexfärg som #3a7d2c.',
+      'Ange blodfärgen för rollpersonerna bakom de markerade tokens: red, green, black, blue, purple, orange, yellow, white eller en hexfärg som #3a7d2c.',
     setBleed:
-      'Låt de markerade tokens rollpersoner blöda eller aldrig blöda. När Vilka som blöder är satt till Bara utvalda tokens är det så här de väljs ut.',
-    setClear: 'Ta bort färg- och blödningsreglerna för de markerade tokens rollpersoner.',
+      'Låt rollpersonerna bakom de markerade tokens blöda eller aldrig blöda. När Vilka som blöder är satt till Bara utvalda tokens är det så här de väljs ut.',
+    setClear: 'Ta bort färg- och blödningsreglerna för rollpersonerna bakom de markerade tokens.',
     level: 'Ändra en blodnivå: dess procentandel av maximala kroppspoäng och dess mängd.',
     levelManage: 'Lägg till en nivå, ta bort en eller gå tillbaka till standardnivåerna.',
     amount:
-      'Ange vad en mängd betyder: minsta och största antal stänk vid en träff (1-5), storlek i procent av tokens bredd (25-300), chans vid en träff och chans till spår vid en förflyttning (0-100).',
+      'Ange vad en mängd betyder: minsta och största antal stänk vid en träff (1-5), storlek i procent av tokenens bredd (25-300), chans vid en träff och chans till spår vid en förflyttning (0-100).',
     amountReset: 'Gå tillbaka till standardmängderna.',
     imageSet:
       'Ersätt en av de nio standardbilderna (spatter1 till spatter6, pool1 till pool3), återställ den eller stäng av den. Utan adress används den markerade bilden.',
@@ -244,7 +244,7 @@ export default {
   },
   ready: {
     body: 'Blood and Honor {version} är redo.',
-    hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+    hint: 'Slå på "{setting}" under Inställningar om du vill få ett litet startkort varje gång API-sandlådan startar.',
   },
   errors: {
     hint: 'Skriv !blood help för att se kommandona.',
@@ -278,6 +278,7 @@ export default {
     settingRejected: '{value} är inget giltigt värde för {setting}.',
   },
   deck: {
+    subtitle: 'Kommandotavla',
     menuTitle: 'Meny',
     menuDesc: 'Menyn, vad som finns på varje sida, inställningarna och hjälpen.',
     switchTitle: 'Reglage',
@@ -287,8 +288,8 @@ export default {
     byHandTitle: 'Lägg blod för hand',
     byHandDesc: 'Markera tokens först. Ett spår följer den senaste förflyttningen.',
     selectedTitle: 'Markerade tokens',
-    selectedDesc: 'Regler för de markerade tokens rollpersoner.',
-    toolsTitle: 'Ställ in',
+    selectedDesc: 'Regler för rollpersonerna bakom de markerade tokens.',
+    toolsTitle: 'Anpassa',
     toolsDesc: 'Blodnivåer, mängder, bilder och handouterna.',
     footer: 'Fullständiga instruktioner finns i handouten {help}.',
   },
@@ -304,7 +305,7 @@ export default {
       steps: [
         'Installera Modden. Standardbilder för blod ingår, så det finns inget att redigera.',
         'Ha kroppspoängen i en av tokens mätare, med ett maxvärde. På Auto följs den mätare som DeathTracker eller HealthColors använder; annars mätare 1.',
-        'Skada en token till hälften av dess kroppspoäng eller mindre, så dyker blod upp. Flytta den, så lämnar den ett spår. Sänk den till 0, så lämnar den en pöl.',
+        'Skada en token så att den har hälften av sina kroppspoäng eller mindre, så dyker blod upp. Flytta den, så lämnar den ett spår. Sänk den till 0, så lämnar den en pöl.',
         'Skriv !blood för att öppna menyn: rensa blod, ändra vilka som blöder, nivåerna, färgerna och bilderna.',
       ],
     },
@@ -326,7 +327,7 @@ export default {
         'En nivå är en andel av maximala kroppspoäng och en mängd blod. Standard: Lätt vid 50% eller lägre, Måttlig vid 30%, Kraftig vid 10% och en pöl vid 0.',
         'Ändra, lägg till eller ta bort nivåer (en till fem) från kortet Nivåer eller med !blood level.',
         'Lätt, Måttlig och Kraftig är också inställningar: hur många stänk en träff ger, deras storlek, chansen till blod vid en träff och chansen till spår vid en förflyttning. Se kortet Mängder eller !blood amount.',
-        'Med DeathTracker installerat kan den första nivån börja vid DeathTrackers tröskel för Blodig.',
+        'Med DeathTracker installerat kan den första nivån börja vid DeathTrackers tröskel för Blödande.',
       ],
     },
     clearing: {
@@ -336,7 +337,7 @@ export default {
         'Ångra senaste tar bort blodet från den senaste träffen eller förflyttningen.',
         'Varje sida har ett tak (150 som standard). Över taket försvinner de äldsta spårdropparna först, sedan stänk, sedan pölar.',
         'En livslängd i minuter kan ställas in, och därefter tas blodet bort av sig självt.',
-        'Blod som du raderar för hand glöms bort utan rester. Blod kan flyttas, storleksändras och roteras som vilken bild som helst på kartan.',
+        'Blod som du raderar för hand försvinner också snyggt ur registret. Blod kan flyttas, storleksändras och roteras som vilken bild som helst på kartan.',
         'Spelare kan inte rensa blod om du inte tillåter det i inställningarna; då fungerar !blood clear för sidan de är på.',
         'Combat Encounter Director 1.0.3 och senare kan rensa blod när den återställer en sida eller läser in ett möte.',
       ],
@@ -365,7 +366,7 @@ export default {
     otherMods: {
       heading: 'Samarbete med andra Mods',
       points: [
-        'DeathTracker 1.0 eller senare: på Auto används samma mätare för kroppspoäng; den första blodnivån kan följa dess tröskel för Blodig; och pölen kan läggas när den markerar en token som död (för en rollperson efter tre misslyckade dödsräddningsslag).',
+        'DeathTracker 1.0 eller senare: på Auto används samma mätare för kroppspoäng; den första blodnivån kan följa dess tröskel för Blödande; och pölen kan läggas när den markerar en token som död (för en rollperson efter tre misslyckade dödsräddningsslag).',
         'HealthColors: på Auto används dess mätare för kroppspoäng när DeathTracker inte är installerat. HealthColors färgar tokenen, DeathTracker markerar den och Blood and Honor markerar golvet.',
         'TokenMod och SmartAoE: kroppspoäng och förflyttningar som de ändrar upptäcks direkt.',
         'AlterBars och andra Mods som ändrar en mätare utan att säga till: kroppspoängen för tokens på de sidor där spelarna eller GM befinner sig kontrolleras igen strax efter varje Mod-kommando. Detta kan stängas av i inställningarna.',
@@ -390,7 +391,7 @@ export default {
         hpBar:
           'Mätaren som innehåller kroppspoängen: auto, 1, 2 eller 3. Auto följer DeathTracker, sedan HealthColors, sedan mätare 1.',
         followBloodied:
-          'På: den första blodnivån börjar vid DeathTrackers tröskel för Blodig. Kräver DeathTracker.',
+          'På: den första blodnivån börjar vid DeathTrackers tröskel för Blödande. Kräver DeathTracker.',
         bleeders:
           'Vilka som blöder: all, players, npcs eller selected (bara tokens som markerats med set bleed on).',
         spatter: 'Stänk när en token inom en blodnivå träffas.',
@@ -411,7 +412,7 @@ export default {
         amounts: 'Vad Lätt, Måttlig och Kraftig betyder. Se !blood amount.',
         images: 'De nio standardbilderna och eventuella ytterligare bilder. Se !blood image.',
         showReadyMessage:
-          'Om SL får ett kort viskat varje gång Moden startar, med knappar för menyn, Hjälp, Inställningar och Dölj vid inläsning. Av som standard.',
+          'Om GM får ett kort viskat varje gång Modden startar, med knappar för menyn, Hjälp, Inställningar och Dölj vid start. Av som standard.',
       },
     },
     api: {
@@ -422,7 +423,7 @@ export default {
       colDesc: 'Vad den gör',
       rows: {
         spatter:
-          'Lägg ett stänk vid en token nu. Storleken är en procentandel av tokens bredd. Returnerar bilden.',
+          'Lägg ett stänk vid en token nu. Storleken är en procentandel av tokenens bredd. Returnerar bilden.',
         pool: 'Lägg en pöl under en token nu. Returnerar bilden.',
         trail: 'Lägg ett spår längs en lista med punkter eller längs tokens senaste förflyttning.',
         check:
@@ -449,7 +450,7 @@ export default {
         'Inget blod: kontrollera att Blod är på och att sidan är på, att tokenen har ett värde och ett maxvärde i mätaren för kroppspoäng och att Vilka som blöder omfattar den. !blood status visar vilken mätare som läses.',
         'Blod har lagts men syns inte: tryck på Lägg överst. Kartbilden kan ritas över blod som skapades innan någon öppnade sidan.',
         'För mycket blod: sänk taket, ställ in en livslängd eller sänk chanserna på kortet Mängder.',
-        'Skada från en annan Mod lämnar inget blod: se till att Bevaka andra Mods ändringar av kroppspoäng är på och att tokenen finns på en sida där du eller spelarna befinner er.',
+        'Skada från en annan Mod lämnar inget blod: se till att Bevaka andra Mods ändringar av kroppspoäng är på och att tokenen finns på en sida där du eller spelarna är.',
         'Din egen bild nekas: den måste vara uppladdad till ditt Roll20-bibliotek. Bilder från Marketplace kan inte användas av Mods.',
       ],
     },

@@ -17,7 +17,7 @@ export default {
     clear: '清除血跡',
     byHand: '在所選指示物處放置血跡',
     selected: '所選指示物的規則',
-    setUp: '設置',
+    setUp: '調整',
     general: '一般',
     hp: '生命值',
     blood: '血跡',
@@ -118,7 +118,7 @@ export default {
     language: '語言',
     enabled: '血跡',
     hpBar: '生命值狀態條',
-    followBloodied: '從 DeathTracker 的 Bloodied 門檻開始',
+    followBloodied: '從 DeathTracker 的「重傷」門檻開始',
     bleeders: '誰會流血',
     spatter: '受擊時血濺',
     trail: '移動時血痕',
@@ -138,7 +138,7 @@ export default {
     barFrom: '自動：{mod} 所使用的狀態條。',
     needsDeathTracker: '需要 DeathTracker 1.0 或更新版本。',
     levels: '指示物的生命值降到某個等級或以下時就會流血。達到的最低等級決定出血量。',
-    followBloodied: '第一個等級從 DeathTracker 的 Bloodied 門檻開始：{percent}%。',
+    followBloodied: '第一個等級從 DeathTracker 的「重傷」門檻開始：{percent}%。',
     amounts: '輕微、中等與大量各代表什麼。大小為指示物寬度的百分比。',
     images: '貼上網址來替換圖片，或在地圖上選取一個圖形，網址留空後按下「替換」。',
   },
@@ -200,13 +200,13 @@ export default {
     config: '顯示設定，或變更其中一項。',
     configReset: '將所有設定還原為預設值。',
     status: '顯示各頁面的血跡、等級、生命值狀態條，以及偵測到的其他 Mod。',
-    journal: '重建說明與指令面板講義。',
+    journal: '重建 Help 與 Command Deck 講義。',
     help: '顯示此清單。',
     ids: '在指令後加上 --ids id1,id2 可直接指名指示物，不必先選取。',
   },
   messages: {
     readyHint:
-      '指示物受傷時，血跡會自動出現在地圖上。輸入 <code>{command}</code> 開啟選單。不需要任何設置。',
+      '指示物受傷時，血跡會自動出現在地圖上。輸入 <code>{command}</code> 開啟選單。不需要任何設定。',
     noImages:
       'Blood and Honor 沒有可用的圖片：所有圖片都已關閉。請開啟 !blood image list 並還原其中一張。',
     cleared: '已移除血跡：{count}。',
@@ -269,6 +269,7 @@ export default {
     settingRejected: '{value} 不是 {setting} 的有效值。',
   },
   deck: {
+    subtitle: '指令面板',
     menuTitle: '選單',
     menuDesc: '選單、各頁面的狀況、設定與說明。',
     switchTitle: '開關',
@@ -279,7 +280,7 @@ export default {
     byHandDesc: '請先選取指示物。血痕會沿著上一次移動的路徑。',
     selectedTitle: '所選指示物',
     selectedDesc: '所選指示物之角色的規則。',
-    toolsTitle: '設置',
+    toolsTitle: '調整',
     toolsDesc: '血量等級、出血量、圖片與講義。',
     footer: '完整說明請見講義 {help}。',
   },
@@ -295,7 +296,7 @@ export default {
       steps: [
         '安裝此 Mod。已內含預設血跡圖片，不需要編輯任何東西。',
         '將生命值放在有上限值的指示物狀態條中。設為自動時，會跟隨 DeathTracker 或 HealthColors 使用的狀態條；否則使用狀態條 1。',
-        '將指示物的生命值傷害到一半或以下，血跡就會出現。移動它會留下血痕。降到 0 會留下血泊。',
+        '對指示物造成傷害，使其生命值降到一半或以下，血跡就會出現。移動它會留下血痕。降到 0 會留下血泊。',
         '輸入 !blood 開啟選單：清除血跡，變更誰會流血、等級、顏色與圖片。',
       ],
     },
@@ -304,8 +305,8 @@ export default {
       points: [
         '只有位於指示物圖層、具有生命值數值與上限的指示物才會流血。空白的狀態條絕不會被當作 0。',
         '血濺：生命值下降，且指示物處於某個血量等級內。傷害越大，血濺越大。',
-        '血痕：指示物在某個血量等級內移動。血滴會沿著它走過的路徑，包含路徑點。',
-        '血泊：生命值從 0 以上降到 0 或以下，每次倒下一次。搭配 DeathTracker 時，血泊可以等到指示物死亡才出現。',
+        '血痕：指示物在某個血量等級內移動。血滴會沿著它實際走過的路徑留下，包含中途的路徑點。',
+        '血泊：生命值從 0 以上降到 0 或以下，每次倒下只放置一次。搭配 DeathTracker 時，血泊可以等到指示物死亡才出現。',
         '誰會流血是一項設定：所有人、僅玩家、僅 NPC，或僅您指定的指示物。',
         '治療到第一個等級以上的指示物會停止流血。生命值為 0 的指示物不會留下血痕。',
         '血跡大小依指示物而定：大型生物會留下較大的血跡。',
@@ -317,7 +318,7 @@ export default {
         '等級是生命值上限的一個比例加上一個出血量。預設值：50% 或以下為輕微，30% 為中等，10% 為大量，0 時為血泊。',
         '可從「等級」卡片或使用 !blood level 變更、新增或移除等級（一到五個）。',
         '輕微、中等與大量也是設定：一次受擊產生多少血濺、其大小、受擊時出血的機率，以及移動時留下血痕的機率。請見「出血量」卡片或 !blood amount。',
-        '已安裝 DeathTracker 時，第一個等級可以從 DeathTracker 的 Bloodied 門檻開始。',
+        '已安裝 DeathTracker 時，第一個等級可以從 DeathTracker 的「重傷」門檻開始。',
       ],
     },
     clearing: {
@@ -327,7 +328,7 @@ export default {
         '「復原上一次」會移除上一次受擊或移動產生的血跡。',
         '每個頁面都有上限（預設為 150）。超過上限時，會先移除最舊的血痕血滴，接著是血濺，最後是血泊。',
         '可以設定以分鐘計的存留時間，時間到後血跡會自動移除。',
-        '您手動刪除的血跡會被妥善地忘記。血跡可以像任何地圖圖形一樣移動、縮放與旋轉。',
+        '您手動刪除的血跡也會從紀錄中乾淨地移除。血跡可以像任何地圖圖形一樣移動、縮放與旋轉。',
         '除非您在設定中允許，否則玩家無法清除血跡；允許後，!blood clear 可用於他們所在的頁面。',
         'Combat Encounter Director 1.0.3 及更新版本可以在重設頁面或載入遭遇時清除血跡。',
       ],
@@ -356,7 +357,7 @@ export default {
     otherMods: {
       heading: '與其他 Mod 搭配使用',
       points: [
-        'DeathTracker 1.0 或更新版本：設為自動時使用相同的生命值狀態條；第一個血量等級可以跟隨它的 Bloodied 門檻；血泊也可以在它將指示物標記為死亡時放置（玩家角色則是在三次死亡豁免失敗之後）。',
+        'DeathTracker 1.0 或更新版本：設為自動時使用相同的生命值狀態條；第一個血量等級可以跟隨它的「重傷」門檻；血泊也可以在它將指示物標記為死亡時放置（玩家角色則是在三次死亡豁免失敗之後）。',
         'HealthColors：未安裝 DeathTracker 時，設為自動會使用它的生命值狀態條。HealthColors 為指示物上色，DeathTracker 標記指示物，Blood and Honor 標記地面。',
         'TokenMod 與 SmartAoE：它們變更的生命值與移動會立即被偵測到。',
         'AlterBars 與其他不通知就變更狀態條的 Mod：每次執行 Mod 指令後不久，會重新檢查玩家或 GM 所在頁面上指示物的生命值。這可以在設定中關閉。',
@@ -381,7 +382,7 @@ export default {
         hpBar:
           '存放生命值的狀態條：auto、1、2 或 3。auto 會依序跟隨 DeathTracker、HealthColors，然後是狀態條 1。',
         followBloodied:
-          '開啟：第一個血量等級從 DeathTracker 的 Bloodied 門檻開始。需要 DeathTracker。',
+          '開啟：第一個血量等級從 DeathTracker 的「重傷」門檻開始。需要 DeathTracker。',
         bleeders: '誰會流血：all、players、npcs 或 selected（僅以 set bleed on 標記的指示物）。',
         spatter: '處於血量等級內的指示物被擊中時產生血濺。',
         trail: '處於血量等級內的指示物移動時產生血痕。',
@@ -405,7 +406,7 @@ export default {
     api: {
       heading: '供其他 Mod 使用',
       intro:
-        '其他 Mod 可以在 BloodAndHonor 物件上呼叫這些函式。它們都不會擲出例外：引數錯誤時會回傳 null、空清單或 0。',
+        '其他 Mod 可以在 BloodAndHonor 物件上呼叫這些函式。它們都不會拋出例外：引數錯誤時會回傳 null、空清單或 0。',
       colFunction: '函式',
       colDesc: '作用',
       rows: {
@@ -434,7 +435,7 @@ export default {
         '沒有血跡：請確認「血跡」已開啟、頁面已開啟、指示物的生命值狀態條有數值與上限，而且「誰會流血」包含它。!blood status 會顯示讀取的是哪個狀態條。',
         '已放置血跡但看不到：請按「移到最上層」。地圖圖片可能會蓋住在任何人開啟頁面之前產生的血跡。',
         '血跡太多：降低上限、設定存留時間，或在「出血量」卡片上降低機率。',
-        '其他 Mod 造成的傷害沒有留下血跡：請確認已開啟監看其他 Mod，而且指示物位於您或玩家所在的頁面上。',
+        '其他 Mod 造成的傷害沒有留下血跡：請確認已開啟「監看其他 Mod 造成的生命值變動」，而且指示物位於您或玩家所在的頁面上。',
         '您自己的圖片被拒絕：必須上傳到您的 Roll20 圖庫。Mod 無法使用 Marketplace 美術素材。',
       ],
     },

@@ -33,7 +33,7 @@ export default {
     pageOn: 'Bladsy aan',
     pageOff: 'Bladsy af',
     clearPage: 'Maak bladsy skoon',
-    clearSelected: 'Maak skoon rondom geselekteerde',
+    clearSelected: 'Maak skoon rondom gekose',
     clearAll: 'Maak alle bladsye skoon',
     cancel: 'Kanselleer',
     undo: 'Ontdoen laaste',
@@ -59,7 +59,7 @@ export default {
     replace: 'Vervang',
     default: 'Verstek',
     remove: 'Verwyder',
-    addSelected: 'Voeg geselekteerde by',
+    addSelected: 'Voeg gekose by',
     hideReady: 'Versteek by laai',
   },
   prompts: {
@@ -118,14 +118,14 @@ export default {
     language: 'Taal',
     enabled: 'Bloed',
     hpBar: 'Trefpuntbalk',
-    followBloodied: 'Begin by DeathTracker se Bloodied',
+    followBloodied: 'Begin by DeathTracker se Bebloed',
     bleeders: 'Wie bloei',
     spatter: "Spatsel by 'n hou",
     trail: 'Spoor by beweging',
-    pool: 'Plas wanneer geval',
+    pool: 'Plas wanneer dit val',
     trailSpacing: 'Spoorafstand (selle)',
     trailMax: 'Meeste druppels uit een skuif',
-    poolOn: 'Plaas die plas',
+    poolOn: 'Wanneer die plas gelê word',
     pageCap: "Meeste bloed op 'n bladsy",
     lifetime: 'Bloed se leeftyd (minute, 0 = behou)',
     colour: 'Bloedkleur',
@@ -140,7 +140,7 @@ export default {
     needsDeathTracker: 'Vereis DeathTracker 1.0 of later.',
     levels:
       "'n Token bloei sodra sy trefpunte by of onder 'n vlak is. Die laagste vlak wat bereik is, bepaal die hoeveelheid.",
-    followBloodied: 'Die eerste vlak begin by DeathTracker se Bloodied-drempel: {percent}%.',
+    followBloodied: 'Die eerste vlak begin by DeathTracker se Bebloed-drempel: {percent}%.',
     amounts: "Wat Lig, Matig en Swaar beteken. Groottes is 'n persentasie van die tokenwydte.",
     images:
       "Vervang 'n beeld met 'n geplakte adres, of kies een grafika op die kaart en druk Vervang met die adres leeg gelaat.",
@@ -171,7 +171,7 @@ export default {
     counts: 'Bloed per bladsy',
     countsNote:
       "Die aantal bloedbeelde op elke bladsy. 'n Bladsy hou hoogstens {cap}; die oudstes word eerste verwyder.",
-    noBlood: 'Geen bloed nêrens nie.',
+    noBlood: 'Nêrens bloed nie.',
     pagesOff: 'Bladsye afgeskakel: {pages}',
     mods: 'Ander Mods gevind',
     noMods: 'Geen.',
@@ -206,7 +206,7 @@ export default {
     configReset: 'Stel elke instelling terug na sy verstekwaarde.',
     status:
       'Wys die bloed op elke bladsy, die vlakke, die trefpuntbalk en die ander Mods wat gevind is.',
-    journal: 'Herbou die Hulp- en Command Deck-uitdeelstukke.',
+    journal: 'Herbou die Help- en Command Deck-uitdeelstukke.',
     help: 'Wys hierdie lys.',
     ids: "Voeg --ids id1,id2 by 'n opdrag om tokens te noem in plaas van om hulle te selekteer.",
   },
@@ -243,7 +243,7 @@ export default {
   },
   ready: {
     body: 'Blood and Honor {version} is gereed.',
-    hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandput begin \'n kort gereed-kaart te sien.',
+    hint: 'Skakel "{setting}" in Instellings aan om elke keer as die API-sandbox begin \'n kort gereed-kaart te sien.',
   },
   errors: {
     hint: 'Tik !blood help vir die opdragte.',
@@ -277,6 +277,7 @@ export default {
     settingRejected: "{value} is nie 'n geldige waarde vir {setting} nie.",
   },
   deck: {
+    subtitle: 'Opdragbord',
     menuTitle: 'Kieslys',
     menuDesc: 'Die kieslys, wat op elke bladsy is, die instellings en die hulp.',
     switchTitle: 'Skakelaars',
@@ -303,7 +304,7 @@ export default {
       steps: [
         'Installeer die Mod. Verstekbloedbeelde is ingesluit, dus is daar niks om te wysig nie.',
         "Hou trefpunte in 'n tokenbalk met 'n maksimum. Op Outomaties word die balk gevolg wat DeathTracker of HealthColors gebruik; andersins balk 1.",
-        "Beskadig 'n token tot die helfte van sy trefpunte of minder en bloed verskyn. Skuif dit en dit laat 'n spoor. Laat dit tot 0 val en dit laat 'n plas.",
+        "Doen skade aan 'n token totdat dit op die helfte van sy trefpunte of minder is, en bloed verskyn. Skuif dit en dit laat 'n spoor. Laat dit tot 0 val en dit laat 'n plas.",
         'Tik !blood vir die kieslys: maak bloed skoon, verander wie bloei, die vlakke, die kleure en die beelde.',
       ],
     },
@@ -325,17 +326,17 @@ export default {
         "'n Vlak is 'n deel van maksimum trefpunte en 'n hoeveelheid bloed. Die verstekwaardes: Lig by 50% of minder, Matig by 30%, Swaar by 10%, en 'n plas by 0.",
         'Verander, voeg by of verwyder vlakke (een tot vyf) vanaf die Vlakke-kaartjie of met !blood level.',
         "Lig, Matig en Swaar is ook instellings: hoeveel spatsels 'n hou gee, hul grootte, die kans op bloed by 'n hou en die kans op 'n spoor by 'n skuif. Sien die Hoeveelhede-kaartjie of !blood amount.",
-        'Met DeathTracker geïnstalleer kan die eerste vlak by DeathTracker se Bloodied-drempel begin.',
+        'Met DeathTracker geïnstalleer kan die eerste vlak by DeathTracker se Bebloed-drempel begin.',
       ],
     },
     clearing: {
       heading: 'Bloed skoonmaak',
       points: [
-        'Maak bladsy skoon verwyder die bloed op die bladsy waarop jy is. Maak skoon rondom geselekteerde verwyder die bloed naby die geselekteerde tokens. Maak alle bladsye skoon verwyder alles.',
+        'Maak bladsy skoon verwyder die bloed op die bladsy waarop jy is. Maak skoon rondom gekose verwyder die bloed naby die geselekteerde tokens. Maak alle bladsye skoon verwyder alles.',
         'Ontdoen laaste verwyder die bloed van die laaste hou of skuif.',
         "Elke bladsy het 'n perk (150 by verstek). Bo die perk gaan die oudste spoordruppels eerste, dan spatsels, dan plasse.",
         "'n Leeftyd in minute kan gestel word, waarna bloed vanself verwyder word.",
-        'Bloed wat jy met die hand uitvee, word netjies vergeet. Bloed kan soos enige kaartgrafika geskuif, van grootte verander en gedraai word.',
+        'Bloed wat jy met die hand uitvee, word ook netjies uit die rekord verwyder. Bloed kan soos enige kaartgrafika geskuif, van grootte verander en gedraai word.',
         'Spelers kan nie bloed skoonmaak nie, tensy jy dit in die instellings toelaat; dan werk !blood clear vir die bladsy waarop hulle is.',
         "Combat Encounter Director 1.0.3 en later kan bloed skoonmaak wanneer dit 'n bladsy terugstel of 'n ontmoeting laai.",
       ],
@@ -356,7 +357,7 @@ export default {
         'Ses spatselbeelde en drie plasbeelde is ingesluit. Spore gebruik die spatsels.',
         "Elke merk word na 'n ewekansige hoek gedraai wanneer dit gelê word, sodat dieselfde beeld elke keer anders lyk.",
         'Elkeen van die nege kan met jou eie beeld vervang, herstel of afgeskakel word, vanaf die Beelde-kaartjie of met !blood image set.',
-        'Om jou eie kuns te gebruik: plaas dit op die kaart, selekteer dit, en druk Vervang met die adres leeg gelaat. Verdere beelde kan op dieselfde manier bygevoeg word met Voeg geselekteerde by.',
+        'Om jou eie kuns te gebruik: plaas dit op die kaart, selekteer dit, en druk Vervang met die adres leeg gelaat. Verdere beelde kan op dieselfde manier bygevoeg word met Voeg gekose by.',
         "Slegs beelde wat na 'n Roll20-biblioteek opgelaai is, kan gebruik word. Roll20 laat nie Mods toe om Marketplace-kuns te plaas nie.",
         "Rooi bloed gebruik die rooi beelde net soos hulle is. Ander kleure gebruik 'n donkergrys stel wat getint word. 'n Beeld van jou eie word vir elke kleur gebruik, met die kleur as sy tint.",
       ],
@@ -364,7 +365,7 @@ export default {
     otherMods: {
       heading: 'Werk saam met ander Mods',
       points: [
-        "DeathTracker 1.0 of later: op Outomaties word dieselfde trefpuntbalk gebruik; die eerste bloedvlak kan sy Bloodied-drempel volg; en die plas kan geplaas word wanneer dit 'n token as dood merk (vir 'n spelerkarakter, ná drie mislukte doodsreddingsgooie).",
+        "DeathTracker 1.0 of later: op Outomaties word dieselfde trefpuntbalk gebruik; die eerste bloedvlak kan sy Bebloed-drempel volg; en die plas kan geplaas word wanneer dit 'n token as dood merk (vir 'n spelerkarakter, ná drie mislukte doodsreddingsgooie).",
         'HealthColors: op Outomaties word sy trefpuntbalk gebruik wanneer DeathTracker nie geïnstalleer is nie. HealthColors kleur die token, DeathTracker merk dit, Blood and Honor merk die vloer.',
         'TokenMod en SmartAoE: trefpunte en skuiwe wat hulle verander, word dadelik gesien.',
         "AlterBars en ander Mods wat 'n balk verander sonder om dit te sê: trefpunte van tokens op die bladsye waarop spelers of die GM is, word kort ná elke Mod-opdrag weer nagegaan. Dit kan in die instellings afgeskakel word.",
@@ -389,7 +390,7 @@ export default {
         hpBar:
           'Die balk wat trefpunte hou: auto, 1, 2 of 3. Auto volg DeathTracker, dan HealthColors, dan balk 1.',
         followBloodied:
-          'Aan: die eerste bloedvlak begin by DeathTracker se Bloodied-drempel. Vereis DeathTracker.',
+          'Aan: die eerste bloedvlak begin by DeathTracker se Bebloed-drempel. Vereis DeathTracker.',
         bleeders:
           'Wie bloei: all, players, npcs of selected (slegs tokens gemerk met set bleed on).',
         spatter: "Spatsels wanneer 'n token binne 'n bloedvlak getref word.",
@@ -411,7 +412,7 @@ export default {
         amounts: 'Wat Lig, Matig en Swaar beteken. Sien !blood amount.',
         images: 'Die nege verstekbeelde en enige verdere beelde. Sien !blood image.',
         showReadyMessage:
-          "Of 'n kaart elke keer as die Mod begin aan die SL gefluister word, met knoppies vir die kieslys, Hulp, Instellings en Versteek by laai. By verstek af.",
+          "Of 'n kaart elke keer as die Mod begin aan die GM gefluister word, met knoppies vir die kieslys, Hulp, Instellings en Versteek by laai. By verstek af.",
       },
     },
     api: {
@@ -449,7 +450,7 @@ export default {
         "Geen bloed: kyk dat Bloed aan is en die bladsy aan is, dat die token 'n waarde en 'n maksimum in die trefpuntbalk het, en dat Wie bloei dit insluit. !blood status wys watter balk gelees word.",
         'Bloed is geplaas maar kan nie gesien word nie: druk Bring na vore. Die kaartbeeld kan oor bloed geteken word wat gemaak is voordat enigiemand die bladsy oopgemaak het.',
         "Te veel bloed: verlaag die perk, stel 'n leeftyd, of verlaag die kanse op die Hoeveelhede-kaartjie.",
-        "Skade van 'n ander Mod laat geen bloed nie: maak seker dat Hou ander Mods dop aan is, en dat die token op 'n bladsy is waarop jy of die spelers is.",
+        "Skade van 'n ander Mod laat geen bloed nie: maak seker dat Hou ander Mods se trefpuntveranderings dop aan is, en dat die token op 'n bladsy is waarop jy of die spelers is.",
         'Jou eie beeld word geweier: dit moet na jou Roll20-biblioteek opgelaai wees. Marketplace-kuns kan nie deur Mods gebruik word nie.',
       ],
     },

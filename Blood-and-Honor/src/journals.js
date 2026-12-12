@@ -17,7 +17,6 @@ import {
   COLOR_MUTED,
   COLOR_TEXT,
   COMMAND,
-  DECK_TITLE,
   DEFAULT_SETTINGS,
   HANDOUT_DECK_NAME,
   HANDOUT_HELP_NAME,
@@ -287,7 +286,7 @@ export function buildDeckHtml(locale) {
 
   return [
     `<div style="${STYLE.outer}${getDirectionStyle(lang)}">`,
-    handoutHeader(SCRIPT_NAME, `${DECK_TITLE} • v${SCRIPT_VERSION}`),
+    handoutHeader(SCRIPT_NAME, `${tr('deck.subtitle')} • v${SCRIPT_VERSION}`),
     group('deck.menuTitle', 'deck.menuDesc', [
       btn('menu', ''),
       btn('status', 'status', true),

@@ -118,7 +118,7 @@ export default {
     language: 'Język',
     enabled: 'Krew',
     hpBar: 'Pasek punktów wytrzymałości',
-    followBloodied: 'Zacznij od progu Bloodied z DeathTrackera',
+    followBloodied: 'Start od progu Zakrwawiony z DeathTrackera',
     bleeders: 'Kto krwawi',
     spatter: 'Rozbryzg przy trafieniu',
     trail: 'Ślad przy ruchu',
@@ -127,7 +127,7 @@ export default {
     trailMax: 'Najwięcej kropli z jednego ruchu',
     poolOn: 'Kiedy kłaść kałużę',
     pageCap: 'Najwięcej krwi na stronie',
-    lifetime: 'Czas życia krwi (minuty, 0 = zostaje)',
+    lifetime: 'Czas istnienia krwi (minuty, 0 = bez limitu)',
     colour: 'Kolor krwi',
     playersClear: 'Gracze mogą usuwać krew',
     watch: 'Śledź zmiany punktów wytrzymałości z innych Modów',
@@ -140,7 +140,7 @@ export default {
     needsDeathTracker: 'Wymaga DeathTracker 1.0 lub nowszego.',
     levels:
       'Żeton krwawi, gdy jego punkty wytrzymałości są na danym poziomie lub poniżej. Najniższy osiągnięty poziom wyznacza ilość.',
-    followBloodied: 'Pierwszy poziom zaczyna się od progu Bloodied z DeathTrackera: {percent}%.',
+    followBloodied: 'Pierwszy poziom zaczyna się od progu Zakrwawiony z DeathTrackera: {percent}%.',
     amounts:
       'Co oznaczają ilości Lekka, Umiarkowana i Obfita. Rozmiary to procent szerokości żetonu.',
     images:
@@ -182,7 +182,7 @@ export default {
     onOff: 'Włącz lub wyłącz krew w całej grze.',
     page: 'Włącz lub wyłącz krew na stronie, na której jesteś.',
     clear:
-      'Usuń krew: na swojej stronie (domyślnie), wokół zaznaczonych żetonów albo na wszystkich stronach. --sweep usuwa także krew, która wypadła z rejestru, oraz krew pozostawioną przez wersję 0.8.',
+      'Usuń krew: na swojej stronie (domyślnie), wokół zaznaczonych żetonów albo na wszystkich stronach. --sweep usuwa także krew, której zapis Mod utracił, oraz krew pozostawioną przez wersję 0.8.',
     undo: 'Usuń krew z ostatniego trafienia lub ruchu.',
     front: 'Przenieś krew na swojej stronie z powrotem przed obraz mapy.',
     spatter: 'Połóż rozbryzg przy każdym zaznaczonym żetonie.',
@@ -277,6 +277,7 @@ export default {
     settingRejected: '{value} nie jest poprawną wartością dla {setting}.',
   },
   deck: {
+    subtitle: 'Panel poleceń',
     menuTitle: 'Menu',
     menuDesc: 'Menu, zawartość każdej strony, ustawienia i pomoc.',
     switchTitle: 'Przełączniki',
@@ -293,7 +294,7 @@ export default {
   },
   handout: {
     versionLabel: 'Wersja',
-    subtitle: 'Krew na mapie w miarę trwania walki',
+    subtitle: 'Krew na mapie w trakcie walki',
     overview: {
       heading: 'Przegląd',
       body: 'Blood and Honor zostawia krew na mapie bez żadnych poleceń: rozbryzg, gdy ranny żeton zostaje trafiony, ślad, gdy się porusza, i kałużę, gdy spada do 0 punktów wytrzymałości. Krew to zwykłe grafiki na warstwie mapy (Map), więc zostaje tam, gdzie spadła, dopóki jej nie usuniesz.',
@@ -302,7 +303,7 @@ export default {
       heading: 'Szybki start',
       steps: [
         'Zainstaluj Mod. Domyślne obrazy krwi są dołączone, więc niczego nie trzeba edytować.',
-        'Trzymaj punkty wytrzymałości w pasku żetonu z wartością maksymalną. W trybie automatycznym używany jest pasek, z którego korzysta DeathTracker lub HealthColors; w przeciwnym razie pasek 1.',
+        'Punkty wytrzymałości trzymaj w pasku żetonu z ustawionym maksimum. W trybie automatycznym używany jest pasek, z którego korzysta DeathTracker lub HealthColors; w przeciwnym razie pasek 1.',
         'Zrań żeton do połowy punktów wytrzymałości lub mniej, a pojawi się krew. Przesuń go, a zostawi ślad. Sprowadź go do 0, a zostawi kałużę.',
         'Wpisz !blood, aby otworzyć menu: usuwanie krwi, wybór tego, kto krwawi, poziomy, kolory i obrazy.',
       ],
@@ -311,12 +312,12 @@ export default {
       heading: 'Co krwawi i kiedy',
       points: [
         'Krwawią tylko żetony na warstwie żetonów, które mają wartość punktów wytrzymałości i wartość maksymalną. Pusty pasek nigdy nie jest odczytywany jako 0.',
-        'Rozbryzg: punkty wytrzymałości spadły, a żeton mieści się w poziomie krwi. Mocniejsze trafienie daje większy rozbryzg.',
-        'Ślad: żeton poruszył się, mieszcząc się w poziomie krwi. Krople biegną wzdłuż przebytej drogi, razem z punktami pośrednimi.',
+        'Rozbryzg: punkty wytrzymałości spadły, a żeton jest na którymś poziomie krwi. Mocniejsze trafienie daje większy rozbryzg.',
+        'Ślad: żeton ruszył się, będąc na którymś poziomie krwi. Krople znaczą przebytą drogę, łącznie z punktami pośrednimi.',
         'Kałuża: punkty wytrzymałości spadły z wartości powyżej 0 do 0 lub niżej, raz na każdy upadek. Z DeathTrackerem kałuża może poczekać, aż żeton będzie martwy.',
-        'Kto krwawi, to ustawienie: wszyscy, tylko gracze, tylko BN-i albo tylko wybrane przez ciebie żetony.',
+        'O tym, kto krwawi, decyduje ustawienie Kto krwawi: wszyscy, tylko gracze, tylko BN-i albo tylko wybrane przez ciebie żetony.',
         'Żeton wyleczony powyżej pierwszego poziomu przestaje krwawić. Żeton na 0 nie zostawia śladu.',
-        'Rozmiar krwi zależy od żetonu: stworzenie o rozmiarze Large zostawia większą krew.',
+        'Plamy krwi rosną razem z żetonem: Duże stworzenie zostawia większe plamy.',
       ],
     },
     levels: {
@@ -325,7 +326,7 @@ export default {
         'Poziom to część maksymalnych punktów wytrzymałości i ilość krwi. Domyślnie: Lekka przy 50% lub poniżej, Umiarkowana przy 30%, Obfita przy 10% oraz kałuża przy 0.',
         'Poziomy (od jednego do pięciu) zmienisz, dodasz lub usuniesz na karcie Poziomy albo poleceniem !blood level.',
         'Lekka, Umiarkowana i Obfita to także ustawienia: ile rozbryzgów daje trafienie, ich rozmiar, szansa na krew przy trafieniu i szansa na ślad przy ruchu. Zobacz kartę Ilości albo !blood amount.',
-        'Gdy zainstalowany jest DeathTracker, pierwszy poziom może zaczynać się od progu Bloodied z DeathTrackera.',
+        'Gdy zainstalowany jest DeathTracker, pierwszy poziom może zaczynać się od jego progu Zakrwawiony.',
       ],
     },
     clearing: {
@@ -334,8 +335,8 @@ export default {
         'Wyczyść stronę usuwa krew ze strony, na której jesteś. Wyczyść wokół zaznaczonych usuwa krew w pobliżu zaznaczonych żetonów. Wyczyść wszystkie strony usuwa wszystko.',
         'Cofnij ostatnie usuwa krew z ostatniego trafienia lub ruchu.',
         'Każda strona ma limit (domyślnie 150). Po przekroczeniu limitu najpierw znikają najstarsze krople śladów, potem rozbryzgi, a na końcu kałuże.',
-        'Można ustawić czas życia w minutach, po którym krew jest usuwana samoczynnie.',
-        'Krew usunięta ręcznie jest porządnie zapominana. Krew można przesuwać, skalować i obracać jak każdą grafikę na mapie.',
+        'Można ustawić czas istnienia w minutach, po którym krew znika samoczynnie.',
+        'Krew usuniętą ręcznie Mod po prostu przestaje śledzić. Krew można przesuwać, skalować i obracać jak każdą grafikę na mapie.',
         'Gracze nie mogą usuwać krwi, chyba że pozwolisz na to w ustawieniach; wtedy !blood clear działa na stronie, na której się znajdują.',
         'Combat Encounter Director 1.0.3 i nowszy może usuwać krew, gdy resetuje stronę lub wczytuje spotkanie.',
       ],
@@ -354,7 +355,7 @@ export default {
       heading: 'Obrazy',
       points: [
         'Dołączono sześć obrazów rozbryzgów i trzy obrazy kałuż. Ślady korzystają z rozbryzgów.',
-        'Każdy ślad jest przy kładzeniu obracany o losowy kąt, więc ten sam obraz za każdym razem wygląda inaczej.',
+        'Każda plama jest przy kładzeniu obracana o losowy kąt, więc ten sam obraz za każdym razem wygląda inaczej.',
         'Każdy z dziewięciu można zastąpić własnym obrazem, przywrócić lub wyłączyć na karcie Obrazy albo poleceniem !blood image set.',
         'Aby użyć własnej grafiki: upuść ją na mapę, zaznacz i naciśnij Zastąp, zostawiając adres pusty. Kolejne obrazy dodasz w ten sam sposób przyciskiem Dodaj zaznaczone.',
         'Można używać tylko obrazów przesłanych do biblioteki Roll20. Roll20 nie pozwala Modom umieszczać grafik z Marketplace.',
@@ -364,8 +365,8 @@ export default {
     otherMods: {
       heading: 'Współpraca z innymi Modami',
       points: [
-        'DeathTracker 1.0 lub nowszy: w trybie automatycznym używany jest ten sam pasek punktów wytrzymałości; pierwszy poziom krwi może podążać za jego progiem Bloodied; a kałużę można położyć wtedy, gdy oznaczy on żeton jako martwy (u postaci gracza po trzech nieudanych rzutach przeciw śmierci).',
-        'HealthColors: w trybie automatycznym używany jest jego pasek punktów wytrzymałości, gdy DeathTracker nie jest zainstalowany. HealthColors barwi żeton, DeathTracker go oznacza, Blood and Honor znaczy podłogę.',
+        'DeathTracker 1.0 lub nowszy: w trybie automatycznym używany jest ten sam pasek punktów wytrzymałości; pierwszy poziom krwi może podążać za jego progiem Zakrwawiony; a kałużę można położyć wtedy, gdy oznaczy on żeton jako martwy (u postaci gracza po trzech nieudanych rzutach przeciw śmierci).',
+        'HealthColors: w trybie automatycznym używany jest jego pasek punktów wytrzymałości, gdy DeathTracker nie jest zainstalowany. HealthColors barwi żeton, DeathTracker go oznacza, a Blood and Honor plami podłogę.',
         'TokenMod i SmartAoE: zmienione przez nie punkty wytrzymałości i ruchy są widziane od razu.',
         'AlterBars i inne Mody, które zmieniają pasek bez zgłaszania tego: punkty wytrzymałości żetonów na stronach, na których są gracze lub MG, są sprawdzane ponownie krótko po każdym poleceniu Moda. Można to wyłączyć w ustawieniach.',
         'Combat Encounter Director 1.0.3 lub nowszy: reset i wczytanie spotkania mogą usunąć krew.',
@@ -389,11 +390,11 @@ export default {
         hpBar:
           'Pasek z punktami wytrzymałości: auto, 1, 2 lub 3. Auto podąża za DeathTrackerem, potem za HealthColors, potem używa paska 1.',
         followBloodied:
-          'Włączone: pierwszy poziom krwi zaczyna się od progu Bloodied z DeathTrackera. Wymaga DeathTrackera.',
+          'Włączone: pierwszy poziom krwi zaczyna się od progu Zakrwawiony z DeathTrackera. Wymaga DeathTrackera.',
         bleeders:
           'Kto krwawi: all, players, npcs albo selected (tylko żetony oznaczone przez set bleed on).',
-        spatter: 'Rozbryzgi, gdy trafiony zostaje żeton mieszczący się w poziomie krwi.',
-        trail: 'Ślady, gdy porusza się żeton mieszczący się w poziomie krwi.',
+        spatter: 'Rozbryzgi, gdy trafiony zostaje żeton będący na którymś poziomie krwi.',
+        trail: 'Ślady, gdy rusza się żeton będący na którymś poziomie krwi.',
         pool: 'Kałuża, gdy żeton spada do 0 punktów wytrzymałości.',
         trailSpacing:
           'Pola między kroplami wzdłuż ruchu (od 1 do 10). Obfite krwawienie zmniejsza odstęp o połowę.',
@@ -450,8 +451,8 @@ export default {
       points: [
         'Brak krwi: sprawdź, czy Krew jest włączona i strona jest włączona, czy żeton ma wartość i maksimum w pasku punktów wytrzymałości oraz czy Kto krwawi go obejmuje. !blood status pokazuje, który pasek jest odczytywany.',
         'Krew została położona, ale jej nie widać: naciśnij Przenieś na wierzch. Obraz mapy może zostać narysowany nad krwią utworzoną, zanim ktokolwiek otworzył stronę.',
-        'Za dużo krwi: obniż limit, ustaw czas życia albo zmniejsz szanse na karcie Ilości.',
-        'Obrażenia z innego Moda nie zostawiają krwi: upewnij się, że śledzenie innych Modów jest włączone i że żeton jest na stronie, na której jesteś ty lub gracze.',
+        'Za dużo krwi: obniż limit, ustaw czas istnienia albo zmniejsz szanse na karcie Ilości.',
+        'Obrażenia z innego Moda nie zostawiają krwi: upewnij się, że ustawienie Śledź zmiany punktów wytrzymałości z innych Modów jest włączone i że żeton jest na stronie, na której jesteś ty lub gracze.',
         'Twój własny obraz jest odrzucany: musi być przesłany do twojej biblioteki Roll20. Mody nie mogą używać grafik z Marketplace.',
       ],
     },

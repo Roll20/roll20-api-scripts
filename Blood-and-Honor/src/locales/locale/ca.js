@@ -111,14 +111,14 @@ export default {
     min: "Mínim d'esquitxos per cop",
     max: "Màxim d'esquitxos per cop",
     size: "Mida de l'esquitx (% de l'amplada de la fitxa)",
-    hit: 'Probabilitat de sang en un cop',
-    move: 'Probabilitat de rastre en un moviment',
+    hit: 'Probabilitat de sang per cop',
+    move: 'Probabilitat de rastre per moviment',
   },
   settings: {
     language: 'Idioma',
     enabled: 'Sang',
     hpBar: 'Barra de punts de vida',
-    followBloodied: 'Comença al Bloodied de DeathTracker',
+    followBloodied: 'Comença a l’Ensangonat de DeathTracker',
     bleeders: 'Qui sagna',
     spatter: 'Esquitx en rebre un cop',
     trail: "Rastre en moure's",
@@ -126,12 +126,12 @@ export default {
     trailSpacing: 'Separació del rastre (caselles)',
     trailMax: 'Màxim de gotes per moviment',
     poolOn: 'Posa el bassal',
-    pageCap: 'Màxim de sang en una pàgina',
-    lifetime: 'Durada de la sang (minuts, 0 = es manté)',
+    pageCap: 'Màxim de sang per pàgina',
+    lifetime: 'Durada de la sang (minuts, 0 = per sempre)',
     colour: 'Color de la sang',
     playersClear: 'Els jugadors poden netejar la sang',
     watch: "Vigila els canvis de punts de vida d'altres Mods",
-    showReadyMessage: 'Mostra el missatge de preparat en carregar',
+    showReadyMessage: 'Mostra el missatge «a punt» en carregar',
   },
   notes: {
     barDefault:
@@ -140,7 +140,7 @@ export default {
     needsDeathTracker: 'Cal DeathTracker 1.0 o posterior.',
     levels:
       'Una fitxa sagna quan els seus punts de vida són iguals o inferiors a un nivell. El nivell més baix assolit en fixa la quantitat.',
-    followBloodied: 'El primer nivell comença al llindar Bloodied de DeathTracker: {percent}%.',
+    followBloodied: 'El primer nivell comença al llindar Ensangonat de DeathTracker: {percent}%.',
     amounts:
       "Què volen dir Lleu, Moderada i Abundant. Les mides són un percentatge de l'amplada de la fitxa.",
     images:
@@ -182,7 +182,7 @@ export default {
     onOff: 'Activa o desactiva la sang per a tota la partida.',
     page: 'Activa o desactiva la sang per a la pàgina on ets.',
     clear:
-      'Elimina la sang: de la teva pàgina (per defecte), del voltant de les fitxes seleccionades o de totes les pàgines. --sweep també elimina la sang que el registre ha perdut i la sang que va deixar la versió 0.8.',
+      'Elimina la sang: de la teva pàgina (per defecte), del voltant de les fitxes seleccionades o de totes les pàgines. --sweep també elimina la sang que el Mod ha perdut de vista i la que va deixar la versió 0.8.',
     undo: "Elimina la sang de l'últim cop o moviment.",
     front: 'Torna a posar la sang de la teva pàgina davant de la imatge del mapa.',
     spatter: 'Posa un esquitx a cada fitxa seleccionada.',
@@ -197,7 +197,7 @@ export default {
     level: 'Canvia un nivell de sang: el percentatge dels punts de vida màxims i la quantitat.',
     levelManage: "Afegeix un nivell, elimina'n un o torna als nivells per defecte.",
     amount:
-      "Fixa què vol dir una quantitat: mínim i màxim d'esquitxos per cop (1-5), mida com a percentatge de l'amplada de la fitxa (25-300), probabilitat en un cop i probabilitat de rastre en un moviment (0-100).",
+      "Fixa què vol dir una quantitat: mínim i màxim d'esquitxos per cop (1-5), mida com a percentatge de l'amplada de la fitxa (25-300), probabilitat de sang per cop i probabilitat de rastre per moviment (0-100).",
     amountReset: 'Torna a les quantitats per defecte.',
     imageSet:
       'Substitueix una de les nou imatges per defecte (spatter1 a spatter6, pool1 a pool3), restaura-la o desactiva-la. Sense adreça, es fa servir el gràfic seleccionat.',
@@ -207,7 +207,7 @@ export default {
     configReset: 'Torna tots els paràmetres al valor per defecte.',
     status:
       'Mostra la sang de cada pàgina, els nivells, la barra de punts de vida i els altres Mods trobats.',
-    journal: "Refà els documents d'Ajuda i Command Deck.",
+    journal: 'Refà els documents Help i Command Deck.',
     help: 'Mostra aquesta llista.',
     ids: 'Afegeix --ids id1,id2 a una ordre per indicar les fitxes en lloc de seleccionar-les.',
   },
@@ -231,7 +231,7 @@ export default {
     levelSet: 'Nivell fixat: a {percent}% o per sota, {amount}.',
     amountsReset: 'Les quantitats de sang han tornat als valors per defecte.',
     amountSet:
-      '{name}: de {min} a {max} esquitxos, mida {size}%, {hit}% en un cop, {move}% en un moviment.',
+      '{name}: de {min} a {max} esquitxos, mida {size}%, {hit}% per cop, {move}% per moviment.',
     imagesReset: "S'ha tornat a les nou imatges per defecte.",
     imageDefault: '{slot} torna a tenir la imatge per defecte.',
     imageOff: '{slot} està desactivada.',
@@ -248,7 +248,7 @@ export default {
   },
   errors: {
     hint: 'Escriu !blood help per veure les ordres.',
-    gmOnly: 'Només el GM pot fer servir aquesta ordre.',
+    gmOnly: 'Només el DJ pot fer servir aquesta ordre.',
     noTokens: 'Primer selecciona una o més fitxes.',
     onOrOff: 'Indica on o off.',
     badScope: 'Indica page, selected o all.',
@@ -278,6 +278,7 @@ export default {
     settingRejected: '{value} no és un valor vàlid per a {setting}.',
   },
   deck: {
+    subtitle: "Tauler d'ordres",
     menuTitle: 'Menú',
     menuDesc: "El menú, què hi ha a cada pàgina, la configuració i l'ajuda.",
     switchTitle: 'Interruptors',
@@ -303,21 +304,21 @@ export default {
       heading: 'Inici ràpid',
       steps: [
         'Instal·la el Mod. Les imatges de sang per defecte hi són incloses, així que no cal editar res.',
-        'Posa els punts de vida en una barra de la fitxa amb un màxim. En Automàtic se segueix la barra que fa servir DeathTracker o HealthColors; si no, la barra 1.',
+        'Posa els punts de vida en una barra de la fitxa que tingui màxim. En Automàtic, el Mod fa servir la mateixa barra que DeathTracker o HealthColors; si no n’hi ha cap, la barra 1.',
         'Fes mal a una fitxa fins a la meitat dels seus punts de vida o menys i apareixerà sang. Mou-la i deixarà un rastre. Fes-la caure a 0 i deixarà un bassal.',
-        'Escriu !blood per obrir el menú: neteja la sang, canvia qui sagna, els nivells, els colors i les imatges.',
+        'Escriu !blood per obrir el menú: des d’allà pots netejar la sang i triar qui sagna, els nivells, els colors i les imatges.',
       ],
     },
     bleeding: {
       heading: 'Què sagna i quan',
       points: [
-        'Només sagnen les fitxes de la capa de fitxes que tenen un valor de punts de vida i un màxim. Una barra buida no es llegeix mai com a 0.',
+        'Només sagnen les fitxes de la capa de fitxes que tenen un valor de punts de vida i un màxim. Una barra buida no compta mai com a 0.',
         "Esquitx: els punts de vida han baixat i la fitxa és dins d'un nivell de sang. Un cop més fort fa un esquitx més gran.",
         "Rastre: la fitxa s'ha mogut mentre era dins d'un nivell de sang. Les gotes segueixen el camí que ha fet, punts de pas inclosos.",
         'Bassal: els punts de vida han passat de més de 0 a 0 o menys, un cop per cada caiguda. Amb DeathTracker, el bassal pot esperar fins que la fitxa sigui morta.',
         'Qui sagna és un paràmetre: tothom, només els jugadors, només els PNJ o només les fitxes que triïs.',
         'Una fitxa curada per sobre del primer nivell deixa de sagnar. Una fitxa a 0 no deixa rastre.',
-        'La mida de la sang segueix la fitxa: una criatura Gran deixa sang més gran.',
+        'La mida de la sang segueix la fitxa: una criatura Gran deixa taques més grans.',
       ],
     },
     levels: {
@@ -325,8 +326,8 @@ export default {
       points: [
         'Un nivell és una part dels punts de vida màxims i una quantitat de sang. Per defecte: Lleu al 50% o menys, Moderada al 30%, Abundant al 10% i un bassal a 0.',
         "Canvia, afegeix o elimina nivells (d'un a cinc) des de la targeta Nivells o amb !blood level.",
-        'Lleu, Moderada i Abundant també són paràmetres: quants esquitxos fa un cop, la seva mida, la probabilitat de sang en un cop i la probabilitat de rastre en un moviment. Mira la targeta Quantitats o !blood amount.',
-        'Amb DeathTracker instal·lat, el primer nivell pot començar al llindar Bloodied de DeathTracker.',
+        'Lleu, Moderada i Abundant també són paràmetres: quants esquitxos fa un cop, la seva mida, la probabilitat de sang per cop i la probabilitat de rastre per moviment. Mira la targeta Quantitats o !blood amount.',
+        'Amb DeathTracker instal·lat, el primer nivell pot començar al llindar Ensangonat de DeathTracker.',
       ],
     },
     clearing: {
@@ -336,7 +337,7 @@ export default {
         "Desfés l'últim elimina la sang de l'últim cop o moviment.",
         "Cada pàgina té un límit (150 per defecte). Per sobre del límit, primer se'n van les gotes de rastre més antigues, després els esquitxos i després els bassals.",
         "Es pot fixar una durada en minuts, passada la qual la sang s'elimina sola.",
-        "La sang que esborres a mà s'oblida sense deixar rastre al registre. La sang es pot moure, redimensionar i girar com qualsevol gràfic del mapa.",
+        'La sang que esborres a mà simplement deixa de constar al registre. La sang es pot moure, redimensionar i girar com qualsevol gràfic del mapa.',
         'Els jugadors no poden netejar la sang si no ho permets a la configuració; llavors !blood clear funciona per a la pàgina on són.',
         'Combat Encounter Director 1.0.3 i posteriors pot netejar la sang quan restableix una pàgina o carrega un encontre.',
       ],
@@ -346,7 +347,7 @@ export default {
       points: [
         'El color de sang per defecte és un paràmetre: red, green, black, blue, purple, orange, yellow, white o qualsevol color hexadecimal.',
         "Selecciona fitxes i fes servir Color de la sang, Sagna o No sagna mai per fixar una regla. La regla es desa per al personatge, de manera que totes les còpies d'un monstre la segueixen. Una fitxa sense personatge conserva la seva pròpia regla.",
-        "Les paraules de la versió 0.8 a les notes del GM d'una fitxa encara funcionen: noblood, i bloodcolor_ seguit d'un nom de color.",
+        "Les paraules de la versió 0.8 a les notes del DJ d'una fitxa encara funcionen: noblood, i bloodcolor_ seguit d'un nom de color.",
         'Desactiva una pàgina per aturar-hi la sang, per exemple en un poble o un mapa del món.',
         'Un rastre mostra cap on ha anat una criatura ferida. Si això pot delatar un monstre amagat, posa Qui sagna a Només els jugadors o desactiva la pàgina.',
       ],
@@ -365,16 +366,16 @@ export default {
     otherMods: {
       heading: 'Funcionament amb altres Mods',
       points: [
-        'DeathTracker 1.0 o posterior: en Automàtic es fa servir la mateixa barra de punts de vida; el primer nivell de sang pot seguir el seu llindar Bloodied; i el bassal es pot posar quan marca una fitxa com a morta (per a un personatge jugador, després de tres salvacions contra mort fallades).',
+        'DeathTracker 1.0 o posterior: en Automàtic es fa servir la mateixa barra de punts de vida; el primer nivell de sang pot seguir el seu llindar Ensangonat; i el bassal es pot posar quan marca una fitxa com a morta (per a un personatge jugador, després de tres tirades de salvació contra la mort fallades).',
         'HealthColors: en Automàtic es fa servir la seva barra de punts de vida quan DeathTracker no està instal·lat. HealthColors acoloreix la fitxa, DeathTracker la marca, Blood and Honor marca el terra.',
         "TokenMod i SmartAoE: els punts de vida i els moviments que canvien es veuen a l'instant.",
-        'AlterBars i altres Mods que canvien una barra sense avisar: els punts de vida de les fitxes de les pàgines on són els jugadors o el GM es tornen a mirar poc després de cada ordre de Mod. Això es pot desactivar a la configuració.',
+        'AlterBars i altres Mods que canvien una barra sense avisar: els punts de vida de les fitxes de les pàgines on són els jugadors o el DJ es tornen a mirar poc després de cada ordre de Mod. Això es pot desactivar a la configuració.',
         "Combat Encounter Director 1.0.3 o posterior: el restabliment i la càrrega d'un encontre poden netejar la sang.",
       ],
     },
     commands: {
       heading: 'Ordres',
-      intro: "Totes les ordres són per al GM. Cada botó del menú n'executa una.",
+      intro: "Totes les ordres són per al DJ. Cada botó del menú n'executa una.",
       colCommand: 'Ordre',
       colDesc: 'Què fa',
     },
@@ -390,7 +391,7 @@ export default {
         hpBar:
           'La barra que conté els punts de vida: auto, 1, 2 o 3. Auto segueix DeathTracker, després HealthColors, després la barra 1.',
         followBloodied:
-          'Activat: el primer nivell de sang comença al llindar Bloodied de DeathTracker. Cal DeathTracker.',
+          'Activat: el primer nivell de sang comença al llindar Ensangonat de DeathTracker. Cal DeathTracker.',
         bleeders:
           'Qui sagna: all, players, npcs o selected (només les fitxes marcades amb set bleed on).',
         spatter: "Esquitxos quan una fitxa dins d'un nivell de sang rep un cop.",
@@ -440,7 +441,7 @@ export default {
         'No hi ha cap script per editar. Les imatges hi són incloses i la barra de punts de vida és un paràmetre.',
         '!clearblood ara és !blood clear, i esborra la sang en lloc de moure-la al racó.',
         'Per eliminar la sang que va deixar la 0.8, fes servir !blood clear all --sweep.',
-        'noblood i bloodcolor_ a les notes del GM encara funcionen. Ara els colors corresponen als seus noms.',
+        'noblood i bloodcolor_ a les notes del DJ encara funcionen. Ara els colors corresponen als seus noms.',
         'Els bassals es posen un cop per cada caiguda, no a cada canvi a 0.',
       ],
     },
@@ -450,7 +451,7 @@ export default {
         'No hi ha sang: comprova que Sang està activada i la pàgina també, que la fitxa té un valor i un màxim a la barra de punts de vida, i que Qui sagna la inclou. !blood status mostra quina barra es llegeix.',
         "S'ha posat sang però no es veu: prem Porta al davant. La imatge del mapa es pot dibuixar per sobre de la sang feta abans que ningú obrís la pàgina.",
         'Massa sang: abaixa el límit, fixa una durada o abaixa les probabilitats a la targeta Quantitats.',
-        "El dany d'un altre Mod no deixa sang: assegura't que Vigila els canvis de punts de vida d'altres Mods està activat i que la fitxa és en una pàgina on ets tu o els jugadors.",
+        "El dany d'un altre Mod no deixa sang: assegura't que «Vigila els canvis de punts de vida d'altres Mods» està activat i que la fitxa és en una pàgina on ets tu o els jugadors.",
         "La teva imatge es rebutja: ha d'estar pujada a la teva biblioteca de Roll20. Els Mods no poden fer servir art del Marketplace.",
       ],
     },

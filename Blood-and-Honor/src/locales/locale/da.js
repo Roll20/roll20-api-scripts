@@ -118,14 +118,14 @@ export default {
     language: 'Sprog',
     enabled: 'Blod',
     hpBar: 'Hit point-bjælke',
-    followBloodied: 'Start ved DeathTrackers Bloodied',
+    followBloodied: 'Start ved DeathTrackers Blødende',
     bleeders: 'Hvem bløder',
     spatter: 'Stænk ved træf',
     trail: 'Spor ved bevægelse',
     pool: 'Pøl ved fald',
     trailSpacing: 'Sporafstand (felter)',
     trailMax: 'Flest dråber fra én flytning',
-    poolOn: 'Læg pølen',
+    poolOn: 'Hvornår pølen lægges',
     pageCap: 'Mest blod på en side',
     lifetime: 'Blodets levetid (minutter, 0 = behold)',
     colour: 'Blodfarve',
@@ -140,7 +140,7 @@ export default {
     needsDeathTracker: 'Kræver DeathTracker 1.0 eller nyere.',
     levels:
       'Et token bløder, når dets hit points er på eller under et niveau. Det laveste niveau, der er nået, bestemmer mængden.',
-    followBloodied: 'Det første niveau starter ved DeathTrackers Bloodied-tærskel: {percent}%.',
+    followBloodied: 'Det første niveau starter ved DeathTrackers Blødende-tærskel: {percent}%.',
     amounts:
       'Hvad Let, Moderat og Kraftig betyder. Størrelser er en procentdel af tokenets bredde.',
     images:
@@ -207,7 +207,7 @@ export default {
     configReset: 'Sæt alle indstillinger tilbage til standard.',
     status:
       'Vis blodet på hver side, niveauerne, hit point-bjælken og de andre Mods, der er fundet.',
-    journal: 'Genopbyg handouts Hjælp og Command Deck.',
+    journal: 'Genopbyg handoutsene Help og Command Deck.',
     help: 'Vis denne liste.',
     ids: 'Tilføj --ids id1,id2 til en kommando for at angive tokens i stedet for at markere dem.',
   },
@@ -244,7 +244,7 @@ export default {
   },
   ready: {
     body: 'Blood and Honor {version} er klar.',
-    hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+    hint: 'Slå "{setting}" til under Indstillinger for at se et lille klar-kort, hver gang API-sandkassen starter.',
   },
   errors: {
     hint: 'Skriv !blood help for at se kommandoerne.',
@@ -278,6 +278,7 @@ export default {
     settingRejected: '{value} er ikke en gyldig værdi for {setting}.',
   },
   deck: {
+    subtitle: 'Kommandotavle',
     menuTitle: 'Menu',
     menuDesc: 'Menuen, hvad der er på hver side, indstillingerne og hjælpen.',
     switchTitle: 'Kontakter',
@@ -304,7 +305,7 @@ export default {
       steps: [
         "Installér Mod'et. Standardblodbilleder følger med, så der er intet at redigere.",
         'Hold hit points i en tokenbjælke med et maksimum. På Automatisk følges den bjælke, DeathTracker eller HealthColors bruger; ellers bjælke 1.',
-        'Skad et token til halvdelen af dets hit points eller mindre, og der kommer blod. Flyt det, og det efterlader et spor. Lad det falde til 0, og det efterlader en pøl.',
+        'Giv et token skade, så det kommer ned på halvdelen af sine hit points eller mindre, og der kommer blod. Flyt det, og det efterlader et spor. Lad det falde til 0, og det efterlader en pøl.',
         'Skriv !blood for at åbne menuen: ryd blod, ændr hvem der bløder, niveauerne, farverne og billederne.',
       ],
     },
@@ -326,7 +327,7 @@ export default {
         'Et niveau er en andel af de maksimale hit points og en mængde blod. Standard: Let ved 50% eller derunder, Moderat ved 30%, Kraftig ved 10% og en pøl ved 0.',
         'Ændr, tilføj eller fjern niveauer (et til fem) fra panelet Niveauer eller med !blood level.',
         'Let, Moderat og Kraftig er også indstillinger: hvor mange stænk et træf giver, deres størrelse, chancen for blod ved et træf og chancen for et spor ved en flytning. Se panelet Mængder eller !blood amount.',
-        'Med DeathTracker installeret kan det første niveau starte ved DeathTrackers Bloodied-tærskel.',
+        'Med DeathTracker installeret kan det første niveau starte ved DeathTrackers Blødende-tærskel.',
       ],
     },
     clearing: {
@@ -336,7 +337,7 @@ export default {
         'Fortryd seneste fjerner blodet fra det seneste træf eller den seneste flytning.',
         'Hver side har et loft (150 som standard). Over loftet forsvinder de ældste spordråber først, derefter stænk og til sidst pøle.',
         'Der kan sættes en levetid i minutter, hvorefter blodet fjernes af sig selv.',
-        'Blod, du sletter manuelt, bliver glemt uden rester. Blod kan flyttes, skaleres og roteres som enhver anden grafik på kortet.',
+        'Blod, du sletter manuelt, fjernes også rent fra registret. Blod kan flyttes, skaleres og roteres som enhver anden grafik på kortet.',
         'Spillere kan ikke rydde blod, medmindre du tillader det i indstillingerne; så virker !blood clear for den side, de er på.',
         'Combat Encounter Director 1.0.3 og nyere kan rydde blod, når den nulstiller en side eller indlæser en encounter.',
       ],
@@ -365,7 +366,7 @@ export default {
     otherMods: {
       heading: 'Samspil med andre Mods',
       points: [
-        'DeathTracker 1.0 eller nyere: på Automatisk bruges den samme hit point-bjælke; det første blodniveau kan følge dens Bloodied-tærskel; og pølen kan lægges, når den markerer et token som dødt (for en spillerkarakter efter tre mislykkede death saves).',
+        'DeathTracker 1.0 eller nyere: på Automatisk bruges den samme hit point-bjælke; det første blodniveau kan følge dens Blødende-tærskel; og pølen kan lægges, når den markerer et token som dødt (for en spillerkarakter efter tre mislykkede death saves).',
         'HealthColors: på Automatisk bruges dens hit point-bjælke, når DeathTracker ikke er installeret. HealthColors farver tokenet, DeathTracker markerer det, Blood and Honor markerer gulvet.',
         'TokenMod og SmartAoE: hit points og flytninger, de ændrer, ses med det samme.',
         'AlterBars og andre Mods, der ændrer en bjælke uden at sige det: hit points for tokens på de sider, spillerne eller GM er på, tjekkes igen kort efter hver Mod-kommando. Det kan slås fra i indstillingerne.',
@@ -390,7 +391,7 @@ export default {
         hpBar:
           'Den bjælke, der indeholder hit points: auto, 1, 2 eller 3. Auto følger DeathTracker, derefter HealthColors, derefter bjælke 1.',
         followBloodied:
-          'Til: det første blodniveau starter ved DeathTrackers Bloodied-tærskel. Kræver DeathTracker.',
+          'Til: det første blodniveau starter ved DeathTrackers Blødende-tærskel. Kræver DeathTracker.',
         bleeders:
           'Hvem bløder: all, players, npcs eller selected (kun tokens markeret med set bleed on).',
         spatter: 'Stænk, når et token inden for et blodniveau bliver ramt.',
@@ -411,7 +412,7 @@ export default {
         amounts: 'Hvad Let, Moderat og Kraftig betyder. Se !blood amount.',
         images: 'De ni standardbilleder og eventuelle yderligere. Se !blood image.',
         showReadyMessage:
-          'Om GM får hvisket et kort, hver gang Mod’en starter, med knapper til menuen, Hjælp, Indstillinger og Skjul ved indlæsning. Slået fra som standard.',
+          'Om GM får hvisket et kort, hver gang Mod’et starter, med knapper til menuen, Hjælp, Indstillinger og Skjul ved indlæsning. Slået fra som standard.',
       },
     },
     api: {

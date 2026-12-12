@@ -33,11 +33,11 @@ export default {
     pageOn: 'Seite an',
     pageOff: 'Seite aus',
     clearPage: 'Seite säubern',
-    clearSelected: 'Um Auswahl säubern',
+    clearSelected: 'Bei Auswahl säubern',
     clearAll: 'Alle Seiten säubern',
     cancel: 'Abbrechen',
-    undo: 'Letztes zurücknehmen',
-    front: 'Nach vorn holen',
+    undo: 'Letztes rückgängig',
+    front: 'In den Vordergrund',
     spatter: 'Spritzer',
     pool: 'Lache',
     trail: 'Spur',
@@ -108,25 +108,25 @@ export default {
     off: 'Kein Blut',
   },
   amountFields: {
-    min: 'Wenigste Spritzer bei einem Treffer',
-    max: 'Meiste Spritzer bei einem Treffer',
+    min: 'Mindestzahl Spritzer pro Treffer',
+    max: 'Höchstzahl Spritzer pro Treffer',
     size: 'Spritzergröße (% der Token-Breite)',
-    hit: 'Chance auf Blut bei einem Treffer',
-    move: 'Chance auf eine Spur bei einer Bewegung',
+    hit: 'Chance auf Blut pro Treffer',
+    move: 'Chance auf eine Spur pro Bewegung',
   },
   settings: {
     language: 'Sprache',
     enabled: 'Blut',
     hpBar: 'Trefferpunkte-Balken',
-    followBloodied: 'Bei „Bloodied“ von DeathTracker beginnen',
+    followBloodied: 'Bei „Angeschlagen“ von DeathTracker beginnen',
     bleeders: 'Wer blutet',
     spatter: 'Spritzer bei Treffer',
     trail: 'Spur bei Bewegung',
-    pool: 'Lache beim Zusammenbruch',
-    trailSpacing: 'Abstand der Spur (Felder)',
-    trailMax: 'Meiste Tropfen aus einer Bewegung',
+    pool: 'Lache beim Zusammenbrechen',
+    trailSpacing: 'Abstand der Tropfen (Felder)',
+    trailMax: 'Max. Tropfen pro Bewegung',
     poolOn: 'Lache legen',
-    pageCap: 'Meistes Blut auf einer Seite',
+    pageCap: 'Max. Blutgrafiken pro Seite',
     lifetime: 'Lebensdauer des Bluts (Minuten, 0 = behalten)',
     colour: 'Blutfarbe',
     playersClear: 'Spieler dürfen Blut entfernen',
@@ -141,10 +141,10 @@ export default {
     levels:
       'Ein Token blutet, sobald seine Trefferpunkte bei oder unter einer Stufe liegen. Die niedrigste erreichte Stufe bestimmt die Menge.',
     followBloodied:
-      'Die erste Stufe beginnt bei der „Bloodied“-Schwelle von DeathTracker: {percent}%.',
+      'Die erste Stufe beginnt bei der Schwelle „Angeschlagen“ von DeathTracker: {percent}%.',
     amounts: 'Was Leicht, Mittel und Stark bedeuten. Größen sind ein Prozentsatz der Token-Breite.',
     images:
-      'Ersetze ein Bild durch eine eingefügte Adresse, oder wähle eine Grafik auf der Karte aus und drücke Ersetzen, wobei die Adresse leer bleibt.',
+      'Ersetze ein Bild durch eine eingefügte Adresse – oder wähle eine Grafik auf der Karte aus, lass die Adresse leer und drücke Ersetzen.',
   },
   levels: {
     row: 'Stufe {n}',
@@ -196,7 +196,7 @@ export default {
     level: 'Ändert eine Blutstufe: ihren Prozentsatz der maximalen Trefferpunkte und ihre Menge.',
     levelManage: 'Fügt eine Stufe hinzu, entfernt eine oder stellt die Standardstufen wieder her.',
     amount:
-      'Legt fest, was eine Menge bedeutet: wenigste und meiste Spritzer bei einem Treffer (1-5), Größe als Prozentsatz der Token-Breite (25-300), Chance bei einem Treffer und Chance auf eine Spur bei einer Bewegung (0-100).',
+      'Legt fest, was eine Menge bedeutet: Mindest- und Höchstzahl der Spritzer pro Treffer (1-5), Größe als Prozentsatz der Token-Breite (25-300), Chance auf Blut pro Treffer und Chance auf eine Spur pro Bewegung (0-100).',
     amountReset: 'Stellt die Standardmengen wieder her.',
     imageSet:
       'Ersetzt eines der neun Standardbilder (spatter1 bis spatter6, pool1 bis pool3), stellt es wieder her oder schaltet es aus. Ohne Adresse wird die ausgewählte Grafik verwendet.',
@@ -207,7 +207,7 @@ export default {
     configReset: 'Setzt alle Einstellungen auf den Standard zurück.',
     status:
       'Zeigt das Blut auf jeder Seite, die Stufen, den Trefferpunkte-Balken und die gefundenen anderen Mods.',
-    journal: 'Erstellt die Handouts Hilfe und Command Deck neu.',
+    journal: 'Erstellt die Handouts Help und Command Deck neu.',
     help: 'Zeigt diese Liste.',
     ids: 'Hänge --ids id1,id2 an einen Befehl an, um Tokens zu benennen, statt sie auszuwählen.',
   },
@@ -218,8 +218,8 @@ export default {
       'Blood and Honor hat keine Bilder zur Verfügung: jedes Bild ist ausgeschaltet. Öffne !blood image list und stelle eines wieder her.',
     cleared: 'Blut entfernt: {count}.',
     undone: 'Blut entfernt: {count}.',
-    nothingToUndo: 'Es gibt nichts zurückzunehmen.',
-    front: 'Blut nach vorn geholt: {count}.',
+    nothingToUndo: 'Es gibt nichts rückgängig zu machen.',
+    front: 'Blut in den Vordergrund geholt: {count}.',
     ruleCleared: 'Regeln gelöscht für {names}.',
     bleedOn: '{names}: blutet.',
     bleedOff: '{names}: blutet nie.',
@@ -264,7 +264,7 @@ export default {
     noSuchLevel: 'Es gibt keine Stufe {n}.',
     lastLevel: 'Die letzte Stufe kann nicht entfernt werden. Setze stattdessen ihre Menge auf off.',
     badAmount:
-      'Nicht geändert. Spritzer: 1 bis 5, die wenigsten nicht mehr als die meisten. Größe: 25 bis 300. Chancen: 0 bis 100. Nur ganze Zahlen.',
+      'Nicht geändert. Spritzer: 1 bis 5, die Mindestzahl nicht über der Höchstzahl. Größe: 25 bis 300. Chancen: 0 bis 100. Nur ganze Zahlen.',
     badSlot: '{slot} ist kein Bildplatz. Verwende spatter1 bis spatter6 oder pool1 bis pool3.',
     selectOneImage: 'Wähle eine Grafik auf der Karte aus oder gib eine Bildadresse an.',
     badAddress:
@@ -279,6 +279,7 @@ export default {
     settingRejected: '{value} ist kein gültiger Wert für {setting}.',
   },
   deck: {
+    subtitle: 'Kommandozentrale',
     menuTitle: 'Menü',
     menuDesc: 'Das Menü, was auf jeder Seite liegt, die Einstellungen und die Hilfe.',
     switchTitle: 'Schalter',
@@ -306,19 +307,19 @@ export default {
         'Installiere den Mod. Standard-Blutbilder sind enthalten, es gibt also nichts zu bearbeiten.',
         'Führe die Trefferpunkte in einem Token-Balken mit Maximum. Bei Auto wird der Balken verwendet, den DeathTracker oder HealthColors nutzt; sonst Balken 1.',
         'Bringe einen Token auf die Hälfte seiner Trefferpunkte oder weniger, und Blut erscheint. Bewege ihn, und er hinterlässt eine Spur. Bringe ihn auf 0, und er hinterlässt eine Lache.',
-        'Gib !blood für das Menü ein: Blut entfernen, ändern, wer blutet, die Stufen, die Farben und die Bilder.',
+        'Gib !blood ein, um das Menü zu öffnen: Dort entfernst du Blut und legst fest, wer blutet, sowie Stufen, Farben und Bilder.',
       ],
     },
     bleeding: {
       heading: 'Was blutet, und wann',
       points: [
-        'Nur Tokens auf der Token-Ebene mit einem Trefferpunktwert und einem Maximum bluten. Ein leerer Balken wird nie als 0 gelesen.',
-        'Spritzer: Die Trefferpunkte sind gesunken, und der Token liegt in einer Blutstufe. Ein größerer Treffer ergibt einen größeren Spritzer.',
+        'Nur Tokens auf der Token-Ebene mit einem Trefferpunktwert und einem Maximum bluten. Ein leerer Balken zählt nie als 0.',
+        'Spritzer: Die Trefferpunkte sind gesunken, und der Token befindet sich in einer Blutstufe. Ein größerer Treffer ergibt einen größeren Spritzer.',
         'Spur: Der Token hat sich in einer Blutstufe bewegt. Die Tropfen folgen dem genommenen Weg, Wegpunkte eingeschlossen.',
-        'Lache: Die Trefferpunkte sind von über 0 auf 0 oder darunter gefallen, einmal je Sturz. Mit DeathTracker kann die Lache warten, bis der Token tot ist.',
+        'Lache: Die Trefferpunkte sind von über 0 auf 0 oder darunter gefallen – einmal pro Sturz. Mit DeathTracker kann die Lache warten, bis der Token tot ist.',
         'Wer blutet, ist eine Einstellung: alle, nur Spieler, nur NSC oder nur die Tokens, die du wählst.',
         'Ein Token, der über die erste Stufe geheilt wird, hört auf zu bluten. Ein Token bei 0 hinterlässt keine Spur.',
-        'Die Größe des Bluts richtet sich nach dem Token: Eine große Kreatur hinterlässt mehr Blut.',
+        'Die Größe des Bluts richtet sich nach dem Token: Eine Kreatur der Größe Groß hinterlässt größere Flecken.',
       ],
     },
     levels: {
@@ -327,17 +328,17 @@ export default {
         'Eine Stufe ist ein Anteil der maximalen Trefferpunkte und eine Blutmenge. Die Standardwerte: Leicht bei 50% oder weniger, Mittel bei 30%, Stark bei 10% und eine Lache bei 0.',
         'Ändere, ergänze oder entferne Stufen (eine bis fünf) über die Karte Stufen oder mit !blood level.',
         'Leicht, Mittel und Stark sind ebenfalls Einstellungen: wie viele Spritzer ein Treffer ergibt, ihre Größe, die Chance auf Blut bei einem Treffer und die Chance auf eine Spur bei einer Bewegung. Siehe die Karte Mengen oder !blood amount.',
-        'Ist DeathTracker installiert, kann die erste Stufe bei der „Bloodied“-Schwelle von DeathTracker beginnen.',
+        'Ist DeathTracker installiert, kann die erste Stufe bei der Schwelle „Angeschlagen“ von DeathTracker beginnen.',
       ],
     },
     clearing: {
       heading: 'Blut entfernen',
       points: [
-        'Seite säubern entfernt das Blut auf der Seite, auf der du bist. Um Auswahl säubern entfernt das Blut nahe den ausgewählten Tokens. Alle Seiten säubern entfernt alles.',
-        'Letztes zurücknehmen entfernt das Blut des letzten Treffers oder der letzten Bewegung.',
+        'Seite säubern entfernt das Blut auf der Seite, auf der du bist. Bei Auswahl säubern entfernt das Blut nahe den ausgewählten Tokens. Alle Seiten säubern entfernt alles.',
+        'Letztes rückgängig entfernt das Blut des letzten Treffers oder der letzten Bewegung.',
         'Jede Seite hat eine Obergrenze (standardmäßig 150). Darüber verschwinden zuerst die ältesten Tropfen der Spuren, dann Spritzer, dann Lachen.',
         'Es lässt sich eine Lebensdauer in Minuten festlegen, nach der Blut von selbst entfernt wird.',
-        'Blut, das du von Hand löschst, wird sauber vergessen. Blut lässt sich wie jede Kartengrafik verschieben, skalieren und drehen.',
+        'Löschst du Blut von Hand, wird es sauber aus der Liste entfernt. Blut lässt sich wie jede Kartengrafik verschieben, skalieren und drehen.',
         'Spieler können kein Blut entfernen, es sei denn, du erlaubst es in den Einstellungen; dann wirkt !blood clear für die Seite, auf der sie sind.',
         'Combat Encounter Director 1.0.3 und neuer kann Blut entfernen, wenn es eine Seite zurücksetzt oder eine Begegnung lädt.',
       ],
@@ -356,7 +357,7 @@ export default {
       heading: 'Bilder',
       points: [
         'Sechs Spritzerbilder und drei Lachenbilder sind enthalten. Spuren verwenden die Spritzer.',
-        'Jede Spur wird beim Ablegen in einen zufälligen Winkel gedreht, sodass dasselbe Bild jedes Mal anders aussieht.',
+        'Jeder Fleck wird beim Legen in einen zufälligen Winkel gedreht, sodass dasselbe Bild jedes Mal anders aussieht.',
         'Jedes der neun lässt sich durch ein eigenes Bild ersetzen, wiederherstellen oder ausschalten, über die Karte Bilder oder mit !blood image set.',
         'Für eigene Grafiken: Lege sie auf die Karte, wähle sie aus und drücke Ersetzen, wobei die Adresse leer bleibt. Weitere Bilder lassen sich auf dieselbe Weise mit Auswahl hinzufügen ergänzen.',
         'Es können nur Bilder verwendet werden, die in eine Roll20-Bibliothek hochgeladen wurden. Roll20 erlaubt Mods nicht, Marketplace-Grafiken zu platzieren.',
@@ -366,7 +367,7 @@ export default {
     otherMods: {
       heading: 'Zusammenspiel mit anderen Mods',
       points: [
-        'DeathTracker 1.0 oder neuer: Bei Auto wird derselbe Trefferpunkte-Balken verwendet; die erste Blutstufe kann seiner „Bloodied“-Schwelle folgen; und die Lache kann gelegt werden, wenn er einen Token als tot markiert (bei einem Spielercharakter nach drei misslungenen Todesrettungswürfen).',
+        'DeathTracker 1.0 oder neuer: Bei Auto wird derselbe Trefferpunkte-Balken verwendet; die erste Blutstufe kann seiner Schwelle „Angeschlagen“ folgen; und die Lache kann gelegt werden, wenn er einen Token als tot markiert (bei einem Spielercharakter nach drei misslungenen Todesrettungswürfen).',
         'HealthColors: Bei Auto wird sein Trefferpunkte-Balken verwendet, wenn DeathTracker nicht installiert ist. HealthColors färbt den Token, DeathTracker markiert ihn, Blood and Honor markiert den Boden.',
         'TokenMod und SmartAoE: Trefferpunkte und Bewegungen, die sie ändern, werden sofort erkannt.',
         'AlterBars und andere Mods, die einen Balken ändern, ohne es zu melden: Die Trefferpunkte der Tokens auf den Seiten, auf denen Spieler oder der SL sind, werden kurz nach jedem Mod-Befehl erneut geprüft. Das lässt sich in den Einstellungen ausschalten.',
@@ -391,7 +392,7 @@ export default {
         hpBar:
           'Der Balken mit den Trefferpunkten: auto, 1, 2 oder 3. Auto folgt DeathTracker, dann HealthColors, dann Balken 1.',
         followBloodied:
-          'An: Die erste Blutstufe beginnt bei der „Bloodied“-Schwelle von DeathTracker. Benötigt DeathTracker.',
+          'An: Die erste Blutstufe beginnt bei der Schwelle „Angeschlagen“ von DeathTracker. Benötigt DeathTracker.',
         bleeders:
           'Wer blutet: all, players, npcs oder selected (nur Tokens, die mit set bleed on markiert sind).',
         spatter: 'Spritzer, wenn ein Token in einer Blutstufe getroffen wird.',
@@ -399,11 +400,11 @@ export default {
         pool: 'Eine Lache, wenn ein Token auf 0 Trefferpunkte fällt.',
         trailSpacing:
           'Felder zwischen den Tropfen entlang einer Bewegung (1 bis 10). Starke Blutung halbiert den Abstand.',
-        trailMax: 'Meiste Tropfen aus einer Bewegung (1 bis 20).',
+        trailMax: 'Höchstzahl der Tropfen pro Bewegung (1 bis 20).',
         poolOn:
           'Wann die Lache gelegt wird: zero (bei 0 Trefferpunkten) oder dead (wenn DeathTracker den Token als tot markiert).',
         pageCap:
-          'Meiste Blutgrafiken auf einer Seite (10 bis 500). Die ältesten werden zuerst entfernt.',
+          'Höchstzahl der Blutgrafiken pro Seite (10 bis 500). Die ältesten werden zuerst entfernt.',
         lifetime:
           'Minuten, bis Blut von selbst entfernt wird (0 bis 1440). Bei 0 bleibt es, bis es entfernt wird.',
         colour: 'Standard-Blutfarbe: ein Farbname oder eine Hex-Farbe.',
@@ -413,7 +414,7 @@ export default {
         amounts: 'Was Leicht, Mittel und Stark bedeuten. Siehe !blood amount.',
         images: 'Die neun Standardbilder und alle weiteren. Siehe !blood image.',
         showReadyMessage:
-          'Ob dem SL bei jedem Start der Mod eine Karte zugeflüstert wird, mit Schaltflächen für das Menü, die Hilfe, die Einstellungen und Beim Laden ausblenden. Standardmäßig aus.',
+          'Ob dem SL bei jedem Start des Mods eine Karte zugeflüstert wird, mit Schaltflächen für das Menü, die Hilfe, die Einstellungen und Beim Laden ausblenden. Standardmäßig aus.',
       },
     },
     api: {
@@ -450,7 +451,7 @@ export default {
       heading: 'Fehlerbehebung',
       points: [
         'Kein Blut: Prüfe, ob Blut an ist und die Seite an ist, ob der Token einen Wert und ein Maximum im Trefferpunkte-Balken hat und ob „Wer blutet“ ihn einschließt. !blood status zeigt, welcher Balken gelesen wird.',
-        'Blut wurde gelegt, ist aber nicht zu sehen: Drücke Nach vorn holen. Das Kartenbild kann über Blut gezeichnet werden, das entstand, bevor jemand die Seite geöffnet hat.',
+        'Blut wurde gelegt, ist aber nicht zu sehen: Drücke In den Vordergrund. Das Kartenbild kann über Blut gezeichnet werden, das entstand, bevor jemand die Seite geöffnet hat.',
         'Zu viel Blut: Senke die Obergrenze, lege eine Lebensdauer fest oder senke die Chancen auf der Karte Mengen.',
         'Schaden durch einen anderen Mod hinterlässt kein Blut: Stelle sicher, dass „Trefferpunkt-Änderungen anderer Mods beobachten“ an ist und dass der Token auf einer Seite ist, auf der du oder die Spieler sind.',
         'Dein eigenes Bild wird abgelehnt: Es muss in deine Roll20-Bibliothek hochgeladen sein. Marketplace-Grafiken können von Mods nicht verwendet werden.',

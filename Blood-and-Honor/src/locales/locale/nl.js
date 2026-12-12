@@ -37,7 +37,7 @@ export default {
     clearAll: 'Alle pagina’s wissen',
     cancel: 'Annuleren',
     undo: 'Laatste ongedaan maken',
-    front: 'Naar voren halen',
+    front: 'Naar voorgrond',
     spatter: 'Spetter',
     pool: 'Plas',
     trail: 'Spoor',
@@ -53,7 +53,7 @@ export default {
     help: 'Hulp',
     menu: 'Menu',
     back: 'Terug',
-    reset: 'Herstellen',
+    reset: 'Terugzetten',
     rebuild: 'Handouts opnieuw opbouwen',
     addLevel: 'Niveau toevoegen',
     replace: 'Vervangen',
@@ -108,26 +108,26 @@ export default {
     off: 'Geen bloed',
   },
   amountFields: {
-    min: 'Minste spetters bij een treffer',
-    max: 'Meeste spetters bij een treffer',
+    min: 'Minimaal aantal spetters per treffer',
+    max: 'Maximaal aantal spetters per treffer',
     size: 'Grootte van een spetter (% van de tokenbreedte)',
-    hit: 'Kans op bloed bij een treffer',
-    move: 'Kans op een spoor bij een verplaatsing',
+    hit: 'Kans op bloed per treffer',
+    move: 'Kans op een spoor per verplaatsing',
   },
   settings: {
     language: 'Taal',
     enabled: 'Bloed',
     hpBar: 'Hitpointbalk',
-    followBloodied: 'Beginnen bij Bloodied van DeathTracker',
+    followBloodied: 'Beginnen bij Bebloed van DeathTracker',
     bleeders: 'Wie bloedt',
     spatter: 'Spetter bij een treffer',
     trail: 'Spoor bij verplaatsen',
     pool: 'Plas bij neergaan',
-    trailSpacing: 'Afstand in het spoor (vakjes)',
-    trailMax: 'Meeste druppels per verplaatsing',
+    trailSpacing: 'Afstand tussen druppels (vakjes)',
+    trailMax: 'Max. druppels per verplaatsing',
     poolOn: 'De plas leggen',
-    pageCap: 'Meeste bloed op een pagina',
-    lifetime: 'Levensduur van bloed (minuten, 0 = bewaren)',
+    pageCap: 'Max. bloed per pagina',
+    lifetime: 'Levensduur van bloed (minuten, 0 = altijd)',
     colour: 'Bloedkleur',
     playersClear: 'Spelers mogen bloed wissen',
     watch: 'Letten op hitpointwijzigingen van andere Mods',
@@ -140,8 +140,7 @@ export default {
     needsDeathTracker: 'Vereist DeathTracker 1.0 of later.',
     levels:
       'Een token bloedt zodra zijn hitpoints op of onder een niveau staan. Het laagste bereikte niveau bepaalt de hoeveelheid.',
-    followBloodied:
-      'Het eerste niveau begint bij de Bloodied-drempel van DeathTracker: {percent}%.',
+    followBloodied: 'Het eerste niveau begint bij de Bebloed-drempel van DeathTracker: {percent}%.',
     amounts:
       'Wat Licht, Matig en Zwaar betekenen. Groottes zijn een percentage van de tokenbreedte.',
     images:
@@ -183,7 +182,7 @@ export default {
     onOff: 'Zet bloed aan of uit voor het hele spel.',
     page: 'Zet bloed aan of uit voor de pagina waarop je bent.',
     clear:
-      'Verwijder bloed: op je pagina (de standaard), rond de geselecteerde tokens, of op elke pagina. --sweep verwijdert ook bloed dat uit de administratie is geraakt en bloed dat versie 0.8 heeft achtergelaten.',
+      'Verwijder bloed: op je pagina (de standaard), rond de geselecteerde tokens, of op elke pagina. --sweep verwijdert ook bloed dat de Mod niet meer bijhoudt en bloed dat versie 0.8 heeft achtergelaten.',
     undo: 'Verwijder het bloed van de laatste treffer of verplaatsing.',
     front: 'Haal het bloed van je pagina weer vóór de kaartafbeelding.',
     spatter: 'Leg een spetter bij elk geselecteerd token.',
@@ -197,7 +196,7 @@ export default {
     level: 'Wijzig een bloedniveau: het percentage van de maximale hitpoints en de hoeveelheid.',
     levelManage: 'Voeg een niveau toe, verwijder er een, of ga terug naar de standaardniveaus.',
     amount:
-      'Stel in wat een hoeveelheid betekent: minste en meeste spetters bij een treffer (1-5), grootte als percentage van de tokenbreedte (25-300), kans bij een treffer en kans op een spoor bij een verplaatsing (0-100).',
+      'Stel in wat een hoeveelheid betekent: minimaal en maximaal aantal spetters per treffer (1-5), grootte als percentage van de tokenbreedte (25-300), kans op bloed per treffer en kans op een spoor per verplaatsing (0-100).',
     amountReset: 'Ga terug naar de standaardhoeveelheden.',
     imageSet:
       'Vervang een van de negen standaardafbeeldingen (spatter1 tot spatter6, pool1 tot pool3), herstel haar, of zet haar uit. Zonder adres wordt de geselecteerde afbeelding gebruikt.',
@@ -220,7 +219,7 @@ export default {
     cleared: 'Bloed verwijderd: {count}.',
     undone: 'Bloed verwijderd: {count}.',
     nothingToUndo: 'Er is niets om ongedaan te maken.',
-    front: 'Bloed naar voren gehaald: {count}.',
+    front: 'Bloed naar de voorgrond gehaald: {count}.',
     ruleCleared: 'Regels gewist voor {names}.',
     bleedOn: '{names} zal bloeden.',
     bleedOff: '{names} zal nooit bloeden.',
@@ -232,7 +231,7 @@ export default {
     levelSet: 'Niveau ingesteld: op of onder {percent}%, {amount}.',
     amountsReset: 'De hoeveelheden bloed staan weer op hun standaardwaarden.',
     amountSet:
-      '{name}: {min} tot {max} spetters, grootte {size}%, {hit}% bij een treffer, {move}% bij een verplaatsing.',
+      '{name}: {min} tot {max} spetters, grootte {size}%, {hit}% per treffer, {move}% per verplaatsing.',
     imagesReset: 'Terug naar de negen standaardafbeeldingen.',
     imageDefault: '{slot} heeft weer zijn standaardafbeelding.',
     imageOff: '{slot} staat uit.',
@@ -249,7 +248,7 @@ export default {
   },
   errors: {
     hint: 'Typ !blood help voor de commando’s.',
-    gmOnly: 'Alleen de GM kan dit commando gebruiken.',
+    gmOnly: 'Alleen de SL kan dit commando gebruiken.',
     noTokens: 'Selecteer eerst een of meer tokens.',
     onOrOff: 'Geef on of off op.',
     badScope: 'Geef page, selected of all op.',
@@ -266,7 +265,7 @@ export default {
     lastLevel:
       'Het laatste niveau kan niet worden verwijderd. Zet in plaats daarvan de hoeveelheid op off.',
     badAmount:
-      'Niet gewijzigd. Spetters: 1 tot 5, minste niet meer dan meeste. Grootte: 25 tot 300. Kansen: 0 tot 100. Alleen hele getallen.',
+      'Niet gewijzigd. Spetters: 1 tot 5, minimum niet hoger dan maximum. Grootte: 25 tot 300. Kansen: 0 tot 100. Alleen hele getallen.',
     badSlot: '{slot} is geen afbeeldingsplek. Gebruik spatter1 tot spatter6 of pool1 tot pool3.',
     selectOneImage: 'Selecteer één afbeelding op de kaart, of geef een afbeeldingsadres op.',
     badAddress:
@@ -281,6 +280,7 @@ export default {
     settingRejected: '{value} is geen geldige waarde voor {setting}.',
   },
   deck: {
+    subtitle: 'Opdrachtenpaneel',
     menuTitle: 'Menu',
     menuDesc: 'Het menu, wat er op elke pagina ligt, de instellingen en de hulp.',
     switchTitle: 'Schakelaars',
@@ -306,30 +306,30 @@ export default {
       heading: 'Snel beginnen',
       steps: [
         'Installeer de Mod. Standaard bloedafbeeldingen zijn inbegrepen, dus er valt niets te bewerken.',
-        'Houd hitpoints bij in een tokenbalk met een maximum. Op Automatisch wordt de balk gevolgd die DeathTracker of HealthColors gebruikt; anders balk 1.',
-        'Breng een token terug tot de helft van zijn hitpoints of minder en er verschijnt bloed. Verplaats het en het laat een spoor achter. Laat het naar 0 zakken en het laat een plas achter.',
-        'Typ !blood voor het menu: bloed wissen, en wijzigen wie er bloedt, de niveaus, de kleuren en de afbeeldingen.',
+        'Houd de hitpoints bij in een tokenbalk met een maximum. Op Automatisch volgt de Mod de balk die DeathTracker of HealthColors gebruikt; anders balk 1.',
+        'Breng een token naar de helft van zijn hitpoints of minder en er verschijnt bloed. Verplaats je het, dan laat het een spoor achter; zakt het naar 0, dan blijft er een plas liggen.',
+        'Typ !blood voor het menu: daar wis je bloed en kies je wie er bloedt, de niveaus, de kleuren en de afbeeldingen.',
       ],
     },
     bleeding: {
       heading: 'Wat bloedt, en wanneer',
       points: [
-        'Alleen tokens op de tokenlaag met een hitpointwaarde en een maximum bloeden. Een lege balk wordt nooit als 0 gelezen.',
-        'Spetter: de hitpoints zijn gedaald en het token zit binnen een bloedniveau. Een grotere treffer geeft een grotere spetter.',
+        'Alleen tokens op de tokenlaag met een hitpointwaarde en een maximum bloeden. Een lege balk telt nooit als 0.',
+        'Spetter: de hitpoints zijn gedaald en het token zit binnen een bloedniveau. Hoe harder de treffer, hoe groter de spetter.',
         'Spoor: het token bewoog terwijl het binnen een bloedniveau zat. De druppels volgen de afgelegde route, tussenpunten inbegrepen.',
         'Plas: de hitpoints gingen van boven 0 naar 0 of lager, één keer per val. Met DeathTracker kan de plas wachten tot het token dood is.',
         'Wie bloedt is een instelling: iedereen, alleen spelers, alleen NPC’s, of alleen de tokens die jij kiest.',
         'Een token dat tot boven het eerste niveau is genezen, bloedt niet meer. Een token op 0 laat geen spoor achter.',
-        'De grootte van het bloed volgt het token: een Large wezen laat groter bloed achter.',
+        'De grootte van het bloed volgt het token: een groot (Large) wezen laat grotere vlekken achter.',
       ],
     },
     levels: {
       heading: 'Bloedniveaus en hoeveelheden',
       points: [
         'Een niveau is een deel van de maximale hitpoints en een hoeveelheid bloed. De standaard: Licht op 50% of lager, Matig op 30%, Zwaar op 10%, en een plas op 0.',
-        'Wijzig, voeg toe of verwijder niveaus (één tot vijf) via de kaart Niveaus of met !blood level.',
-        'Licht, Matig en Zwaar zijn ook instellingen: hoeveel spetters een treffer geeft, hun grootte, de kans op bloed bij een treffer en de kans op een spoor bij een verplaatsing. Zie de kaart Hoeveelheden of !blood amount.',
-        'Als DeathTracker is geïnstalleerd, kan het eerste niveau beginnen bij de Bloodied-drempel van DeathTracker.',
+        'Wijzig, voeg toe of verwijder niveaus (één tot vijf) via het menu Niveaus of met !blood level.',
+        'Licht, Matig en Zwaar zijn ook instellingen: hoeveel spetters een treffer geeft, hun grootte, de kans op bloed per treffer en de kans op een spoor per verplaatsing. Zie het menu Hoeveelheden of !blood amount.',
+        'Als DeathTracker is geïnstalleerd, kan het eerste niveau beginnen bij de Bebloed-drempel van DeathTracker.',
       ],
     },
     clearing: {
@@ -339,7 +339,7 @@ export default {
         'Laatste ongedaan maken verwijdert het bloed van de laatste treffer of verplaatsing.',
         'Elke pagina heeft een limiet (standaard 150). Boven de limiet verdwijnen eerst de oudste druppels van sporen, dan spetters, dan plassen.',
         'Er kan een levensduur in minuten worden ingesteld, waarna bloed vanzelf wordt verwijderd.',
-        'Bloed dat je met de hand verwijdert, wordt netjes vergeten. Bloed kan worden verplaatst, vergroot of verkleind en gedraaid zoals elke afbeelding op de kaart.',
+        'Bloed dat je met de hand verwijdert, wordt netjes uit de administratie gehaald. Bloed kan worden verplaatst, vergroot of verkleind en gedraaid zoals elke afbeelding op de kaart.',
         'Spelers kunnen geen bloed wissen tenzij je dat in de instellingen toestaat; dan werkt !blood clear voor de pagina waarop zij zijn.',
         'Combat Encounter Director 1.0.3 en later kan bloed wissen wanneer het een pagina herstelt of een encounter laadt.',
       ],
@@ -349,7 +349,7 @@ export default {
       points: [
         'De standaardbloedkleur is een instelling: red, green, black, blue, purple, orange, yellow, white of een willekeurige hexkleur.',
         'Selecteer tokens en gebruik Bloedkleur, Bloedt of Bloedt nooit om een regel in te stellen. De regel wordt bij het personage bewaard, dus elke kopie van een monster volgt hem. Een token zonder personage houdt zijn eigen regel.',
-        'De woorden van versie 0.8 in de GM-notities van een token werken nog steeds: noblood, en bloodcolor_ gevolgd door een kleurnaam.',
+        'De woorden van versie 0.8 in de SL-notities van een token werken nog steeds: noblood, en bloodcolor_ gevolgd door een kleurnaam.',
         'Zet een pagina uit om daar geen bloed te krijgen, bijvoorbeeld voor een stad of een wereldkaart.',
         'Een spoor laat zien waar een gewond wezen heen ging. Als dat een verborgen monster zou verraden, zet dan Wie bloedt op Alleen spelers of zet de pagina uit.',
       ],
@@ -359,7 +359,7 @@ export default {
       points: [
         'Zes spetterafbeeldingen en drie plasafbeeldingen zijn inbegrepen. Sporen gebruiken de spetters.',
         'Elke vlek wordt bij het plaatsen in een willekeurige hoek gedraaid, zodat dezelfde afbeelding er elke keer anders uitziet.',
-        'Elk van de negen kan worden vervangen door je eigen afbeelding, hersteld of uitgezet, via de kaart Afbeeldingen of met !blood image set.',
+        'Elk van de negen kan worden vervangen door je eigen afbeelding, hersteld of uitgezet, via het menu Afbeeldingen of met !blood image set.',
         'Je eigen art gebruiken: zet het op de kaart, selecteer het, en druk op Vervangen met het adres leeg gelaten. Extra afbeeldingen voeg je op dezelfde manier toe met Selectie toevoegen.',
         'Alleen afbeeldingen die naar een Roll20-bibliotheek zijn geüpload kunnen worden gebruikt. Roll20 laat Mods geen Marketplace-art plaatsen.',
         'Rood bloed gebruikt de rode afbeeldingen zoals ze zijn. Andere kleuren gebruiken een donkergrijze set die wordt ingekleurd. Een eigen afbeelding wordt voor elke kleur gebruikt, met de kleur als tint.',
@@ -368,23 +368,23 @@ export default {
     otherMods: {
       heading: 'Samenwerken met andere Mods',
       points: [
-        'DeathTracker 1.0 of later: op Automatisch wordt dezelfde hitpointbalk gebruikt; het eerste bloedniveau kan de Bloodied-drempel volgen; en de plas kan worden gelegd wanneer DeathTracker een token als dood markeert (voor een spelerspersonage na drie mislukte death saves).',
+        'DeathTracker 1.0 of later: op Automatisch wordt dezelfde hitpointbalk gebruikt; het eerste bloedniveau kan de Bebloed-drempel volgen; en de plas kan worden gelegd wanneer DeathTracker een token als dood markeert (voor een spelerspersonage na drie mislukte death saves).',
         'HealthColors: op Automatisch wordt zijn hitpointbalk gebruikt wanneer DeathTracker niet is geïnstalleerd. HealthColors kleurt het token, DeathTracker markeert het, Blood and Honor markeert de vloer.',
         'TokenMod en SmartAoE: hitpoints en verplaatsingen die zij wijzigen worden meteen gezien.',
-        'AlterBars en andere Mods die een balk wijzigen zonder dat te melden: kort na elk Mod-commando wordt opnieuw gekeken naar de hitpoints van tokens op de pagina’s waar spelers of de GM zijn. Dit kan in de instellingen worden uitgezet.',
+        'AlterBars en andere Mods die een balk wijzigen zonder dat te melden: kort na elk Mod-commando wordt opnieuw gekeken naar de hitpoints van tokens op de pagina’s waar spelers of de SL zijn. Dit kan in de instellingen worden uitgezet.',
         'Combat Encounter Director 1.0.3 of later: herstellen en het laden van een encounter kunnen het bloed wissen.',
       ],
     },
     commands: {
       heading: 'Commando’s',
-      intro: 'Alle commando’s zijn voor de GM. Elke knop in het menu voert een van deze uit.',
+      intro: 'Alle commando’s zijn voor de SL. Elke knop in het menu voert een van deze uit.',
       colCommand: 'Commando',
       colDesc: 'Wat het doet',
     },
     settings: {
       heading: 'Instellingen',
       intro:
-        'Wijzig instellingen via de kaart Instellingen, of met !blood config gevolgd door de naam en een waarde. Ze kunnen ook op de Mod-pagina worden ingesteld voordat het spel begint.',
+        'Wijzig instellingen via het menu Instellingen, of met !blood config gevolgd door de naam en een waarde. Ze kunnen ook op de Mod-pagina worden ingesteld voordat het spel begint.',
       colKey: 'Instelling',
       colDesc: 'Wat het doet',
       rows: {
@@ -393,7 +393,7 @@ export default {
         hpBar:
           'De balk met de hitpoints: auto, 1, 2 of 3. Auto volgt DeathTracker, dan HealthColors, dan balk 1.',
         followBloodied:
-          'Aan: het eerste bloedniveau begint bij de Bloodied-drempel van DeathTracker. Vereist DeathTracker.',
+          'Aan: het eerste bloedniveau begint bij de Bebloed-drempel van DeathTracker. Vereist DeathTracker.',
         bleeders:
           'Wie bloedt: all, players, npcs of selected (alleen tokens gemarkeerd met set bleed on).',
         spatter: 'Spetters wanneer een token binnen een bloedniveau wordt geraakt.',
@@ -401,11 +401,11 @@ export default {
         pool: 'Een plas wanneer een token naar 0 hitpoints zakt.',
         trailSpacing:
           'Vakjes tussen druppels langs een verplaatsing (1 tot 10). Zwaar bloeden halveert dit.',
-        trailMax: 'Meeste druppels per verplaatsing (1 tot 20).',
+        trailMax: 'Maximaal aantal druppels per verplaatsing (1 tot 20).',
         poolOn:
           'Wanneer de plas wordt gelegd: zero (bij 0 hitpoints) of dead (wanneer DeathTracker het token als dood markeert).',
         pageCap:
-          'Meeste bloedafbeeldingen op één pagina (10 tot 500). De oudste worden het eerst verwijderd.',
+          'Maximaal aantal bloedafbeeldingen per pagina (10 tot 500). De oudste worden het eerst verwijderd.',
         lifetime:
           'Minuten voordat bloed vanzelf wordt verwijderd (0 tot 1440). 0 bewaart het tot het wordt gewist.',
         colour: 'Standaardbloedkleur: een kleurnaam of een hexkleur.',
@@ -415,7 +415,7 @@ export default {
         amounts: 'Wat Licht, Matig en Zwaar betekenen. Zie !blood amount.',
         images: 'De negen standaardafbeeldingen en eventuele extra. Zie !blood image.',
         showReadyMessage:
-          'Of de SL bij elke start van de Mod een kaart gefluisterd krijgt, met knoppen voor het menu, Help, Instellingen en Verbergen bij laden. Standaard uit.',
+          'Of de SL bij elke start van de Mod een kaartje gefluisterd krijgt, met knoppen voor het menu, Help, Instellingen en Verbergen bij laden. Standaard uit.',
       },
     },
     api: {
@@ -444,7 +444,7 @@ export default {
         'Er is geen script om te bewerken. Afbeeldingen zijn inbegrepen, en de hitpointbalk is een instelling.',
         '!clearblood is nu !blood clear, en het verwijdert het bloed in plaats van het naar de hoek te verplaatsen.',
         'Gebruik !blood clear all --sweep om bloed te verwijderen dat 0.8 heeft achtergelaten.',
-        'noblood en bloodcolor_ in GM-notities werken nog steeds. De kleuren komen nu overeen met hun namen.',
+        'noblood en bloodcolor_ in SL-notities werken nog steeds. De kleuren komen nu overeen met hun namen.',
         'Plassen worden één keer per val gelegd, niet bij elke wijziging op 0.',
       ],
     },
@@ -452,15 +452,15 @@ export default {
       heading: 'Problemen oplossen',
       points: [
         'Geen bloed: controleer of Bloed aan staat en de pagina aan staat, of het token een waarde en een maximum in de hitpointbalk heeft, en of Wie bloedt het token omvat. !blood status toont welke balk wordt gelezen.',
-        'Er is bloed gelegd maar het is niet te zien: druk op Naar voren halen. De kaartafbeelding kan over bloed heen worden getekend dat is gemaakt voordat iemand de pagina opende.',
-        'Te veel bloed: verlaag de limiet, stel een levensduur in, of verlaag de kansen op de kaart Hoeveelheden.',
-        'Schade van een andere Mod laat geen bloed achter: zorg dat Letten op andere Mods aan staat, en dat het token op een pagina staat waar jij of de spelers zijn.',
+        'Er is bloed gelegd maar het is niet te zien: druk op Naar voorgrond. De kaartafbeelding kan over bloed heen worden getekend dat is gemaakt voordat iemand de pagina opende.',
+        'Te veel bloed: verlaag de limiet, stel een levensduur in, of verlaag de kansen in het menu Hoeveelheden.',
+        'Schade van een andere Mod laat geen bloed achter: zorg dat "Letten op hitpointwijzigingen van andere Mods" aan staat, en dat het token op een pagina staat waar jij of de spelers zijn.',
         'Je eigen afbeelding wordt geweigerd: ze moet naar je Roll20-bibliotheek zijn geüpload. Marketplace-art kan niet door Mods worden gebruikt.',
       ],
     },
     languages: {
       heading: 'Talen',
-      body: 'Kies de taal op de kaart Instellingen of met !blood config language gevolgd door een code.',
+      body: 'Kies de taal in het menu Instellingen of met !blood config language gevolgd door een code.',
       switch: 'Klik op een code om naar die taal over te schakelen.',
       colLanguage: 'Taal',
       colNative: 'Eigen naam',

@@ -54,7 +54,7 @@ export default {
     menu: 'Valikko',
     back: 'Takaisin',
     reset: 'Palauta',
-    rebuild: 'Luo handoutit uudelleen',
+    rebuild: 'Luo monisteet uudelleen',
     addLevel: 'Lisää taso',
     replace: 'Korvaa',
     default: 'Oletus',
@@ -118,7 +118,7 @@ export default {
     language: 'Kieli',
     enabled: 'Veri',
     hpBar: 'Osumapistepalkki',
-    followBloodied: 'Aloita DeathTrackerin Bloodied-rajasta',
+    followBloodied: 'Aloita DeathTrackerin Verinen-rajasta',
     bleeders: 'Kuka vuotaa verta',
     spatter: 'Roiske osumasta',
     trail: 'Vana liikkuessa',
@@ -127,7 +127,7 @@ export default {
     trailMax: 'Eniten pisaroita yhdestä liikkeestä',
     poolOn: 'Lammikon ajankohta',
     pageCap: 'Eniten verta yhdellä sivulla',
-    lifetime: 'Veren kesto (minuuttia, 0 = säilytä)',
+    lifetime: 'Veren kesto (minuuttia, 0 = pysyvä)',
     colour: 'Veren väri',
     playersClear: 'Pelaajat saavat poistaa verta',
     watch: 'Seuraa muiden Modien osumapistemuutoksia',
@@ -139,12 +139,12 @@ export default {
     barFrom: 'Automaattinen: palkki, jota {mod} käyttää.',
     needsDeathTracker: 'Vaatii DeathTrackerin version 1.0 tai uudemman.',
     levels:
-      'Token vuotaa verta, kun sen osumapisteet ovat tason kohdalla tai sen alla. Alin saavutettu taso määrää määrän.',
-    followBloodied: 'Ensimmäinen taso alkaa DeathTrackerin Bloodied-rajasta: {percent}%.',
+      'Token vuotaa verta, kun sen osumapisteet ovat tason kohdalla tai sen alla. Alin saavutettu taso ratkaisee määrän.',
+    followBloodied: 'Ensimmäinen taso alkaa DeathTrackerin Verinen-rajasta: {percent}%.',
     amounts:
       'Mitä Kevyt, Kohtalainen ja Runsas tarkoittavat. Koot ovat prosentteja tokenin leveydestä.',
     images:
-      'Korvaa kuva liittämällä osoite, tai valitse kartalta yksi grafiikka ja paina Korvaa jättäen osoite tyhjäksi.',
+      'Korvaa kuva liittämällä osoite tai valitse kartalta yksi grafiikka ja paina Korvaa jättäen osoitteen tyhjäksi.',
   },
   levels: {
     row: 'Taso {n}',
@@ -182,7 +182,7 @@ export default {
     onOff: 'Kytkee veren päälle tai pois koko pelissä.',
     page: 'Kytkee veren päälle tai pois sivulla, jolla olet.',
     clear:
-      'Poistaa verta: omalta sivultasi (oletus), valittujen tokenien ympäriltä tai jokaiselta sivulta. --sweep poistaa myös veren, joka on kadonnut kirjanpidosta, ja version 0.8 jättämän veren.',
+      'Poistaa verta: omalta sivultasi (oletus), valittujen tokenien ympäriltä tai jokaiselta sivulta. --sweep poistaa myös veren, joka on pudonnut kirjanpidosta, ja version 0.8 jättämän veren.',
     undo: 'Poistaa viimeisimmän osuman tai liikkeen veren.',
     front: 'Tuo sivusi veren takaisin karttakuvan eteen.',
     spatter: 'Lisää roiskeen jokaisen valitun tokenin kohdalle.',
@@ -191,7 +191,7 @@ export default {
     setColour:
       'Asettaa valittujen tokenien hahmojen veren värin: red, green, black, blue, purple, orange, yellow, white tai heksaväri, kuten #3a7d2c.',
     setBleed:
-      'Asettaa valittujen tokenien hahmot vuotamaan verta tai olemaan vuotamatta koskaan. Kun Kuka vuotaa verta on asetettu arvoon Vain valitut tokenit, ne valitaan näin.',
+      'Määrää, vuotavatko valittujen tokenien hahmot verta vai eivät koskaan. Kun Kuka vuotaa verta on asetettu arvoon Vain valitut tokenit, ne valitaan juuri näin.',
     setClear: 'Poistaa valittujen tokenien hahmojen väri- ja vuotosäännöt.',
     level: 'Muuttaa veritasoa: sen prosenttiosuutta osumapisteiden enimmäismäärästä ja sen määrää.',
     levelManage: 'Lisää tason, poistaa tason tai palauttaa oletustasot.',
@@ -205,13 +205,13 @@ export default {
     config: 'Näyttää asetukset tai muuttaa yhtä.',
     configReset: 'Palauttaa kaikki asetukset oletuksiin.',
     status: 'Näyttää veren joka sivulla, tasot, osumapistepalkin ja löydetyt muut Modit.',
-    journal: 'Luo Ohje- ja Command Deck -handoutit uudelleen.',
+    journal: 'Luo monisteet Help ja Command Deck uudelleen.',
     help: 'Näyttää tämän luettelon.',
     ids: 'Lisää komentoon --ids id1,id2, niin voit nimetä tokenit valitsemisen sijaan.',
   },
   messages: {
     readyHint:
-      'Verta ilmestyy kartalle, kun tokenit haavoittuvat. Avaa valikko kirjoittamalla <code>{command}</code>. Mitään ei tarvitse määrittää.',
+      'Verta ilmestyy kartalle sitä mukaa kuin tokenit haavoittuvat. Avaa valikko kirjoittamalla <code>{command}</code>. Mitään ei tarvitse määrittää.',
     noImages:
       'Blood and Honorilla ei ole kuvia käytettävänä: jokainen kuva on kytketty pois. Avaa !blood image list ja palauta jokin niistä.',
     cleared: 'Verta poistettu: {count}.',
@@ -238,7 +238,7 @@ export default {
     imageRemoved: 'Kuva poistettu.',
     settingChanged: '{setting}: {value}.',
     resetDone: 'Kaikki asetukset on palautettu oletuksiin.',
-    journalRebuilt: 'Handoutit {help} ja {deck} luotiin uudelleen.',
+    journalRebuilt: 'Monisteet {help} ja {deck} luotiin uudelleen.',
   },
   ready: {
     body: 'Blood and Honor {version} on valmis.',
@@ -260,13 +260,13 @@ export default {
       'Taso tarvitsee prosenttiosuuden väliltä 1-100 ja määrän: light, moderate, heavy tai off.',
     levelExists: 'Kohdassa {percent}% on jo taso.',
     noSuchLevel: 'Tasoa {n} ei ole.',
-    lastLevel: 'Viimeistä tasoa ei voi poistaa. Aseta sen määräksi sen sijaan off.',
+    lastLevel: 'Viimeistä tasoa ei voi poistaa. Aseta sen sijaan sen määräksi off.',
     badAmount:
       'Ei muutettu. Roiskeet: 1-5, vähimmäismäärä enintään enimmäismäärän suuruinen. Koko: 25-300. Todennäköisyydet: 0-100. Vain kokonaislukuja.',
     badSlot: '{slot} ei ole kuvapaikka. Käytä arvoja spatter1 - spatter6 tai pool1 - pool3.',
     selectOneImage: 'Valitse kartalta yksi grafiikka tai anna kuvan osoite.',
     badAddress:
-      'Tätä kuvaa ei voi käyttää. Sen on oltava Roll20-kirjastoon ladattu kuva (ei Marketplace-grafiikkaa eikä toiselta sivustolta).',
+      'Tätä kuvaa ei voi käyttää. Sen on oltava Roll20-kirjastoon ladattu kuva (ei Marketplace-grafiikkaa eikä kuvaa toiselta sivustolta).',
     badKind: 'Anna spatter tai pool.',
     selectImages: 'Valitse kartalta yksi tai useampi grafiikka tai anna kuvan osoite.',
     imagesFull: 'Tämän tyyppisille kuville ei ole enää tilaa.',
@@ -276,6 +276,7 @@ export default {
     settingRejected: '{value} ei ole kelvollinen arvo asetukselle {setting}.',
   },
   deck: {
+    subtitle: 'Komentopaneeli',
     menuTitle: 'Valikko',
     menuDesc: 'Valikko, kunkin sivun sisältö, asetukset ja ohje.',
     switchTitle: 'Kytkimet',
@@ -287,44 +288,44 @@ export default {
     selectedTitle: 'Valitut tokenit',
     selectedDesc: 'Valittujen tokenien hahmojen säännöt.',
     toolsTitle: 'Käyttöönotto',
-    toolsDesc: 'Veritasot, määrät, kuvat ja handoutit.',
-    footer: 'Täydelliset ohjeet ovat handoutissa {help}.',
+    toolsDesc: 'Veritasot, määrät, kuvat ja monisteet.',
+    footer: 'Täydelliset ohjeet ovat monisteessa {help}.',
   },
   handout: {
     versionLabel: 'Versio',
     subtitle: 'Verta kartalle taistelun edetessä',
     overview: {
       heading: 'Yleiskatsaus',
-      body: 'Blood and Honor jättää kartalle verta ilman komentoja: roiskeen, kun haavoittunut token saa osuman, vanan, kun se liikkuu, ja lammikon, kun se putoaa 0 osumapisteeseen. Veri on tavallista grafiikkaa karttatasolla, joten se pysyy paikallaan, kunnes poistat sen.',
+      body: 'Blood and Honor jättää kartalle verta itsestään, ilman komentoja: roiskeen, kun haavoittunut token saa osuman, vanan, kun se liikkuu, ja lammikon, kun sen osumapisteet putoavat nollaan. Veri on tavallista grafiikkaa karttatasolla, joten se pysyy siellä, minne se valui, kunnes poistat sen.',
     },
     quickStart: {
       heading: 'Pikaopas',
       steps: [
         'Asenna Mod. Oletusverikuvat ovat mukana, joten mitään ei tarvitse muokata.',
-        'Pidä osumapisteet tokenin palkissa, jolla on enimmäisarvo. Automaattinen-asetuksella seurataan palkkia, jota DeathTracker tai HealthColors käyttää; muuten palkkia 1.',
-        'Vahingoita tokenia niin, että sillä on enintään puolet osumapisteistään, ja verta ilmestyy. Liikuta sitä, ja se jättää vanan. Pudota se nollaan, ja se jättää lammikon.',
-        'Avaa valikko kirjoittamalla !blood: poista verta, muuta sitä, kuka vuotaa verta, sekä tasoja, värejä ja kuvia.',
+        'Pidä osumapisteet tokenin palkissa, jolle on annettu enimmäisarvo. Automaattinen-asetuksella seurataan palkkia, jota DeathTracker tai HealthColors käyttää; muuten palkkia 1.',
+        'Vahingoita tokenia niin, että sillä on enintään puolet osumapisteistään, ja verta ilmestyy. Liikuta sitä, niin se jättää vanan. Pudota se nollaan, niin se jättää lammikon.',
+        'Avaa valikko kirjoittamalla !blood: siellä voit poistaa verta ja säätää, kuka vuotaa verta, sekä tasoja, värejä ja kuvia.',
       ],
     },
     bleeding: {
       heading: 'Mikä vuotaa verta ja milloin',
       points: [
-        'Vain tokenitasolla olevat tokenit, joilla on osumapistearvo ja enimmäisarvo, vuotavat verta. Tyhjää palkkia ei koskaan lueta nollaksi.',
-        'Roiske: osumapisteet laskivat ja token on veritason sisällä. Suurempi osuma tekee suuremman roiskeen.',
-        'Vana: token liikkui ollessaan veritason sisällä. Pisarat seuraavat sen kulkemaa reittiä välipisteineen.',
+        'Verta vuotavat vain tokenitasolla olevat tokenit, joilla on osumapistearvo ja enimmäisarvo. Tyhjää palkkia ei koskaan tulkita nollaksi.',
+        'Roiske: osumapisteet laskivat ja token on jollakin veritasolla. Mitä suurempi osuma, sitä suurempi roiske.',
+        'Vana: token liikkui ollessaan jollakin veritasolla. Pisarat seuraavat sen kulkemaa reittiä välipisteineen.',
         'Lammikko: osumapisteet putosivat nollan yläpuolelta nollaan tai sen alle, kerran kutakin kaatumista kohden. DeathTrackerin kanssa lammikko voi odottaa, kunnes token on kuollut.',
-        'Kuka vuotaa verta on asetus: kaikki, vain pelaajat, vain NPC:t tai vain valitsemasi tokenit.',
+        'Sen, kuka vuotaa verta, määrää asetus Kuka vuotaa verta: kaikki, vain pelaajat, vain NPC:t tai vain valitsemasi tokenit.',
         'Ensimmäisen tason yläpuolelle parannettu token lakkaa vuotamasta. Nollassa oleva token ei jätä vanaa.',
-        'Veren koko seuraa tokenia: suuri olento jättää suurempaa verta.',
+        'Veritahrojen koko seuraa tokenia: Suuri olento jättää suurempia tahroja.',
       ],
     },
     levels: {
       heading: 'Veritasot ja määrät',
       points: [
-        'Taso on osuus osumapisteiden enimmäismäärästä ja veren määrä. Oletukset: Kevyt 50%:ssa tai alle, Kohtalainen 30%:ssa, Runsas 10%:ssa ja lammikko nollassa.',
+        'Taso on osuus osumapisteiden enimmäismäärästä yhdistettynä veren määrään. Oletukset: Kevyt 50%:ssa tai alle, Kohtalainen 30%:ssa, Runsas 10%:ssa ja lammikko nollassa.',
         'Muuta, lisää tai poista tasoja (yhdestä viiteen) Tasot-kortista tai komennolla !blood level.',
-        'Kevyt, Kohtalainen ja Runsas ovat myös asetuksia: montako roisketta osumasta tulee, niiden koko, veren todennäköisyys osumasta ja vanan todennäköisyys liikkeestä. Katso Määrät-kortti tai !blood amount.',
-        'Kun DeathTracker on asennettu, ensimmäinen taso voi alkaa DeathTrackerin Bloodied-rajasta.',
+        'Myös Kevyt, Kohtalainen ja Runsas ovat säädettävissä: montako roisketta osumasta tulee, niiden koko, veren todennäköisyys osumasta ja vanan todennäköisyys liikkeestä. Katso Määrät-kortti tai !blood amount.',
+        'Kun DeathTracker on asennettu, ensimmäinen taso voi alkaa DeathTrackerin Verinen-rajasta.',
       ],
     },
     clearing: {
@@ -332,11 +333,11 @@ export default {
       points: [
         'Tyhjennä sivu poistaa veren sivulta, jolla olet. Tyhjennä valittujen ympäriltä poistaa veren valittujen tokenien läheltä. Tyhjennä kaikki sivut poistaa kaiken.',
         'Kumoa viimeisin poistaa viimeisimmän osuman tai liikkeen veren.',
-        'Jokaisella sivulla on yläraja (oletuksena 150). Rajan ylittyessä poistuvat ensin vanhimmat vanan pisarat, sitten roiskeet ja sitten lammikot.',
-        'Verelle voi asettaa keston minuutteina, jonka jälkeen se poistuu itsestään.',
-        'Käsin poistamasi veri unohdetaan siististi. Verta voi siirtää, skaalata ja kiertää kuten mitä tahansa kartan grafiikkaa.',
+        'Jokaisella sivulla on yläraja (oletuksena 150). Rajan ylittyessä poistuvat ensin vanhimmat vanan pisarat, sitten roiskeet ja lopuksi lammikot.',
+        'Verelle voi asettaa keston minuutteina, jonka jälkeen se katoaa itsestään.',
+        'Käsin poistamaasi verta Mod ei enää seuraa. Verta voi siirtää, skaalata ja kiertää kuten mitä tahansa kartan grafiikkaa.',
         'Pelaajat eivät voi poistaa verta, ellet salli sitä asetuksissa; silloin !blood clear toimii sivulla, jolla he ovat.',
-        'Combat Encounter Director 1.0.3 ja uudemmat voivat poistaa veren, kun se nollaa sivun tai lataa kohtaamisen.',
+        'Combat Encounter Director 1.0.3 tai uudempi voi poistaa veren, kun se nollaa sivun tai lataa kohtaamisen.',
       ],
     },
     rules: {
@@ -344,8 +345,8 @@ export default {
       points: [
         'Veren oletusväri on asetus: red, green, black, blue, purple, orange, yellow, white tai mikä tahansa heksaväri.',
         'Valitse tokenit ja aseta sääntö painikkeilla Veren väri, Vuotaa verta tai Ei vuoda koskaan. Sääntö tallennetaan hahmolle, joten hirviön jokainen kopio noudattaa sitä. Token, jolla ei ole hahmoa, pitää oman sääntönsä.',
-        'Version 0.8 sanat tokenin GM-muistiinpanoissa toimivat edelleen: noblood sekä bloodcolor_ ja sen perässä värin nimi.',
-        'Kytke sivu pois, jos et halua sille verta, esimerkiksi kaupunkiin tai maailmankarttaan.',
+        'Version 0.8 sanat tokenin pelinjohtajan muistiinpanoissa toimivat edelleen: noblood sekä bloodcolor_ ja sen perässä värin nimi.',
+        'Kytke sivu pois, jos et halua sille verta, esimerkiksi kaupungissa tai maailmankartalla.',
         'Vana näyttää, minne haavoittunut olento meni. Jos se paljastaisi piilossa olevan hirviön, aseta Kuka vuotaa verta arvoon Vain pelaajat tai kytke sivu pois.',
       ],
     },
@@ -353,9 +354,9 @@ export default {
       heading: 'Kuvat',
       points: [
         'Mukana on kuusi roiskekuvaa ja kolme lammikkokuvaa. Vanat käyttävät roiskeita.',
-        'Jokainen jälki käännetään satunnaiseen kulmaan, kun se asetetaan, joten sama kuva näyttää joka kerta erilaiselta.',
+        'Jokainen tahra käännetään asetettaessa satunnaiseen kulmaan, joten sama kuva näyttää joka kerta erilaiselta.',
         'Jokaisen yhdeksästä voi korvata omalla kuvalla, palauttaa tai kytkeä pois Kuvat-kortista tai komennolla !blood image set.',
-        'Oman kuvan käyttö: pudota se kartalle, valitse se ja paina Korvaa jättäen osoite tyhjäksi. Lisäkuvia voi lisätä samalla tavalla painikkeella Lisää valitut.',
+        'Oman kuvan käyttö: vedä se kartalle, valitse se ja paina Korvaa jättäen osoitteen tyhjäksi. Lisäkuvia voi lisätä samalla tavalla painikkeella Lisää valitut.',
         'Vain Roll20-kirjastoon ladattuja kuvia voi käyttää. Roll20 ei anna Modien sijoittaa Marketplace-grafiikkaa.',
         'Punainen veri käyttää punaisia kuvia sellaisinaan. Muut värit käyttävät tummanharmaata sarjaa, joka sävytetään. Omaa kuvaa käytetään jokaiselle värille, ja väri toimii sen sävynä.',
       ],
@@ -363,11 +364,11 @@ export default {
     otherMods: {
       heading: 'Yhteistyö muiden Modien kanssa',
       points: [
-        'DeathTracker 1.0 tai uudempi: Automaattinen-asetuksella käytetään samaa osumapistepalkkia; ensimmäinen veritaso voi seurata sen Bloodied-rajaa; ja lammikko voidaan lisätä, kun se merkitsee tokenin kuolleeksi (pelaajahahmolla kolmen epäonnistuneen kuolemanpelastusheiton jälkeen).',
-        'HealthColors: Automaattinen-asetuksella käytetään sen osumapistepalkkia, kun DeathTrackeria ei ole asennettu. HealthColors värittää tokenin, DeathTracker merkitsee sen, Blood and Honor merkitsee lattian.',
+        'DeathTracker 1.0 tai uudempi: Automaattinen-asetuksella käytetään samaa osumapistepalkkia; ensimmäinen veritaso voi seurata sen Verinen-rajaa; ja lammikko voidaan lisätä vasta, kun DeathTracker merkitsee tokenin kuolleeksi (pelaajahahmolla kolmen epäonnistuneen kuolemanpelastusheiton jälkeen).',
+        'HealthColors: Automaattinen-asetuksella käytetään sen osumapistepalkkia, kun DeathTrackeria ei ole asennettu. HealthColors värittää tokenin, DeathTracker merkitsee sen ja Blood and Honor tahrii lattian.',
         'TokenMod ja SmartAoE: niiden muuttamat osumapisteet ja liikkeet huomataan heti.',
-        'AlterBars ja muut Modit, jotka muuttavat palkkia ilmoittamatta siitä: niiden sivujen tokenien osumapisteet, joilla pelaajat tai pelinjohtaja ovat, tarkistetaan uudelleen pian jokaisen Mod-komennon jälkeen. Tämän voi kytkeä pois asetuksista.',
-        'Combat Encounter Director 1.0.3 tai uudempi: nollaus ja kohtaamisen lataus voivat poistaa veren.',
+        'AlterBars ja muut Modit, jotka muuttavat palkkia ilmoittamatta siitä: niillä sivuilla, joilla pelaajat tai pelinjohtaja ovat, tokenien osumapisteet tarkistetaan uudelleen pian jokaisen Mod-komennon jälkeen. Tämän voi kytkeä pois asetuksista.',
+        'Combat Encounter Director 1.0.3 tai uudempi: sivun nollaus ja kohtaamisen lataus voivat poistaa veren.',
       ],
     },
     commands: {
@@ -384,17 +385,17 @@ export default {
       colKey: 'Asetus',
       colDesc: 'Mitä se tekee',
       rows: {
-        language: 'Valikoiden, viestien ja handoutien kieli.',
+        language: 'Valikoiden, viestien ja monisteiden kieli.',
         enabled: 'Kaiken automaattisen veren pääkytkin.',
         hpBar:
-          'Palkki, jossa osumapisteet ovat: auto, 1, 2 tai 3. Automaattinen seuraa DeathTrackeria, sitten HealthColorsia, sitten palkkia 1.',
+          'Palkki, jossa osumapisteet ovat: auto, 1, 2 tai 3. auto seuraa DeathTrackeria, sitten HealthColorsia, sitten palkkia 1.',
         followBloodied:
-          'Päällä: ensimmäinen veritaso alkaa DeathTrackerin Bloodied-rajasta. Vaatii DeathTrackerin.',
+          'Päällä: ensimmäinen veritaso alkaa DeathTrackerin Verinen-rajasta. Vaatii DeathTrackerin.',
         bleeders:
           'Kuka vuotaa verta: all, players, npcs tai selected (vain tokenit, jotka on merkitty komennolla set bleed on).',
-        spatter: 'Roiskeita, kun veritason sisällä oleva token saa osuman.',
-        trail: 'Vanoja, kun veritason sisällä oleva token liikkuu.',
-        pool: 'Lammikko, kun token putoaa 0 osumapisteeseen.',
+        spatter: 'Roiskeita, kun jollakin veritasolla oleva token saa osuman.',
+        trail: 'Vanoja, kun jollakin veritasolla oleva token liikkuu.',
+        pool: 'Lammikko, kun tokenin osumapisteet putoavat nollaan.',
         trailSpacing:
           'Ruutuja pisaroiden välillä liikkeen varrella (1-10). Runsas verenvuoto puolittaa välin.',
         trailMax: 'Eniten pisaroita yhdestä liikkeestä (1-20).',
@@ -402,10 +403,10 @@ export default {
           'Milloin lammikko lisätään: zero (0 osumapisteessä) tai dead (kun DeathTracker merkitsee tokenin kuolleeksi).',
         pageCap: 'Eniten verigrafiikoita yhdellä sivulla (10-500). Vanhimmat poistetaan ensin.',
         lifetime:
-          'Minuutit, joiden jälkeen veri poistuu itsestään (0-1440). 0 säilyttää sen, kunnes se poistetaan.',
+          'Minuutit, joiden jälkeen veri katoaa itsestään (0-1440). 0 säilyttää sen, kunnes se poistetaan.',
         colour: 'Veren oletusväri: värin nimi tai heksaväri.',
         playersClear: 'Saavatko pelaajat poistaa veren omalta sivultaan.',
-        watch: 'Etsii osumapistemuutoksia, joita tekevät Modit eivät ilmoita niistä.',
+        watch: 'Etsii osumapistemuutoksia, joista niitä tehneet Modit eivät ilmoita.',
         levels: 'Veritasot osuutena osumapisteiden enimmäismäärästä. Katso !blood level.',
         amounts: 'Mitä Kevyt, Kohtalainen ja Runsas tarkoittavat. Katso !blood amount.',
         images: 'Yhdeksän oletuskuvaa ja mahdolliset lisäkuvat. Katso !blood image.',
@@ -438,7 +439,7 @@ export default {
         'Skriptiä ei tarvitse muokata. Kuvat ovat mukana, ja osumapistepalkki on asetus.',
         '!clearblood on nyt !blood clear, ja se poistaa veren sen sijaan, että siirtäisi sen nurkkaan.',
         'Version 0.8 jättämän veren voit poistaa komennolla !blood clear all --sweep.',
-        'noblood ja bloodcolor_ GM-muistiinpanoissa toimivat edelleen. Värit vastaavat nyt nimiään.',
+        'noblood ja bloodcolor_ pelinjohtajan muistiinpanoissa toimivat edelleen. Värit vastaavat nyt nimiään.',
         'Lammikko lisätään kerran kutakin kaatumista kohden, ei jokaisesta muutoksesta nollassa.',
       ],
     },
@@ -448,7 +449,7 @@ export default {
         'Ei verta: tarkista, että Veri on päällä ja sivu on päällä, että tokenilla on arvo ja enimmäisarvo osumapistepalkissa ja että Kuka vuotaa verta kattaa sen. !blood status näyttää, mitä palkkia luetaan.',
         'Verta lisättiin, mutta sitä ei näy: paina Tuo eteen. Karttakuva voi piirtyä sellaisen veren päälle, joka on luotu ennen kuin kukaan avasi sivun.',
         'Liikaa verta: laske ylärajaa, aseta kesto tai pienennä todennäköisyyksiä Määrät-kortista.',
-        'Toisen Modin tekemä vahinko ei jätä verta: varmista, että muiden Modien seuranta on päällä ja että token on sivulla, jolla sinä tai pelaajat olette.',
+        'Toisen Modin tekemä vahinko ei jätä verta: varmista, että asetus Seuraa muiden Modien osumapistemuutoksia on päällä ja että token on sivulla, jolla sinä tai pelaajat olette.',
         'Omaa kuvaasi ei hyväksytä: sen on oltava ladattuna Roll20-kirjastoosi. Modit eivät voi käyttää Marketplace-grafiikkaa.',
       ],
     },
@@ -462,12 +463,12 @@ export default {
     },
     credits: {
       heading: 'Tekijät',
-      original: 'Tekijä',
+      original: 'Alkuperäinen tekijä',
       thread: 'Foorumiketju',
       patches: 'Korjaukset versioissa 0.8.1 ja 0.8.2:',
       maintainer: 'Versio 1.0:',
       support: 'Ilmoita ongelmista Roll20-foorumilla tai GitHubissa.',
     },
-    footer: 'Jokaisen komennon painikkeet ovat handoutissa {deck}.',
+    footer: 'Jokaisen komennon painikkeet ovat monisteessa {deck}.',
   },
 };

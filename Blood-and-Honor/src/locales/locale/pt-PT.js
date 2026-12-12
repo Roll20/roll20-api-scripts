@@ -54,7 +54,7 @@ export default {
     menu: 'Menu',
     back: 'Voltar',
     reset: 'Repor',
-    rebuild: 'Recriar handouts',
+    rebuild: 'Recriar folhetos',
     addLevel: 'Adicionar um nível',
     replace: 'Substituir',
     default: 'Predefinição',
@@ -89,7 +89,7 @@ export default {
       dead: 'Quando o DeathTracker indicar morte',
     },
     minutes: '{n} min',
-    cells: '{n} células',
+    cells: '{n} quadrados',
   },
   colours: {
     red: 'Vermelho',
@@ -111,8 +111,8 @@ export default {
     min: 'Mínimo de salpicos por golpe',
     max: 'Máximo de salpicos por golpe',
     size: 'Tamanho do salpico (% da largura do token)',
-    hit: 'Probabilidade de sangue num golpe',
-    move: 'Probabilidade de rasto num movimento',
+    hit: 'Probabilidade de sangue por golpe',
+    move: 'Probabilidade de rasto por movimento',
   },
   settings: {
     language: 'Idioma',
@@ -123,11 +123,11 @@ export default {
     spatter: 'Salpico ao ser atingido',
     trail: 'Rasto ao mover-se',
     pool: 'Poça ao cair',
-    trailSpacing: 'Espaçamento do rasto (células)',
+    trailSpacing: 'Espaçamento do rasto (quadrados)',
     trailMax: 'Máximo de gotas por movimento',
     poolOn: 'Colocar a poça',
-    pageCap: 'Máximo de sangue numa página',
-    lifetime: 'Duração do sangue (minutos, 0 = manter)',
+    pageCap: 'Máximo de sangue por página',
+    lifetime: 'Duração do sangue (minutos, 0 = para sempre)',
     colour: 'Cor do sangue',
     playersClear: 'Os jogadores podem limpar o sangue',
     watch: 'Vigiar alterações de pontos de vida de outros Mods',
@@ -169,7 +169,7 @@ export default {
     unnamed: 'Token sem nome',
     fromSetting: 'a sua definição',
     fromDefault: 'a predefinição',
-    bar: 'Barra {bar} (de: {from})',
+    bar: 'Barra {bar} (segundo {from})',
     counts: 'Sangue por página',
     countsNote:
       'O número de imagens de sangue em cada página. Uma página mantém no máximo {cap}; as mais antigas são removidas primeiro.',
@@ -183,7 +183,7 @@ export default {
     onOff: 'Liga ou desliga o sangue para o jogo inteiro.',
     page: 'Liga ou desliga o sangue na página em que está.',
     clear:
-      'Remove sangue: na sua página (a predefinição), à volta dos tokens selecionados ou em todas as páginas. --sweep remove também o sangue que o registo perdeu e o sangue deixado pela versão 0.8.',
+      'Remove sangue: na sua página (a predefinição), à volta dos tokens selecionados ou em todas as páginas. --sweep remove também o sangue de que o Mod perdeu o rasto e o deixado pela versão 0.8.',
     undo: 'Remove o sangue do último golpe ou movimento.',
     front: 'Traz o sangue da sua página de volta para a frente da imagem do mapa.',
     spatter: 'Coloca um salpico em cada token selecionado.',
@@ -198,7 +198,7 @@ export default {
       'Altera um nível de sangue: a sua percentagem dos pontos de vida máximos e a sua quantidade.',
     levelManage: 'Adiciona um nível, remove um ou volta aos níveis predefinidos.',
     amount:
-      'Define o que significa uma quantidade: mínimo e máximo de salpicos por golpe (1-5), tamanho em percentagem da largura do token (25-300), probabilidade num golpe e probabilidade de rasto num movimento (0-100).',
+      'Define o que significa uma quantidade: mínimo e máximo de salpicos por golpe (1-5), tamanho em percentagem da largura do token (25-300), probabilidade de sangue por golpe e probabilidade de rasto por movimento (0-100).',
     amountReset: 'Volta às quantidades predefinidas.',
     imageSet:
       'Substitui uma das nove imagens predefinidas (spatter1 a spatter6, pool1 a pool3), repõe-na ou desliga-a. Sem endereço, é usado o gráfico selecionado.',
@@ -208,7 +208,7 @@ export default {
     configReset: 'Repõe todas as definições nos valores predefinidos.',
     status:
       'Mostra o sangue em cada página, os níveis, a barra de pontos de vida e os outros Mods encontrados.',
-    journal: 'Recria os handouts de Ajuda e Command Deck.',
+    journal: 'Recria os folhetos Help e Command Deck.',
     help: 'Mostra esta lista.',
     ids: 'Acrescente --ids id1,id2 a um comando para indicar tokens em vez de os selecionar.',
   },
@@ -232,7 +232,7 @@ export default {
     levelSet: 'Nível definido: com {percent}% ou menos, {amount}.',
     amountsReset: 'As quantidades de sangue voltaram aos valores predefinidos.',
     amountSet:
-      '{name}: de {min} a {max} salpicos, tamanho {size}%, {hit}% num golpe, {move}% num movimento.',
+      '{name}: de {min} a {max} salpicos, tamanho {size}%, {hit}% por golpe, {move}% por movimento.',
     imagesReset: 'De volta às nove imagens predefinidas.',
     imageDefault: '{slot} voltou à imagem predefinida.',
     imageOff: '{slot} está desligada.',
@@ -241,7 +241,7 @@ export default {
     imageRemoved: 'Imagem removida.',
     settingChanged: '{setting}: {value}.',
     resetDone: 'Todas as definições voltaram aos valores predefinidos.',
-    journalRebuilt: 'Handouts recriados: {help} e {deck}.',
+    journalRebuilt: 'Folhetos recriados: {help} e {deck}.',
   },
   ready: {
     body: 'Blood and Honor {version} está pronto.',
@@ -279,6 +279,7 @@ export default {
     settingRejected: '{value} não é um valor válido para {setting}.',
   },
   deck: {
+    subtitle: 'Painel de comandos',
     menuTitle: 'Menu',
     menuDesc: 'O menu, o que há em cada página, as definições e a ajuda.',
     switchTitle: 'Interruptores',
@@ -290,8 +291,8 @@ export default {
     selectedTitle: 'Tokens selecionados',
     selectedDesc: 'Regras para as personagens dos tokens selecionados.',
     toolsTitle: 'Configurar',
-    toolsDesc: 'Níveis de sangue, quantidades, imagens e os handouts.',
-    footer: 'As instruções completas estão no handout {help}.',
+    toolsDesc: 'Níveis de sangue, quantidades, imagens e os folhetos.',
+    footer: 'As instruções completas estão no folheto {help}.',
   },
   handout: {
     versionLabel: 'Versão',
@@ -304,15 +305,15 @@ export default {
       heading: 'Início rápido',
       steps: [
         'Instale o Mod. As imagens de sangue predefinidas estão incluídas, por isso não há nada para editar.',
-        'Mantenha os pontos de vida numa barra do token que tenha um máximo. Em Automático, é seguida a barra usada pelo DeathTracker ou pelo HealthColors; caso contrário, a barra 1.',
-        'Cause dano a um token até metade dos pontos de vida ou menos e o sangue aparece. Mova-o e ele deixa um rasto. Faça-o cair para 0 e ele deixa uma poça.',
-        'Escreva !blood para abrir o menu: limpe o sangue, altere quem sangra, os níveis, as cores e as imagens.',
+        'Mantenha os pontos de vida numa barra do token que tenha um máximo. Em Automático, o Mod usa a mesma barra do DeathTracker ou do HealthColors; se nenhum estiver instalado, a barra 1.',
+        'Deixe um token com metade dos pontos de vida ou menos e o sangue aparece. Se ele se mover, deixa um rasto; se cair para 0, deixa uma poça.',
+        'Escreva !blood para abrir o menu: aí pode limpar o sangue e escolher quem sangra, os níveis, as cores e as imagens.',
       ],
     },
     bleeding: {
       heading: 'O que sangra e quando',
       points: [
-        'Só sangram os tokens na camada de Tokens que tenham um valor de pontos de vida e um máximo. Uma barra vazia nunca é lida como 0.',
+        'Só sangram os tokens na camada de Tokens que tenham um valor de pontos de vida e um máximo. Uma barra vazia nunca conta como 0.',
         'Salpico: os pontos de vida desceram e o token está dentro de um nível de sangue. Um golpe maior faz um salpico maior.',
         'Rasto: o token moveu-se enquanto estava dentro de um nível de sangue. As gotas seguem o caminho percorrido, incluindo os pontos de passagem.',
         'Poça: os pontos de vida passaram de acima de 0 para 0 ou menos, uma vez por cada queda. Com o DeathTracker, a poça pode esperar até o token estar morto.',
@@ -326,7 +327,7 @@ export default {
       points: [
         'Um nível é uma fração dos pontos de vida máximos e uma quantidade de sangue. As predefinições: Ligeiro com 50% ou menos, Moderado com 30%, Intenso com 10% e uma poça com 0.',
         'Altere, adicione ou remova níveis (de um a cinco) no cartão Níveis ou com !blood level.',
-        'Ligeiro, Moderado e Intenso também são definições: quantos salpicos dá um golpe, o tamanho deles, a probabilidade de sangue num golpe e a probabilidade de rasto num movimento. Veja o cartão Quantidades ou !blood amount.',
+        'Ligeiro, Moderado e Intenso também são definições: quantos salpicos dá um golpe, o tamanho deles, a probabilidade de sangue por golpe e a probabilidade de rasto por movimento. Veja o cartão Quantidades ou !blood amount.',
         'Com o DeathTracker instalado, o primeiro nível pode começar no limiar de Ensanguentado do DeathTracker.',
       ],
     },
@@ -337,7 +338,7 @@ export default {
         'Anular último remove o sangue do último golpe ou movimento.',
         'Cada página tem um limite (150 por predefinição). Acima do limite, saem primeiro as gotas de rasto mais antigas, depois os salpicos e depois as poças.',
         'Pode ser definida uma duração em minutos, após a qual o sangue é removido sozinho.',
-        'O sangue que apagar à mão é esquecido sem deixar vestígios. O sangue pode ser movido, redimensionado e rodado como qualquer gráfico do mapa.',
+        'O sangue que apagar à mão simplesmente sai do registo. O sangue pode ser movido, redimensionado e rodado como qualquer gráfico do mapa.',
         'Os jogadores não podem limpar o sangue, a menos que o permita nas definições; nesse caso, !blood clear funciona na página em que estão.',
         'O Combat Encounter Director 1.0.3 e posteriores pode limpar o sangue quando repõe uma página ou carrega um encontro.',
       ],
@@ -386,7 +387,7 @@ export default {
       colKey: 'Definição',
       colDesc: 'O que faz',
       rows: {
-        language: 'Idioma dos menus, das mensagens e dos handouts.',
+        language: 'Idioma dos menus, das mensagens e dos folhetos.',
         enabled: 'Interruptor geral de todo o sangue automático.',
         hpBar:
           'A barra que guarda os pontos de vida: auto, 1, 2 ou 3. Auto segue o DeathTracker, depois o HealthColors, depois a barra 1.',
@@ -398,7 +399,7 @@ export default {
         trail: 'Rastos quando um token dentro de um nível de sangue se move.',
         pool: 'Uma poça quando um token cai para 0 pontos de vida.',
         trailSpacing:
-          'Células entre as gotas ao longo de um movimento (de 1 a 10). O sangramento intenso reduz este valor para metade.',
+          'Quadrados entre as gotas ao longo de um movimento (de 1 a 10). O sangramento intenso reduz este valor para metade.',
         trailMax: 'Máximo de gotas num movimento (de 1 a 20).',
         poolOn:
           'Quando a poça é colocada: zero (com 0 pontos de vida) ou dead (quando o DeathTracker marca o token como morto).',
@@ -413,7 +414,7 @@ export default {
         amounts: 'O que significam Ligeiro, Moderado e Intenso. Veja !blood amount.',
         images: 'As nove imagens predefinidas e as adicionais. Veja !blood image.',
         showReadyMessage:
-          'Se um cartão é sussurrado ao mestre sempre que o Mod arranca, com botões para o menu, a Ajuda, as Definições e Ocultar ao carregar. Desativado por predefinição.',
+          'Se um cartão é sussurrado ao GM sempre que o Mod arranca, com botões para o menu, a Ajuda, as Definições e Ocultar ao carregar. Desativado por predefinição.',
       },
     },
     api: {
@@ -452,7 +453,7 @@ export default {
         'Sem sangue: verifique se o Sangue está ligado e a página está ligada, se o token tem um valor e um máximo na barra de pontos de vida e se Quem sangra o inclui. !blood status mostra qual a barra que é lida.',
         'O sangue foi colocado mas não se vê: prima Trazer para a frente. A imagem do mapa pode ser desenhada por cima do sangue criado antes de alguém abrir a página.',
         'Sangue a mais: baixe o limite, defina uma duração ou baixe as probabilidades no cartão Quantidades.',
-        'O dano de outro Mod não deixa sangue: confirme que Vigiar alterações de pontos de vida de outros Mods está ligado e que o token está numa página em que esteja o próprio GM ou os jogadores.',
+        'O dano de outro Mod não deixa sangue: confirme que "Vigiar alterações de pontos de vida de outros Mods" está ligado e que o token está numa página onde esteja o GM ou os jogadores.',
         'A sua imagem é recusada: tem de ser carregada para a sua biblioteca do Roll20. A arte do Marketplace não pode ser usada por Mods.',
       ],
     },
@@ -472,6 +473,6 @@ export default {
       maintainer: 'Versão 1.0 por',
       support: 'Comunique os problemas no fórum do Roll20 ou no GitHub.',
     },
-    footer: 'Os botões de todos os comandos estão no handout {deck}.',
+    footer: 'Os botões de todos os comandos estão no folheto {deck}.',
   },
 };
