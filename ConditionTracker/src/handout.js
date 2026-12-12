@@ -538,10 +538,34 @@ function buildHandoutHtml(locale) {
       <p style="${STYLE.footerP}">${SCRIPT_NAME} ${version} &nbsp;•&nbsp; ${hs('footerNote')}</p>
     </div>`;
 
-  return `<div style="${STYLE.outer}${directionStyle}">
+  const html = `<div style="${STYLE.outer}${directionStyle}">
     ${handoutHeader(SCRIPT_NAME, `${hs('versionLabel')} ${version} • ${hs('subtitle')}`)}
     ${overview}${quickStart}${examples}${commandsRef}${standardConds}${customEffects}${durationOpts}${configSection}${gameSystems}${modApi}${availableLocales}${markers}${footer}
   </div>`;
+  return isRtlLocale(lang) ? commandsLeftToRight(html) : html;
+}
+
+// A command or option inside a sentence, such as "--classify pc|npc|ignored":
+// from "!condition-tracker" or "--" up to the next letter of another script,
+// without the punctuation that ends the sentence.
+const COMMAND_RUN =
+  /(?:!condition-tracker|--[a-z])[\x20-\x3B\x3D\x3F-\x7E]*?(?=[\s.,:)]*(?:[^\x20-\x7E]|$))/g;
+
+/**
+ * Makes commands and options inside right-to-left sentences read left to
+ * right. Otherwise the "--" of "--classify" shows at the wrong end of it.
+ *
+ * @param {string} html Handout HTML.
+ * @returns {string} The same HTML, each command between Unicode left-to-right
+ *   isolate marks (Roll20 strips the style of a span).
+ */
+function commandsLeftToRight(html) {
+  return html
+    .split(/(<[^>]*>)/)
+    .map((part) =>
+      part.startsWith('<') ? part : part.replaceAll(COMMAND_RUN, (run) => `\u2066${run}\u2069`)
+    )
+    .join('');
 }
 
 /**
