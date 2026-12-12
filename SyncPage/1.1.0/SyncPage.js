@@ -5,7 +5,7 @@
  * Name: SyncPage
  * Script: SyncPage.js
  * Version: 1.1.0
- * Built: 2026-12-12T11:33:57.566Z
+ * Built: 2026-12-12T14:29:12.070Z
  */
 const SyncPageMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const SyncPageMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'SyncPage';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T11:33:57.566Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T14:29:12.070Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -308,7 +308,7 @@ const SyncPageMod = (() => {
       hidden: '{count} kopie(ë) versteek. {skipped} objek(te) is nie gekoppel nie.',
       shown: '{count} kopie(ë) gewys. {skipped} objek(te) is nie gekoppel nie.',
       hideFallback:
-        '{count} kopie(ë) gebruik ’n prent wat die API nie kan herskep nie. Hulle is daarom na die SL-laag geskuif in plaas daarvan om verwyder te word.',
+        '{count} kopie(ë) gebruik ’n prent wat die API nie kan herskep nie. Hulle is daarom na die GM-laag geskuif in plaas daarvan om verwyder te word.',
       deletedAsk: '{name} is op {page} geskrap. Die kopieë op die ander bladsye is nog daar.',
       deletedEverywhere: '{count} ander kopie(ë) geskrap. “Ontdoen” sit hulle terug.',
       keptOthers: 'Die ander kopieë bly.',
@@ -340,7 +340,7 @@ const SyncPageMod = (() => {
     },
     errors: {
       hint: 'Tik {command} help vir die opdragte.',
-      gmOnly: 'Net die spelleier kan SyncPage gebruik.',
+      gmOnly: 'Net die GM kan SyncPage gebruik.',
       unknownCommand: 'Onbekende opdrag: {command}.',
       unknownSetting: 'Onbekende instelling: {key}.',
       badValue: '“{value}” is nie ’n geldige waarde vir {key} nie.',
@@ -509,7 +509,7 @@ const SyncPageMod = (() => {
       deleteMode:
         'Oral: skrap op enige bladsy skrap elke kopie. Net bronbladsy: net skrappings op die bronbladsy word versprei. Ontkoppel: nooit versprei nie. Vra: ’n keuse word gefluister.',
       hideMode:
-        'SL-laag: die kopie skuif na die SL-laag. Verwyder: die kopie word geskrap en weer gemaak wanneer dit gewys word, sodat spelers niks kan vind nie.',
+        'GM-laag: die kopie skuif na die GM-laag. Verwyder: die kopie word geskrap en weer gemaak wanneer dit gewys word, sodat spelers niks kan vind nie.',
       pairLeftovers:
         'Wanneer ’n bladsy by ’n groep aansluit of herstel word: vra, kopieer hulle na die ander bladsye, of laat hulle op hul bladsy staan.',
       newObjects:
@@ -522,19 +522,19 @@ const SyncPageMod = (() => {
         'Kopieer bladsy-instellings (beligting, rooster, grootte…) tussen die groep se bladsye.',
       repairOnStart:
         'Wanneer die sandput begin: herstel stil, herstel en rapporteer, of doen niks.',
-      playerMenu: 'Net SL, of spelers mag vra op watter bladsy hulle is.',
+      playerMenu: 'Net GM, of spelers mag vra op watter bladsy hulle is.',
       recycleSize: 'Hoeveel verwyderings elke groep vir “Ontdoen” hou.',
       language: 'Taal van kieslyste, boodskappe en uitdeelstukke.',
       showReadyMessage:
-        "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
+        "Fluister die GM 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandput begin.",
     },
     options: {
       deleteMode: { all: 'Oral', source: 'Net bronbladsy', unlink: 'Ontkoppel', ask: 'Vra' },
-      hideMode: { gmlayer: 'SL-laag', remove: 'Verwyder' },
+      hideMode: { gmlayer: 'GM-laag', remove: 'Verwyder' },
       pairLeftovers: { ask: 'Vra', copy: 'Kopieer', leave: 'Laat staan' },
       newObjects: { mirror: 'Weerspieël', sourceOnly: 'Net bron' },
       localProps: {
-        gmnotes: 'SL-notas',
+        gmnotes: 'GM-notas',
         name: 'Naam',
         bars: 'Balke',
         markers: 'Merkers',
@@ -557,12 +557,12 @@ const SyncPageMod = (() => {
       excludeLayers: {
         map: 'Kaart',
         objects: 'Tokens',
-        gmlayer: 'SL',
+        gmlayer: 'GM',
         foreground: 'Voorgrond',
         walls: 'Mure',
       },
       repairOnStart: { quiet: 'Stil', report: 'En rapporteer', off: 'Af' },
-      playerMenu: { gm: 'Net SL', players: 'Spelers ook' },
+      playerMenu: { gm: 'Net GM', players: 'Spelers ook' },
     },
     help: {
       menu: 'Maak die kieslys oop.',
@@ -644,7 +644,7 @@ const SyncPageMod = (() => {
         points: [
           'Kies tokens en gebruik Versteek hier, Versteek elders, of die rooster op die spelerskaart.',
           'Net daardie bladsy se kopie word versteek. Veranderinge van ander bladsye maak die versteek nooit ongedaan nie.',
-          'Die SL-laagmodus skuif die kopie na die SL-laag. Die Verwydermodus skrap dit en maak dit weer wanneer dit gewys word, sodat niks op die bladsy oorbly vir spelers om te vind nie.',
+          'Die GM-laagmodus skuif die kopie na die GM-laag. Die Verwydermodus skrap dit en maak dit weer wanneer dit gewys word, sodat niks op die bladsy oorbly vir spelers om te vind nie.',
         ],
       },
       players: {
@@ -675,7 +675,7 @@ const SyncPageMod = (() => {
       },
       commands: {
         heading: 'Opdragte',
-        intro: 'Net vir die SL. !sync werk ook.',
+        intro: 'Net vir die GM. !sync werk ook.',
         colCommand: 'Opdrag',
         colDesc: 'Wat dit doen',
       },
@@ -710,7 +710,7 @@ const SyncPageMod = (() => {
         points: [
           '’n Bladsy waarvan die naam op “_synced” eindig, sluit by ’n groep aan saam met die bladsy met dieselfde naam daarsonder, wat die bron word. U kan die bladsye daarna hernoem.',
           'Ou skakels word behou; alles anders word volgens posisie en prent gepaar.',
-          'Show/Hide-merkers in SL-notas word versteekte kopieë, en die merkerteks word uit die SL-notas verwyder.',
+          'Show/Hide-merkers in GM-notas word versteekte kopieë, en die merkerteks word uit die GM-notas verwyder.',
           '’n Pasgemaakte opdrag uit die ou konfigurasie werk steeds. “True Copy” bestaan nie meer nie: gebruik “Dupliseer bladsy”.',
         ],
       },
@@ -805,7 +805,7 @@ const SyncPageMod = (() => {
       resumed: "La rèplica de «{name}» torna a estar activa. S'han trobat {count} diferència(es).",
       settingsReset: "S'han restablert els paràmetres per defecte.",
       resetMoved: 'Fes servir {command} per restablir els paràmetres per defecte.',
-      handouts: "S'han refet els fullets Help i Command Deck.",
+      handouts: "S'han refet els documents Ajuda i Tauler d’ordres.",
       pruned: 'Neteja feta: {links} enllaç(os) buit(s), {pages} pàgina(es) que faltaven.',
       startRepair:
         '{name}: {drifted} desajustat(s), {recreated} recreat(s), {removed} suprimit(s), {mirrored} objecte(s) nou(s) copiat(s).',
@@ -956,7 +956,7 @@ const SyncPageMod = (() => {
       copyAll: 'Copia-ho tot',
       keepAll: 'Deixa-ho tot aquí',
       unlink: 'Desenllaça',
-      rebuild: 'Refés els fullets',
+      rebuild: 'Refés els documents',
     },
     settings: {
       deleteMode: 'Quan se suprimeix un objecte',
@@ -997,7 +997,7 @@ const SyncPageMod = (() => {
         "Quan s'inicia el sandbox: reparar en silenci, reparar i informar, o no fer res.",
       playerMenu: 'Només el DJ, o també els jugadors poden preguntar en quina pàgina són.',
       recycleSize: 'Quantes supressions guarda cada grup per a Desfés.',
-      language: 'Idioma dels menús, els missatges i els fullets.',
+      language: 'Idioma dels menús, els missatges i els documents.',
       showReadyMessage:
         "Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Paràmetres cada vegada que s'inicia el sandbox de l'API.",
     },
@@ -1069,11 +1069,11 @@ const SyncPageMod = (() => {
       settings: "Mostra els paràmetres, globals o d'un grup.",
       set: 'Canvia un paràmetre. Les llistes admeten +name o -name.',
       settingsReset: 'Restableix els paràmetres per defecte (demana confirmació).',
-      handouts: 'Refà els fullets Help i Command Deck.',
+      handouts: 'Refà els documents Ajuda i Tauler d’ordres.',
       help: 'Mostra aquesta llista.',
       ids: 'Actua sobre aquests objectes en lloc dels seleccionats.',
       page: 'Actua sobre aquesta pàgina en lloc de la que estàs veient.',
-      footer: 'El fullet {help} ho explica tot; {deck} té botons.',
+      footer: 'El document {help} ho explica tot; {deck} té botons.',
     },
     deck: {
       title: 'Tauler d’ordres',
@@ -1084,7 +1084,7 @@ const SyncPageMod = (() => {
       selectedTitle: 'Objectes seleccionats',
       selectedDesc: 'Amaga o mostra les còpies dels objectes seleccionats.',
       toolsTitle: 'Eines',
-      toolsDesc: 'Reparar, desfer, posar en pausa i fullets.',
+      toolsDesc: 'Reparar, desfer, posar en pausa i documents.',
       footer: 'Consulta {help} per saber com funciona SyncPage.',
     },
     handout: {
@@ -1202,7 +1202,7 @@ const SyncPageMod = (() => {
       },
       languages: {
         heading: 'Idiomes',
-        body: "Tria l'idioma a la targeta de paràmetres. Els menús, els missatges i aquests fullets el segueixen.",
+        body: "Tria l'idioma a la targeta de paràmetres. Els menús, els missatges i aquests documents el segueixen.",
         colLanguage: 'Idioma',
         colNative: 'Nom natiu',
         colCode: 'Codi',
@@ -1330,7 +1330,7 @@ const SyncPageMod = (() => {
       none: '這個遊戲還沒有玩家。',
       elsewhere: '不在此群組',
       visibility: '選取的物件：點選以在各頁面隱藏或顯示',
-      selectHint: '先選取標記，再重新開啟此卡片，即可逐頁隱藏或顯示它們。',
+      selectHint: '先選取指示物，再重新開啟此卡片，即可逐頁隱藏或顯示它們。',
       shown: '顯示',
       hidden: '隱藏',
       layoutSaved: '已記住 {count} 位玩家的配置。',
@@ -1368,7 +1368,7 @@ const SyncPageMod = (() => {
       days: '{count} 天前',
     },
     types: {
-      graphic: '標記',
+      graphic: '指示物',
       text: '文字',
       path: '繪圖',
       pathv2: '繪圖',
@@ -1436,7 +1436,7 @@ const SyncPageMod = (() => {
       hideMode: '副本的隱藏方式',
       pairLeftovers: '沒有對應的物件',
       newObjects: '新物件',
-      localProps: '每頁各自保留（標記）',
+      localProps: '每頁各自保留（指示物）',
       localPageSettings: '每頁各自保留（頁面設定）',
       excludeLayers: '不同步的圖層',
       syncPageSettings: '鏡像同步頁面設定',
@@ -1457,7 +1457,7 @@ const SyncPageMod = (() => {
       pairLeftovers: '當頁面加入群組或進行修復時：詢問、複製到其他頁面，或留在原本的頁面上。',
       newObjects:
         '鏡像：在任一頁面建立的物件都會被複製。僅來源：只有在來源頁面建立的物件會被複製。',
-      localProps: '每個頁面各自保留的標記屬性，例如給單一玩家的視野。',
+      localProps: '每個頁面各自保留的指示物屬性，例如給單一玩家的視野。',
       localPageSettings: '每個頁面各自保留的頁面設定，例如給一組玩家的黑暗程度。',
       excludeLayers: '這些圖層上的物件只會留在自己的頁面上。',
       syncPageSettings: '在群組的頁面之間複製頁面設定（照明、格線、尺寸…）。',
@@ -1495,7 +1495,7 @@ const SyncPageMod = (() => {
       },
       excludeLayers: {
         map: '地圖',
-        objects: '標記',
+        objects: '指示物',
         gmlayer: 'GM',
         foreground: '前景',
         walls: '牆',
@@ -1512,7 +1512,7 @@ const SyncPageMod = (() => {
       groupRename: '重新命名群組。',
       groupSource: '將此頁面設為群組的來源（修復時的依據）。',
       groupDelete: '刪除群組（會先詢問）。物件會保留。',
-      players: '顯示誰在哪個頁面，並提供按鈕來移動玩家，以及逐頁隱藏或顯示選取的標記。',
+      players: '顯示誰在哪個頁面，並提供按鈕來移動玩家，以及逐頁隱藏或顯示選取的指示物。',
       move: '將一位玩家移到某個頁面（分隊）。',
       moveAll: '將群組中的所有玩家移到同一個頁面，並記住他們原本的位置。',
       layout: '記住或還原每位玩家所在的頁面。',
@@ -1552,8 +1552,8 @@ const SyncPageMod = (() => {
       footer: '開啟 {deck} 使用按鈕。',
       overview: {
         heading: '概覽',
-        body: 'SyncPage 讓多個頁面保持一致。同步群組中的頁面共用標記、繪圖、牆、門、窗、文字和頁面設定：一個頁面上的任何變更，都會同樣出現在其他頁面上。搭配 Roll20 的分隊功能，你可以把玩家放在不同的副本上，再逐一副本隱藏或顯示東西，讓每位玩家只看到自己角色該看到的內容。',
-        why: 'Roll20 無法在同一個頁面上只對部分玩家隱藏物件。動態光照讓每個標記有自己的視野，但做不到「這個 NPC 只對盜賊隱形」。鏡像頁面可以做到。',
+        body: 'SyncPage 讓多個頁面保持一致。同步群組中的頁面共用指示物、繪圖、牆、門、窗、文字和頁面設定：一個頁面上的任何變更，都會同樣出現在其他頁面上。搭配 Roll20 的分隊功能，你可以把玩家放在不同的副本上，再逐一副本隱藏或顯示東西，讓每位玩家只看到自己角色該看到的內容。',
+        why: 'Roll20 無法在同一個頁面上只對部分玩家隱藏物件。動態光照讓每個指示物有自己的視野，但做不到「這個 NPC 只對盜賊隱形」。鏡像頁面可以做到。',
       },
       quickStart: {
         heading: '快速入門',
@@ -1561,16 +1561,16 @@ const SyncPageMod = (() => {
           '前往你的地圖頁面並輸入 !syncpage，然後點選「從此頁面建立群組」。',
           '對該頁面使用 Roll20 的「複製頁面」（在頁面卡片的選單中）。它會複製市集美術素材，這是 API 做不到的。',
           '前往副本並點選「將此頁面加入群組」。SyncPage 會配對相符的物件，並複製缺少的內容。',
-          '開啟「玩家」卡片將玩家移到副本，然後選取標記，在其中一個頁面上隱藏它們。',
+          '開啟「玩家」卡片將玩家移到副本，然後選取指示物，在其中一個頁面上隱藏它們。',
         ],
       },
       mirroring: {
         heading: '鏡像同步的內容',
         points: [
-          '標記（包括 Jumpgate 光源）、文字、Legacy 和 Jumpgate 繪圖、各種牆、門和窗。',
+          '指示物（包括 Jumpgate 光源）、文字、Legacy 和 Jumpgate 繪圖、各種牆、門和窗。',
           '新物件、變更和刪除，雙向同步。刪除會依照「刪除物件時」設定處理。',
           '照明、格線和尺寸等頁面設定，除非已關閉或設為每頁各自保留。',
-          '可以依群組排除圖層，也可以讓視野等標記屬性每頁各自保留。',
+          '可以依群組排除圖層，也可以讓視野等指示物屬性每頁各自保留。',
           '其他 Mod 透過 TokenMod 所做的變更也會鏡像同步。其他 Mod 可以呼叫 SyncPage.notify；其餘的由修復處理。',
           '當「刪除物件時」設為「詢問」，在某一頁刪除東西時，SyncPage 會密語一張卡片給你，可選「全部刪除」、「保留其他」或「復原」。',
           '加入群組的頁面上若有物件找不到對應，會依照「沒有對應的物件」設定處理。設為「詢問」時，卡片會讓你逐一選擇「複製」或「保留在此」，或一次「全部複製」或「全部保留在此」。',
@@ -1579,7 +1579,7 @@ const SyncPageMod = (() => {
       visibility: {
         heading: '逐頁隱藏',
         points: [
-          '選取標記並使用「在此隱藏」、「在其他頁面隱藏」，或玩家卡片上的表格。',
+          '選取指示物並使用「在此隱藏」、「在其他頁面隱藏」，或玩家卡片上的表格。',
           '只有該頁面的副本會被隱藏。來自其他頁面的變更永遠不會取消隱藏。',
           'GM 圖層模式會把副本移到 GM 圖層。移除模式會刪除副本，顯示時再重新建立，所以頁面上不會留下任何東西讓玩家找到。',
         ],
@@ -1589,7 +1589,7 @@ const SyncPageMod = (() => {
         points: [
           '玩家卡片列出每位玩家和他們所在的頁面，每個頁面都有一個按鈕可移動他們（分隊）。',
           '「全員到…」會把玩家集合到同一個頁面，並記住他們原本的位置；「還原配置」可以把他們移回去。',
-          '開啟卡片前先選取標記，就會看到它們副本的表格：點選某一頁即可在該頁隱藏或顯示標記。',
+          '開啟卡片前先選取指示物，就會看到它們副本的表格：點選某一頁即可在該頁隱藏或顯示指示物。',
           '當「誰可以開啟玩家卡片」設為「玩家也可」時，輸入 !syncpage 的玩家會得知自己在哪一頁。',
         ],
       },
@@ -1653,7 +1653,7 @@ const SyncPageMod = (() => {
       troubleshooting: {
         heading: '疑難排解',
         points: [
-          '標記複製後圖片不對：API 無法複製市集美術素材。請用「複製頁面」建立副本，再加入群組。',
+          '指示物複製後圖片不對：API 無法複製市集美術素材。請用「複製頁面」建立副本，再加入群組。',
           '其他 Mod 變更內容後副本不一致：執行修復，或請該 Mod 的作者呼叫 SyncPage.notify。',
           '想刻意重新排列某個副本嗎？先暫停群組，進行變更，然後按「繼續」並選擇不修復。',
         ],
@@ -1738,7 +1738,7 @@ const SyncPageMod = (() => {
       resumed: 'Zrcadlení skupiny „{name}“ opět běží. Nalezené rozdíly: {count}.',
       settingsReset: 'Nastavení bylo obnoveno na výchozí hodnoty.',
       resetMoved: 'Výchozí nastavení obnovíte příkazem {command}.',
-      handouts: 'Dokumenty s nápovědou a panelem příkazů byly znovu vytvořeny.',
+      handouts: 'Podklady s nápovědou a panelem příkazů byly znovu vytvořeny.',
       pruned: 'Uklizeno: prázdné vazby: {links}, chybějící stránky: {pages}.',
       startRepair:
         '{name}: odchýlené: {drifted}, znovu vytvořené: {recreated}, odstraněné: {removed}, zkopírované nové objekty: {mirrored}.',
@@ -1790,7 +1790,7 @@ const SyncPageMod = (() => {
       elsewhere: 'mimo tuto skupinu',
       visibility: 'Vybrané objekty: kliknutím je na stránce skryjete nebo zobrazíte',
       selectHint:
-        'Vyberte tokeny a otevřete tuto kartu znovu, abyste je mohli skrývat nebo zobrazovat stránku po stránce.',
+        'Vyberte žetony a otevřete tuto kartu znovu, abyste je mohli skrývat nebo zobrazovat stránku po stránce.',
       shown: 'zobrazeno',
       hidden: 'skryto',
       layoutSaved: 'Uložené rozložení hráčů: {count}.',
@@ -1828,7 +1828,7 @@ const SyncPageMod = (() => {
       days: 'před {count} d',
     },
     types: {
-      graphic: 'Token',
+      graphic: 'Žeton',
       text: 'Text',
       path: 'Kresba',
       pathv2: 'Kresba',
@@ -1889,14 +1889,14 @@ const SyncPageMod = (() => {
       copyAll: 'Kopírovat vše',
       keepAll: 'Ponechat vše zde',
       unlink: 'Odpojit',
-      rebuild: 'Obnovit dokumenty',
+      rebuild: 'Obnovit podklady',
     },
     settings: {
       deleteMode: 'Při smazání objektu',
       hideMode: 'Způsob skrývání kopií',
       pairLeftovers: 'Objekty bez protějšku',
       newObjects: 'Nové objekty',
-      localProps: 'Zvlášť pro stránku (tokeny)',
+      localProps: 'Zvlášť pro stránku (žetony)',
       localPageSettings: 'Zvlášť pro stránku (nastavení stránky)',
       excludeLayers: 'Nesynchronizované vrstvy',
       syncPageSettings: 'Zrcadlit nastavení stránky',
@@ -1920,7 +1920,7 @@ const SyncPageMod = (() => {
       newObjects:
         'Zrcadlit: kopírují se objekty vytvořené na kterékoli stránce. Jen zdroj: kopírují se jen objekty vytvořené na zdrojové stránce.',
       localProps:
-        'Vlastnosti tokenů, které si každá stránka uchovává zvlášť, například vidění pro jednoho hráče.',
+        'Vlastnosti žetonů, které si každá stránka uchovává zvlášť, například vidění pro jednoho hráče.',
       localPageSettings:
         'Nastavení stránky, která si každá stránka uchovává zvlášť, například tma pro jednu skupinu hráčů.',
       excludeLayers: 'Objekty v těchto vrstvách zůstávají na své stránce.',
@@ -1930,7 +1930,7 @@ const SyncPageMod = (() => {
         'Při spuštění sandboxu API: opravit potichu, opravit a ohlásit, nebo nedělat nic.',
       playerMenu: 'Jen PJ, nebo se i hráči mohou zeptat, na které stránce jsou.',
       recycleSize: 'Kolik odstranění si každá skupina uchová pro Zpět.',
-      language: 'Jazyk nabídek, zpráv a dokumentů.',
+      language: 'Jazyk nabídek, zpráv a podkladů.',
       showReadyMessage:
         'Při každém spuštění sandboxu API pošle PJ šeptem krátkou kartu s tlačítky Nabídka, Nápověda a Nastavení.',
     },
@@ -1967,7 +1967,7 @@ const SyncPageMod = (() => {
       },
       excludeLayers: {
         map: 'Mapa',
-        objects: 'Tokeny',
+        objects: 'Žetony',
         gmlayer: 'PJ',
         foreground: 'Popředí',
         walls: 'Zdi',
@@ -1986,7 +1986,7 @@ const SyncPageMod = (() => {
       groupSource: 'Nastaví tuto stránku jako zdroj skupiny (vzor pro opravy).',
       groupDelete: 'Smaže skupinu (nejprve se zeptá). Objekty zůstanou.',
       players:
-        'Ukáže, kdo je na které stránce, s tlačítky pro přesun hráčů a pro skrytí nebo zobrazení vybraných tokenů na jednotlivých stránkách.',
+        'Ukáže, kdo je na které stránce, s tlačítky pro přesun hráčů a pro skrytí nebo zobrazení vybraných žetonů na jednotlivých stránkách.',
       move: 'Přesune jednoho hráče na stránku (rozdělení družiny).',
       moveAll: 'Přesune všechny hráče ve skupině na jednu stránku a zapamatuje si, kde byli.',
       layout: 'Uloží nebo obnoví, na které stránce je každý hráč.',
@@ -2002,11 +2002,11 @@ const SyncPageMod = (() => {
       settings: 'Zobrazí nastavení, globální nebo pro jednu skupinu.',
       set: 'Změní nastavení. Seznamy přijímají +name nebo -name.',
       settingsReset: 'Obnoví výchozí nastavení (nejprve se zeptá).',
-      handouts: 'Znovu vytvoří dokumenty s nápovědou a panelem příkazů.',
+      handouts: 'Znovu vytvoří podklady s nápovědou a panelem příkazů.',
       help: 'Zobrazí tento seznam.',
       ids: 'Působí na tyto objekty místo vybraných.',
       page: 'Působí na tuto stránku místo té, kterou si prohlížíte.',
-      footer: 'Dokument {help} vysvětluje vše; {deck} obsahuje tlačítka.',
+      footer: 'Podklad {help} vysvětluje vše; {deck} obsahuje tlačítka.',
     },
     deck: {
       title: 'Panel příkazů',
@@ -2018,7 +2018,7 @@ const SyncPageMod = (() => {
       selectedTitle: 'Vybrané objekty',
       selectedDesc: 'Skrytí nebo zobrazení kopií vybraných objektů.',
       toolsTitle: 'Nástroje',
-      toolsDesc: 'Oprava, vrácení, pozastavení a dokumenty.',
+      toolsDesc: 'Oprava, vrácení, pozastavení a podklady.',
       footer: 'Jak SyncPage funguje, najdete v {help}.',
     },
     handout: {
@@ -2027,8 +2027,8 @@ const SyncPageMod = (() => {
       footer: 'Tlačítka najdete v {deck}.',
       overview: {
         heading: 'Přehled',
-        body: 'SyncPage udržuje stránky v souladu. Stránky ve skupině synchronizace sdílejí tokeny, kresby, zdi, dveře, okna, texty a nastavení stránky: co se změní na jedné stránce, změní se i na ostatních. Pomocí funkce Roll20 pro rozdělení družiny rozmístíte hráče na různé kopie a pak na každé kopii zvlášť skryjete nebo zobrazíte věci, takže každý hráč vidí jen to, co má vidět jeho postava.',
-        why: 'Roll20 neumí na jedné stránce skrýt objekt jen před některými hráči. Dynamické osvětlení dá každému tokenu vlastní vidění, ale ne „toto NPC je neviditelné jen pro zloděje“. Zrcadlené stránky to umí.',
+        body: 'SyncPage udržuje stránky v souladu. Stránky ve skupině synchronizace sdílejí žetony, kresby, zdi, dveře, okna, texty a nastavení stránky: co se změní na jedné stránce, změní se i na ostatních. Pomocí funkce Roll20 pro rozdělení družiny rozmístíte hráče na různé kopie a pak na každé kopii zvlášť skryjete nebo zobrazíte věci, takže každý hráč vidí jen to, co má vidět jeho postava.',
+        why: 'Roll20 neumí na jedné stránce skrýt objekt jen před některými hráči. Dynamické osvětlení dá každému žetonu vlastní vidění, ale ne „toto NPC je neviditelné jen pro zloděje“. Zrcadlené stránky to umí.',
       },
       quickStart: {
         heading: 'Rychlý start',
@@ -2036,16 +2036,16 @@ const SyncPageMod = (() => {
           'Přejděte na stránku s mapou, napište !syncpage a klikněte na „Vytvořit skupinu z této stránky“.',
           'Použijte na tu stránku funkci Roll20 Duplikovat stránku (nabídka karty stránky). Zkopíruje grafiku z marketplace, což API neumí.',
           'Přejděte na kopii a klikněte na „Přidat tuto stránku do skupiny“. SyncPage spáruje odpovídající objekty a zkopíruje vše, co chybí.',
-          'Otevřete kartu Hráči a přesuňte hráče na kopii, pak vyberte tokeny a skryjte je na jedné stránce.',
+          'Otevřete kartu Hráči a přesuňte hráče na kopii, pak vyberte žetony a skryjte je na jedné stránce.',
         ],
       },
       mirroring: {
         heading: 'Co se zrcadlí',
         points: [
-          'Tokeny (včetně světel Jumpgate), texty, kresby Legacy i Jumpgate, zdi všech druhů, dveře a okna.',
+          'Žetony (včetně světel Jumpgate), texty, kresby Legacy i Jumpgate, zdi všech druhů, dveře a okna.',
           'Nové objekty, změny a smazání, oběma směry. Smazání se řídí nastavením „Při smazání objektu“.',
           'Nastavení stránky, jako osvětlení, mřížka a velikost, pokud nejsou vypnutá nebo vedená zvlášť pro každou stránku.',
-          'Vrstvy lze pro skupinu vynechat a vlastnosti tokenů, jako vidění, lze uchovávat zvlášť pro každou stránku.',
+          'Vrstvy lze pro skupinu vynechat a vlastnosti žetonů, jako vidění, lze uchovávat zvlášť pro každou stránku.',
           'Zrcadlí se i změny, které jiné Mody provedou přes TokenMod. Jiné Mody mohou volat SyncPage.notify; zbytek zachytí oprava.',
           'Když je „Při smazání objektu“ nastaveno na Zeptat se, SyncPage pošle šeptem kartu, jakmile se na jedné stránce něco smaže: Smazat všude, Ponechat ostatní nebo Zpět.',
           'Objekty na stránce přidávané do skupiny, které ničemu neodpovídají, se řídí nastavením „Objekty bez protějšku“. Při hodnotě Zeptat se karta nabídne u každého objektu Kopírovat nebo Ponechat zde, případně Kopírovat vše a Ponechat vše zde.',
@@ -2054,7 +2054,7 @@ const SyncPageMod = (() => {
       visibility: {
         heading: 'Skrývání po stránkách',
         points: [
-          'Vyberte tokeny a použijte Skrýt zde, Skrýt na ostatních stránkách nebo mřížku na kartě Hráči.',
+          'Vyberte žetony a použijte Skrýt zde, Skrýt na ostatních stránkách nebo mřížku na kartě Hráči.',
           'Skryje se jen kopie na té stránce. Změny z jiných stránek skrytí nikdy nezruší.',
           'Režim Vrstva PJ přesune kopii do vrstvy PJ. Režim Odstranit ji smaže a při zobrazení vytvoří znovu, takže na stránce nezůstane nic, co by hráči mohli najít.',
         ],
@@ -2064,7 +2064,7 @@ const SyncPageMod = (() => {
         points: [
           'Karta Hráči uvádí každého hráče a stránku, na které je, s tlačítkem pro každou stránku k jeho přesunu (rozdělení družiny).',
           '„Všichni na“ shromáždí hráče na jedné stránce a zapamatuje si, kde byli; „Obnovit rozložení“ je vrátí zpět.',
-          'Před otevřením karty vyberte tokeny a uvidíte mřížku jejich kopií: kliknutím na stránku token na ní skryjete nebo zobrazíte.',
+          'Před otevřením karty vyberte žetony a uvidíte mřížku jejich kopií: kliknutím na stránku žeton na ní skryjete nebo zobrazíte.',
           'Když je „Kdo smí otevřít kartu hráčů“ nastaveno na I hráči, hráč, který napíše !syncpage, se dozví, na které stránce je.',
         ],
       },
@@ -2128,14 +2128,14 @@ const SyncPageMod = (() => {
       troubleshooting: {
         heading: 'Řešení potíží',
         points: [
-          'Token zkopírovaný se špatným obrázkem: API neumí kopírovat grafiku z marketplace. Vytvořte kopii funkcí Duplikovat stránku a přidejte ji do skupiny.',
+          'Žeton zkopírovaný se špatným obrázkem: API neumí kopírovat grafiku z marketplace. Vytvořte kopii funkcí Duplikovat stránku a přidejte ji do skupiny.',
           'Kopie se rozešly poté, co jiný Mod něco změnil: spusťte Opravit, nebo požádejte autora toho Modu, aby volal SyncPage.notify.',
           'Chcete záměrně přeuspořádat jednu kopii? Pozastavte skupinu, proveďte změny, pak klikněte na Pokračovat a opravu odmítněte.',
         ],
       },
       languages: {
         heading: 'Jazyky',
-        body: 'Jazyk nastavte na kartě nastavení. V něm se zobrazují nabídky, zprávy i tyto dokumenty.',
+        body: 'Jazyk nastavte na kartě nastavení. V něm se zobrazují nabídky, zprávy i tyto podklady.',
         colLanguage: 'Jazyk',
         colNative: 'Původní název',
         colCode: 'Kód',
@@ -2188,7 +2188,7 @@ const SyncPageMod = (() => {
       hidden: 'Skjulte {count} kopi(er). {skipped} objekt(er) er ikke linket.',
       shown: 'Viste {count} kopi(er). {skipped} objekt(er) er ikke linket.',
       hideFallback:
-        "{count} kopi(er) bruger et billede, som API'et ikke kan genskabe, så de blev flyttet til SL-laget i stedet for at blive fjernet.",
+        "{count} kopi(er) bruger et billede, som API'et ikke kan genskabe, så de blev flyttet til GM-laget i stedet for at blive fjernet.",
       deletedAsk: '{name} blev slettet på {page}. Kopierne på de andre sider er der stadig.',
       deletedEverywhere: 'Slettede {count} andre kopi(er). Fortryd lægger dem tilbage.',
       keptOthers: 'De andre kopier bliver.',
@@ -2221,7 +2221,7 @@ const SyncPageMod = (() => {
     },
     errors: {
       hint: 'Skriv {command} help for at se kommandoerne.',
-      gmOnly: 'Kun SL kan bruge SyncPage.',
+      gmOnly: 'Kun GM kan bruge SyncPage.',
       unknownCommand: 'Ukendt kommando: {command}.',
       unknownSetting: 'Ukendt indstilling: {key}.',
       badValue: '"{value}" er ikke en gyldig værdi for {key}.',
@@ -2387,9 +2387,9 @@ const SyncPageMod = (() => {
     },
     settingsHelp: {
       deleteMode:
-        'Overalt: sletter du på en side, slettes alle kopier. Kun kildesiden: kun sletninger på kildesiden spredes. Frakobl: sletninger spredes aldrig. Spørg: SL får et valg hvisket.',
+        'Overalt: sletter du på en side, slettes alle kopier. Kun kildesiden: kun sletninger på kildesiden spredes. Frakobl: sletninger spredes aldrig. Spørg: GM får et valg hvisket.',
       hideMode:
-        'SL-lag: kopien flyttes til SL-laget. Fjern: kopien slettes og laves igen, når den vises, så der intet er tilbage, som spillerne kan finde.',
+        'GM-lag: kopien flyttes til GM-laget. Fjern: kopien slettes og laves igen, når den vises, så der intet er tilbage, som spillerne kan finde.',
       pairLeftovers:
         'Når en side kommer med i en gruppe eller repareres: spørg, kopier dem til de andre sider, eller lad dem blive på deres side.',
       newObjects:
@@ -2402,19 +2402,19 @@ const SyncPageMod = (() => {
       syncPageSettings: 'Kopier sideindstillinger (lys, gitter, størrelse…) mellem gruppens sider.',
       repairOnStart:
         'Når sandkassen starter: reparer stille, reparer og rapporter, eller gør intet.',
-      playerMenu: 'Kun SL, eller spillere må spørge, hvilken side de er på.',
+      playerMenu: 'Kun GM, eller spillere må spørge, hvilken side de er på.',
       recycleSize: 'Hvor mange fjernelser hver gruppe gemmer til Fortryd.',
       language: 'Sprog for menuer, beskeder og handouts.',
       showReadyMessage:
-        'Hvisker et lille kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+        'Hvisker et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
     },
     options: {
       deleteMode: { all: 'Overalt', source: 'Kun kildesiden', unlink: 'Frakobl', ask: 'Spørg' },
-      hideMode: { gmlayer: 'SL-lag', remove: 'Fjern' },
+      hideMode: { gmlayer: 'GM-lag', remove: 'Fjern' },
       pairLeftovers: { ask: 'Spørg', copy: 'Kopier', leave: 'Lad ligge' },
       newObjects: { mirror: 'Spejl', sourceOnly: 'Kun kilden' },
       localProps: {
-        gmnotes: 'SL-noter',
+        gmnotes: 'GM-noter',
         name: 'Navn',
         bars: 'Bjælker',
         markers: 'Markører',
@@ -2437,12 +2437,12 @@ const SyncPageMod = (() => {
       excludeLayers: {
         map: 'Kort',
         objects: 'Tokens',
-        gmlayer: 'SL',
+        gmlayer: 'GM',
         foreground: 'Forgrund',
         walls: 'Vægge',
       },
       repairOnStart: { quiet: 'Stille', report: 'Med rapport', off: 'Fra' },
-      playerMenu: { gm: 'Kun SL', players: 'Også spillere' },
+      playerMenu: { gm: 'Kun GM', players: 'Også spillere' },
     },
     help: {
       menu: 'Åbn menuen.',
@@ -2523,7 +2523,7 @@ const SyncPageMod = (() => {
         points: [
           'Vælg tokens, og brug Skjul her, Skjul på andre sider eller gitteret på spillerkortet.',
           'Kun den sides kopi skjules. Ændringer fra andre sider ophæver aldrig skjulningen.',
-          'Tilstanden SL-lag flytter kopien til SL-laget. Tilstanden Fjern sletter den og laver den igen, når den vises, så der intet er tilbage på siden, som spillerne kan finde.',
+          'Tilstanden GM-lag flytter kopien til GM-laget. Tilstanden Fjern sletter den og laver den igen, når den vises, så der intet er tilbage på siden, som spillerne kan finde.',
         ],
       },
       players: {
@@ -2554,7 +2554,7 @@ const SyncPageMod = (() => {
       },
       commands: {
         heading: 'Kommandoer',
-        intro: 'Kun SL. !sync virker også.',
+        intro: 'Kun GM. !sync virker også.',
         colCommand: 'Kommando',
         colDesc: 'Hvad den gør',
       },
@@ -2589,7 +2589,7 @@ const SyncPageMod = (() => {
         points: [
           'En side, hvis navn ender på "_synced", kommer i gruppe med siden med samme navn uden endelsen, og den bliver kilden. Du kan omdøbe siderne bagefter.',
           'Gamle links bevares; alt andet parres efter placering og billede.',
-          'Show/Hide-flag i SL-noter bliver til skjulte kopier, og flagteksten fjernes fra SL-noterne.',
+          'Show/Hide-flag i GM-noter bliver til skjulte kopier, og flagteksten fjernes fra GM-noterne.',
           'En egen kommando fra den gamle konfiguration virker stadig. "True Copy" findes ikke længere: brug Dupliker side.',
         ],
       },
@@ -2656,7 +2656,7 @@ const SyncPageMod = (() => {
       hidden: '{count} kopie(ën) verborgen. {skipped} object(en) zijn niet gekoppeld.',
       shown: '{count} kopie(ën) getoond. {skipped} object(en) zijn niet gekoppeld.',
       hideFallback:
-        '{count} kopie(ën) gebruiken een afbeelding die de API niet opnieuw kan maken. Ze zijn daarom naar de SL-laag verplaatst in plaats van verwijderd.',
+        '{count} kopie(ën) gebruiken een afbeelding die de API niet opnieuw kan maken. Ze zijn daarom naar de GM-laag verplaatst in plaats van verwijderd.',
       deletedAsk: "{name} is verwijderd op {page}. De kopieën op de andere pagina's zijn er nog.",
       deletedEverywhere: '{count} andere kopie(ën) verwijderd. "Ongedaan maken" zet ze terug.',
       keptOthers: 'De andere kopieën blijven.',
@@ -2688,7 +2688,7 @@ const SyncPageMod = (() => {
     },
     errors: {
       hint: 'Typ {command} help voor de opdrachten.',
-      gmOnly: 'Alleen de spelleider kan SyncPage gebruiken.',
+      gmOnly: 'Alleen de GM kan SyncPage gebruiken.',
       unknownCommand: 'Onbekende opdracht: {command}.',
       unknownSetting: 'Onbekende instelling: {key}.',
       badValue: '"{value}" is geen geldige waarde voor {key}.',
@@ -2857,7 +2857,7 @@ const SyncPageMod = (() => {
       deleteMode:
         'Overal: verwijderen op een willekeurige pagina verwijdert elke kopie. Alleen bronpagina: alleen verwijderingen op de bronpagina worden doorgegeven. Ontkoppelen: verwijderingen worden nooit doorgegeven. Vragen: u krijgt de keuze gefluisterd.',
       hideMode:
-        'SL-laag: de kopie gaat naar de SL-laag. Verwijderen: de kopie wordt verwijderd en bij tonen opnieuw gemaakt, zodat spelers niets kunnen vinden.',
+        'GM-laag: de kopie gaat naar de GM-laag. Verwijderen: de kopie wordt verwijderd en bij tonen opnieuw gemaakt, zodat spelers niets kunnen vinden.',
       pairLeftovers:
         "Als een pagina bij een groep komt of wordt hersteld: vragen, naar de andere pagina's kopiëren of op hun pagina laten.",
       newObjects:
@@ -2870,11 +2870,11 @@ const SyncPageMod = (() => {
       syncPageSettings:
         "Pagina-instellingen (belichting, raster, grootte…) kopiëren tussen de pagina's van de groep.",
       repairOnStart: 'Als de sandbox start: stil herstellen, herstellen en melden, of niets doen.',
-      playerMenu: 'Alleen SL, of spelers mogen vragen op welke pagina ze zijn.',
+      playerMenu: 'Alleen GM, of spelers mogen vragen op welke pagina ze zijn.',
       recycleSize: 'Hoeveel verwijderingen elke groep bewaart voor "Ongedaan maken".',
       language: "Taal van menu's, berichten en handouts.",
       showReadyMessage:
-        'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
+        'Fluistert de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
     },
     options: {
       deleteMode: {
@@ -2883,11 +2883,11 @@ const SyncPageMod = (() => {
         unlink: 'Ontkoppelen',
         ask: 'Vragen',
       },
-      hideMode: { gmlayer: 'SL-laag', remove: 'Verwijderen' },
+      hideMode: { gmlayer: 'GM-laag', remove: 'Verwijderen' },
       pairLeftovers: { ask: 'Vragen', copy: 'Kopiëren', leave: 'Laten' },
       newObjects: { mirror: 'Spiegelen', sourceOnly: 'Alleen bron' },
       localProps: {
-        gmnotes: 'SL-notities',
+        gmnotes: 'GM-notities',
         name: 'Naam',
         bars: 'Balken',
         markers: 'Markeringen',
@@ -2910,12 +2910,12 @@ const SyncPageMod = (() => {
       excludeLayers: {
         map: 'Kaart',
         objects: 'Tokens',
-        gmlayer: 'SL',
+        gmlayer: 'GM',
         foreground: 'Voorgrond',
         walls: 'Muren',
       },
       repairOnStart: { quiet: 'Stil', report: 'Met melding', off: 'Uit' },
-      playerMenu: { gm: 'Alleen SL', players: 'Ook spelers' },
+      playerMenu: { gm: 'Alleen GM', players: 'Ook spelers' },
     },
     help: {
       menu: 'Het menu openen.',
@@ -2951,7 +2951,7 @@ const SyncPageMod = (() => {
       footer: 'De handout {help} legt alles uit; {deck} heeft knoppen.',
     },
     deck: {
-      title: 'Commandopaneel',
+      title: 'Command Deck',
       menuTitle: 'Menu',
       menuDesc: 'Het hoofdmenu, de spelers en de instellingen.',
       groupsTitle: 'Groepen',
@@ -2998,7 +2998,7 @@ const SyncPageMod = (() => {
         points: [
           'Selecteer tokens en gebruik Hier verbergen, Elders verbergen of het raster op de spelerskaart.',
           "Alleen de kopie op die pagina wordt verborgen. Wijzigingen van andere pagina's maken het verbergen nooit ongedaan.",
-          'De modus SL-laag verplaatst de kopie naar de SL-laag. De modus Verwijderen verwijdert de kopie en maakt die bij tonen opnieuw, zodat spelers niets op de pagina kunnen vinden.',
+          'De modus GM-laag verplaatst de kopie naar de GM-laag. De modus Verwijderen verwijdert de kopie en maakt die bij tonen opnieuw, zodat spelers niets op de pagina kunnen vinden.',
         ],
       },
       players: {
@@ -3029,7 +3029,7 @@ const SyncPageMod = (() => {
       },
       commands: {
         heading: 'Opdrachten',
-        intro: 'Alleen voor de SL. !sync werkt ook.',
+        intro: 'Alleen voor de GM. !sync werkt ook.',
         colCommand: 'Opdracht',
         colDesc: 'Wat het doet',
       },
@@ -3064,7 +3064,7 @@ const SyncPageMod = (() => {
         points: [
           'Een pagina waarvan de naam eindigt op "_synced" komt in een groep met de pagina met dezelfde naam zonder die toevoeging, die de bron wordt. U kunt de pagina\'s daarna hernoemen.',
           'Oude koppelingen blijven behouden; al het andere wordt gekoppeld op positie en afbeelding.',
-          'Show/Hide-markeringen in de SL-notities worden verborgen kopieën, en de markeringstekst wordt uit de SL-notities verwijderd.',
+          'Show/Hide-markeringen in de GM-notities worden verborgen kopieën, en de markeringstekst wordt uit de GM-notities verwijderd.',
           'Een eigen opdracht uit de oude configuratie werkt nog steeds. "True Copy" bestaat niet meer: gebruik "Pagina dupliceren".',
         ],
       },
@@ -3595,7 +3595,7 @@ const SyncPageMod = (() => {
       hidden: 'Piilotettu kopioita: {count}. Linkittämättömiä objekteja: {skipped}.',
       shown: 'Näytetty kopioita: {count}. Linkittämättömiä objekteja: {skipped}.',
       hideFallback:
-        'Kopioita, joiden kuvaa API ei voi luoda uudelleen: {count}. Ne siirrettiin PJ-tasolle poistamisen sijaan.',
+        'Kopioita, joiden kuvaa API ei voi luoda uudelleen: {count}. Ne siirrettiin pelinjohtajan tasolle poistamisen sijaan.',
       deletedAsk:
         '{name} poistettiin sivulta {page}. Sen kopiot muilla sivuilla ovat yhä tallella.',
       deletedEverywhere: 'Poistettu muita kopioita: {count}. Kumoa palauttaa ne.',
@@ -3629,7 +3629,7 @@ const SyncPageMod = (() => {
     },
     errors: {
       hint: 'Näet komennot kirjoittamalla {command} help.',
-      gmOnly: 'Vain PJ voi käyttää SyncPagea.',
+      gmOnly: 'Vain pelinjohtaja voi käyttää SyncPagea.',
       unknownCommand: 'Tuntematon komento: {command}.',
       unknownSetting: 'Tuntematon asetus: {key}.',
       badValue: '"{value}" ei ole kelvollinen arvo asetukselle {key}.',
@@ -3712,7 +3712,7 @@ const SyncPageMod = (() => {
       days: '{count} päivää sitten',
     },
     types: {
-      graphic: 'Tokeni',
+      graphic: 'Token',
       text: 'Teksti',
       path: 'Piirros',
       pathv2: 'Piirros',
@@ -3797,7 +3797,7 @@ const SyncPageMod = (() => {
       deleteMode:
         'Kaikkialta: poisto millä tahansa sivulla poistaa kaikki kopiot. Vain lähdesivu: vain lähdesivun poistot leviävät. Pura linkitys: ei leviä koskaan. Kysy: kuiskaa valinnan.',
       hideMode:
-        'PJ-taso: kopio siirretään PJ-tasolle. Poista: kopio poistetaan ja luodaan uudelleen, kun se näytetään, joten pelaajille ei jää mitään löydettävää.',
+        'Pelinjohtajan taso: kopio siirretään pelinjohtajan tasolle. Poista: kopio poistetaan ja luodaan uudelleen, kun se näytetään, joten pelaajille ei jää mitään löydettävää.',
       pairLeftovers:
         'Kun sivu liittyy ryhmään tai korjataan: kysy, kopioi ne muille sivuille tai jätä ne omalle sivulleen.',
       newObjects:
@@ -3811,11 +3811,11 @@ const SyncPageMod = (() => {
         'Kopioi sivun asetukset (valaistus, ruudukko, koko…) ryhmän sivujen välillä.',
       repairOnStart:
         'Kun API-hiekkalaatikko käynnistyy: korjaa hiljaa, korjaa ja raportoi tai älä tee mitään.',
-      playerMenu: 'Vain PJ, tai pelaajat saavat kysyä, millä sivulla he ovat.',
+      playerMenu: 'Vain pelinjohtaja, tai pelaajat saavat kysyä, millä sivulla he ovat.',
       recycleSize: 'Kuinka monta poistoa kukin ryhmä säilyttää Kumoa-toimintoa varten.',
       language: 'Valikkojen, viestien ja monisteiden kieli.',
       showReadyMessage:
-        'Kuiskaa PJ:lle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
+        'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
     },
     options: {
       deleteMode: {
@@ -3824,11 +3824,11 @@ const SyncPageMod = (() => {
         unlink: 'Pura linkitys',
         ask: 'Kysy',
       },
-      hideMode: { gmlayer: 'PJ-taso', remove: 'Poista' },
+      hideMode: { gmlayer: 'Pelinjohtajan taso', remove: 'Poista' },
       pairLeftovers: { ask: 'Kysy', copy: 'Kopioi', leave: 'Jätä' },
       newObjects: { mirror: 'Peilaa', sourceOnly: 'Vain lähde' },
       localProps: {
-        gmnotes: 'PJ:n muistiinpanot',
+        gmnotes: 'Pelinjohtajan muistiinpanot',
         name: 'Nimi',
         bars: 'Palkit',
         markers: 'Merkit',
@@ -3851,12 +3851,12 @@ const SyncPageMod = (() => {
       excludeLayers: {
         map: 'Kartta',
         objects: 'Tokenit',
-        gmlayer: 'PJ',
+        gmlayer: 'Pelinjohtaja',
         foreground: 'Etuala',
         walls: 'Seinät',
       },
       repairOnStart: { quiet: 'Hiljaa', report: 'Raportoiden', off: 'Pois' },
-      playerMenu: { gm: 'Vain PJ', players: 'Myös pelaajat' },
+      playerMenu: { gm: 'Vain pelinjohtaja', players: 'Myös pelaajat' },
     },
     help: {
       menu: 'Avaa valikko.',
@@ -3937,7 +3937,7 @@ const SyncPageMod = (() => {
         points: [
           'Valitse tokenit ja käytä painikkeita Piilota tässä tai Piilota muilla sivuilla, tai Pelaajat-kortin ruudukkoa.',
           'Vain kyseisen sivun kopio piilotetaan. Muiden sivujen muutokset eivät koskaan kumoa piilotusta.',
-          'PJ-taso-tila siirtää kopion PJ-tasolle. Poista-tila poistaa sen ja luo sen uudelleen, kun se näytetään, joten sivulle ei jää pelaajille mitään löydettävää.',
+          'Pelinjohtajan taso -tila siirtää kopion pelinjohtajan tasolle. Poista-tila poistaa sen ja luo sen uudelleen, kun se näytetään, joten sivulle ei jää pelaajille mitään löydettävää.',
         ],
       },
       players: {
@@ -3968,7 +3968,7 @@ const SyncPageMod = (() => {
       },
       commands: {
         heading: 'Komennot',
-        intro: 'Vain PJ. Myös !sync toimii.',
+        intro: 'Vain pelinjohtajalle. Myös !sync toimii.',
         colCommand: 'Komento',
         colDesc: 'Mitä se tekee',
       },
@@ -4002,14 +4002,14 @@ const SyncPageMod = (() => {
         points: [
           'Sivu, jonka nimi päättyy "_synced", liittyy ryhmään saman nimisen sivun kanssa ilman päätettä, ja siitä tulee lähde. Voit nimetä sivut uudelleen jälkeenpäin.',
           'Vanhat linkit säilytetään; kaikki muu paritetaan sijainnin ja kuvan mukaan.',
-          'PJ:n muistiinpanojen Show/Hide-liput muuttuvat piilotetuiksi kopioiksi, ja lipun teksti poistetaan muistiinpanoista.',
+          'Pelinjohtajan muistiinpanojen Show/Hide-liput muuttuvat piilotetuiksi kopioiksi, ja lipun teksti poistetaan muistiinpanoista.',
           'Vanhoissa asetuksissa määritetty oma komento toimii yhä. "True Copy" on poistettu: käytä Monista sivu -toimintoa.',
         ],
       },
       troubleshooting: {
         heading: 'Vianetsintä',
         points: [
-          'Tokeni kopioitui väärällä kuvalla: API ei voi kopioida kauppapaikan kuvia. Tee kopio Monista sivu -toiminnolla ja lisää se ryhmään.',
+          'Token kopioitui väärällä kuvalla: API ei voi kopioida kauppapaikan kuvia. Tee kopio Monista sivu -toiminnolla ja lisää se ryhmään.',
           'Kopiot epätahdissa, kun toinen Mod muutti jotain: aja Korjaa tai pyydä kyseisen Modin tekijää kutsumaan SyncPage.notify.',
           'Haluatko muuttaa yhtä kopiota tarkoituksella? Keskeytä ryhmä, tee muutokset, valitse sitten Jatka ja jätä korjaus tekemättä.',
         ],
@@ -4096,7 +4096,7 @@ const SyncPageMod = (() => {
       resumed: 'La réplication de « {name} » est réactivée. {count} différence(s) trouvée(s).',
       settingsReset: 'Paramètres remis à leurs valeurs par défaut.',
       resetMoved: 'Utilisez {command} pour rétablir les paramètres par défaut.',
-      handouts: 'Les aides de jeu « Help » et « Command Deck » ont été recréées.',
+      handouts: 'Les documents « Aide » et « Panneau de commandes » ont été recréés.',
       pruned: 'Nettoyage : {links} lien(s) vide(s), {pages} page(s) manquante(s).',
       startRepair:
         '{name} : {drifted} divergent(s), {recreated} recréé(s), {removed} supprimé(s), {mirrored} objet(s) nouveau(x) copié(s).',
@@ -4247,7 +4247,7 @@ const SyncPageMod = (() => {
       copyAll: 'Tout copier',
       keepAll: 'Tout garder ici',
       unlink: 'Dissocier',
-      rebuild: 'Recréer les aides',
+      rebuild: 'Recréer les documents',
     },
     settings: {
       deleteMode: 'Quand un objet est supprimé',
@@ -4288,7 +4288,7 @@ const SyncPageMod = (() => {
         'Au démarrage du bac à sable : réparer discrètement, réparer avec un rapport, ou ne rien faire.',
       playerMenu: 'MJ seulement, ou les joueurs peuvent demander sur quelle page ils sont.',
       recycleSize: 'Nombre de suppressions que chaque groupe garde pour « Annuler ».',
-      language: 'Langue des menus, des messages et des aides de jeu.',
+      language: 'Langue des menus, des messages et des documents.',
       showReadyMessage:
         "Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque démarrage du bac à sable de l'API.",
     },
@@ -4360,14 +4360,14 @@ const SyncPageMod = (() => {
       settings: 'Afficher les paramètres, globaux ou pour un groupe.',
       set: 'Modifier un paramètre. Les listes acceptent +name ou -name.',
       settingsReset: 'Rétablir les paramètres par défaut (avec confirmation).',
-      handouts: 'Reconstruire les aides de jeu « Help » et « Command Deck ».',
+      handouts: 'Reconstruire les documents « Aide » et « Panneau de commandes ».',
       help: 'Afficher cette liste.',
       ids: 'Agir sur ces objets au lieu des objets sélectionnés.',
       page: 'Agir sur cette page au lieu de celle affichée.',
-      footer: "L'aide de jeu {help} explique tout ; {deck} contient des boutons.",
+      footer: 'Le document {help} explique tout ; {deck} contient des boutons.',
     },
     deck: {
-      title: 'Tableau de commandes',
+      title: 'Panneau de commandes',
       menuTitle: 'Menu',
       menuDesc: 'Le menu principal, les joueurs et les paramètres.',
       groupsTitle: 'Groupes',
@@ -4376,7 +4376,7 @@ const SyncPageMod = (() => {
       selectedTitle: 'Objets sélectionnés',
       selectedDesc: 'Masquer ou afficher les copies des objets sélectionnés.',
       toolsTitle: 'Outils',
-      toolsDesc: 'Réparation, annulation, pause et aides de jeu.',
+      toolsDesc: 'Réparation, annulation, pause et documents.',
       footer: 'Le fonctionnement de SyncPage est expliqué dans {help}.',
     },
     handout: {
@@ -4494,7 +4494,7 @@ const SyncPageMod = (() => {
       },
       languages: {
         heading: 'Langues',
-        body: 'Choisissez la langue sur la carte des paramètres. Les menus, les messages et ces aides de jeu la suivent.',
+        body: 'Choisissez la langue sur la carte des paramètres. Les menus, les messages et ces documents la suivent.',
         colLanguage: 'Langue',
         colNative: 'Nom natif',
         colCode: 'Code',
@@ -4842,7 +4842,7 @@ const SyncPageMod = (() => {
       footer: 'Das Handout {help} erklärt alles; {deck} hat Schaltflächen.',
     },
     deck: {
-      title: 'Befehlsdeck',
+      title: 'Command Deck',
       menuTitle: 'Menü',
       menuDesc: 'Das Hauptmenü, die Spieler und die Einstellungen.',
       groupsTitle: 'Gruppen',
@@ -5022,7 +5022,7 @@ const SyncPageMod = (() => {
       hidden: 'Κρυμμένα αντίγραφα: {count}. Αντικείμενα χωρίς σύνδεση: {skipped}.',
       shown: 'Εμφανισμένα αντίγραφα: {count}. Αντικείμενα χωρίς σύνδεση: {skipped}.',
       hideFallback:
-        'Αντίγραφα με εικόνα που το API δεν μπορεί να ξαναδημιουργήσει: {count}. Μεταφέρθηκαν στο επίπεδο Αφηγητή αντί να αφαιρεθούν.',
+        'Αντίγραφα με εικόνα που το API δεν μπορεί να ξαναδημιουργήσει: {count}. Μεταφέρθηκαν στο επίπεδο GM αντί να αφαιρεθούν.',
       deletedAsk:
         'Το {name} διαγράφηκε στη σελίδα {page}. Τα αντίγραφά του στις άλλες σελίδες υπάρχουν ακόμη.',
       deletedEverywhere: 'Διαγράφηκαν άλλα αντίγραφα: {count}. Η Αναίρεση τα επαναφέρει.',
@@ -5056,7 +5056,7 @@ const SyncPageMod = (() => {
     },
     errors: {
       hint: 'Γράψτε {command} help για τις εντολές.',
-      gmOnly: 'Μόνο ο Αφηγητής μπορεί να χρησιμοποιήσει το SyncPage.',
+      gmOnly: 'Μόνο ο GM μπορεί να χρησιμοποιήσει το SyncPage.',
       unknownCommand: 'Άγνωστη εντολή: {command}.',
       unknownSetting: 'Άγνωστη ρύθμιση: {key}.',
       badValue: 'Το «{value}» δεν είναι έγκυρη τιμή για {key}.',
@@ -5226,7 +5226,7 @@ const SyncPageMod = (() => {
       deleteMode:
         'Παντού: η διαγραφή σε οποιαδήποτε σελίδα διαγράφει όλα τα αντίγραφα. Μόνο σελίδα-πηγή: διαδίδονται μόνο οι διαγραφές στη σελίδα-πηγή. Αποσύνδεση: δεν διαδίδονται ποτέ. Ερώτηση: ψιθυρίζεται μια επιλογή.',
       hideMode:
-        'Επίπεδο Αφηγητή: το αντίγραφο πηγαίνει στο επίπεδο Αφηγητή. Αφαίρεση: το αντίγραφο διαγράφεται και ξαναφτιάχνεται όταν εμφανιστεί, ώστε να μη μένει τίποτα για να βρουν οι παίκτες.',
+        'Επίπεδο GM: το αντίγραφο πηγαίνει στο επίπεδο GM. Αφαίρεση: το αντίγραφο διαγράφεται και ξαναφτιάχνεται όταν εμφανιστεί, ώστε να μη μένει τίποτα για να βρουν οι παίκτες.',
       pairLeftovers:
         'Όταν μια σελίδα μπαίνει σε ομάδα ή επιδιορθώνεται: ερώτηση, αντιγραφή στις άλλες σελίδες ή παραμονή στη σελίδα τους.',
       newObjects:
@@ -5240,11 +5240,11 @@ const SyncPageMod = (() => {
         'Αντιγραφή ρυθμίσεων σελίδας (φωτισμός, πλέγμα, μέγεθος…) μεταξύ των σελίδων της ομάδας.',
       repairOnStart:
         'Όταν ξεκινά το sandbox του API: αθόρυβη επιδιόρθωση, επιδιόρθωση με αναφορά ή τίποτα.',
-      playerMenu: 'Μόνο ο Αφηγητής ή και οι παίκτες, για να ρωτήσουν σε ποια σελίδα είναι.',
+      playerMenu: 'Μόνο ο GM ή και οι παίκτες, για να ρωτήσουν σε ποια σελίδα είναι.',
       recycleSize: 'Πόσες αφαιρέσεις κρατά κάθε ομάδα για την Αναίρεση.',
       language: 'Γλώσσα των μενού, των μηνυμάτων και των φυλλαδίων.',
       showReadyMessage:
-        'Ψιθυρίζει στον Αφηγητή μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
+        'Ψιθυρίζει στον GM μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
     },
     options: {
       deleteMode: {
@@ -5253,11 +5253,11 @@ const SyncPageMod = (() => {
         unlink: 'Αποσύνδεση',
         ask: 'Ερώτηση',
       },
-      hideMode: { gmlayer: 'Επίπεδο Αφηγητή', remove: 'Αφαίρεση' },
+      hideMode: { gmlayer: 'Επίπεδο GM', remove: 'Αφαίρεση' },
       pairLeftovers: { ask: 'Ερώτηση', copy: 'Αντιγραφή', leave: 'Παραμονή' },
       newObjects: { mirror: 'Κατοπτρισμός', sourceOnly: 'Μόνο πηγή' },
       localProps: {
-        gmnotes: 'Σημειώσεις Αφηγητή',
+        gmnotes: 'Σημειώσεις GM',
         name: 'Όνομα',
         bars: 'Μπάρες',
         markers: 'Σημάδια',
@@ -5280,12 +5280,12 @@ const SyncPageMod = (() => {
       excludeLayers: {
         map: 'Χάρτης',
         objects: 'Πιόνια',
-        gmlayer: 'Αφηγητής',
+        gmlayer: 'GM',
         foreground: 'Προσκήνιο',
         walls: 'Τοίχοι',
       },
       repairOnStart: { quiet: 'Αθόρυβα', report: 'Με αναφορά', off: 'Ανενεργό' },
-      playerMenu: { gm: 'Μόνο Αφηγητής', players: 'Και οι παίκτες' },
+      playerMenu: { gm: 'Μόνο GM', players: 'Και οι παίκτες' },
     },
     help: {
       menu: 'Άνοιγμα του μενού.',
@@ -5371,7 +5371,7 @@ const SyncPageMod = (() => {
         points: [
           'Επιλέξτε πιόνια και χρησιμοποιήστε το «Απόκρυψη εδώ», το «Απόκρυψη αλλού» ή το πλέγμα στην κάρτα Παικτών.',
           'Κρύβεται μόνο το αντίγραφο εκείνης της σελίδας. Οι αλλαγές από άλλες σελίδες δεν αναιρούν ποτέ την απόκρυψη.',
-          'Η λειτουργία «Επίπεδο Αφηγητή» μεταφέρει το αντίγραφο στο επίπεδο Αφηγητή. Η λειτουργία «Αφαίρεση» το διαγράφει και το ξαναφτιάχνει όταν εμφανιστεί, ώστε να μη μένει τίποτα στη σελίδα για να βρουν οι παίκτες.',
+          'Η λειτουργία «Επίπεδο GM» μεταφέρει το αντίγραφο στο επίπεδο GM. Η λειτουργία «Αφαίρεση» το διαγράφει και το ξαναφτιάχνει όταν εμφανιστεί, ώστε να μη μένει τίποτα στη σελίδα για να βρουν οι παίκτες.',
         ],
       },
       players: {
@@ -5402,7 +5402,7 @@ const SyncPageMod = (() => {
       },
       commands: {
         heading: 'Εντολές',
-        intro: 'Μόνο για τον Αφηγητή. Λειτουργεί και το !sync.',
+        intro: 'Μόνο για τον GM. Λειτουργεί και το !sync.',
         colCommand: 'Εντολή',
         colDesc: 'Τι κάνει',
       },
@@ -5437,7 +5437,7 @@ const SyncPageMod = (() => {
         points: [
           'Μια σελίδα με όνομα που τελειώνει σε "_synced" μπαίνει σε ομάδα με τη σελίδα που έχει το ίδιο όνομα χωρίς αυτή την κατάληξη, η οποία γίνεται η πηγή. Μπορείτε να μετονομάσετε τις σελίδες μετά.',
           'Οι παλιές συνδέσεις κρατιούνται· όλα τα άλλα ζευγαρώνονται με βάση τη θέση και την εικόνα.',
-          'Οι σημαίες Show/Hide στις Σημειώσεις Αφηγητή γίνονται κρυμμένα αντίγραφα και το κείμενο της σημαίας αφαιρείται από τις Σημειώσεις Αφηγητή.',
+          'Οι σημαίες Show/Hide στις Σημειώσεις GM γίνονται κρυμμένα αντίγραφα και το κείμενο της σημαίας αφαιρείται από τις Σημειώσεις GM.',
           'Μια προσαρμοσμένη εντολή από την παλιά διαμόρφωση λειτουργεί ακόμη. Το «True Copy» καταργήθηκε: χρησιμοποιήστε το «Διπλότυπο σελίδας».',
         ],
       },
@@ -5504,7 +5504,7 @@ const SyncPageMod = (() => {
       hidden: '{count} עותקים הוסתרו. {skipped} אובייקטים אינם מקושרים.',
       shown: '{count} עותקים הוצגו. {skipped} אובייקטים אינם מקושרים.',
       hideFallback:
-        '{count} עותקים משתמשים בתמונה שה-API אינו יכול ליצור מחדש, ולכן הם הועברו לשכבת ה-GM במקום להיות מוסרים.',
+        '{count} עותקים משתמשים בתמונה שה-API אינו יכול ליצור מחדש, ולכן הם הועברו לשכבת המנחה במקום להיות מוסרים.',
       deletedAsk: '{name} נמחק ב-{page}. העותקים שלו בדפים האחרים עדיין שם.',
       deletedEverywhere: '{count} עותקים אחרים נמחקו. "ביטול" מחזיר אותם.',
       keptOthers: 'העותקים האחרים נשארים.',
@@ -5579,7 +5579,7 @@ const SyncPageMod = (() => {
       none: 'עדיין אין שחקנים במשחק הזה.',
       elsewhere: 'לא בקבוצה הזו',
       visibility: 'אובייקטים נבחרים: לחצו כדי להסתיר או להציג בדף',
-      selectHint: 'בחרו טוקנים ופתחו את הכרטיס הזה שוב כדי להסתיר או להציג אותם דף אחר דף.',
+      selectHint: 'בחרו אסימונים ופתחו את הכרטיס הזה שוב כדי להסתיר או להציג אותם דף אחר דף.',
       shown: 'מוצג',
       hidden: 'מוסתר',
       layoutSaved: 'שמורה פריסה של {count} שחקנים.',
@@ -5617,7 +5617,7 @@ const SyncPageMod = (() => {
       days: 'לפני {count} ימים',
     },
     types: {
-      graphic: 'טוקן',
+      graphic: 'אסימון',
       text: 'טקסט',
       path: 'ציור',
       pathv2: 'ציור',
@@ -5685,7 +5685,7 @@ const SyncPageMod = (() => {
       hideMode: 'איך עותקים מוסתרים',
       pairLeftovers: 'אובייקטים ללא התאמה',
       newObjects: 'אובייקטים חדשים',
-      localProps: 'נשמר לכל דף (טוקנים)',
+      localProps: 'נשמר לכל דף (אסימונים)',
       localPageSettings: 'נשמר לכל דף (הגדרות דף)',
       excludeLayers: 'שכבות שאינן מסונכרנות',
       syncPageSettings: 'שיקוף הגדרות דף',
@@ -5702,12 +5702,12 @@ const SyncPageMod = (() => {
       deleteMode:
         'בכל מקום: מחיקה בכל דף מוחקת את כל העותקים. דף המקור בלבד: רק מחיקות בדף המקור מתפשטות. ביטול קישור: מחיקות לעולם לא מתפשטות. לשאול: נשלחת בלחישה בחירה למנחה.',
       hideMode:
-        'שכבת ה-GM: העותק עובר לשכבת ה-GM. הסרה: העותק נמחק ונוצר מחדש כשהוא מוצג, כך שלא נשאר דבר שהשחקנים יכולים למצוא.',
+        'שכבת המנחה: העותק עובר לשכבת המנחה. הסרה: העותק נמחק ונוצר מחדש כשהוא מוצג, כך שלא נשאר דבר שהשחקנים יכולים למצוא.',
       pairLeftovers:
         'כשדף מצטרף לקבוצה או עובר תיקון: לשאול, להעתיק אותם לדפים האחרים, או להשאיר אותם בדף שלהם.',
       newObjects:
         'שיקוף: אובייקטים שנוצרים בכל דף מועתקים. מקור בלבד: רק אובייקטים שנוצרים בדף המקור מועתקים.',
-      localProps: 'מאפייני טוקן שכל דף שומר לעצמו, למשל ראייה עבור שחקן אחד.',
+      localProps: 'מאפייני אסימון שכל דף שומר לעצמו, למשל ראייה עבור שחקן אחד.',
       localPageSettings: 'הגדרות דף שכל דף שומר לעצמו, למשל חשכה עבור קבוצת שחקנים אחת.',
       excludeLayers: 'אובייקטים בשכבות האלה נשארים בדף שלהם.',
       syncPageSettings: 'העתקת הגדרות דף (תאורה, רשת, גודל…) בין דפי הקבוצה.',
@@ -5720,11 +5720,11 @@ const SyncPageMod = (() => {
     },
     options: {
       deleteMode: { all: 'בכל מקום', source: 'דף המקור בלבד', unlink: 'ביטול קישור', ask: 'לשאול' },
-      hideMode: { gmlayer: 'שכבת ה-GM', remove: 'הסרה' },
+      hideMode: { gmlayer: 'שכבת המנחה', remove: 'הסרה' },
       pairLeftovers: { ask: 'לשאול', copy: 'העתקה', leave: 'השארה' },
       newObjects: { mirror: 'שיקוף', sourceOnly: 'מקור בלבד' },
       localProps: {
-        gmnotes: 'הערות GM',
+        gmnotes: 'הערות המנחה',
         name: 'שם',
         bars: 'פסים',
         markers: 'סמנים',
@@ -5746,13 +5746,13 @@ const SyncPageMod = (() => {
       },
       excludeLayers: {
         map: 'מפה',
-        objects: 'טוקנים',
-        gmlayer: 'GM',
+        objects: 'אסימונים',
+        gmlayer: 'מנחה',
         foreground: 'חזית',
         walls: 'קירות',
       },
       repairOnStart: { quiet: 'בשקט', report: 'עם דיווח', off: 'כבוי' },
-      playerMenu: { gm: 'GM בלבד', players: 'גם שחקנים' },
+      playerMenu: { gm: 'המנחה בלבד', players: 'גם שחקנים' },
     },
     help: {
       menu: 'פתיחת התפריט.',
@@ -5764,7 +5764,7 @@ const SyncPageMod = (() => {
       groupSource: 'הגדרת הדף הזה כמקור של הקבוצה (נקודת הייחוס לתיקונים).',
       groupDelete: 'מחיקת קבוצה (שואל קודם). האובייקטים נשארים.',
       players:
-        'הצגה של מי נמצא באיזה דף, עם כפתורים להעביר אותם ולהסתיר או להציג את הטוקנים הנבחרים בכל דף.',
+        'הצגה של מי נמצא באיזה דף, עם כפתורים להעביר אותם ולהסתיר או להציג את האסימונים הנבחרים בכל דף.',
       move: 'העברת שחקן אחד לדף (פיצול החבורה).',
       moveAll: 'העברת כל השחקנים בקבוצה לדף אחד, תוך שמירת המקום שבו היו.',
       layout: 'שמירה או שחזור של הדף שבו נמצא כל שחקן.',
@@ -5804,8 +5804,8 @@ const SyncPageMod = (() => {
       footer: 'הכפתורים נמצאים ב-{deck}.',
       overview: {
         heading: 'סקירה',
-        body: 'SyncPage שומר על דפים מתואמים. דפים בקבוצת סנכרון חולקים את הטוקנים, הציורים, הקירות, הדלתות, החלונות, הטקסט והגדרות הדף שלהם: כל מה שמשתנה בדף אחד משתנה גם באחרים. בעזרת פיצול החבורה של Roll20 אתם מציבים שחקנים בעותקים שונים, ואז מסתירים או מציגים דברים בכל עותק, כך שכל שחקן רואה רק את מה שהדמות שלו אמורה לראות.',
-        why: 'Roll20 אינו יכול להסתיר אובייקט רק מחלק מהשחקנים בדף אחד. תאורה דינמית נותנת לכל טוקן ראייה משלו, אבל לא "ה-NPC הזה בלתי נראה רק לנוכל". דפים משוקפים עושים זאת.',
+        body: 'SyncPage שומר על דפים מתואמים. דפים בקבוצת סנכרון חולקים את האסימונים, הציורים, הקירות, הדלתות, החלונות, הטקסט והגדרות הדף שלהם: כל מה שמשתנה בדף אחד משתנה גם באחרים. בעזרת פיצול החבורה של Roll20 אתם מציבים שחקנים בעותקים שונים, ואז מסתירים או מציגים דברים בכל עותק, כך שכל שחקן רואה רק את מה שהדמות שלו אמורה לראות.',
+        why: 'Roll20 אינו יכול להסתיר אובייקט רק מחלק מהשחקנים בדף אחד. תאורה דינמית נותנת לכל אסימון ראייה משלו, אבל לא "ה-NPC הזה בלתי נראה רק לנוכל". דפים משוקפים עושים זאת.',
       },
       quickStart: {
         heading: 'התחלה מהירה',
@@ -5813,16 +5813,16 @@ const SyncPageMod = (() => {
           'עברו לדף המפה שלכם והקלידו !syncpage, ואז לחצו על "יצירת קבוצה מהדף הזה".',
           'השתמשו ב"שכפול דף" של Roll20 על הדף הזה (בתפריט של כרטיס הדף). הוא מעתיק אמנות מהמרקטפלייס, דבר שה-API אינו יכול לעשות.',
           'עברו לעותק ולחצו על "הוספת הדף הזה לקבוצה". SyncPage מצמיד את האובייקטים התואמים ומעתיק כל מה שחסר.',
-          'פתחו את כרטיס "שחקנים" כדי להעביר שחקנים לעותק, ואז בחרו טוקנים והסתירו אותם בדף אחד.',
+          'פתחו את כרטיס "שחקנים" כדי להעביר שחקנים לעותק, ואז בחרו אסימונים והסתירו אותם בדף אחד.',
         ],
       },
       mirroring: {
         heading: 'מה משוקף',
         points: [
-          'טוקנים (כולל אורות של Jumpgate), טקסט, ציורים של Legacy ושל Jumpgate, קירות מכל הסוגים, דלתות וחלונות.',
+          'אסימונים (כולל אורות של Jumpgate), טקסט, ציורים של Legacy ושל Jumpgate, קירות מכל הסוגים, דלתות וחלונות.',
           'אובייקטים חדשים, שינויים ומחיקות, בשני הכיוונים. מחיקות פועלות לפי ההגדרה "כשאובייקט נמחק".',
           'הגדרות דף כמו תאורה, רשת וגודל, אלא אם כובו או נשמרו לכל דף.',
-          'אפשר להחריג שכבות לכל קבוצה, ולשמור מאפייני טוקן כמו ראייה לכל דף.',
+          'אפשר להחריג שכבות לכל קבוצה, ולשמור מאפייני אסימון כמו ראייה לכל דף.',
           'שינויים שמודים אחרים עושים דרך TokenMod משוקפים גם הם. מודים אחרים יכולים לקרוא ל-SyncPage.notify; התיקון תופס את השאר.',
           'כאשר "כשאובייקט נמחק" מוגדר ל"לשאול", SyncPage שולח בלחישה כרטיס כשמשהו נמחק בדף אחד, עם הכפתורים "מחיקה בכל מקום", "השארת האחרים" ו"ביטול".',
           'אובייקטים בדף שמצטרף לקבוצה שאינם תואמים לשום דבר מטופלים לפי ההגדרה "אובייקטים ללא התאמה". כשהיא מוגדרת ל"לשאול", מופיע כרטיס שבו בוחרים לכל אובייקט "העתקה" או "השארה כאן", או לכולם יחד "העתקת הכול" או "השארת הכול כאן".',
@@ -5831,9 +5831,9 @@ const SyncPageMod = (() => {
       visibility: {
         heading: 'הסתרה לפי דף',
         points: [
-          'בחרו טוקנים והשתמשו ב"הסתרה כאן", ב"הסתרה בדפים אחרים", או בטבלה שבכרטיס השחקנים.',
+          'בחרו אסימונים והשתמשו ב"הסתרה כאן", ב"הסתרה בדפים אחרים", או בטבלה שבכרטיס השחקנים.',
           'רק העותק של אותו דף מוסתר. שינויים מדפים אחרים לעולם אינם מבטלים את ההסתרה.',
-          'מצב שכבת ה-GM מעביר את העותק לשכבת ה-GM. מצב הסרה מוחק אותו ויוצר אותו מחדש כשהוא מוצג, כך שלא נשאר בדף דבר שהשחקנים יכולים למצוא.',
+          'מצב שכבת המנחה מעביר את העותק לשכבת המנחה. מצב הסרה מוחק אותו ויוצר אותו מחדש כשהוא מוצג, כך שלא נשאר בדף דבר שהשחקנים יכולים למצוא.',
         ],
       },
       players: {
@@ -5841,7 +5841,7 @@ const SyncPageMod = (() => {
         points: [
           'כרטיס השחקנים מציג כל שחקן ואת הדף שבו הוא נמצא, עם כפתור לכל דף כדי להעביר אותו (פיצול החבורה).',
           '"כולם אל…" מאסף את השחקנים בדף אחד ושומר היכן היו; "שחזור פריסה" מחזיר אותם.',
-          'בחרו טוקנים לפני פתיחת הכרטיס כדי לקבל רשת של העותקים שלהם: לחצו על דף כדי להסתיר או להציג שם את הטוקן.',
+          'בחרו אסימונים לפני פתיחת הכרטיס כדי לקבל רשת של העותקים שלהם: לחצו על דף כדי להסתיר או להציג שם את האסימון.',
           'כאשר "מי רשאי לפתוח את כרטיס השחקנים" מוגדר ל"גם שחקנים", שחקן שמקליד !syncpage מקבל הודעה באיזה דף הוא נמצא.',
         ],
       },
@@ -5898,14 +5898,14 @@ const SyncPageMod = (() => {
         points: [
           'דף ששמו מסתיים ב-"_synced" מצטרף לקבוצה עם הדף בעל אותו שם בלי הסיומת, שהופך למקור. אפשר לשנות את שמות הדפים אחר כך.',
           'קישורים ישנים נשמרים; כל השאר מוצמד לפי מיקום ותמונה.',
-          'דגלי Show/Hide בהערות GM הופכים לעותקים מוסתרים, וטקסט הדגל מוסר מהערות GM.',
+          'דגלי Show/Hide בהערות המנחה הופכים לעותקים מוסתרים, וטקסט הדגל מוסר מהערות המנחה.',
           'פקודה מותאמת מההגדרות הישנות עדיין עובדת. "True Copy" הוסר: השתמשו ב"שכפול דף".',
         ],
       },
       troubleshooting: {
         heading: 'פתרון בעיות',
         points: [
-          'טוקן הועתק עם תמונה שגויה: ה-API אינו יכול להעתיק אמנות מהמרקטפלייס. צרו את העותק בעזרת "שכפול דף" והוסיפו אותו לקבוצה.',
+          'אסימון הועתק עם תמונה שגויה: ה-API אינו יכול להעתיק אמנות מהמרקטפלייס. צרו את העותק בעזרת "שכפול דף" והוסיפו אותו לקבוצה.',
           'עותקים לא מתואמים אחרי שמוד אחר שינה דברים: הריצו תיקון, או בקשו מכותב המוד לקרוא ל-SyncPage.notify.',
           'רוצים לסדר עותק אחד מחדש בכוונה? השהו את הקבוצה, בצעו את השינויים, ואז לחצו "המשך" ובחרו לא לתקן.',
         ],
@@ -5993,7 +5993,7 @@ const SyncPageMod = (() => {
       resumed: 'A(z) „{name}” tükrözése újra fut. {count} eltérés található.',
       settingsReset: 'A beállítások visszaálltak az alapértelmezettre.',
       resetMoved: 'Az alapértelmezett beállítások visszaállításához használd ezt: {command}.',
-      handouts: 'A súgó- és parancspult-segédletek újra elkészültek.',
+      handouts: 'A súgó- és parancspult-segédanyagok újra elkészültek.',
       pruned: 'Rendrakás: {links} üres kapcsolat, {pages} hiányzó oldal.',
       startRepair:
         '{name}: {drifted} eltérő, {recreated} újra létrehozva, {removed} eltávolítva, {mirrored} új objektum másolva.',
@@ -6144,7 +6144,7 @@ const SyncPageMod = (() => {
       copyAll: 'Összes másolása',
       keepAll: 'Mind marad itt',
       unlink: 'Leválasztás',
-      rebuild: 'Segédletek újraépítése',
+      rebuild: 'Segédanyagok újraépítése',
     },
     settings: {
       deleteMode: 'Objektum törlésekor',
@@ -6185,7 +6185,7 @@ const SyncPageMod = (() => {
         'Amikor az API-sandbox elindul: csendes javítás, javítás jelentéssel, vagy semmi.',
       playerMenu: 'Csak a KM, vagy a játékosok is megkérdezhetik, melyik oldalon vannak.',
       recycleSize: 'Hány eltávolítást őriz meg csoportonként a Visszavonás számára.',
-      language: 'A menük, üzenetek és segédletek nyelve.',
+      language: 'A menük, üzenetek és segédanyagok nyelve.',
       showReadyMessage:
         'Az API-sandbox minden indulásakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
     },
@@ -6258,11 +6258,11 @@ const SyncPageMod = (() => {
       settings: 'Megmutatja a beállításokat, globálisan vagy egy csoportra.',
       set: 'Módosít egy beállítást. A listák +name vagy -name formát fogadnak.',
       settingsReset: 'Visszaállítja az alapértelmezett beállításokat (előbb rákérdez).',
-      handouts: 'Újraépíti a súgó- és parancspult-segédleteket.',
+      handouts: 'Újraépíti a súgó- és parancspult-segédanyagokat.',
       help: 'Megmutatja ezt a listát.',
       ids: 'Ezekre az objektumokra hat a kijelöltek helyett.',
       page: 'Erre az oldalra hat ahelyett, amelyiket nézed.',
-      footer: 'A(z) {help} segédlet mindent elmagyaráz; a(z) {deck} gombokat tartalmaz.',
+      footer: 'A(z) {help} segédanyag mindent elmagyaráz; a(z) {deck} gombokat tartalmaz.',
     },
     deck: {
       title: 'Parancspult',
@@ -6274,7 +6274,7 @@ const SyncPageMod = (() => {
       selectedTitle: 'Kijelölt objektumok',
       selectedDesc: 'A kijelölt objektumok másolatainak elrejtése vagy megjelenítése.',
       toolsTitle: 'Eszközök',
-      toolsDesc: 'Javítás, visszavonás, szünet és segédletek.',
+      toolsDesc: 'Javítás, visszavonás, szünet és segédanyagok.',
       footer: 'A SyncPage működéséről lásd: {help}.',
     },
     handout: {
@@ -6392,7 +6392,7 @@ const SyncPageMod = (() => {
       },
       languages: {
         heading: 'Nyelvek',
-        body: 'A nyelvet a beállításkártyán állíthatod be. A menük, az üzenetek és ezek a segédletek ezen a nyelven jelennek meg.',
+        body: 'A nyelvet a beállításkártyán állíthatod be. A menük, az üzenetek és ezek a segédanyagok ezen a nyelven jelennek meg.',
         colLanguage: 'Nyelv',
         colNative: 'Saját név',
         colCode: 'Kód',
@@ -6472,7 +6472,7 @@ const SyncPageMod = (() => {
       resumed: 'Il rispecchiamento di «{name}» è di nuovo attivo. Differenze trovate: {count}.',
       settingsReset: 'Impostazioni riportate ai valori predefiniti.',
       resetMoved: 'Usa {command} per ripristinare le impostazioni predefinite.',
-      handouts: 'Le dispense Help e Command Deck sono state ricreate.',
+      handouts: 'Le dispense Aiuto e Pannello comandi sono state ricreate.',
       pruned: 'Pulizia: collegamenti vuoti {links}, pagine mancanti {pages}.',
       startRepair:
         '{name}: disallineati {drifted}, ricreati {recreated}, rimossi {removed}, nuovi oggetti copiati {mirrored}.',
@@ -6737,7 +6737,7 @@ const SyncPageMod = (() => {
       settings: 'Mostra le impostazioni, globali o di un gruppo.',
       set: "Cambia un'impostazione. Le liste accettano +name o -name.",
       settingsReset: 'Ripristina le impostazioni predefinite (chiede conferma).',
-      handouts: 'Ricrea le dispense Help e Command Deck.',
+      handouts: 'Ricrea le dispense Aiuto e Pannello comandi.',
       help: 'Mostra questo elenco.',
       ids: 'Agisce su questi oggetti invece che su quelli selezionati.',
       page: 'Agisce su questa pagina invece che su quella visualizzata.',
@@ -7889,7 +7889,7 @@ const SyncPageMod = (() => {
       resumed: 'Odzwierciedlanie grupy „{name}” znów działa. Znalezione różnice: {count}.',
       settingsReset: 'Przywrócono domyślne ustawienia.',
       resetMoved: 'Użyj {command}, aby przywrócić domyślne ustawienia.',
-      handouts: 'Odtworzono notatki z pomocą i panelem poleceń.',
+      handouts: 'Odtworzono materiały z pomocą i panelem poleceń.',
       pruned: 'Uporządkowano: puste powiązania: {links}, brakujące strony: {pages}.',
       startRepair:
         '{name}: rozsynchronizowane: {drifted}, odtworzone: {recreated}, usunięte: {removed}, skopiowane nowe obiekty: {mirrored}.',
@@ -7942,7 +7942,7 @@ const SyncPageMod = (() => {
       elsewhere: 'poza tą grupą',
       visibility: 'Zaznaczone obiekty: kliknij, aby ukryć lub pokazać na stronie',
       selectHint:
-        'Zaznacz tokeny i otwórz tę kartę ponownie, aby ukrywać lub pokazywać je strona po stronie.',
+        'Zaznacz żetony i otwórz tę kartę ponownie, aby ukrywać lub pokazywać je strona po stronie.',
       shown: 'widoczne',
       hidden: 'ukryte',
       layoutSaved: 'Zapamiętano układ graczy (liczba: {count}).',
@@ -7980,7 +7980,7 @@ const SyncPageMod = (() => {
       days: '{count} dni temu',
     },
     types: {
-      graphic: 'Token',
+      graphic: 'Żeton',
       text: 'Tekst',
       path: 'Rysunek',
       pathv2: 'Rysunek',
@@ -8041,14 +8041,14 @@ const SyncPageMod = (() => {
       copyAll: 'Kopiuj wszystkie',
       keepAll: 'Zostaw wszystkie tutaj',
       unlink: 'Odłącz',
-      rebuild: 'Odtwórz notatki',
+      rebuild: 'Odtwórz materiały',
     },
     settings: {
       deleteMode: 'Gdy obiekt zostanie usunięty',
       hideMode: 'Sposób ukrywania kopii',
       pairLeftovers: 'Obiekty bez dopasowania',
       newObjects: 'Nowe obiekty',
-      localProps: 'Osobne dla strony (tokeny)',
+      localProps: 'Osobne dla strony (żetony)',
       localPageSettings: 'Osobne dla strony (ustawienia strony)',
       excludeLayers: 'Warstwy bez synchronizacji',
       syncPageSettings: 'Odzwierciedlaj ustawienia strony',
@@ -8072,7 +8072,7 @@ const SyncPageMod = (() => {
       newObjects:
         'Odzwierciedlaj: kopiowane są obiekty utworzone na dowolnej stronie. Tylko źródło: kopiowane są tylko obiekty utworzone na stronie źródłowej.',
       localProps:
-        'Właściwości tokenów, które każda strona zachowuje dla siebie, np. widzenie dla jednego gracza.',
+        'Właściwości żetonów, które każda strona zachowuje dla siebie, np. widzenie dla jednego gracza.',
       localPageSettings:
         'Ustawienia strony, które każda strona zachowuje dla siebie, np. ciemność dla jednej grupy graczy.',
       excludeLayers: 'Obiekty na tych warstwach zostają na swojej stronie.',
@@ -8082,7 +8082,7 @@ const SyncPageMod = (() => {
         'Przy uruchomieniu piaskownicy API: napraw po cichu, napraw i zgłoś albo nic nie rób.',
       playerMenu: 'Tylko MG albo gracze też mogą sprawdzić, na której stronie są.',
       recycleSize: 'Ile usunięć każda grupa przechowuje dla funkcji Cofnij.',
-      language: 'Język menu, komunikatów i notatek.',
+      language: 'Język menu, komunikatów i materiałów.',
       showReadyMessage:
         'Przy każdym uruchomieniu piaskownicy API szepcze MG krótką kartę z przyciskami Menu, Pomoc i Ustawienia.',
     },
@@ -8119,7 +8119,7 @@ const SyncPageMod = (() => {
       },
       excludeLayers: {
         map: 'Mapa',
-        objects: 'Tokeny',
+        objects: 'Żetony',
         gmlayer: 'MG',
         foreground: 'Pierwszy plan',
         walls: 'Ściany',
@@ -8137,7 +8137,7 @@ const SyncPageMod = (() => {
       groupSource: 'Ustawia tę stronę jako źródło grupy (wzorzec dla napraw).',
       groupDelete: 'Usuwa grupę (najpierw pyta). Obiekty zostają.',
       players:
-        'Pokazuje, kto jest na której stronie, z przyciskami do przenoszenia graczy oraz ukrywania i pokazywania zaznaczonych tokenów na każdej stronie.',
+        'Pokazuje, kto jest na której stronie, z przyciskami do przenoszenia graczy oraz ukrywania i pokazywania zaznaczonych żetonów na każdej stronie.',
       move: 'Przenosi jednego gracza na stronę (rozdzielenie drużyny).',
       moveAll: 'Przenosi wszystkich graczy z grupy na jedną stronę i zapamiętuje, gdzie byli.',
       layout: 'Zapamiętuje lub przywraca, na której stronie jest każdy gracz.',
@@ -8153,11 +8153,11 @@ const SyncPageMod = (() => {
       settings: 'Pokazuje ustawienia, globalne lub jednej grupy.',
       set: 'Zmienia ustawienie. Listy przyjmują +name lub -name.',
       settingsReset: 'Przywraca domyślne ustawienia (najpierw pyta).',
-      handouts: 'Odtwarza notatki z pomocą i panelem poleceń.',
+      handouts: 'Odtwarza materiały z pomocą i panelem poleceń.',
       help: 'Pokazuje tę listę.',
       ids: 'Działa na tych obiektach zamiast na zaznaczonych.',
       page: 'Działa na tej stronie zamiast na tej, którą oglądasz.',
-      footer: 'Notatka {help} wyjaśnia wszystko, a w {deck} są przyciski.',
+      footer: 'Materiał {help} wyjaśnia wszystko, a w {deck} są przyciski.',
     },
     deck: {
       title: 'Panel poleceń',
@@ -8168,7 +8168,7 @@ const SyncPageMod = (() => {
       selectedTitle: 'Zaznaczone obiekty',
       selectedDesc: 'Ukryj lub pokaż kopie zaznaczonych obiektów.',
       toolsTitle: 'Narzędzia',
-      toolsDesc: 'Naprawa, cofanie, wstrzymanie i notatki.',
+      toolsDesc: 'Naprawa, cofanie, wstrzymanie i materiały.',
       footer: 'Zobacz {help}, aby dowiedzieć się, jak działa SyncPage.',
     },
     handout: {
@@ -8177,8 +8177,8 @@ const SyncPageMod = (() => {
       footer: 'Otwórz {deck}, aby użyć przycisków.',
       overview: {
         heading: 'Przegląd',
-        body: 'SyncPage dba o to, by strony były ze sobą zgodne. Strony w grupie synchronizacji współdzielą tokeny, rysunki, ściany, drzwi, okna, teksty i ustawienia strony: co zmienia się na jednej stronie, zmienia się na pozostałych. Dzięki funkcji Roll20 rozdzielania drużyny umieszczasz graczy na różnych kopiach, a potem ukrywasz lub pokazujesz elementy na każdej kopii osobno, tak aby każdy gracz widział tylko to, co powinna widzieć jego postać.',
-        why: 'Roll20 nie potrafi ukryć obiektu tylko przed niektórymi graczami na jednej stronie. Dynamiczne oświetlenie daje każdemu tokenowi własne widzenie, ale nie „ten BN jest niewidzialny tylko dla łotrzyka”. Odzwierciedlone strony to umożliwiają.',
+        body: 'SyncPage dba o to, by strony były ze sobą zgodne. Strony w grupie synchronizacji współdzielą żetony, rysunki, ściany, drzwi, okna, teksty i ustawienia strony: co zmienia się na jednej stronie, zmienia się na pozostałych. Dzięki funkcji Roll20 rozdzielania drużyny umieszczasz graczy na różnych kopiach, a potem ukrywasz lub pokazujesz elementy na każdej kopii osobno, tak aby każdy gracz widział tylko to, co powinna widzieć jego postać.',
+        why: 'Roll20 nie potrafi ukryć obiektu tylko przed niektórymi graczami na jednej stronie. Dynamiczne oświetlenie daje każdemu żetonowi własne widzenie, ale nie „ten BN jest niewidzialny tylko dla łotrzyka”. Odzwierciedlone strony to umożliwiają.',
       },
       quickStart: {
         heading: 'Szybki start',
@@ -8186,16 +8186,16 @@ const SyncPageMod = (() => {
           'Przejdź do strony mapy i wpisz !syncpage, a potem kliknij „Utwórz grupę z tej strony”.',
           'Użyj na tej stronie opcji Roll20 Duplikuj stronę (menu karty strony). Kopiuje ona grafiki z marketplace, czego API nie potrafi.',
           'Przejdź do kopii i kliknij „Dodaj tę stronę do grupy”. SyncPage paruje pasujące obiekty i kopiuje wszystko, czego brakuje.',
-          'Otwórz kartę Gracze, aby przenieść graczy na kopię, a potem zaznacz tokeny i ukryj je na jednej stronie.',
+          'Otwórz kartę Gracze, aby przenieść graczy na kopię, a potem zaznacz żetony i ukryj je na jednej stronie.',
         ],
       },
       mirroring: {
         heading: 'Co jest odzwierciedlane',
         points: [
-          'Tokeny (w tym światła Jumpgate), teksty, rysunki Legacy i Jumpgate, ściany każdego rodzaju, drzwi i okna.',
+          'Żetony (w tym światła Jumpgate), teksty, rysunki Legacy i Jumpgate, ściany każdego rodzaju, drzwi i okna.',
           'Nowe obiekty, zmiany i usunięcia, w obu kierunkach. Usunięcia działają według ustawienia „Gdy obiekt zostanie usunięty”.',
           'Ustawienia strony, takie jak oświetlenie, siatka i rozmiar, chyba że są wyłączone lub zachowane osobno dla strony.',
-          'Warstwy można wyłączyć dla grupy, a właściwości tokenów, takie jak widzenie, można zachować osobno dla każdej strony.',
+          'Warstwy można wyłączyć dla grupy, a właściwości żetonów, takie jak widzenie, można zachować osobno dla każdej strony.',
           'Zmiany, które inne Mody wprowadzają przez TokenMod, też są odzwierciedlane. Inne Mody mogą wywołać SyncPage.notify; naprawa wyłapie resztę.',
           'Jeśli ustawienie „Gdy obiekt zostanie usunięty” ma wartość „Pytaj”, SyncPage szepcze kartę, gdy coś zostanie usunięte na jednej stronie: Usuń wszędzie, Zostaw pozostałe lub Cofnij.',
           'Obiekty na stronie dołączanej do grupy, które do niczego nie pasują, podlegają ustawieniu „Obiekty bez dopasowania”. Przy wartości „Pytaj” karta proponuje dla każdego obiektu: Kopiuj lub Zostaw tutaj, albo Kopiuj wszystkie i Zostaw wszystkie tutaj.',
@@ -8204,7 +8204,7 @@ const SyncPageMod = (() => {
       visibility: {
         heading: 'Ukrywanie na stronach',
         points: [
-          'Zaznacz tokeny i użyj Ukryj tutaj, Ukryj na innych stronach lub siatki na karcie Gracze.',
+          'Zaznacz żetony i użyj Ukryj tutaj, Ukryj na innych stronach lub siatki na karcie Gracze.',
           'Ukrywana jest tylko kopia z tej strony. Zmiany z innych stron nigdy nie cofają ukrycia.',
           'Tryb Warstwa MG przenosi kopię na warstwę MG. Tryb Usuń usuwa ją i tworzy na nowo przy pokazaniu, więc na stronie nie zostaje nic, co gracze mogliby znaleźć.',
         ],
@@ -8214,7 +8214,7 @@ const SyncPageMod = (() => {
         points: [
           'Karta Gracze wymienia każdego gracza i stronę, na której jest, z przyciskiem dla każdej strony, aby go przenieść (rozdzielenie drużyny).',
           '„Wszyscy na” zbiera graczy na jednej stronie i zapamiętuje, gdzie byli; „Przywróć układ” odsyła ich z powrotem.',
-          'Zaznacz tokeny przed otwarciem karty, aby zobaczyć siatkę ich kopii: kliknij stronę, aby ukryć lub pokazać na niej token.',
+          'Zaznacz żetony przed otwarciem karty, aby zobaczyć siatkę ich kopii: kliknij stronę, aby ukryć lub pokazać na niej żeton.',
           'Jeśli ustawienie „Kto może otworzyć kartę graczy” ma wartość „Też gracze”, gracz, który wpisze !syncpage, dowie się, na której stronie jest.',
         ],
       },
@@ -8279,14 +8279,14 @@ const SyncPageMod = (() => {
       troubleshooting: {
         heading: 'Rozwiązywanie problemów',
         points: [
-          'Token skopiowany z niewłaściwym obrazem: API nie potrafi kopiować grafik z marketplace. Zrób kopię opcją Duplikuj stronę i dodaj ją do grupy.',
+          'Żeton skopiowany z niewłaściwym obrazem: API nie potrafi kopiować grafik z marketplace. Zrób kopię opcją Duplikuj stronę i dodaj ją do grupy.',
           'Kopie rozsynchronizowane po zmianach innego Moda: uruchom Napraw albo poproś autora tego Moda o wywołanie SyncPage.notify.',
           'Chcesz celowo przestawić jedną kopię? Wstrzymaj grupę, wprowadź zmiany, potem kliknij Wznów i zrezygnuj z naprawy.',
         ],
       },
       languages: {
         heading: 'Języki',
-        body: 'Ustaw język na karcie ustawień. Menu, komunikaty i te notatki będą go używać.',
+        body: 'Ustaw język na karcie ustawień. Menu, komunikaty i te materiały będą go używać.',
         colLanguage: 'Język',
         colNative: 'Nazwa rodzima',
         colCode: 'Kod',
@@ -8365,7 +8365,7 @@ const SyncPageMod = (() => {
       resumed: 'O espelhamento de «{name}» está de novo ativo. Encontrada(s) {count} diferença(s).',
       settingsReset: 'As definições foram repostas para as predefinições.',
       resetMoved: 'Usa {command} para repor as definições predefinidas.',
-      handouts: 'Os folhetos Help e Command Deck foram reconstruídos.',
+      handouts: 'Os folhetos Ajuda e Painel de comandos foram reconstruídos.',
       pruned: 'Limpeza feita: {links} vínculo(s) vazio(s), {pages} página(s) em falta.',
       startRepair:
         '{name}: {drifted} dessincronizado(s), {recreated} recriado(s), {removed} removido(s), {mirrored} objeto(s) novo(s) copiado(s).',
@@ -8629,7 +8629,7 @@ const SyncPageMod = (() => {
       settings: 'Mostra as definições, globais ou de um grupo.',
       set: 'Altera uma definição. As listas aceitam +name ou -name.',
       settingsReset: 'Repõe as definições predefinidas (pede confirmação).',
-      handouts: 'Reconstrói os folhetos Help e Command Deck.',
+      handouts: 'Reconstrói os folhetos Ajuda e Painel de comandos.',
       help: 'Mostra esta lista.',
       ids: 'Atua sobre estes objetos em vez dos selecionados.',
       page: 'Atua sobre esta página em vez da que estás a ver.',
@@ -8842,7 +8842,7 @@ const SyncPageMod = (() => {
       resumed: 'O espelhamento de “{name}” está ativo de novo. {count} diferença(s) encontrada(s).',
       settingsReset: 'As configurações voltaram ao padrão.',
       resetMoved: 'Use {command} para restaurar as configurações padrão.',
-      handouts: 'Os folhetos Help e Command Deck foram recriados.',
+      handouts: 'Os folhetos Ajuda e Painel de comandos foram recriados.',
       pruned: 'Limpeza feita: {links} vínculo(s) vazio(s), {pages} página(s) inexistente(s).',
       startRepair:
         '{name}: {drifted} dessincronizado(s), {recreated} recriado(s), {removed} removido(s), {mirrored} objeto(s) novo(s) copiado(s).',
@@ -9106,7 +9106,7 @@ const SyncPageMod = (() => {
       settings: 'Mostra as configurações, globais ou de um grupo.',
       set: 'Altera uma configuração. Listas aceitam +name ou -name.',
       settingsReset: 'Restaura as configurações padrão (pede confirmação).',
-      handouts: 'Recria os folhetos Help e Command Deck.',
+      handouts: 'Recria os folhetos Ajuda e Painel de comandos.',
       help: 'Mostra esta lista.',
       ids: 'Age sobre estes objetos em vez dos selecionados.',
       page: 'Age sobre esta página em vez da que você está vendo.',
@@ -9470,7 +9470,7 @@ const SyncPageMod = (() => {
       copyAll: 'Копировать все',
       keepAll: 'Оставить все здесь',
       unlink: 'Отвязать',
-      rebuild: 'Пересоздать материалы',
+      rebuild: 'Пересоздать раздаточные материалы',
     },
     settings: {
       deleteMode: 'При удалении объекта',
@@ -9582,7 +9582,7 @@ const SyncPageMod = (() => {
       help: 'Показать этот список.',
       ids: 'Действовать на эти объекты вместо выбранных.',
       page: 'Действовать на эту страницу вместо той, которую вы смотрите.',
-      footer: 'Материал {help} объясняет всё; в {deck} есть кнопки.',
+      footer: 'Раздаточный материал {help} объясняет всё; в {deck} есть кнопки.',
     },
     deck: {
       title: 'Панель команд',
@@ -9711,7 +9711,7 @@ const SyncPageMod = (() => {
       },
       languages: {
         heading: 'Языки',
-        body: 'Язык задаётся на карточке настроек. На нём выводятся меню, сообщения и эти материалы.',
+        body: 'Язык задаётся на карточке настроек. На нём выводятся меню, сообщения и эти раздаточные материалы.',
         colLanguage: 'Язык',
         colNative: 'Родное название',
         colCode: 'Код',
@@ -9791,7 +9791,7 @@ const SyncPageMod = (() => {
         'La réplica de «{name}» vuelve a estar activa. Se han encontrado {count} diferencia(s).',
       settingsReset: 'Se han restablecido los ajustes predeterminados.',
       resetMoved: 'Usa {command} para restablecer los ajustes predeterminados.',
-      handouts: 'Se han reconstruido los folletos Help y Command Deck.',
+      handouts: 'Se han reconstruido los documentos Ayuda y Panel de comandos.',
       pruned: 'Limpieza hecha: {links} vínculo(s) vacío(s), {pages} página(s) que faltaban.',
       startRepair:
         '{name}: {drifted} desajustado(s), {recreated} recreado(s), {removed} eliminado(s), {mirrored} objeto(s) nuevo(s) copiado(s).',
@@ -9942,7 +9942,7 @@ const SyncPageMod = (() => {
       copyAll: 'Copiar todo',
       keepAll: 'Dejar todo aquí',
       unlink: 'Desvincular',
-      rebuild: 'Reconstruir folletos',
+      rebuild: 'Reconstruir documentos',
     },
     settings: {
       deleteMode: 'Al eliminar un objeto',
@@ -9983,7 +9983,7 @@ const SyncPageMod = (() => {
         'Cuando se inicia el sandbox: reparar en silencio, reparar e informar, o no hacer nada.',
       playerMenu: 'Solo el DJ, o también los jugadores pueden preguntar en qué página están.',
       recycleSize: 'Cuántas eliminaciones guarda cada grupo para Deshacer.',
-      language: 'Idioma de los menús, mensajes y folletos.',
+      language: 'Idioma de los menús, mensajes y documentos.',
       showReadyMessage:
         'Susurra al DJ una tarjeta breve con los botones Menú, Ayuda y Ajustes cada vez que se inicia el sandbox de la API.',
     },
@@ -10057,11 +10057,11 @@ const SyncPageMod = (() => {
       settings: 'Muestra los ajustes, globales o de un grupo.',
       set: 'Cambia un ajuste. Las listas admiten +name o -name.',
       settingsReset: 'Restablece los ajustes predeterminados (pregunta antes).',
-      handouts: 'Reconstruye los folletos Help y Command Deck.',
+      handouts: 'Reconstruye los documentos Ayuda y Panel de comandos.',
       help: 'Muestra esta lista.',
       ids: 'Actúa sobre estos objetos en lugar de los seleccionados.',
       page: 'Actúa sobre esta página en lugar de la que estás viendo.',
-      footer: 'El folleto {help} lo explica todo; {deck} tiene botones.',
+      footer: 'El documento {help} lo explica todo; {deck} tiene botones.',
     },
     deck: {
       title: 'Panel de comandos',
@@ -10072,7 +10072,7 @@ const SyncPageMod = (() => {
       selectedTitle: 'Objetos seleccionados',
       selectedDesc: 'Oculta o muestra las copias de los objetos seleccionados.',
       toolsTitle: 'Herramientas',
-      toolsDesc: 'Reparar, deshacer, pausar y folletos.',
+      toolsDesc: 'Reparar, deshacer, pausar y documentos.',
       footer: 'Consulta {help} para saber cómo funciona SyncPage.',
     },
     handout: {
@@ -10189,7 +10189,7 @@ const SyncPageMod = (() => {
       },
       languages: {
         heading: 'Idiomas',
-        body: 'Elige el idioma en la tarjeta de ajustes. Los menús, los mensajes y estos folletos lo siguen.',
+        body: 'Elige el idioma en la tarjeta de ajustes. Los menús, los mensajes y estos documentos lo siguen.',
         colLanguage: 'Idioma',
         colNative: 'Nombre nativo',
         colCode: 'Código',
@@ -10742,7 +10742,7 @@ const SyncPageMod = (() => {
       resumed: '"{name}" için yansıtma yeniden açık. {count} fark bulundu.',
       settingsReset: 'Ayarlar varsayılanlarına döndürüldü.',
       resetMoved: 'Varsayılan ayarlara dönmek için {command} kullanın.',
-      handouts: 'Yardım ve Komut Paneli notları yeniden oluşturuldu.',
+      handouts: 'Yardım ve Komut Paneli belgeleri yeniden oluşturuldu.',
       pruned: 'Toparlandı: {links} boş bağlantı, {pages} eksik sayfa.',
       startRepair:
         '{name}: {drifted} sapmış, {recreated} yeniden oluşturuldu, {removed} kaldırıldı, {mirrored} yeni nesne kopyalandı.',
@@ -10893,7 +10893,7 @@ const SyncPageMod = (() => {
       copyAll: 'Hepsini kopyala',
       keepAll: 'Hepsini burada tut',
       unlink: 'Bağlantıyı kaldır',
-      rebuild: 'Notları yenile',
+      rebuild: 'Belgeleri yenile',
     },
     settings: {
       deleteMode: 'Bir nesne silindiğinde',
@@ -10934,7 +10934,7 @@ const SyncPageMod = (() => {
         "API sandbox'ı başladığında: sessizce onar, onar ve bildir ya da hiçbir şey yapma.",
       playerMenu: 'Yalnızca GM ya da oyuncular da hangi sayfada olduklarını sorabilir.',
       recycleSize: 'Her grubun Geri Al için sakladığı kaldırma sayısı.',
-      language: 'Menülerin, mesajların ve notların dili.',
+      language: 'Menülerin, mesajların ve belgelerin dili.',
       showReadyMessage:
         "API sandbox'ı her başladığında GM'ye Menü, Yardım ve Ayarlar düğmeli kısa bir kart fısıldar.",
     },
@@ -11006,11 +11006,11 @@ const SyncPageMod = (() => {
       settings: 'Ayarları genel olarak veya bir grup için gösterir.',
       set: 'Bir ayarı değiştirir. Listeler +name veya -name alır.',
       settingsReset: 'Varsayılan ayarlara döner (önce sorar).',
-      handouts: 'Yardım ve Komut Paneli notlarını yeniden oluşturur.',
+      handouts: 'Yardım ve Komut Paneli belgelerini yeniden oluşturur.',
       help: 'Bu listeyi gösterir.',
       ids: 'Seçili nesneler yerine bu nesnelere uygular.',
       page: 'Baktığınız sayfa yerine bu sayfaya uygular.',
-      footer: '{help} notu her şeyi açıklar; {deck} düğmeler içerir.',
+      footer: '{help} belgesi her şeyi açıklar; {deck} düğmeler içerir.',
     },
     deck: {
       title: 'Komut Paneli',
@@ -11021,13 +11021,13 @@ const SyncPageMod = (() => {
       selectedTitle: 'Seçili nesneler',
       selectedDesc: 'Seçili nesnelerin kopyalarını gizleyin veya gösterin.',
       toolsTitle: 'Araçlar',
-      toolsDesc: 'Onarım, geri alma, duraklatma ve notlar.',
-      footer: "SyncPage'in nasıl çalıştığı için {help} notuna bakın.",
+      toolsDesc: 'Onarım, geri alma, duraklatma ve belgeler.',
+      footer: "SyncPage'in nasıl çalıştığı için {help} belgesine bakın.",
     },
     handout: {
       versionLabel: 'Sürüm',
       subtitle: 'Bölünmüş ekipler için bağlı sayfalar',
-      footer: 'Düğmeler için {deck} notunu açın.',
+      footer: 'Düğmeler için {deck} belgesini açın.',
       overview: {
         heading: 'Genel bakış',
         body: "SyncPage sayfaları uyum içinde tutar. Bir eşitleme grubundaki sayfalar token'larını, çizimlerini, duvarlarını, kapılarını, pencerelerini, metinlerini ve sayfa ayarlarını paylaşır: bir sayfada ne değişirse diğerlerinde de değişir. Roll20'nin ekibi bölme özelliğiyle oyuncuları farklı kopyalara koyar, sonra her kopyada bir şeyleri gizler veya gösterirsiniz; böylece her oyuncu yalnızca karakterinin görmesi gerekeni görür.",
@@ -11139,7 +11139,7 @@ const SyncPageMod = (() => {
       },
       languages: {
         heading: 'Diller',
-        body: 'Dili ayarlar kartında seçin. Menüler, mesajlar ve bu notlar o dilde gösterilir.',
+        body: 'Dili ayarlar kartında seçin. Menüler, mesajlar ve bu belgeler o dilde gösterilir.',
         colLanguage: 'Dil',
         colNative: 'Yerel adı',
         colCode: 'Kod',
@@ -11370,7 +11370,7 @@ const SyncPageMod = (() => {
       copyAll: 'Копіювати всі',
       keepAll: 'Залишити всі тут',
       unlink: 'Відвʼязати',
-      rebuild: 'Оновити матеріали',
+      rebuild: 'Оновити роздаткові матеріали',
     },
     settings: {
       deleteMode: 'Коли обʼєкт видалено',
@@ -11480,7 +11480,7 @@ const SyncPageMod = (() => {
       help: 'Показати цей список.',
       ids: 'Діяти на ці обʼєкти замість вибраних.',
       page: 'Діяти на цю сторінку замість тієї, яку ви переглядаєте.',
-      footer: 'Матеріал {help} пояснює все; у {deck} є кнопки.',
+      footer: 'Роздатковий матеріал {help} пояснює все; у {deck} є кнопки.',
     },
     deck: {
       title: 'Панель команд',
@@ -11608,7 +11608,7 @@ const SyncPageMod = (() => {
       },
       languages: {
         heading: 'Мови',
-        body: 'Мову вибирають на картці налаштувань. Меню, повідомлення і ці матеріали показуються цією мовою.',
+        body: 'Мову вибирають на картці налаштувань. Меню, повідомлення і ці роздаткові матеріали показуються цією мовою.',
         colLanguage: 'Мова',
         colNative: 'Власна назва',
         colCode: 'Код',
