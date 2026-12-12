@@ -2,9 +2,10 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { localeProblems } from '../scripts/check-locale.mjs';
 import {
   charCounts,
@@ -24,6 +25,73 @@ test('every locale is complete', () => {
   const run = spawnSync(process.execPath, [CHECK_LOCALE], { encoding: 'utf8' });
   assert.equal(run.status, 0, run.stdout);
   assert.equal((run.stdout.match(/: ok$/gm) || []).length, 23);
+});
+
+// Words that may stay as they are in English: names, and words many
+// languages share with English.
+const KEPT = new Set(
+  [
+    'DeathTracker',
+    'HealthColors',
+    'Roll20',
+    'NPC',
+    'PC',
+    'GM',
+    'HP',
+    'Mod',
+    'Menu',
+    'Status',
+    'Version',
+    'Code',
+    'General',
+    'Marker',
+    'Stable',
+    'Help',
+    'token',
+    'handout',
+  ].map((w) => w.toLowerCase())
+);
+
+/**
+ * Lists the texts of a locale left the same as English, other than kept words,
+ * placeholders and commands.
+ *
+ * @param {object} english English texts.
+ * @param {object} translated Translated texts.
+ * @param {string} [where] Key path.
+ * @returns {string[]} Key paths.
+ */
+function untranslated(english, translated, where = '') {
+  return Object.entries(english).flatMap(([k, a]) => {
+    const path = where ? `${where}.${k}` : k;
+    const b = translated?.[k];
+    if (a && typeof a === 'object') return untranslated(a, b, path);
+    if (typeof a !== 'string' || a !== b) return [];
+    const words = a
+      .replace(/<[^>]*>|`[^`]*`|\{\w+\}|![\w-]+|--[\w-]+|\S+_\S+/g, ' ')
+      .match(/\p{L}+/gu);
+    return (words || []).every((w) => KEPT.has(w.toLowerCase())) ? [] : [path];
+  });
+}
+
+test('no locale keeps English text, other than names and shared words', async () => {
+  const dir = path.join(path.dirname(CHECK_LOCALE), '..', 'src', 'locales', 'locale');
+  const load = async (code) =>
+    (await import(pathToFileURL(path.join(dir, `${code}.js`)).href)).default;
+  const english = await load('en-US');
+  const found = {};
+  for (const file of fs.readdirSync(dir).filter((f) => f !== 'en-US.js')) {
+    const keys = untranslated(english, await load(file.replace(/\.js$/, '')));
+    if (keys.length) found[file] = keys;
+  }
+  assert.deepEqual(found, {});
+  assert.deepEqual(
+    untranslated(
+      { a: 'Command Deck', b: 'NPC', c: '{name}: `--ids`' },
+      { a: 'Command Deck', b: 'NPC', c: '{name}: `--ids`' }
+    ),
+    ['a']
+  );
 });
 
 test('check-locale fails for a locale that does not load', () => {
