@@ -230,28 +230,32 @@ async function translateSingle(text, targetLocale, cache, config, attempt = 0) {
   }
 }
 
+/** Placeholder for a text still being translated; finalizeValue() swaps it for the text. */
+class DeferredTranslation {
+  /** @param {string} text English text, kept until the translation arrives. */
+  constructor(text) {
+    this.value = text;
+  }
+}
+
 /**
  * Creates a mutable translation placeholder that is finalized later.
  *
  * @param {string} sourceValue English source value that needs translation.
  * @param {string} path Key path of the value, for dry runs.
  * @param {Array<{ set: (value: string) => void, text: string, path: string }>} translationTasks Task list used to backfill translated values.
- * @returns {{ readonly value: string }} Deferred wrapper whose `value` is set after translation tasks complete.
+ * @returns {DeferredTranslation} Placeholder whose `value` is set after translation tasks complete.
  */
 function createDeferredTranslation(sourceValue, path, translationTasks) {
-  let translatedValue = sourceValue;
+  const deferred = new DeferredTranslation(sourceValue);
   translationTasks.push({
     text: sourceValue,
     path,
     set: (value) => {
-      translatedValue = value;
+      deferred.value = value;
     },
   });
-  return {
-    get value() {
-      return translatedValue;
-    },
-  };
+  return deferred;
 }
 
 /**
@@ -487,11 +491,12 @@ function finalizeValue(value) {
     return value.map((entry) => finalizeValue(entry));
   }
 
-  if (value && typeof value === 'object') {
-    if ('value' in value && Object.keys(value).length === 1) {
-      return value.value;
-    }
+  // Only placeholders are unwrapped: a group such as { value: 'V' } stays a group.
+  if (value instanceof DeferredTranslation) {
+    return value.value;
+  }
 
+  if (value && typeof value === 'object') {
     const finalized = {};
     for (const [key, entryValue] of Object.entries(value)) {
       finalized[key] = finalizeValue(entryValue);
@@ -853,10 +858,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(process.exitCode || 1);
   }
   if (estimate.strings === 0) {
+    // Still run: texts English has lost are dropped from the translations.
     console.info('[sync-locales] Nothing to translate.');
-    process.exit(0);
-  }
-  if (!dryRun) {
+  } else if (!dryRun) {
     const shouldProceed = await confirmProceed(
       args,
       `[sync-locales] ${estimate.strings} strings to translate in ${estimate.locales} locales, ${concurrency} at a time: about ${estimate.minutes} minute(s), longer if Google asks us to slow down.`

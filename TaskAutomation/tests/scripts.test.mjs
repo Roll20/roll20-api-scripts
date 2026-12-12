@@ -88,6 +88,25 @@ test('sync-locales leaves complete locales alone', async () => {
   assert.deepEqual([wrote, asked], [{}, []]);
 });
 
+test('sync-locales drops what English lost even when nothing needs translating', async () => {
+  const fr = { ...ENGLISH, old: 'Ancien', menu: { ...ENGLISH.menu, gone: 'x' } };
+  const { status, wrote, asked, out } = await sync({ 'en-US': ENGLISH, fr }, '--yes');
+  assert.equal(status, 0, out);
+  assert.deepEqual(asked, []);
+  assert.match(out, /fr: missing 0, translated 0, pruned 2/);
+  assert.deepEqual(wrote, { fr: ENGLISH });
+});
+
+test('sync-locales keeps a group whose only key is value', async () => {
+  const english = { ...ENGLISH, c: { value: 'V' }, d: { value: 'Day' } };
+  const fr = { ...ENGLISH, c: { value: 'V' } };
+  const { status, wrote, asked, out } = await sync({ 'en-US': english, fr }, '--yes');
+  assert.equal(status, 0, out);
+  assert.deepEqual(asked, ['Day']);
+  assert.deepEqual(wrote.fr.c, { value: 'V' });
+  assert.equal(typeof wrote.fr.d, 'object', JSON.stringify(wrote.fr));
+});
+
 test('--keys translates a reworded string again, and everything under a key', async () => {
   const fr = { ...ENGLISH, menu: { title: 'Vieux', hello: 'Vieux {name} --ids' } };
   const locales = { 'en-US': ENGLISH, fr, de: fr };
