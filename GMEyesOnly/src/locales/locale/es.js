@@ -245,7 +245,7 @@ const TRANSLATION = {
     noMods: 'ninguno',
   },
   journal: {
-    rebuilt: 'Documentos de Ayuda, Command Deck, Grupo, Registro y Bandeja de dados reconstruidos.',
+    rebuilt: 'Documentos de Ayuda, Panel de comandos, Grupo, Registro y Bandeja de dados reconstruidos.',
   },
   values: {
     on: 'Sí',
@@ -424,7 +424,7 @@ const TRANSLATION = {
     help: 'Mostrar esta lista.',
   },
   deck: {
-    subtitle: 'Command Deck',
+    subtitle: 'Panel de comandos',
     rollsDesc: 'Tiradas secretas para las fichas seleccionadas, el grupo o los moribundos.',
     diceTitle: 'Dados',
     diceDesc: 'Dados simples, secretos o supersecretos, y las bandejas de dados.',
@@ -446,7 +446,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Inicio rápido',
       steps: [
-        'Escribe !eyesonly (o abre el Command Deck) y haz clic en Comprobar. La comprobación muestra si esta partida tiene las tarjetas de tirada secreta de Roll20.',
+        'Escribe !eyesonly (o abre el Panel de comandos) y haz clic en Comprobar. La comprobación muestra si esta partida tiene las tarjetas de tirada secreta de Roll20.',
         'Selecciona una ficha y haz clic en Tirar por seleccionadas: elige un tipo de tirada, luego la tirada, luego las opciones.',
         'Los jugadores escriben !eyesonly para tirar por sus propios personajes.',
         'Para una tirada de grupo, abre Grupo, marca quién participa y haz clic en una tirada.',

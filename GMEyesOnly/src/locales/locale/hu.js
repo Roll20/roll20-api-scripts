@@ -17,7 +17,7 @@ const TRANSLATION = {
     party: 'Csapat',
     log: 'Titkos dobások naplója',
     trays: 'Kockatálcák',
-    journal: 'Jegyzetek',
+    journal: 'Segédanyagok',
   },
   welcome: {
     body: 'A **GMEyesOnly {version}** készen áll. Nyisd meg a menüt titkos dobásokhoz, vagy futtasd az ellenőrzést, hogy kiderüljön, mutatja-e ez a játék a Roll20 saját titkos dobás kártyáit.',
@@ -187,7 +187,7 @@ const TRANSLATION = {
     none: 'Még nincsenek játékoskarakterek: egy karakter akkor számít, ha egy játékos irányítja, vagy a karakterlapja játékoskarakter-lap.',
     mode: 'A csoportos dobások:',
     packNote: 'Dobások innen: {pack}',
-    open: 'A csapatlista és a csoportos dobás gombjai a jegyzetben vannak:',
+    open: 'A csapatlista és a csoportos dobás gombjai a segédanyagban vannak:',
   },
   tray: {
     title: 'Titkos kockatálca',
@@ -244,7 +244,7 @@ const TRANSLATION = {
     noMods: 'nincs',
   },
   journal: {
-    rebuilt: 'A Súgó, Parancspult, Csapat, Napló és Kockatálca jegyzetek újraépítve.',
+    rebuilt: 'A Súgó, Parancspult, Csapat, Napló és Kockatálca segédanyagok újraépítve.',
   },
   values: {
     on: 'Be',
@@ -309,7 +309,7 @@ const TRANSLATION = {
     rollGone: 'Ez a dobás már nincs megőrizve.',
     cannotReroll: 'Ezt a dobást nem lehet újradobni.',
     nobodyRolled: 'Senki sem tudta elvégezni ezt a dobást.',
-    nobodyRolledHint: 'Pipáld ki a csapattagokat a Csapat jegyzetben (!eyesonly party).',
+    nobodyRolledHint: 'Pipáld ki a csapattagokat a Csapat segédanyagban (!eyesonly party).',
     noDeathSave: '{name} karakterlapján nincs halálmentő dobás.',
     triggerUsage: 'Jelöld ki a kioldó token(eke)t, és add meg a dobást.',
     unknownCommand: 'Ismeretlen parancs: {command}',
@@ -318,7 +318,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Nyelv',
-      desc: 'A menük, kártyák és jegyzetek nyelve.',
+      desc: 'A menük, kártyák és segédanyagok nyelve.',
     },
     pack: {
       label: 'Játékrendszer',
@@ -367,7 +367,7 @@ const TRANSLATION = {
     },
     playerTray: {
       label: 'Játékosok megkapják a Titkos kockatálcát',
-      desc: 'A Titkos kockatálca jegyzet minden játékosnál megjelenik a Journal fülön.',
+      desc: 'A Titkos kockatálca segédanyag minden játékosnál megjelenik a Journal fülön.',
     },
     logSize: {
       label: 'Napló mérete',
@@ -406,19 +406,19 @@ const TRANSLATION = {
     ids: 'Dobás ezeknek a tokeneknek vagy karaktereknek a kijelöltek helyett.',
     dice: 'Sima kockák titkos dobása, pl. „dice 2d6+1 --ssr”.',
     group: 'KM: dobás minden kipipált csapattagnak; egy csoportkártya sikerrel vagy kudarccal.',
-    party: 'KM: megnyitja a Csapat jegyzetet, hogy kipipáld, ki vesz részt a csoportos dobásokban.',
+    party: 'KM: megnyitja a Csapat segédanyagot, hogy kipipáld, ki vesz részt a csoportos dobásokban.',
     deathsaves:
       'KM: titkos halálmentők minden haldoklónak (DeathTracker), vagy a kijelölt tokeneknek.',
     reveal: 'KM: megmutat egy titkos dobást a dobónak, vagy az „all” szóval mindenkinek.',
     reroll: 'KM: újradobás ugyanazokkal a választásokkal.',
-    log: 'KM: megnyitja a Titkos dobások naplója jegyzetet (a „clear” kiüríti).',
-    tray: 'KM: létrehozza a Titkos és a Szupertitkos kockatálca jegyzeteket.',
+    log: 'KM: megnyitja a Titkos dobások naplója segédanyagot (a „clear” kiüríti).',
+    tray: 'KM: létrehozza a Titkos és a Szupertitkos kockatálca segédanyagokat.',
     triggerSet: 'KM: a kijelölt token(ok)ból csapdakioldót csinál.',
     trigger: 'KM: kioldók eltávolítása, listázása vagy visszaállítása.',
     check: 'KM: ellenőrzi, hogy ez a játék mutatja-e a Roll20 saját titkos kártyáit.',
     set: 'KM: beállítások megtekintése vagy módosítása.',
     status: 'KM: verzió, titkos dobás támogatás és a talált egyéb Modok.',
-    journal: 'KM: a jegyzetek újraépítése.',
+    journal: 'KM: a segédanyagok újraépítése.',
     help: 'Megmutatja ezt a listát.',
   },
   deck: {
@@ -431,12 +431,12 @@ const TRANSLATION = {
     triggersTitle: 'Kioldók',
     triggersDesc: 'Csapdatokenek, amelyek dobnak mindenkinek, aki rájuk lép.',
     toolsDesc: 'Beállítások, titkos dobás ellenőrzés, állapot és súgó.',
-    footer: 'A teljes útmutató a(z) „{help}” jegyzetben van.',
+    footer: 'A teljes útmutató a(z) „{help}” segédanyagban van.',
   },
   handout: {
     versionLabel: 'Verzió',
     subtitle: 'Titkos és szupertitkos dobások bármilyen játékhoz',
-    footer: 'Minden parancs gombja a(z) „{deck}” jegyzetben van.',
+    footer: 'Minden parancs gombja a(z) „{deck}” segédanyagban van.',
     overview: {
       heading: 'Áttekintés',
       body: 'A GMEyesOnly megkönnyíti a Roll20 titkos dobásait (/sr) és szupertitkos dobásait (/ssr): a mentődobások, képességpróbák, jártasságok és halálmentők menüi a karakterlapról olvassák a módosítót, a KM látja a sikert vagy kudarcot az NF ellen, a dobások később felfedhetők, és egy napló mindet megőrzi. Csoportos dobások, kockatálcák és csapdakioldók is vannak benne. Bármilyen játékkal működik: a D&D 5e (2014-es és 2024-es lapok) és a Pathfinder 2e dobásai beépítettek, a sima kockák pedig mindenhol működnek.',
@@ -447,7 +447,7 @@ const TRANSLATION = {
         'Írd be: !eyesonly (vagy nyisd meg a Parancspultot), és kattints az Ellenőrzés gombra. Az ellenőrzés megmutatja, vannak-e ebben a játékban Roll20 titkos dobás kártyák.',
         'Jelölj ki egy tokent, és kattints a Dobás a kijelöltnek gombra: válassz dobásfajtát, aztán dobást, aztán beállításokat.',
         'A játékosok a !eyesonly paranccsal dobnak a saját karaktereiknek.',
-        'Csapatdobáshoz nyisd meg a Csapat jegyzetet, pipáld ki a résztvevőket, és kattints egy dobásra.',
+        'Csapatdobáshoz nyisd meg a Csapat segédanyagot, pipáld ki a résztvevőket, és kattints egy dobásra.',
         'Kattints a kártyán a Felfedés gombra, amikor eljön a pillanat.',
       ],
     },
@@ -472,8 +472,8 @@ const TRANSLATION = {
     group: {
       heading: 'Csoportos dobások',
       points: [
-        'A Csapat jegyzet minden játékoskaraktert (amelyet egy játékos irányít, vagy a karakterlapja szerint játékoskarakter) felsorol egy jelölőnégyzettel. Kattints egy névre a ki- vagy bepipáláshoz; a Mind, Egyik sem és Játékosok oldala gomb egyszerre állítja be az összeset.',
-        'Kattints egy dobásra a Csapat jegyzetben, vagy a menüben a Csoportos dobás gombra, hogy minden kipipáltnak dobj. Egy csoportkártya mutatja az összes eredményt és a sikert vagy kudarcot.',
+        'A Csapat segédanyag minden játékoskaraktert (amelyet egy játékos irányít, vagy a karakterlapja szerint játékoskarakter) felsorol egy jelölőnégyzettel. Kattints egy névre a ki- vagy bepipáláshoz; a Mind, Egyik sem és Játékosok oldala gomb egyszerre állítja be az összeset.',
+        'Kattints egy dobásra a Csapat segédanyagban, vagy a menüben a Csoportos dobás gombra, hogy minden kipipáltnak dobj. Egy csoportkártya mutatja az összes eredményt és a sikert vagy kudarcot.',
         'Felfedhetsz a Felfedés minden játékosnak vagy a Felfedés mindenkinek gombbal, vagy soronként. A Felfedés minden játékosnak gombbal minden játékos csak a saját dobását látja, a KM pedig egy összefoglalót kap.',
         'Ha több tokent jelölsz ki és dobsz, az is csoportkártyát ad.',
         'A Passzív Észleléshez és a többi passzív értékhez nem kell kocka.',
@@ -517,8 +517,8 @@ const TRANSLATION = {
       ],
     },
     handouts: {
-      heading: 'Jegyzetek',
-      colName: 'Jegyzet',
+      heading: 'Segédanyagok',
+      colName: 'Segédanyag',
       colDesc: 'Mire való',
       party: 'Csak KM: jelölőnégyzetek a csoportos dobásokhoz és a csoportos dobás gombjai.',
       superTray: 'Csak KM: kockarács szupertitkos dobásokhoz.',

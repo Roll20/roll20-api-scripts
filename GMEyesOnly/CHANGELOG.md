@@ -15,6 +15,7 @@ GMEyesOnly gets the house look shared by MidNiteShadow7's Mods: an optional read
 - Every button in chat cards and handouts is the same size as its neighbours and lines up with them: menus are grids of equal columns, the settings buttons form one fixed-width column, and long values wrap inside the button.
 - The GMEyesOnly icon at the left of every chat card's header (handouts already show it as their Journal icon).
 - Every language was read through again: game terms follow each language's official D&D 5e and Pathfinder 2e books where they exist, each thing has one name throughout, the Help paragraphs read naturally, and button labels have no words long enough to break in the middle.
+- Each language now uses one word for token, Command Deck, handout and GM, the same word as MidNiteShadow7's other Mods (for example German "SL", French "Panneau de commandes", Catalan "fitxa").
 - The how-to video in the README.
 
 ### Fixed

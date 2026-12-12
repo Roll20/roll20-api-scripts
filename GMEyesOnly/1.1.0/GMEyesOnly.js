@@ -5,7 +5,7 @@
  * Name: GMEyesOnly
  * Script: GMEyesOnly.js
  * Version: 1.1.0
- * Built: 2026-12-12T04:09:54.858Z
+ * Built: 2026-12-12T13:50:20.601Z
  */
 const GMEyesOnlyMod = (() => {
   'use strict';
@@ -1245,7 +1245,7 @@ const GMEyesOnlyMod = (() => {
       tools: 'Eines',
       pickCharacter: 'Qui tira?',
       noCharacters:
-        'No controles cap personatge. Selecciona un testimoni que controlis, o demana-ho al DJ.',
+        'No controles cap personatge. Selecciona una fitxa que controlis, o demana-ho al DJ.',
       rollingFor: 'Tirant per **{who}**.',
       optionsFor: '**{roll}** per **{who}**.',
       theParty: 'el grup',
@@ -1346,9 +1346,9 @@ const GMEyesOnlyMod = (() => {
       dc: 'CD',
       dcValue: 'CD {dc}',
       passive: 'Passiva',
-      noDice: 'Sense daus: el valor de la fitxa',
+      noDice: 'Sense daus: el valor del full de personatge',
       noResult: 'Roll20 no ha retornat cap resultat. Torna-ho a provar, o revisa els daus.',
-      notOnSheet: 'No trobat a la fitxa: tirat amb +0.',
+      notOnSheet: 'No trobat al full de personatge: tirat amb +0.',
       supportUnknown:
         'Aquesta targeta és aquí perquè la targeta secreta del mateix Roll20 pot no aparèixer en aquesta partida.',
       revealedTo: 'Mostrada a {count} jugador(s).',
@@ -1369,12 +1369,12 @@ const GMEyesOnlyMod = (() => {
       stable: '**{name}** està estable.',
       dead: '**{name}** ha mort.',
       revive: '**{name}** ha tret un 20 natural i recupera 1 punt de vida.',
-      written: 'Escrit a la fitxa.',
-      notWritten: 'No escrit a la fitxa (opció «Anota les salvacions contra la mort»).',
-      nobody: "Ningú s'està morint. Selecciona testimonis per tirar-los salvacions contra la mort.",
+      written: 'Escrit al full de personatge.',
+      notWritten: 'No escrit al full de personatge (opció «Anota les salvacions contra la mort»).',
+      nobody: "Ningú s'està morint. Selecciona fitxes per tirar-los salvacions contra la mort.",
       recovered: "**{name}** ja no s'està morint (Moribund {from} → 0).",
       dyingNow: '**{name}**: Moribund {from} → {to}.',
-      recoveryManual: 'Canvia el valor de Moribund a la fitxa.',
+      recoveryManual: 'Canvia el valor de Moribund al full de personatge.',
     },
     check: {
       intro:
@@ -1398,7 +1398,7 @@ const GMEyesOnlyMod = (() => {
       title: 'Grup',
       intro:
         'Marca qui participa en les tirades de grup i tria una tirada de sota. Cada tirada demana una CD (deixa-la buida per no posar-ne cap).',
-      none: 'Encara no hi ha personatges jugadors: un personatge compta quan un jugador el controla o la seva fitxa és una fitxa de personatge jugador.',
+      none: 'Encara no hi ha personatges jugadors: un personatge compta quan un jugador el controla o el seu full de personatge el marca com a personatge jugador.',
       mode: 'Les tirades de grup són',
       packNote: 'Tirades de: {pack}',
       open: 'La llista del grup i els botons de tirada de grup són al document:',
@@ -1414,7 +1414,7 @@ const GMEyesOnlyMod = (() => {
       disadvantage: 'Desavantatge',
       modifier: '+ modificador',
       custom: 'Altres daus…',
-      forSelected: 'Tira pel testimoni seleccionat',
+      forSelected: 'Tira per la fitxa seleccionada',
       shared: 'Els jugadors poden veure la Safata de daus secreta.',
       notShared:
         'Només el DJ veu les safates. Activa «Els jugadors reben la Safata de daus secreta» per compartir la secreta.',
@@ -1438,9 +1438,10 @@ const GMEyesOnlyMod = (() => {
       reset: '{count} activador(s) a punt de nou.',
       none: 'Encara no hi ha activadors.',
       howTo:
-        "Selecciona un testimoni (un d'amagat a la capa del DJ funciona bé) i després: !eyesonly trigger set save dex --dc 13",
+        "Selecciona una fitxa (una d'amagada a la capa del DJ funciona bé) i després: !eyesonly trigger set save dex --dc 13",
       fired: 'Activador: **{area}**',
-      noRoll: '**{name}** ha disparat un activador, però la seva fitxa no té la tirada «{roll}».',
+      noRoll:
+        '**{name}** ha disparat un activador, però el seu full de personatge no té la tirada «{roll}».',
       unnamed: 'activador sense nom',
       spent: 'gastat',
       once_each: 'un cop per personatge',
@@ -1458,7 +1459,7 @@ const GMEyesOnlyMod = (() => {
       noMods: 'cap',
     },
     journal: {
-      rebuilt: "Documents d'Ajuda, Command Deck, Grup, Registre i Safata de daus refets.",
+      rebuilt: "Documents d'Ajuda, Tauler d'ordres, Grup, Registre i Safata de daus refets.",
     },
     values: {
       on: 'Activat',
@@ -1510,10 +1511,11 @@ const GMEyesOnlyMod = (() => {
       internal: "Alguna cosa ha anat malament. La consola de l'API té els detalls.",
       gmOnly: 'Només el DJ pot fer això.',
       noTarget: 'Qui tira?',
-      noTargetHint: 'Selecciona un testimoni que controlis, o obre el menú amb !eyesonly.',
+      noTargetHint: 'Selecciona una fitxa que controlis, o obre el menú amb !eyesonly.',
       rollUsage: 'Digues quina tirada: un grup i una tirada.',
       unknownRoll: 'Tirada desconeguda: {roll}',
-      unknownRollHint: "Obre el menú amb !eyesonly per veure les tirades d'aquesta fitxa.",
+      unknownRollHint:
+        "Obre el menú amb !eyesonly per veure les tirades d'aquest full de personatge.",
       unknownGroup: 'Tipus de tirada desconegut: {group}',
       badDice: 'Aquests daus no es poden tirar: {dice}',
       badDiceHint: 'Fes servir daus com 1d20+3, 2d20kh1, 4d6 o 3dF.',
@@ -1524,8 +1526,8 @@ const GMEyesOnlyMod = (() => {
       cannotReroll: 'Aquesta tirada no es pot tornar a fer.',
       nobodyRolled: 'Ningú no ha pogut fer aquesta tirada.',
       nobodyRolledHint: 'Marca membres del grup al document Grup (!eyesonly party).',
-      noDeathSave: '{name} no té salvació contra la mort en aquesta fitxa.',
-      triggerUsage: "Selecciona el(s) testimoni(s) d'activador i digues quina tirada.",
+      noDeathSave: '{name} no té salvació contra la mort en aquest full de personatge.',
+      triggerUsage: "Selecciona la fitxa o les fitxes d'activador i digues quina tirada.",
       unknownCommand: 'Ordre desconeguda: {command}',
       groupDeath:
         'Les salvacions contra la mort es tiren per als moribunds: fes servir Salvacions contra la mort.',
@@ -1537,9 +1539,9 @@ const GMEyesOnlyMod = (() => {
       },
       pack: {
         label: 'Sistema de joc',
-        desc: 'Quines tirades ofereixen els menús. Automàtic tria segons la fitxa de cada personatge.',
+        desc: 'Quines tirades ofereixen els menús. Automàtic tria segons el full de cada personatge.',
         options: {
-          auto: 'Automàtic (segons la fitxa)',
+          auto: 'Automàtic (segons el full)',
           generic: 'Daus genèrics',
           dnd5e: 'D&D 5e (2014 i 2024)',
           pf2e: 'Pathfinder 2e',
@@ -1590,8 +1592,8 @@ const GMEyesOnlyMod = (() => {
       },
       deathSaveRecord: {
         label: 'Anota les salvacions contra la mort',
-        desc: 'D&D 5e: marca les caselles de salvació contra la mort a la fitxa, perquè DeathTracker o HealthColors les comptin. El jugador moribund pot veure les caselles.',
-        options: { sheet: 'A la fitxa', off: 'Només la targeta' },
+        desc: 'D&D 5e: marca les caselles de salvació contra la mort al full de personatge, perquè DeathTracker o HealthColors les comptin. El jugador moribund pot veure les caselles.',
+        options: { sheet: 'Al full', off: 'Només la targeta' },
       },
       deathSavePrompt: {
         label: "Avisa quan un PJ s'està morint",
@@ -1617,18 +1619,18 @@ const GMEyesOnlyMod = (() => {
     },
     help: {
       menu: 'Obre el menú.',
-      roll: 'Tira pel(s) testimoni(s) seleccionat(s) o pel teu personatge, p. ex. «roll skill stealth --dc 15 --ssr».',
-      ids: 'Tira per aquests testimonis o personatges en lloc dels seleccionats.',
+      roll: 'Tira per la fitxa o les fitxes seleccionades o pel teu personatge, p. ex. «roll skill stealth --dc 15 --ssr».',
+      ids: 'Tira per aquestes fitxes o personatges en lloc dels seleccionats.',
       dice: 'Tira daus simples en secret, p. ex. «dice 2d6+1 --ssr».',
       group: 'DJ: tira per cada membre del grup marcat; una targeta de grup amb èxit o fracàs.',
       party: 'DJ: obre el document Grup per marcar qui participa en les tirades de grup.',
       deathsaves:
-        'DJ: salvacions contra la mort secretes per a tots els moribunds (DeathTracker), o per als testimonis seleccionats.',
+        'DJ: salvacions contra la mort secretes per a tots els moribunds (DeathTracker), o per a les fitxes seleccionades.',
       reveal: "DJ: mostra una tirada secreta a qui l'ha feta, o a tothom amb «all».",
       reroll: 'DJ: torna-la a tirar amb les mateixes opcions.',
       log: 'DJ: obre el document Registre de tirades secretes («clear» el buida).',
       tray: 'DJ: crea els documents Safata de daus secreta i supersecreta.',
-      triggerSet: 'DJ: converteix el(s) testimoni(s) seleccionat(s) en un activador de trampa.',
+      triggerSet: 'DJ: converteix la fitxa o les fitxes seleccionades en un activador de trampa.',
       trigger: 'DJ: elimina, llista o reinicia activadors.',
       check: 'DJ: comprova si aquesta partida mostra les targetes secretes del mateix Roll20.',
       set: 'DJ: mostra o canvia la configuració.',
@@ -1637,14 +1639,14 @@ const GMEyesOnlyMod = (() => {
       help: 'Mostra aquesta llista.',
     },
     deck: {
-      subtitle: 'Command Deck',
-      rollsDesc: 'Tirades secretes per als testimonis seleccionats, el grup o els moribunds.',
+      subtitle: "Tauler d'ordres",
+      rollsDesc: 'Tirades secretes per a les fitxes seleccionades, el grup o els moribunds.',
       diceTitle: 'Daus',
       diceDesc: 'Daus simples, secrets o supersecrets, i les safates de daus.',
       partyTitle: 'Grup i registre',
       partyDesc: 'Qui participa en les tirades de grup, i totes les tirades secretes fins ara.',
       triggersTitle: 'Activadors',
-      triggersDesc: 'Testimonis de trampa que tiren per qui els trepitja.',
+      triggersDesc: 'Fitxes de trampa que tiren per qui les trepitja.',
       toolsDesc: 'Configuració, la comprovació de tirades secretes, estat i ajuda.',
       footer: 'Les instruccions completes són al document «{help}».',
     },
@@ -1654,13 +1656,13 @@ const GMEyesOnlyMod = (() => {
       footer: 'Els botons de cada ordre són al document «{deck}».',
       overview: {
         heading: 'Visió general',
-        body: "GMEyesOnly facilita les tirades secretes (/sr) i supersecretes (/ssr) de Roll20: menús per a salvacions, proves de característica, habilitats i salvacions contra la mort llegeixen el modificador de la fitxa, el DJ veu l'èxit o el fracàs contra una CD, les tirades es poden revelar més tard i un registre les guarda totes. Inclou tirades de grup, safates de daus i activadors de trampa. Funciona amb qualsevol joc: D&D 5e (fitxes de 2014 i 2024) i Pathfinder 2e tenen les seves tirades incorporades, i els daus simples funcionen a tot arreu.",
+        body: "GMEyesOnly facilita les tirades secretes (/sr) i supersecretes (/ssr) de Roll20: menús per a salvacions, proves de característica, habilitats i salvacions contra la mort llegeixen el modificador del full de personatge, el DJ veu l'èxit o el fracàs contra una CD, les tirades es poden revelar més tard i un registre les guarda totes. Inclou tirades de grup, safates de daus i activadors de trampa. Funciona amb qualsevol joc: D&D 5e (fulls de personatge de 2014 i 2024) i Pathfinder 2e tenen les seves tirades incorporades, i els daus simples funcionen a tot arreu.",
       },
       quickStart: {
         heading: 'Inici ràpid',
         steps: [
-          'Escriu !eyesonly (o obre el Command Deck) i fes clic a Comprova. La comprovació mostra si aquesta partida té les targetes de tirada secreta de Roll20.',
-          'Selecciona un testimoni i fes clic a Tira pels seleccionats: tria un tipus de tirada, després la tirada i després les opcions.',
+          "Escriu !eyesonly (o obre el Tauler d'ordres) i fes clic a Comprova. La comprovació mostra si aquesta partida té les targetes de tirada secreta de Roll20.",
+          'Selecciona una fitxa i fes clic a Tira pels seleccionats: tria un tipus de tirada, després la tirada i després les opcions.',
           'Els jugadors escriuen !eyesonly per tirar pels seus propis personatges.',
           'Per a una tirada de grup, obre Grup, marca qui hi participa i fes clic a una tirada.',
           'Fes clic a Revela en una targeta quan arribi el moment.',
@@ -1673,7 +1675,7 @@ const GMEyesOnlyMod = (() => {
           'Quan hi ha alguna cosa que la targeta de Roll20 no pot mostrar (una CD, èxit o fracàs, una tirada de grup, una salvació contra la mort), la segueix una línia curta per al DJ amb el resultat i un botó Revela.',
           "En les partides al client Legacy de Roll20, les tirades secretes no es mostren gens, així que GMEyesOnly envia la seva pròpia targeta amb la tirada. Fins que no s'ha fet la comprovació, també envia la seva pròpia targeta, perquè no es perdi res.",
           'Un jugador que fa una tirada secreta veu «Has enviat una tirada secreta al DJ», com a Roll20. Una tirada supersecreta no mostra res al jugador.',
-          'Les tirades secretes escrites a mà, o fetes amb el llançador de daus de Roll20 o les Reaccions dels testimonis, també queden registrades.',
+          'Les tirades secretes escrites a mà, o fetes amb el llançador de daus de Roll20 o les Reaccions de les fitxes, també queden registrades.',
         ],
       },
       players: {
@@ -1681,16 +1683,16 @@ const GMEyesOnlyMod = (() => {
         points: [
           'Els jugadors tiren pels personatges que controlen, des de !eyesonly o la Safata de daus secreta.',
           'Els jugadors fan tirades secretes; les supersecretes són per al DJ tret que «Els jugadors poden tirar en supersecret» estigui activat.',
-          'Els modificadors surten de la fitxa, així que els jugadors no necessiten saber els noms dels atributs.',
+          'Els modificadors surten del full de personatge, així que els jugadors no necessiten saber els noms dels atributs.',
         ],
       },
       group: {
         heading: 'Tirades de grup',
         points: [
-          'El document Grup llista cada personatge jugador (controlat per un jugador, o personatge jugador segons la seva fitxa) amb una casella. Fes clic a un nom per marcar-lo o desmarcar-lo; Tots, Cap i Pàgina dels jugadors els posen tots alhora.',
+          'El document Grup llista cada personatge jugador (controlat per un jugador, o personatge jugador segons el seu full de personatge) amb una casella. Fes clic a un nom per marcar-lo o desmarcar-lo; Tots, Cap i Pàgina dels jugadors els posen tots alhora.',
           "Fes clic a una tirada al document Grup, o a Tirada de grup al menú, per tirar per tots els marcats. Una targeta de grup mostra cada total i l'èxit o el fracàs.",
           'Revela a cada jugador, Revela a tothom, o revela una fila cada vegada. Amb Revela a cada jugador, cada jugador només veu la seva tirada i el DJ rep un sol resum.',
-          'Seleccionar diversos testimonis i tirar també crea una targeta de grup.',
+          'Seleccionar diverses fitxes i tirar també crea una targeta de grup.',
           'La Percepció passiva i els altres valors passius no necessiten daus.',
         ],
       },
@@ -1698,9 +1700,9 @@ const GMEyesOnlyMod = (() => {
         heading: 'Salvacions contra la mort',
         points: [
           'Salvacions contra la mort de D&D 5e: 10 o més és un èxit, un 1 natural compta com dos fracassos, un 20 natural torna el personatge amb 1 punt de vida. Tres èxits: estable; tres fracassos: mort.',
-          'Amb «Anota les salvacions contra la mort» activat, GMEyesOnly marca les caselles de la fitxa, i DeathTracker o HealthColors les compten com sempre. El jugador moribund pot veure les caselles a la seva fitxa.',
+          'Amb «Anota les salvacions contra la mort» activat, GMEyesOnly marca les caselles del full de personatge, i DeathTracker o HealthColors les compten com sempre. El jugador moribund pot veure les caselles al seu full de personatge.',
           'Amb DeathTracker instal·lat, el DJ rep un botó de salvació contra la mort quan un personatge jugador comença a morir-se, i !eyesonly deathsaves tira per tots els moribunds.',
-          'Pathfinder 2e: la prova de recuperació fa servir CD 10 + el valor de Moribund; després canvia Moribund a la fitxa.',
+          'Pathfinder 2e: la prova de recuperació fa servir CD 10 + el valor de Moribund; després canvia Moribund al full de personatge.',
         ],
       },
       trays: {
@@ -1709,15 +1711,15 @@ const GMEyesOnlyMod = (() => {
           "La Safata de daus supersecreta (només el DJ) i la Safata de daus secreta estan disposades com el llançador de daus de Roll20: un clic tira d'1 a 6 daus de qualsevol mena.",
           'El llançador de daus de Roll20 no té la pestanya Super-Secret; la Safata de daus supersecreta omple aquest buit.',
           'La Safata de daus secreta només arriba als jugadors quan «Els jugadors reben la Safata de daus secreta» està activat.',
-          'Els botons de sota la graella obren el menú de tirades per al testimoni seleccionat.',
+          'Els botons de sota la graella obren el menú de tirades per a la fitxa seleccionada.',
         ],
       },
       triggers: {
         heading: 'Activadors de trampa',
         points: [
-          'Selecciona un testimoni (un testimoni amagat a la capa del DJ funciona bé) i executa !eyesonly trigger set save dex --dc 13.',
-          "Quan el testimoni d'un personatge jugador s'atura a dins, GMEyesOnly tira de manera supersecreta per ell i xiuxiueja el resultat al DJ.",
-          '--once each: cada personatge tira un cop; --once first: només el primer personatge; --once always: cada vegada que entra un testimoni.',
+          'Selecciona una fitxa (una fitxa amagada a la capa del DJ funciona bé) i executa !eyesonly trigger set save dex --dc 13.',
+          "Quan la fitxa d'un personatge jugador s'atura a dins, GMEyesOnly tira de manera supersecreta per ell i xiuxiueja el resultat al DJ.",
+          '--once each: cada personatge tira un cop; --once first: només el primer personatge; --once always: cada vegada que entra una fitxa.',
           "--radius 2 fa servir un cercle de 2 caselles de la graella al voltant de l'activador en lloc de la seva pròpia mida.",
           'També es detecten els moviments fets amb TokenMod.',
         ],
@@ -1725,10 +1727,10 @@ const GMEyesOnlyMod = (() => {
       systems: {
         heading: 'Sistemes de joc',
         points: [
-          'D&D 5e, fitxes de 2014 i 2024: salvacions, proves de característica, les 18 habilitats, Percepció, Investigació i Perspicàcia passives, salvacions contra la mort, iniciativa i concentració, amb avantatge i desavantatge.',
-          "Pathfinder 2e (fitxa de Roll20): salvacions, Percepció, habilitats i tots els Sabers, proves planes i proves de recuperació, amb quatre graus d'èxit.",
-          "Genèric: d20 + modificador, d100 per sota d'un objectiu, 2d6, 3d6 i X de 6, per a qualsevol joc sense fitxa compatible.",
-          "Automàtic tria segons la fitxa de cada personatge; l'opció Sistema de joc en fixa un per a tota la partida.",
+          'D&D 5e, fulls de personatge de 2014 i 2024: salvacions, proves de característica, les 18 habilitats, Percepció, Investigació i Perspicàcia passives, salvacions contra la mort, iniciativa i concentració, amb avantatge i desavantatge.',
+          "Pathfinder 2e (full de personatge de Roll20): salvacions, Percepció, habilitats i tots els Sabers, proves planes i proves de recuperació, amb quatre graus d'èxit.",
+          "Genèric: d20 + modificador, d100 per sota d'un objectiu, 2d6, 3d6 i X de 6, per a qualsevol joc sense full de personatge compatible.",
+          "Automàtic tria segons el full de cada personatge; l'opció Sistema de joc en fixa un per a tota la partida.",
         ],
       },
       handouts: {
@@ -1744,9 +1746,9 @@ const GMEyesOnlyMod = (() => {
       mods: {
         heading: 'Treballar amb altres Mods',
         points: [
-          'DeathTracker: botons de salvació contra la mort per als moribunds, i les salvacions contra la mort a la fitxa es compten de seguida.',
-          'HealthColors: les salvacions contra la mort escrites a la fitxa es compten com sempre.',
-          'TokenMod: els testimonis activadors detecten els moviments fets amb TokenMod.',
+          'DeathTracker: botons de salvació contra la mort per als moribunds, i les salvacions contra la mort al full de personatge es compten de seguida.',
+          'HealthColors: les salvacions contra la mort escrites al full de personatge es compten com sempre.',
+          'TokenMod: les fitxes activadores detecten els moviments fets amb TokenMod.',
           'Altres Mods poden tirar en secret mitjançant GMEyesOnly.roll() i escoltar cada tirada amb GMEyesOnly.onRoll(); consulta el README.',
         ],
       },
@@ -1768,8 +1770,8 @@ const GMEyesOnlyMod = (() => {
         heading: 'Resolució de problemes',
         points: [
           'No es mostra cap targeta secreta de Roll20: potser la partida és al client Legacy. Fes la comprovació (!eyesonly check); llavors GMEyesOnly envia les seves pròpies targetes.',
-          'Un modificador surt com a +0: la fitxa no té aquest valor. La targeta diu «No trobat a la fitxa».',
-          "Les fitxes de D&D 2024 necessiten el sandbox que admet getSheetItem (servidor de l'API v1.5 o Experimental).",
+          'Un modificador surt com a +0: el full de personatge no té aquest valor. La targeta diu «No trobat al full de personatge».',
+          "Els fulls de personatge de D&D 2024 necessiten el sandbox que admet getSheetItem (servidor de l'API v1.5 o Experimental).",
           'Pot ser que Roll20 encara faci sonar el so del xat quan arriba una tirada supersecreta.',
         ],
       },
@@ -1821,7 +1823,7 @@ const GMEyesOnlyMod = (() => {
       rolls: '秘密擲骰',
       tools: '工具',
       pickCharacter: '誰要擲骰？',
-      noCharacters: '你沒有控制任何角色。請選取你控制的標記，或詢問 GM。',
+      noCharacters: '你沒有控制任何角色。請選取你控制的指示物，或詢問 GM。',
       rollingFor: '為 **{who}** 擲骰。',
       optionsFor: '**{who}** 的 **{roll}**。',
       theParty: '隊伍',
@@ -1946,7 +1948,7 @@ const GMEyesOnlyMod = (() => {
       revive: '**{name}** 骰出 20，恢復 1 點生命值。',
       written: '已寫入角色卡。',
       notWritten: '未寫入角色卡（設定「記錄死亡豁免」）。',
-      nobody: '沒有人瀕臨死亡。選取標記即可為他們擲死亡豁免。',
+      nobody: '沒有人瀕臨死亡。選取指示物即可為他們擲死亡豁免。',
       recovered: '**{name}** 不再瀕死（瀕死 {from} → 0）。',
       dyingNow: '**{name}**：瀕死 {from} → {to}。',
       recoveryManual: '請在角色卡上修改瀕死數值。',
@@ -1986,7 +1988,7 @@ const GMEyesOnlyMod = (() => {
       disadvantage: '劣勢',
       modifier: '+ 調整值',
       custom: '其他骰子…',
-      forSelected: '為選取的標記擲骰',
+      forSelected: '為選取的指示物擲骰',
       shared: '玩家可以看到秘密骰盤。',
       notShared: '只有 GM 看得到骰盤。開啟「玩家可取得秘密骰盤」即可分享秘密骰盤。',
     },
@@ -2009,7 +2011,7 @@ const GMEyesOnlyMod = (() => {
       reset: '{count} 個觸發點已重新就緒。',
       none: '還沒有觸發點。',
       howTo:
-        '選取一個標記（GM 圖層上的隱藏標記很好用），然後輸入：!eyesonly trigger set save dex --dc 13',
+        '選取一個指示物（GM 圖層上的隱藏指示物很好用），然後輸入：!eyesonly trigger set save dex --dc 13',
       fired: '觸發點：**{area}**',
       noRoll: '**{name}** 觸發了觸發點，但其角色卡上沒有「{roll}」擲骰。',
       unnamed: '未命名的觸發點',
@@ -2042,7 +2044,7 @@ const GMEyesOnlyMod = (() => {
     },
     buttons: {
       menu: '選單',
-      rollSelected: '為選取標記擲骰',
+      rollSelected: '為選取指示物擲骰',
       groupRoll: '團體擲骰',
       party: '隊伍',
       deathSaves: '死亡豁免',
@@ -2081,7 +2083,7 @@ const GMEyesOnlyMod = (() => {
       internal: '發生錯誤。詳細資訊在 API 主控台中。',
       gmOnly: '只有 GM 可以這樣做。',
       noTarget: '誰要擲骰？',
-      noTargetHint: '請選取你控制的標記，或用 !eyesonly 打開選單。',
+      noTargetHint: '請選取你控制的指示物，或用 !eyesonly 打開選單。',
       rollUsage: '請指定擲骰：類別和擲骰。',
       unknownRoll: '未知的擲骰：{roll}',
       unknownRollHint: '用 !eyesonly 打開選單，查看這張角色卡的擲骰。',
@@ -2096,7 +2098,7 @@ const GMEyesOnlyMod = (() => {
       nobodyRolled: '沒有人能進行那次擲骰。',
       nobodyRolledHint: '請在隊伍講義中勾選隊伍成員（!eyesonly party）。',
       noDeathSave: '{name} 的角色卡上沒有死亡豁免。',
-      triggerUsage: '請選取觸發點標記，並指定擲骰。',
+      triggerUsage: '請選取觸發點指示物，並指定擲骰。',
       unknownCommand: '未知的指令：{command}',
       groupDeath: '死亡豁免由瀕死者擲骰：請使用死亡豁免。',
     },
@@ -2183,17 +2185,17 @@ const GMEyesOnlyMod = (() => {
     },
     help: {
       menu: '打開選單。',
-      roll: '為選取的標記或你的角色擲骰，例如「roll skill stealth --dc 15 --ssr」。',
-      ids: '為這些標記或角色擲骰，而不是選取的那些。',
+      roll: '為選取的指示物或你的角色擲骰，例如「roll skill stealth --dc 15 --ssr」。',
+      ids: '為這些指示物或角色擲骰，而不是選取的那些。',
       dice: '秘密擲一般骰子，例如「dice 2d6+1 --ssr」。',
       group: 'GM：為每位勾選的隊伍成員擲骰；一張團體卡片顯示通過或失敗。',
       party: 'GM：打開隊伍講義，勾選參加團體擲骰的人。',
-      deathsaves: 'GM：為所有瀕死者（DeathTracker）或選取的標記進行秘密死亡豁免。',
+      deathsaves: 'GM：為所有瀕死者（DeathTracker）或選取的指示物進行秘密死亡豁免。',
       reveal: 'GM：向擲骰者公開秘密擲骰，或用「all」向所有人公開。',
       reroll: 'GM：以相同選擇再擲一次。',
       log: 'GM：打開秘密擲骰紀錄講義（「clear」會清空）。',
       tray: 'GM：建立秘密和超秘密骰盤講義。',
-      triggerSet: 'GM：把選取的標記設為陷阱觸發點。',
+      triggerSet: 'GM：把選取的指示物設為陷阱觸發點。',
       trigger: 'GM：移除、列出或重設觸發點。',
       check: 'GM：檢查這個遊戲是否會顯示 Roll20 自己的秘密卡。',
       set: 'GM：顯示或修改設定。',
@@ -2203,13 +2205,13 @@ const GMEyesOnlyMod = (() => {
     },
     deck: {
       subtitle: '指令面板',
-      rollsDesc: '為選取的標記、隊伍或瀕死者秘密擲骰。',
+      rollsDesc: '為選取的指示物、隊伍或瀕死者秘密擲骰。',
       diceTitle: '骰子',
       diceDesc: '秘密或超秘密的一般骰子，以及骰盤。',
       partyTitle: '隊伍與紀錄',
       partyDesc: '誰參加團體擲骰，以及至今所有秘密擲骰。',
       triggersTitle: '觸發點',
-      triggersDesc: '有人踩上時就為其擲骰的陷阱標記。',
+      triggersDesc: '有人踩上時就為其擲骰的陷阱指示物。',
       toolsDesc: '設定、秘密擲骰檢查、狀態和說明。',
       footer: '完整說明在「{help}」講義中。',
     },
@@ -2225,7 +2227,7 @@ const GMEyesOnlyMod = (() => {
         heading: '快速開始',
         steps: [
           '輸入 !eyesonly（或打開指令面板）並點擊檢查。檢查會告訴你這個遊戲是否有 Roll20 的秘密擲骰卡。',
-          '選取一個標記並點擊為選取標記擲骰：依序選擇擲骰類別、擲骰，再選選項。',
+          '選取一個指示物並點擊為選取指示物擲骰：依序選擇擲骰類別、擲骰，再選選項。',
           '玩家輸入 !eyesonly 為自己的角色擲骰。',
           '要隊伍擲骰，打開隊伍，勾選參加的人並點擊一項擲骰。',
           '時機到了，就點擊卡片上的公開。',
@@ -2238,7 +2240,7 @@ const GMEyesOnlyMod = (() => {
           '當有 Roll20 卡片無法顯示的內容（DC、成功或失敗、團體擲骰、死亡豁免）時，後面會接一行簡短的 GM 訊息，附上結果和公開按鈕。',
           '在使用 Roll20 Legacy 客戶端的遊戲中，秘密擲骰完全不會顯示，所以 GMEyesOnly 會改送附有擲骰結果的自己的卡片。在執行檢查之前，它也會送出自己的卡片，所以什麼都不會遺漏。',
           '進行秘密擲骰的玩家會看到「你已向 GM 送出一次秘密擲骰」，與 Roll20 相同。超秘密擲骰則不會讓玩家看到任何東西。',
-          '手動輸入的秘密擲骰，或用 Roll20 擲骰器或標記反應進行的秘密擲骰，也會被記錄。',
+          '手動輸入的秘密擲骰，或用 Roll20 擲骰器或指示物反應進行的秘密擲骰，也會被記錄。',
         ],
       },
       players: {
@@ -2255,7 +2257,7 @@ const GMEyesOnlyMod = (() => {
           '隊伍講義列出每個玩家角色（由玩家控制，或在角色卡上是玩家角色）和一個勾選框。點擊名字可勾選或取消；全部、全不選和玩家頁面可一次設定所有人。',
           '點擊隊伍講義中的擲骰，或選單中的團體擲骰，為所有勾選的人擲骰。一張團體卡片顯示每個總計和通過或失敗。',
           '可以向每位玩家公開、向所有人公開，或一次公開一行。使用「向每位玩家公開」時，每位玩家只會看到自己的擲骰，GM 則收到一份摘要。',
-          '選取多個標記並擲骰，也會產生團體卡片。',
+          '選取多個指示物並擲骰，也會產生團體卡片。',
           '被動察覺和其他被動數值不需要擲骰。',
         ],
       },
@@ -2274,15 +2276,15 @@ const GMEyesOnlyMod = (() => {
           '超秘密骰盤（僅 GM）和秘密骰盤的排列和 Roll20 擲骰器一樣：點一下就擲 1 到 6 顆任何骰子。',
           'Roll20 擲骰器沒有超秘密分頁；超秘密骰盤補上了這個空缺。',
           '只有在開啟「玩家可取得秘密骰盤」時，秘密骰盤才會給玩家。',
-          '格子下方的按鈕會為選取的標記打開擲骰選單。',
+          '格子下方的按鈕會為選取的指示物打開擲骰選單。',
         ],
       },
       triggers: {
         heading: '陷阱觸發點',
         points: [
-          '選取一個標記（GM 圖層上的隱藏標記很好用），然後執行 !eyesonly trigger set save dex --dc 13。',
-          '當玩家角色的標記停在其中時，GMEyesOnly 會為他們超秘密擲骰，並把結果密語給 GM。',
-          '--once each：每個角色擲一次；--once first：僅第一個角色；--once always：每次有標記進入時。',
+          '選取一個指示物（GM 圖層上的隱藏指示物很好用），然後執行 !eyesonly trigger set save dex --dc 13。',
+          '當玩家角色的指示物停在其中時，GMEyesOnly 會為他們超秘密擲骰，並把結果密語給 GM。',
+          '--once each：每個角色擲一次；--once first：僅第一個角色；--once always：每次有指示物進入時。',
           '--radius 2 使用觸發點周圍 2 格的圓形，而不是它本身的大小。',
           '用 TokenMod 進行的移動也會被偵測到。',
         ],
@@ -2311,7 +2313,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'DeathTracker：為瀕死者提供死亡豁免按鈕，角色卡上的死亡豁免也會立即計算。',
           'HealthColors：寫入角色卡的死亡豁免會照常計算。',
-          'TokenMod：觸發點標記能偵測用 TokenMod 進行的移動。',
+          'TokenMod：觸發點指示物能偵測用 TokenMod 進行的移動。',
           '其他 Mod 可以透過 GMEyesOnly.roll() 秘密擲骰，並透過 GMEyesOnly.onRoll() 接收每次擲骰；詳見 README。',
         ],
       },
@@ -2373,7 +2375,7 @@ const GMEyesOnlyMod = (() => {
       party: 'Družina',
       log: 'Záznam tajných hodů',
       trays: 'Misky na kostky',
-      journal: 'Materiály',
+      journal: 'Podklady',
     },
     welcome: {
       body: '**GMEyesOnly {version}** je připraven. Otevři nabídku a házej tajně, nebo spusť kontrolu a zjisti, zda tato hra ukazuje vlastní karty tajných hodů Roll20.',
@@ -2542,7 +2544,7 @@ const GMEyesOnlyMod = (() => {
       none: 'Zatím žádné hráčské postavy: postava se počítá, jakmile ji ovládá hráč nebo je ve svém deníku postavy vedena jako hráčská postava.',
       mode: 'Skupinové hody jsou',
       packNote: 'Hody z: {pack}',
-      open: 'Seznam družiny a tlačítka skupinových hodů jsou v materiálu:',
+      open: 'Seznam družiny a tlačítka skupinových hodů jsou v podkladu:',
     },
     tray: {
       title: 'Tajná miska na kostky',
@@ -2599,7 +2601,7 @@ const GMEyesOnlyMod = (() => {
     },
     journal: {
       rebuilt:
-        'Materiály Nápověda, Panel příkazů, Družina, Záznam a Miska na kostky byly znovu vytvořeny.',
+        'Podklady Nápověda, Panel příkazů, Družina, Záznam a Miska na kostky byly znovu vytvořeny.',
     },
     values: {
       on: 'Zapnuto',
@@ -2664,7 +2666,7 @@ const GMEyesOnlyMod = (() => {
       rollGone: 'Tento hod už není uložen.',
       cannotReroll: 'Tento hod nelze hodit znovu.',
       nobodyRolled: 'Tento hod nemohl hodit nikdo.',
-      nobodyRolledHint: 'Zaškrtni členy družiny v materiálu Družina (!eyesonly party).',
+      nobodyRolledHint: 'Zaškrtni členy družiny v podkladu Družina (!eyesonly party).',
       noDeathSave: '{name} nemá v tomto deníku postavy hod proti smrti.',
       triggerUsage: 'Vyber žeton(y) spouště a řekni, jaký hod.',
       unknownCommand: 'Neznámý příkaz: {command}',
@@ -2673,7 +2675,7 @@ const GMEyesOnlyMod = (() => {
     settings: {
       language: {
         label: 'Jazyk',
-        desc: 'Jazyk nabídek, karet a materiálů.',
+        desc: 'Jazyk nabídek, karet a podkladů.',
       },
       pack: {
         label: 'Herní systém',
@@ -2722,7 +2724,7 @@ const GMEyesOnlyMod = (() => {
       },
       playerTray: {
         label: 'Hráči dostanou Tajnou misku na kostky',
-        desc: 'Vloží materiál Tajná miska na kostky do záložky Journal každého hráče.',
+        desc: 'Vloží podklad Tajná miska na kostky do záložky Journal každého hráče.',
       },
       logSize: {
         label: 'Velikost záznamu',
@@ -2758,19 +2760,19 @@ const GMEyesOnlyMod = (() => {
       dice: 'Tajný hod obyčejnými kostkami, např. „dice 2d6+1 --ssr“.',
       group:
         'PJ: hod za každého zaškrtnutého člena družiny; jedna skupinová karta s úspěchem či neúspěchem.',
-      party: 'PJ: otevře materiál Družina, kde zaškrtneš, kdo se účastní skupinových hodů.',
+      party: 'PJ: otevře podklad Družina, kde zaškrtneš, kdo se účastní skupinových hodů.',
       deathsaves:
         'PJ: tajné hody proti smrti za všechny umírající (DeathTracker), nebo za vybrané žetony.',
       reveal: 'PJ: ukáže tajný hod házejícímu, nebo všem s „all“.',
       reroll: 'PJ: hodí znovu se stejnými volbami.',
-      log: 'PJ: otevře materiál Záznam tajných hodů („clear“ ho vymaže).',
-      tray: 'PJ: vytvoří materiály Tajná a Přísně tajná miska na kostky.',
+      log: 'PJ: otevře podklad Záznam tajných hodů („clear“ ho vymaže).',
+      tray: 'PJ: vytvoří podklady Tajná a Přísně tajná miska na kostky.',
       triggerSet: 'PJ: udělá z vybraných žetonů spoušť pasti.',
       trigger: 'PJ: odebere, vypíše nebo obnoví spouště.',
       check: 'PJ: zkontroluje, zda tato hra ukazuje vlastní karty tajných hodů Roll20.',
       set: 'PJ: ukáže nebo změní nastavení.',
       status: 'PJ: verze, podpora tajných hodů a nalezené další Mody.',
-      journal: 'PJ: znovu vytvoří materiály.',
+      journal: 'PJ: znovu vytvoří podklady.',
       help: 'Ukáže tento seznam.',
     },
     deck: {
@@ -2783,12 +2785,12 @@ const GMEyesOnlyMod = (() => {
       triggersTitle: 'Spouště',
       triggersDesc: 'Žetony pastí, které házejí za každého, kdo na ně šlápne.',
       toolsDesc: 'Nastavení, kontrola tajných hodů, stav a nápověda.',
-      footer: 'Úplný návod je v materiálu „{help}“.',
+      footer: 'Úplný návod je v podkladu „{help}“.',
     },
     handout: {
       versionLabel: 'Verze',
       subtitle: 'Tajné a přísně tajné hody pro každou hru',
-      footer: 'Tlačítka pro všechny příkazy jsou v materiálu „{deck}“.',
+      footer: 'Tlačítka pro všechny příkazy jsou v podkladu „{deck}“.',
       overview: {
         heading: 'Přehled',
         body: 'GMEyesOnly usnadňuje tajné hody (/sr) a přísně tajné hody (/ssr) v Roll20: nabídky záchranných hodů, ověření vlastností, dovedností a hodů proti smrti čtou opravu z deníku postavy, PJ vidí úspěch či neúspěch proti SO, hody lze odhalit později a záznam je všechny uchovává. Součástí jsou i skupinové hody, misky na kostky a spouště pastí. Funguje s každou hrou: D&D 5e (deníky 2014 i 2024) a Pathfinder 2e mají hody vestavěné a obyčejné kostky fungují všude.',
@@ -2824,8 +2826,8 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Skupinové hody',
         points: [
-          'Materiál Družina uvádí každou hráčskou postavu (ovládanou hráčem nebo vedenou v deníku postavy jako hráčská postava) se zaškrtávacím políčkem. Kliknutím na jméno ho zaškrtneš nebo odškrtneš; Všichni, Nikdo a Stránka hráčů nastaví všechny najednou.',
-          'Klikni na hod v materiálu Družina, nebo na Skupinový hod v nabídce, a hodí se za všechny zaškrtnuté. Jedna skupinová karta ukáže každý součet a úspěch či neúspěch.',
+          'Podklad Družina uvádí každou hráčskou postavu (ovládanou hráčem nebo vedenou v deníku postavy jako hráčská postava) se zaškrtávacím políčkem. Kliknutím na jméno ho zaškrtneš nebo odškrtneš; Všichni, Nikdo a Stránka hráčů nastaví všechny najednou.',
+          'Klikni na hod v podkladu Družina, nebo na Skupinový hod v nabídce, a hodí se za všechny zaškrtnuté. Jedna skupinová karta ukáže každý součet a úspěch či neúspěch.',
           'Odhalit každému hráči, Odhalit všem, nebo odhalovat po jednom řádku. S volbou Odhalit každému hráči vidí každý hráč jen svůj hod a PJ dostane jedno shrnutí.',
           'Výběr několika žetonů a hod také vytvoří skupinovou kartu.',
           'Pasivní Vnímání a ostatní pasivní hodnoty nepotřebují kostky.',
@@ -2869,8 +2871,8 @@ const GMEyesOnlyMod = (() => {
         ],
       },
       handouts: {
-        heading: 'Materiály',
-        colName: 'Materiál',
+        heading: 'Podklady',
+        colName: 'Podklad',
         colDesc: 'K čemu slouží',
         party: 'Jen PJ: zaškrtávací políčka pro skupinové hody a tlačítka skupinových hodů.',
         superTray: 'Jen PJ: mřížka kostek pro přísně tajné hody.',
@@ -3534,7 +3536,7 @@ const GMEyesOnlyMod = (() => {
       tools: 'Hulpmiddelen',
       pickCharacter: 'Wie gooit er?',
       noCharacters:
-        'Je bestuurt geen personages. Selecteer een token dat je bestuurt, of vraag het de SL.',
+        'Je bestuurt geen personages. Selecteer een token dat je bestuurt, of vraag het de GM.',
       rollingFor: 'Worp voor **{who}**.',
       optionsFor: '**{roll}** voor **{who}**.',
       theParty: 'de groep',
@@ -3641,10 +3643,10 @@ const GMEyesOnlyMod = (() => {
       supportUnknown:
         'Deze kaart staat hier omdat de eigen geheime kaart van Roll20 in dit spel misschien niet verschijnt.',
       revealedTo: 'Getoond aan {count} speler(s).',
-      revealedNobody: 'Geen speler bestuurt dit personage, dus alleen de SL zag het.',
+      revealedNobody: 'Geen speler bestuurt dit personage, dus alleen de GM zag het.',
     },
     player: {
-      sent: 'Je hebt een geheime worp naar de SL gestuurd',
+      sent: 'Je hebt een geheime worp naar de GM gestuurd',
     },
     group: {
       passes: '{passes} van {total} geslaagd.',
@@ -3696,9 +3698,9 @@ const GMEyesOnlyMod = (() => {
       title: 'Geheime dobbelbak',
       superTitle: 'Supergeheime dobbelbak',
       intro:
-        'Klik om in het geheim te gooien: de SL ziet het resultaat; jij ziet ‘Je hebt een geheime worp naar de SL gestuurd’.',
+        'Klik om in het geheim te gooien: de GM ziet het resultaat; jij ziet ‘Je hebt een geheime worp naar de GM gestuurd’.',
       superIntro:
-        'Supergeheime worpen: niemand behalve de SL weet dat ze gebeurd zijn. De Dice Roller van Roll20 heeft geen tabblad voor supergeheime worpen.',
+        'Supergeheime worpen: niemand behalve de GM weet dat ze gebeurd zijn. De Dice Roller van Roll20 heeft geen tabblad voor supergeheime worpen.',
       advantage: 'Voordeel',
       disadvantage: 'Nadeel',
       modifier: '+ modifier',
@@ -3706,7 +3708,7 @@ const GMEyesOnlyMod = (() => {
       forSelected: 'Gooi voor het geselecteerde token',
       shared: 'Spelers kunnen de geheime dobbelbak zien.',
       notShared:
-        'Alleen de SL ziet de dobbelbakken. Zet ‘Spelers krijgen de geheime dobbelbak’ aan om de geheime te delen.',
+        'Alleen de GM ziet de dobbelbakken. Zet ‘Spelers krijgen de geheime dobbelbak’ aan om de geheime te delen.',
     },
     log: {
       title: 'Logboek geheime worpen',
@@ -3797,7 +3799,7 @@ const GMEyesOnlyMod = (() => {
     },
     errors: {
       internal: 'Er ging iets mis. De API-console heeft de details.',
-      gmOnly: 'Alleen de SL kan dat doen.',
+      gmOnly: 'Alleen de GM kan dat doen.',
       noTarget: 'Wie gooit er?',
       noTargetHint: 'Selecteer een token dat je bestuurt, of open het menu met !eyesonly.',
       rollUsage: 'Geef aan welke worp: een soort worp en een worp.',
@@ -3844,7 +3846,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Om een DC vragen',
-        desc: 'Bij elke worp, alleen bij groepsworpen, of nooit. Alleen de SL krijgt die vraag.',
+        desc: 'Bij elke worp, alleen bij groepsworpen, of nooit. Alleen de GM krijgt die vraag.',
         options: { always: 'Elke worp', group: 'Groepsworpen', never: 'Nooit' },
       },
       askOptions: {
@@ -3853,7 +3855,7 @@ const GMEyesOnlyMod = (() => {
       },
       revealEvery: {
         label: 'Onthulknop bij elke worp',
-        desc: 'Een SL-regel met Onthullen toevoegen, ook zonder DC (spellen waarin Roll20 zijn eigen kaart toont).',
+        desc: 'Een GM-regel met Onthullen toevoegen, ook zonder DC (spellen waarin Roll20 zijn eigen kaart toont).',
       },
       revealTo: {
         label: 'Onthullen aan',
@@ -3883,11 +3885,11 @@ const GMEyesOnlyMod = (() => {
       },
       deathSavePrompt: {
         label: 'Melden als een spelerspersonage stervende is',
-        desc: 'Met DeathTracker: de SL een doodsworpknop fluisteren als een spelerspersonage begint te sterven.',
+        desc: 'Met DeathTracker: de GM een doodsworpknop fluisteren als een spelerspersonage begint te sterven.',
       },
       deathSaveTurn: {
         label: 'Melden aan het begin van de beurt',
-        desc: 'Met DeathTracker: de SL een doodsworpknop fluisteren als een stervend personage aan de beurt is.',
+        desc: 'Met DeathTracker: de GM een doodsworpknop fluisteren als een stervend personage aan de beurt is.',
       },
       triggerOnce: {
         label: 'Triggers gaan af',
@@ -3900,7 +3902,7 @@ const GMEyesOnlyMod = (() => {
       },
       showReadyMessage: {
         label: 'Klaar-bericht tonen bij laden',
-        desc: 'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
+        desc: 'Fluistert de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
       },
     },
     help: {
@@ -3908,20 +3910,20 @@ const GMEyesOnlyMod = (() => {
       roll: 'Gooien voor de geselecteerde token(s) of je personage, bijv. ‘roll skill stealth --dc 15 --ssr’.',
       ids: 'Gooien voor deze tokens of personages in plaats van de geselecteerde.',
       dice: 'Gewone dobbelstenen in het geheim gooien, bijv. ‘dice 2d6+1 --ssr’.',
-      group: 'SL: gooien voor elk aangevinkt groepslid; één groepskaart met geslaagd of mislukt.',
-      party: 'SL: de handout Groep openen om aan te vinken wie meedoet aan groepsworpen.',
+      group: 'GM: gooien voor elk aangevinkt groepslid; één groepskaart met geslaagd of mislukt.',
+      party: 'GM: de handout Groep openen om aan te vinken wie meedoet aan groepsworpen.',
       deathsaves:
-        'SL: geheime doodsworpen voor iedereen die stervende is (DeathTracker), of voor de geselecteerde tokens.',
-      reveal: 'SL: een geheime worp aan de gooier tonen, of aan iedereen met ‘all’.',
-      reroll: 'SL: opnieuw gooien met dezelfde keuzes.',
-      log: 'SL: de handout Logboek geheime worpen openen (‘clear’ maakt het leeg).',
-      tray: 'SL: de handouts Geheime en Supergeheime dobbelbak maken.',
-      triggerSet: 'SL: de geselecteerde token(s) tot valtrigger maken.',
-      trigger: 'SL: triggers verwijderen, tonen of resetten.',
-      check: 'SL: controleren of dit spel de eigen geheime kaarten van Roll20 toont.',
-      set: 'SL: instellingen tonen of wijzigen.',
-      status: 'SL: versie, ondersteuning geheime worpen en andere gevonden Mods.',
-      journal: 'SL: de handouts opnieuw maken.',
+        'GM: geheime doodsworpen voor iedereen die stervende is (DeathTracker), of voor de geselecteerde tokens.',
+      reveal: 'GM: een geheime worp aan de gooier tonen, of aan iedereen met ‘all’.',
+      reroll: 'GM: opnieuw gooien met dezelfde keuzes.',
+      log: 'GM: de handout Logboek geheime worpen openen (‘clear’ maakt het leeg).',
+      tray: 'GM: de handouts Geheime en Supergeheime dobbelbak maken.',
+      triggerSet: 'GM: de geselecteerde token(s) tot valtrigger maken.',
+      trigger: 'GM: triggers verwijderen, tonen of resetten.',
+      check: 'GM: controleren of dit spel de eigen geheime kaarten van Roll20 toont.',
+      set: 'GM: instellingen tonen of wijzigen.',
+      status: 'GM: versie, ondersteuning geheime worpen en andere gevonden Mods.',
+      journal: 'GM: de handouts opnieuw maken.',
       help: 'Deze lijst tonen.',
     },
     deck: {
@@ -3942,7 +3944,7 @@ const GMEyesOnlyMod = (() => {
       footer: 'Knoppen voor elk commando staan in de handout ‘{deck}’.',
       overview: {
         heading: 'Overzicht',
-        body: 'GMEyesOnly maakt de geheime worpen (/sr) en supergeheime worpen (/ssr) van Roll20 makkelijk: menu’s voor reddingsworpen, eigenschapsproeven, vaardigheden en doodsworpen lezen de modifier van het blad, de SL ziet of een worp de DC haalt, worpen kunnen later onthuld worden, en een logboek bewaart ze allemaal. Groepsworpen, dobbelbakken en valtriggers zitten erbij. Het werkt met elk spel: D&D 5e (bladen uit 2014 en 2024) en Pathfinder 2e hebben hun worpen ingebouwd, en gewone dobbelstenen werken overal.',
+        body: 'GMEyesOnly maakt de geheime worpen (/sr) en supergeheime worpen (/ssr) van Roll20 makkelijk: menu’s voor reddingsworpen, eigenschapsproeven, vaardigheden en doodsworpen lezen de modifier van het blad, de GM ziet of een worp de DC haalt, worpen kunnen later onthuld worden, en een logboek bewaart ze allemaal. Groepsworpen, dobbelbakken en valtriggers zitten erbij. Het werkt met elk spel: D&D 5e (bladen uit 2014 en 2024) en Pathfinder 2e hebben hun worpen ingebouwd, en gewone dobbelstenen werken overal.',
       },
       quickStart: {
         heading: 'Snel aan de slag',
@@ -3955,12 +3957,12 @@ const GMEyesOnlyMod = (() => {
         ],
       },
       cards: {
-        heading: 'Wat de SL ziet',
+        heading: 'Wat de GM ziet',
         points: [
-          'Elke worp gaat als echte /sr of /ssr de deur uit; in spellen die dat ondersteunen ziet de SL dus de eigen geheime kaart van Roll20.',
-          'Als er iets is dat de kaart van Roll20 niet kan tonen (een DC, geslaagd of mislukt, een groepsworp, een doodsworp), volgt een korte SL-regel met de uitkomst en een Onthullen-knop.',
+          'Elke worp gaat als echte /sr of /ssr de deur uit; in spellen die dat ondersteunen ziet de GM dus de eigen geheime kaart van Roll20.',
+          'Als er iets is dat de kaart van Roll20 niet kan tonen (een DC, geslaagd of mislukt, een groepsworp, een doodsworp), volgt een korte GM-regel met de uitkomst en een Onthullen-knop.',
           'In spellen op de Legacy-client van Roll20 verschijnen geheime worpen helemaal niet, dus stuurt GMEyesOnly in plaats daarvan zijn eigen kaart met de worp. Tot de controle is uitgevoerd stuurt het ook zijn eigen kaart, zodat er niets verloren gaat.',
-          'Een speler die geheim gooit, ziet ‘Je hebt een geheime worp naar de SL gestuurd’, net als in Roll20. Een supergeheime worp toont de speler niets.',
+          'Een speler die geheim gooit, ziet ‘Je hebt een geheime worp naar de GM gestuurd’, net als in Roll20. Een supergeheime worp toont de speler niets.',
           'Geheime worpen die met de hand getypt zijn, of gedaan met de Dice Roller van Roll20 of token-reacties, komen ook in het logboek.',
         ],
       },
@@ -3968,7 +3970,7 @@ const GMEyesOnlyMod = (() => {
         heading: 'Spelers',
         points: [
           'Spelers gooien voor personages die ze besturen, via !eyesonly of de geheime dobbelbak.',
-          'Spelers gooien geheim; supergeheime worpen zijn voorbehouden aan de SL, tenzij ‘Spelers mogen supergeheim gooien’ aan staat.',
+          'Spelers gooien geheim; supergeheime worpen zijn voorbehouden aan de GM, tenzij ‘Spelers mogen supergeheim gooien’ aan staat.',
           'Modifiers komen van het blad, dus spelers hoeven geen attribuutnamen te kennen.',
         ],
       },
@@ -3977,7 +3979,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'De handout Groep toont elk spelerspersonage (bestuurd door een speler, of een spelerspersonage volgens het blad) met een vinkvakje. Klik op een naam om die aan of uit te vinken; ‘Alle’, ‘Geen’ en ‘Spelerspagina’ vinken ze allemaal tegelijk aan of uit.',
           'Klik op een worp in de handout Groep, of op ‘Groepsworp’ in het menu, om voor iedereen die aangevinkt is te gooien. Eén groepskaart toont elk totaal en of het geslaagd of mislukt is.',
-          'Onthullen kan met ‘Aan elke speler onthullen’, met ‘Aan iedereen onthullen’ of rij voor rij. Bij ‘Aan elke speler onthullen’ ziet elke speler alleen zijn eigen worp en krijgt de SL één samenvatting.',
+          'Onthullen kan met ‘Aan elke speler onthullen’, met ‘Aan iedereen onthullen’ of rij voor rij. Bij ‘Aan elke speler onthullen’ ziet elke speler alleen zijn eigen worp en krijgt de GM één samenvatting.',
           'Wie meerdere tokens selecteert en gooit, krijgt ook een groepskaart.',
           'Passieve Waarneming en de andere passieve waarden hebben geen dobbelstenen nodig.',
         ],
@@ -3987,14 +3989,14 @@ const GMEyesOnlyMod = (() => {
         points: [
           'Doodsworpen in D&D 5e: 10 of hoger slaagt, een natuurlijke 1 telt als twee mislukkingen, een natuurlijke 20 brengt het personage terug met 1 hitpoint. Drie successen: stabiel; drie mislukkingen: dood.',
           'Met ‘Doodsworpen vastleggen’ aan vinkt GMEyesOnly de vakjes op het blad aan, en DeathTracker of HealthColors tellen ze zoals gewoonlijk. De stervende speler kan de vakjes op zijn blad zien.',
-          'Met DeathTracker geïnstalleerd krijgt de SL een doodsworpknop als een spelerspersonage begint te sterven, en !eyesonly deathsaves gooit voor iedereen die stervende is.',
+          'Met DeathTracker geïnstalleerd krijgt de GM een doodsworpknop als een spelerspersonage begint te sterven, en !eyesonly deathsaves gooit voor iedereen die stervende is.',
           'Pathfinder 2e: de herstelproef gebruikt DC 10 + de waarde Stervende; pas Stervende daarna aan op het blad.',
         ],
       },
       trays: {
         heading: 'Dobbelbakken',
         points: [
-          'De supergeheime dobbelbak (alleen SL) en de geheime dobbelbak zijn ingedeeld zoals de Dice Roller van Roll20: één klik gooit 1 tot 6 van elke dobbelsteen.',
+          'De supergeheime dobbelbak (alleen GM) en de geheime dobbelbak zijn ingedeeld zoals de Dice Roller van Roll20: één klik gooit 1 tot 6 van elke dobbelsteen.',
           'De Dice Roller van Roll20 heeft geen tabblad voor supergeheime worpen; de supergeheime dobbelbak vult dat gat.',
           'De geheime dobbelbak bereikt spelers alleen als ‘Spelers krijgen de geheime dobbelbak’ aan staat.',
           'De knoppen onder het raster openen het worpmenu voor het geselecteerde token.',
@@ -4004,7 +4006,7 @@ const GMEyesOnlyMod = (() => {
         heading: 'Valtriggers',
         points: [
           'Selecteer een token (een verborgen token op de GM-laag werkt goed) en voer !eyesonly trigger set save dex --dc 13 uit.',
-          'Als het token van een spelerspersonage erin stopt, gooit GMEyesOnly supergeheim voor dat personage en fluistert de SL het resultaat.',
+          'Als het token van een spelerspersonage erin stopt, gooit GMEyesOnly supergeheim voor dat personage en fluistert de GM het resultaat.',
           '--once each: elk personage gooit één keer; --once first: alleen het eerste personage; --once always: elke keer dat een token binnenkomt.',
           '--radius 2 gebruikt een cirkel van 2 rastervakken rond de trigger in plaats van zijn eigen grootte.',
           'Bewegingen met TokenMod worden ook gezien.',
@@ -4023,11 +4025,11 @@ const GMEyesOnlyMod = (() => {
         heading: 'Handouts',
         colName: 'Handout',
         colDesc: 'Waarvoor het dient',
-        party: 'Alleen SL: vinkvakjes voor groepsworpen, en de knoppen voor groepsworpen.',
-        superTray: 'Alleen SL: dobbelraster voor supergeheime worpen.',
-        tray: 'Dobbelraster voor geheime worpen; in het journaal van spelers als de SL het toestaat.',
-        log: 'Alleen SL: de nieuwste geheime worpen, met Onthullen-knoppen.',
-        deck: 'Alleen SL: knoppen voor elk commando.',
+        party: 'Alleen GM: vinkvakjes voor groepsworpen, en de knoppen voor groepsworpen.',
+        superTray: 'Alleen GM: dobbelraster voor supergeheime worpen.',
+        tray: 'Dobbelraster voor geheime worpen; in het journaal van spelers als de GM het toestaat.',
+        log: 'Alleen GM: de nieuwste geheime worpen, met Onthullen-knoppen.',
+        deck: 'Alleen GM: knoppen voor elk commando.',
       },
       mods: {
         heading: 'Samen met andere Mods',
@@ -4685,7 +4687,7 @@ const GMEyesOnlyMod = (() => {
       tools: 'Työkalut',
       pickCharacter: 'Kuka heittää?',
       noCharacters:
-        'Et hallitse yhtään hahmoa. Valitse hallitsemasi nappula tai kysy pelinjohtajalta.',
+        'Et hallitse yhtään hahmoa. Valitse hallitsemasi token tai kysy pelinjohtajalta.',
       rollingFor: 'Heitetään hahmolle **{who}**.',
       optionsFor: '**{roll}** hahmolle **{who}**.',
       theParty: 'seurue',
@@ -4811,7 +4813,7 @@ const GMEyesOnlyMod = (() => {
       revive: '**{name}** heitti luonnollisen 20:n ja saa takaisin 1 osumapisteen.',
       written: 'Kirjattu lomakkeelle.',
       notWritten: 'Ei kirjattu lomakkeelle (asetus "Kirjaa kuolemanheitot").',
-      nobody: 'Kukaan ei ole kuolemaisillaan. Valitse nappulat heittääksesi niille kuolemanheitot.',
+      nobody: 'Kukaan ei ole kuolemaisillaan. Valitse tokenit heittääksesi niille kuolemanheitot.',
       recovered: '**{name}** ei ole enää kuolemaisillaan (Kuoleva {from} → 0).',
       dyingNow: '**{name}**: Kuoleva {from} → {to}.',
       recoveryManual: 'Muuta Kuoleva-arvoa lomakkeella.',
@@ -4854,7 +4856,7 @@ const GMEyesOnlyMod = (() => {
       disadvantage: 'Haitta',
       modifier: '+ muunnin',
       custom: 'Muut nopat…',
-      forSelected: 'Heitä valitulle nappulalle',
+      forSelected: 'Heitä valitulle tokenille',
       shared: 'Pelaajat näkevät Salaisen noppa-alustan.',
       notShared:
         'Vain pelinjohtaja näkee alustat. Ota käyttöön "Pelaajat saavat Salaisen noppa-alustan" jakaaksesi Salaisen.',
@@ -4878,7 +4880,7 @@ const GMEyesOnlyMod = (() => {
       reset: 'Laukaisimia taas valmiina: {count}.',
       none: 'Ei vielä laukaisimia.',
       howTo:
-        'Valitse nappula (piilotettu nappula PJ-tasolla toimii hyvin) ja sitten: !eyesonly trigger set save dex --dc 13',
+        'Valitse token (piilotettu token pelinjohtajan tasolla toimii hyvin) ja sitten: !eyesonly trigger set save dex --dc 13',
       fired: 'Laukaisin: **{area}**',
       noRoll: '**{name}** aktivoi laukaisimen, mutta lomakkeella ei ole heittoa "{roll}".',
       unnamed: 'nimetön laukaisin',
@@ -4899,7 +4901,7 @@ const GMEyesOnlyMod = (() => {
     },
     journal: {
       rebuilt:
-        'Ohje-, Komentotaulu-, Seurue-, Loki- ja Noppa-alusta-monisteet rakennettu uudelleen.',
+        'Ohje-, Komentopaneeli-, Seurue-, Loki- ja Noppa-alusta-monisteet rakennettu uudelleen.',
     },
     values: {
       on: 'Päällä',
@@ -4951,7 +4953,7 @@ const GMEyesOnlyMod = (() => {
       internal: 'Jokin meni vikaan. API-konsolissa on lisätiedot.',
       gmOnly: 'Vain pelinjohtaja voi tehdä tuon.',
       noTarget: 'Kuka heittää?',
-      noTargetHint: 'Valitse hallitsemasi nappula tai avaa valikko komennolla !eyesonly.',
+      noTargetHint: 'Valitse hallitsemasi token tai avaa valikko komennolla !eyesonly.',
       rollUsage: 'Kerro, mikä heitto: ryhmä ja heitto.',
       unknownRoll: 'Tuntematon heitto: {roll}',
       unknownRollHint: 'Avaa valikko komennolla !eyesonly nähdäksesi tämän lomakkeen heitot.',
@@ -4966,7 +4968,7 @@ const GMEyesOnlyMod = (() => {
       nobodyRolled: 'Kukaan ei voinut tehdä tätä heittoa.',
       nobodyRolledHint: 'Rastita seurueen jäseniä Seurue-monisteessa (!eyesonly party).',
       noDeathSave: 'Hahmolla {name} ei ole kuolemanheittoa tällä lomakkeella.',
-      triggerUsage: 'Valitse laukaisinnappulat ja kerro, mikä heitto.',
+      triggerUsage: 'Valitse laukaisintokenit ja kerro, mikä heitto.',
       unknownCommand: 'Tuntematon komento: {command}',
       groupDeath:
         'Kuolemanheitot heitetään kuolemaisillaan oleville: käytä painiketta Kuolemanheitot.',
@@ -5058,35 +5060,36 @@ const GMEyesOnlyMod = (() => {
     },
     help: {
       menu: 'Avaa valikko.',
-      roll: 'Heitä valituille nappuloille tai omalle hahmollesi, esim. "roll skill stealth --dc 15 --ssr".',
-      ids: 'Heitä näille nappuloille tai hahmoille valittujen sijaan.',
+      roll: 'Heitä valituille tokeneille tai omalle hahmollesi, esim. "roll skill stealth --dc 15 --ssr".',
+      ids: 'Heitä näille tokeneille tai hahmoille valittujen sijaan.',
       dice: 'Heitä tavallisia noppia salaa, esim. "dice 2d6+1 --ssr".',
       group:
-        'PJ: heitä jokaiselle rastitetulle seurueen jäsenelle; yksi ryhmäkortti onnistumisineen ja epäonnistumisineen.',
-      party: 'PJ: avaa Seurue-moniste rastittaaksesi, ketkä osallistuvat ryhmäheittoihin.',
+        'Pelinjohtaja: heitä jokaiselle rastitetulle seurueen jäsenelle; yksi ryhmäkortti onnistumisineen ja epäonnistumisineen.',
+      party:
+        'Pelinjohtaja: avaa Seurue-moniste rastittaaksesi, ketkä osallistuvat ryhmäheittoihin.',
       deathsaves:
-        'PJ: salaiset kuolemanheitot kaikille kuolemaisillaan oleville (DeathTracker) tai valituille nappuloille.',
-      reveal: 'PJ: näytä salainen heitto heittäjälleen tai kaikille sanalla "all".',
-      reroll: 'PJ: heitä uudelleen samoilla valinnoilla.',
-      log: 'PJ: avaa Salaisten heittojen loki -moniste ("clear" tyhjentää sen).',
-      tray: 'PJ: rakenna Salainen ja Supersalainen noppa-alusta -monisteet.',
-      triggerSet: 'PJ: tee valituista nappuloista ansan laukaisimia.',
-      trigger: 'PJ: poista, listaa tai nollaa laukaisimet.',
-      check: 'PJ: tarkista, näyttääkö tämä peli Roll20:n omat salaiset kortit.',
-      set: 'PJ: näytä tai muuta asetuksia.',
-      status: 'PJ: versio, salaisten heittojen tuki ja muut löydetyt Modit.',
-      journal: 'PJ: rakenna monisteet uudelleen.',
+        'Pelinjohtaja: salaiset kuolemanheitot kaikille kuolemaisillaan oleville (DeathTracker) tai valituille tokeneille.',
+      reveal: 'Pelinjohtaja: näytä salainen heitto heittäjälleen tai kaikille sanalla "all".',
+      reroll: 'Pelinjohtaja: heitä uudelleen samoilla valinnoilla.',
+      log: 'Pelinjohtaja: avaa Salaisten heittojen loki -moniste ("clear" tyhjentää sen).',
+      tray: 'Pelinjohtaja: rakenna Salainen ja Supersalainen noppa-alusta -monisteet.',
+      triggerSet: 'Pelinjohtaja: tee valituista tokeneista ansan laukaisimia.',
+      trigger: 'Pelinjohtaja: poista, listaa tai nollaa laukaisimet.',
+      check: 'Pelinjohtaja: tarkista, näyttääkö tämä peli Roll20:n omat salaiset kortit.',
+      set: 'Pelinjohtaja: näytä tai muuta asetuksia.',
+      status: 'Pelinjohtaja: versio, salaisten heittojen tuki ja muut löydetyt Modit.',
+      journal: 'Pelinjohtaja: rakenna monisteet uudelleen.',
       help: 'Näytä tämä luettelo.',
     },
     deck: {
-      subtitle: 'Komentotaulu',
-      rollsDesc: 'Salaiset heitot valituille nappuloille, seurueelle tai kuolemaisillaan oleville.',
+      subtitle: 'Komentopaneeli',
+      rollsDesc: 'Salaiset heitot valituille tokeneille, seurueelle tai kuolemaisillaan oleville.',
       diceTitle: 'Nopat',
       diceDesc: 'Tavalliset nopat, salaiset tai supersalaiset, ja noppa-alustat.',
       partyTitle: 'Seurue ja loki',
       partyDesc: 'Ketkä osallistuvat ryhmäheittoihin, ja jokainen tähänastinen salainen heitto.',
       triggersTitle: 'Laukaisimet',
-      triggersDesc: 'Ansanappulat, jotka heittävät sille, joka astuu niiden päälle.',
+      triggersDesc: 'Ansatokenit, jotka heittävät sille, joka astuu niiden päälle.',
       toolsDesc: 'Asetukset, salaisten heittojen tarkistus, tila ja ohje.',
       footer: 'Täydelliset ohjeet ovat monisteessa "{help}".',
     },
@@ -5101,8 +5104,8 @@ const GMEyesOnlyMod = (() => {
       quickStart: {
         heading: 'Pika-aloitus',
         steps: [
-          'Kirjoita !eyesonly (tai avaa Komentotaulu) ja napsauta Tarkista. Tarkistus näyttää, onko tässä pelissä Roll20:n salaisten heittojen kortit.',
-          'Valitse nappula ja napsauta Heitä valituille: valitse heittotyyppi, sitten heitto ja sitten valinnat.',
+          'Kirjoita !eyesonly (tai avaa Komentopaneeli) ja napsauta Tarkista. Tarkistus näyttää, onko tässä pelissä Roll20:n salaisten heittojen kortit.',
+          'Valitse token ja napsauta Heitä valituille: valitse heittotyyppi, sitten heitto ja sitten valinnat.',
           'Pelaajat kirjoittavat !eyesonly heittääkseen omille hahmoilleen.',
           'Seurueen heittoa varten avaa Seurue, rastita osallistujat ja napsauta heittoa.',
           'Napsauta kortin Paljasta-painiketta, kun hetki koittaa.',
@@ -5115,7 +5118,7 @@ const GMEyesOnlyMod = (() => {
           'Kun on jotain, mitä Roll20:n kortti ei voi näyttää (DC, onnistuminen tai epäonnistuminen, ryhmäheitto, kuolemanheitto), sen perään tulee lyhyt pelinjohtajan rivi, jossa on tulos ja Paljasta-painike.',
           'Roll20:n Legacy-asiakasohjelmaa käyttävissä peleissä salaiset heitot eivät näy lainkaan, joten GMEyesOnly lähettää niiden sijaan oman korttinsa heiton kanssa. Kunnes tarkistus on suoritettu, se lähettää myös oman korttinsa, joten mitään ei menetetä.',
           'Salaisen heiton tekevä pelaaja näkee "Lähetit salaisen heiton pelinjohtajalle", kuten Roll20:ssä. Supersalainen heitto ei näytä pelaajalle mitään.',
-          'Myös käsin kirjoitetut tai Roll20:n Dice Rollerilla tai nappuloiden reaktioilla (Reactions) tehdyt salaiset heitot kirjataan lokiin.',
+          'Myös käsin kirjoitetut tai Roll20:n Dice Rollerilla tai tokenien reaktioilla (Reactions) tehdyt salaiset heitot kirjataan lokiin.',
         ],
       },
       players: {
@@ -5132,7 +5135,7 @@ const GMEyesOnlyMod = (() => {
           'Seurue-moniste luettelee jokaisen pelaajahahmon (pelaajan hallitseman tai lomakkeellaan pelaajahahmoksi merkityn) valintaruudun kanssa. Napsauta nimeä rastittaaksesi tai poistaaksesi rastin; Kaikki, Ei ketään ja Pelaajien sivu asettavat ne kaikki.',
           'Napsauta heittoa Seurue-monisteessa tai Ryhmäheitto-painiketta valikossa heittääksesi kaikille rastitetuille. Yksi ryhmäkortti näyttää jokaisen tuloksen ja onnistumisen tai epäonnistumisen.',
           'Paljasta jokaiselle pelaajalle, Paljasta kaikille tai paljasta rivi kerrallaan. Paljasta jokaiselle pelaajalle -toiminnolla kukin pelaaja näkee vain oman heittonsa ja pelinjohtaja saa yhden yhteenvedon.',
-          'Usean nappulan valitseminen ja heittäminen tekee myös ryhmäkortin.',
+          'Usean tokenin valitseminen ja heittäminen tekee myös ryhmäkortin.',
           'Passiivinen havaitseminen ja muut passiiviset arvot eivät tarvitse noppia.',
         ],
       },
@@ -5151,15 +5154,15 @@ const GMEyesOnlyMod = (() => {
           'Supersalainen noppa-alusta (vain pelinjohtajalle) ja Salainen noppa-alusta on aseteltu kuten Roll20:n Dice Roller: yksi napsautus heittää 1–6 mitä tahansa noppaa.',
           'Roll20:n Dice Rollerissa ei ole Super-Secret-välilehteä; Supersalainen noppa-alusta täyttää tämän aukon.',
           'Salainen noppa-alusta tavoittaa pelaajat vain, kun "Pelaajat saavat Salaisen noppa-alustan" on päällä.',
-          'Ruudukon alla olevat painikkeet avaavat heittovalikon valitulle nappulalle.',
+          'Ruudukon alla olevat painikkeet avaavat heittovalikon valitulle tokenille.',
         ],
       },
       triggers: {
         heading: 'Ansojen laukaisimet',
         points: [
-          'Valitse nappula (piilotettu nappula PJ-tasolla toimii hyvin) ja suorita !eyesonly trigger set save dex --dc 13.',
-          'Kun pelaajahahmon nappula pysähtyy sen sisälle, GMEyesOnly heittää hahmolle supersalaisesti ja kuiskaa tuloksen pelinjohtajalle.',
-          '--once each: jokainen hahmo heittää kerran; --once first: vain ensimmäinen hahmo; --once always: joka kerta, kun nappula tulee alueelle.',
+          'Valitse token (piilotettu token pelinjohtajan tasolla toimii hyvin) ja suorita !eyesonly trigger set save dex --dc 13.',
+          'Kun pelaajahahmon token pysähtyy sen sisälle, GMEyesOnly heittää hahmolle supersalaisesti ja kuiskaa tuloksen pelinjohtajalle.',
+          '--once each: jokainen hahmo heittää kerran; --once first: vain ensimmäinen hahmo; --once always: joka kerta, kun token tulee alueelle.',
           '--radius 2 käyttää laukaisimen ympärillä 2 ruudun säteistä ympyrää sen oman koon sijaan.',
           'Myös TokenModilla tehdyt siirrot huomataan.',
         ],
@@ -5188,7 +5191,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'DeathTracker: kuolemanheittopainikkeet kuolemaisillaan oleville, ja lomakkeen kuolemanheitot lasketaan heti.',
           'HealthColors: lomakkeelle kirjatut kuolemanheitot lasketaan tavalliseen tapaan.',
-          'TokenMod: laukaisinnappulat huomaavat TokenModilla tehdyt siirrot.',
+          'TokenMod: laukaisintokenit huomaavat TokenModilla tehdyt siirrot.',
           'Muut Modit voivat heittää salaa GMEyesOnly.roll()-funktiolla ja kuulla jokaisen heiton GMEyesOnly.onRoll()-funktiolla; katso README.',
         ],
       },
@@ -5478,7 +5481,8 @@ const GMEyesOnlyMod = (() => {
       noMods: 'aucun',
     },
     journal: {
-      rebuilt: 'Documents Aide, Command Deck, Groupe, Historique et Plateau de dés recréés.',
+      rebuilt:
+        'Documents Aide, Panneau de commandes, Groupe, Historique et Plateau de dés recréés.',
     },
     values: {
       on: 'Activé',
@@ -5657,7 +5661,7 @@ const GMEyesOnlyMod = (() => {
       help: 'Afficher cette liste.',
     },
     deck: {
-      subtitle: 'Command Deck',
+      subtitle: 'Panneau de commandes',
       rollsDesc: 'Jets secrets pour les jetons sélectionnés, le groupe ou les mourants.',
       diceTitle: 'Dés',
       diceDesc: 'Dés simples, secrets ou super-secrets, et les plateaux de dés.',
@@ -5679,7 +5683,7 @@ const GMEyesOnlyMod = (() => {
       quickStart: {
         heading: 'Démarrage rapide',
         steps: [
-          'Tapez !eyesonly (ou ouvrez le Command Deck) et cliquez sur Vérifier. La vérification montre si cette partie dispose des cartes de jet secret de Roll20.',
+          'Tapez !eyesonly (ou ouvrez le Panneau de commandes) et cliquez sur Vérifier. La vérification montre si cette partie dispose des cartes de jet secret de Roll20.',
           'Sélectionnez un jeton et cliquez sur Lancer pour la sélection : choisissez un type de jet, puis le jet, puis les options.',
           'Les joueurs tapent !eyesonly pour lancer pour leurs propres personnages.',
           'Pour un jet de groupe, ouvrez Groupe, cochez qui participe et cliquez sur un jet.',
@@ -5843,7 +5847,7 @@ const GMEyesOnlyMod = (() => {
       tools: 'Werkzeuge',
       pickCharacter: 'Wer würfelt?',
       noCharacters:
-        'Du steuerst keine Charaktere. Wähle einen Spielstein aus, den du steuerst, oder frag die SL.',
+        'Du steuerst keine Charaktere. Wähle einen Token aus, den du steuerst, oder frag die SL.',
       rollingFor: 'Wurf für **{who}**.',
       optionsFor: '**{roll}** für **{who}**.',
       theParty: 'die Gruppe',
@@ -5970,7 +5974,7 @@ const GMEyesOnlyMod = (() => {
       written: 'Auf den Bogen geschrieben.',
       notWritten: 'Nicht auf den Bogen geschrieben (Einstellung „Todesrettungswürfe festhalten“).',
       nobody:
-        'Niemand liegt im Sterben. Wähle Spielsteine aus, um Todesrettungswürfe für sie zu würfeln.',
+        'Niemand liegt im Sterben. Wähle Token aus, um Todesrettungswürfe für sie zu würfeln.',
       recovered: '**{name}** liegt nicht mehr im Sterben (Sterbend {from} → 0).',
       dyingNow: '**{name}**: Sterbend {from} → {to}.',
       recoveryManual: 'Ändere den Wert „Sterbend“ auf dem Bogen.',
@@ -6013,7 +6017,7 @@ const GMEyesOnlyMod = (() => {
       disadvantage: 'Nachteil',
       modifier: '+ Modifikator',
       custom: 'Andere Würfel…',
-      forSelected: 'Für den ausgewählten Spielstein würfeln',
+      forSelected: 'Für den ausgewählten Token würfeln',
       shared: 'Spieler sehen die geheime Würfelschale.',
       notShared:
         'Nur die SL sieht die Würfelschalen. Schalte „Spieler bekommen die geheime Würfelschale“ ein, um die geheime zu teilen.',
@@ -6037,7 +6041,7 @@ const GMEyesOnlyMod = (() => {
       reset: '{count} Auslöser wieder bereit.',
       none: 'Noch keine Auslöser.',
       howTo:
-        'Wähle einen Spielstein aus (ein versteckter auf der GM-Ebene eignet sich gut), dann: !eyesonly trigger set save dex --dc 13',
+        'Wähle einen Token aus (ein versteckter auf der SL-Ebene eignet sich gut), dann: !eyesonly trigger set save dex --dc 13',
       fired: 'Auslöser: **{area}**',
       noRoll: '**{name}** hat einen Auslöser ausgelöst, aber der Bogen hat keinen Wurf „{roll}“.',
       unnamed: 'unbenannter Auslöser',
@@ -6109,8 +6113,7 @@ const GMEyesOnlyMod = (() => {
       internal: 'Etwas ist schiefgelaufen. Die API-Konsole zeigt die Details.',
       gmOnly: 'Nur die SL kann das tun.',
       noTarget: 'Wer würfelt?',
-      noTargetHint:
-        'Wähle einen Spielstein aus, den du steuerst, oder öffne das Menü mit !eyesonly.',
+      noTargetHint: 'Wähle einen Token aus, den du steuerst, oder öffne das Menü mit !eyesonly.',
       rollUsage: 'Gib den Wurf an: eine Wurfart und einen Wurf.',
       unknownRoll: 'Unbekannter Wurf: {roll}',
       unknownRollHint: 'Öffne das Menü mit !eyesonly, um die Würfe für diesen Bogen zu sehen.',
@@ -6125,7 +6128,7 @@ const GMEyesOnlyMod = (() => {
       nobodyRolled: 'Niemand konnte diesen Wurf machen.',
       nobodyRolledHint: 'Hake Gruppenmitglieder im Handout Gruppe an (!eyesonly party).',
       noDeathSave: '{name} hat auf diesem Bogen keinen Todesrettungswurf.',
-      triggerUsage: 'Wähle den oder die Auslöser-Spielsteine aus und gib an, welcher Wurf.',
+      triggerUsage: 'Wähle den oder die Auslöser-Token aus und gib an, welcher Wurf.',
       unknownCommand: 'Unbekannter Befehl: {command}',
       groupDeath:
         'Todesrettungswürfe werden für die Sterbenden gewürfelt: Verwende „Rettungswürfe gegen den Tod“.',
@@ -6217,19 +6220,19 @@ const GMEyesOnlyMod = (() => {
     },
     help: {
       menu: 'Das Menü öffnen.',
-      roll: 'Für den oder die ausgewählten Spielsteine oder deinen Charakter würfeln, z. B. „roll skill stealth --dc 15 --ssr“.',
-      ids: 'Für diese Spielsteine oder Charaktere statt der ausgewählten würfeln.',
+      roll: 'Für den oder die ausgewählten Token oder deinen Charakter würfeln, z. B. „roll skill stealth --dc 15 --ssr“.',
+      ids: 'Für diese Token oder Charaktere statt der ausgewählten würfeln.',
       dice: 'Einfache Würfel geheim würfeln, z. B. „dice 2d6+1 --ssr“.',
       group:
         'SL: Für jedes angehakte Gruppenmitglied würfeln; eine Gruppenkarte mit bestanden oder nicht bestanden.',
       party: 'SL: Das Handout Gruppe öffnen, um anzuhaken, wer an Gruppenwürfen teilnimmt.',
       deathsaves:
-        'SL: Geheime Todesrettungswürfe für alle Sterbenden (DeathTracker) oder für die ausgewählten Spielsteine.',
+        'SL: Geheime Todesrettungswürfe für alle Sterbenden (DeathTracker) oder für die ausgewählten Token.',
       reveal: 'SL: Einen geheimen Wurf dem Würfelnden zeigen, oder mit „all“ allen.',
       reroll: 'SL: Mit denselben Entscheidungen erneut würfeln.',
       log: 'SL: Das Handout Protokoll geheimer Würfe öffnen („clear“ leert es).',
       tray: 'SL: Die Handouts Geheime und Supergeheime Würfelschale erstellen.',
-      triggerSet: 'SL: Den oder die ausgewählten Spielsteine zum Fallenauslöser machen.',
+      triggerSet: 'SL: Den oder die ausgewählten Token zum Fallenauslöser machen.',
       trigger: 'SL: Auslöser entfernen, auflisten oder zurücksetzen.',
       check: 'SL: Prüfen, ob dieses Spiel die eigenen geheimen Karten von Roll20 zeigt.',
       set: 'SL: Einstellungen zeigen oder ändern.',
@@ -6239,13 +6242,13 @@ const GMEyesOnlyMod = (() => {
     },
     deck: {
       subtitle: 'Command Deck',
-      rollsDesc: 'Geheime Würfe für die ausgewählten Spielsteine, die Gruppe oder die Sterbenden.',
+      rollsDesc: 'Geheime Würfe für die ausgewählten Token, die Gruppe oder die Sterbenden.',
       diceTitle: 'Würfel',
       diceDesc: 'Einfache Würfel, geheim oder supergeheim, und die Würfelschalen.',
       partyTitle: 'Gruppe und Protokoll',
       partyDesc: 'Wer an Gruppenwürfen teilnimmt, und jeder geheime Wurf bisher.',
       triggersTitle: 'Auslöser',
-      triggersDesc: 'Fallen-Spielsteine, die für jeden würfeln, der sie betritt.',
+      triggersDesc: 'Fallen-Token, die für jeden würfeln, der sie betritt.',
       toolsDesc: 'Einstellungen, der Test für geheime Würfe, Status und Hilfe.',
       footer: 'Die vollständige Anleitung steht im Handout „{help}“.',
     },
@@ -6261,7 +6264,7 @@ const GMEyesOnlyMod = (() => {
         heading: 'Schnellstart',
         steps: [
           'Tippe !eyesonly (oder öffne das Command Deck) und klicke auf „Test“. Der Test zeigt, ob dieses Spiel die geheimen Wurfkarten von Roll20 hat.',
-          'Wähle einen Spielstein aus und klicke auf „Für Auswahl würfeln“: erst die Wurfart, dann den Wurf, dann die Optionen.',
+          'Wähle einen Token aus und klicke auf „Für Auswahl würfeln“: erst die Wurfart, dann den Wurf, dann die Optionen.',
           'Spieler tippen !eyesonly, um für ihre eigenen Charaktere zu würfeln.',
           'Für einen Gruppenwurf öffne „Gruppe“, hake an, wer mitmacht, und klicke auf einen Wurf.',
           'Klicke auf einer Karte auf „Aufdecken“, sobald der richtige Moment gekommen ist.',
@@ -6274,7 +6277,7 @@ const GMEyesOnlyMod = (() => {
           'Wenn es etwas gibt, das die Karte von Roll20 nicht zeigen kann (ein SG, bestanden oder nicht, ein Gruppenwurf, ein Todesrettungswurf), folgt eine kurze SL-Zeile mit dem Ergebnis und einer Aufdecken-Schaltfläche.',
           'In Spielen auf dem Legacy-Client von Roll20 erscheinen geheime Würfe gar nicht, daher schickt GMEyesOnly stattdessen seine eigene Karte mit dem Wurf. Bis der Test ausgeführt wurde, schickt es ebenfalls seine eigene Karte, damit nichts verloren geht.',
           'Ein Spieler, der geheim würfelt, sieht „Du hast der SL einen geheimen Wurf geschickt“, wie in Roll20. Ein supergeheimer Wurf zeigt dem Spieler nichts.',
-          'Von Hand getippte geheime Würfe oder solche aus dem Würfelroller von Roll20 oder aus Reaktionen von Spielsteinen werden ebenfalls protokolliert.',
+          'Von Hand getippte geheime Würfe oder solche aus dem Würfelroller von Roll20 oder aus Token-Reaktionen werden ebenfalls protokolliert.',
         ],
       },
       players: {
@@ -6291,7 +6294,7 @@ const GMEyesOnlyMod = (() => {
           'Das Handout Gruppe listet jeden Spielercharakter (von einem Spieler gesteuert oder laut Bogen ein Spielercharakter) mit einem Kästchen. Klicke auf einen Namen, um ihn an- oder abzuhaken; „Alle“, „Keine“ und „Spielerseite“ setzen alle auf einmal.',
           'Klicke auf einen Wurf im Handout Gruppe oder auf „Gruppenwurf“ im Menü, um für alle Angehakten zu würfeln. Eine Gruppenkarte zeigt jedes Ergebnis und ob es bestanden ist.',
           'Aufdecken lässt sich mit „Jedem Spieler aufdecken“, mit „Allen aufdecken“ oder Zeile für Zeile. Bei „Jedem Spieler aufdecken“ sieht jeder Spieler nur seinen eigenen Wurf, und die SL bekommt eine Zusammenfassung.',
-          'Wer mehrere Spielsteine auswählt und würfelt, bekommt ebenfalls eine Gruppenkarte.',
+          'Wer mehrere Token auswählt und würfelt, bekommt ebenfalls eine Gruppenkarte.',
           'Passive Wahrnehmung und die anderen passiven Werte brauchen keine Würfel.',
         ],
       },
@@ -6310,15 +6313,15 @@ const GMEyesOnlyMod = (() => {
           'Die supergeheime Würfelschale (nur SL) und die geheime Würfelschale sind wie der Würfelroller von Roll20 aufgebaut: Ein Klick würfelt 1 bis 6 eines beliebigen Würfels.',
           'Der Würfelroller von Roll20 hat keinen Super-Secret-Reiter; die supergeheime Würfelschale füllt diese Lücke.',
           'Die geheime Würfelschale erreicht Spieler nur, wenn „Spieler bekommen die geheime Würfelschale“ an ist.',
-          'Die Schaltflächen unter dem Raster öffnen das Wurfmenü für den ausgewählten Spielstein.',
+          'Die Schaltflächen unter dem Raster öffnen das Wurfmenü für den ausgewählten Token.',
         ],
       },
       triggers: {
         heading: 'Fallenauslöser',
         points: [
-          'Wähle einen Spielstein aus (ein versteckter Spielstein auf der GM-Ebene eignet sich gut) und führe !eyesonly trigger set save dex --dc 13 aus.',
-          'Wenn der Spielstein eines Spielercharakters darin stehen bleibt, würfelt GMEyesOnly supergeheim für ihn und flüstert der SL das Ergebnis.',
-          '--once each: Jeder Charakter würfelt einmal; --once first: nur der erste Charakter; --once always: jedes Mal, wenn ein Spielstein hineinkommt.',
+          'Wähle einen Token aus (ein versteckter Token auf der SL-Ebene eignet sich gut) und führe !eyesonly trigger set save dex --dc 13 aus.',
+          'Wenn der Token eines Spielercharakters darin stehen bleibt, würfelt GMEyesOnly supergeheim für ihn und flüstert der SL das Ergebnis.',
+          '--once each: Jeder Charakter würfelt einmal; --once first: nur der erste Charakter; --once always: jedes Mal, wenn ein Token hineinkommt.',
           '--radius 2 nutzt einen Kreis von 2 Rasterfeldern um den Auslöser statt seiner eigenen Größe.',
           'Bewegungen mit TokenMod werden ebenfalls erkannt.',
         ],
@@ -6347,7 +6350,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'DeathTracker: Schaltflächen für Todesrettungswürfe für die Sterbenden, und Todesrettungswürfe auf dem Bogen werden sofort gezählt.',
           'HealthColors: Auf den Bogen geschriebene Todesrettungswürfe werden wie gewohnt gezählt.',
-          'TokenMod: Auslöser-Spielsteine erkennen Bewegungen mit TokenMod.',
+          'TokenMod: Auslöser-Token erkennen Bewegungen mit TokenMod.',
           'Andere Mods können über GMEyesOnly.roll() geheim würfeln und mit GMEyesOnly.onRoll() jeden Wurf mitbekommen; siehe die README.',
         ],
       },
@@ -7003,7 +7006,7 @@ const GMEyesOnlyMod = (() => {
       rolls: 'הטלות סודיות',
       tools: 'כלים',
       pickCharacter: 'מי מטיל?',
-      noCharacters: 'אינכם שולטים באף דמות. בחרו אסימון שבשליטתכם, או בקשו מה-GM.',
+      noCharacters: 'אינכם שולטים באף דמות. בחרו אסימון שבשליטתכם, או בקשו מהמנחה.',
       rollingFor: 'הטלה עבור **{who}**.',
       optionsFor: '**{roll}** עבור **{who}**.',
       theParty: 'החבורה',
@@ -7109,10 +7112,10 @@ const GMEyesOnlyMod = (() => {
       notOnSheet: 'לא נמצא בגיליון: הוטל עם +0.',
       supportUnknown: 'הכרטיס הזה מופיע כי ייתכן שהכרטיס הסודי של Roll20 עצמו לא מוצג במשחק הזה.',
       revealedTo: 'נחשף ל-{count} שחקנים.',
-      revealedNobody: 'אף שחקן לא שולט בדמות הזו, ולכן רק ה-GM ראה אותה.',
+      revealedNobody: 'אף שחקן לא שולט בדמות הזו, ולכן רק המנחה ראה אותה.',
     },
     player: {
-      sent: 'שלחתם הטלה סודית ל-GM',
+      sent: 'שלחתם הטלה סודית למנחה',
     },
     group: {
       passes: '{passes} מתוך {total} הצליחו.',
@@ -7163,9 +7166,9 @@ const GMEyesOnlyMod = (() => {
     tray: {
       title: 'מגש קוביות סודי',
       superTitle: 'מגש קוביות סודי ביותר',
-      intro: 'לחצו כדי להטיל בסוד: ה-GM רואה את התוצאה; אתם רואים "שלחתם הטלה סודית ל-GM".',
+      intro: 'לחצו כדי להטיל בסוד: המנחה רואה את התוצאה; אתם רואים "שלחתם הטלה סודית למנחה".',
       superIntro:
-        'הטלות סודיות ביותר: איש מלבד ה-GM לא יודע שהן קרו. במטיל הקוביות של Roll20 עצמו אין לשונית סודי ביותר.',
+        'הטלות סודיות ביותר: איש מלבד המנחה לא יודע שהן קרו. במטיל הקוביות של Roll20 עצמו אין לשונית סודי ביותר.',
       advantage: 'יתרון',
       disadvantage: 'חיסרון',
       modifier: '+ מתאם',
@@ -7173,7 +7176,7 @@ const GMEyesOnlyMod = (() => {
       forSelected: 'הטלה עבור האסימון הנבחר',
       shared: 'שחקנים יכולים לראות את מגש הקוביות הסודי.',
       notShared:
-        'רק ה-GM רואה את המגשים. הפעילו את "שחקנים מקבלים את מגש הקוביות הסודי" כדי לשתף את המגש הסודי.',
+        'רק המנחה רואה את המגשים. הפעילו את "שחקנים מקבלים את מגש הקוביות הסודי" כדי לשתף את המגש הסודי.',
     },
     log: {
       title: 'יומן הטלות סודיות',
@@ -7194,7 +7197,7 @@ const GMEyesOnlyMod = (() => {
       reset: '{count} מפעילים מוכנים שוב.',
       none: 'עדיין אין מפעילים.',
       howTo:
-        'בחרו אסימון (אסימון מוסתר בשכבת ה-GM עובד היטב), ואז: !eyesonly trigger set save dex --dc 13',
+        'בחרו אסימון (אסימון מוסתר בשכבת המנחה עובד היטב), ואז: !eyesonly trigger set save dex --dc 13',
       fired: 'מפעיל: **{area}**',
       noRoll: '**{name}** הפעיל מפעיל, אבל בגיליון שלו אין הטלה "{roll}".',
       unnamed: 'מפעיל ללא שם',
@@ -7214,7 +7217,7 @@ const GMEyesOnlyMod = (() => {
       noMods: 'אין',
     },
     journal: {
-      rebuilt: 'דפי המידע עזרה, חפיסת פקודות, חבורה, יומן ומגש קוביות נבנו מחדש.',
+      rebuilt: 'דפי המידע עזרה, לוח פקודות, חבורה, יומן ומגש קוביות נבנו מחדש.',
     },
     values: {
       on: 'פועל',
@@ -7264,7 +7267,7 @@ const GMEyesOnlyMod = (() => {
     },
     errors: {
       internal: 'משהו השתבש. הפרטים נמצאים במסוף ה-API.',
-      gmOnly: 'רק ה-GM יכול לעשות זאת.',
+      gmOnly: 'רק המנחה יכול לעשות זאת.',
       noTarget: 'מי מטיל?',
       noTargetHint: 'בחרו אסימון שבשליטתכם, או פתחו את התפריט עם !eyesonly.',
       rollUsage: 'ציינו איזו הטלה: סוג והטלה.',
@@ -7311,7 +7314,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'לשאול על DC',
-        desc: 'בכל הטלה, רק בהטלות קבוצתיות, או אף פעם. רק ה-GM נשאל.',
+        desc: 'בכל הטלה, רק בהטלות קבוצתיות, או אף פעם. רק המנחה נשאל.',
         options: { always: 'כל הטלה', group: 'הטלות קבוצתיות', never: 'אף פעם' },
       },
       askOptions: {
@@ -7320,7 +7323,7 @@ const GMEyesOnlyMod = (() => {
       },
       revealEvery: {
         label: 'כפתור חשיפה בכל הטלה',
-        desc: 'הוספת שורת GM עם חשיפה גם כשאין DC (למשחקים שבהם Roll20 מציג כרטיס משלו).',
+        desc: 'הוספת שורת מנחה עם חשיפה גם כשאין DC (למשחקים שבהם Roll20 מציג כרטיס משלו).',
       },
       revealTo: {
         label: 'החשיפה מוצגת ל',
@@ -7350,11 +7353,11 @@ const GMEyesOnlyMod = (() => {
       },
       deathSavePrompt: {
         label: 'התראה כשדמות שחקן גוססת',
-        desc: 'עם DeathTracker: לחישה ל-GM של כפתור הטלת הצלה ממוות כשדמות שחקן מתחילה לגסוס.',
+        desc: 'עם DeathTracker: לחישה למנחה של כפתור הטלת הצלה ממוות כשדמות שחקן מתחילה לגסוס.',
       },
       deathSaveTurn: {
         label: 'התראה בתחילת התור שלה',
-        desc: 'עם DeathTracker: לחישה ל-GM של כפתור הטלת הצלה ממוות כשמגיע תורה של דמות גוססת.',
+        desc: 'עם DeathTracker: לחישה למנחה של כפתור הטלת הצלה ממוות כשמגיע תורה של דמות גוססת.',
       },
       triggerOnce: {
         label: 'מפעילים מטילים',
@@ -7363,7 +7366,7 @@ const GMEyesOnlyMod = (() => {
       },
       showReadyMessage: {
         label: 'הצגת הודעת "מוכן" בטעינה',
-        desc: 'לחישה ל-GM של כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
+        desc: 'לחישה למנחה של כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
       },
     },
     help: {
@@ -7371,23 +7374,23 @@ const GMEyesOnlyMod = (() => {
       roll: 'הטלה עבור האסימונים הנבחרים או הדמות שלכם, למשל "roll skill stealth --dc 15 --ssr".',
       ids: 'הטלה עבור האסימונים או הדמויות האלה במקום הנבחרים.',
       dice: 'הטלת קוביות רגילות בסוד, למשל "dice 2d6+1 --ssr".',
-      group: 'GM: הטלה עבור כל חבר חבורה מסומן; כרטיס קבוצתי אחד עם הצלחה או כישלון.',
-      party: 'GM: פתיחת דף המידע חבורה כדי לסמן מי משתתף בהטלות קבוצתיות.',
-      deathsaves: 'GM: הטלות הצלה ממוות סודיות לכל הגוססים (DeathTracker), או לאסימונים הנבחרים.',
-      reveal: 'GM: חשיפת הטלה סודית למטיל שלה, או לכולם עם "all".',
-      reroll: 'GM: הטלה חוזרת עם אותן בחירות.',
-      log: 'GM: פתיחת דף המידע יומן הטלות סודיות ("clear" מרוקן אותו).',
-      tray: 'GM: בניית דפי המידע של מגשי הקוביות הסודי והסודי ביותר.',
-      triggerSet: 'GM: הפיכת האסימונים הנבחרים למפעיל מלכודת.',
-      trigger: 'GM: הסרה, רשימה או איפוס של מפעילים.',
-      check: 'GM: בדיקה אם המשחק הזה מציג את הכרטיסים הסודיים של Roll20 עצמו.',
-      set: 'GM: הצגה או שינוי של הגדרות.',
-      status: 'GM: גרסה, תמיכה בהטלות סודיות ו-Mods אחרים שנמצאו.',
-      journal: 'GM: בנייה מחדש של דפי המידע.',
+      group: 'מנחה: הטלה עבור כל חבר חבורה מסומן; כרטיס קבוצתי אחד עם הצלחה או כישלון.',
+      party: 'מנחה: פתיחת דף המידע חבורה כדי לסמן מי משתתף בהטלות קבוצתיות.',
+      deathsaves: 'מנחה: הטלות הצלה ממוות סודיות לכל הגוססים (DeathTracker), או לאסימונים הנבחרים.',
+      reveal: 'מנחה: חשיפת הטלה סודית למטיל שלה, או לכולם עם "all".',
+      reroll: 'מנחה: הטלה חוזרת עם אותן בחירות.',
+      log: 'מנחה: פתיחת דף המידע יומן הטלות סודיות ("clear" מרוקן אותו).',
+      tray: 'מנחה: בניית דפי המידע של מגשי הקוביות הסודי והסודי ביותר.',
+      triggerSet: 'מנחה: הפיכת האסימונים הנבחרים למפעיל מלכודת.',
+      trigger: 'מנחה: הסרה, רשימה או איפוס של מפעילים.',
+      check: 'מנחה: בדיקה אם המשחק הזה מציג את הכרטיסים הסודיים של Roll20 עצמו.',
+      set: 'מנחה: הצגה או שינוי של הגדרות.',
+      status: 'מנחה: גרסה, תמיכה בהטלות סודיות ו-Mods אחרים שנמצאו.',
+      journal: 'מנחה: בנייה מחדש של דפי המידע.',
       help: 'הצגת הרשימה הזו.',
     },
     deck: {
-      subtitle: 'חפיסת פקודות',
+      subtitle: 'לוח פקודות',
       rollsDesc: 'הטלות סודיות עבור האסימונים הנבחרים, החבורה או הגוססים.',
       diceTitle: 'קוביות',
       diceDesc: 'קוביות רגילות, סודיות או סודיות ביותר, ומגשי הקוביות.',
@@ -7404,12 +7407,12 @@ const GMEyesOnlyMod = (() => {
       footer: 'כפתורים לכל פקודה נמצאים בדף המידע "{deck}".',
       overview: {
         heading: 'סקירה',
-        body: 'GMEyesOnly הופך את ההטלות הסודיות (/sr) וההטלות הסודיות ביותר (/ssr) של Roll20 לפשוטות: תפריטים להטלות הצלה, בדיקות תכונה, מיומנויות והטלות הצלה ממוות קוראים את המתאם מהגיליון, ה-GM רואה הצלחה או כישלון מול DC, אפשר לחשוף הטלות מאוחר יותר, ויומן שומר את כולן. כלולים גם הטלות קבוצתיות, מגשי קוביות ומפעילי מלכודות. הוא עובד עם כל משחק: ל-D&D 5e (גיליונות 2014 ו-2024) ול-Pathfinder 2e יש הטלות מובנות, וקוביות רגילות עובדות בכל מקום.',
+        body: 'GMEyesOnly הופך את ההטלות הסודיות (/sr) וההטלות הסודיות ביותר (/ssr) של Roll20 לפשוטות: תפריטים להטלות הצלה, בדיקות תכונה, מיומנויות והטלות הצלה ממוות קוראים את המתאם מהגיליון, המנחה רואה הצלחה או כישלון מול DC, אפשר לחשוף הטלות מאוחר יותר, ויומן שומר את כולן. כלולים גם הטלות קבוצתיות, מגשי קוביות ומפעילי מלכודות. הוא עובד עם כל משחק: ל-D&D 5e (גיליונות 2014 ו-2024) ול-Pathfinder 2e יש הטלות מובנות, וקוביות רגילות עובדות בכל מקום.',
       },
       quickStart: {
         heading: 'התחלה מהירה',
         steps: [
-          'הקלידו !eyesonly (או פתחו את חפיסת הפקודות) ולחצו על בדיקה. הבדיקה מראה אם במשחק הזה יש כרטיסי הטלה סודית של Roll20.',
+          'הקלידו !eyesonly (או פתחו את לוח הפקודות) ולחצו על בדיקה. הבדיקה מראה אם במשחק הזה יש כרטיסי הטלה סודית של Roll20.',
           'בחרו אסימון ולחצו על הטלה לנבחרים: בחרו סוג הטלה, אחר כך את ההטלה, ואז את האפשרויות.',
           'שחקנים מקלידים !eyesonly כדי להטיל עבור הדמויות שלהם.',
           'להטלת חבורה, פתחו את חבורה, סמנו מי משתתף ולחצו על הטלה.',
@@ -7417,12 +7420,12 @@ const GMEyesOnlyMod = (() => {
         ],
       },
       cards: {
-        heading: 'מה ה-GM רואה',
+        heading: 'מה המנחה רואה',
         points: [
-          'כל הטלה נשלחת כ-/sr או /ssr אמיתי, כך שבמשחקים שתומכים בהם ה-GM רואה את הכרטיס הסודי של Roll20 עצמו.',
-          'כשיש משהו שהכרטיס של Roll20 לא יכול להציג (DC, הצלחה או כישלון, הטלה קבוצתית, הטלת הצלה ממוות), אחריו מופיעה שורת GM קצרה עם התוצאה וכפתור חשיפה.',
+          'כל הטלה נשלחת כ-/sr או /ssr אמיתי, כך שבמשחקים שתומכים בהם המנחה רואה את הכרטיס הסודי של Roll20 עצמו.',
+          'כשיש משהו שהכרטיס של Roll20 לא יכול להציג (DC, הצלחה או כישלון, הטלה קבוצתית, הטלת הצלה ממוות), אחריו מופיעה שורת מנחה קצרה עם התוצאה וכפתור חשיפה.',
           'במשחקים על לקוח ה-Legacy של Roll20 הטלות סודיות לא מוצגות בכלל, ולכן GMEyesOnly שולח במקום זאת כרטיס משלו עם ההטלה. עד שהבדיקה מורצת הוא שולח גם כרטיס משלו, כך ששום דבר לא הולך לאיבוד.',
-          'שחקן שמבצע הטלה סודית רואה "שלחתם הטלה סודית ל-GM", כמו ב-Roll20. הטלה סודית ביותר לא מציגה לשחקן דבר.',
+          'שחקן שמבצע הטלה סודית רואה "שלחתם הטלה סודית למנחה", כמו ב-Roll20. הטלה סודית ביותר לא מציגה לשחקן דבר.',
           'הטלות סודיות שהוקלדו ידנית, או שבוצעו עם מטיל הקוביות של Roll20 או עם תגובות אסימון, נרשמות גם הן.',
         ],
       },
@@ -7430,7 +7433,7 @@ const GMEyesOnlyMod = (() => {
         heading: 'שחקנים',
         points: [
           'שחקנים מטילים עבור דמויות שבשליטתם, מ-!eyesonly או ממגש הקוביות הסודי.',
-          'שחקנים מבצעים הטלות סודיות; הטלות סודיות ביותר הן ל-GM, אלא אם "שחקנים רשאים להטיל סודי ביותר" פועל.',
+          'שחקנים מבצעים הטלות סודיות; הטלות סודיות ביותר הן למנחה, אלא אם "שחקנים רשאים להטיל סודי ביותר" פועל.',
           'המתאמים מגיעים מהגיליון, כך שהשחקנים לא צריכים לדעת שמות של מאפיינים.',
         ],
       },
@@ -7439,7 +7442,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'דף המידע חבורה מציג כל דמות שחקן (שבשליטת שחקן, או דמות שחקן לפי הגיליון שלה) עם תיבת סימון. לחצו על שם כדי לסמן או לבטל סימון; כולם, אף אחד ועמוד השחקנים קובעים את כולם בבת אחת.',
           'לחצו על הטלה בדף המידע חבורה, או על הטלה קבוצתית בתפריט, כדי להטיל עבור כל המסומנים. כרטיס קבוצתי אחד מציג כל סכום והצלחה או כישלון.',
-          'חשיפה לכל שחקן, חשיפה לכולם, או חשיפת שורה אחת בכל פעם. בחשיפה לכל שחקן, כל שחקן רואה רק את ההטלה שלו, וה-GM מקבל סיכום אחד.',
+          'חשיפה לכל שחקן, חשיפה לכולם, או חשיפת שורה אחת בכל פעם. בחשיפה לכל שחקן, כל שחקן רואה רק את ההטלה שלו, והמנחה מקבל סיכום אחד.',
           'גם בחירת כמה אסימונים והטלה יוצרת כרטיס קבוצתי.',
           'תפיסה סבילה ושאר הערכים הסבילים לא צריכים קוביות.',
         ],
@@ -7449,14 +7452,14 @@ const GMEyesOnlyMod = (() => {
         points: [
           'הטלות הצלה ממוות ב-D&D 5e: 10 ומעלה מצליח, 1 טבעי נחשב לשני כישלונות, 20 טבעי מחזיר את הדמות עם נקודת פגיעה אחת. שלוש הצלחות: יציב; שלושה כישלונות: מת.',
           'כש"רישום הטלות הצלה ממוות" פועל, GMEyesOnly מסמן את התיבות בגיליון, ו-DeathTracker או HealthColors סופרים אותן כרגיל. השחקן הגוסס יכול לראות את התיבות בגיליון שלו.',
-          'כש-DeathTracker מותקן, ה-GM מקבל כפתור הטלת הצלה ממוות כשדמות שחקן מתחילה לגסוס, ו-!eyesonly deathsaves מטיל עבור כל הגוססים.',
+          'כש-DeathTracker מותקן, המנחה מקבל כפתור הטלת הצלה ממוות כשדמות שחקן מתחילה לגסוס, ו-!eyesonly deathsaves מטיל עבור כל הגוססים.',
           'Pathfinder 2e: בדיקת ההתאוששות משתמשת ב-DC 10 + ערך הגסיסה; אחר כך שנו את ערך הגסיסה בגיליון.',
         ],
       },
       trays: {
         heading: 'מגשי קוביות',
         points: [
-          'מגש הקוביות הסודי ביותר (ל-GM בלבד) ומגש הקוביות הסודי מסודרים כמו מטיל הקוביות של Roll20: לחיצה אחת מטילה 1 עד 6 קוביות מכל סוג.',
+          'מגש הקוביות הסודי ביותר (למנחה בלבד) ומגש הקוביות הסודי מסודרים כמו מטיל הקוביות של Roll20: לחיצה אחת מטילה 1 עד 6 קוביות מכל סוג.',
           'במטיל הקוביות של Roll20 אין לשונית סודי ביותר; מגש הקוביות הסודי ביותר ממלא את החסר.',
           'מגש הקוביות הסודי מגיע לשחקנים רק כש"שחקנים מקבלים את מגש הקוביות הסודי" פועל.',
           'הכפתורים מתחת לרשת פותחים את תפריט ההטלות עבור האסימון הנבחר.',
@@ -7465,8 +7468,8 @@ const GMEyesOnlyMod = (() => {
       triggers: {
         heading: 'מפעילי מלכודות',
         points: [
-          'בחרו אסימון (אסימון מוסתר בשכבת ה-GM עובד היטב) והריצו !eyesonly trigger set save dex --dc 13.',
-          'כשאסימון של דמות שחקן נעצר בתוכו, GMEyesOnly מטיל עבורה בסוד מוחלט ולוחש את התוצאה ל-GM.',
+          'בחרו אסימון (אסימון מוסתר בשכבת המנחה עובד היטב) והריצו !eyesonly trigger set save dex --dc 13.',
+          'כשאסימון של דמות שחקן נעצר בתוכו, GMEyesOnly מטיל עבורה בסוד מוחלט ולוחש את התוצאה למנחה.',
           '--once each: כל דמות מטילה פעם אחת; --once first: רק הדמות הראשונה; --once always: בכל פעם שאסימון נכנס.',
           '--radius 2 משתמש במעגל של 2 משבצות רשת סביב המפעיל במקום בגודל שלו.',
           'גם תזוזות שבוצעו עם TokenMod נקלטות.',
@@ -7485,11 +7488,11 @@ const GMEyesOnlyMod = (() => {
         heading: 'דפי מידע',
         colName: 'דף מידע',
         colDesc: 'למה הוא משמש',
-        party: 'ל-GM בלבד: תיבות סימון להטלות קבוצתיות, וכפתורי ההטלה הקבוצתית.',
-        superTray: 'ל-GM בלבד: רשת קוביות להטלות סודיות ביותר.',
-        tray: 'רשת קוביות להטלות סודיות; ביומני השחקנים כשה-GM מאפשר זאת.',
-        log: 'ל-GM בלבד: ההטלות הסודיות האחרונות, עם כפתורי חשיפה.',
-        deck: 'ל-GM בלבד: כפתורים לכל פקודה.',
+        party: 'למנחה בלבד: תיבות סימון להטלות קבוצתיות, וכפתורי ההטלה הקבוצתית.',
+        superTray: 'למנחה בלבד: רשת קוביות להטלות סודיות ביותר.',
+        tray: 'רשת קוביות להטלות סודיות; ביומני השחקנים כשהמנחה מאפשר זאת.',
+        log: 'למנחה בלבד: ההטלות הסודיות האחרונות, עם כפתורי חשיפה.',
+        deck: 'למנחה בלבד: כפתורים לכל פקודה.',
       },
       mods: {
         heading: 'עבודה עם Mods אחרים',
@@ -7558,7 +7561,7 @@ const GMEyesOnlyMod = (() => {
       party: 'Csapat',
       log: 'Titkos dobások naplója',
       trays: 'Kockatálcák',
-      journal: 'Jegyzetek',
+      journal: 'Segédanyagok',
     },
     welcome: {
       body: 'A **GMEyesOnly {version}** készen áll. Nyisd meg a menüt titkos dobásokhoz, vagy futtasd az ellenőrzést, hogy kiderüljön, mutatja-e ez a játék a Roll20 saját titkos dobás kártyáit.',
@@ -7728,7 +7731,7 @@ const GMEyesOnlyMod = (() => {
       none: 'Még nincsenek játékoskarakterek: egy karakter akkor számít, ha egy játékos irányítja, vagy a karakterlapja játékoskarakter-lap.',
       mode: 'A csoportos dobások:',
       packNote: 'Dobások innen: {pack}',
-      open: 'A csapatlista és a csoportos dobás gombjai a jegyzetben vannak:',
+      open: 'A csapatlista és a csoportos dobás gombjai a segédanyagban vannak:',
     },
     tray: {
       title: 'Titkos kockatálca',
@@ -7785,7 +7788,7 @@ const GMEyesOnlyMod = (() => {
       noMods: 'nincs',
     },
     journal: {
-      rebuilt: 'A Súgó, Parancspult, Csapat, Napló és Kockatálca jegyzetek újraépítve.',
+      rebuilt: 'A Súgó, Parancspult, Csapat, Napló és Kockatálca segédanyagok újraépítve.',
     },
     values: {
       on: 'Be',
@@ -7850,7 +7853,7 @@ const GMEyesOnlyMod = (() => {
       rollGone: 'Ez a dobás már nincs megőrizve.',
       cannotReroll: 'Ezt a dobást nem lehet újradobni.',
       nobodyRolled: 'Senki sem tudta elvégezni ezt a dobást.',
-      nobodyRolledHint: 'Pipáld ki a csapattagokat a Csapat jegyzetben (!eyesonly party).',
+      nobodyRolledHint: 'Pipáld ki a csapattagokat a Csapat segédanyagban (!eyesonly party).',
       noDeathSave: '{name} karakterlapján nincs halálmentő dobás.',
       triggerUsage: 'Jelöld ki a kioldó token(eke)t, és add meg a dobást.',
       unknownCommand: 'Ismeretlen parancs: {command}',
@@ -7859,7 +7862,7 @@ const GMEyesOnlyMod = (() => {
     settings: {
       language: {
         label: 'Nyelv',
-        desc: 'A menük, kártyák és jegyzetek nyelve.',
+        desc: 'A menük, kártyák és segédanyagok nyelve.',
       },
       pack: {
         label: 'Játékrendszer',
@@ -7908,7 +7911,7 @@ const GMEyesOnlyMod = (() => {
       },
       playerTray: {
         label: 'Játékosok megkapják a Titkos kockatálcát',
-        desc: 'A Titkos kockatálca jegyzet minden játékosnál megjelenik a Journal fülön.',
+        desc: 'A Titkos kockatálca segédanyag minden játékosnál megjelenik a Journal fülön.',
       },
       logSize: {
         label: 'Napló mérete',
@@ -7948,19 +7951,19 @@ const GMEyesOnlyMod = (() => {
       dice: 'Sima kockák titkos dobása, pl. „dice 2d6+1 --ssr”.',
       group: 'KM: dobás minden kipipált csapattagnak; egy csoportkártya sikerrel vagy kudarccal.',
       party:
-        'KM: megnyitja a Csapat jegyzetet, hogy kipipáld, ki vesz részt a csoportos dobásokban.',
+        'KM: megnyitja a Csapat segédanyagot, hogy kipipáld, ki vesz részt a csoportos dobásokban.',
       deathsaves:
         'KM: titkos halálmentők minden haldoklónak (DeathTracker), vagy a kijelölt tokeneknek.',
       reveal: 'KM: megmutat egy titkos dobást a dobónak, vagy az „all” szóval mindenkinek.',
       reroll: 'KM: újradobás ugyanazokkal a választásokkal.',
-      log: 'KM: megnyitja a Titkos dobások naplója jegyzetet (a „clear” kiüríti).',
-      tray: 'KM: létrehozza a Titkos és a Szupertitkos kockatálca jegyzeteket.',
+      log: 'KM: megnyitja a Titkos dobások naplója segédanyagot (a „clear” kiüríti).',
+      tray: 'KM: létrehozza a Titkos és a Szupertitkos kockatálca segédanyagokat.',
       triggerSet: 'KM: a kijelölt token(ok)ból csapdakioldót csinál.',
       trigger: 'KM: kioldók eltávolítása, listázása vagy visszaállítása.',
       check: 'KM: ellenőrzi, hogy ez a játék mutatja-e a Roll20 saját titkos kártyáit.',
       set: 'KM: beállítások megtekintése vagy módosítása.',
       status: 'KM: verzió, titkos dobás támogatás és a talált egyéb Modok.',
-      journal: 'KM: a jegyzetek újraépítése.',
+      journal: 'KM: a segédanyagok újraépítése.',
       help: 'Megmutatja ezt a listát.',
     },
     deck: {
@@ -7973,12 +7976,12 @@ const GMEyesOnlyMod = (() => {
       triggersTitle: 'Kioldók',
       triggersDesc: 'Csapdatokenek, amelyek dobnak mindenkinek, aki rájuk lép.',
       toolsDesc: 'Beállítások, titkos dobás ellenőrzés, állapot és súgó.',
-      footer: 'A teljes útmutató a(z) „{help}” jegyzetben van.',
+      footer: 'A teljes útmutató a(z) „{help}” segédanyagban van.',
     },
     handout: {
       versionLabel: 'Verzió',
       subtitle: 'Titkos és szupertitkos dobások bármilyen játékhoz',
-      footer: 'Minden parancs gombja a(z) „{deck}” jegyzetben van.',
+      footer: 'Minden parancs gombja a(z) „{deck}” segédanyagban van.',
       overview: {
         heading: 'Áttekintés',
         body: 'A GMEyesOnly megkönnyíti a Roll20 titkos dobásait (/sr) és szupertitkos dobásait (/ssr): a mentődobások, képességpróbák, jártasságok és halálmentők menüi a karakterlapról olvassák a módosítót, a KM látja a sikert vagy kudarcot az NF ellen, a dobások később felfedhetők, és egy napló mindet megőrzi. Csoportos dobások, kockatálcák és csapdakioldók is vannak benne. Bármilyen játékkal működik: a D&D 5e (2014-es és 2024-es lapok) és a Pathfinder 2e dobásai beépítettek, a sima kockák pedig mindenhol működnek.',
@@ -7989,7 +7992,7 @@ const GMEyesOnlyMod = (() => {
           'Írd be: !eyesonly (vagy nyisd meg a Parancspultot), és kattints az Ellenőrzés gombra. Az ellenőrzés megmutatja, vannak-e ebben a játékban Roll20 titkos dobás kártyák.',
           'Jelölj ki egy tokent, és kattints a Dobás a kijelöltnek gombra: válassz dobásfajtát, aztán dobást, aztán beállításokat.',
           'A játékosok a !eyesonly paranccsal dobnak a saját karaktereiknek.',
-          'Csapatdobáshoz nyisd meg a Csapat jegyzetet, pipáld ki a résztvevőket, és kattints egy dobásra.',
+          'Csapatdobáshoz nyisd meg a Csapat segédanyagot, pipáld ki a résztvevőket, és kattints egy dobásra.',
           'Kattints a kártyán a Felfedés gombra, amikor eljön a pillanat.',
         ],
       },
@@ -8014,8 +8017,8 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Csoportos dobások',
         points: [
-          'A Csapat jegyzet minden játékoskaraktert (amelyet egy játékos irányít, vagy a karakterlapja szerint játékoskarakter) felsorol egy jelölőnégyzettel. Kattints egy névre a ki- vagy bepipáláshoz; a Mind, Egyik sem és Játékosok oldala gomb egyszerre állítja be az összeset.',
-          'Kattints egy dobásra a Csapat jegyzetben, vagy a menüben a Csoportos dobás gombra, hogy minden kipipáltnak dobj. Egy csoportkártya mutatja az összes eredményt és a sikert vagy kudarcot.',
+          'A Csapat segédanyag minden játékoskaraktert (amelyet egy játékos irányít, vagy a karakterlapja szerint játékoskarakter) felsorol egy jelölőnégyzettel. Kattints egy névre a ki- vagy bepipáláshoz; a Mind, Egyik sem és Játékosok oldala gomb egyszerre állítja be az összeset.',
+          'Kattints egy dobásra a Csapat segédanyagban, vagy a menüben a Csoportos dobás gombra, hogy minden kipipáltnak dobj. Egy csoportkártya mutatja az összes eredményt és a sikert vagy kudarcot.',
           'Felfedhetsz a Felfedés minden játékosnak vagy a Felfedés mindenkinek gombbal, vagy soronként. A Felfedés minden játékosnak gombbal minden játékos csak a saját dobását látja, a KM pedig egy összefoglalót kap.',
           'Ha több tokent jelölsz ki és dobsz, az is csoportkártyát ad.',
           'A Passzív Észleléshez és a többi passzív értékhez nem kell kocka.',
@@ -8059,8 +8062,8 @@ const GMEyesOnlyMod = (() => {
         ],
       },
       handouts: {
-        heading: 'Jegyzetek',
-        colName: 'Jegyzet',
+        heading: 'Segédanyagok',
+        colName: 'Segédanyag',
         colDesc: 'Mire való',
         party: 'Csak KM: jelölőnégyzetek a csoportos dobásokhoz és a csoportos dobás gombjai.',
         superTray: 'Csak KM: kockarács szupertitkos dobásokhoz.',
@@ -8150,7 +8153,7 @@ const GMEyesOnlyMod = (() => {
       tools: 'Strumenti',
       pickCharacter: 'Chi tira?',
       noCharacters:
-        'Non controlli nessun personaggio. Seleziona una pedina che controlli, o chiedi al Master.',
+        'Non controlli nessun personaggio. Seleziona un token che controlli, o chiedi al GM.',
       rollingFor: 'Tiro per **{who}**.',
       optionsFor: '**{roll}** per **{who}**.',
       theParty: 'il gruppo',
@@ -8258,10 +8261,10 @@ const GMEyesOnlyMod = (() => {
         'Questo riquadro è qui perché il riquadro segreto di Roll20 potrebbe non comparire in questa partita.',
       revealedTo: 'Mostrato a {count} giocatore/i.',
       revealedNobody:
-        'Nessun giocatore controlla questo personaggio, quindi l’ha visto solo il Master.',
+        'Nessun giocatore controlla questo personaggio, quindi l’ha visto solo il GM.',
     },
     player: {
-      sent: 'Hai inviato un tiro segreto al Master',
+      sent: 'Hai inviato un tiro segreto al GM',
     },
     group: {
       passes: '{passes} su {total} riusciti.',
@@ -8279,7 +8282,7 @@ const GMEyesOnlyMod = (() => {
       notWritten:
         'Non scritto sulla scheda (impostazione «Registra i tiri salvezza contro morte»).',
       nobody:
-        'Nessuno sta morendo. Seleziona delle pedine per tirare i loro tiri salvezza contro morte.',
+        'Nessuno sta morendo. Seleziona dei token per tirare i loro tiri salvezza contro morte.',
       recovered: '**{name}** non sta più morendo (Morente {from} → 0).',
       dyingNow: '**{name}**: Morente {from} → {to}.',
       recoveryManual: 'Cambia il valore Morente sulla scheda.',
@@ -8315,17 +8318,17 @@ const GMEyesOnlyMod = (() => {
       title: 'Vassoio dei dadi segreto',
       superTitle: 'Vassoio dei dadi super-segreto',
       intro:
-        'Fai clic per tirare in segreto: il Master vede il risultato; tu vedi «Hai inviato un tiro segreto al Master».',
+        'Fai clic per tirare in segreto: il GM vede il risultato; tu vedi «Hai inviato un tiro segreto al GM».',
       superIntro:
-        'Tiri super-segreti: nessuno tranne il Master sa che sono avvenuti. Il Dice Roller di Roll20 non ha la scheda Super-Secret.',
+        'Tiri super-segreti: nessuno tranne il GM sa che sono avvenuti. Il Dice Roller di Roll20 non ha la scheda Super-Secret.',
       advantage: 'Vantaggio',
       disadvantage: 'Svantaggio',
       modifier: '+ modificatore',
       custom: 'Altri dadi…',
-      forSelected: 'Tira per la pedina selezionata',
+      forSelected: 'Tira per il token selezionato',
       shared: 'I giocatori possono vedere il vassoio dei dadi segreto.',
       notShared:
-        'Solo il Master vede i vassoi. Attiva «I giocatori ricevono il vassoio dei dadi segreto» per condividere quello segreto.',
+        'Solo il GM vede i vassoi. Attiva «I giocatori ricevono il vassoio dei dadi segreto» per condividere quello segreto.',
     },
     log: {
       title: 'Registro dei tiri segreti',
@@ -8346,7 +8349,7 @@ const GMEyesOnlyMod = (() => {
       reset: '{count} innesco/i di nuovo pronto/i.',
       none: 'Ancora nessun innesco.',
       howTo:
-        'Seleziona una pedina (una nascosta sul livello del Master va bene), poi: !eyesonly trigger set save dex --dc 13',
+        'Seleziona un token (uno nascosto sul livello del GM va bene), poi: !eyesonly trigger set save dex --dc 13',
       fired: 'Innesco: **{area}**',
       noRoll: '**{name}** ha fatto scattare un innesco, ma la sua scheda non ha il tiro «{roll}».',
       unnamed: 'innesco senza nome',
@@ -8366,7 +8369,7 @@ const GMEyesOnlyMod = (() => {
       noMods: 'nessuna',
     },
     journal: {
-      rebuilt: 'Dispense Aiuto, Command Deck, Gruppo, Registro e Vassoio dei dadi ricreate.',
+      rebuilt: 'Dispense Aiuto, Pannello comandi, Gruppo, Registro e Vassoio dei dadi ricreate.',
     },
     values: {
       on: 'Sì',
@@ -8416,9 +8419,9 @@ const GMEyesOnlyMod = (() => {
     },
     errors: {
       internal: 'Qualcosa è andato storto. La console dell’API ha i dettagli.',
-      gmOnly: 'Solo il Master può farlo.',
+      gmOnly: 'Solo il GM può farlo.',
       noTarget: 'Chi tira?',
-      noTargetHint: 'Seleziona una pedina che controlli, o apri il menu con !eyesonly.',
+      noTargetHint: 'Seleziona un token che controlli, o apri il menu con !eyesonly.',
       rollUsage: 'Indica quale tiro: un tipo e un tiro.',
       unknownRoll: 'Tiro sconosciuto: {roll}',
       unknownRollHint: 'Apri il menu con !eyesonly per vedere i tiri di questa scheda.',
@@ -8433,7 +8436,7 @@ const GMEyesOnlyMod = (() => {
       nobodyRolled: 'Nessuno ha potuto fare quel tiro.',
       nobodyRolledHint: 'Spunta i membri del gruppo nella dispensa Gruppo (!eyesonly party).',
       noDeathSave: '{name} non ha un tiro salvezza contro morte su questa scheda.',
-      triggerUsage: 'Seleziona la pedina o le pedine di innesco e indica quale tiro.',
+      triggerUsage: 'Seleziona il token o i token di innesco e indica quale tiro.',
       unknownCommand: 'Comando sconosciuto: {command}',
       groupDeath:
         'I tiri salvezza contro morte si fanno per chi sta morendo: usa Tiri salvezza contro morte.',
@@ -8464,7 +8467,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Chiedi una CD',
-        desc: 'A ogni tiro, solo nei tiri di gruppo, o mai. Viene chiesto solo al Master.',
+        desc: 'A ogni tiro, solo nei tiri di gruppo, o mai. Viene chiesto solo al GM.',
         options: { always: 'Ogni tiro', group: 'Tiri di gruppo', never: 'Mai' },
       },
       askOptions: {
@@ -8473,7 +8476,7 @@ const GMEyesOnlyMod = (() => {
       },
       revealEvery: {
         label: 'Pulsante Rivela su ogni tiro',
-        desc: 'Aggiungi una riga per il Master con Rivela anche senza CD (partite in cui Roll20 mostra il proprio riquadro).',
+        desc: 'Aggiungi una riga per il GM con Rivela anche senza CD (partite in cui Roll20 mostra il proprio riquadro).',
       },
       revealTo: {
         label: 'Rivela a',
@@ -8503,11 +8506,11 @@ const GMEyesOnlyMod = (() => {
       },
       deathSavePrompt: {
         label: 'Avvisa quando un PG sta morendo',
-        desc: 'Con DeathTracker: sussurra al Master un pulsante per il tiro salvezza contro morte quando un personaggio giocante inizia a morire.',
+        desc: 'Con DeathTracker: sussurra al GM un pulsante per il tiro salvezza contro morte quando un personaggio giocante inizia a morire.',
       },
       deathSaveTurn: {
         label: 'Avvisa all’inizio del suo turno',
-        desc: 'Con DeathTracker: sussurra al Master un pulsante per il tiro salvezza contro morte quando arriva il turno di un personaggio morente.',
+        desc: 'Con DeathTracker: sussurra al GM un pulsante per il tiro salvezza contro morte quando arriva il turno di un personaggio morente.',
       },
       triggerOnce: {
         label: 'Gli inneschi tirano',
@@ -8520,40 +8523,39 @@ const GMEyesOnlyMod = (() => {
       },
       showReadyMessage: {
         label: 'Mostra il messaggio di avvio al caricamento',
-        desc: "Sussurra al Master un breve riquadro con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
+        desc: "Sussurra al GM un breve riquadro con i pulsanti Menu, Aiuto e Impostazioni ogni volta che parte la sandbox dell'API.",
       },
     },
     help: {
       menu: 'Apri il menu.',
-      roll: 'Tira per la pedina o le pedine selezionate o per il tuo personaggio, es. «roll skill stealth --dc 15 --ssr».',
-      ids: 'Tira per queste pedine o personaggi invece di quelli selezionati.',
+      roll: 'Tira per il token o i token selezionati o per il tuo personaggio, es. «roll skill stealth --dc 15 --ssr».',
+      ids: 'Tira per questi token o personaggi invece di quelli selezionati.',
       dice: 'Tira dadi semplici in segreto, es. «dice 2d6+1 --ssr».',
-      group:
-        'Master: tira per ogni membro spuntato; un riquadro di gruppo con successo o fallimento.',
-      party: 'Master: apri la dispensa Gruppo per spuntare chi partecipa ai tiri di gruppo.',
+      group: 'GM: tira per ogni membro spuntato; un riquadro di gruppo con successo o fallimento.',
+      party: 'GM: apri la dispensa Gruppo per spuntare chi partecipa ai tiri di gruppo.',
       deathsaves:
-        'Master: tiri salvezza contro morte segreti per chiunque stia morendo (DeathTracker), o per le pedine selezionate.',
-      reveal: 'Master: mostra un tiro segreto a chi l’ha fatto, o a tutti con «all».',
-      reroll: 'Master: ritiralo con le stesse scelte.',
-      log: 'Master: apri la dispensa Registro dei tiri segreti («clear» la svuota).',
-      tray: 'Master: crea le dispense Vassoio dei dadi segreto e super-segreto.',
-      triggerSet: 'Master: rendi la pedina o le pedine selezionate un innesco di trappola.',
-      trigger: 'Master: rimuovi, elenca o ripristina gli inneschi.',
-      check: 'Master: verifica se questa partita mostra i riquadri segreti di Roll20.',
-      set: 'Master: mostra o cambia le impostazioni.',
-      status: 'Master: versione, supporto dei tiri segreti e altre Mod trovate.',
-      journal: 'Master: ricrea le dispense.',
+        'GM: tiri salvezza contro morte segreti per chiunque stia morendo (DeathTracker), o per i token selezionati.',
+      reveal: 'GM: mostra un tiro segreto a chi l’ha fatto, o a tutti con «all».',
+      reroll: 'GM: ritiralo con le stesse scelte.',
+      log: 'GM: apri la dispensa Registro dei tiri segreti («clear» la svuota).',
+      tray: 'GM: crea le dispense Vassoio dei dadi segreto e super-segreto.',
+      triggerSet: 'GM: rendi il token o i token selezionati un innesco di trappola.',
+      trigger: 'GM: rimuovi, elenca o ripristina gli inneschi.',
+      check: 'GM: verifica se questa partita mostra i riquadri segreti di Roll20.',
+      set: 'GM: mostra o cambia le impostazioni.',
+      status: 'GM: versione, supporto dei tiri segreti e altre Mod trovate.',
+      journal: 'GM: ricrea le dispense.',
       help: 'Mostra questo elenco.',
     },
     deck: {
-      subtitle: 'Command Deck',
-      rollsDesc: 'Tiri segreti per le pedine selezionate, il gruppo o chi sta morendo.',
+      subtitle: 'Pannello comandi',
+      rollsDesc: 'Tiri segreti per i token selezionati, il gruppo o chi sta morendo.',
       diceTitle: 'Dadi',
       diceDesc: 'Dadi semplici, segreti o super-segreti, e i vassoi dei dadi.',
       partyTitle: 'Gruppo e registro',
       partyDesc: 'Chi partecipa ai tiri di gruppo, e ogni tiro segreto finora.',
       triggersTitle: 'Inneschi',
-      triggersDesc: 'Pedine trappola che tirano per chiunque ci passi sopra.',
+      triggersDesc: 'Token trappola che tirano per chiunque ci passi sopra.',
       toolsDesc: 'Impostazioni, la verifica dei tiri segreti, stato e aiuto.',
       footer: 'Le istruzioni complete sono nella dispensa «{help}».',
     },
@@ -8563,33 +8565,33 @@ const GMEyesOnlyMod = (() => {
       footer: 'I pulsanti per ogni comando sono nella dispensa «{deck}».',
       overview: {
         heading: 'Panoramica',
-        body: 'GMEyesOnly rende facili i tiri segreti (/sr) e super-segreti (/ssr) di Roll20: i menu per tiri salvezza, prove di caratteristica, abilità e tiri salvezza contro morte leggono il modificatore dalla scheda, il Master vede successo o fallimento rispetto a una CD, i tiri si possono rivelare in seguito, e un registro li conserva tutti. Sono inclusi tiri di gruppo, vassoi dei dadi e inneschi di trappole. Funziona con qualsiasi gioco: D&D 5e (schede 2014 e 2024) e Pathfinder 2e hanno i loro tiri integrati, e i dadi semplici funzionano ovunque.',
+        body: 'GMEyesOnly rende facili i tiri segreti (/sr) e super-segreti (/ssr) di Roll20: i menu per tiri salvezza, prove di caratteristica, abilità e tiri salvezza contro morte leggono il modificatore dalla scheda, il GM vede successo o fallimento rispetto a una CD, i tiri si possono rivelare in seguito, e un registro li conserva tutti. Sono inclusi tiri di gruppo, vassoi dei dadi e inneschi di trappole. Funziona con qualsiasi gioco: D&D 5e (schede 2014 e 2024) e Pathfinder 2e hanno i loro tiri integrati, e i dadi semplici funzionano ovunque.',
       },
       quickStart: {
         heading: 'Per iniziare',
         steps: [
-          'Digita !eyesonly (o apri il Command Deck) e fai clic su Verifica. La verifica mostra se questa partita ha i riquadri dei tiri segreti di Roll20.',
-          'Seleziona una pedina e fai clic su Tira per i selezionati: scegli un tipo di tiro, poi il tiro, poi le opzioni.',
+          'Digita !eyesonly (o apri il Pannello comandi) e fai clic su Verifica. La verifica mostra se questa partita ha i riquadri dei tiri segreti di Roll20.',
+          'Seleziona un token e fai clic su Tira per i selezionati: scegli un tipo di tiro, poi il tiro, poi le opzioni.',
           'I giocatori digitano !eyesonly per tirare per i propri personaggi.',
           'Per un tiro di gruppo, apri Gruppo, spunta chi partecipa e fai clic su un tiro.',
           'Fai clic su Rivela in un riquadro quando arriva il momento.',
         ],
       },
       cards: {
-        heading: 'Cosa vede il Master',
+        heading: 'Cosa vede il GM',
         points: [
-          'Ogni tiro viene inviato come un vero /sr o /ssr, quindi nelle partite che li hanno il Master vede il riquadro segreto di Roll20.',
-          'Quando c’è qualcosa che il riquadro di Roll20 non può mostrare (una CD, successo o fallimento, un tiro di gruppo, un tiro salvezza contro morte), segue una breve riga per il Master con l’esito e un pulsante Rivela.',
+          'Ogni tiro viene inviato come un vero /sr o /ssr, quindi nelle partite che li hanno il GM vede il riquadro segreto di Roll20.',
+          'Quando c’è qualcosa che il riquadro di Roll20 non può mostrare (una CD, successo o fallimento, un tiro di gruppo, un tiro salvezza contro morte), segue una breve riga per il GM con l’esito e un pulsante Rivela.',
           'Nelle partite con il client Legacy di Roll20, i tiri segreti non compaiono affatto, quindi GMEyesOnly invia invece il proprio riquadro con il tiro. Finché la verifica non è stata eseguita, invia comunque il proprio riquadro, così non si perde nulla.',
-          'Un giocatore che fa un tiro segreto vede «Hai inviato un tiro segreto al Master», come in Roll20. Un tiro super-segreto non mostra nulla al giocatore.',
-          'Anche i tiri segreti digitati a mano, o fatti con il Dice Roller di Roll20 o con le Reazioni delle pedine, vengono registrati.',
+          'Un giocatore che fa un tiro segreto vede «Hai inviato un tiro segreto al GM», come in Roll20. Un tiro super-segreto non mostra nulla al giocatore.',
+          'Anche i tiri segreti digitati a mano, o fatti con il Dice Roller di Roll20 o con le Reazioni dei token, vengono registrati.',
         ],
       },
       players: {
         heading: 'Giocatori',
         points: [
           'I giocatori tirano per i personaggi che controllano, da !eyesonly o dal vassoio dei dadi segreto.',
-          'I giocatori fanno tiri segreti; i tiri super-segreti sono per il Master, a meno che «I giocatori possono tirare in super-segreto» sia attivo.',
+          'I giocatori fanno tiri segreti; i tiri super-segreti sono per il GM, a meno che «I giocatori possono tirare in super-segreto» sia attivo.',
           'I modificatori vengono dalla scheda, quindi i giocatori non devono conoscere i nomi degli attributi.',
         ],
       },
@@ -8598,8 +8600,8 @@ const GMEyesOnlyMod = (() => {
         points: [
           'La dispensa Gruppo elenca ogni personaggio giocante (controllato da un giocatore, o personaggio giocante secondo la sua scheda) con una casella. Fai clic su un nome per spuntarlo o togliere la spunta; Tutti, Nessuno e Pagina dei giocatori li impostano tutti.',
           'Fai clic su un tiro nella dispensa Gruppo, o su Tiro di gruppo nel menu, per tirare per tutti gli spuntati. Un riquadro di gruppo mostra ogni totale e il successo o il fallimento.',
-          'Rivela a ogni giocatore, Rivela a tutti, o rivela una riga alla volta. Con Rivela a ogni giocatore, ogni giocatore vede solo il proprio tiro e il Master riceve un unico riepilogo.',
-          'Anche selezionare più pedine e tirare crea un riquadro di gruppo.',
+          'Rivela a ogni giocatore, Rivela a tutti, o rivela una riga alla volta. Con Rivela a ogni giocatore, ogni giocatore vede solo il proprio tiro e il GM riceve un unico riepilogo.',
+          'Anche selezionare più token e tirare crea un riquadro di gruppo.',
           'La Percezione passiva e gli altri valori passivi non richiedono dadi.',
         ],
       },
@@ -8608,25 +8610,25 @@ const GMEyesOnlyMod = (() => {
         points: [
           'Tiri salvezza contro morte di D&D 5e: 10 o più è un successo, un 1 naturale conta come due fallimenti, un 20 naturale riporta il personaggio in piedi con 1 punto ferita. Tre successi: stabile; tre fallimenti: morto.',
           'Con «Registra i tiri salvezza contro morte» attivo, GMEyesOnly spunta le caselle della scheda, e DeathTracker o HealthColors le contano come al solito. Il giocatore morente può vedere le caselle sulla sua scheda.',
-          'Con DeathTracker installato, il Master riceve un pulsante per il tiro salvezza contro morte quando un personaggio giocante inizia a morire, e !eyesonly deathsaves tira per chiunque stia morendo.',
+          'Con DeathTracker installato, il GM riceve un pulsante per il tiro salvezza contro morte quando un personaggio giocante inizia a morire, e !eyesonly deathsaves tira per chiunque stia morendo.',
           'Pathfinder 2e: la prova di recupero usa CD 10 + il valore Morente; cambia Morente sulla scheda dopo.',
         ],
       },
       trays: {
         heading: 'Vassoi dei dadi',
         points: [
-          'Il vassoio dei dadi super-segreto (solo Master) e il vassoio dei dadi segreto sono disposti come il Dice Roller di Roll20: un clic tira da 1 a 6 dadi di qualsiasi tipo.',
+          'Il vassoio dei dadi super-segreto (solo GM) e il vassoio dei dadi segreto sono disposti come il Dice Roller di Roll20: un clic tira da 1 a 6 dadi di qualsiasi tipo.',
           'Il Dice Roller di Roll20 non ha la scheda Super-Secret; il vassoio dei dadi super-segreto colma questa lacuna.',
           'Il vassoio dei dadi segreto arriva ai giocatori solo quando «I giocatori ricevono il vassoio dei dadi segreto» è attivo.',
-          'I pulsanti sotto la griglia aprono il menu dei tiri per la pedina selezionata.',
+          'I pulsanti sotto la griglia aprono il menu dei tiri per il token selezionato.',
         ],
       },
       triggers: {
         heading: 'Inneschi di trappole',
         points: [
-          'Seleziona una pedina (una pedina nascosta sul livello del Master va bene) ed esegui !eyesonly trigger set save dex --dc 13.',
-          'Quando la pedina di un personaggio giocante si ferma al suo interno, GMEyesOnly tira in super-segreto per lui e sussurra il risultato al Master.',
-          '--once each: ogni personaggio tira una volta; --once first: solo il primo personaggio; --once always: ogni volta che una pedina entra.',
+          'Seleziona un token (un token nascosto sul livello del GM va bene) ed esegui !eyesonly trigger set save dex --dc 13.',
+          'Quando il token di un personaggio giocante si ferma al suo interno, GMEyesOnly tira in super-segreto per lui e sussurra il risultato al GM.',
+          '--once each: ogni personaggio tira una volta; --once first: solo il primo personaggio; --once always: ogni volta che un token entra.',
           '--radius 2 usa un cerchio di 2 quadretti della griglia attorno all’innesco invece della sua dimensione.',
           'Anche gli spostamenti fatti con TokenMod vengono rilevati.',
         ],
@@ -8644,18 +8646,18 @@ const GMEyesOnlyMod = (() => {
         heading: 'Dispense',
         colName: 'Dispensa',
         colDesc: 'A cosa serve',
-        party: 'Solo Master: caselle per i tiri di gruppo, e i pulsanti dei tiri di gruppo.',
-        superTray: 'Solo Master: griglia di dadi per i tiri super-segreti.',
-        tray: 'Griglia di dadi per i tiri segreti; nei diari dei giocatori quando il Master lo permette.',
-        log: 'Solo Master: i tiri segreti più recenti, con pulsanti Rivela.',
-        deck: 'Solo Master: pulsanti per ogni comando.',
+        party: 'Solo GM: caselle per i tiri di gruppo, e i pulsanti dei tiri di gruppo.',
+        superTray: 'Solo GM: griglia di dadi per i tiri super-segreti.',
+        tray: 'Griglia di dadi per i tiri segreti; nei diari dei giocatori quando il GM lo permette.',
+        log: 'Solo GM: i tiri segreti più recenti, con pulsanti Rivela.',
+        deck: 'Solo GM: pulsanti per ogni comando.',
       },
       mods: {
         heading: 'Con altre Mod',
         points: [
           'DeathTracker: pulsanti per i tiri salvezza contro morte di chi sta morendo, e i tiri salvezza contro morte sulla scheda vengono contati subito.',
           'HealthColors: i tiri salvezza contro morte scritti sulla scheda vengono contati come al solito.',
-          'TokenMod: le pedine di innesco vedono gli spostamenti fatti con TokenMod.',
+          'TokenMod: i token di innesco vedono gli spostamenti fatti con TokenMod.',
           'Altre Mod possono tirare in segreto tramite GMEyesOnly.roll() e ricevere ogni tiro con GMEyesOnly.onRoll(); vedi il README.',
         ],
       },
@@ -8946,7 +8948,7 @@ const GMEyesOnlyMod = (() => {
     },
     journal: {
       rebuilt:
-        'ヘルプ、コマンド・デッキ、パーティ、記録、ダイス・トレイのハンドアウトを作り直しました。',
+        'ヘルプ、コマンドデッキ、パーティ、記録、ダイス・トレイのハンドアウトを作り直しました。',
     },
     values: {
       on: 'オン',
@@ -9126,7 +9128,7 @@ const GMEyesOnlyMod = (() => {
       help: 'この一覧を表示します。',
     },
     deck: {
-      subtitle: 'コマンド・デッキ',
+      subtitle: 'コマンドデッキ',
       rollsDesc: '選択中のトークン、パーティ、死にかけている者のシークレット・ロール。',
       diceTitle: 'ダイス',
       diceDesc: 'シークレットまたはスーパーシークレットの普通のダイスと、ダイス・トレイ。',
@@ -9148,7 +9150,7 @@ const GMEyesOnlyMod = (() => {
       quickStart: {
         heading: 'クイック・スタート',
         steps: [
-          '!eyesonly と入力し（またはコマンド・デッキを開き）、確認をクリック。このゲームに Roll20 のシークレット・ロール・カードがあるかが分かります。',
+          '!eyesonly と入力し（またはコマンドデッキを開き）、確認をクリック。このゲームに Roll20 のシークレット・ロール・カードがあるかが分かります。',
           'トークンを選択して選択トークンでロールをクリック：ロールの種類、ロール、オプションの順に選びます。',
           'プレイヤーは !eyesonly と入力して自分のキャラクターでロールします。',
           'パーティでロールするには、パーティを開き、参加する人にチェックを入れてロールをクリック。',
@@ -9868,7 +9870,7 @@ const GMEyesOnlyMod = (() => {
       party: 'Drużyna',
       log: 'Rejestr tajnych rzutów',
       trays: 'Tacki na kości',
-      journal: 'Notatki',
+      journal: 'Materiały',
     },
     welcome: {
       body: '**GMEyesOnly {version}** jest gotowy. Otwórz menu, aby wykonywać tajne rzuty, albo uruchom sprawdzenie, aby zobaczyć, czy ta gra pokazuje własne karty tajnych rzutów Roll20.',
@@ -10037,7 +10039,7 @@ const GMEyesOnlyMod = (() => {
       none: 'Brak postaci graczy: postać się liczy, gdy kontroluje ją gracz lub jej karta jest kartą postaci gracza.',
       mode: 'Rzuty grupowe są',
       packNote: 'Rzuty z: {pack}',
-      open: 'Lista drużyny i przyciski rzutów grupowych są w notatce:',
+      open: 'Lista drużyny i przyciski rzutów grupowych są w materiale:',
     },
     tray: {
       title: 'Tajna tacka na kości',
@@ -10094,7 +10096,7 @@ const GMEyesOnlyMod = (() => {
       noMods: 'brak',
     },
     journal: {
-      rebuilt: 'Odbudowano notatki Pomoc, Panel poleceń, Drużyna, Rejestr i Tacka na kości.',
+      rebuilt: 'Odbudowano materiały Pomoc, Panel poleceń, Drużyna, Rejestr i Tacka na kości.',
     },
     values: {
       on: 'Włączone',
@@ -10159,7 +10161,7 @@ const GMEyesOnlyMod = (() => {
       rollGone: 'Ten rzut nie jest już przechowywany.',
       cannotReroll: 'Tego rzutu nie można powtórzyć.',
       nobodyRolled: 'Nikt nie mógł wykonać tego rzutu.',
-      nobodyRolledHint: 'Zaznacz członków drużyny w notatce Drużyna (!eyesonly party).',
+      nobodyRolledHint: 'Zaznacz członków drużyny w materiale Drużyna (!eyesonly party).',
       noDeathSave: '{name} nie ma na tej karcie rzutu przeciw śmierci.',
       triggerUsage: 'Zaznacz żeton(y) wyzwalacza i podaj rzut.',
       unknownCommand: 'Nieznane polecenie: {command}',
@@ -10169,7 +10171,7 @@ const GMEyesOnlyMod = (() => {
     settings: {
       language: {
         label: 'Język',
-        desc: 'Język menu, kart i notatek.',
+        desc: 'Język menu, kart i materiałów.',
       },
       pack: {
         label: 'System gry',
@@ -10218,7 +10220,7 @@ const GMEyesOnlyMod = (() => {
       },
       playerTray: {
         label: 'Gracze dostają Tajną tackę na kości',
-        desc: 'Umieszcza notatkę Tajna tacka na kości w dzienniku każdego gracza.',
+        desc: 'Umieszcza materiał Tajna tacka na kości w dzienniku każdego gracza.',
       },
       logSize: {
         label: 'Rozmiar rejestru',
@@ -10258,19 +10260,19 @@ const GMEyesOnlyMod = (() => {
       dice: 'Tajny rzut zwykłymi kośćmi, np. „dice 2d6+1 --ssr”.',
       group:
         'MG: rzut dla każdego zaznaczonego członka drużyny; jedna karta grupowa ze zdane/niezdane.',
-      party: 'MG: otwiera notatkę Drużyna, aby zaznaczyć, kto bierze udział w rzutach grupowych.',
+      party: 'MG: otwiera materiał Drużyna, aby zaznaczyć, kto bierze udział w rzutach grupowych.',
       deathsaves:
         'MG: tajne rzuty przeciw śmierci dla wszystkich umierających (DeathTracker) lub dla zaznaczonych żetonów.',
       reveal: 'MG: pokazuje tajny rzut rzucającemu albo wszystkim z „all”.',
       reroll: 'MG: rzuca ponownie z tymi samymi wyborami.',
-      log: 'MG: otwiera notatkę Rejestr tajnych rzutów („clear” go czyści).',
-      tray: 'MG: tworzy notatki Tajna i Supertajna tacka na kości.',
+      log: 'MG: otwiera materiał Rejestr tajnych rzutów („clear” go czyści).',
+      tray: 'MG: tworzy materiały Tajna i Supertajna tacka na kości.',
       triggerSet: 'MG: zmienia zaznaczone żetony w wyzwalacz pułapki.',
       trigger: 'MG: usuwa, wyświetla albo resetuje wyzwalacze.',
       check: 'MG: sprawdza, czy ta gra pokazuje własne karty tajnych rzutów Roll20.',
       set: 'MG: pokazuje lub zmienia ustawienia.',
       status: 'MG: wersja, obsługa tajnych rzutów i znalezione inne Mody.',
-      journal: 'MG: odbudowuje notatki.',
+      journal: 'MG: odbudowuje materiały.',
       help: 'Pokazuje tę listę.',
     },
     deck: {
@@ -10283,12 +10285,12 @@ const GMEyesOnlyMod = (() => {
       triggersTitle: 'Wyzwalacze',
       triggersDesc: 'Żetony pułapek, które rzucają dla każdego, kto na nie wejdzie.',
       toolsDesc: 'Ustawienia, sprawdzenie tajnych rzutów, stan i pomoc.',
-      footer: 'Pełne instrukcje są w notatce „{help}”.',
+      footer: 'Pełne instrukcje są w materiale „{help}”.',
     },
     handout: {
       versionLabel: 'Wersja',
       subtitle: 'Tajne i supertajne rzuty do każdej gry',
-      footer: 'Przyciski wszystkich poleceń są w notatce „{deck}”.',
+      footer: 'Przyciski wszystkich poleceń są w materiale „{deck}”.',
       overview: {
         heading: 'Przegląd',
         body: 'GMEyesOnly ułatwia tajne rzuty (/sr) i supertajne rzuty (/ssr) Roll20: menu rzutów obronnych, testów cech, umiejętności i rzutów przeciw śmierci odczytują modyfikator z karty, MG widzi zdane lub niezdane wobec ST, rzuty można ujawnić później, a rejestr przechowuje je wszystkie. W zestawie są też rzuty grupowe, tacki na kości i wyzwalacze pułapek. Działa z każdą grą: D&D 5e (karty 2014 i 2024) i Pathfinder 2e mają wbudowane rzuty, a zwykłe kości działają wszędzie.',
@@ -10324,8 +10326,8 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Rzuty grupowe',
         points: [
-          'Notatka Drużyna wymienia każdą postać gracza (kontrolowaną przez gracza lub oznaczoną na karcie jako postać gracza) z polem wyboru. Kliknij imię, aby je zaznaczyć lub odznaczyć; Wszyscy, Nikt i Strona graczy ustawiają wszystkie naraz.',
-          'Kliknij rzut w notatce Drużyna albo Rzut grupowy w menu, aby rzucić dla wszystkich zaznaczonych. Jedna karta grupowa pokazuje każdy wynik i zdane lub niezdane.',
+          'Materiał Drużyna wymienia każdą postać gracza (kontrolowaną przez gracza lub oznaczoną na karcie jako postać gracza) z polem wyboru. Kliknij imię, aby je zaznaczyć lub odznaczyć; Wszyscy, Nikt i Strona graczy ustawiają wszystkie naraz.',
+          'Kliknij rzut w materiale Drużyna albo Rzut grupowy w menu, aby rzucić dla wszystkich zaznaczonych. Jedna karta grupowa pokazuje każdy wynik i zdane lub niezdane.',
           'Ujawnij każdemu graczowi, Ujawnij wszystkim albo ujawniaj po jednym wierszu. Przy opcji Ujawnij każdemu graczowi każdy gracz widzi tylko swój rzut, a MG dostaje jedno podsumowanie.',
           'Zaznaczenie kilku żetonów i rzut też tworzy kartę grupową.',
           'Pasywna Percepcja i inne wartości pasywne nie wymagają kości.',
@@ -10369,8 +10371,8 @@ const GMEyesOnlyMod = (() => {
         ],
       },
       handouts: {
-        heading: 'Notatki',
-        colName: 'Notatka',
+        heading: 'Materiały',
+        colName: 'Materiał',
         colDesc: 'Do czego służy',
         party: 'Tylko MG: pola wyboru dla rzutów grupowych i przyciski rzutów grupowych.',
         superTray: 'Tylko MG: siatka kości dla rzutów supertajnych.',
@@ -10459,7 +10461,7 @@ const GMEyesOnlyMod = (() => {
       tools: 'Ferramentas',
       pickCharacter: 'Quem vai lançar?',
       noCharacters:
-        'Não controla nenhuma personagem. Selecione um token que controle, ou peça ao GM.',
+        'Não controla nenhuma personagem. Selecione um token que controle, ou peça ao Mestre.',
       rollingFor: 'A lançar por **{who}**.',
       optionsFor: '**{roll}** por **{who}**.',
       theParty: 'o grupo',
@@ -10566,10 +10568,10 @@ const GMEyesOnlyMod = (() => {
       supportUnknown:
         'Este cartão está aqui porque o cartão secreto do próprio Roll20 pode não aparecer neste jogo.',
       revealedTo: 'Mostrado a {count} jogador(es).',
-      revealedNobody: 'Nenhum jogador controla esta personagem, por isso só o GM o viu.',
+      revealedNobody: 'Nenhum jogador controla esta personagem, por isso só o Mestre o viu.',
     },
     player: {
-      sent: 'Enviou um lançamento secreto ao GM',
+      sent: 'Enviou um lançamento secreto ao Mestre',
     },
     group: {
       passes: '{passes} de {total} passaram.',
@@ -10621,9 +10623,9 @@ const GMEyesOnlyMod = (() => {
       title: 'Tabuleiro de dados secreto',
       superTitle: 'Tabuleiro de dados supersecreto',
       intro:
-        'Clique para lançar em segredo: o GM vê o resultado e a si só aparece «Enviou um lançamento secreto ao GM».',
+        'Clique para lançar em segredo: o Mestre vê o resultado e a si só aparece «Enviou um lançamento secreto ao Mestre».',
       superIntro:
-        'Lançamentos supersecretos: ninguém além do GM sabe que aconteceram. O lançador de dados do próprio Roll20 não tem separador Supersecreto.',
+        'Lançamentos supersecretos: ninguém além do Mestre sabe que aconteceram. O lançador de dados do próprio Roll20 não tem separador Supersecreto.',
       advantage: 'Vantagem',
       disadvantage: 'Desvantagem',
       modifier: '+ modificador',
@@ -10631,7 +10633,7 @@ const GMEyesOnlyMod = (() => {
       forSelected: 'Lançar pelo token selecionado',
       shared: 'Os jogadores podem ver o Tabuleiro de dados secreto.',
       notShared:
-        'Só o GM vê os tabuleiros. Ative «Jogadores recebem o Tabuleiro de dados secreto» para partilhar o secreto.',
+        'Só o Mestre vê os tabuleiros. Ative «Jogadores recebem o Tabuleiro de dados secreto» para partilhar o secreto.',
     },
     log: {
       title: 'Registo de lançamentos secretos',
@@ -10652,7 +10654,7 @@ const GMEyesOnlyMod = (() => {
       reset: '{count} gatilho(s) pronto(s) outra vez.',
       none: 'Ainda não há gatilhos.',
       howTo:
-        'Selecione um token (um escondido na camada do GM funciona bem) e depois: !eyesonly trigger set save dex --dc 13',
+        'Selecione um token (um escondido na camada do Mestre funciona bem) e depois: !eyesonly trigger set save dex --dc 13',
       fired: 'Gatilho: **{area}**',
       noRoll: '**{name}** ativou um gatilho, mas a sua ficha não tem o lançamento «{roll}».',
       unnamed: 'gatilho sem nome',
@@ -10723,7 +10725,7 @@ const GMEyesOnlyMod = (() => {
     },
     errors: {
       internal: 'Algo correu mal. A consola da API tem os detalhes.',
-      gmOnly: 'Só o GM pode fazer isso.',
+      gmOnly: 'Só o Mestre pode fazer isso.',
       noTarget: 'Quem vai lançar?',
       noTargetHint: 'Selecione um token que controle, ou abra o menu com !eyesonly.',
       rollUsage: 'Diga qual lançamento: um grupo e um lançamento.',
@@ -10771,7 +10773,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Pedir uma CD',
-        desc: 'Em cada lançamento, só em lançamentos de grupo, ou nunca. Só o GM é questionado.',
+        desc: 'Em cada lançamento, só em lançamentos de grupo, ou nunca. Só o Mestre é questionado.',
         options: { always: 'Cada lançamento', group: 'Lançamentos de grupo', never: 'Nunca' },
       },
       askOptions: {
@@ -10780,7 +10782,7 @@ const GMEyesOnlyMod = (() => {
       },
       revealEvery: {
         label: 'Botão Revelar em cada lançamento',
-        desc: 'Acrescenta uma linha para o GM com Revelar mesmo sem CD (jogos em que o Roll20 mostra o seu próprio cartão).',
+        desc: 'Acrescenta uma linha para o Mestre com Revelar mesmo sem CD (jogos em que o Roll20 mostra o seu próprio cartão).',
       },
       revealTo: {
         label: 'Revelar mostra a',
@@ -10810,11 +10812,11 @@ const GMEyesOnlyMod = (() => {
       },
       deathSavePrompt: {
         label: 'Avisar quando uma PJ está a morrer',
-        desc: 'Com o DeathTracker: sussurra ao GM um botão de teste contra a morte quando uma personagem de jogador começa a morrer.',
+        desc: 'Com o DeathTracker: sussurra ao Mestre um botão de teste contra a morte quando uma personagem de jogador começa a morrer.',
       },
       deathSaveTurn: {
         label: 'Avisar no início do seu turno',
-        desc: 'Com o DeathTracker: sussurra ao GM um botão de teste contra a morte quando chega o turno de uma personagem a morrer.',
+        desc: 'Com o DeathTracker: sussurra ao Mestre um botão de teste contra a morte quando chega o turno de uma personagem a morrer.',
       },
       triggerOnce: {
         label: 'Os gatilhos lançam',
@@ -10827,7 +10829,7 @@ const GMEyesOnlyMod = (() => {
       },
       showReadyMessage: {
         label: 'Mostrar a mensagem de pronto ao carregar',
-        desc: 'Sussurra ao GM um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+        desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
       },
     },
     help: {
@@ -10835,20 +10837,21 @@ const GMEyesOnlyMod = (() => {
       roll: 'Lança pelo(s) token(s) selecionado(s) ou pela sua personagem, p. ex. «roll skill stealth --dc 15 --ssr».',
       ids: 'Lança por estes tokens ou personagens em vez dos selecionados.',
       dice: 'Lança dados simples em segredo, p. ex. «dice 2d6+1 --ssr».',
-      group: 'GM: lança por cada membro do grupo marcado; um cartão de grupo com sucesso ou falha.',
-      party: 'GM: abre o folheto Grupo para marcar quem participa nos lançamentos de grupo.',
+      group:
+        'Mestre: lança por cada membro do grupo marcado; um cartão de grupo com sucesso ou falha.',
+      party: 'Mestre: abre o folheto Grupo para marcar quem participa nos lançamentos de grupo.',
       deathsaves:
-        'GM: testes contra a morte secretos para todos os que estão a morrer (DeathTracker), ou para os tokens selecionados.',
-      reveal: 'GM: mostra um lançamento secreto a quem o lançou, ou a todos com «all».',
-      reroll: 'GM: lança outra vez com as mesmas escolhas.',
-      log: 'GM: abre o folheto Registo de lançamentos secretos («clear» esvazia-o).',
-      tray: 'GM: cria os folhetos Tabuleiro de dados secreto e supersecreto.',
-      triggerSet: 'GM: torna o(s) token(s) selecionado(s) um gatilho de armadilha.',
-      trigger: 'GM: remove, lista ou repõe gatilhos.',
-      check: 'GM: verifica se este jogo mostra os cartões secretos do próprio Roll20.',
-      set: 'GM: mostra ou altera definições.',
-      status: 'GM: versão, suporte de lançamentos secretos e outros Mods encontrados.',
-      journal: 'GM: reconstrói os folhetos.',
+        'Mestre: testes contra a morte secretos para todos os que estão a morrer (DeathTracker), ou para os tokens selecionados.',
+      reveal: 'Mestre: mostra um lançamento secreto a quem o lançou, ou a todos com «all».',
+      reroll: 'Mestre: lança outra vez com as mesmas escolhas.',
+      log: 'Mestre: abre o folheto Registo de lançamentos secretos («clear» esvazia-o).',
+      tray: 'Mestre: cria os folhetos Tabuleiro de dados secreto e supersecreto.',
+      triggerSet: 'Mestre: torna o(s) token(s) selecionado(s) um gatilho de armadilha.',
+      trigger: 'Mestre: remove, lista ou repõe gatilhos.',
+      check: 'Mestre: verifica se este jogo mostra os cartões secretos do próprio Roll20.',
+      set: 'Mestre: mostra ou altera definições.',
+      status: 'Mestre: versão, suporte de lançamentos secretos e outros Mods encontrados.',
+      journal: 'Mestre: reconstrói os folhetos.',
       help: 'Mostra esta lista.',
     },
     deck: {
@@ -10871,7 +10874,7 @@ const GMEyesOnlyMod = (() => {
       footer: 'Os botões para cada comando estão no folheto «{deck}».',
       overview: {
         heading: 'Visão geral',
-        body: 'O GMEyesOnly facilita os lançamentos secretos (/sr) e supersecretos (/ssr) do Roll20: menus para testes de resistência, testes de habilidade, perícias e testes contra a morte leem o modificador da ficha, o GM vê sucesso ou falha contra uma CD, os lançamentos podem ser revelados mais tarde e um registo guarda-os todos. Inclui lançamentos de grupo, tabuleiros de dados e gatilhos de armadilha. Funciona com qualquer jogo: D&D 5e (fichas de 2014 e 2024) e Pathfinder 2e têm os seus lançamentos incluídos, e os dados simples funcionam em todo o lado.',
+        body: 'O GMEyesOnly facilita os lançamentos secretos (/sr) e supersecretos (/ssr) do Roll20: menus para testes de resistência, testes de habilidade, perícias e testes contra a morte leem o modificador da ficha, o Mestre vê sucesso ou falha contra uma CD, os lançamentos podem ser revelados mais tarde e um registo guarda-os todos. Inclui lançamentos de grupo, tabuleiros de dados e gatilhos de armadilha. Funciona com qualquer jogo: D&D 5e (fichas de 2014 e 2024) e Pathfinder 2e têm os seus lançamentos incluídos, e os dados simples funcionam em todo o lado.',
       },
       quickStart: {
         heading: 'Início rápido',
@@ -10884,12 +10887,12 @@ const GMEyesOnlyMod = (() => {
         ],
       },
       cards: {
-        heading: 'O que o GM vê',
+        heading: 'O que o Mestre vê',
         points: [
-          'Cada lançamento é enviado como um verdadeiro /sr ou /ssr, por isso nos jogos que os têm o GM vê o cartão secreto do próprio Roll20.',
-          'Quando há algo que o cartão do Roll20 não consegue mostrar (uma CD, sucesso ou falha, um lançamento de grupo, um teste contra a morte), segue-se uma curta linha para o GM com o resultado e um botão Revelar.',
+          'Cada lançamento é enviado como um verdadeiro /sr ou /ssr, por isso nos jogos que os têm o Mestre vê o cartão secreto do próprio Roll20.',
+          'Quando há algo que o cartão do Roll20 não consegue mostrar (uma CD, sucesso ou falha, um lançamento de grupo, um teste contra a morte), segue-se uma curta linha para o Mestre com o resultado e um botão Revelar.',
           'Nos jogos no cliente Legacy do Roll20, os lançamentos secretos não aparecem de todo, por isso o GMEyesOnly envia o seu próprio cartão com o lançamento. Até a verificação ser feita, também envia o seu próprio cartão, para que nada se perca.',
-          'Um jogador que faz um lançamento secreto vê «Enviou um lançamento secreto ao GM», como no Roll20. Um lançamento supersecreto não mostra nada ao jogador.',
+          'Um jogador que faz um lançamento secreto vê «Enviou um lançamento secreto ao Mestre», como no Roll20. Um lançamento supersecreto não mostra nada ao jogador.',
           'Os lançamentos secretos escritos à mão, ou feitos com o lançador de dados do Roll20 ou com as Reações dos tokens, também ficam registados.',
         ],
       },
@@ -10897,7 +10900,7 @@ const GMEyesOnlyMod = (() => {
         heading: 'Jogadores',
         points: [
           'Os jogadores lançam pelas personagens que controlam, a partir de !eyesonly ou do Tabuleiro de dados secreto.',
-          'Os jogadores fazem lançamentos secretos; os supersecretos são para o GM, a menos que «Jogadores podem fazer lançamentos supersecretos» esteja ligado.',
+          'Os jogadores fazem lançamentos secretos; os supersecretos são para o Mestre, a menos que «Jogadores podem fazer lançamentos supersecretos» esteja ligado.',
           'Os modificadores vêm da ficha, por isso os jogadores não precisam de saber os nomes dos atributos.',
         ],
       },
@@ -10906,7 +10909,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'O folheto Grupo lista cada personagem de jogador (controlada por um jogador, ou personagem de jogador segundo a ficha) com uma caixa. Clique num nome para o marcar ou desmarcar; Todos, Nenhum e Página dos jogadores definem todos de uma vez.',
           'Clique num lançamento no folheto Grupo, ou em Lançamento de grupo no menu, para lançar por todos os marcados. Um cartão de grupo mostra cada total e sucesso ou falha.',
-          'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez. Com Revelar a cada jogador, cada jogador vê só o seu próprio lançamento e o GM recebe um único resumo.',
+          'Revelar a cada jogador, Revelar a todos, ou revelar uma linha de cada vez. Com Revelar a cada jogador, cada jogador vê só o seu próprio lançamento e o Mestre recebe um único resumo.',
           'Selecionar vários tokens e lançar também cria um cartão de grupo.',
           'A Perceção passiva e os outros valores passivos não precisam de dados.',
         ],
@@ -10916,14 +10919,14 @@ const GMEyesOnlyMod = (() => {
         points: [
           'Testes contra a morte de D&D 5e: 10 ou mais é sucesso, um 1 natural conta como duas falhas, um 20 natural traz a personagem de volta com 1 ponto de vida. Três sucessos: estável; três falhas: morta.',
           'Com «Registar testes contra a morte» ligado, o GMEyesOnly marca as caixas da ficha, e o DeathTracker ou o HealthColors contam-nas como habitualmente. O jogador que está a morrer pode ver as caixas na sua ficha.',
-          'Com o DeathTracker instalado, o GM recebe um botão de teste contra a morte quando uma personagem de jogador começa a morrer, e !eyesonly deathsaves lança por todos os que estão a morrer.',
+          'Com o DeathTracker instalado, o Mestre recebe um botão de teste contra a morte quando uma personagem de jogador começa a morrer, e !eyesonly deathsaves lança por todos os que estão a morrer.',
           'Pathfinder 2e: o teste de recuperação usa CD 10 + o valor de A Morrer; altere A Morrer na ficha depois.',
         ],
       },
       trays: {
         heading: 'Tabuleiros de dados',
         points: [
-          'O Tabuleiro de dados supersecreto (só o GM) e o Tabuleiro de dados secreto estão dispostos como o lançador de dados do Roll20: um clique lança de 1 a 6 de qualquer dado.',
+          'O Tabuleiro de dados supersecreto (só o Mestre) e o Tabuleiro de dados secreto estão dispostos como o lançador de dados do Roll20: um clique lança de 1 a 6 de qualquer dado.',
           'O lançador de dados do Roll20 não tem separador Supersecreto; o Tabuleiro de dados supersecreto preenche essa lacuna.',
           'O Tabuleiro de dados secreto só chega aos jogadores quando «Jogadores recebem o Tabuleiro de dados secreto» está ligado.',
           'Os botões por baixo da grelha abrem o menu de lançamentos para o token selecionado.',
@@ -10932,8 +10935,8 @@ const GMEyesOnlyMod = (() => {
       triggers: {
         heading: 'Gatilhos de armadilha',
         points: [
-          'Selecione um token (um token escondido na camada do GM funciona bem) e execute !eyesonly trigger set save dex --dc 13.',
-          'Quando o token de uma personagem de jogador para dentro dele, o GMEyesOnly lança de forma supersecreta por ela e sussurra o resultado ao GM.',
+          'Selecione um token (um token escondido na camada do Mestre funciona bem) e execute !eyesonly trigger set save dex --dc 13.',
+          'Quando o token de uma personagem de jogador para dentro dele, o GMEyesOnly lança de forma supersecreta por ela e sussurra o resultado ao Mestre.',
           '--once each: cada personagem lança uma vez; --once first: só a primeira personagem; --once always: sempre que um token entra.',
           '--radius 2 usa um círculo de 2 quadrados da grelha à volta do gatilho em vez do seu próprio tamanho.',
           'Os movimentos feitos com o TokenMod também são detetados.',
@@ -10952,11 +10955,11 @@ const GMEyesOnlyMod = (() => {
         heading: 'Folhetos',
         colName: 'Folheto',
         colDesc: 'Para que serve',
-        party: 'Só o GM: caixas para lançamentos de grupo, e os botões de lançamento de grupo.',
-        superTray: 'Só o GM: grelha de dados para lançamentos supersecretos.',
-        tray: 'Grelha de dados para lançamentos secretos; nos diários dos jogadores quando o GM o permite.',
-        log: 'Só o GM: os lançamentos secretos mais recentes, com botões Revelar.',
-        deck: 'Só o GM: botões para cada comando.',
+        party: 'Só o Mestre: caixas para lançamentos de grupo, e os botões de lançamento de grupo.',
+        superTray: 'Só o Mestre: grelha de dados para lançamentos supersecretos.',
+        tray: 'Grelha de dados para lançamentos secretos; nos diários dos jogadores quando o Mestre o permite.',
+        log: 'Só o Mestre: os lançamentos secretos mais recentes, com botões Revelar.',
+        deck: 'Só o Mestre: botões para cada comando.',
       },
       mods: {
         heading: 'Trabalhar com outros Mods',
@@ -11606,7 +11609,7 @@ const GMEyesOnlyMod = (() => {
       party: 'Группа',
       log: 'Журнал тайных бросков',
       trays: 'Лотки для кубиков',
-      journal: 'Материалы',
+      journal: 'Раздаточные материалы',
     },
     welcome: {
       body: '**GMEyesOnly {version}** готов. Откройте меню, чтобы делать тайные броски, или запустите проверку, чтобы узнать, показывает ли эта игра собственные карточки тайных бросков Roll20.',
@@ -11777,7 +11780,7 @@ const GMEyesOnlyMod = (() => {
       none: 'Пока нет персонажей игроков: персонаж учитывается, если им управляет игрок или в его листе он указан как персонаж игрока.',
       mode: 'Групповые броски:',
       packNote: 'Броски из: {pack}',
-      open: 'Список группы и кнопки групповых бросков находятся в материале:',
+      open: 'Список группы и кнопки групповых бросков находятся в раздаточном материале:',
     },
     tray: {
       title: 'Тайный лоток для кубиков',
@@ -11835,7 +11838,7 @@ const GMEyesOnlyMod = (() => {
     },
     journal: {
       rebuilt:
-        'Материалы «Справка», «Панель команд», «Группа», «Журнал» и «Лоток для кубиков» пересозданы.',
+        'Раздаточные материалы «Справка», «Панель команд», «Группа», «Журнал» и «Лоток для кубиков» пересозданы.',
     },
     values: {
       on: 'Вкл.',
@@ -11900,7 +11903,7 @@ const GMEyesOnlyMod = (() => {
       rollGone: 'Этот бросок больше не хранится.',
       cannotReroll: 'Этот бросок нельзя повторить.',
       nobodyRolled: 'Никто не смог сделать этот бросок.',
-      nobodyRolledHint: 'Отметьте участников в материале «Группа» (!eyesonly party).',
+      nobodyRolledHint: 'Отметьте участников в раздаточном материале «Группа» (!eyesonly party).',
       noDeathSave: 'У {name} в этом листе нет спасброска от смерти.',
       triggerUsage: 'Выберите токен(ы) триггера и укажите бросок.',
       unknownCommand: 'Неизвестная команда: {command}',
@@ -11909,7 +11912,7 @@ const GMEyesOnlyMod = (() => {
     settings: {
       language: {
         label: 'Язык',
-        desc: 'Язык меню, карточек и материалов.',
+        desc: 'Язык меню, карточек и раздаточных материалов.',
       },
       pack: {
         label: 'Игровая система',
@@ -11958,7 +11961,7 @@ const GMEyesOnlyMod = (() => {
       },
       playerTray: {
         label: 'Игроки получают Тайный лоток',
-        desc: 'Помещает материал «Тайный лоток для кубиков» в журнал каждого игрока.',
+        desc: 'Помещает раздаточный материал «Тайный лоток для кубиков» в журнал каждого игрока.',
       },
       logSize: {
         label: 'Размер журнала',
@@ -11998,19 +12001,20 @@ const GMEyesOnlyMod = (() => {
       dice: 'Тайный бросок обычных кубиков, напр. «dice 2d6+1 --ssr».',
       group:
         'Мастер: бросок за каждого отмеченного участника группы; одна групповая карточка с успехом или провалом.',
-      party: 'Мастер: открыть материал «Группа», чтобы отметить участников групповых бросков.',
+      party:
+        'Мастер: открыть раздаточный материал «Группа», чтобы отметить участников групповых бросков.',
       deathsaves:
         'Мастер: тайные спасброски от смерти для всех умирающих (DeathTracker) или для выбранных токенов.',
       reveal: 'Мастер: показать тайный бросок бросавшему или всем с «all».',
       reroll: 'Мастер: перебросить с теми же параметрами.',
-      log: 'Мастер: открыть материал «Журнал тайных бросков» («clear» очищает его).',
-      tray: 'Мастер: создать материалы «Тайный» и «Сверхтайный лоток для кубиков».',
+      log: 'Мастер: открыть раздаточный материал «Журнал тайных бросков» («clear» очищает его).',
+      tray: 'Мастер: создать раздаточные материалы «Тайный» и «Сверхтайный лоток для кубиков».',
       triggerSet: 'Мастер: сделать выбранные токены триггером ловушки.',
       trigger: 'Мастер: удалить, перечислить или сбросить триггеры.',
       check: 'Мастер: проверить, показывает ли эта игра собственные тайные карточки Roll20.',
       set: 'Мастер: показать или изменить настройки.',
       status: 'Мастер: версия, поддержка тайных бросков и найденные другие Моды.',
-      journal: 'Мастер: пересоздать материалы.',
+      journal: 'Мастер: пересоздать раздаточные материалы.',
       help: 'Показать этот список.',
     },
     deck: {
@@ -12023,12 +12027,12 @@ const GMEyesOnlyMod = (() => {
       triggersTitle: 'Триггеры',
       triggersDesc: 'Токены ловушек, которые бросают за любого, кто на них наступит.',
       toolsDesc: 'Настройки, проверка тайных бросков, состояние и справка.',
-      footer: 'Полная инструкция в материале «{help}».',
+      footer: 'Полная инструкция в раздаточном материале «{help}».',
     },
     handout: {
       versionLabel: 'Версия',
       subtitle: 'Тайные и сверхтайные броски для любой игры',
-      footer: 'Кнопки для всех команд в материале «{deck}».',
+      footer: 'Кнопки для всех команд в раздаточном материале «{deck}».',
       overview: {
         heading: 'Обзор',
         body: 'GMEyesOnly упрощает тайные броски (/sr) и сверхтайные броски (/ssr) Roll20: меню спасбросков, проверок характеристик, навыков и спасбросков от смерти берут модификатор из листа персонажа, Мастер видит успех или провал против Сл, броски можно раскрыть позже, а журнал хранит их все. Есть также групповые броски, лотки для кубиков и триггеры ловушек. Работает с любой игрой: в D&D 5e (листы 2014 и 2024) и Pathfinder 2e броски встроены, а обычные кубики работают везде.',
@@ -12064,8 +12068,8 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Групповые броски',
         points: [
-          'Материал «Группа» перечисляет каждого персонажа игрока (которым управляет игрок или который указан как персонаж игрока в своём листе) с флажком. Нажмите на имя, чтобы отметить или снять отметку; «Все», «Никто» и «Страница игроков» меняют отметки сразу у всех.',
-          'Нажмите на бросок в материале «Группа» или на «Групповой бросок» в меню, чтобы бросить за всех отмеченных. Одна групповая карточка показывает каждый итог и успех или провал.',
+          'Раздаточный материал «Группа» перечисляет каждого персонажа игрока (которым управляет игрок или который указан как персонаж игрока в своём листе) с флажком. Нажмите на имя, чтобы отметить или снять отметку; «Все», «Никто» и «Страница игроков» меняют отметки сразу у всех.',
+          'Нажмите на бросок в раздаточном материале «Группа» или на «Групповой бросок» в меню, чтобы бросить за всех отмеченных. Одна групповая карточка показывает каждый итог и успех или провал.',
           'Раскрывайте кнопками «Раскрыть каждому игроку» и «Раскрыть всем» или по одной строке. При «Раскрыть каждому игроку» каждый игрок видит только свой бросок, а Мастер получает одну сводку.',
           'Бросок за несколько выбранных токенов тоже даёт групповую карточку.',
           'Пассивной Внимательности и другим пассивным значениям кубики не нужны.',
@@ -12109,8 +12113,8 @@ const GMEyesOnlyMod = (() => {
         ],
       },
       handouts: {
-        heading: 'Материалы',
-        colName: 'Материал',
+        heading: 'Раздаточные материалы',
+        colName: 'Раздаточный материал',
         colDesc: 'Для чего',
         party: 'Только Мастер: флажки для групповых бросков и кнопки групповых бросков.',
         superTray: 'Только Мастер: сетка кубиков для сверхтайных бросков.',
@@ -12414,7 +12418,7 @@ const GMEyesOnlyMod = (() => {
     },
     journal: {
       rebuilt:
-        'Documentos de Ayuda, Command Deck, Grupo, Registro y Bandeja de dados reconstruidos.',
+        'Documentos de Ayuda, Panel de comandos, Grupo, Registro y Bandeja de dados reconstruidos.',
     },
     values: {
       on: 'Sí',
@@ -12593,7 +12597,7 @@ const GMEyesOnlyMod = (() => {
       help: 'Mostrar esta lista.',
     },
     deck: {
-      subtitle: 'Command Deck',
+      subtitle: 'Panel de comandos',
       rollsDesc: 'Tiradas secretas para las fichas seleccionadas, el grupo o los moribundos.',
       diceTitle: 'Dados',
       diceDesc: 'Dados simples, secretos o supersecretos, y las bandejas de dados.',
@@ -12616,7 +12620,7 @@ const GMEyesOnlyMod = (() => {
       quickStart: {
         heading: 'Inicio rápido',
         steps: [
-          'Escribe !eyesonly (o abre el Command Deck) y haz clic en Comprobar. La comprobación muestra si esta partida tiene las tarjetas de tirada secreta de Roll20.',
+          'Escribe !eyesonly (o abre el Panel de comandos) y haz clic en Comprobar. La comprobación muestra si esta partida tiene las tarjetas de tirada secreta de Roll20.',
           'Selecciona una ficha y haz clic en Tirar por seleccionadas: elige un tipo de tirada, luego la tirada, luego las opciones.',
           'Los jugadores escriben !eyesonly para tirar por sus propios personajes.',
           'Para una tirada de grupo, abre Grupo, marca quién participa y haz clic en una tirada.',
@@ -12778,7 +12782,7 @@ const GMEyesOnlyMod = (() => {
       rolls: 'Hemliga slag',
       tools: 'Verktyg',
       pickCharacter: 'Vem slår?',
-      noCharacters: 'Du styr inga rollpersoner. Välj en token du styr, eller fråga GM.',
+      noCharacters: 'Du styr inga rollpersoner. Välj en token du styr, eller fråga SL.',
       rollingFor: 'Slår för **{who}**.',
       optionsFor: '**{roll}** för **{who}**.',
       theParty: 'gruppen',
@@ -12885,10 +12889,10 @@ const GMEyesOnlyMod = (() => {
       supportUnknown:
         'Det här kortet visas eftersom Roll20:s eget hemliga kort kanske inte syns i det här spelet.',
       revealedTo: 'Visat för {count} spelare.',
-      revealedNobody: 'Ingen spelare styr den här rollpersonen, så bara GM såg det.',
+      revealedNobody: 'Ingen spelare styr den här rollpersonen, så bara SL såg det.',
     },
     player: {
-      sent: 'Du har skickat ett hemligt slag till GM',
+      sent: 'Du har skickat ett hemligt slag till SL',
     },
     group: {
       passes: '{passes} av {total} klarade slaget.',
@@ -12940,9 +12944,9 @@ const GMEyesOnlyMod = (() => {
       title: 'Hemlig tärningsbricka',
       superTitle: 'Superhemlig tärningsbricka',
       intro:
-        'Klicka för att slå i hemlighet: GM ser resultatet; du ser "Du har skickat ett hemligt slag till GM".',
+        'Klicka för att slå i hemlighet: SL ser resultatet; du ser "Du har skickat ett hemligt slag till SL".',
       superIntro:
-        'Superhemliga slag: ingen utom GM vet att de hände. Roll20:s egen Dice Roller har ingen flik för superhemliga slag.',
+        'Superhemliga slag: ingen utom SL vet att de hände. Roll20:s egen Dice Roller har ingen flik för superhemliga slag.',
       advantage: 'Fördel',
       disadvantage: 'Nackdel',
       modifier: '+ modifikator',
@@ -12950,7 +12954,7 @@ const GMEyesOnlyMod = (() => {
       forSelected: 'Slå för vald token',
       shared: 'Spelarna kan se den hemliga tärningsbrickan.',
       notShared:
-        'Bara GM ser brickorna. Slå på "Spelarna får den hemliga tärningsbrickan" för att dela den hemliga.',
+        'Bara SL ser brickorna. Slå på "Spelarna får den hemliga tärningsbrickan" för att dela den hemliga.',
     },
     log: {
       title: 'Logg över hemliga slag',
@@ -12971,7 +12975,7 @@ const GMEyesOnlyMod = (() => {
       reset: '{count} utlösare är redo igen.',
       none: 'Inga utlösare än.',
       howTo:
-        'Välj en token (en dold på GM-lagret fungerar bra), och sedan: !eyesonly trigger set save dex --dc 13',
+        'Välj en token (en dold på SL-lagret fungerar bra), och sedan: !eyesonly trigger set save dex --dc 13',
       fired: 'Utlösare: **{area}**',
       noRoll: '**{name}** aktiverade en utlösare, men formuläret saknar slaget "{roll}".',
       unnamed: 'namnlös utlösare',
@@ -13041,7 +13045,7 @@ const GMEyesOnlyMod = (() => {
     },
     errors: {
       internal: 'Något gick fel. API-konsolen har detaljerna.',
-      gmOnly: 'Bara GM kan göra det.',
+      gmOnly: 'Bara SL kan göra det.',
       noTarget: 'Vem slår?',
       noTargetHint: 'Välj en token du styr, eller öppna menyn med !eyesonly.',
       rollUsage: 'Ange vilket slag: en grupp och ett slag.',
@@ -13088,7 +13092,7 @@ const GMEyesOnlyMod = (() => {
       },
       askDc: {
         label: 'Fråga efter DC',
-        desc: 'Varje slag, bara gruppslag, eller aldrig. Bara GM tillfrågas.',
+        desc: 'Varje slag, bara gruppslag, eller aldrig. Bara SL tillfrågas.',
         options: { always: 'Varje slag', group: 'Gruppslag', never: 'Aldrig' },
       },
       askOptions: {
@@ -13097,7 +13101,7 @@ const GMEyesOnlyMod = (() => {
       },
       revealEvery: {
         label: 'Avslöja-knapp på varje slag',
-        desc: 'Lägg till en GM-rad med Avslöja även när det inte finns någon DC (spel där Roll20 visar sitt eget kort).',
+        desc: 'Lägg till en SL-rad med Avslöja även när det inte finns någon DC (spel där Roll20 visar sitt eget kort).',
       },
       revealTo: {
         label: 'Avslöja visar för',
@@ -13127,11 +13131,11 @@ const GMEyesOnlyMod = (() => {
       },
       deathSavePrompt: {
         label: 'Påminn när en spelarrollperson är döende',
-        desc: 'Med DeathTracker: viska en dödsslagsknapp till GM när en spelarrollperson börjar dö.',
+        desc: 'Med DeathTracker: viska en dödsslagsknapp till SL när en spelarrollperson börjar dö.',
       },
       deathSaveTurn: {
         label: 'Påminn i början av deras tur',
-        desc: 'Med DeathTracker: viska en dödsslagsknapp till GM när en döende rollpersons tur kommer.',
+        desc: 'Med DeathTracker: viska en dödsslagsknapp till SL när en döende rollpersons tur kommer.',
       },
       triggerOnce: {
         label: 'Utlösare slår',
@@ -13144,7 +13148,7 @@ const GMEyesOnlyMod = (() => {
       },
       showReadyMessage: {
         label: 'Visa startkortet vid start',
-        desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till GM varje gång API-sandlådan startar.',
+        desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
       },
     },
     help: {
@@ -13152,19 +13156,19 @@ const GMEyesOnlyMod = (() => {
       roll: 'Slå för vald(a) token(s) eller din rollperson, t.ex. "roll skill stealth --dc 15 --ssr".',
       ids: 'Slå för dessa tokens eller rollpersoner i stället för de valda.',
       dice: 'Slå vanliga tärningar i hemlighet, t.ex. "dice 2d6+1 --ssr".',
-      group: 'GM: slå för varje ikryssad gruppmedlem; ett gruppkort med klarat eller misslyckat.',
-      party: 'GM: öppna handouten Gruppen för att kryssa i vilka som deltar i gruppslag.',
-      deathsaves: 'GM: hemliga dödsslag för alla döende (DeathTracker), eller för valda tokens.',
-      reveal: 'GM: visa ett hemligt slag för den som slog, eller för alla med "all".',
-      reroll: 'GM: slå om med samma val.',
-      log: 'GM: öppna handouten Logg över hemliga slag ("clear" tömmer den).',
-      tray: 'GM: bygg handouterna Hemlig tärningsbricka och Superhemlig tärningsbricka.',
-      triggerSet: 'GM: gör vald(a) token(s) till en fällutlösare.',
-      trigger: 'GM: ta bort, lista eller återställ utlösare.',
-      check: 'GM: kontrollera om det här spelet visar Roll20:s egna hemliga kort.',
-      set: 'GM: visa eller ändra inställningar.',
-      status: 'GM: version, stöd för hemliga slag och andra Mods som hittades.',
-      journal: 'GM: bygg om handouterna.',
+      group: 'SL: slå för varje ikryssad gruppmedlem; ett gruppkort med klarat eller misslyckat.',
+      party: 'SL: öppna handouten Gruppen för att kryssa i vilka som deltar i gruppslag.',
+      deathsaves: 'SL: hemliga dödsslag för alla döende (DeathTracker), eller för valda tokens.',
+      reveal: 'SL: visa ett hemligt slag för den som slog, eller för alla med "all".',
+      reroll: 'SL: slå om med samma val.',
+      log: 'SL: öppna handouten Logg över hemliga slag ("clear" tömmer den).',
+      tray: 'SL: bygg handouterna Hemlig tärningsbricka och Superhemlig tärningsbricka.',
+      triggerSet: 'SL: gör vald(a) token(s) till en fällutlösare.',
+      trigger: 'SL: ta bort, lista eller återställ utlösare.',
+      check: 'SL: kontrollera om det här spelet visar Roll20:s egna hemliga kort.',
+      set: 'SL: visa eller ändra inställningar.',
+      status: 'SL: version, stöd för hemliga slag och andra Mods som hittades.',
+      journal: 'SL: bygg om handouterna.',
       help: 'Visa den här listan.',
     },
     deck: {
@@ -13185,7 +13189,7 @@ const GMEyesOnlyMod = (() => {
       footer: 'Knappar för varje kommando finns i handouten "{deck}".',
       overview: {
         heading: 'Översikt',
-        body: 'GMEyesOnly gör Roll20:s hemliga slag (/sr) och superhemliga slag (/ssr) enkla: menyer för räddningsslag, egenskapsslag, färdigheter och dödsslag läser modifikatorn från formuläret, GM ser klarat eller misslyckat mot en DC, slag kan avslöjas senare och en logg sparar dem alla. Gruppslag, tärningsbrickor och fällutlösare ingår. Det fungerar med alla spel: D&D 5e (formulär från 2014 och 2024) och Pathfinder 2e har sina slag inbyggda, och vanliga tärningar fungerar överallt.',
+        body: 'GMEyesOnly gör Roll20:s hemliga slag (/sr) och superhemliga slag (/ssr) enkla: menyer för räddningsslag, egenskapsslag, färdigheter och dödsslag läser modifikatorn från formuläret, SL ser klarat eller misslyckat mot en DC, slag kan avslöjas senare och en logg sparar dem alla. Gruppslag, tärningsbrickor och fällutlösare ingår. Det fungerar med alla spel: D&D 5e (formulär från 2014 och 2024) och Pathfinder 2e har sina slag inbyggda, och vanliga tärningar fungerar överallt.',
       },
       quickStart: {
         heading: 'Snabbstart',
@@ -13198,12 +13202,12 @@ const GMEyesOnlyMod = (() => {
         ],
       },
       cards: {
-        heading: 'Vad GM ser',
+        heading: 'Vad SL ser',
         points: [
-          'Varje slag skickas som ett riktigt /sr eller /ssr, så i spel som har dem ser GM Roll20:s eget hemliga kort.',
-          'När det finns något som Roll20:s kort inte kan visa (en DC, klarat eller misslyckat, ett gruppslag, ett dödsslag), följer en kort GM-rad med utfallet och en Avslöja-knapp.',
+          'Varje slag skickas som ett riktigt /sr eller /ssr, så i spel som har dem ser SL Roll20:s eget hemliga kort.',
+          'När det finns något som Roll20:s kort inte kan visa (en DC, klarat eller misslyckat, ett gruppslag, ett dödsslag), följer en kort SL-rad med utfallet och en Avslöja-knapp.',
           'I spel på Roll20:s Legacy-klient syns hemliga slag inte alls, så GMEyesOnly skickar i stället sitt eget kort med slaget. Tills kontrollen har körts skickar det också sitt eget kort, så att inget går förlorat.',
-          'En spelare som slår ett hemligt slag ser "Du har skickat ett hemligt slag till GM", som i Roll20. Ett superhemligt slag visar ingenting för spelaren.',
+          'En spelare som slår ett hemligt slag ser "Du har skickat ett hemligt slag till SL", som i Roll20. Ett superhemligt slag visar ingenting för spelaren.',
           'Hemliga slag som skrivs för hand, eller slås med Roll20:s Dice Roller eller token-reaktioner, loggas också.',
         ],
       },
@@ -13211,7 +13215,7 @@ const GMEyesOnlyMod = (() => {
         heading: 'Spelare',
         points: [
           'Spelare slår för rollpersoner de styr, från !eyesonly eller den hemliga tärningsbrickan.',
-          'Spelare slår hemliga slag; superhemliga slag är för GM om inte "Spelare får slå superhemligt" är på.',
+          'Spelare slår hemliga slag; superhemliga slag är för SL om inte "Spelare får slå superhemligt" är på.',
           'Modifikatorerna kommer från formuläret, så spelarna behöver inte kunna attributnamnen.',
         ],
       },
@@ -13220,7 +13224,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'Handouten Gruppen listar varje spelarrollperson (styrd av en spelare, eller en spelarrollperson enligt sitt formulär) med en kryssruta. Klicka på ett namn för att kryssa i eller ur det; Alla, Inga och Spelarnas sida ställer in alla på en gång.',
           'Klicka på ett slag i handouten Gruppen, eller på Gruppslag i menyn, för att slå för alla ikryssade. Ett gruppkort visar varje summa och klarat eller misslyckat.',
-          'Avslöja för varje spelare, Avslöja för alla, eller avslöja en rad i taget. Med Avslöja för varje spelare ser varje spelare bara sitt eget slag, och GM får en sammanfattning.',
+          'Avslöja för varje spelare, Avslöja för alla, eller avslöja en rad i taget. Med Avslöja för varje spelare ser varje spelare bara sitt eget slag, och SL får en sammanfattning.',
           'Att välja flera tokens och slå ger också ett gruppkort.',
           'Passiv uppmärksamhet och de andra passiva värdena behöver inga tärningar.',
         ],
@@ -13230,14 +13234,14 @@ const GMEyesOnlyMod = (() => {
         points: [
           'Dödsslag i D&D 5e: 10 eller mer lyckas, en naturlig 1 räknas som två misslyckanden, en naturlig 20 ställer rollpersonen på fötter igen med 1 kroppspoäng. Tre framgångar: stabil; tre misslyckanden: död.',
           'Med "Registrera dödsslag" på kryssar GMEyesOnly i formulärets rutor, och DeathTracker eller HealthColors räknar dem som vanligt. Den döende spelaren kan se rutorna på sitt formulär.',
-          'När DeathTracker är installerat får GM en dödsslagsknapp när en spelarrollperson börjar dö, och !eyesonly deathsaves slår för alla döende.',
+          'När DeathTracker är installerat får SL en dödsslagsknapp när en spelarrollperson börjar dö, och !eyesonly deathsaves slår för alla döende.',
           'Pathfinder 2e: återhämtningsslaget använder DC 10 + värdet för Döende; ändra Döende på formuläret efteråt.',
         ],
       },
       trays: {
         heading: 'Tärningsbrickor',
         points: [
-          'Den superhemliga tärningsbrickan (bara GM) och den hemliga tärningsbrickan är upplagda som Roll20:s Dice Roller: ett klick slår 1 till 6 av vilken tärning som helst.',
+          'Den superhemliga tärningsbrickan (bara SL) och den hemliga tärningsbrickan är upplagda som Roll20:s Dice Roller: ett klick slår 1 till 6 av vilken tärning som helst.',
           'Roll20:s Dice Roller har ingen flik för superhemliga slag; den superhemliga tärningsbrickan fyller den luckan.',
           'Den hemliga tärningsbrickan når spelarna bara när "Spelarna får den hemliga tärningsbrickan" är på.',
           'Knapparna under rutnätet öppnar slagmenyn för vald token.',
@@ -13246,8 +13250,8 @@ const GMEyesOnlyMod = (() => {
       triggers: {
         heading: 'Fällutlösare',
         points: [
-          'Välj en token (en dold token på GM-lagret fungerar bra) och kör !eyesonly trigger set save dex --dc 13.',
-          'När en spelarrollpersons token stannar inuti den slår GMEyesOnly superhemligt för rollpersonen och viskar resultatet till GM.',
+          'Välj en token (en dold token på SL-lagret fungerar bra) och kör !eyesonly trigger set save dex --dc 13.',
+          'När en spelarrollpersons token stannar inuti den slår GMEyesOnly superhemligt för rollpersonen och viskar resultatet till SL.',
           '--once each: varje rollperson slår en gång; --once first: bara den första rollpersonen; --once always: varje gång en token kommer in.',
           '--radius 2 använder en cirkel på 2 rutor runt utlösaren i stället för dess egen storlek.',
           'Förflyttningar gjorda med TokenMod upptäcks också.',
@@ -13266,11 +13270,11 @@ const GMEyesOnlyMod = (() => {
         heading: 'Handouts',
         colName: 'Handout',
         colDesc: 'Vad den är till för',
-        party: 'Bara GM: kryssrutor för gruppslag, och knapparna för gruppslag.',
-        superTray: 'Bara GM: tärningsrutnät för superhemliga slag.',
-        tray: 'Tärningsrutnät för hemliga slag; i spelarnas journaler när GM tillåter det.',
-        log: 'Bara GM: de nyaste hemliga slagen, med Avslöja-knappar.',
-        deck: 'Bara GM: knappar för varje kommando.',
+        party: 'Bara SL: kryssrutor för gruppslag, och knapparna för gruppslag.',
+        superTray: 'Bara SL: tärningsrutnät för superhemliga slag.',
+        tray: 'Tärningsrutnät för hemliga slag; i spelarnas journaler när SL tillåter det.',
+        log: 'Bara SL: de nyaste hemliga slagen, med Avslöja-knappar.',
+        deck: 'Bara SL: knappar för varje kommando.',
       },
       mods: {
         heading: 'Samarbete med andra Mods',
@@ -13339,7 +13343,7 @@ const GMEyesOnlyMod = (() => {
       party: 'Parti',
       log: 'Gizli Atış Kaydı',
       trays: 'Zar Tepsileri',
-      journal: 'Notlar',
+      journal: 'Belgeler',
     },
     welcome: {
       body: "**GMEyesOnly {version}** hazır. Gizli atış yapmak için menüyü açın ya da bu oyunun Roll20'nin kendi gizli atış kartlarını gösterip göstermediğini görmek için kontrolü çalıştırın.",
@@ -13353,7 +13357,7 @@ const GMEyesOnlyMod = (() => {
       tools: 'Araçlar',
       pickCharacter: 'Kim atıyor?',
       noCharacters:
-        "Kontrol ettiğiniz bir karakter yok. Kontrol ettiğiniz bir jetonu seçin ya da GM'ye sorun.",
+        "Kontrol ettiğiniz bir karakter yok. Kontrol ettiğiniz bir tokeni seçin ya da GM'ye sorun.",
       rollingFor: 'Atan: **{who}**.',
       optionsFor: '**{roll}** — **{who}**.',
       theParty: 'parti',
@@ -13479,7 +13483,7 @@ const GMEyesOnlyMod = (() => {
       revive: '**{name}** doğal 20 attı ve 1 can puanı kazandı.',
       written: 'Kağıda yazıldı.',
       notWritten: 'Kağıda yazılmadı ("Ölüm kurtarma zarlarını kaydet" ayarı).',
-      nobody: 'Ölmek üzere olan kimse yok. Ölüm kurtarma zarı atmak için jetonları seçin.',
+      nobody: 'Ölmek üzere olan kimse yok. Ölüm kurtarma zarı atmak için tokenleri seçin.',
       recovered: '**{name}** artık ölmekte değil (Ölmekte {from} → 0).',
       dyingNow: '**{name}**: Ölmekte {from} → {to}.',
       recoveryManual: 'Kağıttaki Ölmekte değerini değiştirin.',
@@ -13509,7 +13513,7 @@ const GMEyesOnlyMod = (() => {
       none: 'Henüz oyuncu karakteri yok: bir karakter, bir oyuncu onu kontrol ettiğinde ya da kağıdı bir oyuncu karakteri kağıdı olduğunda sayılır.',
       mode: 'Grup atışları:',
       packNote: 'Atışların kaynağı: {pack}',
-      open: 'Parti listesi ve grup atışı düğmeleri notta:',
+      open: 'Parti listesi ve grup atışı düğmeleri belgede:',
     },
     tray: {
       title: 'Gizli Zar Tepsisi',
@@ -13522,7 +13526,7 @@ const GMEyesOnlyMod = (() => {
       disadvantage: 'Dezavantaj',
       modifier: '+ değiştirici',
       custom: 'Diğer zarlar…',
-      forSelected: 'Seçili jeton için at',
+      forSelected: 'Seçili token için at',
       shared: 'Oyuncular Gizli Zar Tepsisini görebilir.',
       notShared:
         'Tepsileri yalnızca GM görür. Gizli olanı paylaşmak için "Oyunculara Gizli Zar Tepsisi verilsin" ayarını açın.',
@@ -13546,7 +13550,7 @@ const GMEyesOnlyMod = (() => {
       reset: '{count} tetik yeniden hazır.',
       none: 'Henüz tetik yok.',
       howTo:
-        'Bir jeton seçin (GM katmanında gizli bir jeton iyi iş görür), sonra: !eyesonly trigger set save dex --dc 13',
+        'Bir token seçin (GM katmanında gizli bir token iyi iş görür), sonra: !eyesonly trigger set save dex --dc 13',
       fired: 'Tetik: **{area}**',
       noRoll: '**{name}** bir tetiği çalıştırdı, ama kağıdında "{roll}" atışı yok.',
       unnamed: 'adsız tetik',
@@ -13566,7 +13570,7 @@ const GMEyesOnlyMod = (() => {
       noMods: 'yok',
     },
     journal: {
-      rebuilt: 'Yardım, Komut Destesi, Parti, Kayıt ve Zar Tepsisi notları yeniden oluşturuldu.',
+      rebuilt: 'Yardım, Komut Paneli, Parti, Kayıt ve Zar Tepsisi belgeleri yeniden oluşturuldu.',
     },
     values: {
       on: 'Açık',
@@ -13618,7 +13622,7 @@ const GMEyesOnlyMod = (() => {
       internal: 'Bir şeyler ters gitti. Ayrıntılar API konsolunda.',
       gmOnly: 'Bunu yalnızca GM yapabilir.',
       noTarget: 'Kim atıyor?',
-      noTargetHint: 'Kontrol ettiğiniz bir jetonu seçin ya da menüyü !eyesonly ile açın.',
+      noTargetHint: 'Kontrol ettiğiniz bir tokeni seçin ya da menüyü !eyesonly ile açın.',
       rollUsage: 'Hangi atış olduğunu söyleyin: bir tür ve bir atış.',
       unknownRoll: 'Bilinmeyen atış: {roll}',
       unknownRollHint: 'Bu kağıdın atışlarını görmek için menüyü !eyesonly ile açın.',
@@ -13631,9 +13635,9 @@ const GMEyesOnlyMod = (() => {
       rollGone: 'Bu atış artık saklanmıyor.',
       cannotReroll: 'Bu atış yeniden atılamaz.',
       nobodyRolled: 'Bu atışı kimse yapamadı.',
-      nobodyRolledHint: 'Parti notunda parti üyelerini işaretleyin (!eyesonly party).',
+      nobodyRolledHint: 'Parti belgesinde parti üyelerini işaretleyin (!eyesonly party).',
       noDeathSave: 'Bu kağıtta ölüm kurtarma zarı yok: {name}',
-      triggerUsage: 'Tetik jetonlarını seçin ve hangi atış olduğunu söyleyin.',
+      triggerUsage: 'Tetik tokenlerini seçin ve hangi atış olduğunu söyleyin.',
       unknownCommand: 'Bilinmeyen komut: {command}',
       groupDeath:
         'Ölüm kurtarma zarlarını ölmek üzere olanlar atar: Ölüm kurtarma zarları düğmesini kullanın.',
@@ -13641,7 +13645,7 @@ const GMEyesOnlyMod = (() => {
     settings: {
       language: {
         label: 'Dil',
-        desc: 'Menüler, kartlar ve notlar için dil.',
+        desc: 'Menüler, kartlar ve belgeler için dil.',
       },
       pack: {
         label: 'Oyun sistemi',
@@ -13690,7 +13694,7 @@ const GMEyesOnlyMod = (() => {
       },
       playerTray: {
         label: 'Oyunculara Gizli Zar Tepsisi verilsin',
-        desc: 'Gizli Zar Tepsisi notunu her oyuncunun günlüğüne koy.',
+        desc: 'Gizli Zar Tepsisi belgesini her oyuncunun günlüğüne koy.',
       },
       logSize: {
         label: 'Kayıt boyutu',
@@ -13725,43 +13729,43 @@ const GMEyesOnlyMod = (() => {
     },
     help: {
       menu: 'Menüyü açar.',
-      roll: 'Seçili jeton(lar) ya da karakteriniz için atar, örneğin "roll skill stealth --dc 15 --ssr".',
-      ids: 'Seçili olanlar yerine bu jetonlar ya da karakterler için atar.',
+      roll: 'Seçili token(ler) ya da karakteriniz için atar, örneğin "roll skill stealth --dc 15 --ssr".',
+      ids: 'Seçili olanlar yerine bu tokenler ya da karakterler için atar.',
       dice: 'Sıradan zarları gizlice atar, örneğin "dice 2d6+1 --ssr".',
       group:
         'GM: işaretli her parti üyesi için atar; geçti ya da kaldı bilgisiyle tek bir grup kartı.',
-      party: 'GM: grup atışlarına kimin katılacağını işaretlemek için Parti notunu açar.',
+      party: 'GM: grup atışlarına kimin katılacağını işaretlemek için Parti belgesini açar.',
       deathsaves:
-        'GM: ölmek üzere olan herkes (DeathTracker) ya da seçili jetonlar için gizli ölüm kurtarma zarları.',
+        'GM: ölmek üzere olan herkes (DeathTracker) ya da seçili tokenler için gizli ölüm kurtarma zarları.',
       reveal: 'GM: gizli bir atışı atana, ya da "all" ile herkese gösterir.',
       reroll: 'GM: aynı seçimlerle yeniden atar.',
-      log: 'GM: Gizli Atış Kaydı notunu açar ("clear" onu boşaltır).',
-      tray: 'GM: Gizli ve Çok Gizli Zar Tepsisi notlarını oluşturur.',
-      triggerSet: 'GM: seçili jeton(lar)ı bir tuzak tetiği yapar.',
+      log: 'GM: Gizli Atış Kaydı belgesini açar ("clear" onu boşaltır).',
+      tray: 'GM: Gizli ve Çok Gizli Zar Tepsisi belgelerini oluşturur.',
+      triggerSet: 'GM: seçili token(ler)i bir tuzak tetiği yapar.',
       trigger: 'GM: tetikleri kaldırır, listeler ya da sıfırlar.',
       check:
         "GM: bu oyunun Roll20'nin kendi gizli kartlarını gösterip göstermediğini kontrol eder.",
       set: 'GM: ayarları gösterir ya da değiştirir.',
       status: "GM: sürüm, gizli atış desteği ve bulunan diğer Mod'lar.",
-      journal: 'GM: notları yeniden oluşturur.',
+      journal: 'GM: belgeleri yeniden oluşturur.',
       help: 'Bu listeyi gösterir.',
     },
     deck: {
-      subtitle: 'Komut Destesi',
-      rollsDesc: 'Seçili jetonlar, parti ya da ölmek üzere olanlar için gizli atışlar.',
+      subtitle: 'Komut Paneli',
+      rollsDesc: 'Seçili tokenler, parti ya da ölmek üzere olanlar için gizli atışlar.',
       diceTitle: 'Zarlar',
       diceDesc: 'Gizli ya da çok gizli sıradan zarlar ve zar tepsileri.',
       partyTitle: 'Parti ve kayıt',
       partyDesc: 'Grup atışlarına kimin katıldığı ve şimdiye kadarki tüm gizli atışlar.',
       triggersTitle: 'Tetikler',
-      triggersDesc: 'Üzerine basan kim olursa onun için atan tuzak jetonları.',
+      triggersDesc: 'Üzerine basan kim olursa onun için atan tuzak tokenleri.',
       toolsDesc: 'Ayarlar, gizli atış kontrolü, durum ve yardım.',
-      footer: 'Tam açıklamalar "{help}" notunda.',
+      footer: 'Tam açıklamalar "{help}" belgesinde.',
     },
     handout: {
       versionLabel: 'Sürüm',
       subtitle: 'Her oyun için gizli ve çok gizli atışlar',
-      footer: 'Her komutun düğmesi "{deck}" notunda.',
+      footer: 'Her komutun düğmesi "{deck}" belgesinde.',
       overview: {
         heading: 'Genel bakış',
         body: "GMEyesOnly, Roll20'nin Gizli Atışlarını (/sr) ve Çok Gizli Atışlarını (/ssr) kolaylaştırır: kurtarma zarları, yetenek kontrolleri, beceriler ve ölüm kurtarma zarları için menüler değiştiriciyi kağıttan okur, GM bir DC'ye karşı geçti ya da kaldı sonucunu görür, atışlar sonradan açıklanabilir ve bir kayıt hepsini tutar. Grup atışları, zar tepsileri ve tuzak tetikleri de dahildir. Her oyunla çalışır: D&D 5e (2014 ve 2024 kağıtları) ve Pathfinder 2e atışları yerleşiktir, sıradan zarlar her yerde çalışır.",
@@ -13769,10 +13773,10 @@ const GMEyesOnlyMod = (() => {
       quickStart: {
         heading: 'Hızlı başlangıç',
         steps: [
-          "!eyesonly yazın (ya da Komut Destesini açın) ve Kontrol düğmesine tıklayın. Kontrol, bu oyunda Roll20'nin gizli atış kartlarının olup olmadığını gösterir.",
-          'Bir jeton seçin ve Seçililer için at düğmesine tıklayın: önce atış türünü, sonra atışı, sonra seçenekleri seçin.',
+          "!eyesonly yazın (ya da Komut Panelini açın) ve Kontrol düğmesine tıklayın. Kontrol, bu oyunda Roll20'nin gizli atış kartlarının olup olmadığını gösterir.",
+          'Bir token seçin ve Seçililer için at düğmesine tıklayın: önce atış türünü, sonra atışı, sonra seçenekleri seçin.',
           'Oyuncular kendi karakterleri için atmak üzere !eyesonly yazar.',
-          'Parti atışı için Parti notunu açın, katılanları işaretleyin ve bir atışa tıklayın.',
+          'Parti atışı için Parti belgesini açın, katılanları işaretleyin ve bir atışa tıklayın.',
           'Zamanı gelince karttaki Açıkla düğmesine tıklayın.',
         ],
       },
@@ -13783,7 +13787,7 @@ const GMEyesOnlyMod = (() => {
           "Roll20'nin kartının gösteremediği bir şey olduğunda (DC, geçti ya da kaldı, grup atışı, ölüm kurtarma zarı), ardından sonucu ve Açıkla düğmesini içeren kısa bir GM satırı gelir.",
           "Roll20'nin Legacy istemcisindeki oyunlarda gizli atışlar hiç görünmez, bu yüzden GMEyesOnly bunun yerine atışla birlikte kendi kartını gönderir. Kontrol çalıştırılana kadar da kendi kartını gönderir, böylece hiçbir şey kaybolmaz.",
           'Gizli atış yapan oyuncu, Roll20\'deki gibi "GM\'e gizli bir atış gönderdiniz" mesajını görür. Çok gizli atış oyuncuya hiçbir şey göstermez.',
-          "Elle yazılan ya da Roll20'nin Zar Atıcısı veya jeton Tepkileri ile yapılan gizli atışlar da kaydedilir.",
+          "Elle yazılan ya da Roll20'nin Zar Atıcısı veya token Tepkileri ile yapılan gizli atışlar da kaydedilir.",
         ],
       },
       players: {
@@ -13797,10 +13801,10 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Grup atışları',
         points: [
-          'Parti notu her oyuncu karakterini (bir oyuncunun kontrol ettiği ya da kağıdına göre oyuncu karakteri olan) bir onay kutusuyla listeler. İşaretlemek ya da işareti kaldırmak için bir ada tıklayın; Hepsi, Hiçbiri ve Oyuncuların sayfası hepsini birden ayarlar.',
-          'İşaretli herkes için atmak üzere Parti notunda bir atışa ya da menüde Grup atışı düğmesine tıklayın. Tek bir grup kartı her toplamı ve geçti ya da kaldı sonucunu gösterir.',
+          'Parti belgesi her oyuncu karakterini (bir oyuncunun kontrol ettiği ya da kağıdına göre oyuncu karakteri olan) bir onay kutusuyla listeler. İşaretlemek ya da işareti kaldırmak için bir ada tıklayın; Hepsi, Hiçbiri ve Oyuncuların sayfası hepsini birden ayarlar.',
+          'İşaretli herkes için atmak üzere Parti belgesinde bir atışa ya da menüde Grup atışı düğmesine tıklayın. Tek bir grup kartı her toplamı ve geçti ya da kaldı sonucunu gösterir.',
           'Her oyuncuya açıkla, Herkese açıkla ya da satırları tek tek açıklayın. Her oyuncuya açıkla ile her oyuncu yalnızca kendi atışını görür, GM ise tek bir özet alır.',
-          'Birkaç jeton seçip atmak da bir grup kartı oluşturur.',
+          'Birkaç token seçip atmak da bir grup kartı oluşturur.',
           'Pasif Algı ve diğer pasif değerler zar gerektirmez.',
         ],
       },
@@ -13819,15 +13823,15 @@ const GMEyesOnlyMod = (() => {
           "Çok Gizli Zar Tepsisi (yalnızca GM) ve Gizli Zar Tepsisi, Roll20'nin Zar Atıcısı gibi düzenlenmiştir: tek tıklama herhangi bir zardan 1 ile 6 arası atar.",
           "Roll20'nin Zar Atıcısında Çok Gizli sekmesi yoktur; Çok Gizli Zar Tepsisi bu boşluğu doldurur.",
           'Gizli Zar Tepsisi oyunculara yalnızca "Oyunculara Gizli Zar Tepsisi verilsin" açıkken ulaşır.',
-          'Izgaranın altındaki düğmeler seçili jeton için atış menüsünü açar.',
+          'Izgaranın altındaki düğmeler seçili token için atış menüsünü açar.',
         ],
       },
       triggers: {
         heading: 'Tuzak tetikleri',
         points: [
-          'Bir jeton seçin (GM katmanında gizli bir jeton iyi iş görür) ve !eyesonly trigger set save dex --dc 13 komutunu çalıştırın.',
-          "Bir oyuncu karakterinin jetonu içinde durduğunda GMEyesOnly onun için çok gizli atar ve sonucu GM'ye fısıldar.",
-          '--once each: her karakter bir kez atar; --once first: yalnızca ilk karakter; --once always: bir jeton her girdiğinde.',
+          'Bir token seçin (GM katmanında gizli bir token iyi iş görür) ve !eyesonly trigger set save dex --dc 13 komutunu çalıştırın.',
+          "Bir oyuncu karakterinin tokeni içinde durduğunda GMEyesOnly onun için çok gizli atar ve sonucu GM'ye fısıldar.",
+          '--once each: her karakter bir kez atar; --once first: yalnızca ilk karakter; --once always: bir token her girdiğinde.',
           '--radius 2, tetiğin kendi boyutu yerine çevresinde 2 kareli bir daire kullanır.',
           'TokenMod ile yapılan hareketler de görülür.',
         ],
@@ -13842,8 +13846,8 @@ const GMEyesOnlyMod = (() => {
         ],
       },
       handouts: {
-        heading: 'Notlar',
-        colName: 'Not',
+        heading: 'Belgeler',
+        colName: 'Belge',
         colDesc: 'Ne işe yarar',
         party: 'Yalnızca GM: grup atışları için onay kutuları ve grup atışı düğmeleri.',
         superTray: 'Yalnızca GM: çok gizli atışlar için zar ızgarası.',
@@ -13856,7 +13860,7 @@ const GMEyesOnlyMod = (() => {
         points: [
           'DeathTracker: ölmek üzere olanlar için ölüm kurtarma zarı düğmeleri; kağıttaki ölüm kurtarma zarları da hemen sayılır.',
           'HealthColors: kağıda yazılan ölüm kurtarma zarları her zamanki gibi sayılır.',
-          'TokenMod: tetik jetonları TokenMod ile yapılan hareketleri görür.',
+          'TokenMod: tetik tokenleri TokenMod ile yapılan hareketleri görür.',
           "Diğer Mod'lar GMEyesOnly.roll() ile gizlice atabilir ve GMEyesOnly.onRoll() ile her atışı duyabilir; README'ye bakın.",
         ],
       },
@@ -13918,7 +13922,7 @@ const GMEyesOnlyMod = (() => {
       party: 'Загін',
       log: 'Журнал таємних кидків',
       trays: 'Лотки для кубиків',
-      journal: 'Матеріали',
+      journal: 'Роздаткові матеріали',
     },
     welcome: {
       body: '**GMEyesOnly {version}** готовий. Відкрийте меню, щоб робити таємні кидки, або запустіть перевірку, щоб дізнатися, чи показує ця гра власні картки таємних кидків Roll20.',
@@ -14088,7 +14092,7 @@ const GMEyesOnlyMod = (() => {
       none: 'Поки немає персонажів гравців: персонаж враховується, якщо ним керує гравець або в його аркуші він указаний як персонаж гравця.',
       mode: 'Групові кидки:',
       packNote: 'Кидки з: {pack}',
-      open: 'Список загону та кнопки групових кидків — у матеріалі:',
+      open: 'Список загону та кнопки групових кидків — у роздатковому матеріалі:',
     },
     tray: {
       title: 'Таємний лоток для кубиків',
@@ -14146,7 +14150,7 @@ const GMEyesOnlyMod = (() => {
     },
     journal: {
       rebuilt:
-        'Матеріали «Довідка», «Панель команд», «Загін», «Журнал» і «Лоток для кубиків» створено заново.',
+        'Роздаткові матеріали «Довідка», «Панель команд», «Загін», «Журнал» і «Лоток для кубиків» створено заново.',
     },
     values: {
       on: 'Увімк.',
@@ -14211,7 +14215,7 @@ const GMEyesOnlyMod = (() => {
       rollGone: 'Цей кидок більше не зберігається.',
       cannotReroll: 'Цей кидок не можна повторити.',
       nobodyRolled: 'Ніхто не зміг зробити цей кидок.',
-      nobodyRolledHint: 'Позначте учасників у матеріалі «Загін» (!eyesonly party).',
+      nobodyRolledHint: 'Позначте учасників у роздатковому матеріалі «Загін» (!eyesonly party).',
       noDeathSave: 'У {name} в цьому аркуші немає рятівного кидка від смерті.',
       triggerUsage: 'Виберіть токен(и) тригера і вкажіть кидок.',
       unknownCommand: 'Невідома команда: {command}',
@@ -14221,7 +14225,7 @@ const GMEyesOnlyMod = (() => {
     settings: {
       language: {
         label: 'Мова',
-        desc: 'Мова меню, карток і матеріалів.',
+        desc: 'Мова меню, карток і роздаткових матеріалів.',
       },
       pack: {
         label: 'Ігрова система',
@@ -14270,7 +14274,7 @@ const GMEyesOnlyMod = (() => {
       },
       playerTray: {
         label: 'Гравці отримують Таємний лоток',
-        desc: 'Додає матеріал «Таємний лоток для кубиків» у журнал кожного гравця.',
+        desc: 'Додає роздатковий матеріал «Таємний лоток для кубиків» у журнал кожного гравця.',
       },
       logSize: {
         label: 'Розмір журналу',
@@ -14306,19 +14310,20 @@ const GMEyesOnlyMod = (() => {
       dice: 'Таємний кидок звичайних кубиків, напр. «dice 2d6+1 --ssr».',
       group:
         'Майстер: кидок за кожного позначеного учасника загону; одна групова картка з успіхом чи провалом.',
-      party: 'Майстер: відкрити матеріал «Загін», щоб позначити учасників групових кидків.',
+      party:
+        'Майстер: відкрити роздатковий матеріал «Загін», щоб позначити учасників групових кидків.',
       deathsaves:
         'Майстер: таємні рятівні кидки від смерті для всіх, хто помирає (DeathTracker), або для вибраних токенів.',
       reveal: 'Майстер: показати таємний кидок тому, хто кидав, або всім з «all».',
       reroll: 'Майстер: перекинути з тими самими параметрами.',
-      log: 'Майстер: відкрити матеріал «Журнал таємних кидків» («clear» очищає його).',
-      tray: 'Майстер: створити матеріали «Таємний» і «Надтаємний лоток для кубиків».',
+      log: 'Майстер: відкрити роздатковий матеріал «Журнал таємних кидків» («clear» очищає його).',
+      tray: 'Майстер: створити роздаткові матеріали «Таємний» і «Надтаємний лоток для кубиків».',
       triggerSet: 'Майстер: зробити вибрані токени тригером пастки.',
       trigger: 'Майстер: видалити, перелічити або скинути тригери.',
       check: 'Майстер: перевірити, чи показує ця гра власні таємні картки Roll20.',
       set: 'Майстер: показати або змінити налаштування.',
       status: 'Майстер: версія, підтримка таємних кидків і знайдені інші Моди.',
-      journal: 'Майстер: створити матеріали заново.',
+      journal: 'Майстер: створити роздаткові матеріали заново.',
       help: 'Показати цей список.',
     },
     deck: {
@@ -14331,12 +14336,12 @@ const GMEyesOnlyMod = (() => {
       triggersTitle: 'Тригери',
       triggersDesc: 'Токени пасток, які кидають за кожного, хто на них ступить.',
       toolsDesc: 'Налаштування, перевірка таємних кидків, стан і довідка.',
-      footer: 'Повна інструкція — у матеріалі «{help}».',
+      footer: 'Повна інструкція — у роздатковому матеріалі «{help}».',
     },
     handout: {
       versionLabel: 'Версія',
       subtitle: 'Таємні та надтаємні кидки для будь-якої гри',
-      footer: 'Кнопки для всіх команд — у матеріалі «{deck}».',
+      footer: 'Кнопки для всіх команд — у роздатковому матеріалі «{deck}».',
       overview: {
         heading: 'Огляд',
         body: 'GMEyesOnly спрощує таємні кидки (/sr) і надтаємні кидки (/ssr) Roll20: меню рятівних кидків, перевірок характеристик, навичок і рятівних кидків від смерті беруть модифікатор з аркуша персонажа, Майстер бачить успіх чи провал проти КС, кидки можна розкрити пізніше, а журнал зберігає їх усі. Є також групові кидки, лотки для кубиків і тригери пасток. Працює з будь-якою грою: у D&D 5e (аркуші 2014 і 2024) і Pathfinder 2e кидки вбудовані, а звичайні кубики працюють усюди.',
@@ -14372,8 +14377,8 @@ const GMEyesOnlyMod = (() => {
       group: {
         heading: 'Групові кидки',
         points: [
-          'Матеріал «Загін» перелічує кожного персонажа гравця (яким керує гравець або який указаний як персонаж гравця у своєму аркуші) з прапорцем. Натисніть на ім’я, щоб позначити чи зняти позначку; «Усі», «Ніхто» і «Сторінка гравців» змінюють позначки одразу в усіх.',
-          'Натисніть кидок у матеріалі «Загін» або «Груповий кидок» у меню, щоб кинути за всіх позначених. Одна групова картка показує кожен підсумок і успіх чи провал.',
+          'Роздатковий матеріал «Загін» перелічує кожного персонажа гравця (яким керує гравець або який указаний як персонаж гравця у своєму аркуші) з прапорцем. Натисніть на ім’я, щоб позначити чи зняти позначку; «Усі», «Ніхто» і «Сторінка гравців» змінюють позначки одразу в усіх.',
+          'Натисніть кидок у роздатковому матеріалі «Загін» або «Груповий кидок» у меню, щоб кинути за всіх позначених. Одна групова картка показує кожен підсумок і успіх чи провал.',
           'Розкривайте кнопками «Розкрити кожному гравцю» і «Розкрити всім» або по одному рядку. З «Розкрити кожному гравцю» кожен гравець бачить лише свій кидок, а Майстер отримує одне зведення.',
           'Кидок за кілька вибраних токенів теж дає групову картку.',
           'Пасивній Уважності та іншим пасивним значенням кубики не потрібні.',
@@ -14417,8 +14422,8 @@ const GMEyesOnlyMod = (() => {
         ],
       },
       handouts: {
-        heading: 'Матеріали',
-        colName: 'Матеріал',
+        heading: 'Роздаткові матеріали',
+        colName: 'Роздатковий матеріал',
         colDesc: 'Для чого',
         party: 'Лише Майстер: прапорці для групових кидків і кнопки групових кидків.',
         superTray: 'Лише Майстер: сітка кубиків для надтаємних кидків.',

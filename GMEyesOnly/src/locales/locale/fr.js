@@ -245,7 +245,7 @@ const TRANSLATION = {
     noMods: 'aucun',
   },
   journal: {
-    rebuilt: 'Documents Aide, Command Deck, Groupe, Historique et Plateau de dés recréés.',
+    rebuilt: 'Documents Aide, Panneau de commandes, Groupe, Historique et Plateau de dés recréés.',
   },
   values: {
     on: 'Activé',
@@ -424,7 +424,7 @@ const TRANSLATION = {
     help: 'Afficher cette liste.',
   },
   deck: {
-    subtitle: 'Command Deck',
+    subtitle: 'Panneau de commandes',
     rollsDesc: 'Jets secrets pour les jetons sélectionnés, le groupe ou les mourants.',
     diceTitle: 'Dés',
     diceDesc: 'Dés simples, secrets ou super-secrets, et les plateaux de dés.',
@@ -446,7 +446,7 @@ const TRANSLATION = {
     quickStart: {
       heading: 'Démarrage rapide',
       steps: [
-        'Tapez !eyesonly (ou ouvrez le Command Deck) et cliquez sur Vérifier. La vérification montre si cette partie dispose des cartes de jet secret de Roll20.',
+        'Tapez !eyesonly (ou ouvrez le Panneau de commandes) et cliquez sur Vérifier. La vérification montre si cette partie dispose des cartes de jet secret de Roll20.',
         'Sélectionnez un jeton et cliquez sur Lancer pour la sélection : choisissez un type de jet, puis le jet, puis les options.',
         'Les joueurs tapent !eyesonly pour lancer pour leurs propres personnages.',
         'Pour un jet de groupe, ouvrez Groupe, cochez qui participe et cliquez sur un jet.',

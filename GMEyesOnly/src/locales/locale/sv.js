@@ -30,7 +30,7 @@ const TRANSLATION = {
     rolls: 'Hemliga slag',
     tools: 'Verktyg',
     pickCharacter: 'Vem slår?',
-    noCharacters: 'Du styr inga rollpersoner. Välj en token du styr, eller fråga GM.',
+    noCharacters: 'Du styr inga rollpersoner. Välj en token du styr, eller fråga SL.',
     rollingFor: 'Slår för **{who}**.',
     optionsFor: '**{roll}** för **{who}**.',
     theParty: 'gruppen',
@@ -137,10 +137,10 @@ const TRANSLATION = {
     supportUnknown:
       'Det här kortet visas eftersom Roll20:s eget hemliga kort kanske inte syns i det här spelet.',
     revealedTo: 'Visat för {count} spelare.',
-    revealedNobody: 'Ingen spelare styr den här rollpersonen, så bara GM såg det.',
+    revealedNobody: 'Ingen spelare styr den här rollpersonen, så bara SL såg det.',
   },
   player: {
-    sent: 'Du har skickat ett hemligt slag till GM',
+    sent: 'Du har skickat ett hemligt slag till SL',
   },
   group: {
     passes: '{passes} av {total} klarade slaget.',
@@ -192,9 +192,9 @@ const TRANSLATION = {
     title: 'Hemlig tärningsbricka',
     superTitle: 'Superhemlig tärningsbricka',
     intro:
-      'Klicka för att slå i hemlighet: GM ser resultatet; du ser "Du har skickat ett hemligt slag till GM".',
+      'Klicka för att slå i hemlighet: SL ser resultatet; du ser "Du har skickat ett hemligt slag till SL".',
     superIntro:
-      'Superhemliga slag: ingen utom GM vet att de hände. Roll20:s egen Dice Roller har ingen flik för superhemliga slag.',
+      'Superhemliga slag: ingen utom SL vet att de hände. Roll20:s egen Dice Roller har ingen flik för superhemliga slag.',
     advantage: 'Fördel',
     disadvantage: 'Nackdel',
     modifier: '+ modifikator',
@@ -202,7 +202,7 @@ const TRANSLATION = {
     forSelected: 'Slå för vald token',
     shared: 'Spelarna kan se den hemliga tärningsbrickan.',
     notShared:
-      'Bara GM ser brickorna. Slå på "Spelarna får den hemliga tärningsbrickan" för att dela den hemliga.',
+      'Bara SL ser brickorna. Slå på "Spelarna får den hemliga tärningsbrickan" för att dela den hemliga.',
   },
   log: {
     title: 'Logg över hemliga slag',
@@ -223,7 +223,7 @@ const TRANSLATION = {
     reset: '{count} utlösare är redo igen.',
     none: 'Inga utlösare än.',
     howTo:
-      'Välj en token (en dold på GM-lagret fungerar bra), och sedan: !eyesonly trigger set save dex --dc 13',
+      'Välj en token (en dold på SL-lagret fungerar bra), och sedan: !eyesonly trigger set save dex --dc 13',
     fired: 'Utlösare: **{area}**',
     noRoll: '**{name}** aktiverade en utlösare, men formuläret saknar slaget "{roll}".',
     unnamed: 'namnlös utlösare',
@@ -293,7 +293,7 @@ const TRANSLATION = {
   },
   errors: {
     internal: 'Något gick fel. API-konsolen har detaljerna.',
-    gmOnly: 'Bara GM kan göra det.',
+    gmOnly: 'Bara SL kan göra det.',
     noTarget: 'Vem slår?',
     noTargetHint: 'Välj en token du styr, eller öppna menyn med !eyesonly.',
     rollUsage: 'Ange vilket slag: en grupp och ett slag.',
@@ -340,7 +340,7 @@ const TRANSLATION = {
     },
     askDc: {
       label: 'Fråga efter DC',
-      desc: 'Varje slag, bara gruppslag, eller aldrig. Bara GM tillfrågas.',
+      desc: 'Varje slag, bara gruppslag, eller aldrig. Bara SL tillfrågas.',
       options: { always: 'Varje slag', group: 'Gruppslag', never: 'Aldrig' },
     },
     askOptions: {
@@ -349,7 +349,7 @@ const TRANSLATION = {
     },
     revealEvery: {
       label: 'Avslöja-knapp på varje slag',
-      desc: 'Lägg till en GM-rad med Avslöja även när det inte finns någon DC (spel där Roll20 visar sitt eget kort).',
+      desc: 'Lägg till en SL-rad med Avslöja även när det inte finns någon DC (spel där Roll20 visar sitt eget kort).',
     },
     revealTo: {
       label: 'Avslöja visar för',
@@ -379,11 +379,11 @@ const TRANSLATION = {
     },
     deathSavePrompt: {
       label: 'Påminn när en spelarrollperson är döende',
-      desc: 'Med DeathTracker: viska en dödsslagsknapp till GM när en spelarrollperson börjar dö.',
+      desc: 'Med DeathTracker: viska en dödsslagsknapp till SL när en spelarrollperson börjar dö.',
     },
     deathSaveTurn: {
       label: 'Påminn i början av deras tur',
-      desc: 'Med DeathTracker: viska en dödsslagsknapp till GM när en döende rollpersons tur kommer.',
+      desc: 'Med DeathTracker: viska en dödsslagsknapp till SL när en döende rollpersons tur kommer.',
     },
     triggerOnce: {
       label: 'Utlösare slår',
@@ -396,7 +396,7 @@ const TRANSLATION = {
     },
     showReadyMessage: {
       label: 'Visa startkortet vid start',
-      desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till GM varje gång API-sandlådan startar.',
+      desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
     },
   },
   help: {
@@ -404,19 +404,19 @@ const TRANSLATION = {
     roll: 'Slå för vald(a) token(s) eller din rollperson, t.ex. "roll skill stealth --dc 15 --ssr".',
     ids: 'Slå för dessa tokens eller rollpersoner i stället för de valda.',
     dice: 'Slå vanliga tärningar i hemlighet, t.ex. "dice 2d6+1 --ssr".',
-    group: 'GM: slå för varje ikryssad gruppmedlem; ett gruppkort med klarat eller misslyckat.',
-    party: 'GM: öppna handouten Gruppen för att kryssa i vilka som deltar i gruppslag.',
-    deathsaves: 'GM: hemliga dödsslag för alla döende (DeathTracker), eller för valda tokens.',
-    reveal: 'GM: visa ett hemligt slag för den som slog, eller för alla med "all".',
-    reroll: 'GM: slå om med samma val.',
-    log: 'GM: öppna handouten Logg över hemliga slag ("clear" tömmer den).',
-    tray: 'GM: bygg handouterna Hemlig tärningsbricka och Superhemlig tärningsbricka.',
-    triggerSet: 'GM: gör vald(a) token(s) till en fällutlösare.',
-    trigger: 'GM: ta bort, lista eller återställ utlösare.',
-    check: 'GM: kontrollera om det här spelet visar Roll20:s egna hemliga kort.',
-    set: 'GM: visa eller ändra inställningar.',
-    status: 'GM: version, stöd för hemliga slag och andra Mods som hittades.',
-    journal: 'GM: bygg om handouterna.',
+    group: 'SL: slå för varje ikryssad gruppmedlem; ett gruppkort med klarat eller misslyckat.',
+    party: 'SL: öppna handouten Gruppen för att kryssa i vilka som deltar i gruppslag.',
+    deathsaves: 'SL: hemliga dödsslag för alla döende (DeathTracker), eller för valda tokens.',
+    reveal: 'SL: visa ett hemligt slag för den som slog, eller för alla med "all".',
+    reroll: 'SL: slå om med samma val.',
+    log: 'SL: öppna handouten Logg över hemliga slag ("clear" tömmer den).',
+    tray: 'SL: bygg handouterna Hemlig tärningsbricka och Superhemlig tärningsbricka.',
+    triggerSet: 'SL: gör vald(a) token(s) till en fällutlösare.',
+    trigger: 'SL: ta bort, lista eller återställ utlösare.',
+    check: 'SL: kontrollera om det här spelet visar Roll20:s egna hemliga kort.',
+    set: 'SL: visa eller ändra inställningar.',
+    status: 'SL: version, stöd för hemliga slag och andra Mods som hittades.',
+    journal: 'SL: bygg om handouterna.',
     help: 'Visa den här listan.',
   },
   deck: {
@@ -437,7 +437,7 @@ const TRANSLATION = {
     footer: 'Knappar för varje kommando finns i handouten "{deck}".',
     overview: {
       heading: 'Översikt',
-      body: 'GMEyesOnly gör Roll20:s hemliga slag (/sr) och superhemliga slag (/ssr) enkla: menyer för räddningsslag, egenskapsslag, färdigheter och dödsslag läser modifikatorn från formuläret, GM ser klarat eller misslyckat mot en DC, slag kan avslöjas senare och en logg sparar dem alla. Gruppslag, tärningsbrickor och fällutlösare ingår. Det fungerar med alla spel: D&D 5e (formulär från 2014 och 2024) och Pathfinder 2e har sina slag inbyggda, och vanliga tärningar fungerar överallt.',
+      body: 'GMEyesOnly gör Roll20:s hemliga slag (/sr) och superhemliga slag (/ssr) enkla: menyer för räddningsslag, egenskapsslag, färdigheter och dödsslag läser modifikatorn från formuläret, SL ser klarat eller misslyckat mot en DC, slag kan avslöjas senare och en logg sparar dem alla. Gruppslag, tärningsbrickor och fällutlösare ingår. Det fungerar med alla spel: D&D 5e (formulär från 2014 och 2024) och Pathfinder 2e har sina slag inbyggda, och vanliga tärningar fungerar överallt.',
     },
     quickStart: {
       heading: 'Snabbstart',
@@ -450,12 +450,12 @@ const TRANSLATION = {
       ],
     },
     cards: {
-      heading: 'Vad GM ser',
+      heading: 'Vad SL ser',
       points: [
-        'Varje slag skickas som ett riktigt /sr eller /ssr, så i spel som har dem ser GM Roll20:s eget hemliga kort.',
-        'När det finns något som Roll20:s kort inte kan visa (en DC, klarat eller misslyckat, ett gruppslag, ett dödsslag), följer en kort GM-rad med utfallet och en Avslöja-knapp.',
+        'Varje slag skickas som ett riktigt /sr eller /ssr, så i spel som har dem ser SL Roll20:s eget hemliga kort.',
+        'När det finns något som Roll20:s kort inte kan visa (en DC, klarat eller misslyckat, ett gruppslag, ett dödsslag), följer en kort SL-rad med utfallet och en Avslöja-knapp.',
         'I spel på Roll20:s Legacy-klient syns hemliga slag inte alls, så GMEyesOnly skickar i stället sitt eget kort med slaget. Tills kontrollen har körts skickar det också sitt eget kort, så att inget går förlorat.',
-        'En spelare som slår ett hemligt slag ser "Du har skickat ett hemligt slag till GM", som i Roll20. Ett superhemligt slag visar ingenting för spelaren.',
+        'En spelare som slår ett hemligt slag ser "Du har skickat ett hemligt slag till SL", som i Roll20. Ett superhemligt slag visar ingenting för spelaren.',
         'Hemliga slag som skrivs för hand, eller slås med Roll20:s Dice Roller eller token-reaktioner, loggas också.',
       ],
     },
@@ -463,7 +463,7 @@ const TRANSLATION = {
       heading: 'Spelare',
       points: [
         'Spelare slår för rollpersoner de styr, från !eyesonly eller den hemliga tärningsbrickan.',
-        'Spelare slår hemliga slag; superhemliga slag är för GM om inte "Spelare får slå superhemligt" är på.',
+        'Spelare slår hemliga slag; superhemliga slag är för SL om inte "Spelare får slå superhemligt" är på.',
         'Modifikatorerna kommer från formuläret, så spelarna behöver inte kunna attributnamnen.',
       ],
     },
@@ -472,7 +472,7 @@ const TRANSLATION = {
       points: [
         'Handouten Gruppen listar varje spelarrollperson (styrd av en spelare, eller en spelarrollperson enligt sitt formulär) med en kryssruta. Klicka på ett namn för att kryssa i eller ur det; Alla, Inga och Spelarnas sida ställer in alla på en gång.',
         'Klicka på ett slag i handouten Gruppen, eller på Gruppslag i menyn, för att slå för alla ikryssade. Ett gruppkort visar varje summa och klarat eller misslyckat.',
-        'Avslöja för varje spelare, Avslöja för alla, eller avslöja en rad i taget. Med Avslöja för varje spelare ser varje spelare bara sitt eget slag, och GM får en sammanfattning.',
+        'Avslöja för varje spelare, Avslöja för alla, eller avslöja en rad i taget. Med Avslöja för varje spelare ser varje spelare bara sitt eget slag, och SL får en sammanfattning.',
         'Att välja flera tokens och slå ger också ett gruppkort.',
         'Passiv uppmärksamhet och de andra passiva värdena behöver inga tärningar.',
       ],
@@ -482,14 +482,14 @@ const TRANSLATION = {
       points: [
         'Dödsslag i D&D 5e: 10 eller mer lyckas, en naturlig 1 räknas som två misslyckanden, en naturlig 20 ställer rollpersonen på fötter igen med 1 kroppspoäng. Tre framgångar: stabil; tre misslyckanden: död.',
         'Med "Registrera dödsslag" på kryssar GMEyesOnly i formulärets rutor, och DeathTracker eller HealthColors räknar dem som vanligt. Den döende spelaren kan se rutorna på sitt formulär.',
-        'När DeathTracker är installerat får GM en dödsslagsknapp när en spelarrollperson börjar dö, och !eyesonly deathsaves slår för alla döende.',
+        'När DeathTracker är installerat får SL en dödsslagsknapp när en spelarrollperson börjar dö, och !eyesonly deathsaves slår för alla döende.',
         'Pathfinder 2e: återhämtningsslaget använder DC 10 + värdet för Döende; ändra Döende på formuläret efteråt.',
       ],
     },
     trays: {
       heading: 'Tärningsbrickor',
       points: [
-        'Den superhemliga tärningsbrickan (bara GM) och den hemliga tärningsbrickan är upplagda som Roll20:s Dice Roller: ett klick slår 1 till 6 av vilken tärning som helst.',
+        'Den superhemliga tärningsbrickan (bara SL) och den hemliga tärningsbrickan är upplagda som Roll20:s Dice Roller: ett klick slår 1 till 6 av vilken tärning som helst.',
         'Roll20:s Dice Roller har ingen flik för superhemliga slag; den superhemliga tärningsbrickan fyller den luckan.',
         'Den hemliga tärningsbrickan når spelarna bara när "Spelarna får den hemliga tärningsbrickan" är på.',
         'Knapparna under rutnätet öppnar slagmenyn för vald token.',
@@ -498,8 +498,8 @@ const TRANSLATION = {
     triggers: {
       heading: 'Fällutlösare',
       points: [
-        'Välj en token (en dold token på GM-lagret fungerar bra) och kör !eyesonly trigger set save dex --dc 13.',
-        'När en spelarrollpersons token stannar inuti den slår GMEyesOnly superhemligt för rollpersonen och viskar resultatet till GM.',
+        'Välj en token (en dold token på SL-lagret fungerar bra) och kör !eyesonly trigger set save dex --dc 13.',
+        'När en spelarrollpersons token stannar inuti den slår GMEyesOnly superhemligt för rollpersonen och viskar resultatet till SL.',
         '--once each: varje rollperson slår en gång; --once first: bara den första rollpersonen; --once always: varje gång en token kommer in.',
         '--radius 2 använder en cirkel på 2 rutor runt utlösaren i stället för dess egen storlek.',
         'Förflyttningar gjorda med TokenMod upptäcks också.',
@@ -518,11 +518,11 @@ const TRANSLATION = {
       heading: 'Handouts',
       colName: 'Handout',
       colDesc: 'Vad den är till för',
-      party: 'Bara GM: kryssrutor för gruppslag, och knapparna för gruppslag.',
-      superTray: 'Bara GM: tärningsrutnät för superhemliga slag.',
-      tray: 'Tärningsrutnät för hemliga slag; i spelarnas journaler när GM tillåter det.',
-      log: 'Bara GM: de nyaste hemliga slagen, med Avslöja-knappar.',
-      deck: 'Bara GM: knappar för varje kommando.',
+      party: 'Bara SL: kryssrutor för gruppslag, och knapparna för gruppslag.',
+      superTray: 'Bara SL: tärningsrutnät för superhemliga slag.',
+      tray: 'Tärningsrutnät för hemliga slag; i spelarnas journaler när SL tillåter det.',
+      log: 'Bara SL: de nyaste hemliga slagen, med Avslöja-knappar.',
+      deck: 'Bara SL: knappar för varje kommando.',
     },
     mods: {
       heading: 'Samarbete med andra Mods',

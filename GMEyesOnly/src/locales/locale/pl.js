@@ -17,7 +17,7 @@ const TRANSLATION = {
     party: 'Drużyna',
     log: 'Rejestr tajnych rzutów',
     trays: 'Tacki na kości',
-    journal: 'Notatki',
+    journal: 'Materiały',
   },
   welcome: {
     body: '**GMEyesOnly {version}** jest gotowy. Otwórz menu, aby wykonywać tajne rzuty, albo uruchom sprawdzenie, aby zobaczyć, czy ta gra pokazuje własne karty tajnych rzutów Roll20.',
@@ -186,7 +186,7 @@ const TRANSLATION = {
     none: 'Brak postaci graczy: postać się liczy, gdy kontroluje ją gracz lub jej karta jest kartą postaci gracza.',
     mode: 'Rzuty grupowe są',
     packNote: 'Rzuty z: {pack}',
-    open: 'Lista drużyny i przyciski rzutów grupowych są w notatce:',
+    open: 'Lista drużyny i przyciski rzutów grupowych są w materiale:',
   },
   tray: {
     title: 'Tajna tacka na kości',
@@ -243,7 +243,7 @@ const TRANSLATION = {
     noMods: 'brak',
   },
   journal: {
-    rebuilt: 'Odbudowano notatki Pomoc, Panel poleceń, Drużyna, Rejestr i Tacka na kości.',
+    rebuilt: 'Odbudowano materiały Pomoc, Panel poleceń, Drużyna, Rejestr i Tacka na kości.',
   },
   values: {
     on: 'Włączone',
@@ -308,7 +308,7 @@ const TRANSLATION = {
     rollGone: 'Ten rzut nie jest już przechowywany.',
     cannotReroll: 'Tego rzutu nie można powtórzyć.',
     nobodyRolled: 'Nikt nie mógł wykonać tego rzutu.',
-    nobodyRolledHint: 'Zaznacz członków drużyny w notatce Drużyna (!eyesonly party).',
+    nobodyRolledHint: 'Zaznacz członków drużyny w materiale Drużyna (!eyesonly party).',
     noDeathSave: '{name} nie ma na tej karcie rzutu przeciw śmierci.',
     triggerUsage: 'Zaznacz żeton(y) wyzwalacza i podaj rzut.',
     unknownCommand: 'Nieznane polecenie: {command}',
@@ -317,7 +317,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Język',
-      desc: 'Język menu, kart i notatek.',
+      desc: 'Język menu, kart i materiałów.',
     },
     pack: {
       label: 'System gry',
@@ -366,7 +366,7 @@ const TRANSLATION = {
     },
     playerTray: {
       label: 'Gracze dostają Tajną tackę na kości',
-      desc: 'Umieszcza notatkę Tajna tacka na kości w dzienniku każdego gracza.',
+      desc: 'Umieszcza materiał Tajna tacka na kości w dzienniku każdego gracza.',
     },
     logSize: {
       label: 'Rozmiar rejestru',
@@ -402,19 +402,19 @@ const TRANSLATION = {
     dice: 'Tajny rzut zwykłymi kośćmi, np. „dice 2d6+1 --ssr”.',
     group:
       'MG: rzut dla każdego zaznaczonego członka drużyny; jedna karta grupowa ze zdane/niezdane.',
-    party: 'MG: otwiera notatkę Drużyna, aby zaznaczyć, kto bierze udział w rzutach grupowych.',
+    party: 'MG: otwiera materiał Drużyna, aby zaznaczyć, kto bierze udział w rzutach grupowych.',
     deathsaves:
       'MG: tajne rzuty przeciw śmierci dla wszystkich umierających (DeathTracker) lub dla zaznaczonych żetonów.',
     reveal: 'MG: pokazuje tajny rzut rzucającemu albo wszystkim z „all”.',
     reroll: 'MG: rzuca ponownie z tymi samymi wyborami.',
-    log: 'MG: otwiera notatkę Rejestr tajnych rzutów („clear” go czyści).',
-    tray: 'MG: tworzy notatki Tajna i Supertajna tacka na kości.',
+    log: 'MG: otwiera materiał Rejestr tajnych rzutów („clear” go czyści).',
+    tray: 'MG: tworzy materiały Tajna i Supertajna tacka na kości.',
     triggerSet: 'MG: zmienia zaznaczone żetony w wyzwalacz pułapki.',
     trigger: 'MG: usuwa, wyświetla albo resetuje wyzwalacze.',
     check: 'MG: sprawdza, czy ta gra pokazuje własne karty tajnych rzutów Roll20.',
     set: 'MG: pokazuje lub zmienia ustawienia.',
     status: 'MG: wersja, obsługa tajnych rzutów i znalezione inne Mody.',
-    journal: 'MG: odbudowuje notatki.',
+    journal: 'MG: odbudowuje materiały.',
     help: 'Pokazuje tę listę.',
   },
   deck: {
@@ -427,12 +427,12 @@ const TRANSLATION = {
     triggersTitle: 'Wyzwalacze',
     triggersDesc: 'Żetony pułapek, które rzucają dla każdego, kto na nie wejdzie.',
     toolsDesc: 'Ustawienia, sprawdzenie tajnych rzutów, stan i pomoc.',
-    footer: 'Pełne instrukcje są w notatce „{help}”.',
+    footer: 'Pełne instrukcje są w materiale „{help}”.',
   },
   handout: {
     versionLabel: 'Wersja',
     subtitle: 'Tajne i supertajne rzuty do każdej gry',
-    footer: 'Przyciski wszystkich poleceń są w notatce „{deck}”.',
+    footer: 'Przyciski wszystkich poleceń są w materiale „{deck}”.',
     overview: {
       heading: 'Przegląd',
       body: 'GMEyesOnly ułatwia tajne rzuty (/sr) i supertajne rzuty (/ssr) Roll20: menu rzutów obronnych, testów cech, umiejętności i rzutów przeciw śmierci odczytują modyfikator z karty, MG widzi zdane lub niezdane wobec ST, rzuty można ujawnić później, a rejestr przechowuje je wszystkie. W zestawie są też rzuty grupowe, tacki na kości i wyzwalacze pułapek. Działa z każdą grą: D&D 5e (karty 2014 i 2024) i Pathfinder 2e mają wbudowane rzuty, a zwykłe kości działają wszędzie.',
@@ -468,8 +468,8 @@ const TRANSLATION = {
     group: {
       heading: 'Rzuty grupowe',
       points: [
-        'Notatka Drużyna wymienia każdą postać gracza (kontrolowaną przez gracza lub oznaczoną na karcie jako postać gracza) z polem wyboru. Kliknij imię, aby je zaznaczyć lub odznaczyć; Wszyscy, Nikt i Strona graczy ustawiają wszystkie naraz.',
-        'Kliknij rzut w notatce Drużyna albo Rzut grupowy w menu, aby rzucić dla wszystkich zaznaczonych. Jedna karta grupowa pokazuje każdy wynik i zdane lub niezdane.',
+        'Materiał Drużyna wymienia każdą postać gracza (kontrolowaną przez gracza lub oznaczoną na karcie jako postać gracza) z polem wyboru. Kliknij imię, aby je zaznaczyć lub odznaczyć; Wszyscy, Nikt i Strona graczy ustawiają wszystkie naraz.',
+        'Kliknij rzut w materiale Drużyna albo Rzut grupowy w menu, aby rzucić dla wszystkich zaznaczonych. Jedna karta grupowa pokazuje każdy wynik i zdane lub niezdane.',
         'Ujawnij każdemu graczowi, Ujawnij wszystkim albo ujawniaj po jednym wierszu. Przy opcji Ujawnij każdemu graczowi każdy gracz widzi tylko swój rzut, a MG dostaje jedno podsumowanie.',
         'Zaznaczenie kilku żetonów i rzut też tworzy kartę grupową.',
         'Pasywna Percepcja i inne wartości pasywne nie wymagają kości.',
@@ -513,8 +513,8 @@ const TRANSLATION = {
       ],
     },
     handouts: {
-      heading: 'Notatki',
-      colName: 'Notatka',
+      heading: 'Materiały',
+      colName: 'Materiał',
       colDesc: 'Do czego służy',
       party: 'Tylko MG: pola wyboru dla rzutów grupowych i przyciski rzutów grupowych.',
       superTray: 'Tylko MG: siatka kości dla rzutów supertajnych.',

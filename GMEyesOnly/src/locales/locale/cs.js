@@ -17,7 +17,7 @@ const TRANSLATION = {
     party: 'Družina',
     log: 'Záznam tajných hodů',
     trays: 'Misky na kostky',
-    journal: 'Materiály',
+    journal: 'Podklady',
   },
   welcome: {
     body: '**GMEyesOnly {version}** je připraven. Otevři nabídku a házej tajně, nebo spusť kontrolu a zjisti, zda tato hra ukazuje vlastní karty tajných hodů Roll20.',
@@ -186,7 +186,7 @@ const TRANSLATION = {
     none: 'Zatím žádné hráčské postavy: postava se počítá, jakmile ji ovládá hráč nebo je ve svém deníku postavy vedena jako hráčská postava.',
     mode: 'Skupinové hody jsou',
     packNote: 'Hody z: {pack}',
-    open: 'Seznam družiny a tlačítka skupinových hodů jsou v materiálu:',
+    open: 'Seznam družiny a tlačítka skupinových hodů jsou v podkladu:',
   },
   tray: {
     title: 'Tajná miska na kostky',
@@ -243,7 +243,7 @@ const TRANSLATION = {
   },
   journal: {
     rebuilt:
-      'Materiály Nápověda, Panel příkazů, Družina, Záznam a Miska na kostky byly znovu vytvořeny.',
+      'Podklady Nápověda, Panel příkazů, Družina, Záznam a Miska na kostky byly znovu vytvořeny.',
   },
   values: {
     on: 'Zapnuto',
@@ -308,7 +308,7 @@ const TRANSLATION = {
     rollGone: 'Tento hod už není uložen.',
     cannotReroll: 'Tento hod nelze hodit znovu.',
     nobodyRolled: 'Tento hod nemohl hodit nikdo.',
-    nobodyRolledHint: 'Zaškrtni členy družiny v materiálu Družina (!eyesonly party).',
+    nobodyRolledHint: 'Zaškrtni členy družiny v podkladu Družina (!eyesonly party).',
     noDeathSave: '{name} nemá v tomto deníku postavy hod proti smrti.',
     triggerUsage: 'Vyber žeton(y) spouště a řekni, jaký hod.',
     unknownCommand: 'Neznámý příkaz: {command}',
@@ -317,7 +317,7 @@ const TRANSLATION = {
   settings: {
     language: {
       label: 'Jazyk',
-      desc: 'Jazyk nabídek, karet a materiálů.',
+      desc: 'Jazyk nabídek, karet a podkladů.',
     },
     pack: {
       label: 'Herní systém',
@@ -366,7 +366,7 @@ const TRANSLATION = {
     },
     playerTray: {
       label: 'Hráči dostanou Tajnou misku na kostky',
-      desc: 'Vloží materiál Tajná miska na kostky do záložky Journal každého hráče.',
+      desc: 'Vloží podklad Tajná miska na kostky do záložky Journal každého hráče.',
     },
     logSize: {
       label: 'Velikost záznamu',
@@ -402,19 +402,19 @@ const TRANSLATION = {
     dice: 'Tajný hod obyčejnými kostkami, např. „dice 2d6+1 --ssr“.',
     group:
       'PJ: hod za každého zaškrtnutého člena družiny; jedna skupinová karta s úspěchem či neúspěchem.',
-    party: 'PJ: otevře materiál Družina, kde zaškrtneš, kdo se účastní skupinových hodů.',
+    party: 'PJ: otevře podklad Družina, kde zaškrtneš, kdo se účastní skupinových hodů.',
     deathsaves:
       'PJ: tajné hody proti smrti za všechny umírající (DeathTracker), nebo za vybrané žetony.',
     reveal: 'PJ: ukáže tajný hod házejícímu, nebo všem s „all“.',
     reroll: 'PJ: hodí znovu se stejnými volbami.',
-    log: 'PJ: otevře materiál Záznam tajných hodů („clear“ ho vymaže).',
-    tray: 'PJ: vytvoří materiály Tajná a Přísně tajná miska na kostky.',
+    log: 'PJ: otevře podklad Záznam tajných hodů („clear“ ho vymaže).',
+    tray: 'PJ: vytvoří podklady Tajná a Přísně tajná miska na kostky.',
     triggerSet: 'PJ: udělá z vybraných žetonů spoušť pasti.',
     trigger: 'PJ: odebere, vypíše nebo obnoví spouště.',
     check: 'PJ: zkontroluje, zda tato hra ukazuje vlastní karty tajných hodů Roll20.',
     set: 'PJ: ukáže nebo změní nastavení.',
     status: 'PJ: verze, podpora tajných hodů a nalezené další Mody.',
-    journal: 'PJ: znovu vytvoří materiály.',
+    journal: 'PJ: znovu vytvoří podklady.',
     help: 'Ukáže tento seznam.',
   },
   deck: {
@@ -427,12 +427,12 @@ const TRANSLATION = {
     triggersTitle: 'Spouště',
     triggersDesc: 'Žetony pastí, které házejí za každého, kdo na ně šlápne.',
     toolsDesc: 'Nastavení, kontrola tajných hodů, stav a nápověda.',
-    footer: 'Úplný návod je v materiálu „{help}“.',
+    footer: 'Úplný návod je v podkladu „{help}“.',
   },
   handout: {
     versionLabel: 'Verze',
     subtitle: 'Tajné a přísně tajné hody pro každou hru',
-    footer: 'Tlačítka pro všechny příkazy jsou v materiálu „{deck}“.',
+    footer: 'Tlačítka pro všechny příkazy jsou v podkladu „{deck}“.',
     overview: {
       heading: 'Přehled',
       body: 'GMEyesOnly usnadňuje tajné hody (/sr) a přísně tajné hody (/ssr) v Roll20: nabídky záchranných hodů, ověření vlastností, dovedností a hodů proti smrti čtou opravu z deníku postavy, PJ vidí úspěch či neúspěch proti SO, hody lze odhalit později a záznam je všechny uchovává. Součástí jsou i skupinové hody, misky na kostky a spouště pastí. Funguje s každou hrou: D&D 5e (deníky 2014 i 2024) a Pathfinder 2e mají hody vestavěné a obyčejné kostky fungují všude.',
@@ -468,8 +468,8 @@ const TRANSLATION = {
     group: {
       heading: 'Skupinové hody',
       points: [
-        'Materiál Družina uvádí každou hráčskou postavu (ovládanou hráčem nebo vedenou v deníku postavy jako hráčská postava) se zaškrtávacím políčkem. Kliknutím na jméno ho zaškrtneš nebo odškrtneš; Všichni, Nikdo a Stránka hráčů nastaví všechny najednou.',
-        'Klikni na hod v materiálu Družina, nebo na Skupinový hod v nabídce, a hodí se za všechny zaškrtnuté. Jedna skupinová karta ukáže každý součet a úspěch či neúspěch.',
+        'Podklad Družina uvádí každou hráčskou postavu (ovládanou hráčem nebo vedenou v deníku postavy jako hráčská postava) se zaškrtávacím políčkem. Kliknutím na jméno ho zaškrtneš nebo odškrtneš; Všichni, Nikdo a Stránka hráčů nastaví všechny najednou.',
+        'Klikni na hod v podkladu Družina, nebo na Skupinový hod v nabídce, a hodí se za všechny zaškrtnuté. Jedna skupinová karta ukáže každý součet a úspěch či neúspěch.',
         'Odhalit každému hráči, Odhalit všem, nebo odhalovat po jednom řádku. S volbou Odhalit každému hráči vidí každý hráč jen svůj hod a PJ dostane jedno shrnutí.',
         'Výběr několika žetonů a hod také vytvoří skupinovou kartu.',
         'Pasivní Vnímání a ostatní pasivní hodnoty nepotřebují kostky.',
@@ -513,8 +513,8 @@ const TRANSLATION = {
       ],
     },
     handouts: {
-      heading: 'Materiály',
-      colName: 'Materiál',
+      heading: 'Podklady',
+      colName: 'Podklad',
       colDesc: 'K čemu slouží',
       party: 'Jen PJ: zaškrtávací políčka pro skupinové hody a tlačítka skupinových hodů.',
       superTray: 'Jen PJ: mřížka kostek pro přísně tajné hody.',

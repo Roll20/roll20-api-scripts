@@ -26,7 +26,7 @@ const SAME_AS_ENGLISH = {
   'rollModes.normal': 'ca da de es fr pt-BR pt-PT sv tr',
   'buttons.menu': 'da fr it nl pl pt-BR pt-PT',
   'buttons.status': 'af da de nl pt-BR sv',
-  'deck.subtitle': 'ca de es fr it nl',
+  'deck.subtitle': 'de nl',
   'card.total': 'ca es fr pt-BR pt-PT',
   'log.total': 'ca es fr pt-BR pt-PT',
   'rollNames.cha': 'af cs de nl',
@@ -76,6 +76,38 @@ const SAME_AS_ENGLISH = {
 };
 
 /**
+ * The other words for token, Command Deck, handout and GM. Every Mod uses one
+ * word per language for these four (the shared glossary in the
+ * mod-standardisation folder), so finding one of these means a text still uses
+ * a word the glossary did not choose.
+ */
+const OTHER_WORDS = {
+  af: /[Ss]peelstuk|[Tt]ekenstuk|Opdragdek|Command Deck|\b[Hh]andout|[Ss]pelleier|\bSL\b/,
+  ca: /testimoni|Command Deck|\bGM\b|màster|\bfitx(a|es) de personatge/i,
+  cs: /materiál|Command Deck|\btoken|\bGM\b|vypravěč/i,
+  da: /\b[Bb]rik|Command Deck|[Uu]ddeling|[Ss]pilleder|\bSL\b/,
+  de: /Spielstein|Spielfigur|Spielleit|Befehlsdeck|Handzettel|\bGM\b/,
+  el: /\btoken|Command Deck|handout|αφηγητ/i,
+  es: /Command Deck|\bGM\b|\bmáster\b|folleto|\bficha de personaje/i,
+  fi: /nappul|Komentotaulu|\bhandout|\bPJ\b|\bGM\b/i,
+  fr: /\bpions?\b|Command Deck|aides? de jeu|\bGM\b|\bMD\b/,
+  he: /\bGM\b|חפיסת|טוקן|האנדאוט/,
+  hu: /jegyzet|Command Deck|zseton|bábu|\bGM\b/i,
+  it: /pedin|segnalin|Command Deck|\bmaster\b|\bDM\b/i,
+  ja: /コマンド・デッキ|駒|\bDM\b/,
+  ko: /명령덱|커맨드 덱|유인물|\bDM\b/,
+  nl: /\b[Pp]ion|Opdrachtdek|[Ss]pelleider|\bSL\b/,
+  pl: /notat|\btoken|Command Deck|\bGM\b|\bMP\b|pionek/i,
+  'pt-BR': /Command Deck|\bGM\b|marcador|apostila/i,
+  'pt-PT': /Command Deck|\bGM\b|marcador|apostila/i,
+  ru: /(?<!раздаточн[а-я]{1,3} )материал|фишк|Command Deck|\bGM\b|ведущ/i,
+  sv: /\bGM\b|spelledar|\bpjäs|Command Deck/i,
+  tr: /jeton|\bnot(lar|u|ta|unda|unu|ları)?\b|Komut Destesi|\bOY\b/i,
+  uk: /(?<!роздатков[а-яіїє]{1,3} )матеріал|фішк|Command Deck|\bGM\b|ведуч/i,
+  'zh-TW': /標記|指令卡組|主持人/,
+};
+
+/**
  * Lists the texts of a locale by key path.
  *
  * @param {*} value Locale or part of one.
@@ -112,6 +144,20 @@ for (const { code } of LOCALE_DEFINITIONS.filter((d) => d.code !== 'en-US')) {
     assert.deepEqual(left, []);
   });
 }
+
+for (const [code, other] of Object.entries(OTHER_WORDS)) {
+  test(`${code} uses the shared glossary's words for token, Command Deck, handout and GM`, () => {
+    const found = Object.entries(texts(getLocale(code)))
+      .filter(([, text]) => other.test(text.replaceAll(/TokenMod|<token,token>/g, '')))
+      .map(([key, text]) => `${key}: ${text}`);
+    assert.deepEqual(found, []);
+  });
+}
+
+test('the glossary check covers every language', () => {
+  const codes = LOCALE_DEFINITIONS.map((d) => d.code).filter((c) => c !== 'en-US');
+  assert.deepEqual(Object.keys(OTHER_WORDS).sort(), codes.sort());
+});
 
 test('the list of texts rightly the same as English names only real texts and languages', () => {
   const codes = new Set(LOCALE_DEFINITIONS.map((d) => d.code));
