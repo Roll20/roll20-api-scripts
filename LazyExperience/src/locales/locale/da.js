@@ -1,8 +1,8 @@
 export default {
   titles: {
-    help: 'LazyExperience Hjælp',
-    settings: 'LazyExperience Indstillinger',
-    status: 'LazyExperience Status',
+    help: 'Hjælp til LazyExperience',
+    settings: 'Indstillinger for LazyExperience',
+    status: 'Status for LazyExperience',
     roster: 'Gruppen',
     language: 'Sprog',
     levelUp: 'Niveaustigning!',
@@ -82,14 +82,14 @@ export default {
       auto: 'Automatisk',
       party: 'Roll20-gruppe',
       players: 'Spillernes karakterer',
-      manual: 'Valgt af spilleder',
+      manual: 'Valgt af spillederen',
     },
-    killMode: { prompt: 'Spørg spilleder', auto: 'Tilføj automatisk', off: 'Fra' },
-    announce: { public: 'Alle', whisper: 'Berørte spillere', gm: 'Kun spilleder', off: 'Fra' },
+    killMode: { prompt: 'Spørg spillederen', auto: 'Tilføj automatisk', off: 'Fra' },
+    announce: { public: 'Alle', whisper: 'Berørte spillere', gm: 'Kun spillederen', off: 'Fra' },
     levelNotice: {
       public: 'Alle',
-      whisper: 'Spilleren og spilleder',
-      gm: 'Kun spilleder',
+      whisper: 'Spilleren og spillederen',
+      gm: 'Kun spillederen',
       off: 'Fra',
     },
     system: { auto: 'Find ud fra arket' },
@@ -99,6 +99,15 @@ export default {
       slow: 'Langsomt',
       sheet: 'Arkets felt som indtastet',
     },
+  },
+  systemNames: {
+    swade: 'Savage Worlds (avancementer)',
+    shadowrun5: 'Shadowrun 5E (karma)',
+    shadowrun6: 'Shadowrun 6E (karma)',
+    levelonly: '13th Age, Cosmere og andre ark med kun niveau',
+    cthulhu: 'Call of Cthulhu 7E (ingen XP)',
+    generic: 'Andet ark (almindelige navne)',
+    custom: 'Egne felter',
   },
   settings: {
     language: { label: 'Sprog', desc: 'Sprog til chatkort og handouts.' },
@@ -116,7 +125,7 @@ export default {
     },
     pf1Track: {
       label: 'Pathfinder 1E-forløb',
-      desc: "XP-forløbet for niveauer i Pathfinder 1E: fast, medium eller slow, eller forløb der skifter efter niveau, som fast 1-3, medium 4-13, slow 14+. XP til næste niveau skrives i arkets felt. sheet: brug feltet, som GM'en skriver det.",
+      desc: 'XP-forløbet for niveauer i Pathfinder 1E: fast, medium eller slow, eller forløb der skifter efter niveau, som fast 1-3, medium 4-13, slow 14+. XP til næste niveau skrives i arkets felt. sheet: brug feltet, som spillederen skriver det.',
     },
     roster: {
       label: 'Gruppe fra',
@@ -131,12 +140,12 @@ export default {
       desc: 'Andele til ledsagere eller lejesvende, som ikke står på et ark. Deres XP udbetales ikke til nogen.',
     },
     nonEarnerTags: {
-      label: 'Ingen XP-mærker',
+      label: 'Mærker for ingen XP',
       desc: 'Karakterer med et af disse journalmærker, adskilt med kommaer, får ingen XP, ligesom dem, der er markeret »Ingen XP«. »Får XP« går forud for et mærke for én karakter. Tom slår mærker fra.',
     },
     killMode: {
       label: 'Besejrede væsener',
-      desc: 'prompt: spørg spilleder, før et væsens XP tilføjes. auto: tilføj med det samme. off: overvåg ikke tokens.',
+      desc: 'prompt: spørg spillederen, før et væsens XP tilføjes. auto: tilføj med det samme. off: overvåg ikke tokens.',
     },
     killBar: {
       label: 'Overvåg HP-bjælke',
@@ -160,11 +169,11 @@ export default {
     },
     announce: {
       label: 'XP-beskeder',
-      desc: 'Hvem der ser XP-tildelinger og opsummeringen ved sessionens slutning: public, whisper (berørte spillere og spilleder), gm eller off.',
+      desc: 'Hvem der ser XP-tildelinger og opsummeringen ved sessionens slutning: public, whisper (berørte spillere og spillederen), gm eller off.',
     },
     levelNotice: {
       label: 'Niveaumeddelelser',
-      desc: 'Hvem der ser niveaumeddelelser: public, whisper (spilleren og spilleder), gm eller off.',
+      desc: 'Hvem der ser niveaumeddelelser: public, whisper (spilleren og spillederen), gm eller off.',
     },
     customXp: {
       label: 'Eget XP-felt',
@@ -185,7 +194,7 @@ export default {
     },
     showReadyMessage: {
       label: 'Vis klar-beskeden ved start',
-      desc: 'Hvisk et kort med knapperne Menu, Hjælp og Indstillinger til spillederen, hver gang Mod startes. Fra som standard.',
+      desc: "Hvisk et kort med knapperne Menu, Hjælp og Indstillinger til spillederen, hver gang Mod'et starter. Fra som standard.",
     },
   },
   welcome: {
@@ -193,7 +202,7 @@ export default {
   },
   ready: {
     body: '{name} er klar.',
-    hint: 'Slå »{setting}« til i indstillingerne for at se et klar-kort, hver gang Mod startes.',
+    hint: "Slå »{setting}« til i indstillingerne for at se et klar-kort, hver gang Mod'et starter.",
   },
   roster: {
     explain: {
@@ -209,7 +218,7 @@ export default {
     noXp: '{name} blev besejret, men dets ark har ingen XP-værdi.',
     reason: 'Besejrede {name}',
     result: {
-      prompted: 'spurgt',
+      prompted: 'spillederen spurgt',
       added: 'tilføjet',
       counted: 'allerede talt med i denne session',
       noXp: 'ingen XP på arket: brug --xp',
@@ -244,18 +253,18 @@ export default {
     aliasTaken: '{alias} er overladt til {mods}. Brug !lazyxp.',
     migrated:
       'Dine indstillinger, sessions-XP og ekstra XP fra LazyExperience 0.1 er blevet overført.',
-    handouts: 'Handouts til Hjælp, Command Deck og Sessionslog er blevet bygget om.',
+    handouts: 'Handouts Help, Command Deck og Session Log er blevet bygget om.',
     noLog: 'Ingen session er afsluttet endnu, så der er ingen sessionslog.',
     poolAdded: '{xp} XP tilføjet til sessionen.',
     bonusAdded: '{xp} bonus-XP til {names}.',
     killAdded: '{xp} XP for {name} tilføjet til sessionen.',
     killIgnored:
       'Ignoreret: {name}. Der blev ikke tilføjet XP. Tilføj og Andet beløb virker stadig, indtil sessionen slutter.',
-    killGone: 'XP for det nederlag er allerede tilføjet, eller sessionen er slut.',
+    killGone: 'XP for det besejrede væsen er allerede tilføjet, eller sessionen er slut.',
     undone: 'Tog {xp} XP tilbage ({reason}).',
     nothingToUndo: 'Der er intet at fortryde i denne session.',
     nothingToUndoInstant:
-      'De seneste XP er allerede udbetalt. Brug give med et negativt beløb for at rette det.',
+      'Den seneste XP er allerede udbetalt. Brug give med et negativt beløb for at rette det.',
     sessionReset: 'Sessionens XP og bonusser blev ryddet. Intet blev udbetalt.',
     absent: 'Markeret som fraværende i denne session: {names}.',
     present: 'Markeret som til stede: {names}.',
@@ -273,7 +282,7 @@ export default {
     sandbox:
       'Nogle karakterer bruger et Beacon-ark (fx D&D 2024), som Mod sandbox kun kan læse og skrive på v1.5. Vælg sandbox v1.5 i spillets Mod-indstillinger.',
     partyLegacy:
-      'Roll20-gruppen er en Jumpgate-funktion; i dette spil har moddet sin egen gruppeliste.',
+      "Roll20-gruppen er en Jumpgate-funktion; i dette spil har Mod'et sin egen gruppeliste.",
     nobodyToPay: 'Ingen er med i gruppen, så {xp} XP gemmes til senere.',
     negativeInstant:
       'XP udbetales med det samme, så der er ingen sessions-XP at trække det fra. Brug give med et negativt beløb for at rette en karakter.',
@@ -287,7 +296,7 @@ export default {
     },
   },
   errors: {
-    gmOnly: 'Kun spilleder kan bruge LazyExperience-kommandoer.',
+    gmOnly: 'Kun spillederen kan bruge LazyExperience-kommandoer.',
     failed: 'Noget gik galt: {message}',
     unknownCommand: 'Ukendt kommando "{name}".',
     helpHint: 'Skriv {command} help for at se kommandoerne.',
@@ -295,7 +304,7 @@ export default {
     settingsHint: 'Åbn indstillingskortet for at se indstillingerne.',
     badValue: '"{value}" er ikke en gyldig værdi for {name}.',
     badXp: 'Angiv XP som et helt tal, fx 250.',
-    xpTooHigh: 'Det er for mange XP. Du kan højst give {max} ad gangen.',
+    xpTooHigh: 'Det er for meget XP. Du kan højst give {max} ad gangen.',
     badShare: 'Angiv andelen som et tal fra 0 til 10, fx 0,5 eller 50 %.',
     noCharacters: 'Vælg tokens, der står for karakterer, eller brug --ids.',
     noTokens: 'Vælg de besejrede tokens først, eller brug --ids.',
@@ -347,6 +356,7 @@ export default {
     handouts: 'Mere i handouts {help} og {deck}.',
   },
   deck: {
+    title: 'Kommandopanel',
     session: 'Session',
     sessionDesc: 'Tilføj XP til sessionen, tjek gruppen, og afslut sessionen.',
     selected: 'Valgte tokens',
@@ -370,7 +380,7 @@ export default {
       steps: [
         'Sæt kryds ved Party Member på hver spillerkarakter (i karaktervinduets indstillinger), eller lad være: karakterer styret af spillere bruges.',
         'Skriv !lazyxp for at åbne menuen.',
-        'Når gruppen besejrer et væsen, spørger systemet, om du vil tilføje dets XP, når dets HP-bjælke når 0. Du kan også vælge tokens og trykke på Besejret: Valgte.',
+        'Når gruppen besejrer et væsen, og dets HP-bjælke når 0, bliver du spurgt, om dets XP skal tilføjes. Du kan også vælge tokens og trykke på Besejret: Valgte.',
         'Tilføj XP for alt andet med Tilføj XP, og bonus-XP til én karakter med Bonus: Valgte.',
         'Markér spillere, der missede sessionen, som Fraværende.',
         'Tryk på Afslut session. Alles andel skrives til deres ark, meldes og tilføjes til handouten Sessionslog.',
@@ -379,7 +389,7 @@ export default {
     commands: {
       heading: 'Kommandoer',
       intro:
-        'Hver kommando begynder med !lazyxp; {long} virker også, og det gør {short}, så længe intet andet XP-Mod bruger det. Kun spilleder kan bruge dem.',
+        'Hver kommando begynder med !lazyxp; {long} virker også, og det gør {short}, så længe intet andet XP-Mod bruger det. Kun spillederen kan bruge dem.',
       targets:
         "Kommandoer til karakterer bruger de valgte tokens, eller --ids efterfulgt af karakter- eller token-ID'er adskilt af kommaer.",
       colCommand: 'Kommando',
@@ -390,10 +400,10 @@ export default {
       points: [
         'Automatisk: når en karakter er afkrydset som Party Member i Roll20 (Jumpgate), deler Roll20-gruppen XP; ellers gør hver karakter, der styres af en spiller, det.',
         'Karakterer, der kun styres af "All players", fx hjælpetokens, tælles ikke med.',
-        'Gruppe tilføj og Gruppe fjern sætter eller fjerner kryds i Party Member for de valgte karakterer.',
+        'Kommandoerne party add og party remove sætter eller fjerner kryds i Party Member for de valgte karakterer.',
         'Udelad tager en karakter ud af gruppen for godt; Tag med sætter den tilbage.',
-        'En karakter, der styres af flere spillere, tæller én gang.',
         'Ingen XP holder en familiar, et kæledyr, et ridedyr eller en følger i gruppen, men giver den ingen XP: den tager ingen andel, får ingen bonus, og dens nederlag tælles aldrig som et væsens. Får XP fortryder det.',
+        'En karakter, der styres af flere spillere, tæller én gang.',
       ],
     },
     splitting: {
@@ -401,7 +411,7 @@ export default {
       points: [
         'Sessionens XP deles med antallet af andele: én pr. gruppemedlem plus eventuelle ekstra andele.',
         'Fraværende karakterer får indstillingen Fraværsandel (0 % som standard). Fravær varer én session.',
-        'En karakter kan have en anden andel, fx 0,5 til en hjælper.',
+        'En karakter kan have en anden andel, fx 0,5 til en hjælper (sidekick).',
         'Bonus-XP går til de valgte karakterer oveni deres andel.',
         'XP, der ikke kan deles jævnt, overføres til næste session.',
         'Med Udbetal XP sat til instant deles og udbetales hver tildeling med det samme.',
@@ -414,7 +424,7 @@ export default {
         'Ændringer foretaget af TokenMod, af arket eller af andre Mods via den tilknyttede attribut opdages også.',
         'Kun tokens for karakterer uden for gruppen, som ingen spiller styrer, tælles, og hver token kun én gang pr. session.',
         'XP kommer fra arket: væsnets XP-værdi eller dets udfordringsgrad.',
-        'Spørg spilleder (standard) hvisker et spørgsmål med Tilføj, Andet beløb og Ignorer. Tilføj automatisk springer spørgsmålet over.',
+        'Spørg spillederen (standard) hvisker et spørgsmål med Tilføj, Andet beløb og Ignorer. Tilføj automatisk springer spørgsmålet over.',
         'Ignorer tilføjer ingen XP. Hvis du skifter mening, virker Tilføj og Andet beløb stadig, indtil sessionen slutter.',
       ],
     },
@@ -471,7 +481,7 @@ export default {
       points: [
         'Der skrives intet til D&D 2024-ark: tjek, at spillet bruger Mod sandbox v1.5 (!lazyxp status).',
         'Et væsen giver 0 XP: dets ark har hverken XP eller udfordringsgrad. Brug Andet beløb, eller !lazyxp kill --xp 100.',
-        'Nederlag opdages ikke: tjek, at HP-bjælke er den bjælke, der indeholder hitpoint.',
+        'Besejrede væsener opdages ikke: tjek, at HP-bjælke er den bjælke, der indeholder hitpoint.',
         '!xp gør ingenting: et andet XP-Mod bruger det. Brug !lazyxp.',
       ],
     },
@@ -479,9 +489,9 @@ export default {
       heading: 'Sprog',
       body: 'Vælg sprog med !lazyxp lang. Chatkort og handouts skifter med det samme.',
       switch: 'Klik på en kode for at skifte til det sprog.',
+      colCode: 'Kode',
       colName: 'Sprog',
       colNative: 'Lokalt navn',
-      colCode: 'Kode',
     },
     credits: {
       heading: 'Tak til',

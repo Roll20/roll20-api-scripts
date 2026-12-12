@@ -30,7 +30,7 @@ export default {
     shareTag: '몫 {share}',
     nonEarnerTag: '(XP 없음)',
     nonEarners: 'XP 없음: {names}',
-    rosterSource: '파티 출처',
+    rosterSource: '파티 구성 기준',
     excluded: '제외됨',
     blank: '(비어 있음)',
     groupGeneral: '일반',
@@ -100,6 +100,15 @@ export default {
       sheet: '입력한 그대로의 시트 칸',
     },
   },
+  systemNames: {
+    swade: 'Savage Worlds (어드밴스)',
+    shadowrun5: 'Shadowrun 5E (카르마)',
+    shadowrun6: 'Shadowrun 6E (카르마)',
+    levelonly: '13th Age, Cosmere 등 레벨만 쓰는 시트',
+    cthulhu: 'Call of Cthulhu 7E (XP 없음)',
+    generic: '기타 시트 (일반적인 이름)',
+    custom: '사용자 지정 필드',
+  },
   settings: {
     language: { label: '언어', desc: '채팅 카드와 핸드아웃에 쓰는 언어입니다.' },
     payout: {
@@ -119,7 +128,7 @@ export default {
       desc: 'Pathfinder 1E 레벨 업에 쓰는 XP 진행 속도: fast, medium, slow, 또는 레벨에 따라 바뀌는 진행 속도(예: fast 1-3, medium 4-13, slow 14+). 다음 레벨까지 필요한 XP는 시트의 칸에 기록됩니다. sheet: GM이 입력한 칸의 값을 그대로 사용합니다.',
     },
     roster: {
-      label: '파티 출처',
+      label: '파티 구성 기준',
       desc: 'auto: Roll20 파티에 누군가 있으면 그 파티를, 없으면 플레이어가 조종하는 캐릭터를 사용합니다. party, players, manual로 하나를 고정할 수 있습니다.',
     },
     absentShare: {
@@ -142,7 +151,7 @@ export default {
       label: 'HP 바 감시',
       desc: 'HP 바가 0 이하로 떨어진 크리처를 처치된 것으로 칩니다.',
     },
-    hpBar: { label: 'HP 바', desc: '체력(HP)이 들어 있는 토큰 바(1, 2, 3)입니다.' },
+    hpBar: { label: 'HP 바', desc: '히트 포인트가 들어 있는 토큰 바(1, 2, 3)입니다.' },
     killMarker: {
       label: '마커 감시',
       desc: '처치 마커가 토큰에 붙은 크리처를 처치된 것으로 칩니다.',
@@ -197,9 +206,9 @@ export default {
   },
   roster: {
     explain: {
-      party: 'Roll20에서 파티 구성원으로 체크된 캐릭터가 XP를 나눠 가집니다.',
+      party: 'Roll20에서 Party Member로 체크된 캐릭터가 XP를 나눠 가집니다.',
       players:
-        '플레이어가 조종하는 캐릭터가 XP를 나눠 가집니다. 대신 Roll20 파티를 쓰려면 캐릭터의 파티 구성원을 체크하세요.',
+        '플레이어가 조종하는 캐릭터가 XP를 나눠 가집니다. 대신 Roll20 파티를 쓰려면 캐릭터의 Party Member를 체크하세요.',
       manual: '포함한 캐릭터만 XP를 나눠 가집니다.',
     },
     selectHint: '파티에 추가하거나 제거하려면 먼저 토큰을 선택하세요.',
@@ -209,7 +218,7 @@ export default {
     noXp: '{name}을(를) 처치했지만 시트에 XP 값이 없습니다.',
     reason: '{name} 처치',
     result: {
-      prompted: '물어봄',
+      prompted: 'GM에게 물어봄',
       added: '추가됨',
       counted: '이번 세션에 이미 집계됨',
       noXp: '시트에 XP 없음: --xp 사용',
@@ -243,10 +252,10 @@ export default {
     saved: '저장했습니다.',
     aliasTaken: '{alias}은(는) {mods}이(가) 사용 중입니다. !lazyxp를 사용하세요.',
     migrated: 'LazyExperience 0.1의 설정, 세션 XP, 추가 XP를 가져왔습니다.',
-    handouts: '도움말, 명령 덱, 세션 기록 핸드아웃을 다시 만들었습니다.',
+    handouts: 'Help, Command Deck, Session Log 핸드아웃을 다시 만들었습니다.',
     noLog: '아직 끝난 세션이 없어 세션 기록이 없습니다.',
     poolAdded: '세션에 {xp} XP를 추가했습니다.',
-    bonusAdded: '{names}에게 보너스 XP {xp}.',
+    bonusAdded: '{names}에게 보너스 {xp} XP를 주었습니다.',
     killAdded: '{name}의 {xp} XP를 세션에 추가했습니다.',
     killIgnored:
       '무시함: {name}. XP를 추가하지 않았습니다. 세션이 끝날 때까지 추가와 다른 수치를 계속 사용할 수 있습니다.',
@@ -335,7 +344,7 @@ export default {
     resetSession: '지급하지 않고 세션 XP를 지웁니다.',
     show: '시트에 있는 각 파티원의 XP와 레벨을 표시합니다.',
     roster: '파티 카드를 표시합니다.',
-    party: '선택한 캐릭터의 Roll20 파티 구성원 체크를 켜거나 끕니다.',
+    party: '선택한 캐릭터의 Roll20 Party Member 체크를 켜거나 끕니다.',
     settings: '설정 카드를 표시합니다.',
     set: '설정을 바꿉니다.',
     lang: '언어를 선택합니다.',
@@ -346,6 +355,7 @@ export default {
     handouts: '더 자세한 내용은 {help} 및 {deck} 핸드아웃에 있습니다.',
   },
   deck: {
+    title: '명령 덱',
     session: '세션',
     sessionDesc: '세션에 XP를 추가하고, 파티를 확인하고, 세션을 종료합니다.',
     selected: '선택한 토큰',
@@ -368,7 +378,7 @@ export default {
     quickStart: {
       heading: '빠른 시작',
       steps: [
-        '각 플레이어 캐릭터에서 파티 구성원을 체크하세요(캐릭터 창의 설정). 체크하지 않아도 플레이어가 조종하는 캐릭터가 사용됩니다.',
+        '각 플레이어 캐릭터에서 Party Member를 체크하세요(캐릭터 창의 설정). 체크하지 않아도 플레이어가 조종하는 캐릭터가 사용됩니다.',
         '!lazyxp를 입력해 메뉴를 엽니다.',
         '파티가 크리처를 처치해 HP 바가 0이 되면 그 XP를 추가할지 묻습니다. 토큰을 선택하고 처치: 선택됨을 눌러도 됩니다.',
         '그 밖의 XP는 XP 추가로, 한 캐릭터에게 주는 보너스 XP는 보너스: 선택됨으로 추가합니다.',
@@ -379,7 +389,7 @@ export default {
     commands: {
       heading: '명령어',
       intro:
-        '모든 명령어는 !lazyxp; 로 시작합니다({long}도 가능). 다른 XP Mod가 사용하지 않는다면 {short}도 쓸 수 있습니다. GM만 사용할 수 있습니다.',
+        '모든 명령어는 !lazyxp로 시작하며, {long}도 쓸 수 있습니다. 다른 XP Mod가 사용하지 않는다면 {short}도 쓸 수 있습니다. GM만 사용할 수 있습니다.',
       targets:
         '캐릭터에 대한 명령어는 선택한 토큰을 대상으로 하거나, --ids 뒤에 캐릭터 또는 토큰 ID를 쉼표로 구분해 적습니다.',
       colCommand: '명령어',
@@ -388,12 +398,12 @@ export default {
     party: {
       heading: '파티',
       points: [
-        '자동: Roll20(Jumpgate)에서 파티 구성원으로 체크된 캐릭터가 있으면 Roll20 파티가 XP를 나눠 가지고, 없으면 플레이어가 조종하는 모든 캐릭터가 나눠 가집니다.',
+        '자동: Roll20(Jumpgate)에서 Party Member로 체크된 캐릭터가 있으면 Roll20 파티가 XP를 나눠 가지고, 없으면 플레이어가 조종하는 모든 캐릭터가 나눠 가집니다.',
         '도우미 토큰처럼 "모든 플레이어"만 조종하는 캐릭터는 세지 않습니다.',
-        '파티 추가와 파티 제거는 선택한 캐릭터의 파티 구성원 체크를 켜거나 끕니다.',
+        '파티 추가와 파티 제거는 선택한 캐릭터의 Party Member 체크를 켜거나 끕니다.',
         '제외는 캐릭터를 파티에서 계속 빼 두고, 포함은 다시 넣습니다.',
-        '여러 플레이어가 조종하는 캐릭터는 한 명으로 셉니다.',
         'XP 없음은 사역마, 애완동물, 탈것, 추종자를 파티에 두되 XP를 주지 않습니다: 몫을 받지 않고, 보너스도 받지 않으며, 처치되어도 크리처로 계산되지 않습니다. XP 받음으로 되돌릴 수 있습니다.',
+        '여러 플레이어가 조종하는 캐릭터는 한 명으로 셉니다.',
       ],
     },
     splitting: {
@@ -401,7 +411,7 @@ export default {
       points: [
         '세션 XP는 몫의 수로 나뉩니다. 파티원 한 명당 하나에 추가 몫을 더한 수입니다.',
         '결석한 캐릭터는 결석자 몫 설정(기본 0%)을 받습니다. 결석은 한 세션 동안만 유지됩니다.',
-        '동료 캐릭터에게 0.5를 주는 것처럼 캐릭터마다 몫을 다르게 정할 수 있습니다.',
+        '사이드킥에게 0.5를 주는 것처럼 캐릭터마다 몫을 다르게 정할 수 있습니다.',
         '보너스 XP는 선택한 캐릭터에게 몫과 별도로 갑니다.',
         '똑같이 나눠 떨어지지 않는 XP는 다음 세션으로 이월됩니다.',
         'XP 지급을 instant로 설정하면 지급할 때마다 바로 나누어 줍니다.',
@@ -471,7 +481,7 @@ export default {
       points: [
         'D&D 2024 시트에 아무것도 기록되지 않음: 게임이 Mod sandbox v1.5를 사용하는지 확인하세요(!lazyxp status).',
         '크리처가 0 XP를 줌: 시트에 XP나 도전 지수가 없습니다. 다른 수치를 사용하거나 !lazyxp kill --xp 100을 사용하세요.',
-        '처치가 감지되지 않음: HP 바가 체력이 들어 있는 바로 설정되어 있는지 확인하세요.',
+        '처치가 감지되지 않음: HP 바가 히트 포인트가 들어 있는 바로 설정되어 있는지 확인하세요.',
         '!xp가 아무 반응이 없음: 다른 XP Mod가 사용 중입니다. !lazyxp를 사용하세요.',
       ],
     },
@@ -479,13 +489,13 @@ export default {
       heading: '언어',
       body: '!lazyxp lang으로 언어를 선택합니다. 채팅 카드와 핸드아웃이 바로 바뀝니다.',
       switch: '코드를 클릭하면 해당 언어로 바뀝니다.',
-      colName: '언어',
-      colNative: '현지어 이름',
       colCode: '코드',
+      colName: '언어',
+      colNative: '해당 언어 표기',
     },
     credits: {
-      heading: '제작진',
-      original: '제작',
+      heading: '만든 사람들',
+      original: '원작자',
       maintainer: '다시 작성 및 유지 관리',
       support: '버그 신고와 아이디어는 Roll20 포럼에서 환영합니다.',
     },

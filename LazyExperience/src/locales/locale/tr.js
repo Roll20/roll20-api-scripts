@@ -5,7 +5,7 @@ export default {
     status: 'LazyExperience Durumu',
     roster: 'Grup',
     language: 'Dil',
-    levelUp: 'Seviye Atlama!',
+    levelUp: 'Yeni Seviye!',
     defeated: 'Yaratık Yenildi',
     xpAwarded: 'Deneyim Verildi',
     sessionEnded: '{number}. Oturum Bitti',
@@ -19,12 +19,12 @@ export default {
   menu: {
     session: 'Oturum',
     pool: 'Oturum XP',
-    payout: 'Ödenen',
+    payout: 'Ödeme',
     shares: 'Paylar',
     perShare: 'Pay başına XP',
     party: 'Grup ({source})',
     noParty: 'Grupta henüz kimse yok. Karakter eklemek için Grup kartını aç.',
-    absentTag: '(yok)',
+    absentTag: '(gelmedi)',
     bonusTag: '(+{xp} bonus)',
     levelTag: 'Seviye {level}',
     shareTag: 'Pay {share}',
@@ -53,8 +53,8 @@ export default {
     undo: 'Geri Al',
     show: 'Grup XP',
     log: 'Oturum Günlüğü',
-    absent: 'Yok',
-    present: 'Var',
+    absent: 'Gelmedi',
+    present: 'Geldi',
     share: 'Pay',
     exclude: 'Dışarıda Bırak',
     noXp: 'XP Yok',
@@ -66,7 +66,7 @@ export default {
     otherXp: 'Başka Miktar',
     ignore: 'Yoksay',
     trackPlan: 'Karışık',
-    hideReady: 'Yüklemede Gizle',
+    hideReady: 'Açılışta Gizle',
   },
   prompts: {
     xp: 'XP',
@@ -105,6 +105,15 @@ export default {
       sheet: 'Yazıldığı gibi kâğıt kutusu',
     },
   },
+  systemNames: {
+    swade: 'Savage Worlds (gelişimler)',
+    shadowrun5: 'Shadowrun 5E (karma)',
+    shadowrun6: 'Shadowrun 6E (karma)',
+    levelonly: '13th Age, Cosmere ve yalnızca seviye kullanan diğer kâğıtlar',
+    cthulhu: 'Call of Cthulhu 7E (XP yok)',
+    generic: 'Diğer kâğıt (yaygın alan adları)',
+    custom: 'Özel alanlar',
+  },
   settings: {
     language: { label: 'Dil', desc: 'Sohbet kartları ve handout’lar için dil.' },
     payout: {
@@ -121,15 +130,15 @@ export default {
     },
     pf1Track: {
       label: 'Pathfinder 1E ilerleme hızı',
-      desc: "Pathfinder 1E seviye atlamaları için XP ilerleme hızı: fast, medium veya slow ya da seviyeye göre değişen hızlar, örneğin fast 1-3, medium 4-13, slow 14+. Sonraki seviye için gereken XP kâğıdın kutusuna yazılır. sheet: kutuyu GM'in yazdığı gibi kullanır.",
+      desc: 'Pathfinder 1E seviye atlamaları için XP ilerleme hızı: fast, medium veya slow ya da seviyeye göre değişen hızlar, örneğin fast 1-3, medium 4-13, slow 14+. Sonraki seviye için gereken XP kâğıdın kutusuna yazılır. sheet: kutuyu Oyun Yöneticisinin yazdığı gibi kullanır.',
     },
     roster: {
       label: 'Grubun kaynağı',
       desc: 'auto: içinde biri varsa Roll20 grubu, yoksa oyuncuların kontrol ettiği karakterler. party, players veya manual birini seçer.',
     },
     absentShare: {
-      label: 'Yoklarının payı',
-      desc: 'Olmayan bir karakterin yine de aldığı payın oranı, 0% (hiç) ile 100% (tam) arasında.',
+      label: 'Gelmeyenlerin payı',
+      desc: 'Oturuma gelmeyen bir karakterin yine de aldığı pay oranı, %0 (hiç) ile %100 (tam) arasında.',
     },
     extraShares: {
       label: 'Ek paylar',
@@ -186,7 +195,7 @@ export default {
       desc: '1. seviyeden başlayarak her seviye için gereken XP, örneğin 0,300,900,2700. Boş bırakılırsa özel kâğıtlar için seviye atlama bildirimleri kapanır.',
     },
     showReadyMessage: {
-      label: 'Yüklemede hazır mesajını göster',
+      label: 'Açılışta hazır kartını göster',
       desc: 'Mod her başladığında Oyun Yöneticisine Menü, Yardım ve Ayarlar düğmelerini içeren bir kart fısıldar. Varsayılan olarak kapalı.',
     },
   },
@@ -243,9 +252,9 @@ export default {
   awardKinds: { pool: 'Oturum XP', bonus: 'Bonus XP', give: 'Verilen XP' },
   messages: {
     saved: 'Kaydedildi.',
-    aliasTaken: '{alias}, {mods} tarafından kullanılıyor. !lazyxp kullan.',
+    aliasTaken: '{alias}, {mods} için bırakıldı. !lazyxp kullan.',
     migrated: 'LazyExperience 0.1 ayarların, oturum XP’n ve ek XP’n taşındı.',
-    handouts: 'Yardım, Command Deck ve Oturum Günlüğü handout’ları yeniden oluşturuldu.',
+    handouts: 'Help, Command Deck ve Session Log handout’ları yeniden oluşturuldu.',
     noLog: 'Henüz biten bir oturum yok, bu yüzden Oturum Günlüğü yok.',
     poolAdded: 'Oturuma {xp} XP eklendi.',
     bonusAdded: '{names} için {xp} bonus XP.',
@@ -258,8 +267,8 @@ export default {
     nothingToUndoInstant:
       'En son XP zaten ödendi. Düzeltmek için give komutunu negatif bir miktarla kullan.',
     sessionReset: 'Oturum XP’si ve bonuslar temizlendi. Hiçbir şey ödenmedi.',
-    absent: 'Bu oturum için yok olarak işaretlendi: {names}.',
-    present: 'Var olarak işaretlendi: {names}.',
+    absent: 'Bu oturuma gelmedi olarak işaretlenenler: {names}.',
+    present: 'Geldi olarak işaretlenenler: {names}.',
     party: {
       add: 'Gruba eklendi: {names}.',
       remove: 'Gruptan çıkarıldı: {names}.',
@@ -272,14 +281,14 @@ export default {
   },
   warnings: {
     sandbox:
-      'Bazı karakterler Beacon kâğıdı kullanıyor (D&D 2024 gibi); Mod sandbox bunu yalnızca v1.5’te okuyup yazabilir. Oyunun Mod ayarlarında sandbox v1.5’i seç.',
-    partyLegacy: 'Roll20 grubu bir Jumpgate özelliğidir; bu oyunda mod kendi grup listesini tutar.',
+      'Bazı karakterler Beacon kâğıdı kullanıyor (D&D 2024 gibi); Mod korumalı alanı (sandbox) bunu yalnızca v1.5’te okuyup yazabilir. Oyunun Mod ayarlarında v1.5 korumalı alanını seç.',
+    partyLegacy: 'Roll20 grubu bir Jumpgate özelliğidir; bu oyunda Mod kendi grup listesini tutar.',
     nobodyToPay: 'Grupta kimse yok, bu yüzden {xp} XP sonrası için saklanıyor.',
     negativeInstant:
       'XP hemen ödeniyor, bu yüzden düşülecek oturum XP’si yok. Bir karakteri düzeltmek için give komutunu negatif bir miktarla kullan.',
     write: {
       zero: '{name}: kâğıt bir Mod’dan 0 XP’ye ayarlanamaz. Kâğıt üzerinde değiştir.',
-      sandbox: '{name}: bu kâğıdın XP’sini güncellemek için Mod sandbox v1.5 gerekir.',
+      sandbox: '{name}: bu kâğıdın XP’sini güncellemek için v1.5 Mod korumalı alanı gerekir.',
       xpless: '{name}: bu oyun sistemi XP kullanmıyor (veya kâğıt kendisi hesaplıyor).',
       noField:
         '{name}: bu kâğıt için bilinen bir XP alanı yok. Oyun sistemini custom yap ve alanın adını ver.',
@@ -296,13 +305,13 @@ export default {
     badValue: '"{value}", {name} için geçerli bir değer değil.',
     badXp: 'XP’yi 250 gibi bir tam sayı olarak ver.',
     xpTooHigh: 'Bu çok fazla XP. Tek seferde en fazla {max} verebilirsin.',
-    badShare: 'Payı 0 ile 10 arasında, 0.5 veya 50% gibi bir sayı olarak ver.',
+    badShare: 'Payı 0 ile 10 arasında, 0,5 veya 50% gibi bir sayı olarak ver.',
     noCharacters: 'Karakterleri temsil eden token’ları seç veya --ids kullan.',
-    noTokens: 'Önce yenilen token’ları seç veya --ids kullan.',
+    noTokens: 'Önce yenilen yaratıkların token’larını seç veya --ids kullan.',
   },
   status: {
     version: 'Sürüm',
-    sandbox: 'Mod sandbox',
+    sandbox: 'Mod korumalı alanı',
     beacon: 'Beacon kâğıtları okunabiliyor',
     commands: 'Komutlar',
     profiles: 'Kullanılan oyun sistemleri',
@@ -326,8 +335,8 @@ export default {
     kill: 'Seçili token’ları yenilmiş say ve XP’lerini ekle.',
     killConfirm:
       'Yenilen bir yaratığın XP’sini ekle (soru kartındaki düğme), isteğe bağlı olarak başka bir miktarla.',
-    absent: 'Seçili karakterleri bu oturum için yok olarak işaretle.',
-    present: 'Seçili karakterleri yeniden var olarak işaretle.',
+    absent: 'Seçili karakterleri bu oturuma gelmedi olarak işaretle.',
+    present: 'Seçili karakterleri yeniden geldi olarak işaretle.',
     noxp: 'Seçili karakterleri XP kazanmayan olarak işaretle; örneğin familiar’lar, evcil hayvanlar, binekler ve takipçiler. earn komutu onların yeniden XP kazanmasını sağlar.',
     share: 'Seçili karakterlerin payını ayarla (1 = tam).',
     exclude: 'Karakterleri gruptan dışarıda bırak veya yeniden dahil et.',
@@ -341,13 +350,14 @@ export default {
     settings: 'Ayarlar kartını göster.',
     set: 'Bir ayarı değiştir.',
     lang: 'Dili seç.',
-    status: 'Sandbox’ı, komutları ve kullanılan oyun sistemlerini göster.',
+    status: 'Mod korumalı alanını, komutları ve kullanılan oyun sistemlerini göster.',
     log: 'Oturum Günlüğü handout’una bağlantı.',
     journal: 'Handout’ları yeniden oluştur.',
     help: 'Bu yardımı göster.',
     handouts: '{help} ve {deck} handout’larında daha fazlası var.',
   },
   deck: {
+    title: 'Komut Paneli',
     session: 'Oturum',
     sessionDesc: 'Oturuma XP ekle, grubu kontrol et ve oturumu bitir.',
     selected: 'Seçili token’lar',
@@ -361,11 +371,11 @@ export default {
   },
   handout: {
     versionLabel: 'Sürüm',
-    subtitle: 'Oturum deneyimi, her kâğıtta adil şekilde bölünür',
+    subtitle: 'Oturumda kazanılan deneyim, her kâğıtta adilce paylaştırılır',
     footer: 'Her komutun düğmeleri {deck} handout’unda.',
     overview: {
       heading: 'Genel bakış',
-      body: 'LazyExperience, bir oturum boyunca kazanılan deneyim puanlarını toplar, grup arasında böler ve karakter kâğıtlarına yazar. D&D 2024 kâğıdını, eski ve diğer kâğıtları okur ve yazar, Roll20’nin kendi grubunu kullanır, yenilen yaratıkları fark eder, olmayan oyuncuları ve bonus XP’yi yönetir, seviye atlamaları duyurur ve her oturumun günlüğünü tutar.',
+      body: 'LazyExperience, bir oturum boyunca kazanılan deneyim puanlarını toplar, grup arasında böler ve karakter kâğıtlarına yazar. D&D 2024 kâğıdını, eski ve diğer kâğıtları okur ve yazar, Roll20’nin kendi grubunu kullanır, yenilen yaratıkları algılar, oturuma gelmeyen oyuncuları ve bonus XP’yi yönetir, seviye atlamaları duyurur ve her oturumun günlüğünü tutar.',
     },
     quickStart: {
       heading: 'Hızlı başlangıç',
@@ -374,14 +384,14 @@ export default {
         'Menüyü açmak için !lazyxp yaz.',
         'Grup bir yaratığı yendiğinde HP çubuğunun 0’a düşmesi, XP’sinin eklenip eklenmeyeceğini sorar. Ayrıca token’ları seçip Yenildi: Seçililer düğmesine basabilirsin.',
         'Başka her şey için XP Ekle ile XP ekle, tek bir karaktere bonus XP için Bonus: Seçililer’i kullan.',
-        'Oturuma gelmeyen oyuncuları Yok olarak işaretle.',
+        'Oturuma gelmeyen oyuncuları Gelmedi olarak işaretle.',
         'Oturumu Bitir’e bas. Herkesin payı kâğıtlarına yazılır, duyurulur ve Oturum Günlüğü handout’una eklenir.',
       ],
     },
     commands: {
       heading: 'Komutlar',
       intro:
-        'Her komut şununla başlar: !lazyxp; {long} da çalışır, başka bir XP Mod’u kullanmadığı sürece {short} da çalışır. Yalnızca Oyun Yöneticisi kullanabilir.',
+        'Her komut !lazyxp ile başlar; {long} da çalışır, başka bir XP Mod’u kullanmadığı sürece {short} da çalışır. Yalnızca Oyun Yöneticisi kullanabilir.',
       targets:
         'Karakter komutları seçili token’ları kullanır ya da virgülle ayrılmış karakter veya token kimliklerinin izlediği --ids kullanılır.',
       colCommand: 'Komut',
@@ -391,8 +401,8 @@ export default {
       heading: 'Grup',
       points: [
         'Otomatik: Roll20’de (Jumpgate) herhangi bir karakter Party Member olarak işaretliyse XP’yi Roll20 grubu paylaşır; değilse oyuncuların kontrol ettiği her karakter paylaşır.',
-        'Yalnızca "All players" tarafından kontrol edilen karakterler, örneğin yardımcı token’lar, sayılmaz.',
-        'Gruba ekle ve Gruptan çıkar, seçili karakterler için Party Member’ı işaretler veya işaretini kaldırır.',
+        'Yalnızca “All players” tarafından kontrol edilen karakterler, örneğin yardımcı token’lar, sayılmaz.',
+        'party add ve party remove komutları, seçili karakterler için Party Member’ı işaretler veya işaretini kaldırır.',
         'Dışarıda Bırak bir karakteri gruptan kalıcı olarak çıkarır; Dahil Et geri koyar.',
         'Birden fazla oyuncunun kontrol ettiği karakter bir kez sayılır.',
         'XP Yok, bir familiar’ı, evcil hayvanı, bineği veya takipçiyi grupta tutar ama ona XP vermez: pay almaz, bonus almaz ve yenilmesi asla bir yaratığın yenilmesi olarak sayılmaz. XP Kazanır bunu geri alır.',
@@ -402,7 +412,7 @@ export default {
       heading: 'XP’yi bölme',
       points: [
         'Oturum XP’si pay sayısına bölünür: grup üyesi başına bir pay, artı varsa ek paylar.',
-        'Olmayan karakterler Yoklarının payı ayarını alır (varsayılan 0%). Yokluk bir oturum sürer.',
+        'Gelmeyen karakterler Gelmeyenlerin payı ayarındaki payı alır (varsayılan %0). Gelmedi işareti yalnızca bir oturum sürer.',
         'Bir karakterin farklı bir payı olabilir, örneğin yardımcı için 0,5.',
         'Bonus XP, seçilen karakterlere paylarına ek olarak gider.',
         'Eşit bölünemeyen XP sonraki oturuma devreder.',
@@ -413,7 +423,7 @@ export default {
       heading: 'Yenilen yaratıklar',
       points: [
         'Bir yaratık, HP çubuğu 0’a düştüğünde, yenildi işaretçisi konduğunda veya DeathTracker onu ölü olarak işaretlediğinde yenilmiş sayılır.',
-        'TokenMod, kâğıt veya diğer Mod’lar tarafından bağlı öznitelik üzerinden yapılan değişiklikler de fark edilir.',
+        'TokenMod, kâğıt veya diğer Mod’lar tarafından bağlı öznitelik üzerinden yapılan değişiklikler de algılanır.',
         'Yalnızca grup dışındaki ve hiçbir oyuncunun kontrol etmediği karakterlerin token’ları sayılır ve her token oturum başına yalnızca bir kez.',
         'XP kâğıttan gelir: yaratığın XP değeri veya meydan okuma derecesi.',
         'Oyun Yöneticisine sor (varsayılan), Ekle, Başka Miktar ve Yoksay düğmeleriyle fısıltıyla bir soru gönderir. Otomatik ekle soruyu atlar.',
@@ -444,8 +454,8 @@ export default {
       points: [
         'Kâğıdı, oyunun Ayarlar bölümündeki adıyla seç. Listede olmayan kâğıtlar yaygın alan adları olan experience, xp ve level’i kullanır; ya da Oyun sistemini custom yap.',
         'Roll20’de test edildi, XP’nin o kâğıda bir Jumpgate oyununda yazıldığı, kâğıdın kendi hesaplamalarının çalıştığı ve yenilen yaratıklarla seviye atlama bildirimlerinin kontrol edildiği anlamına gelir.',
-        'D&D 2024 gibi Beacon kâğıtları Mod sandbox v1.5 gerektirir ve bir Mod tarafından 0 XP’ye ayarlanamaz.',
-        "Pathfinder 1E, Pathfinder 1E ilerleme hızı ayarını izler (değiştirmezseniz orta) ve sonraki seviye için gereken XP'yi kâğıdın kutusuna yazar. Hız seviyeye göre değişebilir; örneğin 1-3. seviyelerde hızlı, 13'e kadar orta, sonrasında yavaş. Starfinder kâğıdın sonraki seviye XP kutusunu, kutu boşsa kendi tablosunu kullanır.",
+        'D&D 2024 gibi Beacon kâğıtları v1.5 Mod korumalı alanı gerektirir ve bir Mod tarafından 0 XP’ye ayarlanamaz.',
+        'Pathfinder 1E, Pathfinder 1E ilerleme hızı ayarını izler (değiştirmezsen orta) ve sonraki seviye için gereken XP’yi kâğıdın kutusuna yazar. Hız seviyeye göre değişebilir; örneğin 1-3. seviyelerde hızlı, 13’e kadar orta, sonrasında yavaş. Starfinder kâğıdın sonraki seviye XP kutusunu, kutu boşsa kendi tablosunu kullanır.',
         'WFRP 4E: her ödül kâğıdın Experience listesine bir satır olarak eklenir, ancak testte kâğıt XP toplamlarını yeniden hesaplamadı; bu yüzden onları kâğıt üzerinden kontrol et.',
         'Savage Worlds, 13th Age, Cosmere ve Call of Cthulhu’da bir Mod’un yazabileceği XP yoktur.',
       ],
@@ -471,9 +481,9 @@ export default {
     troubleshooting: {
       heading: 'Sorun giderme',
       points: [
-        'D&D 2024 kâğıtlarına hiçbir şey yazılmıyor: oyunun Mod sandbox v1.5 kullandığını kontrol et (!lazyxp status).',
+        'D&D 2024 kâğıtlarına hiçbir şey yazılmıyor: oyunun v1.5 Mod korumalı alanını kullandığını kontrol et (!lazyxp status).',
         'Bir yaratık 0 XP veriyor: kâğıdında XP veya meydan okuma derecesi yok. Başka Miktar’ı veya !lazyxp kill --xp 100 komutunu kullan.',
-        'Yenilgiler fark edilmiyor: HP çubuğunun can puanını tutan çubuk olduğunu kontrol et.',
+        'Yenilen yaratıklar algılanmıyor: HP çubuğunun can puanını tutan çubuk olduğunu kontrol et.',
         '!xp bir şey yapmıyor: başka bir XP Mod’u kullanıyor. !lazyxp kullan.',
       ],
     },
@@ -481,9 +491,9 @@ export default {
       heading: 'Diller',
       body: '!lazyxp lang ile dil seç. Sohbet kartları ve handout’lar hemen değişir.',
       switch: 'O dile geçmek için bir koda tıkla.',
-      colName: 'Dil',
-      colNative: 'Yerel ad',
       colCode: 'Kod',
+      colName: 'Dil',
+      colNative: 'Kendi dilindeki adı',
     },
     credits: {
       heading: 'Emeği geçenler',

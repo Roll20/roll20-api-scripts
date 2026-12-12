@@ -1,8 +1,8 @@
 export default {
   titles: {
-    help: 'LazyExperience Hulp',
-    settings: 'LazyExperience Instellings',
-    status: 'LazyExperience Status',
+    help: 'LazyExperience-hulp',
+    settings: 'LazyExperience-instellings',
+    status: 'LazyExperience-status',
     roster: 'Groep',
     language: 'Taal',
     levelUp: 'Vlakstyging!',
@@ -85,23 +85,37 @@ export default {
       manual: 'Deur die speleier gekies',
     },
     killMode: { prompt: 'Vra die speleier', auto: 'Voeg outomaties by', off: 'Af' },
-    announce: { public: 'Almal', whisper: 'Die betrokke spelers', gm: 'Slegs speleier', off: 'Af' },
+    announce: {
+      public: 'Almal',
+      whisper: 'Die betrokke spelers',
+      gm: 'Slegs die speleier',
+      off: 'Af',
+    },
     levelNotice: {
       public: 'Almal',
-      whisper: 'Die speler en speleier',
-      gm: 'Slegs speleier',
+      whisper: 'Die speler en die speleier',
+      gm: 'Slegs die speleier',
       off: 'Af',
     },
     system: { auto: 'Bespeur vanaf die blad' },
     pf1Track: {
       fast: 'Vinnig',
-      medium: 'Medium',
+      medium: 'Gemiddeld',
       slow: 'Stadig',
       sheet: 'Bladblokkie soos ingetik',
     },
   },
+  systemNames: {
+    swade: 'Savage Worlds (vorderings)',
+    shadowrun5: 'Shadowrun 5E (karma)',
+    shadowrun6: 'Shadowrun 6E (karma)',
+    levelonly: '13th Age, Cosmere en ander blaaie met net vlakke',
+    cthulhu: 'Call of Cthulhu 7E (geen XP)',
+    generic: 'Ander blad (algemene name)',
+    custom: 'Eie velde',
+  },
   settings: {
-    language: { label: 'Taal', desc: 'Taal vir klets-kaarte en handouts.' },
+    language: { label: 'Taal', desc: 'Taal vir kletskaarte en handouts.' },
     payout: {
       label: 'Betaal XP',
       desc: 'end: XP versamel in die sessiepot en word uitgedeel wanneer die sessie eindig. instant: elke toekenning word verdeel en dadelik uitbetaal.',
@@ -116,7 +130,7 @@ export default {
     },
     pf1Track: {
       label: 'Pathfinder 1E-baan',
-      desc: 'Die XP-baan vir Pathfinder 1E-vlakstygings: fast, medium of slow, of bane wat per vlak verander, soos fast 1-3, medium 4-13, slow 14+. Die XP vir die volgende vlak word in die blad se blokkie geskryf. sheet: gebruik die blokkie soos die SL dit intik.',
+      desc: 'Die XP-baan vir Pathfinder 1E-vlakstygings: fast, medium of slow, of bane wat per vlak verander, soos fast 1-3, medium 4-13, slow 14+. Die XP vir die volgende vlak word in die blad se blokkie geskryf. sheet: gebruik die blokkie soos die speleier dit intik.',
     },
     roster: {
       label: 'Groep vanaf',
@@ -132,7 +146,7 @@ export default {
     },
     nonEarnerTags: {
       label: 'Geen-XP-etikette',
-      desc: "Karakters met een van hierdie joernaal-etikette, geskei deur kommas, kry geen XP nie, net soos dié wat as “Geen XP” gemerk is. “Verdien XP” gaan vir een karakter voor 'n etiket. Leeg skakel etikette af.",
+      desc: "Karakters met een van hierdie joernaaletikette, geskei deur kommas, kry geen XP nie, net soos dié wat as “Geen XP” gemerk is. “Verdien XP” gaan vir een karakter voor 'n etiket. Leeg skakel etikette af.",
     },
     killMode: {
       label: 'Verslane wesens',
@@ -157,11 +171,11 @@ export default {
     },
     announce: {
       label: 'XP-boodskappe',
-      desc: 'Wie XP-toekennings en die opsomming aan die einde van die sessie sien: public, whisper (betrokke spelers en speleier), gm of off.',
+      desc: 'Wie XP-toekennings en die opsomming aan die einde van die sessie sien: public, whisper (betrokke spelers en die speleier), gm of off.',
     },
     levelNotice: {
-      label: 'Vlakstygingkennisgewings',
-      desc: 'Wie vlakstygingkennisgewings sien: public, whisper (die speler en speleier), gm of off.',
+      label: 'Vlakstyging-kennisgewings',
+      desc: 'Wie vlakstyging-kennisgewings sien: public, whisper (die speler en die speleier), gm of off.',
     },
     customXp: {
       label: 'Eie XP-veld',
@@ -178,7 +192,7 @@ export default {
     },
     customLevels: {
       label: 'Eie vlaktabel',
-      desc: 'XP benodig vir elke vlak, vanaf vlak 1, soos 0,300,900,2700. Leeg skakel vlakstygingkennisgewings af vir eie blaaie.',
+      desc: 'XP benodig vir elke vlak, vanaf vlak 1, soos 0,300,900,2700. Leeg skakel vlakstyging-kennisgewings af vir eie blaaie.',
     },
     showReadyMessage: {
       label: 'Wys die gereed-boodskap by laai',
@@ -206,7 +220,7 @@ export default {
     noXp: '{name} is verslaan, maar sy blad het geen XP-waarde nie.',
     reason: 'Het {name} verslaan',
     result: {
-      prompted: 'gevra',
+      prompted: 'speleier gevra',
       added: 'bygevoeg',
       counted: 'reeds hierdie sessie getel',
       noXp: 'geen XP op die blad nie: gebruik --xp',
@@ -240,14 +254,14 @@ export default {
     saved: 'Gestoor.',
     aliasTaken: '{alias} word aan {mods} oorgelaat. Gebruik !lazyxp.',
     migrated: 'Jou LazyExperience 0.1-instellings, sessie-XP en ekstra XP is oorgedra.',
-    handouts: 'Die Hulp-, Command Deck- en Sessielogboek-handouts is herbou.',
+    handouts: 'Die Help-, Command Deck- en Session Log-handouts is herbou.',
     noLog: 'Nog geen sessie het geëindig nie, so daar is geen sessielogboek nie.',
     poolAdded: '{xp} XP by die sessie gevoeg.',
     bonusAdded: '{xp} bonus-XP vir {names}.',
     killAdded: '{xp} XP vir {name} by die sessie gevoeg.',
     killIgnored:
       'Geïgnoreer: {name}. Geen XP is bygevoeg nie. Voeg by en Ander hoeveelheid werk nog totdat die sessie eindig.',
-    killGone: 'Daardie oorwinning se XP is reeds bygevoeg, of die sessie is verby.',
+    killGone: 'Daardie verslane wese se XP is reeds bygevoeg, of die sessie is verby.',
     undone: '{xp} XP teruggeneem ({reason}).',
     nothingToUndo: 'Daar is niks om hierdie sessie te ontdoen nie.',
     nothingToUndoInstant:
@@ -269,7 +283,7 @@ export default {
     sandbox:
       "Sommige karakters gebruik 'n Beacon-blad (soos D&D 2024), wat die Mod sandbox net op v1.5 kan lees en skryf. Kies sandbox v1.5 in die spel se Mod-instellings.",
     partyLegacy:
-      "Die Roll20-groep is 'n Jumpgate-kenmerk; in hierdie spel hou die mod sy eie groeplys.",
+      "Die Roll20-groep is 'n Jumpgate-kenmerk; in hierdie spel hou die Mod sy eie groeplys.",
     nobodyToPay: 'Niemand is in die groep nie, so {xp} XP word vir later bewaar.',
     negativeInstant:
       "XP word dadelik uitbetaal, so daar is geen sessie-XP om dit van af te trek nie. Gebruik give met 'n negatiewe bedrag om 'n karakter reg te stel.",
@@ -343,6 +357,7 @@ export default {
     handouts: 'Meer in die {help}- en {deck}-handouts.',
   },
   deck: {
+    title: 'Bevelpaneel',
     session: 'Sessie',
     sessionDesc: 'Voeg XP by die sessie, kyk na die groep en beëindig die sessie.',
     selected: 'Gekiesde tokens',
@@ -366,7 +381,7 @@ export default {
       steps: [
         'Merk Party Member op elke spelerkarakter (in die karaktervenster se instellings), of laat dit: karakters wat deur spelers beheer word, word gebruik.',
         'Tik !lazyxp om die kieslys oop te maak.',
-        "Wanneer die groep 'n wese verslaan, vra die stelsel of jy sy XP wil byvoeg wanneer sy HP-balk 0 bereik. Jy kan ook tokens kies en op Verslaan: Gekiesde druk.",
+        "Wanneer die groep 'n wese verslaan, en sy HP-balk 0 bereik, word jy gevra of sy XP bygevoeg moet word. Jy kan ook tokens kies en op Verslaan: Gekiesde druk.",
         'Voeg XP vir enigiets anders by met Voeg XP by, en bonus-XP vir een karakter met Bonus: Gekiesde.',
         'Merk spelers wat die sessie gemis het as Afwesig.',
         'Druk Beëindig sessie. Almal se aandeel word na hul blaaie geskryf, aangekondig en by die Sessielogboek-handout gevoeg.',
@@ -386,10 +401,10 @@ export default {
       points: [
         "Outomaties: wanneer enige karakter in Roll20 (Jumpgate) as Party Member gemerk is, deel die Roll20-groep die XP; anders doen elke karakter wat deur 'n speler beheer word dit.",
         'Karakters wat slegs deur "All players" beheer word, soos helper-tokens, word nie getel nie.',
-        'Groep voeg by en Groep verwyder merk of ontmerk Party Member vir die gekiesde karakters.',
+        'Die bevele party add en party remove merk of ontmerk Party Member vir die gekiesde karakters.',
         "Laat uit haal 'n karakter vir goed uit die groep; Sluit in sit dit terug.",
-        "'n Karakter wat deur verskeie spelers beheer word, tel een keer.",
         "Geen XP hou 'n familiaar, troeteldier, rydier of volgeling in die groep, maar gee dit geen XP nie: dit neem geen aandeel nie, kry geen bonus nie, en sy nederlaag word nooit as dié van 'n wese getel nie. Verdien XP maak dit ongedaan.",
+        "'n Karakter wat deur verskeie spelers beheer word, tel een keer.",
       ],
     },
     splitting: {
@@ -397,7 +412,7 @@ export default {
       points: [
         'Die sessie-XP word gedeel deur die aantal aandele: een per groeplid, plus enige ekstra aandele.',
         'Afwesige karakters kry die instelling Afwesige se aandeel (standaard 0%). Afwesigheid duur een sessie.',
-        "'n Karakter kan 'n ander aandeel hê, soos 0,5 vir 'n hulpmaat.",
+        "'n Karakter kan 'n ander aandeel hê, soos 0,5 vir 'n hulpmaat (sidekick).",
         'Bonus-XP gaan na die gekiesde karakters bo-op hul aandeel.',
         'XP wat nie gelykop verdeel kan word nie, word na die volgende sessie oorgedra.',
         'Met Betaal XP op instant word elke toekenning dadelik verdeel en uitbetaal.',
@@ -431,15 +446,15 @@ export default {
       colChecked: 'Nagegaan',
       verified: {
         live: 'In Roll20 getoets',
-        partial: 'Gedeeltelik getoets in Roll20',
+        partial: 'Gedeeltelik in Roll20 getoets',
         source: 'Uit die blad se bronkode',
         none: '—',
       },
       points: [
         'Kies die blad volgens sy naam in die spel se Instellings. Blaaie wat nie gelys is nie, gebruik die algemene veldname experience, xp en level, of stel Speelstelsel op custom.',
-        "Getoets in Roll20 beteken XP is in 'n Jumpgate-speletjie na daardie blad geskryf, die blad se eie berekeninge het gewerk, en verslane wesens en vlakstygingkennisgewings is nagegaan.",
+        "In Roll20 getoets beteken XP is in 'n Jumpgate-speletjie na daardie blad geskryf, die blad se eie berekeninge het gewerk, en verslane wesens en vlakstyging-kennisgewings is nagegaan.",
         "Beacon-blaaie soos D&D 2024 het Mod sandbox v1.5 nodig, en 'n Mod kan hulle nie op 0 XP stel nie.",
-        'Pathfinder 1E volg die Pathfinder 1E-baan-instelling (medium tensy jy dit verander) en skryf die XP vir die volgende vlak in die blad se blokkie. Die baan kan per vlak verander, soos vinnig vir vlakke 1 tot 3, medium tot 13 en stadig daarna. Starfinder gebruik die blad se XP-vir-volgende-vlak-blokkie, of sy eie tabel wanneer die blokkie leeg is.',
+        'Pathfinder 1E volg die Pathfinder 1E-baan-instelling (gemiddeld tensy jy dit verander) en skryf die XP vir die volgende vlak in die blad se blokkie. Die baan kan per vlak verander, soos vinnig vir vlakke 1 tot 3, gemiddeld tot 13 en stadig daarna. Starfinder gebruik die blad se XP-vir-volgende-vlak-blokkie, of sy eie tabel wanneer die blokkie leeg is.',
         "WFRP 4E: elke toekenning word as 'n ry by die blad se Experience-lys gevoeg, maar die blad het sy XP-totale nie tydens toetsing herbereken nie, so gaan dit op die blad na.",
         "Savage Worlds, 13th Age, Cosmere en Call of Cthulhu het geen XP vir 'n Mod om te skryf nie.",
       ],
@@ -467,17 +482,17 @@ export default {
       points: [
         'Niks word na D&D 2024-blaaie geskryf nie: kontroleer dat die spel Mod sandbox v1.5 gebruik (!lazyxp status).',
         "'n Wese gee 0 XP: sy blad het geen XP of uitdagingsgraad nie. Gebruik Ander hoeveelheid, of !lazyxp kill --xp 100.",
-        'Oorwinnings word nie opgemerk nie: kontroleer dat HP-balk die balk is wat lewenspunte bevat.',
+        'Verslane wesens word nie opgemerk nie: kontroleer dat HP-balk die balk is wat lewenspunte bevat.',
         "!xp doen niks: 'n ander XP-Mod gebruik dit. Gebruik !lazyxp.",
       ],
     },
     languages: {
       heading: 'Tale',
-      body: "Kies 'n taal met !lazyxp lang. Klets-kaarte en handouts verander dadelik.",
+      body: "Kies 'n taal met !lazyxp lang. Kletskaarte en handouts verander dadelik.",
       switch: "Klik op 'n kode om na daardie taal oor te skakel.",
+      colCode: 'Kode',
       colName: 'Taal',
       colNative: 'Naam in eie taal',
-      colCode: 'Kode',
     },
     credits: {
       heading: 'Erkennings',

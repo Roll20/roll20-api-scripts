@@ -46,7 +46,7 @@ export default {
     status: 'Status',
     roster: 'Grupo',
     addXp: 'Adicionar XP',
-    killSelected: 'Derrotado: selecionados',
+    killSelected: 'Derrotados: selecionados',
     bonusSelected: 'Bônus: selecionados',
     giveSelected: 'Dar agora: selecionados',
     endSession: 'Encerrar sessão',
@@ -108,6 +108,16 @@ export default {
       slow: 'Lenta',
       sheet: 'Caixa da ficha como digitada',
     },
+  },
+  // Names of the game system profiles that are not just a sheet's name.
+  systemNames: {
+    swade: 'Savage Worlds (avanços)',
+    shadowrun5: 'Shadowrun 5E (karma)',
+    shadowrun6: 'Shadowrun 6E (karma)',
+    levelonly: '13th Age, Cosmere e outras fichas só com nível',
+    cthulhu: 'Call of Cthulhu 7E (sem XP)',
+    generic: 'Outra ficha (nomes comuns)',
+    custom: 'Campos personalizados',
   },
   settings: {
     language: { label: 'Idioma', desc: 'Idioma dos cartões do chat e dos handouts.' },
@@ -230,7 +240,7 @@ export default {
   },
   levels: {
     reached: '{name} tem XP suficiente para o nível {level}!',
-    sheetButton: 'Use o botão de subir de nível na ficha do personagem.',
+    sheetButton: 'Use o botão Level Up na ficha do personagem.',
     updateSheet: 'Atualize o nível na ficha do personagem.',
     pf2: 'Suba o nível na ficha e tire 1.000 do XP.',
     spend: 'Gaste o XP e suba o nível na ficha.',
@@ -257,13 +267,13 @@ export default {
     migrated:
       'As configurações, o XP da sessão e o XP extra do seu LazyExperience 0.1 foram trazidos.',
     handouts: 'Os handouts Help, Command Deck e Session Log foram reconstruídos.',
-    noLog: 'Nenhuma sessão terminou ainda, então não há Registro da sessão.',
+    noLog: 'Nenhuma sessão terminou ainda, então ainda não há registro da sessão.',
     poolAdded: '{xp} XP adicionados à sessão.',
     bonusAdded: '{xp} XP de bônus para {names}.',
     killAdded: '{xp} XP de {name} adicionados à sessão.',
     killIgnored:
-      'Ignorado: {name}. Nenhum XP foi adicionado. Adicionar e Outro valor ainda funcionam até o fim da sessão.',
-    killGone: 'O XP dessa derrota já foi adicionado ou a sessão dela terminou.',
+      'Ignorado: {name}. Nenhum XP foi adicionado. “Adicionar” e “Outro valor” continuam disponíveis até o fim da sessão.',
+    killGone: 'O XP dessa criatura já foi adicionado ou a sessão já terminou.',
     undone: '{xp} XP desfeitos ({reason}).',
     nothingToUndo: 'Não há nada para desfazer nesta sessão.',
     nothingToUndoInstant: 'O último XP já foi pago. Use give com um valor negativo para corrigir.',
@@ -284,7 +294,7 @@ export default {
     sandbox:
       'Alguns personagens usam uma ficha Beacon (como D&D 2024), que o Mod sandbox só consegue ler e gravar na v1.5. Escolha o sandbox v1.5 nas configurações de Mod do jogo.',
     partyLegacy:
-      'O grupo do Roll20 é um recurso do Jumpgate; neste jogo o mod mantém sua própria lista de grupo.',
+      'O grupo do Roll20 é um recurso do Jumpgate; neste jogo o Mod mantém sua própria lista de grupo.',
     nobodyToPay: 'Ninguém está no grupo, então {xp} XP foram guardados para depois.',
     negativeInstant:
       'O XP é pago imediatamente, então não há XP da sessão de onde tirá-lo. Use give com um valor negativo para corrigir um personagem.',
@@ -294,7 +304,7 @@ export default {
       xpless: '{name}: este sistema de jogo não usa XP (ou a própria ficha calcula).',
       noField:
         '{name}: nenhum campo de XP é conhecido para esta ficha. Defina Sistema de jogo como custom e informe o campo.',
-      error: '{name}: não foi possível atualizar a ficha com {xp} XP. Veja o console de Mods.',
+      error: '{name}: não foi possível atualizar a ficha com {xp} XP. Veja o console do Mod.',
     },
   },
   errors: {
@@ -352,12 +362,13 @@ export default {
     set: 'Altera uma configuração.',
     lang: 'Escolhe o idioma.',
     status: 'Mostra o sandbox, os comandos e os sistemas de jogo em uso.',
-    log: 'Link para o handout Session Log.',
+    log: 'Link para o handout do registro da sessão.',
     journal: 'Reconstrói os handouts.',
     help: 'Mostra esta ajuda.',
     handouts: 'Mais nos handouts {help} e {deck}.',
   },
   deck: {
+    title: 'Painel de comandos',
     session: 'Sessão',
     sessionDesc: 'Adicione XP à sessão, confira o grupo e encerre a sessão.',
     selected: 'Tokens selecionados',
@@ -379,12 +390,12 @@ export default {
     quickStart: {
       heading: 'Início rápido',
       steps: [
-        'Marque Party Member em cada personagem de jogador (nas configurações da janela do personagem) ou deixe assim: os personagens controlados por jogadores são usados.',
+        'Marque Party Member em cada personagem de jogador (nas configurações da janela do personagem) ou não marque nenhum: aí são usados os personagens controlados por jogadores.',
         'Digite !lazyxp para abrir o menu.',
-        'Quando o grupo derrota uma criatura, a barra de PV chegando a 0 pergunta se você quer adicionar o XP dela. Você também pode selecionar tokens e clicar em Derrotado: selecionados.',
-        'Adicione XP por qualquer outra coisa com Adicionar XP e XP de bônus para um personagem com Bônus: selecionados.',
-        'Marque como Ausente os jogadores que faltaram à sessão.',
-        'Clique em Encerrar sessão. A cota de cada um é gravada nas fichas, anunciada e adicionada ao handout Session Log.',
+        'Quando o grupo derrota uma criatura e a barra de PV dela chega a 0, você é perguntado se quer adicionar o XP dela. Você também pode selecionar tokens e clicar em “Derrotados: selecionados”.',
+        'Para todo o resto, adicione XP com “Adicionar XP”, e XP de bônus para um único personagem com “Bônus: selecionados”.',
+        'Marque com “Ausente” os jogadores que faltaram à sessão.',
+        'Clique em “Encerrar sessão”. A cota de cada um é gravada na ficha, anunciada e anotada no handout do registro da sessão.',
       ],
     },
     commands: {
@@ -401,21 +412,21 @@ export default {
       points: [
         'Automático: quando algum personagem está marcado como Party Member no Roll20 (Jumpgate), o grupo do Roll20 divide o XP; senão, todo personagem controlado por um jogador divide.',
         'Personagens controlados apenas por “Todos os jogadores”, como tokens auxiliares, não são contados.',
-        'Adicionar ao grupo e Remover do grupo marcam ou desmarcam Party Member nos personagens selecionados.',
-        'Excluir tira um personagem do grupo em definitivo; Incluir o traz de volta.',
+        '“Adicionar selecionados ao grupo” e “Remover selecionados” marcam ou desmarcam Party Member nos personagens selecionados.',
+        '“Excluir” tira um personagem do grupo em definitivo; “Incluir” o traz de volta.',
+        '“Sem XP” mantém um familiar, mascote, montaria ou seguidor no grupo, mas não lhe dá XP: ele não recebe cota nem bônus e, se for derrotado, nunca conta como criatura derrotada. “Ganha XP” desfaz isso.',
         'Um personagem controlado por vários jogadores conta uma só vez.',
-        'Sem XP mantém um familiar, mascote, montaria ou seguidor no grupo, mas não lhe dá XP: ele não recebe cota, não ganha bônus e sua derrota nunca conta como a de uma criatura. Ganha XP desfaz isso.',
       ],
     },
     splitting: {
       heading: 'Divisão do XP',
       points: [
         'O XP da sessão é dividido pelo número de cotas: uma por membro do grupo, mais as cotas extras.',
-        'Personagens ausentes recebem a configuração Cota de ausentes (0% por padrão). A ausência vale por uma sessão.',
+        'Personagens ausentes recebem a parte definida em “Cota de ausentes” (0% por padrão). A ausência vale só por uma sessão.',
         'Um personagem pode ter uma cota diferente, como 0,5 para um ajudante.',
         'O XP de bônus vai para os personagens escolhidos, além da cota deles.',
         'O XP que não se divide igualmente passa para a próxima sessão.',
-        'Com Pagar XP em instant, cada recompensa é dividida e paga na hora.',
+        'Com “Pagar XP” em instant, cada recompensa é dividida e paga na hora.',
       ],
     },
     kills: {
@@ -425,21 +436,21 @@ export default {
         'Mudanças feitas pelo TokenMod, pela ficha ou por outros Mods por meio do atributo vinculado também são percebidas.',
         'Só contam os tokens de personagens fora do grupo que nenhum jogador controla, e cada token uma única vez por sessão.',
         'O XP vem da ficha: o valor de XP da criatura ou seu nível de desafio.',
-        'Perguntar ao mestre (o padrão) sussurra um aviso com Adicionar, Outro valor e Ignorar. Adicionar automaticamente dispensa o aviso.',
-        'Ignorar não adiciona XP. Se mudar de ideia, Adicionar e Outro valor ainda funcionam até o fim da sessão.',
+        '“Perguntar ao mestre” (o padrão) sussurra um aviso com “Adicionar”, “Outro valor” e “Ignorar”. “Adicionar automaticamente” dispensa o aviso.',
+        '“Ignorar” não adiciona XP. Se mudar de ideia, “Adicionar” e “Outro valor” continuam disponíveis até o fim da sessão.',
       ],
     },
     levels: {
       heading: 'Subidas de nível',
       points: [
         'Depois que o XP é gravado, o LazyExperience consulta a tabela de níveis do sistema e avisa quando um personagem tem XP suficiente para um novo nível.',
-        'Na ficha de D&D 2024, o jogador então clica no botão de subir de nível da ficha.',
+        'Na ficha de D&D 2024, o jogador então clica no botão Level Up da ficha.',
       ],
     },
     systems: {
       heading: 'Sistemas de jogo',
       intro:
-        'O LazyExperience escolhe um perfil pela ficha de cada personagem. Defina Sistema de jogo para forçar um, ou custom para informar os campos você mesmo.',
+        'O LazyExperience escolhe um perfil pela ficha de cada personagem. Defina “Sistema de jogo” para forçar um, ou custom para informar os campos você mesmo.',
       colSystem: 'Sistema',
       colId: 'ID',
       colSheets: 'Fichas',
@@ -454,7 +465,7 @@ export default {
         'Escolha a ficha pelo nome nas Configurações do jogo. As fichas não listadas usam os nomes de campo comuns experience, xp e level, ou defina o Sistema de jogo como custom.',
         'Testado no Roll20 significa que o XP foi escrito nessa ficha em um jogo Jumpgate, os cálculos da própria ficha rodaram, e as criaturas derrotadas e os avisos de nível foram verificados.',
         'Fichas Beacon, como a de D&D 2024, exigem o Mod sandbox v1.5, e um Mod não pode defini-las com 0 XP.',
-        'O Pathfinder 1E segue a configuração Progressão do Pathfinder 1E (média, a menos que você a mude) e escreve o XP para o próximo nível na caixa da ficha. A progressão pode mudar conforme o nível, por exemplo rápida nos níveis 1 a 3, média até o 13 e lenta depois. O Starfinder usa a caixa de XP para o próximo nível da ficha, ou a sua própria tabela quando ela está vazia.',
+        'O Pathfinder 1E segue a configuração “Progressão do Pathfinder 1E” (média, a menos que você a mude) e escreve o XP para o próximo nível na caixa da ficha. A progressão pode mudar conforme o nível, por exemplo rápida nos níveis 1 a 3, média até o 13 e lenta depois. O Starfinder usa a caixa de XP para o próximo nível da ficha, ou a sua própria tabela quando ela está vazia.',
         'WFRP 4E: cada concessão é adicionada como uma linha na lista Experience da ficha, mas nos testes a ficha não recalculou os totais de XP, então confira-os na ficha.',
         'Savage Worlds, 13th Age, Cosmere e Call of Cthulhu não têm XP para um Mod escrever.',
       ],
@@ -462,7 +473,7 @@ export default {
     settings: {
       heading: 'Configurações',
       intro:
-        'Altere as configurações no cartão de configurações ou com !lazyxp set <setting> <value>.',
+        'Altere as configurações no cartão de configurações ou com !lazyxp set <configuração> <valor>.',
       colKey: 'Configuração',
       colName: 'Nome',
       colDesc: 'O que faz',
@@ -483,7 +494,7 @@ export default {
       points: [
         'Nada é gravado nas fichas de D&D 2024: verifique se o jogo usa o Mod sandbox v1.5 (!lazyxp status).',
         'Uma criatura dá 0 XP: a ficha dela não tem XP nem nível de desafio. Use Outro valor ou !lazyxp kill --xp 100.',
-        'Derrotas não são percebidas: verifique se Barra de PV é a barra que guarda os pontos de vida.',
+        'Criaturas derrotadas não são percebidas: verifique se “Barra de PV” indica a barra que guarda os pontos de vida.',
         '!xp não faz nada: outro Mod de XP o usa. Use !lazyxp.',
       ],
     },

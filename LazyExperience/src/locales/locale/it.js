@@ -5,7 +5,7 @@ export default {
     status: 'Stato di LazyExperience',
     roster: 'Gruppo',
     language: 'Lingua',
-    levelUp: 'Salto di livello!',
+    levelUp: 'Nuovo livello!',
     defeated: 'Creatura sconfitta',
     xpAwarded: 'Esperienza assegnata',
     sessionEnded: 'Sessione {number} terminata',
@@ -73,7 +73,7 @@ export default {
     reason: 'Motivo (facoltativo)',
     share: 'Quota (1 = intera, 0,5 = metà)',
     confirmEnd: 'Terminare la sessione e distribuire i PE?',
-    trackPlan: 'Progressioni e il livello da cui parte ciascuna',
+    trackPlan: 'Progressioni e livello da cui parte ciascuna',
   },
   options: {
     yesNo: { yes: 'Sì', no: 'No' },
@@ -104,6 +104,16 @@ export default {
       slow: 'Lenta',
       sheet: 'Casella della scheda come scritta',
     },
+  },
+  // Names of the game system profiles that are not just a sheet's name.
+  systemNames: {
+    swade: 'Savage Worlds (avanzamenti)',
+    shadowrun5: 'Shadowrun 5E (karma)',
+    shadowrun6: 'Shadowrun 6E (karma)',
+    levelonly: '13th Age, Cosmere e altre schede solo con livello',
+    cthulhu: 'Call of Cthulhu 7E (niente PE)',
+    generic: 'Altra scheda (nomi comuni)',
+    custom: 'Campi personalizzati',
   },
   settings: {
     language: { label: 'Lingua', desc: 'Lingua per le schede della chat e i handout.' },
@@ -165,8 +175,8 @@ export default {
       desc: 'Chi vede le assegnazioni di PE e il riepilogo di fine sessione: public, whisper (giocatori interessati e GM), gm oppure off.',
     },
     levelNotice: {
-      label: 'Avvisi di salto di livello',
-      desc: 'Chi vede gli avvisi di salto di livello: public, whisper (il giocatore e il GM), gm oppure off.',
+      label: 'Avvisi di livello',
+      desc: 'Chi vede gli avvisi di nuovo livello: public, whisper (il giocatore e il GM), gm oppure off.',
     },
     customXp: {
       label: 'Campo PE personalizzato',
@@ -186,7 +196,7 @@ export default {
     },
     customLevels: {
       label: 'Tabella livelli personalizzata',
-      desc: 'PE necessari per ogni livello, a partire dal livello 1, ad esempio 0,300,900,2700. Se vuoto, gli avvisi di salto di livello sono disattivati per le schede personalizzate.',
+      desc: 'PE necessari per ogni livello, a partire dal livello 1, ad esempio 0,300,900,2700. Se vuoto, gli avvisi di nuovo livello sono disattivati per le schede personalizzate.',
     },
     showReadyMessage: {
       label: 'Mostra il messaggio di avvio al caricamento',
@@ -251,13 +261,13 @@ export default {
     migrated:
       'Le tue impostazioni, i PE di sessione e i PE extra di LazyExperience 0.1 sono stati importati.',
     handouts: 'I handout Help, Command Deck e Session Log sono stati ricostruiti.',
-    noLog: 'Nessuna sessione è ancora terminata, quindi non c’è un Session Log.',
+    noLog: 'Nessuna sessione è ancora terminata, quindi non c’è ancora un registro della sessione.',
     poolAdded: '{xp} PE aggiunti alla sessione.',
     bonusAdded: '{xp} PE bonus per {names}.',
     killAdded: '{xp} PE per {name} aggiunti alla sessione.',
     killIgnored:
-      'Ignorato: {name}. Nessun PE aggiunto. Aggiungi e Altro importo funzionano ancora fino alla fine della sessione.',
-    killGone: 'I PE di quella sconfitta sono già stati aggiunti, o la sua sessione è finita.',
+      'Ignorato: {name}. Nessun PE aggiunto. «Aggiungi» e «Altro importo» restano disponibili fino alla fine della sessione.',
+    killGone: 'I PE di quella creatura sono già stati aggiunti, oppure la sessione è finita.',
     undone: 'Ritirati {xp} PE ({reason}).',
     nothingToUndo: 'Non c’è nulla da annullare in questa sessione.',
     nothingToUndoInstant:
@@ -271,7 +281,7 @@ export default {
     },
     nonEarner: {
       noxp: 'Nel gruppo, ma senza guadagnare PE: {names}.',
-      earn: 'Di nuovo guadagnano PE: {names}.',
+      earn: 'Guadagnano di nuovo PE: {names}.',
     },
     nonEarnersSkipped: '{names} non guadagnano PE, quindi sono stati esclusi.',
   },
@@ -343,17 +353,19 @@ export default {
     resetSession: 'Azzera i PE della sessione senza pagarli.',
     show: 'Mostra i PE e il livello di ogni membro del gruppo dalla scheda.',
     roster: 'Mostra la scheda del gruppo.',
-    party: 'Spunta o deseleziona la casella Party Member di Roll20 per i personaggi selezionati.',
+    party:
+      'Spunta o toglie la spunta alla casella Party Member di Roll20 per i personaggi selezionati.',
     settings: 'Mostra la scheda delle impostazioni.',
     set: 'Cambia un’impostazione.',
     lang: 'Sceglie la lingua.',
     status: 'Mostra il sandbox, i comandi e i sistemi di gioco in uso.',
-    log: 'Collegamento al handout Session Log.',
+    log: 'Collegamento al handout del registro della sessione.',
     journal: 'Ricostruisce i handout.',
     help: 'Mostra questa guida.',
     handouts: 'Maggiori informazioni nei handout {help} e {deck}.',
   },
   deck: {
+    title: 'Plancia comandi',
     session: 'Sessione',
     sessionDesc: 'Aggiungi PE alla sessione, controlla il gruppo e termina la sessione.',
     selected: 'Token selezionati',
@@ -370,17 +382,17 @@ export default {
     footer: 'I pulsanti per ogni comando si trovano nel handout {deck}.',
     overview: {
       heading: 'Panoramica',
-      body: 'LazyExperience raccoglie i punti esperienza guadagnati durante una sessione, li divide tra il gruppo e li scrive sulle schede dei personaggi. Legge e scrive la scheda di D&D 2024 oltre a schede più vecchie e di altri sistemi, usa il gruppo di Roll20, si accorge delle creature sconfitte, gestisce i giocatori assenti e i PE bonus, annuncia i salti di livello e tiene un registro di ogni sessione.',
+      body: 'LazyExperience raccoglie i punti esperienza guadagnati durante una sessione, li divide tra il gruppo e li scrive sulle schede dei personaggi. Legge e scrive la scheda di D&D 2024 oltre a schede più vecchie e di altri sistemi, usa il gruppo di Roll20, si accorge delle creature sconfitte, gestisce i giocatori assenti e i PE bonus, annuncia i nuovi livelli e tiene un registro di ogni sessione.',
     },
     quickStart: {
       heading: 'Avvio rapido',
       steps: [
-        'Spunta Party Member su ogni personaggio giocante (nelle impostazioni della finestra del personaggio), oppure lascia stare: vengono usati i personaggi controllati dai giocatori.',
+        'Spunta Party Member su ogni personaggio giocante (nelle impostazioni della finestra del personaggio), oppure non spuntarne nessuno: verranno usati i personaggi controllati dai giocatori.',
         'Digita !lazyxp per aprire il menu.',
-        'Quando il gruppo sconfigge una creatura, la sua barra dei PF che arriva a 0 ti chiede se aggiungere i suoi PE. Puoi anche selezionare dei token e premere Sconfitti: selezione.',
-        'Aggiungi PE per qualsiasi altra cosa con Aggiungi PE, e PE bonus per un personaggio con Bonus: selezione.',
-        'Segna come Assente i giocatori che hanno saltato la sessione.',
-        'Premi Termina sessione. La quota di ciascuno viene scritta sulla sua scheda, annunciata e aggiunta al handout Session Log.',
+        'Quando il gruppo sconfigge una creatura e la sua barra dei PF arriva a 0, ti viene chiesto se aggiungere i suoi PE. Puoi anche selezionare dei token e premere «Sconfitti: selezione».',
+        'Per tutto il resto aggiungi PE con «Aggiungi PE», e PE bonus per un singolo personaggio con «Bonus: selezione».',
+        'Segna con «Assente» i giocatori che hanno saltato la sessione.',
+        'Premi «Termina sessione». La quota di ciascuno viene scritta sulla sua scheda, annunciata e annotata nel handout del registro della sessione.',
       ],
     },
     commands: {
@@ -397,21 +409,21 @@ export default {
       points: [
         'Automatico: quando un personaggio è spuntato come Party Member in Roll20 (Jumpgate), il gruppo di Roll20 si divide i PE; altrimenti lo fa ogni personaggio controllato da un giocatore.',
         'I personaggi controllati solo da «Tutti i giocatori», come i token di supporto, non vengono contati.',
-        'Aggiungi al gruppo e Rimuovi dal gruppo spuntano o deselezionano Party Member per i personaggi selezionati.',
-        'Escludi toglie un personaggio dal gruppo in modo permanente; Includi lo rimette.',
+        '«Aggiungi selezione al gruppo» e «Rimuovi selezione» mettono o tolgono la spunta Party Member ai personaggi selezionati.',
+        '«Escludi» toglie un personaggio dal gruppo in modo permanente; «Includi» lo rimette.',
+        '«Niente PE» tiene nel gruppo un famiglio, un animale, una cavalcatura o un seguace senza dargli PE: non riceve quota né bonus, e se viene sconfitto non conta mai come creatura sconfitta. «Guadagna PE» annulla l’effetto.',
         'Un personaggio controllato da più giocatori conta una volta sola.',
-        'Niente PE mantiene un famiglio, un animale, una cavalcatura o un seguace nel gruppo senza dargli PE: non riceve quota né bonus, e la sua sconfitta non viene mai contata come quella di una creatura. Guadagna PE annulla l’effetto.',
       ],
     },
     splitting: {
       heading: 'Divisione dei PE',
       points: [
         'I PE della sessione vengono divisi per il numero di quote: una per membro del gruppo, più le eventuali quote extra.',
-        'I personaggi assenti ricevono l’impostazione Quota degli assenti (0% per impostazione predefinita). L’assenza dura una sessione.',
+        'I personaggi assenti ricevono la parte stabilita da «Quota degli assenti» (0% per impostazione predefinita). L’assenza vale per una sola sessione.',
         'Un personaggio può avere una quota diversa, ad esempio 0.5 per un aiutante.',
         'I PE bonus vanno ai personaggi scelti oltre alla loro quota.',
         'I PE che non si dividono in parti uguali passano alla sessione successiva.',
-        'Con Pagamento dei PE impostato su instant, ogni assegnazione viene divisa e pagata subito.',
+        'Con «Pagamento dei PE» impostato su instant, ogni assegnazione viene divisa e pagata subito.',
       ],
     },
     kills: {
@@ -421,8 +433,8 @@ export default {
         'Vengono rilevate anche le modifiche fatte da TokenMod, dalla scheda o da altri Mod tramite l’attributo collegato.',
         'Vengono contati solo i token dei personaggi fuori dal gruppo che nessun giocatore controlla, e ogni token una sola volta per sessione.',
         'I PE provengono dalla scheda: il valore di PE della creatura, o il suo grado di sfida.',
-        'Chiedi al GM (l’impostazione predefinita) sussurra una richiesta con Aggiungi, Altro importo e Ignora. Aggiungi automaticamente salta la richiesta.',
-        'Ignora non aggiunge PE. Se cambi idea, Aggiungi e Altro importo funzionano ancora fino alla fine della sessione.',
+        '«Chiedi al GM» (l’impostazione predefinita) sussurra una richiesta con «Aggiungi», «Altro importo» e «Ignora». «Aggiungi automaticamente» salta la richiesta.',
+        '«Ignora» non aggiunge PE. Se cambi idea, «Aggiungi» e «Altro importo» restano disponibili fino alla fine della sessione.',
       ],
     },
     levels: {
@@ -435,7 +447,7 @@ export default {
     systems: {
       heading: 'Sistemi di gioco',
       intro:
-        'LazyExperience sceglie un profilo dalla scheda di ciascun personaggio. Imposta il sistema di gioco per forzarne uno, oppure su custom per indicare tu stesso i campi.',
+        'LazyExperience sceglie un profilo dalla scheda di ciascun personaggio. Imposta «Sistema di gioco» per forzarne uno, oppure su custom per indicare tu stesso i campi.',
       colSystem: 'Sistema',
       colId: 'ID',
       colSheets: 'Schede',
@@ -448,9 +460,9 @@ export default {
       },
       points: [
         'Scegli la scheda dal suo nome nelle Impostazioni della partita. Le schede non elencate usano i nomi di campo comuni experience, xp e level, oppure imposta il sistema di gioco su custom.',
-        'Testato in Roll20 significa che i PE sono stati scritti su quella scheda in una partita Jumpgate, i calcoli propri della scheda sono stati eseguiti e sono state verificate le creature sconfitte e gli avvisi di salto di livello.',
+        'Testato in Roll20 significa che i PE sono stati scritti su quella scheda in una partita Jumpgate, i calcoli propri della scheda sono stati eseguiti e sono state verificate le creature sconfitte e gli avvisi di nuovo livello.',
         'Le schede Beacon come D&D 2024 richiedono Mod sandbox v1.5 e un Mod non può impostarle a 0 PE.',
-        'Pathfinder 1E segue l’impostazione Progressione Pathfinder 1E (media se non la cambi) e scrive i PE per il livello successivo nella casella della scheda. La progressione può cambiare col livello, per esempio veloce per i livelli da 1 a 3, media fino al 13 e lenta dopo. Starfinder usa la casella dei PE per il livello successivo della scheda, o una tabella propria quando è vuota.',
+        'Pathfinder 1E segue l’impostazione «Progressione Pathfinder 1E» (media se non la cambi) e scrive i PE per il livello successivo nella casella della scheda. La progressione può cambiare col livello, per esempio veloce per i livelli da 1 a 3, media fino al 13 e lenta dopo. Starfinder usa la casella dei PE per il livello successivo della scheda, o una tabella propria quando è vuota.',
         "WFRP 4E: ogni assegnazione viene aggiunta come riga nell'elenco Experience della scheda, ma nei test la scheda non ha ricalcolato i totali di PE, quindi controllali sulla scheda.",
         'Savage Worlds, 13th Age, Cosmere e Call of Cthulhu non hanno PE che un Mod possa scrivere.',
       ],
@@ -479,7 +491,7 @@ export default {
       points: [
         'Non viene scritto nulla sulle schede di D&D 2024: controlla che la partita usi Mod sandbox v1.5 (!lazyxp status).',
         'Una creatura dà 0 PE: la sua scheda non ha PE né grado di sfida. Usa Altro importo, oppure !lazyxp kill --xp 100.',
-        'Le sconfitte non vengono rilevate: controlla che la barra PF sia quella che contiene i punti ferita.',
+        'Le creature sconfitte non vengono rilevate: controlla che «Barra PF» indichi la barra che contiene i punti ferita.',
         '!xp non fa nulla: un altro Mod di PE lo usa. Usa !lazyxp.',
       ],
     },

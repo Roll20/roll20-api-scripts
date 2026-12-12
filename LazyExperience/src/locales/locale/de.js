@@ -59,7 +59,7 @@ export default {
     exclude: 'Ausschließen',
     noXp: 'Keine EP',
     earnXp: 'Erhält EP',
-    include: 'Einschließen',
+    include: 'Aufnehmen',
     partyAdd: 'Auswahl zur Gruppe hinzufügen',
     partyRemove: 'Auswahl entfernen',
     addKill: '{xp} EP hinzufügen',
@@ -73,7 +73,7 @@ export default {
     reason: 'Grund (optional)',
     share: 'Anteil (1 = voll, 0,5 = halb)',
     confirmEnd: 'Die Sitzung beenden und die EP verteilen?',
-    trackPlan: 'Geschwindigkeiten und die Stufe, ab der jede gilt',
+    trackPlan: 'Aufstiegsgeschwindigkeiten und die Stufe, ab der jede gilt',
   },
   options: {
     yesNo: { yes: 'Ja', no: 'Nein' },
@@ -100,6 +100,16 @@ export default {
       sheet: 'Bogenfeld wie eingetragen',
     },
   },
+  // Names of the game system profiles that are not just a sheet's name.
+  systemNames: {
+    swade: 'Savage Worlds (Steigerungen)',
+    shadowrun5: 'Shadowrun 5E (Karma)',
+    shadowrun6: 'Shadowrun 6E (Karma)',
+    levelonly: '13th Age, Cosmere und andere Bögen nur mit Stufe',
+    cthulhu: 'Call of Cthulhu 7E (keine EP)',
+    generic: 'Anderer Bogen (übliche Feldnamen)',
+    custom: 'Eigene Felder',
+  },
   settings: {
     language: { label: 'Sprache', desc: 'Sprache für Chatkarten und Handouts.' },
     payout: {
@@ -107,7 +117,7 @@ export default {
       desc: 'end: Die EP sammeln sich im Sitzungspool und werden am Ende der Sitzung verteilt. instant: Jede Vergabe wird sofort aufgeteilt und ausgezahlt.',
     },
     updateSheets: {
-      label: 'Charakterbögen aktualisieren',
+      label: 'Bögen aktualisieren',
       desc: 'Schreibt die EP in die Charakterbögen. Ist die Option aus, werden die Summen nur verkündet.',
     },
     system: {
@@ -116,7 +126,7 @@ export default {
     },
     pf1Track: {
       label: 'Pathfinder-1E-Aufstieg',
-      desc: 'Die Aufstiegsgeschwindigkeit für Pathfinder-1E-Stufenaufstiege: fast, medium oder slow, oder Geschwindigkeiten, die je nach Stufe wechseln, etwa fast 1-3, medium 4-13, slow 14+. Die EP bis zur nächsten Stufe werden in das Feld des Bogens geschrieben. sheet: das Feld so verwenden, wie die SL es einträgt.',
+      desc: 'Die Aufstiegsgeschwindigkeit für Pathfinder-1E-Stufenaufstiege: fast, medium oder slow, oder Geschwindigkeiten, die je nach Stufe wechseln, etwa fast 1-3, medium 4-13, slow 14+. Die EP bis zur nächsten Stufe werden in das Feld des Bogens geschrieben. sheet: das Feld so verwenden, wie der SL es einträgt.',
     },
     roster: {
       label: 'Gruppe aus',
@@ -185,7 +195,7 @@ export default {
     },
     showReadyMessage: {
       label: 'Bereit-Meldung beim Laden anzeigen',
-      desc: 'Flüstert der SL bei jedem Start der Mod eine Karte mit den Schaltflächen Menü, Hilfe und Einstellungen. Standardmäßig aus.',
+      desc: 'Flüstert dem SL bei jedem Start des Mods eine Karte mit den Schaltflächen Menü, Hilfe und Einstellungen. Standardmäßig aus.',
     },
   },
   welcome: {
@@ -193,20 +203,20 @@ export default {
   },
   ready: {
     body: '{name} ist bereit.',
-    hint: 'Aktiviere „{setting}“ in den Einstellungen, um bei jedem Start der Mod eine Bereit-Karte zu sehen.',
+    hint: 'Aktiviere „{setting}“ in den Einstellungen, um bei jedem Start des Mods eine Bereit-Karte zu sehen.',
   },
   roster: {
     explain: {
       party: 'Charaktere, bei denen in Roll20 Party Member angehakt ist, teilen sich die EP.',
       players:
         'Von einem Spieler gesteuerte Charaktere teilen sich die EP. Hake bei Charakteren Party Member an, um stattdessen die Roll20-Gruppe zu verwenden.',
-      manual: 'Nur Charaktere, die du einschließt, teilen sich die EP.',
+      manual: 'Nur Charaktere, die du aufnimmst, teilen sich die EP.',
     },
     selectHint: 'Wähle zuerst Spielfiguren aus, um sie zur Gruppe hinzuzufügen oder zu entfernen.',
   },
   kills: {
     prompt: '{name} wurde besiegt. {xp} EP zur Sitzung hinzufügen?',
-    noXp: '{name} wurde besiegt, aber sein Bogen hat keinen EP-Wert.',
+    noXp: '{name} wurde besiegt, aber der Bogen enthält keinen EP-Wert.',
     reason: '{name} besiegt',
     result: {
       prompted: 'nachgefragt',
@@ -230,7 +240,7 @@ export default {
   end: {
     nothing: 'In dieser Sitzung wurden keine EP vergeben.',
     playerLine: '{name} erhält in dieser Sitzung {xp} EP.',
-    playerLineTotal: '{name} erhält in dieser Sitzung {xp} EP, insgesamt also {total} EP.',
+    playerLineTotal: '{name} erhält in dieser Sitzung {xp} EP und hat damit insgesamt {total} EP.',
     levelLine: '{name} hat Stufe {level} erreicht.',
     remainder:
       '{xp} EP ließen sich nicht gleichmäßig aufteilen und werden in die nächste Sitzung übernommen.',
@@ -242,16 +252,16 @@ export default {
   awardKinds: { pool: 'Sitzungs-EP', bonus: 'Bonus-EP', give: 'Vergebene EP' },
   messages: {
     saved: 'Gespeichert.',
-    aliasTaken: '{alias} ist {mods} überlassen. Verwende !lazyxp.',
+    aliasTaken: '{alias} bleibt {mods} überlassen. Verwende !lazyxp.',
     migrated:
       'Deine Einstellungen, Sitzungs-EP und zusätzlichen EP aus LazyExperience 0.1 wurden übernommen.',
     handouts: 'Die Handouts Help, Command Deck und Session Log wurden neu aufgebaut.',
-    noLog: 'Es wurde noch keine Sitzung beendet, daher gibt es kein Session Log.',
+    noLog: 'Es wurde noch keine Sitzung beendet, daher gibt es noch kein Sitzungsprotokoll.',
     poolAdded: '{xp} EP zur Sitzung hinzugefügt.',
     bonusAdded: '{xp} Bonus-EP für {names}.',
     killAdded: '{xp} EP für {name} zur Sitzung hinzugefügt.',
     killIgnored:
-      'Ignoriert: {name}. Es wurden keine EP hinzugefügt. Hinzufügen und Anderer Betrag funktionieren weiterhin, bis die Sitzung endet.',
+      'Ignoriert: {name}. Es wurden keine EP hinzugefügt. „EP hinzufügen“ und „Anderer Betrag“ funktionieren noch, bis die Sitzung endet.',
     killGone: 'Die EP für diesen Sieg wurden bereits hinzugefügt, oder die Sitzung ist beendet.',
     undone: '{xp} EP zurückgenommen ({reason}).',
     nothingToUndo: 'In dieser Sitzung gibt es nichts rückgängig zu machen.',
@@ -344,12 +354,13 @@ export default {
     set: 'Ändert eine Einstellung.',
     lang: 'Wählt die Sprache.',
     status: 'Zeigt Sandbox, Befehle und verwendete Spielsysteme.',
-    log: 'Link zum Handout Session Log.',
+    log: 'Verlinkt das Handout mit dem Sitzungsprotokoll.',
     journal: 'Baut die Handouts neu auf.',
     help: 'Zeigt diese Hilfe.',
     handouts: 'Mehr in den Handouts {help} und {deck}.',
   },
   deck: {
+    title: 'Befehlsdeck',
     session: 'Sitzung',
     sessionDesc: 'EP zur Sitzung hinzufügen, die Gruppe prüfen und die Sitzung beenden.',
     selected: 'Ausgewählte Spielfiguren',
@@ -362,7 +373,7 @@ export default {
   },
   handout: {
     versionLabel: 'Version',
-    subtitle: 'Sitzungserfahrung, fair aufgeteilt, auf jedem Charakterbogen',
+    subtitle: 'EP pro Sitzung, fair aufgeteilt, auf jedem Charakterbogen',
     footer: 'Schaltflächen für alle Befehle findest du im Handout {deck}.',
     overview: {
       heading: 'Überblick',
@@ -371,18 +382,18 @@ export default {
     quickStart: {
       heading: 'Schnellstart',
       steps: [
-        'Hake bei jedem Spielercharakter Party Member an (in den Einstellungen des Charakterfensters) oder lass es bleiben: Dann werden von Spielern gesteuerte Charaktere verwendet.',
+        'Hake bei jedem Spielercharakter Party Member an (in den Einstellungen des Charakterfensters) oder lass es weg: Dann zählen alle von Spielern gesteuerten Charaktere.',
         'Gib !lazyxp ein, um das Menü zu öffnen.',
-        'Wenn die Gruppe eine Kreatur besiegt, fragt dich ihr auf 0 fallender TP-Balken, ob ihre EP hinzugefügt werden sollen. Du kannst auch Spielfiguren auswählen und Besiegt: Auswahl drücken.',
-        'Füge EP für alles andere mit EP hinzufügen hinzu und Bonus-EP für einen Charakter mit Bonus: Auswahl.',
-        'Markiere Spieler, die die Sitzung verpasst haben, als Abwesend.',
-        'Drücke Sitzung beenden. Der Anteil jedes Spielers wird in seinen Bogen geschrieben, verkündet und dem Handout Session Log hinzugefügt.',
+        'Besiegt die Gruppe eine Kreatur und fällt ihr TP-Balken auf 0, wirst du gefragt, ob ihre EP hinzugefügt werden sollen. Du kannst auch Spielfiguren auswählen und „Besiegt: Auswahl“ drücken.',
+        'EP für alles andere vergibst du mit „EP hinzufügen“, Bonus-EP für einen einzelnen Charakter mit „Bonus: Auswahl“.',
+        'Markiere Spieler, die die Sitzung verpasst haben, mit „Abwesend“.',
+        'Drücke „Sitzung beenden“. Jeder Anteil wird auf den Bogen geschrieben, verkündet und im Sitzungsprotokoll-Handout festgehalten.',
       ],
     },
     commands: {
       heading: 'Befehle',
       intro:
-        'Jeder Befehl beginnt mit !lazyxp; {long} funktioniert ebenfalls, ebenso {short}, solange kein anderer EP-Mod es verwendet. Nur der SL kann sie nutzen.',
+        'Jeder Befehl beginnt mit !lazyxp; {long} funktioniert ebenfalls, ebenso {short}, solange kein anderer EP-Mod ihn verwendet. Nur der SL kann sie nutzen.',
       targets:
         'Befehle für Charaktere verwenden die ausgewählten Spielfiguren oder --ids gefolgt von durch Kommas getrennten Charakter- oder Spielfigur-IDs.',
       colCommand: 'Befehl',
@@ -393,21 +404,21 @@ export default {
       points: [
         'Automatisch: Ist in Roll20 (Jumpgate) irgendein Charakter als Party Member angehakt, teilt sich die Roll20-Gruppe die EP; andernfalls jeder von einem Spieler gesteuerte Charakter.',
         'Charaktere, die nur von „Allen Spielern“ gesteuert werden, etwa Hilfsfiguren, werden nicht mitgezählt.',
-        'Gruppe hinzufügen und Gruppe entfernen haken Party Member für die ausgewählten Charaktere an oder ab.',
-        'Ausschließen nimmt einen Charakter dauerhaft aus der Gruppe; Einschließen holt ihn zurück.',
+        '„Auswahl zur Gruppe hinzufügen“ und „Auswahl entfernen“ haken Party Member für die ausgewählten Charaktere an oder ab.',
+        '„Ausschließen“ nimmt einen Charakter dauerhaft aus der Gruppe; „Aufnehmen“ holt ihn zurück.',
+        '„Keine EP“ lässt einen Vertrauten, ein Haustier, ein Reittier oder einen Gefolgsmann in der Gruppe, gibt ihm aber keine EP: Er erhält keinen Anteil und keinen Bonus, und wird er besiegt, zählt das nie als besiegte Kreatur. „Erhält EP“ macht das rückgängig.',
         'Ein Charakter, der von mehreren Spielern gesteuert wird, zählt nur einmal.',
-        'Keine EP behält einen Vertrauten, ein Haustier, ein Reittier oder einen Gefolgsmann in der Gruppe, gibt ihm aber keine EP: Er erhält keinen Anteil und keinen Bonus, und seine Niederlage zählt nie als die einer Kreatur. Erhält EP macht das rückgängig.',
       ],
     },
     splitting: {
       heading: 'Die EP aufteilen',
       points: [
         'Die Sitzungs-EP werden durch die Anzahl der Anteile geteilt: einer pro Gruppenmitglied plus eventuelle zusätzliche Anteile.',
-        'Abwesende Charaktere erhalten die Einstellung Anteil für Abwesende (standardmäßig 0 %). Abwesenheit gilt für eine Sitzung.',
+        'Abwesende Charaktere erhalten so viel, wie die Einstellung „Anteil für Abwesende“ vorgibt (standardmäßig 0 %). Die Abwesenheit gilt nur für eine Sitzung.',
         'Ein Charakter kann einen anderen Anteil haben, zum Beispiel 0.5 für einen Gefährten.',
         'Bonus-EP gehen zusätzlich zu ihrem Anteil an die gewählten Charaktere.',
         'EP, die sich nicht gleichmäßig teilen lassen, werden in die nächste Sitzung übernommen.',
-        'Ist EP auszahlen auf instant gestellt, wird jede Vergabe sofort aufgeteilt und ausgezahlt.',
+        'Steht „EP auszahlen“ auf instant, wird jede Vergabe sofort aufgeteilt und ausgezahlt.',
       ],
     },
     kills: {
@@ -417,8 +428,8 @@ export default {
         'Änderungen durch TokenMod, den Bogen oder andere Mods über das verknüpfte Attribut werden ebenfalls bemerkt.',
         'Nur Spielfiguren von Charakteren außerhalb der Gruppe, die kein Spieler steuert, werden gezählt, und jede Spielfigur nur einmal pro Sitzung.',
         'Die EP stammen aus dem Bogen: dem EP-Wert der Kreatur oder ihrem Herausforderungsgrad.',
-        'SL fragen (die Voreinstellung) flüstert eine Abfrage mit Hinzufügen, Anderer Betrag und Ignorieren. Automatisch hinzufügen überspringt die Abfrage.',
-        'Ignorieren fügt keine EP hinzu. Wenn du es dir anders überlegst, funktionieren Hinzufügen und Anderer Betrag weiterhin, bis die Sitzung endet.',
+        '„SL fragen“ (die Voreinstellung) flüstert eine Abfrage mit „EP hinzufügen“, „Anderer Betrag“ und „Ignorieren“. „Automatisch hinzufügen“ überspringt die Abfrage.',
+        '„Ignorieren“ fügt keine EP hinzu. Wenn du es dir anders überlegst, funktionieren „EP hinzufügen“ und „Anderer Betrag“ noch, bis die Sitzung endet.',
       ],
     },
     levels: {
@@ -431,7 +442,7 @@ export default {
     systems: {
       heading: 'Spielsysteme',
       intro:
-        'LazyExperience wählt ein Profil anhand des Bogens jedes Charakters. Stelle das Spielsystem ein, um eines zu erzwingen, oder auf custom, um die Felder selbst zu benennen.',
+        'LazyExperience wählt ein Profil anhand des Bogens jedes Charakters. Stelle „Spielsystem“ ein, um eines zu erzwingen, oder auf custom, um die Felder selbst zu benennen.',
       colSystem: 'System',
       colId: 'ID',
       colSheets: 'Bögen',
@@ -446,7 +457,7 @@ export default {
         'Wähle den Bogen über seinen Namen in den Einstellungen des Spiels. Nicht aufgeführte Bögen verwenden die gängigen Feldnamen experience, xp und level, oder stelle das Spielsystem auf custom.',
         'In Roll20 getestet heißt: In einem Jumpgate-Spiel wurden EP auf diesen Bogen geschrieben, die eigenen Berechnungen des Bogens liefen, und besiegte Kreaturen sowie Stufenaufstiegs-Hinweise wurden geprüft.',
         'Beacon-Bögen wie D&D 2024 benötigen Mod sandbox v1.5, und ein Mod kann sie nicht auf 0 EP setzen.',
-        'Pathfinder 1E folgt der Einstellung Pathfinder-1E-Aufstieg (mittel, solange du sie nicht änderst) und schreibt die EP bis zur nächsten Stufe in das Feld des Bogens. Die Geschwindigkeit kann je nach Stufe wechseln, etwa schnell für die Stufen 1 bis 3, mittel bis 13 und danach langsam. Starfinder nutzt das Feld des Bogens für die EP bis zur nächsten Stufe, oder seine eigene Tabelle, wenn es leer ist.',
+        'Pathfinder 1E folgt der Einstellung „Pathfinder-1E-Aufstieg“ (mittel, solange du sie nicht änderst) und schreibt die EP bis zur nächsten Stufe in das Feld des Bogens. Die Geschwindigkeit kann je nach Stufe wechseln, etwa schnell für die Stufen 1 bis 3, mittel bis 13 und danach langsam. Starfinder nutzt das Feld des Bogens für die EP bis zur nächsten Stufe, oder seine eigene Tabelle, wenn es leer ist.',
         'WFRP 4E: Jede Vergabe wird als Zeile in die Experience-Liste des Bogens eingetragen, aber der Bogen hat seine EP-Summen beim Testen nicht neu berechnet; prüfe sie daher auf dem Bogen.',
         'Savage Worlds, 13th Age, Cosmere und Call of Cthulhu haben keine EP, die ein Mod schreiben könnte.',
       ],
@@ -460,7 +471,7 @@ export default {
       colDesc: 'Was sie tut',
     },
     upgrading: {
-      heading: 'Update von 0.1',
+      heading: 'Umstieg von 0.1',
       points: [
         'Einstellungen, Sitzungs-EP und zusätzliche EP pro Charakter aus 0.1 werden beim ersten Start von 1.0 übernommen.',
         'Spieler oder Charaktere, die nicht aktiv waren, werden aus der Gruppe ausgeschlossen.',
@@ -475,7 +486,7 @@ export default {
       points: [
         'Es wird nichts in D&D-2024-Bögen geschrieben: Prüfe, ob das Spiel Mod sandbox v1.5 verwendet (!lazyxp status).',
         'Eine Kreatur gibt 0 EP: Ihr Bogen hat weder EP noch Herausforderungsgrad. Nutze Anderer Betrag oder !lazyxp kill --xp 100.',
-        'Siege werden nicht bemerkt: Prüfe, ob der TP-Balken der Balken mit den Trefferpunkten ist.',
+        'Besiegte Kreaturen werden nicht bemerkt: Prüfe, ob „TP-Balken“ der Balken mit den Trefferpunkten ist.',
         '!xp tut nichts: Ein anderer EP-Mod verwendet es. Nutze !lazyxp.',
       ],
     },
@@ -488,7 +499,7 @@ export default {
       colCode: 'Code',
     },
     credits: {
-      heading: 'Danksagung',
+      heading: 'Mitwirkende',
       original: 'Erstellt von',
       maintainer: 'Neu geschrieben und gepflegt von',
       support: 'Fehlermeldungen und Ideen sind im Roll20-Forum willkommen.',

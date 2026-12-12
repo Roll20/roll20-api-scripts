@@ -19,7 +19,7 @@ export default {
   menu: {
     session: 'Játékalkalom',
     pool: 'Alkalom XP',
-    payout: 'Kifizetve',
+    payout: 'Kifizetés',
     shares: 'Részek',
     perShare: 'XP részenként',
     party: 'Csapat ({source})',
@@ -63,7 +63,7 @@ export default {
     partyAdd: 'Kijelöltek a csapatba',
     partyRemove: 'Kijelöltek eltávolítása',
     addKill: '{xp} XP hozzáadása',
-    otherXp: 'Más mennyiség',
+    otherXp: 'Más összeg',
     ignore: 'Mellőzés',
     trackPlan: 'Vegyes',
     hideReady: 'Elrejtés betöltéskor',
@@ -84,7 +84,7 @@ export default {
       players: 'A játékosok karakterei',
       manual: 'A játékmester választja',
     },
-    killMode: { prompt: 'Rákérdez a játékmesternél', auto: 'Automatikus hozzáadás', off: 'Ki' },
+    killMode: { prompt: 'Kérdés a játékmesternek', auto: 'Automatikus hozzáadás', off: 'Ki' },
     announce: {
       public: 'Mindenki',
       whisper: 'Az érintett játékosok',
@@ -105,11 +105,20 @@ export default {
       sheet: 'A lap mezője beírt értékkel',
     },
   },
+  systemNames: {
+    swade: 'Savage Worlds (fejlődések)',
+    shadowrun5: 'Shadowrun 5E (karma)',
+    shadowrun6: 'Shadowrun 6E (karma)',
+    levelonly: '13th Age, Cosmere és más, csak szintet használó lapok',
+    cthulhu: 'Call of Cthulhu 7E (nincs XP)',
+    generic: 'Más lap (gyakori mezőnevek)',
+    custom: 'Egyéni mezők',
+  },
   settings: {
     language: { label: 'Nyelv', desc: 'A csevegőkártyák és a handoutok nyelve.' },
     payout: {
       label: 'XP kifizetése',
-      desc: 'end: az XP az alkalom készletében gyűlik, és az alkalom végén osztják szét. instant: minden jutalom azonnal elosztásra és kifizetésre kerül.',
+      desc: 'end: az XP az alkalom készletében gyűlik, és az alkalom végén osztják szét. instant: minden jutalmat azonnal szétoszt és kifizet.',
     },
     updateSheets: {
       label: 'Karakterlapok frissítése',
@@ -121,7 +130,7 @@ export default {
     },
     pf1Track: {
       label: 'Pathfinder 1E haladási ütem',
-      desc: 'Az XP haladási üteme a Pathfinder 1E szintlépéseihez: fast, medium vagy slow, vagy szintenként változó ütemek, például fast 1-3, medium 4-13, slow 14+. A következő szinthez kellő XP a lap mezőjébe kerül. sheet: a mezőt úgy használja, ahogy a KM beírja.',
+      desc: 'Az XP haladási üteme a Pathfinder 1E szintlépéseihez: fast, medium vagy slow, vagy szintenként változó ütemek, például fast 1-3, medium 4-13, slow 14+. A következő szinthez kellő XP a lap mezőjébe kerül. sheet: a mezőt úgy használja, ahogy a játékmester beírja.',
     },
     roster: {
       label: 'Csapat forrása',
@@ -141,7 +150,7 @@ export default {
     },
     killMode: {
       label: 'Legyőzött lények',
-      desc: 'prompt: rákérdez a játékmesternél, mielőtt hozzáadja a lény XP-jét. auto: azonnal hozzáadja. off: nem figyeli a tokeneket.',
+      desc: 'prompt: megkérdezi a játékmestert, mielőtt hozzáadja a lény XP-jét. auto: azonnal hozzáadja. off: nem figyeli a tokeneket.',
     },
     killBar: {
       label: 'HP-sáv figyelése',
@@ -197,7 +206,7 @@ export default {
     body: 'Köszönjük, hogy telepítetted a(z) {name} Modot. Nyisd meg a Csapat kártyát, és nézd meg, kik osztoznak az XP-n, majd játék közben használd a menüt.',
   },
   ready: {
-    body: 'A(z) {name} készen áll.',
+    body: 'A(z) {name} használatra kész.',
     hint: 'Kapcsold be a(z) „{setting}” beállítást, hogy a Mod minden indulásakor készenléti kártyát láss.',
   },
   roster: {
@@ -249,13 +258,13 @@ export default {
     saved: 'Mentve.',
     aliasTaken: 'Az {alias} a következőé: {mods}. Használd a !lazyxp parancsot.',
     migrated: 'A LazyExperience 0.1 beállításai, alkalom-XP-je és extra XP-je átkerült.',
-    handouts: 'A Súgó, a Command Deck és az Alkalomnapló handoutok újra elkészültek.',
+    handouts: 'A Help, a Command Deck és a Session Log handout újra elkészült.',
     noLog: 'Még nem ért véget alkalom, ezért nincs Alkalomnapló.',
     poolAdded: '{xp} XP hozzáadva az alkalomhoz.',
     bonusAdded: '{xp} bónusz XP: {names}.',
     killAdded: '{xp} XP hozzáadva az alkalomhoz ({name}).',
     killIgnored:
-      'Mellőzve: {name}. Nem lett XP hozzáadva. A Hozzáadás és a Más mennyiség az alkalom végéig továbbra is működik.',
+      'Mellőzve: {name}. Nem lett XP hozzáadva. A Hozzáadás és a Más összeg az alkalom végéig továbbra is működik.',
     killGone: 'Ennek a legyőzésnek az XP-jét már hozzáadták, vagy az alkalma véget ért.',
     undone: 'Visszavonva {xp} XP ({reason}).',
     nothingToUndo: 'Ebben az alkalomban nincs mit visszavonni.',
@@ -276,19 +285,19 @@ export default {
   },
   warnings: {
     sandbox:
-      'Egyes karakterek Beacon lapot használnak (például D&D 2024), amelyet a Mod sandbox csak v1.5-ben tud olvasni és írni. Válaszd a sandbox v1.5-öt a játék Mod beállításaiban.',
+      'Egyes karakterek Beacon lapot használnak (például D&D 2024), amelyet a Mod-homokozó csak a v1.5-ös változatban tud olvasni és írni. Válaszd a v1.5-ös homokozót a játék Mod-beállításaiban.',
     partyLegacy:
       'A Roll20 csapat Jumpgate-funkció; ebben a játékban a mod saját csapatlistát vezet.',
-    nobodyToPay: 'Senki sincs a csapatban, ezért {xp} XP később kerül felhasználásra.',
+    nobodyToPay: 'Senki sincs a csapatban, így {xp} XP későbbre marad.',
     negativeInstant:
       'Az XP kifizetése azonnali, ezért nincs alkalom XP, amiből levonni lehetne. Egy karakter javításához használd a give parancsot negatív összeggel.',
     write: {
       zero: '{name}: a lapot Modból nem lehet 0 XP-re állítani. Módosítsd a lapon.',
-      sandbox: '{name}: ennek a lapnak az XP frissítéséhez Mod sandbox v1.5 szükséges.',
+      sandbox: '{name}: ennek a lapnak az XP frissítéséhez v1.5-ös Mod-homokozó szükséges.',
       xpless: '{name}: ez a játékrendszer nem használ XP-t (vagy a lap maga számolja ki).',
       noField:
         '{name}: ehhez a laphoz nem ismert XP-mező. Állítsd a Játékrendszert custom-ra, és add meg a mező nevét.',
-      error: '{name}: a lapot nem sikerült {xp} XP-vel frissíteni. Nézd meg a Mod konzolt.',
+      error: '{name}: a lapot nem sikerült {xp} XP-vel frissíteni. Nézd meg a Mod-konzolt.',
     },
   },
   errors: {
@@ -301,13 +310,13 @@ export default {
     badValue: '"{value}" nem érvényes érték ehhez: {name}.',
     badXp: 'Az XP-t egész számként add meg, például 250.',
     xpTooHigh: 'Ez túl sok XP. Egyszerre legfeljebb {max} adható.',
-    badShare: 'A részt 0 és 10 közötti számként add meg, például 0.5 vagy 50%.',
+    badShare: 'A részt 0 és 10 közötti számként add meg, például 0,5 vagy 50%.',
     noCharacters: 'Jelölj ki karaktereket ábrázoló tokeneket, vagy használd a --ids kapcsolót.',
-    noTokens: 'Először jelöld ki a legyőzött tokeneket, vagy használd a --ids kapcsolót.',
+    noTokens: 'Először jelöld ki a legyőzött lények tokenjeit, vagy használd a --ids kapcsolót.',
   },
   status: {
     version: 'Verzió',
-    sandbox: 'Mod sandbox',
+    sandbox: 'Mod-homokozó',
     beacon: 'Beacon lapok olvashatók',
     commands: 'Parancsok',
     profiles: 'Használt játékrendszerek',
@@ -330,10 +339,10 @@ export default {
     give: 'XP azonnali kifizetése a kijelölt karaktereknek.',
     kill: 'A kijelölt tokenek legyőzöttnek számítanak, és az XP-jük hozzáadódik.',
     killConfirm:
-      'Egy legyőzött lény XP-jének hozzáadása (a kérdés gombja), igény szerint más mennyiséggel.',
+      'Egy legyőzött lény XP-jének hozzáadása (a kérdés gombja), igény szerint más összeggel.',
     absent: 'A kijelölt karakterek távolinak jelölése ebben az alkalomban.',
     present: 'A kijelölt karakterek újra jelenlévőnek jelölése.',
-    noxp: 'A kijelölt karakterek megjelölése XP-t nem kapóként, például familiárisok, háziállatok, hátasok és követők; az earn újra XP-t ad nekik.',
+    noxp: 'A kijelölt karakterek kizárása az XP-ből, például familiárisok, háziállatok, hátasok és követők esetén; az earn újra XP-t ad nekik.',
     share: 'A kijelölt karakterek részének beállítása (1 = teljes).',
     exclude: 'Karakterek kihagyása a csapatból, vagy újbóli felvétele.',
     undo: 'A legutóbbi jutalom visszavonása, ha még nem lett kifizetve.',
@@ -346,13 +355,14 @@ export default {
     settings: 'A beállításkártya megjelenítése.',
     set: 'Beállítás módosítása.',
     lang: 'Nyelv kiválasztása.',
-    status: 'A sandbox, a parancsok és a használt játékrendszerek megjelenítése.',
+    status: 'A Mod-homokozó, a parancsok és a használt játékrendszerek megjelenítése.',
     log: 'Hivatkozás az Alkalomnapló handoutra.',
-    journal: 'A handoutok újraépítése.',
+    journal: 'A handoutok újbóli létrehozása.',
     help: 'Ennek a súgónak a megjelenítése.',
     handouts: 'Bővebben a {help} és a {deck} handoutban.',
   },
   deck: {
+    title: 'Parancspanel',
     session: 'Játékalkalom',
     sessionDesc: 'XP hozzáadása az alkalomhoz, a csapat ellenőrzése és az alkalom lezárása.',
     selected: 'Kijelölt tokenek',
@@ -366,11 +376,11 @@ export default {
   },
   handout: {
     versionLabel: 'Verzió',
-    subtitle: 'Alkalmankénti tapasztalat, igazságosan elosztva, bármilyen karakterlapon',
+    subtitle: 'Igazságosan elosztott tapasztalat minden alkalom után, bármilyen karakterlapon',
     footer: 'Az összes parancs gombjai a {deck} handoutban vannak.',
     overview: {
       heading: 'Áttekintés',
-      body: 'A LazyExperience összegyűjti az alkalom során szerzett tapasztalati pontokat, elosztja őket a csapat tagjai között, és ráírja a karakterlapokra. Olvassa és írja a D&D 2024 lapot, valamint a régebbi és más lapokat, használja a Roll20 saját csapatát, észreveszi a legyőzött lényeket, kezeli a távollévő játékosokat és a bónusz XP-t, bejelenti a szintlépéseket, és naplót vezet minden alkalomról.',
+      body: 'A LazyExperience összegyűjti az alkalom során szerzett tapasztalati pontokat, elosztja őket a csapat tagjai között, és ráírja a karakterlapokra. Olvassa és írja a D&D 2024 lapot, valamint a régebbi és más lapokat, használja a Roll20 saját csapatát, figyeli a legyőzött lényeket, kezeli a távollévő játékosokat és a bónusz XP-t, bejelenti a szintlépéseket, és naplót vezet minden alkalomról.',
     },
     quickStart: {
       heading: 'Gyors kezdés',
@@ -379,8 +389,8 @@ export default {
         'A menü megnyitásához írd be: !lazyxp.',
         'Ha a csapat legyőz egy lényt, a HP-sávjának 0-ra csökkenése rákérdez, hogy hozzáadod-e az XP-jét. Tokeneket is kijelölhetsz, és megnyomhatod a Legyőzve: kijelöltek gombot.',
         'Bármi másért az XP hozzáadása gombbal adhatsz XP-t, egy karakternek pedig a Bónusz: kijelöltek gombbal bónusz XP-t.',
-        'Jelöld Távol-nak azokat a játékosokat, akik kihagyták az alkalmat.',
-        'Nyomd meg az Alkalom lezárása gombot. Mindenki része rákerül a lapjára, bejelentésre kerül, és bekerül az Alkalomnapló handoutba.',
+        'A Távol gombbal jelöld meg azokat a játékosokat, akik kihagyták az alkalmat.',
+        'Nyomd meg az Alkalom lezárása gombot. Mindenki része felkerül a lapjára, a Mod bejelenti, és beírja az Alkalomnapló handoutba.',
       ],
     },
     commands: {
@@ -396,11 +406,11 @@ export default {
       heading: 'A csapat',
       points: [
         'Automatikus: ha bármelyik karaktert Party Member-nek jelölték a Roll20-ban (Jumpgate), az XP-n a Roll20 csapat osztozik; különben minden, játékos által irányított karakter.',
-        'Azok a karakterek, amelyeket csak az "All players" irányít, például segédtokenek, nem számítanak.',
-        'A csapathoz adás és a csapatból eltávolítás be- vagy kikapcsolja a Party Member jelölést a kijelölt karaktereknél.',
+        'Azok a karakterek, amelyeket csak az „All players” irányít, például segédtokenek, nem számítanak.',
+        'A party add és a party remove parancs be- vagy kikapcsolja a Party Member jelölést a kijelölt karaktereknél.',
         'A Kihagyás végleg kiveszi a karaktert a csapatból; a Felvétel visszateszi.',
         'A több játékos által irányított karakter egyszer számít.',
-        'A Nincs XP a csapatban tartja a familiárist, háziállatot, hátast vagy követőt, de nem ad neki XP-t: nem kap részt, nem kap bónuszt, és a legyőzése sosem számít lényként. A Kap XP-t visszavonja ezt.',
+        'A Nincs XP a csapatban tartja a familiárist, háziállatot, hátast vagy követőt, de nem ad neki XP-t: nem kap részt, nem kap bónuszt, és a legyőzése sosem számít legyőzött lénynek. A Kap XP-t visszavonja ezt.',
       ],
     },
     splitting: {
@@ -408,21 +418,21 @@ export default {
       points: [
         'Az alkalom XP-jét a részek számával osztja el: csapattagonként egy, plusz az esetleges extra részek.',
         'A távollévő karakterek a Távollévők része beállítás szerinti hányadot kapják (alapértelmezés szerint 0%). A távollét egy alkalomig tart.',
-        'Egy karakternek lehet más része is, például 0,5 egy segédnek.',
+        'Egy karakternek lehet más része is, például 0,5 egy segítőtársnak.',
         'A bónusz XP a kiválasztott karaktereknek jár a részesedésükön felül.',
         'Az egyenlően nem osztható XP átkerül a következő alkalomra.',
-        'Ha az XP kifizetése instant, minden jutalom azonnal szétosztásra és kifizetésre kerül.',
+        'Ha az XP kifizetése instant, a Mod minden jutalmat azonnal szétoszt és kifizet.',
       ],
     },
     kills: {
       heading: 'Legyőzött lények',
       points: [
         'Egy lény legyőzöttnek számít, ha a HP-sávja 0-ra csökken, ha felkerül a legyőzött jelölő, vagy ha a DeathTracker halottnak jelöli.',
-        'A TokenMod, a karakterlap vagy más Modok által a kapcsolt attribútumon keresztül végzett változásokat is észreveszi.',
+        'A TokenMod, a karakterlap vagy más Modok által a kapcsolt attribútumon keresztül végzett változásokat is érzékeli.',
         'Csak a csapaton kívüli, játékos által nem irányított karakterek tokenjei számítanak, és minden token alkalmanként csak egyszer.',
         'Az XP a lapról származik: a lény XP-értéke vagy a kihívási értéke.',
-        'A Rákérdez a játékmesternél (alapértelmezés) suttogva küld egy kérdést Hozzáadás, Más mennyiség és Mellőzés gombokkal. Az Automatikus hozzáadás kihagyja a kérdést.',
-        'A Mellőzés nem ad hozzá XP-t. Ha meggondolod magad, a Hozzáadás és a Más mennyiség az alkalom végéig továbbra is működik.',
+        'A Kérdés a játékmesternek (alapértelmezés) suttogva küld egy kérdést Hozzáadás, Más összeg és Mellőzés gombokkal. Az Automatikus hozzáadás kihagyja a kérdést.',
+        'A Mellőzés nem ad hozzá XP-t. Ha meggondolod magad, a Hozzáadás és a Más összeg az alkalom végéig továbbra is működik.',
       ],
     },
     levels: {
@@ -449,7 +459,7 @@ export default {
       points: [
         'A lapot a neve alapján válaszd ki a játék Beállításaiban. A listán nem szereplő lapok a gyakori experience, xp és level mezőneveket használják, vagy állítsd a Játékrendszert custom-ra.',
         'A „Roll20-ban tesztelve” azt jelenti, hogy XP-t írtak arra a lapra egy Jumpgate-játékban, lefutottak a lap saját számításai, és ellenőrizték a legyőzött lényeket és a szintlépési értesítéseket.',
-        'A Beacon lapokhoz, például a D&D 2024-hez, Mod sandbox v1.5 kell, és Modból nem lehet őket 0 XP-re állítani.',
+        'A Beacon lapokhoz, például a D&D 2024-hez, v1.5-ös Mod-homokozó kell, és Modból nem lehet őket 0 XP-re állítani.',
         'A Pathfinder 1E a Pathfinder 1E haladási ütem beállítást követi (közepes, ha nem módosítod), és a következő szinthez kellő XP-t a lap mezőjébe írja. Az ütem szintenként változhat, például gyors az 1–3. szinten, közepes a 13.-ig, utána lassú. A Starfinder a lap „XP a következő szintig” mezőjét használja, vagy a saját táblázatát, ha a mező üres.',
         'WFRP 4E: minden jutalom egy sorként kerül a lap Experience listájára, de a lap tesztelés közben nem számolta újra az XP-összegeit, ezért ellenőrizd őket a lapon.',
         'A Savage Worlds, a 13th Age, a Cosmere és a Call of Cthulhu esetében nincs XP, amit egy Mod írhatna.',
@@ -477,9 +487,9 @@ export default {
     troubleshooting: {
       heading: 'Hibaelhárítás',
       points: [
-        'A D&D 2024 lapokra nem íródik semmi: ellenőrizd, hogy a játék Mod sandbox v1.5-öt használ-e (!lazyxp status).',
-        'Egy lény 0 XP-t ad: a lapján nincs XP vagy kihívási érték. Használd a Más mennyiség gombot, vagy a !lazyxp kill --xp 100 parancsot.',
-        'A legyőzéseket nem veszi észre: ellenőrizd, hogy a HP-sáv az életerőpontokat tartalmazó sáv-e.',
+        'A D&D 2024 lapokra nem íródik semmi: ellenőrizd, hogy a játék a v1.5-ös Mod-homokozót használja-e (!lazyxp status).',
+        'Egy lény 0 XP-t ad: a lapján nincs XP vagy kihívási érték. Használd a Más összeg gombot, vagy a !lazyxp kill --xp 100 parancsot.',
+        'A Mod nem érzékeli a legyőzéseket: ellenőrizd, hogy a HP-sáv az életerőpontokat tartalmazó sáv-e.',
         'A !xp nem csinál semmit: egy másik XP Mod használja. Használd a !lazyxp parancsot.',
       ],
     },
@@ -487,9 +497,9 @@ export default {
       heading: 'Nyelvek',
       body: 'A nyelvet a !lazyxp lang paranccsal választhatod. A csevegőkártyák és a handoutok azonnal változnak.',
       switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
-      colName: 'Nyelv',
-      colNative: 'Eredeti név',
       colCode: 'Kód',
+      colName: 'Nyelv',
+      colNative: 'Saját nyelvén',
     },
     credits: {
       heading: 'Közreműködők',
