@@ -196,11 +196,12 @@ test('buttons line up: one height per card, settings in one fixed-width column, 
       assert.ok(['120px', '50.00%', ''].includes(cell.width), `${name}: ${cell.width}`);
     }
   }
-  // The settings card has the long value constitution_save_mod, which wraps:
-  // every button on the card is two lines high.
+  // The settings card has the long value constitution_save_mod: it is drawn a
+  // little smaller so that it stays whole, and the buttons stay one line high.
   const settings = buttonCells(cards[0][1]);
   assert.ok(settings.filter((c) => c.width === '120px').length >= 10);
-  assert.ok(Number.parseFloat(settings[0].height) > 2);
+  assert.ok(Number.parseFloat(settings[0].height) < 2);
+  assert.match(cards[0][1], /font-size:0\.(6[89]|[78]\d)em;[^"]*">constitution_save_mod</);
   assert.doesNotMatch(cards[0][1], /…/);
 
   // Handouts: the Command Deck's groups are three-column grids with one height,

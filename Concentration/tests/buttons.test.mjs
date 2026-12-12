@@ -10,7 +10,8 @@ test('a label takes more lines in a narrow button, and wide scripts take more th
   assert.equal(lines('Status', 120), 1);
   assert.equal(lines('Auto Roll Save is On', 60) > 1, true);
   assert.equal(lines('集中状態の一覧', 60) > lines('abcdefg', 60), true);
-  assert.equal(lines('constitution_save_mod', 120), 2, 'one long word wraps inside itself');
+  assert.equal(lines('constitution_save_mod', 120), 1, 'a long word shrinks to stay whole');
+  assert.equal(lines('constitution_saving_throw_modifier', 120), 2, 'one too long still wraps');
   assert.equal(buttonLines([null, undefined], 120), 1);
 });
 
@@ -41,4 +42,12 @@ test('locale codes are matched whatever their case, and unknown ones refused', (
   assert.equal(normalizeLocale('EN'), 'en-US');
   assert.equal(normalizeLocale('klingon'), '');
   assert.equal(normalizeLocale(undefined), '');
+});
+
+test('a long word shrinks a little to stay whole in a narrow button, other labels do not', () => {
+  const html = (label) => buildButtonRows([{ label: 'x', buttons: [button(label, '!x')] }]);
+  assert.match(html('Settings'), /font-size:0\.9em/);
+  const german = /font-size:(0\.\d+)em;line-height/.exec(html('Einstellungsübersicht'));
+  assert.ok(german && Number(german[1]) < 0.9 && Number(german[1]) >= 0.67, german?.[1]);
+  assert.match(html('設定を変更する長いラベル'), /font-size:0\.9em/, 'CJK wraps between letters');
 });

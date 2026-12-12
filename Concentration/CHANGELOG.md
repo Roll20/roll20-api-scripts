@@ -32,6 +32,7 @@ Concentration gets the house look shared by MidNiteShadow7's Mods: an optional r
 - Every translation reviewed and rewritten. The 1.1.0 machine translations had mistakes such as German "Gleichstrom" (direct current) for DC, "Constitution" as a country's constitution, "Roll" as a paper roll and "save" as saving a file. Each language now uses its own D&D terms (for example SG, DD or CD for DC), one form of address throughout, and the exact button and setting names wherever the text mentions them.
 - In Hebrew, whole chat cards, one-line messages, warnings and errors now read from right to left; before, only the body of a card did. Values and buttons sit opposite their labels, and commands and signed numbers such as +3 stay left to right, in chat and in the Help handout.
 - The Language setting refuses names built into JavaScript, such as `constructor`, as it does any other unknown language.
+- A long word in a narrow button, such as German "Einstellungen" or the attribute constitution_save_mod, is drawn a little smaller so that it stays whole; before, it broke in the middle. Chinese, Japanese and Korean labels, which wrap between letters, are unchanged.
 - `!concentration end` with a name built into JavaScript, such as `constructor`, now says that the token is not concentrating; before, it announced that "Object" had stopped.
 
 ## [1.1.0] - 2026-11-21
