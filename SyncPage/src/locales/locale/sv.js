@@ -19,7 +19,7 @@ export default {
   },
   ready: {
     body: 'SyncPage {version} är redo.',
-    hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+    hint: 'Slå på "{setting}" under Inställningar för att se ett litet redo-kort varje gång API-sandlådan startar.',
   },
   messages: {
     migrated:
@@ -55,9 +55,9 @@ export default {
     layoutSaved: 'Sparade var {count} spelare är.',
     layoutRestored: 'Flyttade tillbaka {count} spelare.',
     layoutReset: 'Den sparade fördelningen rensades.',
-    unlinked: '{count} objekt avlänkades. De finns bara kvar på den här sidan.',
+    unlinked: 'Länken togs bort för {count} objekt. De finns bara kvar på den här sidan.',
     paused:
-      'Speglingen för "{name}" är pausad. Ändringar stannar på sidan där de görs tills du fortsätter.',
+      'Speglingen för "{name}" är pausad. Ändringar stannar på sidan där de görs tills du återupptar den.',
     resumed: 'Speglingen för "{name}" är på igen. {count} skillnad(er) hittades.',
     settingsReset: 'Inställningarna har återställts till standard.',
     resetMoved: 'Använd {command} för att återställa standardinställningarna.',
@@ -146,7 +146,7 @@ export default {
   age: {
     now: 'nyss',
     minutes: 'för {count} min sedan',
-    hours: 'för {count} h sedan',
+    hours: 'för {count} tim sedan',
     days: 'för {count} dagar sedan',
   },
   types: {
@@ -210,7 +210,7 @@ export default {
     keepHere: 'Behåll här',
     copyAll: 'Kopiera alla',
     keepAll: 'Behåll alla här',
-    unlink: 'Avlänka',
+    unlink: 'Ta bort länk',
     rebuild: 'Bygg om handouts',
   },
   settings: {
@@ -226,7 +226,7 @@ export default {
     playerMenu: 'Vem får öppna spelarkortet',
     recycleSize: 'Papperskorgens storlek',
     language: 'Språk',
-    showReadyMessage: 'Visa klar-meddelandet vid laddning',
+    showReadyMessage: 'Visa redo-meddelandet vid laddning',
     groupHint:
       'Inställningarna här gäller bara den här gruppen. "Använd global" går tillbaka till huvudinställningen.',
     override: 'den här gruppen',
@@ -234,7 +234,7 @@ export default {
   },
   settingsHelp: {
     deleteMode:
-      'Överallt: raderar du på en sida raderas alla kopior. Bara källsidan: bara raderingar på källsidan sprids. Avlänka: sprids aldrig. Fråga: viskar ett val.',
+      'Överallt: raderar du på en sida raderas alla kopior. Bara källsidan: bara raderingar på källsidan sprids. Ta bort länk: raderingar sprids aldrig. Fråga: SL får ett val viskat till sig.',
     hideMode:
       'SL-lager: kopian flyttas till SL-lagret. Ta bort: kopian raderas och skapas igen när den visas, så inget finns kvar för spelarna att hitta.',
     pairLeftovers:
@@ -254,12 +254,12 @@ export default {
     recycleSize: 'Hur många borttagningar varje grupp sparar för Ångra.',
     language: 'Språk för menyer, meddelanden och handouts.',
     showReadyMessage:
-      'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
+      'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
   },
   options: {
-    deleteMode: { all: 'Överallt', source: 'Bara källsidan', unlink: 'Avlänka', ask: 'Fråga' },
+    deleteMode: { all: 'Överallt', source: 'Bara källsidan', unlink: 'Ta bort länk', ask: 'Fråga' },
     hideMode: { gmlayer: 'SL-lager', remove: 'Ta bort' },
-    pairLeftovers: { ask: 'Fråga', copy: 'Kopiera', leave: 'Lämna' },
+    pairLeftovers: { ask: 'Fråga', copy: 'Kopiera', leave: 'Låt vara' },
     newObjects: { mirror: 'Spegla', sourceOnly: 'Bara källan' },
     localProps: {
       gmnotes: 'SL-anteckningar',
@@ -303,7 +303,7 @@ export default {
     groupDelete: 'Radera en grupp (frågar först). Objekten finns kvar.',
     players:
       'Visa vem som är på vilken sida, med knappar för att flytta dem och för att dölja eller visa de markerade tokens per sida.',
-    move: 'Flytta en spelare till en sida (dela upp gruppen).',
+    move: 'Flytta en spelare till en sida (dela upp sällskapet).',
     moveAll: 'Flytta alla spelare i gruppen till en sida och kom ihåg var de var.',
     layout: 'Kom ihåg eller återställ vilken sida varje spelare är på.',
     hide: 'Dölj de markerade objektens kopior: här, på de andra sidorna, överallt eller på namngivna sidor.',
@@ -325,6 +325,7 @@ export default {
     footer: 'Handouten {help} förklarar allt; {deck} har knappar.',
   },
   deck: {
+    title: 'Kommandopanel',
     menuTitle: 'Meny',
     menuDesc: 'Huvudmenyn, spelare och inställningar.',
     groupsTitle: 'Grupper',
@@ -337,11 +338,11 @@ export default {
   },
   handout: {
     versionLabel: 'Version',
-    subtitle: 'Länkade sidor för uppdelade grupper',
+    subtitle: 'Länkade sidor när sällskapet delar på sig',
     footer: 'Öppna {deck} för knappar.',
     overview: {
       heading: 'Översikt',
-      body: 'SyncPage håller sidor i takt. Sidor i en synkgrupp delar tokens, ritningar, väggar, dörrar, fönster, text och sidinställningar: det som ändras på en sida ändras på de andra. Med Roll20:s dela upp gruppen placerar du spelare på olika kopior och döljer eller visar sedan saker per kopia, så att varje spelare bara ser det deras rollperson ska se.',
+      body: 'SyncPage håller sidor i synk. Sidor i en synkgrupp delar tokens, ritningar, väggar, dörrar, fönster, text och sidinställningar: det som ändras på en sida ändras på de andra. Med Roll20:s funktion för att dela upp sällskapet placerar du spelare på olika kopior och döljer eller visar sedan saker per kopia, så att varje spelare bara ser det deras rollperson ska se.',
       why: 'Roll20 kan inte dölja ett objekt för bara vissa spelare på en sida. Dynamisk belysning ger varje token egen syn, men inte "den här SLP:n är osynlig bara för tjuven". Speglade sidor gör det.',
     },
     quickStart: {
@@ -350,7 +351,7 @@ export default {
         'Gå till din kartsida och skriv !syncpage, klicka sedan på "Skapa grupp av sidan".',
         'Använd Roll20:s Duplicera sida på den sidan (sidkortets meny). Den kopierar bilder från marknadsplatsen, vilket API:et inte kan.',
         'Gå till kopian och klicka på "Lägg till sidan i en grupp". SyncPage parar ihop objekten som matchar och kopierar det som saknas.',
-        'Öppna Spelare för att flytta spelare till kopian, markera sedan tokens och dölj dem på en sida.',
+        'Öppna spelarkortet för att flytta spelare till kopian, markera sedan tokens och dölj dem på en sida.',
       ],
     },
     mirroring: {
@@ -361,14 +362,14 @@ export default {
         'Sidinställningar som belysning, rutnät och storlek, om de inte är avstängda eller behålls per sida.',
         'Lager kan undantas per grupp, och token-egenskaper som syn kan behållas per sida.',
         'Ändringar som andra Mods gör via TokenMod speglas också. Andra Mods kan anropa SyncPage.notify; reparation fångar resten.',
-        'När "När ett objekt raderas" är Fråga viskar SyncPage ett kort när något raderas på en sida: Radera överallt, Behåll de andra eller Ångra.',
-        'Objekt på en sida som läggs till i gruppen och inte matchar något följer "Objekt utan motsvarighet". Med Fråga erbjuder ett kort Kopiera eller Behåll här för varje objekt, eller Kopiera alla och Behåll alla här.',
+        'När "När ett objekt raderas" är satt till "Fråga" viskar SyncPage ett kort när något raderas på en sida: Radera överallt, Behåll de andra eller Ångra.',
+        'Objekt på en sida som läggs till i gruppen och inte matchar något följer "Objekt utan motsvarighet". Är den satt till "Fråga" visas ett kort där du väljer Kopiera eller Behåll här för varje objekt, eller Kopiera alla och Behåll alla här.',
       ],
     },
     visibility: {
       heading: 'Dölja per sida',
       points: [
-        'Markera tokens och använd Dölj här, Dölj på andra sidor eller rutnätet på Spelare-kortet.',
+        'Markera tokens och använd Dölj här, Dölj på andra sidor eller rutnätet på spelarkortet.',
         'Bara den sidans kopia döljs. Ändringar från andra sidor tar aldrig bort döljandet.',
         'Läget SL-lager flyttar kopian till SL-lagret. Läget Ta bort raderar den och skapar den igen när den visas, så inget finns kvar på sidan för spelarna att hitta.',
       ],
@@ -376,10 +377,10 @@ export default {
     players: {
       heading: 'Spelare',
       points: [
-        'Spelare-kortet listar varje spelare och sidan de är på, med en knapp per sida för att flytta dem (dela upp gruppen).',
+        'Spelarkortet listar varje spelare och sidan hen är på, med en knapp per sida för att flytta spelaren (dela upp sällskapet).',
         '"Alla till" samlar spelarna på en sida och kommer ihåg var de var; "Återställ fördelning" flyttar tillbaka dem.',
         'Markera tokens innan du öppnar kortet för att se ett rutnät med deras kopior: klicka på en sida för att dölja eller visa token där.',
-        'När "Vem får öppna spelarkortet" är Även spelare får en spelare som skriver !syncpage veta vilken sida hen är på.',
+        'När "Vem får öppna spelarkortet" är satt till "Även spelare" får en spelare som skriver !syncpage veta vilken sida hen är på.',
       ],
     },
     repair: {
@@ -387,7 +388,7 @@ export default {
       points: [
         'Reparation gör kopiorna lika källsidan igen: avvikande egenskaper, saknade kopior, objekt som raderats eller skapats medan SyncPage inte bevakade.',
         'Förhandsvisa visar vad som skulle ändras utan att ändra något. En reparation som skulle ändra många objekt frågar först.',
-        'Reparation körs tyst när sandlådan startar (inställning). Objekt-ID:n förblir desamma, till skillnad från 0.1.',
+        'Reparation körs tyst när sandlådan startar (går att ändra i inställningarna). Objekt-ID:n förblir desamma, till skillnad från 0.1.',
       ],
     },
     memory: {
@@ -444,14 +445,14 @@ export default {
       points: [
         'En token kopierades med fel bild: API:et kan inte kopiera bilder från marknadsplatsen. Gör kopian med Duplicera sida och lägg till den i gruppen.',
         'Kopior ur takt efter att en annan Mod ändrat saker: kör Reparera, eller be upphovspersonen till den Moden att anropa SyncPage.notify.',
-        'Vill du ändra en kopia med flit? Pausa gruppen, gör ändringarna, välj sedan Fortsätt och välj att inte reparera.',
+        'Vill du med flit ändra i en enda kopia? Pausa gruppen, gör ändringarna, tryck sedan på Fortsätt och välj att inte reparera.',
       ],
     },
     languages: {
       heading: 'Språk',
       body: 'Välj språk på inställningskortet. Menyer, meddelanden och dessa handouts följer det.',
       colLanguage: 'Språk',
-      colNative: 'Eget namn',
+      colNative: 'Namn på språket',
       colCode: 'Kod',
       switch: 'Klicka på en kod för att byta till det språket.',
     },

@@ -19,7 +19,7 @@ export default {
   },
   ready: {
     body: 'A SyncPage {version} készen áll.',
-    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+    hint: 'Ha szeretnél az API-sandbox minden indulásakor egy rövid „kész” kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
   },
   messages: {
     migrated:
@@ -67,7 +67,7 @@ export default {
     handouts: 'A súgó- és parancspult-segédletek újra elkészültek.',
     pruned: 'Rendrakás: {links} üres kapcsolat, {pages} hiányzó oldal.',
     startRepair:
-      '{name}: {drifted} elcsúszott, {recreated} újra létrehozva, {removed} eltávolítva, {mirrored} új objektum másolva.',
+      '{name}: {drifted} eltérő, {recreated} újra létrehozva, {removed} eltávolítva, {mirrored} új objektum másolva.',
   },
   errors: {
     hint: 'A parancsokért írd be: {command} help.',
@@ -109,7 +109,7 @@ export default {
     recycle: 'A lomtárban',
     overrides: 'Saját beállítások',
     none: 'nincs',
-    lastRepair: 'Utolsó javítás {when}: {drifted} elcsúszott, {recreated} újra létrehozva.',
+    lastRepair: 'Utolsó javítás {when}: {drifted} eltérő, {recreated} újra létrehozva.',
   },
   players: {
     none: 'Ebben a játékban még nincsenek játékosok.',
@@ -137,7 +137,7 @@ export default {
     },
   },
   repair: {
-    drifted: 'Elcsúszott másolatok',
+    drifted: 'Eltérő másolatok',
     recreated: 'Újra létrehozott hiányzó másolatok',
     removed: 'Eltávolított másolatok (forrás törölve)',
     dropped: 'Eldobott üres kapcsolatok',
@@ -230,7 +230,7 @@ export default {
     playerMenu: 'Ki nyithatja meg a játékoskártyát',
     recycleSize: 'Lomtár mérete',
     language: 'Nyelv',
-    showReadyMessage: 'Kész üzenet megjelenítése betöltéskor',
+    showReadyMessage: '„Kész” üzenet megjelenítése betöltéskor',
     groupHint:
       'Ezek a beállítások csak erre a csoportra vonatkoznak. A „Globális használata” visszatér a fő beállításhoz.',
     override: 'ez a csoport',
@@ -242,22 +242,23 @@ export default {
     hideMode:
       'KM réteg: a másolat a KM rétegre kerül. Eltávolítás: a másolat törlődik, és megjelenítéskor újra létrejön, így a játékosok semmit sem találhatnak.',
     pairLeftovers:
-      'Amikor egy oldal csoporthoz csatlakozik vagy javítás fut: kérdezés, átmásolás a többi oldalra, vagy a saját oldalukon hagyás.',
+      'Amikor egy oldal csoporthoz csatlakozik vagy javítás fut: kérdezés, átmásolás a többi oldalra, vagy meghagyás a saját oldalukon.',
     newObjects:
       'Tükrözés: bármely oldalon készült objektumok másolódnak. Csak forrás: csak a forrásoldalon készült objektumok másolódnak.',
     localProps:
-      'Tokentulajdonságok, amelyeket minden oldal magának tart meg, például egy játékos látása.',
+      'Tokentulajdonságok, amelyeket minden oldal külön tart meg, például egy játékos látása.',
     localPageSettings:
-      'Oldalbeállítások, amelyeket minden oldal magának tart meg, például a sötétség egy játékoscsoport számára.',
+      'Oldalbeállítások, amelyeket minden oldal külön tart meg, például a sötétség egy játékoscsoport számára.',
     excludeLayers: 'Az ezeken a rétegeken lévő objektumok a saját oldalukon maradnak.',
     syncPageSettings:
       'Az oldalbeállítások (fények, rács, méret…) másolása a csoport oldalai között.',
-    repairOnStart: 'Amikor a sandbox elindul: csendes javítás, javítás jelentéssel, vagy semmi.',
+    repairOnStart:
+      'Amikor az API-sandbox elindul: csendes javítás, javítás jelentéssel, vagy semmi.',
     playerMenu: 'Csak a KM, vagy a játékosok is megkérdezhetik, melyik oldalon vannak.',
     recycleSize: 'Hány eltávolítást őriz meg csoportonként a Visszavonás számára.',
     language: 'A menük, üzenetek és segédletek nyelve.',
     showReadyMessage:
-      'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+      'Az API-sandbox minden indulásakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
   },
   options: {
     deleteMode: {
@@ -267,7 +268,7 @@ export default {
       ask: 'Kérdezés',
     },
     hideMode: { gmlayer: 'KM réteg', remove: 'Eltávolítás' },
-    pairLeftovers: { ask: 'Kérdezés', copy: 'Másolás', leave: 'Hagyás' },
+    pairLeftovers: { ask: 'Kérdezés', copy: 'Másolás', leave: 'Meghagyás' },
     newObjects: { mirror: 'Tükrözés', sourceOnly: 'Csak forrás' },
     localProps: {
       gmnotes: 'KM jegyzetek',
@@ -284,7 +285,7 @@ export default {
       lighting: 'Megvilágítás',
       daylight: 'Nappali fény',
       explorer: 'Felfedező mód',
-      fog: 'Köd',
+      fog: 'Háború köde',
       grid: 'Rács',
       background: 'Háttér',
       scale: 'Méret és lépték',
@@ -334,6 +335,7 @@ export default {
     footer: 'A(z) {help} segédlet mindent elmagyaráz; a(z) {deck} gombokat tartalmaz.',
   },
   deck: {
+    title: 'Parancspult',
     menuTitle: 'Menü',
     menuDesc: 'A főmenü, a játékosok és a beállítások.',
     groupsTitle: 'Csoportok',
@@ -395,9 +397,9 @@ export default {
     repair: {
       heading: 'Javítás',
       points: [
-        'A javítás összhangba hozza a másolatokat a forrásoldallal: elcsúszott tulajdonságok, hiányzó másolatok, olyan objektumok, amelyeket akkor töröltek vagy hoztak létre, amikor a SyncPage nem figyelt.',
+        'A javítás összhangba hozza a másolatokat a forrásoldallal: eltérő tulajdonságok, hiányzó másolatok, olyan objektumok, amelyeket akkor töröltek vagy hoztak létre, amikor a SyncPage nem figyelt.',
         'A Javítás előnézete megmutatja, mi változna, anélkül, hogy bármit módosítana. Ha egy javítás sok objektumot változtatna, előbb rákérdez.',
-        'A javítás csendben lefut a sandbox indulásakor (beállítás). Az objektumazonosítók változatlanok maradnak, a 0.1-gyel ellentétben.',
+        'Az API-sandbox indulásakor a javítás csendben lefut (ez beállítható). Az objektumazonosítók változatlanok maradnak, a 0.1-gyel ellentétben.',
       ],
     },
     memory: {
@@ -406,7 +408,7 @@ export default {
         'Csoportonként egy lomtárat: minden továbbterjedő törlés és minden rendrakás visszahozható a Visszavonással.',
         'Hogy ki hol volt, így a szétválasztás visszaállítható.',
         'Az utoljára használt csoportot, az utolsó javítást és annak eredményeit.',
-        'Az adatot igénylő gombok rövid kódot hordoznak; egyszer működnek, és 10 perc után lejárnak.',
+        'Az adatot igénylő gombok rövid kódot tartalmaznak; csak egyszer működnek, és 10 perc múlva lejárnak.',
       ],
     },
     commands: {
@@ -454,13 +456,13 @@ export default {
       heading: 'Hibaelhárítás',
       points: [
         'Rossz képpel másolt token: az API nem tudja másolni a Marketplace-grafikát. Készítsd el a másolatot az Oldal duplikálása funkcióval, és add hozzá a csoporthoz.',
-        'A másolatok elcsúsztak, miután egy másik Mod változtatott valamit: futtass Javítást, vagy kérd meg a Mod szerzőjét, hogy hívja meg a SyncPage.notify függvényt.',
-        'Szándékosan át akarsz rendezni egy másolatot? Szüneteltesd a csoportot, végezd el a változtatásokat, majd a Folytatás után válaszd, hogy nem javítasz.',
+        'A másolatok eltértek, miután egy másik Mod változtatott valamit: futtass Javítást, vagy kérd meg a Mod szerzőjét, hogy hívja meg a SyncPage.notify függvényt.',
+        'Szándékosan át akarsz rendezni egy másolatot? Szüneteltesd a csoportot, végezd el a változtatásokat, majd a Folytatás után ne kérj javítást.',
       ],
     },
     languages: {
       heading: 'Nyelvek',
-      body: 'A nyelvet a beállításkártyán állíthatod be. A menük, az üzenetek és ezek a segédletek ezt követik.',
+      body: 'A nyelvet a beállításkártyán állíthatod be. A menük, az üzenetek és ezek a segédletek ezen a nyelven jelennek meg.',
       colLanguage: 'Nyelv',
       colNative: 'Saját név',
       colCode: 'Kód',

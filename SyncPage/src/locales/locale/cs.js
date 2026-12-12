@@ -15,7 +15,7 @@ export default {
     warning: 'SyncPage',
   },
   welcome: {
-    body: 'SyncPage {version} je nainstalován. Vytvořte ze stránky synchronizační skupinu a pak do ní přidejte kopie této stránky.',
+    body: 'SyncPage {version} je nainstalován. Vytvořte ze stránky skupinu synchronizace a pak do ní přidejte kopie této stránky.',
   },
   ready: {
     body: 'SyncPage {version} je připraven.',
@@ -219,8 +219,8 @@ export default {
     hideMode: 'Způsob skrývání kopií',
     pairLeftovers: 'Objekty bez protějšku',
     newObjects: 'Nové objekty',
-    localProps: 'Vlastní pro stránku (tokeny)',
-    localPageSettings: 'Vlastní pro stránku (nastavení stránky)',
+    localProps: 'Zvlášť pro stránku (tokeny)',
+    localPageSettings: 'Zvlášť pro stránku (nastavení stránky)',
     excludeLayers: 'Nesynchronizované vrstvy',
     syncPageSettings: 'Zrcadlit nastavení stránky',
     repairOnStart: 'Oprava při spuštění',
@@ -243,13 +243,14 @@ export default {
     newObjects:
       'Zrcadlit: kopírují se objekty vytvořené na kterékoli stránce. Jen zdroj: kopírují se jen objekty vytvořené na zdrojové stránce.',
     localProps:
-      'Vlastnosti tokenů, které si každá stránka drží sama, například vidění pro jednoho hráče.',
+      'Vlastnosti tokenů, které si každá stránka uchovává zvlášť, například vidění pro jednoho hráče.',
     localPageSettings:
-      'Nastavení stránky, která si každá stránka drží sama, například tma pro jednu skupinu hráčů.',
+      'Nastavení stránky, která si každá stránka uchovává zvlášť, například tma pro jednu skupinu hráčů.',
     excludeLayers: 'Objekty v těchto vrstvách zůstávají na své stránce.',
     syncPageSettings:
       'Kopírovat nastavení stránky (osvětlení, mřížka, velikost…) mezi stránkami skupiny.',
-    repairOnStart: 'Při spuštění sandboxu: opravit potichu, opravit a ohlásit, nebo nedělat nic.',
+    repairOnStart:
+      'Při spuštění sandboxu API: opravit potichu, opravit a ohlásit, nebo nedělat nic.',
     playerMenu: 'Jen PJ, nebo se i hráči mohou zeptat, na které stránce jsou.',
     recycleSize: 'Kolik odstranění si každá skupina uchová pro Zpět.',
     language: 'Jazyk nabídek, zpráv a dokumentů.',
@@ -281,7 +282,7 @@ export default {
       lighting: 'Osvětlení',
       daylight: 'Denní světlo',
       explorer: 'Režim průzkumníka',
-      fog: 'Mlha',
+      fog: 'Mlha války',
       grid: 'Mřížka',
       background: 'Pozadí',
       scale: 'Velikost a měřítko',
@@ -331,6 +332,7 @@ export default {
     footer: 'Dokument {help} vysvětluje vše; {deck} obsahuje tlačítka.',
   },
   deck: {
+    title: 'Panel příkazů',
     menuTitle: 'Nabídka',
     menuDesc: 'Hlavní nabídka, hráči a nastavení.',
     groupsTitle: 'Skupiny',
@@ -348,7 +350,7 @@ export default {
     footer: 'Tlačítka najdete v {deck}.',
     overview: {
       heading: 'Přehled',
-      body: 'SyncPage udržuje stránky v souladu. Stránky ve skupině synchronizace sdílejí tokeny, kresby, zdi, dveře, okna, texty a nastavení stránky: co se změní na jedné stránce, změní se i na ostatních. Pomocí funkce Roll20 pro rozdělení družiny dáte hráče na různé kopie a pak na každé kopii zvlášť skryjete nebo zobrazíte věci, takže každý hráč vidí jen to, co má vidět jeho postava.',
+      body: 'SyncPage udržuje stránky v souladu. Stránky ve skupině synchronizace sdílejí tokeny, kresby, zdi, dveře, okna, texty a nastavení stránky: co se změní na jedné stránce, změní se i na ostatních. Pomocí funkce Roll20 pro rozdělení družiny rozmístíte hráče na různé kopie a pak na každé kopii zvlášť skryjete nebo zobrazíte věci, takže každý hráč vidí jen to, co má vidět jeho postava.',
       why: 'Roll20 neumí na jedné stránce skrýt objekt jen před některými hráči. Dynamické osvětlení dá každému tokenu vlastní vidění, ale ne „toto NPC je neviditelné jen pro zloděje“. Zrcadlené stránky to umí.',
     },
     quickStart: {
@@ -365,8 +367,8 @@ export default {
       points: [
         'Tokeny (včetně světel Jumpgate), texty, kresby Legacy i Jumpgate, zdi všech druhů, dveře a okna.',
         'Nové objekty, změny a smazání, oběma směry. Smazání se řídí nastavením „Při smazání objektu“.',
-        'Nastavení stránky, jako osvětlení, mřížka a velikost, pokud nejsou vypnutá nebo vlastní pro stránku.',
-        'Vrstvy lze pro skupinu vynechat a vlastnosti tokenů, jako vidění, lze držet zvlášť pro každou stránku.',
+        'Nastavení stránky, jako osvětlení, mřížka a velikost, pokud nejsou vypnutá nebo vedená zvlášť pro každou stránku.',
+        'Vrstvy lze pro skupinu vynechat a vlastnosti tokenů, jako vidění, lze uchovávat zvlášť pro každou stránku.',
         'Zrcadlí se i změny, které jiné Mody provedou přes TokenMod. Jiné Mody mohou volat SyncPage.notify; zbytek zachytí oprava.',
         'Když je „Při smazání objektu“ nastaveno na Zeptat se, SyncPage pošle šeptem kartu, jakmile se na jedné stránce něco smaže: Smazat všude, Ponechat ostatní nebo Zpět.',
         'Objekty na stránce přidávané do skupiny, které ničemu neodpovídají, se řídí nastavením „Objekty bez protějšku“. Při hodnotě Zeptat se karta nabídne u každého objektu Kopírovat nebo Ponechat zde, případně Kopírovat vše a Ponechat vše zde.',
@@ -394,7 +396,7 @@ export default {
       points: [
         'Oprava srovná kopie se zdrojovou stránkou: odchýlené vlastnosti, chybějící kopie, objekty smazané nebo vytvořené, když SyncPage nesledoval.',
         'Náhled opravy ukáže, co by se změnilo, aniž by cokoli měnil. Oprava, která by změnila mnoho objektů, se nejprve zeptá.',
-        'Oprava proběhne potichu při spuštění sandboxu (nastavení). ID objektů zůstávají stejná, na rozdíl od 0.1.',
+        'Při spuštění sandboxu API proběhne oprava potichu (podle nastavení). ID objektů zůstávají stejná, na rozdíl od 0.1.',
       ],
     },
     memory: {
@@ -403,7 +405,7 @@ export default {
         'Koš pro každou skupinu: každé šířené smazání a každý úklid lze vrátit tlačítkem Zpět.',
         'Kde byl každý hráč, aby šlo rozdělení obnovit.',
         'Naposledy použitou skupinu, poslední opravu a její výsledky.',
-        'Tlačítka, která potřebují data, nesou krátký kód; fungují jednou a po 10 minutách vyprší.',
+        'Tlačítka, která potřebují data, obsahují krátký kód; fungují jen jednou a po 10 minutách jim vyprší platnost.',
       ],
     },
     commands: {
@@ -451,12 +453,12 @@ export default {
       points: [
         'Token zkopírovaný se špatným obrázkem: API neumí kopírovat grafiku z marketplace. Vytvořte kopii funkcí Duplikovat stránku a přidejte ji do skupiny.',
         'Kopie se rozešly poté, co jiný Mod něco změnil: spusťte Opravit, nebo požádejte autora toho Modu, aby volal SyncPage.notify.',
-        'Chcete záměrně přeuspořádat jednu kopii? Pozastavte skupinu, proveďte změny, pak klikněte na Pokračovat a zvolte, že opravovat nechcete.',
+        'Chcete záměrně přeuspořádat jednu kopii? Pozastavte skupinu, proveďte změny, pak klikněte na Pokračovat a opravu odmítněte.',
       ],
     },
     languages: {
       heading: 'Jazyky',
-      body: 'Jazyk nastavte na kartě nastavení. Nabídky, zprávy a tyto dokumenty se jím řídí.',
+      body: 'Jazyk nastavte na kartě nastavení. V něm se zobrazují nabídky, zprávy i tyto dokumenty.',
       colLanguage: 'Jazyk',
       colNative: 'Původní název',
       colCode: 'Kód',

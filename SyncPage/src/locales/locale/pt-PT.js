@@ -15,11 +15,11 @@ export default {
     warning: 'SyncPage',
   },
   welcome: {
-    body: 'SyncPage {version} está instalado. Crie um grupo de sincronização a partir de uma página e depois adicione-lhe cópias dessa página.',
+    body: 'SyncPage {version} está instalado. Cria um grupo de sincronização a partir de uma página e depois adiciona-lhe cópias dessa página.',
   },
   ready: {
     body: 'SyncPage {version} está pronto.',
-    hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ative "{setting}" nas Definições.',
+    hint: 'Para ver um cartão curto de pronto sempre que a sandbox da API arrancar, ativa «{setting}» nas Definições.',
   },
   messages: {
     migrated:
@@ -30,7 +30,7 @@ export default {
       'Grupo «{name}» criado a partir de {page}, com {count} objeto(s). Duplica a página e depois adiciona a cópia com «Adicionar esta página a um grupo».',
     pageAdded:
       '{page} juntou-se a «{name}»: {paired} emparelhado(s), {copied} copiado(s), {failed} não puderam ser copiados, {leftovers} sem correspondência.',
-    pageRemoved: '{page} saiu de «{name}». Os objetos ficam, desvinculados.',
+    pageRemoved: '{page} saiu de «{name}». Os objetos ficam, mas desvinculados.',
     groupDeleted: 'Grupo «{name}» eliminado. Os objetos ficam nas suas páginas.',
     notConfirmed: 'Nada foi alterado (não confirmado).',
     hidden: '{count} cópia(s) ocultada(s). {skipped} objeto(s) não estão vinculados.',
@@ -38,7 +38,7 @@ export default {
     hideFallback:
       '{count} cópia(s) usam uma imagem que a API não consegue recriar, por isso foram movidas para a camada do Mestre em vez de removidas.',
     deletedAsk: '{name} foi eliminado em {page}. As suas cópias nas outras páginas continuam lá.',
-    deletedEverywhere: 'Foram eliminadas mais {count} cópia(s). Anular repõe-nas.',
+    deletedEverywhere: 'Foram eliminadas mais {count} cópia(s). «Anular» repõe-nas.',
     keptOthers: 'As outras cópias ficam.',
     restored: '{count} objeto(s) reposto(s). {failed} não puderam ser repostos.',
     nothingToUndo: 'Não há nada para anular.',
@@ -62,7 +62,7 @@ export default {
     resumed: 'O espelhamento de «{name}» está de novo ativo. Encontrada(s) {count} diferença(s).',
     settingsReset: 'As definições foram repostas para as predefinições.',
     resetMoved: 'Usa {command} para repor as definições predefinidas.',
-    handouts: 'Os folhetos de ajuda e de comandos foram reconstruídos.',
+    handouts: 'Os folhetos Help e Command Deck foram reconstruídos.',
     pruned: 'Limpeza feita: {links} vínculo(s) vazio(s), {pages} página(s) em falta.',
     startRepair:
       '{name}: {drifted} dessincronizado(s), {recreated} recriado(s), {removed} removido(s), {mirrored} objeto(s) novo(s) copiado(s).',
@@ -160,8 +160,8 @@ export default {
     window: 'Janela',
   },
   values: {
-    on: 'Sim',
-    off: 'Não',
+    on: 'Ligado',
+    off: 'Desligado',
     none: 'Nenhum',
   },
   queries: {
@@ -191,7 +191,7 @@ export default {
     createGroup: 'Criar grupo com esta página',
     addToGroup: 'Adicionar esta página a um grupo',
     removePage: 'Remover do grupo',
-    makeSource: 'Tornar origem',
+    makeSource: 'Definir como origem',
     settings: 'Definições',
     groupSettings: 'Definições do grupo',
     recycle: 'Reciclagem',
@@ -230,13 +230,13 @@ export default {
     language: 'Idioma',
     showReadyMessage: 'Mostrar a mensagem de pronto ao carregar',
     groupHint:
-      'Estas definições aplicam-se só a este grupo. «Usar global» volta à definição principal.',
+      'Estas definições aplicam-se só a este grupo. «Usar global» volta à definição geral.',
     override: 'este grupo',
     global: 'global',
   },
   settingsHelp: {
     deleteMode:
-      'Em todas: eliminar em qualquer página elimina todas as cópias. Só página de origem: só as eliminações na página de origem se propagam. Desvincular: nunca se propagam. Perguntar: sussurra uma escolha.',
+      'Em todas: eliminar em qualquer página elimina todas as cópias. Só página de origem: só as eliminações na página de origem se propagam. Desvincular: nunca se propagam. Perguntar: recebes as opções por sussurro.',
     hideMode:
       'Camada do Mestre: a cópia passa para a camada do Mestre. Remover: a cópia é eliminada e criada de novo quando é mostrada, por isso não fica nada que os jogadores possam encontrar.',
     pairLeftovers:
@@ -244,19 +244,19 @@ export default {
     newObjects:
       'Espelhar: os objetos criados em qualquer página são copiados. Só origem: só são copiados os objetos criados na página de origem.',
     localProps:
-      'Propriedades dos tokens que cada página guarda para si, como a visão para um jogador.',
+      'Propriedades dos tokens que cada página guarda para si, como a visão de um só jogador.',
     localPageSettings:
-      'Definições da página que cada página guarda para si, como a escuridão para um grupo de jogadores.',
+      'Definições da página que cada página guarda para si, como a escuridão para parte dos jogadores.',
     excludeLayers: 'Os objetos nestas camadas ficam na sua própria página.',
     syncPageSettings:
       'Copia as definições da página (iluminação, grelha, tamanho…) entre as páginas do grupo.',
     repairOnStart:
-      'Quando o sandbox arranca: reparar em silêncio, reparar e informar, ou não fazer nada.',
+      'Quando a sandbox arranca: reparar em silêncio, reparar e informar, ou não fazer nada.',
     playerMenu: 'Só o Mestre, ou os jogadores também podem perguntar em que página estão.',
     recycleSize: 'Quantas remoções cada grupo guarda para Anular.',
     language: 'Idioma dos menus, mensagens e folhetos.',
     showReadyMessage:
-      'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+      'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
   },
   options: {
     deleteMode: {
@@ -283,7 +283,7 @@ export default {
       lighting: 'Iluminação',
       daylight: 'Luz do dia',
       explorer: 'Modo explorador',
-      fog: 'Nevoeiro',
+      fog: 'Nevoeiro de guerra',
       grid: 'Grelha',
       background: 'Fundo',
       scale: 'Tamanho e escala',
@@ -296,7 +296,7 @@ export default {
       foreground: 'Primeiro plano',
       walls: 'Paredes',
     },
-    repairOnStart: { quiet: 'Em silêncio', report: 'E informar', off: 'Não' },
+    repairOnStart: { quiet: 'Em silêncio', report: 'Com relatório', off: 'Desligado' },
     playerMenu: { gm: 'Só o Mestre', players: 'Jogadores também' },
   },
   help: {
@@ -304,13 +304,13 @@ export default {
     groupCreate: 'Cria um grupo de sincronização a partir desta página.',
     groupAdd:
       'Adiciona esta página a um grupo: os objetos correspondentes são emparelhados e os que faltam são copiados.',
-    groupRemove: 'Retira esta página do seu grupo. Os objetos ficam, desvinculados.',
+    groupRemove: 'Retira esta página do seu grupo. Os objetos ficam, mas desvinculados.',
     groupShow: 'Mostra o cartão de um grupo.',
     groupRename: 'Muda o nome de um grupo.',
     groupSource: 'Torna esta página a origem do grupo (a referência para as reparações).',
-    groupDelete: 'Elimina um grupo (pergunta primeiro). Os objetos ficam.',
+    groupDelete: 'Elimina um grupo (pede confirmação). Os objetos ficam.',
     players:
-      'Mostra quem está em cada página, com botões para os mover e para ocultar ou mostrar os tokens selecionados por página.',
+      'Mostra quem está em cada página, com botões para mover os jogadores e para ocultar ou mostrar os tokens selecionados por página.',
     move: 'Move um jogador para uma página (dividir o grupo).',
     moveAll: 'Move todos os jogadores do grupo para uma página e memoriza onde estavam.',
     layout: 'Memoriza ou repõe a página em que está cada jogador.',
@@ -319,20 +319,21 @@ export default {
     status: 'Mostra os vínculos dos objetos selecionados e onde estão ocultos.',
     unlink: 'Mantém os objetos selecionados só nesta página.',
     repair: 'Volta a sincronizar as cópias com a página de origem. --dry-run só informa.',
-    pause: 'Para o espelhamento de um grupo durante algum tempo.',
-    resume: 'Volta a espelhar; mostra as diferenças.',
-    undo: 'Repõe a última remoção.',
-    recycle: 'Lista as remoções e repõe qualquer uma delas.',
+    pause: 'Suspende o espelhamento de um grupo durante algum tempo.',
+    resume: 'Retoma o espelhamento e mostra as diferenças.',
+    undo: 'Anula a última remoção.',
+    recycle: 'Lista as remoções e permite repor qualquer uma delas.',
     settings: 'Mostra as definições, globais ou de um grupo.',
     set: 'Altera uma definição. As listas aceitam +name ou -name.',
-    settingsReset: 'Repõe as definições predefinidas (pergunta primeiro).',
-    handouts: 'Reconstrói os folhetos de ajuda e de comandos.',
+    settingsReset: 'Repõe as definições predefinidas (pede confirmação).',
+    handouts: 'Reconstrói os folhetos Help e Command Deck.',
     help: 'Mostra esta lista.',
     ids: 'Atua sobre estes objetos em vez dos selecionados.',
     page: 'Atua sobre esta página em vez da que estás a ver.',
     footer: 'O folheto {help} explica tudo; {deck} tem botões.',
   },
   deck: {
+    title: 'Painel de comandos',
     menuTitle: 'Menu',
     menuDesc: 'O menu principal, os jogadores e as definições.',
     groupsTitle: 'Grupos',
@@ -346,17 +347,17 @@ export default {
   handout: {
     versionLabel: 'Versão',
     subtitle: 'Páginas vinculadas para grupos divididos',
-    footer: 'Abre {deck} para veres os botões.',
+    footer: 'Os botões estão em {deck}.',
     overview: {
       heading: 'Visão geral',
-      body: 'O SyncPage mantém as páginas sincronizadas. As páginas de um grupo de sincronização partilham os seus tokens, desenhos, paredes, portas, janelas, textos e definições da página: o que muda numa página muda nas outras. Com a funcionalidade de dividir o grupo do Roll20 colocas os jogadores em cópias diferentes e depois ocultas ou mostras coisas em cada cópia, para que cada jogador veja só o que a sua personagem deve ver.',
+      body: 'O SyncPage mantém as páginas sincronizadas. As páginas de um grupo de sincronização partilham os seus tokens, desenhos, paredes, portas, janelas, textos e definições da página: o que muda numa página muda também nas outras. Quando o grupo se divide, o Roll20 permite pôr cada jogador numa página diferente: coloca-os em cópias diferentes e depois oculta ou mostra coisas em cada cópia. Assim cada jogador vê só o que a sua personagem deve ver.',
       why: 'O Roll20 não consegue ocultar um objeto só a alguns jogadores na mesma página. A iluminação dinâmica dá a cada token a sua própria visão, mas não permite «este PNJ é invisível só para o ladino». As páginas espelhadas permitem.',
     },
     quickStart: {
       heading: 'Início rápido',
       steps: [
         'Vai à página do teu mapa e escreve !syncpage; depois clica em «Criar grupo com esta página».',
-        'Usa a opção Duplicar página do Roll20 nessa página (o menu do cartão da página). Copia a arte do Marketplace, o que a API não consegue fazer.',
+        'Usa a opção Duplicar página do Roll20 nessa página (no menu do cartão da página). Assim a arte do Marketplace também é copiada, o que a API não consegue fazer.',
         'Vai à cópia e clica em «Adicionar esta página a um grupo». O SyncPage emparelha os objetos que correspondem e copia tudo o que falta.',
         'Abre Jogadores para mover os jogadores para a cópia; depois seleciona tokens e oculta-os numa página.',
       ],
@@ -369,8 +370,8 @@ export default {
         'Definições da página como a iluminação, a grelha e o tamanho, a não ser que sejam desativadas ou mantidas por página.',
         'É possível excluir camadas por grupo, e propriedades dos tokens como a visão podem ser mantidas por página.',
         'As alterações que outros Mods fazem através do TokenMod também são espelhadas. Outros Mods podem chamar SyncPage.notify; a reparação trata do resto.',
-        'Com "Quando um objeto é eliminado" em Perguntar, o SyncPage sussurra um cartão quando algo é eliminado numa página: Eliminar em todas, Manter as outras ou Anular.',
-        'Os objetos de uma página adicionada ao grupo que não correspondem a nada seguem "Objetos sem correspondência". Com Perguntar, um cartão oferece Copiar ou Manter aqui para cada objeto, ou Copiar tudo e Manter tudo aqui.',
+        'Com «Quando um objeto é eliminado» em Perguntar, o SyncPage sussurra-te um cartão quando algo é eliminado numa página: Eliminar em todas, Manter as outras ou Anular.',
+        'Quando uma página entra no grupo, os seus objetos que não correspondem a nada seguem a definição «Objetos sem correspondência». Com Perguntar, um cartão oferece Copiar ou Manter aqui para cada objeto, além de Copiar tudo e Manter tudo aqui.',
       ],
     },
     visibility: {
@@ -386,23 +387,23 @@ export default {
       points: [
         'O cartão Jogadores lista cada jogador e a página em que está, com um botão por página para o mover (dividir o grupo).',
         '«Todos para» reúne os jogadores numa página e memoriza onde estavam; «Repor disposição» volta a colocá-los onde estavam.',
-        'Selecione tokens antes de abrir o cartão para ver uma grelha das suas cópias: clique numa página para ocultar ou mostrar lá o token.',
-        'Com "Quem pode abrir o cartão de jogadores" em Jogadores também, um jogador que escreve !syncpage fica a saber em que página está.',
+        'Seleciona tokens antes de abrires o cartão para veres uma grelha das suas cópias: clica numa página para ocultar ou mostrar lá o token.',
+        'Com «Quem pode abrir o cartão de jogadores» em Jogadores também, um jogador que escreve !syncpage fica a saber em que página está.',
       ],
     },
     repair: {
       heading: 'Reparação',
       points: [
         'A reparação volta a sincronizar as cópias com a página de origem: propriedades dessincronizadas, cópias em falta e objetos eliminados ou criados enquanto o SyncPage não estava a vigiar.',
-        'Pré-visualizar mostra o que mudaria sem alterar nada. Uma reparação que alteraria muitos objetos pergunta primeiro.',
-        'A reparação corre em silêncio quando o sandbox arranca (definição). Os IDs dos objetos mantêm-se, ao contrário da 0.1.',
+        'Pré-visualizar mostra o que mudaria sem alterar nada. Uma reparação que alteraria muitos objetos pede confirmação primeiro.',
+        'Quando a sandbox arranca, a reparação corre em silêncio (configurável). Ao contrário da 0.1, os IDs dos objetos mantêm-se.',
       ],
     },
     memory: {
       heading: 'O que o SyncPage memoriza',
       points: [
-        'Uma reciclagem por grupo: cada eliminação propagada e cada limpeza pode ser reposta com Anular.',
-        'Onde estava cada jogador, para que uma divisão possa ser reposta.',
+        'Uma reciclagem por grupo: cada eliminação propagada e cada limpeza podem ser repostas com Anular.',
+        'Onde estava cada jogador, para que a disposição possa ser reposta.',
         'O último grupo que usaste, a última reparação e os seus resultados.',
         'Os botões que precisam de dados levam um código curto; funcionam uma vez e expiram ao fim de 10 minutos.',
       ],
@@ -452,7 +453,7 @@ export default {
       heading: 'Resolução de problemas',
       points: [
         'Um token copiado com a imagem errada: a API não consegue copiar a arte do Marketplace. Faz a cópia com Duplicar página e adiciona-a ao grupo.',
-        'Cópias dessincronizadas depois de outro Mod alterar coisas: executa Reparar ou pede ao autor desse Mod que chame SyncPage.notify.',
+        'Cópias dessincronizadas depois de outro Mod fazer alterações: executa Reparar ou pede ao autor desse Mod que chame SyncPage.notify.',
         'Queres reorganizar uma cópia de propósito? Pausa o grupo, faz as alterações e depois retoma-o e escolhe não reparar.',
       ],
     },
@@ -462,7 +463,7 @@ export default {
       colLanguage: 'Idioma',
       colNative: 'Nome nativo',
       colCode: 'Código',
-      switch: 'Clique num código para mudar para esse idioma.',
+      switch: 'Clica num código para mudar para esse idioma.',
     },
     credits: {
       heading: 'Créditos',

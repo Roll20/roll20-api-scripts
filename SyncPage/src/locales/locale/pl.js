@@ -149,7 +149,7 @@ export default {
     now: 'przed chwilą',
     minutes: '{count} min temu',
     hours: '{count} godz. temu',
-    days: '{count} d temu',
+    days: '{count} dni temu',
   },
   types: {
     graphic: 'Token',
@@ -250,7 +250,8 @@ export default {
     excludeLayers: 'Obiekty na tych warstwach zostają na swojej stronie.',
     syncPageSettings:
       'Kopiuj ustawienia strony (oświetlenie, siatka, rozmiar…) między stronami grupy.',
-    repairOnStart: 'Przy starcie sandboksa: napraw po cichu, napraw i zgłoś albo nic nie rób.',
+    repairOnStart:
+      'Przy uruchomieniu piaskownicy API: napraw po cichu, napraw i zgłoś albo nic nie rób.',
     playerMenu: 'Tylko MG albo gracze też mogą sprawdzić, na której stronie są.',
     recycleSize: 'Ile usunięć każda grupa przechowuje dla funkcji Cofnij.',
     language: 'Język menu, komunikatów i notatek.',
@@ -328,9 +329,10 @@ export default {
     help: 'Pokazuje tę listę.',
     ids: 'Działa na tych obiektach zamiast na zaznaczonych.',
     page: 'Działa na tej stronie zamiast na tej, którą oglądasz.',
-    footer: 'Notatka {help} wyjaśnia wszystko; {deck} ma przyciski.',
+    footer: 'Notatka {help} wyjaśnia wszystko, a w {deck} są przyciski.',
   },
   deck: {
+    title: 'Panel poleceń',
     menuTitle: 'Menu',
     menuDesc: 'Główne menu, gracze i ustawienia.',
     groupsTitle: 'Grupy',
@@ -347,7 +349,7 @@ export default {
     footer: 'Otwórz {deck}, aby użyć przycisków.',
     overview: {
       heading: 'Przegląd',
-      body: 'SyncPage utrzymuje strony w zgodzie. Strony w grupie synchronizacji współdzielą tokeny, rysunki, ściany, drzwi, okna, teksty i ustawienia strony: co zmienia się na jednej stronie, zmienia się na pozostałych. Dzięki funkcji Roll20 rozdzielania drużyny umieszczasz graczy na różnych kopiach, a potem ukrywasz lub pokazujesz elementy na każdej kopii osobno, tak aby każdy gracz widział tylko to, co powinna widzieć jego postać.',
+      body: 'SyncPage dba o to, by strony były ze sobą zgodne. Strony w grupie synchronizacji współdzielą tokeny, rysunki, ściany, drzwi, okna, teksty i ustawienia strony: co zmienia się na jednej stronie, zmienia się na pozostałych. Dzięki funkcji Roll20 rozdzielania drużyny umieszczasz graczy na różnych kopiach, a potem ukrywasz lub pokazujesz elementy na każdej kopii osobno, tak aby każdy gracz widział tylko to, co powinna widzieć jego postać.',
       why: 'Roll20 nie potrafi ukryć obiektu tylko przed niektórymi graczami na jednej stronie. Dynamiczne oświetlenie daje każdemu tokenowi własne widzenie, ale nie „ten BN jest niewidzialny tylko dla łotrzyka”. Odzwierciedlone strony to umożliwiają.',
     },
     quickStart: {
@@ -367,7 +369,7 @@ export default {
         'Ustawienia strony, takie jak oświetlenie, siatka i rozmiar, chyba że są wyłączone lub zachowane osobno dla strony.',
         'Warstwy można wyłączyć dla grupy, a właściwości tokenów, takie jak widzenie, można zachować osobno dla każdej strony.',
         'Zmiany, które inne Mody wprowadzają przez TokenMod, też są odzwierciedlane. Inne Mody mogą wywołać SyncPage.notify; naprawa wyłapie resztę.',
-        'Gdy „Gdy obiekt zostanie usunięty” ma wartość „Pytaj”, SyncPage szepcze kartę, gdy coś zostanie usunięte na jednej stronie: Usuń wszędzie, Zostaw pozostałe lub Cofnij.',
+        'Jeśli ustawienie „Gdy obiekt zostanie usunięty” ma wartość „Pytaj”, SyncPage szepcze kartę, gdy coś zostanie usunięte na jednej stronie: Usuń wszędzie, Zostaw pozostałe lub Cofnij.',
         'Obiekty na stronie dołączanej do grupy, które do niczego nie pasują, podlegają ustawieniu „Obiekty bez dopasowania”. Przy wartości „Pytaj” karta proponuje dla każdego obiektu: Kopiuj lub Zostaw tutaj, albo Kopiuj wszystkie i Zostaw wszystkie tutaj.',
       ],
     },
@@ -385,7 +387,7 @@ export default {
         'Karta Gracze wymienia każdego gracza i stronę, na której jest, z przyciskiem dla każdej strony, aby go przenieść (rozdzielenie drużyny).',
         '„Wszyscy na” zbiera graczy na jednej stronie i zapamiętuje, gdzie byli; „Przywróć układ” odsyła ich z powrotem.',
         'Zaznacz tokeny przed otwarciem karty, aby zobaczyć siatkę ich kopii: kliknij stronę, aby ukryć lub pokazać na niej token.',
-        'Gdy „Kto może otworzyć kartę graczy” ma wartość „Też gracze”, gracz, który wpisze !syncpage, dowie się, na której stronie jest.',
+        'Jeśli ustawienie „Kto może otworzyć kartę graczy” ma wartość „Też gracze”, gracz, który wpisze !syncpage, dowie się, na której stronie jest.',
       ],
     },
     repair: {
@@ -393,7 +395,7 @@ export default {
       points: [
         'Naprawa wyrównuje kopie ze stroną źródłową: rozsynchronizowane właściwości, brakujące kopie, obiekty usunięte lub utworzone, gdy SyncPage nie obserwował.',
         'Podgląd naprawy pokazuje, co by się zmieniło, niczego nie zmieniając. Naprawa, która zmieniłaby wiele obiektów, najpierw pyta.',
-        'Naprawa działa po cichu przy starcie sandboksa (ustawienie). Identyfikatory obiektów pozostają te same, inaczej niż w 0.1.',
+        'Przy uruchomieniu piaskownicy API naprawa działa po cichu (zależnie od ustawienia). Identyfikatory obiektów pozostają te same, inaczej niż w 0.1.',
       ],
     },
     memory: {
@@ -402,7 +404,7 @@ export default {
         'Kosz dla każdej grupy: każde rozchodzące się usunięcie i każde porządkowanie można cofnąć przyciskiem Cofnij.',
         'Gdzie był każdy gracz, aby można było przywrócić podział.',
         'Ostatnio używaną grupę, ostatnią naprawę i jej wyniki.',
-        'Przyciski potrzebujące danych niosą krótki kod; działają raz i wygasają po 10 minutach.',
+        'Przyciski, które potrzebują danych, zawierają krótki kod; działają raz i wygasają po 10 minutach.',
       ],
     },
     commands: {
@@ -451,7 +453,7 @@ export default {
       points: [
         'Token skopiowany z niewłaściwym obrazem: API nie potrafi kopiować grafik z marketplace. Zrób kopię opcją Duplikuj stronę i dodaj ją do grupy.',
         'Kopie rozsynchronizowane po zmianach innego Moda: uruchom Napraw albo poproś autora tego Moda o wywołanie SyncPage.notify.',
-        'Chcesz celowo przestawić jedną kopię? Wstrzymaj grupę, wprowadź zmiany, potem kliknij Wznów i nie wybieraj naprawy.',
+        'Chcesz celowo przestawić jedną kopię? Wstrzymaj grupę, wprowadź zmiany, potem kliknij Wznów i zrezygnuj z naprawy.',
       ],
     },
     languages: {

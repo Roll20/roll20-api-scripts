@@ -15,11 +15,11 @@ export default {
     warning: 'SyncPage',
   },
   welcome: {
-    body: 'SyncPage {version} er installeret. Lav en synkroniseringsgruppe af en side, og tilføj derefter kopier af siden til den.',
+    body: 'SyncPage {version} er installeret. Lav en synkgruppe ud fra en side, og tilføj derefter kopier af siden til den.',
   },
   ready: {
     body: 'SyncPage {version} er klar.',
-    hint: 'Slå "{setting}" til under Indstillinger for at se et kort klar-kort, hver gang API-sandkassen starter.',
+    hint: 'Slå "{setting}" til under Indstillinger for at se et lille klar-kort, hver gang API-sandkassen starter.',
   },
   messages: {
     migrated:
@@ -57,11 +57,11 @@ export default {
     layoutReset: 'Den gemte fordeling blev ryddet.',
     unlinked: '{count} objekt(er) blev frakoblet. De bliver kun på denne side.',
     paused:
-      'Spejlingen for "{name}" er sat på pause. Ændringer bliver på den side, hvor de laves, indtil du fortsætter.',
+      'Spejlingen for "{name}" er sat på pause. Ændringer bliver på den side, hvor de laves, indtil du genoptager den.',
     resumed: 'Spejlingen for "{name}" er slået til igen. {count} forskel(le) fundet.',
     settingsReset: 'Indstillingerne er sat tilbage til standard.',
     resetMoved: 'Brug {command} for at gendanne standardindstillingerne.',
-    handouts: 'Handouts Hjælp og Kommandopanel blev genopbygget.',
+    handouts: 'Handoutsene Hjælp og Kommandopanel blev genopbygget.',
     pruned: 'Ryddet op: {links} tomme link(s), {pages} manglende side(r).',
     startRepair:
       '{name}: {drifted} afveget, {recreated} genskabt, {removed} fjernet, {mirrored} nye objekt(er) kopieret.',
@@ -146,7 +146,7 @@ export default {
   age: {
     now: 'lige nu',
     minutes: 'for {count} min. siden',
-    hours: 'for {count} t. siden',
+    hours: 'for {count} timer siden',
     days: 'for {count} dage siden',
   },
   types: {
@@ -220,7 +220,7 @@ export default {
     newObjects: 'Nye objekter',
     localProps: 'Pr. side (tokens)',
     localPageSettings: 'Pr. side (sideindstillinger)',
-    excludeLayers: 'Lag der ikke synkes',
+    excludeLayers: 'Lag, der ikke synkroniseres',
     syncPageSettings: 'Spejl sideindstillinger',
     repairOnStart: 'Reparer ved start',
     playerMenu: 'Hvem må åbne spillerkortet',
@@ -234,7 +234,7 @@ export default {
   },
   settingsHelp: {
     deleteMode:
-      'Overalt: sletter du på en side, slettes alle kopier. Kun kildesiden: kun sletninger på kildesiden spredes. Frakobl: spredes aldrig. Spørg: hvisker et valg.',
+      'Overalt: sletter du på en side, slettes alle kopier. Kun kildesiden: kun sletninger på kildesiden spredes. Frakobl: sletninger spredes aldrig. Spørg: SL får et valg hvisket.',
     hideMode:
       'SL-lag: kopien flyttes til SL-laget. Fjern: kopien slettes og laves igen, når den vises, så der intet er tilbage, som spillerne kan finde.',
     pairLeftovers:
@@ -252,12 +252,12 @@ export default {
     recycleSize: 'Hvor mange fjernelser hver gruppe gemmer til Fortryd.',
     language: 'Sprog for menuer, beskeder og handouts.',
     showReadyMessage:
-      'Hvisk et kort kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+      'Hvisker et lille kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
   },
   options: {
     deleteMode: { all: 'Overalt', source: 'Kun kildesiden', unlink: 'Frakobl', ask: 'Spørg' },
     hideMode: { gmlayer: 'SL-lag', remove: 'Fjern' },
-    pairLeftovers: { ask: 'Spørg', copy: 'Kopier', leave: 'Lad blive' },
+    pairLeftovers: { ask: 'Spørg', copy: 'Kopier', leave: 'Lad ligge' },
     newObjects: { mirror: 'Spejl', sourceOnly: 'Kun kilden' },
     localProps: {
       gmnotes: 'SL-noter',
@@ -301,7 +301,7 @@ export default {
     groupDelete: 'Slet en gruppe (spørger først). Objekterne bliver.',
     players:
       'Vis, hvem der er på hvilken side, med knapper til at flytte dem og til at skjule eller vise de valgte tokens pr. side.',
-    move: 'Flyt én spiller til en side (del gruppen).',
+    move: 'Flyt én spiller til en side (del selskabet op).',
     moveAll: 'Flyt alle spillere i gruppen til én side, og husk, hvor de var.',
     layout: 'Husk eller gendan, hvilken side hver spiller er på.',
     hide: 'Skjul de valgte objekters kopier: her, på de andre sider, overalt eller på navngivne sider.',
@@ -316,13 +316,14 @@ export default {
     settings: 'Vis indstillingerne, globalt eller for én gruppe.',
     set: 'Skift en indstilling. Lister tager +name eller -name.',
     settingsReset: 'Gendan standardindstillingerne (spørger først).',
-    handouts: 'Genopbyg handouts Hjælp og Kommandopanel.',
+    handouts: 'Genopbyg handoutsene Hjælp og Kommandopanel.',
     help: 'Vis denne liste.',
     ids: 'Arbejd på disse objekter i stedet for de valgte.',
     page: 'Arbejd på denne side i stedet for den, du ser på.',
     footer: 'Handoutet {help} forklarer alt; {deck} har knapper.',
   },
   deck: {
+    title: 'Kommandopanel',
     menuTitle: 'Menu',
     menuDesc: 'Hovedmenuen, spillere og indstillinger.',
     groupsTitle: 'Grupper',
@@ -335,11 +336,11 @@ export default {
   },
   handout: {
     versionLabel: 'Version',
-    subtitle: 'Linkede sider til delte grupper',
+    subtitle: 'Linkede sider, når selskabet deler sig',
     footer: 'Åbn {deck} for knapper.',
     overview: {
       heading: 'Oversigt',
-      body: "SyncPage holder sider i takt. Sider i en synkgruppe deler tokens, tegninger, vægge, døre, vinduer, tekst og sideindstillinger: det, der ændres på én side, ændres på de andre. Med Roll20's del gruppen sætter du spillere på forskellige kopier og skjuler eller viser så ting pr. kopi, så hver spiller kun ser det, deres karakter skal se.",
+      body: "SyncPage holder sider i takt. Sider i en synkgruppe deler tokens, tegninger, vægge, døre, vinduer, tekst og sideindstillinger: det, der ændres på én side, ændres på de andre. Med Roll20's funktion til at dele selskabet op sætter du spillere på forskellige kopier og skjuler eller viser så ting pr. kopi, så hver spiller kun ser det, deres karakter skal se.",
       why: 'Roll20 kan ikke skjule et objekt for kun nogle spillere på én side. Dynamisk lys giver hver token sit eget syn, men ikke "denne NPC er usynlig kun for tyven". Spejlede sider kan det.',
     },
     quickStart: {
@@ -348,7 +349,7 @@ export default {
         'Gå til din kortside, skriv !syncpage, og klik på "Lav gruppe af siden".',
         "Brug Roll20's Dupliker side på den side (sidekortets menu). Den kopierer grafik fra markedspladsen, hvilket API'et ikke kan.",
         'Gå til kopien, og klik på "Føj siden til en gruppe". SyncPage parrer de objekter, der matcher, og kopierer alt, der mangler.',
-        'Åbn Spillere for at flytte spillere til kopien, vælg så tokens, og skjul dem på én side.',
+        'Åbn spillerkortet for at flytte spillere til kopien, vælg så tokens, og skjul dem på én side.',
       ],
     },
     mirroring: {
@@ -359,14 +360,14 @@ export default {
         'Sideindstillinger som lys, gitter og størrelse, medmindre de er slået fra eller beholdes pr. side.',
         'Lag kan udelades pr. gruppe, og token-egenskaber som syn kan beholdes pr. side.',
         'Ændringer, som andre Mods laver via TokenMod, spejles også. Andre Mods kan kalde SyncPage.notify; reparation fanger resten.',
-        'Når "Når et objekt slettes" står på Spørg, hvisker SyncPage et kort, når noget slettes på én side: Slet overalt, Behold de andre eller Fortryd.',
-        'Objekter på en side, der føjes til gruppen, og som ikke matcher noget, følger "Objekter uden modstykke". Med Spørg tilbyder et kort Kopier eller Behold her for hvert objekt, eller Kopier alle og Behold alle her.',
+        'Når "Når et objekt slettes" står på "Spørg", hvisker SyncPage et kort, når noget slettes på én side: Slet overalt, Behold de andre eller Fortryd.',
+        'Objekter på en side, der føjes til gruppen, og som ikke matcher noget, følger "Objekter uden modstykke". Står den på "Spørg", vises et kort, hvor du vælger Kopier eller Behold her for hvert objekt, eller Kopier alle og Behold alle her.',
       ],
     },
     visibility: {
       heading: 'Skjul pr. side',
       points: [
-        'Vælg tokens, og brug Skjul her, Skjul på andre sider eller gitteret på Spillere-kortet.',
+        'Vælg tokens, og brug Skjul her, Skjul på andre sider eller gitteret på spillerkortet.',
         'Kun den sides kopi skjules. Ændringer fra andre sider ophæver aldrig skjulningen.',
         'Tilstanden SL-lag flytter kopien til SL-laget. Tilstanden Fjern sletter den og laver den igen, når den vises, så der intet er tilbage på siden, som spillerne kan finde.',
       ],
@@ -374,10 +375,10 @@ export default {
     players: {
       heading: 'Spillere',
       points: [
-        'Spillere-kortet viser hver spiller og den side, de er på, med en knap pr. side til at flytte dem (del gruppen).',
+        'Spillerkortet viser hver spiller og den side, vedkommende er på, med en knap pr. side til at flytte spilleren (del selskabet op).',
         '"Alle til" samler spillerne på én side og husker, hvor de var; "Gendan fordeling" flytter dem tilbage.',
         'Vælg tokens, før du åbner kortet, for at få et gitter med deres kopier: klik på en side for at skjule eller vise tokenet der.',
-        'Når "Hvem må åbne spillerkortet" står på Også spillere, får en spiller, der skriver !syncpage, at vide, hvilken side vedkommende er på.',
+        'Når "Hvem må åbne spillerkortet" står på "Også spillere", får en spiller, der skriver !syncpage, at vide, hvilken side vedkommende er på.',
       ],
     },
     repair: {
@@ -385,7 +386,7 @@ export default {
       points: [
         'Reparation bringer kopierne i takt med kildesiden igen: afvigende egenskaber, manglende kopier, objekter slettet eller lavet, mens SyncPage ikke holdt øje.',
         'Forhåndsvis viser, hvad der ville blive ændret, uden at ændre noget. En reparation, der ville ændre mange objekter, spørger først.',
-        "Reparation kører stille, når sandkassen starter (indstilling). Objekt-id'er forbliver de samme, i modsætning til 0.1.",
+        "Reparation kører stille, når sandkassen starter (kan ændres i indstillingerne). Objekt-id'er forbliver de samme, i modsætning til 0.1.",
       ],
     },
     memory: {
@@ -442,14 +443,14 @@ export default {
       points: [
         "En token blev kopieret med det forkerte billede: API'et kan ikke kopiere grafik fra markedspladsen. Lav kopien med Dupliker side, og føj den til gruppen.",
         'Kopier ude af takt, efter et andet Mod har ændret noget: kør Reparer, eller bed det Mods forfatter om at kalde SyncPage.notify.',
-        'Vil du med vilje ændre én kopi? Sæt gruppen på pause, lav ændringerne, vælg så Fortsæt, og vælg ikke at reparere.',
+        'Vil du med vilje ændre i én enkelt kopi? Sæt gruppen på pause, lav ændringerne, tryk så på Fortsæt, og vælg ikke at reparere.',
       ],
     },
     languages: {
       heading: 'Sprog',
       body: 'Vælg sproget på indstillingskortet. Menuer, beskeder og disse handouts følger det.',
       colLanguage: 'Sprog',
-      colNative: 'Eget navn',
+      colNative: 'Navn på sproget',
       colCode: 'Kode',
       switch: 'Klik på en kode for at skifte til det sprog.',
     },

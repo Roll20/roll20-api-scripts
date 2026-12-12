@@ -30,7 +30,7 @@ export default {
       'Groep "{name}" gemaakt van {page}, met {count} object(en). Dupliceer de pagina en voeg de kopie daarna toe met "Deze pagina aan een groep toevoegen".',
     pageAdded:
       '{page} is bij "{name}" gekomen: {paired} gekoppeld, {copied} gekopieerd, {failed} niet te kopiëren, {leftovers} zonder tegenhanger.',
-    pageRemoved: '{page} heeft "{name}" verlaten. De objecten blijven, ontkoppeld.',
+    pageRemoved: '{page} heeft "{name}" verlaten. De objecten blijven, maar zijn ontkoppeld.',
     groupDeleted: 'Groep "{name}" verwijderd. De objecten blijven op hun pagina\'s.',
     notConfirmed: 'Er is niets gewijzigd (niet bevestigd).',
     hidden: '{count} kopie(ën) verborgen. {skipped} object(en) zijn niet gekoppeld.',
@@ -61,7 +61,7 @@ export default {
     resumed: 'Spiegelen voor "{name}" staat weer aan. {count} verschil(len) gevonden.',
     settingsReset: 'Instellingen teruggezet naar de standaardwaarden.',
     resetMoved: 'Gebruik {command} om de standaardinstellingen terug te zetten.',
-    handouts: 'De handouts Help en Command Deck zijn opnieuw opgebouwd.',
+    handouts: 'De handouts Help en Command Deck zijn opnieuw gemaakt.',
     pruned: "Opgeruimd: {links} lege koppeling(en), {pages} ontbrekende pagina('s).",
     startRepair:
       '{name}: {drifted} afgeweken, {recreated} opnieuw gemaakt, {removed} verwijderd, {mirrored} nieuw(e) object(en) gekopieerd.',
@@ -190,7 +190,7 @@ export default {
     createGroup: 'Groep van deze pagina maken',
     addToGroup: 'Deze pagina aan een groep toevoegen',
     removePage: 'Uit groep halen',
-    makeSource: 'Bron maken',
+    makeSource: 'Als bron instellen',
     settings: 'Instellingen',
     groupSettings: 'Groepsinstellingen',
     recycle: 'Prullenbak',
@@ -212,7 +212,7 @@ export default {
     copyAll: 'Alles kopiëren',
     keepAll: 'Alles hier houden',
     unlink: 'Ontkoppelen',
-    rebuild: 'Handouts herbouwen',
+    rebuild: 'Handouts opnieuw maken',
   },
   settings: {
     deleteMode: 'Als een object wordt verwijderd',
@@ -229,13 +229,13 @@ export default {
     language: 'Taal',
     showReadyMessage: 'Klaar-bericht tonen bij laden',
     groupHint:
-      'Deze instellingen gelden alleen voor deze groep. "Globaal gebruiken" gaat terug naar de hoofdinstelling.',
+      'Deze instellingen gelden alleen voor deze groep. "Globaal gebruiken" gaat terug naar de algemene instelling.',
     override: 'deze groep',
     global: 'globaal',
   },
   settingsHelp: {
     deleteMode:
-      'Overal: verwijderen op een willekeurige pagina verwijdert elke kopie. Alleen bronpagina: alleen verwijderingen op de bronpagina worden doorgegeven. Ontkoppelen: nooit doorgeven. Vragen: een keuze wordt gefluisterd.',
+      'Overal: verwijderen op een willekeurige pagina verwijdert elke kopie. Alleen bronpagina: alleen verwijderingen op de bronpagina worden doorgegeven. Ontkoppelen: verwijderingen worden nooit doorgegeven. Vragen: u krijgt de keuze gefluisterd.',
     hideMode:
       'SL-laag: de kopie gaat naar de SL-laag. Verwijderen: de kopie wordt verwijderd en bij tonen opnieuw gemaakt, zodat spelers niets kunnen vinden.',
     pairLeftovers:
@@ -245,7 +245,7 @@ export default {
     localProps:
       'Token-eigenschappen die elke pagina voor zichzelf houdt, zoals het zicht voor één speler.',
     localPageSettings:
-      'Pagina-instellingen die elke pagina voor zichzelf houdt, zoals de duisternis voor één groep spelers.',
+      'Pagina-instellingen die elke pagina voor zichzelf houdt, zoals de duisternis voor een deel van de spelers.',
     excludeLayers: 'Objecten op deze lagen blijven op hun eigen pagina.',
     syncPageSettings:
       "Pagina-instellingen (belichting, raster, grootte…) kopiëren tussen de pagina's van de groep.",
@@ -281,7 +281,7 @@ export default {
       lighting: 'Belichting',
       daylight: 'Daglicht',
       explorer: 'Verkenningsmodus',
-      fog: 'Mist',
+      fog: 'Oorlogsmist',
       grid: 'Raster',
       background: 'Achtergrond',
       scale: 'Grootte en schaal',
@@ -302,14 +302,14 @@ export default {
     groupCreate: 'Een sync-groep van deze pagina maken.',
     groupAdd:
       'Deze pagina aan een groep toevoegen: passende objecten worden gekoppeld, ontbrekende gekopieerd.',
-    groupRemove: 'Deze pagina uit haar groep halen. De objecten blijven, ontkoppeld.',
+    groupRemove: 'Deze pagina uit haar groep halen. De objecten blijven, maar zijn ontkoppeld.',
     groupShow: 'De kaart van een groep tonen.',
     groupRename: 'Een groep hernoemen.',
     groupSource: 'Deze pagina de bron van de groep maken (de referentie voor herstel).',
-    groupDelete: 'Een groep verwijderen (vraagt eerst). De objecten blijven.',
+    groupDelete: 'Een groep verwijderen (vraagt om bevestiging). De objecten blijven.',
     players:
       'Tonen wie op welke pagina is, met knoppen om spelers te verplaatsen en om de geselecteerde tokens per pagina te verbergen of te tonen.',
-    move: 'Eén speler naar een pagina verplaatsen (groep splitsen).',
+    move: 'Eén speler naar een pagina verplaatsen (party splitsen).',
     moveAll: 'Alle spelers van de groep naar één pagina verplaatsen en onthouden waar ze waren.',
     layout: 'Onthouden of herstellen op welke pagina elke speler is.',
     hide: "De kopieën van de geselecteerde objecten verbergen: hier, op de andere pagina's, overal of op genoemde pagina's.",
@@ -317,13 +317,13 @@ export default {
     status: 'De koppelingen van de geselecteerde objecten tonen en waar ze verborgen zijn.',
     unlink: 'De geselecteerde objecten alleen op deze pagina houden.',
     repair: 'Kopieën weer gelijktrekken met de bronpagina. --dry-run meldt alleen.',
-    pause: 'Het spiegelen van een groep een tijdje stoppen.',
+    pause: 'Het spiegelen van een groep een tijdje pauzeren.',
     resume: 'Weer spiegelen; toont wat verschilt.',
-    undo: 'De laatste verwijdering terugzetten.',
-    recycle: 'Verwijderingen tonen en er een willekeurige van terugzetten.',
+    undo: 'De laatste verwijdering ongedaan maken.',
+    recycle: 'Verwijderingen tonen en elk ervan kunnen terugzetten.',
     settings: 'De instellingen tonen, globaal of voor één groep.',
     set: 'Een instelling wijzigen. Lijsten accepteren +name of -name.',
-    settingsReset: 'De standaardinstellingen terugzetten (vraagt eerst).',
+    settingsReset: 'De standaardinstellingen terugzetten (vraagt om bevestiging).',
     handouts: 'De handouts Help en Command Deck opnieuw opbouwen.',
     help: 'Deze lijst tonen.',
     ids: 'Op deze objecten werken in plaats van op de geselecteerde.',
@@ -331,6 +331,7 @@ export default {
     footer: 'De handout {help} legt alles uit; {deck} heeft knoppen.',
   },
   deck: {
+    title: 'Commandopaneel',
     menuTitle: 'Menu',
     menuDesc: 'Het hoofdmenu, de spelers en de instellingen.',
     groupsTitle: 'Groepen',
@@ -344,18 +345,18 @@ export default {
   },
   handout: {
     versionLabel: 'Versie',
-    subtitle: "Gekoppelde pagina's voor gesplitste groepen",
-    footer: 'Open {deck} voor knoppen.',
+    subtitle: "Gekoppelde pagina's voor een gesplitste party",
+    footer: 'De knoppen staan in {deck}.',
     overview: {
       heading: 'Overzicht',
-      body: "SyncPage houdt pagina's gelijk. Pagina's in een sync-groep delen hun tokens, tekeningen, muren, deuren, ramen, tekst en pagina-instellingen: wat op één pagina verandert, verandert op de andere. Met de functie split party van Roll20 zet u spelers op verschillende kopieën en verbergt of toont u dingen per kopie, zodat elke speler alleen ziet wat zijn personage hoort te zien.",
+      body: "SyncPage houdt pagina's gelijk aan elkaar. Pagina's in een sync-groep delen hun tokens, tekeningen, muren, deuren, ramen, tekst en pagina-instellingen: wat op één pagina verandert, verandert ook op de andere. Splitst de party zich, dan kunt u in Roll20 spelers op verschillende pagina's zetten: zet ze op verschillende kopieën en verberg of toon dingen per kopie. Zo ziet elke speler alleen wat zijn personage hoort te zien.",
       why: 'Roll20 kan op één pagina een object niet voor slechts enkele spelers verbergen. Dynamische belichting geeft elk token zijn eigen zicht, maar niet "deze NPC is alleen voor de schurk onzichtbaar". Gespiegelde pagina\'s kunnen dat wel.',
     },
     quickStart: {
       heading: 'Snel aan de slag',
       steps: [
         'Ga naar uw kaartpagina, typ !syncpage en klik daarna op "Groep van deze pagina maken".',
-        'Gebruik "Pagina dupliceren" van Roll20 op die pagina (het menu van de paginakaart). Dat kopieert Marketplace-afbeeldingen, wat de API niet kan.',
+        'Gebruik "Pagina dupliceren" van Roll20 op die pagina (in het menu van de paginakaart). Zo worden ook Marketplace-afbeeldingen gekopieerd, wat de API niet kan.',
         'Ga naar de kopie en klik op "Deze pagina aan een groep toevoegen". SyncPage koppelt de objecten die overeenkomen en kopieert alles wat ontbreekt.',
         'Open Spelers om spelers naar de kopie te verplaatsen. Selecteer daarna tokens en verberg ze op één pagina.',
       ],
@@ -363,13 +364,13 @@ export default {
     mirroring: {
       heading: 'Wat wordt gespiegeld',
       points: [
-        'Tokens (ook Jumpgate-lichten), tekst, Legacy- en Jumpgate-tekeningen, muren van elke soort, deuren en ramen.',
+        'Tokens (ook Jumpgate-lichten), tekst, Legacy- en Jumpgate-tekeningen, alle soorten muren, deuren en ramen.',
         'Nieuwe objecten, wijzigingen en verwijderingen, in beide richtingen. Verwijderingen volgen de instelling "Als een object wordt verwijderd".',
         'Pagina-instellingen zoals belichting, raster en grootte, tenzij uitgeschakeld of per pagina behouden.',
         'Lagen kunnen per groep worden uitgesloten, en token-eigenschappen zoals zicht kunnen per pagina worden behouden.',
         'Wijzigingen die andere Mods via TokenMod maken, worden ook gespiegeld. Andere Mods kunnen SyncPage.notify aanroepen; herstel vangt de rest op.',
-        'Met "Als een object wordt verwijderd" op Vragen fluistert SyncPage een kaart wanneer er op één pagina iets wordt verwijderd: Overal verwijderen, Andere houden of Ongedaan maken.',
-        'Objecten op een pagina die bij de groep komt en nergens mee overeenkomen, volgen "Objecten zonder tegenhanger". Met Vragen biedt een kaart per object Kopiëren of Hier houden, of Alles kopiëren en Alles hier houden.',
+        'Met "Als een object wordt verwijderd" op Vragen fluistert SyncPage u een kaart toe wanneer er op één pagina iets wordt verwijderd: Overal verwijderen, Andere houden of Ongedaan maken.',
+        'Komt een pagina bij de groep, dan volgen haar objecten die nergens mee overeenkomen de instelling "Objecten zonder tegenhanger". Met Vragen biedt een kaart per object Kopiëren of Hier houden, en daarnaast Alles kopiëren en Alles hier houden.',
       ],
     },
     visibility: {
@@ -383,9 +384,9 @@ export default {
     players: {
       heading: 'Spelers',
       points: [
-        'De spelerskaart toont elke speler en de pagina waarop die is, met een knop per pagina om hem te verplaatsen (groep splitsen).',
+        'De spelerskaart toont elke speler en de pagina waarop die is, met een knop per pagina om hem te verplaatsen (party splitsen).',
         '"Iedereen naar" brengt de spelers samen op één pagina en onthoudt waar ze waren; "Indeling herstellen" zet ze terug.',
-        'Selecteer tokens voordat je de kaart opent om een raster van hun kopieën te zien: klik op een pagina om het token daar te verbergen of te tonen.',
+        'Selecteer tokens voordat u de kaart opent om een raster van hun kopieën te zien: klik op een pagina om het token daar te verbergen of te tonen.',
         'Met "Wie de spelerskaart mag openen" op Ook spelers hoort een speler die !syncpage typt op welke pagina hij is.',
       ],
     },
@@ -393,15 +394,15 @@ export default {
       heading: 'Herstel',
       points: [
         'Herstel trekt de kopieën weer gelijk met de bronpagina: afgeweken eigenschappen, ontbrekende kopieën, objecten die werden verwijderd of gemaakt terwijl SyncPage niet meekeek.',
-        'Voorbeeld herstel toont wat er zou veranderen, zonder iets te veranderen. Een herstel dat veel objecten zou wijzigen, vraagt eerst.',
-        "Herstel draait stil als de sandbox start (instelling). Object-ID's blijven hetzelfde, anders dan bij 0.1.",
+        'Voorbeeld herstel toont wat er zou veranderen, zonder iets te veranderen. Een herstel dat veel objecten zou wijzigen, vraagt eerst om bevestiging.',
+        "Als de sandbox start, draait herstel stil (instelbaar). Anders dan bij 0.1 blijven object-ID's hetzelfde.",
       ],
     },
     memory: {
       heading: 'Wat SyncPage onthoudt',
       points: [
         'Een prullenbak per groep: elke doorgegeven verwijdering en elke opruiming kan met "Ongedaan maken" worden teruggezet.',
-        'Waar elke speler was, zodat een splitsing kan worden hersteld.',
+        'Waar elke speler was, zodat de indeling kan worden hersteld.',
         'De laatst gebruikte groep, het laatste herstel en de resultaten ervan.',
         'Knoppen die gegevens nodig hebben, dragen een korte code; ze werken één keer en verlopen na 10 minuten.',
       ],

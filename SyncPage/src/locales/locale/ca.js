@@ -11,7 +11,7 @@ export default {
     repairedOnStart: 'SyncPage ha reparat els teus grups',
     help: 'Ordres de SyncPage',
     deleted: 'Suprimit en una pàgina',
-    leftovers: 'Objectes sense parella',
+    leftovers: 'Objectes sense correspondència',
     warning: 'SyncPage',
   },
   welcome: {
@@ -29,8 +29,8 @@ export default {
     groupCreated:
       'Grup «{name}» creat a partir de {page}, amb {count} objecte(s). Duplica la pàgina i després afegeix la còpia amb «Afegeix aquesta pàgina a un grup».',
     pageAdded:
-      "{page} s'ha unit a «{name}»: {paired} aparellat(s), {copied} copiat(s), {failed} no s'han pogut copiar, {leftovers} sense parella.",
-    pageRemoved: "{page} ha sortit de «{name}». Els seus objectes s'hi queden, desenllaçats.",
+      "{page} s'ha unit a «{name}»: {paired} aparellat(s), {copied} copiat(s), {failed} no s'han pogut copiar, {leftovers} sense correspondència.",
+    pageRemoved: "{page} ha sortit de «{name}». Els seus objectes s'hi queden, però desenllaçats.",
     groupDeleted: "S'ha suprimit el grup «{name}». Els objectes es queden a les seves pàgines.",
     notConfirmed: "No s'ha canviat res (no s'ha confirmat).",
     hidden: "S'han amagat {count} còpia(es). {skipped} objecte(s) no estan enllaçats.",
@@ -39,7 +39,7 @@ export default {
       "{count} còpia(es) fan servir una imatge que l'API no pot tornar a crear, així que s'han mogut a la capa del DJ en lloc de suprimir-les.",
     deletedAsk:
       "{name} s'ha suprimit a {page}. Les seves còpies a les altres pàgines encara hi són.",
-    deletedEverywhere: "S'han suprimit {count} còpia(es) més. Desfés les recupera.",
+    deletedEverywhere: "S'han suprimit {count} còpia(es) més. «Desfés» les recupera.",
     keptOthers: 'Les altres còpies es queden.',
     restored: "S'han restaurat {count} objecte(s). {failed} no s'han pogut restaurar.",
     nothingToUndo: 'No hi ha res per desfer.',
@@ -63,7 +63,7 @@ export default {
     resumed: "La rèplica de «{name}» torna a estar activa. S'han trobat {count} diferència(es).",
     settingsReset: "S'han restablert els paràmetres per defecte.",
     resetMoved: 'Fes servir {command} per restablir els paràmetres per defecte.',
-    handouts: "S'han refet els fullets d'ajuda i d'ordres.",
+    handouts: "S'han refet els fullets Help i Command Deck.",
     pruned: 'Neteja feta: {links} enllaç(os) buit(s), {pages} pàgina(es) que faltaven.',
     startRepair:
       '{name}: {drifted} desajustat(s), {recreated} recreat(s), {removed} suprimit(s), {mirrored} objecte(s) nou(s) copiat(s).',
@@ -161,8 +161,8 @@ export default {
     window: 'Finestra',
   },
   values: {
-    on: 'Sí',
-    off: 'No',
+    on: 'Activat',
+    off: 'Desactivat',
     none: 'Cap',
   },
   queries: {
@@ -192,7 +192,7 @@ export default {
     createGroup: 'Crea un grup amb aquesta pàgina',
     addToGroup: 'Afegeix aquesta pàgina a un grup',
     removePage: 'Treu del grup',
-    makeSource: 'Fes-la origen',
+    makeSource: 'Defineix com a origen',
     settings: 'Paràmetres',
     groupSettings: 'Paràmetres del grup',
     recycle: 'Paperera',
@@ -219,7 +219,7 @@ export default {
   settings: {
     deleteMode: 'Quan se suprimeix un objecte',
     hideMode: "Com s'amaguen les còpies",
-    pairLeftovers: 'Objectes sense parella',
+    pairLeftovers: 'Objectes sense correspondència',
     newObjects: 'Objectes nous',
     localProps: 'Propi de cada pàgina (fitxes)',
     localPageSettings: 'Propi de cada pàgina (paràmetres de pàgina)',
@@ -229,7 +229,7 @@ export default {
     playerMenu: 'Qui pot obrir la targeta de jugadors',
     recycleSize: 'Mida de la paperera',
     language: 'Idioma',
-    showReadyMessage: 'Mostra el missatge de preparat en carregar',
+    showReadyMessage: 'Mostra el missatge «a punt» en carregar',
     groupHint:
       "Aquests paràmetres només s'apliquen a aquest grup. «Usa el global» torna al paràmetre general.",
     override: 'aquest grup',
@@ -237,7 +237,7 @@ export default {
   },
   settingsHelp: {
     deleteMode:
-      "A totes: suprimir en qualsevol pàgina suprimeix totes les còpies. Només pàgina d'origen: només s'estenen les supressions a la pàgina d'origen. Desenllaçar: no s'estenen mai. Preguntar: xiuxiueja una tria.",
+      "A totes: suprimir en qualsevol pàgina suprimeix totes les còpies. Només pàgina d'origen: només es propaguen les supressions fetes a la pàgina d'origen. Desenllaçar: no es propaguen mai. Preguntar: et xiuxiueja les opcions.",
     hideMode:
       'Capa del DJ: la còpia passa a la capa del DJ. Treure: la còpia se suprimeix i es torna a crear quan es mostra, així que no queda res que els jugadors puguin trobar.',
     pairLeftovers:
@@ -245,9 +245,9 @@ export default {
     newObjects:
       "Replicar: es copien els objectes creats a qualsevol pàgina. Només origen: només es copien els objectes creats a la pàgina d'origen.",
     localProps:
-      'Propietats de fitxa que cada pàgina conserva per a si mateixa, com la visió per a un jugador.',
+      'Propietats de fitxa que cada pàgina conserva per a si mateixa, com la visió d’un sol jugador.',
     localPageSettings:
-      'Paràmetres de pàgina que cada pàgina conserva per a si mateixa, com la foscor per a un grup de jugadors.',
+      'Paràmetres de pàgina que cada pàgina conserva per a si mateixa, com la foscor per a una part dels jugadors.',
     excludeLayers: "Els objectes d'aquestes capes es queden a la seva pròpia pàgina.",
     syncPageSettings:
       'Copia els paràmetres de pàgina (il·luminació, quadrícula, mida…) entre les pàgines del grup.',
@@ -274,7 +274,7 @@ export default {
       name: 'Nom',
       bars: 'Barres',
       markers: 'Marcadors',
-      tint: 'Tint',
+      tint: 'Tonalitat',
       aura: 'Aures',
       vision: 'Visió',
       light: 'Llum',
@@ -284,7 +284,7 @@ export default {
       lighting: 'Il·luminació',
       daylight: 'Llum de dia',
       explorer: 'Mode explorador',
-      fog: 'Boira',
+      fog: 'Boira de guerra',
       grid: 'Quadrícula',
       background: 'Fons',
       scale: 'Mida i escala',
@@ -297,7 +297,7 @@ export default {
       foreground: 'Primer pla',
       walls: 'Murs',
     },
-    repairOnStart: { quiet: 'En silenci', report: 'I informar', off: 'No' },
+    repairOnStart: { quiet: 'En silenci', report: 'Amb informe', off: 'Desactivat' },
     playerMenu: { gm: 'Només el DJ', players: 'També jugadors' },
   },
   help: {
@@ -305,13 +305,13 @@ export default {
     groupCreate: 'Crea un grup de sincronització amb aquesta pàgina.',
     groupAdd:
       "Afegeix aquesta pàgina a un grup: els objectes que coincideixen s'aparellen i els que falten es copien.",
-    groupRemove: "Treu aquesta pàgina del seu grup. Els objectes s'hi queden, desenllaçats.",
+    groupRemove: "Treu aquesta pàgina del seu grup. Els objectes s'hi queden, però desenllaçats.",
     groupShow: "Mostra la targeta d'un grup.",
     groupRename: "Canvia el nom d'un grup.",
     groupSource: "Fa d'aquesta pàgina l'origen del grup (la referència per a les reparacions).",
-    groupDelete: 'Suprimeix un grup (pregunta abans). Els objectes es queden.',
+    groupDelete: 'Suprimeix un grup (demana confirmació). Els objectes es queden.',
     players:
-      "Mostra qui és a cada pàgina, amb botons per moure'ls i per amagar o mostrar les fitxes seleccionades per pàgina.",
+      'Mostra qui és a cada pàgina, amb botons per moure els jugadors i per amagar o mostrar les fitxes seleccionades per pàgina.',
     move: 'Mou un jugador a una pàgina (dividir el grup).',
     moveAll: 'Mou tots els jugadors del grup a una pàgina i recorda on eren.',
     layout: 'Recorda o restaura en quina pàgina és cada jugador.',
@@ -319,21 +319,22 @@ export default {
     show: 'Torna a mostrar les còpies amagades.',
     status: 'Mostra els enllaços dels objectes seleccionats i on estan amagats.',
     unlink: 'Deixa els objectes seleccionats només en aquesta pàgina.',
-    repair: "Torna a posar les còpies al dia amb la pàgina d'origen. --dry-run només informa.",
-    pause: "Atura la rèplica d'un grup una estona.",
-    resume: 'Torna a replicar; mostra les diferències.',
-    undo: "Recupera l'última supressió.",
-    recycle: 'Llista les supressions i en restaura qualsevol.',
+    repair: "Torna a sincronitzar les còpies amb la pàgina d'origen. --dry-run només informa.",
+    pause: "Posa en pausa la rèplica d'un grup durant una estona.",
+    resume: 'Reprèn la rèplica i mostra les diferències.',
+    undo: "Desfà l'última supressió.",
+    recycle: 'Llista les supressions i permet restaurar-ne qualsevol.',
     settings: "Mostra els paràmetres, globals o d'un grup.",
     set: 'Canvia un paràmetre. Les llistes admeten +name o -name.',
-    settingsReset: 'Restableix els paràmetres per defecte (pregunta abans).',
-    handouts: "Refà els fullets d'ajuda i d'ordres.",
+    settingsReset: 'Restableix els paràmetres per defecte (demana confirmació).',
+    handouts: 'Refà els fullets Help i Command Deck.',
     help: 'Mostra aquesta llista.',
     ids: 'Actua sobre aquests objectes en lloc dels seleccionats.',
     page: 'Actua sobre aquesta pàgina en lloc de la que estàs veient.',
     footer: 'El fullet {help} ho explica tot; {deck} té botons.',
   },
   deck: {
+    title: 'Tauler d’ordres',
     menuTitle: 'Menú',
     menuDesc: 'El menú principal, els jugadors i els paràmetres.',
     groupsTitle: 'Grups',
@@ -347,17 +348,17 @@ export default {
   handout: {
     versionLabel: 'Versió',
     subtitle: 'Pàgines enllaçades per a grups dividits',
-    footer: 'Obre {deck} per veure els botons.',
+    footer: 'Els botons són a {deck}.',
     overview: {
       heading: 'Visió general',
-      body: "SyncPage manté les pàgines al dia entre si. Les pàgines d'un grup de sincronització comparteixen fitxes, dibuixos, murs, portes, finestres, textos i paràmetres de pàgina: el que canvia en una pàgina canvia a les altres. Amb la funció de dividir el grup de Roll20 poses els jugadors en còpies diferents i després amagues o mostres coses a cada còpia, perquè cada jugador vegi només el que ha de veure el seu personatge.",
+      body: "SyncPage manté les pàgines sincronitzades. Les pàgines d'un grup de sincronització comparteixen fitxes, dibuixos, murs, portes, finestres, textos i paràmetres de pàgina: el que canvia en una pàgina també canvia a les altres. Quan el grup d'aventurers es divideix, Roll20 et deixa posar cada jugador en una pàgina diferent: posa'ls en còpies diferents i després amaga o mostra coses a cada còpia. Així cada jugador veu només el que ha de veure el seu personatge.",
       why: 'Roll20 no pot amagar un objecte només a alguns jugadors en una mateixa pàgina. La il·luminació dinàmica dona a cada fitxa la seva pròpia visió, però no permet «aquest PNJ és invisible només per al lladre». Les pàgines replicades sí que ho permeten.',
     },
     quickStart: {
       heading: 'Inici ràpid',
       steps: [
         'Ves a la pàgina del teu mapa i escriu !syncpage; després fes clic a «Crea un grup amb aquesta pàgina».',
-        "Fes servir Duplica la pàgina de Roll20 en aquesta pàgina (el menú de la targeta de la pàgina). Copia l'art del Marketplace, cosa que l'API no pot fer.",
+        "Fes servir Duplica la pàgina de Roll20 en aquesta pàgina (al menú de la targeta de la pàgina). Així també es copia l'art del Marketplace, cosa que l'API no pot fer.",
         'Ves a la còpia i fes clic a «Afegeix aquesta pàgina a un grup». SyncPage aparella els objectes que coincideixen i copia tot el que falti.',
         'Obre Jugadors per moure els jugadors a la còpia; després selecciona fitxes i amaga-les en una pàgina.',
       ],
@@ -370,8 +371,8 @@ export default {
         'Paràmetres de pàgina com la il·luminació, la quadrícula i la mida, tret que es desactivin o es mantinguin per pàgina.',
         'Es poden excloure capes per grup, i les propietats de fitxa com la visió es poden mantenir per pàgina.',
         "També es repliquen els canvis que altres Mods fan mitjançant TokenMod. Altres Mods poden cridar SyncPage.notify; la reparació s'encarrega de la resta.",
-        'Amb «Quan se suprimeix un objecte» a Preguntar, SyncPage xiuxiueja una targeta quan se suprimeix alguna cosa en una pàgina: Suprimeix a totes, Conserva les altres o Desfés.',
-        "Els objectes d'una pàgina que s'afegeix al grup i que no coincideixen amb res segueixen «Objectes sense parella». Amb Preguntar, una targeta ofereix Copia o Deixa aquí per a cada objecte, o Copia-ho tot i Deixa-ho tot aquí.",
+        'Si «Quan se suprimeix un objecte» és a Preguntar, SyncPage et xiuxiueja una targeta quan se suprimeix alguna cosa en una pàgina: Suprimeix a totes, Conserva les altres o Desfés.',
+        'Quan una pàgina entra al grup, els seus objectes que no coincideixen amb res segueixen el paràmetre «Objectes sense correspondència». Amb Preguntar, una targeta ofereix Copia o Deixa aquí per a cada objecte, a més de Copia-ho tot i Deixa-ho tot aquí.',
       ],
     },
     visibility: {
@@ -388,22 +389,22 @@ export default {
         "La targeta de Jugadors mostra cada jugador i la pàgina on és, amb un botó per pàgina per moure'l (dividir el grup).",
         '«Tothom a» reuneix els jugadors en una pàgina i recorda on eren; «Restaura la distribució» els torna on eren.',
         "Selecciona fitxes abans d'obrir la targeta per veure una graella de les seves còpies: fes clic a una pàgina per amagar-hi o mostrar-hi la fitxa.",
-        'Amb «Qui pot obrir la targeta de jugadors» a També jugadors, un jugador que escriu !syncpage sap a quina pàgina és.',
+        'Si «Qui pot obrir la targeta de jugadors» és a També jugadors, un jugador que escriu !syncpage sap a quina pàgina és.',
       ],
     },
     repair: {
       heading: 'Reparació',
       points: [
-        "La reparació torna a posar les còpies al dia amb la pàgina d'origen: propietats desajustades, còpies que falten i objectes suprimits o creats mentre SyncPage no vigilava.",
-        'Previsualitza mostra què canviaria sense canviar res. Una reparació que canviaria molts objectes pregunta abans.',
-        "La reparació s'executa en silenci quan s'inicia el sandbox (paràmetre). Els ID dels objectes no canvien, a diferència de la 0.1.",
+        "La reparació torna a sincronitzar les còpies amb la pàgina d'origen: propietats desajustades, còpies que falten i objectes suprimits o creats mentre SyncPage no vigilava.",
+        'Previsualitza mostra què canviaria sense canviar res. Una reparació que canviaria molts objectes demana confirmació abans.',
+        "Quan s'inicia el sandbox, la reparació s'executa en silenci (configurable). A diferència de la 0.1, els ID dels objectes no canvien.",
       ],
     },
     memory: {
       heading: 'Què recorda SyncPage',
       points: [
-        'Una paperera per grup: cada supressió estesa i cada neteja es pot recuperar amb Desfés.',
-        'On era cada jugador, per poder restaurar una divisió.',
+        'Una paperera per grup: cada supressió propagada i cada neteja es poden recuperar amb Desfés.',
+        'On era cada jugador, per poder restaurar la distribució.',
         "L'últim grup que vas fer servir, l'última reparació i els seus resultats.",
         'Els botons que necessiten dades porten un codi curt; funcionen una vegada i caduquen al cap de 10 minuts.',
       ],
@@ -452,7 +453,7 @@ export default {
       heading: 'Resolució de problemes',
       points: [
         "Una fitxa copiada amb la imatge equivocada: l'API no pot copiar l'art del Marketplace. Fes la còpia amb Duplica la pàgina i afegeix-la al grup.",
-        "Còpies desajustades després que un altre Mod canviés coses: executa Repara o demana a l'autor d'aquell Mod que cridi SyncPage.notify.",
+        "Còpies desajustades després que un altre Mod hi fes canvis: executa Repara o demana a l'autor d'aquell Mod que cridi SyncPage.notify.",
         'Vols reorganitzar una còpia expressament? Posa el grup en pausa, fes els canvis i després reprèn-lo i tria no reparar.',
       ],
     },
@@ -462,7 +463,7 @@ export default {
       colLanguage: 'Idioma',
       colNative: 'Nom natiu',
       colCode: 'Codi',
-      switch: 'Fes clic en un codi per canviar a aquella llengua.',
+      switch: 'Fes clic en un codi per canviar a aquell idioma.',
     },
     credits: {
       heading: 'Crèdits',
