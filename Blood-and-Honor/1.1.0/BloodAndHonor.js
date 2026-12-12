@@ -5,7 +5,7 @@
  * Name: Blood and Honor
  * Script: BloodAndHonor.js
  * Version: 1.1.0
- * Built: 2026-12-12T12:30:19.878Z
+ * Built: 2026-12-12T13:14:11.618Z
  */
 const BloodandHonorMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const BloodandHonorMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Blood and Honor';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T12:30:19.878Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T13:14:11.618Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -6004,7 +6004,7 @@ const BloodandHonorMod = (() => {
       menu: 'Menü',
       back: 'Vissza',
       reset: 'Alaphelyzet',
-      rebuild: 'Jegyzetek újraépítése',
+      rebuild: 'Segédanyagok újraépítése',
       addLevel: 'Szint hozzáadása',
       replace: 'Csere',
       default: 'Eredeti',
@@ -6159,7 +6159,7 @@ const BloodandHonorMod = (() => {
       configReset: 'Minden beállítást visszaállít az alapértelmezettre.',
       status:
         'Megmutatja az egyes oldalakon lévő vért, a szinteket, az életerőpont-sávot és a megtalált más Modokat.',
-      journal: 'Újraépíti a Help és a Parancspult jegyzetet.',
+      journal: 'Újraépíti a Help és a Parancspult segédanyagot.',
       help: 'Megmutatja ezt a listát.',
       ids: 'Adj egy parancshoz --ids id1,id2 kiegészítést, hogy kijelölés helyett megnevezd a tokeneket.',
     },
@@ -6192,7 +6192,7 @@ const BloodandHonorMod = (() => {
       imageRemoved: 'Kép eltávolítva.',
       settingChanged: '{setting}: {value}.',
       resetDone: 'Minden beállítás visszaállt az alapértelmezettre.',
-      journalRebuilt: 'Újraépített jegyzetek: {help} és {deck}.',
+      journalRebuilt: 'Újraépített segédanyagok: {help} és {deck}.',
     },
     ready: {
       body: 'A Blood and Honor {version} készen áll.',
@@ -6244,8 +6244,8 @@ const BloodandHonorMod = (() => {
       selectedTitle: 'Kijelölt tokenek',
       selectedDesc: 'A kijelölt tokenek karaktereinek szabályai.',
       toolsTitle: 'Beállítás',
-      toolsDesc: 'Vérszintek, mennyiségek, képek és a jegyzetek.',
-      footer: 'A teljes útmutató a(z) {help} jegyzetben található.',
+      toolsDesc: 'Vérszintek, mennyiségek, képek és a segédanyagok.',
+      footer: 'A teljes útmutató a(z) {help} segédanyagban található.',
     },
     handout: {
       versionLabel: 'Verzió',
@@ -6340,7 +6340,7 @@ const BloodandHonorMod = (() => {
         colKey: 'Beállítás',
         colDesc: 'Mit csinál',
         rows: {
-          language: 'A menük, az üzenetek és a jegyzetek nyelve.',
+          language: 'A menük, az üzenetek és a segédanyagok nyelve.',
           enabled: 'Főkapcsoló minden automatikus vérhez.',
           hpBar:
             'Az életerőpontokat tartalmazó sáv: auto, 1, 2 vagy 3. Az auto a DeathTrackert követi, aztán a HealthColorst, végül az 1. sávot.',
@@ -6424,7 +6424,7 @@ const BloodandHonorMod = (() => {
         maintainer: 'Az 1.0-s verziót készítette',
         support: 'A hibákat kérjük a Roll20 fórumán vagy a GitHubon jelezni.',
       },
-      footer: 'Minden parancshoz van gomb a(z) {deck} jegyzetben.',
+      footer: 'Minden parancshoz van gomb a(z) {deck} segédanyagban.',
     },
   };
 
@@ -7909,7 +7909,7 @@ const BloodandHonorMod = (() => {
       menu: 'Menu',
       back: 'Wstecz',
       reset: 'Przywróć',
-      rebuild: 'Odbuduj notatki',
+      rebuild: 'Odbuduj materiały',
       addLevel: 'Dodaj poziom',
       replace: 'Zastąp',
       default: 'Oryginał',
@@ -8062,7 +8062,7 @@ const BloodandHonorMod = (() => {
       configReset: 'Przywróć wszystkim ustawieniom wartości domyślne.',
       status:
         'Pokaż krew na każdej stronie, poziomy, pasek punktów wytrzymałości i znalezione inne Mody.',
-      journal: 'Odbuduj notatki Help i Panel poleceń.',
+      journal: 'Odbuduj materiały Help i Panel poleceń.',
       help: 'Pokaż tę listę.',
       ids: 'Dodaj --ids id1,id2 do polecenia, aby wskazać żetony zamiast je zaznaczać.',
     },
@@ -8095,7 +8095,7 @@ const BloodandHonorMod = (() => {
       imageRemoved: 'Usunięto obraz.',
       settingChanged: '{setting}: {value}.',
       resetDone: 'Wszystkie ustawienia wróciły do wartości domyślnych.',
-      journalRebuilt: 'Odbudowano notatki {help} i {deck}.',
+      journalRebuilt: 'Odbudowano materiały {help} i {deck}.',
     },
     ready: {
       body: 'Blood and Honor {version} jest gotowy.',
@@ -8145,8 +8145,8 @@ const BloodandHonorMod = (() => {
       selectedTitle: 'Zaznaczone żetony',
       selectedDesc: 'Reguły dla postaci zaznaczonych żetonów.',
       toolsTitle: 'Konfiguracja',
-      toolsDesc: 'Poziomy krwi, ilości, obrazy i notatki.',
-      footer: 'Pełna instrukcja znajduje się w notatce {help}.',
+      toolsDesc: 'Poziomy krwi, ilości, obrazy i materiały.',
+      footer: 'Pełna instrukcja znajduje się w materiale {help}.',
     },
     handout: {
       versionLabel: 'Wersja',
@@ -8241,7 +8241,7 @@ const BloodandHonorMod = (() => {
         colKey: 'Ustawienie',
         colDesc: 'Co robi',
         rows: {
-          language: 'Język menu, komunikatów i notatek.',
+          language: 'Język menu, komunikatów i materiałów.',
           enabled: 'Główny wyłącznik całej automatycznej krwi.',
           hpBar:
             'Pasek z punktami wytrzymałości: auto, 1, 2 lub 3. Auto podąża za DeathTrackerem, potem za HealthColors, potem używa paska 1.',
@@ -8328,7 +8328,7 @@ const BloodandHonorMod = (() => {
         maintainer: 'Wersja 1.0:',
         support: 'Problemy zgłaszaj na forum Roll20 albo na GitHubie.',
       },
-      footer: 'Przyciski do wszystkich poleceń są w notatce {deck}.',
+      footer: 'Przyciski do wszystkich poleceń są w materiale {deck}.',
     },
   };
 

@@ -54,7 +54,7 @@ export default {
     menu: 'Menü',
     back: 'Vissza',
     reset: 'Alaphelyzet',
-    rebuild: 'Jegyzetek újraépítése',
+    rebuild: 'Segédanyagok újraépítése',
     addLevel: 'Szint hozzáadása',
     replace: 'Csere',
     default: 'Eredeti',
@@ -209,7 +209,7 @@ export default {
     configReset: 'Minden beállítást visszaállít az alapértelmezettre.',
     status:
       'Megmutatja az egyes oldalakon lévő vért, a szinteket, az életerőpont-sávot és a megtalált más Modokat.',
-    journal: 'Újraépíti a Help és a Parancspult jegyzetet.',
+    journal: 'Újraépíti a Help és a Parancspult segédanyagot.',
     help: 'Megmutatja ezt a listát.',
     ids: 'Adj egy parancshoz --ids id1,id2 kiegészítést, hogy kijelölés helyett megnevezd a tokeneket.',
   },
@@ -242,7 +242,7 @@ export default {
     imageRemoved: 'Kép eltávolítva.',
     settingChanged: '{setting}: {value}.',
     resetDone: 'Minden beállítás visszaállt az alapértelmezettre.',
-    journalRebuilt: 'Újraépített jegyzetek: {help} és {deck}.',
+    journalRebuilt: 'Újraépített segédanyagok: {help} és {deck}.',
   },
   ready: {
     body: 'A Blood and Honor {version} készen áll.',
@@ -294,8 +294,8 @@ export default {
     selectedTitle: 'Kijelölt tokenek',
     selectedDesc: 'A kijelölt tokenek karaktereinek szabályai.',
     toolsTitle: 'Beállítás',
-    toolsDesc: 'Vérszintek, mennyiségek, képek és a jegyzetek.',
-    footer: 'A teljes útmutató a(z) {help} jegyzetben található.',
+    toolsDesc: 'Vérszintek, mennyiségek, képek és a segédanyagok.',
+    footer: 'A teljes útmutató a(z) {help} segédanyagban található.',
   },
   handout: {
     versionLabel: 'Verzió',
@@ -390,7 +390,7 @@ export default {
       colKey: 'Beállítás',
       colDesc: 'Mit csinál',
       rows: {
-        language: 'A menük, az üzenetek és a jegyzetek nyelve.',
+        language: 'A menük, az üzenetek és a segédanyagok nyelve.',
         enabled: 'Főkapcsoló minden automatikus vérhez.',
         hpBar:
           'Az életerőpontokat tartalmazó sáv: auto, 1, 2 vagy 3. Az auto a DeathTrackert követi, aztán a HealthColorst, végül az 1. sávot.',
@@ -474,6 +474,6 @@ export default {
       maintainer: 'Az 1.0-s verziót készítette',
       support: 'A hibákat kérjük a Roll20 fórumán vagy a GitHubon jelezni.',
     },
-    footer: 'Minden parancshoz van gomb a(z) {deck} jegyzetben.',
+    footer: 'Minden parancshoz van gomb a(z) {deck} segédanyagban.',
   },
 };
