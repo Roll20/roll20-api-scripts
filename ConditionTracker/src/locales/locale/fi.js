@@ -101,7 +101,7 @@ const TRANSLATION = {
     Confused: 'Hämmentynyt',
     Cowering: 'Kyyristelevä',
     Dazzled: 'Häikäistynyt',
-    Disabled: 'Rampautunut',
+    Disabled: 'Tuskin pystyssä',
     Exhausted: 'Uupunut',
     Fascinated: 'Lumoutunut',
     Fatigued: 'Väsynyt',
@@ -133,7 +133,7 @@ const TRANSLATION = {
     Burning: 'Palava',
     Dead: 'Kuollut',
     'Off-Kilter': 'Epätasapainossa',
-    'Off-Target': 'Tähtäys häiriintynyt',
+    'Off-Target': 'Tähtäys pielessä',
     Overburdened: 'Ylikuormittunut',
     Stable: 'Vakaa',
     'Bleeding Out': 'Kuiviin vuotava',
@@ -153,7 +153,7 @@ const TRANSLATION = {
     'Energy Drained': 'Elinvoima imetty',
     Entangled: 'Sotkeutunut',
     Fear: 'Pelko',
-    Hampered: 'Haitattu',
+    Hampered: 'Rajoittunut',
     'Ongoing Damage': 'Jatkuva vahinko',
     Vulnerable: 'Haavoittuvainen',
     Diseased: 'Sairas',
@@ -359,10 +359,10 @@ const TRANSLATION = {
       createMacroSameTargets: 'Luo makro (kohde: {targetName})',
       createMacroSelectedTarget: 'Luo makro (valittu kohde)',
       runMacroNow: 'Suorita makro nyt',
-      macroButtonsEnable: 'Ota makropainikkeet käyttöön',
-      macroButtonsDisable: 'Poista makropainikkeet käytöstä',
+      macroButtonsEnable: 'Ota makrojen painikkeet käyttöön',
+      macroButtonsDisable: 'Poista makrojen painikkeet käytöstä',
       markUsed: 'Merkitse käytetyksi',
-      hideReady: 'Piilota käynnistyksessä',
+      hideReady: 'Älä näytä enää',
       stopMovingDefeated: 'Poista tämä käytöstä',
       removeCondition: 'Poista: {name}',
     },
@@ -445,7 +445,7 @@ const TRANSLATION = {
       tokenRefNotFound:
         'Tokenia "{value}" ({role}) ei löytynyt tunnuksen, tokenin nimen tai hahmon nimen perusteella.',
       tokenRefAmbiguous:
-        '"{value}" ({role}) vastaa useaa tokenia: {matches}. Käytä token-tunnusta tai tarkempaa nimeä.',
+        'Tokenin "{value}" ({role}) nimi vastaa useaa tokenia: {matches}. Käytä token-tunnusta tai tarkempaa nimeä.',
       invalidGameSystem:
         'Virheellinen pelijärjestelmä. Käytä --config gameSystem &lt;id&gt;. Tuetut järjestelmät:',
       gameSystemSet:
@@ -481,7 +481,7 @@ const TRANSLATION = {
       zeroHpConditions: '{name} saavutti 0 HP. Valitse poistettavat tilat:',
       removeAllBtn: 'Poista kaikki tilat: {name}',
       markIncapacitated: 'Merkitse toimintakyvyttömäksi',
-      removeFromTurnOrder: 'Poista vuorojärjestyksestä',
+      removeFromTurnOrder: 'Ota pois vuorojärjestyksestä',
       alreadyIncapacitated: '{name} on jo toimintakyvytön.',
       tokenRemovedFromTurn: '{name} poistettiin vuorojärjestyksestä.',
       tokenNotInTurn: '{name} ei löydy vuorojärjestyksestä.',
@@ -583,14 +583,43 @@ const TRANSLATION = {
       resultHeading: 'Ohitus asetettu',
       noSelection: 'Valitse laudalta vähintään yksi token ennen kuin käytät --classify.',
       invalidType: 'Virheellinen luokittelutyyppi: {type}. Käytä arvoa pc, npc, ignored tai auto.',
-      set: '{name} → {type} (laajuus: {scope})',
-      cleared: '{name}: ohitus poistettu (laajuus: {scope}) — automaattinen tunnistus palautettu.',
+      set: '{name} → {type} (tallennuspaikka: {scope})',
+      cleared:
+        '{name}: ohitus poistettu (tallennuspaikka: {scope}) — automaattinen tunnistus palautettu.',
       setTokenFallback: '{name} → {type} (token-ohitus — hahmolomaketta ei ole linkitetty).',
       clearedTokenFallback: '{name}: token-ohitus poistettu — automaattinen tunnistus palautettu.',
       fieldToken: 'Token',
       fieldType: 'Luokittelu',
       fieldSource: 'Lähde',
       fieldReason: 'Syy',
+      types: {
+        pc: 'PC',
+        npc: 'NPC',
+        ignored: 'Sivuutettu',
+        unknown: 'Tuntematon',
+        auto: 'Automaattinen',
+      },
+      scopes: {
+        token: 'token',
+        character: 'hahmo',
+      },
+      sources: {
+        adapter: 'pelijärjestelmän hahmolomake',
+        attribute: 'hahmolomakkeen attribuutti',
+        controlledBy: 'kuka hahmoa ohjaa',
+        eligibility: 'kelpoisuus',
+        tokenOverride: 'tokenin ohitus',
+        characterOverride: 'hahmon ohitus',
+        fallback: 'oletus',
+      },
+      reasons: {
+        noToken: 'tokenia ei löytynyt',
+        tokenOverride: 'asetettu tokenille {name}',
+        unlinked: 'tokenia ei ole linkitetty hahmoon',
+        characterOverride: 'hahmon attribuutti {attr}',
+        noCharacter: 'hahmoa ei löytynyt',
+        fallback: 'linkitetty hahmoon, josta ei ole muita vihjeitä',
+      },
     },
     cleanup: {
       orphaned: 'Orpoja tilamerkintöjä',
@@ -606,7 +635,16 @@ const TRANSLATION = {
     ready: {
       welcome:
         'Kiitos, että asensit: {name} {version}. Avaa valikko, tai lisää ensimmäinen tila ohjatulla toiminnolla. Ohje-handout selittää kaiken.',
-      hint: 'Valmis-viesti jokaisella käynnistyksellä on pois päältä. Ota se käyttöön komennolla !condition-tracker --config showReadyMessage true.',
+      hint: 'Valmis-viesti ei näy käynnistyksen yhteydessä. Ota se käyttöön komennolla !condition-tracker --config showReadyMessage true.',
+    },
+    role: {
+      source: 'lähde',
+      target: 'kohde',
+      subject: 'välittäjä',
+    },
+    system: {
+      generic: 'Yleinen / muu',
+      noMarker: '(ei merkkiä)',
     },
   },
   handout: {
@@ -615,7 +653,7 @@ const TRANSLATION = {
     footerNote: 'Tämä handout luodaan ja päivitetään automaattisesti aina, kun skripti latautuu.',
     overview: {
       heading: 'Yleiskatsaus',
-      body: 'Condition Tracker hallitsee tiloja ja mukautettuja vaikutuksia nimettyinä riveinä Roll20:n Turn Trackerissa. Aseta tiloja tokeneille, seuraa kestoja aloitejärjestyksessä ja poista päättyneet vaikutukset automaattisesti vuoron päättyessä. Tukee useita pelijärjestelmiä — aseta pelijärjestelmä kerran, niin oikea tilaluettelo on automaattisesti käytössä. Kaikki komennot ovat vain GM:n käytettävissä, ja ne voi käynnistää chatista tai asennetuilla makroilla.',
+      body: 'Condition Tracker pitää kirjaa tiloista ja mukautetuista vaikutuksista nimettyinä riveinä Roll20:n Turn Trackerissa. Voit asettaa tiloja tokeneille ja seurata niiden kestoa aloitejärjestyksessä, ja päättyneet vaikutukset poistuvat automaattisesti vuoron päättyessä. Mod tukee useita pelijärjestelmiä — kun valitset pelijärjestelmän kerran, oikea tilaluettelo on automaattisesti käytössä. Kaikki komennot ovat vain GM:n käytettävissä, ja niitä voi käyttää chatista tai asennetuilla makroilla.',
     },
     quickStart: {
       heading: 'Pika-aloitus',
@@ -657,7 +695,7 @@ const TRANSLATION = {
       rows: [
         [
           '!condition-tracker --prompt --condition Grappled',
-          'Tartu kohteeseen tai ota se painiotteeseen ja anna ohjatun toiminnon kysyä lähde, kohde ja kesto.',
+          'Olento tarttuu kohteeseen tai ottaa sen painiotteeseen; ohjattu toiminto kysyy lähteen, kohteen ja keston.',
         ],
         [
           '!condition-tracker --prompt --condition Prone',
@@ -852,7 +890,7 @@ const TRANSLATION = {
       commands: {
         heading: 'Tallennettujen vaikutusten komennot',
         intro:
-          'Kaikki --saved komennot ovat vain GM:lle. Valitse token ennen kuin suoritat --saved tai --saved add.',
+          'Kaikki komennot, joissa on --saved, ovat vain GM:n käytettävissä. Valitse token ennen kuin suoritat komennon --saved tai --saved add.',
         rows: [
           ['!condition-tracker --saved', 'Näytä valitun tokenin tallennetut vaikutukset.'],
           [
@@ -877,19 +915,19 @@ const TRANSLATION = {
           ],
           [
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
-            'Poista aktiivinen torkutus, jotta muistutukset jatkuvat välittömästi.',
+            'Poista aktiivinen torkutus, jolloin muistutukset alkavat taas heti.',
           ],
         ],
       },
       reminders: {
         heading: 'GM-muistutukset',
-        body: 'Kun token, jolla on gm- tai masked-tyyppisiä tallennettuja vaikutuksia, nousee Turn Trackerin kärkeen, GM saa kuiskauksen, jossa luetellaan piilotetut vaikutukset toimintapainikkeineen. Saman vuoron päällekkäiset muistutukset estetään. Torkuta-painikkeilla voit estää muistutukset vuoron, kierrosmäärän tai nykyisen taistelun loppuajaksi.',
+        body: 'Kun token, jolla on gm- tai masked-tyyppisiä tallennettuja vaikutuksia, nousee Turn Trackerin kärkeen, GM saa kuiskauksen, jossa näkyvät piilotetut vaikutukset ja niiden toimintopainikkeet. Sama muistutus näytetään vain kerran vuoron aikana. Torkuta-painikkeilla voit lykätä muistutuksia yhden vuoron, useamman kierroksen tai nykyisen taistelun loppuun asti.',
       },
     },
     actorClassification: {
       heading: 'Toimijoiden luokittelu',
       intro:
-        'Condition Tracker määrittää automaattisesti, onko token PC, NPC vai ohitettava esine (karttanastat, lavasteet, loitsumallit). Linkittämättömät tokenit ohitetaan oletuksena. Käytä --classify ohittaaksesi minkä tahansa tokenin automaattisen tunnistuksen.',
+        'Condition Tracker päättelee automaattisesti, onko kukin token PC, NPC vai sivuutettava kohde (karttanastat, lavasteet, loitsumallit). Linkittämättömät tokenit sivuutetaan oletuksena. Automaattisen tunnistuksen voi ohittaa minkä tahansa tokenin kohdalla komennolla --classify.',
       detectionOrder: {
         heading: 'Tunnistusjärjestys',
         colStep: 'Vaihe',
@@ -931,7 +969,7 @@ const TRANSLATION = {
       },
       commands: {
         heading: 'Luokittelukomennot',
-        intro: 'Valitse yksi tai useampi token ennen kuin suoritat --classify komentoja.',
+        intro: 'Valitse yksi tai useampi token ennen kuin käytät komentoja, joissa on --classify.',
         rows: [
           [
             '!condition-tracker --classify pc',
@@ -1009,7 +1047,7 @@ const TRANSLATION = {
         [
           'showReadyMessage',
           'true / false',
-          'Näytä valmis-viesti Valikko-, Ohje- ja Asetukset-painikkeineen aina kun hiekkalaatikko käynnistyy. Oletuksena pois päältä; tervetuloviesti näytetään silti kerran asennuksen jälkeen.',
+          'Näytä valmis-viesti Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun hiekkalaatikko käynnistyy. Oletuksena pois päältä; tervetuloviesti näytetään silti kerran asennuksen jälkeen.',
         ],
         [
           'marker',

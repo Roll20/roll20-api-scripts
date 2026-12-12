@@ -136,7 +136,7 @@ const TRANSLATION = {
     Burning: 'Brandend',
     Dead: 'Dood',
     'Off-Kilter': 'Uit balans',
-    'Off-Target': 'Onzuiver gericht',
+    'Off-Target': 'Slecht gericht',
     Overburdened: 'Overbeladen',
     Stable: 'Stabiel',
     'Bleeding Out': 'Doodbloedend',
@@ -186,7 +186,7 @@ const TRANSLATION = {
     'Mortally Wounded': 'Dodelijk gewond',
     Insane: 'Krankzinnig',
     Debilitated: 'Ernstig verzwakt',
-    Deprived: 'Noodlijdend',
+    Deprived: 'Ontberend',
     Shocked: 'In shock',
     Intoxicated: 'Dronken',
     Spell: 'Spreuk',
@@ -198,10 +198,10 @@ const TRANSLATION = {
     Discipline: 'Discipline',
     Edge: 'Talent',
     Gift: 'Gave',
-    Miracle: 'Mirakel',
+    Miracle: 'Wonder',
     Power: 'Kracht',
     Psionic: 'Psionische kracht',
-    'Psychic Power': 'Paranormale kracht',
+    'Psychic Power': 'Psychische kracht',
     Skill: 'Vaardigheid',
     Sphere: 'Sfeer',
     Talent: 'Talent',
@@ -336,7 +336,7 @@ const TRANSLATION = {
     },
     btn: {
       openWizard: 'Wizard openen',
-      openMultiTarget: 'Multidoel-wizard openen',
+      openMultiTarget: 'Wizard voor meerdere doelen',
       openRemovalList: 'Verwijderlijst openen',
       showConfig: 'Configuratie tonen',
       runCleanup: 'Opruimen',
@@ -344,7 +344,7 @@ const TRANSLATION = {
       reinstallHandout: 'Handout herinstalleren',
       showHelp: 'Help tonen',
       reorderConditions: 'Conditierijen herordenen',
-      reportToken: 'Tokencondities tonen',
+      reportToken: 'Condities van token tonen',
       clearMarker: '✕ Markering wissen',
       savedEffects: 'Opgeslagen effecten',
       addSavedEffect: 'Opgeslagen effect toevoegen',
@@ -401,7 +401,7 @@ const TRANSLATION = {
     heading: {
       quickActions: 'Snelle acties',
       settings: 'Instellingen',
-      markerMappings: 'Markeringstoewijzingen',
+      markerMappings: 'Toegewezen markeringen',
       result: 'Resultaat',
       info: 'Informatie',
       commandOptions: 'Opdrachtopties',
@@ -578,7 +578,7 @@ const TRANSLATION = {
       snoozed: 'gesnoozed',
     },
     classify: {
-      title: 'Actorclassificatie',
+      title: 'Classificatie van actoren',
       showTitle: 'Classificatiediagnose',
       showHeading: 'Details tokenclassificatie',
       resultHeading: 'Overschrijving toegepast',
@@ -594,6 +594,34 @@ const TRANSLATION = {
       fieldType: 'Classificatie',
       fieldSource: 'Bron',
       fieldReason: 'Reden',
+      types: {
+        pc: 'PC',
+        npc: 'NPC',
+        ignored: 'Genegeerd',
+        unknown: 'Onbekend',
+        auto: 'Automatisch',
+      },
+      scopes: {
+        token: 'token',
+        character: 'personage',
+      },
+      sources: {
+        adapter: 'personageblad van het spelsysteem',
+        attribute: 'attribuut op het personageblad',
+        controlledBy: 'wie het personage bestuurt',
+        eligibility: 'geschiktheid',
+        tokenOverride: 'tokenoverschrijving',
+        characterOverride: 'personageoverschrijving',
+        fallback: 'standaard',
+      },
+      reasons: {
+        noToken: 'geen token gevonden',
+        tokenOverride: 'ingesteld voor het token {name}',
+        unlinked: 'het token is niet aan een personage gekoppeld',
+        characterOverride: 'het attribuut {attr} van het personage',
+        noCharacter: 'personage niet gevonden',
+        fallback: 'gekoppeld aan een personage, zonder andere aanwijzing',
+      },
     },
     cleanup: {
       orphaned: 'Verweesde conditie-items',
@@ -611,6 +639,15 @@ const TRANSLATION = {
       welcome:
         'Bedankt voor het installeren van {name} {version}. Open het menu, of de wizard om je eerste conditie toe te voegen. De help-handout legt alles uit.',
       hint: 'Het startbericht bij elke start staat uit. Zet het aan met !condition-tracker --config showReadyMessage true.',
+    },
+    role: {
+      source: 'bron',
+      target: 'doel',
+      subject: 'onderwerp',
+    },
+    system: {
+      generic: 'Algemeen / Overig',
+      noMarker: '(geen)',
     },
   },
   handout: {
@@ -907,7 +944,7 @@ const TRANSLATION = {
       },
     },
     actorClassification: {
-      heading: 'Actorclassificatie',
+      heading: 'Classificatie van actoren',
       intro:
         'Condition Tracker bepaalt automatisch of een token een PC, een NPC of een genegeerd object is (kaartspelden, decor, spreuksjablonen). Niet-gekoppelde tokens worden standaard genegeerd. Gebruik --classify om de automatische detectie voor elk token te overschrijven.',
       detectionOrder: {
@@ -1053,7 +1090,7 @@ const TRANSLATION = {
         [
           'marker-clear',
           '&lt;Conditie&gt;',
-          'Wis de statusmarkering van de opgegeven conditie, zodat die geen markering op het token zet. Stel haar opnieuw in met marker of marker-pick.',
+          'Wis de statusmarkering van de opgegeven conditie, zodat die geen markering meer op het token zet. Stel die opnieuw in met marker of marker-pick.',
         ],
       ],
     },
@@ -1073,7 +1110,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'Voor Mod-auteurs',
       intro:
-        'Andere Mods (vallen, taken, kaarten) kunnen condities toevoegen en verwijderen via het ConditionTracker-object. Condities die zij toevoegen verschijnen in de chat en in de Turn Tracker net als die van jou.',
+        'Andere Mods (vallen, taken, kaarten) kunnen condities toevoegen en verwijderen via het ConditionTracker-object. Condities die zij toevoegen, verschijnen net als de jouwe in de chat en in de Turn Tracker.',
       colFunction: 'Functie',
       colDesc: 'Wat het doet',
       rows: [

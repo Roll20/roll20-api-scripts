@@ -138,7 +138,7 @@ const TRANSLATION = {
     Bound: 'Lié',
     Distracted: 'Distrait',
     Berserk: 'Fou furieux',
-    'Indefinite Insanity': 'Folie indéfinie',
+    'Indefinite Insanity': 'Folie durable',
     Injured: 'Touché',
     Mania: 'Manie',
     Phobia: 'Phobie',
@@ -279,7 +279,7 @@ const TRANSLATION = {
       againstWhomTitle: 'Contre qui ?',
       againstWhomDesc: 'Sélectionnez la créature attaquée.',
       sameAsGranterBtn: 'Même créature (par ex. Esquive)',
-      usageTitle: "Combien d'attaques ?",
+      usageTitle: 'Combien d’attaques ?',
       usageDesc:
         'Choisissez si l’effet est consommé par la prochaine attaque ou s’applique à chaque attaque tant qu’il dure.',
       onceBtn: 'Prochaine attaque uniquement',
@@ -329,8 +329,8 @@ const TRANSLATION = {
       customPrompt: 'Nombre de rounds',
       untilRemovedDisplay: 'Jusqu’à suppression',
       turnsRemaining: '{n} fin(s) de tour restante(s)',
-      untilTurnStart: "Jusqu'au début du prochain tour de {name}",
-      untilTurnStartUnknown: "Jusqu'au début du prochain tour de la source",
+      untilTurnStart: 'Jusqu’au début du prochain tour de {name}',
+      untilTurnStartUnknown: 'Jusqu’au début du prochain tour de la source',
     },
     btn: {
       openWizard: 'Ouvrir l’assistant',
@@ -386,7 +386,7 @@ const TRANSLATION = {
       tokenReport: 'Rapport des états du jeton',
       savedEffects: 'Effets enregistrés',
       savedAdd: 'Ajouter un effet enregistré',
-      savedEdit: "Modifier l'effet enregistré",
+      savedEdit: 'Modifier l’effet enregistré',
       savedRemoved: 'Effet enregistré supprimé',
       savedPromoted: 'Ajouter au Turn Tracker',
       savedSnoozed: 'Rappel reporté',
@@ -439,9 +439,9 @@ const TRANSLATION = {
       targetTokenNotFound: 'Le jeton cible est introuvable.',
       subjectTokenNotFound: 'Le jeton sujet est introuvable.',
       tokenRefNotFound:
-        'Le jeton {role} « {value} » est introuvable par identifiant, nom de jeton ou nom de personnage.',
+        '{role} : jeton « {value} » introuvable par identifiant, nom de jeton ou nom de personnage.',
       tokenRefAmbiguous:
-        "Le jeton {role} « {value} » correspond à plusieurs jetons : {matches}. Utilisez un identifiant de jeton ou un nom plus spécifique pour lever l'ambiguïté.",
+        '{role} : « {value} » correspond à plusieurs jetons : {matches}. Utilisez un identifiant de jeton ou un nom plus précis pour lever l’ambiguïté.',
       invalidGameSystem:
         'Système de jeu invalide. Utilisez --config gameSystem &lt;id&gt;. Systèmes pris en charge :',
       gameSystemSet:
@@ -457,7 +457,7 @@ const TRANSLATION = {
       markerNameRequired: 'La configuration du marqueur requiert un nom de marqueur non vide.',
       markerSet: 'Marqueur de l’état {condition} défini sur {marker}.',
       markerCleared: 'Le marqueur de l’état {condition} a été effacé.',
-      noMarkersFound: "Aucun marqueur de jeton n'est disponible dans cette campagne.",
+      noMarkersFound: 'Aucun marqueur de jeton n’est disponible dans cette campagne.',
       markerPickerCurrent: 'Actuel : {marker}',
       markerPickerNone: 'Actuel : aucun',
       healthBarSet: 'Barre de santé définie sur {bar}.',
@@ -528,7 +528,7 @@ const TRANSLATION = {
       macroMissingRequiredData: 'Données requises manquantes pour créer la macro.',
       advantageOnlyOption:
         '--attacker, --once et --reason ne sont valables que pour Avantage et Désavantage.',
-      attackerInvalid: "--attacker n'accepte que la valeur any.",
+      attackerInvalid: '--attacker n’accepte que la valeur any.',
       onceInvalid: '--once attend true ou false si une valeur est fournie.',
       effectUsed: 'effet utilisé',
       unknownPreset: 'Préréglage inconnu. Préréglages disponibles : {presets}.',
@@ -568,7 +568,7 @@ const TRANSLATION = {
         condition: 'État',
       },
       prompt: {
-        enterGmLabel: "Description complète de l'effet (MJ uniquement)",
+        enterGmLabel: 'Description complète de l’effet (MJ uniquement)',
         enterPublicLabel: 'Étiquette vague montrée aux joueurs',
       },
       snoozed: 'reporté',
@@ -591,6 +591,34 @@ const TRANSLATION = {
       fieldType: 'Classification',
       fieldSource: 'Source',
       fieldReason: 'Raison',
+      types: {
+        pc: 'PJ',
+        npc: 'PNJ',
+        ignored: 'Ignoré',
+        unknown: 'Inconnu',
+        auto: 'Automatique',
+      },
+      scopes: {
+        token: 'jeton',
+        character: 'personnage',
+      },
+      sources: {
+        adapter: 'fiche du système de jeu',
+        attribute: 'attribut de la fiche',
+        controlledBy: 'qui contrôle le personnage',
+        eligibility: 'admissibilité',
+        tokenOverride: 'substitution de jeton',
+        characterOverride: 'substitution de personnage',
+        fallback: 'par défaut',
+      },
+      reasons: {
+        noToken: 'aucun jeton trouvé',
+        tokenOverride: 'définie pour le jeton {name}',
+        unlinked: 'le jeton n’est lié à aucun personnage',
+        characterOverride: 'l’attribut {attr} du personnage',
+        noCharacter: 'personnage introuvable',
+        fallback: 'lié à un personnage, sans autre indice',
+      },
     },
     cleanup: {
       orphaned: 'Entrées d’état orphelines',
@@ -608,6 +636,15 @@ const TRANSLATION = {
       welcome:
         'Merci d’avoir installé {name} {version}. Ouvrez le menu, ou l’assistant pour ajouter votre premier état. Le livret d’aide explique tout.',
       hint: 'Le message de démarrage est désactivé. Activez-le avec !condition-tracker --config showReadyMessage true.',
+    },
+    role: {
+      source: 'Source',
+      target: 'Cible',
+      subject: 'Sujet',
+    },
+    system: {
+      generic: 'Générique / Autre',
+      noMarker: '(aucun)',
     },
   },
   handout: {
@@ -704,7 +741,7 @@ const TRANSLATION = {
         ['--menu', 'Afficher le menu principal (ajouter remove pour le menu de suppression)'],
         [
           '--source X --target Y --condition Z',
-          "Appliquer directement un état sans l'assistant (X/Y peut être un identifiant de jeton, un nom de jeton ou le nom d'un personnage lié ; la recherche est insensible à la casse et accepte les noms partiels uniques)",
+          'Appliquer directement un état sans l’assistant (X/Y peut être un identifiant de jeton, un nom de jeton ou le nom d’un personnage lié ; la recherche est insensible à la casse et accepte les noms partiels uniques)',
         ],
         ['--duration &lt;valeur&gt;', 'Durée pour une application directe (ex. 2 rounds)'],
         ['--other &lt;texte&gt;', 'Texte personnalisé pour les types Sort / Capacité / Autre'],
@@ -736,7 +773,7 @@ const TRANSLATION = {
         ],
         [
           '--saved',
-          "Afficher les effets enregistrés de longue durée du jeton sélectionné (sélectionnez d'abord le jeton)",
+          'Afficher les effets enregistrés de longue durée du jeton sélectionné (sélectionnez d’abord le jeton)',
         ],
         [
           '--saved add',
@@ -750,7 +787,7 @@ const TRANSLATION = {
         ],
         [
           '--saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
-          "Reporter un rappel d'effet enregistré pour le tour en cours, N rounds ou ce combat",
+          'Reporter un rappel d’effet enregistré pour le tour en cours, N rounds ou ce combat',
         ],
         ['--saved snooze-clear &lt;id&gt;', 'Annuler un report actif sur un effet enregistré'],
         [
@@ -769,14 +806,14 @@ const TRANSLATION = {
           '--classify show',
           'Murmurer un diagnostic de classification pour chaque jeton sélectionné — affiche le type détecté, la source de détection et la raison',
         ],
-        ['--help', "Afficher une brève carte d'aide dans le chat"],
+        ['--help', 'Afficher une brève carte d’aide dans le chat'],
         [
           '--preset help',
           'Lancer le préréglage Aide : choisissez la créature qui aide et la créature attaquée (ajoutez --source pour présélectionner celle qui aide)',
         ],
         [
           '--attacker any',
-          "Avantage / Désavantage uniquement : s'applique à quiconque attaque la cible, --source est la créature qui l'accorde et la ligne se place sous la cible",
+          'Avantage / Désavantage uniquement : s’applique à quiconque attaque la cible, --source est la créature qui l’accorde et la ligne se place sous la cible',
         ],
         [
           '--once true|false',
@@ -788,7 +825,7 @@ const TRANSLATION = {
         ],
         [
           '--used &lt;id-condition&gt;',
-          "Supprimer un effet à usage unique et l'annoncer comme utilisé",
+          'Supprimer un effet à usage unique et l’annoncer comme utilisé',
         ],
       ],
     },
@@ -809,11 +846,11 @@ const TRANSLATION = {
         ],
         [
           '🍀 Avantage',
-          'Enregistrer qu’une créature a l’avantage contre une autre (ligne groupée avec cette créature dans l’initiative), ou que n’importe quel attaquant a l’avantage contre une cible (ligne groupée avec la cible). Raison facultative et suivi à usage unique.',
+          'Indique qu’une créature a l’avantage contre une autre (la ligne est groupée avec cette créature dans l’initiative), ou que tout attaquant a l’avantage contre une cible (la ligne est groupée avec la cible). Raison facultative et suivi à usage unique.',
         ],
         [
           '⬇️ Désavantage',
-          "Enregistrer qu'une créature a le désavantage contre une autre, ou que n'importe quel attaquant a le désavantage contre une cible (par exemple Esquive). Mêmes options que l'Avantage.",
+          'Indique qu’une créature a le désavantage contre une autre, ou que tout attaquant a le désavantage contre une cible (par exemple Esquive). Mêmes options que pour l’Avantage.',
         ],
         ['📝 Autre', 'Étiquette personnalisée libre — vous serez invité à saisir une description'],
       ],
@@ -821,7 +858,7 @@ const TRANSLATION = {
     durationOptions: {
       heading: 'Options de durée',
       intro:
-        'Le nombre de rounds est affiché dans la colonne pr du Turn Tracker et diminue à la fin du tour du jeton de référence. Les durées liées à un tour affichent ⏳ et les effets à usage unique affichent 1×.',
+        'Le nombre de rounds s’affiche dans la colonne pr du Turn Tracker et diminue à la fin du tour du jeton de référence. Les durées liées à un tour affichent ⏳ et les effets à usage unique 1×.',
       colOption: 'Option',
       colBehaviour: 'Comportement',
       rows: [
@@ -850,7 +887,7 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Effets enregistrés',
       intro:
-        'Les effets enregistrés vous permettent de conserver des états à long terme en dehors du Turn Tracker : malédictions, maladies, poisons, malus cachés et autres états hors combat. Ils sont conservés dans les données du script et peuvent être copiés dans le Turn Tracker lorsque le combat commence.',
+        'Les effets enregistrés permettent de conserver des états de longue durée en dehors du Turn Tracker : malédictions, maladies, poisons, malus cachés et autres états hors combat. Ils sont conservés dans les données du script et peuvent être copiés dans le Turn Tracker au début du combat.',
       visibility: {
         heading: 'Modes de visibilité',
         rows: [
@@ -869,7 +906,7 @@ const TRANSLATION = {
         ],
       },
       commands: {
-        heading: "Commandes d'effets enregistrés",
+        heading: 'Commandes d’effets enregistrés',
         intro:
           'Toutes les commandes --saved sont réservées au MJ. Sélectionnez un jeton avant d’exécuter --saved ou --saved add.',
         rows: [
@@ -902,7 +939,7 @@ const TRANSLATION = {
       },
       reminders: {
         heading: 'Rappels au MJ',
-        body: 'Lorsqu’un jeton ayant des effets enregistrés gm ou masked arrive en tête du Turn Tracker, le MJ reçoit un murmure répertoriant les effets cachés, avec des boutons d’action. Les rappels en double au cours du même tour sont supprimés. Utilisez les boutons Reporter pour suspendre les rappels pendant un tour, un certain nombre de rounds ou le reste du combat en cours.',
+        body: 'Lorsqu’un jeton ayant des effets enregistrés gm ou masked arrive en tête du Turn Tracker, le MJ reçoit un murmure qui répertorie les effets cachés, avec des boutons d’action. Un même rappel n’est envoyé qu’une fois par tour. Les boutons Reporter suspendent les rappels pendant un tour, un certain nombre de rounds ou jusqu’à la fin du combat en cours.',
       },
     },
     actorClassification: {
@@ -940,18 +977,18 @@ const TRANSLATION = {
         colType: 'Type',
         colMeaning: 'Signification',
         rows: [
-          ['pc', "Personnage joueur — toujours inclus comme PJ dans l'assistant et la détection"],
+          ['pc', 'Personnage joueur — toujours inclus comme PJ dans l’assistant et la détection'],
           ['npc', 'Personnage non joueur — toujours inclus comme PNJ'],
-          ['ignored', "Jamais affiché ni suivi — exclu du sélecteur de jetons de l'assistant"],
+          ['ignored', 'Jamais affiché ni suivi — exclu du sélecteur de jetons de l’assistant'],
           [
             'unknown',
-            "Détection automatique uniquement ; type indéterminé (traité comme PNJ dans l'assistant)",
+            'Détection automatique uniquement ; type indéterminé (traité comme PNJ dans l’assistant)',
           ],
         ],
       },
       commands: {
         heading: 'Commandes de classification',
-        intro: "Sélectionnez un ou plusieurs jetons avant d'exécuter les commandes --classify.",
+        intro: 'Sélectionnez un ou plusieurs jetons avant d’exécuter les commandes --classify.',
         rows: [
           [
             '!condition-tracker --classify pc',
@@ -1007,12 +1044,12 @@ const TRANSLATION = {
         [
           'subjectPromptBypass',
           'true / false',
-          "Ignorer l'étape facultative du jeton sujet pour les effets Sort / Capacité / Avantage / Désavantage / Autre",
+          'Ignorer l’étape facultative du jeton sujet pour les effets Sort / Capacité / Avantage / Désavantage / Autre',
         ],
         [
           'suppressPublicChat',
           'true / false',
-          'Supprimer toutes les annonces publiques dans le chat (messages d’application et de suppression). Les murmures au MJ ne sont pas affectés.',
+          'Désactiver toutes les annonces publiques dans le chat (messages d’application et de suppression). Les murmures au MJ ne sont pas concernés.',
         ],
         [
           'enablePostApplyMacroButtons',
@@ -1067,14 +1104,14 @@ const TRANSLATION = {
       heading: 'Marqueurs de statut par défaut',
       colCondition: 'État',
       colMarker: 'Nom du marqueur',
-      none: "Aucun marqueur par défaut n'est défini pour ce système de jeu.",
+      none: 'Aucun marqueur par défaut n’est défini pour ce système de jeu.',
     },
     modApi: {
       heading: 'Pour les auteurs de Mods',
       intro:
         'D’autres Mods (pièges, tâches, cartes) peuvent ajouter et retirer des états via l’objet ConditionTracker. Les états qu’ils ajoutent apparaissent dans le chat et dans le Turn Tracker exactement comme les vôtres.',
       colFunction: 'Fonction',
-      colDesc: "Ce qu'elle fait",
+      colDesc: 'Ce qu’elle fait',
       rows: [
         [
           'apply(spec)',

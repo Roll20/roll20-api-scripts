@@ -146,12 +146,12 @@ const TRANSLATION = {
     Mania: 'Manie',
     Phobia: 'Phobie',
     'Seriously Wounded': 'Schwer verwundet',
-    'Temporary Insanity': 'Vorübergehender Wahnsinn',
+    'Temporary Insanity': 'Zeitweiliger Wahnsinn',
     Ablaze: 'In Flammen',
     Broken: 'Gebrochen',
     Surprised: 'Überrascht',
     Bleed: 'Blutend',
-    'Energy Drained': 'Lebenskraft entzogen',
+    'Energy Drained': 'Energieentzug',
     Entangled: 'Verstrickt',
     Fear: 'Furcht',
     Hampered: 'Gehemmt',
@@ -300,7 +300,7 @@ const TRANSLATION = {
       players: 'Spieler',
       npcs: 'NSC',
       conditions: 'Zustände',
-      customEffects: 'Benutzerdefinierte Effekte',
+      customEffects: 'Eigene Effekte',
       permanentTurnEnd: 'Dauerhaft / Zugende',
       rounds: 'Runden',
       command: 'Befehl',
@@ -327,7 +327,7 @@ const TRANSLATION = {
       round2: '2 Runden',
       round3: '3 Runden',
       round10: '10 Runden',
-      custom: 'Benutzerdefiniert',
+      custom: 'Eigene Dauer',
       customPrompt: 'Anzahl der Runden',
       untilRemovedDisplay: 'Bis zur Entfernung',
       turnsRemaining: 'Noch {n} erfasste(s) Zugende(n)',
@@ -336,7 +336,7 @@ const TRANSLATION = {
     },
     btn: {
       openWizard: 'Assistent öffnen',
-      openMultiTarget: 'Mehrfachziel-Assistent öffnen',
+      openMultiTarget: 'Assistent für mehrere Ziele',
       openRemovalList: 'Entfernungsliste öffnen',
       showConfig: 'Konfiguration anzeigen',
       runCleanup: 'Bereinigung starten',
@@ -356,8 +356,8 @@ const TRANSLATION = {
       createMacroSameTargets: 'Makro erstellen (Ziel: {targetName})',
       createMacroSelectedTarget: 'Makro erstellen (ausgewähltes Ziel)',
       runMacroNow: 'Makro jetzt ausführen',
-      macroButtonsEnable: 'Makroschaltflächen aktivieren',
-      macroButtonsDisable: 'Makroschaltflächen deaktivieren',
+      macroButtonsEnable: 'Schaltflächen für Makros aktivieren',
+      macroButtonsDisable: 'Schaltflächen für Makros deaktivieren',
       markUsed: 'Als verwendet markieren',
       hideReady: 'Beim Laden ausblenden',
       stopMovingDefeated: 'Ausschalten',
@@ -427,7 +427,7 @@ const TRANSLATION = {
         'Die Makros {wizard}, {multiTarget}, {reportToken}, {saved} und {classify} wurden für alle aktuellen SL neu installiert.',
       handoutReinstalled: 'Das Hilfe-Handout {handout} wurde neu installiert.',
       duplicate:
-        'Diese exakte Kombination aus Quelle, Subjekt, Ziel, Zustand und benutzerdefiniertem Text ist bereits aktiv.',
+        'Diese exakte Kombination aus Quelle, Subjekt, Ziel, Zustand und eigenem Text ist bereits aktiv.',
       noTargets: 'Keine Ziel-Tokens für die Anwendung auf mehrere Ziele angegeben.',
       noSelection:
         'Wähle mindestens ein Token auf dem Spielfeld aus, bevor du --multi-target verwendest.',
@@ -476,7 +476,7 @@ const TRANSLATION = {
       langSet: 'Sprache auf {locale} gesetzt.',
       invalidLocale: 'Ungültige Sprache. Unterstützte Sprachen: {locales}.',
       otherDurationRequiresRounds:
-        'Eine benutzerdefinierte Dauer erfordert eine Rundenzahl, zum Beispiel --duration 5 rounds.',
+        'Eine eigene Dauer erfordert eine Rundenzahl, zum Beispiel --duration 5 rounds.',
       invalidDuration:
         'Die Dauer muss „Until removed“, eine Option für Zugbeginn oder Zugende oder eine positive Rundenzahl sein.',
       zeroHpNoConditions: '{name} hat 0 TP erreicht und keine aktiven Zustände.',
@@ -578,7 +578,7 @@ const TRANSLATION = {
       snoozed: 'zurückgestellt',
     },
     classify: {
-      title: 'Akteur-Klassifizierung',
+      title: 'Klassifizierung der Akteure',
       showTitle: 'Klassifizierungsdiagnose',
       showHeading: 'Token-Klassifizierungsdetails',
       resultHeading: 'Überschreibung angewendet',
@@ -594,6 +594,34 @@ const TRANSLATION = {
       fieldType: 'Klassifizierung',
       fieldSource: 'Quelle',
       fieldReason: 'Grund',
+      types: {
+        pc: 'SC',
+        npc: 'NSC',
+        ignored: 'Ignoriert',
+        unknown: 'Unbekannt',
+        auto: 'Automatisch',
+      },
+      scopes: {
+        token: 'Token',
+        character: 'Charakter',
+      },
+      sources: {
+        adapter: 'Charakterbogen des Spielsystems',
+        attribute: 'Attribut im Charakterbogen',
+        controlledBy: 'wer den Charakter steuert',
+        eligibility: 'Eignung',
+        tokenOverride: 'Token-Überschreibung',
+        characterOverride: 'Charakter-Überschreibung',
+        fallback: 'Standard',
+      },
+      reasons: {
+        noToken: 'kein Token gefunden',
+        tokenOverride: 'für das Token {name} festgelegt',
+        unlinked: 'das Token ist mit keinem Charakter verknüpft',
+        characterOverride: 'das Attribut {attr} des Charakters',
+        noCharacter: 'Charakter nicht gefunden',
+        fallback: 'mit einem Charakter verknüpft, sonst kein Hinweis',
+      },
     },
     cleanup: {
       orphaned: 'Verwaiste Zustandseinträge',
@@ -611,6 +639,15 @@ const TRANSLATION = {
         'Danke, dass du {name} {version} installiert hast. Öffne das Menü oder den Assistenten, um deinen ersten Zustand hinzuzufügen. Das Hilfe-Handout erklärt alles.',
       hint: 'Die Bereit-Meldung bei jedem Start ist aus. Schalte sie mit !condition-tracker --config showReadyMessage true ein.',
     },
+    role: {
+      source: 'Quelle',
+      target: 'Ziel',
+      subject: 'Subjekt',
+    },
+    system: {
+      generic: 'Allgemein / Sonstige',
+      noMarker: '(keiner)',
+    },
   },
   handout: {
     versionLabel: 'Version',
@@ -618,7 +655,7 @@ const TRANSLATION = {
     footerNote: 'Dieses Handout wird bei jedem Skriptstart automatisch erstellt und aktualisiert.',
     overview: {
       heading: 'Übersicht',
-      body: 'Condition Tracker verwaltet Zustände und benutzerdefinierte Effekte als beschriftete Zeilen im Turn Tracker von Roll20. Wende Zustände auf Tokens an, verfolge ihre Dauer anhand der Initiativereihenfolge und lass abgelaufene Effekte am Zugende automatisch entfernen. Viele Spielsysteme werden unterstützt — lege das Spielsystem einmal fest, dann wird automatisch die richtige Zustandsliste verwendet. Alle Befehle sind nur für SL und lassen sich über den Chat oder die installierten Makros ausführen.',
+      body: 'Condition Tracker verwaltet Zustände und eigene Effekte als beschriftete Zeilen im Turn Tracker von Roll20. Wende Zustände auf Tokens an, verfolge ihre Dauer anhand der Initiativereihenfolge und lass abgelaufene Effekte am Zugende automatisch entfernen. Viele Spielsysteme werden unterstützt — lege das Spielsystem einmal fest, dann wird automatisch die richtige Zustandsliste verwendet. Alle Befehle sind nur für SL und lassen sich über den Chat oder die installierten Makros ausführen.',
     },
     quickStart: {
       heading: 'Schnellstart',
@@ -643,7 +680,7 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --classify show',
-          'Wähle zuerst ein oder mehrere Tokens aus und führe dann diesen Befehl aus: Eine geflüsterte Diagnose zeigt für jedes Token die Akteur-Klassifizierung, die Erkennungsquelle und den Grund. Verwende --classify pc|npc|ignored zum Überschreiben oder --classify auto, um die automatische Erkennung wiederherzustellen. Auch als Makro ConditionTrackerClassify verfügbar.',
+          'Wähle zuerst ein oder mehrere Tokens aus und führe dann diesen Befehl aus: Eine geflüsterte Diagnose zeigt für jedes Token den erkannten Akteurtyp, die Erkennungsquelle und den Grund. Verwende --classify pc|npc|ignored zum Überschreiben oder --classify auto, um die automatische Erkennung wiederherzustellen. Auch als Makro ConditionTrackerClassify verfügbar.',
         ],
         [
           '!condition-tracker --menu',
@@ -709,7 +746,7 @@ const TRANSLATION = {
           'Einen Zustand direkt ohne Assistenten anwenden (X/Y können Token-ID, Token-Name oder verknüpfter Charaktername sein; Groß- und Kleinschreibung wird nicht beachtet, eindeutige Teilnamen werden unterstützt)',
         ],
         ['--duration &lt;Wert&gt;', 'Dauer für direkte Anwendung (z. B. 2 rounds)'],
-        ['--other &lt;Text&gt;', 'Benutzerdefinierter Text für Zauber / Fähigkeit / Sonstiges'],
+        ['--other &lt;Text&gt;', 'Eigener Text für Zauber / Fähigkeit / Sonstiges'],
         ['--remove &lt;Zustands-ID&gt;', 'Bestimmten Zustand per eindeutiger ID entfernen'],
         [
           '--config &lt;Option&gt; &lt;Wert&gt;',
@@ -797,10 +834,10 @@ const TRANSLATION = {
     standardConditions: {
       heading: 'Standardzustände ({system})',
       colCondition: 'Zustand',
-      none: 'Für dieses Spielsystem sind keine Standardzustände definiert. Verwende den benutzerdefinierten Effekttyp „Sonstiges“ für Effekte mit freiem Text.',
+      none: 'Für dieses Spielsystem sind keine Standardzustände definiert. Verwende den eigenen Effekttyp „Sonstiges“ für Effekte mit freiem Text.',
     },
     customEffects: {
-      heading: 'Benutzerdefinierte Effekttypen',
+      heading: 'Eigene Effekttypen',
       colType: 'Typ',
       colNotes: 'Hinweise',
       rows: [
@@ -911,7 +948,7 @@ const TRANSLATION = {
       },
     },
     actorClassification: {
-      heading: 'Akteur-Klassifizierung',
+      heading: 'Klassifizierung der Akteure',
       intro:
         'Condition Tracker erkennt automatisch, ob ein Token ein SC, ein NSC oder ein ignoriertes Objekt (Kartenpins, Kulissen, Zauberschablonen) ist. Nicht verknüpfte Tokens werden standardmäßig ignoriert. Verwende --classify, um die automatische Erkennung für beliebige Tokens zu überschreiben.',
       detectionOrder: {

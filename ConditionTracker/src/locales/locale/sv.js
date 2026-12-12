@@ -158,7 +158,7 @@ const TRANSLATION = {
     Diseased: 'Sjuk',
     Held: 'Fasthållen',
     Compelled: 'Tvingad',
-    Impaired: 'Hämmad',
+    Impaired: 'Nedsatt',
     Panicking: 'Panikslagen',
     Disoriented: 'Desorienterad',
     Ensnared: 'Insnärjd',
@@ -181,7 +181,7 @@ const TRANSLATION = {
     'Chimera-Touched': 'Chimärberörd',
     'Mortally Wounded': 'Dödligt sårad',
     Insane: 'Vansinnig',
-    Debilitated: 'Utslagen',
+    Debilitated: 'Svårt nedsatt',
     Deprived: 'Nödlidande',
     Shocked: 'Chockad',
     Intoxicated: 'Berusad',
@@ -333,7 +333,7 @@ const TRANSLATION = {
     btn: {
       openWizard: 'Öppna guide',
       openMultiTarget: 'Öppna guide för flera mål',
-      openRemovalList: 'Öppna borttagningslista',
+      openRemovalList: 'Öppna lista för borttagning',
       showConfig: 'Visa konfiguration',
       runCleanup: 'Kör rensning',
       reinstallMacros: 'Installera om makron',
@@ -347,8 +347,8 @@ const TRANSLATION = {
       editSaved: 'Redigera',
       removeSaved: 'Ta bort',
       promoteSaved: 'Lägg till i Turn Tracker',
-      snoozeSaved: 'Snooze',
-      clearSnooze: 'Rensa snooze',
+      snoozeSaved: 'Skjut upp',
+      clearSnooze: 'Ångra uppskjutning',
       createMacroSameTargets: 'Skapa makro (mål: {targetName})',
       createMacroSelectedTarget: 'Skapa makro (valt mål)',
       runMacroNow: 'Kör makro nu',
@@ -388,7 +388,7 @@ const TRANSLATION = {
       savedRemoved: 'Sparad effekt borttagen',
       savedPromoted: 'Lägg till i Turn Tracker',
       savedSnoozed: 'Påminnelse uppskjuten',
-      savedSnoozeCleared: 'Snooze rensad',
+      savedSnoozeCleared: 'Uppskjutning ångrad',
       hiddenEffects: 'Dolda effekter — {name}',
       macroCreated: 'Makro skapat',
       macroCreateFailed: 'Makroskapandet misslyckades',
@@ -437,9 +437,9 @@ const TRANSLATION = {
       targetTokenNotFound: 'Måltoken hittades inte.',
       subjectTokenNotFound: 'Subjekttoken hittades inte.',
       tokenRefNotFound:
-        '{role}-token "{value}" hittades inte via id, tokennamn eller karaktärsnamn.',
+        'Token "{value}" ({role}) hittades inte via id, tokennamn eller karaktärsnamn.',
       tokenRefAmbiguous:
-        '{role}-token "{value}" matchade flera tokens: {matches}. Använd ett token-id eller ett mer exakt namn.',
+        'Token "{value}" ({role}) matchade flera tokens: {matches}. Använd ett token-id eller ett mer exakt namn.',
       invalidGameSystem:
         'Ogiltigt spelsystem. Använd --config gameSystem &lt;id&gt;. System som stöds:',
       gameSystemSet:
@@ -511,7 +511,7 @@ const TRANSLATION = {
       savedPromotedGm:
         'Effekten är endast för GM — ingen Turn Tracker-rad skapas. Påminnelsesystemet visar den när denna token kommer överst i turordningen.',
       savedSnoozed: 'Påminnelsen uppskjuten: {scope}.',
-      savedSnoozeCleared: 'Snooze rensad.',
+      savedSnoozeCleared: 'Uppskjutningen är ångrad.',
       hiddenEffectsReminder: '{name} har aktiva dolda effekter.',
       visibilityPublicHint: 'fullständig etikett synlig för alla',
       visibilityMaskedHint: 'vag etikett som spelarna ser',
@@ -570,15 +570,15 @@ const TRANSLATION = {
       snoozed: 'uppskjuten',
     },
     classify: {
-      title: 'Aktörsklassificering',
+      title: 'Klassificering av aktörer',
       showTitle: 'Klassificeringsdiagnostik',
       showHeading: 'Token-klassificeringsdetaljer',
       resultHeading: 'Åsidosättning tillämpad',
       noSelection: 'Välj minst en token på spelplanen innan du använder --classify.',
       invalidType: 'Ogiltig klassificeringstyp: {type}. Använd pc, npc, ignored eller auto.',
-      set: '{name} → {type} (omfång: {scope})',
+      set: '{name} → {type} (sparad på {scope})',
       cleared:
-        '{name}: åsidosättning borttagen (omfång: {scope}) — automatisk identifiering återställd.',
+        '{name}: åsidosättningen borttagen från {scope} — automatisk identifiering återställd.',
       setTokenFallback: '{name} → {type} (tokenåsidosättning — inget karaktärsblad kopplat).',
       clearedTokenFallback:
         '{name}: tokenåsidosättning borttagen — automatisk identifiering återställd.',
@@ -586,6 +586,34 @@ const TRANSLATION = {
       fieldType: 'Klassificering',
       fieldSource: 'Källa',
       fieldReason: 'Orsak',
+      types: {
+        pc: 'PC',
+        npc: 'NPC',
+        ignored: 'Ignorerad',
+        unknown: 'Okänd',
+        auto: 'Automatisk',
+      },
+      scopes: {
+        token: 'tokenen',
+        character: 'karaktären',
+      },
+      sources: {
+        adapter: 'spelsystemets karaktärsblad',
+        attribute: 'attribut på karaktärsbladet',
+        controlledBy: 'vem som styr karaktären',
+        eligibility: 'lämplighet',
+        tokenOverride: 'åsidosättning på tokenen',
+        characterOverride: 'åsidosättning på karaktären',
+        fallback: 'standard',
+      },
+      reasons: {
+        noToken: 'ingen token hittades',
+        tokenOverride: 'angiven för tokenen {name}',
+        unlinked: 'tokenen är inte kopplad till någon karaktär',
+        characterOverride: 'attributet {attr} på karaktären',
+        noCharacter: 'karaktären hittades inte',
+        fallback: 'kopplad till en karaktär utan andra ledtrådar',
+      },
     },
     cleanup: {
       orphaned: 'Övergivna tillståndsposter',
@@ -603,6 +631,15 @@ const TRANSLATION = {
         'Tack för att du installerade {name} {version}. Öppna menyn, eller öppna guiden för att lägga till ditt första tillstånd. Hjälp-handouten förklarar allt.',
       hint: 'Klar-meddelandet vid varje start är avstängt. Slå på det med !condition-tracker --config showReadyMessage true.',
     },
+    role: {
+      source: 'källa',
+      target: 'mål',
+      subject: 'subjekt',
+    },
+    system: {
+      generic: 'Generiskt / annat',
+      noMarker: '(ingen)',
+    },
   },
   handout: {
     versionLabel: 'Version',
@@ -610,7 +647,7 @@ const TRANSLATION = {
     footerNote: 'Denna handout skapas och uppdateras automatiskt varje gång skriptet laddas.',
     overview: {
       heading: 'Översikt',
-      body: 'Condition Tracker hanterar statustillstånd och anpassade effekter som märkta rader i Roll20:s Turn Tracker. Applicera tillstånd på tokens, håll reda på varaktigheter efter initiativordning och ta automatiskt bort utgångna effekter när en tur slutar. Flera spelsystem stöds — ställ in spelsystemet en gång så används rätt tillståndslista automatiskt. Alla kommandon är endast för GM och kan utlösas från chatten eller via de installerade makrona.',
+      body: 'Condition Tracker håller reda på tillstånd och anpassade effekter som namngivna rader i Roll20:s Turn Tracker. Du kan applicera tillstånd på tokens, följa varaktigheten i initiativordningen och låta utgångna effekter tas bort automatiskt när en tur slutar. Flera spelsystem stöds — välj spelsystem en gång, så används rätt tillståndslista automatiskt. Alla kommandon är endast för GM och kan köras från chatten eller via de installerade makrona.',
     },
     quickStart: {
       heading: 'Snabbstart',
@@ -652,7 +689,7 @@ const TRANSLATION = {
       rows: [
         [
           '!condition-tracker --prompt --condition Grappled',
-          'Brotta ner eller ta tag i ett mål och låt guiden fråga efter källa, mål och varaktighet.',
+          'En varelse greppar eller tar tag i ett mål; guiden frågar efter källa, mål och varaktighet.',
         ],
         [
           '!condition-tracker --prompt --condition Prone',
@@ -737,7 +774,7 @@ const TRANSLATION = {
           '--saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
           'Skjut upp en påminnelse om en sparad effekt för den aktuella turen, N rundor eller den här striden',
         ],
-        ['--saved snooze-clear &lt;id&gt;', 'Rensa en aktiv snooze på en sparad effekt'],
+        ['--saved snooze-clear &lt;id&gt;', 'Ångra en aktiv uppskjutning av en sparad effekt'],
         [
           '--lang &lt;locale&gt;',
           'Visa det här kommandots meddelanden på ytterligare ett språk (tvåspråkigt läge)',
@@ -777,7 +814,7 @@ const TRANSLATION = {
     standardConditions: {
       heading: 'Standardtillstånd ({system})',
       colCondition: 'Tillstånd',
-      none: 'Inga standardtillstånd är definierade för detta spelsystem. Använd den anpassade effekttypen Annat för effekter i fritext.',
+      none: 'Inga standardtillstånd är definierade för detta spelsystem. Använd effekttypen Annat för effekter i fritext.',
     },
     customEffects: {
       heading: 'Anpassade effekttyper',
@@ -806,7 +843,7 @@ const TRANSLATION = {
     durationOptions: {
       heading: 'Varaktighetsalternativ',
       intro:
-        'Antalet rundor visas i kolumnen pr i Turn Tracker och minskar när ankartokens tur slutar. Varaktigheter som följer en tur visas med ⏳ och engångseffekter med 1×.',
+        'Antalet rundor visas i Turn Trackers kolumn pr och räknas ned varje gång ankartokens tur slutar. Varaktigheter som följer en tur visas med ⏳ och engångseffekter med 1×.',
       colOption: 'Alternativ',
       colBehaviour: 'Beteende',
       rows: [
@@ -860,17 +897,17 @@ const TRANSLATION = {
           ],
           [
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
-            'Rensa en aktiv snooze så att påminnelser återupptas omedelbart.',
+            'Ångra en aktiv uppskjutning så att påminnelserna kommer igen direkt.',
           ],
         ],
       },
       reminders: {
         heading: 'GM-påminnelser',
-        body: 'När en token med sparade effekter av typen gm eller masked kommer överst i Turn Tracker får GM en viskning som listar de dolda effekterna med åtgärdsknappar. Upprepade påminnelser under samma tur visas inte. Använd Snooze-knapparna för att stänga av påminnelser under en tur, ett antal rundor eller resten av den pågående striden.',
+        body: 'När en token med sparade effekter av typen gm eller masked kommer överst i Turn Tracker får GM en viskning med de dolda effekterna och knappar för att hantera dem. Samma påminnelse visas bara en gång per tur. Med knapparna Skjut upp kan du skjuta upp påminnelser en tur, ett antal rundor eller resten av den pågående striden.',
       },
     },
     actorClassification: {
-      heading: 'Aktörsklassificering',
+      heading: 'Klassificering av aktörer',
       intro:
         'Condition Tracker avgör automatiskt om varje token är en PC, en NPC eller ett ignorerat objekt (kartnålar, rekvisita, besvärjelsemallar). Ej kopplade tokens ignoreras som standard. Använd --classify för att åsidosätta den automatiska identifieringen för valfri token.',
       detectionOrder: {

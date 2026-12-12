@@ -191,7 +191,7 @@ const TRANSLATION = {
     Other: 'Altres',
     Art: 'Art',
     Discipline: 'Disciplina',
-    Edge: 'Tret',
+    Edge: 'Avantatge',
     Gift: 'Do',
     Miracle: 'Miracle',
     Power: 'Poder',
@@ -324,7 +324,7 @@ const TRANSLATION = {
       custom: 'Personalitzat',
       customPrompt: 'Nombre de rondes',
       untilRemovedDisplay: "Fins que s'elimini",
-      turnsRemaining: '{n} fi(ns) de torn restant(s)',
+      turnsRemaining: 'Fins de torn restants: {n}',
       untilTurnStart: "Fins a l'inici del proper torn de {name}",
       untilTurnStartUnknown: "Fins a l'inici del proper torn de l'origen",
     },
@@ -377,7 +377,7 @@ const TRANSLATION = {
       markedDead: 'Marcat com a mort',
       zeroHp: '{name} — 0 PV',
       moveToken: '{name} — Vols moure la fitxa?',
-      scriptReady: 'Script llest',
+      scriptReady: 'Script a punt',
       conditionReorder: "Ordre d'iniciativa modificat",
       tokenReport: 'Informe de condicions de la fitxa',
       savedEffects: 'Efectes desats',
@@ -435,9 +435,9 @@ const TRANSLATION = {
       targetTokenNotFound: "No s'ha trobat la fitxa objectiu.",
       subjectTokenNotFound: "No s'ha trobat la fitxa del subjecte.",
       tokenRefNotFound:
-        'No s\'ha pogut trobar la fitxa {role} "{value}" per identificador, nom de fitxa o nom de personatge.',
+        "{role}: no s'ha pogut trobar la fitxa «{value}» per identificador, nom de fitxa o nom de personatge.",
       tokenRefAmbiguous:
-        'La fitxa {role} "{value}" coincideix amb diverses fitxes: {matches}. Utilitza un identificador de fitxa o un nom més específic per desfer l\'ambigüitat.',
+        "{role}: «{value}» coincideix amb diverses fitxes: {matches}. Utilitza un identificador de fitxa o un nom més precís per desfer l'ambigüitat.",
       invalidGameSystem:
         'Sistema de joc no vàlid. Usa --config gameSystem &lt;id&gt;. Sistemes admesos:',
       gameSystemSet:
@@ -493,7 +493,7 @@ const TRANSLATION = {
       durationExpired: 'durada exhaurida',
       markedAsDead: "{name} s'ha marcat com a mort",
       conditionReorder:
-        "L'ordre d'iniciativa ha canviat i {count} fila(es) de condició en seguiment poden estar fora de lloc. Fes clic a continuació per tornar-les a col·locar després de les fitxes assignades.",
+        "L'ordre d'iniciativa ha canviat i hi ha files de condició en seguiment ({count}) que poden haver quedat fora de lloc. Fes clic a continuació per tornar-les a col·locar després de les fitxes assignades.",
       conditionsReordered:
         "Les files de condicions s'han tornat a col·locar després de les fitxes assignades.",
       noTokensSelectedReport: "Selecciona almenys una fitxa al tauler abans d'usar --report-token.",
@@ -542,7 +542,7 @@ const TRANSLATION = {
       markerRemoved: 'Eliminat ({marker})',
       markerRetained: 'Conservat ({marker})',
       rowRemoved: 'Eliminat',
-      rowMissing: 'Ja absent',
+      rowMissing: 'Ja no hi era',
       manualReason: 'Eliminació manual',
     },
     saved: {
@@ -556,7 +556,7 @@ const TRANSLATION = {
         oneRound: '1 ronda',
         threeRounds: '3 rondes',
         thisCombat: 'Aquest combat',
-        rounds: '{n} ronda(es)',
+        rounds: '{n} ronda/es',
       },
       field: {
         gmLabel: 'Etiqueta del DJ',
@@ -587,6 +587,34 @@ const TRANSLATION = {
       fieldType: 'Classificació',
       fieldSource: 'Origen',
       fieldReason: 'Motiu',
+      types: {
+        pc: 'PJ',
+        npc: 'PNJ',
+        ignored: 'Ignorat',
+        unknown: 'Desconegut',
+        auto: 'Automàtic',
+      },
+      scopes: {
+        token: 'fitxa',
+        character: 'personatge',
+      },
+      sources: {
+        adapter: 'full del sistema de joc',
+        attribute: 'atribut del full',
+        controlledBy: 'qui controla el personatge',
+        eligibility: 'idoneïtat',
+        tokenOverride: 'substitució de fitxa',
+        characterOverride: 'substitució de personatge',
+        fallback: 'per defecte',
+      },
+      reasons: {
+        noToken: "no s'ha trobat cap fitxa",
+        tokenOverride: 'definit per a la fitxa {name}',
+        unlinked: 'la fitxa no està vinculada a cap personatge',
+        characterOverride: "l'atribut {attr} del personatge",
+        noCharacter: "no s'ha trobat el personatge",
+        fallback: 'vinculada a un personatge, sense cap altra pista',
+      },
     },
     cleanup: {
       orphaned: 'Entrades de condició òrfenes',
@@ -605,15 +633,24 @@ const TRANSLATION = {
         "Gràcies per instal·lar {name} {version}. Obre el menú, o l'assistent per afegir la teva primera condició. El fullet d'ajuda ho explica tot.",
       hint: "El missatge d'inici està desactivat. Activa'l amb !condition-tracker --config showReadyMessage true.",
     },
+    role: {
+      source: 'Origen',
+      target: 'Objectiu',
+      subject: 'Subjecte',
+    },
+    system: {
+      generic: 'Genèric / Altres',
+      noMarker: '(cap)',
+    },
   },
   handout: {
     versionLabel: 'Versió',
     subtitle: "Gestor d'efectes d'estat multisistema",
     footerNote:
-      "Aquest fullet es crea i s'actualitza automàticament cada vegada que es carrega el script.",
+      "Aquest fullet es crea i s'actualitza automàticament cada vegada que es carrega l'script.",
     overview: {
       heading: 'Visió general',
-      body: "Condition Tracker gestiona les condicions d'estat i els efectes personalitzats com a files etiquetades al Turn Tracker de Roll20. Aplica condicions a les fitxes, fes un seguiment de les durades segons l'ordre d'iniciativa i elimina automàticament els efectes expirats quan acaba un torn. Admet diversos sistemes de joc — defineix el sistema una vegada i el Mod utilitza automàticament la llista de condicions correcta. Totes les ordres són exclusives del DJ i es poden executar des del xat o mitjançant les macros instal·lades.",
+      body: "Condition Tracker gestiona condicions i efectes personalitzats com a files etiquetades al Turn Tracker de Roll20. Aplica condicions a les fitxes, segueix-ne la durada segons l'ordre d'iniciativa i deixa que els efectes vençuts s'eliminin automàticament quan acaba un torn. Admet diversos sistemes de joc: defineix el sistema una vegada i el Mod farà servir automàticament la llista de condicions adequada. Totes les ordres són exclusives del DJ i es poden executar des del xat o amb les macros instal·lades.",
     },
     quickStart: {
       heading: 'Inici ràpid',
@@ -801,16 +838,19 @@ const TRANSLATION = {
       rows: [
         [
           '🔮 Encanteri',
-          "Segueix un efecte d'encanteri amb nom — se't demanarà el nom de l'encanteri",
+          "Fa el seguiment d'un encanteri concret — se't demanarà el nom de l'encanteri",
         ],
-        ['🎯 Habilitat', "Segueix una habilitat de classe o raça amb nom — se't demanarà el nom"],
+        [
+          '🎯 Habilitat',
+          "Fa el seguiment d'una habilitat de classe o de raça concreta — se't demanarà el nom de l'habilitat",
+        ],
         [
           '🍀 Avantatge',
-          "Registra que una criatura té avantatge contra una altra (fila agrupada amb aquesta criatura a la iniciativa), o que qualsevol atacant té avantatge contra un objectiu (fila agrupada amb l'objectiu). Motiu opcional i seguiment d'un sol ús.",
+          "Indica que una criatura té avantatge contra una altra (la fila s'agrupa amb aquesta criatura a la iniciativa), o que qualsevol atacant té avantatge contra un objectiu (la fila s'agrupa amb l'objectiu). Motiu opcional i seguiment d'un sol ús.",
         ],
         [
           '⬇️ Desavantatge',
-          'Registra que una criatura té desavantatge contra una altra, o que qualsevol atacant té desavantatge contra un objectiu (per exemple, Esquiva). Les mateixes opcions que Avantatge.',
+          "Indica que una criatura té desavantatge contra una altra, o que qualsevol atacant té desavantatge contra un objectiu (per exemple, Esquiva). Les mateixes opcions que l'Avantatge.",
         ],
         ['📝 Altres', "Etiqueta personalitzada de forma lliure — se't demanarà una descripció"],
       ],
@@ -893,7 +933,7 @@ const TRANSLATION = {
       },
       reminders: {
         heading: 'Recordatoris per al DJ',
-        body: "Quan una fitxa amb efectes desats gm o masked arriba al capdamunt del Turn Tracker, el DJ rep un xiuxiueig amb els efectes ocults i botons d'acció. Els recordatoris duplicats dins del mateix torn se suprimeixen. Utilitza els botons Ajorna per suprimir els recordatoris durant un torn, un nombre de rondes o la resta del combat actual.",
+        body: "Quan una fitxa amb efectes desats gm o masked arriba al capdamunt del Turn Tracker, el DJ rep un xiuxiueig amb els efectes ocults i botons d'acció. Cada recordatori només s'envia un cop per torn. Amb els botons Ajorna pots aturar els recordatoris durant un torn, un nombre de rondes o fins al final del combat actual.",
       },
     },
     actorClassification: {
@@ -1006,7 +1046,7 @@ const TRANSLATION = {
         [
           'suppressPublicChat',
           'true / false',
-          "Suprimeix tots els anuncis públics al xat (missatges d'aplicació i eliminació). Els xiuxiuejos al DJ no es veuen afectats.",
+          "Desactiva tots els anuncis públics al xat (missatges d'aplicació i d'eliminació). Els xiuxiuejos al DJ no canvien.",
         ],
         [
           'enablePostApplyMacroButtons',
@@ -1072,7 +1112,7 @@ const TRANSLATION = {
       rows: [
         [
           'apply(spec)',
-          'Afegeix una condició. spec: sourceId, targetId, condition i, opcionalment, duration (qualsevol durada que ofereixi el menú, com ara "3 rondes"), other, reference i origin. Retorna {ok, id} o {ok: false, error}.',
+          'Afegeix una condició. spec: sourceId, targetId, condition i, opcionalment, duration (qualsevol durada que ofereixi el menú, com ara "3 rounds"), other, reference i origin. Retorna {ok, id} o {ok: false, error}.',
         ],
         [
           'remove(which)',

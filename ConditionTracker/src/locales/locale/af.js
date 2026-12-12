@@ -260,7 +260,7 @@ const TRANSLATION = {
       noTokens: 'Geen tokens met name op die aktiewe bladsy gevind nie.',
       confirmIntro: 'Die volgende tokens sal die toestand kry:',
       confirmBtn: 'Bevestig teikenslys',
-      enterDetails: 'Voer effekbesonderhede in',
+      enterDetails: 'Voer besonderhede van effek in',
       noneBtn: 'Geen',
       noneOrSourceBtn: 'Geen, of pas op bron toe',
       subjectDesc: 'Kies wie of wat die effek oordra.',
@@ -336,7 +336,7 @@ const TRANSLATION = {
     },
     btn: {
       openWizard: 'Maak assistent oop',
-      openMultiTarget: 'Maak multiteiken-assistent oop',
+      openMultiTarget: 'Assistent vir meerdere teikens',
       openRemovalList: 'Maak verwyderlys oop',
       showConfig: 'Wys konfigurasie',
       runCleanup: 'Ruim op',
@@ -401,7 +401,7 @@ const TRANSLATION = {
     heading: {
       quickActions: 'Vinnige aksies',
       settings: 'Instellings',
-      markerMappings: 'Merkertoewysings',
+      markerMappings: 'Toegewysde merkers',
       result: 'Resultaat',
       info: 'Inligting',
       commandOptions: 'Opdragopsies',
@@ -576,7 +576,7 @@ const TRANSLATION = {
       snoozed: 'sluimer',
     },
     classify: {
-      title: 'Akteurklassifikasie',
+      title: 'Klassifikasie van akteurs',
       showTitle: 'Klassifikasiediagnose',
       showHeading: 'Besonderhede van tokenklassifikasie',
       resultHeading: 'Oorskrywing toegepas',
@@ -591,6 +591,34 @@ const TRANSLATION = {
       fieldType: 'Klassifikasie',
       fieldSource: 'Bron',
       fieldReason: 'Rede',
+      types: {
+        pc: 'PC',
+        npc: 'NPC',
+        ignored: 'Geïgnoreer',
+        unknown: 'Onbekend',
+        auto: 'Outomaties',
+      },
+      scopes: {
+        token: 'token',
+        character: 'karakter',
+      },
+      sources: {
+        adapter: 'spelstelsel se karakterblad',
+        attribute: 'kenmerk op die karakterblad',
+        controlledBy: 'wie die karakter beheer',
+        eligibility: 'geskiktheid',
+        tokenOverride: 'token-oorskrywing',
+        characterOverride: 'karakter-oorskrywing',
+        fallback: 'verstek',
+      },
+      reasons: {
+        noToken: 'geen token gevind nie',
+        tokenOverride: 'gestel vir die token {name}',
+        unlinked: "die token is nie aan 'n karakter gekoppel nie",
+        characterOverride: 'die kenmerk {attr} op die karakter',
+        noCharacter: 'karakter nie gevind nie',
+        fallback: "aan 'n karakter gekoppel, sonder enige ander leidraad",
+      },
     },
     cleanup: {
       orphaned: 'Verweesde toestandinskrywings',
@@ -608,6 +636,15 @@ const TRANSLATION = {
       welcome:
         'Dankie dat jy {name} {version} geïnstalleer het. Maak die kieslys oop, of die assistent om jou eerste toestand by te voeg. Die hulp-handout verduidelik alles.',
       hint: 'Die gereed-boodskap by elke begin is af. Skakel dit aan met !condition-tracker --config showReadyMessage true.',
+    },
+    role: {
+      source: 'bron',
+      target: 'teiken',
+      subject: 'onderwerp',
+    },
+    system: {
+      generic: 'Algemeen / Ander',
+      noMarker: '(geen)',
     },
   },
   handout: {
@@ -641,7 +678,7 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --classify show',
-          "Kies eers een of meer tokens en voer dan hierdie opdrag uit vir 'n diagnostiese fluistering met elke token se akteurklassifikasie, opsporingsbron en rede. Gebruik --classify pc|npc|ignored om te oorskryf, of --classify auto om outomatiese opsporing te herstel. Ook beskikbaar as die ConditionTrackerClassify-makro.",
+          "Kies eers een of meer tokens en voer dan hierdie opdrag uit vir 'n diagnostiese fluistering met elke token se akteurtipe, opsporingsbron en rede. Gebruik --classify pc|npc|ignored om te oorskryf, of --classify auto om outomatiese opsporing te herstel. Ook beskikbaar as die ConditionTrackerClassify-makro.",
         ],
         [
           '!condition-tracker --menu',
@@ -891,7 +928,7 @@ const TRANSLATION = {
       },
     },
     actorClassification: {
-      heading: 'Akteurklassifikasie',
+      heading: 'Klassifikasie van akteurs',
       intro:
         "Condition Tracker bepaal outomaties of elke token 'n PC, 'n NPC of 'n geïgnoreerde voorwerp is (kaartspelde, dekor, towerspreuk-sjablone). Ongekoppelde tokens word by verstek geïgnoreer. Gebruik --classify om outomatiese opsporing vir enige token te oorskryf.",
       detectionOrder: {

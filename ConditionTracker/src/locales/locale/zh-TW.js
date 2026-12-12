@@ -169,7 +169,7 @@ const TRANSLATION = {
     'Blood Bound': '血縛',
     Entranced: '恍惚',
     Frenzied: '狂亂',
-    Torpor: '蟄眠',
+    Torpor: '沉眠',
     'Knocked Down': '被擊倒',
     Paradox: '悖論',
     'Willpower Spent': '意志力消耗',
@@ -187,7 +187,7 @@ const TRANSLATION = {
     Disadvantage: '劣勢',
     Other: '其他',
     Art: '技藝',
-    Discipline: '戒律',
+    Discipline: '異能',
     Edge: '專長',
     Gift: '恩賜',
     Miracle: '神蹟',
@@ -497,8 +497,8 @@ const TRANSLATION = {
       savedSnoozed: '提醒已延後：{scope}。',
       savedSnoozeCleared: '已取消延後。',
       hiddenEffectsReminder: '{name} 身上有隱藏效果正在作用。',
-      visibilityPublicHint: '所有人都能看到完整標籤',
-      visibilityMaskedHint: '向玩家顯示的模糊標籤',
+      visibilityPublicHint: '所有人可見完整標籤',
+      visibilityMaskedHint: '玩家只看到模糊標籤',
       visibilityGmHint: '僅 GM 私訊，無回合追蹤器列',
       macroNamePrompt: '巨集名稱',
       macroCreated: '已建立巨集：{macroName}',
@@ -565,8 +565,36 @@ const TRANSLATION = {
       clearedTokenFallback: '{name} 的 Token 覆寫已清除 — 自動偵測已恢復。',
       fieldToken: 'Token',
       fieldType: '分類',
-      fieldSource: '來源',
+      fieldSource: '偵測來源',
       fieldReason: '原因',
+      types: {
+        pc: 'PC',
+        npc: 'NPC',
+        ignored: '忽略',
+        unknown: '未知',
+        auto: '自動',
+      },
+      scopes: {
+        token: 'Token',
+        character: '角色',
+      },
+      sources: {
+        adapter: '遊戲系統角色卡',
+        attribute: '角色卡屬性',
+        controlledBy: '角色的控制者',
+        eligibility: '資格判定',
+        tokenOverride: 'Token 覆寫',
+        characterOverride: '角色覆寫',
+        fallback: '預設',
+      },
+      reasons: {
+        noToken: '找不到 Token',
+        tokenOverride: '已為 Token {name} 設定',
+        unlinked: '此 Token 未連結角色',
+        characterOverride: '角色的 {attr} 屬性',
+        noCharacter: '找不到角色',
+        fallback: '已連結角色，但沒有其他線索',
+      },
     },
     cleanup: {
       orphaned: '孤立狀態項目',
@@ -584,6 +612,15 @@ const TRANSLATION = {
         '感謝安裝 {name} {version}。請開啟選單，或用精靈加入第一個狀態。說明講義會解釋所有內容。',
       hint: '每次啟動時的就緒訊息已關閉。可用 !condition-tracker --config showReadyMessage true 開啟。',
     },
+    role: {
+      source: '來源',
+      target: '目標',
+      subject: '主體',
+    },
+    system: {
+      generic: '通用／其他',
+      noMarker: '（無）',
+    },
   },
   handout: {
     versionLabel: '版本',
@@ -591,7 +628,7 @@ const TRANSLATION = {
     footerNote: '此講義會在每次腳本載入時自動建立並更新。',
     overview: {
       heading: '總覽',
-      body: 'Condition Tracker 會在 Roll20 回合追蹤器中以標籤列管理狀態與自訂效果。你可以將狀態套用到 Token、依照先攻順序追蹤持續時間，並在回合結束時自動移除到期效果。支援多種遊戲系統 — 只需設定一次遊戲系統，便會自動使用正確的狀態清單。所有指令僅限 GM 使用，可由聊天或已安裝的巨集觸發。',
+      body: 'Condition Tracker 會將狀態與自訂效果顯示為 Roll20 回合追蹤器中的標籤列並加以管理。你可以將狀態套用到 Token，依先攻順序追蹤持續時間，並在回合結束時自動移除到期的效果。支援多種遊戲系統：只需設定一次遊戲系統，就會自動使用該系統的狀態清單。所有指令僅限 GM 使用，可從聊天或已安裝的巨集執行。',
     },
     quickStart: {
       heading: '快速開始',
@@ -689,7 +726,7 @@ const TRANSLATION = {
         ['--reinstall-handout', '重新建立或更新本地化說明講義'],
         [
           '--report-token',
-          '為每個選取的 Token 私訊給 GM 一份僅 GM 可見的狀態報告（該 Token 所受與所施加的狀態）',
+          '為每個選取的 Token 私訊 GM 一份狀態報告（該 Token 所受與所施加的狀態）',
         ],
         ['--saved', '檢視所選 Token 已儲存的長期效果（請先選取 Token）'],
         ['--saved add', '為所選 Token 新增已儲存的效果（詛咒、疾病等）'],
@@ -742,11 +779,11 @@ const TRANSLATION = {
         ['🎯 能力', '追蹤具名職業或種族能力 — 會提示輸入能力名稱'],
         [
           '🍀 優勢',
-          '記錄某個生物對另一個生物具有優勢（在先攻中與該生物歸為一組），或任何攻擊者對某個目標具有優勢（與該目標歸為一組）。可選填原因標籤並追蹤一次性使用。',
+          '記錄某個生物對另一個生物具有優勢（在先攻順序中列在該生物下方），或任何攻擊某目標者都具有優勢（列在該目標下方）。可另加原因標籤，並可追蹤為一次性效果。',
         ],
         [
           '⬇️ 劣勢',
-          '記錄某個生物對另一個生物具有劣勢，或任何攻擊者對某個目標具有劣勢（例如閃避）。選項與優勢相同。',
+          '記錄某個生物對另一個生物具有劣勢，或任何攻擊某目標者都具有劣勢（例如閃避）。選項與優勢相同。',
         ],
         ['📝 其他', '自由格式自訂標籤 — 會提示輸入描述'],
       ],
@@ -839,7 +876,7 @@ const TRANSLATION = {
           ['pc', '玩家角色 — 在精靈和偵測中一律視為 PC'],
           ['npc', '非玩家角色 — 一律視為 NPC'],
           ['ignored', '從不顯示或追蹤 — 不列入精靈的 Token 選擇器'],
-          ['unknown', '僅自動偵測；無法確定類型（在精靈中視為 NPC 處理）'],
+          ['unknown', '僅由自動偵測產生：無法判斷類型（在精靈中視為 NPC）'],
         ],
       },
       commands: {
@@ -887,7 +924,7 @@ const TRANSLATION = {
         [
           'suppressPublicChat',
           'true / false',
-          '隱藏所有公開聊天公告（施加與移除訊息）。GM 的私訊不受影響。',
+          '隱藏所有公開聊天公告（套用與移除訊息）。GM 的私訊不受影響。',
         ],
         [
           'enablePostApplyMacroButtons',

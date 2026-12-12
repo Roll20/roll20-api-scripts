@@ -57,6 +57,26 @@ test('every language has every text, with its placeholders and commands', () => 
   }
 });
 
+// Words only an English sentence has. Code, commands, function calls and
+// &lt;names&gt; are left out, as they stay English in every language.
+const ENGLISH_WORDS = /\b(?:the|and|with|your|this|from|will|when|have|could|should)\b/i;
+
+/** A text without what stays English: HTML, code, commands, placeholders. */
+function prose(text) {
+  return String(text)
+    .replaceAll(/<code[^>]*>.*?<\/code>|<[^>]*>|&lt;.*?&gt;|\{[^}]*\}|\w+\([^)]*\)/g, ' ')
+    .replaceAll(/!condition-tracker[^,.;)]*|--[\w-]+(?: [a-z_|0-9-]+)?/g, ' ');
+}
+
+test('no sentence is left in English', () => {
+  for (const [code, translation] of OTHERS) {
+    for (const [key, text] of Object.entries(flatten(translation))) {
+      if (key.startsWith('languageNames.')) continue;
+      assert.doesNotMatch(prose(text), ENGLISH_WORDS, `${code} ${key}: ${text}`);
+    }
+  }
+});
+
 test('translations have no stray spaces or Hebrew vowel points', () => {
   for (const [code, translation] of OTHERS) {
     for (const [key, text] of Object.entries(flatten(translation))) {

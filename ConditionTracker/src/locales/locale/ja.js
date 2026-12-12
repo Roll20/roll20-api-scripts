@@ -145,7 +145,7 @@ const TRANSLATION = {
     Broken: '戦意喪失',
     Surprised: '不意打ち',
     Bleed: '出血',
-    'Energy Drained': '生命力吸収',
+    'Energy Drained': 'エネルギー吸収',
     Entangled: '絡みつき',
     Fear: '恐怖',
     Hampered: '行動阻害',
@@ -166,10 +166,10 @@ const TRANSLATION = {
     Hungry: '空腹',
     Infected: '感染',
     Isolated: '孤立',
-    'Blood Bound': '血の契り',
+    'Blood Bound': '血の絆',
     Entranced: '陶酔',
     Frenzied: '狂乱',
-    Torpor: '休眠',
+    Torpor: 'トーパー',
     'Knocked Down': '転倒',
     Paradox: 'パラドックス',
     'Willpower Spent': '意志力消費',
@@ -187,7 +187,7 @@ const TRANSLATION = {
     Disadvantage: '不利',
     Other: 'その他',
     Art: 'アート',
-    Discipline: '訓え',
+    Discipline: 'ディシプリン',
     Edge: 'エッジ',
     Gift: 'ギフト',
     Miracle: '奇跡',
@@ -254,7 +254,7 @@ const TRANSLATION = {
       confirmBtn: 'ターゲットリストを確認',
       enterDetails: '効果の詳細を入力',
       noneBtn: 'なし',
-      noneOrSourceBtn: 'なし、またはソースに適用',
+      noneOrSourceBtn: 'なし／ソースに適用',
       subjectDesc: '効果をもたらす者または物を選択してください。',
       sourceDesc: '状態または効果を生み出すクリーチャーを選択してください。',
       targetDesc: '状態または効果を受け取るクリーチャーを選択してください。',
@@ -327,12 +327,12 @@ const TRANSLATION = {
     },
     btn: {
       openWizard: 'ウィザードを開く',
-      openMultiTarget: 'マルチターゲットウィザードを開く',
+      openMultiTarget: '複数ターゲットウィザード',
       openRemovalList: '削除リストを開く',
       showConfig: '設定を表示',
       runCleanup: 'クリーンアップを実行',
-      reinstallMacros: 'マクロを再インストール',
-      reinstallHandout: 'ハンドアウトを再インストール',
+      reinstallMacros: 'マクロを再作成',
+      reinstallHandout: 'ハンドアウトを再作成',
       showHelp: 'ヘルプを表示',
       reorderConditions: '状態行を並び替え',
       reportToken: 'トークンの状態をレポート',
@@ -344,11 +344,11 @@ const TRANSLATION = {
       promoteSaved: 'ターントラッカーに追加',
       snoozeSaved: 'スヌーズ',
       clearSnooze: 'スヌーズを解除',
-      createMacroSameTargets: 'マクロを作成（ターゲット：{targetName}）',
-      createMacroSelectedTarget: 'マクロを作成（選択中のターゲット）',
+      createMacroSameTargets: '{targetName}用マクロを作成',
+      createMacroSelectedTarget: '選択中のターゲット用マクロを作成',
       runMacroNow: '今すぐマクロを実行',
-      macroButtonsEnable: 'マクロボタンを有効にする',
-      macroButtonsDisable: 'マクロボタンを無効にする',
+      macroButtonsEnable: 'マクロボタンを有効化',
+      macroButtonsDisable: 'マクロボタンを無効化',
       markUsed: '使用済みにする',
       hideReady: '起動時に表示しない',
       stopMovingDefeated: 'この機能をオフにする',
@@ -364,13 +364,13 @@ const TRANSLATION = {
       applied: '適用完了',
       removed: '状態を削除',
       cleanup: 'クリーンアップ完了',
-      macroReinstalled: 'マクロを再インストール',
-      handoutReinstalled: 'ハンドアウトを再インストール',
+      macroReinstalled: 'マクロを再作成しました',
+      handoutReinstalled: 'ハンドアウトを再作成しました',
       warning: '警告',
       error: 'エラー',
       turnOrder: 'ターン順序',
       noConditions: '状態なし',
-      tokenMoved: 'トークンを移動',
+      tokenMoved: 'トークンを移動しました',
       markedDead: '死亡としてマーク',
       zeroHp: '{name} — HP 0',
       moveToken: '{name} — トークンを移動しますか？',
@@ -415,8 +415,8 @@ const TRANSLATION = {
       unknownConfig:
         '不明な設定オプションです。--configを使用してサポートされている設定を確認してください。',
       macroReinstalled:
-        '{wizard}、{multiTarget}、{reportToken}、{saved}および{classify}マクロが現在のすべてのGMプレイヤーに再インストールされました。',
-      handoutReinstalled: 'ヘルプハンドアウト{handout}が再インストールされました。',
+        '{wizard}、{multiTarget}、{reportToken}、{saved}、{classify}の各マクロを、現在のすべてのGMプレイヤー用に再作成しました。',
+      handoutReinstalled: 'ヘルプハンドアウト{handout}を再作成しました。',
       duplicate:
         '同一のソース、主体、ターゲット、状態、カスタムテキストの組み合わせがすでにアクティブです。',
       noTargets: 'マルチターゲット適用のためのターゲットトークンが指定されていません。',
@@ -581,8 +581,36 @@ const TRANSLATION = {
       clearedTokenFallback: '{name}のトークン上書きを解除しました — 自動検出に戻りました。',
       fieldToken: 'トークン',
       fieldType: '分類',
-      fieldSource: 'ソース',
+      fieldSource: '判定根拠',
       fieldReason: '理由',
+      types: {
+        pc: 'PC',
+        npc: 'NPC',
+        ignored: '無視',
+        unknown: '不明',
+        auto: '自動',
+      },
+      scopes: {
+        token: 'トークン',
+        character: 'キャラクター',
+      },
+      sources: {
+        adapter: 'ゲームシステムのシート',
+        attribute: 'シートの属性',
+        controlledBy: 'キャラクターの操作者',
+        eligibility: '対象判定',
+        tokenOverride: 'トークンの上書き',
+        characterOverride: 'キャラクターの上書き',
+        fallback: '既定',
+      },
+      reasons: {
+        noToken: 'トークンが見つかりません',
+        tokenOverride: 'トークン{name}に設定',
+        unlinked: 'トークンがキャラクターにリンクされていません',
+        characterOverride: 'キャラクターの{attr}属性',
+        noCharacter: 'キャラクターが見つかりません',
+        fallback: 'キャラクターにリンク済みで、ほかに手がかりなし',
+      },
     },
     cleanup: {
       orphaned: '孤立した状態エントリ',
@@ -600,6 +628,15 @@ const TRANSLATION = {
         '{name} {version}をインストールしていただきありがとうございます。メニューを開くか、ウィザードを開いて最初の状態を追加してください。詳しい説明はヘルプのハンドアウトにあります。',
       hint: '起動時の準備完了メッセージはオフです。!condition-tracker --config showReadyMessage true でオンにできます。',
     },
+    role: {
+      source: 'ソース',
+      target: 'ターゲット',
+      subject: '主体',
+    },
+    system: {
+      generic: '汎用／その他',
+      noMarker: '（なし）',
+    },
   },
   handout: {
     versionLabel: 'バージョン',
@@ -607,7 +644,7 @@ const TRANSLATION = {
     footerNote: 'このハンドアウトはスクリプトが読み込まれるたびに自動的に作成・更新されます。',
     overview: {
       heading: '概要',
-      body: 'Condition Trackerは、ステータス状態とカスタム効果を、Roll20のターントラッカー内のラベル付き行として管理します。トークンに状態を適用し、イニシアチブ順に継続時間を追跡し、ターン終了時に期限切れの効果を自動的に削除します。複数のゲームシステムに対応しており、ゲームシステムを一度設定すれば、適切な状態リストが自動的に使われます。すべてのコマンドはGM専用で、チャットまたはインストール済みマクロから実行できます。',
+      body: 'Condition Trackerは、状態とカスタム効果をRoll20のターントラッカーにラベル付きの行として表示し、管理します。トークンに状態を適用すると、イニシアチブ順に継続時間を追跡し、ターンの終了時に期限が切れた効果を自動で削除します。複数のゲームシステムに対応しており、ゲームシステムを一度設定すれば、そのシステムの状態リストが自動で使われます。コマンドはすべてGM専用で、チャットからでも、インストール済みのマクロからでも実行できます。',
     },
     quickStart: {
       heading: 'クイックスタート',
@@ -616,7 +653,7 @@ const TRANSLATION = {
       rows: [
         [
           '!condition-tracker --prompt',
-          'ステップバイステップのウィザード — 状態、トークン、継続時間をインタラクティブに選択します。ConditionTrackerWizardマクロとしても利用できます。',
+          '対話形式のウィザードで、状態・トークン・継続時間を順に選択します。ConditionTrackerWizardマクロからも使えます。',
         ],
         [
           '!condition-tracker --multi-target',
@@ -632,7 +669,7 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --classify show',
-          'まず1つ以上のトークンを選択してからこのコマンドを実行すると、各トークンのアクター分類、検出ソース、理由を示す診断ウィスパーが届きます。--classify pc|npc|ignored で上書きし、--classify auto で自動検出に戻します。ConditionTrackerClassifyマクロとしても利用できます。',
+          'まず1つ以上のトークンを選択してからこのコマンドを実行すると、各トークンのアクター分類、その判定根拠と理由がウィスパーで届きます。上書きするには --classify pc|npc|ignored、自動検出に戻すには --classify auto を使います。ConditionTrackerClassifyマクロからも使えます。',
         ],
         [
           '!condition-tracker --menu',
@@ -690,12 +727,12 @@ const TRANSLATION = {
       colFlag: 'オプション',
       colDesc: '説明',
       rows: [
-        ['--prompt', 'インタラクティブなステップバイステップウィザードUI'],
+        ['--prompt', '対話形式で順に進むウィザード'],
         ['--multi-target', '複数のターゲットトークンに状態を一括適用'],
         ['--menu', 'メインメニューを表示（削除メニューにはremoveを追加）'],
         [
           '--source X --target Y --condition Z',
-          'ウィザードを使わずに直接状態を適用（X/Yにはトークンid、トークン名、またはリンクされたキャラクター名を指定可能。大文字小文字は区別されず、一意の部分名にも対応）',
+          'ウィザードを使わずに状態を直接適用（X/Yにはトークンid、トークン名、リンクされたキャラクター名を指定できます。大文字と小文字は区別せず、1つに決まる部分名でも指定できます）',
         ],
         ['--duration &lt;値&gt;', '直接適用時の継続時間（例：2 rounds）'],
         ['--other &lt;テキスト&gt;', '呪文・能力・その他の効果タイプ用のカスタムテキスト'],
@@ -722,7 +759,7 @@ const TRANSLATION = {
         ['--saved remove &lt;id&gt;', 'idで保存済み効果を削除'],
         [
           '--saved promote &lt;id&gt; --visibility public|masked|gm',
-          '保存済み効果をターントラッカーにコピー（public/masked）、またはGM限定のアクティブとしてマーク',
+          '保存済み効果をターントラッカーにコピー（public/masked）するか、GMだけが追跡する有効な効果としてマーク',
         ],
         [
           '--saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
@@ -735,7 +772,7 @@ const TRANSLATION = {
         ],
         [
           '--classify pc|npc|ignored',
-          '選択したトークンのアクタータイプを上書きします — 先にトークンを選択してください。デフォルトのスコープはキャラクター（ct_mod_actor_type 属性を書き込む）です；--scope token を追加してスクリプト状態に保存することもできます',
+          '選択したトークンのアクタータイプを上書きします（先にトークンを選択してください）。既定のスコープはキャラクターで、ct_mod_actor_type 属性に書き込みます。--scope token を付けると、代わりにスクリプト状態に保存します',
         ],
         [
           '--classify auto',
@@ -743,7 +780,7 @@ const TRANSLATION = {
         ],
         [
           '--classify show',
-          '選択した各トークンの分類診断をウィスパーします — 検出されたタイプ、検出ソース、理由を表示します',
+          '選択した各トークンの分類診断をウィスパーします。検出されたタイプ、判定根拠、理由が表示されます',
         ],
         ['--help', 'チャットに簡単なヘルプカードを表示'],
         [
@@ -772,23 +809,23 @@ const TRANSLATION = {
       colType: 'タイプ',
       colNotes: '備考',
       rows: [
-        ['🔮 呪文', '名前付き呪文効果を追跡します — 呪文名の入力を求められます'],
-        ['🎯 能力', '名前付きのクラス能力または種族能力を追跡します — 能力名の入力を求められます'],
+        ['🔮 呪文', '呪文の効果を名前付きで追跡します。呪文名の入力を求められます'],
+        ['🎯 能力', 'クラス能力や種族能力を名前付きで追跡します。能力名の入力を求められます'],
         [
           '🍀 有利',
-          'あるクリーチャーが別のクリーチャーに対して有利を持つこと（イニシアチブではそのクリーチャーとグループ化）、または任意の攻撃者がターゲットに対して有利を持つこと（ターゲットとグループ化）を記録します。理由ラベルと1回限りの追跡も任意で設定できます。',
+          'あるクリーチャーが別のクリーチャーに対して有利を得ていること（イニシアチブではそのクリーチャーの下に表示）、またはターゲットを攻撃する者全員が有利を得ていること（ターゲットの下に表示）を記録します。理由ラベルを付けたり、1回限りの使用として追跡したりもできます。',
         ],
         [
           '⬇️ 不利',
-          'あるクリーチャーが別のクリーチャーに対して不利を持つこと、または任意の攻撃者がターゲットに対して不利を持つこと（例：回避）を記録します。オプションは有利と同じです。',
+          'あるクリーチャーが別のクリーチャーに対して不利を受けていること、またはターゲットを攻撃する者全員が不利を受けていること（例：回避）を記録します。オプションは有利と同じです。',
         ],
-        ['📝 その他', '自由形式のカスタムラベル — 説明の入力を求められます'],
+        ['📝 その他', '自由に書けるカスタムラベル。説明の入力を求められます'],
       ],
     },
     durationOptions: {
       heading: '継続時間オプション',
       intro:
-        'ラウンド数はターントラッカーのpr列に表示され、アンカートークンのターン終了時に減少します。ターン基準の継続時間には⏳、1回限りの効果には1×が表示されます。',
+        'ラウンド数はターントラッカーのpr列に表示され、基準となるトークンのターンが終わるたびに1ずつ減ります。ターン基準の継続時間には⏳、1回限りの効果には1×が付きます。',
       colOption: 'オプション',
       colBehaviour: '動作',
       rows: [
@@ -801,10 +838,13 @@ const TRANSLATION = {
           'ソースの次のターン終了時',
           'イニシアチブでソーストークンの次のターンが終了したときに失効',
         ],
-        ['1 / 2 / 3 / 10 ラウンド', '固定カウントダウン。アンカートークンのターン終了ごとに1減少'],
+        [
+          '1 / 2 / 3 / 10 ラウンド',
+          '固定のカウントダウン。基準となるトークンのターンが終わるたびに1減少',
+        ],
         [
           'ソースの次のターン開始時',
-          'ソーストークンの次のターンが始まるとすぐに失効（援助、回避、および同様の効果）',
+          'ソーストークンの次のターンが始まった時点で失効（援助、回避など）',
         ],
       ],
     },
@@ -857,7 +897,7 @@ const TRANSLATION = {
     actorClassification: {
       heading: 'アクター分類',
       intro:
-        'Condition Tracker は各トークンがPC、NPC、または無視されるオブジェクト（マップピン、背景、呪文テンプレート）かどうかを自動的に判断します。リンクされていないトークンはデフォルトで無視されます。--classify を使用して、任意のトークンの自動検出を上書きしてください。',
+        'Condition Trackerは、各トークンがPC、NPC、無視するオブジェクト（マップピン、背景、呪文テンプレート）のどれなのかを自動で判断します。リンクされていないトークンは、既定では無視されます。どのトークンも、--classify で自動検出の結果を上書きできます。',
       detectionOrder: {
         heading: '検出順序',
         colStep: 'ステップ',
@@ -877,7 +917,7 @@ const TRANSLATION = {
             '汎用NPC属性スキャン（npc、is_npc、npcflag、sheet_type、character_type）',
             'pc / npc',
           ],
-          ['6', 'キャラクターの controlledby フォールバック', 'pc / npc'],
+          ['6', '最後の手段として、キャラクターの controlledby で判定', 'pc / npc'],
         ],
       },
       types: {
@@ -888,7 +928,10 @@ const TRANSLATION = {
           ['pc', 'プレイヤーキャラクター — ウィザードと検出で常にPCとして含まれる'],
           ['npc', 'ノンプレイヤーキャラクター — 常にNPCとして含まれる'],
           ['ignored', '表示または追跡されない — ウィザードのトークンピッカーから除外'],
-          ['unknown', '自動検出のみ；タイプを特定できなかった（ウィザードでNPCとして扱われる）'],
+          [
+            'unknown',
+            '自動検出でのみ付く分類。タイプを判定できなかったもので、ウィザードではNPCとして扱われます',
+          ],
         ],
       },
       commands: {
@@ -907,7 +950,7 @@ const TRANSLATION = {
           ['!condition-tracker --classify auto', '上書きを削除 — 自動検出を復元します。'],
           [
             '!condition-tracker --classify show',
-            '各選択トークンの分類診断（タイプ、ソース、理由）を表示します。',
+            '選択した各トークンの分類診断（タイプ、判定根拠、理由）を表示します。',
           ],
           [
             '!condition-tracker --classify pc --scope token',
@@ -1007,7 +1050,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'Mod 作者向け',
       intro:
-        '他の Mod（罠、タスク、カード）は ConditionTracker オブジェクトを通じて状態を追加・削除できます。それらが追加した状態は、あなたが追加したものと同様にチャットとターントラッカーに表示されます。',
+        '他のMod（罠、タスク、カードなど）は、ConditionTracker オブジェクトを通じて状態を追加・削除できます。それらが追加した状態も、GMが追加した状態と同じようにチャットとターントラッカーに表示されます。',
       colFunction: '関数',
       colDesc: '機能',
       rows: [

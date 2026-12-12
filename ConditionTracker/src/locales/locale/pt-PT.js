@@ -591,6 +591,34 @@ const TRANSLATION = {
       fieldType: 'Classificação',
       fieldSource: 'Origem',
       fieldReason: 'Motivo',
+      types: {
+        pc: 'PJ',
+        npc: 'PNJ',
+        ignored: 'Ignorado',
+        unknown: 'Desconhecido',
+        auto: 'Automático',
+      },
+      scopes: {
+        token: 'token',
+        character: 'personagem',
+      },
+      sources: {
+        adapter: 'ficha do sistema de jogo',
+        attribute: 'atributo da ficha',
+        controlledBy: 'quem controla a personagem',
+        eligibility: 'elegibilidade',
+        tokenOverride: 'substituição no token',
+        characterOverride: 'substituição na personagem',
+        fallback: 'predefinição',
+      },
+      reasons: {
+        noToken: 'nenhum token encontrado',
+        tokenOverride: 'definido para o token {name}',
+        unlinked: 'o token não está associado a nenhuma personagem',
+        characterOverride: 'o atributo {attr} na personagem',
+        noCharacter: 'personagem não encontrada',
+        fallback: 'associado a uma personagem sem outros indícios',
+      },
     },
     cleanup: {
       orphaned: 'Entradas de condição órfãs',
@@ -607,7 +635,16 @@ const TRANSLATION = {
     ready: {
       welcome:
         'Obrigado por instalar {name} {version}. Abra o menu, ou o assistente para adicionar a sua primeira condição. O documento de ajuda explica tudo.',
-      hint: 'A mensagem de pronto em cada início está desativada. Ative-a com !condition-tracker --config showReadyMessage true.',
+      hint: 'A mensagem de «pronto» em cada arranque está desativada. Ative-a com !condition-tracker --config showReadyMessage true.',
+    },
+    role: {
+      source: 'origem',
+      target: 'alvo',
+      subject: 'sujeito',
+    },
+    system: {
+      generic: 'Genérico / Outro',
+      noMarker: '(nenhum)',
     },
   },
   handout: {
@@ -634,7 +671,7 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --report-token',
-          'Selecione primeiro um ou mais tokens e, em seguida, execute este comando para que o Mestre receba um sussurro com todas as condições aplicadas a cada token selecionado e por ele. Também disponível como macro ConditionTrackerReportToken.',
+          'Selecione primeiro um ou mais tokens e execute este comando: o Mestre recebe um sussurro com todas as condições que cada token selecionado sofre e causa. Também disponível como macro ConditionTrackerReportToken.',
         ],
         [
           '!condition-tracker --saved',
@@ -730,7 +767,7 @@ const TRANSLATION = {
         ['--reinstall-handout', 'Recriar ou atualizar o documento de ajuda no seu idioma'],
         [
           '--report-token',
-          'Sussurrar ao Mestre um relatório de condições de cada token selecionado (condições aplicadas a ele e por ele)',
+          'Sussurrar ao Mestre um relatório das condições que cada token selecionado sofre e causa',
         ],
         [
           '--saved',
@@ -934,8 +971,8 @@ const TRANSLATION = {
         colType: 'Tipo',
         colMeaning: 'Significado',
         rows: [
-          ['pc', 'Personagem jogadora — sempre incluída como PJ no assistente e na deteção'],
-          ['npc', 'Personagem não jogadora — sempre incluída como PNJ'],
+          ['pc', 'Personagem jogador — sempre incluída como PJ no assistente e na deteção'],
+          ['npc', 'Personagem não jogador — sempre incluída como PNJ'],
           [
             'ignored',
             'Nunca mostrado nem acompanhado — excluído do seletor de tokens do assistente',
@@ -1034,7 +1071,7 @@ const TRANSLATION = {
         [
           'showReadyMessage',
           'true / false',
-          'Mostra uma mensagem de pronto com os botões Menu, Ajuda e Configuração sempre que o sandbox inicia. Desativado por predefinição; a mensagem de boas-vindas continua a aparecer uma vez após a instalação.',
+          'Mostra uma mensagem de «pronto» com os botões Menu, Ajuda e Configuração sempre que o sandbox arranca. Desativado por predefinição; a mensagem de boas-vindas continua a aparecer uma vez após a instalação.',
         ],
         [
           'marker',

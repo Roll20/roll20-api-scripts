@@ -171,7 +171,7 @@ const TRANSLATION = {
     Frenzied: '광란',
     Torpor: '휴면',
     'Knocked Down': '쓰러짐',
-    Paradox: '역설',
+    Paradox: '패러독스',
     'Willpower Spent': '의지력 소모',
     Bedlam: '베들럼',
     'Chimera-Touched': '키메라의 손길',
@@ -194,7 +194,7 @@ const TRANSLATION = {
     Power: '파워',
     Psionic: '사이오닉',
     'Psychic Power': '사이킥 파워',
-    Skill: '기능',
+    Skill: '기술',
     Sphere: '스피어',
     Talent: '재능',
   },
@@ -575,6 +575,34 @@ const TRANSLATION = {
       fieldType: '분류',
       fieldSource: '감지 근거',
       fieldReason: '이유',
+      types: {
+        pc: 'PC',
+        npc: 'NPC',
+        ignored: '무시',
+        unknown: '알 수 없음',
+        auto: '자동',
+      },
+      scopes: {
+        token: '토큰',
+        character: '캐릭터',
+      },
+      sources: {
+        adapter: '게임 시스템 시트',
+        attribute: '시트 속성',
+        controlledBy: '캐릭터를 조종하는 사람',
+        eligibility: '대상 여부 판정',
+        tokenOverride: '토큰 재정의',
+        characterOverride: '캐릭터 재정의',
+        fallback: '기본값',
+      },
+      reasons: {
+        noToken: '토큰을 찾을 수 없음',
+        tokenOverride: '토큰 {name}에 설정됨',
+        unlinked: '토큰이 캐릭터에 연결되지 않음',
+        characterOverride: '캐릭터의 {attr} 속성',
+        noCharacter: '캐릭터를 찾을 수 없음',
+        fallback: '캐릭터에 연결되어 있지만 다른 단서가 없음',
+      },
     },
     cleanup: {
       orphaned: '연결이 끊긴 상태 항목',
@@ -592,6 +620,15 @@ const TRANSLATION = {
         '{name} {version}을(를) 설치해 주셔서 감사합니다. 메뉴를 열거나, 위저드를 열어 첫 상태를 추가하세요. 도움말 핸드아웃에 모든 설명이 있습니다.',
       hint: '시작할 때마다 표시되는 준비 메시지가 꺼져 있습니다. !condition-tracker --config showReadyMessage true 로 켤 수 있습니다.',
     },
+    role: {
+      source: '근원',
+      target: '대상',
+      subject: '주체',
+    },
+    system: {
+      generic: '일반 / 기타',
+      noMarker: '(없음)',
+    },
   },
   handout: {
     versionLabel: '버전',
@@ -608,7 +645,7 @@ const TRANSLATION = {
       rows: [
         [
           '!condition-tracker --prompt',
-          '단계별 위저드 — 대화형으로 상태, 토큰 및 지속 시간을 선택합니다. ConditionTrackerWizard 매크로로도 사용할 수 있습니다.',
+          '상태, 토큰, 지속 시간을 차례로 고르는 단계별 위저드입니다. ConditionTrackerWizard 매크로로도 실행할 수 있습니다.',
         ],
         [
           '!condition-tracker --multi-target',
@@ -762,11 +799,11 @@ const TRANSLATION = {
         ],
         [
           '🍀 이점',
-          '한 생물이 다른 생물에 대해 이점을 가지거나(우선권에서 그 생물과 함께 묶임), 모든 공격자가 대상에 대해 이점을 가진다는 것(대상과 함께 묶임)을 기록합니다. 이유 라벨과 일회용 추적을 선택할 수 있습니다.',
+          '한 생물이 다른 생물에 대해 이점을 가지거나(우선권에서 그 생물 아래에 표시), 대상을 공격하는 모든 이가 이점을 가진다는 것(대상 아래에 표시)을 기록합니다. 이유 라벨을 붙이거나 일회용으로 추적할 수도 있습니다.',
         ],
         [
           '⬇️ 불리점',
-          '한 생물이 다른 생물에 대해 불리점을 가지거나, 모든 공격자가 대상에 대해 불리점을 가짐(예: 회피)을 기록합니다. 이점과 같은 옵션을 사용합니다.',
+          '한 생물이 다른 생물에 대해 불리점을 가지거나, 대상을 공격하는 모든 이가 불리점을 가진다는 것(예: 회피)을 기록합니다. 옵션은 이점과 같습니다.',
         ],
         ['📝 기타', '자유 형식 사용자 정의 라벨 — 설명을 입력하라는 메시지가 표시됩니다.'],
       ],
@@ -871,7 +908,10 @@ const TRANSLATION = {
           ['pc', '플레이어 캐릭터 — 위저드와 감지에서 항상 PC로 포함'],
           ['npc', '비플레이어 캐릭터 — 항상 NPC로 포함'],
           ['ignored', '표시되거나 추적되지 않음 — 위저드 토큰 선택기에서 제외'],
-          ['unknown', '자동 감지만 가능; 유형을 확인할 수 없음 (위저드에서 NPC로 처리)'],
+          [
+            'unknown',
+            '자동 감지에서만 나오는 분류로, 유형을 판단하지 못한 경우입니다 (위저드에서는 NPC로 처리)',
+          ],
         ],
       },
       commands: {

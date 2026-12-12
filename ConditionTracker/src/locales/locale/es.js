@@ -415,7 +415,7 @@ const TRANSLATION = {
       presets: 'Preajustes',
     },
     msg: {
-      noActive: 'No se están rastreando condiciones activas.',
+      noActive: 'No hay ninguna condición activa registrada.',
       configReset: 'Configuración restablecida a los valores predeterminados del Mod.',
       unknownConfig:
         'Opción de configuración desconocida. Usa --config para ver los ajustes disponibles.',
@@ -495,7 +495,7 @@ const TRANSLATION = {
       durationExpired: 'su duración expiró',
       markedAsDead: '{name} fue marcado como muerto',
       conditionReorder:
-        'El orden de iniciativa ha cambiado y {count} fila(s) de condición rastreada(s) puede(n) estar fuera de lugar. Haz clic abajo para volver a colocarlas detrás de sus fichas asignadas.',
+        'El orden de iniciativa ha cambiado y {count} fila(s) de condición puede(n) haber quedado fuera de lugar. Haz clic abajo para volver a colocarlas detrás de sus fichas asignadas.',
       conditionsReordered:
         'Las filas de condición se han recolocado detrás de sus fichas asignadas.',
       noTokensSelectedReport:
@@ -579,19 +579,48 @@ const TRANSLATION = {
       title: 'Clasificación de actores',
       showTitle: 'Diagnóstico de clasificación',
       showHeading: 'Detalles de clasificación de fichas',
-      resultHeading: 'Anulación aplicada',
+      resultHeading: 'Asignación manual aplicada',
       noSelection: 'Selecciona al menos una ficha en el tablero antes de usar --classify.',
       invalidType: 'Tipo de clasificación no válido: {type}. Usa pc, npc, ignored o auto.',
       set: '{name} → {type} (alcance: {scope})',
       cleared:
-        'Anulación de {name} borrada (alcance: {scope}): se restableció la detección automática.',
-      setTokenFallback: '{name} → {type} (anulación de ficha: no hay hoja de personaje vinculada).',
+        'Asignación manual de {name} eliminada (alcance: {scope}): se restableció la detección automática.',
+      setTokenFallback:
+        '{name} → {type} (asignación manual en la ficha: no hay ninguna hoja de personaje vinculada).',
       clearedTokenFallback:
-        'Anulación de la ficha de {name} borrada: se restableció la detección automática.',
+        'Asignación manual de la ficha de {name} eliminada: se restableció la detección automática.',
       fieldToken: 'Ficha',
       fieldType: 'Clasificación',
       fieldSource: 'Origen',
       fieldReason: 'Motivo',
+      types: {
+        pc: 'PJ',
+        npc: 'PNJ',
+        ignored: 'Ignorado',
+        unknown: 'Desconocido',
+        auto: 'Automático',
+      },
+      scopes: {
+        token: 'ficha',
+        character: 'personaje',
+      },
+      sources: {
+        adapter: 'hoja del sistema de juego',
+        attribute: 'atributo de la hoja',
+        controlledBy: 'quién controla al personaje',
+        eligibility: 'elegibilidad',
+        tokenOverride: 'asignación manual en la ficha',
+        characterOverride: 'asignación manual en el personaje',
+        fallback: 'predeterminado',
+      },
+      reasons: {
+        noToken: 'no se encontró la ficha',
+        tokenOverride: 'asignado para la ficha {name}',
+        unlinked: 'la ficha no está vinculada a ningún personaje',
+        characterOverride: 'el atributo {attr} del personaje',
+        noCharacter: 'no se encontró el personaje',
+        fallback: 'vinculada a un personaje sin más indicios',
+      },
     },
     cleanup: {
       orphaned: 'Entradas de condición huérfanas',
@@ -608,7 +637,16 @@ const TRANSLATION = {
     ready: {
       welcome:
         'Gracias por instalar {name} {version}. Abre el menú, o el asistente para añadir tu primera condición. El folleto de ayuda lo explica todo.',
-      hint: 'El mensaje de listo en cada inicio está desactivado. Actívalo con !condition-tracker --config showReadyMessage true.',
+      hint: 'El mensaje de «listo» al iniciar está desactivado. Actívalo con !condition-tracker --config showReadyMessage true.',
+    },
+    role: {
+      source: 'origen',
+      target: 'objetivo',
+      subject: 'sujeto',
+    },
+    system: {
+      generic: 'Genérico / Otro',
+      noMarker: '(ninguno)',
     },
   },
   handout: {
@@ -634,7 +672,7 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --report-token',
-          'Selecciona primero una o más fichas y luego ejecuta este comando para que el DJ reciba un susurro con todas las condiciones aplicadas a cada ficha seleccionada y por ella. También disponible como macro ConditionTrackerReportToken.',
+          'Selecciona primero una o más fichas y luego ejecuta este comando: el DJ recibirá un susurro con todas las condiciones que sufre y que causa cada ficha seleccionada. También disponible como macro ConditionTrackerReportToken.',
         ],
         [
           '!condition-tracker --saved',
@@ -642,7 +680,7 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --classify show',
-          'Selecciona primero una o más fichas y luego ejecuta este comando para ver un susurro de diagnóstico con la clasificación del actor, el origen de la detección y el motivo de cada ficha. Usa --classify pc|npc|ignored para anularla, o --classify auto para restaurar la detección automática. También disponible como macro ConditionTrackerClassify.',
+          'Selecciona primero una o más fichas y luego ejecuta este comando para ver un susurro de diagnóstico con la clasificación del actor, el origen de la detección y el motivo de cada ficha. Usa --classify pc|npc|ignored para forzar la clasificación, o --classify auto para restaurar la detección automática. También disponible como macro ConditionTrackerClassify.',
         ],
         [
           '!condition-tracker --menu',
@@ -701,7 +739,7 @@ const TRANSLATION = {
       colDesc: 'Descripción',
       rows: [
         ['--prompt', 'Interfaz del asistente paso a paso'],
-        ['--multi-target', 'Aplicar una condición a varias fichas objetivo'],
+        ['--multi-target', 'Aplicar una condición a varias fichas objetivo a la vez'],
         ['--menu', 'Mostrar menú principal (añadir remove para el menú de eliminación)'],
         [
           '--source X --target Y --condition Z',
@@ -730,7 +768,7 @@ const TRANSLATION = {
         ['--reinstall-handout', 'Recrear o actualizar el folleto de ayuda en tu idioma'],
         [
           '--report-token',
-          'Enviar por susurro al DJ un informe de condiciones para cada ficha seleccionada (condiciones aplicadas a ella y por ella)',
+          'Enviar al DJ por susurro un informe de las condiciones que sufre y que causa cada ficha seleccionada',
         ],
         [
           '--saved',
@@ -760,11 +798,11 @@ const TRANSLATION = {
         ],
         [
           '--classify pc|npc|ignored',
-          'Anular el tipo de actor de las fichas seleccionadas (selecciona primero las fichas). El alcance predeterminado es el personaje (escribe el atributo ct_mod_actor_type); añade --scope token para guardarlo en el estado del script',
+          'Forzar el tipo de actor de las fichas seleccionadas (selecciona primero las fichas). El alcance predeterminado es el personaje (escribe el atributo ct_mod_actor_type); añade --scope token para guardarlo en el estado del script',
         ],
         [
           '--classify auto',
-          'Eliminar la anulación del tipo de actor y restaurar la detección automática de las fichas seleccionadas',
+          'Quitar la asignación manual del tipo de actor y restaurar la detección automática de las fichas seleccionadas',
         ],
         [
           '--classify show',
@@ -805,11 +843,11 @@ const TRANSLATION = {
       rows: [
         [
           '🔮 Conjuro',
-          'Rastrear un efecto de conjuro por su nombre — se te pedirá el nombre del conjuro',
+          'Registrar un efecto de conjuro con nombre: se te pedirá el nombre del conjuro',
         ],
         [
           '🎯 Habilidad',
-          'Rastrear una habilidad de clase o racial por su nombre — se te pedirá el nombre de la habilidad',
+          'Registrar una habilidad de clase o racial con nombre: se te pedirá el nombre de la habilidad',
         ],
         [
           '🍀 Ventaja',
@@ -819,7 +857,7 @@ const TRANSLATION = {
           '⬇️ Desventaja',
           'Registrar que una criatura tiene desventaja contra otra, o que cualquier atacante tiene desventaja contra un objetivo (por ejemplo, Esquiva). Mismas opciones que Ventaja.',
         ],
-        ['📝 Otro', 'Etiqueta personalizada libre — se te pedirá una descripción'],
+        ['📝 Otro', 'Etiqueta personalizada libre: se te pedirá una descripción'],
       ],
     },
     durationOptions: {
@@ -889,7 +927,7 @@ const TRANSLATION = {
           ],
           [
             '!condition-tracker --saved promote &lt;id&gt; --visibility public|masked|gm',
-            'Copiar un efecto guardado en el Turn Tracker (public o masked) o confirmar que solo lo rastrea el DJ.',
+            'Copiar un efecto guardado en el Turn Tracker (public o masked) o confirmar que solo lo sigue el DJ.',
           ],
           [
             '!condition-tracker --saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
@@ -909,7 +947,7 @@ const TRANSLATION = {
     actorClassification: {
       heading: 'Clasificación de actores',
       intro:
-        'Condition Tracker determina automáticamente si cada ficha es un PJ, un PNJ o un objeto ignorado (marcas de mapa, escenografía, plantillas de conjuros). Las fichas no vinculadas se ignoran de forma predeterminada. Usa --classify para anular la detección automática de cualquier ficha.',
+        'Condition Tracker determina automáticamente si cada ficha es un PJ, un PNJ o un objeto ignorado (marcas de mapa, escenografía, plantillas de conjuros). Las fichas no vinculadas se ignoran de forma predeterminada. Usa --classify para asignar manualmente la clasificación de cualquier ficha en lugar de la detección automática.',
       detectionOrder: {
         heading: 'Orden de detección',
         colStep: 'Paso',
@@ -918,7 +956,7 @@ const TRANSLATION = {
         rows: [
           [
             '1',
-            'Anulación en el estado de la ficha (--classify --scope token)',
+            'Asignación manual en el estado de la ficha (--classify --scope token)',
             'pc / npc / ignored',
           ],
           [
@@ -945,7 +983,7 @@ const TRANSLATION = {
           ['npc', 'Personaje no jugador: siempre incluido como PNJ'],
           [
             'ignored',
-            'Nunca se muestra ni se rastrea: excluido del selector de fichas del asistente',
+            'Nunca se muestra ni se sigue: queda excluido del selector de fichas del asistente',
           ],
           [
             'unknown',
@@ -968,7 +1006,7 @@ const TRANSLATION = {
           ],
           [
             '!condition-tracker --classify auto',
-            'Eliminar anulación: restaurar la detección automática.',
+            'Quitar la asignación manual: restaurar la detección automática.',
           ],
           [
             '!condition-tracker --classify show',
@@ -976,11 +1014,11 @@ const TRANSLATION = {
           ],
           [
             '!condition-tracker --classify pc --scope token',
-            'Anulación a nivel de ficha guardada en el estado del script: útil para fichas no vinculadas.',
+            'Asignación manual a nivel de ficha, guardada en el estado del script: útil para fichas no vinculadas.',
           ],
           [
             '!condition-tracker --classify pc --scope character',
-            'Anulación a nivel de personaje escrita en el atributo ct_mod_actor_type: se aplica a todas las fichas que usan la misma hoja de personaje.',
+            'Asignación manual a nivel de personaje, escrita en el atributo ct_mod_actor_type: se aplica a todas las fichas que usan la misma hoja de personaje.',
           ],
         ],
       },
@@ -1041,7 +1079,7 @@ const TRANSLATION = {
         [
           'showReadyMessage',
           'true / false',
-          'Muestra un mensaje de listo con los botones Menú, Ayuda y Configuración cada vez que se inicia el sandbox. Desactivado por defecto; el mensaje de bienvenida se sigue mostrando una vez tras la instalación.',
+          'Muestra un mensaje de «listo» con los botones Menú, Ayuda y Configuración cada vez que se inicia el sandbox. Desactivado por defecto; el mensaje de bienvenida se sigue mostrando una vez tras la instalación.',
         ],
         [
           'marker',

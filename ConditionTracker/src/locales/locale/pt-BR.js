@@ -591,6 +591,34 @@ const TRANSLATION = {
       fieldType: 'Classificação',
       fieldSource: 'Origem',
       fieldReason: 'Motivo',
+      types: {
+        pc: 'PJ',
+        npc: 'PNJ',
+        ignored: 'Ignorado',
+        unknown: 'Desconhecido',
+        auto: 'Automático',
+      },
+      scopes: {
+        token: 'token',
+        character: 'personagem',
+      },
+      sources: {
+        adapter: 'ficha do sistema de jogo',
+        attribute: 'atributo da ficha',
+        controlledBy: 'quem controla o personagem',
+        eligibility: 'elegibilidade',
+        tokenOverride: 'substituição no token',
+        characterOverride: 'substituição no personagem',
+        fallback: 'padrão',
+      },
+      reasons: {
+        noToken: 'nenhum token encontrado',
+        tokenOverride: 'definido para o token {name}',
+        unlinked: 'o token não está vinculado a nenhum personagem',
+        characterOverride: 'o atributo {attr} no personagem',
+        noCharacter: 'personagem não encontrado',
+        fallback: 'vinculado a um personagem sem outros indícios',
+      },
     },
     cleanup: {
       orphaned: 'Entradas de condição órfãs',
@@ -607,7 +635,16 @@ const TRANSLATION = {
     ready: {
       welcome:
         'Obrigado por instalar {name} {version}. Abra o menu, ou o assistente para adicionar sua primeira condição. O livreto de ajuda explica tudo.',
-      hint: 'A mensagem de pronto a cada início está desativada. Ative-a com !condition-tracker --config showReadyMessage true.',
+      hint: 'A mensagem de “pronto” a cada inicialização está desativada. Ative-a com !condition-tracker --config showReadyMessage true.',
+    },
+    role: {
+      source: 'origem',
+      target: 'alvo',
+      subject: 'sujeito',
+    },
+    system: {
+      generic: 'Genérico / Outro',
+      noMarker: '(nenhum)',
     },
   },
   handout: {
@@ -634,7 +671,7 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --report-token',
-          'Selecione um ou mais tokens primeiro e, em seguida, execute este comando para que o Mestre receba um sussurro com todas as condições aplicadas a cada token selecionado e por ele. Também disponível como macro ConditionTrackerReportToken.',
+          'Selecione um ou mais tokens e execute este comando: o Mestre recebe um sussurro com todas as condições que cada token selecionado sofre e causa. Também disponível como macro ConditionTrackerReportToken.',
         ],
         [
           '!condition-tracker --saved',
@@ -727,7 +764,7 @@ const TRANSLATION = {
         ['--reinstall-handout', 'Recriar ou atualizar o livreto de ajuda no seu idioma'],
         [
           '--report-token',
-          'Sussurrar ao Mestre um relatório de condições de cada token selecionado (condições aplicadas a ele e por ele)',
+          'Sussurrar ao Mestre um relatório das condições que cada token selecionado sofre e causa',
         ],
         [
           '--saved',
@@ -791,13 +828,10 @@ const TRANSLATION = {
       colType: 'Tipo',
       colNotes: 'Notas',
       rows: [
-        [
-          '🔮 Magia',
-          'Rastrear um efeito de magia nomeado — você será solicitado a inserir o nome da magia',
-        ],
+        ['🔮 Magia', 'Rastrear um efeito de magia pelo nome — o nome da magia será pedido'],
         [
           '🎯 Habilidade',
-          'Rastrear uma habilidade nomeada de classe ou raça — você será solicitado a inserir o nome da habilidade',
+          'Rastrear uma habilidade de classe ou raça pelo nome — o nome da habilidade será pedido',
         ],
         [
           '🍀 Vantagem',
@@ -807,7 +841,7 @@ const TRANSLATION = {
           '⬇️ Desvantagem',
           'Registrar que uma criatura tem desvantagem contra outra, ou que qualquer atacante tem desvantagem contra um alvo (por exemplo, Esquiva). As mesmas opções da Vantagem.',
         ],
-        ['📝 Outro', 'Rótulo personalizado livre — você será solicitado a inserir uma descrição'],
+        ['📝 Outro', 'Rótulo personalizado livre — uma descrição será pedida'],
       ],
     },
     durationOptions: {
@@ -1006,7 +1040,7 @@ const TRANSLATION = {
         [
           'healthBar',
           'bar1_value / bar2_value / bar3_value',
-          'Barra do token a monitorar; quando chega a 0, o Mestre é solicitado a limpar as condições',
+          'Barra do token a monitorar; quando ela chega a 0, o Mestre recebe um aviso para limpar as condições',
         ],
         [
           'language',
@@ -1016,7 +1050,7 @@ const TRANSLATION = {
         [
           'showReadyMessage',
           'true / false',
-          'Mostra uma mensagem de pronto com os botões Menu, Ajuda e Configuração sempre que o sandbox inicia. Desativado por padrão; a mensagem de boas-vindas ainda aparece uma vez após a instalação.',
+          'Mostra uma mensagem de “pronto” com os botões Menu, Ajuda e Configuração sempre que o sandbox inicia. Desativado por padrão; a mensagem de boas-vindas ainda aparece uma vez após a instalação.',
         ],
         [
           'marker',

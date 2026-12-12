@@ -131,11 +131,11 @@ const TRANSLATION = {
     Bleeding: 'Krvácející',
     Burning: 'Hořící',
     Dead: 'Mrtvý',
-    'Off-Kilter': 'Vychýlený z rovnováhy',
+    'Off-Kilter': 'Vyvedený z rovnováhy',
     'Off-Target': 'Rozhozená muška',
     Overburdened: 'Přetížený',
     Stable: 'Stabilizovaný',
-    'Bleeding Out': 'Vykrvácející',
+    'Bleeding Out': 'Smrtelně krvácející',
     Bound: 'Spoutaný',
     Distracted: 'Rozptýlený',
     Berserk: 'Běsnící',
@@ -158,15 +158,15 @@ const TRANSLATION = {
     Diseased: 'Nemocný',
     Held: 'Držený',
     Compelled: 'Přinucený',
-    Impaired: 'Indisponovaný',
+    Impaired: 'Pochroumaný',
     Panicking: 'Panikařící',
     Disoriented: 'Dezorientovaný',
     Ensnared: 'Polapený',
-    Strained: 'Přepjatý',
+    Strained: 'Ve stresu',
     Afraid: 'Vyděšený',
     Angry: 'Rozzlobený',
     Corrupted: 'Zkažený',
-    Harmed: 'Zraněný',
+    Harmed: 'Zasažený',
     Hungry: 'Hladový',
     Infected: 'Infikovaný',
     Isolated: 'Osamocený',
@@ -436,13 +436,13 @@ const TRANSLATION = {
       targetTokenNotFound: 'Cílový token nebylo možné nalézt.',
       subjectTokenNotFound: 'Token subjektu nebylo možné nalézt.',
       tokenRefNotFound:
-        'Token ({role}) „{value}“ se nepodařilo najít podle ID, názvu tokenu ani jména postavy.',
+        'Token „{value}“ ({role}) se nepodařilo najít podle ID, názvu tokenu ani jména postavy.',
       tokenRefAmbiguous:
-        'Token ({role}) „{value}“ odpovídá více tokenům: {matches}. Pro rozlišení použijte ID tokenu nebo přesnější název.',
+        'Token „{value}“ ({role}) odpovídá více tokenům: {matches}. Pro rozlišení použijte ID tokenu nebo přesnější název.',
       invalidGameSystem:
         'Neplatný herní systém. Použijte --config gameSystem &lt;id&gt;. Podporované systémy:',
       gameSystemSet:
-        'Herní systém nastaven na {system}. Značky byly resetovány na výchozí nastavení systému.',
+        'Herní systém nastaven na {system}. Značky byly obnoveny na výchozí hodnoty systému.',
       invalidCondition: 'Stav musí být jedním z předdefinovaných stavů nebo Jiné.',
       subjectOnlyCustom:
         '--subject je platný pouze pro Kouzlo, Schopnost, Výhodu, Nevýhodu a Jiné.',
@@ -584,6 +584,34 @@ const TRANSLATION = {
       fieldType: 'Klasifikace',
       fieldSource: 'Zdroj',
       fieldReason: 'Důvod',
+      types: {
+        pc: 'PC',
+        npc: 'NPC',
+        ignored: 'Ignorovaný',
+        unknown: 'Neznámý',
+        auto: 'Automatický',
+      },
+      scopes: {
+        token: 'token',
+        character: 'postava',
+      },
+      sources: {
+        adapter: 'deník herního systému',
+        attribute: 'atribut deníku',
+        controlledBy: 'kdo postavu ovládá',
+        eligibility: 'způsobilost',
+        tokenOverride: 'přepsání na tokenu',
+        characterOverride: 'přepsání u postavy',
+        fallback: 'výchozí',
+      },
+      reasons: {
+        noToken: 'token nenalezen',
+        tokenOverride: 'nastaveno pro token {name}',
+        unlinked: 'token není propojen s postavou',
+        characterOverride: 'atribut {attr} u postavy',
+        noCharacter: 'postava nenalezena',
+        fallback: 'propojen s postavou, jiné vodítko chybí',
+      },
     },
     cleanup: {
       orphaned: 'Osiřelé záznamy stavů',
@@ -600,6 +628,15 @@ const TRANSLATION = {
       welcome:
         'Děkujeme za instalaci {name} {version}. Otevřete nabídku nebo průvodce a přidejte první stav. Vše vysvětluje příručka s nápovědou.',
       hint: 'Zpráva o připravenosti při každém spuštění je vypnutá. Zapněte ji pomocí !condition-tracker --config showReadyMessage true.',
+    },
+    role: {
+      source: 'zdroj',
+      target: 'cíl',
+      subject: 'subjekt',
+    },
+    system: {
+      generic: 'Obecný / jiný',
+      noMarker: '(žádná)',
     },
   },
   handout: {
@@ -679,7 +716,7 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --preset help',
-          'Akce Pomoc: vyberte pomocníka (například přítelíčka) a poté tvora, na kterého se útočí. Příští útok na něj má výhodu, dokud se nevyužije nebo dokud nezačne příští tah pomocníka. Chcete-li pomocníka vybrat předem, přidejte --source s názvem nebo ID tokenu.',
+          'Akce Pomoc: vyberte pomocníka (například familiára) a poté tvora, na kterého se útočí. Příští útok na něj má výhodu, dokud se nevyužije nebo dokud nezačne příští tah pomocníka. Chcete-li pomocníka vybrat předem, přidejte --source s názvem nebo ID tokenu.',
         ],
         [
           '!condition-tracker --source Wizard --target Ogre --condition Advantage --attacker any --reason Faerie Fire --duration 10 rounds',

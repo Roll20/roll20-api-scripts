@@ -139,7 +139,7 @@ const TRANSLATION = {
     Distracted: 'Distratto',
     Berserk: 'Furioso',
     'Indefinite Insanity': 'Follia indefinita',
-    Injured: 'Leso',
+    Injured: 'Malconcio',
     Mania: 'Mania',
     Phobia: 'Fobia',
     'Seriously Wounded': 'Gravemente ferito',
@@ -327,13 +327,13 @@ const TRANSLATION = {
       custom: 'Personalizzato',
       customPrompt: 'Numero di round',
       untilRemovedDisplay: 'Fino alla rimozione',
-      turnsRemaining: '{n} fine/i turno rimanente/i',
+      turnsRemaining: 'Fini turno rimanenti: {n}',
       untilTurnStart: "Fino all'inizio del prossimo turno di {name}",
       untilTurnStartUnknown: "Fino all'inizio del prossimo turno della fonte",
     },
     btn: {
       openWizard: 'Apri procedura guidata',
-      openMultiTarget: 'Apri procedura guidata multi-bersaglio',
+      openMultiTarget: 'Apri procedura guidata per più bersagli',
       openRemovalList: 'Apri lista rimozione',
       showConfig: 'Mostra configurazione',
       runCleanup: 'Esegui pulizia',
@@ -416,7 +416,7 @@ const TRANSLATION = {
       presets: 'Preimpostazioni',
     },
     msg: {
-      noActive: 'Nessuna condizione attiva è tracciata.',
+      noActive: 'Nessuna condizione attiva monitorata.',
       configReset: 'Configurazione ripristinata ai valori predefiniti della Mod.',
       unknownConfig:
         'Opzione di configurazione sconosciuta. Usa --config per visualizzare le impostazioni supportate.',
@@ -438,9 +438,9 @@ const TRANSLATION = {
       targetTokenNotFound: 'Token bersaglio non trovato.',
       subjectTokenNotFound: 'Token soggetto non trovato.',
       tokenRefNotFound:
-        'Impossibile trovare il token {role} "{value}" tramite ID, nome del token o nome del personaggio.',
+        '{role}: impossibile trovare il token «{value}» tramite ID, nome del token o nome del personaggio.',
       tokenRefAmbiguous:
-        'Il token {role} "{value}" corrisponde a più token: {matches}. Usa un ID token o un nome più specifico per eliminare l\'ambiguità.',
+        "{role}: «{value}» corrisponde a più token: {matches}. Usa un ID token o un nome più preciso per eliminare l'ambiguità.",
       invalidGameSystem:
         'Sistema di gioco non valido. Utilizza --config gameSystem &lt;id&gt;. Sistemi supportati:',
       gameSystemSet:
@@ -464,7 +464,7 @@ const TRANSLATION = {
       markerPickerNone: 'Attuale: nessuno',
       healthBarSet: 'Barra della salute impostata su {bar}.',
       boolSet: '{key} impostato su {value}.',
-      expectedBoolean: 'Previsto true o false.',
+      expectedBoolean: 'Valore atteso: true o false.',
       invalidHealthBar: 'La barra della salute deve essere bar1_value, bar2_value o bar3_value.',
       markersDisabled: 'Gli indicatori sono disabilitati.',
       noMarkerConfigured: 'Nessun indicatore configurato per questa condizione.',
@@ -594,6 +594,34 @@ const TRANSLATION = {
       fieldType: 'Classificazione',
       fieldSource: 'Fonte',
       fieldReason: 'Motivo',
+      types: {
+        pc: 'PG',
+        npc: 'PNG',
+        ignored: 'Ignorato',
+        unknown: 'Sconosciuto',
+        auto: 'Automatico',
+      },
+      scopes: {
+        token: 'token',
+        character: 'personaggio',
+      },
+      sources: {
+        adapter: 'scheda del sistema di gioco',
+        attribute: 'attributo della scheda',
+        controlledBy: 'chi controlla il personaggio',
+        eligibility: 'idoneità',
+        tokenOverride: 'sovrascrittura del token',
+        characterOverride: 'sovrascrittura del personaggio',
+        fallback: 'predefinito',
+      },
+      reasons: {
+        noToken: 'nessun token trovato',
+        tokenOverride: 'impostato per il token {name}',
+        unlinked: 'il token non è collegato a un personaggio',
+        characterOverride: "l'attributo {attr} del personaggio",
+        noCharacter: 'personaggio non trovato',
+        fallback: 'collegato a un personaggio, senza altri indizi',
+      },
     },
     cleanup: {
       orphaned: 'Voci di condizione orfane',
@@ -612,6 +640,15 @@ const TRANSLATION = {
         'Grazie per aver installato {name} {version}. Apri il menu, o la procedura guidata per aggiungere la tua prima condizione. Il documento di aiuto spiega tutto.',
       hint: 'Il messaggio di avvio è disattivato. Attivalo con !condition-tracker --config showReadyMessage true.',
     },
+    role: {
+      source: 'Fonte',
+      target: 'Bersaglio',
+      subject: 'Soggetto',
+    },
+    system: {
+      generic: 'Generico / Altro',
+      noMarker: '(nessuno)',
+    },
   },
   handout: {
     versionLabel: 'Versione',
@@ -620,7 +657,7 @@ const TRANSLATION = {
       'Questo documento viene creato e aggiornato automaticamente ogni volta che lo script viene caricato.',
     overview: {
       heading: 'Panoramica',
-      body: "Condition Tracker gestisce le condizioni di stato e gli effetti personalizzati come righe etichettate nel Turn Tracker di Roll20. Applica condizioni ai token, tieni traccia delle durate in base all'ordine di iniziativa e rimuovi automaticamente gli effetti scaduti al termine di un turno. Supporta più sistemi di gioco — imposta il sistema una volta e la Mod usa automaticamente l'elenco di condizioni corretto. Tutti i comandi sono riservati al GM e possono essere attivati dalla chat o tramite le macro installate.",
+      body: "Condition Tracker gestisce condizioni ed effetti personalizzati come righe etichettate nel Turn Tracker di Roll20. Applica condizioni ai token, tieni traccia delle durate secondo l'ordine di iniziativa e lascia che gli effetti scaduti vengano rimossi automaticamente alla fine del turno. Supporta più sistemi di gioco: imposta il sistema una volta e la Mod userà automaticamente l'elenco di condizioni corretto. Tutti i comandi sono riservati al GM e si possono lanciare dalla chat o con le macro installate.",
     },
     quickStart: {
       heading: 'Avvio rapido',
@@ -816,11 +853,11 @@ const TRANSLATION = {
         ],
         [
           '🍀 Vantaggio',
-          "Registra che una creatura ha vantaggio contro un'altra (riga raggruppata con quella creatura nell'iniziativa), oppure che qualsiasi attaccante ha vantaggio contro un bersaglio (riga raggruppata con il bersaglio). Motivo facoltativo e tracciamento a uso singolo.",
+          "Indica che una creatura ha vantaggio contro un'altra (la riga è raggruppata con quella creatura nell'iniziativa), oppure che qualsiasi attaccante ha vantaggio contro un bersaglio (la riga è raggruppata con il bersaglio). Motivo facoltativo e tracciamento monouso.",
         ],
         [
           '⬇️ Svantaggio',
-          "Registra che una creatura ha svantaggio contro un'altra, oppure che qualsiasi attaccante ha svantaggio contro un bersaglio (ad esempio Schivata). Stesse opzioni del Vantaggio.",
+          "Indica che una creatura ha svantaggio contro un'altra, oppure che qualsiasi attaccante ha svantaggio contro un bersaglio (ad esempio Schivata). Stesse opzioni del Vantaggio.",
         ],
         ['📝 Altro', 'Etichetta personalizzata libera — ti verrà chiesta una descrizione'],
       ],
@@ -912,7 +949,7 @@ const TRANSLATION = {
       },
       reminders: {
         heading: 'Promemoria per il GM',
-        body: 'Quando un token con effetti salvati gm o masked arriva in cima al Turn Tracker, il GM riceve un sussurro che elenca gli effetti nascosti, con pulsanti di azione. I promemoria duplicati nello stesso turno vengono soppressi. Usa i pulsanti Posticipa per sospendere i promemoria per un turno, per un numero di round o per il resto del combattimento in corso.',
+        body: 'Quando un token con effetti salvati gm o masked arriva in cima al Turn Tracker, il GM riceve un sussurro che elenca gli effetti nascosti, con pulsanti di azione. Lo stesso promemoria viene inviato una sola volta per turno. Con i pulsanti Posticipa puoi sospendere i promemoria per un turno, per un certo numero di round o fino alla fine del combattimento in corso.',
       },
     },
     actorClassification: {
@@ -1032,7 +1069,7 @@ const TRANSLATION = {
         [
           'suppressPublicChat',
           'true / false',
-          'Sopprimi tutti gli annunci pubblici in chat (messaggi di applicazione e rimozione). I sussurri del GM non sono interessati.',
+          'Disattiva tutti gli annunci pubblici in chat (messaggi di applicazione e rimozione). I sussurri al GM restano invariati.',
         ],
         [
           'enablePostApplyMacroButtons',
@@ -1098,7 +1135,7 @@ const TRANSLATION = {
       rows: [
         [
           'apply(spec)',
-          'Aggiunge una condizione. spec: sourceId, targetId, condition e, facoltativamente, duration (qualsiasi durata offerta dal menu, come "3 round"), other, reference e origin. Restituisce {ok, id} o {ok: false, error}.',
+          'Aggiunge una condizione. spec: sourceId, targetId, condition e, facoltativamente, duration (qualsiasi durata offerta dal menu, come "3 rounds"), other, reference e origin. Restituisce {ok, id} o {ok: false, error}.',
         ],
         [
           'remove(which)',

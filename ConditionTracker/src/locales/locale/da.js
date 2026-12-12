@@ -296,7 +296,7 @@ const TRANSLATION = {
       players: 'Spillere',
       npcs: "NPC'er",
       conditions: 'Tilstande',
-      customEffects: 'Brugerdefinerede effekter',
+      customEffects: 'Egne effekter',
       permanentTurnEnd: 'Permanent / turslutning',
       rounds: 'Runder',
       command: 'Kommando',
@@ -347,15 +347,15 @@ const TRANSLATION = {
       editSaved: 'Rediger',
       removeSaved: 'Fjern',
       promoteSaved: 'Føj til Turn Tracker',
-      snoozeSaved: 'Snooze',
-      clearSnooze: 'Ryd snooze',
+      snoozeSaved: 'Udsæt',
+      clearSnooze: 'Annullér udsættelse',
       createMacroSameTargets: 'Opret makro (mål: {targetName})',
       createMacroSelectedTarget: 'Opret makro (valgt mål)',
       runMacroNow: 'Kør makro nu',
       macroButtonsEnable: 'Aktiver makroknapper',
       macroButtonsDisable: 'Deaktiver makroknapper',
       markUsed: 'Marker som brugt',
-      hideReady: 'Skjul ved indlæsning',
+      hideReady: 'Skjul ved start',
       stopMovingDefeated: 'Slå dette fra',
       removeCondition: 'Fjern: {name}',
     },
@@ -388,7 +388,7 @@ const TRANSLATION = {
       savedRemoved: 'Gemt effekt fjernet',
       savedPromoted: 'Føj til Turn Tracker',
       savedSnoozed: 'Påmindelse udsat',
-      savedSnoozeCleared: 'Snooze ryddet',
+      savedSnoozeCleared: 'Udsættelse annulleret',
       hiddenEffects: 'Skjulte effekter — {name}',
       macroCreated: 'Makro oprettet',
       macroCreateFailed: 'Makrooprettelse mislykkedes',
@@ -423,7 +423,7 @@ const TRANSLATION = {
         'Makroerne {wizard}, {multiTarget}, {reportToken}, {saved} og {classify} er geninstalleret for alle nuværende GM-spillere.',
       handoutReinstalled: 'Hjælpe-handouttet {handout} er geninstalleret.',
       duplicate:
-        'Den præcise kombination af kilde, subjekt, mål, tilstand og brugerdefineret tekst er allerede aktiv.',
+        'Den præcise kombination af kilde, subjekt, mål, tilstand og egen tekst er allerede aktiv.',
       noTargets: 'Ingen måltokens angivet til anvendelse på flere mål.',
       noSelection: 'Vælg mindst ét token på brættet, før du bruger --multi-target.',
       invalidIds: "Ingen gyldige token-id'er fundet i den aktuelle markering.",
@@ -436,9 +436,9 @@ const TRANSLATION = {
       targetTokenNotFound: 'Måltokenet blev ikke fundet.',
       subjectTokenNotFound: 'Subjekttokenet blev ikke fundet.',
       tokenRefNotFound:
-        '{role}-token "{value}" blev ikke fundet via id, tokennavn eller karakternavn.',
+        'Token "{value}" ({role}) blev ikke fundet via id, tokennavn eller karakternavn.',
       tokenRefAmbiguous:
-        '{role}-token "{value}" passer på flere tokens: {matches}. Brug et token-id eller et mere præcist navn.',
+        'Token "{value}" ({role}) passer på flere tokens: {matches}. Brug et token-id eller et mere præcist navn.',
       invalidGameSystem:
         'Ugyldigt spilsystem. Brug --config gameSystem &lt;id&gt;. Understøttede systemer:',
       gameSystemSet:
@@ -511,7 +511,7 @@ const TRANSLATION = {
       savedPromotedGm:
         'Effekten er kun for GM — der oprettes ingen Turn Tracker-række. Påmindelsessystemet viser den, når dette token når toppen af turrækkefølgen.',
       savedSnoozed: 'Påmindelse udsat: {scope}.',
-      savedSnoozeCleared: 'Snooze ryddet.',
+      savedSnoozeCleared: 'Udsættelsen er annulleret.',
       hiddenEffectsReminder: '{name} har aktive skjulte effekter.',
       visibilityPublicHint: 'fuld etiket, synlig for alle',
       visibilityMaskedHint: 'vag etiket, som spillerne ser',
@@ -570,15 +570,14 @@ const TRANSLATION = {
       snoozed: 'udsat',
     },
     classify: {
-      title: 'Aktørklassificering',
+      title: 'Klassificering af aktører',
       showTitle: 'Klassificeringsdiagnostik',
       showHeading: 'Token-klassificeringsdetaljer',
       resultHeading: 'Tilsidesættelse anvendt',
       noSelection: 'Vælg mindst ét token på brættet, før du bruger --classify.',
       invalidType: 'Ugyldig klassificeringstype: {type}. Brug pc, npc, ignored eller auto.',
-      set: '{name} → {type} (omfang: {scope})',
-      cleared:
-        '{name}: tilsidesættelse fjernet (omfang: {scope}) — automatisk registrering gendannet.',
+      set: '{name} → {type} (gemt på {scope})',
+      cleared: '{name}: tilsidesættelse fjernet fra {scope} — automatisk registrering gendannet.',
       setTokenFallback: '{name} → {type} (token-tilsidesættelse — intet karakterark tilknyttet).',
       clearedTokenFallback:
         '{name}: token-tilsidesættelse fjernet — automatisk registrering gendannet.',
@@ -586,6 +585,34 @@ const TRANSLATION = {
       fieldType: 'Klassificering',
       fieldSource: 'Kilde',
       fieldReason: 'Årsag',
+      types: {
+        pc: 'PC',
+        npc: 'NPC',
+        ignored: 'Ignoreret',
+        unknown: 'Ukendt',
+        auto: 'Automatisk',
+      },
+      scopes: {
+        token: 'tokenet',
+        character: 'karakteren',
+      },
+      sources: {
+        adapter: 'spilsystemets karakterark',
+        attribute: 'attribut på karakterarket',
+        controlledBy: 'hvem der styrer karakteren',
+        eligibility: 'egnethed',
+        tokenOverride: 'tilsidesættelse på tokenet',
+        characterOverride: 'tilsidesættelse på karakteren',
+        fallback: 'standard',
+      },
+      reasons: {
+        noToken: 'intet token fundet',
+        tokenOverride: 'angivet for tokenet {name}',
+        unlinked: 'tokenet er ikke knyttet til en karakter',
+        characterOverride: 'attributten {attr} på karakteren',
+        noCharacter: 'karakteren blev ikke fundet',
+        fallback: 'knyttet til en karakter uden andre holdepunkter',
+      },
     },
     cleanup: {
       orphaned: 'Forladte tilstandsposter',
@@ -603,6 +630,15 @@ const TRANSLATION = {
         'Tak, fordi du installerede {name} {version}. Åbn menuen, eller åbn guiden for at tilføje din første tilstand. Hjælpe-handouttet forklarer det hele.',
       hint: 'Klar-beskeden ved hver start er slået fra. Slå den til med !condition-tracker --config showReadyMessage true.',
     },
+    role: {
+      source: 'kilde',
+      target: 'mål',
+      subject: 'subjekt',
+    },
+    system: {
+      generic: 'Generisk / andet',
+      noMarker: '(ingen)',
+    },
   },
   handout: {
     versionLabel: 'Version',
@@ -610,10 +646,10 @@ const TRANSLATION = {
     footerNote: 'Dette handout oprettes og opdateres automatisk, hver gang scriptet indlæses.',
     overview: {
       heading: 'Oversigt',
-      body: "Condition Tracker styrer statustilstande og brugerdefinerede effekter som mærkede rækker i Roll20's Turn Tracker. Anvend tilstande på tokens, hold styr på varigheder efter initiativrækkefølgen, og fjern automatisk udløbne effekter, når en tur slutter. Flere spilsystemer understøttes — vælg spilsystemet én gang, så bruges den rigtige tilstandsliste automatisk. Alle kommandoer er kun for GM og kan udløses fra chatten eller via de installerede makroer.",
+      body: "Condition Tracker holder styr på tilstande og egne effekter som navngivne rækker i Roll20's Turn Tracker. Du kan anvende tilstande på tokens, følge deres varighed i initiativrækkefølgen og få udløbne effekter fjernet automatisk, når en tur slutter. Flere spilsystemer understøttes — vælg spilsystemet én gang, så bruger Mod'en automatisk den rigtige tilstandsliste. Alle kommandoer er kun for GM og kan køres fra chatten eller via de installerede makroer.",
     },
     quickStart: {
-      heading: 'Hurtig start',
+      heading: 'Kom hurtigt i gang',
       colCommand: 'Kommando',
       colDesc: 'Beskrivelse',
       rows: [
@@ -652,7 +688,7 @@ const TRANSLATION = {
       rows: [
         [
           '!condition-tracker --prompt --condition Grappled',
-          'Grib eller tag fat i et mål, og lad guiden bede om kilde, mål og varighed.',
+          'Et væsen griber fat i et mål; guiden spørger om kilde, mål og varighed.',
         ],
         [
           '!condition-tracker --prompt --condition Prone',
@@ -701,10 +737,7 @@ const TRANSLATION = {
           'Anvend en tilstand direkte uden guiden (X/Y kan være token-id, tokennavn eller tilknyttet karakternavn; matchning skelner ikke mellem store og små bogstaver og understøtter entydige delnavne)',
         ],
         ['--duration &lt;værdi&gt;', 'Varighed for direkte anvendelse (f.eks. 2 rounds)'],
-        [
-          '--other &lt;tekst&gt;',
-          'Brugerdefineret tekst til effekttyperne Besværgelse / Evne / Andet',
-        ],
+        ['--other &lt;tekst&gt;', 'Egen tekst til effekttyperne Besværgelse / Evne / Andet'],
         ['--remove &lt;tilstands-id&gt;', 'Fjern en bestemt tilstand via dens unikke id'],
         [
           '--config &lt;indstilling&gt; &lt;værdi&gt;',
@@ -737,7 +770,7 @@ const TRANSLATION = {
           '--saved snooze &lt;id&gt; --scope turn|rounds|combat --rounds &lt;n&gt;',
           'Udsæt en påmindelse om gemt effekt for den aktuelle tur, N runder eller denne kamp',
         ],
-        ['--saved snooze-clear &lt;id&gt;', 'Ryd en aktiv snooze på en gemt effekt'],
+        ['--saved snooze-clear &lt;id&gt;', 'Annullér en aktiv udsættelse af en gemt effekt'],
         [
           '--lang &lt;sprogkode&gt;',
           'Vis denne kommandos beskeder på endnu et sprog (tosproget tilstand)',
@@ -777,10 +810,10 @@ const TRANSLATION = {
     standardConditions: {
       heading: 'Standardtilstande ({system})',
       colCondition: 'Tilstand',
-      none: 'Der er ikke defineret nogen standardtilstande for dette spilsystem. Brug den brugerdefinerede effekttype Andet til effekter i fritekst.',
+      none: 'Der er ikke defineret nogen standardtilstande for dette spilsystem. Brug effekttypen Andet til effekter i fritekst.',
     },
     customEffects: {
-      heading: 'Brugerdefinerede effekttyper',
+      heading: 'Typer af egne effekter',
       colType: 'Type',
       colNotes: 'Noter',
       rows: [
@@ -803,7 +836,7 @@ const TRANSLATION = {
     durationOptions: {
       heading: 'Varighedsindstillinger',
       intro:
-        'Antallet af runder vises i Turn Tracker-kolonnen pr og tælles ned, når ankertokenets tur slutter. Varigheder, der følger en tur, vises med ⏳, og engangseffekter med 1×.',
+        'Antallet af runder står i Turn Trackers pr-kolonne og tælles ned, hver gang ankertokenets tur slutter. Varigheder, der følger en tur, vises med ⏳, og engangseffekter med 1×.',
       colOption: 'Indstilling',
       colBehaviour: 'Virkemåde',
       rows: [
@@ -829,7 +862,7 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Gemte effekter',
       intro:
-        'Med gemte effekter kan du gemme langvarige tilstande uden for Turn Tracker — forbandelser, sygdomme, gifte, skjulte svækkelser og andre tilstande uden for kamp. De bevares i scriptets tilstand og kan eventuelt kopieres til Turn Tracker, når kampen begynder.',
+        'Med gemte effekter kan du holde styr på langvarige tilstande uden for Turn Tracker — forbandelser, sygdomme, gifte, skjulte svækkelser og andre tilstande uden for kamp. De gemmes i scriptets tilstand og kan kopieres til Turn Tracker, når kampen begynder.',
       visibility: {
         heading: 'Synlighedsniveauer',
         rows: [
@@ -863,17 +896,17 @@ const TRANSLATION = {
           ],
           [
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
-            'Ryd en aktiv snooze, så påmindelser genoptages med det samme.',
+            'Annullér en aktiv udsættelse, så påmindelserne kommer igen med det samme.',
           ],
         ],
       },
       reminders: {
         heading: 'GM-påmindelser',
-        body: 'Når et token med gemte effekter af typen gm eller masked når toppen af Turn Tracker, får GM en hvisken med de skjulte effekter og handlingsknapper. Gentagne påmindelser i samme tur undertrykkes. Brug Snooze-knapperne til at undertrykke påmindelser i en tur, et antal runder eller resten af den aktuelle kamp.',
+        body: 'Når et token med gemte effekter af typen gm eller masked kommer øverst i Turn Tracker, får GM en hvisken med de skjulte effekter og knapper til at håndtere dem. Den samme påmindelse vises kun én gang pr. tur. Med knapperne Udsæt kan du udsætte påmindelser i en tur, et antal runder eller resten af den aktuelle kamp.',
       },
     },
     actorClassification: {
-      heading: 'Aktørklassificering',
+      heading: 'Klassificering af aktører',
       intro:
         'Condition Tracker afgør automatisk, om hvert token er en PC, en NPC eller et ignoreret objekt (kortnåle, kulisser, besværgelsesskabeloner). Ikke-tilknyttede tokens ignoreres som standard. Brug --classify til at tilsidesætte den automatiske registrering for ethvert token.',
       detectionOrder: {
