@@ -262,6 +262,7 @@ const SETTING_VALUES = {
   Aura2Size: '0, 0.35, 5…',
   Aura2Shape: AURA2_SHAPE_CHOICES.replaceAll('|', ', '),
   Aura2Color: '00FF00, 806600…',
+  auraDeadFX: 'None, …',
   colorPalette: Object.keys(COLOR_PALETTES).join(', '),
   dsSuccessAttr: DEFAULTS.dsSuccessAttr,
   dsFailureAttr: DEFAULTS.dsFailureAttr,
@@ -329,6 +330,35 @@ export function setFromChat(parts, s) {
   return true;
 }
 /**
+ * Finds the setting a short command such as `!aura size 3` would change, and the value
+ * typed, when that value is no good. The setting is then left as it was.
+ *
+ * @param {string} option - Uppercase option word.
+ * @param {string[]} parts - Command parts.
+ * @returns {{key: string, raw: string}|null} The refused setting and value, or null.
+ */
+function findBadShortValue(option, parts) {
+  const word = parts[2] || '';
+  const rest = parts.slice(2).join(' ').trim();
+  let checks = [];
+  if (option === 'DEADFX') checks = [['auraDeadFX', rest, normalizeTrackName(rest, undefined)]];
+  else if (STRINGS[option]) checks = [[STRINGS[option], word, normalizeYesNoOff(word, undefined)]];
+  else if (FLOATS[option]) checks = [[FLOATS[option], word, normalizePositiveNumber(word, undefined)]];
+  else if (HEXES[option]) checks = [[HEXES[option], word, normalizeHex6(word, undefined)]];
+  else if (SHAPES[option]) checks = [[SHAPES[option], rest, normalizeShape(rest, undefined, option === 'A1SHAPE')]];
+  else if (option === 'OPACITY') {
+    const pct = normalizePercent(word, undefined);
+    checks = [['auraOpacity', word, pct >= 1 ? pct : undefined]];
+  } else if (option === 'PERC') {
+    checks = [
+      ['auraPercPC', word, normalizePercent(word, undefined)],
+      ['auraPerc', parts[3] || '', normalizePercent(parts[3], undefined)],
+    ];
+  }
+  const bad = checks.find(([, , value]) => value === undefined);
+  return bad ? { key: bad[0], raw: bad[1] } : null;
+}
+/**
  * Splits a chat message into `!aura` command parts, or returns null when it is not one.
  *
  * @param {object} msg - Roll20 chat message object.
@@ -344,13 +374,19 @@ function parseCommand(msg) {
 /** Options that only show something, so they do not announce a token update. */
 const QUIET_OPTIONS = new Set(['MENU', 'LISTFX', 'HANDOUT', 'UPDATE', 'SETTINGS', 'SET', 'OWNER']);
 /**
- * Runs one GM `!aura` option and re-shows the menu when a setting changed.
+ * Runs one GM `!aura` option and re-shows the menu when a setting changed. A bad value
+ * is refused, as `!aura set` does, and nothing changes.
  *
  * @param {string} option - Uppercase option word.
  * @param {string[]} parts - Command parts.
  * @param {object} msg - Roll20 chat message object.
  */
 function runOption(option, parts, msg) {
+  const bad = findBadShortValue(option, parts);
+  if (bad) {
+    refuseValue(bad.key, bad.raw);
+    return;
+  }
   if (!QUIET_OPTIONS.has(option)) gmLine(rich('commands.updating'));
   const s = state.HealthColors;
   if (applyMappedAuraOption(option, parts, s)) {

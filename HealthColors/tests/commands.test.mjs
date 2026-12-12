@@ -540,3 +540,50 @@ test('settings wiped by another script are restored at the next HP change', asyn
   assert.ok(g.logs.some((l) => /state missing, reverting to defaults/.test(l)));
   g.stop();
 });
+
+test('a short command refuses a bad value, says what is allowed and changes nothing', async () => {
+  const g = await game();
+  const cases = [
+    ['size -3', 'AuraSize', /AuraSize to "-3"\. Use: 0, 0\.35, 5…\. It is still 0\.35\./],
+    ['a2size big', 'Aura2Size', /Aura2Size to "big"/],
+    ['a1shape triangle', 'Aura1Shape', /Aura1Shape to "triangle"\. Use: Auto, Auto Border, Keep, Circle/],
+    ['a2shape auto', 'Aura2Shape', /Aura2Shape to "auto"\. Use: Circle,/],
+    ['opacity 0', 'auraOpacity', /auraOpacity to "0"\. Use: 1–100\. It is still 100\./],
+    ['opacity 101', 'auraOpacity', /auraOpacity to "101"/],
+    ['a1tint red', 'Aura1Color', /Aura1Color to "red"\. Use: 00FF00, 806600…/],
+    ['a2tint #12345', 'Aura2Color', /Aura2Color to "&#35;12345"/],
+    ['perc 150 50', 'auraPercPC', /auraPercPC to "150"\. Use: 0–100\. It is still 100\./],
+    ['perc 50', 'auraPerc', /auraPerc to ""\. Use: 0–100/],
+    ['gmpc maybe', 'GM_PCNames', /GM_PCNames to "maybe"\. Use: Yes, No, Off\. It is still Yes\./],
+    ['pcnpc', 'NPCNames', /NPCNames to ""/],
+    ['deadfx', 'auraDeadFX', /auraDeadFX to ""\. Use: None, …\. It is still None\./],
+  ];
+  for (const [command, key, message] of cases) {
+    const was = JSON.stringify(g.hcState());
+    const before = g.chat.length;
+    await g.command(`!aura ${command}`);
+    const said = g.chatSince(before);
+    assert.match(said, message, command);
+    assert.doesNotMatch(said, /Updating tokens/, `${command}: no update is announced`);
+    assert.equal(g.chat.length - before, 1, `${command}: only the warning, no menu`);
+    assert.equal(JSON.stringify(g.hcState()), was, `${command}: ${key} is left alone`);
+  }
+  g.stop();
+});
+
+test('a short command with a good value still changes the setting', async () => {
+  const g = await game();
+  for (const [command, key, value] of [
+    ['size 3', 'AuraSize', 3],
+    ['a1shape circle border', 'Aura1Shape', 'Circle Border'],
+    ['opacity 1', 'auraOpacity', 1],
+    ['a2tint #00ff00', 'Aura2Color', '00FF00'],
+    ['perc 0 100', 'auraPerc', 100],
+    ['gmnpc off', 'GM_NPCNames', 'Off'],
+    ['deadfx none', 'auraDeadFX', 'None'],
+  ]) {
+    await g.command(`!aura ${command}`);
+    assert.equal(g.hcState()[key], value, command);
+  }
+  g.stop();
+});
