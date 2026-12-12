@@ -32,6 +32,7 @@ import {
   isRtl,
   keepCodeLtr,
   keepLtr,
+  localiseArgs,
   LOCALE_DEFINITIONS,
   t,
   tRaw,
@@ -188,7 +189,7 @@ export function buildHelpHtml(locale) {
   const section = (key, body) => `<h2 style="${STYLE.h2}">${h(key + '.heading')}</h2>${body}`;
 
   const commands = HELP_COMMANDS.map(([text, key]) => [
-    code(`${COMMAND} ${text}`.trim()),
+    code(`${COMMAND} ${localiseArgs(text, lang)}`.trim()),
     escapeHtml(t(`help.${key}`, lang)),
   ]);
 
@@ -226,7 +227,7 @@ export function buildHelpHtml(locale) {
     ['!tc duplicate', `${COMMAND} copy`],
     ['!tc exportpaths / importpaths', `${COMMAND} export / import`],
     ['!tc follow <follower> <leader>', `${COMMAND} follow <leader>`],
-  ].map(([v4, v5]) => [code(v4), code(v5)]);
+  ].map(([v4, v5]) => [code(localiseArgs(v4, lang)), code(localiseArgs(v5, lang))]);
 
   const locales = LOCALE_DEFINITIONS.map((locale) => [
     buildLocaleButton(locale, lang),

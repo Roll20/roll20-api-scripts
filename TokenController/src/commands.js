@@ -61,7 +61,7 @@ import {
   unlockToken,
 } from './engine.js';
 import { calibrateGrid, DIRECTIONS } from './grid.js';
-import { isRtl, keepLtr, LOCALE_LABELS, SUPPORTED_LOCALES, t } from './i18n.js';
+import { isRtl, keepLtr, localiseArgs, LOCALE_LABELS, SUPPORTED_LOCALES, t } from './i18n.js';
 import { installHandouts } from './journals.js';
 import { translateLegacy } from './legacy.js';
 import { parseCode, recordingToRoute, stepsReturnToStart } from './routes.js';
@@ -870,7 +870,10 @@ function showSettings(playerId) {
  */
 function showHelp(playerId) {
   const rows = HELP_COMMANDS.map(([text, key]) =>
-    buildRow(text ? `${COMMAND} ${text}` : COMMAND, escapeHtml(tr(`help.${key}`)))
+    buildRow(
+      text ? `${COMMAND} ${localiseArgs(text, lang())}` : COMMAND,
+      escapeHtml(tr(`help.${key}`))
+    )
   );
   rows.push(
     `<div style="font-size:0.85em;margin-top:4px">${escapeHtml(tr('help.footer', { help: HANDOUT_HELP_NAME, deck: HANDOUT_DECK_NAME, legacy: LEGACY_PREFIXES.join(', ') }))}</div>`
@@ -1130,12 +1133,21 @@ function setRouteValue(msg, route, key, option, value) {
     key === 'randomStart' && value.toLowerCase() === 'toggle' ? !route.randomStart : value;
   const result = validateRouteOption(key, raw);
   if (!result.valid) {
-    fail(msg.playerid, 'badRouteValue', { option, value });
+    fail(msg.playerid, 'badRouteValue', { option: tr(ROUTE_OPTION_LABELS[key] || option), value });
     return false;
   }
   updateRoute(route.id, { [key]: result.value });
   return true;
 }
+
+// Labels of the route options, as the route card shows them.
+const ROUTE_OPTION_LABELS = {
+  mode: 'route.mode',
+  interval: 'route.interval',
+  maxTokens: 'route.maxTokens',
+  randomStart: 'route.randomStart',
+  walls: 'route.walls',
+};
 
 /**
  * `route <route> <option> <value>`: change a route option.
@@ -1261,8 +1273,14 @@ function commandRemove(msg, words) {
 function commandExamples(msg) {
   let added = 0;
   for (const example of EXAMPLE_ROUTES) {
-    if (!findRoute(example.name)) {
-      const fields = { name: example.name, kind: ROUTE_KIND_CODE, code: example.code };
+    const name = tr(`examples.${example.key}`);
+    // One added in English, or in another language before, counts as there
+    const known = [
+      example.name,
+      ...SUPPORTED_LOCALES.map((code) => t(`examples.${example.key}`, code)),
+    ];
+    if (!known.some((n) => findRoute(n))) {
+      const fields = { name, kind: ROUTE_KIND_CODE, code: example.code };
       if (addRoute({ mode: defaultMode(fields), ...fields })) {
         added++;
       }
@@ -1804,7 +1822,7 @@ function commandSet(msg, words) {
   const raw = joinWords(words.slice(1));
   const result = setConfigValue(key, raw);
   if (!result.valid) {
-    fail(msg.playerid, 'badSettingValue', { key, value: raw });
+    fail(msg.playerid, 'badSettingValue', { key: tr(`settings.${key}.label`), value: raw });
     return;
   }
   clearTrackCache();

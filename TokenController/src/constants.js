@@ -171,19 +171,20 @@ export const HELP_COMMANDS = [
   ['help', 'help'],
 ];
 
-// v4's built-in example paths, offered again by `examples`.
+// v4's built-in example paths, offered again by `examples`. Each is named in
+// the language in use (examples.<key>); name is v4's English name.
 export const EXAMPLE_ROUTES = [
-  { name: 'Square', code: 'U2R2D2L2' },
-  { name: 'Big Square', code: 'U3R3D3L3' },
-  { name: 'Horizontal', code: 'R4L4' },
-  { name: 'Vertical', code: 'U4D4' },
-  { name: 'Rectangle', code: 'U1R2D1L2' },
-  { name: 'Pause Square', code: 'U2WR2WD2WL2W' },
-  { name: 'Zigzag', code: 'U1R1U1R1D1L1D1L1' },
-  { name: 'Diamond', code: 'UR2DR2DL2UL2' },
-  { name: 'Blinker', code: 'S' },
-  { name: 'T-Patrol', code: 'U3U0WWR2R0WWL4WWR2D3WW' },
-  { name: 'Figure-8', code: 'R2U2L2D2L2U2R2D2' },
+  { key: 'square', name: 'Square', code: 'U2R2D2L2' },
+  { key: 'bigSquare', name: 'Big Square', code: 'U3R3D3L3' },
+  { key: 'horizontal', name: 'Horizontal', code: 'R4L4' },
+  { key: 'vertical', name: 'Vertical', code: 'U4D4' },
+  { key: 'rectangle', name: 'Rectangle', code: 'U1R2D1L2' },
+  { key: 'pauseSquare', name: 'Pause Square', code: 'U2WR2WD2WL2W' },
+  { key: 'zigzag', name: 'Zigzag', code: 'U1R1U1R1D1L1D1L1' },
+  { key: 'diamond', name: 'Diamond', code: 'UR2DR2DL2UL2' },
+  { key: 'blinker', name: 'Blinker', code: 'S' },
+  { key: 'tPatrol', name: 'T-Patrol', code: 'U3U0WWR2R0WWL4WWR2D3WW' },
+  { key: 'figure8', name: 'Figure-8', code: 'R2U2L2D2L2U2R2D2' },
 ];
 
 // Colour palette for chat cards and handouts.

@@ -32,6 +32,7 @@ Followers in single file keep room for tokens bigger than a square, and TokenCon
 - The name of the **Turn Tokens** setting was mistranslated in eleven languages: Portuguese and Russian, for example, read as tokens for a turn in a round. The handout now calls it by the same name as Settings in every language.
 - Many other buttons, settings and headings were mistranslated, such as a Save button that said "rescue" or "economise" in seven languages, a Hex grid that said "curse" in Polish and "witch" in Korean, and a German Menu button that said "food menu". Every short label has been read in context and corrected in all 23 translations, and the Help handout uses the same names.
 - `!tokencontroller set language` refuses names built into JavaScript, such as `constructor`, which set the language to something that is not one. Route options and `#id`s refuse them too.
+- Some text was still in English in every language: the placeholders in the command list (such as `<route>` and `<new name>`), the option or setting a warning about a wrong value names, and the names of the example routes. They are now translated; example routes already added keep their names, and `examples` does not add them again in another language.
 
 ## [5.0.1] - 2026-11-01
 

@@ -113,7 +113,8 @@ const RTL_LETTER = /[\u0590-\u08FF]/;
 
 // A chat command with the words, options and <placeholders> after it. In one
 // group, so that splitting text by it keeps the commands.
-const COMMAND_IN_TEXT = /(![a-z](?:[\w#|/;\u2026[\]-]|&[lg]t;| (?=[\w#|/![-]|&lt;))*)/i;
+const COMMAND_IN_TEXT =
+  /(![a-z](?:&lt;[^&<>]*&gt;|[\w#|/;\u2026[\]-]|&[lg]t;| (?=[\w#|/![-]|&lt;))*)/i;
 
 // An option such as --ids, or #id (not a hyphen inside a word, nor &#039;).
 const OPTION_IN_TEXT = /(?<![\p{L}\p{N}&])(?:--?|#)[a-z][\w-]*/giu;
@@ -198,6 +199,48 @@ export function keepCodeLtr(html, locale) {
  * @returns {string} Translated and interpolated string. Returns the key when not found.
  */
 export function t(key, locale, vars = {}) {
+  return translate(key, locale, vars);
+}
+
+// Placeholders of the command syntax that are words, and their keys under args
+const ARG_KEYS = {
+  route: 'route',
+  name: 'name',
+  code: 'code',
+  leader: 'leader',
+  follower: 'follower',
+  option: 'option',
+  value: 'value',
+  setting: 'setting',
+  'new name': 'newName',
+  json: 'json',
+  ms: 'ms',
+  path: 'path',
+};
+
+/**
+ * Translates the word placeholders of a command's syntax, such as <route>.
+ * The command words around them stay as they are typed.
+ *
+ * @param {string} text Command syntax.
+ * @param {string} locale Locale code.
+ * @returns {string} The syntax with its placeholders in the language.
+ */
+export function localiseArgs(text, locale) {
+  return text.replaceAll(/<([a-z ]+)>/g, (whole, word) =>
+    Object.hasOwn(ARG_KEYS, word) ? `<${translate(`args.${ARG_KEYS[word]}`, locale)}>` : whole
+  );
+}
+
+/**
+ * Looks a text up and fills in its placeholders.
+ *
+ * @param {string} key Dot path of the text.
+ * @param {string} locale Locale code.
+ * @param {object} vars Values for the placeholders.
+ * @returns {string} The text, or the key when there is none.
+ */
+function translate(key, locale, vars = {}) {
   const lang = getLocale(locale);
   const parts = key.split('.');
   let value = getNestedValue(TRANSLATIONS[lang], parts);

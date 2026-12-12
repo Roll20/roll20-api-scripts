@@ -74,7 +74,7 @@ test('values and buttons sit opposite their labels', () => {
 test('commands, options, step codes and sizes stay left to right in one piece', () => {
   const ltr = (code) => `<span style="${LTR}">${code}</span>`;
   for (const code of [
-    '!tokencontroller stop [&lt;route&gt;|all]',
+    '!tokencontroller stop [&lt;מסלול&gt;|all]',
     '!tokencontroller start | stop | reset | lock | unlock | remove --ids &lt;id;id;…&gt;',
     '!tokencontroller combat on|off',
     '!tokencontroller list',
@@ -133,7 +133,7 @@ test('names built into JavaScript are not languages, options or ids', () => {
   const before = JSON.stringify(api.tcState());
   for (const name of ['constructor', 'toString', '__proto__', 'hasOwnProperty', 'valueOf', 'xx']) {
     for (const [command, reply] of [
-      [`set language ${name}`, /is not a valid value for language/],
+      [`set language ${name}`, /is not a valid value for Language/],
       [`route Box ${name} 1`, /There is no route option called|no option/i],
       [`show #${name}`, /There is no route called/],
       [`set ${name} 1`, /There is no setting called/],

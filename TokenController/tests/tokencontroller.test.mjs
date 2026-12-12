@@ -1093,7 +1093,7 @@ test('wrong route options, names and codes are refused and change nothing', () =
   api.command('!tokencontroller add West L5');
   const before = JSON.stringify(api.tcState().routes);
   const refused = [
-    ['route East mode sideways', /"sideways" is not a valid value for mode/],
+    ['route East mode sideways', /"sideways" is not a valid value for Mode/],
     ['route East colour red', /colour/],
     ['route East', /Give a route, an option and a value/],
     ['rename East | West', /already a route called "West"/],
