@@ -168,12 +168,12 @@ test('commands read left to right in Hebrew, in chat and in the Help handout', a
   const menu = await say(g, '--menu');
   assert.match(menu, /<code style="[^"]*direction:ltr[^"]*">!condition-tracker --prompt</);
   const help = g.handouts().find((h) => String(h.attrs.notes).includes('direction:rtl'));
-  assert.match(help.attrs.notes, /direction:ltr;[^"]*">\u2066?!condition-tracker --saved\u2069?</);
+  assert.match(help.attrs.notes, /direction:ltr;[^"]*">\u200E?!condition-tracker --saved\u200E?</);
   // Options inside sentences too, with the ";" of an entity kept
-  assert.match(help.attrs.notes, /\u2066--classify pc\|npc\|ignored\u2069/);
-  assert.match(help.attrs.notes, /\u2066--duration &lt;[^<\u2069]*&gt;\u2069/);
+  assert.match(help.attrs.notes, /\u200E--classify pc\|npc\|ignored\u200E/);
+  assert.match(help.attrs.notes, /\u200E--duration &lt;[^<\u200E]*&gt;\u200E/);
   await say(g, '--config language fr');
-  assert.ok(g.handouts().every((h) => !String(h.attrs.notes).includes('\u2066')));
+  assert.ok(g.handouts().every((h) => !String(h.attrs.notes).includes('\u200E')));
 });
 
 test('help given before its name was retranslated is refreshed, not given twice', async () => {

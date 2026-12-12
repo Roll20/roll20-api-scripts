@@ -556,14 +556,14 @@ const COMMAND_RUN =
  * right. Otherwise the "--" of "--classify" shows at the wrong end of it.
  *
  * @param {string} html Handout HTML.
- * @returns {string} The same HTML, each command between Unicode left-to-right
- *   isolate marks (Roll20 strips the style of a span).
+ * @returns {string} The same HTML, each command between left-to-right marks
+ *   (Roll20 strips the style of a span and isolate marks).
  */
 function commandsLeftToRight(html) {
   return html
     .split(/(<[^>]*>)/)
     .map((part) =>
-      part.startsWith('<') ? part : part.replaceAll(COMMAND_RUN, (run) => `\u2066${run}\u2069`)
+      part.startsWith('<') ? part : part.replaceAll(COMMAND_RUN, (run) => `\u200E${run}\u200E`)
     )
     .join('');
 }

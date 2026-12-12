@@ -5,7 +5,7 @@
  * Name: Condition Tracker
  * Script: ConditionTracker.js
  * Version: 1.4.0
- * Built: 2026-12-12T04:45:42.266Z
+ * Built: 2026-12-12T05:41:37.792Z
  */
 const ConditionTrackerMod = (() => {
   'use strict';
@@ -256,7 +256,7 @@ const ConditionTrackerMod = (() => {
 
   const SCRIPT_NAME = 'Condition Tracker';
   const SCRIPT_VERSION = '1.4.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T04:45:42.266Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T05:41:37.792Z';
 
   // House colours shared by MidNiteShadow7's Mods (see GMEyesOnly): the same
   // dark slate card, header, border and text everywhere; only the accent and
@@ -35765,14 +35765,14 @@ const ConditionTrackerMod = (() => {
    * right. Otherwise the "--" of "--classify" shows at the wrong end of it.
    *
    * @param {string} html Handout HTML.
-   * @returns {string} The same HTML, each command between Unicode left-to-right
-   *   isolate marks (Roll20 strips the style of a span).
+   * @returns {string} The same HTML, each command between left-to-right marks
+   *   (Roll20 strips the style of a span and isolate marks).
    */
   function commandsLeftToRight(html) {
     return html
       .split(/(<[^>]*>)/)
       .map((part) =>
-        part.startsWith('<') ? part : part.replaceAll(COMMAND_RUN, (run) => `\u2066${run}\u2069`)
+        part.startsWith('<') ? part : part.replaceAll(COMMAND_RUN, (run) => `\u200E${run}\u200E`)
       )
       .join('');
   }
