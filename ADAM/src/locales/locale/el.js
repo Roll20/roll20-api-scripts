@@ -59,11 +59,11 @@ const TRANSLATION = {
     missingAction:
       'Δώστε μια ενέργεια. Παραδείγματα: help, spellcast, rage, dash, sneak, idle, combat',
     invalidAction: 'Άγνωστη ενέργεια: <strong>{value}</strong><br><br>Γνωστές ενέργειες: {actions}',
-    accessDeniedConfig: 'Μόνο ο Αφηγητής μπορεί να αλλάξει τις ρυθμίσεις.',
-    accessDeniedProfileAssign: 'Μόνο ο Αφηγητής μπορεί να αναθέσει προφίλ.',
-    accessDeniedProfileRemove: 'Μόνο ο Αφηγητής μπορεί να αφαιρέσει προφίλ.',
-    accessDeniedMacro: 'Μόνο ο Αφηγητής μπορεί να εγκαταστήσει τη μακροεντολή.',
-    accessDeniedReset: 'Μόνο ο Αφηγητής μπορεί να επαναφέρει τις ρυθμίσεις.',
+    accessDeniedConfig: 'Μόνο ο GM μπορεί να αλλάξει τις ρυθμίσεις.',
+    accessDeniedProfileAssign: 'Μόνο ο GM μπορεί να αναθέσει προφίλ.',
+    accessDeniedProfileRemove: 'Μόνο ο GM μπορεί να αφαιρέσει προφίλ.',
+    accessDeniedMacro: 'Μόνο ο GM μπορεί να εγκαταστήσει τη μακροεντολή.',
+    accessDeniedReset: 'Μόνο ο GM μπορεί να επαναφέρει τις ρυθμίσεις.',
     unknownCommand:
       'Άγνωστη εντολή. Δοκιμάστε <code>!adam --help</code> για μια λίστα με τις διαθέσιμες εντολές.',
     moveFailed: 'Η μετακίνηση απέτυχε.',
@@ -99,23 +99,23 @@ const TRANSLATION = {
       'Χρήση: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
     profileDraftNotFound:
       'Δεν βρέθηκε εκκρεμές πρόχειρο για το <strong>{id}</strong>. Υποβάλετε ένα με <code>!adam --profile draft</code>.',
-    profileGmOnly: 'Μόνο ο Αφηγητής μπορεί να δημιουργήσει προφίλ.',
-    profileEditGmOnly: 'Μόνο ο Αφηγητής μπορεί να τροποποιήσει αυτό το προφίλ.',
-    profileDeleteGmOnly: 'Μόνο ο Αφηγητής μπορεί να διαγράψει αυτό το προφίλ.',
+    profileGmOnly: 'Μόνο ο GM μπορεί να δημιουργήσει προφίλ.',
+    profileEditGmOnly: 'Μόνο ο GM μπορεί να τροποποιήσει αυτό το προφίλ.',
+    profileDeleteGmOnly: 'Μόνο ο GM μπορεί να διαγράψει αυτό το προφίλ.',
     profileGlobalReadOnly:
-      'Το προφίλ <strong>{id}</strong> είναι καθολικό προφίλ και μπορεί να τροποποιηθεί μόνο από τον Αφηγητή.',
+      'Το προφίλ <strong>{id}</strong> είναι καθολικό προφίλ και μπορεί να τροποποιηθεί μόνο από τον GM.',
     profileNotOwned:
       'Το προφίλ <strong>{id}</strong> δεν σας ανήκει και δεν μπορείτε να το τροποποιήσετε.',
     profileModeRequiresDraft:
-      'Σε αυτό το παιχνίδι η δημιουργία προφίλ απαιτεί έγκριση του Αφηγητή. Χρησιμοποιήστε <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> για να υποβάλετε ένα πρόχειρο.',
+      'Σε αυτό το παιχνίδι η δημιουργία προφίλ απαιτεί έγκριση του GM. Χρησιμοποιήστε <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> για να υποβάλετε ένα πρόχειρο.',
     profileAssignNoControl: 'Μπορείτε να αναθέσετε προσωπικά προφίλ μόνο σε πιόνια που ελέγχετε.',
     profileAssignNotOwned:
       'Μπορείτε να αναθέσετε τα δικά σας προφίλ μόνο σε πιόνια που ελέγχετε. Το προφίλ <strong>{id}</strong> ανήκει σε άλλον παίκτη.',
     profileCreationModeInvalid:
       'Μη έγκυρη λειτουργία δημιουργίας προφίλ. Έγκυρες: gm-only, gm-approved, all-users.',
-    profileReviewGmOnly: 'Μόνο ο Αφηγητής μπορεί να ελέγξει τα εκκρεμή πρόχειρα.',
-    profileApproveGmOnly: 'Μόνο ο Αφηγητής μπορεί να εγκρίνει πρόχειρα προφίλ.',
-    profileRejectGmOnly: 'Μόνο ο Αφηγητής μπορεί να απορρίψει πρόχειρα προφίλ.',
+    profileReviewGmOnly: 'Μόνο ο GM μπορεί να ελέγξει τα εκκρεμή πρόχειρα.',
+    profileApproveGmOnly: 'Μόνο ο GM μπορεί να εγκρίνει πρόχειρα προφίλ.',
+    profileRejectGmOnly: 'Μόνο ο GM μπορεί να απορρίψει πρόχειρα προφίλ.',
     invalidAnimSet: 'Το σετ κινήσεων πρέπει να είναι: north ή south.',
     invalidSideNumber: 'Ο αριθμός πλευράς πρέπει να είναι θετικός ακέραιος (1 ή μεγαλύτερος).',
     noDrafts: 'Δεν υπάρχουν εκκρεμή πρόχειρα προφίλ.',
@@ -142,7 +142,7 @@ const TRANSLATION = {
     profileRenamed: 'Το προφίλ <strong>{id}</strong> μετονομάστηκε σε <strong>{name}</strong>.',
     profileDeleted: 'Το προφίλ <strong>{id}</strong> διαγράφηκε.',
     profileDraftSubmitted:
-      'Το πρόχειρο για το προφίλ <strong>{id}</strong> υποβλήθηκε για έγκριση από τον Αφηγητή.',
+      'Το πρόχειρο για το προφίλ <strong>{id}</strong> υποβλήθηκε για έγκριση από τον GM.',
     profileDraftApproved:
       'Το πρόχειρο προφίλ <strong>{id}</strong> εγκρίθηκε και προστέθηκε στα ενεργά προφίλ.',
     profileDraftRejected: 'Το πρόχειρο προφίλ <strong>{id}</strong> απορρίφθηκε.',
@@ -165,9 +165,9 @@ const TRANSLATION = {
     off: 'Ανενεργό',
     showReadyMessage: {
       label: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
-      desc: 'Ψιθυρίζει στον Αφηγητή μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
+      desc: 'Ψιθυρίζει στον GM μια σύντομη κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το sandbox του API.',
     },
-    moreInHelp: 'Το έγγραφο Βοήθειας παραθέτει κάθε εντολή και ρύθμιση.',
+    moreInHelp: 'Το φυλλάδιο Βοήθειας παραθέτει κάθε εντολή και ρύθμιση.',
   },
   profiles: {
     none: 'Δεν έχουν διαμορφωθεί προφίλ κινούμενων πιονιών.',
@@ -218,7 +218,7 @@ const TRANSLATION = {
     settings: 'Ρυθμίσεις',
     hideReady: 'Απόκρυψη κατά τη φόρτωση',
     installMacro: 'Εγκατάσταση μακροεντολής',
-    helpHandout: 'Άνοιγμα εγγράφου Βοήθειας',
+    helpHandout: 'Άνοιγμα φυλλαδίου Βοήθειας',
   },
   ready: {
     body: 'Το <strong>A.D.A.M. {version}</strong> είναι έτοιμο.',
@@ -238,7 +238,7 @@ const TRANSLATION = {
     },
     settings: {
       heading: 'Ρυθμίσεις',
-      body: 'Μόνο ο Αφηγητής μπορεί να αλλάξει τις ρυθμίσεις. Οι περισσότερες ορίζονται επίσης στις επιλογές One-Click του Mod.',
+      body: 'Μόνο ο GM μπορεί να αλλάξει τις ρυθμίσεις. Οι περισσότερες ορίζονται επίσης στις επιλογές One-Click του Mod.',
       colSetting: 'Ρύθμιση',
       colCommand: 'Εντολή',
       colDefault: 'Προεπιλογή',
@@ -277,7 +277,7 @@ const TRANSLATION = {
       menu: 'Ανοίγει τον πίνακα ελέγχου του A.D.A.M. για το επιλεγμένο πιόνι.',
     },
     config: {
-      title: 'Ρυθμίσεις (Αφηγητής)',
+      title: 'Ρυθμίσεις (GM)',
       show: 'Εμφανίζει τις τρέχουσες ρυθμίσεις.',
       gridSize: 'Pixel ανά τετράγωνο του πλέγματος (προεπιλογή: 70).',
       moveDistance: 'Τετράγωνα ανά μετακίνηση (προεπιλογή: 1).',
@@ -301,20 +301,20 @@ const TRANSLATION = {
       remove: 'Αφαιρεί το προφίλ από το επιλεγμένο πιόνι.',
     },
     drafts: {
-      title: 'Πρόχειρα για έγκριση από τον Αφηγητή',
-      draft: 'Στέλνει ένα πρόχειρο προφίλ στον Αφηγητή για έλεγχο.',
+      title: 'Πρόχειρα για έγκριση από τον GM',
+      draft: 'Στέλνει ένα πρόχειρο προφίλ στον GM για έλεγχο.',
       draftSide:
         'Επιλέγει σε ένα πρόχειρο την πλευρά που φαίνεται για μια κατάσταση και έναν προσανατολισμό.',
-      review: 'Εμφανίζει τα πρόχειρα που περιμένουν έλεγχο (μόνο ο Αφηγητής).',
-      approve: 'Εγκρίνει ένα πρόχειρο (μόνο ο Αφηγητής).',
-      reject: 'Απορρίπτει ένα πρόχειρο (μόνο ο Αφηγητής).',
+      review: 'Εμφανίζει τα πρόχειρα που περιμένουν έλεγχο (μόνο ο GM).',
+      approve: 'Εγκρίνει ένα πρόχειρο (μόνο ο GM).',
+      reject: 'Απορρίπτει ένα πρόχειρο (μόνο ο GM).',
     },
     info: {
       title: 'Πληροφορίες',
       version: 'Εμφανίζει την έκδοση.',
       credits: 'Εμφανίζει τους συντελεστές.',
       help: 'Εμφανίζει αυτή τη βοήθεια.',
-      installMacro: 'Εγκαθιστά τη μακροεντολή ADAM-Menu (μόνο ο Αφηγητής).',
+      installMacro: 'Εγκαθιστά τη μακροεντολή ADAM-Menu (μόνο ο GM).',
     },
     simon: {
       title: 'Αστείο ψευδώνυμο',

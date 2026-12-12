@@ -165,7 +165,7 @@ const TRANSLATION = {
       label: 'Mostrar a mensagem de pronto ao carregar',
       desc: 'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Opções sempre que o sandbox da API inicia.',
     },
-    moreInHelp: 'O handout de ajuda lista todos os comandos e configurações.',
+    moreInHelp: 'O folheto de ajuda lista todos os comandos e configurações.',
   },
   profiles: {
     none: 'Nenhum perfil de token animado configurado.',
@@ -216,7 +216,7 @@ const TRANSLATION = {
     settings: 'Opções',
     hideReady: 'Ocultar ao carregar',
     installMacro: 'Instalar macro',
-    helpHandout: 'Abrir o handout de ajuda',
+    helpHandout: 'Abrir o folheto de ajuda',
   },
   ready: {
     body: '<strong>A.D.A.M. {version}</strong> está pronto.',

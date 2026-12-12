@@ -1,8 +1,8 @@
 const TRANSLATION = {
   titles: {
     error: 'Błąd',
-    noTokenSelected: 'Nie wybrano tokena',
-    tokenError: 'Błąd tokena',
+    noTokenSelected: 'Nie wybrano żetonu',
+    tokenError: 'Błąd żetonu',
     missingDirection: 'Brak kierunku',
     invalidDirection: 'Nieprawidłowy kierunek',
     missingState: 'Brak stanu',
@@ -28,7 +28,7 @@ const TRANSLATION = {
     adamsHelp: 'A.D.A.M. – Pomoc',
     adamsSettings: 'A.D.A.M. – Ustawienia',
     profiles: 'Skonfigurowane profile',
-    tokenProfile: 'Profil tokena',
+    tokenProfile: 'Profil żetonu',
     success: 'Gotowe',
     langSet: 'Ustawiono język',
     langInvalid: 'Nieprawidłowy język',
@@ -46,10 +46,10 @@ const TRANSLATION = {
   },
   errors: {
     noTokenSelected:
-      'Nie wybrano tokena. Najpierw wybierz token, a następnie kliknij przycisk kierunku.',
-    noTokenSelectedStill: 'Nadal nie wybrano tokena.',
-    noTokenSelectedPersistent: 'Podziwiam twoją wytrwałość. Najpierw wybierz token.',
-    tokenNotFound: 'Nie można znaleźć wybranego tokena.',
+      'Nie wybrano żetonu. Najpierw wybierz żeton, a następnie kliknij przycisk kierunku.',
+    noTokenSelectedStill: 'Nadal nie wybrano żetonu.',
+    noTokenSelectedPersistent: 'Podziwiam twoją wytrwałość. Najpierw wybierz żeton.',
+    tokenNotFound: 'Nie można znaleźć wybranego żetonu.',
     missingDirection:
       'Podaj kierunek. Przykład: <code>!adam --move n</code><br><em>Kierunki: n, ne, e, se, s, sw, w, nw</em>',
     invalidDirection:
@@ -106,9 +106,9 @@ const TRANSLATION = {
     profileModeRequiresDraft:
       'W tej grze tworzenie profili wymaga zatwierdzenia przez MG. Użyj <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>, aby przesłać szkic.',
     profileAssignNoControl:
-      'Profile osobiste możesz przypisywać tylko do tokenów, które kontrolujesz.',
+      'Profile osobiste możesz przypisywać tylko do żetonów, które kontrolujesz.',
     profileAssignNotOwned:
-      'Własne profile możesz przypisywać tylko do tokenów, które kontrolujesz. Profil <strong>{id}</strong> należy do innego gracza.',
+      'Własne profile możesz przypisywać tylko do żetonów, które kontrolujesz. Profil <strong>{id}</strong> należy do innego gracza.',
     profileCreationModeInvalid:
       'Nieprawidłowy tryb tworzenia profili. Dozwolone: gm-only, gm-approved, all-users.',
     profileReviewGmOnly: 'Tylko MG może przeglądać oczekujące szkice.',
@@ -130,7 +130,7 @@ const TRANSLATION = {
   },
   confirm: {
     facing: '<strong>{token}</strong> jest teraz zwrócony na <strong>{direction}</strong>.',
-    stateSet: 'Stan tokena <strong>{token}</strong> ustawiono na <strong>{state}</strong>.',
+    stateSet: 'Stan żetonu <strong>{token}</strong> ustawiono na <strong>{state}</strong>.',
     actionSet:
       '<strong>{token}</strong> – akcja: <strong>{action}</strong> → stan: <strong>{state}</strong>.',
     profileAssigned: 'Profil <strong>{id}</strong> przypisano do <strong>{token}</strong>.',
@@ -168,8 +168,8 @@ const TRANSLATION = {
     moreInHelp: 'Wszystkie polecenia i ustawienia znajdziesz w notatce Pomoc.',
   },
   profiles: {
-    none: 'Nie skonfigurowano żadnych profili animowanych tokenów.',
-    noProfile: 'Wybrany token nie ma przypisanego profilu.',
+    none: 'Nie skonfigurowano żadnych profili animowanych żetonów.',
+    noProfile: 'Wybrany żeton nie ma przypisanego profilu.',
     id: 'ID profilu',
     displayName: 'Nazwa wyświetlana',
     mappedStates: 'Przypisane stany',
@@ -223,11 +223,11 @@ const TRANSLATION = {
     hint: 'Aby przy każdym uruchomieniu piaskownicy API widzieć krótką kartę gotowości, włącz „{setting}” w Ustawieniach.',
   },
   welcome: {
-    body: '<strong>A.D.A.M. {version}</strong> jest gotowy. Wybierz token i otwórz menu, aby go przesuwać, obracać i animować, albo zainstaluj makro ADAM-Menu dla graczy.',
+    body: '<strong>A.D.A.M. {version}</strong> jest gotowy. Wybierz żeton i otwórz menu, aby go przesuwać, obracać i animować, albo zainstaluj makro ADAM-Menu dla graczy.',
   },
   handout: {
     intro:
-      'A.D.A.M. przesuwa, obraca i animuje tokeny za pomocą poleceń czatu, menu panelu sterowania lub przycisków w twoich własnych wpisach dziennika.',
+      'A.D.A.M. przesuwa, obraca i animuje żetony za pomocą poleceń czatu, menu panelu sterowania lub przycisków w twoich własnych wpisach dziennika.',
     commands: {
       heading: 'Polecenia',
       note: 'Wpisuj polecenia dokładnie tak, jak są podane: ich słowa w każdym języku pozostają po angielsku.',
@@ -251,35 +251,35 @@ const TRANSLATION = {
     },
   },
   names: {
-    token: 'Token',
-    unknownToken: 'Nieznany token',
+    token: 'Żeton',
+    unknownToken: 'Nieznany żeton',
   },
   reference: {
     movement: {
       title: 'Ruch',
       note: 'Kierunki: {directions} (lub pełne nazwy: north, northeast itd.)',
-      move: 'Przesuwa wybrany token o jeden krok.',
+      move: 'Przesuwa wybrany żeton o jeden krok.',
     },
     facing: {
       title: 'Kierunek',
-      face: 'Obraca token bez przesuwania go.',
+      face: 'Obraca żeton bez przesuwania go.',
     },
     state: {
       title: 'Stan',
       note: 'Stany: {states}',
-      state: 'Ustawia stan ruchu lub akcji tokena.',
+      state: 'Ustawia stan ruchu lub akcji żetonu.',
       action: 'Inna nazwa <code>--state</code>. Przyjmuje też spellcast i mage-hand.',
     },
     menu: {
       title: 'Menu',
-      menu: 'Otwiera panel sterowania A.D.A.M. dla wybranego tokena.',
+      menu: 'Otwiera panel sterowania A.D.A.M. dla wybranego żetonu.',
     },
     config: {
       title: 'Ustawienia (MG)',
       show: 'Pokazuje bieżące ustawienia.',
       gridSize: 'Liczba pikseli na pole siatki (domyślnie: 70).',
       moveDistance: 'Liczba pól na jeden ruch (domyślnie: 1).',
-      autoFace: 'Obraca token, gdy się porusza (domyślnie: on).',
+      autoFace: 'Obraca żeton, gdy się porusza (domyślnie: on).',
       humour: 'Żartobliwe odpowiedzi – easter eggi (domyślnie: on).',
       language: 'Język komunikatów (np. fr, de, ja).',
       profileCreationMode:
@@ -287,16 +287,16 @@ const TRANSLATION = {
       reset: 'Przywraca wszystkie ustawienia domyślne.',
     },
     profiles: {
-      title: 'Profile animowanych tokenów',
-      note: 'Profil łączy stan i kierunek tokena ze stronami tokena z tabeli losowej.',
+      title: 'Profile animowanych żetonów',
+      note: 'Profil łączy stan i kierunek żetonu ze stronami żetonu z tabeli losowej.',
       list: 'Wyświetla wszystkie profile.',
-      show: 'Pokazuje profil wybranego tokena.',
+      show: 'Pokazuje profil wybranego żetonu.',
       create: 'Tworzy nowy, pusty profil.',
       editSide: 'Wybiera stronę pokazywaną dla danego stanu i kierunku.',
       rename: 'Zmienia nazwę profilu.',
       delete: 'Usuwa profil.',
-      assign: 'Przypisuje profil do wybranego tokena.',
-      remove: 'Odłącza profil od wybranego tokena.',
+      assign: 'Przypisuje profil do wybranego żetonu.',
+      remove: 'Odłącza profil od wybranego żetonu.',
     },
     drafts: {
       title: 'Szkice do zatwierdzenia przez MG',

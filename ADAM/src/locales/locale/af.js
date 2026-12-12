@@ -59,11 +59,11 @@ const TRANSLATION = {
     missingAction:
       "Gee asseblief 'n aksie. Voorbeelde: help, spellcast, rage, dash, sneak, idle, combat",
     invalidAction: 'Onbekende aksie: <strong>{value}</strong><br><br>Bekende aksies: {actions}',
-    accessDeniedConfig: 'Slegs die SL kan die konfigurasie verander.',
-    accessDeniedProfileAssign: 'Slegs die SL kan profiele toewys.',
-    accessDeniedProfileRemove: 'Slegs die SL kan profiele verwyder.',
-    accessDeniedMacro: 'Slegs die SL kan makro’s installeer.',
-    accessDeniedReset: 'Slegs die SL kan die instellings terugstel.',
+    accessDeniedConfig: 'Slegs die GM kan die konfigurasie verander.',
+    accessDeniedProfileAssign: 'Slegs die GM kan profiele toewys.',
+    accessDeniedProfileRemove: 'Slegs die GM kan profiele verwyder.',
+    accessDeniedMacro: 'Slegs die GM kan makro’s installeer.',
+    accessDeniedReset: 'Slegs die GM kan die instellings terugstel.',
     unknownCommand:
       "Onbekende opdrag. Probeer <code>!adam --help</code> vir 'n lys van beskikbare opdragte.",
     moveFailed: 'Die skuif het misluk.',
@@ -97,23 +97,23 @@ const TRANSLATION = {
       'Gebruik: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
     profileDraftNotFound:
       'Geen hangende konsep vir <strong>{id}</strong> gevind nie. Dien een in met <code>!adam --profile draft</code>.',
-    profileGmOnly: 'Slegs die SL kan profiele skep.',
-    profileEditGmOnly: 'Slegs die SL kan hierdie profiel wysig.',
-    profileDeleteGmOnly: 'Slegs die SL kan hierdie profiel uitvee.',
+    profileGmOnly: 'Slegs die GM kan profiele skep.',
+    profileEditGmOnly: 'Slegs die GM kan hierdie profiel wysig.',
+    profileDeleteGmOnly: 'Slegs die GM kan hierdie profiel uitvee.',
     profileGlobalReadOnly:
-      "Profiel <strong>{id}</strong> is 'n globale profiel en kan slegs deur die SL gewysig word.",
+      "Profiel <strong>{id}</strong> is 'n globale profiel en kan slegs deur die GM gewysig word.",
     profileNotOwned:
       'Profiel <strong>{id}</strong> behoort nie aan jou nie en jy kan dit nie wysig nie.',
     profileModeRequiresDraft:
-      "Om profiele te skep, is SL-goedkeuring in hierdie spel nodig. Gebruik <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> om 'n konsep in te dien.",
+      "Om profiele te skep, is GM-goedkeuring in hierdie spel nodig. Gebruik <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> om 'n konsep in te dien.",
     profileAssignNoControl: 'Jy kan persoonlike profiele net aan tokens toewys wat jy beheer.',
     profileAssignNotOwned:
       "Jy kan net jou eie profiele aan tokens toewys wat jy beheer. Profiel <strong>{id}</strong> behoort aan 'n ander speler.",
     profileCreationModeInvalid:
       'Ongeldige profielskeppingsmodus. Geldig: gm-only, gm-approved, all-users.',
-    profileReviewGmOnly: 'Slegs die SL kan hangende konsepte hersien.',
-    profileApproveGmOnly: 'Slegs die SL kan profielkonsepte goedkeur.',
-    profileRejectGmOnly: 'Slegs die SL kan profielkonsepte afkeur.',
+    profileReviewGmOnly: 'Slegs die GM kan hangende konsepte hersien.',
+    profileApproveGmOnly: 'Slegs die GM kan profielkonsepte goedkeur.',
+    profileRejectGmOnly: 'Slegs die GM kan profielkonsepte afkeur.',
     invalidAnimSet: 'Die animasiestel moet north of south wees.',
     invalidSideNumber: "Die kantnommer moet 'n positiewe heelgetal wees (1 of groter).",
     noDrafts: 'Geen hangende profielkonsepte nie.',
@@ -140,7 +140,7 @@ const TRANSLATION = {
     profileRenamed: 'Profiel <strong>{id}</strong> hernoem na <strong>{name}</strong>.',
     profileDeleted: 'Profiel <strong>{id}</strong> is uitgevee.',
     profileDraftSubmitted:
-      'Konsep vir profiel <strong>{id}</strong> is vir SL-goedkeuring ingedien.',
+      'Konsep vir profiel <strong>{id}</strong> is vir GM-goedkeuring ingedien.',
     profileDraftApproved:
       'Profielkonsep <strong>{id}</strong> is goedgekeur en by die aktiewe profiele gevoeg.',
     profileDraftRejected: 'Profielkonsep <strong>{id}</strong> is afgekeur.',
@@ -163,9 +163,9 @@ const TRANSLATION = {
     off: 'Af',
     showReadyMessage: {
       label: 'Wys die gereed-boodskap by laai',
-      desc: "Fluister die SL 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandbak begin.",
+      desc: "Fluister die GM 'n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandbak begin.",
     },
-    moreInHelp: 'Die Hulp-handout lys elke opdrag en instelling.',
+    moreInHelp: 'Die Hulp-uitdeelstuk lys elke opdrag en instelling.',
   },
   profiles: {
     none: 'Geen geanimeerde tokenprofiele is opgestel nie.',
@@ -216,7 +216,7 @@ const TRANSLATION = {
     settings: 'Instellings',
     hideReady: 'Versteek by laai',
     installMacro: 'Installeer makro',
-    helpHandout: 'Maak die Hulp-handout oop',
+    helpHandout: 'Maak die Hulp-uitdeelstuk oop',
   },
   ready: {
     body: '<strong>A.D.A.M. {version}</strong> is gereed.',
@@ -236,7 +236,7 @@ const TRANSLATION = {
     },
     settings: {
       heading: 'Instellings',
-      body: 'Slegs die SL kan instellings verander. Die meeste kan ook in die Mod se One-Click-opsies gestel word.',
+      body: 'Slegs die GM kan instellings verander. Die meeste kan ook in die Mod se One-Click-opsies gestel word.',
       colSetting: 'Instelling',
       colCommand: 'Opdrag',
       colDefault: 'Verstek',
@@ -275,7 +275,7 @@ const TRANSLATION = {
       menu: 'Maak die A.D.A.M.-beheerpaneel vir die gekose token oop.',
     },
     config: {
-      title: 'Instellings (SL)',
+      title: 'Instellings (GM)',
       show: 'Wys die huidige instellings.',
       gridSize: 'Pixels per roosterblokkie (verstek: 70).',
       moveDistance: 'Blokkies per skuif (verstek: 1).',
@@ -298,19 +298,19 @@ const TRANSLATION = {
       remove: 'Haal die profiel van die gekose token af.',
     },
     drafts: {
-      title: 'Konsepte vir SL-goedkeuring',
-      draft: "Stuur 'n profielkonsep vir die SL om te hersien.",
+      title: 'Konsepte vir GM-goedkeuring',
+      draft: "Stuur 'n profielkonsep vir die GM om te hersien.",
       draftSide: "Kies in 'n konsep die kant wat vir 'n toestand en kykrigting gewys word.",
-      review: 'Lys die konsepte wat op hersiening wag (slegs SL).',
-      approve: "Keur 'n konsep goed (slegs SL).",
-      reject: "Keur 'n konsep af (slegs SL).",
+      review: 'Lys die konsepte wat op hersiening wag (slegs GM).',
+      approve: "Keur 'n konsep goed (slegs GM).",
+      reject: "Keur 'n konsep af (slegs GM).",
     },
     info: {
       title: 'Inligting',
       version: 'Wys die weergawe.',
       credits: 'Wys die erkennings.',
       help: 'Wys hierdie hulp.',
-      installMacro: 'Installeer die ADAM-Menu-makro (slegs SL).',
+      installMacro: 'Installeer die ADAM-Menu-makro (slegs GM).',
     },
     simon: {
       title: 'Paaseier-alias',

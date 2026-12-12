@@ -59,11 +59,11 @@ const TRANSLATION = {
     missingAction:
       'Geef een actie op. Voorbeelden: help, spellcast, rage, dash, sneak, idle, combat',
     invalidAction: 'Onbekende actie: <strong>{value}</strong><br><br>Bekende acties: {actions}',
-    accessDeniedConfig: 'Alleen de SL kan de configuratie wijzigen.',
-    accessDeniedProfileAssign: 'Alleen de SL kan profielen toewijzen.',
-    accessDeniedProfileRemove: 'Alleen de SL kan profielen loskoppelen.',
-    accessDeniedMacro: "Alleen de SL kan macro's installeren.",
-    accessDeniedReset: 'Alleen de SL kan de instellingen terugzetten.',
+    accessDeniedConfig: 'Alleen de GM kan de configuratie wijzigen.',
+    accessDeniedProfileAssign: 'Alleen de GM kan profielen toewijzen.',
+    accessDeniedProfileRemove: 'Alleen de GM kan profielen loskoppelen.',
+    accessDeniedMacro: "Alleen de GM kan macro's installeren.",
+    accessDeniedReset: 'Alleen de GM kan de instellingen terugzetten.',
     unknownCommand:
       'Onbekend commando. Probeer <code>!adam --help</code> voor een lijst met beschikbare commando’s.',
     moveFailed: 'Verplaatsen mislukt.',
@@ -98,24 +98,24 @@ const TRANSLATION = {
       'Gebruik: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
     profileDraftNotFound:
       'Geen openstaand concept gevonden voor <strong>{id}</strong>. Dien er een in met <code>!adam --profile draft</code>.',
-    profileGmOnly: 'Alleen de SL kan profielen aanmaken.',
-    profileEditGmOnly: 'Alleen de SL kan dit profiel wijzigen.',
-    profileDeleteGmOnly: 'Alleen de SL kan dit profiel verwijderen.',
+    profileGmOnly: 'Alleen de GM kan profielen aanmaken.',
+    profileEditGmOnly: 'Alleen de GM kan dit profiel wijzigen.',
+    profileDeleteGmOnly: 'Alleen de GM kan dit profiel verwijderen.',
     profileGlobalReadOnly:
-      'Profiel <strong>{id}</strong> is een globaal profiel en kan alleen door de SL worden gewijzigd.',
+      'Profiel <strong>{id}</strong> is een globaal profiel en kan alleen door de GM worden gewijzigd.',
     profileNotOwned:
       'Profiel <strong>{id}</strong> is niet van jou, dus je kunt het niet wijzigen.',
     profileModeRequiresDraft:
-      'In dit spel is voor het aanmaken van profielen goedkeuring van de SL nodig. Gebruik <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> om een concept in te dienen.',
+      'In dit spel is voor het aanmaken van profielen goedkeuring van de GM nodig. Gebruik <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> om een concept in te dienen.',
     profileAssignNoControl:
       'Je kunt persoonlijke profielen alleen toewijzen aan tokens die je bestuurt.',
     profileAssignNotOwned:
       'Je kunt alleen je eigen profielen toewijzen aan tokens die je bestuurt. Profiel <strong>{id}</strong> is van een andere speler.',
     profileCreationModeInvalid:
       'Ongeldige modus voor profielen aanmaken. Geldig: gm-only, gm-approved, all-users.',
-    profileReviewGmOnly: 'Alleen de SL kan openstaande concepten beoordelen.',
-    profileApproveGmOnly: 'Alleen de SL kan profielconcepten goedkeuren.',
-    profileRejectGmOnly: 'Alleen de SL kan profielconcepten afwijzen.',
+    profileReviewGmOnly: 'Alleen de GM kan openstaande concepten beoordelen.',
+    profileApproveGmOnly: 'Alleen de GM kan profielconcepten goedkeuren.',
+    profileRejectGmOnly: 'Alleen de GM kan profielconcepten afwijzen.',
     invalidAnimSet: 'De animatieset moet north of south zijn.',
     invalidSideNumber: 'Het zijdenummer moet een positief geheel getal zijn (1 of hoger).',
     noDrafts: 'Geen openstaande profielconcepten.',
@@ -142,7 +142,7 @@ const TRANSLATION = {
     profileRenamed: 'Profiel <strong>{id}</strong> hernoemd naar <strong>{name}</strong>.',
     profileDeleted: 'Profiel <strong>{id}</strong> verwijderd.',
     profileDraftSubmitted:
-      'Concept voor profiel <strong>{id}</strong> ingediend ter goedkeuring door de SL.',
+      'Concept voor profiel <strong>{id}</strong> ingediend ter goedkeuring door de GM.',
     profileDraftApproved:
       'Profielconcept <strong>{id}</strong> goedgekeurd en toegevoegd aan de actieve profielen.',
     profileDraftRejected: 'Profielconcept <strong>{id}</strong> is afgewezen.',
@@ -165,7 +165,7 @@ const TRANSLATION = {
     off: 'Uit',
     showReadyMessage: {
       label: 'Klaarbericht tonen bij laden',
-      desc: 'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
+      desc: 'Fluistert de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Help en Instellingen.',
     },
     moreInHelp: 'De Help-handout bevat alle commando’s en instellingen.',
   },
@@ -238,7 +238,7 @@ const TRANSLATION = {
     },
     settings: {
       heading: 'Instellingen',
-      body: 'Alleen de SL kan instellingen wijzigen. De meeste kun je ook instellen in de One-Click-opties van de Mod.',
+      body: 'Alleen de GM kan instellingen wijzigen. De meeste kun je ook instellen in de One-Click-opties van de Mod.',
       colSetting: 'Instelling',
       colCommand: 'Commando',
       colDefault: 'Standaard',
@@ -277,7 +277,7 @@ const TRANSLATION = {
       menu: 'Opent het A.D.A.M.-bedieningspaneel voor het geselecteerde token.',
     },
     config: {
-      title: 'Instellingen (SL)',
+      title: 'Instellingen (GM)',
       show: 'Toont de huidige instellingen.',
       gridSize: 'Pixels per rastervakje (standaard: 70).',
       moveDistance: 'Vakjes per verplaatsing (standaard: 1).',
@@ -301,19 +301,19 @@ const TRANSLATION = {
       remove: 'Koppelt het profiel los van het geselecteerde token.',
     },
     drafts: {
-      title: 'Concepten ter goedkeuring door de SL',
-      draft: 'Dient een profielconcept in dat de SL beoordeelt.',
+      title: 'Concepten ter goedkeuring door de GM',
+      draft: 'Dient een profielconcept in dat de GM beoordeelt.',
       draftSide: 'Kiest in een concept de zijde die bij een status en kijkrichting wordt getoond.',
-      review: 'Toont de concepten die op beoordeling wachten (alleen SL).',
-      approve: 'Keurt een concept goed (alleen SL).',
-      reject: 'Wijst een concept af (alleen SL).',
+      review: 'Toont de concepten die op beoordeling wachten (alleen GM).',
+      approve: 'Keurt een concept goed (alleen GM).',
+      reject: 'Wijst een concept af (alleen GM).',
     },
     info: {
       title: 'Informatie',
       version: 'Toont de versie.',
       credits: 'Toont de credits.',
       help: 'Toont deze hulp.',
-      installMacro: 'Installeert de ADAM-Menu-macro (alleen SL).',
+      installMacro: 'Installeert de ADAM-Menu-macro (alleen GM).',
     },
     simon: {
       title: 'Paasei-alias',

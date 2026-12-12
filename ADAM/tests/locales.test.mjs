@@ -99,3 +99,49 @@ test('Hebrew has no vowel points', () => {
     assert.doesNotMatch(String(value), /[֑-ׇ]/, key);
   }
 });
+
+/**
+ * Words the shared glossary (mod-standardisation/shared-glossary.md) rules out:
+ * the other words for token, Command Deck, handout and GM that Mods used before
+ * one word per language was chosen. Typed commands and placeholders are left out.
+ */
+const NOT_GLOSSARY = {
+  af: [/\bSL\b/, /handout/i, /\bspelleier/i],
+  ca: [/\btoken/i, /\bGM\b/, /\bDM\b/, /\bmàster\b/i],
+  cs: [/\btoken/i, /\bGM\b/, /\bDM\b/],
+  da: [/\bSL\b/, /\bspilleder/i, /\bbrik/i],
+  de: [/\bGM\b/, /\bSpielmarke/i, /\bSteuerdeck/i, /\bBefehlsdeck/i],
+  el: [/Αφηγητ/i, /\btoken\b/i, /έγγραφ|εγγράφ/i],
+  es: [/\btoken/i, /\bGM\b/, /\bDM\b/, /\bmáster\b/i],
+  fi: [/\bGM\b/, /\bpelimerk/i],
+  fr: [/\btoken/i, /\bGM\b/, /\bpion/i],
+  he: [/טוקן|טוקנ/, /שליט המשחק|מנהל המשחק/, /\bGM\b/],
+  hu: [/\bGM\b/, /\bzseton/i, /\bmesélő/i],
+  it: [/handout/i, /\bpedin/i, /\bDM\b/, /\bmaster\b/i],
+  ja: [/\bDM\b/, /コマ(?!ンド)/, /配布資料/],
+  ko: [/\bDM\b/, /말판/],
+  nl: [/\bSL\b/, /\bspelleider/i, /\bfiche/i],
+  pl: [/\btoken/i, /\bGM\b/, /\bDM\b/],
+  'pt-BR': [/handout/i, /\bGM\b/, /\bDM\b/, /\bficha\b/i],
+  'pt-PT': [/handout/i, /\bGM\b/, /\bDM\b/, /\bficha\b/i],
+  ru: [/Мастер/, /\bGM\b/, /фишк/i, /ведущ/i],
+  sv: [/\bGM\b/, /\bspelmarkör/i],
+  tr: [/\bDM\b/, /\bOY\b/, /\bjeton/i],
+  uk: [/Майст/, /\bGM\b/, /фішк/i, /ведуч/i],
+  'zh-TW': [/標記/, /\bDM\b/, /城主/],
+};
+
+test('each language uses the shared glossary word for token, handout and GM', () => {
+  assert.deepEqual(Object.keys(NOT_GLOSSARY).toSorted(), OTHERS.map(([code]) => code).toSorted());
+  for (const [code, data] of OTHERS) {
+    for (const [key, value] of flatten(data)) {
+      const text = String(value)
+        .replaceAll(/<code>[^<]*<\/code>/g, '')
+        .replaceAll(/\{\w+\}/g, '')
+        .replaceAll(/!\w+(?: --?[\w-]+)*/g, '');
+      for (const word of NOT_GLOSSARY[code]) {
+        assert.doesNotMatch(text, word, `${code} ${key}`);
+      }
+    }
+  }
+});

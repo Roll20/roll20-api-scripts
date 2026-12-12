@@ -1,8 +1,8 @@
 const TRANSLATION = {
   titles: {
     error: '錯誤',
-    noTokenSelected: '未選取標記',
-    tokenError: '標記錯誤',
+    noTokenSelected: '未選取指示物',
+    tokenError: '指示物錯誤',
     missingDirection: '缺少方向',
     invalidDirection: '無效的方向',
     missingState: '缺少狀態',
@@ -28,7 +28,7 @@ const TRANSLATION = {
     adamsHelp: 'A.D.A.M. 說明',
     adamsSettings: 'A.D.A.M. 設定',
     profiles: '已建立的設定檔',
-    tokenProfile: '標記設定檔',
+    tokenProfile: '指示物設定檔',
     success: '完成',
     langSet: '已設定語言',
     langInvalid: '無效的語言',
@@ -45,10 +45,10 @@ const TRANSLATION = {
     welcome: '歡迎使用 A.D.A.M.',
   },
   errors: {
-    noTokenSelected: '未選取標記。請先選取一個標記，再點選方向按鈕。',
-    noTokenSelectedStill: '還是沒有選取標記。',
-    noTokenSelectedPersistent: '真佩服你的毅力。請先選取一個標記。',
-    tokenNotFound: '找不到所選的標記。',
+    noTokenSelected: '未選取指示物。請先選取一個指示物，再點選方向按鈕。',
+    noTokenSelectedStill: '還是沒有選取指示物。',
+    noTokenSelectedPersistent: '真佩服你的毅力。請先選取一個指示物。',
+    tokenNotFound: '找不到所選的指示物。',
     missingDirection:
       '請指定方向。範例：<code>!adam --move n</code><br><em>方向：n、ne、e、se、s、sw、w、nw</em>',
     invalidDirection:
@@ -101,9 +101,9 @@ const TRANSLATION = {
     profileNotOwned: '設定檔 <strong>{id}</strong> 不屬於你，因此無法修改。',
     profileModeRequiresDraft:
       '在此遊戲中，建立設定檔需要 GM 核准。請使用 <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> 提交草稿。',
-    profileAssignNoControl: '你只能將個人設定檔指派給你控制的標記。',
+    profileAssignNoControl: '你只能將個人設定檔指派給你控制的指示物。',
     profileAssignNotOwned:
-      '你只能將自己的設定檔指派給你控制的標記。設定檔 <strong>{id}</strong> 屬於其他玩家。',
+      '你只能將自己的設定檔指派給你控制的指示物。設定檔 <strong>{id}</strong> 屬於其他玩家。',
     profileCreationModeInvalid: '無效的設定檔建立模式。有效值：gm-only、gm-approved、all-users。',
     profileReviewGmOnly: '只有 GM 可以審核待審核的草稿。',
     profileApproveGmOnly: '只有 GM 可以核准設定檔草稿。',
@@ -157,8 +157,8 @@ const TRANSLATION = {
     moreInHelp: '說明講義列出了所有指令和設定。',
   },
   profiles: {
-    none: '尚未設定任何動畫標記設定檔。',
-    noProfile: '所選的標記沒有指派設定檔。',
+    none: '尚未設定任何動畫指示物設定檔。',
+    noProfile: '所選的指示物沒有指派設定檔。',
     id: '設定檔 ID',
     displayName: '顯示名稱',
     mappedStates: '已對應的狀態',
@@ -211,11 +211,11 @@ const TRANSLATION = {
     hint: '若要在每次 API 沙盒啟動時看到簡短的就緒卡片，請在設定中開啟「{setting}」。',
   },
   welcome: {
-    body: '<strong>A.D.A.M. {version}</strong> 已就緒。選取一個標記並開啟選單，即可移動、轉向及播放動畫，也可以為玩家安裝 ADAM-Menu 巨集。',
+    body: '<strong>A.D.A.M. {version}</strong> 已就緒。選取一個指示物並開啟選單，即可移動、轉向及播放動畫，也可以為玩家安裝 ADAM-Menu 巨集。',
   },
   handout: {
     intro:
-      'A.D.A.M. 透過聊天指令、控制面板選單，或你自己日誌條目中的按鈕，來移動標記、讓標記轉向並播放動畫。',
+      'A.D.A.M. 透過聊天指令、控制面板選單，或你自己日誌條目中的按鈕，來移動指示物、讓指示物轉向並播放動畫。',
     commands: {
       heading: '指令',
       note: '請完全照所示輸入指令：無論使用哪種語言，指令中的字詞都維持英文。',
@@ -239,51 +239,51 @@ const TRANSLATION = {
     },
   },
   names: {
-    token: '標記',
-    unknownToken: '未知的標記',
+    token: '指示物',
+    unknownToken: '未知的指示物',
   },
   reference: {
     movement: {
       title: '移動',
       note: '方向：{directions}（或完整名稱：north、northeast 等）',
-      move: '將所選標記移動一步。',
+      move: '將所選指示物移動一步。',
     },
     facing: {
       title: '面向',
-      face: '讓標記轉向，但不移動。',
+      face: '讓指示物轉向，但不移動。',
     },
     state: {
       title: '狀態',
       note: '狀態：{states}',
-      state: '設定標記的移動或動作狀態。',
+      state: '設定指示物的移動或動作狀態。',
       action: '<code>--state</code> 的另一個名稱。也接受 spellcast 和 mage-hand。',
     },
     menu: {
       title: '選單',
-      menu: '開啟所選標記的 A.D.A.M. 控制面板。',
+      menu: '開啟所選指示物的 A.D.A.M. 控制面板。',
     },
     config: {
       title: '設定（GM）',
       show: '顯示目前的設定。',
       gridSize: '每個網格的像素數（預設：70）。',
       moveDistance: '每次移動的格數（預設：1）。',
-      autoFace: '標記移動時自動轉向（預設：on）。',
+      autoFace: '指示物移動時自動轉向（預設：on）。',
       humour: '彩蛋回覆（預設：on）。',
       language: '訊息使用的語言（例如 fr、de、ja）。',
       profileCreationMode: '誰可以建立設定檔：gm-only（預設）、gm-approved 或 all-users。',
       reset: '將所有設定恢復為預設值。',
     },
     profiles: {
-      title: '動畫標記設定檔',
-      note: '設定檔會將標記的狀態和面向，對應到可擲表格標記的各個面。',
+      title: '動畫指示物設定檔',
+      note: '設定檔會將指示物的狀態和面向，對應到可擲表格指示物的各個面。',
       list: '列出所有設定檔。',
-      show: '顯示所選標記的設定檔。',
+      show: '顯示所選指示物的設定檔。',
       create: '建立一個新的空白設定檔。',
       editSide: '選擇某個狀態和面向要顯示的面。',
       rename: '重新命名設定檔。',
       delete: '刪除設定檔。',
-      assign: '為所選標記指派設定檔。',
-      remove: '移除所選標記的設定檔。',
+      assign: '為所選指示物指派設定檔。',
+      remove: '移除所選指示物的設定檔。',
     },
     drafts: {
       title: '送交 GM 核准的草稿',

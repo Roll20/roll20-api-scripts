@@ -166,7 +166,7 @@ const TRANSLATION = {
       label: 'Mostra il messaggio di avvio al caricamento',
       desc: "Sussurra al GM una breve scheda con i pulsanti Menu, Guida e Opzioni ogni volta che si avvia la sandbox dell'API.",
     },
-    moreInHelp: "L'handout della guida elenca tutti i comandi e le impostazioni.",
+    moreInHelp: 'La dispensa della guida elenca tutti i comandi e le impostazioni.',
   },
   profiles: {
     none: 'Nessun profilo di token animato configurato.',
@@ -217,7 +217,7 @@ const TRANSLATION = {
     settings: 'Opzioni',
     hideReady: 'Nascondi al caricamento',
     installMacro: 'Installa la macro',
-    helpHandout: "Apri l'handout della guida",
+    helpHandout: 'Apri la dispensa della guida',
   },
   ready: {
     body: '<strong>A.D.A.M. {version}</strong> è pronta.',

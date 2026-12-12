@@ -1,8 +1,8 @@
 const TRANSLATION = {
   titles: {
     error: 'Error',
-    noTokenSelected: 'Ningún token seleccionado',
-    tokenError: 'Error de token',
+    noTokenSelected: 'Ninguna ficha seleccionada',
+    tokenError: 'Error de ficha',
     missingDirection: 'Falta la dirección',
     invalidDirection: 'Dirección no válida',
     missingState: 'Falta el estado',
@@ -28,7 +28,7 @@ const TRANSLATION = {
     adamsHelp: 'A.D.A.M. – Ayuda',
     adamsSettings: 'A.D.A.M. – Ajustes',
     profiles: 'Perfiles configurados',
-    tokenProfile: 'Perfil del token',
+    tokenProfile: 'Perfil de la ficha',
     success: 'Hecho',
     langSet: 'Idioma cambiado',
     langInvalid: 'Idioma no válido',
@@ -46,10 +46,10 @@ const TRANSLATION = {
   },
   errors: {
     noTokenSelected:
-      'No hay ningún token seleccionado. Selecciona primero un token y luego haz clic en una dirección.',
-    noTokenSelectedStill: 'Sigue sin haber ningún token seleccionado.',
-    noTokenSelectedPersistent: 'Admiro tu insistencia. Selecciona primero un token.',
-    tokenNotFound: 'No se encuentra el token seleccionado.',
+      'No hay ninguna ficha seleccionada. Selecciona primero una ficha y luego haz clic en una dirección.',
+    noTokenSelectedStill: 'Sigue sin haber ninguna ficha seleccionada.',
+    noTokenSelectedPersistent: 'Admiro tu insistencia. Selecciona primero una ficha.',
+    tokenNotFound: 'No se encuentra la ficha seleccionada.',
     missingDirection:
       'Indica una dirección. Ejemplo: <code>!adam --move n</code><br><em>Direcciones: n, ne, e, se, s, sw, w, nw</em>',
     invalidDirection:
@@ -107,9 +107,9 @@ const TRANSLATION = {
     profileNotOwned: 'El perfil <strong>{id}</strong> no es tuyo, así que no puedes modificarlo.',
     profileModeRequiresDraft:
       'En esta partida, los perfiles nuevos necesitan la aprobación del DJ. Envía un borrador con <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
-    profileAssignNoControl: 'Solo puedes asignar perfiles personales a los tokens que controlas.',
+    profileAssignNoControl: 'Solo puedes asignar perfiles personales a las fichas que controlas.',
     profileAssignNotOwned:
-      'Solo puedes asignar tus propios perfiles, y solo a los tokens que controlas. El perfil <strong>{id}</strong> es de otro jugador.',
+      'Solo puedes asignar tus propios perfiles, y solo a las fichas que controlas. El perfil <strong>{id}</strong> es de otro jugador.',
     profileCreationModeInvalid:
       'Modo de creación de perfiles no válido. Valores posibles: gm-only, gm-approved, all-users.',
     profileReviewGmOnly: 'Solo el DJ puede revisar los borradores pendientes.',
@@ -169,8 +169,8 @@ const TRANSLATION = {
     moreInHelp: 'El documento de ayuda recoge todos los comandos y ajustes.',
   },
   profiles: {
-    none: 'No hay perfiles de token animado configurados.',
-    noProfile: 'El token seleccionado no tiene ningún perfil asignado.',
+    none: 'No hay perfiles de ficha animada configurados.',
+    noProfile: 'La ficha seleccionada no tiene ningún perfil asignado.',
     id: 'ID de perfil',
     displayName: 'Nombre visible',
     mappedStates: 'Estados asignados',
@@ -224,11 +224,11 @@ const TRANSLATION = {
     hint: 'Para ver una tarjeta breve cada vez que se inicie el sandbox de la API, activa «{setting}» en Ajustes.',
   },
   welcome: {
-    body: '<strong>A.D.A.M. {version}</strong> está listo. Selecciona un token y abre el menú para moverlo, orientarlo y animarlo, o instala la macro ADAM-Menu para tus jugadores.',
+    body: '<strong>A.D.A.M. {version}</strong> está listo. Selecciona una ficha y abre el menú para moverla, orientarla y animarla, o instala la macro ADAM-Menu para tus jugadores.',
   },
   handout: {
     intro:
-      'A.D.A.M. mueve, gira y anima tokens con comandos de chat, con el panel de control o con botones en tus propias entradas del diario.',
+      'A.D.A.M. mueve, gira y anima fichas con comandos de chat, con el panel de control o con botones en tus propias entradas del diario.',
     commands: {
       heading: 'Comandos',
       note: 'Escribe los comandos tal como aparecen: sus palabras se quedan en inglés en todos los idiomas.',
@@ -252,35 +252,35 @@ const TRANSLATION = {
     },
   },
   names: {
-    token: 'Token',
-    unknownToken: 'Token desconocido',
+    token: 'Ficha',
+    unknownToken: 'Ficha desconocida',
   },
   reference: {
     movement: {
       title: 'Movimiento',
       note: 'Direcciones: {directions} (o el nombre completo: north, northeast, etc.)',
-      move: 'Mueve el token seleccionado un paso.',
+      move: 'Mueve la ficha seleccionada un paso.',
     },
     facing: {
       title: 'Orientación',
-      face: 'Gira el token sin moverlo.',
+      face: 'Gira la ficha sin moverla.',
     },
     state: {
       title: 'Estado',
       note: 'Estados: {states}',
-      state: 'Fija el estado de movimiento o de acción del token.',
+      state: 'Fija el estado de movimiento o de acción de la ficha.',
       action: 'Otro nombre de <code>--state</code>. También admite spellcast y mage-hand.',
     },
     menu: {
       title: 'Menú',
-      menu: 'Abre el panel de control de A.D.A.M. para el token seleccionado.',
+      menu: 'Abre el panel de control de A.D.A.M. para la ficha seleccionada.',
     },
     config: {
       title: 'Ajustes (DJ)',
       show: 'Muestra los ajustes actuales.',
       gridSize: 'Píxeles por casilla de la cuadrícula (predeterminado: 70).',
       moveDistance: 'Casillas por movimiento (predeterminado: 1).',
-      autoFace: 'Gira el token hacia donde se mueve (predeterminado: on).',
+      autoFace: 'Gira la ficha hacia donde se mueve (predeterminado: on).',
       humour: 'Respuestas con huevos de Pascua (predeterminado: on).',
       language: 'Idioma de los mensajes (por ejemplo fr, de, ja).',
       profileCreationMode:
@@ -288,16 +288,16 @@ const TRANSLATION = {
       reset: 'Devuelve todos los ajustes a su valor predeterminado.',
     },
     profiles: {
-      title: 'Perfiles de token animado',
-      note: 'Un perfil vincula el estado y la orientación de un token con las caras de un token de tabla aleatoria.',
+      title: 'Perfiles de ficha animada',
+      note: 'Un perfil vincula el estado y la orientación de una ficha con las caras de una ficha de tabla aleatoria.',
       list: 'Lista todos los perfiles.',
-      show: 'Muestra el perfil del token seleccionado.',
+      show: 'Muestra el perfil de la ficha seleccionada.',
       create: 'Crea un perfil nuevo y vacío.',
       editSide: 'Elige la cara que se muestra para un estado y una orientación.',
       rename: 'Cambia el nombre de un perfil.',
       delete: 'Elimina un perfil.',
-      assign: 'Asigna un perfil al token seleccionado.',
-      remove: 'Quita el perfil del token seleccionado.',
+      assign: 'Asigna un perfil a la ficha seleccionada.',
+      remove: 'Quita el perfil de la ficha seleccionada.',
     },
     drafts: {
       title: 'Borradores para que los apruebe el DJ',

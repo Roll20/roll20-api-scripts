@@ -58,11 +58,11 @@ const TRANSLATION = {
     missingAction: 'Укажите действие. Примеры: help, spellcast, rage, dash, sneak, idle, combat',
     invalidAction:
       'Неизвестное действие: <strong>{value}</strong><br><br>Известные действия: {actions}',
-    accessDeniedConfig: 'Менять настройки может только Мастер.',
-    accessDeniedProfileAssign: 'Назначать профили может только Мастер.',
-    accessDeniedProfileRemove: 'Снимать профили может только Мастер.',
-    accessDeniedMacro: 'Устанавливать макросы может только Мастер.',
-    accessDeniedReset: 'Сбрасывать настройки может только Мастер.',
+    accessDeniedConfig: 'Менять настройки может только мастер.',
+    accessDeniedProfileAssign: 'Назначать профили может только мастер.',
+    accessDeniedProfileRemove: 'Снимать профили может только мастер.',
+    accessDeniedMacro: 'Устанавливать макросы может только мастер.',
+    accessDeniedReset: 'Сбрасывать настройки может только мастер.',
     unknownCommand:
       'Неизвестная команда. Введите <code>!adam --help</code>, чтобы увидеть список доступных команд.',
     moveFailed: 'Не удалось переместить токен.',
@@ -96,23 +96,23 @@ const TRANSLATION = {
       'Использование: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
     profileDraftNotFound:
       'Для <strong>{id}</strong> нет черновика на рассмотрении. Отправьте его командой <code>!adam --profile draft</code>.',
-    profileGmOnly: 'Создавать профили может только Мастер.',
-    profileEditGmOnly: 'Изменять этот профиль может только Мастер.',
-    profileDeleteGmOnly: 'Удалять этот профиль может только Мастер.',
+    profileGmOnly: 'Создавать профили может только мастер.',
+    profileEditGmOnly: 'Изменять этот профиль может только мастер.',
+    profileDeleteGmOnly: 'Удалять этот профиль может только мастер.',
     profileGlobalReadOnly:
-      'Профиль <strong>{id}</strong> — глобальный, изменять его может только Мастер.',
+      'Профиль <strong>{id}</strong> — глобальный, изменять его может только мастер.',
     profileNotOwned: 'Вы не владелец профиля <strong>{id}</strong> и не можете его изменять.',
     profileModeRequiresDraft:
-      'В этой игре для создания профиля нужно одобрение Мастера. Отправьте черновик командой <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
+      'В этой игре для создания профиля нужно одобрение мастера. Отправьте черновик командой <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
     profileAssignNoControl:
       'Личные профили можно назначать только токенам, которыми вы управляете.',
     profileAssignNotOwned:
       'Свои профили можно назначать только токенам, которыми вы управляете. Профиль <strong>{id}</strong> принадлежит другому игроку.',
     profileCreationModeInvalid:
       'Неверный режим создания профилей. Допустимо: gm-only, gm-approved, all-users.',
-    profileReviewGmOnly: 'Просматривать черновики на рассмотрении может только Мастер.',
-    profileApproveGmOnly: 'Одобрять черновики профилей может только Мастер.',
-    profileRejectGmOnly: 'Отклонять черновики профилей может только Мастер.',
+    profileReviewGmOnly: 'Просматривать черновики на рассмотрении может только мастер.',
+    profileApproveGmOnly: 'Одобрять черновики профилей может только мастер.',
+    profileRejectGmOnly: 'Отклонять черновики профилей может только мастер.',
     invalidAnimSet: 'Набор анимаций должен быть: north или south.',
     invalidSideNumber: 'Номер стороны должен быть целым положительным числом (1 или больше).',
     noDrafts: 'Нет черновиков профилей на рассмотрении.',
@@ -138,7 +138,7 @@ const TRANSLATION = {
     profileSideSet: 'Профиль <strong>{id}</strong>: {state}/{animSet} → сторона {number}.',
     profileRenamed: 'Профиль <strong>{id}</strong> переименован в <strong>{name}</strong>.',
     profileDeleted: 'Профиль <strong>{id}</strong> удалён.',
-    profileDraftSubmitted: 'Черновик профиля <strong>{id}</strong> отправлен Мастеру на одобрение.',
+    profileDraftSubmitted: 'Черновик профиля <strong>{id}</strong> отправлен мастеру на одобрение.',
     profileDraftApproved:
       'Черновик профиля <strong>{id}</strong> одобрен и добавлен в активные профили.',
     profileDraftRejected: 'Черновик профиля <strong>{id}</strong> отклонён.',
@@ -160,7 +160,7 @@ const TRANSLATION = {
     off: 'Выкл.',
     showReadyMessage: {
       label: 'Показывать сообщение о готовности при загрузке',
-      desc: 'При каждом запуске песочницы API шепчет Мастеру короткую карточку с кнопками Меню, Справка и Настройки.',
+      desc: 'При каждом запуске песочницы API шепчет мастеру короткую карточку с кнопками Меню, Справка и Настройки.',
     },
     moreInHelp: 'Все команды и настройки перечислены в раздаточном материале со справкой.',
   },
@@ -213,7 +213,7 @@ const TRANSLATION = {
     settings: 'Настройки',
     hideReady: 'Скрыть при загрузке',
     installMacro: 'Установить макрос',
-    helpHandout: 'Открыть справку',
+    helpHandout: 'Открыть раздаточный материал «Справка»',
   },
   ready: {
     body: '<strong>A.D.A.M. {version}</strong> готов.',
@@ -233,7 +233,7 @@ const TRANSLATION = {
     },
     settings: {
       heading: 'Настройки',
-      body: 'Менять настройки может только Мастер. Большинство из них также можно задать в параметрах One-Click мода.',
+      body: 'Менять настройки может только мастер. Большинство из них также можно задать в параметрах One-Click мода.',
       colSetting: 'Настройка',
       colCommand: 'Команда',
       colDefault: 'По умолчанию',
@@ -272,7 +272,7 @@ const TRANSLATION = {
       menu: 'Открыть пульт управления A.D.A.M. для выбранного токена.',
     },
     config: {
-      title: 'Настройки (Мастер)',
+      title: 'Настройки (мастер)',
       show: 'Показать текущие настройки.',
       gridSize: 'Пикселей в клетке сетки (по умолчанию: 70).',
       moveDistance: 'Клеток за одно перемещение (по умолчанию: 1).',
@@ -296,19 +296,19 @@ const TRANSLATION = {
       remove: 'Снять профиль с выбранного токена.',
     },
     drafts: {
-      title: 'Черновики на одобрение Мастера',
-      draft: 'Отправить черновик профиля Мастеру на рассмотрение.',
+      title: 'Черновики на одобрение мастера',
+      draft: 'Отправить черновик профиля мастеру на рассмотрение.',
       draftSide: 'Выбрать сторону для состояния и поворота в черновике.',
-      review: 'Показать черновики, ждущие рассмотрения (только Мастер).',
-      approve: 'Одобрить черновик (только Мастер).',
-      reject: 'Отклонить черновик (только Мастер).',
+      review: 'Показать черновики, ждущие рассмотрения (только мастер).',
+      approve: 'Одобрить черновик (только мастер).',
+      reject: 'Отклонить черновик (только мастер).',
     },
     info: {
       title: 'Сведения',
       version: 'Показать версию.',
       credits: 'Показать авторов.',
       help: 'Показать эту справку.',
-      installMacro: 'Установить макрос ADAM-Menu (только Мастер).',
+      installMacro: 'Установить макрос ADAM-Menu (только мастер).',
     },
     simon: {
       title: 'Шуточный псевдоним',

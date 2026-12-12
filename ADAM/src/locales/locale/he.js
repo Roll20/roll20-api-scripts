@@ -1,8 +1,8 @@
 const TRANSLATION = {
   titles: {
     error: 'שגיאה',
-    noTokenSelected: 'לא נבחר טוקן',
-    tokenError: 'שגיאת טוקן',
+    noTokenSelected: 'לא נבחר אסימון',
+    tokenError: 'שגיאת אסימון',
     missingDirection: 'חסר כיוון',
     invalidDirection: 'כיוון לא תקין',
     missingState: 'חסר מצב',
@@ -28,7 +28,7 @@ const TRANSLATION = {
     adamsHelp: 'עזרה ל-A.D.A.M.',
     adamsSettings: 'הגדרות A.D.A.M.',
     profiles: 'פרופילים מוגדרים',
-    tokenProfile: 'פרופיל הטוקן',
+    tokenProfile: 'פרופיל האסימון',
     success: 'בוצע',
     langSet: 'השפה הוגדרה',
     langInvalid: 'שפה לא תקינה',
@@ -45,10 +45,10 @@ const TRANSLATION = {
     welcome: 'ברוכים הבאים ל-A.D.A.M.',
   },
   errors: {
-    noTokenSelected: 'לא נבחר טוקן. בחרו קודם טוקן, ואז לחצו על כפתור כיוון.',
-    noTokenSelectedStill: 'עדיין לא נבחר טוקן.',
-    noTokenSelectedPersistent: 'ההתמדה שלכם מעוררת הערכה. אבל קודם בחרו טוקן.',
-    tokenNotFound: 'הטוקן שנבחר לא נמצא.',
+    noTokenSelected: 'לא נבחר אסימון. בחרו קודם אסימון, ואז לחצו על כפתור כיוון.',
+    noTokenSelectedStill: 'עדיין לא נבחר אסימון.',
+    noTokenSelectedPersistent: 'ההתמדה שלכם מעוררת הערכה. אבל קודם בחרו אסימון.',
+    tokenNotFound: 'האסימון שנבחר לא נמצא.',
     missingDirection:
       'ציינו כיוון. דוגמה: <code>!adam --move n</code><br><em>כיוונים: n, ne, e, se, s, sw, w, nw</em>',
     invalidDirection:
@@ -103,9 +103,9 @@ const TRANSLATION = {
     profileNotOwned: 'הפרופיל <strong>{id}</strong> אינו שלכם, ולכן אי אפשר לשנות אותו.',
     profileModeRequiresDraft:
       'במשחק הזה יצירת פרופיל דורשת אישור של המנחה. השתמשו ב-<code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code> כדי לשלוח טיוטה.',
-    profileAssignNoControl: 'אפשר להקצות פרופילים אישיים רק לטוקנים שבשליטתכם.',
+    profileAssignNoControl: 'אפשר להקצות פרופילים אישיים רק לאסימונים שבשליטתכם.',
     profileAssignNotOwned:
-      'אפשר להקצות את הפרופילים שלכם רק לטוקנים שבשליטתכם. הפרופיל <strong>{id}</strong> שייך לשחקן אחר.',
+      'אפשר להקצות את הפרופילים שלכם רק לאסימונים שבשליטתכם. הפרופיל <strong>{id}</strong> שייך לשחקן אחר.',
     profileCreationModeInvalid:
       'מצב יצירת פרופילים לא תקין. ערכים תקינים: gm-only, gm-approved, all-users.',
     profileReviewGmOnly: 'רק המנחה יכול לעבור על טיוטות שממתינות לאישור.',
@@ -159,11 +159,11 @@ const TRANSLATION = {
       label: 'הצגת הודעת מוכנות בטעינה',
       desc: 'שולח למנחה בלחישה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל פעם שארגז החול של ה-API מופעל.',
     },
-    moreInHelp: 'דף העזרה מפרט את כל הפקודות וההגדרות.',
+    moreInHelp: 'דף המידע של העזרה מפרט את כל הפקודות וההגדרות.',
   },
   profiles: {
-    none: 'לא הוגדרו פרופילים לטוקנים מונפשים.',
-    noProfile: 'לטוקן שנבחר לא הוקצה פרופיל.',
+    none: 'לא הוגדרו פרופילים לאסימונים מונפשים.',
+    noProfile: 'לאסימון שנבחר לא הוקצה פרופיל.',
     id: 'מזהה פרופיל',
     displayName: 'שם תצוגה',
     mappedStates: 'מצבים ממופים',
@@ -210,18 +210,18 @@ const TRANSLATION = {
     settings: 'הגדרות',
     hideReady: 'הסתרה בטעינה',
     installMacro: 'התקנת מאקרו',
-    helpHandout: 'פתיחת דף העזרה',
+    helpHandout: 'פתיחת דף המידע של העזרה',
   },
   ready: {
     body: '<strong>A.D.A.M. {version}</strong> מוכן.',
     hint: 'כדי לראות כרטיס מוכנות קצר בכל פעם שארגז החול של ה-API מופעל, הפעילו את "{setting}" בהגדרות.',
   },
   welcome: {
-    body: '<strong>A.D.A.M. {version}</strong> מוכן. בחרו טוקן ופתחו את התפריט כדי להזיז אותו, לסובב אותו ולהנפיש אותו, או התקינו את המאקרו ADAM-Menu בשביל השחקנים שלכם.',
+    body: '<strong>A.D.A.M. {version}</strong> מוכן. בחרו אסימון ופתחו את התפריט כדי להזיז אותו, לסובב אותו ולהנפיש אותו, או התקינו את המאקרו ADAM-Menu בשביל השחקנים שלכם.',
   },
   handout: {
     intro:
-      'A.D.A.M. מזיז, מסובב ומנפיש טוקנים באמצעות פקודות צ׳אט, תפריט לוח הבקרה או כפתורים ברשומות היומן שלכם.',
+      'A.D.A.M. מזיז, מסובב ומנפיש אסימונים באמצעות פקודות צ׳אט, תפריט לוח הבקרה או כפתורים ברשומות היומן שלכם.',
     commands: {
       heading: 'פקודות',
       note: 'הקלידו את הפקודות בדיוק כפי שהן מופיעות: המילים שלהן נשארות באנגלית בכל השפות.',
@@ -245,35 +245,35 @@ const TRANSLATION = {
     },
   },
   names: {
-    token: 'טוקן',
-    unknownToken: 'טוקן לא מוכר',
+    token: 'אסימון',
+    unknownToken: 'אסימון לא מוכר',
   },
   reference: {
     movement: {
       title: 'תנועה',
       note: 'כיוונים: {directions} (או שמות מלאים: north, northeast וכו׳)',
-      move: 'מזיז את הטוקן שנבחר צעד אחד.',
+      move: 'מזיז את האסימון שנבחר צעד אחד.',
     },
     facing: {
       title: 'כיוון פנייה',
-      face: 'מסובב את הטוקן בלי להזיז אותו.',
+      face: 'מסובב את האסימון בלי להזיז אותו.',
     },
     state: {
       title: 'מצב',
       note: 'מצבים: {states}',
-      state: 'קובע את מצב התנועה או הפעולה של הטוקן.',
+      state: 'קובע את מצב התנועה או הפעולה של האסימון.',
       action: 'שם נוסף לאפשרות <code>--state</code>. מקבל גם spellcast ו-mage-hand.',
     },
     menu: {
       title: 'תפריט',
-      menu: 'פותח את לוח הבקרה של A.D.A.M. לטוקן שנבחר.',
+      menu: 'פותח את לוח הבקרה של A.D.A.M. לאסימון שנבחר.',
     },
     config: {
       title: 'הגדרות (מנחה)',
       show: 'מציג את ההגדרות הנוכחיות.',
       gridSize: 'פיקסלים למשבצת ברשת (ברירת מחדל: 70).',
       moveDistance: 'משבצות לכל תנועה (ברירת מחדל: 1).',
-      autoFace: 'מסובב את הטוקן כשהוא זז (ברירת מחדל: on).',
+      autoFace: 'מסובב את האסימון כשהוא זז (ברירת מחדל: on).',
       humour: 'תשובות ביצי פסחא (ברירת מחדל: on).',
       language: 'שפת ההודעות (לדוגמה fr, de, ja).',
       profileCreationMode:
@@ -281,16 +281,16 @@ const TRANSLATION = {
       reset: 'מחזיר את כל ההגדרות לברירת המחדל.',
     },
     profiles: {
-      title: 'פרופילים לטוקנים מונפשים',
-      note: 'פרופיל מקשר את המצב וכיוון הפנייה של טוקן לצדדים של טוקן טבלה מתגלגלת (rollable table).',
+      title: 'פרופילים לאסימונים מונפשים',
+      note: 'פרופיל מקשר את המצב וכיוון הפנייה של אסימון לצדדים של אסימון טבלה מתגלגלת (rollable table).',
       list: 'מציג את כל הפרופילים.',
-      show: 'מציג את הפרופיל של הטוקן שנבחר.',
+      show: 'מציג את הפרופיל של האסימון שנבחר.',
       create: 'יוצר פרופיל חדש וריק.',
       editSide: 'בוחר איזה צד יוצג למצב ולכיוון פנייה.',
       rename: 'משנה את שם הפרופיל.',
       delete: 'מוחק פרופיל.',
-      assign: 'מקצה פרופיל לטוקן שנבחר.',
-      remove: 'מסיר את הפרופיל מהטוקן שנבחר.',
+      assign: 'מקצה פרופיל לאסימון שנבחר.',
+      remove: 'מסיר את הפרופיל מהאסימון שנבחר.',
     },
     drafts: {
       title: 'טיוטות לאישור המנחה',

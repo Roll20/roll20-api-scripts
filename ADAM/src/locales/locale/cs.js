@@ -1,8 +1,8 @@
 const TRANSLATION = {
   titles: {
     error: 'Chyba',
-    noTokenSelected: 'Není vybrán žádný token',
-    tokenError: 'Chyba tokenu',
+    noTokenSelected: 'Není vybrán žádný žeton',
+    tokenError: 'Chyba žetonu',
     missingDirection: 'Chybí směr',
     invalidDirection: 'Neplatný směr',
     missingState: 'Chybí stav',
@@ -28,7 +28,7 @@ const TRANSLATION = {
     adamsHelp: 'Nápověda A.D.A.M.',
     adamsSettings: 'Nastavení A.D.A.M.',
     profiles: 'Nastavené profily',
-    tokenProfile: 'Profil tokenu',
+    tokenProfile: 'Profil žetonu',
     success: 'Hotovo',
     langSet: 'Jazyk nastaven',
     langInvalid: 'Neplatný jazyk',
@@ -46,10 +46,10 @@ const TRANSLATION = {
   },
   errors: {
     noTokenSelected:
-      'Není vybrán žádný token. Nejprve prosím vyberte token a poté klikněte na tlačítko směru.',
-    noTokenSelectedStill: 'Stále není vybrán žádný token.',
-    noTokenSelectedPersistent: 'Obdivuji vaši vytrvalost. Nejprve vyberte token.',
-    tokenNotFound: 'Vybraný token nebyl nalezen.',
+      'Není vybrán žádný žeton. Nejprve prosím vyberte žeton a poté klikněte na tlačítko směru.',
+    noTokenSelectedStill: 'Stále není vybrán žádný žeton.',
+    noTokenSelectedPersistent: 'Obdivuji vaši vytrvalost. Nejprve vyberte žeton.',
+    tokenNotFound: 'Vybraný žeton nebyl nalezen.',
     missingDirection:
       'Zadejte prosím směr. Příklad: <code>!adam --move n</code><br><em>Směry: n, ne, e, se, s, sw, w, nw</em>',
     invalidDirection:
@@ -105,9 +105,9 @@ const TRANSLATION = {
     profileNotOwned: 'Profil <strong>{id}</strong> vám nepatří a nemůžete jej upravovat.',
     profileModeRequiresDraft:
       'V této hře vyžaduje vytvoření profilu schválení PJ. Koncept odešlete pomocí <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
-    profileAssignNoControl: 'Osobní profily můžete přiřazovat pouze tokenům, které ovládáte.',
+    profileAssignNoControl: 'Osobní profily můžete přiřazovat pouze žetonům, které ovládáte.',
     profileAssignNotOwned:
-      'Své vlastní profily můžete přiřazovat pouze tokenům, které ovládáte. Profil <strong>{id}</strong> patří jinému hráči.',
+      'Své vlastní profily můžete přiřazovat pouze žetonům, které ovládáte. Profil <strong>{id}</strong> patří jinému hráči.',
     profileCreationModeInvalid:
       'Neplatný režim vytváření profilů. Platné: gm-only, gm-approved, all-users.',
     profileReviewGmOnly: 'Čekající koncepty může procházet pouze PJ.',
@@ -128,11 +128,11 @@ const TRANSLATION = {
   },
   confirm: {
     facing: '<strong>{token}</strong> je nyní natočen směrem <strong>{direction}</strong>.',
-    stateSet: 'Stav tokenu <strong>{token}</strong> nastaven na <strong>{state}</strong>.',
+    stateSet: 'Stav žetonu <strong>{token}</strong> nastaven na <strong>{state}</strong>.',
     actionSet:
       '<strong>{token}</strong> akce: <strong>{action}</strong> → stav: <strong>{state}</strong>.',
-    profileAssigned: 'Profil <strong>{id}</strong> přiřazen tokenu <strong>{token}</strong>.',
-    profileRemoved: 'Profil odebrán z tokenu <strong>{token}</strong>.',
+    profileAssigned: 'Profil <strong>{id}</strong> přiřazen žetonu <strong>{token}</strong>.',
+    profileRemoved: 'Profil odebrán z žetonu <strong>{token}</strong>.',
     profileCreated: 'Profil <strong>{id}</strong> byl vytvořen.',
     profileSideSet: 'Profil <strong>{id}</strong>: {state}/{animSet} → strana {number}.',
     profileRenamed: 'Profil <strong>{id}</strong> byl přejmenován na <strong>{name}</strong>.',
@@ -165,8 +165,8 @@ const TRANSLATION = {
     moreInHelp: 'Podklad Nápověda obsahuje všechny příkazy a nastavení.',
   },
   profiles: {
-    none: 'Nejsou nastaveny žádné profily animovaných tokenů.',
-    noProfile: 'Vybraný token nemá přiřazen žádný profil.',
+    none: 'Nejsou nastaveny žádné profily animovaných žetonů.',
+    noProfile: 'Vybraný žeton nemá přiřazen žádný profil.',
     id: 'ID profilu',
     displayName: 'Zobrazovaný název',
     mappedStates: 'Přiřazené stavy',
@@ -220,11 +220,11 @@ const TRANSLATION = {
     hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
   },
   welcome: {
-    body: '<strong>A.D.A.M. {version}</strong> je připraven. Vyberte token a otevřete nabídku, abyste jím mohli pohybovat, natáčet jej a animovat, nebo nainstalujte svým hráčům makro ADAM-Menu.',
+    body: '<strong>A.D.A.M. {version}</strong> je připraven. Vyberte žeton a otevřete nabídku, abyste jím mohli pohybovat, natáčet jej a animovat, nebo nainstalujte svým hráčům makro ADAM-Menu.',
   },
   handout: {
     intro:
-      'A.D.A.M. pohybuje tokeny, natáčí je a animuje pomocí příkazů v chatu, nabídky ovládacího panelu nebo tlačítek ve vašich vlastních položkách deníku.',
+      'A.D.A.M. pohybuje žetony, natáčí je a animuje pomocí příkazů v chatu, nabídky ovládacího panelu nebo tlačítek ve vašich vlastních položkách deníku.',
     commands: {
       heading: 'Příkazy',
       note: 'Příkazy pište přesně tak, jak jsou uvedeny: jejich slova zůstávají ve všech jazycích anglicky.',
@@ -248,35 +248,35 @@ const TRANSLATION = {
     },
   },
   names: {
-    token: 'Token',
-    unknownToken: 'Neznámý token',
+    token: 'Žeton',
+    unknownToken: 'Neznámý žeton',
   },
   reference: {
     movement: {
       title: 'Pohyb',
       note: 'Směry: {directions} (nebo celé názvy: north, northeast atd.)',
-      move: 'Posune vybraný token o jeden krok.',
+      move: 'Posune vybraný žeton o jeden krok.',
     },
     facing: {
       title: 'Natočení',
-      face: 'Natočí token, aniž by se pohnul.',
+      face: 'Natočí žeton, aniž by se pohnul.',
     },
     state: {
       title: 'Stav',
       note: 'Stavy: {states}',
-      state: 'Nastaví tokenu stav pohybu nebo akce.',
+      state: 'Nastaví žetonu stav pohybu nebo akce.',
       action: 'Jiný název pro <code>--state</code>. Přijímá také spellcast a mage-hand.',
     },
     menu: {
       title: 'Nabídka',
-      menu: 'Otevře ovládací panel A.D.A.M. pro vybraný token.',
+      menu: 'Otevře ovládací panel A.D.A.M. pro vybraný žeton.',
     },
     config: {
       title: 'Nastavení (PJ)',
       show: 'Zobrazí aktuální nastavení.',
       gridSize: 'Počet pixelů na políčko mřížky (výchozí: 70).',
       moveDistance: 'Počet políček na jeden pohyb (výchozí: 1).',
-      autoFace: 'Natáčí token při pohybu (výchozí: on).',
+      autoFace: 'Natáčí žeton při pohybu (výchozí: on).',
       humour: 'Vtipné odpovědi a easter eggy (výchozí: on).',
       language: 'Jazyk zpráv (například fr, de, ja).',
       profileCreationMode:
@@ -284,16 +284,16 @@ const TRANSLATION = {
       reset: 'Vrátí všechna nastavení na výchozí hodnoty.',
     },
     profiles: {
-      title: 'Profily animovaných tokenů',
-      note: 'Profil propojuje stav a natočení tokenu se stranami tokenu z náhodné tabulky.',
+      title: 'Profily animovaných žetonů',
+      note: 'Profil propojuje stav a natočení žetonu se stranami žetonu z náhodné tabulky.',
       list: 'Vypíše všechny profily.',
-      show: 'Zobrazí profil vybraného tokenu.',
+      show: 'Zobrazí profil vybraného žetonu.',
       create: 'Vytvoří nový, prázdný profil.',
       editSide: 'Vybere stranu zobrazenou pro daný stav a natočení.',
       rename: 'Přejmenuje profil.',
       delete: 'Smaže profil.',
-      assign: 'Přiřadí vybranému tokenu profil.',
-      remove: 'Odebere profil z vybraného tokenu.',
+      assign: 'Přiřadí vybranému žetonu profil.',
+      remove: 'Odebere profil z vybraného žetonu.',
     },
     drafts: {
       title: 'Koncepty ke schválení PJ',

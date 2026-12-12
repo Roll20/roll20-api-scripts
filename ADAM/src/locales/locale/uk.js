@@ -57,11 +57,11 @@ const TRANSLATION = {
     invalidState: 'Невідомий стан: <strong>{value}</strong><br><br>Допустимі: {states}',
     missingAction: 'Вкажіть дію. Приклади: help, spellcast, rage, dash, sneak, idle, combat',
     invalidAction: 'Невідома дія: <strong>{value}</strong><br><br>Відомі дії: {actions}',
-    accessDeniedConfig: 'Змінювати налаштування може лише Майстер.',
-    accessDeniedProfileAssign: 'Призначати профілі може лише Майстер.',
-    accessDeniedProfileRemove: 'Знімати профілі може лише Майстер.',
-    accessDeniedMacro: 'Встановлювати макроси може лише Майстер.',
-    accessDeniedReset: 'Скидати налаштування може лише Майстер.',
+    accessDeniedConfig: 'Змінювати налаштування може лише майстер.',
+    accessDeniedProfileAssign: 'Призначати профілі може лише майстер.',
+    accessDeniedProfileRemove: 'Знімати профілі може лише майстер.',
+    accessDeniedMacro: 'Встановлювати макроси може лише майстер.',
+    accessDeniedReset: 'Скидати налаштування може лише майстер.',
     unknownCommand:
       'Невідома команда. Введіть <code>!adam --help</code>, щоб переглянути список доступних команд.',
     moveFailed: 'Не вдалося перемістити токен.',
@@ -95,22 +95,22 @@ const TRANSLATION = {
       'Використання: <code>!adam --profile draft-side &lt;profileId&gt; &lt;state&gt; &lt;north|south&gt; &lt;number&gt;</code>',
     profileDraftNotFound:
       'Для <strong>{id}</strong> немає чернетки на розгляді. Надішліть її командою <code>!adam --profile draft</code>.',
-    profileGmOnly: 'Створювати профілі може лише Майстер.',
-    profileEditGmOnly: 'Змінювати цей профіль може лише Майстер.',
-    profileDeleteGmOnly: 'Видаляти цей профіль може лише Майстер.',
+    profileGmOnly: 'Створювати профілі може лише майстер.',
+    profileEditGmOnly: 'Змінювати цей профіль може лише майстер.',
+    profileDeleteGmOnly: 'Видаляти цей профіль може лише майстер.',
     profileGlobalReadOnly:
-      'Профіль <strong>{id}</strong> — глобальний, змінювати його може лише Майстер.',
+      'Профіль <strong>{id}</strong> — глобальний, змінювати його може лише майстер.',
     profileNotOwned: 'Ви не власник профілю <strong>{id}</strong> і не можете його змінювати.',
     profileModeRequiresDraft:
-      'У цій грі для створення профілю потрібне схвалення Майстра. Надішліть чернетку командою <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
+      'У цій грі для створення профілю потрібне схвалення майстра. Надішліть чернетку командою <code>!adam --profile draft &lt;id&gt; &lt;name&gt;</code>.',
     profileAssignNoControl: 'Особисті профілі можна призначати лише токенам, якими ви керуєте.',
     profileAssignNotOwned:
       'Власні профілі можна призначати лише токенам, якими ви керуєте. Профіль <strong>{id}</strong> належить іншому гравцеві.',
     profileCreationModeInvalid:
       'Неправильний режим створення профілів. Допустимі: gm-only, gm-approved, all-users.',
-    profileReviewGmOnly: 'Переглядати чернетки на розгляді може лише Майстер.',
-    profileApproveGmOnly: 'Схвалювати чернетки профілів може лише Майстер.',
-    profileRejectGmOnly: 'Відхиляти чернетки профілів може лише Майстер.',
+    profileReviewGmOnly: 'Переглядати чернетки на розгляді може лише майстер.',
+    profileApproveGmOnly: 'Схвалювати чернетки профілів може лише майстер.',
+    profileRejectGmOnly: 'Відхиляти чернетки профілів може лише майстер.',
     invalidAnimSet: 'Набір анімацій має бути: north або south.',
     invalidSideNumber: 'Номер сторони має бути цілим додатним числом (1 або більше).',
     noDrafts: 'Немає чернеток профілів на розгляді.',
@@ -137,7 +137,7 @@ const TRANSLATION = {
     profileRenamed: 'Профіль <strong>{id}</strong> перейменовано на <strong>{name}</strong>.',
     profileDeleted: 'Профіль <strong>{id}</strong> видалено.',
     profileDraftSubmitted:
-      'Чернетку профілю <strong>{id}</strong> надіслано Майстрові на схвалення.',
+      'Чернетку профілю <strong>{id}</strong> надіслано майстрові на схвалення.',
     profileDraftApproved:
       'Чернетку профілю <strong>{id}</strong> схвалено та додано до активних профілів.',
     profileDraftRejected: 'Чернетку профілю <strong>{id}</strong> відхилено.',
@@ -160,7 +160,7 @@ const TRANSLATION = {
     off: 'Вимк.',
     showReadyMessage: {
       label: 'Показувати повідомлення про готовність під час завантаження',
-      desc: 'Під час кожного запуску пісочниці API шепоче Майстрові коротку картку з кнопками Меню, Довідка та Налаштування.',
+      desc: 'Під час кожного запуску пісочниці API шепоче майстрові коротку картку з кнопками Меню, Довідка та Налаштування.',
     },
     moreInHelp: 'Усі команди й налаштування наведено в роздатковому матеріалі з довідкою.',
   },
@@ -213,7 +213,7 @@ const TRANSLATION = {
     settings: 'Налаштування',
     hideReady: 'Сховати під час завантаження',
     installMacro: 'Встановити макрос',
-    helpHandout: 'Відкрити довідку',
+    helpHandout: 'Відкрити роздатковий матеріал «Довідка»',
   },
   ready: {
     body: '<strong>A.D.A.M. {version}</strong> готовий.',
@@ -233,7 +233,7 @@ const TRANSLATION = {
     },
     settings: {
       heading: 'Налаштування',
-      body: 'Змінювати налаштування може лише Майстер. Більшість із них також можна задати в параметрах One-Click мода.',
+      body: 'Змінювати налаштування може лише майстер. Більшість із них також можна задати в параметрах One-Click мода.',
       colSetting: 'Налаштування',
       colCommand: 'Команда',
       colDefault: 'Типово',
@@ -272,7 +272,7 @@ const TRANSLATION = {
       menu: 'Відкрити пульт керування A.D.A.M. для вибраного токена.',
     },
     config: {
-      title: 'Налаштування (Майстер)',
+      title: 'Налаштування (майстер)',
       show: 'Показати поточні налаштування.',
       gridSize: 'Пікселів у клітинці сітки (типово: 70).',
       moveDistance: 'Клітинок за одне переміщення (типово: 1).',
@@ -296,19 +296,19 @@ const TRANSLATION = {
       remove: 'Зняти профіль із вибраного токена.',
     },
     drafts: {
-      title: 'Чернетки на схвалення Майстра',
-      draft: 'Надіслати чернетку профілю Майстрові на розгляд.',
+      title: 'Чернетки на схвалення майстра',
+      draft: 'Надіслати чернетку профілю майстрові на розгляд.',
       draftSide: 'Вибрати сторону для стану й повороту в чернетці.',
-      review: 'Показати чернетки, що чекають на розгляд (лише Майстер).',
-      approve: 'Схвалити чернетку (лише Майстер).',
-      reject: 'Відхилити чернетку (лише Майстер).',
+      review: 'Показати чернетки, що чекають на розгляд (лише майстер).',
+      approve: 'Схвалити чернетку (лише майстер).',
+      reject: 'Відхилити чернетку (лише майстер).',
     },
     info: {
       title: 'Відомості',
       version: 'Показати версію.',
       credits: 'Показати авторів.',
       help: 'Показати цю довідку.',
-      installMacro: 'Встановити макрос ADAM-Menu (лише Майстер).',
+      installMacro: 'Встановити макрос ADAM-Menu (лише майстер).',
     },
     simon: {
       title: 'Жартівливий псевдонім',
