@@ -19,7 +19,7 @@ SmartAoE gets spell templates for common area spells, the house look shared by M
 ### Changed
 
 - **Messages and chat cards use the house style**: dark slate with light text, so they read the same in Roll20's light and dark themes, SmartAoE's orange accent and the SmartAoE icon in the card header. Problems show in a red box. The results card's `--titleCardBackground`, `--tableBGColor` and other style parameters still work.
-- **Buttons line up.** In every card and the Help handout, buttons in a grid or a column are the same width and height, whatever their label or language: long labels wrap inside the button, the settings buttons share one column, and the results card's P/F buttons fill their column.
+- **Buttons line up.** In every card and the Help handout, buttons in a grid or a column are the same width and height, whatever their label or language: long labels wrap inside the button, the settings buttons share one column, and the results card's P/F buttons fill their column. The results card's Roll, P/F and Damage columns are a little wider, taken from the name column, so their headings fit in every language.
 - **The Help handout** is rebuilt in the same style and in the chosen language, with the spell templates, settings and languages.
 - `--instant|false` now turns `--instant` off, so it can undo a template's `--instant|true`.
 

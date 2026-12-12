@@ -5,7 +5,7 @@
  * Name: SmartAoE
  * Script: SmartAoE.js
  * Version: 1.1.0
- * Built: 2026-12-12T03:33:34.274Z
+ * Built: 2026-12-12T04:06:08.076Z
  */
 /* global on log state sendChat sendPing getObj findObjs createObj Campaign playerIsGM spawnFx spawnFxBetweenPoints toBack toFront getAttrByName getSheetItem setSheetItem setDefaultTokenForCharacter randomInteger _ libInline */
 const SmartAoEMod = (() => {
@@ -3247,7 +3247,7 @@ const SmartAoEMod = (() => {
     },
     card: {
       target: 'Kohde',
-      roll: 'Heitto',
+      roll: 'Heit.',
       passFail: 'O/E?',
       damage: 'Vah.',
       dmg: 'Vah.:',
@@ -5392,7 +5392,7 @@ const SmartAoEMod = (() => {
     },
     card: {
       target: 'Célpont',
-      roll: 'Dobás',
+      roll: 'Dob.',
       passFail: 'S/B?',
       damage: 'Sebz.',
       dmg: 'Sebz.:',
@@ -6265,7 +6265,7 @@ const SmartAoEMod = (() => {
     },
     card: {
       target: '対象',
-      roll: 'ロール',
+      roll: '出目',
       passFail: '成/失',
       damage: 'ダメージ',
       dmg: 'ダメージ：',
@@ -8778,7 +8778,7 @@ const SmartAoEMod = (() => {
     card: {
       target: 'Objetivo',
       roll: 'Tir.',
-      passFail: '¿É/F?',
+      passFail: 'É/F',
       damage: 'Daño',
       dmg: 'Daño:',
       pass: 'É',
@@ -10055,7 +10055,7 @@ const SmartAoEMod = (() => {
     },
     card: {
       target: 'Ціль',
-      roll: 'Кидок',
+      roll: 'Кид.',
       passFail: 'У/П?',
       damage: 'Шкода',
       dmg: 'Шк.:',
@@ -18467,10 +18467,10 @@ const SmartAoEMod = (() => {
 
     let output =
       `<tr style="background: ${rowBackground}; color:${fontColor}; text-align:center;border-bottom: 1px solid #4f6276;">` +
-      `<td style="width:150px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;">${escapeHtml(tr('card.target'))}</td>` +
-      `<td style="width:30px;text-align:center;font-weight:bold;padding: 2px 2px">${escapeHtml(tr('card.roll'))}</td>` +
-      `<td style="width:40px;text-align:center; font-weight:bold; padding: 2px 2px">${escapeHtml(tr('card.passFail'))}</td>` +
-      `<td style="width:50px;font-weight:bold; padding: 2px 2px">${escapeHtml(tr('card.damage'))}</td>` +
+      `<td style="width:128px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;">${escapeHtml(tr('card.target'))}</td>` +
+      `<td style="width:42px;text-align:center;font-weight:bold;padding: 2px 2px">${escapeHtml(tr('card.roll'))}</td>` +
+      `<td style="width:42px;text-align:center; font-weight:bold; padding: 2px 2px">${escapeHtml(tr('card.passFail'))}</td>` +
+      `<td style="width:58px;font-weight:bold; padding: 2px 2px">${escapeHtml(tr('card.damage'))}</td>` +
       `</tr>`;
     output = replaceStyleInformation(output, cardParameters);
     return output;
@@ -18489,10 +18489,10 @@ const SmartAoEMod = (() => {
       `<div style="${cardDirection()}margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border:!{tableborder}border-radius:!{tableborderradius}">` +
       `<table style="width:270px; border-collapse:collapse; table-layout:fixed; font-size:!{bodyfontsize}; font-family: !{bodyfontface}">` +
       `<tr>` +
-      `<td style="width:150px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;"></td>` +
-      `<td style="width:30px;text-align:center;font-weight:bold;padding: 2px 2px"></td>` +
-      `<td style="width:40px;text-align:center; font-weight:bold; padding: 2px 2px"></td>` +
-      `<td style="width:50px;font-weight:bold; padding: 2px 2px"></td>` +
+      `<td style="width:128px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;"></td>` +
+      `<td style="width:42px;text-align:center;font-weight:bold;padding: 2px 2px"></td>` +
+      `<td style="width:42px;text-align:center; font-weight:bold; padding: 2px 2px"></td>` +
+      `<td style="width:58px;font-weight:bold; padding: 2px 2px"></td>` +
       `</tr>` +
       `${saveRows}` +
       `</table></div></div>`;

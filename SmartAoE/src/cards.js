@@ -158,10 +158,10 @@ export const buildSaveHeaderRow = function (cardParameters) {
 
   let output =
     `<tr style="background: ${rowBackground}; color:${fontColor}; text-align:center;border-bottom: 1px solid #4f6276;">` +
-    `<td style="width:150px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;">${escapeHtml(tr('card.target'))}</td>` +
-    `<td style="width:30px;text-align:center;font-weight:bold;padding: 2px 2px">${escapeHtml(tr('card.roll'))}</td>` +
-    `<td style="width:40px;text-align:center; font-weight:bold; padding: 2px 2px">${escapeHtml(tr('card.passFail'))}</td>` +
-    `<td style="width:50px;font-weight:bold; padding: 2px 2px">${escapeHtml(tr('card.damage'))}</td>` +
+    `<td style="width:128px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;">${escapeHtml(tr('card.target'))}</td>` +
+    `<td style="width:42px;text-align:center;font-weight:bold;padding: 2px 2px">${escapeHtml(tr('card.roll'))}</td>` +
+    `<td style="width:42px;text-align:center; font-weight:bold; padding: 2px 2px">${escapeHtml(tr('card.passFail'))}</td>` +
+    `<td style="width:58px;font-weight:bold; padding: 2px 2px">${escapeHtml(tr('card.damage'))}</td>` +
     `</tr>`;
   output = replaceStyleInformation(output, cardParameters);
   return output;
@@ -180,10 +180,10 @@ export const buildGMOutput = function (saveRows, cardParameters) {
     `<div style="${cardDirection()}margin-left:!{leftmargin};width:272px;background:!{tablebgcolor};color:!{oddrowfontcolor};border:!{tableborder}border-radius:!{tableborderradius}">` +
     `<table style="width:270px; border-collapse:collapse; table-layout:fixed; font-size:!{bodyfontsize}; font-family: !{bodyfontface}">` +
     `<tr>` +
-    `<td style="width:150px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;"></td>` +
-    `<td style="width:30px;text-align:center;font-weight:bold;padding: 2px 2px"></td>` +
-    `<td style="width:40px;text-align:center; font-weight:bold; padding: 2px 2px"></td>` +
-    `<td style="width:50px;font-weight:bold; padding: 2px 2px"></td>` +
+    `<td style="width:128px;padding:3px;width:85%;vertical-align:middle;text-align:${startSide()};font-weight:bolder;"></td>` +
+    `<td style="width:42px;text-align:center;font-weight:bold;padding: 2px 2px"></td>` +
+    `<td style="width:42px;text-align:center; font-weight:bold; padding: 2px 2px"></td>` +
+    `<td style="width:58px;font-weight:bold; padding: 2px 2px"></td>` +
     `</tr>` +
     `${saveRows}` +
     `</table></div></div>`;
