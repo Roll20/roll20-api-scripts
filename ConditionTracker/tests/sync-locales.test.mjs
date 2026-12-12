@@ -102,6 +102,29 @@ test('only what a language is missing is translated; the rest is left as it was'
   assert.equal(text('de'), german);
 });
 
+test('what English lost is dropped even when nothing needs translating', async () => {
+  languages({
+    'en-US': ENGLISH,
+    de: { ...GERMAN, old: 'Alt', rows: { ...GERMAN.rows, gone: 'x' } },
+  });
+  const { status, said, sent } = sync('--yes');
+  assert.equal(status, 0, said);
+  assert.deepEqual(sent, []);
+  assert.match(said, /de: missing 0, translated 0, pruned 2/);
+  assert.deepEqual(await load('de'), GERMAN);
+});
+
+test('a group whose only key is value stays a group', async () => {
+  languages({
+    'en-US': { ...ENGLISH, c: { value: 'V' }, d: { value: 'Day' } },
+    de: { ...GERMAN, c: { value: 'W' } },
+  });
+  const { status, said, sent } = sync('--yes');
+  assert.equal(status, 0, said);
+  assert.deepEqual(sent, ['de|Day']);
+  assert.deepEqual(await load('de'), { ...GERMAN, c: { value: 'W' }, d: { value: 'de:day' } });
+});
+
 test('placeholders, commands and <angle> names are hidden from the translator', async () => {
   languages({
     'en-US': { text: 'Use --menu &lt;id&gt; for {name} and {name}' },
