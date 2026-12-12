@@ -49,7 +49,6 @@ const TRANSLATION = {
     calibrate: 'Calibrar',
     calibrateReset: 'Redefinir calibração',
     help: 'Ajuda',
-    change: 'Alterar',
     menu: 'Menu',
     clearOverrides: 'Limpar substituições',
     confirmReset: 'Sim, remover todos os hexágonos',
@@ -212,8 +211,6 @@ const TRANSLATION = {
       'Os seus mapas de hexágonos do Hexploration 1.x foram atualizados. Se este jogo foi copiado de um jogo Legacy, execute Reanalisar em cada página com mapa de hexágonos.',
     pruned:
       'Hexágonos guardados que já não existem e foram esquecidos: {dropped}. Se este jogo ou página tiver sido copiado, execute Reanalisar na página para recuperar os seus hexágonos.',
-    readyHint:
-      'Escreva !hexploration para abrir o menu ou abra o folheto "Hexploration - Command Deck".',
   },
   warnings: {
     foregroundUnavailable:
@@ -294,8 +291,6 @@ const TRANSLATION = {
       'Desenhe formas à volta de uma área, selecione-as e preencha. Desfazer reverte o último preenchimento.',
     revealDesc:
       'Selecione hexágonos, formas ou fichas para os revelar ou voltar a cobrir. Explorar revela à volta das fichas selecionadas como se se tivessem movido.',
-    locationsDesc:
-      'Selecione fichas para as ocultar como locais sob hexágonos. Selecione hexágonos ou fichas para nomear um hexágono.',
     placesDesc:
       'Selecione fichas ou pioneses para os ocultar como locais; selecione hexágonos para um lugar oculto com mira do mestre; selecione uma ficha de casa ou navio para a tornar exploradora.',
     toolsDesc:

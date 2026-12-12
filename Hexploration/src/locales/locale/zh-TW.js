@@ -48,7 +48,6 @@ const TRANSLATION = {
     calibrate: '校準',
     calibrateReset: '重置校準',
     help: '說明',
-    change: '變更',
     menu: '選單',
     clearOverrides: '清除覆寫',
     confirmReset: '是，移除所有六角格',
@@ -206,7 +205,6 @@ const TRANSLATION = {
       '您的 Hexploration 1.x 六角格地圖已升級。如果此遊戲是從 Legacy 遊戲複製而來，請在每個六角格地圖頁面上執行「重新掃描」。',
     pruned:
       '已不存在而被遺忘的已儲存六角格：{dropped}。如果此遊戲或頁面是複製而來，請在該頁面上執行「重新掃描」，以重新取回其六角格。',
-    readyHint: '輸入 !hexploration 開啟選單，或開啟 "Hexploration - Command Deck" 講義。',
   },
   warnings: {
     foregroundUnavailable: '此遊戲不支援在前景層上繪製，因此六角格改為繪製在令牌層上。',
@@ -278,7 +276,6 @@ const TRANSLATION = {
     drawDesc: '在區域周圍繪製形狀，選取後填充。「撤銷填充」會還原上一次填充。',
     revealDesc:
       '選取六角格、形狀或令牌以揭示或再次覆蓋它們。「探索」會揭示所選令牌的周圍，就像它們已移動過去一樣。',
-    locationsDesc: '選取令牌，將其作為地點隱藏在六角格下。選取六角格或令牌，為六角格命名。',
     placesDesc:
       '選取令牌或圖釘，將其作為地點隱藏；選取六角格，建立帶有 GM 準星的隱藏地點；選取房屋或船隻令牌，使其成為探索者。',
     toolsDesc: '設定、頁面覆蓋、狀態、重新掃描複製的頁面和校準網格。',

@@ -49,7 +49,6 @@ const TRANSLATION = {
     calibrate: 'Calibrer',
     calibrateReset: 'Réinitialiser le calibrage',
     help: 'Aide',
-    change: 'Modifier',
     menu: 'Menu',
     clearOverrides: 'Effacer les remplacements',
     confirmReset: 'Oui, supprimer tous les hexagones',
@@ -211,8 +210,6 @@ const TRANSLATION = {
       "Vos cartes hexagonales Hexploration 1.x ont été mises à niveau. Si ce jeu a été copié à partir d'un jeu Legacy, lancez une nouvelle analyse sur chaque page de carte hexagonale.",
     pruned:
       "Hexagones enregistrés qui n'existent plus et ont été oubliés : {dropped}. Si ce jeu ou cette page a été copié, lancez une nouvelle analyse sur la page pour récupérer ses hexagones.",
-    readyHint:
-      'Tapez !hexploration pour afficher le menu, ou ouvrez le document "Hexploration - Command Deck".',
   },
   warnings: {
     foregroundUnavailable:
@@ -297,8 +294,6 @@ const TRANSLATION = {
       "Dessinez des formes autour d'une zone, sélectionnez-les, puis remplissez. Annuler le remplissage annule le dernier remplissage.",
     revealDesc:
       "Sélectionnez des hexagones, des formes ou des jetons pour les révéler ou les recouvrir. Explorer révèle les alentours des jetons sélectionnés comme s'ils venaient de s'y déplacer.",
-    locationsDesc:
-      "Sélectionnez les jetons pour les cacher en tant qu'emplacements sous les hexagones. Sélectionnez des hexagones ou des jetons pour nommer un hexagone.",
     placesDesc:
       'Sélectionnez des jetons ou des épingles pour les cacher comme emplacements ; sélectionnez des hexagones pour un lieu caché avec un réticule du MJ ; sélectionnez un jeton de maison ou de navire pour en faire un explorateur.',
     toolsDesc:

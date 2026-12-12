@@ -49,7 +49,6 @@ const TRANSLATION = {
     calibrate: 'Kalibrálás',
     calibrateReset: 'Kalibrálás visszaállítása',
     help: 'Segítség',
-    change: 'Módosítás',
     menu: 'Menü',
     clearOverrides: 'Felülbírálások törlése',
     confirmReset: 'Igen, minden hatszög eltávolítása',
@@ -211,8 +210,6 @@ const TRANSLATION = {
       'Az Ön Hexploration 1.x hatszögtérképei frissültek. Ha ezt a játékot egy Legacy játékból másolták, futtassa az Újraszkennelést minden hatszögtérkép-oldalon.',
     pruned:
       'Mentett hatszögek, amelyek már nem léteznek, és törlődtek a nyilvántartásból: {dropped}. Ha ezt a játékot vagy oldalt másolták, futtassa az Újraszkennelést az oldalon, hogy újra felvegye a hatszögeit.',
-    readyHint:
-      'A menühöz írja be a !hexploration parancsot, vagy nyissa meg a "Hexploration - Command Deck" tájékoztatót.',
   },
   warnings: {
     foregroundUnavailable:
@@ -293,8 +290,6 @@ const TRANSLATION = {
       'Rajzoljon alakzatokat egy terület köré, jelölje ki őket, majd töltse ki. A visszavonás megfordítja az utolsó kitöltést.',
     revealDesc:
       'Jelöljön ki hatszögeket, alakzatokat vagy tokeneket a felfedésükhöz vagy újbóli lefedésükhöz. A Felderítés úgy fed fel a kijelölt tokenek körül, mintha odamozogtak volna.',
-    locationsDesc:
-      'Jelöljön ki tokeneket, hogy helyszínként elrejtse őket a hatszögek alatt. Jelöljön ki hatszögeket vagy tokeneket egy hatszög elnevezéséhez.',
     placesDesc:
       'Jelöljön ki tokeneket vagy tűket, hogy helyszínként elrejtse őket; jelöljön ki hatszögeket egy KM-célkeresztes rejtett helyhez; jelöljön ki egy ház- vagy hajótokent, hogy felfedezővé tegye.',
     toolsDesc:

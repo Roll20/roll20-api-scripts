@@ -49,7 +49,6 @@ const TRANSLATION = {
     calibrate: 'Kalibrer',
     calibrateReset: 'Nulstil kalibrering',
     help: 'Hjælp',
-    change: 'Skift',
     menu: 'Menu',
     clearOverrides: 'Ryd tilsidesættelser',
     confirmReset: 'Ja, fjern alle hexfelter',
@@ -211,8 +210,6 @@ const TRANSLATION = {
       'Dine Hexploration 1.x-hexkort er blevet opgraderet. Hvis dette spil blev kopieret fra et Legacy-spil, skal du køre Scan igen på hver side med et hexkort.',
     pruned:
       'Gemte hexfelter, der ikke længere findes og er blevet glemt: {dropped}. Hvis dette spil eller denne side blev kopieret, skal du køre Scan igen på siden for at finde dens hexfelter igen.',
-    readyHint:
-      'Skriv !hexploration for at åbne menuen, eller åbn uddelingsarket "Hexploration - Command Deck".',
   },
   warnings: {
     foregroundUnavailable:
@@ -292,8 +289,6 @@ const TRANSLATION = {
       'Tegn figurer rundt om et område, vælg dem, og fyld derefter. Fortryd fyld annullerer den sidste fyldning.',
     revealDesc:
       'Vælg hexfelter, figurer eller tokens for at afsløre dem eller dække dem igen. Udforsk afslører omkring valgte tokens, som om de var flyttet.',
-    locationsDesc:
-      'Vælg tokens for at skjule dem som placeringer under hexfelter. Vælg hexfelter eller tokens for at navngive et hexfelt.',
     placesDesc:
       'Vælg tokens eller nåle for at skjule dem som steder; vælg hexfelter til et skjult sted med et SL-sigtekorn; vælg et hus- eller skibstoken for at gøre det til opdagelsesrejsende.',
     toolsDesc:

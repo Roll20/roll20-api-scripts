@@ -49,7 +49,6 @@ const TRANSLATION = {
     calibrate: 'Kalibrera',
     calibrateReset: 'Återställ kalibrering',
     help: 'Hjälp',
-    change: 'Ändra',
     menu: 'Meny',
     clearOverrides: 'Rensa åsidosättningar',
     confirmReset: 'Ja, ta bort alla hexar',
@@ -211,8 +210,6 @@ const TRANSLATION = {
       'Dina hexkartor från Hexploration 1.x har uppgraderats. Om det här spelet kopierades från ett Legacy-spel kör du Skanna igen på varje sida med en hexkarta.',
     pruned:
       'Sparade hexar som inte längre finns och har glömts bort: {dropped}. Om det här spelet eller sidan kopierades kör du Skanna igen på sidan för att hitta dess hexar igen.',
-    readyHint:
-      'Skriv !hexploration för menyn, eller öppna handouten "Hexploration - Command Deck".',
   },
   warnings: {
     foregroundUnavailable:
@@ -291,8 +288,6 @@ const TRANSLATION = {
       'Rita former runt ett område, markera dem och fyll sedan. Ångra fyllning tar bort den senaste fyllningen.',
     revealDesc:
       'Välj hexar, former eller tokens för att avslöja dem eller täcka dem igen. Utforska avslöjar runt valda tokens som om de hade flyttats dit.',
-    locationsDesc:
-      'Välj tokens för att dölja dem som platser under hexar. Välj hexar eller tokens för att namnge en hex.',
     placesDesc:
       'Välj tokens eller nålar för att dölja dem som platser; välj hexar för en dold plats med ett SL-sikte; välj en hus- eller skeppstoken för att göra den till upptäckare.',
     toolsDesc:

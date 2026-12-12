@@ -49,7 +49,6 @@ const TRANSLATION = {
     calibrate: 'Kalibreren',
     calibrateReset: 'Kalibratie opnieuw instellen',
     help: 'Help',
-    change: 'Wijzigen',
     menu: 'Menu',
     clearOverrides: 'Overschrijvingen wissen',
     confirmReset: 'Ja, verwijder alle zeshoeken',
@@ -211,8 +210,6 @@ const TRANSLATION = {
       'Uw Hexploration 1.x-zeshoekkaarten zijn bijgewerkt. Als dit spel is gekopieerd uit een Legacy-spel, voer dan Opnieuw scannen uit op elke pagina met een zeshoekkaart.',
     pruned:
       'Opgeslagen zeshoeken die niet meer bestaan en zijn vergeten: {dropped}. Als dit spel of deze pagina is gekopieerd, voer dan Opnieuw scannen uit op de pagina om de zeshoeken weer op te pikken.',
-    readyHint:
-      'Typ !hexploration voor het menu, of open de hand-out "Hexploration - Command Deck".',
   },
   warnings: {
     foregroundUnavailable:
@@ -296,8 +293,6 @@ const TRANSLATION = {
       'Teken vormen rond een gebied, selecteer ze en vul ze dan. Vulling ongedaan maken draait de laatste vulling terug.',
     revealDesc:
       'Selecteer zeshoeken, vormen of tokens om ze te onthullen of weer te bedekken. Verkennen onthult de omgeving van geselecteerde tokens alsof ze daarheen zijn verplaatst.',
-    locationsDesc:
-      'Selecteer tokens om ze als locaties onder zeshoeken te verbergen. Selecteer zeshoeken of tokens om een zeshoek een naam te geven.',
     placesDesc:
       'Selecteer tokens of pinnen om ze als locaties te verbergen; selecteer zeshoeken voor een verborgen plek met een SL-vizier; selecteer een huis- of scheepstoken om er een verkenner van te maken.',
     toolsDesc:

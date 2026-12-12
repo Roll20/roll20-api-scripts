@@ -49,7 +49,6 @@ const TRANSLATION = {
     calibrate: 'Kalibrovat',
     calibrateReset: 'Resetovat kalibraci',
     help: 'Pomoc',
-    change: 'Změnit',
     menu: 'Menu',
     clearOverrides: 'Zrušit přepsání',
     confirmReset: 'Ano, odebrat všechny hexy',
@@ -211,8 +210,6 @@ const TRANSLATION = {
       'Vaše hexové mapy z Hexploration 1.x byly aktualizovány. Pokud byla tato hra zkopírována z hry Legacy, spusťte Znovu skenovat na každé stránce s hexovou mapou.',
     pruned:
       'Uložené hexy, které již neexistují a byly zapomenuty: {dropped}. Pokud byla tato hra nebo stránka zkopírována, spusťte na stránce Znovu skenovat, aby se její hexy znovu načetly.',
-    readyHint:
-      'Zadejte !hexploration pro otevření nabídky nebo otevřete leták "Hexploration - Command Deck".',
   },
   warnings: {
     foregroundUnavailable:
@@ -290,8 +287,6 @@ const TRANSLATION = {
       'Nakreslete tvary kolem oblasti, vyberte je a poté vyplňte. Zpět vrátí poslední výplň zpět.',
     revealDesc:
       'Vyberte hexy, tvary nebo žetony, abyste je odhalili nebo znovu zakryli. Prozkoumat odhalí okolí vybraných žetonů, jako by se pohnuly.',
-    locationsDesc:
-      'Vyberte žetony a skryjte je jako místa pod hexy. Vyberte hexy nebo žetony a pojmenujte hex.',
     placesDesc:
       'Vyberte žetony nebo špendlíky a skryjte je jako místa; vyberte hexy pro skryté místo se zaměřovačem PJ; vyberte žeton domu nebo lodi a udělejte z něj průzkumníka.',
     toolsDesc:

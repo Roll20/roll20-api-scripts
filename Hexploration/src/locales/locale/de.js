@@ -49,7 +49,6 @@ const TRANSLATION = {
     calibrate: 'Kalibrieren',
     calibrateReset: 'Kalibrierung zurücksetzen',
     help: 'Hilfe',
-    change: 'Ändern',
     menu: 'Menü',
     clearOverrides: 'Überschreibungen löschen',
     confirmReset: 'Ja, alle Hexfelder entfernen',
@@ -212,8 +211,6 @@ const TRANSLATION = {
       'Ihre Hexploration-1.x-Hexkarten wurden aktualisiert. Wenn dieses Spiel aus einem Legacy-Spiel kopiert wurde, führen Sie auf jeder Hexkartenseite „Erneut scannen“ aus.',
     pruned:
       'Gespeicherte Hexfelder, die nicht mehr existieren und vergessen wurden: {dropped}. Wenn dieses Spiel oder diese Seite kopiert wurde, führen Sie auf der Seite „Erneut scannen“ aus, um ihre Hexfelder wieder zu erfassen.',
-    readyHint:
-      'Geben Sie !hexploration ein, um das Menü aufzurufen, oder öffnen Sie das Handout "Hexploration - Command Deck".',
   },
   warnings: {
     foregroundUnavailable:
@@ -302,8 +299,6 @@ const TRANSLATION = {
       'Zeichnen Sie Formen um einen Bereich, wählen Sie sie aus und füllen Sie sie dann. „Füllung rückgängig machen“ macht die letzte Füllung rückgängig.',
     revealDesc:
       'Wählen Sie Hexfelder, Formen oder Token aus, um sie aufzudecken oder wieder zu verdecken. „Erkunden“ deckt die Umgebung ausgewählter Token auf, als hätten sie sich bewegt.',
-    locationsDesc:
-      'Wählen Sie Spielsteine aus, um sie als Standorte unter Hexfeldern zu verbergen. Wählen Sie Hexfelder oder Token aus, um einem Hexfeld einen Namen zu geben.',
     placesDesc:
       'Wähle Token oder Pins aus, um sie als Standorte zu verbergen; wähle Hexfelder für einen verborgenen Ort mit SL-Fadenkreuz; wähle ein Haus- oder Schiff-Token, um es zum Erkunder zu machen.',
     toolsDesc:

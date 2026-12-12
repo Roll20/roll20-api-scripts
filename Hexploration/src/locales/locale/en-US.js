@@ -49,7 +49,6 @@ export default {
     calibrate: 'Calibrate',
     calibrateReset: 'Reset Calibration',
     help: 'Help',
-    change: 'Change',
     menu: 'Menu',
     clearOverrides: 'Clear Overrides',
     confirmReset: 'Yes, Remove All Hexes',
@@ -210,8 +209,6 @@ export default {
       'Your Hexploration 1.x hex maps have been upgraded. If this game was copied from a Legacy game, run Rescan on each hex map page.',
     pruned:
       'Saved hexes that no longer exist and were forgotten: {dropped}. If this game or page was copied, run Rescan on the page to pick its hexes up again.',
-    readyHint:
-      'Type !hexploration for the menu, or open the "Hexploration - Command Deck" handout.',
   },
   warnings: {
     foregroundUnavailable:
@@ -287,8 +284,6 @@ export default {
     drawDesc: 'Draw shapes around an area, select them, then fill. Undo reverses the last fill.',
     revealDesc:
       'Select hexes, shapes or tokens to reveal or cover them again. Explore reveals around selected tokens as if they had moved.',
-    locationsDesc:
-      'Select tokens to hide them as locations under hexes. Select hexes or tokens to name a hex.',
     placesDesc:
       'Select tokens or pins to hide them as locations; select hexes for a hidden place with a GM reticle; select a house or ship token to make it an explorer.',
     toolsDesc:

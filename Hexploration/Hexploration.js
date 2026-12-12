@@ -5,7 +5,7 @@
  * Name: Hexploration
  * Script: Hexploration.js
  * Version: 2.1.0
- * Built: 2026-12-11T03:07:31.370Z
+ * Built: 2026-12-12T05:53:05.775Z
  */
 const HexplorationMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HexplorationMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'Hexploration';
   const SCRIPT_VERSION = '2.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T03:07:31.370Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T05:53:05.775Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -242,7 +242,6 @@ const HexplorationMod = (() => {
       calibrate: 'Kalibreer',
       calibrateReset: 'Stel kalibrasie terug',
       help: 'Hulp',
-      change: 'Verander',
       menu: 'Kieslys',
       clearOverrides: 'Vee oorskrywings uit',
       confirmReset: 'Ja, verwyder alle seshoeke',
@@ -404,8 +403,6 @@ const HexplorationMod = (() => {
         "Jou Hexploration 1.x-seshoekkaarte is opgegradeer. As hierdie speletjie uit 'n Legacy-speletjie gekopieer is, gebruik Skandeer weer op elke seshoekkaartbladsy.",
       pruned:
         'Gestoorde seshoeke wat nie meer bestaan nie en vergeet is: {dropped}. As hierdie speletjie of bladsy gekopieer is, gebruik Skandeer weer op die bladsy om sy seshoeke weer op te tel.',
-      readyHint:
-        'Tik !hexploration vir die kieslys, of maak die "Hexploration - Command Deck"-uitdeelstuk oop.',
     },
     warnings: {
       foregroundUnavailable:
@@ -487,8 +484,6 @@ const HexplorationMod = (() => {
         "Teken vorms om 'n area, kies hulle en vul dan. Ontdoen keer die laaste vulling om.",
       revealDesc:
         'Kies seshoeke, vorms of tokens om hulle te onthul of weer te bedek. Verken onthul rondom geselekteerde tokens asof hulle beweeg het.',
-      locationsDesc:
-        "Kies tokens om hulle as liggings onder seshoeke te versteek. Kies seshoeke of tokens om 'n seshoek te benoem.",
       placesDesc:
         "Kies tokens of spelde om hulle as liggings te versteek; kies seshoeke vir 'n versteekte plek met 'n SL-visier; kies 'n huis- of skiptoken om dit 'n verkenner te maak.",
       toolsDesc:
@@ -662,7 +657,6 @@ const HexplorationMod = (() => {
       calibrate: 'Calibra',
       calibrateReset: 'Restableix la calibració',
       help: 'Ajuda',
-      change: 'Canvia',
       menu: 'Menú',
       clearOverrides: 'Esborra les substitucions',
       confirmReset: 'Sí, elimina tots els hexàgons',
@@ -824,8 +818,6 @@ const HexplorationMod = (() => {
         "Els vostres mapes d'hexàgons d'Hexploration 1.x s'han actualitzat. Si aquest joc s'ha copiat d'un joc Legacy, executeu Torna a escanejar a cada pàgina amb mapa d'hexàgons.",
       pruned:
         "Hexàgons desats que ja no existeixen i s'han oblidat: {dropped}. Si s'ha copiat aquest joc o pàgina, executeu Torna a escanejar a la pàgina per recuperar-ne els hexàgons.",
-      readyHint:
-        'Escriviu !hexploration per obrir el menú o obriu el fullet "Hexploration - Command Deck".',
     },
     warnings: {
       foregroundUnavailable:
@@ -910,8 +902,6 @@ const HexplorationMod = (() => {
         "Dibuixa formes al voltant d'una àrea, selecciona-les i omple. Desfés l'emplenament reverteix l'últim emplenament.",
       revealDesc:
         "Selecciona hexàgons, formes o fitxes per revelar-los o tornar-los a cobrir. Explora revela el voltant de les fitxes seleccionades com si s'haguessin mogut.",
-      locationsDesc:
-        'Seleccioneu fitxes per amagar-les com a ubicacions sota els hexàgons. Seleccioneu hexàgons o fitxes per posar nom a un hexàgon.',
       placesDesc:
         'Seleccioneu fitxes o xinxetes per amagar-les com a ubicacions; seleccioneu hexàgons per a un lloc ocult amb una retícula del DJ; seleccioneu una fitxa de casa o de vaixell per fer-la exploradora.',
       toolsDesc:
@@ -1084,7 +1074,6 @@ const HexplorationMod = (() => {
       calibrate: '校準',
       calibrateReset: '重置校準',
       help: '說明',
-      change: '變更',
       menu: '選單',
       clearOverrides: '清除覆寫',
       confirmReset: '是，移除所有六角格',
@@ -1242,7 +1231,6 @@ const HexplorationMod = (() => {
         '您的 Hexploration 1.x 六角格地圖已升級。如果此遊戲是從 Legacy 遊戲複製而來，請在每個六角格地圖頁面上執行「重新掃描」。',
       pruned:
         '已不存在而被遺忘的已儲存六角格：{dropped}。如果此遊戲或頁面是複製而來，請在該頁面上執行「重新掃描」，以重新取回其六角格。',
-      readyHint: '輸入 !hexploration 開啟選單，或開啟 "Hexploration - Command Deck" 講義。',
     },
     warnings: {
       foregroundUnavailable: '此遊戲不支援在前景層上繪製，因此六角格改為繪製在令牌層上。',
@@ -1314,7 +1302,6 @@ const HexplorationMod = (() => {
       drawDesc: '在區域周圍繪製形狀，選取後填充。「撤銷填充」會還原上一次填充。',
       revealDesc:
         '選取六角格、形狀或令牌以揭示或再次覆蓋它們。「探索」會揭示所選令牌的周圍，就像它們已移動過去一樣。',
-      locationsDesc: '選取令牌，將其作為地點隱藏在六角格下。選取六角格或令牌，為六角格命名。',
       placesDesc:
         '選取令牌或圖釘，將其作為地點隱藏；選取六角格，建立帶有 GM 準星的隱藏地點；選取房屋或船隻令牌，使其成為探索者。',
       toolsDesc: '設定、頁面覆蓋、狀態、重新掃描複製的頁面和校準網格。',
@@ -1487,7 +1474,6 @@ const HexplorationMod = (() => {
       calibrate: 'Kalibrovat',
       calibrateReset: 'Resetovat kalibraci',
       help: 'Pomoc',
-      change: 'Změnit',
       menu: 'Menu',
       clearOverrides: 'Zrušit přepsání',
       confirmReset: 'Ano, odebrat všechny hexy',
@@ -1649,8 +1635,6 @@ const HexplorationMod = (() => {
         'Vaše hexové mapy z Hexploration 1.x byly aktualizovány. Pokud byla tato hra zkopírována z hry Legacy, spusťte Znovu skenovat na každé stránce s hexovou mapou.',
       pruned:
         'Uložené hexy, které již neexistují a byly zapomenuty: {dropped}. Pokud byla tato hra nebo stránka zkopírována, spusťte na stránce Znovu skenovat, aby se její hexy znovu načetly.',
-      readyHint:
-        'Zadejte !hexploration pro otevření nabídky nebo otevřete leták "Hexploration - Command Deck".',
     },
     warnings: {
       foregroundUnavailable:
@@ -1729,8 +1713,6 @@ const HexplorationMod = (() => {
         'Nakreslete tvary kolem oblasti, vyberte je a poté vyplňte. Zpět vrátí poslední výplň zpět.',
       revealDesc:
         'Vyberte hexy, tvary nebo žetony, abyste je odhalili nebo znovu zakryli. Prozkoumat odhalí okolí vybraných žetonů, jako by se pohnuly.',
-      locationsDesc:
-        'Vyberte žetony a skryjte je jako místa pod hexy. Vyberte hexy nebo žetony a pojmenujte hex.',
       placesDesc:
         'Vyberte žetony nebo špendlíky a skryjte je jako místa; vyberte hexy pro skryté místo se zaměřovačem PJ; vyberte žeton domu nebo lodi a udělejte z něj průzkumníka.',
       toolsDesc:
@@ -1904,7 +1886,6 @@ const HexplorationMod = (() => {
       calibrate: 'Kalibrer',
       calibrateReset: 'Nulstil kalibrering',
       help: 'Hjælp',
-      change: 'Skift',
       menu: 'Menu',
       clearOverrides: 'Ryd tilsidesættelser',
       confirmReset: 'Ja, fjern alle hexfelter',
@@ -2066,8 +2047,6 @@ const HexplorationMod = (() => {
         'Dine Hexploration 1.x-hexkort er blevet opgraderet. Hvis dette spil blev kopieret fra et Legacy-spil, skal du køre Scan igen på hver side med et hexkort.',
       pruned:
         'Gemte hexfelter, der ikke længere findes og er blevet glemt: {dropped}. Hvis dette spil eller denne side blev kopieret, skal du køre Scan igen på siden for at finde dens hexfelter igen.',
-      readyHint:
-        'Skriv !hexploration for at åbne menuen, eller åbn uddelingsarket "Hexploration - Command Deck".',
     },
     warnings: {
       foregroundUnavailable:
@@ -2147,8 +2126,6 @@ const HexplorationMod = (() => {
         'Tegn figurer rundt om et område, vælg dem, og fyld derefter. Fortryd fyld annullerer den sidste fyldning.',
       revealDesc:
         'Vælg hexfelter, figurer eller tokens for at afsløre dem eller dække dem igen. Udforsk afslører omkring valgte tokens, som om de var flyttet.',
-      locationsDesc:
-        'Vælg tokens for at skjule dem som placeringer under hexfelter. Vælg hexfelter eller tokens for at navngive et hexfelt.',
       placesDesc:
         'Vælg tokens eller nåle for at skjule dem som steder; vælg hexfelter til et skjult sted med et SL-sigtekorn; vælg et hus- eller skibstoken for at gøre det til opdagelsesrejsende.',
       toolsDesc:
@@ -2322,7 +2299,6 @@ const HexplorationMod = (() => {
       calibrate: 'Kalibreren',
       calibrateReset: 'Kalibratie opnieuw instellen',
       help: 'Help',
-      change: 'Wijzigen',
       menu: 'Menu',
       clearOverrides: 'Overschrijvingen wissen',
       confirmReset: 'Ja, verwijder alle zeshoeken',
@@ -2484,8 +2460,6 @@ const HexplorationMod = (() => {
         'Uw Hexploration 1.x-zeshoekkaarten zijn bijgewerkt. Als dit spel is gekopieerd uit een Legacy-spel, voer dan Opnieuw scannen uit op elke pagina met een zeshoekkaart.',
       pruned:
         'Opgeslagen zeshoeken die niet meer bestaan en zijn vergeten: {dropped}. Als dit spel of deze pagina is gekopieerd, voer dan Opnieuw scannen uit op de pagina om de zeshoeken weer op te pikken.',
-      readyHint:
-        'Typ !hexploration voor het menu, of open de hand-out "Hexploration - Command Deck".',
     },
     warnings: {
       foregroundUnavailable:
@@ -2569,8 +2543,6 @@ const HexplorationMod = (() => {
         'Teken vormen rond een gebied, selecteer ze en vul ze dan. Vulling ongedaan maken draait de laatste vulling terug.',
       revealDesc:
         'Selecteer zeshoeken, vormen of tokens om ze te onthullen of weer te bedekken. Verkennen onthult de omgeving van geselecteerde tokens alsof ze daarheen zijn verplaatst.',
-      locationsDesc:
-        'Selecteer tokens om ze als locaties onder zeshoeken te verbergen. Selecteer zeshoeken of tokens om een zeshoek een naam te geven.',
       placesDesc:
         'Selecteer tokens of pinnen om ze als locaties te verbergen; selecteer zeshoeken voor een verborgen plek met een SL-vizier; selecteer een huis- of scheepstoken om er een verkenner van te maken.',
       toolsDesc:
@@ -2744,7 +2716,6 @@ const HexplorationMod = (() => {
       calibrate: 'Calibrate',
       calibrateReset: 'Reset Calibration',
       help: 'Help',
-      change: 'Change',
       menu: 'Menu',
       clearOverrides: 'Clear Overrides',
       confirmReset: 'Yes, Remove All Hexes',
@@ -2905,8 +2876,6 @@ const HexplorationMod = (() => {
         'Your Hexploration 1.x hex maps have been upgraded. If this game was copied from a Legacy game, run Rescan on each hex map page.',
       pruned:
         'Saved hexes that no longer exist and were forgotten: {dropped}. If this game or page was copied, run Rescan on the page to pick its hexes up again.',
-      readyHint:
-        'Type !hexploration for the menu, or open the "Hexploration - Command Deck" handout.',
     },
     warnings: {
       foregroundUnavailable:
@@ -2982,8 +2951,6 @@ const HexplorationMod = (() => {
       drawDesc: 'Draw shapes around an area, select them, then fill. Undo reverses the last fill.',
       revealDesc:
         'Select hexes, shapes or tokens to reveal or cover them again. Explore reveals around selected tokens as if they had moved.',
-      locationsDesc:
-        'Select tokens to hide them as locations under hexes. Select hexes or tokens to name a hex.',
       placesDesc:
         'Select tokens or pins to hide them as locations; select hexes for a hidden place with a GM reticle; select a house or ship token to make it an explorer.',
       toolsDesc:
@@ -3157,7 +3124,6 @@ const HexplorationMod = (() => {
       calibrate: 'Kalibroi',
       calibrateReset: 'Nollaa kalibrointi',
       help: 'Ohje',
-      change: 'Muuta',
       menu: 'Valikko',
       clearOverrides: 'Tyhjennä ohitukset',
       confirmReset: 'Kyllä, poista kaikki heksat',
@@ -3320,8 +3286,6 @@ const HexplorationMod = (() => {
         'Hexploration 1.x -heksakarttasi on päivitetty. Jos tämä peli on kopioitu Legacy-pelistä, suorita Skannaa uudelleen jokaisella heksakarttasivulla.',
       pruned:
         'Tallennetut heksat, joita ei enää ole ja jotka unohdettiin: {dropped}. Jos tämä peli tai sivu kopioitiin, suorita sivulla Skannaa uudelleen, jotta sen heksat löytyvät taas.',
-      readyHint:
-        'Kirjoita !hexploration avataksesi valikon, tai avaa moniste "Hexploration - Command Deck".',
     },
     warnings: {
       foregroundUnavailable:
@@ -3403,8 +3367,6 @@ const HexplorationMod = (() => {
         'Piirrä muotoja alueen ympärille, valitse ne ja napsauta Täytä. Kumoa täyttö peruu viimeisimmän täytön.',
       revealDesc:
         'Valitse heksoja, muotoja tai merkkejä paljastaaksesi ne tai peittääksesi ne uudelleen. Tutki paljastaa valittujen merkkien ympäristön ikään kuin ne olisivat juuri siirtyneet sinne.',
-      locationsDesc:
-        'Valitse merkit piilottaaksesi ne sijainneiksi heksojen alle. Valitse heksoja tai merkkejä nimetäksesi heksan.',
       placesDesc:
         'Valitse merkkejä tai neuloja piilottaaksesi ne sijainneiksi; valitse heksoja piilotetulle paikalle, jolla on pelinjohtajan tähtäin; valitse talon tai laivan merkki tehdäksesi siitä tutkijan.',
       toolsDesc:
@@ -3578,7 +3540,6 @@ const HexplorationMod = (() => {
       calibrate: 'Calibrer',
       calibrateReset: 'Réinitialiser le calibrage',
       help: 'Aide',
-      change: 'Modifier',
       menu: 'Menu',
       clearOverrides: 'Effacer les remplacements',
       confirmReset: 'Oui, supprimer tous les hexagones',
@@ -3740,8 +3701,6 @@ const HexplorationMod = (() => {
         "Vos cartes hexagonales Hexploration 1.x ont été mises à niveau. Si ce jeu a été copié à partir d'un jeu Legacy, lancez une nouvelle analyse sur chaque page de carte hexagonale.",
       pruned:
         "Hexagones enregistrés qui n'existent plus et ont été oubliés : {dropped}. Si ce jeu ou cette page a été copié, lancez une nouvelle analyse sur la page pour récupérer ses hexagones.",
-      readyHint:
-        'Tapez !hexploration pour afficher le menu, ou ouvrez le document "Hexploration - Command Deck".',
     },
     warnings: {
       foregroundUnavailable:
@@ -3827,8 +3786,6 @@ const HexplorationMod = (() => {
         "Dessinez des formes autour d'une zone, sélectionnez-les, puis remplissez. Annuler le remplissage annule le dernier remplissage.",
       revealDesc:
         "Sélectionnez des hexagones, des formes ou des jetons pour les révéler ou les recouvrir. Explorer révèle les alentours des jetons sélectionnés comme s'ils venaient de s'y déplacer.",
-      locationsDesc:
-        "Sélectionnez les jetons pour les cacher en tant qu'emplacements sous les hexagones. Sélectionnez des hexagones ou des jetons pour nommer un hexagone.",
       placesDesc:
         'Sélectionnez des jetons ou des épingles pour les cacher comme emplacements ; sélectionnez des hexagones pour un lieu caché avec un réticule du MJ ; sélectionnez un jeton de maison ou de navire pour en faire un explorateur.',
       toolsDesc:
@@ -4002,7 +3959,6 @@ const HexplorationMod = (() => {
       calibrate: 'Kalibrieren',
       calibrateReset: 'Kalibrierung zurücksetzen',
       help: 'Hilfe',
-      change: 'Ändern',
       menu: 'Menü',
       clearOverrides: 'Überschreibungen löschen',
       confirmReset: 'Ja, alle Hexfelder entfernen',
@@ -4165,8 +4121,6 @@ const HexplorationMod = (() => {
         'Ihre Hexploration-1.x-Hexkarten wurden aktualisiert. Wenn dieses Spiel aus einem Legacy-Spiel kopiert wurde, führen Sie auf jeder Hexkartenseite „Erneut scannen“ aus.',
       pruned:
         'Gespeicherte Hexfelder, die nicht mehr existieren und vergessen wurden: {dropped}. Wenn dieses Spiel oder diese Seite kopiert wurde, führen Sie auf der Seite „Erneut scannen“ aus, um ihre Hexfelder wieder zu erfassen.',
-      readyHint:
-        'Geben Sie !hexploration ein, um das Menü aufzurufen, oder öffnen Sie das Handout "Hexploration - Command Deck".',
     },
     warnings: {
       foregroundUnavailable:
@@ -4258,8 +4212,6 @@ const HexplorationMod = (() => {
         'Zeichnen Sie Formen um einen Bereich, wählen Sie sie aus und füllen Sie sie dann. „Füllung rückgängig machen“ macht die letzte Füllung rückgängig.',
       revealDesc:
         'Wählen Sie Hexfelder, Formen oder Token aus, um sie aufzudecken oder wieder zu verdecken. „Erkunden“ deckt die Umgebung ausgewählter Token auf, als hätten sie sich bewegt.',
-      locationsDesc:
-        'Wählen Sie Spielsteine aus, um sie als Standorte unter Hexfeldern zu verbergen. Wählen Sie Hexfelder oder Token aus, um einem Hexfeld einen Namen zu geben.',
       placesDesc:
         'Wähle Token oder Pins aus, um sie als Standorte zu verbergen; wähle Hexfelder für einen verborgenen Ort mit SL-Fadenkreuz; wähle ein Haus- oder Schiff-Token, um es zum Erkunder zu machen.',
       toolsDesc:
@@ -4433,7 +4385,6 @@ const HexplorationMod = (() => {
       calibrate: 'Βαθμονόμηση',
       calibrateReset: 'Επαναφορά βαθμονόμησης',
       help: 'Βοήθεια',
-      change: 'Αλλαγή',
       menu: 'Μενού',
       clearOverrides: 'Κατάργηση παρακάμψεων',
       confirmReset: 'Ναι, αφαίρεση όλων των εξαγώνων',
@@ -4596,8 +4547,6 @@ const HexplorationMod = (() => {
         'Οι εξαγωνικοί χάρτες σας του Hexploration 1.x αναβαθμίστηκαν. Αν αυτό το παιχνίδι αντιγράφηκε από παιχνίδι Legacy, εκτελέστε «Επανασάρωση» σε κάθε σελίδα με εξαγωνικό χάρτη.',
       pruned:
         'Αποθηκευμένα εξάγωνα που δεν υπάρχουν πια και ξεχάστηκαν: {dropped}. Αν αυτό το παιχνίδι ή η σελίδα αντιγράφηκε, εκτελέστε «Επανασάρωση» στη σελίδα για να εντοπιστούν ξανά τα εξάγωνά της.',
-      readyHint:
-        'Πληκτρολογήστε !hexploration για να ανοίξει το μενού ή ανοίξτε το φυλλάδιο "Hexploration - Command Deck".',
     },
     warnings: {
       foregroundUnavailable:
@@ -4679,8 +4628,6 @@ const HexplorationMod = (() => {
         'Σχεδιάστε σχήματα γύρω από μια περιοχή, επιλέξτε τα και κάντε «Γέμισμα». Η «Αναίρεση γεμίσματος» αναιρεί το τελευταίο γέμισμα.',
       revealDesc:
         'Επιλέξτε εξάγωνα, σχήματα ή διακριτικά για να τα αποκαλύψετε ή να τα καλύψετε ξανά. Η «Εξερεύνηση» αποκαλύπτει γύρω από τα επιλεγμένα διακριτικά σαν να είχαν μόλις μετακινηθεί εκεί.',
-      locationsDesc:
-        'Επιλέξτε διακριτικά για να τα αποκρύψετε ως τοποθεσίες κάτω από τα εξάγωνα. Επιλέξτε εξάγωνα ή διακριτικά για να ονομάσετε ένα εξάγωνο.',
       placesDesc:
         'Επιλέξτε διακριτικά ή πινέζες για να τα κρύψετε ως τοποθεσίες· επιλέξτε εξάγωνα για κρυφό μέρος με στόχαστρο του ΑΠ· επιλέξτε διακριτικό σπιτιού ή πλοίου για να το κάνετε εξερευνητή.',
       toolsDesc:
@@ -4854,7 +4801,6 @@ const HexplorationMod = (() => {
       calibrate: 'כיול',
       calibrateReset: 'אפס כיול',
       help: 'עזרה',
-      change: 'שינוי',
       menu: 'תפריט',
       clearOverrides: 'ניקוי עקיפות',
       confirmReset: 'כן, הסר את כל המשושים',
@@ -5016,8 +4962,6 @@ const HexplorationMod = (() => {
         'מפות המשושים שלך מ-Hexploration 1.x שודרגו. אם המשחק הזה הועתק ממשחק Legacy, הפעל סריקה מחדש בכל דף של מפת משושים.',
       pruned:
         'משושים שמורים שכבר לא קיימים ונשכחו: {dropped}. אם המשחק או הדף הזה הועתקו, הפעל סריקה מחדש בדף כדי לאתר שוב את המשושים שלו.',
-      readyHint:
-        'הקלד !hexploration כדי לפתוח את התפריט, או פתח את דף המידע "Hexploration - Command Deck".',
     },
     warnings: {
       foregroundUnavailable:
@@ -5093,8 +5037,6 @@ const HexplorationMod = (() => {
       drawDesc: 'צייר צורות סביב אזור, בחר אותן ולאחר מכן מלא. ביטול מילוי מבטל את המילוי האחרון.',
       revealDesc:
         'בחר משושים, צורות או אסימונים כדי לחשוף אותם או לכסות אותם שוב. חקירה חושפת את הסביבה של האסימונים הנבחרים כאילו הם זזו לשם.',
-      locationsDesc:
-        'בחר אסימונים כדי להסתיר אותם כמיקומים מתחת למשושים. בחר משושים או אסימונים כדי לתת שם למשושה.',
       placesDesc:
         'בחר אסימונים או נעצים כדי להסתיר אותם כמיקומים; בחר משושים למקום נסתר עם כוונת של המנחה; בחר אסימון של בית או ספינה כדי להפוך אותו לחוקר.',
       toolsDesc: 'הגדרות, עקיפות עמודים, מצב, סריקה מחדש של דפים שהועתקו וכיול הרשת.',
@@ -5267,7 +5209,6 @@ const HexplorationMod = (() => {
       calibrate: 'Kalibrálás',
       calibrateReset: 'Kalibrálás visszaállítása',
       help: 'Segítség',
-      change: 'Módosítás',
       menu: 'Menü',
       clearOverrides: 'Felülbírálások törlése',
       confirmReset: 'Igen, minden hatszög eltávolítása',
@@ -5429,8 +5370,6 @@ const HexplorationMod = (() => {
         'Az Ön Hexploration 1.x hatszögtérképei frissültek. Ha ezt a játékot egy Legacy játékból másolták, futtassa az Újraszkennelést minden hatszögtérkép-oldalon.',
       pruned:
         'Mentett hatszögek, amelyek már nem léteznek, és törlődtek a nyilvántartásból: {dropped}. Ha ezt a játékot vagy oldalt másolták, futtassa az Újraszkennelést az oldalon, hogy újra felvegye a hatszögeit.',
-      readyHint:
-        'A menühöz írja be a !hexploration parancsot, vagy nyissa meg a "Hexploration - Command Deck" tájékoztatót.',
     },
     warnings: {
       foregroundUnavailable:
@@ -5512,8 +5451,6 @@ const HexplorationMod = (() => {
         'Rajzoljon alakzatokat egy terület köré, jelölje ki őket, majd töltse ki. A visszavonás megfordítja az utolsó kitöltést.',
       revealDesc:
         'Jelöljön ki hatszögeket, alakzatokat vagy tokeneket a felfedésükhöz vagy újbóli lefedésükhöz. A Felderítés úgy fed fel a kijelölt tokenek körül, mintha odamozogtak volna.',
-      locationsDesc:
-        'Jelöljön ki tokeneket, hogy helyszínként elrejtse őket a hatszögek alatt. Jelöljön ki hatszögeket vagy tokeneket egy hatszög elnevezéséhez.',
       placesDesc:
         'Jelöljön ki tokeneket vagy tűket, hogy helyszínként elrejtse őket; jelöljön ki hatszögeket egy KM-célkeresztes rejtett helyhez; jelöljön ki egy ház- vagy hajótokent, hogy felfedezővé tegye.',
       toolsDesc:
@@ -5687,7 +5624,6 @@ const HexplorationMod = (() => {
       calibrate: 'Calibra',
       calibrateReset: 'Ripristina calibrazione',
       help: 'Aiuto',
-      change: 'Modifica',
       menu: 'Menu',
       clearOverrides: 'Cancella sostituzioni',
       confirmReset: 'Sì, rimuovi tutti gli esagoni',
@@ -5850,8 +5786,6 @@ const HexplorationMod = (() => {
         'Le tue mappe a esagoni di Hexploration 1.x sono state aggiornate. Se questo gioco è stato copiato da un gioco Legacy, esegui Nuova scansione su ogni pagina con una mappa a esagoni.',
       pruned:
         'Esagoni salvati che non esistono più e sono stati dimenticati: {dropped}. Se questo gioco o questa pagina sono stati copiati, esegui Nuova scansione sulla pagina per riprenderne gli esagoni.',
-      readyHint:
-        'Digita !hexploration per il menu, oppure apri la dispensa "Hexploration - Command Deck".',
     },
     warnings: {
       foregroundUnavailable:
@@ -5934,8 +5868,6 @@ const HexplorationMod = (() => {
         "Disegna forme attorno a un'area, selezionale, quindi riempi. Annulla riempimento annulla l'ultimo riempimento.",
       revealDesc:
         'Seleziona esagoni, forme o segnalini per rivelarli o coprirli di nuovo. Esplora rivela attorno ai segnalini selezionati come se si fossero appena spostati.',
-      locationsDesc:
-        'Seleziona i segnalini per nasconderli come posizioni sotto gli esagoni. Seleziona esagoni o segnalini per nominare un esagono.',
       placesDesc:
         'Seleziona segnalini o puntine per nasconderli come posizioni; seleziona esagoni per un luogo nascosto con un mirino del GM; seleziona un segnalino di casa o nave per renderlo esploratore.',
       toolsDesc:
@@ -6109,7 +6041,6 @@ const HexplorationMod = (() => {
       calibrate: '調整',
       calibrateReset: '調整をリセット',
       help: 'ヘルプ',
-      change: '変更',
       menu: 'メニュー',
       clearOverrides: '上書きを解除',
       confirmReset: 'はい、すべてのヘクスを削除',
@@ -6271,8 +6202,6 @@ const HexplorationMod = (() => {
         'Hexploration 1.x のヘクスマップがアップグレードされました。このゲームが Legacy ゲームからコピーされた場合は、各ヘクスマップページで再スキャンを実行してください。',
       pruned:
         '存在せず忘れ去られた保存ヘクス: {dropped}。このゲームまたはページがコピーされている場合は、ページで再スキャンを実行してヘクスを再度取得します。',
-      readyHint:
-        'メニューを開くには !hexploration と入力するか、配布資料 "Hexploration - Command Deck" を開きます。',
     },
     warnings: {
       foregroundUnavailable:
@@ -6351,8 +6280,6 @@ const HexplorationMod = (() => {
         '領域の周囲に図形を描き、選択して塗りつぶします。「塗りつぶしを元に戻す」で最後の塗りつぶしを取り消せます。',
       revealDesc:
         'ヘクス、図形、またはトークンを選択して、表示するか再び覆います。「探索」は、選択したトークンがそこへ移動したかのように周囲を表示します。',
-      locationsDesc:
-        'トークンを選択すると、ヘクスの下に場所として隠せます。ヘクスまたはトークンを選択してヘクスに名前を付けます。',
       placesDesc:
         'トークンやピンを選択すると場所として隠せます。ヘクスを選択すると GM の照準付きの隠された場所になります。家や船のトークンを選択すると探索者にできます。',
       toolsDesc:
@@ -6526,7 +6453,6 @@ const HexplorationMod = (() => {
       calibrate: '보정',
       calibrateReset: '보정 초기화',
       help: '도움말',
-      change: '변경',
       menu: '메뉴',
       clearOverrides: '재정의 지우기',
       confirmReset: '예, 모든 헥스 제거',
@@ -6688,8 +6614,6 @@ const HexplorationMod = (() => {
         'Hexploration 1.x 헥스 지도가 업그레이드되었습니다. 이 게임이 Legacy 게임에서 복사된 경우 각 헥스 지도 페이지에서 다시 스캔을 실행하세요.',
       pruned:
         '더 이상 존재하지 않아 잊어버린 저장된 헥스: {dropped}. 이 게임이나 페이지를 복사했다면 해당 페이지에서 다시 스캔을 실행해 헥스를 다시 인식시키세요.',
-      readyHint:
-        '메뉴를 보려면 !hexploration을 입력하거나 "Hexploration - Command Deck" 유인물을 여세요.',
     },
     warnings: {
       foregroundUnavailable:
@@ -6767,8 +6691,6 @@ const HexplorationMod = (() => {
         '영역 주위에 도형을 그리고 선택한 다음 채웁니다. 채우기 취소는 마지막 채우기를 되돌립니다.',
       revealDesc:
         '헥스, 도형 또는 토큰을 선택해 공개하거나 다시 덮습니다. 탐색은 선택한 토큰이 그곳으로 막 이동한 것처럼 주변을 공개합니다.',
-      locationsDesc:
-        '토큰을 선택해 헥스 아래의 위치로 숨기세요. 헥스나 토큰을 선택해 헥스에 이름을 붙이세요.',
       placesDesc:
         '토큰이나 핀을 선택해 위치로 숨기세요. 헥스를 선택해 GM 조준선이 있는 숨겨진 장소를 만드세요. 집이나 배 토큰을 선택해 탐험가로 만드세요.',
       toolsDesc: '설정, 페이지 재정의, 상태, 복사된 페이지 다시 스캔 및 그리드 보정.',
@@ -6941,7 +6863,6 @@ const HexplorationMod = (() => {
       calibrate: 'Kalibruj',
       calibrateReset: 'Zresetuj kalibrację',
       help: 'Pomoc',
-      change: 'Zmień',
       menu: 'Menu',
       clearOverrides: 'Usuń nadpisania',
       confirmReset: 'Tak, usuń wszystkie heksy',
@@ -7103,8 +7024,6 @@ const HexplorationMod = (() => {
         'Twoje mapy heksowe z Hexploration 1.x zostały zaktualizowane. Jeśli ta gra została skopiowana z gry Legacy, uruchom „Skanuj ponownie” na każdej stronie z mapą heksową.',
       pruned:
         'Zapisane heksy, które już nie istnieją i zostały zapomniane: {dropped}. Jeśli ta gra lub strona została skopiowana, uruchom „Skanuj ponownie” na stronie, aby ponownie odnaleźć jej heksy.',
-      readyHint:
-        'Wpisz !hexploration, aby otworzyć menu, lub otwórz materiał informacyjny "Hexploration - Command Deck".',
     },
     warnings: {
       foregroundUnavailable:
@@ -7184,8 +7103,6 @@ const HexplorationMod = (() => {
         'Narysuj kształty wokół obszaru, zaznacz je, a następnie wypełnij. Cofnij odwraca ostatnie wypełnienie.',
       revealDesc:
         'Zaznacz heksy, kształty lub żetony, aby je odkryć lub ponownie zakryć. „Eksploruj” odkrywa okolicę zaznaczonych żetonów, jakby właśnie się przesunęły.',
-      locationsDesc:
-        'Wybierz żetony, aby ukryć je jako lokalizacje pod heksami. Wybierz heksy lub żetony, aby nazwać heks.',
       placesDesc:
         'Wybierz żetony lub pinezki, aby ukryć je jako lokalizacje; wybierz heksy, aby utworzyć ukryte miejsce z celownikiem MG; wybierz żeton domu lub statku, aby uczynić go odkrywcą.',
       toolsDesc:
@@ -7359,7 +7276,6 @@ const HexplorationMod = (() => {
       calibrate: 'Calibrar',
       calibrateReset: 'Redefinir calibração',
       help: 'Ajuda',
-      change: 'Alterar',
       menu: 'Menu',
       clearOverrides: 'Limpar substituições',
       confirmReset: 'Sim, remover todos os hexágonos',
@@ -7522,8 +7438,6 @@ const HexplorationMod = (() => {
         'Os seus mapas de hexágonos do Hexploration 1.x foram atualizados. Se este jogo foi copiado de um jogo Legacy, execute Reanalisar em cada página com mapa de hexágonos.',
       pruned:
         'Hexágonos guardados que já não existem e foram esquecidos: {dropped}. Se este jogo ou página tiver sido copiado, execute Reanalisar na página para recuperar os seus hexágonos.',
-      readyHint:
-        'Escreva !hexploration para abrir o menu ou abra o folheto "Hexploration - Command Deck".',
     },
     warnings: {
       foregroundUnavailable:
@@ -7606,8 +7520,6 @@ const HexplorationMod = (() => {
         'Desenhe formas à volta de uma área, selecione-as e preencha. Desfazer reverte o último preenchimento.',
       revealDesc:
         'Selecione hexágonos, formas ou fichas para os revelar ou voltar a cobrir. Explorar revela à volta das fichas selecionadas como se se tivessem movido.',
-      locationsDesc:
-        'Selecione fichas para as ocultar como locais sob hexágonos. Selecione hexágonos ou fichas para nomear um hexágono.',
       placesDesc:
         'Selecione fichas ou pioneses para os ocultar como locais; selecione hexágonos para um lugar oculto com mira do mestre; selecione uma ficha de casa ou navio para a tornar exploradora.',
       toolsDesc:
@@ -7781,7 +7693,6 @@ const HexplorationMod = (() => {
       calibrate: 'Calibrar',
       calibrateReset: 'Redefinir calibração',
       help: 'Ajuda',
-      change: 'Alterar',
       menu: 'Menu',
       clearOverrides: 'Limpar substituições',
       confirmReset: 'Sim, remover todos os hexágonos',
@@ -7943,8 +7854,6 @@ const HexplorationMod = (() => {
         'Seus mapas de hexágonos do Hexploration 1.x foram atualizados. Se este jogo foi copiado de um jogo Legacy, execute Reescanear em cada página com mapa de hexágonos.',
       pruned:
         'Hexágonos salvos que não existem mais e foram esquecidos: {dropped}. Se este jogo ou página foi copiado, execute Reescanear na página para recuperar seus hexágonos.',
-      readyHint:
-        'Digite !hexploration para abrir o menu ou abra o folheto "Hexploration - Command Deck".',
     },
     warnings: {
       foregroundUnavailable:
@@ -8027,8 +7936,6 @@ const HexplorationMod = (() => {
         'Desenhe formas ao redor de uma área, selecione-as e preencha. Desfazer reverte o último preenchimento.',
       revealDesc:
         'Selecione hexágonos, formas ou tokens para revelá-los ou cobri-los novamente. Explorar revela ao redor dos tokens selecionados como se eles tivessem se movido.',
-      locationsDesc:
-        'Selecione tokens para ocultá-los como locais sob hexágonos. Selecione hexágonos ou tokens para nomear um hexágono.',
       placesDesc:
         'Selecione tokens ou alfinetes para ocultá-los como locais; selecione hexágonos para um lugar oculto com mira do mestre; selecione um token de casa ou navio para torná-lo explorador.',
       toolsDesc:
@@ -8202,7 +8109,6 @@ const HexplorationMod = (() => {
       calibrate: 'Калибровать',
       calibrateReset: 'Сбросить калибровку',
       help: 'Справка',
-      change: 'Изменить',
       menu: 'Меню',
       clearOverrides: 'Сбросить переопределения',
       confirmReset: 'Да, удалить все гексы',
@@ -8364,8 +8270,6 @@ const HexplorationMod = (() => {
         'Ваши гексовые карты Hexploration 1.x обновлены. Если эта игра скопирована из игры Legacy, выполните «Пересканировать» на каждой странице с гексовой картой.',
       pruned:
         'Забыты сохранённые гексы, которых больше нет: {dropped}. Если эта игра или страница была скопирована, выполните «Пересканировать» на странице, чтобы снова найти её гексы.',
-      readyHint:
-        'Введите !hexploration, чтобы открыть меню, или откройте раздаточный материал "Hexploration - Command Deck".',
     },
     warnings: {
       foregroundUnavailable:
@@ -8446,8 +8350,6 @@ const HexplorationMod = (() => {
         'Обведите область фигурами, выделите их и нажмите «Заполнить». «Отменить заливку» отменяет последнюю заливку.',
       revealDesc:
         'Выделите гексы, фигуры или токены, чтобы раскрыть их или снова скрыть. «Исследовать» раскрывает гексы вокруг выбранных токенов, как если бы они туда переместились.',
-      locationsDesc:
-        'Выберите жетоны, чтобы скрыть их как места под гексами. Выберите гексы или жетоны, чтобы назвать гекс.',
       placesDesc:
         'Выберите токены или булавки, чтобы скрыть их как локации; выберите гексы для скрытого места с прицелом ведущего; выберите токен дома или корабля, чтобы сделать его исследователем.',
       toolsDesc:
@@ -8621,7 +8523,6 @@ const HexplorationMod = (() => {
       calibrate: 'Calibrar',
       calibrateReset: 'Restablecer calibración',
       help: 'Ayuda',
-      change: 'Cambiar',
       menu: 'Menú',
       clearOverrides: 'Borrar anulaciones',
       confirmReset: 'Sí, eliminar todos los hexágonos',
@@ -8783,8 +8684,6 @@ const HexplorationMod = (() => {
         'Tus mapas de hexágonos de Hexploration 1.x se han actualizado. Si este juego se copió de un juego Legacy, ejecuta Volver a escanear en cada página con mapa de hexágonos.',
       pruned:
         'Hexágonos guardados que ya no existen y fueron olvidados: {dropped}. Si este juego o página fue copiado, ejecuta Volver a escanear en la página para recuperar sus hexágonos nuevamente.',
-      readyHint:
-        'Escriba !hexploration para ver el menú o abra el folleto "Hexploration - Command Deck".',
     },
     warnings: {
       foregroundUnavailable:
@@ -8869,8 +8768,6 @@ const HexplorationMod = (() => {
         'Dibuja formas alrededor de un área, selecciónalas y luego rellena. Deshacer relleno revierte el último relleno.',
       revealDesc:
         'Selecciona hexágonos, formas o fichas para revelarlos o volver a cubrirlos. Explorar revela alrededor de las fichas seleccionadas como si se hubieran movido.',
-      locationsDesc:
-        'Selecciona fichas para ocultarlas como ubicaciones debajo de hexágonos. Selecciona hexágonos o fichas para nombrar un hexágono.',
       placesDesc:
         'Selecciona fichas o chinchetas para ocultarlas como ubicaciones; selecciona hexágonos para un lugar oculto con retícula del DJ; selecciona una ficha de casa o de barco para hacerla exploradora.',
       toolsDesc:
@@ -9044,7 +8941,6 @@ const HexplorationMod = (() => {
       calibrate: 'Kalibrera',
       calibrateReset: 'Återställ kalibrering',
       help: 'Hjälp',
-      change: 'Ändra',
       menu: 'Meny',
       clearOverrides: 'Rensa åsidosättningar',
       confirmReset: 'Ja, ta bort alla hexar',
@@ -9206,8 +9102,6 @@ const HexplorationMod = (() => {
         'Dina hexkartor från Hexploration 1.x har uppgraderats. Om det här spelet kopierades från ett Legacy-spel kör du Skanna igen på varje sida med en hexkarta.',
       pruned:
         'Sparade hexar som inte längre finns och har glömts bort: {dropped}. Om det här spelet eller sidan kopierades kör du Skanna igen på sidan för att hitta dess hexar igen.',
-      readyHint:
-        'Skriv !hexploration för menyn, eller öppna handouten "Hexploration - Command Deck".',
     },
     warnings: {
       foregroundUnavailable:
@@ -9287,8 +9181,6 @@ const HexplorationMod = (() => {
         'Rita former runt ett område, markera dem och fyll sedan. Ångra fyllning tar bort den senaste fyllningen.',
       revealDesc:
         'Välj hexar, former eller tokens för att avslöja dem eller täcka dem igen. Utforska avslöjar runt valda tokens som om de hade flyttats dit.',
-      locationsDesc:
-        'Välj tokens för att dölja dem som platser under hexar. Välj hexar eller tokens för att namnge en hex.',
       placesDesc:
         'Välj tokens eller nålar för att dölja dem som platser; välj hexar för en dold plats med ett SL-sikte; välj en hus- eller skeppstoken för att göra den till upptäckare.',
       toolsDesc:
@@ -9462,7 +9354,6 @@ const HexplorationMod = (() => {
       calibrate: 'Kalibre Et',
       calibrateReset: 'Kalibrasyonu Sıfırla',
       help: 'Yardım',
-      change: 'Değiştir',
       menu: 'Menü',
       clearOverrides: 'Geçersiz Kılmaları Temizle',
       confirmReset: 'Evet, Tüm Altıgenleri Kaldır',
@@ -9624,7 +9515,6 @@ const HexplorationMod = (() => {
         "Hexploration 1.x altıgen haritalarınız yükseltildi. Bu oyun bir Legacy oyunundan kopyalandıysa, her altıgen harita sayfasında Yeniden Tara'yı çalıştırın.",
       pruned:
         "Artık var olmayan ve unutulan kayıtlı altıgenler: {dropped}. Bu oyun veya sayfa kopyalandıysa, altıgenlerini yeniden bulmak için sayfada Yeniden Tara'yı çalıştırın.",
-      readyHint: 'Menü için !hexploration yazın veya "Hexploration - Command Deck" broşürünü açın.',
     },
     warnings: {
       foregroundUnavailable:
@@ -9706,8 +9596,6 @@ const HexplorationMod = (() => {
         "Bir alanın çevresine şekiller çizin, onları seçin ve Doldur'a tıklayın. Doldurmayı Geri Al, son doldurmayı geri alır.",
       revealDesc:
         'Altıgenleri, şekilleri veya jetonları açığa çıkarmak ya da yeniden örtmek için seçin. Keşfet, seçili jetonların çevresini sanki oraya yeni gitmişler gibi açığa çıkarır.',
-      locationsDesc:
-        'Jetonları altıgenlerin altında konum olarak gizlemek için seçin. Bir altıgeni adlandırmak için altıgenleri veya jetonları seçin.',
       placesDesc:
         'Jetonları veya iğneleri konum olarak gizlemek için seçin; GM nişangâhlı bir gizli yer için altıgenleri seçin; kâşif yapmak için bir ev ya da gemi jetonu seçin.',
       toolsDesc:
@@ -9881,7 +9769,6 @@ const HexplorationMod = (() => {
       calibrate: 'Відкалібрувати',
       calibrateReset: 'Скинути калібрування',
       help: 'Довідка',
-      change: 'Змінити',
       menu: 'Меню',
       clearOverrides: 'Скинути перевизначення',
       confirmReset: 'Так, видалити всі гекси',
@@ -10043,8 +9930,6 @@ const HexplorationMod = (() => {
         'Ваші гексові карти Hexploration 1.x оновлено. Якщо цю гру скопійовано з гри Legacy, виконайте «Пересканувати» на кожній сторінці з гексовою картою.',
       pruned:
         'Забуто збережені гекси, яких більше не існує: {dropped}. Якщо цю гру чи сторінку було скопійовано, виконайте «Пересканувати» на сторінці, щоб знову знайти її гекси.',
-      readyHint:
-        'Введіть !hexploration, щоб відкрити меню, або відкрийте роздатковий матеріал "Hexploration - Command Deck".',
     },
     warnings: {
       foregroundUnavailable:
@@ -10124,8 +10009,6 @@ const HexplorationMod = (() => {
         'Обведіть область фігурами, виділіть їх і натисніть «Заповнити». «Скасувати заповнення» скасовує останнє заповнення.',
       revealDesc:
         'Виділіть гекси, фігури або маркери, щоб розкрити їх або знову приховати. «Дослідити» розкриває гекси навколо вибраних маркерів, ніби вони туди перемістилися.',
-      locationsDesc:
-        'Виберіть жетони, щоб приховати їх як місця під гексами. Виберіть гекси або жетони, щоб назвати гекс.',
       placesDesc:
         'Виберіть маркери або шпильки, щоб приховати їх як локації; виберіть гекси для прихованого місця з прицілом ведучого; виберіть маркер будинку чи корабля, щоб зробити його дослідником.',
       toolsDesc:

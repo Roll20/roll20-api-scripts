@@ -49,7 +49,6 @@ const TRANSLATION = {
     calibrate: '보정',
     calibrateReset: '보정 초기화',
     help: '도움말',
-    change: '변경',
     menu: '메뉴',
     clearOverrides: '재정의 지우기',
     confirmReset: '예, 모든 헥스 제거',
@@ -211,8 +210,6 @@ const TRANSLATION = {
       'Hexploration 1.x 헥스 지도가 업그레이드되었습니다. 이 게임이 Legacy 게임에서 복사된 경우 각 헥스 지도 페이지에서 다시 스캔을 실행하세요.',
     pruned:
       '더 이상 존재하지 않아 잊어버린 저장된 헥스: {dropped}. 이 게임이나 페이지를 복사했다면 해당 페이지에서 다시 스캔을 실행해 헥스를 다시 인식시키세요.',
-    readyHint:
-      '메뉴를 보려면 !hexploration을 입력하거나 "Hexploration - Command Deck" 유인물을 여세요.',
   },
   warnings: {
     foregroundUnavailable:
@@ -289,8 +286,6 @@ const TRANSLATION = {
       '영역 주위에 도형을 그리고 선택한 다음 채웁니다. 채우기 취소는 마지막 채우기를 되돌립니다.',
     revealDesc:
       '헥스, 도형 또는 토큰을 선택해 공개하거나 다시 덮습니다. 탐색은 선택한 토큰이 그곳으로 막 이동한 것처럼 주변을 공개합니다.',
-    locationsDesc:
-      '토큰을 선택해 헥스 아래의 위치로 숨기세요. 헥스나 토큰을 선택해 헥스에 이름을 붙이세요.',
     placesDesc:
       '토큰이나 핀을 선택해 위치로 숨기세요. 헥스를 선택해 GM 조준선이 있는 숨겨진 장소를 만드세요. 집이나 배 토큰을 선택해 탐험가로 만드세요.',
     toolsDesc: '설정, 페이지 재정의, 상태, 복사된 페이지 다시 스캔 및 그리드 보정.',

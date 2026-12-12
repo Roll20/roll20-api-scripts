@@ -49,7 +49,6 @@ const TRANSLATION = {
     calibrate: 'Calibra',
     calibrateReset: 'Ripristina calibrazione',
     help: 'Aiuto',
-    change: 'Modifica',
     menu: 'Menu',
     clearOverrides: 'Cancella sostituzioni',
     confirmReset: 'Sì, rimuovi tutti gli esagoni',
@@ -211,8 +210,6 @@ const TRANSLATION = {
       'Le tue mappe a esagoni di Hexploration 1.x sono state aggiornate. Se questo gioco è stato copiato da un gioco Legacy, esegui Nuova scansione su ogni pagina con una mappa a esagoni.',
     pruned:
       'Esagoni salvati che non esistono più e sono stati dimenticati: {dropped}. Se questo gioco o questa pagina sono stati copiati, esegui Nuova scansione sulla pagina per riprenderne gli esagoni.',
-    readyHint:
-      'Digita !hexploration per il menu, oppure apri la dispensa "Hexploration - Command Deck".',
   },
   warnings: {
     foregroundUnavailable:
@@ -295,8 +292,6 @@ const TRANSLATION = {
       "Disegna forme attorno a un'area, selezionale, quindi riempi. Annulla riempimento annulla l'ultimo riempimento.",
     revealDesc:
       'Seleziona esagoni, forme o segnalini per rivelarli o coprirli di nuovo. Esplora rivela attorno ai segnalini selezionati come se si fossero appena spostati.',
-    locationsDesc:
-      'Seleziona i segnalini per nasconderli come posizioni sotto gli esagoni. Seleziona esagoni o segnalini per nominare un esagono.',
     placesDesc:
       'Seleziona segnalini o puntine per nasconderli come posizioni; seleziona esagoni per un luogo nascosto con un mirino del GM; seleziona un segnalino di casa o nave per renderlo esploratore.',
     toolsDesc:

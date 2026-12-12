@@ -49,7 +49,6 @@ const TRANSLATION = {
     calibrate: 'Calibra',
     calibrateReset: 'Restableix la calibració',
     help: 'Ajuda',
-    change: 'Canvia',
     menu: 'Menú',
     clearOverrides: 'Esborra les substitucions',
     confirmReset: 'Sí, elimina tots els hexàgons',
@@ -211,8 +210,6 @@ const TRANSLATION = {
       "Els vostres mapes d'hexàgons d'Hexploration 1.x s'han actualitzat. Si aquest joc s'ha copiat d'un joc Legacy, executeu Torna a escanejar a cada pàgina amb mapa d'hexàgons.",
     pruned:
       "Hexàgons desats que ja no existeixen i s'han oblidat: {dropped}. Si s'ha copiat aquest joc o pàgina, executeu Torna a escanejar a la pàgina per recuperar-ne els hexàgons.",
-    readyHint:
-      'Escriviu !hexploration per obrir el menú o obriu el fullet "Hexploration - Command Deck".',
   },
   warnings: {
     foregroundUnavailable:
@@ -297,8 +294,6 @@ const TRANSLATION = {
       "Dibuixa formes al voltant d'una àrea, selecciona-les i omple. Desfés l'emplenament reverteix l'últim emplenament.",
     revealDesc:
       "Selecciona hexàgons, formes o fitxes per revelar-los o tornar-los a cobrir. Explora revela el voltant de les fitxes seleccionades com si s'haguessin mogut.",
-    locationsDesc:
-      'Seleccioneu fitxes per amagar-les com a ubicacions sota els hexàgons. Seleccioneu hexàgons o fitxes per posar nom a un hexàgon.',
     placesDesc:
       'Seleccioneu fitxes o xinxetes per amagar-les com a ubicacions; seleccioneu hexàgons per a un lloc ocult amb una retícula del DJ; seleccioneu una fitxa de casa o de vaixell per fer-la exploradora.',
     toolsDesc:

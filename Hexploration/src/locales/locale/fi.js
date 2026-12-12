@@ -49,7 +49,6 @@ const TRANSLATION = {
     calibrate: 'Kalibroi',
     calibrateReset: 'Nollaa kalibrointi',
     help: 'Ohje',
-    change: 'Muuta',
     menu: 'Valikko',
     clearOverrides: 'Tyhjennä ohitukset',
     confirmReset: 'Kyllä, poista kaikki heksat',
@@ -212,8 +211,6 @@ const TRANSLATION = {
       'Hexploration 1.x -heksakarttasi on päivitetty. Jos tämä peli on kopioitu Legacy-pelistä, suorita Skannaa uudelleen jokaisella heksakarttasivulla.',
     pruned:
       'Tallennetut heksat, joita ei enää ole ja jotka unohdettiin: {dropped}. Jos tämä peli tai sivu kopioitiin, suorita sivulla Skannaa uudelleen, jotta sen heksat löytyvät taas.',
-    readyHint:
-      'Kirjoita !hexploration avataksesi valikon, tai avaa moniste "Hexploration - Command Deck".',
   },
   warnings: {
     foregroundUnavailable:
@@ -295,8 +292,6 @@ const TRANSLATION = {
       'Piirrä muotoja alueen ympärille, valitse ne ja napsauta Täytä. Kumoa täyttö peruu viimeisimmän täytön.',
     revealDesc:
       'Valitse heksoja, muotoja tai merkkejä paljastaaksesi ne tai peittääksesi ne uudelleen. Tutki paljastaa valittujen merkkien ympäristön ikään kuin ne olisivat juuri siirtyneet sinne.',
-    locationsDesc:
-      'Valitse merkit piilottaaksesi ne sijainneiksi heksojen alle. Valitse heksoja tai merkkejä nimetäksesi heksan.',
     placesDesc:
       'Valitse merkkejä tai neuloja piilottaaksesi ne sijainneiksi; valitse heksoja piilotetulle paikalle, jolla on pelinjohtajan tähtäin; valitse talon tai laivan merkki tehdäksesi siitä tutkijan.',
     toolsDesc:

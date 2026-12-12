@@ -49,7 +49,6 @@ const TRANSLATION = {
     calibrate: 'Kalibruj',
     calibrateReset: 'Zresetuj kalibrację',
     help: 'Pomoc',
-    change: 'Zmień',
     menu: 'Menu',
     clearOverrides: 'Usuń nadpisania',
     confirmReset: 'Tak, usuń wszystkie heksy',
@@ -211,8 +210,6 @@ const TRANSLATION = {
       'Twoje mapy heksowe z Hexploration 1.x zostały zaktualizowane. Jeśli ta gra została skopiowana z gry Legacy, uruchom „Skanuj ponownie” na każdej stronie z mapą heksową.',
     pruned:
       'Zapisane heksy, które już nie istnieją i zostały zapomniane: {dropped}. Jeśli ta gra lub strona została skopiowana, uruchom „Skanuj ponownie” na stronie, aby ponownie odnaleźć jej heksy.',
-    readyHint:
-      'Wpisz !hexploration, aby otworzyć menu, lub otwórz materiał informacyjny "Hexploration - Command Deck".',
   },
   warnings: {
     foregroundUnavailable:
@@ -292,8 +289,6 @@ const TRANSLATION = {
       'Narysuj kształty wokół obszaru, zaznacz je, a następnie wypełnij. Cofnij odwraca ostatnie wypełnienie.',
     revealDesc:
       'Zaznacz heksy, kształty lub żetony, aby je odkryć lub ponownie zakryć. „Eksploruj” odkrywa okolicę zaznaczonych żetonów, jakby właśnie się przesunęły.',
-    locationsDesc:
-      'Wybierz żetony, aby ukryć je jako lokalizacje pod heksami. Wybierz heksy lub żetony, aby nazwać heks.',
     placesDesc:
       'Wybierz żetony lub pinezki, aby ukryć je jako lokalizacje; wybierz heksy, aby utworzyć ukryte miejsce z celownikiem MG; wybierz żeton domu lub statku, aby uczynić go odkrywcą.',
     toolsDesc:

@@ -49,7 +49,6 @@ const TRANSLATION = {
     calibrate: 'Kalibre Et',
     calibrateReset: 'Kalibrasyonu Sıfırla',
     help: 'Yardım',
-    change: 'Değiştir',
     menu: 'Menü',
     clearOverrides: 'Geçersiz Kılmaları Temizle',
     confirmReset: 'Evet, Tüm Altıgenleri Kaldır',
@@ -211,7 +210,6 @@ const TRANSLATION = {
       "Hexploration 1.x altıgen haritalarınız yükseltildi. Bu oyun bir Legacy oyunundan kopyalandıysa, her altıgen harita sayfasında Yeniden Tara'yı çalıştırın.",
     pruned:
       "Artık var olmayan ve unutulan kayıtlı altıgenler: {dropped}. Bu oyun veya sayfa kopyalandıysa, altıgenlerini yeniden bulmak için sayfada Yeniden Tara'yı çalıştırın.",
-    readyHint: 'Menü için !hexploration yazın veya "Hexploration - Command Deck" broşürünü açın.',
   },
   warnings: {
     foregroundUnavailable:
@@ -292,8 +290,6 @@ const TRANSLATION = {
       "Bir alanın çevresine şekiller çizin, onları seçin ve Doldur'a tıklayın. Doldurmayı Geri Al, son doldurmayı geri alır.",
     revealDesc:
       'Altıgenleri, şekilleri veya jetonları açığa çıkarmak ya da yeniden örtmek için seçin. Keşfet, seçili jetonların çevresini sanki oraya yeni gitmişler gibi açığa çıkarır.',
-    locationsDesc:
-      'Jetonları altıgenlerin altında konum olarak gizlemek için seçin. Bir altıgeni adlandırmak için altıgenleri veya jetonları seçin.',
     placesDesc:
       'Jetonları veya iğneleri konum olarak gizlemek için seçin; GM nişangâhlı bir gizli yer için altıgenleri seçin; kâşif yapmak için bir ev ya da gemi jetonu seçin.',
     toolsDesc:

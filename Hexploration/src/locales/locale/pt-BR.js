@@ -49,7 +49,6 @@ const TRANSLATION = {
     calibrate: 'Calibrar',
     calibrateReset: 'Redefinir calibração',
     help: 'Ajuda',
-    change: 'Alterar',
     menu: 'Menu',
     clearOverrides: 'Limpar substituições',
     confirmReset: 'Sim, remover todos os hexágonos',
@@ -211,8 +210,6 @@ const TRANSLATION = {
       'Seus mapas de hexágonos do Hexploration 1.x foram atualizados. Se este jogo foi copiado de um jogo Legacy, execute Reescanear em cada página com mapa de hexágonos.',
     pruned:
       'Hexágonos salvos que não existem mais e foram esquecidos: {dropped}. Se este jogo ou página foi copiado, execute Reescanear na página para recuperar seus hexágonos.',
-    readyHint:
-      'Digite !hexploration para abrir o menu ou abra o folheto "Hexploration - Command Deck".',
   },
   warnings: {
     foregroundUnavailable:
@@ -294,8 +291,6 @@ const TRANSLATION = {
       'Desenhe formas ao redor de uma área, selecione-as e preencha. Desfazer reverte o último preenchimento.',
     revealDesc:
       'Selecione hexágonos, formas ou tokens para revelá-los ou cobri-los novamente. Explorar revela ao redor dos tokens selecionados como se eles tivessem se movido.',
-    locationsDesc:
-      'Selecione tokens para ocultá-los como locais sob hexágonos. Selecione hexágonos ou tokens para nomear um hexágono.',
     placesDesc:
       'Selecione tokens ou alfinetes para ocultá-los como locais; selecione hexágonos para um lugar oculto com mira do mestre; selecione um token de casa ou navio para torná-lo explorador.',
     toolsDesc:

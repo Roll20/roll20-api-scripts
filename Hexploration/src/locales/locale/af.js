@@ -49,7 +49,6 @@ const TRANSLATION = {
     calibrate: 'Kalibreer',
     calibrateReset: 'Stel kalibrasie terug',
     help: 'Hulp',
-    change: 'Verander',
     menu: 'Kieslys',
     clearOverrides: 'Vee oorskrywings uit',
     confirmReset: 'Ja, verwyder alle seshoeke',
@@ -211,8 +210,6 @@ const TRANSLATION = {
       "Jou Hexploration 1.x-seshoekkaarte is opgegradeer. As hierdie speletjie uit 'n Legacy-speletjie gekopieer is, gebruik Skandeer weer op elke seshoekkaartbladsy.",
     pruned:
       'Gestoorde seshoeke wat nie meer bestaan nie en vergeet is: {dropped}. As hierdie speletjie of bladsy gekopieer is, gebruik Skandeer weer op die bladsy om sy seshoeke weer op te tel.',
-    readyHint:
-      'Tik !hexploration vir die kieslys, of maak die "Hexploration - Command Deck"-uitdeelstuk oop.',
   },
   warnings: {
     foregroundUnavailable:
@@ -293,8 +290,6 @@ const TRANSLATION = {
     drawDesc: "Teken vorms om 'n area, kies hulle en vul dan. Ontdoen keer die laaste vulling om.",
     revealDesc:
       'Kies seshoeke, vorms of tokens om hulle te onthul of weer te bedek. Verken onthul rondom geselekteerde tokens asof hulle beweeg het.',
-    locationsDesc:
-      "Kies tokens om hulle as liggings onder seshoeke te versteek. Kies seshoeke of tokens om 'n seshoek te benoem.",
     placesDesc:
       "Kies tokens of spelde om hulle as liggings te versteek; kies seshoeke vir 'n versteekte plek met 'n SL-visier; kies 'n huis- of skiptoken om dit 'n verkenner te maak.",
     toolsDesc:
