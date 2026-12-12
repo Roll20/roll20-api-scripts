@@ -53,8 +53,8 @@ export default {
     addAll: 'Dodaj wszystkie',
     convert: 'Konwertuj wiersz',
     revert: 'Przywróć wiersz',
-    packExport: 'Zapisz do handoutu',
-    packLoad: 'Wczytaj z handoutu',
+    packExport: 'Zapisz do notatki',
+    packLoad: 'Wczytaj z notatki',
     packLoadNew: 'Wczytaj inny pakiet',
     templates: 'Szablony wierszy',
     newRow: 'Nowy wiersz arkusza ze wzorca',
@@ -71,14 +71,14 @@ export default {
       'Jeszcze poza folderem {folder} w dzienniku: {decks}. Przeciągnij je do środka; po odświeżeniu zostają na miejscu.',
   },
   prompts: {
-    deleteDeck: 'Usunąć ten panel i jego handout?',
+    deleteDeck: 'Usunąć ten panel i jego notatkę?',
     no: 'Nie',
     yes: 'Tak',
     attrName: 'Nazwa atrybutu na arkuszu',
     label: 'Wyświetlana nazwa',
     command: 'Tekst lub polecenie do wysłania na czat',
     group: 'Nazwa sekcji',
-    packId: 'ID pakietu takie jak w nazwie handoutu',
+    packId: 'ID pakietu takie jak w nazwie notatki',
     copyTo: 'Do której postaci skopiować ten panel',
     sharedName: 'Nazwa panelu wspólnego',
   },
@@ -123,7 +123,7 @@ export default {
   settings: {
     language: {
       label: 'Język',
-      help: 'Język menu i handoutów.',
+      help: 'Język menu i notatek.',
     },
     wizardAccess: {
       label: 'Kto może zmieniać panele',
@@ -175,8 +175,8 @@ export default {
       options: { gm: 'MG i rzucający', public: 'Wszyscy', off: 'Nikt' },
     },
     handoutEdit: {
-      label: 'Kto może edytować handout panelu',
-      help: 'Zmiany w tekście handoutu nie zmieniają panelu i znikają przy następnym odświeżeniu. Najlepiej zostawić Nikt.',
+      label: 'Kto może edytować notatkę panelu',
+      help: 'Zmiany w tekście notatki nie zmieniają panelu i znikają przy następnym odświeżeniu. Najlepiej zostawić Nikt.',
       options: { none: 'Nikt', controllers: 'Kontrolujący postać' },
     },
     deckFolder: {
@@ -197,8 +197,8 @@ export default {
       options: { on: 'Włączone', off: 'Wyłączone' },
     },
     deckName: {
-      label: 'Nazwa handoutu panelu',
-      help: 'Nazwa każdego handoutu panelu. Musi zawierać {character}.',
+      label: 'Nazwa notatki panelu',
+      help: 'Nazwa każdej notatki panelu. Musi zawierać {character}.',
     },
   },
   help: {
@@ -210,7 +210,7 @@ export default {
     show: 'Pokazuje przyciski panelu na czacie.',
     scan: 'Dodaje przycisk dla każdego Ciosu z arkusza.',
     add: 'Dodaje przycisk do panelu.',
-    rebuild: 'Odświeża wszystkie handouty paneli.',
+    rebuild: 'Odświeża wszystkie notatki paneli.',
     use: 'Uruchamia przycisk panelu. To wysyłają przyciski paneli i makra.',
     adjust: 'Zmienia licznik.',
     macro: 'Tworzy makro lub akcję żetonu dla przycisku panelu.',
@@ -219,7 +219,7 @@ export default {
     convert:
       'Przepisuje wiersz arkusza według przepisu z pakietu, aby własny rzut arkusza wysyłał zmienioną kartę (MG).',
     revert: 'Przywraca przekonwertowany wiersz do poprzedniego stanu (MG).',
-    pack: 'Wypisuje pakiety, zapisuje pakiet do handoutu, wczytuje pakiet z handoutu albo usuwa wczytany pakiet (MG).',
+    pack: 'Wypisuje pakiety, zapisuje pakiet do notatki, wczytuje pakiet z notatki albo usuwa wczytany pakiet (MG).',
     copy: 'Kopiuje przyciski panelu do innej postaci, dopasowując wiersze po nazwie.',
     shared: 'Panele przycisków poleceń, które nie należą do żadnej postaci (MG).',
     templates:
@@ -250,7 +250,7 @@ export default {
   },
   shared: {
     intro:
-      'Panel wspólny to handout z przyciskami poleceń, który nie należy do żadnej postaci: panel MG albo panel drużyny.',
+      'Panel wspólny to notatka z przyciskami poleceń, która nie należy do żadnej postaci: panel MG albo panel drużyny.',
     empty:
       'Ten panel wspólny nie ma jeszcze przycisków. MG może je dodać poleceniem {command} shared.',
     forGm: 'Widzi: tylko MG',
@@ -258,9 +258,9 @@ export default {
   },
   packs: {
     intro:
-      'Pakiet opisuje jeden arkusz postaci. Zapisz pakiet do handoutu, aby go przeczytać lub zmienić, a potem wczytaj go z powrotem.',
-    replaced: 'wczytany z handoutu zamiast wbudowanego',
-    loaded: 'wczytany z handoutu',
+      'Pakiet opisuje jeden arkusz postaci. Zapisz pakiet do notatki, aby go przeczytać lub zmienić, a potem wczytaj go z powrotem.',
+    replaced: 'wczytany z notatki zamiast wbudowanego',
+    loaded: 'wczytany z notatki',
   },
   templates: {
     title: 'Szablony wierszy',
@@ -385,7 +385,7 @@ export default {
     noPack: 'Nie ma pakietu o tym ID.',
     badPack: 'Nie udało się wczytać pakietu: {problem}.',
     badPackHint:
-      'Handout musi mieć nazwę ActionDeck Pack - <id> i zawierać pakiet w formacie JSON.',
+      'Notatka musi mieć nazwę ActionDeck Pack - <id> i zawierać pakiet w formacie JSON.',
   },
   messages: {
     readyHint: 'Zaznacz żeton i wpisz {command}, aby utworzyć jego panel.',
@@ -404,7 +404,7 @@ export default {
     deleted: 'Usunięto panel postaci {character}.',
     converted: 'Przekonwertowano: {name}. Użyj Przywróć wiersz, aby to cofnąć.',
     reverted: 'Przywrócono do poprzedniego stanu: {name}.',
-    packExported: 'Pakiet jest w handoucie {name}.',
+    packExported: 'Pakiet jest w notatce {name}.',
     packLoaded: 'Wczytano pakiet: {name}.',
     rowAdded: 'Dodano do panelu postaci {character}: {name}.',
     rowFound: 'Postać {character} ma nowy wiersz na arkuszu: {name}.',
@@ -479,7 +479,7 @@ export default {
     traitsOnTheirOwnLineAttackButtonsByRowID:
       'Cechy w osobnej linii, przyciski ataku według ID wiersza',
     resources: 'Zasoby',
-    noHandout: 'brak handoutu',
+    noHandout: 'brak notatki',
     notAnObject: 'to nie obiekt',
   },
   handout: {
@@ -487,14 +487,14 @@ export default {
     subtitle: 'Stream Deck do twojego arkusza postaci',
     overview: {
       heading: 'Przegląd',
-      body: 'ActionDeck daje każdej postaci handout w dzienniku pełen przycisków: jej panel. Pomyśl o Stream Decku: każdy przycisk wykonuje całe zadanie jednym naciśnięciem. Przycisk może wysłać kartę ataku zbudowaną z aktualnego arkusza, uruchomić jeden z własnych rzutów arkusza, zmienić licznik taki jak Punkty Bohaterstwa albo wysłać dowolne polecenie czatu. Gracze, którzy kontrolują postać, widzą panel w swoim dzienniku.',
+      body: 'ActionDeck daje każdej postaci notatkę w dzienniku pełną przycisków: jej panel. Pomyśl o Stream Decku: każdy przycisk wykonuje całe zadanie jednym naciśnięciem. Przycisk może wysłać kartę ataku zbudowaną z aktualnego arkusza, uruchomić jeden z własnych rzutów arkusza, zmienić licznik taki jak Punkty Bohaterstwa albo wysłać dowolne polecenie czatu. Gracze, którzy kontrolują postać, widzą panel w swoim dzienniku.',
     },
     quickStart: {
       heading: 'Szybki start',
       steps: [
         'Zaznacz żeton postaci i wpisz !actiondeck.',
         'Naciśnij Utwórz panel. ActionDeck dodaje przycisk dla każdego Ciosu na arkuszu.',
-        'Naciśnij Otwórz panel. Trzymaj handout otwarty obok mapy i naciskaj jego przyciski, aby rzucać.',
+        'Naciśnij Otwórz panel. Trzymaj notatkę otwartą obok mapy i naciskaj jego przyciski, aby rzucać.',
         'Użyj Dodaj przycisk, aby dodać zaklęcia, przedmioty alchemiczne, akcje, testy, liczniki i przyciski poleceń. Dodaj wszystkie bierze całą sekcję.',
         'Użyj Edytuj obok przycisku, aby zmienić jego nazwę, przenieść go albo wybrać amunicję, której używa.',
       ],
@@ -525,18 +525,18 @@ export default {
       heading: 'Pakiety i inne arkusze',
       points: [
         'Wszystko, co ActionDeck wie o arkuszu postaci, jest w pakiecie: jego sekcje, przyciski rzutów i liczniki.',
-        'Wpisz !actiondeck pack list (MG). Zapisz do handoutu umieszcza pakiet w handoucie o nazwie ActionDeck Pack - <id> jako JSON.',
-        'Zmień JSON albo napisz nowy pakiet dla innego arkusza, a potem naciśnij Wczytaj z handoutu.',
+        'Wpisz !actiondeck pack list (MG). Zapisz do notatki umieszcza pakiet w notatce o nazwie ActionDeck Pack - <id> jako JSON.',
+        'Zmień JSON albo napisz nowy pakiet dla innego arkusza, a potem naciśnij Wczytaj z notatki.',
         'Wczytany pakiet o tym samym ID co pakiet wbudowany zastępuje go, dopóki go nie usuniesz.',
       ],
     },
     sharing: {
       heading: 'Kto widzi i zmienia panel',
       points: [
-        'Handout panelu jest udostępniany graczom, którzy kontrolują postać. MG może to rozszerzyć w ustawieniach.',
-        'Panel zmienia się tylko przez menu na czacie. Handout jest z niego odświeżany, więc pisanie w handoucie niczego nie zmienia.',
+        'Notatka panelu jest udostępniana graczom, którzy kontrolują postać. MG może to rozszerzyć w ustawieniach.',
+        'Panel zmienia się tylko przez menu na czacie. Notatka jest z niego odświeżana, więc pisanie w notatce niczego nie zmienia.',
         'Gracz może tylko naciskać przyciski, zmieniać liczniki i tworzyć makra dla postaci, które kontroluje.',
-        'Roll20 nie pozwala, aby Mod wkładał handouty do folderów dziennika. Utwórz folder, przeciągnij do niego panele jeden raz, a zostaną tam. Menu główne mówi MG, które panele są poza nim.',
+        'Roll20 nie pozwala, aby Mod wkładał notatki do folderów dziennika. Utwórz folder, przeciągnij do niego panele jeden raz, a zostaną tam. Menu główne mówi MG, które panele są poza nim.',
       ],
     },
     convert: {

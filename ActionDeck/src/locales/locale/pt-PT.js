@@ -53,8 +53,8 @@ export default {
     addAll: 'Adicionar tudo',
     convert: 'Converter linha',
     revert: 'Repor linha',
-    packExport: 'Escrever em handout',
-    packLoad: 'Carregar de handout',
+    packExport: 'Escrever em folheto',
+    packLoad: 'Carregar de folheto',
     packLoadNew: 'Carregar outro pacote',
     templates: 'Modelos de linha',
     newRow: 'Nova linha na ficha a partir de uma matriz',
@@ -71,14 +71,14 @@ export default {
       'Ainda não estão na pasta {folder} do diário: {decks}. Arrasta-os para dentro; ficam lá quando são redesenhados.',
   },
   prompts: {
-    deleteDeck: 'Eliminar este painel e o seu handout?',
+    deleteDeck: 'Eliminar este painel e o seu folheto?',
     no: 'Não',
     yes: 'Sim',
     attrName: 'Nome do atributo na ficha',
     label: 'Nome a mostrar',
     command: 'Texto ou comando a enviar para o chat',
     group: 'Nome da secção',
-    packId: 'ID do pacote tal como está no nome do handout',
+    packId: 'ID do pacote tal como está no nome do folheto',
     copyTo: 'Copiar este painel para que personagem',
     sharedName: 'Nome do painel partilhado',
   },
@@ -123,7 +123,7 @@ export default {
   settings: {
     language: {
       label: 'Idioma',
-      help: 'Idioma dos menus e dos handouts.',
+      help: 'Idioma dos menus e dos folhetos.',
     },
     wizardAccess: {
       label: 'Quem pode alterar os painéis',
@@ -175,8 +175,8 @@ export default {
       options: { gm: 'O Mestre e quem lançou', public: 'Todos', off: 'Ninguém' },
     },
     handoutEdit: {
-      label: 'Quem pode editar o handout do painel',
-      help: 'As alterações ao texto do handout não mudam o painel e perdem-se quando ele é redesenhado. É melhor deixar em Ninguém.',
+      label: 'Quem pode editar o folheto do painel',
+      help: 'As alterações ao texto do folheto não mudam o painel e perdem-se quando ele é redesenhado. É melhor deixar em Ninguém.',
       options: { none: 'Ninguém', controllers: 'Quem a controla' },
     },
     deckFolder: {
@@ -197,8 +197,8 @@ export default {
       options: { on: 'Ativado', off: 'Desativado' },
     },
     deckName: {
-      label: 'Nome do handout do painel',
-      help: 'Nome de cada handout de painel. Tem de conter {character}.',
+      label: 'Nome do folheto do painel',
+      help: 'Nome de cada folheto de painel. Tem de conter {character}.',
     },
   },
   help: {
@@ -210,7 +210,7 @@ export default {
     show: 'Mostrar os botões de um painel no chat.',
     scan: 'Adicionar um botão por cada Golpe da ficha.',
     add: 'Adicionar um botão a um painel.',
-    rebuild: 'Redesenhar todos os handouts de painel.',
+    rebuild: 'Redesenhar todos os folhetos de painel.',
     use: 'Executar um botão de painel. Os botões de painel e as macros enviam isto.',
     adjust: 'Alterar um contador.',
     macro: 'Criar uma macro ou uma ação de token para um botão de painel.',
@@ -219,7 +219,7 @@ export default {
     convert:
       'Reescrever uma linha da ficha com uma receita do pacote, para que o lançamento da própria ficha publique o cartão alterado (Mestre).',
     revert: 'Repor uma linha convertida como estava (Mestre).',
-    pack: 'Listar os pacotes, escrever um num handout, carregar um de um handout, ou remover um carregado (Mestre).',
+    pack: 'Listar os pacotes, escrever um num folheto, carregar um de um folheto, ou remover um carregado (Mestre).',
     copy: 'Copiar os botões de um painel para outra personagem, fazendo corresponder as linhas pelo nome.',
     shared: 'Painéis de botões de comando que não pertencem a nenhuma personagem (Mestre).',
     templates:
@@ -250,7 +250,7 @@ export default {
   },
   shared: {
     intro:
-      'Um painel partilhado é um handout de botões de comando que não pertence a nenhuma personagem: um painel do Mestre ou um painel do grupo.',
+      'Um painel partilhado é um folheto de botões de comando que não pertence a nenhuma personagem: um painel do Mestre ou um painel do grupo.',
     empty:
       'Este painel partilhado ainda não tem botões. O Mestre pode adicionar alguns com {command} shared.',
     forGm: 'Visto por: só o Mestre',
@@ -258,9 +258,9 @@ export default {
   },
   packs: {
     intro:
-      'Um pacote descreve uma ficha de personagem. Escreve um pacote num handout para o ler ou alterar, e depois volta a carregá-lo.',
-    replaced: 'carregado de um handout em vez do incluído',
-    loaded: 'carregado de um handout',
+      'Um pacote descreve uma ficha de personagem. Escreve um pacote num folheto para o ler ou alterar, e depois volta a carregá-lo.',
+    replaced: 'carregado de um folheto em vez do incluído',
+    loaded: 'carregado de um folheto',
   },
   templates: {
     title: 'Modelos de linha',
@@ -386,7 +386,7 @@ export default {
     cannotConvert: 'Essa linha não pode ser convertida, ou já foi.',
     noPack: 'Não há nenhum pacote com esse ID.',
     badPack: 'Não foi possível carregar o pacote: {problem}.',
-    badPackHint: 'O handout tem de se chamar ActionDeck Pack - <id> e conter o pacote em JSON.',
+    badPackHint: 'O folheto tem de se chamar ActionDeck Pack - <id> e conter o pacote em JSON.',
   },
   messages: {
     readyHint: 'Seleciona um token e escreve {command} para criar o seu painel.',
@@ -403,7 +403,7 @@ export default {
     deleted: 'O painel de {character} foi eliminado.',
     converted: 'Linha convertida: {name}. Usa Repor linha para anular.',
     reverted: 'Linha reposta como estava: {name}.',
-    packExported: 'O pacote está no handout {name}.',
+    packExported: 'O pacote está no folheto {name}.',
     packLoaded: 'Pacote carregado: {name}.',
     rowAdded: 'Adicionado ao painel de {character}: {name}.',
     rowFound: '{character} tem uma linha nova na ficha: {name}.',
@@ -478,7 +478,7 @@ export default {
     traitsOnTheirOwnLineAttackButtonsByRowID:
       'Traços numa linha própria, botões de ataque por ID de linha',
     resources: 'Recursos',
-    noHandout: 'não há handout',
+    noHandout: 'não há folheto',
     notAnObject: 'não é um objeto',
   },
   handout: {
@@ -486,14 +486,14 @@ export default {
     subtitle: 'Um Stream Deck para a tua ficha de personagem',
     overview: {
       heading: 'Visão geral',
-      body: 'O ActionDeck dá a cada personagem um handout do diário cheio de botões: o seu painel. Pensa num Stream Deck: cada botão faz um trabalho inteiro com um só toque. Um botão pode publicar um cartão de ataque criado a partir da ficha atual, disparar um dos lançamentos da própria ficha, alterar um contador como os Pontos de Herói, ou enviar qualquer comando de chat. Os jogadores que controlam a personagem veem o painel no seu diário.',
+      body: 'O ActionDeck dá a cada personagem um folheto do diário cheio de botões: o seu painel. Pensa num Stream Deck: cada botão faz um trabalho inteiro com um só toque. Um botão pode publicar um cartão de ataque criado a partir da ficha atual, disparar um dos lançamentos da própria ficha, alterar um contador como os Pontos de Herói, ou enviar qualquer comando de chat. Os jogadores que controlam a personagem veem o painel no seu diário.',
     },
     quickStart: {
       heading: 'Início rápido',
       steps: [
         'Seleciona o token de uma personagem e escreve !actiondeck.',
         'Prime Criar painel. O ActionDeck adiciona um botão por cada Golpe da ficha.',
-        'Prime Abrir painel. Mantém o handout aberto ao lado do mapa e prime os seus botões para lançar.',
+        'Prime Abrir painel. Mantém o folheto aberto ao lado do mapa e prime os seus botões para lançar.',
         'Usa Adicionar um botão para adicionar feitiços, objetos alquímicos, ações, testes, contadores e botões de comando. Adicionar tudo leva uma secção inteira.',
         'Usa Editar ao lado de um botão para lhe mudar o nome, movê-lo, ou escolher a munição que usa.',
       ],
@@ -524,18 +524,18 @@ export default {
       heading: 'Pacotes e outras fichas',
       points: [
         'Tudo o que o ActionDeck sabe sobre uma ficha de personagem está num pacote: as suas secções, os seus botões de lançamento e os seus contadores.',
-        'Escreve !actiondeck pack list (Mestre). Escrever em handout põe um pacote num handout chamado ActionDeck Pack - <id> em JSON.',
-        'Altera o JSON, ou escreve um pacote novo para outra ficha, e depois prime Carregar de handout.',
+        'Escreve !actiondeck pack list (Mestre). Escrever em folheto põe um pacote num folheto chamado ActionDeck Pack - <id> em JSON.',
+        'Altera o JSON, ou escreve um pacote novo para outra ficha, e depois prime Carregar de folheto.',
         'Um pacote carregado com o mesmo ID de um pacote incluído substitui-o até o removeres.',
       ],
     },
     sharing: {
       heading: 'Quem vê e altera um painel',
       points: [
-        'O handout de um painel é partilhado com os jogadores que controlam a personagem. O Mestre pode alargar isto nas definições.',
-        'Só o assistente altera um painel. O handout é redesenhado a partir dele, por isso escrever no handout não muda nada.',
+        'O folheto de um painel é partilhado com os jogadores que controlam a personagem. O Mestre pode alargar isto nas definições.',
+        'Só o assistente altera um painel. O folheto é redesenhado a partir dele, por isso escrever no folheto não muda nada.',
         'Um jogador só pode premir botões, alterar contadores e criar macros para as personagens que controla.',
-        'O Roll20 não permite que um Mod ponha handouts em pastas do diário. Cria uma pasta, arrasta os painéis para lá uma vez, e eles ficam lá. O menu principal diz ao Mestre que painéis estão fora dela.',
+        'O Roll20 não permite que um Mod ponha folhetos em pastas do diário. Cria uma pasta, arrasta os painéis para lá uma vez, e eles ficam lá. O menu principal diz ao Mestre que painéis estão fora dela.',
       ],
     },
     convert: {

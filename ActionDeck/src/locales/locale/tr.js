@@ -53,8 +53,8 @@ export default {
     addAll: 'Tümünü ekle',
     convert: 'Satırı dönüştür',
     revert: 'Satırı geri koy',
-    packExport: 'El notuna yaz',
-    packLoad: 'El notundan yükle',
+    packExport: 'Belgeye yaz',
+    packLoad: 'Belgeden yükle',
     packLoadNew: 'Başka paket yükle',
     templates: 'Satır şablonları',
     newRow: 'Ana satırdan yeni kâğıt satırı',
@@ -71,14 +71,14 @@ export default {
       'Henüz günlükteki {folder} klasöründe olmayanlar: {decks}. İçine sürükleyin; yenilendiklerinde orada kalırlar.',
   },
   prompts: {
-    deleteDeck: 'Bu panel ve el notu silinsin mi?',
+    deleteDeck: 'Bu panel ve belgesi silinsin mi?',
     no: 'Hayır',
     yes: 'Evet',
     attrName: 'Kâğıttaki niteliğin adı',
     label: 'Gösterilecek ad',
     command: 'Gönderilecek sohbet metni veya komut',
     group: 'Bölüm adı',
-    packId: 'El notu adındaki paket ID',
+    packId: 'Belge adındaki paket ID',
     copyTo: 'Bu panel hangi karaktere kopyalansın',
     sharedName: 'Ortak panelin adı',
   },
@@ -123,7 +123,7 @@ export default {
   settings: {
     language: {
       label: 'Dil',
-      help: 'Menülerin ve el notlarının dili.',
+      help: 'Menülerin ve belgelerin dili.',
     },
     wizardAccess: {
       label: 'Panelleri kim değiştirebilir',
@@ -175,8 +175,8 @@ export default {
       options: { gm: 'GM ve zarı atan', public: 'Herkes', off: 'Hiç kimse' },
     },
     handoutEdit: {
-      label: 'Panelin el notunu kim düzenleyebilir',
-      help: 'El notu metninde yapılan değişiklikler paneli değiştirmez ve bir sonraki yenilemede kaybolur. Hiç kimse olarak bırakmak en iyisidir.',
+      label: 'Panelin belgesini kim düzenleyebilir',
+      help: 'Belge metninde yapılan değişiklikler paneli değiştirmez ve bir sonraki yenilemede kaybolur. Hiç kimse olarak bırakmak en iyisidir.',
       options: { none: 'Hiç kimse', controllers: 'Kontrol edenler' },
     },
     deckFolder: {
@@ -197,8 +197,8 @@ export default {
       options: { on: 'Açık', off: 'Kapalı' },
     },
     deckName: {
-      label: 'Panel el notunun adı',
-      help: 'Her panel el notunun adı. {character} içermelidir.',
+      label: 'Panel belgesinin adı',
+      help: 'Her panel belgesinin adı. {character} içermelidir.',
     },
   },
   help: {
@@ -210,7 +210,7 @@ export default {
     show: 'Bir panelin düğmelerini sohbette gösterir.',
     scan: 'Kâğıttaki her Vuruş için bir düğme ekler.',
     add: 'Bir panele düğme ekler.',
-    rebuild: 'Tüm panel el notlarını yeniler.',
+    rebuild: 'Tüm panel belgelerini yeniler.',
     use: 'Bir panel düğmesini çalıştırır. Panel düğmeleri ve makrolar bunu gönderir.',
     adjust: 'Bir sayacı değiştirir.',
     macro: 'Bir panel düğmesi için makro veya token eylemi oluşturur.',
@@ -219,7 +219,7 @@ export default {
     convert:
       'Bir kâğıt satırını paket tarifiyle yeniden yazar; böylece kâğıdın kendi zarı değiştirilmiş kartı gönderir (GM).',
     revert: 'Dönüştürülmüş bir satırı eski haline getirir (GM).',
-    pack: 'Paketleri listeler, birini el notuna yazar, birini el notundan yükler veya yüklenmiş birini kaldırır (GM).',
+    pack: 'Paketleri listeler, birini belgeye yazar, birini belgeden yükler veya yüklenmiş birini kaldırır (GM).',
     copy: 'Bir panelin düğmelerini başka bir karaktere kopyalar; satırları ada göre eşleştirir.',
     shared: 'Hiçbir karaktere ait olmayan komut düğmesi panelleri (GM).',
     templates:
@@ -251,16 +251,16 @@ export default {
   },
   shared: {
     intro:
-      'Ortak panel, hiçbir karaktere ait olmayan komut düğmelerinden oluşan bir el notudur: bir GM paneli veya bir grup paneli.',
+      'Ortak panel, hiçbir karaktere ait olmayan komut düğmelerinden oluşan bir belgedir: bir GM paneli veya bir grup paneli.',
     empty: 'Bu ortak panelde henüz düğme yok. GM {command} shared ile düğme ekleyebilir.',
     forGm: 'Görenler: yalnızca GM',
     forAll: 'Görenler: tüm oyuncular',
   },
   packs: {
     intro:
-      'Bir paket tek bir karakter kâğıdını tanımlar. Okumak veya değiştirmek için paketi bir el notuna yazın, sonra geri yükleyin.',
-    replaced: 'yerleşik paketin yerine bir el notundan yüklendi',
-    loaded: 'bir el notundan yüklendi',
+      'Bir paket tek bir karakter kâğıdını tanımlar. Okumak veya değiştirmek için paketi bir belgeye yazın, sonra geri yükleyin.',
+    replaced: 'yerleşik paketin yerine bir belgeden yüklendi',
+    loaded: 'bir belgeden yüklendi',
   },
   templates: {
     title: 'Satır şablonları',
@@ -383,7 +383,7 @@ export default {
     cannotConvert: 'Bu satır dönüştürülemez veya zaten dönüştürülmüş.',
     noPack: 'Bu ID ile bir paket yok.',
     badPack: 'Paket yüklenemedi: {problem}.',
-    badPackHint: 'El notunun adı ActionDeck Pack - <id> olmalı ve paketi JSON olarak içermelidir.',
+    badPackHint: 'Belgenin adı ActionDeck Pack - <id> olmalı ve paketi JSON olarak içermelidir.',
   },
   messages: {
     readyHint: 'Panelini oluşturmak için bir token seçin ve {command} yazın.',
@@ -401,7 +401,7 @@ export default {
     deleted: '{character} karakterinin paneli silindi.',
     converted: 'Dönüştürüldü: {name}. Geri almak için Satırı geri koy düğmesini kullanın.',
     reverted: 'Eski haline getirildi: {name}.',
-    packExported: 'Paket şu el notunda: {name}.',
+    packExported: 'Paket şu belgede: {name}.',
     packLoaded: 'Paket yüklendi: {name}.',
     rowAdded: '{character} karakterinin paneline eklendi: {name}.',
     rowFound: '{character} karakterinin kâğıdında yeni bir satır var: {name}.',
@@ -476,7 +476,7 @@ export default {
     traitsOnTheirOwnLineAttackButtonsByRowID:
       'Özellikler kendi satırında, saldırı düğmeleri satır ID’sine göre',
     resources: 'Kaynaklar',
-    noHandout: 'el notu yok',
+    noHandout: 'belge yok',
     notAnObject: 'nesne değil',
   },
   handout: {
@@ -484,14 +484,14 @@ export default {
     subtitle: 'Karakter kâğıdınız için bir Stream Deck',
     overview: {
       heading: 'Genel bakış',
-      body: 'ActionDeck her karaktere günlükte düğmelerle dolu bir el notu verir: karakterin paneli. Bir Stream Deck düşünün: her düğme tek basışla bütün bir işi yapar. Bir düğme güncel kâğıttan oluşturulan bir saldırı kartı gönderebilir, kâğıdın kendi zarlarından birini atabilir, Kahraman Puanları gibi bir sayacı değiştirebilir veya herhangi bir sohbet komutunu gönderebilir. Karakteri kontrol eden oyuncular paneli günlüklerinde görür.',
+      body: 'ActionDeck her karaktere günlükte düğmelerle dolu bir belge verir: karakterin paneli. Bir Stream Deck düşünün: her düğme tek basışla bütün bir işi yapar. Bir düğme güncel kâğıttan oluşturulan bir saldırı kartı gönderebilir, kâğıdın kendi zarlarından birini atabilir, Kahraman Puanları gibi bir sayacı değiştirebilir veya herhangi bir sohbet komutunu gönderebilir. Karakteri kontrol eden oyuncular paneli günlüklerinde görür.',
     },
     quickStart: {
       heading: 'Hızlı başlangıç',
       steps: [
         'Bir karakterin tokenını seçin ve !actiondeck yazın.',
         'Panel oluştur düğmesine basın. ActionDeck kâğıttaki her Vuruş için bir düğme ekler.',
-        'Paneli aç düğmesine basın. El notunu haritanın yanında açık tutun ve zar atmak için düğmelerine basın.',
+        'Paneli aç düğmesine basın. Belgeyi haritanın yanında açık tutun ve zar atmak için düğmelerine basın.',
         'Büyü, simya eşyası, eylem, kontrol, sayaç ve komut düğmesi eklemek için Düğme ekle düğmesini kullanın. Tümünü ekle bütün bir bölümü alır.',
         'Bir düğmenin yanındaki Düzenle ile onu yeniden adlandırın, taşıyın veya kullandığı cephaneyi seçin.',
       ],
@@ -522,18 +522,18 @@ export default {
       heading: 'Paketler ve başka kâğıtlar',
       points: [
         'ActionDeck’in bir karakter kâğıdı hakkında bildiği her şey bir pakettedir: kâğıdın bölümleri, zar düğmeleri ve sayaçları.',
-        '!actiondeck pack list yazın (GM). El notuna yaz bir paketi ActionDeck Pack - <id> adlı bir el notuna JSON olarak koyar.',
-        'JSON metnini değiştirin veya başka bir kâğıt için yeni bir paket yazın, sonra El notundan yükle düğmesine basın.',
+        '!actiondeck pack list yazın (GM). Belgeye yaz bir paketi ActionDeck Pack - <id> adlı bir belgeye JSON olarak koyar.',
+        'JSON metnini değiştirin veya başka bir kâğıt için yeni bir paket yazın, sonra Belgeden yükle düğmesine basın.',
         'Yerleşik bir paketle aynı ID değerine sahip yüklenmiş bir paket, siz kaldırana kadar onun yerini alır.',
       ],
     },
     sharing: {
       heading: 'Paneli kim görür ve değiştirir',
       points: [
-        'Bir panelin el notu karakteri kontrol eden oyuncularla paylaşılır. GM bunu ayarlardan genişletebilir.',
-        'Bir panel yalnızca sohbetteki menülerle değiştirilir. El notu panelden yeniden çizilir; bu yüzden el notuna yazmak hiçbir şeyi değiştirmez.',
+        'Bir panelin belgesi karakteri kontrol eden oyuncularla paylaşılır. GM bunu ayarlardan genişletebilir.',
+        'Bir panel yalnızca sohbetteki menülerle değiştirilir. Belge panelden yeniden çizilir; bu yüzden belgeye yazmak hiçbir şeyi değiştirmez.',
         'Bir oyuncu yalnızca kontrol ettiği karakterler için düğmelere basabilir, sayaçları değiştirebilir ve makro oluşturabilir.',
-        "Roll20, Mod’ların el notlarını günlük klasörlerine koymasına izin vermez. Bir klasör oluşturun, panelleri bir kez içine sürükleyin; orada kalırlar. Ana menü hangi panellerin klasörün dışında olduğunu GM'e söyler.",
+        "Roll20, Mod’ların belgeleri günlük klasörlerine koymasına izin vermez. Bir klasör oluşturun, panelleri bir kez içine sürükleyin; orada kalırlar. Ana menü hangi panellerin klasörün dışında olduğunu GM'e söyler.",
       ],
     },
     convert: {

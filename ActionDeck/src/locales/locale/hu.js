@@ -53,8 +53,8 @@ export default {
     addAll: 'Összes hozzáadása',
     convert: 'Sor átalakítása',
     revert: 'Sor visszaállítása',
-    packExport: 'Írás handoutba',
-    packLoad: 'Betöltés handoutból',
+    packExport: 'Írás jegyzetbe',
+    packLoad: 'Betöltés jegyzetből',
     packLoadNew: 'Másik csomag betöltése',
     templates: 'Sorsablonok',
     newRow: 'Új sor a lapon mestersorból',
@@ -71,14 +71,14 @@ export default {
       'Még nincs a napló {folder} mappájában: {decks}. Húzd be őket; újrarajzoláskor is ott maradnak.',
   },
   prompts: {
-    deleteDeck: 'Törlöd ezt a paklit és a handoutját?',
+    deleteDeck: 'Törlöd ezt a paklit és a jegyzetét?',
     no: 'Nem',
     yes: 'Igen',
     attrName: 'Az attribútum neve a lapon',
     label: 'Megjelenítendő név',
     command: 'Elküldendő chatszöveg vagy parancs',
     group: 'A szakasz neve',
-    packId: 'Csomagazonosító a handout neve szerint',
+    packId: 'Csomagazonosító a jegyzet neve szerint',
     copyTo: 'Melyik karakterhez másolod ezt a paklit',
     sharedName: 'A közös pakli neve',
   },
@@ -123,7 +123,7 @@ export default {
   settings: {
     language: {
       label: 'Nyelv',
-      help: 'A menük és a handoutok nyelve.',
+      help: 'A menük és a jegyzetek nyelve.',
     },
     wizardAccess: {
       label: 'Ki módosíthatja a paklikat',
@@ -175,8 +175,8 @@ export default {
       options: { gm: 'A KM és a dobó', public: 'Mindenki', off: 'Senki' },
     },
     handoutEdit: {
-      label: 'Ki szerkesztheti a pakli handoutját',
-      help: 'A handout szövegének szerkesztése nem változtat a paklin, és a következő újrarajzoláskor elvész. Legjobb a Senki értéken hagyni.',
+      label: 'Ki szerkesztheti a pakli jegyzetét',
+      help: 'A jegyzet szövegének szerkesztése nem változtat a paklin, és a következő újrarajzoláskor elvész. Legjobb a Senki értéken hagyni.',
       options: { none: 'Senki', controllers: 'Az irányító játékosok' },
     },
     deckFolder: {
@@ -197,8 +197,8 @@ export default {
       options: { on: 'Be', off: 'Ki' },
     },
     deckName: {
-      label: 'A pakli handoutjának neve',
-      help: 'Az egyes paklik handoutjának neve. Tartalmaznia kell ezt: {character}.',
+      label: 'A pakli jegyzetének neve',
+      help: 'Az egyes paklik jegyzetének neve. Tartalmaznia kell ezt: {character}.',
     },
   },
   help: {
@@ -210,7 +210,7 @@ export default {
     show: 'Megmutatja egy pakli gombjait a chatben.',
     scan: 'Gombot ad hozzá a lap minden csapásához.',
     add: 'Gombot ad egy paklihoz.',
-    rebuild: 'Újrarajzolja minden pakli handoutját.',
+    rebuild: 'Újrarajzolja minden pakli jegyzetét.',
     use: 'Lefuttat egy pakligombot. A pakligombok és a makrók ezt küldik.',
     adjust: 'Módosít egy számlálót.',
     macro: 'Makrót vagy tokenakciót hoz létre egy pakligombhoz.',
@@ -219,7 +219,7 @@ export default {
     convert:
       'Átírja a lap egy sorát a csomag egyik receptjével, így a lap saját dobása a módosított kártyát küldi (KM).',
     revert: 'Visszaállít egy átalakított sort az eredeti állapotába (KM).',
-    pack: 'Felsorolja a csomagokat, handoutba ír egyet, handoutból betölt egyet, vagy eltávolít egy betöltöttet (KM).',
+    pack: 'Felsorolja a csomagokat, jegyzetbe ír egyet, jegyzetből betölt egyet, vagy eltávolít egy betöltöttet (KM).',
     copy: 'Átmásolja egy pakli gombjait egy másik karakterhez, a sorokat név szerint párosítva.',
     shared: 'Parancsgombokból álló paklik, amelyek egyik karakterhez sem tartoznak (KM).',
     templates:
@@ -250,7 +250,7 @@ export default {
   },
   shared: {
     intro:
-      'A közös pakli parancsgombokból álló handout, amely egyik karakterhez sem tartozik: KM-pakli vagy csapatpakli.',
+      'A közös pakli parancsgombokból álló jegyzet, amely egyik karakterhez sem tartozik: KM-pakli vagy csapatpakli.',
     empty:
       'Ebben a közös pakliban még nincs gomb. A KM ezzel a paranccsal adhat hozzá: {command} shared.',
     forGm: 'Látja: csak a KM',
@@ -258,9 +258,9 @@ export default {
   },
   packs: {
     intro:
-      'Egy csomag egy karakterlapot ír le. Írd a csomagot handoutba, ha el akarod olvasni vagy módosítani szeretnéd, majd töltsd vissza.',
-    replaced: 'handoutból betöltve a beépített helyett',
-    loaded: 'handoutból betöltve',
+      'Egy csomag egy karakterlapot ír le. Írd a csomagot jegyzetbe, ha el akarod olvasni vagy módosítani szeretnéd, majd töltsd vissza.',
+    replaced: 'jegyzetből betöltve a beépített helyett',
+    loaded: 'jegyzetből betöltve',
   },
   templates: {
     title: 'Sorsablonok',
@@ -387,7 +387,7 @@ export default {
     noPack: 'Nincs ilyen azonosítójú csomag.',
     badPack: 'A csomagot nem sikerült betölteni: {problem}.',
     badPackHint:
-      'A handout neve ActionDeck Pack - <id> legyen, és JSON formában tartalmazza a csomagot.',
+      'A jegyzet neve ActionDeck Pack - <id> legyen, és JSON formában tartalmazza a csomagot.',
   },
   messages: {
     readyHint: 'Jelölj ki egy tokent, és a paklija létrehozásához írd be: {command}.',
@@ -405,7 +405,7 @@ export default {
     deleted: '{character} paklija törölve.',
     converted: '{name} át lett alakítva. A Sor visszaállítása gombbal vonhatod vissza.',
     reverted: '{name} visszakerült az eredeti állapotába.',
-    packExported: 'A csomag ebben a handoutban van: {name}.',
+    packExported: 'A csomag ebben a jegyzetben van: {name}.',
     packLoaded: 'Csomag betöltve: {name}.',
     rowAdded: '{name} bekerült {character} paklijába.',
     rowFound: '{character} lapján új sor van: {name}.',
@@ -479,7 +479,7 @@ export default {
     traitsOnTheirOwnLineAttackButtonsByRowID:
       'Jellemzők külön sorban, támadásgombok sorazonosító szerint',
     resources: 'Erőforrások',
-    noHandout: 'nincs handout',
+    noHandout: 'nincs jegyzet',
     notAnObject: 'nem objektum',
   },
   handout: {
@@ -487,14 +487,14 @@ export default {
     subtitle: 'Stream Deck a karakterlapodhoz',
     overview: {
       heading: 'Áttekintés',
-      body: 'Az ActionDeck minden karakternek ad a naplóban egy gombokkal teli handoutot: ez a karakter paklija. Olyan, mint egy Stream Deck: minden gomb egyetlen nyomásra elvégez egy teljes feladatot. Egy gomb küldhet a lap aktuális adataiból épített támadáskártyát, elindíthatja a lap valamelyik saját dobását, módosíthat egy számlálót, például a Hőspontokat, vagy elküldhet bármilyen chatparancsot. A karaktert irányító játékosok a naplójukban látják a paklit.',
+      body: 'Az ActionDeck minden karakternek ad a naplóban egy gombokkal teli jegyzetet: ez a karakter paklija. Olyan, mint egy Stream Deck: minden gomb egyetlen nyomásra elvégez egy teljes feladatot. Egy gomb küldhet a lap aktuális adataiból épített támadáskártyát, elindíthatja a lap valamelyik saját dobását, módosíthat egy számlálót, például a Hőspontokat, vagy elküldhet bármilyen chatparancsot. A karaktert irányító játékosok a naplójukban látják a paklit.',
     },
     quickStart: {
       heading: 'Gyors kezdés',
       steps: [
         'Jelöld ki egy karakter tokenjét, és írd be: !actiondeck.',
         'Nyomd meg a Pakli létrehozása gombot. Az ActionDeck a lap minden csapásához hozzáad egy gombot.',
-        'Nyomd meg a Pakli megnyitása gombot. Tartsd nyitva a handoutot a térkép mellett, és a gombjait megnyomva dobj.',
+        'Nyomd meg a Pakli megnyitása gombot. Tartsd nyitva a jegyzetet a térkép mellett, és a gombjait megnyomva dobj.',
         'A Gomb hozzáadása gombbal varázslatokat, alkímiai tárgyakat, akciókat, próbákat, számlálókat és parancsgombokat adhatsz hozzá. Az Összes hozzáadása egy egész szakaszt felvesz.',
         'A gomb melletti Szerkesztés gombbal átnevezheted, áthelyezheted, vagy kiválaszthatod a lőszert, amelyet használ.',
       ],
@@ -525,18 +525,18 @@ export default {
       heading: 'Csomagok és más lapok',
       points: [
         'Minden, amit az ActionDeck egy karakterlapról tud, egy csomagban van: a szakaszai, a dobógombjai és a számlálói.',
-        'Írd be: !actiondeck pack list (KM). Az Írás handoutba gomb JSON formában egy ActionDeck Pack - <id> nevű handoutba teszi a csomagot.',
-        'Módosítsd a JSON szöveget, vagy írj új csomagot egy másik laphoz, majd nyomd meg a Betöltés handoutból gombot.',
+        'Írd be: !actiondeck pack list (KM). Az Írás jegyzetbe gomb JSON formában egy ActionDeck Pack - <id> nevű jegyzetbe teszi a csomagot.',
+        'Módosítsd a JSON szöveget, vagy írj új csomagot egy másik laphoz, majd nyomd meg a Betöltés jegyzetből gombot.',
         'Egy betöltött csomag, amelynek az azonosítója megegyezik egy beépített csomagéval, felváltja azt, amíg el nem távolítod.',
       ],
     },
     sharing: {
       heading: 'Ki lát és ki módosít egy paklit',
       points: [
-        'A pakli handoutja a karaktert irányító játékosokkal van megosztva. A KM ezt a beállításokban bővítheti.',
-        'A pakli csak a chatben megjelenő menüvel módosítható. A handout ebből rajzolódik újra, ezért a handoutba gépelés semmit sem változtat.',
+        'A pakli jegyzete a karaktert irányító játékosokkal van megosztva. A KM ezt a beállításokban bővítheti.',
+        'A pakli csak a chatben megjelenő menüvel módosítható. A jegyzet ebből rajzolódik újra, ezért a jegyzetbe gépelés semmit sem változtat.',
         'Egy játékos csak az általa irányított karaktereknél nyomhat gombokat, módosíthat számlálókat és készíthet makrókat.',
-        'A Roll20 nem engedi, hogy egy Mod handoutokat tegyen naplómappákba. Hozz létre egy mappát, húzd bele egyszer a paklikat, és ott maradnak. A főmenü megmondja a KM-nek, mely paklik vannak rajta kívül.',
+        'A Roll20 nem engedi, hogy egy Mod jegyzeteket tegyen naplómappákba. Hozz létre egy mappát, húzd bele egyszer a paklikat, és ott maradnak. A főmenü megmondja a KM-nek, mely paklik vannak rajta kívül.',
       ],
     },
     convert: {

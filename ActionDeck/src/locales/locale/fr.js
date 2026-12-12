@@ -53,8 +53,8 @@ export default {
     addAll: 'Tout ajouter',
     convert: 'Convertir la ligne',
     revert: 'Rétablir la ligne',
-    packExport: 'Écrire dans une aide de jeu',
-    packLoad: "Charger depuis l'aide de jeu",
+    packExport: 'Écrire dans un document',
+    packLoad: 'Charger depuis le document',
     packLoadNew: 'Charger un autre pack',
     templates: 'Modèles de ligne',
     newRow: 'Nouvelle ligne de fiche depuis une matrice',
@@ -71,14 +71,14 @@ export default {
       'Pas encore dans le dossier {folder} du journal : {decks}. Faites-les glisser dedans ; ils y restent quand ils sont redessinés.',
   },
   prompts: {
-    deleteDeck: 'Supprimer ce panneau et son aide de jeu ?',
+    deleteDeck: 'Supprimer ce panneau et son document ?',
     no: 'Non',
     yes: 'Oui',
     attrName: "Nom de l'attribut sur la fiche",
     label: 'Nom à afficher',
     command: 'Texte ou commande à envoyer dans le chat',
     group: 'Nom de la section',
-    packId: "ID du pack tel qu'il figure dans le nom de l'aide de jeu",
+    packId: "ID du pack tel qu'il figure dans le nom du document",
     copyTo: 'Copier ce panneau vers quel personnage',
     sharedName: 'Nom du panneau partagé',
   },
@@ -123,7 +123,7 @@ export default {
   settings: {
     language: {
       label: 'Langue',
-      help: 'Langue des menus et des aides de jeu.',
+      help: 'Langue des menus et des documents.',
     },
     wizardAccess: {
       label: 'Qui peut modifier les panneaux',
@@ -175,8 +175,8 @@ export default {
       options: { gm: 'MJ et lanceur', public: 'Tout le monde', off: 'Personne' },
     },
     handoutEdit: {
-      label: "Qui peut modifier l'aide de jeu du panneau",
-      help: "Les modifications du texte de l'aide de jeu ne changent pas le panneau et sont perdues quand il est redessiné. Mieux vaut laisser Personne.",
+      label: 'Qui peut modifier le document du panneau',
+      help: 'Les modifications du texte du document ne changent pas le panneau et sont perdues quand il est redessiné. Mieux vaut laisser Personne.',
       options: { none: 'Personne', controllers: 'Ceux qui le contrôlent' },
     },
     deckFolder: {
@@ -197,8 +197,8 @@ export default {
       options: { on: 'Activé', off: 'Désactivé' },
     },
     deckName: {
-      label: "Nom de l'aide de jeu du panneau",
-      help: 'Nom de chaque aide de jeu de panneau. Doit contenir {character}.',
+      label: 'Nom du document du panneau',
+      help: 'Nom de chaque document de panneau. Doit contenir {character}.',
     },
   },
   help: {
@@ -210,7 +210,7 @@ export default {
     show: "Afficher les boutons d'un panneau dans le chat.",
     scan: 'Ajouter un bouton pour chaque Frappe de la fiche.',
     add: 'Ajouter un bouton à un panneau.',
-    rebuild: 'Redessiner toutes les aides de jeu des panneaux.',
+    rebuild: 'Redessiner tous les documents des panneaux.',
     use: "Exécuter un bouton de panneau. C'est ce qu'envoient les boutons et les macros.",
     adjust: 'Modifier un compteur.',
     macro: 'Créer une macro ou une action de jeton pour un bouton de panneau.',
@@ -219,7 +219,7 @@ export default {
     convert:
       'Réécrire une ligne de la fiche avec une recette de pack, pour que le jet de la fiche publie la carte modifiée (MJ).',
     revert: "Rétablir une ligne convertie telle qu'elle était (MJ).",
-    pack: 'Lister les packs, en écrire un dans une aide de jeu, en charger un depuis une aide de jeu, ou retirer un pack chargé (MJ).',
+    pack: 'Lister les packs, en écrire un dans un document, en charger un depuis un document, ou retirer un pack chargé (MJ).',
     copy: "Copier les boutons d'un panneau vers un autre personnage, en associant les lignes par leur nom.",
     shared: "Panneaux de boutons de commande qui n'appartiennent à aucun personnage (MJ).",
     templates:
@@ -250,7 +250,7 @@ export default {
   },
   shared: {
     intro:
-      "Un panneau partagé est une aide de jeu de boutons de commande qui n'appartient à aucun personnage : un panneau du MJ ou un panneau du groupe.",
+      "Un panneau partagé est un document de boutons de commande qui n'appartient à aucun personnage : un panneau du MJ ou un panneau du groupe.",
     empty:
       "Ce panneau partagé n'a pas encore de bouton. Le MJ peut en ajouter avec {command} shared.",
     forGm: 'Vu par : MJ seulement',
@@ -258,9 +258,9 @@ export default {
   },
   packs: {
     intro:
-      'Un pack décrit une fiche de personnage. Écrivez un pack dans une aide de jeu pour le lire ou le modifier, puis rechargez-le.',
-    replaced: 'chargé depuis une aide de jeu à la place du pack intégré',
-    loaded: 'chargé depuis une aide de jeu',
+      'Un pack décrit une fiche de personnage. Écrivez un pack dans un document pour le lire ou le modifier, puis rechargez-le.',
+    replaced: 'chargé depuis un document à la place du pack intégré',
+    loaded: 'chargé depuis un document',
   },
   templates: {
     title: 'Modèles de ligne',
@@ -385,8 +385,7 @@ export default {
     cannotConvert: "Cette ligne ne peut pas être convertie, ou elle l'a déjà été.",
     noPack: "Il n'y a aucun pack avec cet ID.",
     badPack: "Le pack n'a pas pu être chargé : {problem}.",
-    badPackHint:
-      "L'aide de jeu doit être nommée ActionDeck Pack - <id> et contenir le pack en JSON.",
+    badPackHint: 'Le document doit être nommé ActionDeck Pack - <id> et contenir le pack en JSON.',
   },
   messages: {
     readyHint: 'Sélectionnez un jeton et tapez {command} pour créer son panneau.',
@@ -404,7 +403,7 @@ export default {
     deleted: 'Le panneau de {character} a été supprimé.',
     converted: 'Ligne convertie : {name}. Utilisez Rétablir la ligne pour annuler.',
     reverted: 'Ligne rétablie telle quelle : {name}.',
-    packExported: "Le pack est dans l'aide de jeu {name}.",
+    packExported: 'Le pack est dans le document {name}.',
     packLoaded: 'Pack chargé : {name}.',
     rowAdded: 'Ajout au panneau de {character} : {name}.',
     rowFound: '{character} a une nouvelle ligne sur la fiche : {name}.',
@@ -479,7 +478,7 @@ export default {
     traitsOnTheirOwnLineAttackButtonsByRowID:
       "Traits sur une ligne à part, boutons d'attaque par ID de ligne",
     resources: 'Ressources',
-    noHandout: "pas d'aide de jeu",
+    noHandout: 'pas de document',
     notAnObject: "ce n'est pas un objet",
   },
   handout: {
@@ -487,14 +486,14 @@ export default {
     subtitle: 'Un Stream Deck pour votre fiche de personnage',
     overview: {
       heading: "Vue d'ensemble",
-      body: "ActionDeck donne à chaque personnage une aide de jeu remplie de boutons dans le journal : son panneau. Pensez à un Stream Deck : chaque bouton fait tout un travail en un seul appui. Un bouton peut publier une carte d'attaque construite à partir de la fiche actuelle, lancer un des jets de la fiche, modifier un compteur comme les points d'héroïsme, ou envoyer n'importe quelle commande de chat. Les joueurs qui contrôlent le personnage voient le panneau dans leur journal.",
+      body: "ActionDeck donne à chaque personnage un document rempli de boutons dans le journal : son panneau. Pensez à un Stream Deck : chaque bouton fait tout un travail en un seul appui. Un bouton peut publier une carte d'attaque construite à partir de la fiche actuelle, lancer un des jets de la fiche, modifier un compteur comme les points d'héroïsme, ou envoyer n'importe quelle commande de chat. Les joueurs qui contrôlent le personnage voient le panneau dans leur journal.",
     },
     quickStart: {
       heading: 'Démarrage rapide',
       steps: [
         "Sélectionnez le jeton d'un personnage et tapez !actiondeck.",
         'Appuyez sur Créer un panneau. ActionDeck ajoute un bouton pour chaque Frappe de la fiche.',
-        "Appuyez sur Ouvrir le panneau. Gardez l'aide de jeu ouverte à côté de la carte et appuyez sur ses boutons pour lancer les dés.",
+        'Appuyez sur Ouvrir le panneau. Gardez le document ouvert à côté de la carte et appuyez sur ses boutons pour lancer les dés.',
         'Utilisez Ajouter un bouton pour ajouter des sorts, des objets alchimiques, des actions, des tests, des compteurs et des boutons de commande. Tout ajouter prend une section entière.',
         "Utilisez Modifier à côté d'un bouton pour le renommer, le déplacer, ou choisir les munitions qu'il utilise.",
       ],
@@ -525,18 +524,18 @@ export default {
       heading: 'Packs et autres fiches',
       points: [
         "Tout ce qu'ActionDeck sait d'une fiche de personnage se trouve dans un pack : ses sections, ses boutons de jet et ses compteurs.",
-        'Tapez !actiondeck pack list (MJ). Écrire dans une aide de jeu place un pack dans une aide de jeu nommée ActionDeck Pack - <id> en JSON.',
-        'Modifiez le JSON, ou écrivez un nouveau pack pour une autre fiche, puis appuyez sur Charger depuis l’aide de jeu.',
+        'Tapez !actiondeck pack list (MJ). Écrire dans un document place un pack dans un document nommé ActionDeck Pack - <id> en JSON.',
+        'Modifiez le JSON, ou écrivez un nouveau pack pour une autre fiche, puis appuyez sur Charger depuis le document.',
         "Un pack chargé qui a le même ID qu'un pack intégré le remplace jusqu'à ce que vous le retiriez.",
       ],
     },
     sharing: {
       heading: 'Qui voit et modifie un panneau',
       points: [
-        "L'aide de jeu d'un panneau est partagée avec les joueurs qui contrôlent le personnage. Le MJ peut élargir cela dans les paramètres.",
-        "Seul l'assistant modifie un panneau. L'aide de jeu est redessinée à partir de lui : écrire dans l'aide de jeu ne change donc rien.",
+        "Le document d'un panneau est partagé avec les joueurs qui contrôlent le personnage. Le MJ peut élargir cela dans les paramètres.",
+        "Seul l'assistant modifie un panneau. Le document est redessiné à partir de lui : écrire dans le document ne change donc rien.",
         "Un joueur peut seulement appuyer sur les boutons, modifier les compteurs et créer des macros pour les personnages qu'il contrôle.",
-        'Roll20 ne permet pas à un Mod de ranger les aides de jeu dans des dossiers du journal. Créez un dossier, faites-y glisser les panneaux une fois, et ils y restent. Le menu principal indique au MJ quels panneaux sont en dehors.',
+        'Roll20 ne permet pas à un Mod de ranger les documents dans des dossiers du journal. Créez un dossier, faites-y glisser les panneaux une fois, et ils y restent. Le menu principal indique au MJ quels panneaux sont en dehors.',
       ],
     },
     convert: {

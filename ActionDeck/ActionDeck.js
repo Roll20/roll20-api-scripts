@@ -5,7 +5,7 @@
  * Name: ActionDeck
  * Script: ActionDeck.js
  * Version: 1.0.0
- * Built: 2026-12-12T05:13:16.966Z
+ * Built: 2026-12-12T12:53:54.360Z
  */
 const ActionDeckMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ActionDeckMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'ActionDeck';
   const SCRIPT_VERSION = '1.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T05:13:16.966Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T12:53:54.360Z';
 
   const STATE_KEY = 'ActionDeck';
   const SCHEMA_VERSION = 1;
@@ -1984,7 +1984,7 @@ const ActionDeckMod = (() => {
   // Czech (Čeština).
   var localeCs = {
     welcome: {
-      body: 'ActionDeck {version} je nainstalován. Vyber token a stiskni Vytvořit deck, aby jeho postava dostala deck akčních tlačítek, nebo otevři menu.',
+      body: 'ActionDeck {version} je nainstalován. Vyber žeton a stiskni Vytvořit deck, aby jeho postava dostala deck akčních tlačítek, nebo otevři menu.',
     },
     ready: {
       body: 'ActionDeck {version} je připraven.',
@@ -2036,8 +2036,8 @@ const ActionDeckMod = (() => {
       addAll: 'Přidat vše',
       convert: 'Převést řádek',
       revert: 'Vrátit řádek zpět',
-      packExport: 'Zapsat do handoutu',
-      packLoad: 'Načíst z handoutu',
+      packExport: 'Zapsat do podkladu',
+      packLoad: 'Načíst z podkladu',
       packLoadNew: 'Načíst jiný balíček',
       templates: 'Šablony řádků',
       newRow: 'Nový řádek deníku ze vzoru',
@@ -2045,23 +2045,23 @@ const ActionDeckMod = (() => {
       hideReady: 'Skrýt při načtení',
     },
     menu: {
-      selected: 'Vybrané tokeny',
+      selected: 'Vybrané žetony',
       decks: 'Decky',
-      noDecks: 'Zatím žádné decky. Vyber token a použij Vytvořit deck.',
+      noDecks: 'Zatím žádné decky. Vyber žeton a použij Vytvořit deck.',
       folderMissing:
         'Chceš-li mít decky pohromadě, vytvoř v Journalu složku s názvem {folder} a přetáhni do ní tyto decky: {decks}. Roll20 nedovoluje, aby Mod přesouval položky Journalu.',
       folderOutside:
         'Zatím nejsou ve složce Journalu {folder}: {decks}. Přetáhni je tam; po překreslení tam zůstanou.',
     },
     prompts: {
-      deleteDeck: 'Smazat tento deck a jeho handout?',
+      deleteDeck: 'Smazat tento deck a jeho podklad?',
       no: 'Ne',
       yes: 'Ano',
       attrName: 'Název atributu v deníku',
       label: 'Název k zobrazení',
       command: 'Text chatu nebo příkaz k odeslání',
       group: 'Název sekce',
-      packId: 'ID balíčku jako v názvu handoutu',
+      packId: 'ID balíčku jako v názvu podkladu',
       copyTo: 'Ke které postavě tento deck zkopírovat',
       sharedName: 'Název sdíleného decku',
     },
@@ -2106,7 +2106,7 @@ const ActionDeckMod = (() => {
     settings: {
       language: {
         label: 'Jazyk',
-        help: 'Jazyk nabídek a handoutů.',
+        help: 'Jazyk nabídek a podkladů.',
       },
       wizardAccess: {
         label: 'Kdo smí měnit decky',
@@ -2158,8 +2158,8 @@ const ActionDeckMod = (() => {
         options: { gm: 'PJ a házející', public: 'Všichni', off: 'Nikdo' },
       },
       handoutEdit: {
-        label: 'Kdo může upravovat handout decku',
-        help: 'Úpravy textu handoutu deck nemění a při příštím překreslení se ztratí. Nejlépe ponechat na Nikdo.',
+        label: 'Kdo může upravovat podklad decku',
+        help: 'Úpravy textu podkladu deck nemění a při příštím překreslení se ztratí. Nejlépe ponechat na Nikdo.',
         options: { none: 'Nikdo', controllers: 'Ovládající hráči' },
       },
       deckFolder: {
@@ -2180,33 +2180,33 @@ const ActionDeckMod = (() => {
         options: { on: 'Zapnuto', off: 'Vypnuto' },
       },
       deckName: {
-        label: 'Název handoutu decku',
-        help: 'Název handoutu každého decku. Musí obsahovat {character}.',
+        label: 'Název podkladu decku',
+        help: 'Název podkladu každého decku. Musí obsahovat {character}.',
       },
     },
     help: {
       menu: 'Otevře hlavní nabídku.',
       help: 'Zobrazí tuto nápovědu.',
       settings: 'Otevře nastavení (PJ).',
-      create: 'Vytvoří deck pro vybrané tokeny, naplněný z deníku.',
+      create: 'Vytvoří deck pro vybrané žetony, naplněný z deníku.',
       deck: 'Otevře nabídku decku postavy.',
       show: 'Ukáže tlačítka decku v chatu.',
       scan: 'Přidá tlačítko pro každý úder v deníku.',
       add: 'Přidá do decku tlačítko.',
-      rebuild: 'Překreslí handout každého decku.',
+      rebuild: 'Překreslí podklad každého decku.',
       use: 'Spustí tlačítko decku. Tohle odesílají tlačítka decku a makra.',
       adjust: 'Změní počítadlo.',
-      macro: 'Vytvoří makro nebo akci tokenu pro tlačítko decku.',
+      macro: 'Vytvoří makro nebo akci žetonu pro tlačítko decku.',
       macros: 'Vypíše makra, která ActionDeck vytvořil (PJ).',
       undo: 'Vrátí tlačítko, které bylo z decku odebráno naposledy.',
       convert:
         'Přepíše řádek deníku receptem z balíčku, takže vlastní hod deníku odešle změněnou kartu (PJ).',
       revert: 'Vrátí převedený řádek do původního stavu (PJ).',
-      pack: 'Vypíše balíčky, zapíše balíček do handoutu, načte balíček z handoutu, nebo odebere načtený balíček (PJ).',
+      pack: 'Vypíše balíčky, zapíše balíček do podkladu, načte balíček z podkladu, nebo odebere načtený balíček (PJ).',
       copy: 'Zkopíruje tlačítka decku k jiné postavě a řádky páruje podle názvu.',
       shared: 'Decky příkazových tlačítek, které nepatří žádné postavě (PJ).',
       templates:
-        'Šablony řádků: vypíše vzorové řádky s tlačítkem Vytvořit pro uvedenou postavu nebo vybrané tokeny (PJ).',
+        'Šablony řádků: vypíše vzorové řádky s tlačítkem Vytvořit pro uvedenou postavu nebo vybrané žetony (PJ).',
       templateCreate:
         'Vytvoří nový řádek deníku ze vzoru. Přidej --name, --a Popisek|odpověď a --p sekce|řádek pro to, na co se vzor ptá, a --deck yes, aby řádek dostal tlačítko v decku (PJ).',
       templateMaster:
@@ -2221,18 +2221,18 @@ const ActionDeckMod = (() => {
         'Zkopíruje existující řádek k šablonové postavě jako vzor a jeho odkazy $n nahradí zástupnými symboly (PJ).',
       templateDelete: 'Smaže řádek vytvořený ze vzoru i jeho tlačítko v decku (PJ).',
       templateCharacter:
-        'Vybere postavu se vzorovými řádky; "selected" použije vybraný token (PJ).',
+        'Vybere postavu se vzorovými řádky; "selected" použije vybraný žeton (PJ).',
     },
     macro: {
       kindMacro: 'Makro',
-      kindAction: 'Akce tokenu',
+      kindAction: 'Akce žetonu',
       promptButton: 'Které tlačítko',
       promptKind: 'Vytvořit jako',
       none: 'ActionDeck zatím žádná makra nevytvořil.',
     },
     shared: {
       intro:
-        'Sdílený deck je handout s příkazovými tlačítky, který nepatří žádné postavě: deck PJ nebo deck družiny.',
+        'Sdílený deck je podklad s příkazovými tlačítky, který nepatří žádné postavě: deck PJ nebo deck družiny.',
       empty:
         'Tento sdílený deck zatím nemá žádná tlačítka. PJ je může přidat příkazem {command} shared.',
       forGm: 'Vidí: jen PJ',
@@ -2240,9 +2240,9 @@ const ActionDeckMod = (() => {
     },
     packs: {
       intro:
-        'Balíček popisuje jeden deník postavy. Zapiš balíček do handoutu, abys ho mohl číst nebo měnit, a pak ho načti zpět.',
-      replaced: 'načten z handoutu místo vestavěného',
-      loaded: 'načten z handoutu',
+        'Balíček popisuje jeden deník postavy. Zapiš balíček do podkladu, abys ho mohl číst nebo měnit, a pak ho načti zpět.',
+      replaced: 'načten z podkladu místo vestavěného',
+      loaded: 'načten z podkladu',
     },
     templates: {
       title: 'Šablony řádků',
@@ -2277,7 +2277,7 @@ const ActionDeckMod = (() => {
       noMasters:
         'Postava {character} zatím nemá žádné vzorové řádky. Přidej do jejího deníku řádek a dej mu název, který začíná na {prefix}.',
       selectTarget:
-        'Vyber token postavy, která má nový řádek dostat, a pak znovu stiskni Šablony řádků.',
+        'Vyber žeton postavy, která má nový řádek dostat, a pak znovu stiskni Šablony řádků.',
       createOn: 'Nový řádek u postavy {character}',
       noRowsToPick: 'žádné řádky {section}',
       noRows: 'Ze vzorů zatím nebyly vytvořeny žádné řádky.',
@@ -2298,7 +2298,7 @@ const ActionDeckMod = (() => {
       adoptSelf: 'Nahrazené odkazy na samotný řádek: {count}.',
       adoptLinked: 'Nahrazené odkazy na propojené řádky: {list}.',
       adoptLeft: 'Ponecháno, jak je napsáno:',
-      useSelected: 'Použít postavu vybraného tokenu',
+      useSelected: 'Použít postavu vybraného žetonu',
       nameIt: 'Napsat jméno postavy',
       details: 'Podrobnosti',
       create: 'Vytvořit',
@@ -2327,7 +2327,7 @@ const ActionDeckMod = (() => {
         noRow: 'Tato postava v té sekci takový řádek nemá.',
         noMaster: 'Vzorový řádek nenalezen. Uveď ho jako Postava|sekce|Název řádku.',
         noNameField: 'Tento řádek nemá pole názvu, které tento Mod zná.',
-        noTarget: 'Vyber token, který představuje postavu, nebo ji uveď pomocí --to.',
+        noTarget: 'Vyber žeton, který představuje postavu, nebo ji uveď pomocí --to.',
         noName: 'Nový řádek potřebuje název. Přidej --name.',
         missing: 'Ještě chybí: {missing}.',
         badPick: 'Řádek vybraný pro {picks} není u postavy {character}.',
@@ -2357,7 +2357,7 @@ const ActionDeckMod = (() => {
       macroNotAllowed: 'PJ hráčům nepovolil vytvářet makra.',
       macroFailed: 'Roll20 makro nevytvořil.',
       noCharacter: 'Žádná postava nenalezena.',
-      noCharacterHint: 'Vyber token, který představuje postavu, nebo zadej jméno postavy.',
+      noCharacterHint: 'Vyber žeton, který představuje postavu, nebo zadej jméno postavy.',
       cannotAdd: 'Tohle se nepodařilo přidat.',
       gmOnly: 'Tohle může udělat jen PJ.',
       badSetting: 'Tohle není platné nastavení ani hodnota.',
@@ -2366,10 +2366,10 @@ const ActionDeckMod = (() => {
       noPack: 'Balíček s tímto ID neexistuje.',
       badPack: 'Balíček se nepodařilo načíst: {problem}.',
       badPackHint:
-        'Handout se musí jmenovat ActionDeck Pack - <id> a obsahovat balíček ve formátu JSON.',
+        'Podklad se musí jmenovat ActionDeck Pack - <id> a obsahovat balíček ve formátu JSON.',
     },
     messages: {
-      readyHint: 'Vyber token a napiš {command}, abys vytvořil jeho deck.',
+      readyHint: 'Vyber žeton a napiš {command}, abys vytvořil jeho deck.',
       ammoNone: '{item}: nic nezbývá.',
       ammoUsed: '{item}: použito 1. Zbývá {left}.',
       sentToGm: 'Tvůj hod byl pošeptán PJ.',
@@ -2378,14 +2378,14 @@ const ActionDeckMod = (() => {
       macroMade:
         'Makro {name} vytvořeno. Najdeš ho na kartě Kolekce, kde můžeš zaškrtnout V liště.',
       actionMade:
-        'Akce tokenu {name} přidána k postavě {character}. Uvidíš ji, když vybereš token.',
+        'Akce žetonu {name} přidána k postavě {character}. Uvidíš ji, když vybereš žeton.',
       rebuilt: 'Překreslené decky: {count}.',
       scanned: 'Přidaná tlačítka: {count}.',
       added: 'Přidáno: {name}.',
       deleted: 'Deck postavy {character} byl smazán.',
       converted: 'Převedeno: {name}. Vrátit to můžeš tlačítkem Vrátit řádek zpět.',
       reverted: 'Vráceno do původního stavu: {name}.',
-      packExported: 'Balíček je v handoutu {name}.',
+      packExported: 'Balíček je v podkladu {name}.',
       packLoaded: 'Balíček načten: {name}.',
       rowAdded: 'Do decku postavy {character} přidáno: {name}.',
       rowFound: 'Postava {character} má v deníku nový řádek: {name}.',
@@ -2460,7 +2460,7 @@ const ActionDeckMod = (() => {
       traitsOnTheirOwnLineAttackButtonsByRowID:
         'Rysy na vlastním řádku, tlačítka útoku podle ID řádku',
       resources: 'Zdroje',
-      noHandout: 'žádný handout',
+      noHandout: 'žádný podklad',
       notAnObject: 'není objekt',
     },
     handout: {
@@ -2468,14 +2468,14 @@ const ActionDeckMod = (() => {
       subtitle: 'Stream Deck pro tvůj deník postavy',
       overview: {
         heading: 'Přehled',
-        body: 'ActionDeck dá každé postavě handout v Journalu plný tlačítek: její deck. Představ si Stream Deck: každé tlačítko udělá jedním stiskem celou práci. Tlačítko může odeslat kartu útoku sestavenou z aktuálního deníku, spustit některý z vlastních hodů deníku, změnit počítadlo, třeba Body hrdinství, nebo odeslat libovolný příkaz chatu. Hráči, kteří postavu ovládají, vidí deck ve svém Journalu.',
+        body: 'ActionDeck dá každé postavě podklad v Journalu plný tlačítek: její deck. Představ si Stream Deck: každé tlačítko udělá jedním stiskem celou práci. Tlačítko může odeslat kartu útoku sestavenou z aktuálního deníku, spustit některý z vlastních hodů deníku, změnit počítadlo, třeba Body hrdinství, nebo odeslat libovolný příkaz chatu. Hráči, kteří postavu ovládají, vidí deck ve svém Journalu.',
       },
       quickStart: {
         heading: 'Rychlý start',
         steps: [
-          'Vyber token postavy a napiš !actiondeck.',
+          'Vyber žeton postavy a napiš !actiondeck.',
           'Stiskni Vytvořit deck. ActionDeck přidá tlačítko pro každý úder v deníku.',
-          'Stiskni Otevřít deck. Nech handout otevřený vedle mapy a házej stiskem jeho tlačítek.',
+          'Stiskni Otevřít deck. Nech podklad otevřený vedle mapy a házej stiskem jeho tlačítek.',
           'Pomocí Přidat tlačítko přidáš kouzla, alchymistické předměty, akce, ověření, počítadla a příkazová tlačítka. Přidat vše vezme celou sekci.',
           'Pomocí Upravit vedle tlačítka ho přejmenuješ, přesuneš nebo zvolíš munici, kterou spotřebovává.',
         ],
@@ -2498,7 +2498,7 @@ const ActionDeckMod = (() => {
         heading: 'Makra',
         points: [
           'Stiskni Vytvořit makro Action Deck dole v decku a vyber tlačítko ze seznamu.',
-          'Zvol Makro pro svou lištu maker, nebo Akce tokenu, aby bylo vidět, když je token vybraný.',
+          'Zvol Makro pro svou lištu maker, nebo Akce žetonu, aby bylo vidět, když je žeton vybraný.',
           'Makro spouští tlačítko decku, takže funguje dál, i když tlačítko přejmenuješ nebo přesuneš.',
         ],
       },
@@ -2506,18 +2506,18 @@ const ActionDeckMod = (() => {
         heading: 'Balíčky a jiné deníky',
         points: [
           'Vše, co ActionDeck o deníku postavy ví, je v balíčku: jeho sekce, jeho tlačítka hodů a jeho počítadla.',
-          'Napiš !actiondeck pack list (PJ). Zapsat do handoutu uloží balíček jako JSON do handoutu s názvem ActionDeck Pack - <id>.',
-          'Změň JSON, nebo napiš nový balíček pro jiný deník, a pak stiskni Načíst z handoutu.',
+          'Napiš !actiondeck pack list (PJ). Zapsat do podkladu uloží balíček jako JSON do podkladu s názvem ActionDeck Pack - <id>.',
+          'Změň JSON, nebo napiš nový balíček pro jiný deník, a pak stiskni Načíst z podkladu.',
           'Načtený balíček se stejným ID jako vestavěný balíček ho nahradí, dokud ho neodebereš.',
         ],
       },
       sharing: {
         heading: 'Kdo deck vidí a mění',
         points: [
-          'Handout decku se sdílí s hráči, kteří postavu ovládají. PJ to může v nastavení rozšířit.',
-          'Deck se mění jen přes nabídku v chatu. Handout se podle ní překresluje, takže psaní do handoutu nic nezmění.',
+          'Podklad decku se sdílí s hráči, kteří postavu ovládají. PJ to může v nastavení rozšířit.',
+          'Deck se mění jen přes nabídku v chatu. Podklad se podle ní překresluje, takže psaní do podkladu nic nezmění.',
           'Hráč může mačkat tlačítka, měnit počítadla a vytvářet makra jen u postav, které ovládá.',
-          'Roll20 nedovoluje, aby Mod vkládal handouty do složek Journalu. Vytvoř složku, jednou do ní decky přetáhni a zůstanou tam. Hlavní nabídka řekne PJ, které decky jsou mimo ni.',
+          'Roll20 nedovoluje, aby Mod vkládal podklady do složek Journalu. Vytvoř složku, jednou do ní decky přetáhni a zůstanou tam. Hlavní nabídka řekne PJ, které decky jsou mimo ni.',
         ],
       },
       convert: {
@@ -2533,7 +2533,7 @@ const ActionDeckMod = (() => {
         points: [
           'Šablona řádku vytvoří v deníku postavy nový řádek podle vzorového řádku a vyplní všechna jeho pole. Sestav úder, útok bombou nebo kouzlo jednou a pak je jedním tlačítkem vytvoř u kterékoli postavy.',
           'Vzor je obyčejný řádek napsaný do deníku postavy, kterou si k tomu účelu držíš, v kterékoli opakovací sekci. Dej mu název, který začíná na Master.',
-          'Napiš !actiondeck templates (PJ), jednou vyber tuto postavu, vyber token, který má řádek dostat, a stiskni Vytvořit. Nabídka decku má stejné tlačítko: Nový řádek deníku ze vzoru.',
+          'Napiš !actiondeck templates (PJ), jednou vyber tuto postavu, vyber žeton, který má řádek dostat, a stiskni Vytvořit. Nabídka decku má stejné tlačítko: Nový řádek deníku ze vzoru.',
           'Pole kopíruje Mod a nikdy neprocházejí chatem, takže kódy Roll20 v nich dorazí beze změny: text šablony jako }} {{info10_name=Traits}}, volání atributů, inline hody i znak >.',
           'Každé pole se zapisuje tak, aby proběhly vlastní výpočty deníku. Balíček říká, která pole se nechávají k vyplnění deníku. Deník Pathfinder Second Edition nepřepočítá řádek, který zapsal Mod, takže se v tomto deníku kopíruje každé pole vzoru, včetně vzorců hodů.',
           'Vzor se může ptát na hodnoty a na řádek, se kterým se má spárovat, třeba na bombu, ze které čte útok bombou. Na každou věc se tě zeptá jednou. Podrobnosti u vzoru ukážou, na co se ptá, a umožní pojmenovat nové řádky podle vybraného řádku.',
@@ -3246,8 +3246,8 @@ const ActionDeckMod = (() => {
       addAll: 'Alles toevoegen',
       convert: 'Rij omzetten',
       revert: 'Rij terugzetten',
-      packExport: 'Naar hand-out schrijven',
-      packLoad: 'Uit hand-out laden',
+      packExport: 'Naar handout schrijven',
+      packLoad: 'Uit handout laden',
       packLoadNew: 'Ander pakket laden',
       templates: 'Rijsjablonen',
       newRow: 'Nieuwe bladrij vanuit een master',
@@ -3264,14 +3264,14 @@ const ActionDeckMod = (() => {
         'Nog niet in de journaalmap {folder}: {decks}. Sleep ze erin; ze blijven daar als ze opnieuw worden getekend.',
     },
     prompts: {
-      deleteDeck: 'Dit deck en de hand-out ervan verwijderen?',
+      deleteDeck: 'Dit deck en de handout ervan verwijderen?',
       no: 'Nee',
       yes: 'Ja',
       attrName: 'Naam van het attribuut op het blad',
       label: 'Naam om te tonen',
       command: 'Chattekst of opdracht om te versturen',
       group: 'Naam van de sectie',
-      packId: 'Pakket-ID zoals in de naam van de hand-out',
+      packId: 'Pakket-ID zoals in de naam van de handout',
       copyTo: 'Dit deck kopiëren naar welk personage',
       sharedName: 'Naam van het gedeelde deck',
     },
@@ -3316,7 +3316,7 @@ const ActionDeckMod = (() => {
     settings: {
       language: {
         label: 'Taal',
-        help: "Taal van menu's en hand-outs.",
+        help: "Taal van menu's en handouts.",
       },
       wizardAccess: {
         label: 'Wie decks mag wijzigen',
@@ -3368,8 +3368,8 @@ const ActionDeckMod = (() => {
         options: { gm: 'GM en de werper', public: 'Iedereen', off: 'Niemand' },
       },
       handoutEdit: {
-        label: 'Wie de deck-hand-out mag bewerken',
-        help: 'Wijzigingen in de tekst van de hand-out veranderen het deck niet en gaan verloren bij de volgende hertekening. Laat dit het liefst op Niemand staan.',
+        label: 'Wie de deck-handout mag bewerken',
+        help: 'Wijzigingen in de tekst van de handout veranderen het deck niet en gaan verloren bij de volgende hertekening. Laat dit het liefst op Niemand staan.',
         options: { none: 'Niemand', controllers: 'Besturende spelers' },
       },
       deckFolder: {
@@ -3390,8 +3390,8 @@ const ActionDeckMod = (() => {
         options: { on: 'Aan', off: 'Uit' },
       },
       deckName: {
-        label: 'Naam van de deck-hand-out',
-        help: 'Naam van elke deck-hand-out. Moet {character} bevatten.',
+        label: 'Naam van de deck-handout',
+        help: 'Naam van elke deck-handout. Moet {character} bevatten.',
       },
     },
     help: {
@@ -3403,7 +3403,7 @@ const ActionDeckMod = (() => {
       show: 'De knoppen van een deck in de chat tonen.',
       scan: 'Een knop toevoegen voor elke aanval op het blad.',
       add: 'Een knop aan een deck toevoegen.',
-      rebuild: 'Elke deck-hand-out hertekenen.',
+      rebuild: 'Elke deck-handout hertekenen.',
       use: "Een deckknop uitvoeren. Deckknoppen en macro's versturen dit.",
       adjust: 'Een teller wijzigen.',
       macro: 'Een macro of tokenactie maken voor een deckknop.',
@@ -3412,7 +3412,7 @@ const ActionDeckMod = (() => {
       convert:
         'Een rij van het blad herschrijven met een recept uit een pakket, zodat de eigen worp van het blad de gewijzigde kaart plaatst (GM).',
       revert: 'Een omgezette rij terugzetten zoals die was (GM).',
-      pack: 'Pakketten tonen, er een naar een hand-out schrijven, er een uit een hand-out laden of een geladen pakket verwijderen (GM).',
+      pack: 'Pakketten tonen, er een naar een handout schrijven, er een uit een handout laden of een geladen pakket verwijderen (GM).',
       copy: 'De knoppen van een deck naar een ander personage kopiëren, waarbij rijen op naam worden gekoppeld.',
       shared: 'Decks met opdrachtknoppen die bij geen enkel personage horen (GM).',
       templates:
@@ -3444,7 +3444,7 @@ const ActionDeckMod = (() => {
     },
     shared: {
       intro:
-        'Een gedeeld deck is een hand-out met opdrachtknoppen die bij geen enkel personage hoort: een deck voor de GM of voor de groep.',
+        'Een gedeeld deck is een handout met opdrachtknoppen die bij geen enkel personage hoort: een deck voor de GM of voor de groep.',
       empty:
         'Dit gedeelde deck heeft nog geen knoppen. De GM kan er met {command} shared een paar toevoegen.',
       forGm: 'Zichtbaar voor: alleen GM',
@@ -3452,9 +3452,9 @@ const ActionDeckMod = (() => {
     },
     packs: {
       intro:
-        'Een pakket beschrijft één karakterblad. Schrijf een pakket naar een hand-out om het te lezen of te wijzigen en laad het daarna weer.',
-      replaced: 'geladen uit een hand-out in plaats van het ingebouwde pakket',
-      loaded: 'geladen uit een hand-out',
+        'Een pakket beschrijft één karakterblad. Schrijf een pakket naar een handout om het te lezen of te wijzigen en laad het daarna weer.',
+      replaced: 'geladen uit een handout in plaats van het ingebouwde pakket',
+      loaded: 'geladen uit een handout',
     },
     templates: {
       title: 'Rijsjablonen',
@@ -3581,7 +3581,7 @@ const ActionDeckMod = (() => {
       cannotConvert: 'Die rij kan niet worden omgezet, of is al omgezet.',
       noPack: 'Er is geen pakket met die ID.',
       badPack: 'Het pakket kon niet worden geladen: {problem}.',
-      badPackHint: 'De hand-out moet ActionDeck Pack - <id> heten en het pakket als JSON bevatten.',
+      badPackHint: 'De handout moet ActionDeck Pack - <id> heten en het pakket als JSON bevatten.',
     },
     messages: {
       readyHint: 'Selecteer een token en typ {command} om het deck ervan te maken.',
@@ -3600,7 +3600,7 @@ const ActionDeckMod = (() => {
       deleted: 'Het deck van {character} is verwijderd.',
       converted: '{name} is omgezet. Gebruik Rij terugzetten om dit ongedaan te maken.',
       reverted: '{name} is teruggezet zoals het was.',
-      packExported: 'Het pakket staat in de hand-out {name}.',
+      packExported: 'Het pakket staat in de handout {name}.',
       packLoaded: 'Pakket geladen: {name}.',
       rowAdded: '{name} is toegevoegd aan het deck van {character}.',
       rowFound: '{character} heeft een nieuwe rij op het blad: {name}.',
@@ -3675,7 +3675,7 @@ const ActionDeckMod = (() => {
       traitsOnTheirOwnLineAttackButtonsByRowID:
         'Kenmerken op een eigen regel, aanvalsknoppen per rij-ID',
       resources: 'Hulpbronnen',
-      noHandout: 'geen hand-out',
+      noHandout: 'geen handout',
       notAnObject: 'geen object',
     },
     handout: {
@@ -3683,14 +3683,14 @@ const ActionDeckMod = (() => {
       subtitle: 'Een Stream Deck voor je karakterblad',
       overview: {
         heading: 'Overzicht',
-        body: 'ActionDeck geeft elk personage een hand-out met knoppen in het journaal: zijn deck. Denk aan een Stream Deck: elke knop doet met één druk een hele taak. Een knop kan een aanvalskaart plaatsen die uit het actuele blad is opgebouwd, een van de eigen worpen van het blad starten, een teller zoals Heldenpunten wijzigen of een willekeurige chatopdracht versturen. Spelers die het personage besturen zien het deck in hun journaal.',
+        body: 'ActionDeck geeft elk personage een handout met knoppen in het journaal: zijn deck. Denk aan een Stream Deck: elke knop doet met één druk een hele taak. Een knop kan een aanvalskaart plaatsen die uit het actuele blad is opgebouwd, een van de eigen worpen van het blad starten, een teller zoals Heldenpunten wijzigen of een willekeurige chatopdracht versturen. Spelers die het personage besturen zien het deck in hun journaal.',
       },
       quickStart: {
         heading: 'Snel beginnen',
         steps: [
           'Selecteer het token van een personage en typ !actiondeck.',
           'Druk op Deck maken. ActionDeck voegt een knop toe voor elke aanval op het blad.',
-          'Druk op Deck openen. Houd de hand-out open naast het speelveld en druk op de knoppen om te werpen.',
+          'Druk op Deck openen. Houd de handout open naast het speelveld en druk op de knoppen om te werpen.',
           'Gebruik Knop toevoegen om spreuken, alchemistische voorwerpen, acties, tests, tellers en opdrachtknoppen toe te voegen. Alles toevoegen neemt een hele sectie.',
           'Gebruik Bewerken naast een knop om hem te hernoemen, te verplaatsen of de munitie te kiezen die hij gebruikt.',
         ],
@@ -3721,18 +3721,18 @@ const ActionDeckMod = (() => {
         heading: 'Pakketten en andere bladen',
         points: [
           'Alles wat ActionDeck over een karakterblad weet staat in een pakket: de secties, de werpknoppen en de tellers.',
-          'Typ !actiondeck pack list (GM). Naar hand-out schrijven zet een pakket als JSON in een hand-out met de naam ActionDeck Pack - <id>.',
-          'Wijzig de JSON, of schrijf een nieuw pakket voor een ander blad, en druk dan op Uit hand-out laden.',
+          'Typ !actiondeck pack list (GM). Naar handout schrijven zet een pakket als JSON in een handout met de naam ActionDeck Pack - <id>.',
+          'Wijzig de JSON, of schrijf een nieuw pakket voor een ander blad, en druk dan op Uit handout laden.',
           'Een geladen pakket met dezelfde ID als een ingebouwd pakket vervangt dat pakket totdat je het verwijdert.',
         ],
       },
       sharing: {
         heading: 'Wie een deck ziet en wijzigt',
         points: [
-          'Een deck-hand-out wordt gedeeld met de spelers die het personage besturen. De GM kan dit in de instellingen verruimen.',
-          'Alleen de wizard wijzigt een deck. De hand-out wordt daaruit opnieuw getekend, dus typen in de hand-out verandert niets.',
+          'Een deck-handout wordt gedeeld met de spelers die het personage besturen. De GM kan dit in de instellingen verruimen.',
+          'Alleen de wizard wijzigt een deck. De handout wordt daaruit opnieuw getekend, dus typen in de handout verandert niets.',
           "Een speler kan alleen op knoppen drukken, tellers wijzigen en macro's maken voor personages die hij bestuurt.",
-          'Roll20 laat een Mod geen hand-outs in journaalmappen zetten. Maak een map, sleep de decks er één keer in, en ze blijven daar. Het hoofdmenu vertelt de GM welke decks erbuiten staan.',
+          'Roll20 laat een Mod geen handouts in journaalmappen zetten. Maak een map, sleep de decks er één keer in, en ze blijven daar. Het hoofdmenu vertelt de GM welke decks erbuiten staan.',
         ],
       },
       convert: {
@@ -4426,7 +4426,7 @@ const ActionDeckMod = (() => {
   // Finnish (Suomi).
   var localeFi = {
     welcome: {
-      body: 'ActionDeck {version} on asennettu. Valitse tokeni ja paina Luo pakka, niin sen hahmo saa pakan toimintopainikkeita, tai avaa valikko.',
+      body: 'ActionDeck {version} on asennettu. Valitse token ja paina Luo pakka, niin sen hahmo saa pakan toimintopainikkeita, tai avaa valikko.',
     },
     ready: {
       body: 'ActionDeck {version} on valmis.',
@@ -4489,7 +4489,7 @@ const ActionDeckMod = (() => {
     menu: {
       selected: 'Valitut tokenit',
       decks: 'Pakat',
-      noDecks: 'Pakkoja ei vielä ole. Valitse tokeni ja käytä Luo pakka -painiketta.',
+      noDecks: 'Pakkoja ei vielä ole. Valitse token ja käytä Luo pakka -painiketta.',
       folderMissing:
         'Jos haluat pitää pakat yhdessä, tee päiväkirjaan kansio nimeltä {folder} ja vedä siihen nämä pakat: {decks}. Roll20 ei anna Modin siirtää päiväkirjan kohteita.',
       folderOutside:
@@ -4510,7 +4510,8 @@ const ActionDeckMod = (() => {
     deck: {
       stale: 'ei enää lomakkeella',
       ungrouped: 'Painikkeet',
-      empty: 'Tässä pakassa ei ole vielä painikkeita. PJ voi lisätä niitä komennolla {command}.',
+      empty:
+        'Tässä pakassa ei ole vielä painikkeita. Pelinjohtaja voi lisätä niitä komennolla {command}.',
       footer: 'Hallitse pakkoja kirjoittamalla {command}.',
     },
     wizard: {
@@ -4552,18 +4553,18 @@ const ActionDeckMod = (() => {
       },
       wizardAccess: {
         label: 'Kuka saa muuttaa pakkoja',
-        help: 'Vain PJ tai myös pelaajat niiden hahmojen osalta, joita he ohjaavat.',
-        options: { gm: 'Vain PJ', players: 'PJ ja hahmoa ohjaavat pelaajat' },
+        help: 'Vain pelinjohtaja tai myös pelaajat niiden hahmojen osalta, joita he ohjaavat.',
+        options: { gm: 'Vain pelinjohtaja', players: 'Pelinjohtaja ja hahmoa ohjaavat pelaajat' },
       },
       macroAccess: {
         label: 'Kuka saa luoda makroja',
-        help: 'Vain PJ tai myös pelaajat niiden hahmojen osalta, joita he ohjaavat.',
-        options: { gm: 'Vain PJ', players: 'PJ ja hahmoa ohjaavat pelaajat' },
+        help: 'Vain pelinjohtaja tai myös pelaajat niiden hahmojen osalta, joita he ohjaavat.',
+        options: { gm: 'Vain pelinjohtaja', players: 'Pelinjohtaja ja hahmoa ohjaavat pelaajat' },
       },
       visibility: {
         label: 'Kuka näkee kortit',
-        help: 'Noudata lomakkeen omaa kuiskausasetusta, näytä kaikille tai kuiskaa PJ:lle.',
-        options: { sheet: 'Lomakkeen mukaan', public: 'Kaikki', gm: 'Vain PJ' },
+        help: 'Noudata lomakkeen omaa kuiskausasetusta, näytä kaikille tai kuiskaa pelinjohtajalle.',
+        options: { sheet: 'Lomakkeen mukaan', public: 'Kaikki', gm: 'Vain pelinjohtaja' },
       },
       speakAs: {
         label: 'Kortit lähetetään nimellä',
@@ -4582,8 +4583,8 @@ const ActionDeckMod = (() => {
       },
       deckSync: {
         label: 'Uudet rivit lomakkeella',
-        help: 'Kun uusi hyökkäys tai loitsu ilmestyy osioon, jota pakka jo käyttää: kysy PJ:ltä, lisää painike tai älä tee mitään.',
-        options: { ask: 'Kysy PJ:ltä', auto: 'Lisää painike', off: 'Älä tee mitään' },
+        help: 'Kun uusi hyökkäys tai loitsu ilmestyy osioon, jota pakka jo käyttää: kysy pelinjohtajalta, lisää painike tai älä tee mitään.',
+        options: { ask: 'Kysy pelinjohtajalta', auto: 'Lisää painike', off: 'Älä tee mitään' },
       },
       deckSharing: {
         label: 'Kuka näkee pakan',
@@ -4596,8 +4597,8 @@ const ActionDeckMod = (() => {
       },
       outcomes: {
         label: 'Kenelle kerrotaan kohteeseen tehdyn heiton tulos',
-        help: 'Kun painike kysyy kohdetta, ActionDeck vertaa heittoa kohteen puolustukseen. Kerro PJ:lle ja heittäjälle, kerro kaikille tai älä kerro kenellekään. Puolustusta ei näytetä koskaan.',
-        options: { gm: 'PJ ja heittäjä', public: 'Kaikki', off: 'Ei kukaan' },
+        help: 'Kun painike kysyy kohdetta, ActionDeck vertaa heittoa kohteen puolustukseen. Kerro pelinjohtajalle ja heittäjälle, kerro kaikille tai älä kerro kenellekään. Puolustusta ei näytetä koskaan.',
+        options: { gm: 'Pelinjohtaja ja heittäjä', public: 'Kaikki', off: 'Ei kukaan' },
       },
       handoutEdit: {
         label: 'Kuka voi muokata pakan monistetta',
@@ -4606,7 +4607,7 @@ const ActionDeckMod = (() => {
       },
       deckFolder: {
         label: 'Päiväkirjan kansio pakoille',
-        help: 'Päiväkirjan kansio, jossa pidät pakkoja. ActionDeck kertoo PJ:lle, mitkä pakat ovat sen ulkopuolella. Jätä tyhjäksi, jos kansiota ei ole.',
+        help: 'Päiväkirjan kansio, jossa pidät pakkoja. ActionDeck kertoo pelinjohtajalle, mitkä pakat ovat sen ulkopuolella. Jätä tyhjäksi, jos kansiota ei ole.',
       },
       templateCharacter: {
         label: 'Hahmo jolla pohjarivit ovat',
@@ -4618,7 +4619,7 @@ const ActionDeckMod = (() => {
       },
       showReadyMessage: {
         label: 'Näytä valmis-viesti käynnistyksessä',
-        help: 'Kuiskaa PJ:lle lyhyen kortin, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun API-hiekkalaatikko käynnistyy. Oletuksena pois.',
+        help: 'Kuiskaa pelinjohtajalle lyhyen kortin, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun API-hiekkalaatikko käynnistyy. Oletuksena pois.',
         options: { on: 'Päällä', off: 'Pois' },
       },
       deckName: {
@@ -4629,7 +4630,7 @@ const ActionDeckMod = (() => {
     help: {
       menu: 'Avaa päävalikko.',
       help: 'Näytä tämä ohje.',
-      settings: 'Avaa asetukset (PJ).',
+      settings: 'Avaa asetukset (pelinjohtaja).',
       create: 'Luo valituille tokeneille pakka, joka täytetään lomakkeelta.',
       deck: 'Avaa hahmon pakkavalikko.',
       show: 'Näytä pakan painikkeet chatissa.',
@@ -4638,46 +4639,46 @@ const ActionDeckMod = (() => {
       rebuild: 'Piirrä jokaisen pakan moniste uudelleen.',
       use: 'Suorita pakan painike. Pakan painikkeet ja makrot lähettävät tämän.',
       adjust: 'Muuta laskuria.',
-      macro: 'Luo makro tai tokenitoiminto pakan painikkeelle.',
-      macros: 'Luettele ActionDeckin tekemät makrot (PJ).',
+      macro: 'Luo makro tai token-toiminto pakan painikkeelle.',
+      macros: 'Luettele ActionDeckin tekemät makrot (pelinjohtaja).',
       undo: 'Palauta pakasta viimeksi poistettu painike.',
       convert:
-        'Kirjoita lomakkeen rivi uudelleen paketin reseptillä, jolloin lomakkeen oma heitto lähettää muutetun kortin (PJ).',
-      revert: 'Palauta muunnettu rivi ennalleen (PJ).',
-      pack: 'Luettele paketit, kirjoita paketti monisteeseen, lataa paketti monisteesta tai poista ladattu paketti (PJ).',
+        'Kirjoita lomakkeen rivi uudelleen paketin reseptillä, jolloin lomakkeen oma heitto lähettää muutetun kortin (pelinjohtaja).',
+      revert: 'Palauta muunnettu rivi ennalleen (pelinjohtaja).',
+      pack: 'Luettele paketit, kirjoita paketti monisteeseen, lataa paketti monisteesta tai poista ladattu paketti (pelinjohtaja).',
       copy: 'Kopioi pakan painikkeet toiselle hahmolle; rivit yhdistetään nimen perusteella.',
-      shared: 'Komentopainikkeiden pakat, jotka eivät kuulu millekään hahmolle (PJ).',
+      shared: 'Komentopainikkeiden pakat, jotka eivät kuulu millekään hahmolle (pelinjohtaja).',
       templates:
-        'Rivimallit: luettele pohjarivit ja näytä Luo-painike nimetylle hahmolle tai valituille tokeneille (PJ).',
+        'Rivimallit: luettele pohjarivit ja näytä Luo-painike nimetylle hahmolle tai valituille tokeneille (pelinjohtaja).',
       templateCreate:
-        'Tee uusi lomakerivi pohjarivistä. Lisää --name, --a Otsikko|vastaus ja --p osio|rivi sen mukaan, mitä pohjarivi kysyy, ja --deck yes, jos haluat riville pakan painikkeen (PJ).',
+        'Tee uusi lomakerivi pohjarivistä. Lisää --name, --a Otsikko|vastaus ja --p osio|rivi sen mukaan, mitä pohjarivi kysyy, ja --deck yes, jos haluat riville pakan painikkeen (pelinjohtaja).',
       templateMaster:
-        'Näytä pohjarivi: mitä se kopioi, kysyy ja ohittaa. --name määrää, miten uudet rivit nimetään (ask, from <section> tai kaava), --skip lomakkeelle jätettävät kentät (PJ).',
+        'Näytä pohjarivi: mitä se kopioi, kysyy ja ohittaa. --name määrää, miten uudet rivit nimetään (ask, from <section> tai kaava), --skip lomakkeelle jätettävät kentät (pelinjohtaja).',
       templateMasterCalc:
-        'Antaa kentälle tekstin, jonka pohjarivi laskee jokaiselle uudelle riville; se säilytetään pohjarivin asetuksissa, missä lomake ei voi korvata sitä. Kirjoita nimet %%calc:…%% sisällä sellaisenaan, esimerkiksi level+2. Tyhjä teksti poistaa sen. --calc-from ja toinen pohjarivi kopioi sen pohjarivin laskut; --calc-store siirtää itse riville kirjoitetut laskutoimitukset (PJ).',
-      templateRows: 'Luettele pohjariveistä tehdyt rivit (PJ).',
-      templateReapply: 'Vie muutettu pohjarivi jokaiselle siitä tehdylle riville (PJ).',
-      templatePreview: 'Näytä, mitä päivitys muuttaisi, muuttamatta mitään (PJ).',
-      templateForce: 'Päivitä yksi rivi ja korvaa käsin muutetut kentät (PJ).',
+        'Antaa kentälle tekstin, jonka pohjarivi laskee jokaiselle uudelle riville; se säilytetään pohjarivin asetuksissa, missä lomake ei voi korvata sitä. Kirjoita nimet %%calc:…%% sisällä sellaisenaan, esimerkiksi level+2. Tyhjä teksti poistaa sen. --calc-from ja toinen pohjarivi kopioi sen pohjarivin laskut; --calc-store siirtää itse riville kirjoitetut laskutoimitukset (pelinjohtaja).',
+      templateRows: 'Luettele pohjariveistä tehdyt rivit (pelinjohtaja).',
+      templateReapply: 'Vie muutettu pohjarivi jokaiselle siitä tehdylle riville (pelinjohtaja).',
+      templatePreview: 'Näytä, mitä päivitys muuttaisi, muuttamatta mitään (pelinjohtaja).',
+      templateForce: 'Päivitä yksi rivi ja korvaa käsin muutetut kentät (pelinjohtaja).',
       templateAdopt:
-        'Kopioi olemassa oleva rivi mallihahmolle pohjariviksi ja vaihda sen $n-viittaukset paikkamerkeiksi (PJ).',
-      templateDelete: 'Poista pohjarivistä tehty rivi ja sen pakan painike (PJ).',
+        'Kopioi olemassa oleva rivi mallihahmolle pohjariviksi ja vaihda sen $n-viittaukset paikkamerkeiksi (pelinjohtaja).',
+      templateDelete: 'Poista pohjarivistä tehty rivi ja sen pakan painike (pelinjohtaja).',
       templateCharacter:
-        'Valitse hahmo, jolla pohjarivit ovat; "selected" käyttää valittua tokenia (PJ).',
+        'Valitse hahmo, jolla pohjarivit ovat; "selected" käyttää valittua tokenia (pelinjohtaja).',
     },
     macro: {
       kindMacro: 'Makro',
-      kindAction: 'Tokenitoiminto',
+      kindAction: 'Token-toiminto',
       promptButton: 'Mikä painike',
       promptKind: 'Luo muodossa',
       none: 'ActionDeck ei ole vielä tehnyt makroja.',
     },
     shared: {
       intro:
-        'Yhteinen pakka on komentopainikkeiden moniste, joka ei kuulu millekään hahmolle: PJ:n pakka tai ryhmän pakka.',
+        'Yhteinen pakka on komentopainikkeiden moniste, joka ei kuulu millekään hahmolle: pelinjohtajan pakka tai ryhmän pakka.',
       empty:
-        'Tässä yhteisessä pakassa ei ole vielä painikkeita. PJ voi lisätä niitä komennolla {command} shared.',
-      forGm: 'Näkyy: vain PJ:lle',
+        'Tässä yhteisessä pakassa ei ole vielä painikkeita. Pelinjohtaja voi lisätä niitä komennolla {command} shared.',
+      forGm: 'Näkyy: vain pelinjohtajalle',
       forAll: 'Näkyy: kaikille pelaajille',
     },
     packs: {
@@ -4719,7 +4720,7 @@ const ActionDeckMod = (() => {
       noMasters:
         'Hahmolla {character} ei ole vielä pohjarivejä. Lisää sen lomakkeelle rivi ja anna sille nimi, jonka alussa on {prefix}.',
       selectTarget:
-        'Valitse sen hahmon tokeni, jolle uusi rivi tehdään, ja paina sitten uudelleen Rivimallit.',
+        'Valitse sen hahmon token, jolle uusi rivi tehdään, ja paina sitten uudelleen Rivimallit.',
       createOn: 'Uusi rivi hahmolle {character}',
       noRowsToPick: 'ei rivejä osiossa {section}',
       noRows: 'Pohjariveistä ei ole vielä tehty rivejä.',
@@ -4769,7 +4770,7 @@ const ActionDeckMod = (() => {
         noRow: 'Tuolla hahmolla ei ole sellaista riviä siinä osiossa.',
         noMaster: 'Pohjariviä ei löytynyt. Anna se muodossa Hahmo|osio|Rivin nimi.',
         noNameField: 'Tuolla rivillä ei ole nimikenttää, jonka tämä Mod tuntee.',
-        noTarget: 'Valitse tokeni, joka edustaa hahmoa, tai nimeä hahmo valitsimella --to.',
+        noTarget: 'Valitse token, joka edustaa hahmoa, tai nimeä hahmo valitsimella --to.',
         noName: 'Uusi rivi tarvitsee nimen. Lisää --name.',
         missing: 'Vielä tarvitaan: {missing}.',
         badPick: 'Kohtaan {picks} valittu rivi ei ole hahmolla {character}.',
@@ -4797,12 +4798,12 @@ const ActionDeckMod = (() => {
       stale: '{name} ei ole enää lomakkeella.',
       noLayout: 'ActionDeckillä ei ole korttipohjaa tämänlajiselle painikkeelle.',
       badAdjust: 'Käytä laskuriin arvoa +1, -1 tai =3.',
-      macroNotAllowed: 'PJ ei ole antanut pelaajille lupaa luoda makroja.',
+      macroNotAllowed: 'Pelinjohtaja ei ole antanut pelaajille lupaa luoda makroja.',
       macroFailed: 'Roll20 ei suostunut luomaan makroa.',
       noCharacter: 'Hahmoa ei löytynyt.',
-      noCharacterHint: 'Valitse tokeni, joka edustaa hahmoa, tai anna hahmon nimi.',
+      noCharacterHint: 'Valitse token, joka edustaa hahmoa, tai anna hahmon nimi.',
       cannotAdd: 'Sitä ei voitu lisätä.',
-      gmOnly: 'Vain PJ voi tehdä sen.',
+      gmOnly: 'Vain pelinjohtaja voi tehdä sen.',
       badSetting: 'Se ei ole kelvollinen asetus tai arvo.',
       unknown: 'Tuntematon komento. Kirjoita {command} help.',
       cannotConvert: 'Tuota riviä ei voi muuntaa, tai se on jo muunnettu.',
@@ -4812,16 +4813,16 @@ const ActionDeckMod = (() => {
         'Monisteen nimen on oltava ActionDeck Pack - <id>, ja sen on sisällettävä paketti JSON-muodossa.',
     },
     messages: {
-      readyHint: 'Valitse tokeni ja luo sen pakka kirjoittamalla {command}.',
+      readyHint: 'Valitse token ja luo sen pakka kirjoittamalla {command}.',
       ammoNone: '{item}: ei yhtään jäljellä.',
       ammoUsed: '{item}: käytetty 1. Jäljellä {left}.',
-      sentToGm: 'Heittosi kuiskattiin PJ:lle.',
+      sentToGm: 'Heittosi kuiskattiin pelinjohtajalle.',
       atLimit: '{name} on jo arvossa {value}.',
       adjusted: '{name}: {value}',
       macroMade:
         'Makro {name} luotu. Löydät sen Kokoelma-välilehdeltä, jossa voit valita kohdan Palkissa.',
       actionMade:
-        'Tokenitoiminto {name} lisätty hahmolle {character}. Näet sen, kun valitset tokenin.',
+        'Token-toiminto {name} lisätty hahmolle {character}. Näet sen, kun valitset tokenin.',
       rebuilt: 'Pakkoja piirretty uudelleen: {count}.',
       scanned: 'Painikkeita lisätty: {count}.',
       added: 'Lisätty: {name}.',
@@ -4916,7 +4917,7 @@ const ActionDeckMod = (() => {
       quickStart: {
         heading: 'Pika-aloitus',
         steps: [
-          'Valitse hahmon tokeni ja kirjoita !actiondeck.',
+          'Valitse hahmon token ja kirjoita !actiondeck.',
           'Paina Luo pakka. ActionDeck lisää painikkeen jokaiselle lomakkeen iskulle.',
           'Paina Avaa pakka. Pidä moniste auki kartan vieressä ja heitä painamalla sen painikkeita.',
           'Lisää painike -toiminnolla lisäät loitsuja, alkemiaesineitä, toimintoja, tarkistuksia, laskureita ja komentopainikkeita. Lisää kaikki ottaa koko osion.',
@@ -4934,14 +4935,14 @@ const ActionDeckMod = (() => {
           'Poistitko painikkeen vahingossa? Käytä pakkavalikon Kumoa poisto -painiketta.',
           'Hyökkäyspainike voi kysyä kohdetta. ActionDeck kertoo silloin, oliko se osuma vai huti, näyttämättä kohteen puolustusta.',
           'Kopioi hahmolle... kopioi pakan toiselle hahmolle ja yhdistää hyökkäykset ja loitsut nimen perusteella.',
-          'Yhteisissä pakoissa on komentopainikkeita PJ:lle tai koko ryhmälle.',
+          'Yhteisissä pakoissa on komentopainikkeita pelinjohtajalle tai koko ryhmälle.',
         ],
       },
       macros: {
         heading: 'Makrot',
         points: [
           'Paina pakan alaosassa Luo Action Deck -makro ja valitse painike luettelosta.',
-          'Valitse Makro, jos haluat sen makropalkkiisi, tai Tokenitoiminto, jos haluat nähdä sen, kun tokeni on valittuna.',
+          'Valitse Makro, jos haluat sen makropalkkiisi, tai Token-toiminto, jos haluat nähdä sen, kun token on valittuna.',
           'Makro suorittaa pakan painikkeen, joten se toimii edelleen, kun painike nimetään uudelleen tai siirretään.',
         ],
       },
@@ -4949,7 +4950,7 @@ const ActionDeckMod = (() => {
         heading: 'Paketit ja muut lomakkeet',
         points: [
           'Kaikki, mitä ActionDeck tietää hahmolomakkeesta, on paketissa: sen osiot, heittopainikkeet ja laskurit.',
-          'Kirjoita !actiondeck pack list (PJ). Kirjoita monisteeseen tallentaa paketin JSON-muodossa monisteeseen nimeltä ActionDeck Pack - <id>.',
+          'Kirjoita !actiondeck pack list (pelinjohtaja). Kirjoita monisteeseen tallentaa paketin JSON-muodossa monisteeseen nimeltä ActionDeck Pack - <id>.',
           'Muuta JSON-tekstiä tai kirjoita uusi paketti toiselle lomakkeelle ja paina sitten Lataa monisteesta.',
           'Ladattu paketti, jolla on sama tunnus kuin sisäänrakennetulla paketilla, korvaa sen, kunnes poistat sen.',
         ],
@@ -4957,17 +4958,17 @@ const ActionDeckMod = (() => {
       sharing: {
         heading: 'Kuka näkee pakan ja muuttaa sitä',
         points: [
-          'Pakan moniste jaetaan hahmoa ohjaaville pelaajille. PJ voi laajentaa tätä asetuksissa.',
+          'Pakan moniste jaetaan hahmoa ohjaaville pelaajille. Pelinjohtaja voi laajentaa tätä asetuksissa.',
           'Pakkaa muutetaan vain chatin valikoilla. Moniste piirretään pakan pohjalta uudelleen, joten monisteeseen kirjoittaminen ei muuta mitään.',
           'Pelaaja voi painaa painikkeita, muuttaa laskureita ja tehdä makroja vain ohjaamilleen hahmoille.',
-          'Roll20 ei anna Modin siirtää monisteita päiväkirjan kansioihin. Tee kansio ja vedä pakat siihen kerran, niin ne pysyvät siellä. Päävalikko kertoo PJ:lle, mitkä pakat ovat sen ulkopuolella.',
+          'Roll20 ei anna Modin siirtää monisteita päiväkirjan kansioihin. Tee kansio ja vedä pakat siihen kerran, niin ne pysyvät siellä. Päävalikko kertoo pelinjohtajalle, mitkä pakat ovat sen ulkopuolella.',
         ],
       },
       convert: {
         heading: 'Lomakkeen rivien muuntaminen',
         points: [
           'Paketissa voi olla reseptejä, jotka kirjoittavat rivin kentät uudelleen, jolloin lomakkeen oma heittopainike lähettää muutetun kortin.',
-          'Avaa painike Muokkaa-painikkeella ja paina Muunna rivi (PJ). Palauta rivi palauttaa kentät täsmälleen ennalleen.',
+          'Avaa painike Muokkaa-painikkeella ja paina Muunna rivi (pelinjohtaja). Palauta rivi palauttaa kentät täsmälleen ennalleen.',
           'ActionDeck-kortit eivät tarvitse tätä. Se on niille, jotka heittävät myös lomakkeelta.',
         ],
       },
@@ -4976,7 +4977,7 @@ const ActionDeckMod = (() => {
         points: [
           'Rivimalli tekee hahmolomakkeelle uuden rivin pohjarivistä niin, että jokainen kenttä on täytetty. Rakenna isku, pommihyökkäys tai loitsu kerran ja tee se sitten mille tahansa hahmolle yhdellä painikkeella.',
           'Pohjarivi on tavallinen rivi, joka kirjoitetaan tätä varten pidettävän hahmon lomakkeelle mihin tahansa toistuvaan osioon. Anna sille nimi, joka alkaa sanalla Master.',
-          'Kirjoita !actiondeck templates (PJ), valitse kyseinen hahmo kerran, valitse tokeni, jolle rivi tehdään, ja paina Luo. Pakkavalikossa on sama painike: Uusi lomakerivi pohjarivistä.',
+          'Kirjoita !actiondeck templates (pelinjohtaja), valitse kyseinen hahmo kerran, valitse token, jolle rivi tehdään, ja paina Luo. Pakkavalikossa on sama painike: Uusi lomakerivi pohjarivistä.',
           'Mod kopioi kentät, eivätkä ne kulje chatin kautta, joten niissä olevat Roll20-koodit saapuvat muuttumattomina: malliteksti, kuten }} {{info10_name=Traits}}, attribuuttikutsut, upotetut heitot ja merkki >.',
           'Jokainen kenttä kirjoitetaan niin, että lomakkeen omat laskelmat toimivat. Paketti kertoo, mitkä kentät jätetään lomakkeen täytettäviksi. Pathfinder 2. laitoksen lomake ei laske uudelleen riviä, jonka Mod on kirjoittanut, joten sillä lomakkeella kopioidaan pohjarivin jokainen kenttä, myös heittokaavat.',
           'Pohjarivi voi kysyä arvoja sekä riviä, jonka pariksi se tulee, esimerkiksi pommia, josta pommihyökkäys lukee tietonsa. Sinulta kysytään kutakin kerran. Pohjarivin Tiedot näyttää, mitä se kysyy, ja antaa nimetä uudet rivit valitun rivin mukaan.',
@@ -5015,17 +5016,17 @@ const ActionDeckMod = (() => {
       },
       settings: {
         heading: 'Asetukset',
-        intro: 'Vain PJ voi muuttaa asetuksia.',
+        intro: 'Vain pelinjohtaja voi muuttaa asetuksia.',
         colKey: 'Asetus',
         colDesc: 'Mitä se tekee',
       },
       languages: {
         heading: 'Kielet',
-        body: 'ActionDeck puhuu näitä kieliä. PJ valitsee kielen asetuksista. Myös sisäänrakennettujen pakettien painikkeiden, osioiden ja taitojen nimet on käännetty; lomakkeelta ja PJ:n omasta paketista tulevat nimet näytetään sellaisinaan.',
+        body: 'ActionDeck puhuu näitä kieliä. Pelinjohtaja valitsee kielen asetuksista. Myös sisäänrakennettujen pakettien painikkeiden, osioiden ja taitojen nimet on käännetty; lomakkeelta ja pelinjohtajan omasta paketista tulevat nimet näytetään sellaisinaan.',
         colLanguage: 'Kieli',
         colNative: 'Oma nimi',
         colCode: 'Koodi',
-        switch: 'PJ voi vaihtaa kieltä napsauttamalla sen koodia.',
+        switch: 'Pelinjohtaja voi vaihtaa kieltä napsauttamalla sen koodia.',
       },
       credits: {
         heading: 'Tekijät',
@@ -5089,8 +5090,8 @@ const ActionDeckMod = (() => {
       addAll: 'Tout ajouter',
       convert: 'Convertir la ligne',
       revert: 'Rétablir la ligne',
-      packExport: 'Écrire dans une aide de jeu',
-      packLoad: "Charger depuis l'aide de jeu",
+      packExport: 'Écrire dans un document',
+      packLoad: 'Charger depuis le document',
       packLoadNew: 'Charger un autre pack',
       templates: 'Modèles de ligne',
       newRow: 'Nouvelle ligne de fiche depuis une matrice',
@@ -5107,14 +5108,14 @@ const ActionDeckMod = (() => {
         'Pas encore dans le dossier {folder} du journal : {decks}. Faites-les glisser dedans ; ils y restent quand ils sont redessinés.',
     },
     prompts: {
-      deleteDeck: 'Supprimer ce panneau et son aide de jeu ?',
+      deleteDeck: 'Supprimer ce panneau et son document ?',
       no: 'Non',
       yes: 'Oui',
       attrName: "Nom de l'attribut sur la fiche",
       label: 'Nom à afficher',
       command: 'Texte ou commande à envoyer dans le chat',
       group: 'Nom de la section',
-      packId: "ID du pack tel qu'il figure dans le nom de l'aide de jeu",
+      packId: "ID du pack tel qu'il figure dans le nom du document",
       copyTo: 'Copier ce panneau vers quel personnage',
       sharedName: 'Nom du panneau partagé',
     },
@@ -5159,7 +5160,7 @@ const ActionDeckMod = (() => {
     settings: {
       language: {
         label: 'Langue',
-        help: 'Langue des menus et des aides de jeu.',
+        help: 'Langue des menus et des documents.',
       },
       wizardAccess: {
         label: 'Qui peut modifier les panneaux',
@@ -5211,8 +5212,8 @@ const ActionDeckMod = (() => {
         options: { gm: 'MJ et lanceur', public: 'Tout le monde', off: 'Personne' },
       },
       handoutEdit: {
-        label: "Qui peut modifier l'aide de jeu du panneau",
-        help: "Les modifications du texte de l'aide de jeu ne changent pas le panneau et sont perdues quand il est redessiné. Mieux vaut laisser Personne.",
+        label: 'Qui peut modifier le document du panneau',
+        help: 'Les modifications du texte du document ne changent pas le panneau et sont perdues quand il est redessiné. Mieux vaut laisser Personne.',
         options: { none: 'Personne', controllers: 'Ceux qui le contrôlent' },
       },
       deckFolder: {
@@ -5233,8 +5234,8 @@ const ActionDeckMod = (() => {
         options: { on: 'Activé', off: 'Désactivé' },
       },
       deckName: {
-        label: "Nom de l'aide de jeu du panneau",
-        help: 'Nom de chaque aide de jeu de panneau. Doit contenir {character}.',
+        label: 'Nom du document du panneau',
+        help: 'Nom de chaque document de panneau. Doit contenir {character}.',
       },
     },
     help: {
@@ -5246,7 +5247,7 @@ const ActionDeckMod = (() => {
       show: "Afficher les boutons d'un panneau dans le chat.",
       scan: 'Ajouter un bouton pour chaque Frappe de la fiche.',
       add: 'Ajouter un bouton à un panneau.',
-      rebuild: 'Redessiner toutes les aides de jeu des panneaux.',
+      rebuild: 'Redessiner tous les documents des panneaux.',
       use: "Exécuter un bouton de panneau. C'est ce qu'envoient les boutons et les macros.",
       adjust: 'Modifier un compteur.',
       macro: 'Créer une macro ou une action de jeton pour un bouton de panneau.',
@@ -5255,7 +5256,7 @@ const ActionDeckMod = (() => {
       convert:
         'Réécrire une ligne de la fiche avec une recette de pack, pour que le jet de la fiche publie la carte modifiée (MJ).',
       revert: "Rétablir une ligne convertie telle qu'elle était (MJ).",
-      pack: 'Lister les packs, en écrire un dans une aide de jeu, en charger un depuis une aide de jeu, ou retirer un pack chargé (MJ).',
+      pack: 'Lister les packs, en écrire un dans un document, en charger un depuis un document, ou retirer un pack chargé (MJ).',
       copy: "Copier les boutons d'un panneau vers un autre personnage, en associant les lignes par leur nom.",
       shared: "Panneaux de boutons de commande qui n'appartiennent à aucun personnage (MJ).",
       templates:
@@ -5288,7 +5289,7 @@ const ActionDeckMod = (() => {
     },
     shared: {
       intro:
-        "Un panneau partagé est une aide de jeu de boutons de commande qui n'appartient à aucun personnage : un panneau du MJ ou un panneau du groupe.",
+        "Un panneau partagé est un document de boutons de commande qui n'appartient à aucun personnage : un panneau du MJ ou un panneau du groupe.",
       empty:
         "Ce panneau partagé n'a pas encore de bouton. Le MJ peut en ajouter avec {command} shared.",
       forGm: 'Vu par : MJ seulement',
@@ -5296,9 +5297,9 @@ const ActionDeckMod = (() => {
     },
     packs: {
       intro:
-        'Un pack décrit une fiche de personnage. Écrivez un pack dans une aide de jeu pour le lire ou le modifier, puis rechargez-le.',
-      replaced: 'chargé depuis une aide de jeu à la place du pack intégré',
-      loaded: 'chargé depuis une aide de jeu',
+        'Un pack décrit une fiche de personnage. Écrivez un pack dans un document pour le lire ou le modifier, puis rechargez-le.',
+      replaced: 'chargé depuis un document à la place du pack intégré',
+      loaded: 'chargé depuis un document',
     },
     templates: {
       title: 'Modèles de ligne',
@@ -5425,7 +5426,7 @@ const ActionDeckMod = (() => {
       noPack: "Il n'y a aucun pack avec cet ID.",
       badPack: "Le pack n'a pas pu être chargé : {problem}.",
       badPackHint:
-        "L'aide de jeu doit être nommée ActionDeck Pack - <id> et contenir le pack en JSON.",
+        'Le document doit être nommé ActionDeck Pack - <id> et contenir le pack en JSON.',
     },
     messages: {
       readyHint: 'Sélectionnez un jeton et tapez {command} pour créer son panneau.',
@@ -5444,7 +5445,7 @@ const ActionDeckMod = (() => {
       deleted: 'Le panneau de {character} a été supprimé.',
       converted: 'Ligne convertie : {name}. Utilisez Rétablir la ligne pour annuler.',
       reverted: 'Ligne rétablie telle quelle : {name}.',
-      packExported: "Le pack est dans l'aide de jeu {name}.",
+      packExported: 'Le pack est dans le document {name}.',
       packLoaded: 'Pack chargé : {name}.',
       rowAdded: 'Ajout au panneau de {character} : {name}.',
       rowFound: '{character} a une nouvelle ligne sur la fiche : {name}.',
@@ -5519,7 +5520,7 @@ const ActionDeckMod = (() => {
       traitsOnTheirOwnLineAttackButtonsByRowID:
         "Traits sur une ligne à part, boutons d'attaque par ID de ligne",
       resources: 'Ressources',
-      noHandout: "pas d'aide de jeu",
+      noHandout: 'pas de document',
       notAnObject: "ce n'est pas un objet",
     },
     handout: {
@@ -5527,14 +5528,14 @@ const ActionDeckMod = (() => {
       subtitle: 'Un Stream Deck pour votre fiche de personnage',
       overview: {
         heading: "Vue d'ensemble",
-        body: "ActionDeck donne à chaque personnage une aide de jeu remplie de boutons dans le journal : son panneau. Pensez à un Stream Deck : chaque bouton fait tout un travail en un seul appui. Un bouton peut publier une carte d'attaque construite à partir de la fiche actuelle, lancer un des jets de la fiche, modifier un compteur comme les points d'héroïsme, ou envoyer n'importe quelle commande de chat. Les joueurs qui contrôlent le personnage voient le panneau dans leur journal.",
+        body: "ActionDeck donne à chaque personnage un document rempli de boutons dans le journal : son panneau. Pensez à un Stream Deck : chaque bouton fait tout un travail en un seul appui. Un bouton peut publier une carte d'attaque construite à partir de la fiche actuelle, lancer un des jets de la fiche, modifier un compteur comme les points d'héroïsme, ou envoyer n'importe quelle commande de chat. Les joueurs qui contrôlent le personnage voient le panneau dans leur journal.",
       },
       quickStart: {
         heading: 'Démarrage rapide',
         steps: [
           "Sélectionnez le jeton d'un personnage et tapez !actiondeck.",
           'Appuyez sur Créer un panneau. ActionDeck ajoute un bouton pour chaque Frappe de la fiche.',
-          "Appuyez sur Ouvrir le panneau. Gardez l'aide de jeu ouverte à côté de la carte et appuyez sur ses boutons pour lancer les dés.",
+          'Appuyez sur Ouvrir le panneau. Gardez le document ouvert à côté de la carte et appuyez sur ses boutons pour lancer les dés.',
           'Utilisez Ajouter un bouton pour ajouter des sorts, des objets alchimiques, des actions, des tests, des compteurs et des boutons de commande. Tout ajouter prend une section entière.',
           "Utilisez Modifier à côté d'un bouton pour le renommer, le déplacer, ou choisir les munitions qu'il utilise.",
         ],
@@ -5565,18 +5566,18 @@ const ActionDeckMod = (() => {
         heading: 'Packs et autres fiches',
         points: [
           "Tout ce qu'ActionDeck sait d'une fiche de personnage se trouve dans un pack : ses sections, ses boutons de jet et ses compteurs.",
-          'Tapez !actiondeck pack list (MJ). Écrire dans une aide de jeu place un pack dans une aide de jeu nommée ActionDeck Pack - <id> en JSON.',
-          'Modifiez le JSON, ou écrivez un nouveau pack pour une autre fiche, puis appuyez sur Charger depuis l’aide de jeu.',
+          'Tapez !actiondeck pack list (MJ). Écrire dans un document place un pack dans un document nommé ActionDeck Pack - <id> en JSON.',
+          'Modifiez le JSON, ou écrivez un nouveau pack pour une autre fiche, puis appuyez sur Charger depuis le document.',
           "Un pack chargé qui a le même ID qu'un pack intégré le remplace jusqu'à ce que vous le retiriez.",
         ],
       },
       sharing: {
         heading: 'Qui voit et modifie un panneau',
         points: [
-          "L'aide de jeu d'un panneau est partagée avec les joueurs qui contrôlent le personnage. Le MJ peut élargir cela dans les paramètres.",
-          "Seul l'assistant modifie un panneau. L'aide de jeu est redessinée à partir de lui : écrire dans l'aide de jeu ne change donc rien.",
+          "Le document d'un panneau est partagé avec les joueurs qui contrôlent le personnage. Le MJ peut élargir cela dans les paramètres.",
+          "Seul l'assistant modifie un panneau. Le document est redessiné à partir de lui : écrire dans le document ne change donc rien.",
           "Un joueur peut seulement appuyer sur les boutons, modifier les compteurs et créer des macros pour les personnages qu'il contrôle.",
-          'Roll20 ne permet pas à un Mod de ranger les aides de jeu dans des dossiers du journal. Créez un dossier, faites-y glisser les panneaux une fois, et ils y restent. Le menu principal indique au MJ quels panneaux sont en dehors.',
+          'Roll20 ne permet pas à un Mod de ranger les documents dans des dossiers du journal. Créez un dossier, faites-y glisser les panneaux une fois, et ils y restent. Le menu principal indique au MJ quels panneaux sont en dehors.',
         ],
       },
       convert: {
@@ -6280,7 +6281,7 @@ const ActionDeckMod = (() => {
   // Greek
   var localeEl = {
     welcome: {
-      body: 'Το ActionDeck {version} εγκαταστάθηκε. Επιλέξτε ένα token και πατήστε «Δημιουργία ταμπλό» για να δώσετε στον χαρακτήρα του ένα ταμπλό με κουμπιά ενεργειών, ή ανοίξτε το μενού.',
+      body: 'Το ActionDeck {version} εγκαταστάθηκε. Επιλέξτε ένα πιόνι και πατήστε «Δημιουργία ταμπλό» για να δώσετε στον χαρακτήρα του ένα ταμπλό με κουμπιά ενεργειών, ή ανοίξτε το μενού.',
     },
     ready: {
       body: 'Το ActionDeck {version} είναι έτοιμο.',
@@ -6341,9 +6342,9 @@ const ActionDeckMod = (() => {
       hideReady: 'Απόκρυψη κατά τη φόρτωση',
     },
     menu: {
-      selected: 'Επιλεγμένα token',
+      selected: 'Επιλεγμένα πιόνια',
       decks: 'Ταμπλό',
-      noDecks: 'Δεν υπάρχουν ακόμη ταμπλό. Επιλέξτε ένα token και πατήστε «Δημιουργία ταμπλό».',
+      noDecks: 'Δεν υπάρχουν ακόμη ταμπλό. Επιλέξτε ένα πιόνι και πατήστε «Δημιουργία ταμπλό».',
       folderMissing:
         'Για να μένουν τα ταμπλό μαζί, φτιάξτε στο ημερολόγιο έναν φάκελο με όνομα {folder} και σύρετε μέσα αυτά τα ταμπλό: {decks}. Το Roll20 δεν επιτρέπει σε ένα Mod να μετακινεί εγγραφές του ημερολογίου.',
       folderOutside:
@@ -6485,7 +6486,7 @@ const ActionDeckMod = (() => {
       menu: 'Άνοιγμα του κύριου μενού.',
       help: 'Εμφάνιση αυτής της βοήθειας.',
       settings: 'Άνοιγμα των ρυθμίσεων (GM).',
-      create: 'Δημιουργία ταμπλό για τα επιλεγμένα token, συμπληρωμένου από το φύλλο.',
+      create: 'Δημιουργία ταμπλό για τα επιλεγμένα πιόνια, συμπληρωμένου από το φύλλο.',
       deck: 'Άνοιγμα του μενού ταμπλό ενός χαρακτήρα.',
       show: 'Εμφάνιση των κουμπιών ενός ταμπλό στο chat.',
       scan: 'Προσθήκη κουμπιού για κάθε χτύπημα του φύλλου.',
@@ -6493,7 +6494,7 @@ const ActionDeckMod = (() => {
       rebuild: 'Ανανέωση όλων των φυλλαδίων ταμπλό.',
       use: 'Εκτέλεση κουμπιού ταμπλό. Αυτό στέλνουν τα κουμπιά του ταμπλό και οι μακροεντολές.',
       adjust: 'Αλλαγή μετρητή.',
-      macro: 'Δημιουργία μακροεντολής ή ενέργειας token για ένα κουμπί ταμπλό.',
+      macro: 'Δημιουργία μακροεντολής ή ενέργειας πιονιού για ένα κουμπί ταμπλό.',
       macros: 'Λίστα με τις μακροεντολές που έχει φτιάξει το ActionDeck (GM).',
       undo: 'Επαναφορά του κουμπιού που αφαιρέθηκε πιο πρόσφατα από ένα ταμπλό.',
       convert:
@@ -6503,7 +6504,7 @@ const ActionDeckMod = (() => {
       copy: 'Αντιγραφή των κουμπιών ενός ταμπλό σε άλλον χαρακτήρα, με αντιστοίχιση των γραμμών κατά όνομα.',
       shared: 'Ταμπλό με κουμπιά εντολών που δεν ανήκουν σε κανέναν χαρακτήρα (GM).',
       templates:
-        'Πρότυπα γραμμών: λίστα των πρωτοτύπων, με κουμπί «Δημιουργία» για τον χαρακτήρα που ορίζεται ή για τα επιλεγμένα token (GM).',
+        'Πρότυπα γραμμών: λίστα των πρωτοτύπων, με κουμπί «Δημιουργία» για τον χαρακτήρα που ορίζεται ή για τα επιλεγμένα πιόνια (GM).',
       templateCreate:
         'Δημιουργία νέας γραμμής φύλλου από πρωτότυπο. Προσθέστε --name, --a Ετικέτα|απάντηση και --p ενότητα|γραμμή για όσα ζητά το πρωτότυπο, και --deck yes για να αποκτήσει η γραμμή κουμπί ταμπλό (GM).',
       templateMaster:
@@ -6521,11 +6522,11 @@ const ActionDeckMod = (() => {
       templateDelete:
         'Διαγραφή μιας γραμμής που φτιάχτηκε από πρωτότυπο, και του κουμπιού της στο ταμπλό (GM).',
       templateCharacter:
-        'Επιλογή του χαρακτήρα που έχει τα πρωτότυπα· το «selected» χρησιμοποιεί το επιλεγμένο token (GM).',
+        'Επιλογή του χαρακτήρα που έχει τα πρωτότυπα· το «selected» χρησιμοποιεί το επιλεγμένο πιόνι (GM).',
     },
     macro: {
       kindMacro: 'Μακροεντολή',
-      kindAction: 'Ενέργεια token',
+      kindAction: 'Ενέργεια πιονιού',
       promptButton: 'Ποιο κουμπί',
       promptKind: 'Δημιουργία ως',
       none: 'Το ActionDeck δεν έχει φτιάξει ακόμη μακροεντολές.',
@@ -6577,7 +6578,7 @@ const ActionDeckMod = (() => {
       noMasters:
         'Ο χαρακτήρας {character} δεν έχει ακόμη πρωτότυπα. Προσθέστε μια γραμμή στο φύλλο του και δώστε της όνομα που αρχίζει με {prefix}.',
       selectTarget:
-        'Επιλέξτε το token του χαρακτήρα που θα πάρει τη νέα γραμμή και πατήστε ξανά «Πρότυπα γραμμών».',
+        'Επιλέξτε το πιόνι του χαρακτήρα που θα πάρει τη νέα γραμμή και πατήστε ξανά «Πρότυπα γραμμών».',
       createOn: 'Νέα γραμμή στον χαρακτήρα {character}',
       noRowsToPick: 'καμία γραμμή στην ενότητα {section}',
       noRows: 'Δεν έχουν φτιαχτεί ακόμη γραμμές από πρωτότυπα.',
@@ -6599,7 +6600,7 @@ const ActionDeckMod = (() => {
       adoptSelf: 'Αναφορές στην ίδια τη γραμμή που αντικαταστάθηκαν: {count}.',
       adoptLinked: 'Αναφορές σε συνδεδεμένες γραμμές που αντικαταστάθηκαν: {list}.',
       adoptLeft: 'Έμεινε όπως γράφτηκε:',
-      useSelected: 'Χρήση του χαρακτήρα του επιλεγμένου token',
+      useSelected: 'Χρήση του χαρακτήρα του επιλεγμένου πιονιού',
       nameIt: 'Πληκτρολόγηση ονόματος χαρακτήρα',
       details: 'Λεπτομέρειες',
       create: 'Δημιουργία',
@@ -6628,7 +6629,7 @@ const ActionDeckMod = (() => {
         noRow: 'Αυτός ο χαρακτήρας δεν έχει τέτοια γραμμή σε αυτή την ενότητα.',
         noMaster: 'Δεν βρέθηκε πρωτότυπο. Ορίστε το ως Χαρακτήρας|ενότητα|Όνομα γραμμής.',
         noNameField: 'Αυτή η γραμμή δεν έχει πεδίο ονόματος που γνωρίζει αυτό το Mod.',
-        noTarget: 'Επιλέξτε ένα token που αντιπροσωπεύει χαρακτήρα, ή ορίστε έναν με το --to.',
+        noTarget: 'Επιλέξτε ένα πιόνι που αντιπροσωπεύει χαρακτήρα, ή ορίστε έναν με το --to.',
         noName: 'Η νέα γραμμή χρειάζεται όνομα. Προσθέστε το --name.',
         missing: 'Χρειάζονται ακόμη: {missing}.',
         badPick: 'Η γραμμή που επιλέχθηκε για {picks} δεν υπάρχει στον χαρακτήρα {character}.',
@@ -6659,7 +6660,7 @@ const ActionDeckMod = (() => {
       macroNotAllowed: 'Ο GM δεν έχει επιτρέψει στους παίκτες να δημιουργούν μακροεντολές.',
       macroFailed: 'Το Roll20 δεν δημιούργησε τη μακροεντολή.',
       noCharacter: 'Δεν βρέθηκε χαρακτήρας.',
-      noCharacterHint: 'Επιλέξτε ένα token που αντιπροσωπεύει χαρακτήρα, ή δώστε όνομα χαρακτήρα.',
+      noCharacterHint: 'Επιλέξτε ένα πιόνι που αντιπροσωπεύει χαρακτήρα, ή δώστε όνομα χαρακτήρα.',
       cannotAdd: 'Αυτό δεν μπόρεσε να προστεθεί.',
       gmOnly: 'Μόνο ο GM μπορεί να το κάνει αυτό.',
       badSetting: 'Αυτή δεν είναι έγκυρη ρύθμιση ή τιμή.',
@@ -6671,7 +6672,7 @@ const ActionDeckMod = (() => {
         'Το φυλλάδιο πρέπει να ονομάζεται ActionDeck Pack - <id> και να περιέχει το πακέτο ως JSON.',
     },
     messages: {
-      readyHint: 'Επιλέξτε ένα token και γράψτε {command} για να δημιουργήσετε το ταμπλό του.',
+      readyHint: 'Επιλέξτε ένα πιόνι και γράψτε {command} για να δημιουργήσετε το ταμπλό του.',
       ammoNone: 'Δεν έμεινε {item}.',
       ammoUsed: 'Χρησιμοποιήθηκε 1 {item}. Απομένουν {left}.',
       sentToGm: 'Η ζαριά σας στάλθηκε ψιθυριστά στον GM.',
@@ -6680,7 +6681,7 @@ const ActionDeckMod = (() => {
       macroMade:
         'Η μακροεντολή {name} δημιουργήθηκε. Θα τη βρείτε στην καρτέλα Συλλογή (Collection), όπου μπορείτε να σημειώσετε το «Στη μπάρα» (In Bar).',
       actionMade:
-        'Η ενέργεια token {name} προστέθηκε στον χαρακτήρα {character}. Επιλέξτε το token για να τη δείτε.',
+        'Η ενέργεια πιονιού {name} προστέθηκε στον χαρακτήρα {character}. Επιλέξτε το πιόνι για να τη δείτε.',
       rebuilt: 'Ταμπλό που ανανεώθηκαν: {count}.',
       scanned: 'Κουμπιά που προστέθηκαν: {count}.',
       added: 'Προστέθηκε: {name}.',
@@ -6775,7 +6776,7 @@ const ActionDeckMod = (() => {
       quickStart: {
         heading: 'Γρήγορη εκκίνηση',
         steps: [
-          'Επιλέξτε το token ενός χαρακτήρα και γράψτε !actiondeck.',
+          'Επιλέξτε το πιόνι ενός χαρακτήρα και γράψτε !actiondeck.',
           'Πατήστε «Δημιουργία ταμπλό». Το ActionDeck προσθέτει ένα κουμπί για κάθε χτύπημα του φύλλου.',
           'Πατήστε «Άνοιγμα ταμπλό». Κρατήστε το φυλλάδιο ανοιχτό δίπλα στον χάρτη και πατάτε τα κουμπιά του για να ρίχνετε.',
           'Με το «Προσθήκη κουμπιού» προσθέτετε ξόρκια, αλχημικά αντικείμενα, ενέργειες, ελέγχους, μετρητές και κουμπιά εντολών. Το «Προσθήκη όλων» παίρνει ολόκληρη ενότητα.',
@@ -6800,7 +6801,7 @@ const ActionDeckMod = (() => {
         heading: 'Μακροεντολές',
         points: [
           'Πατήστε «Δημιουργία μακροεντολής Action Deck» στο κάτω μέρος ενός ταμπλό και διαλέξτε ένα κουμπί από τη λίστα.',
-          'Διαλέξτε «Μακροεντολή» για τη μπάρα μακροεντολών σας, ή «Ενέργεια token» για να τη βλέπετε όταν είναι επιλεγμένο το token.',
+          'Διαλέξτε «Μακροεντολή» για τη μπάρα μακροεντολών σας, ή «Ενέργεια πιονιού» για να τη βλέπετε όταν είναι επιλεγμένο το πιόνι.',
           'Η μακροεντολή εκτελεί το κουμπί του ταμπλό, άρα συνεχίζει να δουλεύει όταν το κουμπί μετονομαστεί ή μετακινηθεί.',
         ],
       },
@@ -6835,7 +6836,7 @@ const ActionDeckMod = (() => {
         points: [
           'Ένα πρότυπο γραμμής φτιάχνει μια νέα γραμμή σε φύλλο χαρακτήρα από ένα πρωτότυπο, με όλα τα πεδία συμπληρωμένα. Φτιάξτε ένα χτύπημα, μια επίθεση με βόμβα ή ένα ξόρκι μία φορά, και μετά δημιουργήστε το σε οποιονδήποτε χαρακτήρα με ένα κουμπί.',
           'Ένα πρωτότυπο είναι μια συνηθισμένη γραμμή, γραμμένη στο φύλλο ενός χαρακτήρα που κρατάτε για αυτόν τον σκοπό, σε οποιαδήποτε επαναλαμβανόμενη ενότητα. Δώστε της όνομα που αρχίζει με Master.',
-          'Γράψτε !actiondeck templates (GM), διαλέξτε εκείνον τον χαρακτήρα μία φορά, επιλέξτε το token που θα πάρει τη γραμμή και πατήστε «Δημιουργία». Το μενού ενός ταμπλό έχει το ίδιο κουμπί: «Νέα γραμμή φύλλου από πρωτότυπο».',
+          'Γράψτε !actiondeck templates (GM), διαλέξτε εκείνον τον χαρακτήρα μία φορά, επιλέξτε το πιόνι που θα πάρει τη γραμμή και πατήστε «Δημιουργία». Το μενού ενός ταμπλό έχει το ίδιο κουμπί: «Νέα γραμμή φύλλου από πρωτότυπο».',
           'Τα πεδία αντιγράφονται από το Mod και δεν περνούν ποτέ από το chat, άρα οι κωδικοί του Roll20 μέσα τους φτάνουν αναλλοίωτοι: κείμενο προτύπου όπως }} {{info10_name=Traits}}, κλήσεις χαρακτηριστικών, inline ζαριές και το σύμβολο >.',
           'Κάθε πεδίο γράφεται έτσι ώστε να εκτελούνται οι υπολογισμοί του ίδιου του φύλλου. Ένα πακέτο ορίζει ποια πεδία αφήνονται να τα συμπληρώσει το φύλλο. Το φύλλο του Pathfinder Δεύτερης Έκδοσης δεν υπολογίζει ξανά μια γραμμή που έχει γράψει ένα Mod, άρα σε αυτό το φύλλο αντιγράφονται όλα τα πεδία του πρωτοτύπου, μαζί με τους τύπους ζαριών.',
           'Ένα πρωτότυπο μπορεί να ζητά τιμές, καθώς και μια γραμμή με την οποία ταιριάζει, όπως η βόμβα από την οποία διαβάζει μια επίθεση με βόμβα. Ερωτάστε μία φορά για το καθένα. Οι «Λεπτομέρειες» ενός πρωτοτύπου δείχνουν τι ζητά και σας επιτρέπουν να ονομάζετε τις νέες γραμμές από την επιλεγμένη γραμμή.',
@@ -6986,7 +6987,7 @@ const ActionDeckMod = (() => {
     deck: {
       stale: 'כבר לא בגיליון',
       ungrouped: 'כפתורים',
-      empty: 'בלוח הזה אין עדיין כפתורים. ה-GM יכול להוסיף כפתורים בעזרת {command}.',
+      empty: 'בלוח הזה אין עדיין כפתורים. המנחה יכול להוסיף כפתורים בעזרת {command}.',
       footer: 'הקלידו {command} כדי לנהל לוחות.',
     },
     wizard: {
@@ -7027,18 +7028,18 @@ const ActionDeckMod = (() => {
       },
       wizardAccess: {
         label: 'מי רשאי לשנות לוחות',
-        help: 'רק ה-GM, או גם שחקנים עבור הדמויות שבשליטתם.',
-        options: { gm: 'רק ה-GM', players: 'ה-GM והשחקנים השולטים' },
+        help: 'רק המנחה, או גם שחקנים עבור הדמויות שבשליטתם.',
+        options: { gm: 'רק המנחה', players: 'המנחה והשחקנים השולטים' },
       },
       macroAccess: {
         label: 'מי רשאי ליצור מאקרו',
-        help: 'רק ה-GM, או גם שחקנים עבור הדמויות שבשליטתם.',
-        options: { gm: 'רק ה-GM', players: 'ה-GM והשחקנים השולטים' },
+        help: 'רק המנחה, או גם שחקנים עבור הדמויות שבשליטתם.',
+        options: { gm: 'רק המנחה', players: 'המנחה והשחקנים השולטים' },
       },
       visibility: {
         label: 'מי רואה כרטיסים',
-        help: 'לפי הגדרת הלחישה של הגיליון, להציג לכולם, או ללחוש ל-GM.',
-        options: { sheet: 'לפי הגיליון', public: 'כולם', gm: 'רק ה-GM' },
+        help: 'לפי הגדרת הלחישה של הגיליון, להציג לכולם, או ללחוש למנחה.',
+        options: { sheet: 'לפי הגיליון', public: 'כולם', gm: 'רק המנחה' },
       },
       speakAs: {
         label: 'הכרטיסים נשלחים בשם',
@@ -7057,8 +7058,8 @@ const ActionDeckMod = (() => {
       },
       deckSync: {
         label: 'שורות חדשות בגיליון',
-        help: 'כשמופיעים התקפה או לחש חדשים במדור שלוח כבר משתמש בו: לשאול את ה-GM, להוסיף כפתור, או לא לעשות דבר.',
-        options: { ask: 'לשאול את ה-GM', auto: 'להוסיף כפתור', off: 'לא לעשות דבר' },
+        help: 'כשמופיעים התקפה או לחש חדשים במדור שלוח כבר משתמש בו: לשאול את המנחה, להוסיף כפתור, או לא לעשות דבר.',
+        options: { ask: 'לשאול את המנחה', auto: 'להוסיף כפתור', off: 'לא לעשות דבר' },
       },
       deckSharing: {
         label: 'מי רואה לוח',
@@ -7067,8 +7068,8 @@ const ActionDeckMod = (() => {
       },
       outcomes: {
         label: 'מי מקבל הודעה על תוצאת גלגול מול מטרה',
-        help: 'כשכפתור מבקש מטרה, ActionDeck משווה את הגלגול להגנה של המטרה. אפשר להודיע ל-GM ולמגלגל, לכולם, או לאף אחד. ההגנה לעולם אינה מוצגת.',
-        options: { gm: 'ה-GM והמגלגל', public: 'כולם', off: 'אף אחד' },
+        help: 'כשכפתור מבקש מטרה, ActionDeck משווה את הגלגול להגנה של המטרה. אפשר להודיע למנחה ולמגלגל, לכולם, או לאף אחד. ההגנה לעולם אינה מוצגת.',
+        options: { gm: 'המנחה והמגלגל', public: 'כולם', off: 'אף אחד' },
       },
       handoutEdit: {
         label: 'מי יכול לערוך את דף המידע של הלוח',
@@ -7077,7 +7078,7 @@ const ActionDeckMod = (() => {
       },
       deckFolder: {
         label: 'תיקיית יומן ללוחות',
-        help: 'תיקיית היומן שבה אתם שומרים לוחות. ActionDeck מודיע ל-GM אילו לוחות נמצאים מחוץ לה. השאירו ריק אם אין תיקייה.',
+        help: 'תיקיית היומן שבה אתם שומרים לוחות. ActionDeck מודיע למנחה אילו לוחות נמצאים מחוץ לה. השאירו ריק אם אין תיקייה.',
       },
       templateCharacter: {
         label: 'הדמות שמחזיקה את שורות האב',
@@ -7089,7 +7090,7 @@ const ActionDeckMod = (() => {
       },
       showReadyMessage: {
         label: 'הצגת הודעת מוכנות בטעינה',
-        help: 'לוחש ל-GM כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל פעם שארגז החול של ה-API מתחיל. כבוי כברירת מחדל.',
+        help: 'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל פעם שארגז החול של ה-API מתחיל. כבוי כברירת מחדל.',
         options: { on: 'פועל', off: 'כבוי' },
       },
       deckName: {
@@ -7100,7 +7101,7 @@ const ActionDeckMod = (() => {
     help: {
       menu: 'פתיחת התפריט הראשי.',
       help: 'הצגת העזרה הזאת.',
-      settings: 'פתיחת ההגדרות (GM).',
+      settings: 'פתיחת ההגדרות (מנחה).',
       create: 'יצירת לוח לאסימונים הנבחרים, ממולא מתוך הגיליון.',
       deck: 'פתיחת תפריט הלוח של דמות.',
       show: 'הצגת כפתורי הלוח בצ׳אט.',
@@ -7110,30 +7111,30 @@ const ActionDeckMod = (() => {
       use: 'הפעלת כפתור בלוח. כפתורי הלוח ופקודות המאקרו שולחים את הפקודה הזאת.',
       adjust: 'שינוי מונה.',
       macro: 'יצירת מאקרו או פעולת אסימון לכפתור בלוח.',
-      macros: 'רשימת פקודות המאקרו ש-ActionDeck יצר (GM).',
+      macros: 'רשימת פקודות המאקרו ש-ActionDeck יצר (מנחה).',
       undo: 'החזרת הכפתור האחרון שהוסר מלוח.',
       convert:
-        'כתיבה מחדש של שורה בגיליון לפי מתכון מהחבילה, כך שהגלגול של הגיליון עצמו ישלח את הכרטיס המעודכן (GM).',
-      revert: 'החזרת שורה שהומרה למצבה הקודם (GM).',
-      pack: 'רשימת החבילות, כתיבת חבילה לדף מידע, טעינת חבילה מדף מידע, או הסרת חבילה שנטענה (GM).',
+        'כתיבה מחדש של שורה בגיליון לפי מתכון מהחבילה, כך שהגלגול של הגיליון עצמו ישלח את הכרטיס המעודכן (מנחה).',
+      revert: 'החזרת שורה שהומרה למצבה הקודם (מנחה).',
+      pack: 'רשימת החבילות, כתיבת חבילה לדף מידע, טעינת חבילה מדף מידע, או הסרת חבילה שנטענה (מנחה).',
       copy: 'העתקת כפתורי לוח לדמות אחרת, תוך התאמת שורות לפי שם.',
-      shared: 'לוחות של כפתורי פקודה שאינם שייכים לאף דמות (GM).',
+      shared: 'לוחות של כפתורי פקודה שאינם שייכים לאף דמות (מנחה).',
       templates:
-        'תבניות שורה: רשימת שורות האב, עם כפתור ״יצירה״ לדמות שצוינה או לאסימונים הנבחרים (GM).',
+        'תבניות שורה: רשימת שורות האב, עם כפתור ״יצירה״ לדמות שצוינה או לאסימונים הנבחרים (מנחה).',
       templateCreate:
-        'יצירת שורת גיליון חדשה משורת אב. הוסיפו --name וגם --a תווית|תשובה וגם --p מדור|שורה עבור מה ששורת האב מבקשת, והוסיפו --deck yes כדי לתת לשורה כפתור בלוח (GM).',
+        'יצירת שורת גיליון חדשה משורת אב. הוסיפו --name וגם --a תווית|תשובה וגם --p מדור|שורה עבור מה ששורת האב מבקשת, והוסיפו --deck yes כדי לתת לשורה כפתור בלוח (מנחה).',
       templateMaster:
-        'הצגת שורת אב: מה היא מעתיקה, מה היא מבקשת ועל מה היא מדלגת. --name קובע איך ייקראו שורות חדשות (ask, from <section>, או תבנית שם), --skip קובע אילו שדות נשארים לגיליון (GM).',
+        'הצגת שורת אב: מה היא מעתיקה, מה היא מבקשת ועל מה היא מדלגת. --name קובע איך ייקראו שורות חדשות (ask, from <section>, או תבנית שם), --skip קובע אילו שדות נשארים לגיליון (מנחה).',
       templateMasterCalc:
-        'נותן לשדה טקסט ששורת האב מחשבת לכל שורה חדשה; הוא נשמר באפשרויות של שורת האב, שם הגיליון אינו יכול לדרוס אותו. בתוך %%calc:…%% כותבים את השמות כמות שהם, למשל level+2. טקסט ריק מסיר אותו. --calc-from ושורת אב אחרת מעתיק את החישובים של אותה שורת אב; --calc-store מעביר חישובים שנכתבו בשורה עצמה (GM).',
-      templateRows: 'רשימת השורות שנוצרו משורות אב (GM).',
-      templateReapply: 'החלת שורת אב ששונתה על כל שורה שנוצרה ממנה (GM).',
-      templatePreview: 'הצגת מה שהחלה מחדש הייתה משנה, בלי לשנות דבר (GM).',
-      templateForce: 'החלה מחדש על שורה אחת, תוך דריסת שדות ששונו ידנית (GM).',
+        'נותן לשדה טקסט ששורת האב מחשבת לכל שורה חדשה; הוא נשמר באפשרויות של שורת האב, שם הגיליון אינו יכול לדרוס אותו. בתוך %%calc:…%% כותבים את השמות כמות שהם, למשל level+2. טקסט ריק מסיר אותו. --calc-from ושורת אב אחרת מעתיק את החישובים של אותה שורת אב; --calc-store מעביר חישובים שנכתבו בשורה עצמה (מנחה).',
+      templateRows: 'רשימת השורות שנוצרו משורות אב (מנחה).',
+      templateReapply: 'החלת שורת אב ששונתה על כל שורה שנוצרה ממנה (מנחה).',
+      templatePreview: 'הצגת מה שהחלה מחדש הייתה משנה, בלי לשנות דבר (מנחה).',
+      templateForce: 'החלה מחדש על שורה אחת, תוך דריסת שדות ששונו ידנית (מנחה).',
       templateAdopt:
-        'העתקת שורה קיימת אל דמות התבניות בתור שורת אב, תוך החלפת הפניות $n שלה במצייני מקום (GM).',
-      templateDelete: 'מחיקת שורה שנוצרה משורת אב, יחד עם כפתור הלוח שלה (GM).',
-      templateCharacter: 'בחירת הדמות שמחזיקה את שורות האב; "selected" משתמש באסימון הנבחר (GM).',
+        'העתקת שורה קיימת אל דמות התבניות בתור שורת אב, תוך החלפת הפניות $n שלה במצייני מקום (מנחה).',
+      templateDelete: 'מחיקת שורה שנוצרה משורת אב, יחד עם כפתור הלוח שלה (מנחה).',
+      templateCharacter: 'בחירת הדמות שמחזיקה את שורות האב; "selected" משתמש באסימון הנבחר (מנחה).',
     },
     macro: {
       kindMacro: 'מאקרו',
@@ -7144,9 +7145,9 @@ const ActionDeckMod = (() => {
     },
     shared: {
       intro:
-        'לוח משותף הוא דף מידע של כפתורי פקודה שאינו שייך לאף דמות: לוח של ה-GM או לוח של החבורה.',
-      empty: 'בלוח המשותף הזה אין עדיין כפתורים. ה-GM יכול להוסיף כפתורים בעזרת {command} shared.',
-      forGm: 'מי רואה: רק ה-GM',
+        'לוח משותף הוא דף מידע של כפתורי פקודה שאינו שייך לאף דמות: לוח של המנחה או לוח של החבורה.',
+      empty: 'בלוח המשותף הזה אין עדיין כפתורים. המנחה יכול להוסיף כפתורים בעזרת {command} shared.',
+      forGm: 'מי רואה: רק המנחה',
       forAll: 'מי רואה: כל השחקנים',
     },
     packs: {
@@ -7262,12 +7263,12 @@ const ActionDeckMod = (() => {
       stale: '{name} כבר לא בגיליון.',
       noLayout: 'ל-ActionDeck אין תבנית כרטיס לסוג הכפתור הזה.',
       badAdjust: 'במונה השתמשו ב-+1, -1 או =3.',
-      macroNotAllowed: 'ה-GM לא התיר לשחקנים ליצור פקודות מאקרו.',
+      macroNotAllowed: 'המנחה לא התיר לשחקנים ליצור פקודות מאקרו.',
       macroFailed: 'Roll20 לא יצר את המאקרו.',
       noCharacter: 'לא נמצאה דמות.',
       noCharacterHint: 'בחרו אסימון שמייצג דמות, או ציינו שם של דמות.',
       cannotAdd: 'לא ניתן היה להוסיף את זה.',
-      gmOnly: 'רק ה-GM יכול לעשות זאת.',
+      gmOnly: 'רק המנחה יכול לעשות זאת.',
       badSetting: 'זו לא הגדרה תקינה או ערך תקין.',
       unknown: 'פקודה לא מוכרת. הקלידו {command} help.',
       cannotConvert: 'אי אפשר להמיר את השורה הזאת, או שהיא כבר הומרה.',
@@ -7280,7 +7281,7 @@ const ActionDeckMod = (() => {
       readyHint: 'בחרו אסימון והקלידו {command} כדי ליצור את הלוח שלו.',
       ammoNone: 'לא נשאר {item}.',
       ammoUsed: 'נוצל 1 {item}. נשארו {left}.',
-      sentToGm: 'הגלגול שלכם נלחש ל-GM.',
+      sentToGm: 'הגלגול שלכם נלחש למנחה.',
       atLimit: '{name} כבר עומד על {value}.',
       adjusted: '{name}: {value}',
       macroMade:
@@ -7396,7 +7397,7 @@ const ActionDeckMod = (() => {
           'הסרתם כפתור בטעות? לחצו על ״ביטול ההסרה״ בתפריט הלוח.',
           'כפתור התקפה יכול לבקש מטרה. ActionDeck מודיע אז אם זו פגיעה או החטאה, בלי להציג את ההגנה של המטרה.',
           '״העתקה אל...״ מעתיק לוח לדמות אחרת, תוך התאמת התקפות ולחשים לפי שם.',
-          'לוחות משותפים מכילים כפתורי פקודה ל-GM או לכל החבורה.',
+          'לוחות משותפים מכילים כפתורי פקודה למנחה או לכל החבורה.',
         ],
       },
       macros: {
@@ -7411,7 +7412,7 @@ const ActionDeckMod = (() => {
         heading: 'חבילות וגיליונות אחרים',
         points: [
           'כל מה ש-ActionDeck יודע על גיליון דמות נמצא בחבילה: המדורים שלו, כפתורי הגלגול שלו והמונים שלו.',
-          'הקלידו !actiondeck pack list (GM). ״כתיבה לדף מידע״ שם חבילה בדף מידע בשם ActionDeck Pack - <id> בפורמט JSON.',
+          'הקלידו !actiondeck pack list (מנחה). ״כתיבה לדף מידע״ שם חבילה בדף מידע בשם ActionDeck Pack - <id> בפורמט JSON.',
           'שנו את ה-JSON, או כתבו חבילה חדשה לגיליון אחר, ואז לחצו על ״טעינה מדף מידע״.',
           'חבילה שנטענה עם אותו מזהה כמו חבילה מובנית מחליפה אותה עד שתסירו אותה.',
         ],
@@ -7419,17 +7420,17 @@ const ActionDeckMod = (() => {
       sharing: {
         heading: 'מי רואה לוח ומי משנה אותו',
         points: [
-          'דף המידע של לוח משותף עם השחקנים ששולטים בדמות. ה-GM יכול להרחיב זאת בהגדרות.',
+          'דף המידע של לוח משותף עם השחקנים ששולטים בדמות. המנחה יכול להרחיב זאת בהגדרות.',
           'לוח משתנה רק דרך התפריטים בצ׳אט. דף המידע מצויר מחדש לפיהם, ולכן הקלדה בדף המידע לא משנה דבר.',
           'שחקן יכול ללחוץ על כפתורים, לשנות מונים וליצור מאקרו רק לדמויות שבשליטתו.',
-          'Roll20 לא מאפשר ל-Mod לשים דפי מידע בתיקיות יומן. צרו תיקייה, גררו אליה את הלוחות פעם אחת, והם יישארו שם. התפריט הראשי מודיע ל-GM אילו לוחות נמצאים מחוץ לה.',
+          'Roll20 לא מאפשר ל-Mod לשים דפי מידע בתיקיות יומן. צרו תיקייה, גררו אליה את הלוחות פעם אחת, והם יישארו שם. התפריט הראשי מודיע למנחה אילו לוחות נמצאים מחוץ לה.',
         ],
       },
       convert: {
         heading: 'המרת שורות בגיליון',
         points: [
           'חבילה יכולה להכיל מתכונים שכותבים מחדש את השדות של שורה, כך שכפתור הגלגול של הגיליון עצמו שולח כרטיס שונה.',
-          'פתחו כפתור בעזרת ״עריכה״ ולחצו על ״המרת שורה״ (GM). ״החזרת שורה״ משחזר את השדות בדיוק.',
+          'פתחו כפתור בעזרת ״עריכה״ ולחצו על ״המרת שורה״ (מנחה). ״החזרת שורה״ משחזר את השדות בדיוק.',
           'כרטיסי ActionDeck לא צריכים את זה. זה מיועד למי שמגלגל גם מהגיליון.',
         ],
       },
@@ -7438,7 +7439,7 @@ const ActionDeckMod = (() => {
         points: [
           'תבנית שורה יוצרת שורה חדשה בגיליון דמות מתוך שורת אב, כשכל השדות ממולאים. בנו מכה, התקפת פצצה או לחש פעם אחת, ואז צרו אותם אצל כל דמות בלחיצת כפתור אחת.',
           'שורת אב היא שורה רגילה, שמוקלדת בגיליון של דמות שאתם מחזיקים למטרה הזאת, בכל מדור חוזר. תנו לה שם שמתחיל במילה Master.',
-          'הקלידו !actiondeck templates (GM), בחרו את הדמות הזאת פעם אחת, בחרו את האסימון שאמור לקבל את השורה ולחצו על ״יצירה״. בתפריט הלוח יש אותו כפתור: ״שורת גיליון חדשה משורת אב״.',
+          'הקלידו !actiondeck templates (מנחה), בחרו את הדמות הזאת פעם אחת, בחרו את האסימון שאמור לקבל את השורה ולחצו על ״יצירה״. בתפריט הלוח יש אותו כפתור: ״שורת גיליון חדשה משורת אב״.',
           'ה-Mod מעתיק את השדות והם לא עוברים דרך הצ׳אט, ולכן קודי Roll20 שבהם מגיעים ללא שינוי: טקסט תבנית כמו }} {{info10_name=Traits}}, קריאות למאפיינים, גלגולים מוטמעים והסימן >.',
           'כל שדה נכתב כך שהחישובים של הגיליון עצמו יפעלו. חבילה קובעת אילו שדות נשארים לגיליון למלא. גיליון Pathfinder מהדורה שנייה לא מחשב מחדש שורה ש-Mod כתב, ולכן בגיליון הזה מועתק כל שדה של שורת האב, כולל נוסחאות הגלגול.',
           'שורת אב יכולה לבקש ערכים, וגם שורה להצמיד אליה, כמו הפצצה שהתקפת פצצה קוראת ממנה. תתבקשו פעם אחת לכל אחד מהם. ״פרטים״ של שורת אב מציג מה היא מבקשת ומאפשר לקרוא לשורות חדשות על שם השורה שנבחרה.',
@@ -7474,17 +7475,17 @@ const ActionDeckMod = (() => {
       },
       settings: {
         heading: 'הגדרות',
-        intro: 'רק ה-GM יכול לשנות הגדרות.',
+        intro: 'רק המנחה יכול לשנות הגדרות.',
         colKey: 'הגדרה',
         colDesc: 'מה היא עושה',
       },
       languages: {
         heading: 'שפות',
-        body: 'ActionDeck תומך בשפות האלה. ה-GM בוחר שפה בהגדרות. גם שמות הכפתורים, המדורים והמיומנויות של החבילות המובנות מתורגמים; שמות מהגיליון ומחבילה שה-GM כתב בעצמו מוצגים כפי שהם.',
+        body: 'ActionDeck תומך בשפות האלה. המנחה בוחר שפה בהגדרות. גם שמות הכפתורים, המדורים והמיומנויות של החבילות המובנות מתורגמים; שמות מהגיליון ומחבילה שהמנחה כתב בעצמו מוצגים כפי שהם.',
         colLanguage: 'שפה',
         colNative: 'השם בשפה עצמה',
         colCode: 'קוד',
-        switch: 'ה-GM יכול ללחוץ על קוד כדי לעבור לשפה הזו.',
+        switch: 'המנחה יכול ללחוץ על קוד כדי לעבור לשפה הזו.',
       },
       credits: {
         heading: 'קרדיטים',
@@ -7548,8 +7549,8 @@ const ActionDeckMod = (() => {
       addAll: 'Összes hozzáadása',
       convert: 'Sor átalakítása',
       revert: 'Sor visszaállítása',
-      packExport: 'Írás handoutba',
-      packLoad: 'Betöltés handoutból',
+      packExport: 'Írás jegyzetbe',
+      packLoad: 'Betöltés jegyzetből',
       packLoadNew: 'Másik csomag betöltése',
       templates: 'Sorsablonok',
       newRow: 'Új sor a lapon mestersorból',
@@ -7566,14 +7567,14 @@ const ActionDeckMod = (() => {
         'Még nincs a napló {folder} mappájában: {decks}. Húzd be őket; újrarajzoláskor is ott maradnak.',
     },
     prompts: {
-      deleteDeck: 'Törlöd ezt a paklit és a handoutját?',
+      deleteDeck: 'Törlöd ezt a paklit és a jegyzetét?',
       no: 'Nem',
       yes: 'Igen',
       attrName: 'Az attribútum neve a lapon',
       label: 'Megjelenítendő név',
       command: 'Elküldendő chatszöveg vagy parancs',
       group: 'A szakasz neve',
-      packId: 'Csomagazonosító a handout neve szerint',
+      packId: 'Csomagazonosító a jegyzet neve szerint',
       copyTo: 'Melyik karakterhez másolod ezt a paklit',
       sharedName: 'A közös pakli neve',
     },
@@ -7618,7 +7619,7 @@ const ActionDeckMod = (() => {
     settings: {
       language: {
         label: 'Nyelv',
-        help: 'A menük és a handoutok nyelve.',
+        help: 'A menük és a jegyzetek nyelve.',
       },
       wizardAccess: {
         label: 'Ki módosíthatja a paklikat',
@@ -7670,8 +7671,8 @@ const ActionDeckMod = (() => {
         options: { gm: 'A KM és a dobó', public: 'Mindenki', off: 'Senki' },
       },
       handoutEdit: {
-        label: 'Ki szerkesztheti a pakli handoutját',
-        help: 'A handout szövegének szerkesztése nem változtat a paklin, és a következő újrarajzoláskor elvész. Legjobb a Senki értéken hagyni.',
+        label: 'Ki szerkesztheti a pakli jegyzetét',
+        help: 'A jegyzet szövegének szerkesztése nem változtat a paklin, és a következő újrarajzoláskor elvész. Legjobb a Senki értéken hagyni.',
         options: { none: 'Senki', controllers: 'Az irányító játékosok' },
       },
       deckFolder: {
@@ -7692,8 +7693,8 @@ const ActionDeckMod = (() => {
         options: { on: 'Be', off: 'Ki' },
       },
       deckName: {
-        label: 'A pakli handoutjának neve',
-        help: 'Az egyes paklik handoutjának neve. Tartalmaznia kell ezt: {character}.',
+        label: 'A pakli jegyzetének neve',
+        help: 'Az egyes paklik jegyzetének neve. Tartalmaznia kell ezt: {character}.',
       },
     },
     help: {
@@ -7705,7 +7706,7 @@ const ActionDeckMod = (() => {
       show: 'Megmutatja egy pakli gombjait a chatben.',
       scan: 'Gombot ad hozzá a lap minden csapásához.',
       add: 'Gombot ad egy paklihoz.',
-      rebuild: 'Újrarajzolja minden pakli handoutját.',
+      rebuild: 'Újrarajzolja minden pakli jegyzetét.',
       use: 'Lefuttat egy pakligombot. A pakligombok és a makrók ezt küldik.',
       adjust: 'Módosít egy számlálót.',
       macro: 'Makrót vagy tokenakciót hoz létre egy pakligombhoz.',
@@ -7714,7 +7715,7 @@ const ActionDeckMod = (() => {
       convert:
         'Átírja a lap egy sorát a csomag egyik receptjével, így a lap saját dobása a módosított kártyát küldi (KM).',
       revert: 'Visszaállít egy átalakított sort az eredeti állapotába (KM).',
-      pack: 'Felsorolja a csomagokat, handoutba ír egyet, handoutból betölt egyet, vagy eltávolít egy betöltöttet (KM).',
+      pack: 'Felsorolja a csomagokat, jegyzetbe ír egyet, jegyzetből betölt egyet, vagy eltávolít egy betöltöttet (KM).',
       copy: 'Átmásolja egy pakli gombjait egy másik karakterhez, a sorokat név szerint párosítva.',
       shared: 'Parancsgombokból álló paklik, amelyek egyik karakterhez sem tartoznak (KM).',
       templates:
@@ -7745,7 +7746,7 @@ const ActionDeckMod = (() => {
     },
     shared: {
       intro:
-        'A közös pakli parancsgombokból álló handout, amely egyik karakterhez sem tartozik: KM-pakli vagy csapatpakli.',
+        'A közös pakli parancsgombokból álló jegyzet, amely egyik karakterhez sem tartozik: KM-pakli vagy csapatpakli.',
       empty:
         'Ebben a közös pakliban még nincs gomb. A KM ezzel a paranccsal adhat hozzá: {command} shared.',
       forGm: 'Látja: csak a KM',
@@ -7753,9 +7754,9 @@ const ActionDeckMod = (() => {
     },
     packs: {
       intro:
-        'Egy csomag egy karakterlapot ír le. Írd a csomagot handoutba, ha el akarod olvasni vagy módosítani szeretnéd, majd töltsd vissza.',
-      replaced: 'handoutból betöltve a beépített helyett',
-      loaded: 'handoutból betöltve',
+        'Egy csomag egy karakterlapot ír le. Írd a csomagot jegyzetbe, ha el akarod olvasni vagy módosítani szeretnéd, majd töltsd vissza.',
+      replaced: 'jegyzetből betöltve a beépített helyett',
+      loaded: 'jegyzetből betöltve',
     },
     templates: {
       title: 'Sorsablonok',
@@ -7884,7 +7885,7 @@ const ActionDeckMod = (() => {
       noPack: 'Nincs ilyen azonosítójú csomag.',
       badPack: 'A csomagot nem sikerült betölteni: {problem}.',
       badPackHint:
-        'A handout neve ActionDeck Pack - <id> legyen, és JSON formában tartalmazza a csomagot.',
+        'A jegyzet neve ActionDeck Pack - <id> legyen, és JSON formában tartalmazza a csomagot.',
     },
     messages: {
       readyHint: 'Jelölj ki egy tokent, és a paklija létrehozásához írd be: {command}.',
@@ -7902,7 +7903,7 @@ const ActionDeckMod = (() => {
       deleted: '{character} paklija törölve.',
       converted: '{name} át lett alakítva. A Sor visszaállítása gombbal vonhatod vissza.',
       reverted: '{name} visszakerült az eredeti állapotába.',
-      packExported: 'A csomag ebben a handoutban van: {name}.',
+      packExported: 'A csomag ebben a jegyzetben van: {name}.',
       packLoaded: 'Csomag betöltve: {name}.',
       rowAdded: '{name} bekerült {character} paklijába.',
       rowFound: '{character} lapján új sor van: {name}.',
@@ -7977,7 +7978,7 @@ const ActionDeckMod = (() => {
       traitsOnTheirOwnLineAttackButtonsByRowID:
         'Jellemzők külön sorban, támadásgombok sorazonosító szerint',
       resources: 'Erőforrások',
-      noHandout: 'nincs handout',
+      noHandout: 'nincs jegyzet',
       notAnObject: 'nem objektum',
     },
     handout: {
@@ -7985,14 +7986,14 @@ const ActionDeckMod = (() => {
       subtitle: 'Stream Deck a karakterlapodhoz',
       overview: {
         heading: 'Áttekintés',
-        body: 'Az ActionDeck minden karakternek ad a naplóban egy gombokkal teli handoutot: ez a karakter paklija. Olyan, mint egy Stream Deck: minden gomb egyetlen nyomásra elvégez egy teljes feladatot. Egy gomb küldhet a lap aktuális adataiból épített támadáskártyát, elindíthatja a lap valamelyik saját dobását, módosíthat egy számlálót, például a Hőspontokat, vagy elküldhet bármilyen chatparancsot. A karaktert irányító játékosok a naplójukban látják a paklit.',
+        body: 'Az ActionDeck minden karakternek ad a naplóban egy gombokkal teli jegyzetet: ez a karakter paklija. Olyan, mint egy Stream Deck: minden gomb egyetlen nyomásra elvégez egy teljes feladatot. Egy gomb küldhet a lap aktuális adataiból épített támadáskártyát, elindíthatja a lap valamelyik saját dobását, módosíthat egy számlálót, például a Hőspontokat, vagy elküldhet bármilyen chatparancsot. A karaktert irányító játékosok a naplójukban látják a paklit.',
       },
       quickStart: {
         heading: 'Gyors kezdés',
         steps: [
           'Jelöld ki egy karakter tokenjét, és írd be: !actiondeck.',
           'Nyomd meg a Pakli létrehozása gombot. Az ActionDeck a lap minden csapásához hozzáad egy gombot.',
-          'Nyomd meg a Pakli megnyitása gombot. Tartsd nyitva a handoutot a térkép mellett, és a gombjait megnyomva dobj.',
+          'Nyomd meg a Pakli megnyitása gombot. Tartsd nyitva a jegyzetet a térkép mellett, és a gombjait megnyomva dobj.',
           'A Gomb hozzáadása gombbal varázslatokat, alkímiai tárgyakat, akciókat, próbákat, számlálókat és parancsgombokat adhatsz hozzá. Az Összes hozzáadása egy egész szakaszt felvesz.',
           'A gomb melletti Szerkesztés gombbal átnevezheted, áthelyezheted, vagy kiválaszthatod a lőszert, amelyet használ.',
         ],
@@ -8023,18 +8024,18 @@ const ActionDeckMod = (() => {
         heading: 'Csomagok és más lapok',
         points: [
           'Minden, amit az ActionDeck egy karakterlapról tud, egy csomagban van: a szakaszai, a dobógombjai és a számlálói.',
-          'Írd be: !actiondeck pack list (KM). Az Írás handoutba gomb JSON formában egy ActionDeck Pack - <id> nevű handoutba teszi a csomagot.',
-          'Módosítsd a JSON szöveget, vagy írj új csomagot egy másik laphoz, majd nyomd meg a Betöltés handoutból gombot.',
+          'Írd be: !actiondeck pack list (KM). Az Írás jegyzetbe gomb JSON formában egy ActionDeck Pack - <id> nevű jegyzetbe teszi a csomagot.',
+          'Módosítsd a JSON szöveget, vagy írj új csomagot egy másik laphoz, majd nyomd meg a Betöltés jegyzetből gombot.',
           'Egy betöltött csomag, amelynek az azonosítója megegyezik egy beépített csomagéval, felváltja azt, amíg el nem távolítod.',
         ],
       },
       sharing: {
         heading: 'Ki lát és ki módosít egy paklit',
         points: [
-          'A pakli handoutja a karaktert irányító játékosokkal van megosztva. A KM ezt a beállításokban bővítheti.',
-          'A pakli csak a chatben megjelenő menüvel módosítható. A handout ebből rajzolódik újra, ezért a handoutba gépelés semmit sem változtat.',
+          'A pakli jegyzete a karaktert irányító játékosokkal van megosztva. A KM ezt a beállításokban bővítheti.',
+          'A pakli csak a chatben megjelenő menüvel módosítható. A jegyzet ebből rajzolódik újra, ezért a jegyzetbe gépelés semmit sem változtat.',
           'Egy játékos csak az általa irányított karaktereknél nyomhat gombokat, módosíthat számlálókat és készíthet makrókat.',
-          'A Roll20 nem engedi, hogy egy Mod handoutokat tegyen naplómappákba. Hozz létre egy mappát, húzd bele egyszer a paklikat, és ott maradnak. A főmenü megmondja a KM-nek, mely paklik vannak rajta kívül.',
+          'A Roll20 nem engedi, hogy egy Mod jegyzeteket tegyen naplómappákba. Hozz létre egy mappát, húzd bele egyszer a paklikat, és ott maradnak. A főmenü megmondja a KM-nek, mely paklik vannak rajta kívül.',
         ],
       },
       convert: {
@@ -8163,8 +8164,8 @@ const ActionDeckMod = (() => {
       addAll: 'Aggiungi tutto',
       convert: 'Converti riga',
       revert: 'Ripristina riga',
-      packExport: 'Scrivi su handout',
-      packLoad: 'Carica da handout',
+      packExport: 'Scrivi su dispensa',
+      packLoad: 'Carica da dispensa',
       packLoadNew: 'Carica un altro pacchetto',
       templates: 'Modelli di riga',
       newRow: 'Nuova riga di scheda da un master',
@@ -8181,14 +8182,14 @@ const ActionDeckMod = (() => {
         'Non ancora nella cartella {folder} del diario: {decks}. Trascinali dentro; restano lì quando vengono ridisegnati.',
     },
     prompts: {
-      deleteDeck: 'Eliminare questo pannello e il suo handout?',
+      deleteDeck: 'Eliminare questo pannello e la sua dispensa?',
       no: 'No',
       yes: 'Sì',
       attrName: "Nome dell'attributo sulla scheda",
       label: 'Nome da mostrare',
       command: 'Testo o comando da inviare in chat',
       group: 'Nome della sezione',
-      packId: "ID del pacchetto come nel nome dell'handout",
+      packId: 'ID del pacchetto come nel nome della dispensa',
       copyTo: 'Copiare questo pannello su quale personaggio',
       sharedName: 'Nome del pannello condiviso',
     },
@@ -8233,7 +8234,7 @@ const ActionDeckMod = (() => {
     settings: {
       language: {
         label: 'Lingua',
-        help: 'Lingua dei menu e degli handout.',
+        help: 'Lingua dei menu e delle dispense.',
       },
       wizardAccess: {
         label: 'Chi può modificare i pannelli',
@@ -8285,8 +8286,8 @@ const ActionDeckMod = (() => {
         options: { gm: 'Il GM e chi ha tirato', public: 'Tutti', off: 'Nessuno' },
       },
       handoutEdit: {
-        label: "Chi può modificare l'handout del pannello",
-        help: "Le modifiche al testo dell'handout non cambiano il pannello e si perdono quando viene ridisegnato. Meglio lasciare Nessuno.",
+        label: 'Chi può modificare la dispensa del pannello',
+        help: 'Le modifiche al testo della dispensa non cambiano il pannello e si perdono quando viene ridisegnato. Meglio lasciare Nessuno.',
         options: { none: 'Nessuno', controllers: 'Chi lo controlla' },
       },
       deckFolder: {
@@ -8307,8 +8308,8 @@ const ActionDeckMod = (() => {
         options: { on: 'Attivo', off: 'Disattivo' },
       },
       deckName: {
-        label: "Nome dell'handout del pannello",
-        help: 'Nome di ogni handout di pannello. Deve contenere {character}.',
+        label: 'Nome della dispensa del pannello',
+        help: 'Nome di ogni dispensa di pannello. Deve contenere {character}.',
       },
     },
     help: {
@@ -8320,7 +8321,7 @@ const ActionDeckMod = (() => {
       show: 'Mostra in chat i pulsanti di un pannello.',
       scan: 'Aggiunge un pulsante per ogni Colpo sulla scheda.',
       add: 'Aggiunge un pulsante a un pannello.',
-      rebuild: 'Ridisegna tutti gli handout dei pannelli.',
+      rebuild: 'Ridisegna tutte le dispense dei pannelli.',
       use: 'Esegue un pulsante del pannello. I pulsanti dei pannelli e le macro inviano questo.',
       adjust: 'Cambia un contatore.',
       macro: "Crea una macro o un'azione token per un pulsante del pannello.",
@@ -8329,7 +8330,7 @@ const ActionDeckMod = (() => {
       convert:
         'Riscrive una riga della scheda con una ricetta del pacchetto, così il tiro della scheda pubblica la carta modificata (GM).',
       revert: "Riporta una riga convertita com'era (GM).",
-      pack: 'Elenca i pacchetti, ne scrive uno su un handout, ne carica uno da un handout, o ne rimuove uno caricato (GM).',
+      pack: 'Elenca i pacchetti, ne scrive uno su una dispensa, ne carica uno da una dispensa, o ne rimuove uno caricato (GM).',
       copy: 'Copia i pulsanti di un pannello su un altro personaggio, abbinando le righe per nome.',
       shared: 'Pannelli di pulsanti di comando che non appartengono a nessun personaggio (GM).',
       templates:
@@ -8359,7 +8360,7 @@ const ActionDeckMod = (() => {
     },
     shared: {
       intro:
-        'Un pannello condiviso è un handout di pulsanti di comando che non appartiene a nessun personaggio: un pannello del GM o un pannello del gruppo.',
+        'Un pannello condiviso è una dispensa di pulsanti di comando che non appartiene a nessun personaggio: un pannello del GM o un pannello del gruppo.',
       empty:
         'Questo pannello condiviso non ha ancora pulsanti. Il GM può aggiungerne con {command} shared.',
       forGm: 'Visto da: solo il GM',
@@ -8367,9 +8368,9 @@ const ActionDeckMod = (() => {
     },
     packs: {
       intro:
-        'Un pacchetto descrive una scheda del personaggio. Scrivi un pacchetto su un handout per leggerlo o modificarlo, poi ricaricalo.',
-      replaced: 'caricato da un handout al posto di quello integrato',
-      loaded: 'caricato da un handout',
+        'Un pacchetto descrive una scheda del personaggio. Scrivi un pacchetto su una dispensa per leggerlo o modificarlo, poi ricaricalo.',
+      replaced: 'caricato da una dispensa al posto di quello integrato',
+      loaded: 'caricato da una dispensa',
     },
     templates: {
       title: 'Modelli di riga',
@@ -8496,7 +8497,7 @@ const ActionDeckMod = (() => {
       noPack: 'Non esiste un pacchetto con questo ID.',
       badPack: 'Non è stato possibile caricare il pacchetto: {problem}.',
       badPackHint:
-        "L'handout deve chiamarsi ActionDeck Pack - <id> e contenere il pacchetto in JSON.",
+        'La dispensa deve chiamarsi ActionDeck Pack - <id> e contenere il pacchetto in JSON.',
     },
     messages: {
       readyHint: 'Seleziona un token e scrivi {command} per creare il suo pannello.',
@@ -8514,7 +8515,7 @@ const ActionDeckMod = (() => {
       deleted: 'Il pannello di {character} è stato eliminato.',
       converted: 'Riga convertita: {name}. Usa Ripristina riga per annullare.',
       reverted: "Riga riportata com'era: {name}.",
-      packExported: "Il pacchetto è nell'handout {name}.",
+      packExported: 'Il pacchetto è nella dispensa {name}.',
       packLoaded: 'Pacchetto caricato: {name}.',
       rowAdded: 'Aggiunto al pannello di {character}: {name}.',
       rowFound: '{character} ha una nuova riga sulla scheda: {name}.',
@@ -8589,7 +8590,7 @@ const ActionDeckMod = (() => {
       traitsOnTheirOwnLineAttackButtonsByRowID:
         'Tratti su una riga a parte, pulsanti di attacco per ID di riga',
       resources: 'Risorse',
-      noHandout: 'nessun handout',
+      noHandout: 'nessuna dispensa',
       notAnObject: 'non è un oggetto',
     },
     handout: {
@@ -8597,14 +8598,14 @@ const ActionDeckMod = (() => {
       subtitle: 'Uno Stream Deck per la tua scheda del personaggio',
       overview: {
         heading: 'Panoramica',
-        body: 'ActionDeck dà a ogni personaggio un handout del diario pieno di pulsanti: il suo pannello. Pensa a uno Stream Deck: ogni pulsante fa un intero lavoro con una sola pressione. Un pulsante può pubblicare una carta di attacco costruita dalla scheda attuale, lanciare uno dei tiri della scheda, cambiare un contatore come i Punti Eroe, o inviare qualsiasi comando di chat. I giocatori che controllano il personaggio vedono il pannello nel loro diario.',
+        body: 'ActionDeck dà a ogni personaggio una dispensa del diario piena di pulsanti: il suo pannello. Pensa a uno Stream Deck: ogni pulsante fa un intero lavoro con una sola pressione. Un pulsante può pubblicare una carta di attacco costruita dalla scheda attuale, lanciare uno dei tiri della scheda, cambiare un contatore come i Punti Eroe, o inviare qualsiasi comando di chat. I giocatori che controllano il personaggio vedono il pannello nel loro diario.',
       },
       quickStart: {
         heading: 'Avvio rapido',
         steps: [
           'Seleziona il token di un personaggio e scrivi !actiondeck.',
           'Premi Crea pannello. ActionDeck aggiunge un pulsante per ogni Colpo sulla scheda.',
-          "Premi Apri pannello. Tieni l'handout aperto accanto alla mappa e premi i suoi pulsanti per tirare.",
+          'Premi Apri pannello. Tieni la dispensa aperto accanto alla mappa e premi i suoi pulsanti per tirare.',
           'Usa Aggiungi un pulsante per aggiungere incantesimi, oggetti alchemici, azioni, prove, contatori e pulsanti di comando. Aggiungi tutto prende una sezione intera.',
           'Usa Modifica accanto a un pulsante per rinominarlo, spostarlo, o scegliere le munizioni che usa.',
         ],
@@ -8635,18 +8636,18 @@ const ActionDeckMod = (() => {
         heading: 'Pacchetti e altre schede',
         points: [
           'Tutto ciò che ActionDeck sa di una scheda del personaggio è in un pacchetto: le sue sezioni, i suoi pulsanti di tiro e i suoi contatori.',
-          'Scrivi !actiondeck pack list (GM). Scrivi su handout mette un pacchetto in un handout chiamato ActionDeck Pack - <id> in JSON.',
-          "Modifica il JSON, o scrivi un nuovo pacchetto per un'altra scheda, poi premi Carica da handout.",
+          'Scrivi !actiondeck pack list (GM). Scrivi su dispensa mette un pacchetto in una dispensa chiamato ActionDeck Pack - <id> in JSON.',
+          "Modifica il JSON, o scrivi un nuovo pacchetto per un'altra scheda, poi premi Carica da dispensa.",
           'Un pacchetto caricato con lo stesso ID di uno integrato lo sostituisce finché non lo rimuovi.',
         ],
       },
       sharing: {
         heading: 'Chi vede e modifica un pannello',
         points: [
-          "L'handout di un pannello è condiviso con i giocatori che controllano il personaggio. Il GM può allargare la condivisione nelle impostazioni.",
-          "Solo la procedura guidata modifica un pannello. L'handout viene ridisegnato a partire da essa, quindi scrivere nell'handout non cambia nulla.",
+          'La dispensa di un pannello è condivisa con i giocatori che controllano il personaggio. Il GM può allargare la condivisione nelle impostazioni.',
+          'Solo la procedura guidata modifica un pannello. La dispensa viene ridisegnata a partire da essa, quindi scrivere nella dispensa non cambia nulla.',
           'Un giocatore può solo premere pulsanti, cambiare contatori e creare macro per i personaggi che controlla.',
-          'Roll20 non permette a un Mod di mettere gli handout nelle cartelle del diario. Crea una cartella, trascinaci i pannelli una volta, e restano lì. Il menu principale dice al GM quali pannelli ne sono fuori.',
+          'Roll20 non permette a un Mod di mettere le dispense nelle cartelle del diario. Crea una cartella, trascinaci i pannelli una volta, e restano lì. Il menu principale dice al GM quali pannelli ne sono fuori.',
         ],
       },
       convert: {
@@ -9991,8 +9992,8 @@ const ActionDeckMod = (() => {
       addAll: 'Dodaj wszystkie',
       convert: 'Konwertuj wiersz',
       revert: 'Przywróć wiersz',
-      packExport: 'Zapisz do handoutu',
-      packLoad: 'Wczytaj z handoutu',
+      packExport: 'Zapisz do notatki',
+      packLoad: 'Wczytaj z notatki',
       packLoadNew: 'Wczytaj inny pakiet',
       templates: 'Szablony wierszy',
       newRow: 'Nowy wiersz arkusza ze wzorca',
@@ -10009,14 +10010,14 @@ const ActionDeckMod = (() => {
         'Jeszcze poza folderem {folder} w dzienniku: {decks}. Przeciągnij je do środka; po odświeżeniu zostają na miejscu.',
     },
     prompts: {
-      deleteDeck: 'Usunąć ten panel i jego handout?',
+      deleteDeck: 'Usunąć ten panel i jego notatkę?',
       no: 'Nie',
       yes: 'Tak',
       attrName: 'Nazwa atrybutu na arkuszu',
       label: 'Wyświetlana nazwa',
       command: 'Tekst lub polecenie do wysłania na czat',
       group: 'Nazwa sekcji',
-      packId: 'ID pakietu takie jak w nazwie handoutu',
+      packId: 'ID pakietu takie jak w nazwie notatki',
       copyTo: 'Do której postaci skopiować ten panel',
       sharedName: 'Nazwa panelu wspólnego',
     },
@@ -10061,7 +10062,7 @@ const ActionDeckMod = (() => {
     settings: {
       language: {
         label: 'Język',
-        help: 'Język menu i handoutów.',
+        help: 'Język menu i notatek.',
       },
       wizardAccess: {
         label: 'Kto może zmieniać panele',
@@ -10113,8 +10114,8 @@ const ActionDeckMod = (() => {
         options: { gm: 'MG i rzucający', public: 'Wszyscy', off: 'Nikt' },
       },
       handoutEdit: {
-        label: 'Kto może edytować handout panelu',
-        help: 'Zmiany w tekście handoutu nie zmieniają panelu i znikają przy następnym odświeżeniu. Najlepiej zostawić Nikt.',
+        label: 'Kto może edytować notatkę panelu',
+        help: 'Zmiany w tekście notatki nie zmieniają panelu i znikają przy następnym odświeżeniu. Najlepiej zostawić Nikt.',
         options: { none: 'Nikt', controllers: 'Kontrolujący postać' },
       },
       deckFolder: {
@@ -10135,8 +10136,8 @@ const ActionDeckMod = (() => {
         options: { on: 'Włączone', off: 'Wyłączone' },
       },
       deckName: {
-        label: 'Nazwa handoutu panelu',
-        help: 'Nazwa każdego handoutu panelu. Musi zawierać {character}.',
+        label: 'Nazwa notatki panelu',
+        help: 'Nazwa każdej notatki panelu. Musi zawierać {character}.',
       },
     },
     help: {
@@ -10148,7 +10149,7 @@ const ActionDeckMod = (() => {
       show: 'Pokazuje przyciski panelu na czacie.',
       scan: 'Dodaje przycisk dla każdego Ciosu z arkusza.',
       add: 'Dodaje przycisk do panelu.',
-      rebuild: 'Odświeża wszystkie handouty paneli.',
+      rebuild: 'Odświeża wszystkie notatki paneli.',
       use: 'Uruchamia przycisk panelu. To wysyłają przyciski paneli i makra.',
       adjust: 'Zmienia licznik.',
       macro: 'Tworzy makro lub akcję żetonu dla przycisku panelu.',
@@ -10157,7 +10158,7 @@ const ActionDeckMod = (() => {
       convert:
         'Przepisuje wiersz arkusza według przepisu z pakietu, aby własny rzut arkusza wysyłał zmienioną kartę (MG).',
       revert: 'Przywraca przekonwertowany wiersz do poprzedniego stanu (MG).',
-      pack: 'Wypisuje pakiety, zapisuje pakiet do handoutu, wczytuje pakiet z handoutu albo usuwa wczytany pakiet (MG).',
+      pack: 'Wypisuje pakiety, zapisuje pakiet do notatki, wczytuje pakiet z notatki albo usuwa wczytany pakiet (MG).',
       copy: 'Kopiuje przyciski panelu do innej postaci, dopasowując wiersze po nazwie.',
       shared: 'Panele przycisków poleceń, które nie należą do żadnej postaci (MG).',
       templates:
@@ -10189,7 +10190,7 @@ const ActionDeckMod = (() => {
     },
     shared: {
       intro:
-        'Panel wspólny to handout z przyciskami poleceń, który nie należy do żadnej postaci: panel MG albo panel drużyny.',
+        'Panel wspólny to notatka z przyciskami poleceń, która nie należy do żadnej postaci: panel MG albo panel drużyny.',
       empty:
         'Ten panel wspólny nie ma jeszcze przycisków. MG może je dodać poleceniem {command} shared.',
       forGm: 'Widzi: tylko MG',
@@ -10197,9 +10198,9 @@ const ActionDeckMod = (() => {
     },
     packs: {
       intro:
-        'Pakiet opisuje jeden arkusz postaci. Zapisz pakiet do handoutu, aby go przeczytać lub zmienić, a potem wczytaj go z powrotem.',
-      replaced: 'wczytany z handoutu zamiast wbudowanego',
-      loaded: 'wczytany z handoutu',
+        'Pakiet opisuje jeden arkusz postaci. Zapisz pakiet do notatki, aby go przeczytać lub zmienić, a potem wczytaj go z powrotem.',
+      replaced: 'wczytany z notatki zamiast wbudowanego',
+      loaded: 'wczytany z notatki',
     },
     templates: {
       title: 'Szablony wierszy',
@@ -10325,7 +10326,7 @@ const ActionDeckMod = (() => {
       noPack: 'Nie ma pakietu o tym ID.',
       badPack: 'Nie udało się wczytać pakietu: {problem}.',
       badPackHint:
-        'Handout musi mieć nazwę ActionDeck Pack - <id> i zawierać pakiet w formacie JSON.',
+        'Notatka musi mieć nazwę ActionDeck Pack - <id> i zawierać pakiet w formacie JSON.',
     },
     messages: {
       readyHint: 'Zaznacz żeton i wpisz {command}, aby utworzyć jego panel.',
@@ -10344,7 +10345,7 @@ const ActionDeckMod = (() => {
       deleted: 'Usunięto panel postaci {character}.',
       converted: 'Przekonwertowano: {name}. Użyj Przywróć wiersz, aby to cofnąć.',
       reverted: 'Przywrócono do poprzedniego stanu: {name}.',
-      packExported: 'Pakiet jest w handoucie {name}.',
+      packExported: 'Pakiet jest w notatce {name}.',
       packLoaded: 'Wczytano pakiet: {name}.',
       rowAdded: 'Dodano do panelu postaci {character}: {name}.',
       rowFound: 'Postać {character} ma nowy wiersz na arkuszu: {name}.',
@@ -10419,7 +10420,7 @@ const ActionDeckMod = (() => {
       traitsOnTheirOwnLineAttackButtonsByRowID:
         'Cechy w osobnej linii, przyciski ataku według ID wiersza',
       resources: 'Zasoby',
-      noHandout: 'brak handoutu',
+      noHandout: 'brak notatki',
       notAnObject: 'to nie obiekt',
     },
     handout: {
@@ -10427,14 +10428,14 @@ const ActionDeckMod = (() => {
       subtitle: 'Stream Deck do twojego arkusza postaci',
       overview: {
         heading: 'Przegląd',
-        body: 'ActionDeck daje każdej postaci handout w dzienniku pełen przycisków: jej panel. Pomyśl o Stream Decku: każdy przycisk wykonuje całe zadanie jednym naciśnięciem. Przycisk może wysłać kartę ataku zbudowaną z aktualnego arkusza, uruchomić jeden z własnych rzutów arkusza, zmienić licznik taki jak Punkty Bohaterstwa albo wysłać dowolne polecenie czatu. Gracze, którzy kontrolują postać, widzą panel w swoim dzienniku.',
+        body: 'ActionDeck daje każdej postaci notatkę w dzienniku pełną przycisków: jej panel. Pomyśl o Stream Decku: każdy przycisk wykonuje całe zadanie jednym naciśnięciem. Przycisk może wysłać kartę ataku zbudowaną z aktualnego arkusza, uruchomić jeden z własnych rzutów arkusza, zmienić licznik taki jak Punkty Bohaterstwa albo wysłać dowolne polecenie czatu. Gracze, którzy kontrolują postać, widzą panel w swoim dzienniku.',
       },
       quickStart: {
         heading: 'Szybki start',
         steps: [
           'Zaznacz żeton postaci i wpisz !actiondeck.',
           'Naciśnij Utwórz panel. ActionDeck dodaje przycisk dla każdego Ciosu na arkuszu.',
-          'Naciśnij Otwórz panel. Trzymaj handout otwarty obok mapy i naciskaj jego przyciski, aby rzucać.',
+          'Naciśnij Otwórz panel. Trzymaj notatkę otwartą obok mapy i naciskaj jego przyciski, aby rzucać.',
           'Użyj Dodaj przycisk, aby dodać zaklęcia, przedmioty alchemiczne, akcje, testy, liczniki i przyciski poleceń. Dodaj wszystkie bierze całą sekcję.',
           'Użyj Edytuj obok przycisku, aby zmienić jego nazwę, przenieść go albo wybrać amunicję, której używa.',
         ],
@@ -10465,18 +10466,18 @@ const ActionDeckMod = (() => {
         heading: 'Pakiety i inne arkusze',
         points: [
           'Wszystko, co ActionDeck wie o arkuszu postaci, jest w pakiecie: jego sekcje, przyciski rzutów i liczniki.',
-          'Wpisz !actiondeck pack list (MG). Zapisz do handoutu umieszcza pakiet w handoucie o nazwie ActionDeck Pack - <id> jako JSON.',
-          'Zmień JSON albo napisz nowy pakiet dla innego arkusza, a potem naciśnij Wczytaj z handoutu.',
+          'Wpisz !actiondeck pack list (MG). Zapisz do notatki umieszcza pakiet w notatce o nazwie ActionDeck Pack - <id> jako JSON.',
+          'Zmień JSON albo napisz nowy pakiet dla innego arkusza, a potem naciśnij Wczytaj z notatki.',
           'Wczytany pakiet o tym samym ID co pakiet wbudowany zastępuje go, dopóki go nie usuniesz.',
         ],
       },
       sharing: {
         heading: 'Kto widzi i zmienia panel',
         points: [
-          'Handout panelu jest udostępniany graczom, którzy kontrolują postać. MG może to rozszerzyć w ustawieniach.',
-          'Panel zmienia się tylko przez menu na czacie. Handout jest z niego odświeżany, więc pisanie w handoucie niczego nie zmienia.',
+          'Notatka panelu jest udostępniana graczom, którzy kontrolują postać. MG może to rozszerzyć w ustawieniach.',
+          'Panel zmienia się tylko przez menu na czacie. Notatka jest z niego odświeżana, więc pisanie w notatce niczego nie zmienia.',
           'Gracz może tylko naciskać przyciski, zmieniać liczniki i tworzyć makra dla postaci, które kontroluje.',
-          'Roll20 nie pozwala, aby Mod wkładał handouty do folderów dziennika. Utwórz folder, przeciągnij do niego panele jeden raz, a zostaną tam. Menu główne mówi MG, które panele są poza nim.',
+          'Roll20 nie pozwala, aby Mod wkładał notatki do folderów dziennika. Utwórz folder, przeciągnij do niego panele jeden raz, a zostaną tam. Menu główne mówi MG, które panele są poza nim.',
         ],
       },
       convert: {
@@ -10602,8 +10603,8 @@ const ActionDeckMod = (() => {
       addAll: 'Adicionar tudo',
       convert: 'Converter linha',
       revert: 'Repor linha',
-      packExport: 'Escrever em handout',
-      packLoad: 'Carregar de handout',
+      packExport: 'Escrever em folheto',
+      packLoad: 'Carregar de folheto',
       packLoadNew: 'Carregar outro pacote',
       templates: 'Modelos de linha',
       newRow: 'Nova linha na ficha a partir de uma matriz',
@@ -10620,14 +10621,14 @@ const ActionDeckMod = (() => {
         'Ainda não estão na pasta {folder} do diário: {decks}. Arrasta-os para dentro; ficam lá quando são redesenhados.',
     },
     prompts: {
-      deleteDeck: 'Eliminar este painel e o seu handout?',
+      deleteDeck: 'Eliminar este painel e o seu folheto?',
       no: 'Não',
       yes: 'Sim',
       attrName: 'Nome do atributo na ficha',
       label: 'Nome a mostrar',
       command: 'Texto ou comando a enviar para o chat',
       group: 'Nome da secção',
-      packId: 'ID do pacote tal como está no nome do handout',
+      packId: 'ID do pacote tal como está no nome do folheto',
       copyTo: 'Copiar este painel para que personagem',
       sharedName: 'Nome do painel partilhado',
     },
@@ -10672,7 +10673,7 @@ const ActionDeckMod = (() => {
     settings: {
       language: {
         label: 'Idioma',
-        help: 'Idioma dos menus e dos handouts.',
+        help: 'Idioma dos menus e dos folhetos.',
       },
       wizardAccess: {
         label: 'Quem pode alterar os painéis',
@@ -10724,8 +10725,8 @@ const ActionDeckMod = (() => {
         options: { gm: 'O Mestre e quem lançou', public: 'Todos', off: 'Ninguém' },
       },
       handoutEdit: {
-        label: 'Quem pode editar o handout do painel',
-        help: 'As alterações ao texto do handout não mudam o painel e perdem-se quando ele é redesenhado. É melhor deixar em Ninguém.',
+        label: 'Quem pode editar o folheto do painel',
+        help: 'As alterações ao texto do folheto não mudam o painel e perdem-se quando ele é redesenhado. É melhor deixar em Ninguém.',
         options: { none: 'Ninguém', controllers: 'Quem a controla' },
       },
       deckFolder: {
@@ -10746,8 +10747,8 @@ const ActionDeckMod = (() => {
         options: { on: 'Ativado', off: 'Desativado' },
       },
       deckName: {
-        label: 'Nome do handout do painel',
-        help: 'Nome de cada handout de painel. Tem de conter {character}.',
+        label: 'Nome do folheto do painel',
+        help: 'Nome de cada folheto de painel. Tem de conter {character}.',
       },
     },
     help: {
@@ -10759,7 +10760,7 @@ const ActionDeckMod = (() => {
       show: 'Mostrar os botões de um painel no chat.',
       scan: 'Adicionar um botão por cada Golpe da ficha.',
       add: 'Adicionar um botão a um painel.',
-      rebuild: 'Redesenhar todos os handouts de painel.',
+      rebuild: 'Redesenhar todos os folhetos de painel.',
       use: 'Executar um botão de painel. Os botões de painel e as macros enviam isto.',
       adjust: 'Alterar um contador.',
       macro: 'Criar uma macro ou uma ação de token para um botão de painel.',
@@ -10768,7 +10769,7 @@ const ActionDeckMod = (() => {
       convert:
         'Reescrever uma linha da ficha com uma receita do pacote, para que o lançamento da própria ficha publique o cartão alterado (Mestre).',
       revert: 'Repor uma linha convertida como estava (Mestre).',
-      pack: 'Listar os pacotes, escrever um num handout, carregar um de um handout, ou remover um carregado (Mestre).',
+      pack: 'Listar os pacotes, escrever um num folheto, carregar um de um folheto, ou remover um carregado (Mestre).',
       copy: 'Copiar os botões de um painel para outra personagem, fazendo corresponder as linhas pelo nome.',
       shared: 'Painéis de botões de comando que não pertencem a nenhuma personagem (Mestre).',
       templates:
@@ -10800,7 +10801,7 @@ const ActionDeckMod = (() => {
     },
     shared: {
       intro:
-        'Um painel partilhado é um handout de botões de comando que não pertence a nenhuma personagem: um painel do Mestre ou um painel do grupo.',
+        'Um painel partilhado é um folheto de botões de comando que não pertence a nenhuma personagem: um painel do Mestre ou um painel do grupo.',
       empty:
         'Este painel partilhado ainda não tem botões. O Mestre pode adicionar alguns com {command} shared.',
       forGm: 'Visto por: só o Mestre',
@@ -10808,9 +10809,9 @@ const ActionDeckMod = (() => {
     },
     packs: {
       intro:
-        'Um pacote descreve uma ficha de personagem. Escreve um pacote num handout para o ler ou alterar, e depois volta a carregá-lo.',
-      replaced: 'carregado de um handout em vez do incluído',
-      loaded: 'carregado de um handout',
+        'Um pacote descreve uma ficha de personagem. Escreve um pacote num folheto para o ler ou alterar, e depois volta a carregá-lo.',
+      replaced: 'carregado de um folheto em vez do incluído',
+      loaded: 'carregado de um folheto',
     },
     templates: {
       title: 'Modelos de linha',
@@ -10936,7 +10937,7 @@ const ActionDeckMod = (() => {
       cannotConvert: 'Essa linha não pode ser convertida, ou já foi.',
       noPack: 'Não há nenhum pacote com esse ID.',
       badPack: 'Não foi possível carregar o pacote: {problem}.',
-      badPackHint: 'O handout tem de se chamar ActionDeck Pack - <id> e conter o pacote em JSON.',
+      badPackHint: 'O folheto tem de se chamar ActionDeck Pack - <id> e conter o pacote em JSON.',
     },
     messages: {
       readyHint: 'Seleciona um token e escreve {command} para criar o seu painel.',
@@ -10953,7 +10954,7 @@ const ActionDeckMod = (() => {
       deleted: 'O painel de {character} foi eliminado.',
       converted: 'Linha convertida: {name}. Usa Repor linha para anular.',
       reverted: 'Linha reposta como estava: {name}.',
-      packExported: 'O pacote está no handout {name}.',
+      packExported: 'O pacote está no folheto {name}.',
       packLoaded: 'Pacote carregado: {name}.',
       rowAdded: 'Adicionado ao painel de {character}: {name}.',
       rowFound: '{character} tem uma linha nova na ficha: {name}.',
@@ -11028,7 +11029,7 @@ const ActionDeckMod = (() => {
       traitsOnTheirOwnLineAttackButtonsByRowID:
         'Traços numa linha própria, botões de ataque por ID de linha',
       resources: 'Recursos',
-      noHandout: 'não há handout',
+      noHandout: 'não há folheto',
       notAnObject: 'não é um objeto',
     },
     handout: {
@@ -11036,14 +11037,14 @@ const ActionDeckMod = (() => {
       subtitle: 'Um Stream Deck para a tua ficha de personagem',
       overview: {
         heading: 'Visão geral',
-        body: 'O ActionDeck dá a cada personagem um handout do diário cheio de botões: o seu painel. Pensa num Stream Deck: cada botão faz um trabalho inteiro com um só toque. Um botão pode publicar um cartão de ataque criado a partir da ficha atual, disparar um dos lançamentos da própria ficha, alterar um contador como os Pontos de Herói, ou enviar qualquer comando de chat. Os jogadores que controlam a personagem veem o painel no seu diário.',
+        body: 'O ActionDeck dá a cada personagem um folheto do diário cheio de botões: o seu painel. Pensa num Stream Deck: cada botão faz um trabalho inteiro com um só toque. Um botão pode publicar um cartão de ataque criado a partir da ficha atual, disparar um dos lançamentos da própria ficha, alterar um contador como os Pontos de Herói, ou enviar qualquer comando de chat. Os jogadores que controlam a personagem veem o painel no seu diário.',
       },
       quickStart: {
         heading: 'Início rápido',
         steps: [
           'Seleciona o token de uma personagem e escreve !actiondeck.',
           'Prime Criar painel. O ActionDeck adiciona um botão por cada Golpe da ficha.',
-          'Prime Abrir painel. Mantém o handout aberto ao lado do mapa e prime os seus botões para lançar.',
+          'Prime Abrir painel. Mantém o folheto aberto ao lado do mapa e prime os seus botões para lançar.',
           'Usa Adicionar um botão para adicionar feitiços, objetos alquímicos, ações, testes, contadores e botões de comando. Adicionar tudo leva uma secção inteira.',
           'Usa Editar ao lado de um botão para lhe mudar o nome, movê-lo, ou escolher a munição que usa.',
         ],
@@ -11074,18 +11075,18 @@ const ActionDeckMod = (() => {
         heading: 'Pacotes e outras fichas',
         points: [
           'Tudo o que o ActionDeck sabe sobre uma ficha de personagem está num pacote: as suas secções, os seus botões de lançamento e os seus contadores.',
-          'Escreve !actiondeck pack list (Mestre). Escrever em handout põe um pacote num handout chamado ActionDeck Pack - <id> em JSON.',
-          'Altera o JSON, ou escreve um pacote novo para outra ficha, e depois prime Carregar de handout.',
+          'Escreve !actiondeck pack list (Mestre). Escrever em folheto põe um pacote num folheto chamado ActionDeck Pack - <id> em JSON.',
+          'Altera o JSON, ou escreve um pacote novo para outra ficha, e depois prime Carregar de folheto.',
           'Um pacote carregado com o mesmo ID de um pacote incluído substitui-o até o removeres.',
         ],
       },
       sharing: {
         heading: 'Quem vê e altera um painel',
         points: [
-          'O handout de um painel é partilhado com os jogadores que controlam a personagem. O Mestre pode alargar isto nas definições.',
-          'Só o assistente altera um painel. O handout é redesenhado a partir dele, por isso escrever no handout não muda nada.',
+          'O folheto de um painel é partilhado com os jogadores que controlam a personagem. O Mestre pode alargar isto nas definições.',
+          'Só o assistente altera um painel. O folheto é redesenhado a partir dele, por isso escrever no folheto não muda nada.',
           'Um jogador só pode premir botões, alterar contadores e criar macros para as personagens que controla.',
-          'O Roll20 não permite que um Mod ponha handouts em pastas do diário. Cria uma pasta, arrasta os painéis para lá uma vez, e eles ficam lá. O menu principal diz ao Mestre que painéis estão fora dela.',
+          'O Roll20 não permite que um Mod ponha folhetos em pastas do diário. Cria uma pasta, arrasta os painéis para lá uma vez, e eles ficam lá. O menu principal diz ao Mestre que painéis estão fora dela.',
         ],
       },
       convert: {
@@ -11214,8 +11215,8 @@ const ActionDeckMod = (() => {
       addAll: 'Adicionar tudo',
       convert: 'Converter linha',
       revert: 'Restaurar linha',
-      packExport: 'Gravar em handout',
-      packLoad: 'Carregar de handout',
+      packExport: 'Gravar em folheto',
+      packLoad: 'Carregar de folheto',
       packLoadNew: 'Carregar outro pacote',
       templates: 'Modelos de linha',
       newRow: 'Nova linha na ficha a partir de uma matriz',
@@ -11232,14 +11233,14 @@ const ActionDeckMod = (() => {
         'Ainda não estão na pasta {folder} do diário: {decks}. Arraste-os para dentro; eles ficam lá quando são redesenhados.',
     },
     prompts: {
-      deleteDeck: 'Excluir este painel e o handout dele?',
+      deleteDeck: 'Excluir este painel e o folheto dele?',
       no: 'Não',
       yes: 'Sim',
       attrName: 'Nome do atributo na ficha',
       label: 'Nome a mostrar',
       command: 'Texto ou comando a enviar no chat',
       group: 'Nome da seção',
-      packId: 'ID do pacote como está no nome do handout',
+      packId: 'ID do pacote como está no nome do folheto',
       copyTo: 'Copiar este painel para qual personagem',
       sharedName: 'Nome do painel compartilhado',
     },
@@ -11284,7 +11285,7 @@ const ActionDeckMod = (() => {
     settings: {
       language: {
         label: 'Idioma',
-        help: 'Idioma dos menus e dos handouts.',
+        help: 'Idioma dos menus e dos folhetos.',
       },
       wizardAccess: {
         label: 'Quem pode alterar os painéis',
@@ -11336,8 +11337,8 @@ const ActionDeckMod = (() => {
         options: { gm: 'O Mestre e quem rolou', public: 'Todos', off: 'Ninguém' },
       },
       handoutEdit: {
-        label: 'Quem pode editar o handout do painel',
-        help: 'As edições no texto do handout não mudam o painel e se perdem quando ele é redesenhado. É melhor deixar em Ninguém.',
+        label: 'Quem pode editar o folheto do painel',
+        help: 'As edições no texto do folheto não mudam o painel e se perdem quando ele é redesenhado. É melhor deixar em Ninguém.',
         options: { none: 'Ninguém', controllers: 'Quem o controla' },
       },
       deckFolder: {
@@ -11358,8 +11359,8 @@ const ActionDeckMod = (() => {
         options: { on: 'Ativado', off: 'Desativado' },
       },
       deckName: {
-        label: 'Nome do handout do painel',
-        help: 'Nome de cada handout de painel. Deve conter {character}.',
+        label: 'Nome do folheto do painel',
+        help: 'Nome de cada folheto de painel. Deve conter {character}.',
       },
     },
     help: {
@@ -11371,7 +11372,7 @@ const ActionDeckMod = (() => {
       show: 'Mostrar os botões de um painel no chat.',
       scan: 'Adicionar um botão para cada Golpe da ficha.',
       add: 'Adicionar um botão a um painel.',
-      rebuild: 'Redesenhar todos os handouts de painel.',
+      rebuild: 'Redesenhar todos os folhetos de painel.',
       use: 'Executar um botão de painel. Os botões de painel e as macros enviam isto.',
       adjust: 'Alterar um contador.',
       macro: 'Criar uma macro ou uma ação de token para um botão de painel.',
@@ -11380,7 +11381,7 @@ const ActionDeckMod = (() => {
       convert:
         'Reescrever uma linha da ficha com uma receita do pacote, para que a rolagem da própria ficha publique o cartão alterado (Mestre).',
       revert: 'Deixar uma linha convertida como estava (Mestre).',
-      pack: 'Listar os pacotes, gravar um em um handout, carregar um de um handout, ou remover um carregado (Mestre).',
+      pack: 'Listar os pacotes, gravar um em um folheto, carregar um de um folheto, ou remover um carregado (Mestre).',
       copy: 'Copiar os botões de um painel para outro personagem, casando as linhas pelo nome.',
       shared: 'Painéis de botões de comando que não pertencem a nenhum personagem (Mestre).',
       templates:
@@ -11412,7 +11413,7 @@ const ActionDeckMod = (() => {
     },
     shared: {
       intro:
-        'Um painel compartilhado é um handout de botões de comando que não pertence a nenhum personagem: um painel do Mestre ou um painel do grupo.',
+        'Um painel compartilhado é um folheto de botões de comando que não pertence a nenhum personagem: um painel do Mestre ou um painel do grupo.',
       empty:
         'Este painel compartilhado ainda não tem botões. O Mestre pode adicionar alguns com {command} shared.',
       forGm: 'Visto por: só o Mestre',
@@ -11420,9 +11421,9 @@ const ActionDeckMod = (() => {
     },
     packs: {
       intro:
-        'Um pacote descreve uma ficha de personagem. Grave um pacote em um handout para ler ou alterar, e depois carregue de volta.',
-      replaced: 'carregado de um handout no lugar do embutido',
-      loaded: 'carregado de um handout',
+        'Um pacote descreve uma ficha de personagem. Grave um pacote em um folheto para ler ou alterar, e depois carregue de volta.',
+      replaced: 'carregado de um folheto no lugar do embutido',
+      loaded: 'carregado de um folheto',
     },
     templates: {
       title: 'Modelos de linha',
@@ -11548,7 +11549,7 @@ const ActionDeckMod = (() => {
       cannotConvert: 'Essa linha não pode ser convertida, ou já foi.',
       noPack: 'Não há nenhum pacote com esse ID.',
       badPack: 'Não foi possível carregar o pacote: {problem}.',
-      badPackHint: 'O handout deve se chamar ActionDeck Pack - <id> e conter o pacote em JSON.',
+      badPackHint: 'O folheto deve se chamar ActionDeck Pack - <id> e conter o pacote em JSON.',
     },
     messages: {
       readyHint: 'Selecione um token e digite {command} para criar o painel dele.',
@@ -11565,7 +11566,7 @@ const ActionDeckMod = (() => {
       deleted: 'O painel de {character} foi excluído.',
       converted: 'Linha convertida: {name}. Use Restaurar linha para desfazer.',
       reverted: 'Linha restaurada como estava: {name}.',
-      packExported: 'O pacote está no handout {name}.',
+      packExported: 'O pacote está no folheto {name}.',
       packLoaded: 'Pacote carregado: {name}.',
       rowAdded: 'Adicionado ao painel de {character}: {name}.',
       rowFound: '{character} tem uma linha nova na ficha: {name}.',
@@ -11640,7 +11641,7 @@ const ActionDeckMod = (() => {
       traitsOnTheirOwnLineAttackButtonsByRowID:
         'Traços numa linha própria, botões de ataque por ID de linha',
       resources: 'Recursos',
-      noHandout: 'não há handout',
+      noHandout: 'não há folheto',
       notAnObject: 'não é um objeto',
     },
     handout: {
@@ -11648,14 +11649,14 @@ const ActionDeckMod = (() => {
       subtitle: 'Um Stream Deck para a sua ficha de personagem',
       overview: {
         heading: 'Visão geral',
-        body: 'O ActionDeck dá a cada personagem um handout do diário cheio de botões: o painel dele. Pense em um Stream Deck: cada botão faz um trabalho inteiro com um só toque. Um botão pode publicar um cartão de ataque montado a partir da ficha atual, disparar uma das rolagens da própria ficha, alterar um contador como os Pontos Heroicos, ou enviar qualquer comando de chat. Os jogadores que controlam o personagem veem o painel no diário deles.',
+        body: 'O ActionDeck dá a cada personagem um folheto do diário cheio de botões: o painel dele. Pense em um Stream Deck: cada botão faz um trabalho inteiro com um só toque. Um botão pode publicar um cartão de ataque montado a partir da ficha atual, disparar uma das rolagens da própria ficha, alterar um contador como os Pontos Heroicos, ou enviar qualquer comando de chat. Os jogadores que controlam o personagem veem o painel no diário deles.',
       },
       quickStart: {
         heading: 'Início rápido',
         steps: [
           'Selecione o token de um personagem e digite !actiondeck.',
           'Pressione Criar painel. O ActionDeck adiciona um botão para cada Golpe da ficha.',
-          'Pressione Abrir painel. Deixe o handout aberto ao lado do mapa e pressione os botões dele para rolar.',
+          'Pressione Abrir painel. Deixe o folheto aberto ao lado do mapa e pressione os botões dele para rolar.',
           'Use Adicionar um botão para adicionar magias, itens alquímicos, ações, testes, contadores e botões de comando. Adicionar tudo pega uma seção inteira.',
           'Use Editar ao lado de um botão para renomeá-lo, movê-lo, ou escolher a munição que ele usa.',
         ],
@@ -11686,18 +11687,18 @@ const ActionDeckMod = (() => {
         heading: 'Pacotes e outras fichas',
         points: [
           'Tudo o que o ActionDeck sabe sobre uma ficha de personagem está em um pacote: as seções, os botões de rolagem e os contadores.',
-          'Digite !actiondeck pack list (Mestre). Gravar em handout coloca um pacote em um handout chamado ActionDeck Pack - <id> em JSON.',
-          'Altere o JSON, ou escreva um pacote novo para outra ficha, e depois pressione Carregar de handout.',
+          'Digite !actiondeck pack list (Mestre). Gravar em folheto coloca um pacote em um folheto chamado ActionDeck Pack - <id> em JSON.',
+          'Altere o JSON, ou escreva um pacote novo para outra ficha, e depois pressione Carregar de folheto.',
           'Um pacote carregado com o mesmo ID de um pacote embutido o substitui até você removê-lo.',
         ],
       },
       sharing: {
         heading: 'Quem vê e altera um painel',
         points: [
-          'O handout de um painel é compartilhado com os jogadores que controlam o personagem. O Mestre pode ampliar isso nas configurações.',
-          'Só o assistente altera um painel. O handout é redesenhado a partir dele, então digitar no handout não muda nada.',
+          'O folheto de um painel é compartilhado com os jogadores que controlam o personagem. O Mestre pode ampliar isso nas configurações.',
+          'Só o assistente altera um painel. O folheto é redesenhado a partir dele, então digitar no folheto não muda nada.',
           'Um jogador só pode pressionar botões, alterar contadores e criar macros para os personagens que controla.',
-          'O Roll20 não permite que um Mod coloque handouts em pastas do diário. Crie uma pasta, arraste os painéis para ela uma vez, e eles ficam lá. O menu principal avisa o Mestre quais painéis estão fora dela.',
+          'O Roll20 não permite que um Mod coloque folhetos em pastas do diário. Crie uma pasta, arraste os painéis para ela uma vez, e eles ficam lá. O menu principal avisa o Mestre quais painéis estão fora dela.',
         ],
       },
       convert: {
@@ -11900,18 +11901,18 @@ const ActionDeckMod = (() => {
       },
       wizardAccess: {
         label: 'Кто может менять пульты',
-        help: 'Только Мастер или также игроки для персонажей, которыми они управляют.',
-        options: { gm: 'Только Мастер', players: 'Мастер и игроки персонажа' },
+        help: 'Только мастер или также игроки для персонажей, которыми они управляют.',
+        options: { gm: 'Только мастер', players: 'Мастер и игроки персонажа' },
       },
       macroAccess: {
         label: 'Кто может создавать макросы',
-        help: 'Только Мастер или также игроки для персонажей, которыми они управляют.',
-        options: { gm: 'Только Мастер', players: 'Мастер и игроки персонажа' },
+        help: 'Только мастер или также игроки для персонажей, которыми они управляют.',
+        options: { gm: 'Только мастер', players: 'Мастер и игроки персонажа' },
       },
       visibility: {
         label: 'Кто видит карточки',
-        help: 'Как задано в настройке шёпота на листе, показывать всем или шептать Мастеру.',
-        options: { sheet: 'Как задано на листе', public: 'Все', gm: 'Только Мастер' },
+        help: 'Как задано в настройке шёпота на листе, показывать всем или шептать мастеру.',
+        options: { sheet: 'Как задано на листе', public: 'Все', gm: 'Только мастер' },
       },
       speakAs: {
         label: 'От чьего имени выводятся карточки',
@@ -11930,8 +11931,8 @@ const ActionDeckMod = (() => {
       },
       deckSync: {
         label: 'Новые строки на листе',
-        help: 'Когда в разделе, который уже используется пультом, появляется новая атака или заклинание: спросить Мастера, добавить кнопку или ничего не делать.',
-        options: { ask: 'Спросить Мастера', auto: 'Добавить кнопку', off: 'Ничего не делать' },
+        help: 'Когда в разделе, который уже используется пультом, появляется новая атака или заклинание: спросить мастера, добавить кнопку или ничего не делать.',
+        options: { ask: 'Спросить мастера', auto: 'Добавить кнопку', off: 'Ничего не делать' },
       },
       deckSharing: {
         label: 'Кто видит пульт',
@@ -11944,17 +11945,17 @@ const ActionDeckMod = (() => {
       },
       outcomes: {
         label: 'Кому сообщать исход броска по цели',
-        help: 'Когда кнопка запрашивает цель, ActionDeck сравнивает бросок с защитой цели. Сообщать Мастеру и бросавшему, сообщать всем или не сообщать никому. Сама защита никогда не показывается.',
+        help: 'Когда кнопка запрашивает цель, ActionDeck сравнивает бросок с защитой цели. Сообщать мастеру и бросавшему, сообщать всем или не сообщать никому. Сама защита никогда не показывается.',
         options: { gm: 'Мастер и бросавший', public: 'Все', off: 'Никто' },
       },
       handoutEdit: {
-        label: 'Кто может править материал пульта',
+        label: 'Кто может править раздаточный материал пульта',
         help: 'Правки текста раздаточного материала не меняют пульт и пропадают при следующем обновлении. Лучше оставить «Никто».',
         options: { none: 'Никто', controllers: 'Игроки персонажа' },
       },
       deckFolder: {
         label: 'Папка журнала для пультов',
-        help: 'Папка журнала, в которой вы храните пульты. ActionDeck сообщает Мастеру, какие пульты лежат вне её. Оставьте пустым, если папка не нужна.',
+        help: 'Папка журнала, в которой вы храните пульты. ActionDeck сообщает мастеру, какие пульты лежат вне её. Оставьте пустым, если папка не нужна.',
       },
       templateCharacter: {
         label: 'Персонаж со строками-образцами',
@@ -11966,18 +11967,18 @@ const ActionDeckMod = (() => {
       },
       showReadyMessage: {
         label: 'Показывать сообщение о готовности при запуске',
-        help: 'При каждом запуске песочницы API шепчет Мастеру короткую карточку с кнопками «Меню», «Справка» и «Настройки». По умолчанию выключено.',
+        help: 'При каждом запуске песочницы API шепчет мастеру короткую карточку с кнопками «Меню», «Справка» и «Настройки». По умолчанию выключено.',
         options: { on: 'Вкл.', off: 'Выкл.' },
       },
       deckName: {
-        label: 'Название материала пульта',
+        label: 'Название раздаточного материала пульта',
         help: 'Название раздаточного материала каждого пульта. Должно содержать {character}.',
       },
     },
     help: {
       menu: 'Открыть главное меню.',
       help: 'Показать эту справку.',
-      settings: 'Открыть настройки (Мастер).',
+      settings: 'Открыть настройки (мастер).',
       create: 'Создать пульт для выбранных токенов и заполнить его с листа.',
       deck: 'Открыть меню пульта персонажа.',
       show: 'Показать кнопки пульта в чате.',
@@ -11987,32 +11988,32 @@ const ActionDeckMod = (() => {
       use: 'Нажать кнопку пульта. Эту команду отправляют кнопки пульта и макросы.',
       adjust: 'Изменить счётчик.',
       macro: 'Создать макрос или действие токена для кнопки пульта.',
-      macros: 'Показать макросы, созданные ActionDeck (Мастер).',
+      macros: 'Показать макросы, созданные ActionDeck (мастер).',
       undo: 'Вернуть кнопку, которую убрали с пульта последней.',
       convert:
-        'Переписать строку листа по рецепту из пакета, чтобы собственный бросок листа выводил изменённую карточку (Мастер).',
-      revert: 'Вернуть преобразованную строку в прежний вид (Мастер).',
-      pack: 'Показать пакеты, записать пакет в раздаточный материал, загрузить пакет из раздаточного материала или убрать загруженный (Мастер).',
+        'Переписать строку листа по рецепту из пакета, чтобы собственный бросок листа выводил изменённую карточку (мастер).',
+      revert: 'Вернуть преобразованную строку в прежний вид (мастер).',
+      pack: 'Показать пакеты, записать пакет в раздаточный материал, загрузить пакет из раздаточного материала или убрать загруженный (мастер).',
       copy: 'Скопировать кнопки пульта другому персонажу, сопоставляя строки по названию.',
-      shared: 'Пульты с кнопками команд, не принадлежащие ни одному персонажу (Мастер).',
+      shared: 'Пульты с кнопками команд, не принадлежащие ни одному персонажу (мастер).',
       templates:
-        'Шаблоны строк: показать строки-образцы с кнопкой «Создать» для указанного персонажа или выбранных токенов (Мастер).',
+        'Шаблоны строк: показать строки-образцы с кнопкой «Создать» для указанного персонажа или выбранных токенов (мастер).',
       templateCreate:
-        'Создать новую строку листа по образцу. Добавьте --name, --a Метка|ответ и --p раздел|строка для того, что запрашивает образец, и --deck yes, чтобы дать строке кнопку на пульте (Мастер).',
+        'Создать новую строку листа по образцу. Добавьте --name, --a Метка|ответ и --p раздел|строка для того, что запрашивает образец, и --deck yes, чтобы дать строке кнопку на пульте (мастер).',
       templateMaster:
-        'Показать образец: что он копирует, запрашивает и пропускает. --name задаёт, как называются новые строки (ask, from <section> или шаблон названия), --skip задаёт поля, оставленные листу (Мастер).',
+        'Показать образец: что он копирует, запрашивает и пропускает. --name задаёт, как называются новые строки (ask, from <section> или шаблон названия), --skip задаёт поля, оставленные листу (мастер).',
       templateMasterCalc:
-        'Задаёт полю текст, который образец вычисляет для каждой новой строки; он хранится в параметрах образца, где лист не может его перезаписать. Внутри %%calc:…%% пишите имена как есть, например level+2. Пустой текст удаляет его. --calc-from и другой образец копирует вычисления того образца; --calc-store переносит вычисления, записанные в самой строке (Мастер).',
-      templateRows: 'Показать строки, созданные по образцам (Мастер).',
-      templateReapply: 'Перенести изменения образца во все строки, созданные по нему (Мастер).',
-      templatePreview: 'Показать, что изменит повторное применение, ничего не меняя (Мастер).',
+        'Задаёт полю текст, который образец вычисляет для каждой новой строки; он хранится в параметрах образца, где лист не может его перезаписать. Внутри %%calc:…%% пишите имена как есть, например level+2. Пустой текст удаляет его. --calc-from и другой образец копирует вычисления того образца; --calc-store переносит вычисления, записанные в самой строке (мастер).',
+      templateRows: 'Показать строки, созданные по образцам (мастер).',
+      templateReapply: 'Перенести изменения образца во все строки, созданные по нему (мастер).',
+      templatePreview: 'Показать, что изменит повторное применение, ничего не меняя (мастер).',
       templateForce:
-        'Повторно применить образец к одной строке, перезаписав поля, изменённые вручную (Мастер).',
+        'Повторно применить образец к одной строке, перезаписав поля, изменённые вручную (мастер).',
       templateAdopt:
-        'Скопировать существующую строку персонажу с шаблонами как образец, заменив её ссылки $n на подстановки (Мастер).',
-      templateDelete: 'Удалить строку, созданную по образцу, и её кнопку на пульте (Мастер).',
+        'Скопировать существующую строку персонажу с шаблонами как образец, заменив её ссылки $n на подстановки (мастер).',
+      templateDelete: 'Удалить строку, созданную по образцу, и её кнопку на пульте (мастер).',
       templateCharacter:
-        'Выбрать персонажа со строками-образцами; «selected» берёт выбранный токен (Мастер).',
+        'Выбрать персонажа со строками-образцами; «selected» берёт выбранный токен (мастер).',
     },
     macro: {
       kindMacro: 'Макрос',
@@ -12023,10 +12024,10 @@ const ActionDeckMod = (() => {
     },
     shared: {
       intro:
-        'Общий пульт — это раздаточный материал с кнопками команд, не принадлежащий ни одному персонажу: пульт Мастера или пульт группы.',
+        'Общий пульт — это раздаточный материал с кнопками команд, не принадлежащий ни одному персонажу: пульт мастера или пульт группы.',
       empty:
         'На этом общем пульте пока нет кнопок. Мастер может добавить их командой {command} shared.',
-      forGm: 'Кто видит: только Мастер',
+      forGm: 'Кто видит: только мастер',
       forAll: 'Кто видит: все игроки',
     },
     packs: {
@@ -12151,7 +12152,7 @@ const ActionDeckMod = (() => {
       noCharacter: 'Персонаж не найден.',
       noCharacterHint: 'Выберите токен, который представляет персонажа, или укажите имя персонажа.',
       cannotAdd: 'Это не удалось добавить.',
-      gmOnly: 'Это может делать только Мастер.',
+      gmOnly: 'Это может делать только мастер.',
       badSetting: 'Такой настройки или значения нет.',
       unknown: 'Неизвестная команда. Введите {command} help.',
       cannotConvert: 'Эту строку нельзя преобразовать, или она уже преобразована.',
@@ -12164,7 +12165,7 @@ const ActionDeckMod = (() => {
       readyHint: 'Выберите токен и введите {command}, чтобы создать его пульт.',
       ammoNone: 'Не осталось: {item}.',
       ammoUsed: 'Потрачено: {item}, 1 шт. Осталось: {left}.',
-      sentToGm: 'Ваш бросок отправлен шёпотом Мастеру.',
+      sentToGm: 'Ваш бросок отправлен шёпотом мастеру.',
       atLimit: '{name}: уже {value}.',
       adjusted: '{name}: {value}',
       macroMade:
@@ -12283,7 +12284,7 @@ const ActionDeckMod = (() => {
           'Убрали кнопку по ошибке? Нажмите «Вернуть кнопку» в меню пульта.',
           'Кнопка атаки может запрашивать цель. Тогда ActionDeck сообщает, попадание это или промах, не показывая защиту цели.',
           '«Копировать...» копирует пульт другому персонажу, сопоставляя атаки и заклинания по названию.',
-          'Общие пульты содержат кнопки команд для Мастера или для всей группы.',
+          'Общие пульты содержат кнопки команд для мастера или для всей группы.',
         ],
       },
       macros: {
@@ -12298,7 +12299,7 @@ const ActionDeckMod = (() => {
         heading: 'Пакеты и другие листы',
         points: [
           'Всё, что ActionDeck знает о листе персонажа, находится в пакете: разделы листа, его кнопки бросков и счётчики.',
-          'Введите !actiondeck pack list (Мастер). «Записать в материал» помещает пакет в раздаточный материал с названием ActionDeck Pack - <id> в формате JSON.',
+          'Введите !actiondeck pack list (мастер). «Записать в материал» помещает пакет в раздаточный материал с названием ActionDeck Pack - <id> в формате JSON.',
           'Измените JSON или напишите новый пакет для другого листа, затем нажмите «Загрузить из материала».',
           'Загруженный пакет с тем же ID, что у встроенного, заменяет его, пока вы его не уберёте.',
         ],
@@ -12309,14 +12310,14 @@ const ActionDeckMod = (() => {
           'Раздаточный материал пульта доступен игрокам, которые управляют персонажем. Мастер может расширить доступ в настройках.',
           'Пульт меняется только через меню в чате. Раздаточный материал перерисовывается по нему, поэтому правки в самом материале ничего не меняют.',
           'Игрок может нажимать кнопки, менять счётчики и создавать макросы только для персонажей, которыми он управляет.',
-          'Roll20 не позволяет скриптам Mod класть раздаточные материалы в папки журнала. Создайте папку и один раз перетащите в неё пульты: они там останутся. Главное меню сообщает Мастеру, какие пульты лежат вне папки.',
+          'Roll20 не позволяет скриптам Mod класть раздаточные материалы в папки журнала. Создайте папку и один раз перетащите в неё пульты: они там останутся. Главное меню сообщает мастеру, какие пульты лежат вне папки.',
         ],
       },
       convert: {
         heading: 'Преобразование строк листа',
         points: [
           'В пакете могут быть рецепты, которые переписывают поля строки, чтобы собственная кнопка броска на листе выводила изменённую карточку.',
-          'Откройте кнопку через «Изменить» и нажмите «Преобразовать строку» (Мастер). «Вернуть строку» точно восстанавливает поля.',
+          'Откройте кнопку через «Изменить» и нажмите «Преобразовать строку» (мастер). «Вернуть строку» точно восстанавливает поля.',
           'Карточкам ActionDeck это не нужно. Это для тех, кто делает броски и с листа.',
         ],
       },
@@ -12325,7 +12326,7 @@ const ActionDeckMod = (() => {
         points: [
           'Шаблон строки создаёт на листе персонажа новую строку по строке-образцу, заполняя все поля. Соберите удар, атаку бомбой или заклинание один раз, а затем создавайте их у любого персонажа одной кнопкой.',
           'Образец — это обычная строка, введённая на листе персонажа, которого вы держите для этой цели, в любом повторяющемся разделе. Дайте ей название, которое начинается с Master.',
-          'Введите !actiondeck templates (Мастер), один раз выберите этого персонажа, выберите токен, который должен получить строку, и нажмите «Создать». В меню пульта есть такая же кнопка: «Новая строка листа по образцу».',
+          'Введите !actiondeck templates (мастер), один раз выберите этого персонажа, выберите токен, который должен получить строку, и нажмите «Создать». В меню пульта есть такая же кнопка: «Новая строка листа по образцу».',
           'Поля копирует сам скрипт Mod, и они не проходят через чат, поэтому коды Roll20 в них доходят без изменений: текст шаблона вроде }} {{info10_name=Traits}}, обращения к атрибутам, inline-броски и знак >.',
           'Каждое поле записывается так, чтобы сработали собственные вычисления листа. Пакет указывает, какие поля оставлены листу для заполнения. Лист Pathfinder второй редакции не пересчитывает строку, записанную скриптом Mod, поэтому на нём копируются все поля образца, включая формулы бросков.',
           'Образец может запрашивать значения, а также строку для пары, например бомбу, из которой читает атака бомбой. Каждый запрос задаётся один раз. «Подробности» у образца показывают, что он запрашивает, и позволяют называть новые строки по выбранной строке.',
@@ -12364,13 +12365,13 @@ const ActionDeckMod = (() => {
       },
       settings: {
         heading: 'Настройки',
-        intro: 'Менять настройки может только Мастер.',
+        intro: 'Менять настройки может только мастер.',
         colKey: 'Настройка',
         colDesc: 'Что делает',
       },
       languages: {
         heading: 'Языки',
-        body: 'ActionDeck работает на этих языках. Мастер выбирает язык в настройках. Названия кнопок, разделов и навыков из встроенных пакетов тоже переведены; названия с листа и из собственного пакета Мастера показываются как есть.',
+        body: 'ActionDeck работает на этих языках. Мастер выбирает язык в настройках. Названия кнопок, разделов и навыков из встроенных пакетов тоже переведены; названия с листа и из собственного пакета мастера показываются как есть.',
         colLanguage: 'Язык',
         colNative: 'Самоназвание',
         colCode: 'Код',
@@ -13661,8 +13662,8 @@ const ActionDeckMod = (() => {
       addAll: 'Tümünü ekle',
       convert: 'Satırı dönüştür',
       revert: 'Satırı geri koy',
-      packExport: 'El notuna yaz',
-      packLoad: 'El notundan yükle',
+      packExport: 'Belgeye yaz',
+      packLoad: 'Belgeden yükle',
       packLoadNew: 'Başka paket yükle',
       templates: 'Satır şablonları',
       newRow: 'Ana satırdan yeni kâğıt satırı',
@@ -13679,14 +13680,14 @@ const ActionDeckMod = (() => {
         'Henüz günlükteki {folder} klasöründe olmayanlar: {decks}. İçine sürükleyin; yenilendiklerinde orada kalırlar.',
     },
     prompts: {
-      deleteDeck: 'Bu panel ve el notu silinsin mi?',
+      deleteDeck: 'Bu panel ve belgesi silinsin mi?',
       no: 'Hayır',
       yes: 'Evet',
       attrName: 'Kâğıttaki niteliğin adı',
       label: 'Gösterilecek ad',
       command: 'Gönderilecek sohbet metni veya komut',
       group: 'Bölüm adı',
-      packId: 'El notu adındaki paket ID',
+      packId: 'Belge adındaki paket ID',
       copyTo: 'Bu panel hangi karaktere kopyalansın',
       sharedName: 'Ortak panelin adı',
     },
@@ -13731,7 +13732,7 @@ const ActionDeckMod = (() => {
     settings: {
       language: {
         label: 'Dil',
-        help: 'Menülerin ve el notlarının dili.',
+        help: 'Menülerin ve belgelerin dili.',
       },
       wizardAccess: {
         label: 'Panelleri kim değiştirebilir',
@@ -13783,8 +13784,8 @@ const ActionDeckMod = (() => {
         options: { gm: 'GM ve zarı atan', public: 'Herkes', off: 'Hiç kimse' },
       },
       handoutEdit: {
-        label: 'Panelin el notunu kim düzenleyebilir',
-        help: 'El notu metninde yapılan değişiklikler paneli değiştirmez ve bir sonraki yenilemede kaybolur. Hiç kimse olarak bırakmak en iyisidir.',
+        label: 'Panelin belgesini kim düzenleyebilir',
+        help: 'Belge metninde yapılan değişiklikler paneli değiştirmez ve bir sonraki yenilemede kaybolur. Hiç kimse olarak bırakmak en iyisidir.',
         options: { none: 'Hiç kimse', controllers: 'Kontrol edenler' },
       },
       deckFolder: {
@@ -13805,8 +13806,8 @@ const ActionDeckMod = (() => {
         options: { on: 'Açık', off: 'Kapalı' },
       },
       deckName: {
-        label: 'Panel el notunun adı',
-        help: 'Her panel el notunun adı. {character} içermelidir.',
+        label: 'Panel belgesinin adı',
+        help: 'Her panel belgesinin adı. {character} içermelidir.',
       },
     },
     help: {
@@ -13818,7 +13819,7 @@ const ActionDeckMod = (() => {
       show: 'Bir panelin düğmelerini sohbette gösterir.',
       scan: 'Kâğıttaki her Vuruş için bir düğme ekler.',
       add: 'Bir panele düğme ekler.',
-      rebuild: 'Tüm panel el notlarını yeniler.',
+      rebuild: 'Tüm panel belgelerini yeniler.',
       use: 'Bir panel düğmesini çalıştırır. Panel düğmeleri ve makrolar bunu gönderir.',
       adjust: 'Bir sayacı değiştirir.',
       macro: 'Bir panel düğmesi için makro veya token eylemi oluşturur.',
@@ -13827,7 +13828,7 @@ const ActionDeckMod = (() => {
       convert:
         'Bir kâğıt satırını paket tarifiyle yeniden yazar; böylece kâğıdın kendi zarı değiştirilmiş kartı gönderir (GM).',
       revert: 'Dönüştürülmüş bir satırı eski haline getirir (GM).',
-      pack: 'Paketleri listeler, birini el notuna yazar, birini el notundan yükler veya yüklenmiş birini kaldırır (GM).',
+      pack: 'Paketleri listeler, birini belgeye yazar, birini belgeden yükler veya yüklenmiş birini kaldırır (GM).',
       copy: 'Bir panelin düğmelerini başka bir karaktere kopyalar; satırları ada göre eşleştirir.',
       shared: 'Hiçbir karaktere ait olmayan komut düğmesi panelleri (GM).',
       templates:
@@ -13859,16 +13860,16 @@ const ActionDeckMod = (() => {
     },
     shared: {
       intro:
-        'Ortak panel, hiçbir karaktere ait olmayan komut düğmelerinden oluşan bir el notudur: bir GM paneli veya bir grup paneli.',
+        'Ortak panel, hiçbir karaktere ait olmayan komut düğmelerinden oluşan bir belgedir: bir GM paneli veya bir grup paneli.',
       empty: 'Bu ortak panelde henüz düğme yok. GM {command} shared ile düğme ekleyebilir.',
       forGm: 'Görenler: yalnızca GM',
       forAll: 'Görenler: tüm oyuncular',
     },
     packs: {
       intro:
-        'Bir paket tek bir karakter kâğıdını tanımlar. Okumak veya değiştirmek için paketi bir el notuna yazın, sonra geri yükleyin.',
-      replaced: 'yerleşik paketin yerine bir el notundan yüklendi',
-      loaded: 'bir el notundan yüklendi',
+        'Bir paket tek bir karakter kâğıdını tanımlar. Okumak veya değiştirmek için paketi bir belgeye yazın, sonra geri yükleyin.',
+      replaced: 'yerleşik paketin yerine bir belgeden yüklendi',
+      loaded: 'bir belgeden yüklendi',
     },
     templates: {
       title: 'Satır şablonları',
@@ -13991,8 +13992,7 @@ const ActionDeckMod = (() => {
       cannotConvert: 'Bu satır dönüştürülemez veya zaten dönüştürülmüş.',
       noPack: 'Bu ID ile bir paket yok.',
       badPack: 'Paket yüklenemedi: {problem}.',
-      badPackHint:
-        'El notunun adı ActionDeck Pack - <id> olmalı ve paketi JSON olarak içermelidir.',
+      badPackHint: 'Belgenin adı ActionDeck Pack - <id> olmalı ve paketi JSON olarak içermelidir.',
     },
     messages: {
       readyHint: 'Panelini oluşturmak için bir token seçin ve {command} yazın.',
@@ -14010,7 +14010,7 @@ const ActionDeckMod = (() => {
       deleted: '{character} karakterinin paneli silindi.',
       converted: 'Dönüştürüldü: {name}. Geri almak için Satırı geri koy düğmesini kullanın.',
       reverted: 'Eski haline getirildi: {name}.',
-      packExported: 'Paket şu el notunda: {name}.',
+      packExported: 'Paket şu belgede: {name}.',
       packLoaded: 'Paket yüklendi: {name}.',
       rowAdded: '{character} karakterinin paneline eklendi: {name}.',
       rowFound: '{character} karakterinin kâğıdında yeni bir satır var: {name}.',
@@ -14085,7 +14085,7 @@ const ActionDeckMod = (() => {
       traitsOnTheirOwnLineAttackButtonsByRowID:
         'Özellikler kendi satırında, saldırı düğmeleri satır ID’sine göre',
       resources: 'Kaynaklar',
-      noHandout: 'el notu yok',
+      noHandout: 'belge yok',
       notAnObject: 'nesne değil',
     },
     handout: {
@@ -14093,14 +14093,14 @@ const ActionDeckMod = (() => {
       subtitle: 'Karakter kâğıdınız için bir Stream Deck',
       overview: {
         heading: 'Genel bakış',
-        body: 'ActionDeck her karaktere günlükte düğmelerle dolu bir el notu verir: karakterin paneli. Bir Stream Deck düşünün: her düğme tek basışla bütün bir işi yapar. Bir düğme güncel kâğıttan oluşturulan bir saldırı kartı gönderebilir, kâğıdın kendi zarlarından birini atabilir, Kahraman Puanları gibi bir sayacı değiştirebilir veya herhangi bir sohbet komutunu gönderebilir. Karakteri kontrol eden oyuncular paneli günlüklerinde görür.',
+        body: 'ActionDeck her karaktere günlükte düğmelerle dolu bir belge verir: karakterin paneli. Bir Stream Deck düşünün: her düğme tek basışla bütün bir işi yapar. Bir düğme güncel kâğıttan oluşturulan bir saldırı kartı gönderebilir, kâğıdın kendi zarlarından birini atabilir, Kahraman Puanları gibi bir sayacı değiştirebilir veya herhangi bir sohbet komutunu gönderebilir. Karakteri kontrol eden oyuncular paneli günlüklerinde görür.',
       },
       quickStart: {
         heading: 'Hızlı başlangıç',
         steps: [
           'Bir karakterin tokenını seçin ve !actiondeck yazın.',
           'Panel oluştur düğmesine basın. ActionDeck kâğıttaki her Vuruş için bir düğme ekler.',
-          'Paneli aç düğmesine basın. El notunu haritanın yanında açık tutun ve zar atmak için düğmelerine basın.',
+          'Paneli aç düğmesine basın. Belgeyi haritanın yanında açık tutun ve zar atmak için düğmelerine basın.',
           'Büyü, simya eşyası, eylem, kontrol, sayaç ve komut düğmesi eklemek için Düğme ekle düğmesini kullanın. Tümünü ekle bütün bir bölümü alır.',
           'Bir düğmenin yanındaki Düzenle ile onu yeniden adlandırın, taşıyın veya kullandığı cephaneyi seçin.',
         ],
@@ -14131,18 +14131,18 @@ const ActionDeckMod = (() => {
         heading: 'Paketler ve başka kâğıtlar',
         points: [
           'ActionDeck’in bir karakter kâğıdı hakkında bildiği her şey bir pakettedir: kâğıdın bölümleri, zar düğmeleri ve sayaçları.',
-          '!actiondeck pack list yazın (GM). El notuna yaz bir paketi ActionDeck Pack - <id> adlı bir el notuna JSON olarak koyar.',
-          'JSON metnini değiştirin veya başka bir kâğıt için yeni bir paket yazın, sonra El notundan yükle düğmesine basın.',
+          '!actiondeck pack list yazın (GM). Belgeye yaz bir paketi ActionDeck Pack - <id> adlı bir belgeye JSON olarak koyar.',
+          'JSON metnini değiştirin veya başka bir kâğıt için yeni bir paket yazın, sonra Belgeden yükle düğmesine basın.',
           'Yerleşik bir paketle aynı ID değerine sahip yüklenmiş bir paket, siz kaldırana kadar onun yerini alır.',
         ],
       },
       sharing: {
         heading: 'Paneli kim görür ve değiştirir',
         points: [
-          'Bir panelin el notu karakteri kontrol eden oyuncularla paylaşılır. GM bunu ayarlardan genişletebilir.',
-          'Bir panel yalnızca sohbetteki menülerle değiştirilir. El notu panelden yeniden çizilir; bu yüzden el notuna yazmak hiçbir şeyi değiştirmez.',
+          'Bir panelin belgesi karakteri kontrol eden oyuncularla paylaşılır. GM bunu ayarlardan genişletebilir.',
+          'Bir panel yalnızca sohbetteki menülerle değiştirilir. Belge panelden yeniden çizilir; bu yüzden belgeye yazmak hiçbir şeyi değiştirmez.',
           'Bir oyuncu yalnızca kontrol ettiği karakterler için düğmelere basabilir, sayaçları değiştirebilir ve makro oluşturabilir.',
-          "Roll20, Mod’ların el notlarını günlük klasörlerine koymasına izin vermez. Bir klasör oluşturun, panelleri bir kez içine sürükleyin; orada kalırlar. Ana menü hangi panellerin klasörün dışında olduğunu GM'e söyler.",
+          "Roll20, Mod’ların belgeleri günlük klasörlerine koymasına izin vermez. Bir klasör oluşturun, panelleri bir kez içine sürükleyin; orada kalırlar. Ana menü hangi panellerin klasörün dışında olduğunu GM'e söyler.",
         ],
       },
       convert: {
@@ -14342,18 +14342,18 @@ const ActionDeckMod = (() => {
       },
       wizardAccess: {
         label: 'Хто може змінювати пульти',
-        help: 'Лише Майстер або також гравці для персонажів, якими вони керують.',
-        options: { gm: 'Лише Майстер', players: 'Майстер і гравці персонажа' },
+        help: 'Лише майстер або також гравці для персонажів, якими вони керують.',
+        options: { gm: 'Лише майстер', players: 'Майстер і гравці персонажа' },
       },
       macroAccess: {
         label: 'Хто може створювати макроси',
-        help: 'Лише Майстер або також гравці для персонажів, якими вони керують.',
-        options: { gm: 'Лише Майстер', players: 'Майстер і гравці персонажа' },
+        help: 'Лише майстер або також гравці для персонажів, якими вони керують.',
+        options: { gm: 'Лише майстер', players: 'Майстер і гравці персонажа' },
       },
       visibility: {
         label: 'Хто бачить картки',
-        help: 'Як задано в налаштуванні шепоту на аркуші, показувати всім або шепотіти Майстрові.',
-        options: { sheet: 'Як задано на аркуші', public: 'Усі', gm: 'Лише Майстер' },
+        help: 'Як задано в налаштуванні шепоту на аркуші, показувати всім або шепотіти майстрові.',
+        options: { sheet: 'Як задано на аркуші', public: 'Усі', gm: 'Лише майстер' },
       },
       speakAs: {
         label: 'Від чийого імені виводяться картки',
@@ -14372,8 +14372,8 @@ const ActionDeckMod = (() => {
       },
       deckSync: {
         label: 'Нові рядки на аркуші',
-        help: 'Коли в розділі, який уже використовує пульт, з’являється нова атака чи закляття: запитати Майстра, додати кнопку або нічого не робити.',
-        options: { ask: 'Запитати Майстра', auto: 'Додати кнопку', off: 'Нічого не робити' },
+        help: 'Коли в розділі, який уже використовує пульт, з’являється нова атака чи закляття: запитати майстра, додати кнопку або нічого не робити.',
+        options: { ask: 'Запитати майстра', auto: 'Додати кнопку', off: 'Нічого не робити' },
       },
       deckSharing: {
         label: 'Хто бачить пульт',
@@ -14386,17 +14386,17 @@ const ActionDeckMod = (() => {
       },
       outcomes: {
         label: 'Кому повідомляти результат кидка по цілі',
-        help: 'Коли кнопка запитує ціль, ActionDeck порівнює кидок із захистом цілі. Повідомляти Майстрові й тому, хто кидав, усім або нікому. Сам захист ніколи не показується.',
+        help: 'Коли кнопка запитує ціль, ActionDeck порівнює кидок із захистом цілі. Повідомляти майстрові й тому, хто кидав, усім або нікому. Сам захист ніколи не показується.',
         options: { gm: 'Майстер і автор кидка', public: 'Усі', off: 'Ніхто' },
       },
       handoutEdit: {
-        label: 'Хто може редагувати матеріал пульта',
+        label: 'Хто може редагувати роздатковий матеріал пульта',
         help: 'Зміни в тексті роздаткового матеріалу не змінюють пульт і зникають під час наступного оновлення. Найкраще залишити «Ніхто».',
         options: { none: 'Ніхто', controllers: 'Гравці персонажа' },
       },
       deckFolder: {
         label: 'Тека журналу для пультів',
-        help: 'Тека журналу, у якій ви тримаєте пульти. ActionDeck повідомляє Майстрові, які пульти лежать поза нею. Залиште порожнім, якщо тека не потрібна.',
+        help: 'Тека журналу, у якій ви тримаєте пульти. ActionDeck повідомляє майстрові, які пульти лежать поза нею. Залиште порожнім, якщо тека не потрібна.',
       },
       templateCharacter: {
         label: 'Персонаж із рядками-зразками',
@@ -14408,18 +14408,18 @@ const ActionDeckMod = (() => {
       },
       showReadyMessage: {
         label: 'Показувати повідомлення про готовність під час запуску',
-        help: 'Під час кожного запуску пісочниці API шепоче Майстрові коротку картку з кнопками «Меню», «Довідка» і «Налаштування». Типово вимкнено.',
+        help: 'Під час кожного запуску пісочниці API шепоче майстрові коротку картку з кнопками «Меню», «Довідка» і «Налаштування». Типово вимкнено.',
         options: { on: 'Увімк.', off: 'Вимк.' },
       },
       deckName: {
-        label: 'Назва матеріалу пульта',
+        label: 'Назва роздаткового матеріалу пульта',
         help: 'Назва роздаткового матеріалу кожного пульта. Має містити {character}.',
       },
     },
     help: {
       menu: 'Відкрити головне меню.',
       help: 'Показати цю довідку.',
-      settings: 'Відкрити налаштування (Майстер).',
+      settings: 'Відкрити налаштування (майстер).',
       create: 'Створити пульт для вибраних токенів і заповнити його з аркуша.',
       deck: 'Відкрити меню пульта персонажа.',
       show: 'Показати кнопки пульта в чаті.',
@@ -14429,32 +14429,32 @@ const ActionDeckMod = (() => {
       use: 'Натиснути кнопку пульта. Цю команду надсилають кнопки пульта й макроси.',
       adjust: 'Змінити лічильник.',
       macro: 'Створити макрос або дію токена для кнопки пульта.',
-      macros: 'Показати макроси, які створив ActionDeck (Майстер).',
+      macros: 'Показати макроси, які створив ActionDeck (майстер).',
       undo: 'Повернути кнопку, яку прибрали з пульта останньою.',
       convert:
-        'Переписати рядок аркуша за рецептом із пакета, щоб власний кидок аркуша виводив змінену картку (Майстер).',
-      revert: 'Повернути перетворений рядок до попереднього вигляду (Майстер).',
-      pack: 'Показати пакети, записати пакет у роздатковий матеріал, завантажити пакет із роздаткового матеріалу або прибрати завантажений (Майстер).',
+        'Переписати рядок аркуша за рецептом із пакета, щоб власний кидок аркуша виводив змінену картку (майстер).',
+      revert: 'Повернути перетворений рядок до попереднього вигляду (майстер).',
+      pack: 'Показати пакети, записати пакет у роздатковий матеріал, завантажити пакет із роздаткового матеріалу або прибрати завантажений (майстер).',
       copy: 'Скопіювати кнопки пульта іншому персонажеві, зіставляючи рядки за назвою.',
-      shared: 'Пульти з кнопками команд, які не належать жодному персонажеві (Майстер).',
+      shared: 'Пульти з кнопками команд, які не належать жодному персонажеві (майстер).',
       templates:
-        'Шаблони рядків: показати рядки-зразки з кнопкою «Створити» для вказаного персонажа або вибраних токенів (Майстер).',
+        'Шаблони рядків: показати рядки-зразки з кнопкою «Створити» для вказаного персонажа або вибраних токенів (майстер).',
       templateCreate:
-        'Створити новий рядок аркуша зі зразка. Додайте --name, --a Мітка|відповідь і --p розділ|рядок для того, що запитує зразок, та --deck yes, щоб рядок отримав кнопку на пульті (Майстер).',
+        'Створити новий рядок аркуша зі зразка. Додайте --name, --a Мітка|відповідь і --p розділ|рядок для того, що запитує зразок, та --deck yes, щоб рядок отримав кнопку на пульті (майстер).',
       templateMaster:
-        'Показати зразок: що він копіює, запитує і пропускає. --name задає, як називати нові рядки (ask, from <section> або шаблон назви), --skip задає поля, залишені аркушу (Майстер).',
+        'Показати зразок: що він копіює, запитує і пропускає. --name задає, як називати нові рядки (ask, from <section> або шаблон назви), --skip задає поля, залишені аркушу (майстер).',
       templateMasterCalc:
-        'Задає полю текст, який зразок обчислює для кожного нового рядка; він зберігається в параметрах зразка, де аркуш не може його перезаписати. У %%calc:…%% пишіть назви як є, наприклад level+2. Порожній текст вилучає його. --calc-from та інший зразок копіює обчислення того зразка; --calc-store переносить обчислення, записані в самому рядку (Майстер).',
-      templateRows: 'Показати рядки, створені зі зразків (Майстер).',
-      templateReapply: 'Перенести зміни зразка в усі рядки, створені з нього (Майстер).',
-      templatePreview: 'Показати, що змінить повторне застосування, нічого не змінюючи (Майстер).',
+        'Задає полю текст, який зразок обчислює для кожного нового рядка; він зберігається в параметрах зразка, де аркуш не може його перезаписати. У %%calc:…%% пишіть назви як є, наприклад level+2. Порожній текст вилучає його. --calc-from та інший зразок копіює обчислення того зразка; --calc-store переносить обчислення, записані в самому рядку (майстер).',
+      templateRows: 'Показати рядки, створені зі зразків (майстер).',
+      templateReapply: 'Перенести зміни зразка в усі рядки, створені з нього (майстер).',
+      templatePreview: 'Показати, що змінить повторне застосування, нічого не змінюючи (майстер).',
       templateForce:
-        'Застосувати знову до одного рядка, перезаписавши поля, змінені вручну (Майстер).',
+        'Застосувати знову до одного рядка, перезаписавши поля, змінені вручну (майстер).',
       templateAdopt:
-        'Скопіювати наявний рядок персонажеві зі зразками як зразок, замінивши посилання $n на заповнювачі (Майстер).',
-      templateDelete: 'Видалити рядок, створений зі зразка, і його кнопку на пульті (Майстер).',
+        'Скопіювати наявний рядок персонажеві зі зразками як зразок, замінивши посилання $n на заповнювачі (майстер).',
+      templateDelete: 'Видалити рядок, створений зі зразка, і його кнопку на пульті (майстер).',
       templateCharacter:
-        'Вибрати персонажа, у якого зберігаються рядки-зразки; «selected» бере вибраний токен (Майстер).',
+        'Вибрати персонажа, у якого зберігаються рядки-зразки; «selected» бере вибраний токен (майстер).',
     },
     macro: {
       kindMacro: 'Макрос',
@@ -14465,10 +14465,10 @@ const ActionDeckMod = (() => {
     },
     shared: {
       intro:
-        'Спільний пульт — це роздатковий матеріал із кнопками команд, який не належить жодному персонажеві: пульт Майстра або пульт групи.',
+        'Спільний пульт — це роздатковий матеріал із кнопками команд, який не належить жодному персонажеві: пульт майстра або пульт групи.',
       empty:
         'На цьому спільному пульті поки немає кнопок. Майстер може додати їх командою {command} shared.',
-      forGm: 'Бачать: лише Майстер',
+      forGm: 'Бачать: лише майстер',
       forAll: 'Бачать: усі гравці',
     },
     packs: {
@@ -14592,7 +14592,7 @@ const ActionDeckMod = (() => {
       noCharacter: 'Персонажа не знайдено.',
       noCharacterHint: 'Виберіть токен, який представляє персонажа, або вкажіть ім’я персонажа.',
       cannotAdd: 'Це не вдалося додати.',
-      gmOnly: 'Це може робити лише Майстер.',
+      gmOnly: 'Це може робити лише майстер.',
       badSetting: 'Такого налаштування або значення немає.',
       unknown: 'Невідома команда. Введіть {command} help.',
       cannotConvert: 'Цей рядок не можна перетворити, або його вже перетворено.',
@@ -14605,7 +14605,7 @@ const ActionDeckMod = (() => {
       readyHint: 'Виберіть токен і введіть {command}, щоб створити його пульт.',
       ammoNone: 'Не залишилося: {item}.',
       ammoUsed: 'Витрачено: {item}, 1 шт. Залишилося: {left}.',
-      sentToGm: 'Ваш кидок надіслано шепотом Майстрові.',
+      sentToGm: 'Ваш кидок надіслано шепотом майстрові.',
       atLimit: '{name}: уже {value}.',
       adjusted: '{name}: {value}',
       macroMade:
@@ -14722,7 +14722,7 @@ const ActionDeckMod = (() => {
           'Прибрали кнопку помилково? Натисніть «Повернути кнопку» в меню пульта.',
           'Кнопка атаки може запитувати ціль. Тоді ActionDeck повідомляє, влучання це чи промах, не показуючи захист цілі.',
           '«Копіювати до...» копіює пульт іншому персонажеві, зіставляючи атаки й закляття за назвою.',
-          'Спільні пульти містять кнопки команд для Майстра або всієї групи.',
+          'Спільні пульти містять кнопки команд для майстра або всієї групи.',
         ],
       },
       macros: {
@@ -14737,7 +14737,7 @@ const ActionDeckMod = (() => {
         heading: 'Пакети та інші аркуші',
         points: [
           'Усе, що ActionDeck знає про аркуш персонажа, міститься в пакеті: розділи аркуша, його кнопки кидків і лічильники.',
-          'Введіть !actiondeck pack list (Майстер). «Записати в матеріал» поміщає пакет у роздатковий матеріал із назвою ActionDeck Pack - <id> у форматі JSON.',
+          'Введіть !actiondeck pack list (майстер). «Записати в матеріал» поміщає пакет у роздатковий матеріал із назвою ActionDeck Pack - <id> у форматі JSON.',
           'Змініть JSON або напишіть новий пакет для іншого аркуша, потім натисніть «Завантажити з матеріалу».',
           'Завантажений пакет із тим самим ID, що й у вбудованого, замінює його, доки ви його не приберете.',
         ],
@@ -14748,14 +14748,14 @@ const ActionDeckMod = (() => {
           'Роздатковий матеріал пульта доступний гравцям, які керують персонажем. Майстер може розширити доступ у налаштуваннях.',
           'Пульт змінюється лише через меню в чаті. Роздатковий матеріал перемальовується за ним, тому правки в самому матеріалі нічого не змінюють.',
           'Гравець може натискати кнопки, змінювати лічильники та створювати макроси лише для персонажів, якими він керує.',
-          'Roll20 не дозволяє скриптам Mod класти роздаткові матеріали в теки журналу. Створіть теку і один раз перетягніть до неї пульти: вони там залишаться. Головне меню повідомляє Майстрові, які пульти лежать поза текою.',
+          'Roll20 не дозволяє скриптам Mod класти роздаткові матеріали в теки журналу. Створіть теку і один раз перетягніть до неї пульти: вони там залишаться. Головне меню повідомляє майстрові, які пульти лежать поза текою.',
         ],
       },
       convert: {
         heading: 'Перетворення рядків аркуша',
         points: [
           'Пакет може містити рецепти, які переписують поля рядка, щоб власна кнопка кидка на аркуші виводила змінену картку.',
-          'Відкрийте кнопку через «Змінити» і натисніть «Перетворити рядок» (Майстер). «Повернути рядок» точно відновлює поля.',
+          'Відкрийте кнопку через «Змінити» і натисніть «Перетворити рядок» (майстер). «Повернути рядок» точно відновлює поля.',
           'Карткам ActionDeck це не потрібно. Це для тих, хто також робить кидки з аркуша.',
         ],
       },
@@ -14764,7 +14764,7 @@ const ActionDeckMod = (() => {
         points: [
           'Шаблон рядка створює новий рядок на аркуші персонажа з рядка-зразка, із заповненими всіма полями. Складіть удар, атаку бомбою чи закляття один раз, а потім створюйте їх у будь-якого персонажа однією кнопкою.',
           'Зразок — це звичайний рядок, введений на аркуші персонажа, якого ви тримаєте для цього, у будь-якому повторюваному розділі. Дайте йому назву, що починається з Master.',
-          'Введіть !actiondeck templates (Майстер), один раз виберіть цього персонажа, виберіть токен, який має отримати рядок, і натисніть «Створити». У меню пульта є така сама кнопка: «Новий рядок аркуша зі зразка».',
+          'Введіть !actiondeck templates (майстер), один раз виберіть цього персонажа, виберіть токен, який має отримати рядок, і натисніть «Створити». У меню пульта є така сама кнопка: «Новий рядок аркуша зі зразка».',
           'Поля копіює сам скрипт Mod, і вони не проходять через чат, тому коди Roll20 у них потрапляють без змін: текст шаблону на зразок }} {{info10_name=Traits}}, виклики атрибутів, inline-кидки та знак >.',
           'Кожне поле записується так, щоб спрацювали власні обчислення аркуша. Пакет визначає, які поля залишаються для заповнення аркушем. Аркуш Pathfinder другої редакції не перераховує рядок, записаний скриптом Mod, тому на цьому аркуші копіюється кожне поле зразка разом із формулами кидків.',
           'Зразок може запитувати значення, а також рядок для пари, наприклад бомбу, з якої читає атака бомбою. Про кожне вас запитають один раз. «Деталі» зразка показують, що він запитує, і дають змогу називати нові рядки за вибраним рядком.',
@@ -14800,13 +14800,13 @@ const ActionDeckMod = (() => {
       },
       settings: {
         heading: 'Налаштування',
-        intro: 'Змінювати налаштування може лише Майстер.',
+        intro: 'Змінювати налаштування може лише майстер.',
         colKey: 'Налаштування',
         colDesc: 'Що робить',
       },
       languages: {
         heading: 'Мови',
-        body: 'ActionDeck працює цими мовами. Майстер вибирає мову в налаштуваннях. Назви кнопок, розділів і навичок із вбудованих пакетів теж перекладено; назви з аркуша та з власного пакета Майстра показуються як є.',
+        body: 'ActionDeck працює цими мовами. Майстер вибирає мову в налаштуваннях. Назви кнопок, розділів і навичок із вбудованих пакетів теж перекладено; назви з аркуша та з власного пакета майстра показуються як є.',
         colLanguage: 'Мова',
         colNative: 'Власна назва',
         colCode: 'Код',

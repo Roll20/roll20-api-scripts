@@ -53,8 +53,8 @@ export default {
     addAll: 'Alles toevoegen',
     convert: 'Rij omzetten',
     revert: 'Rij terugzetten',
-    packExport: 'Naar hand-out schrijven',
-    packLoad: 'Uit hand-out laden',
+    packExport: 'Naar handout schrijven',
+    packLoad: 'Uit handout laden',
     packLoadNew: 'Ander pakket laden',
     templates: 'Rijsjablonen',
     newRow: 'Nieuwe bladrij vanuit een master',
@@ -71,14 +71,14 @@ export default {
       'Nog niet in de journaalmap {folder}: {decks}. Sleep ze erin; ze blijven daar als ze opnieuw worden getekend.',
   },
   prompts: {
-    deleteDeck: 'Dit deck en de hand-out ervan verwijderen?',
+    deleteDeck: 'Dit deck en de handout ervan verwijderen?',
     no: 'Nee',
     yes: 'Ja',
     attrName: 'Naam van het attribuut op het blad',
     label: 'Naam om te tonen',
     command: 'Chattekst of opdracht om te versturen',
     group: 'Naam van de sectie',
-    packId: 'Pakket-ID zoals in de naam van de hand-out',
+    packId: 'Pakket-ID zoals in de naam van de handout',
     copyTo: 'Dit deck kopiëren naar welk personage',
     sharedName: 'Naam van het gedeelde deck',
   },
@@ -123,7 +123,7 @@ export default {
   settings: {
     language: {
       label: 'Taal',
-      help: "Taal van menu's en hand-outs.",
+      help: "Taal van menu's en handouts.",
     },
     wizardAccess: {
       label: 'Wie decks mag wijzigen',
@@ -175,8 +175,8 @@ export default {
       options: { gm: 'GM en de werper', public: 'Iedereen', off: 'Niemand' },
     },
     handoutEdit: {
-      label: 'Wie de deck-hand-out mag bewerken',
-      help: 'Wijzigingen in de tekst van de hand-out veranderen het deck niet en gaan verloren bij de volgende hertekening. Laat dit het liefst op Niemand staan.',
+      label: 'Wie de deck-handout mag bewerken',
+      help: 'Wijzigingen in de tekst van de handout veranderen het deck niet en gaan verloren bij de volgende hertekening. Laat dit het liefst op Niemand staan.',
       options: { none: 'Niemand', controllers: 'Besturende spelers' },
     },
     deckFolder: {
@@ -197,8 +197,8 @@ export default {
       options: { on: 'Aan', off: 'Uit' },
     },
     deckName: {
-      label: 'Naam van de deck-hand-out',
-      help: 'Naam van elke deck-hand-out. Moet {character} bevatten.',
+      label: 'Naam van de deck-handout',
+      help: 'Naam van elke deck-handout. Moet {character} bevatten.',
     },
   },
   help: {
@@ -210,7 +210,7 @@ export default {
     show: 'De knoppen van een deck in de chat tonen.',
     scan: 'Een knop toevoegen voor elke aanval op het blad.',
     add: 'Een knop aan een deck toevoegen.',
-    rebuild: 'Elke deck-hand-out hertekenen.',
+    rebuild: 'Elke deck-handout hertekenen.',
     use: "Een deckknop uitvoeren. Deckknoppen en macro's versturen dit.",
     adjust: 'Een teller wijzigen.',
     macro: 'Een macro of tokenactie maken voor een deckknop.',
@@ -219,7 +219,7 @@ export default {
     convert:
       'Een rij van het blad herschrijven met een recept uit een pakket, zodat de eigen worp van het blad de gewijzigde kaart plaatst (GM).',
     revert: 'Een omgezette rij terugzetten zoals die was (GM).',
-    pack: 'Pakketten tonen, er een naar een hand-out schrijven, er een uit een hand-out laden of een geladen pakket verwijderen (GM).',
+    pack: 'Pakketten tonen, er een naar een handout schrijven, er een uit een handout laden of een geladen pakket verwijderen (GM).',
     copy: 'De knoppen van een deck naar een ander personage kopiëren, waarbij rijen op naam worden gekoppeld.',
     shared: 'Decks met opdrachtknoppen die bij geen enkel personage horen (GM).',
     templates:
@@ -251,7 +251,7 @@ export default {
   },
   shared: {
     intro:
-      'Een gedeeld deck is een hand-out met opdrachtknoppen die bij geen enkel personage hoort: een deck voor de GM of voor de groep.',
+      'Een gedeeld deck is een handout met opdrachtknoppen die bij geen enkel personage hoort: een deck voor de GM of voor de groep.',
     empty:
       'Dit gedeelde deck heeft nog geen knoppen. De GM kan er met {command} shared een paar toevoegen.',
     forGm: 'Zichtbaar voor: alleen GM',
@@ -259,9 +259,9 @@ export default {
   },
   packs: {
     intro:
-      'Een pakket beschrijft één karakterblad. Schrijf een pakket naar een hand-out om het te lezen of te wijzigen en laad het daarna weer.',
-    replaced: 'geladen uit een hand-out in plaats van het ingebouwde pakket',
-    loaded: 'geladen uit een hand-out',
+      'Een pakket beschrijft één karakterblad. Schrijf een pakket naar een handout om het te lezen of te wijzigen en laad het daarna weer.',
+    replaced: 'geladen uit een handout in plaats van het ingebouwde pakket',
+    loaded: 'geladen uit een handout',
   },
   templates: {
     title: 'Rijsjablonen',
@@ -385,7 +385,7 @@ export default {
     cannotConvert: 'Die rij kan niet worden omgezet, of is al omgezet.',
     noPack: 'Er is geen pakket met die ID.',
     badPack: 'Het pakket kon niet worden geladen: {problem}.',
-    badPackHint: 'De hand-out moet ActionDeck Pack - <id> heten en het pakket als JSON bevatten.',
+    badPackHint: 'De handout moet ActionDeck Pack - <id> heten en het pakket als JSON bevatten.',
   },
   messages: {
     readyHint: 'Selecteer een token en typ {command} om het deck ervan te maken.',
@@ -403,7 +403,7 @@ export default {
     deleted: 'Het deck van {character} is verwijderd.',
     converted: '{name} is omgezet. Gebruik Rij terugzetten om dit ongedaan te maken.',
     reverted: '{name} is teruggezet zoals het was.',
-    packExported: 'Het pakket staat in de hand-out {name}.',
+    packExported: 'Het pakket staat in de handout {name}.',
     packLoaded: 'Pakket geladen: {name}.',
     rowAdded: '{name} is toegevoegd aan het deck van {character}.',
     rowFound: '{character} heeft een nieuwe rij op het blad: {name}.',
@@ -478,7 +478,7 @@ export default {
     traitsOnTheirOwnLineAttackButtonsByRowID:
       'Kenmerken op een eigen regel, aanvalsknoppen per rij-ID',
     resources: 'Hulpbronnen',
-    noHandout: 'geen hand-out',
+    noHandout: 'geen handout',
     notAnObject: 'geen object',
   },
   handout: {
@@ -486,14 +486,14 @@ export default {
     subtitle: 'Een Stream Deck voor je karakterblad',
     overview: {
       heading: 'Overzicht',
-      body: 'ActionDeck geeft elk personage een hand-out met knoppen in het journaal: zijn deck. Denk aan een Stream Deck: elke knop doet met één druk een hele taak. Een knop kan een aanvalskaart plaatsen die uit het actuele blad is opgebouwd, een van de eigen worpen van het blad starten, een teller zoals Heldenpunten wijzigen of een willekeurige chatopdracht versturen. Spelers die het personage besturen zien het deck in hun journaal.',
+      body: 'ActionDeck geeft elk personage een handout met knoppen in het journaal: zijn deck. Denk aan een Stream Deck: elke knop doet met één druk een hele taak. Een knop kan een aanvalskaart plaatsen die uit het actuele blad is opgebouwd, een van de eigen worpen van het blad starten, een teller zoals Heldenpunten wijzigen of een willekeurige chatopdracht versturen. Spelers die het personage besturen zien het deck in hun journaal.',
     },
     quickStart: {
       heading: 'Snel beginnen',
       steps: [
         'Selecteer het token van een personage en typ !actiondeck.',
         'Druk op Deck maken. ActionDeck voegt een knop toe voor elke aanval op het blad.',
-        'Druk op Deck openen. Houd de hand-out open naast het speelveld en druk op de knoppen om te werpen.',
+        'Druk op Deck openen. Houd de handout open naast het speelveld en druk op de knoppen om te werpen.',
         'Gebruik Knop toevoegen om spreuken, alchemistische voorwerpen, acties, tests, tellers en opdrachtknoppen toe te voegen. Alles toevoegen neemt een hele sectie.',
         'Gebruik Bewerken naast een knop om hem te hernoemen, te verplaatsen of de munitie te kiezen die hij gebruikt.',
       ],
@@ -524,18 +524,18 @@ export default {
       heading: 'Pakketten en andere bladen',
       points: [
         'Alles wat ActionDeck over een karakterblad weet staat in een pakket: de secties, de werpknoppen en de tellers.',
-        'Typ !actiondeck pack list (GM). Naar hand-out schrijven zet een pakket als JSON in een hand-out met de naam ActionDeck Pack - <id>.',
-        'Wijzig de JSON, of schrijf een nieuw pakket voor een ander blad, en druk dan op Uit hand-out laden.',
+        'Typ !actiondeck pack list (GM). Naar handout schrijven zet een pakket als JSON in een handout met de naam ActionDeck Pack - <id>.',
+        'Wijzig de JSON, of schrijf een nieuw pakket voor een ander blad, en druk dan op Uit handout laden.',
         'Een geladen pakket met dezelfde ID als een ingebouwd pakket vervangt dat pakket totdat je het verwijdert.',
       ],
     },
     sharing: {
       heading: 'Wie een deck ziet en wijzigt',
       points: [
-        'Een deck-hand-out wordt gedeeld met de spelers die het personage besturen. De GM kan dit in de instellingen verruimen.',
-        'Alleen de wizard wijzigt een deck. De hand-out wordt daaruit opnieuw getekend, dus typen in de hand-out verandert niets.',
+        'Een deck-handout wordt gedeeld met de spelers die het personage besturen. De GM kan dit in de instellingen verruimen.',
+        'Alleen de wizard wijzigt een deck. De handout wordt daaruit opnieuw getekend, dus typen in de handout verandert niets.',
         "Een speler kan alleen op knoppen drukken, tellers wijzigen en macro's maken voor personages die hij bestuurt.",
-        'Roll20 laat een Mod geen hand-outs in journaalmappen zetten. Maak een map, sleep de decks er één keer in, en ze blijven daar. Het hoofdmenu vertelt de GM welke decks erbuiten staan.',
+        'Roll20 laat een Mod geen handouts in journaalmappen zetten. Maak een map, sleep de decks er één keer in, en ze blijven daar. Het hoofdmenu vertelt de GM welke decks erbuiten staan.',
       ],
     },
     convert: {

@@ -1,7 +1,7 @@
 // Czech (Čeština).
 export default {
   welcome: {
-    body: 'ActionDeck {version} je nainstalován. Vyber token a stiskni Vytvořit deck, aby jeho postava dostala deck akčních tlačítek, nebo otevři menu.',
+    body: 'ActionDeck {version} je nainstalován. Vyber žeton a stiskni Vytvořit deck, aby jeho postava dostala deck akčních tlačítek, nebo otevři menu.',
   },
   ready: {
     body: 'ActionDeck {version} je připraven.',
@@ -53,8 +53,8 @@ export default {
     addAll: 'Přidat vše',
     convert: 'Převést řádek',
     revert: 'Vrátit řádek zpět',
-    packExport: 'Zapsat do handoutu',
-    packLoad: 'Načíst z handoutu',
+    packExport: 'Zapsat do podkladu',
+    packLoad: 'Načíst z podkladu',
     packLoadNew: 'Načíst jiný balíček',
     templates: 'Šablony řádků',
     newRow: 'Nový řádek deníku ze vzoru',
@@ -62,23 +62,23 @@ export default {
     hideReady: 'Skrýt při načtení',
   },
   menu: {
-    selected: 'Vybrané tokeny',
+    selected: 'Vybrané žetony',
     decks: 'Decky',
-    noDecks: 'Zatím žádné decky. Vyber token a použij Vytvořit deck.',
+    noDecks: 'Zatím žádné decky. Vyber žeton a použij Vytvořit deck.',
     folderMissing:
       'Chceš-li mít decky pohromadě, vytvoř v Journalu složku s názvem {folder} a přetáhni do ní tyto decky: {decks}. Roll20 nedovoluje, aby Mod přesouval položky Journalu.',
     folderOutside:
       'Zatím nejsou ve složce Journalu {folder}: {decks}. Přetáhni je tam; po překreslení tam zůstanou.',
   },
   prompts: {
-    deleteDeck: 'Smazat tento deck a jeho handout?',
+    deleteDeck: 'Smazat tento deck a jeho podklad?',
     no: 'Ne',
     yes: 'Ano',
     attrName: 'Název atributu v deníku',
     label: 'Název k zobrazení',
     command: 'Text chatu nebo příkaz k odeslání',
     group: 'Název sekce',
-    packId: 'ID balíčku jako v názvu handoutu',
+    packId: 'ID balíčku jako v názvu podkladu',
     copyTo: 'Ke které postavě tento deck zkopírovat',
     sharedName: 'Název sdíleného decku',
   },
@@ -123,7 +123,7 @@ export default {
   settings: {
     language: {
       label: 'Jazyk',
-      help: 'Jazyk nabídek a handoutů.',
+      help: 'Jazyk nabídek a podkladů.',
     },
     wizardAccess: {
       label: 'Kdo smí měnit decky',
@@ -175,8 +175,8 @@ export default {
       options: { gm: 'PJ a házející', public: 'Všichni', off: 'Nikdo' },
     },
     handoutEdit: {
-      label: 'Kdo může upravovat handout decku',
-      help: 'Úpravy textu handoutu deck nemění a při příštím překreslení se ztratí. Nejlépe ponechat na Nikdo.',
+      label: 'Kdo může upravovat podklad decku',
+      help: 'Úpravy textu podkladu deck nemění a při příštím překreslení se ztratí. Nejlépe ponechat na Nikdo.',
       options: { none: 'Nikdo', controllers: 'Ovládající hráči' },
     },
     deckFolder: {
@@ -197,33 +197,33 @@ export default {
       options: { on: 'Zapnuto', off: 'Vypnuto' },
     },
     deckName: {
-      label: 'Název handoutu decku',
-      help: 'Název handoutu každého decku. Musí obsahovat {character}.',
+      label: 'Název podkladu decku',
+      help: 'Název podkladu každého decku. Musí obsahovat {character}.',
     },
   },
   help: {
     menu: 'Otevře hlavní nabídku.',
     help: 'Zobrazí tuto nápovědu.',
     settings: 'Otevře nastavení (PJ).',
-    create: 'Vytvoří deck pro vybrané tokeny, naplněný z deníku.',
+    create: 'Vytvoří deck pro vybrané žetony, naplněný z deníku.',
     deck: 'Otevře nabídku decku postavy.',
     show: 'Ukáže tlačítka decku v chatu.',
     scan: 'Přidá tlačítko pro každý úder v deníku.',
     add: 'Přidá do decku tlačítko.',
-    rebuild: 'Překreslí handout každého decku.',
+    rebuild: 'Překreslí podklad každého decku.',
     use: 'Spustí tlačítko decku. Tohle odesílají tlačítka decku a makra.',
     adjust: 'Změní počítadlo.',
-    macro: 'Vytvoří makro nebo akci tokenu pro tlačítko decku.',
+    macro: 'Vytvoří makro nebo akci žetonu pro tlačítko decku.',
     macros: 'Vypíše makra, která ActionDeck vytvořil (PJ).',
     undo: 'Vrátí tlačítko, které bylo z decku odebráno naposledy.',
     convert:
       'Přepíše řádek deníku receptem z balíčku, takže vlastní hod deníku odešle změněnou kartu (PJ).',
     revert: 'Vrátí převedený řádek do původního stavu (PJ).',
-    pack: 'Vypíše balíčky, zapíše balíček do handoutu, načte balíček z handoutu, nebo odebere načtený balíček (PJ).',
+    pack: 'Vypíše balíčky, zapíše balíček do podkladu, načte balíček z podkladu, nebo odebere načtený balíček (PJ).',
     copy: 'Zkopíruje tlačítka decku k jiné postavě a řádky páruje podle názvu.',
     shared: 'Decky příkazových tlačítek, které nepatří žádné postavě (PJ).',
     templates:
-      'Šablony řádků: vypíše vzorové řádky s tlačítkem Vytvořit pro uvedenou postavu nebo vybrané tokeny (PJ).',
+      'Šablony řádků: vypíše vzorové řádky s tlačítkem Vytvořit pro uvedenou postavu nebo vybrané žetony (PJ).',
     templateCreate:
       'Vytvoří nový řádek deníku ze vzoru. Přidej --name, --a Popisek|odpověď a --p sekce|řádek pro to, na co se vzor ptá, a --deck yes, aby řádek dostal tlačítko v decku (PJ).',
     templateMaster:
@@ -237,18 +237,18 @@ export default {
     templateAdopt:
       'Zkopíruje existující řádek k šablonové postavě jako vzor a jeho odkazy $n nahradí zástupnými symboly (PJ).',
     templateDelete: 'Smaže řádek vytvořený ze vzoru i jeho tlačítko v decku (PJ).',
-    templateCharacter: 'Vybere postavu se vzorovými řádky; "selected" použije vybraný token (PJ).',
+    templateCharacter: 'Vybere postavu se vzorovými řádky; "selected" použije vybraný žeton (PJ).',
   },
   macro: {
     kindMacro: 'Makro',
-    kindAction: 'Akce tokenu',
+    kindAction: 'Akce žetonu',
     promptButton: 'Které tlačítko',
     promptKind: 'Vytvořit jako',
     none: 'ActionDeck zatím žádná makra nevytvořil.',
   },
   shared: {
     intro:
-      'Sdílený deck je handout s příkazovými tlačítky, který nepatří žádné postavě: deck PJ nebo deck družiny.',
+      'Sdílený deck je podklad s příkazovými tlačítky, který nepatří žádné postavě: deck PJ nebo deck družiny.',
     empty:
       'Tento sdílený deck zatím nemá žádná tlačítka. PJ je může přidat příkazem {command} shared.',
     forGm: 'Vidí: jen PJ',
@@ -256,9 +256,9 @@ export default {
   },
   packs: {
     intro:
-      'Balíček popisuje jeden deník postavy. Zapiš balíček do handoutu, abys ho mohl číst nebo měnit, a pak ho načti zpět.',
-    replaced: 'načten z handoutu místo vestavěného',
-    loaded: 'načten z handoutu',
+      'Balíček popisuje jeden deník postavy. Zapiš balíček do podkladu, abys ho mohl číst nebo měnit, a pak ho načti zpět.',
+    replaced: 'načten z podkladu místo vestavěného',
+    loaded: 'načten z podkladu',
   },
   templates: {
     title: 'Šablony řádků',
@@ -293,7 +293,7 @@ export default {
     noMasters:
       'Postava {character} zatím nemá žádné vzorové řádky. Přidej do jejího deníku řádek a dej mu název, který začíná na {prefix}.',
     selectTarget:
-      'Vyber token postavy, která má nový řádek dostat, a pak znovu stiskni Šablony řádků.',
+      'Vyber žeton postavy, která má nový řádek dostat, a pak znovu stiskni Šablony řádků.',
     createOn: 'Nový řádek u postavy {character}',
     noRowsToPick: 'žádné řádky {section}',
     noRows: 'Ze vzorů zatím nebyly vytvořeny žádné řádky.',
@@ -314,7 +314,7 @@ export default {
     adoptSelf: 'Nahrazené odkazy na samotný řádek: {count}.',
     adoptLinked: 'Nahrazené odkazy na propojené řádky: {list}.',
     adoptLeft: 'Ponecháno, jak je napsáno:',
-    useSelected: 'Použít postavu vybraného tokenu',
+    useSelected: 'Použít postavu vybraného žetonu',
     nameIt: 'Napsat jméno postavy',
     details: 'Podrobnosti',
     create: 'Vytvořit',
@@ -343,7 +343,7 @@ export default {
       noRow: 'Tato postava v té sekci takový řádek nemá.',
       noMaster: 'Vzorový řádek nenalezen. Uveď ho jako Postava|sekce|Název řádku.',
       noNameField: 'Tento řádek nemá pole názvu, které tento Mod zná.',
-      noTarget: 'Vyber token, který představuje postavu, nebo ji uveď pomocí --to.',
+      noTarget: 'Vyber žeton, který představuje postavu, nebo ji uveď pomocí --to.',
       noName: 'Nový řádek potřebuje název. Přidej --name.',
       missing: 'Ještě chybí: {missing}.',
       badPick: 'Řádek vybraný pro {picks} není u postavy {character}.',
@@ -373,7 +373,7 @@ export default {
     macroNotAllowed: 'PJ hráčům nepovolil vytvářet makra.',
     macroFailed: 'Roll20 makro nevytvořil.',
     noCharacter: 'Žádná postava nenalezena.',
-    noCharacterHint: 'Vyber token, který představuje postavu, nebo zadej jméno postavy.',
+    noCharacterHint: 'Vyber žeton, který představuje postavu, nebo zadej jméno postavy.',
     cannotAdd: 'Tohle se nepodařilo přidat.',
     gmOnly: 'Tohle může udělat jen PJ.',
     badSetting: 'Tohle není platné nastavení ani hodnota.',
@@ -382,24 +382,24 @@ export default {
     noPack: 'Balíček s tímto ID neexistuje.',
     badPack: 'Balíček se nepodařilo načíst: {problem}.',
     badPackHint:
-      'Handout se musí jmenovat ActionDeck Pack - <id> a obsahovat balíček ve formátu JSON.',
+      'Podklad se musí jmenovat ActionDeck Pack - <id> a obsahovat balíček ve formátu JSON.',
   },
   messages: {
-    readyHint: 'Vyber token a napiš {command}, abys vytvořil jeho deck.',
+    readyHint: 'Vyber žeton a napiš {command}, abys vytvořil jeho deck.',
     ammoNone: '{item}: nic nezbývá.',
     ammoUsed: '{item}: použito 1. Zbývá {left}.',
     sentToGm: 'Tvůj hod byl pošeptán PJ.',
     atLimit: '{name} už má hodnotu {value}.',
     adjusted: '{name}: {value}',
     macroMade: 'Makro {name} vytvořeno. Najdeš ho na kartě Kolekce, kde můžeš zaškrtnout V liště.',
-    actionMade: 'Akce tokenu {name} přidána k postavě {character}. Uvidíš ji, když vybereš token.',
+    actionMade: 'Akce žetonu {name} přidána k postavě {character}. Uvidíš ji, když vybereš žeton.',
     rebuilt: 'Překreslené decky: {count}.',
     scanned: 'Přidaná tlačítka: {count}.',
     added: 'Přidáno: {name}.',
     deleted: 'Deck postavy {character} byl smazán.',
     converted: 'Převedeno: {name}. Vrátit to můžeš tlačítkem Vrátit řádek zpět.',
     reverted: 'Vráceno do původního stavu: {name}.',
-    packExported: 'Balíček je v handoutu {name}.',
+    packExported: 'Balíček je v podkladu {name}.',
     packLoaded: 'Balíček načten: {name}.',
     rowAdded: 'Do decku postavy {character} přidáno: {name}.',
     rowFound: 'Postava {character} má v deníku nový řádek: {name}.',
@@ -474,7 +474,7 @@ export default {
     traitsOnTheirOwnLineAttackButtonsByRowID:
       'Rysy na vlastním řádku, tlačítka útoku podle ID řádku',
     resources: 'Zdroje',
-    noHandout: 'žádný handout',
+    noHandout: 'žádný podklad',
     notAnObject: 'není objekt',
   },
   handout: {
@@ -482,14 +482,14 @@ export default {
     subtitle: 'Stream Deck pro tvůj deník postavy',
     overview: {
       heading: 'Přehled',
-      body: 'ActionDeck dá každé postavě handout v Journalu plný tlačítek: její deck. Představ si Stream Deck: každé tlačítko udělá jedním stiskem celou práci. Tlačítko může odeslat kartu útoku sestavenou z aktuálního deníku, spustit některý z vlastních hodů deníku, změnit počítadlo, třeba Body hrdinství, nebo odeslat libovolný příkaz chatu. Hráči, kteří postavu ovládají, vidí deck ve svém Journalu.',
+      body: 'ActionDeck dá každé postavě podklad v Journalu plný tlačítek: její deck. Představ si Stream Deck: každé tlačítko udělá jedním stiskem celou práci. Tlačítko může odeslat kartu útoku sestavenou z aktuálního deníku, spustit některý z vlastních hodů deníku, změnit počítadlo, třeba Body hrdinství, nebo odeslat libovolný příkaz chatu. Hráči, kteří postavu ovládají, vidí deck ve svém Journalu.',
     },
     quickStart: {
       heading: 'Rychlý start',
       steps: [
-        'Vyber token postavy a napiš !actiondeck.',
+        'Vyber žeton postavy a napiš !actiondeck.',
         'Stiskni Vytvořit deck. ActionDeck přidá tlačítko pro každý úder v deníku.',
-        'Stiskni Otevřít deck. Nech handout otevřený vedle mapy a házej stiskem jeho tlačítek.',
+        'Stiskni Otevřít deck. Nech podklad otevřený vedle mapy a házej stiskem jeho tlačítek.',
         'Pomocí Přidat tlačítko přidáš kouzla, alchymistické předměty, akce, ověření, počítadla a příkazová tlačítka. Přidat vše vezme celou sekci.',
         'Pomocí Upravit vedle tlačítka ho přejmenuješ, přesuneš nebo zvolíš munici, kterou spotřebovává.',
       ],
@@ -512,7 +512,7 @@ export default {
       heading: 'Makra',
       points: [
         'Stiskni Vytvořit makro Action Deck dole v decku a vyber tlačítko ze seznamu.',
-        'Zvol Makro pro svou lištu maker, nebo Akce tokenu, aby bylo vidět, když je token vybraný.',
+        'Zvol Makro pro svou lištu maker, nebo Akce žetonu, aby bylo vidět, když je žeton vybraný.',
         'Makro spouští tlačítko decku, takže funguje dál, i když tlačítko přejmenuješ nebo přesuneš.',
       ],
     },
@@ -520,18 +520,18 @@ export default {
       heading: 'Balíčky a jiné deníky',
       points: [
         'Vše, co ActionDeck o deníku postavy ví, je v balíčku: jeho sekce, jeho tlačítka hodů a jeho počítadla.',
-        'Napiš !actiondeck pack list (PJ). Zapsat do handoutu uloží balíček jako JSON do handoutu s názvem ActionDeck Pack - <id>.',
-        'Změň JSON, nebo napiš nový balíček pro jiný deník, a pak stiskni Načíst z handoutu.',
+        'Napiš !actiondeck pack list (PJ). Zapsat do podkladu uloží balíček jako JSON do podkladu s názvem ActionDeck Pack - <id>.',
+        'Změň JSON, nebo napiš nový balíček pro jiný deník, a pak stiskni Načíst z podkladu.',
         'Načtený balíček se stejným ID jako vestavěný balíček ho nahradí, dokud ho neodebereš.',
       ],
     },
     sharing: {
       heading: 'Kdo deck vidí a mění',
       points: [
-        'Handout decku se sdílí s hráči, kteří postavu ovládají. PJ to může v nastavení rozšířit.',
-        'Deck se mění jen přes nabídku v chatu. Handout se podle ní překresluje, takže psaní do handoutu nic nezmění.',
+        'Podklad decku se sdílí s hráči, kteří postavu ovládají. PJ to může v nastavení rozšířit.',
+        'Deck se mění jen přes nabídku v chatu. Podklad se podle ní překresluje, takže psaní do podkladu nic nezmění.',
         'Hráč může mačkat tlačítka, měnit počítadla a vytvářet makra jen u postav, které ovládá.',
-        'Roll20 nedovoluje, aby Mod vkládal handouty do složek Journalu. Vytvoř složku, jednou do ní decky přetáhni a zůstanou tam. Hlavní nabídka řekne PJ, které decky jsou mimo ni.',
+        'Roll20 nedovoluje, aby Mod vkládal podklady do složek Journalu. Vytvoř složku, jednou do ní decky přetáhni a zůstanou tam. Hlavní nabídka řekne PJ, které decky jsou mimo ni.',
       ],
     },
     convert: {
@@ -547,7 +547,7 @@ export default {
       points: [
         'Šablona řádku vytvoří v deníku postavy nový řádek podle vzorového řádku a vyplní všechna jeho pole. Sestav úder, útok bombou nebo kouzlo jednou a pak je jedním tlačítkem vytvoř u kterékoli postavy.',
         'Vzor je obyčejný řádek napsaný do deníku postavy, kterou si k tomu účelu držíš, v kterékoli opakovací sekci. Dej mu název, který začíná na Master.',
-        'Napiš !actiondeck templates (PJ), jednou vyber tuto postavu, vyber token, který má řádek dostat, a stiskni Vytvořit. Nabídka decku má stejné tlačítko: Nový řádek deníku ze vzoru.',
+        'Napiš !actiondeck templates (PJ), jednou vyber tuto postavu, vyber žeton, který má řádek dostat, a stiskni Vytvořit. Nabídka decku má stejné tlačítko: Nový řádek deníku ze vzoru.',
         'Pole kopíruje Mod a nikdy neprocházejí chatem, takže kódy Roll20 v nich dorazí beze změny: text šablony jako }} {{info10_name=Traits}}, volání atributů, inline hody i znak >.',
         'Každé pole se zapisuje tak, aby proběhly vlastní výpočty deníku. Balíček říká, která pole se nechávají k vyplnění deníku. Deník Pathfinder Second Edition nepřepočítá řádek, který zapsal Mod, takže se v tomto deníku kopíruje každé pole vzoru, včetně vzorců hodů.',
         'Vzor se může ptát na hodnoty a na řádek, se kterým se má spárovat, třeba na bombu, ze které čte útok bombou. Na každou věc se tě zeptá jednou. Podrobnosti u vzoru ukážou, na co se ptá, a umožní pojmenovat nové řádky podle vybraného řádku.',

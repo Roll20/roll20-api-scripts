@@ -1,7 +1,7 @@
 // Finnish (Suomi).
 export default {
   welcome: {
-    body: 'ActionDeck {version} on asennettu. Valitse tokeni ja paina Luo pakka, niin sen hahmo saa pakan toimintopainikkeita, tai avaa valikko.',
+    body: 'ActionDeck {version} on asennettu. Valitse token ja paina Luo pakka, niin sen hahmo saa pakan toimintopainikkeita, tai avaa valikko.',
   },
   ready: {
     body: 'ActionDeck {version} on valmis.',
@@ -64,7 +64,7 @@ export default {
   menu: {
     selected: 'Valitut tokenit',
     decks: 'Pakat',
-    noDecks: 'Pakkoja ei vielä ole. Valitse tokeni ja käytä Luo pakka -painiketta.',
+    noDecks: 'Pakkoja ei vielä ole. Valitse token ja käytä Luo pakka -painiketta.',
     folderMissing:
       'Jos haluat pitää pakat yhdessä, tee päiväkirjaan kansio nimeltä {folder} ja vedä siihen nämä pakat: {decks}. Roll20 ei anna Modin siirtää päiväkirjan kohteita.',
     folderOutside:
@@ -85,7 +85,8 @@ export default {
   deck: {
     stale: 'ei enää lomakkeella',
     ungrouped: 'Painikkeet',
-    empty: 'Tässä pakassa ei ole vielä painikkeita. PJ voi lisätä niitä komennolla {command}.',
+    empty:
+      'Tässä pakassa ei ole vielä painikkeita. Pelinjohtaja voi lisätä niitä komennolla {command}.',
     footer: 'Hallitse pakkoja kirjoittamalla {command}.',
   },
   wizard: {
@@ -127,18 +128,18 @@ export default {
     },
     wizardAccess: {
       label: 'Kuka saa muuttaa pakkoja',
-      help: 'Vain PJ tai myös pelaajat niiden hahmojen osalta, joita he ohjaavat.',
-      options: { gm: 'Vain PJ', players: 'PJ ja hahmoa ohjaavat pelaajat' },
+      help: 'Vain pelinjohtaja tai myös pelaajat niiden hahmojen osalta, joita he ohjaavat.',
+      options: { gm: 'Vain pelinjohtaja', players: 'Pelinjohtaja ja hahmoa ohjaavat pelaajat' },
     },
     macroAccess: {
       label: 'Kuka saa luoda makroja',
-      help: 'Vain PJ tai myös pelaajat niiden hahmojen osalta, joita he ohjaavat.',
-      options: { gm: 'Vain PJ', players: 'PJ ja hahmoa ohjaavat pelaajat' },
+      help: 'Vain pelinjohtaja tai myös pelaajat niiden hahmojen osalta, joita he ohjaavat.',
+      options: { gm: 'Vain pelinjohtaja', players: 'Pelinjohtaja ja hahmoa ohjaavat pelaajat' },
     },
     visibility: {
       label: 'Kuka näkee kortit',
-      help: 'Noudata lomakkeen omaa kuiskausasetusta, näytä kaikille tai kuiskaa PJ:lle.',
-      options: { sheet: 'Lomakkeen mukaan', public: 'Kaikki', gm: 'Vain PJ' },
+      help: 'Noudata lomakkeen omaa kuiskausasetusta, näytä kaikille tai kuiskaa pelinjohtajalle.',
+      options: { sheet: 'Lomakkeen mukaan', public: 'Kaikki', gm: 'Vain pelinjohtaja' },
     },
     speakAs: {
       label: 'Kortit lähetetään nimellä',
@@ -157,8 +158,8 @@ export default {
     },
     deckSync: {
       label: 'Uudet rivit lomakkeella',
-      help: 'Kun uusi hyökkäys tai loitsu ilmestyy osioon, jota pakka jo käyttää: kysy PJ:ltä, lisää painike tai älä tee mitään.',
-      options: { ask: 'Kysy PJ:ltä', auto: 'Lisää painike', off: 'Älä tee mitään' },
+      help: 'Kun uusi hyökkäys tai loitsu ilmestyy osioon, jota pakka jo käyttää: kysy pelinjohtajalta, lisää painike tai älä tee mitään.',
+      options: { ask: 'Kysy pelinjohtajalta', auto: 'Lisää painike', off: 'Älä tee mitään' },
     },
     deckSharing: {
       label: 'Kuka näkee pakan',
@@ -171,8 +172,8 @@ export default {
     },
     outcomes: {
       label: 'Kenelle kerrotaan kohteeseen tehdyn heiton tulos',
-      help: 'Kun painike kysyy kohdetta, ActionDeck vertaa heittoa kohteen puolustukseen. Kerro PJ:lle ja heittäjälle, kerro kaikille tai älä kerro kenellekään. Puolustusta ei näytetä koskaan.',
-      options: { gm: 'PJ ja heittäjä', public: 'Kaikki', off: 'Ei kukaan' },
+      help: 'Kun painike kysyy kohdetta, ActionDeck vertaa heittoa kohteen puolustukseen. Kerro pelinjohtajalle ja heittäjälle, kerro kaikille tai älä kerro kenellekään. Puolustusta ei näytetä koskaan.',
+      options: { gm: 'Pelinjohtaja ja heittäjä', public: 'Kaikki', off: 'Ei kukaan' },
     },
     handoutEdit: {
       label: 'Kuka voi muokata pakan monistetta',
@@ -181,7 +182,7 @@ export default {
     },
     deckFolder: {
       label: 'Päiväkirjan kansio pakoille',
-      help: 'Päiväkirjan kansio, jossa pidät pakkoja. ActionDeck kertoo PJ:lle, mitkä pakat ovat sen ulkopuolella. Jätä tyhjäksi, jos kansiota ei ole.',
+      help: 'Päiväkirjan kansio, jossa pidät pakkoja. ActionDeck kertoo pelinjohtajalle, mitkä pakat ovat sen ulkopuolella. Jätä tyhjäksi, jos kansiota ei ole.',
     },
     templateCharacter: {
       label: 'Hahmo jolla pohjarivit ovat',
@@ -193,7 +194,7 @@ export default {
     },
     showReadyMessage: {
       label: 'Näytä valmis-viesti käynnistyksessä',
-      help: 'Kuiskaa PJ:lle lyhyen kortin, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun API-hiekkalaatikko käynnistyy. Oletuksena pois.',
+      help: 'Kuiskaa pelinjohtajalle lyhyen kortin, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun API-hiekkalaatikko käynnistyy. Oletuksena pois.',
       options: { on: 'Päällä', off: 'Pois' },
     },
     deckName: {
@@ -204,7 +205,7 @@ export default {
   help: {
     menu: 'Avaa päävalikko.',
     help: 'Näytä tämä ohje.',
-    settings: 'Avaa asetukset (PJ).',
+    settings: 'Avaa asetukset (pelinjohtaja).',
     create: 'Luo valituille tokeneille pakka, joka täytetään lomakkeelta.',
     deck: 'Avaa hahmon pakkavalikko.',
     show: 'Näytä pakan painikkeet chatissa.',
@@ -213,46 +214,46 @@ export default {
     rebuild: 'Piirrä jokaisen pakan moniste uudelleen.',
     use: 'Suorita pakan painike. Pakan painikkeet ja makrot lähettävät tämän.',
     adjust: 'Muuta laskuria.',
-    macro: 'Luo makro tai tokenitoiminto pakan painikkeelle.',
-    macros: 'Luettele ActionDeckin tekemät makrot (PJ).',
+    macro: 'Luo makro tai token-toiminto pakan painikkeelle.',
+    macros: 'Luettele ActionDeckin tekemät makrot (pelinjohtaja).',
     undo: 'Palauta pakasta viimeksi poistettu painike.',
     convert:
-      'Kirjoita lomakkeen rivi uudelleen paketin reseptillä, jolloin lomakkeen oma heitto lähettää muutetun kortin (PJ).',
-    revert: 'Palauta muunnettu rivi ennalleen (PJ).',
-    pack: 'Luettele paketit, kirjoita paketti monisteeseen, lataa paketti monisteesta tai poista ladattu paketti (PJ).',
+      'Kirjoita lomakkeen rivi uudelleen paketin reseptillä, jolloin lomakkeen oma heitto lähettää muutetun kortin (pelinjohtaja).',
+    revert: 'Palauta muunnettu rivi ennalleen (pelinjohtaja).',
+    pack: 'Luettele paketit, kirjoita paketti monisteeseen, lataa paketti monisteesta tai poista ladattu paketti (pelinjohtaja).',
     copy: 'Kopioi pakan painikkeet toiselle hahmolle; rivit yhdistetään nimen perusteella.',
-    shared: 'Komentopainikkeiden pakat, jotka eivät kuulu millekään hahmolle (PJ).',
+    shared: 'Komentopainikkeiden pakat, jotka eivät kuulu millekään hahmolle (pelinjohtaja).',
     templates:
-      'Rivimallit: luettele pohjarivit ja näytä Luo-painike nimetylle hahmolle tai valituille tokeneille (PJ).',
+      'Rivimallit: luettele pohjarivit ja näytä Luo-painike nimetylle hahmolle tai valituille tokeneille (pelinjohtaja).',
     templateCreate:
-      'Tee uusi lomakerivi pohjarivistä. Lisää --name, --a Otsikko|vastaus ja --p osio|rivi sen mukaan, mitä pohjarivi kysyy, ja --deck yes, jos haluat riville pakan painikkeen (PJ).',
+      'Tee uusi lomakerivi pohjarivistä. Lisää --name, --a Otsikko|vastaus ja --p osio|rivi sen mukaan, mitä pohjarivi kysyy, ja --deck yes, jos haluat riville pakan painikkeen (pelinjohtaja).',
     templateMaster:
-      'Näytä pohjarivi: mitä se kopioi, kysyy ja ohittaa. --name määrää, miten uudet rivit nimetään (ask, from <section> tai kaava), --skip lomakkeelle jätettävät kentät (PJ).',
+      'Näytä pohjarivi: mitä se kopioi, kysyy ja ohittaa. --name määrää, miten uudet rivit nimetään (ask, from <section> tai kaava), --skip lomakkeelle jätettävät kentät (pelinjohtaja).',
     templateMasterCalc:
-      'Antaa kentälle tekstin, jonka pohjarivi laskee jokaiselle uudelle riville; se säilytetään pohjarivin asetuksissa, missä lomake ei voi korvata sitä. Kirjoita nimet %%calc:…%% sisällä sellaisenaan, esimerkiksi level+2. Tyhjä teksti poistaa sen. --calc-from ja toinen pohjarivi kopioi sen pohjarivin laskut; --calc-store siirtää itse riville kirjoitetut laskutoimitukset (PJ).',
-    templateRows: 'Luettele pohjariveistä tehdyt rivit (PJ).',
-    templateReapply: 'Vie muutettu pohjarivi jokaiselle siitä tehdylle riville (PJ).',
-    templatePreview: 'Näytä, mitä päivitys muuttaisi, muuttamatta mitään (PJ).',
-    templateForce: 'Päivitä yksi rivi ja korvaa käsin muutetut kentät (PJ).',
+      'Antaa kentälle tekstin, jonka pohjarivi laskee jokaiselle uudelle riville; se säilytetään pohjarivin asetuksissa, missä lomake ei voi korvata sitä. Kirjoita nimet %%calc:…%% sisällä sellaisenaan, esimerkiksi level+2. Tyhjä teksti poistaa sen. --calc-from ja toinen pohjarivi kopioi sen pohjarivin laskut; --calc-store siirtää itse riville kirjoitetut laskutoimitukset (pelinjohtaja).',
+    templateRows: 'Luettele pohjariveistä tehdyt rivit (pelinjohtaja).',
+    templateReapply: 'Vie muutettu pohjarivi jokaiselle siitä tehdylle riville (pelinjohtaja).',
+    templatePreview: 'Näytä, mitä päivitys muuttaisi, muuttamatta mitään (pelinjohtaja).',
+    templateForce: 'Päivitä yksi rivi ja korvaa käsin muutetut kentät (pelinjohtaja).',
     templateAdopt:
-      'Kopioi olemassa oleva rivi mallihahmolle pohjariviksi ja vaihda sen $n-viittaukset paikkamerkeiksi (PJ).',
-    templateDelete: 'Poista pohjarivistä tehty rivi ja sen pakan painike (PJ).',
+      'Kopioi olemassa oleva rivi mallihahmolle pohjariviksi ja vaihda sen $n-viittaukset paikkamerkeiksi (pelinjohtaja).',
+    templateDelete: 'Poista pohjarivistä tehty rivi ja sen pakan painike (pelinjohtaja).',
     templateCharacter:
-      'Valitse hahmo, jolla pohjarivit ovat; "selected" käyttää valittua tokenia (PJ).',
+      'Valitse hahmo, jolla pohjarivit ovat; "selected" käyttää valittua tokenia (pelinjohtaja).',
   },
   macro: {
     kindMacro: 'Makro',
-    kindAction: 'Tokenitoiminto',
+    kindAction: 'Token-toiminto',
     promptButton: 'Mikä painike',
     promptKind: 'Luo muodossa',
     none: 'ActionDeck ei ole vielä tehnyt makroja.',
   },
   shared: {
     intro:
-      'Yhteinen pakka on komentopainikkeiden moniste, joka ei kuulu millekään hahmolle: PJ:n pakka tai ryhmän pakka.',
+      'Yhteinen pakka on komentopainikkeiden moniste, joka ei kuulu millekään hahmolle: pelinjohtajan pakka tai ryhmän pakka.',
     empty:
-      'Tässä yhteisessä pakassa ei ole vielä painikkeita. PJ voi lisätä niitä komennolla {command} shared.',
-    forGm: 'Näkyy: vain PJ:lle',
+      'Tässä yhteisessä pakassa ei ole vielä painikkeita. Pelinjohtaja voi lisätä niitä komennolla {command} shared.',
+    forGm: 'Näkyy: vain pelinjohtajalle',
     forAll: 'Näkyy: kaikille pelaajille',
   },
   packs: {
@@ -294,7 +295,7 @@ export default {
     noMasters:
       'Hahmolla {character} ei ole vielä pohjarivejä. Lisää sen lomakkeelle rivi ja anna sille nimi, jonka alussa on {prefix}.',
     selectTarget:
-      'Valitse sen hahmon tokeni, jolle uusi rivi tehdään, ja paina sitten uudelleen Rivimallit.',
+      'Valitse sen hahmon token, jolle uusi rivi tehdään, ja paina sitten uudelleen Rivimallit.',
     createOn: 'Uusi rivi hahmolle {character}',
     noRowsToPick: 'ei rivejä osiossa {section}',
     noRows: 'Pohjariveistä ei ole vielä tehty rivejä.',
@@ -344,7 +345,7 @@ export default {
       noRow: 'Tuolla hahmolla ei ole sellaista riviä siinä osiossa.',
       noMaster: 'Pohjariviä ei löytynyt. Anna se muodossa Hahmo|osio|Rivin nimi.',
       noNameField: 'Tuolla rivillä ei ole nimikenttää, jonka tämä Mod tuntee.',
-      noTarget: 'Valitse tokeni, joka edustaa hahmoa, tai nimeä hahmo valitsimella --to.',
+      noTarget: 'Valitse token, joka edustaa hahmoa, tai nimeä hahmo valitsimella --to.',
       noName: 'Uusi rivi tarvitsee nimen. Lisää --name.',
       missing: 'Vielä tarvitaan: {missing}.',
       badPick: 'Kohtaan {picks} valittu rivi ei ole hahmolla {character}.',
@@ -372,12 +373,12 @@ export default {
     stale: '{name} ei ole enää lomakkeella.',
     noLayout: 'ActionDeckillä ei ole korttipohjaa tämänlajiselle painikkeelle.',
     badAdjust: 'Käytä laskuriin arvoa +1, -1 tai =3.',
-    macroNotAllowed: 'PJ ei ole antanut pelaajille lupaa luoda makroja.',
+    macroNotAllowed: 'Pelinjohtaja ei ole antanut pelaajille lupaa luoda makroja.',
     macroFailed: 'Roll20 ei suostunut luomaan makroa.',
     noCharacter: 'Hahmoa ei löytynyt.',
-    noCharacterHint: 'Valitse tokeni, joka edustaa hahmoa, tai anna hahmon nimi.',
+    noCharacterHint: 'Valitse token, joka edustaa hahmoa, tai anna hahmon nimi.',
     cannotAdd: 'Sitä ei voitu lisätä.',
-    gmOnly: 'Vain PJ voi tehdä sen.',
+    gmOnly: 'Vain pelinjohtaja voi tehdä sen.',
     badSetting: 'Se ei ole kelvollinen asetus tai arvo.',
     unknown: 'Tuntematon komento. Kirjoita {command} help.',
     cannotConvert: 'Tuota riviä ei voi muuntaa, tai se on jo muunnettu.',
@@ -387,16 +388,16 @@ export default {
       'Monisteen nimen on oltava ActionDeck Pack - <id>, ja sen on sisällettävä paketti JSON-muodossa.',
   },
   messages: {
-    readyHint: 'Valitse tokeni ja luo sen pakka kirjoittamalla {command}.',
+    readyHint: 'Valitse token ja luo sen pakka kirjoittamalla {command}.',
     ammoNone: '{item}: ei yhtään jäljellä.',
     ammoUsed: '{item}: käytetty 1. Jäljellä {left}.',
-    sentToGm: 'Heittosi kuiskattiin PJ:lle.',
+    sentToGm: 'Heittosi kuiskattiin pelinjohtajalle.',
     atLimit: '{name} on jo arvossa {value}.',
     adjusted: '{name}: {value}',
     macroMade:
       'Makro {name} luotu. Löydät sen Kokoelma-välilehdeltä, jossa voit valita kohdan Palkissa.',
     actionMade:
-      'Tokenitoiminto {name} lisätty hahmolle {character}. Näet sen, kun valitset tokenin.',
+      'Token-toiminto {name} lisätty hahmolle {character}. Näet sen, kun valitset tokenin.',
     rebuilt: 'Pakkoja piirretty uudelleen: {count}.',
     scanned: 'Painikkeita lisätty: {count}.',
     added: 'Lisätty: {name}.',
@@ -491,7 +492,7 @@ export default {
     quickStart: {
       heading: 'Pika-aloitus',
       steps: [
-        'Valitse hahmon tokeni ja kirjoita !actiondeck.',
+        'Valitse hahmon token ja kirjoita !actiondeck.',
         'Paina Luo pakka. ActionDeck lisää painikkeen jokaiselle lomakkeen iskulle.',
         'Paina Avaa pakka. Pidä moniste auki kartan vieressä ja heitä painamalla sen painikkeita.',
         'Lisää painike -toiminnolla lisäät loitsuja, alkemiaesineitä, toimintoja, tarkistuksia, laskureita ja komentopainikkeita. Lisää kaikki ottaa koko osion.',
@@ -509,14 +510,14 @@ export default {
         'Poistitko painikkeen vahingossa? Käytä pakkavalikon Kumoa poisto -painiketta.',
         'Hyökkäyspainike voi kysyä kohdetta. ActionDeck kertoo silloin, oliko se osuma vai huti, näyttämättä kohteen puolustusta.',
         'Kopioi hahmolle... kopioi pakan toiselle hahmolle ja yhdistää hyökkäykset ja loitsut nimen perusteella.',
-        'Yhteisissä pakoissa on komentopainikkeita PJ:lle tai koko ryhmälle.',
+        'Yhteisissä pakoissa on komentopainikkeita pelinjohtajalle tai koko ryhmälle.',
       ],
     },
     macros: {
       heading: 'Makrot',
       points: [
         'Paina pakan alaosassa Luo Action Deck -makro ja valitse painike luettelosta.',
-        'Valitse Makro, jos haluat sen makropalkkiisi, tai Tokenitoiminto, jos haluat nähdä sen, kun tokeni on valittuna.',
+        'Valitse Makro, jos haluat sen makropalkkiisi, tai Token-toiminto, jos haluat nähdä sen, kun token on valittuna.',
         'Makro suorittaa pakan painikkeen, joten se toimii edelleen, kun painike nimetään uudelleen tai siirretään.',
       ],
     },
@@ -524,7 +525,7 @@ export default {
       heading: 'Paketit ja muut lomakkeet',
       points: [
         'Kaikki, mitä ActionDeck tietää hahmolomakkeesta, on paketissa: sen osiot, heittopainikkeet ja laskurit.',
-        'Kirjoita !actiondeck pack list (PJ). Kirjoita monisteeseen tallentaa paketin JSON-muodossa monisteeseen nimeltä ActionDeck Pack - <id>.',
+        'Kirjoita !actiondeck pack list (pelinjohtaja). Kirjoita monisteeseen tallentaa paketin JSON-muodossa monisteeseen nimeltä ActionDeck Pack - <id>.',
         'Muuta JSON-tekstiä tai kirjoita uusi paketti toiselle lomakkeelle ja paina sitten Lataa monisteesta.',
         'Ladattu paketti, jolla on sama tunnus kuin sisäänrakennetulla paketilla, korvaa sen, kunnes poistat sen.',
       ],
@@ -532,17 +533,17 @@ export default {
     sharing: {
       heading: 'Kuka näkee pakan ja muuttaa sitä',
       points: [
-        'Pakan moniste jaetaan hahmoa ohjaaville pelaajille. PJ voi laajentaa tätä asetuksissa.',
+        'Pakan moniste jaetaan hahmoa ohjaaville pelaajille. Pelinjohtaja voi laajentaa tätä asetuksissa.',
         'Pakkaa muutetaan vain chatin valikoilla. Moniste piirretään pakan pohjalta uudelleen, joten monisteeseen kirjoittaminen ei muuta mitään.',
         'Pelaaja voi painaa painikkeita, muuttaa laskureita ja tehdä makroja vain ohjaamilleen hahmoille.',
-        'Roll20 ei anna Modin siirtää monisteita päiväkirjan kansioihin. Tee kansio ja vedä pakat siihen kerran, niin ne pysyvät siellä. Päävalikko kertoo PJ:lle, mitkä pakat ovat sen ulkopuolella.',
+        'Roll20 ei anna Modin siirtää monisteita päiväkirjan kansioihin. Tee kansio ja vedä pakat siihen kerran, niin ne pysyvät siellä. Päävalikko kertoo pelinjohtajalle, mitkä pakat ovat sen ulkopuolella.',
       ],
     },
     convert: {
       heading: 'Lomakkeen rivien muuntaminen',
       points: [
         'Paketissa voi olla reseptejä, jotka kirjoittavat rivin kentät uudelleen, jolloin lomakkeen oma heittopainike lähettää muutetun kortin.',
-        'Avaa painike Muokkaa-painikkeella ja paina Muunna rivi (PJ). Palauta rivi palauttaa kentät täsmälleen ennalleen.',
+        'Avaa painike Muokkaa-painikkeella ja paina Muunna rivi (pelinjohtaja). Palauta rivi palauttaa kentät täsmälleen ennalleen.',
         'ActionDeck-kortit eivät tarvitse tätä. Se on niille, jotka heittävät myös lomakkeelta.',
       ],
     },
@@ -551,7 +552,7 @@ export default {
       points: [
         'Rivimalli tekee hahmolomakkeelle uuden rivin pohjarivistä niin, että jokainen kenttä on täytetty. Rakenna isku, pommihyökkäys tai loitsu kerran ja tee se sitten mille tahansa hahmolle yhdellä painikkeella.',
         'Pohjarivi on tavallinen rivi, joka kirjoitetaan tätä varten pidettävän hahmon lomakkeelle mihin tahansa toistuvaan osioon. Anna sille nimi, joka alkaa sanalla Master.',
-        'Kirjoita !actiondeck templates (PJ), valitse kyseinen hahmo kerran, valitse tokeni, jolle rivi tehdään, ja paina Luo. Pakkavalikossa on sama painike: Uusi lomakerivi pohjarivistä.',
+        'Kirjoita !actiondeck templates (pelinjohtaja), valitse kyseinen hahmo kerran, valitse token, jolle rivi tehdään, ja paina Luo. Pakkavalikossa on sama painike: Uusi lomakerivi pohjarivistä.',
         'Mod kopioi kentät, eivätkä ne kulje chatin kautta, joten niissä olevat Roll20-koodit saapuvat muuttumattomina: malliteksti, kuten }} {{info10_name=Traits}}, attribuuttikutsut, upotetut heitot ja merkki >.',
         'Jokainen kenttä kirjoitetaan niin, että lomakkeen omat laskelmat toimivat. Paketti kertoo, mitkä kentät jätetään lomakkeen täytettäviksi. Pathfinder 2. laitoksen lomake ei laske uudelleen riviä, jonka Mod on kirjoittanut, joten sillä lomakkeella kopioidaan pohjarivin jokainen kenttä, myös heittokaavat.',
         'Pohjarivi voi kysyä arvoja sekä riviä, jonka pariksi se tulee, esimerkiksi pommia, josta pommihyökkäys lukee tietonsa. Sinulta kysytään kutakin kerran. Pohjarivin Tiedot näyttää, mitä se kysyy, ja antaa nimetä uudet rivit valitun rivin mukaan.',
@@ -590,17 +591,17 @@ export default {
     },
     settings: {
       heading: 'Asetukset',
-      intro: 'Vain PJ voi muuttaa asetuksia.',
+      intro: 'Vain pelinjohtaja voi muuttaa asetuksia.',
       colKey: 'Asetus',
       colDesc: 'Mitä se tekee',
     },
     languages: {
       heading: 'Kielet',
-      body: 'ActionDeck puhuu näitä kieliä. PJ valitsee kielen asetuksista. Myös sisäänrakennettujen pakettien painikkeiden, osioiden ja taitojen nimet on käännetty; lomakkeelta ja PJ:n omasta paketista tulevat nimet näytetään sellaisinaan.',
+      body: 'ActionDeck puhuu näitä kieliä. Pelinjohtaja valitsee kielen asetuksista. Myös sisäänrakennettujen pakettien painikkeiden, osioiden ja taitojen nimet on käännetty; lomakkeelta ja pelinjohtajan omasta paketista tulevat nimet näytetään sellaisinaan.',
       colLanguage: 'Kieli',
       colNative: 'Oma nimi',
       colCode: 'Koodi',
-      switch: 'PJ voi vaihtaa kieltä napsauttamalla sen koodia.',
+      switch: 'Pelinjohtaja voi vaihtaa kieltä napsauttamalla sen koodia.',
     },
     credits: {
       heading: 'Tekijät',

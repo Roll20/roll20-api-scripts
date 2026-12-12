@@ -53,8 +53,8 @@ export default {
     addAll: 'Aggiungi tutto',
     convert: 'Converti riga',
     revert: 'Ripristina riga',
-    packExport: 'Scrivi su handout',
-    packLoad: 'Carica da handout',
+    packExport: 'Scrivi su dispensa',
+    packLoad: 'Carica da dispensa',
     packLoadNew: 'Carica un altro pacchetto',
     templates: 'Modelli di riga',
     newRow: 'Nuova riga di scheda da un master',
@@ -71,14 +71,14 @@ export default {
       'Non ancora nella cartella {folder} del diario: {decks}. Trascinali dentro; restano lì quando vengono ridisegnati.',
   },
   prompts: {
-    deleteDeck: 'Eliminare questo pannello e il suo handout?',
+    deleteDeck: 'Eliminare questo pannello e la sua dispensa?',
     no: 'No',
     yes: 'Sì',
     attrName: "Nome dell'attributo sulla scheda",
     label: 'Nome da mostrare',
     command: 'Testo o comando da inviare in chat',
     group: 'Nome della sezione',
-    packId: "ID del pacchetto come nel nome dell'handout",
+    packId: 'ID del pacchetto come nel nome della dispensa',
     copyTo: 'Copiare questo pannello su quale personaggio',
     sharedName: 'Nome del pannello condiviso',
   },
@@ -123,7 +123,7 @@ export default {
   settings: {
     language: {
       label: 'Lingua',
-      help: 'Lingua dei menu e degli handout.',
+      help: 'Lingua dei menu e delle dispense.',
     },
     wizardAccess: {
       label: 'Chi può modificare i pannelli',
@@ -175,8 +175,8 @@ export default {
       options: { gm: 'Il GM e chi ha tirato', public: 'Tutti', off: 'Nessuno' },
     },
     handoutEdit: {
-      label: "Chi può modificare l'handout del pannello",
-      help: "Le modifiche al testo dell'handout non cambiano il pannello e si perdono quando viene ridisegnato. Meglio lasciare Nessuno.",
+      label: 'Chi può modificare la dispensa del pannello',
+      help: 'Le modifiche al testo della dispensa non cambiano il pannello e si perdono quando viene ridisegnato. Meglio lasciare Nessuno.',
       options: { none: 'Nessuno', controllers: 'Chi lo controlla' },
     },
     deckFolder: {
@@ -197,8 +197,8 @@ export default {
       options: { on: 'Attivo', off: 'Disattivo' },
     },
     deckName: {
-      label: "Nome dell'handout del pannello",
-      help: 'Nome di ogni handout di pannello. Deve contenere {character}.',
+      label: 'Nome della dispensa del pannello',
+      help: 'Nome di ogni dispensa di pannello. Deve contenere {character}.',
     },
   },
   help: {
@@ -210,7 +210,7 @@ export default {
     show: 'Mostra in chat i pulsanti di un pannello.',
     scan: 'Aggiunge un pulsante per ogni Colpo sulla scheda.',
     add: 'Aggiunge un pulsante a un pannello.',
-    rebuild: 'Ridisegna tutti gli handout dei pannelli.',
+    rebuild: 'Ridisegna tutte le dispense dei pannelli.',
     use: 'Esegue un pulsante del pannello. I pulsanti dei pannelli e le macro inviano questo.',
     adjust: 'Cambia un contatore.',
     macro: "Crea una macro o un'azione token per un pulsante del pannello.",
@@ -219,7 +219,7 @@ export default {
     convert:
       'Riscrive una riga della scheda con una ricetta del pacchetto, così il tiro della scheda pubblica la carta modificata (GM).',
     revert: "Riporta una riga convertita com'era (GM).",
-    pack: 'Elenca i pacchetti, ne scrive uno su un handout, ne carica uno da un handout, o ne rimuove uno caricato (GM).',
+    pack: 'Elenca i pacchetti, ne scrive uno su una dispensa, ne carica uno da una dispensa, o ne rimuove uno caricato (GM).',
     copy: 'Copia i pulsanti di un pannello su un altro personaggio, abbinando le righe per nome.',
     shared: 'Pannelli di pulsanti di comando che non appartengono a nessun personaggio (GM).',
     templates:
@@ -249,7 +249,7 @@ export default {
   },
   shared: {
     intro:
-      'Un pannello condiviso è un handout di pulsanti di comando che non appartiene a nessun personaggio: un pannello del GM o un pannello del gruppo.',
+      'Un pannello condiviso è una dispensa di pulsanti di comando che non appartiene a nessun personaggio: un pannello del GM o un pannello del gruppo.',
     empty:
       'Questo pannello condiviso non ha ancora pulsanti. Il GM può aggiungerne con {command} shared.',
     forGm: 'Visto da: solo il GM',
@@ -257,9 +257,9 @@ export default {
   },
   packs: {
     intro:
-      'Un pacchetto descrive una scheda del personaggio. Scrivi un pacchetto su un handout per leggerlo o modificarlo, poi ricaricalo.',
-    replaced: 'caricato da un handout al posto di quello integrato',
-    loaded: 'caricato da un handout',
+      'Un pacchetto descrive una scheda del personaggio. Scrivi un pacchetto su una dispensa per leggerlo o modificarlo, poi ricaricalo.',
+    replaced: 'caricato da una dispensa al posto di quello integrato',
+    loaded: 'caricato da una dispensa',
   },
   templates: {
     title: 'Modelli di riga',
@@ -385,7 +385,7 @@ export default {
     noPack: 'Non esiste un pacchetto con questo ID.',
     badPack: 'Non è stato possibile caricare il pacchetto: {problem}.',
     badPackHint:
-      "L'handout deve chiamarsi ActionDeck Pack - <id> e contenere il pacchetto in JSON.",
+      'La dispensa deve chiamarsi ActionDeck Pack - <id> e contenere il pacchetto in JSON.',
   },
   messages: {
     readyHint: 'Seleziona un token e scrivi {command} per creare il suo pannello.',
@@ -403,7 +403,7 @@ export default {
     deleted: 'Il pannello di {character} è stato eliminato.',
     converted: 'Riga convertita: {name}. Usa Ripristina riga per annullare.',
     reverted: "Riga riportata com'era: {name}.",
-    packExported: "Il pacchetto è nell'handout {name}.",
+    packExported: 'Il pacchetto è nella dispensa {name}.',
     packLoaded: 'Pacchetto caricato: {name}.',
     rowAdded: 'Aggiunto al pannello di {character}: {name}.',
     rowFound: '{character} ha una nuova riga sulla scheda: {name}.',
@@ -478,7 +478,7 @@ export default {
     traitsOnTheirOwnLineAttackButtonsByRowID:
       'Tratti su una riga a parte, pulsanti di attacco per ID di riga',
     resources: 'Risorse',
-    noHandout: 'nessun handout',
+    noHandout: 'nessuna dispensa',
     notAnObject: 'non è un oggetto',
   },
   handout: {
@@ -486,14 +486,14 @@ export default {
     subtitle: 'Uno Stream Deck per la tua scheda del personaggio',
     overview: {
       heading: 'Panoramica',
-      body: 'ActionDeck dà a ogni personaggio un handout del diario pieno di pulsanti: il suo pannello. Pensa a uno Stream Deck: ogni pulsante fa un intero lavoro con una sola pressione. Un pulsante può pubblicare una carta di attacco costruita dalla scheda attuale, lanciare uno dei tiri della scheda, cambiare un contatore come i Punti Eroe, o inviare qualsiasi comando di chat. I giocatori che controllano il personaggio vedono il pannello nel loro diario.',
+      body: 'ActionDeck dà a ogni personaggio una dispensa del diario piena di pulsanti: il suo pannello. Pensa a uno Stream Deck: ogni pulsante fa un intero lavoro con una sola pressione. Un pulsante può pubblicare una carta di attacco costruita dalla scheda attuale, lanciare uno dei tiri della scheda, cambiare un contatore come i Punti Eroe, o inviare qualsiasi comando di chat. I giocatori che controllano il personaggio vedono il pannello nel loro diario.',
     },
     quickStart: {
       heading: 'Avvio rapido',
       steps: [
         'Seleziona il token di un personaggio e scrivi !actiondeck.',
         'Premi Crea pannello. ActionDeck aggiunge un pulsante per ogni Colpo sulla scheda.',
-        "Premi Apri pannello. Tieni l'handout aperto accanto alla mappa e premi i suoi pulsanti per tirare.",
+        'Premi Apri pannello. Tieni la dispensa aperto accanto alla mappa e premi i suoi pulsanti per tirare.',
         'Usa Aggiungi un pulsante per aggiungere incantesimi, oggetti alchemici, azioni, prove, contatori e pulsanti di comando. Aggiungi tutto prende una sezione intera.',
         'Usa Modifica accanto a un pulsante per rinominarlo, spostarlo, o scegliere le munizioni che usa.',
       ],
@@ -524,18 +524,18 @@ export default {
       heading: 'Pacchetti e altre schede',
       points: [
         'Tutto ciò che ActionDeck sa di una scheda del personaggio è in un pacchetto: le sue sezioni, i suoi pulsanti di tiro e i suoi contatori.',
-        'Scrivi !actiondeck pack list (GM). Scrivi su handout mette un pacchetto in un handout chiamato ActionDeck Pack - <id> in JSON.',
-        "Modifica il JSON, o scrivi un nuovo pacchetto per un'altra scheda, poi premi Carica da handout.",
+        'Scrivi !actiondeck pack list (GM). Scrivi su dispensa mette un pacchetto in una dispensa chiamato ActionDeck Pack - <id> in JSON.',
+        "Modifica il JSON, o scrivi un nuovo pacchetto per un'altra scheda, poi premi Carica da dispensa.",
         'Un pacchetto caricato con lo stesso ID di uno integrato lo sostituisce finché non lo rimuovi.',
       ],
     },
     sharing: {
       heading: 'Chi vede e modifica un pannello',
       points: [
-        "L'handout di un pannello è condiviso con i giocatori che controllano il personaggio. Il GM può allargare la condivisione nelle impostazioni.",
-        "Solo la procedura guidata modifica un pannello. L'handout viene ridisegnato a partire da essa, quindi scrivere nell'handout non cambia nulla.",
+        'La dispensa di un pannello è condivisa con i giocatori che controllano il personaggio. Il GM può allargare la condivisione nelle impostazioni.',
+        'Solo la procedura guidata modifica un pannello. La dispensa viene ridisegnata a partire da essa, quindi scrivere nella dispensa non cambia nulla.',
         'Un giocatore può solo premere pulsanti, cambiare contatori e creare macro per i personaggi che controlla.',
-        'Roll20 non permette a un Mod di mettere gli handout nelle cartelle del diario. Crea una cartella, trascinaci i pannelli una volta, e restano lì. Il menu principale dice al GM quali pannelli ne sono fuori.',
+        'Roll20 non permette a un Mod di mettere le dispense nelle cartelle del diario. Crea una cartella, trascinaci i pannelli una volta, e restano lì. Il menu principale dice al GM quali pannelli ne sono fuori.',
       ],
     },
     convert: {
