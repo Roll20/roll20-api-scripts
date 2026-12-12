@@ -96,6 +96,76 @@ test('Hebrew has no vowel points', async () => {
   assert.deepEqual(pointed, []);
 });
 
+// One word per language for token, handout and GM, the same in every Mod (mod-standardisation/shared-glossary.md;
+// SmartAoE has no Command Deck). Each word is checked in a text that names it, and no text may use one of the other
+// words. Typed words (`code`, --parameters and the --aoeLayer values) stay English and are left out of the check.
+const GLOSSARY = {
+  af: { token: /token/, handout: /uitdeelstuk/, gm: /\bGM\b/, other: /handout|hulpdokument|\bdokument\b|\bSL\b/i },
+  ca: {
+    token: /fitxa/,
+    handout: /document\b/,
+    gm: /\bDJ\b/,
+    other: /\btoken|handout|màster|\bMJ\b|\bGM\b|fitx\w* 2024/i,
+  },
+  cs: { token: /žeton/, handout: /podklad/i, gm: /\bPJ\b/, other: /\btoken|handout|materiál|\bGM\b/i },
+  da: {
+    token: /token/,
+    handout: /handout/,
+    gm: /\bGM\b/,
+    other: /dokument(?!ation)|[Ss]pilleder|[Ss]pilbrik|[Uu]ddelingsark|\bSL\b/,
+  },
+  de: {
+    token: /Token/,
+    handout: /Handout/,
+    gm: /\bSL\b/,
+    other: /Spielstein|Spielfigur|Handzettel|Spielleit(?!erhandbuch)|\bGM\b/,
+  },
+  el: { token: /πιόνι/, handout: /φυλλάδι|φυλλαδί/, gm: /\bGM\b/, other: /\btoken|handout|Αφηγητ/i },
+  es: { token: /ficha/, handout: /documento/, gm: /\bDJ\b/, other: /\btoken|handout|folleto|\bDM\b|\bMJ\b|\bGM\b/i },
+  fi: { token: /token/, handout: /moniste/, gm: /pelinjohtaj/i, other: /nappula|handout|\bPJ\b|\bGM\b/i },
+  fr: { token: /jeton/, handout: /document/, gm: /\bMJ\b/, other: /\btokens?\b|\bpions?\b|handout|\bGM\b/i },
+  he: { token: /אסימון/, handout: /דף (ה)?מידע/, gm: /מנחה/, other: /טוקן|דף העזרה|מנהל המשחק|handout|\bGM\b/ },
+  hu: { token: /token/, handout: /segédanyag/, gm: /\bKM\b/, other: /zseton|handout|segédlet|jegyzet|\bGM\b/i },
+  it: { token: /token/, handout: /dispensa/, gm: /\bGM\b/, other: /pedin|handout|(?<!Dungeon )\bMaster\b|\bDM\b/i },
+  ja: { token: /トークン/, handout: /ハンドアウト/, gm: /\bGM\b/, other: /駒/ },
+  ko: { token: /토큰/, handout: /핸드아웃/, gm: /\bGM\b/, other: /유인물/ },
+  nl: { token: /token/, handout: /handout/, gm: /\bGM\b/, other: /\bpion|spelleider|\bSL\b/i },
+  pl: { token: /żeton/, handout: /materiał/, gm: /\bMG\b/, other: /\btoken|handout|pionek|pionk|notat|\bGM\b/i },
+  'pt-BR': { token: /token/, handout: /folheto/, gm: /Mestre/, other: /handout|apostila|\bpeças?\b|\bGM\b/i },
+  'pt-PT': { token: /token/, handout: /folheto/, gm: /Mestre/, other: /handout|apostila|\bpeças?\b|\bGM\b/i },
+  ru: { token: /токен/, handout: /раздаточн\S* материал/, gm: /мастер/i, other: /фишк|раздатк|handout|\bGM\b|ГМ/i },
+  sv: { token: /token/, handout: /handout/, gm: /\bSL\b/, other: /dokument(?!ation)|spelledar|spelpjäs|\bGM\b/i },
+  tr: { token: /token/, handout: /belge/, gm: /\bGM\b/, other: /jeton|handout/i },
+  uk: { token: /токен/, handout: /роздатков\S* матеріал/, gm: /майст/i, other: /фішк|роздатк(?!ов)|handout|\bGM\b/i },
+  'zh-TW': { token: /指示物/, handout: /講義/, gm: /\bGM\b/, other: /棋子|代幣/ },
+};
+
+// A text in every language that names each word.
+const NAMES = { token: 'errors.selectTokenToRotate', handout: 'messages.helpMissing', gm: 'errors.gmOnly' };
+
+/** A text without its typed words. */
+const untyped = (text) => text.replaceAll(/`[^`]*`|--\w+(\|\S*)?|objects\/?,? ?token, gm/g, ' ');
+
+test('every language has a glossary entry', () => {
+  assert.deepEqual(Object.keys(GLOSSARY).sort(), [...codes].sort());
+});
+
+test('every language uses the shared glossary words', async () => {
+  const problems = [];
+  for (const code of codes) {
+    const words = GLOSSARY[code];
+    const loc = leaves(await load(code));
+    for (const [term, key] of Object.entries(NAMES)) {
+      if (!words[term].test(loc.get(key))) problems.push(`${code} ${key}: no ${term} word`);
+    }
+    for (const [key, text] of loc) {
+      const other = untyped(text).match(words.other);
+      if (other) problems.push(`${code} ${key}: ${other[0]}`);
+    }
+  }
+  assert.deepEqual(problems, []);
+});
+
 // A word longer than its button breaks in the middle (German compounds did in another Mod). The guess of a word's
 // width runs a little wide: "Tasha's" fits a four-column button in Roll20, so those are checked at 66 px, not 62.5.
 const NARROW = [
