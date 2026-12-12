@@ -420,7 +420,7 @@ export default {
     attributes: {
       heading: '属性リファレンス',
       intro:
-        'HealthColors はキャラクターを初めて処理するときにこれらの属性を追加します (USECOLOR は **YES**、その他は **DEFAULT**)。Attributes and Abilities [属性と能力] タブで編集すると、そのキャラクターだけ全体設定と変えられます。',
+        'HealthColors はキャラクターを初めて処理するときにこれらの属性を追加します (USECOLOR は **YES**、その他は **DEFAULT**)。Attributes and Abilities タブで編集すると、そのキャラクターだけ全体設定と変えられます。',
       colAttribute: '属性',
       colControls: '対象',
       colValues: '値',

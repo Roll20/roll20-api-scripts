@@ -418,7 +418,7 @@ export default {
     attributes: {
       heading: '속성 참고',
       intro:
-        'HealthColors는 캐릭터를 처음 처리할 때 이 속성들을 추가합니다 (USECOLOR는 **YES**, 나머지는 **DEFAULT**). Attributes and Abilities [속성 및 능력] 탭에서 편집하면 그 캐릭터만 전역 설정과 다르게 할 수 있습니다.',
+        'HealthColors는 캐릭터를 처음 처리할 때 이 속성들을 추가합니다 (USECOLOR는 **YES**, 나머지는 **DEFAULT**). Attributes and Abilities 탭에서 편집하면 그 캐릭터만 전역 설정과 다르게 할 수 있습니다.',
       colAttribute: '속성',
       colControls: '제어 대상',
       colValues: '값',

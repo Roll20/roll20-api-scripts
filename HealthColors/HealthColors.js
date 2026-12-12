@@ -5,7 +5,7 @@
  * Name: HealthColors (One-Click: Aura/Tint HealthColors)
  * Script: HealthColors.js
  * Version: 2.6.0
- * Built: 2026-12-12T04:53:14.241Z
+ * Built: 2026-12-12T05:05:40.614Z
  */
 const HealthColorsMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const HealthColorsMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'HealthColors';
   const VERSION = '2.6.0';
-  const UPDATED = '2026-12-12T04:53:14.241Z';
+  const UPDATED = '2026-12-12T05:05:40.614Z';
 
   /** State shape version: a different value wipes state.HealthColors on load. */
   const SCHEMA_VERSION = '1.1.0';
@@ -1530,7 +1530,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: '屬性參考',
         intro:
-          'HealthColors 第一次處理角色時會為其加入這些屬性（USECOLOR 設為 **YES**，其餘設為 **DEFAULT**）。可在 Attributes and Abilities（屬性與能力）分頁編輯，讓個別角色不同於全域設定。',
+          'HealthColors 第一次處理角色時會為其加入這些屬性（USECOLOR 設為 **YES**，其餘設為 **DEFAULT**）。可在 Attributes and Abilities 分頁編輯，讓個別角色不同於全域設定。',
         colAttribute: '屬性',
         colControls: '控制項目',
         colValues: '值',
@@ -2050,7 +2050,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Přehled atributů',
         intro:
-          'HealthColors přidá tyto atributy postavě, když ji poprvé zpracuje (USECOLOR jako **YES**, ostatní jako **DEFAULT**). Uprav je na kartě Attributes and Abilities (atributy a schopnosti), aby se jedna postava lišila od globálního nastavení.',
+          'HealthColors přidá tyto atributy postavě, když ji poprvé zpracuje (USECOLOR jako **YES**, ostatní jako **DEFAULT**). Uprav je na kartě Attributes and Abilities, aby se jedna postava lišila od globálního nastavení.',
         colAttribute: 'Atribut',
         colControls: 'Ovládá',
         colValues: 'Hodnoty',
@@ -7789,7 +7789,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: '属性リファレンス',
         intro:
-          'HealthColors はキャラクターを初めて処理するときにこれらの属性を追加します (USECOLOR は **YES**、その他は **DEFAULT**)。Attributes and Abilities [属性と能力] タブで編集すると、そのキャラクターだけ全体設定と変えられます。',
+          'HealthColors はキャラクターを初めて処理するときにこれらの属性を追加します (USECOLOR は **YES**、その他は **DEFAULT**)。Attributes and Abilities タブで編集すると、そのキャラクターだけ全体設定と変えられます。',
         colAttribute: '属性',
         colControls: '対象',
         colValues: '値',
@@ -8306,7 +8306,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: '속성 참고',
         intro:
-          'HealthColors는 캐릭터를 처음 처리할 때 이 속성들을 추가합니다 (USECOLOR는 **YES**, 나머지는 **DEFAULT**). Attributes and Abilities [속성 및 능력] 탭에서 편집하면 그 캐릭터만 전역 설정과 다르게 할 수 있습니다.',
+          'HealthColors는 캐릭터를 처음 처리할 때 이 속성들을 추가합니다 (USECOLOR는 **YES**, 나머지는 **DEFAULT**). Attributes and Abilities 탭에서 편집하면 그 캐릭터만 전역 설정과 다르게 할 수 있습니다.',
         colAttribute: '속성',
         colControls: '제어 대상',
         colValues: '값',
@@ -8604,7 +8604,7 @@ const HealthColorsMod = (() => {
         colSet: 'Ustaw',
         colName: 'Własny efekt',
         colId: 'Id',
-        empty: 'W tej grze nie ma jeszcze własnych efektów (utwórz je w menu Effects [Efekty]).',
+        empty: 'W tej grze nie ma jeszcze własnych efektów (utwórz je w menu Effects).',
         builtin: 'Wbudowane efekty mają nazwy w formie typ-kolor, na przykład glow-holy lub explode-blood.',
         types: 'Typy: {list}',
         colours: 'Kolory: {list}',
@@ -8831,7 +8831,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Opis atrybutów',
         intro:
-          'HealthColors dodaje te atrybuty do postaci, gdy przetwarza ją po raz pierwszy (USECOLOR jako **YES**, pozostałe jako **DEFAULT**). Edytuj je na karcie Attributes and Abilities [Atrybuty i zdolności], aby dana postać różniła się od ustawień globalnych.',
+          'HealthColors dodaje te atrybuty do postaci, gdy przetwarza ją po raz pierwszy (USECOLOR jako **YES**, pozostałe jako **DEFAULT**). Edytuj je na karcie Attributes and Abilities, aby dana postać różniła się od ustawień globalnych.',
         colAttribute: 'Atrybut',
         colControls: 'Steruje',
         colValues: 'Wartości',
@@ -9129,7 +9129,7 @@ const HealthColorsMod = (() => {
         colSet: 'Definir',
         colName: 'Efeito personalizado',
         colId: 'Id',
-        empty: 'Ainda não há efeitos personalizados neste jogo (crie-os no menu Effects [Efeitos]).',
+        empty: 'Ainda não há efeitos personalizados neste jogo (crie-os no menu Effects).',
         builtin: 'Os efeitos incorporados chamam-se tipo-cor, por exemplo glow-holy ou explode-blood.',
         types: 'Tipos: {list}',
         colours: 'Cores: {list}',
@@ -9356,7 +9356,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Referência de atributos',
         intro:
-          'O HealthColors adiciona estes atributos a uma personagem na primeira vez que a processa (USECOLOR como **YES**, os outros como **DEFAULT**). Edite-os no separador Attributes and Abilities [Atributos e capacidades] para que uma personagem seja diferente das definições globais.',
+          'O HealthColors adiciona estes atributos a uma personagem na primeira vez que a processa (USECOLOR como **YES**, os outros como **DEFAULT**). Edite-os no separador Attributes and Abilities para que uma personagem seja diferente das definições globais.',
         colAttribute: 'Atributo',
         colControls: 'Controla',
         colValues: 'Valores',
@@ -9653,7 +9653,7 @@ const HealthColorsMod = (() => {
         colSet: 'Definir',
         colName: 'Efeito personalizado',
         colId: 'Id',
-        empty: 'Ainda não há efeitos personalizados neste jogo (crie-os no menu Effects [Efeitos]).',
+        empty: 'Ainda não há efeitos personalizados neste jogo (crie-os no menu Effects).',
         builtin: 'Os efeitos embutidos se chamam tipo-cor, por exemplo glow-holy ou explode-blood.',
         types: 'Tipos: {list}',
         colours: 'Cores: {list}',
@@ -9879,7 +9879,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Referência de atributos',
         intro:
-          'O HealthColors adiciona estes atributos a um personagem na primeira vez que o processa (USECOLOR como **YES**, os outros como **DEFAULT**). Edite-os na aba Attributes and Abilities [Atributos e habilidades] para que um personagem seja diferente das configurações globais.',
+          'O HealthColors adiciona estes atributos a um personagem na primeira vez que o processa (USECOLOR como **YES**, os outros como **DEFAULT**). Edite-os na aba Attributes and Abilities para que um personagem seja diferente das configurações globais.',
         colAttribute: 'Atributo',
         colControls: 'Controla',
         colValues: 'Valores',
@@ -10403,7 +10403,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Справка по атрибутам',
         intro:
-          'HealthColors добавляет эти атрибуты персонажу при первой обработке (USECOLOR со значением **YES**, остальные — **DEFAULT**). Меняйте их на вкладке Attributes and Abilities (Атрибуты и способности), чтобы персонаж отличался от глобальных настроек.',
+          'HealthColors добавляет эти атрибуты персонажу при первой обработке (USECOLOR со значением **YES**, остальные — **DEFAULT**). Меняйте их на вкладке Attributes and Abilities, чтобы персонаж отличался от глобальных настроек.',
         colAttribute: 'Атрибут',
         colControls: 'Управляет',
         colValues: 'Значения',
@@ -11451,7 +11451,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Attributreferens',
         intro:
-          'HealthColors lägger till dessa attribut på en rollperson första gången den behandlas (USECOLOR som **YES**, övriga som **DEFAULT**). Redigera dem på fliken Attributes and Abilities (Attribut och förmågor) för att låta en rollperson avvika från de globala inställningarna.',
+          'HealthColors lägger till dessa attribut på en rollperson första gången den behandlas (USECOLOR som **YES**, övriga som **DEFAULT**). Redigera dem på fliken Attributes and Abilities för att låta en rollperson avvika från de globala inställningarna.',
         colAttribute: 'Attribut',
         colControls: 'Styr',
         colValues: 'Värden',
@@ -12498,7 +12498,7 @@ const HealthColorsMod = (() => {
       attributes: {
         heading: 'Довідка з атрибутів',
         intro:
-          'HealthColors додає ці атрибути персонажу під час першої обробки (USECOLOR зі значенням **YES**, решту — **DEFAULT**). Змінюйте їх на вкладці Attributes and Abilities (Атрибути та здібності), щоб персонаж відрізнявся від глобальних налаштувань.',
+          'HealthColors додає ці атрибути персонажу під час першої обробки (USECOLOR зі значенням **YES**, решту — **DEFAULT**). Змінюйте їх на вкладці Attributes and Abilities, щоб персонаж відрізнявся від глобальних налаштувань.',
         colAttribute: 'Атрибут',
         colControls: 'Керує',
         colValues: 'Значення',

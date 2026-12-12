@@ -425,7 +425,7 @@ export default {
     attributes: {
       heading: 'Справка по атрибутам',
       intro:
-        'HealthColors добавляет эти атрибуты персонажу при первой обработке (USECOLOR со значением **YES**, остальные — **DEFAULT**). Меняйте их на вкладке Attributes and Abilities (Атрибуты и способности), чтобы персонаж отличался от глобальных настроек.',
+        'HealthColors добавляет эти атрибуты персонажу при первой обработке (USECOLOR со значением **YES**, остальные — **DEFAULT**). Меняйте их на вкладке Attributes and Abilities, чтобы персонаж отличался от глобальных настроек.',
       colAttribute: 'Атрибут',
       colControls: 'Управляет',
       colValues: 'Значения',

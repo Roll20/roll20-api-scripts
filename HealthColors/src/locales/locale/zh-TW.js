@@ -411,7 +411,7 @@ export default {
     attributes: {
       heading: '屬性參考',
       intro:
-        'HealthColors 第一次處理角色時會為其加入這些屬性（USECOLOR 設為 **YES**，其餘設為 **DEFAULT**）。可在 Attributes and Abilities（屬性與能力）分頁編輯，讓個別角色不同於全域設定。',
+        'HealthColors 第一次處理角色時會為其加入這些屬性（USECOLOR 設為 **YES**，其餘設為 **DEFAULT**）。可在 Attributes and Abilities 分頁編輯，讓個別角色不同於全域設定。',
       colAttribute: '屬性',
       colControls: '控制項目',
       colValues: '值',

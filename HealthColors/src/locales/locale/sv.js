@@ -420,7 +420,7 @@ export default {
     attributes: {
       heading: 'Attributreferens',
       intro:
-        'HealthColors lägger till dessa attribut på en rollperson första gången den behandlas (USECOLOR som **YES**, övriga som **DEFAULT**). Redigera dem på fliken Attributes and Abilities (Attribut och förmågor) för att låta en rollperson avvika från de globala inställningarna.',
+        'HealthColors lägger till dessa attribut på en rollperson första gången den behandlas (USECOLOR som **YES**, övriga som **DEFAULT**). Redigera dem på fliken Attributes and Abilities för att låta en rollperson avvika från de globala inställningarna.',
       colAttribute: 'Attribut',
       colControls: 'Styr',
       colValues: 'Värden',

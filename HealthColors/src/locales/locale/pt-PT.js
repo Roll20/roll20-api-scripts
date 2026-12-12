@@ -199,7 +199,7 @@ export default {
       colSet: 'Definir',
       colName: 'Efeito personalizado',
       colId: 'Id',
-      empty: 'Ainda não há efeitos personalizados neste jogo (crie-os no menu Effects [Efeitos]).',
+      empty: 'Ainda não há efeitos personalizados neste jogo (crie-os no menu Effects).',
       builtin: 'Os efeitos incorporados chamam-se tipo-cor, por exemplo glow-holy ou explode-blood.',
       types: 'Tipos: {list}',
       colours: 'Cores: {list}',
@@ -425,7 +425,7 @@ export default {
     attributes: {
       heading: 'Referência de atributos',
       intro:
-        'O HealthColors adiciona estes atributos a uma personagem na primeira vez que a processa (USECOLOR como **YES**, os outros como **DEFAULT**). Edite-os no separador Attributes and Abilities [Atributos e capacidades] para que uma personagem seja diferente das definições globais.',
+        'O HealthColors adiciona estes atributos a uma personagem na primeira vez que a processa (USECOLOR como **YES**, os outros como **DEFAULT**). Edite-os no separador Attributes and Abilities para que uma personagem seja diferente das definições globais.',
       colAttribute: 'Atributo',
       colControls: 'Controla',
       colValues: 'Valores',

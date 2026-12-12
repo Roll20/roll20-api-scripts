@@ -198,7 +198,7 @@ export default {
       colSet: 'Ustaw',
       colName: 'Własny efekt',
       colId: 'Id',
-      empty: 'W tej grze nie ma jeszcze własnych efektów (utwórz je w menu Effects [Efekty]).',
+      empty: 'W tej grze nie ma jeszcze własnych efektów (utwórz je w menu Effects).',
       builtin: 'Wbudowane efekty mają nazwy w formie typ-kolor, na przykład glow-holy lub explode-blood.',
       types: 'Typy: {list}',
       colours: 'Kolory: {list}',
@@ -423,7 +423,7 @@ export default {
     attributes: {
       heading: 'Opis atrybutów',
       intro:
-        'HealthColors dodaje te atrybuty do postaci, gdy przetwarza ją po raz pierwszy (USECOLOR jako **YES**, pozostałe jako **DEFAULT**). Edytuj je na karcie Attributes and Abilities [Atrybuty i zdolności], aby dana postać różniła się od ustawień globalnych.',
+        'HealthColors dodaje te atrybuty do postaci, gdy przetwarza ją po raz pierwszy (USECOLOR jako **YES**, pozostałe jako **DEFAULT**). Edytuj je na karcie Attributes and Abilities, aby dana postać różniła się od ustawień globalnych.',
       colAttribute: 'Atrybut',
       colControls: 'Steruje',
       colValues: 'Wartości',

@@ -423,7 +423,7 @@ export default {
     attributes: {
       heading: 'Přehled atributů',
       intro:
-        'HealthColors přidá tyto atributy postavě, když ji poprvé zpracuje (USECOLOR jako **YES**, ostatní jako **DEFAULT**). Uprav je na kartě Attributes and Abilities (atributy a schopnosti), aby se jedna postava lišila od globálního nastavení.',
+        'HealthColors přidá tyto atributy postavě, když ji poprvé zpracuje (USECOLOR jako **YES**, ostatní jako **DEFAULT**). Uprav je na kartě Attributes and Abilities, aby se jedna postava lišila od globálního nastavení.',
       colAttribute: 'Atribut',
       colControls: 'Ovládá',
       colValues: 'Hodnoty',
