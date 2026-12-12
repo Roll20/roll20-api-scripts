@@ -767,3 +767,17 @@ test('buildButtonRows keeps every button at the same width and right edge, and w
   assert.equal(buttonLines([button('On', '!x')], 120), 1);
   assert.ok(buttonLines([button('GM and controlling players', '!x')], 120) >= 2);
 });
+
+test('a long word shrinks a little to stay whole in a narrow button, other labels do not', () => {
+  const html = (label) => buildButtonRows([{ label: 'x', buttons: [button(label, '!x')] }]);
+  assert.match(html('Settings'), /font-size:0\.9em/);
+  const german = /font-size:(0\.\d+)em;line-height/.exec(html('Einstellungsübersicht'));
+  assert.ok(german && Number(german[1]) < 0.9 && Number(german[1]) >= 0.67, german?.[1]);
+  assert.match(html('設定を変更する長いラベル'), /font-size:0\.9em/, 'CJK wraps between letters');
+  assert.equal(buttonLines([button('Einstellungsübersicht', '!x')], 120), 1, 'and takes one line');
+  assert.equal(
+    buttonLines([button('Einstellungsübersichtsseitenleiste', '!x')], 120),
+    2,
+    'one too long still wraps'
+  );
+});
