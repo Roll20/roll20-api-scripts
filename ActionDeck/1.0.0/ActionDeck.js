@@ -5,7 +5,7 @@
  * Name: ActionDeck
  * Script: ActionDeck.js
  * Version: 1.0.0
- * Built: 2026-12-12T12:53:54.360Z
+ * Built: 2026-12-12T13:15:55.252Z
  */
 const ActionDeckMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const ActionDeckMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'ActionDeck';
   const SCRIPT_VERSION = '1.0.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T12:53:54.360Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T13:15:55.252Z';
 
   const STATE_KEY = 'ActionDeck';
   const SCHEMA_VERSION = 1;
@@ -7549,8 +7549,8 @@ const ActionDeckMod = (() => {
       addAll: 'Összes hozzáadása',
       convert: 'Sor átalakítása',
       revert: 'Sor visszaállítása',
-      packExport: 'Írás jegyzetbe',
-      packLoad: 'Betöltés jegyzetből',
+      packExport: 'Írás segédanyagba',
+      packLoad: 'Betöltés segédanyagból',
       packLoadNew: 'Másik csomag betöltése',
       templates: 'Sorsablonok',
       newRow: 'Új sor a lapon mestersorból',
@@ -7567,14 +7567,14 @@ const ActionDeckMod = (() => {
         'Még nincs a napló {folder} mappájában: {decks}. Húzd be őket; újrarajzoláskor is ott maradnak.',
     },
     prompts: {
-      deleteDeck: 'Törlöd ezt a paklit és a jegyzetét?',
+      deleteDeck: 'Törlöd ezt a paklit és a segédanyagát?',
       no: 'Nem',
       yes: 'Igen',
       attrName: 'Az attribútum neve a lapon',
       label: 'Megjelenítendő név',
       command: 'Elküldendő chatszöveg vagy parancs',
       group: 'A szakasz neve',
-      packId: 'Csomagazonosító a jegyzet neve szerint',
+      packId: 'Csomagazonosító a segédanyag neve szerint',
       copyTo: 'Melyik karakterhez másolod ezt a paklit',
       sharedName: 'A közös pakli neve',
     },
@@ -7619,7 +7619,7 @@ const ActionDeckMod = (() => {
     settings: {
       language: {
         label: 'Nyelv',
-        help: 'A menük és a jegyzetek nyelve.',
+        help: 'A menük és a segédanyagok nyelve.',
       },
       wizardAccess: {
         label: 'Ki módosíthatja a paklikat',
@@ -7671,8 +7671,8 @@ const ActionDeckMod = (() => {
         options: { gm: 'A KM és a dobó', public: 'Mindenki', off: 'Senki' },
       },
       handoutEdit: {
-        label: 'Ki szerkesztheti a pakli jegyzetét',
-        help: 'A jegyzet szövegének szerkesztése nem változtat a paklin, és a következő újrarajzoláskor elvész. Legjobb a Senki értéken hagyni.',
+        label: 'Ki szerkesztheti a pakli segédanyagát',
+        help: 'A segédanyag szövegének szerkesztése nem változtat a paklin, és a következő újrarajzoláskor elvész. Legjobb a Senki értéken hagyni.',
         options: { none: 'Senki', controllers: 'Az irányító játékosok' },
       },
       deckFolder: {
@@ -7693,8 +7693,8 @@ const ActionDeckMod = (() => {
         options: { on: 'Be', off: 'Ki' },
       },
       deckName: {
-        label: 'A pakli jegyzetének neve',
-        help: 'Az egyes paklik jegyzetének neve. Tartalmaznia kell ezt: {character}.',
+        label: 'A pakli segédanyagának neve',
+        help: 'Az egyes paklik segédanyagának neve. Tartalmaznia kell ezt: {character}.',
       },
     },
     help: {
@@ -7706,7 +7706,7 @@ const ActionDeckMod = (() => {
       show: 'Megmutatja egy pakli gombjait a chatben.',
       scan: 'Gombot ad hozzá a lap minden csapásához.',
       add: 'Gombot ad egy paklihoz.',
-      rebuild: 'Újrarajzolja minden pakli jegyzetét.',
+      rebuild: 'Újrarajzolja minden pakli segédanyagát.',
       use: 'Lefuttat egy pakligombot. A pakligombok és a makrók ezt küldik.',
       adjust: 'Módosít egy számlálót.',
       macro: 'Makrót vagy tokenakciót hoz létre egy pakligombhoz.',
@@ -7715,7 +7715,7 @@ const ActionDeckMod = (() => {
       convert:
         'Átírja a lap egy sorát a csomag egyik receptjével, így a lap saját dobása a módosított kártyát küldi (KM).',
       revert: 'Visszaállít egy átalakított sort az eredeti állapotába (KM).',
-      pack: 'Felsorolja a csomagokat, jegyzetbe ír egyet, jegyzetből betölt egyet, vagy eltávolít egy betöltöttet (KM).',
+      pack: 'Felsorolja a csomagokat, segédanyagba ír egyet, segédanyagból betölt egyet, vagy eltávolít egy betöltöttet (KM).',
       copy: 'Átmásolja egy pakli gombjait egy másik karakterhez, a sorokat név szerint párosítva.',
       shared: 'Parancsgombokból álló paklik, amelyek egyik karakterhez sem tartoznak (KM).',
       templates:
@@ -7746,7 +7746,7 @@ const ActionDeckMod = (() => {
     },
     shared: {
       intro:
-        'A közös pakli parancsgombokból álló jegyzet, amely egyik karakterhez sem tartozik: KM-pakli vagy csapatpakli.',
+        'A közös pakli parancsgombokból álló segédanyag, amely egyik karakterhez sem tartozik: KM-pakli vagy csapatpakli.',
       empty:
         'Ebben a közös pakliban még nincs gomb. A KM ezzel a paranccsal adhat hozzá: {command} shared.',
       forGm: 'Látja: csak a KM',
@@ -7754,9 +7754,9 @@ const ActionDeckMod = (() => {
     },
     packs: {
       intro:
-        'Egy csomag egy karakterlapot ír le. Írd a csomagot jegyzetbe, ha el akarod olvasni vagy módosítani szeretnéd, majd töltsd vissza.',
-      replaced: 'jegyzetből betöltve a beépített helyett',
-      loaded: 'jegyzetből betöltve',
+        'Egy csomag egy karakterlapot ír le. Írd a csomagot segédanyagba, ha el akarod olvasni vagy módosítani szeretnéd, majd töltsd vissza.',
+      replaced: 'segédanyagból betöltve a beépített helyett',
+      loaded: 'segédanyagból betöltve',
     },
     templates: {
       title: 'Sorsablonok',
@@ -7885,7 +7885,7 @@ const ActionDeckMod = (() => {
       noPack: 'Nincs ilyen azonosítójú csomag.',
       badPack: 'A csomagot nem sikerült betölteni: {problem}.',
       badPackHint:
-        'A jegyzet neve ActionDeck Pack - <id> legyen, és JSON formában tartalmazza a csomagot.',
+        'A segédanyag neve ActionDeck Pack - <id> legyen, és JSON formában tartalmazza a csomagot.',
     },
     messages: {
       readyHint: 'Jelölj ki egy tokent, és a paklija létrehozásához írd be: {command}.',
@@ -7903,7 +7903,7 @@ const ActionDeckMod = (() => {
       deleted: '{character} paklija törölve.',
       converted: '{name} át lett alakítva. A Sor visszaállítása gombbal vonhatod vissza.',
       reverted: '{name} visszakerült az eredeti állapotába.',
-      packExported: 'A csomag ebben a jegyzetben van: {name}.',
+      packExported: 'A csomag ebben a segédanyagban van: {name}.',
       packLoaded: 'Csomag betöltve: {name}.',
       rowAdded: '{name} bekerült {character} paklijába.',
       rowFound: '{character} lapján új sor van: {name}.',
@@ -7978,7 +7978,7 @@ const ActionDeckMod = (() => {
       traitsOnTheirOwnLineAttackButtonsByRowID:
         'Jellemzők külön sorban, támadásgombok sorazonosító szerint',
       resources: 'Erőforrások',
-      noHandout: 'nincs jegyzet',
+      noHandout: 'nincs segédanyag',
       notAnObject: 'nem objektum',
     },
     handout: {
@@ -7986,14 +7986,14 @@ const ActionDeckMod = (() => {
       subtitle: 'Stream Deck a karakterlapodhoz',
       overview: {
         heading: 'Áttekintés',
-        body: 'Az ActionDeck minden karakternek ad a naplóban egy gombokkal teli jegyzetet: ez a karakter paklija. Olyan, mint egy Stream Deck: minden gomb egyetlen nyomásra elvégez egy teljes feladatot. Egy gomb küldhet a lap aktuális adataiból épített támadáskártyát, elindíthatja a lap valamelyik saját dobását, módosíthat egy számlálót, például a Hőspontokat, vagy elküldhet bármilyen chatparancsot. A karaktert irányító játékosok a naplójukban látják a paklit.',
+        body: 'Az ActionDeck minden karakternek ad a naplóban egy gombokkal teli segédanyagot: ez a karakter paklija. Olyan, mint egy Stream Deck: minden gomb egyetlen nyomásra elvégez egy teljes feladatot. Egy gomb küldhet a lap aktuális adataiból épített támadáskártyát, elindíthatja a lap valamelyik saját dobását, módosíthat egy számlálót, például a Hőspontokat, vagy elküldhet bármilyen chatparancsot. A karaktert irányító játékosok a naplójukban látják a paklit.',
       },
       quickStart: {
         heading: 'Gyors kezdés',
         steps: [
           'Jelöld ki egy karakter tokenjét, és írd be: !actiondeck.',
           'Nyomd meg a Pakli létrehozása gombot. Az ActionDeck a lap minden csapásához hozzáad egy gombot.',
-          'Nyomd meg a Pakli megnyitása gombot. Tartsd nyitva a jegyzetet a térkép mellett, és a gombjait megnyomva dobj.',
+          'Nyomd meg a Pakli megnyitása gombot. Tartsd nyitva a segédanyagot a térkép mellett, és a gombjait megnyomva dobj.',
           'A Gomb hozzáadása gombbal varázslatokat, alkímiai tárgyakat, akciókat, próbákat, számlálókat és parancsgombokat adhatsz hozzá. Az Összes hozzáadása egy egész szakaszt felvesz.',
           'A gomb melletti Szerkesztés gombbal átnevezheted, áthelyezheted, vagy kiválaszthatod a lőszert, amelyet használ.',
         ],
@@ -8024,18 +8024,18 @@ const ActionDeckMod = (() => {
         heading: 'Csomagok és más lapok',
         points: [
           'Minden, amit az ActionDeck egy karakterlapról tud, egy csomagban van: a szakaszai, a dobógombjai és a számlálói.',
-          'Írd be: !actiondeck pack list (KM). Az Írás jegyzetbe gomb JSON formában egy ActionDeck Pack - <id> nevű jegyzetbe teszi a csomagot.',
-          'Módosítsd a JSON szöveget, vagy írj új csomagot egy másik laphoz, majd nyomd meg a Betöltés jegyzetből gombot.',
+          'Írd be: !actiondeck pack list (KM). Az Írás segédanyagba gomb JSON formában egy ActionDeck Pack - <id> nevű segédanyagba teszi a csomagot.',
+          'Módosítsd a JSON szöveget, vagy írj új csomagot egy másik laphoz, majd nyomd meg a Betöltés segédanyagból gombot.',
           'Egy betöltött csomag, amelynek az azonosítója megegyezik egy beépített csomagéval, felváltja azt, amíg el nem távolítod.',
         ],
       },
       sharing: {
         heading: 'Ki lát és ki módosít egy paklit',
         points: [
-          'A pakli jegyzete a karaktert irányító játékosokkal van megosztva. A KM ezt a beállításokban bővítheti.',
-          'A pakli csak a chatben megjelenő menüvel módosítható. A jegyzet ebből rajzolódik újra, ezért a jegyzetbe gépelés semmit sem változtat.',
+          'A pakli segédanyaga a karaktert irányító játékosokkal van megosztva. A KM ezt a beállításokban bővítheti.',
+          'A pakli csak a chatben megjelenő menüvel módosítható. A segédanyag ebből rajzolódik újra, ezért a segédanyagba gépelés semmit sem változtat.',
           'Egy játékos csak az általa irányított karaktereknél nyomhat gombokat, módosíthat számlálókat és készíthet makrókat.',
-          'A Roll20 nem engedi, hogy egy Mod jegyzeteket tegyen naplómappákba. Hozz létre egy mappát, húzd bele egyszer a paklikat, és ott maradnak. A főmenü megmondja a KM-nek, mely paklik vannak rajta kívül.',
+          'A Roll20 nem engedi, hogy egy Mod segédanyagokat tegyen naplómappákba. Hozz létre egy mappát, húzd bele egyszer a paklikat, és ott maradnak. A főmenü megmondja a KM-nek, mely paklik vannak rajta kívül.',
         ],
       },
       convert: {
@@ -9992,8 +9992,8 @@ const ActionDeckMod = (() => {
       addAll: 'Dodaj wszystkie',
       convert: 'Konwertuj wiersz',
       revert: 'Przywróć wiersz',
-      packExport: 'Zapisz do notatki',
-      packLoad: 'Wczytaj z notatki',
+      packExport: 'Zapisz do materiału',
+      packLoad: 'Wczytaj z materiału',
       packLoadNew: 'Wczytaj inny pakiet',
       templates: 'Szablony wierszy',
       newRow: 'Nowy wiersz arkusza ze wzorca',
@@ -10010,14 +10010,14 @@ const ActionDeckMod = (() => {
         'Jeszcze poza folderem {folder} w dzienniku: {decks}. Przeciągnij je do środka; po odświeżeniu zostają na miejscu.',
     },
     prompts: {
-      deleteDeck: 'Usunąć ten panel i jego notatkę?',
+      deleteDeck: 'Usunąć ten panel i jego materiał?',
       no: 'Nie',
       yes: 'Tak',
       attrName: 'Nazwa atrybutu na arkuszu',
       label: 'Wyświetlana nazwa',
       command: 'Tekst lub polecenie do wysłania na czat',
       group: 'Nazwa sekcji',
-      packId: 'ID pakietu takie jak w nazwie notatki',
+      packId: 'ID pakietu takie jak w nazwie materiału',
       copyTo: 'Do której postaci skopiować ten panel',
       sharedName: 'Nazwa panelu wspólnego',
     },
@@ -10062,7 +10062,7 @@ const ActionDeckMod = (() => {
     settings: {
       language: {
         label: 'Język',
-        help: 'Język menu i notatek.',
+        help: 'Język menu i materiałów.',
       },
       wizardAccess: {
         label: 'Kto może zmieniać panele',
@@ -10114,8 +10114,8 @@ const ActionDeckMod = (() => {
         options: { gm: 'MG i rzucający', public: 'Wszyscy', off: 'Nikt' },
       },
       handoutEdit: {
-        label: 'Kto może edytować notatkę panelu',
-        help: 'Zmiany w tekście notatki nie zmieniają panelu i znikają przy następnym odświeżeniu. Najlepiej zostawić Nikt.',
+        label: 'Kto może edytować materiał panelu',
+        help: 'Zmiany w tekście materiału nie zmieniają panelu i znikają przy następnym odświeżeniu. Najlepiej zostawić Nikt.',
         options: { none: 'Nikt', controllers: 'Kontrolujący postać' },
       },
       deckFolder: {
@@ -10136,8 +10136,8 @@ const ActionDeckMod = (() => {
         options: { on: 'Włączone', off: 'Wyłączone' },
       },
       deckName: {
-        label: 'Nazwa notatki panelu',
-        help: 'Nazwa każdej notatki panelu. Musi zawierać {character}.',
+        label: 'Nazwa materiału panelu',
+        help: 'Nazwa każdego materiału panelu. Musi zawierać {character}.',
       },
     },
     help: {
@@ -10149,7 +10149,7 @@ const ActionDeckMod = (() => {
       show: 'Pokazuje przyciski panelu na czacie.',
       scan: 'Dodaje przycisk dla każdego Ciosu z arkusza.',
       add: 'Dodaje przycisk do panelu.',
-      rebuild: 'Odświeża wszystkie notatki paneli.',
+      rebuild: 'Odświeża wszystkie materiały paneli.',
       use: 'Uruchamia przycisk panelu. To wysyłają przyciski paneli i makra.',
       adjust: 'Zmienia licznik.',
       macro: 'Tworzy makro lub akcję żetonu dla przycisku panelu.',
@@ -10158,7 +10158,7 @@ const ActionDeckMod = (() => {
       convert:
         'Przepisuje wiersz arkusza według przepisu z pakietu, aby własny rzut arkusza wysyłał zmienioną kartę (MG).',
       revert: 'Przywraca przekonwertowany wiersz do poprzedniego stanu (MG).',
-      pack: 'Wypisuje pakiety, zapisuje pakiet do notatki, wczytuje pakiet z notatki albo usuwa wczytany pakiet (MG).',
+      pack: 'Wypisuje pakiety, zapisuje pakiet do materiału, wczytuje pakiet z materiału albo usuwa wczytany pakiet (MG).',
       copy: 'Kopiuje przyciski panelu do innej postaci, dopasowując wiersze po nazwie.',
       shared: 'Panele przycisków poleceń, które nie należą do żadnej postaci (MG).',
       templates:
@@ -10190,7 +10190,7 @@ const ActionDeckMod = (() => {
     },
     shared: {
       intro:
-        'Panel wspólny to notatka z przyciskami poleceń, która nie należy do żadnej postaci: panel MG albo panel drużyny.',
+        'Panel wspólny to materiał z przyciskami poleceń, który nie należy do żadnej postaci: panel MG albo panel drużyny.',
       empty:
         'Ten panel wspólny nie ma jeszcze przycisków. MG może je dodać poleceniem {command} shared.',
       forGm: 'Widzi: tylko MG',
@@ -10198,9 +10198,9 @@ const ActionDeckMod = (() => {
     },
     packs: {
       intro:
-        'Pakiet opisuje jeden arkusz postaci. Zapisz pakiet do notatki, aby go przeczytać lub zmienić, a potem wczytaj go z powrotem.',
-      replaced: 'wczytany z notatki zamiast wbudowanego',
-      loaded: 'wczytany z notatki',
+        'Pakiet opisuje jeden arkusz postaci. Zapisz pakiet do materiału, aby go przeczytać lub zmienić, a potem wczytaj go z powrotem.',
+      replaced: 'wczytany z materiału zamiast wbudowanego',
+      loaded: 'wczytany z materiału',
     },
     templates: {
       title: 'Szablony wierszy',
@@ -10326,7 +10326,7 @@ const ActionDeckMod = (() => {
       noPack: 'Nie ma pakietu o tym ID.',
       badPack: 'Nie udało się wczytać pakietu: {problem}.',
       badPackHint:
-        'Notatka musi mieć nazwę ActionDeck Pack - <id> i zawierać pakiet w formacie JSON.',
+        'Materiał musi mieć nazwę ActionDeck Pack - <id> i zawierać pakiet w formacie JSON.',
     },
     messages: {
       readyHint: 'Zaznacz żeton i wpisz {command}, aby utworzyć jego panel.',
@@ -10345,7 +10345,7 @@ const ActionDeckMod = (() => {
       deleted: 'Usunięto panel postaci {character}.',
       converted: 'Przekonwertowano: {name}. Użyj Przywróć wiersz, aby to cofnąć.',
       reverted: 'Przywrócono do poprzedniego stanu: {name}.',
-      packExported: 'Pakiet jest w notatce {name}.',
+      packExported: 'Pakiet jest w materiale {name}.',
       packLoaded: 'Wczytano pakiet: {name}.',
       rowAdded: 'Dodano do panelu postaci {character}: {name}.',
       rowFound: 'Postać {character} ma nowy wiersz na arkuszu: {name}.',
@@ -10420,7 +10420,7 @@ const ActionDeckMod = (() => {
       traitsOnTheirOwnLineAttackButtonsByRowID:
         'Cechy w osobnej linii, przyciski ataku według ID wiersza',
       resources: 'Zasoby',
-      noHandout: 'brak notatki',
+      noHandout: 'brak materiału',
       notAnObject: 'to nie obiekt',
     },
     handout: {
@@ -10428,14 +10428,14 @@ const ActionDeckMod = (() => {
       subtitle: 'Stream Deck do twojego arkusza postaci',
       overview: {
         heading: 'Przegląd',
-        body: 'ActionDeck daje każdej postaci notatkę w dzienniku pełną przycisków: jej panel. Pomyśl o Stream Decku: każdy przycisk wykonuje całe zadanie jednym naciśnięciem. Przycisk może wysłać kartę ataku zbudowaną z aktualnego arkusza, uruchomić jeden z własnych rzutów arkusza, zmienić licznik taki jak Punkty Bohaterstwa albo wysłać dowolne polecenie czatu. Gracze, którzy kontrolują postać, widzą panel w swoim dzienniku.',
+        body: 'ActionDeck daje każdej postaci materiał w dzienniku pełen przycisków: jej panel. Pomyśl o Stream Decku: każdy przycisk wykonuje całe zadanie jednym naciśnięciem. Przycisk może wysłać kartę ataku zbudowaną z aktualnego arkusza, uruchomić jeden z własnych rzutów arkusza, zmienić licznik taki jak Punkty Bohaterstwa albo wysłać dowolne polecenie czatu. Gracze, którzy kontrolują postać, widzą panel w swoim dzienniku.',
       },
       quickStart: {
         heading: 'Szybki start',
         steps: [
           'Zaznacz żeton postaci i wpisz !actiondeck.',
           'Naciśnij Utwórz panel. ActionDeck dodaje przycisk dla każdego Ciosu na arkuszu.',
-          'Naciśnij Otwórz panel. Trzymaj notatkę otwartą obok mapy i naciskaj jego przyciski, aby rzucać.',
+          'Naciśnij Otwórz panel. Trzymaj materiał otwarty obok mapy i naciskaj jego przyciski, aby rzucać.',
           'Użyj Dodaj przycisk, aby dodać zaklęcia, przedmioty alchemiczne, akcje, testy, liczniki i przyciski poleceń. Dodaj wszystkie bierze całą sekcję.',
           'Użyj Edytuj obok przycisku, aby zmienić jego nazwę, przenieść go albo wybrać amunicję, której używa.',
         ],
@@ -10466,18 +10466,18 @@ const ActionDeckMod = (() => {
         heading: 'Pakiety i inne arkusze',
         points: [
           'Wszystko, co ActionDeck wie o arkuszu postaci, jest w pakiecie: jego sekcje, przyciski rzutów i liczniki.',
-          'Wpisz !actiondeck pack list (MG). Zapisz do notatki umieszcza pakiet w notatce o nazwie ActionDeck Pack - <id> jako JSON.',
-          'Zmień JSON albo napisz nowy pakiet dla innego arkusza, a potem naciśnij Wczytaj z notatki.',
+          'Wpisz !actiondeck pack list (MG). Zapisz do materiału umieszcza pakiet w materiale o nazwie ActionDeck Pack - <id> jako JSON.',
+          'Zmień JSON albo napisz nowy pakiet dla innego arkusza, a potem naciśnij Wczytaj z materiału.',
           'Wczytany pakiet o tym samym ID co pakiet wbudowany zastępuje go, dopóki go nie usuniesz.',
         ],
       },
       sharing: {
         heading: 'Kto widzi i zmienia panel',
         points: [
-          'Notatka panelu jest udostępniana graczom, którzy kontrolują postać. MG może to rozszerzyć w ustawieniach.',
-          'Panel zmienia się tylko przez menu na czacie. Notatka jest z niego odświeżana, więc pisanie w notatce niczego nie zmienia.',
+          'Materiał panelu jest udostępniany graczom, którzy kontrolują postać. MG może to rozszerzyć w ustawieniach.',
+          'Panel zmienia się tylko przez menu na czacie. Materiał jest z niego odświeżany, więc pisanie w materiale niczego nie zmienia.',
           'Gracz może tylko naciskać przyciski, zmieniać liczniki i tworzyć makra dla postaci, które kontroluje.',
-          'Roll20 nie pozwala, aby Mod wkładał notatki do folderów dziennika. Utwórz folder, przeciągnij do niego panele jeden raz, a zostaną tam. Menu główne mówi MG, które panele są poza nim.',
+          'Roll20 nie pozwala, aby Mod wkładał materiały do folderów dziennika. Utwórz folder, przeciągnij do niego panele jeden raz, a zostaną tam. Menu główne mówi MG, które panele są poza nim.',
         ],
       },
       convert: {
