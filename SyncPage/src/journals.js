@@ -17,7 +17,6 @@ import {
   COLOR_MUTED,
   COLOR_TEXT,
   COMMAND,
-  DECK_TITLE,
   HANDOUT_DECK_NAME,
   HANDOUT_HELP_NAME,
   HANDOUT_ICON,
@@ -249,7 +248,7 @@ export function buildDeckHtml(locale) {
   const groupName = '?{' + tr('queries.groupName').replaceAll(/[|,}{]/g, ' ') + '}';
 
   return `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    ${handoutHeader(SCRIPT_NAME, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
+    ${handoutHeader(SCRIPT_NAME, `${tr('deck.title')} • v${SCRIPT_VERSION}`)}
     ${group('deck.menuTitle', 'deck.menuDesc', [btn('menu', ''), btn('players', 'players'), btn('settings', 'settings', true), btn('help', 'help', true)])}
     ${group('deck.groupsTitle', 'deck.groupsDesc', [btn('createGroup', `group create ${groupName}`), btn('addToGroup', `group add ${groupName}`), btn('removePage', 'group remove', true)])}
     ${group('deck.selectedTitle', 'deck.selectedDesc', [btn('hideHere', 'hide here'), btn('showHere', 'show here'), btn('hideOthers', 'hide others', true), btn('showOthers', 'show others', true), btn('status', 'status', true), btn('unlink', 'unlink', true)])}

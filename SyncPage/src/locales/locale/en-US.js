@@ -322,6 +322,7 @@ export default {
     footer: 'The {help} handout explains everything; {deck} has buttons.',
   },
   deck: {
+    title: 'Command Deck',
     menuTitle: 'Menu',
     menuDesc: 'The main menu, players and settings.',
     groupsTitle: 'Groups',
