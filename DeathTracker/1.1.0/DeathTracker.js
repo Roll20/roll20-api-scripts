@@ -5,7 +5,7 @@
  * Name: DeathTracker
  * Script: DeathTracker.js
  * Version: 1.1.0
- * Built: 2026-12-12T06:36:15.566Z
+ * Built: 2026-12-12T13:37:43.067Z
  */
 const DeathTrackerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const DeathTrackerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'DeathTracker';
   const SCRIPT_VERSION = '1.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T06:36:15.566Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T13:37:43.067Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -1328,7 +1328,7 @@ const DeathTrackerMod = (() => {
       settings: 'DeathTracker – nastavení',
       help: 'DeathTracker – příkazy',
       announce: 'DeathTracker',
-      markers: 'Značky tokenů',
+      markers: 'Značky žetonů',
     },
     messages: {
       readyHint: 'Nabídku otevřete příkazem !deathtracker.',
@@ -1343,16 +1343,16 @@ const DeathTrackerMod = (() => {
       unknownSetting: 'Nastavení s názvem „{setting}“ neexistuje.',
       markerUnknown:
         'Tato hra nemá značku „{marker}“, takže se nezobrazí. Dostupné názvy zobrazíte příkazem !deathtracker markers.',
-      checked: 'Zkontrolováno tokenů: {count}.',
-      cleared: 'Značky DeathTrackeru odstraněny z tokenů: {count}.',
-      restored: 'Vráceno tokenů: {count}.',
-      nothingToRestore: 'Žádný z těchto tokenů DeathTracker nepřesunul.',
+      checked: 'Zkontrolováno žetonů: {count}.',
+      cleared: 'Značky DeathTrackeru odstraněny ze žetonů: {count}.',
+      restored: 'Vráceno žetonů: {count}.',
+      nothingToRestore: 'Žádný z těchto žetonů DeathTracker nepřesunul.',
       roleSet: '{names}: {role}.',
       stabilised: 'Stabilizováno: {count}.',
-      notDown: 'Žádný z těchto tokenů není PC s 0 životy.',
+      notDown: 'Žádný z těchto žetonů není PC s 0 životy.',
       synced: '{name}: úspěchy {s}, neúspěchy {f}.',
       macroCreated:
-        'Vytvořena akce tokenu „{macro}“. Hráč po hodu proti smrti vybere svůj token a klikne na ni.',
+        'Vytvořena akce žetonu „{macro}“. Hráč po hodu proti smrti vybere svůj žeton a klikne na ni.',
       journalRebuilt: 'Podklady „{help}“ a „{deck}“ byly znovu sestaveny.',
       resetDone: 'Nastavení je zpět na výchozích hodnotách.',
       restartNotNeeded: 'Restart není potřeba: nová lišta platí okamžitě.',
@@ -1369,10 +1369,10 @@ const DeathTrackerMod = (() => {
       hp: 'Životy {hp}/{max}',
       hpNoMax: 'Životy {hp}',
       saves: 'Záchranné hody proti smrti: úspěchy {s}, neúspěchy {f}',
-      unnamed: 'Token',
-      noneHere: 'Na této stránce zatím nejsou žádné tokeny se životy.',
+      unnamed: 'Žeton',
+      noneHere: 'Na této stránce zatím nejsou žádné žetony se životy.',
       page: 'Stránka: {page}',
-      selected: 'Vybrané tokeny',
+      selected: 'Vybrané žetony',
       actions: 'Přesunut po smrti',
     },
     announce: {
@@ -1425,7 +1425,7 @@ const DeathTrackerMod = (() => {
       hp: 'Životy',
       markers: 'Značky',
       deathSaves: 'Záchranné hody proti smrti (PC)',
-      onDeath: 'Když token zemře',
+      onDeath: 'Když žeton zemře',
       looks: 'Zabarvení a efekty',
       general: 'Obecné',
     },
@@ -1470,16 +1470,16 @@ const DeathTrackerMod = (() => {
     },
     help: {
       menu: 'Otevřít nabídku.',
-      status: 'Zobrazit stav vybraných tokenů, nebo všech sledovaných tokenů na vaší stránce.',
-      check: 'Znovu posoudit vybrané tokeny (all: všechny tokeny na vaší stránce).',
+      status: 'Zobrazit stav vybraných žetonů, nebo všech sledovaných žetonů na vaší stránce.',
+      check: 'Znovu posoudit vybrané žetony (all: všechny žetony na vaší stránce).',
       stable: 'Označit vybraná PC s 0 životy jako stabilizovaná.',
-      clear: 'Sundat z vybraných tokenů značky a zabarvení DeathTrackeru a zapomenout je.',
+      clear: 'Sundat z vybraných žetonů značky a zabarvení DeathTrackeru a zapomenout je.',
       restore:
-        'Vrátit mrtvé tokeny, které DeathTracker přesunul, do jejich vrstvy a do pořadí tahů.',
-      role: 'Považovat postavy vybraných tokenů za PC nebo NPC, nebo nechat rozhodnout DeathTracker.',
+        'Vrátit mrtvé žetony, které DeathTracker přesunul, do jejich vrstvy a do pořadí tahů.',
+      role: 'Považovat postavy vybraných žetonů za PC nebo NPC, nebo nechat rozhodnout DeathTracker.',
       markers: 'Vypsat značky, které tato hra má, s názvy k použití.',
       macro:
-        'Vytvořit akci tokenu, na kterou hráči kliknou a pošlou své hody proti smrti (pro deníky, které DeathTracker neumí přečíst).',
+        'Vytvořit akci žetonu, na kterou hráči kliknou a pošlou své hody proti smrti (pro deníky, které DeathTracker neumí přečíst).',
       dsync: 'Posíláno makrem hodu proti smrti.',
       settings: 'Otevřít nastavení.',
       set: 'Změnit nastavení.',
@@ -1487,16 +1487,16 @@ const DeathTrackerMod = (() => {
       config: 'Příkazy verze 0.1: otevřít nastavení, nebo jedno změnit (config bar|2).',
       journal: 'Znovu sestavit podklady s nápovědou a panelem příkazů.',
       help: 'Zobrazit tento seznam.',
-      ids: 'Přidejte --ids id1,id2, chcete-li určit tokeny podle ID místo výběru.',
+      ids: 'Přidejte --ids id1,id2, chcete-li určit žetony podle ID místo výběru.',
     },
     deck: {
       title: 'Panel příkazů',
       menuTitle: 'Nabídka',
       menuDesc: 'Nabídka, stav, nastavení a nápověda.',
-      selectedTitle: 'Vybrané tokeny',
-      selectedDesc: 'Vyberte tokeny na mapě a pak stiskněte tlačítko.',
+      selectedTitle: 'Vybrané žetony',
+      selectedDesc: 'Vyberte žetony na mapě a pak stiskněte tlačítko.',
       roleTitle: 'PC nebo NPC',
-      roleDesc: 'Pro postavy vybraných tokenů.',
+      roleDesc: 'Pro postavy vybraných žetonů.',
       toolsTitle: 'Nástroje',
       toolsDesc: 'Značky, makro hodu proti smrti a tyto podklady.',
       footer: 'Úplný návod najdete v podkladu „{help}“.',
@@ -1507,13 +1507,13 @@ const DeathTrackerMod = (() => {
       footer: 'Tlačítka všech příkazů najdete v podkladu „{deck}“.',
       overview: {
         heading: 'Přehled',
-        body: 'DeathTracker sleduje lištu životů každého tokenu. Označuje tokeny, které jsou zakrvácené nebo mrtvé, sleduje záchranné hody proti smrti hráčských postav s 0 životy a umí přesunout mrtvé z mapy a vyřadit je z pořadí tahů.',
+        body: 'DeathTracker sleduje lištu životů každého žetonu. Označuje žetony, které jsou zakrvácené nebo mrtvé, sleduje záchranné hody proti smrti hráčských postav s 0 životy a umí přesunout mrtvé z mapy a vyřadit je z pořadí tahů.',
       },
       quickStart: {
         heading: 'Rychlý start',
         steps: [
           'Mějte životy v liště 1 (nebo v Nastavení zvolte jinou lištu).',
-          'Zraňte token: na polovině maxima dostane značku zakrvácení, NPC na 0 dostane značku smrti.',
+          'Zraňte žeton: na polovině maxima dostane značku zakrvácení, NPC na 0 dostane značku smrti.',
           'PC na 0 dostane značku umírání. Zaškrtávejte hody proti smrti v deníku: tři úspěchy ho stabilizují, tři neúspěchy znamenají smrt.',
           'Vyléčte ho nad 0 a značky zmizí.',
           'Nabídku otevřete příkazem !deathtracker.',
@@ -1535,17 +1535,17 @@ const DeathTrackerMod = (() => {
         points: [
           'Deník D&D 2024: hody se čtou z deníku, jakmile se zaškrtne políčko nebo hodí kostkou.',
           'Deník D&D 2014 a další se zaškrtávacími políčky: hody se čtou z polí úspěchů a neúspěchů zadaných v Nastavení.',
-          'Deník si po vyléčení ponechává stará zaškrtnutí, takže se hody počítají od chvíle, kdy PC klesne na 0. Když je zapnuto Mazat políčka v deníku, DeathTracker vymaže políčka v deníku, když PC klesne na 0 a když je vyléčeno, a zobrazí políčka hodů proti smrti v deníku D&D 2024, když PC klesne na 0 z lišty tokenu.',
-          'Pokud deník nelze přečíst, vytvořte makro hodu proti smrti (!deathtracker macro): hráči vyberou svůj token a kliknou na něj po každém hodu.',
-          'Kdo je PC: token nebo postava ovládaná hráčem, nebo (u volby Hráči nebo deník) postava, jejíž deník neuvádí, že jde o NPC. Tlačítky Nastavit jako PC / Nastavit jako NPC to určíte u konkrétní postavy.',
+          'Deník si po vyléčení ponechává stará zaškrtnutí, takže se hody počítají od chvíle, kdy PC klesne na 0. Když je zapnuto Mazat políčka v deníku, DeathTracker vymaže políčka v deníku, když PC klesne na 0 a když je vyléčeno, a zobrazí políčka hodů proti smrti v deníku D&D 2024, když PC klesne na 0 z lišty žetonu.',
+          'Pokud deník nelze přečíst, vytvořte makro hodu proti smrti (!deathtracker macro): hráči vyberou svůj žeton a kliknou na něj po každém hodu.',
+          'Kdo je PC: žeton nebo postava ovládaná hráčem, nebo (u volby Hráči nebo deník) postava, jejíž deník neuvádí, že jde o NPC. Tlačítky Nastavit jako PC / Nastavit jako NPC to určíte u konkrétní postavy.',
         ],
       },
       onDeath: {
-        heading: 'Když token zemře',
+        heading: 'Když žeton zemře',
         points: [
           'Přesunout mrtvé do vrstvy PJ nebo do vrstvy mapy a vyřadit je z pořadí tahů. Obojí je na začátku vypnuté.',
           'Platí jen pro NPC, pokud není nastaveno NPC i PC.',
-          'Vyléčení mrtvého tokenu odstraní jeho značky, ale nepřesune ho zpět. Vyberte ho a stiskněte Obnovit (vrátí se do pořadí tahů se svou iniciativou).',
+          'Vyléčení mrtvého žetonu odstraní jeho značky, ale nepřesune ho zpět. Vyberte ho a stiskněte Obnovit (vrátí se do pořadí tahů se svou iniciativou).',
           'Masivní zranění (na začátku vypnuté): PC, jehož lišta klesne pod 0 alespoň o jeho maximum, okamžitě zemře. Deník 2024 se zastaví na 0, takže to funguje jen tehdy, když se do lišty zapíše hodnota pod 0.',
         ],
       },
@@ -1578,7 +1578,7 @@ const DeathTrackerMod = (() => {
           deathSavesBy:
             'Kdo sleduje hody proti smrti a nastavuje značky umírání, stabilizace a smrti: DeathTracker, HealthColors nebo off. Sdíleno s HealthColors.',
           coloursBy:
-            'Kdo barví tokeny podle životů: DeathTracker (jeho zabarvení), HealthColors nebo off. Sdíleno s HealthColors.',
+            'Kdo barví žetony podle životů: DeathTracker (jeho zabarvení), HealthColors nebo off. Sdíleno s HealthColors.',
           effectsBy:
             'Kdo přehrává efekty zranění a léčení: DeathTracker, HealthColors nebo off. Sdíleno s HealthColors.',
           language: 'Jazyk nabídek, zpráv a podkladů.',
@@ -1603,9 +1603,9 @@ const DeathTrackerMod = (() => {
           deathActionsFor: 'npc: přesun a pořadí tahů platí pro NPC; all: i pro PC.',
           tintPlayers: 'Zabarvovat PC od zelené po červenou, jak ztrácejí životy.',
           tintNpcs: 'Zabarvovat NPC stejným způsobem.',
-          hurtFx: 'Přehrát efekt, když token ztratí životy.',
+          hurtFx: 'Přehrát efekt, když žeton ztratí životy.',
           hurtFxType: 'Ten efekt jako typ-barva (splatter-blood).',
-          healFx: 'Přehrát efekt, když token získá životy.',
+          healFx: 'Přehrát efekt, když žeton získá životy.',
           healFxType: 'Ten efekt (glow-holy).',
         },
       },
@@ -1615,15 +1615,15 @@ const DeathTrackerMod = (() => {
         colFunction: 'Funkce',
         colDesc: 'Co dělá',
         rows: {
-          check: 'Posoudit token hned (po změně jeho životů z Modu).',
-          getStatus: 'Stav tokenu: healthy, bloodied, dying, stable, dead nebo null.',
+          check: 'Posoudit žeton hned (po změně jeho životů z Modu).',
+          getStatus: 'Stav žetonu: healthy, bloodied, dying, stable, dead nebo null.',
           onStatusChange: 'Dostat zprávu, když se stav změní ({token, status, previous, isPc}).',
           observe:
             'Verze 0.1: dostat zprávu (token, prev) poté, co DeathTracker zpracuje změnu životů.',
           managing:
             'True, když DeathTracker sleduje hody proti smrti: jsou zapnuté a jejich obsluhou je pověřen DeathTracker (používá to HealthColors).',
           ownersChanged:
-            'Aktualizovat tokeny poté, co se změnilo, kdo co obsluhuje (volá to HealthColors).',
+            'Aktualizovat žetony poté, co se změnilo, kdo co obsluhuje (volá to HealthColors).',
         },
       },
       upgrading: {
@@ -1662,8 +1662,8 @@ const DeathTrackerMod = (() => {
     errors: {
       gmOnly: 'Tento příkaz DeathTrackeru může použít jen PJ.',
       unknownCommand: 'DeathTracker nemá příkaz „{command}“.',
-      noTokens: 'Nejprve vyberte jeden nebo více tokenů (nebo přidejte --ids).',
-      notYourToken: 'Tento token neovládáte.',
+      noTokens: 'Nejprve vyberte jeden nebo více žetonů (nebo přidejte --ids).',
+      notYourToken: 'Tento žeton neovládáte.',
       hint: 'Seznam příkazů zobrazíte příkazem !deathtracker help.',
     },
   };
@@ -2193,12 +2193,12 @@ const DeathTrackerMod = (() => {
       set: 'Wijzig een instelling.',
       reset: 'Zet elke instelling terug op de standaardwaarde.',
       config: 'Commando’s van versie 0.1: open de instellingen, of wijzig er een (config bar|2).',
-      journal: 'Bouw de handouts "Help" en "Commandopaneel" opnieuw op.',
+      journal: 'Bouw de handouts "Help" en "Command Deck" opnieuw op.',
       help: 'Toon deze lijst.',
       ids: 'Voeg --ids id1,id2 toe om tokens op ID te bewerken in plaats van de selectie.',
     },
     deck: {
-      title: 'Commandopaneel',
+      title: 'Command Deck',
       menuTitle: 'Menu',
       menuDesc: 'Het menu, de status, de instellingen en de help.',
       selectedTitle: 'Geselecteerde tokens',
@@ -2745,7 +2745,7 @@ const DeathTrackerMod = (() => {
       settings: 'DeathTracker – asetukset',
       help: 'DeathTracker – komennot',
       announce: 'DeathTracker',
-      markers: 'Nappuloiden merkit',
+      markers: 'Tokenien merkit',
     },
     messages: {
       readyHint: 'Kirjoita !deathtracker avataksesi valikon.',
@@ -2760,16 +2760,16 @@ const DeathTrackerMod = (() => {
       unknownSetting: 'Asetusta nimeltä "{setting}" ei ole.',
       markerUnknown:
         'Tässä pelissä ei ole merkkiä "{marker}", joten se ei näy. Käytä komentoa !deathtracker markers nähdäksesi käytettävät nimet.',
-      checked: 'Tarkistettu {count} nappula(a).',
-      cleared: 'DeathTrackerin merkit poistettu {count} nappulasta.',
-      restored: 'Palautettu {count} nappula(a).',
-      nothingToRestore: 'DeathTracker ei ole siirtänyt yhtäkään näistä nappuloista.',
+      checked: 'Tarkistettu {count} token(ia).',
+      cleared: 'DeathTrackerin merkit poistettu {count} tokenista.',
+      restored: 'Palautettu {count} token(ia).',
+      nothingToRestore: 'DeathTracker ei ole siirtänyt yhtäkään näistä tokeneista.',
       roleSet: '{names}: {role}.',
       stabilised: 'Vakaita: {count}.',
-      notDown: 'Yksikään näistä nappuloista ei ole PH, jolla on 0 osumapistettä.',
+      notDown: 'Yksikään näistä tokeneista ei ole PH, jolla on 0 osumapistettä.',
       synced: '{name}: {s} onnistumista, {f} epäonnistumista.',
       macroCreated:
-        'Tehtiin nappulatoiminto "{macro}". Pelaaja valitsee nappulansa ja napsauttaa sitä heitettyään kuolemanpelastusheiton.',
+        'Tehtiin token-toiminto "{macro}". Pelaaja valitsee tokeninsa ja napsauttaa sitä heitettyään kuolemanpelastusheiton.',
       journalRebuilt: 'Monisteet "{help}" ja "{deck}" on rakennettu uudelleen.',
       resetDone: 'Asetukset on palautettu oletuksiin.',
       restartNotNeeded: 'Uudelleenkäynnistystä ei tarvita: uutta palkkia käytetään tästä lähtien.',
@@ -2786,10 +2786,10 @@ const DeathTrackerMod = (() => {
       hp: 'OP {hp}/{max}',
       hpNoMax: 'OP {hp}',
       saves: 'Kuolemanpelastusheitot: {s} onnistumista, {f} epäonnistumista',
-      unnamed: 'Nappula',
-      noneHere: 'Tällä sivulla ei vielä ole nappuloita, joilla on osumapisteitä.',
+      unnamed: 'Token',
+      noneHere: 'Tällä sivulla ei vielä ole tokeneita, joilla on osumapisteitä.',
       page: 'Sivu: {page}',
-      selected: 'Valitut nappulat',
+      selected: 'Valitut tokenit',
       actions: 'Siirretty kuollessaan',
     },
     announce: {
@@ -2843,7 +2843,7 @@ const DeathTrackerMod = (() => {
       hp: 'Osumapisteet',
       markers: 'Merkit',
       deathSaves: 'Kuolemanpelastusheitot (PH)',
-      onDeath: 'Kun nappula kuolee',
+      onDeath: 'Kun token kuolee',
       looks: 'Sävytys ja tehosteet',
       general: 'Yleiset',
     },
@@ -2879,43 +2879,43 @@ const DeathTrackerMod = (() => {
     choices: {
       hpBar: { 1: 'Palkki 1', 2: 'Palkki 2', 3: 'Palkki 3' },
       pcDetection: { auto: 'Pelaajat tai lomake', players: 'Pelaajan ohjaama' },
-      deathLayer: { none: 'Pysyy paikallaan', gmlayer: 'PJ-taso', map: 'Karttataso' },
+      deathLayer: { none: 'Pysyy paikallaan', gmlayer: 'Pelinjohtajan taso', map: 'Karttataso' },
       deathTurnOrder: { keep: 'Pidä', remove: 'Poista' },
       deathActionsFor: { npc: 'EPH:t', all: 'EPH:t ja PH:t' },
-      announce: { off: 'Pois', gm: 'PJ', controllers: 'PJ ja pelaajat' },
+      announce: { off: 'Pois', gm: 'Pelinjohtaja', controllers: 'Pelinjohtaja ja pelaajat' },
       none: 'Ei mitään',
       notInstalled: 'ei asennettu',
     },
     help: {
       menu: 'Avaa valikko.',
-      status: 'Näytä valittujen nappuloiden tila tai kaikkien sivusi seurattujen nappuloiden tila.',
-      check: 'Arvioi valitut nappulat uudelleen (all: kaikki sivusi nappulat).',
+      status: 'Näytä valittujen tokenien tila tai kaikkien sivusi seurattujen tokenien tila.',
+      check: 'Arvioi valitut tokenit uudelleen (all: kaikki sivusi tokenit).',
       stable: 'Merkitse valitut PH:t, joilla on 0 osumapistettä, vakaiksi.',
       clear:
-        'Poista DeathTrackerin merkit ja sävytys valituista nappuloista ja lopeta niiden seuraaminen.',
+        'Poista DeathTrackerin merkit ja sävytys valituista tokeneista ja lopeta niiden seuraaminen.',
       restore:
-        'Palauta DeathTrackerin siirtämät kuolleet nappulat omalle tasolleen ja vuorojärjestykseen.',
-      role: 'Kohtele valittujen nappuloiden hahmoja PH:inä tai EPH:inä, tai anna DeathTrackerin päättää.',
+        'Palauta DeathTrackerin siirtämät kuolleet tokenit omalle tasolleen ja vuorojärjestykseen.',
+      role: 'Kohtele valittujen tokenien hahmoja PH:inä tai EPH:inä, tai anna DeathTrackerin päättää.',
       markers: 'Luettele tämän pelin merkit ja niissä käytettävät nimet.',
       macro:
-        'Tee nappulatoiminto, jota pelaajat napsauttavat lähettääkseen kuolemanpelastusheittonsa (lomakkeille, joita DeathTracker ei osaa lukea).',
+        'Tee token-toiminto, jota pelaajat napsauttavat lähettääkseen kuolemanpelastusheittonsa (lomakkeille, joita DeathTracker ei osaa lukea).',
       dsync: 'Kuolemanpelastusmakron lähettämä.',
       settings: 'Avaa asetukset.',
       set: 'Muuta asetusta.',
       reset: 'Palauta kaikki asetukset oletuksiin.',
       config: 'Version 0.1 komennot: avaa asetukset tai muuta yhtä (config bar|2).',
-      journal: 'Rakenna monisteet Ohje ja Komentotaulu uudelleen.',
+      journal: 'Rakenna monisteet Ohje ja Komentopaneeli uudelleen.',
       help: 'Näytä tämä luettelo.',
-      ids: 'Lisää --ids id1,id2 käsitelläksesi nappuloita tunnisteen mukaan valinnan sijaan.',
+      ids: 'Lisää --ids id1,id2 käsitelläksesi tokeneita tunnisteen mukaan valinnan sijaan.',
     },
     deck: {
-      title: 'Komentotaulu',
+      title: 'Komentopaneeli',
       menuTitle: 'Valikko',
       menuDesc: 'Valikko, tila, asetukset ja ohje.',
-      selectedTitle: 'Valitut nappulat',
-      selectedDesc: 'Valitse nappulat kartalta ja paina sitten painiketta.',
+      selectedTitle: 'Valitut tokenit',
+      selectedDesc: 'Valitse tokenit kartalta ja paina sitten painiketta.',
       roleTitle: 'PH vai EPH',
-      roleDesc: 'Valittujen nappuloiden hahmoille.',
+      roleDesc: 'Valittujen tokenien hahmoille.',
       toolsTitle: 'Työkalut',
       toolsDesc: 'Merkit, kuolemanpelastusmakro ja nämä monisteet.',
       footer: 'Koko opas on monisteessa "{help}".',
@@ -2926,13 +2926,13 @@ const DeathTrackerMod = (() => {
       footer: 'Painikkeet kaikille komennoille ovat monisteessa "{deck}".',
       overview: {
         heading: 'Yleiskatsaus',
-        body: 'DeathTracker tarkkailee jokaisen nappulan osumapistepalkkia. Se merkitsee veriset ja kuolleet nappulat, seuraa kuolemanpelastusheittoja pelaajahahmoille, joilla on 0 osumapistettä, ja voi siirtää kuolleet pois kartalta ja vuorojärjestyksestä.',
+        body: 'DeathTracker tarkkailee jokaisen tokenin osumapistepalkkia. Se merkitsee veriset ja kuolleet tokenit, seuraa kuolemanpelastusheittoja pelaajahahmoille, joilla on 0 osumapistettä, ja voi siirtää kuolleet pois kartalta ja vuorojärjestyksestä.',
       },
       quickStart: {
         heading: 'Pikaopas',
         steps: [
           'Laita osumapisteet palkkiin 1 (tai valitse toinen palkki Asetuksista).',
-          'Vahingoita nappulaa: puolessa maksimistaan se saa Verisen merkin; nollassa EPH saa Kuolleen merkin.',
+          'Vahingoita tokenia: puolessa maksimistaan se saa Verisen merkin; nollassa EPH saa Kuolleen merkin.',
           'Nollassa oleva PH saa Kuolevan merkin. Rastita kuolemanpelastusheitot lomakkeeseen: kolme onnistumista tekee siitä Vakaan, kolme epäonnistumista Kuolleen.',
           'Paranna se yli nollan, niin merkit katoavat.',
           'Kirjoita !deathtracker avataksesi valikon.',
@@ -2954,17 +2954,17 @@ const DeathTrackerMod = (() => {
         points: [
           'D&D 2024 -lomake: luetaan lomakkeelta, kun ruutuja rastitetaan tai heittoja heitetään.',
           'D&D 2014 -lomake ja muut valintaruudulliset: luetaan Asetusten onnistumis- ja epäonnistumiskentistä.',
-          'Lomake säilyttää vanhat rastit parantamisen jälkeen, joten heitot lasketaan siitä hetkestä, kun PH putoaa nollaan. Kun Tyhjennä lomakkeen ruudut on päällä, DeathTracker tyhjentää lomakkeen ruudut, kun PH putoaa nollaan ja kun se paranee, ja näyttää D&D 2024 -lomakkeen kuolemanpelastusruudut, kun PH putoaa nollaan nappulan palkista.',
-          'Jos lomaketta ei voi lukea, tee kuolemanpelastusmakro (!deathtracker macro): pelaajat valitsevat nappulansa ja napsauttavat sitä jokaisen heiton jälkeen.',
-          'Kuka on PH: pelaajan ohjaama nappula tai hahmo, tai (Pelaajat tai lomake) sellainen, jonka lomakkeen mukaan se ei ole EPH. Käytä painikkeita Tee PH:ksi / Tee EPH:ksi päättääksesi hahmon puolesta.',
+          'Lomake säilyttää vanhat rastit parantamisen jälkeen, joten heitot lasketaan siitä hetkestä, kun PH putoaa nollaan. Kun Tyhjennä lomakkeen ruudut on päällä, DeathTracker tyhjentää lomakkeen ruudut, kun PH putoaa nollaan ja kun se paranee, ja näyttää D&D 2024 -lomakkeen kuolemanpelastusruudut, kun PH putoaa nollaan tokenin palkista.',
+          'Jos lomaketta ei voi lukea, tee kuolemanpelastusmakro (!deathtracker macro): pelaajat valitsevat tokeninsa ja napsauttavat sitä jokaisen heiton jälkeen.',
+          'Kuka on PH: pelaajan ohjaama token tai hahmo, tai (Pelaajat tai lomake) sellainen, jonka lomakkeen mukaan se ei ole EPH. Käytä painikkeita Tee PH:ksi / Tee EPH:ksi päättääksesi hahmon puolesta.',
         ],
       },
       onDeath: {
-        heading: 'Kun nappula kuolee',
+        heading: 'Kun token kuolee',
         points: [
-          'Siirrä kuolleet PJ-tasolle tai karttatasolle ja poista ne vuorojärjestyksestä. Molemmat ovat aluksi pois päältä.',
+          'Siirrä kuolleet pelinjohtajan tasolle tai karttatasolle ja poista ne vuorojärjestyksestä. Molemmat ovat aluksi pois päältä.',
           'Koskee vain EPH:ita, ellei asetuksena ole EPH:t ja PH:t.',
-          'Kuolleen nappulan parantaminen poistaa sen merkit mutta ei siirrä sitä takaisin. Valitse se ja käytä Palauta (se palaa vuorojärjestykseen aloitteensa kanssa).',
+          'Kuolleen tokenin parantaminen poistaa sen merkit mutta ei siirrä sitä takaisin. Valitse se ja käytä Palauta (se palaa vuorojärjestykseen aloitteensa kanssa).',
           'Valtava vahinko (aluksi pois päältä): PH, jonka palkki menee alle nollan vähintään maksiminsa verran, kuolee välittömästi. 2024-lomake pysähtyy nollaan, joten tämä toimii vain, kun palkkiin kirjoitetaan arvo alle nollan.',
         ],
       },
@@ -2981,7 +2981,7 @@ const DeathTrackerMod = (() => {
       commands: {
         heading: 'Komennot',
         intro:
-          'Jokainen komento alkaa !deathtracker (tai !dt, tai !dead versiosta 0.1). Vain PJ:lle, paitsi kuolemanpelastusmakro.',
+          'Jokainen komento alkaa !deathtracker (tai !dt, tai !dead versiosta 0.1). Vain pelinjohtajalle, paitsi kuolemanpelastusmakro.',
         colCommand: 'Komento',
         colDesc: 'Mitä se tekee',
       },
@@ -2993,11 +2993,11 @@ const DeathTrackerMod = (() => {
         colDesc: 'Mitä se tekee',
         rows: {
           showReadyMessage:
-            'Kuiskaa PJ:lle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
+            'Kuiskaa pelinjohtajalle lyhyen kortin Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun API-hiekkalaatikko käynnistyy.',
           deathSavesBy:
             'Kuka seuraa kuolemanpelastusheittoja ja asettaa kuolevan, vakaan ja kuolleen merkit: DeathTracker, HealthColors tai off. Yhteinen HealthColorsin kanssa.',
           coloursBy:
-            'Kuka värittää nappulat osumapisteiden mukaan: DeathTracker (sen sävytys), HealthColors tai off. Yhteinen HealthColorsin kanssa.',
+            'Kuka värittää tokenit osumapisteiden mukaan: DeathTracker (sen sävytys), HealthColors tai off. Yhteinen HealthColorsin kanssa.',
           effectsBy:
             'Kuka toistaa vahinko- ja parannustehosteet: DeathTracker, HealthColors tai off. Yhteinen HealthColorsin kanssa.',
           language: 'Valikoiden, viestien ja monisteiden kieli.',
@@ -3025,9 +3025,9 @@ const DeathTrackerMod = (() => {
           deathActionsFor: 'npc: siirto ja vuorojärjestys koskevat EPH:ita; all: myös PH:ita.',
           tintPlayers: 'Sävytä PH:t vihreästä punaiseen, kun ne menettävät osumapisteitä.',
           tintNpcs: 'Sävytä EPH:t samalla tavalla.',
-          hurtFx: 'Toista tehoste, kun nappula menettää osumapisteitä.',
+          hurtFx: 'Toista tehoste, kun token menettää osumapisteitä.',
           hurtFxType: 'Se tehoste muodossa tyyppi-väri (splatter-blood).',
-          healFx: 'Toista tehoste, kun nappula saa osumapisteitä.',
+          healFx: 'Toista tehoste, kun token saa osumapisteitä.',
           healFxType: 'Se tehoste (glow-holy).',
         },
       },
@@ -3037,15 +3037,15 @@ const DeathTrackerMod = (() => {
         colFunction: 'Funktio',
         colDesc: 'Mitä se tekee',
         rows: {
-          check: 'Arvioi nappula nyt (kun olet muuttanut sen osumapisteitä Modista).',
-          getStatus: 'Nappulan tila: healthy, bloodied, dying, stable, dead tai null.',
+          check: 'Arvioi token nyt (kun olet muuttanut sen osumapisteitä Modista).',
+          getStatus: 'Tokenin tila: healthy, bloodied, dying, stable, dead tai null.',
           onStatusChange: 'Saa tieto siitä, kun tila muuttuu ({token, status, previous, isPc}).',
           observe:
             'Versio 0.1: saa tieto (token, prev) sen jälkeen, kun DeathTracker on käsitellyt osumapisteiden muutoksen.',
           managing:
             'True, kun DeathTracker seuraa kuolemanpelastusheittoja: ne ovat päällä, ja DeathTracker on valittu hoitamaan ne (HealthColors käyttää tätä).',
           ownersChanged:
-            'Päivitä nappulat, kun valinta siitä, kuka hoitaa mitä, on muuttunut (HealthColors kutsuu tätä).',
+            'Päivitä tokenit, kun valinta siitä, kuka hoitaa mitä, on muuttunut (HealthColors kutsuu tätä).',
         },
       },
       upgrading: {
@@ -3083,10 +3083,10 @@ const DeathTrackerMod = (() => {
       },
     },
     errors: {
-      gmOnly: 'Vain PJ voi käyttää tuota DeathTracker-komentoa.',
+      gmOnly: 'Vain pelinjohtaja voi käyttää tuota DeathTracker-komentoa.',
       unknownCommand: 'DeathTrackerilla ei ole komentoa "{command}".',
-      noTokens: 'Valitse ensin yksi tai useampi nappula (tai lisää --ids).',
-      notYourToken: 'Et ohjaa tuota nappulaa.',
+      noTokens: 'Valitse ensin yksi tai useampi token (tai lisää --ids).',
+      notYourToken: 'Et ohjaa tuota tokenia.',
       hint: 'Kirjoita !deathtracker help nähdäksesi komentoluettelon.',
     },
   };
@@ -3263,12 +3263,12 @@ const DeathTrackerMod = (() => {
       reset: 'Remettre chaque paramètre à sa valeur par défaut.',
       config:
         'Commandes de la version 0.1 : ouvrir les paramètres, ou en modifier un (config bar|2).',
-      journal: 'Recréer les documents « Aide » et « Tableau de commandes ».',
+      journal: 'Recréer les documents « Aide » et « Panneau de commandes ».',
       help: 'Afficher cette liste.',
       ids: 'Ajoutez --ids id1,id2 pour agir sur des jetons par ID au lieu de la sélection.',
     },
     deck: {
-      title: 'Tableau de commandes',
+      title: 'Panneau de commandes',
       menuTitle: 'Menu',
       menuDesc: 'Le menu, l’état, les paramètres et l’aide.',
       selectedTitle: 'Jetons sélectionnés',
@@ -3623,12 +3623,12 @@ const DeathTrackerMod = (() => {
       set: 'Eine Einstellung ändern.',
       reset: 'Jede Einstellung auf ihren Standardwert zurücksetzen.',
       config: 'Befehle aus Version 0.1: die Einstellungen öffnen oder eine ändern (config bar|2).',
-      journal: 'Die Handouts „Hilfe“ und „Befehlsdeck“ neu erstellen.',
+      journal: 'Die Handouts „Hilfe“ und „Command Deck“ neu erstellen.',
       help: 'Diese Liste zeigen.',
       ids: 'Füge --ids id1,id2 hinzu, um statt der Auswahl mit Token nach ID zu arbeiten.',
     },
     deck: {
-      title: 'Befehlsdeck',
+      title: 'Command Deck',
       menuTitle: 'Menü',
       menuDesc: 'Menü, Status, Einstellungen und Hilfe.',
       selectedTitle: 'Ausgewählte Token',
@@ -3849,7 +3849,7 @@ const DeathTrackerMod = (() => {
       synced: '{name}: {s} επιτυχία(ες), {f} αποτυχία(ες).',
       macroCreated:
         'Δημιουργήθηκε η ενέργεια πιονιού «{macro}». Ο παίκτης επιλέγει το πιόνι του και την πατά αφού ρίξει ρίψη διάσωσης θανάτου.',
-      journalRebuilt: 'Τα έντυπα «{help}» και «{deck}» δημιουργήθηκαν ξανά.',
+      journalRebuilt: 'Τα φυλλάδια «{help}» και «{deck}» δημιουργήθηκαν ξανά.',
       resetDone: 'Οι ρυθμίσεις επανήλθαν στις προεπιλογές.',
       restartNotNeeded: 'Δεν χρειάζεται επανεκκίνηση: η νέα μπάρα χρησιμοποιείται από τώρα.',
     },
@@ -3903,7 +3903,7 @@ const DeathTrackerMod = (() => {
       auto: 'Αυτόματα',
       markers: 'Δείκτες',
       macro: 'Δημιουργία μακροεντολής ρίψης διάσωσης θανάτου',
-      rebuild: 'Αναδημιουργία εντύπων',
+      rebuild: 'Αναδημιουργία φυλλαδίων',
       reset: 'Επαναφορά ρυθμίσεων',
       on: 'Ενεργό',
       off: 'Ανενεργό',
@@ -3983,7 +3983,7 @@ const DeathTrackerMod = (() => {
       set: 'Αλλαγή μιας ρύθμισης.',
       reset: 'Επαναφορά όλων των ρυθμίσεων στις προεπιλογές.',
       config: 'Εντολές της έκδοσης 0.1: άνοιγμα των ρυθμίσεων ή αλλαγή μίας (config bar|2).',
-      journal: 'Αναδημιουργία των εντύπων βοήθειας και πίνακα εντολών.',
+      journal: 'Αναδημιουργία των φυλλαδίων βοήθειας και πίνακα εντολών.',
       help: 'Εμφάνιση αυτής της λίστας.',
       ids: 'Προσθέστε --ids id1,id2 για να ορίσετε πιόνια με βάση το ID αντί να τα επιλέξετε.',
     },
@@ -3996,14 +3996,14 @@ const DeathTrackerMod = (() => {
       roleTitle: 'PC ή NPC',
       roleDesc: 'Για τους χαρακτήρες των επιλεγμένων πιονιών.',
       toolsTitle: 'Εργαλεία',
-      toolsDesc: 'Δείκτες, η μακροεντολή ρίψης διάσωσης θανάτου και αυτά τα έντυπα.',
-      footer: 'Ο πλήρης οδηγός βρίσκεται στο έντυπο «{help}».',
+      toolsDesc: 'Δείκτες, η μακροεντολή ρίψης διάσωσης θανάτου και αυτά τα φυλλάδια.',
+      footer: 'Ο πλήρης οδηγός βρίσκεται στο φυλλάδιο «{help}».',
     },
     handout: {
       versionLabel: 'Έκδοση',
       subtitle:
         'Αιμόφυρτος, ετοιμοθάνατος, σταθερός και νεκρός, από τους πόντους ζωής και τις ρίψεις διάσωσης θανάτου',
-      footer: 'Κουμπιά για κάθε εντολή υπάρχουν στο έντυπο «{deck}».',
+      footer: 'Κουμπιά για κάθε εντολή υπάρχουν στο φυλλάδιο «{deck}».',
       overview: {
         heading: 'Επισκόπηση',
         body: 'Το DeathTracker παρακολουθεί τη μπάρα πόντων ζωής κάθε πιονιού. Σημαδεύει τα πιόνια που είναι αιμόφυρτα ή νεκρά, παρακολουθεί τις ρίψεις διάσωσης θανάτου των χαρακτήρων παικτών με 0 πόντους ζωής και μπορεί να μετακινεί τους νεκρούς εκτός χάρτη και εκτός σειράς γύρου.',
@@ -4080,7 +4080,7 @@ const DeathTrackerMod = (() => {
             'Ποιος χρωματίζει τα πιόνια ανάλογα με τους πόντους ζωής: DeathTracker (ο χρωματισμός του), HealthColors ή off. Η ρύθμιση είναι κοινή με το HealthColors.',
           effectsBy:
             'Ποιος αναπαράγει τα εφέ τραυματισμού και θεραπείας: DeathTracker, HealthColors ή off. Η ρύθμιση είναι κοινή με το HealthColors.',
-          language: 'Γλώσσα των μενού, των μηνυμάτων και των εντύπων.',
+          language: 'Γλώσσα των μενού, των μηνυμάτων και των φυλλαδίων.',
           hpBar: 'Η μπάρα που κρατά τους πόντους ζωής (1, 2 ή 3).',
           bloodiedPercent:
             'Αιμόφυρτος σε αυτό το ποσοστό των μέγιστων πόντων ζωής ή χαμηλότερα (το 0 απενεργοποιεί το Αιμόφυρτος).',
@@ -4316,10 +4316,10 @@ const DeathTrackerMod = (() => {
     choices: {
       hpBar: { 1: 'פס 1', 2: 'פס 2', 3: 'פס 3' },
       pcDetection: { auto: 'שחקנים או דף דמות', players: 'בשליטת שחקן' },
-      deathLayer: { none: 'להישאר במקום', gmlayer: 'שכבת GM', map: 'שכבת המפה' },
+      deathLayer: { none: 'להישאר במקום', gmlayer: 'שכבת המנחה', map: 'שכבת המפה' },
       deathTurnOrder: { keep: 'להשאיר', remove: 'להסיר' },
       deathActionsFor: { npc: 'NPC', all: 'NPC ו-PC' },
-      announce: { off: 'כבוי', gm: 'GM', controllers: 'GM ושחקנים' },
+      announce: { off: 'כבוי', gm: 'מנחה', controllers: 'מנחה ושחקנים' },
       none: 'ללא',
       notInstalled: 'לא מותקן',
     },
@@ -4397,7 +4397,7 @@ const DeathTrackerMod = (() => {
       onDeath: {
         heading: 'כשאסימון מת',
         points: [
-          'הזזת המתים לשכבת GM או לשכבת המפה, והוצאתם מסדר התורות. שתי האפשרויות כבויות בהתחלה.',
+          'הזזת המתים לשכבת המנחה או לשכבת המפה, והוצאתם מסדר התורות. שתי האפשרויות כבויות בהתחלה.',
           'חל על NPC בלבד, אלא אם הוגדר "NPC ו-PC".',
           'ריפוי אסימון מת מסיר את הסמנים שלו אבל לא מחזיר אותו למקומו. בחרו אותו והשתמשו ב"החזרה" (הוא חוזר לסדר התורות עם היוזמה שלו).',
           'נזק מסיבי (כבוי בהתחלה): PC שהפס שלו יורד מתחת ל-0 בלפחות המקסימום שלו מת מיד. דף הדמות של 2024 נעצר ב-0, ולכן זה עובד רק כשמקלידים בפס ערך מתחת ל-0.',
@@ -4416,7 +4416,7 @@ const DeathTrackerMod = (() => {
       commands: {
         heading: 'פקודות',
         intro:
-          'כל פקודה מתחילה ב-!deathtracker (או !dt, או !dead מגרסה 0.1). ל-GM בלבד, מלבד מאקרו הטלת ההצלה מפני מוות.',
+          'כל פקודה מתחילה ב-!deathtracker (או !dt, או !dead מגרסה 0.1). למנחה בלבד, מלבד מאקרו הטלת ההצלה מפני מוות.',
         colCommand: 'פקודה',
         colDesc: 'מה היא עושה',
       },
@@ -4428,7 +4428,7 @@ const DeathTrackerMod = (() => {
         colDesc: 'מה היא עושה',
         rows: {
           showReadyMessage:
-            'לוחש ל-GM כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
+            'לוחש למנחה כרטיס קצר עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ארגז החול של ה-API.',
           deathSavesBy:
             'מי עוקב אחר הטלות הצלה מפני מוות ומציב את סמני הגוסס, היציב והמת: DeathTracker, HealthColors או off. משותף עם HealthColors.',
           coloursBy:
@@ -4511,7 +4511,7 @@ const DeathTrackerMod = (() => {
       },
     },
     errors: {
-      gmOnly: 'רק ה-GM יכול להשתמש בפקודת DeathTracker הזו.',
+      gmOnly: 'רק המנחה יכול להשתמש בפקודת DeathTracker הזו.',
       unknownCommand: 'ל-DeathTracker אין פקודה "{command}".',
       noTokens: 'בחרו קודם אסימון אחד או יותר (או הוסיפו --ids).',
       notYourToken: 'אינכם שולטים באסימון הזה.',
@@ -4556,7 +4556,7 @@ const DeathTrackerMod = (() => {
       synced: '{name}: {s} siker, {f} kudarc.',
       macroCreated:
         'Elkészült a(z) „{macro}” tokenművelet. A játékos kijelöli a tokenjét, és halál elleni mentődobás után rákattint.',
-      journalRebuilt: 'A(z) „{help}” és „{deck}” segédlet újra elkészült.',
+      journalRebuilt: 'A(z) „{help}” és „{deck}” segédanyag újra elkészült.',
       resetDone: 'A beállítások visszaálltak az alapértékekre.',
       restartNotNeeded: 'Nincs szükség újraindításra: mostantól az új sáv van használatban.',
     },
@@ -4610,7 +4610,7 @@ const DeathTrackerMod = (() => {
       auto: 'Automatikus',
       markers: 'Jelölők',
       macro: 'Halálmentő makró készítése',
-      rebuild: 'Segédletek újraépítése',
+      rebuild: 'Segédanyagok újraépítése',
       reset: 'Beállítások visszaállítása',
       on: 'Be',
       off: 'Ki',
@@ -4691,7 +4691,7 @@ const DeathTrackerMod = (() => {
       reset: 'Minden beállítást visszaállít az alapértékre.',
       config:
         'A 0.1-es verzió parancsai: megnyitja a beállításokat, vagy módosít egyet (config bar|2).',
-      journal: 'Újraépíti a súgó és a parancspult segédletet.',
+      journal: 'Újraépíti a súgó és a parancspult segédanyagot.',
       help: 'Megmutatja ezt a listát.',
       ids: 'Add hozzá a --ids id1,id2 kapcsolót, ha a kijelölés helyett azonosító alapján adnád meg a tokeneket.',
     },
@@ -4704,14 +4704,14 @@ const DeathTrackerMod = (() => {
       roleTitle: 'JK vagy NJK',
       roleDesc: 'A kijelölt tokenek karaktereihez.',
       toolsTitle: 'Eszközök',
-      toolsDesc: 'Jelölők, a halálmentő makró és ezek a segédletek.',
-      footer: 'A teljes útmutató a(z) „{help}” segédletben található.',
+      toolsDesc: 'Jelölők, a halálmentő makró és ezek a segédanyagok.',
+      footer: 'A teljes útmutató a(z) „{help}” segédanyagban található.',
     },
     handout: {
       versionLabel: 'Verzió',
       subtitle:
         'Vérző, haldokló, stabil és halott, életerőpontok és halál elleni mentődobások alapján',
-      footer: 'Minden parancs gombja a(z) „{deck}” segédletben található.',
+      footer: 'Minden parancs gombja a(z) „{deck}” segédanyagban található.',
       overview: {
         heading: 'Áttekintés',
         body: 'A DeathTracker figyeli minden token életerőpont-sávját. Megjelöli a vérző vagy halott tokeneket, követi a 0 életerőpontos játékos karakterek halál elleni mentődobásait, és le tudja venni a halottakat a térképről, illetve ki tudja venni őket a körsorrendből.',
@@ -4788,7 +4788,7 @@ const DeathTrackerMod = (() => {
             'Ki színezi a tokeneket az életerőpontok szerint: DeathTracker (a saját színezése), HealthColors vagy off. Közös a HealthColors-szal.',
           effectsBy:
             'Ki játssza le a sebződés/gyógyulás effekteket: DeathTracker, HealthColors vagy off. Közös a HealthColors-szal.',
-          language: 'A menük, üzenetek és segédletek nyelve.',
+          language: 'A menük, üzenetek és segédanyagok nyelve.',
           hpBar: 'Az életerőpontokat tartalmazó sáv (1, 2 vagy 3).',
           bloodiedPercent:
             'Vérző a maximális életerőpontok ennyi százalékán vagy alatta (0 kikapcsolja a Vérzőt).',
@@ -5049,12 +5049,12 @@ const DeathTrackerMod = (() => {
       set: 'Cambia un’impostazione.',
       reset: 'Riporta ogni impostazione al valore predefinito.',
       config: 'Comandi della versione 0.1: apri le impostazioni, o cambiane una (config bar|2).',
-      journal: 'Ricrea le dispense «Aiuto» e «Plancia comandi».',
+      journal: 'Ricrea le dispense «Aiuto» e «Pannello comandi».',
       help: 'Mostra questo elenco.',
       ids: 'Aggiungi --ids id1,id2 per agire sui token per ID invece che sulla selezione.',
     },
     deck: {
-      title: 'Plancia comandi',
+      title: 'Pannello comandi',
       menuTitle: 'Menu',
       menuDesc: 'Il menu, lo stato, le impostazioni e l’aiuto.',
       selectedTitle: 'Token selezionati',
@@ -5756,12 +5756,12 @@ const DeathTrackerMod = (() => {
       set: '설정을 바꿉니다.',
       reset: '모든 설정을 기본값으로 되돌립니다.',
       config: '버전 0.1 명령어: 설정을 열거나 하나를 바꿉니다 (config bar|2).',
-      journal: '도움말과 커맨드 덱 핸드아웃을 다시 만듭니다.',
+      journal: '도움말과 명령 덱 핸드아웃을 다시 만듭니다.',
       help: '이 목록을 보여 줍니다.',
       ids: '--ids id1,id2를 붙이면 선택 대신 ID로 토큰을 지정합니다.',
     },
     deck: {
-      title: '커맨드 덱',
+      title: '명령 덱',
       menuTitle: '메뉴',
       menuDesc: '메뉴, 상태, 설정, 도움말.',
       selectedTitle: '선택한 토큰',
@@ -5975,7 +5975,7 @@ const DeathTrackerMod = (() => {
       synced: '{name}: sukcesy {s}, porażki {f}.',
       macroCreated:
         'Utworzono akcję żetonu „{macro}”. Gracz zaznacza swój żeton i klika ją po rzucie obronnym przed śmiercią.',
-      journalRebuilt: 'Notatki „{help}” i „{deck}” utworzono od nowa.',
+      journalRebuilt: 'Materiały „{help}” i „{deck}” utworzono od nowa.',
       resetDone: 'Ustawienia przywrócono do domyślnych.',
       restartNotNeeded: 'Restart nie jest potrzebny: od teraz używany jest nowy pasek.',
     },
@@ -6029,7 +6029,7 @@ const DeathTrackerMod = (() => {
       auto: 'Automatycznie',
       markers: 'Znaczniki',
       macro: 'Utwórz makro rzutów przed śmiercią',
-      rebuild: 'Utwórz notatki od nowa',
+      rebuild: 'Utwórz materiały od nowa',
       reset: 'Resetuj ustawienia',
       on: 'Wł.',
       off: 'Wył.',
@@ -6109,7 +6109,7 @@ const DeathTrackerMod = (() => {
       set: 'Zmień ustawienie.',
       reset: 'Przywróć wszystkie ustawienia do domyślnych.',
       config: 'Polecenia z wersji 0.1: otwórz ustawienia lub zmień jedno (config bar|2).',
-      journal: 'Utwórz od nowa notatki z pomocą i panelem poleceń.',
+      journal: 'Utwórz od nowa materiały z pomocą i panelem poleceń.',
       help: 'Pokaż tę listę.',
       ids: 'Dodaj --ids id1,id2, aby wskazać żetony po ID zamiast zaznaczać je na mapie.',
     },
@@ -6122,14 +6122,14 @@ const DeathTrackerMod = (() => {
       roleTitle: 'BG czy BN',
       roleDesc: 'Dla postaci zaznaczonych żetonów.',
       toolsTitle: 'Narzędzia',
-      toolsDesc: 'Znaczniki, makro rzutów przed śmiercią i te notatki.',
-      footer: 'Pełny przewodnik znajdziesz w notatce „{help}”.',
+      toolsDesc: 'Znaczniki, makro rzutów przed śmiercią i te materiały.',
+      footer: 'Pełny przewodnik znajdziesz w materiale „{help}”.',
     },
     handout: {
       versionLabel: 'Wersja',
       subtitle:
         'Zakrwawiony, umierający, stabilny i martwy na podstawie punktów wytrzymałości i rzutów przed śmiercią',
-      footer: 'Przyciski wszystkich poleceń znajdziesz w notatce „{deck}”.',
+      footer: 'Przyciski wszystkich poleceń znajdziesz w materiale „{deck}”.',
       overview: {
         heading: 'Przegląd',
         body: 'DeathTracker obserwuje pasek punktów wytrzymałości każdego żetonu. Oznacza żetony zakrwawione lub martwe, śledzi rzuty obronne przed śmiercią bohaterów graczy z 0 punktów wytrzymałości i może usuwać martwych z mapy oraz z kolejności tur.',
@@ -6206,7 +6206,7 @@ const DeathTrackerMod = (() => {
             'Kto barwi żetony według punktów wytrzymałości: DeathTracker (jego zabarwienie), HealthColors lub off. Wspólne z HealthColors.',
           effectsBy:
             'Kto odtwarza efekty obrażeń i leczenia: DeathTracker, HealthColors lub off. Wspólne z HealthColors.',
-          language: 'Język menu, komunikatów i notatek.',
+          language: 'Język menu, komunikatów i materiałów.',
           hpBar: 'Pasek z punktami wytrzymałości (1, 2 lub 3).',
           bloodiedPercent:
             'Zakrwawiony przy tym procencie maksymalnych punktów wytrzymałości lub poniżej (0 wyłącza zakrwawienie).',
@@ -6443,10 +6443,10 @@ const DeathTrackerMod = (() => {
     choices: {
       hpBar: { 1: 'Barra 1', 2: 'Barra 2', 3: 'Barra 3' },
       pcDetection: { auto: 'Jogadores ou ficha', players: 'Controlado por um jogador' },
-      deathLayer: { none: 'Não mover', gmlayer: 'Camada do MJ', map: 'Camada do mapa' },
+      deathLayer: { none: 'Não mover', gmlayer: 'Camada do Mestre', map: 'Camada do mapa' },
       deathTurnOrder: { keep: 'Manter', remove: 'Retirar' },
       deathActionsFor: { npc: 'PNJs', all: 'PNJs e PJs' },
-      announce: { off: 'Desligado', gm: 'MJ', controllers: 'MJ e jogadores' },
+      announce: { off: 'Desligado', gm: 'Mestre', controllers: 'Mestre e jogadores' },
       none: 'Nenhum',
       notInstalled: 'não instalado',
     },
@@ -6528,7 +6528,7 @@ const DeathTrackerMod = (() => {
       onDeath: {
         heading: 'Quando um token morre',
         points: [
-          'Mova os mortos para a Camada do MJ ou para a Camada do mapa, e retire-os da ordem de turnos. As duas opções começam desligadas.',
+          'Mova os mortos para a Camada do Mestre ou para a Camada do mapa, e retire-os da ordem de turnos. As duas opções começam desligadas.',
           'Aplica-se só a PNJs, a não ser que a opção seja "PNJs e PJs".',
           'Curar um token morto retira-lhe os marcadores, mas não o move de volta. Selecione-o e use "Repor" (volta à ordem de turnos com a sua iniciativa).',
           'Dano massivo (desligado de início): um PJ cuja barra desce abaixo de 0 em pelo menos o seu máximo morre de imediato. A ficha de 2024 para em 0, por isso isto só funciona quando o valor abaixo de 0 é escrito na barra.',
@@ -6547,7 +6547,7 @@ const DeathTrackerMod = (() => {
       commands: {
         heading: 'Comandos',
         intro:
-          'Todos os comandos começam por !deathtracker (ou !dt, ou !dead da versão 0.1). Só para o MJ, exceto a macro de teste contra a morte.',
+          'Todos os comandos começam por !deathtracker (ou !dt, ou !dead da versão 0.1). Só para o Mestre, exceto a macro de teste contra a morte.',
         colCommand: 'Comando',
         colDesc: 'O que faz',
       },
@@ -6559,7 +6559,7 @@ const DeathTrackerMod = (() => {
         colDesc: 'O que faz',
         rows: {
           showReadyMessage:
-            'Sussurra ao MJ um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+            'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
           deathSavesBy:
             'Quem segue os testes contra a morte e coloca os marcadores de a morrer, estável e morto: DeathTracker, HealthColors ou off. Partilhado com o HealthColors.',
           coloursBy:
@@ -6649,7 +6649,7 @@ const DeathTrackerMod = (() => {
       },
     },
     errors: {
-      gmOnly: 'Só o MJ pode usar esse comando do DeathTracker.',
+      gmOnly: 'Só o Mestre pode usar esse comando do DeathTracker.',
       unknownCommand: 'O DeathTracker não tem o comando "{command}".',
       noTokens: 'Selecione primeiro um ou mais tokens (ou acrescente --ids).',
       notYourToken: 'Não controla esse token.',
@@ -7027,7 +7027,7 @@ const DeathTrackerMod = (() => {
       settings: 'Настройки DeathTracker',
       help: 'Команды DeathTracker',
       announce: 'DeathTracker',
-      markers: 'Маркеры жетонов',
+      markers: 'Маркеры токенов',
     },
     messages: {
       readyHint: 'Введите !deathtracker, чтобы открыть меню.',
@@ -7042,16 +7042,16 @@ const DeathTrackerMod = (() => {
       unknownSetting: 'Настройки «{setting}» нет.',
       markerUnknown:
         'В этой игре нет маркера «{marker}», поэтому он не будет виден. Введите !deathtracker markers, чтобы увидеть доступные названия.',
-      checked: 'Проверено жетонов: {count}.',
-      cleared: 'Маркеры DeathTracker сняты с жетонов: {count}.',
-      restored: 'Возвращено жетонов: {count}.',
-      nothingToRestore: 'Ни один из этих жетонов не был перемещён DeathTracker.',
+      checked: 'Проверено токенов: {count}.',
+      cleared: 'Маркеры DeathTracker сняты с токенов: {count}.',
+      restored: 'Возвращено токенов: {count}.',
+      nothingToRestore: 'Ни один из этих токенов не был перемещён DeathTracker.',
       roleSet: '{names}: {role}.',
       stabilised: 'Стабилизированы: {count}.',
-      notDown: 'Ни один из этих жетонов не является ИП с 0 хитов.',
+      notDown: 'Ни один из этих токенов не является ИП с 0 хитов.',
       synced: '{name}: успехов {s}, провалов {f}.',
       macroCreated:
-        'Создано действие жетона «{macro}». Игрок выбирает свой жетон и нажимает его после спасброска от смерти.',
+        'Создано действие токена «{macro}». Игрок выбирает свой токен и нажимает его после спасброска от смерти.',
       journalRebuilt: 'Раздаточные материалы «{help}» и «{deck}» пересозданы.',
       resetDone: 'Настройки возвращены к значениям по умолчанию.',
       restartNotNeeded: 'Перезапуск не нужен: новая полоса используется уже сейчас.',
@@ -7068,10 +7068,10 @@ const DeathTrackerMod = (() => {
       hp: 'Хиты {hp}/{max}',
       hpNoMax: 'Хиты {hp}',
       saves: 'Спасброски от смерти: успехов {s}, провалов {f}',
-      unnamed: 'Жетон',
-      noneHere: 'На этой странице пока нет жетонов с хитами.',
+      unnamed: 'Токен',
+      noneHere: 'На этой странице пока нет токенов с хитами.',
       page: 'Страница: {page}',
-      selected: 'Выбранные жетоны',
+      selected: 'Выбранные токены',
       actions: 'Перемещён после смерти',
     },
     announce: {
@@ -7124,7 +7124,7 @@ const DeathTrackerMod = (() => {
       hp: 'Хиты',
       markers: 'Маркеры',
       deathSaves: 'Спасброски от смерти (ИП)',
-      onDeath: 'Когда жетон умирает',
+      onDeath: 'Когда токен умирает',
       looks: 'Окраска и эффекты',
       general: 'Общие',
     },
@@ -7170,15 +7170,15 @@ const DeathTrackerMod = (() => {
     help: {
       menu: 'Открыть меню.',
       status:
-        'Показать состояние выбранных жетонов или всех отслеживаемых жетонов на вашей странице.',
-      check: 'Заново оценить выбранные жетоны (all: все жетоны на вашей странице).',
+        'Показать состояние выбранных токенов или всех отслеживаемых токенов на вашей странице.',
+      check: 'Заново оценить выбранные токены (all: все токены на вашей странице).',
       stable: 'Отметить выбранных ИП с 0 хитов как стабилизированных.',
-      clear: 'Снять маркеры и окраску DeathTracker с выбранных жетонов и забыть о них.',
-      restore: 'Вернуть мёртвые жетоны, перемещённые DeathTracker, на их слой и в порядок ходов.',
-      role: 'Считать персонажей выбранных жетонов ИП или НИП либо доверить решение DeathTracker.',
+      clear: 'Снять маркеры и окраску DeathTracker с выбранных токенов и забыть о них.',
+      restore: 'Вернуть мёртвые токены, перемещённые DeathTracker, на их слой и в порядок ходов.',
+      role: 'Считать персонажей выбранных токенов ИП или НИП либо доверить решение DeathTracker.',
       markers: 'Показать маркеры этой игры с названиями для использования.',
       macro:
-        'Создать действие жетона, которое игроки нажимают, чтобы отправить спасброски от смерти (для листов, которые DeathTracker не может прочитать).',
+        'Создать действие токена, которое игроки нажимают, чтобы отправить спасброски от смерти (для листов, которые DeathTracker не может прочитать).',
       dsync: 'Отправляется макросом спасброска от смерти.',
       settings: 'Открыть настройки.',
       set: 'Изменить настройку.',
@@ -7186,16 +7186,16 @@ const DeathTrackerMod = (() => {
       config: 'Команды версии 0.1: открыть настройки или изменить одну (config bar|2).',
       journal: 'Пересоздать раздаточные материалы со справкой и панелью команд.',
       help: 'Показать этот список.',
-      ids: 'Добавьте --ids id1,id2, чтобы указать жетоны по ID, а не выделением.',
+      ids: 'Добавьте --ids id1,id2, чтобы указать токены по ID, а не выделением.',
     },
     deck: {
       title: 'Панель команд',
       menuTitle: 'Меню',
       menuDesc: 'Меню, состояние, настройки и справка.',
-      selectedTitle: 'Выбранные жетоны',
-      selectedDesc: 'Выберите жетоны на карте, затем нажмите кнопку.',
+      selectedTitle: 'Выбранные токены',
+      selectedDesc: 'Выберите токены на карте, затем нажмите кнопку.',
       roleTitle: 'ИП или НИП',
-      roleDesc: 'Для персонажей выбранных жетонов.',
+      roleDesc: 'Для персонажей выбранных токенов.',
       toolsTitle: 'Инструменты',
       toolsDesc: 'Маркеры, макрос спасброска от смерти и эти раздаточные материалы.',
       footer: 'Полное руководство — в раздаточном материале «{help}».',
@@ -7206,13 +7206,13 @@ const DeathTrackerMod = (() => {
       footer: 'Кнопки для всех команд — в раздаточном материале «{deck}».',
       overview: {
         heading: 'Обзор',
-        body: 'DeathTracker следит за полосой хитов каждого жетона. Он отмечает окровавленные и мёртвые жетоны, отслеживает спасброски от смерти персонажей игроков с 0 хитов и может убирать мёртвых с карты и из порядка ходов.',
+        body: 'DeathTracker следит за полосой хитов каждого токена. Он отмечает окровавленные и мёртвые токены, отслеживает спасброски от смерти персонажей игроков с 0 хитов и может убирать мёртвых с карты и из порядка ходов.',
       },
       quickStart: {
         heading: 'Быстрый старт',
         steps: [
           'Укажите хиты в полосе 1 (или выберите другую полосу в настройках).',
-          'Нанесите жетону урон: на половине максимума он получает маркер «Окровавлен», а НИП на 0 хитов — маркер «Мёртв».',
+          'Нанесите токену урон: на половине максимума он получает маркер «Окровавлен», а НИП на 0 хитов — маркер «Мёртв».',
           'ИП на 0 хитов получает маркер «При смерти». Отмечайте спасброски от смерти в листе: после трёх успехов он стабилен, после трёх провалов — мёртв.',
           'Вылечите его выше 0 хитов, и маркеры исчезнут.',
           'Введите !deathtracker, чтобы открыть меню.',
@@ -7234,17 +7234,17 @@ const DeathTrackerMod = (() => {
         points: [
           'Лист D&D 2024: спасброски берутся из листа, когда отмечаются ячейки или совершаются броски.',
           'Лист D&D 2014 и другие листы с флажками: спасброски берутся из полей успехов и провалов, заданных в настройках.',
-          'Лист хранит старые отметки после лечения, поэтому спасброски считаются с момента, когда ИП падает до 0. При включённой настройке «Очищать ячейки листа» DeathTracker очищает ячейки листа, когда ИП падает до 0 и когда его лечат, и показывает ячейки спасбросков от смерти листа D&D 2024, когда ИП падает до 0 через полосу жетона.',
-          'Если лист не читается, создайте макрос спасброска от смерти (!deathtracker macro): игроки выбирают свой жетон и нажимают его после каждого спасброска.',
-          'Кто считается ИП: жетон или персонаж под управлением игрока либо (при варианте «Игроки или лист») персонаж, в листе которого не указано, что это НИП. Кнопки «Сделать ИП» / «Сделать НИП» задают это для конкретного персонажа.',
+          'Лист хранит старые отметки после лечения, поэтому спасброски считаются с момента, когда ИП падает до 0. При включённой настройке «Очищать ячейки листа» DeathTracker очищает ячейки листа, когда ИП падает до 0 и когда его лечат, и показывает ячейки спасбросков от смерти листа D&D 2024, когда ИП падает до 0 через полосу токена.',
+          'Если лист не читается, создайте макрос спасброска от смерти (!deathtracker macro): игроки выбирают свой токен и нажимают его после каждого спасброска.',
+          'Кто считается ИП: токен или персонаж под управлением игрока либо (при варианте «Игроки или лист») персонаж, в листе которого не указано, что это НИП. Кнопки «Сделать ИП» / «Сделать НИП» задают это для конкретного персонажа.',
         ],
       },
       onDeath: {
-        heading: 'Когда жетон умирает',
+        heading: 'Когда токен умирает',
         points: [
           'Перемещать мёртвых на слой Мастера или слой карты и убирать их из порядка ходов. Изначально обе функции выключены.',
           'Применяется только к НИП, если не выбрано «НИП и ИП».',
-          'Лечение мёртвого жетона снимает его маркеры, но не возвращает его на место. Выберите его и нажмите «Вернуть» (он вернётся в порядок ходов со своей инициативой).',
+          'Лечение мёртвого токена снимает его маркеры, но не возвращает его на место. Выберите его и нажмите «Вернуть» (он вернётся в порядок ходов со своей инициативой).',
           'Огромный урон (изначально выключен): ИП, чья полоса опускается ниже 0 хотя бы на его максимум, сразу умирает. Лист 2024 не опускается ниже 0, поэтому это работает, только если ввести в полосу значение меньше 0.',
         ],
       },
@@ -7277,7 +7277,7 @@ const DeathTrackerMod = (() => {
           deathSavesBy:
             'Кто отслеживает спасброски от смерти и ставит маркеры «При смерти», «Стабилен» и «Мёртв»: DeathTracker, HealthColors или никто. Настройка общая с HealthColors.',
           coloursBy:
-            'Кто окрашивает жетоны по хитам: DeathTracker (своей окраской), HealthColors или никто. Настройка общая с HealthColors.',
+            'Кто окрашивает токены по хитам: DeathTracker (своей окраской), HealthColors или никто. Настройка общая с HealthColors.',
           effectsBy:
             'Кто показывает эффекты урона и лечения: DeathTracker, HealthColors или никто. Настройка общая с HealthColors.',
           language: 'Язык меню, сообщений и раздаточных материалов.',
@@ -7303,9 +7303,9 @@ const DeathTrackerMod = (() => {
           deathActionsFor: 'npc: перемещение и порядок ходов применяются к НИП; all: также к ИП.',
           tintPlayers: 'Окрашивать ИП от зелёного к красному по мере потери хитов.',
           tintNpcs: 'Так же окрашивать НИП.',
-          hurtFx: 'Показывать эффект, когда жетон теряет хиты.',
+          hurtFx: 'Показывать эффект, когда токен теряет хиты.',
           hurtFxType: 'Этот эффект в виде тип-цвет (splatter-blood).',
-          healFx: 'Показывать эффект, когда жетон получает хиты.',
+          healFx: 'Показывать эффект, когда токен получает хиты.',
           healFxType: 'Этот эффект (glow-holy).',
         },
       },
@@ -7315,8 +7315,8 @@ const DeathTrackerMod = (() => {
         colFunction: 'Функция',
         colDesc: 'Что делает',
         rows: {
-          check: 'Оценить жетон сейчас (после изменения его хитов из Мода).',
-          getStatus: 'Состояние жетона: healthy, bloodied, dying, stable, dead или null.',
+          check: 'Оценить токен сейчас (после изменения его хитов из Мода).',
+          getStatus: 'Состояние токена: healthy, bloodied, dying, stable, dead или null.',
           onStatusChange:
             'Получать уведомление при смене состояния ({token, status, previous, isPc}).',
           observe:
@@ -7324,7 +7324,7 @@ const DeathTrackerMod = (() => {
           managing:
             'True, когда DeathTracker отслеживает спасброски от смерти: они включены, и вести их выбран DeathTracker (это использует HealthColors).',
           ownersChanged:
-            'Обновить жетоны после того, как изменилось, кто чем занимается (это вызывает HealthColors).',
+            'Обновить токены после того, как изменилось, кто чем занимается (это вызывает HealthColors).',
         },
       },
       upgrading: {
@@ -7363,8 +7363,8 @@ const DeathTrackerMod = (() => {
     errors: {
       gmOnly: 'Эту команду DeathTracker может использовать только Мастер.',
       unknownCommand: 'У DeathTracker нет команды «{command}».',
-      noTokens: 'Сначала выберите один или несколько жетонов (или добавьте --ids).',
-      notYourToken: 'Вы не управляете этим жетоном.',
+      noTokens: 'Сначала выберите один или несколько токенов (или добавьте --ids).',
+      notYourToken: 'Вы не управляете этим токеном.',
       hint: 'Введите !deathtracker help, чтобы увидеть список команд.',
     },
   };
@@ -8094,7 +8094,7 @@ const DeathTrackerMod = (() => {
       settings: 'DeathTracker Ayarları',
       help: 'DeathTracker Komutları',
       announce: 'DeathTracker',
-      markers: 'Jeton İşaretçileri',
+      markers: 'Token İşaretçileri',
     },
     messages: {
       readyHint: 'Menüyü açmak için !deathtracker yazın.',
@@ -8109,16 +8109,16 @@ const DeathTrackerMod = (() => {
       unknownSetting: '“{setting}” adında bir ayar yok.',
       markerUnknown:
         'Bu oyunda “{marker}” işaretçisi yok, bu yüzden görünmeyecek. Kullanabileceğiniz adları görmek için !deathtracker markers yazın.',
-      checked: '{count} jeton kontrol edildi.',
-      cleared: '{count} jetondan DeathTracker işaretçileri kaldırıldı.',
-      restored: '{count} jeton geri konuldu.',
-      nothingToRestore: 'Bu jetonların hiçbiri DeathTracker tarafından taşınmadı.',
+      checked: '{count} token kontrol edildi.',
+      cleared: '{count} tokenden DeathTracker işaretçileri kaldırıldı.',
+      restored: '{count} token geri konuldu.',
+      nothingToRestore: 'Bu tokenlerin hiçbiri DeathTracker tarafından taşınmadı.',
       roleSet: '{names}: {role}.',
       stabilised: 'Stabil: {count}.',
-      notDown: 'Bu jetonların hiçbiri 0 can puanında bir PC değil.',
+      notDown: 'Bu tokenlerin hiçbiri 0 can puanında bir PC değil.',
       synced: '{name}: {s} başarı, {f} başarısızlık.',
       macroCreated:
-        '“{macro}” jeton eylemi oluşturuldu. Oyuncu ölüm kurtarma atışı yaptıktan sonra jetonunu seçip buna tıklar.',
+        '“{macro}” token eylemi oluşturuldu. Oyuncu ölüm kurtarma atışı yaptıktan sonra tokenini seçip buna tıklar.',
       journalRebuilt: '“{help}” ve “{deck}” belgeleri yeniden oluşturuldu.',
       resetDone: 'Ayarlar varsayılanlarına döndü.',
       restartNotNeeded: 'Yeniden başlatma gerekmez: yeni çubuk bundan sonra kullanılır.',
@@ -8135,10 +8135,10 @@ const DeathTrackerMod = (() => {
       hp: 'CP {hp}/{max}',
       hpNoMax: 'CP {hp}',
       saves: 'Ölüm kurtarma atışları: {s} başarı, {f} başarısızlık',
-      unnamed: 'Bir jeton',
-      noneHere: 'Bu sayfada henüz can puanı olan jeton yok.',
+      unnamed: 'Bir token',
+      noneHere: 'Bu sayfada henüz can puanı olan token yok.',
       page: 'Sayfa: {page}',
-      selected: 'Seçili jetonlar',
+      selected: 'Seçili tokenler',
       actions: 'Öldüğünde taşındı',
     },
     announce: {
@@ -8191,7 +8191,7 @@ const DeathTrackerMod = (() => {
       hp: 'Can puanları',
       markers: 'İşaretçiler',
       deathSaves: 'Ölüm kurtarma atışları (PC’ler)',
-      onDeath: 'Bir jeton öldüğünde',
+      onDeath: 'Bir token öldüğünde',
       looks: 'Renklendirme ve efektler',
       general: 'Genel',
     },
@@ -8236,16 +8236,16 @@ const DeathTrackerMod = (() => {
     },
     help: {
       menu: 'Menüyü açar.',
-      status: 'Seçili jetonların ya da sayfanızdaki izlenen her jetonun durumunu gösterir.',
-      check: 'Seçili jetonları yeniden değerlendirir (all: sayfanızdaki her jeton).',
+      status: 'Seçili tokenlerin ya da sayfanızdaki izlenen her tokenin durumunu gösterir.',
+      check: 'Seçili tokenleri yeniden değerlendirir (all: sayfanızdaki her token).',
       stable: '0 can puanındaki seçili PC’leri stabil olarak işaretler.',
       clear:
-        'DeathTracker’ın işaretçilerini ve renklendirmesini seçili jetonlardan kaldırır ve onları unutur.',
-      restore: 'DeathTracker’ın taşıdığı ölü jetonları katmanlarına ve tur sırasına geri koyar.',
-      role: 'Seçili jetonların karakterlerini PC veya NPC sayar ya da kararı DeathTracker’a bırakır.',
+        'DeathTracker’ın işaretçilerini ve renklendirmesini seçili tokenlerden kaldırır ve onları unutur.',
+      restore: 'DeathTracker’ın taşıdığı ölü tokenleri katmanlarına ve tur sırasına geri koyar.',
+      role: 'Seçili tokenlerin karakterlerini PC veya NPC sayar ya da kararı DeathTracker’a bırakır.',
       markers: 'Bu oyundaki işaretçileri, kullanılacak adlarıyla listeler.',
       macro:
-        'Oyuncuların ölüm kurtarma atışlarını göndermek için tıkladığı bir jeton eylemi oluşturur (DeathTracker’ın okuyamadığı sayfalar için).',
+        'Oyuncuların ölüm kurtarma atışlarını göndermek için tıkladığı bir token eylemi oluşturur (DeathTracker’ın okuyamadığı sayfalar için).',
       dsync: 'Ölüm kurtarma atışı makrosu tarafından gönderilir.',
       settings: 'Ayarları açar.',
       set: 'Bir ayarı değiştirir.',
@@ -8253,16 +8253,16 @@ const DeathTrackerMod = (() => {
       config: 'Sürüm 0.1 komutları: ayarları açar veya birini değiştirir (config bar|2).',
       journal: 'Yardım ve komut paneli belgelerini yeniden oluşturur.',
       help: 'Bu listeyi gösterir.',
-      ids: 'Jetonları seçmek yerine ID ile belirtmek için --ids id1,id2 ekleyin.',
+      ids: 'Tokenleri seçmek yerine ID ile belirtmek için --ids id1,id2 ekleyin.',
     },
     deck: {
       title: 'Komut Paneli',
       menuTitle: 'Menü',
       menuDesc: 'Menü, durum, ayarlar ve yardım.',
-      selectedTitle: 'Seçili jetonlar',
-      selectedDesc: 'Haritada jetonları seçin, sonra bir düğmeye basın.',
+      selectedTitle: 'Seçili tokenler',
+      selectedDesc: 'Haritada tokenleri seçin, sonra bir düğmeye basın.',
       roleTitle: 'PC veya NPC',
-      roleDesc: 'Seçili jetonların karakterleri için.',
+      roleDesc: 'Seçili tokenlerin karakterleri için.',
       toolsTitle: 'Araçlar',
       toolsDesc: 'İşaretçiler, ölüm kurtarma atışı makrosu ve bu belgeler.',
       footer: 'Tam kılavuz “{help}” belgesinde.',
@@ -8273,13 +8273,13 @@ const DeathTrackerMod = (() => {
       footer: 'Her komutun düğmesi “{deck}” belgesinde.',
       overview: {
         heading: 'Genel bakış',
-        body: 'DeathTracker her jetonun can puanı çubuğunu izler. Kanlı veya ölü jetonları işaretler, 0 can puanındaki oyuncu karakterlerinin ölüm kurtarma atışlarını izler ve ölüleri haritadan ve tur sırasından çıkarabilir.',
+        body: 'DeathTracker her tokenin can puanı çubuğunu izler. Kanlı veya ölü tokenleri işaretler, 0 can puanındaki oyuncu karakterlerinin ölüm kurtarma atışlarını izler ve ölüleri haritadan ve tur sırasından çıkarabilir.',
       },
       quickStart: {
         heading: 'Hızlı başlangıç',
         steps: [
           'Can puanlarını Çubuk 1’e girin (veya Ayarlar’dan başka bir çubuk seçin).',
-          'Bir jetona hasar verin: maksimumunun yarısında Kanlı işaretçisini alır, bir NPC ise 0’da Ölü işaretçisini alır.',
+          'Bir tokene hasar verin: maksimumunun yarısında Kanlı işaretçisini alır, bir NPC ise 0’da Ölü işaretçisini alır.',
           '0’daki bir PC Ölmekte işaretçisini alır. Ölüm kurtarma atışlarını sayfada işaretleyin: üç başarıda Stabil, üç başarısızlıkta Ölü olur.',
           '0’ın üzerine iyileştirdiğinizde işaretçiler kalkar.',
           'Menü için !deathtracker yazın.',
@@ -8301,17 +8301,17 @@ const DeathTrackerMod = (() => {
         points: [
           'D&D 2024 sayfası: atışlar, kutular işaretlendikçe veya zarlar atıldıkça sayfadan okunur.',
           'D&D 2014 sayfası ve onay kutulu diğer sayfalar: atışlar, Ayarlar’da belirtilen başarı ve başarısızlık alanlarından okunur.',
-          'Sayfa iyileşmeden sonra eski işaretleri tutar, bu yüzden atışlar PC’nin 0’a düştüğü andan itibaren sayılır. “Sayfa kutularını temizle” açıkken DeathTracker, PC 0’a düştüğünde ve iyileştiğinde sayfanın kutularını temizler ve bir PC jeton çubuğundan 0’a düştüğünde D&D 2024 sayfasının ölüm kurtarma atışı kutularını gösterir.',
-          'Sayfa okunamıyorsa ölüm kurtarma atışı makrosunu oluşturun (!deathtracker macro): oyuncular her atıştan sonra jetonlarını seçip ona tıklar.',
-          'Kim PC sayılır: bir oyuncunun kontrol ettiği bir jeton veya karakter ya da (Oyuncular veya sayfa seçeneğinde) sayfasında NPC olarak işaretlenmemiş bir karakter. Belirli bir karakter için PC yap / NPC yap düğmelerini kullanın.',
+          'Sayfa iyileşmeden sonra eski işaretleri tutar, bu yüzden atışlar PC’nin 0’a düştüğü andan itibaren sayılır. “Sayfa kutularını temizle” açıkken DeathTracker, PC 0’a düştüğünde ve iyileştiğinde sayfanın kutularını temizler ve bir PC token çubuğundan 0’a düştüğünde D&D 2024 sayfasının ölüm kurtarma atışı kutularını gösterir.',
+          'Sayfa okunamıyorsa ölüm kurtarma atışı makrosunu oluşturun (!deathtracker macro): oyuncular her atıştan sonra tokenlerini seçip ona tıklar.',
+          'Kim PC sayılır: bir oyuncunun kontrol ettiği bir token veya karakter ya da (Oyuncular veya sayfa seçeneğinde) sayfasında NPC olarak işaretlenmemiş bir karakter. Belirli bir karakter için PC yap / NPC yap düğmelerini kullanın.',
         ],
       },
       onDeath: {
-        heading: 'Bir jeton öldüğünde',
+        heading: 'Bir token öldüğünde',
         points: [
           'Ölüleri GM katmanına veya Harita katmanına taşıyabilir ve tur sırasından çıkarabilir. İkisi de başta kapalıdır.',
           'NPC’ler ve PC’ler olarak ayarlanmadıkça yalnızca NPC’lere uygulanır.',
-          'Ölü bir jetonu iyileştirmek işaretçilerini kaldırır ama onu geri taşımaz. Onu seçip Geri getir düğmesine basın (inisiyatifiyle birlikte tur sırasına geri döner).',
+          'Ölü bir tokeni iyileştirmek işaretçilerini kaldırır ama onu geri taşımaz. Onu seçip Geri getir düğmesine basın (inisiyatifiyle birlikte tur sırasına geri döner).',
           'Büyük hasar (başta kapalı): çubuğu en az maksimumu kadar 0’ın altına inen bir PC anında ölür. 2024 sayfası 0’da durur, bu yüzden bu yalnızca çubuğa 0’ın altında bir değer yazıldığında çalışır.',
         ],
       },
@@ -8344,7 +8344,7 @@ const DeathTrackerMod = (() => {
           deathSavesBy:
             'Ölüm kurtarma atışlarını kimin izleyip ölmekte, stabil ve ölü işaretçilerini koyacağı: DeathTracker, HealthColors veya kapalı. HealthColors ile ortaktır.',
           coloursBy:
-            'Jetonları can puanına göre kimin renklendireceği: DeathTracker (kendi renklendirmesi), HealthColors veya kapalı. HealthColors ile ortaktır.',
+            'Tokenleri can puanına göre kimin renklendireceği: DeathTracker (kendi renklendirmesi), HealthColors veya kapalı. HealthColors ile ortaktır.',
           effectsBy:
             'Hasar ve iyileşme efektlerini kimin oynatacağı: DeathTracker, HealthColors veya kapalı. HealthColors ile ortaktır.',
           language: 'Menülerin, mesajların ve belgelerin dili.',
@@ -8370,9 +8370,9 @@ const DeathTrackerMod = (() => {
           deathActionsFor: 'npc: taşıma ve tur sırası NPC’lere uygulanır; all: PC’lere de.',
           tintPlayers: 'PC’leri can puanı kaybettikçe yeşilden kırmızıya renklendirir.',
           tintNpcs: 'NPC’leri de aynı şekilde renklendirir.',
-          hurtFx: 'Bir jeton can puanı kaybettiğinde efekt oynatır.',
+          hurtFx: 'Bir token can puanı kaybettiğinde efekt oynatır.',
           hurtFxType: 'O efekt, tür-renk olarak (splatter-blood).',
-          healFx: 'Bir jeton can puanı kazandığında efekt oynatır.',
+          healFx: 'Bir token can puanı kazandığında efekt oynatır.',
           healFxType: 'O efekt (glow-holy).',
         },
       },
@@ -8383,8 +8383,8 @@ const DeathTrackerMod = (() => {
         colDesc: 'Ne yapar',
         rows: {
           check:
-            'Bir jetonu şimdi değerlendirir (bir Mod’dan can puanlarını değiştirdikten sonra).',
-          getStatus: 'Bir jetonun durumu: healthy, bloodied, dying, stable, dead veya null.',
+            'Bir tokeni şimdi değerlendirir (bir Mod’dan can puanlarını değiştirdikten sonra).',
+          getStatus: 'Bir tokenin durumu: healthy, bloodied, dying, stable, dead veya null.',
           onStatusChange:
             'Bir durum değiştiğinde bildirim alırsınız ({token, status, previous, isPc}).',
           observe:
@@ -8392,7 +8392,7 @@ const DeathTrackerMod = (() => {
           managing:
             'DeathTracker ölüm kurtarma atışlarını izliyorsa true: atışlar açıktır ve onları yönetmek için DeathTracker seçilmiştir (HealthColors bunu kullanır).',
           ownersChanged:
-            'Neyi kimin yöneteceği değiştikten sonra jetonları günceller (HealthColors bunu çağırır).',
+            'Neyi kimin yöneteceği değiştikten sonra tokenleri günceller (HealthColors bunu çağırır).',
         },
       },
       upgrading: {
@@ -8432,8 +8432,8 @@ const DeathTrackerMod = (() => {
     errors: {
       gmOnly: 'Bu DeathTracker komutunu yalnızca GM kullanabilir.',
       unknownCommand: 'DeathTracker’ın “{command}” adında bir komutu yok.',
-      noTokens: 'Önce bir veya daha fazla jeton seçin (ya da --ids ekleyin).',
-      notYourToken: 'O jetonu siz kontrol etmiyorsunuz.',
+      noTokens: 'Önce bir veya daha fazla token seçin (ya da --ids ekleyin).',
+      notYourToken: 'O tokeni siz kontrol etmiyorsunuz.',
       hint: 'Komut listesi için !deathtracker help yazın.',
     },
   };
@@ -8450,7 +8450,7 @@ const DeathTrackerMod = (() => {
       settings: 'Налаштування DeathTracker',
       help: 'Команди DeathTracker',
       announce: 'DeathTracker',
-      markers: 'Маркери жетонів',
+      markers: 'Маркери токенів',
     },
     messages: {
       readyHint: 'Введіть !deathtracker, щоб відкрити меню.',
@@ -8465,16 +8465,16 @@ const DeathTrackerMod = (() => {
       unknownSetting: 'Налаштування «{setting}» немає.',
       markerUnknown:
         'У цій грі немає маркера «{marker}», тому його не буде видно. Введіть !deathtracker markers, щоб побачити доступні назви.',
-      checked: 'Перевірено жетонів: {count}.',
-      cleared: 'Маркери DeathTracker знято з жетонів: {count}.',
-      restored: 'Повернуто жетонів: {count}.',
-      nothingToRestore: 'Жоден із цих жетонів не було переміщено DeathTracker.',
+      checked: 'Перевірено токенів: {count}.',
+      cleared: 'Маркери DeathTracker знято з токенів: {count}.',
+      restored: 'Повернуто токенів: {count}.',
+      nothingToRestore: 'Жоден із цих токенів не було переміщено DeathTracker.',
       roleSet: '{names}: {role}.',
       stabilised: 'Стабілізовано: {count}.',
-      notDown: 'Жоден із цих жетонів не є ПГ із 0 хітів.',
+      notDown: 'Жоден із цих токенів не є ПГ із 0 хітів.',
       synced: '{name}: успіхів {s}, провалів {f}.',
       macroCreated:
-        'Створено дію жетона «{macro}». Гравець вибирає свій жетон і натискає її після рятівного кидка від смерті.',
+        'Створено дію токена «{macro}». Гравець вибирає свій токен і натискає її після рятівного кидка від смерті.',
       journalRebuilt: 'Роздаткові матеріали «{help}» і «{deck}» створено заново.',
       resetDone: 'Налаштування повернуто до типових.',
       restartNotNeeded: 'Перезапуск не потрібен: нова смуга використовується вже зараз.',
@@ -8491,10 +8491,10 @@ const DeathTrackerMod = (() => {
       hp: 'Хіти {hp}/{max}',
       hpNoMax: 'Хіти {hp}',
       saves: 'Рятівні кидки від смерті: успіхів {s}, провалів {f}',
-      unnamed: 'Жетон',
-      noneHere: 'На цій сторінці ще немає жетонів із хітами.',
+      unnamed: 'Токен',
+      noneHere: 'На цій сторінці ще немає токенів із хітами.',
       page: 'Сторінка: {page}',
-      selected: 'Вибрані жетони',
+      selected: 'Вибрані токени',
       actions: 'Переміщено після смерті',
     },
     announce: {
@@ -8547,7 +8547,7 @@ const DeathTrackerMod = (() => {
       hp: 'Хіти',
       markers: 'Маркери',
       deathSaves: 'Рятівні кидки від смерті (ПГ)',
-      onDeath: 'Коли жетон гине',
+      onDeath: 'Коли токен гине',
       looks: 'Забарвлення та ефекти',
       general: 'Загальні',
     },
@@ -8592,15 +8592,15 @@ const DeathTrackerMod = (() => {
     },
     help: {
       menu: 'Відкрити меню.',
-      status: 'Показати стан вибраних жетонів або всіх відстежуваних жетонів на вашій сторінці.',
-      check: 'Знову оцінити вибрані жетони (all: усі жетони на вашій сторінці).',
+      status: 'Показати стан вибраних токенів або всіх відстежуваних токенів на вашій сторінці.',
+      check: 'Знову оцінити вибрані токени (all: усі токени на вашій сторінці).',
       stable: 'Позначити вибраних ПГ із 0 хітів як стабілізованих.',
-      clear: 'Зняти маркери та забарвлення DeathTracker із вибраних жетонів і забути їх.',
-      restore: 'Повернути мертві жетони, переміщені DeathTracker, на їхній шар і в порядок ходів.',
-      role: 'Вважати персонажів вибраних жетонів ПГ або НІП чи довірити рішення DeathTracker.',
+      clear: 'Зняти маркери та забарвлення DeathTracker із вибраних токенів і забути їх.',
+      restore: 'Повернути мертві токени, переміщені DeathTracker, на їхній шар і в порядок ходів.',
+      role: 'Вважати персонажів вибраних токенів ПГ або НІП чи довірити рішення DeathTracker.',
       markers: 'Показати маркери цієї гри з назвами для використання.',
       macro:
-        'Створити дію жетона, яку гравці натискають, щоб надіслати рятівні кидки від смерті (для аркушів, які DeathTracker не може прочитати).',
+        'Створити дію токена, яку гравці натискають, щоб надіслати рятівні кидки від смерті (для аркушів, які DeathTracker не може прочитати).',
       dsync: 'Надсилається макросом рятівного кидка від смерті.',
       settings: 'Відкрити налаштування.',
       set: 'Змінити налаштування.',
@@ -8608,16 +8608,16 @@ const DeathTrackerMod = (() => {
       config: 'Команди версії 0.1: відкрити налаштування або змінити одне (config bar|2).',
       journal: 'Створити заново роздаткові матеріали з довідкою та панеллю команд.',
       help: 'Показати цей список.',
-      ids: 'Додайте --ids id1,id2, щоб вказати жетони за ID, а не виділенням.',
+      ids: 'Додайте --ids id1,id2, щоб вказати токени за ID, а не виділенням.',
     },
     deck: {
       title: 'Панель команд',
       menuTitle: 'Меню',
       menuDesc: 'Меню, стан, налаштування та довідка.',
-      selectedTitle: 'Вибрані жетони',
-      selectedDesc: 'Виберіть жетони на мапі, потім натисніть кнопку.',
+      selectedTitle: 'Вибрані токени',
+      selectedDesc: 'Виберіть токени на мапі, потім натисніть кнопку.',
       roleTitle: 'ПГ або НІП',
-      roleDesc: 'Для персонажів вибраних жетонів.',
+      roleDesc: 'Для персонажів вибраних токенів.',
       toolsTitle: 'Інструменти',
       toolsDesc: 'Маркери, макрос рятівного кидка від смерті та ці роздаткові матеріали.',
       footer: 'Повний посібник — у роздатковому матеріалі «{help}».',
@@ -8629,13 +8629,13 @@ const DeathTrackerMod = (() => {
       footer: 'Кнопки для всіх команд — у роздатковому матеріалі «{deck}».',
       overview: {
         heading: 'Огляд',
-        body: 'DeathTracker стежить за смугою хітів кожного жетона. Він позначає закривавлені та мертві жетони, відстежує рятівні кидки від смерті персонажів гравців із 0 хітів і може прибирати мертвих із мапи та з порядку ходів.',
+        body: 'DeathTracker стежить за смугою хітів кожного токена. Він позначає закривавлені та мертві токени, відстежує рятівні кидки від смерті персонажів гравців із 0 хітів і може прибирати мертвих із мапи та з порядку ходів.',
       },
       quickStart: {
         heading: 'Швидкий старт',
         steps: [
           'Вкажіть хіти в смузі 1 (або виберіть іншу смугу в налаштуваннях).',
-          'Завдайте жетону шкоди: на половині максимуму він отримує маркер «Закривавлений», а НІП на 0 хітів — маркер «Мертвий».',
+          'Завдайте токену шкоди: на половині максимуму він отримує маркер «Закривавлений», а НІП на 0 хітів — маркер «Мертвий».',
           'ПГ на 0 хітів отримує маркер «При смерті». Позначайте рятівні кидки від смерті в аркуші: після трьох успіхів він стабільний, після трьох провалів — мертвий.',
           'Вилікуйте його вище 0 хітів, і маркери зникнуть.',
           'Введіть !deathtracker, щоб відкрити меню.',
@@ -8657,17 +8657,17 @@ const DeathTrackerMod = (() => {
         points: [
           'Аркуш D&D 2024: кидки зчитуються з аркуша, коли позначаються клітинки або робляться кидки.',
           'Аркуш D&D 2014 та інші аркуші з прапорцями: кидки зчитуються з полів успіхів і провалів, заданих у налаштуваннях.',
-          'Аркуш зберігає старі позначки після лікування, тому рятівні кидки рахуються з моменту, коли ПГ падає до 0. Коли ввімкнено «Очищати клітинки аркуша», DeathTracker очищає клітинки аркуша, коли ПГ падає до 0 і коли його лікують, і показує клітинки рятівних кидків від смерті аркуша D&D 2024, коли ПГ падає до 0 через смугу жетона.',
-          'Якщо аркуш не зчитується, створіть макрос рятівного кидка від смерті (!deathtracker macro): гравці вибирають свій жетон і натискають його після кожного кидка.',
-          'Хто вважається ПГ: жетон або персонаж під керуванням гравця, або (за варіанта «Гравці або аркуш») персонаж, в аркуші якого не вказано, що це НІП. Кнопки «Зробити ПГ» / «Зробити НІП» задають це для конкретного персонажа.',
+          'Аркуш зберігає старі позначки після лікування, тому рятівні кидки рахуються з моменту, коли ПГ падає до 0. Коли ввімкнено «Очищати клітинки аркуша», DeathTracker очищає клітинки аркуша, коли ПГ падає до 0 і коли його лікують, і показує клітинки рятівних кидків від смерті аркуша D&D 2024, коли ПГ падає до 0 через смугу токена.',
+          'Якщо аркуш не зчитується, створіть макрос рятівного кидка від смерті (!deathtracker macro): гравці вибирають свій токен і натискають його після кожного кидка.',
+          'Хто вважається ПГ: токен або персонаж під керуванням гравця, або (за варіанта «Гравці або аркуш») персонаж, в аркуші якого не вказано, що це НІП. Кнопки «Зробити ПГ» / «Зробити НІП» задають це для конкретного персонажа.',
         ],
       },
       onDeath: {
-        heading: 'Коли жетон гине',
+        heading: 'Коли токен гине',
         points: [
           'Переміщати мертвих на шар Майстра або шар мапи та прибирати їх із порядку ходів. Спочатку обидві функції вимкнено.',
           'Застосовується лише до НІП, якщо не вибрано «НІП і ПГ».',
-          'Лікування мертвого жетона знімає його маркери, але не повертає його назад. Виберіть його й натисніть «Повернути» (він повернеться в порядок ходів зі своєю ініціативою).',
+          'Лікування мертвого токена знімає його маркери, але не повертає його назад. Виберіть його й натисніть «Повернути» (він повернеться в порядок ходів зі своєю ініціативою).',
           'Величезна шкода (спочатку вимкнено): ПГ, чия смуга опускається нижче 0 щонайменше на його максимум, гине одразу. Аркуш 2024 зупиняється на 0, тому це працює, лише якщо ввести в смугу значення нижче 0.',
         ],
       },
@@ -8700,7 +8700,7 @@ const DeathTrackerMod = (() => {
           deathSavesBy:
             'Хто відстежує рятівні кидки від смерті й ставить маркери «При смерті», «Стабільний» і «Мертвий»: DeathTracker, HealthColors або ніхто. Налаштування спільне з HealthColors.',
           coloursBy:
-            'Хто забарвлює жетони за хітами: DeathTracker (своїм забарвленням), HealthColors або ніхто. Налаштування спільне з HealthColors.',
+            'Хто забарвлює токени за хітами: DeathTracker (своїм забарвленням), HealthColors або ніхто. Налаштування спільне з HealthColors.',
           effectsBy:
             'Хто показує ефекти поранення й лікування: DeathTracker, HealthColors або ніхто. Налаштування спільне з HealthColors.',
           language: 'Мова меню, повідомлень і роздаткових матеріалів.',
@@ -8727,9 +8727,9 @@ const DeathTrackerMod = (() => {
           deathActionsFor: 'npc: переміщення та порядок ходів стосуються НІП; all: також ПГ.',
           tintPlayers: 'Забарвлювати ПГ від зеленого до червоного, коли вони втрачають хіти.',
           tintNpcs: 'Так само забарвлювати НІП.',
-          hurtFx: 'Показувати ефект, коли жетон втрачає хіти.',
+          hurtFx: 'Показувати ефект, коли токен втрачає хіти.',
           hurtFxType: 'Цей ефект у вигляді тип-колір (splatter-blood).',
-          healFx: 'Показувати ефект, коли жетон отримує хіти.',
+          healFx: 'Показувати ефект, коли токен отримує хіти.',
           healFxType: 'Цей ефект (glow-holy).',
         },
       },
@@ -8739,8 +8739,8 @@ const DeathTrackerMod = (() => {
         colFunction: 'Функція',
         colDesc: 'Що робить',
         rows: {
-          check: 'Оцінити жетон зараз (після зміни його хітів із Мода).',
-          getStatus: 'Стан жетона: healthy, bloodied, dying, stable, dead або null.',
+          check: 'Оцінити токен зараз (після зміни його хітів із Мода).',
+          getStatus: 'Стан токена: healthy, bloodied, dying, stable, dead або null.',
           onStatusChange:
             'Отримувати сповіщення про зміну стану ({token, status, previous, isPc}).',
           observe:
@@ -8748,7 +8748,7 @@ const DeathTrackerMod = (() => {
           managing:
             'True, коли DeathTracker відстежує рятівні кидки від смерті: їх увімкнено, і вести їх обрано DeathTracker (це використовує HealthColors).',
           ownersChanged:
-            'Оновити жетони після того, як змінилося, хто чим займається (це викликає HealthColors).',
+            'Оновити токени після того, як змінилося, хто чим займається (це викликає HealthColors).',
         },
       },
       upgrading: {
@@ -8787,8 +8787,8 @@ const DeathTrackerMod = (() => {
     errors: {
       gmOnly: 'Цю команду DeathTracker може використовувати лише Майстер.',
       unknownCommand: 'DeathTracker не має команди «{command}».',
-      noTokens: 'Спершу виберіть один або кілька жетонів (або додайте --ids).',
-      notYourToken: 'Ви не керуєте цим жетоном.',
+      noTokens: 'Спершу виберіть один або кілька токенів (або додайте --ids).',
+      notYourToken: 'Ви не керуєте цим токеном.',
       hint: 'Введіть !deathtracker help, щоб побачити список команд.',
     },
   };
