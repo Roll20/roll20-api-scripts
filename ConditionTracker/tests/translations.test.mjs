@@ -163,6 +163,14 @@ test('roles, classifications and the generic game system are named in the langua
   assert.ok(g.handouts().some((h) => String(h.attrs.notes).includes(ui.system.generic)));
 });
 
+test('commands read left to right in Hebrew, in chat and in the Help handout', async () => {
+  const g = await gameIn('he');
+  const menu = await say(g, '--menu');
+  assert.match(menu, /<code style="[^"]*direction:ltr[^"]*">!condition-tracker --prompt</);
+  const help = g.handouts().find((h) => String(h.attrs.notes).includes('direction:rtl'));
+  assert.match(help.attrs.notes, /direction:ltr;[^"]*">!condition-tracker --saved</);
+});
+
 test('help given before its name was retranslated is refreshed, not given twice', async () => {
   for (const [code, old] of Object.entries({
     fi: 'Auttaa',

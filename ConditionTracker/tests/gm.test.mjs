@@ -105,7 +105,7 @@ test('suppressPublicChat keeps conditions out of public chat', async () => {
 test('--config marker-clear leaves a condition with no marker, after a restart too', async () => {
   const g = await game();
   await say(g, '--config marker-clear Grappled');
-  assert.doesNotMatch(await say(g, '--config'), /<code>grab</);
+  assert.doesNotMatch(await say(g, '--config'), /<code[^>]*>grab</);
   await say(g, '--config icons true'); // saving another setting keeps it cleared
   await say(g, APPLY);
   assert.equal(g.gob.token.attrs.statusmarkers, '');

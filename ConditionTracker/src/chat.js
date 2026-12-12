@@ -128,6 +128,10 @@ const BUTTON_INLINE_LAYOUT = 'display:inline-block;margin:1px 2px';
 // buttons' font size (lower-case letters and digits, measured in Roll20,
 // rounded up); and the border and padding around a button's text. Used to
 // guess how many lines a label needs.
+// Commands read left to right, also in a right-to-left language: there the
+// "!" of !condition-tracker would otherwise move to the end.
+export const CODE_STYLE = 'display:inline-block;direction:ltr;unicode-bidi:embed';
+
 const CHAT_BODY_PX = 250;
 const CHAR_PX = 7.2;
 const BUTTON_TEXT_INSET_PX = 12;

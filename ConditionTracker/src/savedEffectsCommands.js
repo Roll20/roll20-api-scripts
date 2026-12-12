@@ -7,6 +7,7 @@ import {
   whisper,
   whisperError,
   whisperWarning,
+  CODE_STYLE,
 } from './chat.js';
 import { getCanonicalCondition, getConditionLabel, isCustomTextCondition } from './conditions.js';
 import {
@@ -45,13 +46,13 @@ import {
 } from './utils.js';
 
 /**
- * Wraps text in chat-safe code tags.
+ * Wraps text in chat-safe code tags, always left to right.
  *
  * @param {string} text Text to render as code.
  * @returns {string} HTML fragment.
  */
 function code(text) {
-  return `<code>${escapeHtml(text)}</code>`;
+  return `<code style="${CODE_STYLE}">${escapeHtml(text)}</code>`;
 }
 
 /**

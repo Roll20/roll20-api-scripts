@@ -21,6 +21,7 @@ import {
   whisperError,
   whisperGms,
   whisperWarning,
+  CODE_STYLE,
 } from './chat.js';
 import {
   buildApplyMessage,
@@ -113,13 +114,13 @@ import {
 const SUBJECT_NONE = '__none__';
 
 /**
- * Wraps a value in chat-safe code tags.
+ * Wraps a value in chat-safe code tags, always left to right.
  *
  * @param {string} text Text to render as code.
  * @returns {string} HTML fragment.
  */
 function code(text) {
-  return `<code>${escapeHtml(text)}</code>`;
+  return `<code style="${CODE_STYLE}">${escapeHtml(text)}</code>`;
 }
 
 /**
