@@ -1,4 +1,8 @@
 export default {
+  names: {
+    help: 'Hilfe',
+    deck: 'Command Deck',
+  },
   titles: {
     history: 'Resizer-Verlauf',
     pages: 'Resizer-Seiten',
@@ -24,7 +28,7 @@ export default {
     historyHint: 'Rückgängig nimmt zuerst die neueste Änderung zurück.',
     minutesAgo: 'vor {minutes} Min.',
     pickerHint:
-      'Hake die Seiten an, die zusammen gezoomt werden sollen, und drücke dann Angehakte Seiten zoomen.',
+      'Hake die Seiten an, die zusammen gezoomt werden sollen, und klicke dann auf Angehakte Seiten zoomen.',
     on: 'An',
     off: 'Aus',
     handouts: 'Vollständige Hilfe in den Handouts:',
@@ -156,10 +160,10 @@ export default {
     notStored: 'Diese Änderung war zu groß für den Rückgängig-Verlauf.',
     historyCleared: '{count} Änderungen vergessen.',
     historyCleared_one: '1 Änderung vergessen.',
-    settingChanged: '{key} ist jetzt {value}.',
+    settingChanged: '„{key}“ steht jetzt auf {value}.',
     settingsReset:
-      'Die Einstellungen sind wieder auf Standard. Der Rückgängig-Verlauf wurde behalten.',
-    handoutsRebuilt: 'Die Handouts Help und Command Deck wurden neu erstellt.',
+      'Die Einstellungen stehen wieder auf Standard. Der Rückgängig-Verlauf bleibt erhalten.',
+    handoutsRebuilt: 'Die Handouts Hilfe und Command Deck wurden neu erstellt.',
   },
   errors: {
     unexpected: 'Etwas ist schiefgelaufen: {message}',
@@ -208,14 +212,14 @@ export default {
     history: 'Listet die Änderungen auf, die rückgängig gemacht werden können; clear vergisst sie.',
     settings: 'Zeigt oder ändert die Einstellungen.',
     reset: 'Setzt die Einstellungen auf Standard zurück.',
-    journal: 'Erstellt die Handouts Help und Command Deck neu.',
+    journal: 'Erstellt die Handouts Hilfe und Command Deck neu.',
     help: 'Zeigt diese Liste.',
   },
   deck: {
     menuTitle: 'Menü',
     menuDesc: 'Das Hauptmenü zeigt die Auswahl, die Seite und was du rückgängig machen kannst.',
     selectedTitle: 'Ausgewählte Token und Grafiken',
-    selectedDesc: 'Erst auswählen, dann einen Knopf drücken.',
+    selectedDesc: 'Erst auswählen, dann auf eine Schaltfläche klicken.',
     mapTitle: 'Karte',
     mapDesc: 'Wähle die Karte und einen Rahmen aus, der über einige ihrer Felder gezeichnet ist.',
     pageTitle: 'Seite',
@@ -227,7 +231,7 @@ export default {
   handout: {
     versionLabel: 'Version',
     subtitle: 'Größe von Token, Karten und ganzen Seiten ändern',
-    footer: 'Knöpfe für jede Aktion findest du im Handout {deck}.',
+    footer: 'Schaltflächen für jede Aktion findest du im Handout {deck}.',
     overview: {
       heading: 'Überblick',
       body: 'Resizer ändert die Größe ausgewählter Token und Karten, ändert Seitengrößen und zoomt eine ganze Seite mit allem darauf: Karte, Token, Zeichnungen, Text, Wände, Türen und Fenster. Er funktioniert mit den Editoren Jumpgate und Legacy, behält die Distanz pro Rasterfeld bei, richtet Karten am Raster aus und kann seine letzten 10 Änderungen rückgängig machen.',
@@ -235,17 +239,17 @@ export default {
     quickStart: {
       heading: 'Schnellstart',
       steps: [
-        'Öffne das Handout Resizer - Command Deck oder tippe !resizer für das Menü.',
-        'Um die Größe von Token zu ändern, wähle sie aus und drücke Größe ändern oder Kreaturengröße.',
-        'Um eine Seite zu zoomen, gehe zu ihr und drücke Seite zoomen; 2 verdoppelt alles, 0.5 halbiert es.',
-        'Um eine Karte ans Raster anzupassen, zeichne ein Rechteck über einige Felder der Karte, wähle es zusammen mit der Karte aus und drücke Karte kalibrieren.',
-        'Doch anders entschieden? Drücke Rückgängig.',
+        'Öffne das Handout „Resizer - Command Deck“ oder tippe !resizer für das Menü.',
+        'Um die Größe von Token zu ändern, wähle sie aus und klicke auf Größe ändern oder Kreaturengröße.',
+        'Um eine Seite zu zoomen, wechsle zu ihr und klicke auf Seite zoomen; 2 verdoppelt alles, 0.5 halbiert es.',
+        'Um eine Karte ans Raster anzupassen, zeichne ein Rechteck über einige Felder der Karte, wähle es zusammen mit der Karte aus und klicke auf Karte kalibrieren.',
+        'Doch anders überlegt? Klicke auf Rückgängig.',
       ],
     },
     zoom: {
       heading: 'Seiten zoomen',
       intro:
-        'Zoom skaliert eine Seite mit allem darauf von ihrer oberen linken Ecke aus. Die Rasterfelder werden größer oder kleiner, stehen aber weiter für dieselbe Distanz (5 ft bleiben 5 ft), sodass Lineale, Auren, Tokenlicht und Sicht gleich messen.',
+        'Zoom skaliert eine Seite mit allem darauf von ihrer oberen linken Ecke aus. Die Rasterfelder werden größer oder kleiner, stehen aber weiter für dieselbe Distanz (5 ft bleiben 5 ft), sodass Lineal, Auren, Tokenlicht und Sicht weiterhin gleich messen.',
       points: [
         'Bewegt und skaliert Token, Kartengrafiken, Jumpgate- und Legacy-Zeichnungen, Text, Wände der dynamischen Beleuchtung, Türen, Fenster und den Rasterversatz.',
         'Faktoren können 2, 0.5, 150%, 1/2 oder "to 140" für Felder mit 140 px sein.',
@@ -261,7 +265,7 @@ export default {
       steps: [
         'Lege die Karte auf die Seite und zeichne ein Rechteck (mit einem beliebigen Zeichenwerkzeug) über einige Felder der Karte, von Linie zu Linie.',
         'Wähle die Karte und das Rechteck zusammen aus (Umschalt-Klick).',
-        'Drücke Karte kalibrieren und gib an, wie viele Felder der Rahmen quer und senkrecht abdeckt.',
+        'Klicke auf Karte kalibrieren und gib an, wie viele Felder der Rahmen quer und senkrecht abdeckt.',
         'Die Karte wird skaliert und verschoben, sodass diese Felder genau auf das Seitenraster passen; der Rahmen wird gelöscht.',
       ],
       points: [
@@ -281,7 +285,7 @@ export default {
     pages: {
       heading: 'Mehrere Seiten auf einmal',
       points: [
-        'Seiten wählen öffnet eine Liste aller Seiten; hake die gewünschten an und drücke Angehakte Seiten zoomen.',
+        'Seiten wählen öffnet eine Liste aller Seiten; hake die gewünschten an und klicke auf Angehakte Seiten zoomen.',
         'Per Befehl: zoom 2 --pages all, --pages picked, --pages current oder durch Kommas getrennte Namen und IDs (--pages Town, Docks).',
         'Ein einziges Rückgängig nimmt den ganzen Stapel zurück.',
       ],
@@ -304,7 +308,7 @@ export default {
     },
     settings: {
       heading: 'Einstellungen',
-      intro: 'Ändere sie im Einstellungsbereich oder mit set <setting> <value>.',
+      intro: 'Ändere sie auf der Karte Einstellungen oder mit set <setting> <value>.',
       colKey: 'Einstellung',
       colDesc: 'Wirkung',
       rows: {
@@ -352,7 +356,7 @@ export default {
     },
     languages: {
       heading: 'Sprachen',
-      body: 'Wähle eine Sprache im Einstellungsbereich, mit set language <code> oder in den Mod-Einstellungen.',
+      body: 'Wähle eine Sprache auf der Karte Einstellungen, mit set language <code> oder in den Mod-Einstellungen von Roll20.',
       colLanguage: 'Sprache',
       colNative: 'Eigenname',
       colCode: 'Code',

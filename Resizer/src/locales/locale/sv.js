@@ -1,4 +1,8 @@
 export default {
+  names: {
+    help: 'Hjälp',
+    deck: 'Kommandopanel',
+  },
   titles: {
     history: 'Resizer-historik',
     pages: 'Resizer-sidor',
@@ -7,11 +11,11 @@ export default {
   },
   ready: {
     body: 'Resizer {version} är redo.',
-    hint: 'Slå på "{setting}" under Inställningar för att se ett kort klar-kort varje gång API-sandlådan startar.',
+    hint: 'Slå på "{setting}" under Inställningar om du vill få ett litet startkort varje gång API-sandlådan startar.',
   },
   menu: {
     selected: 'Markerat',
-    nothingSelected: 'Inget är markerat. Markera pjäser, en karta eller teckningar först.',
+    nothingSelected: 'Inget är markerat. Markera tokens, en karta eller teckningar först.',
     graphicSize: '{name}: {width} × {height} px ({across} × {down} celler)',
     andMore: '…och {count} till.',
     map: 'Karta',
@@ -97,7 +101,7 @@ export default {
     downCount: 'Rutor på höjden i rektangeln',
     squarePx: 'Pixlar per ruta på kartan nu',
     factor: 'Zoomfaktor (2 = dubbelt så stor; 0.5 = hälften)',
-    tokens: 'Pjäser',
+    tokens: 'Tokens',
     tokensScale: 'Skala med sidan',
     tokensKeep: 'Behåll deras storlek',
     language: 'Språk',
@@ -106,10 +110,10 @@ export default {
   settings: {
     language: 'Språk',
     command: 'Kommando',
-    keepTokenSize: 'Behåll pjäsernas storlek vid zoom',
+    keepTokenSize: 'Behåll tokenstorleken vid zoom',
     scaleStrokes: 'Skala linjebredd i teckningar',
     deleteCalibrationBox: 'Ta bort kalibreringsrektangeln',
-    showReadyMessage: 'Visa klar-meddelandet vid laddning',
+    showReadyMessage: 'Visa startkortet vid laddning',
   },
   history: {
     change: 'Ändring',
@@ -143,7 +147,7 @@ export default {
     centred: 'Centrerade {count} objekt på sidan.',
     centred_one: 'Centrerade 1 objekt på sidan.',
     calibrated:
-      'Kalibrerat: kartan hade rutor på {square} px; nu är den skalad ×{scale} till celler på {cell} px och linjerad med rutnätet.',
+      'Kalibrerat: kartan hade rutor på {square} px; nu är den skalad ×{scale} till celler på {cell} px och ligger i linje med rutnätet.',
     calibratedPage: 'Sidan är nu {width} × {height} enheter så att kartan får plats.',
     boxRemoved: 'Kalibreringsrektangeln togs bort (Ångra tar tillbaka den).',
     undone: 'Ångrat: {what}.',
@@ -152,16 +156,16 @@ export default {
     notStored: 'Ändringen var för stor för att sparas i ångrahistoriken.',
     historyCleared: 'Glömde {count} ändringar.',
     historyCleared_one: 'Glömde 1 ändring.',
-    settingChanged: '{key} är nu {value}.',
+    settingChanged: 'Inställningen "{key}" är nu {value}.',
     settingsReset: 'Inställningarna är återställda. Ångrahistoriken sparades.',
-    handoutsRebuilt: 'Informationsbladen Help och Command Deck byggdes om.',
+    handoutsRebuilt: 'Informationsbladen "Hjälp" och "Kommandopanel" byggdes om.',
   },
   errors: {
     unexpected: 'Något gick fel: {message}',
     unknownCommand: 'Okänt kommando "{command}". Skriv {help} för att se kommandona.',
     noSelection: 'Markera något först (eller ange --ids).',
     unknownIds: 'Inga objekt med dessa ID:n: {ids}',
-    noGraphics: 'Inget av de markerade objekten kan ändras så. Markera pjäser eller en karta.',
+    noGraphics: 'Inget av de markerade objekten kan ändras så. Markera tokens eller en karta.',
     badSize: 'Ange en bredd och en höjd över 0, till exempel size 140 140 px.',
     badCreatureSize: 'Okänd storlek. Använd tiny, small, medium, large, huge eller gargantuan.',
     badPageSize: 'Ange en sidbredd och sidhöjd från 1 till {max} enheter.',
@@ -188,11 +192,11 @@ export default {
   help: {
     menu: 'Öppna menyn; med markerade objekt visar den deras storlekar.',
     size: 'Ändra storlek på markerad grafik (i pixlar som standard).',
-    creature: 'Ändra markerade pjäser till en varelsestorlek, i rutnätsceller.',
+    creature: 'Ändra markerade tokens till en varelsestorlek, i rutnätsceller.',
     fit: 'Anpassa markerad grafik till sidan; --keep-ratio behåller formen.',
     center: 'Centrera markerad grafik eller text på sidan.',
     calibrate:
-      'Skala den markerade kartan så att rutorna i den markerade rektangeln matchar sidans rutnät, och linjera dem sedan.',
+      'Skala den markerade kartan så att rutorna i den markerade rektangeln matchar sidans rutnät, och passa sedan in den mot rutnätet.',
     calibrateCell: 'Skala den markerade kartan utifrån dess rutstorlek i pixlar.',
     page: 'Visa sidstorleken, eller ändra sidans storlek (inte det som ligger på den).',
     zoom: 'Zooma sidor med allt som ligger på dem; avståndet per cell behålls.',
@@ -201,13 +205,13 @@ export default {
     history: 'Lista ändringarna du kan ångra; clear glömmer dem.',
     settings: 'Visa eller ändra inställningarna.',
     reset: 'Återställ inställningarna till standard.',
-    journal: 'Bygg om informationsbladen Help och Command Deck.',
+    journal: 'Bygg om informationsbladen "Hjälp" och "Kommandopanel".',
     help: 'Visa den här listan.',
   },
   deck: {
     menuTitle: 'Meny',
     menuDesc: 'Huvudmenyn visar markeringen, sidan och vad du kan ångra.',
-    selectedTitle: 'Markerade pjäser och grafik',
+    selectedTitle: 'Markerade tokens och grafik',
     selectedDesc: 'Markera först och tryck sedan på en knapp.',
     mapTitle: 'Karta',
     mapDesc: 'Markera kartan och en rektangel ritad över några av dess rutor.',
@@ -215,21 +219,21 @@ export default {
     pageDesc: 'Zooma sidan du är på med allt som ligger på den.',
     historyTitle: 'Historik',
     historyDesc: 'Ångra tar tillbaka den senaste ändringen.',
-    footer: 'Fullständiga instruktioner finns i informationsbladet {help}.',
+    footer: 'Fullständiga instruktioner finns i informationsbladet "{help}".',
   },
   handout: {
     versionLabel: 'Version',
-    subtitle: 'Ändra storlek på pjäser, kartor och hela sidor',
-    footer: 'Knappar för varje åtgärd finns i informationsbladet {deck}.',
+    subtitle: 'Ändra storlek på tokens, kartor och hela sidor',
+    footer: 'Knappar för varje åtgärd finns i informationsbladet "{deck}".',
     overview: {
       heading: 'Översikt',
-      body: 'Resizer ändrar storlek på markerade pjäser och kartor, ändrar sidors storlek och zoomar en hel sida med allt som ligger på den: karta, pjäser, teckningar, text, väggar, dörrar och fönster. Den fungerar med redigerarna Jumpgate och Legacy, behåller avståndet per rutnätscell, linjerar kartor med rutnätet och kan ångra sina 10 senaste ändringar.',
+      body: 'Resizer ändrar storlek på markerade tokens och kartor, ändrar sidors storlek och zoomar en hel sida med allt som ligger på den: karta, tokens, teckningar, text, väggar, dörrar och fönster. Den fungerar i både Jumpgate och Legacy, behåller avståndet per rutnätscell, passar in kartor i rutnätet och kan ångra sina 10 senaste ändringar.',
     },
     quickStart: {
       heading: 'Kom igång',
       steps: [
-        'Öppna informationsbladet Resizer - Command Deck, eller skriv !resizer för menyn.',
-        'Markera pjäser och tryck på Ändra storlek eller Varelsestorlek för att ändra deras storlek.',
+        'Öppna informationsbladet "Resizer - Kommandopanel", eller skriv !resizer för menyn.',
+        'Markera tokens och tryck på Ändra storlek eller Varelsestorlek för att ändra deras storlek.',
         'Gå till en sida och tryck på Zooma sida för att zooma den; 2 dubblar allt, 0.5 halverar det.',
         'Rita en rektangel över några av kartans rutor, markera den och kartan och tryck på Kalibrera karta för att passa in kartan i rutnätet.',
         'Ångrat dig? Tryck på Ångra.',
@@ -238,11 +242,11 @@ export default {
     zoom: {
       heading: 'Zooma sidor',
       intro:
-        'Zoom skalar en sida och allt på den kring det övre vänstra hörnet. Rutnätscellerna blir större eller mindre, men varje cell står fortfarande för samma avstånd (5 ft förblir 5 ft), så linjaler, auror, pjäsernas ljus och syn mäter likadant.',
+        'Zoom skalar en sida och allt på den utifrån sidans övre vänstra hörn. Rutnätscellerna blir större eller mindre, men varje cell står fortfarande för samma avstånd (5 ft förblir 5 ft), så linjaler, auror, tokenljus och syn mäter likadant.',
       points: [
-        'Flyttar och skalar pjäser, kartgrafik, teckningar från Jumpgate och Legacy, text, väggar för dynamisk belysning, dörrar och fönster, samt rutnätets förskjutning.',
+        'Flyttar och skalar tokens, kartgrafik, teckningar från Jumpgate och Legacy, text, väggar för dynamisk belysning, dörrar och fönster, samt rutnätets förskjutning.',
         'Faktorer kan vara 2, 0.5, 150%, 1/2, eller "to 140" för celler på 140 px.',
-        'Behåll pjäsernas storlek (inställning eller --keep-tokens) flyttar pjäserna med kartan men låter deras storlek vara.',
+        'Behåll tokenstorleken (inställning eller --keep-tokens) flyttar tokens med kartan men låter deras storlek vara.',
         'Linjebredden i teckningar skalas med sidan om inte inställningen är avstängd; väggar behåller sin bredd.',
         'Legacy-teckningar ritas om i den nya storleken (Jumpgate ritar inte om en Legacy-teckning som en Mod ändrar), så de får nya ID:n.',
       ],
@@ -265,7 +269,7 @@ export default {
     },
     sizes: {
       heading: 'Varelsestorlekar',
-      intro: 'Kommandot size ger pjäser en varelsestorlek i sidans rutnätsceller.',
+      intro: 'Kommandot size ger tokens en varelsestorlek i sidans rutnätsceller.',
       colSize: 'Storlek',
       colCommand: 'Kommando',
       colCells: 'Celler',
@@ -275,7 +279,7 @@ export default {
       heading: 'Flera sidor på en gång',
       points: [
         'Välj sidor öppnar en lista över alla sidor; bocka för dem du vill ha och tryck på Zooma bockade sidor.',
-        'Skrivet: zoom 2 --pages all, --pages picked, --pages current, eller namn och ID:n åtskilda med kommatecken (--pages Town, Docks).',
+        'Som kommando: zoom 2 --pages all, --pages picked, --pages current, eller namn och ID:n åtskilda med kommatecken (--pages Town, Docks).',
         'En enda ångring tar tillbaka hela omgången.',
       ],
     },
@@ -302,11 +306,11 @@ export default {
       rows: {
         language: 'Språk för menyer, meddelanden och informationsblad.',
         command: 'Ett extra namn för kommandot (i 0.0.9 kunde du byta namn på det).',
-        keepTokenSize: 'Zoom flyttar pjäser men behåller deras storlek.',
+        keepTokenSize: 'Zoom flyttar tokens men behåller deras storlek.',
         scaleStrokes: 'Zoom skalar linjebredden i teckningar (väggar behåller sin).',
         deleteCalibrationBox: 'Kalibrera tar bort rektangeln den mätte.',
         showReadyMessage:
-          'Viskar ett kort kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
+          'Viskar ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
       },
     },
     api: {
@@ -316,7 +320,7 @@ export default {
       colDesc: 'Vad den gör',
       rows: {
         zoomPage:
-          'Zoomar en sida med allt på den, med ångra. options.keepTokens behåller pjäsernas storlek.',
+          'Zoomar en sida med allt på den, med ångra. options.keepTokens behåller tokenstorleken.',
         undo: 'Ångrar den senaste ändringen.',
         onZoom:
           'Anropar din funktion efter varje zoom (och med 1/factor efter att en har ångrats), så att en Mod som sparar positioner på sidan kan följa med.',
@@ -336,8 +340,8 @@ export default {
     troubleshooting: {
       heading: 'Felsökning',
       points: [
-        'Andra Mods som minns positioner på en sida (patrullvägar, pjäsers hemplatser, sparade områden) får inte veta om en zoom om de inte använder Resizer.onZoom; kontrollera dem efter zoomningen.',
-        'Hexsidor zoomas som rutsidor, men kontrollera att pjäserna fortfarande står i sina hexagoner.',
+        'Andra Mods som minns positioner på en sida (patrullvägar, tokens hemplatser, sparade områden) får inte veta om en zoom om de inte använder Resizer.onZoom; kontrollera dem efter zoomningen.',
+        'Hexsidor zoomas som rutsidor, men kontrollera att tokens fortfarande står i sina hexagoner.',
         'Om en teckning ser felplacerad ut direkt efter en zoom, ladda om sidan: Roll20 ritar ibland om sent.',
         'Kalibrera kräver att kartan är rak mot sidan; vrid den till 0°, 90°, 180° eller 270° först.',
       ],

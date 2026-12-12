@@ -1,4 +1,8 @@
 export default {
+  names: {
+    help: 'Guida',
+    deck: 'Command Deck',
+  },
   titles: {
     history: 'Cronologia di Resizer',
     pages: 'Pagine di Resizer',
@@ -144,7 +148,7 @@ export default {
     centred: '{count} oggetti centrati nella pagina.',
     centred_one: '1 oggetto centrato nella pagina.',
     calibrated:
-      'Calibrata: la mappa aveva caselle da {square} px; ora è scalata ×{scale} a caselle da {cell} px e allineata alla griglia.',
+      'Mappa calibrata: aveva caselle da {square} px; ora è scalata ×{scale} a caselle da {cell} px e allineata alla griglia.',
     calibratedPage: 'Ora la pagina misura {width} × {height} unità per contenere la mappa.',
     boxRemoved: 'Il riquadro di calibrazione è stato eliminato (Annulla lo riporta).',
     undone: 'Annullato: {what}.',
@@ -154,10 +158,10 @@ export default {
     notStored: 'Questa modifica era troppo grande per restare nella cronologia di annullamento.',
     historyCleared: '{count} modifiche dimenticate.',
     historyCleared_one: '1 modifica dimenticata.',
-    settingChanged: '{key} ora è {value}.',
+    settingChanged: '«{key}» ora è {value}.',
     settingsReset:
       'Le impostazioni sono tornate ai valori predefiniti. La cronologia di annullamento è stata mantenuta.',
-    handoutsRebuilt: 'I documenti Help e Command Deck sono stati ricreati.',
+    handoutsRebuilt: 'I documenti Guida e Command Deck sono stati ricreati.',
   },
   errors: {
     unexpected: 'Qualcosa è andato storto: {message}',
@@ -208,7 +212,7 @@ export default {
     history: 'Elenca le modifiche annullabili; clear le dimentica.',
     settings: 'Mostra o cambia le impostazioni.',
     reset: 'Riporta le impostazioni ai valori predefiniti.',
-    journal: 'Ricrea i documenti Help e Command Deck.',
+    journal: 'Ricrea i documenti Guida e Command Deck.',
     help: 'Mostra questo elenco.',
   },
   deck: {
@@ -235,7 +239,7 @@ export default {
     quickStart: {
       heading: 'Per iniziare',
       steps: [
-        'Apri il documento Resizer - Command Deck o scrivi !resizer per il menu.',
+        'Apri il documento «Resizer - Command Deck» o scrivi !resizer per aprire il menu.',
         'Per ridimensionare delle pedine, selezionale e premi Ridimensiona o Taglia creatura.',
         'Per zoomare una pagina, vai su di essa e premi Zoom pagina; 2 raddoppia tutto, 0.5 lo dimezza.',
         'Per adattare una mappa alla griglia, disegna un rettangolo su alcune caselle della mappa, selezionalo insieme alla mappa e premi Calibra mappa.',
@@ -245,7 +249,7 @@ export default {
     zoom: {
       heading: 'Zoom delle pagine',
       intro:
-        'Lo zoom scala una pagina e tutto ciò che contiene a partire dall’angolo in alto a sinistra. Le caselle diventano più grandi o più piccole, ma ognuna rappresenta sempre la stessa distanza (5 ft restano 5 ft), quindi righelli, aure, luci e visione delle pedine misurano allo stesso modo.',
+        'Lo zoom scala una pagina e tutto ciò che contiene a partire dall’angolo in alto a sinistra. Le caselle diventano più grandi o più piccole, ma ognuna rappresenta sempre la stessa distanza (5 ft restano 5 ft), quindi righello, aure, luci e visione delle pedine continuano a misurare allo stesso modo.',
       points: [
         'Sposta e scala pedine, immagini di mappa, disegni Jumpgate e Legacy, testo, muri dell’illuminazione dinamica, porte, finestre e lo scostamento della griglia.',
         'Il fattore può essere 2, 0.5, 150%, 1/2 o "to 140" per caselle da 140 px.',
@@ -303,7 +307,7 @@ export default {
     },
     settings: {
       heading: 'Impostazioni',
-      intro: 'Cambiale dal pannello Impostazioni o con set <setting> <value>.',
+      intro: 'Cambiale dalla scheda Impostazioni o con set <setting> <value>.',
       colKey: 'Impostazione',
       colDesc: 'Cosa fa',
       rows: {
@@ -345,14 +349,14 @@ export default {
       heading: 'Risoluzione dei problemi',
       points: [
         'Le altre Mod che ricordano posizioni su una pagina (percorsi di pattuglia, posizioni base delle pedine, aree salvate) non vengono avvisate di uno zoom a meno che usino Resizer.onZoom; controllale dopo lo zoom.',
-        'Le pagine esagonali si zoomano come quelle quadrate, ma controlla che le pedine siano ancora nei loro esagoni.',
+        'Le pagine a esagoni si zoomano come quelle a quadretti, ma controlla che le pedine siano ancora nei loro esagoni.',
         'Se un disegno sembra fuori posto subito dopo uno zoom, ricarica la pagina: a volte Roll20 ridisegna in ritardo.',
         'Calibra richiede la mappa dritta rispetto alla pagina; prima ruotala a 0°, 90°, 180° o 270°.',
       ],
     },
     languages: {
       heading: 'Lingue',
-      body: 'Scegli una lingua nel pannello Impostazioni, con set language <code> o nelle impostazioni della Mod.',
+      body: 'Scegli una lingua dalla scheda Impostazioni, con set language <code> o nelle impostazioni della Mod su Roll20.',
       colLanguage: 'Lingua',
       colNative: 'Nome nativo',
       colCode: 'Codice',
@@ -361,7 +365,7 @@ export default {
     credits: {
       heading: 'Riconoscimenti',
       original: 'Mod originale di',
-      maintainer: 'Riscritto e mantenuto da',
+      maintainer: 'Riscritta e mantenuta da',
       thread: 'Discussione sul forum',
       support:
         'Hai trovato un problema o hai un’idea? Scrivi nella discussione sul forum o apri una issue su GitHub.',

@@ -39,7 +39,8 @@ test('check-locale finds missing, extra and damaged texts', () => {
     tips: ['One', 'Two'],
     queries: { dc: 'DC' },
   };
-  assert.deepEqual(localeProblems(english, structuredClone(english)), []);
+  const same = ['menu.title', 'menu.who', 'tips[0]', 'tips[1]', 'queries.dc'];
+  assert.deepEqual(localeProblems(english, structuredClone(english), same), []);
   assert.deepEqual(
     localeProblems(english, {
       menu: { title: ' ', who: 'Pour {nom}', extra: 'x' },
@@ -58,6 +59,13 @@ test('check-locale finds missing, extra and damaged texts', () => {
     localeProblems(english, { menu: 'x', tips: ['Un', ''], queries: { dc: 'DD' } }),
     ['menu: missing', 'tips[1]: missing']
   );
+});
+
+test('check-locale finds text left in English, but not names and commands', () => {
+  const english = { a: 'Zoom page', b: 'Roll20 Mod: !resizer zoom {n} --pages', c: 'Mod' };
+  assert.deepEqual(localeProblems(english, { ...english, a: 'Zoomer la page' }), []);
+  assert.deepEqual(localeProblems(english, english), ['a: still in English']);
+  assert.deepEqual(localeProblems(english, english, ['a']), []);
 });
 
 test('coverage measures the lines that start a statement, not comments or text', () => {

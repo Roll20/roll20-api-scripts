@@ -1,4 +1,8 @@
 export default {
+  names: {
+    help: 'Ohje',
+    deck: 'Komentopaneeli',
+  },
   titles: {
     history: 'Resizer – historia',
     pages: 'Resizer – sivut',
@@ -7,11 +11,11 @@ export default {
   },
   ready: {
     body: 'Resizer {version} on valmis.',
-    hint: 'Jos haluat nähdä lyhyen valmis-kortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
+    hint: 'Jos haluat nähdä lyhyen käynnistyskortin aina, kun API-hiekkalaatikko käynnistyy, ota asetus ”{setting}” käyttöön Asetuksissa.',
   },
   menu: {
     selected: 'Valittuna',
-    nothingSelected: 'Mitään ei ole valittu. Valitse ensin poletteja, kartta tai piirroksia.',
+    nothingSelected: 'Mitään ei ole valittu. Valitse ensin tokeneita, kartta tai piirroksia.',
     graphicSize: '{name}: {width} × {height} px ({across} × {down} ruutua)',
     andMore: '…ja {count} muuta.',
     map: 'Kartta',
@@ -25,7 +29,7 @@ export default {
     minutesAgo: '{minutes} min sitten',
     pickerHint: 'Rastita yhdessä zoomattavat sivut ja paina Zoomaa rastitetut sivut.',
     on: 'Päällä',
-    off: 'Pois',
+    off: 'Pois päältä',
     handouts: 'Täydet ohjeet monisteissa:',
   },
   kinds: {
@@ -97,7 +101,7 @@ export default {
     downCount: 'Ruutuja laatikon korkeudella',
     squarePx: 'Pikseleitä ruutua kohden kartalla nyt',
     factor: 'Zoomauskerroin (2 = kaksi kertaa isompi; 0.5 = puolet)',
-    tokens: 'Poletit',
+    tokens: 'Tokenit',
     tokensScale: 'Skaalaa sivun mukana',
     tokensKeep: 'Säilytä niiden koko',
     language: 'Kieli',
@@ -106,10 +110,10 @@ export default {
   settings: {
     language: 'Kieli',
     command: 'Komento',
-    keepTokenSize: 'Säilytä polettien koko zoomatessa',
+    keepTokenSize: 'Säilytä tokenien koko zoomatessa',
     scaleStrokes: 'Skaalaa piirrosten viivanleveydet',
     deleteCalibrationBox: 'Poista kalibrointilaatikko',
-    showReadyMessage: 'Näytä valmis-viesti latauksessa',
+    showReadyMessage: 'Näytä käynnistyskortti latauksessa',
   },
   history: {
     change: 'Muutos',
@@ -152,16 +156,16 @@ export default {
     notStored: 'Tämä muutos oli liian suuri säilytettäväksi kumoamishistoriassa.',
     historyCleared: 'Unohdettiin {count} muutosta.',
     historyCleared_one: 'Unohdettiin 1 muutos.',
-    settingChanged: '{key} on nyt {value}.',
+    settingChanged: 'Asetus ”{key}” on nyt {value}.',
     settingsReset: 'Asetukset on palautettu oletuksiin. Kumoamishistoria säilytettiin.',
-    handoutsRebuilt: 'Help- ja Command Deck -monisteet luotiin uudelleen.',
+    handoutsRebuilt: 'Monisteet ”Ohje” ja ”Komentopaneeli” luotiin uudelleen.',
   },
   errors: {
     unexpected: 'Jokin meni vikaan: {message}',
     unknownCommand: 'Tuntematon komento "{command}". Kirjoita {help} nähdäksesi komennot.',
     noSelection: 'Valitse ensin jotain (tai anna --ids).',
     unknownIds: 'Ei objekteja näillä tunnuksilla: {ids}',
-    noGraphics: 'Mitään valituista objekteista ei voi muuttaa näin. Valitse poletteja tai kartta.',
+    noGraphics: 'Mitään valituista objekteista ei voi muuttaa näin. Valitse tokeneita tai kartta.',
     badSize: 'Anna leveys ja korkeus, jotka ovat yli 0, esimerkiksi size 140 140 px.',
     badCreatureSize: 'Tuntematon koko. Käytä tiny, small, medium, large, huge tai gargantuan.',
     badPageSize: 'Anna sivun leveys ja korkeus väliltä 1–{max} yksikköä.',
@@ -189,7 +193,7 @@ export default {
   help: {
     menu: 'Avaa valikko; kun objekteja on valittuna, se näyttää niiden koot.',
     size: 'Muuta valittujen grafiikoiden kokoa (oletuksena pikseleinä).',
-    creature: 'Muuta valitut poletit olennon kokoon ruudukon ruutuina.',
+    creature: 'Muuta valitut tokenit olennon kokoon ruudukon ruutuina.',
     fit: 'Sovita valitut grafiikat sivuun; --keep-ratio säilyttää niiden muodon.',
     center: 'Keskitä valitut grafiikat tai teksti sivulle.',
     calibrate:
@@ -202,13 +206,13 @@ export default {
     history: 'Luettele kumottavissa olevat muutokset; clear unohtaa ne.',
     settings: 'Näytä tai muuta asetuksia.',
     reset: 'Palauta asetukset oletuksiin.',
-    journal: 'Luo Help- ja Command Deck -monisteet uudelleen.',
+    journal: 'Luo monisteet ”Ohje” ja ”Komentopaneeli” uudelleen.',
     help: 'Näytä tämä luettelo.',
   },
   deck: {
     menuTitle: 'Valikko',
     menuDesc: 'Päävalikko näyttää valinnan, sivun ja sen, mitä voit kumota.',
-    selectedTitle: 'Valitut poletit ja grafiikat',
+    selectedTitle: 'Valitut tokenit ja grafiikat',
     selectedDesc: 'Valitse ensin ja paina sitten painiketta.',
     mapTitle: 'Kartta',
     mapDesc: 'Valitse kartta ja laatikko, joka on piirretty muutaman sen ruudun päälle.',
@@ -216,34 +220,34 @@ export default {
     pageDesc: 'Zoomaa sivu, jolla olet, kaikkineen.',
     historyTitle: 'Historia',
     historyDesc: 'Kumoa peruu uusimman muutoksen.',
-    footer: 'Täydet ohjeet ovat monisteessa {help}.',
+    footer: 'Täydet ohjeet ovat monisteessa ”{help}”.',
   },
   handout: {
     versionLabel: 'Versio',
-    subtitle: 'Muuta polettien, karttojen ja kokonaisten sivujen kokoa',
-    footer: 'Painikkeet jokaiselle toiminnolle ovat monisteessa {deck}.',
+    subtitle: 'Muuta tokenien, karttojen ja kokonaisten sivujen kokoa',
+    footer: 'Jokaisen toiminnon painikkeet ovat monisteessa ”{deck}”.',
     overview: {
       heading: 'Yleiskatsaus',
-      body: 'Resizer muuttaa valittujen polettien ja karttojen kokoa, muuttaa sivujen kokoa ja zoomaa kokonaisen sivun kaikkineen: kartan, poletit, piirrokset, tekstit, seinät, ovet ja ikkunat. Se toimii Jumpgate- ja Legacy-editoreissa, säilyttää etäisyyden ruudukon ruutua kohden, kohdistaa kartat ruudukkoon ja voi kumota 10 viimeisintä muutostaan.',
+      body: 'Resizer muuttaa valittujen tokenien ja karttojen kokoa, muuttaa sivujen kokoa ja zoomaa kokonaisen sivun kaikkineen: kartan, tokenit, piirrokset, tekstit, seinät, ovet ja ikkunat. Se toimii Jumpgate- ja Legacy-editoreissa, säilyttää etäisyyden ruudukon ruutua kohden, kohdistaa kartat ruudukkoon ja voi kumota 10 viimeisintä muutostaan.',
     },
     quickStart: {
       heading: 'Pika-aloitus',
       steps: [
-        'Avaa Resizer - Command Deck -moniste tai kirjoita !resizer avataksesi valikon.',
-        'Muuttaaksesi polettien kokoa valitse ne ja paina Muuta kokoa tai Olennon koko.',
-        'Zoomataksesi sivun mene sille ja paina Zoomaa sivu; 2 tuplaa kaiken, 0.5 puolittaa sen.',
-        'Sovittaaksesi kartan ruudukkoon piirrä suorakulmio muutaman kartan ruudun päälle, valitse se ja kartta ja paina Kalibroi kartta.',
+        'Avaa moniste ”Resizer - Komentopaneeli” tai kirjoita !resizer, niin valikko aukeaa.',
+        'Jos haluat muuttaa tokenien kokoa, valitse ne ja paina Muuta kokoa tai Olennon koko.',
+        'Jos haluat zoomata sivun, siirry sille ja paina Zoomaa sivu; 2 kaksinkertaistaa kaiken, 0.5 puolittaa.',
+        'Jos haluat sovittaa kartan ruudukkoon, piirrä suorakulmio muutaman kartan ruudun päälle, valitse se ja kartta ja paina Kalibroi kartta.',
         'Muutitko mielesi? Paina Kumoa.',
       ],
     },
     zoom: {
       heading: 'Sivujen zoomaus',
       intro:
-        'Zoomaus skaalaa sivun ja kaiken sillä olevan sen vasemman yläkulman suhteen. Ruudukon ruudut suurenevat tai pienenevät, mutta jokainen ruutu vastaa yhä samaa etäisyyttä (5 ft pysyy 5 ft:nä), joten viivaimet, aurat, polettien valot ja näkö mittaavat yhä samoin.',
+        'Zoomaus skaalaa sivun ja kaiken sillä olevan sen vasemman yläkulman suhteen. Ruudukon ruudut suurenevat tai pienenevät, mutta jokainen ruutu vastaa yhä samaa etäisyyttä (5 ft pysyy 5 ft:nä), joten viivaimet, aurat, tokenien valot ja näkö mittaavat yhä samoin.',
       points: [
-        'Siirtää ja skaalaa poletit, karttagrafiikat, Jumpgate- ja Legacy-piirrokset, tekstit, dynaamisen valaistuksen seinät, ovet ja ikkunat sekä ruudukon siirtymän.',
+        'Siirtää ja skaalaa tokenit, karttagrafiikat, Jumpgate- ja Legacy-piirrokset, tekstit, dynaamisen valaistuksen seinät, ovet ja ikkunat sekä ruudukon siirtymän.',
         'Kerroin voi olla 2, 0.5, 150%, 1/2 tai "to 140" 140 px:n ruuduille.',
-        'Säilytä polettien koko (asetus tai --keep-tokens) siirtää poletit kartan mukana mutta jättää niiden koon ennalleen.',
+        'Säilytä tokenien koko (asetus tai --keep-tokens) siirtää tokenit kartan mukana mutta jättää niiden koon ennalleen.',
         'Piirrosten viivanleveydet skaalautuvat sivun mukana, ellei asetus ole pois päältä; seinät säilyttävät leveytensä.',
         'Legacy-piirrokset piirretään uudelleen uudessa koossa (Jumpgate ei piirrä uudelleen Legacy-piirrosta, jota Mod muuttaa), joten ne saavat uudet tunnukset.',
       ],
@@ -266,7 +270,7 @@ export default {
     },
     sizes: {
       heading: 'Olentojen koot',
-      intro: 'Koko asettaa poletit olennon kokoon niiden sivun ruudukon ruutuina.',
+      intro: 'Komento size asettaa tokenit olennon kokoon niiden sivun ruudukon ruutuina.',
       colSize: 'Koko',
       colCommand: 'Komento',
       colCells: 'Ruudut',
@@ -276,7 +280,7 @@ export default {
       heading: 'Useita sivuja kerralla',
       points: [
         'Valitse sivut avaa luettelon kaikista sivuista; rastita haluamasi ja paina Zoomaa rastitetut sivut.',
-        'Kirjoitettuna: zoom 2 --pages all, --pages picked, --pages current tai pilkuilla erotetut nimet ja tunnukset (--pages Town, Docks).',
+        'Komentona: zoom 2 --pages all, --pages picked, --pages current tai pilkuilla erotetut nimet ja tunnukset (--pages Town, Docks).',
         'Yksi kumoaminen peruu koko erän.',
       ],
     },
@@ -303,7 +307,7 @@ export default {
       rows: {
         language: 'Valikkojen, viestien ja monisteiden kieli.',
         command: 'Komennon lisänimi (0.0.9 antoi nimetä sen uudelleen).',
-        keepTokenSize: 'Zoomaus siirtää poletteja mutta säilyttää niiden koon.',
+        keepTokenSize: 'Zoomaus siirtää tokeneita mutta säilyttää niiden koon.',
         scaleStrokes: 'Zoomaus skaalaa piirrosten viivanleveyden (seinät säilyttävät omansa).',
         deleteCalibrationBox: 'Kalibrointi poistaa mittaamansa laatikon.',
         showReadyMessage:
@@ -317,7 +321,7 @@ export default {
       colDesc: 'Mitä se tekee',
       rows: {
         zoomPage:
-          'Zoomaa sivun kaikkineen, kumottavasti. options.keepTokens säilyttää polettien koot.',
+          'Zoomaa sivun kaikkineen, kumottavasti. options.keepTokens säilyttää tokenien koot.',
         undo: 'Kumoaa uusimman muutoksen.',
         onZoom:
           'Kutsuu funktiotasi jokaisen zoomauksen jälkeen (ja arvolla 1/factor zoomauksen kumoamisen jälkeen), jotta sivun sijainteja tallentava Mod voi seurata mukana.',
@@ -337,8 +341,8 @@ export default {
     troubleshooting: {
       heading: 'Vianmääritys',
       points: [
-        'Muille Modeille, jotka muistavat sijainteja sivulla (partioreitit, polettien kotipaikat, tallennetut alueet), ei kerrota zoomauksesta, elleivät ne käytä Resizer.onZoom-kutsua; tarkista ne zoomauksen jälkeen.',
-        'Heksasivut zoomautuvat kuten ruutusivut, mutta tarkista, että poletit ovat yhä heksoissaan.',
+        'Muille Modeille, jotka muistavat sijainteja sivulla (partioreitit, tokenien kotipaikat, tallennetut alueet), ei kerrota zoomauksesta, elleivät ne käytä Resizer.onZoom-kutsua; tarkista ne zoomauksen jälkeen.',
+        'Heksasivut zoomautuvat kuten ruutusivut, mutta tarkista, että tokenit ovat yhä heksoissaan.',
         'Jos piirros näyttää olevan väärässä paikassa heti zoomauksen jälkeen, lataa sivu uudelleen: Roll20 piirtää joskus myöhässä.',
         'Kalibrointi vaatii kartan olevan suorassa sivuun nähden; käännä se ensin 0°, 90°, 180° tai 270° kulmaan.',
       ],

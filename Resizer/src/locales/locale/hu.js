@@ -1,4 +1,8 @@
 export default {
+  names: {
+    help: 'Súgó',
+    deck: 'Parancspult',
+  },
   titles: {
     history: 'Resizer – előzmények',
     pages: 'Resizer – oldalak',
@@ -7,7 +11,7 @@ export default {
   },
   ready: {
     body: 'A Resizer {version} készen áll.',
-    hint: 'Ha minden API-homokozó indításkor szeretnél egy rövid kész-kártyát látni, kapcsold be a Beállításokban ezt: „{setting}”.',
+    hint: 'Ha az API-homokozó minden indulásakor szeretnél látni egy rövid indulási kártyát, kapcsold be a Beállításokban ezt: „{setting}”.',
   },
   menu: {
     selected: 'Kijelölve',
@@ -76,7 +80,7 @@ export default {
     settings: 'Beállítások',
     help: 'Súgó',
     resetSettings: 'Beállítások visszaállítása',
-    rebuild: 'Segédanyagok újraépítése',
+    rebuild: 'Segédanyagok újrakészítése',
     hideReady: 'Elrejtés betöltéskor',
   },
   queries: {
@@ -110,7 +114,7 @@ export default {
     keepTokenSize: 'Tokenméret megtartása skálázáskor',
     scaleStrokes: 'Rajzok vonalvastagságának skálázása',
     deleteCalibrationBox: 'Kalibrálókeret törlése',
-    showReadyMessage: 'Kész üzenet megjelenítése betöltéskor',
+    showReadyMessage: 'Indulási kártya megjelenítése betöltéskor',
   },
   history: {
     change: 'Módosítás',
@@ -154,9 +158,9 @@ export default {
     notStored: 'Ez a módosítás túl nagy volt ahhoz, hogy a visszavonási előzményekbe kerüljön.',
     historyCleared: '{count} módosítás elfelejtve.',
     historyCleared_one: '1 módosítás elfelejtve.',
-    settingChanged: '{key} új értéke: {value}.',
+    settingChanged: 'Beállítás módosítva – {key}: {value}.',
     settingsReset: 'A beállítások visszaálltak alapértékre. A visszavonási előzmények megmaradtak.',
-    handoutsRebuilt: 'A Help és Command Deck segédanyagok újraépültek.',
+    handoutsRebuilt: 'A „Súgó” és a „Parancspult” segédanyag újra elkészült.',
   },
   errors: {
     unexpected: 'Valami hiba történt: {message}',
@@ -208,7 +212,7 @@ export default {
     history: 'Listázza a visszavonható módosításokat; a clear elfelejti őket.',
     settings: 'Mutatja vagy módosítja a beállításokat.',
     reset: 'Visszaállítja a beállításokat alapértékre.',
-    journal: 'Újraépíti a Help és Command Deck segédanyagokat.',
+    journal: 'Újra elkészíti a „Súgó” és a „Parancspult” segédanyagot.',
     help: 'Mutatja ezt a listát.',
   },
   deck: {
@@ -222,12 +226,12 @@ export default {
     pageDesc: 'Skálázd azt az oldalt, amelyen vagy, mindennel együtt.',
     historyTitle: 'Előzmények',
     historyDesc: 'A Visszavonás a legújabb módosítást vonja vissza.',
-    footer: 'A teljes útmutató ebben a segédanyagban található: {help}.',
+    footer: 'A teljes útmutató a „{help}” segédanyagban található.',
   },
   handout: {
     versionLabel: 'Verzió',
     subtitle: 'Tokenek, térképek és egész oldalak átméretezése',
-    footer: 'Minden művelethez van gomb ebben a segédanyagban: {deck}.',
+    footer: 'Minden művelethez van gomb a „{deck}” segédanyagban.',
     overview: {
       heading: 'Áttekintés',
       body: 'A Resizer átméretezi a kijelölt tokeneket és térképeket, átméretezi az oldalakat, és egy egész oldalt skáláz mindennel együtt: térképpel, tokenekkel, rajzokkal, szöveggel, falakkal, ajtókkal és ablakokkal. Működik a Jumpgate és a Legacy szerkesztővel, megtartja a rácsmezőnkénti távolságot, a rácshoz igazítja a térképeket, és vissza tudja vonni az utolsó 10 módosítását.',
@@ -235,7 +239,7 @@ export default {
     quickStart: {
       heading: 'Gyors kezdés',
       steps: [
-        'Nyisd meg a Resizer - Command Deck segédanyagot, vagy írd be: !resizer a menühöz.',
+        'Nyisd meg a „Resizer - Parancspult” segédanyagot, vagy írd be a !resizer parancsot a menühöz.',
         'Tokenek átméretezéséhez jelöld ki őket, és nyomd meg az Átméretezés vagy a Lényméret gombot.',
         'Oldal skálázásához menj az oldalra, és nyomd meg az Oldal skálázása gombot; a 2 mindent megdupláz, a 0.5 megfelez.',
         'Ha a térképet a rácshoz akarod igazítani, rajzolj téglalapot a térkép néhány négyzetére, jelöld ki a térképpel együtt, és nyomd meg a Térkép kalibrálása gombot.',
@@ -272,7 +276,7 @@ export default {
     },
     sizes: {
       heading: 'Lényméretek',
-      intro: 'A méret a tokeneket lényméretre állítja az oldaluk rácsmezőiben.',
+      intro: 'A size parancs a tokeneket lényméretre állítja az oldaluk rácsmezőiben.',
       colSize: 'Méret',
       colCommand: 'Parancs',
       colCells: 'Mezők',
@@ -290,7 +294,7 @@ export default {
       heading: 'Visszavonás',
       points: [
         'Minden módosítás (átméretezés, igazítás, középre helyezés, kalibrálás, oldalméret, skálázás) visszavonható.',
-        'Az utolsó 10 módosítás a játékkal együtt tárolódik, így túléli a Mod-sandbox újraindítását.',
+        'Az utolsó 10 módosítás a játékkal együtt tárolódik, így túléli a Mod-homokozó újraindítását.',
         'A módosítás óta törölt objektumokat jelzi és kihagyja.',
         'A nagyon nagy módosítások (több ezer objektum) túl nagyok lehetnek a tároláshoz; a Resizer ezt jelzi.',
       ],
@@ -314,7 +318,7 @@ export default {
           'A skálázás a rajzok vonalvastagságát is méretezi (a falak megtartják a sajátjukat).',
         deleteCalibrationBox: 'A kalibrálás törli a lemért keretet.',
         showReadyMessage:
-          'Minden API-homokozó indításkor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+          'Az API-homokozó minden indulásakor rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
       },
     },
     api: {

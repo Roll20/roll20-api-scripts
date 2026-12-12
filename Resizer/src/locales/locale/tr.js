@@ -1,4 +1,8 @@
 export default {
+  names: {
+    help: 'Yardım',
+    deck: 'Komut Paneli',
+  },
   titles: {
     history: 'Resizer – geçmiş',
     pages: 'Resizer – sayfalar',
@@ -7,7 +11,7 @@ export default {
   },
   ready: {
     body: 'Resizer {version} hazır.',
-    hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek için Ayarlar\'da "{setting}" seçeneğini açın.',
+    hint: 'API korumalı alanı her başladığında kısa bir hazır kartı görmek istersen Ayarlar\'da "{setting}" seçeneğini aç.',
   },
   menu: {
     selected: 'Seçili',
@@ -27,7 +31,7 @@ export default {
       'Birlikte ölçeklenecek sayfaları işaretle, sonra İşaretli sayfaları ölçekle düğmesine bas.',
     on: 'Açık',
     off: 'Kapalı',
-    handouts: 'Tam yardım el notlarında:',
+    handouts: 'Tüm yardım el notlarında:',
   },
   kinds: {
     graphic: 'Grafik',
@@ -52,7 +56,7 @@ export default {
   },
   buttons: {
     menu: 'Menü',
-    resize: 'Yeniden boyutlandır',
+    resize: 'Boyutlandır',
     creatureSize: 'Yaratık boyutu',
     fit: 'Sayfaya sığdır',
     centre: 'Ortala',
@@ -63,7 +67,7 @@ export default {
     zoom: 'Sayfayı ölçekle',
     zoomIn: 'Ölçekle ×2',
     zoomOut: 'Ölçekle ×½',
-    resizePage: 'Sayfayı yeniden boyutlandır',
+    resizePage: 'Sayfayı boyutlandır',
     pageSize: 'Sayfa boyutu',
     pages: 'Sayfa seç',
     zoomPicked: 'İşaretli sayfaları ölçekle ({count})',
@@ -154,9 +158,9 @@ export default {
     notStored: 'Bu değişiklik geri alma geçmişinde tutulamayacak kadar büyüktü.',
     historyCleared: '{count} değişiklik unutuldu.',
     historyCleared_one: '1 değişiklik unutuldu.',
-    settingChanged: '{key} artık {value}.',
+    settingChanged: '"{key}" ayarı artık {value}.',
     settingsReset: 'Ayarlar varsayılanlarına döndü. Geri alma geçmişi korundu.',
-    handoutsRebuilt: 'Help ve Command Deck el notları yeniden oluşturuldu.',
+    handoutsRebuilt: '"Yardım" ve "Komut Paneli" el notları yeniden oluşturuldu.',
   },
   errors: {
     unexpected: 'Bir şeyler ters gitti: {message}',
@@ -205,7 +209,7 @@ export default {
     history: 'Geri alınabilecek değişiklikleri listeler; clear onları unutur.',
     settings: 'Ayarları gösterir ya da değiştirir.',
     reset: 'Ayarları varsayılanlarına döndürür.',
-    journal: 'Help ve Command Deck el notlarını yeniden oluşturur.',
+    journal: '"Yardım" ve "Komut Paneli" el notlarını yeniden oluşturur.',
     help: 'Bu listeyi gösterir.',
   },
   deck: {
@@ -219,12 +223,12 @@ export default {
     pageDesc: 'Bulunduğun sayfayı üzerindeki her şeyle birlikte ölçekle.',
     historyTitle: 'Geçmiş',
     historyDesc: 'Geri al en yeni değişikliği geri alır.',
-    footer: 'Tam talimatlar {help} el notunda.',
+    footer: 'Tüm talimatlar "{help}" el notunda.',
   },
   handout: {
     versionLabel: 'Sürüm',
     subtitle: 'Jetonları, haritaları ve tüm sayfaları yeniden boyutlandır',
-    footer: 'Her işlem için düğmeler {deck} el notunda.',
+    footer: 'Her işlem için düğmeler "{deck}" el notunda.',
     overview: {
       heading: 'Genel bakış',
       body: 'Resizer seçili jetonları ve haritaları yeniden boyutlandırır, sayfaları yeniden boyutlandırır ve tüm bir sayfayı üzerindeki her şeyle ölçekler: harita, jetonlar, çizimler, metin, duvarlar, kapılar ve pencereler. Jumpgate ve Legacy düzenleyicileriyle çalışır, ızgara karesi başına mesafeyi korur, haritaları ızgarayla hizalar ve son 10 değişikliğini geri alabilir.',
@@ -232,8 +236,8 @@ export default {
     quickStart: {
       heading: 'Hızlı başlangıç',
       steps: [
-        'Resizer - Command Deck el notunu aç ya da menü için !resizer yaz.',
-        'Jetonları yeniden boyutlandırmak için onları seç ve Yeniden boyutlandır ya da Yaratık boyutu düğmesine bas.',
+        '"Resizer - Komut Paneli" el notunu aç ya da menü için !resizer yaz.',
+        'Jetonları yeniden boyutlandırmak için onları seç ve Boyutlandır ya da Yaratık boyutu düğmesine bas.',
         'Bir sayfayı ölçeklemek için ona git ve Sayfayı ölçekle düğmesine bas; 2 her şeyi iki katına çıkarır, 0.5 yarıya indirir.',
         'Bir haritayı ızgaraya oturtmak için haritanın birkaç karesi üzerine bir dikdörtgen çiz, onu ve haritayı seç ve Haritayı kalibre et düğmesine bas.',
         'Fikrini mi değiştirdin? Geri al düğmesine bas.',
@@ -270,7 +274,7 @@ export default {
     sizes: {
       heading: 'Yaratık boyutları',
       intro:
-        'Boyut, jetonları sayfalarının ızgara kareleri cinsinden bir yaratık boyutuna getirir.',
+        'size komutu jetonları, sayfalarının ızgara kareleri cinsinden bir yaratık boyutuna getirir.',
       colSize: 'Boyut',
       colCommand: 'Komut',
       colCells: 'Kare',
@@ -354,11 +358,11 @@ export default {
       colLanguage: 'Dil',
       colNative: 'Yerel adı',
       colCode: 'Kod',
-      switch: 'O dile geçmek için bir koda tıklayın.',
+      switch: 'O dile geçmek için bir koda tıkla.',
     },
     credits: {
       heading: 'Emeği geçenler',
-      original: 'Özgün Mod:',
+      original: 'Özgün Modun yazarı:',
       maintainer: 'Yeniden yazan ve sürdüren:',
       thread: 'Forum başlığı',
       support:

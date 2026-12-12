@@ -1,4 +1,8 @@
 export default {
+  names: {
+    help: 'Nápověda',
+    deck: 'Panel příkazů',
+  },
   titles: {
     history: 'Resizer – historie',
     pages: 'Resizer – stránky',
@@ -7,11 +11,11 @@ export default {
   },
   ready: {
     body: 'Resizer {version} je připraven.',
-    hint: 'Chcete-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapněte v Nastavení „{setting}“.',
+    hint: 'Chceš-li při každém spuštění sandboxu API vidět krátkou kartu připravenosti, zapni v Nastavení „{setting}“.',
   },
   menu: {
     selected: 'Vybráno',
-    nothingSelected: 'Nic není vybráno. Nejdřív vyber žetony, mapu nebo kresby.',
+    nothingSelected: 'Nic není vybráno. Nejdřív vyber tokeny, mapu nebo kresby.',
     graphicSize: '{name}: {width} × {height} px ({across} × {down} polí)',
     andMore: '…a {count} dalších.',
     map: 'Mapa',
@@ -24,8 +28,8 @@ export default {
     historyHint: 'Zpět vrací nejdřív nejnovější změnu.',
     minutesAgo: 'před {minutes} min',
     pickerHint: 'Zaškrtni stránky ke společnému škálování a stiskni Škálovat zaškrtnuté stránky.',
-    on: 'Zap.',
-    off: 'Vyp.',
+    on: 'Zapnuto',
+    off: 'Vypnuto',
     handouts: 'Úplná nápověda v podkladech:',
   },
   kinds: {
@@ -47,7 +51,7 @@ export default {
   units: {
     px: 'px',
     cells: 'polí',
-    units: 'jedn. stránky',
+    units: 'jednotek stránky',
   },
   buttons: {
     menu: 'Menu',
@@ -97,7 +101,7 @@ export default {
     downCount: 'Políček rámečku svisle',
     squarePx: 'Pixelů na políčko mapy nyní',
     factor: 'Faktor škálování (2 = dvakrát větší; 0.5 = poloviční)',
-    tokens: 'Žetony',
+    tokens: 'Tokeny',
     tokensScale: 'Škálovat se stránkou',
     tokensKeep: 'Zachovat jejich velikost',
     language: 'Jazyk',
@@ -106,7 +110,7 @@ export default {
   settings: {
     language: 'Jazyk',
     command: 'Příkaz',
-    keepTokenSize: 'Zachovat velikost žetonů při škálování',
+    keepTokenSize: 'Zachovat velikost tokenů při škálování',
     scaleStrokes: 'Škálovat šířku čar kreseb',
     deleteCalibrationBox: 'Smazat kalibrační rámeček',
     showReadyMessage: 'Zobrazit zprávu o připravenosti při načtení',
@@ -126,7 +130,7 @@ export default {
     calibrateUnnamed: 'Kalibrace mapy',
   },
   messages: {
-    welcome: 'Vyber něco a otevři menu pro změnu velikosti, nebo naškáluj celou stránku.',
+    welcome: 'Vyber něco a otevři menu, chceš-li změnit velikost, nebo naškáluj celou stránku.',
     upgraded: 'Aktualizováno z Resizer 0.0.9. Tvůj příkaz {command} i staré příkazy stále fungují.',
     zoomed: 'Stránka {page} naškálována ×{factor}: posunuto s ní objektů: {objects}.',
     zoomedPages:
@@ -152,16 +156,16 @@ export default {
     notStored: 'Tato změna byla příliš velká na uložení do historie Zpět.',
     historyCleared: 'Zapomenuto změn: {count}.',
     historyCleared_one: 'Zapomenuta 1 změna.',
-    settingChanged: '{key} je nyní {value}.',
+    settingChanged: 'Nastavení „{key}“ je nyní {value}.',
     settingsReset: 'Nastavení jsou zpět na výchozích hodnotách. Historie Zpět zůstala.',
-    handoutsRebuilt: 'Podklady Help a Command Deck byly znovu vytvořeny.',
+    handoutsRebuilt: 'Podklady „Nápověda“ a „Panel příkazů“ byly znovu vytvořeny.',
   },
   errors: {
     unexpected: 'Něco se pokazilo: {message}',
     unknownCommand: 'Neznámý příkaz "{command}". Napiš {help} pro seznam příkazů.',
     noSelection: 'Nejdřív něco vyber (nebo zadej --ids).',
     unknownIds: 'Žádné objekty s těmito ID: {ids}',
-    noGraphics: 'Žádný z vybraných objektů nejde takto změnit. Vyber žetony nebo mapu.',
+    noGraphics: 'Žádný z vybraných objektů nejde takto změnit. Vyber tokeny nebo mapu.',
     badSize: 'Zadej šířku a výšku větší než 0, například size 140 140 px.',
     badCreatureSize: 'Neznámá velikost. Použij tiny, small, medium, large, huge nebo gargantuan.',
     badPageSize: 'Zadej šířku a výšku stránky od 1 do {max} jedn.',
@@ -189,7 +193,7 @@ export default {
   help: {
     menu: 'Otevře menu; s vybranými objekty ukáže jejich velikosti.',
     size: 'Změní velikost vybraných grafik (výchozí jsou pixely).',
-    creature: 'Změní velikost vybraných žetonů na velikost tvora, v polích mřížky.',
+    creature: 'Změní velikost vybraných tokenů na velikost tvora, v polích mřížky.',
     fit: 'Přizpůsobí vybrané grafiky stránce; --keep-ratio zachová jejich tvar.',
     center: 'Vycentruje vybrané grafiky nebo text na stránce.',
     calibrate:
@@ -202,13 +206,13 @@ export default {
     history: 'Vypíše změny, které lze vrátit; clear je zapomene.',
     settings: 'Ukáže nebo změní nastavení.',
     reset: 'Vrátí nastavení na výchozí hodnoty.',
-    journal: 'Znovu vytvoří podklady Help a Command Deck.',
+    journal: 'Znovu vytvoří podklady „Nápověda“ a „Panel příkazů“.',
     help: 'Ukáže tento seznam.',
   },
   deck: {
     menuTitle: 'Menu',
     menuDesc: 'Hlavní menu ukazuje výběr, stránku a to, co můžeš vrátit.',
-    selectedTitle: 'Vybrané žetony a grafiky',
+    selectedTitle: 'Vybrané tokeny a grafiky',
     selectedDesc: 'Nejdřív vyber, pak stiskni tlačítko.',
     mapTitle: 'Mapa',
     mapDesc: 'Vyber mapu a rámeček nakreslený přes několik jejích políček.',
@@ -216,21 +220,21 @@ export default {
     pageDesc: 'Naškáluj stránku, na které jsi, se vším, co na ní je.',
     historyTitle: 'Historie',
     historyDesc: 'Zpět vrací nejnovější změnu.',
-    footer: 'Úplné pokyny jsou v podkladu {help}.',
+    footer: 'Úplné pokyny najdeš v podkladu „{help}“.',
   },
   handout: {
     versionLabel: 'Verze',
-    subtitle: 'Změna velikosti žetonů, map a celých stránek',
-    footer: 'Tlačítka pro každou akci jsou v podkladu {deck}.',
+    subtitle: 'Změna velikosti tokenů, map a celých stránek',
+    footer: 'Tlačítka pro každou akci najdeš v podkladu „{deck}“.',
     overview: {
       heading: 'Přehled',
-      body: 'Resizer mění velikost vybraných žetonů a map, mění velikost stránek a škáluje celou stránku se vším, co na ní je: mapou, žetony, kresbami, textem, zdmi, dveřmi a okny. Funguje v editorech Jumpgate i Legacy, zachovává vzdálenost na pole mřížky, zarovnává mapy s mřížkou a umí vrátit svých posledních 10 změn.',
+      body: 'Resizer mění velikost vybraných tokenů a map, mění velikost stránek a škáluje celou stránku se vším, co na ní je: mapou, tokeny, kresbami, textem, zdmi, dveřmi a okny. Funguje v editorech Jumpgate i Legacy, zachovává vzdálenost na pole mřížky, zarovnává mapy s mřížkou a umí vrátit svých posledních 10 změn.',
     },
     quickStart: {
       heading: 'Rychlý start',
       steps: [
-        'Otevři podklad Resizer - Command Deck, nebo napiš !resizer pro menu.',
-        'Ke změně velikosti žetonů je vyber a stiskni Změnit velikost nebo Velikost tvora.',
+        'Otevři podklad „Resizer - Panel příkazů“, nebo napiš !resizer pro menu.',
+        'Ke změně velikosti tokenů je vyber a stiskni Změnit velikost nebo Velikost tvora.',
         'Ke škálování stránky na ni přejdi a stiskni Škálovat stránku; 2 vše zdvojnásobí, 0.5 zmenší na polovinu.',
         'K přizpůsobení mapy mřížce nakresli obdélník přes několik políček mapy, vyber ho spolu s mapou a stiskni Kalibrovat mapu.',
         'Rozmyslel ses? Stiskni Zpět.',
@@ -239,11 +243,11 @@ export default {
     zoom: {
       heading: 'Škálování stránek',
       intro:
-        'Škálování zvětší nebo zmenší stránku a vše na ní vůči jejímu levému hornímu rohu. Pole mřížky se zvětší nebo zmenší, ale každé pole stále představuje stejnou vzdálenost (5 ft zůstává 5 ft), takže pravítka, aury, světla žetonů i vidění měří stejně.',
+        'Škálování zvětší nebo zmenší stránku a vše na ní vůči jejímu levému hornímu rohu. Pole mřížky se zvětší nebo zmenší, ale každé pole stále představuje stejnou vzdálenost (5 ft zůstává 5 ft), takže pravítka, aury, světla tokenů i vidění měří stejně.',
       points: [
-        'Posouvá a škáluje žetony, grafiky map, kresby Jumpgate i Legacy, text, zdi dynamického osvětlení, dveře a okna i posun mřížky.',
+        'Posouvá a škáluje tokeny, grafiky map, kresby Jumpgate i Legacy, text, zdi dynamického osvětlení, dveře a okna i posun mřížky.',
         'Faktor může být 2, 0.5, 150%, 1/2 nebo "to 140" pro pole 140 px.',
-        'Zachovat velikost žetonů (nastavení nebo --keep-tokens) posouvá žetony s mapou, ale jejich velikost nemění.',
+        'Zachovat velikost tokenů (nastavení nebo --keep-tokens) posouvá tokeny s mapou, ale jejich velikost nemění.',
         'Šířka čar kreseb se škáluje se stránkou, pokud není nastavení vypnuté; zdi si šířku zachovají.',
         'Kresby Legacy se znovu nakreslí v nové velikosti (Jumpgate nepřekreslí kresbu Legacy, kterou Mod změní), takže dostanou nová ID.',
       ],
@@ -266,7 +270,7 @@ export default {
     },
     sizes: {
       heading: 'Velikosti tvorů',
-      intro: 'Velikost nastaví žetony na velikost tvora v polích mřížky jejich stránky.',
+      intro: 'Příkaz size nastaví tokenům velikost tvora v polích mřížky jejich stránky.',
       colSize: 'Velikost',
       colCommand: 'Příkaz',
       colCells: 'Pole',
@@ -303,7 +307,7 @@ export default {
       rows: {
         language: 'Jazyk menu, zpráv a podkladů.',
         command: 'Další název příkazu (0.0.9 umožňovala jeho přejmenování).',
-        keepTokenSize: 'Škálování posouvá žetony, ale zachová jejich velikost.',
+        keepTokenSize: 'Škálování posouvá tokeny, ale zachová jejich velikost.',
         scaleStrokes: 'Škálování mění šířku čar kreseb (zdi si zachovají svou).',
         deleteCalibrationBox: 'Kalibrace smaže rámeček, který změřila.',
         showReadyMessage:
@@ -317,7 +321,7 @@ export default {
       colDesc: 'Co dělá',
       rows: {
         zoomPage:
-          'Naškáluje stránku se vším, co na ní je, s možností Zpět. options.keepTokens zachová velikosti žetonů.',
+          'Naškáluje stránku se vším, co na ní je, s možností Zpět. options.keepTokens zachová velikosti tokenů.',
         undo: 'Vrátí nejnovější změnu.',
         onZoom:
           'Zavolá tvou funkci po každém škálování (a s 1/factor po jeho vrácení), aby Mod ukládající pozice na stránce mohl držet krok.',
@@ -337,8 +341,8 @@ export default {
     troubleshooting: {
       heading: 'Řešení potíží',
       points: [
-        'Ostatní Mody, které si pamatují pozice na stránce (trasy hlídek, domovská místa žetonů, uložené oblasti), se o škálování nedozví, pokud nepoužívají Resizer.onZoom; po škálování je zkontroluj.',
-        'Hexové stránky se škálují jako čtvercové, ale zkontroluj, že žetony stále stojí ve svých hexech.',
+        'Ostatní Mody, které si pamatují pozice na stránce (trasy hlídek, domovská místa tokenů, uložené oblasti), se o škálování nedozví, pokud nepoužívají Resizer.onZoom; po škálování je zkontroluj.',
+        'Hexové stránky se škálují jako čtvercové, ale zkontroluj, že tokeny stále stojí ve svých hexech.',
         'Pokud kresba hned po škálování vypadá posunutá, obnov stránku: Roll20 někdy překresluje se zpožděním.',
         'Kalibrace vyžaduje mapu rovně ke stránce; nejdřív ji otoč na 0°, 90°, 180° nebo 270°.',
       ],
@@ -349,7 +353,7 @@ export default {
       colLanguage: 'Jazyk',
       colNative: 'Původní název',
       colCode: 'Kód',
-      switch: 'Kliknutím na kód přepnete na daný jazyk.',
+      switch: 'Kliknutím na kód přepneš na daný jazyk.',
     },
     credits: {
       heading: 'Autoři',
