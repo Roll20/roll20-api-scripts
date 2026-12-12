@@ -74,14 +74,11 @@ const TRANSLATION = {
     invalidLanguage: 'Érvénytelen nyelv: "{value}".',
     invalidLanguageHint: 'Támogatott: {locales}',
     invalidPartySize: 'A csapatméretnek 1 és 30 közötti számnak kell lennie (megadva: "{value}").',
-    invalidHpPercent:
-      'Az ÉP-százaléknak 1 és 1000 között kell lennie (megadva: "{value}"). Példa: 150',
-    invalidAcModifier:
-      'A VO-módosítónak -10 és +10 között kell lennie (megadva: "{value}"). Példa: +2',
+    invalidHpPercent: 'Az ÉP-százaléknak 1 és 1000 között kell lennie (megadva: "{value}").',
+    invalidAcModifier: 'A VO-módosítónak -10 és +10 között kell lennie (megadva: "{value}").',
     damageScalingRemoved:
       'A sebzésméretezés az 1.0.2-es verzióban kikerült, mert soha nem változtatott semmit a tokenen. Az előbeállítások már csak az ÉP-t és a VO-t méretezik; ha azt szeretnéd, hogy egy lény nagyobbat üssön, módosítsd magad a sebzésdobásokat.',
-    invalidDuplicateCount:
-      'A másolatok számának 1 és 50 között kell lennie (megadva: "{value}"). Példa: 3',
+    invalidDuplicateCount: 'A másolatok számának 1 és 50 között kell lennie (megadva: "{value}").',
     invalidEncounterName:
       'Érvénytelen találkozásnév: "{name}". A nevek tartalmazhatnak betűket, számjegyeket, szóközöket, kötőjeleket és aláhúzásjeleket (max. 64 karakter).',
     invalidEncounterNameHint: 'Példa: !ced encounter save goblin-ambush',

@@ -76,13 +76,13 @@ const TRANSLATION = {
     invalidPartySize:
       'La dimensione del gruppo deve essere un numero compreso tra 1 e 30 (inserito: "{value}").',
     invalidHpPercent:
-      'La percentuale di PF deve essere compresa tra 1 e 1000 (inserito: "{value}"). Esempio: 150',
+      'La percentuale di PF deve essere compresa tra 1 e 1000 (inserito: "{value}").',
     invalidAcModifier:
-      'Il modificatore di CA deve essere compreso tra -10 e +10 (inserito: "{value}"). Esempio: +2',
+      'Il modificatore di CA deve essere compreso tra -10 e +10 (inserito: "{value}").',
     damageScalingRemoved:
       'La scalatura dei danni è stata rimossa nella versione 1.0.2 perché non ha mai cambiato nulla sul token. I preset ora scalano solo PF e CA; modifica tu stesso i tiri per i danni se vuoi che una creatura colpisca più duramente.',
     invalidDuplicateCount:
-      'Il numero di copie deve essere compreso tra 1 e 50 (inserito: "{value}"). Esempio: 3',
+      'Il numero di copie deve essere compreso tra 1 e 50 (inserito: "{value}").',
     invalidEncounterName:
       'Nome incontro non valido: "{name}". I nomi possono contenere lettere, cifre, spazi, trattini e trattini bassi (max 64 caratteri).',
     invalidEncounterNameHint: 'Esempio: !ced encounter save goblin-ambush',

@@ -76,14 +76,13 @@ const TRANSLATION = {
     invalidLanguageHint: 'Unterstützt: {locales}',
     invalidPartySize:
       'Die Gruppengröße muss eine Zahl zwischen 1 und 30 sein (eingegeben: „{value}“).',
-    invalidHpPercent:
-      'Der TP-Prozentsatz muss zwischen 1 und 1000 liegen (eingegeben: „{value}“). Beispiel: 150',
+    invalidHpPercent: 'Der TP-Prozentsatz muss zwischen 1 und 1000 liegen (eingegeben: „{value}“).',
     invalidAcModifier:
-      'Der RK-Modifikator muss zwischen -10 und +10 liegen (eingegeben: „{value}“). Beispiel: +2',
+      'Der RK-Modifikator muss zwischen -10 und +10 liegen (eingegeben: „{value}“).',
     damageScalingRemoved:
       'Die Schadensskalierung wurde in Version 1.0.2 entfernt, da dadurch nie etwas am Token geändert wurde. Voreinstellungen skalieren jetzt nur TP und RK; passen Sie die Schadenswürfe selbst an, wenn Sie möchten, dass eine Kreatur härter zuschlägt.',
     invalidDuplicateCount:
-      'Die Anzahl der Kopien muss zwischen 1 und 50 liegen (eingegeben: „{value}“). Beispiel: 3',
+      'Die Anzahl der Kopien muss zwischen 1 und 50 liegen (eingegeben: „{value}“).',
     invalidEncounterName:
       'Ungültiger Begegnungsname: „{name}“. Namen können Buchstaben, Ziffern, Leerzeichen, Bindestriche und Unterstriche enthalten (maximal 64 Zeichen).',
     invalidEncounterNameHint: 'Beispiel: !ced encounter save goblin-ambush',

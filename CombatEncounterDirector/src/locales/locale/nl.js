@@ -74,14 +74,11 @@ const TRANSLATION = {
     invalidLanguage: 'Ongeldige taal: "{value}".',
     invalidLanguageHint: 'Ondersteund: {locales}',
     invalidPartySize: 'De groepsgrootte moet een getal tussen 1 en 30 zijn (ingevoerd: "{value}").',
-    invalidHpPercent:
-      'Het LP-percentage moet tussen 1 en 1000 liggen (ingevoerd: "{value}"). Voorbeeld: 150',
-    invalidAcModifier:
-      'De PK-modificator moet tussen -10 en +10 liggen (ingevoerd: "{value}"). Voorbeeld: +2',
+    invalidHpPercent: 'Het LP-percentage moet tussen 1 en 1000 liggen (ingevoerd: "{value}").',
+    invalidAcModifier: 'De PK-modificator moet tussen -10 en +10 liggen (ingevoerd: "{value}").',
     damageScalingRemoved:
       'Schaling van schade is in versie 1.0.2 verwijderd omdat het nooit iets aan het token veranderde. Voorinstellingen schalen nu alleen LP en PK; pas de schadeworpen zelf aan als je wilt dat een wezen harder slaat.',
-    invalidDuplicateCount:
-      'Het aantal kopieën moet tussen 1 en 50 liggen (ingevoerd: "{value}"). Voorbeeld: 3',
+    invalidDuplicateCount: 'Het aantal kopieën moet tussen 1 en 50 liggen (ingevoerd: "{value}").',
     invalidEncounterName:
       'Ongeldige encounternaam: "{name}". Namen mogen letters, cijfers, spaties, koppeltekens en onderstrepingstekens bevatten (max. 64 tekens).',
     invalidEncounterNameHint: 'Voorbeeld: !ced encounter save goblin-ambush',

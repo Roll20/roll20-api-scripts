@@ -74,12 +74,11 @@ const TRANSLATION = {
     invalidLanguage: 'Ogiltigt språk: "{value}".',
     invalidLanguageHint: 'Stöds: {locales}',
     invalidPartySize: 'Gruppstorleken måste vara ett tal mellan 1 och 30 (fick "{value}").',
-    invalidHpPercent: 'KP-procenten måste vara mellan 1 och 1000 (fick "{value}"). Exempel: 150',
-    invalidAcModifier:
-      'RK-modifieraren måste vara mellan -10 och +10 (fick "{value}"). Exempel: +2',
+    invalidHpPercent: 'KP-procenten måste vara mellan 1 och 1000 (fick "{value}").',
+    invalidAcModifier: 'RK-modifieraren måste vara mellan -10 och +10 (fick "{value}").',
     damageScalingRemoved:
       'Skadeskalningen togs bort i version 1.0.2 eftersom den aldrig ändrade något på token. Förinställningarna skalar nu bara KP och RK; justera skadeslag själv om du vill att en varelse ska slå hårdare.',
-    invalidDuplicateCount: 'Antalet kopior måste vara mellan 1 och 50 (fick "{value}"). Exempel: 3',
+    invalidDuplicateCount: 'Antalet kopior måste vara mellan 1 och 50 (fick "{value}").',
     invalidEncounterName:
       'Ogiltigt encounternamn: "{name}". Namn kan innehålla bokstäver, siffror, mellanslag, bindestreck och understreck (max 64 tecken).',
     invalidEncounterNameHint: 'Exempel: !ced encounter save goblin-ambush',

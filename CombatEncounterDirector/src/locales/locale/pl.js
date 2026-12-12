@@ -74,14 +74,13 @@ const TRANSLATION = {
     invalidLanguage: 'Nieprawidłowy język: „{value}”.',
     invalidLanguageHint: 'Obsługiwane: {locales}',
     invalidPartySize: 'Wielkość drużyny musi być liczbą od 1 do 30 (podano „{value}”).',
-    invalidHpPercent:
-      'Procent PW musi mieścić się w przedziale od 1 do 1000 (podano „{value}”). Przykład: 150',
+    invalidHpPercent: 'Procent PW musi mieścić się w przedziale od 1 do 1000 (podano „{value}”).',
     invalidAcModifier:
-      'Modyfikator KP musi mieścić się w przedziale od -10 do +10 (podano „{value}”). Przykład: +2',
+      'Modyfikator KP musi mieścić się w przedziale od -10 do +10 (podano „{value}”).',
     damageScalingRemoved:
       'Skalowanie obrażeń zostało usunięte w wersji 1.0.2, ponieważ nigdy nie zmieniało niczego na tokenie. Ustawienia skalują teraz tylko PW i KP; samodzielnie dostosuj rzuty na obrażenia, jeśli chcesz, aby stworzenie uderzało mocniej.',
     invalidDuplicateCount:
-      'Liczba kopii musi mieścić się w przedziale od 1 do 50 (podano „{value}”). Przykład: 3',
+      'Liczba kopii musi mieścić się w przedziale od 1 do 50 (podano „{value}”).',
     invalidEncounterName:
       'Nieprawidłowa nazwa spotkania: „{name}”. Nazwy mogą zawierać litery, cyfry, spacje, łączniki i podkreślenia (maks. 64 znaki).',
     invalidEncounterNameHint: 'Przykład: !ced encounter save goblin-ambush',

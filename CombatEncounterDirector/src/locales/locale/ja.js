@@ -74,11 +74,11 @@ const TRANSLATION = {
     invalidLanguage: '無効な言語:「{value}」。',
     invalidLanguageHint: 'サポートされている: {locales}',
     invalidPartySize: 'パーティー人数は 1 ～ 30 の数値にしてください (入力:「{value}」)。',
-    invalidHpPercent: 'HP のパーセントは 1 ～ 1000 にしてください (入力:「{value}」)。例: 150',
-    invalidAcModifier: 'AC 修正値は -10 ～ +10 にしてください (入力:「{value}」)。例: +2',
+    invalidHpPercent: 'HP のパーセントは 1 ～ 1000 にしてください (入力:「{value}」)。',
+    invalidAcModifier: 'AC 修正値は -10 ～ +10 にしてください (入力:「{value}」)。',
     damageScalingRemoved:
       'ダメージのスケーリングはトークンを何も変えていなかったため、バージョン 1.0.2 で削除しました。プリセットで変わるのは HP と AC だけです。クリーチャーの攻撃を強くしたい場合は、ダメージロールをご自分で調整してください。',
-    invalidDuplicateCount: '複製数は 1 ～ 50 にしてください (入力:「{value}」)。例: 3',
+    invalidDuplicateCount: '複製数は 1 ～ 50 にしてください (入力:「{value}」)。',
     invalidEncounterName:
       '無効な遭遇名:「{name}」。名前に使えるのは文字、数字、スペース、ハイフン、アンダースコアです (最大 64 文字)。',
     invalidEncounterNameHint: '例: !ced encounter save goblin-ambush',

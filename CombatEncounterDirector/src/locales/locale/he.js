@@ -74,11 +74,11 @@ const TRANSLATION = {
     invalidLanguage: 'שפה לא חוקית: "{value}".',
     invalidLanguageHint: 'נתמך: {locales}',
     invalidPartySize: 'גודל הקבוצה חייב להיות מספר בין 1 ל-30 (הוזן "{value}").',
-    invalidHpPercent: 'אחוז הנ״פ חייב להיות בין 1 ל-1000 (הוזן "{value}"). דוגמה: 150',
-    invalidAcModifier: 'משנה הד״ש חייב להיות בין -10 ל-+10 (הוזן "{value}"). דוגמה: +2',
+    invalidHpPercent: 'אחוז הנ״פ חייב להיות בין 1 ל-1000 (הוזן "{value}").',
+    invalidAcModifier: 'משנה הד״ש חייב להיות בין -10 ל-+10 (הוזן "{value}").',
     damageScalingRemoved:
       'התאמת הנזק הוסרה בגרסה 1.0.2 מפני שמעולם לא שינתה דבר באסימון. ההגדרות מראש משנות כעת רק נ״פ וד״ש; אם תרצו שיצור יפגע חזק יותר, שנו את הטלות הנזק בעצמכם.',
-    invalidDuplicateCount: 'מספר העותקים חייב להיות בין 1 ל-50 (הוזן "{value}"). דוגמה: 3',
+    invalidDuplicateCount: 'מספר העותקים חייב להיות בין 1 ל-50 (הוזן "{value}").',
     invalidEncounterName:
       'שם מפגש לא חוקי: "{name}". שמות עשויים להכיל אותיות, ספרות, רווחים, מקפים וקווים תחתונים (מקסימום 64 תווים).',
     invalidEncounterNameHint: 'דוגמה: !ced encounter save goblin-ambush',

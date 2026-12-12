@@ -75,13 +75,11 @@ const TRANSLATION = {
     invalidLanguage: 'Geçersiz dil: "{value}".',
     invalidLanguageHint: 'Desteklenen: {locales}',
     invalidPartySize: 'Grup boyutu 1 ile 30 arasında bir sayı olmalıdır (girilen: "{value}").',
-    invalidHpPercent: 'CP yüzdesi 1 ile 1000 arasında olmalıdır (girilen: "{value}"). Örnek: 150',
-    invalidAcModifier:
-      'ZS değiştiricisi -10 ile +10 arasında olmalıdır (girilen: "{value}"). Örnek: +2',
+    invalidHpPercent: 'CP yüzdesi 1 ile 1000 arasında olmalıdır (girilen: "{value}").',
+    invalidAcModifier: 'ZS değiştiricisi -10 ile +10 arasında olmalıdır (girilen: "{value}").',
     damageScalingRemoved:
       'Hasar ölçeklendirmesi, jeton üzerinde hiçbir şeyi değiştirmediği için 1.0.2 sürümünde kaldırıldı. Ön ayarlar artık yalnızca CP ve ZS değerlerini ölçeklendirir; bir yaratığın daha sert vurmasını istiyorsanız hasar zarlarını kendiniz ayarlayın.',
-    invalidDuplicateCount:
-      'Kopya sayısı 1 ile 50 arasında olmalıdır (girilen: "{value}"). Örnek: 3',
+    invalidDuplicateCount: 'Kopya sayısı 1 ile 50 arasında olmalıdır (girilen: "{value}").',
     invalidEncounterName:
       'Geçersiz karşılaşma adı: "{name}". İsimler harf, rakam, boşluk, tire ve alt çizgi içerebilir (en fazla 64 karakter).',
     invalidEncounterNameHint: 'Örnek: !ced encounter save goblin-ambush',

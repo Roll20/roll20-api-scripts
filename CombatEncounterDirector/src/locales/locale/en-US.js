@@ -74,11 +74,11 @@ const TRANSLATION = {
     invalidLanguage: 'Invalid language: "{value}".',
     invalidLanguageHint: 'Supported: {locales}',
     invalidPartySize: 'Party size must be a number between 1 and 30 (got "{value}").',
-    invalidHpPercent: 'HP percentage must be between 1 and 1000 (got "{value}"). Example: 150',
-    invalidAcModifier: 'AC modifier must be between -10 and +10 (got "{value}"). Example: +2',
+    invalidHpPercent: 'HP percentage must be between 1 and 1000 (got "{value}").',
+    invalidAcModifier: 'AC modifier must be between -10 and +10 (got "{value}").',
     damageScalingRemoved:
       'Damage scaling was removed in version 1.0.2 because it never changed anything on the token. Presets now scale HP and AC only; adjust damage rolls yourself if you want a creature to hit harder.',
-    invalidDuplicateCount: 'Duplicate count must be between 1 and 50 (got "{value}"). Example: 3',
+    invalidDuplicateCount: 'Duplicate count must be between 1 and 50 (got "{value}").',
     invalidEncounterName:
       'Invalid encounter name: "{name}". Names may contain letters, digits, spaces, hyphens and underscores (max 64 characters).',
     invalidEncounterNameHint: 'Example: !ced encounter save goblin-ambush',

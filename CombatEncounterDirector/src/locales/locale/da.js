@@ -74,12 +74,11 @@ const TRANSLATION = {
     invalidLanguage: 'Ugyldigt sprog: "{value}".',
     invalidLanguageHint: 'Understøttet: {locales}',
     invalidPartySize: 'Gruppestørrelsen skal være et tal mellem 1 og 30 (fik "{value}").',
-    invalidHpPercent: 'LP-procenten skal være mellem 1 og 1000 (fik "{value}"). Eksempel: 150',
-    invalidAcModifier: 'RK-modifikator skal være mellem -10 og +10 (fik "{value}"). Eksempel: +2',
+    invalidHpPercent: 'LP-procenten skal være mellem 1 og 1000 (fik "{value}").',
+    invalidAcModifier: 'RK-modifikator skal være mellem -10 og +10 (fik "{value}").',
     damageScalingRemoved:
       'Skadeskalering blev fjernet i version 1.0.2, fordi den aldrig ændrede noget på tokenet. Forudindstillinger skalerer nu kun LP og RK; juster selv skadeslag, hvis du vil have et væsen til at slå hårdere.',
-    invalidDuplicateCount:
-      'Antallet af kopier skal være mellem 1 og 50 (fik "{value}"). Eksempel: 3',
+    invalidDuplicateCount: 'Antallet af kopier skal være mellem 1 og 50 (fik "{value}").',
     invalidEncounterName:
       'Ugyldigt encounternavn: "{name}". Navne kan indeholde bogstaver, cifre, mellemrum, bindestreger og understregninger (maks. 64 tegn).',
     invalidEncounterNameHint: 'Eksempel: !ced encounter save goblin-ambush',

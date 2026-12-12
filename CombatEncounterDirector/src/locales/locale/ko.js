@@ -74,11 +74,11 @@ const TRANSLATION = {
     invalidLanguage: '잘못된 언어: "{value}".',
     invalidLanguageHint: '지원됨: {locales}',
     invalidPartySize: '파티 인원은 1에서 30 사이의 숫자여야 합니다(입력: "{value}").',
-    invalidHpPercent: 'HP 비율은 1에서 1000 사이여야 합니다(입력: "{value}"). 예: 150',
-    invalidAcModifier: 'AC 수정치는 -10에서 +10 사이여야 합니다(입력: "{value}"). 예: +2',
+    invalidHpPercent: 'HP 비율은 1에서 1000 사이여야 합니다(입력: "{value}").',
+    invalidAcModifier: 'AC 수정치는 -10에서 +10 사이여야 합니다(입력: "{value}").',
     damageScalingRemoved:
       '피해 스케일링은 토큰의 어떤 것도 바꾸지 않았기 때문에 버전 1.0.2에서 제거되었습니다. 이제 프리셋은 HP와 AC만 조정합니다. 생물이 더 세게 공격하게 하려면 피해 굴림을 직접 조정하세요.',
-    invalidDuplicateCount: '복제 수는 1에서 50 사이여야 합니다(입력: "{value}"). 예: 3',
+    invalidDuplicateCount: '복제 수는 1에서 50 사이여야 합니다(입력: "{value}").',
     invalidEncounterName:
       '잘못된 조우 이름: "{name}". 이름에는 문자, 숫자, 공백, 하이픈, 밑줄(최대 64자)이 포함될 수 있습니다.',
     invalidEncounterNameHint: '예: !ced encounter save goblin-ambush',

@@ -37,6 +37,7 @@ Combat Encounter Director gets the house look shared by MidNiteShadow7's Mods: t
 - Labels and messages in 23 languages were translated out of context: AC was alternating current or air conditioning, HP horsepower, Custom a tradition, Party a festival or a political party, and Clear the adjective. They now use each language's own D&D terms, and the same word for the same thing in chat and handouts.
 - The warning that another Mod uses `!director` said `!ced`.
 - Text that was still in English in every language is translated: the party and boss preset names, the Help card's command list, "Error:" and "Example:" on error cards, "[deleted]" and the first line of the Status report, and the boss value "Set to 1". Preset names in the Boss Tools description match the buttons. Typed commands and preset words are unchanged.
+- The error cards for a wrong HP percentage, AC modifier or duplicate count gave the example twice ("Example: 150Example: !ced scale hp 150"); they now give the full command once.
 - Some paragraphs in German, Greek, Hungarian, Japanese and Turkish read like translated English; they are rewritten.
 - The Russian Scaling tab of the Command Deck broke its word in the middle; it is now "Масштаб". A test draws every menu in every language and fails when a word is wider than its button.
 - The Status report shows the time zone UTC as "UTC", not "CUT".

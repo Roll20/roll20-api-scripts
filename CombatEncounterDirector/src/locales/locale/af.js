@@ -74,11 +74,11 @@ const TRANSLATION = {
     invalidLanguage: 'Ongeldige taal: "{value}".',
     invalidLanguageHint: 'Ondersteun: {locales}',
     invalidPartySize: 'Groepgrootte moet \'n getal tussen 1 en 30 wees ("{value}" gekry).',
-    invalidHpPercent: 'LP-persentasie moet tussen 1 en 1000 wees ("{value}" gekry). Voorbeeld: 150',
-    invalidAcModifier: 'PK-wysiger moet tussen -10 en +10 wees ("{value}" gekry). Voorbeeld: +2',
+    invalidHpPercent: 'LP-persentasie moet tussen 1 en 1000 wees ("{value}" gekry).',
+    invalidAcModifier: 'PK-wysiger moet tussen -10 en +10 wees ("{value}" gekry).',
     damageScalingRemoved:
       "Skadeskaal is in weergawe 1.0.2 verwyder omdat dit nooit iets op die token verander het nie. Voorafinstellings skaal nou slegs LP en PK; pas skadegooie self aan as jy wil hê dat 'n wese harder moet slaan.",
-    invalidDuplicateCount: 'Aantal kopieë moet tussen 1 en 50 wees ("{value}" gekry). Voorbeeld: 3',
+    invalidDuplicateCount: 'Aantal kopieë moet tussen 1 en 50 wees ("{value}" gekry).',
     invalidEncounterName:
       'Ongeldige ontmoetingsnaam: "{name}". Name mag letters, syfers, spasies, koppeltekens en onderstrepings bevat (maksimum 64 karakters).',
     invalidEncounterNameHint: 'Voorbeeld: !ced encounter save goblin-ambush',

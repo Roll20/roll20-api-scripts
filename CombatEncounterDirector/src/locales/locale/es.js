@@ -75,14 +75,13 @@ const TRANSLATION = {
     invalidLanguageHint: 'Compatible: {locales}',
     invalidPartySize:
       'El tamaño del grupo debe ser un número entre 1 y 30 (valor recibido: "{value}").',
-    invalidHpPercent:
-      'El porcentaje de PG debe estar entre 1 y 1000 (valor recibido: "{value}"). Ejemplo: 150',
+    invalidHpPercent: 'El porcentaje de PG debe estar entre 1 y 1000 (valor recibido: "{value}").',
     invalidAcModifier:
-      'El modificador de CA debe estar entre -10 y +10 (valor recibido: "{value}"). Ejemplo: +2',
+      'El modificador de CA debe estar entre -10 y +10 (valor recibido: "{value}").',
     damageScalingRemoved:
       'El escalado de daño se eliminó en la versión 1.0.2 porque nunca cambió nada en la ficha. Los preajustes ahora solo escalan los PG y la CA; ajusta tú mismo las tiradas de daño si quieres que una criatura golpee más fuerte.',
     invalidDuplicateCount:
-      'El número de copias debe estar entre 1 y 50 (valor recibido: "{value}"). Ejemplo: 3',
+      'El número de copias debe estar entre 1 y 50 (valor recibido: "{value}").',
     invalidEncounterName:
       'Nombre de encuentro no válido: "{name}". Los nombres pueden contener letras, dígitos, espacios, guiones y guiones bajos (máximo 64 caracteres).',
     invalidEncounterNameHint: 'Ejemplo: !ced encounter save goblin-ambush',

@@ -76,13 +76,13 @@ const TRANSLATION = {
     invalidPartySize:
       'La taille du groupe doit être un nombre compris entre 1 et 30 (saisi : « {value} »).',
     invalidHpPercent:
-      'Le pourcentage de PV doit être compris entre 1 et 1000 (saisi : « {value} »). Exemple : 150',
+      'Le pourcentage de PV doit être compris entre 1 et 1000 (saisi : « {value} »).',
     invalidAcModifier:
-      'Le modificateur de CA doit être compris entre -10 et +10 (saisi : « {value} »). Exemple : +2',
+      'Le modificateur de CA doit être compris entre -10 et +10 (saisi : « {value} »).',
     damageScalingRemoved:
       "La mise à l'échelle des dégâts a été supprimée dans la version 1.0.2 car elle n'a jamais rien changé sur le jeton. Les préréglages n'ajustent désormais que les PV et la CA ; modifiez vous-même les jets de dégâts si vous voulez qu'une créature frappe plus fort.",
     invalidDuplicateCount:
-      'Le nombre de copies doit être compris entre 1 et 50 (saisi : « {value} »). Exemple : 3',
+      'Le nombre de copies doit être compris entre 1 et 50 (saisi : « {value} »).',
     invalidEncounterName:
       'Nom de rencontre non valide : "{name}". Les noms peuvent contenir des lettres, des chiffres, des espaces, des traits d\'union et des traits de soulignement (maximum 64 caractères).',
     invalidEncounterNameHint: 'Exemple : !ced encounter save goblin-ambush',

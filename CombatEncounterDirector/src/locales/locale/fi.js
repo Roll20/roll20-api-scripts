@@ -74,12 +74,11 @@ const TRANSLATION = {
     invalidLanguage: 'Virheellinen kieli: "{value}".',
     invalidLanguageHint: 'Tuettu: {locales}',
     invalidPartySize: 'Seurueen koon on oltava luku väliltä 1–30 (annettu: "{value}").',
-    invalidHpPercent: 'OP-prosentin on oltava välillä 1–1000 (annettu: "{value}"). Esimerkki: 150',
-    invalidAcModifier:
-      'PL-muuntimen on oltava välillä -10 – +10 (annettu: "{value}"). Esimerkki: +2',
+    invalidHpPercent: 'OP-prosentin on oltava välillä 1–1000 (annettu: "{value}").',
+    invalidAcModifier: 'PL-muuntimen on oltava välillä -10 – +10 (annettu: "{value}").',
     damageScalingRemoved:
       'Vahingon skaalaus poistettiin versiossa 1.0.2, koska se ei koskaan muuttanut tokenissa mitään. Esiasetukset skaalaavat nyt vain OP:t ja PL:n; säädä vahinkoheitot itse, jos haluat olennon iskevän kovempaa.',
-    invalidDuplicateCount: 'Kopioiden määrän on oltava 1–50 (annettu: "{value}"). Esimerkki: 3',
+    invalidDuplicateCount: 'Kopioiden määrän on oltava 1–50 (annettu: "{value}").',
     invalidEncounterName:
       'Virheellinen kohtaamisen nimi: "{name}". Nimet voivat sisältää kirjaimia, numeroita, välilyöntejä, yhdysmerkkejä ja alaviivoja (enintään 64 merkkiä).',
     invalidEncounterNameHint: 'Esimerkki: !ced encounter save goblin-ambush',

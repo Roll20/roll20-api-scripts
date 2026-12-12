@@ -74,14 +74,11 @@ const TRANSLATION = {
     invalidLanguage: 'Idioma inválido: "{value}".',
     invalidLanguageHint: 'Compatível: {locales}',
     invalidPartySize: 'O tamanho do grupo deve ser um número entre 1 e 30 (recebido: "{value}").',
-    invalidHpPercent:
-      'A percentagem de PV deve estar entre 1 e 1000 (recebido: "{value}"). Exemplo: 150',
-    invalidAcModifier:
-      'O modificador de CA deve estar entre -10 e +10 (recebido: "{value}"). Exemplo: +2',
+    invalidHpPercent: 'A percentagem de PV deve estar entre 1 e 1000 (recebido: "{value}").',
+    invalidAcModifier: 'O modificador de CA deve estar entre -10 e +10 (recebido: "{value}").',
     damageScalingRemoved:
       'A escala de dano foi removida na versão 1.0.2 porque nunca mudou nada no token. As predefinições agora ajustam apenas os PV e a CA; ajuste você mesmo as jogadas de dano se quiser que uma criatura bata com mais força.',
-    invalidDuplicateCount:
-      'O número de cópias deve estar entre 1 e 50 (recebido: "{value}"). Exemplo: 3',
+    invalidDuplicateCount: 'O número de cópias deve estar entre 1 e 50 (recebido: "{value}").',
     invalidEncounterName:
       'Nome de encontro inválido: "{name}". Os nomes podem conter letras, dígitos, espaços, hífens e sublinhados (máximo de 64 caracteres).',
     invalidEncounterNameHint: 'Exemplo: !ced encounter save goblin-ambush',

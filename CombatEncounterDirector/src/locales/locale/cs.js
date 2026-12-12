@@ -74,11 +74,11 @@ const TRANSLATION = {
     invalidLanguage: 'Neplatný jazyk: "{value}".',
     invalidLanguageHint: 'Podporováno: {locales}',
     invalidPartySize: 'Velikost družiny musí být číslo mezi 1 a 30 (zadáno „{value}“).',
-    invalidHpPercent: 'Procento životů musí být mezi 1 a 1000 (zadáno „{value}“). Příklad: 150',
-    invalidAcModifier: 'Modifikátor OČ musí být mezi -10 a +10 (zadáno „{value}“). Příklad: +2',
+    invalidHpPercent: 'Procento životů musí být mezi 1 a 1000 (zadáno „{value}“).',
+    invalidAcModifier: 'Modifikátor OČ musí být mezi -10 a +10 (zadáno „{value}“).',
     damageScalingRemoved:
       'Škálování poškození bylo ve verzi 1.0.2 odstraněno, protože na tokenu nikdy nic nezměnilo. Předvolby nyní škálují pouze životy a OČ; pokud chcete, aby tvor zasahoval silněji, upravte si hody na poškození sami.',
-    invalidDuplicateCount: 'Počet kopií musí být mezi 1 a 50 (zadáno „{value}“). Příklad: 3',
+    invalidDuplicateCount: 'Počet kopií musí být mezi 1 a 50 (zadáno „{value}“).',
     invalidEncounterName:
       'Neplatný název střetnutí: „{name}“. Názvy mohou obsahovat písmena, číslice, mezery, pomlčky a podtržítka (max. 64 znaků).',
     invalidEncounterNameHint: 'Příklad: !ced encounter save goblin-ambush',

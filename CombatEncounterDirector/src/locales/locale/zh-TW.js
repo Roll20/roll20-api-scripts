@@ -74,11 +74,11 @@ const TRANSLATION = {
     invalidLanguage: '語言無效：「{value}」。',
     invalidLanguageHint: '支援：{locales}',
     invalidPartySize: '隊伍人數必須是 1 到 30 之間的數字（輸入：「{value}」）。',
-    invalidHpPercent: 'HP 百分比必須介於 1 到 1000 之間（輸入：「{value}」）。範例：150',
-    invalidAcModifier: 'AC 調整值必須介於 -10 和 +10 之間（輸入：「{value}」）。範例：+2',
+    invalidHpPercent: 'HP 百分比必須介於 1 到 1000 之間（輸入：「{value}」）。',
+    invalidAcModifier: 'AC 調整值必須介於 -10 和 +10 之間（輸入：「{value}」）。',
     damageScalingRemoved:
       '傷害縮放已在 1.0.2 版中移除，因為它從未改變標記上的任何內容。預設現在只縮放 HP 和 AC；如果您希望生物打得更痛，請自行調整傷害擲骰。',
-    invalidDuplicateCount: '複製數量必須介於 1 到 50 之間（輸入：「{value}」）。範例：3',
+    invalidDuplicateCount: '複製數量必須介於 1 到 50 之間（輸入：「{value}」）。',
     invalidEncounterName:
       '遭遇名稱無效：「{name}」。名稱可以包含字母、數字、空格、連字符和底線（最多 64 個字元）。',
     invalidEncounterNameHint: '例：!ced encounter save goblin-ambush',

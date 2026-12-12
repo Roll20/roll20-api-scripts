@@ -699,7 +699,9 @@ test("preset names, help lines and error prefixes come in the GM's language", ()
     plain(say(api, '!ced help')),
     /Nach Voreinstellung skalieren\s*!ced scale preset standard/
   );
-  assert.match(plain(say(api, '!ced scale hp lots')), /^.*Fehler: .*Beispiel: !ced scale hp 150/);
+  const error = plain(say(api, '!ced scale hp lots'));
+  assert.match(error, /Fehler: .*Beispiel: !ced scale hp 150/);
+  assert.equal(error.match(/Beispiel/g).length, 1, 'the example is given once');
   orc.remove();
   say(api, '!ced report refresh');
   assert.match(notes(api, STATUS), /\[gelöscht\]/);

@@ -74,14 +74,11 @@ const TRANSLATION = {
     invalidLanguage: 'Idioma no vàlid: "{value}".',
     invalidLanguageHint: 'Admesos: {locales}',
     invalidPartySize: 'La mida del grup ha de ser un número entre 1 i 30 (valor rebut: "{value}").',
-    invalidHpPercent:
-      'El percentatge de PC ha d\'estar entre 1 i 1000 (valor rebut: "{value}"). Exemple: 150',
-    invalidAcModifier:
-      'El modificador de CA ha d\'estar entre -10 i +10 (valor rebut: "{value}"). Exemple: +2',
+    invalidHpPercent: 'El percentatge de PC ha d\'estar entre 1 i 1000 (valor rebut: "{value}").',
+    invalidAcModifier: 'El modificador de CA ha d\'estar entre -10 i +10 (valor rebut: "{value}").',
     damageScalingRemoved:
       "L'escalat de dany es va eliminar a la versió 1.0.2 perquè mai no canviava res a la fitxa. Els preajustos ara només escalen els PC i la CA; ajusta tu mateix les tirades de dany si vols que una criatura colpegi més fort.",
-    invalidDuplicateCount:
-      'El nombre de còpies ha d\'estar entre 1 i 50 (valor rebut: "{value}"). Exemple: 3',
+    invalidDuplicateCount: 'El nombre de còpies ha d\'estar entre 1 i 50 (valor rebut: "{value}").',
     invalidEncounterName:
       'Nom de trobada no vàlid: "{name}". Els noms poden contenir lletres, dígits, espais, guions i guions baixos (màxim 64 caràcters).',
     invalidEncounterNameHint: 'Exemple: !ced encounter save goblin-ambush',
