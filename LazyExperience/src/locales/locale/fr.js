@@ -317,7 +317,7 @@ export default {
     badValue: '« {value} » n’est pas une valeur valide pour {name}.',
     badXp: 'Indiquez les PX sous forme de nombre entier, par exemple 250.',
     xpTooHigh: 'C’est trop de PX. Vous pouvez en donner au maximum {max} à la fois.',
-    badShare: 'Indiquez la part sous forme de nombre de 0 à 10, par exemple 0.5 ou 50 %.',
+    badShare: 'Indiquez la part sous forme de nombre de 0 à 10, par exemple 0,5 ou 50 %.',
     noCharacters: 'Sélectionnez des jetons qui représentent des personnages, ou utilisez --ids.',
     noTokens: 'Sélectionnez d’abord les jetons vaincus, ou utilisez --ids.',
   },
@@ -424,7 +424,7 @@ export default {
       points: [
         'Les PX de la séance sont divisés par le nombre de parts : une par membre du groupe, plus les parts supplémentaires.',
         'Les personnages absents reçoivent la fraction fixée par le réglage « Part des absents » (0 % par défaut). L’absence ne vaut que pour une séance.',
-        'Un personnage peut avoir une part différente, par exemple 0.5 pour un acolyte.',
+        'Un personnage peut avoir une part différente, par exemple 0,5 pour un acolyte.',
         'Les PX bonus vont aux personnages choisis, en plus de leur part.',
         'Les PX qui ne se divisent pas équitablement sont reportés à la séance suivante.',
         'Si « Versement des PX » est réglé sur instant, chaque attribution est partagée et versée immédiatement.',

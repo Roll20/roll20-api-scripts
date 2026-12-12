@@ -309,7 +309,7 @@ export default {
     badValue: '„{value}“ ist kein gültiger Wert für {name}.',
     badXp: 'Gib die EP als ganze Zahl an, zum Beispiel 250.',
     xpTooHigh: 'Das sind zu viele EP. Auf einmal kannst du höchstens {max} vergeben.',
-    badShare: 'Gib den Anteil als Zahl von 0 bis 10 an, zum Beispiel 0.5 oder 50 %.',
+    badShare: 'Gib den Anteil als Zahl von 0 bis 10 an, zum Beispiel 0,5 oder 50 %.',
     noCharacters: 'Wähle Token aus, die für Charaktere stehen, oder verwende --ids.',
     noTokens: 'Wähle zuerst die besiegten Token aus oder verwende --ids.',
   },
@@ -415,7 +415,7 @@ export default {
       points: [
         'Die Sitzungs-EP werden durch die Anzahl der Anteile geteilt: einer pro Gruppenmitglied plus eventuelle zusätzliche Anteile.',
         'Abwesende Charaktere erhalten so viel, wie die Einstellung „Anteil für Abwesende“ vorgibt (standardmäßig 0 %). Die Abwesenheit gilt nur für eine Sitzung.',
-        'Ein Charakter kann einen anderen Anteil haben, zum Beispiel 0.5 für einen Gefährten.',
+        'Ein Charakter kann einen anderen Anteil haben, zum Beispiel 0,5 für einen Gefährten.',
         'Bonus-EP gehen zusätzlich zu ihrem Anteil an die gewählten Charaktere.',
         'EP, die sich nicht gleichmäßig teilen lassen, werden in die nächste Sitzung übernommen.',
         'Steht „EP auszahlen“ auf instant, wird jede Vergabe sofort aufgeteilt und ausgezahlt.',

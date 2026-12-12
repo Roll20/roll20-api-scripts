@@ -5,7 +5,7 @@
  * Name: LazyExperience
  * Script: LazyExperience.js
  * Version: 1.2.0
- * Built: 2026-12-12T14:45:28.884Z
+ * Built: 2026-12-12T15:11:26.170Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const LazyExperienceMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T14:45:28.884Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T15:11:26.170Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -4565,7 +4565,7 @@ const LazyExperienceMod = (() => {
       badValue: '« {value} » n’est pas une valeur valide pour {name}.',
       badXp: 'Indiquez les PX sous forme de nombre entier, par exemple 250.',
       xpTooHigh: 'C’est trop de PX. Vous pouvez en donner au maximum {max} à la fois.',
-      badShare: 'Indiquez la part sous forme de nombre de 0 à 10, par exemple 0.5 ou 50 %.',
+      badShare: 'Indiquez la part sous forme de nombre de 0 à 10, par exemple 0,5 ou 50 %.',
       noCharacters: 'Sélectionnez des jetons qui représentent des personnages, ou utilisez --ids.',
       noTokens: 'Sélectionnez d’abord les jetons vaincus, ou utilisez --ids.',
     },
@@ -4672,7 +4672,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Les PX de la séance sont divisés par le nombre de parts : une par membre du groupe, plus les parts supplémentaires.',
           'Les personnages absents reçoivent la fraction fixée par le réglage « Part des absents » (0 % par défaut). L’absence ne vaut que pour une séance.',
-          'Un personnage peut avoir une part différente, par exemple 0.5 pour un acolyte.',
+          'Un personnage peut avoir une part différente, par exemple 0,5 pour un acolyte.',
           'Les PX bonus vont aux personnages choisis, en plus de leur part.',
           'Les PX qui ne se divisent pas équitablement sont reportés à la séance suivante.',
           'Si « Versement des PX » est réglé sur instant, chaque attribution est partagée et versée immédiatement.',
@@ -5080,7 +5080,7 @@ const LazyExperienceMod = (() => {
       badValue: '„{value}“ ist kein gültiger Wert für {name}.',
       badXp: 'Gib die EP als ganze Zahl an, zum Beispiel 250.',
       xpTooHigh: 'Das sind zu viele EP. Auf einmal kannst du höchstens {max} vergeben.',
-      badShare: 'Gib den Anteil als Zahl von 0 bis 10 an, zum Beispiel 0.5 oder 50 %.',
+      badShare: 'Gib den Anteil als Zahl von 0 bis 10 an, zum Beispiel 0,5 oder 50 %.',
       noCharacters: 'Wähle Token aus, die für Charaktere stehen, oder verwende --ids.',
       noTokens: 'Wähle zuerst die besiegten Token aus oder verwende --ids.',
     },
@@ -5188,7 +5188,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Die Sitzungs-EP werden durch die Anzahl der Anteile geteilt: einer pro Gruppenmitglied plus eventuelle zusätzliche Anteile.',
           'Abwesende Charaktere erhalten so viel, wie die Einstellung „Anteil für Abwesende“ vorgibt (standardmäßig 0 %). Die Abwesenheit gilt nur für eine Sitzung.',
-          'Ein Charakter kann einen anderen Anteil haben, zum Beispiel 0.5 für einen Gefährten.',
+          'Ein Charakter kann einen anderen Anteil haben, zum Beispiel 0,5 für einen Gefährten.',
           'Bonus-EP gehen zusätzlich zu ihrem Anteil an die gewählten Charaktere.',
           'EP, die sich nicht gleichmäßig teilen lassen, werden in die nächste Sitzung übernommen.',
           'Steht „EP auszahlen“ auf instant, wird jede Vergabe sofort aufgeteilt und ausgezahlt.',
@@ -5354,7 +5354,7 @@ const LazyExperienceMod = (() => {
     prompts: {
       xp: 'XP',
       reason: 'Αιτία (προαιρετικά)',
-      share: 'Μερίδιο (1 = πλήρες, 0.5 = μισό)',
+      share: 'Μερίδιο (1 = πλήρες, 0,5 = μισό)',
       confirmEnd: 'Να λήξει η συνεδρία και να μοιραστούν τα XP;',
       trackPlan: 'Ρυθμοί και το επίπεδο από το οποίο ξεκινά ο καθένας',
     },
@@ -5597,7 +5597,7 @@ const LazyExperienceMod = (() => {
       badValue: 'Το "{value}" δεν είναι έγκυρη τιμή για το {name}.',
       badXp: 'Δώστε τα XP ως ακέραιο αριθμό, π.χ. 250.',
       xpTooHigh: 'Τα XP είναι πάρα πολλά. Μπορείτε να δώσετε έως {max} κάθε φορά.',
-      badShare: 'Δώστε το μερίδιο ως αριθμό από 0 έως 10, π.χ. 0.5 ή 50%.',
+      badShare: 'Δώστε το μερίδιο ως αριθμό από 0 έως 10, π.χ. 0,5 ή 50%.',
       noCharacters: 'Επιλέξτε πιόνια που αντιπροσωπεύουν χαρακτήρες ή χρησιμοποιήστε --ids.',
       noTokens: 'Επιλέξτε πρώτα τα πιόνια των πλασμάτων που νικήθηκαν ή χρησιμοποιήστε --ids.',
     },
@@ -5705,7 +5705,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Τα XP της συνεδρίας διαιρούνται με τον αριθμό των μεριδίων: ένα για κάθε μέλος της ομάδας, συν τυχόν επιπλέον μερίδια.',
           'Οι απόντες χαρακτήρες παίρνουν το ποσοστό της ρύθμισης «Μερίδιο απόντων» (0% από προεπιλογή). Η απουσία διαρκεί μία συνεδρία.',
-          'Ένας χαρακτήρας μπορεί να έχει διαφορετικό μερίδιο, π.χ. 0.5 για έναν βοηθό.',
+          'Ένας χαρακτήρας μπορεί να έχει διαφορετικό μερίδιο, π.χ. 0,5 για έναν βοηθό.',
           'Τα μπόνους XP πηγαίνουν στους επιλεγμένους χαρακτήρες επιπλέον του μεριδίου τους.',
           'Τα XP που δεν μοιράζονται ακριβώς μεταφέρονται στην επόμενη συνεδρία.',
           'Με την «Πληρωμή XP» στο instant, κάθε απονομή μοιράζεται και πληρώνεται αμέσως.',
@@ -7124,7 +7124,7 @@ const LazyExperienceMod = (() => {
       badValue: '«{value}» non è un valore valido per {name}.',
       badXp: 'Indica i PE come numero intero, ad esempio 250.',
       xpTooHigh: 'Sono troppi PE. Puoi darne al massimo {max} alla volta.',
-      badShare: 'Indica la quota come numero da 0 a 10, ad esempio 0.5 o 50%.',
+      badShare: 'Indica la quota come numero da 0 a 10, ad esempio 0,5 o 50%.',
       noCharacters: 'Seleziona token che rappresentano personaggi, oppure usa --ids.',
       noTokens: 'Seleziona prima i token sconfitti, oppure usa --ids.',
     },
@@ -7232,7 +7232,7 @@ const LazyExperienceMod = (() => {
         points: [
           'I PE della sessione vengono divisi per il numero di quote: una per membro del gruppo, più le eventuali quote extra.',
           'I personaggi assenti ricevono la parte stabilita da «Quota degli assenti» (0% per impostazione predefinita). L’assenza vale per una sola sessione.',
-          'Un personaggio può avere una quota diversa, ad esempio 0.5 per un aiutante.',
+          'Un personaggio può avere una quota diversa, ad esempio 0,5 per un aiutante.',
           'I PE bonus vanno ai personaggi scelti oltre alla loro quota.',
           'I PE che non si dividono in parti uguali passano alla sessione successiva.',
           'Con «Pagamento dei PE» impostato su instant, ogni assegnazione viene divisa e pagata subito.',
@@ -9949,7 +9949,7 @@ const LazyExperienceMod = (() => {
     prompts: {
       xp: 'XP',
       reason: 'Причина (необязательно)',
-      share: 'Доля (1 = полная, 0.5 = половина)',
+      share: 'Доля (1 = полная, 0,5 = половина)',
       confirmEnd: 'Завершить сессию и раздать XP?',
       trackPlan: 'Темпы и уровень, с которого начинается каждый',
     },
@@ -10187,7 +10187,7 @@ const LazyExperienceMod = (() => {
       badValue: '«{value}» — недопустимое значение для {name}.',
       badXp: 'Укажите XP целым числом, например 250.',
       xpTooHigh: 'Это слишком много XP. За один раз можно дать не больше {max}.',
-      badShare: 'Укажите долю числом от 0 до 10, например 0.5 или 50%.',
+      badShare: 'Укажите долю числом от 0 до 10, например 0,5 или 50%.',
       noCharacters: 'Выберите токены персонажей или используйте --ids.',
       noTokens: 'Сначала выберите токены побеждённых существ или используйте --ids.',
     },
@@ -10294,7 +10294,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Опыт сессии делится на число долей: по одной на члена группы плюс дополнительные доли.',
           'Отсутствующие персонажи получают долю по настройке «Доля отсутствующих» (по умолчанию 0%). Отсутствие действует одну сессию.',
-          'У персонажа может быть другая доля, например 0.5 для помощника.',
+          'У персонажа может быть другая доля, например 0,5 для помощника.',
           'Бонусные XP достаются выбранным персонажам сверх их доли.',
           'XP, которые не делятся поровну, переходят на следующую сессию.',
           'Если «Выплата XP» установлена в instant, каждая награда делится и выплачивается сразу.',
@@ -10702,7 +10702,7 @@ const LazyExperienceMod = (() => {
       badValue: '«{value}» no es un valor válido para {name}.',
       badXp: 'Indica los PX como un número entero, por ejemplo 250.',
       xpTooHigh: 'Son demasiados PX. Lo máximo que puedes dar de una vez es {max}.',
-      badShare: 'Indica la parte como un número de 0 a 10, por ejemplo 0.5 o 50 %.',
+      badShare: 'Indica la parte como un número de 0 a 10, por ejemplo 0,5 o 50 %.',
       noCharacters: 'Selecciona fichas que representen personajes, o usa --ids.',
       noTokens: 'Selecciona primero las fichas derrotadas, o usa --ids.',
     },
@@ -10810,7 +10810,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Los PX de la sesión se dividen entre el número de partes: una por miembro del grupo, más las partes adicionales.',
           'Los personajes ausentes reciben lo que indique el ajuste «Parte de ausentes» (0 % por defecto). La ausencia solo dura una sesión.',
-          'Un personaje puede tener una parte distinta, como 0.5 para un acompañante.',
+          'Un personaje puede tener una parte distinta, como 0,5 para un acompañante.',
           'Los PX extra van a los personajes elegidos además de su parte.',
           'Los PX que no se dividen por igual pasan a la próxima sesión.',
           'Con «Pagar PX» en instant, cada concesión se divide y se paga al momento.',
@@ -11990,7 +11990,7 @@ const LazyExperienceMod = (() => {
     prompts: {
       xp: 'XP',
       reason: 'Причина (необов’язково)',
-      share: 'Частка (1 = повна, 0.5 = половина)',
+      share: 'Частка (1 = повна, 0,5 = половина)',
       confirmEnd: 'Завершити сесію та роздати XP?',
       trackPlan: 'Темпи й рівень, з якого починається кожен',
     },
@@ -12220,7 +12220,7 @@ const LazyExperienceMod = (() => {
       badValue: '«{value}» — недопустиме значення для {name}.',
       badXp: 'Вкажіть XP цілим числом, наприклад 250.',
       xpTooHigh: 'Це забагато XP. За один раз можна дати не більше {max}.',
-      badShare: 'Вкажіть частку числом від 0 до 10, наприклад 0.5 або 50%.',
+      badShare: 'Вкажіть частку числом від 0 до 10, наприклад 0,5 або 50%.',
       noCharacters: 'Виберіть токени персонажів або використайте --ids.',
       noTokens: 'Спершу виберіть токени переможених істот або використайте --ids.',
     },
@@ -12326,7 +12326,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Досвід сесії ділиться на кількість часток: по одній на члена групи плюс додаткові частки.',
           'Відсутні персонажі отримують частку за налаштуванням «Частка відсутніх» (типово 0%). Відсутність діє одну сесію.',
-          'Персонаж може мати іншу частку, наприклад 0.5 для помічника.',
+          'Персонаж може мати іншу частку, наприклад 0,5 для помічника.',
           'Бонусні XP дістаються вибраним персонажам понад їхню частку.',
           'XP, які не діляться порівну, переходять на наступну сесію.',
           'Якщо «Виплата XP» встановлена в instant, кожна нагорода ділиться й виплачується одразу.',

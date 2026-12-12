@@ -314,7 +314,7 @@ export default {
     badValue: '«{value}» no es un valor válido para {name}.',
     badXp: 'Indica los PX como un número entero, por ejemplo 250.',
     xpTooHigh: 'Son demasiados PX. Lo máximo que puedes dar de una vez es {max}.',
-    badShare: 'Indica la parte como un número de 0 a 10, por ejemplo 0.5 o 50 %.',
+    badShare: 'Indica la parte como un número de 0 a 10, por ejemplo 0,5 o 50 %.',
     noCharacters: 'Selecciona fichas que representen personajes, o usa --ids.',
     noTokens: 'Selecciona primero las fichas derrotadas, o usa --ids.',
   },
@@ -421,7 +421,7 @@ export default {
       points: [
         'Los PX de la sesión se dividen entre el número de partes: una por miembro del grupo, más las partes adicionales.',
         'Los personajes ausentes reciben lo que indique el ajuste «Parte de ausentes» (0 % por defecto). La ausencia solo dura una sesión.',
-        'Un personaje puede tener una parte distinta, como 0.5 para un acompañante.',
+        'Un personaje puede tener una parte distinta, como 0,5 para un acompañante.',
         'Los PX extra van a los personajes elegidos además de su parte.',
         'Los PX que no se dividen por igual pasan a la próxima sesión.',
         'Con «Pagar PX» en instant, cada concesión se divide y se paga al momento.',

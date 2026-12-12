@@ -313,7 +313,7 @@ export default {
     badValue: '«{value}» non è un valore valido per {name}.',
     badXp: 'Indica i PE come numero intero, ad esempio 250.',
     xpTooHigh: 'Sono troppi PE. Puoi darne al massimo {max} alla volta.',
-    badShare: 'Indica la quota come numero da 0 a 10, ad esempio 0.5 o 50%.',
+    badShare: 'Indica la quota come numero da 0 a 10, ad esempio 0,5 o 50%.',
     noCharacters: 'Seleziona token che rappresentano personaggi, oppure usa --ids.',
     noTokens: 'Seleziona prima i token sconfitti, oppure usa --ids.',
   },
@@ -421,7 +421,7 @@ export default {
       points: [
         'I PE della sessione vengono divisi per il numero di quote: una per membro del gruppo, più le eventuali quote extra.',
         'I personaggi assenti ricevono la parte stabilita da «Quota degli assenti» (0% per impostazione predefinita). L’assenza vale per una sola sessione.',
-        'Un personaggio può avere una quota diversa, ad esempio 0.5 per un aiutante.',
+        'Un personaggio può avere una quota diversa, ad esempio 0,5 per un aiutante.',
         'I PE bonus vanno ai personaggi scelti oltre alla loro quota.',
         'I PE che non si dividono in parti uguali passano alla sessione successiva.',
         'Con «Pagamento dei PE» impostato su instant, ogni assegnazione viene divisa e pagata subito.',
