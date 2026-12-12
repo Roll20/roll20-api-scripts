@@ -57,7 +57,8 @@ export function buildLogHtml() {
           'log.revealed',
         ].map((k) => tr(k)),
         rows,
-        config.language
+        config.language,
+        true
       )
     : `<p style="${STYLE.p}">${escapeHtml(tr('log.empty'))}</p>`;
   const html = `<div style="${STYLE.outer}${getDirectionStyle(config.language)}">

@@ -582,6 +582,19 @@ test('the settings reset and the log clears', async () => {
   assert.equal(rollCount(g), 0);
 });
 
+test('the log table has narrow cells, so all seven columns fit in long languages', async () => {
+  const g = await game();
+  await g.command('!eyesonly set language de');
+  await g.command('!eyesonly dice 1d20+4 --dc 10');
+  await g.command('!eyesonly log');
+  const log = decode(g.handout('GMEyesOnly - Secret Rolls Log').get('notes'));
+  // Seven headings and the seven cells of the roll
+  assert.equal(log.match(/<t[hd] style="[^"]*padding:4px 3px;"/g)?.length, 14, log);
+  await g.command('!eyesonly journal rebuild');
+  const help = decode(g.handout('GMEyesOnly - Help').get('notes'));
+  assert.doesNotMatch(help, /padding:4px 3px/, 'other tables keep their padding');
+});
+
 test('rebuilding the handouts puts right whatever was done to them', async () => {
   const g = await game();
   await g.command('!eyesonly party');

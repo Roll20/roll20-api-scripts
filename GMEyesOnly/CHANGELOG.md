@@ -24,6 +24,7 @@ GMEyesOnly gets the house look shared by MidNiteShadow7's Mods: an optional read
 - `!eyesonly set language` now refuses names built into JavaScript, such as `constructor`, as it does other unknown languages.
 - The **Back** button on the last two steps of the roll menu showed as `[object Object]`. It is a button again, and goes back one step.
 - Game system names (such as "D&D 5e (2014 and 2024)") and Pathfinder 2e Lore skills ("Lore: Sailing") were shown in English in every language. They are now translated.
+- In languages with longer words, such as German and Russian, the Secret Rolls Log's last column ran off the edge of the handout. Its cells are now narrower, so all seven columns fit.
 
 ## [1.0.0] - 2026-12-07
 

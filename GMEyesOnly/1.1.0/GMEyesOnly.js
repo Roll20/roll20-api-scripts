@@ -5,7 +5,7 @@
  * Name: GMEyesOnly
  * Script: GMEyesOnly.js
  * Version: 1.1.0
- * Built: 2026-12-12T03:31:19.496Z
+ * Built: 2026-12-12T04:09:54.858Z
  */
 const GMEyesOnlyMod = (() => {
   'use strict';
@@ -7296,7 +7296,7 @@ const GMEyesOnlyMod = (() => {
         options: {
           auto: 'אוטומטי (לפי גיליון)',
           generic: 'קוביות כלליות',
-          dnd5e: 'D&D 5e (2014 ו-2024)',
+          dnd5e: 'D&D 5e, גיליונות 2014 ו-2024',
           pf2e: 'Pathfinder 2e',
         },
       },
@@ -16914,15 +16914,16 @@ const GMEyesOnlyMod = (() => {
    * @param {string[]} headings Column headings (escaped).
    * @param {string[][]} rows Row cells (trusted HTML).
    * @param {string} locale Locale code.
+   * @param {boolean} [narrow] Less padding, for a table of many columns.
    * @returns {string} HTML.
    */
-  function table(headings, rows, locale) {
-    const th = headingStyle(locale);
+  function table(headings, rows, locale, narrow = false) {
+    const pad = (style) => (narrow ? `${style}padding:4px 3px;` : style);
+    const th = pad(headingStyle(locale));
+    const td = pad(STYLE.td);
     const head = headings.map((h) => `<th style="${th}">${escapeHtml(h)}</th>`).join('');
     const body = rows
-      .map(
-        (cells) => '<tr>' + cells.map((c) => `<td style="${STYLE.td}">${c}</td>`).join('') + '</tr>'
-      )
+      .map((cells) => '<tr>' + cells.map((c) => `<td style="${td}">${c}</td>`).join('') + '</tr>')
       .join('');
     return `<table style="${STYLE.table}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
@@ -17195,7 +17196,8 @@ const GMEyesOnlyMod = (() => {
             'log.revealed',
           ].map((k) => tr(k)),
           rows,
-          config.language
+          config.language,
+          true
         )
       : `<p style="${STYLE.p}">${escapeHtml(tr('log.empty'))}</p>`;
     const html = `<div style="${STYLE.outer}${getDirectionStyle(config.language)}">
