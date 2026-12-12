@@ -7,6 +7,7 @@ import { describe, test } from 'node:test';
 import {
   alignedGrid,
   alignedRows,
+  labelScale,
   parseButton,
   textLines,
   unifyButtonHeights,
@@ -65,7 +66,8 @@ describe('aligned button helpers', () => {
   test('textLines wraps by word with measured widths', () => {
     assert.equal(textLines('Tick all', 200), 1);
     assert.equal(textLines('GM and controlling players', 96), 3);
-    assert.equal(textLines('Kalibrierungsrechteckeinstellung', 60), 4);
+    // Shrunk to three quarters, it still takes three lines
+    assert.equal(textLines('Kalibrierungsrechteckeinstellung', 60), 3);
   });
 
   test('a grid has equal columns, one height for every button, and a leftover spans the row', () => {
@@ -114,6 +116,25 @@ describe('aligned button helpers', () => {
     }
     assert.match(html, /white-space:normal/);
     assert.doesNotMatch(html, /…|text-overflow/);
+  });
+
+  test('a word too long for its button is drawn smaller, not broken in two', () => {
+    // German "Einstellungen" in one of three footer buttons breaks mid-word at full size
+    const footer = alignedGrid([btn('Verlauf'), btn('Einstellungen'), btn('Hilfe')], {
+      columns: 3,
+    });
+    const fonts = [...footer.matchAll(/<a href="[^"]*" style="[^"]*?font-size:([\d.]+)em/g)];
+    assert.deepEqual(
+      fonts.map((m) => m[1]),
+      ['0.81']
+    );
+    assert.match(footer, /href="!x Verlauf" style="(?![^"]*font-size)/);
+    assert.equal(labelScale('Einstellungen', 69), 0.81);
+    assert.equal(labelScale('Settings', 69), 1);
+    // A word too long even at three quarters of the size still breaks
+    assert.equal(labelScale('Kalibrierungsrechteckeinstellung', 60), 0.75);
+    // Chinese, Japanese and Korean wrap between letters, so they never shrink
+    assert.equal(labelScale('ページサイズを変更する', 40), 1);
   });
 
   test('the whole card takes one height, from its longest label', () => {
