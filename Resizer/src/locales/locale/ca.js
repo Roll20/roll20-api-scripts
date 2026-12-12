@@ -1,7 +1,7 @@
 export default {
   names: {
     help: 'Ajuda',
-    deck: 'Command Deck',
+    deck: 'Tauler d’ordres',
   },
   titles: {
     history: 'Historial del Resizer',
@@ -159,7 +159,7 @@ export default {
     historyCleared_one: 'S’ha oblidat 1 canvi.',
     settingChanged: '«{key}» passa a {value}.',
     settingsReset: 'Les opcions tornen a ser les predeterminades. S’ha conservat l’historial.',
-    handoutsRebuilt: 'S’han refet els documents Ajuda i Command Deck.',
+    handoutsRebuilt: 'S’han refet els documents Ajuda i Tauler d’ordres.',
   },
   errors: {
     unexpected: 'Alguna cosa ha fallat: {message}',
@@ -209,7 +209,7 @@ export default {
     history: 'Llista els canvis que pots desfer; clear els oblida.',
     settings: 'Mostra o canvia les opcions.',
     reset: 'Torna les opcions als valors predeterminats.',
-    journal: 'Refà els documents Ajuda i Command Deck.',
+    journal: 'Refà els documents Ajuda i Tauler d’ordres.',
     help: 'Mostra aquesta llista.',
   },
   deck: {
@@ -236,7 +236,7 @@ export default {
     quickStart: {
       heading: 'Inici ràpid',
       steps: [
-        'Obre el document «Resizer - Command Deck» o escriu !resizer per obrir el menú.',
+        'Obre el document «Resizer - Tauler d’ordres» o escriu !resizer per obrir el menú.',
         'Per redimensionar fitxes, selecciona-les i prem Redimensiona o Mida de criatura.',
         'Per fer zoom a una pàgina, ves-hi i prem Zoom a la pàgina; 2 ho duplica tot, 0.5 ho redueix a la meitat.',
         'Per ajustar un mapa a la graella, dibuixa un rectangle sobre uns quants quadrats del mapa, selecciona’l amb el mapa i prem Calibra el mapa.',

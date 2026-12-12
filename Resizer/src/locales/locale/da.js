@@ -30,7 +30,7 @@ export default {
     pickerHint: 'Sæt flueben ved de sider, der skal zoomes sammen, og tryk på Zoom valgte sider.',
     on: 'Til',
     off: 'Fra',
-    handouts: 'Fuld hjælp i uddelingsarkene:',
+    handouts: 'Fuld hjælp i handoutsene:',
   },
   kinds: {
     graphic: 'Grafik',
@@ -79,7 +79,7 @@ export default {
     settings: 'Indstillinger',
     help: 'Hjælp',
     resetSettings: 'Nulstil indstillinger',
-    rebuild: 'Genopbyg uddelingsark',
+    rebuild: 'Genopbyg handouts',
     hideReady: 'Skjul ved indlæsning',
   },
   queries: {
@@ -158,7 +158,7 @@ export default {
     historyCleared_one: 'Glemte 1 ændring.',
     settingChanged: 'Indstillingen "{key}" er nu {value}.',
     settingsReset: 'Indstillingerne er nulstillet. Fortrydelseshistorikken blev bevaret.',
-    handoutsRebuilt: 'Uddelingsarkene "Hjælp" og "Kommandopanel" blev genopbygget.',
+    handoutsRebuilt: 'Handoutsene "Hjælp" og "Kommandopanel" blev genopbygget.',
   },
   errors: {
     unexpected: 'Noget gik galt: {message}',
@@ -206,7 +206,7 @@ export default {
     history: 'Vis de ændringer, du kan fortryde; clear glemmer dem.',
     settings: 'Vis eller skift indstillingerne.',
     reset: 'Sæt indstillingerne tilbage til standard.',
-    journal: 'Genopbyg uddelingsarkene "Hjælp" og "Kommandopanel".',
+    journal: 'Genopbyg handoutsene "Hjælp" og "Kommandopanel".',
     help: 'Vis denne liste.',
   },
   deck: {
@@ -220,12 +220,12 @@ export default {
     pageDesc: 'Zoom den side, du er på, med alt, hvad der ligger på den.',
     historyTitle: 'Historik',
     historyDesc: 'Fortryd tager den nyeste ændring tilbage.',
-    footer: 'Den fulde vejledning står i uddelingsarket "{help}".',
+    footer: 'Den fulde vejledning står i handouten "{help}".',
   },
   handout: {
     versionLabel: 'Version',
     subtitle: 'Skift størrelse på tokens, kort og hele sider',
-    footer: 'Knapper til alle handlinger findes i uddelingsarket "{deck}".',
+    footer: 'Knapper til alle handlinger findes i handouten "{deck}".',
     overview: {
       heading: 'Oversigt',
       body: 'Resizer skifter størrelse på markerede tokens og kort, skifter størrelse på sider og zoomer en hel side med alt, hvad der ligger på den: kort, tokens, tegninger, tekst, vægge, døre og vinduer. Den virker i både Jumpgate og Legacy, bevarer afstanden pr. gitterfelt, retter kort ind efter gitteret og kan fortryde sine sidste 10 ændringer.',
@@ -233,7 +233,7 @@ export default {
     quickStart: {
       heading: 'Kom i gang',
       steps: [
-        'Åbn uddelingsarket "Resizer - Kommandopanel", eller skriv !resizer for at åbne menuen.',
+        'Åbn handouten "Resizer - Kommandopanel", eller skriv !resizer for at åbne menuen.',
         'Markér tokens og tryk på Skift størrelse eller Væsenstørrelse for at ændre deres størrelse.',
         'Gå til en side og tryk på Zoom side for at zoome den; 2 fordobler alt, 0.5 halverer det.',
         'Tegn et rektangel over nogle af kortets felter, markér det og kortet, og tryk på Kalibrér kort for at tilpasse kortet til gitteret.',
@@ -305,13 +305,13 @@ export default {
       colKey: 'Indstilling',
       colDesc: 'Hvad den gør',
       rows: {
-        language: 'Sprog for menuer, beskeder og uddelingsark.',
+        language: 'Sprog for menuer, beskeder og handouts.',
         command: 'Et ekstra navn til kommandoen (i 0.0.9 kunne du omdøbe den).',
         keepTokenSize: 'Zoom flytter tokens, men bevarer deres størrelse.',
         scaleStrokes: 'Zoom skalerer stregbredden i tegninger (vægge beholder deres).',
         deleteCalibrationBox: 'Kalibrér sletter det rektangel, den målte.',
         showReadyMessage:
-          'Hvisker et lille kort med knapperne Menu, Hjælp og Indstillinger til SL, hver gang API-sandkassen starter.',
+          'Hvisker et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
       },
     },
     api: {

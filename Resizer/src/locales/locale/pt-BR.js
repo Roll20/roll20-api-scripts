@@ -1,7 +1,7 @@
 export default {
   names: {
     help: 'Ajuda',
-    deck: 'Command Deck',
+    deck: 'Painel de comandos',
   },
   titles: {
     history: 'Histórico do Resizer',
@@ -159,7 +159,7 @@ export default {
     historyCleared_one: '1 alteração esquecida.',
     settingChanged: '"{key}" passou para {value}.',
     settingsReset: 'As configurações voltaram ao padrão. O histórico de desfazer foi mantido.',
-    handoutsRebuilt: 'Os folhetos Ajuda e Command Deck foram recriados.',
+    handoutsRebuilt: 'Os folhetos Ajuda e Painel de comandos foram recriados.',
   },
   errors: {
     unexpected: 'Algo deu errado: {message}',
@@ -210,7 +210,7 @@ export default {
     history: 'Lista as alterações que podem ser desfeitas; clear as esquece.',
     settings: 'Mostra ou altera as configurações.',
     reset: 'Volta as configurações ao padrão.',
-    journal: 'Recria os folhetos Ajuda e Command Deck.',
+    journal: 'Recria os folhetos Ajuda e Painel de comandos.',
     help: 'Mostra esta lista.',
   },
   deck: {
@@ -237,7 +237,7 @@ export default {
     quickStart: {
       heading: 'Início rápido',
       steps: [
-        'Abra o folheto "Resizer - Command Deck" ou digite !resizer para abrir o menu.',
+        'Abra o folheto "Resizer - Painel de comandos" ou digite !resizer para abrir o menu.',
         'Para redimensionar tokens, selecione-os e clique em Redimensionar ou Tamanho de criatura.',
         'Para dar zoom numa página, vá até ela e clique em Zoom na página; 2 dobra tudo, 0.5 reduz pela metade.',
         'Para ajustar um mapa à grade, desenhe um retângulo sobre alguns quadrados do mapa, selecione-o junto com o mapa e clique em Calibrar mapa.',
@@ -317,7 +317,7 @@ export default {
           'O zoom escala a espessura das linhas dos desenhos (as paredes mantêm a delas).',
         deleteCalibrationBox: 'Calibrar apaga a caixa que mediu.',
         showReadyMessage:
-          'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
+          'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Configurações sempre que o sandbox da API inicia.',
       },
     },
     api: {

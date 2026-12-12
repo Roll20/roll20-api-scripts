@@ -1,7 +1,7 @@
 export default {
   names: {
     help: '도움말',
-    deck: '명령 패널',
+    deck: '명령 덱',
   },
   titles: {
     history: 'Resizer 기록',
@@ -158,7 +158,7 @@ export default {
     historyCleared_one: '변경 1개를 기록에서 지웠습니다.',
     settingChanged: '{key}: 이제 {value}입니다.',
     settingsReset: '설정을 기본값으로 되돌렸습니다. 되돌리기 기록은 그대로 남아 있습니다.',
-    handoutsRebuilt: '"도움말"과 "명령 패널" 핸드아웃을 다시 만들었습니다.',
+    handoutsRebuilt: '"도움말"과 "명령 덱" 핸드아웃을 다시 만들었습니다.',
   },
   errors: {
     unexpected: '문제가 발생했습니다: {message}',
@@ -206,7 +206,7 @@ export default {
     history: '되돌릴 수 있는 변경을 보여 줍니다. clear로 기록을 지웁니다.',
     settings: '설정을 보거나 바꿉니다.',
     reset: '설정을 기본값으로 되돌립니다.',
-    journal: '"도움말"과 "명령 패널" 핸드아웃을 다시 만듭니다.',
+    journal: '"도움말"과 "명령 덱" 핸드아웃을 다시 만듭니다.',
     help: '이 목록을 보여 줍니다.',
   },
   deck: {
@@ -233,7 +233,7 @@ export default {
     quickStart: {
       heading: '빠른 시작',
       steps: [
-        '"Resizer - 명령 패널" 핸드아웃을 열거나 !resizer를 입력해 메뉴를 엽니다.',
+        '"Resizer - 명령 덱" 핸드아웃을 열거나 !resizer를 입력해 메뉴를 엽니다.',
         '토큰 크기를 바꾸려면 토큰을 선택하고 "크기 변경" 또는 "크리처 크기"를 누릅니다.',
         '페이지를 확대/축소하려면 그 페이지로 가서 "페이지 확대/축소"를 누릅니다. 2는 모든 것을 두 배로, 0.5는 절반으로 만듭니다.',
         '맵을 격자에 맞추려면 맵의 칸 몇 개 위에 사각형을 그리고, 그 사각형과 맵을 선택한 다음 "맵 보정"을 누릅니다.',

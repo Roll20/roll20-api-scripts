@@ -15,7 +15,7 @@ export default {
   },
   menu: {
     selected: 'Seçili',
-    nothingSelected: 'Hiçbir şey seçili değil. Önce jetonları, bir haritayı ya da çizimleri seç.',
+    nothingSelected: 'Hiçbir şey seçili değil. Önce tokenleri, bir haritayı ya da çizimleri seç.',
     graphicSize: '{name}: {width} × {height} px ({across} × {down} kare)',
     andMore: '…ve {count} tane daha.',
     map: 'Harita',
@@ -31,7 +31,7 @@ export default {
       'Birlikte ölçeklenecek sayfaları işaretle, sonra İşaretli sayfaları ölçekle düğmesine bas.',
     on: 'Açık',
     off: 'Kapalı',
-    handouts: 'Tüm yardım el notlarında:',
+    handouts: 'Tüm yardım belgelerde:',
   },
   kinds: {
     graphic: 'Grafik',
@@ -80,7 +80,7 @@ export default {
     settings: 'Ayarlar',
     help: 'Yardım',
     resetSettings: 'Ayarları sıfırla',
-    rebuild: 'El notlarını yeniden oluştur',
+    rebuild: 'Belgeleri yeniden oluştur',
     hideReady: 'Yüklemede gizle',
   },
   queries: {
@@ -102,7 +102,7 @@ export default {
     downCount: 'Kutunun yüksekliğindeki kareler',
     squarePx: 'Haritada şu an kare başına piksel',
     factor: 'Ölçek katsayısı (2 = iki kat büyük; 0.5 = yarısı)',
-    tokens: 'Jetonlar',
+    tokens: 'Tokenler',
     tokensScale: 'Sayfayla birlikte ölçekle',
     tokensKeep: 'Boyutlarını koru',
     language: 'Dil',
@@ -111,7 +111,7 @@ export default {
   settings: {
     language: 'Dil',
     command: 'Komut',
-    keepTokenSize: 'Ölçeklerken jeton boyutunu koru',
+    keepTokenSize: 'Ölçeklerken token boyutunu koru',
     scaleStrokes: 'Çizim çizgi kalınlıklarını ölçekle',
     deleteCalibrationBox: 'Kalibrasyon kutusunu sil',
     showReadyMessage: 'Yüklemede hazır mesajını göster',
@@ -160,7 +160,7 @@ export default {
     historyCleared_one: '1 değişiklik unutuldu.',
     settingChanged: '"{key}" ayarı artık {value}.',
     settingsReset: 'Ayarlar varsayılanlarına döndü. Geri alma geçmişi korundu.',
-    handoutsRebuilt: '"Yardım" ve "Komut Paneli" el notları yeniden oluşturuldu.',
+    handoutsRebuilt: '"Yardım" ve "Komut Paneli" belgeler yeniden oluşturuldu.',
   },
   errors: {
     unexpected: 'Bir şeyler ters gitti: {message}',
@@ -168,7 +168,7 @@ export default {
     noSelection: 'Önce bir şey seç (ya da --ids ver).',
     unknownIds: 'Bu kimliklere sahip nesne yok: {ids}',
     noGraphics:
-      'Seçili nesnelerin hiçbiri bu şekilde değiştirilemez. Jetonları ya da bir haritayı seç.',
+      'Seçili nesnelerin hiçbiri bu şekilde değiştirilemez. Tokenleri ya da bir haritayı seç.',
     badSize: '0 üzerinde bir genişlik ve yükseklik ver, örneğin size 140 140 px.',
     badCreatureSize: 'Bilinmeyen boyut. tiny, small, medium, large, huge ya da gargantuan kullan.',
     badPageSize: '1 ile {max} birim arasında bir sayfa genişliği ve yüksekliği ver.',
@@ -195,7 +195,7 @@ export default {
   help: {
     menu: 'Menüyü açar; nesneler seçiliyken boyutlarını gösterir.',
     size: 'Seçili grafikleri yeniden boyutlandırır (varsayılan olarak piksel).',
-    creature: 'Seçili jetonları ızgara karesi cinsinden bir yaratık boyutuna getirir.',
+    creature: 'Seçili tokenleri ızgara karesi cinsinden bir yaratık boyutuna getirir.',
     fit: 'Seçili grafikleri sayfaya sığdırır; --keep-ratio şekillerini korur.',
     center: 'Seçili grafikleri ya da metni sayfada ortalar.',
     calibrate:
@@ -209,13 +209,13 @@ export default {
     history: 'Geri alınabilecek değişiklikleri listeler; clear onları unutur.',
     settings: 'Ayarları gösterir ya da değiştirir.',
     reset: 'Ayarları varsayılanlarına döndürür.',
-    journal: '"Yardım" ve "Komut Paneli" el notlarını yeniden oluşturur.',
+    journal: '"Yardım" ve "Komut Paneli" belgeleri yeniden oluşturur.',
     help: 'Bu listeyi gösterir.',
   },
   deck: {
     menuTitle: 'Menü',
     menuDesc: 'Ana menü seçimi, sayfayı ve geri alabileceklerini gösterir.',
-    selectedTitle: 'Seçili jetonlar ve grafikler',
+    selectedTitle: 'Seçili tokenler ve grafikler',
     selectedDesc: 'Önce seç, sonra bir düğmeye bas.',
     mapTitle: 'Harita',
     mapDesc: 'Haritayı ve birkaç karesinin üzerine çizilmiş bir kutuyu seç.',
@@ -223,21 +223,21 @@ export default {
     pageDesc: 'Bulunduğun sayfayı üzerindeki her şeyle birlikte ölçekle.',
     historyTitle: 'Geçmiş',
     historyDesc: 'Geri al en yeni değişikliği geri alır.',
-    footer: 'Tüm talimatlar "{help}" el notunda.',
+    footer: 'Tüm talimatlar "{help}" belgesinde.',
   },
   handout: {
     versionLabel: 'Sürüm',
-    subtitle: 'Jetonları, haritaları ve tüm sayfaları yeniden boyutlandır',
-    footer: 'Her işlem için düğmeler "{deck}" el notunda.',
+    subtitle: 'Tokenleri, haritaları ve tüm sayfaları yeniden boyutlandır',
+    footer: 'Her işlem için düğmeler "{deck}" belgesinde.',
     overview: {
       heading: 'Genel bakış',
-      body: 'Resizer seçili jetonları ve haritaları yeniden boyutlandırır, sayfaları yeniden boyutlandırır ve tüm bir sayfayı üzerindeki her şeyle ölçekler: harita, jetonlar, çizimler, metin, duvarlar, kapılar ve pencereler. Jumpgate ve Legacy düzenleyicileriyle çalışır, ızgara karesi başına mesafeyi korur, haritaları ızgarayla hizalar ve son 10 değişikliğini geri alabilir.',
+      body: 'Resizer seçili tokenleri ve haritaları yeniden boyutlandırır, sayfaları yeniden boyutlandırır ve tüm bir sayfayı üzerindeki her şeyle ölçekler: harita, tokenler, çizimler, metin, duvarlar, kapılar ve pencereler. Jumpgate ve Legacy düzenleyicileriyle çalışır, ızgara karesi başına mesafeyi korur, haritaları ızgarayla hizalar ve son 10 değişikliğini geri alabilir.',
     },
     quickStart: {
       heading: 'Hızlı başlangıç',
       steps: [
-        '"Resizer - Komut Paneli" el notunu aç ya da menü için !resizer yaz.',
-        'Jetonları yeniden boyutlandırmak için onları seç ve Boyutlandır ya da Yaratık boyutu düğmesine bas.',
+        '"Resizer - Komut Paneli" belgesini aç ya da menü için !resizer yaz.',
+        'Tokenleri yeniden boyutlandırmak için onları seç ve Boyutlandır ya da Yaratık boyutu düğmesine bas.',
         'Bir sayfayı ölçeklemek için ona git ve Sayfayı ölçekle düğmesine bas; 2 her şeyi iki katına çıkarır, 0.5 yarıya indirir.',
         'Bir haritayı ızgaraya oturtmak için haritanın birkaç karesi üzerine bir dikdörtgen çiz, onu ve haritayı seç ve Haritayı kalibre et düğmesine bas.',
         'Fikrini mi değiştirdin? Geri al düğmesine bas.',
@@ -246,11 +246,11 @@ export default {
     zoom: {
       heading: 'Sayfaları ölçekleme',
       intro:
-        'Ölçekleme bir sayfayı ve üzerindeki her şeyi sol üst köşesine göre büyütür ya da küçültür. Izgara kareleri büyür ya da küçülür, ama her kare yine aynı mesafeyi temsil eder (5 ft yine 5 ft kalır); böylece cetveller, auralar, jeton ışıkları ve görüş aynı şekilde ölçer.',
+        'Ölçekleme bir sayfayı ve üzerindeki her şeyi sol üst köşesine göre büyütür ya da küçültür. Izgara kareleri büyür ya da küçülür, ama her kare yine aynı mesafeyi temsil eder (5 ft yine 5 ft kalır); böylece cetveller, auralar, token ışıkları ve görüş aynı şekilde ölçer.',
       points: [
-        'Jetonları, harita grafiklerini, Jumpgate ve Legacy çizimlerini, metni, dinamik aydınlatma duvarlarını, kapıları ve pencereleri ve ızgara kaydırmasını taşır ve ölçekler.',
+        'Tokenleri, harita grafiklerini, Jumpgate ve Legacy çizimlerini, metni, dinamik aydınlatma duvarlarını, kapıları ve pencereleri ve ızgara kaydırmasını taşır ve ölçekler.',
         'Katsayı 2, 0.5, 150%, 1/2 ya da 140 px kareler için "to 140" olabilir.',
-        'Jeton boyutunu koru (ayar ya da --keep-tokens) jetonları haritayla birlikte taşır ama boyutlarına dokunmaz.',
+        'Token boyutunu koru (ayar ya da --keep-tokens) tokenleri haritayla birlikte taşır ama boyutlarına dokunmaz.',
         'Ayar kapalı değilse çizimlerin çizgi kalınlıkları sayfayla birlikte ölçeklenir; duvarlar kalınlıklarını korur.',
         'Legacy çizimleri yeni boyutta yeniden çizilir (Jumpgate, bir Mod tarafından değiştirilen Legacy çizimini yeniden çizmez), bu yüzden yeni kimlikler alırlar.',
       ],
@@ -274,7 +274,7 @@ export default {
     sizes: {
       heading: 'Yaratık boyutları',
       intro:
-        'size komutu jetonları, sayfalarının ızgara kareleri cinsinden bir yaratık boyutuna getirir.',
+        'size komutu tokenleri, sayfalarının ızgara kareleri cinsinden bir yaratık boyutuna getirir.',
       colSize: 'Boyut',
       colCommand: 'Komut',
       colCells: 'Kare',
@@ -309,9 +309,9 @@ export default {
       colKey: 'Ayar',
       colDesc: 'Ne yapar',
       rows: {
-        language: 'Menülerin, mesajların ve el notlarının dili.',
+        language: 'Menülerin, mesajların ve belgelerin dili.',
         command: 'Komut için ek bir ad (0.0.9 onu yeniden adlandırmana izin veriyordu).',
-        keepTokenSize: 'Ölçekleme jetonları taşır ama boyutlarını korur.',
+        keepTokenSize: 'Ölçekleme tokenleri taşır ama boyutlarını korur.',
         scaleStrokes:
           'Ölçekleme çizimlerin çizgi kalınlığını ölçekler (duvarlar kendininkini korur).',
         deleteCalibrationBox: 'Kalibrasyon ölçtüğü kutuyu siler.',
@@ -326,7 +326,7 @@ export default {
       colDesc: 'Ne yapar',
       rows: {
         zoomPage:
-          'Bir sayfayı üzerindeki her şeyle, geri alınabilir şekilde ölçekler. options.keepTokens jeton boyutlarını korur.',
+          'Bir sayfayı üzerindeki her şeyle, geri alınabilir şekilde ölçekler. options.keepTokens token boyutlarını korur.',
         undo: 'En yeni değişikliği geri alır.',
         onZoom:
           'Her ölçeklemeden sonra (ve birini geri aldıktan sonra 1/factor ile) fonksiyonunu çağırır; böylece sayfa konumlarını saklayan bir Mod uyum sağlayabilir.',
@@ -346,8 +346,8 @@ export default {
     troubleshooting: {
       heading: 'Sorun giderme',
       points: [
-        'Bir sayfadaki konumları hatırlayan diğer Modlar (devriye rotaları, jeton yuvaları, kayıtlı alanlar) Resizer.onZoom kullanmadıkça ölçeklemeden haberdar edilmez; ölçeklemeden sonra onları kontrol et.',
-        'Altıgen sayfalar kare sayfalar gibi ölçeklenir, ama jetonların hâlâ kendi altıgenlerinde durduğunu kontrol et.',
+        'Bir sayfadaki konumları hatırlayan diğer Modlar (devriye rotaları, token yuvaları, kayıtlı alanlar) Resizer.onZoom kullanmadıkça ölçeklemeden haberdar edilmez; ölçeklemeden sonra onları kontrol et.',
+        'Altıgen sayfalar kare sayfalar gibi ölçeklenir, ama tokenlerin hâlâ kendi altıgenlerinde durduğunu kontrol et.',
         'Bir çizim ölçeklemeden hemen sonra yerinden kaymış görünürse sayfayı yeniden yükle: Roll20 bazen geç yeniden çizer.',
         'Kalibrasyon için harita sayfaya göre düz olmalı; önce onu 0°, 90°, 180° ya da 270° açıya çevir.',
       ],

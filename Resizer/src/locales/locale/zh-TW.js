@@ -15,7 +15,7 @@ export default {
   },
   menu: {
     selected: '已選取',
-    nothingSelected: '尚未選取任何東西。請先選取標記、地圖或繪圖。',
+    nothingSelected: '尚未選取任何東西。請先選取指示物、地圖或繪圖。',
     graphicSize: '{name}：{width} × {height} px（{across} × {down} 格）',
     andMore: '…還有 {count} 個。',
     map: '地圖',
@@ -100,7 +100,7 @@ export default {
     downCount: '方框縱向的方格數',
     squarePx: '目前地圖每格的像素數',
     factor: '縮放倍率（2 = 兩倍大；0.5 = 一半）',
-    tokens: '標記',
+    tokens: '指示物',
     tokensScale: '隨頁面縮放',
     tokensKeep: '保持原本大小',
     language: '語言',
@@ -109,7 +109,7 @@ export default {
   settings: {
     language: '語言',
     command: '指令',
-    keepTokenSize: '縮放時保持標記大小',
+    keepTokenSize: '縮放時保持指示物大小',
     scaleStrokes: '縮放繪圖的線條寬度',
     deleteCalibrationBox: '刪除校準方框',
     showReadyMessage: '載入時顯示就緒訊息',
@@ -163,7 +163,7 @@ export default {
     unknownCommand: '未知的指令「{command}」。輸入 {help} 查看指令。',
     noSelection: '請先選取東西（或指定 --ids）。',
     unknownIds: '找不到這些 ID 的物件：{ids}',
-    noGraphics: '選取的物件都無法用這種方式變更。請選取標記或地圖。',
+    noGraphics: '選取的物件都無法用這種方式變更。請選取指示物或地圖。',
     badSize: '請指定大於 0 的寬度和高度，例如 size 140 140 px。',
     badCreatureSize: '未知的體型。請使用 tiny、small、medium、large、huge 或 gargantuan。',
     badPageSize: '請指定 1 到 {max} 單位的頁面寬度和高度。',
@@ -188,7 +188,7 @@ export default {
   help: {
     menu: '開啟選單；選取物件時會顯示其大小。',
     size: '調整所選圖像的大小（預設單位為像素）。',
-    creature: '將所選標記調整為生物體型，以格線方格計算。',
+    creature: '將所選指示物調整為生物體型，以格線方格計算。',
     fit: '將所選圖像符合頁面；--keep-ratio 會保持其形狀。',
     center: '將所選圖像或文字置於頁面中央。',
     calibrate: '縮放所選地圖，使所選方框內的方格與頁面格線一致，然後對齊。',
@@ -206,7 +206,7 @@ export default {
   deck: {
     menuTitle: '選單',
     menuDesc: '主選單會顯示已選取的東西、目前的頁面，以及可以復原的變更。',
-    selectedTitle: '已選取的標記和圖像',
+    selectedTitle: '已選取的指示物和圖像',
     selectedDesc: '先選取，再按按鈕。',
     mapTitle: '地圖',
     mapDesc: '選取地圖，以及畫在其幾個方格上的方框。',
@@ -218,17 +218,17 @@ export default {
   },
   handout: {
     versionLabel: '版本',
-    subtitle: '調整標記、地圖和整個頁面的大小',
+    subtitle: '調整指示物、地圖和整個頁面的大小',
     footer: '所有動作的按鈕都在「{deck}」講義中。',
     overview: {
       heading: '概覽',
-      body: 'Resizer 可以調整所選標記和地圖的大小、調整頁面大小，並將整個頁面連同上面的所有東西一起縮放：地圖、標記、繪圖、文字、牆壁、門和窗戶。它支援 Jumpgate 和 Legacy 編輯器，保持每格代表的距離，將地圖與格線對齊，並可以復原最近 10 項變更。',
+      body: 'Resizer 可以調整所選指示物和地圖的大小、調整頁面大小，並將整個頁面連同上面的所有東西一起縮放：地圖、指示物、繪圖、文字、牆壁、門和窗戶。它支援 Jumpgate 和 Legacy 編輯器，保持每格代表的距離，將地圖與格線對齊，並可以復原最近 10 項變更。',
     },
     quickStart: {
       heading: '快速入門',
       steps: [
         '開啟「Resizer - 指令面板」講義，或輸入 !resizer 開啟選單。',
-        '要調整標記大小，請選取標記，然後按「調整大小」或「生物體型」。',
+        '要調整指示物大小，請選取指示物，然後按「調整大小」或「生物體型」。',
         '要縮放頁面，請前往該頁面並按「縮放頁面」；2 會讓所有東西變成兩倍，0.5 則縮小一半。',
         '要讓地圖符合格線，請在地圖的幾個方格上畫一個矩形，選取矩形和地圖，然後按「校準地圖」。',
         '改變主意了？按「復原」即可。',
@@ -237,11 +237,11 @@ export default {
     zoom: {
       heading: '縮放頁面',
       intro:
-        '縮放會以左上角為基準，縮放頁面及其上所有東西。格線方格會變大或變小，但每格代表的距離不變（5 ft 仍是 5 ft），因此量尺、光環、標記的光源和視野都照常運作。',
+        '縮放會以左上角為基準，縮放頁面及其上所有東西。格線方格會變大或變小，但每格代表的距離不變（5 ft 仍是 5 ft），因此量尺、光環、指示物的光源和視野都照常運作。',
       points: [
-        '移動並縮放標記、地圖圖像、Jumpgate 和 Legacy 繪圖、文字、動態光照牆壁、門、窗戶，以及格線偏移。',
+        '移動並縮放指示物、地圖圖像、Jumpgate 和 Legacy 繪圖、文字、動態光照牆壁、門、窗戶，以及格線偏移。',
         '倍率可以是 2, 0.5, 150%, 1/2，或用 "to 140" 變成 140 px 的方格。',
-        '保持標記大小（設定或 --keep-tokens）會讓標記隨地圖移動，但不改變其大小。',
+        '保持指示物大小（設定或 --keep-tokens）會讓指示物隨地圖移動，但不改變其大小。',
         '除非關閉該設定，繪圖的線條寬度會隨頁面縮放；牆壁的寬度保持不變。',
         'Legacy 繪圖會以新大小重新繪製（Jumpgate 不會重繪被 Mod 變更的 Legacy 繪圖），因此會得到新的 ID。',
       ],
@@ -264,7 +264,7 @@ export default {
     },
     sizes: {
       heading: '生物體型',
-      intro: 'size 指令會以標記所在頁面的格線方格為單位，將標記設為某個生物體型。',
+      intro: 'size 指令會以指示物所在頁面的格線方格為單位，將指示物設為某個生物體型。',
       colSize: '體型',
       colCommand: '指令',
       colCells: '格數',
@@ -301,7 +301,7 @@ export default {
       rows: {
         language: '選單、訊息和講義使用的語言。',
         command: '指令的額外名稱（0.0.9 允許你重新命名指令）。',
-        keepTokenSize: '縮放時移動標記，但保持其大小。',
+        keepTokenSize: '縮放時移動指示物，但保持其大小。',
         scaleStrokes: '縮放時一併縮放繪圖的線條寬度（牆壁保持原寬度）。',
         deleteCalibrationBox: '校準後刪除用來測量的方框。',
         showReadyMessage: '每次 API 沙箱啟動時，向 GM 密語一張附有選單、說明和設定按鈕的簡短卡片。',
@@ -313,7 +313,7 @@ export default {
       colFunction: '函式',
       colDesc: '作用',
       rows: {
-        zoomPage: '縮放頁面及其上所有東西，並可復原。options.keepTokens 會保持標記大小。',
+        zoomPage: '縮放頁面及其上所有東西，並可復原。options.keepTokens 會保持指示物大小。',
         undo: '復原最新的變更。',
         onZoom:
           '每次縮放後（復原縮放時則以 1/factor）呼叫你的函式，讓儲存頁面位置的 Mod 可以跟著調整。',
@@ -333,8 +333,8 @@ export default {
     troubleshooting: {
       heading: '疑難排解',
       points: [
-        '會記住頁面上位置的其他 Mod（巡邏路線、標記原位、儲存的區域）除非使用 Resizer.onZoom，否則不會得知縮放；縮放後請檢查它們。',
-        '六角格頁面的縮放方式與方格頁面相同，但請確認標記仍位於各自的六角格內。',
+        '會記住頁面上位置的其他 Mod（巡邏路線、指示物原位、儲存的區域）除非使用 Resizer.onZoom，否則不會得知縮放；縮放後請檢查它們。',
+        '六角格頁面的縮放方式與方格頁面相同，但請確認指示物仍位於各自的六角格內。',
         '如果縮放後繪圖位置看起來不對，請重新載入頁面：Roll20 有時會延遲重繪。',
         '校準需要地圖與頁面保持端正；請先將地圖轉到 0°、90°、180° 或 270°。',
       ],

@@ -1,7 +1,7 @@
 export default {
   names: {
     help: 'Guida',
-    deck: 'Command Deck',
+    deck: 'Pannello comandi',
   },
   titles: {
     history: 'Cronologia di Resizer',
@@ -15,7 +15,7 @@ export default {
   },
   menu: {
     selected: 'Selezionati',
-    nothingSelected: 'Nessuna selezione. Seleziona prima delle pedine, una mappa o dei disegni.',
+    nothingSelected: 'Nessuna selezione. Seleziona prima dei token, una mappa o dei disegni.',
     graphicSize: '{name}: {width} × {height} px ({across} × {down} caselle)',
     andMore: '…e altri {count}.',
     map: 'Mappa',
@@ -30,7 +30,7 @@ export default {
     pickerHint: 'Spunta le pagine da zoomare insieme, poi premi Zoom pagine spuntate.',
     on: 'Attivo',
     off: 'Disattivo',
-    handouts: 'Guida completa nei documenti:',
+    handouts: 'Guida completa nelle dispense:',
   },
   kinds: {
     graphic: 'Immagine',
@@ -79,7 +79,7 @@ export default {
     settings: 'Impostazioni',
     help: 'Guida',
     resetSettings: 'Ripristina impostazioni',
-    rebuild: 'Ricrea documenti',
+    rebuild: 'Ricrea dispense',
     hideReady: 'Nascondi al caricamento',
   },
   queries: {
@@ -101,7 +101,7 @@ export default {
     downCount: 'Caselle in altezza nel riquadro',
     squarePx: 'Pixel per casella sulla mappa ora',
     factor: 'Fattore di zoom (2 = il doppio; 0.5 = la metà)',
-    tokens: 'Pedine',
+    tokens: 'Token',
     tokensScale: 'Scala con la pagina',
     tokensKeep: 'Mantieni la loro dimensione',
     language: 'Lingua',
@@ -110,7 +110,7 @@ export default {
   settings: {
     language: 'Lingua',
     command: 'Comando',
-    keepTokenSize: 'Mantieni la dimensione delle pedine nello zoom',
+    keepTokenSize: 'Mantieni la dimensione dei token nello zoom',
     scaleStrokes: 'Scala lo spessore delle linee dei disegni',
     deleteCalibrationBox: 'Elimina il riquadro di calibrazione',
     showReadyMessage: 'Mostra il messaggio di pronto al caricamento',
@@ -161,7 +161,7 @@ export default {
     settingChanged: '«{key}» ora è {value}.',
     settingsReset:
       'Le impostazioni sono tornate ai valori predefiniti. La cronologia di annullamento è stata mantenuta.',
-    handoutsRebuilt: 'I documenti Guida e Command Deck sono stati ricreati.',
+    handoutsRebuilt: 'Le dispense Guida e Pannello comandi sono state ricreate.',
   },
   errors: {
     unexpected: 'Qualcosa è andato storto: {message}',
@@ -169,7 +169,7 @@ export default {
     noSelection: 'Seleziona prima qualcosa (oppure usa --ids).',
     unknownIds: 'Nessun oggetto con questi ID: {ids}',
     noGraphics:
-      'Nessuno degli oggetti selezionati si può modificare così. Seleziona delle pedine o una mappa.',
+      'Nessuno degli oggetti selezionati si può modificare così. Seleziona dei token o una mappa.',
     badSize: 'Indica una larghezza e un’altezza maggiori di 0, per esempio size 140 140 px.',
     badCreatureSize: 'Taglia sconosciuta. Usa tiny, small, medium, large, huge o gargantuan.',
     badPageSize: 'Indica una larghezza e un’altezza di pagina da 1 a {max} unità.',
@@ -199,7 +199,7 @@ export default {
   help: {
     menu: 'Apre il menu; con oggetti selezionati ne mostra le dimensioni.',
     size: 'Ridimensiona le immagini selezionate (in pixel per impostazione predefinita).',
-    creature: 'Porta le pedine selezionate a una taglia di creatura, in caselle della griglia.',
+    creature: 'Porta i token selezionati a una taglia di creatura, in caselle della griglia.',
     fit: 'Adatta le immagini selezionate alla pagina; --keep-ratio ne mantiene la forma.',
     center: 'Centra nella pagina le immagini o i testi selezionati.',
     calibrate:
@@ -212,13 +212,13 @@ export default {
     history: 'Elenca le modifiche annullabili; clear le dimentica.',
     settings: 'Mostra o cambia le impostazioni.',
     reset: 'Riporta le impostazioni ai valori predefiniti.',
-    journal: 'Ricrea i documenti Guida e Command Deck.',
+    journal: 'Ricrea le dispense Guida e Pannello comandi.',
     help: 'Mostra questo elenco.',
   },
   deck: {
     menuTitle: 'Menu',
     menuDesc: 'Il menu principale mostra la selezione, la pagina e cosa puoi annullare.',
-    selectedTitle: 'Pedine e immagini selezionate',
+    selectedTitle: 'Token e immagini selezionati',
     selectedDesc: 'Prima seleziona, poi premi un pulsante.',
     mapTitle: 'Mappa',
     mapDesc: 'Seleziona la mappa e un riquadro disegnato su alcune delle sue caselle.',
@@ -226,21 +226,21 @@ export default {
     pageDesc: 'Zooma la pagina in cui ti trovi con tutto ciò che contiene.',
     historyTitle: 'Cronologia',
     historyDesc: 'Annulla toglie la modifica più recente.',
-    footer: 'Le istruzioni complete sono nel documento {help}.',
+    footer: 'Le istruzioni complete sono nella dispensa {help}.',
   },
   handout: {
     versionLabel: 'Versione',
-    subtitle: 'Ridimensiona pedine, mappe e pagine intere',
-    footer: 'I pulsanti per ogni azione sono nel documento {deck}.',
+    subtitle: 'Ridimensiona token, mappe e pagine intere',
+    footer: 'I pulsanti per ogni azione sono nella dispensa {deck}.',
     overview: {
       heading: 'Panoramica',
-      body: 'Resizer ridimensiona le pedine e le mappe selezionate, ridimensiona le pagine e zooma un’intera pagina con tutto ciò che contiene: mappa, pedine, disegni, testo, muri, porte e finestre. Funziona con gli editor Jumpgate e Legacy, mantiene la distanza per casella, allinea le mappe alla griglia e può annullare le sue ultime 10 modifiche.',
+      body: 'Resizer ridimensiona i token e le mappe selezionate, ridimensiona le pagine e zooma un’intera pagina con tutto ciò che contiene: mappa, token, disegni, testo, muri, porte e finestre. Funziona con gli editor Jumpgate e Legacy, mantiene la distanza per casella, allinea le mappe alla griglia e può annullare le sue ultime 10 modifiche.',
     },
     quickStart: {
       heading: 'Per iniziare',
       steps: [
-        'Apri il documento «Resizer - Command Deck» o scrivi !resizer per aprire il menu.',
-        'Per ridimensionare delle pedine, selezionale e premi Ridimensiona o Taglia creatura.',
+        'Apri la dispensa «Resizer - Pannello comandi» o scrivi !resizer per aprire il menu.',
+        'Per ridimensionare dei token, selezionali e premi Ridimensiona o Taglia creatura.',
         'Per zoomare una pagina, vai su di essa e premi Zoom pagina; 2 raddoppia tutto, 0.5 lo dimezza.',
         'Per adattare una mappa alla griglia, disegna un rettangolo su alcune caselle della mappa, selezionalo insieme alla mappa e premi Calibra mappa.',
         'Hai cambiato idea? Premi Annulla.',
@@ -249,11 +249,11 @@ export default {
     zoom: {
       heading: 'Zoom delle pagine',
       intro:
-        'Lo zoom scala una pagina e tutto ciò che contiene a partire dall’angolo in alto a sinistra. Le caselle diventano più grandi o più piccole, ma ognuna rappresenta sempre la stessa distanza (5 ft restano 5 ft), quindi righello, aure, luci e visione delle pedine continuano a misurare allo stesso modo.',
+        'Lo zoom scala una pagina e tutto ciò che contiene a partire dall’angolo in alto a sinistra. Le caselle diventano più grandi o più piccole, ma ognuna rappresenta sempre la stessa distanza (5 ft restano 5 ft), quindi righello, aure, luci e visione dei token continuano a misurare allo stesso modo.',
       points: [
-        'Sposta e scala pedine, immagini di mappa, disegni Jumpgate e Legacy, testo, muri dell’illuminazione dinamica, porte, finestre e lo scostamento della griglia.',
+        'Sposta e scala token, immagini di mappa, disegni Jumpgate e Legacy, testo, muri dell’illuminazione dinamica, porte, finestre e lo scostamento della griglia.',
         'Il fattore può essere 2, 0.5, 150%, 1/2 o "to 140" per caselle da 140 px.',
-        'Mantieni la dimensione delle pedine (impostazione o --keep-tokens) sposta le pedine con la mappa ma non ne cambia la dimensione.',
+        'Mantieni la dimensione dei token (impostazione o --keep-tokens) sposta i token con la mappa ma non ne cambia la dimensione.',
         'Lo spessore delle linee dei disegni segue la scala della pagina a meno che l’impostazione sia disattivata; i muri mantengono il loro spessore.',
         'I disegni Legacy vengono ridisegnati alla nuova dimensione (Jumpgate non ridisegna un disegno Legacy modificato da una Mod), quindi ricevono nuovi ID.',
       ],
@@ -276,7 +276,7 @@ export default {
     },
     sizes: {
       heading: 'Taglie delle creature',
-      intro: 'Taglia porta le pedine a una taglia di creatura nelle caselle della loro pagina.',
+      intro: 'Taglia porta i token a una taglia di creatura nelle caselle della loro pagina.',
       colSize: 'Taglia',
       colCommand: 'Comando',
       colCells: 'Caselle',
@@ -311,9 +311,9 @@ export default {
       colKey: 'Impostazione',
       colDesc: 'Cosa fa',
       rows: {
-        language: 'Lingua di menu, messaggi e documenti.',
+        language: 'Lingua di menu, messaggi e dispense.',
         command: 'Un nome aggiuntivo per il comando (la 0.0.9 permetteva di rinominarlo).',
-        keepTokenSize: 'Lo zoom sposta le pedine ma ne mantiene la dimensione.',
+        keepTokenSize: 'Lo zoom sposta i token ma ne mantiene la dimensione.',
         scaleStrokes:
           'Lo zoom scala lo spessore delle linee dei disegni (i muri mantengono il loro).',
         deleteCalibrationBox: 'Calibra elimina il riquadro che ha misurato.',
@@ -328,7 +328,7 @@ export default {
       colDesc: 'Cosa fa',
       rows: {
         zoomPage:
-          'Zooma una pagina con tutto ciò che contiene, con annullamento. options.keepTokens mantiene la dimensione delle pedine.',
+          'Zooma una pagina con tutto ciò che contiene, con annullamento. options.keepTokens mantiene la dimensione dei token.',
         undo: 'Annulla la modifica più recente.',
         onZoom:
           'Chiama la tua funzione dopo ogni zoom (e con 1/factor dopo averne annullato uno), così una Mod che salva posizioni sulla pagina può seguire.',
@@ -348,8 +348,8 @@ export default {
     troubleshooting: {
       heading: 'Risoluzione dei problemi',
       points: [
-        'Le altre Mod che ricordano posizioni su una pagina (percorsi di pattuglia, posizioni base delle pedine, aree salvate) non vengono avvisate di uno zoom a meno che usino Resizer.onZoom; controllale dopo lo zoom.',
-        'Le pagine a esagoni si zoomano come quelle a quadretti, ma controlla che le pedine siano ancora nei loro esagoni.',
+        'Le altre Mod che ricordano posizioni su una pagina (percorsi di pattuglia, posizioni base dei token, aree salvate) non vengono avvisate di uno zoom a meno che usino Resizer.onZoom; controllale dopo lo zoom.',
+        'Le pagine a esagoni si zoomano come quelle a quadretti, ma controlla che i token siano ancora nei loro esagoni.',
         'Se un disegno sembra fuori posto subito dopo uno zoom, ricarica la pagina: a volte Roll20 ridisegna in ritardo.',
         'Calibra richiede la mappa dritta rispetto alla pagina; prima ruotala a 0°, 90°, 180° o 270°.',
       ],

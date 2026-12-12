@@ -21,7 +21,7 @@ Resizer gets the house look shared by MidNiteShadow7's Mods: an optional ready m
 - Chat cards and handouts use the dark-slate colours shared by MidNiteShadow7's Mods, keeping Resizer's teal accent; short confirmations are a one-line box instead of a whole card.
 - Every button in the chat cards and the Command Deck lines up with its neighbours: menu buttons sit in grids of equal columns, settings and page-picker buttons form one column of a fixed width, and every button in a card or handout is the same height, set by its longest label (guessed from Roll20's measured font widths, wrapping by word); long labels wrap inside the button and are never cut short, and a label beside a button can wrap without stretching it. The language buttons in the Help handout share one width.
 - The Help and Command Deck handouts take their names in Resizer's language (German: **Resizer - Hilfe**), and so does the welcome card's Command Deck button. Changing the language renames them where they are in the Journal.
-- Every translation was read through and corrected: creature sizes use each language's official D&D 5e words where there are some, the Help handout reads naturally, and the same thing has the same name in chat, menus and handouts.
+- Every translation was read through and corrected: creature sizes use each language's official D&D 5e words where there are some, the Help handout reads naturally, and the same thing has the same name in chat, menus and handouts. Token, Command Deck, handout and GM use the same word in each language as the other Mods.
 - The Help handout's Languages table lists Code (with its flag) first, then Language and Native name; handout titles lose their ✦ marks.
 
 ### Fixed

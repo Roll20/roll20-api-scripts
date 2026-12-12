@@ -1,7 +1,7 @@
 export default {
   names: {
     help: 'Ayuda',
-    deck: 'Command Deck',
+    deck: 'Panel de comandos',
   },
   titles: {
     history: 'Historial de Resizer',
@@ -160,7 +160,7 @@ export default {
     settingChanged: '«{key}» pasa a {value}.',
     settingsReset:
       'Los ajustes vuelven a sus valores por defecto. El historial de deshacer se ha conservado.',
-    handoutsRebuilt: 'Se regeneraron los documentos Ayuda y Command Deck.',
+    handoutsRebuilt: 'Se regeneraron los documentos Ayuda y Panel de comandos.',
   },
   errors: {
     unexpected: 'Algo salió mal: {message}',
@@ -209,7 +209,7 @@ export default {
     history: 'Lista los cambios que se pueden deshacer; clear los olvida.',
     settings: 'Muestra o cambia los ajustes.',
     reset: 'Devuelve los ajustes a sus valores por defecto.',
-    journal: 'Regenera los documentos Ayuda y Command Deck.',
+    journal: 'Regenera los documentos Ayuda y Panel de comandos.',
     help: 'Muestra esta lista.',
   },
   deck: {
@@ -236,7 +236,7 @@ export default {
     quickStart: {
       heading: 'Inicio rápido',
       steps: [
-        'Abre el documento «Resizer - Command Deck» o escribe !resizer para abrir el menú.',
+        'Abre el documento «Resizer - Panel de comandos» o escribe !resizer para abrir el menú.',
         'Para redimensionar fichas, selecciónalas y pulsa Redimensionar o Tamaño de criatura.',
         'Para hacer zoom a una página, ve a ella y pulsa Zoom de página; 2 lo duplica todo y 0.5 lo reduce a la mitad.',
         'Para ajustar un mapa a la cuadrícula, dibuja un rectángulo sobre algunas casillas del mapa, selecciónalo junto con el mapa y pulsa Calibrar mapa.',

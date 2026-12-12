@@ -314,7 +314,7 @@ export default {
           'Zoomen schaalt de lijndikte van tekeningen (muren behouden hun eigen dikte).',
         deleteCalibrationBox: 'Kalibreren verwijdert het kader dat het heeft gemeten.',
         showReadyMessage:
-          'Fluistert de SL elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Hulp en Instellingen.',
+          'Fluistert de GM elke keer dat de API-sandbox start een korte kaart met de knoppen Menu, Hulp en Instellingen.',
       },
     },
     api: {

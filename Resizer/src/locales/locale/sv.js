@@ -30,7 +30,7 @@ export default {
     pickerHint: 'Bocka för sidorna som ska zoomas tillsammans och tryck på Zooma bockade sidor.',
     on: 'På',
     off: 'Av',
-    handouts: 'Fullständig hjälp finns i informationsbladen:',
+    handouts: 'Fullständig hjälp finns i handoutsen:',
   },
   kinds: {
     graphic: 'Grafik',
@@ -79,7 +79,7 @@ export default {
     settings: 'Inställningar',
     help: 'Hjälp',
     resetSettings: 'Återställ inställningar',
-    rebuild: 'Bygg om informationsblad',
+    rebuild: 'Bygg om handouts',
     hideReady: 'Dölj vid laddning',
   },
   queries: {
@@ -158,7 +158,7 @@ export default {
     historyCleared_one: 'Glömde 1 ändring.',
     settingChanged: 'Inställningen "{key}" är nu {value}.',
     settingsReset: 'Inställningarna är återställda. Ångrahistoriken sparades.',
-    handoutsRebuilt: 'Informationsbladen "Hjälp" och "Kommandopanel" byggdes om.',
+    handoutsRebuilt: 'Handoutsen "Hjälp" och "Kommandopanel" byggdes om.',
   },
   errors: {
     unexpected: 'Något gick fel: {message}',
@@ -205,7 +205,7 @@ export default {
     history: 'Lista ändringarna du kan ångra; clear glömmer dem.',
     settings: 'Visa eller ändra inställningarna.',
     reset: 'Återställ inställningarna till standard.',
-    journal: 'Bygg om informationsbladen "Hjälp" och "Kommandopanel".',
+    journal: 'Bygg om handoutsen "Hjälp" och "Kommandopanel".',
     help: 'Visa den här listan.',
   },
   deck: {
@@ -219,12 +219,12 @@ export default {
     pageDesc: 'Zooma sidan du är på med allt som ligger på den.',
     historyTitle: 'Historik',
     historyDesc: 'Ångra tar tillbaka den senaste ändringen.',
-    footer: 'Fullständiga instruktioner finns i informationsbladet "{help}".',
+    footer: 'Fullständiga instruktioner finns i handouten "{help}".',
   },
   handout: {
     versionLabel: 'Version',
     subtitle: 'Ändra storlek på tokens, kartor och hela sidor',
-    footer: 'Knappar för varje åtgärd finns i informationsbladet "{deck}".',
+    footer: 'Knappar för varje åtgärd finns i handouten "{deck}".',
     overview: {
       heading: 'Översikt',
       body: 'Resizer ändrar storlek på markerade tokens och kartor, ändrar sidors storlek och zoomar en hel sida med allt som ligger på den: karta, tokens, teckningar, text, väggar, dörrar och fönster. Den fungerar i både Jumpgate och Legacy, behåller avståndet per rutnätscell, passar in kartor i rutnätet och kan ångra sina 10 senaste ändringar.',
@@ -232,7 +232,7 @@ export default {
     quickStart: {
       heading: 'Kom igång',
       steps: [
-        'Öppna informationsbladet "Resizer - Kommandopanel", eller skriv !resizer för menyn.',
+        'Öppna handouten "Resizer - Kommandopanel", eller skriv !resizer för menyn.',
         'Markera tokens och tryck på Ändra storlek eller Varelsestorlek för att ändra deras storlek.',
         'Gå till en sida och tryck på Zooma sida för att zooma den; 2 dubblar allt, 0.5 halverar det.',
         'Rita en rektangel över några av kartans rutor, markera den och kartan och tryck på Kalibrera karta för att passa in kartan i rutnätet.',
@@ -304,7 +304,7 @@ export default {
       colKey: 'Inställning',
       colDesc: 'Vad den gör',
       rows: {
-        language: 'Språk för menyer, meddelanden och informationsblad.',
+        language: 'Språk för menyer, meddelanden och handouts.',
         command: 'Ett extra namn för kommandot (i 0.0.9 kunde du byta namn på det).',
         keepTokenSize: 'Zoom flyttar tokens men behåller deras storlek.',
         scaleStrokes: 'Zoom skalar linjebredden i teckningar (väggar behåller sin).',

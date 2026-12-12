@@ -1,7 +1,7 @@
 export default {
   names: {
     help: 'Ajuda',
-    deck: 'Command Deck',
+    deck: 'Painel de comandos',
   },
   titles: {
     history: 'Histórico do Resizer',
@@ -160,7 +160,7 @@ export default {
     historyCleared_one: '1 alteração esquecida.',
     settingChanged: '"{key}" passou a {value}.',
     settingsReset: 'As definições voltaram aos valores predefinidos. O histórico foi mantido.',
-    handoutsRebuilt: 'Os folhetos Ajuda e Command Deck foram recriados.',
+    handoutsRebuilt: 'Os folhetos Ajuda e Painel de comandos foram recriados.',
   },
   errors: {
     unexpected: 'Ocorreu um erro: {message}',
@@ -212,7 +212,7 @@ export default {
     history: 'Lista as alterações que pode anular; clear esquece-as.',
     settings: 'Mostra ou altera as definições.',
     reset: 'Repõe as definições predefinidas.',
-    journal: 'Recria os folhetos Ajuda e Command Deck.',
+    journal: 'Recria os folhetos Ajuda e Painel de comandos.',
     help: 'Mostra esta lista.',
   },
   deck: {
@@ -239,7 +239,7 @@ export default {
     quickStart: {
       heading: 'Início rápido',
       steps: [
-        'Abra o folheto "Resizer - Command Deck" ou escreva !resizer para abrir o menu.',
+        'Abra o folheto "Resizer - Painel de comandos" ou escreva !resizer para abrir o menu.',
         'Para redimensionar tokens, selecione-os e prima Redimensionar ou Tamanho de criatura.',
         'Para fazer zoom a uma página, vá até ela e prima Zoom à página; 2 duplica tudo, 0.5 reduz para metade.',
         'Para ajustar um mapa à grelha, desenhe um retângulo sobre alguns quadrados do mapa, selecione-o com o mapa e prima Calibrar mapa.',
@@ -319,7 +319,7 @@ export default {
           'O zoom escala a espessura das linhas dos desenhos (as paredes mantêm a sua).',
         deleteCalibrationBox: 'Calibrar elimina a caixa que mediu.',
         showReadyMessage:
-          'Sussurra ao mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
+          'Sussurra ao Mestre um cartão curto com os botões Menu, Ajuda e Definições sempre que a sandbox da API arranca.',
       },
     },
     api: {

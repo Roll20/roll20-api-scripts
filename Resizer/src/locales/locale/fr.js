@@ -1,7 +1,7 @@
 export default {
   names: {
     help: 'Aide',
-    deck: 'Command Deck',
+    deck: 'Panneau de commandes',
   },
   titles: {
     history: 'Historique de Resizer',
@@ -160,7 +160,7 @@ export default {
     historyCleared_one: '1 modification oubliée.',
     settingChanged: '« {key} » passe à {value}.',
     settingsReset: 'Les réglages sont revenus par défaut. L’historique d’annulation a été gardé.',
-    handoutsRebuilt: 'Les documents Aide et Command Deck ont été recréés.',
+    handoutsRebuilt: 'Les documents Aide et Panneau de commandes ont été recréés.',
   },
   errors: {
     unexpected: 'Une erreur s’est produite : {message}',
@@ -212,7 +212,7 @@ export default {
     history: 'Liste les modifications annulables ; clear les oublie.',
     settings: 'Affiche ou modifie les réglages.',
     reset: 'Remet les réglages par défaut.',
-    journal: 'Recrée les documents Aide et Command Deck.',
+    journal: 'Recrée les documents Aide et Panneau de commandes.',
     help: 'Affiche cette liste.',
   },
   deck: {
@@ -239,7 +239,7 @@ export default {
     quickStart: {
       heading: 'Démarrage rapide',
       steps: [
-        'Ouvrez le document « Resizer - Command Deck », ou tapez !resizer pour afficher le menu.',
+        'Ouvrez le document « Resizer - Panneau de commandes », ou tapez !resizer pour afficher le menu.',
         'Pour redimensionner des jetons, sélectionnez-les et cliquez sur Redimensionner ou Taille de créature.',
         'Pour zoomer une page, allez-y et cliquez sur Zoomer la page ; 2 double tout, 0.5 divise tout par deux.',
         'Pour ajuster une carte à la grille, tracez un rectangle sur quelques cases de la carte, sélectionnez-le avec la carte et cliquez sur Calibrer la carte.',

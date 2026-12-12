@@ -1,7 +1,7 @@
 export default {
   names: {
     help: 'Hulp',
-    deck: 'Opdragdek',
+    deck: 'Opdragpaneel',
   },
   titles: {
     history: 'Resizer-geskiedenis',
@@ -160,7 +160,7 @@ export default {
     settingChanged: 'Die instelling "{key}" is nou {value}.',
     settingsReset:
       'Die instellings is terug op hul verstekwaardes. Die ontdoengeskiedenis is behou.',
-    handoutsRebuilt: 'Die "Hulp"- en "Opdragdek"-uitdeelstukke is herbou.',
+    handoutsRebuilt: 'Die "Hulp"- en "Opdragpaneel"-uitdeelstukke is herbou.',
   },
   errors: {
     unexpected: 'Iets het verkeerd geloop: {message}',
@@ -207,7 +207,7 @@ export default {
     history: 'Lys die veranderinge wat jy kan ontdoen; clear vergeet hulle.',
     settings: 'Wys of verander die instellings.',
     reset: 'Stel die instellings terug na hul verstekwaardes.',
-    journal: 'Bou die "Hulp"- en "Opdragdek"-uitdeelstukke weer.',
+    journal: 'Bou die "Hulp"- en "Opdragpaneel"-uitdeelstukke weer.',
     help: 'Wys hierdie lys.',
   },
   deck: {
@@ -234,7 +234,7 @@ export default {
     quickStart: {
       heading: 'Vinnige begin',
       steps: [
-        'Maak die "Resizer - Opdragdek"-uitdeelstuk oop, of tik !resizer vir die kieslys.',
+        'Maak die "Resizer - Opdragpaneel"-uitdeelstuk oop, of tik !resizer vir die kieslys.',
         'Om tokens se grootte te verander, kies hulle en druk Verander grootte of Wesegrootte.',
         'Om ’n bladsy te zoem, gaan daarheen en druk Zoem bladsy; 2 verdubbel alles, 0.5 halveer dit.',
         'Om ’n kaart by die rooster te laat pas, teken ’n reghoek oor ’n paar van die kaart se blokke, kies dit en die kaart, en druk Kalibreer kaart.',
@@ -312,7 +312,7 @@ export default {
         scaleStrokes: 'Zoem skaal die lyndikte van tekeninge (mure behou hulle s’n).',
         deleteCalibrationBox: 'Kalibreer skrap die raam wat dit gemeet het.',
         showReadyMessage:
-          'Fluister die SL ’n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandbox begin.',
+          'Fluister die GM ’n kort kaart met Kieslys-, Hulp- en Instellings-knoppies elke keer as die API-sandbox begin.',
       },
     },
     api: {
