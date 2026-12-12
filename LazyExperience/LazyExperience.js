@@ -5,7 +5,7 @@
  * Name: LazyExperience
  * Script: LazyExperience.js
  * Version: 1.2.0
- * Built: 2026-12-11T01:28:40.328Z
+ * Built: 2026-12-12T06:36:12.150Z
  */
 const LazyExperienceMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const LazyExperienceMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'LazyExperience';
   const SCRIPT_VERSION = '1.2.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-11T01:28:40.328Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-12T06:36:12.150Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -212,9 +212,9 @@ const LazyExperienceMod = (() => {
 
   var localeAf = {
     titles: {
-      help: 'LazyExperience Hulp',
-      settings: 'LazyExperience Instellings',
-      status: 'LazyExperience Status',
+      help: 'LazyExperience-hulp',
+      settings: 'LazyExperience-instellings',
+      status: 'LazyExperience-status',
       roster: 'Groep',
       language: 'Taal',
       levelUp: 'Vlakstyging!',
@@ -300,25 +300,34 @@ const LazyExperienceMod = (() => {
       announce: {
         public: 'Almal',
         whisper: 'Die betrokke spelers',
-        gm: 'Slegs speleier',
+        gm: 'Slegs die speleier',
         off: 'Af',
       },
       levelNotice: {
         public: 'Almal',
-        whisper: 'Die speler en speleier',
-        gm: 'Slegs speleier',
+        whisper: 'Die speler en die speleier',
+        gm: 'Slegs die speleier',
         off: 'Af',
       },
       system: { auto: 'Bespeur vanaf die blad' },
       pf1Track: {
         fast: 'Vinnig',
-        medium: 'Medium',
+        medium: 'Gemiddeld',
         slow: 'Stadig',
         sheet: 'Bladblokkie soos ingetik',
       },
     },
+    systemNames: {
+      swade: 'Savage Worlds (vorderings)',
+      shadowrun5: 'Shadowrun 5E (karma)',
+      shadowrun6: 'Shadowrun 6E (karma)',
+      levelonly: '13th Age, Cosmere en ander blaaie met net vlakke',
+      cthulhu: 'Call of Cthulhu 7E (geen XP)',
+      generic: 'Ander blad (algemene name)',
+      custom: 'Eie velde',
+    },
     settings: {
-      language: { label: 'Taal', desc: 'Taal vir klets-kaarte en handouts.' },
+      language: { label: 'Taal', desc: 'Taal vir kletskaarte en handouts.' },
       payout: {
         label: 'Betaal XP',
         desc: 'end: XP versamel in die sessiepot en word uitgedeel wanneer die sessie eindig. instant: elke toekenning word verdeel en dadelik uitbetaal.',
@@ -333,7 +342,7 @@ const LazyExperienceMod = (() => {
       },
       pf1Track: {
         label: 'Pathfinder 1E-baan',
-        desc: 'Die XP-baan vir Pathfinder 1E-vlakstygings: fast, medium of slow, of bane wat per vlak verander, soos fast 1-3, medium 4-13, slow 14+. Die XP vir die volgende vlak word in die blad se blokkie geskryf. sheet: gebruik die blokkie soos die SL dit intik.',
+        desc: 'Die XP-baan vir Pathfinder 1E-vlakstygings: fast, medium of slow, of bane wat per vlak verander, soos fast 1-3, medium 4-13, slow 14+. Die XP vir die volgende vlak word in die blad se blokkie geskryf. sheet: gebruik die blokkie soos die speleier dit intik.',
       },
       roster: {
         label: 'Groep vanaf',
@@ -349,7 +358,7 @@ const LazyExperienceMod = (() => {
       },
       nonEarnerTags: {
         label: 'Geen-XP-etikette',
-        desc: "Karakters met een van hierdie joernaal-etikette, geskei deur kommas, kry geen XP nie, net soos dié wat as “Geen XP” gemerk is. “Verdien XP” gaan vir een karakter voor 'n etiket. Leeg skakel etikette af.",
+        desc: "Karakters met een van hierdie joernaaletikette, geskei deur kommas, kry geen XP nie, net soos dié wat as “Geen XP” gemerk is. “Verdien XP” gaan vir een karakter voor 'n etiket. Leeg skakel etikette af.",
       },
       killMode: {
         label: 'Verslane wesens',
@@ -374,11 +383,11 @@ const LazyExperienceMod = (() => {
       },
       announce: {
         label: 'XP-boodskappe',
-        desc: 'Wie XP-toekennings en die opsomming aan die einde van die sessie sien: public, whisper (betrokke spelers en speleier), gm of off.',
+        desc: 'Wie XP-toekennings en die opsomming aan die einde van die sessie sien: public, whisper (betrokke spelers en die speleier), gm of off.',
       },
       levelNotice: {
-        label: 'Vlakstygingkennisgewings',
-        desc: 'Wie vlakstygingkennisgewings sien: public, whisper (die speler en speleier), gm of off.',
+        label: 'Vlakstyging-kennisgewings',
+        desc: 'Wie vlakstyging-kennisgewings sien: public, whisper (die speler en die speleier), gm of off.',
       },
       customXp: {
         label: 'Eie XP-veld',
@@ -395,7 +404,7 @@ const LazyExperienceMod = (() => {
       },
       customLevels: {
         label: 'Eie vlaktabel',
-        desc: 'XP benodig vir elke vlak, vanaf vlak 1, soos 0,300,900,2700. Leeg skakel vlakstygingkennisgewings af vir eie blaaie.',
+        desc: 'XP benodig vir elke vlak, vanaf vlak 1, soos 0,300,900,2700. Leeg skakel vlakstyging-kennisgewings af vir eie blaaie.',
       },
       showReadyMessage: {
         label: 'Wys die gereed-boodskap by laai',
@@ -423,7 +432,7 @@ const LazyExperienceMod = (() => {
       noXp: '{name} is verslaan, maar sy blad het geen XP-waarde nie.',
       reason: 'Het {name} verslaan',
       result: {
-        prompted: 'gevra',
+        prompted: 'speleier gevra',
         added: 'bygevoeg',
         counted: 'reeds hierdie sessie getel',
         noXp: 'geen XP op die blad nie: gebruik --xp',
@@ -458,14 +467,14 @@ const LazyExperienceMod = (() => {
       saved: 'Gestoor.',
       aliasTaken: '{alias} word aan {mods} oorgelaat. Gebruik !lazyxp.',
       migrated: 'Jou LazyExperience 0.1-instellings, sessie-XP en ekstra XP is oorgedra.',
-      handouts: 'Die Hulp-, Command Deck- en Sessielogboek-handouts is herbou.',
+      handouts: 'Die Help-, Command Deck- en Session Log-handouts is herbou.',
       noLog: 'Nog geen sessie het geëindig nie, so daar is geen sessielogboek nie.',
       poolAdded: '{xp} XP by die sessie gevoeg.',
       bonusAdded: '{xp} bonus-XP vir {names}.',
       killAdded: '{xp} XP vir {name} by die sessie gevoeg.',
       killIgnored:
         'Geïgnoreer: {name}. Geen XP is bygevoeg nie. Voeg by en Ander hoeveelheid werk nog totdat die sessie eindig.',
-      killGone: 'Daardie oorwinning se XP is reeds bygevoeg, of die sessie is verby.',
+      killGone: 'Daardie verslane wese se XP is reeds bygevoeg, of die sessie is verby.',
       undone: '{xp} XP teruggeneem ({reason}).',
       nothingToUndo: 'Daar is niks om hierdie sessie te ontdoen nie.',
       nothingToUndoInstant:
@@ -487,7 +496,7 @@ const LazyExperienceMod = (() => {
       sandbox:
         "Sommige karakters gebruik 'n Beacon-blad (soos D&D 2024), wat die Mod sandbox net op v1.5 kan lees en skryf. Kies sandbox v1.5 in die spel se Mod-instellings.",
       partyLegacy:
-        "Die Roll20-groep is 'n Jumpgate-kenmerk; in hierdie spel hou die mod sy eie groeplys.",
+        "Die Roll20-groep is 'n Jumpgate-kenmerk; in hierdie spel hou die Mod sy eie groeplys.",
       nobodyToPay: 'Niemand is in die groep nie, so {xp} XP word vir later bewaar.',
       negativeInstant:
         "XP word dadelik uitbetaal, so daar is geen sessie-XP om dit van af te trek nie. Gebruik give met 'n negatiewe bedrag om 'n karakter reg te stel.",
@@ -561,6 +570,7 @@ const LazyExperienceMod = (() => {
       handouts: 'Meer in die {help}- en {deck}-handouts.',
     },
     deck: {
+      title: 'Bevelpaneel',
       session: 'Sessie',
       sessionDesc: 'Voeg XP by die sessie, kyk na die groep en beëindig die sessie.',
       selected: 'Gekiesde tokens',
@@ -584,7 +594,7 @@ const LazyExperienceMod = (() => {
         steps: [
           'Merk Party Member op elke spelerkarakter (in die karaktervenster se instellings), of laat dit: karakters wat deur spelers beheer word, word gebruik.',
           'Tik !lazyxp om die kieslys oop te maak.',
-          "Wanneer die groep 'n wese verslaan, vra die stelsel of jy sy XP wil byvoeg wanneer sy HP-balk 0 bereik. Jy kan ook tokens kies en op Verslaan: Gekiesde druk.",
+          "Wanneer die groep 'n wese verslaan, en sy HP-balk 0 bereik, word jy gevra of sy XP bygevoeg moet word. Jy kan ook tokens kies en op Verslaan: Gekiesde druk.",
           'Voeg XP vir enigiets anders by met Voeg XP by, en bonus-XP vir een karakter met Bonus: Gekiesde.',
           'Merk spelers wat die sessie gemis het as Afwesig.',
           'Druk Beëindig sessie. Almal se aandeel word na hul blaaie geskryf, aangekondig en by die Sessielogboek-handout gevoeg.',
@@ -604,10 +614,10 @@ const LazyExperienceMod = (() => {
         points: [
           "Outomaties: wanneer enige karakter in Roll20 (Jumpgate) as Party Member gemerk is, deel die Roll20-groep die XP; anders doen elke karakter wat deur 'n speler beheer word dit.",
           'Karakters wat slegs deur "All players" beheer word, soos helper-tokens, word nie getel nie.',
-          'Groep voeg by en Groep verwyder merk of ontmerk Party Member vir die gekiesde karakters.',
+          'Die bevele party add en party remove merk of ontmerk Party Member vir die gekiesde karakters.',
           "Laat uit haal 'n karakter vir goed uit die groep; Sluit in sit dit terug.",
-          "'n Karakter wat deur verskeie spelers beheer word, tel een keer.",
           "Geen XP hou 'n familiaar, troeteldier, rydier of volgeling in die groep, maar gee dit geen XP nie: dit neem geen aandeel nie, kry geen bonus nie, en sy nederlaag word nooit as dié van 'n wese getel nie. Verdien XP maak dit ongedaan.",
+          "'n Karakter wat deur verskeie spelers beheer word, tel een keer.",
         ],
       },
       splitting: {
@@ -615,7 +625,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Die sessie-XP word gedeel deur die aantal aandele: een per groeplid, plus enige ekstra aandele.',
           'Afwesige karakters kry die instelling Afwesige se aandeel (standaard 0%). Afwesigheid duur een sessie.',
-          "'n Karakter kan 'n ander aandeel hê, soos 0,5 vir 'n hulpmaat.",
+          "'n Karakter kan 'n ander aandeel hê, soos 0,5 vir 'n hulpmaat (sidekick).",
           'Bonus-XP gaan na die gekiesde karakters bo-op hul aandeel.',
           'XP wat nie gelykop verdeel kan word nie, word na die volgende sessie oorgedra.',
           'Met Betaal XP op instant word elke toekenning dadelik verdeel en uitbetaal.',
@@ -649,15 +659,15 @@ const LazyExperienceMod = (() => {
         colChecked: 'Nagegaan',
         verified: {
           live: 'In Roll20 getoets',
-          partial: 'Gedeeltelik getoets in Roll20',
+          partial: 'Gedeeltelik in Roll20 getoets',
           source: 'Uit die blad se bronkode',
           none: '—',
         },
         points: [
           'Kies die blad volgens sy naam in die spel se Instellings. Blaaie wat nie gelys is nie, gebruik die algemene veldname experience, xp en level, of stel Speelstelsel op custom.',
-          "Getoets in Roll20 beteken XP is in 'n Jumpgate-speletjie na daardie blad geskryf, die blad se eie berekeninge het gewerk, en verslane wesens en vlakstygingkennisgewings is nagegaan.",
+          "In Roll20 getoets beteken XP is in 'n Jumpgate-speletjie na daardie blad geskryf, die blad se eie berekeninge het gewerk, en verslane wesens en vlakstyging-kennisgewings is nagegaan.",
           "Beacon-blaaie soos D&D 2024 het Mod sandbox v1.5 nodig, en 'n Mod kan hulle nie op 0 XP stel nie.",
-          'Pathfinder 1E volg die Pathfinder 1E-baan-instelling (medium tensy jy dit verander) en skryf die XP vir die volgende vlak in die blad se blokkie. Die baan kan per vlak verander, soos vinnig vir vlakke 1 tot 3, medium tot 13 en stadig daarna. Starfinder gebruik die blad se XP-vir-volgende-vlak-blokkie, of sy eie tabel wanneer die blokkie leeg is.',
+          'Pathfinder 1E volg die Pathfinder 1E-baan-instelling (gemiddeld tensy jy dit verander) en skryf die XP vir die volgende vlak in die blad se blokkie. Die baan kan per vlak verander, soos vinnig vir vlakke 1 tot 3, gemiddeld tot 13 en stadig daarna. Starfinder gebruik die blad se XP-vir-volgende-vlak-blokkie, of sy eie tabel wanneer die blokkie leeg is.',
           "WFRP 4E: elke toekenning word as 'n ry by die blad se Experience-lys gevoeg, maar die blad het sy XP-totale nie tydens toetsing herbereken nie, so gaan dit op die blad na.",
           "Savage Worlds, 13th Age, Cosmere en Call of Cthulhu het geen XP vir 'n Mod om te skryf nie.",
         ],
@@ -686,17 +696,17 @@ const LazyExperienceMod = (() => {
         points: [
           'Niks word na D&D 2024-blaaie geskryf nie: kontroleer dat die spel Mod sandbox v1.5 gebruik (!lazyxp status).',
           "'n Wese gee 0 XP: sy blad het geen XP of uitdagingsgraad nie. Gebruik Ander hoeveelheid, of !lazyxp kill --xp 100.",
-          'Oorwinnings word nie opgemerk nie: kontroleer dat HP-balk die balk is wat lewenspunte bevat.',
+          'Verslane wesens word nie opgemerk nie: kontroleer dat HP-balk die balk is wat lewenspunte bevat.',
           "!xp doen niks: 'n ander XP-Mod gebruik dit. Gebruik !lazyxp.",
         ],
       },
       languages: {
         heading: 'Tale',
-        body: "Kies 'n taal met !lazyxp lang. Klets-kaarte en handouts verander dadelik.",
+        body: "Kies 'n taal met !lazyxp lang. Kletskaarte en handouts verander dadelik.",
         switch: "Klik op 'n kode om na daardie taal oor te skakel.",
+        colCode: 'Kode',
         colName: 'Taal',
         colNative: 'Naam in eie taal',
-        colCode: 'Kode',
       },
       credits: {
         heading: 'Erkennings',
@@ -714,7 +724,7 @@ const LazyExperienceMod = (() => {
       status: 'Estat de LazyExperience',
       roster: 'Grup',
       language: 'Llengua',
-      levelUp: 'Has pujat de nivell!',
+      levelUp: 'Pujada de nivell!',
       defeated: 'Criatura derrotada',
       xpAwarded: 'Experiència atorgada',
       sessionEnded: 'Sessió {number} acabada',
@@ -755,7 +765,7 @@ const LazyExperienceMod = (() => {
       status: 'Estat',
       roster: 'Grup',
       addXp: 'Afegeix XP',
-      killSelected: 'Derrotat: seleccionats',
+      killSelected: 'Derrotats: seleccionats',
       bonusSelected: 'Bonificació: seleccionats',
       giveSelected: 'Dona ara: seleccionats',
       endSession: 'Acaba la sessió',
@@ -814,11 +824,21 @@ const LazyExperienceMod = (() => {
         sheet: "Casella de la fitxa tal com s'escriu",
       },
     },
+    // Names of the game system profiles that are not just a sheet's name.
+    systemNames: {
+      swade: 'Savage Worlds (avenços)',
+      shadowrun5: 'Shadowrun 5E (karma)',
+      shadowrun6: 'Shadowrun 6E (karma)',
+      levelonly: '13th Age, Cosmere i altres fitxes només amb nivell',
+      cthulhu: 'Call of Cthulhu 7E (sense XP)',
+      generic: 'Una altra fitxa (noms habituals)',
+      custom: 'Camps personalitzats',
+    },
     settings: {
       language: { label: 'Llengua', desc: 'Llengua de les targetes del xat i dels handouts.' },
       payout: {
         label: "Paga l'XP",
-        desc: "end: l'XP s'acumula al fons de la sessió i es reparteix quan aquesta acaba. instant: cada premi es divideix i es paga a l'acte.",
+        desc: "end: l'XP s'acumula al fons de la sessió i es reparteix quan aquesta acaba. instant: cada atorgament es divideix i es paga a l'acte.",
       },
       updateSheets: {
         label: 'Actualitza les fitxes',
@@ -830,7 +850,7 @@ const LazyExperienceMod = (() => {
       },
       pf1Track: {
         label: 'Progressió de Pathfinder 1E',
-        desc: "La progressió d'XP per als nivells de Pathfinder 1E: fast, medium o slow, o progressions que canvien segons el nivell, com fast 1-3, medium 4-13, slow 14+. Les XP per al nivell següent s'escriuen a la casella de la fitxa. sheet: fa servir la casella tal com l'escriu el DJ.",
+        desc: "La progressió d'XP per als nivells de Pathfinder 1E: fast, medium o slow, o progressions que canvien segons el nivell, com fast 1-3, medium 4-13, slow 14+. L'XP per al nivell següent s'escriu a la casella de la fitxa. sheet: fa servir la casella tal com l'escriu el DJ.",
       },
       roster: {
         label: 'Grup de',
@@ -838,7 +858,7 @@ const LazyExperienceMod = (() => {
       },
       absentShare: {
         label: 'Part dels absents',
-        desc: "Part d'una part que un personatge absent encara rep, del 0% (res) al 100% (completa).",
+        desc: 'Fracció de la part que un personatge absent rep igualment, del 0% (res) al 100% (completa).',
       },
       extraShares: {
         label: 'Parts addicionals',
@@ -874,7 +894,7 @@ const LazyExperienceMod = (() => {
       },
       announce: {
         label: "Missatges d'XP",
-        desc: "Qui veu els premis d'XP i el resum de final de sessió: public, whisper (jugadors afectats i DJ), gm o off.",
+        desc: "Qui veu els atorgaments d'XP i el resum de final de sessió: public, whisper (jugadors afectats i DJ), gm o off.",
       },
       levelNotice: {
         label: 'Avisos de nivell',
@@ -935,7 +955,7 @@ const LazyExperienceMod = (() => {
     },
     levels: {
       reached: '{name} té prou XP per al nivell {level}!',
-      sheetButton: 'Fes servir el botó de pujar de nivell de la fitxa del personatge.',
+      sheetButton: 'Fes servir el botó Level Up de la fitxa del personatge.',
       updateSheet: 'Actualitza el nivell a la fitxa del personatge.',
       pf2: "Puja el nivell a la fitxa i resta 1.000 de l'XP.",
       spend: "Gasta l'XP i puja el nivell a la fitxa.",
@@ -958,7 +978,7 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'XP de la sessió', bonus: 'XP de bonificació', give: 'XP donat' },
     messages: {
       saved: 'Desat.',
-      aliasTaken: '{alias} el fa servir {mods}. Fes servir !lazyxp.',
+      aliasTaken: '{alias} queda reservat per a {mods}. Fes servir !lazyxp.',
       migrated:
         "S'han recuperat la configuració, l'XP de la sessió i l'XP addicional del teu LazyExperience 0.1.",
       handouts: "S'han tornat a crear els handouts Help, Command Deck i Session Log.",
@@ -967,12 +987,12 @@ const LazyExperienceMod = (() => {
       bonusAdded: '{xp} XP de bonificació per a {names}.',
       killAdded: "S'han afegit a la sessió {xp} XP per {name}.",
       killIgnored:
-        "Ignorat: {name}. No s'ha afegit cap XP. Afegeix i Una altra quantitat encara funcionen fins que acabi la sessió.",
-      killGone: "L'XP d'aquesta derrota ja s'ha afegit o la seva sessió ja s'ha acabat.",
+        "Ignorat: {name}. No s'ha afegit cap XP. «Afegeix» i «Una altra quantitat» encara funcionen fins que acabi la sessió.",
+      killGone: "L'XP d'aquesta criatura ja s'ha afegit o la sessió ja s'ha acabat.",
       undone: "S'han retirat {xp} XP ({reason}).",
       nothingToUndo: 'No hi ha res per desfer en aquesta sessió.',
       nothingToUndoInstant:
-        "L'última XP ja s'ha pagat. Fes servir give amb una quantitat negativa per corregir-ho.",
+        "L'últim XP ja s'ha pagat. Fes servir give amb una quantitat negativa per corregir-ho.",
       sessionReset: "S'han esborrat l'XP de la sessió i les bonificacions. No s'ha pagat res.",
       absent: 'Marcats com a absents en aquesta sessió: {names}.',
       present: 'Marcats com a presents: {names}.',
@@ -990,7 +1010,7 @@ const LazyExperienceMod = (() => {
       sandbox:
         'Alguns personatges fan servir una fitxa Beacon (com la de D&D 2024), que el Mod sandbox només pot llegir i escriure a la v1.5. Tria el sandbox v1.5 a la configuració de Mods de la partida.',
       partyLegacy:
-        'El grup de Roll20 és una funció de Jumpgate; en aquesta partida el mod manté la seva pròpia llista de grup.',
+        'El grup de Roll20 és una funció de Jumpgate; en aquesta partida el Mod manté la seva pròpia llista de grup.',
       nobodyToPay: 'No hi ha ningú al grup, així que {xp} XP es guarden per a més endavant.',
       negativeInstant:
         "L'XP es paga a l'acte, així que no hi ha XP de la sessió d'on treure'l. Fes servir give amb una quantitat negativa per corregir un personatge.",
@@ -1001,7 +1021,7 @@ const LazyExperienceMod = (() => {
           '{name}: aquest sistema de joc no fa servir XP (o la fitxa el calcula ella mateixa).',
         noField:
           "{name}: no es coneix cap camp d'XP per a aquesta fitxa. Posa el Sistema de joc a custom i indica el camp.",
-        error: "{name}: no s'ha pogut actualitzar la fitxa amb {xp} XP. Mira la consola de Mods.",
+        error: "{name}: no s'ha pogut actualitzar la fitxa amb {xp} XP. Mira la consola del Mod.",
       },
     },
     errors: {
@@ -1032,7 +1052,7 @@ const LazyExperienceMod = (() => {
       sessionHeading: 'Sessió {number} — {date}',
       colCharacter: 'Personatge',
       colXp: 'XP',
-      awards: 'Premis',
+      awards: 'Atorgaments',
       levelUps: 'Nivells:',
       empty: 'Encara no ha acabat cap sessió.',
     },
@@ -1049,7 +1069,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Marca els personatges seleccionats com a personatges que no guanyen XP, com ara familiars, mascotes, muntures i seguidors; earn fa que tornin a guanyar XP.',
       share: 'Defineix la part dels personatges seleccionats (1 = completa).',
       exclude: "Exclou personatges del grup, o torna a incloure'ls.",
-      undo: "Desfà l'últim premi, si encara no s'ha pagat.",
+      undo: "Desfà l'últim atorgament, si encara no s'ha pagat.",
       end: "Acaba la sessió: paga l'XP, l'anuncia i el registra.",
       resetSession: "Esborra l'XP de la sessió sense pagar-lo.",
       show: "Mostra l'XP i el nivell de cada membre del grup segons la fitxa.",
@@ -1059,12 +1079,13 @@ const LazyExperienceMod = (() => {
       set: 'Canvia una opció de configuració.',
       lang: 'Tria la llengua.',
       status: 'Mostra el sandbox, les ordres i els sistemes de joc en ús.',
-      log: 'Enllaç al handout Session Log.',
+      log: 'Enllaç al handout del registre de la sessió.',
       journal: 'Torna a crear els handouts.',
       help: 'Mostra aquesta ajuda.',
       handouts: 'Més informació als handouts {help} i {deck}.',
     },
     deck: {
+      title: 'Tauler d’ordres',
       session: 'Sessió',
       sessionDesc: 'Afegeix XP a la sessió, mira el grup i acaba la sessió.',
       selected: 'Tokens seleccionats',
@@ -1082,17 +1103,17 @@ const LazyExperienceMod = (() => {
       footer: 'Els botons de totes les ordres són al handout {deck}.',
       overview: {
         heading: 'Visió general',
-        body: "LazyExperience recull els punts d'experiència guanyats durant una sessió, els reparteix entre el grup i els escriu a les fitxes dels personatges. Llegeix i escriu la fitxa de D&D 2024 i també fitxes més antigues i d'altres sistemes, fa servir el grup de Roll20, s'adona de les criatures derrotades, gestiona els jugadors absents i l'XP de bonificació, anuncia les pujades de nivell i en porta un registre de cada sessió.",
+        body: "LazyExperience recull els punts d'experiència guanyats durant una sessió, els reparteix entre el grup i els escriu a les fitxes dels personatges. Llegeix i escriu la fitxa de D&D 2024 i també fitxes més antigues i d'altres sistemes, fa servir el grup de Roll20, s'adona de les criatures derrotades, gestiona els jugadors absents i l'XP de bonificació, anuncia les pujades de nivell i porta un registre de cada sessió.",
       },
       quickStart: {
         heading: 'Inici ràpid',
         steps: [
-          'Marca Party Member a cada personatge de jugador (a la configuració de la finestra del personatge), o deixa-ho així: es fan servir els personatges controlats per jugadors.',
+          'Marca Party Member a cada personatge de jugador (a la configuració de la finestra del personatge), o no en marquis cap: llavors es fan servir els personatges controlats per jugadors.',
           'Escriu !lazyxp per obrir el menú.',
-          "Quan el grup derrota una criatura, la barra de PV que arriba a 0 et pregunta si en vols afegir l'XP. També pots seleccionar tokens i prémer Derrotat: seleccionats.",
-          "Afegeix l'XP de qualsevol altra cosa amb Afegeix XP, i l'XP de bonificació d'un personatge amb Bonificació: seleccionats.",
-          'Marca com a Absent els jugadors que no han vingut a la sessió.',
-          "Prem Acaba la sessió. La part de cadascú s'escriu a les fitxes, s'anuncia i s'afegeix al handout Session Log.",
+          "Quan el grup derrota una criatura i la seva barra de PV arriba a 0, se't pregunta si en vols afegir l'XP. També pots seleccionar tokens i prémer «Derrotats: seleccionats».",
+          'Per a tota la resta, afegeix XP amb «Afegeix XP», i XP de bonificació per a un sol personatge amb «Bonificació: seleccionats».',
+          'Marca amb «Absent» els jugadors que no han vingut a la sessió.',
+          "Prem «Acaba la sessió». La part de cadascú s'escriu a la seva fitxa, s'anuncia i s'anota al handout del registre de la sessió.",
         ],
       },
       commands: {
@@ -1109,21 +1130,21 @@ const LazyExperienceMod = (() => {
         points: [
           "Automàtic: quan algun personatge està marcat com a Party Member a Roll20 (Jumpgate), el grup de Roll20 comparteix l'XP; si no, ho fa cada personatge controlat per un jugador.",
           "Els personatges controlats només per «Tots els jugadors», com els tokens d'ajuda, no es compten.",
-          'Afegeix al grup i Treu del grup marquen o desmarquen Party Member als personatges seleccionats.',
-          'Exclou treu un personatge del grup definitivament; Inclou el hi torna a posar.',
+          '«Afegeix els seleccionats al grup» i «Treu els seleccionats» marquen o desmarquen Party Member als personatges seleccionats.',
+          '«Exclou» treu un personatge del grup definitivament; «Inclou» l’hi torna a posar.',
+          '«Sense XP» manté un familiar, una mascota, una muntura o un seguidor al grup però no li dona XP: no ocupa cap part, no rep bonificació i, si és derrotat, mai no compta com a criatura derrotada. «Guanya XP» ho desfà.',
           'Un personatge controlat per diversos jugadors compta una sola vegada.',
-          "Sense XP manté un familiar, una mascota, una muntura o un seguidor al grup però no li dona XP: no ocupa cap part, no rep bonificació i la seva derrota mai no compta com la d'una criatura. Guanya XP ho desfà.",
         ],
       },
       splitting: {
         heading: "Com es reparteix l'XP",
         points: [
           "L'XP de la sessió es divideix pel nombre de parts: una per cada membre del grup, més les parts addicionals.",
-          "Els personatges absents reben el valor de la configuració Part dels absents (0% per defecte). L'absència dura una sessió.",
+          "Els personatges absents reben el que indiqui l'opció «Part dels absents» (0% per defecte). L'absència només val per a una sessió.",
           'Un personatge pot tenir una part diferent, com ara 0,5 per a un ajudant.',
           "L'XP de bonificació va als personatges triats, a més de la seva part.",
           "L'XP que no es pot dividir per igual passa a la sessió següent.",
-          "Amb Paga l'XP en instant, cada premi es divideix i es paga a l'acte.",
+          "Amb «Paga l'XP» en instant, cada atorgament es divideix i es paga a l'acte.",
         ],
       },
       kills: {
@@ -1133,21 +1154,21 @@ const LazyExperienceMod = (() => {
           "També es detecten els canvis fets per TokenMod, per la fitxa o per altres Mods mitjançant l'atribut enllaçat.",
           'Només es compten els tokens de personatges de fora del grup que cap jugador controla, i cada token una sola vegada per sessió.',
           "L'XP surt de la fitxa: el valor d'XP de la criatura o el seu grau de repte.",
-          "Pregunta al DJ (el valor per defecte) xiuxiueja un avís amb Afegeix, Una altra quantitat i Ignora. Afegeix automàticament se salta l'avís.",
-          "Ignora no afegeix XP. Si canvies d'opinió, Afegeix i Una altra quantitat encara funcionen fins que acabi la sessió.",
+          "«Pregunta al DJ» (l'opció per defecte) xiuxiueja un avís amb «Afegeix», «Una altra quantitat» i «Ignora». «Afegeix automàticament» se salta l'avís.",
+          "«Ignora» no afegeix XP. Si canvies d'opinió, «Afegeix» i «Una altra quantitat» encara funcionen fins que acabi la sessió.",
         ],
       },
       levels: {
         heading: 'Pujades de nivell',
         points: [
           "Després d'escriure l'XP, LazyExperience consulta la taula de nivells del sistema i avisa quan un personatge té prou XP per a un nivell nou.",
-          'A la fitxa de D&D 2024, el jugador prem llavors el botó de pujar de nivell de la fitxa.',
+          'A la fitxa de D&D 2024, el jugador prem llavors el botó Level Up de la fitxa.',
         ],
       },
       systems: {
         heading: 'Sistemes de joc',
         intro:
-          'LazyExperience tria un perfil segons la fitxa de cada personatge. Defineix el Sistema de joc per forçar-ne un, o custom per indicar tu mateix els camps.',
+          'LazyExperience tria un perfil segons la fitxa de cada personatge. Defineix «Sistema de joc» per forçar-ne un, o custom per indicar tu mateix els camps.',
         colSystem: 'Sistema',
         colId: 'ID',
         colSheets: 'Fitxes',
@@ -1162,7 +1183,7 @@ const LazyExperienceMod = (() => {
           'Tria la fitxa pel seu nom a la Configuració de la partida. Les fitxes que no surten a la llista fan servir els noms de camp habituals experience, xp i level, o defineix el Sistema de joc com a custom.',
           "Provat a Roll20 vol dir que s'ha escrit XP en aquesta fitxa en una partida Jumpgate, que s'han executat els càlculs propis de la fitxa, i que s'han comprovat les criatures derrotades i els avisos de nivell.",
           'Les fitxes Beacon com la de D&D 2024 necessiten el Mod sandbox v1.5, i un Mod no les pot posar a 0 XP.',
-          "Pathfinder 1E segueix el paràmetre de progressió de Pathfinder 1E (mitjana si no el canvies) i escriu les XP per al nivell següent a la casella de la fitxa. La progressió pot canviar segons el nivell, per exemple ràpida per als nivells 1 a 3, mitjana fins al 13 i lenta després. Starfinder fa servir la casella d'XP per al nivell següent de la fitxa, o la seva pròpia taula si està en blanc.",
+          "Pathfinder 1E segueix l'opció «Progressió de Pathfinder 1E» (mitjana si no la canvies) i escriu l'XP per al nivell següent a la casella de la fitxa. La progressió pot canviar segons el nivell, per exemple ràpida per als nivells 1 a 3, mitjana fins al 13 i lenta després. Starfinder fa servir la casella d'XP per al nivell següent de la fitxa, o la seva pròpia taula si està en blanc.",
           "WFRP 4E: cada atorgament s'afegeix com a fila a la llista Experience de la fitxa, però en les proves la fitxa no va recalcular els seus totals d'XP, així que comprova'ls a la fitxa.",
           'Savage Worlds, 13th Age, Cosmere i Call of Cthulhu no tenen XP que un Mod pugui escriure.',
         ],
@@ -1170,7 +1191,7 @@ const LazyExperienceMod = (() => {
       settings: {
         heading: 'Configuració',
         intro:
-          'Canvia la configuració a la targeta de configuració, o amb !lazyxp set <setting> <value>.',
+          'Canvia la configuració a la targeta de configuració, o amb !lazyxp set <opció> <valor>.',
         colKey: 'Opció',
         colName: 'Nom',
         colDesc: 'Què fa',
@@ -1191,7 +1212,7 @@ const LazyExperienceMod = (() => {
         points: [
           "No s'escriu res a les fitxes de D&D 2024: comprova que la partida fa servir el Mod sandbox v1.5 (!lazyxp status).",
           'Una criatura dona 0 XP: la seva fitxa no té XP ni grau de repte. Fes servir Una altra quantitat, o !lazyxp kill --xp 100.',
-          'No es detecten les derrotes: comprova que la Barra de PV és la barra que conté els punts de vida.',
+          'No es detecten les criatures derrotades: comprova que «Barra de PV» indica la barra que conté els punts de vida.',
           "!xp no fa res: un altre Mod d'XP el fa servir. Fes servir !lazyxp.",
         ],
       },
@@ -1220,12 +1241,12 @@ const LazyExperienceMod = (() => {
       roster: '隊伍',
       language: '語言',
       levelUp: '升級!',
-      defeated: '生物已擊敗',
+      defeated: '擊敗生物',
       xpAwarded: '已發放經驗值',
       sessionEnded: '第 {number} 場次結束',
       yourXp: '你的經驗值',
       pool: '場次 XP',
-      bonus: '額外 XP',
+      bonus: '獎勵 XP',
       undo: '復原',
       log: '場次紀錄',
       partyXp: '隊伍經驗值',
@@ -1239,7 +1260,7 @@ const LazyExperienceMod = (() => {
       party: '隊伍({source})',
       noParty: '隊伍中還沒有人。請開啟隊伍卡片來新增角色。',
       absentTag: '(缺席)',
-      bonusTag: '(+{xp} 額外)',
+      bonusTag: '(+{xp} 獎勵)',
       levelTag: '等級 {level}',
       shareTag: '份數 {share}',
       nonEarnerTag: '(不獲得 XP)',
@@ -1261,7 +1282,7 @@ const LazyExperienceMod = (() => {
       roster: '隊伍',
       addXp: '新增 XP',
       killSelected: '擊敗:已選取',
-      bonusSelected: '額外:已選取',
+      bonusSelected: '獎勵:已選取',
       giveSelected: '立即發放:已選取',
       endSession: '結束場次',
       undo: '復原',
@@ -1314,6 +1335,15 @@ const LazyExperienceMod = (() => {
         sheet: '照輸入使用角色卡欄位',
       },
     },
+    systemNames: {
+      swade: 'Savage Worlds(晉升)',
+      shadowrun5: 'Shadowrun 5E(業力)',
+      shadowrun6: 'Shadowrun 6E(業力)',
+      levelonly: '13th Age、Cosmere 等只有等級的角色卡',
+      cthulhu: 'Call of Cthulhu 7E(無 XP)',
+      generic: '其他角色卡(常見名稱)',
+      custom: '自訂欄位',
+    },
     settings: {
       language: { label: '語言', desc: '聊天卡片與講義所使用的語言。' },
       payout: {
@@ -1350,16 +1380,16 @@ const LazyExperienceMod = (() => {
       },
       killMode: {
         label: '已擊敗的生物',
-        desc: 'prompt:新增生物的 XP 前先詢問 GM。auto:立即新增。off:不監看權標。',
+        desc: 'prompt:新增生物的 XP 前先詢問 GM。auto:立即新增。off:不監看指示物。',
       },
       killBar: {
         label: '監看 HP 條',
         desc: '當生物的 HP 條降到 0 或以下時,視為已擊敗。',
       },
-      hpBar: { label: 'HP 條', desc: '存放生命值的權標條(1、2 或 3)。' },
+      hpBar: { label: 'HP 條', desc: '存放生命值的指示物條(1、2 或 3)。' },
       killMarker: {
         label: '監看標記',
-        desc: '當權標被放上已擊敗標記時,視為已擊敗。',
+        desc: '當指示物被放上已擊敗標記時,視為已擊敗。',
       },
       marker: {
         label: '已擊敗標記',
@@ -1408,18 +1438,18 @@ const LazyExperienceMod = (() => {
     },
     roster: {
       explain: {
-        party: '在 Roll20 中勾選為隊伍成員的角色會分享 XP。',
-        players: '由玩家控制的角色會分享 XP。若要改用 Roll20 隊伍,請在角色上勾選隊伍成員。',
+        party: '在 Roll20 中勾選為 Party Member 的角色會分享 XP。',
+        players: '由玩家控制的角色會分享 XP。若要改用 Roll20 隊伍,請在角色上勾選 Party Member。',
         manual: '只有你納入的角色會分享 XP。',
       },
-      selectHint: '請先選取權標,再將它們加入或移出隊伍。',
+      selectHint: '請先選取指示物,再將它們加入或移出隊伍。',
     },
     kills: {
       prompt: '{name} 已被擊敗。要將 {xp} XP 加入場次嗎?',
       noXp: '{name} 已被擊敗,但其角色卡上沒有 XP 值。',
       reason: '擊敗 {name}',
       result: {
-        prompted: '已詢問',
+        prompted: '已詢問 GM',
         added: '已新增',
         counted: '本場次已計算過',
         noXp: '角色卡上沒有 XP:請使用 --xp',
@@ -1448,22 +1478,22 @@ const LazyExperienceMod = (() => {
       noXp: '角色卡上沒有 XP',
       next: '下一級需要 {xp}',
     },
-    awardKinds: { pool: '場次 XP', bonus: '額外 XP', give: '已給予的 XP' },
+    awardKinds: { pool: '場次 XP', bonus: '獎勵 XP', give: '已給予的 XP' },
     messages: {
       saved: '已儲存。',
       aliasTaken: '{alias} 已由 {mods} 使用。請改用 !lazyxp。',
       migrated: '已帶入你的 LazyExperience 0.1 設定、場次 XP 與額外 XP。',
-      handouts: '說明、指令面板與場次紀錄講義已重新建立。',
+      handouts: 'Help、Command Deck 與 Session Log 講義已重新建立。',
       noLog: '還沒有結束的場次,因此沒有場次紀錄。',
       poolAdded: '已將 {xp} XP 加入場次。',
-      bonusAdded: '{names} 獲得 {xp} 額外 XP。',
+      bonusAdded: '{names} 獲得 {xp} 獎勵 XP。',
       killAdded: '已將 {name} 的 {xp} XP 加入場次。',
       killIgnored: '已忽略:{name}。沒有新增 XP。在場次結束前,「新增」與「其他數值」仍可使用。',
       killGone: '該次擊敗的 XP 已被新增,或其場次已結束。',
       undone: '已收回 {xp} XP({reason})。',
       nothingToUndo: '本場次沒有可復原的項目。',
       nothingToUndoInstant: '最近一筆 XP 已經發放。請用負數的 give 來更正。',
-      sessionReset: '已清除場次 XP 與額外 XP,沒有發放任何東西。',
+      sessionReset: '已清除場次 XP 與獎勵 XP,沒有發放任何 XP。',
       absent: '本場次已標記為缺席:{names}。',
       present: '已標記為出席:{names}。',
       party: {
@@ -1501,8 +1531,8 @@ const LazyExperienceMod = (() => {
       badXp: 'XP 請輸入整數,例如 250。',
       xpTooHigh: 'XP 太多了。一次最多只能給 {max}。',
       badShare: '份數請輸入 0 到 10 之間的數字,例如 0.5 或 50%。',
-      noCharacters: '請選取代表角色的權標,或使用 --ids。',
-      noTokens: '請先選取已擊敗的權標,或使用 --ids。',
+      noCharacters: '請選取代表角色的指示物,或使用 --ids。',
+      noTokens: '請先選取已擊敗的指示物,或使用 --ids。',
     },
     status: {
       version: '版本',
@@ -1525,21 +1555,21 @@ const LazyExperienceMod = (() => {
     help: {
       menu: '顯示主選單。',
       add: '將 XP 加入場次池,可附上原因。',
-      bonus: '除了原有份數外,另外給予選取的角色額外 XP。',
+      bonus: '除了原有份數外,另外給予選取的角色獎勵 XP。',
       give: '立即發放 XP 給選取的角色。',
-      kill: '將選取的權標視為已擊敗,並加入其 XP。',
+      kill: '將選取的指示物視為已擊敗,並加入其 XP。',
       killConfirm: '新增已擊敗生物的 XP(提示訊息上的按鈕),也可改用其他數值。',
       absent: '將選取的角色標記為本場次缺席。',
       present: '將選取的角色重新標記為出席。',
       noxp: '將選取的角色標記為不獲得 XP,例如魔寵、寵物、坐騎與追隨者;earn 會讓他們重新獲得 XP。',
       share: '設定選取角色的份數(1 = 全額)。',
       exclude: '將角色排除在隊伍之外,或重新納入。',
-      undo: '收回最近一筆獎勵(限尚未發放者)。',
+      undo: '收回最近一筆 XP(限尚未發放者)。',
       end: '結束場次:發放 XP、公告並記錄。',
       resetSession: '清除場次 XP,但不發放。',
       show: '顯示角色卡上每位隊伍成員的 XP 與等級。',
       roster: '顯示隊伍卡片。',
-      party: '為選取的角色勾選或取消勾選 Roll20 的隊伍成員欄位。',
+      party: '為選取的角色勾選或取消勾選 Roll20 的 Party Member 欄位。',
       settings: '顯示設定卡片。',
       set: '更改設定。',
       lang: '選擇語言。',
@@ -1550,10 +1580,11 @@ const LazyExperienceMod = (() => {
       handouts: '更多內容請見 {help} 與 {deck} 講義。',
     },
     deck: {
+      title: '指令面板',
       session: '場次',
       sessionDesc: '為場次新增 XP、查看隊伍並結束場次。',
-      selected: '已選取的權標',
-      selectedDesc: '請先在地圖上選取權標。',
+      selected: '已選取的指示物',
+      selectedDesc: '請先在地圖上選取指示物。',
       party: '隊伍',
       partyDesc: '誰分享 XP。',
       tools: '工具',
@@ -1566,15 +1597,15 @@ const LazyExperienceMod = (() => {
       footer: '每個指令的按鈕都在 {deck} 講義中。',
       overview: {
         heading: '概要',
-        body: 'LazyExperience 會收集場次中獲得的經驗值,分配給隊伍,並寫入角色卡。它能讀寫 D&D 2024 角色卡,也支援舊版與其他角色卡;使用 Roll20 自己的隊伍、偵測被擊敗的生物、處理缺席玩家與額外 XP、公告升級,並為每個場次保留紀錄。',
+        body: 'LazyExperience 會收集場次中獲得的經驗值,分配給隊伍,並寫入角色卡。它能讀寫 D&D 2024 角色卡,也支援舊版與其他角色卡;使用 Roll20 自己的隊伍、偵測被擊敗的生物、處理缺席玩家與獎勵 XP、公告升級,並為每個場次保留紀錄。',
       },
       quickStart: {
         heading: '快速開始',
         steps: [
-          '在每個玩家角色上勾選隊伍成員(角色視窗的設定),也可以不勾:預設會使用由玩家控制的角色。',
+          '在每個玩家角色上勾選 Party Member(角色視窗的設定),也可以不勾:預設會使用由玩家控制的角色。',
           '輸入 !lazyxp 開啟選單。',
-          '當隊伍擊敗生物、其 HP 條降到 0 時,會詢問你是否新增其 XP。你也可以選取權標後按「擊敗:已選取」。',
-          '其他來源的 XP 用「新增 XP」,給單一角色的額外 XP 則用「額外:已選取」。',
+          '當隊伍擊敗生物、其 HP 條降到 0 時,會詢問你是否新增其 XP。你也可以選取指示物後按「擊敗:已選取」。',
+          '其他來源的 XP 用「新增 XP」,給單一角色的獎勵 XP 則用「獎勵:已選取」。',
           '將缺席場次的玩家標記為缺席。',
           '按「結束場次」。每個人的份數會寫入角色卡、公告,並加入場次紀錄講義。',
         ],
@@ -1582,20 +1613,21 @@ const LazyExperienceMod = (() => {
       commands: {
         heading: '指令',
         intro:
-          '所有指令都以 !lazyxp; 開頭,{long} 也可以;在沒有其他 XP Mod 使用時,{short} 也能用。只有 GM 可以使用。',
-        targets: '針對角色的指令會使用選取的權標,或使用 --ids 後面接以逗號分隔的角色或權標 ID。',
+          '所有指令都以 !lazyxp 開頭,{long} 也可以;在沒有其他 XP Mod 使用時,{short} 也能用。只有 GM 可以使用。',
+        targets:
+          '針對角色的指令會使用選取的指示物,或使用 --ids 後面接以逗號分隔的角色或指示物 ID。',
         colCommand: '指令',
         colDesc: '功能',
       },
       party: {
         heading: '隊伍',
         points: [
-          '自動:當 Roll20(Jumpgate)中有任何角色被勾選為隊伍成員時,由 Roll20 隊伍分享 XP;否則由所有玩家控制的角色分享。',
-          '只由「所有玩家」控制的角色(例如輔助權標)不會計入。',
-          '加入隊伍與移出隊伍會為選取的角色勾選或取消勾選隊伍成員。',
+          '自動:當 Roll20(Jumpgate)中有任何角色被勾選為 Party Member 時,由 Roll20 隊伍分享 XP;否則由所有玩家控制的角色分享。',
+          '只由「所有玩家」控制的角色(例如輔助指示物)不會計入。',
+          '加入隊伍與移出隊伍會為選取的角色勾選或取消勾選 Party Member。',
           '「排除」會讓角色長期退出隊伍;「納入」則將其放回。',
+          '「不獲得 XP」會讓魔寵、寵物、坐騎或追隨者留在隊伍中,但不給予 XP:不分得份數、不獲得獎勵 XP,而且其被擊敗時也永遠不會算作擊敗生物。「獲得 XP」可復原此設定。',
           '由多位玩家控制的角色只算一次。',
-          '「不獲得 XP」會讓魔寵、寵物、坐騎或追隨者留在隊伍中,但不給予 XP:不分得份數、不獲得額外 XP,而且其被擊敗時永遠不會算作擊敗生物。「獲得 XP」可復原此設定。',
         ],
       },
       splitting: {
@@ -1603,8 +1635,8 @@ const LazyExperienceMod = (() => {
         points: [
           '場次 XP 會除以份數:每位隊伍成員一份,再加上任何額外份數。',
           '缺席角色會依「缺席份數」設定(預設 0%)計算。缺席只持續一個場次。',
-          '角色可以有不同的份數,例如隨從可設為 0.5。',
-          '額外 XP 會在原有份數之外,發給指定的角色。',
+          '角色可以有不同的份數,例如夥伴(sidekick)可設為 0.5。',
+          '獎勵 XP 會在原有份數之外,發給指定的角色。',
           '無法平均分配的 XP 會留到下一場次。',
           '將「發放 XP」設為 instant 時,每次發放都會立即分配並支付。',
         ],
@@ -1614,7 +1646,7 @@ const LazyExperienceMod = (() => {
         points: [
           '當生物的 HP 條降到 0、被放上已擊敗標記,或被 DeathTracker 標為死亡時,視為已擊敗。',
           'TokenMod、角色卡或其他 Mod 透過連結屬性所做的變更也會被偵測到。',
-          '只計算不在隊伍中、且沒有玩家控制的角色權標,而且每個權標每個場次只計一次。',
+          '只計算不在隊伍中、且沒有玩家控制的角色指示物,而且每個指示物每個場次只計一次。',
           'XP 來自角色卡:生物的 XP 值,或其挑戰等級。',
           '「詢問 GM」(預設)會私訊一則提示,附有新增、其他數值與忽略按鈕。「自動新增」則略過提示。',
           '「忽略」不會新增 XP。若改變主意,在場次結束前「新增」與「其他數值」仍可使用。',
@@ -1681,9 +1713,9 @@ const LazyExperienceMod = (() => {
         heading: '語言',
         body: '用 !lazyxp lang 選擇語言。聊天卡片與講義會立即變更。',
         switch: '點選代碼即可切換為該語言。',
+        colCode: '代碼',
         colName: '語言',
         colNative: '原文名稱',
-        colCode: '代碼',
       },
       credits: {
         heading: '致謝',
@@ -1704,24 +1736,24 @@ const LazyExperienceMod = (() => {
       levelUp: 'Nová úroveň!',
       defeated: 'Tvor poražen',
       xpAwarded: 'Zkušenosti uděleny',
-      sessionEnded: 'Seance {number} skončila',
+      sessionEnded: 'Sezení {number} skončilo',
       yourXp: 'Tvé zkušenosti',
-      pool: 'XP seance',
+      pool: 'XP sezení',
       bonus: 'Bonusové XP',
       undo: 'Zpět',
-      log: 'Záznam seancí',
+      log: 'Záznam sezení',
       partyXp: 'Zkušenosti družiny',
     },
     menu: {
-      session: 'Seance',
-      pool: 'XP seance',
-      payout: 'Vyplaceno',
+      session: 'Sezení',
+      pool: 'XP sezení',
+      payout: 'Výplata',
       shares: 'Podíly',
       perShare: 'XP na podíl',
       party: 'Družina ({source})',
       noParty: 'V družině zatím nikdo není. Otevři kartu Družina a přidej postavy.',
       absentTag: '(nepřítomen)',
-      bonusTag: '(+{xp} bonus)',
+      bonusTag: '(+{xp} navíc)',
       levelTag: 'Úroveň {level}',
       shareTag: 'Podíl {share}',
       nonEarnerTag: '(bez XP)',
@@ -1745,10 +1777,10 @@ const LazyExperienceMod = (() => {
       killSelected: 'Poraženi: vybraní',
       bonusSelected: 'Bonus: vybraní',
       giveSelected: 'Udělit hned: vybraní',
-      endSession: 'Ukončit seanci',
+      endSession: 'Ukončit sezení',
       undo: 'Zpět',
       show: 'XP družiny',
-      log: 'Záznam seancí',
+      log: 'Záznam sezení',
       absent: 'Nepřítomen',
       present: 'Přítomen',
       share: 'Podíl',
@@ -1768,17 +1800,17 @@ const LazyExperienceMod = (() => {
       xp: 'XP',
       reason: 'Důvod (volitelný)',
       share: 'Podíl (1 = plný, 0,5 = poloviční)',
-      confirmEnd: 'Ukončit seanci a rozdělit XP?',
+      confirmEnd: 'Ukončit sezení a rozdělit XP?',
       trackPlan: 'Postupy a úroveň, od které každý platí',
     },
     options: {
       yesNo: { yes: 'Ano', no: 'Ne' },
-      payout: { end: 'Na konci seance', instant: 'Okamžitě' },
+      payout: { end: 'Na konci sezení', instant: 'Okamžitě' },
       roster: {
         auto: 'Automaticky',
         party: 'Družina Roll20',
         players: 'Postavy hráčů',
-        manual: 'Vybrané PJ',
+        manual: 'Vybírá PJ',
       },
       killMode: { prompt: 'Zeptat se PJ', auto: 'Přidávat automaticky', off: 'Vypnuto' },
       announce: { public: 'Všichni', whisper: 'Dotčení hráči', gm: 'Jen PJ', off: 'Vypnuto' },
@@ -1796,11 +1828,20 @@ const LazyExperienceMod = (() => {
         sheet: 'Políčko karty, jak je zapsané',
       },
     },
+    systemNames: {
+      swade: 'Savage Worlds (postupy)',
+      shadowrun5: 'Shadowrun 5E (karma)',
+      shadowrun6: 'Shadowrun 6E (karma)',
+      levelonly: '13th Age, Cosmere a další karty jen s úrovní',
+      cthulhu: 'Call of Cthulhu 7E (bez XP)',
+      generic: 'Jiná karta (běžné názvy polí)',
+      custom: 'Vlastní pole',
+    },
     settings: {
       language: { label: 'Jazyk', desc: 'Jazyk karet v chatu a handoutů.' },
       payout: {
         label: 'Výplata XP',
-        desc: 'end: XP se shromažďují ve fondu seance a rozdělí se po jejím skončení. instant: každá odměna se hned rozdělí a vyplatí.',
+        desc: 'end: XP se shromažďují ve fondu sezení a rozdělí se po jeho skončení. instant: každá odměna se hned rozdělí a vyplatí.',
       },
       updateSheets: {
         label: 'Aktualizovat karty',
@@ -1812,7 +1853,7 @@ const LazyExperienceMod = (() => {
       },
       pf1Track: {
         label: 'Postup Pathfinder 1E',
-        desc: 'Postup XP pro úrovně v Pathfinder 1E: fast, medium nebo slow, nebo postupy, které se mění podle úrovně, například fast 1-3, medium 4-13, slow 14+. XP do další úrovně se zapíší do políčka karty. sheet: použije políčko tak, jak ho vyplní GM.',
+        desc: 'Postup XP pro úrovně v Pathfinder 1E: fast, medium nebo slow, nebo postupy, které se mění podle úrovně, například fast 1-3, medium 4-13, slow 14+. XP do další úrovně se zapíší do políčka karty. sheet: použije políčko tak, jak ho vyplní PJ.',
       },
       roster: {
         label: 'Družina z',
@@ -1853,7 +1894,7 @@ const LazyExperienceMod = (() => {
       },
       announce: {
         label: 'Zprávy o XP',
-        desc: 'Kdo vidí udělení XP a shrnutí na konci seance: public (všichni), whisper (dotčení hráči a PJ), gm nebo off.',
+        desc: 'Kdo vidí udělení XP a shrnutí na konci sezení: public (všichni), whisper (dotčení hráči a PJ), gm nebo off.',
       },
       levelNotice: {
         label: 'Oznámení o postupu',
@@ -1877,7 +1918,7 @@ const LazyExperienceMod = (() => {
         desc: 'XP potřebné pro každou úroveň od úrovně 1, například 0,300,900,2700. Prázdné vypne oznámení o postupu pro vlastní karty.',
       },
       showReadyMessage: {
-        label: 'Zobrazit zprávu o připravenosti při načtení',
+        label: 'Zobrazovat kartu připravenosti při spuštění',
         desc: 'Při každém spuštění Modu pošle PJ šeptem kartu s tlačítky Menu, Nápověda a Nastavení. Ve výchozím stavu vypnuto.',
       },
     },
@@ -1886,7 +1927,7 @@ const LazyExperienceMod = (() => {
     },
     ready: {
       body: '{name} je připraven.',
-      hint: 'Zapni v nastavení „{setting}“, abys při každém spuštění Modu viděl kartu o připravenosti.',
+      hint: 'Zapni v nastavení „{setting}“, abys při každém spuštění Modu viděl kartu připravenosti.',
     },
     roster: {
       explain: {
@@ -1898,13 +1939,13 @@ const LazyExperienceMod = (() => {
       selectHint: 'Nejprve vyber žetony, abys je mohl přidat do družiny nebo odebrat.',
     },
     kills: {
-      prompt: '{name} byl poražen. Přidat {xp} XP do seance?',
+      prompt: '{name} byl poražen. Přidat {xp} XP do sezení?',
       noXp: '{name} byl poražen, ale jeho karta nemá hodnotu XP.',
       reason: 'Poražen: {name}',
       result: {
         prompted: 'dotázáno',
         added: 'přidáno',
-        counted: 'už započteno v této seanci',
+        counted: 'už započteno v tomto sezení',
         noXp: 'na kartě nejsou XP: použij --xp',
         notCreature: 'není tvor (bez karty, nebo je v družině)',
       },
@@ -1921,35 +1962,35 @@ const LazyExperienceMod = (() => {
       bonus: '{names} získávají {xp} XP.',
     },
     end: {
-      nothing: 'V této seanci nebyly uděleny žádné XP.',
-      playerLine: '{name} získává v této seanci {xp} XP.',
-      playerLineTotal: '{name} získává v této seanci {xp} XP, celkem {total} XP.',
+      nothing: 'V tomto sezení nebyly uděleny žádné XP.',
+      playerLine: '{name} získává v tomto sezení {xp} XP.',
+      playerLineTotal: '{name} získává v tomto sezení {xp} XP, celkem {total} XP.',
       levelLine: '{name} dosáhl úrovně {level}.',
-      remainder: '{xp} XP nešlo rozdělit rovnoměrně a přenáší se do další seance.',
+      remainder: '{xp} XP nešlo rozdělit rovnoměrně a přenáší se do dalšího sezení.',
     },
     show: {
       noXp: 'na kartě nejsou XP',
       next: 'další úroveň při {xp}',
     },
-    awardKinds: { pool: 'XP seance', bonus: 'Bonusové XP', give: 'Udělené XP' },
+    awardKinds: { pool: 'XP sezení', bonus: 'Bonusové XP', give: 'Udělené XP' },
     messages: {
       saved: 'Uloženo.',
       aliasTaken: '{alias} používá {mods}. Použij !lazyxp.',
-      migrated: 'Nastavení, XP seance a dodatečné XP z LazyExperience 0.1 byly převzaty.',
-      handouts: 'Handouty Nápověda, Command Deck a Záznam seancí byly znovu vytvořeny.',
-      noLog: 'Zatím neskončila žádná seance, takže neexistuje Záznam seancí.',
-      poolAdded: 'Do seance přidáno {xp} XP.',
+      migrated: 'Nastavení, XP sezení a dodatečné XP z LazyExperience 0.1 byly převzaty.',
+      handouts: 'Handouty Help, Command Deck a Session Log byly znovu vytvořeny.',
+      noLog: 'Zatím neskončilo žádné sezení, takže neexistuje Záznam sezení.',
+      poolAdded: 'Do sezení přidáno {xp} XP.',
       bonusAdded: '{xp} bonusových XP pro: {names}.',
-      killAdded: 'Do seance přidáno {xp} XP za: {name}.',
+      killAdded: 'Do sezení přidáno {xp} XP za: {name}.',
       killIgnored:
-        'Ignorováno: {name}. Žádné XP nebyly přidány. Tlačítka Přidat a Jiná hodnota fungují až do konce seance.',
-      killGone: 'XP za toto poražení už byly přidány, nebo jeho seance skončila.',
+        'Ignorováno: {name}. Žádné XP nebyly přidány. Tlačítka Přidat a Jiná hodnota fungují až do konce sezení.',
+      killGone: 'XP za toto poražení už byly přidány, nebo jeho sezení skončilo.',
       undone: 'Vzato zpět {xp} XP ({reason}).',
-      nothingToUndo: 'V této seanci není co vracet.',
+      nothingToUndo: 'V tomto sezení není co vracet.',
       nothingToUndoInstant:
         'Poslední XP už byly vyplaceny. Oprav to příkazem give se zápornou hodnotou.',
-      sessionReset: 'XP seance a bonusy byly vymazány. Nic nebylo vyplaceno.',
-      absent: 'Označeni jako nepřítomní v této seanci: {names}.',
+      sessionReset: 'XP sezení a bonusy byly vymazány. Nic nebylo vyplaceno.',
+      absent: 'Označeni jako nepřítomní v tomto sezení: {names}.',
       present: 'Označeni jako přítomní: {names}.',
       party: {
         add: 'Přidáni do družiny: {names}.',
@@ -1963,15 +2004,15 @@ const LazyExperienceMod = (() => {
     },
     warnings: {
       sandbox:
-        'Některé postavy používají kartu Beacon (například D&D 2024), kterou Mod sandbox umí číst a zapisovat jen ve verzi v1.5. V nastavení Modů hry vyber sandbox v1.5.',
+        'Některé postavy používají kartu Beacon (například D&D 2024), kterou sandbox Modů umí číst a zapisovat jen ve verzi v1.5. V nastavení Modů hry vyber sandbox v1.5.',
       partyLegacy:
         'Družina Roll20 je funkce Jumpgate; v této hře si mod vede vlastní seznam družiny.',
       nobodyToPay: 'V družině nikdo není, takže {xp} XP zůstává na později.',
       negativeInstant:
-        'XP se vyplácejí okamžitě, takže nejsou žádné XP seance, od kterých by se daly odečíst. Postavu oprav příkazem give se zápornou hodnotou.',
+        'XP se vyplácejí okamžitě, takže nejsou žádné XP sezení, od kterých by se daly odečíst. Postavu oprav příkazem give se zápornou hodnotou.',
       write: {
         zero: '{name}: Mod nemůže nastavit kartu na 0 XP. Změň to na kartě.',
-        sandbox: '{name}: tato karta potřebuje k aktualizaci XP Mod sandbox v1.5.',
+        sandbox: '{name}: tato karta potřebuje k aktualizaci XP sandbox Modů v1.5.',
         xpless: '{name}: tento herní systém XP nepoužívá (nebo si je karta počítá sama).',
         noField:
           '{name}: pro tuto kartu není známo pole XP. Nastav Herní systém na custom a zadej název pole.',
@@ -1988,13 +2029,13 @@ const LazyExperienceMod = (() => {
       badValue: '"{value}" není platná hodnota pro {name}.',
       badXp: 'Zadej XP jako celé číslo, například 250.',
       xpTooHigh: 'To je příliš mnoho XP. Najednou lze dát nejvýše {max}.',
-      badShare: 'Zadej podíl jako číslo od 0 do 10, například 0.5 nebo 50%.',
+      badShare: 'Zadej podíl jako číslo od 0 do 10, například 0,5 nebo 50%.',
       noCharacters: 'Vyber žetony představující postavy, nebo použij --ids.',
-      noTokens: 'Nejprve vyber poražené žetony, nebo použij --ids.',
+      noTokens: 'Nejprve vyber žetony poražených tvorů, nebo použij --ids.',
     },
     status: {
       version: 'Verze',
-      sandbox: 'Mod sandbox',
+      sandbox: 'Sandbox Modů',
       beacon: 'Karty Beacon lze číst',
       commands: 'Příkazy',
       profiles: 'Používané herní systémy',
@@ -2002,44 +2043,45 @@ const LazyExperienceMod = (() => {
       handouts: 'Viz handouty {help} a {deck}.',
     },
     log: {
-      title: 'Záznam seancí',
-      sessionHeading: 'Seance {number} — {date}',
+      title: 'Záznam sezení',
+      sessionHeading: 'Sezení {number} — {date}',
       colCharacter: 'Postava',
       colXp: 'XP',
       awards: 'Odměny',
       levelUps: 'Úrovně:',
-      empty: 'Zatím neskončila žádná seance.',
+      empty: 'Zatím neskončilo žádné sezení.',
     },
     help: {
       menu: 'Zobrazí hlavní menu.',
-      add: 'Přidá XP do fondu seance, volitelně s důvodem.',
-      bonus: 'Udělí vybraným postavám bonusové XP navíc ke svému podílu.',
+      add: 'Přidá XP do fondu sezení, volitelně s důvodem.',
+      bonus: 'Udělí vybraným postavám bonusové XP navíc k jejich podílu.',
       give: 'Okamžitě vyplatí XP vybraným postavám.',
       kill: 'Započítá vybrané žetony jako poražené a přidá jejich XP.',
       killConfirm: 'Přidá XP poraženého tvora (tlačítko z dotazu), volitelně s jinou hodnotou.',
-      absent: 'Označí vybrané postavy jako nepřítomné v této seanci.',
+      absent: 'Označí vybrané postavy jako nepřítomné v tomto sezení.',
       present: 'Označí vybrané postavy znovu jako přítomné.',
       noxp: 'Označí vybrané postavy jako postavy bez zisku XP, například familiáry, mazlíčky, oře a následovníky; earn jim zisk XP vrátí.',
       share: 'Nastaví podíl vybraných postav (1 = plný).',
       exclude: 'Vynechá postavy z družiny, nebo je znovu zahrne.',
       undo: 'Vezme zpět poslední odměnu, pokud ještě nebyla vyplacena.',
-      end: 'Ukončí seanci: vyplatí XP, oznámí je a zapíše do záznamu.',
-      resetSession: 'Vymaže XP seance bez vyplacení.',
+      end: 'Ukončí sezení: vyplatí XP, oznámí je a zapíše do záznamu.',
+      resetSession: 'Vymaže XP sezení bez vyplacení.',
       show: 'Zobrazí XP a úroveň každého člena družiny z karty.',
       roster: 'Zobrazí kartu družiny.',
       party: 'Zaškrtne nebo odškrtne políčko Party Member v Roll20 u vybraných postav.',
       settings: 'Zobrazí kartu nastavení.',
       set: 'Změní nastavení.',
       lang: 'Vybere jazyk.',
-      status: 'Zobrazí sandbox, příkazy a používané herní systémy.',
-      log: 'Odkaz na handout Záznam seancí.',
+      status: 'Zobrazí sandbox Modů, příkazy a používané herní systémy.',
+      log: 'Odkaz na handout Záznam sezení.',
       journal: 'Znovu vytvoří handouty.',
       help: 'Zobrazí tuto nápovědu.',
       handouts: 'Více v handoutech {help} a {deck}.',
     },
     deck: {
-      session: 'Seance',
-      sessionDesc: 'Přidej XP do seance, zkontroluj družinu a ukonči seanci.',
+      title: 'Panel příkazů',
+      session: 'Sezení',
+      sessionDesc: 'Přidej XP do sezení, zkontroluj družinu a ukonči sezení.',
       selected: 'Vybrané žetony',
       selectedDesc: 'Nejprve vyber žetony na mapě.',
       party: 'Družina',
@@ -2050,11 +2092,11 @@ const LazyExperienceMod = (() => {
     },
     handout: {
       versionLabel: 'Verze',
-      subtitle: 'Zkušenosti ze seance, spravedlivě rozdělené, na jakékoli kartě',
+      subtitle: 'Spravedlivé dělení zkušeností ze sezení, na jakékoli kartě',
       footer: 'Tlačítka pro všechny příkazy jsou v handoutu {deck}.',
       overview: {
         heading: 'Přehled',
-        body: 'LazyExperience shromažďuje zkušenostní body získané během seance, rozděluje je mezi družinu a zapisuje je na karty postav. Čte a zapisuje kartu D&D 2024 i starší a jiné karty, využívá družinu Roll20, všímá si poražených tvorů, zvládá nepřítomné hráče a bonusové XP, oznamuje postup na novou úroveň a vede záznam o každé seanci.',
+        body: 'LazyExperience shromažďuje zkušenostní body získané během sezení, rozděluje je mezi družinu a zapisuje je na karty postav. Čte a zapisuje kartu D&D 2024 i starší a jiné karty, využívá družinu Roll20, sleduje poražené tvory, zvládá nepřítomné hráče a bonusové XP, oznamuje postup na novou úroveň a vede záznam o každém sezení.',
       },
       quickStart: {
         heading: 'Rychlý start',
@@ -2063,8 +2105,8 @@ const LazyExperienceMod = (() => {
           'Menu otevřeš zadáním !lazyxp.',
           'Když družina porazí tvora, pokles jeho lišty HP na 0 vyvolá dotaz, zda přidat jeho XP. Můžeš také vybrat žetony a stisknout Poraženi: vybraní.',
           'XP za cokoli jiného přidáš tlačítkem Přidat XP a bonusové XP pro jednu postavu tlačítkem Bonus: vybraní.',
-          'Hráče, kteří seanci zameškali, označ jako Nepřítomen.',
-          'Stiskni Ukončit seanci. Podíl každého se zapíše na jeho kartu, oznámí se a přidá do handoutu Záznam seancí.',
+          'Hráče, kteří sezení zameškali, označ jako Nepřítomen.',
+          'Stiskni Ukončit sezení. Podíl každého se zapíše na jeho kartu, oznámí se a přidá do handoutu Záznam sezení.',
         ],
       },
       commands: {
@@ -2080,8 +2122,8 @@ const LazyExperienceMod = (() => {
         heading: 'Družina',
         points: [
           'Automaticky: když je jakákoli postava v Roll20 (Jumpgate) označena jako Party Member, XP se dělí mezi družinu Roll20; jinak mezi všechny postavy ovládané hráčem.',
-          'Postavy ovládané pouze skupinou "All players", například pomocné žetony, se nepočítají.',
-          'Přidání do družiny a odebrání z družiny zaškrtne nebo odškrtne Party Member u vybraných postav.',
+          'Postavy ovládané pouze skupinou „All players“, například pomocné žetony, se nepočítají.',
+          'Příkazy party add a party remove zaškrtnou nebo odškrtnou Party Member u vybraných postav.',
           'Vynechat odebere postavu z družiny natrvalo; Zahrnout ji vrátí.',
           'Postava ovládaná více hráči se počítá jednou.',
           'Bez XP ponechá familiára, mazlíčka, oře nebo následovníka v družině, ale nedá mu žádné XP: nebere si podíl, nedostává bonus a jeho porážka se nikdy nepočítá jako porážka tvora. Získává XP to vrátí.',
@@ -2090,11 +2132,11 @@ const LazyExperienceMod = (() => {
       splitting: {
         heading: 'Dělení XP',
         points: [
-          'XP seance se dělí počtem podílů: jeden na člena družiny plus případné další podíly.',
-          'Nepřítomné postavy dostanou hodnotu nastavení Podíl nepřítomných (ve výchozím stavu 0 %). Nepřítomnost platí jednu seanci.',
+          'XP sezení se dělí počtem podílů: jeden na člena družiny plus případné další podíly.',
+          'Nepřítomné postavy dostanou hodnotu nastavení Podíl nepřítomných (ve výchozím stavu 0 %). Nepřítomnost platí jedno sezení.',
           'Postava může mít jiný podíl, například 0,5 pro pomocníka.',
-          'Bonusové XP jde vybraným postavám navíc ke svému podílu.',
-          'XP, které nejde rozdělit rovnoměrně, se přenáší do další seance.',
+          'Bonusové XP dostanou vybrané postavy navíc k jejich podílu.',
+          'XP, které nejdou rozdělit rovnoměrně, se přenesou do dalšího sezení.',
           'Při Výplatě XP nastavené na instant se každá odměna rozdělí a vyplatí hned.',
         ],
       },
@@ -2103,10 +2145,10 @@ const LazyExperienceMod = (() => {
         points: [
           'Tvor se počítá jako poražený, když jeho lišta HP klesne na 0, když se nasadí značka poražení, nebo když ho DeathTracker označí za mrtvého.',
           'Zaznamenají se i změny provedené přes TokenMod, kartu nebo jiné Mody pomocí propojeného atributu.',
-          'Počítají se jen žetony postav mimo družinu, které žádný hráč neovládá, a každý žeton jen jednou za seanci.',
+          'Počítají se jen žetony postav mimo družinu, které žádný hráč neovládá, a každý žeton jen jednou za sezení.',
           'XP se berou z karty: hodnota XP tvora nebo jeho úroveň výzvy.',
           'Zeptat se PJ (výchozí) pošle šeptem dotaz s tlačítky Přidat, Jiná hodnota a Ignorovat. Přidávat automaticky dotaz přeskočí.',
-          'Ignorovat nepřidá žádné XP. Když si to rozmyslíš, Přidat a Jiná hodnota fungují až do konce seance.',
+          'Ignorovat nepřidá žádné XP. Když si to rozmyslíš, Přidat a Jiná hodnota fungují až do konce sezení.',
         ],
       },
       levels: {
@@ -2133,8 +2175,8 @@ const LazyExperienceMod = (() => {
         points: [
           'Kartu vyber podle jejího názvu v Nastavení hry. Karty, které nejsou na seznamu, používají běžné názvy polí experience, xp a level, nebo nastav Herní systém na custom.',
           'Otestováno v Roll20 znamená, že se XP zapsaly na tu kartu ve hře Jumpgate, proběhly vlastní výpočty karty a ověřilo se, jak fungují poražení tvorové a oznámení o postupu.',
-          'Karty Beacon, například D&D 2024, vyžadují Mod sandbox v1.5 a Mod je nemůže nastavit na 0 XP.',
-          'Pathfinder 1E se řídí nastavením Postup Pathfinder 1E (střední, pokud ho nezměníte) a zapisuje XP do další úrovně do políčka karty. Postup se může měnit podle úrovně, například rychlý pro úrovně 1 až 3, střední do 13 a pak pomalý. Starfinder používá políčko karty s XP do další úrovně, nebo vlastní tabulku, když je prázdné.',
+          'Karty Beacon, například D&D 2024, vyžadují sandbox Modů v1.5 a Mod je nemůže nastavit na 0 XP.',
+          'Pathfinder 1E se řídí nastavením Postup Pathfinder 1E (střední, pokud ho nezměníš) a zapisuje XP do další úrovně do políčka karty. Postup se může měnit podle úrovně, například rychlý pro úrovně 1 až 3, střední do 13 a pak pomalý. Starfinder používá políčko karty s XP do další úrovně, nebo vlastní tabulku, když je prázdné.',
           'WFRP 4E: každá odměna se přidá jako řádek do seznamu Experience na kartě, ale karta si při testování nepřepočítala součty XP, proto je zkontroluj na kartě.',
           'Savage Worlds, 13th Age, Cosmere a Call of Cthulhu nemají žádné XP, které by Mod mohl zapsat.',
         ],
@@ -2149,7 +2191,7 @@ const LazyExperienceMod = (() => {
       upgrading: {
         heading: 'Přechod z verze 0.1',
         points: [
-          'Nastavení, XP seance a dodatečné XP jednotlivých postav z verze 0.1 se převezmou při prvním spuštění verze 1.0.',
+          'Nastavení, XP sezení a dodatečné XP jednotlivých postav z verze 0.1 se převezmou při prvním spuštění verze 1.0.',
           'Hráči nebo postavy, kteří nebyli aktivní, se z družiny vynechají.',
           'Vlastní název příkazu z verze 0.1 dál funguje.',
           'Staré příkazy dál fungují:',
@@ -2160,7 +2202,7 @@ const LazyExperienceMod = (() => {
       troubleshooting: {
         heading: 'Řešení problémů',
         points: [
-          'Na karty D&D 2024 se nic nezapisuje: zkontroluj, že hra používá Mod sandbox v1.5 (!lazyxp status).',
+          'Na karty D&D 2024 se nic nezapisuje: zkontroluj, že hra používá sandbox Modů v1.5 (!lazyxp status).',
           'Tvor dává 0 XP: jeho karta nemá XP ani úroveň výzvy. Použij Jiná hodnota, nebo !lazyxp kill --xp 100.',
           'Poražení se nezaznamenávají: zkontroluj, že Lišta HP je lišta, která obsahuje životy.',
           '!xp nic nedělá: používá ho jiný Mod pro XP. Použij !lazyxp.',
@@ -2170,9 +2212,9 @@ const LazyExperienceMod = (() => {
         heading: 'Jazyky',
         body: 'Jazyk vybereš příkazem !lazyxp lang. Karty v chatu a handouty se změní okamžitě.',
         switch: 'Klepnutím na kód přepneš na daný jazyk.',
-        colName: 'Jazyk',
-        colNative: 'Vlastní název',
         colCode: 'Kód',
+        colName: 'Jazyk',
+        colNative: 'Název v daném jazyce',
       },
       credits: {
         heading: 'Autoři',
@@ -2185,9 +2227,9 @@ const LazyExperienceMod = (() => {
 
   var localeDa = {
     titles: {
-      help: 'LazyExperience Hjælp',
-      settings: 'LazyExperience Indstillinger',
-      status: 'LazyExperience Status',
+      help: 'Hjælp til LazyExperience',
+      settings: 'Indstillinger for LazyExperience',
+      status: 'Status for LazyExperience',
       roster: 'Gruppen',
       language: 'Sprog',
       levelUp: 'Niveaustigning!',
@@ -2267,14 +2309,14 @@ const LazyExperienceMod = (() => {
         auto: 'Automatisk',
         party: 'Roll20-gruppe',
         players: 'Spillernes karakterer',
-        manual: 'Valgt af spilleder',
+        manual: 'Valgt af spillederen',
       },
-      killMode: { prompt: 'Spørg spilleder', auto: 'Tilføj automatisk', off: 'Fra' },
-      announce: { public: 'Alle', whisper: 'Berørte spillere', gm: 'Kun spilleder', off: 'Fra' },
+      killMode: { prompt: 'Spørg spillederen', auto: 'Tilføj automatisk', off: 'Fra' },
+      announce: { public: 'Alle', whisper: 'Berørte spillere', gm: 'Kun spillederen', off: 'Fra' },
       levelNotice: {
         public: 'Alle',
-        whisper: 'Spilleren og spilleder',
-        gm: 'Kun spilleder',
+        whisper: 'Spilleren og spillederen',
+        gm: 'Kun spillederen',
         off: 'Fra',
       },
       system: { auto: 'Find ud fra arket' },
@@ -2284,6 +2326,15 @@ const LazyExperienceMod = (() => {
         slow: 'Langsomt',
         sheet: 'Arkets felt som indtastet',
       },
+    },
+    systemNames: {
+      swade: 'Savage Worlds (avancementer)',
+      shadowrun5: 'Shadowrun 5E (karma)',
+      shadowrun6: 'Shadowrun 6E (karma)',
+      levelonly: '13th Age, Cosmere og andre ark med kun niveau',
+      cthulhu: 'Call of Cthulhu 7E (ingen XP)',
+      generic: 'Andet ark (almindelige navne)',
+      custom: 'Egne felter',
     },
     settings: {
       language: { label: 'Sprog', desc: 'Sprog til chatkort og handouts.' },
@@ -2301,7 +2352,7 @@ const LazyExperienceMod = (() => {
       },
       pf1Track: {
         label: 'Pathfinder 1E-forløb',
-        desc: "XP-forløbet for niveauer i Pathfinder 1E: fast, medium eller slow, eller forløb der skifter efter niveau, som fast 1-3, medium 4-13, slow 14+. XP til næste niveau skrives i arkets felt. sheet: brug feltet, som GM'en skriver det.",
+        desc: 'XP-forløbet for niveauer i Pathfinder 1E: fast, medium eller slow, eller forløb der skifter efter niveau, som fast 1-3, medium 4-13, slow 14+. XP til næste niveau skrives i arkets felt. sheet: brug feltet, som spillederen skriver det.',
       },
       roster: {
         label: 'Gruppe fra',
@@ -2316,12 +2367,12 @@ const LazyExperienceMod = (() => {
         desc: 'Andele til ledsagere eller lejesvende, som ikke står på et ark. Deres XP udbetales ikke til nogen.',
       },
       nonEarnerTags: {
-        label: 'Ingen XP-mærker',
+        label: 'Mærker for ingen XP',
         desc: 'Karakterer med et af disse journalmærker, adskilt med kommaer, får ingen XP, ligesom dem, der er markeret »Ingen XP«. »Får XP« går forud for et mærke for én karakter. Tom slår mærker fra.',
       },
       killMode: {
         label: 'Besejrede væsener',
-        desc: 'prompt: spørg spilleder, før et væsens XP tilføjes. auto: tilføj med det samme. off: overvåg ikke tokens.',
+        desc: 'prompt: spørg spillederen, før et væsens XP tilføjes. auto: tilføj med det samme. off: overvåg ikke tokens.',
       },
       killBar: {
         label: 'Overvåg HP-bjælke',
@@ -2345,11 +2396,11 @@ const LazyExperienceMod = (() => {
       },
       announce: {
         label: 'XP-beskeder',
-        desc: 'Hvem der ser XP-tildelinger og opsummeringen ved sessionens slutning: public, whisper (berørte spillere og spilleder), gm eller off.',
+        desc: 'Hvem der ser XP-tildelinger og opsummeringen ved sessionens slutning: public, whisper (berørte spillere og spillederen), gm eller off.',
       },
       levelNotice: {
         label: 'Niveaumeddelelser',
-        desc: 'Hvem der ser niveaumeddelelser: public, whisper (spilleren og spilleder), gm eller off.',
+        desc: 'Hvem der ser niveaumeddelelser: public, whisper (spilleren og spillederen), gm eller off.',
       },
       customXp: {
         label: 'Eget XP-felt',
@@ -2370,7 +2421,7 @@ const LazyExperienceMod = (() => {
       },
       showReadyMessage: {
         label: 'Vis klar-beskeden ved start',
-        desc: 'Hvisk et kort med knapperne Menu, Hjælp og Indstillinger til spillederen, hver gang Mod startes. Fra som standard.',
+        desc: "Hvisk et kort med knapperne Menu, Hjælp og Indstillinger til spillederen, hver gang Mod'et starter. Fra som standard.",
       },
     },
     welcome: {
@@ -2378,7 +2429,7 @@ const LazyExperienceMod = (() => {
     },
     ready: {
       body: '{name} er klar.',
-      hint: 'Slå »{setting}« til i indstillingerne for at se et klar-kort, hver gang Mod startes.',
+      hint: "Slå »{setting}« til i indstillingerne for at se et klar-kort, hver gang Mod'et starter.",
     },
     roster: {
       explain: {
@@ -2394,7 +2445,7 @@ const LazyExperienceMod = (() => {
       noXp: '{name} blev besejret, men dets ark har ingen XP-værdi.',
       reason: 'Besejrede {name}',
       result: {
-        prompted: 'spurgt',
+        prompted: 'spillederen spurgt',
         added: 'tilføjet',
         counted: 'allerede talt med i denne session',
         noXp: 'ingen XP på arket: brug --xp',
@@ -2429,18 +2480,18 @@ const LazyExperienceMod = (() => {
       aliasTaken: '{alias} er overladt til {mods}. Brug !lazyxp.',
       migrated:
         'Dine indstillinger, sessions-XP og ekstra XP fra LazyExperience 0.1 er blevet overført.',
-      handouts: 'Handouts til Hjælp, Command Deck og Sessionslog er blevet bygget om.',
+      handouts: 'Handouts Help, Command Deck og Session Log er blevet bygget om.',
       noLog: 'Ingen session er afsluttet endnu, så der er ingen sessionslog.',
       poolAdded: '{xp} XP tilføjet til sessionen.',
       bonusAdded: '{xp} bonus-XP til {names}.',
       killAdded: '{xp} XP for {name} tilføjet til sessionen.',
       killIgnored:
         'Ignoreret: {name}. Der blev ikke tilføjet XP. Tilføj og Andet beløb virker stadig, indtil sessionen slutter.',
-      killGone: 'XP for det nederlag er allerede tilføjet, eller sessionen er slut.',
+      killGone: 'XP for det besejrede væsen er allerede tilføjet, eller sessionen er slut.',
       undone: 'Tog {xp} XP tilbage ({reason}).',
       nothingToUndo: 'Der er intet at fortryde i denne session.',
       nothingToUndoInstant:
-        'De seneste XP er allerede udbetalt. Brug give med et negativt beløb for at rette det.',
+        'Den seneste XP er allerede udbetalt. Brug give med et negativt beløb for at rette det.',
       sessionReset: 'Sessionens XP og bonusser blev ryddet. Intet blev udbetalt.',
       absent: 'Markeret som fraværende i denne session: {names}.',
       present: 'Markeret som til stede: {names}.',
@@ -2458,7 +2509,7 @@ const LazyExperienceMod = (() => {
       sandbox:
         'Nogle karakterer bruger et Beacon-ark (fx D&D 2024), som Mod sandbox kun kan læse og skrive på v1.5. Vælg sandbox v1.5 i spillets Mod-indstillinger.',
       partyLegacy:
-        'Roll20-gruppen er en Jumpgate-funktion; i dette spil har moddet sin egen gruppeliste.',
+        "Roll20-gruppen er en Jumpgate-funktion; i dette spil har Mod'et sin egen gruppeliste.",
       nobodyToPay: 'Ingen er med i gruppen, så {xp} XP gemmes til senere.',
       negativeInstant:
         'XP udbetales med det samme, så der er ingen sessions-XP at trække det fra. Brug give med et negativt beløb for at rette en karakter.',
@@ -2472,7 +2523,7 @@ const LazyExperienceMod = (() => {
       },
     },
     errors: {
-      gmOnly: 'Kun spilleder kan bruge LazyExperience-kommandoer.',
+      gmOnly: 'Kun spillederen kan bruge LazyExperience-kommandoer.',
       failed: 'Noget gik galt: {message}',
       unknownCommand: 'Ukendt kommando "{name}".',
       helpHint: 'Skriv {command} help for at se kommandoerne.',
@@ -2480,7 +2531,7 @@ const LazyExperienceMod = (() => {
       settingsHint: 'Åbn indstillingskortet for at se indstillingerne.',
       badValue: '"{value}" er ikke en gyldig værdi for {name}.',
       badXp: 'Angiv XP som et helt tal, fx 250.',
-      xpTooHigh: 'Det er for mange XP. Du kan højst give {max} ad gangen.',
+      xpTooHigh: 'Det er for meget XP. Du kan højst give {max} ad gangen.',
       badShare: 'Angiv andelen som et tal fra 0 til 10, fx 0,5 eller 50 %.',
       noCharacters: 'Vælg tokens, der står for karakterer, eller brug --ids.',
       noTokens: 'Vælg de besejrede tokens først, eller brug --ids.',
@@ -2532,6 +2583,7 @@ const LazyExperienceMod = (() => {
       handouts: 'Mere i handouts {help} og {deck}.',
     },
     deck: {
+      title: 'Kommandopanel',
       session: 'Session',
       sessionDesc: 'Tilføj XP til sessionen, tjek gruppen, og afslut sessionen.',
       selected: 'Valgte tokens',
@@ -2555,7 +2607,7 @@ const LazyExperienceMod = (() => {
         steps: [
           'Sæt kryds ved Party Member på hver spillerkarakter (i karaktervinduets indstillinger), eller lad være: karakterer styret af spillere bruges.',
           'Skriv !lazyxp for at åbne menuen.',
-          'Når gruppen besejrer et væsen, spørger systemet, om du vil tilføje dets XP, når dets HP-bjælke når 0. Du kan også vælge tokens og trykke på Besejret: Valgte.',
+          'Når gruppen besejrer et væsen, og dets HP-bjælke når 0, bliver du spurgt, om dets XP skal tilføjes. Du kan også vælge tokens og trykke på Besejret: Valgte.',
           'Tilføj XP for alt andet med Tilføj XP, og bonus-XP til én karakter med Bonus: Valgte.',
           'Markér spillere, der missede sessionen, som Fraværende.',
           'Tryk på Afslut session. Alles andel skrives til deres ark, meldes og tilføjes til handouten Sessionslog.',
@@ -2564,7 +2616,7 @@ const LazyExperienceMod = (() => {
       commands: {
         heading: 'Kommandoer',
         intro:
-          'Hver kommando begynder med !lazyxp; {long} virker også, og det gør {short}, så længe intet andet XP-Mod bruger det. Kun spilleder kan bruge dem.',
+          'Hver kommando begynder med !lazyxp; {long} virker også, og det gør {short}, så længe intet andet XP-Mod bruger det. Kun spillederen kan bruge dem.',
         targets:
           "Kommandoer til karakterer bruger de valgte tokens, eller --ids efterfulgt af karakter- eller token-ID'er adskilt af kommaer.",
         colCommand: 'Kommando',
@@ -2575,10 +2627,10 @@ const LazyExperienceMod = (() => {
         points: [
           'Automatisk: når en karakter er afkrydset som Party Member i Roll20 (Jumpgate), deler Roll20-gruppen XP; ellers gør hver karakter, der styres af en spiller, det.',
           'Karakterer, der kun styres af "All players", fx hjælpetokens, tælles ikke med.',
-          'Gruppe tilføj og Gruppe fjern sætter eller fjerner kryds i Party Member for de valgte karakterer.',
+          'Kommandoerne party add og party remove sætter eller fjerner kryds i Party Member for de valgte karakterer.',
           'Udelad tager en karakter ud af gruppen for godt; Tag med sætter den tilbage.',
-          'En karakter, der styres af flere spillere, tæller én gang.',
           'Ingen XP holder en familiar, et kæledyr, et ridedyr eller en følger i gruppen, men giver den ingen XP: den tager ingen andel, får ingen bonus, og dens nederlag tælles aldrig som et væsens. Får XP fortryder det.',
+          'En karakter, der styres af flere spillere, tæller én gang.',
         ],
       },
       splitting: {
@@ -2586,7 +2638,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Sessionens XP deles med antallet af andele: én pr. gruppemedlem plus eventuelle ekstra andele.',
           'Fraværende karakterer får indstillingen Fraværsandel (0 % som standard). Fravær varer én session.',
-          'En karakter kan have en anden andel, fx 0,5 til en hjælper.',
+          'En karakter kan have en anden andel, fx 0,5 til en hjælper (sidekick).',
           'Bonus-XP går til de valgte karakterer oveni deres andel.',
           'XP, der ikke kan deles jævnt, overføres til næste session.',
           'Med Udbetal XP sat til instant deles og udbetales hver tildeling med det samme.',
@@ -2599,7 +2651,7 @@ const LazyExperienceMod = (() => {
           'Ændringer foretaget af TokenMod, af arket eller af andre Mods via den tilknyttede attribut opdages også.',
           'Kun tokens for karakterer uden for gruppen, som ingen spiller styrer, tælles, og hver token kun én gang pr. session.',
           'XP kommer fra arket: væsnets XP-værdi eller dets udfordringsgrad.',
-          'Spørg spilleder (standard) hvisker et spørgsmål med Tilføj, Andet beløb og Ignorer. Tilføj automatisk springer spørgsmålet over.',
+          'Spørg spillederen (standard) hvisker et spørgsmål med Tilføj, Andet beløb og Ignorer. Tilføj automatisk springer spørgsmålet over.',
           'Ignorer tilføjer ingen XP. Hvis du skifter mening, virker Tilføj og Andet beløb stadig, indtil sessionen slutter.',
         ],
       },
@@ -2656,7 +2708,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Der skrives intet til D&D 2024-ark: tjek, at spillet bruger Mod sandbox v1.5 (!lazyxp status).',
           'Et væsen giver 0 XP: dets ark har hverken XP eller udfordringsgrad. Brug Andet beløb, eller !lazyxp kill --xp 100.',
-          'Nederlag opdages ikke: tjek, at HP-bjælke er den bjælke, der indeholder hitpoint.',
+          'Besejrede væsener opdages ikke: tjek, at HP-bjælke er den bjælke, der indeholder hitpoint.',
           '!xp gør ingenting: et andet XP-Mod bruger det. Brug !lazyxp.',
         ],
       },
@@ -2664,9 +2716,9 @@ const LazyExperienceMod = (() => {
         heading: 'Sprog',
         body: 'Vælg sprog med !lazyxp lang. Chatkort og handouts skifter med det samme.',
         switch: 'Klik på en kode for at skifte til det sprog.',
+        colCode: 'Kode',
         colName: 'Sprog',
         colNative: 'Lokalt navn',
-        colCode: 'Kode',
       },
       credits: {
         heading: 'Tak til',
@@ -2684,7 +2736,7 @@ const LazyExperienceMod = (() => {
       status: 'LazyExperience-status',
       roster: 'Groep',
       language: 'Taal',
-      levelUp: 'Niveau omhoog!',
+      levelUp: 'Nieuw niveau!',
       defeated: 'Wezen verslagen',
       xpAwarded: 'Ervaring toegekend',
       sessionEnded: 'Sessie {number} afgelopen',
@@ -2784,6 +2836,16 @@ const LazyExperienceMod = (() => {
         sheet: 'Vak op de sheet zoals ingevuld',
       },
     },
+    // Names of the game system profiles that are not just a sheet's name.
+    systemNames: {
+      swade: 'Savage Worlds (advances)',
+      shadowrun5: 'Shadowrun 5E (karma)',
+      shadowrun6: 'Shadowrun 6E (karma)',
+      levelonly: '13th Age, Cosmere en andere sheets met alleen niveaus',
+      cthulhu: 'Call of Cthulhu 7E (geen XP)',
+      generic: 'Andere sheet (gangbare namen)',
+      custom: 'Eigen velden',
+    },
     settings: {
       language: { label: 'Taal', desc: 'Taal voor chatkaarten en handouts.' },
       payout: {
@@ -2800,7 +2862,7 @@ const LazyExperienceMod = (() => {
       },
       pf1Track: {
         label: 'Pathfinder 1E-traject',
-        desc: 'Het XP-traject voor niveaus in Pathfinder 1E: fast, medium of slow, of trajecten die per niveau wisselen, zoals fast 1-3, medium 4-13, slow 14+. De XP tot het volgende niveau wordt in het vak op de sheet geschreven. sheet: gebruik het vak zoals de GM het invult.',
+        desc: 'Het XP-traject voor niveaus in Pathfinder 1E: fast, medium of slow, of trajecten die per niveau wisselen, zoals fast 1-3, medium 4-13, slow 14+. De XP tot het volgende niveau wordt in het vak op de sheet geschreven. sheet: gebruik het vak zoals de SL het invult.',
       },
       roster: {
         label: 'Groep uit',
@@ -2845,7 +2907,7 @@ const LazyExperienceMod = (() => {
       },
       levelNotice: {
         label: 'Niveaumeldingen',
-        desc: 'Wie meldingen van een niveau omhoog ziet: public, whisper (de speler en SL), gm of off.',
+        desc: 'Wie meldingen over een nieuw niveau ziet: public, whisper (de speler en SL), gm of off.',
       },
       customXp: {
         label: 'Eigen XP-veld',
@@ -2869,7 +2931,7 @@ const LazyExperienceMod = (() => {
       },
       showReadyMessage: {
         label: 'Toon het startbericht bij laden',
-        desc: 'Fluister de SL telkens als de Mod start een kaart met de knoppen Menu, Help en Instellingen. Standaard uit.',
+        desc: 'Fluistert de SL bij elke start van de Mod een kaart met de knoppen Menu, Help en Instellingen. Standaard uit.',
       },
     },
     welcome: {
@@ -2902,7 +2964,7 @@ const LazyExperienceMod = (() => {
     },
     levels: {
       reached: '{name} heeft genoeg XP voor niveau {level}!',
-      sheetButton: 'Gebruik de niveau-omhoogknop op de personagesheet.',
+      sheetButton: 'Gebruik de knop Level Up op de personagesheet.',
       updateSheet: 'Werk het niveau op de personagesheet bij.',
       pf2: 'Verhoog het niveau op de sheet en trek 1.000 af van de XP.',
       spend: 'Geef de XP uit en verhoog het niveau op de sheet.',
@@ -2933,8 +2995,8 @@ const LazyExperienceMod = (() => {
       bonusAdded: '{xp} bonus-XP voor {names}.',
       killAdded: '{xp} XP voor {name} aan de sessie toegevoegd.',
       killIgnored:
-        'Genegeerd: {name}. Er is geen XP toegevoegd. Toevoegen en Ander bedrag werken nog tot het einde van de sessie.',
-      killGone: 'De XP van die overwinning is al toegevoegd, of de sessie is afgelopen.',
+        'Genegeerd: {name}. Er is geen XP toegevoegd. ‘Toevoegen’ en ‘Ander bedrag’ werken nog tot het einde van de sessie.',
+      killGone: 'De XP voor dat wezen is al toegevoegd, of de sessie is afgelopen.',
       undone: '{xp} XP teruggenomen ({reason}).',
       nothingToUndo: 'Er is deze sessie niets om ongedaan te maken.',
       nothingToUndoInstant:
@@ -2956,7 +3018,7 @@ const LazyExperienceMod = (() => {
       sandbox:
         'Sommige personages gebruiken een Beacon-sheet (zoals D&D 2024), die de Mod sandbox alleen op v1.5 kan lezen en schrijven. Kies sandbox v1.5 in de Mod-instellingen van het spel.',
       partyLegacy:
-        'De Roll20-groep is een Jumpgate-functie; in dit spel houdt de mod een eigen groepslijst bij.',
+        'De Roll20-groep is een Jumpgate-functie; in dit spel houdt de Mod een eigen groepslijst bij.',
       nobodyToPay: 'Er zit niemand in de groep, dus {xp} XP wordt bewaard voor later.',
       negativeInstant:
         'XP wordt meteen uitbetaald, dus er is geen sessie-XP om het van af te halen. Gebruik give met een negatief bedrag om een personage te corrigeren.',
@@ -3024,12 +3086,13 @@ const LazyExperienceMod = (() => {
       set: 'Wijzig een instelling.',
       lang: 'Kies de taal.',
       status: 'Toon de sandbox, de commando’s en de gebruikte spelsystemen.',
-      log: 'Link naar de handout Session Log.',
+      log: 'Link naar de handout met het sessielogboek.',
       journal: 'Bouw de handouts opnieuw op.',
       help: 'Toon deze help.',
       handouts: 'Meer in de handouts {help} en {deck}.',
     },
     deck: {
+      title: 'Commandopaneel',
       session: 'Sessie',
       sessionDesc: 'Voeg XP aan de sessie toe, bekijk de groep en rond de sessie af.',
       selected: 'Geselecteerde tokens',
@@ -3046,17 +3109,17 @@ const LazyExperienceMod = (() => {
       footer: 'Knoppen voor alle commando’s staan in de handout {deck}.',
       overview: {
         heading: 'Overzicht',
-        body: 'LazyExperience verzamelt de ervaringspunten die tijdens een sessie zijn verdiend, verdeelt ze over de groep en schrijft ze naar de personagesheets. Het leest en schrijft de D&D 2024-sheet en ook oudere en andere sheets, gebruikt de eigen groep van Roll20, merkt verslagen wezens op, regelt afwezige spelers en bonus-XP, kondigt niveaus omhoog aan en houdt een logboek bij van elke sessie.',
+        body: 'LazyExperience verzamelt de ervaringspunten die tijdens een sessie zijn verdiend, verdeelt ze over de groep en schrijft ze naar de personagesheets. Het leest en schrijft de D&D 2024-sheet en ook oudere en andere sheets, gebruikt de eigen groep van Roll20, merkt verslagen wezens op, regelt afwezige spelers en bonus-XP, meldt nieuwe niveaus en houdt een logboek bij van elke sessie.',
       },
       quickStart: {
         heading: 'Snel aan de slag',
         steps: [
-          'Vink Party Member aan bij elk spelerspersonage (in de instellingen van het personagevenster), of laat het zo: personages die door spelers worden bestuurd, worden gebruikt.',
+          'Vink Party Member aan bij elk spelerspersonage (in de instellingen van het personagevenster), of vink er geen aan: dan worden de personages gebruikt die door spelers worden bestuurd.',
           'Typ !lazyxp om het menu te openen.',
-          'Als de groep een wezen verslaat, vraagt de HP-balk die 0 bereikt of je de XP wilt toevoegen. Je kunt ook tokens selecteren en op Verslagen: geselecteerd drukken.',
-          'Voeg XP voor al het andere toe met XP toevoegen, en bonus-XP voor één personage met Bonus: geselecteerd.',
-          'Markeer spelers die de sessie hebben gemist als Afwezig.',
-          'Druk op Sessie afronden. Ieders aandeel wordt naar de sheets geschreven, aangekondigd en toegevoegd aan de handout Session Log.',
+          'Verslaat de groep een wezen en zakt zijn HP-balk naar 0, dan krijg je de vraag of je de XP wilt toevoegen. Je kunt ook tokens selecteren en op ‘Verslagen: geselecteerd’ drukken.',
+          'Voor al het andere voeg je XP toe met ‘XP toevoegen’, en bonus-XP voor één personage met ‘Bonus: geselecteerd’.',
+          'Markeer spelers die de sessie hebben gemist met ‘Afwezig’.',
+          'Druk op ‘Sessie afronden’. Ieders aandeel wordt naar zijn sheet geschreven, aangekondigd en vastgelegd in de handout met het sessielogboek.',
         ],
       },
       commands: {
@@ -3073,21 +3136,21 @@ const LazyExperienceMod = (() => {
         points: [
           'Automatisch: als een personage in Roll20 (Jumpgate) als Party Member is aangevinkt, deelt de Roll20-groep de XP; anders doet elk personage dat door een speler wordt bestuurd.',
           'Personages die alleen door “Alle spelers” worden bestuurd, zoals hulptokens, tellen niet mee.',
-          'Aan groep toevoegen en Uit groep halen vinken Party Member aan of uit voor de geselecteerde personages.',
-          'Uitsluiten haalt een personage definitief uit de groep; Opnemen zet het terug.',
+          '‘Selectie aan groep toevoegen’ en ‘Selectie verwijderen’ vinken Party Member aan of uit voor de geselecteerde personages.',
+          '‘Uitsluiten’ haalt een personage definitief uit de groep; ‘Opnemen’ zet het terug.',
+          '‘Geen XP’ houdt een familiar, huisdier, rijdier of volgeling in de groep maar geeft het geen XP: het krijgt geen aandeel en geen bonus, en als het verslagen wordt, telt dat nooit als een verslagen wezen. ‘Krijgt XP’ maakt dit ongedaan.',
           'Een personage dat door meerdere spelers wordt bestuurd, telt één keer.',
-          'Geen XP houdt een familiar, huisdier, rijdier of volgeling in de groep maar geeft het geen XP: het krijgt geen aandeel en geen bonus, en zijn nederlaag telt nooit als die van een wezen. Krijgt XP maakt dit ongedaan.',
         ],
       },
       splitting: {
         heading: 'De XP verdelen',
         points: [
           'De sessie-XP wordt gedeeld door het aantal aandelen: één per groepslid, plus eventuele extra aandelen.',
-          'Afwezige personages krijgen de instelling Aandeel afwezigen (standaard 0%). Afwezigheid geldt voor één sessie.',
+          'Afwezige personages krijgen wat de instelling ‘Aandeel afwezigen’ aangeeft (standaard 0%). Afwezigheid geldt maar voor één sessie.',
           'Een personage kan een ander aandeel hebben, zoals 0,5 voor een sidekick.',
           'Bonus-XP gaat naar de gekozen personages bovenop hun aandeel.',
           'XP die niet gelijk te verdelen is, gaat mee naar de volgende sessie.',
-          'Met XP uitbetalen op instant wordt elke toekenning meteen verdeeld en uitbetaald.',
+          'Met ‘XP uitbetalen’ op instant wordt elke toekenning meteen verdeeld en uitbetaald.',
         ],
       },
       kills: {
@@ -3097,21 +3160,21 @@ const LazyExperienceMod = (() => {
           'Wijzigingen door TokenMod, door de sheet of door andere Mods via het gekoppelde attribuut worden ook opgemerkt.',
           'Alleen tokens van personages buiten de groep die door geen enkele speler worden bestuurd, tellen mee, en elke token maar één keer per sessie.',
           'De XP komt van de sheet: de XP-waarde van het wezen, of zijn uitdagingsgraad.',
-          'Vraag de SL (de standaard) fluistert een melding met Toevoegen, Ander bedrag en Negeren. Automatisch toevoegen slaat de melding over.',
-          'Negeren voegt geen XP toe. Als je van gedachten verandert, werken Toevoegen en Ander bedrag nog tot het einde van de sessie.',
+          '‘Vraag de SL’ (de standaard) fluistert een melding met ‘Toevoegen’, ‘Ander bedrag’ en ‘Negeren’. ‘Automatisch toevoegen’ slaat de melding over.',
+          '‘Negeren’ voegt geen XP toe. Als je van gedachten verandert, werken ‘Toevoegen’ en ‘Ander bedrag’ nog tot het einde van de sessie.',
         ],
       },
       levels: {
         heading: 'Niveaustijgingen',
         points: [
           'Nadat de XP is geschreven, controleert LazyExperience de niveautabel van het systeem en meldt het wanneer een personage genoeg XP heeft voor een nieuw niveau.',
-          'Op de D&D 2024-sheet drukt de speler dan op de niveau-omhoogknop van de sheet.',
+          'Op de D&D 2024-sheet drukt de speler dan op de knop Level Up van de sheet.',
         ],
       },
       systems: {
         heading: 'Spelsystemen',
         intro:
-          'LazyExperience kiest een profiel op basis van de sheet van elk personage. Stel Spelsysteem in om er een af te dwingen, of op custom om zelf de velden op te geven.',
+          'LazyExperience kiest een profiel op basis van de sheet van elk personage. Stel ‘Spelsysteem’ in om er een af te dwingen, of op custom om zelf de velden op te geven.',
         colSystem: 'Systeem',
         colId: 'ID',
         colSheets: 'Sheets',
@@ -3126,14 +3189,15 @@ const LazyExperienceMod = (() => {
           'Kies de sheet op naam in de Instellingen van het spel. Sheets die niet in de lijst staan, gebruiken de gangbare veldnamen experience, xp en level, of stel Spelsysteem in op custom.',
           'Getest in Roll20 betekent dat XP in een Jumpgate-spel naar die sheet is geschreven, de eigen berekeningen van de sheet zijn uitgevoerd, en verslagen wezens en niveaumeldingen zijn gecontroleerd.',
           'Beacon-sheets zoals D&D 2024 hebben Mod sandbox v1.5 nodig, en een Mod kan ze niet op 0 XP zetten.',
-          'Pathfinder 1E volgt de instelling Pathfinder 1E-traject (gemiddeld, tenzij je die wijzigt) en schrijft de XP tot het volgende niveau in het vak op de sheet. Het traject kan per niveau wisselen, bijvoorbeeld snel voor niveau 1 tot 3, gemiddeld tot 13 en daarna langzaam. Starfinder gebruikt het vak voor XP tot het volgende niveau op de sheet, of een eigen tabel als het leeg is.',
+          'Pathfinder 1E volgt de instelling ‘Pathfinder 1E-traject’ (gemiddeld, tenzij je die wijzigt) en schrijft de XP tot het volgende niveau in het vak op de sheet. Het traject kan per niveau wisselen, bijvoorbeeld snel voor niveau 1 tot 3, gemiddeld tot 13 en daarna langzaam. Starfinder gebruikt het vak voor XP tot het volgende niveau op de sheet, of een eigen tabel als het leeg is.',
           'WFRP 4E: elke toekenning wordt als rij toegevoegd aan de Experience-lijst van de sheet, maar de sheet herberekende zijn XP-totalen niet tijdens het testen, dus controleer ze op de sheet.',
           'Savage Worlds, 13th Age, Cosmere en Call of Cthulhu hebben geen XP die een Mod kan schrijven.',
         ],
       },
       settings: {
         heading: 'Instellingen',
-        intro: 'Wijzig instellingen op de instellingenkaart, of met !lazyxp set <setting> <value>.',
+        intro:
+          'Wijzig instellingen op de instellingenkaart, of met !lazyxp set <instelling> <waarde>.',
         colKey: 'Instelling',
         colName: 'Naam',
         colDesc: 'Wat het doet',
@@ -3154,7 +3218,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Er wordt niets naar D&D 2024-sheets geschreven: controleer of het spel Mod sandbox v1.5 gebruikt (!lazyxp status).',
           'Een wezen geeft 0 XP: de sheet heeft geen XP of uitdagingsgraad. Gebruik Ander bedrag, of !lazyxp kill --xp 100.',
-          'Verslagen wezens worden niet opgemerkt: controleer of HP-balk de balk is met de hitpoints.',
+          'Verslagen wezens worden niet opgemerkt: controleer of ‘HP-balk’ de balk is met de hitpoints.',
           '!xp doet niets: een andere XP-Mod gebruikt het. Gebruik !lazyxp.',
         ],
       },
@@ -3271,6 +3335,16 @@ const LazyExperienceMod = (() => {
       },
       system: { auto: 'Detect from the sheet' },
       pf1Track: { fast: 'Fast', medium: 'Medium', slow: 'Slow', sheet: 'Sheet box as typed' },
+    },
+    // Names of the game system profiles that are not just a sheet's name.
+    systemNames: {
+      swade: 'Savage Worlds (advances)',
+      shadowrun5: 'Shadowrun 5E (karma)',
+      shadowrun6: 'Shadowrun 6E (karma)',
+      levelonly: '13th Age, Cosmere and other level-only sheets',
+      cthulhu: 'Call of Cthulhu 7E (no XP)',
+      generic: 'Other sheet (common names)',
+      custom: 'Custom fields',
     },
     settings: {
       language: { label: 'Language', desc: 'Language for chat cards and handouts.' },
@@ -3516,6 +3590,7 @@ const LazyExperienceMod = (() => {
       handouts: 'More in the {help} and {deck} handouts.',
     },
     deck: {
+      title: 'Command Deck',
       session: 'Session',
       sessionDesc: 'Add XP to the session, check the party and end the session.',
       selected: 'Selected tokens',
@@ -3663,32 +3738,32 @@ const LazyExperienceMod = (() => {
 
   var localeFi = {
     titles: {
-      help: 'LazyExperience Ohje',
-      settings: 'LazyExperience Asetukset',
-      status: 'LazyExperience Tila',
+      help: 'LazyExperience-ohje',
+      settings: 'LazyExperience-asetukset',
+      status: 'LazyExperience-tila',
       roster: 'Seurue',
       language: 'Kieli',
       levelUp: 'Tasonnousu!',
       defeated: 'Olento kukistettu',
       xpAwarded: 'Kokemus myönnetty',
-      sessionEnded: 'Pelisessio {number} päättyi',
+      sessionEnded: 'Sessio {number} päättyi',
       yourXp: 'Kokemuksesi',
-      pool: 'Session XP',
+      pool: 'XP-potti',
       bonus: 'Bonus-XP',
       undo: 'Kumoa',
-      log: 'Sessiologi',
+      log: 'Sessioloki',
       partyXp: 'Seurueen kokemus',
     },
     menu: {
       session: 'Sessio',
-      pool: 'Session XP',
-      payout: 'Maksettu',
+      pool: 'XP-potti',
+      payout: 'Maksu',
       shares: 'Osuudet',
       perShare: 'XP osuutta kohti',
       party: 'Seurue ({source})',
       noParty: 'Kukaan ei ole vielä seurueessa. Avaa seuruekortti lisätäksesi hahmoja.',
       absentTag: '(poissa)',
-      bonusTag: '(+{xp} bonus)',
+      bonusTag: '(+{xp} bonusta)',
       levelTag: 'Taso {level}',
       shareTag: 'Osuus {share}',
       nonEarnerTag: '(ei XP:tä)',
@@ -3715,7 +3790,7 @@ const LazyExperienceMod = (() => {
       endSession: 'Päätä sessio',
       undo: 'Kumoa',
       show: 'Seurueen XP',
-      log: 'Sessiologi',
+      log: 'Sessioloki',
       absent: 'Poissa',
       present: 'Paikalla',
       share: 'Osuus',
@@ -3767,6 +3842,15 @@ const LazyExperienceMod = (() => {
         slow: 'Hidas',
         sheet: 'Lomakkeen kenttä sellaisenaan',
       },
+    },
+    systemNames: {
+      swade: 'Savage Worlds (edistysaskeleet)',
+      shadowrun5: 'Shadowrun 5E (karma)',
+      shadowrun6: 'Shadowrun 6E (karma)',
+      levelonly: '13th Age, Cosmere ja muut vain tasoa käyttävät lomakkeet',
+      cthulhu: 'Call of Cthulhu 7E (ei XP:tä)',
+      generic: 'Muu lomake (yleiset kenttänimet)',
+      custom: 'Omat kentät',
     },
     settings: {
       language: { label: 'Kieli', desc: 'Chat-korttien ja handoutien kieli.' },
@@ -3852,7 +3936,7 @@ const LazyExperienceMod = (() => {
         desc: 'Kutakin tasoa varten tarvittava XP tasosta 1 alkaen, esimerkiksi 0,300,900,2700. Tyhjä poistaa tasonnousuilmoitukset käytöstä omilla lomakkeilla.',
       },
       showReadyMessage: {
-        label: 'Näytä valmis-viesti käynnistyksessä',
+        label: 'Näytä valmis-kortti käynnistyksessä',
         desc: 'Kuiskaa pelinjohtajalle kortti, jossa on Valikko-, Ohje- ja Asetukset-painikkeet, aina kun Mod käynnistyy. Oletuksena pois.',
       },
     },
@@ -3875,7 +3959,7 @@ const LazyExperienceMod = (() => {
     kills: {
       prompt: '{name} kukistettiin. Lisätäänkö {xp} XP sessioon?',
       noXp: '{name} kukistettiin, mutta sen lomakkeella ei ole XP-arvoa.',
-      reason: 'Kukisti: {name}',
+      reason: 'Kukistettu: {name}',
       result: {
         prompted: 'kysytty',
         added: 'lisätty',
@@ -3886,7 +3970,7 @@ const LazyExperienceMod = (() => {
     },
     levels: {
       reached: '{name} on saanut tarpeeksi XP:tä tasolle {level}!',
-      sheetButton: 'Käytä hahmolomakkeen tasonnousupainiketta.',
+      sheetButton: 'Paina hahmolomakkeen Level Up -painiketta.',
       updateSheet: 'Päivitä taso hahmolomakkeeseen.',
       pf2: 'Nosta taso lomakkeella ja vähennä XP:stä 1 000.',
       spend: 'Käytä XP ja nosta taso lomakkeella.',
@@ -3906,13 +3990,13 @@ const LazyExperienceMod = (() => {
       noXp: 'lomakkeella ei XP:tä',
       next: 'seuraava taso kohdassa {xp}',
     },
-    awardKinds: { pool: 'Session XP', bonus: 'Bonus-XP', give: 'Annettu XP' },
+    awardKinds: { pool: 'XP-potti', bonus: 'Bonus-XP', give: 'Annettu XP' },
     messages: {
       saved: 'Tallennettu.',
-      aliasTaken: '{alias} on jätetty modille {mods}. Käytä !lazyxp.',
+      aliasTaken: '{alias} on jätetty Modille {mods}. Käytä !lazyxp.',
       migrated: 'LazyExperience 0.1:n asetukset, session XP ja lisä-XP on siirretty.',
-      handouts: 'Ohjeen, Command Deckin ja Sessiologin handoutit on rakennettu uudelleen.',
-      noLog: 'Yhtään sessiota ei ole vielä päätetty, joten sessiologia ei ole.',
+      handouts: 'Help-, Command Deck- ja Session Log -handoutit on luotu uudelleen.',
+      noLog: 'Yhtään sessiota ei ole vielä päätetty, joten sessiolokia ei ole.',
       poolAdded: '{xp} XP lisätty sessioon.',
       bonusAdded: '{xp} bonus-XP: {names}.',
       killAdded: '{xp} XP olennosta {name} lisätty sessioon.',
@@ -3938,15 +4022,15 @@ const LazyExperienceMod = (() => {
     },
     warnings: {
       sandbox:
-        'Jotkin hahmot käyttävät Beacon-lomaketta (kuten D&D 2024), jota Mod sandbox voi lukea ja kirjoittaa vain versiossa v1.5. Valitse sandbox v1.5 pelin Mod-asetuksista.',
+        'Jotkin hahmot käyttävät Beacon-lomaketta (kuten D&D 2024), jota Mod-hiekkalaatikko voi lukea ja kirjoittaa vain versiossa v1.5. Valitse hiekkalaatikko v1.5 pelin Mod-asetuksista.',
       partyLegacy:
-        'Roll20-seurue on Jumpgate-ominaisuus; tässä pelissä modi pitää omaa seurueluetteloaan.',
+        'Roll20-seurue on Jumpgate-ominaisuus; tässä pelissä Mod pitää omaa seurueluetteloaan.',
       nobodyToPay: 'Kukaan ei ole seurueessa, joten {xp} XP säilytetään myöhemmäksi.',
       negativeInstant:
         'XP maksetaan heti, joten session XP:tä, josta sen voisi vähentää, ei ole. Korjaa hahmo käyttämällä give-komentoa negatiivisella määrällä.',
       write: {
-        zero: '{name}: lomaketta ei voi asettaa 0 XP:hen modista. Muuta se lomakkeella.',
-        sandbox: '{name}: tämä lomake tarvitsee Mod sandbox v1.5:n XP:n päivittämiseen.',
+        zero: '{name}: lomaketta ei voi asettaa 0 XP:hen Modista. Muuta se lomakkeella.',
+        sandbox: '{name}: tämä lomake tarvitsee Mod-hiekkalaatikon v1.5 XP:n päivittämiseen.',
         xpless: '{name}: tämä pelijärjestelmä ei käytä XP:tä (tai lomake laskee sen itse).',
         noField:
           '{name}: tälle lomakkeelle ei tunneta XP-kenttää. Aseta Pelijärjestelmäksi custom ja nimeä kenttä.',
@@ -3963,13 +4047,13 @@ const LazyExperienceMod = (() => {
       badValue: '"{value}" ei ole kelvollinen arvo asetukselle {name}.',
       badXp: 'Anna XP kokonaislukuna, esimerkiksi 250.',
       xpTooHigh: 'XP:tä on liikaa. Kerralla voi antaa enintään {max}.',
-      badShare: 'Anna osuus lukuna 0–10, esimerkiksi 0,5 tai 50 %.',
+      badShare: 'Anna osuus lukuna 0–10, esimerkiksi 0,5 tai 50%.',
       noCharacters: 'Valitse hahmoja esittävät nappulat tai käytä --ids.',
-      noTokens: 'Valitse ensin kukistetut nappulat tai käytä --ids.',
+      noTokens: 'Valitse ensin kukistettujen olentojen nappulat tai käytä --ids.',
     },
     status: {
       version: 'Versio',
-      sandbox: 'Mod sandbox',
+      sandbox: 'Mod-hiekkalaatikko',
       beacon: 'Beacon-lomakkeet luettavissa',
       commands: 'Komennot',
       profiles: 'Käytössä olevat pelijärjestelmät',
@@ -3977,7 +4061,7 @@ const LazyExperienceMod = (() => {
       handouts: 'Katso handoutit {help} ja {deck}.',
     },
     log: {
-      title: 'Sessiologi',
+      title: 'Sessioloki',
       sessionHeading: 'Sessio {number} — {date}',
       colCharacter: 'Hahmo',
       colXp: 'XP',
@@ -3995,7 +4079,7 @@ const LazyExperienceMod = (() => {
         'Lisää kukistetun olennon XP (kehotteen painike), tarvittaessa toisella määrällä.',
       absent: 'Merkitse valitut hahmot poissaoleviksi tässä sessiossa.',
       present: 'Merkitse valitut hahmot taas paikalla oleviksi.',
-      noxp: 'Merkitse valitut hahmot sellaisiksi, jotka eivät saa XP:tä, kuten tuttavaolennot, lemmikit, ratsut ja seuraajat; earn palauttaa XP:n saannin.',
+      noxp: 'Merkitse valitut hahmot sellaisiksi, jotka eivät saa XP:tä, kuten familiaarit, lemmikit, ratsut ja seuraajat; earn palauttaa XP:n saannin.',
       share: 'Aseta valittujen hahmojen osuus (1 = koko).',
       exclude: 'Jätä hahmoja pois seurueesta tai ota ne takaisin mukaan.',
       undo: 'Ota takaisin viimeisin palkkio, jos sitä ei ole maksettu.',
@@ -4007,13 +4091,14 @@ const LazyExperienceMod = (() => {
       settings: 'Näytä asetuskortti.',
       set: 'Muuta asetusta.',
       lang: 'Valitse kieli.',
-      status: 'Näytä sandbox, komennot ja käytössä olevat pelijärjestelmät.',
-      log: 'Linkki Sessiologi-handoutiin.',
-      journal: 'Rakenna handoutit uudelleen.',
+      status: 'Näytä Mod-hiekkalaatikko, komennot ja käytössä olevat pelijärjestelmät.',
+      log: 'Linkki Sessioloki-handoutiin.',
+      journal: 'Luo handoutit uudelleen.',
       help: 'Näytä tämä ohje.',
       handouts: 'Lisää handouteissa {help} ja {deck}.',
     },
     deck: {
+      title: 'Komentopaneeli',
       session: 'Sessio',
       sessionDesc: 'Lisää XP sessioon, tarkista seurue ja päätä sessio.',
       selected: 'Valitut nappulat',
@@ -4026,27 +4111,27 @@ const LazyExperienceMod = (() => {
     },
     handout: {
       versionLabel: 'Versio',
-      subtitle: 'Session kokemus, jaettuna reilusti, millä lomakkeella tahansa',
+      subtitle: 'Session kokemuspisteet reilusti jaettuina, millä lomakkeella tahansa',
       footer: 'Painikkeet kaikille komennoille ovat handoutissa {deck}.',
       overview: {
         heading: 'Yleiskatsaus',
-        body: 'LazyExperience kerää session aikana ansaitut kokemuspisteet, jakaa ne seurueen kesken ja kirjoittaa ne hahmolomakkeisiin. Se lukee ja kirjoittaa D&D 2024 -lomaketta sekä vanhempia ja muita lomakkeita, käyttää Roll20:n omaa seuruetta, huomaa kukistetut olennot, hoitaa poissaolevat pelaajat ja bonus-XP:n, ilmoittaa tasonnousut ja pitää lokia jokaisesta sessiosta.',
+        body: 'LazyExperience kerää session aikana ansaitut kokemuspisteet, jakaa ne seurueen kesken ja kirjoittaa ne hahmolomakkeisiin. Se lukee ja kirjoittaa D&D 2024 -lomaketta sekä vanhempia ja muita lomakkeita, käyttää Roll20:n omaa seuruetta, tunnistaa kukistetut olennot, hoitaa poissaolevat pelaajat ja bonus-XP:n, ilmoittaa tasonnousut ja pitää lokia jokaisesta sessiosta.',
       },
       quickStart: {
         heading: 'Pikaopas',
         steps: [
-          'Merkitse Party Member jokaiselle pelaajahahmolle (hahmoikkunan asetuksista) tai jätä väliin: pelaajien ohjaamia hahmoja käytetään.',
+          'Merkitse Party Member jokaiselle pelaajahahmolle (hahmoikkunan asetuksista) tai jätä merkitsemättä, jolloin käytetään pelaajien ohjaamia hahmoja.',
           'Kirjoita !lazyxp avataksesi valikon.',
-          'Kun seurue kukistaa olennon, sen HP-palkin saavuttaessa nollan järjestelmä kysyy, lisätäänkö sen XP. Voit myös valita nappuloita ja painaa Kukistettu: Valitut.',
+          'Kun seurue kukistaa olennon ja sen HP-palkki putoaa nollaan, sinulta kysytään, lisätäänkö sen XP. Voit myös valita nappuloita ja painaa Kukistettu: Valitut.',
           'Lisää XP kaikesta muusta painikkeella Lisää XP ja bonus-XP yhdelle hahmolle painikkeella Bonus: Valitut.',
-          'Merkitse sessiosta pois jääneet pelaajat Poissa-tilaan.',
-          'Paina Päätä sessio. Jokaisen osuus kirjoitetaan heidän lomakkeisiinsa, ilmoitetaan ja lisätään Sessiologi-handoutiin.',
+          'Merkitse sessiosta poissa olleet pelaajat painikkeella Poissa.',
+          'Paina Päätä sessio. Jokaisen osuus kirjoitetaan heidän lomakkeisiinsa, ilmoitetaan ja lisätään Sessioloki-handoutiin.',
         ],
       },
       commands: {
         heading: 'Komennot',
         intro:
-          'Jokainen komento alkaa merkinnällä !lazyxp; myös {long} toimii, samoin {short}, kunhan mikään muu XP-modi ei käytä sitä. Vain pelinjohtaja voi käyttää niitä.',
+          'Jokainen komento alkaa merkinnällä !lazyxp; myös {long} toimii, samoin {short}, kunhan mikään muu XP-Mod ei käytä sitä. Vain pelinjohtaja voi käyttää niitä.',
         targets:
           'Hahmoja koskevat komennot käyttävät valittuja nappuloita tai --ids-valitsinta, jota seuraavat pilkuilla erotetut hahmo- tai nappulatunnisteet.',
         colCommand: 'Komento',
@@ -4056,11 +4141,11 @@ const LazyExperienceMod = (() => {
         heading: 'Seurue',
         points: [
           'Automaattinen: kun jokin hahmo on merkitty Party Member -hahmoksi Roll20:ssa (Jumpgate), Roll20-seurue jakaa XP:n; muuten sen jakaa jokainen pelaajan ohjaama hahmo.',
-          'Hahmoja, joita ohjaa vain "All players", kuten apunappuloita, ei lasketa.',
-          'Seurue lisää ja Seurue poista merkitsevät tai poistavat Party Member -merkinnän valituilta hahmoilta.',
+          'Hahmoja, joita ohjaa vain ”All players”, kuten apunappuloita, ei lasketa.',
+          'Komennot party add ja party remove merkitsevät tai poistavat Party Member -merkinnän valituilta hahmoilta.',
           'Jätä pois poistaa hahmon seurueesta pysyvästi; Ota mukaan palauttaa sen.',
           'Usean pelaajan ohjaama hahmo lasketaan kerran.',
-          'Ei XP:tä pitää tuttavaolennon, lemmikin, ratsun tai seuraajan seurueessa mutta ei anna sille XP:tä: se ei vie osuutta eikä saa bonusta, eikä sen kukistumista koskaan lasketa olennon kukistumiseksi. Saa XP:tä kumoaa sen.',
+          'Ei XP:tä pitää familiaarin, lemmikin, ratsun tai seuraajan seurueessa mutta ei anna sille XP:tä: se ei vie osuutta eikä saa bonusta, eikä sen kukistumista koskaan lasketa olennon kukistumiseksi. Saa XP:tä kumoaa sen.',
         ],
       },
       splitting: {
@@ -4068,7 +4153,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Session XP jaetaan osuuksien määrällä: yksi kutakin seurueen jäsentä kohti sekä mahdolliset lisäosuudet.',
           'Poissa olevat hahmot saavat asetuksen Poissaolijan osuus mukaisen osuuden (oletuksena 0 %). Poissaolo kestää yhden session.',
-          'Hahmolla voi olla eri osuus, esimerkiksi 0,5 apuriksi.',
+          'Hahmolla voi olla eri osuus, esimerkiksi 0,5 apurille.',
           'Bonus-XP menee valituille hahmoille osuuden lisäksi.',
           'XP, jota ei voi jakaa tasan, siirtyy seuraavaan sessioon.',
           'Kun Maksa XP on instant, jokainen palkkio jaetaan ja maksetaan heti.',
@@ -4078,7 +4163,7 @@ const LazyExperienceMod = (() => {
         heading: 'Kukistetut olennot',
         points: [
           'Olento lasketaan kukistetuksi, kun sen HP-palkki putoaa nollaan, kun kukistettu-merkki asetetaan tai kun DeathTracker merkitsee sen kuolleeksi.',
-          'TokenModin, lomakkeen tai muiden modien linkitetyn attribuutin kautta tekemät muutokset huomataan myös.',
+          'TokenModin, lomakkeen tai muiden Modien linkitetyn attribuutin kautta tekemät muutokset huomataan myös.',
           'Vain sellaisten seurueen ulkopuolisten hahmojen nappulat lasketaan, joita ei ohjaa yksikään pelaaja, ja kukin nappula vain kerran sessiossa.',
           'XP tulee lomakkeelta: olennon XP-arvo tai sen haastetaso.',
           'Kysy pelinjohtajalta (oletus) kuiskaa kehotteen, jossa on Lisää, Muu määrä ja Ohita. Lisää automaattisesti ohittaa kehotteen.',
@@ -4086,10 +4171,10 @@ const LazyExperienceMod = (() => {
         ],
       },
       levels: {
-        heading: 'Tason nousut',
+        heading: 'Tasonnousut',
         points: [
           'XP:n kirjoittamisen jälkeen LazyExperience tarkistaa järjestelmän tasotaulukon ja ilmoittaa, kun hahmolla on tarpeeksi XP:tä uuteen tasoon.',
-          'D&D 2024 -lomakkeella pelaaja painaa sitten lomakkeen tasonnousupainiketta.',
+          'D&D 2024 -lomakkeella pelaaja painaa sitten lomakkeen Level Up -painiketta.',
         ],
       },
       systems: {
@@ -4109,10 +4194,10 @@ const LazyExperienceMod = (() => {
         points: [
           'Valitse lomake sen nimellä pelin Asetuksista. Luettelossa olemattomat lomakkeet käyttävät yleisiä kenttänimiä experience, xp ja level, tai aseta Pelijärjestelmä arvoon custom.',
           'Testattu Roll20:ssa tarkoittaa, että XP kirjoitettiin kyseiseen lomakkeeseen Jumpgate-pelissä, lomakkeen omat laskutoimitukset suoritettiin ja kukistetut olennot sekä tasonnousuilmoitukset tarkistettiin.',
-          'Beacon-lomakkeet kuten D&D 2024 tarvitsevat Mod sandbox v1.5:n, eikä Modi voi asettaa niitä 0 XP:hen.',
+          'Beacon-lomakkeet kuten D&D 2024 tarvitsevat Mod-hiekkalaatikon v1.5, eikä Mod voi asettaa niitä 0 XP:hen.',
           'Pathfinder 1E noudattaa Pathfinder 1E -eteneminen-asetusta (keskinopea, ellet muuta sitä) ja kirjoittaa seuraavan tason XP:n lomakkeen kenttään. Eteneminen voi vaihtua tason mukaan, esimerkiksi nopea tasoilla 1–3, keskinopea tasolle 13 asti ja sen jälkeen hidas. Starfinder käyttää lomakkeen seuraavan tason XP-kenttää, tai omaa taulukkoaan, kun kenttä on tyhjä.',
           'WFRP 4E: jokainen palkinto lisätään riviksi lomakkeen Experience-luetteloon, mutta lomake ei laskenut XP-summiaan uudelleen testauksessa, joten tarkista ne lomakkeelta.',
-          'Savage Worlds, 13th Age, Cosmere ja Call of Cthulhu eivät käytä XP:tä, jonka Modi voisi kirjoittaa.',
+          'Savage Worlds, 13th Age, Cosmere ja Call of Cthulhu eivät käytä XP:tä, jonka Mod voisi kirjoittaa.',
         ],
       },
       settings: {
@@ -4136,24 +4221,24 @@ const LazyExperienceMod = (() => {
       troubleshooting: {
         heading: 'Vianetsintä',
         points: [
-          'D&D 2024 -lomakkeisiin ei kirjoiteta mitään: tarkista, että peli käyttää Mod sandbox v1.5:tä (!lazyxp status).',
+          'D&D 2024 -lomakkeisiin ei kirjoiteta mitään: tarkista, että peli käyttää Mod-hiekkalaatikkoa v1.5 (!lazyxp status).',
           'Olento antaa 0 XP: sen lomakkeella ei ole XP:tä eikä haastetasoa. Käytä Muu määrä -painiketta tai !lazyxp kill --xp 100.',
           'Kukistuksia ei huomata: tarkista, että HP-palkki on se palkki, joka sisältää osumapisteet.',
-          '!xp ei tee mitään: toinen XP-modi käyttää sitä. Käytä !lazyxp.',
+          '!xp ei tee mitään: toinen XP-Mod käyttää sitä. Käytä !lazyxp.',
         ],
       },
       languages: {
         heading: 'Kielet',
         body: 'Valitse kieli komennolla !lazyxp lang. Chat-kortit ja handoutit vaihtuvat heti.',
         switch: 'Napsauta koodia vaihtaaksesi siihen kieleen.',
+        colCode: 'Koodi',
         colName: 'Kieli',
         colNative: 'Nimi omalla kielellä',
-        colCode: 'Koodi',
       },
       credits: {
         heading: 'Kiitokset',
         original: 'Luonut',
-        maintainer: 'Uudelleenkirjoittanut ja ylläpitäjä',
+        maintainer: 'Uudelleen kirjoittanut ja ylläpitää',
         support: 'Vikailmoitukset ja ideat ovat tervetulleita Roll20-foorumille.',
       },
     },
@@ -4185,7 +4270,7 @@ const LazyExperienceMod = (() => {
       perShare: 'PX par part',
       party: 'Groupe ({source})',
       noParty:
-        'Personne n’est encore dans le groupe. Ouvrez la fiche Groupe pour ajouter des personnages.',
+        'Personne n’est encore dans le groupe. Ouvrez la carte Groupe pour ajouter des personnages.',
       absentTag: '(absent)',
       bonusTag: '(+{xp} de bonus)',
       levelTag: 'Niveau {level}',
@@ -4235,7 +4320,7 @@ const LazyExperienceMod = (() => {
       reason: 'Raison (facultatif)',
       share: 'Part (1 = complète, 0,5 = moitié)',
       confirmEnd: 'Terminer la séance et distribuer les PX ?',
-      trackPlan: 'Progressions et le niveau où chacune commence',
+      trackPlan: 'Progressions et niveau de départ de chacune',
     },
     options: {
       yesNo: { yes: 'Oui', no: 'Non' },
@@ -4266,6 +4351,16 @@ const LazyExperienceMod = (() => {
         slow: 'Lente',
         sheet: 'Case de la fiche telle que saisie',
       },
+    },
+    // Names of the game system profiles that are not just a sheet's name.
+    systemNames: {
+      swade: 'Savage Worlds (progressions)',
+      shadowrun5: 'Shadowrun 5E (karma)',
+      shadowrun6: 'Shadowrun 6E (karma)',
+      levelonly: '13th Age, Cosmere et autres fiches à niveau seul',
+      cthulhu: 'Call of Cthulhu 7E (sans PX)',
+      generic: 'Autre fiche (noms courants)',
+      custom: 'Champs personnalisés',
     },
     settings: {
       language: { label: 'Langue', desc: 'Langue des cartes de chat et des handouts.' },
@@ -4346,8 +4441,8 @@ const LazyExperienceMod = (() => {
         desc: 'Champ de la fiche pour les PX que vaut une créature.',
       },
       customNpcCr: {
-        label: 'Champ de dangerosité personnalisé',
-        desc: 'Champ de la fiche pour l’indice de dangerosité d’une créature, utilisé quand elle n’a pas de valeur de PX.',
+        label: 'Champ de FP personnalisé',
+        desc: 'Champ de la fiche pour le facteur de puissance (FP) d’une créature, utilisé quand elle n’a pas de valeur de PX.',
       },
       customLevels: {
         label: 'Table de niveaux personnalisée',
@@ -4359,7 +4454,7 @@ const LazyExperienceMod = (() => {
       },
     },
     welcome: {
-      body: 'Merci d’avoir installé {name}. Ouvrez la fiche Groupe pour vérifier qui se partage les PX, puis utilisez le menu pendant la partie.',
+      body: 'Merci d’avoir installé {name}. Ouvrez la carte Groupe pour vérifier qui se partage les PX, puis utilisez le menu pendant la partie.',
     },
     ready: {
       body: '{name} est prêt.',
@@ -4416,13 +4511,13 @@ const LazyExperienceMod = (() => {
       migrated:
         'Vos réglages, les PX de séance et les PX supplémentaires de LazyExperience 0.1 ont été repris.',
       handouts: 'Les handouts Help, Command Deck et Session Log ont été reconstruits.',
-      noLog: 'Aucune séance n’est encore terminée, donc il n’y a pas de Session Log.',
+      noLog: 'Aucune séance n’est encore terminée, il n’y a donc pas encore de journal de séance.',
       poolAdded: '{xp} PX ajoutés à la séance.',
       bonusAdded: '{xp} PX bonus pour {names}.',
       killAdded: '{xp} PX pour {name} ajoutés à la séance.',
       killIgnored:
-        'Ignoré : {name}. Aucun PX n’a été ajouté. Ajouter et Autre montant fonctionnent encore jusqu’à la fin de la séance.',
-      killGone: 'Les PX de cette victoire ont déjà été ajoutés, ou sa séance est terminée.',
+        'Ignoré : {name}. Aucun PX n’a été ajouté. « Ajouter » et « Autre montant » restent utilisables jusqu’à la fin de la séance.',
+      killGone: 'Les PX de cette créature vaincue ont déjà été ajoutés, ou la séance est terminée.',
       undone: '{xp} PX retirés ({reason}).',
       nothingToUndo: 'Il n’y a rien à annuler pendant cette séance.',
       nothingToUndoInstant:
@@ -4514,12 +4609,13 @@ const LazyExperienceMod = (() => {
       set: 'Modifie un réglage.',
       lang: 'Choisit la langue.',
       status: 'Affiche le sandbox, les commandes et les systèmes de jeu utilisés.',
-      log: 'Lien vers le handout Session Log.',
+      log: 'Lien vers le handout du journal de séance.',
       journal: 'Reconstruit les handouts.',
       help: 'Affiche cette aide.',
       handouts: 'Plus de détails dans les handouts {help} et {deck}.',
     },
     deck: {
+      title: 'Tableau de commandes',
       session: 'Séance',
       sessionDesc: 'Ajoutez des PX à la séance, vérifiez le groupe et terminez la séance.',
       selected: 'Pions sélectionnés',
@@ -4542,18 +4638,18 @@ const LazyExperienceMod = (() => {
       quickStart: {
         heading: 'Démarrage rapide',
         steps: [
-          'Cochez Party Member sur chaque personnage joueur (dans les réglages de la fenêtre du personnage), ou laissez tel quel : les personnages contrôlés par des joueurs sont utilisés.',
+          'Cochez Party Member sur chaque personnage joueur (dans les réglages de la fenêtre du personnage), ou n’en cochez aucun : les personnages contrôlés par des joueurs seront alors utilisés.',
           'Tapez !lazyxp pour ouvrir le menu.',
-          'Quand le groupe vainc une créature, sa jauge de PV qui atteint 0 vous demande s’il faut ajouter ses PX. Vous pouvez aussi sélectionner des pions et appuyer sur Vaincus : sélection.',
-          'Ajoutez des PX pour tout le reste avec Ajouter des PX, et des PX bonus pour un personnage avec Bonus : sélection.',
-          'Marquez Absent les joueurs qui ont manqué la séance.',
-          'Appuyez sur Terminer la séance. La part de chacun est écrite sur sa fiche, annoncée et ajoutée au handout Session Log.',
+          'Quand le groupe vainc une créature et que sa jauge de PV tombe à 0, on vous demande s’il faut ajouter ses PX. Vous pouvez aussi sélectionner des pions et appuyer sur « Vaincus : sélection ».',
+          'Pour tout le reste, ajoutez des PX avec « Ajouter des PX », et des PX bonus pour un seul personnage avec « Bonus : sélection ».',
+          'Marquez comme « Absent » les joueurs qui ont manqué la séance.',
+          'Appuyez sur « Terminer la séance ». La part de chacun est écrite sur sa fiche, annoncée et consignée dans le handout du journal de séance.',
         ],
       },
       commands: {
         heading: 'Commandes',
         intro:
-          'Chaque commande commence par !lazyxp; {long} fonctionne aussi, et {short} également tant qu’aucun autre Mod de PX ne l’utilise. Seul le MJ peut les utiliser.',
+          'Chaque commande commence par !lazyxp ; {long} fonctionne aussi, et {short} également tant qu’aucun autre Mod de PX ne l’utilise. Seul le MJ peut les utiliser.',
         targets:
           'Les commandes pour les personnages utilisent les pions sélectionnés, ou --ids suivi d’identifiants de personnages ou de pions séparés par des virgules.',
         colCommand: 'Commande',
@@ -4564,21 +4660,21 @@ const LazyExperienceMod = (() => {
         points: [
           'Automatique : quand un personnage est coché Party Member dans Roll20 (Jumpgate), le groupe Roll20 se partage les PX ; sinon, c’est chaque personnage contrôlé par un joueur.',
           'Les personnages contrôlés uniquement par « Tous les joueurs », comme les pions d’aide, ne sont pas comptés.',
-          'Ajouter au groupe et Retirer du groupe cochent ou décochent Party Member pour les personnages sélectionnés.',
-          'Exclure retire définitivement un personnage du groupe ; Inclure le remet.',
+          '« Ajouter la sélection au groupe » et « Retirer la sélection » cochent ou décochent Party Member pour les personnages sélectionnés.',
+          '« Exclure » retire durablement un personnage du groupe ; « Inclure » l’y remet.',
+          '« Sans PX » garde un familier, un animal de compagnie, une monture ou un suivant dans le groupe sans lui donner de PX : il ne prend aucune part, ne reçoit aucun bonus, et s’il est vaincu, il n’est jamais compté comme une créature. « Gagne des PX » annule cela.',
           'Un personnage contrôlé par plusieurs joueurs ne compte qu’une fois.',
-          'Sans PX garde un familier, un animal de compagnie, une monture ou un suivant dans le groupe sans lui donner de PX : il ne prend aucune part, ne reçoit aucun bonus, et sa défaite n’est jamais comptée comme celle d’une créature. Gagne des PX annule cela.',
         ],
       },
       splitting: {
         heading: 'Partage des PX',
         points: [
           'Les PX de la séance sont divisés par le nombre de parts : une par membre du groupe, plus les parts supplémentaires.',
-          'Les personnages absents reçoivent le réglage Part des absents (0 % par défaut). L’absence dure une séance.',
+          'Les personnages absents reçoivent la fraction fixée par le réglage « Part des absents » (0 % par défaut). L’absence ne vaut que pour une séance.',
           'Un personnage peut avoir une part différente, par exemple 0.5 pour un acolyte.',
           'Les PX bonus vont aux personnages choisis, en plus de leur part.',
           'Les PX qui ne se divisent pas équitablement sont reportés à la séance suivante.',
-          'Avec le versement des PX réglé sur instant, chaque attribution est partagée et versée immédiatement.',
+          'Si « Versement des PX » est réglé sur instant, chaque attribution est partagée et versée immédiatement.',
         ],
       },
       kills: {
@@ -4587,9 +4683,9 @@ const LazyExperienceMod = (() => {
           'Une créature est considérée comme vaincue quand sa jauge de PV tombe à 0, quand le marqueur de défaite est posé, ou quand DeathTracker la marque comme morte.',
           'Les changements faits par TokenMod, par la fiche ou par d’autres Mods via l’attribut lié sont aussi repérés.',
           'Seuls les pions de personnages hors du groupe qu’aucun joueur ne contrôle sont comptés, et chaque pion une seule fois par séance.',
-          'Les PX viennent de la fiche : la valeur de PX de la créature, ou son indice de dangerosité.',
-          'Demander au MJ (par défaut) envoie en chuchotement une invite avec Ajouter, Autre montant et Ignorer. Ajouter automatiquement évite l’invite.',
-          'Ignorer n’ajoute aucun PX. Si vous changez d’avis, Ajouter et Autre montant fonctionnent encore jusqu’à la fin de la séance.',
+          'Les PX viennent de la fiche : la valeur de PX de la créature, ou son facteur de puissance.',
+          '« Demander au MJ » (par défaut) chuchote une invite avec « Ajouter », « Autre montant » et « Ignorer ». « Ajouter automatiquement » saute l’invite.',
+          '« Ignorer » n’ajoute aucun PX. Si vous changez d’avis, « Ajouter » et « Autre montant » restent utilisables jusqu’à la fin de la séance.',
         ],
       },
       levels: {
@@ -4602,7 +4698,7 @@ const LazyExperienceMod = (() => {
       systems: {
         heading: 'Systèmes de jeu',
         intro:
-          'LazyExperience choisit un profil d’après la fiche de chaque personnage. Réglez le système de jeu pour en imposer un, ou sur custom pour nommer vous-même les champs.',
+          'LazyExperience choisit un profil d’après la fiche de chaque personnage. Réglez « Système de jeu » pour en imposer un, ou sur custom pour nommer vous-même les champs.',
         colSystem: 'Système',
         colId: 'ID',
         colSheets: 'Fiches',
@@ -4617,7 +4713,7 @@ const LazyExperienceMod = (() => {
           'Choisissez la fiche par son nom dans les Réglages de la partie. Les fiches non listées utilisent les noms de champ courants experience, xp et level, ou réglez le système de jeu sur custom.',
           'Testé dans Roll20 signifie que des PX ont été écrits sur cette fiche dans une partie Jumpgate, que les calculs propres à la fiche ont tourné, et que les créatures vaincues et les annonces de niveau ont été vérifiées.',
           'Les fiches Beacon comme D&D 2024 nécessitent Mod sandbox v1.5, et un Mod ne peut pas les mettre à 0 PX.',
-          'Pathfinder 1E suit le paramètre Progression Pathfinder 1E (moyenne sauf si vous le changez) et écrit les PX pour le niveau suivant dans la case de la fiche. La progression peut changer selon le niveau, par exemple rapide pour les niveaux 1 à 3, moyenne jusqu’au 13 et lente ensuite. Starfinder utilise la case de PX pour le niveau suivant de la fiche, ou sa propre table quand elle est vide.',
+          'Pathfinder 1E suit le réglage « Progression Pathfinder 1E » (moyenne sauf si vous le changez) et écrit les PX pour le niveau suivant dans la case de la fiche. La progression peut changer selon le niveau, par exemple rapide pour les niveaux 1 à 3, moyenne jusqu’au 13 et lente ensuite. Starfinder utilise la case de PX pour le niveau suivant de la fiche, ou sa propre table quand elle est vide.',
           'WFRP 4E : chaque attribution est ajoutée comme une ligne dans la liste Experience de la fiche, mais lors des tests la fiche n’a pas recalculé ses totaux de PX ; vérifiez-les sur la fiche.',
           'Savage Worlds, 13th Age, Cosmere et Call of Cthulhu n’ont pas de PX qu’un Mod puisse écrire.',
         ],
@@ -4631,7 +4727,7 @@ const LazyExperienceMod = (() => {
         colDesc: 'Ce qu’il fait',
       },
       upgrading: {
-        heading: 'Passer de la version 0.1',
+        heading: 'Mise à niveau depuis la 0.1',
         points: [
           'Les réglages, les PX de séance et les PX supplémentaires par personnage de la 0.1 sont repris au premier démarrage de la 1.0.',
           'Les joueurs ou personnages qui n’étaient pas actifs sont exclus du groupe.',
@@ -4645,8 +4741,8 @@ const LazyExperienceMod = (() => {
         heading: 'Dépannage',
         points: [
           'Rien n’est écrit sur les fiches D&D 2024 : vérifiez que la partie utilise Mod sandbox v1.5 (!lazyxp status).',
-          'Une créature donne 0 PX : sa fiche n’a ni PX ni indice de dangerosité. Utilisez Autre montant, ou !lazyxp kill --xp 100.',
-          'Les victoires ne sont pas repérées : vérifiez que la jauge de PV est bien celle qui contient les points de vie.',
+          'Une créature donne 0 PX : sa fiche n’a ni PX ni facteur de puissance. Utilisez Autre montant, ou !lazyxp kill --xp 100.',
+          'Les créatures vaincues ne sont pas repérées : vérifiez que « Jauge de PV » désigne bien la jauge qui contient les points de vie.',
           '!xp ne fait rien : un autre Mod de PX l’utilise. Utilisez !lazyxp.',
         ],
       },
@@ -4729,7 +4825,7 @@ const LazyExperienceMod = (() => {
       exclude: 'Ausschließen',
       noXp: 'Keine EP',
       earnXp: 'Erhält EP',
-      include: 'Einschließen',
+      include: 'Aufnehmen',
       partyAdd: 'Auswahl zur Gruppe hinzufügen',
       partyRemove: 'Auswahl entfernen',
       addKill: '{xp} EP hinzufügen',
@@ -4743,7 +4839,7 @@ const LazyExperienceMod = (() => {
       reason: 'Grund (optional)',
       share: 'Anteil (1 = voll, 0,5 = halb)',
       confirmEnd: 'Die Sitzung beenden und die EP verteilen?',
-      trackPlan: 'Geschwindigkeiten und die Stufe, ab der jede gilt',
+      trackPlan: 'Aufstiegsgeschwindigkeiten und die Stufe, ab der jede gilt',
     },
     options: {
       yesNo: { yes: 'Ja', no: 'Nein' },
@@ -4770,6 +4866,16 @@ const LazyExperienceMod = (() => {
         sheet: 'Bogenfeld wie eingetragen',
       },
     },
+    // Names of the game system profiles that are not just a sheet's name.
+    systemNames: {
+      swade: 'Savage Worlds (Steigerungen)',
+      shadowrun5: 'Shadowrun 5E (Karma)',
+      shadowrun6: 'Shadowrun 6E (Karma)',
+      levelonly: '13th Age, Cosmere und andere Bögen nur mit Stufe',
+      cthulhu: 'Call of Cthulhu 7E (keine EP)',
+      generic: 'Anderer Bogen (übliche Feldnamen)',
+      custom: 'Eigene Felder',
+    },
     settings: {
       language: { label: 'Sprache', desc: 'Sprache für Chatkarten und Handouts.' },
       payout: {
@@ -4777,7 +4883,7 @@ const LazyExperienceMod = (() => {
         desc: 'end: Die EP sammeln sich im Sitzungspool und werden am Ende der Sitzung verteilt. instant: Jede Vergabe wird sofort aufgeteilt und ausgezahlt.',
       },
       updateSheets: {
-        label: 'Charakterbögen aktualisieren',
+        label: 'Bögen aktualisieren',
         desc: 'Schreibt die EP in die Charakterbögen. Ist die Option aus, werden die Summen nur verkündet.',
       },
       system: {
@@ -4786,7 +4892,7 @@ const LazyExperienceMod = (() => {
       },
       pf1Track: {
         label: 'Pathfinder-1E-Aufstieg',
-        desc: 'Die Aufstiegsgeschwindigkeit für Pathfinder-1E-Stufenaufstiege: fast, medium oder slow, oder Geschwindigkeiten, die je nach Stufe wechseln, etwa fast 1-3, medium 4-13, slow 14+. Die EP bis zur nächsten Stufe werden in das Feld des Bogens geschrieben. sheet: das Feld so verwenden, wie die SL es einträgt.',
+        desc: 'Die Aufstiegsgeschwindigkeit für Pathfinder-1E-Stufenaufstiege: fast, medium oder slow, oder Geschwindigkeiten, die je nach Stufe wechseln, etwa fast 1-3, medium 4-13, slow 14+. Die EP bis zur nächsten Stufe werden in das Feld des Bogens geschrieben. sheet: das Feld so verwenden, wie der SL es einträgt.',
       },
       roster: {
         label: 'Gruppe aus',
@@ -4858,7 +4964,7 @@ const LazyExperienceMod = (() => {
       },
       showReadyMessage: {
         label: 'Bereit-Meldung beim Laden anzeigen',
-        desc: 'Flüstert der SL bei jedem Start der Mod eine Karte mit den Schaltflächen Menü, Hilfe und Einstellungen. Standardmäßig aus.',
+        desc: 'Flüstert dem SL bei jedem Start des Mods eine Karte mit den Schaltflächen Menü, Hilfe und Einstellungen. Standardmäßig aus.',
       },
     },
     welcome: {
@@ -4866,21 +4972,21 @@ const LazyExperienceMod = (() => {
     },
     ready: {
       body: '{name} ist bereit.',
-      hint: 'Aktiviere „{setting}“ in den Einstellungen, um bei jedem Start der Mod eine Bereit-Karte zu sehen.',
+      hint: 'Aktiviere „{setting}“ in den Einstellungen, um bei jedem Start des Mods eine Bereit-Karte zu sehen.',
     },
     roster: {
       explain: {
         party: 'Charaktere, bei denen in Roll20 Party Member angehakt ist, teilen sich die EP.',
         players:
           'Von einem Spieler gesteuerte Charaktere teilen sich die EP. Hake bei Charakteren Party Member an, um stattdessen die Roll20-Gruppe zu verwenden.',
-        manual: 'Nur Charaktere, die du einschließt, teilen sich die EP.',
+        manual: 'Nur Charaktere, die du aufnimmst, teilen sich die EP.',
       },
       selectHint:
         'Wähle zuerst Spielfiguren aus, um sie zur Gruppe hinzuzufügen oder zu entfernen.',
     },
     kills: {
       prompt: '{name} wurde besiegt. {xp} EP zur Sitzung hinzufügen?',
-      noXp: '{name} wurde besiegt, aber sein Bogen hat keinen EP-Wert.',
+      noXp: '{name} wurde besiegt, aber der Bogen enthält keinen EP-Wert.',
       reason: '{name} besiegt',
       result: {
         prompted: 'nachgefragt',
@@ -4904,7 +5010,8 @@ const LazyExperienceMod = (() => {
     end: {
       nothing: 'In dieser Sitzung wurden keine EP vergeben.',
       playerLine: '{name} erhält in dieser Sitzung {xp} EP.',
-      playerLineTotal: '{name} erhält in dieser Sitzung {xp} EP, insgesamt also {total} EP.',
+      playerLineTotal:
+        '{name} erhält in dieser Sitzung {xp} EP und hat damit insgesamt {total} EP.',
       levelLine: '{name} hat Stufe {level} erreicht.',
       remainder:
         '{xp} EP ließen sich nicht gleichmäßig aufteilen und werden in die nächste Sitzung übernommen.',
@@ -4916,16 +5023,16 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'Sitzungs-EP', bonus: 'Bonus-EP', give: 'Vergebene EP' },
     messages: {
       saved: 'Gespeichert.',
-      aliasTaken: '{alias} ist {mods} überlassen. Verwende !lazyxp.',
+      aliasTaken: '{alias} bleibt {mods} überlassen. Verwende !lazyxp.',
       migrated:
         'Deine Einstellungen, Sitzungs-EP und zusätzlichen EP aus LazyExperience 0.1 wurden übernommen.',
       handouts: 'Die Handouts Help, Command Deck und Session Log wurden neu aufgebaut.',
-      noLog: 'Es wurde noch keine Sitzung beendet, daher gibt es kein Session Log.',
+      noLog: 'Es wurde noch keine Sitzung beendet, daher gibt es noch kein Sitzungsprotokoll.',
       poolAdded: '{xp} EP zur Sitzung hinzugefügt.',
       bonusAdded: '{xp} Bonus-EP für {names}.',
       killAdded: '{xp} EP für {name} zur Sitzung hinzugefügt.',
       killIgnored:
-        'Ignoriert: {name}. Es wurden keine EP hinzugefügt. Hinzufügen und Anderer Betrag funktionieren weiterhin, bis die Sitzung endet.',
+        'Ignoriert: {name}. Es wurden keine EP hinzugefügt. „EP hinzufügen“ und „Anderer Betrag“ funktionieren noch, bis die Sitzung endet.',
       killGone: 'Die EP für diesen Sieg wurden bereits hinzugefügt, oder die Sitzung ist beendet.',
       undone: '{xp} EP zurückgenommen ({reason}).',
       nothingToUndo: 'In dieser Sitzung gibt es nichts rückgängig zu machen.',
@@ -5019,12 +5126,13 @@ const LazyExperienceMod = (() => {
       set: 'Ändert eine Einstellung.',
       lang: 'Wählt die Sprache.',
       status: 'Zeigt Sandbox, Befehle und verwendete Spielsysteme.',
-      log: 'Link zum Handout Session Log.',
+      log: 'Verlinkt das Handout mit dem Sitzungsprotokoll.',
       journal: 'Baut die Handouts neu auf.',
       help: 'Zeigt diese Hilfe.',
       handouts: 'Mehr in den Handouts {help} und {deck}.',
     },
     deck: {
+      title: 'Befehlsdeck',
       session: 'Sitzung',
       sessionDesc: 'EP zur Sitzung hinzufügen, die Gruppe prüfen und die Sitzung beenden.',
       selected: 'Ausgewählte Spielfiguren',
@@ -5038,7 +5146,7 @@ const LazyExperienceMod = (() => {
     },
     handout: {
       versionLabel: 'Version',
-      subtitle: 'Sitzungserfahrung, fair aufgeteilt, auf jedem Charakterbogen',
+      subtitle: 'EP pro Sitzung, fair aufgeteilt, auf jedem Charakterbogen',
       footer: 'Schaltflächen für alle Befehle findest du im Handout {deck}.',
       overview: {
         heading: 'Überblick',
@@ -5047,18 +5155,18 @@ const LazyExperienceMod = (() => {
       quickStart: {
         heading: 'Schnellstart',
         steps: [
-          'Hake bei jedem Spielercharakter Party Member an (in den Einstellungen des Charakterfensters) oder lass es bleiben: Dann werden von Spielern gesteuerte Charaktere verwendet.',
+          'Hake bei jedem Spielercharakter Party Member an (in den Einstellungen des Charakterfensters) oder lass es weg: Dann zählen alle von Spielern gesteuerten Charaktere.',
           'Gib !lazyxp ein, um das Menü zu öffnen.',
-          'Wenn die Gruppe eine Kreatur besiegt, fragt dich ihr auf 0 fallender TP-Balken, ob ihre EP hinzugefügt werden sollen. Du kannst auch Spielfiguren auswählen und Besiegt: Auswahl drücken.',
-          'Füge EP für alles andere mit EP hinzufügen hinzu und Bonus-EP für einen Charakter mit Bonus: Auswahl.',
-          'Markiere Spieler, die die Sitzung verpasst haben, als Abwesend.',
-          'Drücke Sitzung beenden. Der Anteil jedes Spielers wird in seinen Bogen geschrieben, verkündet und dem Handout Session Log hinzugefügt.',
+          'Besiegt die Gruppe eine Kreatur und fällt ihr TP-Balken auf 0, wirst du gefragt, ob ihre EP hinzugefügt werden sollen. Du kannst auch Spielfiguren auswählen und „Besiegt: Auswahl“ drücken.',
+          'EP für alles andere vergibst du mit „EP hinzufügen“, Bonus-EP für einen einzelnen Charakter mit „Bonus: Auswahl“.',
+          'Markiere Spieler, die die Sitzung verpasst haben, mit „Abwesend“.',
+          'Drücke „Sitzung beenden“. Jeder Anteil wird auf den Bogen geschrieben, verkündet und im Sitzungsprotokoll-Handout festgehalten.',
         ],
       },
       commands: {
         heading: 'Befehle',
         intro:
-          'Jeder Befehl beginnt mit !lazyxp; {long} funktioniert ebenfalls, ebenso {short}, solange kein anderer EP-Mod es verwendet. Nur der SL kann sie nutzen.',
+          'Jeder Befehl beginnt mit !lazyxp; {long} funktioniert ebenfalls, ebenso {short}, solange kein anderer EP-Mod ihn verwendet. Nur der SL kann sie nutzen.',
         targets:
           'Befehle für Charaktere verwenden die ausgewählten Spielfiguren oder --ids gefolgt von durch Kommas getrennten Charakter- oder Spielfigur-IDs.',
         colCommand: 'Befehl',
@@ -5069,21 +5177,21 @@ const LazyExperienceMod = (() => {
         points: [
           'Automatisch: Ist in Roll20 (Jumpgate) irgendein Charakter als Party Member angehakt, teilt sich die Roll20-Gruppe die EP; andernfalls jeder von einem Spieler gesteuerte Charakter.',
           'Charaktere, die nur von „Allen Spielern“ gesteuert werden, etwa Hilfsfiguren, werden nicht mitgezählt.',
-          'Gruppe hinzufügen und Gruppe entfernen haken Party Member für die ausgewählten Charaktere an oder ab.',
-          'Ausschließen nimmt einen Charakter dauerhaft aus der Gruppe; Einschließen holt ihn zurück.',
+          '„Auswahl zur Gruppe hinzufügen“ und „Auswahl entfernen“ haken Party Member für die ausgewählten Charaktere an oder ab.',
+          '„Ausschließen“ nimmt einen Charakter dauerhaft aus der Gruppe; „Aufnehmen“ holt ihn zurück.',
+          '„Keine EP“ lässt einen Vertrauten, ein Haustier, ein Reittier oder einen Gefolgsmann in der Gruppe, gibt ihm aber keine EP: Er erhält keinen Anteil und keinen Bonus, und wird er besiegt, zählt das nie als besiegte Kreatur. „Erhält EP“ macht das rückgängig.',
           'Ein Charakter, der von mehreren Spielern gesteuert wird, zählt nur einmal.',
-          'Keine EP behält einen Vertrauten, ein Haustier, ein Reittier oder einen Gefolgsmann in der Gruppe, gibt ihm aber keine EP: Er erhält keinen Anteil und keinen Bonus, und seine Niederlage zählt nie als die einer Kreatur. Erhält EP macht das rückgängig.',
         ],
       },
       splitting: {
         heading: 'Die EP aufteilen',
         points: [
           'Die Sitzungs-EP werden durch die Anzahl der Anteile geteilt: einer pro Gruppenmitglied plus eventuelle zusätzliche Anteile.',
-          'Abwesende Charaktere erhalten die Einstellung Anteil für Abwesende (standardmäßig 0 %). Abwesenheit gilt für eine Sitzung.',
+          'Abwesende Charaktere erhalten so viel, wie die Einstellung „Anteil für Abwesende“ vorgibt (standardmäßig 0 %). Die Abwesenheit gilt nur für eine Sitzung.',
           'Ein Charakter kann einen anderen Anteil haben, zum Beispiel 0.5 für einen Gefährten.',
           'Bonus-EP gehen zusätzlich zu ihrem Anteil an die gewählten Charaktere.',
           'EP, die sich nicht gleichmäßig teilen lassen, werden in die nächste Sitzung übernommen.',
-          'Ist EP auszahlen auf instant gestellt, wird jede Vergabe sofort aufgeteilt und ausgezahlt.',
+          'Steht „EP auszahlen“ auf instant, wird jede Vergabe sofort aufgeteilt und ausgezahlt.',
         ],
       },
       kills: {
@@ -5093,8 +5201,8 @@ const LazyExperienceMod = (() => {
           'Änderungen durch TokenMod, den Bogen oder andere Mods über das verknüpfte Attribut werden ebenfalls bemerkt.',
           'Nur Spielfiguren von Charakteren außerhalb der Gruppe, die kein Spieler steuert, werden gezählt, und jede Spielfigur nur einmal pro Sitzung.',
           'Die EP stammen aus dem Bogen: dem EP-Wert der Kreatur oder ihrem Herausforderungsgrad.',
-          'SL fragen (die Voreinstellung) flüstert eine Abfrage mit Hinzufügen, Anderer Betrag und Ignorieren. Automatisch hinzufügen überspringt die Abfrage.',
-          'Ignorieren fügt keine EP hinzu. Wenn du es dir anders überlegst, funktionieren Hinzufügen und Anderer Betrag weiterhin, bis die Sitzung endet.',
+          '„SL fragen“ (die Voreinstellung) flüstert eine Abfrage mit „EP hinzufügen“, „Anderer Betrag“ und „Ignorieren“. „Automatisch hinzufügen“ überspringt die Abfrage.',
+          '„Ignorieren“ fügt keine EP hinzu. Wenn du es dir anders überlegst, funktionieren „EP hinzufügen“ und „Anderer Betrag“ noch, bis die Sitzung endet.',
         ],
       },
       levels: {
@@ -5107,7 +5215,7 @@ const LazyExperienceMod = (() => {
       systems: {
         heading: 'Spielsysteme',
         intro:
-          'LazyExperience wählt ein Profil anhand des Bogens jedes Charakters. Stelle das Spielsystem ein, um eines zu erzwingen, oder auf custom, um die Felder selbst zu benennen.',
+          'LazyExperience wählt ein Profil anhand des Bogens jedes Charakters. Stelle „Spielsystem“ ein, um eines zu erzwingen, oder auf custom, um die Felder selbst zu benennen.',
         colSystem: 'System',
         colId: 'ID',
         colSheets: 'Bögen',
@@ -5122,7 +5230,7 @@ const LazyExperienceMod = (() => {
           'Wähle den Bogen über seinen Namen in den Einstellungen des Spiels. Nicht aufgeführte Bögen verwenden die gängigen Feldnamen experience, xp und level, oder stelle das Spielsystem auf custom.',
           'In Roll20 getestet heißt: In einem Jumpgate-Spiel wurden EP auf diesen Bogen geschrieben, die eigenen Berechnungen des Bogens liefen, und besiegte Kreaturen sowie Stufenaufstiegs-Hinweise wurden geprüft.',
           'Beacon-Bögen wie D&D 2024 benötigen Mod sandbox v1.5, und ein Mod kann sie nicht auf 0 EP setzen.',
-          'Pathfinder 1E folgt der Einstellung Pathfinder-1E-Aufstieg (mittel, solange du sie nicht änderst) und schreibt die EP bis zur nächsten Stufe in das Feld des Bogens. Die Geschwindigkeit kann je nach Stufe wechseln, etwa schnell für die Stufen 1 bis 3, mittel bis 13 und danach langsam. Starfinder nutzt das Feld des Bogens für die EP bis zur nächsten Stufe, oder seine eigene Tabelle, wenn es leer ist.',
+          'Pathfinder 1E folgt der Einstellung „Pathfinder-1E-Aufstieg“ (mittel, solange du sie nicht änderst) und schreibt die EP bis zur nächsten Stufe in das Feld des Bogens. Die Geschwindigkeit kann je nach Stufe wechseln, etwa schnell für die Stufen 1 bis 3, mittel bis 13 und danach langsam. Starfinder nutzt das Feld des Bogens für die EP bis zur nächsten Stufe, oder seine eigene Tabelle, wenn es leer ist.',
           'WFRP 4E: Jede Vergabe wird als Zeile in die Experience-Liste des Bogens eingetragen, aber der Bogen hat seine EP-Summen beim Testen nicht neu berechnet; prüfe sie daher auf dem Bogen.',
           'Savage Worlds, 13th Age, Cosmere und Call of Cthulhu haben keine EP, die ein Mod schreiben könnte.',
         ],
@@ -5136,7 +5244,7 @@ const LazyExperienceMod = (() => {
         colDesc: 'Was sie tut',
       },
       upgrading: {
-        heading: 'Update von 0.1',
+        heading: 'Umstieg von 0.1',
         points: [
           'Einstellungen, Sitzungs-EP und zusätzliche EP pro Charakter aus 0.1 werden beim ersten Start von 1.0 übernommen.',
           'Spieler oder Charaktere, die nicht aktiv waren, werden aus der Gruppe ausgeschlossen.',
@@ -5151,7 +5259,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Es wird nichts in D&D-2024-Bögen geschrieben: Prüfe, ob das Spiel Mod sandbox v1.5 verwendet (!lazyxp status).',
           'Eine Kreatur gibt 0 EP: Ihr Bogen hat weder EP noch Herausforderungsgrad. Nutze Anderer Betrag oder !lazyxp kill --xp 100.',
-          'Siege werden nicht bemerkt: Prüfe, ob der TP-Balken der Balken mit den Trefferpunkten ist.',
+          'Besiegte Kreaturen werden nicht bemerkt: Prüfe, ob „TP-Balken“ der Balken mit den Trefferpunkten ist.',
           '!xp tut nichts: Ein anderer EP-Mod verwendet es. Nutze !lazyxp.',
         ],
       },
@@ -5164,7 +5272,7 @@ const LazyExperienceMod = (() => {
         colCode: 'Code',
       },
       credits: {
-        heading: 'Danksagung',
+        heading: 'Mitwirkende',
         original: 'Erstellt von',
         maintainer: 'Neu geschrieben und gepflegt von',
         support: 'Fehlermeldungen und Ideen sind im Roll20-Forum willkommen.',
@@ -5193,7 +5301,7 @@ const LazyExperienceMod = (() => {
     menu: {
       session: 'Συνεδρία',
       pool: 'XP συνεδρίας',
-      payout: 'Πληρώθηκε',
+      payout: 'Πληρωμή',
       shares: 'Μερίδια',
       perShare: 'XP ανά μερίδιο',
       party: 'Ομάδα ({source})',
@@ -5241,7 +5349,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Άλλο ποσό',
       ignore: 'Παράβλεψη',
       trackPlan: 'Μικτή',
-      hideReady: 'Απόκρυψη στη φόρτωση',
+      hideReady: 'Απόκρυψη στην εκκίνηση',
     },
     prompts: {
       xp: 'XP',
@@ -5279,6 +5387,15 @@ const LazyExperienceMod = (() => {
         slow: 'Αργός',
         sheet: 'Πλαίσιο φύλλου όπως συμπληρώθηκε',
       },
+    },
+    systemNames: {
+      swade: 'Savage Worlds (βελτιώσεις)',
+      shadowrun5: 'Shadowrun 5E (κάρμα)',
+      shadowrun6: 'Shadowrun 6E (κάρμα)',
+      levelonly: '13th Age, Cosmere και άλλα φύλλα μόνο με επίπεδο',
+      cthulhu: 'Call of Cthulhu 7E (χωρίς XP)',
+      generic: 'Άλλο φύλλο (κοινά ονόματα πεδίων)',
+      custom: 'Προσαρμοσμένα πεδία',
     },
     settings: {
       language: { label: 'Γλώσσα', desc: 'Γλώσσα για τις κάρτες συνομιλίας και τα handouts.' },
@@ -5367,7 +5484,7 @@ const LazyExperienceMod = (() => {
         desc: 'Τα XP που χρειάζονται για κάθε επίπεδο, από το επίπεδο 1, π.χ. 0,300,900,2700. Αν μείνει κενό, οι ειδοποιήσεις νέου επιπέδου απενεργοποιούνται για τα προσαρμοσμένα φύλλα.',
       },
       showReadyMessage: {
-        label: 'Εμφάνιση μηνύματος ετοιμότητας κατά τη φόρτωση',
+        label: 'Εμφάνιση κάρτας ετοιμότητας στην εκκίνηση',
         desc: 'Στέλνει ψιθυριστά στον GM μια κάρτα με τα κουμπιά Μενού, Βοήθεια και Ρυθμίσεις κάθε φορά που ξεκινά το Mod. Ανενεργό από προεπιλογή.',
       },
     },
@@ -5401,7 +5518,7 @@ const LazyExperienceMod = (() => {
     },
     levels: {
       reached: 'Ο/Η {name} έχει αρκετά XP για το επίπεδο {level}!',
-      sheetButton: 'Χρησιμοποιήστε το κουμπί αύξησης επιπέδου στο φύλλο χαρακτήρα.',
+      sheetButton: 'Πατήστε το κουμπί Level Up στο φύλλο χαρακτήρα.',
       updateSheet: 'Ενημερώστε το επίπεδο στο φύλλο χαρακτήρα.',
       pf2: 'Αυξήστε το επίπεδο στο φύλλο και αφαιρέστε 1.000 από τα XP.',
       spend: 'Ξοδέψτε τα XP και αυξήστε το επίπεδο στο φύλλο.',
@@ -5415,7 +5532,7 @@ const LazyExperienceMod = (() => {
       playerLine: 'Ο/Η {name} κερδίζει {xp} XP σε αυτή τη συνεδρία.',
       playerLineTotal: 'Ο/Η {name} κερδίζει {xp} XP σε αυτή τη συνεδρία, συνολικά {total} XP.',
       levelLine: 'Ο/Η {name} έφτασε στο επίπεδο {level}.',
-      remainder: 'Τα {xp} XP δεν μοιράστηκαν ακριβώς και μεταφέρονται στην επόμενη συνεδρία.',
+      remainder: 'Τα {xp} XP δεν μοιράζονταν ισόποσα και μεταφέρονται στην επόμενη συνεδρία.',
     },
     show: {
       noXp: 'δεν υπάρχουν XP στο φύλλο',
@@ -5454,15 +5571,15 @@ const LazyExperienceMod = (() => {
     },
     warnings: {
       sandbox:
-        'Ορισμένοι χαρακτήρες χρησιμοποιούν φύλλο Beacon (όπως το D&D 2024), το οποίο το Mod sandbox μπορεί να διαβάσει και να γράψει μόνο στην έκδοση v1.5. Επιλέξτε Mod sandbox v1.5 στις ρυθμίσεις Mod του παιχνιδιού.',
+        'Ορισμένοι χαρακτήρες χρησιμοποιούν φύλλο Beacon (όπως το D&D 2024), το οποίο το sandbox των Mod μπορεί να διαβάσει και να γράψει μόνο στην έκδοση v1.5. Επιλέξτε sandbox v1.5 στις ρυθμίσεις Mod του παιχνιδιού.',
       partyLegacy:
-        'Η ομάδα του Roll20 είναι δυνατότητα του Jumpgate· σε αυτό το παιχνίδι το mod κρατά τη δική του λίστα ομάδας.',
+        'Η ομάδα του Roll20 είναι δυνατότητα του Jumpgate· σε αυτό το παιχνίδι το Mod κρατά τη δική του λίστα ομάδας.',
       nobodyToPay: 'Δεν υπάρχει κανείς στην ομάδα, οπότε τα {xp} XP φυλάσσονται για αργότερα.',
       negativeInstant:
         'Τα XP πληρώνονται αμέσως, οπότε δεν υπάρχουν XP συνεδρίας από τα οποία να αφαιρεθούν. Χρησιμοποιήστε το give με αρνητικό ποσό για να διορθώσετε έναν χαρακτήρα.',
       write: {
         zero: '{name}: το φύλλο δεν μπορεί να οριστεί στα 0 XP από ένα Mod. Αλλάξτε το στο ίδιο το φύλλο.',
-        sandbox: '{name}: αυτό το φύλλο χρειάζεται Mod sandbox v1.5 για να ενημερωθούν τα XP.',
+        sandbox: '{name}: αυτό το φύλλο χρειάζεται sandbox των Mod v1.5 για να ενημερωθούν τα XP.',
         xpless:
           '{name}: αυτό το σύστημα παιχνιδιού δεν χρησιμοποιεί XP (ή το φύλλο τα υπολογίζει μόνο του).',
         noField:
@@ -5482,11 +5599,11 @@ const LazyExperienceMod = (() => {
       xpTooHigh: 'Τα XP είναι πάρα πολλά. Μπορείτε να δώσετε έως {max} κάθε φορά.',
       badShare: 'Δώστε το μερίδιο ως αριθμό από 0 έως 10, π.χ. 0.5 ή 50%.',
       noCharacters: 'Επιλέξτε tokens που αντιπροσωπεύουν χαρακτήρες ή χρησιμοποιήστε --ids.',
-      noTokens: 'Επιλέξτε πρώτα τα tokens που νικήθηκαν ή χρησιμοποιήστε --ids.',
+      noTokens: 'Επιλέξτε πρώτα τα tokens των πλασμάτων που νικήθηκαν ή χρησιμοποιήστε --ids.',
     },
     status: {
       version: 'Έκδοση',
-      sandbox: 'Mod sandbox',
+      sandbox: 'Sandbox των Mod',
       beacon: 'Αναγνώσιμα φύλλα Beacon',
       commands: 'Εντολές',
       profiles: 'Συστήματα παιχνιδιού σε χρήση',
@@ -5525,13 +5642,14 @@ const LazyExperienceMod = (() => {
       settings: 'Εμφανίζει την κάρτα ρυθμίσεων.',
       set: 'Αλλάζει μια ρύθμιση.',
       lang: 'Επιλογή γλώσσας.',
-      status: 'Εμφανίζει το sandbox, τις εντολές και τα συστήματα παιχνιδιού σε χρήση.',
+      status: 'Εμφανίζει το sandbox των Mod, τις εντολές και τα συστήματα παιχνιδιού σε χρήση.',
       log: 'Σύνδεσμος προς το handout του αρχείου συνεδριών.',
       journal: 'Ξαναδημιουργεί τα handouts.',
       help: 'Εμφανίζει αυτή τη βοήθεια.',
       handouts: 'Περισσότερα στα handouts {help} και {deck}.',
     },
     deck: {
+      title: 'Πίνακας εντολών',
       session: 'Συνεδρία',
       sessionDesc: 'Προσθέστε XP στη συνεδρία, ελέγξτε την ομάδα και λήξτε τη συνεδρία.',
       selected: 'Επιλεγμένα tokens',
@@ -5545,18 +5663,18 @@ const LazyExperienceMod = (() => {
     },
     handout: {
       versionLabel: 'Έκδοση',
-      subtitle: 'Η εμπειρία της συνεδρίας, μοιρασμένη δίκαια, σε οποιοδήποτε φύλλο',
+      subtitle: 'Δίκαιο μοίρασμα της εμπειρίας κάθε συνεδρίας, σε οποιοδήποτε φύλλο',
       footer: 'Κουμπιά για κάθε εντολή υπάρχουν στο handout {deck}.',
       overview: {
         heading: 'Επισκόπηση',
-        body: 'Το LazyExperience συγκεντρώνει τους πόντους εμπειρίας που κερδίζονται κατά τη διάρκεια μιας συνεδρίας, τους μοιράζει στην ομάδα και τους γράφει στα φύλλα χαρακτήρων. Διαβάζει και γράφει το φύλλο D&D 2024 καθώς και παλαιότερα και άλλα φύλλα, χρησιμοποιεί τη δική του ομάδα του Roll20, εντοπίζει τα πλάσματα που νικήθηκαν, διαχειρίζεται τους απόντες παίκτες και τα μπόνους XP, ανακοινώνει τις ανόδους επιπέδου και κρατά αρχείο κάθε συνεδρίας.',
+        body: 'Το LazyExperience συγκεντρώνει τους πόντους εμπειρίας που κερδίζονται κατά τη διάρκεια μιας συνεδρίας, τους μοιράζει στην ομάδα και τους γράφει στα φύλλα χαρακτήρων. Διαβάζει και γράφει το φύλλο D&D 2024 καθώς και παλαιότερα και άλλα φύλλα, χρησιμοποιεί την ενσωματωμένη ομάδα του Roll20, εντοπίζει τα πλάσματα που νικήθηκαν, διαχειρίζεται τους απόντες παίκτες και τα μπόνους XP, ανακοινώνει τις ανόδους επιπέδου και κρατά αρχείο κάθε συνεδρίας.',
       },
       quickStart: {
         heading: 'Γρήγορη εκκίνηση',
         steps: [
           'Επιλέξτε Party Member σε κάθε χαρακτήρα παίκτη (στις ρυθμίσεις του παραθύρου χαρακτήρα) ή παραλείψτε το: χρησιμοποιούνται οι χαρακτήρες που ελέγχονται από παίκτες.',
           'Πληκτρολογήστε !lazyxp για να ανοίξει το μενού.',
-          'Όταν η ομάδα νικά ένα πλάσμα, η μπάρα HP του που φτάνει στο 0 σας ρωτά αν θα προστεθούν τα XP του. Μπορείτε επίσης να επιλέξετε tokens και να πατήσετε «Νικήθηκαν: επιλεγμένα».',
+          'Όταν η ομάδα νικά ένα πλάσμα και η μπάρα HP του φτάνει στο 0, σας ρωτά αν θα προστεθούν τα XP του. Μπορείτε επίσης να επιλέξετε tokens και να πατήσετε «Νικήθηκαν: επιλεγμένα».',
           'Προσθέστε XP για οτιδήποτε άλλο με «Προσθήκη XP» και μπόνους XP για έναν χαρακτήρα με «Μπόνους: επιλεγμένα».',
           'Σημειώστε τους παίκτες που έλειψαν από τη συνεδρία ως «Απών».',
           'Πατήστε «Λήξη συνεδρίας». Το μερίδιο του καθενός γράφεται στο φύλλο του, ανακοινώνεται και προστίθεται στο handout του αρχείου συνεδριών.',
@@ -5565,7 +5683,7 @@ const LazyExperienceMod = (() => {
       commands: {
         heading: 'Εντολές',
         intro:
-          'Κάθε εντολή ξεκινά με !lazyxp; λειτουργεί και το {long}, όπως και το {short} όσο δεν το χρησιμοποιεί άλλο Mod XP. Μπορεί να τις χρησιμοποιήσει μόνο ο GM.',
+          'Κάθε εντολή ξεκινά με !lazyxp· λειτουργεί και το {long}, όπως και το {short} όσο δεν το χρησιμοποιεί άλλο Mod XP. Μπορεί να τις χρησιμοποιήσει μόνο ο GM.',
         targets:
           'Οι εντολές για χαρακτήρες χρησιμοποιούν τα επιλεγμένα tokens ή το --ids ακολουθούμενο από IDs χαρακτήρων ή tokens χωρισμένα με κόμματα.',
         colCommand: 'Εντολή',
@@ -5575,9 +5693,9 @@ const LazyExperienceMod = (() => {
         heading: 'Η ομάδα',
         points: [
           'Αυτόματα: όταν οποιοσδήποτε χαρακτήρας έχει επιλεγεί ως Party Member στο Roll20 (Jumpgate), τα XP μοιράζονται στην ομάδα του Roll20· διαφορετικά, σε κάθε χαρακτήρα που ελέγχεται από παίκτη.',
-          'Οι χαρακτήρες που ελέγχονται μόνο από «All players», όπως τα tokens βοηθητικού χαρακτήρα, δεν υπολογίζονται.',
-          'Οι ενέργειες προσθήκης και αφαίρεσης από την ομάδα επιλέγουν ή αποεπιλέγουν το Party Member για τους επιλεγμένους χαρακτήρες.',
-          'Το «Εξαίρεση» βγάζει έναν χαρακτήρα από την ομάδα μόνιμα· το «Συμπερίληψη» τον επαναφέρει.',
+          'Οι χαρακτήρες που ελέγχονται μόνο από «All players», όπως τα βοηθητικά tokens, δεν υπολογίζονται.',
+          'Οι εντολές party add και party remove επιλέγουν ή αποεπιλέγουν το Party Member για τους επιλεγμένους χαρακτήρες.',
+          'Η «Εξαίρεση» βγάζει έναν χαρακτήρα από την ομάδα μόνιμα· η «Συμπερίληψη» τον επαναφέρει.',
           'Ένας χαρακτήρας που ελέγχεται από πολλούς παίκτες μετράει μία φορά.',
           'Το «Χωρίς XP» κρατά ένα οικείο πνεύμα, κατοικίδιο, ζώο ίππευσης ή ακόλουθο στην ομάδα αλλά δεν του δίνει XP: δεν παίρνει μερίδιο ούτε μπόνους, και η ήττα του δεν μετρά ποτέ ως ήττα πλάσματος. Το «Κερδίζει XP» το αναιρεί.',
         ],
@@ -5605,10 +5723,10 @@ const LazyExperienceMod = (() => {
         ],
       },
       levels: {
-        heading: 'Ανεβάσματα επιπέδου',
+        heading: 'Άνοδος επιπέδου',
         points: [
           'Μετά την εγγραφή των XP, το LazyExperience ελέγχει τον πίνακα επιπέδων του συστήματος και ανακοινώνει όταν ένας χαρακτήρας έχει αρκετά XP για νέο επίπεδο.',
-          'Στο φύλλο D&D 2024, ο παίκτης πατά στη συνέχεια το κουμπί αύξησης επιπέδου του φύλλου.',
+          'Στο φύλλο D&D 2024, ο παίκτης πατά στη συνέχεια το κουμπί Level Up του φύλλου.',
         ],
       },
       systems: {
@@ -5628,7 +5746,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Επιλέξτε το φύλλο με το όνομά του στις Ρυθμίσεις του παιχνιδιού. Τα φύλλα που δεν αναφέρονται χρησιμοποιούν τα κοινά ονόματα πεδίων experience, xp και level, ή ορίστε το Σύστημα παιχνιδιού σε custom.',
           'Το «Δοκιμάστηκε στο Roll20» σημαίνει ότι γράφτηκαν XP σε εκείνο το φύλλο σε παιχνίδι Jumpgate, εκτελέστηκαν οι δικοί του υπολογισμοί και ελέγχθηκαν τα πλάσματα που νικήθηκαν και οι ειδοποιήσεις νέου επιπέδου.',
-          'Τα φύλλα Beacon, όπως το D&D 2024, χρειάζονται Mod sandbox v1.5 και ένα Mod δεν μπορεί να τα ορίσει στα 0 XP.',
+          'Τα φύλλα Beacon, όπως το D&D 2024, χρειάζονται sandbox των Mod v1.5 και ένα Mod δεν μπορεί να τα ορίσει στα 0 XP.',
           'Το Pathfinder 1E ακολουθεί τη ρύθμιση Ρυθμός Pathfinder 1E (μέτριος, αν δεν την αλλάξετε) και γράφει τα XP για το επόμενο επίπεδο στο πλαίσιο του φύλλου. Ο ρυθμός μπορεί να αλλάζει ανά επίπεδο, για παράδειγμα γρήγορος για τα επίπεδα 1 έως 3, μέτριος έως το 13 και αργός μετά. Το Starfinder χρησιμοποιεί το πλαίσιο XP για το επόμενο επίπεδο του φύλλου, ή τον δικό του πίνακα όταν είναι κενό.',
           'WFRP 4E: κάθε απονομή προστίθεται ως γραμμή στη λίστα Experience του φύλλου, αλλά στις δοκιμές το φύλλο δεν ξαναυπολόγισε τα σύνολα XP του, γι’ αυτό ελέγξτε τα στο φύλλο.',
           'Στα Savage Worlds, 13th Age, Cosmere και Call of Cthulhu δεν υπάρχουν XP για να γράψει ένα Mod.',
@@ -5655,7 +5773,7 @@ const LazyExperienceMod = (() => {
       troubleshooting: {
         heading: 'Αντιμετώπιση προβλημάτων',
         points: [
-          'Δεν γράφεται τίποτα στα φύλλα D&D 2024: ελέγξτε ότι το παιχνίδι χρησιμοποιεί Mod sandbox v1.5 (!lazyxp status).',
+          'Δεν γράφεται τίποτα στα φύλλα D&D 2024: ελέγξτε ότι το παιχνίδι χρησιμοποιεί sandbox των Mod v1.5 (!lazyxp status).',
           'Ένα πλάσμα δίνει 0 XP: το φύλλο του δεν έχει XP ή βαθμό πρόκλησης. Χρησιμοποιήστε το «Άλλο ποσό» ή !lazyxp kill --xp 100.',
           'Οι νίκες δεν εντοπίζονται: ελέγξτε ότι η «Μπάρα HP» είναι η μπάρα που περιέχει τους πόντους ζωής.',
           'Το !xp δεν κάνει τίποτα: το χρησιμοποιεί άλλο Mod XP. Χρησιμοποιήστε το !lazyxp.',
@@ -5665,9 +5783,9 @@ const LazyExperienceMod = (() => {
         heading: 'Γλώσσες',
         body: 'Επιλέξτε γλώσσα με !lazyxp lang. Οι κάρτες συνομιλίας και τα handouts αλλάζουν αμέσως.',
         switch: 'Κάντε κλικ σε έναν κωδικό για να αλλάξετε σε αυτή τη γλώσσα.',
-        colName: 'Γλώσσα',
-        colNative: 'Εγχώριο όνομα',
         colCode: 'Κωδικός',
+        colName: 'Γλώσσα',
+        colNative: 'Όνομα στη γλώσσα της',
       },
       credits: {
         heading: 'Συντελεστές',
@@ -5711,7 +5829,7 @@ const LazyExperienceMod = (() => {
       nonEarnerTag: '(ללא XP)',
       nonEarners: 'ללא XP: {names}',
       rosterSource: 'הקבוצה לפי',
-      excluded: 'מוחרגים',
+      excluded: 'הוחרגו',
       blank: '(ריק)',
       groupGeneral: 'כללי',
       groupXp: 'ניסיון',
@@ -5779,6 +5897,15 @@ const LazyExperienceMod = (() => {
         slow: 'איטי',
         sheet: 'התיבה בדף כפי שהוקלדה',
       },
+    },
+    systemNames: {
+      swade: 'Savage Worlds (התקדמויות)',
+      shadowrun5: 'Shadowrun 5E (קארמה)',
+      shadowrun6: 'Shadowrun 6E (קארמה)',
+      levelonly: '13th Age, Cosmere ודפים אחרים עם רמה בלבד',
+      cthulhu: 'Call of Cthulhu 7E (ללא XP)',
+      generic: 'דף אחר (שמות נפוצים)',
+      custom: 'שדות מותאמים',
     },
     settings: {
       language: { label: 'שפה', desc: 'השפה של כרטיסי הצ׳אט וה-handouts.' },
@@ -5886,7 +6013,7 @@ const LazyExperienceMod = (() => {
       noXp: '{name} הובס, אבל אין ערך XP בדף שלו.',
       reason: 'הובס: {name}',
       result: {
-        prompted: 'נשאלה שאלה',
+        prompted: 'המנחה נשאל',
         added: 'נוסף',
         counted: 'כבר נספר במפגש הזה',
         noXp: 'אין XP בדף: השתמשו ב---xp',
@@ -5946,7 +6073,7 @@ const LazyExperienceMod = (() => {
     warnings: {
       sandbox:
         'חלק מהדמויות משתמשות בדף Beacon (כמו D&D 2024), ש-Mod sandbox יכול לקרוא ולכתוב רק בגרסה v1.5. בחרו Mod sandbox v1.5 בהגדרות ה-Mod של המשחק.',
-      partyLegacy: 'הקבוצה של Roll20 היא יכולת של Jumpgate; במשחק הזה המוד מנהל רשימת קבוצה משלו.',
+      partyLegacy: 'הקבוצה של Roll20 היא יכולת של Jumpgate; במשחק הזה ה-Mod מנהל רשימת קבוצה משלו.',
       nobodyToPay: 'אין אף אחד בקבוצה, ולכן {xp} XP נשמרים לאחר כך.',
       negativeInstant:
         'ה-XP משולם מיד, ולכן אין XP של המפגש להפחית ממנו. השתמשו ב-give עם כמות שלילית כדי לתקן דמות.',
@@ -6000,7 +6127,7 @@ const LazyExperienceMod = (() => {
       killConfirm: 'הוספת ה-XP של יצור שהובס (כפתור השאלה), אפשר עם כמות אחרת.',
       absent: 'סימון הדמויות הנבחרות כנעדרות במפגש הזה.',
       present: 'סימון הדמויות הנבחרות כנוכחות שוב.',
-      noxp: 'סימון הדמויות הנבחרות כדמויות שלא מקבלות XP, כמו בני לוויה קסומים, חיות מחמד, בהמות רכיבה ומשרתים; earn מחזיר אותן להרוויח XP.',
+      noxp: 'סימון הדמויות הנבחרות כדמויות שלא מקבלות XP, כמו בני לוויה קסומים, חיות מחמד, חיות רכיבה ומשרתים; earn מחזיר אותן להרוויח XP.',
       share: 'קביעת החלק של הדמויות הנבחרות (1 = מלא).',
       exclude: 'החרגת דמויות מהקבוצה, או הכללתן מחדש.',
       undo: 'ביטול ההענקה האחרונה, אם טרם שולמה.',
@@ -6019,6 +6146,7 @@ const LazyExperienceMod = (() => {
       handouts: 'עוד ב-handouts {help} ו-{deck}.',
     },
     deck: {
+      title: 'לוח פקודות',
       session: 'מפגש',
       sessionDesc: 'הוסיפו XP למפגש, בדקו את הקבוצה וסיימו את המפגש.',
       selected: 'טוקנים נבחרים',
@@ -6051,7 +6179,7 @@ const LazyExperienceMod = (() => {
       commands: {
         heading: 'פקודות',
         intro:
-          'כל פקודה מתחילה ב-!lazyxp; גם {long} עובד, וכך גם {short} כל עוד אף Mod XP אחר אינו משתמש בו. רק המנחה יכול להשתמש בהן.',
+          'כל פקודה מתחילה ב-!lazyxp. גם {long} עובד, וכך גם {short} כל עוד אף Mod XP אחר אינו משתמש בו. רק המנחה יכול להשתמש בהן.',
         targets:
           'פקודות לדמויות משתמשות בטוקנים הנבחרים, או ב---ids ואחריו מזהים של דמויות או טוקנים מופרדים בפסיקים.',
         colCommand: 'פקודה',
@@ -6064,8 +6192,8 @@ const LazyExperienceMod = (() => {
           'דמויות שנשלטות על ידי ״כל השחקנים״ בלבד, כמו טוקני עזר, אינן נספרות.',
           'הוספה לקבוצה והסרה מהקבוצה מסמנות או מבטלות סימון של Party Member עבור הדמויות הנבחרות.',
           '״החרגה״ מוציאה דמות מהקבוצה לצמיתות; ״הכללה״ מחזירה אותה.',
+          '״ללא XP״ משאיר בן לוויה קסום, חיית מחמד, חיית רכיבה או משרת בקבוצה בלי לתת לו XP: הוא לא מקבל חלק, לא מקבל בונוס, והבסתו לעולם אינה נספרת כהבסה של יצור. ״מרוויח XP״ מבטל זאת.',
           'דמות שנשלטת על ידי כמה שחקנים נספרת פעם אחת.',
-          '״ללא XP״ משאיר בן לוויה קסום, חיית מחמד, בהמת רכיבה או משרת בקבוצה בלי לתת לו XP: הוא לא מקבל חלק, לא מקבל בונוס, והבסתו לעולם אינה נספרת כהבסה של יצור. ״מרוויח XP״ מבטל זאת.',
         ],
       },
       splitting: {
@@ -6073,7 +6201,7 @@ const LazyExperienceMod = (() => {
         points: [
           'ה-XP של המפגש מחולק במספר החלקים: אחד לכל חבר בקבוצה, ועוד חלקים נוספים אם יש.',
           'דמויות נעדרות מקבלות את ההגדרה ״חלק של נעדרים״ (0% כברירת מחדל). היעדרות נמשכת מפגש אחד.',
-          'לדמות יכול להיות חלק שונה, למשל 0.5 עבור עוזר.',
+          'לדמות יכול להיות חלק שונה, למשל 0.5 עבור דמות עוזרת (sidekick).',
           'XP בונוס מגיע לדמויות שנבחרו, מעבר לחלק שלהן.',
           'XP שאינו מתחלק בצורה שווה עובר למפגש הבא.',
           'כש״תשלום XP״ מוגדר ל-instant, כל הענקה מחולקת ומשולמת מיד.',
@@ -6151,9 +6279,9 @@ const LazyExperienceMod = (() => {
         heading: 'שפות',
         body: 'בחרו שפה באמצעות !lazyxp lang. כרטיסי הצ׳אט וה-handouts משתנים מיד.',
         switch: 'לחצו על קוד כדי לעבור לשפה הזו.',
+        colCode: 'קוד',
         colName: 'שפה',
         colNative: 'שם מקורי',
-        colCode: 'קוד',
       },
       credits: {
         heading: 'קרדיטים',
@@ -6185,7 +6313,7 @@ const LazyExperienceMod = (() => {
     menu: {
       session: 'Játékalkalom',
       pool: 'Alkalom XP',
-      payout: 'Kifizetve',
+      payout: 'Kifizetés',
       shares: 'Részek',
       perShare: 'XP részenként',
       party: 'Csapat ({source})',
@@ -6229,7 +6357,7 @@ const LazyExperienceMod = (() => {
       partyAdd: 'Kijelöltek a csapatba',
       partyRemove: 'Kijelöltek eltávolítása',
       addKill: '{xp} XP hozzáadása',
-      otherXp: 'Más mennyiség',
+      otherXp: 'Más összeg',
       ignore: 'Mellőzés',
       trackPlan: 'Vegyes',
       hideReady: 'Elrejtés betöltéskor',
@@ -6250,7 +6378,7 @@ const LazyExperienceMod = (() => {
         players: 'A játékosok karakterei',
         manual: 'A játékmester választja',
       },
-      killMode: { prompt: 'Rákérdez a játékmesternél', auto: 'Automatikus hozzáadás', off: 'Ki' },
+      killMode: { prompt: 'Kérdés a játékmesternek', auto: 'Automatikus hozzáadás', off: 'Ki' },
       announce: {
         public: 'Mindenki',
         whisper: 'Az érintett játékosok',
@@ -6271,11 +6399,20 @@ const LazyExperienceMod = (() => {
         sheet: 'A lap mezője beírt értékkel',
       },
     },
+    systemNames: {
+      swade: 'Savage Worlds (fejlődések)',
+      shadowrun5: 'Shadowrun 5E (karma)',
+      shadowrun6: 'Shadowrun 6E (karma)',
+      levelonly: '13th Age, Cosmere és más, csak szintet használó lapok',
+      cthulhu: 'Call of Cthulhu 7E (nincs XP)',
+      generic: 'Más lap (gyakori mezőnevek)',
+      custom: 'Egyéni mezők',
+    },
     settings: {
       language: { label: 'Nyelv', desc: 'A csevegőkártyák és a handoutok nyelve.' },
       payout: {
         label: 'XP kifizetése',
-        desc: 'end: az XP az alkalom készletében gyűlik, és az alkalom végén osztják szét. instant: minden jutalom azonnal elosztásra és kifizetésre kerül.',
+        desc: 'end: az XP az alkalom készletében gyűlik, és az alkalom végén osztják szét. instant: minden jutalmat azonnal szétoszt és kifizet.',
       },
       updateSheets: {
         label: 'Karakterlapok frissítése',
@@ -6287,7 +6424,7 @@ const LazyExperienceMod = (() => {
       },
       pf1Track: {
         label: 'Pathfinder 1E haladási ütem',
-        desc: 'Az XP haladási üteme a Pathfinder 1E szintlépéseihez: fast, medium vagy slow, vagy szintenként változó ütemek, például fast 1-3, medium 4-13, slow 14+. A következő szinthez kellő XP a lap mezőjébe kerül. sheet: a mezőt úgy használja, ahogy a KM beírja.',
+        desc: 'Az XP haladási üteme a Pathfinder 1E szintlépéseihez: fast, medium vagy slow, vagy szintenként változó ütemek, például fast 1-3, medium 4-13, slow 14+. A következő szinthez kellő XP a lap mezőjébe kerül. sheet: a mezőt úgy használja, ahogy a játékmester beírja.',
       },
       roster: {
         label: 'Csapat forrása',
@@ -6307,7 +6444,7 @@ const LazyExperienceMod = (() => {
       },
       killMode: {
         label: 'Legyőzött lények',
-        desc: 'prompt: rákérdez a játékmesternél, mielőtt hozzáadja a lény XP-jét. auto: azonnal hozzáadja. off: nem figyeli a tokeneket.',
+        desc: 'prompt: megkérdezi a játékmestert, mielőtt hozzáadja a lény XP-jét. auto: azonnal hozzáadja. off: nem figyeli a tokeneket.',
       },
       killBar: {
         label: 'HP-sáv figyelése',
@@ -6363,7 +6500,7 @@ const LazyExperienceMod = (() => {
       body: 'Köszönjük, hogy telepítetted a(z) {name} Modot. Nyisd meg a Csapat kártyát, és nézd meg, kik osztoznak az XP-n, majd játék közben használd a menüt.',
     },
     ready: {
-      body: 'A(z) {name} készen áll.',
+      body: 'A(z) {name} használatra kész.',
       hint: 'Kapcsold be a(z) „{setting}” beállítást, hogy a Mod minden indulásakor készenléti kártyát láss.',
     },
     roster: {
@@ -6416,13 +6553,13 @@ const LazyExperienceMod = (() => {
       saved: 'Mentve.',
       aliasTaken: 'Az {alias} a következőé: {mods}. Használd a !lazyxp parancsot.',
       migrated: 'A LazyExperience 0.1 beállításai, alkalom-XP-je és extra XP-je átkerült.',
-      handouts: 'A Súgó, a Command Deck és az Alkalomnapló handoutok újra elkészültek.',
+      handouts: 'A Help, a Command Deck és a Session Log handout újra elkészült.',
       noLog: 'Még nem ért véget alkalom, ezért nincs Alkalomnapló.',
       poolAdded: '{xp} XP hozzáadva az alkalomhoz.',
       bonusAdded: '{xp} bónusz XP: {names}.',
       killAdded: '{xp} XP hozzáadva az alkalomhoz ({name}).',
       killIgnored:
-        'Mellőzve: {name}. Nem lett XP hozzáadva. A Hozzáadás és a Más mennyiség az alkalom végéig továbbra is működik.',
+        'Mellőzve: {name}. Nem lett XP hozzáadva. A Hozzáadás és a Más összeg az alkalom végéig továbbra is működik.',
       killGone: 'Ennek a legyőzésnek az XP-jét már hozzáadták, vagy az alkalma véget ért.',
       undone: 'Visszavonva {xp} XP ({reason}).',
       nothingToUndo: 'Ebben az alkalomban nincs mit visszavonni.',
@@ -6443,19 +6580,19 @@ const LazyExperienceMod = (() => {
     },
     warnings: {
       sandbox:
-        'Egyes karakterek Beacon lapot használnak (például D&D 2024), amelyet a Mod sandbox csak v1.5-ben tud olvasni és írni. Válaszd a sandbox v1.5-öt a játék Mod beállításaiban.',
+        'Egyes karakterek Beacon lapot használnak (például D&D 2024), amelyet a Mod-homokozó csak a v1.5-ös változatban tud olvasni és írni. Válaszd a v1.5-ös homokozót a játék Mod-beállításaiban.',
       partyLegacy:
         'A Roll20 csapat Jumpgate-funkció; ebben a játékban a mod saját csapatlistát vezet.',
-      nobodyToPay: 'Senki sincs a csapatban, ezért {xp} XP később kerül felhasználásra.',
+      nobodyToPay: 'Senki sincs a csapatban, így {xp} XP későbbre marad.',
       negativeInstant:
         'Az XP kifizetése azonnali, ezért nincs alkalom XP, amiből levonni lehetne. Egy karakter javításához használd a give parancsot negatív összeggel.',
       write: {
         zero: '{name}: a lapot Modból nem lehet 0 XP-re állítani. Módosítsd a lapon.',
-        sandbox: '{name}: ennek a lapnak az XP frissítéséhez Mod sandbox v1.5 szükséges.',
+        sandbox: '{name}: ennek a lapnak az XP frissítéséhez v1.5-ös Mod-homokozó szükséges.',
         xpless: '{name}: ez a játékrendszer nem használ XP-t (vagy a lap maga számolja ki).',
         noField:
           '{name}: ehhez a laphoz nem ismert XP-mező. Állítsd a Játékrendszert custom-ra, és add meg a mező nevét.',
-        error: '{name}: a lapot nem sikerült {xp} XP-vel frissíteni. Nézd meg a Mod konzolt.',
+        error: '{name}: a lapot nem sikerült {xp} XP-vel frissíteni. Nézd meg a Mod-konzolt.',
       },
     },
     errors: {
@@ -6468,13 +6605,13 @@ const LazyExperienceMod = (() => {
       badValue: '"{value}" nem érvényes érték ehhez: {name}.',
       badXp: 'Az XP-t egész számként add meg, például 250.',
       xpTooHigh: 'Ez túl sok XP. Egyszerre legfeljebb {max} adható.',
-      badShare: 'A részt 0 és 10 közötti számként add meg, például 0.5 vagy 50%.',
+      badShare: 'A részt 0 és 10 közötti számként add meg, például 0,5 vagy 50%.',
       noCharacters: 'Jelölj ki karaktereket ábrázoló tokeneket, vagy használd a --ids kapcsolót.',
-      noTokens: 'Először jelöld ki a legyőzött tokeneket, vagy használd a --ids kapcsolót.',
+      noTokens: 'Először jelöld ki a legyőzött lények tokenjeit, vagy használd a --ids kapcsolót.',
     },
     status: {
       version: 'Verzió',
-      sandbox: 'Mod sandbox',
+      sandbox: 'Mod-homokozó',
       beacon: 'Beacon lapok olvashatók',
       commands: 'Parancsok',
       profiles: 'Használt játékrendszerek',
@@ -6497,10 +6634,10 @@ const LazyExperienceMod = (() => {
       give: 'XP azonnali kifizetése a kijelölt karaktereknek.',
       kill: 'A kijelölt tokenek legyőzöttnek számítanak, és az XP-jük hozzáadódik.',
       killConfirm:
-        'Egy legyőzött lény XP-jének hozzáadása (a kérdés gombja), igény szerint más mennyiséggel.',
+        'Egy legyőzött lény XP-jének hozzáadása (a kérdés gombja), igény szerint más összeggel.',
       absent: 'A kijelölt karakterek távolinak jelölése ebben az alkalomban.',
       present: 'A kijelölt karakterek újra jelenlévőnek jelölése.',
-      noxp: 'A kijelölt karakterek megjelölése XP-t nem kapóként, például familiárisok, háziállatok, hátasok és követők; az earn újra XP-t ad nekik.',
+      noxp: 'A kijelölt karakterek kizárása az XP-ből, például familiárisok, háziállatok, hátasok és követők esetén; az earn újra XP-t ad nekik.',
       share: 'A kijelölt karakterek részének beállítása (1 = teljes).',
       exclude: 'Karakterek kihagyása a csapatból, vagy újbóli felvétele.',
       undo: 'A legutóbbi jutalom visszavonása, ha még nem lett kifizetve.',
@@ -6513,13 +6650,14 @@ const LazyExperienceMod = (() => {
       settings: 'A beállításkártya megjelenítése.',
       set: 'Beállítás módosítása.',
       lang: 'Nyelv kiválasztása.',
-      status: 'A sandbox, a parancsok és a használt játékrendszerek megjelenítése.',
+      status: 'A Mod-homokozó, a parancsok és a használt játékrendszerek megjelenítése.',
       log: 'Hivatkozás az Alkalomnapló handoutra.',
-      journal: 'A handoutok újraépítése.',
+      journal: 'A handoutok újbóli létrehozása.',
       help: 'Ennek a súgónak a megjelenítése.',
       handouts: 'Bővebben a {help} és a {deck} handoutban.',
     },
     deck: {
+      title: 'Parancspanel',
       session: 'Játékalkalom',
       sessionDesc: 'XP hozzáadása az alkalomhoz, a csapat ellenőrzése és az alkalom lezárása.',
       selected: 'Kijelölt tokenek',
@@ -6533,11 +6671,11 @@ const LazyExperienceMod = (() => {
     },
     handout: {
       versionLabel: 'Verzió',
-      subtitle: 'Alkalmankénti tapasztalat, igazságosan elosztva, bármilyen karakterlapon',
+      subtitle: 'Igazságosan elosztott tapasztalat minden alkalom után, bármilyen karakterlapon',
       footer: 'Az összes parancs gombjai a {deck} handoutban vannak.',
       overview: {
         heading: 'Áttekintés',
-        body: 'A LazyExperience összegyűjti az alkalom során szerzett tapasztalati pontokat, elosztja őket a csapat tagjai között, és ráírja a karakterlapokra. Olvassa és írja a D&D 2024 lapot, valamint a régebbi és más lapokat, használja a Roll20 saját csapatát, észreveszi a legyőzött lényeket, kezeli a távollévő játékosokat és a bónusz XP-t, bejelenti a szintlépéseket, és naplót vezet minden alkalomról.',
+        body: 'A LazyExperience összegyűjti az alkalom során szerzett tapasztalati pontokat, elosztja őket a csapat tagjai között, és ráírja a karakterlapokra. Olvassa és írja a D&D 2024 lapot, valamint a régebbi és más lapokat, használja a Roll20 saját csapatát, figyeli a legyőzött lényeket, kezeli a távollévő játékosokat és a bónusz XP-t, bejelenti a szintlépéseket, és naplót vezet minden alkalomról.',
       },
       quickStart: {
         heading: 'Gyors kezdés',
@@ -6546,8 +6684,8 @@ const LazyExperienceMod = (() => {
           'A menü megnyitásához írd be: !lazyxp.',
           'Ha a csapat legyőz egy lényt, a HP-sávjának 0-ra csökkenése rákérdez, hogy hozzáadod-e az XP-jét. Tokeneket is kijelölhetsz, és megnyomhatod a Legyőzve: kijelöltek gombot.',
           'Bármi másért az XP hozzáadása gombbal adhatsz XP-t, egy karakternek pedig a Bónusz: kijelöltek gombbal bónusz XP-t.',
-          'Jelöld Távol-nak azokat a játékosokat, akik kihagyták az alkalmat.',
-          'Nyomd meg az Alkalom lezárása gombot. Mindenki része rákerül a lapjára, bejelentésre kerül, és bekerül az Alkalomnapló handoutba.',
+          'A Távol gombbal jelöld meg azokat a játékosokat, akik kihagyták az alkalmat.',
+          'Nyomd meg az Alkalom lezárása gombot. Mindenki része felkerül a lapjára, a Mod bejelenti, és beírja az Alkalomnapló handoutba.',
         ],
       },
       commands: {
@@ -6563,11 +6701,11 @@ const LazyExperienceMod = (() => {
         heading: 'A csapat',
         points: [
           'Automatikus: ha bármelyik karaktert Party Member-nek jelölték a Roll20-ban (Jumpgate), az XP-n a Roll20 csapat osztozik; különben minden, játékos által irányított karakter.',
-          'Azok a karakterek, amelyeket csak az "All players" irányít, például segédtokenek, nem számítanak.',
-          'A csapathoz adás és a csapatból eltávolítás be- vagy kikapcsolja a Party Member jelölést a kijelölt karaktereknél.',
+          'Azok a karakterek, amelyeket csak az „All players” irányít, például segédtokenek, nem számítanak.',
+          'A party add és a party remove parancs be- vagy kikapcsolja a Party Member jelölést a kijelölt karaktereknél.',
           'A Kihagyás végleg kiveszi a karaktert a csapatból; a Felvétel visszateszi.',
           'A több játékos által irányított karakter egyszer számít.',
-          'A Nincs XP a csapatban tartja a familiárist, háziállatot, hátast vagy követőt, de nem ad neki XP-t: nem kap részt, nem kap bónuszt, és a legyőzése sosem számít lényként. A Kap XP-t visszavonja ezt.',
+          'A Nincs XP a csapatban tartja a familiárist, háziállatot, hátast vagy követőt, de nem ad neki XP-t: nem kap részt, nem kap bónuszt, és a legyőzése sosem számít legyőzött lénynek. A Kap XP-t visszavonja ezt.',
         ],
       },
       splitting: {
@@ -6575,21 +6713,21 @@ const LazyExperienceMod = (() => {
         points: [
           'Az alkalom XP-jét a részek számával osztja el: csapattagonként egy, plusz az esetleges extra részek.',
           'A távollévő karakterek a Távollévők része beállítás szerinti hányadot kapják (alapértelmezés szerint 0%). A távollét egy alkalomig tart.',
-          'Egy karakternek lehet más része is, például 0,5 egy segédnek.',
+          'Egy karakternek lehet más része is, például 0,5 egy segítőtársnak.',
           'A bónusz XP a kiválasztott karaktereknek jár a részesedésükön felül.',
           'Az egyenlően nem osztható XP átkerül a következő alkalomra.',
-          'Ha az XP kifizetése instant, minden jutalom azonnal szétosztásra és kifizetésre kerül.',
+          'Ha az XP kifizetése instant, a Mod minden jutalmat azonnal szétoszt és kifizet.',
         ],
       },
       kills: {
         heading: 'Legyőzött lények',
         points: [
           'Egy lény legyőzöttnek számít, ha a HP-sávja 0-ra csökken, ha felkerül a legyőzött jelölő, vagy ha a DeathTracker halottnak jelöli.',
-          'A TokenMod, a karakterlap vagy más Modok által a kapcsolt attribútumon keresztül végzett változásokat is észreveszi.',
+          'A TokenMod, a karakterlap vagy más Modok által a kapcsolt attribútumon keresztül végzett változásokat is érzékeli.',
           'Csak a csapaton kívüli, játékos által nem irányított karakterek tokenjei számítanak, és minden token alkalmanként csak egyszer.',
           'Az XP a lapról származik: a lény XP-értéke vagy a kihívási értéke.',
-          'A Rákérdez a játékmesternél (alapértelmezés) suttogva küld egy kérdést Hozzáadás, Más mennyiség és Mellőzés gombokkal. Az Automatikus hozzáadás kihagyja a kérdést.',
-          'A Mellőzés nem ad hozzá XP-t. Ha meggondolod magad, a Hozzáadás és a Más mennyiség az alkalom végéig továbbra is működik.',
+          'A Kérdés a játékmesternek (alapértelmezés) suttogva küld egy kérdést Hozzáadás, Más összeg és Mellőzés gombokkal. Az Automatikus hozzáadás kihagyja a kérdést.',
+          'A Mellőzés nem ad hozzá XP-t. Ha meggondolod magad, a Hozzáadás és a Más összeg az alkalom végéig továbbra is működik.',
         ],
       },
       levels: {
@@ -6616,7 +6754,7 @@ const LazyExperienceMod = (() => {
         points: [
           'A lapot a neve alapján válaszd ki a játék Beállításaiban. A listán nem szereplő lapok a gyakori experience, xp és level mezőneveket használják, vagy állítsd a Játékrendszert custom-ra.',
           'A „Roll20-ban tesztelve” azt jelenti, hogy XP-t írtak arra a lapra egy Jumpgate-játékban, lefutottak a lap saját számításai, és ellenőrizték a legyőzött lényeket és a szintlépési értesítéseket.',
-          'A Beacon lapokhoz, például a D&D 2024-hez, Mod sandbox v1.5 kell, és Modból nem lehet őket 0 XP-re állítani.',
+          'A Beacon lapokhoz, például a D&D 2024-hez, v1.5-ös Mod-homokozó kell, és Modból nem lehet őket 0 XP-re állítani.',
           'A Pathfinder 1E a Pathfinder 1E haladási ütem beállítást követi (közepes, ha nem módosítod), és a következő szinthez kellő XP-t a lap mezőjébe írja. Az ütem szintenként változhat, például gyors az 1–3. szinten, közepes a 13.-ig, utána lassú. A Starfinder a lap „XP a következő szintig” mezőjét használja, vagy a saját táblázatát, ha a mező üres.',
           'WFRP 4E: minden jutalom egy sorként kerül a lap Experience listájára, de a lap tesztelés közben nem számolta újra az XP-összegeit, ezért ellenőrizd őket a lapon.',
           'A Savage Worlds, a 13th Age, a Cosmere és a Call of Cthulhu esetében nincs XP, amit egy Mod írhatna.',
@@ -6644,9 +6782,9 @@ const LazyExperienceMod = (() => {
       troubleshooting: {
         heading: 'Hibaelhárítás',
         points: [
-          'A D&D 2024 lapokra nem íródik semmi: ellenőrizd, hogy a játék Mod sandbox v1.5-öt használ-e (!lazyxp status).',
-          'Egy lény 0 XP-t ad: a lapján nincs XP vagy kihívási érték. Használd a Más mennyiség gombot, vagy a !lazyxp kill --xp 100 parancsot.',
-          'A legyőzéseket nem veszi észre: ellenőrizd, hogy a HP-sáv az életerőpontokat tartalmazó sáv-e.',
+          'A D&D 2024 lapokra nem íródik semmi: ellenőrizd, hogy a játék a v1.5-ös Mod-homokozót használja-e (!lazyxp status).',
+          'Egy lény 0 XP-t ad: a lapján nincs XP vagy kihívási érték. Használd a Más összeg gombot, vagy a !lazyxp kill --xp 100 parancsot.',
+          'A Mod nem érzékeli a legyőzéseket: ellenőrizd, hogy a HP-sáv az életerőpontokat tartalmazó sáv-e.',
           'A !xp nem csinál semmit: egy másik XP Mod használja. Használd a !lazyxp parancsot.',
         ],
       },
@@ -6654,9 +6792,9 @@ const LazyExperienceMod = (() => {
         heading: 'Nyelvek',
         body: 'A nyelvet a !lazyxp lang paranccsal választhatod. A csevegőkártyák és a handoutok azonnal változnak.',
         switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
-        colName: 'Nyelv',
-        colNative: 'Eredeti név',
         colCode: 'Kód',
+        colName: 'Nyelv',
+        colNative: 'Saját nyelvén',
       },
       credits: {
         heading: 'Közreműködők',
@@ -6674,7 +6812,7 @@ const LazyExperienceMod = (() => {
       status: 'Stato di LazyExperience',
       roster: 'Gruppo',
       language: 'Lingua',
-      levelUp: 'Salto di livello!',
+      levelUp: 'Nuovo livello!',
       defeated: 'Creatura sconfitta',
       xpAwarded: 'Esperienza assegnata',
       sessionEnded: 'Sessione {number} terminata',
@@ -6742,7 +6880,7 @@ const LazyExperienceMod = (() => {
       reason: 'Motivo (facoltativo)',
       share: 'Quota (1 = intera, 0,5 = metà)',
       confirmEnd: 'Terminare la sessione e distribuire i PE?',
-      trackPlan: 'Progressioni e il livello da cui parte ciascuna',
+      trackPlan: 'Progressioni e livello da cui parte ciascuna',
     },
     options: {
       yesNo: { yes: 'Sì', no: 'No' },
@@ -6773,6 +6911,16 @@ const LazyExperienceMod = (() => {
         slow: 'Lenta',
         sheet: 'Casella della scheda come scritta',
       },
+    },
+    // Names of the game system profiles that are not just a sheet's name.
+    systemNames: {
+      swade: 'Savage Worlds (avanzamenti)',
+      shadowrun5: 'Shadowrun 5E (karma)',
+      shadowrun6: 'Shadowrun 6E (karma)',
+      levelonly: '13th Age, Cosmere e altre schede solo con livello',
+      cthulhu: 'Call of Cthulhu 7E (niente PE)',
+      generic: 'Altra scheda (nomi comuni)',
+      custom: 'Campi personalizzati',
     },
     settings: {
       language: { label: 'Lingua', desc: 'Lingua per le schede della chat e i handout.' },
@@ -6837,8 +6985,8 @@ const LazyExperienceMod = (() => {
         desc: 'Chi vede le assegnazioni di PE e il riepilogo di fine sessione: public, whisper (giocatori interessati e GM), gm oppure off.',
       },
       levelNotice: {
-        label: 'Avvisi di salto di livello',
-        desc: 'Chi vede gli avvisi di salto di livello: public, whisper (il giocatore e il GM), gm oppure off.',
+        label: 'Avvisi di livello',
+        desc: 'Chi vede gli avvisi di nuovo livello: public, whisper (il giocatore e il GM), gm oppure off.',
       },
       customXp: {
         label: 'Campo PE personalizzato',
@@ -6858,7 +7006,7 @@ const LazyExperienceMod = (() => {
       },
       customLevels: {
         label: 'Tabella livelli personalizzata',
-        desc: 'PE necessari per ogni livello, a partire dal livello 1, ad esempio 0,300,900,2700. Se vuoto, gli avvisi di salto di livello sono disattivati per le schede personalizzate.',
+        desc: 'PE necessari per ogni livello, a partire dal livello 1, ad esempio 0,300,900,2700. Se vuoto, gli avvisi di nuovo livello sono disattivati per le schede personalizzate.',
       },
       showReadyMessage: {
         label: 'Mostra il messaggio di avvio al caricamento',
@@ -6923,13 +7071,14 @@ const LazyExperienceMod = (() => {
       migrated:
         'Le tue impostazioni, i PE di sessione e i PE extra di LazyExperience 0.1 sono stati importati.',
       handouts: 'I handout Help, Command Deck e Session Log sono stati ricostruiti.',
-      noLog: 'Nessuna sessione è ancora terminata, quindi non c’è un Session Log.',
+      noLog:
+        'Nessuna sessione è ancora terminata, quindi non c’è ancora un registro della sessione.',
       poolAdded: '{xp} PE aggiunti alla sessione.',
       bonusAdded: '{xp} PE bonus per {names}.',
       killAdded: '{xp} PE per {name} aggiunti alla sessione.',
       killIgnored:
-        'Ignorato: {name}. Nessun PE aggiunto. Aggiungi e Altro importo funzionano ancora fino alla fine della sessione.',
-      killGone: 'I PE di quella sconfitta sono già stati aggiunti, o la sua sessione è finita.',
+        'Ignorato: {name}. Nessun PE aggiunto. «Aggiungi» e «Altro importo» restano disponibili fino alla fine della sessione.',
+      killGone: 'I PE di quella creatura sono già stati aggiunti, oppure la sessione è finita.',
       undone: 'Ritirati {xp} PE ({reason}).',
       nothingToUndo: 'Non c’è nulla da annullare in questa sessione.',
       nothingToUndoInstant:
@@ -6943,7 +7092,7 @@ const LazyExperienceMod = (() => {
       },
       nonEarner: {
         noxp: 'Nel gruppo, ma senza guadagnare PE: {names}.',
-        earn: 'Di nuovo guadagnano PE: {names}.',
+        earn: 'Guadagnano di nuovo PE: {names}.',
       },
       nonEarnersSkipped: '{names} non guadagnano PE, quindi sono stati esclusi.',
     },
@@ -7015,17 +7164,19 @@ const LazyExperienceMod = (() => {
       resetSession: 'Azzera i PE della sessione senza pagarli.',
       show: 'Mostra i PE e il livello di ogni membro del gruppo dalla scheda.',
       roster: 'Mostra la scheda del gruppo.',
-      party: 'Spunta o deseleziona la casella Party Member di Roll20 per i personaggi selezionati.',
+      party:
+        'Spunta o toglie la spunta alla casella Party Member di Roll20 per i personaggi selezionati.',
       settings: 'Mostra la scheda delle impostazioni.',
       set: 'Cambia un’impostazione.',
       lang: 'Sceglie la lingua.',
       status: 'Mostra il sandbox, i comandi e i sistemi di gioco in uso.',
-      log: 'Collegamento al handout Session Log.',
+      log: 'Collegamento al handout del registro della sessione.',
       journal: 'Ricostruisce i handout.',
       help: 'Mostra questa guida.',
       handouts: 'Maggiori informazioni nei handout {help} e {deck}.',
     },
     deck: {
+      title: 'Plancia comandi',
       session: 'Sessione',
       sessionDesc: 'Aggiungi PE alla sessione, controlla il gruppo e termina la sessione.',
       selected: 'Token selezionati',
@@ -7043,17 +7194,17 @@ const LazyExperienceMod = (() => {
       footer: 'I pulsanti per ogni comando si trovano nel handout {deck}.',
       overview: {
         heading: 'Panoramica',
-        body: 'LazyExperience raccoglie i punti esperienza guadagnati durante una sessione, li divide tra il gruppo e li scrive sulle schede dei personaggi. Legge e scrive la scheda di D&D 2024 oltre a schede più vecchie e di altri sistemi, usa il gruppo di Roll20, si accorge delle creature sconfitte, gestisce i giocatori assenti e i PE bonus, annuncia i salti di livello e tiene un registro di ogni sessione.',
+        body: 'LazyExperience raccoglie i punti esperienza guadagnati durante una sessione, li divide tra il gruppo e li scrive sulle schede dei personaggi. Legge e scrive la scheda di D&D 2024 oltre a schede più vecchie e di altri sistemi, usa il gruppo di Roll20, si accorge delle creature sconfitte, gestisce i giocatori assenti e i PE bonus, annuncia i nuovi livelli e tiene un registro di ogni sessione.',
       },
       quickStart: {
         heading: 'Avvio rapido',
         steps: [
-          'Spunta Party Member su ogni personaggio giocante (nelle impostazioni della finestra del personaggio), oppure lascia stare: vengono usati i personaggi controllati dai giocatori.',
+          'Spunta Party Member su ogni personaggio giocante (nelle impostazioni della finestra del personaggio), oppure non spuntarne nessuno: verranno usati i personaggi controllati dai giocatori.',
           'Digita !lazyxp per aprire il menu.',
-          'Quando il gruppo sconfigge una creatura, la sua barra dei PF che arriva a 0 ti chiede se aggiungere i suoi PE. Puoi anche selezionare dei token e premere Sconfitti: selezione.',
-          'Aggiungi PE per qualsiasi altra cosa con Aggiungi PE, e PE bonus per un personaggio con Bonus: selezione.',
-          'Segna come Assente i giocatori che hanno saltato la sessione.',
-          'Premi Termina sessione. La quota di ciascuno viene scritta sulla sua scheda, annunciata e aggiunta al handout Session Log.',
+          'Quando il gruppo sconfigge una creatura e la sua barra dei PF arriva a 0, ti viene chiesto se aggiungere i suoi PE. Puoi anche selezionare dei token e premere «Sconfitti: selezione».',
+          'Per tutto il resto aggiungi PE con «Aggiungi PE», e PE bonus per un singolo personaggio con «Bonus: selezione».',
+          'Segna con «Assente» i giocatori che hanno saltato la sessione.',
+          'Premi «Termina sessione». La quota di ciascuno viene scritta sulla sua scheda, annunciata e annotata nel handout del registro della sessione.',
         ],
       },
       commands: {
@@ -7070,21 +7221,21 @@ const LazyExperienceMod = (() => {
         points: [
           'Automatico: quando un personaggio è spuntato come Party Member in Roll20 (Jumpgate), il gruppo di Roll20 si divide i PE; altrimenti lo fa ogni personaggio controllato da un giocatore.',
           'I personaggi controllati solo da «Tutti i giocatori», come i token di supporto, non vengono contati.',
-          'Aggiungi al gruppo e Rimuovi dal gruppo spuntano o deselezionano Party Member per i personaggi selezionati.',
-          'Escludi toglie un personaggio dal gruppo in modo permanente; Includi lo rimette.',
+          '«Aggiungi selezione al gruppo» e «Rimuovi selezione» mettono o tolgono la spunta Party Member ai personaggi selezionati.',
+          '«Escludi» toglie un personaggio dal gruppo in modo permanente; «Includi» lo rimette.',
+          '«Niente PE» tiene nel gruppo un famiglio, un animale, una cavalcatura o un seguace senza dargli PE: non riceve quota né bonus, e se viene sconfitto non conta mai come creatura sconfitta. «Guadagna PE» annulla l’effetto.',
           'Un personaggio controllato da più giocatori conta una volta sola.',
-          'Niente PE mantiene un famiglio, un animale, una cavalcatura o un seguace nel gruppo senza dargli PE: non riceve quota né bonus, e la sua sconfitta non viene mai contata come quella di una creatura. Guadagna PE annulla l’effetto.',
         ],
       },
       splitting: {
         heading: 'Divisione dei PE',
         points: [
           'I PE della sessione vengono divisi per il numero di quote: una per membro del gruppo, più le eventuali quote extra.',
-          'I personaggi assenti ricevono l’impostazione Quota degli assenti (0% per impostazione predefinita). L’assenza dura una sessione.',
+          'I personaggi assenti ricevono la parte stabilita da «Quota degli assenti» (0% per impostazione predefinita). L’assenza vale per una sola sessione.',
           'Un personaggio può avere una quota diversa, ad esempio 0.5 per un aiutante.',
           'I PE bonus vanno ai personaggi scelti oltre alla loro quota.',
           'I PE che non si dividono in parti uguali passano alla sessione successiva.',
-          'Con Pagamento dei PE impostato su instant, ogni assegnazione viene divisa e pagata subito.',
+          'Con «Pagamento dei PE» impostato su instant, ogni assegnazione viene divisa e pagata subito.',
         ],
       },
       kills: {
@@ -7094,8 +7245,8 @@ const LazyExperienceMod = (() => {
           'Vengono rilevate anche le modifiche fatte da TokenMod, dalla scheda o da altri Mod tramite l’attributo collegato.',
           'Vengono contati solo i token dei personaggi fuori dal gruppo che nessun giocatore controlla, e ogni token una sola volta per sessione.',
           'I PE provengono dalla scheda: il valore di PE della creatura, o il suo grado di sfida.',
-          'Chiedi al GM (l’impostazione predefinita) sussurra una richiesta con Aggiungi, Altro importo e Ignora. Aggiungi automaticamente salta la richiesta.',
-          'Ignora non aggiunge PE. Se cambi idea, Aggiungi e Altro importo funzionano ancora fino alla fine della sessione.',
+          '«Chiedi al GM» (l’impostazione predefinita) sussurra una richiesta con «Aggiungi», «Altro importo» e «Ignora». «Aggiungi automaticamente» salta la richiesta.',
+          '«Ignora» non aggiunge PE. Se cambi idea, «Aggiungi» e «Altro importo» restano disponibili fino alla fine della sessione.',
         ],
       },
       levels: {
@@ -7108,7 +7259,7 @@ const LazyExperienceMod = (() => {
       systems: {
         heading: 'Sistemi di gioco',
         intro:
-          'LazyExperience sceglie un profilo dalla scheda di ciascun personaggio. Imposta il sistema di gioco per forzarne uno, oppure su custom per indicare tu stesso i campi.',
+          'LazyExperience sceglie un profilo dalla scheda di ciascun personaggio. Imposta «Sistema di gioco» per forzarne uno, oppure su custom per indicare tu stesso i campi.',
         colSystem: 'Sistema',
         colId: 'ID',
         colSheets: 'Schede',
@@ -7121,9 +7272,9 @@ const LazyExperienceMod = (() => {
         },
         points: [
           'Scegli la scheda dal suo nome nelle Impostazioni della partita. Le schede non elencate usano i nomi di campo comuni experience, xp e level, oppure imposta il sistema di gioco su custom.',
-          'Testato in Roll20 significa che i PE sono stati scritti su quella scheda in una partita Jumpgate, i calcoli propri della scheda sono stati eseguiti e sono state verificate le creature sconfitte e gli avvisi di salto di livello.',
+          'Testato in Roll20 significa che i PE sono stati scritti su quella scheda in una partita Jumpgate, i calcoli propri della scheda sono stati eseguiti e sono state verificate le creature sconfitte e gli avvisi di nuovo livello.',
           'Le schede Beacon come D&D 2024 richiedono Mod sandbox v1.5 e un Mod non può impostarle a 0 PE.',
-          'Pathfinder 1E segue l’impostazione Progressione Pathfinder 1E (media se non la cambi) e scrive i PE per il livello successivo nella casella della scheda. La progressione può cambiare col livello, per esempio veloce per i livelli da 1 a 3, media fino al 13 e lenta dopo. Starfinder usa la casella dei PE per il livello successivo della scheda, o una tabella propria quando è vuota.',
+          'Pathfinder 1E segue l’impostazione «Progressione Pathfinder 1E» (media se non la cambi) e scrive i PE per il livello successivo nella casella della scheda. La progressione può cambiare col livello, per esempio veloce per i livelli da 1 a 3, media fino al 13 e lenta dopo. Starfinder usa la casella dei PE per il livello successivo della scheda, o una tabella propria quando è vuota.',
           "WFRP 4E: ogni assegnazione viene aggiunta come riga nell'elenco Experience della scheda, ma nei test la scheda non ha ricalcolato i totali di PE, quindi controllali sulla scheda.",
           'Savage Worlds, 13th Age, Cosmere e Call of Cthulhu non hanno PE che un Mod possa scrivere.',
         ],
@@ -7152,7 +7303,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Non viene scritto nulla sulle schede di D&D 2024: controlla che la partita usi Mod sandbox v1.5 (!lazyxp status).',
           'Una creatura dà 0 PE: la sua scheda non ha PE né grado di sfida. Usa Altro importo, oppure !lazyxp kill --xp 100.',
-          'Le sconfitte non vengono rilevate: controlla che la barra PF sia quella che contiene i punti ferita.',
+          'Le creature sconfitte non vengono rilevate: controlla che «Barra PF» indichi la barra che contiene i punti ferita.',
           '!xp non fa nulla: un altro Mod di PE lo usa. Usa !lazyxp.',
         ],
       },
@@ -7182,21 +7333,21 @@ const LazyExperienceMod = (() => {
       language: '言語',
       levelUp: 'レベルアップ!',
       defeated: 'クリーチャー撃破',
-      xpAwarded: '経験値を付与しました',
+      xpAwarded: '経験点を付与しました',
       sessionEnded: 'セッション {number} 終了',
-      yourXp: 'あなたの経験値',
+      yourXp: 'あなたの経験点',
       pool: 'セッション XP',
       bonus: 'ボーナス XP',
       undo: '取り消し',
       log: 'セッションログ',
-      partyXp: 'パーティの経験値',
+      partyXp: 'パーティの経験点',
     },
     menu: {
       session: 'セッション',
       pool: 'セッション XP',
-      payout: '支払い',
+      payout: 'XP の付与',
       shares: '配分',
-      perShare: '1配分あたりの XP',
+      perShare: '1 配分あたりの XP',
       party: 'パーティ({source})',
       noParty: 'まだ誰もパーティにいません。パーティカードを開いてキャラクターを追加してください。',
       absentTag: '(欠席)',
@@ -7209,7 +7360,7 @@ const LazyExperienceMod = (() => {
       excluded: '除外中',
       blank: '(空白)',
       groupGeneral: '一般',
-      groupXp: '経験値',
+      groupXp: '経験点',
       groupParty: 'パーティ',
       groupKills: '撃破したクリーチャー',
       groupSheet: 'キャラクターシート',
@@ -7275,10 +7426,19 @@ const LazyExperienceMod = (() => {
         sheet: '入力どおりのシート欄',
       },
     },
+    systemNames: {
+      swade: 'Savage Worlds(アドバンス)',
+      shadowrun5: 'Shadowrun 5E(カルマ)',
+      shadowrun6: 'Shadowrun 6E(カルマ)',
+      levelonly: '13th Age、Cosmere など、レベルのみのシート',
+      cthulhu: 'Call of Cthulhu 7E(XP なし)',
+      generic: 'その他のシート(一般的な名前)',
+      custom: 'カスタムフィールド',
+    },
     settings: {
       language: { label: '言語', desc: 'チャットカードとハンドアウトの言語。' },
       payout: {
-        label: 'XP の支払い',
+        label: 'XP の付与',
         desc: 'end: XP はセッションプールに貯まり、セッション終了時に配布されます。instant: 付与のたびにすぐ分配して支払います。',
       },
       updateSheets: {
@@ -7372,9 +7532,9 @@ const LazyExperienceMod = (() => {
     },
     roster: {
       explain: {
-        party: 'Roll20 で「パーティメンバー」にチェックされたキャラクターが XP を分け合います。',
+        party: 'Roll20 で「Party Member」にチェックされたキャラクターが XP を分け合います。',
         players:
-          'プレイヤーが操作するキャラクターが XP を分け合います。代わりに Roll20 のパーティを使うには、キャラクターの「パーティメンバー」にチェックを入れてください。',
+          'プレイヤーが操作するキャラクターが XP を分け合います。代わりに Roll20 のパーティを使うには、キャラクターの「Party Member」にチェックを入れてください。',
         manual: '含めたキャラクターだけが XP を分け合います。',
       },
       selectHint: 'パーティへの追加や削除をするには、先にトークンを選択してください。',
@@ -7384,7 +7544,7 @@ const LazyExperienceMod = (() => {
       noXp: '{name} を撃破しましたが、シートに XP 値がありません。',
       reason: '{name} を撃破',
       result: {
-        prompted: '確認済み',
+        prompted: 'GM に確認中',
         added: '追加済み',
         counted: 'このセッションで集計済み',
         noXp: 'シートに XP なし: --xp を使用',
@@ -7418,10 +7578,10 @@ const LazyExperienceMod = (() => {
       saved: '保存しました。',
       aliasTaken: '{alias} は {mods} が使用しています。!lazyxp を使ってください。',
       migrated: 'LazyExperience 0.1 の設定、セッション XP、追加 XP を引き継ぎました。',
-      handouts: 'ヘルプ、コマンドデッキ、セッションログのハンドアウトを再構築しました。',
+      handouts: 'Help、Command Deck、Session Log のハンドアウトを再構築しました。',
       noLog: 'まだ終了したセッションがないため、セッションログはありません。',
       poolAdded: 'セッションに {xp} XP を追加しました。',
-      bonusAdded: '{names} に {xp} ボーナス XP。',
+      bonusAdded: '{names} にボーナス {xp} XP を与えました。',
       killAdded: '{name} の {xp} XP をセッションに追加しました。',
       killIgnored:
         '{name} を無視しました。XP は追加されていません。セッションが終わるまでは「追加」と「その他の数値」を使えます。',
@@ -7511,7 +7671,7 @@ const LazyExperienceMod = (() => {
       resetSession: '支払わずにセッション XP をクリアします。',
       show: 'シートにある各パーティメンバーの XP とレベルを表示します。',
       roster: 'パーティカードを表示します。',
-      party: '選択したキャラクターの Roll20「パーティメンバー」欄のオンとオフを切り替えます。',
+      party: '選択したキャラクターの Roll20 の「Party Member」欄のオンとオフを切り替えます。',
       settings: '設定カードを表示します。',
       set: '設定を変更します。',
       lang: '言語を選択します。',
@@ -7522,6 +7682,7 @@ const LazyExperienceMod = (() => {
       handouts: '詳細は {help} と {deck} のハンドアウトを参照してください。',
     },
     deck: {
+      title: 'コマンドデッキ',
       session: 'セッション',
       sessionDesc: 'セッションに XP を追加し、パーティを確認して、セッションを終了します。',
       selected: '選択中のトークン',
@@ -7535,16 +7696,16 @@ const LazyExperienceMod = (() => {
     },
     handout: {
       versionLabel: 'バージョン',
-      subtitle: 'セッションの経験値を、どのシートでも公平に分配',
+      subtitle: 'セッションの経験点を、どのシートでも公平に分配',
       footer: 'すべてのコマンドのボタンは {deck} ハンドアウトにあります。',
       overview: {
         heading: '概要',
-        body: 'LazyExperience は、セッション中に獲得した経験値を集め、パーティに分配して、キャラクターシートに書き込みます。D&D 2024 シートのほか、旧版やその他のシートも読み書きでき、Roll20 のパーティを利用し、撃破したクリーチャーを検知し、欠席者やボーナス XP を扱い、レベルアップを通知し、すべてのセッションのログを残します。',
+        body: 'LazyExperience は、セッション中に獲得した経験点を集め、パーティに分配して、キャラクターシートに書き込みます。D&D 2024 シートのほか、旧版やその他のシートも読み書きでき、Roll20 のパーティを利用し、撃破したクリーチャーを検知し、欠席者やボーナス XP を扱い、レベルアップを通知し、すべてのセッションのログを残します。',
       },
       quickStart: {
         heading: 'クイックスタート',
         steps: [
-          '各プレイヤーキャラクターの「パーティメンバー」にチェックを入れます(キャラクターウィンドウの設定)。チェックしなくても、プレイヤーが操作するキャラクターが使われます。',
+          '各プレイヤーキャラクターの「Party Member」にチェックを入れます(キャラクターウィンドウの設定)。チェックしなくても、プレイヤーが操作するキャラクターが使われます。',
           '!lazyxp と入力してメニューを開きます。',
           'パーティがクリーチャーを倒して HP バーが 0 になると、その XP を追加するか確認されます。トークンを選択して「撃破: 選択中」を押すこともできます。',
           'それ以外の XP は「XP を追加」で、特定のキャラクターへのボーナス XP は「ボーナス: 選択中」で追加します。',
@@ -7555,7 +7716,7 @@ const LazyExperienceMod = (() => {
       commands: {
         heading: 'コマンド',
         intro:
-          'コマンドはすべて !lazyxp; で始まります({long} も同様)。ほかの XP Mod が使っていなければ {short} も使えます。使用できるのは GM のみです。',
+          'コマンドはすべて !lazyxp で始まります。{long} も使えます。ほかの XP Mod が使っていなければ {short} も使えます。使用できるのは GM のみです。',
         targets:
           'キャラクター向けのコマンドは、選択したトークンを対象にするか、--ids のあとにキャラクターまたはトークンの ID をコンマ区切りで指定します。',
         colCommand: 'コマンド',
@@ -7564,12 +7725,12 @@ const LazyExperienceMod = (() => {
       party: {
         heading: 'パーティ',
         points: [
-          '自動: Roll20(Jumpgate)で「パーティメンバー」にチェックされたキャラクターがいれば、Roll20 のパーティが XP を分け合います。いなければ、プレイヤーが操作するすべてのキャラクターが分け合います。',
+          '自動: Roll20(Jumpgate)で「Party Member」にチェックされたキャラクターがいれば、Roll20 のパーティが XP を分け合います。いなければ、プレイヤーが操作するすべてのキャラクターが分け合います。',
           '「全プレイヤー」だけが操作するキャラクター(補助トークンなど)は数えません。',
-          'パーティ追加とパーティ削除は、選択したキャラクターの「パーティメンバー」のオンとオフを切り替えます。',
+          'パーティ追加とパーティ削除は、選択したキャラクターの「Party Member」のオンとオフを切り替えます。',
           '「除外」はキャラクターをパーティから恒久的に外し、「含める」で元に戻します。',
-          '複数のプレイヤーが操作するキャラクターは1人として数えます。',
           '「XP なし」は、使い魔、ペット、乗騎、従者をパーティに残したまま XP を与えません: 配分を受けず、ボーナスも得ず、撃破されてもクリーチャーとして数えられることはありません。「XP を得る」で元に戻せます。',
+          '複数のプレイヤーが操作するキャラクターは1人として数えます。',
         ],
       },
       splitting: {
@@ -7577,10 +7738,10 @@ const LazyExperienceMod = (() => {
         points: [
           'セッション XP は配分の数で割られます。配分は、パーティメンバー1人につき1つに、追加配分を足したものです。',
           '欠席したキャラクターには「欠席者の配分」の設定(初期値は 0%)が適用されます。欠席は1セッションのみ有効です。',
-          'キャラクターごとに異なる配分を設定できます。たとえば従者には 0.5 など。',
+          'キャラクターごとに異なる配分を設定できます。たとえばサイドキックには 0.5 など。',
           'ボーナス XP は、選んだキャラクターに配分とは別に与えられます。',
           '均等に割り切れない XP は次のセッションに繰り越されます。',
-          '「XP の支払い」を instant にすると、付与のたびにすぐ分配して支払われます。',
+          '「XP の付与」を instant にすると、付与のたびにすぐ分配して支払われます。',
         ],
       },
       kills: {
@@ -7655,14 +7816,14 @@ const LazyExperienceMod = (() => {
         heading: '言語',
         body: '!lazyxp lang で言語を選択します。チャットカードとハンドアウトはすぐに切り替わります。',
         switch: 'コードをクリックすると、その言語に切り替わります。',
-        colName: '言語',
-        colNative: '現地語名',
         colCode: 'コード',
+        colName: '言語',
+        colNative: '言語名(現地語)',
       },
       credits: {
         heading: 'クレジット',
-        original: '作成',
-        maintainer: '書き直しと保守',
+        original: '原作者',
+        maintainer: '書き直し・保守',
         support: 'バグ報告やアイデアは Roll20 フォーラムで歓迎します。',
       },
     },
@@ -7700,7 +7861,7 @@ const LazyExperienceMod = (() => {
       shareTag: '몫 {share}',
       nonEarnerTag: '(XP 없음)',
       nonEarners: 'XP 없음: {names}',
-      rosterSource: '파티 출처',
+      rosterSource: '파티 구성 기준',
       excluded: '제외됨',
       blank: '(비어 있음)',
       groupGeneral: '일반',
@@ -7770,6 +7931,15 @@ const LazyExperienceMod = (() => {
         sheet: '입력한 그대로의 시트 칸',
       },
     },
+    systemNames: {
+      swade: 'Savage Worlds (어드밴스)',
+      shadowrun5: 'Shadowrun 5E (카르마)',
+      shadowrun6: 'Shadowrun 6E (카르마)',
+      levelonly: '13th Age, Cosmere 등 레벨만 쓰는 시트',
+      cthulhu: 'Call of Cthulhu 7E (XP 없음)',
+      generic: '기타 시트 (일반적인 이름)',
+      custom: '사용자 지정 필드',
+    },
     settings: {
       language: { label: '언어', desc: '채팅 카드와 핸드아웃에 쓰는 언어입니다.' },
       payout: {
@@ -7789,7 +7959,7 @@ const LazyExperienceMod = (() => {
         desc: 'Pathfinder 1E 레벨 업에 쓰는 XP 진행 속도: fast, medium, slow, 또는 레벨에 따라 바뀌는 진행 속도(예: fast 1-3, medium 4-13, slow 14+). 다음 레벨까지 필요한 XP는 시트의 칸에 기록됩니다. sheet: GM이 입력한 칸의 값을 그대로 사용합니다.',
       },
       roster: {
-        label: '파티 출처',
+        label: '파티 구성 기준',
         desc: 'auto: Roll20 파티에 누군가 있으면 그 파티를, 없으면 플레이어가 조종하는 캐릭터를 사용합니다. party, players, manual로 하나를 고정할 수 있습니다.',
       },
       absentShare: {
@@ -7812,7 +7982,7 @@ const LazyExperienceMod = (() => {
         label: 'HP 바 감시',
         desc: 'HP 바가 0 이하로 떨어진 크리처를 처치된 것으로 칩니다.',
       },
-      hpBar: { label: 'HP 바', desc: '체력(HP)이 들어 있는 토큰 바(1, 2, 3)입니다.' },
+      hpBar: { label: 'HP 바', desc: '히트 포인트가 들어 있는 토큰 바(1, 2, 3)입니다.' },
       killMarker: {
         label: '마커 감시',
         desc: '처치 마커가 토큰에 붙은 크리처를 처치된 것으로 칩니다.',
@@ -7867,9 +8037,9 @@ const LazyExperienceMod = (() => {
     },
     roster: {
       explain: {
-        party: 'Roll20에서 파티 구성원으로 체크된 캐릭터가 XP를 나눠 가집니다.',
+        party: 'Roll20에서 Party Member로 체크된 캐릭터가 XP를 나눠 가집니다.',
         players:
-          '플레이어가 조종하는 캐릭터가 XP를 나눠 가집니다. 대신 Roll20 파티를 쓰려면 캐릭터의 파티 구성원을 체크하세요.',
+          '플레이어가 조종하는 캐릭터가 XP를 나눠 가집니다. 대신 Roll20 파티를 쓰려면 캐릭터의 Party Member를 체크하세요.',
         manual: '포함한 캐릭터만 XP를 나눠 가집니다.',
       },
       selectHint: '파티에 추가하거나 제거하려면 먼저 토큰을 선택하세요.',
@@ -7879,7 +8049,7 @@ const LazyExperienceMod = (() => {
       noXp: '{name}을(를) 처치했지만 시트에 XP 값이 없습니다.',
       reason: '{name} 처치',
       result: {
-        prompted: '물어봄',
+        prompted: 'GM에게 물어봄',
         added: '추가됨',
         counted: '이번 세션에 이미 집계됨',
         noXp: '시트에 XP 없음: --xp 사용',
@@ -7913,10 +8083,10 @@ const LazyExperienceMod = (() => {
       saved: '저장했습니다.',
       aliasTaken: '{alias}은(는) {mods}이(가) 사용 중입니다. !lazyxp를 사용하세요.',
       migrated: 'LazyExperience 0.1의 설정, 세션 XP, 추가 XP를 가져왔습니다.',
-      handouts: '도움말, 명령 덱, 세션 기록 핸드아웃을 다시 만들었습니다.',
+      handouts: 'Help, Command Deck, Session Log 핸드아웃을 다시 만들었습니다.',
       noLog: '아직 끝난 세션이 없어 세션 기록이 없습니다.',
       poolAdded: '세션에 {xp} XP를 추가했습니다.',
-      bonusAdded: '{names}에게 보너스 XP {xp}.',
+      bonusAdded: '{names}에게 보너스 {xp} XP를 주었습니다.',
       killAdded: '{name}의 {xp} XP를 세션에 추가했습니다.',
       killIgnored:
         '무시함: {name}. XP를 추가하지 않았습니다. 세션이 끝날 때까지 추가와 다른 수치를 계속 사용할 수 있습니다.',
@@ -8005,7 +8175,7 @@ const LazyExperienceMod = (() => {
       resetSession: '지급하지 않고 세션 XP를 지웁니다.',
       show: '시트에 있는 각 파티원의 XP와 레벨을 표시합니다.',
       roster: '파티 카드를 표시합니다.',
-      party: '선택한 캐릭터의 Roll20 파티 구성원 체크를 켜거나 끕니다.',
+      party: '선택한 캐릭터의 Roll20 Party Member 체크를 켜거나 끕니다.',
       settings: '설정 카드를 표시합니다.',
       set: '설정을 바꿉니다.',
       lang: '언어를 선택합니다.',
@@ -8016,6 +8186,7 @@ const LazyExperienceMod = (() => {
       handouts: '더 자세한 내용은 {help} 및 {deck} 핸드아웃에 있습니다.',
     },
     deck: {
+      title: '명령 덱',
       session: '세션',
       sessionDesc: '세션에 XP를 추가하고, 파티를 확인하고, 세션을 종료합니다.',
       selected: '선택한 토큰',
@@ -8038,7 +8209,7 @@ const LazyExperienceMod = (() => {
       quickStart: {
         heading: '빠른 시작',
         steps: [
-          '각 플레이어 캐릭터에서 파티 구성원을 체크하세요(캐릭터 창의 설정). 체크하지 않아도 플레이어가 조종하는 캐릭터가 사용됩니다.',
+          '각 플레이어 캐릭터에서 Party Member를 체크하세요(캐릭터 창의 설정). 체크하지 않아도 플레이어가 조종하는 캐릭터가 사용됩니다.',
           '!lazyxp를 입력해 메뉴를 엽니다.',
           '파티가 크리처를 처치해 HP 바가 0이 되면 그 XP를 추가할지 묻습니다. 토큰을 선택하고 처치: 선택됨을 눌러도 됩니다.',
           '그 밖의 XP는 XP 추가로, 한 캐릭터에게 주는 보너스 XP는 보너스: 선택됨으로 추가합니다.',
@@ -8049,7 +8220,7 @@ const LazyExperienceMod = (() => {
       commands: {
         heading: '명령어',
         intro:
-          '모든 명령어는 !lazyxp; 로 시작합니다({long}도 가능). 다른 XP Mod가 사용하지 않는다면 {short}도 쓸 수 있습니다. GM만 사용할 수 있습니다.',
+          '모든 명령어는 !lazyxp로 시작하며, {long}도 쓸 수 있습니다. 다른 XP Mod가 사용하지 않는다면 {short}도 쓸 수 있습니다. GM만 사용할 수 있습니다.',
         targets:
           '캐릭터에 대한 명령어는 선택한 토큰을 대상으로 하거나, --ids 뒤에 캐릭터 또는 토큰 ID를 쉼표로 구분해 적습니다.',
         colCommand: '명령어',
@@ -8058,12 +8229,12 @@ const LazyExperienceMod = (() => {
       party: {
         heading: '파티',
         points: [
-          '자동: Roll20(Jumpgate)에서 파티 구성원으로 체크된 캐릭터가 있으면 Roll20 파티가 XP를 나눠 가지고, 없으면 플레이어가 조종하는 모든 캐릭터가 나눠 가집니다.',
+          '자동: Roll20(Jumpgate)에서 Party Member로 체크된 캐릭터가 있으면 Roll20 파티가 XP를 나눠 가지고, 없으면 플레이어가 조종하는 모든 캐릭터가 나눠 가집니다.',
           '도우미 토큰처럼 "모든 플레이어"만 조종하는 캐릭터는 세지 않습니다.',
-          '파티 추가와 파티 제거는 선택한 캐릭터의 파티 구성원 체크를 켜거나 끕니다.',
+          '파티 추가와 파티 제거는 선택한 캐릭터의 Party Member 체크를 켜거나 끕니다.',
           '제외는 캐릭터를 파티에서 계속 빼 두고, 포함은 다시 넣습니다.',
-          '여러 플레이어가 조종하는 캐릭터는 한 명으로 셉니다.',
           'XP 없음은 사역마, 애완동물, 탈것, 추종자를 파티에 두되 XP를 주지 않습니다: 몫을 받지 않고, 보너스도 받지 않으며, 처치되어도 크리처로 계산되지 않습니다. XP 받음으로 되돌릴 수 있습니다.',
+          '여러 플레이어가 조종하는 캐릭터는 한 명으로 셉니다.',
         ],
       },
       splitting: {
@@ -8071,7 +8242,7 @@ const LazyExperienceMod = (() => {
         points: [
           '세션 XP는 몫의 수로 나뉩니다. 파티원 한 명당 하나에 추가 몫을 더한 수입니다.',
           '결석한 캐릭터는 결석자 몫 설정(기본 0%)을 받습니다. 결석은 한 세션 동안만 유지됩니다.',
-          '동료 캐릭터에게 0.5를 주는 것처럼 캐릭터마다 몫을 다르게 정할 수 있습니다.',
+          '사이드킥에게 0.5를 주는 것처럼 캐릭터마다 몫을 다르게 정할 수 있습니다.',
           '보너스 XP는 선택한 캐릭터에게 몫과 별도로 갑니다.',
           '똑같이 나눠 떨어지지 않는 XP는 다음 세션으로 이월됩니다.',
           'XP 지급을 instant로 설정하면 지급할 때마다 바로 나누어 줍니다.',
@@ -8141,7 +8312,7 @@ const LazyExperienceMod = (() => {
         points: [
           'D&D 2024 시트에 아무것도 기록되지 않음: 게임이 Mod sandbox v1.5를 사용하는지 확인하세요(!lazyxp status).',
           '크리처가 0 XP를 줌: 시트에 XP나 도전 지수가 없습니다. 다른 수치를 사용하거나 !lazyxp kill --xp 100을 사용하세요.',
-          '처치가 감지되지 않음: HP 바가 체력이 들어 있는 바로 설정되어 있는지 확인하세요.',
+          '처치가 감지되지 않음: HP 바가 히트 포인트가 들어 있는 바로 설정되어 있는지 확인하세요.',
           '!xp가 아무 반응이 없음: 다른 XP Mod가 사용 중입니다. !lazyxp를 사용하세요.',
         ],
       },
@@ -8149,13 +8320,13 @@ const LazyExperienceMod = (() => {
         heading: '언어',
         body: '!lazyxp lang으로 언어를 선택합니다. 채팅 카드와 핸드아웃이 바로 바뀝니다.',
         switch: '코드를 클릭하면 해당 언어로 바뀝니다.',
-        colName: '언어',
-        colNative: '현지어 이름',
         colCode: '코드',
+        colName: '언어',
+        colNative: '해당 언어 표기',
       },
       credits: {
-        heading: '제작진',
-        original: '제작',
+        heading: '만든 사람들',
+        original: '원작자',
         maintainer: '다시 작성 및 유지 관리',
         support: '버그 신고와 아이디어는 Roll20 포럼에서 환영합니다.',
       },
@@ -8268,6 +8439,15 @@ const LazyExperienceMod = (() => {
         slow: 'Wolne',
         sheet: 'Pole karty, jak wpisano',
       },
+    },
+    systemNames: {
+      swade: 'Savage Worlds (awanse)',
+      shadowrun5: 'Shadowrun 5E (karma)',
+      shadowrun6: 'Shadowrun 6E (karma)',
+      levelonly: '13th Age, Cosmere i inne karty tylko z poziomem',
+      cthulhu: 'Call of Cthulhu 7E (bez XP)',
+      generic: 'Inna karta (typowe nazwy pól)',
+      custom: 'Własne pola',
     },
     settings: {
       language: { label: 'Język', desc: 'Język kart na czacie i handoutów.' },
@@ -8409,7 +8589,7 @@ const LazyExperienceMod = (() => {
       saved: 'Zapisano.',
       aliasTaken: '{alias} zajmuje {mods}. Użyj !lazyxp.',
       migrated: 'Ustawienia, XP sesji i dodatkowe XP z LazyExperience 0.1 zostały przeniesione.',
-      handouts: 'Handouty Pomoc, Command Deck i Dziennik sesji zostały odbudowane.',
+      handouts: 'Handouty Help, Command Deck i Session Log zostały utworzone od nowa.',
       noLog: 'Żadna sesja jeszcze się nie zakończyła, więc nie ma Dziennika sesji.',
       poolAdded: 'Dodano {xp} XP do sesji.',
       bonusAdded: '{xp} bonusowych XP dla: {names}.',
@@ -8461,13 +8641,13 @@ const LazyExperienceMod = (() => {
       badValue: '"{value}" nie jest prawidłową wartością dla {name}.',
       badXp: 'Podaj XP jako liczbę całkowitą, np. 250.',
       xpTooHigh: 'To za dużo XP. Jednorazowo można dać najwyżej {max}.',
-      badShare: 'Podaj udział jako liczbę od 0 do 10, np. 0.5 lub 50%.',
+      badShare: 'Podaj udział jako liczbę od 0 do 10, np. 0,5 lub 50%.',
       noCharacters: 'Zaznacz tokeny reprezentujące postacie lub użyj --ids.',
-      noTokens: 'Najpierw zaznacz pokonane tokeny lub użyj --ids.',
+      noTokens: 'Najpierw zaznacz tokeny pokonanych stworzeń lub użyj --ids.',
     },
     status: {
       version: 'Wersja',
-      sandbox: 'Mod sandbox',
+      sandbox: 'Sandbox Modów',
       beacon: 'Karty Beacon możliwe do odczytu',
       commands: 'Polecenia',
       profiles: 'Używane systemy gry',
@@ -8493,7 +8673,7 @@ const LazyExperienceMod = (() => {
         'Dodaj XP pokonanego stworzenia (przycisk z zapytania), opcjonalnie z inną wartością.',
       absent: 'Oznacz zaznaczone postacie jako nieobecne w tej sesji.',
       present: 'Oznacz zaznaczone postacie ponownie jako obecne.',
-      noxp: 'Oznacz zaznaczone postacie jako niezdobywające XP, np. chowańce, zwierzęta, wierzchowce i towarzyszy; earn sprawia, że znowu zdobywają XP.',
+      noxp: 'Sprawia, że zaznaczone postacie nie zdobywają XP, np. chowańce, zwierzęta, wierzchowce i słudzy; earn przywraca im zdobywanie XP.',
       share: 'Ustaw udział zaznaczonych postaci (1 = pełny).',
       exclude: 'Pomiń postacie w drużynie lub ponownie je uwzględnij.',
       undo: 'Cofnij ostatnią nagrodę, jeśli nie została jeszcze wypłacona.',
@@ -8507,11 +8687,12 @@ const LazyExperienceMod = (() => {
       lang: 'Wybierz język.',
       status: 'Pokaż sandbox, polecenia i używane systemy gry.',
       log: 'Odnośnik do handoutu Dziennik sesji.',
-      journal: 'Odbuduj handouty.',
+      journal: 'Utwórz handouty od nowa.',
       help: 'Pokaż tę pomoc.',
       handouts: 'Więcej w handoutach {help} i {deck}.',
     },
     deck: {
+      title: 'Panel poleceń',
       session: 'Sesja',
       sessionDesc: 'Dodaj XP do sesji, sprawdź drużynę i zakończ sesję.',
       selected: 'Zaznaczone tokeny',
@@ -8524,11 +8705,11 @@ const LazyExperienceMod = (() => {
     },
     handout: {
       versionLabel: 'Wersja',
-      subtitle: 'Doświadczenie sesji, sprawiedliwie podzielone, na każdej karcie',
+      subtitle: 'Sprawiedliwy podział doświadczenia z sesji, na każdej karcie postaci',
       footer: 'Przyciski do każdego polecenia znajdziesz w handoucie {deck}.',
       overview: {
         heading: 'Przegląd',
-        body: 'LazyExperience zbiera punkty doświadczenia zdobyte podczas sesji, dzieli je między drużynę i zapisuje na kartach postaci. Czyta i zapisuje kartę D&D 2024 oraz starsze i inne karty, korzysta z drużyny Roll20, zauważa pokonane stworzenia, obsługuje nieobecnych graczy i bonusowe XP, ogłasza awanse i prowadzi dziennik każdej sesji.',
+        body: 'LazyExperience zbiera punkty doświadczenia zdobyte podczas sesji, dzieli je między drużynę i zapisuje na kartach postaci. Czyta i zapisuje kartę D&D 2024 oraz starsze i inne karty, korzysta z drużyny Roll20, wykrywa pokonane stworzenia, obsługuje nieobecnych graczy i bonusowe XP, ogłasza awanse na poziom i prowadzi dziennik każdej sesji.',
       },
       quickStart: {
         heading: 'Szybki start',
@@ -8544,7 +8725,7 @@ const LazyExperienceMod = (() => {
       commands: {
         heading: 'Polecenia',
         intro:
-          'Każde polecenie zaczyna się od !lazyxp; działa też {long}, a także {short}, o ile żaden inny Mod XP go nie używa. Mogą ich używać tylko MG.',
+          'Każde polecenie zaczyna się od !lazyxp; działa też {long}, a także {short}, o ile żaden inny Mod XP go nie używa. Może ich używać tylko MG.',
         targets:
           'Polecenia dla postaci używają zaznaczonych tokenów albo --ids z identyfikatorami postaci lub tokenów oddzielonymi przecinkami.',
         colCommand: 'Polecenie',
@@ -8554,11 +8735,11 @@ const LazyExperienceMod = (() => {
         heading: 'Drużyna',
         points: [
           'Automatycznie: gdy jakakolwiek postać jest zaznaczona w Roll20 (Jumpgate) jako Party Member, XP dzieli drużyna Roll20; w przeciwnym razie każda postać kontrolowana przez gracza.',
-          'Postacie kontrolowane wyłącznie przez "All players", np. tokeny pomocnicze, nie są liczone.',
-          'Dodanie do drużyny i usunięcie z drużyny zaznacza lub odznacza Party Member dla zaznaczonych postaci.',
+          'Postacie kontrolowane wyłącznie przez „All players”, np. tokeny pomocnicze, nie są liczone.',
+          'Polecenia party add i party remove zaznaczają lub odznaczają Party Member u zaznaczonych postaci.',
           'Pomiń wyłącza postać z drużyny na stałe; Uwzględnij przywraca ją.',
+          'Bez XP zostawia chowańca, zwierzę, wierzchowca lub sługę w drużynie, ale nie daje mu XP: nie dostaje udziału ani bonusu, a jego pokonanie nigdy nie liczy się jako pokonanie stworzenia. Zdobywa XP to odwraca.',
           'Postać kontrolowana przez kilku graczy liczy się raz.',
-          'Bez XP zatrzymuje chowańca, zwierzę, wierzchowca lub towarzysza w drużynie, ale nie daje mu XP: nie dostaje udziału ani bonusu, a jego pokonanie nigdy nie liczy się jako pokonanie stworzenia. Zdobywa XP to cofa.',
         ],
       },
       splitting: {
@@ -8576,7 +8757,7 @@ const LazyExperienceMod = (() => {
         heading: 'Pokonane stworzenia',
         points: [
           'Stworzenie uznaje się za pokonane, gdy jego pasek HP spadnie do 0, gdy pojawi się znacznik pokonania lub gdy DeathTracker oznaczy je jako martwe.',
-          'Zmiany wykonane przez TokenMod, kartę lub inne Mody przez powiązany atrybut też są zauważane.',
+          'Zmiany wykonane przez TokenMod, kartę lub inne Mody przez powiązany atrybut też są wykrywane.',
           'Liczone są tylko tokeny postaci spoza drużyny, których nie kontroluje żaden gracz, każdy token tylko raz na sesję.',
           'XP pochodzi z karty: wartość XP stworzenia lub jego poziom wyzwania.',
           'Zapytaj MG (domyślnie) wysyła szeptem pytanie z przyciskami Dodaj, Inna wartość i Zignoruj. Dodawaj automatycznie pomija pytanie.',
@@ -8637,7 +8818,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Nic nie zapisuje się na kartach D&D 2024: sprawdź, czy gra używa Mod sandbox v1.5 (!lazyxp status).',
           'Stworzenie daje 0 XP: jego karta nie ma XP ani poziomu wyzwania. Użyj Inna wartość lub !lazyxp kill --xp 100.',
-          'Pokonania nie są zauważane: sprawdź, czy Pasek HP to pasek z punktami życia.',
+          'Pokonania nie są wykrywane: sprawdź, czy Pasek HP wskazuje pasek z punktami życia.',
           '!xp nic nie robi: używa go inny Mod XP. Użyj !lazyxp.',
         ],
       },
@@ -8645,15 +8826,15 @@ const LazyExperienceMod = (() => {
         heading: 'Języki',
         body: 'Wybierz język poleceniem !lazyxp lang. Karty na czacie i handouty zmieniają się od razu.',
         switch: 'Kliknij kod, aby przełączyć na ten język.',
-        colName: 'Język',
-        colNative: 'Nazwa oryginalna',
         colCode: 'Kod',
+        colName: 'Język',
+        colNative: 'Nazwa w tym języku',
       },
       credits: {
         heading: 'Autorzy',
         original: 'Stworzył',
         maintainer: 'Przepisał i utrzymuje',
-        support: 'Zgłoszenia błędów i pomysły są mile widziane na forum Roll20.',
+        support: 'Zgłoszenia błędów i pomysły mile widziane na forum Roll20.',
       },
     },
   };
@@ -8706,7 +8887,7 @@ const LazyExperienceMod = (() => {
       status: 'Estado',
       roster: 'Grupo',
       addXp: 'Adicionar XP',
-      killSelected: 'Derrotado: selecionados',
+      killSelected: 'Derrotados: selecionados',
       bonusSelected: 'Bónus: selecionados',
       giveSelected: 'Dar agora: selecionados',
       endSession: 'Terminar sessão',
@@ -8768,6 +8949,16 @@ const LazyExperienceMod = (() => {
         slow: 'Lenta',
         sheet: 'Caixa da ficha tal como escrita',
       },
+    },
+    // Names of the game system profiles that are not just a sheet's name.
+    systemNames: {
+      swade: 'Savage Worlds (avanços)',
+      shadowrun5: 'Shadowrun 5E (karma)',
+      shadowrun6: 'Shadowrun 6E (karma)',
+      levelonly: '13th Age, Cosmere e outras fichas só com nível',
+      cthulhu: 'Call of Cthulhu 7E (sem XP)',
+      generic: 'Outra ficha (nomes comuns)',
+      custom: 'Campos personalizados',
     },
     settings: {
       language: { label: 'Idioma', desc: 'Idioma dos cartões do chat e dos handouts.' },
@@ -8890,7 +9081,7 @@ const LazyExperienceMod = (() => {
     },
     levels: {
       reached: '{name} tem XP suficiente para o nível {level}!',
-      sheetButton: 'Use o botão de subir de nível na ficha do personagem.',
+      sheetButton: 'Use o botão Level Up na ficha do personagem.',
       updateSheet: 'Atualize o nível na ficha do personagem.',
       pf2: 'Suba o nível na ficha e retire 1000 do XP.',
       spend: 'Gaste o XP e suba o nível na ficha.',
@@ -8917,13 +9108,13 @@ const LazyExperienceMod = (() => {
       migrated:
         'As definições, o XP da sessão e o XP extra do seu LazyExperience 0.1 foram trazidos.',
       handouts: 'Os handouts Help, Command Deck e Session Log foram reconstruídos.',
-      noLog: 'Ainda não terminou nenhuma sessão, por isso não há Registo da sessão.',
+      noLog: 'Ainda não terminou nenhuma sessão, por isso ainda não há registo da sessão.',
       poolAdded: '{xp} XP adicionados à sessão.',
       bonusAdded: '{xp} XP de bónus para {names}.',
       killAdded: '{xp} XP de {name} adicionados à sessão.',
       killIgnored:
-        'Ignorado: {name}. Não foi adicionado XP. Adicionar e Outro valor ainda funcionam até ao fim da sessão.',
-      killGone: 'O XP dessa derrota já foi adicionado ou a respetiva sessão terminou.',
+        'Ignorado: {name}. Não foi adicionado XP. “Adicionar” e “Outro valor” continuam disponíveis até ao fim da sessão.',
+      killGone: 'O XP dessa criatura já foi adicionado ou a sessão já terminou.',
       undone: '{xp} XP anulados ({reason}).',
       nothingToUndo: 'Não há nada para anular nesta sessão.',
       nothingToUndoInstant:
@@ -8945,7 +9136,7 @@ const LazyExperienceMod = (() => {
       sandbox:
         'Alguns personagens usam uma ficha Beacon (como a de D&D 2024), que o Mod sandbox só consegue ler e gravar na v1.5. Escolha o sandbox v1.5 nas definições de Mods do jogo.',
       partyLegacy:
-        'O grupo do Roll20 é uma funcionalidade do Jumpgate; neste jogo o mod mantém a sua própria lista de grupo.',
+        'O grupo do Roll20 é uma funcionalidade do Jumpgate; neste jogo o Mod mantém a sua própria lista de grupo.',
       nobodyToPay: 'Não há ninguém no grupo, por isso {xp} XP ficam guardados para mais tarde.',
       negativeInstant:
         'O XP é pago de imediato, por isso não há XP da sessão de onde o retirar. Use give com um valor negativo para corrigir um personagem.',
@@ -8955,8 +9146,7 @@ const LazyExperienceMod = (() => {
         xpless: '{name}: este sistema de jogo não usa XP (ou a própria ficha calcula-o).',
         noField:
           '{name}: não se conhece nenhum campo de XP para esta ficha. Defina o Sistema de jogo como custom e indique o campo.',
-        error:
-          '{name}: não foi possível atualizar a ficha com {xp} XP. Consulte a consola de Mods.',
+        error: '{name}: não foi possível atualizar a ficha com {xp} XP. Consulte a consola do Mod.',
       },
     },
     errors: {
@@ -9009,18 +9199,18 @@ const LazyExperienceMod = (() => {
       resetSession: 'Limpa o XP da sessão sem o pagar.',
       show: 'Mostra o XP e o nível de cada membro do grupo, segundo a ficha.',
       roster: 'Mostra o cartão do grupo.',
-      party:
-        'Assinala ou desassinala a caixa Party Member do Roll20 para os personagens selecionados.',
+      party: 'Marca ou desmarca a caixa Party Member do Roll20 para os personagens selecionados.',
       settings: 'Mostra o cartão de definições.',
       set: 'Altera uma definição.',
       lang: 'Escolhe o idioma.',
       status: 'Mostra o sandbox, os comandos e os sistemas de jogo em uso.',
-      log: 'Ligação para o handout Session Log.',
+      log: 'Ligação para o handout do registo da sessão.',
       journal: 'Reconstrói os handouts.',
       help: 'Mostra esta ajuda.',
       handouts: 'Mais nos handouts {help} e {deck}.',
     },
     deck: {
+      title: 'Painel de comandos',
       session: 'Sessão',
       sessionDesc: 'Adicione XP à sessão, consulte o grupo e termine a sessão.',
       selected: 'Tokens selecionados',
@@ -9043,12 +9233,12 @@ const LazyExperienceMod = (() => {
       quickStart: {
         heading: 'Início rápido',
         steps: [
-          'Assinale Party Member em cada personagem de jogador (nas definições da janela do personagem) ou deixe como está: são usados os personagens controlados por jogadores.',
+          'Assinale Party Member em cada personagem de jogador (nas definições da janela do personagem) ou não assinale nenhum: nesse caso são usados os personagens controlados por jogadores.',
           'Escreva !lazyxp para abrir o menu.',
-          'Quando o grupo derrota uma criatura, a barra de PV a chegar a 0 pergunta-lhe se quer adicionar o XP dela. Também pode selecionar tokens e carregar em Derrotado: selecionados.',
-          'Adicione XP por qualquer outra coisa com Adicionar XP e XP de bónus para um personagem com Bónus: selecionados.',
-          'Marque como Ausente os jogadores que faltaram à sessão.',
-          'Carregue em Terminar sessão. A quota de cada um é gravada nas fichas, anunciada e adicionada ao handout Session Log.',
+          'Quando o grupo derrota uma criatura e a barra de PV dela chega a 0, é-lhe perguntado se quer adicionar o XP dela. Também pode selecionar tokens e carregar em “Derrotados: selecionados”.',
+          'Para tudo o resto, adicione XP com “Adicionar XP”, e XP de bónus para um único personagem com “Bónus: selecionados”.',
+          'Marque com “Ausente” os jogadores que faltaram à sessão.',
+          'Carregue em “Terminar sessão”. A quota de cada um é gravada na ficha, anunciada e anotada no handout do registo da sessão.',
         ],
       },
       commands: {
@@ -9063,23 +9253,23 @@ const LazyExperienceMod = (() => {
       party: {
         heading: 'O grupo',
         points: [
-          'Automático: quando algum personagem está assinalado como Party Member no Roll20 (Jumpgate), o grupo do Roll20 divide o XP; caso contrário, divide-o todo o personagem controlado por um jogador.',
+          'Automático: quando algum personagem está assinalado como Party Member no Roll20 (Jumpgate), o grupo do Roll20 divide o XP; caso contrário, dividem-no todos os personagens controlados por jogadores.',
           'Os personagens controlados apenas por “Todos os jogadores”, como tokens auxiliares, não contam.',
-          'Adicionar ao grupo e Remover do grupo assinalam ou desassinalam Party Member nos personagens selecionados.',
-          'Excluir tira um personagem do grupo em definitivo; Incluir volta a pô-lo lá.',
+          '“Adicionar selecionados ao grupo” e “Remover selecionados” marcam ou desmarcam Party Member nos personagens selecionados.',
+          '“Excluir” tira um personagem do grupo em definitivo; “Incluir” volta a pô-lo lá.',
+          '“Sem XP” mantém um familiar, animal de estimação, montada ou seguidor no grupo, mas não lhe dá XP: não recebe quota nem bónus e, se for derrotado, nunca conta como criatura derrotada. “Ganha XP” anula isto.',
           'Um personagem controlado por vários jogadores conta uma só vez.',
-          'Sem XP mantém um familiar, animal de estimação, montada ou seguidor no grupo, mas não lhe dá XP: não recebe quota nem bónus, e a sua derrota nunca conta como a de uma criatura. Ganha XP anula isto.',
         ],
       },
       splitting: {
         heading: 'Divisão do XP',
         points: [
           'O XP da sessão é dividido pelo número de quotas: uma por membro do grupo, mais as quotas extra.',
-          'Os personagens ausentes recebem a definição Quota de ausentes (0% por predefinição). A ausência dura uma sessão.',
+          'Os personagens ausentes recebem a parte fixada em “Quota de ausentes” (0% por predefinição). A ausência vale só para uma sessão.',
           'Um personagem pode ter uma quota diferente, como 0,5 para um ajudante.',
           'O XP de bónus vai para os personagens escolhidos, além da quota deles.',
           'O XP que não se divide por igual transita para a próxima sessão.',
-          'Com Pagar XP em instant, cada recompensa é dividida e paga logo.',
+          'Com “Pagar XP” em instant, cada recompensa é dividida e paga logo.',
         ],
       },
       kills: {
@@ -9089,21 +9279,21 @@ const LazyExperienceMod = (() => {
           'As alterações feitas pelo TokenMod, pela ficha ou por outros Mods através do atributo ligado também são detetadas.',
           'Só contam os tokens de personagens fora do grupo que nenhum jogador controla, e cada token apenas uma vez por sessão.',
           'O XP vem da ficha: o valor de XP da criatura ou o seu nível de desafio.',
-          'Perguntar ao mestre (a predefinição) sussurra um aviso com Adicionar, Outro valor e Ignorar. Adicionar automaticamente dispensa o aviso.',
-          'Ignorar não adiciona XP. Se mudar de ideias, Adicionar e Outro valor ainda funcionam até ao fim da sessão.',
+          '“Perguntar ao mestre” (a predefinição) sussurra um aviso com “Adicionar”, “Outro valor” e “Ignorar”. “Adicionar automaticamente” dispensa o aviso.',
+          '“Ignorar” não adiciona XP. Se mudar de ideias, “Adicionar” e “Outro valor” continuam disponíveis até ao fim da sessão.',
         ],
       },
       levels: {
         heading: 'Subidas de nível',
         points: [
           'Depois de o XP ser gravado, o LazyExperience consulta a tabela de níveis do sistema e avisa quando um personagem tem XP suficiente para um novo nível.',
-          'Na ficha de D&D 2024, o jogador carrega então no botão de subir de nível da ficha.',
+          'Na ficha de D&D 2024, o jogador carrega então no botão Level Up da ficha.',
         ],
       },
       systems: {
         heading: 'Sistemas de jogo',
         intro:
-          'O LazyExperience escolhe um perfil pela ficha de cada personagem. Defina o Sistema de jogo para forçar um, ou custom para indicar você mesmo os campos.',
+          'O LazyExperience escolhe um perfil pela ficha de cada personagem. Defina “Sistema de jogo” para forçar um, ou custom para indicar os campos manualmente.',
         colSystem: 'Sistema',
         colId: 'ID',
         colSheets: 'Fichas',
@@ -9118,14 +9308,15 @@ const LazyExperienceMod = (() => {
           'Escolha a ficha pelo nome nas Definições do jogo. As fichas que não constam da lista usam os nomes de campo comuns experience, xp e level, ou defina o Sistema de jogo como custom.',
           'Testado no Roll20 significa que o XP foi escrito nessa ficha num jogo Jumpgate, os cálculos da própria ficha correram, e as criaturas derrotadas e os avisos de nível foram verificados.',
           'As fichas Beacon, como a de D&D 2024, exigem o Mod sandbox v1.5, e um Mod não as pode definir com 0 XP.',
-          'O Pathfinder 1E segue a definição Progressão do Pathfinder 1E (média, a não ser que a altere) e escreve o XP para o nível seguinte na caixa da ficha. A progressão pode mudar consoante o nível, por exemplo rápida nos níveis 1 a 3, média até ao 13 e lenta depois. O Starfinder usa a caixa de XP para o nível seguinte da ficha, ou a sua própria tabela quando está vazia.',
+          'O Pathfinder 1E segue a definição “Progressão do Pathfinder 1E” (média, a não ser que a altere) e escreve o XP para o nível seguinte na caixa da ficha. A progressão pode mudar consoante o nível, por exemplo rápida nos níveis 1 a 3, média até ao 13 e lenta depois. O Starfinder usa a caixa de XP para o nível seguinte da ficha, ou a sua própria tabela quando está vazia.',
           'WFRP 4E: cada atribuição é adicionada como uma linha na lista Experience da ficha, mas nos testes a ficha não recalculou os totais de XP, por isso verifique-os na ficha.',
           'Savage Worlds, 13th Age, Cosmere e Call of Cthulhu não têm XP para um Mod escrever.',
         ],
       },
       settings: {
         heading: 'Definições',
-        intro: 'Altere as definições no cartão de definições ou com !lazyxp set <setting> <value>.',
+        intro:
+          'Altere as definições no cartão de definições ou com !lazyxp set <definição> <valor>.',
         colKey: 'Definição',
         colName: 'Nome',
         colDesc: 'O que faz',
@@ -9146,7 +9337,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Nada é gravado nas fichas de D&D 2024: verifique se o jogo usa o Mod sandbox v1.5 (!lazyxp status).',
           'Uma criatura dá 0 XP: a ficha dela não tem XP nem nível de desafio. Use Outro valor ou !lazyxp kill --xp 100.',
-          'As derrotas não são detetadas: verifique se a Barra de PV é a barra que guarda os pontos de vida.',
+          'As criaturas derrotadas não são detetadas: verifique se “Barra de PV” indica a barra que guarda os pontos de vida.',
           '!xp não faz nada: outro Mod de XP usa-o. Use !lazyxp.',
         ],
       },
@@ -9215,7 +9406,7 @@ const LazyExperienceMod = (() => {
       status: 'Status',
       roster: 'Grupo',
       addXp: 'Adicionar XP',
-      killSelected: 'Derrotado: selecionados',
+      killSelected: 'Derrotados: selecionados',
       bonusSelected: 'Bônus: selecionados',
       giveSelected: 'Dar agora: selecionados',
       endSession: 'Encerrar sessão',
@@ -9277,6 +9468,16 @@ const LazyExperienceMod = (() => {
         slow: 'Lenta',
         sheet: 'Caixa da ficha como digitada',
       },
+    },
+    // Names of the game system profiles that are not just a sheet's name.
+    systemNames: {
+      swade: 'Savage Worlds (avanços)',
+      shadowrun5: 'Shadowrun 5E (karma)',
+      shadowrun6: 'Shadowrun 6E (karma)',
+      levelonly: '13th Age, Cosmere e outras fichas só com nível',
+      cthulhu: 'Call of Cthulhu 7E (sem XP)',
+      generic: 'Outra ficha (nomes comuns)',
+      custom: 'Campos personalizados',
     },
     settings: {
       language: { label: 'Idioma', desc: 'Idioma dos cartões do chat e dos handouts.' },
@@ -9399,7 +9600,7 @@ const LazyExperienceMod = (() => {
     },
     levels: {
       reached: '{name} tem XP suficiente para o nível {level}!',
-      sheetButton: 'Use o botão de subir de nível na ficha do personagem.',
+      sheetButton: 'Use o botão Level Up na ficha do personagem.',
       updateSheet: 'Atualize o nível na ficha do personagem.',
       pf2: 'Suba o nível na ficha e tire 1.000 do XP.',
       spend: 'Gaste o XP e suba o nível na ficha.',
@@ -9426,13 +9627,13 @@ const LazyExperienceMod = (() => {
       migrated:
         'As configurações, o XP da sessão e o XP extra do seu LazyExperience 0.1 foram trazidos.',
       handouts: 'Os handouts Help, Command Deck e Session Log foram reconstruídos.',
-      noLog: 'Nenhuma sessão terminou ainda, então não há Registro da sessão.',
+      noLog: 'Nenhuma sessão terminou ainda, então ainda não há registro da sessão.',
       poolAdded: '{xp} XP adicionados à sessão.',
       bonusAdded: '{xp} XP de bônus para {names}.',
       killAdded: '{xp} XP de {name} adicionados à sessão.',
       killIgnored:
-        'Ignorado: {name}. Nenhum XP foi adicionado. Adicionar e Outro valor ainda funcionam até o fim da sessão.',
-      killGone: 'O XP dessa derrota já foi adicionado ou a sessão dela terminou.',
+        'Ignorado: {name}. Nenhum XP foi adicionado. “Adicionar” e “Outro valor” continuam disponíveis até o fim da sessão.',
+      killGone: 'O XP dessa criatura já foi adicionado ou a sessão já terminou.',
       undone: '{xp} XP desfeitos ({reason}).',
       nothingToUndo: 'Não há nada para desfazer nesta sessão.',
       nothingToUndoInstant:
@@ -9454,7 +9655,7 @@ const LazyExperienceMod = (() => {
       sandbox:
         'Alguns personagens usam uma ficha Beacon (como D&D 2024), que o Mod sandbox só consegue ler e gravar na v1.5. Escolha o sandbox v1.5 nas configurações de Mod do jogo.',
       partyLegacy:
-        'O grupo do Roll20 é um recurso do Jumpgate; neste jogo o mod mantém sua própria lista de grupo.',
+        'O grupo do Roll20 é um recurso do Jumpgate; neste jogo o Mod mantém sua própria lista de grupo.',
       nobodyToPay: 'Ninguém está no grupo, então {xp} XP foram guardados para depois.',
       negativeInstant:
         'O XP é pago imediatamente, então não há XP da sessão de onde tirá-lo. Use give com um valor negativo para corrigir um personagem.',
@@ -9464,7 +9665,7 @@ const LazyExperienceMod = (() => {
         xpless: '{name}: este sistema de jogo não usa XP (ou a própria ficha calcula).',
         noField:
           '{name}: nenhum campo de XP é conhecido para esta ficha. Defina Sistema de jogo como custom e informe o campo.',
-        error: '{name}: não foi possível atualizar a ficha com {xp} XP. Veja o console de Mods.',
+        error: '{name}: não foi possível atualizar a ficha com {xp} XP. Veja o console do Mod.',
       },
     },
     errors: {
@@ -9522,12 +9723,13 @@ const LazyExperienceMod = (() => {
       set: 'Altera uma configuração.',
       lang: 'Escolhe o idioma.',
       status: 'Mostra o sandbox, os comandos e os sistemas de jogo em uso.',
-      log: 'Link para o handout Session Log.',
+      log: 'Link para o handout do registro da sessão.',
       journal: 'Reconstrói os handouts.',
       help: 'Mostra esta ajuda.',
       handouts: 'Mais nos handouts {help} e {deck}.',
     },
     deck: {
+      title: 'Painel de comandos',
       session: 'Sessão',
       sessionDesc: 'Adicione XP à sessão, confira o grupo e encerre a sessão.',
       selected: 'Tokens selecionados',
@@ -9549,12 +9751,12 @@ const LazyExperienceMod = (() => {
       quickStart: {
         heading: 'Início rápido',
         steps: [
-          'Marque Party Member em cada personagem de jogador (nas configurações da janela do personagem) ou deixe assim: os personagens controlados por jogadores são usados.',
+          'Marque Party Member em cada personagem de jogador (nas configurações da janela do personagem) ou não marque nenhum: aí são usados os personagens controlados por jogadores.',
           'Digite !lazyxp para abrir o menu.',
-          'Quando o grupo derrota uma criatura, a barra de PV chegando a 0 pergunta se você quer adicionar o XP dela. Você também pode selecionar tokens e clicar em Derrotado: selecionados.',
-          'Adicione XP por qualquer outra coisa com Adicionar XP e XP de bônus para um personagem com Bônus: selecionados.',
-          'Marque como Ausente os jogadores que faltaram à sessão.',
-          'Clique em Encerrar sessão. A cota de cada um é gravada nas fichas, anunciada e adicionada ao handout Session Log.',
+          'Quando o grupo derrota uma criatura e a barra de PV dela chega a 0, você é perguntado se quer adicionar o XP dela. Você também pode selecionar tokens e clicar em “Derrotados: selecionados”.',
+          'Para todo o resto, adicione XP com “Adicionar XP”, e XP de bônus para um único personagem com “Bônus: selecionados”.',
+          'Marque com “Ausente” os jogadores que faltaram à sessão.',
+          'Clique em “Encerrar sessão”. A cota de cada um é gravada na ficha, anunciada e anotada no handout do registro da sessão.',
         ],
       },
       commands: {
@@ -9571,21 +9773,21 @@ const LazyExperienceMod = (() => {
         points: [
           'Automático: quando algum personagem está marcado como Party Member no Roll20 (Jumpgate), o grupo do Roll20 divide o XP; senão, todo personagem controlado por um jogador divide.',
           'Personagens controlados apenas por “Todos os jogadores”, como tokens auxiliares, não são contados.',
-          'Adicionar ao grupo e Remover do grupo marcam ou desmarcam Party Member nos personagens selecionados.',
-          'Excluir tira um personagem do grupo em definitivo; Incluir o traz de volta.',
+          '“Adicionar selecionados ao grupo” e “Remover selecionados” marcam ou desmarcam Party Member nos personagens selecionados.',
+          '“Excluir” tira um personagem do grupo em definitivo; “Incluir” o traz de volta.',
+          '“Sem XP” mantém um familiar, mascote, montaria ou seguidor no grupo, mas não lhe dá XP: ele não recebe cota nem bônus e, se for derrotado, nunca conta como criatura derrotada. “Ganha XP” desfaz isso.',
           'Um personagem controlado por vários jogadores conta uma só vez.',
-          'Sem XP mantém um familiar, mascote, montaria ou seguidor no grupo, mas não lhe dá XP: ele não recebe cota, não ganha bônus e sua derrota nunca conta como a de uma criatura. Ganha XP desfaz isso.',
         ],
       },
       splitting: {
         heading: 'Divisão do XP',
         points: [
           'O XP da sessão é dividido pelo número de cotas: uma por membro do grupo, mais as cotas extras.',
-          'Personagens ausentes recebem a configuração Cota de ausentes (0% por padrão). A ausência vale por uma sessão.',
+          'Personagens ausentes recebem a parte definida em “Cota de ausentes” (0% por padrão). A ausência vale só por uma sessão.',
           'Um personagem pode ter uma cota diferente, como 0,5 para um ajudante.',
           'O XP de bônus vai para os personagens escolhidos, além da cota deles.',
           'O XP que não se divide igualmente passa para a próxima sessão.',
-          'Com Pagar XP em instant, cada recompensa é dividida e paga na hora.',
+          'Com “Pagar XP” em instant, cada recompensa é dividida e paga na hora.',
         ],
       },
       kills: {
@@ -9595,21 +9797,21 @@ const LazyExperienceMod = (() => {
           'Mudanças feitas pelo TokenMod, pela ficha ou por outros Mods por meio do atributo vinculado também são percebidas.',
           'Só contam os tokens de personagens fora do grupo que nenhum jogador controla, e cada token uma única vez por sessão.',
           'O XP vem da ficha: o valor de XP da criatura ou seu nível de desafio.',
-          'Perguntar ao mestre (o padrão) sussurra um aviso com Adicionar, Outro valor e Ignorar. Adicionar automaticamente dispensa o aviso.',
-          'Ignorar não adiciona XP. Se mudar de ideia, Adicionar e Outro valor ainda funcionam até o fim da sessão.',
+          '“Perguntar ao mestre” (o padrão) sussurra um aviso com “Adicionar”, “Outro valor” e “Ignorar”. “Adicionar automaticamente” dispensa o aviso.',
+          '“Ignorar” não adiciona XP. Se mudar de ideia, “Adicionar” e “Outro valor” continuam disponíveis até o fim da sessão.',
         ],
       },
       levels: {
         heading: 'Subidas de nível',
         points: [
           'Depois que o XP é gravado, o LazyExperience consulta a tabela de níveis do sistema e avisa quando um personagem tem XP suficiente para um novo nível.',
-          'Na ficha de D&D 2024, o jogador então clica no botão de subir de nível da ficha.',
+          'Na ficha de D&D 2024, o jogador então clica no botão Level Up da ficha.',
         ],
       },
       systems: {
         heading: 'Sistemas de jogo',
         intro:
-          'O LazyExperience escolhe um perfil pela ficha de cada personagem. Defina Sistema de jogo para forçar um, ou custom para informar os campos você mesmo.',
+          'O LazyExperience escolhe um perfil pela ficha de cada personagem. Defina “Sistema de jogo” para forçar um, ou custom para informar os campos você mesmo.',
         colSystem: 'Sistema',
         colId: 'ID',
         colSheets: 'Fichas',
@@ -9624,7 +9826,7 @@ const LazyExperienceMod = (() => {
           'Escolha a ficha pelo nome nas Configurações do jogo. As fichas não listadas usam os nomes de campo comuns experience, xp e level, ou defina o Sistema de jogo como custom.',
           'Testado no Roll20 significa que o XP foi escrito nessa ficha em um jogo Jumpgate, os cálculos da própria ficha rodaram, e as criaturas derrotadas e os avisos de nível foram verificados.',
           'Fichas Beacon, como a de D&D 2024, exigem o Mod sandbox v1.5, e um Mod não pode defini-las com 0 XP.',
-          'O Pathfinder 1E segue a configuração Progressão do Pathfinder 1E (média, a menos que você a mude) e escreve o XP para o próximo nível na caixa da ficha. A progressão pode mudar conforme o nível, por exemplo rápida nos níveis 1 a 3, média até o 13 e lenta depois. O Starfinder usa a caixa de XP para o próximo nível da ficha, ou a sua própria tabela quando ela está vazia.',
+          'O Pathfinder 1E segue a configuração “Progressão do Pathfinder 1E” (média, a menos que você a mude) e escreve o XP para o próximo nível na caixa da ficha. A progressão pode mudar conforme o nível, por exemplo rápida nos níveis 1 a 3, média até o 13 e lenta depois. O Starfinder usa a caixa de XP para o próximo nível da ficha, ou a sua própria tabela quando ela está vazia.',
           'WFRP 4E: cada concessão é adicionada como uma linha na lista Experience da ficha, mas nos testes a ficha não recalculou os totais de XP, então confira-os na ficha.',
           'Savage Worlds, 13th Age, Cosmere e Call of Cthulhu não têm XP para um Mod escrever.',
         ],
@@ -9632,7 +9834,7 @@ const LazyExperienceMod = (() => {
       settings: {
         heading: 'Configurações',
         intro:
-          'Altere as configurações no cartão de configurações ou com !lazyxp set <setting> <value>.',
+          'Altere as configurações no cartão de configurações ou com !lazyxp set <configuração> <valor>.',
         colKey: 'Configuração',
         colName: 'Nome',
         colDesc: 'O que faz',
@@ -9653,7 +9855,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Nada é gravado nas fichas de D&D 2024: verifique se o jogo usa o Mod sandbox v1.5 (!lazyxp status).',
           'Uma criatura dá 0 XP: a ficha dela não tem XP nem nível de desafio. Use Outro valor ou !lazyxp kill --xp 100.',
-          'Derrotas não são percebidas: verifique se Barra de PV é a barra que guarda os pontos de vida.',
+          'Criaturas derrotadas não são percebidas: verifique se “Barra de PV” indica a barra que guarda os pontos de vida.',
           '!xp não faz nada: outro Mod de XP o usa. Use !lazyxp.',
         ],
       },
@@ -9695,7 +9897,7 @@ const LazyExperienceMod = (() => {
     menu: {
       session: 'Сессия',
       pool: 'Опыт сессии',
-      payout: 'Выплачено',
+      payout: 'Выплата',
       shares: 'Доли',
       perShare: 'XP на долю',
       party: 'Группа ({source})',
@@ -9758,19 +9960,19 @@ const LazyExperienceMod = (() => {
         auto: 'Автоматически',
         party: 'Группа Roll20',
         players: 'Персонажи игроков',
-        manual: 'Выбирает ГМ',
+        manual: 'Выбирает Мастер',
       },
-      killMode: { prompt: 'Спросить ГМ', auto: 'Добавлять автоматически', off: 'Выключено' },
+      killMode: { prompt: 'Спросить Мастера', auto: 'Добавлять автоматически', off: 'Выключено' },
       announce: {
         public: 'Все',
-        whisper: 'Заинтересованные игроки',
-        gm: 'Только ГМ',
+        whisper: 'Причастные игроки',
+        gm: 'Только Мастер',
         off: 'Выключено',
       },
       levelNotice: {
         public: 'Все',
-        whisper: 'Игрок и ГМ',
-        gm: 'Только ГМ',
+        whisper: 'Игрок и Мастер',
+        gm: 'Только Мастер',
         off: 'Выключено',
       },
       system: { auto: 'Определять по листу' },
@@ -9780,6 +9982,15 @@ const LazyExperienceMod = (() => {
         slow: 'Медленный',
         sheet: 'Поле листа, как введено',
       },
+    },
+    systemNames: {
+      swade: 'Savage Worlds (развитие)',
+      shadowrun5: 'Shadowrun 5E (карма)',
+      shadowrun6: 'Shadowrun 6E (карма)',
+      levelonly: '13th Age, Cosmere и другие листы только с уровнем',
+      cthulhu: 'Call of Cthulhu 7E (без XP)',
+      generic: 'Другой лист (обычные имена полей)',
+      custom: 'Пользовательские поля',
     },
     settings: {
       language: { label: 'Язык', desc: 'Язык карточек в чате и хэндаутов.' },
@@ -9797,7 +10008,7 @@ const LazyExperienceMod = (() => {
       },
       pf1Track: {
         label: 'Темп Pathfinder 1E',
-        desc: 'Темп XP для новых уровней в Pathfinder 1E: fast, medium или slow, или темпы, меняющиеся с уровнем, например fast 1-3, medium 4-13, slow 14+. XP до следующего уровня записывается в поле листа. sheet: использовать поле так, как его заполнил ведущий.',
+        desc: 'Темп XP для новых уровней в Pathfinder 1E: fast, medium или slow, или темпы, меняющиеся с уровнем, например fast 1-3, medium 4-13, slow 14+. XP до следующего уровня записывается в поле листа. sheet: использовать поле так, как его заполнил Мастер.',
       },
       roster: {
         label: 'Состав группы',
@@ -9817,7 +10028,7 @@ const LazyExperienceMod = (() => {
       },
       killMode: {
         label: 'Побеждённые существа',
-        desc: 'prompt: спросить ГМ, прежде чем добавлять XP существа. auto: добавлять сразу. off: не следить за токенами.',
+        desc: 'prompt: спросить Мастера, прежде чем добавлять XP существа. auto: добавлять сразу. off: не следить за токенами.',
       },
       killBar: {
         label: 'Следить за шкалой хитов',
@@ -9838,11 +10049,11 @@ const LazyExperienceMod = (() => {
       },
       announce: {
         label: 'Сообщения об XP',
-        desc: 'Кто видит награды XP и итоги сессии: public (все), whisper (заинтересованные игроки и ГМ), gm или off.',
+        desc: 'Кто видит награды XP и итоги сессии: public (все), whisper (причастные игроки и Мастер), gm или off.',
       },
       levelNotice: {
         label: 'Уведомления о новом уровне',
-        desc: 'Кто видит уведомления о новом уровне: public (все), whisper (игрок и ГМ), gm или off.',
+        desc: 'Кто видит уведомления о новом уровне: public (все), whisper (игрок и Мастер), gm или off.',
       },
       customXp: {
         label: 'Пользовательское поле XP',
@@ -9865,8 +10076,8 @@ const LazyExperienceMod = (() => {
         desc: 'XP, нужные для каждого уровня, начиная с 1-го, например 0,300,900,2700. Если пусто, уведомления о новом уровне для пользовательских листов выключены.',
       },
       showReadyMessage: {
-        label: 'Показывать сообщение о готовности при загрузке',
-        desc: 'Шептать ГМ карточку с кнопками «Меню», «Справка» и «Настройки» при каждом запуске модуля. По умолчанию выключено.',
+        label: 'Показывать карточку готовности при запуске',
+        desc: 'Шептать Мастеру карточку с кнопками «Меню», «Справка» и «Настройки» при каждом запуске мода. По умолчанию выключено.',
       },
     },
     welcome: {
@@ -9874,7 +10085,7 @@ const LazyExperienceMod = (() => {
     },
     ready: {
       body: '{name} готов к работе.',
-      hint: 'Включите «{setting}» в настройках, чтобы видеть карточку готовности при каждом запуске модуля.',
+      hint: 'Включите «{setting}» в настройках, чтобы видеть карточку готовности при каждом запуске мода.',
     },
     roster: {
       explain: {
@@ -9899,7 +10110,7 @@ const LazyExperienceMod = (() => {
     },
     levels: {
       reached: 'У {name} достаточно XP для уровня {level}!',
-      sheetButton: 'Нажмите кнопку повышения уровня на листе персонажа.',
+      sheetButton: 'Нажмите кнопку Level Up на листе персонажа.',
       updateSheet: 'Обновите уровень на листе персонажа.',
       pf2: 'Повысьте уровень на листе и вычтите 1 000 XP.',
       spend: 'Потратьте XP и повысьте уровень на листе.',
@@ -9922,7 +10133,7 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'Опыт сессии', bonus: 'Бонусный опыт', give: 'Выданный опыт' },
     messages: {
       saved: 'Сохранено.',
-      aliasTaken: '{alias} занят модулем {mods}. Используйте !lazyxp.',
+      aliasTaken: '{alias} оставлен для {mods}. Используйте !lazyxp.',
       migrated: 'Ваши настройки LazyExperience 0.1, опыт сессии и дополнительный опыт перенесены.',
       handouts: 'Хэндауты Help, Command Deck и Session Log пересозданы.',
       noLog: 'Ни одна сессия ещё не завершена, поэтому журнала сессий нет.',
@@ -9951,15 +10162,15 @@ const LazyExperienceMod = (() => {
     },
     warnings: {
       sandbox:
-        'Некоторые персонажи используют лист Beacon (например, D&D 2024), который Mod sandbox может читать и записывать только в версии v1.5. Выберите Mod sandbox v1.5 в настройках модов игры.',
+        'Некоторые персонажи используют лист Beacon (например, D&D 2024), который песочница модов может читать и записывать только в версии v1.5. Выберите песочницу v1.5 в настройках модов игры.',
       partyLegacy:
-        'Группа Roll20 — функция Jumpgate; в этой игре модуль ведёт собственный список группы.',
+        'Группа Roll20 — функция Jumpgate; в этой игре мод ведёт собственный список группы.',
       nobodyToPay: 'В группе никого нет, поэтому {xp} XP сохранены на потом.',
       negativeInstant:
         'XP выплачивается сразу, поэтому нет опыта сессии, из которого его можно вычесть. Чтобы исправить персонажа, используйте give с отрицательным значением.',
       write: {
-        zero: '{name}: модуль не может установить на листе 0 XP. Измените значение на самом листе.',
-        sandbox: '{name}: для обновления XP этому листу нужен Mod sandbox v1.5.',
+        zero: '{name}: мод не может установить на листе 0 XP. Измените значение на самом листе.',
+        sandbox: '{name}: для обновления XP этому листу нужна песочница модов v1.5.',
         xpless: '{name}: эта игровая система не использует XP (или лист считает их сам).',
         noField:
           '{name}: для этого листа неизвестно поле XP. Выберите игровую систему custom и укажите поле.',
@@ -9967,7 +10178,7 @@ const LazyExperienceMod = (() => {
       },
     },
     errors: {
-      gmOnly: 'Команды LazyExperience доступны только ГМ.',
+      gmOnly: 'Команды LazyExperience доступны только Мастеру.',
       failed: 'Что-то пошло не так: {message}',
       unknownCommand: 'Неизвестная команда «{name}».',
       helpHint: 'Введите {command} help, чтобы увидеть команды.',
@@ -9982,7 +10193,7 @@ const LazyExperienceMod = (() => {
     },
     status: {
       version: 'Версия',
-      sandbox: 'Mod sandbox',
+      sandbox: 'Песочница модов',
       beacon: 'Листы Beacon доступны для чтения',
       commands: 'Команды',
       profiles: 'Используемые игровые системы',
@@ -10020,13 +10231,14 @@ const LazyExperienceMod = (() => {
       settings: 'Показать карточку настроек.',
       set: 'Изменить настройку.',
       lang: 'Выбрать язык.',
-      status: 'Показать sandbox, команды и используемые игровые системы.',
+      status: 'Показать песочницу модов, команды и используемые игровые системы.',
       log: 'Ссылка на хэндаут «Журнал сессий».',
       journal: 'Пересоздать хэндауты.',
       help: 'Показать эту справку.',
       handouts: 'Подробнее в хэндаутах {help} и {deck}.',
     },
     deck: {
+      title: 'Панель команд',
       session: 'Сессия',
       sessionDesc: 'Добавляйте XP к сессии, проверяйте группу и завершайте сессию.',
       selected: 'Выбранные токены',
@@ -10039,11 +10251,11 @@ const LazyExperienceMod = (() => {
     },
     handout: {
       versionLabel: 'Версия',
-      subtitle: 'Опыт сессии, справедливо поделённый, на любом листе',
+      subtitle: 'Честный делёж опыта за сессию — на любом листе',
       footer: 'Кнопки для всех команд есть в хэндауте {deck}.',
       overview: {
         heading: 'Обзор',
-        body: 'LazyExperience собирает очки опыта, заработанные за сессию, делит их между членами группы и записывает в листы персонажей. Он читает и записывает лист D&D 2024, а также старые и другие листы, использует собственную группу Roll20, замечает побеждённых существ, учитывает отсутствующих игроков и бонусные XP, объявляет о новых уровнях и ведёт журнал каждой сессии.',
+        body: 'LazyExperience собирает очки опыта, заработанные за сессию, делит их между членами группы и записывает в листы персонажей. Он читает и записывает лист D&D 2024, а также старые и другие листы, использует собственную группу Roll20, отслеживает побеждённых существ, учитывает отсутствующих игроков и бонусные XP, объявляет о новых уровнях и ведёт журнал каждой сессии.',
       },
       quickStart: {
         heading: 'Быстрый старт',
@@ -10059,7 +10271,7 @@ const LazyExperienceMod = (() => {
       commands: {
         heading: 'Команды',
         intro:
-          'Каждая команда начинается с !lazyxp; работает и {long}, а также {short}, пока его не использует другой модуль XP. Использовать их может только ГМ.',
+          'Каждая команда начинается с !lazyxp; работает и {long}, а также {short}, пока его не использует другой мод XP. Использовать их может только Мастер.',
         targets:
           'Команды для персонажей используют выбранные токены или --ids, за которым через запятую указаны ID персонажей или токенов.',
         colCommand: 'Команда',
@@ -10070,7 +10282,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Автоматически: если в Roll20 (Jumpgate) хотя бы у одного персонажа отмечено Party Member, XP делит группа Roll20; иначе — все персонажи, которыми управляет игрок.',
           'Персонажи, которыми управляют только «Все игроки», например вспомогательные токены, не учитываются.',
-          'Добавление в группу и удаление из группы ставят или снимают отметку Party Member у выбранных персонажей.',
+          'Команды party add и party remove ставят или снимают отметку Party Member у выбранных персонажей.',
           '«Исключить» навсегда убирает персонажа из группы; «Вернуть» возвращает его.',
           'Персонаж, которым управляют несколько игроков, учитывается один раз.',
           '«Без XP» оставляет фамильяра, питомца, ездовое животное или последователя в группе, но не даёт ему XP: он не получает ни доли, ни бонуса, а его поражение никогда не засчитывается как победа над существом. «Получает XP» отменяет это.',
@@ -10091,10 +10303,10 @@ const LazyExperienceMod = (() => {
         heading: 'Побеждённые существа',
         points: [
           'Существо считается побеждённым, когда его шкала хитов опускается до 0, когда ставится маркер поражения или когда DeathTracker отмечает его мёртвым.',
-          'Изменения, сделанные через TokenMod, лист или другие моды по связанному атрибуту, тоже замечаются.',
+          'Изменения, сделанные через TokenMod, лист или другие моды по связанному атрибуту, тоже учитываются.',
           'Учитываются только токены персонажей вне группы, которыми не управляет ни один игрок, и каждый токен — только один раз за сессию.',
           'XP берутся с листа: стоимость существа в XP или его показатель опасности.',
-          'Вариант «Спросить ГМ» (по умолчанию) отправляет шёпотом запрос с кнопками «Добавить», «Другое количество» и «Игнорировать». «Добавлять автоматически» пропускает запрос.',
+          'Вариант «Спросить Мастера» (по умолчанию) отправляет шёпотом запрос с кнопками «Добавить», «Другое количество» и «Игнорировать». «Добавлять автоматически» пропускает запрос.',
           '«Игнорировать» не добавляет XP. Если передумаете, «Добавить» и «Другое количество» работают до конца сессии.',
         ],
       },
@@ -10102,7 +10314,7 @@ const LazyExperienceMod = (() => {
         heading: 'Повышение уровня',
         points: [
           'После записи XP LazyExperience проверяет таблицу уровней системы и сообщает, когда у персонажа достаточно XP для нового уровня.',
-          'На листе D&D 2024 игрок затем нажимает кнопку повышения уровня на листе.',
+          'На листе D&D 2024 игрок затем нажимает на листе кнопку Level Up.',
         ],
       },
       systems: {
@@ -10122,7 +10334,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Выберите лист по его названию в Настройках игры. Листы, которых нет в списке, используют распространённые поля experience, xp и level, или задайте игровую систему как custom.',
           '«Проверено в Roll20» означает, что XP записали в этот лист в игре Jumpgate, собственные расчёты листа сработали, а побеждённые существа и уведомления о новом уровне проверили.',
-          'Листам Beacon, например D&D 2024, нужен Mod sandbox v1.5, а мод не может установить им 0 XP.',
+          'Листам Beacon, например D&D 2024, нужна песочница модов v1.5, а мод не может установить им 0 XP.',
           'Pathfinder 1E следует настройке «Темп Pathfinder 1E» (средний, если вы её не меняли) и записывает XP до следующего уровня в поле листа. Темп может меняться с уровнем, например быстрый на уровнях 1–3, средний до 13-го и медленный после. Starfinder берёт поле листа с XP до следующего уровня, а если оно пусто, использует свою таблицу.',
           'WFRP 4E: каждая награда добавляется строкой в список Experience листа, но при тестировании лист не пересчитал суммы XP, поэтому проверьте их на листе.',
           'В Savage Worlds, 13th Age, Cosmere и Call of Cthulhu нет XP, которые мог бы записать мод.',
@@ -10150,19 +10362,19 @@ const LazyExperienceMod = (() => {
       troubleshooting: {
         heading: 'Устранение неполадок',
         points: [
-          'В листы D&D 2024 ничего не записывается: проверьте, что в игре используется Mod sandbox v1.5 (!lazyxp status).',
+          'В листы D&D 2024 ничего не записывается: проверьте, что в игре выбрана песочница модов v1.5 (!lazyxp status).',
           'Существо даёт 0 XP: на его листе нет XP или показателя опасности. Используйте «Другое количество» или !lazyxp kill --xp 100.',
-          'Победы не замечаются: проверьте, что «Шкала хитов» — это шкала, хранящая хиты.',
-          '!xp ничего не делает: эту команду использует другой модуль XP. Используйте !lazyxp.',
+          'Победы не отслеживаются: проверьте, что «Шкала хитов» — это шкала, хранящая хиты.',
+          '!xp ничего не делает: эту команду использует другой мод XP. Используйте !lazyxp.',
         ],
       },
       languages: {
         heading: 'Языки',
         body: 'Выберите язык командой !lazyxp lang. Карточки в чате и хэндауты меняются сразу.',
         switch: 'Нажмите на код, чтобы переключиться на этот язык.',
+        colCode: 'Код',
         colName: 'Язык',
         colNative: 'Самоназвание',
-        colCode: 'Код',
       },
       credits: {
         heading: 'Авторы',
@@ -10280,11 +10492,21 @@ const LazyExperienceMod = (() => {
         sheet: 'Casilla de la hoja tal como se escribe',
       },
     },
+    // Names of the game system profiles that are not just a sheet's name.
+    systemNames: {
+      swade: 'Savage Worlds (avances)',
+      shadowrun5: 'Shadowrun 5E (karma)',
+      shadowrun6: 'Shadowrun 6E (karma)',
+      levelonly: '13th Age, Cosmere y otras hojas solo con nivel',
+      cthulhu: 'Call of Cthulhu 7E (sin PX)',
+      generic: 'Otra hoja (nombres comunes)',
+      custom: 'Campos personalizados',
+    },
     settings: {
       language: { label: 'Idioma', desc: 'Idioma de las tarjetas de chat y los handouts.' },
       payout: {
         label: 'Pagar PX',
-        desc: 'end: los PX se acumulan en la reserva de la sesión y se reparten al terminar la sesión. instant: cada premio se divide y se paga de inmediato.',
+        desc: 'end: los PX se acumulan en la reserva de la sesión y se reparten al terminar la sesión. instant: cada concesión se divide y se paga de inmediato.',
       },
       updateSheets: {
         label: 'Actualizar hojas',
@@ -10340,7 +10562,7 @@ const LazyExperienceMod = (() => {
       },
       announce: {
         label: 'Mensajes de PX',
-        desc: 'Quién ve los premios de PX y el resumen de fin de sesión: public, whisper (jugadores implicados y DJ), gm u off.',
+        desc: 'Quién ve las concesiones de PX y el resumen de fin de sesión: public, whisper (jugadores implicados y DJ), gm u off.',
       },
       levelNotice: {
         label: 'Avisos de subida de nivel',
@@ -10372,7 +10594,7 @@ const LazyExperienceMod = (() => {
       },
     },
     welcome: {
-      body: 'Gracias por instalar {name}. Abre la tarjeta del grupo para comprobar quién se reparte los PX y luego usa el menú durante la partida.',
+      body: 'Gracias por instalar {name}. Abre la tarjeta Grupo para comprobar quién se reparte los PX y luego usa el menú durante la partida.',
     },
     ready: {
       body: '{name} está listo.',
@@ -10428,13 +10650,13 @@ const LazyExperienceMod = (() => {
       migrated:
         'Se han traído tus ajustes, los PX de sesión y los PX adicionales de LazyExperience 0.1.',
       handouts: 'Se han reconstruido los handouts Help, Command Deck y Session Log.',
-      noLog: 'Aún no ha terminado ninguna sesión, así que no hay Session Log.',
+      noLog: 'Aún no ha terminado ninguna sesión, así que aún no hay registro de sesión.',
       poolAdded: '{xp} PX añadidos a la sesión.',
       bonusAdded: '{xp} PX extra para {names}.',
       killAdded: '{xp} PX por {name} añadidos a la sesión.',
       killIgnored:
-        'Ignorado: {name}. No se añadieron PX. Añadir y Otra cantidad siguen funcionando hasta que termine la sesión.',
-      killGone: 'Los PX de esa derrota ya se añadieron o su sesión ha terminado.',
+        'Ignorado: {name}. No se añadieron PX. «Añadir» y «Otra cantidad» siguen disponibles hasta que termine la sesión.',
+      killGone: 'Los PX de esa criatura ya se añadieron o la sesión ha terminado.',
       undone: 'Se retiraron {xp} PX ({reason}).',
       nothingToUndo: 'No hay nada que deshacer en esta sesión.',
       nothingToUndoInstant:
@@ -10497,7 +10719,7 @@ const LazyExperienceMod = (() => {
       sessionHeading: 'Sesión {number} — {date}',
       colCharacter: 'Personaje',
       colXp: 'PX',
-      awards: 'Premios',
+      awards: 'Concesiones',
       levelUps: 'Niveles:',
       empty: 'Aún no ha terminado ninguna sesión.',
     },
@@ -10514,7 +10736,7 @@ const LazyExperienceMod = (() => {
       noxp: 'Marca a los personajes seleccionados como personajes que no ganan PX, como familiares, mascotas, monturas y seguidores; earn hace que vuelvan a ganar PX.',
       share: 'Fija la parte de los personajes seleccionados (1 = completa).',
       exclude: 'Excluye personajes del grupo o los vuelve a incluir.',
-      undo: 'Deshace el último premio, si no se ha pagado.',
+      undo: 'Deshace la última concesión, si aún no se ha pagado.',
       end: 'Termina la sesión: paga los PX, los anuncia y los registra.',
       resetSession: 'Borra los PX de la sesión sin pagarlos.',
       show: 'Muestra los PX y el nivel de cada miembro del grupo según la hoja.',
@@ -10525,12 +10747,13 @@ const LazyExperienceMod = (() => {
       set: 'Cambia un ajuste.',
       lang: 'Elige el idioma.',
       status: 'Muestra el sandbox, los comandos y los sistemas de juego en uso.',
-      log: 'Enlace al handout Session Log.',
+      log: 'Enlace al handout del registro de sesión.',
       journal: 'Reconstruye los handouts.',
       help: 'Muestra esta ayuda.',
       handouts: 'Más información en los handouts {help} y {deck}.',
     },
     deck: {
+      title: 'Panel de comandos',
       session: 'Sesión',
       sessionDesc: 'Añade PX a la sesión, revisa el grupo y termina la sesión.',
       selected: 'Fichas seleccionadas',
@@ -10553,12 +10776,12 @@ const LazyExperienceMod = (() => {
       quickStart: {
         heading: 'Inicio rápido',
         steps: [
-          'Marca Party Member en cada personaje jugador (en los ajustes de la ventana del personaje), o déjalo así: se usan los personajes controlados por jugadores.',
+          'Marca Party Member en cada personaje jugador (en los ajustes de la ventana del personaje), o no marques ninguno: entonces se usan los personajes controlados por jugadores.',
           'Escribe !lazyxp para abrir el menú.',
-          'Cuando el grupo derrote a una criatura, su barra de PG al llegar a 0 te preguntará si añadir sus PX. También puedes seleccionar fichas y pulsar Derrotados: selección.',
-          'Añade PX por cualquier otra cosa con Añadir PX, y PX extra para un personaje con Extra: selección.',
-          'Marca como Ausente a los jugadores que faltaron a la sesión.',
-          'Pulsa Terminar sesión. La parte de cada uno se escribe en su hoja, se anuncia y se añade al handout Session Log.',
+          'Cuando el grupo derrote a una criatura y su barra de PG llegue a 0, se te preguntará si quieres añadir sus PX. También puedes seleccionar fichas y pulsar «Derrotados: selección».',
+          'Para todo lo demás, añade PX con «Añadir PX», y PX extra para un solo personaje con «Extra: selección».',
+          'Marca con «Ausente» a los jugadores que faltaron a la sesión.',
+          'Pulsa «Terminar sesión». La parte de cada uno se escribe en su hoja, se anuncia y se anota en el handout del registro de sesión.',
         ],
       },
       commands: {
@@ -10575,21 +10798,21 @@ const LazyExperienceMod = (() => {
         points: [
           'Automático: cuando algún personaje está marcado como Party Member en Roll20 (Jumpgate), el grupo de Roll20 se reparte los PX; si no, lo hace cada personaje controlado por un jugador.',
           'Los personajes controlados solo por «Todos los jugadores», como las fichas auxiliares, no se cuentan.',
-          'Añadir al grupo y Quitar del grupo marcan o desmarcan Party Member en los personajes seleccionados.',
-          'Excluir saca a un personaje del grupo de forma permanente; Incluir lo devuelve.',
+          '«Añadir selección al grupo» y «Quitar selección» marcan o desmarcan Party Member en los personajes seleccionados.',
+          '«Excluir» saca a un personaje del grupo de forma permanente; «Incluir» lo devuelve.',
+          '«Sin PX» mantiene a un familiar, mascota, montura o seguidor en el grupo pero no le da PX: no ocupa ninguna parte, no recibe extras y, si lo derrotan, nunca cuenta como criatura derrotada. «Gana PX» lo deshace.',
           'Un personaje controlado por varios jugadores cuenta una sola vez.',
-          'Sin PX mantiene a un familiar, mascota, montura o seguidor en el grupo pero no le da PX: no ocupa parte, no recibe extra y su derrota nunca cuenta como la de una criatura. Gana PX lo deshace.',
         ],
       },
       splitting: {
         heading: 'Reparto de los PX',
         points: [
           'Los PX de la sesión se dividen entre el número de partes: una por miembro del grupo, más las partes adicionales.',
-          'Los personajes ausentes reciben el ajuste Parte de ausentes (0 % por defecto). La ausencia dura una sesión.',
+          'Los personajes ausentes reciben lo que indique el ajuste «Parte de ausentes» (0 % por defecto). La ausencia solo dura una sesión.',
           'Un personaje puede tener una parte distinta, como 0.5 para un acompañante.',
           'Los PX extra van a los personajes elegidos además de su parte.',
           'Los PX que no se dividen por igual pasan a la próxima sesión.',
-          'Con Pagar PX en instant, cada premio se divide y se paga al momento.',
+          'Con «Pagar PX» en instant, cada concesión se divide y se paga al momento.',
         ],
       },
       kills: {
@@ -10599,8 +10822,8 @@ const LazyExperienceMod = (() => {
           'También se detectan los cambios hechos por TokenMod, por la hoja o por otros Mods mediante el atributo enlazado.',
           'Solo se cuentan las fichas de personajes fuera del grupo que ningún jugador controla, y cada ficha una sola vez por sesión.',
           'Los PX salen de la hoja: el valor de PX de la criatura o su valor de desafío.',
-          'Preguntar al DJ (el valor por defecto) susurra una consulta con Añadir, Otra cantidad e Ignorar. Añadir automáticamente se salta la consulta.',
-          'Ignorar no añade PX. Si cambias de opinión, Añadir y Otra cantidad siguen funcionando hasta que termine la sesión.',
+          '«Preguntar al DJ» (la opción por defecto) susurra una consulta con «Añadir», «Otra cantidad» e «Ignorar». «Añadir automáticamente» se salta la consulta.',
+          '«Ignorar» no añade PX. Si cambias de opinión, «Añadir» y «Otra cantidad» siguen disponibles hasta que termine la sesión.',
         ],
       },
       levels: {
@@ -10613,7 +10836,7 @@ const LazyExperienceMod = (() => {
       systems: {
         heading: 'Sistemas de juego',
         intro:
-          'LazyExperience elige un perfil según la hoja de cada personaje. Fija el sistema de juego para forzar uno, o ponlo en custom para indicar tú mismo los campos.',
+          'LazyExperience elige un perfil según la hoja de cada personaje. Fija «Sistema de juego» para forzar uno, o ponlo en custom para indicar tú mismo los campos.',
         colSystem: 'Sistema',
         colId: 'ID',
         colSheets: 'Hojas',
@@ -10628,7 +10851,7 @@ const LazyExperienceMod = (() => {
           'Elige la hoja por su nombre en los Ajustes de la partida. Las hojas que no figuran usan los nombres de campo habituales experience, xp y level, o fija el sistema de juego en custom.',
           'Probado en Roll20 significa que se escribieron PX en esa hoja en una partida de Jumpgate, se ejecutaron los cálculos propios de la hoja y se comprobaron las criaturas derrotadas y los avisos de subida de nivel.',
           'Las hojas Beacon como D&D 2024 necesitan Mod sandbox v1.5, y un Mod no puede ponerlas a 0 PX.',
-          'Pathfinder 1E sigue el ajuste Progresión de Pathfinder 1E (media si no lo cambias) y escribe los PX para el siguiente nivel en la casilla de la hoja. La progresión puede cambiar según el nivel, por ejemplo rápida para los niveles 1 a 3, media hasta el 13 y lenta después. Starfinder usa la casilla de PX para el siguiente nivel de la hoja, o su propia tabla si está vacía.',
+          'Pathfinder 1E sigue el ajuste «Progresión de Pathfinder 1E» (media si no lo cambias) y escribe los PX para el siguiente nivel en la casilla de la hoja. La progresión puede cambiar según el nivel, por ejemplo rápida para los niveles 1 a 3, media hasta el 13 y lenta después. Starfinder usa la casilla de PX para el siguiente nivel de la hoja, o su propia tabla si está vacía.',
           'WFRP 4E: cada concesión se añade como una fila en la lista Experience de la hoja, pero en las pruebas la hoja no recalculó sus totales de PX, así que compruébalos en la hoja.',
           'Savage Worlds, 13th Age, Cosmere y Call of Cthulhu no tienen PX que un Mod pueda escribir.',
         ],
@@ -10656,7 +10879,7 @@ const LazyExperienceMod = (() => {
         points: [
           'No se escribe nada en las hojas de D&D 2024: comprueba que la partida usa Mod sandbox v1.5 (!lazyxp status).',
           'Una criatura da 0 PX: su hoja no tiene PX ni valor de desafío. Usa Otra cantidad, o !lazyxp kill --xp 100.',
-          'No se detectan las derrotas: comprueba que la barra de PG es la que contiene los puntos de golpe.',
+          'No se detectan las criaturas derrotadas: comprueba que «Barra de PG» indica la barra que contiene los puntos de golpe.',
           '!xp no hace nada: otro Mod de PX lo usa. Usa !lazyxp.',
         ],
       },
@@ -10679,9 +10902,9 @@ const LazyExperienceMod = (() => {
 
   var localeSv = {
     titles: {
-      help: 'LazyExperience Hjälp',
-      settings: 'LazyExperience Inställningar',
-      status: 'LazyExperience Status',
+      help: 'Hjälp för LazyExperience',
+      settings: 'Inställningar för LazyExperience',
+      status: 'Status för LazyExperience',
       roster: 'Gruppen',
       language: 'Språk',
       levelUp: 'Nivåhöjning!',
@@ -10778,6 +11001,15 @@ const LazyExperienceMod = (() => {
         slow: 'Långsam',
         sheet: 'Bladets ruta som den skrivits',
       },
+    },
+    systemNames: {
+      swade: 'Savage Worlds (avancemang)',
+      shadowrun5: 'Shadowrun 5E (karma)',
+      shadowrun6: 'Shadowrun 6E (karma)',
+      levelonly: '13th Age, Cosmere och andra blad med bara nivå',
+      cthulhu: 'Call of Cthulhu 7E (ingen XP)',
+      generic: 'Annat blad (vanliga namn)',
+      custom: 'Egna fält',
     },
     settings: {
       language: { label: 'Språk', desc: 'Språk för chattkort och handouts.' },
@@ -10888,7 +11120,7 @@ const LazyExperienceMod = (() => {
       noXp: '{name} besegrades, men dess blad har inget XP-värde.',
       reason: 'Besegrade {name}',
       result: {
-        prompted: 'tillfrågad',
+        prompted: 'spelledaren tillfrågad',
         added: 'tillagd',
         counted: 'redan räknad i detta spelmöte',
         noXp: 'ingen XP på bladet: använd --xp',
@@ -10923,18 +11155,18 @@ const LazyExperienceMod = (() => {
       aliasTaken: '{alias} är upptaget av {mods}. Använd !lazyxp.',
       migrated:
         'Dina inställningar, spelmötes-XP och extra XP från LazyExperience 0.1 har förts över.',
-      handouts: 'Handouts för Hjälp, Command Deck och Spelmötslogg har byggts om.',
+      handouts: 'Handouterna Help, Command Deck och Session Log har byggts om.',
       noLog: 'Inget spelmöte har avslutats ännu, så det finns ingen spelmötslogg.',
       poolAdded: '{xp} XP lades till i spelmötet.',
       bonusAdded: '{xp} bonus-XP till {names}.',
       killAdded: '{xp} XP för {name} lades till i spelmötet.',
       killIgnored:
-        'Ignorerad: {name}. Inga XP lades till. Lägg till och Annat belopp fungerar fortfarande tills spelmötet är slut.',
-      killGone: 'XP för den segern har redan lagts till, eller så är spelmötet slut.',
+        'Ignorerad: {name}. Ingen XP lades till. Lägg till och Annat belopp fungerar fortfarande tills spelmötet är slut.',
+      killGone: 'XP för den besegrade varelsen har redan lagts till, eller så är spelmötet slut.',
       undone: 'Tog tillbaka {xp} XP ({reason}).',
       nothingToUndo: 'Det finns inget att ångra i detta spelmöte.',
       nothingToUndoInstant:
-        'De senaste XP har redan betalats ut. Använd give med ett negativt belopp för att rätta till det.',
+        'Den senaste XP:n har redan betalats ut. Använd give med ett negativt belopp för att rätta till det.',
       sessionReset: 'Spelmötets XP och bonusar rensades. Inget betalades ut.',
       absent: 'Markerade som frånvarande i detta spelmöte: {names}.',
       present: 'Markerade som närvarande: {names}.',
@@ -11027,6 +11259,7 @@ const LazyExperienceMod = (() => {
       handouts: 'Mer i handouts {help} och {deck}.',
     },
     deck: {
+      title: 'Kommandopanel',
       session: 'Spelmöte',
       sessionDesc: 'Lägg till XP i spelmötet, kontrollera gruppen och avsluta spelmötet.',
       selected: 'Valda pjäser',
@@ -11050,7 +11283,7 @@ const LazyExperienceMod = (() => {
         steps: [
           'Markera Party Member på varje spelarkaraktär (i karaktärsfönstrets inställningar), eller låt bli: karaktärer som styrs av spelare används.',
           'Skriv !lazyxp för att öppna menyn.',
-          'När gruppen besegrar en varelse frågar systemet om du vill lägga till dess XP när dess HP-fält når 0. Du kan också markera pjäser och trycka på Besegrad: Valda.',
+          'När gruppen besegrar en varelse och dess HP-fält når 0 får du frågan om dess XP ska läggas till. Du kan också markera pjäser och trycka på Besegrad: Valda.',
           'Lägg till XP för allt annat med Lägg till XP, och bonus-XP för en karaktär med Bonus: Valda.',
           'Markera spelare som missade spelmötet som Frånvarande.',
           'Tryck på Avsluta spelmöte. Allas andel skrivs till deras blad, tillkännages och läggs till i handouten Spelmötslogg.',
@@ -11070,10 +11303,10 @@ const LazyExperienceMod = (() => {
         points: [
           'Automatiskt: när någon karaktär är markerad som Party Member i Roll20 (Jumpgate) delar Roll20-gruppen på XP; annars gör varje karaktär som styrs av en spelare det.',
           'Karaktärer som bara styrs av "All players", till exempel hjälppjäser, räknas inte.',
-          'Grupp lägg till och Grupp ta bort kryssar i eller ur Party Member för de valda karaktärerna.',
+          'Kommandona party add och party remove kryssar i eller ur Party Member för de valda karaktärerna.',
           'Utelämna tar bort en karaktär från gruppen för gott; Ta med sätter tillbaka den.',
-          'En karaktär som styrs av flera spelare räknas en gång.',
           'Ingen XP behåller en familjär, ett husdjur, ett riddjur eller en följeslagare i gruppen men ger den ingen XP: den får ingen andel och ingen bonus, och när den besegras räknas den aldrig som en varelse. Får XP ångrar det.',
+          'En karaktär som styrs av flera spelare räknas en gång.',
         ],
       },
       splitting: {
@@ -11081,7 +11314,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Spelmötets XP delas med antalet andelar: en per gruppmedlem, plus eventuella extra andelar.',
           'Frånvarande karaktärer får inställningen Frånvaroandel (0 % som standard). Frånvaron gäller ett spelmöte.',
-          'En karaktär kan ha en annan andel, till exempel 0,5 för en hjälte-assistent.',
+          'En karaktär kan ha en annan andel, till exempel 0,5 för en medhjälpare (sidekick).',
           'Bonus-XP går till de valda karaktärerna utöver deras andel.',
           'XP som inte går att dela jämnt förs över till nästa spelmöte.',
           'Med Utbetala XP satt till instant delas och betalas varje tilldelning ut direkt.',
@@ -11095,7 +11328,7 @@ const LazyExperienceMod = (() => {
           'Bara pjäser för karaktärer utanför gruppen som ingen spelare styr räknas, och varje pjäs bara en gång per spelmöte.',
           'XP kommer från bladet: varelsens XP-värde, eller dess utmaningsgrad.',
           'Fråga spelledaren (standard) viskar en fråga med Lägg till, Annat belopp och Ignorera. Lägg till automatiskt hoppar över frågan.',
-          'Ignorera lägger inte till några XP. Om du ändrar dig fungerar Lägg till och Annat belopp tills spelmötet är slut.',
+          'Ignorera lägger inte till någon XP. Om du ändrar dig fungerar Lägg till och Annat belopp tills spelmötet är slut.',
         ],
       },
       levels: {
@@ -11152,7 +11385,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Inget skrivs till D&D 2024-blad: kontrollera att spelet använder Mod sandbox v1.5 (!lazyxp status).',
           'En varelse ger 0 XP: dess blad har varken XP eller utmaningsgrad. Använd Annat belopp, eller !lazyxp kill --xp 100.',
-          'Segrar märks inte: kontrollera att HP-fält är det fält som innehåller träffpoäng.',
+          'Besegrade varelser märks inte: kontrollera att HP-fält är det fält som innehåller träffpoäng.',
           '!xp gör ingenting: en annan XP-Mod använder det. Använd !lazyxp.',
         ],
       },
@@ -11160,9 +11393,9 @@ const LazyExperienceMod = (() => {
         heading: 'Språk',
         body: 'Välj språk med !lazyxp lang. Chattkort och handouts ändras direkt.',
         switch: 'Klicka på en kod för att byta till det språket.',
+        colCode: 'Kod',
         colName: 'Språk',
         colNative: 'Namn på språket',
-        colCode: 'Kod',
       },
       credits: {
         heading: 'Tack till',
@@ -11180,7 +11413,7 @@ const LazyExperienceMod = (() => {
       status: 'LazyExperience Durumu',
       roster: 'Grup',
       language: 'Dil',
-      levelUp: 'Seviye Atlama!',
+      levelUp: 'Yeni Seviye!',
       defeated: 'Yaratık Yenildi',
       xpAwarded: 'Deneyim Verildi',
       sessionEnded: '{number}. Oturum Bitti',
@@ -11194,12 +11427,12 @@ const LazyExperienceMod = (() => {
     menu: {
       session: 'Oturum',
       pool: 'Oturum XP',
-      payout: 'Ödenen',
+      payout: 'Ödeme',
       shares: 'Paylar',
       perShare: 'Pay başına XP',
       party: 'Grup ({source})',
       noParty: 'Grupta henüz kimse yok. Karakter eklemek için Grup kartını aç.',
-      absentTag: '(yok)',
+      absentTag: '(gelmedi)',
       bonusTag: '(+{xp} bonus)',
       levelTag: 'Seviye {level}',
       shareTag: 'Pay {share}',
@@ -11228,8 +11461,8 @@ const LazyExperienceMod = (() => {
       undo: 'Geri Al',
       show: 'Grup XP',
       log: 'Oturum Günlüğü',
-      absent: 'Yok',
-      present: 'Var',
+      absent: 'Gelmedi',
+      present: 'Geldi',
       share: 'Pay',
       exclude: 'Dışarıda Bırak',
       noXp: 'XP Yok',
@@ -11241,7 +11474,7 @@ const LazyExperienceMod = (() => {
       otherXp: 'Başka Miktar',
       ignore: 'Yoksay',
       trackPlan: 'Karışık',
-      hideReady: 'Yüklemede Gizle',
+      hideReady: 'Açılışta Gizle',
     },
     prompts: {
       xp: 'XP',
@@ -11280,6 +11513,15 @@ const LazyExperienceMod = (() => {
         sheet: 'Yazıldığı gibi kâğıt kutusu',
       },
     },
+    systemNames: {
+      swade: 'Savage Worlds (gelişimler)',
+      shadowrun5: 'Shadowrun 5E (karma)',
+      shadowrun6: 'Shadowrun 6E (karma)',
+      levelonly: '13th Age, Cosmere ve yalnızca seviye kullanan diğer kâğıtlar',
+      cthulhu: 'Call of Cthulhu 7E (XP yok)',
+      generic: 'Diğer kâğıt (yaygın alan adları)',
+      custom: 'Özel alanlar',
+    },
     settings: {
       language: { label: 'Dil', desc: 'Sohbet kartları ve handout’lar için dil.' },
       payout: {
@@ -11296,15 +11538,15 @@ const LazyExperienceMod = (() => {
       },
       pf1Track: {
         label: 'Pathfinder 1E ilerleme hızı',
-        desc: "Pathfinder 1E seviye atlamaları için XP ilerleme hızı: fast, medium veya slow ya da seviyeye göre değişen hızlar, örneğin fast 1-3, medium 4-13, slow 14+. Sonraki seviye için gereken XP kâğıdın kutusuna yazılır. sheet: kutuyu GM'in yazdığı gibi kullanır.",
+        desc: 'Pathfinder 1E seviye atlamaları için XP ilerleme hızı: fast, medium veya slow ya da seviyeye göre değişen hızlar, örneğin fast 1-3, medium 4-13, slow 14+. Sonraki seviye için gereken XP kâğıdın kutusuna yazılır. sheet: kutuyu Oyun Yöneticisinin yazdığı gibi kullanır.',
       },
       roster: {
         label: 'Grubun kaynağı',
         desc: 'auto: içinde biri varsa Roll20 grubu, yoksa oyuncuların kontrol ettiği karakterler. party, players veya manual birini seçer.',
       },
       absentShare: {
-        label: 'Yoklarının payı',
-        desc: 'Olmayan bir karakterin yine de aldığı payın oranı, 0% (hiç) ile 100% (tam) arasında.',
+        label: 'Gelmeyenlerin payı',
+        desc: 'Oturuma gelmeyen bir karakterin yine de aldığı pay oranı, %0 (hiç) ile %100 (tam) arasında.',
       },
       extraShares: {
         label: 'Ek paylar',
@@ -11364,7 +11606,7 @@ const LazyExperienceMod = (() => {
         desc: '1. seviyeden başlayarak her seviye için gereken XP, örneğin 0,300,900,2700. Boş bırakılırsa özel kâğıtlar için seviye atlama bildirimleri kapanır.',
       },
       showReadyMessage: {
-        label: 'Yüklemede hazır mesajını göster',
+        label: 'Açılışta hazır kartını göster',
         desc: 'Mod her başladığında Oyun Yöneticisine Menü, Yardım ve Ayarlar düğmelerini içeren bir kart fısıldar. Varsayılan olarak kapalı.',
       },
     },
@@ -11421,9 +11663,9 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'Oturum XP', bonus: 'Bonus XP', give: 'Verilen XP' },
     messages: {
       saved: 'Kaydedildi.',
-      aliasTaken: '{alias}, {mods} tarafından kullanılıyor. !lazyxp kullan.',
+      aliasTaken: '{alias}, {mods} için bırakıldı. !lazyxp kullan.',
       migrated: 'LazyExperience 0.1 ayarların, oturum XP’n ve ek XP’n taşındı.',
-      handouts: 'Yardım, Command Deck ve Oturum Günlüğü handout’ları yeniden oluşturuldu.',
+      handouts: 'Help, Command Deck ve Session Log handout’ları yeniden oluşturuldu.',
       noLog: 'Henüz biten bir oturum yok, bu yüzden Oturum Günlüğü yok.',
       poolAdded: 'Oturuma {xp} XP eklendi.',
       bonusAdded: '{names} için {xp} bonus XP.',
@@ -11436,8 +11678,8 @@ const LazyExperienceMod = (() => {
       nothingToUndoInstant:
         'En son XP zaten ödendi. Düzeltmek için give komutunu negatif bir miktarla kullan.',
       sessionReset: 'Oturum XP’si ve bonuslar temizlendi. Hiçbir şey ödenmedi.',
-      absent: 'Bu oturum için yok olarak işaretlendi: {names}.',
-      present: 'Var olarak işaretlendi: {names}.',
+      absent: 'Bu oturuma gelmedi olarak işaretlenenler: {names}.',
+      present: 'Geldi olarak işaretlenenler: {names}.',
       party: {
         add: 'Gruba eklendi: {names}.',
         remove: 'Gruptan çıkarıldı: {names}.',
@@ -11450,15 +11692,15 @@ const LazyExperienceMod = (() => {
     },
     warnings: {
       sandbox:
-        'Bazı karakterler Beacon kâğıdı kullanıyor (D&D 2024 gibi); Mod sandbox bunu yalnızca v1.5’te okuyup yazabilir. Oyunun Mod ayarlarında sandbox v1.5’i seç.',
+        'Bazı karakterler Beacon kâğıdı kullanıyor (D&D 2024 gibi); Mod korumalı alanı (sandbox) bunu yalnızca v1.5’te okuyup yazabilir. Oyunun Mod ayarlarında v1.5 korumalı alanını seç.',
       partyLegacy:
-        'Roll20 grubu bir Jumpgate özelliğidir; bu oyunda mod kendi grup listesini tutar.',
+        'Roll20 grubu bir Jumpgate özelliğidir; bu oyunda Mod kendi grup listesini tutar.',
       nobodyToPay: 'Grupta kimse yok, bu yüzden {xp} XP sonrası için saklanıyor.',
       negativeInstant:
         'XP hemen ödeniyor, bu yüzden düşülecek oturum XP’si yok. Bir karakteri düzeltmek için give komutunu negatif bir miktarla kullan.',
       write: {
         zero: '{name}: kâğıt bir Mod’dan 0 XP’ye ayarlanamaz. Kâğıt üzerinde değiştir.',
-        sandbox: '{name}: bu kâğıdın XP’sini güncellemek için Mod sandbox v1.5 gerekir.',
+        sandbox: '{name}: bu kâğıdın XP’sini güncellemek için v1.5 Mod korumalı alanı gerekir.',
         xpless: '{name}: bu oyun sistemi XP kullanmıyor (veya kâğıt kendisi hesaplıyor).',
         noField:
           '{name}: bu kâğıt için bilinen bir XP alanı yok. Oyun sistemini custom yap ve alanın adını ver.',
@@ -11475,13 +11717,13 @@ const LazyExperienceMod = (() => {
       badValue: '"{value}", {name} için geçerli bir değer değil.',
       badXp: 'XP’yi 250 gibi bir tam sayı olarak ver.',
       xpTooHigh: 'Bu çok fazla XP. Tek seferde en fazla {max} verebilirsin.',
-      badShare: 'Payı 0 ile 10 arasında, 0.5 veya 50% gibi bir sayı olarak ver.',
+      badShare: 'Payı 0 ile 10 arasında, 0,5 veya 50% gibi bir sayı olarak ver.',
       noCharacters: 'Karakterleri temsil eden token’ları seç veya --ids kullan.',
-      noTokens: 'Önce yenilen token’ları seç veya --ids kullan.',
+      noTokens: 'Önce yenilen yaratıkların token’larını seç veya --ids kullan.',
     },
     status: {
       version: 'Sürüm',
-      sandbox: 'Mod sandbox',
+      sandbox: 'Mod korumalı alanı',
       beacon: 'Beacon kâğıtları okunabiliyor',
       commands: 'Komutlar',
       profiles: 'Kullanılan oyun sistemleri',
@@ -11505,8 +11747,8 @@ const LazyExperienceMod = (() => {
       kill: 'Seçili token’ları yenilmiş say ve XP’lerini ekle.',
       killConfirm:
         'Yenilen bir yaratığın XP’sini ekle (soru kartındaki düğme), isteğe bağlı olarak başka bir miktarla.',
-      absent: 'Seçili karakterleri bu oturum için yok olarak işaretle.',
-      present: 'Seçili karakterleri yeniden var olarak işaretle.',
+      absent: 'Seçili karakterleri bu oturuma gelmedi olarak işaretle.',
+      present: 'Seçili karakterleri yeniden geldi olarak işaretle.',
       noxp: 'Seçili karakterleri XP kazanmayan olarak işaretle; örneğin familiar’lar, evcil hayvanlar, binekler ve takipçiler. earn komutu onların yeniden XP kazanmasını sağlar.',
       share: 'Seçili karakterlerin payını ayarla (1 = tam).',
       exclude: 'Karakterleri gruptan dışarıda bırak veya yeniden dahil et.',
@@ -11520,13 +11762,14 @@ const LazyExperienceMod = (() => {
       settings: 'Ayarlar kartını göster.',
       set: 'Bir ayarı değiştir.',
       lang: 'Dili seç.',
-      status: 'Sandbox’ı, komutları ve kullanılan oyun sistemlerini göster.',
+      status: 'Mod korumalı alanını, komutları ve kullanılan oyun sistemlerini göster.',
       log: 'Oturum Günlüğü handout’una bağlantı.',
       journal: 'Handout’ları yeniden oluştur.',
       help: 'Bu yardımı göster.',
       handouts: '{help} ve {deck} handout’larında daha fazlası var.',
     },
     deck: {
+      title: 'Komut Paneli',
       session: 'Oturum',
       sessionDesc: 'Oturuma XP ekle, grubu kontrol et ve oturumu bitir.',
       selected: 'Seçili token’lar',
@@ -11540,11 +11783,11 @@ const LazyExperienceMod = (() => {
     },
     handout: {
       versionLabel: 'Sürüm',
-      subtitle: 'Oturum deneyimi, her kâğıtta adil şekilde bölünür',
+      subtitle: 'Oturumda kazanılan deneyim, her kâğıtta adilce paylaştırılır',
       footer: 'Her komutun düğmeleri {deck} handout’unda.',
       overview: {
         heading: 'Genel bakış',
-        body: 'LazyExperience, bir oturum boyunca kazanılan deneyim puanlarını toplar, grup arasında böler ve karakter kâğıtlarına yazar. D&D 2024 kâğıdını, eski ve diğer kâğıtları okur ve yazar, Roll20’nin kendi grubunu kullanır, yenilen yaratıkları fark eder, olmayan oyuncuları ve bonus XP’yi yönetir, seviye atlamaları duyurur ve her oturumun günlüğünü tutar.',
+        body: 'LazyExperience, bir oturum boyunca kazanılan deneyim puanlarını toplar, grup arasında böler ve karakter kâğıtlarına yazar. D&D 2024 kâğıdını, eski ve diğer kâğıtları okur ve yazar, Roll20’nin kendi grubunu kullanır, yenilen yaratıkları algılar, oturuma gelmeyen oyuncuları ve bonus XP’yi yönetir, seviye atlamaları duyurur ve her oturumun günlüğünü tutar.',
       },
       quickStart: {
         heading: 'Hızlı başlangıç',
@@ -11553,14 +11796,14 @@ const LazyExperienceMod = (() => {
           'Menüyü açmak için !lazyxp yaz.',
           'Grup bir yaratığı yendiğinde HP çubuğunun 0’a düşmesi, XP’sinin eklenip eklenmeyeceğini sorar. Ayrıca token’ları seçip Yenildi: Seçililer düğmesine basabilirsin.',
           'Başka her şey için XP Ekle ile XP ekle, tek bir karaktere bonus XP için Bonus: Seçililer’i kullan.',
-          'Oturuma gelmeyen oyuncuları Yok olarak işaretle.',
+          'Oturuma gelmeyen oyuncuları Gelmedi olarak işaretle.',
           'Oturumu Bitir’e bas. Herkesin payı kâğıtlarına yazılır, duyurulur ve Oturum Günlüğü handout’una eklenir.',
         ],
       },
       commands: {
         heading: 'Komutlar',
         intro:
-          'Her komut şununla başlar: !lazyxp; {long} da çalışır, başka bir XP Mod’u kullanmadığı sürece {short} da çalışır. Yalnızca Oyun Yöneticisi kullanabilir.',
+          'Her komut !lazyxp ile başlar; {long} da çalışır, başka bir XP Mod’u kullanmadığı sürece {short} da çalışır. Yalnızca Oyun Yöneticisi kullanabilir.',
         targets:
           'Karakter komutları seçili token’ları kullanır ya da virgülle ayrılmış karakter veya token kimliklerinin izlediği --ids kullanılır.',
         colCommand: 'Komut',
@@ -11570,8 +11813,8 @@ const LazyExperienceMod = (() => {
         heading: 'Grup',
         points: [
           'Otomatik: Roll20’de (Jumpgate) herhangi bir karakter Party Member olarak işaretliyse XP’yi Roll20 grubu paylaşır; değilse oyuncuların kontrol ettiği her karakter paylaşır.',
-          'Yalnızca "All players" tarafından kontrol edilen karakterler, örneğin yardımcı token’lar, sayılmaz.',
-          'Gruba ekle ve Gruptan çıkar, seçili karakterler için Party Member’ı işaretler veya işaretini kaldırır.',
+          'Yalnızca “All players” tarafından kontrol edilen karakterler, örneğin yardımcı token’lar, sayılmaz.',
+          'party add ve party remove komutları, seçili karakterler için Party Member’ı işaretler veya işaretini kaldırır.',
           'Dışarıda Bırak bir karakteri gruptan kalıcı olarak çıkarır; Dahil Et geri koyar.',
           'Birden fazla oyuncunun kontrol ettiği karakter bir kez sayılır.',
           'XP Yok, bir familiar’ı, evcil hayvanı, bineği veya takipçiyi grupta tutar ama ona XP vermez: pay almaz, bonus almaz ve yenilmesi asla bir yaratığın yenilmesi olarak sayılmaz. XP Kazanır bunu geri alır.',
@@ -11581,7 +11824,7 @@ const LazyExperienceMod = (() => {
         heading: 'XP’yi bölme',
         points: [
           'Oturum XP’si pay sayısına bölünür: grup üyesi başına bir pay, artı varsa ek paylar.',
-          'Olmayan karakterler Yoklarının payı ayarını alır (varsayılan 0%). Yokluk bir oturum sürer.',
+          'Gelmeyen karakterler Gelmeyenlerin payı ayarındaki payı alır (varsayılan %0). Gelmedi işareti yalnızca bir oturum sürer.',
           'Bir karakterin farklı bir payı olabilir, örneğin yardımcı için 0,5.',
           'Bonus XP, seçilen karakterlere paylarına ek olarak gider.',
           'Eşit bölünemeyen XP sonraki oturuma devreder.',
@@ -11592,7 +11835,7 @@ const LazyExperienceMod = (() => {
         heading: 'Yenilen yaratıklar',
         points: [
           'Bir yaratık, HP çubuğu 0’a düştüğünde, yenildi işaretçisi konduğunda veya DeathTracker onu ölü olarak işaretlediğinde yenilmiş sayılır.',
-          'TokenMod, kâğıt veya diğer Mod’lar tarafından bağlı öznitelik üzerinden yapılan değişiklikler de fark edilir.',
+          'TokenMod, kâğıt veya diğer Mod’lar tarafından bağlı öznitelik üzerinden yapılan değişiklikler de algılanır.',
           'Yalnızca grup dışındaki ve hiçbir oyuncunun kontrol etmediği karakterlerin token’ları sayılır ve her token oturum başına yalnızca bir kez.',
           'XP kâğıttan gelir: yaratığın XP değeri veya meydan okuma derecesi.',
           'Oyun Yöneticisine sor (varsayılan), Ekle, Başka Miktar ve Yoksay düğmeleriyle fısıltıyla bir soru gönderir. Otomatik ekle soruyu atlar.',
@@ -11623,8 +11866,8 @@ const LazyExperienceMod = (() => {
         points: [
           'Kâğıdı, oyunun Ayarlar bölümündeki adıyla seç. Listede olmayan kâğıtlar yaygın alan adları olan experience, xp ve level’i kullanır; ya da Oyun sistemini custom yap.',
           'Roll20’de test edildi, XP’nin o kâğıda bir Jumpgate oyununda yazıldığı, kâğıdın kendi hesaplamalarının çalıştığı ve yenilen yaratıklarla seviye atlama bildirimlerinin kontrol edildiği anlamına gelir.',
-          'D&D 2024 gibi Beacon kâğıtları Mod sandbox v1.5 gerektirir ve bir Mod tarafından 0 XP’ye ayarlanamaz.',
-          "Pathfinder 1E, Pathfinder 1E ilerleme hızı ayarını izler (değiştirmezseniz orta) ve sonraki seviye için gereken XP'yi kâğıdın kutusuna yazar. Hız seviyeye göre değişebilir; örneğin 1-3. seviyelerde hızlı, 13'e kadar orta, sonrasında yavaş. Starfinder kâğıdın sonraki seviye XP kutusunu, kutu boşsa kendi tablosunu kullanır.",
+          'D&D 2024 gibi Beacon kâğıtları v1.5 Mod korumalı alanı gerektirir ve bir Mod tarafından 0 XP’ye ayarlanamaz.',
+          'Pathfinder 1E, Pathfinder 1E ilerleme hızı ayarını izler (değiştirmezsen orta) ve sonraki seviye için gereken XP’yi kâğıdın kutusuna yazar. Hız seviyeye göre değişebilir; örneğin 1-3. seviyelerde hızlı, 13’e kadar orta, sonrasında yavaş. Starfinder kâğıdın sonraki seviye XP kutusunu, kutu boşsa kendi tablosunu kullanır.',
           'WFRP 4E: her ödül kâğıdın Experience listesine bir satır olarak eklenir, ancak testte kâğıt XP toplamlarını yeniden hesaplamadı; bu yüzden onları kâğıt üzerinden kontrol et.',
           'Savage Worlds, 13th Age, Cosmere ve Call of Cthulhu’da bir Mod’un yazabileceği XP yoktur.',
         ],
@@ -11650,9 +11893,9 @@ const LazyExperienceMod = (() => {
       troubleshooting: {
         heading: 'Sorun giderme',
         points: [
-          'D&D 2024 kâğıtlarına hiçbir şey yazılmıyor: oyunun Mod sandbox v1.5 kullandığını kontrol et (!lazyxp status).',
+          'D&D 2024 kâğıtlarına hiçbir şey yazılmıyor: oyunun v1.5 Mod korumalı alanını kullandığını kontrol et (!lazyxp status).',
           'Bir yaratık 0 XP veriyor: kâğıdında XP veya meydan okuma derecesi yok. Başka Miktar’ı veya !lazyxp kill --xp 100 komutunu kullan.',
-          'Yenilgiler fark edilmiyor: HP çubuğunun can puanını tutan çubuk olduğunu kontrol et.',
+          'Yenilen yaratıklar algılanmıyor: HP çubuğunun can puanını tutan çubuk olduğunu kontrol et.',
           '!xp bir şey yapmıyor: başka bir XP Mod’u kullanıyor. !lazyxp kullan.',
         ],
       },
@@ -11660,9 +11903,9 @@ const LazyExperienceMod = (() => {
         heading: 'Diller',
         body: '!lazyxp lang ile dil seç. Sohbet kartları ve handout’lar hemen değişir.',
         switch: 'O dile geçmek için bir koda tıkla.',
-        colName: 'Dil',
-        colNative: 'Yerel ad',
         colCode: 'Kod',
+        colName: 'Dil',
+        colNative: 'Kendi dilindeki adı',
       },
       credits: {
         heading: 'Emeği geçenler',
@@ -11694,7 +11937,7 @@ const LazyExperienceMod = (() => {
     menu: {
       session: 'Сесія',
       pool: 'Досвід сесії',
-      payout: 'Виплачено',
+      payout: 'Виплата',
       shares: 'Частки',
       perShare: 'XP на частку',
       party: 'Група ({source})',
@@ -11757,14 +12000,14 @@ const LazyExperienceMod = (() => {
         auto: 'Автоматично',
         party: 'Група Roll20',
         players: 'Персонажі гравців',
-        manual: 'Обирає ГМ',
+        manual: 'Обирає Майстер',
       },
-      killMode: { prompt: 'Запитати ГМ', auto: 'Додавати автоматично', off: 'Вимкнено' },
-      announce: { public: 'Усі', whisper: 'Причетні гравці', gm: 'Лише ГМ', off: 'Вимкнено' },
+      killMode: { prompt: 'Запитати Майстра', auto: 'Додавати автоматично', off: 'Вимкнено' },
+      announce: { public: 'Усі', whisper: 'Причетні гравці', gm: 'Лише Майстер', off: 'Вимкнено' },
       levelNotice: {
         public: 'Усі',
-        whisper: 'Гравець і ГМ',
-        gm: 'Лише ГМ',
+        whisper: 'Гравець і Майстер',
+        gm: 'Лише Майстер',
         off: 'Вимкнено',
       },
       system: { auto: 'Визначати за аркушем' },
@@ -11774,6 +12017,15 @@ const LazyExperienceMod = (() => {
         slow: 'Повільний',
         sheet: 'Поле аркуша, як введено',
       },
+    },
+    systemNames: {
+      swade: 'Savage Worlds (розвиток)',
+      shadowrun5: 'Shadowrun 5E (карма)',
+      shadowrun6: 'Shadowrun 6E (карма)',
+      levelonly: '13th Age, Cosmere та інші аркуші лише з рівнем',
+      cthulhu: 'Call of Cthulhu 7E (без XP)',
+      generic: 'Інший аркуш (поширені назви полів)',
+      custom: 'Власні поля',
     },
     settings: {
       language: { label: 'Мова', desc: 'Мова карток у чаті та хендаутів.' },
@@ -11791,7 +12043,7 @@ const LazyExperienceMod = (() => {
       },
       pf1Track: {
         label: 'Темп Pathfinder 1E',
-        desc: 'Темп XP для нових рівнів у Pathfinder 1E: fast, medium або slow, або темпи, що змінюються з рівнем, наприклад fast 1-3, medium 4-13, slow 14+. XP до наступного рівня записується в поле аркуша. sheet: використовувати поле так, як його заповнив ведучий.',
+        desc: 'Темп XP для нових рівнів у Pathfinder 1E: fast, medium або slow, або темпи, що змінюються з рівнем, наприклад fast 1-3, medium 4-13, slow 14+. XP до наступного рівня записується в поле аркуша. sheet: використовувати поле так, як його заповнив Майстер.',
       },
       roster: {
         label: 'Склад групи',
@@ -11811,7 +12063,7 @@ const LazyExperienceMod = (() => {
       },
       killMode: {
         label: 'Переможені істоти',
-        desc: 'prompt: запитати ГМ, перш ніж додавати XP істоти. auto: додавати одразу. off: не стежити за токенами.',
+        desc: 'prompt: запитати Майстра, перш ніж додавати XP істоти. auto: додавати одразу. off: не стежити за токенами.',
       },
       killBar: {
         label: 'Стежити за шкалою хітів',
@@ -11832,11 +12084,11 @@ const LazyExperienceMod = (() => {
       },
       announce: {
         label: 'Повідомлення про XP',
-        desc: 'Хто бачить нагороди XP та підсумок сесії: public (усі), whisper (причетні гравці та ГМ), gm або off.',
+        desc: 'Хто бачить нагороди XP та підсумок сесії: public (усі), whisper (причетні гравці та Майстер), gm або off.',
       },
       levelNotice: {
         label: 'Сповіщення про новий рівень',
-        desc: 'Хто бачить сповіщення про новий рівень: public (усі), whisper (гравець і ГМ), gm або off.',
+        desc: 'Хто бачить сповіщення про новий рівень: public (усі), whisper (гравець і Майстер), gm або off.',
       },
       customXp: {
         label: 'Власне поле XP',
@@ -11856,8 +12108,8 @@ const LazyExperienceMod = (() => {
         desc: 'XP, потрібні для кожного рівня, починаючи з 1-го, наприклад 0,300,900,2700. Якщо порожньо, сповіщення про новий рівень для власних аркушів вимкнено.',
       },
       showReadyMessage: {
-        label: 'Показувати повідомлення про готовність під час завантаження',
-        desc: 'Шепотіти ГМ картку з кнопками «Меню», «Довідка» й «Налаштування» під час кожного запуску мода. Типово вимкнено.',
+        label: 'Показувати картку готовності під час запуску',
+        desc: 'Шепотіти Майстру картку з кнопками «Меню», «Довідка» й «Налаштування» під час кожного запуску мода. Типово вимкнено.',
       },
     },
     welcome: {
@@ -11890,7 +12142,7 @@ const LazyExperienceMod = (() => {
     },
     levels: {
       reached: 'У {name} достатньо XP для рівня {level}!',
-      sheetButton: 'Натисніть кнопку підвищення рівня на аркуші персонажа.',
+      sheetButton: 'Натисніть кнопку Level Up на аркуші персонажа.',
       updateSheet: 'Оновіть рівень на аркуші персонажа.',
       pf2: 'Підвищте рівень на аркуші та відніміть 1 000 XP.',
       spend: 'Витратьте XP та підвищте рівень на аркуші.',
@@ -11913,10 +12165,10 @@ const LazyExperienceMod = (() => {
     awardKinds: { pool: 'Досвід сесії', bonus: 'Бонусний досвід', give: 'Виданий досвід' },
     messages: {
       saved: 'Збережено.',
-      aliasTaken: '{alias} зайнятий модом {mods}. Використовуйте !lazyxp.',
+      aliasTaken: '{alias} залишено для {mods}. Використовуйте !lazyxp.',
       migrated:
         'Ваші налаштування LazyExperience 0.1, досвід сесії та додатковий досвід перенесено.',
-      handouts: 'Хендаути Help, Command Deck і Session Log перебудовано.',
+      handouts: 'Хендаути Help, Command Deck і Session Log створено заново.',
       noLog: 'Жодну сесію ще не завершено, тому журналу сесій немає.',
       poolAdded: '{xp} XP додано до сесії.',
       bonusAdded: '{xp} бонусних XP для {names}.',
@@ -11943,14 +12195,14 @@ const LazyExperienceMod = (() => {
     },
     warnings: {
       sandbox:
-        'Деякі персонажі використовують аркуш Beacon (наприклад, D&D 2024), який Mod sandbox може читати й записувати лише у версії v1.5. Виберіть Mod sandbox v1.5 у налаштуваннях модів гри.',
+        'Деякі персонажі використовують аркуш Beacon (наприклад, D&D 2024), який пісочниця модів може читати й записувати лише у версії v1.5. Виберіть пісочницю v1.5 у налаштуваннях модів гри.',
       partyLegacy: 'Група Roll20 — це функція Jumpgate; у цій грі мод веде власний список групи.',
       nobodyToPay: 'У групі нікого немає, тому {xp} XP збережено на потім.',
       negativeInstant:
         'XP виплачується одразу, тому немає досвіду сесії, з якого його можна відняти. Щоб виправити персонажа, використайте give з від’ємним значенням.',
       write: {
         zero: '{name}: мод не може встановити на аркуші 0 XP. Змініть значення на самому аркуші.',
-        sandbox: '{name}: для оновлення XP цьому аркушу потрібен Mod sandbox v1.5.',
+        sandbox: '{name}: для оновлення XP цьому аркушу потрібна пісочниця модів v1.5.',
         xpless: '{name}: ця ігрова система не використовує XP (або аркуш рахує їх сам).',
         noField:
           '{name}: для цього аркуша невідоме поле XP. Виберіть ігрову систему custom і вкажіть поле.',
@@ -11958,7 +12210,7 @@ const LazyExperienceMod = (() => {
       },
     },
     errors: {
-      gmOnly: 'Команди LazyExperience доступні лише ГМ.',
+      gmOnly: 'Команди LazyExperience доступні лише Майстру.',
       failed: 'Щось пішло не так: {message}',
       unknownCommand: 'Невідома команда «{name}».',
       helpHint: 'Введіть {command} help, щоб побачити команди.',
@@ -11973,7 +12225,7 @@ const LazyExperienceMod = (() => {
     },
     status: {
       version: 'Версія',
-      sandbox: 'Mod sandbox',
+      sandbox: 'Пісочниця модів',
       beacon: 'Аркуші Beacon доступні для читання',
       commands: 'Команди',
       profiles: 'Використовувані ігрові системи',
@@ -12010,13 +12262,14 @@ const LazyExperienceMod = (() => {
       settings: 'Показати картку налаштувань.',
       set: 'Змінити налаштування.',
       lang: 'Вибрати мову.',
-      status: 'Показати sandbox, команди та використовувані ігрові системи.',
+      status: 'Показати пісочницю модів, команди та використовувані ігрові системи.',
       log: 'Посилання на хендаут «Журнал сесій».',
-      journal: 'Перебудувати хендаути.',
+      journal: 'Створити хендаути заново.',
       help: 'Показати цю довідку.',
       handouts: 'Докладніше в хендаутах {help} і {deck}.',
     },
     deck: {
+      title: 'Панель команд',
       session: 'Сесія',
       sessionDesc: 'Додавайте XP до сесії, перевіряйте групу та завершуйте сесію.',
       selected: 'Вибрані токени',
@@ -12029,11 +12282,11 @@ const LazyExperienceMod = (() => {
     },
     handout: {
       versionLabel: 'Версія',
-      subtitle: 'Досвід сесії, справедливо поділений, на будь-якому аркуші',
+      subtitle: 'Чесний поділ досвіду за сесію — на будь-якому аркуші',
       footer: 'Кнопки для всіх команд є в хендауті {deck}.',
       overview: {
         heading: 'Огляд',
-        body: 'LazyExperience збирає очки досвіду, зароблені за сесію, ділить їх між членами групи й записує в аркуші персонажів. Він читає та записує аркуш D&D 2024, а також старіші й інші аркуші, використовує власну групу Roll20, помічає переможених істот, враховує відсутніх гравців і бонусні XP, оголошує про нові рівні та веде журнал кожної сесії.',
+        body: 'LazyExperience збирає очки досвіду, зароблені за сесію, ділить їх між членами групи й записує в аркуші персонажів. Він читає та записує аркуш D&D 2024, а також старіші й інші аркуші, використовує власну групу Roll20, відстежує переможених істот, враховує відсутніх гравців і бонусні XP, оголошує про нові рівні та веде журнал кожної сесії.',
       },
       quickStart: {
         heading: 'Швидкий старт',
@@ -12049,7 +12302,7 @@ const LazyExperienceMod = (() => {
       commands: {
         heading: 'Команди',
         intro:
-          'Кожна команда починається з !lazyxp; працює і {long}, а також {short}, поки його не використовує інший мод XP. Використовувати їх може лише ГМ.',
+          'Кожна команда починається з !lazyxp; працює і {long}, а також {short}, поки його не використовує інший мод XP. Використовувати їх може лише Майстер.',
         targets:
           'Команди для персонажів використовують вибрані токени або --ids, після якого через кому вказано ID персонажів чи токенів.',
         colCommand: 'Команда',
@@ -12060,7 +12313,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Автоматично: якщо в Roll20 (Jumpgate) принаймні в одного персонажа позначено Party Member, XP ділить група Roll20; інакше — усі персонажі, якими керує гравець.',
           'Персонажі, якими керують лише «Усі гравці», наприклад допоміжні токени, не враховуються.',
-          'Додавання до групи та вилучення з групи ставлять або знімають позначку Party Member у вибраних персонажів.',
+          'Команди party add і party remove ставлять або знімають позначку Party Member у вибраних персонажів.',
           '«Виключити» назавжди прибирає персонажа з групи; «Повернути» повертає його.',
           'Персонаж, яким керують кілька гравців, враховується один раз.',
           '«Без XP» залишає фамільяра, улюбленця, їздову тварину чи послідовника в групі, але не дає йому XP: він не отримує ні частки, ні бонусу, а його поразка ніколи не зараховується як перемога над істотою. «Отримує XP» скасовує це.',
@@ -12081,10 +12334,10 @@ const LazyExperienceMod = (() => {
         heading: 'Переможені істоти',
         points: [
           'Істота вважається переможеною, коли її шкала хітів опускається до 0, коли ставиться маркер поразки або коли DeathTracker позначає її мертвою.',
-          'Зміни, зроблені через TokenMod, аркуш або інші моди за пов’язаним атрибутом, теж помічаються.',
+          'Зміни, зроблені через TokenMod, аркуш або інші моди за пов’язаним атрибутом, теж враховуються.',
           'Враховуються лише токени персонажів поза групою, якими не керує жоден гравець, і кожен токен — лише один раз за сесію.',
           'XP беруться з аркуша: вартість істоти в XP або її рейтинг небезпеки.',
-          'Варіант «Запитати ГМ» (типовий) надсилає пошепки запит із кнопками «Додати», «Інша кількість» та «Ігнорувати». «Додавати автоматично» пропускає запит.',
+          'Варіант «Запитати Майстра» (типовий) надсилає пошепки запит із кнопками «Додати», «Інша кількість» та «Ігнорувати». «Додавати автоматично» пропускає запит.',
           '«Ігнорувати» не додає XP. Якщо передумаєте, «Додати» та «Інша кількість» працюють до кінця сесії.',
         ],
       },
@@ -12092,7 +12345,7 @@ const LazyExperienceMod = (() => {
         heading: 'Підвищення рівня',
         points: [
           'Після запису XP LazyExperience перевіряє таблицю рівнів системи й повідомляє, коли в персонажа достатньо XP для нового рівня.',
-          'На аркуші D&D 2024 гравець потім натискає кнопку підвищення рівня на аркуші.',
+          'На аркуші D&D 2024 гравець потім натискає на аркуші кнопку Level Up.',
         ],
       },
       systems: {
@@ -12112,7 +12365,7 @@ const LazyExperienceMod = (() => {
         points: [
           'Виберіть аркуш за його назвою в Налаштуваннях гри. Аркуші, яких немає в списку, використовують поширені поля experience, xp і level, або задайте ігрову систему як custom.',
           '«Перевірено в Roll20» означає, що XP записали в цей аркуш у грі Jumpgate, власні обчислення аркуша спрацювали, а переможених істот і сповіщення про новий рівень перевірили.',
-          'Аркушам Beacon, наприклад D&D 2024, потрібен Mod sandbox v1.5, а мод не може встановити їм 0 XP.',
+          'Аркушам Beacon, наприклад D&D 2024, потрібна пісочниця модів v1.5, а мод не може встановити їм 0 XP.',
           'Pathfinder 1E дотримується налаштування «Темп Pathfinder 1E» (середній, якщо ви його не змінювали) і записує XP до наступного рівня в поле аркуша. Темп може змінюватися з рівнем, наприклад швидкий на рівнях 1–3, середній до 13-го і повільний після. Starfinder бере поле аркуша з XP до наступного рівня, а якщо воно порожнє, використовує свою таблицю.',
           'WFRP 4E: кожна нагорода додається рядком до списку Experience аркуша, але під час тестування аркуш не перерахував суми XP, тож перевірте їх на аркуші.',
           'У Savage Worlds, 13th Age, Cosmere і Call of Cthulhu немає XP, які міг би записати мод.',
@@ -12140,9 +12393,9 @@ const LazyExperienceMod = (() => {
       troubleshooting: {
         heading: 'Усунення несправностей',
         points: [
-          'В аркуші D&D 2024 нічого не записується: перевірте, що в грі використовується Mod sandbox v1.5 (!lazyxp status).',
+          'В аркуші D&D 2024 нічого не записується: перевірте, що в грі вибрано пісочницю модів v1.5 (!lazyxp status).',
           'Істота дає 0 XP: на її аркуші немає XP чи рейтингу небезпеки. Використайте «Інша кількість» або !lazyxp kill --xp 100.',
-          'Перемоги не помічаються: перевірте, що «Шкала хітів» — це шкала, яка зберігає хіти.',
+          'Перемоги не відстежуються: перевірте, що «Шкала хітів» — це шкала, яка зберігає хіти.',
           '!xp нічого не робить: цю команду використовує інший мод XP. Використовуйте !lazyxp.',
         ],
       },
@@ -12150,9 +12403,9 @@ const LazyExperienceMod = (() => {
         heading: 'Мови',
         body: 'Виберіть мову командою !lazyxp lang. Картки в чаті та хендаути змінюються одразу.',
         switch: 'Натисніть код, щоб перейти на цю мову.',
+        colCode: 'Код',
         colName: 'Мова',
         colNative: 'Самоназва',
-        colCode: 'Код',
       },
       credits: {
         heading: 'Автори',
@@ -12541,6 +12794,14 @@ const LazyExperienceMod = (() => {
     'giu'
   );
 
+  // Option words in Latin letters, such as "end:" or "public, whisper", which a
+  // right-to-left sentence would otherwise read in the wrong order. Words in capitals
+  // (Roll20, XP) are names, and a word inside an entity (&amp;) is left alone.
+  const OPTION_IN_TEXT = new RegExp(
+    String.raw`(?<![\p{L}\p{N}&#;-])[a-z](?:${CODE_WORD})?(?: [a-z](?:${CODE_WORD})?)*`,
+    'gu'
+  );
+
   // A signed number (+50, but not the "-0" of a word joined to a number), and a
   // range of levels (1–3 or 14+).
   const SIGNED_IN_TEXT = /(?<![\p{L}\p{N}])[+-]\d/gu;
@@ -12568,14 +12829,24 @@ const LazyExperienceMod = (() => {
   }
 
   /**
-   * Keeps the commands, signed numbers and ranges in a piece of text left to right.
+   * Keeps the commands, option words, signed numbers and ranges in a piece of text
+   * left to right.
    *
    * @param {string} text Escaped text (no tags).
    * @returns {string} HTML.
    */
   function ltrParts(text) {
-    return text
-      .replaceAll(CODE_IN_TEXT, (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`)
+    const ltr = (code) => `<span style="${LTR_CODE_STYLE}">${code}</span>`;
+    const words = (part) => part.replaceAll(OPTION_IN_TEXT, ltr);
+    // Commands first, so their words are not marked twice; then the option words
+    // between them.
+    let html = '';
+    let last = 0;
+    for (const match of text.matchAll(CODE_IN_TEXT)) {
+      html += words(text.slice(last, match.index)) + ltr(match[0]);
+      last = match.index + match[0].length;
+    }
+    return (html + words(text.slice(last)))
       .replaceAll(SIGNED_IN_TEXT, (number) => LTR_MARK + number)
       .replaceAll(RANGE_IN_TEXT, (range) => LTR_MARK + range + LTR_MARK);
   }
@@ -14283,6 +14554,20 @@ const LazyExperienceMod = (() => {
   }
 
   /**
+   * The name of a profile in the chosen language: a sheet's own name stays as it
+   * is, and the other profiles have a translated name.
+   *
+   * @param {object} profile Profile.
+   * @param {Function} tr Translates a key.
+   * @returns {string} Name.
+   */
+  function profileLabel(profile, tr) {
+    const key = `systemNames.${profile.id}`;
+    const name = tr(key);
+    return name === key ? profile.label : name;
+  }
+
+  /**
    * Lists the IDs a GM can choose for the system setting.
    *
    * @returns {string[]} IDs, auto first.
@@ -14672,7 +14957,7 @@ const LazyExperienceMod = (() => {
       ? `${escapeHtml(profile.roll20Name)}<br>${wrapCode(sheets)}`
       : escapeHtml(sheets || '—');
     return [
-      escapeHtml(profile.label),
+      escapeHtml(profileLabel(profile, (key) => t(key, lang))),
       wrapCode(profile.id),
       sheetCell,
       escapeHtml(t(`handout.systems.verified.${profile.verified}`, lang)),
@@ -14711,7 +14996,7 @@ const LazyExperienceMod = (() => {
     const confirmEnd = `?{${tr('prompts.confirmEnd')}|${tr('options.yesNo.yes')},yes|${tr('options.yesNo.no')},no}`;
 
     const html = `<div style="${STYLE.outer}${getDirectionStyle(lang)}">
-    ${handoutHeader(SCRIPT_NAME, `${DECK_TITLE} • v${SCRIPT_VERSION}`)}
+    ${handoutHeader(SCRIPT_NAME, `${tr('deck.title')} • v${SCRIPT_VERSION}`)}
     ${group('deck.session', 'deck.sessionDesc', [btn('menu', ''), btn('addXp', 'add ' + xp + ' ' + reason), btn('undo', 'undo', true), btn('show', 'show', true), btn('endSession', 'end ' + confirmEnd)])}
     ${group('deck.selected', 'deck.selectedDesc', [btn('killSelected', 'kill'), btn('bonusSelected', 'bonus ' + xp + ' ' + reason), btn('giveSelected', 'give ' + xp + ' ' + reason, true), btn('absent', 'absent', true), btn('present', 'present', true)])}
     ${group('deck.party', 'deck.partyDesc', [btn('roster', 'roster'), btn('partyAdd', 'party add', true), btn('partyRemove', 'party remove', true), btn('noXp', 'noxp', true), btn('earnXp', 'earn', true)])}
@@ -16553,7 +16838,11 @@ const LazyExperienceMod = (() => {
    */
   function systemButton(tr, cmd) {
     const value = getConfig().system;
-    const labelOf = (id) => (id === 'auto' ? tr('options.system.auto') : getProfileById(id)?.label);
+    const labelOf = (id) => {
+      if (id === 'auto') return tr('options.system.auto');
+      const profile = getProfileById(id);
+      return profile && profileLabel(profile, tr);
+    };
     // Commas and pipes would split a Roll20 query option.
     const query = systemIds()
       .map((id) => `${labelOf(id).replace(/[,|]/g, ' /')},${id}`)
@@ -16696,7 +16985,8 @@ const LazyExperienceMod = (() => {
     ];
     for (const [id, count] of profiles) {
       const p = getProfileById(id);
-      lines.push(buildRow(p?.label || id, escapeForChat(tr('status.characters', { count }))));
+      const name = p ? profileLabel(p, tr) : id;
+      lines.push(buildRow(name, escapeForChat(tr('status.characters', { count }))));
     }
     lines.push(
       buildNote(
@@ -17353,7 +17643,8 @@ const LazyExperienceMod = (() => {
    */
   function cmdShare(ctx) {
     const { who, args, flags, lang } = ctx;
-    const text = toText(args[0]);
+    // A decimal comma (0,5) as many languages write it, as well as 0.5
+    const text = toText(args[0]).replace(',', '.');
     const share = Number(text.replace('%', '')) / (text.endsWith('%') ? 100 : 1);
     if (!Number.isFinite(share) || share < 0 || share > 10) {
       whisperError(who, t('errors.badShare', lang));
