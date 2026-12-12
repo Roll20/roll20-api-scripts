@@ -58,6 +58,52 @@ test('no translation leaves English text by mistake', async () => {
   }
 });
 
+// Every Mod uses one word per language for token, handout and GM (the shared
+// glossary in mod-standardisation). These are the other words a language might
+// slip back to; each may carry an ending, so only its start is matched.
+const NOT_GLOSSARY = {
+  af: 'handout|uitdeel(?!stuk)|spelleier|SL(?!\\p{L})',
+  ca: 'token|handout|fullet|GM(?!\\p{L})|MJ(?!\\p{L})|director de joc',
+  cs: 'token|handout|GM(?!\\p{L})|pán jeskyně',
+  da: 'brik|uddeling|spilleder|SL(?!\\p{L})',
+  de: 'Spielmarke|Spielfigur|Spielstein|Aushang|GM(?!\\p{L})|Spielleit',
+  el: 'token|handout|συντονιστ',
+  es: 'token|handout|GM(?!\\p{L})|máster(?!\\p{L})|director de juego',
+  fi: 'tokeni(?!\\p{L})|tokenitoimin|PJ(?!\\p{L})|GM(?!\\p{L})|handout',
+  fr: 'token|pion(?!\\p{L})|aides? de jeu|handout|GM(?!\\p{L})|maître du jeu',
+  he: 'GM|טוקן|הנדאאוט|האנדאוט',
+  hu: 'handout|zseton|GM(?!\\p{L})|MK(?!\\p{L})|mesélő',
+  it: 'segnalin|pedin|handout|DM(?!\\p{L})',
+  ja: 'ゲームマスター|駒',
+  ko: '게임 ?마스터|진행자',
+  nl: 'hand-out|spelleider|SL(?!\\p{L})',
+  pl: 'token|handout|GM(?!\\p{L})|mistrz gry',
+  'pt-BR': 'handout|GM(?!\\p{L})|narrador',
+  'pt-PT': 'handout|GM(?!\\p{L})|narrador',
+  ru: 'фишк|хэндаут|ГМ(?!\\p{L})|ведущ',
+  sv: 'spelledare|utdelning|GM(?!\\p{L})',
+  tr: 'el not|jeton|oyun yönetici',
+  uk: 'фішк|ГМ(?!\\p{L})|ведуч',
+  'zh-TW': '代幣|主持人|標記物',
+};
+
+test('every translation uses the shared words for token, handout and GM', async () => {
+  const load = async (file) => (await import(pathToFileURL(path.join(LOCALES, file)).href)).default;
+  const leaves = (value, at = '') =>
+    typeof value === 'string'
+      ? [[at, value]]
+      : Object.entries(value).flatMap(([k, v]) => leaves(v, at ? `${at}.${k}` : k));
+  const files = fs.readdirSync(LOCALES).filter((f) => f !== 'en-US.js');
+  assert.deepEqual(files.map((f) => f.slice(0, -3)).sort(), Object.keys(NOT_GLOSSARY).sort());
+  for (const file of files) {
+    const other = new RegExp(`(?<!\\p{L})(?:${NOT_GLOSSARY[file.slice(0, -3)]})`, 'iu');
+    const wrong = leaves(await load(file))
+      .filter(([, text]) => other.test(text.replace(KEPT, ' ')))
+      .map(([at, text]) => `${at}: ${text.replace(KEPT, ' ').match(other)[0]}`);
+    assert.deepEqual(wrong, [], file);
+  }
+});
+
 test('the locale checker reports each kind of mistake', () => {
   const en = { a: 'Hi {name}', list: ['x', 'y'], prompts: { label: 'Name' }, deep: { b: 'B' } };
   const good = { a: 'Salut {name}', list: ['u', 'v'], prompts: { label: 'Nom' }, deep: { b: 'C' } };
