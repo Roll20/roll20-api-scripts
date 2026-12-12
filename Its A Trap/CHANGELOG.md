@@ -24,6 +24,8 @@ It's a Trap! gets the house look shared by MidNiteShadow7's Mods (an optional re
 - Buttons are the same size and line up in every chat card and the Command Deck. Menus are grids of equal columns, and a single last button spans the row. TrapMaker and Settings have their buttons in one fixed-width column. Long labels wrap inside the button, and the buttons of a grid or column share one height. The Help handout's language codes are buttons of one size, and button grids in handouts have no frame round them.
 - The Languages table, in the Help handout and the README, lists Code (with its flag), Language and Native name, in that order.
 - Spawn Default Token 0.27 or later accepts commands from Mods, so a trap's API command can spawn creatures: `!Spawn --name|Goblin --ids|TARGET_ID`.
+- The trap themes speak the game's language: their TrapMaker rows, choices, chat cards, whispers and errors now come from the translations, and change as soon as the language does. Choices are still saved in English, so traps made before keep working.
+- Every translation has been read through and corrected, using each game's official terms where they exist.
 - Smaller functions throughout, for a clean SonarQube report, with characterisation tests that hold every theme's message, the TrapMaker card and every command's output unchanged.
 
 ### Fixed
@@ -36,6 +38,11 @@ It's a Trap! gets the house look shared by MidNiteShadow7's Mods (an optional re
 - A language It's a Trap! doesn't have, such as `!itsatrap lang klingon`, switched the game to English. It is now refused, and the language stays as it was. The same goes for the One-Click option.
 - Names built into JavaScript, such as `constructor`, were taken for languages. They are now refused too.
 - In Hebrew, chat cards, warnings and errors run from right to left, so sentences that mix Hebrew with numbers or English come out in the right order. Values sit on the left of their labels, and commands, names and distances keep their own order. The Help handout's table headings sit on the right, and flags no longer cover the language codes. Other languages are unchanged.
+- Trap headings and save names in capitals follow the language: Turkish keeps the dot on İ and Greek drops its accents.
+- D&D 5E: a damage type in a step can be written in any alphabet, such as `2d6 ácido` or `1d4 κρύο`; it had to be in plain Latin letters.
+- Burn Bryte: the "Oh Hit:" row of a trap's card now reads "On Hit:".
+- Pathfinder: the custom sheet rows for CMD and Perception were labelled "Will" and "Spot".
+- World of Darkness (classic): a roll that could not be worked out stopped with an error in place of saying so.
 - Burn Bryte: deleting any token crashed the Mod sandbox.
 - Burn Bryte: passive Perception never worked. It now reads the Perception die from the sheet, including for a character whose skills have never been edited.
 - `!itsatrap set-setting` with a name built into JavaScript, such as `constructor`, was accepted as a setting. It is now refused like any other unknown setting.
