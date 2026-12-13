@@ -41,7 +41,7 @@ Commands for characters use the selected tokens, or `--ids` followed by characte
 | `!lazyxp kill [--xp <n>]`             | Count the selected tokens as defeated and add their XP.              |
 | `!lazyxp kill confirm <token> [xp]`   | Add a defeated creature's XP (the prompt's buttons).                 |
 | `!lazyxp absent` / `present`          | Mark the selected characters absent (this session) or present.       |
-| `!lazyxp share <n>`                   | Give the selected characters a different share, such as 0.5.         |
+| `!lazyxp share <n>`                   | Give the selected characters a different share, such as 0.5 or 0,5.  |
 | `!lazyxp exclude` / `include`         | Leave characters out of the party, or include them again.            |
 | `!lazyxp noxp` / `earn`               | Keep characters in the party but give them no XP, or XP again.       |
 | `!lazyxp undo`                        | Take back the latest award, if it hasn't been paid.                  |
@@ -82,7 +82,7 @@ Commands for characters use the selected tokens, or `--ids` followed by characte
 | `levelNotice`      | `public`                                      | Who sees level-up notices: `public`, `whisper` (player and GM), `gm` or `off`.                     |
 | `customXp` …       | (see Help)                                    | With `system custom`: XP, level, creature XP and challenge fields, and an optional level table.    |
 
-All settings can also be set on install from the One-Click options.
+Every setting except the language can also be set on install from the One-Click options.
 
 ## Characters that gain no XP
 

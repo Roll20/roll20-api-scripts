@@ -19,11 +19,13 @@ npm test
 
 `tests/systems.test.mjs` covers each game-system profile, and `tests/tracks.test.mjs` the Pathfinder 1E track setting (single tracks, tracks by level, `sheet`, the next-level box on both Pathfinder 1E sheets, Starfinder's box, `show` and the settings card).
 
-`tests/units.test.mjs` imports the source modules directly for small helpers.
+`tests/units.test.mjs` imports the source modules directly for small helpers, and `tests/commands.test.mjs` covers commands, announcements and the public API.
+
+`tests/locales.test.mjs` checks every translation against English (keys, list lengths, placeholders, options and commands, texts left in English) and the shared glossary's words for token, Command Deck, handout and GM.
 
 `tests/rtl.test.mjs` covers Hebrew cards and handouts, and `tests/edges.test.mjs` damaged saved data, failing events, sheets that are not written and refused settings.
 
-`tests/tools.test.mjs` runs the developer scripts (build, version bump and locale sync) in a temporary folder, with a stand-in for the translator, and `tests/coverage.test.mjs` runs the coverage report on a tiny stand-in Mod.
+`tests/tools.test.mjs` runs the developer scripts (build, version bump and locale sync) in a temporary folder, with a stand-in for the translator, and `tests/coverage.test.mjs` and `tests/coverage-lib.test.mjs` run the coverage report on a tiny stand-in Mod.
 
 The stub keeps an `attr_<name>_max` sheet field as the max of `<name>`, as Roll20 does.
 
@@ -164,7 +166,17 @@ Aligned buttons, checked later the same day in light and dark: the main menu, Se
 
 ## Translations
 
-The 23 translations were written by Claude (Google Translate refused the sync with HTTP 429) and checked by script against en-US: same keys and list lengths, every `{placeholder}` and command kept, and no characters that would break a Roll20 query. The few strings still identical to English are words that are the same in that language (Session, Version, Menu, Status) or names kept on purpose (Mod sandbox). They have not been proofread by native speakers.
+The 23 translations were first written by Claude (Google Translate refused the sync with HTTP 429). On 12 December 2026 all of them were read through again and corrected, then changed to the shared glossary's words for token, Command Deck, handout and GM. `tests/locales.test.mjs` checks them against en-US on every test run. The few texts still identical to English are words that are the same in that language (Status, Version, Menu) or names kept on purpose (Mod sandbox, Command Deck in German and Dutch). They have not been proofread by native speakers; open questions for native speakers are kept with the standardisation notes.
+
+## Hebrew and translation checks — 11 to 13 December 2026, Jumpgate, sandbox v1.5
+
+Game 22183309 with the latest 1.2.0 build. Each language was chosen with `!lazyxp lang`, and the game was put back to English afterwards.
+
+| Check                                                                                | Result                                                                                                     |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Hebrew chat cards, warnings and handouts                                             | Read right to left; commands, signed amounts and option words such as `end` stay left to right             |
+| Menu, settings card and Help handout in German, Finnish, French, Japanese and Hebrew | Fit; long Finnish and French values wrap between words in their buttons                                    |
+| Glossary words in German, Hebrew and French (menu, Command Deck)                     | "Command Deck" and "Ausgewählte Token", "לוח פקודות", "Panneau de commandes" and "Jetons sélectionnés" fit |
 
 ## Found live and fixed
 

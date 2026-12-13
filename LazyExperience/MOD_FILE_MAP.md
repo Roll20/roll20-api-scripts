@@ -64,3 +64,14 @@ A quick reference for where to find each feature in the source.
 | Help, Command Deck | `src/journals.js` | `buildHelpHtml`, `buildDeckHtml` |
 | Session Log        | `src/journals.js` | `logSession`, `buildLogHtml`     |
 | Install or refresh | `src/journals.js` | `installHandouts`                |
+
+## Chat cards and languages
+
+| Task                                    | File                      | Key function                                                |
+| --------------------------------------- | ------------------------- | ----------------------------------------------------------- |
+| Cards, buttons and aligned button grids | `src/chat.js`             | `buildCard`, `button`, `buildButtonGrid`, `buildButtonRows` |
+| Announcements and whispers              | `src/chat.js`             | `broadcast`                                                 |
+| Translation lookup                      | `src/i18n.js`             | `t`, `getLocale`, `normalizeLocale`                         |
+| Hebrew: right to left, code kept LTR    | `src/i18n.js`             | `isRtl`, `getDirectionStyle`, `keepCodeLtr`                 |
+| Translated game-system names            | `src/systems.js`          | `profileLabel`                                              |
+| Translations                            | `src/locales/locale/*.js` | `en-US.js` is the source                                    |

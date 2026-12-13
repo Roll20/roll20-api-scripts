@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.2.0] - 2026-12-09
+## [1.2.0] - 2026-12-13
 
 LazyExperience gets non-earners (familiars, pets, steeds and followers that gain no XP) and the house look shared by MidNiteShadow7's Mods.
 
@@ -22,8 +22,9 @@ LazyExperience gets non-earners (familiars, pets, steeds and followers that gain
 - Chat cards, menus and one-line messages use the same look as MidNiteShadow7's other Mods, readable in Roll20's light and dark themes. Buttons are the same size and line up: menu buttons sit in grids of equal columns, the buttons beside settings and party members fill one column with the same width and right edge (long values wrap inside), buttons in a row share one height, the Command Deck is a grid, and the language codes in the Help handout share one width.
 - **Ignore** on a defeat's prompt now replies that no XP was added and that **Add** and **Other Amount** still work until the session ends. The warning for a defeat that can't be added says why.
 - The Languages table in the Help handout lists Code, Language and Native name, in that order.
-- All 23 translations were read through and corrected: game terms follow each language's official edition where there is one, button and setting names quoted in the handout match the buttons, and the Help handout reads naturally. The names of the game system choices that are not a sheet's name (such as *Custom fields*) and the Command Deck's heading are now translated.
+- All 23 translations were read through and corrected: game terms follow each language's official edition where there is one, button and setting names quoted in the handout match the buttons, and the Help handout reads naturally. The names of the game system choices that are not a sheet's name (such as _Custom fields_) and the Command Deck's heading are now translated.
 - Every translation uses the same word for token, Command Deck, handout and GM as MidNiteShadow7's other Mods, such as "SL" and "Token" in German and "jeton", "document" and "MJ" in French. In Catalan the character sheet is now "full", so it no longer shares the word "fitxa" with tokens.
+- Game-system names (such as Savage Worlds, Shadowrun and Call of Cthulhu) and the Command Deck handout's heading are now translated.
 
 ### Fixed
 
@@ -35,7 +36,7 @@ LazyExperience gets non-earners (familiars, pets, steeds and followers that gain
 - `!lazyxp lang` with a name built into JavaScript, such as `toString`, was accepted as a language. It is now refused.
 - **Hebrew**: cards, warnings and errors in chat now read from right to left, values sit at the left-hand edge, and the headings of the handouts' tables line up with their columns. Commands, signed amounts such as `+50` and level ranges such as `14+` are no longer turned round.
 - **Hebrew**: setting values named in a sentence, such as `end` or `party, players or manual`, now read left to right.
-- `!lazyxp share 0,5` is now taken as half a share, as many languages write it; it used to be refused.
+- `!lazyxp share 0,5` is now taken as half a share, as many languages write it; it used to be refused. Translations for languages that use a decimal comma now write the example share as 0,5.
 
 ## [1.1.0] - 2026-11-19
 
