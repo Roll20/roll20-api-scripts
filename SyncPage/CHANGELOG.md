@@ -4,16 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.1.0] - 2026-12-09
+## [1.1.0] - 2026-12-13
 
-SyncPage gets the house look shared by MidNiteShadow7's Mods: an optional ready message, language buttons in the Help handout and the SyncPage icon on every chat card.
+SyncPage gets the house look shared by MidNiteShadow7's Mods: an optional ready message, language buttons in the Help handout, the SyncPage icon on every chat card and buttons that line up. Every translation was reviewed, Hebrew cards read from right to left, and names holding dice rolls or other chat syntax show as plain text.
 
 ### Added
 
 - **Show the ready message at load** setting, off by default (also a One-Click checkbox). When it is on, each sandbox start whispers the GM a ready card with **Menu**, **Help**, **Settings** and **Hide at load** buttons. A first install gets a welcome card once, with **Menu**, **Make a group from this page**, **Help** and **Settings**.
 - Click a code in the Languages table of the **SyncPage - Help** handout to switch to that language; the language in use is highlighted.
 - The SyncPage icon in the header of every chat card.
-- The How-To video in the README.
+- The How-To video and a table of the 24 languages in the README.
 
 ### Changed
 

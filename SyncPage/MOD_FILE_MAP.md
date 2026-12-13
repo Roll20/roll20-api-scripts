@@ -57,12 +57,16 @@ A quick reference for where to find each feature in the source.
 
 ## Chat and Handouts
 
-| Task              | File                          | Key function                                           |
-| ----------------- | ----------------------------- | ------------------------------------------------------ |
-| Command parsing   | `src/commands.js`             | `handleChat`                                           |
-| Cards             | `src/menu.js`                 | `showMenu`, `showGroup`, `showPlayers`, `showSettings` |
-| Settings table    | `src/constants.js`            | `SETTINGS`                                             |
-| Settings checking | `src/state.js`                | `normaliseSetting`, `setSetting`, `getSetting`         |
-| Handouts          | `src/journals.js`             | `installHandouts`, `buildLocaleButton`                 |
-| Ready message     | `src/ready.js`                | `sendStartMessage`                                     |
-| Strings           | `src/locales/locale/en-US.js` |                                                        |
+| Task                      | File                          | Key function                                           |
+| ------------------------- | ----------------------------- | ------------------------------------------------------ |
+| Command parsing           | `src/commands.js`             | `handleChat`                                           |
+| Cards                     | `src/menu.js`                 | `showMenu`, `showGroup`, `showPlayers`, `showSettings` |
+| Settings table            | `src/constants.js`            | `SETTINGS`                                             |
+| Settings checking         | `src/state.js`                | `normaliseSetting`, `setSetting`, `getSetting`         |
+| Handouts                  | `src/journals.js`             | `installHandouts`, `buildLocaleButton`                 |
+| Ready message             | `src/ready.js`                | `sendStartMessage`                                     |
+| Strings                   | `src/locales/locale/en-US.js` |                                                        |
+| Locale checks             | `tests/locales.test.mjs`      | `problems`, `OTHER_WORDS`                              |
+| Right to left             | `src/i18n.js`                 | `isRtl`, `getDirectionStyle`, `keepCodeLtr`            |
+| Chat syntax shown as text | `src/utils.js`                | `escapeForChat`, `queryName`, `isPlainName`            |
+| Buttons and fit           | `src/chat.js`                 | `buildButtonGrid`, `buildButtonRows`, `labelScale`     |

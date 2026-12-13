@@ -124,7 +124,9 @@ All commands are GM only (see Players for the one exception). `!sync` and `!sync
 
 ## Languages
 
-SyncPage speaks 24 languages. Set **Language** on the settings card, type `!syncpage set language <code>`, or click a code in the Languages table of the **SyncPage - Help** handout. The menus, messages and both handouts follow it.
+SyncPage speaks 24 languages. Set **Language** on the settings card, type `!syncpage set language <code>`, or click a code in the Languages table of the **SyncPage - Help** handout. The menus, messages and both handouts follow it. A code SyncPage does not know is refused, and the language stays as it was.
+
+In Hebrew, chat cards and handouts read from right to left; commands and setting names in the text stay left to right.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |
@@ -181,4 +183,4 @@ SyncPage.repair(groupIdOrName, { dryRun: true });
 ## Credits
 
 Original Mod by [Robin Kuiper](https://app.roll20.net/users/1226016/robin) ([GitHub](https://github.com/RobinKuiper/Roll20APIScripts), [Patreon](https://www.patreon.com/robinkuiper)).
-Version 1.0 rewritten and maintained by [MidNiteShadow7](https://app.roll20.net/users/16506286/midniteshadow7) ([GitHub](https://github.com/steverobertsuk)).
+Versions 1.0 and 1.1 rewritten and maintained by [MidNiteShadow7](https://app.roll20.net/users/16506286/midniteshadow7) ([GitHub](https://github.com/steverobertsuk)).
