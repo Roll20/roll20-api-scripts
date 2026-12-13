@@ -1,5 +1,7 @@
 /*
     Select an existing token, then call !Spawn --name|<CharToSpawn> --optionalArgs
+    !Spawn --help whispers a short help card. !Spawn --settings (GM only) shows and changes the one setting,
+    showReadyMessage: --settings|showReadyMessage on or off
 
     Description of syntax:
     !Spawn {{
@@ -7,7 +9,7 @@
       --ids|         < tokenID,tokenID... >          //GM or Mods only. Use these token IDs in place of the selected token(s), e.g. when another Mod (It's a Trap!, a macro Mod) sends the command. Commas or spaces between IDs
       --targets|     < #, optional text >           //Destination override. Instead of using selected token(s) as origin, use target token(s). If commas are to be included in Text, use replacement value %comma%
       --qty|         < # >           //How many tokens to spawn at each origin point. DEFAULT = 1
-      --offset|      < #,# >         //X,Y pos or neg shift in position of the spawn origin point(s) relative to the origin token(s), in number of SQUARES
+      --offset|      < #,# >         //X,Y pos or neg shift in position of the spawn origin point(s) relative to the origin token(s), in number of SQUARES (50 at most)
                                             //DEFAULT = 0,0  // (NOTE: a POSITIVE Y offset means LOWER on the map)
       --placement|   < option >      //How to arrange the tokens relative to the origin point (+ offset)
                                             //'stack'      : (DEFAULT) All tokens will be stacked on top of each other
@@ -32,8 +34,8 @@
                                                     //For Updated Dynamic Lighting (UDL):
                                                         //First # is the radius of bright light (bright_light_distance)
                                                         //Second # is the additional radius of dim light (so: 10,5 will be 10ft of bright light + 5ft of dim light)
-      --mook|        < yes/true/1/no/false/0 >      //DEFAULT = false (the "represents" characteristic of the token is removed so changes to one linked attribute, e.g. hp, will not propagate to other associated tokens.
-                                                        //If set to true, linked attributes will affect all tokens associated with that sheet
+      --mook|        < yes/true/1/no/false/0 >      //DEFAULT = false. If true, the links of all three bars are removed, so a change to one token's bar (e.g. hp)
+                                                        //does not change the other tokens. If false, linked bars affect all tokens of that sheet
       --force|       < yes/true/1/no/false/0 >      //DEFAULT = false. The origin point is by default relative to the geometric center of the origin token
                                                         //Origin tokens of larger than 1x1 may spawn tokens in between squares, which may be strange depending on the specific case
                                                         //Set to true in order to force the token to spawn in a full square
@@ -66,7 +68,7 @@
       --tooltip| < some text >                          //optional tooltip for the spawned tokens
       --controlledby| <optional +> <comma-delimited list of playerIDs or displayNames>   //adds or replaces the  controlledby property of the CHARACTER SHEET defined by the --name command
       --tokenProps|<prop1:val1,prop2:val2...>           //sets various token properties. Use %comma% for a comma inside a value; values may contain colons.
-                                                        //On/off properties (showname, showplayers_*, fliph...) take true/yes/1 or false/no/0. Valid properties include:
+                                                        //On/off properties (showname, showplayers_*, fliph...) take true/yes/1 or false/no/off/0. Valid properties include:
                                                             name,statusmarkers,bar1_value,bar1_max,bar2_value,bar2_max,bar3_value,bar3_max,top,left,
                                                             width,height,rotation,layer,aura1_radius,aura1_color,aura2_radius,aura2_color,aura1_square,
                                                             aura2_square,tint_color,light_radius,light_dimradius,light_angle,light_losangle,light_multiplier,
@@ -91,7 +93,7 @@ try {
   throw new Error('API_Meta offset');
 } catch (e) {
   API_Meta.Spawn.offset =
-    Number.parseInt(e.stack.split(/\n/)[1].replace(/^.*:(\d+):.*$/, '$1'), 10) - 91;
+    Number.parseInt(e.stack.split(/\n/)[1].replace(/^.*:(\d+):.*$/, '$1'), 10) - 93;
 }
 
 const SpawnDefaultToken = (() => {

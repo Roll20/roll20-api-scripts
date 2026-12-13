@@ -7,7 +7,7 @@ Versions use David M.'s two-part `0.x` numbering, not Semantic Versioning: each 
 
 Dates for 0.0 to 0.26 are the dates of the commits that added each version to the Roll20 Mod repository. Several versions were released in one pull request, so some share a date. Entries for 0.0 to 0.26 come from David M.'s commit messages and the code in each version's folder.
 
-## [0.28] - 2026-12-09
+## [0.28] - 2026-12-13
 
 Spawning works on pages without a grid, Updated Dynamic Lighting tokens show their light, and many placement and option bugs are fixed. The script was reworked into small functions and is now covered by automated tests.
 
@@ -21,7 +21,7 @@ Spawning works on pages without a grid, Updated Dynamic Lighting tokens show the
 ### Changed
 
 - Errors and warnings are whispered in coloured boxes, red for errors and amber for warnings, in the same style as MidNiteShadow7's other Mods. They read the same in Roll20's light and dark themes.
-
+- Text typed into a command, such as a character's name, is shown as written in Spawn's replies: HTML in it is no longer run.
 - Tokens that would be off the page are no longer skipped silently: the caller is told how many were not spawned.
 - `--placement` names may be written in any case (`Row`, `GRID 3`).
 - Error messages name the right option and list every option and placement.
@@ -40,6 +40,7 @@ Spawning works on pages without a grid, Updated Dynamic Lighting tokens show the
 - `--side` with a side the token does not have gave an unhandled exception. It now says how many sides the token has. Sides stored URL-encoded are read correctly.
 - A character with no default token gave "Unexpected end of JSON input" once for every token. Spawn now says the character has no default token.
 - An option with no value, such as `--name` on its own, gave an unhandled exception.
+- An unknown option named like a built-in JavaScript property, such as `--constructor`, was not reported.
 - "Cannot re-use the api chat button" was whispered twice.
 - `{{` and `}}` were left in commands whose lines were separated by plain line breaks.
 - Other commands starting with `!Spawn`, such as `!SpawnSomething`, were treated as Spawn commands.

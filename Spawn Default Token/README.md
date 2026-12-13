@@ -186,7 +186,7 @@ A message from another Mod has no selected tokens. Use `--ids` to say where to s
 
 Properties that can be set:
 
-`name`, `statusmarkers`, `bar1_value`, `bar1_max`, `bar2_value`, `bar2_max`, `bar3_value`, `bar3_max`, `top`, `left`, `width`, `height`, `rotation`, `layer`, `aura1_radius`, `aura1_color`, `aura2_radius`, `aura2_color`, `aura1_square`, `aura2_square`, `tint_color`, `light_radius`, `light_dimradius`, `light_angle`, `light_losangle`, `light_multiplier`, `light_otherplayers`, `light_hassight`, `flipv`, `fliph`, `bar1_link`, `bar2_link`, `bar3_link`, `isdrawing`, `gmnotes`, `showname`, `showplayers_name`, `showplayers_bar1`, `showplayers_bar2`, `showplayers_bar3`, `showplayers_aura1`, `showplayers_aura2`, `playersedit_name`, `playersedit_bar1`, `playersedit_bar2`, `playersedit_bar3`, `playersedit_aura1`, `playersedit_aura2`, `lastmove`, `tooltip`, `show_tooltip`, `adv_fow_view_distance`, `has_bright_light_vision`, `has_night_vision`, `night_vision_distance`, `emits_bright_light`, `bright_light_distance`, `emits_low_light`, `low_light_distance`, `has_limit_field_of_vision`, `limit_field_of_vision_center`, `limit_field_of_vision_total`, `has_limit_field_of_night_vision`, `limit_field_of_night_vision_center`, `limit_field_of_night_vision_total`, `has_directional_bright_light`, `directional_bright_light_center`, `directional_bright_light_total`, `has_directional_dim_light`, `directional_dim_light_center`, `directional_dim_light_total`, `bar_location`, `compact_bar`, `light_sensitivity_multiplier`, `night_vision_effect`, `lightColor`.
+`name`, `statusmarkers`, `bar1_value`, `bar1_max`, `bar2_value`, `bar2_max`, `bar3_value`, `bar3_max`, `top`, `left`, `width`, `height`, `rotation`, `layer`, `aura1_radius`, `aura1_color`, `aura2_radius`, `aura2_color`, `aura1_square`, `aura2_square`, `tint_color`, `light_radius`, `light_dimradius`, `light_angle`, `light_losangle`, `light_multiplier`, `light_otherplayers`, `light_hassight`, `flipv`, `fliph`, `bar1_link`, `bar2_link`, `bar3_link`, `represents`, `isdrawing`, `gmnotes`, `showname`, `showplayers_name`, `showplayers_bar1`, `showplayers_bar2`, `showplayers_bar3`, `showplayers_aura1`, `showplayers_aura2`, `playersedit_name`, `playersedit_bar1`, `playersedit_bar2`, `playersedit_bar3`, `playersedit_aura1`, `playersedit_aura2`, `lastmove`, `tooltip`, `show_tooltip`, `adv_fow_view_distance`, `has_bright_light_vision`, `has_night_vision`, `night_vision_distance`, `emits_bright_light`, `bright_light_distance`, `emits_low_light`, `low_light_distance`, `has_limit_field_of_vision`, `limit_field_of_vision_center`, `limit_field_of_vision_total`, `has_limit_field_of_night_vision`, `limit_field_of_night_vision_center`, `limit_field_of_night_vision_total`, `has_directional_bright_light`, `directional_bright_light_center`, `directional_bright_light_total`, `has_directional_dim_light`, `directional_dim_light_center`, `directional_dim_light_total`, `bar_location`, `compact_bar`, `light_sensitivity_multiplier`, `night_vision_effect`, `lightColor`.
 
 ## Examples
 
@@ -261,9 +261,10 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## Development
 
-Spawn is a single file, `SpawnDefaultToken.js`. Its tests run it in Node against a stub of the Roll20 Mod API, so no game is needed:
+Spawn is a single file, `SpawnDefaultToken.js`. Its tests run it in Node against a stub of the Roll20 Mod API, so no game is needed. The tests of the build scripts run them in a temporary folder, so they change nothing in the Mod.
 
 ```
+npm install            # once, for Prettier, which the coverage report and formatting use
 npm test               # run the tests
 npm run coverage       # run the tests and write coverage/lcov.info for SonarQube
 npm run build          # set the next version and copy the script into its version folder
