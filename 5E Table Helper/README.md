@@ -41,6 +41,15 @@ This creates the GM-only **Turns** macro. Put it on your macro bar.
 - Initiative comes from the tracker itself: players roll with their sheet or the Core Kit's ⏱️ Initiative button; monsters need ➕ Add selected or Roll20's own Add Turn.
 - The Session Log handout is visible to players; GM notes go in its GM-only notes.
 
+## Changelog
+### 2.0.0 (2026-12-13)
+- **New: concentration saves roll themselves** when the Core Kit is installed: the CON save comes from the 2024 sheet, and a failure ends the spell and takes its markers off the targets.
+- **New:** damage from the kits' Deduct buttons triggers the check too (scripts' HP changes don't fire Roll20 events on their own).
+- The 💨 Drop concentration button, 0 HP and a Long Rest also end the spell's markers.
+
+### 1.0.0
+- First release.
+
 ## Credits
 Author: Emclusive. Code licence: MIT.
 This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License (https://creativecommons.org/licenses/by/4.0/legalcode).

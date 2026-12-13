@@ -2,7 +2,7 @@
 // Paste into any game's Mod Scripts, then type in chat (GM):  !th install
 // Creates the GM-only macro "Turns", which opens the Table Helper menu (!th).
 // Never reads or writes character sheets. Works with any sheet; pairs with the Core Kit's End-Turn button (!th endturn).
-// Version 1.0.0
+// Version 2.0.0
 //
 // GM commands:   !th | !th install | !th start | !th add [initiative] | !th next | !th stop | !th rest short | !th rest long
 //                !th session-start | !th session-end --recap <text> --notes <text> | !th recap | !th session-number N
