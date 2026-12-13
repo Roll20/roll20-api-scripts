@@ -5,9 +5,9 @@
 | Path                      | Purpose                                                            |
 | ------------------------- | ------------------------------------------------------------------ |
 | `src/`                    | ES module source. `src/index.js` is the Rollup entry point.        |
-| `src/locales/locale/*.js` | Translations. `en-US.js` is the source; the others are generated.  |
+| `src/locales/locale/*.js` | Translations. `en-US.js` is the source; the others translate it.   |
 | `tests/`                  | Node test runner suites (`*.test.mjs`) and the Roll20 API stub.    |
-| `scripts/`                | Build, version bump, locale sync and test coverage scripts.        |
+| `scripts/`                | Build, version bump, locale sync and check, test coverage scripts. |
 | `CRL.js`                  | Generated bundle for the One-Click library. Do not edit.           |
 | `<version>/CRL.js`        | Generated snapshot for each released version.                      |
 | `1.0/`, `1.1/`            | Scott C.'s original releases, kept for the One-Click version list. |

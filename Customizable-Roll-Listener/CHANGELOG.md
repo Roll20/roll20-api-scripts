@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from version 2.0.0; versions 1.0 and 1.1 used two-part numbers.
 
-## [2.2.0] - 2026-12-09
+## [2.2.0] - 2026-12-13
 
 Customizable Roll Listener gets the house look shared by MidNiteShadow7's Mods (an optional ready message, language buttons in the Help handout and the Mod icon on every chat card), and checks only the d20 a D&D 5E (2014) sheet keeps.
 
@@ -22,7 +22,7 @@ Customizable Roll Listener gets the house look shared by MidNiteShadow7's Mods (
 - The Help and Command Deck handouts drop the dice emoji from their headers; the Mod icon is the journal avatar.
 - The CHANGELOG follows Keep a Changelog 2.0.0.
 - Every translation was read and corrected by hand: official D&D 5e terms where the game has been translated, one word for each thing across chat, menus and handouts, Help paragraphs that read naturally, and query prompts without commas. The Help handout's "Any game (built in)" row is translated too.
-- Every language now uses the same word for token, Command Deck, handout and GM as the other Mods by the same author (Swedish "SL", French "Panneau de commandes", Spanish "documento" and so on). The locales test fails if one of the old words comes back.
+- Every language now uses the same word for token, Command Deck, handout and GM as the other Mods by the same author (Swedish "SL", French "Panneau de commandes", Spanish "documento" and so on).
 
 ### Fixed
 

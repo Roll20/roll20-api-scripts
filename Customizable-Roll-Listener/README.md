@@ -215,7 +215,7 @@ Mods only see Beacon rolls in the newer (v1.5 / Experimental) Mod sandbox. Use `
 ## For Other Mods
 
 ```js
-CRL.version; // "2.1.0"
+CRL.version; // "2.2.0"
 CRL.analyse(msg); // how listeners see a chat message
 CRL.matches(msg); // names of the listeners a message would trigger
 CRL.onMatch(({ id, listener, message, verdict }) => {}); // called when a listener triggers
@@ -223,7 +223,7 @@ CRL.onMatch(({ id, listener, message, verdict }) => {}); // called when a listen
 
 ## Languages
 
-Menus, messages and handouts come in 24 languages. Choose one with **Language** in the settings, `!crl config language <code>`, or by clicking its code in the Languages table of the **Customizable Roll Listener - Help** handout. Commands, options and the values you type (such as `crit` or `on`) stay in English in every language.
+Menus, messages and handouts come in 24 languages. Choose one with **Language** in the settings, `!crl config language <code>`, or by clicking its code in the Languages table of the **Customizable Roll Listener - Help** handout. Commands, options and the values you type (such as `crit` or `on`) stay in English in every language. In Hebrew, chat cards and handouts read from right to left, with commands and other code kept left to right.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |

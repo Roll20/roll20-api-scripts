@@ -46,7 +46,8 @@ Roll a few attacks and note which listeners fire (expect "not parseable" in the 
 - [ ] On a fresh install the GM receives the welcome card (Menu, New Listener, Help, Settings); each button works.
 - [ ] Restart the sandbox: no card. Turn on **Show the ready message at load** (Settings or the One-Click checkbox) and restart: the ready card appears; **Hide at load** turns it off.
 - [ ] In the Help handout, clicking a language code switches menus and handouts to that language.
-- [ ] Every chat card and handout reads well in Roll20's light and dark modes.
+- [ ] Every chat card and handout reads well in Roll20's light and dark modes, and buttons side by side line up with the same height.
+- [ ] In Hebrew, chat cards and handouts read from right to left, and commands such as `!crl` and `--commands` stay left to right.
 - [ ] The Journal has **Customizable Roll Listener - Help** and **Customizable Roll Listener - Command Deck**, neither visible to players.
 - [ ] The **Customizable Roll Listener** character exists, is archived, and its bio explains what it is.
 - [ ] Every button in the Command Deck works.
@@ -60,6 +61,7 @@ Roll a few attacks and note which listeners fire (expect "not parseable" in the 
 - [ ] Named fires on Longsword attacks only, whatever the case of the text.
 - [ ] Fumble fires on a natural 1 on the attack roll only.
 - [ ] `!crl \\set,listen=off` turns listening off; `!crl \\config` shows the menu.
+- [ ] A converted listener fires on an API command such as `!splay fireballsound`. In a game upgraded by 2.0.0 to 2.1.0, a listener that skips API commands whispers a fix button the first time it would have matched one; `!crl allowapi` names every such listener and asks before changing them.
 
 ## Menus and Commands
 
@@ -74,11 +76,13 @@ Roll a few attacks and note which listeners fire (expect "not parseable" in the 
 - [ ] `!crl new X --commands /em finds [[1t[Encounters]]]` keeps the inline roll in the ability.
 - [ ] Bad input (`!crl edit X --total abc`, `!crl frobnicate`, `!crl \\foo`) whispers an error and the sandbox keeps running.
 - [ ] A player typing `!crl` is told it is GM only.
+- [ ] Names built into JavaScript are refused as unknown: `!crl show constructor`, `--results constructor`, `!crl config language constructor`.
 
 ## Matching (D&D 5E 2014)
 
 - [ ] `--results crit`: fires on a natural 20 attack, not on maximum damage dice; not on a 20 dropped by disadvantage; fires on a kept 20 with advantage.
 - [ ] `--results fumble`: fires on a natural 1.
+- [ ] A normal 2014 roll whose hidden second d20 (`r2`) is a 20 or a 1 does not fire crit or fumble listeners; the inspector marks that roll as not kept.
 - [ ] `--templates atkdmg` vs `--templates simple`: only the matching rolls fire. The inspector shows each template's name.
 - [ ] `--who Alice`: fires for Alice's rolls, including NPC-style templates showing the character name.
 - [ ] `--text Combat`: fires on `/r 1t[Encounters]` and on a template showing the table result.
@@ -115,3 +119,5 @@ Roll a few attacks and note which listeners fire (expect "not parseable" in the 
 | 2026-10-29 | Steve's CRL Test 1   | Jumpgate, v1.5   | 2024 attack (Kekha Greataxe: subcategory Attack, Base 1d20, `action.args` [id, attack]) and damage cards (subcategory Damage, roll named by ID, `1d12+3`, args end `dmg`) read correctly. Damage cards excluded from auto crits. Advantage still not captured (sheet mode buttons could not be clicked from the browser pane).                                                                                                                                                                                                                                                                                                                                                                                                              |
 | 2026-10-29 | Steve's CRL Test 1   | Jumpgate, v1.5   | Advantage captured: `2d20kh1`, dropped die `d: true`, card mode `Advantage`; CRL uses the kept die. Listener `--templates dnd-2024 --text attack` fired on a live Greataxe attack with placeholders filled (`total 10, natural 5, Advantage`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | 2026-10-29 | Curse of Strahd Copy | Legacy, v1.5     | Real version 1 upgrade: 47 listeners (sounds, crit/fumble tables, weather, saves, conditions) converted with templates, text, `##` + crit/fumble and multi-line `%{…}` commands intact. Found: cards whose commands or inspector data spanned lines leaked every line after the first into public chat (Roll20 whispers only the first line); fixed and rechecked. D&D 5E 2014 (sheet 4.21): NPC attacks are `npcfullatk`, PC attacks `atkdmg` (advantage as separate `r1`/`r2` rolls), spells `spell`, slot use `simple`. Crit via `cs` range, damage dice ignored by `--dice auto`, `--who`, `dmg1=##` + `--total`, placeholders, `--speaker roller` (character from the template name), cooldown, `/r` success/fail and emotes all work. |
+| 2026-12-09 | Mod Demo - CRL       | Jumpgate, v1.5   | 2.2.0: house look, welcome and ready cards, language buttons and aligned buttons checked in light and dark modes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| 2026-12-12 | Mod Demo - CRL       | Jumpgate, v1.5   | 2.2.0 translations: menu, settings, help, error, listener card, confirm and both handouts in de, he, ja, fr, pl and ru (Hebrew right to left); shared-glossary words in de, he and pl.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
