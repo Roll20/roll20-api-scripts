@@ -11,6 +11,7 @@ GM tools for games using the 2024 fifth-edition character sheet: monster action 
   - Marks 🔵 / 🟤 / 🟣 on the monster's token. **⏹️ End turn** clears them; **💀 Defeated** sets HP to 0 and adds the dead marker.
 - **With the Core Kit installed,** Monster and My Sheet attacks and 🎯 save buttons post the same resolved card as every kit (Hit / Miss or Saved / Failed, damage, 💥 Deduct). The GM's monster cards stay whispered.
 - **🧙 My Sheet** (the **My-Sheet** token button, for players too): the same card for a player's own character, whispered to them: AC, HP, speed, level and proficiency bonus, then every attack, action, bonus action, reaction and feature on their 2024 sheet. Saving-throw spells and items are 🎯 buttons with the DC: click a target and the kit rolls its save (bonus from its 2024 sheet), says Saved or Failed and rolls the damage (half on a save when the spell says so). Their attack, save and action cards and the 💥 Deduct line go to everyone; only the GM sees the target's HP. Players can only open it for characters they control.
+- **Player Deduct buttons** work once each, and only for damage a card offered. A save entry deals half damage on a success only when its success text says so, or its description says half the damage.
 - **🎲 Group save / 🎯 Group check** for all selected monsters, with their own bonuses (proficiency and Expertise from the stat block).
 - **💥 Damage / 💚 Heal a target** (changes bar 1).
 - **🧑‍🤝‍🧑 Party status:** every player-controlled token on the players' page, with HP (bar 1, coloured by how hurt) and AC (bar 2).
