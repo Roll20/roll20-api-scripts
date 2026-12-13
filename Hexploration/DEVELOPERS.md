@@ -29,7 +29,9 @@
 | `reveal.js`    | Which tokens reveal, route and footprint calculation, line of sight, glimpse and announcements. |
 | `locations.js` | Named hexes, GM labels, hidden location tokens and pending locations.                           |
 | `cover.js`     | Hides player-visible names, bars and auras of tokens under covered hexes, and restores them.    |
-| `journals.js`  | Help and Command Deck handouts.                                                                 |
+| `journals.js`  | Help and Command Deck handouts, named in the GM's language.                                     |
+| `ready.js`     | The welcome card on first install and the optional ready card at each start.                    |
+| `buttons.js`   | Aligned buttons for cards and handouts: one size per table, long words shrunk to stay whole.    |
 | `chat.js`      | Chat cards, buttons, whispers and errors.                                                       |
 | `i18n.js`      | Translation lookup (`t`, `tRaw`), locale normalisation and text direction.                      |
 | `utils.js`     | Small helpers: HTML escaping, parsing, colour validation, engine detection, batching.           |
@@ -119,6 +121,8 @@ npm run format
 - `tests/hexploration.test.mjs` loads the built bundle into `tests/roll20-stub.mjs`, a minimal Roll20 sandbox (objects, events, chat, timers), and drives real commands and token moves. It fails if the Mod logs an error.
 - `tests/trouble.test.mjs` covers what can go wrong: commands that cannot work, objects that have gone and Roll20 refusing to make things.
 - `tests/rtl.test.mjs` checks the cards and handouts in Hebrew, and that other languages get no text direction.
+- `tests/locales.test.mjs` checks every translation: no missing texts, the same placeholders as English, nothing left in English by mistake, the shared words for token, Command Deck, handout and GM, and no vowel points in Hebrew.
+- `tests/buttons.test.mjs` checks the button sizes; `tests/utils.test.mjs` the small helpers; `tests/coverage.test.mjs` the coverage gate.
 - `tests/tools.test.mjs` and `tests/coverage-report.test.mjs` run the scripts in `scripts/`, kept to a temporary folder by `tests/script-sandbox.mjs` and `tests/coverage-sandbox.mjs`. One of them checks that both copies of the built Mod are what `src/` builds.
 
 The stub does not reproduce Roll20 rendering, layer behaviour or permissions; use `TESTING.md` in a real game for those.
@@ -144,6 +148,8 @@ npm run regenerate-locales                             # re-translate everything
 - It uses Google Translate's free endpoint (no key needed), masks `{placeholders}`, `--options` and `&lt;…&gt;`, keeps English when a placeholder does not survive, and formats files with the Mod's Prettier settings.
 - Review the machine translations before a release.
 - `scripts/sync-locales.mjs` is the same file in every Mod in this repository; copy changes to the others.
+- Use the words in `mod-standardisation/shared-glossary.md` for token, Command Deck, handout and GM, the same in every Mod. `tests/locales.test.mjs` lists the words they replaced; add to its `SAME_AS_ENGLISH` table any text that is rightly the same as English.
+- The handouts are named `Hexploration - ` plus the `buttons.help` and `buttons.deck` texts. If you change either, add the old name to `FORMER_DECK_NAMES` (or a help equivalent) in `journals.js` so existing handouts are still found and renamed.
 - Keep `Hex (V)` and `Hex (H)` in English: they are Roll20's own grid names, and the translator turns "hex" into hexadecimal, witch or spell.
 
 ## Adding a New Command

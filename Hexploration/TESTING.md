@@ -34,9 +34,9 @@ For the Legacy game, install Hexploration **1.3** first (with PathMath, MatrixMa
 
 ## Setup
 
-- [ ] Install `Hexploration.js` and save. The API console shows `-=> Hexploration v2.0.3 … (Jumpgate) <=-` (or `(Legacy)`).
+- [ ] Install `Hexploration.js` and save. The API console shows `-=> Hexploration v2.1.0 … (Jumpgate) <=-` (or `(Legacy)`).
 - [ ] A command sent by another Mod (for example a ScriptCards `--@hexploration|reveal`) works, and its reply is whispered to the GM.
-- [ ] The GM receives the "Hexploration is ready." whisper.
+- [ ] On a first install the GM receives a welcome card with Menu, Command Deck, Help and Settings buttons. After a restart nothing is whispered unless **Show the ready message at load** is on; then the ready card's Hide at load button turns it off again.
 - [ ] The Journal contains **Hexploration - Help** and **Hexploration - Command Deck**, neither visible to players.
 - [ ] Every button in the Command Deck works.
 - [ ] A player typing `!hexploration` gets no response.
@@ -95,16 +95,21 @@ For the Legacy game, install Hexploration **1.3** first (with PathMath, MatrixMa
 - [ ] Announce Discoveries: GM only whispers to the GM; Off sends nothing.
 - [ ] Ping Discoveries moves the players' view.
 - [ ] A name containing `<b>` appears literally in chat.
+- [ ] Mark Location on a map pin: while its hex is covered only the GM sees the pin; revealing the hex shows it again and announces its title.
+- [ ] Mark Location on a token covering several hexes: it is hidden under all of them, and revealing any one uncovers the whole area with one announcement.
+- [ ] Hidden Place on selected hexes: a red reticle on the GM layer over each. When found, the place is announced and the reticle turns grey and stays. An empty name removes it.
+- [ ] Explorer on a house or wagon token, on the token or map layer: moving it reveals hexes. Explorer off stops it.
 
 ## Maintenance
 
-- [ ] Delete a hex by hand; `!hexploration status` count drops; nothing errors.
+- [ ] Delete a hex by hand; `!hexploration status` count drops; nothing errors. Its hidden location token or pin comes out of hiding and its place reticle goes.
+- [ ] Fill over more hexes than the limit, or over a shape that covers no hex centre: the error is whispered and the shape is kept.
 - [ ] Duplicate a page with hexes, run Rescan on the copy: hexes, labels and locations are picked up; moving a token reveals them.
 - [ ] Restart the sandbox after deleting hexes while it was off: the startup whisper reports them as forgotten.
 
 ## Upgrading from Version 1 (Legacy game)
 
-- [ ] Replace v1.3 with v2.0.3. The startup whisper says the maps were upgraded.
+- [ ] Replace v1.3 with v2.1.0. The startup whisper says the maps were upgraded.
 - [ ] Existing hexes reveal when tokens move; names and location tokens are announced.
 - [ ] Colours, border width and reveal distance match the v1 settings.
 - [ ] The `Hexploration_menu` macro opens the new menu; the v1 Fill buttons in old macros still work.
@@ -118,6 +123,8 @@ For the Legacy game, install Hexploration **1.3** first (with PathMath, MatrixMa
 
 ## Languages
 
-- [ ] `!hexploration set language fr`: menus, messages and both handouts switch to French.
+- [ ] `!hexploration set language fr`: menus, messages and both handouts switch to French, and the handouts are renamed (for example **Hexploration - Aide**). Switching back to `en-US` renames them back.
+- [ ] `!hexploration set language de`: menu labels such as Einstellungen stay whole words, a little smaller.
+- [ ] Click a language code in the Help handout's Languages table: the Mod switches to it.
 - [ ] `!hexploration set language he`: cards and handouts read right to left, with values and buttons on the left and commands left to right.
 - [ ] Setting Language on the One-Click settings page applies on restart and is not re-applied over a later chat change.
