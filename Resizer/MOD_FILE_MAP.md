@@ -68,7 +68,9 @@ A quick reference for where to find each feature in the source.
 | Settings card                    | `src/menu.js`     | `showSettings`                                                             |
 | Help card                        | `src/menu.js`     | `showHelp`                                                                 |
 | Roll20 queries in buttons        | `src/menu.js`     | `choiceQuery`, `textQuery`                                                 |
-| Help and Command Deck            | `src/journals.js` | `buildHelpHtml`, `buildDeckHtml`, `installHandouts`                        |
+| Help and Command Deck            | `src/journals.js` | `buildHelpHtml`, `buildDeckHtml`, `installHandouts`, `upsertHandout`       |
+| Handout names in each language   | `src/handouts.js` | `handoutName`, `findHandouts`, `findHandout`                               |
+| Shrink long labels to fit        | `src/buttons.js`  | `labelScale`, `textLines`                                                  |
 | Chat cards and buttons           | `src/chat.js`     | `whisper`, `whisperLine`, `buildButton`, `buildButtonGrid`, `whisperError` |
 | Aligned button grids and rows    | `src/buttons.js`  | `alignedGrid`, `alignedRows`, `parseButton`                                |
 | Welcome and ready cards          | `src/ready.js`    | `sendStartMessage`, `buildWelcomeBody`, `buildReadyBody`                   |

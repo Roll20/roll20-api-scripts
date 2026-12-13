@@ -148,7 +148,7 @@ Replace the old script with this one. Your renamed command (if any) is kept, and
 
 ## Languages
 
-Menus, cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!resizer set language <code>`, or by clicking its code in the Languages table of the **Resizer - Help** handout.
+Menus, cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!resizer set language <code>`, or by clicking its code in the Languages table of the **Resizer - Help** handout. Hebrew reads from right to left, with commands and sizes kept left to right. Each language uses the same words for token, Command Deck, handout and GM as MidNiteShadow7's other Mods.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |
