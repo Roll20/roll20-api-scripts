@@ -6,9 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 Dates for 0.1.9 to 0.1.14 are the dates of the commits that added each version to the Roll20 Mod repository.
 
-## [1.2.0] - 2026-12-09
+## [1.2.0] - 2026-12-13
 
-Concentration gets the house look shared by MidNiteShadow7's Mods: an optional ready message, language buttons in the Help handout and the Concentration icon on every chat card.
+Concentration gets the house look shared by MidNiteShadow7's Mods: an optional ready message, language buttons in the Help handout, the Concentration icon on every chat card and aligned buttons. Every translation was reviewed, and Hebrew cards read from right to left.
 
 ### Added
 
@@ -22,18 +22,18 @@ Concentration gets the house look shared by MidNiteShadow7's Mods: an optional r
 
 - Chat cards and handouts use the dark-slate colours shared by MidNiteShadow7's Mods, keeping Concentration's amber accent. Every chat message and handout sets its own background and text colour, so it reads the same in Roll20's light and dark modes.
 - Later sandbox starts no longer whisper a greeting; upgrade and catch-up notes at start-up are one-line messages. The welcome card replaces the settings menu that the first start used to show.
-- Every button lines up with its neighbours: settings, status and advantage rows end in one fixed-width column, other buttons sit in grids of equal columns, and every button on a card (or in the Command Deck) has the same height. Long values such as `constitution_save_mod` wrap inside their button. The language codes in the Help handout share one width.
+- Every button lines up with its neighbours: settings, status and advantage rows end in one fixed-width column, other buttons sit in grids of equal columns, and every button on a card (or in the Command Deck) has the same height. Long values stay inside their button. The language codes in the Help handout share one width.
 - Handout headers show the plain title; the icon stays as the handouts' journal avatar.
 - The README's Languages section has a table of every language, with its code and native name.
 - Code tidied to clear every SonarQube finding: smaller functions, and linear regular expressions for D&D 2024 spell and caster names and for Debug Mode notes.
 
 ### Fixed
 
-- Every translation reviewed and rewritten. The 1.1.0 machine translations had mistakes such as German "Gleichstrom" (direct current) for DC, "Constitution" as a country's constitution, "Roll" as a paper roll and "save" as saving a file. Each language now uses its own D&D terms (for example SG, DD or CD for DC), one form of address throughout, and the exact button and setting names wherever the text mentions them.
+- Every translation reviewed and rewritten, twice. The 1.1.0 machine translations had mistakes such as German "Gleichstrom" (direct current) for DC, "Constitution" as a country's constitution, "Roll" as a paper roll and "save" as saving a file. Each language now uses its own D&D terms (for example SG, DD or CD for DC), one form of address throughout, and the exact button and setting names wherever the text mentions them.
 - In Hebrew, whole chat cards, one-line messages, warnings and errors now read from right to left; before, only the body of a card did. Values and buttons sit opposite their labels, and commands and signed numbers such as +3 stay left to right, in chat and in the Help handout.
 - The Language setting refuses names built into JavaScript, such as `constructor`, as it does any other unknown language.
-- Translations reviewed again in every language. Fixes include Hungarian and Ukrainian words for casting a spell that meant "bewitch" and "create", Greek "exorcist" for caster, Italian using the same word for chat cards and character sheets, and Command Deck shown untranslated in French, Italian and Spanish (the handout keeps its English name). Help paragraphs that read word for word from English were rewritten.
-- Each language uses the same word for token, Command Deck, handout and GM as the other MidNiteShadow7 Mods, for example German "Token" instead of "Spielstein", Italian "GM" instead of "Master", Swedish "SL" and Hebrew "מנחה" instead of "GM". German and Dutch keep "Command Deck" in English. Catalan now calls a character sheet "full de personatge", since "fitxa" is its word for a token.
+- The second review fixed Hungarian and Ukrainian words for casting a spell that meant "bewitch" and "create", Greek "exorcist" for caster, Italian using the same word for chat cards and character sheets, and Command Deck shown untranslated in French, Italian and Spanish (the handout keeps its English name). Help paragraphs that read word for word from English were rewritten.
+- Each language uses the same word for token, Command Deck, handout and GM as the other MidNiteShadow7 Mods, for example German "Token" instead of "Spielstein", Italian "GM" instead of "Master", Swedish "SL" and Hebrew "מנחה" instead of "GM", and Polish "materiał" and Hungarian "segédanyag" for a handout (their old words also meant GM notes). German and Dutch keep "Command Deck" in English. Catalan now calls a character sheet "full de personatge", since "fitxa" is its word for a token.
 - A long word in a narrow button, such as German "Einstellungen" or the attribute constitution_save_mod, is drawn a little smaller so that it stays whole; before, it broke in the middle. Chinese, Japanese and Korean labels, which wrap between letters, are unchanged.
 - `!concentration end` with a name built into JavaScript, such as `constructor`, now says that the token is not concentrating; before, it announced that "Object" had stopped.
 

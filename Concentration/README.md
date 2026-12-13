@@ -2,7 +2,7 @@
 
 Concentration keeps track of who is concentrating on which spell in D&D 5e games. It puts a marker on the caster's token, rolls (or asks for) a Constitution save when that token takes damage, and tells the table when concentration starts, switches to a new spell, or ends.
 
-Version 1.1 brought the Mod up to date: new chat cards, end-of-concentration messages, spell switching, Help and Command Deck handouts, and 24 languages. Version 1.2 gives it the look shared by MidNiteShadow7's Mods, with the Concentration icon on every card, an optional ready message and language buttons in the Help handout. Version 1.0 settings, macros and commands keep working.
+Version 1.1 brought the Mod up to date: new chat cards, end-of-concentration messages, spell switching, Help and Command Deck handouts, and 24 languages. Version 1.2 gives it the look shared by MidNiteShadow7's Mods, with the Concentration icon on every card, aligned buttons, an optional ready message and language buttons in the Help handout; every translation was reviewed, and Hebrew cards read from right to left. Version 1.0 settings, macros and commands keep working.
 
 ## How-To Video
 
@@ -49,7 +49,7 @@ With **Auto Add Con. Marker** on, casting a concentration spell from a sheet add
 - **D&D 5e 2014 (OGL)**: the `spell` roll template with concentration ticked.
 - **D&D 2024 (Beacon)**: spell cards (`advancedroll` messages) marked as concentration. These may need the Experimental API server.
 
-The caster's tokens on the page they are viewing are marked; if there are none, tokens on any page are. Only cards posted by the GM, another Mod or one of the character's players count. Casting the same spell again (Moonbeam's damage card each round, say) changes nothing. A D&D 2024 card that only mentions concentration in its text, such as the War Caster feat, can start concentration but never replaces a spell. If a spell is not detected, turn on **Debug Mode**, cast it again and read the API console: each line starts with `[Concentration v1.1.0]` and says why the card did or did not match.
+The caster's tokens on the page they are viewing are marked; if there are none, tokens on any page are. Only cards posted by the GM, another Mod or one of the character's players count. Casting the same spell again (Moonbeam's damage card each round, say) changes nothing. A D&D 2024 card that only mentions concentration in its text, such as the War Caster feat, can start concentration but never replaces a spell. If a spell is not detected, turn on **Debug Mode**, cast it again and read the API console: each line starts with `[Concentration v1.2.0]` and says why the card did or did not match.
 
 ## Commands
 
@@ -106,7 +106,7 @@ Concentration.list(); // [{ key, name, spell, since }]
 
 ## Languages
 
-Chat cards and handouts come in 24 languages. Choose one with the **Language** setting, `!concentration config language|<code>`, or by clicking its code in the Languages table of the **Concentration - Help** handout; the handouts are rebuilt in that language. API console notes stay in English so they can be shared on the forums.
+Chat cards and handouts come in 24 languages. Choose one with the **Language** setting, `!concentration config language|<code>`, or by clicking its code in the Languages table of the **Concentration - Help** handout; the handouts are rebuilt in that language. Hebrew cards and handouts read from right to left, with commands and numbers kept left to right. API console notes stay in English so they can be shared on the forums.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |

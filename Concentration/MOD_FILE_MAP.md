@@ -69,8 +69,10 @@ A quick reference for where to find each feature in the source.
 | One-Click useroptions          | `src/state.js`    | `applyGlobalConfig`                                           |
 | Version 1.0 upgrade            | `src/state.js`    | `migrateState`                                                |
 | Translations                   | `src/text.js`     | `tr`, `rich`                                                  |
+| Right-to-left text (Hebrew)    | `src/i18n.js`     | `isRtl`, `getDirectionStyle`, `keepCodeLtr`                   |
 | Chat cards                     | `src/chat.js`     | `buildCard`, `buildLine`, `buildButtonColumn`, `sendTo`       |
 | Aligned buttons                | `src/buttons.js`  | `button`, `buildButtonGrid`, `buildButtonRows`, `buttonLines` |
+| Long words in narrow buttons   | `src/buttons.js`  | `labelScale`                                                  |
 | Welcome and ready cards        | `src/ready.js`    | `sendStartMessage`                                            |
 | Help and Command Deck handouts | `src/journals.js` | `buildHelpHtml`, `buildDeckHtml`, `installHandouts`           |
 | Language buttons in Help       | `src/journals.js` | `buildLocaleButton`                                           |
