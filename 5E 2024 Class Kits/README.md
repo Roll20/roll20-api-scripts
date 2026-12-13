@@ -37,6 +37,16 @@ This creates **Kit-&lt;Class&gt;** characters (all players can use them) and a *
 - Heal buttons can't change 2024-sheet-linked HP bars.
 - Bar 3 isn't synced with the sheet's own counters.
 
+## Changelog
+### 1.1.1 (2026-12-13)
+- **Rules (2024):** Bardic Inspiration is rolled when the creature fails a D20 Test, and can turn it into a success.
+
+### 1.1.0 (2026-12-13)
+- **New:** Turn Undead, Abjure Foes and Intimidating Presence roll the target's save with the Core Kit and mark the condition.
+
+### 1.0.0
+- First release.
+
 ## Credits
 Author: Emclusive. Code licence: MIT.
 

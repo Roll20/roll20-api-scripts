@@ -7,7 +7,7 @@
 // and get personal copies of their class cards with those levels written in.
 // The class's main resource lives on token bar 3 (each kit has a Setup card). Needs TokenMod for buttons and dots.
 // Rules text is short summaries in plain words, based on the free 2024 rules (SRD 5.2), one subclass per class.
-// Version 1.1.0
+// Version 1.1.1
 //
 // This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of
 // the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the
