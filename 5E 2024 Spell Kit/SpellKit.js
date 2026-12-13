@@ -78,7 +78,7 @@ on('ready', function () {
     ['Bless', 1, 'A', 'buff', 'Cl Pa', { range: '30 ft', dur: '1 minute', conc: 1, effect: 'Up to 3 creatures add 1d4 to attack rolls and saving throws.', upText: '+1 creature per slot level above 1.' }],
     ['Burning Hands', 1, 'A', 'save', 'So Wi', { area: '15-ft Cone', save: 'DEX', dmg: '3d6', up: '1d6', type: 'Fire', half: 1, effect: 'Unattended flammable objects catch fire.' }],
     ['Charm Person', 1, 'A', 'save', 'Bd Dr So Wa Wi', { range: '30 ft', save: 'WIS', dur: '1 hour', effect: 'A Humanoid is Charmed until the spell ends or you or your allies damage it. It has Advantage on the save if you’re fighting it. It knows it was charmed afterwards.', upText: '+1 creature per slot level above 1.' }],
-    ['Command', 1, 'A', 'save', 'Cl Pa', { range: '60 ft', save: 'WIS', effect: 'On a fail it follows a one-word command on its next turn: Approach, Drop, Flee, Grovel or Halt.', upText: '+1 creature per slot level above 1.' }],
+    ['Command', 1, 'A', 'save', 'Bd Cl Pa', { range: '60 ft', save: 'WIS', effect: 'On a fail it follows a one-word command on its next turn: Approach, Drop, Flee, Grovel or Halt.', upText: '+1 creature per slot level above 1.' }],
     ['Cure Wounds', 1, 'A', 'heal', 'Bd Cl Dr Pa Ra', { range: 'Touch', dmg: '2d8', up: '2d8' }],
     ['Detect Magic', 1, 'A', 'buff', 'Bd Cl Dr Pa Ra So Wi', { range: 'Self (30 ft)', dur: '10 minutes', conc: 1, effect: 'Sense magic within 30 ft; use an action to see a faint aura around magic things and learn their school. Can be a Ritual.' }],
     ['Faerie Fire', 1, 'A', 'save', 'Bd Dr', { range: '60 ft', area: '20-ft Cube', save: 'DEX', dur: '1 minute', conc: 1, effect: 'On a fail it sheds Dim Light 10 ft, can’t benefit from Invisible, and attack rolls against it have Advantage.' }],
@@ -398,7 +398,7 @@ on('ready', function () {
   KitHooks.spellData = {};
   S.forEach(function (s) {
     var o = s[5] || {};
-    KitHooks.spellData[s[0]] = { castingTime: CASTNAME[s[2]] || 'Action', range: o.range || '', duration: o.dur || '', concentration: /Concentration/i.test(o.dur || ''),
+    KitHooks.spellData[s[0]] = { castingTime: CASTNAME[s[2]] || 'Action', range: o.range || '', duration: o.dur || '', concentration: !!o.conc || /Concentration/i.test(o.dur || ''),
       description: [o.trigger ? 'Trigger: ' + o.trigger : '', o.area ? 'Area: ' + o.area + '.' : '', o.save ? o.save + ' saving throw.' : '', o.dmg ? o.dmg + ' ' + (o.type || '') + ' damage.' : '', o.effect || '', o.up ? 'Higher levels: ' + o.up : '']
         .filter(Boolean).join(' ').replace(/\[\[[^\]]*\]\]/g, 'scaling') };
   });
