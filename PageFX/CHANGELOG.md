@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/). From 2.0.0 this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html); Ada Lindberg's 1.x releases used two-part numbers.
 
-## [2.1.0] - 2026-12-09
+## [2.1.0] - 2026-12-13
 
 Beam-like effects can be aimed at tokens, areas and players, a reticle token marks where new effects go, and PageFX gets the house look shared by MidNiteShadow7's Mods.
 
@@ -28,9 +28,10 @@ Beam-like effects can be aimed at tokens, areas and players, a reticle token mar
 
 - The One-Click library and the Command Deck listed the Mod as "Page FX" (a name kept from version 1.0); it is PageFX everywhere now. The library's description is brought up to date with 2.1.0.
 - The in-game Help handout did not mention the recipes folder.
+- The One-Click library's Language option said `!pagefx set language` lists the language codes; it does not. It now points to the Languages table in the Help handout.
 - `!pagefx constructor`, or another word every JavaScript object knows, resumed every effect; it is now an unknown command.
 - Those words were also taken for token IDs, so `!pagefx off --ids __proto__` could change an object every Mod in the game shares. They are now refused, in commands and in the PageFX object other Mods use.
-- In Hebrew, chat cards, one-line messages, warnings and errors now read from right to left, as the handouts did, with values and buttons on the left. Before, sentences mixing Hebrew with numbers or English came out in the wrong order. Commands and English in the text, in chat and in the handouts, stay left to right.
+- In Hebrew, chat cards, one-line messages, warnings and errors now read from right to left, as the handouts did, with values and buttons on the left. Before, sentences mixing Hebrew with numbers or English came out in the wrong order. Commands and English in the text, in chat and in the handouts, stay left to right. Translated words in a command, such as `<across>` and `<down>`, now stay in the order you type them.
 - A trigger added to several effects at once with `area=selected` now watches the selected token's area in all of them. Before, if that token was itself one of the effects, the ones after it watched their own areas instead.
 - `!pagefx set language` with a language PageFX does not have switched the game to English. It is now refused, and the language stays as it was.
 - Some text was still in English in every language: the words in the command syntax (such as `<radius>` and `[name]`) in the help card and Help handout, and the Command Deck's name under its heading. They are now translated; the words you type stay the same.

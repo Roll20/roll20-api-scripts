@@ -53,16 +53,21 @@ A quick reference for where to find each feature in the source.
 | Presets from other Mods  | `src/presets.js`  | `registerPreset`                                    |
 | Turn order and rounds    | `src/triggers.js` | `readTurnChange`, `roundMatches`, `handleTurnOrder` |
 | Enter and leave          | `src/triggers.js` | `checkToken`, `handleTokenMoved`, `primeInside`     |
+| Adding triggers          | `src/commands.js` | `handleTriggerAdd`, `parseTriggerOptions`           |
 | Trigger cleaning         | `src/state.js`    | `cleanTrigger`                                      |
 
 ## Chat and Handouts
 
-| Task               | File                          | Key function                                                                              |
-| ------------------ | ----------------------------- | ----------------------------------------------------------------------------------------- |
-| Command parsing    | `src/commands.js`             | `handleInput`, `parseArgs`, `parseTriggerOptions`, `parseTarget`                          |
-| Chat style         | `src/chat.js`                 | `buildCard`, `buildLine`, `whisperLine`, `buildButtonGrid`                                |
-| Cards              | `src/menu.js`                 | `showMainMenu`, `showEffectCard`, `showPresets`, `showSettings`, `showStatus`             |
-| Roll query buttons | `src/menu.js`                 | `query`, `queryOption`                                                                    |
-| Settings           | `src/state.js`                | `setSetting`, `getSettings`                                                               |
-| Handouts           | `src/journals.js`             | `installHandouts`, `buildHelpHtml`, `buildDeckHtml`, `handoutHeader`, `buildLocaleButton` |
-| Strings            | `src/locales/locale/en-US.js` |                                                                                           |
+| Task                    | File                          | Key function                                                                              |
+| ----------------------- | ----------------------------- | ----------------------------------------------------------------------------------------- |
+| Command parsing         | `src/commands.js`             | `handleInput`, `parseArgs`, `parseTriggerOptions`, `parseTarget`                          |
+| Chat style              | `src/chat.js`                 | `buildCard`, `buildLine`, `whisperLine`, `buildButtonGrid`                                |
+| Cards                   | `src/menu.js`                 | `showMainMenu`, `showEffectCard`, `showPresets`, `showSettings`, `showStatus`             |
+| Roll query buttons      | `src/menu.js`                 | `query`, `queryOption`                                                                    |
+| Settings                | `src/state.js`                | `setSetting`, `getSettings`                                                               |
+| Handouts                | `src/journals.js`             | `installHandouts`, `buildHelpHtml`, `buildDeckHtml`, `handoutHeader`, `buildLocaleButton` |
+| Strings                 | `src/locales/locale/en-US.js` |                                                                                           |
+| Translated placeholders | `src/i18n.js`                 | `localiseArgs`                                                                            |
+| Hebrew text direction   | `src/i18n.js`                 | `isRtl`, `keepCodeLtr`                                                                    |
+| Long words in buttons   | `src/chat.js`                 | `labelScale`                                                                              |
+| Translation checks      | `tests/locales.test.mjs`      | `SAME_AS_ENGLISH`, `GLOSSARY`                                                             |

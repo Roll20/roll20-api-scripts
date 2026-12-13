@@ -160,7 +160,7 @@ PageFX.checkToken(token); // after your Mod moves a token, for enter and leave t
 
 ## Languages
 
-Menus, cards and handouts come in 24 languages. Choose one from the Settings card, with `!pagefx set language <code>`, on the Mod's settings page, or by clicking its code in the Languages table of the **PageFX - Help** handout.
+Menus, cards and handouts come in 24 languages. Choose one from the Settings card, with `!pagefx set language <code>`, on the Mod's settings page, or by clicking its code in the Languages table of the **PageFX - Help** handout. In Hebrew, cards and handouts read from right to left, and commands stay left to right.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |
