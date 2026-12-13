@@ -99,6 +99,22 @@ This creates a **Core-Kit** character (all players can use it), a **Core-Kit** m
 - `!corekit arms <character id> add <Weapon> <magic 0-3> <proficient 1/0>`, plus `remove <n>`, `n <1-4>`, `style none|archery|gwf|twf`, `rider rage|sneak|ma|smite|hm` and `extra <dice type>|none`. The setup card's buttons send these.
 - Players can only change characters they control. The GM can change any character.
 
+## Changelog
+### 2.0.0 (2026-12-13)
+- **New: concentration tracking.** A concentration spell's card puts the ⏱️ marker on the caster and remembers the markers it put on its targets. When concentration ends (failed check, 0 HP, the Drop button, or casting another concentration spell), those markers come off. With the Table Helper, the check rolls itself.
+- **Fixed:** players can press a damage or healing button only if a card posted it, and each works once; typed or negative amounts are refused, and the modifier is at most double.
+- **Fixed:** a summon the player controls on the token itself counts as theirs.
+- **Fixed:** an attack roll with no d20 shows its total instead of "null".
+- **Rules (2024):** the Bonus Action card says you can spend only one spell slot per turn; Long Rest lists what interrupts it and grants Short Rest benefits after an hour; suffocation Exhaustion goes away when you can breathe again.
+
+### 1.1.0 (2026-12-13)
+- **New: target resolver.** Attack, save, dart, heal and damage cards resolve against the target: Hit / Miss / Critical, Saved / Failed, half damage, and a Deduct button with resistance options.
+- **New: condition markers** from the card text (Paralyzed, Frightened, Unconscious…), with ❎ Remove and Mark buttons.
+- **New: repeat saves roll themselves** at the start or end of the creature's turn; damage ends effects that say so.
+
+### 1.0.0
+- First release.
+
 ## Credits
 Author: Emclusive. Code licence: MIT.
 

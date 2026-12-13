@@ -6,7 +6,7 @@
 // Rules text is short summaries in plain words, based on the free 2024 rules (SRD 5.2).
 // Players: select a token, click Attacks — ⚙️ Setup picks weapons, magic bonus, attacks per action,
 // Fighting Style and class extras (Rage, Sneak Attack, Martial Arts, Smite, Hunter's Mark), stored per character.
-// Version 1.1.0
+// Version 2.0.0
 //
 // This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of
 // the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the
