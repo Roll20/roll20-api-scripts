@@ -128,7 +128,7 @@ When a player character's token stops inside the trigger token's area, GMEyesOnl
 | `!eyesonly tray`                                                                | GM: build the dice tray handouts                           |
 | `!eyesonly trigger set … / clear / list / reset`                                | GM: trap triggers                                          |
 | `!eyesonly check` / `support yes\|no\|unknown`                                  | GM: check, or record, whether Roll20's secret cards show   |
-| `!eyesonly set [<setting> <value>]`                                             | GM: settings menu, or change one                           |
+| `!eyesonly set [<setting> <value>\|reset]`                                      | GM: settings menu, change one, or reset all to defaults    |
 | `!eyesonly status` / `journal rebuild` / `help`                                 | GM: status, rebuild the handouts, command list             |
 
 Groups and rolls are matched loosely: `save dex`, `saves dexterity`, `skill "sleight of hand"` and `skill sleight_of_hand` all work.
@@ -161,7 +161,7 @@ When GMEyesOnly is first installed it whispers the GM a welcome card. After that
 
 ## Languages
 
-Menus, cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!eyesonly set language <code>`, or by clicking its code in the Languages table of the **GMEyesOnly - Help** handout.
+Menus, cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!eyesonly set language <code>`, or by clicking its code in the Languages table of the **GMEyesOnly - Help** handout. In Hebrew, chat cards and handouts read from right to left, while commands, dice and signed numbers keep their order. Each language uses one word for token, Command Deck, handout and GM, the same as MidNiteShadow7's other Mods.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |

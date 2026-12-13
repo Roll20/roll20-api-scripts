@@ -8,7 +8,14 @@ npm test
 node scripts/check-locale.mjs
 ```
 
-`tests/gmeyesonly.test.mjs` covers: player and GM rolls, which card the GM gets for each support status, NPC values, advantage, player limits on super-secret rolls and on other people's characters, the several-characters chooser, group rolls (quiet and with Roll20 cards, ticking, no death saves), D&D death saves on the 2014 and 2024 sheets (with DeathTracker), reveals, typed rolls, the check macro, plain dice, PF2 degrees, triggers, trays, the log, the API, player characters found by their sheet, a sheetless helper not setting the party's system, DCs asked only of the GM, the group reveal summary, handout icons given at start-up, the welcome and ready cards (off by default), the Mod icon on chat cards (and only as the avatar on handouts), the Help handout's language buttons, lined-up buttons (cell-drawn, one height per grid or column, the fixed-width settings column), unticked One-Click checkboxes, that every chat message and handout sets its own background and text colour (light and dark themes), and that no menu or handout shows a missing text key.
+`npm run coverage` runs the same tests with line coverage of `src/`. The test files:
+
+- `features.test.mjs`: death saves and DeathTracker, triggers, the party, re-rolls, the API, translated game system and Lore names, the Log's narrow cells, and errors from commands, sheets and Roll20.
+- `menu.test.mjs`: the roll menu's Back button at each step, in all 24 languages.
+- `rtl.test.mjs`: right-to-left cards and handouts in Hebrew, and which language names can be chosen.
+- `locales.test.mjs`: every language has every text with English's placeholders, nothing is left in English by mistake, and the shared glossary's words are used.
+- `scripts.test.mjs`, `tools.test.mjs`, `coverage.test.mjs`: the developer scripts (locale check, translator, build, version bump, coverage report), each run for real in a temporary folder.
+- `gmeyesonly.test.mjs` covers: player and GM rolls, which card the GM gets for each support status, NPC values, advantage, player limits on super-secret rolls and on other people's characters, the several-characters chooser, group rolls (quiet and with Roll20 cards, ticking, no death saves), D&D death saves on the 2014 and 2024 sheets (with DeathTracker), reveals, typed rolls, the check macro, plain dice, PF2 degrees, triggers, trays, the log, the API, player characters found by their sheet, a sheetless helper not setting the party's system, DCs asked only of the GM, the group reveal summary, handout icons given at start-up, the welcome and ready cards (off by default), the Mod icon on chat cards (and only as the avatar on handouts), the Help handout's language buttons, lined-up buttons (cell-drawn, one height per grid or column, the fixed-width settings column), unticked One-Click checkboxes, that every chat message and handout sets its own background and text colour (light and dark themes), and that no menu or handout shows a missing text key.
 
 ## Live Tests (23 November 2026)
 
@@ -59,6 +66,15 @@ Roll20 redraws an open handout without its icon when a Mod rewrites it (the Part
 | **Hide at load**, sandbox restarted                           | Settings show it Off; no ready card at the next start                                                                                                                                                                          |
 | Journal list                                                  | Every GMEyesOnly handout shows the purple icon beside its name                                                                                                                                                                 |
 | Buttons lined up                                              | Settings (English and French) form one 120 px column; menu, check, group card and handout grids have equal columns and heights; language codes and Reveal columns are one size; no frames round handout grids (light and dark) |
+
+**Translation round: Mod Demo – GMEyesOnly (22283443), 11 to 12 December 2026.** Spec `zz-eyesonly-hebrew.spec.ts` (git-ignored), screenshots in `playwright-tests/reports/probe/eo110/hebrew/`, light theme. Each pass first checks that the browser is in game 22283443.
+
+| Step                                            | Result                                                                                                                        |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Hebrew                                          | Cards, menus, settings, status and handouts read from right to left; commands and dice keep their order                       |
+| Back button                                     | Goes back one step from roll and options                                                                                      |
+| German, Japanese, French, Russian, Hebrew       | Menus, cards, settings, status, a roll, a group roll, and the Help, Log and Dice Tray handouts fit; all seven Log columns fit |
+| Shared glossary words (German, Hebrew, Russian) | Labels still fit; the game was put back to English                                                                            |
 
 Not yet tested live: the PF2 sheet, the 2014 sheet, Roll20's notification sound and 3D dice for Mod rolls.
 
