@@ -97,12 +97,15 @@ A quick reference for where to find each feature in the source.
 
 ## Journals
 
-| Task                          | File              | Key function                  |
-| ----------------------------- | ----------------- | ----------------------------- |
-| Build control panel HTML      | `src/journals.js` | `buildControlPanelHtml`       |
-| Install/update control panel  | `src/journals.js` | `installControlPanelHandout`  |
-| Install/create status journal | `src/journals.js` | `installStatusHandout`        |
-| Preset reference tables       | `src/journals.js` | `buildPresetReferenceSection` |
+| Task                          | File              | Key function                         |
+| ----------------------------- | ----------------- | ------------------------------------ |
+| Build control panel HTML      | `src/journals.js` | `buildControlPanelHtml`              |
+| Install/update control panel  | `src/journals.js` | `installControlPanelHandout`         |
+| Install/create status journal | `src/journals.js` | `installStatusHandout`               |
+| Preset reference tables       | `src/journals.js` | `buildPresetReferenceSection`        |
+| Handout names per language    | `src/handouts.js` | `handoutName`                        |
+| Find a handout by any name    | `src/handouts.js` | `findHandout`                        |
+| Rename to the GM's language   | `src/handouts.js` | `nameHandout`, `renameStatusHandout` |
 
 ## State Management
 
@@ -155,3 +158,4 @@ A quick reference for where to find each feature in the source.
 | Primary command    | `src/constants.js` | `COMMAND`                                   |
 | State key          | `src/constants.js` | `STATE_KEY`                                 |
 | Journal names      | `src/constants.js` | `JOURNAL_PANEL_NAME`, `JOURNAL_STATUS_NAME` |
+| Preset names       | `src/locales/`     | `presets.*`; `presetName` in `src/i18n.js`  |

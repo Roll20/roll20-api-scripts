@@ -15,14 +15,14 @@ The mod is designed to support anything from solo adventures to large convention
 ## Installation
 
 1. Upload `CombatEncounterDirector.js` to your Roll20 campaign's API Scripts.
-2. Save the script. The mod installs two journal handouts automatically:
+2. Save the script. The Mod installs two handouts automatically:
    - **Combat Encounter Director - Command Deck** — the primary GM control panel.
    - **Combat Encounter Director - Status** — the encounter status report. Its name is in the GM's language (see [Languages](#languages)).
 3. On first install the GM is whispered a welcome card with **Menu**, **Command Deck**, **Help** and **Settings** buttons. After that the sandbox starts quietly, unless you turn on **Show the ready message at load** (see [Configuration](#configuration)).
 
 ## Quick Start
 
-Type `!ced` in chat for the quick-action menu, or open the **Combat Encounter Director - Command Deck** journal for the full control panel.
+Type `!ced` in chat for the quick-action menu, or open the **Combat Encounter Director - Command Deck** handout for the full control panel.
 
 ## Primary Command
 
@@ -144,7 +144,7 @@ The **Clear blood** setting chooses what happens:
 
 - **Ask** (the default): the reset or load card gets a **Clear blood** button showing how much blood there is.
 - **Always**: the blood is cleared and the card says how much was removed.
-- **Never**: blood is left alone.
+- **Never** (`off`): blood is left alone.
 
 ```
 !ced config clear-blood ask
@@ -158,7 +158,7 @@ Without Blood and Honor none of this is shown.
 
 ### Reporting
 
-Generate a status report in the **Combat Encounter Director - Status** journal:
+Generate a status report in the **Combat Encounter Director - Status** handout:
 
 ```
 !ced report refresh
@@ -181,7 +181,7 @@ Generate a status report in the **Combat Encounter Director - Status** journal:
 
 ### Journal Management
 
-Rebuild the control panel and status journals:
+Rebuild the Command Deck and Status handouts:
 
 ```
 !ced journal rebuild
@@ -217,7 +217,7 @@ Configure via Roll20 One-Click settings, the Config section of the Command Deck,
 
 Combat Encounter Director speaks 24 languages: Afrikaans, Catalan, Chinese (Traditional), Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hungarian, Italian, Japanese, Korean, Polish, Portuguese (Portugal), Portuguese (Brazil), Russian, Spanish, Swedish, Turkish and Ukrainian.
 
-To switch, click a code in the Languages table in the Config section of the Command Deck, use its **Language** drop-down, or type `!ced config language <code>`, such as `!ced config language fr`. Chat replies, the Command Deck and the Status handout switch straight away, and so do the preset names on the buttons, the Help card and the error cards. The Status handout takes its name in the new language too (for example **Combat Encounter Director - État** in French); the Command Deck keeps its name in every language. Both handouts are found again under any name they had before, so nothing is lost when you switch. Commands and preset words such as `!ced scale preset large` stay in English in every language.
+To switch, click a code in the Languages table in the Config section of the Command Deck, use its **Language** drop-down, or type `!ced config language <code>`, such as `!ced config language fr`. Chat replies, the Command Deck and the Status handout switch straight away, and so do the preset names on the buttons, the Help card and the error cards. The Status handout takes its name in the new language too (for example **Combat Encounter Director - État** in French); the Command Deck keeps its name in every language. Both handouts are found again under any name they had before, so nothing is lost when you switch. Commands and preset words such as `!ced scale preset large` stay in English in every language. Hebrew cards and handouts read from right to left. The translations use the same word for token, Command Deck, handout and GM as MidNiteShadow7's other Mods, and the Command Deck's buttons are labelled in the GM's language although its handout keeps its English name.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |

@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.1.0] - 2026-12-09
+## [1.1.0] - 2026-12-13
 
 Combat Encounter Director gets the house look shared by MidNiteShadow7's Mods: the Mod icon on its cards, a welcome card and an optional ready message, and language buttons in the Command Deck.
 
@@ -21,9 +21,10 @@ Combat Encounter Director gets the house look shared by MidNiteShadow7's Mods: t
 - Chat cards and handouts use the colours shared by MidNiteShadow7's Mods (dark slate card and header) and keep CED's red accent. Every chat card shows the Combat Encounter Director icon; the handouts show it as their Journal avatar.
 - Buttons in every chat card and in the Command Deck are the same size and line up: they sit in grids of equal columns (a button left over on its own takes the whole row), every button on a card is as tall as the one with the longest label, and long labels wrap inside the button rather than being cut short. Saved encounters list their Load and Delete buttons in fixed-width columns, and the language codes in the Languages table are all one width.
 - The sandbox no longer whispers every GM a Script Ready card and the quick menu at each start (see the ready message above).
-- The quick menu names the Command Deck handout correctly, in the GM's language.
+- The quick menu names the Command Deck handout by its real name.
 - The configuration hint lists the real setting names in every language.
 - The Status handout is named in the GM's language, such as **Combat Encounter Director - État** in French, and is renamed when the language changes. It and the Command Deck are still found under their English names and the Command Deck's name from before 1.0.2, so existing games keep their handouts.
+- Translations use the same word for token, Command Deck, handout and GM as MidNiteShadow7's other Mods, in every language. The Command Deck's label and button are translated (German and Dutch keep "Command Deck"); its handout keeps the name **Combat Encounter Director - Command Deck** in every language, so saved games still find it.
 - The `!director` warning now says plainly that another Mod uses `!director`, and asks you to change your macros to `!ced`.
 
 ### Fixed

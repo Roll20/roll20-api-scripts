@@ -18,8 +18,9 @@ CombatEncounterDirector/
 │   ├── reset.js            Token state recovery
 │   ├── blood.js            Clearing blood through the Blood and Honor Mod
 │   ├── encounters.js       Encounter template save/load
-│   ├── reporting.js        Status journal generation
-│   ├── journals.js         Control panel journal HTML generation
+│   ├── reporting.js        Status handout generation
+│   ├── journals.js         Command Deck handout HTML generation
+│   ├── handouts.js         Handout names in each language; finds handouts under old names
 │   ├── ready.js            Welcome card (first install) and optional ready card
 │   ├── commands.js         Command routing and sub-handlers
 │   ├── i18n.js             Translation lookup and text direction (t, normalizeLocale, isRtl)
@@ -31,8 +32,11 @@ CombatEncounterDirector/
 │           └── …           23 other locale files (translated via sync-locales)
 ├── scripts/
 │   ├── build.mjs           Rollup build runner
-│   ├── bump-version.mjs    Version bumper (called by prebuild)
-│   └── sync-locales.mjs    Google Translate locale sync tool
+│   ├── bump-version.mjs    Version bumper (called by build.mjs)
+│   ├── coverage.mjs        Runs the tests with coverage; writes coverage/lcov.info
+│   ├── coverage-lib.mjs    Coverage helpers
+│   └── sync-locales.mjs    Locale sync tool (adds missing keys, drops removed ones)
+├── tests/                  node --test suites against the built bundle and src/ (see TESTING.md)
 ├── CombatEncounterDirector.js  Generated bundle (do not edit)
 ├── rollup.config.js        Rollup configuration
 ├── package.json
@@ -61,8 +65,10 @@ CombatEncounterDirector/
 | `reset.js`                | Restore original token values                                     |
 | `blood.js`                | Finds the Blood and Honor Mod; counts and clears its blood        |
 | `encounters.js`           | Encounter template CRUD                                           |
-| `reporting.js`            | Build and write the status journal HTML                           |
-| `journals.js`             | Build and write the control panel journal HTML                    |
+| `reporting.js`            | Build and write the Status handout HTML                           |
+| `journals.js`             | Build and write the Command Deck handout HTML                     |
+| `handouts.js`             | Handout names per language; find and rename the Mod's handouts    |
+| `ready.js`                | Welcome card and optional ready card                              |
 | `commands.js`             | Route `!ced` subcommands; whisper feedback                        |
 | `i18n.js`                 | `t()`, `normalizeLocale()`, `isRtl()` — translation, direction    |
 | `locales/metadata.js`     | Locale definitions, `VALID_LOCALES`, `LOCALE_ALIASES`             |
@@ -129,6 +135,7 @@ This project uses [Rollup](https://rollupjs.org) to bundle ES modules into a sin
 npm install                      # Install dependencies
 npm run build                    # Auto-bump patch version, then build
 npm run build -- 1.1.0           # Set explicit version, then build
+npm run build -- --no-bump       # Build without changing the version (rewrites the current version's snapshot)
 npm run build -- 1.1.0-alpha.1   # Enter prerelease cycle, then build
 npm run watch                    # Watch mode — rebuilds on change, no version bump
 npm run set-version -- 1.1.0     # Set version only, no build
@@ -187,12 +194,17 @@ All user-facing strings are translated via `t(key, locale, vars?)` in `src/i18n.
 | `labels`      | Row label strings                                              |
 | `ui`          | Button labels and section headers in the control panel journal |
 | `report`      | Status report column headers and summary labels                |
+| `ready`       | Welcome and ready card texts                                   |
+| `presets`     | Party and boss preset names                                    |
+| `chat`        | "Error:" and "Example:" on error cards                         |
+| `help`        | The Help card's command list                                   |
 
 ### Adding a new translation key
 
 1. Add the key and English value to **`src/locales/locale/en-US.js`**.
-2. Add the same key (with the English value as placeholder) to any other locale files you want to keep in sync, **or** run `npm run sync-locales` to auto-translate.
+2. Add the same key, translated, to all 23 other locale files. The translations are written and reviewed by hand (Claude), not machine-translated: use each language's D&D words and the shared glossary's words for token, Command Deck, handout and GM (`mod-standardisation/shared-glossary.md`), inflected as the language needs.
 3. Call `t('section.newKey', lang)` in your source file.
+4. Run `npm test`: `tests/translations.test.mjs` fails on a missing key, English left untranslated, changed placeholders or a word the glossary replaced, and `tests/word-breaks.test.mjs` fails when a word is wider than its button.
 
 ### Translating / syncing locales
 
@@ -209,7 +221,7 @@ npm run regenerate-locales                             # re-translate everything
 - After rewording an English string, run `--keys` with its key path (array items by index, e.g. `handout.quickStart.steps.2`); otherwise the old translations stay.
 - Four locales are translated at once (`--concurrency=N`, `1` for one at a time). The script slows down and retries when Google asks it to, and asks before starting unless given `--yes`.
 - It uses Google Translate's free endpoint (no key needed), masks `{placeholders}`, `--options` and `&lt;…&gt;`, keeps English when a placeholder does not survive, and formats files with the Mod's Prettier settings.
-- Review the machine translations before a release.
+- Review the machine translations before a release. The current locales were corrected by hand, so don't regenerate them: `--regenerate`, `--keys` or `--untranslated` would undo those corrections.
 - `scripts/sync-locales.mjs` is the same file in every Mod in this repository; copy changes to the others.
 
 ### Updating the project layout table
