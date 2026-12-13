@@ -7,7 +7,7 @@
 // and get personal copies of their class cards with those levels written in.
 // The class's main resource lives on token bar 3 (each kit has a Setup card). Needs TokenMod for buttons and dots.
 // Rules text is short summaries in plain words, based on the free 2024 rules (SRD 5.2), one subclass per class.
-// Version 1.0.0
+// Version 1.1.0
 //
 // This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of
 // the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the
@@ -545,6 +545,52 @@ on('ready', function () {
       ['18 / 20', 'Spell Mastery: one level 1 and one level 2 spell at will. Signature Spells: two level 3 spells, one free cast each per Short or Long Rest.']
     ] };
 
+  // ---------------- Resolved cards (with the Core Kit) ----------------
+  // Features that roll against a creature: kind, the !kitroll keys, rows the resolver replaces, and the save outcomes.
+  var KR = {
+    'Brutal-Strike': { kind: 'dmg', keys: 'dmg=[[ [[1 + ' + step(17) + ']]d10 ]]:Weapon crit=[[ [[1 + ' + step(17) + ']]d10 ]]:Weapon', drop: ['Extra damage'] },
+    'Frenzy': { kind: 'dmg', keys: 'dmg=[[ [[' + RAGE + ']]d6 ]]:Weapon crit=[[ [[' + RAGE + ']]d6 ]]:Weapon', drop: ['Effect'],
+      rows: [['Effect', 'The first target you hit with a STR attack this turn takes this extra damage (same type).']] },
+    'Divine-Spark': { kind: 'save', keys: 'dc=' + dc(WIS) + ' ab=CON half=1 dmg=' + DS + ':Radiant-or-Necrotic', drop: ['Effect', 'Amount'],
+      rows: [['Or heal', 'Instead of the save, the creature regains the amount rolled: use 💚 Heal target.']] },
+    'Divine-Strike': { kind: 'dmg', keys: 'dmg=[[ [[1 + ' + step(14) + ']]d8 ]]:Radiant-or-Necrotic crit=[[ [[1 + ' + step(14) + ']]d8 ]]:Radiant-or-Necrotic', drop: ['Extra damage'] },
+    'Primal-Strike': { kind: 'dmg', keys: 'dmg=[[ [[1 + ' + step(15) + ']]d8 ]]:Cold-Fire-Lightning-or-Thunder crit=[[ [[1 + ' + step(15) + ']]d8 ]]:Cold-Fire-Lightning-or-Thunder', drop: ['Extra damage'] },
+    'Lands-Aid': { kind: 'save', keys: 'dc=' + dc(WIS) + ' ab=CON half=1 area=1 dmg=' + LA + ':Necrotic', drop: ['Harm', 'Help'],
+      rows: [['Help', 'One creature of your choice there regains HP equal to the damage rolled: use 💚 Heal target.']] },
+    'Martial-Arts': { kind: 'atk', keys: 'atk=' + atk(MAM) + ' dmg=' + MADMG + ':Bludgeoning crit=[[1d' + MAD + ']]:Bludgeoning', drop: ['Attack', 'Damage'] },
+    'Flurry-of-Blows': { kind: 'atk', keys: 'atk=' + atk(MAM) + ' dmg=' + MADMG + ':Bludgeoning crit=[[1d' + MAD + ']]:Bludgeoning n=[[2 + ' + step(10) + ']]', drop: ['Strike 1', 'Strike 2', 'Strike 3 (level 10+)'],
+      rows: [['Strikes', '2 (3 from level 10): use 🎯 Next for each one.']] },
+    'Stunning-Strike': { kind: 'save', keys: 'dc=' + dc(WIS) + ' ab=CON', drop: ['Save', 'On a success'],
+      fail: 'Stunned until the start of your next turn.', ok: 'Its Speed is halved and the next attack roll against it before then has Advantage.' },
+    'Quivering-Palm': { kind: 'save', keys: 'dc=' + dc(WIS) + ' ab=CON half=1 dmg=[[10d12]]:Force', drop: ['End'],
+      rows: [['End', 'When you take the Attack action, give up one attack to end the vibrations.']] },
+    'Divine-Smite': { kind: 'dmg', keys: 'dmg=' + SMITE + ':Radiant crit=' + SMITE + ':Radiant', drop: ['Damage'] },
+    'Radiant-Strikes': { kind: 'dmg', keys: 'dmg=[[1d8]]:Radiant crit=[[1d8]]:Radiant', drop: ['Effect'], rows: [['Effect', 'Every hit with a melee weapon or Unarmed Strike deals 1d8 extra Radiant.']] },
+    'Hunters-Mark-Damage': { kind: 'dmg', keys: 'dmg=[[1d[[6 + 4 * ' + step(20) + ']] ]]:Force crit=[[1d[[6 + 4 * ' + step(20) + ']] ]]:Force', drop: ['Extra damage'] },
+    'Colossus-Slayer': { kind: 'dmg', keys: 'dmg=[[1d8]]:Weapon crit=[[1d8]]:Weapon', drop: ['Extra damage'] },
+    'Sneak-Attack': { kind: 'dmg', keys: 'dmg=[[ [[ceil(' + L + '/2)]]d6 ]]:Weapon crit=[[ [[ceil(' + L + '/2)]]d6 ]]:Weapon', drop: ['Extra damage'] },
+    'Pact-Weapon': { kind: 'atk', keys: 'atk=' + atk(CHA) + ' dmg=[[?{Weapon damage die|1d8|1d6|1d10|1d12|2d6} + ' + CHA + ']]:Weapon crit=[[?{Weapon damage die|1d8|1d6|1d10|1d12|2d6}]]:Weapon', drop: ['Attack', 'Damage'] },
+    'Turn-Undead': { kind: 'save', keys: 'dc=' + dc(WIS) + ' ab=WIS area=1', drop: ['Effect', 'Level 5 — Sear Undead'],
+      rows: [['Who', 'Each Undead of your choice within 30 ft: use 🎯 Next creature for each.'], ['Level 5 — Sear Undead', 'Each Undead that fails also takes your WIS modifier (min 1) d6 Radiant.']],
+      fail: 'Frightened and Incapacitated for 1 minute, moving away from you. Ends early if it takes damage.', ok: 'No effect.' },
+    'Abjure-Foes': { kind: 'save', keys: 'dc=' + dc(CHA) + ' ab=WIS area=1', drop: ['Effect'],
+      rows: [['Who', 'Up to your CHA modifier (min 1) creatures within 60 ft: use 🎯 Next creature for each.']],
+      fail: 'Frightened for 1 minute or until it takes damage. While Frightened, it can only move, or take one action, or one Bonus Action on its turn.', ok: 'No effect.' },
+    'Intimidating-Presence': { kind: 'save', keys: 'dc=' + dc(STR) + ' ab=WIS area=1', drop: ['Effect'],
+      rows: [['Who', 'Each creature of your choice in a 30-ft Emanation: use 🎯 Next creature for each.']],
+      fail: 'Frightened for 1 minute (it repeats the save at the end of each of its turns).', ok: 'No effect.' },
+    'Hurl-Through-Hell': { kind: 'save', keys: 'dc=' + dc(CHA) + ' ab=CHA dmg=[[8d10]]:Psychic', drop: ['Save'],
+      fail: 'It vanishes through the lower planes until the end of your next turn, Incapacitated, and takes the Psychic damage if it isn’t a Fiend.', ok: 'Nothing happens.' }
+  };
+  var CKINFO = {};
+  KitHooks.cardInfo = KitHooks.cardInfo || {};
+  KitHooks.cardInfo['class'] = function (id, tokId) {
+    if (!CKINFO[id]) Object.keys(K).forEach(function (k) { build(k); });   // fills CKINFO
+    var inf = CKINFO[id], tok = getObj('graphic', tokId);
+    if (!inf) return null;
+    return { title: inf.title, rows: KitHooks.infoRows ? KitHooks.infoRows(inf.rows, tok) : inf.rows, onFail: inf.onFail, onSave: inf.onSave };
+  };
+
   // ---------------- Build abilities ----------------
   function build(key) {
     var k = K[key], kit = 'Kit-' + k.name, out = [];
@@ -574,6 +620,13 @@ on('ready', function () {
       if (o.spend) set.push('bar3_value|-' + o.spend + '!');
       if (set.length) act += '\n!token-mod --set ' + set.join(' ');
       if (o.cmd) act += '\n' + o.cmd;
+      // With the Core Kit: features that roll against a creature send one "!kitroll" line; the resolver posts the card (CKINFO).
+      var kr = KR[id];
+      if (kr) {
+        var drop = {}; (kr.drop || []).concat(['Target', 'Apply Damage']).forEach(function (d) { drop[d] = 1; });
+        CKINFO[id] = { title: label, rows: fl.filter(function (x) { return !drop[x[0]]; }).concat(kr.rows || []), onFail: kr.fail, onSave: kr.ok };
+        if (typeof KitHooks.resolve === 'function') act = '!kitroll ' + kr.kind + ' @{selected|token_id} @{target|token_id} ' + kr.keys + ' ref=class:' + id + act.slice(act.indexOf('\n') >= 0 ? act.indexOf('\n') : act.length);
+      }
       out.push({ name: id, action: act });
       (o.sub ? sub : core).push({ lvl: lvl, b: btn(label + ' (' + lvl + ')', id) });
     });

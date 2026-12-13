@@ -11,6 +11,7 @@ Clickable feature cards for all 12 fifth-edition (2024 rules) classes, levels 1�
   - a 📖 card listing the always-on features
   - a 🔧 Setup card that fills bar 3 for your level, with Short and Long Rest buttons
 - **Scales on its own:** Martial Arts die, Sneak Attack, Rage damage and uses, Bardic die, Divine Spark, Channel Divinity and Wild Shape uses, Focus, Sorcery Points, Pact slots, save DCs, and more.
+- **With the Core Kit installed:** features that roll against a creature post one resolved card: Martial Arts, Flurry of Blows and Pact of the Blade roll against its AC; Stunning Strike, Divine Spark, Land's Aid, Quivering Palm, Hurl Through Hell, Turn Undead, Abjure Foes and Intimidating Presence roll its save (with 🎯 Next creature for groups); extra-damage features (Divine Smite, Sneak Attack, Divine Strike and others) show the damage with a 💥 Deduct and a Critical hit button. Run `!kits install` again after adding the Core Kit.
 - **Resources:** cards that cost the resource take it automatically. ↩️ Undo gives it back and removes the action dot.
 
 **Step by step:** [HOW-TO-GM.md](../5E%202024%20Core%20Kit/HOW-TO-GM.md) for GMs, [PLAYERS.md](../5E%202024%20Core%20Kit/PLAYERS.md) to share with players, and [GUIDE.md](../5E%202024%20Core%20Kit/GUIDE.md) for all eight scripts.
