@@ -6,7 +6,7 @@
 // Rules text is short summaries in plain words, based on the free 2024 rules (SRD 5.2).
 // Players: select a token, click Attacks — ⚙️ Setup picks weapons, magic bonus, attacks per action,
 // Fighting Style and class extras (Rage, Sneak Attack, Martial Arts, Smite, Hunter's Mark), stored per character.
-// Version 1.0.0
+// Version 1.1.0
 //
 // This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of
 // the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the
@@ -34,12 +34,14 @@ on('ready', function () {
     return ['⏱️ Used', DOT[color] + ' [↩️ Undo](' + P + '-' + color + ')' + (extra || '')];
   }
   function auto(color) { return color ? '\n!token-mod --set statusmarkers|' + color : ''; }
-  // Effects Kit: one extra line on each attack card (does nothing without the Effects Kit). The attacker is the selected token.
-  function fxw(w) {
-    if (!w) return '\n!fx card melee bludgeoning 0 - sel @{target|token_id}';
+  // Resolved cards: the macro sends its rolls in one "!kitroll" line; the card text (INFO) is posted by the resolver.
+  var INFO = {};
+  function fxKey(w) {
+    if (!w) return 'fx=melee:bludgeoning:0';
     var r = /(\d+)\/(\d+) ft/.exec(w[6]);
-    return '\n!fx card ' + (w[10] ? 'melee' : 'missile') + ' ' + w[5].toLowerCase() + ' ' + (r ? r[2] : 0) + ' - sel @{target|token_id}';
+    return 'fx=' + (w[10] ? 'melee' : 'missile') + ':' + w[5].toLowerCase() + ':' + (r ? r[2] : 0);
   }
+  function kroll(kind, id, keys, tgt) { return '!kitroll ' + kind + ' @{selected|token_id} @{target|' + (tgt ? tgt + '|' : '') + 'token_id} ' + keys + ' ref=core:' + id; }
   function dc(mod) { return '[[8 + ' + mod + ' + ' + PB + ']]'; }
   function btn(label, ability) { return '[' + label + '](~' + KIT + '|' + ability + ')'; }
 
@@ -126,26 +128,18 @@ on('ready', function () {
   // One question covers magic bonus and proficiency: value = magic (0-3) + 10 if not proficient
   var WQ = '?{Weapon bonus|Proficient,0|Proficient +1 weapon,1|Proficient +2 weapon,2|Proficient +3 weapon,3|Not proficient,10|Not proficient +1 weapon,11|Not proficient +2 weapon,12|Not proficient +3 weapon,13}';
   var WQ_ATK = ' + (' + WQ + ' % 10) + ' + PB + ' * (1 - floor(' + WQ + ' / 10))', WQ_DMG = ' + (' + WQ + ' % 10)';
-  var CRIT = ['Critical Hit', 'On a 20, roll all the damage dice twice (Sneak Attack, Smite and similar dice too).'];
   var byCat = {};
   W.forEach(function (w) {
     var m = w[7] === 'STR' ? STR : (w[7] === 'DEX' ? DEX : FIN);
-    var f = [
-      ['Weapon', w[3] + ' · ' + w[6]],
-      ['1. Target', '@{target|token_name}'],
-      ['2. Target AC', '@{target|bar2}'],
-      ['3. Attack', '[[' + ROLL + ' + ' + m + WQ_ATK + ']]'],
-      ['4. Damage', '[[' + w[4] + ' + ' + m + WQ_DMG + ']] ' + w[5]]
-    ];
-    if (w[9]) f.push(['Two-handed', '[[' + w[9] + ' + ' + m + WQ_DMG + ']] ' + w[5]]);
+    var f = [['Weapon', w[3] + ' · ' + w[6]]];
+    var D = w[9] ? '?{Grip for the ' + w[1] + '|One hand,' + w[4] + '|Two hands,' + w[9] + '}' : w[4];
     if (w[12] && w[12].src) f.splice(1, 0, ['Source', w[12].src]);
     f = f.concat(packFields(w));
-    f.push(CRIT);
     if (MASTERY[w[8]]) f.push(['Mastery: ' + w[8], MASTERY[w[8]](m, w[5]) + ' <i>(only with the Weapon Mastery feature)</i>']);
     f.push(['Note', 'One attack. With Extra Attack, click again or use ⚔️ Attacks (your own weapons, all attacks at once).' + (w[11] ? ' Light: after attacking with a Light weapon, you can attack with a different Light weapon as a Bonus Action — no ability modifier on its damage unless negative.' : '')]);
-    f.push(['5. Apply Damage', DEDUCT]);
     f.push(used('blue', (w[10] ? ' [🟣 Was a reaction](' + P + '-blue|purple)' : '') + (w[11] ? ' [🟤 Was the Light bonus attack](' + P + 'brown)' : '')));
-    add(w[0], card(w[2] + ' ' + w[1], f) + auto('blue') + fxw(w));
+    INFO[w[0]] = { title: w[2] + ' ' + w[1], rows: f };
+    add(w[0], kroll('atk', w[0], 'atk=[[' + ROLL + ' + ' + m + WQ_ATK + ']] dmg=[[' + D + ' + ' + m + WQ_DMG + ']]:' + w[5] + ' crit=[[' + D + ']]:' + w[5] + ' ' + fxKey(w) + ' dot=blue'));
     (byCat[w[3]] = byCat[w[3]] || []).push(btn(w[1], w[0]));
   });
   add('Menu-Weapons', card('🗡️ Weapons', Object.keys(byCat).map(function (c) { return [c, byCat[c].join(' ')]; })));
@@ -195,20 +189,21 @@ on('ready', function () {
     ['Stand-Up', '🧍 Stand Up', '', [['Effect', 'Leaving the Prone condition costs half your Speed. You can’t stand up if your Speed is 0.']]],
     ['Interact', '✋ Interact with an Object', '', [['Effect', 'Once per turn, for free during your move or action: draw or sheathe a weapon, open a door, pick up an item… A second interaction needs the Utilize action.']]]
   ];
-  add('Unarmed-Strike', card('👊 Unarmed Strike', [
-    ['1. Target', '@{target|token_name}'], ['2. Target AC', '@{target|bar2}'],
-    ['3. Attack', '[[' + ROLL + ' + ' + STR + ' + ' + PB + ']]'],
-    ['4. Damage', '[[1 + ' + STR + ']] Bludgeoning'],
-    ['Or instead', btn('🤼 Grapple', 'Grapple') + ' ' + btn('💨 Shove', 'Shove') + ' (DC ' + dc(STR) + ')'],
-    ['5. Apply Damage', DEDUCT],
+  INFO['Unarmed-Strike'] = { title: '👊 Unarmed Strike', rows: [
+    ['Or instead', btn('🤼 Grapple', 'Grapple') + ' ' + btn('💨 Shove', 'Shove')], ['Grapple / Shove DC', dc(STR)],
     used('blue', ' [🟣 Was a reaction](' + P + '-blue|purple)')
-  ]) + auto('blue') + fxw(null));
+  ] };
+  add('Unarmed-Strike', kroll('atk', 'Unarmed-Strike', 'atk=[[' + ROLL + ' + ' + STR + ' + ' + PB + ']] dmg=[[1 + ' + STR + ']]:Bludgeoning fx=melee:bludgeoning:0 dot=blue'));
   var actLabel = {};
   A.forEach(function (a) {
     var f = a[3].slice();
     f.push(used(a[2], a[2] ? '' : 'Free'));
     if (!a[2]) f[f.length - 1] = ['⏱️ Used', 'Free'];
-    add(a[0], card(a[1], f) + auto(a[2]) + (a[0] === 'Improvised-Weapon' ? fxw(['', '', '', '', '', 'Bludgeoning', '(20/60 ft)', '', '', '', 1]) : ''));
+    if (a[0] === 'Improvised-Weapon') {
+      INFO[a[0]] = { title: a[1], rows: f.filter(function (x) { return !/^\d\. /.test(x[0]); }) };
+      INFO[a[0]].rows.unshift(['Note', 'No proficiency bonus unless it’s like a real weapon; the damage type fits the object.']);
+      add(a[0], kroll('atk', a[0], 'atk=[[' + ROLL + ' + ' + STR + ']] dmg=[[1d4 + ' + STR + ']]:Bludgeoning crit=[[1d4]]:Bludgeoning fx=melee:bludgeoning:0 dot=blue'));
+    } else add(a[0], card(a[1], f) + auto(a[2]));
     actLabel[a[0]] = a[1];
   });
   actLabel['Unarmed-Strike'] = '👊 Unarmed Strike';
@@ -242,10 +237,21 @@ on('ready', function () {
     ['Spell-Scroll', '📜 Spell Scroll', 'blue', [['Use', 'Read it to cast the spell it holds, using the spell’s casting time (usually the Magic action). It must be on your class’s spell list.'], ['After', 'The scroll crumbles to dust.']]]
   ];
   var gearBtns = [];
+  // Thrown gear that forces a DEX save: [damage dice, type, what happens on a failed save]
+  var SAVEGEAR = {
+    'Acid': ['2d6', 'Acid', 'It takes the Acid damage.'],
+    'Alchemists-Fire': ['1d4', 'Fire', 'It takes the Fire damage and is Burning: 1d4 Fire at the start of each of its turns until someone uses an action to put it out.'],
+    'Holy-Water': ['2d8', 'Radiant', 'It takes the Radiant damage, only if it is a Fiend or Undead.'],
+    'Net': ['', '', 'It is Restrained.'],
+    'Oil': ['', '', 'It is covered in oil: if it takes Fire damage within 1 minute, it takes 5 extra Fire damage.']
+  };
   G.forEach(function (g) {
-    var f = g[3].slice();
+    var f = g[3].slice(), sg = SAVEGEAR[g[0]];
     f.push(g[2] ? used(g[2]) : ['⏱️ Used', 'Free / varies']);
-    add(g[0], card(g[1], f) + auto(g[2]));
+    if (sg) {
+      INFO[g[0]] = { title: g[1], rows: f.filter(function (x) { return !/^\d\. /.test(x[0]); }), onFail: sg[2], onSave: 'No effect.' };
+      add(g[0], kroll('save', g[0], 'dc=' + dc(DEX) + ' ab=DEX' + (sg[0] ? ' dmg=[[' + sg[0] + ']]:' + sg[1] + ' fx=missile:' + sg[1].toLowerCase() + ':20' : ' fx=missile:bludgeoning:20') + ' dot=blue'));
+    } else add(g[0], card(g[1], f) + auto(g[2]));
     gearBtns.push(btn(g[1], g[0]));
   });
   var packGearBtns = [];
@@ -460,8 +466,8 @@ on('ready', function () {
     if (!kit) return null;
     CUR = ch.id;
     var a = arms(ch.id), prefix = 'Atk-' + ch.id + '-', want = {}, out = [];
-    a.w.forEach(function (e, i) { if (WBY[e[0]]) { var pc = personalCard(a, e, false); want[prefix + i] = pc.macro; out.push([pc.label, prefix + i]); } });
-    want[prefix + 'U'] = personalCard(a, null, true).macro;
+    a.w.forEach(function (e, i) { if (WBY[e[0]]) { var pc = personalCard(a, e, false, prefix + i); want[prefix + i] = pc.macro; out.push([pc.label, prefix + i]); } });
+    want[prefix + 'U'] = personalCard(a, null, true, prefix + 'U').macro;
     findObjs({ _type: 'ability', _characterid: kit.id }).forEach(function (ab) {
       var n = ab.get('name');
       if (n.indexOf(prefix) !== 0) return;
@@ -486,7 +492,7 @@ on('ready', function () {
     return m ? ['➕ Extra on hit', '[[' + m[1] + ']] ' + m[2]] : null;
   }
 
-  function personalCard(a, ent, unarmed) {
+  function personalCard(a, ent, unarmed, id) {
     var w = unarmed ? null : WBY[ent[0]], bonus = unarmed ? 0 : +ent[1], prof = unarmed ? 1 : +ent[2];
     var melee = unarmed || w[10], ranged = !melee, r = a.r;
     var monk = r.ma && (unarmed || isMonkWeapon(w));
@@ -513,32 +519,33 @@ on('ready', function () {
     var dmgAdd = ' + ' + m + (bonus ? ' + ' + bonus : '') + (raging ? ' + ?{Are you raging|Yes,1|No,0} * [[' + classL('barbarian', RAGEDMG) + ']]' : '');
     var type = unarmed ? 'Bludgeoning' : w[5];
     var title = unarmed ? '👊 Unarmed Strike' : w[2] + ' ' + w[1] + (bonus ? ' +' + bonus : '');
-    var f = [
-      ['Who', '@{selected|token_name}' + (unarmed ? '' : ' · ' + w[3] + ' · ' + w[6])],
-      ['Target', '@{target|token_name} · AC @{target|bar2}']
-    ];
-    for (var i = 1; i <= a.n; i++) {
-      f.push([a.n > 1 ? 'Attack ' + i : 'Attack', '🎯 [[' + ROLL + hit + ']] → 💥 [[ ' + die + dmgAdd + ' ]] ' + type]);
+    var f = [['Who', '@{selected|token_name}' + (unarmed ? '' : ' · ' + w[3] + ' · ' + w[6])]];
+    // Riders: optional damage the card offers as extra Deduct buttons on a hit.
+    var x = '';
+    if (r.sneak && (unarmed ? false : (w[7] === 'FIN' || ranged))) {
+      x += ' x=[[ [[ceil(' + classL('rogue', L) + '/2)]]d6 ]]:' + type + ':Sneak-Attack xc=[[ [[ceil(' + classL('rogue', L) + '/2)]]d6 ]]';
+      f.push(['🗡️ Sneak Attack', 'Once per turn, on one hit with Advantage or an ally next to the target: use the “+ Sneak Attack” Deduct button.']);
     }
-    if (w && w[11]) {
-      f.push(['🟤 Light bonus attack', '🎯 [[' + ROLL + hit + ']] → 💥 [[ ' + w[4] + (a.style === 'twf' ? ' + ' + m : '') + (bonus ? ' + ' + bonus : '') + ' ]] ' + type +
-        ' <i>(with a different Light weapon)</i> [🟤 Mark it](' + P + 'brown)']);
-    }
-    if (r.sneak && (unarmed ? false : (w[7] === 'FIN' || ranged))) f.push(['🗡️ Sneak Attack', '[[ [[ceil(' + classL('rogue', L) + '/2)]]d6 ]] ' + type + ' <i>(once per turn, on one hit with Advantage or an ally next to the target)</i>']);
-    if (r.hm) f.push(['🎯 Hunter’s Mark', '[[1d6]] Force on each hit <i>(only against your marked target)</i>']);
-    var ex = extraRow(a); if (ex) f.push(ex);
+    if (r.hm) { x += ' x=[[1d6]]:Force:Hunters-Mark xc=[[1d6]]'; f.push(['🎯 Hunter’s Mark', 'Only against your marked target: use the “+ Hunters Mark” Deduct button.']); }
+    var em = /^\s*(\d+d\d+(?:\s*[+-]\s*\d+)?)\s*(.*)$/.exec(a.extra || '');
+    if (em) { x += ' x=[[' + em[1] + ']]:' + (em[2] || '').trim().replace(/[()\[\]|]/g, '').replace(/[\s:]+/g, '-') + ':Extra xc=[[' + /^\d+d\d+/.exec(em[1])[0] + ']]'; f.push(['➕ Extra on hit', rclean(a.extra)]); }
+    if (w && w[11]) f.push(['🟤 Light bonus attack', 'With a different Light weapon, as a Bonus Action: use its ⚔️ button. [🟤 Mark it](' + P + 'brown)']);
     if (r.smite && melee) f.push(['⚡ Divine Smite', '[Smite after a hit](~Kit-Paladin|Divine-Smite) <i>(Class Kits)</i>']);
     if (gwf) f.push(['Great Weapon Fighting', 'Built in: any 1 or 2 on a weapon damage die counts as 3' + (w[9] ? ' (Two hands grip only).' : '.')]);
     else if (a.style === 'gwf' && melee && w && (hasProp(w, 'Two-Handed') || w[9])) f.push(['Great Weapon Fighting', 'Two-handed: count any 1 or 2 on the damage dice as a 3 (not built in with the Martial Arts die).']);
     if (raging) f.push(['😤 Rage', 'Damage bonus only while raging, on Strength attacks.']);
-    if (unarmed) f.push(['Or instead', btn('🤼 Grapple', 'Grapple') + ' ' + btn('💨 Shove', 'Shove') + ' (DC ' + dc(STR) + ')']);
+    if (unarmed) f.push(['Or instead', btn('🤼 Grapple', 'Grapple') + ' ' + btn('💨 Shove', 'Shove')], ['Grapple / Shove DC', dc(STR)]);
     if (w && MASTERY[w[8]]) f.push(['Mastery: ' + w[8], MASTERY[w[8]](m, w[5]) + ' <i>(Weapon Mastery feature)</i>']);
     if (w) f = f.concat(packFields(w));
     if (!prof) f.push(['Not proficient', 'No proficiency bonus on the attack roll.']);
-    f.push(CRIT);
-    f.push(['Apply Damage', DEDUCT + ' <i>(once per target)</i>']);
     f.push(used('blue', melee ? ' [🟣 Was a reaction](' + P + '-blue|purple)' : ''));
-    return { label: title, macro: card(title, f) + auto('blue') + fxw(unarmed ? null : w) };
+    // One line per attack (Extra Attack), each asking for its own target.
+    var lines = [];
+    for (var i = 1; i <= a.n; i++) {
+      lines.push(kroll('atk', id, 'atk=[[' + ROLL + hit + ']] dmg=[[ ' + die + dmgAdd + ' ]]:' + type + (die === '1' ? '' : ' crit=[[ ' + die + ' ]]:' + type) + x +
+        ' ' + fxKey(unarmed ? null : w) + (i === 1 ? ' dot=blue' : ''), a.n > 1 ? 'Attack ' + i + ' target' : ''));
+    }
+    return { label: title, macro: lines.join('\n'), info: { title: title, rows: f } };
   }
 
   function canEdit(playerid, ch) {
@@ -662,6 +669,382 @@ on('ready', function () {
 
   // Registers this kit for !kits (see the shared block below).
   var KIT_KEY = 'core';
+  // Card text is posted by the script, where "@{selected|…}" means nothing: fill in the attacker's own values.
+  // getAttrByName can't read every 2024-sheet value, so the reference's default (or 0) is used when it comes back empty.
+  function fillSel(text, tok) {
+    var cid = tok && tok.get('represents');
+    return String(text).replace(/@\{selected\|([^}|]+)(?:\|([^}]*))?\}/g, function (m, a, def) {
+      if (a === 'token_id') return tok.id;
+      if (a === 'token_name') return tok.get('name');
+      if (a === 'character_id') return cid || '';
+      if (/^bar[123]$/.test(a)) return tok.get(a + (def === 'max' ? '_max' : '_value'));
+      var v = cid ? getAttrByName(cid, a) : '';
+      return v === undefined || v === null || v === '' ? (def || '0') : String(v);
+    });
+  }
+  // Rows that ask a question (?{…}) or use a sheet value the script can't read are left out: no made-up numbers.
+  function unreadable(text, tok) {
+    var cid = tok && tok.get('represents'), bad = false;
+    String(text).replace(/@\{selected\|([^}|]+)(?:\|[^}]*)?\}/g, function (m, a) {
+      if (/^(token_id|token_name|character_id|bar[123])$/.test(a)) return m;
+      var v = cid ? getAttrByName(cid, a) : '';
+      if (v === undefined || v === null || v === '') bad = true;
+      return m;
+    });
+    return bad;
+  }
+  function infoRows(rows, tok) {
+    return (rows || []).filter(function (x) { return String(x[1]).indexOf('?{') < 0 && !unreadable(x[1], tok); }).map(function (x) { return [x[0], tok ? fillSel(x[1], tok) : x[1]]; });
+  }
+  KitHooks.fillSel = fillSel;
+  KitHooks.infoRows = infoRows;
+  KitHooks.cardInfo = KitHooks.cardInfo || {};
+  KitHooks.cardInfo.core = function (id, tokId) {
+    var tok = getObj('graphic', tokId), inf = INFO[id], m = /^Atk-(.+)-(\d+|U)$/.exec(id || '');
+    if (!inf && m) {
+      var a = arms(m[1]), e = m[2] === 'U' ? null : a.w[+m[2]];
+      CUR = m[1];
+      inf = m[2] === 'U' ? personalCard(a, null, true, id).info : (e && WBY[e[0]] ? personalCard(a, e, false, id).info : null);
+    }
+    if (!inf) return null;
+    return { title: inf.title, rows: infoRows(inf.rows, tok), onFail: inf.onFail, onSave: inf.onSave };
+  };
+  // ---------------- Target resolver ----------------
+  // Cards from every kit send their rolls in a "!kitroll" line; this reads the target's 2024 sheet (AC, saving throws)
+  // and posts one card: Hit / Miss / Critical, or the target's save rolled for it, the damage and a Deduct button.
+  var RABS = ['Strength', 'Dexterity', 'Constitution', 'Intelligence', 'Wisdom', 'Charisma'];
+  var RSHORT = { Strength: 'STR', Dexterity: 'DEX', Constitution: 'CON', Intelligence: 'INT', Wisdom: 'WIS', Charisma: 'CHA' };
+  var RFULL = { STR: 'Strength', DEX: 'Dexterity', CON: 'Constitution', INT: 'Intelligence', WIS: 'Wisdom', CHA: 'Charisma' };
+  var RMOD = '&#63;{Modifier&#124;Normal,1&#124;Resistance,0.5&#124;Vulnerability,2&#124;Immunity,0&#125;';
+  function rclean(s) { return String(s || '').replace(/[{}]/g, '').replace(/\|/g, '/').replace(/\r?\n/g, '<br>'); }
+  function rsign(n) { return n >= 0 ? '+' + n : String(n); }
+  function rcard(title, f) { return '&{template:default} {{name=' + title + '}} ' + f.map(function (x) { return '{{' + x[0] + '=' + x[1] + '}}'; }).join(' '); }
+  function rgm(text) { sendChat('Core Kit', '/w gm ' + text, null, { noarchive: true }); }
+  function rstore(cid) {
+    var a = findObjs({ _type: 'attribute', _characterid: cid, name: 'store' })[0];
+    if (!a) return null;
+    var s = a.get('current');
+    if (typeof s === 'string') { try { s = JSON.parse(s); } catch (e) { return null; } }
+    return s && s.integrants && s.integrants.integrants ? s : null;
+  }
+  function rpbFor(c) {
+    if (c === undefined || c === null || c === '') return 0;
+    var n = /^\d+\/\d+$/.test(String(c)) ? +String(c).split('/')[0] / +String(c).split('/')[1] : (+c || 0);
+    return n < 5 ? 2 : Math.min(9, 2 + Math.ceil((n - 4) / 4));
+  }
+  function sheetOf(tok) {
+    var cid = tok && tok.get('represents'), s = cid && rstore(cid), bar = parseInt(tok ? tok.get('bar2_value') : '', 10);
+    var name = tok ? tok.get('name') : '';
+    if (!s) return { ok: false, name: name, ac: bar, save: function () { return 0; } };
+    var E = s.integrants.integrants, list = Object.keys(E).map(function (k) { return E[k]; }).filter(function (e) { return e && e._enabled !== false; });
+    var scores = {};
+    RABS.forEach(function (a) { scores[a] = 10; });
+    list.forEach(function (e) {
+      if (e.type !== 'Ability Score' || scores[e.ability] === undefined) return;
+      var v = e.valueFormula && e.valueFormula.flatValue;
+      if (typeof v !== 'number') return;
+      if (/^Set/.test(e.calculation || '')) scores[e.ability] = v; else scores[e.ability] += v;
+    });
+    var lvls = list.filter(function (e) { return e.type === 'Class Level' && e.name && Number(e.level) > 0; }).length;
+    var cr = s.npc && s.npc.challengeRating, pb = (cr === undefined || cr === null || cr === '') ? (lvls ? 2 + Math.floor((lvls - 1) / 4) : 2) : rpbFor(cr);
+    var acE = list.filter(function (e) { return e.type === 'Armor Class' && /Base/.test(e.calculation || '') && e.valueFormula && typeof e.valueFormula.flatValue === 'number'; })[0];
+    // A player character's Base AC entry is the unarmored one; its token's bar 2 holds the real AC.
+    var pc = lvls > 0 && (cr === undefined || cr === null || cr === '');
+    return { ok: true, name: name, ac: pc && !isNaN(bar) ? bar : acE ? acE.valueFormula.flatValue : bar, save: function (ab) {
+      var p = list.filter(function (e) { return e.type === 'Proficiency' && /sav/i.test(e.category || '') && String(e.proficiency || '').toLowerCase() === String(ab).toLowerCase(); })[0];
+      var prof = !p ? 0 : /expert/i.test(p.proficiencyLevel || '') ? 2 * pb : /half/i.test(p.proficiencyLevel || '') ? Math.floor(pb / 2) : pb;
+      return Math.floor(((scores[ab] || 10) - 10) / 2) + prof;
+    } };
+  }
+  function rsum(a) { return (a || []).reduce(function (s, x) { return s + (+x.total || 0); }, 0); }
+  function deductBtn(to, n, label) { return '[💥 ' + (label || 'Deduct ' + n) + '](!kitroll hurt ' + (to ? to.id : '&#64;{target|token_id}') + ' ' + n + ' ' + RMOD + ')'; }
+  function dmgLines(ev, crit) {
+    return (ev.dmg || []).map(function (x, i) {
+      var c = crit && ev.crit && ev.crit[i] ? +ev.crit[i].total || 0 : 0;
+      return (+x.total + c) + ' ' + rclean(x.type || '') + (c ? ' <i>(' + x.total + ' + ' + c + ')</i>' : '');
+    }).join('<br>');
+  }
+  // Riders (Sneak Attack, Hunter's Mark…) are optional: one button per rider, and one with all of them.
+  // On a critical hit each rider adds its crit twin (xc, its dice rolled again), as the weapon dice do.
+  function applyRows(f, ev, to, n, hitRiders, crit) {
+    var b = [deductBtn(to, n)], xs = (ev.x || []).map(function (x, i) { return { label: rclean(x.label), t: (+x.total || 0) + (crit && ev.xc && ev.xc[i] ? +ev.xc[i].total || 0 : 0) }; });
+    if (hitRiders) {
+      xs.forEach(function (x) { b.push(deductBtn(to, n + x.t, 'Deduct ' + n + ' + ' + x.label + ' ' + x.t + ' = ' + (n + x.t))); });
+      if (xs.length > 1) {
+        var all = xs.reduce(function (s, x) { return s + x.t; }, n);
+        b.push(deductBtn(to, all, 'Deduct ' + n + ' + ' + xs.map(function (x) { return x.label + ' ' + x.t; }).join(' + ') + ' = ' + all));
+      }
+    }
+    f.push(['Apply', b.join(' ')]);
+  }
+  // ev: { kind: atk|auto|save|heal|dmg, from, to, title, rows, atk:{nat,total,text}, dmg:[{total,type}], crit:[{total}], x:[{label,total,type}],
+  //       dc, ab, half, onFail, onSave, next, dot, as } → posts the card; returns { hit, crit, saved, total }
+  // Condition markers: a failed save (or a hit) whose text names a condition puts that condition's marker on the target.
+  // Conditions in a choice ("Blinded or Deafened"), after "then/again/repeat", or on a hit that still asks for a save are offered as buttons.
+  // A lasting spell effect with no condition and no damage gets the spell-effect marker (aura).
+  var CMARK = {}; C.forEach(function (c) { CMARK[c[0]] = { icon: c[1], mk: c[2] }; });
+  var CRE = new RegExp('\\b(' + Object.keys(CMARK).filter(function (k) { return k !== 'Exhaustion'; }).join('|') + ')\\b', 'g');
+  function condsOf(text, asks) {
+    var s = String(text || ''), cut = s.search(/\b(then|again|repeats?|second)\b/i), hits = [], m, now = [], later = [];
+    while ((m = CRE.exec(s))) {
+      var before = s.slice(Math.max(0, m.index - 40), m.index).split(/[.;]/).pop();
+      if (/(immune to|can.t be|cannot be|isn.t|aren.t|against being|suppress(es)?|not)\s+(the\s+)?$/i.test(before)) continue;
+      hits.push({ c: m[1], at: m.index, end: m.index + m[1].length });
+    }
+    hits.forEach(function (h, i) {
+      var nx = hits[i + 1], pv = hits[i - 1];
+      var choice = (nx && /^\s*,?\s*or\s+(the\s+)?$/i.test(s.slice(h.end, nx.at))) || (pv && /^\s*,?\s*or\s+(the\s+)?$/i.test(s.slice(pv.end, h.at)));
+      var list = asks || choice || (cut >= 0 && h.at > cut) ? later : now;
+      if (now.indexOf(h.c) < 0 && later.indexOf(h.c) < 0) list.push(h.c);
+    });
+    return { now: now, later: later };
+  }
+  function setMark(tok, mk, on) {
+    var cur = (tok.get('statusmarkers') || '').split(',').filter(function (x) { return x && x.split('@')[0] !== mk; });
+    if (on) cur.push(mk);
+    tok.set('statusmarkers', cur.join(','));
+  }
+  // Repeat saves: a failed save whose text says the creature repeats it is remembered (state.CoreKit.rep) and rolled for it
+  // when its turn ends (or starts, when the text says so) in the Turn Tracker. Effects that end when the creature takes damage
+  // are remembered too, so 💥 Deduct ends them. ❎ Remove, or taking the marker off by hand, stops the saves.
+  function recs() { state.CoreKit = state.CoreKit || {}; state.CoreKit.rep = state.CoreKit.rep || []; return state.CoreKit.rep; }
+  function dropRec(r) { var a = recs(), i = a.indexOf(r); if (i >= 0) a.splice(i, 1); }
+  function remember(ev, to, put, names, txt) {
+    var rep = /repeats? the (save|saving throw)/i.test(txt), dmg = /(until|if) it takes (any )?damage|ends early if it takes damage|allies damage it/i.test(txt);
+    if (!rep && !dmg) return '';
+    recs().filter(function (r) { return r.t === to.id && r.title === ev.title; }).forEach(dropRec);
+    var at = /start of (each of )?its turns?/i.test(txt) ? 'start' : 'end';
+    recs().push({ t: to.id, mk: put.map(function (p) { return p.mk; }), names: names.slice(), dc: +ev.dc || 0, ab: RFULL[ev.ab] || ev.ab || '', at: at, rep: rep, dmg: dmg,
+      then: /Sleep$/.test(ev.title || '') ? 'sleepy' : '', title: ev.title || 'Effect', gm: !!ev.gm, as: ev.as || (ev.from && ev.from.get('represents')) || '' });
+    return (rep ? ' · 🔁 repeats the save at the ' + at + ' of its turns' : '') + (dmg ? ' · ends if it takes damage' : '');
+  }
+  function repPost(r, f) {
+    var text = rcard('🔁 ' + r.title, f);
+    if (r.gm) sendChat('Core Kit', '/w gm ' + text, null, { noarchive: true });
+    else sendChat(r.as ? 'character|' + r.as : 'Core Kit', text);
+  }
+  function hasAny(t, mks) { var have = (t.get('statusmarkers') || '').split(',').map(function (x) { return x.split('@')[0]; }); return mks.some(function (m) { return have.indexOf(m) >= 0; }); }
+  function repeatSave(r) {
+    var t = getObj('graphic', r.t);
+    if (!t || !hasAny(t, r.mk)) { dropRec(r); return; }
+    var sh = sheetOf(t), bonus = sh && sh.ok && r.ab ? sh.save(r.ab) : 0, d = randomInteger(20), tot = d + bonus, ok = tot >= r.dc;
+    var f = [['Target', rclean(t.get('name'))], ['Save', 'DC ' + r.dc + (r.ab ? ' ' + (RSHORT[r.ab] || r.ab) : '')],
+      ['Roll', d + ' ' + rsign(bonus) + ' = <b>' + tot + '</b>' + (sh && sh.ok ? '' : ' <i>(no 2024 sheet: +0 used)</i>')]];
+    if (ok) {
+      r.mk.forEach(function (m) { setMark(t, m, false); }); dropRec(r);
+      f.push(['Result', '✅ <b>Saved</b>: ' + r.names.join(' and ') + ' ends']);
+    } else if (r.then) {
+      r.mk.forEach(function (m) { setMark(t, m, false); }); setMark(t, r.then, true);
+      r.mk = [r.then]; r.names = ['Unconscious']; r.rep = false; r.dmg = true; r.then = '';
+      f.push(['Result', '❌ <b>Failed</b>: 😴 Unconscious for the duration (ends if it takes damage or someone uses an action to wake it)']);
+    } else f.push(['Result', '❌ <b>Failed</b>: ' + r.names.join(' and ') + ' goes on; it rolls again at the ' + r.at + ' of its next turn']);
+    repPost(r, f);
+  }
+  function turnTick() {
+    var to; try { to = JSON.parse(Campaign().get('turnorder') || '[]'); } catch (e) { to = []; }
+    if (!Array.isArray(to)) to = [];
+    state.CoreKit = state.CoreKit || {};
+    var top = to.length && to[0] ? String(to[0].id) : '', prev = state.CoreKit.lastTop || '';
+    if (top === prev) return;
+    state.CoreKit.lastTop = top;
+    if (prev) recs().filter(function (r) { return r.t === prev && r.rep && r.at === 'end'; }).forEach(repeatSave);
+    if (top) recs().filter(function (r) { return r.t === top && r.rep && r.at === 'start'; }).forEach(repeatSave);
+  }
+  function damageEnds(t) {
+    var ended = [];
+    recs().filter(function (r) { return r.t === t.id && r.dmg; }).forEach(function (r) {
+      if (hasAny(t, r.mk)) ended.push(r.names.join(' and ') + ' (' + rclean(r.title).replace(/^\W+/, '') + ')');
+      r.mk.forEach(function (m) { setMark(t, m, false); }); dropRec(r);
+    });
+    return ended;
+  }
+  function unmarkRecs(tokId, mk) {
+    recs().filter(function (r) { return r.t === tokId && r.mk.indexOf(mk) >= 0; }).forEach(function (r) {
+      var i = r.mk.indexOf(mk); r.mk.splice(i, 1); r.names.splice(i, 1);
+      if (!r.mk.length) dropRec(r);
+    });
+  }
+  function markRows(f, ev, res) {
+    var to = ev.to, rowsTxt = (ev.rows || []).filter(function (x) { return /^(Effect|Notes|On a hit)$/.test(x[0]); }).map(function (x) { return x[1]; }).join(' ');
+    if (!to) return;
+    var txt, asks = false;
+    if (ev.kind === 'save' && !res.saved) txt = ev.onFail || rowsTxt;
+    else if (ev.kind === 'atk' && res.hit) { txt = (ev.onHit || '') + ' ' + rowsTxt; asks = /saving throw|\bsave\b/i.test(txt); }
+    if (!txt) return;
+    var cs = condsOf(txt, asks);
+    if (/Sleep$/.test(ev.title || '') && ev.kind === 'save' && cs.now.concat(cs.later).indexOf('Unconscious') < 0) cs.later.push('Unconscious');
+    var put = cs.now.map(function (c) { return CMARK[c]; }), names = cs.now.slice();
+    var spellRow = (ev.rows || []).filter(function (x) { return x[0] === 'Spell'; })[0];
+    if (!put.length && !cs.later.length && !(ev.dmg || []).length && spellRow && /\b\d+ (rounds?|minutes?|hours?|days?)\b|until dispelled/i.test(spellRow[1])) { put = [{ icon: '✨', mk: 'aura' }]; names = ['Spell effect']; }
+    var b = [];
+    var note = ev.kind === 'save' && put.length ? remember(ev, to, put, names, txt) : '';
+    put.forEach(function (p, i) { setMark(to, p.mk, true); b.push(p.icon + ' ' + names[i] + ' marked [❎ Remove](!kitroll unmark ' + to.id + ' ' + p.mk + ')'); });
+    if (note) b.push('<i>' + note.slice(3) + '</i>');
+    cs.later.forEach(function (c) { b.push('[' + CMARK[c].icon + ' Mark ' + c + '](!kitroll mark ' + to.id + ' ' + CMARK[c].mk + ')'); });
+    if (b.length) f.push(['🏷️ Marker', b.join(' ')]);
+  }
+  function resolve(ev) {
+    var to = ev.to, sh = to ? sheetOf(to) : null, f = [], res = { hit: false, crit: false, saved: false, total: 0 };
+    var tname = to ? rclean(to.get('name')) : '', ac = !isNaN(parseInt(ev.ac, 10)) ? parseInt(ev.ac, 10) : sh ? sh.ac : NaN, dsum = rsum(ev.dmg), has = (ev.dmg || []).length > 0;
+    if (to) f.push(['Target', tname + (ev.kind === 'atk' && !isNaN(ac) ? ' · AC ' + ac : '')]);
+    if (ev.kind === 'atk') {
+      var nat = ev.atk.nat, tot = ev.atk.total, crit = nat === 20, hit = nat !== 1 && (crit || isNaN(ac) || tot >= ac);
+      res.hit = hit; res.crit = crit && hit;
+      f.push(['Attack', ev.atk.text]);
+      f.push(['Result', crit ? '💥 <b>CRITICAL HIT</b>' : nat === 1 ? '❌ Miss (natural 1)' : isNaN(ac) ? '❔ Compare with the target’s AC' : hit ? '✅ <b>Hit</b>' : '❌ Miss']);
+      if (has && hit) {
+        var n = dsum + (crit ? rsum(ev.crit) : 0); res.total = n;
+        f.push(['Damage', dmgLines(ev, crit) + '<br><b>Total ' + n + '</b>' + (crit ? ' (dice doubled)' : '')]);
+        applyRows(f, ev, to, n, true, crit);
+      } else if (has) f.push(['Damage', (ev.dmg || []).map(function (x) { return rclean(x.type); }).join(' + ') + ' <i>(on a hit)</i>']);
+      if (hit && ev.onHit) f.push(['On a hit', rclean(ev.onHit)]);
+    } else if (ev.kind === 'auto' || ev.kind === 'dmg') {
+      if (ev.kind === 'auto') f.push(['Result', '🎯 Hits automatically']);
+      res.hit = true; res.total = dsum;
+      if (has) {
+        f.push(['Damage', dmgLines(ev, false) + ((ev.dmg || []).length > 1 ? '<br><b>Total ' + dsum + '</b>' : '')]);
+        var b = [deductBtn(to, dsum)];
+        if ((ev.crit || []).length) b.push(deductBtn(to, dsum + rsum(ev.crit), 'Critical hit: Deduct ' + (dsum + rsum(ev.crit))));
+        f.push(['Apply', b.join(' ')]);
+      }
+    } else if (ev.kind === 'save') {
+      var ab = RFULL[ev.ab] || ev.ab || '', bonus = sh && sh.ok && ab ? sh.save(ab) : 0, r = randomInteger(20), t = r + bonus, saved = t >= (+ev.dc || 0);
+      res.saved = saved; res.total = t;
+      f.push(['Save', 'DC ' + ev.dc + (ab ? ' ' + (RSHORT[ab] || ab) : '')]);
+      f.push(['Roll', r + ' ' + rsign(bonus) + ' = <b>' + t + '</b>' + (sh && sh.ok ? '' : ' <i>(no 2024 sheet: +0 used)</i>')]);
+      f.push(['Result', saved ? '✅ <b>Saved</b>' : '❌ <b>Failed</b>']);
+      var txt = saved ? ev.onSave : ev.onFail;
+      if (txt) f.push([saved ? 'On a success' : 'On a failed save', rclean(txt)]);
+      if (has) {
+        if (saved && !ev.half) f.push(['Damage', 'No damage.']);
+        else {
+          var m = saved ? Math.floor(dsum / 2) : dsum; res.total = m;
+          f.push(['Damage', dmgLines(ev, false) + '<br><b>' + (saved ? 'Half: ' + m + ' (of ' + dsum + ')' : 'Total ' + m) + '</b>']);
+          f.push(['Apply', deductBtn(to, m)]);
+        }
+      }
+    } else if (ev.kind === 'heal') {
+      var h = rsum(ev.heal || ev.dmg); res.total = h;
+      f.push(['Healing', h + ' HP'], ['Apply', '[💚 Heal ' + h + '](!kitroll mend ' + (to ? to.id : '&#64;{target|token_id}') + ' ' + h + ')']);
+    }
+    markRows(f, ev, res);
+    (ev.rows || []).forEach(function (x) { f.push(x); });
+    if (ev.next) f.push(['🎯 Next', ev.next]);
+    if (ev.dot && DOT[ev.dot] && ev.from && !f.some(function (x) { return x[0] === '⏱️ Used'; })) f.push(['⏱️ Used', DOT[ev.dot] + ' [↩️ Undo](!token-mod --ignore-selected --ids ' + ev.from.id + ' --set statusmarkers|-' + ev.dot + ')']);
+    if (ev.gm) { sendChat('Core Kit', '/w gm ' + rcard(ev.title || 'Roll', f), null, { noarchive: true }); return res; }
+    var cid = ev.as || (ev.from && ev.from.get('represents'));
+    sendChat(cid ? 'character|' + cid : 'Core Kit', rcard(ev.title || 'Roll', f));
+    return res;
+  }
+  function rhurt(tokId, amount, mult) {
+    var t = getObj('graphic', tokId);
+    if (!t) { rgm('Target not found.'); return; }
+    var dmg = Math.floor((parseInt(amount, 10) || 0) * (isNaN(parseFloat(mult)) ? 1 : parseFloat(mult))), cur = parseInt(t.get('bar1_value'), 10) || 0, nv = Math.max(0, cur - dmg);
+    t.set('bar1_value', nv);
+    var ended = dmg > 0 ? damageEnds(t) : [];
+    sendChat('Core Kit', '💥 ' + rclean(t.get('name')) + ' takes <b>' + dmg + '</b> damage.' + (ended.length ? ' Ends: ' + ended.join(', ') + '.' : ''));
+    rgm('💥 ' + rclean(t.get('name')) + ': HP ' + cur + ' → ' + nv + (t.get('bar1_link') ? ' <i>(sheet-linked bar: check the sheet too)</i>' : '') + (nv <= 0 ? ' — down!' : ''));
+  }
+  function rheal(tokId, amount) {
+    var t = getObj('graphic', tokId);
+    if (!t) { rgm('Target not found.'); return; }
+    var cur = parseInt(t.get('bar1_value'), 10) || 0, mx = parseInt(t.get('bar1_max'), 10), h = parseInt(amount, 10) || 0, nv = isNaN(mx) ? cur + h : Math.min(mx, cur + h);
+    t.set('bar1_value', nv);
+    sendChat('Core Kit', '💚 ' + rclean(t.get('name')) + ' regains <b>' + (nv - cur) + '</b> HP.');
+    rgm('💚 ' + rclean(t.get('name')) + ': HP ' + cur + ' → ' + nv);
+  }
+  // "!kitroll <kind> <from token> <target token|-> key=value …": roll values are inline rolls ($[[n]]), optionally ":Type" and ":Label".
+  var ROLLKEYS = { atk: 1, dmg: 1, crit: 1, x: 1, xc: 1, heal: 1 };
+  function rollExpr(msg, i, depth) {
+    var r = (msg.inlinerolls || [])[i];
+    if (!r) return '0';
+    // Nested rolls: the outer expression refers to inner ones as $[[n]]; their results are fixed numbers (a die size, half a level…).
+    return String(r.expression || '').replace(/\$\[\[(\d+)\]\]/g, function (m, k) { var q = (msg.inlinerolls || [])[+k]; return q ? String(q.results.total) : '0'; });
+  }
+  function esc20(s) { return String(s).replace(/[{}|()\[\]]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function natOf(r) {
+    var d = (r.results.rolls || []).filter(function (x) { return x.type === 'R' && +x.sides === 20; })[0];
+    if (!d) return { nat: null, all: [] };
+    var all = d.results.map(function (x) { return x.v; }), kept = d.results.filter(function (x) { return !x.d; }).map(function (x) { return x.v; });
+    return { nat: kept.length ? kept[0] : all[0], all: all };
+  }
+  function controlsTok(pid, tok) {
+    if (playerIsGM(pid)) return true;
+    var ch = tok && tok.get('represents') && getObj('character', tok.get('represents'));
+    var cb = ch ? (ch.get('controlledby') || '').split(',') : [];
+    return cb.indexOf('all') !== -1 || cb.indexOf(pid) !== -1;
+  }
+  function kitroll(msg) {
+    var p = msg.content.split(/\s+/), kind = p[1], tell = function (t) { reply(msg, t); };
+    var from = getObj('graphic', p[2]), to = p[3] && p[3] !== '-' ? getObj('graphic', p[3]) : null;
+    if (!from) { tell('Select your token first.'); return; }
+    if (!controlsTok(msg.playerid, from)) { tell('You can only roll for characters you control.'); return; }
+    if ((kind === 'atk' || kind === 'save' || kind === 'auto') && !to) { tell('Pick a target token.'); return; }
+    var K = {}, ev = { kind: kind, from: from, to: to, dmg: [], crit: [], x: [], xc: [], heal: [] }, bad = '', area = / area=1(\s|$)/.test(msg.content);
+    p.slice(4).forEach(function (tok) {
+      var eq = tok.indexOf('=');
+      if (eq < 1) return;
+      var key = tok.slice(0, eq), parts = tok.slice(eq + 1).split(':'), m = /^\$\[\[(\d+)\]\]$/.exec(parts[0]), r = m && (msg.inlinerolls || [])[+m[1]];
+      if (ROLLKEYS[key]) {
+        if (!r && !(area && key === 'dmg' && /^\d+$/.test(parts[0]))) { bad = key; return; }
+        var v = { total: r ? +r.results.total : +parts[0], type: (parts[1] || '').replace(/-/g, ' '), label: (parts[2] || '').replace(/-/g, ' '), expr: r ? rollExpr(msg, +m[1]) : parts[0], roll: r };
+        if (key === 'atk') ev.atkRoll = v; else ev[key].push(v);
+      } else K[key] = r ? String(r.results.total) : parts.join(':');
+    });
+    if (bad) { tell('<b>' + bad + '</b> needs a rolled value ([[…]]).'); return; }
+    if (kind === 'atk') {
+      if (!ev.atkRoll) { tell('No attack roll.'); return; }
+      var nr = natOf(ev.atkRoll.roll), b = ev.atkRoll.total - nr.nat;
+      ev.atk = { nat: nr.nat, total: ev.atkRoll.total, text: (nr.all.length > 1 ? '[' + nr.all.join(', ') + '] → ' : '') + nr.nat + ' ' + rsign(b) + ' = <b>' + ev.atkRoll.total + '</b>' };
+    }
+    var ref = (K.ref || '').split(':'), info = ref[0] && typeof (KitHooks.cardInfo || {})[ref[0]] === 'function' ? KitHooks.cardInfo[ref[0]](ref.slice(1).join(':'), from.id) : null;
+    info = info || {};
+    ev.title = info.title || ('⚔️ ' + rclean(from.get('name')));
+    ev.rows = infoRows(info.rows, from);
+    ev.onFail = info.onFail; ev.onSave = info.onSave; ev.onHit = info.onHit;
+    ev.dc = K.dc; ev.ab = K.ab; ev.half = K.half === '1';
+    ev.dot = K.dot || info.dot || '';
+    var n = parseInt(K.n, 10) || 1, i = parseInt(K.i, 10) || 1;
+    // Next: the same line again for a new target; area saves keep this cast's numbers, other kinds roll again.
+    if (area || n > i) {
+      var cmd = '!kitroll ' + kind + ' ' + from.id + ' &#64;{target|token_id}';
+      p.slice(4).forEach(function (tok) {
+        var eq = tok.indexOf('='), key = tok.slice(0, eq), rest = tok.slice(eq + 1), m = /^\$\[\[(\d+)\]\]/.exec(rest);
+        if (key === 'i' || key === 'dot') return;
+        if (m) rest = (area ? String((msg.inlinerolls[+m[1]] || { results: { total: 0 } }).results.total)
+          : '&#91;&#91;' + esc20(rollExpr(msg, +m[1])) + '&#93;&#93;') + esc20(rest.slice(m[0].length));
+        else rest = esc20(rest);
+        cmd += ' ' + key + '=' + rest;
+      });
+      if (!area) cmd += ' i=' + (i + 1);
+      var what = area ? 'Next creature' : kind === 'auto' ? 'Next dart (' + (i + 1) + ' of ' + n + ')' : 'Next (' + (i + 1) + ' of ' + n + ')';
+      ev.next = '[🎯 ' + what + '](' + cmd + ')';
+    }
+    var res = resolve(ev);
+    if (ev.dot && /^(blue|brown|purple)$/.test(ev.dot)) {
+      var cur = (from.get('statusmarkers') || '').split(',').filter(function (x) { return x && x.split('@')[0] !== ev.dot; });
+      cur.push(ev.dot); from.set('statusmarkers', cur.join(','));
+    }
+    var fx = (K.fx || info.fx || '').split(':');
+    if (fx[0] && typeof KitHooks.fx === 'function') KitHooks.fx({ from: from, to: to || from, delivery: fx[0], type: fx[1] || '', range: parseInt(fx[2], 10) || 0, shape: fx[3] || '',
+      hit: kind === 'atk' ? res.hit : true, crit: res.crit, darts: kind === 'auto' ? 1 : undefined });
+  }
+  KitHooks.sheet = sheetOf;
+  KitHooks.resolve = resolve;
+  KitHooks.turnTick = turnTick;
+  // The Turn Tracker: changes made in the tracker fire an event; changes made by scripts (Table Helper's Next) don't, so also check every 2 seconds.
+  on('change:campaign:turnorder', function () { turnTick(); });
+  if (typeof setInterval === 'function') setInterval(turnTick, 2000);
+  KitHooks.cardInfo = KitHooks.cardInfo || {};
+  on('chat:message', function (msg) {
+    if (msg.type !== 'api' || !/^!kitroll\s/.test(msg.content)) return;
+    var p = msg.content.split(/\s+/);
+    if (p[1] === 'hurt') rhurt(p[2], p[3], p[4]);
+    else if (p[1] === 'mend') rheal(p[2], p[3]);
+    else if (p[1] === 'mark' || p[1] === 'unmark') { var mt = getObj('graphic', p[2]); if (mt && /^[a-z0-9-]+$/.test(p[3] || '')) { setMark(mt, p[3], p[1] === 'mark'); if (p[1] === 'unmark') unmarkRecs(mt.id, p[3]); } }
+    else if (/^(atk|save|auto|heal|dmg)$/.test(p[1])) kitroll(msg);
+  });
+
   KitHooks.kits = KitHooks.kits || {};
   KitHooks.kits[KIT_KEY] = { install: install };
   // ==== Kits shared block (identical in every kit; answers !kits, !kits install and welcomes a new GM) ====

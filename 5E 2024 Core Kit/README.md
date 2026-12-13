@@ -3,6 +3,9 @@
 Ready-made macros for everything any fifth-edition (2024 rules) character can do or carry. Install it once and every token in the game gets a button bar.
 
 ## Contents (130 macros)
+- **Every attack resolves against its target:** click a target and the card shows its AC and **Hit / Miss / Critical**, or rolls its saving throw for it (Acid, Alchemist's Fire, Holy Water, Net, Oil: **Saved / Failed**), then the damage and **💥 Deduct** buttons. With Extra Attack each attack asks for its own target. Sneak Attack, Hunter's Mark and extra damage become extra Deduct buttons on a hit. The Spell, Class and GM Kits use the same cards when the Core Kit is installed (run `!kits install` again after adding it).
+- **Condition markers:** when a creature fails a save (or is hit) and the text names a condition, the card puts that condition's marker on its token (Hold Person: Paralyzed; Sleep: Incapacitated, with a button for Unconscious). A choice such as "Blinded or Deafened" gets one button per choice. A lasting spell effect with no condition gets the ✨ spell-effect marker (aura). Each card has a ❎ Remove button.
+- **Repeat saves roll themselves:** when a spell says the creature repeats its save (Hold Person, Sleep, Slow…), the Core Kit rolls it when that creature's turn ends in the Turn Tracker (or starts, when the spell says so) and takes the marker off on a success. Sleep turns Incapacitated into Unconscious on a second failure. Effects that end when the creature takes damage (Sleep, Hypnotic Pattern, Turn Undead…) end when you click 💥 Deduct. ❎ Remove stops the saves. Your monsters' repeat saves stay whispered to you.
 - **Weapons:** all 38 weapons. Each card has properties and Mastery, a Normal / Advantage / Disadvantage roll, a STR or DEX choice for Finesse weapons, two-handed Versatile damage, a Deduct HP button with a Resistance option, and "Was a reaction" and "Was the Light bonus attack" buttons.
 - **⚔️ Attacks, per character:** select your token and click **Attacks**, then **⚙️ Setup**:
   - Weapons you carry, each with a magic bonus (+1/+2/+3) and whether you're proficient.
@@ -73,12 +76,13 @@ This creates a **Core-Kit** character (all players can use it), a **Core-Kit** m
 ## Commands (GM)
 - `!corekit install`: create or update. Safe to re-run.
 - `!corekit toolbar on|off`: show or hide the token buttons.
+- `!kitroll …`: sent by the attack, spell and feature cards; you never type it. `!kitroll hurt` and `!kitroll mend` are the Deduct and Heal buttons; `!kitroll mark` and `!kitroll unmark` add and remove condition markers.
 
 ## Needs
 - Roll20 Pro (mod scripts).
 - TokenMod.
 - The D&D 5E 2024 character sheet, which provides the attribute names used.
-- Pairs with the **5E Effects Kit**: each weapon and unarmed attack card sends one extra hidden line, so the attack plays on the map (arrows fly, misses hit the wall behind). Without the Effects Kit the line does nothing.
+- Pairs with the **5E Effects Kit**: each resolved attack plays on the map with its real hit or miss (arrows fly, misses hit the wall behind). Without the Effects Kit the line does nothing.
 
 ## Limits
 - Roll20 blocks scripts from writing to 2024-sheet characters. So Deduct HP and Heal buttons only change HP bars that aren't linked to a sheet (monsters). Players change their own HP on the sheet.

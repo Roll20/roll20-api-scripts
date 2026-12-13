@@ -40,9 +40,9 @@ Select your token, then:
 
 ### Attacks and targets
 
-- An attack asks you to **click your target**. The card shows its name and AC and rolls with Normal, Advantage or Disadvantage.
+- An attack asks you to **click your target**. The card shows its AC and says **Hit**, **Miss** or **Critical hit**, rolled with Normal, Advantage or Disadvantage. With Extra Attack, each attack asks for its own target.
 - **💥 Deduct HP** takes the damage off a monster's HP. Choose Resistance or Vulnerability if it has it.
-- Save spells show the DC. Their Deduct HP button has a **Half — saved** option.
+- Save spells roll the target's saving throw for you: **Saved** or **Failed**, with full, half or no damage. For an area, **🎯 Next creature** rolls the next creature's save against the same damage.
 - Save, area and healing spells ask for one target (**Aim at** or **Heal who**). Pick the main target or the middle of the area, so the effect plays in the right place.
 
 ### The dots on your token
