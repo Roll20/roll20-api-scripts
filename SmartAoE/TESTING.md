@@ -25,6 +25,8 @@ Before the live checks, build and run the Node tests in the SmartAoE folder: `np
 4. On a fresh game, the first start whispers the GM a welcome card; a second restart says nothing. Run `!smartaoe set showReadyMessage on` and restart: a ready card with Menu, Help, Settings and Hide at load. Check both cards in Roll20's light and dark themes.
 5. Run `!smartaoe set language fr`.
    - Expected: The handout is rebuilt in French and `fr` is highlighted in its Languages table; clicking `en-US` there switches back. As a player, `!smartaoe set language de` is refused.
+6. Run `!smartaoe set language he`, then `!smartaoe menu`, `!smartaoe set`, a trigger and `!smarthelp`.
+   - Expected: Cards, messages, the results card and the handout read from right to left; commands, `--parameters` and damage such as `12 / 6` keep their own order. The handout is renamed into Hebrew, not doubled. `!smartaoe set language constructor` is refused. Set the language back to `en-US`.
 
 ## Spell templates
 
@@ -38,6 +40,8 @@ Before the live checks, build and run the Node tests in the SmartAoE folder: `np
    - Expected: An AoESpells token action that opens the menu; running it again updates it.
 5. From the menu, click Clear links and answer NO, then again with YES.
    - Expected: NO leaves the AoEs linked; YES clears them.
+6. Run `!smartaoe shapes`.
+   - Expected: A card of equal buttons, four to a row, for the same shapes as the AoEGenerator macro; each draws its shape for the selected token.
 
 ## Creating and triggering AoEs
 

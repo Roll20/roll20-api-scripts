@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Dates for 0.25–0.30 are the dates each version was added to the Roll20 One-Click repository.
 
-## [1.1.0] - 2026-12-09
+## [1.1.0] - 2026-12-13
 
 SmartAoE gets spell templates for common area spells, the house look shared by MidNiteShadow7's Mods, settings, a menu and 24 languages.
 
@@ -14,7 +14,7 @@ SmartAoE gets spell templates for common area spells, the house look shared by M
 - **Settings** (`!smartaoe set`, or the Mod's page in the API Scripts screen): **Language**, **Spell rules** (which _Player's Handbook_ the templates follow: its list, the sizes that changed, such as _Sleep_, and the grid rule) and **Show the ready message at load**.
 - **`!smartaoe menu`**: spell templates, the plain shapes menu (`!smartaoe shapes`, the same shapes as the AoEGenerator macro, as a card of equal buttons in your language), Help and Settings, and for the GM a button to make the AoESpells macro and one to clear the AoE links (it asks you to type YES).
 - **A welcome card** the first time SmartAoE starts, and an optional **ready card** at every start with Menu, Help, Settings and Hide at load buttons. It is off by default.
-- **Languages.** Menus, messages, chat cards and the Help handout can be shown in 24 languages. Click a language's code in the Help handout's Languages table to switch; the handout's name follows the language. Every translation was read through and corrected: official game terms where a translation of the rules exists, one word for each thing, natural handout paragraphs, and labels short enough that no button breaks inside a word. Spell names, typed words and `--parameters` stay in English.
+- **Languages.** Menus, messages, chat cards and the Help handout can be shown in 24 languages. Click a language's code in the Help handout's Languages table to switch; the handout's name follows the language. Every translation was read through and corrected: official game terms where a translation of the rules exists, one word for each thing, natural handout paragraphs, and labels short enough that no button breaks inside a word. Each language uses the same words for token, handout and GM as MidNiteShadow7's other Mods. Spell names, typed words and `--parameters` stay in English.
 
 ### Changed
 
@@ -22,7 +22,6 @@ SmartAoE gets spell templates for common area spells, the house look shared by M
 - **Buttons line up.** In every card and the Help handout, buttons in a grid or a column are the same width and height, whatever their label or language: long labels wrap inside the button, the settings buttons share one column, and the results card's P/F buttons fill their column. The results card's Roll, P/F and Damage columns are a little wider, taken from the name column, so their headings fit in every language.
 - **The Help handout** is rebuilt in the same style and in the chosen language, with the spell templates, settings and languages.
 - `--instant|false` now turns `--instant` off, so it can undo a template's `--instant|true`.
-
 - Applying damage reads each bar with `forEach` instead of a `map` whose result was thrown away.
 - A line with a fixed length no longer passes an extra, unused argument when placing its end point.
 - **The script is now built from modules** in `src/` with Rollup (`npm run build`), like the other MidNiteShadow7 Mods, with `npm test` for the Node tests. The Mod still installs as one `SmartAoE.js`. Its public API (`SmartAoE.ObserveTokenChange`, `SmartAoE.ZeroHPMarkers`) is unchanged.

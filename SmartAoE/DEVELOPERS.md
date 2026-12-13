@@ -12,7 +12,7 @@ SmartAoE/
 └── scripts/              build, version bump, check-locale and sync-locales
 ```
 
-Versions before 1.1.0 were one hand-edited file. In 1.1.0 it was split into modules along its old section headings, with no change to the code inside them.
+Versions before 1.1.0 were one hand-edited file. In 1.1.0 it was split into modules along its old section headings, then tidied and fixed with the golden master below as a safety net (see the CHANGELOG).
 
 ## Build and Tests
 
@@ -26,7 +26,7 @@ npm run format               # Prettier, using .prettierrc
 
 `npm run build` with no flag bumps the patch version first (`scripts/bump-version.mjs`); while a version is unreleased, always build with `--no-bump`. The bundle is an IIFE named `SmartAoEMod`; the public API is published as `globalThis.SmartAoE` (`ObserveTokenChange`, `ZeroHPMarkers`), which HealthColors reads.
 
-Every piece of text is in `src/locales/locale/en-US.js`. After changing it, translate the changed keys into the other 23 files and run `node scripts/check-locale.mjs` (it checks keys, placeholders, `--flags` and commands against English). The golden master in `tests/golden/scenarios.json` records the chat, state and objects of 58 scenarios: `npm run record-golden` re-records it after a deliberate change, and `node tests/golden-diff.mjs [filter]` shows what changed.
+Every piece of text is in `src/locales/locale/en-US.js`. After changing it, translate the changed keys into the other 23 files and run `node scripts/check-locale.mjs` (it checks keys, placeholders, `--flags` and commands against English). `node scripts/sync-locales.mjs` fills missing keys by machine translation and drops keys English no longer has; `--keys a.b,c.d` translates reworded keys again and `--dry-run` lists what it would do. `tests/locales.test.mjs` fails on English left in a translation, lost typed words, Hebrew vowel points, a word wider than its button or column, and words for token, handout or GM other than the shared glossary's (mod-standardisation/shared-glossary.md). The golden master in `tests/golden/scenarios.json` records the chat, state and objects of 58 scenarios: `npm run record-golden` re-records it after a deliberate change, and `node tests/golden-diff.mjs [filter]` shows what changed.
 
 The tests load the built bundle in a `vm` context with stubbed Roll20 globals, so build before testing.
 

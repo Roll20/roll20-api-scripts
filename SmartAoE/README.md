@@ -138,7 +138,7 @@ Change them with `!smartaoe set` (a card with a button for each), `!smartaoe set
 
 ## Languages
 
-Menus, messages, chat cards and the Help handout come in 24 languages. Choose one with **Language** in the settings, `!smartaoe set language <code>`, or by clicking its code in the Languages table of the **SmartAoE — Help & Reference** handout. Switching renames the handout into the new language rather than making another. Commands, `--parameters` and spell names stay in English.
+Menus, messages, chat cards and the Help handout come in 24 languages. Choose one with **Language** in the settings, `!smartaoe set language <code>`, or by clicking its code in the Languages table of the **SmartAoE — Help & Reference** handout. Switching renames the handout into the new language rather than making another. Hebrew cards, messages and the handout read from right to left. Commands, `--parameters` and spell names stay in English.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |
@@ -183,22 +183,23 @@ Results for tokens on the GM layer are always whispered to the GM.
 
 ## Commands
 
-| Command                                          | Description                                                                                                                                                                                        |
-| :----------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `!smartaoe {{ --param\|value … }}`               | Create an AoE for the selected token (or `--selectedID`). Parameters are listed below.                                                                                                             |
-| `!smartaoe menu`                                 | Whisper the menu: spell templates, plain shapes, Help and Settings, and for the GM, buttons to make the AoESpells macro and to clear the AoE links.                                                |
-| `!smartaoe spells [2014\|2024\|tce\|all\|macro]` | Whisper the spell templates menu for the Spell rules setting (or another list). `macro` makes or updates the **AoESpells** macro that opens it.                                                    |
-| `!smartaoe spell <name> [--param\|value …]`      | Draw a spell template for the selected token. Parameters after the name are added to it, and can change its own.                                                                                   |
-| `!smartaoe shapes`                               | Whisper the plain shapes menu (the same as the AoEGenerator macro).                                                                                                                                |
-| `!smartaoe set [setting value]`                  | Whisper the settings card, or change a setting (GM only). `!smartaoe set reset` puts every setting back to its default.                                                                            |
-| `!smartaoe help`                                 | The same as `!smarthelp`.                                                                                                                                                                          |
-| `!smarttrigger [controlTokenID]`                 | Trigger the selected control token's AoE (or the one whose id is given) on everything inside it. Selecting one of the AoE's squares instead of the control token also works.                       |
-| `!smartquery <token_id>`                         | Trigger only the AoEs that overlap the given token's square, e.g. `!smartquery @{target\|Choose a Target\|token_id}` for start/end-of-turn effects.                                                |
-| `!smartrotateorigin cw\|ccw`                     | Move a cone's origin to the next corner/face of the caster, clockwise or anticlockwise.                                                                                                            |
-| `!smartremove`                                   | Remove all AoEs and control tokens linked to the selected token.                                                                                                                                   |
-| `!smartclearcache`                               | Clear every AoE link stored for the campaign (tokens and drawings are left in place; settings are kept). Use only if the stored links are corrupted. The menu's button asks you to type YES first. |
-| `!smarthelp`                                     | Rebuild the GM-only **SmartAoE — Help & Reference** handout and whisper a link to it.                                                                                                              |
-| `!smartapply --args\|…`                          | Used by the chat card's apply buttons to apply damage and markers to one target. Not normally typed by hand.                                                                                       |
+| Command                                              | Description                                                                                                                                                                                        |
+| :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `!smartaoe {{ --param\|value … }}`                   | Create an AoE for the selected token (or `--selectedID`). Parameters are listed below.                                                                                                             |
+| `!smartaoe menu`                                     | Whisper the menu: spell templates, plain shapes, Help and Settings, and for the GM, buttons to make the AoESpells macro and to clear the AoE links.                                                |
+| `!smartaoe spells [2014\|2024\|tce\|all\|macro]`     | Whisper the spell templates menu for the Spell rules setting (or another list). `macro` makes or updates the **AoESpells** macro that opens it.                                                    |
+| `!smartaoe spell <name> [--param\|value …]`          | Draw a spell template for the selected token. Parameters after the name are added to it, and can change its own.                                                                                   |
+| `!smartaoe shapes`                                   | Whisper the plain shapes menu (the same as the AoEGenerator macro).                                                                                                                                |
+| `!smartaoe set [setting value]`                      | Whisper the settings card, or change a setting (GM only). `!smartaoe set reset` puts every setting back to its default.                                                                            |
+| `!smartaoe help`                                     | The same as `!smarthelp`.                                                                                                                                                                          |
+| `!smarttrigger [controlTokenID]`                     | Trigger the selected control token's AoE (or the one whose id is given) on everything inside it. Selecting one of the AoE's squares instead of the control token also works.                       |
+| `!smartquery <token_id>`                             | Trigger only the AoEs that overlap the given token's square, e.g. `!smartquery @{target\|Choose a Target\|token_id}` for start/end-of-turn effects.                                                |
+| `!smartrotateorigin cw\|ccw`                         | Move a cone's origin to the next corner/face of the caster, clockwise or anticlockwise.                                                                                                            |
+| `!smartremove`                                       | Remove all AoEs and control tokens linked to the selected token.                                                                                                                                   |
+| `!smartclearcache`                                   | Clear every AoE link stored for the campaign (tokens and drawings are left in place; settings are kept). Use only if the stored links are corrupted. The menu's button asks you to type YES first. |
+| `!smarthelp`                                         | Rebuild the GM-only **SmartAoE — Help & Reference** handout and whisper a link to it.                                                                                                              |
+| `!smartapply --args\|…`                              | Used by the chat card's apply buttons to apply damage and markers to one target. Not normally typed by hand.                                                                                       |
+| `!smartpingall <tokenID>` / `!smartpinggm <tokenID>` | Used by the results card's token pictures: ping the token and move the view there, for everyone or (on the GM layer) for the GM only. With a token selected, the id can be left out.               |
 
 ---
 
@@ -457,8 +458,8 @@ The 2024 (Beacon) D&D sheet doesn't store its data as attribute objects. When Sm
 ## Development
 
 - The code follows conventions such as: `'use strict'`, section headers, a JSDoc block on every function, one handler per chat command (see `COMMAND_HANDLERS`), and Prettier formatting with the bundled `.prettierrc`.
-- `npm run build` builds `SmartAoE.js` from `src/`; `npm test` runs the Node tests (a Roll20 stub with recorded golden scenarios). The text of every message is in `src/locales/locale/en-US.js`; `node scripts/check-locale.mjs` checks the other languages against it.
-- Run through [TESTING.md](TESTING.md) in a live game before a release, and copy the root `SmartAoE.js` into the matching version folder (e.g. `1.0.0/`).
+- `npm run build` builds `SmartAoE.js` from `src/` and the same file into the version folder (e.g. `1.1.0/`); `npm test` runs the Node tests (a Roll20 stub with recorded golden scenarios). The text of every message is in `src/locales/locale/en-US.js`; `node scripts/check-locale.mjs` checks the other languages against it, and `tests/locales.test.mjs` checks the translations' words. See [DEVELOPERS.md](DEVELOPERS.md) and [MOD_FILE_MAP.md](MOD_FILE_MAP.md).
+- Run through [TESTING.md](TESTING.md) in a live game before a release.
 
 ---
 

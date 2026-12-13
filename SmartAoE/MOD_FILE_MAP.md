@@ -21,13 +21,14 @@ Where each part of the Mod lives in `src/`.
 | `paths.js`    | Spawning control tokens and building the outline paths of each shape        |
 | `map.js`      | Redrawing an AoE's squares when its control or origin token moves           |
 | `geometry.js` | Grid maths: which squares a circle, cone, square, line or wall covers       |
-| `walls.js`    | Dynamic lighting walls and doors for `--blockedBy                           | walls` |
+| `walls.js`    | Dynamic lighting walls, doors and windows for `--blockedBy\|walls`          |
 | `points.js`   | The point type                                                              |
 
 ## Rolls, Damage and Output
 
 | File         | What it does                                                                          |
 | ------------ | ------------------------------------------------------------------------------------- |
+| `options.js` | Every `!smartaoe` parameter: its default and how its value is read (one table)        |
 | `parsing.js` | Arguments, inline rolls, sheet values, attribute replacement, each target's save roll |
 | `rolls.js`   | Save names per game system, inline roll formatting and critical detection             |
 | `damage.js`  | Applying damage to bars, status markers, math rules                                   |
