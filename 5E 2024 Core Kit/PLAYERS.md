@@ -33,6 +33,7 @@ Select your token, then:
 | Make a saving throw | **Saves** |
 | Make a check or roll Initiative | **Actions → 🎯 Checks & skills** or **⏱️ Initiative** |
 | Use a class feature | **Class-Kits → your class** |
+| See everything on your sheet | **My-Sheet**: every attack, action, bonus action, reaction and feature from your 2024 sheet (spells and inventory included), one click each. Attacks roll against the target and show Hit or Miss for everyone. |
 | Light a torch | **Torch** (🌑 Put it out turns it off) |
 | Finish your turn | **End-Turn**: clears your dots |
 
