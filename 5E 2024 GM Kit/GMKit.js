@@ -8,7 +8,7 @@
 // Also: group saves and checks for selected monsters, party status, XP split, and your own macros pinned by category.
 // Loot generator (!gmkit loot): loot by monster CR and battle difficulty, hoards, Common…Legendary presets, custom budgets,
 // reroll per line, a Party Stash handout, coin splitting, and treasure chests on the map that players can open.
-// Version 1.1.0
+// Version 1.2.0
 //
 // This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of
 // the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the

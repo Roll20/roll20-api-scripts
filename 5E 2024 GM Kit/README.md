@@ -66,6 +66,21 @@ This creates two GM-only macros, **GM-Tools** (put it on your macro bar) and **M
 - The coin, gem and art amounts are the kit's own formulas (not the official treasure tables, which aren't in the SRD). Magic items are from SRD 5.2.
 - Add your own items, coin amounts, gem names or art objects from another script with `KitHooks.lootData` (see the comment in GMKit.js).
 
+## Changelog
+### 1.2.0 (2026-12-13)
+- **Fixed:** player Deduct buttons work once each, and only for damage a card offered.
+- **Fixed:** "Immunity ×0" now deals no damage (it used to deal full damage); negative damage and healing are ignored; the modifier is at most double.
+- **Fixed:** a save entry deals half damage on a success only when its success text says so, or its description says half the damage ("half its Speed" no longer counts).
+- **Fixed:** My Sheet works for a summon the player controls on the token itself.
+- Deduct buttons trigger the Table Helper's concentration check.
+
+### 1.1.0 (2026-12-12)
+- **New: 🧙 My Sheet** for players: their own character's card, attacks and saves.
+- With the Core Kit installed, Monster and My Sheet attacks and saves post resolved cards.
+
+### 1.0.0
+- First release.
+
 ## Credits
 Author: Emclusive. Code licence: MIT.
 
