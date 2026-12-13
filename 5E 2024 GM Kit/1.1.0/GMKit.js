@@ -207,7 +207,7 @@ on('ready', function () {
       var sv0 = e.save || {}, g1 = e.actionType || 'Action';
       if (MARK[g1]) setMarker(tok, MARK[g1], true);
       KitHooks.resolve({ kind: 'save', from: tok, to: tgt, title: '🎯 ' + clean(tok.get('name')) + ': ' + clean(e.name), dc: dc, ab: ab,
-        half: /half/i.test(String(sv0.onSuccess || '') + ' ' + String(e.description || '')), onFail: sv0.onFail, onSave: sv0.onSuccess,
+        half: halfOnSave(sv0, e), onFail: sv0.onFail, onSave: sv0.onSuccess,
         dmg: damages(c, e).filter(function (x) { return x.n && x.size; }).map(function (x) { return { total: rollDamage(x, false).total, type: x.type }; }),
         rows: [['Next', '[🎯 Another target](!gmkit sv ' + tok.id + ' ' + e._id + ' &#64;{target|token_id})']], dot: MARK[g1], gm: !pub });
       return;
@@ -218,7 +218,7 @@ on('ready', function () {
       ['Result', saved ? '✅ <b>Saved</b>' : '❌ <b>Failed</b>']];
     var sv = e.save || {}, txt = saved ? sv.onSuccess : sv.onFail;
     if (txt) f.push([saved ? 'On a success' : 'On a failed save', clean(txt)]);
-    var half = /half/i.test(String(sv.onSuccess || '') + ' ' + String(e.description || '')), ds = damages(c, e).filter(function (x) { return x.n && x.size; });
+    var half = halfOnSave(sv, e), ds = damages(c, e).filter(function (x) { return x.n && x.size; });
     if (ds.length) {
       if (saved && !half) f.push(['Damage', 'No damage.']);
       else {
@@ -239,7 +239,7 @@ on('ready', function () {
   // Cards from a player's click go to everyone, spoken by their character; the GM's stay whispered.
   function poster(tok, pub) {
     var cid = pub && tok && tok.get('represents');
-    return pub ? function (t) { sendChat(cid ? 'character|' + cid : 'GM Kit', t); } : gm;
+    return pub ? function (t) { grant(t); sendChat(cid ? 'character|' + cid : 'GM Kit', t); } : gm;
   }
 
   function attack(tokId, eid, mode, tgtId, tgtAc, pub) {
@@ -348,15 +348,35 @@ on('ready', function () {
     sendChat('GM Kit', card('🏆 Experience', [['Defeated', list], ['Total', total + ' XP'], ['Each', '<b>' + each + ' XP</b> for each of ' + n + ' characters'], ['Do', 'Add it to your character sheet.']]));
   }
 
+  // Player Deduct buttons: a player may press one only if a public card posted it, and each works once.
+  function permits() { var s = st(); s.permits = s.permits || []; return s.permits; }
+  function grant(text) {
+    var re = /!gmkit hurt (\S+) (\S+)/g, m, ps = permits(), now = Date.now();
+    while ((m = re.exec(String(text)))) ps.push({ t: m[1].charAt(0) === '&' ? '*' : m[1], n: /^\d+$/.test(m[2]) ? +m[2] : '*', at: now });
+    while (ps.length > 200) ps.shift();
+  }
+  function usePermit(t, n) {
+    var ps = permits(), now = Date.now();
+    for (var i = 0; i < ps.length; i++) {
+      if ((ps[i].t === '*' || ps[i].t === t) && (ps[i].n === '*' || ps[i].n === n) && now - ps[i].at < 3600000) { ps.splice(i, 1); return true; }
+    }
+    return false;
+  }
+  // A save entry deals half damage on a success only when its success text says so, or its description talks about half the damage.
+  function halfOnSave(sv, e) {
+    if (sv && sv.onSuccess) return /half/i.test(String(sv.onSuccess));
+    return /half (as much |the |that |its )?damage|damage is halved|halves? (the )?damage/i.test(String((e && e.description) || ''));
+  }
   // byPlayer: everyone sees the damage dealt; only the GM sees the HP numbers.
   function hurt(tokId, amount, mult, byPlayer) {
     var t = getObj('graphic', tokId);
     if (!t) { gm('Target not found.'); return; }
-    var dmg = Math.floor((parseInt(amount, 10) || 0) * (parseFloat(mult) || 1)), cur = parseInt(t.get('bar1_value'), 10) || 0;
+    var mu = isNaN(parseFloat(mult)) ? 1 : Math.min(2, Math.max(0, parseFloat(mult))), dmg = Math.floor(Math.max(0, parseInt(amount, 10) || 0) * mu), cur = parseInt(t.get('bar1_value'), 10) || 0;
     var linked = t.get('bar1_link');
     t.set('bar1_value', Math.max(0, cur - dmg));
     if (byPlayer) sendChat('GM Kit', '💥 ' + clean(t.get('name')) + ' takes <b>' + dmg + '</b> damage.');
     gm('💥 ' + clean(t.get('name')) + ' takes <b>' + dmg + '</b> (HP ' + cur + ' → ' + Math.max(0, cur - dmg) + ')' + (linked ? ' <i>(sheet-linked bar: check the sheet too)</i>' : '') + (cur - dmg <= 0 ? ' — down! [💀 Defeated](!gmkit defeat ' + t.id + ')' : ''));
+    if (dmg > 0 && typeof KitHooks.hpChanged === 'function') KitHooks.hpChanged(t, cur);
   }
 
   // ---------------- My Sheet (players) ----------------
@@ -364,7 +384,7 @@ on('ready', function () {
   function controls(playerid, tok) {
     var ch = tok && tok.get('represents') && getObj('character', tok.get('represents'));
     if (!ch) return false;
-    var cb = (ch.get('controlledby') || '').split(',');
+    var cb = ((ch.get('controlledby') || '') + ',' + (tok.get('controlledby') || '')).split(',');
     return cb.indexOf('all') !== -1 || cb.indexOf(playerid) !== -1;
   }
   function playerCommand(msg, sub, p) {
@@ -378,7 +398,9 @@ on('ready', function () {
       var tok = getObj('graphic', p[2]);
       if (!controls(msg.playerid, tok)) { tell('You can only use attacks of characters you control.'); return; }
       if (sub === 'atk') attack(p[2], p[3], p[4], p[5], p[6], true); else if (sub === 'sv') saveVs(p[2], p[3], p[4], true); else useEntry(p[2], p[3], true);
-    } else if (sub === 'hurt') hurt(p[2], p[3], p[4], true);
+    } else if (sub === 'hurt') {
+      if (usePermit(p[2], parseInt(p[3], 10))) hurt(p[2], p[3], p[4], true); else tell('Use the Deduct button on the card (each one works once).');
+    }
   }
 
   function pins() {
@@ -1155,7 +1177,7 @@ on('ready', function () {
     else if (sub === 'endturn') toksArg(p[2]).forEach(function (t) { DOTS.forEach(function (m) { setMarker(t, m, false); }); gm('⏹️ ' + clean(t.get('name')) + ': action dots cleared.'); });
     else if (sub === 'defeat') toksArg(p[2]).forEach(function (t) { t.set('bar1_value', 0); setMarker(t, 'dead', true); sendChat('GM Kit', '/desc ' + clean(t.get('name')) + ' is defeated! 💀'); gm('💰 ' + clean(t.get('name')) + ': [Roll its loot](!gmkit loot ind &#63;{Battle difficulty&#124;Moderate&#124;Low&#124;High&#124;Deadly&#125; ' + t.id + ')'); });
     else if (sub === 'hurt') hurt(p[2], p[3], p[4]);
-    else if (sub === 'heal') { var t = getObj('graphic', p[2]); if (t) { var cur = parseInt(t.get('bar1_value'), 10) || 0, mx = parseInt(t.get('bar1_max'), 10), nv = cur + (parseInt(p[3], 10) || 0); if (!isNaN(mx)) nv = Math.min(mx, nv); t.set('bar1_value', nv); gm('💚 ' + clean(t.get('name')) + ': HP ' + cur + ' → ' + nv); } }
+    else if (sub === 'heal') { var t = getObj('graphic', p[2]); if (t) { var cur = parseInt(t.get('bar1_value'), 10) || 0, mx = parseInt(t.get('bar1_max'), 10), nv = cur + Math.max(0, parseInt(p[3], 10) || 0); if (!isNaN(mx)) nv = Math.min(mx, nv); t.set('bar1_value', nv); gm('💚 ' + clean(t.get('name')) + ': HP ' + cur + ' → ' + nv); } }
     else if (sub === 'loot') lootCmd(msg, p);
     else if (sub === 'stash') stashCmd(msg, p);
     else if (sub === 'party') partyCard();
