@@ -339,7 +339,7 @@ on('ready', function () {
   ]));
   add('Holding-Breath', card('🫁 Holding Your Breath', [
     ['You can hold it for', '[[{1 + @{selected|constitution_mod|0},0.5}kh1]] minute(s)'],
-    ['When you run out', 'You gain 1 Exhaustion level at the end of each of your turns until you can breathe again.']
+    ['When you run out', 'You gain 1 Exhaustion level at the end of each of your turns until you can breathe again. Then you remove all the Exhaustion levels gained this way.']
   ]));
 
   // ---------------- Light sources (turn on the token's dynamic lighting) ----------------
@@ -376,7 +376,7 @@ on('ready', function () {
   var BONUS_ANY = [
     ['Items', btn('🧪 Drink or give a potion', 'Menu-Potions') + ' ' + btn('🧴 Antitoxin', 'Antitoxin') + ' ' + btn('☠️ Poison a weapon', 'Basic-Poison') + ' ' + btn('🔥 Light a torch', 'Torch')],
     ['Fighting', btn('🗡️🗡️ Light weapon attack', 'Two-Weapon-Fighting') + ' <i>(after attacking with a Light weapon)</i>'],
-    ['Rules', 'One Bonus Action per turn, and only when a feature, spell or item gives you one. After casting a spell as a Bonus Action, you can’t cast another spell with a spell slot that turn. Grapple and Shove are part of the Attack action (Unarmed Strike), not Bonus Actions.']
+    ['Rules', 'One Bonus Action per turn, and only when a feature, spell or item gives you one. You can expend only one spell slot per turn (a cantrip with your action is still fine). Grapple and Shove are part of the Attack action (Unarmed Strike), not Bonus Actions.']
   ];
   add('Menu-Bonus', card('🟤 Bonus Actions', [
     ['Yours', '[🟤 My class and spell bonus actions](!corekit bonus)'],
@@ -407,7 +407,7 @@ on('ready', function () {
   ]));
   add('Long-Rest', card('🛏️ Long Rest (8 hours)', [
     ['You regain', 'All HP, all spent Hit Dice, and spell slots and features that come back on a Long Rest. Exhaustion goes down by 1.'],
-    ['Rules', 'At least 6 hours of sleep, no more than 2 hours of light activity. Interrupted by 1 hour of walking, fighting or casting: no benefit. Once per 24 hours.'],
+    ['Rules', 'Rolling Initiative ends it. At least 6 hours of sleep, no more than 2 hours of light activity. Also stopped by casting a spell other than a cantrip, taking any damage, or 1 hour of walking or other exertion; after at least 1 hour you still get a Short Rest’s benefits. Once per 24 hours.'],
     ['Token', 'Action dots cleared. [🔋 Refill bar 3](' + SELS + 'bar3_value|@{selected|bar3|max}) [🌑 Put out light](' + SELS + DARK + ')'],
     ['Then', 'Update HP and Hit Dice on your sheet. Spell slots tracked by the Spell Kit refill on their own.']
   ]) + '\n!token-mod --set statusmarkers|-blue|-brown|-purple|-yellow' +
@@ -864,13 +864,54 @@ on('ready', function () {
       if (!r.mk.length) dropRec(r);
     });
   }
+  // Concentration: the resolver remembers which markers a caster's concentration spell put on its targets.
+  // Losing concentration (failed check, 0 HP, Drop button, or casting another concentration spell) takes them off.
+  function concs() { state.CoreKit = state.CoreKit || {}; state.CoreKit.conc = state.CoreKit.conc || {}; return state.CoreKit.conc; }
+  function concEnd(tokId) {
+    var cs = concs(), c = cs[tokId], from = getObj('graphic', tokId);
+    delete cs[tokId];
+    if (from) setMark(from, 'stopwatch', false);
+    if (!c) return '';
+    var ids = c.marks.map(function (m) { return m[0]; });
+    recs().filter(function (r) { return r.title === c.title && ids.indexOf(r.t) >= 0; }).forEach(function (r) {
+      var t = getObj('graphic', r.t); if (t) r.mk.forEach(function (m) { setMark(t, m, false); }); dropRec(r);
+    });
+    c.marks.forEach(function (m) { var t = getObj('graphic', m[0]); if (t) { setMark(t, m[1], false); unmarkRecs(m[0], m[1]); } });
+    return c.title;
+  }
+  function concStart(from, title, to, mks) {
+    var cs = concs();
+    if (cs[from.id] && cs[from.id].title !== title) concEnd(from.id);
+    var c = cs[from.id] = cs[from.id] || { title: title, marks: [] };
+    if (to) mks.forEach(function (m) { c.marks.push([to.id, m]); });
+    setMark(from, 'stopwatch', true);
+  }
+  function stopwatchGone(obj, prev) {
+    var had = /(^|,)stopwatch(@|,|$)/.test((prev && prev.statusmarkers) || ''), has = /(^|,)stopwatch(@|,|$)/.test(obj.get('statusmarkers') || '');
+    if (had && !has && concs()[obj.id]) concEnd(obj.id);
+  }
+  // Damage and healing buttons: the GM can always use them; a player only presses one a card posted, and each works once.
+  function permits() { state.CoreKit = state.CoreKit || {}; state.CoreKit.permits = state.CoreKit.permits || []; return state.CoreKit.permits; }
+  function grant(text) {
+    var re = /!kitroll (hurt|mend) (\S+) (\d+)/g, m, ps = permits(), now = Date.now();
+    while ((m = re.exec(text))) ps.push({ k: m[1], t: m[2].charAt(0) === '&' ? '*' : m[2], n: +m[3], at: now });
+    while (ps.length > 200) ps.shift();
+  }
+  function usePermit(pid, k, t, n) {
+    if (playerIsGM(pid)) return true;
+    var ps = permits(), now = Date.now();
+    for (var i = 0; i < ps.length; i++) {
+      if (ps[i].k === k && (ps[i].t === '*' || ps[i].t === t) && ps[i].n === n && now - ps[i].at < 3600000) { ps.splice(i, 1); return true; }
+    }
+    return false;
+  }
   function markRows(f, ev, res) {
     var to = ev.to, rowsTxt = (ev.rows || []).filter(function (x) { return /^(Effect|Notes|On a hit)$/.test(x[0]); }).map(function (x) { return x[1]; }).join(' ');
-    if (!to) return;
+    if (!to) return [];
     var txt, asks = false;
     if (ev.kind === 'save' && !res.saved) txt = ev.onFail || rowsTxt;
     else if (ev.kind === 'atk' && res.hit) { txt = (ev.onHit || '') + ' ' + rowsTxt; asks = /saving throw|\bsave\b/i.test(txt); }
-    if (!txt) return;
+    if (!txt) return [];
     var cs = condsOf(txt, asks);
     if (/Sleep$/.test(ev.title || '') && ev.kind === 'save' && cs.now.concat(cs.later).indexOf('Unconscious') < 0) cs.later.push('Unconscious');
     var put = cs.now.map(function (c) { return CMARK[c]; }), names = cs.now.slice();
@@ -882,6 +923,7 @@ on('ready', function () {
     if (note) b.push('<i>' + note.slice(3) + '</i>');
     cs.later.forEach(function (c) { b.push('[' + CMARK[c].icon + ' Mark ' + c + '](!kitroll mark ' + to.id + ' ' + CMARK[c].mk + ')'); });
     if (b.length) f.push(['🏷️ Marker', b.join(' ')]);
+    return put.map(function (p) { return p.mk; });
   }
   function resolve(ev) {
     var to = ev.to, sh = to ? sheetOf(to) : null, f = [], res = { hit: false, crit: false, saved: false, total: 0 };
@@ -927,11 +969,13 @@ on('ready', function () {
       var h = rsum(ev.heal || ev.dmg); res.total = h;
       f.push(['Healing', h + ' HP'], ['Apply', '[💚 Heal ' + h + '](!kitroll mend ' + (to ? to.id : '&#64;{target|token_id}') + ' ' + h + ')']);
     }
-    markRows(f, ev, res);
+    var putMk = markRows(f, ev, res) || [], spRow = (ev.rows || []).filter(function (x) { return x[0] === 'Spell'; })[0];
+    if (ev.from && spRow && /Concentration/.test(spRow[1])) concStart(ev.from, ev.title || 'Spell', to, putMk);
     (ev.rows || []).forEach(function (x) { f.push(x); });
     if (ev.next) f.push(['🎯 Next', ev.next]);
     if (ev.dot && DOT[ev.dot] && ev.from && !f.some(function (x) { return x[0] === '⏱️ Used'; })) f.push(['⏱️ Used', DOT[ev.dot] + ' [↩️ Undo](!token-mod --ignore-selected --ids ' + ev.from.id + ' --set statusmarkers|-' + ev.dot + ')']);
     if (ev.gm) { sendChat('Core Kit', '/w gm ' + rcard(ev.title || 'Roll', f), null, { noarchive: true }); return res; }
+    grant(JSON.stringify(f));
     var cid = ev.as || (ev.from && ev.from.get('represents'));
     sendChat(cid ? 'character|' + cid : 'Core Kit', rcard(ev.title || 'Roll', f));
     return res;
@@ -939,16 +983,17 @@ on('ready', function () {
   function rhurt(tokId, amount, mult) {
     var t = getObj('graphic', tokId);
     if (!t) { rgm('Target not found.'); return; }
-    var dmg = Math.floor((parseInt(amount, 10) || 0) * (isNaN(parseFloat(mult)) ? 1 : parseFloat(mult))), cur = parseInt(t.get('bar1_value'), 10) || 0, nv = Math.max(0, cur - dmg);
+    var mu = isNaN(parseFloat(mult)) ? 1 : Math.min(2, Math.max(0, parseFloat(mult))), dmg = Math.floor(Math.max(0, parseInt(amount, 10) || 0) * mu), cur = parseInt(t.get('bar1_value'), 10) || 0, nv = Math.max(0, cur - dmg);
     t.set('bar1_value', nv);
     var ended = dmg > 0 ? damageEnds(t) : [];
     sendChat('Core Kit', '💥 ' + rclean(t.get('name')) + ' takes <b>' + dmg + '</b> damage.' + (ended.length ? ' Ends: ' + ended.join(', ') + '.' : ''));
     rgm('💥 ' + rclean(t.get('name')) + ': HP ' + cur + ' → ' + nv + (t.get('bar1_link') ? ' <i>(sheet-linked bar: check the sheet too)</i>' : '') + (nv <= 0 ? ' — down!' : ''));
+    if (dmg > 0 && typeof KitHooks.hpChanged === 'function') KitHooks.hpChanged(t, cur);
   }
   function rheal(tokId, amount) {
     var t = getObj('graphic', tokId);
     if (!t) { rgm('Target not found.'); return; }
-    var cur = parseInt(t.get('bar1_value'), 10) || 0, mx = parseInt(t.get('bar1_max'), 10), h = parseInt(amount, 10) || 0, nv = isNaN(mx) ? cur + h : Math.min(mx, cur + h);
+    var cur = parseInt(t.get('bar1_value'), 10) || 0, mx = parseInt(t.get('bar1_max'), 10), h = Math.max(0, parseInt(amount, 10) || 0), nv = isNaN(mx) ? cur + h : Math.min(mx, cur + h);
     t.set('bar1_value', nv);
     sendChat('Core Kit', '💚 ' + rclean(t.get('name')) + ' regains <b>' + (nv - cur) + '</b> HP.');
     rgm('💚 ' + rclean(t.get('name')) + ': HP ' + cur + ' → ' + nv);
@@ -971,7 +1016,7 @@ on('ready', function () {
   function controlsTok(pid, tok) {
     if (playerIsGM(pid)) return true;
     var ch = tok && tok.get('represents') && getObj('character', tok.get('represents'));
-    var cb = ch ? (ch.get('controlledby') || '').split(',') : [];
+    var cb = ((ch ? ch.get('controlledby') || '' : '') + ',' + ((tok && tok.get('controlledby')) || '')).split(',');
     return cb.indexOf('all') !== -1 || cb.indexOf(pid) !== -1;
   }
   function kitroll(msg) {
@@ -995,6 +1040,7 @@ on('ready', function () {
     if (kind === 'atk') {
       if (!ev.atkRoll) { tell('No attack roll.'); return; }
       var nr = natOf(ev.atkRoll.roll), b = ev.atkRoll.total - nr.nat;
+      if (nr.nat === null) ev.atk = { nat: null, total: ev.atkRoll.total, text: '<b>' + ev.atkRoll.total + '</b> <i>(no d20 in this roll)</i>' }; else
       ev.atk = { nat: nr.nat, total: ev.atkRoll.total, text: (nr.all.length > 1 ? '[' + nr.all.join(', ') + '] → ' : '') + nr.nat + ' ' + rsign(b) + ' = <b>' + ev.atkRoll.total + '</b>' };
     }
     var ref = (K.ref || '').split(':'), info = ref[0] && typeof (KitHooks.cardInfo || {})[ref[0]] === 'function' ? KitHooks.cardInfo[ref[0]](ref.slice(1).join(':'), from.id) : null;
@@ -1032,6 +1078,9 @@ on('ready', function () {
   KitHooks.sheet = sheetOf;
   KitHooks.resolve = resolve;
   KitHooks.turnTick = turnTick;
+  KitHooks.concEnd = concEnd;
+  on('change:graphic:statusmarkers', stopwatchGone);
+  if (typeof TokenMod !== 'undefined' && TokenMod.ObserveTokenChange) TokenMod.ObserveTokenChange(stopwatchGone);
   // The Turn Tracker: changes made in the tracker fire an event; changes made by scripts (Table Helper's Next) don't, so also check every 2 seconds.
   on('change:campaign:turnorder', function () { turnTick(); });
   if (typeof setInterval === 'function') setInterval(turnTick, 2000);
@@ -1039,8 +1088,10 @@ on('ready', function () {
   on('chat:message', function (msg) {
     if (msg.type !== 'api' || !/^!kitroll\s/.test(msg.content)) return;
     var p = msg.content.split(/\s+/);
-    if (p[1] === 'hurt') rhurt(p[2], p[3], p[4]);
-    else if (p[1] === 'mend') rheal(p[2], p[3]);
+    if (p[1] === 'hurt' || p[1] === 'mend') {
+      if (!usePermit(msg.playerid, p[1], p[2], parseInt(p[3], 10))) { reply(msg, 'Only the GM can apply that: use the button on the card (each one works once).'); return; }
+      if (p[1] === 'hurt') rhurt(p[2], p[3], p[4]); else rheal(p[2], p[3]);
+    }
     else if (p[1] === 'mark' || p[1] === 'unmark') { var mt = getObj('graphic', p[2]); if (mt && /^[a-z0-9-]+$/.test(p[3] || '')) { setMark(mt, p[3], p[1] === 'mark'); if (p[1] === 'unmark') unmarkRecs(mt.id, p[3]); } }
     else if (/^(atk|save|auto|heal|dmg)$/.test(p[1])) kitroll(msg);
   });
