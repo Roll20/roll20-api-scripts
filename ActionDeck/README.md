@@ -260,7 +260,7 @@ When ActionDeck is first installed it whispers the GM a welcome card with **Menu
 
 ## Languages
 
-Menus, cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!actiondeck set language <code>`, or by clicking its code in the Languages table of the **ActionDeck - Help** handout (GM). The built-in packs' button, section and skill names are translated too; names from the sheet and from a GM's own pack are shown as they are.
+Menus, cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!actiondeck set language <code>`, or by clicking its code in the Languages table of the **ActionDeck - Help** handout (GM). The built-in packs' button, section and skill names are translated too; names from the sheet and from a GM's own pack are shown as they are. Hebrew reads from right to left, with commands and sums kept left to right.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |

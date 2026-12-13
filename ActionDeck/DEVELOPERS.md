@@ -90,7 +90,11 @@ Found by testing in a live game:
 
 ## Translations
 
-`src/locales/locale/en-US.js` is the source. Text used inside a prompt must not contain `,`, `|`, `{` or `}`. Pack labels (button names, group names, check names) are not translated yet: they come from the pack.
+`src/locales/locale/en-US.js` is the source. Text used inside a prompt must not contain `,`, `|`, `{` or `}`. `npm run sync-locales` (`scripts/sync-locales.mjs`) adds missing keys to the other languages and drops keys English no longer has.
+
+The built-in packs' words (button, section, check, counter and result names) are translated by `packWord()` in `src/i18n.js`: it camel-cases the English text and looks it up under `packWords` ("Melee strikes" is `packWords.meleeStrikes`). Text with no entry, such as a row name or a GM's own pack, is shown as it is. Saved decks, packs and macro names keep the English; only what is shown changes.
+
+Every language uses the shared glossary's word for token, handout and GM (`mod-standardisation/shared-glossary.md`), the same in all of MidNiteShadow7's Mods. `tests/tools.test.mjs` fails when a language uses another of those words, leaves English text in place by mistake, or loses a key or placeholder.
 
 Hebrew reads from right to left. `buildCard`, `buildLine`, `whisperWarning`, `whisperError` and the handouts set the direction, and pass their finished HTML through `keepCodeLtr` (`src/i18n.js`), which keeps commands, sums and English left to right. It relies on `<` and `>` being escaped in text and attributes. A style that names a side goes through `sideStyle`. Other languages get nothing added.
 
@@ -100,3 +104,4 @@ Hebrew reads from right to left. `buildCard`, `buildLine`, `whisperWarning`, `wh
 - Sheet text shown in chat goes through `escapeForChat()`; text in handouts through `escapeHtml()`.
 - Every event handler is wrapped by `guarded()` in `index.js`, so one failure is logged and the sandbox keeps running.
 - Every Mod-run step checks that the player controls the character, whatever the handout shows.
+- Roll20 stops a sandbox that stays busy too long, and each `getAttrByName` takes it several milliseconds. Decks are drawn one at a time with a pause between them, and a sheet's starting values are read once (`tests/load.test.mjs`).

@@ -63,6 +63,10 @@ Checked with Playwright in game 22201231 (Jumpgate, sandbox v1.5), spec `playwri
 
 Roll20's chat drops `display:flex`, `box-sizing` and `align-items` from inline styles, so each chat button is a one-cell table of a set height inside a fixed-width cell (Blood and Honor's method), sized from the longest label once per card. Roll20's handout styles draw a white frame round every table and cell, so every button table and cell sets `border:none`. A deck handout row of five buttons fits inside the card at 4.4em a button (checked in light and dark).
 
+### Translations (12 December 2026)
+
+Checked with Playwright in game 22201231, spec `playwright-tests/tests/tools/zz-actiondeck-langs.spec.ts` (git-ignored): German, Hebrew, Japanese, French, Polish and Finnish. In each, the menu, a deck menu, the add menu, a deck in chat, the deck handout and the Help handout are translated, including the built-in packs' words; no button label breaks inside a word; Hebrew runs right to left. The game is put back to English at the end.
+
 ## Known limits
 
 - A Mod cannot put handouts into journal folders; the GM drags decks in once.
