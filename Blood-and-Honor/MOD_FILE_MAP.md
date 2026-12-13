@@ -77,3 +77,9 @@ A quick reference for where to find each feature in the source.
 | Roll20 sandbox stub    | `tests/roll20-stub.mjs`        |
 | Token and Mod builders | `tests/helpers.mjs`            |
 | The suite              | `tests/bloodandhonor.test.mjs` |
+| Refusals and replies   | `tests/replies.test.mjs`       |
+| Right-to-left Hebrew   | `tests/rtl.test.mjs`           |
+| Upkeep, damaged data   | `tests/upkeep.test.mjs`        |
+| Translations, glossary | `tests/locales.test.mjs`       |
+| Locale and coverage    | `tests/scripts.test.mjs`       |
+| Developer scripts      | `tests/tools.test.mjs`         |

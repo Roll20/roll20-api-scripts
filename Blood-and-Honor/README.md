@@ -177,9 +177,9 @@ Levels, amounts and images have their own cards and commands (`!blood level`, `!
 
 ## Languages
 
-Menus, messages and handouts come in 24 languages. Choose one with **Language** in Settings, `!blood config language <code>`, or by clicking its code in the Languages table of the **Blood and Honor - Help** handout.
+Menus, messages and handouts come in 24 languages, with one word for token, Command Deck, handout and GM in each language, the same in every MidNiteShadow7 Mod. In Hebrew, chat cards and handouts read from right to left. Choose one with **Language** in Settings, `!blood config language <code>`, or by clicking its code in the Languages table of the **Blood and Honor - Help** handout.
 
-| Code       | Language              | Native name          |
+| Code       | Language              | Own name             |
 | ---------- | --------------------- | -------------------- |
 | 🇿🇦 `af`    | Afrikaans             | Afrikaans            |
 | 🇪🇸 `ca`    | Catalan               | Català               |
@@ -210,6 +210,6 @@ Menus, messages and handouts come in 24 languages. Choose one with **Language** 
 
 - **John C.** (SplenectomY): the original Blood and Honor, 0.1 to 0.8.
 - **The Aaron**: the 0.8.1 and 0.8.2 patches.
-- **MidNiteShadow7**: version 1.0.0 and its blood images.
+- **MidNiteShadow7**: versions 1.0.0 and 1.1.0, and the blood images.
 
 For Mod authors, see `DEVELOPERS.md` for the public API.

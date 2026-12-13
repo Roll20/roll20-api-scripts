@@ -5,10 +5,11 @@
 ```bash
 npm run build -- --no-bump
 npm test
+npm run coverage   # writes coverage/lcov.info for SonarQube
 node scripts/check-locale.mjs
 ```
 
-The suite runs the built bundle in a stub of the Roll20 sandbox. It covers every 0.8 defect fixed in 1.0.0, the levels and amounts, spatter, pool and trail rules, who bleeds, colours and GM-notes words, images, clearing, undo, the page cap, the lifetime, bringing blood to the front, the watch for quiet bar changes, DeathTracker, TokenMod and SmartAoE integration, every command, the handouts, One-Click options and the public API.
+The suite runs the built bundle in a stub of the Roll20 sandbox. It covers every 0.8 defect fixed in 1.0.0, the levels and amounts, spatter, pool and trail rules, who bleeds, colours and GM-notes words, images, clearing, undo, the page cap, the lifetime, bringing blood to the front, the watch for quiet bar changes, DeathTracker, TokenMod and SmartAoE integration, every command, the handouts, One-Click options and the public API. Since 1.1.0 it also covers the welcome and ready cards, refused languages, colours and built-in JavaScript names, right-to-left Hebrew cards, damaged saved data, the developer scripts, and every translation: complete, nothing left in English by mistake, the shared glossary's words, and narrow-button labels that do not break inside a word.
 
 ## Live Tests
 
@@ -47,6 +48,8 @@ Checked on 6 December 2026 unless marked otherwise.
 - [x] Aligned buttons (1.1.0): in the menu, settings, levels, amounts, images, status, help, ready and welcome cards, the Command Deck and the Help handout's Languages table, every button is the same size as its neighbours and lines up with them; with the language set to German, long values wrap inside their buttons and every button in the column grows with them. _(9 December 2026: measured live in English and German; every grid and column has one width and one height and nothing overflows.)_
 - [x] Light and dark (1.1.0): every chat card and both handouts read correctly with Roll20's Light Mode on and off (Settings > Accessibility). _(9 December 2026: ready card, menu, status, settings, levels, amounts, images and help cards, and both handouts, in each theme.)_
 - [x] `!blood status`: **Blood by page** lists each page's count, with a note below saying what is counted and the most a page keeps.
+- [x] Hebrew (1.1.0): chat cards, warnings and errors read from right to left, labels on the right and values and buttons on the left; commands stay left to right. _(12 December 2026, in the translation checks below.)_
+- [x] Translations (1.1.0): every card and both handouts in German, Hebrew, Japanese, French, Russian, Greek and Spanish; no button label breaks inside a word, and the game is put back in English. _(12 December 2026, again after the shared-glossary words.)_
 
 ### Notes from the live tests
 

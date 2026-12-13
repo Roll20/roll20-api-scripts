@@ -56,7 +56,7 @@ node scripts/check-locale.mjs
 ```js
 {
   schemaVersion: 1,
-  version: '1.0.0',
+  version: '1.1.0',
   settings: { /* DEFAULT_SETTINGS keys */ },
   images: { spatter1: 'address' | 'off', /* … only slots that were changed */ extra: { spatter: [], pool: [] } },
   levels: [{ percent: 50, amount: 'light' }, /* one to five, highest first */],
@@ -86,7 +86,7 @@ No call throws. A bad argument gives `null`, an empty list or 0, and one line in
 
 | Call                                     | What it does                                                                                                                                 | Returns         |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| `BloodAndHonor.version`                  | The version, as text.                                                                                                                        | `'1.0.0'`       |
+| `BloodAndHonor.version`                  | The version, as text.                                                                                                                        | `'1.1.0'`       |
 | `spatter(token, { size, colour })`       | Lays a spatter at a token now. `size` is a percentage of the token's width (up to 300); `colour` a name or hex colour. Both may be left out. | graphic or null |
 | `pool(token, { colour })`                | Lays a pool under a token now.                                                                                                               | graphic or null |
 | `trail(token, points)`                   | Lays a trail along `[{x, y}, …]` in pixels; the token's last move when left out.                                                             | graphics        |
@@ -129,4 +129,6 @@ A change reported by more than one route is handled once (the last hit points ha
 
 ## Translations
 
-`en-US.js` is the source. After changing English text, translate the changed keys in every other locale and run `node scripts/check-locale.mjs`, which checks that every key is present and that placeholders (`{name}`), flags (`--sweep`) and `!blood` are kept. README changes must be carried into the `handout` section, which builds the Help handout.
+`en-US.js` is the source. After changing English text, translate the changed keys in every other locale and run `node scripts/check-locale.mjs`, which checks that every key is present and that placeholders (`{name}`), flags (`--sweep`) and `!blood` are kept. `node scripts/sync-locales.mjs --keys <key,…>` fills in reworded keys; `--dry-run` shows what it would send.
+
+Translations use the shared glossary (`mod-standardisation/shared-glossary.md`): one word for token, Command Deck, handout and GM in each language, the same in every Mod. `tests/locales.test.mjs` fails when a language uses one of the words it replaced, when a text is left in English by mistake (texts that are rightly the same as English are listed there), or when a narrow button's label would break inside a word. The handout names `Blood and Honor - Help` and `Blood and Honor - Command Deck` stay in English in every language, because the Mod finds its handouts by them. README changes must be carried into the `handout` section, which builds the Help handout.
