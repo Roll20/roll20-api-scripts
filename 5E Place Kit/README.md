@@ -42,6 +42,10 @@ This creates the GM-only **Places** macro. Put it on your macro bar.
 - Names come from the kit's own word lists and syllable rules, so now and then one will sound odd. Click 🔄 for 5 more.
 - Add your own word lists, tones, rumours, secrets or troubles from another script with `KitHooks.placeData` (see the comment at the top of PlaceKit.js).
 
+## Changelog
+### 1.0.0
+- First release.
+
 ## Credits
 Author: Emclusive. Code licence: MIT.
 This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License (https://creativecommons.org/licenses/by/4.0/legalcode). All names, word lists and tables are the kit's own.
