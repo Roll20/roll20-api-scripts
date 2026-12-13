@@ -13,11 +13,12 @@ import { fileURLToPath } from 'node:url';
 
 import { EVENT_TYPES, STEP_SPECS, stepFields } from '../src/catalogue.js';
 import { OPERATORS } from '../src/expressions.js';
+import { ID_PATTERN } from '../src/schema.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const out = path.join(__dirname, '..', 'schema', 'task-definition.schema.json');
 
-const ID = { type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$' };
+const ID = { type: 'string', pattern: ID_PATTERN.source };
 const ref = (name) => ({ $ref: `#/$defs/${name}` });
 
 /**
