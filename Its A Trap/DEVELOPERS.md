@@ -8,9 +8,9 @@
 | `src/locales/locale/*.js` | Translations. `en-US.js` is the source.                                  |
 | `src/systems/*.js`        | The built-in trap themes, one per game system.                           |
 | `tests/`                  | Node test runner suites (`*.test.mjs`), the Roll20 API stub and helpers. |
-| `scripts/`                | Build, version bump, locale sync and locale check scripts.               |
+| `scripts/`                | Build, version bump, locale sync, locale check and coverage scripts.     |
 | `ItsATrap.js`             | Generated bundle for the One-Click library. Do not edit.                 |
-| `4.0.0/ItsATrap.js`       | Generated snapshot of this version.                                      |
+| `<version>/ItsATrap.js`   | Generated snapshot of this version (`4.1.0/`, and `4.0.0/` released).    |
 | `2.0/` to `3.13.3/`       | Earlier releases by Ada Lindberg and The Aaron. Never edit them.         |
 | `script.json`             | One-Click metadata and useroptions.                                      |
 
@@ -28,40 +28,40 @@ npm run format
 
 Rollup reports two circular imports (`activation.js` ↔ `companions.js`, `activation.js` ↔ `trapEffect.js`). They only cross at call time, never at load, so they are safe.
 
-Translations: edit `en-US.js`, translate the changed keys, then run `node scripts/check-locale.mjs` (all locales) or `node scripts/check-locale.mjs de fr` (some). It checks keys, array lengths, placeholders, `--flags`, the ID keywords, and that `prompts.*` contain no `|`, `,`, `{` or `}` (they become Roll20 query prompts).
+Translations: edit `en-US.js`, translate the changed keys, then run `node scripts/check-locale.mjs` (all locales) or `node scripts/check-locale.mjs de fr` (some). It checks keys, array lengths, placeholders, `--flags`, the ID keywords, and that `prompts.*` contain no `|`, `,`, `{` or `}` (they become Roll20 query prompts). `tests/locales.test.mjs` fails on English left in a locale (unless listed as rightly the same) and on words for token, Command Deck, handout and GM other than those of the shared glossary (`mod-standardisation/shared-glossary.md`). The trap themes' texts are under `themes.*`: read them with `themeText`, `themeLabel` and the other helpers in `themes.js` when they are shown, and keep saved and compared values in English.
 
 ## Module Responsibilities
 
-| Module                                     | Responsibility                                                                                                               |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| `index.js`                                 | Startup, event registration, macro and handout install, dependency warnings, the global `ItsATrap` object and 3.x globals.   |
-| `commands.js`                              | `!itsatrap` parsing and routing; legacy 3.x commands; which commands Mods may send.                                          |
-| `menu.js`                                  | Chat cards: menu, trap list, page check, delayed traps, settings, help.                                                      |
-| `trapmaker.js`                             | TrapMaker card and every property edit, with validation before save.                                                         |
-| `queries.js`                               | Roll20 query building (`?{…}`) with safe separators.                                                                         |
-| `config.js`                                | Reading and writing trap settings in GM notes; last good settings; validation.                                               |
-| `traps.js`                                 | Finding traps; armed, disabled and naming.                                                                                   |
-| `movement.js`                              | Token moves: collisions with trigger areas and lines, stopping tokens.                                                       |
-| `geometry.js`                              | Legacy `path` and Jumpgate `pathv2`, shapes, areas, distances, sight past walls.                                             |
-| `activation.js`                            | Activations: victims, delays and pending activations, once-per-activation effects, per-target theme calls, outcomes, chains. |
-| `trapEffect.js`                            | `TrapEffect`, the 3.x object themes receive, plus `reportOutcome`.                                                           |
-| `effects.js`                               | Sound, FX, areas of effect, KABOOM, TokenMod, API commands and keywords.                                                     |
-| `scenery.js`                               | Hide, show and side changes on other tokens, and undoing them.                                                               |
-| `reveal.js`                                | Moving traps, artwork and trigger geometry to visible layers, and back.                                                      |
-| `detection.js`                             | Passive searches, spotted marks, reset detection.                                                                            |
-| `rearm.js`                                 | Re-arm and recreate.                                                                                                         |
-| `companions.js`                            | TaskAutomation, Condition Tracker and Locksmith adapters.                                                                    |
-| `events.js`                                | `activated` and `outcome` listeners.                                                                                         |
-| `themes.js`                                | `TrapTheme`, `D20TrapTheme`, `D20TrapTheme4E`, the default theme, `reportD20` and `reportPlain`.                             |
-| `registry.js`                              | Theme registration and the Trap theme setting: Auto, None or a built-in theme, installed when first chosen.                  |
-| `builtins.js`, `systems/*.js`              | The eight built-in themes and the Mods they need; `useChosenTheme` at start-up and when the setting changes.                 |
-| `dice.js`                                  | Dice expression checks and rolls.                                                                                            |
-| `checks.js`                                | `!itsatrap check`: missing lines, shapes and tokens.                                                                         |
-| `state.js`                                 | Persistent state, settings, One-Click options, recent activations.                                                           |
-| `journals.js`                              | Help and Command Deck handouts.                                                                                              |
-| `ready.js`                                 | The welcome card and the optional ready card at start (`showReadyMessage`).                                                  |
-| `chat.js`, `announce.js`, `diagnostics.js` | Cards, whispers, the 3.x `Chat` object, problem reports.                                                                     |
-| `i18n.js`, `constants.js`, `utils.js`      | Translation lookup, constants, helpers.                                                                                      |
+| Module                                     | Responsibility                                                                                                                                                           |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `index.js`                                 | Startup, event registration, macro and handout install, dependency warnings, the global `ItsATrap` object and 3.x globals.                                               |
+| `commands.js`                              | `!itsatrap` parsing and routing; legacy 3.x commands; which commands Mods may send.                                                                                      |
+| `menu.js`                                  | Chat cards: menu, trap list, page check, delayed traps, settings, help.                                                                                                  |
+| `trapmaker.js`                             | TrapMaker card and every property edit, with validation before save.                                                                                                     |
+| `queries.js`                               | Roll20 query building (`?{…}`) with safe separators.                                                                                                                     |
+| `config.js`                                | Reading and writing trap settings in GM notes; last good settings; validation.                                                                                           |
+| `traps.js`                                 | Finding traps; armed, disabled and naming.                                                                                                                               |
+| `movement.js`                              | Token moves: collisions with trigger areas and lines, stopping tokens.                                                                                                   |
+| `geometry.js`                              | Legacy `path` and Jumpgate `pathv2`, shapes, areas, distances, sight past walls.                                                                                         |
+| `activation.js`                            | Activations: victims, delays and pending activations, once-per-activation effects, per-target theme calls, outcomes, chains.                                             |
+| `trapEffect.js`                            | `TrapEffect`, the 3.x object themes receive, plus `reportOutcome`.                                                                                                       |
+| `effects.js`                               | Sound, FX, areas of effect, KABOOM, TokenMod, API commands and keywords.                                                                                                 |
+| `scenery.js`                               | Hide, show and side changes on other tokens, and undoing them.                                                                                                           |
+| `reveal.js`                                | Moving traps, artwork and trigger geometry to visible layers, and back.                                                                                                  |
+| `detection.js`                             | Passive searches, spotted marks, reset detection.                                                                                                                        |
+| `rearm.js`                                 | Re-arm and recreate.                                                                                                                                                     |
+| `companions.js`                            | TaskAutomation, Condition Tracker and Locksmith adapters.                                                                                                                |
+| `events.js`                                | `activated` and `outcome` listeners.                                                                                                                                     |
+| `themes.js`                                | `TrapTheme`, `D20TrapTheme`, `D20TrapTheme4E`, the default theme, `reportD20`, `reportPlain`, and the themes' translated texts (`themeText`, `themeLabel`, `themeCaps`). |
+| `registry.js`                              | Theme registration and the Trap theme setting: Auto, None or a built-in theme, installed when first chosen.                                                              |
+| `builtins.js`, `systems/*.js`              | The eight built-in themes and the Mods they need; `useChosenTheme` at start-up and when the setting changes.                                                             |
+| `dice.js`                                  | Dice expression checks and rolls.                                                                                                                                        |
+| `checks.js`                                | `!itsatrap check`: missing lines, shapes and tokens.                                                                                                                     |
+| `state.js`                                 | Persistent state, settings, One-Click options, recent activations.                                                                                                       |
+| `journals.js`                              | Help and Command Deck handouts.                                                                                                                                          |
+| `ready.js`                                 | The welcome card and the optional ready card at start (`showReadyMessage`).                                                                                              |
+| `chat.js`, `announce.js`, `diagnostics.js` | Cards, whispers, the 3.x `Chat` object, problem reports.                                                                                                                 |
+| `i18n.js`, `constants.js`, `utils.js`      | Translation lookup, constants, helpers.                                                                                                                                  |
 
 ## Trap Settings
 
@@ -74,7 +74,7 @@ Each trap keeps its settings as JSON in its GM notes, as 3.x did, so going back 
 ```
 {
   schemaVersion, version,
-  settings: { language, announcer, indicator, indicatorColour, maxChainDepth, outcomeTimeout, diagnostics, restartDelayed },
+  settings: { language, theme, announcer, indicator, indicatorColour, maxChainDepth, outcomeTimeout, diagnostics, restartDelayed, showReadyMessage },
   noticedTraps: { <trapId>: true },
   userOptions: { announcer, revealTrapsToMap },   // 3.x
   lastGood: { <trapId>: '<json>' },

@@ -228,7 +228,7 @@ A theme reports a result by calling `effect.reportOutcome(result)` on the TrapEf
 
 ## Languages
 
-Chat cards and handouts are in 24 languages. Choose one with **Language** in the settings, `!itsatrap lang <code>`, or by clicking its code in the Languages table of the **It's a Trap! - Help** handout. The handouts are rebuilt in the new language.
+Chat cards and handouts are in 24 languages, and so are the trap themes' TrapMaker rows, choices and cards; choices are still saved in English, so traps work in any language. Choose one with **Language** in the settings, `!itsatrap lang <code>`, or by clicking its code in the Languages table of the **It's a Trap! - Help** handout. The handouts are rebuilt in the new language. A code It's a Trap! doesn't have is refused. Hebrew cards and handouts read from right to left.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |

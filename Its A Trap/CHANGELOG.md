@@ -6,9 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 Ada Lindberg wrote versions 2.0 to 3.13.1; later changes and contributions by others are credited in their entries. The entries up to 3.13.3 are rebuilt from the version folders, the commit history and the update notes in the 3.x README.
 
-## [4.1.0] - 2026-12-09
+## [4.1.0] - 2026-12-13
 
-It's a Trap! gets the house look shared by MidNiteShadow7's Mods (an optional ready message and language buttons in the Help handout), fixes for dice expressions and a typo, and a code-quality pass.
+It's a Trap! gets the house look shared by MidNiteShadow7's Mods (an optional ready message and language buttons in the Help handout), trap themes in the game's language with every translation reviewed, right-to-left Hebrew cards, many bug fixes in the built-in themes, and a code-quality pass.
 
 ### Added
 
