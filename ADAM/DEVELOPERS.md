@@ -63,6 +63,8 @@ npm run format             # format the sources with Prettier
 
 ## Locale Translations
 
+Translations are written and reviewed by hand (Claude is the translator for this Mod), changing only the keys that changed. Each language uses the shared glossary words for token, handout and GM (`mod-standardisation/shared-glossary.md`). `tests/locales.test.mjs` fails when a language is missing a key, changes a placeholder or command, leaves English by mistake, uses a word the glossary rules out, or puts vowel points in Hebrew.
+
 Run `npm run sync-locales` for incremental locale updates or `npm run regenerate-locales` to retranslate everything. Both commands support targeting a single locale with `-- --locale=<code>` or a positional locale argument (for example `npm run sync-locales -- --locale=es` or `npm run regenerate-locales uk`).
 
 Both commands prompt for confirmation before making translation requests. Use `-- --yes` (or `-y`) to skip the prompt in automated/non-interactive runs.
@@ -87,6 +89,12 @@ Estimated timing shown before confirmation:
 | `src/tokenState.js` | Token state updates (idle/combat/walk/etc.)                  |
 | `src/animation.js`  | Animated token side switching via profile mappings           |
 | `src/menu.js`       | Whispered control deck renderer                              |
+| `src/config.js`     | `--config` options, settings card, One-Click options         |
+| `src/profiles.js`   | `--profile` subcommands and the draft workflow               |
+| `src/handouts.js`   | GM-only Help handout and its Languages table                 |
+| `src/ready.js`      | Welcome card and optional ready card                         |
+| `src/i18n.js`       | Translation lookup, locale names, right-to-left detection    |
+| `src/locales/`      | Locale list (`metadata.js`) and one file per language        |
 | `src/easter.js`     | Easter egg detection and response whispers                   |
 | `src/help.js`       | Help text, version, credits                                  |
 | `src/commands.js`   | Main command router (!adam and !simon)                       |
@@ -95,9 +103,9 @@ Estimated timing shown before confirmation:
 ## Adding a New State
 
 1. Add it to `ALLOWED_STATES` in `src/constants.js`.
-2. Add a label to `STATE_LABELS` in `src/menu.js`.
+2. Add its label as `menu.states.<state>` in `src/locales/locale/en-US.js` and in every other locale (the locales test fails if one is missing).
 3. Optionally add an action alias in `ACTION_STATE_MAP` in `src/constants.js`.
-4. Run `npm run build`.
+4. Run `npm run build -- --no-bump` and `npm test`.
 
 ## Adding a New Easter Egg
 
@@ -152,10 +160,14 @@ Profile structure stored in `state.ADAM.profiles`:
 
 Side numbers are 1-based. Profiles without `ownerId` are global (GM-created). Profiles with `ownerId` are personal and can only be modified by that player or a GM.
 
+## Tests
+
+`npm test` runs every `tests/*.test.mjs` file against the built `ADAM.js` in a small Roll20 stand-in (`tests/roll20-stub.mjs`), so build first. `npm run coverage` does the same and writes `coverage/lcov.info` for SonarQube.
+
 ## Typical Workflow
 
 1. Edit files in `src/`.
-2. Run `npm run build`.
+2. Run `npm run build` (or `npm run build -- --no-bump` while a version is unreleased) and `npm test`.
 3. Open `ADAM.js`, copy full content.
 4. Paste into Roll20 Mod (API) Scripts panel.
 5. Save and restart sandbox.

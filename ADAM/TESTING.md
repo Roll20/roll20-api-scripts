@@ -8,6 +8,8 @@
 - [ ] One-Click options (grid size, move distance, auto-face, humour, language, show ready message) are applied after a restart; an unticked checkbox counts as off.
 - [ ] Every card and the handout read well in Roll20 Settings > Accessibility light and dark modes.
 - [ ] In every card and the Help handout the buttons are the same size and line up: every button in a grid has the same height and width, long labels wrap rather than being cut short, the settings switches form one straight column, and the language buttons are one width.
+- [ ] `!adam --config language he`: cards and the Help handout read right to left; the compass and commands stay left to right. Put it back with `!adam --config language en-US`.
+- [ ] Damaged saved data (for example `state.ADAM.settings.gridSize = "abc"` from a helper script, then restart): A.D.A.M. starts, uses the default, and the API console says so; replaced parts are kept in `state.ADAM.damaged`.
 - [ ] `!adam --help` whispers help to sender.
 - [ ] `!adam --version` whispers version info.
 - [ ] `!adam --credits` whispers credits.
@@ -59,6 +61,7 @@
 - [ ] `!adam --config language invalid` → error whispered; language unchanged.
 - [ ] `!adam --config profile-creation-mode all-users` → success whispered; setting shown in config card.
 - [ ] `!adam --config profile-creation-mode bad-value` → error whispered.
+- [ ] `!adam --config grid-size 5` and `!adam --config move-distance 50` → refused with the allowed range.
 - [ ] `!adam --config reset` restores all defaults, shows updated settings.
 
 ## Profiles

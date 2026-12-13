@@ -97,8 +97,8 @@ Anyone can view the settings; only the GM can change them. The GM's settings car
 
 | Setting                 | Default | Description                                                                                  |
 | ----------------------- | ------- | -------------------------------------------------------------------------------------------- |
-| `grid-size`             | 70      | Pixels per grid square                                                                       |
-| `move-distance`         | 1       | Squares per move step                                                                        |
+| `grid-size`             | 70      | Pixels per grid square, 10 to 1000                                                           |
+| `move-distance`         | 1       | Squares per move step, 1 to 20                                                               |
 | `auto-face`             | on      | Rotate token toward movement direction                                                       |
 | `humour`                | on      | Enable easter egg responses                                                                  |
 | `language`              | en-US   | Language of chat messages and the Help handout (see [Languages](#languages))                 |
@@ -224,7 +224,7 @@ Humour responses can be disabled with `!adam --config humour off`.
 
 ## Languages
 
-Chat messages, the command reference and the Help handout come in 24 languages; the commands themselves are typed in English in every language. Choose one with `!adam --config language <code>`, the **Language** One-Click option, or by clicking its code in the Languages table of the **ADAM - Help** handout.
+Chat messages, the command reference and the Help handout come in 24 languages; the commands themselves are typed in English in every language. Choose one with `!adam --config language <code>`, the **Language** One-Click option, or by clicking its code in the Languages table of the **ADAM - Help** handout. In Hebrew the cards and the handout read right to left; the compass and the commands stay left to right.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |
