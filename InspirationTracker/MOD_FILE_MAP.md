@@ -75,12 +75,15 @@ Where to look for each part of the Mod. Line numbers drift; search for the funct
 
 ## State, Settings and Text
 
-| What                      | Where                                                             |
-| ------------------------- | ----------------------------------------------------------------- |
-| Defaults and option lists | `src/constants.js`                                                |
-| Setting validation        | `src/state.js` `validateConfigValue`                              |
-| 0.1.x migration           | `src/state.js` `convertLegacyConfig`, `initialiseState`           |
-| One-Click useroptions     | `src/state.js` `applyGlobalConfig`                                |
-| Last known values         | `src/state.js` `getKnown`, `setKnown`                             |
-| Undo and offers           | `src/state.js` `pushUndo`, `takeUndo`, `createOffer`, `takeOffer` |
-| English text              | `src/locales/locale/en-US.js`                                     |
+| What                      | Where                                                                |
+| ------------------------- | -------------------------------------------------------------------- |
+| Defaults and option lists | `src/constants.js`                                                   |
+| Setting validation        | `src/state.js` `validateConfigValue`                                 |
+| 0.1.x migration           | `src/state.js` `convertLegacyConfig`, `initialiseState`              |
+| One-Click useroptions     | `src/state.js` `applyGlobalConfig`                                   |
+| Last known values         | `src/state.js` `getKnown`, `setKnown`                                |
+| Undo and offers           | `src/state.js` `pushUndo`, `takeUndo`, `createOffer`, `takeOffer`    |
+| English text              | `src/locales/locale/en-US.js`                                        |
+| Pool IDs from names       | `src/state.js` `poolId`                                              |
+| Right-to-left (Hebrew)    | `src/i18n.js` `isRtl`, `getDirectionStyle`; `src/chat.js` `directed` |
+| Translation checks        | `tests/locales.test.mjs`, `tests/handouts.test.mjs`                  |

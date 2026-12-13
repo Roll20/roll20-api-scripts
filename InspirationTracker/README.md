@@ -75,7 +75,7 @@ With **Sheet resource box**, a character whose sheet has no box with that name u
 
 ### More pools
 
-Click **Pools** (`!inspiration pools`) to rename the default pool, set its cost and maximum, or add more pools, each with its own name, cost, maximum and token marker. Other pools are used from their **Party** button, or by adding `--pool <name>` to a command: `!inspiration give 2 --pool "Hero Points"`. They work whatever Tracking is set to, so a game can use the D&D inspiration box and a pool of luck side by side.
+Click **Pools** (`!inspiration pools`) to rename the default pool, set its cost and maximum, or add more pools (up to eight in all), each with its own name, cost, maximum and token marker. A pool's name can be in any script, such as Greek, Cyrillic, Hebrew or Japanese. Other pools are used from their **Party** button, or by adding `--pool <name>` to a command: `!inspiration give 2 --pool "Hero Points"`. They work whatever Tracking is set to, so a game can use the D&D inspiration box and a pool of luck side by side.
 
 ### Bardic Inspiration
 
@@ -147,7 +147,7 @@ Players can use `!inspiration`, `spend`, `boost`, `party` and `help`.
 
 ## Languages
 
-Menus, cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!inspiration set language <code>`, or by clicking its code in the Languages table of the **InspirationTracker - Help** handout.
+Menus, cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!inspiration set language <code>`, or by clicking its code in the Languages table of the **InspirationTracker - Help** handout. In Hebrew, cards and handouts read from right to left, with commands kept left to right. Each language uses the same words for token, Command Deck, handout and GM as MidNiteShadow7's other Mods. The handouts keep their English names in every language, so they can always be found.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |

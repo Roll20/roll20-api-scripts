@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.1.0] - 2026-12-09
+## [1.1.0] - 2026-12-13
 
 InspirationTracker gets the house look shared by MidNiteShadow7's Mods: an optional ready message, language buttons in the Help handout and the Mod icon on every chat card.
 
@@ -15,6 +15,7 @@ InspirationTracker gets the house look shared by MidNiteShadow7's Mods: an optio
 - **Language buttons** in the Help handout: each code in the Languages table switches InspirationTracker to that language; the language in use is highlighted.
 - The InspirationTracker icon at the left of every chat card's header (handouts already show it as their Journal icon).
 - The how-to video and a Languages table in the README.
+- In Hebrew, chat cards and handouts read from right to left.
 
 ### Changed
 
@@ -23,18 +24,18 @@ InspirationTracker gets the house look shared by MidNiteShadow7's Mods: an optio
 - The Mod no longer whispers the GM a card at every start; turn on **Show the ready message at load** to keep one.
 - The settings card has a Start-up group for the new setting.
 - Buttons are the same size and line up. Each button is drawn by its table cell, so every button in a row has the same height, set from the longest label on the card. Setting and pool buttons form one fixed-width column at the right, and long values wrap inside the button rather than being cut short. Button grids have equal columns. The Command Deck's buttons sit in a grid of four, and the Help handout's language buttons share one width.
+- Every translation has been read through and corrected, with shorter labels for buttons that broke in the middle of a word.
+- Each language now uses the same word for token, Command Deck, handout and GM as MidNiteShadow7's other Mods, and the Command Deck's heading is translated (German and Dutch keep Command Deck). In Catalan a token is now a fitxa and a character sheet a full.
 - Announcement cards no longer show the inspiration picture from 0.1.x beside the text; the icon in the card's header takes its place.
 
 ### Fixed
 
 - Unticking **Players see the party overview** (or any checkbox) on the Mod's page in the API Scripts screen now turns that setting off. An unticked box came through empty and was ignored, so the setting stayed on.
 - When a character's sheet refuses a change, the choice to pass Heroic Inspiration on, and the GM's **Undo** button, can now be used again. They were used up by the failed try.
-- In Hebrew, chat messages read from right to left. Sentences mixing Hebrew with numbers or English came out in the wrong order. Values and buttons now sit on the left, opposite their labels, commands stay left to right, and the Help handout's table headings sit over their columns.
+- In Hebrew, sentences mixing Hebrew with numbers or English came out in the wrong order. Values and buttons now sit on the left, opposite their labels, commands stay left to right, and the Help handout's table headings sit over their columns.
 - Long commands in the Help handout now wrap. They pushed their descriptions out of the dark box, where light mode showed them as pale text on white.
 - `!inspiration set language` no longer accepts words such as `constructor`, which are not languages.
 - A points pool can now be named in Greek, Cyrillic, Hebrew, Japanese, Korean, Chinese or any other script. Such names were refused, as only Latin letters and digits counted. Existing pools keep their IDs.
-- Every translation has been read through and corrected, with shorter labels for buttons that broke in the middle of a word.
-- Each language now uses the same word for token, Command Deck, handout and GM as the other Mods. In Catalan a token is now a fitxa and a character sheet a full.
 
 ## [1.0.0] - 2026-11-19
 
