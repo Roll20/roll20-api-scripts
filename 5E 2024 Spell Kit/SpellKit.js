@@ -6,7 +6,7 @@
 // own campaign macros (start with # to force that). Books are stored in the script's state, not on sheets.
 // Reads @{selected|spell_attack_bonus}, spell_save_dc, pb and level (D&D 5E 2024 sheet).
 // Needs TokenMod for the dots, concentration marker, light and HP buttons.
-// Version 1.0.0
+// Version 1.1.0
 //
 // This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of
 // the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the
@@ -170,8 +170,28 @@ on('ready', function () {
     var shape = self ? 'self' + n : k === 'cylinder' ? 'cyl' + n : k === 'cube' ? 'sphere' + Math.round(n / 2) : k + n;
     return '\n!fx card area ' + ty + ' ' + rng + ' ' + shape + ' sel ' + (self ? 'sel' : AIM);
   }
+  // Buff spells that land on a creature: a button asks which one and marks it (the condition it gives, else the spell-effect marker).
+  var SCOND = { Blinded: 'bleeding-eye', Charmed: 'chained-heart', Deafened: 'edge-crack', Frightened: 'screaming', Grappled: 'grab', Incapacitated: 'interdiction', Invisible: 'ninja-mask',
+    Paralyzed: 'padlock', Petrified: 'white-tower', Poisoned: 'chemical-bolt', Prone: 'arrowed', Restrained: 'fishing-net', Stunned: 'pummeled', Unconscious: 'sleepy' };
+  function buffMark(o) {
+    var R = String(o.range || '').replace(/^.*·\s*/, ''), e = String(o.effect || ''), re = new RegExp('\\b(' + Object.keys(SCOND).join('|') + ')\\b', 'g'), m;
+    if (!R || /^Self/i.test(R) || o.area || !o.dur || /^Instantaneous/i.test(o.dur)) return '';
+    if (/^(An? (sound|object|spectral|minor|small)\b|An? \d+-f(oo)?t)/i.test(e)) return '';
+    while ((m = re.exec(e))) if (!/(immune to|can.t be|cannot be|isn.t|aren.t|against being|suppress(es)?|not)\s+(the\s+)?$/i.test(e.slice(0, m.index))) return SCOND[m[1]];
+    return 'aura';
+  }
+  var TGTMK = '!token-mod --ignore-selected --ids &#64;{target|token_id} --set statusmarkers|';
   function idOf(name) { return name.replace(/[^A-Za-z0-9 ]/g, '').trim().replace(/\s+/g, '-'); }
   var list = [], byNorm = {}, byLevel = {};
+  // "!kitroll" effects key: delivery:type:range (area spells keep their own "!fx card area" line).
+  function fxKeyS(kind, o) {
+    var R = String(o.range || ''), m = /(\d+)\s*ft/.exec(R), mi = /(\d+)\s*mile/.exec(R), melee = /^Touch|Self \(melee/i.test(R.replace(/^.*·\s*/, ''));
+    var ty = String(o.type || '').toLowerCase().split(/[^a-z]/)[0], rng = m ? +m[1] : mi ? +mi[1] * 5280 : 0;
+    if (kind === 'heal') return 'heal::0';
+    if (!ty || (kind === 'save' && o.area)) return '';
+    return (kind === 'atk' ? (melee ? 'melee' : 'missile') : kind === 'auto' ? 'darts' : 'target') + ':' + ty + ':' + rng;
+  }
+  var RES = {}, SPINFO = {};
   S.forEach(function (s) {
     var name = s[5].name || s[0], lvl = s[1], cast = s[2], kind = s[3], o = s[5], id = idOf(s[0]);
     var classes = s[4].split(' ').map(function (c) { return CLS[c] || c; }).join(', ');
@@ -219,6 +239,8 @@ on('ready', function () {
     if (o.conc) btns.push('[⏱️ Drop concentration](' + SEL + 'statusmarkers|-stopwatch)');
     if (o.light) btns.push('[🌑 Put the light out](' + SEL + LIGHTOFF + ')');
     if (o.extraBtn) btns.push(o.extraBtn);
+    var bmk = kind === 'buff' ? buffMark(o) : '';
+    if (bmk) btns.push('[🏷️ Mark a creature](' + TGTMK + bmk + ') [❎ Unmark](' + TGTMK + '-' + bmk + ')');
     if (btns.length) f.push(['Options', btns.join(' ')]);
     f.push(['⏱️ Used', dot[1] + undo]);
     var act = card('✨ ' + name, f) + fxLine(kind, o);
@@ -226,6 +248,26 @@ on('ready', function () {
     var set = marks.map(function (m) { return 'statusmarkers|' + m; });
     if (o.light) set.push(LIGHTON);
     if (set.length) act += '\n!token-mod --set ' + set.join(' ');
+    // With the Core Kit: attack, save, dart and healing spells send their rolls in one "!kitroll" line instead (RES), and the
+    // resolver posts the card (SPINFO holds its text). Without it, install keeps the card above.
+    if (kind === 'atk' || kind === 'auto' || kind === 'save' || kind === 'heal') {
+      var noDmgSave = kind === 'save' && !o.dmg, KEEP = { Spell: 1, Classes: 1, Source: 1, Trigger: 1, Area: 1, Effect: !noDmgSave, 'Higher levels': 1, Slot: 1, Options: 1, '⏱️ Used': 1 };
+      // rep: a pack spell whose short text leaves out its repeat save ('end' or 'start' of each of the creature's turns).
+      var repTxt = o.rep ? ' It repeats the save at the ' + (o.rep === 'start' ? 'start' : 'end') + ' of each of its turns.' : '';
+      SPINFO[id] = { title: '✨ ' + name, rows: f.filter(function (x) { return KEEP[x[0]]; }).map(function (x) { return x[0] === 'Effect' && repTxt ? [x[0], x[1] + repTxt] : x; }),
+        onFail: noDmgSave ? (o.effect || '') + repTxt : undefined, onSave: noDmgSave ? 'No effect.' : undefined };
+      var ty = String(o.type || '').replace(/[()\[\]|—]/g, '').trim().replace(/[\s,]+/g, '-'), fk = fxKeyS(kind, o), line;
+      if (kind === 'atk') {
+        var many = o.rows || o.beams, cnt = o.beams ? TIER : many ? ((/\(= \[\[(.*?)\]\]\)/.exec(o.effect || '') || [])[1] || '') : '';
+        var dm = o.beams ? '[[1d10]]' : many ? dice(o.dmg, '', 1) : dice(o.dmg, o.up, lvl, o.mod ? MOD : ''), cm = o.beams ? '[[1d10]]' : many ? dice(o.dmg, '', 1) : dice(o.dmg, o.up, lvl);
+        line = 'atk @{selected|token_id} @{target|token_id} atk=[[' + ROLL + ' + ' + SA + ']] dmg=' + dm + ':' + ty + ' crit=' + cm + ':' + ty + (cnt ? ' n=[[' + cnt + ']]' : '');
+      } else if (kind === 'auto') {
+        line = 'auto @{selected|token_id} @{target|token_id} n=[[' + ((/\(= \[\[(.*?)\]\]\)/.exec(o.effect || '') || [])[1] || '3') + ']] dmg=[[1d4 + 1]]:' + ty;
+      } else if (kind === 'save') {
+        line = 'save @{selected|token_id} @{target|' + (o.area ? 'First creature|' : '') + 'token_id} dc=[[' + DC + ']] ab=' + o.save + (o.half ? ' half=1' : '') + (o.area ? ' area=1' : '') + (o.dmg ? ' dmg=' + dice(o.dmg, o.up, lvl) + ':' + ty : '');
+      } else line = 'heal @{selected|token_id} @{target|Heal who|token_id} heal=' + dice(o.dmg, o.up, lvl, MOD);
+      RES[id] = '!kitroll ' + line + ' ref=spell:' + id + (fk ? ' fx=' + fk : '') + (kind === 'save' && o.area ? fxLine(kind, o) : '') + act.slice(act.indexOf('\n!spellkit spend') >= 0 ? act.indexOf('\n!spellkit spend') : act.indexOf('\n!token-mod') >= 0 ? act.indexOf('\n!token-mod') : act.length);
+    }
     list.push({ name: id, action: act });
     byNorm[norm(s[0])] = { id: id, name: name, lvl: lvl, cast: s[2] };
     if (o.name) byNorm[norm(o.name)] = byNorm[norm(s[0])];
@@ -328,8 +370,9 @@ on('ready', function () {
   function install(playerid) {
     var ch = findObjs({ _type: 'character', name: KIT })[0];
     if (!ch) ch = createObj('character', { name: KIT, controlledby: 'all', inplayerjournals: 'all' });
-    var made = 0, updated = 0;
-    list.forEach(function (a) {
+    var made = 0, updated = 0, useRes = typeof KitHooks.resolve === 'function';   // the Core Kit resolves cards against their target
+    list.forEach(function (a0) {
+      var a = { name: a0.name, action: useRes && RES[a0.name] ? RES[a0.name] : a0.action };
       var ex = findObjs({ _type: 'ability', _characterid: ch.id, name: a.name })[0];
       if (ex) { if (ex.get('action') !== a.action) { ex.set('action', a.action); updated++; } }
       else { createObj('ability', { characterid: ch.id, name: a.name, action: a.action, istokenaction: false }); made++; }
@@ -342,6 +385,14 @@ on('ready', function () {
     } else m.set({ action: BOOKCMD, istokenaction: true, visibleto: 'all' });
     sendChat('Spell Kit', '/w gm &{template:default} {{name=✨ Spell Kit installed}} {{Spells=' + S.length + ' (' + list.length + ' abilities: ' + made + ' new, ' + updated + ' updated)}} {{Button=' + note + '}} {{Catalog=[📚 All spells](~' + KIT + '|Catalog)}}');
   }
+
+  // For the Core Kit's resolver: the card text of a resolved spell card (rows filled with the caster's values).
+  KitHooks.cardInfo = KitHooks.cardInfo || {};
+  KitHooks.cardInfo.spell = function (id, tokId) {
+    var inf = SPINFO[id], tok = getObj('graphic', tokId);
+    if (!inf) return null;
+    return { title: inf.title, rows: KitHooks.infoRows ? KitHooks.infoRows(inf.rows, tok) : inf.rows, onFail: inf.onFail, onSave: inf.onSave };
+  };
 
   // For the NPC Kit: casting details by spell name (Detailed NPC sheets show them on each Spell).
   KitHooks.spellData = {};

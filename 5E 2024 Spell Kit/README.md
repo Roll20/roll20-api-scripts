@@ -4,6 +4,8 @@ Clickable spell cards for fifth-edition (2024 rules) casters, plus a 📜 **Spel
 
 ## Contents (72 spells)
 - **Spells:** cantrips and levels 1–3 from the free rules (SRD 5.2), covering every caster class.
+- **With the Core Kit installed, spells resolve against their target:** attack spells roll against its AC (Hit / Miss / Critical); save spells roll its saving throw for it (Saved / Failed) and apply full, half or no damage; darts always hit. Area spells roll the damage once, and **🎯 Next creature** rolls each other creature's save against it. Rays, beams and darts get **🎯 Next** for each one. Without the Core Kit, the four templates below are used.
+- **Buff spells that land on a creature** (Bless, Hunter's Mark, Invisibility, Haste…) have a 🏷️ **Mark a creature** button: click it, click the creature, and it gets the marker (Invisible for Invisibility, the ✨ spell-effect marker otherwise). ❎ Unmark takes it off.
 - **Four card templates:**
   - **Spell attack:** click a target, see its AC, roll with Normal / Advantage / Disadvantage, damage, and a 💥 Deduct HP button.
   - **Saving throw:** save type and DC, damage (half or none on a success), and a Deduct HP button with a "Half — saved" option.
@@ -64,6 +66,7 @@ SpellKitPacks.push({ name: 'House Spells', spells: [
   - `range`, `area`, `dur`, `conc` (1), `effect`, `upText`.
   - `dmg` (`NdM`) and `type`.
   - `up`: dice added per slot above the spell's level. Cantrips scale on their own.
+  - `rep`: `'end'` or `'start'` when a failed save is repeated at the end or start of each of the creature's turns (with the Core Kit, the save then rolls itself).
   - `save` (`STR`…`CHA`) and `half` (1 = half on a success).
   - `src`: the source shown on the card (defaults to the pack name).
 - Load order doesn't matter. The console shows `packs: House Spells (2)`. Run `!spellkit install` again after adding a pack.
