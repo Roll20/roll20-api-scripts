@@ -6,9 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 Dates for 1.2.0 to 1.6.1 are the dates of the commits that added each version to the Roll20 Mod repository.
 
-## [2.6.0] - 2026-12-09
+## [2.6.0] - 2026-12-13
 
-HealthColors gets the house look shared by MidNiteShadow7's Mods, speaks 24 languages, gains an optional ready message and fixes eight long-standing bugs.
+HealthColors gets the house look shared by MidNiteShadow7's Mods, speaks 24 languages, gains an optional ready message and fixes fourteen bugs, most of them long-standing.
 
 ### Added
 

@@ -102,8 +102,10 @@ This checklist validates `HealthColors.js` in a live Roll20 VTT game before rele
 4. Run `!aura palette colorblind`.
    - Expected: Tokens refresh immediately with cyan / orange / magenta; `!aura palette default` restores green / yellow / red.
 5. Run `!aura size 3` and `!aura size 0.35`.
-   - Expected: Aura radius changes on the next refresh; the menu shows the new value.
-6. On a character sheet, set the `USECOLOR` attribute to `NO`.
+   - Expected: Aura radius changes on the next refresh; the menu shows the new value. `!aura size 0,5` (decimal comma) sets 0.5.
+6. Run `!aura size -3`, `!aura opacity 0` and `!aura gmpc maybe`.
+   - Expected: Each is refused with what was wrong, the values allowed and the value kept; no "updating tokens" line and no menu follow, and nothing changes.
+7. On a character sheet, set the `USECOLOR` attribute to `NO`.
    - Expected: That character's tokens stop being coloured; `YES` (or deleting the attribute) restores it.
 
 ## PC / NPC Toggles and Nameplates
