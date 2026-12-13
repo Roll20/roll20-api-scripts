@@ -561,7 +561,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: '語言',
-      body: 'TokenController 已翻譯成以下語言。請在「語言」設定中選擇。',
+      body: 'TokenController 已翻譯成以下語言。請在「語言」設定中選擇。 你也可以點選下方的代碼切換到該語言。你輸入的字詞，例如指令和設定值，在每種語言中都維持英文。',
       colCode: '代碼',
       colName: '語言',
       colNative: '原文名稱',

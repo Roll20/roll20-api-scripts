@@ -17,7 +17,7 @@ A quick reference for where to find each feature in the source.
 | Task                                 | File              | Key function                                                             |
 | ------------------------------------ | ----------------- | ------------------------------------------------------------------------ |
 | Handle chat input (GM only)          | `src/commands.js` | `handleInput`                                                            |
-| Route `!tokencontroller` subcommands | `src/commands.js` | `routeCommand`                                                           |
+| Route `!tokencontroller` subcommands | `src/commands.js` | `routeCommand`, `SUBCOMMANDS`                                            |
 | v4 `!tc` / `!token-control` commands | `src/legacy.js`   | `translateLegacy`                                                        |
 | Split words, keeping "quoted" names  | `src/utils.js`    | `tokenize`                                                               |
 | Sort the selection                   | `src/commands.js` | `readSelection`                                                          |
@@ -92,18 +92,20 @@ A quick reference for where to find each feature in the source.
 
 ## State, Settings and Text
 
-| Task                      | File                          | Key function                                        |
-| ------------------------- | ----------------------------- | --------------------------------------------------- |
-| Load and migrate state    | `src/state.js`                | `initialiseState`, `migrateState`, `migrateV4`      |
-| Validate settings         | `src/state.js`                | `validateConfigValue`, `mergeConfig`                |
-| Validate route options    | `src/state.js`                | `validateRouteOption`, `normaliseRoute`             |
-| One-Click useroptions     | `src/state.js`                | `applyGlobalConfig`                                 |
-| `set` command             | `src/commands.js`             | `commandSet`                                        |
-| Handouts                  | `src/journals.js`             | `installHandouts`, `buildHelpHtml`, `buildDeckHtml` |
-| Remove the v4 usage guide | `src/journals.js`             | `removeLegacyHandout`                               |
-| Chat cards and errors     | `src/chat.js`                 | `whisper`, `whisperError`, `whisperWarning`         |
-| Aligned buttons           | `src/chat.js`                 | `button`, `buildButtonGrid`, `buildButtonRows`      |
-| Welcome and ready cards   | `src/ready.js`                | `sendStartMessage`                                  |
-| Language switch buttons   | `src/journals.js`             | `buildLocaleButton`                                 |
-| Translations              | `src/i18n.js`                 | `t`, `tRaw`                                         |
-| English text              | `src/locales/locale/en-US.js` |                                                     |
+| Task                         | File                          | Key function                                        |
+| ---------------------------- | ----------------------------- | --------------------------------------------------- |
+| Load and migrate state       | `src/state.js`                | `initialiseState`, `migrateState`, `migrateV4`      |
+| Validate settings            | `src/state.js`                | `validateConfigValue`, `mergeConfig`                |
+| Validate route options       | `src/state.js`                | `validateRouteOption`, `normaliseRoute`             |
+| One-Click useroptions        | `src/state.js`                | `applyGlobalConfig`                                 |
+| `set` command                | `src/commands.js`             | `commandSet`                                        |
+| Handouts                     | `src/journals.js`             | `installHandouts`, `buildHelpHtml`, `buildDeckHtml` |
+| Remove the v4 usage guide    | `src/journals.js`             | `removeLegacyHandout`                               |
+| Chat cards and errors        | `src/chat.js`                 | `whisper`, `whisperError`, `whisperWarning`         |
+| Aligned buttons              | `src/chat.js`                 | `button`, `buildButtonGrid`, `buildButtonRows`      |
+| Welcome and ready cards      | `src/ready.js`                | `sendStartMessage`                                  |
+| Language switch buttons      | `src/journals.js`             | `buildLocaleButton`                                 |
+| Translations                 | `src/i18n.js`                 | `t`, `tRaw`, `localiseArgs`                         |
+| Right-to-left text           | `src/i18n.js`                 | `isRtl`, `keepLtr`, `keepCodeLtr`                   |
+| Long words in narrow buttons | `src/chat.js`                 | `labelScale`                                        |
+| English text                 | `src/locales/locale/en-US.js` |                                                     |

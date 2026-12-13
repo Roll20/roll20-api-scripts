@@ -135,6 +135,10 @@
     "pathv2": "read",
     "page": "read",
     "campaign.turnorder": "read",
+    "campaign.initiativepage": "read",
+    "campaign.playerpageid": "read",
+    "campaign.playerspecificpages": "read",
+    "player": "read",
     "handouts": "read,write",
     "door": "read",
     "window": "read"

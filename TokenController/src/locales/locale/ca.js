@@ -582,7 +582,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Idiomes',
-      body: 'TokenController està traduït als idiomes següents. Trieu-ne un amb el paràmetre Idioma.',
+      body: 'TokenController està traduït als idiomes següents. Trieu-ne un amb el paràmetre Idioma. També podeu fer clic en un codi de sota per canviar a aquest idioma. Les paraules que escriviu, com ara les ordres i els valors dels paràmetres, es mantenen en anglès en tots els idiomes.',
       colCode: 'Codi',
       colName: 'Idioma',
       colNative: 'Nom nadiu',

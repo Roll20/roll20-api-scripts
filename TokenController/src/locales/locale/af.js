@@ -579,7 +579,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Tale',
-      body: 'TokenController is in die tale hieronder vertaal. Kies een met die Taal-instelling.',
+      body: "TokenController is in die tale hieronder vertaal. Kies een met die Taal-instelling. Jy kan ook hieronder op 'n kode klik om na daardie taal oor te skakel. Woorde wat jy tik, soos opdragte en die waardes van instellings, bly in elke taal Engels.",
       colCode: 'Kode',
       colName: 'Taal',
       colNative: 'Inheemse naam',

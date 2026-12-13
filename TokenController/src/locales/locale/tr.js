@@ -579,7 +579,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Diller',
-      body: 'TokenController aşağıdaki dillere çevrilmiştir. Dil ayarıyla birini seçin.',
+      body: 'TokenController aşağıdaki dillere çevrilmiştir. Dil ayarıyla birini seçin. Aşağıdaki bir koda tıklayarak o dile de geçebilirsiniz. Komutlar ve ayar değerleri gibi yazdığınız sözcükler her dilde İngilizce kalır.',
       colCode: 'Kod',
       colName: 'Dil',
       colNative: 'Yerel ad',

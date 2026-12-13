@@ -575,7 +575,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Idiomas',
-      body: 'O TokenController está traduzido para os idiomas abaixo. Escolha um com a configuração Idioma.',
+      body: 'O TokenController está traduzido para os idiomas abaixo. Escolha um com a configuração Idioma. Você também pode clicar em um código abaixo para mudar para esse idioma. As palavras que você digita, como os comandos e os valores das configurações, ficam em inglês em todos os idiomas.',
       colCode: 'Código',
       colName: 'Idioma',
       colNative: 'Nome nativo',

@@ -4,14 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [5.1.0] - 2026-12-09
+## [5.1.0] - 2026-12-13
 
-Followers in single file keep room for tokens bigger than a square, and TokenController gets the house look shared by MidNiteShadow7's Mods.
+Followers in single file keep room for tokens bigger than a square, TokenController gets the house look shared by MidNiteShadow7's Mods, Hebrew reads from right to left, and every translation has been corrected and rewritten.
 
 ### Added
 
 - **Show the ready message at load** setting (`showReadyMessage`, off by default, also a One-Click checkbox): when on, the GM gets a short ready card each time the API sandbox starts, with Menu, Help, Settings and Hide at load buttons. The first install gets a welcome card once, with Menu, Examples, Help and Settings buttons.
-- The Languages table of the **TokenController - Help** handout has a button for each language: click a code to switch TokenController to that language.
+- The Languages table of the **TokenController - Help** handout has a button for each language: click a code to switch TokenController to that language. The table's introduction says so, and that the words you type stay in English in every language.
 - The README shows the how-to video and lists the languages.
 
 ### Changed

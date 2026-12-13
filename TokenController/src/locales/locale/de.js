@@ -597,7 +597,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Sprachen',
-      body: 'TokenController ist in die folgenden Sprachen übersetzt. Wählen Sie eine über die Einstellung „Sprache“ aus.',
+      body: 'TokenController ist in die folgenden Sprachen übersetzt. Wählen Sie eine über die Einstellung „Sprache“ aus. Sie können auch unten auf einen Code klicken, um zu dieser Sprache zu wechseln. Wörter, die Sie eintippen, etwa Befehle und die Werte von Einstellungen, bleiben in jeder Sprache Englisch.',
       colCode: 'Code',
       colName: 'Sprache',
       colNative: 'Eigenname',

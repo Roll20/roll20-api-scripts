@@ -5,7 +5,7 @@
  * Name: TokenController
  * Script: TokenController.js
  * Version: 5.1.0
- * Built: 2026-12-12T14:30:18.426Z
+ * Built: 2026-12-13T02:29:34.250Z
  */
 const TokenControllerMod = (() => {
   'use strict';
@@ -13,7 +13,7 @@ const TokenControllerMod = (() => {
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'TokenController';
   const SCRIPT_VERSION = '5.1.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T14:30:18.426Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-13T02:29:34.250Z';
 
   const DEFAULT_LOCALE$1 = 'en-US';
 
@@ -803,7 +803,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Tale',
-        body: 'TokenController is in die tale hieronder vertaal. Kies een met die Taal-instelling.',
+        body: "TokenController is in die tale hieronder vertaal. Kies een met die Taal-instelling. Jy kan ook hieronder op 'n kode klik om na daardie taal oor te skakel. Woorde wat jy tik, soos opdragte en die waardes van instellings, bly in elke taal Engels.",
         colCode: 'Kode',
         colName: 'Taal',
         colNative: 'Inheemse naam',
@@ -1411,7 +1411,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Idiomes',
-        body: 'TokenController està traduït als idiomes següents. Trieu-ne un amb el paràmetre Idioma.',
+        body: 'TokenController està traduït als idiomes següents. Trieu-ne un amb el paràmetre Idioma. També podeu fer clic en un codi de sota per canviar a aquest idioma. Les paraules que escriviu, com ara les ordres i els valors dels paràmetres, es mantenen en anglès en tots els idiomes.',
         colCode: 'Codi',
         colName: 'Idioma',
         colNative: 'Nom nadiu',
@@ -2000,7 +2000,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: '語言',
-        body: 'TokenController 已翻譯成以下語言。請在「語言」設定中選擇。',
+        body: 'TokenController 已翻譯成以下語言。請在「語言」設定中選擇。 你也可以點選下方的代碼切換到該語言。你輸入的字詞，例如指令和設定值，在每種語言中都維持英文。',
         colCode: '代碼',
         colName: '語言',
         colNative: '原文名稱',
@@ -2603,7 +2603,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Jazyky',
-        body: 'TokenController je přeložen do níže uvedených jazyků. Vyberte jeden pomocí nastavení Jazyk.',
+        body: 'TokenController je přeložen do níže uvedených jazyků. Vyberte jeden pomocí nastavení Jazyk. Na jazyk můžete také přepnout kliknutím na jeho kód níže. Slova, která píšete, například příkazy a hodnoty nastavení, zůstávají ve všech jazycích anglicky.',
         colCode: 'Kód',
         colName: 'Jazyk',
         colNative: 'Název v jazyce',
@@ -3206,7 +3206,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Sprog',
-        body: 'TokenController er oversat til sprogene nedenfor. Vælg et med indstillingen Sprog.',
+        body: 'TokenController er oversat til sprogene nedenfor. Vælg et med indstillingen Sprog. Du kan også klikke på en kode nedenfor for at skifte til det sprog. Ord, du skriver, som kommandoer og værdierne af indstillinger, forbliver på engelsk på alle sprog.',
         colCode: 'Kode',
         colName: 'Sprog',
         colNative: 'Navn på sproget',
@@ -3819,7 +3819,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Talen',
-        body: 'TokenController is vertaald in de onderstaande talen. Kies er een met de instelling Taal.',
+        body: "TokenController is vertaald in de onderstaande talen. Kies er een met de instelling Taal. Je kunt ook op een code hieronder klikken om naar die taal over te schakelen. Woorden die je typt, zoals commando's en de waarden van instellingen, blijven in elke taal Engels.",
         colCode: 'Code',
         colName: 'Taal',
         colNative: 'Eigen naam',
@@ -4419,7 +4419,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Languages',
-        body: 'TokenController is translated into the languages below. Choose one with the Language setting.',
+        body: 'TokenController is translated into the languages below. Choose one with the Language setting. You can also click a code below to switch to that language. Words you type, such as commands and the values of settings, stay in English in every language.',
         colCode: 'Code',
         colName: 'Language',
         colNative: 'Native name',
@@ -5029,7 +5029,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Kielet',
-        body: 'TokenController on käännetty alla oleville kielille. Valitse kieli Kieli-asetuksella.',
+        body: 'TokenController on käännetty alla oleville kielille. Valitse kieli Kieli-asetuksella. Voit myös vaihtaa kieltä napsauttamalla sen koodia alla. Kirjoittamasi sanat, kuten komennot ja asetusten arvot, pysyvät englanniksi kaikilla kielillä.',
         colCode: 'Koodi',
         colName: 'Kieli',
         colNative: 'Omakielinen nimi',
@@ -5644,7 +5644,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Langues',
-        body: 'TokenController est traduit dans les langues ci-dessous. Choisissez-en une avec le paramètre Langue.',
+        body: 'TokenController est traduit dans les langues ci-dessous. Choisissez-en une avec le paramètre Langue. Vous pouvez aussi cliquer sur un code ci-dessous pour passer à cette langue. Les mots que vous tapez, comme les commandes et les valeurs des paramètres, restent en anglais dans toutes les langues.',
         colCode: 'Code',
         colName: 'Langue',
         colNative: 'Nom natif',
@@ -6270,7 +6270,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Sprachen',
-        body: 'TokenController ist in die folgenden Sprachen übersetzt. Wählen Sie eine über die Einstellung „Sprache“ aus.',
+        body: 'TokenController ist in die folgenden Sprachen übersetzt. Wählen Sie eine über die Einstellung „Sprache“ aus. Sie können auch unten auf einen Code klicken, um zu dieser Sprache zu wechseln. Wörter, die Sie eintippen, etwa Befehle und die Werte von Einstellungen, bleiben in jeder Sprache Englisch.',
         colCode: 'Code',
         colName: 'Sprache',
         colNative: 'Eigenname',
@@ -6891,7 +6891,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Γλώσσες',
-        body: 'Το TokenController έχει μεταφραστεί στις παρακάτω γλώσσες. Επιλέξτε μία με τη ρύθμιση «Γλώσσα».',
+        body: 'Το TokenController έχει μεταφραστεί στις παρακάτω γλώσσες. Επιλέξτε μία με τη ρύθμιση «Γλώσσα». Μπορείτε επίσης να κάνετε κλικ σε έναν κωδικό παρακάτω για να αλλάξετε σε αυτή τη γλώσσα. Οι λέξεις που πληκτρολογείτε, όπως οι εντολές και οι τιμές των ρυθμίσεων, μένουν στα αγγλικά σε κάθε γλώσσα.',
         colCode: 'Κωδικός',
         colName: 'Γλώσσα',
         colNative: 'Εγγενές όνομα',
@@ -7488,7 +7488,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'שפות',
-        body: 'TokenController מתורגם לשפות שלהלן. בחר שפה בהגדרה "שפה".',
+        body: 'TokenController מתורגם לשפות שלהלן. בחר שפה בהגדרה "שפה". אפשר גם ללחוץ על קוד שלהלן כדי לעבור לשפה הזו. מילים שמקלידים, כמו פקודות וערכי הגדרות, נשארות באנגלית בכל השפות.',
         colCode: 'קוד',
         colName: 'שפה',
         colNative: 'שם בשפה',
@@ -8107,7 +8107,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Nyelvek',
-        body: 'A TokenController az alábbi nyelvekre van lefordítva. Válasszon egyet a Nyelv beállítással.',
+        body: 'A TokenController az alábbi nyelvekre van lefordítva. Válasszon egyet a Nyelv beállítással. Egy lenti kódra kattintva is átválthat arra a nyelvre. A begépelt szavak, például a parancsok és a beállítások értékei, minden nyelven angolul maradnak.',
         colCode: 'Kód',
         colName: 'Nyelv',
         colNative: 'Natív név',
@@ -8719,7 +8719,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Lingue',
-        body: "TokenController è tradotto nelle lingue seguenti. Scegline una con l'impostazione Lingua.",
+        body: "TokenController è tradotto nelle lingue seguenti. Scegline una con l'impostazione Lingua. Puoi anche fare clic su un codice qui sotto per passare a quella lingua. Le parole che digiti, come i comandi e i valori delle impostazioni, restano in inglese in ogni lingua.",
         colCode: 'Codice',
         colName: 'Lingua',
         colNative: 'Nome nativo',
@@ -9327,7 +9327,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: '言語',
-        body: 'TokenController は次の言語に翻訳されています。「言語」設定で選んでください。',
+        body: 'TokenController は次の言語に翻訳されています。「言語」設定で選んでください。 下のコードをクリックしてその言語に切り替えることもできます。コマンドや設定値など、入力する語はどの言語でも英語のままです。',
         colCode: 'コード',
         colName: '言語',
         colNative: '現地語名',
@@ -9928,7 +9928,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: '언어',
-        body: 'TokenController는 아래 언어로 번역되어 있습니다. "언어" 설정에서 선택하세요.',
+        body: 'TokenController는 아래 언어로 번역되어 있습니다. "언어" 설정에서 선택하세요. 아래 코드를 클릭해 그 언어로 바꿀 수도 있습니다. 명령이나 설정 값처럼 직접 입력하는 단어는 모든 언어에서 영어 그대로입니다.',
         colCode: '코드',
         colName: '언어',
         colNative: '자국어 이름',
@@ -10535,7 +10535,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Języki',
-        body: 'TokenController został przetłumaczony na poniższe języki. Wybierz jeden w ustawieniu „Język”.',
+        body: 'TokenController został przetłumaczony na poniższe języki. Wybierz jeden w ustawieniu „Język”. Możesz też kliknąć kod poniżej, aby przełączyć się na ten język. Słowa, które wpisujesz, takie jak polecenia i wartości ustawień, we wszystkich językach pozostają po angielsku.',
         colCode: 'Kod',
         colName: 'Język',
         colNative: 'Nazwa własna',
@@ -11139,7 +11139,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Idiomas',
-        body: 'O TokenController está traduzido para os idiomas abaixo. Escolha um com a definição Idioma.',
+        body: 'O TokenController está traduzido para os idiomas abaixo. Escolha um com a definição Idioma. Também pode clicar num código abaixo para mudar para esse idioma. As palavras que escreve, como os comandos e os valores das definições, ficam em inglês em todos os idiomas.',
         colCode: 'Código',
         colName: 'Idioma',
         colNative: 'Nome nativo',
@@ -11743,7 +11743,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Idiomas',
-        body: 'O TokenController está traduzido para os idiomas abaixo. Escolha um com a configuração Idioma.',
+        body: 'O TokenController está traduzido para os idiomas abaixo. Escolha um com a configuração Idioma. Você também pode clicar em um código abaixo para mudar para esse idioma. As palavras que você digita, como os comandos e os valores das configurações, ficam em inglês em todos os idiomas.',
         colCode: 'Código',
         colName: 'Idioma',
         colNative: 'Nome nativo',
@@ -12357,7 +12357,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Языки',
-        body: 'TokenController переведён на языки, перечисленные ниже. Выберите язык в настройке «Язык».',
+        body: 'TokenController переведён на языки, перечисленные ниже. Выберите язык в настройке «Язык». Можно также щёлкнуть по коду ниже, чтобы переключиться на этот язык. Слова, которые вы вводите, например команды и значения настроек, на всех языках остаются английскими.',
         colCode: 'Код',
         colName: 'Язык',
         colNative: 'Название на языке',
@@ -12968,7 +12968,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Idiomas',
-        body: 'TokenController está traducido a los siguientes idiomas. Elija uno con el ajuste Idioma.',
+        body: 'TokenController está traducido a los siguientes idiomas. Elija uno con el ajuste Idioma. También puede hacer clic en un código de abajo para cambiar a ese idioma. Las palabras que escribe, como los comandos y los valores de los ajustes, se mantienen en inglés en todos los idiomas.',
         colCode: 'Código',
         colName: 'Idioma',
         colNative: 'Nombre nativo',
@@ -13574,7 +13574,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Språk',
-        body: 'TokenController är översatt till språken nedan. Välj ett med inställningen Språk.',
+        body: 'TokenController är översatt till språken nedan. Välj ett med inställningen Språk. Du kan också klicka på en kod nedan för att byta till det språket. Ord du skriver, som kommandon och värdena för inställningar, förblir på engelska på alla språk.',
         colCode: 'Kod',
         colName: 'Språk',
         colNative: 'Eget namn',
@@ -14181,7 +14181,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Diller',
-        body: 'TokenController aşağıdaki dillere çevrilmiştir. Dil ayarıyla birini seçin.',
+        body: 'TokenController aşağıdaki dillere çevrilmiştir. Dil ayarıyla birini seçin. Aşağıdaki bir koda tıklayarak o dile de geçebilirsiniz. Komutlar ve ayar değerleri gibi yazdığınız sözcükler her dilde İngilizce kalır.',
         colCode: 'Kod',
         colName: 'Dil',
         colNative: 'Yerel ad',
@@ -14790,7 +14790,7 @@ const TokenControllerMod = (() => {
       },
       languages: {
         heading: 'Мови',
-        body: 'TokenController перекладено на наведені нижче мови. Виберіть одну в налаштуванні «Мова».',
+        body: 'TokenController перекладено на наведені нижче мови. Виберіть одну в налаштуванні «Мова». Можна також клацнути код нижче, щоб перейти на цю мову. Слова, які ви вводите, як-от команди та значення налаштувань, усіма мовами залишаються англійськими.',
         colCode: 'Код',
         colName: 'Мова',
         colNative: 'Рідна назва',

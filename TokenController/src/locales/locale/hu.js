@@ -590,7 +590,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Nyelvek',
-      body: 'A TokenController az alábbi nyelvekre van lefordítva. Válasszon egyet a Nyelv beállítással.',
+      body: 'A TokenController az alábbi nyelvekre van lefordítva. Válasszon egyet a Nyelv beállítással. Egy lenti kódra kattintva is átválthat arra a nyelvre. A begépelt szavak, például a parancsok és a beállítások értékei, minden nyelven angolul maradnak.',
       colCode: 'Kód',
       colName: 'Nyelv',
       colNative: 'Natív név',

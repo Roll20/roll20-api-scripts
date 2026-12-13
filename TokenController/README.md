@@ -2,7 +2,7 @@
 
 A Roll20 Mod that moves tokens for you: guards walk their rounds, carts follow their drivers and statues stay where you put them.
 
-**Version 5.0.0 is a full rewrite that works in Jumpgate and Legacy games.** It no longer needs HTML Builder. Version 4 paths, patrolling tokens, locks, followers, the `T-Cntrl_` macros and the `!tc` commands keep working.
+**Version 5 is a full rewrite that works in Jumpgate and Legacy games.** It no longer needs HTML Builder. Version 4 paths, patrolling tokens, locks, followers, the `T-Cntrl_` macros and the `!tc` commands keep working.
 
 ## How-To Video
 
@@ -186,6 +186,8 @@ Games upgraded from version 4 keep their interval, sub-step, rotation, combat pa
 ## Languages
 
 Menus, cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!tokencontroller set language <code>`, or by clicking its code in the Languages table of the **TokenController - Help** handout.
+
+Words you type stay in English in every language: commands, route options, step codes and the values of settings. Translated text shows them as they are typed, with their meaning in brackets. Hebrew cards and handouts read from right to left, with commands and step codes kept left to right. The handouts keep their English names in the Journal.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |

@@ -581,7 +581,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Kielet',
-      body: 'TokenController on käännetty alla oleville kielille. Valitse kieli Kieli-asetuksella.',
+      body: 'TokenController on käännetty alla oleville kielille. Valitse kieli Kieli-asetuksella. Voit myös vaihtaa kieltä napsauttamalla sen koodia alla. Kirjoittamasi sanat, kuten komennot ja asetusten arvot, pysyvät englanniksi kaikilla kielillä.',
       colCode: 'Koodi',
       colName: 'Kieli',
       colNative: 'Omakielinen nimi',

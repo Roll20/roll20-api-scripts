@@ -576,7 +576,7 @@ const TRANSLATION = {
     },
     languages: {
       heading: 'Jazyky',
-      body: 'TokenController je přeložen do níže uvedených jazyků. Vyberte jeden pomocí nastavení Jazyk.',
+      body: 'TokenController je přeložen do níže uvedených jazyků. Vyberte jeden pomocí nastavení Jazyk. Na jazyk můžete také přepnout kliknutím na jeho kód níže. Slova, která píšete, například příkazy a hodnoty nastavení, zůstávají ve všech jazycích anglicky.',
       colCode: 'Kód',
       colName: 'Jazyk',
       colNative: 'Název v jazyce',
