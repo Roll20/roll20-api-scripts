@@ -20,7 +20,7 @@ npm run coverage
 
 `RowForge.js` and `1.0.0/RowForge.js` are generated from `src/` by Rollup. Never edit them. `npm run build` with no arguments bumps the patch version first; use `--no-bump` until 1.0.0 is released.
 
-`npm run coverage` runs the tests with line coverage of `src/` and writes `coverage/lcov.info`, which git ignores and the local SonarQube scan reads.
+`npm run coverage` runs the tests with line coverage of `src/` and `scripts/` and writes `coverage/lcov.info`, which git ignores and the local SonarQube scan reads.
 
 ## Renaming the Mod
 

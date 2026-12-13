@@ -3,7 +3,7 @@
   "script": "RowForge.js",
   "version": "1.0.0",
   "previousversions": [],
-  "description": "# RowForge\r\rBuild a row once, make it anywhere. Type a **master row** into any repeating section of a template character, exactly as you would on a normal sheet. One button then copies it to another character as a new row, asking only for what differs.\r\r* Field text is read straight from the sheet and never passes through chat, so Roll20 codes such as `}} {{`, `@{...}`, `[[...]]` and `>` arrive unchanged. Nothing needs escaping.\r* Placeholders such as `%%row%%`, `%%ask:Label%%` and `%%pick:section%%` fill in the new row's ID, a typed answer, or a linked row chosen by name.\r* Change a master and **re-apply** it to every row made from it. Fields changed by hand are left alone.\r* Turn a good existing row into a master with one command.\r* Works with any character sheet that keeps its rows as attributes.\r\rType `!rowforge` for the menu.",
+  "description": "# RowForge\r\rBuild a row once, make it anywhere. Type a **master row** into any repeating section of a template character, exactly as you would on a normal sheet. One button then copies it to another character as a new row, asking only for what differs.\r\r* Field text is read straight from the sheet and never passes through chat, so Roll20 codes such as `}} {{`, `@{...}`, `[[...]]` and `>` arrive unchanged. Nothing needs escaping.\r* Placeholders such as `%%row%%`, `%%ask:Label%%` and `%%pick:section%%` fill in the new row's ID, a typed answer, or a linked row chosen by name.\r* `%%calc:…%%` works out a number for each character, such as an attack total, when the row is made.\r* Change a master and **re-apply** it to every row made from it. Fields changed by hand are left alone.\r* Turn a good existing row into a master with one command.\r* Works with any character sheet that keeps its rows as attributes.\r\rType `!rowforge` for the menu.",
   "authors": "MidNiteShadow7",
   "roll20userid": "16506286",
   "useroptions": [
@@ -18,10 +18,16 @@
   ],
   "dependencies": [],
   "modifies": {
+    "attribute.name": "read",
+    "attribute.characterid": "read",
     "attribute.current": "read,write",
     "attribute.max": "read,write",
     "character.name": "read",
+    "graphic.represents": "read",
+    "handout.name": "read",
+    "handout.avatar": "read,write",
     "handout.notes": "write",
+    "player.displayname": "read",
     "state.RowForge": "read,write"
   },
   "conflicts": []

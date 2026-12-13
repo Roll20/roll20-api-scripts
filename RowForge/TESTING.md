@@ -10,7 +10,13 @@ npm run build -- --no-bump
 npm test
 ```
 
-The tests load the built `RowForge.js` into a stand-in sandbox (`tests/roll20-stub.mjs`). Build first: the tests run the built file, not `src/`.
+```bash
+npm run coverage
+```
+
+The tests load the built `RowForge.js` into a stand-in sandbox (`tests/roll20-stub.mjs`). Build first: the tests run the built file, not `src/`. `npm run coverage` runs the same tests against a source-mapped build and writes `coverage/lcov.info` for the local SonarQube scan.
+
+The build and version scripts are tested for real (`tests/build.test.mjs`): `tests/write-elsewhere.mjs` sends everything they write to a temporary folder, so the Mod's own files are never changed.
 
 ## Checks in a live game
 

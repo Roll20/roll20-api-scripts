@@ -168,22 +168,22 @@ weapon_strike, weapon_proficiency, weapon_proficiency_display, weapon_ability, d
 
 The menu does everything. The commands are for macros and for other Mods. A master or a row is written `Character|section|Row name`, for example `Actions mule|ranged-strikes|Master Bomb`. IDs work in place of names.
 
-| Command                                                     | What it does                                                                                                         |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `!rowforge`                                                 | The menu. Select a token first to get a Create button for each master.                                               |
-| `!rowforge masters --to <character>`                        | The same menu for a named character, with no token selected.                                                         |
-| `!rowforge master --master <master>`                        | One master: what it copies and asks. Add `--name <pattern>`, `--once <fields>`, `--skip <fields>` or `--calc <field> | <text>` to change its options. |
-| `!rowforge create --master <master> --to <character>`       | Makes a row. Add `--name`, `--a Label\|answer` for each typed answer and `--p section\|row` for each chosen row.     |
-| `!rowforge rows`                                            | Lists every row made from a master. Add `--master` for one master's rows.                                            |
-| `!rowforge reapply --master <master>`                       | Pushes a changed master to every row made from it. Also `--row <row>` or `--all`.                                    |
-| `!rowforge reapply ... --preview`                           | Shows what a re-apply would change, without changing anything.                                                       |
-| `!rowforge reapply ... --force`                             | Overwrites fields that were changed on the sheet as well.                                                            |
-| `!rowforge adopt --row <row> --as <name> --link <sections>` | Copies an existing row to the template character as a new master, with placeholders.                                 |
-| `!rowforge attach --master <master> --row <row>`            | Links an existing row to a master. Give `--a` and `--p` as for create.                                               |
-| `!rowforge forget --row <row>`                              | Unlinks a row from its master. The row is not changed.                                                               |
-| `!rowforge delete --row <row> --confirm yes`                | Deletes a row that RowForge made.                                                                                    |
-| `!rowforge settings`, `!rowforge set <setting> <value>`     | Shows or changes the settings.                                                                                       |
-| `!rowforge help`                                            | The command list, with a link to the Help handout.                                                                   |
+| Command                                                     | What it does                                                                                                                                                                                                    |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `!rowforge`                                                 | The menu. Select a token first to get a Create button for each master.                                                                                                                                          |
+| `!rowforge masters --to <character>`                        | The same menu for a named character, with no token selected.                                                                                                                                                    |
+| `!rowforge master --master <master>`                        | One master: what it copies and asks. Add `--name <pattern>`, `--once <fields>`, `--skip <fields>` or `--calc <field>\|<text>` to change its options. See **Calculations** for `--calc-from` and `--calc-store`. |
+| `!rowforge create --master <master> --to <character>`       | Makes a row. Add `--name`, `--a Label\|answer` for each typed answer and `--p section\|row` for each chosen row.                                                                                                |
+| `!rowforge rows`                                            | Lists every row made from a master. Add `--master` for one master's rows.                                                                                                                                       |
+| `!rowforge reapply --master <master>`                       | Pushes a changed master to every row made from it. Also `--row <row>` or `--all`.                                                                                                                               |
+| `!rowforge reapply ... --preview`                           | Shows what a re-apply would change, without changing anything.                                                                                                                                                  |
+| `!rowforge reapply ... --force`                             | Overwrites fields that were changed on the sheet as well.                                                                                                                                                       |
+| `!rowforge adopt --row <row> --as <name> --link <sections>` | Copies an existing row to the template character as a new master, with placeholders.                                                                                                                            |
+| `!rowforge attach --master <master> --row <row>`            | Links an existing row to a master. Give `--a` and `--p` as for create.                                                                                                                                          |
+| `!rowforge forget --row <row>`                              | Unlinks a row from its master. The row is not changed.                                                                                                                                                          |
+| `!rowforge delete --row <row> --confirm yes`                | Deletes a row that RowForge made.                                                                                                                                                                               |
+| `!rowforge settings`, `!rowforge set <setting> <value>`     | Shows or changes the settings.                                                                                                                                                                                  |
+| `!rowforge help`                                            | The command list, with a link to the Help handout.                                                                                                                                                              |
 
 Only the GM can use RowForge. Other Mods can send its commands.
 
