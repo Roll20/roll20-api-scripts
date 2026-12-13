@@ -111,7 +111,7 @@ on('ready', function () {
     res: { name: 'Bardic Inspiration', max: '{' + CHA + ',1}kh1', short: 'all', note: 'Long Rest refills. From level 5 (Font of Inspiration) a Short Rest refills too.' },
     f: [
       ['Bardic-Inspiration', '🎶 Bardic Inspiration', 1, 'brown', [
-        ['Effect', 'A creature within 60 ft (not you) gets a d' + BD + '. Within the next hour it can roll it once and add it to a D20 Test, after seeing the d20.'],
+        ['Effect', 'A creature within 60 ft (not you) gets a d' + BD + '. Once within the next hour, when it fails a D20 Test, it can roll the die and add it, which may turn the failure into a success.'],
         ['The die', '[[1d' + BD + ']] (if you roll it for them)']
       ], { target: 1, spend: 1 }],
       ['Font-of-Inspiration', '⛲ Font of Inspiration', 5, '', [
