@@ -110,8 +110,9 @@ When adding or editing translations:
    - `handout` for the generated help handout and help-card tables that reuse handout content.
    - `languageNames` for the available-translations list when that locale is active.
 5. Update `src/locales/metadata.js` only if the locale list, aliases, text direction, flag label, or translation file path changes.
-6. Run `npm run format` and `npm run build`.
-7. In Roll20, verify `!condition-tracker --config language <locale>`, `!condition-tracker --help`, and `!condition-tracker --reinstall-handout`.
+6. Use the shared word for token, handout and GM listed in `GLOSSARY` in `tests/translations.test.mjs`, inflected as the language needs; the test fails on any other word. Leave commands, `--options`, `{placeholders}` and macro names in English.
+7. Run `npm run format`, `npm test` and `npm run build`.
+8. In Roll20, verify `!condition-tracker --config language <locale>`, `!condition-tracker --help`, and `!condition-tracker --reinstall-handout`.
 
 ## Saved Effects Architecture
 
@@ -328,7 +329,7 @@ Translation system and locale management.
 - `tRaw(key, locale)` — Raw lookup for structured translation nodes
 - `normalizeLocale(code)` — Resolves locale aliases
 - `getConditionLocalData(condition)` — Returns translated condition metadata
-- `getLocalizedLanguageName()` / `isRtlLocale()` — locale-name and direction helpers
+- `getLocalizedLanguageName()` / `isRtlLocale()` — locale-name and direction helpers. In a right-to-left language, chat commands are wrapped in a left-to-right `code` style, and `src/handout.js` puts left-to-right marks (U+200E) round commands and options inside handout sentences, because Roll20 strips span styles and isolate marks from handouts.
 
 Imports locale modules from `src/locales/locale/<code>.js` on demand. Supports fallback to en-US when keys are missing.
 

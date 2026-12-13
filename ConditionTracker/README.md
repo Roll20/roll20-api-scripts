@@ -42,6 +42,7 @@ npm install
 npm run build              # bumps the patch version, then builds
 npm run build -- --no-bump # builds the version already in script.json
 npm test                   # Node tests against a Roll20 stub
+npm run coverage           # the tests, with a line coverage report for SonarQube
 ```
 
 The build writes:
@@ -258,7 +259,7 @@ Use `!condition-tracker --config reset` to restore all configurable settings and
 | `marker-pick`                 | `<Condition>`                              | Open a visual marker picker for the given condition. Displays all campaign token markers as clickable icon buttons — click a button to set that marker for the condition.                                                                                                                           |
 | `marker-clear`                | `<Condition>`                              | Clear the status marker for the given condition, so it puts no marker on the token. Use `marker` or `marker-pick` to set it again.                                                                                                                                                                  |
 
-`subjectPromptBypass` defaults to `false`. Set `!condition-tracker --config subjectPromptBypass true` to skip the Subject prompt for custom effects and force Subject to None. For one-off runs, use `--subjectPromptBypass true|false` directly on the command.
+`subjectPromptBypass` defaults to `false`. Set `!condition-tracker --config subjectPromptBypass true` to skip the Subject prompt for custom effects and force Subject to None. For one-off runs, use `--subjectPromptBypass true|false` (or `--subject-prompt-bypass`) directly on the command.
 
 `enablePostApplyMacroButtons` defaults to `false`. When enabled, each apply confirmation whisper includes two **Create Macro** buttons. Clicking either prompts for a macro name, then creates a GM-owned macro:
 
@@ -384,7 +385,9 @@ If a translation is incorrect, update the relevant file in `src/locales/locale/<
 - `handout` controls the generated help handout and the help card tables that reuse handout rows.
 - `languageNames` controls how the available-translations list names each language when this locale is active. Add or correct entries here if the locale list itself reads poorly.
 
-Update `src/locales/metadata.js` only when adding/changing a supported locale code, alias, text direction, flag label, or source file path. After translation edits, run `npm run format` and `npm run build`, then test with `!condition-tracker --config language <locale>`, `!condition-tracker --help`, and `!condition-tracker --reinstall-handout`.
+Each language uses one word for token, handout and GM, the same as in MidNiteShadow7's other Mods (for example jeton, document and MJ in French); the list is `GLOSSARY` in `tests/translations.test.mjs`, and `npm test` fails if a translation uses another word.
+
+Update `src/locales/metadata.js` only when adding/changing a supported locale code, alias, text direction, flag label, or source file path. After translation edits, run `npm run format`, `npm test` and `npm run build`, then test with `!condition-tracker --config language <locale>`, `!condition-tracker --help`, and `!condition-tracker --reinstall-handout`.
 
 Default marker mappings:
 

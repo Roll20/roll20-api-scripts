@@ -23,14 +23,14 @@ Scope notes:
 
 ### Metadata and Config
 
-| File                | Purpose                                                                                                             |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `.gitattributes`    | Repository-local line-ending policy for generated and source text files.                                            |
-| `.gitignore`        | Ignore rules for local build artifacts and dependencies.                                                            |
-| `script.json`       | Roll20 One-Click metadata: script version, options, permissions, and dependencies.                                  |
-| `package.json`      | NPM metadata and scripts (`build`, `set-version`, `watch`, `test`, `format`, `sync-locales`, `regenerate-locales`). |
-| `package-lock.json` | Locked dependency graph for reproducible installs.                                                                  |
-| `rollup.config.js`  | Build config for bundling, metadata injection, and generated output formatting.                                     |
+| File                | Purpose                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `.gitattributes`    | Repository-local line-ending policy for generated and source text files.                                                        |
+| `.gitignore`        | Ignore rules for local build artifacts and dependencies.                                                                        |
+| `script.json`       | Roll20 One-Click metadata: script version, options, permissions, and dependencies.                                              |
+| `package.json`      | NPM metadata and scripts (`build`, `set-version`, `watch`, `test`, `coverage`, `format`, `sync-locales`, `regenerate-locales`). |
+| `package-lock.json` | Locked dependency graph for reproducible installs.                                                                              |
+| `rollup.config.js`  | Build config for bundling, metadata injection, and generated output formatting.                                                 |
 
 ### Scripts
 

@@ -165,9 +165,9 @@ This checklist validates `ConditionTracker.js` in a live Roll20 VTT game before 
 8. Run `!condition-tracker --config language pt`.
    - Expected: The language is accepted and saved as `pt-PT`.
 9. Run `!condition-tracker --config language he`.
-   - Expected: Chat/help output uses Hebrew labels and right-to-left layout.
+   - Expected: Chat/help output uses Hebrew labels and right-to-left layout; commands such as `!condition-tracker --menu` read left to right.
 10. Open the generated handout after switching to Hebrew.
-    - Expected: The handout uses right-to-left layout and the translations list shows accessible flag images.
+    - Expected: The handout uses right-to-left layout, options inside sentences (such as `--classify auto`) show their `--` before the word, and the translations list shows accessible flag images.
 11. Run `!condition-tracker --config language made-up-locale`.
     - Expected: A warning is whispered with the same two-column available-translations table used by help.
 12. Run `!condition-tracker --config language en-US` to restore defaults.

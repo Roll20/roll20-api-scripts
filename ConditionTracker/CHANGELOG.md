@@ -4,9 +4,9 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.4.0] - 2026-12-09
+## [1.4.0] - 2026-12-13
 
-Condition Tracker gets the house look shared by MidNiteShadow7's Mods, an optional ready message, language buttons in the Help handout, and can move defeated NPCs to the map layer by itself.
+Condition Tracker gets the house look shared by MidNiteShadow7's Mods, an optional ready message, language buttons in the Help handout, translations corrected in all 23 languages, and can move defeated NPCs to the map layer by itself.
 
 ### Added
 
@@ -15,7 +15,7 @@ Condition Tracker gets the house look shared by MidNiteShadow7's Mods, an option
 - A ready message at each start, with Menu, Help and Settings buttons, behind the new `showReadyMessage` setting (off by default).
 - Both new settings are One-Click options too.
 - Each code in the Help handout's Available Translations table is a button that switches the Mod to that language.
-- Node tests against a stubbed Roll20 sandbox (`npm test`).
+- Node tests against a stubbed Roll20 sandbox (`npm test`), and `npm run coverage` for a line coverage report that SonarQube reads.
 
 ### Changed
 
@@ -49,6 +49,9 @@ Condition Tracker gets the house look shared by MidNiteShadow7's Mods, an option
 - In languages other than English, conditions outside D&D 5e are announced with a whole sentence in that language. Before, an English verb was put in the middle of it.
 - Names of conditions in the saved effects wizard, marker picker and reports, and what a game system calls spells and abilities (such as Power in D&D 4e), are now translated.
 - The Duration label in the apply summary and the Remove button in the menus were always in English. They are now translated.
+- Giving Help again refreshes the Help a condition already has, even when it was given under the old translation of its name. Before, the retranslated name in six languages added a second Help.
+- Long setting names and values wrap inside the settings table, and chat tables no longer run past the edge of the card.
+- `npm run sync-locales` keeps a group whose only key is `value`. Before, it turned the group into plain text.
 
 ### Removed
 
