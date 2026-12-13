@@ -192,7 +192,45 @@ on('ready', function () {
   function entryBtn(c, tok, e) {
     if (!isSave(e)) return atkBtn(c, tok, e);
     var ab = e.save && e.save.saveAbility;
-    return '[🎯 ' + clean(e.name) + ' (DC ' + saveDC(c, e) + (ab ? ' ' + (SHORT[ab] || ab) : '') + ')](!gmkit use ' + tok.id + ' ' + e._id + ')';
+    return '[🎯 ' + clean(e.name) + ' (DC ' + saveDC(c, e) + (ab ? ' ' + (SHORT[ab] || ab) : '') + ')](!gmkit sv ' + tok.id + ' ' + e._id + ' &#64;{target|token_id})';
+  }
+
+  // 🎯 save entry against one target: rolls the target's save (its 2024 sheet's bonus, else +0), then damage:
+  // full on a failed save, half on a success when the entry says so, none otherwise.
+  function saveVs(tokId, eid, tgtId, pub) {
+    var tok = getObj('graphic', tokId), c = tok && creature(tok), e = c && c.ok && c.E[eid], post = poster(tok, pub);
+    if (!e) { post('That character or entry is no longer there.'); return; }
+    var tgt = getObj('graphic', tgtId);
+    if (!tgt) { post('Pick a target token.'); return; }
+    var ab = (e.save && e.save.saveAbility) || '', dc = saveDC(c, e), tc = creature(tgt);
+    if (typeof KitHooks.resolve === 'function') {
+      var sv0 = e.save || {}, g1 = e.actionType || 'Action';
+      if (MARK[g1]) setMarker(tok, MARK[g1], true);
+      KitHooks.resolve({ kind: 'save', from: tok, to: tgt, title: '🎯 ' + clean(tok.get('name')) + ': ' + clean(e.name), dc: dc, ab: ab,
+        half: /half/i.test(String(sv0.onSuccess || '') + ' ' + String(e.description || '')), onFail: sv0.onFail, onSave: sv0.onSuccess,
+        dmg: damages(c, e).filter(function (x) { return x.n && x.size; }).map(function (x) { return { total: rollDamage(x, false).total, type: x.type }; }),
+        rows: [['Next', '[🎯 Another target](!gmkit sv ' + tok.id + ' ' + e._id + ' &#64;{target|token_id})']], dot: MARK[g1], gm: !pub });
+      return;
+    }
+    var bonus = tc.ok && ab ? saveBonus(tc, ab) : 0, r = d(20), total = r + bonus, saved = total >= dc;   // 2024 rules: no automatic success or failure on saving throws
+    var f = [['Target', clean(tgt.get('name'))], ['Save', 'DC ' + dc + (ab ? ' ' + (SHORT[ab] || ab) : '')],
+      ['Roll', r + ' ' + sign(bonus) + ' = <b>' + total + '</b>' + (tc.ok ? '' : ' <i>(no 2024 sheet: +0 used)</i>')],
+      ['Result', saved ? '✅ <b>Saved</b>' : '❌ <b>Failed</b>']];
+    var sv = e.save || {}, txt = saved ? sv.onSuccess : sv.onFail;
+    if (txt) f.push([saved ? 'On a success' : 'On a failed save', clean(txt)]);
+    var half = /half/i.test(String(sv.onSuccess || '') + ' ' + String(e.description || '')), ds = damages(c, e).filter(function (x) { return x.n && x.size; });
+    if (ds.length) {
+      if (saved && !half) f.push(['Damage', 'No damage.']);
+      else {
+        var parts = ds.map(function (x) { return rollDamage(x, false); }), full = parts.reduce(function (s, p) { return s + p.total; }, 0), sum = saved ? Math.floor(full / 2) : full;
+        f.push(['Damage', parts.map(function (p) { return p.text; }).join('<br>') + '<br><b>' + (saved ? 'Half: ' + sum + ' (of ' + full + ')' : 'Total ' + sum) + '</b>']);
+        f.push(['Apply', '[💥 Deduct ' + sum + '](!gmkit hurt ' + tgt.id + ' ' + sum + ' &#63;{Modifier&#124;Normal,1&#124;Resistance,0.5&#124;Vulnerability,2&#124;Immunity,0&#125;)']);
+      }
+    }
+    f.push(['Next', '[🎯 Another target](!gmkit sv ' + tok.id + ' ' + e._id + ' &#64;{target|token_id})']);
+    var g = e.actionType || 'Action';
+    if (MARK[g]) { setMarker(tok, MARK[g], true); f.push(['⏱️ Used', ICON[g] + ' ' + g]); }
+    post(card('🎯 ' + clean(tok.get('name')) + ': ' + clean(e.name), f));
   }
   function atkBtn(c, tok, e) {
     return '[⚔️ ' + clean(e.name) + ' ' + sign(toHit(c, e)) + '](!gmkit atk ' + tok.id + ' ' + e._id + ' &#63;{Roll&#124;Normal,n&#124;Advantage,a&#124;Disadvantage,d&#125; &#64;{target|token_id} &#64;{target|ac})';
@@ -212,6 +250,19 @@ on('ready', function () {
     var r1 = d(20), r2 = d(20), nat = mode === 'a' ? Math.max(r1, r2) : mode === 'd' ? Math.min(r1, r2) : r1;
     var hit = toHit(c, e), total = nat + hit, crit = nat === 20, miss = nat === 1 || (!crit && !isNaN(ac) && total < ac);
     var rollTxt = (mode === 'n' ? nat : '[' + r1 + ', ' + r2 + '] → ' + nat) + ' ' + sign(hit) + ' = <b>' + total + '</b>' + (mode === 'a' ? ' (Advantage)' : mode === 'd' ? ' (Disadvantage)' : '');
+    // With the Core Kit: the shared resolver posts the card (same look as every kit's cards, the Core Kit's Deduct button).
+    if (typeof KitHooks.resolve === 'function' && tgt) {
+      var rds = damages(c, e), a0 = e.attack || {}, g0 = e.actionType || 'Action';
+      var rows = [['Type', (a0.type || '') + (e._reachText ? ' · ' + clean(e._reachText) : '') + (e.range ? ' · ' + clean(e.range) : '')]];
+      if (e.description) rows.push(['Notes', clean(e.description)]);
+      if (MARK[g0]) setMarker(tok, MARK[g0], true);
+      var rr = KitHooks.resolve({ kind: 'atk', from: tok, to: tgt, title: '⚔️ ' + clean(tok.get('name')) + ': ' + clean(e.name), atk: { nat: nat, total: total, text: rollTxt },
+        dmg: rds.map(function (x) { return { total: rollDamage(x, false).total, type: x.type }; }),
+        crit: rds.map(function (x) { return { total: rollDamage({ n: x.n, size: x.size, bonus: 0, type: x.type }, false).total, type: x.type }; }),
+        rows: rows, dot: MARK[g0], gm: !pub, ac: tgtAc });
+      if (typeof KitHooks.fx === 'function') KitHooks.fx({ from: tok, to: tgt, delivery: /ranged/i.test(a0.type || '') && !/melee/i.test(a0.type || '') ? 'missile' : 'melee', type: (rds[0] && rds[0].type) || '', range: parseInt(String(e.range || '').replace(/[^0-9/]/g, ''), 10) || 0, hit: rr.hit, crit: rr.crit });
+      return;
+    }
     var verdict = crit ? '💥 <b>CRITICAL HIT</b>' : nat === 1 ? '❌ Miss (natural 1)' : isNaN(ac) ? '❔ Compare with the target’s AC' : (miss ? '❌ Miss' : '✅ <b>Hit</b>');
     var f = [['Target', (tgt ? clean(tgt.get('name')) : '?') + (isNaN(ac) ? '' : ' · AC ' + ac)], ['Attack', rollTxt], ['Result', verdict]];
     var a = e.attack || {};
@@ -323,10 +374,10 @@ on('ready', function () {
       var ts = selTokens(msg);
       if (!ts.length) { tell('Select your character’s token first, then click My-Sheet.'); return; }
       ts.forEach(function (t) { if (controls(msg.playerid, t)) monsterCard(t, to); else tell('You can only open My Sheet for characters you control (' + clean(t.get('name')) + ').'); });
-    } else if (sub === 'atk' || sub === 'use') {
+    } else if (sub === 'atk' || sub === 'use' || sub === 'sv') {
       var tok = getObj('graphic', p[2]);
       if (!controls(msg.playerid, tok)) { tell('You can only use attacks of characters you control.'); return; }
-      if (sub === 'atk') attack(p[2], p[3], p[4], p[5], p[6], true); else useEntry(p[2], p[3], true);
+      if (sub === 'atk') attack(p[2], p[3], p[4], p[5], p[6], true); else if (sub === 'sv') saveVs(p[2], p[3], p[4], true); else useEntry(p[2], p[3], true);
     } else if (sub === 'hurt') hurt(p[2], p[3], p[4], true);
   }
 
@@ -1098,6 +1149,7 @@ on('ready', function () {
     else if (sub === 'monster') { var ts = selTokens(msg); if (!ts.length) gm('Select one or more monster tokens first.'); ts.forEach(function (t) { monsterCard(t); }); }
     else if (sub === 'sheet') { var ss = selTokens(msg); if (!ss.length) gm('Select a character token first.'); ss.forEach(function (t) { monsterCard(t, 'gm'); }); }
     else if (sub === 'atk') attack(p[2], p[3], p[4], p[5], p[6]);
+    else if (sub === 'sv') saveVs(p[2], p[3], p[4]);
     else if (sub === 'use') useEntry(p[2], p[3]);
     else if (sub === 'save' || sub === 'check') groupRoll(toksArg(p[2]), sub, p.slice(3).join(' '));
     else if (sub === 'endturn') toksArg(p[2]).forEach(function (t) { DOTS.forEach(function (m) { setMarker(t, m, false); }); gm('⏹️ ' + clean(t.get('name')) + ': action dots cleared.'); });
