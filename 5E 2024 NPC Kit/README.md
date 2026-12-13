@@ -48,6 +48,10 @@ This creates two GM-only macros: **NPC** (put it on your macro bar) and **NPC-Co
 - Copied monsters keep their stat block; if a changed ability score affects an attack, check that attack on the sheet.
 - Add your own classes, extra subclasses (picked from the ▾ on the Subclass row), species, backgrounds, spells or names from another script with `KitHooks.npcData` (see the comment at the top of NPCKit.js).
 
+## Changelog
+### 1.0.0
+- First release.
+
 ## Credits
 Author: Emclusive. Code licence: MIT.
 This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under the Creative Commons Attribution 4.0 International License (https://creativecommons.org/licenses/by/4.0/legalcode). Names, descriptions and feature summaries are the kit's own.
