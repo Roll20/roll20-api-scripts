@@ -77,7 +77,9 @@ on('ready', function () {
       if (typeof v !== 'number') return;
       if (/^Set/.test(e.calculation || '')) scores[e.ability] = v; else scores[e.ability] += v;
     });
-    var cr = crText(s), pb = pbFor(cr), profs = list.filter(function (e) { return e.type === 'Proficiency'; });
+    // Player characters on the 2024 sheet have no CR: one named 'Class Level' entry per level gives PB by level.
+    var lvls = list.filter(function (e) { return e.type === 'Class Level' && e.name && Number(e.level) > 0; }).length;
+    var cr = crText(s), pb = (cr === '' && lvls) ? 2 + Math.floor((lvls - 1) / 4) : pbFor(cr), profs = list.filter(function (e) { return e.type === 'Proficiency'; });
     var ac = list.filter(function (e) { return e.type === 'Armor Class' && /Base/.test(e.calculation || '') && e.valueFormula && typeof e.valueFormula.flatValue === 'number'; })[0];
     var hp = list.filter(function (e) { return e.type === 'Hit Points' && e.hitpointType === 'Maximum'; })[0];
     // Base speeds only: condition entries (Restrained, Grappled…) use speed "All" with "Set Value" 0.
@@ -100,6 +102,11 @@ on('ready', function () {
   function attackAbility(c, e) {
     var a = e.attack || {};
     if (a.ability && c.scores[a.ability] !== undefined) return a.ability;
+    if (/spell/i.test(a.type || '')) {   // spell attacks use the spellcasting ability (class first)
+      var sc = c.list.filter(function (x) { return x.type === 'Spellcasting' && c.scores[x.ability] !== undefined; })
+        .sort(function (x, y) { return (x.source === 'Class' ? 0 : 1) - (y.source === 'Class' ? 0 : 1); })[0];
+      if (sc) return sc.ability;
+    }
     return /ranged/i.test(a.type || '') ? 'Dexterity' : 'Strength';
   }
   function toHit(c, e) {
@@ -152,11 +159,8 @@ on('ready', function () {
     var groups = {}, multi = '', traits = [];
     entries(c).forEach(function (e) {
       if (/^multiattack$/i.test(e.name || '')) { multi = clean(e.description); return; }
-      var g = e.actionType || 'Action', lbl = (e.type === 'Attack' ? '⚔️ ' : '') + clean(e.name) + (e.type === 'Attack' ? ' ' + sign(toHit(c, e)) : '');
-      var cmd = e.type === 'Attack'
-        ? '!gmkit atk ' + tok.id + ' ' + e._id + ' &#63;{Roll&#124;Normal,n&#124;Advantage,a&#124;Disadvantage,d&#125; &#64;{target|token_id} &#64;{target|ac}'
-        : '!gmkit use ' + tok.id + ' ' + e._id;
-      (groups[g] = groups[g] || []).push('[' + lbl + '](' + cmd + ')');
+      var g = e.actionType || 'Action';
+      (groups[g] = groups[g] || []).push(e.type === 'Attack' ? atkBtn(c, tok, e) : '[' + clean(e.name) + '](!gmkit use ' + tok.id + ' ' + e._id + ')');
     });
     c.list.filter(function (e) { return e.type === 'Features' && e.name; }).forEach(function (e) { traits.push('[' + clean(e.name) + '](!gmkit use ' + tok.id + ' ' + e._id + ')'); });
     var f = [['AC / HP', '🛡️ ' + c.ac + ' · ❤️ ' + (tok.get('bar1_value') || '?') + ' / ' + (tok.get('bar1_max') || c.hpMax || '?')],
@@ -169,6 +173,10 @@ on('ready', function () {
     f.push(['Rolls', '[🎲 Save](!gmkit save ' + tok.id + ' &#63;{Save&#124;' + ABS.join('&#124;') + '&#125;) [🎯 Check](!gmkit check ' + tok.id + ' &#63;{Check&#124;' + ABS.concat(Object.keys(SKILL_AB).sort()).join('&#124;') + '&#125;)']);
     f.push(['Token', '[⏹️ End turn](!gmkit endturn ' + tok.id + ') [💀 Defeated](!gmkit defeat ' + tok.id + ')']);
     gm(card('👹 ' + clean(name), f));
+  }
+
+  function atkBtn(c, tok, e) {
+    return '[⚔️ ' + clean(e.name) + ' ' + sign(toHit(c, e)) + '](!gmkit atk ' + tok.id + ' ' + e._id + ' &#63;{Roll&#124;Normal,n&#124;Advantage,a&#124;Disadvantage,d&#125; &#64;{target|token_id} &#64;{target|ac})';
   }
 
   function attack(tokId, eid, mode, tgtId, tgtAc) {
@@ -207,6 +215,12 @@ on('ready', function () {
     while ((m = re.exec(desc))) dm.push('[[' + m[1].replace(/−/g, '-').replace(/\s+/g, '') + ']] ' + m[2]);
     if (dm.length) f.push(['Roll damage', dm.join(' · ')]);
     if (dm.length) f.push(['Apply', '[💥 Deduct HP](!gmkit hurt &#64;{target|token_id} &#63;{Damage&#124;0&#125; &#63;{Modifier&#124;Normal,1&#124;Half — saved,0.5&#124;Resistance,0.5&#124;Vulnerability,2&#124;Immunity,0&#125;)']);
+    // A "<Spell> - <part>" entry (e.g. a spell's "Evoke Again" bonus action): offer that spell's attack right on this card.
+    var base = String(e.name || '').split(' - ')[0];
+    if (base !== e.name) {
+      var rel = entries(c).filter(function (x) { return x.type === 'Attack' && (x.name === base || String(x.name || '').indexOf(base + ' (') === 0); });
+      if (rel.length) f.push(['⚔️ Attack', rel.map(function (x) { return atkBtn(c, tok, x); }).join(' ')]);
+    }
     var g = e.actionType;
     if (e.type !== 'Features' && MARK[g]) { setMarker(tok, MARK[g], true); f.push(['⏱️ Used', ICON[g] + ' ' + g]); }
     gm(card((e.type === 'Features' ? '📖 ' : '✨ ') + clean(tok.get('name')) + ': ' + clean(e.name), f));
