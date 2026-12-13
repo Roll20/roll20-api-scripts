@@ -1,13 +1,14 @@
 // GM Kit — D&D 5e (2024 rules) GM tools for Roll20
 // Paste into any game's Mod Scripts, then type in chat (GM):  !gmkit install
-// Creates two GM-only macros: "GM-Tools" (one menu for everything) and "Monster" (a token button).
+// Creates two GM-only macros, "GM-Tools" (one menu for everything) and "Monster" (a token button), and "My-Sheet",
+// a token button for players: the same card for their own character, with public attack rolls.
 // Monster cards are built from the 2024 character sheet's own stat block (read only, nothing is written to sheets):
 // one button per Action, Bonus Action, Reaction and Legendary Action. Attacks roll against the target's AC,
 // say Hit / Miss / Critical, roll the damage and offer a Deduct HP button.
 // Also: group saves and checks for selected monsters, party status, XP split, and your own macros pinned by category.
 // Loot generator (!gmkit loot): loot by monster CR and battle difficulty, hoards, Common…Legendary presets, custom budgets,
 // reroll per line, a Party Stash handout, coin splitting, and treasure chests on the map that players can open.
-// Version 1.0.0
+// Version 1.1.0
 //
 // This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of
 // the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the
@@ -86,7 +87,7 @@ on('ready', function () {
     var speeds = list.filter(function (e) { return e.type === 'Speed' && e.speed !== 'All' && /Base/.test(e.calculation || ''); })
       .sort(function (a, b) { return (a.speed === 'Walk' ? 0 : 1) - (b.speed === 'Walk' ? 0 : 1); })
       .map(function (e) { var v = e.valueFormula && e.valueFormula.flatValue; return (e.speed || e.name) + (typeof v === 'number' ? ' ' + v + ' ft' : ''); });
-    return { tok: tok, ch: ch, ok: true, s: s, E: E, list: list, scores: scores, cr: cr, pb: pb, profs: profs,
+    return { tok: tok, ch: ch, ok: true, s: s, E: E, list: list, scores: scores, cr: cr, pb: pb, profs: profs, level: lvls,
       ac: ac ? ac.valueFormula.flatValue : (parseInt(tok.get('bar2_value'), 10) || ''),
       hpMax: hp && hp.valueFormula ? hp.valueFormula.flatValue : '', speeds: speeds };
   }
@@ -153,21 +154,27 @@ on('ready', function () {
   }
 
   // ---------------- Cards ----------------
-  function monsterCard(tok) {
+  // to: undefined for the GM's Monster card; a player's whisper name for that player's My Sheet card (no monster-only rows).
+  function monsterCard(tok, to) {
     var c = creature(tok), name = tok.get('name') || (c.ch && c.ch.get('name')) || 'Token';
-    if (!c.ok) { gm(card('👹 ' + name, [['Stat block', 'Not found. The Monster card reads the 2024 D&D character sheet. Link this token to a character using that sheet.']])); return; }
+    var send = to ? function (t) { sendChat('GM Kit', '/w ' + to + ' ' + t, null, { noarchive: true }); } : gm;
+    if (!c.ok) { send(card((to ? '🧙 ' : '👹 ') + name, [['Sheet', 'Not found. This card reads the 2024 D&D character sheet. Link this token to a character using that sheet.']])); return; }
     var groups = {}, multi = '', traits = [];
     entries(c).forEach(function (e) {
       if (/^multiattack$/i.test(e.name || '')) { multi = clean(e.description); return; }
       var g = e.actionType || 'Action';
-      (groups[g] = groups[g] || []).push(e.type === 'Attack' ? atkBtn(c, tok, e) : '[' + clean(e.name) + '](!gmkit use ' + tok.id + ' ' + e._id + ')');
+      (groups[g] = groups[g] || []).push(e.type === 'Attack' ? entryBtn(c, tok, e) : '[' + clean(e.name) + '](!gmkit use ' + tok.id + ' ' + e._id + ')');
     });
     c.list.filter(function (e) { return e.type === 'Features' && e.name; }).forEach(function (e) { traits.push('[' + clean(e.name) + '](!gmkit use ' + tok.id + ' ' + e._id + ')'); });
     var f = [['AC / HP', '🛡️ ' + c.ac + ' · ❤️ ' + (tok.get('bar1_value') || '?') + ' / ' + (tok.get('bar1_max') || c.hpMax || '?')],
-      ['Speed', c.speeds.join(', ') || '—'], ['CR', (c.cr || '?') + ' · PB +' + c.pb + ' · XP ' + (XP[c.cr] || '?')]];
+      ['Speed', c.speeds.join(', ') || '—'], to ? ['Level', (c.level || '?') + ' · PB +' + c.pb] : ['CR', (c.cr || '?') + ' · PB +' + c.pb + ' · XP ' + (XP[c.cr] || '?')]];
     if (multi) f.push(['Multiattack', multi]);
     Object.keys(groups).sort(function (a, b) { var x = ORDER.indexOf(a), y = ORDER.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); })
       .forEach(function (g) { f.push([(ICON[g] || '•') + ' ' + g + 's', groups[g].join(' ')]); });
+    if (to) {
+      if (traits.length) f.push(['📖 Features', traits.join(' ')]);
+      send(card('🧙 ' + clean(name), f)); return;
+    }
     if (c.s.npc && c.s.npc.legendaryActionSummary) f.push(['🌟 Legendary', clean(c.s.npc.legendaryActionSummary)]);
     if (traits.length) f.push(['📖 Traits', traits.join(' ')]);
     f.push(['Rolls', '[🎲 Save](!gmkit save ' + tok.id + ' &#63;{Save&#124;' + ABS.join('&#124;') + '&#125;) [🎯 Check](!gmkit check ' + tok.id + ' &#63;{Check&#124;' + ABS.concat(Object.keys(SKILL_AB).sort()).join('&#124;') + '&#125;)']);
@@ -175,13 +182,31 @@ on('ready', function () {
     gm(card('👹 ' + clean(name), f));
   }
 
+  // Sheet "Attack" entries of save type (Spell Save, Attack Save) ask the target for a save instead of rolling against AC.
+  function isSave(e) { return !!(e.save && e.save.saveAbility) || /save/i.test((e.attack || {}).type || ''); }
+  function saveDC(c, e) {
+    var sf = e.save && e.save.saveFormula;
+    if (sf && typeof sf.flatValue === 'number') return sf.flatValue + (sf.ability && sf.ability.add ? abMod(c, sf.ability.ability) : 0) + (sf.proficiency && sf.proficiency.add ? c.pb : 0);
+    return 8 + c.pb + abMod(c, attackAbility(c, e));
+  }
+  function entryBtn(c, tok, e) {
+    if (!isSave(e)) return atkBtn(c, tok, e);
+    var ab = e.save && e.save.saveAbility;
+    return '[🎯 ' + clean(e.name) + ' (DC ' + saveDC(c, e) + (ab ? ' ' + (SHORT[ab] || ab) : '') + ')](!gmkit use ' + tok.id + ' ' + e._id + ')';
+  }
   function atkBtn(c, tok, e) {
     return '[⚔️ ' + clean(e.name) + ' ' + sign(toHit(c, e)) + '](!gmkit atk ' + tok.id + ' ' + e._id + ' &#63;{Roll&#124;Normal,n&#124;Advantage,a&#124;Disadvantage,d&#125; &#64;{target|token_id} &#64;{target|ac})';
   }
 
-  function attack(tokId, eid, mode, tgtId, tgtAc) {
-    var tok = getObj('graphic', tokId), c = tok && creature(tok), e = c && c.ok && c.E[eid];
-    if (!e) { gm('That monster or attack is no longer there.'); return; }
+  // Cards from a player's click go to everyone, spoken by their character; the GM's stay whispered.
+  function poster(tok, pub) {
+    var cid = pub && tok && tok.get('represents');
+    return pub ? function (t) { sendChat(cid ? 'character|' + cid : 'GM Kit', t); } : gm;
+  }
+
+  function attack(tokId, eid, mode, tgtId, tgtAc, pub) {
+    var tok = getObj('graphic', tokId), c = tok && creature(tok), e = c && c.ok && c.E[eid], post = poster(tok, pub);
+    if (!e) { post('That character or attack is no longer there.'); return; }
     var tgt = getObj('graphic', tgtId), ac = parseInt(tgtAc, 10);
     if (isNaN(ac) && tgt) ac = parseInt(tgt.get('bar2_value'), 10);
     var r1 = d(20), r2 = d(20), nat = mode === 'a' ? Math.max(r1, r2) : mode === 'd' ? Math.min(r1, r2) : r1;
@@ -202,28 +227,37 @@ on('ready', function () {
     if (MARK[g]) setMarker(tok, MARK[g], true);
     f.push(['⏱️ Used', (ICON[g] || '') + ' ' + g]);
     if (typeof KitHooks.fx === 'function' && tgt) KitHooks.fx({ from: tok, to: tgt, delivery: /ranged/i.test(a.type || '') && !/melee/i.test(a.type || '') ? 'missile' : 'melee', type: (ds[0] && ds[0].type) || '', range: parseInt(String(e.range || '').replace(/[^0-9/]/g, ''), 10) || 0, hit: !miss, crit: crit });
-    gm(card('⚔️ ' + clean(tok.get('name')) + ': ' + clean(e.name), f));
+    post(card('⚔️ ' + clean(tok.get('name')) + ': ' + clean(e.name), f));
   }
 
-  function useEntry(tokId, eid) {
-    var tok = getObj('graphic', tokId), c = tok && creature(tok), e = c && c.ok && c.E[eid];
-    if (!e) { gm('That monster or entry is no longer there.'); return; }
+  function useEntry(tokId, eid, pub) {
+    var tok = getObj('graphic', tokId), c = tok && creature(tok), e = c && c.ok && c.E[eid], post = poster(tok, pub);
+    if (!e) { post('That character or entry is no longer there.'); return; }
     var desc = String(e.description || ''), f = [['Effect', clean(desc) || '—']];
     var sv = desc.match(/(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) Saving Throw:\s*DC (\d+)/i) || desc.match(/DC (\d+) (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)/i);
     if (sv) { var dc = /^\d+$/.test(sv[1]) ? sv[1] : sv[2], ab = /^\d+$/.test(sv[1]) ? sv[2] : sv[1]; f.unshift(['Save', '<b>DC ' + dc + ' ' + ab + '</b>']); }
     var dm = [], re = /\((\d+d\d+(?:\s*[+−-]\s*\d+)?)\)\s*([A-Za-z]+) damage/g, m;
     while ((m = re.exec(desc))) dm.push('[[' + m[1].replace(/−/g, '-').replace(/\s+/g, '') + ']] ' + m[2]);
+    if (isSave(e)) {   // sheet save entry: DC from the sheet, its fail/success text, its damage dice
+      var sab = (e.save && e.save.saveAbility) || '';
+      if (!desc) f.shift();
+      f.unshift(['Save', '<b>DC ' + saveDC(c, e) + (sab ? ' ' + sab : '') + '</b>']);
+      if (e.save && e.save.onFail) f.push(['On a failed save', clean(e.save.onFail)]);
+      if (e.save && e.save.onSuccess) f.push(['On a success', clean(e.save.onSuccess)]);
+      if (e.range) f.push(['Range', clean(e.range)]);
+      if (!dm.length) damages(c, e).forEach(function (x) { if (x.n && x.size) dm.push('[[' + x.n + 'd' + x.size + (x.bonus ? (x.bonus > 0 ? '+' : '') + x.bonus : '') + ']] ' + x.type); });
+    }
     if (dm.length) f.push(['Roll damage', dm.join(' · ')]);
     if (dm.length) f.push(['Apply', '[💥 Deduct HP](!gmkit hurt &#64;{target|token_id} &#63;{Damage&#124;0&#125; &#63;{Modifier&#124;Normal,1&#124;Half — saved,0.5&#124;Resistance,0.5&#124;Vulnerability,2&#124;Immunity,0&#125;)']);
     // A "<Spell> - <part>" entry (e.g. a spell's "Evoke Again" bonus action): offer that spell's attack right on this card.
     var base = String(e.name || '').split(' - ')[0];
     if (base !== e.name) {
       var rel = entries(c).filter(function (x) { return x.type === 'Attack' && (x.name === base || String(x.name || '').indexOf(base + ' (') === 0); });
-      if (rel.length) f.push(['⚔️ Attack', rel.map(function (x) { return atkBtn(c, tok, x); }).join(' ')]);
+      if (rel.length) f.push(['⚔️ Attack', rel.map(function (x) { return entryBtn(c, tok, x); }).join(' ')]);
     }
     var g = e.actionType;
     if (e.type !== 'Features' && MARK[g]) { setMarker(tok, MARK[g], true); f.push(['⏱️ Used', ICON[g] + ' ' + g]); }
-    gm(card((e.type === 'Features' ? '📖 ' : '✨ ') + clean(tok.get('name')) + ': ' + clean(e.name), f));
+    post(card((e.type === 'Features' ? '📖 ' : '✨ ') + clean(tok.get('name')) + ': ' + clean(e.name), f));
   }
 
   function groupRoll(toks, kind, what) {
@@ -263,13 +297,37 @@ on('ready', function () {
     sendChat('GM Kit', card('🏆 Experience', [['Defeated', list], ['Total', total + ' XP'], ['Each', '<b>' + each + ' XP</b> for each of ' + n + ' characters'], ['Do', 'Add it to your character sheet.']]));
   }
 
-  function hurt(tokId, amount, mult) {
+  // byPlayer: everyone sees the damage dealt; only the GM sees the HP numbers.
+  function hurt(tokId, amount, mult, byPlayer) {
     var t = getObj('graphic', tokId);
     if (!t) { gm('Target not found.'); return; }
     var dmg = Math.floor((parseInt(amount, 10) || 0) * (parseFloat(mult) || 1)), cur = parseInt(t.get('bar1_value'), 10) || 0;
     var linked = t.get('bar1_link');
     t.set('bar1_value', Math.max(0, cur - dmg));
+    if (byPlayer) sendChat('GM Kit', '💥 ' + clean(t.get('name')) + ' takes <b>' + dmg + '</b> damage.');
     gm('💥 ' + clean(t.get('name')) + ' takes <b>' + dmg + '</b> (HP ' + cur + ' → ' + Math.max(0, cur - dmg) + ')' + (linked ? ' <i>(sheet-linked bar: check the sheet too)</i>' : '') + (cur - dmg <= 0 ? ' — down! [💀 Defeated](!gmkit defeat ' + t.id + ')' : ''));
+  }
+
+  // ---------------- My Sheet (players) ----------------
+  // Players may use the card, its attacks and entries, and its Deduct button only for tokens whose character they control.
+  function controls(playerid, tok) {
+    var ch = tok && tok.get('represents') && getObj('character', tok.get('represents'));
+    if (!ch) return false;
+    var cb = (ch.get('controlledby') || '').split(',');
+    return cb.indexOf('all') !== -1 || cb.indexOf(playerid) !== -1;
+  }
+  function playerCommand(msg, sub, p) {
+    var pl = getObj('player', msg.playerid), to = '"' + String((pl && pl.get('_displayname')) || msg.who || '').replace(/"/g, '') + '"';
+    var tell = function (t) { sendChat('GM Kit', '/w ' + to + ' ' + t, null, { noarchive: true }); };
+    if (sub === 'sheet') {
+      var ts = selTokens(msg);
+      if (!ts.length) { tell('Select your character’s token first, then click My-Sheet.'); return; }
+      ts.forEach(function (t) { if (controls(msg.playerid, t)) monsterCard(t, to); else tell('You can only open My Sheet for characters you control (' + clean(t.get('name')) + ').'); });
+    } else if (sub === 'atk' || sub === 'use') {
+      var tok = getObj('graphic', p[2]);
+      if (!controls(msg.playerid, tok)) { tell('You can only use attacks of characters you control.'); return; }
+      if (sub === 'atk') attack(p[2], p[3], p[4], p[5], p[6], true); else useEntry(p[2], p[3], true);
+    } else if (sub === 'hurt') hurt(p[2], p[3], p[4], true);
   }
 
   function pins() {
@@ -958,13 +1016,13 @@ on('ready', function () {
   // ---------------- Install ----------------
   function install(playerid) {
     var made = [];
-    [['GM-Tools', '!gmkit', false], ['Monster', '!gmkit monster', true]].forEach(function (m) {
+    [['GM-Tools', '!gmkit', false, ''], ['Monster', '!gmkit monster', true, ''], ['My-Sheet', '!gmkit sheet', true, 'all']].forEach(function (m) {
       var ex = findObjs({ _type: 'macro', name: m[0] })[0];
-      if (ex) { ex.set({ action: m[1], istokenaction: m[2] }); made.push(m[0] + ' (updated)'); }
-      else { createObj('macro', { playerid: playerid, name: m[0], action: m[1], istokenaction: m[2], visibleto: '' }); made.push(m[0]); }
+      if (ex) { ex.set({ action: m[1], istokenaction: m[2], visibleto: m[3] }); made.push(m[0] + ' (updated)'); }
+      else { createObj('macro', { playerid: playerid, name: m[0], action: m[1], istokenaction: m[2], visibleto: m[3] }); made.push(m[0]); }
     });
     st().pins = null; pins();
-    gm(card('🧰 GM Kit installed', [['Macros', made.join(', ') + ' — GM only'], ['Open', '[🧰 GM Tools](!gmkit)'], ['Monster', 'Select a monster token and click its Monster button.']]));
+    gm(card('🧰 GM Kit installed', [['Macros', made.join(', ') + ' — GM-Tools and Monster are GM only; My-Sheet is for everyone'], ['Open', '[🧰 GM Tools](!gmkit)'], ['Monster', 'Select a monster token and click its Monster button.'], ['My-Sheet', 'Players: select your token and click My-Sheet for every attack and action on your sheet.']]));
   }
 
   // Registers this kit for !kits (see the shared block below).
@@ -1033,11 +1091,12 @@ on('ready', function () {
     if (msg.type !== 'api' || !/^!gmkit(\s|$)/.test(msg.content)) return;
     var p = msg.content.trim().split(/\s+/), sub = (p[1] || '').toLowerCase();
     if (sub === 'open') { openChest(p[2], msg.who, playerIsGM(msg.playerid)); return; } // players open revealed chests
-    if (!playerIsGM(msg.playerid)) return;
+    if (!playerIsGM(msg.playerid)) { playerCommand(msg, sub, p); return; }
     var toksArg = function (x) { return x === 'sel' || !x ? selTokens(msg) : [getObj('graphic', x)].filter(Boolean); };
     if (!sub) toolsCard();
     else if (sub === 'install') install(msg.playerid);
-    else if (sub === 'monster') { var ts = selTokens(msg); if (!ts.length) gm('Select one or more monster tokens first.'); ts.forEach(monsterCard); }
+    else if (sub === 'monster') { var ts = selTokens(msg); if (!ts.length) gm('Select one or more monster tokens first.'); ts.forEach(function (t) { monsterCard(t); }); }
+    else if (sub === 'sheet') { var ss = selTokens(msg); if (!ss.length) gm('Select a character token first.'); ss.forEach(function (t) { monsterCard(t, 'gm'); }); }
     else if (sub === 'atk') attack(p[2], p[3], p[4], p[5], p[6]);
     else if (sub === 'use') useEntry(p[2], p[3]);
     else if (sub === 'save' || sub === 'check') groupRoll(toksArg(p[2]), sub, p.slice(3).join(' '));
