@@ -60,10 +60,11 @@ Services that would otherwise import each other in a circle call through **hooks
 | `journals.js`     | Help handout.                                                                                                                                  |
 | `commands.js`     | `!taskautomation` grammar, option parsing, all command handlers and chat cards.                                                                |
 | `templates.js`    | The montage fixture and seven worked examples.                                                                                                 |
-| `chat.js`         | Chat cards, buttons, whispers and errors (shared style with the other Mods).                                                                   |
+| `chat.js`         | Chat cards, aligned buttons and button grids, whispers and errors (shared style with the other Mods).                                          |
+| `ready.js`        | The welcome card on first install and the optional ready card at each sandbox start.                                                           |
 | `i18n.js`         | Translation lookup.                                                                                                                            |
 | `constants.js`    | Build placeholders, names, statuses, job kinds, limits, timing, config defaults, colours.                                                      |
-| `utils.js`        | Pure helpers: escaping, parsing, tokenizer, plain-data checks, hashing, markers.                                                               |
+| `utils.js`        | Pure helpers: escaping, parsing, tokenizer, plain-data checks, hashing, markers, `own()` (a record's own value, never a built-in name).        |
 
 ## How It Works
 
@@ -147,7 +148,7 @@ npm install
 npm run build -- 1.0.0         # set the version and build
 npm run build -- --no-bump     # rebuild without changing the version
 npm test                       # all tests (build first)
-npm run coverage               # tests with line coverage, writes coverage/lcov.info for SonarQube
+npm run coverage               # tests with line coverage (statement lines), writes coverage/lcov.info for SonarQube
 npm run examples               # regenerate examples/*.json from src/templates.js
 npm run schema                 # regenerate schema/task-definition.schema.json
 npm run format
@@ -167,6 +168,17 @@ npm run format
 | `recovery.test.mjs`   | Restarts during waits, pauses, actions, adapter calls, joins and loops; unreadable and newer state; migrations.                             |
 | `security.test.mjs`   | Command prefix, API-origin denial, injection, prototype pollution, player access, signals, confirmations, dashboard privacy and throttling. |
 | `load.test.mjs`       | 100 definitions and runs and a 1,000-job burst on one timer.                                                                                |
+| `validation.test.mjs` | The validator, expressions and schedule specs rule by rule: what each refuses and where it says the problem is.                             |
+| `malformed.test.mjs`  | Tasks and drafts with the wrong kind of value in a field are named, not "Something went wrong".                                             |
+| `names.test.mjs`      | Names built into JavaScript (`constructor`, `toString`, `__proto__`…) are treated as unknown everywhere and refused as IDs.                 |
+| `commands.test.mjs`   | Chat commands: writing tasks, starting and managing runs, schedules, reports, and each refusal.                                             |
+| `manage.test.mjs`     | Validating, publishing, exporting and deleting tasks, stale buttons, confirmations, settings, reports and the dashboard.                    |
+| `runs.test.mjs`       | Runs that fail or wait: limits, retries, joins, decisions, restarts, and how the dashboard reports them.                                    |
+| `actions.test.mjs`    | What each step does to the game, and how it fails.                                                                                          |
+| `events.test.mjs`     | Events and times that start tasks, their filters and quiet periods, including after the sandbox was off.                                    |
+| `ready.test.mjs`      | The welcome card and the ready card.                                                                                                        |
+| `buttons.test.mjs`    | Buttons line up in chat cards and handouts (fixed widths, shared heights, equal grid columns).                                              |
+| `scripts.test.mjs`    | The developer scripts: sync-locales, the version bump and the coverage report.                                                              |
 
 `tests/roll20-stub.mjs` runs the bundle in a `vm` context with fake objects, events, chat, timers and a clock (`advance`, `jump`, `restart`). The stub cannot reproduce rendering, permissions, sheet workers, real handout links or Roll20's event quirks: see `TESTING.md`.
 
@@ -186,7 +198,7 @@ npm run format
 
 ## Internationalisation (i18n)
 
-`t(key, locale, vars)` and `tRaw` fall back to en-US. Version 1.0.0 ships en-US only. To add a language, add it to `LOCALE_DEFINITIONS` in `src/locales/metadata.js`, copy `en-US.js` to `<code>.js`, import it in `src/locales/index.js`, then run `npm run sync-locales -- --locale=<code> --yes` and review the text.
+`t(key, locale, vars)` and `tRaw` fall back to en-US. This version ships en-US only. To add a language, add it to `LOCALE_DEFINITIONS` in `src/locales/metadata.js`, copy `en-US.js` to `<code>.js`, import it in `src/locales/index.js`, then run `npm run sync-locales -- --locale=<code> --yes` and review the text.
 
 ```bash
 npm run sync-locales                                   # translate strings missing from any locale

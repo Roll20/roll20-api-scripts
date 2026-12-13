@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.1.0] - 2026-12-09
+## [1.1.0] - 2026-12-13
 
 TaskAutomation gets the house look shared by MidNiteShadow7's Mods: an optional ready message and the Mod icon on every chat card.
 
@@ -19,13 +19,14 @@ TaskAutomation gets the house look shared by MidNiteShadow7's Mods: an optional 
 - Buttons line up: every button in a chat card or handout has the same fixed width, and buttons in one group share one height, so a long label wraps inside its button instead of widening it. Menus and action buttons sit in grids of equal columns; lists keep their buttons in straight columns on the right; the Dashboard's action buttons stack in one column. The list cards use **Show**, **Inspect** and **Remove** in place of the ⋯ and × symbols.
 - Chat cards and handouts use the dark slate colours shared by MidNiteShadow7's Mods, keeping TaskAutomation's amber accent.
 - The code was tidied after a SonarQube scan: long functions are split into small ones, with no change in behaviour.
+- The Mod's `script.json` lists each object field it reads and changes, in place of whole object types.
 - Repairing the dashboard handout no longer passes an argument that `markDirty` ignored.
 
 ### Fixed
 
 - The **Open Dashboard** links in the menu and `dashboard open` are now buttons, so they read well in Roll20's light and dark themes.
 - `config set language` refuses names built into JavaScript, such as `constructor`. They were accepted as a language.
-- Names built into JavaScript, such as `constructor`, `toString` and `__proto__`, are treated like any other unknown name in every command and in imported tasks. They could start a run with a parameter the task does not have, publish a step of an unknown type, pause or remove a schedule that does not exist, or end in "Something went wrong". Tasks, steps and other things with an ID can no longer use them.
+- Names built into JavaScript, such as `constructor`, `toString` and `__proto__`, are treated like any other unknown name in every command and in imported tasks. They could start a run with a parameter the task does not have, publish a step of an unknown type, pause or remove a schedule that does not exist, or end in "Something went wrong". Tasks, steps and other things with an ID can no longer use them, and the JSON Schema for editors (`schema/task-definition.schema.json`) refuses them too.
 - Importing a task whose `triggers` is not a list names the problem. It said "Something went wrong". A target's alternate `ids`, and `from` in a parallel step's merge rules, are checked too; a wrong value there was accepted and failed later.
 - A draft holding a step with a wrong kind of `steps` or `branches` can still be shown and put right, and `definition trigger add` refuses anything that is not a JSON object. Both could end in "Something went wrong".
 - `schedule add` refuses a `--bind` name the task does not have, as `instance start` does. It was ignored, so a mistyped name made a schedule without those targets.

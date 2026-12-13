@@ -5,6 +5,7 @@
 ```bash
 npm run build -- --no-bump
 npm test
+npm run coverage   # the same, with line coverage for SonarQube
 ```
 
 The suites cover the scheduler and its single-timer invariant, expressions, recurrence, the validator and JSON Schema, state migrations, every worked example end to end, restarts at every action boundary, permissions and injection, and the dashboard. They run the built bundle in a stubbed Roll20 sandbox with a controllable clock. They cannot check what only a real game can, so run the checklist below in real games before release and record the results (date, engine, sandbox version).
