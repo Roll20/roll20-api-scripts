@@ -6,9 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 Dates for 0.1.4 to 0.1.8 are the dates of the commits that added each version to the Roll20 Mod repository.
 
-## [1.1.0] - 2026-12-09
+## [1.1.0] - 2026-12-13
 
-DeathTracker gets the house look shared by MidNiteShadow7's Mods: an optional ready message, language buttons in the Help handout and the DeathTracker icon on every card.
+DeathTracker gets the house look shared by MidNiteShadow7's Mods (an optional ready message, language buttons in the Help handout and the DeathTracker icon on every card), every translation reviewed by hand, Hebrew cards that read from right to left, and a `stable` command that lasts.
 
 ### Added
 
@@ -20,7 +20,7 @@ DeathTracker gets the house look shared by MidNiteShadow7's Mods: an optional re
 
 ### Changed
 
-- Cards and handouts use the shared dark-slate colours of MidNiteShadow7's Mods, keeping DeathTracker's purple accent. Buttons sit in equal-width grids (in the Command Deck too), the settings card's buttons share one width and one height and line up, long values wrap inside the button instead of being cut short, the command list uses the shared layout, and the handout headers lose their ✦ decoration.
+- Cards and handouts use the shared dark-slate colours of MidNiteShadow7's Mods, keeping DeathTracker's purple accent. Buttons sit in equal-width grids (in the Command Deck too), the settings card's buttons share one width and one height and line up, long values wrap inside the button instead of being cut short, the menu's Tools buttons are in two columns so that **Decide automatically** fits, the command list uses the shared layout, and the handout headers lose their ✦ decoration.
 - The Languages table starts with the code (with its flag), then the language and its native name.
 - The start-up message on a new install or an upgrade from 0.1 is now the welcome card.
 - Every translation reviewed and corrected by hand: each language uses its own D&D terms (such as token, handout and death saving throw), one word for each thing, and the exact button and setting names wherever the text mentions them; Help handout paragraphs were rewritten where they read word for word from English. Restore and Reset no longer share a word in German, Czech and Hungarian.

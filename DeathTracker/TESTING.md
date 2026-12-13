@@ -5,9 +5,10 @@
 ```bash
 npm run build -- --no-bump
 npm test
+npm run coverage   # line coverage of src/ for SonarQube
 ```
 
-These cover every 0.1.8 defect fixed in 1.0.0, the status rules, death saves on the 2024 and 2014 sheets (including counting from the drop to 0, clearing the sheet's boxes and the poll), PC detection, markers, on-death actions and restore, massive damage, migration from 0.1.8, commands, One-Click options, observers and TokenMod, against a stubbed Roll20 API. They cannot check rendering, Roll20's sheet or real events, so run the live checks below before release.
+These cover every 0.1.8 defect fixed in 1.0.0, the status rules, death saves on the 2024 and 2014 sheets (including counting from the drop to 0, clearing the sheet's boxes and the poll), PC detection, markers, on-death actions and restore, massive damage, migration from 0.1.8, commands, One-Click options, observers and TokenMod, the `stable` command after earlier failed saves, refused language codes, right-to-left Hebrew cards, button wrapping, every locale (complete, no English left, the shared glossary words) and the developer scripts, against a stubbed Roll20 API. They cannot check rendering, Roll20's sheet or real events, so run the live checks below before release.
 
 ## Live Tests
 
@@ -23,6 +24,9 @@ ROLL20_GAME_ID=22182976 PW_PROFILE_DIR=P:/Code/Dnd-Roll20/.dt-auth/gm PW_PLAYER_
 
 - [ ] Install `DeathTracker.js` in a new game; the console shows `-=> DeathTracker v1.1.0 … <=- Mod Script Sandbox v1.5` and the GM gets the welcome card (icon in the header; Menu, Check page, Help, Settings). Restart the sandbox: no card. Turn on **Show the ready message at load** and restart: the ready card; **Help** opens the Help handout; **Hide at load** turns it off.
 - [ ] Untick a One-Click checkbox (for example Track Death Saves) and restart: the setting is off.
+- [ ] `!deathtracker set language klingon` is refused and the language stays as it was.
+- [ ] Switch to German, Hebrew and Japanese: menu, settings, status and help cards and both handouts translated, no word broken inside a button; Hebrew reads from right to left with commands left to right. Switch back to English.
+- [ ] A PC at 0 with one failed save: **Stabilise** → Stable, and it stays stable until it fails another save.
 - [ ] Help handout: click a language code in the Languages table → the handouts rebuild in that language and the clicked code is highlighted.
 - [ ] Look at every card and both handouts in Roll20's light and dark modes (Settings > Accessibility): all text readable.
 - [ ] The Journal has **DeathTracker - Help** and **DeathTracker - Command Deck**, neither visible to players; every Command Deck button works.
@@ -66,5 +70,7 @@ Live results, 4 November 2026, Mod Test Lab - DeathTracker (22182976), Jumpgate,
 Spec runs, 6 November 2026: 9 of 10 passed in one run (`three failures kill a PC` timed out in its `beforeEach` while snapshotting all pages on a slow machine) and passed on its own afterwards. A full run takes about 30 minutes.
 
 Live results, 9 November 2026, same game, HealthColors 2.5.0 switched on alongside DeathTracker: Who handles what starts as death saves DeathTracker, colours and effects HealthColors (logged by HealthColors); a goblin at 3/10 gets HealthColors' aura and hurt effect and DeathTracker's Bloodied marker only; Kildrak at 0 gets DeathTracker's Dying marker and announcement. `!aura owner colours DeathTracker` and `!aura owner effects DeathTracker` take the aura off and DeathTracker tints at once; damage then plays only `splatter-blood`; DeathTracker's settings card shows the same choice. `!deathtracker set deathSavesBy HealthColors` with HealthColors' death saves on: Seraphina (player-controlled) at 0 gets HealthColors' skull and no DeathTracker marker; Kildrak (no controlling player) gets HealthColors' Red X, as HealthColors treats him as an NPC. `!aura owner colours off`: neither Mod colours.
+
+Live results for 1.1.0 in the same game: light and dark modes, every card and both handouts, aligned buttons (9 December 2026); a language DeathTracker does not have refused, Hebrew right to left in Hebrew and English, light and dark (10 December); `stable` after an earlier failed save (11 December); German, Hebrew, Japanese, French, Polish and Finnish cards and handouts with no word broken in a button, and the shared glossary words (12 December). All passed; the game was put back to English with its settings as found.
 
 Not tested live: a D&D 2014 sheet game, sandbox v1.0, the upgrade from an installed 0.1.8, massive damage, sandbox restart with PCs down.

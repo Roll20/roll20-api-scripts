@@ -43,6 +43,7 @@ An empty bar, or one that does not hold a number, is never read as 0. Markers ca
 - **D&D 2014 sheet** and other sheets that keep death saves as checkboxes: read from the success and failure fields in Settings (`deathsave_succ1` to `3` and `deathsave_fail1` to `3` by default).
 - Sheets keep old ticks after healing, so saves are counted from the moment the PC drops to 0. With **Clear sheet boxes** on (the default), DeathTracker clears the sheet's boxes when the PC drops to 0 and when it is healed. On the D&D 2024 sheet it also shows the death save boxes when a PC drops to 0 from the token bar (the sheet only shows them by itself after its own Damage box), and hides them again on healing.
 - If the sheet cannot be read, run `!deathtracker macro` to make a **DeathSaves** token action. Players select their token and click it after each save.
+- A PC made stable with **Stabilise** (`!deathtracker stable`) stays stable until it fails a death save after that, even if it had failed some before. It also stays stable while death saves are off or HealthColors handles them.
 
 ### Who is a PC?
 
@@ -140,7 +141,9 @@ When DeathTracker is first installed it whispers the GM a welcome card. After th
 
 ## Languages
 
-Menus, cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!deathtracker set language <code>`, or by clicking its code in the Languages table of the **DeathTracker - Help** handout.
+Menus, cards and handouts come in 24 languages. Choose one with **Language** in the settings, `!deathtracker set language <code>`, or by clicking its code in the Languages table of the **DeathTracker - Help** handout. A code that is not in the table is refused, and the language stays as it was.
+
+In Hebrew, cards, messages and handouts read from right to left; commands shown in them stay left to right.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |
@@ -199,7 +202,7 @@ Menus, cards and handouts come in 24 languages. Choose one with **Language** in 
 ## Credits
 
 - Original Mod by [Robin Kuiper](https://app.roll20.net/users/1226016/robin) ([GitHub](https://github.com/RobinKuiper/Roll20APIScripts), [Patreon](https://www.patreon.com/robinkuiper)), with TokenMod support by The Aaron.
-- Version 1.0 by [MidNiteShadow7](https://app.roll20.net/users/16506286/midniteshadow7) ([GitHub](https://github.com/steverobertsuk)).
+- Versions 1.0 and 1.1 by [MidNiteShadow7](https://app.roll20.net/users/16506286/midniteshadow7) ([GitHub](https://github.com/steverobertsuk)).
 
 ## License
 
