@@ -93,6 +93,18 @@ SpellKitPacks.push({ name: 'House Spells', spells: [
 - The spellcasting modifier is worked out as save DC − 8 − proficiency bonus. That's because the sheet's own `spellcasting_ability` value doesn't roll correctly.
 - Multiclass characters use total level for cantrip scaling, and a single save DC.
 
+## Changelog
+### 1.1.1 (2026-12-13)
+- **Rules (2024):** Command is on the Bard list.
+- **Fixed:** built-in concentration spells now report concentration to the other kits.
+
+### 1.1.0 (2026-12-13)
+- **New:** spell cards resolve against the target with the Core Kit (attack, save, half damage, Deduct).
+- **New:** buff spells get 🏷️ Mark a creature / ❎ Unmark buttons; packs can set `rep` for spells whose save repeats.
+
+### 1.0.0
+- First release.
+
 ## Credits
 Author: Emclusive. Code licence: MIT.
 

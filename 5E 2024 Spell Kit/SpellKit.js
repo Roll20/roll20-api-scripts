@@ -6,7 +6,7 @@
 // own campaign macros (start with # to force that). Books are stored in the script's state, not on sheets.
 // Reads @{selected|spell_attack_bonus}, spell_save_dc, pb and level (D&D 5E 2024 sheet).
 // Needs TokenMod for the dots, concentration marker, light and HP buttons.
-// Version 1.1.0
+// Version 1.1.1
 //
 // This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of
 // the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the
