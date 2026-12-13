@@ -11,7 +11,7 @@ Turn Tracker help for Roll20 games: it sorts the tracker, says whose turn it is,
   - At the start of each creature's turn, its 🔵 Action, 🟤 Bonus Action, 🟣 Reaction and 🟡 Action Surge dots are cleared.
   - **End-Turn:** a player clicks the Core Kit's **End-Turn** button (or types `!th endturn`) with their token selected. It moves on only when that token is the current one and the player controls it.
   - **🏁 Stop:** clears the tracker and every action dot on the page.
-- **🧠 Concentration:** when a token with the ⏱️ stopwatch marker (set by the Spell Kit) loses HP, the GM and the token's owner get a card with the CON save DC (10, or half the damage if higher) and a **💨 Drop concentration** button. At 0 HP concentration ends by itself.
+- **🧠 Concentration:** when a token with the ⏱️ stopwatch marker (set by the Spell Kit) loses HP, the GM and the token's owner get a card with the CON save DC (10, or half the damage if higher). With the Core Kit installed the CON save rolls itself from the 2024 sheet, and a failure ends the spell and takes its markers off the targets; without it, the card has a **💨 Drop concentration** button. At 0 HP concentration ends by itself. Damage from the kits' Deduct buttons is checked too.
 - **Rests:** ☕ Short Rest and 🛏️ Long Rest clear the action dots on the page; a Long Rest also ends concentration. Class resources are the Class Kits' job.
 - **Sessions:**
   - **📜 Session start:** shows last session's recap to everyone, ends any leftover combat, tidies dots, and whispers the GM a checklist with each player token's HP and AC.

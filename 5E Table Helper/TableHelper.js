@@ -199,6 +199,7 @@ on('ready', function () {
     var n = 0;
     findObjs({ _type: 'graphic', _pageid: pageId() }).forEach(function (t) {
       var before = markerList(t).length;
+      if (kind === 'long' && hasMarker(t, CONC)) endConc(t);
       removeMarkers(t, kind === 'long' ? ACTION_MARKERS.concat([CONC]) : ACTION_MARKERS);
       if (markerList(t).length !== before) n++;
     });
@@ -218,17 +219,36 @@ on('ready', function () {
       who.forEach(function (w) { card(title, fields, w); });
     }
     if (now <= 0) {
-      removeMarkers(t, [CONC]);
-      send('💫 ' + tokName(t) + ' loses concentration', { Why: 'Dropped to 0 HP.' });
+      var sp0 = endConc(t);
+      send('💫 ' + tokName(t) + ' loses concentration', sp0 ? { Why: 'Dropped to 0 HP.', Ends: sp0 } : { Why: 'Dropped to 0 HP.' });
       return;
     }
     var dc = Math.min(30, Math.max(10, Math.floor(dmg / 2)));
-    send('🧠 Concentration check — ' + tokName(t), {
+    // With the Core Kit, the CON save rolls itself from the 2024 sheet; a failure ends the spell and its markers.
+    var sh = typeof KitHooks.sheet === 'function' ? KitHooks.sheet(t) : null;
+    if (!sh) {
+      send('🧠 Concentration check — ' + tokName(t), {
+        Damage: String(dmg),
+        'CON save': 'DC ' + dc,
+        'If failed': '[💨 Drop concentration](!th conc-drop ' + t.id + ')'
+      });
+      return;
+    }
+    var bonus = sh.ok ? sh.save('Constitution') : 0, d = randomInteger(20), tot = d + bonus, f = {
       Damage: String(dmg),
       'CON save': 'DC ' + dc,
-      'If failed': '[💨 Drop concentration](!th conc-drop ' + t.id + ')'
-    });
+      Roll: d + ' ' + (bonus < 0 ? '−' + (-bonus) : '+' + bonus) + ' = <b>' + tot + '</b>' + (sh.ok ? '' : ' <i>(no 2024 sheet: +0 used)</i>')
+    };
+    if (tot >= dc) f.Result = '✅ Saved: keeps concentration';
+    else { var sp = endConc(t); f.Result = '❌ Failed: loses concentration' + (sp ? ' (' + sp + ' ends)' : ''); }
+    send('🧠 Concentration check — ' + tokName(t), f);
   }
+  // Takes the marker off, and with the Core Kit also ends the spell's markers on its targets. Returns the spell's name, if known.
+  function endConc(t) {
+    removeMarkers(t, [CONC]);
+    return typeof KitHooks.concEnd === 'function' ? KitHooks.concEnd(t.id) : '';
+  }
+  KitHooks.hpChanged = checkConcentration;
 
   on('change:graphic:bar1_value', function (obj, prev) { checkConcentration(obj, prev.bar1_value); });
   if (typeof TokenMod !== 'undefined' && TokenMod.ObserveTokenChange) {
@@ -298,6 +318,7 @@ on('ready', function () {
     var cleared = 0;
     findObjs({ _type: 'graphic', _pageid: pageId() }).forEach(function (t) {
       var before = markerList(t).length;
+      if (kind === 'long' && hasMarker(t, CONC)) endConc(t);
       removeMarkers(t, ACTION_MARKERS.concat([CONC]));
       cleared += before - markerList(t).length;
     });
@@ -375,8 +396,8 @@ on('ready', function () {
       case 'conc-drop': {
         var t = getObj('graphic', args[1]);
         if (t && canControl(msg.playerid, t)) {
-          removeMarkers(t, [CONC]);
-          card('💨 ' + tokName(t) + ' drops concentration', { Concentration: 'ended' });
+          var sp = endConc(t);
+          card('💨 ' + tokName(t) + ' drops concentration', { Concentration: 'ended' + (sp ? ': ' + sp : '') });
         }
         break;
       }
