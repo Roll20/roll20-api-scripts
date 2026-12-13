@@ -174,7 +174,7 @@ Change a setting in the menu, or with `!creaturegen config <setting> <value>`.
 
 ## Languages
 
-Menus, cards, ability names and handouts come in 24 languages. Choose one with **Language** in the settings, `!creaturegen config language <code>`, or by clicking its code in the Languages table of the **CreatureGen - Help** handout. Statblocks are read in English.
+Menus, cards, ability names and handouts come in 24 languages. Choose one with **Language** in the settings, `!creaturegen config language <code>`, or by clicking its code in the Languages table of the **CreatureGen - Help** handout. Statblocks are read in English. In Hebrew, cards and handouts read from right to left, with commands and bonuses kept left to right.
 
 | Code       | Language              | Native name          |
 | ---------- | --------------------- | -------------------- |
@@ -208,7 +208,7 @@ Menus, cards, ability names and handouts come in 24 languages. Choose one with *
 - **Ken L.**: CreatureGen 1.0 to 1.32 (2015).
 - **Dan Power**: the `CGen_` attribute prefix (2016).
 - **Riley D.**: the 2017 bug fix.
-- **MidNiteShadow7**: version 2.0.0.
+- **MidNiteShadow7**: versions 2.0.0 and 2.1.0.
 
 CreatureGen is free software under the GNU General Public License version 3 or later, as Ken L.'s original was; see `LICENSE`. Pathfinder statblocks are Open Game Content under the Open Game Licence; the statblocks used in the tests carry their notice in `tests/statblocks/OGL.md`. Pathfinder is a trademark of Paizo Inc.
 

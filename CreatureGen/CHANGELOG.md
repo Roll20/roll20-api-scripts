@@ -4,9 +4,9 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from 2.0.0. Versions 1.0 to 1.32 keep Ken L.'s own numbering, and their dates are those of his commits.
 
-## [2.1.0] - 2026-12-09
+## [2.1.0] - 2026-12-13
 
-Tokens for the same creature share one journal, and CreatureGen gets the house look shared by MidNiteShadow7's Mods: an optional ready message, language buttons in the Help handout and the Mod icon on every chat card.
+Tokens for the same creature share one journal, and CreatureGen gets the house look shared by MidNiteShadow7's Mods: an optional ready message, language buttons in the Help handout and the Mod icon on every chat card. Creatures with low-light vision see twice as far, and every translation has been corrected.
 
 ### Added
 
@@ -26,6 +26,7 @@ Tokens for the same creature share one journal, and CreatureGen gets the house l
 - Chat cards and handouts use the dark slate colours shared by MidNiteShadow7's Mods, keeping CreatureGen's purple accent and buttons. Every button in a chat card or handout now lines up with its neighbours: menu, action and Command Deck buttons sit in grids of equal columns, the settings card's buttons share one width, height and right edge, and long values wrap inside the button instead of widening it or being cut short.
 - The **Start-up message** setting (`startupMessage`, on by default) is replaced by **Show the ready message at load**, off by default.
 - The statblock reader no longer uses regular expressions that could backtrack on long lines; it reads statblocks exactly as before.
+- Every translation was reread and corrected, using the official Pathfinder terms where a published translation exists, and the Help handout's paragraphs were rewritten to read naturally.
 - Each translation uses one word for token, Command Deck, handout and GM, the same word as every other MidNiteShadow7 Mod in that language.
 
 ### Fixed
