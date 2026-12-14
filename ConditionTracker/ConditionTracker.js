@@ -4,8 +4,8 @@
  * ------------------------------------------------
  * Name: Condition Tracker
  * Script: ConditionTracker.js
- * Version: 1.4.0
- * Built: 2026-12-12T13:13:48.512Z
+ * Version: 1.5.0
+ * Built: 2026-12-14T12:34:19.899Z
  */
 const ConditionTrackerMod = (() => {
   'use strict';
@@ -255,8 +255,8 @@ const ConditionTrackerMod = (() => {
   const SUPPORTED_LOCALE_LIST = SUPPORTED_LOCALES.map((code) => LOCALE_LABELS[code]).join(' / ');
 
   const SCRIPT_NAME = 'Condition Tracker';
-  const SCRIPT_VERSION = '1.4.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-12T13:13:48.512Z';
+  const SCRIPT_VERSION = '1.5.0';
+  const SCRIPT_LAST_UPDATED = '2026-12-14T12:34:19.899Z';
 
   // House colours shared by MidNiteShadow7's Mods (see GMEyesOnly): the same
   // dark slate card, header, border and text everywhere; only the accent and
@@ -286,11 +286,15 @@ const ConditionTrackerMod = (() => {
   const HANDOUT_ICON = `https://files.d20.io${HANDOUT_ICON_PATH}thumb.webp`;
   const STATE_KEY = SCRIPT_NAME.replaceAll(/\s+/g, '');
   const HANDOUT_NAME = `${SCRIPT_NAME} — Help & Reference`;
+  // The handout that holds the GM's trigger commands. Its name stays in English
+  // in every language so that changing the language never loses it.
+  const TRIGGERS_HANDOUT_NAME = `${SCRIPT_NAME}: Triggers`;
   const MACRO_NAME = `${STATE_KEY}Wizard`;
   const MACRO_NAME_MULTI_TARGET = `${STATE_KEY}MultiTarget`;
   const MACRO_NAME_REPORT_TOKEN = `${STATE_KEY}ReportToken`;
   const COMMAND = '!condition-tracker';
   const COMMAND_HELP = `${COMMAND} --help`;
+  const COMMAND_TRIGGERS = `${COMMAND} --triggers`;
   const COMMAND_PROMPT = `${COMMAND} --prompt`;
   const COMMAND_MULTI_TARGET = `${COMMAND} --multi-target`;
   const COMMAND_REPORT_TOKEN = `${COMMAND} --report-token`;
@@ -327,6 +331,31 @@ const ConditionTrackerMod = (() => {
   const VALID_SNOOZE_SCOPES = Object.freeze(
     new Set([SAVED_SNOOZE_TURN, SAVED_SNOOZE_ROUNDS, SAVED_SNOOZE_COMBAT])
   );
+
+  // Saved Effects: where an effect belongs. A character's effect follows every
+  // token of that character; a token's stays with that one token.
+  const SAVED_SCOPE_TOKEN = 'token';
+  const SAVED_SCOPE_CHARACTER = 'character';
+  const VALID_SAVED_SCOPES = Object.freeze(new Set([SAVED_SCOPE_TOKEN, SAVED_SCOPE_CHARACTER]));
+  // Bucket keys of character-scoped saved effects start with this.
+  const SAVED_CHARACTER_PREFIX = 'char:';
+
+  // Exhaustion: a levelled Saved Effect in D&D 5e.
+  const CONDITION_EXHAUSTION = 'Exhaustion';
+  const EXHAUSTION_MAX_LEVEL = 6;
+  const EXHAUSTION_RULES_2014 = '2014';
+  const EXHAUSTION_RULES_2024 = '2024';
+  const EXHAUSTION_RULES_HOMEBREW = 'homebrew';
+  const VALID_EXHAUSTION_RULES = Object.freeze([
+    EXHAUSTION_RULES_2024,
+    EXHAUSTION_RULES_2014,
+    EXHAUSTION_RULES_HOMEBREW,
+  ]);
+
+  // Triggers: how deep one trigger may set off others before they are stopped.
+  const MAX_TRIGGER_DEPTH = 3;
+  // How long after a trigger's commands are sent a change counts as caused by them.
+  const TRIGGER_CHAIN_MS = 3000;
 
   // Canonical custom-effect-type keys — stable across all game systems.
   // System profiles choose which subset to surface in the wizard UI.
@@ -7259,6 +7288,8 @@ const ConditionTrackerMod = (() => {
       Skill: 'Skill',
       Sphere: 'Sphere',
       Talent: 'Talent',
+      // D&D 5e Saved Effects
+      Exhaustion: 'Exhaustion',
     },
     templates: {
       display: {
@@ -7374,6 +7405,13 @@ const ConditionTrackerMod = (() => {
         scenario: 'Scenario',
         gameSystem: 'Game System',
         duration: 'Duration',
+        line: 'Line',
+        problem: 'Problem',
+        trigger: 'Trigger',
+        event: 'Event',
+        placeholder: 'Placeholder',
+        token: 'Token',
+        effect: 'Effect',
       },
       dur: {
         untilRemoved: 'Until removed',
@@ -7419,9 +7457,43 @@ const ConditionTrackerMod = (() => {
         hideReady: 'Hide at Load',
         stopMovingDefeated: 'Turn This Off',
         removeCondition: 'Remove: {name}',
+        announceSaved: 'Tell Players',
+        backToTriggers: 'Back to Triggers',
+        combatOn: 'Show in Combat',
+        combatOff: 'Hide in Combat',
+        deleteTrigger: 'Delete Trigger',
+        editTriggers: 'Triggers',
+        levelUp: 'Level +1',
+        levelDown: 'Level −1',
+        newTrigger: 'New Trigger',
+        openHandout: 'Open Handout',
+        outsideOn: 'Marker Outside Combat',
+        outsideOff: 'No Marker Outside Combat',
+        placeholders: 'Placeholders',
+        recoverSaved: 'Recovered',
+        reloadTriggers: 'Read Handout Again',
+        syncSaved: 'Sync Saved Effects',
+        triggersOn: 'Turn Triggers On',
+        triggersOff: 'Turn Triggers Off',
+        scopeTo: {
+          character: 'Move to Character',
+          token: 'Move to Token',
+        },
+        addTrigger: {
+          start: 'Add Start',
+          change: 'Add Change',
+          end: 'Add End',
+        },
+        testTrigger: {
+          start: 'Test Start',
+          change: 'Test Change',
+          end: 'Test End',
+        },
       },
       title: {
         menu: 'Menu',
+        triggers: 'Triggers',
+        savedSync: 'Saved Effects in Combat',
         removalMenu: 'Condition Tracker removal',
         config: 'Config',
         configTracker: 'Condition Tracker config',
@@ -7456,6 +7528,8 @@ const ConditionTrackerMod = (() => {
         npcDefeated: '{name} Defeated',
       },
       heading: {
+        triggers: 'Triggers',
+        savedOptions: 'Options',
         quickActions: 'Quick Actions',
         settings: 'Settings',
         markerMappings: 'Marker Mappings',
@@ -7590,6 +7664,16 @@ const ConditionTrackerMod = (() => {
         unknownPreset: 'Unknown preset. Available presets: {presets}.',
         npcDefeatedAuto:
           '{name} dropped to 0 HP, so it was taken out of the turn order and moved to the map layer. Conditions ended: {count}.',
+        invalidExhaustionRules: 'Exhaustion rules must be one of: {rules}.',
+        partyCombatOn: 'Saved effects of the party now shown in combat: {count}.',
+        partyCombatOff: 'Saved effects of the party no longer shown in combat: {count}.',
+        savedEffectRecovered: 'Saved effect ended: the creature recovered.',
+        savedInvalidLevel: 'Give a level from 1 to 6, or +1 or -1 to change it.',
+        savedInvalidScope:
+          'Scope must be character or token. Character scope needs a token that represents a character.',
+        savedLevelChanged: '{name} already had this effect, so its level went up: {label}.',
+        savedNotLevelled: 'This saved effect has no level.',
+        savedTokenGone: 'Its token no longer exists, so it cannot be moved to token scope.',
       },
       removal: {
         conditionField: 'Condition',
@@ -7622,12 +7706,33 @@ const ConditionTrackerMod = (() => {
           visibility: 'Visibility',
           source: 'Source',
           condition: 'Condition',
+          scope: 'Scope',
+          showInCombat: 'Shown in combat',
+          showMarkerOutside: 'Marker outside combat',
+          summary: 'Rules summary',
+          recovery: 'Recovery',
+          gmNotes: 'GM notes',
         },
         prompt: {
           enterGmLabel: 'Full effect description (GM only)',
           enterPublicLabel: 'Vague label shown to players',
+          enterSummary: 'Rules summary for the players',
+          enterRecovery: 'How it ends',
+          enterNotes: 'GM notes',
         },
         snoozed: 'snoozed',
+        on: 'On',
+        off: 'Off',
+        announce: '{name} is affected by {label}.',
+        scope: {
+          character: 'Character (every token of it)',
+          token: 'This token only',
+        },
+        sync: {
+          added: 'Saved effects brought into the Turn Tracker: {count}.',
+          nothing: 'The Turn Tracker already shows every saved effect it should.',
+          removed: 'Rows taken out: {count}.',
+        },
       },
       ready: {
         welcome:
@@ -7697,7 +7802,89 @@ const ConditionTrackerMod = (() => {
         turnAppended: 'Target was not in turn order; condition row was appended.',
         turnInserted: 'Condition row inserted below target token.',
         usesField: 'Uses',
+        triggersField: 'Triggers run',
       },
+      exhaustion: {
+        rules2024: 'D20 Tests −{d20}; Speed −{speed} ft. A long rest removes one level.',
+        death: 'Level 6: the creature dies.',
+        noHomebrew:
+          'Exhaustion level {level}. Write your rules with !condition-tracker --config exhaustionHomebrew and a text.',
+        rules2014: {
+          l1: 'Disadvantage on ability checks',
+          l2: 'Speed halved',
+          l3: 'Disadvantage on attack rolls and saving throws',
+          l4: 'Hit point maximum halved',
+          l5: 'Speed reduced to 0',
+        },
+      },
+      triggers: {
+        intro:
+          'Triggers are API commands that run when a condition starts, changes or ends. They are kept in the {handout} handout, which you can also edit by hand.',
+        count: 'Triggers',
+        statusOn: 'On, {count} trigger(s)',
+        statusOff: 'Off, {count} trigger(s)',
+        none: 'No triggers yet. Click New Trigger, or write them in the handout.',
+        found: 'Triggers read from the handout: {count}.',
+        unread: 'Lines that could not be read: {count}.',
+        refused:
+          'The {handout} handout is not read, because players can see or edit it. Take it out of their journals and edit rights, then click Read Handout Again.',
+        skipped: 'Trigger lines not sent ({event}):',
+        emptyPlaceholder: 'Not sent: {names} is empty.',
+        loopStopped:
+          'Triggers set off further triggers {depth} times in a row, so the next ones were not run. Check for triggers that add or remove conditions.',
+        notFound: 'That trigger is no longer in the handout. Open the Triggers list again.',
+        exists: 'There is already a trigger for that.',
+        pickCondition: 'Which condition is the trigger for?',
+        everyCondition: 'Every Condition',
+        tested: 'Tested {event} of [{header}] on {name}:',
+        noLines: 'This trigger has no lines for that event.',
+        sent: 'Sent',
+        placeholdersIntro:
+          'Trigger lines use these placeholders, filled in when they run. Write placeholders in curly brackets, never @-references, which Roll20 fills in as you type. A line whose placeholder is empty is not sent.',
+        prompt: {
+          command: 'API command to run (see Placeholders)',
+          text: 'Effect text, such as Bless',
+        },
+        event: {
+          start: 'Start',
+          change: 'Change',
+          end: 'End',
+        },
+        problem: {
+          unknownCondition: 'No condition has this name.',
+          notTrigger: 'Not a [Condition] header, a start:, change: or end: line, or a # note.',
+          noHeader: 'This line is not under a [Condition] header.',
+          notApiCommand: 'A trigger line must be an API command, starting with !.',
+        },
+        placeholder: {
+          target_token: 'Target token id (empty when the token is gone)',
+          target_char: 'Character id of the target',
+          target_name: 'Target name',
+          source_token: 'Source token id',
+          source_char: 'Character id of the source',
+          source_name: 'Source name',
+          subject_token: 'Subject token id',
+          subject_char: 'Character id of the subject',
+          subject_name: 'Subject name',
+          condition: 'Condition name, in English',
+          text: 'Effect text of a Spell, Ability or Other',
+          id: 'Id of the condition or saved effect',
+          reason: 'Why it started, changed or ended: applied, expired, removed, zeroHp and so on',
+          duration: 'Duration',
+          level: 'Level, such as an Exhaustion level',
+          previousLevel: 'Level before a change',
+          gm: 'Player id of the GM. TokenMod ignores --ids in a command from another Mod unless it has --api-as {gm}',
+        },
+      },
+    },
+    triggers: {
+      handoutComments: [
+        'Condition Tracker: Triggers. Only the GM should be able to see or edit this handout.',
+        'Each [Header] names a condition. Spell, Ability and Other add ": text" to match the effect, and [*] matches every condition.',
+        'Under it, lines start with start:, change: or end:, then an API command. Lines starting with # are notes.',
+        'Placeholders: target.token, target.char and target.name, the same for source and subject, and {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}, all in curly brackets.',
+        'Remove the # in front of an example to use it. The Triggers wizard opens with !condition-tracker --triggers.',
+      ],
     },
     handout: {
       versionLabel: 'Version',
@@ -7726,7 +7913,11 @@ const ConditionTrackerMod = (() => {
           ],
           [
             '!condition-tracker --saved',
-            'Select a token first, then run this command to view and manage saved long-term effects (curses, diseases, hidden debuffs, etc.) for that token. Also available as the ConditionTrackerSaved macro.',
+            'Select a token first, then run this command to view and manage saved long-term effects (curses, diseases, exhaustion, hidden debuffs, etc.) for that token or its character. They come into the Turn Tracker with the creature in combat. Also available as the ConditionTrackerSaved macro.',
+          ],
+          [
+            '!condition-tracker --triggers',
+            'Open the Triggers wizard: chat commands that run when a condition starts, changes or ends, such as ticking Bless on a character sheet. They are kept in the GM-only Condition Tracker: Triggers handout.',
           ],
           [
             '!condition-tracker --classify show',
@@ -7831,6 +8022,33 @@ const ConditionTrackerMod = (() => {
           ],
           ['--saved snooze-clear &lt;id&gt;', 'Clear an active snooze on a saved effect'],
           [
+            '--saved add --scope character|token',
+            'Keep the effect on the character (every token of it, on any page) or on this token only. Default: the character when a player controls it, else the token',
+          ],
+          [
+            '--saved add --combat on|off --outside on|off',
+            'Show a row for the effect in the Turn Tracker in combat; keep its marker on the token outside combat',
+          ],
+          ['--saved recover &lt;id&gt;', 'End a saved effect as recovered (cured, rested off)'],
+          [
+            '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            'Raise, lower or set the level of Exhaustion; level 0 ends it as recovered',
+          ],
+          ['--saved announce &lt;id&gt;', 'Tell the players about a public or masked saved effect'],
+          [
+            '--saved sync',
+            'Bring the saved effects rows in the Turn Tracker up to date, rows deleted by hand included',
+          ],
+          [
+            '--saved party-combat on|off',
+            "Show, or stop showing, every player character's saved effects in combat",
+          ],
+          ['--triggers', 'Open the Triggers wizard'],
+          [
+            '--trigger new|delete|test|placeholders|reload',
+            'Triggers wizard actions: add a trigger, delete one, try one on the selected token, list the placeholders, read the handout again',
+          ],
+          [
             '--lang &lt;locale&gt;',
             "Output this command's messages in an additional locale (bilingual mode)",
           ],
@@ -7918,7 +8136,28 @@ const ConditionTrackerMod = (() => {
       savedEffects: {
         heading: 'Saved Effects',
         intro:
-          'Saved effects let you store long-term conditions outside the Turn Tracker — curses, diseases, poisons, hidden debuffs, and other non-combat conditions. They persist in script state and can be optionally copied into the Turn Tracker when combat begins.',
+          'Saved effects keep long-term conditions outside the Turn Tracker: curses, diseases, poisons, exhaustion, hidden debuffs and other conditions that last between sessions. They stay in script state until they are removed or recovered from. An effect set to show in combat gets a row under its creature whenever that creature is in the Turn Tracker; the row goes when combat ends, and the effect stays.',
+        scope: {
+          heading: 'Character or Token',
+          rows: [
+            [
+              'character',
+              'The effect is on the character: it follows the hero to every map and every new token. The default when a player controls the character.',
+            ],
+            [
+              'token',
+              'The effect is on this token only, so creatures that share one sheet stay apart. The default for other creatures. The effect ends when its token is deleted.',
+            ],
+          ],
+        },
+        combat: {
+          heading: 'In Combat and Outside It',
+          body: "Show in combat puts a row for the effect under each of its tokens in the Turn Tracker. Delete a row by hand to hide the effect for the rest of that combat; Sync brings it back. Marker outside combat keeps the effect's marker on its tokens between fights. A GM-only effect never gets a row or a marker.",
+        },
+        exhaustion: {
+          heading: 'Exhaustion',
+          body: 'In D&amp;D 5e, Exhaustion is a saved effect with a level from 1 to 6, one per creature: adding it again raises the level. The card and the row show the level, and a marker set for it shows the level as a number. Set exhaustionRules to 2024 (the default), 2014 or homebrew to choose the rules summary the card shows. Level 0 ends it as recovered.',
+        },
         visibility: {
           heading: 'Visibility Modes',
           rows: [
@@ -7954,12 +8193,81 @@ const ConditionTrackerMod = (() => {
               '!condition-tracker --saved snooze-clear &lt;id&gt;',
               'Clear an active snooze so reminders resume immediately.',
             ],
+            [
+              '!condition-tracker --saved recover &lt;id&gt;',
+              'End a saved effect as recovered: cured, rested off or broken.',
+            ],
+            [
+              '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+              'Change the level of Exhaustion.',
+            ],
+            [
+              '!condition-tracker --saved announce &lt;id&gt;',
+              'Tell the players about a public or masked effect.',
+            ],
+            [
+              '!condition-tracker --saved sync',
+              'Bring the rows in the Turn Tracker up to date and show what changed.',
+            ],
+            [
+              '!condition-tracker --saved party-combat on|off',
+              "Show every player character's saved effects in combat, or stop.",
+            ],
           ],
         },
         reminders: {
           heading: 'GM Reminders',
           body: 'When a token with gm or masked saved effects reaches the top of the Turn Tracker, the GM receives a whisper listing the hidden effects with action buttons. Duplicate reminders within the same turn are suppressed. Use the Snooze buttons to suppress reminders for a turn, a number of rounds, or for the remainder of the current combat.',
         },
+      },
+      triggers: {
+        heading: 'Triggers',
+        intro:
+          'Triggers send chat commands to other Mods when a condition or saved effect starts, changes or ends: tick Bless on a character sheet with ChatSetAttr, tint a token with TokenMod, or play a sound. They are kept in the GM-only Condition Tracker: Triggers handout, one block for each condition. Use !condition-tracker --triggers to add them with the wizard, or edit the handout yourself.',
+        example: {
+          heading: 'Example',
+          lines: [
+            '[Spell: Bless]',
+            'start: !setattr --charid {target.char} --bless|1 --silent',
+            'end: !setattr --charid {target.char} --bless|0 --silent',
+          ],
+        },
+        colLine: 'Line',
+        colMeaning: 'Meaning',
+        rows: [
+          ['[Prone]', 'A condition by name, in any language Condition Tracker speaks.'],
+          ['[Spell: Bless]', 'A Spell, Ability or Other effect with this text.'],
+          ['[*]', 'Every condition.'],
+          [
+            'start: / change: / end:',
+            'When the command runs. Change is for a saved effect whose text or level changed.',
+          ],
+          ['# ...', 'A note. Commented lines do nothing.'],
+        ],
+        placeholders: {
+          heading: 'Placeholders',
+          rows: [
+            [
+              '{target.token} {target.char} {target.name}',
+              'The creature with the condition: its token id, character id and name. The same for source and subject.',
+            ],
+            [
+              '{condition} {text}',
+              'The condition, and the text of a Spell, Ability or Other effect.',
+            ],
+            ['{id} {reason}', 'The condition id, and why it started, changed or ended.'],
+            [
+              '{duration} {level} {previousLevel}',
+              'The duration, the level of Exhaustion, and its level before a change.',
+            ],
+            [
+              '{gm}',
+              "The GM's player id. TokenMod ignores --ids in a command from another Mod, so TokenMod lines need --api-as {gm}.",
+            ],
+          ],
+        },
+        notes:
+          'Only API commands (lines starting with !) are sent. The handout is not read while players can see or edit it. Applying the same condition again sends nothing. With triggersLastOut on, the end lines wait until the last of the same condition on a creature ends. A chain of triggers that set off further triggers stops after 3 steps.',
       },
       actorClassification: {
         heading: 'Actor Classification',
@@ -8086,6 +8394,26 @@ const ConditionTrackerMod = (() => {
             'Show a ready message with Menu, Help and Settings buttons each time the sandbox starts. Off by default; the welcome message still shows once after installing.',
           ],
           [
+            'triggers',
+            'true / false',
+            'Send the commands in the Triggers handout when conditions start, change and end. On by default.',
+          ],
+          [
+            'triggersLastOut',
+            'true / false',
+            'Send end lines only when the last of the same condition on a creature ends, so two Bless spells untick the box once. On by default.',
+          ],
+          [
+            'exhaustionRules',
+            '2024 / 2014 / homebrew',
+            'The rules the card shows for each level of Exhaustion (D&amp;D 5e). 2024 by default.',
+          ],
+          [
+            'exhaustionHomebrew',
+            '&lt;text&gt;',
+            'Your own Exhaustion rules when exhaustionRules is homebrew. {level} is replaced by the level.',
+          ],
+          [
             'marker',
             '&lt;Condition&gt;=&lt;marker name&gt;',
             'Override the status marker used for a specific condition (e.g. marker Grappled=grab)',
@@ -8118,7 +8446,7 @@ const ConditionTrackerMod = (() => {
       modApi: {
         heading: 'For Mod Authors',
         intro:
-          'Other Mods (traps, tasks, cards) can add and remove conditions through the ConditionTracker object. Conditions they add appear in chat and the Turn Tracker just as yours do.',
+          'Other Mods (traps, tasks, cards) can add and remove conditions and saved effects through the ConditionTracker object, and observe them starting, changing and ending. Conditions they add appear in chat and the Turn Tracker just as yours do.',
         colFunction: 'Function',
         colDesc: 'What it does',
         rows: [
@@ -8131,6 +8459,30 @@ const ConditionTrackerMod = (() => {
             'Removes conditions without a chat message. which: a condition ID, or any of reference, targetId, condition and origin. Returns {ok, removed}.',
           ],
           ['getConditions(tokenId)', 'Lists the conditions on a token, or every condition.'],
+          [
+            'observe(handler)',
+            'Calls handler with {type, reason, kind, condition, previous, origin} when a condition or saved effect starts, changes or ends. Returns a function that stops it. apiVersion is 2.',
+          ],
+          [
+            'applySaved(spec)',
+            'Records a saved effect. spec: targetId, condition, and optionally sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference and origin. Returns {ok, id, effect}.',
+          ],
+          [
+            'updateSaved(id, changes)',
+            'Changes a saved effect. Changing its text or level runs the change triggers; level 0 ends it as recovered.',
+          ],
+          [
+            'getSaved(filter)',
+            'Lists saved effects: all of them, or by id, targetId, characterId, condition, reference or origin.',
+          ],
+          [
+            'removeSaved(which, {reason})',
+            'Ends saved effects by id or filter, as removed or recovered. Returns {ok, removed}.',
+          ],
+          [
+            'refreshSavedEffects()',
+            'Brings the saved effects rows in the Turn Tracker up to date. Returns {ok, added, removed}.',
+          ],
         ],
       },
       availableLocales: {
@@ -31718,6 +32070,10 @@ const ConditionTrackerMod = (() => {
       healthBar: VALID_HEALTH_BARS[0],
       language: DEFAULT_LOCALE,
       showReadyMessage: false,
+      triggers: true,
+      triggersLastOut: true,
+      exhaustionRules: EXHAUSTION_RULES_2024,
+      exhaustionHomebrew: '',
       markers: { ...profile.DEFAULT_MARKERS },
     };
   }
@@ -31731,6 +32087,14 @@ const ConditionTrackerMod = (() => {
     'enablePostApplyMacroButtons',
     'moveDefeatedNpcsToMap',
     'showReadyMessage',
+    'triggers',
+    'triggersLastOut',
+  ];
+
+  // One-Click settings that take one of a list of values, with that list.
+  const CHOICE_SETTINGS = [
+    ['healthBar', VALID_HEALTH_BARS],
+    ['exhaustionRules', VALID_EXHAUSTION_RULES],
   ];
 
   /**
@@ -31745,6 +32109,8 @@ const ConditionTrackerMod = (() => {
       previousTokenIds: [],
       previousMisplacedConditionIds: [],
       lastApplyPayloads: {},
+      hiddenSavedRows: {},
+      promotedSavedRows: {},
     };
   }
 
@@ -31806,6 +32172,10 @@ const ConditionTrackerMod = (() => {
       trackerState.actorOverrides.tokens = {};
     }
 
+    if (!isRecord(trackerState.triggers)) {
+      trackerState.triggers = createTriggerState();
+    }
+
     return trackerState;
   }
 
@@ -31838,8 +32208,31 @@ const ConditionTrackerMod = (() => {
         ? nextConfig.healthBar
         : defaults.healthBar,
       language: normalizeLocale(nextConfig.language) || defaults.language,
+      exhaustionRules: VALID_EXHAUSTION_RULES.includes(nextConfig.exhaustionRules)
+        ? nextConfig.exhaustionRules
+        : defaults.exhaustionRules,
+      exhaustionHomebrew:
+        typeof nextConfig.exhaustionHomebrew === 'string' ? nextConfig.exhaustionHomebrew : '',
       markers: { ...defaults.markers, ...markers },
     };
+  }
+
+  /**
+   * Creates the cache of the triggers read from the Triggers handout.
+   *
+   * @returns {object} Empty trigger state.
+   */
+  function createTriggerState() {
+    return { handoutId: '', blocks: [], errors: [], refused: '' };
+  }
+
+  /**
+   * Returns the cached triggers (see triggers.js).
+   *
+   * @returns {object} Trigger state.
+   */
+  function getTriggerState() {
+    return ensureState().triggers;
   }
 
   /**
@@ -31861,6 +32254,27 @@ const ConditionTrackerMod = (() => {
     const trackerState = ensureState();
     trackerState.config = mergeConfig(config);
     return trackerState.config;
+  }
+
+  /**
+   * Applies the One-Click marker options that changed.
+   *
+   * @param {object} nextConfig Config being built (changed in place).
+   * @param {object} options One-Click options.
+   * @param {(key: string) => boolean} changed Whether an option changed.
+   * @returns {void}
+   */
+  function applyMarkerOptions(nextConfig, options, changed) {
+    const profile = getSystemProfile(nextConfig.gameSystem);
+    for (const condition of Object.keys(profile.DEFAULT_MARKERS)) {
+      const key = getMarkerOptionKey(options, condition);
+      if (key && changed(key)) {
+        nextConfig.markers[condition] = parseMarkerOption(
+          options[key],
+          nextConfig.markers[condition]
+        );
+      }
+    }
   }
 
   /**
@@ -31901,8 +32315,10 @@ const ConditionTrackerMod = (() => {
       }
     }
 
-    if (changed('healthBar') && VALID_HEALTH_BARS.includes(options.healthBar)) {
-      nextConfig.healthBar = options.healthBar;
+    for (const [key, valid] of CHOICE_SETTINGS) {
+      if (changed(key) && valid.includes(options[key])) {
+        nextConfig[key] = options[key];
+      }
     }
 
     const language = changed('language') ? normalizeLocale(options.language) : '';
@@ -31910,16 +32326,7 @@ const ConditionTrackerMod = (() => {
       nextConfig.language = language;
     }
 
-    const profile = getSystemProfile(nextConfig.gameSystem);
-    for (const condition of Object.keys(profile.DEFAULT_MARKERS)) {
-      const key = getMarkerOptionKey(options, condition);
-      if (key && changed(key)) {
-        nextConfig.markers[condition] = parseMarkerOption(
-          options[key],
-          nextConfig.markers[condition]
-        );
-      }
-    }
+    applyMarkerOptions(nextConfig, options, changed);
 
     notices.useroptions = { ...applied, ...options };
     return setConfig(nextConfig);
@@ -32196,6 +32603,20 @@ const ConditionTrackerMod = (() => {
       runtime.lastApplyPayloads = {};
     }
     runtime.lastApplyPayloads[playerId] = isRecord(payload) ? payload : null;
+  }
+
+  /**
+   * Returns a runtime map, creating it when an older state lacks it.
+   *
+   * @param {'hiddenSavedRows'|'promotedSavedRows'} key Runtime key.
+   * @returns {object} The map.
+   */
+  function getRuntimeMap(key) {
+    const runtime = ensureState().runtime;
+    if (!isRecord(runtime[key])) {
+      runtime[key] = {};
+    }
+    return runtime[key];
   }
 
   /**
@@ -34009,6 +34430,408 @@ const ConditionTrackerMod = (() => {
   }
 
   /**
+   * Formats a stored duration for chat.
+   *
+   * @param {object} duration Stored duration.
+   * @param {string} [locale] Output locale.
+   * @returns {string} Human-readable duration.
+   */
+  function formatDuration(duration, locale) {
+    if (!duration || duration.type === DURATION_UNTIL_REMOVED) {
+      return t('ui.dur.untilRemovedDisplay', locale);
+    }
+
+    if (duration.type === DURATION_TURN_START) {
+      const anchorToken = getGraphicToken(duration.anchor);
+      return anchorToken
+        ? t('ui.dur.untilTurnStart', locale, {
+            name: getTokenName(anchorToken),
+          })
+        : t('ui.dur.untilTurnStartUnknown', locale);
+    }
+
+    return t('ui.dur.turnsRemaining', locale, { n: duration.remaining });
+  }
+
+  /**
+   * @typedef {object} SavedEffect
+   * @property {string} id Unique identifier prefixed with "ct_".
+   * @property {"public"|"masked"|"gm"} visibility Visibility mode.
+   * @property {string} condition Canonical condition type key.
+   * @property {string} other Custom effect free-text (for Spell / Ability / Other types).
+   * @property {"token"|"character"} scope Where it belongs: one token, or every token of a character.
+   * @property {string} targetTokenId Target token id (for a character's effect, the last token it was on).
+   * @property {string} targetCharacterId Target character id.
+   * @property {string} sourceTokenId Source token id, may be empty.
+   * @property {string} sourceCharacterId Source character id, may be empty.
+   * @property {string} subjectTokenId Subject token id, may be empty.
+   * @property {object} duration Duration object.
+   * @property {string} publicLabel Vague public label shown in Turn Tracker for masked effects.
+   * @property {string} gmLabel Full GM-only description.
+   * @property {object|null} snooze Active snooze state, or null when not snoozed.
+   * @property {string} lastReminderTurnKey Turn signature when the GM reminder was last shown.
+   * @property {boolean} showInCombat Shown in the Turn Tracker under its creature in every combat.
+   * @property {boolean} showMarkerOutside Its marker stays on the token outside combat too.
+   * @property {string} marker Marker of its own; '' uses the condition's marker.
+   * @property {string} summary Rules summary the players may be told.
+   * @property {string} recovery How it ends (a note for the GM).
+   * @property {string} gmNotes GM notes.
+   * @property {number} level Level of a levelled effect (Exhaustion); 0 for none.
+   * @property {string[]} ownedMarkerTokens Tokens that carry its marker because Condition Tracker put it there.
+   * @property {string} reference Caller's reference (another Mod's own id for it).
+   * @property {string} origin The Mod that added it, or ''.
+   * @property {number} createdAt Creation epoch timestamp.
+   * @property {number} updatedAt Last update epoch timestamp.
+   */
+
+  /**
+   * Returns the savedEffects map from state, initialising it if absent.
+   *
+   * @returns {object} savedEffects map keyed by targetTokenId.
+   */
+  function getSavedEffectsMap() {
+    const trackerState = ensureState();
+    if (!isRecord(trackerState.savedEffects)) {
+      trackerState.savedEffects = {};
+    }
+    return trackerState.savedEffects;
+  }
+
+  /**
+   * Returns the key of the bucket a saved effect is kept in: its token's id, or
+   * "char:" and its character's id.
+   *
+   * @param {SavedEffect} effect Saved-effect record.
+   * @returns {string} Bucket key.
+   */
+  function bucketKey(effect) {
+    return effect.scope === SAVED_SCOPE_CHARACTER && effect.targetCharacterId
+      ? `${SAVED_CHARACTER_PREFIX}${effect.targetCharacterId}`
+      : effect.targetTokenId;
+  }
+
+  /**
+   * Gives a saved effect made before 1.5.0 the fields it lacks. It keeps its id
+   * and its token scope, and is not shown in combat until the GM says so.
+   *
+   * @param {SavedEffect} effect Saved-effect record (changed in place).
+   * @returns {boolean} True when a field was added.
+   */
+  function upgradeSavedEffect(effect) {
+    const defaults = {
+      scope: SAVED_SCOPE_TOKEN,
+      showInCombat: false,
+      showMarkerOutside: false,
+      marker: '',
+      summary: '',
+      recovery: '',
+      gmNotes: '',
+      level: 0,
+      ownedMarkerTokens: [],
+      reference: '',
+      origin: '',
+    };
+    let changed = false;
+    for (const [key, value] of Object.entries(defaults)) {
+      if (effect[key] === undefined) {
+        effect[key] = Array.isArray(value) ? [] : value;
+        changed = true;
+      }
+    }
+    if (!VALID_SAVED_SCOPES.has(effect.scope)) {
+      effect.scope = SAVED_SCOPE_TOKEN;
+      changed = true;
+    }
+    return changed;
+  }
+
+  /**
+   * Upgrades every stored saved effect and files each in its scope's bucket.
+   *
+   * @returns {number} Number of effects changed.
+   */
+  function migrateSavedEffects() {
+    const map = getSavedEffectsMap();
+    let changed = 0;
+    for (const [key, list] of Object.entries(map)) {
+      if (!Array.isArray(list)) {
+        delete map[key];
+        continue;
+      }
+      const effects = list.slice();
+      for (const effect of effects) {
+        if (upgradeSavedEffect(effect)) changed += 1;
+        if (bucketKey(effect) !== key) {
+          list.splice(list.indexOf(effect), 1);
+          fileEffect(map, effect);
+          changed += 1;
+        }
+      }
+      if (list.length === 0) delete map[key];
+    }
+    return changed;
+  }
+
+  /**
+   * Puts an effect in its bucket.
+   *
+   * @param {object} map Saved-effects map.
+   * @param {SavedEffect} effect Saved-effect record.
+   * @returns {void}
+   */
+  function fileEffect(map, effect) {
+    const key = bucketKey(effect);
+    if (!Array.isArray(map[key])) {
+      map[key] = [];
+    }
+    map[key].push(effect);
+  }
+
+  /**
+   * Creates a new saved-effect record with all required fields populated.
+   *
+   * @param {object} fields Effect field overrides.
+   * @returns {SavedEffect} Fully initialised saved-effect record.
+   */
+  function createSavedEffect(fields) {
+    const now = Date.now();
+    return {
+      id: createId(),
+      visibility: fields.visibility || SAVED_VISIBILITY_GM,
+      scope: VALID_SAVED_SCOPES.has(fields.scope) ? fields.scope : SAVED_SCOPE_TOKEN,
+      condition: fields.condition || 'Other',
+      other: fields.other || '',
+      targetTokenId: fields.targetTokenId || '',
+      targetCharacterId: fields.targetCharacterId || '',
+      sourceTokenId: fields.sourceTokenId || '',
+      sourceCharacterId: fields.sourceCharacterId || '',
+      subjectTokenId: fields.subjectTokenId || '',
+      duration: isRecord(fields.duration) ? fields.duration : { type: DURATION_UNTIL_REMOVED },
+      publicLabel: fields.publicLabel || '',
+      gmLabel: fields.gmLabel || fields.other || '',
+      snooze: null,
+      lastReminderTurnKey: '',
+      showInCombat: Boolean(fields.showInCombat),
+      showMarkerOutside: Boolean(fields.showMarkerOutside),
+      marker: toText(fields.marker),
+      summary: toText(fields.summary),
+      recovery: toText(fields.recovery),
+      gmNotes: toText(fields.gmNotes),
+      level: Number.isInteger(fields.level) && fields.level > 0 ? fields.level : 0,
+      ownedMarkerTokens: [],
+      reference: toText(fields.reference),
+      origin: toText(fields.origin),
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
+  /**
+   * Returns the saved effects on a token: its own and those of the character
+   * it represents.
+   *
+   * @param {string} targetTokenId Target token id.
+   * @returns {SavedEffect[]} Saved effects for that token.
+   */
+  function getSavedEffectsForToken(targetTokenId) {
+    const map = getSavedEffectsMap();
+    const own = Array.isArray(map[targetTokenId]) ? map[targetTokenId] : [];
+    const token = getGraphicToken(targetTokenId);
+    const characterId = token ? toText(token.get('represents')) : '';
+    return characterId ? [...own, ...getSavedEffectsForCharacter(characterId)] : own;
+  }
+
+  /**
+   * Returns the character-scoped saved effects of a character.
+   *
+   * @param {string} characterId Character id.
+   * @returns {SavedEffect[]} Saved effects.
+   */
+  function getSavedEffectsForCharacter(characterId) {
+    const list = getSavedEffectsMap()[`${SAVED_CHARACTER_PREFIX}${characterId}`];
+    return Array.isArray(list) ? list : [];
+  }
+
+  /**
+   * Returns the token-scoped saved effects kept for one token id.
+   *
+   * @param {string} tokenId Token id.
+   * @returns {SavedEffect[]} Saved effects.
+   */
+  function getTokenScopedEffects(tokenId) {
+    const list = getSavedEffectsMap()[tokenId];
+    return Array.isArray(list) ? list : [];
+  }
+
+  /**
+   * Returns all saved effects across every token.
+   *
+   * @returns {SavedEffect[]} All saved effects in state.
+   */
+  function getAllSavedEffects() {
+    const effects = [];
+    for (const list of Object.values(getSavedEffectsMap())) {
+      if (Array.isArray(list)) {
+        effects.push(...list);
+      }
+    }
+    return effects;
+  }
+
+  /**
+   * Finds a saved effect by its unique id, searching all token buckets.
+   *
+   * @param {string} id Saved-effect id.
+   * @returns {SavedEffect|null} Matching effect, or null when not found.
+   */
+  function findSavedEffect(id) {
+    for (const list of Object.values(getSavedEffectsMap())) {
+      if (!Array.isArray(list)) continue;
+      const effect = list.find((e) => e.id === id);
+      if (effect) return effect;
+    }
+    return null;
+  }
+
+  /**
+   * Adds a saved effect to persistent state.
+   *
+   * @param {SavedEffect} effect Saved-effect record.
+   * @returns {SavedEffect} The saved effect.
+   */
+  function addSavedEffect(effect) {
+    fileEffect(getSavedEffectsMap(), effect);
+    return effect;
+  }
+
+  /**
+   * Applies a partial update to an existing saved effect.
+   *
+   * @param {string} id Saved-effect id.
+   * @param {object} updates Fields to merge onto the existing record.
+   * @returns {SavedEffect|null} Updated record, or null when not found.
+   */
+  function updateSavedEffect(id, updates) {
+    const map = getSavedEffectsMap();
+    for (const [key, list] of Object.entries(map)) {
+      if (!Array.isArray(list)) continue;
+      const idx = list.findIndex((e) => e.id === id);
+      if (idx !== -1) {
+        const updated = { ...list[idx], ...updates, updatedAt: Date.now() };
+        if (bucketKey(updated) === key) {
+          list[idx] = updated;
+        } else {
+          list.splice(idx, 1);
+          if (list.length === 0) delete map[key];
+          fileEffect(map, updated);
+        }
+        return updated;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Removes a saved effect from state by id.
+   *
+   * @param {string} id Saved-effect id.
+   * @returns {SavedEffect|null} The removed record, or null when not found.
+   */
+  function removeSavedEffect(id) {
+    const map = getSavedEffectsMap();
+    for (const [tokenId, list] of Object.entries(map)) {
+      if (!Array.isArray(list)) continue;
+      const idx = list.findIndex((e) => e.id === id);
+      if (idx !== -1) {
+        const [removed] = list.splice(idx, 1);
+        if (list.length === 0) {
+          delete map[tokenId];
+        }
+        return removed;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Removes the token-scoped saved effects of a token, when it is deleted.
+   * A character's effects stay: they belong to the character, not the token.
+   *
+   * @param {string} tokenId Target token id.
+   * @returns {SavedEffect[]} The removed effects.
+   */
+  function removeSavedEffectsForToken(tokenId) {
+    const map = getSavedEffectsMap();
+    const list = map[tokenId];
+    if (!Array.isArray(list)) return [];
+    delete map[tokenId];
+    return list;
+  }
+
+  /**
+   * Clears combat-scoped snoozes from all saved effects.
+   *
+   * Called when the Turn Tracker becomes empty (combat ends) so effects
+   * snoozed for "this combat" resume reminders at the start of the next combat.
+   *
+   * @returns {number} Number of snoozes cleared.
+   */
+  function clearCombatSnoozes() {
+    let cleared = 0;
+    for (const effect of getAllSavedEffects()) {
+      if (effect.snooze?.scope === 'combat') {
+        updateSavedEffect(effect.id, { snooze: null });
+        cleared += 1;
+      }
+    }
+    return cleared;
+  }
+
+  /**
+   * Returns a marker without the number Roll20 shows on it ("poison@3" → "poison").
+   *
+   * @param {string} marker Marker text.
+   * @returns {string} Marker without its number.
+   */
+  function markerBase(marker) {
+    return toText(marker).split('@')[0];
+  }
+
+  /**
+   * Returns the marker a saved effect shows, numbered with its level. A GM-only
+   * effect shows none, since a marker would give it away.
+   *
+   * @param {SavedEffect} effect Saved-effect record.
+   * @returns {string} Marker, or ''.
+   */
+  function effectMarker(effect) {
+    if (!effect || effect.visibility === SAVED_VISIBILITY_GM) return '';
+    const config = ensureState().config;
+    const marker = toText(effect.marker) || toText(config.markers?.[effect.condition]);
+    if (!marker) return '';
+    return effect.level > 0 ? `${marker.split('@')[0]}@${effect.level}` : marker;
+  }
+
+  /**
+   * Returns true when a saved effect keeps a marker on a token outside combat.
+   *
+   * @param {string} tokenId Token id.
+   * @param {string} marker Marker name or tag.
+   * @param {string} [ignoredEffectId] Saved effect to leave out.
+   * @returns {boolean} True when one still needs it.
+   */
+  function isMarkerNeededBySavedEffect(tokenId, marker, ignoredEffectId = '') {
+    const base = markerBase(marker);
+    return getSavedEffectsForToken(tokenId).some(
+      (effect) =>
+        effect.id !== ignoredEffectId &&
+        effect.showMarkerOutside &&
+        markerBase(effectMarker(effect)) === base &&
+        base !== ''
+    );
+  }
+
+  /**
    * Applies a marker to a token if needed.
    *
    * @param {Graphic} token Target token.
@@ -34044,7 +34867,11 @@ const ConditionTrackerMod = (() => {
     }
 
     const markerTokenId = getMarkerTokenId(condition);
-    if (isMarkerStillRequired(markerTokenId, marker, condition.id)) {
+    // A carried row only takes away a marker Condition Tracker put there.
+    if (condition.carried && !condition.markerOwned) {
+      return { removed: false, marker };
+    }
+    if (isMarkerStillRequired(markerTokenId, marker, condition.id, condition.savedEffectId)) {
       return { removed: false, marker };
     }
 
@@ -34077,24 +34904,36 @@ const ConditionTrackerMod = (() => {
   }
 
   /**
-   * Returns true when another active condition still requires a marker.
+   * Returns true when another active condition, or a Saved Effect whose marker
+   * stays on outside combat, still requires a marker.
    *
    * @param {string} targetTokenId Id of the token carrying the marker.
    * @param {string} marker Marker name or tag.
    * @param {string} ignoredConditionId Condition id being removed.
+   * @param {string} [ignoredEffectId] Saved effect id being removed.
    * @returns {boolean} True when the marker is still needed.
    */
-  function isMarkerStillRequired(targetTokenId, marker, ignoredConditionId) {
+  function isMarkerStillRequired(targetTokenId, marker, ignoredConditionId, ignoredEffectId) {
     for (const condition of ensureState().active) {
       const sameTarget = getMarkerTokenId(condition) === targetTokenId;
-      const sameMarker = condition.marker === marker;
+      const sameMarker = withoutNumber(condition.marker) === withoutNumber(marker);
       const differentCondition = condition.id !== ignoredConditionId;
       if (sameTarget && sameMarker && differentCondition) {
         return true;
       }
     }
 
-    return false;
+    return isMarkerNeededBySavedEffect(targetTokenId, marker, ignoredEffectId);
+  }
+
+  /**
+   * Returns a marker without the number Roll20 shows on it ("poison@3" → "poison").
+   *
+   * @param {string} marker Marker text.
+   * @returns {string} Marker without its number.
+   */
+  function withoutNumber(marker) {
+    return toText(marker).split('@')[0];
   }
 
   /**
@@ -34457,6 +35296,1115 @@ const ConditionTrackerMod = (() => {
   function getPresetsForProfile(profile) {
     const types = profile?.CUSTOM_EFFECT_TYPES || [];
     return Object.values(PRESETS).filter((preset) => types.includes(preset.condition));
+  }
+
+  // Copies of Condition Tracker's records for other Mods and for triggers.
+  //
+  // Active conditions are the rows of the Turn Tracker. Saved Effects are the
+  // lasting afflictions recorded outside combat. Both go through the same
+  // lifecycle (lifecycle.js), which hands other Mods and the GM's triggers a
+  // "lifecycle record": the fields the two have in common.
+
+  /**
+   * Returns the character a token represents, or ''.
+   *
+   * @param {string} tokenId Roll20 graphic id.
+   * @returns {string} Character id.
+   */
+  function characterOf(tokenId) {
+    const token = getGraphicToken(tokenId);
+    return token ? toText(token.get('represents')) : '';
+  }
+
+  /**
+   * Fills in the character ids of a record made before 1.5.0, from its tokens
+   * if they still exist. Records made since store them when they are built.
+   *
+   * @param {object} record Active condition.
+   * @returns {object} The same record.
+   */
+  function fillCharacterIds(record) {
+    for (const role of ['source', 'target', 'subject']) {
+      const key = `${role}CharacterId`;
+      if (!toText(record[key])) {
+        const id = characterOf(record[`${role}TokenId`]);
+        if (id) {
+          record[key] = id;
+        }
+      }
+    }
+    return record;
+  }
+
+  /**
+   * Drops the fields that are undefined, as a JSON copy would.
+   *
+   * @param {object} record Plain record.
+   * @returns {object} Record without undefined fields.
+   */
+  function withoutUndefined(record) {
+    return Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined));
+  }
+
+  /**
+   * Returns a copy of an active condition that is safe to hand to another Mod.
+   *
+   * @param {object} c Active condition.
+   * @returns {object} Plain copy.
+   */
+  function publicRecord(c) {
+    return withoutUndefined({
+      id: c.id,
+      kind: 'condition',
+      condition: c.condition,
+      customText: c.customText || '',
+      sourceTokenId: c.sourceTokenId,
+      targetTokenId: c.targetTokenId,
+      subjectTokenId: c.subjectTokenId || undefined,
+      sourceCharacterId: c.sourceCharacterId || characterOf(c.sourceTokenId),
+      targetCharacterId: c.targetCharacterId || characterOf(c.targetTokenId),
+      subjectCharacterId: c.subjectCharacterId || characterOf(c.subjectTokenId) || undefined,
+      sourceName: c.sourceName,
+      targetName: c.targetName,
+      displayText: c.displayText,
+      marker: c.marker || '',
+      duration: c.duration ? { ...c.duration } : undefined,
+      level: c.level || undefined,
+      savedEffectId: c.savedEffectId || undefined,
+      reference: c.reference || '',
+      origin: c.origin || '',
+      createdAt: c.createdAt,
+    });
+  }
+
+  /**
+   * Returns a copy of a Saved Effect that is safe to hand to another Mod.
+   *
+   * @param {object} e Saved Effect.
+   * @returns {object} Plain copy.
+   */
+  function publicSaved(e) {
+    return withoutUndefined({
+      id: e.id,
+      kind: 'saved',
+      condition: e.condition,
+      customText: e.other || '',
+      scope: e.scope,
+      visibility: e.visibility,
+      targetTokenId: e.targetTokenId,
+      targetCharacterId: e.targetCharacterId,
+      sourceTokenId: e.sourceTokenId,
+      sourceCharacterId: e.sourceCharacterId,
+      gmLabel: e.gmLabel,
+      publicLabel: e.publicLabel,
+      summary: e.summary || '',
+      recovery: e.recovery || '',
+      level: e.level || 0,
+      showInCombat: Boolean(e.showInCombat),
+      showMarkerOutside: Boolean(e.showMarkerOutside),
+      marker: e.marker || '',
+      reference: e.reference || '',
+      origin: e.origin || '',
+      createdAt: e.createdAt,
+      updatedAt: e.updatedAt,
+    });
+  }
+
+  /**
+   * Returns every token that represents a character, on any page.
+   *
+   * @param {string} characterId Roll20 character id.
+   * @returns {Graphic[]} Tokens.
+   */
+  function characterTokens(characterId) {
+    if (!characterId) return [];
+    return (
+      findObjs({
+        _type: 'graphic',
+        _subtype: 'token',
+        represents: characterId,
+      }) || []
+    );
+  }
+
+  /**
+   * Finds the token a character-scoped effect is best shown on: a token of the
+   * character on the players' page, else any token of it, else the one stored.
+   *
+   * @param {object} effect Saved Effect.
+   * @returns {string} Token id, or '' when the character has no token.
+   */
+  function savedEffectTokenId(effect) {
+    if (effect.scope !== SAVED_SCOPE_CHARACTER || !effect.targetCharacterId) {
+      return getGraphicToken(effect.targetTokenId) ? effect.targetTokenId : '';
+    }
+    const tokens = characterTokens(effect.targetCharacterId);
+    const pageId = toText(Campaign().get('playerpageid'));
+    const onPage = tokens.find((t) => toText(t.get('_pageid')) === pageId);
+    if (onPage) return onPage.id;
+    if (getGraphicToken(effect.targetTokenId)) return effect.targetTokenId;
+    return tokens[0]?.id || '';
+  }
+
+  /**
+   * Returns a character's name.
+   *
+   * @param {string} characterId Roll20 character id.
+   * @returns {string} Name, or ''.
+   */
+  function characterName(characterId) {
+    return toText(characterId && getObj('character', characterId)?.get('name'));
+  }
+
+  /**
+   * Turns a Saved Effect into a lifecycle record, the shape triggers and
+   * observers read for both kinds.
+   *
+   * @param {object} effect Saved Effect.
+   * @returns {object} Lifecycle record.
+   */
+  function savedToRecord(effect) {
+    const tokenId = savedEffectTokenId(effect);
+    const token = getGraphicToken(tokenId);
+    const source = getGraphicToken(effect.sourceTokenId);
+    return {
+      id: effect.id,
+      kind: 'saved',
+      savedEffectId: effect.id,
+      scope: effect.scope,
+      condition: effect.condition,
+      customText: effect.other || '',
+      targetTokenId: tokenId,
+      targetCharacterId: effect.targetCharacterId || '',
+      sourceTokenId: effect.sourceTokenId || '',
+      sourceCharacterId: effect.sourceCharacterId || '',
+      subjectTokenId: effect.subjectTokenId || '',
+      subjectCharacterId: '',
+      targetName: token ? getPublicTokenName(token) : characterName(effect.targetCharacterId),
+      sourceName: source ? getPublicTokenName(source) : '',
+      subjectName: '',
+      level: effect.level || 0,
+      duration: effect.duration,
+      reference: effect.reference || '',
+      origin: effect.origin || '',
+      effect,
+    };
+  }
+
+  // Triggers: chat commands the GM writes, run when a condition starts,
+  // changes or ends, with the creatures and characters filled in.
+  //
+  // They live in one GM-only handout, "Condition Tracker: Triggers", the only
+  // place they are kept. The GM edits it by hand or with the chat wizard
+  // (triggersCommands.js), which reads and rewrites the same handout. Its notes
+  // are read at start-up and whenever the handout changes, and the parsed
+  // triggers are kept in state.
+  //
+  //   [Spell: Bless]
+  //   start: !setattr --charid {target.char} --silent --bless_flag|1
+  //   end:   !setattr --charid {target.char} --silent --bless_flag|0
+  //
+  // A header names a condition in any of the Mod's languages; Spell, Ability
+  // and Other add ": text" to match the effect's own text, and [*] matches
+  // every condition. Only lines that start with "!" are sent, so a trigger can
+  // run API commands but never speak in chat.
+
+  const TRIGGER_EVENTS = Object.freeze(['start', 'change', 'end']);
+  const HEADER = /^\[(.+)\]$/;
+  const LINE = /^(start|change|end)\s*:(.*)$/i;
+  const PLACEHOLDER =
+    /\{(?:(?:target|source|subject)\.(?:token|char|name)|condition|text|id|reason|duration|level|previousLevel|gm)\}/g;
+  // Reasons that are not a real start or end: the same condition carried on.
+  const QUIET_REASONS = new Set(['replaced', 'reapplied']);
+
+  // ---------------------------------------------------------------------------
+  // Handout notes as text
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Decodes the HTML entities Roll20's editor writes.
+   *
+   * @param {string} text Text with entities.
+   * @returns {string} Decoded text.
+   */
+  function decodeEntities(text) {
+    const named = {
+      amp: '&',
+      lt: '<',
+      gt: '>',
+      quot: '"',
+      apos: "'",
+      nbsp: ' ',
+    };
+    return text.replaceAll(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (match, name) => {
+      const lower = name.toLowerCase();
+      if (Object.hasOwn(named, lower)) return named[lower];
+      if (lower.startsWith('#x')) return String.fromCodePoint(Number.parseInt(lower.slice(2), 16));
+      if (lower.startsWith('#')) return String.fromCodePoint(Number.parseInt(lower.slice(1), 10));
+      return match;
+    });
+  }
+
+  /**
+   * Removes HTML tags, keeping the text between them. A '<' with no '>' after
+   * it is text.
+   *
+   * @param {string} html HTML.
+   * @returns {string} Text.
+   */
+  function stripTags(html) {
+    let out = '';
+    let at = 0;
+    while (at < html.length) {
+      const open = html.indexOf('<', at);
+      const close = open < 0 ? -1 : html.indexOf('>', open);
+      if (close < 0) {
+        out += html.slice(at);
+        break;
+      }
+      out += html.slice(at, open);
+      at = close + 1;
+    }
+    return out;
+  }
+
+  /**
+   * Turns handout notes (HTML) into lines of plain text.
+   *
+   * @param {string} html Handout notes.
+   * @returns {string[]} Lines.
+   */
+  function notesToLines(html) {
+    const text = toText(html)
+      .replaceAll(/<br\s*\/?>/gi, '\n')
+      .replaceAll(/<\/(?:p|div|li|h\d|pre|blockquote)>/gi, '\n');
+    return decodeEntities(stripTags(text))
+      .split(/\r?\n/)
+      .map((line) => line.replaceAll(' ', ' ').trim());
+  }
+
+  /**
+   * Turns lines of plain text into handout notes, one paragraph each.
+   *
+   * @param {string[]} lines Lines.
+   * @returns {string} HTML.
+   */
+  function linesToNotes(lines) {
+    return lines.map((line) => `<p>${line ? escapeHtml(line) : '<br>'}</p>`).join('');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Parsing
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Returns a short stable key for a trigger header, for wizard buttons.
+   *
+   * @param {string} header Header text without brackets.
+   * @returns {string} Key such as "t1x2y3z".
+   */
+  function blockKey(header) {
+    const text = normalizeKey(header).replaceAll(/\s+/g, ' ');
+    let hash = 5381;
+    for (const char of text) {
+      hash = Math.imul(hash, 33) ^ char.codePointAt(0);
+    }
+    return `t${(hash >>> 0).toString(36)}`;
+  }
+
+  /**
+   * Returns every name a condition goes by, in every language the Mod has.
+   *
+   * @param {string} condition Canonical condition.
+   * @param {object} profile Game system profile.
+   * @returns {Set<string>} Lower-case names.
+   */
+  function conditionNames(condition, profile) {
+    const label = profile.CUSTOM_EFFECT_LABELS?.[condition] || condition;
+    const names = new Set([normalizeKey(condition), normalizeKey(label)]);
+    for (const locale of SUPPORTED_LOCALES) {
+      const name = t(`condNames.${label}`, locale);
+      if (!name.startsWith('condNames.')) names.add(normalizeKey(name));
+    }
+    return names;
+  }
+
+  /**
+   * Returns the conditions a trigger header may name in the current game system.
+   *
+   * @returns {string[]} Canonical conditions.
+   */
+  function triggerConditions() {
+    const profile = getSystemProfile(getConfig().gameSystem);
+    const list = [
+      ...profile.STANDARD_CONDITIONS,
+      ...CANONICAL_CUSTOM_TYPES,
+      ...(profile.SYSTEM_ID === 'dnd5e' ? [CONDITION_EXHAUSTION] : []),
+    ];
+    return [...new Set(list)];
+  }
+
+  /**
+   * Reads a trigger header: a condition in any language, with optional text.
+   *
+   * @param {string} header Header text without brackets.
+   * @returns {{all: boolean, condition: string, text: string}|null} Matcher, or null.
+   */
+  function resolveHeader(header) {
+    const text = toText(header);
+    if (text === '*') {
+      return { all: true, condition: '', text: '' };
+    }
+    const profile = getSystemProfile(getConfig().gameSystem);
+    const colon = text.indexOf(':');
+    const name = normalizeKey(colon >= 0 ? text.slice(0, colon) : text);
+    const detail = colon >= 0 ? toText(text.slice(colon + 1)) : '';
+    for (const condition of triggerConditions()) {
+      if (conditionNames(condition, profile).has(name)) {
+        return { all: false, condition, text: detail };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Parses the lines of the Triggers handout.
+   *
+   * @param {string[]} lines Handout lines.
+   * @returns {{blocks: object[], errors: object[]}} Triggers and lines that could not be read.
+   */
+  function parseTriggerLines(lines) {
+    const blocks = [];
+    const errors = [];
+    let block = null;
+
+    lines.forEach((raw, index) => {
+      const line = toText(raw);
+      if (!line || line.startsWith('#')) return;
+      const header = HEADER.exec(line);
+      if (header) {
+        const matcher = resolveHeader(header[1]);
+        if (matcher) {
+          block = {
+            key: blockKey(header[1]),
+            header: toText(header[1]),
+            lineIndex: index,
+            ...matcher,
+            lines: [],
+          };
+          blocks.push(block);
+        } else {
+          block = null;
+          errors.push({
+            line: index + 1,
+            text: line,
+            problem: 'unknownCondition',
+          });
+        }
+        return;
+      }
+      const entry = LINE.exec(line);
+      if (!entry) {
+        errors.push({ line: index + 1, text: line, problem: 'notTrigger' });
+        return;
+      }
+      const command = toText(entry[2]).trim();
+      if (!block) {
+        errors.push({ line: index + 1, text: line, problem: 'noHeader' });
+      } else if (command.startsWith('!')) {
+        block.lines.push({
+          event: entry[1].toLowerCase(),
+          command,
+          lineIndex: index,
+        });
+      } else {
+        errors.push({ line: index + 1, text: line, problem: 'notApiCommand' });
+      }
+    });
+
+    return { blocks, errors };
+  }
+
+  // ---------------------------------------------------------------------------
+  // The handout
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Returns the Triggers handout, or null when there is none.
+   *
+   * @returns {Handout|null} Handout.
+   */
+  function findTriggerHandout() {
+    const cached = getTriggerState();
+    const byId = cached.handoutId ? getObj('handout', cached.handoutId) : null;
+    if (byId) return byId;
+    const found = (findObjs({ _type: 'handout', name: TRIGGERS_HANDOUT_NAME }) || [])[0] || null;
+    cached.handoutId = found ? found.id : '';
+    return found;
+  }
+
+  /**
+   * Returns true when a player can see or edit the handout. Such a handout is
+   * not read, because anyone who can edit it could make the Mod send commands.
+   *
+   * @param {Handout} handout Handout.
+   * @returns {boolean} True when players have it.
+   */
+  function isPlayerVisible(handout) {
+    return ['inplayerjournals', 'controlledby'].some((key) => toText(handout.get(key)) !== '');
+  }
+
+  /**
+   * Returns the lines a new Triggers handout starts with: comments that
+   * explain it and examples that do nothing until the GM removes the "#".
+   *
+   * @param {string} locale Locale.
+   * @returns {string[]} Lines.
+   */
+  function exampleLines(locale) {
+    const comments = tRaw('triggers.handoutComments', locale) || [];
+    return [
+      ...comments.map((line) => `# ${line}`),
+      '#',
+      '# [Spell: Bless]',
+      '# start: !setattr --charid {target.char} --silent --bless_flag|1',
+      '# end:   !setattr --charid {target.char} --silent --bless_flag|0',
+      '#',
+      '# [Poisoned]',
+      '# start: !token-mod --api-as {gm} --ids {target.token} --set tint_color|#00ff00',
+      '# end:   !token-mod --api-as {gm} --ids {target.token} --set tint_color|transparent',
+      '',
+    ];
+  }
+
+  /**
+   * Creates the GM-only Triggers handout with commented examples.
+   *
+   * @returns {Handout} The handout.
+   */
+  function createTriggerHandout() {
+    const handout = createObj('handout', {
+      name: TRIGGERS_HANDOUT_NAME,
+      inplayerjournals: '',
+      controlledby: '',
+      archived: false,
+    });
+    const lines = exampleLines(getConfig().language);
+    handout.set('notes', linesToNotes(lines));
+    const cached = getTriggerState();
+    cached.handoutId = handout.id;
+    storeParse(lines, '');
+    return handout;
+  }
+
+  /**
+   * Reads the handout's notes, which Roll20 hands over asynchronously.
+   *
+   * @param {Handout} handout Handout.
+   * @param {Function} done Called with the notes HTML.
+   * @returns {void}
+   */
+  function readNotes(handout, done) {
+    handout.get('notes', (notes) => {
+      done(typeof notes === 'string' && notes !== 'null' ? notes : '');
+    });
+  }
+
+  /**
+   * Stores what was read from the handout.
+   *
+   * @param {string[]} lines Handout lines.
+   * @param {string} refused Why the handout was not read, or ''.
+   * @returns {object} Trigger state.
+   */
+  function storeParse(lines, refused) {
+    const cached = getTriggerState();
+    const { blocks, errors } = refused ? { blocks: [], errors: [] } : parseTriggerLines(lines);
+    cached.blocks = blocks;
+    cached.errors = errors;
+    cached.refused = refused;
+    return cached;
+  }
+
+  /**
+   * Reads the Triggers handout (creating it the first time) and caches its
+   * triggers.
+   *
+   * @param {object} [options] Options.
+   * @param {boolean} [options.report] Whisper the GM what was read.
+   * @param {Function} [options.done] Called with the handout's lines when read.
+   * @returns {void}
+   */
+  function loadTriggers({ report = false, done } = {}) {
+    const handout = findTriggerHandout() || createTriggerHandout();
+    if (isPlayerVisible(handout)) {
+      const wasRefused = getTriggerState().refused;
+      storeParse([], 'playerVisible');
+      if (report || !wasRefused) {
+        whisperRefused();
+      }
+      done?.(null);
+      return;
+    }
+    readNotes(handout, (notes) => {
+      const lines = notesToLines(notes);
+      const cached = storeParse(lines, '');
+      if (report || cached.errors.length > 0) {
+        whisperReport();
+      }
+      done?.(lines);
+    });
+  }
+
+  /**
+   * Rewrites the handout from lines and caches the triggers they hold.
+   *
+   * @param {string[]} lines Handout lines.
+   * @returns {boolean} False when the handout is missing or players can see it.
+   */
+  function writeTriggerLines(lines) {
+    const handout = findTriggerHandout();
+    if (!handout || isPlayerVisible(handout)) {
+      return false;
+    }
+    handout.set('notes', linesToNotes(lines));
+    storeParse(lines, '');
+    return true;
+  }
+
+  /**
+   * Re-reads the triggers when the GM edits the Triggers handout.
+   *
+   * @param {Handout} handout Changed handout.
+   * @returns {void}
+   */
+  function handleTriggerHandoutChange(handout) {
+    const cached = getTriggerState();
+    const isTriggers =
+      handout?.id === cached.handoutId || toText(handout?.get('name')) === TRIGGERS_HANDOUT_NAME;
+    if (isTriggers) {
+      cached.handoutId = handout.id;
+      loadTriggers({ report: true });
+    }
+  }
+
+  /**
+   * Forgets the Triggers handout when the GM deletes it.
+   *
+   * @param {Handout} handout Deleted handout.
+   * @returns {void}
+   */
+  function handleTriggerHandoutDestroy(handout) {
+    const cached = getTriggerState();
+    if (handout?.id && handout.id === cached.handoutId) {
+      cached.handoutId = '';
+      cached.blocks = [];
+      cached.errors = [];
+    }
+  }
+
+  /**
+   * Whispers the GM why the handout is not read.
+   *
+   * @returns {void}
+   */
+  function whisperRefused() {
+    const locale = getConfig().language;
+    whisperGms(t('ui.title.triggers', locale), [
+      t('ui.triggers.refused', locale, {
+        handout: escapeHtml(TRIGGERS_HANDOUT_NAME),
+      }),
+    ]);
+  }
+
+  /**
+   * Whispers the GM how many triggers were read and which lines were not.
+   *
+   * @returns {void}
+   */
+  function whisperReport() {
+    const locale = getConfig().language;
+    const { blocks, errors } = getTriggerState();
+    const body = [t('ui.triggers.found', locale, { count: blocks.length })];
+    if (errors.length > 0) {
+      body.push(
+        t('ui.triggers.unread', locale, { count: errors.length }),
+        htmlTable(
+          [t('ui.col.line', locale), t('ui.col.problem', locale)],
+          errors.map((e) => {
+            const problem = t(`ui.triggers.problem.${e.problem}`, locale);
+            return [String(e.line), `${escapeHtml(problem)}<br><code>${escapeHtml(e.text)}</code>`];
+          })
+        )
+      );
+    }
+    whisperGms(t('ui.title.triggers', locale), body);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Running triggers
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Returns true when a trigger block matches a record.
+   *
+   * @param {object} block Trigger block.
+   * @param {object} record Lifecycle record.
+   * @returns {boolean} True when it matches.
+   */
+  function blockMatches(block, record) {
+    if (block.all) return true;
+    if (block.condition !== record.condition) return false;
+    return !block.text || normalizeKey(block.text) === normalizeKey(record.customText);
+  }
+
+  /**
+   * Returns the target a record has: its character for a character-scoped
+   * Saved Effect, else its token.
+   *
+   * @param {object} record Lifecycle record.
+   * @returns {{tokenId: string, characterId: string, byCharacter: boolean}} Target.
+   */
+  function targetOf(record) {
+    const byCharacter = record.kind === 'saved' && record.scope === SAVED_SCOPE_CHARACTER;
+    return {
+      tokenId: toText(record.targetTokenId),
+      characterId: toText(record.targetCharacterId) || characterOf(record.targetTokenId),
+      byCharacter,
+    };
+  }
+
+  /**
+   * Returns true when two targets are the same creature for "last one out".
+   *
+   * @param {object} a Target of the ending record.
+   * @param {object} b Target of another record.
+   * @returns {boolean} True when they share it.
+   */
+  function sameTarget(a, b) {
+    if ((a.byCharacter || b.byCharacter) && a.characterId) {
+      return a.characterId === b.characterId;
+    }
+    return Boolean(a.tokenId) && a.tokenId === b.tokenId;
+  }
+
+  /**
+   * Returns true when another condition or Saved Effect that the block matches
+   * is still on the same target, so its end lines wait for the last one.
+   *
+   * @param {object} block Trigger block.
+   * @param {object} record The ending record.
+   * @returns {boolean} True when another still needs it.
+   */
+  function anotherStillMatches(block, record) {
+    const target = targetOf(record);
+    const others = [
+      ...getActiveConditions()
+        .filter((c) => !c.carried && c.id !== record.id)
+        .map((c) => ({ ...c, kind: 'condition' })),
+      ...getAllSavedEffects()
+        .filter((e) => e.id !== record.id)
+        .map((e) => ({
+          kind: 'saved',
+          scope: e.scope,
+          condition: e.condition,
+          customText: e.other,
+          targetTokenId: e.targetTokenId,
+          targetCharacterId: e.targetCharacterId,
+        })),
+    ];
+    return others.some(
+      (other) => blockMatches(block, other) && sameTarget(target, targetOf(other))
+    );
+  }
+
+  /**
+   * Returns the values of the {…} placeholders for an event.
+   *
+   * @param {object} event Lifecycle event.
+   * @returns {object} Placeholder values; '' where there is none.
+   */
+  function placeholderValues(event) {
+    const { record } = event;
+    const tokenIfExists = (id) => (getGraphicToken(id) ? toText(id) : '');
+    const values = {};
+    for (const role of ['target', 'source', 'subject']) {
+      values[`${role}.token`] = tokenIfExists(record[`${role}TokenId`]);
+      values[`${role}.char`] =
+        toText(record[`${role}CharacterId`]) || characterOf(record[`${role}TokenId`]);
+      values[`${role}.name`] = toText(record[`${role}Name`]);
+    }
+    values.condition = toText(record.condition);
+    values.text = toText(record.customText);
+    values.id = toText(record.id);
+    values.reason = toText(event.reason);
+    values.duration = record.duration ? formatDuration(record.duration, getConfig().language) : '';
+    values.level = record.level ? String(record.level) : '';
+    // TokenMod ignores --ids from another Mod unless it says which player to act as (--api-as).
+    values.gm = getGmPlayerIds()[0] || '';
+    values.previousLevel = event.previous?.level === undefined ? '' : String(event.previous.level);
+    return values;
+  }
+
+  /**
+   * Fills in a trigger line's placeholders.
+   *
+   * @param {string} command Trigger line.
+   * @param {object} values Placeholder values.
+   * @returns {{command: string, missing: string[]}} Filled line, and the placeholders that were empty.
+   */
+  function fillPlaceholders(command, values) {
+    const missing = [];
+    const filled = command.replaceAll(PLACEHOLDER, (match) => {
+      const value = values[match.slice(1, -1)];
+      if (!value) missing.push(match);
+      return value || '';
+    });
+    return { command: filled, missing };
+  }
+
+  /**
+   * Sends the lines of one block for one event.
+   *
+   * @param {object} block Trigger block.
+   * @param {object} event Lifecycle event.
+   * @returns {{sent: string[], skipped: object[]}} Commands sent and lines skipped.
+   */
+  function runBlock(block, event) {
+    const values = placeholderValues(event);
+    const sent = [];
+    const skipped = [];
+    for (const line of block.lines.filter((l) => l.event === event.type)) {
+      const { command, missing } = fillPlaceholders(line.command, values);
+      if (missing.length > 0) {
+        skipped.push({ command: line.command, missing });
+      } else {
+        sendChat(SCRIPT_NAME, command, null, { noarchive: true });
+        sent.push(command);
+      }
+    }
+    return { sent, skipped };
+  }
+
+  /**
+   * Runs the triggers that match a lifecycle event.
+   *
+   * @param {object} event Lifecycle event.
+   * @returns {number} Commands sent.
+   */
+  function runTriggers(event) {
+    const config = getConfig();
+    const cached = getTriggerState();
+    if (!config.triggers || cached.refused || QUIET_REASONS.has(event.reason)) {
+      return 0;
+    }
+    let sent = 0;
+    const skipped = [];
+    for (const block of cached.blocks) {
+      if (!blockMatches(block, event.record)) continue;
+      if (
+        event.type === 'end' &&
+        config.triggersLastOut &&
+        anotherStillMatches(block, event.record)
+      )
+        continue;
+      const result = runBlock(block, event);
+      sent += result.sent.length;
+      skipped.push(...result.skipped.map((s) => ({ ...s, header: block.header })));
+    }
+    if (skipped.length > 0) {
+      whisperSkipped(event, skipped);
+    }
+    return sent;
+  }
+
+  /**
+   * Tells the GM which trigger lines were not sent because a placeholder was empty.
+   *
+   * @param {object} event Lifecycle event.
+   * @param {object[]} skipped Skipped lines.
+   * @returns {void}
+   */
+  function whisperSkipped(event, skipped) {
+    const locale = getConfig().language;
+    whisperGms(t('ui.title.triggers', locale), [
+      t('ui.triggers.skipped', locale, {
+        event: t(`ui.triggers.event.${event.type}`, locale),
+      }),
+      htmlTable(
+        [t('ui.col.trigger', locale), t('ui.col.problem', locale)],
+        skipped.map((s) => [
+          `${escapeHtml(s.header)}<br><code>${escapeHtml(s.command)}</code>`,
+          escapeHtml(
+            t('ui.triggers.emptyPlaceholder', locale, {
+              names: s.missing.join(' '),
+            })
+          ),
+        ])
+      ),
+    ]);
+  }
+
+  // One place where conditions start, change and end.
+  //
+  // Every path that adds or ends an active condition or a Saved Effect reports
+  // it here: the apply wizard, expiry, 0 HP, cleanup, a deleted token or Turn
+  // Tracker row, the Saved Effects commands and the API for other Mods. Each
+  // event runs the GM's triggers (triggers.js) and tells the Mods observing
+  // (ConditionTracker.observe), after Condition Tracker has finished its own
+  // work: events are queued while a command or Roll20 event is handled and
+  // sent when it is done, so triggers and observers see the final state.
+  //
+  // Rows that show a Saved Effect in the Turn Tracker ("carried" rows) are only
+  // a view of the saved record. They send no events of their own.
+
+  const observers = new Set();
+  const queue = [];
+  let batchDepth = 0;
+  let dispatchDepth = 0;
+  let gmAction = false;
+  // Changes that arrive soon after a trigger's commands were sent count as
+  // caused by them, since those commands reach other Mods as chat messages.
+  let chain = { depth: 0, until: 0 };
+  let loopWarned = false;
+  // How many trigger commands each record's last event sent (for the apply
+  // summary). Only the latest records are kept.
+  const lastRun = new Map();
+  const LAST_RUN_KEPT = 100;
+
+  /**
+   * Registers a handler for condition events (ConditionTracker.observe).
+   *
+   * @param {Function} handler Called with {type, reason, kind, condition, previous?, origin}.
+   * @returns {Function} Call it to stop observing.
+   */
+  function observe(handler) {
+    if (typeof handler !== 'function') {
+      return () => {};
+    }
+    observers.add(handler);
+    return () => {
+      observers.delete(handler);
+    };
+  }
+
+  /**
+   * Runs work as one batch: its events are sent when the outermost batch ends.
+   *
+   * @param {Function} work Work to run.
+   * @param {object} [options] Options.
+   * @param {boolean} [options.gm] The work is a GM's own command, so it starts a new chain.
+   * @returns {*} What the work returns.
+   */
+  function runBatch(work, { gm = false } = {}) {
+    const previousGm = gmAction;
+    batchDepth += 1;
+    if (gm) {
+      gmAction = true;
+      loopWarned = false;
+    }
+    try {
+      return work();
+    } finally {
+      gmAction = previousGm;
+      batchDepth -= 1;
+      if (batchDepth === 0) {
+        flushEvents();
+      }
+    }
+  }
+
+  /**
+   * Returns how deep in a chain of triggers an event raised now is.
+   *
+   * @returns {number} Depth: 0 for a GM's own action.
+   */
+  function currentDepth() {
+    if (dispatchDepth > 0) return dispatchDepth;
+    if (gmAction) return 0;
+    return Date.now() < chain.until ? chain.depth : 0;
+  }
+
+  /**
+   * Returns true for a carried row, which is a view of a Saved Effect.
+   *
+   * @param {object} record Active condition.
+   * @returns {boolean} True when carried.
+   */
+  function isCarried(record) {
+    return Boolean(record?.carried);
+  }
+
+  /**
+   * Queues an event, or sends it at once outside a batch.
+   *
+   * @param {object} event Event.
+   * @returns {void}
+   */
+  function enqueue(event) {
+    event.depth = currentDepth();
+    queue.push(event);
+    if (batchDepth === 0) {
+      flushEvents();
+    }
+  }
+
+  /**
+   * Reports that a condition or Saved Effect started.
+   *
+   * @param {object} record Active condition, or a lifecycle record of a Saved Effect.
+   * @param {object} [options] Options.
+   * @param {string} [options.reason] Why: applied, reapplied, api.
+   * @returns {void}
+   */
+  function conditionStarted(record, { reason = 'applied' } = {}) {
+    if (!record || isCarried(record)) return;
+    enqueue({ type: 'start', reason, record: snapshot(record) });
+  }
+
+  /**
+   * Reports that a Saved Effect's mechanics (its text or level) changed.
+   *
+   * @param {object} record Lifecycle record of the Saved Effect after the change.
+   * @param {object} options Options.
+   * @param {object} options.previous The changed fields' values before.
+   * @param {string} [options.reason] Why: updated.
+   * @returns {void}
+   */
+  function conditionChanged(record, { previous, reason = 'updated' }) {
+    if (!record || isCarried(record)) return;
+    enqueue({
+      type: 'change',
+      reason,
+      record: snapshot(record),
+      previous: { ...previous },
+    });
+  }
+
+  /**
+   * Reports that a condition or Saved Effect ended.
+   *
+   * @param {object} record The ended record.
+   * @param {object} options Options.
+   * @param {string} options.reason Why: expired, removed, used, zeroHp, tokenDeleted,
+   *   rowDeleted, cleanup, replaced, recovered, api.
+   * @returns {void}
+   */
+  function conditionEnded(record, { reason }) {
+    if (!record || isCarried(record)) return;
+    enqueue({ type: 'end', reason, record: snapshot(record) });
+  }
+
+  /**
+   * Copies a record as it is now, with its character ids filled in.
+   *
+   * @param {object} record Record.
+   * @returns {object} Copy.
+   */
+  function snapshot(record) {
+    const copy = { ...record };
+    if (copy.kind !== 'saved') {
+      fillCharacterIds(copy);
+    }
+    return copy;
+  }
+
+  /**
+   * Sends every queued event.
+   *
+   * @returns {void}
+   */
+  function flushEvents() {
+    while (queue.length > 0) {
+      dispatch(queue.shift());
+    }
+  }
+
+  /**
+   * Runs the triggers and observers of one event.
+   *
+   * @param {object} event Event.
+   * @returns {void}
+   */
+  function dispatch(event) {
+    if (event.depth > MAX_TRIGGER_DEPTH) {
+      warnLoop(event);
+      return;
+    }
+    const previousDepth = dispatchDepth;
+    dispatchDepth = event.depth + 1;
+    try {
+      const sent = runTriggers(event);
+      lastRun.delete(event.record.id);
+      lastRun.set(event.record.id, sent);
+      if (lastRun.size > LAST_RUN_KEPT) {
+        lastRun.delete(lastRun.keys().next().value);
+      }
+      if (sent > 0) {
+        chain = {
+          depth: event.depth + 1,
+          until: Date.now() + TRIGGER_CHAIN_MS,
+        };
+      }
+      notifyObservers(event);
+    } finally {
+      dispatchDepth = previousDepth;
+    }
+  }
+
+  /**
+   * Tells each observer about an event. A broken observer is logged and skipped.
+   *
+   * @param {object} event Event.
+   * @returns {void}
+   */
+  function notifyObservers(event) {
+    if (observers.size === 0) return;
+    const { record } = event;
+    const payload = {
+      type: event.type,
+      reason: event.reason,
+      kind: record.kind === 'saved' ? 'saved' : 'condition',
+      condition: record.kind === 'saved' ? publicSaved(record.effect) : publicRecord(record),
+      origin: record.origin || '',
+    };
+    if (event.previous) {
+      payload.previous = { ...event.previous };
+    }
+    const current = Array.from(observers);
+    for (const handler of current) {
+      try {
+        handler(Object.freeze({ ...payload }));
+      } catch (error) {
+        log(`${SCRIPT_NAME}: an observer failed: ${error.message}`);
+      }
+    }
+  }
+
+  /**
+   * Tells the GM once that a chain of triggers was stopped.
+   *
+   * @param {object} event The event that was not sent.
+   * @returns {void}
+   */
+  function warnLoop(event) {
+    log(`${SCRIPT_NAME}: trigger loop stopped at ${event.type} of ${event.record.condition}.`);
+    if (loopWarned) return;
+    loopWarned = true;
+    const locale = getConfig().language;
+    whisperGms(t('ui.title.triggers', locale), [
+      t('ui.triggers.loopStopped', locale, { depth: MAX_TRIGGER_DEPTH }),
+    ]);
+  }
+
+  /**
+   * Returns how many trigger commands the last event of a record sent.
+   *
+   * @param {string} recordId Record id.
+   * @returns {number} Commands sent.
+   */
+  function triggersRunFor(recordId) {
+    return lastRun.get(recordId) || 0;
   }
 
   /**
@@ -35033,6 +36981,527 @@ const ConditionTrackerMod = (() => {
   }
 
   /**
+   * Rewrites the text and value of condition rows in one Turn Tracker write,
+   * after their records changed (a Saved Effect renamed or levelled).
+   *
+   * @param {object[]} conditions Active condition records.
+   * @returns {number} Rows changed.
+   */
+  function refreshConditionRows(conditions) {
+    const byId = new Map(conditions.map((c) => [c.id, c]));
+    if (byId.size === 0) return 0;
+    const rows = getTurnOrder();
+    let changed = 0;
+    for (const row of rows) {
+      const condition = byId.get(getConditionIdFromRow(row));
+      if (condition) {
+        row.custom = condition.displayText;
+        row.pr = buildTurnOrderPr(condition);
+        changed += 1;
+      }
+    }
+    if (changed > 0) {
+      setTurnOrder(rows);
+    }
+    return changed;
+  }
+
+  // Carries Saved Effects into the Turn Tracker and back out.
+  //
+  // A Saved Effect set to show in combat gets a row under each of its
+  // creatures whenever they are in the Turn Tracker: a token-scoped effect
+  // under its token, a character's effect under every token of that
+  // character. The row is a "carried" active condition: a view of the saved
+  // record, linked to it by savedEffectId, that sends no start or end events.
+  //
+  // syncSavedEffects() compares the rows there are with the rows there should
+  // be, and adds and removes the difference, so running it again after the
+  // Turn Tracker is reopened, reordered or rerolled, or the sandbox restarts,
+  // still leaves one row per effect and token. Removing a carried row by hand
+  // hides that effect on that token for the rest of the combat.
+
+  let syncing = false;
+
+  /**
+   * Returns the key of one effect on one token.
+   *
+   * @param {string} effectId Saved-effect id.
+   * @param {string} tokenId Token id.
+   * @returns {string} Key.
+   */
+  function carriedKey(effectId, tokenId) {
+    return `${effectId}|${tokenId}`;
+  }
+
+  /**
+   * Returns the label a saved effect shows the GM, with its level.
+   *
+   * @param {object} effect Saved effect.
+   * @param {string} [locale] Locale.
+   * @returns {string} Label.
+   */
+  function savedGmLabel(effect, locale = getConfig().language) {
+    const label = effect.gmLabel || effect.other || getConditionLabel(effect.condition, locale);
+    return effect.level > 0 ? `${label} ${effect.level}` : label;
+  }
+
+  /**
+   * Returns the label a saved effect's row shows the players: a masked
+   * effect's public label, else its GM label.
+   *
+   * @param {object} effect Saved effect.
+   * @param {string} [visibility] Visibility to show it with (a promotion may differ).
+   * @returns {string} Label.
+   */
+  function savedRowLabel(effect, visibility = effect.visibility) {
+    if (visibility === SAVED_VISIBILITY_MASKED && effect.publicLabel) {
+      return effect.level > 0 ? `${effect.publicLabel} ${effect.level}` : effect.publicLabel;
+    }
+    return savedGmLabel(effect);
+  }
+
+  /**
+   * Returns the tokens in the Turn Tracker, in order and without repeats.
+   *
+   * @param {object[]} rows Turn Tracker rows.
+   * @returns {string[]} Token ids.
+   */
+  function trackerTokenIds(rows) {
+    return [...new Set(rows.map(getTokenRowId).filter(Boolean))];
+  }
+
+  /**
+   * Builds the carried row record of an effect on a token.
+   *
+   * @param {object} effect Saved effect.
+   * @param {Graphic} token Token the row sits under.
+   * @param {string} visibility Visibility the row shows.
+   * @returns {object} Active condition record.
+   */
+  function buildCarriedRecord(effect, token, visibility) {
+    const targetName = getPublicTokenName(token);
+    const source = effect.sourceTokenId ? getGraphicToken(effect.sourceTokenId) : null;
+    const id = createId();
+    const shown = { ...effect, visibility };
+    return {
+      id,
+      carried: true,
+      savedEffectId: effect.id,
+      rowVisibility: visibility,
+      sourceTokenId: token.id,
+      subjectTokenId: '',
+      targetTokenId: token.id,
+      sourceCharacterId: effect.sourceCharacterId || '',
+      targetCharacterId: toText(token.get('represents')),
+      subjectCharacterId: '',
+      sourceName: source ? getPublicTokenName(source) : targetName,
+      subjectName: '',
+      targetName,
+      condition: effect.condition,
+      customText: effect.other || '',
+      displayText: savedRowLabel(effect, visibility),
+      marker: effectMarker(shown),
+      markerTokenId: token.id,
+      markerOwned: false,
+      level: effect.level || 0,
+      turnOrderCustomId: id,
+      duration: { type: 'untilRemoved' },
+      createdAt: Date.now(),
+    };
+  }
+
+  /**
+   * Puts a numbered or plain marker on a token, replacing the same marker with
+   * another number.
+   *
+   * @param {Graphic} token Token.
+   * @param {string} marker Marker, maybe "name@3".
+   * @returns {boolean} True when Condition Tracker added or changed it.
+   */
+  function putMarker(token, marker) {
+    if (!token || !marker) return false;
+    const base = marker.split('@')[0];
+    if (!marker.includes('@')) {
+      return applyMarker(token, marker);
+    }
+    const markers = getTokenMarkers(token);
+    if (markers.includes(marker)) return false;
+    const others = markers.filter((m) => m.split('@')[0] !== base);
+    setTokenMarkers(token, [...others, marker]);
+    return true;
+  }
+
+  /**
+   * Returns the effects that should have a row on a token, and how each shows.
+   *
+   * @param {string} tokenId Token id.
+   * @param {object} hidden Effects hidden this combat, by key.
+   * @param {object} promoted Effects promoted by hand this combat, by key.
+   * @returns {Map<string, {effect: object, visibility: string}>} Wanted rows by key.
+   */
+  function wantedOnToken(tokenId, hidden, promoted) {
+    const wanted = new Map();
+    for (const effect of getSavedEffectsForToken(tokenId)) {
+      const key = carriedKey(effect.id, tokenId);
+      if (hidden[key]) continue;
+      if (promoted[key]) {
+        wanted.set(key, { effect, visibility: promoted[key] });
+      } else if (effect.showInCombat && effect.visibility !== SAVED_VISIBILITY_GM) {
+        wanted.set(key, { effect, visibility: effect.visibility });
+      }
+    }
+    return wanted;
+  }
+
+  /**
+   * Returns the rows that should be in the Turn Tracker now.
+   *
+   * @param {object[]} rows Turn Tracker rows.
+   * @returns {Map<string, {effect: object, visibility: string, tokenId: string}>} Wanted rows.
+   */
+  function wantedRows(rows) {
+    const hidden = getRuntimeMap('hiddenSavedRows');
+    const promoted = getRuntimeMap('promotedSavedRows');
+    const tokenIds = new Set(trackerTokenIds(rows));
+    // A row promoted by hand stays while its token is on the map, even if the
+    // token has no turn of its own.
+    for (const key of Object.keys(promoted)) {
+      tokenIds.add(key.split('|')[1]);
+    }
+    const wanted = new Map();
+    for (const tokenId of tokenIds) {
+      if (!getGraphicToken(tokenId)) continue;
+      for (const [key, entry] of wantedOnToken(tokenId, hidden, promoted)) {
+        wanted.set(key, { ...entry, tokenId });
+      }
+    }
+    return wanted;
+  }
+
+  /**
+   * Makes the carried rows match the Turn Tracker and the Saved Effects.
+   *
+   * @param {object} [options] Options.
+   * @param {boolean} [options.report] Whisper the GM what changed.
+   * @param {boolean} [options.restoreHidden] Bring back rows the GM removed by hand this combat.
+   * @returns {{added: object[], removed: number, updated: number}} What changed.
+   */
+  function syncSavedEffects({ report = false, restoreHidden = false } = {}) {
+    const result = { added: [], removed: 0, updated: 0 };
+    if (syncing) return result;
+    syncing = true;
+    if (restoreHidden) {
+      ensureState().runtime.hiddenSavedRows = {};
+    }
+    try {
+      const rows = getTurnOrder();
+      const wanted = wantedRows(rows);
+      const rowIds = new Set(rows.map(getConditionIdFromRow).filter(Boolean));
+      const kept = new Set();
+      const drop = [];
+      const refresh = [];
+
+      for (const record of getActiveConditions().filter((c) => c.carried)) {
+        const key = carriedKey(record.savedEffectId, record.targetTokenId);
+        const entry = wanted.get(key);
+        if (!entry || kept.has(key) || !rowIds.has(record.id)) {
+          drop.push(record);
+          continue;
+        }
+        kept.add(key);
+        if (updateCarried(record, entry)) refresh.push(record);
+      }
+
+      result.removed = dropCarried(drop);
+      result.updated = refreshConditionRows(refresh);
+      result.added = addCarried([...wanted].filter(([key]) => !kept.has(key)));
+      removeDuplicateRows();
+    } finally {
+      syncing = false;
+    }
+    if (report || result.added.length > 0) {
+      whisperSyncSummary(result, report);
+    }
+    return result;
+  }
+
+  /**
+   * Brings a carried record up to date with its effect.
+   *
+   * @param {object} record Carried record.
+   * @param {object} entry Wanted row.
+   * @returns {boolean} True when its row text or value changed.
+   */
+  function updateCarried(record, entry) {
+    const label = savedRowLabel(entry.effect, entry.visibility);
+    const marker = effectMarker({
+      ...entry.effect,
+      visibility: entry.visibility,
+    });
+    if (marker !== record.marker) {
+      if (record.marker) removeMarkerIfUnused(record);
+      record.marker = marker;
+      record.markerOwned = putMarker(getGraphicToken(record.targetTokenId), marker);
+    }
+    const token = getGraphicToken(record.targetTokenId);
+    if (token) record.targetName = getPublicTokenName(token);
+    if (label === record.displayText && (entry.effect.level || 0) === (record.level || 0)) {
+      return false;
+    }
+    record.displayText = label;
+    record.level = entry.effect.level || 0;
+    record.rowVisibility = entry.visibility;
+    return true;
+  }
+
+  /**
+   * Adds rows for wanted effects that have none, in one Turn Tracker write.
+   *
+   * @param {Array<[string, object]>} entries Wanted rows by key.
+   * @returns {object[]} The records added.
+   */
+  function addCarried(entries) {
+    const records = [];
+    for (const [, entry] of entries) {
+      const token = getGraphicToken(entry.tokenId);
+      if (!token) continue;
+      const record = buildCarriedRecord(entry.effect, token, entry.visibility);
+      if (getConfig().useMarkers && record.marker) {
+        record.markerOwned = putMarker(token, record.marker);
+      }
+      addActiveCondition(record);
+      records.push(record);
+    }
+    insertConditionRows(records);
+    return records;
+  }
+
+  /**
+   * Takes carried records and their rows away, and their markers where no one
+   * else needs them. Their Saved Effects stay.
+   *
+   * @param {object[]} records Carried records.
+   * @returns {number} Records removed.
+   */
+  function dropCarried(records) {
+    if (records.length === 0) return 0;
+    const ids = new Set(records.map((r) => r.id));
+    setActiveConditions(getActiveConditions().filter((c) => !ids.has(c.id)));
+    removeConditionRows(ids);
+    for (const record of records) {
+      removeMarkerIfUnused(record);
+    }
+    return records.length;
+  }
+
+  /**
+   * Removes second rows of one record, left by racing Turn Tracker writes.
+   *
+   * @returns {void}
+   */
+  function removeDuplicateRows() {
+    const rows = getTurnOrder();
+    const seen = new Set();
+    const remaining = rows.filter((row) => {
+      const id = getConditionIdFromRow(row);
+      if (!id) return true;
+      if (seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
+    if (remaining.length !== rows.length) {
+      setTurnOrder(remaining);
+    }
+  }
+
+  /**
+   * Hides a carried row's effect on its token for the rest of this combat,
+   * after the GM removed the row by hand.
+   *
+   * @param {object} record Carried record.
+   * @returns {void}
+   */
+  function hideCarried(record) {
+    const key = carriedKey(record.savedEffectId, record.targetTokenId);
+    getRuntimeMap('hiddenSavedRows')[key] = true;
+    delete getRuntimeMap('promotedSavedRows')[key];
+  }
+
+  /**
+   * Shows a saved effect in this combat on a token, as the GM's promotion asked.
+   *
+   * @param {object} effect Saved effect.
+   * @param {string} tokenId Token id.
+   * @param {string} visibility Visibility the row shows.
+   * @returns {object|null} The carried record, or null when the token is gone.
+   */
+  function promoteSaved(effect, tokenId, visibility) {
+    const key = carriedKey(effect.id, tokenId);
+    delete getRuntimeMap('hiddenSavedRows')[key];
+    getRuntimeMap('promotedSavedRows')[key] = visibility;
+    syncSavedEffects();
+    return (
+      getActiveConditions().find(
+        (c) => c.carried && c.savedEffectId === effect.id && c.targetTokenId === tokenId
+      ) || null
+    );
+  }
+
+  /**
+   * Forgets the GM's promotions of an effect, so it shows as its own settings say.
+   *
+   * @param {string} effectId Saved-effect id.
+   * @returns {void}
+   */
+  function forgetPromotions(effectId) {
+    const promoted = getRuntimeMap('promotedSavedRows');
+    for (const key of Object.keys(promoted)) {
+      if (key.startsWith(`${effectId}|`)) delete promoted[key];
+    }
+  }
+
+  /**
+   * Forgets the combat's hidden and promoted rows, when combat ends.
+   *
+   * @returns {void}
+   */
+  function endCombat() {
+    const runtime = ensureState().runtime;
+    runtime.hiddenSavedRows = {};
+    runtime.promotedSavedRows = {};
+    syncSavedEffects();
+    refreshOutsideMarkers();
+  }
+
+  /**
+   * Returns the tokens a saved effect is on.
+   *
+   * @param {object} effect Saved effect.
+   * @returns {Graphic[]} Tokens.
+   */
+  function effectTokens(effect) {
+    if (effect.scope === SAVED_SCOPE_CHARACTER) {
+      return characterTokens(effect.targetCharacterId);
+    }
+    const token = getGraphicToken(effect.targetTokenId);
+    return token ? [token] : [];
+  }
+
+  /**
+   * Puts the effect's marker on its tokens when it is shown outside combat,
+   * and takes it away where Condition Tracker put it when it no longer is.
+   *
+   * @param {object} effect Saved effect.
+   * @returns {object} The effect as stored afterwards.
+   */
+  function updateOutsideMarkers(effect) {
+    const marker = effectMarker(effect);
+    const wanted = effect.showMarkerOutside && marker && getConfig().useMarkers;
+    const owned = new Set(effect.ownedMarkerTokens || []);
+    const tokens = effectTokens(effect);
+    if (wanted) {
+      for (const token of tokens) {
+        if (putMarker(token, marker)) owned.add(token.id);
+      }
+    } else {
+      clearOwnedMarkers(effect, marker || effect.lastMarker || '');
+      owned.clear();
+    }
+    return (
+      updateSavedEffect(effect.id, {
+        ownedMarkerTokens: [...owned],
+        lastMarker: marker,
+      }) || effect
+    );
+  }
+
+  /**
+   * Takes an effect's marker off the tokens where Condition Tracker put it,
+   * unless something else still needs it there.
+   *
+   * @param {object} effect Saved effect.
+   * @param {string} marker Marker to take off.
+   * @returns {void}
+   */
+  function clearOwnedMarkers(effect, marker) {
+    if (!marker) return;
+    for (const tokenId of effect.ownedMarkerTokens || []) {
+      const token = getGraphicToken(tokenId);
+      if (!token || isMarkerStillRequired(tokenId, marker, '', effect.id)) continue;
+      const base = marker.split('@')[0];
+      const markers = getTokenMarkers(token);
+      const next = markers.filter((m) => m.split('@')[0] !== base);
+      if (next.length !== markers.length) setTokenMarkers(token, next);
+    }
+  }
+
+  /**
+   * Puts back the outside-combat markers of every saved effect (at start-up
+   * and when combat ends, since other combat Mods may take markers off).
+   *
+   * @returns {void}
+   */
+  function refreshOutsideMarkers() {
+    for (const effect of getAllSavedEffects()) {
+      if (effect.showMarkerOutside) updateOutsideMarkers(effect);
+    }
+  }
+
+  /**
+   * Takes away an ended effect's rows and markers.
+   *
+   * @param {object} effect The saved effect, already removed from the store.
+   * @returns {void}
+   */
+  function clearSavedPresence(effect) {
+    const carried = getActiveConditions().filter((c) => c.carried && c.savedEffectId === effect.id);
+    dropCarried(carried);
+    clearOwnedMarkers(effect, effectMarker(effect) || effect.lastMarker || '');
+    const hidden = getRuntimeMap('hiddenSavedRows');
+    const promoted = getRuntimeMap('promotedSavedRows');
+    for (const key of Object.keys({ ...hidden, ...promoted })) {
+      if (key.startsWith(`${effect.id}|`)) {
+        delete hidden[key];
+        delete promoted[key];
+      }
+    }
+  }
+
+  /**
+   * Tells the GM which saved effects were brought into the Turn Tracker.
+   *
+   * @param {object} result Sync result.
+   * @param {boolean} always Whisper even when nothing changed.
+   * @returns {void}
+   */
+  function whisperSyncSummary(result, always) {
+    const locale = getConfig().language;
+    const body = [];
+    if (result.added.length === 0) {
+      if (!always) return;
+      body.push(t('ui.saved.sync.nothing', locale));
+    } else {
+      body.push(
+        t('ui.saved.sync.added', locale, { count: result.added.length }),
+        htmlTable(
+          [t('ui.col.token', locale), t('ui.col.effect', locale)],
+          result.added.map((record) => {
+            const effect = findSavedEffect(record.savedEffectId);
+            return [
+              escapeHtml(record.targetName),
+              escapeHtml(effect ? savedGmLabel(effect, locale) : record.displayText),
+            ];
+          })
+        )
+      );
+    }
+    if (always && result.removed > 0) {
+      body.push(t('ui.saved.sync.removed', locale, { count: result.removed }));
+    }
+    whisperGms(t('ui.title.savedSync', locale), body);
+  }
+
+  /**
    * Removes a condition and emits the requested feedback.
    *
    * @param {string} conditionId Active condition id.
@@ -35044,6 +37513,8 @@ const ConditionTrackerMod = (() => {
    * @param {string} [options.locale] Primary output locale.
    * @param {string} [options.extraLocale] Additional output locale for bilingual mode.
    * @param {boolean} [options.used] Announce the effect as used rather than removed.
+   * @param {string} [options.endReason] Lifecycle reason: removed (default), used,
+   *   expired, zeroHp, replaced, api.
    * @returns {object} Removal result.
    */
   function removeConditionById(conditionId, options) {
@@ -35057,6 +37528,13 @@ const ConditionTrackerMod = (() => {
 
     const rowRemoved = removeConditionRow(condition.id);
     const markerResult = removeMarkerIfUnused(condition);
+    if (condition.carried) {
+      // A carried row is a view of a Saved Effect: removing it hides the effect
+      // on that token for this combat, and the effect itself carries on.
+      hideCarried(condition);
+    } else {
+      conditionEnded(condition, { reason: options.endReason || 'removed' });
+    }
     const config = getConfig();
     const locale = options.locale || config.language;
 
@@ -35159,6 +37637,11 @@ const ConditionTrackerMod = (() => {
     setActiveConditions(kept);
     const unusedMarkers = removeUnusedMarkers(removedConditions);
     const orphanedRows = removeOrphanedConditionRows();
+    for (const condition of removedConditions) {
+      conditionEnded(condition, { reason: 'cleanup' });
+    }
+    // Rows of Saved Effects that should still be there come back.
+    syncSavedEffects();
     const locale = getConfig().language;
     whisperCleanupSummary(
       playerId,
@@ -35257,6 +37740,8 @@ const ConditionTrackerMod = (() => {
     h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
     subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
     h2: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:18px 0 8px 0;font-size:1.25em;`,
+    h3: `color:${COLOR_HEADER_TEXT};margin:12px 0 6px 0;font-size:1.05em;`,
+    example: `font-family:monospace;direction:ltr;unicode-bidi:embed;text-align:left;color:${COLOR_CODE};background-color:${ROW_EVEN};padding:8px 10px;border-radius:4px;margin:0 0 8px 0;`,
     h2first: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:0 0 8px 0;font-size:1.25em;`,
     body: `color:${COLOR_TEXT};line-height:1.6;margin-top:0;`,
     intro: `color:${COLOR_MUTED};font-size:0.9em;margin-top:0;`,
@@ -35581,6 +38066,59 @@ const ConditionTrackerMod = (() => {
   }
 
   /**
+   * Builds the saved effects section: visibility, scope, combat rows,
+   * Exhaustion, commands and reminders.
+   *
+   * @param {(key: string) => string} hs Handout string lookup.
+   * @param {(key: string) => *} hr Handout raw value lookup.
+   * @param {string} locale Locale code.
+   * @returns {string} Section HTML.
+   */
+  function buildSavedEffectsSection(hs, hr, locale) {
+    const h3 = (key) => `<h3 style="${STYLE.h3}">${hs(key)}</h3>`;
+    const para = (key) => `<p style="${STYLE.body}">${hs(key)}</p>`;
+    return `<h2 style="${STYLE.h2}">${hs('savedEffects.heading')}</h2>
+    ${para('savedEffects.intro')}
+    ${h3('savedEffects.visibility.heading')}
+    ${buildTable([hs('configuration.colValues'), hs('configuration.colDesc')], hr('savedEffects.visibility.rows'), ['20%'], locale)}
+    ${h3('savedEffects.scope.heading')}
+    ${buildTable([hs('configuration.colValues'), hs('configuration.colDesc')], hr('savedEffects.scope.rows'), ['20%'], locale)}
+    ${h3('savedEffects.combat.heading')}
+    ${para('savedEffects.combat.body')}
+    ${h3('savedEffects.exhaustion.heading')}
+    ${para('savedEffects.exhaustion.body')}
+    ${h3('savedEffects.commands.heading')}
+    <p style="${STYLE.intro}">${hs('savedEffects.commands.intro')}</p>
+    ${buildQuickStartTable(hs('quickStart.colCommand'), hs('quickStart.colDesc'), hr('savedEffects.commands.rows'), locale)}
+    ${h3('savedEffects.reminders.heading')}
+    ${para('savedEffects.reminders.body')}`;
+  }
+
+  /**
+   * Builds the triggers section: an example block, what its lines mean, the
+   * placeholders and the rules triggers follow.
+   *
+   * @param {(key: string) => string} hs Handout string lookup.
+   * @param {(key: string) => *} hr Handout raw value lookup.
+   * @param {string} locale Locale code.
+   * @returns {string} Section HTML.
+   */
+  function buildTriggersSection(hs, hr, locale) {
+    const example = hr('triggers.example.lines')
+      .map((line) => escapeHtml(line))
+      .join('<br>');
+    const columns = [hs('triggers.colLine'), hs('triggers.colMeaning')];
+    return `<h2 style="${STYLE.h2}">${hs('triggers.heading')}</h2>
+    <p style="${STYLE.body}">${hs('triggers.intro')}</p>
+    <h3 style="${STYLE.h3}">${hs('triggers.example.heading')}</h3>
+    <p style="${STYLE.example}">${example}</p>
+    ${buildTable(columns, hr('triggers.rows'), ['30%'], locale)}
+    <h3 style="${STYLE.h3}">${hs('triggers.placeholders.heading')}</h3>
+    ${buildTable(columns, hr('triggers.placeholders.rows'), ['40%'], locale)}
+    <p style="${STYLE.intro}">${hs('triggers.notes')}</p>`;
+  }
+
+  /**
    * Builds the configuration section.
    *
    * @param {(key: string) => string} hs Handout string lookup.
@@ -35733,6 +38271,10 @@ const ConditionTrackerMod = (() => {
 
     const durationOpts = buildDurationOptionsSection(hs, hr, lang);
 
+    const savedEffects = buildSavedEffectsSection(hs, hr, lang);
+
+    const triggers = buildTriggersSection(hs, hr, lang);
+
     const configSection = buildConfigurationSection(hs, hr, lang);
 
     const gameSystems = `
@@ -35761,7 +38303,7 @@ const ConditionTrackerMod = (() => {
 
     const html = `<div style="${STYLE.outer}${directionStyle}">
     ${handoutHeader(SCRIPT_NAME, `${hs('versionLabel')} ${version} • ${hs('subtitle')}`)}
-    ${overview}${quickStart}${examples}${commandsRef}${standardConds}${customEffects}${durationOpts}${configSection}${gameSystems}${modApi}${availableLocales}${markers}${footer}
+    ${overview}${quickStart}${examples}${commandsRef}${standardConds}${customEffects}${durationOpts}${savedEffects}${triggers}${configSection}${gameSystems}${modApi}${availableLocales}${markers}${footer}
   </div>`;
     return isRtlLocale(lang) ? commandsLeftToRight(html) : html;
   }
@@ -36029,200 +38571,55 @@ const ConditionTrackerMod = (() => {
     return getGmPlayerIds();
   }
 
-  /**
-   * @typedef {object} SavedEffect
-   * @property {string} id Unique identifier prefixed with "ct_".
-   * @property {"public"|"masked"|"gm"} visibility Visibility mode.
-   * @property {string} condition Canonical condition type key.
-   * @property {string} other Custom effect free-text (for Spell / Ability / Other types).
-   * @property {string} targetTokenId Target token id.
-   * @property {string} targetCharacterId Target character id (for future relinking).
-   * @property {string} sourceTokenId Source token id, may be empty.
-   * @property {string} sourceCharacterId Source character id, may be empty.
-   * @property {string} subjectTokenId Subject token id, may be empty.
-   * @property {object} duration Duration object.
-   * @property {string} publicLabel Vague public label shown in Turn Tracker for masked effects.
-   * @property {string} gmLabel Full GM-only description.
-   * @property {object|null} snooze Active snooze state, or null when not snoozed.
-   * @property {string} lastReminderTurnKey Turn signature when the GM reminder was last shown.
-   * @property {number} createdAt Creation epoch timestamp.
-   * @property {number} updatedAt Last update epoch timestamp.
-   */
+  // Exhaustion: one levelled Saved Effect per creature in D&D 5e, shown with a
+  // summary of what its level does under the rules the GM picked
+  // (exhaustionRules: 2024, 2014 or homebrew). Condition Tracker only shows
+  // the rules; the table, or a sheet integration the GM sets up as triggers,
+  // applies them.
 
   /**
-   * Returns the savedEffects map from state, initialising it if absent.
+   * Returns what an Exhaustion level does under the GM's chosen rules.
    *
-   * @returns {object} savedEffects map keyed by targetTokenId.
+   * @param {number} level Exhaustion level, 1 to 6.
+   * @param {string} locale Locale.
+   * @returns {string} Rules summary.
    */
-  function getSavedEffectsMap() {
-    const trackerState = ensureState();
-    if (!isRecord(trackerState.savedEffects)) {
-      trackerState.savedEffects = {};
+  function exhaustionSummary(level, locale) {
+    const config = getConfig();
+    const n = Math.min(Math.max(Math.trunc(level) || 0, 0), EXHAUSTION_MAX_LEVEL);
+    if (n === 0) return '';
+    if (config.exhaustionRules === EXHAUSTION_RULES_HOMEBREW) {
+      const text = toText(config.exhaustionHomebrew);
+      return text
+        ? text.replaceAll('{level}', String(n))
+        : t('ui.exhaustion.noHomebrew', locale, { level: n });
     }
-    return trackerState.savedEffects;
-  }
-
-  /**
-   * Creates a new saved-effect record with all required fields populated.
-   *
-   * @param {object} fields Effect field overrides.
-   * @returns {SavedEffect} Fully initialised saved-effect record.
-   */
-  function createSavedEffect(fields) {
-    const now = Date.now();
-    return {
-      id: createId(),
-      visibility: fields.visibility || SAVED_VISIBILITY_GM,
-      condition: fields.condition || 'Other',
-      other: fields.other || '',
-      targetTokenId: fields.targetTokenId || '',
-      targetCharacterId: fields.targetCharacterId || '',
-      sourceTokenId: fields.sourceTokenId || '',
-      sourceCharacterId: fields.sourceCharacterId || '',
-      subjectTokenId: fields.subjectTokenId || '',
-      duration: isRecord(fields.duration) ? fields.duration : { type: DURATION_UNTIL_REMOVED },
-      publicLabel: fields.publicLabel || '',
-      gmLabel: fields.gmLabel || fields.other || '',
-      snooze: null,
-      lastReminderTurnKey: '',
-      createdAt: now,
-      updatedAt: now,
-    };
-  }
-
-  /**
-   * Returns all saved effects stored for a specific target token.
-   *
-   * @param {string} targetTokenId Target token id.
-   * @returns {SavedEffect[]} Saved effects for that token.
-   */
-  function getSavedEffectsForToken(targetTokenId) {
-    const list = getSavedEffectsMap()[targetTokenId];
-    return Array.isArray(list) ? list : [];
-  }
-
-  /**
-   * Returns all saved effects across every token.
-   *
-   * @returns {SavedEffect[]} All saved effects in state.
-   */
-  function getAllSavedEffects() {
-    const effects = [];
-    for (const list of Object.values(getSavedEffectsMap())) {
-      if (Array.isArray(list)) {
-        effects.push(...list);
+    if (n === EXHAUSTION_MAX_LEVEL) {
+      return t('ui.exhaustion.death', locale);
+    }
+    if (config.exhaustionRules === EXHAUSTION_RULES_2014) {
+      const steps = [];
+      for (let step = 1; step <= n; step += 1) {
+        steps.push(t(`ui.exhaustion.rules2014.l${step}`, locale));
       }
+      return steps.join('; ');
     }
-    return effects;
+    return t('ui.exhaustion.rules2024', locale, { d20: 2 * n, speed: 5 * n });
   }
 
   /**
-   * Finds a saved effect by its unique id, searching all token buckets.
+   * Returns the rules summary of a saved effect: Exhaustion's comes from its
+   * level, any other's is the text the GM wrote.
    *
-   * @param {string} id Saved-effect id.
-   * @returns {SavedEffect|null} Matching effect, or null when not found.
+   * @param {object} effect Saved effect.
+   * @param {string} locale Locale.
+   * @returns {string} Summary, or ''.
    */
-  function findSavedEffect(id) {
-    for (const list of Object.values(getSavedEffectsMap())) {
-      if (!Array.isArray(list)) continue;
-      const effect = list.find((e) => e.id === id);
-      if (effect) return effect;
+  function effectSummary(effect, locale) {
+    if (effect.condition === CONDITION_EXHAUSTION && effect.level > 0) {
+      return toText(effect.summary) || exhaustionSummary(effect.level, locale);
     }
-    return null;
-  }
-
-  /**
-   * Adds a saved effect to persistent state.
-   *
-   * @param {SavedEffect} effect Saved-effect record.
-   * @returns {SavedEffect} The saved effect.
-   */
-  function addSavedEffect(effect) {
-    const map = getSavedEffectsMap();
-    const tokenId = effect.targetTokenId;
-    if (!Array.isArray(map[tokenId])) {
-      map[tokenId] = [];
-    }
-    map[tokenId].push(effect);
-    return effect;
-  }
-
-  /**
-   * Applies a partial update to an existing saved effect.
-   *
-   * @param {string} id Saved-effect id.
-   * @param {object} updates Fields to merge onto the existing record.
-   * @returns {SavedEffect|null} Updated record, or null when not found.
-   */
-  function updateSavedEffect(id, updates) {
-    const map = getSavedEffectsMap();
-    for (const list of Object.values(map)) {
-      if (!Array.isArray(list)) continue;
-      const idx = list.findIndex((e) => e.id === id);
-      if (idx !== -1) {
-        list[idx] = { ...list[idx], ...updates, updatedAt: Date.now() };
-        return list[idx];
-      }
-    }
-    return null;
-  }
-
-  /**
-   * Removes a saved effect from state by id.
-   *
-   * @param {string} id Saved-effect id.
-   * @returns {SavedEffect|null} The removed record, or null when not found.
-   */
-  function removeSavedEffect(id) {
-    const map = getSavedEffectsMap();
-    for (const [tokenId, list] of Object.entries(map)) {
-      if (!Array.isArray(list)) continue;
-      const idx = list.findIndex((e) => e.id === id);
-      if (idx !== -1) {
-        const [removed] = list.splice(idx, 1);
-        if (list.length === 0) {
-          delete map[tokenId];
-        }
-        return removed;
-      }
-    }
-    return null;
-  }
-
-  /**
-   * Removes all saved effects whose target token matches the given id.
-   *
-   * Called when a token is destroyed so orphaned saved effects are cleaned up.
-   *
-   * @param {string} tokenId Target token id.
-   * @returns {number} Number of effects removed.
-   */
-  function removeSavedEffectsForToken(tokenId) {
-    const map = getSavedEffectsMap();
-    const list = map[tokenId];
-    if (!Array.isArray(list)) return 0;
-    const count = list.length;
-    delete map[tokenId];
-    return count;
-  }
-
-  /**
-   * Clears combat-scoped snoozes from all saved effects.
-   *
-   * Called when the Turn Tracker becomes empty (combat ends) so effects
-   * snoozed for "this combat" resume reminders at the start of the next combat.
-   *
-   * @returns {number} Number of snoozes cleared.
-   */
-  function clearCombatSnoozes() {
-    let cleared = 0;
-    for (const effect of getAllSavedEffects()) {
-      if (effect.snooze?.scope === 'combat') {
-        updateSavedEffect(effect.id, { snooze: null });
-        cleared += 1;
-      }
-    }
-    return cleared;
+    return toText(effect.summary);
   }
 
   /**
@@ -36231,7 +38628,7 @@ const ConditionTrackerMod = (() => {
    * @param {string} text Text to render as code.
    * @returns {string} HTML fragment.
    */
-  function code$1(text) {
+  function code$2(text) {
     return `<code style="${CODE_STYLE}">${escapeHtml(text)}</code>`;
   }
 
@@ -36290,9 +38687,7 @@ const ConditionTrackerMod = (() => {
    * @returns {string} Effect label for GM display.
    */
   function effectGmLabel(effect) {
-    return (
-      effect.gmLabel || effect.other || getConditionLabel(effect.condition, getConfig().language)
-    );
+    return savedGmLabel(effect, getConfig().language);
   }
 
   /**
@@ -36302,10 +38697,7 @@ const ConditionTrackerMod = (() => {
    * @returns {string} Effect label for public display.
    */
   function effectPublicLabel(effect) {
-    if (effect.visibility === SAVED_VISIBILITY_MASKED && effect.publicLabel) {
-      return effect.publicLabel;
-    }
-    return effectGmLabel(effect);
+    return savedRowLabel(effect);
   }
 
   // ---------------------------------------------------------------------------
@@ -36372,6 +38764,26 @@ const ConditionTrackerMod = (() => {
         executeSavedSnoozeClearSubcommand(playerId, id, locale);
         return;
 
+      case 'recover':
+        if (ensureSavedId(playerId, id, locale)) executeSavedEnd(playerId, id, 'recovered');
+        return;
+
+      case 'level':
+        executeSavedLevel(playerId, id, locale);
+        return;
+
+      case 'announce':
+        if (ensureSavedId(playerId, id, locale)) executeSavedAnnounce(playerId, id);
+        return;
+
+      case 'sync':
+        syncSavedEffects({ report: true, restoreHidden: true });
+        return;
+
+      case 'party-combat':
+        executePartyCombat(playerId, id, locale);
+        return;
+
       case 'view':
       default:
         showSavedMenuForMessage(playerId, msg);
@@ -36402,7 +38814,7 @@ const ConditionTrackerMod = (() => {
    */
   function executeSavedRemoveSubcommand(playerId, id, locale) {
     if (!ensureSavedId(playerId, id, locale)) return;
-    executeSavedRemove(playerId, id);
+    executeSavedEnd(playerId, id, 'removed');
   }
 
   /**
@@ -36566,22 +38978,61 @@ const ConditionTrackerMod = (() => {
       `<strong>${escapeHtml(label)}</strong> <em>${escapeHtml(badge)}${escapeHtml(snoozeInfo)}</em>`
     );
 
-    const editCmd = buildCmd([`--saved edit ${effect.id}`]);
-    const removeCmd = buildCmd([`--saved remove ${effect.id}`]);
-    const promoteCmd = buildCmd([`--saved promote ${effect.id}`]);
-    const snoozeCmd = buildCmd([`--saved snooze ${effect.id}`]);
+    return [titleLine, ...effectDetailLines(effect, locale), effectButtons(effect, locale)];
+  }
 
-    const buttons = buildButtonGrid(
-      [
-        buildButton(t('ui.btn.promoteSaved', locale), promoteCmd),
-        buildButton(t('ui.btn.editSaved', locale), editCmd),
-        buildButton(t('ui.btn.removeSaved', locale), removeCmd),
-        buildButton(t('ui.btn.snoozeSaved', locale), snoozeCmd),
-      ],
-      2
-    );
+  /**
+   * Returns the lines that describe a saved effect: where it belongs, whether
+   * it shows in combat, and its rules and recovery.
+   *
+   * @param {SavedEffect} effect Saved-effect record.
+   * @param {string} locale Locale code.
+   * @returns {(string|object)[]} Body lines.
+   */
+  function effectDetailLines(effect, locale) {
+    const onOff = (value) => t(value ? 'ui.saved.on' : 'ui.saved.off', locale);
+    const rows = [
+      [t('ui.saved.field.scope', locale), escapeHtml(t(`ui.saved.scope.${effect.scope}`, locale))],
+      [t('ui.saved.field.showInCombat', locale), escapeHtml(onOff(effect.showInCombat))],
+      [t('ui.saved.field.showMarkerOutside', locale), escapeHtml(onOff(effect.showMarkerOutside))],
+    ];
+    const summary = effectSummary(effect, locale);
+    if (summary) rows.push([t('ui.saved.field.summary', locale), escapeHtml(summary)]);
+    if (effect.recovery) {
+      rows.push([t('ui.saved.field.recovery', locale), escapeHtml(effect.recovery)]);
+    }
+    if (effect.gmNotes)
+      rows.push([t('ui.saved.field.gmNotes', locale), escapeHtml(effect.gmNotes)]);
+    return [htmlTable([t('ui.col.field', locale), t('ui.col.value', locale)], rows)];
+  }
 
-    return [titleLine, buttons];
+  /**
+   * Builds the action buttons of a saved effect.
+   *
+   * @param {SavedEffect} effect Saved-effect record.
+   * @param {string} locale Locale code.
+   * @returns {object} Button grid.
+   */
+  function effectButtons(effect, locale) {
+    const buttons = [
+      buildButton(t('ui.btn.promoteSaved', locale), buildCmd([`--saved promote ${effect.id}`])),
+      buildButton(t('ui.btn.editSaved', locale), buildCmd([`--saved edit ${effect.id}`])),
+      buildButton(t('ui.btn.removeSaved', locale), buildCmd([`--saved remove ${effect.id}`])),
+      buildButton(t('ui.btn.recoverSaved', locale), buildCmd([`--saved recover ${effect.id}`])),
+      buildButton(t('ui.btn.snoozeSaved', locale), buildCmd([`--saved snooze ${effect.id}`])),
+    ];
+    if (effect.level > 0) {
+      buttons.push(
+        buildButton(t('ui.btn.levelUp', locale), buildCmd([`--saved level ${effect.id} +1`])),
+        buildButton(t('ui.btn.levelDown', locale), buildCmd([`--saved level ${effect.id} -1`]))
+      );
+    }
+    if (effect.visibility !== SAVED_VISIBILITY_GM) {
+      buttons.push(
+        buildButton(t('ui.btn.announceSaved', locale), buildCmd([`--saved announce ${effect.id}`]))
+      );
+    }
+    return buildButtonGrid(buttons, 2);
   }
 
   // ---------------------------------------------------------------------------
@@ -36613,14 +39064,19 @@ const ConditionTrackerMod = (() => {
       return;
     }
 
-    const condition = getCanonicalCondition(args.condition);
+    const condition = savedCondition(args.condition);
     if (toText(args.condition) && !condition) {
       whisperWarning(playerId, t('ui.msg.invalidCondition', locale));
       return;
     }
 
-    // All fields supplied — persist the effect
-    if (condition && (toText(args.visibility) || toText(args.other) || toText(args['gm-label']))) {
+    // All fields supplied — persist the effect. Exhaustion needs no labels.
+    const complete =
+      toText(args.visibility) ||
+      toText(args.other) ||
+      toText(args['gm-label']) ||
+      condition === CONDITION_EXHAUSTION;
+    if (condition && complete) {
       executeSavedAdd(playerId, { ...args, condition }, tokenId);
       return;
     }
@@ -36654,7 +39110,7 @@ const ConditionTrackerMod = (() => {
       )
     );
 
-    const customButtons = profile.CUSTOM_EFFECT_TYPES.map((c) =>
+    const customButtons = [...profile.CUSTOM_EFFECT_TYPES, ...levelledConditions()].map((c) =>
       buildButton(
         getConditionLabel(c, locale),
         buildCmd([`--saved add --token ${tokenId} --condition ${c}`])
@@ -36737,50 +39193,487 @@ const ConditionTrackerMod = (() => {
    */
   function executeSavedAdd(playerId, args, tokenId) {
     const locale = getConfig().language;
-    const condition = toText(args.condition);
-
-    if (!condition) {
-      whisperWarning(playerId, t('ui.msg.savedConditionRequired', locale));
+    const result = addSaved({
+      targetId: tokenId,
+      sourceId: toText(args.source),
+      condition: toText(args.condition),
+      other: toText(args.other),
+      visibility: toText(args.visibility),
+      scope: toText(args.scope),
+      gmLabel: toText(args['gm-label']),
+      publicLabel: toText(args['public-label']),
+      summary: toText(args.summary),
+      recovery: toText(args.recovery),
+      gmNotes: toText(args.notes),
+      level: args.level === undefined ? undefined : Number(toText(args.level)),
+      showInCombat: args.combat === undefined ? undefined : isOn(args.combat),
+      showMarkerOutside: args.outside === undefined ? undefined : isOn(args.outside),
+      marker: toText(args.marker),
+    });
+    if (!result.ok) {
+      whisperWarning(playerId, result.error);
       return;
     }
-
-    const visibility = toText(args.visibility) || SAVED_VISIBILITY_GM;
-    if (!VALID_SAVED_VISIBILITIES.has(visibility)) {
-      whisperWarning(playerId, t('ui.msg.savedInvalidVisibility', locale));
-      return;
-    }
-
-    const other = toText(args.other);
-    const gmLabel = toText(args['gm-label']) || other || getConditionLabel(condition, locale);
-    const publicLabel = toText(args['public-label']) || gmLabel;
 
     const token = getGraphicToken(tokenId);
-    const targetCharacterId = token ? toText(token.get('represents')) : '';
+    const tokenName = token ? getTokenName(token) : tokenId;
+    const message = result.merged
+      ? t('ui.msg.savedLevelChanged', locale, {
+          name: escapeHtml(tokenName),
+          label: escapeHtml(effectGmLabel(result.effect)),
+        })
+      : t('ui.msg.savedEffectAdded', locale, { name: tokenName });
+    whisper(playerId, t('ui.title.savedEffects', locale), [message]);
+    if (findSavedEffect(result.effect.id)) {
+      showSavedEditMenu(playerId, findSavedEffect(result.effect.id), locale);
+    }
+  }
 
-    const sourceTokenId = toText(args.source);
-    const sourceToken = sourceTokenId ? getGraphicToken(sourceTokenId) : null;
-    const sourceCharacterId = sourceToken ? toText(sourceToken.get('represents')) : '';
+  /**
+   * Returns true for "true", "on" and "yes".
+   *
+   * @param {*} value Value.
+   * @returns {boolean} True when on.
+   */
+  function isOn(value) {
+    return ['true', 'on', 'yes', '1'].includes(toText(value).toLowerCase());
+  }
 
-    const effect = createSavedEffect({
+  /**
+   * Returns the levelled conditions the game system offers as Saved Effects.
+   *
+   * @returns {string[]} Conditions, such as Exhaustion in D&D 5e.
+   */
+  function levelledConditions() {
+    return getConfig().gameSystem === 'dnd5e' ? [CONDITION_EXHAUSTION] : [];
+  }
+
+  /**
+   * Returns the canonical condition of a saved effect, levelled ones included.
+   *
+   * @param {*} value Condition from chat or another Mod.
+   * @returns {string} Canonical condition, or ''.
+   */
+  function savedCondition(value) {
+    const levelled = levelledConditions().find(
+      (c) => c.toLowerCase() === toText(value).toLowerCase()
+    );
+    return levelled || getCanonicalCondition(value);
+  }
+
+  /**
+   * Returns the scope a new effect gets when none is asked for: the character
+   * when a player controls it, so it follows the hero to every map; otherwise
+   * the token, so creatures sharing one sheet stay apart.
+   *
+   * @param {Graphic} token Target token.
+   * @returns {string} Scope.
+   */
+  function defaultScope(token) {
+    const character = getObj('character', toText(token.get('represents')));
+    return character && toText(character.get('controlledby'))
+      ? SAVED_SCOPE_CHARACTER
+      : SAVED_SCOPE_TOKEN;
+  }
+
+  /**
+   * Returns the levelled effect of the same actor and condition: Exhaustion
+   * has one record per actor.
+   *
+   * @param {object} fields New effect's fields.
+   * @returns {SavedEffect|null} Existing effect, or null.
+   */
+  function findSameLevelled(fields) {
+    const list =
+      fields.scope === SAVED_SCOPE_CHARACTER
+        ? getSavedEffectsForCharacter(fields.targetCharacterId)
+        : getTokenScopedEffects(fields.targetTokenId);
+    return list.find((e) => e.condition === fields.condition && e.level > 0) || null;
+  }
+
+  /**
+   * Checks a new effect's condition, visibility and scope.
+   *
+   * @param {object} spec What to save.
+   * @param {Graphic|null} token Target token.
+   * @returns {{condition?: string, visibility?: string, scope?: string, error?: string}} Checked values.
+   */
+  function checkNewSaved(spec, token) {
+    const locale = getConfig().language;
+    if (!token) return { error: t('ui.msg.tokenNotFound', locale) };
+    const condition = savedCondition(spec.condition);
+    if (!condition) return { error: t('ui.msg.invalidCondition', locale) };
+    const visibility = toText(spec.visibility) || SAVED_VISIBILITY_GM;
+    if (!VALID_SAVED_VISIBILITIES.has(visibility)) {
+      return { error: t('ui.msg.savedInvalidVisibility', locale) };
+    }
+    const scope = toText(spec.scope) || defaultScope(token);
+    const characterId = toText(token.get('represents'));
+    if (!VALID_SAVED_SCOPES.has(scope) || (scope === SAVED_SCOPE_CHARACTER && !characterId)) {
+      return { error: t('ui.msg.savedInvalidScope', locale) };
+    }
+    return { condition, visibility, scope };
+  }
+
+  /**
+   * Adds a saved effect, from the GM's wizard or another Mod. Adding
+   * Exhaustion to an actor that has it raises the level of the one it has.
+   *
+   * @param {object} spec What to save (see api.applySaved).
+   * @param {object} [options] Options.
+   * @param {boolean} [options.fromApi] Added by another Mod.
+   * @returns {{ok: boolean, effect?: SavedEffect, merged?: boolean, error?: string}} Result.
+   */
+  function addSaved(spec, { fromApi = false } = {}) {
+    const locale = getConfig().language;
+    const token = getGraphicToken(spec.targetId);
+    const checked = checkNewSaved(spec, token);
+    if (checked.error) return { ok: false, error: checked.error };
+    const { condition, visibility, scope } = checked;
+
+    const levelled = levelledConditions().includes(condition);
+    const asked = spec.level === undefined ? 1 : spec.level;
+    const level = levelled ? clampLevel(asked) : 0;
+    if (levelled && level === 0) {
+      return { ok: false, error: t('ui.msg.savedInvalidLevel', locale) };
+    }
+    const other = toText(spec.other).slice(0, 200);
+    const gmLabel = toText(spec.gmLabel) || other || getConditionLabel(condition, locale);
+    const source = getGraphicToken(spec.sourceId);
+    const fields = {
       visibility,
+      scope,
       condition,
       other,
-      targetTokenId: tokenId,
-      targetCharacterId,
-      sourceTokenId,
-      sourceCharacterId,
+      targetTokenId: token.id,
+      targetCharacterId: toText(token.get('represents')),
+      sourceTokenId: source ? source.id : '',
+      sourceCharacterId: source ? toText(source.get('represents')) : '',
       gmLabel,
-      publicLabel,
+      publicLabel: toText(spec.publicLabel) || gmLabel,
+      summary: toText(spec.summary),
+      recovery: toText(spec.recovery),
+      gmNotes: toText(spec.gmNotes),
+      level,
+      showInCombat: spec.showInCombat === undefined ? true : Boolean(spec.showInCombat),
+      showMarkerOutside: Boolean(spec.showMarkerOutside),
+      marker: toText(spec.marker),
+      reference: toText(spec.reference).slice(0, 200),
+      origin: fromApi ? toText(spec.origin).slice(0, 48) : '',
       duration: { type: DURATION_UNTIL_REMOVED },
+    };
+
+    const same = levelled ? findSameLevelled(fields) : null;
+    if (same) {
+      return { ...setSavedLevel(same.id, same.level + level), merged: true };
+    }
+
+    const effect = addSavedEffect(createSavedEffect(fields));
+    conditionStarted(savedToRecord(effect), {
+      reason: fromApi ? 'api' : 'applied',
     });
+    updateOutsideMarkers(effect);
+    syncSavedEffects();
+    return { ok: true, effect: findSavedEffect(effect.id) || effect };
+  }
 
-    addSavedEffect(effect);
+  /**
+   * Keeps a level within the levels the effect has.
+   *
+   * @param {*} level Level.
+   * @returns {number} Level from 0 to the most there is.
+   */
+  function clampLevel(level) {
+    const whole = Math.trunc(Number(level) || 0);
+    return Math.min(Math.max(whole, 0), EXHAUSTION_MAX_LEVEL);
+  }
 
-    const tokenName = token ? getTokenName(token) : tokenId;
+  // Fields that are the effect's mechanics: changing them is a "change" event.
+  const MECHANIC_FIELDS = ['other', 'level'];
+  // Fields another Mod or the GM may change.
+  const EDITABLE_FIELDS = [
+    'other',
+    'visibility',
+    'scope',
+    'gmLabel',
+    'publicLabel',
+    'summary',
+    'recovery',
+    'gmNotes',
+    'level',
+    'showInCombat',
+    'showMarkerOutside',
+    'marker',
+    'reference',
+  ];
+  // Changes after which the effect's marker comes off before going back on.
+  const MARKER_FIELDS = ['marker', 'showMarkerOutside', 'visibility', 'scope', 'level'];
+
+  /**
+   * Normalises one requested change.
+   *
+   * @param {SavedEffect} effect Saved-effect record.
+   * @param {string} key Field.
+   * @param {*} value Requested value.
+   * @returns {{value?: *, error?: string}} Value, or why it was refused.
+   */
+  function normaliseChange(effect, key, value) {
+    if (key === 'showInCombat' || key === 'showMarkerOutside') {
+      return { value: typeof value === 'boolean' ? value : isOn(value) };
+    }
+    if (key === 'level') {
+      return effect.level > 0
+        ? { value: clampLevel(value) }
+        : { error: t('ui.msg.savedNotLevelled', getConfig().language) };
+    }
+    return { value: toText(value).slice(0, 200) };
+  }
+
+  /**
+   * Checks and normalises changes to a saved effect.
+   *
+   * @param {SavedEffect} effect Saved-effect record.
+   * @param {object} changes Requested changes.
+   * @returns {{updates?: object, error?: string}} Updates, or why they were refused.
+   */
+  function checkSavedChanges(effect, changes) {
+    const updates = {};
+    for (const key of EDITABLE_FIELDS.filter((k) => changes[k] !== undefined)) {
+      const { value, error } = normaliseChange(effect, key, changes[key]);
+      if (error) return { error };
+      updates[key] = value;
+    }
+    if (updates.visibility !== undefined && !VALID_SAVED_VISIBILITIES.has(updates.visibility)) {
+      return {
+        error: t('ui.msg.savedInvalidVisibility', getConfig().language),
+      };
+    }
+    const scopeError = updates.scope === undefined ? '' : checkScopeChange(effect, updates);
+    return scopeError ? { error: scopeError } : { updates };
+  }
+
+  /**
+   * Checks a change of scope. A character's effect needs the character; a
+   * token's needs its token to still exist.
+   *
+   * @param {SavedEffect} effect Saved-effect record.
+   * @param {object} updates Updates (targetCharacterId may be filled in).
+   * @returns {string} Why it cannot change, or ''.
+   */
+  function checkScopeChange(effect, updates) {
+    const locale = getConfig().language;
+    if (!VALID_SAVED_SCOPES.has(updates.scope)) return t('ui.msg.savedInvalidScope', locale);
+    if (updates.scope === SAVED_SCOPE_CHARACTER) {
+      const characterId =
+        effect.targetCharacterId ||
+        toText(getGraphicToken(effect.targetTokenId)?.get('represents'));
+      if (!characterId) return t('ui.msg.savedInvalidScope', locale);
+      updates.targetCharacterId = characterId;
+    } else if (!getGraphicToken(effect.targetTokenId)) {
+      return t('ui.msg.savedTokenGone', locale);
+    }
+    return '';
+  }
+
+  /**
+   * Changes a saved effect, from the GM's wizard or another Mod. A change to
+   * its text or level runs the GM's change triggers; level 0 ends it as
+   * recovered.
+   *
+   * @param {string} effectId Saved-effect id.
+   * @param {object} changes Requested changes.
+   * @returns {{ok: boolean, effect?: SavedEffect, error?: string}} Result.
+   */
+  function updateSaved(effectId, changes) {
+    const effect = findSavedEffect(effectId);
+    if (!effect)
+      return {
+        ok: false,
+        error: t('ui.msg.savedEffectNotFound', getConfig().language),
+      };
+    const { updates, error } = checkSavedChanges(effect, changes);
+    if (error) return { ok: false, error };
+    if (updates.level === 0) {
+      endSaved(effectId, 'recovered');
+      return { ok: true, effect: { ...effect, level: 0 } };
+    }
+    const previous = {};
+    for (const key of MECHANIC_FIELDS) {
+      if (updates[key] !== undefined && updates[key] !== effect[key]) previous[key] = effect[key];
+    }
+    if (MARKER_FIELDS.some((key) => key in updates)) {
+      updateOutsideMarkers({ ...effect, showMarkerOutside: false });
+    }
+    const updated = updateSavedEffect(effectId, updates);
+    updateOutsideMarkers(updated);
+    if (Object.keys(previous).length > 0) {
+      conditionChanged(savedToRecord(findSavedEffect(effectId)), { previous });
+    }
+    syncSavedEffects();
+    return { ok: true, effect: findSavedEffect(effectId) || updated };
+  }
+
+  /**
+   * Sets the level of a levelled effect. Level 0 ends it as recovered.
+   *
+   * @param {string} effectId Saved-effect id.
+   * @param {number} level New level.
+   * @returns {{ok: boolean, effect?: SavedEffect, error?: string}} Result.
+   */
+  function setSavedLevel(effectId, level) {
+    return updateSaved(effectId, { level: clampLevel(level) });
+  }
+
+  /**
+   * Ends a saved effect: removes it with its rows and markers.
+   *
+   * @param {string} effectId Saved-effect id.
+   * @param {'removed'|'recovered'} reason Why it ended.
+   * @returns {boolean} True when there was one to end.
+   */
+  function endSaved(effectId, reason) {
+    const effect = findSavedEffect(effectId);
+    if (!effect) return false;
+    const record = savedToRecord(effect);
+    removeSavedEffect(effectId);
+    clearSavedPresence(effect);
+    conditionEnded(record, { reason });
+    return true;
+  }
+
+  /**
+   * Returns the saved effects that match a filter. Every field given must match.
+   *
+   * @param {object} filter {id, targetId, characterId, condition, reference, origin}.
+   * @returns {SavedEffect[]} Matching effects.
+   */
+  function findSavedFor(filter) {
+    const want = (key) => toText(filter[key]);
+    const onToken = want('targetId') ? getSavedEffectsForToken(want('targetId')) : null;
+    const checks = [
+      (e) => !want('id') || e.id === want('id'),
+      (e) => !onToken || onToken.includes(e),
+      (e) => !want('characterId') || e.targetCharacterId === want('characterId'),
+      (e) => !want('condition') || e.condition.toLowerCase() === want('condition').toLowerCase(),
+      (e) => !want('reference') || e.reference === want('reference'),
+      (e) => !want('origin') || e.origin === want('origin'),
+    ];
+    return getAllSavedEffects().filter((effect) => checks.every((check) => check(effect)));
+  }
+
+  /**
+   * Ends a saved effect from a GM button and confirms it.
+   *
+   * @param {string} playerId GM player id.
+   * @param {string} effectId Saved-effect id.
+   * @param {'removed'|'recovered'} reason Why it ended.
+   * @returns {void}
+   */
+  function executeSavedEnd(playerId, effectId, reason) {
+    const locale = getConfig().language;
+    if (!endSaved(effectId, reason)) {
+      whisperWarning(playerId, t('ui.msg.savedEffectNotFound', locale));
+      return;
+    }
+    const message =
+      reason === 'recovered'
+        ? t('ui.msg.savedEffectRecovered', locale)
+        : t('ui.msg.savedEffectRemoved', locale);
+    whisper(playerId, t('ui.title.savedRemoved', locale), message);
+  }
+
+  /**
+   * Handles --saved level <id> <+1|-1|n>.
+   *
+   * @param {string} playerId GM player id.
+   * @param {string} rest Effect id and the level change.
+   * @param {string} locale Locale code.
+   * @returns {void}
+   */
+  function executeSavedLevel(playerId, rest, locale) {
+    const [id, change] = toText(rest).split(/\s+/);
+    const effect = id ? findSavedEffect(id) : null;
+    if (!effect) {
+      whisperWarning(playerId, t('ui.msg.savedEffectNotFound', locale));
+      return;
+    }
+    const amount = Number(change);
+    if (!change || !Number.isFinite(amount)) {
+      whisperWarning(playerId, t('ui.msg.savedInvalidLevel', locale));
+      return;
+    }
+    const relative = /^[+-]/.test(change);
+    const result = setSavedLevel(id, relative ? effect.level + amount : amount);
+    if (!result.ok) {
+      whisperWarning(playerId, result.error);
+      return;
+    }
+    const after = findSavedEffect(id);
+    if (after) {
+      showSavedEditMenu(playerId, after, locale);
+    } else {
+      whisper(
+        playerId,
+        t('ui.title.savedRemoved', locale),
+        t('ui.msg.savedEffectRecovered', locale)
+      );
+    }
+  }
+
+  /**
+   * Tells the players about a public or masked saved effect. A public one is
+   * told with its rules summary; a masked one by its public label only.
+   *
+   * @param {string} playerId GM player id.
+   * @param {string} effectId Saved-effect id.
+   * @returns {void}
+   */
+  function executeSavedAnnounce(playerId, effectId) {
+    const locale = getConfig().language;
+    const effect = findSavedEffect(effectId);
+    if (!effect || effect.visibility === SAVED_VISIBILITY_GM) {
+      whisperWarning(playerId, t('ui.msg.savedEffectNotFound', locale));
+      return;
+    }
+    const token = getGraphicToken(savedToRecord(effect).targetTokenId);
+    const line = t('ui.saved.announce', locale, {
+      name: escapeHtml(token ? getPublicTokenName(token) : ''),
+      label: escapeHtml(savedRowLabel(effect)),
+    });
+    const summary =
+      effect.visibility === SAVED_VISIBILITY_MASKED ? '' : effectSummary(effect, locale);
+    announceHtml(summary ? `${line}<br>${escapeHtml(summary)}` : line);
+  }
+
+  /**
+   * Handles --saved party-combat on|off: shows (or stops showing) in combat
+   * every saved effect of the characters players control.
+   *
+   * @param {string} playerId GM player id.
+   * @param {string} value on or off.
+   * @param {string} locale Locale code.
+   * @returns {void}
+   */
+  function executePartyCombat(playerId, value, locale) {
+    const on = isOn(value);
+    let count = 0;
+    for (const effect of getAllSavedEffects()) {
+      const characterId =
+        effect.targetCharacterId ||
+        toText(getGraphicToken(effect.targetTokenId)?.get('represents'));
+      const character = characterId ? getObj('character', characterId) : null;
+      if (character && toText(character.get('controlledby')) && effect.showInCombat !== on) {
+        updateSavedEffect(effect.id, { showInCombat: on });
+        count += 1;
+      }
+    }
+    syncSavedEffects();
     whisper(
       playerId,
       t('ui.title.savedEffects', locale),
-      t('ui.msg.savedEffectAdded', locale, { name: tokenName })
+      t(on ? 'ui.msg.partyCombatOn' : 'ui.msg.partyCombatOff', locale, {
+        count,
+      })
     );
   }
 
@@ -36807,32 +39700,52 @@ const ConditionTrackerMod = (() => {
       return;
     }
 
-    const hasUpdate =
-      args['gm-label'] !== undefined ||
-      args['public-label'] !== undefined ||
-      args.visibility !== undefined ||
-      args.other !== undefined;
-
-    if (hasUpdate) {
-      const updates = {};
-      if (args['gm-label'] !== undefined) updates.gmLabel = toText(args['gm-label']);
-      if (args['public-label'] !== undefined) updates.publicLabel = toText(args['public-label']);
-      if (args.other !== undefined) updates.other = toText(args.other);
-      if (args.visibility !== undefined) {
-        const v = toText(args.visibility);
-        if (VALID_SAVED_VISIBILITIES.has(v)) {
-          updates.visibility = v;
-        } else {
-          whisperWarning(playerId, t('ui.msg.savedInvalidVisibility', locale));
-          return;
-        }
+    const changes = savedEditChanges(args);
+    if (Object.keys(changes).length > 0) {
+      const result = updateSaved(effectId, changes);
+      if (!result.ok) {
+        whisperWarning(playerId, result.error);
+        return;
       }
-      updateSavedEffect(effectId, updates);
       whisper(playerId, t('ui.title.savedEdit', locale), t('ui.msg.savedEffectUpdated', locale));
+      const updated = findSavedEffect(effectId);
+      if (updated) showSavedEditMenu(playerId, updated, locale);
       return;
     }
 
     showSavedEditMenu(playerId, effect, locale);
+  }
+
+  // --saved edit flags and the fields they change.
+  const EDIT_FLAGS = Object.freeze({
+    'gm-label': 'gmLabel',
+    'public-label': 'publicLabel',
+    visibility: 'visibility',
+    other: 'other',
+    scope: 'scope',
+    combat: 'showInCombat',
+    outside: 'showMarkerOutside',
+    summary: 'summary',
+    recovery: 'recovery',
+    notes: 'gmNotes',
+    marker: 'marker',
+    level: 'level',
+  });
+
+  /**
+   * Collects the changes a --saved edit command asks for.
+   *
+   * @param {object} args Parsed command arguments.
+   * @returns {object} Changes by field.
+   */
+  function savedEditChanges(args) {
+    const changes = {};
+    for (const [flag, field] of Object.entries(EDIT_FLAGS)) {
+      if (args[flag] !== undefined) {
+        changes[field] = args[flag] === true ? '' : args[flag];
+      }
+    }
+    return changes;
   }
 
   /**
@@ -36867,14 +39780,18 @@ const ConditionTrackerMod = (() => {
       htmlTable(
         [t('ui.col.field', locale), t('ui.col.value', locale)],
         [
-          [t('ui.saved.field.gmLabel', locale), code$1(effect.gmLabel || '')],
-          [t('ui.saved.field.publicLabel', locale), code$1(effect.publicLabel || '')],
+          [t('ui.saved.field.gmLabel', locale), code$2(effect.gmLabel || '')],
+          [t('ui.saved.field.publicLabel', locale), code$2(effect.publicLabel || '')],
           [
             t('ui.saved.field.visibility', locale),
-            code$1(visibilityLabel(effect.visibility, locale)),
+            code$2(visibilityLabel(effect.visibility, locale)),
           ],
         ]
       ),
+      ...effectDetailLines(effect, locale),
+      rawHtml('<br>'),
+      heading(t('ui.heading.savedOptions', locale)),
+      buildButtonGrid(savedOptionButtons(effect, locale), 2),
       rawHtml('<br>'),
       heading(t('ui.heading.editActions', locale)),
       buildButton(`${t('ui.saved.field.gmLabel', locale)}: ?{…}`, gmLabelCmd),
@@ -36888,6 +39805,51 @@ const ConditionTrackerMod = (() => {
   }
 
   /**
+   * Builds the buttons that change where a saved effect belongs and how it shows.
+   *
+   * @param {SavedEffect} effect Saved-effect record.
+   * @param {string} locale Locale code.
+   * @returns {object[]} Buttons.
+   */
+  function savedOptionButtons(effect, locale) {
+    const edit = (flag, value) => buildCmd([`--saved edit ${effect.id} --${flag} ${value}`]);
+    const query = (flag, promptKey, current) =>
+      edit(flag, `?{${t(promptKey, locale)}|${escapeQueryDefault(current)}}`);
+    const otherScope =
+      effect.scope === SAVED_SCOPE_CHARACTER ? SAVED_SCOPE_TOKEN : SAVED_SCOPE_CHARACTER;
+    const buttons = [
+      buildButton(t(`ui.btn.scopeTo.${otherScope}`, locale), edit('scope', otherScope)),
+      buildButton(
+        t(effect.showInCombat ? 'ui.btn.combatOff' : 'ui.btn.combatOn', locale),
+        edit('combat', String(!effect.showInCombat))
+      ),
+      buildButton(
+        t(effect.showMarkerOutside ? 'ui.btn.outsideOff' : 'ui.btn.outsideOn', locale),
+        edit('outside', String(!effect.showMarkerOutside))
+      ),
+      buildButton(
+        `${t('ui.saved.field.summary', locale)}: ?{…}`,
+        query('summary', 'ui.saved.prompt.enterSummary', effect.summary)
+      ),
+      buildButton(
+        `${t('ui.saved.field.recovery', locale)}: ?{…}`,
+        query('recovery', 'ui.saved.prompt.enterRecovery', effect.recovery)
+      ),
+      buildButton(
+        `${t('ui.saved.field.gmNotes', locale)}: ?{…}`,
+        query('notes', 'ui.saved.prompt.enterNotes', effect.gmNotes)
+      ),
+    ];
+    if (effect.level > 0) {
+      buttons.push(
+        buildButton(t('ui.btn.levelUp', locale), buildCmd([`--saved level ${effect.id} +1`])),
+        buildButton(t('ui.btn.levelDown', locale), buildCmd([`--saved level ${effect.id} -1`]))
+      );
+    }
+    return buttons;
+  }
+
+  /**
    * Escapes a string to be safe as the default value in a Roll20 query prompt.
    *
    * @param {string} text Raw text.
@@ -36895,27 +39857,6 @@ const ConditionTrackerMod = (() => {
    */
   function escapeQueryDefault(text) {
     return toText(text).replaceAll('|', '').replaceAll('}', '').replaceAll('{', '');
-  }
-
-  // ---------------------------------------------------------------------------
-  // Remove
-  // ---------------------------------------------------------------------------
-
-  /**
-   * Removes a saved effect by id and confirms to the GM.
-   *
-   * @param {string} playerId GM player id.
-   * @param {string} effectId Saved-effect id.
-   * @returns {void}
-   */
-  function executeSavedRemove(playerId, effectId) {
-    const locale = getConfig().language;
-    const removed = removeSavedEffect(effectId);
-    if (!removed) {
-      whisperWarning(playerId, t('ui.msg.savedEffectNotFound', locale));
-      return;
-    }
-    whisper(playerId, t('ui.title.savedRemoved', locale), t('ui.msg.savedEffectRemoved', locale));
   }
 
   // ---------------------------------------------------------------------------
@@ -36977,28 +39918,19 @@ const ConditionTrackerMod = (() => {
 
     if (visibility === SAVED_VISIBILITY_GM) {
       // No Turn Tracker row — remind GM via the reminder system
-      updateSavedEffect(effectId, { visibility: SAVED_VISIBILITY_GM });
+      forgetPromotions(effectId);
+      updateSaved(effectId, { visibility: SAVED_VISIBILITY_GM });
       whisper(playerId, t('ui.title.savedPromoted', locale), t('ui.msg.savedPromotedGm', locale));
       return;
     }
 
-    // Build a condition record and insert it into the Turn Tracker
-    const condition = buildActiveConditionFromSaved(effect, visibility);
+    // The row is a view of the saved record, linked to it, so a promotion of
+    // an effect already carried into combat reuses that row.
+    const tokenId = promotionTokenId(effect);
+    const condition = tokenId ? promoteSaved(effect, tokenId, visibility) : null;
     if (!condition) {
       whisperError(playerId, t('ui.msg.tokenNotFound', locale));
       return;
-    }
-
-    addActiveCondition(condition);
-    const insertResult = insertConditionRow(condition);
-
-    // Apply marker if configured
-    const config = getConfig();
-    if (config.useMarkers && condition.marker) {
-      const targetToken = getGraphicToken(effect.targetTokenId);
-      if (targetToken) {
-        applyMarker(targetToken, condition.marker);
-      }
     }
 
     const msg =
@@ -37010,53 +39942,27 @@ const ConditionTrackerMod = (() => {
 
     whisper(playerId, t('ui.title.savedPromoted', locale), [
       msg,
-      insertResult.appended
-        ? t('ui.apply.turnAppended', locale)
-        : t('ui.apply.turnInserted', locale),
+      getTokenRowIds().includes(tokenId)
+        ? t('ui.apply.turnInserted', locale)
+        : t('ui.apply.turnAppended', locale),
     ]);
   }
 
   /**
-   * Builds a minimal active-condition record from a saved effect for Turn Tracker insertion.
+   * Returns the token a promoted effect's row goes under: for a character's
+   * effect, its token in the Turn Tracker when there is one.
    *
    * @param {SavedEffect} effect Saved-effect record.
-   * @param {string} visibility Promotion visibility mode.
-   * @returns {object|null} Active condition record, or null when the target token is missing.
+   * @returns {string} Token id, or ''.
    */
-  function buildActiveConditionFromSaved(effect, visibility) {
-    const targetToken = getGraphicToken(effect.targetTokenId);
-    if (!targetToken) return null;
-
-    const config = getConfig();
-    const targetName = getPublicTokenName(targetToken);
-    const sourceToken = effect.sourceTokenId ? getGraphicToken(effect.sourceTokenId) : null;
-    const sourceName = sourceToken ? getPublicTokenName(sourceToken) : targetName;
-
-    const displayText =
-      visibility === SAVED_VISIBILITY_MASKED && effect.publicLabel
-        ? effect.publicLabel
-        : effectGmLabel(effect);
-
-    const marker = toText(config.markers[effect.condition]) || '';
-
-    const id = createId();
-
-    return {
-      id,
-      sourceTokenId: effect.sourceTokenId || effect.targetTokenId,
-      subjectTokenId: effect.subjectTokenId || '',
-      targetTokenId: effect.targetTokenId,
-      sourceName,
-      subjectName: '',
-      targetName,
-      condition: effect.condition,
-      customText: effect.other || '',
-      displayText,
-      marker,
-      turnOrderCustomId: id,
-      duration: effect.duration || { type: DURATION_UNTIL_REMOVED },
-      createdAt: Date.now(),
-    };
+  function promotionTokenId(effect) {
+    if (effect.scope === SAVED_SCOPE_CHARACTER) {
+      const inTracker = getTokenRowIds().find(
+        (id) => toText(getGraphicToken(id)?.get('represents')) === effect.targetCharacterId
+      );
+      if (inTracker) return inTracker;
+    }
+    return savedToRecord(effect).targetTokenId;
   }
 
   // ---------------------------------------------------------------------------
@@ -37344,6 +40250,480 @@ const ConditionTrackerMod = (() => {
       ]);
     }
     return tableRows;
+  }
+
+  // The triggers wizard: lists, adds, deletes and tests the GM's triggers.
+  //
+  // The Triggers handout is the only store. Every change here reads the
+  // handout, changes its lines and writes it back, so what the wizard makes
+  // can be checked and edited by hand, and the two never disagree.
+  //
+  // A trigger line is added with
+  //   !condition-tracker --trigger-line <key> start ?{Command}
+  // and everything after "start", "change" or "end" is taken as it was typed,
+  // without Condition Tracker's own -- parsing, so the -- and | of a ChatSetAttr
+  // or TokenMod command arrive intact.
+
+  const PLACEHOLDERS = Object.freeze([
+    '{target.token}',
+    '{target.char}',
+    '{target.name}',
+    '{source.token}',
+    '{source.char}',
+    '{source.name}',
+    '{subject.token}',
+    '{subject.char}',
+    '{subject.name}',
+    '{condition}',
+    '{text}',
+    '{id}',
+    '{reason}',
+    '{duration}',
+    '{level}',
+    '{previousLevel}',
+    '{gm}',
+  ]);
+
+  /**
+   * Wraps text in chat-safe code tags, always left to right.
+   *
+   * @param {string} text Text.
+   * @returns {string} HTML.
+   */
+  function code$1(text) {
+    return `<code style="${CODE_STYLE}">${escapeHtml(text)}</code>`;
+  }
+
+  /**
+   * Returns the Roll20 link that opens a handout.
+   *
+   * @param {string} id Handout id.
+   * @returns {string} Link.
+   */
+  function handoutLink(id) {
+    return `http://journal.roll20.net/handout/${id}`;
+  }
+
+  /**
+   * Whispers the triggers wizard: every trigger with its lines and buttons.
+   *
+   * @param {string} playerId GM player id.
+   * @returns {void}
+   */
+  function showTriggers(playerId) {
+    const locale = getConfig().language;
+    const config = getConfig();
+    const cached = getTriggerState();
+    const handout = findTriggerHandout();
+    const body = [
+      t('ui.triggers.intro', locale, {
+        handout: escapeHtml(TRIGGERS_HANDOUT_NAME),
+      }),
+      htmlTable(
+        [t('ui.col.option', locale), t('ui.col.value', locale)],
+        [
+          ['triggers', code$1(String(config.triggers))],
+          ['triggersLastOut', code$1(String(config.triggersLastOut))],
+          [t('ui.triggers.count', locale), String(cached.blocks.length)],
+        ]
+      ),
+    ];
+    if (cached.refused) {
+      body.push(
+        t('ui.triggers.refused', locale, {
+          handout: escapeHtml(TRIGGERS_HANDOUT_NAME),
+        })
+      );
+    }
+    const top = [
+      buildButton(t('ui.btn.newTrigger', locale), `${COMMAND} --trigger new`),
+      buildButton(t('ui.btn.placeholders', locale), `${COMMAND} --trigger placeholders`),
+      buildButton(t('ui.btn.reloadTriggers', locale), `${COMMAND} --trigger reload`),
+      buildButton(
+        t(config.triggers ? 'ui.btn.triggersOff' : 'ui.btn.triggersOn', locale),
+        `${COMMAND} --config triggers ${!config.triggers}`
+      ),
+    ];
+    if (handout) {
+      top.push(buildButton(t('ui.btn.openHandout', locale), handoutLink(handout.id)));
+    }
+    body.push(buildButtonGrid(top, 2));
+    for (const block of cached.blocks) {
+      body.push(rawHtml('<br>'), ...blockCard(block, locale));
+    }
+    if (cached.blocks.length === 0) {
+      body.push(t('ui.triggers.none', locale));
+    }
+    whisper(playerId, t('ui.title.triggers', locale), body);
+  }
+
+  /**
+   * Builds the card of one trigger.
+   *
+   * @param {object} block Trigger block.
+   * @param {string} locale Locale.
+   * @returns {(string|object)[]} Body lines.
+   */
+  function blockCard(block, locale) {
+    const lines = [heading(`[${block.header}]`)];
+    if (block.lines.length > 0) {
+      lines.push(
+        htmlTable(
+          [t('ui.col.event', locale), t('ui.col.command', locale), ''],
+          block.lines.map((line, index) => [
+            escapeHtml(t(`ui.triggers.event.${line.event}`, locale)),
+            code$1(line.command),
+            buildButton('🗑', `${COMMAND} --trigger delete-line ${block.key} ${index + 1}`),
+          ])
+        )
+      );
+    }
+    const query = `?{${t('ui.triggers.prompt.command', locale)}|}`;
+    const buttons = [];
+    for (const event of TRIGGER_EVENTS) {
+      buttons.push(
+        buildButton(
+          t(`ui.btn.addTrigger.${event}`, locale),
+          `${COMMAND} --trigger-line ${block.key} ${event} ${query}`
+        )
+      );
+    }
+    for (const event of TRIGGER_EVENTS) {
+      buttons.push(
+        buildButton(
+          t(`ui.btn.testTrigger.${event}`, locale),
+          `${COMMAND} --trigger test ${block.key} ${event}`
+        )
+      );
+    }
+    buttons.push(
+      buildButton(t('ui.btn.deleteTrigger', locale), `${COMMAND} --trigger delete ${block.key}`)
+    );
+    lines.push(buildButtonGrid(buttons, 3));
+    return lines;
+  }
+
+  /**
+   * Routes --trigger subcommands.
+   *
+   * @param {object} msg Roll20 chat message.
+   * @param {object} args Parsed command arguments.
+   * @returns {void}
+   */
+  function handleTrigger(msg, args) {
+    const parts = args.trigger === true ? [] : toText(args.trigger).split(/\s+/);
+    const [sub = '', ...rest] = parts;
+    const playerId = msg.playerid;
+    switch (sub) {
+      case 'new':
+        newTrigger(playerId, rest);
+        return;
+      case 'delete':
+        editLines(playerId, (lines) => deleteBlock(lines, rest[0]));
+        return;
+      case 'delete-line':
+        editLines(playerId, (lines) => deleteLine(lines, rest[0], Number(rest[1])));
+        return;
+      case 'test':
+        testTrigger(msg, rest[0], rest[1]);
+        return;
+      case 'placeholders':
+        showPlaceholders(playerId);
+        return;
+      case 'reload':
+        loadTriggers({ report: true, done: () => showTriggers(playerId) });
+        return;
+      default:
+        showTriggers(playerId);
+    }
+  }
+
+  /**
+   * Handles --trigger-line <key> <event> <command>: adds a line to a trigger.
+   *
+   * @param {object} msg Roll20 chat message.
+   * @param {string} rest Text after --trigger-line, as typed.
+   * @returns {void}
+   */
+  function handleTriggerLine(msg, rest) {
+    const locale = getConfig().language;
+    const line = splitTriggerLine(rest);
+    if (!line?.command.startsWith('!')) {
+      whisperWarning(msg.playerid, t('ui.triggers.problem.notApiCommand', locale));
+      return;
+    }
+    editLines(msg.playerid, (lines) => addLine(lines, line.key, line.event, line.command));
+  }
+
+  /**
+   * Splits "<key> <start|change|end> <command>" into its parts.
+   *
+   * @param {*} text Text after --trigger-line.
+   * @returns {{key: string, event: string, command: string}|null} Parts, or null.
+   */
+  function splitTriggerLine(text) {
+    const words = toText(text).trim();
+    const first = words.search(/\s/);
+    if (first < 0) return null;
+    const after = words.slice(first).trimStart();
+    const second = after.search(/\s/);
+    const event = (second < 0 ? after : after.slice(0, second)).toLowerCase();
+    if (!TRIGGER_EVENTS.includes(event)) return null;
+    return {
+      key: words.slice(0, first),
+      event,
+      command: second < 0 ? '' : after.slice(second).trim(),
+    };
+  }
+
+  /**
+   * Reads the handout, changes its lines and writes them back, then shows the
+   * wizard again.
+   *
+   * @param {string} playerId GM player id.
+   * @param {(lines: string[]) => string} change Changes the lines in place;
+   *   returns '' when done, or the locale key of why it could not.
+   * @returns {void}
+   */
+  function editLines(playerId, change) {
+    const locale = getConfig().language;
+    loadTriggers({
+      done: (lines) => {
+        if (!lines) {
+          whisperWarning(
+            playerId,
+            t('ui.triggers.refused', locale, {
+              handout: escapeHtml(TRIGGERS_HANDOUT_NAME),
+            })
+          );
+          return;
+        }
+        const problem = change(lines);
+        if (problem) {
+          whisperWarning(playerId, t(problem, locale));
+          return;
+        }
+        writeTriggerLines(lines);
+        showTriggers(playerId);
+      },
+    });
+  }
+
+  /**
+   * Returns the trigger with a key.
+   *
+   * @param {string} key Trigger key.
+   * @returns {object|null} Trigger block.
+   */
+  function findBlock(key) {
+    return getTriggerState().blocks.find((b) => b.key === toText(key)) || null;
+  }
+
+  /**
+   * Returns the index after the last line of a trigger in the handout.
+   *
+   * @param {string[]} lines Handout lines.
+   * @param {object} block Trigger block.
+   * @returns {number} Index after its last non-blank line.
+   */
+  function blockEnd(lines, block) {
+    let end = block.lineIndex + 1;
+    for (let i = block.lineIndex + 1; i < lines.length; i += 1) {
+      if (/^\[.+\]$/.test(toText(lines[i]))) break;
+      if (toText(lines[i])) end = i + 1;
+    }
+    return end;
+  }
+
+  /**
+   * Adds a line at the end of a trigger.
+   *
+   * @param {string[]} lines Handout lines.
+   * @param {string} key Trigger key.
+   * @param {string} event start, change or end.
+   * @param {string} command Command.
+   * @returns {string} '' when done, or a locale key.
+   */
+  function addLine(lines, key, event, command) {
+    const block = findBlock(key);
+    if (!block) return 'ui.triggers.notFound';
+    lines.splice(blockEnd(lines, block), 0, `${event}: ${command}`);
+    return '';
+  }
+
+  /**
+   * Deletes the nth line of a trigger.
+   *
+   * @param {string[]} lines Handout lines.
+   * @param {string} key Trigger key.
+   * @param {number} n Line number within the trigger, from 1.
+   * @returns {string} '' when done, or a locale key.
+   */
+  function deleteLine(lines, key, n) {
+    const block = findBlock(key);
+    const line = block?.lines[n - 1];
+    if (!line) return 'ui.triggers.notFound';
+    lines.splice(line.lineIndex, 1);
+    return '';
+  }
+
+  /**
+   * Deletes a trigger: its header and every line up to the next one.
+   *
+   * @param {string[]} lines Handout lines.
+   * @param {string} key Trigger key.
+   * @returns {string} '' when done, or a locale key.
+   */
+  function deleteBlock(lines, key) {
+    const block = findBlock(key);
+    if (!block) return 'ui.triggers.notFound';
+    lines.splice(block.lineIndex, blockEnd(lines, block) - block.lineIndex);
+    return '';
+  }
+
+  /**
+   * Offers the conditions a new trigger can be for, or adds one.
+   *
+   * @param {string} playerId GM player id.
+   * @param {string[]} rest Condition and text.
+   * @returns {void}
+   */
+  function newTrigger(playerId, rest) {
+    const locale = getConfig().language;
+    const [condition = '', ...words] = rest;
+    if (!condition) {
+      showNewTriggerStep(playerId, locale);
+      return;
+    }
+    const text = words.join(' ');
+    const header =
+      condition === '*'
+        ? '*'
+        : [getConditionLabel(condition, locale), text].filter(Boolean).join(': ');
+    editLines(playerId, (lines) => {
+      if (getTriggerState().blocks.some((b) => b.header.toLowerCase() === header.toLowerCase())) {
+        return 'ui.triggers.exists';
+      }
+      while (lines.length > 0 && !toText(lines.at(-1))) lines.pop();
+      lines.push('', `[${header}]`);
+      return '';
+    });
+  }
+
+  /**
+   * Whispers the condition buttons for a new trigger.
+   *
+   * @param {string} playerId GM player id.
+   * @param {string} locale Locale.
+   * @returns {void}
+   */
+  function showNewTriggerStep(playerId, locale) {
+    const profile = getSystemProfile(getConfig().gameSystem);
+    const extra = profile.SYSTEM_ID === 'dnd5e' ? [CONDITION_EXHAUSTION] : [];
+    const conditions = [...profile.STANDARD_CONDITIONS, ...profile.CUSTOM_EFFECT_TYPES, ...extra];
+    const textQuery = `?{${t('ui.triggers.prompt.text', locale)}|}`;
+    const buttons = conditions.map((condition) =>
+      buildButton(
+        getConditionLabel(condition, locale),
+        isCustomTextCondition(condition)
+          ? `${COMMAND} --trigger new ${condition} ${textQuery}`
+          : `${COMMAND} --trigger new ${condition}`
+      )
+    );
+    buttons.push(
+      buildButton(t('ui.triggers.everyCondition', locale), `${COMMAND} --trigger new *`)
+    );
+    whisper(playerId, t('ui.title.triggers', locale), [
+      t('ui.triggers.pickCondition', locale),
+      buildButtonGrid(buttons, 2),
+    ]);
+  }
+
+  /**
+   * Runs one event of a trigger on the selected token, and whispers what it sent.
+   *
+   * @param {object} msg Roll20 chat message.
+   * @param {string} key Trigger key.
+   * @param {string} event start, change or end.
+   * @returns {void}
+   */
+  function testTrigger(msg, key, event) {
+    const locale = getConfig().language;
+    const block = findBlock(key);
+    const tokenId = toText(msg.selected?.[0]?._id);
+    const token = getGraphicToken(tokenId);
+    if (!block || !TRIGGER_EVENTS.includes(event)) {
+      whisperWarning(msg.playerid, t('ui.triggers.notFound', locale));
+      return;
+    }
+    if (!token) {
+      whisperWarning(msg.playerid, t('ui.msg.noSelection', locale));
+      return;
+    }
+    const name = getPublicTokenName(token);
+    const characterId = toText(token.get('represents'));
+    const record = {
+      id: 'test',
+      kind: 'condition',
+      condition: block.condition || 'Other',
+      customText: block.text,
+      targetTokenId: token.id,
+      sourceTokenId: token.id,
+      targetCharacterId: characterId,
+      sourceCharacterId: characterId,
+      targetName: name,
+      sourceName: name,
+      level: 2,
+      duration: { type: 'untilRemoved' },
+    };
+    const { sent, skipped } = runBlock(block, {
+      type: event,
+      reason: 'test',
+      record,
+      previous: { level: 1 },
+    });
+    const rows = [
+      ...sent.map((command) => [escapeHtml(t('ui.triggers.sent', locale)), code$1(command)]),
+      ...skipped.map((s) => [
+        escapeHtml(
+          t('ui.triggers.emptyPlaceholder', locale, {
+            names: s.missing.join(' '),
+          })
+        ),
+        code$1(s.command),
+      ]),
+    ];
+    whisper(msg.playerid, t('ui.title.triggers', locale), [
+      t('ui.triggers.tested', locale, {
+        header: escapeHtml(block.header),
+        event: escapeHtml(t(`ui.triggers.event.${event}`, locale)),
+        name: escapeHtml(name),
+      }),
+      rows.length > 0
+        ? htmlTable([t('ui.col.result', locale), t('ui.col.command', locale)], rows)
+        : t('ui.triggers.noLines', locale),
+    ]);
+  }
+
+  /**
+   * Whispers the placeholders a trigger line can use.
+   *
+   * @param {string} playerId GM player id.
+   * @returns {void}
+   */
+  function showPlaceholders(playerId) {
+    const locale = getConfig().language;
+    whisper(playerId, t('ui.title.triggers', locale), [
+      t('ui.triggers.placeholdersIntro', locale),
+      htmlTable(
+        [t('ui.col.placeholder', locale), t('ui.col.description', locale)],
+        PLACEHOLDERS.map((p) => [
+          code$1(p),
+          escapeHtml(t(`ui.triggers.placeholder.${p.slice(1, -1).replace('.', '_')}`, locale)),
+        ])
+      ),
+      buildButton(t('ui.btn.backToTriggers', locale), COMMAND_TRIGGERS),
+    ]);
   }
 
   /**
@@ -37723,11 +41103,13 @@ const ConditionTrackerMod = (() => {
   function validateBoolean(value) {
     const locale = getConfig().language;
     const text = toText(value).toLowerCase();
-    if (!BOOLEAN_TEXT.has(text)) {
+    const onOff = { on: 'true', off: 'false' };
+    const word = onOff[text] || text;
+    if (!BOOLEAN_TEXT.has(word)) {
       return invalid(t('ui.msg.expectedBoolean', locale));
     }
 
-    return { valid: true, value: text === 'true' };
+    return { valid: true, value: word === 'true' };
   }
 
   /**
@@ -38855,11 +42237,35 @@ const ConditionTrackerMod = (() => {
 
     try {
       ensureState();
-      routeCommand(msg, parseCommand(msg.content));
+      runBatch(() => routeTriggerLineOrCommand(msg), {
+        gm: msg.playerid !== 'API',
+      });
     } catch (error) {
       whisperError(msg.playerid, t('ui.msg.commandFailed', getConfig().language));
       log(`${SCRIPT_NAME} error: ${error.message}`);
     }
+  }
+
+  /**
+   * Routes a message: a trigger line is read as it was typed, since a
+   * ChatSetAttr or TokenMod command holds -- and | of its own; anything else is
+   * parsed into flags.
+   *
+   * @param {object} msg Roll20 chat message.
+   * @returns {void}
+   */
+  function routeTriggerLineOrCommand(msg) {
+    const command = extractConditionTrackerCommand(msg.content);
+    const raw = command.slice(COMMAND.length).trim();
+    if (/^--trigger-line(?:\s|$)/.test(raw)) {
+      if (isGmMessage(msg)) {
+        handleTriggerLine(msg, raw.replace(/^--trigger-line\s*/, ''));
+      } else {
+        whisperError(msg.playerid, t('ui.msg.gmOnly', getConfig().language));
+      }
+      return;
+    }
+    routeCommand(msg, parseCommand(msg.content));
   }
 
   /**
@@ -38954,6 +42360,8 @@ const ConditionTrackerMod = (() => {
     [filled('reinstall-handout'), (msg) => handleReinstallHandout(msg.playerid)],
     [given('report-token'), (msg) => handleReportToken(msg)],
     [given('saved'), (msg, args) => handleSaved(msg, args)],
+    [given('triggers'), (msg) => showTriggers(msg.playerid)],
+    [given('trigger'), (msg, args) => handleTrigger(msg, args)],
     [given('classify'), (msg, args) => handleClassify(msg, args)],
     [given('create-macro-last'), (msg, args) => handleCreateMacroLast(msg.playerid, args)],
     [filled('config'), (msg, args) => handleConfig(msg.playerid, args.config)],
@@ -39069,6 +42477,7 @@ const ConditionTrackerMod = (() => {
         playerId,
         publicAnnounce: false,
         whisperResult: false,
+        endReason: 'replaced',
       });
     }
 
@@ -39078,7 +42487,8 @@ const ConditionTrackerMod = (() => {
         ? validation.sourceToken
         : validation.targetToken;
     const markerNotice = applyConfiguredMarker(markerToken, condition, config, locale);
-    return { condition, markerNotice, locale, extraLocale };
+    const startReason = duplicate ? 'reapplied' : 'applied';
+    return { condition, markerNotice, locale, extraLocale, startReason };
   }
 
   /**
@@ -39114,6 +42524,10 @@ const ConditionTrackerMod = (() => {
     if (prepared.length === 0) return;
 
     const insertResults = insertConditionRows(prepared.map((p) => p.condition));
+    for (const prep of prepared) {
+      conditionStarted(prep.condition, { reason: prep.startReason });
+    }
+    flushEvents();
 
     setLastApplyPayload(playerId, {
       authorId: playerId,
@@ -39149,9 +42563,11 @@ const ConditionTrackerMod = (() => {
     const prep = prepareApply(playerId, args);
     if (!prep) return;
 
-    const { condition, markerNotice, locale, extraLocale } = prep;
+    const { condition, markerNotice, locale, extraLocale, startReason } = prep;
     addActiveCondition(condition);
     const insertResult = insertConditionRow(condition);
+    conditionStarted(condition, { reason: startReason });
+    flushEvents();
 
     setLastApplyPayload(playerId, {
       authorId: playerId,
@@ -39214,6 +42630,11 @@ const ConditionTrackerMod = (() => {
       sourceTokenId: validation.sourceToken.id,
       subjectTokenId: validation.subjectToken?.id || '',
       targetTokenId: validation.targetToken.id,
+      sourceCharacterId: toText(validation.sourceToken.get('represents')),
+      subjectCharacterId: validation.subjectToken
+        ? toText(validation.subjectToken.get('represents'))
+        : '',
+      targetCharacterId: toText(validation.targetToken.get('represents')),
       sourceName,
       subjectName,
       targetName,
@@ -39369,6 +42790,7 @@ const ConditionTrackerMod = (() => {
       whisperResult: true,
       locale,
       used: true,
+      endReason: 'used',
     });
   }
 
@@ -39602,6 +43024,8 @@ const ConditionTrackerMod = (() => {
     enablePostApplyMacroButtons: 'enablePostApplyMacroButtons',
     moveDefeatedNpcsToMap: 'moveDefeatedNpcsToMap',
     showReadyMessage: 'showReadyMessage',
+    triggers: 'triggers',
+    triggersLastOut: 'triggersLastOut',
   });
 
   /**
@@ -39656,12 +43080,51 @@ const ConditionTrackerMod = (() => {
       return;
     }
 
+    if (option === 'exhaustionRules' || option === 'exhaustionHomebrew') {
+      updateExhaustionConfig(playerId, option, value);
+      return;
+    }
+
     if (option === 'reset') {
       resetConfig(playerId);
       return;
     }
 
     whisperWarning(playerId, t('ui.msg.unknownConfig', getConfig().language));
+  }
+
+  /**
+   * Updates the Exhaustion rules (2024, 2014 or homebrew) or the homebrew text.
+   *
+   * @param {string} playerId GM player id.
+   * @param {'exhaustionRules'|'exhaustionHomebrew'} option Setting.
+   * @param {string} value New value.
+   * @returns {void}
+   */
+  function updateExhaustionConfig(playerId, option, value) {
+    const locale = getConfig().language;
+    const text = toText(value);
+    if (option === 'exhaustionRules' && !VALID_EXHAUSTION_RULES.includes(text)) {
+      whisperWarning(
+        playerId,
+        t('ui.msg.invalidExhaustionRules', locale, {
+          rules: VALID_EXHAUSTION_RULES.join(', '),
+        })
+      );
+      return;
+    }
+    applyConfigUpdate(
+      playerId,
+      (config) => {
+        config[option] = text.slice(0, 300);
+      },
+      t('ui.msg.boolSet', locale, {
+        key: option,
+        value: escapeHtml(text) || '-',
+      })
+    );
+    // Rows of levelled effects show the new rules' wording.
+    syncSavedEffects();
   }
 
   /**
@@ -39977,6 +43440,8 @@ const ConditionTrackerMod = (() => {
     const cmdClassify = `${COMMAND_CLASSIFY} show`;
     const cmdReportToken = COMMAND_REPORT_TOKEN;
     const cmdSaved = COMMAND_SAVED;
+    const cmdSavedSync = `${COMMAND_SAVED} sync`;
+    const cmdTriggers = COMMAND_TRIGGERS;
     const cmdRemoveMenu = `${COMMAND} --menu remove`;
     const cmdConfig = `${COMMAND} --config`;
     const cmdCleanup = `${COMMAND} --cleanup`;
@@ -39995,6 +43460,8 @@ const ConditionTrackerMod = (() => {
           [code(cmdClassify), buildButton(t('ui.classify.title', locale), cmdClassify)],
           [code(cmdReportToken), buildButton(t('ui.btn.reportToken', locale), cmdReportToken)],
           [code(cmdSaved), buildButton(t('ui.btn.savedEffects', locale), cmdSaved)],
+          [code(cmdSavedSync), buildButton(t('ui.btn.syncSaved', locale), cmdSavedSync)],
+          [code(cmdTriggers), buildButton(t('ui.btn.editTriggers', locale), cmdTriggers)],
           [code(cmdRemoveMenu), buildButton(t('ui.btn.openRemovalList', locale), cmdRemoveMenu)],
           [code(cmdConfig), buildButton(t('ui.btn.showConfig', locale), cmdConfig)],
           [code(cmdCleanup), buildButton(t('ui.btn.runCleanup', locale), cmdCleanup)],
@@ -40103,12 +43570,54 @@ const ConditionTrackerMod = (() => {
           ['healthBar', code(config.healthBar)],
           ['language', code(config.language)],
           ['showReadyMessage', code(String(config.showReadyMessage))],
+          ['triggers', code(String(config.triggers))],
+          ['triggersLastOut', code(String(config.triggersLastOut))],
+          ['exhaustionRules', code(config.exhaustionRules)],
         ]
       ),
+      sectionSpacer(),
+      heading(t('ui.heading.triggers', locale)),
+      triggersConfigRow(locale),
       sectionSpacer(),
       heading(t('ui.heading.markerMappings', locale)),
       htmlTable([t('ui.col.condition', locale), t('ui.col.marker', locale)], markerRows),
     ]);
+  }
+
+  /**
+   * Builds the Triggers row of the settings card: on or off, how many, and
+   * buttons to open the handout and the wizard.
+   *
+   * @param {string} locale Output locale.
+   * @returns {object} Table.
+   */
+  function triggersConfigRow(locale) {
+    const config = getConfig();
+    const cached = getTriggerState();
+    const handout = findTriggerHandout();
+    const buttons = [buildButton(t('ui.btn.editTriggers', locale), COMMAND_TRIGGERS)];
+    if (handout) {
+      buttons.push(
+        buildButton(
+          t('ui.btn.openHandout', locale),
+          `http://journal.roll20.net/handout/${handout.id}`
+        )
+      );
+    }
+    return htmlTable(
+      [t('ui.col.option', locale), t('ui.col.value', locale)],
+      [
+        [
+          t('ui.heading.triggers', locale),
+          escapeHtml(
+            t(config.triggers ? 'ui.triggers.statusOn' : 'ui.triggers.statusOff', locale, {
+              count: cached.blocks.length,
+            })
+          ),
+        ],
+        ['', buildButtonGrid(buttons, 2)],
+      ]
+    );
   }
 
   /**
@@ -40378,6 +43887,9 @@ const ConditionTrackerMod = (() => {
           ...(condition.once
             ? [[t('ui.apply.usesField', locale), escapeHtml(t('ui.wizard.onceBtn', locale))]]
             : []),
+          ...(triggersRunFor(condition.id) > 0
+            ? [[t('ui.apply.triggersField', locale), String(triggersRunFor(condition.id))]]
+            : []),
         ]
       ),
     ];
@@ -40555,27 +44067,14 @@ const ConditionTrackerMod = (() => {
   }
 
   /**
-   * Formats a stored duration for chat.
+   * Returns a token's own combat conditions: not the rows that show its Saved
+   * Effects, which reaching 0 HP does not cure.
    *
-   * @param {object} duration Stored duration.
-   * @param {string} [locale] Output locale.
-   * @returns {string} Human-readable duration.
+   * @param {string} tokenId Target token id.
+   * @returns {object[]} Active conditions.
    */
-  function formatDuration(duration, locale) {
-    if (!duration || duration.type === DURATION_UNTIL_REMOVED) {
-      return t('ui.dur.untilRemovedDisplay', locale);
-    }
-
-    if (duration.type === DURATION_TURN_START) {
-      const anchorToken = getGraphicToken(duration.anchor);
-      return anchorToken
-        ? t('ui.dur.untilTurnStart', locale, {
-            name: getTokenName(anchorToken),
-          })
-        : t('ui.dur.untilTurnStartUnknown', locale);
-    }
-
-    return t('ui.dur.turnsRemaining', locale, { n: duration.remaining });
+  function getCombatConditions(tokenId) {
+    return getActiveByTarget(tokenId).filter((condition) => !condition.carried);
   }
 
   /**
@@ -40595,7 +44094,7 @@ const ConditionTrackerMod = (() => {
       defeatNpc(token, targetName);
       return;
     }
-    const active = getActiveByTarget(tokenId);
+    const active = getCombatConditions(tokenId);
     const title = t('ui.title.zeroHp', locale, { name: targetName });
 
     if (active.length === 0) {
@@ -40652,16 +44151,18 @@ const ConditionTrackerMod = (() => {
   function defeatNpc(token, targetName) {
     const locale = getConfig().language;
     const tokenId = token.id;
-    const active = getActiveByTarget(tokenId);
+    const active = getCombatConditions(tokenId);
     for (const condition of active) {
       removeConditionById(condition.id, {
         reason: t('ui.msg.reachedZeroHp', locale, { name: targetName }),
         publicAnnounce: true,
         whisperResult: false,
         locale,
+        endReason: 'zeroHp',
       });
     }
     removeTokenRow(tokenId);
+    syncSavedEffects();
     token.set('layer', 'map');
     whisperGms(t('ui.title.npcDefeated', locale, { name: targetName }), [
       t('ui.msg.npcDefeatedAuto', locale, {
@@ -40691,6 +44192,7 @@ const ConditionTrackerMod = (() => {
         publicAnnounce: true,
         whisperResult: true,
         locale,
+        endReason: 'expired',
       });
     }
   }
@@ -40706,7 +44208,7 @@ const ConditionTrackerMod = (() => {
     const locale = getConfig().language;
     const token = getGraphicToken(tokenId);
     const targetName = token ? getTokenName(token) : tokenId;
-    const active = getActiveByTarget(tokenId);
+    const active = getCombatConditions(tokenId);
     if (active.length === 0) {
       whisper(playerId, t('ui.title.noConditions', locale), [
         t('ui.msg.noActiveConditions', locale, { name: targetName }),
@@ -40720,6 +44222,7 @@ const ConditionTrackerMod = (() => {
         publicAnnounce: true,
         whisperResult: true,
         locale,
+        endReason: 'zeroHp',
       });
     }
   }
@@ -40737,6 +44240,7 @@ const ConditionTrackerMod = (() => {
     const token = getGraphicToken(tokenId);
     const targetName = token ? getTokenName(token) : tokenId;
     const removed = removeTokenRow(tokenId);
+    syncSavedEffects();
     const message = removed
       ? t('ui.msg.tokenRemovedFromTurn', locale, { name: targetName })
       : t('ui.msg.tokenNotInTurn', locale, { name: targetName });
@@ -40786,7 +44290,7 @@ const ConditionTrackerMod = (() => {
     const locale = getConfig().language;
     const token = getGraphicToken(tokenId);
     const targetName = token ? getTokenName(token) : tokenId;
-    const active = getActiveByTarget(tokenId);
+    const active = getCombatConditions(tokenId);
     if (active.length === 0) {
       whisper(playerId, t('ui.title.markedDead', locale), [
         t('ui.msg.deadNoConditions', locale, { name: targetName }),
@@ -40800,6 +44304,7 @@ const ConditionTrackerMod = (() => {
         publicAnnounce: true,
         whisperResult: true,
         locale,
+        endReason: 'zeroHp',
       });
     }
   }
@@ -40839,6 +44344,8 @@ const ConditionTrackerMod = (() => {
     const markerNotice = applyConfiguredMarker(token, condition, config, locale);
     addActiveCondition(condition);
     const insertResult = insertConditionRow(condition);
+    conditionStarted(condition, { reason: 'applied' });
+    flushEvents();
 
     announceHtml(buildApplyMessage(condition, locale));
     whisperApplySummary(playerId, condition, insertResult.appended, markerNotice, locale, null);
@@ -40907,35 +44414,14 @@ const ConditionTrackerMod = (() => {
   // "ItsATrap:<activation id>") and an `origin` (the calling Mod), so a Mod
   // can find and remove its own conditions, and observers can ignore changes
   // they made themselves.
+  //
+  // apiVersion 2 (1.5.0) adds observe(), the character ids on each record, and
+  // Saved Effects: lasting afflictions such as a curse or a disease, which
+  // applySaved, updateSaved, getSaved and removeSaved work on, and
+  // refreshSavedEffects shows in the Turn Tracker.
 
-  const API_VERSION = 1;
+  const API_VERSION = 2;
   const MAX_TEXT = 200;
-
-  /**
-   * Returns a copy of a record that is safe to hand to another Mod.
-   *
-   * @param {object} c Active condition.
-   * @returns {object} Plain copy.
-   */
-  function publicRecord(c) {
-    const record = {
-      id: c.id,
-      condition: c.condition,
-      customText: c.customText || '',
-      sourceTokenId: c.sourceTokenId,
-      targetTokenId: c.targetTokenId,
-      sourceName: c.sourceName,
-      targetName: c.targetName,
-      displayText: c.displayText,
-      marker: c.marker || '',
-      duration: c.duration ? { ...c.duration } : undefined,
-      reference: c.reference || '',
-      origin: c.origin || '',
-      createdAt: c.createdAt,
-    };
-    // Leave out empty fields, as a JSON copy would.
-    return Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined));
-  }
 
   /**
    * Adds a condition from another Mod.
@@ -40953,6 +44439,16 @@ const ConditionTrackerMod = (() => {
    * @returns {{ok: boolean, id?: string, condition?: object, error?: string}} Result.
    */
   function apply(spec) {
+    return runBatch(() => applyNow(spec));
+  }
+
+  /**
+   * Does the work of apply.
+   *
+   * @param {object} spec See apply.
+   * @returns {object} See apply.
+   */
+  function applyNow(spec) {
     const s = spec && typeof spec === 'object' ? spec : {};
     const validation = validateApplyArgs({
       source: toText(s.sourceId),
@@ -40984,6 +44480,7 @@ const ConditionTrackerMod = (() => {
       removeConditionById(duplicate.id, {
         publicAnnounce: false,
         whisperResult: false,
+        endReason: 'replaced',
       });
     }
 
@@ -40999,6 +44496,7 @@ const ConditionTrackerMod = (() => {
     applyConfiguredMarker(markerToken, record, config, locale);
     addActiveCondition(record);
     insertConditionRow(record);
+    conditionStarted(record, { reason: duplicate ? 'reapplied' : 'api' });
     if (s.announce !== false) {
       announceHtml(buildApplyMessage(record, locale));
     }
@@ -41014,6 +44512,17 @@ const ConditionTrackerMod = (() => {
    * @returns {{ok: boolean, removed: number}} Result.
    */
   function remove(which, options = {}) {
+    return runBatch(() => removeNow(which, options));
+  }
+
+  /**
+   * Does the work of remove.
+   *
+   * @param {string|object} which See remove.
+   * @param {object} options See remove.
+   * @returns {object} See remove.
+   */
+  function removeNow(which, options) {
     const filter = typeof which === 'string' ? { id: which } : which || {};
     const keys = ['id', 'reference', 'targetId', 'condition', 'origin'].filter(
       (k) => toText(filter[k]) !== ''
@@ -41040,6 +44549,7 @@ const ConditionTrackerMod = (() => {
       const result = removeConditionById(c, {
         publicAnnounce: Boolean(options.announce),
         whisperResult: false,
+        endReason: 'api',
       });
       if (result.removed) {
         removed++;
@@ -41062,6 +44572,98 @@ const ConditionTrackerMod = (() => {
   }
 
   /**
+   * Records a Saved Effect from another Mod: a lasting poison, curse, disease
+   * or Exhaustion that is kept outside combat.
+   *
+   * @param {object} spec What to save.
+   * @param {string} spec.targetId Token that has it.
+   * @param {string} spec.condition Condition, or "Exhaustion" in D&D 5e.
+   * @param {string} [spec.other] Effect text for Spell, Ability and Other.
+   * @param {string} [spec.sourceId] Token that caused it.
+   * @param {'public'|'masked'|'gm'} [spec.visibility] Who may see it (default gm).
+   * @param {'character'|'token'} [spec.scope] Where it belongs (default as the wizard picks).
+   * @param {string} [spec.gmLabel] Full name for the GM.
+   * @param {string} [spec.publicLabel] Name players see when masked.
+   * @param {string} [spec.summary] Rules summary for the players.
+   * @param {string} [spec.recovery] How it ends.
+   * @param {number} [spec.level] Level of a levelled effect.
+   * @param {boolean} [spec.showInCombat] Show it in the Turn Tracker (default true).
+   * @param {boolean} [spec.showMarkerOutside] Keep its marker on outside combat.
+   * @param {string} [spec.reference] The caller's own reference for it.
+   * @param {string} [spec.origin] The calling Mod's name.
+   * @returns {{ok: boolean, id?: string, effect?: object, error?: string}} Result.
+   */
+  function applySaved(spec) {
+    return runBatch(() => {
+      const result = addSaved(spec && typeof spec === 'object' ? spec : {}, {
+        fromApi: true,
+      });
+      return result.ok
+        ? { ok: true, id: result.effect.id, effect: publicSaved(result.effect) }
+        : result;
+    });
+  }
+
+  /**
+   * Changes a Saved Effect. Its text and level are its mechanics: changing
+   * them is a "change" event that runs the GM's change triggers.
+   *
+   * @param {string} id Saved Effect id.
+   * @param {object} changes Fields as for applySaved (not targetId or condition).
+   * @returns {{ok: boolean, effect?: object, error?: string}} Result.
+   */
+  function updateSavedApi(id, changes) {
+    return runBatch(() => {
+      const result = updateSaved(toText(id), changes && typeof changes === 'object' ? changes : {});
+      return result.ok ? { ok: true, effect: publicSaved(result.effect) } : result;
+    });
+  }
+
+  /**
+   * Returns Saved Effects: all of them, or those matching a filter.
+   *
+   * @param {object} [filter] {id, targetId, characterId, condition, reference, origin}.
+   * @returns {object[]} Copies of the records.
+   */
+  function getSaved(filter = {}) {
+    return findSavedFor(filter && typeof filter === 'object' ? filter : {}).map(publicSaved);
+  }
+
+  /**
+   * Ends Saved Effects, as removed or as recovered (cured, rested off).
+   *
+   * @param {string|object} which A Saved Effect id, or a filter as for getSaved.
+   * @param {object} [options] {reason: 'removed' (default) or 'recovered'}.
+   * @returns {{ok: boolean, removed: number}} Result.
+   */
+  function removeSaved(which, options = {}) {
+    return runBatch(() => {
+      const filter = typeof which === 'string' ? { id: which } : which || {};
+      if (!Object.values(filter).some((v) => toText(v) !== '')) {
+        return { ok: false, removed: 0 };
+      }
+      const reason = options.reason === 'recovered' ? 'recovered' : 'removed';
+      let removed = 0;
+      for (const effect of findSavedFor(filter)) {
+        if (endSaved(effect.id, reason)) removed += 1;
+      }
+      return { ok: true, removed };
+    });
+  }
+
+  /**
+   * Brings the Saved Effects of the creatures in the Turn Tracker in or out.
+   *
+   * @returns {{ok: boolean, added: number, removed: number}} Result.
+   */
+  function refreshSavedEffects() {
+    return runBatch(() => {
+      const result = syncSavedEffects();
+      return { ok: true, added: result.added.length, removed: result.removed };
+    });
+  }
+
+  /**
    * Builds the object published on globalThis.ConditionTracker.
    *
    * @returns {object} API.
@@ -41073,6 +44675,12 @@ const ConditionTrackerMod = (() => {
       apply,
       remove,
       getConditions,
+      observe,
+      applySaved,
+      updateSaved: updateSavedApi,
+      getSaved,
+      removeSaved,
+      refreshSavedEffects,
       /**
        * It's a Trap! 4.0's name for apply.
        *
@@ -41186,6 +44794,11 @@ const ConditionTrackerMod = (() => {
     );
     installMacro();
     installHandout(getConfig().language);
+    migrateSavedEffects();
+    loadTriggers();
+    // Rows of Saved Effects come back as they were before the restart.
+    syncSavedEffects();
+    refreshOutsideMarkers();
     log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
     sendStartMessage();
   }
@@ -41249,9 +44862,13 @@ const ConditionTrackerMod = (() => {
         return;
       }
 
-      // Always prune saved effects for deleted tokens, even when no active
-      // turn-tracked conditions are linked to that token.
-      removeSavedEffectsForToken(tokenId);
+      // The token's own saved effects end with it, even when it has no
+      // turn-tracked conditions. Its character's saved effects carry on.
+      for (const effect of removeSavedEffectsForToken(tokenId)) {
+        conditionEnded(savedToRecord({ ...effect, targetTokenId: tokenId }), {
+          reason: 'tokenDeleted',
+        });
+      }
 
       const { matched: removed, unmatched: kept } = partitionActiveConditions(
         (condition) => condition.sourceTokenId === tokenId || condition.targetTokenId === tokenId
@@ -41261,13 +44878,38 @@ const ConditionTrackerMod = (() => {
         return;
       }
 
+      const carried = removed.filter((condition) => condition.carried);
+      const ended = removed.filter((condition) => !condition.carried);
+      dropCarried(carried);
       setActiveConditions(kept);
-      removeConditionRows(removed.map((condition) => condition.id));
-      for (const condition of removed) {
+      removeConditionRows(ended.map((condition) => condition.id));
+      for (const condition of ended) {
         removeMarkerIfUnused(condition);
+        conditionEnded(condition, { reason: 'tokenDeleted' });
       }
     } catch (error) {
       log(`${SCRIPT_NAME} token cleanup error: ${error.message}`);
+    }
+  }
+
+  /**
+   * Keeps Saved Effects in step with who is in the Turn Tracker. When it
+   * becomes empty, combat has ended: combat snoozes are cleared and the Saved
+   * Effects' rows go (the effects stay). When a combatant joins or leaves,
+   * their Saved Effects come in or go out.
+   *
+   * @param {string[]} previousTokenIds Tokens in the Turn Tracker before.
+   * @param {string[]} currentTokenIds Tokens in it now.
+   * @returns {void}
+   */
+  function followCombatants(previousTokenIds, currentTokenIds) {
+    if (currentTokenIds.length === 0) {
+      clearCombatSnoozes();
+      if (previousTokenIds.length > 0) {
+        endCombat();
+      }
+    } else if (!sameTokens(previousTokenIds, currentTokenIds)) {
+      syncSavedEffects();
     }
   }
 
@@ -41306,10 +44948,7 @@ const ConditionTrackerMod = (() => {
         promptConditionReorder(getPrimaryGmId(), currentMisplacedIds.length);
       }
 
-      // When the turn order becomes empty, combat has ended — clear combat snoozes
-      if (currentTokenIds.length === 0) {
-        clearCombatSnoozes();
-      }
+      followCombatants(previousTokenIds, currentTokenIds);
 
       // Roll20 advances one row at a time, so a condition row can sit at the top
       // between two token turns. Detect the turn ending and the turn starting
@@ -41392,6 +45031,18 @@ const ConditionTrackerMod = (() => {
   }
 
   /**
+   * Returns true when two lists hold the same token ids, in any order.
+   *
+   * @param {string[]} a First list.
+   * @param {string[]} b Second list.
+   * @returns {boolean} True when they match.
+   */
+  function sameTokens(a, b) {
+    const set = new Set(a);
+    return a.length === b.length && b.every((id) => set.has(id));
+  }
+
+  /**
    * Returns true when two string arrays have the same values in the same order.
    *
    * @param {string[]} a First array.
@@ -41437,8 +45088,15 @@ const ConditionTrackerMod = (() => {
     }
 
     setActiveConditions(kept);
+    const tokenIds = new Set(getTokenRowIds());
     for (const condition of removed) {
       removeMarkerIfUnused(condition);
+      if (!condition.carried) {
+        conditionEnded(condition, { reason: 'rowDeleted' });
+      } else if (tokenIds.has(condition.targetTokenId)) {
+        // The GM took a Saved Effect's row out by hand: hide it this combat.
+        hideCarried(condition);
+      }
     }
 
     return removed.length;
@@ -41498,11 +45156,19 @@ const ConditionTrackerMod = (() => {
    * @returns {void}
    */
   function registerEventHandlers() {
-    on('ready', checkInstall);
+    // Each handler runs as one batch, so triggers and other Mods hear of the
+    // conditions that started and ended once the handler is done.
+    const batched =
+      (handler) =>
+      (...args) =>
+        runBatch(() => handler(...args));
+    on('ready', batched(checkInstall));
     on('chat:message', handleInput);
-    on('change:graphic', handleTokenChange);
-    on('destroy:graphic', handleTokenDestroy);
-    on('change:campaign:turnorder', handleTurnOrderChange);
+    on('change:graphic', batched(handleTokenChange));
+    on('destroy:graphic', batched(handleTokenDestroy));
+    on('change:campaign:turnorder', batched(handleTurnOrderChange));
+    on('change:handout', batched(handleTriggerHandoutChange));
+    on('destroy:handout', handleTriggerHandoutDestroy);
   }
 
   registerEventHandlers();
