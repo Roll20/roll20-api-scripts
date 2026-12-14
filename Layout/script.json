@@ -1,0 +1,17 @@
+{
+  "name": "Layout",
+  "script": "Layout.js",
+  "version": "1.0.0",
+  "description": "# Layout\n\nLayout styles the text and images of handouts (Notes and GM Notes) and characters (Bio and GM Notes) from one control panel in a handout. It changes how content looks, not what it says, and any styling can be swapped or removed later.\n\nLayout replaces **Handout Formatter** and **Image Editor**. If either is still active, Layout shows a reminder to deactivate it.\n\n## Getting started\n\n1. Type `!layout` in chat and click the button it whispers to open the **Layout** handout.\n2. Under **Find a handout** (or **Find a character**), click a letter or search, then click a name in the Found list.\n3. Click **▾ change** on the **Preview style** row and pick a style. The preview shows how the field would look.\n4. Click **Apply**. **Remove Styling** takes the style off again, and **Revert** undoes your last Apply, Remove Styling or Sanitize.\n\n## Styles\n\nEach style is a handout named `<Name>_css` holding plain CSS. Layout comes with four built-in styles: 5e, Book, Computer and Parchment. More are in the [Style library](https://github.com/keithcurtis1/roll20-api-scripts/blob/master/HandoutFormatter/style-library.md). To add your own, create a handout named `YourStyle_css` and write CSS in its Notes.\n\n## Images\n\nClick an image in the preview to open its panel below it. From there you can step through the images, apply a preset (left or right at 30, 50 or 60%, or centered), and set the title, caption, alt text, URL, layout, clear, width, height, margin, corner radius and frame. Copy and Paste move an image's look to another image, or to every image in the field. Undo reverses your last 10 image changes. The **Images** button shows thumbnails of every image in the field, with a **Jump to Image** link to the heading above the selected one.\n\n## Players\n\nPlayers can run `!layout` too. Each gets their own panel and can style only the handouts and characters they control (Notes or Bio, never GM Notes). The GM can turn player use off in Settings.\n\n## Settings and Help\n\nThe ⚙ button (GM only) opens Settings: show or hide styles in the style row, update built-in styles, choose what shows when the panel opens, set the image width step, turn player use on or off, and clear Revert snapshots. The ? button shows help inside the panel, and can write it to a handout.\n\n## Notes\n\n- Small caps show in character Bios but not in handouts, which Roll20 draws without them.\n- Beacon and Demiplane sheets don't redraw while open; close and reopen the sheet to see a change.",
+  "authors": "Keith Curtis",
+  "roll20userid": "162065",
+  "dependencies": [],
+  "patreon": "https://www.patreon.com/c/KeithCurtis",
+  "modifies": {
+    "handout": "read,write",
+    "character": "read,write",
+    "player": "read"
+  },
+  "conflicts": ["HandoutFormatter", "ImageEditor"],
+  "previousversions": []
+}
