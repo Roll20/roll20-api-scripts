@@ -144,12 +144,15 @@ test('token, Command Deck, handout and GM are the same word as in every other Mo
     ].filter(Boolean);
     for (const [key, text] of Object.entries(flatten(translation))) {
       if (key.startsWith('languageNames.')) continue;
-      // Options with their values, and macro names such as
+      // A table's first column copied from English is a typed value, such as the token scope
+      if (/\.rows\.\d+\.0$/.test(key) && text === ENGLISH[key]) continue;
+      // Options with their values, placeholder names such as target.token, and macro names such as
       // ConditionTrackerReportToken, stay English
-      const words = prose(String(text).replaceAll(/--[\w-]+(?: [a-z_|0-9]+)?/g, ' ')).replaceAll(
-        /\b[A-Z][a-z]+[A-Z]\w*/g,
-        ' '
-      );
+      const words = prose(
+        String(text)
+          .replaceAll(/--[\w-]+(?: [a-z_|0-9]+)?/g, ' ')
+          .replaceAll(/\b(?:target|source|subject)\.\w+/g, ' ')
+      ).replaceAll(/\b[A-Z][a-z]+[A-Z]\w*/g, ' ');
       for (const word of refused) assert.doesNotMatch(words, word, `${code} ${key}: ${text}`);
     }
   }
