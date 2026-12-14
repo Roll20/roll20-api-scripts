@@ -77,7 +77,13 @@ export function createSandbox({ state = {}, useroptions, setup } = {}) {
     get id() {
       return this.attrs._id;
     }
-    get(key) {
+    get(key, callback) {
+      // Roll20 hands over notes, gmnotes and bio asynchronously.
+      if (typeof callback === 'function') {
+        const value = this.attrs[key];
+        setImmediate(() => callback(value === undefined ? '' : value));
+        return undefined;
+      }
       if (key === 'id') {
         return this.attrs._id;
       }

@@ -146,8 +146,10 @@ test('a saved effect on a nameless token is announced by name in the same way', 
   assert.doesNotMatch(open.map((c) => c.text).join(), /Goblin/);
   assert.equal(g.ctState().active[0].targetName, 'Unnamed Token');
   g.gob.ch.set('inplayerjournals', 'all');
+  // Promoting it again uses the same row, which now knows the name.
   await say(g, promote);
-  assert.equal(g.ctState().active[1].targetName, 'Goblin');
+  assert.equal(g.ctState().active.length, 1);
+  assert.equal(g.ctState().active[0].targetName, 'Goblin');
 });
 
 test('--saved add refuses a condition that does not exist', async () => {

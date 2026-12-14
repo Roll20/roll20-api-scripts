@@ -10,7 +10,8 @@ async function withEffect(visibility = 'gm') {
   await say(
     g,
     `--saved add --token ${g.gob.token.id} --condition Other --visibility ${visibility} ` +
-      `--other Plague --gm-label "Bog plague" --public-label "Looks ill" --source ${g.aria.token.id}`
+      `--other Plague --gm-label "Bog plague" --public-label "Looks ill" --source ${g.aria.token.id} ` +
+      '--combat false'
   );
   g.effects = () => g.ctState().savedEffects[g.gob.token.id] || [];
   g.effect = () => g.effects()[0];

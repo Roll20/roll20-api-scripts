@@ -222,13 +222,14 @@ test('with no GM in the game, macros wait for one', async () => {
 
 test('--reinstall-handout leaves exactly one Help handout', async () => {
   const g = await game();
-  const [help] = g.handouts();
+  const helps = () => g.handouts().filter((h) => /Help/.test(h.attrs.name));
+  const [help] = helps();
   g.add('handout', { name: help.attrs.name });
   await say(g, '--reinstall-handout');
-  assert.equal(g.handouts().length, 1);
-  g.handouts()[0].remove();
+  assert.equal(helps().length, 1);
+  helps()[0].remove();
   await say(g, '--reinstall-handout');
-  assert.equal(g.handouts().length, 1);
+  assert.equal(helps().length, 1);
 });
 
 test('--help is for anyone; an unknown command gets the menu', async () => {
