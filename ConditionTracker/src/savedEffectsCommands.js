@@ -1,4 +1,5 @@
 import {
+  announceHtml,
   buildButton,
   buildButtonGrid,
   heading,
@@ -12,31 +13,49 @@ import {
 import { getCanonicalCondition, getConditionLabel, isCustomTextCondition } from './conditions.js';
 import {
   COMMAND,
+  CONDITION_EXHAUSTION,
   DURATION_UNTIL_REMOVED,
+  EXHAUSTION_MAX_LEVEL,
+  SAVED_SCOPE_CHARACTER,
+  SAVED_SCOPE_TOKEN,
   SAVED_SNOOZE_COMBAT,
   SAVED_SNOOZE_ROUNDS,
   SAVED_SNOOZE_TURN,
   SAVED_VISIBILITY_GM,
   SAVED_VISIBILITY_MASKED,
   SAVED_VISIBILITY_PUBLIC,
+  VALID_SAVED_SCOPES,
   VALID_SAVED_VISIBILITIES,
   VALID_SNOOZE_SCOPES,
 } from './constants.js';
+import { effectSummary } from './exhaustion.js';
 import { t } from './i18n.js';
-import { applyMarker } from './markers.js';
+import { conditionChanged, conditionEnded, conditionStarted } from './lifecycle.js';
+import { savedToRecord } from './records.js';
 import {
   addSavedEffect,
   createSavedEffect,
   findSavedEffect,
+  getAllSavedEffects,
+  getSavedEffectsForCharacter,
   getSavedEffectsForToken,
+  getTokenScopedEffects,
   removeSavedEffect,
   updateSavedEffect,
 } from './savedEffects.js';
-import { addActiveCondition, getConfig } from './state.js';
-import { getSystemProfile } from './systems/index.js';
-import { insertConditionRow } from './turnOrder.js';
 import {
-  createId,
+  clearSavedPresence,
+  forgetPromotions,
+  promoteSaved,
+  savedGmLabel,
+  savedRowLabel,
+  syncSavedEffects,
+  updateOutsideMarkers,
+} from './savedSync.js';
+import { getConfig } from './state.js';
+import { getSystemProfile } from './systems/index.js';
+import { getTokenRowIds } from './turnOrder.js';
+import {
   escapeHtml,
   getGmPlayerIds,
   getGraphicToken,
@@ -110,9 +129,7 @@ function visibilityBadge(visibility, locale) {
  * @returns {string} Effect label for GM display.
  */
 function effectGmLabel(effect) {
-  return (
-    effect.gmLabel || effect.other || getConditionLabel(effect.condition, getConfig().language)
-  );
+  return savedGmLabel(effect, getConfig().language);
 }
 
 /**
@@ -122,10 +139,7 @@ function effectGmLabel(effect) {
  * @returns {string} Effect label for public display.
  */
 function effectPublicLabel(effect) {
-  if (effect.visibility === SAVED_VISIBILITY_MASKED && effect.publicLabel) {
-    return effect.publicLabel;
-  }
-  return effectGmLabel(effect);
+  return savedRowLabel(effect);
 }
 
 // ---------------------------------------------------------------------------
@@ -192,6 +206,26 @@ function dispatchSavedSubcommand({ sub, id, playerId, msg, args, locale }) {
       executeSavedSnoozeClearSubcommand(playerId, id, locale);
       return;
 
+    case 'recover':
+      if (ensureSavedId(playerId, id, locale)) executeSavedEnd(playerId, id, 'recovered');
+      return;
+
+    case 'level':
+      executeSavedLevel(playerId, id, locale);
+      return;
+
+    case 'announce':
+      if (ensureSavedId(playerId, id, locale)) executeSavedAnnounce(playerId, id);
+      return;
+
+    case 'sync':
+      syncSavedEffects({ report: true, restoreHidden: true });
+      return;
+
+    case 'party-combat':
+      executePartyCombat(playerId, id, locale);
+      return;
+
     case 'view':
     default:
       showSavedMenuForMessage(playerId, msg);
@@ -222,7 +256,7 @@ function executeSavedEditSubcommand(playerId, id, args, locale) {
  */
 function executeSavedRemoveSubcommand(playerId, id, locale) {
   if (!ensureSavedId(playerId, id, locale)) return;
-  executeSavedRemove(playerId, id);
+  executeSavedEnd(playerId, id, 'removed');
 }
 
 /**
@@ -386,22 +420,60 @@ function buildEffectCard(effect, locale) {
     `<strong>${escapeHtml(label)}</strong> <em>${escapeHtml(badge)}${escapeHtml(snoozeInfo)}</em>`
   );
 
-  const editCmd = buildCmd([`--saved edit ${effect.id}`]);
-  const removeCmd = buildCmd([`--saved remove ${effect.id}`]);
-  const promoteCmd = buildCmd([`--saved promote ${effect.id}`]);
-  const snoozeCmd = buildCmd([`--saved snooze ${effect.id}`]);
+  return [titleLine, ...effectDetailLines(effect, locale), effectButtons(effect, locale)];
+}
 
-  const buttons = buildButtonGrid(
-    [
-      buildButton(t('ui.btn.promoteSaved', locale), promoteCmd),
-      buildButton(t('ui.btn.editSaved', locale), editCmd),
-      buildButton(t('ui.btn.removeSaved', locale), removeCmd),
-      buildButton(t('ui.btn.snoozeSaved', locale), snoozeCmd),
-    ],
-    2
-  );
+/**
+ * Returns the lines that describe a saved effect: where it belongs, whether
+ * it shows in combat, and its rules and recovery.
+ *
+ * @param {SavedEffect} effect Saved-effect record.
+ * @param {string} locale Locale code.
+ * @returns {(string|object)[]} Body lines.
+ */
+function effectDetailLines(effect, locale) {
+  const onOff = (value) => t(value ? 'ui.saved.on' : 'ui.saved.off', locale);
+  const rows = [
+    [t('ui.saved.field.scope', locale), escapeHtml(t(`ui.saved.scope.${effect.scope}`, locale))],
+    [t('ui.saved.field.showInCombat', locale), escapeHtml(onOff(effect.showInCombat))],
+    [t('ui.saved.field.showMarkerOutside', locale), escapeHtml(onOff(effect.showMarkerOutside))],
+  ];
+  const summary = effectSummary(effect, locale);
+  if (summary) rows.push([t('ui.saved.field.summary', locale), escapeHtml(summary)]);
+  if (effect.recovery) {
+    rows.push([t('ui.saved.field.recovery', locale), escapeHtml(effect.recovery)]);
+  }
+  if (effect.gmNotes) rows.push([t('ui.saved.field.gmNotes', locale), escapeHtml(effect.gmNotes)]);
+  return [htmlTable([t('ui.col.field', locale), t('ui.col.value', locale)], rows)];
+}
 
-  return [titleLine, buttons];
+/**
+ * Builds the action buttons of a saved effect.
+ *
+ * @param {SavedEffect} effect Saved-effect record.
+ * @param {string} locale Locale code.
+ * @returns {object} Button grid.
+ */
+function effectButtons(effect, locale) {
+  const buttons = [
+    buildButton(t('ui.btn.promoteSaved', locale), buildCmd([`--saved promote ${effect.id}`])),
+    buildButton(t('ui.btn.editSaved', locale), buildCmd([`--saved edit ${effect.id}`])),
+    buildButton(t('ui.btn.removeSaved', locale), buildCmd([`--saved remove ${effect.id}`])),
+    buildButton(t('ui.btn.recoverSaved', locale), buildCmd([`--saved recover ${effect.id}`])),
+    buildButton(t('ui.btn.snoozeSaved', locale), buildCmd([`--saved snooze ${effect.id}`])),
+  ];
+  if (effect.level > 0) {
+    buttons.push(
+      buildButton(t('ui.btn.levelUp', locale), buildCmd([`--saved level ${effect.id} +1`])),
+      buildButton(t('ui.btn.levelDown', locale), buildCmd([`--saved level ${effect.id} -1`]))
+    );
+  }
+  if (effect.visibility !== SAVED_VISIBILITY_GM) {
+    buttons.push(
+      buildButton(t('ui.btn.announceSaved', locale), buildCmd([`--saved announce ${effect.id}`]))
+    );
+  }
+  return buildButtonGrid(buttons, 2);
 }
 
 // ---------------------------------------------------------------------------
@@ -433,14 +505,19 @@ function handleSavedAdd(playerId, msg, args) {
     return;
   }
 
-  const condition = getCanonicalCondition(args.condition);
+  const condition = savedCondition(args.condition);
   if (toText(args.condition) && !condition) {
     whisperWarning(playerId, t('ui.msg.invalidCondition', locale));
     return;
   }
 
-  // All fields supplied — persist the effect
-  if (condition && (toText(args.visibility) || toText(args.other) || toText(args['gm-label']))) {
+  // All fields supplied — persist the effect. Exhaustion needs no labels.
+  const complete =
+    toText(args.visibility) ||
+    toText(args.other) ||
+    toText(args['gm-label']) ||
+    condition === CONDITION_EXHAUSTION;
+  if (condition && complete) {
     executeSavedAdd(playerId, { ...args, condition }, tokenId);
     return;
   }
@@ -474,7 +551,7 @@ function showSavedConditionStep(playerId, tokenId, locale) {
     )
   );
 
-  const customButtons = profile.CUSTOM_EFFECT_TYPES.map((c) =>
+  const customButtons = [...profile.CUSTOM_EFFECT_TYPES, ...levelledConditions()].map((c) =>
     buildButton(
       getConditionLabel(c, locale),
       buildCmd([`--saved add --token ${tokenId} --condition ${c}`])
@@ -557,50 +634,471 @@ function showSavedAddDetailsStep(playerId, tokenId, condition, locale) {
  */
 function executeSavedAdd(playerId, args, tokenId) {
   const locale = getConfig().language;
-  const condition = toText(args.condition);
-
-  if (!condition) {
-    whisperWarning(playerId, t('ui.msg.savedConditionRequired', locale));
+  const result = addSaved({
+    targetId: tokenId,
+    sourceId: toText(args.source),
+    condition: toText(args.condition),
+    other: toText(args.other),
+    visibility: toText(args.visibility),
+    scope: toText(args.scope),
+    gmLabel: toText(args['gm-label']),
+    publicLabel: toText(args['public-label']),
+    summary: toText(args.summary),
+    recovery: toText(args.recovery),
+    gmNotes: toText(args.notes),
+    level: args.level === undefined ? undefined : Number(toText(args.level)),
+    showInCombat: args.combat === undefined ? undefined : isOn(args.combat),
+    showMarkerOutside: args.outside === undefined ? undefined : isOn(args.outside),
+    marker: toText(args.marker),
+  });
+  if (!result.ok) {
+    whisperWarning(playerId, result.error);
     return;
   }
-
-  const visibility = toText(args.visibility) || SAVED_VISIBILITY_GM;
-  if (!VALID_SAVED_VISIBILITIES.has(visibility)) {
-    whisperWarning(playerId, t('ui.msg.savedInvalidVisibility', locale));
-    return;
-  }
-
-  const other = toText(args.other);
-  const gmLabel = toText(args['gm-label']) || other || getConditionLabel(condition, locale);
-  const publicLabel = toText(args['public-label']) || gmLabel;
 
   const token = getGraphicToken(tokenId);
-  const targetCharacterId = token ? toText(token.get('represents')) : '';
+  const tokenName = token ? getTokenName(token) : tokenId;
+  const message = result.merged
+    ? t('ui.msg.savedLevelChanged', locale, {
+        name: escapeHtml(tokenName),
+        label: escapeHtml(effectGmLabel(result.effect)),
+      })
+    : t('ui.msg.savedEffectAdded', locale, { name: tokenName });
+  whisper(playerId, t('ui.title.savedEffects', locale), [message]);
+  if (findSavedEffect(result.effect.id)) {
+    showSavedEditMenu(playerId, findSavedEffect(result.effect.id), locale);
+  }
+}
 
-  const sourceTokenId = toText(args.source);
-  const sourceToken = sourceTokenId ? getGraphicToken(sourceTokenId) : null;
-  const sourceCharacterId = sourceToken ? toText(sourceToken.get('represents')) : '';
+/**
+ * Returns true for "true", "on" and "yes".
+ *
+ * @param {*} value Value.
+ * @returns {boolean} True when on.
+ */
+function isOn(value) {
+  return ['true', 'on', 'yes', '1'].includes(toText(value).toLowerCase());
+}
 
-  const effect = createSavedEffect({
+/**
+ * Returns the levelled conditions the game system offers as Saved Effects.
+ *
+ * @returns {string[]} Conditions, such as Exhaustion in D&D 5e.
+ */
+function levelledConditions() {
+  return getConfig().gameSystem === 'dnd5e' ? [CONDITION_EXHAUSTION] : [];
+}
+
+/**
+ * Returns the canonical condition of a saved effect, levelled ones included.
+ *
+ * @param {*} value Condition from chat or another Mod.
+ * @returns {string} Canonical condition, or ''.
+ */
+function savedCondition(value) {
+  const levelled = levelledConditions().find(
+    (c) => c.toLowerCase() === toText(value).toLowerCase()
+  );
+  return levelled || getCanonicalCondition(value);
+}
+
+/**
+ * Returns the scope a new effect gets when none is asked for: the character
+ * when a player controls it, so it follows the hero to every map; otherwise
+ * the token, so creatures sharing one sheet stay apart.
+ *
+ * @param {Graphic} token Target token.
+ * @returns {string} Scope.
+ */
+function defaultScope(token) {
+  const character = getObj('character', toText(token.get('represents')));
+  return character && toText(character.get('controlledby'))
+    ? SAVED_SCOPE_CHARACTER
+    : SAVED_SCOPE_TOKEN;
+}
+
+/**
+ * Returns the levelled effect of the same actor and condition: Exhaustion
+ * has one record per actor.
+ *
+ * @param {object} fields New effect's fields.
+ * @returns {SavedEffect|null} Existing effect, or null.
+ */
+function findSameLevelled(fields) {
+  const list =
+    fields.scope === SAVED_SCOPE_CHARACTER
+      ? getSavedEffectsForCharacter(fields.targetCharacterId)
+      : getTokenScopedEffects(fields.targetTokenId);
+  return list.find((e) => e.condition === fields.condition && e.level > 0) || null;
+}
+
+/**
+ * Checks a new effect's condition, visibility and scope.
+ *
+ * @param {object} spec What to save.
+ * @param {Graphic|null} token Target token.
+ * @returns {{condition?: string, visibility?: string, scope?: string, error?: string}} Checked values.
+ */
+function checkNewSaved(spec, token) {
+  const locale = getConfig().language;
+  if (!token) return { error: t('ui.msg.tokenNotFound', locale) };
+  const condition = savedCondition(spec.condition);
+  if (!condition) return { error: t('ui.msg.invalidCondition', locale) };
+  const visibility = toText(spec.visibility) || SAVED_VISIBILITY_GM;
+  if (!VALID_SAVED_VISIBILITIES.has(visibility)) {
+    return { error: t('ui.msg.savedInvalidVisibility', locale) };
+  }
+  const scope = toText(spec.scope) || defaultScope(token);
+  const characterId = toText(token.get('represents'));
+  if (!VALID_SAVED_SCOPES.has(scope) || (scope === SAVED_SCOPE_CHARACTER && !characterId)) {
+    return { error: t('ui.msg.savedInvalidScope', locale) };
+  }
+  return { condition, visibility, scope };
+}
+
+/**
+ * Adds a saved effect, from the GM's wizard or another Mod. Adding
+ * Exhaustion to an actor that has it raises the level of the one it has.
+ *
+ * @param {object} spec What to save (see api.applySaved).
+ * @param {object} [options] Options.
+ * @param {boolean} [options.fromApi] Added by another Mod.
+ * @returns {{ok: boolean, effect?: SavedEffect, merged?: boolean, error?: string}} Result.
+ */
+export function addSaved(spec, { fromApi = false } = {}) {
+  const locale = getConfig().language;
+  const token = getGraphicToken(spec.targetId);
+  const checked = checkNewSaved(spec, token);
+  if (checked.error) return { ok: false, error: checked.error };
+  const { condition, visibility, scope } = checked;
+
+  const levelled = levelledConditions().includes(condition);
+  const asked = spec.level === undefined ? 1 : spec.level;
+  const level = levelled ? clampLevel(asked) : 0;
+  if (levelled && level === 0) {
+    return { ok: false, error: t('ui.msg.savedInvalidLevel', locale) };
+  }
+  const other = toText(spec.other).slice(0, 200);
+  const gmLabel = toText(spec.gmLabel) || other || getConditionLabel(condition, locale);
+  const source = getGraphicToken(spec.sourceId);
+  const fields = {
     visibility,
+    scope,
     condition,
     other,
-    targetTokenId: tokenId,
-    targetCharacterId,
-    sourceTokenId,
-    sourceCharacterId,
+    targetTokenId: token.id,
+    targetCharacterId: toText(token.get('represents')),
+    sourceTokenId: source ? source.id : '',
+    sourceCharacterId: source ? toText(source.get('represents')) : '',
     gmLabel,
-    publicLabel,
+    publicLabel: toText(spec.publicLabel) || gmLabel,
+    summary: toText(spec.summary),
+    recovery: toText(spec.recovery),
+    gmNotes: toText(spec.gmNotes),
+    level,
+    showInCombat: spec.showInCombat === undefined ? true : Boolean(spec.showInCombat),
+    showMarkerOutside: Boolean(spec.showMarkerOutside),
+    marker: toText(spec.marker),
+    reference: toText(spec.reference).slice(0, 200),
+    origin: fromApi ? toText(spec.origin).slice(0, 48) : '',
     duration: { type: DURATION_UNTIL_REMOVED },
+  };
+
+  const same = levelled ? findSameLevelled(fields) : null;
+  if (same) {
+    return { ...setSavedLevel(same.id, same.level + level), merged: true };
+  }
+
+  const effect = addSavedEffect(createSavedEffect(fields));
+  conditionStarted(savedToRecord(effect), { reason: fromApi ? 'api' : 'applied' });
+  updateOutsideMarkers(effect);
+  syncSavedEffects();
+  return { ok: true, effect: findSavedEffect(effect.id) || effect };
+}
+
+/**
+ * Keeps a level within the levels the effect has.
+ *
+ * @param {*} level Level.
+ * @returns {number} Level from 0 to the most there is.
+ */
+function clampLevel(level) {
+  const whole = Math.trunc(Number(level) || 0);
+  return Math.min(Math.max(whole, 0), EXHAUSTION_MAX_LEVEL);
+}
+
+// Fields that are the effect's mechanics: changing them is a "change" event.
+const MECHANIC_FIELDS = ['other', 'level'];
+// Fields another Mod or the GM may change.
+const EDITABLE_FIELDS = [
+  'other',
+  'visibility',
+  'scope',
+  'gmLabel',
+  'publicLabel',
+  'summary',
+  'recovery',
+  'gmNotes',
+  'level',
+  'showInCombat',
+  'showMarkerOutside',
+  'marker',
+  'reference',
+];
+// Changes after which the effect's marker comes off before going back on.
+const MARKER_FIELDS = ['marker', 'showMarkerOutside', 'visibility', 'scope', 'level'];
+
+/**
+ * Normalises one requested change.
+ *
+ * @param {SavedEffect} effect Saved-effect record.
+ * @param {string} key Field.
+ * @param {*} value Requested value.
+ * @returns {{value?: *, error?: string}} Value, or why it was refused.
+ */
+function normaliseChange(effect, key, value) {
+  if (key === 'showInCombat' || key === 'showMarkerOutside') {
+    return { value: typeof value === 'boolean' ? value : isOn(value) };
+  }
+  if (key === 'level') {
+    return effect.level > 0
+      ? { value: clampLevel(value) }
+      : { error: t('ui.msg.savedNotLevelled', getConfig().language) };
+  }
+  return { value: toText(value).slice(0, 200) };
+}
+
+/**
+ * Checks and normalises changes to a saved effect.
+ *
+ * @param {SavedEffect} effect Saved-effect record.
+ * @param {object} changes Requested changes.
+ * @returns {{updates?: object, error?: string}} Updates, or why they were refused.
+ */
+function checkSavedChanges(effect, changes) {
+  const updates = {};
+  for (const key of EDITABLE_FIELDS.filter((k) => changes[k] !== undefined)) {
+    const { value, error } = normaliseChange(effect, key, changes[key]);
+    if (error) return { error };
+    updates[key] = value;
+  }
+  if (updates.visibility !== undefined && !VALID_SAVED_VISIBILITIES.has(updates.visibility)) {
+    return { error: t('ui.msg.savedInvalidVisibility', getConfig().language) };
+  }
+  const scopeError = updates.scope === undefined ? '' : checkScopeChange(effect, updates);
+  return scopeError ? { error: scopeError } : { updates };
+}
+
+/**
+ * Checks a change of scope. A character's effect needs the character; a
+ * token's needs its token to still exist.
+ *
+ * @param {SavedEffect} effect Saved-effect record.
+ * @param {object} updates Updates (targetCharacterId may be filled in).
+ * @returns {string} Why it cannot change, or ''.
+ */
+function checkScopeChange(effect, updates) {
+  const locale = getConfig().language;
+  if (!VALID_SAVED_SCOPES.has(updates.scope)) return t('ui.msg.savedInvalidScope', locale);
+  if (updates.scope === SAVED_SCOPE_CHARACTER) {
+    const characterId =
+      effect.targetCharacterId || toText(getGraphicToken(effect.targetTokenId)?.get('represents'));
+    if (!characterId) return t('ui.msg.savedInvalidScope', locale);
+    updates.targetCharacterId = characterId;
+  } else if (!getGraphicToken(effect.targetTokenId)) {
+    return t('ui.msg.savedTokenGone', locale);
+  }
+  return '';
+}
+
+/**
+ * Changes a saved effect, from the GM's wizard or another Mod. A change to
+ * its text or level runs the GM's change triggers; level 0 ends it as
+ * recovered.
+ *
+ * @param {string} effectId Saved-effect id.
+ * @param {object} changes Requested changes.
+ * @returns {{ok: boolean, effect?: SavedEffect, error?: string}} Result.
+ */
+export function updateSaved(effectId, changes) {
+  const effect = findSavedEffect(effectId);
+  if (!effect) return { ok: false, error: t('ui.msg.savedEffectNotFound', getConfig().language) };
+  const { updates, error } = checkSavedChanges(effect, changes);
+  if (error) return { ok: false, error };
+  if (updates.level === 0) {
+    endSaved(effectId, 'recovered');
+    return { ok: true, effect: { ...effect, level: 0 } };
+  }
+  const previous = {};
+  for (const key of MECHANIC_FIELDS) {
+    if (updates[key] !== undefined && updates[key] !== effect[key]) previous[key] = effect[key];
+  }
+  if (MARKER_FIELDS.some((key) => key in updates)) {
+    updateOutsideMarkers({ ...effect, showMarkerOutside: false });
+  }
+  const updated = updateSavedEffect(effectId, updates);
+  updateOutsideMarkers(updated);
+  if (Object.keys(previous).length > 0) {
+    conditionChanged(savedToRecord(findSavedEffect(effectId)), { previous });
+  }
+  syncSavedEffects();
+  return { ok: true, effect: findSavedEffect(effectId) || updated };
+}
+
+/**
+ * Sets the level of a levelled effect. Level 0 ends it as recovered.
+ *
+ * @param {string} effectId Saved-effect id.
+ * @param {number} level New level.
+ * @returns {{ok: boolean, effect?: SavedEffect, error?: string}} Result.
+ */
+export function setSavedLevel(effectId, level) {
+  return updateSaved(effectId, { level: clampLevel(level) });
+}
+
+/**
+ * Ends a saved effect: removes it with its rows and markers.
+ *
+ * @param {string} effectId Saved-effect id.
+ * @param {'removed'|'recovered'} reason Why it ended.
+ * @returns {boolean} True when there was one to end.
+ */
+export function endSaved(effectId, reason) {
+  const effect = findSavedEffect(effectId);
+  if (!effect) return false;
+  const record = savedToRecord(effect);
+  removeSavedEffect(effectId);
+  clearSavedPresence(effect);
+  conditionEnded(record, { reason });
+  return true;
+}
+
+/**
+ * Returns the saved effects that match a filter. Every field given must match.
+ *
+ * @param {object} filter {id, targetId, characterId, condition, reference, origin}.
+ * @returns {SavedEffect[]} Matching effects.
+ */
+export function findSavedFor(filter) {
+  const want = (key) => toText(filter[key]);
+  const onToken = want('targetId') ? getSavedEffectsForToken(want('targetId')) : null;
+  const checks = [
+    (e) => !want('id') || e.id === want('id'),
+    (e) => !onToken || onToken.includes(e),
+    (e) => !want('characterId') || e.targetCharacterId === want('characterId'),
+    (e) => !want('condition') || e.condition.toLowerCase() === want('condition').toLowerCase(),
+    (e) => !want('reference') || e.reference === want('reference'),
+    (e) => !want('origin') || e.origin === want('origin'),
+  ];
+  return getAllSavedEffects().filter((effect) => checks.every((check) => check(effect)));
+}
+
+/**
+ * Ends a saved effect from a GM button and confirms it.
+ *
+ * @param {string} playerId GM player id.
+ * @param {string} effectId Saved-effect id.
+ * @param {'removed'|'recovered'} reason Why it ended.
+ * @returns {void}
+ */
+function executeSavedEnd(playerId, effectId, reason) {
+  const locale = getConfig().language;
+  if (!endSaved(effectId, reason)) {
+    whisperWarning(playerId, t('ui.msg.savedEffectNotFound', locale));
+    return;
+  }
+  const message =
+    reason === 'recovered'
+      ? t('ui.msg.savedEffectRecovered', locale)
+      : t('ui.msg.savedEffectRemoved', locale);
+  whisper(playerId, t('ui.title.savedRemoved', locale), message);
+}
+
+/**
+ * Handles --saved level <id> <+1|-1|n>.
+ *
+ * @param {string} playerId GM player id.
+ * @param {string} rest Effect id and the level change.
+ * @param {string} locale Locale code.
+ * @returns {void}
+ */
+function executeSavedLevel(playerId, rest, locale) {
+  const [id, change] = toText(rest).split(/\s+/);
+  const effect = id ? findSavedEffect(id) : null;
+  if (!effect) {
+    whisperWarning(playerId, t('ui.msg.savedEffectNotFound', locale));
+    return;
+  }
+  const amount = Number(change);
+  if (!change || !Number.isFinite(amount)) {
+    whisperWarning(playerId, t('ui.msg.savedInvalidLevel', locale));
+    return;
+  }
+  const relative = /^[+-]/.test(change);
+  const result = setSavedLevel(id, relative ? effect.level + amount : amount);
+  if (!result.ok) {
+    whisperWarning(playerId, result.error);
+    return;
+  }
+  const after = findSavedEffect(id);
+  if (after) {
+    showSavedEditMenu(playerId, after, locale);
+  } else {
+    whisper(playerId, t('ui.title.savedRemoved', locale), t('ui.msg.savedEffectRecovered', locale));
+  }
+}
+
+/**
+ * Tells the players about a public or masked saved effect. A public one is
+ * told with its rules summary; a masked one by its public label only.
+ *
+ * @param {string} playerId GM player id.
+ * @param {string} effectId Saved-effect id.
+ * @returns {void}
+ */
+function executeSavedAnnounce(playerId, effectId) {
+  const locale = getConfig().language;
+  const effect = findSavedEffect(effectId);
+  if (!effect || effect.visibility === SAVED_VISIBILITY_GM) {
+    whisperWarning(playerId, t('ui.msg.savedEffectNotFound', locale));
+    return;
+  }
+  const token = getGraphicToken(savedToRecord(effect).targetTokenId);
+  const line = t('ui.saved.announce', locale, {
+    name: escapeHtml(token ? getPublicTokenName(token) : ''),
+    label: escapeHtml(savedRowLabel(effect)),
   });
+  const summary =
+    effect.visibility === SAVED_VISIBILITY_MASKED ? '' : effectSummary(effect, locale);
+  announceHtml(summary ? `${line}<br>${escapeHtml(summary)}` : line);
+}
 
-  addSavedEffect(effect);
-
-  const tokenName = token ? getTokenName(token) : tokenId;
+/**
+ * Handles --saved party-combat on|off: shows (or stops showing) in combat
+ * every saved effect of the characters players control.
+ *
+ * @param {string} playerId GM player id.
+ * @param {string} value on or off.
+ * @param {string} locale Locale code.
+ * @returns {void}
+ */
+function executePartyCombat(playerId, value, locale) {
+  const on = isOn(value);
+  let count = 0;
+  for (const effect of getAllSavedEffects()) {
+    const characterId =
+      effect.targetCharacterId || toText(getGraphicToken(effect.targetTokenId)?.get('represents'));
+    const character = characterId ? getObj('character', characterId) : null;
+    if (character && toText(character.get('controlledby')) && effect.showInCombat !== on) {
+      updateSavedEffect(effect.id, { showInCombat: on });
+      count += 1;
+    }
+  }
+  syncSavedEffects();
   whisper(
     playerId,
     t('ui.title.savedEffects', locale),
-    t('ui.msg.savedEffectAdded', locale, { name: tokenName })
+    t(on ? 'ui.msg.partyCombatOn' : 'ui.msg.partyCombatOff', locale, { count })
   );
 }
 
@@ -627,32 +1125,52 @@ function handleSavedEdit(playerId, effectId, args) {
     return;
   }
 
-  const hasUpdate =
-    args['gm-label'] !== undefined ||
-    args['public-label'] !== undefined ||
-    args.visibility !== undefined ||
-    args.other !== undefined;
-
-  if (hasUpdate) {
-    const updates = {};
-    if (args['gm-label'] !== undefined) updates.gmLabel = toText(args['gm-label']);
-    if (args['public-label'] !== undefined) updates.publicLabel = toText(args['public-label']);
-    if (args.other !== undefined) updates.other = toText(args.other);
-    if (args.visibility !== undefined) {
-      const v = toText(args.visibility);
-      if (VALID_SAVED_VISIBILITIES.has(v)) {
-        updates.visibility = v;
-      } else {
-        whisperWarning(playerId, t('ui.msg.savedInvalidVisibility', locale));
-        return;
-      }
+  const changes = savedEditChanges(args);
+  if (Object.keys(changes).length > 0) {
+    const result = updateSaved(effectId, changes);
+    if (!result.ok) {
+      whisperWarning(playerId, result.error);
+      return;
     }
-    updateSavedEffect(effectId, updates);
     whisper(playerId, t('ui.title.savedEdit', locale), t('ui.msg.savedEffectUpdated', locale));
+    const updated = findSavedEffect(effectId);
+    if (updated) showSavedEditMenu(playerId, updated, locale);
     return;
   }
 
   showSavedEditMenu(playerId, effect, locale);
+}
+
+// --saved edit flags and the fields they change.
+const EDIT_FLAGS = Object.freeze({
+  'gm-label': 'gmLabel',
+  'public-label': 'publicLabel',
+  visibility: 'visibility',
+  other: 'other',
+  scope: 'scope',
+  combat: 'showInCombat',
+  outside: 'showMarkerOutside',
+  summary: 'summary',
+  recovery: 'recovery',
+  notes: 'gmNotes',
+  marker: 'marker',
+  level: 'level',
+});
+
+/**
+ * Collects the changes a --saved edit command asks for.
+ *
+ * @param {object} args Parsed command arguments.
+ * @returns {object} Changes by field.
+ */
+function savedEditChanges(args) {
+  const changes = {};
+  for (const [flag, field] of Object.entries(EDIT_FLAGS)) {
+    if (args[flag] !== undefined) {
+      changes[field] = args[flag] === true ? '' : args[flag];
+    }
+  }
+  return changes;
 }
 
 /**
@@ -692,6 +1210,10 @@ function showSavedEditMenu(playerId, effect, locale) {
         [t('ui.saved.field.visibility', locale), code(visibilityLabel(effect.visibility, locale))],
       ]
     ),
+    ...effectDetailLines(effect, locale),
+    rawHtml('<br>'),
+    heading(t('ui.heading.savedOptions', locale)),
+    buildButtonGrid(savedOptionButtons(effect, locale), 2),
     rawHtml('<br>'),
     heading(t('ui.heading.editActions', locale)),
     buildButton(`${t('ui.saved.field.gmLabel', locale)}: ?{…}`, gmLabelCmd),
@@ -705,6 +1227,51 @@ function showSavedEditMenu(playerId, effect, locale) {
 }
 
 /**
+ * Builds the buttons that change where a saved effect belongs and how it shows.
+ *
+ * @param {SavedEffect} effect Saved-effect record.
+ * @param {string} locale Locale code.
+ * @returns {object[]} Buttons.
+ */
+function savedOptionButtons(effect, locale) {
+  const edit = (flag, value) => buildCmd([`--saved edit ${effect.id} --${flag} ${value}`]);
+  const query = (flag, promptKey, current) =>
+    edit(flag, `?{${t(promptKey, locale)}|${escapeQueryDefault(current)}}`);
+  const otherScope =
+    effect.scope === SAVED_SCOPE_CHARACTER ? SAVED_SCOPE_TOKEN : SAVED_SCOPE_CHARACTER;
+  const buttons = [
+    buildButton(t(`ui.btn.scopeTo.${otherScope}`, locale), edit('scope', otherScope)),
+    buildButton(
+      t(effect.showInCombat ? 'ui.btn.combatOff' : 'ui.btn.combatOn', locale),
+      edit('combat', String(!effect.showInCombat))
+    ),
+    buildButton(
+      t(effect.showMarkerOutside ? 'ui.btn.outsideOff' : 'ui.btn.outsideOn', locale),
+      edit('outside', String(!effect.showMarkerOutside))
+    ),
+    buildButton(
+      `${t('ui.saved.field.summary', locale)}: ?{…}`,
+      query('summary', 'ui.saved.prompt.enterSummary', effect.summary)
+    ),
+    buildButton(
+      `${t('ui.saved.field.recovery', locale)}: ?{…}`,
+      query('recovery', 'ui.saved.prompt.enterRecovery', effect.recovery)
+    ),
+    buildButton(
+      `${t('ui.saved.field.gmNotes', locale)}: ?{…}`,
+      query('notes', 'ui.saved.prompt.enterNotes', effect.gmNotes)
+    ),
+  ];
+  if (effect.level > 0) {
+    buttons.push(
+      buildButton(t('ui.btn.levelUp', locale), buildCmd([`--saved level ${effect.id} +1`])),
+      buildButton(t('ui.btn.levelDown', locale), buildCmd([`--saved level ${effect.id} -1`]))
+    );
+  }
+  return buttons;
+}
+
+/**
  * Escapes a string to be safe as the default value in a Roll20 query prompt.
  *
  * @param {string} text Raw text.
@@ -712,27 +1279,6 @@ function showSavedEditMenu(playerId, effect, locale) {
  */
 function escapeQueryDefault(text) {
   return toText(text).replaceAll('|', '').replaceAll('}', '').replaceAll('{', '');
-}
-
-// ---------------------------------------------------------------------------
-// Remove
-// ---------------------------------------------------------------------------
-
-/**
- * Removes a saved effect by id and confirms to the GM.
- *
- * @param {string} playerId GM player id.
- * @param {string} effectId Saved-effect id.
- * @returns {void}
- */
-function executeSavedRemove(playerId, effectId) {
-  const locale = getConfig().language;
-  const removed = removeSavedEffect(effectId);
-  if (!removed) {
-    whisperWarning(playerId, t('ui.msg.savedEffectNotFound', locale));
-    return;
-  }
-  whisper(playerId, t('ui.title.savedRemoved', locale), t('ui.msg.savedEffectRemoved', locale));
 }
 
 // ---------------------------------------------------------------------------
@@ -794,28 +1340,19 @@ function executeSavedPromote(playerId, effectId, visibility, _args) {
 
   if (visibility === SAVED_VISIBILITY_GM) {
     // No Turn Tracker row — remind GM via the reminder system
-    updateSavedEffect(effectId, { visibility: SAVED_VISIBILITY_GM });
+    forgetPromotions(effectId);
+    updateSaved(effectId, { visibility: SAVED_VISIBILITY_GM });
     whisper(playerId, t('ui.title.savedPromoted', locale), t('ui.msg.savedPromotedGm', locale));
     return;
   }
 
-  // Build a condition record and insert it into the Turn Tracker
-  const condition = buildActiveConditionFromSaved(effect, visibility);
+  // The row is a view of the saved record, linked to it, so a promotion of
+  // an effect already carried into combat reuses that row.
+  const tokenId = promotionTokenId(effect);
+  const condition = tokenId ? promoteSaved(effect, tokenId, visibility) : null;
   if (!condition) {
     whisperError(playerId, t('ui.msg.tokenNotFound', locale));
     return;
-  }
-
-  addActiveCondition(condition);
-  const insertResult = insertConditionRow(condition);
-
-  // Apply marker if configured
-  const config = getConfig();
-  if (config.useMarkers && condition.marker) {
-    const targetToken = getGraphicToken(effect.targetTokenId);
-    if (targetToken) {
-      applyMarker(targetToken, condition.marker);
-    }
   }
 
   const msg =
@@ -827,51 +1364,27 @@ function executeSavedPromote(playerId, effectId, visibility, _args) {
 
   whisper(playerId, t('ui.title.savedPromoted', locale), [
     msg,
-    insertResult.appended ? t('ui.apply.turnAppended', locale) : t('ui.apply.turnInserted', locale),
+    getTokenRowIds().includes(tokenId)
+      ? t('ui.apply.turnInserted', locale)
+      : t('ui.apply.turnAppended', locale),
   ]);
 }
 
 /**
- * Builds a minimal active-condition record from a saved effect for Turn Tracker insertion.
+ * Returns the token a promoted effect's row goes under: for a character's
+ * effect, its token in the Turn Tracker when there is one.
  *
  * @param {SavedEffect} effect Saved-effect record.
- * @param {string} visibility Promotion visibility mode.
- * @returns {object|null} Active condition record, or null when the target token is missing.
+ * @returns {string} Token id, or ''.
  */
-function buildActiveConditionFromSaved(effect, visibility) {
-  const targetToken = getGraphicToken(effect.targetTokenId);
-  if (!targetToken) return null;
-
-  const config = getConfig();
-  const targetName = getPublicTokenName(targetToken);
-  const sourceToken = effect.sourceTokenId ? getGraphicToken(effect.sourceTokenId) : null;
-  const sourceName = sourceToken ? getPublicTokenName(sourceToken) : targetName;
-
-  const displayText =
-    visibility === SAVED_VISIBILITY_MASKED && effect.publicLabel
-      ? effect.publicLabel
-      : effectGmLabel(effect);
-
-  const marker = toText(config.markers[effect.condition]) || '';
-
-  const id = createId();
-
-  return {
-    id,
-    sourceTokenId: effect.sourceTokenId || effect.targetTokenId,
-    subjectTokenId: effect.subjectTokenId || '',
-    targetTokenId: effect.targetTokenId,
-    sourceName,
-    subjectName: '',
-    targetName,
-    condition: effect.condition,
-    customText: effect.other || '',
-    displayText,
-    marker,
-    turnOrderCustomId: id,
-    duration: effect.duration || { type: DURATION_UNTIL_REMOVED },
-    createdAt: Date.now(),
-  };
+function promotionTokenId(effect) {
+  if (effect.scope === SAVED_SCOPE_CHARACTER) {
+    const inTracker = getTokenRowIds().find(
+      (id) => toText(getGraphicToken(id)?.get('represents')) === effect.targetCharacterId
+    );
+    if (inTracker) return inTracker;
+  }
+  return savedToRecord(effect).targetTokenId;
 }
 
 // ---------------------------------------------------------------------------

@@ -41,9 +41,9 @@ import {
   COMMAND_CLASSIFY,
   COMMAND_REPORT_TOKEN,
   COMMAND_SAVED,
+  COMMAND_TRIGGERS,
   CONDITION_DISADVANTAGE,
   DURATION_OPTIONS,
-  DURATION_TURN_START,
   DURATION_UNTIL_REMOVED,
   HANDOUT_NAME,
   MACRO_NAME,
@@ -54,11 +54,15 @@ import {
   MENU_REMOVE,
   SCRIPT_NAME,
   SCRIPT_VERSION,
+  VALID_EXHAUSTION_RULES,
 } from './constants.js';
-import { parseDuration } from './durations.js';
+import { formatDuration, parseDuration } from './durations.js';
+
+export { formatDuration } from './durations.js';
 import { applyMarker, getCampaignTokenMarkers, resolveMarkerTag } from './markers.js';
 import { extractConditionTrackerCommand, parseCommand } from './parser.js';
 import { getPresentReason, getPreset, getPresetsForProfile } from './presets.js';
+import { conditionStarted, flushEvents, runBatch, triggersRunFor } from './lifecycle.js';
 import { removeConditionById } from './removal.js';
 import {
   addActiveCondition,
@@ -70,6 +74,7 @@ import {
   getActiveByTarget,
   getConfig,
   getLastApplyPayload,
+  getTriggerState,
   setActorTokenOverride,
   setConfig,
   setLastApplyPayload,
@@ -81,6 +86,9 @@ import { LOCALE_DEFINITIONS, normalizeLocale, t, tRaw } from './i18n.js';
 import { getGmVisibleTo, installMacro } from './macros.js';
 import { getSavedEffectsForToken } from './savedEffects.js';
 import { handleSaved } from './savedEffectsCommands.js';
+import { handleTrigger, handleTriggerLine, showTriggers } from './triggersCommands.js';
+import { syncSavedEffects } from './savedSync.js';
+import { findTriggerHandout } from './triggers.js';
 import { GAME_SYSTEM_DEFINITIONS, getSystemProfile, systemDisplayName } from './systems/index.js';
 import {
   getCurrentTurnTokenId,
@@ -1203,11 +1211,33 @@ export function handleInput(msg) {
 
   try {
     ensureState();
-    routeCommand(msg, parseCommand(msg.content));
+    runBatch(() => routeTriggerLineOrCommand(msg), { gm: msg.playerid !== 'API' });
   } catch (error) {
     whisperError(msg.playerid, t('ui.msg.commandFailed', getConfig().language));
     log(`${SCRIPT_NAME} error: ${error.message}`);
   }
+}
+
+/**
+ * Routes a message: a trigger line is read as it was typed, since a
+ * ChatSetAttr or TokenMod command holds -- and | of its own; anything else is
+ * parsed into flags.
+ *
+ * @param {object} msg Roll20 chat message.
+ * @returns {void}
+ */
+function routeTriggerLineOrCommand(msg) {
+  const command = extractConditionTrackerCommand(msg.content);
+  const raw = command.slice(COMMAND.length).trim();
+  if (/^--trigger-line(?:\s|$)/.test(raw)) {
+    if (isGmMessage(msg)) {
+      handleTriggerLine(msg, raw.replace(/^--trigger-line\s*/, ''));
+    } else {
+      whisperError(msg.playerid, t('ui.msg.gmOnly', getConfig().language));
+    }
+    return;
+  }
+  routeCommand(msg, parseCommand(msg.content));
 }
 
 /**
@@ -1302,6 +1332,8 @@ const PRIMARY_ROUTES = [
   [filled('reinstall-handout'), (msg) => handleReinstallHandout(msg.playerid)],
   [given('report-token'), (msg) => handleReportToken(msg)],
   [given('saved'), (msg, args) => handleSaved(msg, args)],
+  [given('triggers'), (msg) => showTriggers(msg.playerid)],
+  [given('trigger'), (msg, args) => handleTrigger(msg, args)],
   [given('classify'), (msg, args) => handleClassify(msg, args)],
   [given('create-macro-last'), (msg, args) => handleCreateMacroLast(msg.playerid, args)],
   [filled('config'), (msg, args) => handleConfig(msg.playerid, args.config)],
@@ -1413,7 +1445,12 @@ function prepareApply(playerId, args) {
     reason: validation.reason,
   });
   if (duplicate) {
-    removeConditionById(duplicate.id, { playerId, publicAnnounce: false, whisperResult: false });
+    removeConditionById(duplicate.id, {
+      playerId,
+      publicAnnounce: false,
+      whisperResult: false,
+      endReason: 'replaced',
+    });
   }
 
   const condition = buildConditionRecord(validation, config, durationResult.duration, locale);
@@ -1422,7 +1459,8 @@ function prepareApply(playerId, args) {
       ? validation.sourceToken
       : validation.targetToken;
   const markerNotice = applyConfiguredMarker(markerToken, condition, config, locale);
-  return { condition, markerNotice, locale, extraLocale };
+  const startReason = duplicate ? 'reapplied' : 'applied';
+  return { condition, markerNotice, locale, extraLocale, startReason };
 }
 
 /**
@@ -1459,6 +1497,10 @@ export function handleMultiApply(playerId, args) {
   if (prepared.length === 0) return;
 
   const insertResults = insertConditionRows(prepared.map((p) => p.condition));
+  for (const prep of prepared) {
+    conditionStarted(prep.condition, { reason: prep.startReason });
+  }
+  flushEvents();
 
   setLastApplyPayload(playerId, {
     authorId: playerId,
@@ -1494,9 +1536,11 @@ export function handleApply(playerId, args) {
   const prep = prepareApply(playerId, args);
   if (!prep) return;
 
-  const { condition, markerNotice, locale, extraLocale } = prep;
+  const { condition, markerNotice, locale, extraLocale, startReason } = prep;
   addActiveCondition(condition);
   const insertResult = insertConditionRow(condition);
+  conditionStarted(condition, { reason: startReason });
+  flushEvents();
 
   setLastApplyPayload(playerId, {
     authorId: playerId,
@@ -1559,6 +1603,11 @@ export function buildConditionRecord(validation, config, duration, locale) {
     sourceTokenId: validation.sourceToken.id,
     subjectTokenId: validation.subjectToken?.id || '',
     targetTokenId: validation.targetToken.id,
+    sourceCharacterId: toText(validation.sourceToken.get('represents')),
+    subjectCharacterId: validation.subjectToken
+      ? toText(validation.subjectToken.get('represents'))
+      : '',
+    targetCharacterId: toText(validation.targetToken.get('represents')),
     sourceName,
     subjectName,
     targetName,
@@ -1714,6 +1763,7 @@ export function handleUsed(playerId, conditionId) {
     whisperResult: true,
     locale,
     used: true,
+    endReason: 'used',
   });
 }
 
@@ -1947,6 +1997,8 @@ const BOOLEAN_CONFIG_OPTIONS = Object.freeze({
   enablePostApplyMacroButtons: 'enablePostApplyMacroButtons',
   moveDefeatedNpcsToMap: 'moveDefeatedNpcsToMap',
   showReadyMessage: 'showReadyMessage',
+  triggers: 'triggers',
+  triggersLastOut: 'triggersLastOut',
 });
 
 /**
@@ -2001,12 +2053,46 @@ export function handleConfig(playerId, configText) {
     return;
   }
 
+  if (option === 'exhaustionRules' || option === 'exhaustionHomebrew') {
+    updateExhaustionConfig(playerId, option, value);
+    return;
+  }
+
   if (option === 'reset') {
     resetConfig(playerId);
     return;
   }
 
   whisperWarning(playerId, t('ui.msg.unknownConfig', getConfig().language));
+}
+
+/**
+ * Updates the Exhaustion rules (2024, 2014 or homebrew) or the homebrew text.
+ *
+ * @param {string} playerId GM player id.
+ * @param {'exhaustionRules'|'exhaustionHomebrew'} option Setting.
+ * @param {string} value New value.
+ * @returns {void}
+ */
+export function updateExhaustionConfig(playerId, option, value) {
+  const locale = getConfig().language;
+  const text = toText(value);
+  if (option === 'exhaustionRules' && !VALID_EXHAUSTION_RULES.includes(text)) {
+    whisperWarning(
+      playerId,
+      t('ui.msg.invalidExhaustionRules', locale, { rules: VALID_EXHAUSTION_RULES.join(', ') })
+    );
+    return;
+  }
+  applyConfigUpdate(
+    playerId,
+    (config) => {
+      config[option] = text.slice(0, 300);
+    },
+    t('ui.msg.boolSet', locale, { key: option, value: escapeHtml(text) || '-' })
+  );
+  // Rows of levelled effects show the new rules' wording.
+  syncSavedEffects();
 }
 
 /**
@@ -2320,6 +2406,8 @@ export function showMenu(playerId, menu) {
   const cmdClassify = `${COMMAND_CLASSIFY} show`;
   const cmdReportToken = COMMAND_REPORT_TOKEN;
   const cmdSaved = COMMAND_SAVED;
+  const cmdSavedSync = `${COMMAND_SAVED} sync`;
+  const cmdTriggers = COMMAND_TRIGGERS;
   const cmdRemoveMenu = `${COMMAND} --menu remove`;
   const cmdConfig = `${COMMAND} --config`;
   const cmdCleanup = `${COMMAND} --cleanup`;
@@ -2338,6 +2426,8 @@ export function showMenu(playerId, menu) {
         [code(cmdClassify), buildButton(t('ui.classify.title', locale), cmdClassify)],
         [code(cmdReportToken), buildButton(t('ui.btn.reportToken', locale), cmdReportToken)],
         [code(cmdSaved), buildButton(t('ui.btn.savedEffects', locale), cmdSaved)],
+        [code(cmdSavedSync), buildButton(t('ui.btn.syncSaved', locale), cmdSavedSync)],
+        [code(cmdTriggers), buildButton(t('ui.btn.editTriggers', locale), cmdTriggers)],
         [code(cmdRemoveMenu), buildButton(t('ui.btn.openRemovalList', locale), cmdRemoveMenu)],
         [code(cmdConfig), buildButton(t('ui.btn.showConfig', locale), cmdConfig)],
         [code(cmdCleanup), buildButton(t('ui.btn.runCleanup', locale), cmdCleanup)],
@@ -2446,12 +2536,54 @@ export function showConfig(playerId) {
         ['healthBar', code(config.healthBar)],
         ['language', code(config.language)],
         ['showReadyMessage', code(String(config.showReadyMessage))],
+        ['triggers', code(String(config.triggers))],
+        ['triggersLastOut', code(String(config.triggersLastOut))],
+        ['exhaustionRules', code(config.exhaustionRules)],
       ]
     ),
+    sectionSpacer(),
+    heading(t('ui.heading.triggers', locale)),
+    triggersConfigRow(locale),
     sectionSpacer(),
     heading(t('ui.heading.markerMappings', locale)),
     htmlTable([t('ui.col.condition', locale), t('ui.col.marker', locale)], markerRows),
   ]);
+}
+
+/**
+ * Builds the Triggers row of the settings card: on or off, how many, and
+ * buttons to open the handout and the wizard.
+ *
+ * @param {string} locale Output locale.
+ * @returns {object} Table.
+ */
+function triggersConfigRow(locale) {
+  const config = getConfig();
+  const cached = getTriggerState();
+  const handout = findTriggerHandout();
+  const buttons = [buildButton(t('ui.btn.editTriggers', locale), COMMAND_TRIGGERS)];
+  if (handout) {
+    buttons.push(
+      buildButton(
+        t('ui.btn.openHandout', locale),
+        `http://journal.roll20.net/handout/${handout.id}`
+      )
+    );
+  }
+  return htmlTable(
+    [t('ui.col.option', locale), t('ui.col.value', locale)],
+    [
+      [
+        t('ui.heading.triggers', locale),
+        escapeHtml(
+          t(config.triggers ? 'ui.triggers.statusOn' : 'ui.triggers.statusOff', locale, {
+            count: cached.blocks.length,
+          })
+        ),
+      ],
+      ['', buildButtonGrid(buttons, 2)],
+    ]
+  );
 }
 
 /**
@@ -2722,6 +2854,9 @@ export function whisperApplySummary(
         ...(condition.once
           ? [[t('ui.apply.usesField', locale), escapeHtml(t('ui.wizard.onceBtn', locale))]]
           : []),
+        ...(triggersRunFor(condition.id) > 0
+          ? [[t('ui.apply.triggersField', locale), String(triggersRunFor(condition.id))]]
+          : []),
       ]
     ),
   ];
@@ -2899,25 +3034,14 @@ export function handleReportToken(msg) {
 }
 
 /**
- * Formats a stored duration for chat.
+ * Returns a token's own combat conditions: not the rows that show its Saved
+ * Effects, which reaching 0 HP does not cure.
  *
- * @param {object} duration Stored duration.
- * @param {string} [locale] Output locale.
- * @returns {string} Human-readable duration.
+ * @param {string} tokenId Target token id.
+ * @returns {object[]} Active conditions.
  */
-export function formatDuration(duration, locale) {
-  if (!duration || duration.type === DURATION_UNTIL_REMOVED) {
-    return t('ui.dur.untilRemovedDisplay', locale);
-  }
-
-  if (duration.type === DURATION_TURN_START) {
-    const anchorToken = getGraphicToken(duration.anchor);
-    return anchorToken
-      ? t('ui.dur.untilTurnStart', locale, { name: getTokenName(anchorToken) })
-      : t('ui.dur.untilTurnStartUnknown', locale);
-  }
-
-  return t('ui.dur.turnsRemaining', locale, { n: duration.remaining });
+function getCombatConditions(tokenId) {
+  return getActiveByTarget(tokenId).filter((condition) => !condition.carried);
 }
 
 /**
@@ -2937,7 +3061,7 @@ export function promptZeroHpConditionRemoval(token, targetName, isPlayer) {
     defeatNpc(token, targetName);
     return;
   }
-  const active = getActiveByTarget(tokenId);
+  const active = getCombatConditions(tokenId);
   const title = t('ui.title.zeroHp', locale, { name: targetName });
 
   if (active.length === 0) {
@@ -2994,16 +3118,18 @@ export function promptZeroHpConditionRemoval(token, targetName, isPlayer) {
 function defeatNpc(token, targetName) {
   const locale = getConfig().language;
   const tokenId = token.id;
-  const active = getActiveByTarget(tokenId);
+  const active = getCombatConditions(tokenId);
   for (const condition of active) {
     removeConditionById(condition.id, {
       reason: t('ui.msg.reachedZeroHp', locale, { name: targetName }),
       publicAnnounce: true,
       whisperResult: false,
       locale,
+      endReason: 'zeroHp',
     });
   }
   removeTokenRow(tokenId);
+  syncSavedEffects();
   token.set('layer', 'map');
   whisperGms(t('ui.title.npcDefeated', locale, { name: targetName }), [
     t('ui.msg.npcDefeatedAuto', locale, { name: targetName, count: active.length }),
@@ -3030,6 +3156,7 @@ export function removeExpiredConditions(playerId, expired) {
       publicAnnounce: true,
       whisperResult: true,
       locale,
+      endReason: 'expired',
     });
   }
 }
@@ -3045,7 +3172,7 @@ export function handleZeroHpRemoveAll(playerId, tokenId) {
   const locale = getConfig().language;
   const token = getGraphicToken(tokenId);
   const targetName = token ? getTokenName(token) : tokenId;
-  const active = getActiveByTarget(tokenId);
+  const active = getCombatConditions(tokenId);
   if (active.length === 0) {
     whisper(playerId, t('ui.title.noConditions', locale), [
       t('ui.msg.noActiveConditions', locale, { name: targetName }),
@@ -3059,6 +3186,7 @@ export function handleZeroHpRemoveAll(playerId, tokenId) {
       publicAnnounce: true,
       whisperResult: true,
       locale,
+      endReason: 'zeroHp',
     });
   }
 }
@@ -3076,6 +3204,7 @@ export function handleZeroHpRemoveFromTurnOrder(playerId, tokenId) {
   const token = getGraphicToken(tokenId);
   const targetName = token ? getTokenName(token) : tokenId;
   const removed = removeTokenRow(tokenId);
+  syncSavedEffects();
   const message = removed
     ? t('ui.msg.tokenRemovedFromTurn', locale, { name: targetName })
     : t('ui.msg.tokenNotInTurn', locale, { name: targetName });
@@ -3125,7 +3254,7 @@ export function handleZeroHpDead(playerId, tokenId) {
   const locale = getConfig().language;
   const token = getGraphicToken(tokenId);
   const targetName = token ? getTokenName(token) : tokenId;
-  const active = getActiveByTarget(tokenId);
+  const active = getCombatConditions(tokenId);
   if (active.length === 0) {
     whisper(playerId, t('ui.title.markedDead', locale), [
       t('ui.msg.deadNoConditions', locale, { name: targetName }),
@@ -3139,6 +3268,7 @@ export function handleZeroHpDead(playerId, tokenId) {
       publicAnnounce: true,
       whisperResult: true,
       locale,
+      endReason: 'zeroHp',
     });
   }
 }
@@ -3178,6 +3308,8 @@ export function handleZeroHpIncapacitated(playerId, tokenId) {
   const markerNotice = applyConfiguredMarker(token, condition, config, locale);
   addActiveCondition(condition);
   const insertResult = insertConditionRow(condition);
+  conditionStarted(condition, { reason: 'applied' });
+  flushEvents();
 
   announceHtml(buildApplyMessage(condition, locale));
   whisperApplySummary(playerId, condition, insertResult.appended, markerNotice, locale, null);

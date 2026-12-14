@@ -1,4 +1,11 @@
-import { DEFAULT_LOCALE, SCRIPT_VERSION, STATE_KEY, VALID_HEALTH_BARS } from './constants.js';
+import {
+  DEFAULT_LOCALE,
+  EXHAUSTION_RULES_2024,
+  SCRIPT_VERSION,
+  STATE_KEY,
+  VALID_EXHAUSTION_RULES,
+  VALID_HEALTH_BARS,
+} from './constants.js';
 import { normalizeLocale } from './i18n.js';
 import { DEFAULT_GAME_SYSTEM, VALID_GAME_SYSTEMS, getSystemProfile } from './systems/index.js';
 import { isRecord } from './utils.js';
@@ -24,6 +31,10 @@ export function createDefaultConfig(gameSystem = DEFAULT_GAME_SYSTEM) {
     healthBar: VALID_HEALTH_BARS[0],
     language: DEFAULT_LOCALE,
     showReadyMessage: false,
+    triggers: true,
+    triggersLastOut: true,
+    exhaustionRules: EXHAUSTION_RULES_2024,
+    exhaustionHomebrew: '',
     markers: { ...profile.DEFAULT_MARKERS },
   };
 }
@@ -37,6 +48,14 @@ export const BOOLEAN_SETTINGS = [
   'enablePostApplyMacroButtons',
   'moveDefeatedNpcsToMap',
   'showReadyMessage',
+  'triggers',
+  'triggersLastOut',
+];
+
+// One-Click settings that take one of a list of values, with that list.
+const CHOICE_SETTINGS = [
+  ['healthBar', VALID_HEALTH_BARS],
+  ['exhaustionRules', VALID_EXHAUSTION_RULES],
 ];
 
 /**
@@ -51,6 +70,8 @@ export function createRuntimeState() {
     previousTokenIds: [],
     previousMisplacedConditionIds: [],
     lastApplyPayloads: {},
+    hiddenSavedRows: {},
+    promotedSavedRows: {},
   };
 }
 
@@ -112,6 +133,10 @@ export function ensureState() {
     trackerState.actorOverrides.tokens = {};
   }
 
+  if (!isRecord(trackerState.triggers)) {
+    trackerState.triggers = createTriggerState();
+  }
+
   return trackerState;
 }
 
@@ -144,8 +169,31 @@ export function mergeConfig(config) {
       ? nextConfig.healthBar
       : defaults.healthBar,
     language: normalizeLocale(nextConfig.language) || defaults.language,
+    exhaustionRules: VALID_EXHAUSTION_RULES.includes(nextConfig.exhaustionRules)
+      ? nextConfig.exhaustionRules
+      : defaults.exhaustionRules,
+    exhaustionHomebrew:
+      typeof nextConfig.exhaustionHomebrew === 'string' ? nextConfig.exhaustionHomebrew : '',
     markers: { ...defaults.markers, ...markers },
   };
+}
+
+/**
+ * Creates the cache of the triggers read from the Triggers handout.
+ *
+ * @returns {object} Empty trigger state.
+ */
+export function createTriggerState() {
+  return { handoutId: '', blocks: [], errors: [], refused: '' };
+}
+
+/**
+ * Returns the cached triggers (see triggers.js).
+ *
+ * @returns {object} Trigger state.
+ */
+export function getTriggerState() {
+  return ensureState().triggers;
 }
 
 /**
@@ -167,6 +215,27 @@ export function setConfig(config) {
   const trackerState = ensureState();
   trackerState.config = mergeConfig(config);
   return trackerState.config;
+}
+
+/**
+ * Applies the One-Click marker options that changed.
+ *
+ * @param {object} nextConfig Config being built (changed in place).
+ * @param {object} options One-Click options.
+ * @param {(key: string) => boolean} changed Whether an option changed.
+ * @returns {void}
+ */
+function applyMarkerOptions(nextConfig, options, changed) {
+  const profile = getSystemProfile(nextConfig.gameSystem);
+  for (const condition of Object.keys(profile.DEFAULT_MARKERS)) {
+    const key = getMarkerOptionKey(options, condition);
+    if (key && changed(key)) {
+      nextConfig.markers[condition] = parseMarkerOption(
+        options[key],
+        nextConfig.markers[condition]
+      );
+    }
+  }
 }
 
 /**
@@ -205,8 +274,10 @@ export function applyGlobalConfig() {
     }
   }
 
-  if (changed('healthBar') && VALID_HEALTH_BARS.includes(options.healthBar)) {
-    nextConfig.healthBar = options.healthBar;
+  for (const [key, valid] of CHOICE_SETTINGS) {
+    if (changed(key) && valid.includes(options[key])) {
+      nextConfig[key] = options[key];
+    }
   }
 
   const language = changed('language') ? normalizeLocale(options.language) : '';
@@ -214,16 +285,7 @@ export function applyGlobalConfig() {
     nextConfig.language = language;
   }
 
-  const profile = getSystemProfile(nextConfig.gameSystem);
-  for (const condition of Object.keys(profile.DEFAULT_MARKERS)) {
-    const key = getMarkerOptionKey(options, condition);
-    if (key && changed(key)) {
-      nextConfig.markers[condition] = parseMarkerOption(
-        options[key],
-        nextConfig.markers[condition]
-      );
-    }
-  }
+  applyMarkerOptions(nextConfig, options, changed);
 
   notices.useroptions = { ...applied, ...options };
   return setConfig(nextConfig);
@@ -510,6 +572,20 @@ export function setLastApplyPayload(playerId, payload) {
     runtime.lastApplyPayloads = {};
   }
   runtime.lastApplyPayloads[playerId] = isRecord(payload) ? payload : null;
+}
+
+/**
+ * Returns a runtime map, creating it when an older state lacks it.
+ *
+ * @param {'hiddenSavedRows'|'promotedSavedRows'} key Runtime key.
+ * @returns {object} The map.
+ */
+export function getRuntimeMap(key) {
+  const runtime = ensureState().runtime;
+  if (!isRecord(runtime[key])) {
+    runtime[key] = {};
+  }
+  return runtime[key];
 }
 
 /**

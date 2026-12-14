@@ -6,7 +6,7 @@ import {
 } from './constants.js';
 import { t } from './i18n.js';
 import { getConfig } from './state.js';
-import { normalizeKey, toText } from './utils.js';
+import { getGraphicToken, getTokenName, normalizeKey, toText } from './utils.js';
 
 /**
  * Parses a duration label into a stored duration object.
@@ -174,4 +174,26 @@ export function validDuration(duration) {
  */
 export function invalidDuration(message) {
   return { valid: false, message };
+}
+
+/**
+ * Formats a stored duration for chat.
+ *
+ * @param {object} duration Stored duration.
+ * @param {string} [locale] Output locale.
+ * @returns {string} Human-readable duration.
+ */
+export function formatDuration(duration, locale) {
+  if (!duration || duration.type === DURATION_UNTIL_REMOVED) {
+    return t('ui.dur.untilRemovedDisplay', locale);
+  }
+
+  if (duration.type === DURATION_TURN_START) {
+    const anchorToken = getGraphicToken(duration.anchor);
+    return anchorToken
+      ? t('ui.dur.untilTurnStart', locale, { name: getTokenName(anchorToken) })
+      : t('ui.dur.untilTurnStartUnknown', locale);
+  }
+
+  return t('ui.dur.turnsRemaining', locale, { n: duration.remaining });
 }

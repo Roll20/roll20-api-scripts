@@ -374,11 +374,13 @@ export function validateMarkerConfig(condition, marker) {
 export function validateBoolean(value) {
   const locale = getConfig().language;
   const text = toText(value).toLowerCase();
-  if (!BOOLEAN_TEXT.has(text)) {
+  const onOff = { on: 'true', off: 'false' };
+  const word = onOff[text] || text;
+  if (!BOOLEAN_TEXT.has(word)) {
     return invalid(t('ui.msg.expectedBoolean', locale));
   }
 
-  return { valid: true, value: text === 'true' };
+  return { valid: true, value: word === 'true' };
 }
 
 /**

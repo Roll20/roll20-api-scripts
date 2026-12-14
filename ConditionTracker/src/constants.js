@@ -38,11 +38,15 @@ export const HANDOUT_ICON = HANDOUT_ICON_PATH
 
 export const STATE_KEY = SCRIPT_NAME.replaceAll(/\s+/g, '');
 export const HANDOUT_NAME = `${SCRIPT_NAME} — Help & Reference`;
+// The handout that holds the GM's trigger commands. Its name stays in English
+// in every language so that changing the language never loses it.
+export const TRIGGERS_HANDOUT_NAME = `${SCRIPT_NAME}: Triggers`;
 export const MACRO_NAME = `${STATE_KEY}Wizard`;
 export const MACRO_NAME_MULTI_TARGET = `${STATE_KEY}MultiTarget`;
 export const MACRO_NAME_REPORT_TOKEN = `${STATE_KEY}ReportToken`;
 export const COMMAND = '!condition-tracker';
 export const COMMAND_HELP = `${COMMAND} --help`;
+export const COMMAND_TRIGGERS = `${COMMAND} --triggers`;
 export const COMMAND_PROMPT = `${COMMAND} --prompt`;
 export const COMMAND_MULTI_TARGET = `${COMMAND} --multi-target`;
 export const COMMAND_REPORT_TOKEN = `${COMMAND} --report-token`;
@@ -79,6 +83,33 @@ export const SAVED_SNOOZE_COMBAT = 'combat';
 export const VALID_SNOOZE_SCOPES = Object.freeze(
   new Set([SAVED_SNOOZE_TURN, SAVED_SNOOZE_ROUNDS, SAVED_SNOOZE_COMBAT])
 );
+
+// Saved Effects: where an effect belongs. A character's effect follows every
+// token of that character; a token's stays with that one token.
+export const SAVED_SCOPE_TOKEN = 'token';
+export const SAVED_SCOPE_CHARACTER = 'character';
+export const VALID_SAVED_SCOPES = Object.freeze(
+  new Set([SAVED_SCOPE_TOKEN, SAVED_SCOPE_CHARACTER])
+);
+// Bucket keys of character-scoped saved effects start with this.
+export const SAVED_CHARACTER_PREFIX = 'char:';
+
+// Exhaustion: a levelled Saved Effect in D&D 5e.
+export const CONDITION_EXHAUSTION = 'Exhaustion';
+export const EXHAUSTION_MAX_LEVEL = 6;
+export const EXHAUSTION_RULES_2014 = '2014';
+export const EXHAUSTION_RULES_2024 = '2024';
+export const EXHAUSTION_RULES_HOMEBREW = 'homebrew';
+export const VALID_EXHAUSTION_RULES = Object.freeze([
+  EXHAUSTION_RULES_2024,
+  EXHAUSTION_RULES_2014,
+  EXHAUSTION_RULES_HOMEBREW,
+]);
+
+// Triggers: how deep one trigger may set off others before they are stopped.
+export const MAX_TRIGGER_DEPTH = 3;
+// How long after a trigger's commands are sent a change counts as caused by them.
+export const TRIGGER_CHAIN_MS = 3000;
 
 // Canonical custom-effect-type keys — stable across all game systems.
 // System profiles choose which subset to surface in the wizard UI.
