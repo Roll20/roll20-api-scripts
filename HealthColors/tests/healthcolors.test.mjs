@@ -22,13 +22,15 @@ test('ready sets up state, the default FX and the Help handout', async () => {
   g.stop();
 });
 
-test('losing HP colours Aura 1 by health and plays the hurt effect', async () => {
+test('losing HP colours Aura 1 by health and plays the hurt effect, leaving the tint alone', async () => {
   const g = await game();
+  // A tint from the GM or another Mod, such as a Condition Tracker trigger through TokenMod
+  g.gob.token.set('tint_color', '#8b5a2b');
   await g.change(g.gob.token, { bar1_value: '5' });
   const t = g.gob.token;
   assert.equal(t.get('aura1_color'), '#ffff00');
   assert.equal(t.get('aura1_radius'), 0.35);
-  assert.equal(t.get('tint_color'), 'transparent');
+  assert.equal(t.get('tint_color'), '#8b5a2b');
   assert.equal(g.fx.length, 1);
   g.stop();
 });

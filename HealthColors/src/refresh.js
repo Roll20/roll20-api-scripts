@@ -1,6 +1,6 @@
 import { gmLine, gmWhisper } from './chat.js';
 import { handleToken } from './health.js';
-import { releaseAura1 } from './tokens.js';
+import { releaseAura1, releaseTint } from './tokens.js';
 import { rich, tr } from './text.js';
 import { deepClone, escapeForChat } from './utils.js';
 
@@ -8,8 +8,8 @@ import { deepClone, escapeForChat } from './utils.js';
  * Handles the visual transition when switching between aura and tint modes.
  * Processes every token in a single drain queue pass: when switching to tint mode
  * it releases aura1 on each token (see releaseAura1) before re-evaluating health, ensuring no stale
- * HC-set aura rings remain. When switching to aura mode it re-evaluates health
- * directly so tokenSet clears the tint and applies the aura ring in one step.
+ * HC-set aura rings remain. When switching to aura mode it clears the tint HealthColors
+ * set, then re-evaluates health so tokenSet applies the aura ring.
  *
  * @param {boolean} toTint - True when switching into tint mode, false when switching out.
  */
@@ -23,6 +23,7 @@ export function modeSwitch(toTint) {
     const token = workQueue.shift();
     if (!token) return;
     if (toTint) releaseAura1(token);
+    else releaseTint(token);
     const prev = deepClone(token);
     handleToken(token, prev, 'YES');
     setTimeout(drainQueue, 0);

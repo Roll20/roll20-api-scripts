@@ -2,18 +2,16 @@ import { DEFAULTS } from './defaults.js';
 import { normalizeShape, resolveAura1Shape, withAuraOpacity } from './shapes.js';
 
 /**
- * Hard-clears all health-indicator visual settings (aura/tint).
- * Used for dead tokens or when the script/aura is disabled for a type.
+ * Clears the health indicator HealthColors draws: the tint in tint mode, Aura 1 in aura mode.
+ * Used for dead tokens or when the script/aura is disabled for a type. The other one is left
+ * alone, so a tint set by the GM or another Mod (such as a TokenMod trigger from Condition
+ * Tracker) survives in aura mode.
  *
  * @param {object} obj - Roll20 token graphic object.
  */
 export function clearAuras(obj) {
-  const changes = { tint_color: 'transparent' };
-  if (!state.HealthColors.auraTint) {
-    changes.aura1_color = 'transparent';
-    changes.aura1_radius = 0;
-  }
-  obj.set(changes);
+  if (state.HealthColors.auraTint) obj.set({ tint_color: 'transparent' });
+  else obj.set({ aura1_color: 'transparent', aura1_radius: 0 });
 }
 /**
  * Applies a health color to a token via aura or tint depending on configuration.
@@ -32,7 +30,6 @@ export function tokenSet(obj, sizeSet, markerColor) {
     return;
   }
   const changes = {
-    tint_color: 'transparent',
     aura1_radius: sizeSet,
     aura1_color: withAuraOpacity(markerColor),
     showplayers_aura1: true,
@@ -41,6 +38,14 @@ export function tokenSet(obj, sizeSet, markerColor) {
   const shape = resolveAura1Shape(obj);
   if (shape) changes.aura1_options = shape;
   obj.set(changes);
+}
+/**
+ * Hands the tint back to the GM when the script stops managing it (switching to aura mode).
+ *
+ * @param {object} obj - Roll20 token graphic object.
+ */
+export function releaseTint(obj) {
+  obj.set({ tint_color: 'transparent' });
 }
 /**
  * Hands Aura 1 back to the GM when the script stops managing it (switching to tint mode):
