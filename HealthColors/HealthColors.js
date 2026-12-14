@@ -4,16 +4,16 @@
  * ------------------------------------------------
  * Name: HealthColors (One-Click: Aura/Tint HealthColors)
  * Script: HealthColors.js
- * Version: 2.6.0
- * Built: 2026-12-12T13:21:34.035Z
+ * Version: 2.6.1
+ * Built: 2026-12-14T14:07:54.813Z
  */
 const HealthColorsMod = (() => {
   'use strict';
 
   // Build-time placeholders replaced by rollup.config.js inject-build-metadata plugin.
   const SCRIPT_NAME = 'HealthColors';
-  const VERSION = '2.6.0';
-  const UPDATED = '2026-12-12T13:21:34.035Z';
+  const VERSION = '2.6.1';
+  const UPDATED = '2026-12-14T14:07:54.813Z';
 
   /** State shape version: a different value wipes state.HealthColors on load. */
   const SCHEMA_VERSION = '1.1.0';
@@ -15957,18 +15957,16 @@ const HealthColorsMod = (() => {
   }
 
   /**
-   * Hard-clears all health-indicator visual settings (aura/tint).
-   * Used for dead tokens or when the script/aura is disabled for a type.
+   * Clears the health indicator HealthColors draws: the tint in tint mode, Aura 1 in aura mode.
+   * Used for dead tokens or when the script/aura is disabled for a type. The other one is left
+   * alone, so a tint set by the GM or another Mod (such as a TokenMod trigger from Condition
+   * Tracker) survives in aura mode.
    *
    * @param {object} obj - Roll20 token graphic object.
    */
   function clearAuras(obj) {
-    const changes = { tint_color: 'transparent' };
-    if (!state.HealthColors.auraTint) {
-      changes.aura1_color = 'transparent';
-      changes.aura1_radius = 0;
-    }
-    obj.set(changes);
+    if (state.HealthColors.auraTint) obj.set({ tint_color: 'transparent' });
+    else obj.set({ aura1_color: 'transparent', aura1_radius: 0 });
   }
   /**
    * Applies a health color to a token via aura or tint depending on configuration.
@@ -15987,7 +15985,6 @@ const HealthColorsMod = (() => {
       return;
     }
     const changes = {
-      tint_color: 'transparent',
       aura1_radius: sizeSet,
       aura1_color: withAuraOpacity(markerColor),
       showplayers_aura1: true,
@@ -15996,6 +15993,23 @@ const HealthColorsMod = (() => {
     const shape = resolveAura1Shape(obj);
     if (shape) changes.aura1_options = shape;
     obj.set(changes);
+  }
+  /**
+   * Hands the tint back to the GM when the script stops managing it (switching to aura mode).
+   *
+   * @param {object} obj - Roll20 token graphic object.
+   */
+  function releaseTint(obj) {
+    obj.set({ tint_color: 'transparent' });
+  }
+  /**
+   * Takes HealthColors' colour off a token: the tint in tint mode, Aura 1 in aura mode.
+   *
+   * @param {object} obj - Roll20 token graphic object.
+   */
+  function releaseColours(obj) {
+    if (state.HealthColors.auraTint) releaseTint(obj);
+    else releaseAura1(obj);
   }
   /**
    * Hands Aura 1 back to the GM when the script stops managing it (switching to tint mode):
@@ -16028,8 +16042,8 @@ const HealthColorsMod = (() => {
    * Handles the visual transition when switching between aura and tint modes.
    * Processes every token in a single drain queue pass: when switching to tint mode
    * it releases aura1 on each token (see releaseAura1) before re-evaluating health, ensuring no stale
-   * HC-set aura rings remain. When switching to aura mode it re-evaluates health
-   * directly so tokenSet clears the tint and applies the aura ring in one step.
+   * HC-set aura rings remain. When switching to aura mode it clears the tint HealthColors
+   * set, then re-evaluates health so tokenSet applies the aura ring.
    *
    * @param {boolean} toTint - True when switching into tint mode, false when switching out.
    */
@@ -16043,6 +16057,7 @@ const HealthColorsMod = (() => {
       const token = workQueue.shift();
       if (!token) return;
       if (toTint) releaseAura1(token);
+      else releaseTint(token);
       const prev = deepClone(token);
       handleToken(token, prev, 'YES');
       setTimeout(drainQueue, 0);
@@ -16052,7 +16067,8 @@ const HealthColorsMod = (() => {
   /**
    * Forces a re-evaluation of every token on the objects layer,
    * processing them one at a time via a setTimeout drain queue to avoid
-   * blocking the Roll20 sandbox event loop.
+   * blocking the Roll20 sandbox event loop. While HealthColors is off it takes its colours
+   * off every token instead, so turning it off and refreshing leaves the tokens plain.
    */
   function menuForceUpdate() {
     const workQueue = findObjs({
@@ -16061,11 +16077,12 @@ const HealthColorsMod = (() => {
       layer: 'objects',
     });
     gmLine(rich('refresh.start', { count: workQueue.length }));
+    const enabled = state.HealthColors.auraColorOn === true;
     const drainQueue = () => {
       const token = workQueue.shift();
       if (token) {
-        const prev = deepClone(token);
-        handleToken(token, prev, 'YES');
+        if (enabled) handleToken(token, deepClone(token), 'YES');
+        else releaseColours(token);
         setTimeout(drainQueue, 0);
       } else {
         gmLine(rich('refresh.done'));
@@ -16543,7 +16560,7 @@ const HealthColorsMod = (() => {
     // Reconcile visual changes even when HP, size and bar linkage stayed the same.
     const indicatorKeys = state.HealthColors.auraTint
       ? ['tint_color']
-      : ['aura1_radius', 'aura1_color', 'aura1_options', 'aura1_square', 'showplayers_aura1', 'tint_color'];
+      : ['aura1_radius', 'aura1_color', 'aura1_options', 'aura1_square', 'showplayers_aura1'];
     const indicatorChanged = indicatorKeys.some(
       (key) => String(getPrevBarValue(prev, key) ?? '') !== String(obj.get(key) ?? ''),
     );
@@ -18092,12 +18109,15 @@ const HealthColorsMod = (() => {
         modeSwitch(s.auraTint);
         return { handled: true, earlyReturn: false };
       },
+      // Turning it on or off repaints every token, so none keeps a colour from before
       ON: () => {
         s.auraColorOn = true;
+        menuForceUpdate();
         return { handled: true, earlyReturn: false };
       },
       OFF: () => {
         s.auraColorOn = false;
+        menuForceUpdate();
         return { handled: true, earlyReturn: false };
       },
       BAR: () => {
