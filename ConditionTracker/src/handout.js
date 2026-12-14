@@ -37,6 +37,8 @@ const STYLE = {
   h1: `color:${COLOR_HEADER_TEXT};margin:0;font-size:1.8em;letter-spacing:0.05em;`,
   subtitle: `color:${COLOR_MUTED};margin:4px 0 0 0;font-size:0.9em;`,
   h2: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:18px 0 8px 0;font-size:1.25em;`,
+  h3: `color:${COLOR_HEADER_TEXT};margin:12px 0 6px 0;font-size:1.05em;`,
+  example: `font-family:monospace;direction:ltr;unicode-bidi:embed;text-align:left;color:${COLOR_CODE};background-color:${ROW_EVEN};padding:8px 10px;border-radius:4px;margin:0 0 8px 0;`,
   h2first: `color:${COLOR_ACCENT};border-bottom:1px solid ${COLOR_BORDER};padding-bottom:3px;margin:0 0 8px 0;font-size:1.25em;`,
   body: `color:${COLOR_TEXT};line-height:1.6;margin-top:0;`,
   intro: `color:${COLOR_MUTED};font-size:0.9em;margin-top:0;`,
@@ -360,6 +362,59 @@ function buildDurationOptionsSection(hs, hr, locale) {
 }
 
 /**
+ * Builds the saved effects section: visibility, scope, combat rows,
+ * Exhaustion, commands and reminders.
+ *
+ * @param {(key: string) => string} hs Handout string lookup.
+ * @param {(key: string) => *} hr Handout raw value lookup.
+ * @param {string} locale Locale code.
+ * @returns {string} Section HTML.
+ */
+function buildSavedEffectsSection(hs, hr, locale) {
+  const h3 = (key) => `<h3 style="${STYLE.h3}">${hs(key)}</h3>`;
+  const para = (key) => `<p style="${STYLE.body}">${hs(key)}</p>`;
+  return `<h2 style="${STYLE.h2}">${hs('savedEffects.heading')}</h2>
+    ${para('savedEffects.intro')}
+    ${h3('savedEffects.visibility.heading')}
+    ${buildTable([hs('configuration.colValues'), hs('configuration.colDesc')], hr('savedEffects.visibility.rows'), ['20%'], locale)}
+    ${h3('savedEffects.scope.heading')}
+    ${buildTable([hs('configuration.colValues'), hs('configuration.colDesc')], hr('savedEffects.scope.rows'), ['20%'], locale)}
+    ${h3('savedEffects.combat.heading')}
+    ${para('savedEffects.combat.body')}
+    ${h3('savedEffects.exhaustion.heading')}
+    ${para('savedEffects.exhaustion.body')}
+    ${h3('savedEffects.commands.heading')}
+    <p style="${STYLE.intro}">${hs('savedEffects.commands.intro')}</p>
+    ${buildQuickStartTable(hs('quickStart.colCommand'), hs('quickStart.colDesc'), hr('savedEffects.commands.rows'), locale)}
+    ${h3('savedEffects.reminders.heading')}
+    ${para('savedEffects.reminders.body')}`;
+}
+
+/**
+ * Builds the triggers section: an example block, what its lines mean, the
+ * placeholders and the rules triggers follow.
+ *
+ * @param {(key: string) => string} hs Handout string lookup.
+ * @param {(key: string) => *} hr Handout raw value lookup.
+ * @param {string} locale Locale code.
+ * @returns {string} Section HTML.
+ */
+function buildTriggersSection(hs, hr, locale) {
+  const example = hr('triggers.example.lines')
+    .map((line) => escapeHtml(line))
+    .join('<br>');
+  const columns = [hs('triggers.colLine'), hs('triggers.colMeaning')];
+  return `<h2 style="${STYLE.h2}">${hs('triggers.heading')}</h2>
+    <p style="${STYLE.body}">${hs('triggers.intro')}</p>
+    <h3 style="${STYLE.h3}">${hs('triggers.example.heading')}</h3>
+    <p style="${STYLE.example}">${example}</p>
+    ${buildTable(columns, hr('triggers.rows'), ['30%'], locale)}
+    <h3 style="${STYLE.h3}">${hs('triggers.placeholders.heading')}</h3>
+    ${buildTable(columns, hr('triggers.placeholders.rows'), ['40%'], locale)}
+    <p style="${STYLE.intro}">${hs('triggers.notes')}</p>`;
+}
+
+/**
  * Builds the configuration section.
  *
  * @param {(key: string) => string} hs Handout string lookup.
@@ -512,6 +567,10 @@ function buildHandoutHtml(locale) {
 
   const durationOpts = buildDurationOptionsSection(hs, hr, lang);
 
+  const savedEffects = buildSavedEffectsSection(hs, hr, lang);
+
+  const triggers = buildTriggersSection(hs, hr, lang);
+
   const configSection = buildConfigurationSection(hs, hr, lang);
 
   const gameSystems = `
@@ -540,7 +599,7 @@ function buildHandoutHtml(locale) {
 
   const html = `<div style="${STYLE.outer}${directionStyle}">
     ${handoutHeader(SCRIPT_NAME, `${hs('versionLabel')} ${version} • ${hs('subtitle')}`)}
-    ${overview}${quickStart}${examples}${commandsRef}${standardConds}${customEffects}${durationOpts}${configSection}${gameSystems}${modApi}${availableLocales}${markers}${footer}
+    ${overview}${quickStart}${examples}${commandsRef}${standardConds}${customEffects}${durationOpts}${savedEffects}${triggers}${configSection}${gameSystems}${modApi}${availableLocales}${markers}${footer}
   </div>`;
   return isRtlLocale(lang) ? commandsLeftToRight(html) : html;
 }
