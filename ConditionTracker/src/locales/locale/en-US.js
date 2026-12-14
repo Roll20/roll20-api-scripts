@@ -1204,7 +1204,7 @@ const TRANSLATION = {
         ],
       },
       notes:
-        'Only API commands (lines starting with !) are sent. The handout is not read while players can see or edit it. Applying the same condition again sends nothing. With triggersLastOut on, the end lines wait until the last of the same condition on a creature ends. A chain of triggers that set off further triggers stops after 3 steps.',
+        "Only API commands (lines starting with !) are sent. The handout is not read while players can see or edit it. Applying the same condition again sends nothing. With triggersLastOut on, the end lines wait until the last of the same condition on a creature ends. A chain of triggers that set off further triggers stops after 3 steps. HealthColors in tint mode paints over a trigger's tint: use Aura 2 instead (aura2_radius and aura2_color), which HealthColors never touches.",
     },
     actorClassification: {
       heading: 'Actor Classification',

@@ -355,6 +355,7 @@ Rules triggers follow:
 - With `triggersLastOut` on, end lines wait until the last of the same condition on a creature ends.
 - A chain of triggers that set off further triggers stops after 3 steps, and the GM is told.
 - `--config triggers off` stops all of them.
+- **HealthColors** colours tokens by health. In aura mode (2.6.1 or later) it leaves the tint alone, so tint triggers work beside it. In tint mode it owns the tint and paints over a trigger's tint: use Aura 2 instead (`--set aura2_radius|1 aura2_color|#996633`), which HealthColors never touches.
 
 ## Supported Game Systems
 
