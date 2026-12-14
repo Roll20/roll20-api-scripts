@@ -607,10 +607,10 @@ const TRANSLATION = {
       savedEffectRecovered: 'Saved effect ended: the creature recovered.',
       savedInvalidLevel: 'Give a level from 1 to 6, or +1 or -1 to change it.',
       savedInvalidScope:
-        'Scope must be character or token. Character scope needs a token that represents a character.',
+        'Scope must be --scope character or --scope token. --scope character needs a token that represents a character.',
       savedLevelChanged: '{name} already had this effect, so its level went up: {label}.',
       savedNotLevelled: 'This saved effect has no level.',
-      savedTokenGone: 'Its token no longer exists, so it cannot be moved to token scope.',
+      savedTokenGone: 'Its token no longer exists, so it cannot be moved to --scope token.',
     },
     removal: {
       conditionField: 'Condition',
