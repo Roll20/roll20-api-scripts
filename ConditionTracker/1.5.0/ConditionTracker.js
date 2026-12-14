@@ -5,7 +5,7 @@
  * Name: Condition Tracker
  * Script: ConditionTracker.js
  * Version: 1.5.0
- * Built: 2026-12-14T12:34:19.899Z
+ * Built: 2026-12-14T17:15:57.424Z
  */
 const ConditionTrackerMod = (() => {
   'use strict';
@@ -256,7 +256,7 @@ const ConditionTrackerMod = (() => {
 
   const SCRIPT_NAME = 'Condition Tracker';
   const SCRIPT_VERSION = '1.5.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-14T12:34:19.899Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-14T17:15:57.424Z';
 
   // House colours shared by MidNiteShadow7's Mods (see GMEyesOnly): the same
   // dark slate card, header, border and text everywhere; only the accent and
@@ -8267,7 +8267,7 @@ const ConditionTrackerMod = (() => {
           ],
         },
         notes:
-          'Only API commands (lines starting with !) are sent. The handout is not read while players can see or edit it. Applying the same condition again sends nothing. With triggersLastOut on, the end lines wait until the last of the same condition on a creature ends. A chain of triggers that set off further triggers stops after 3 steps.',
+          "Only API commands (lines starting with !) are sent. The handout is not read while players can see or edit it. Applying the same condition again sends nothing. With triggersLastOut on, the end lines wait until the last of the same condition on a creature ends. A chain of triggers that set off further triggers stops after 3 steps. HealthColors in tint mode paints over a trigger's tint: use Aura 2 instead (aura2_radius and aura2_color), which HealthColors never touches.",
       },
       actorClassification: {
         heading: 'Actor Classification',
@@ -29215,6 +29215,7 @@ const ConditionTrackerMod = (() => {
       Ability: 'fist',
       Advantage: 'three-leaves',
       Disadvantage: 'broken-heart',
+      Exhaustion: 'snail',
     }),
 
     CUSTOM_EFFECT_TYPES: Object.freeze(['Spell', 'Ability', 'Advantage', 'Disadvantage', 'Other']),
@@ -39303,7 +39304,10 @@ const ConditionTrackerMod = (() => {
     if (!token) return { error: t('ui.msg.tokenNotFound', locale) };
     const condition = savedCondition(spec.condition);
     if (!condition) return { error: t('ui.msg.invalidCondition', locale) };
-    const visibility = toText(spec.visibility) || SAVED_VISIBILITY_GM;
+    // Exhaustion is plain to see at the table, so it is public unless the GM says otherwise
+    const visibility =
+      toText(spec.visibility) ||
+      (condition === CONDITION_EXHAUSTION ? SAVED_VISIBILITY_PUBLIC : SAVED_VISIBILITY_GM);
     if (!VALID_SAVED_VISIBILITIES.has(visibility)) {
       return { error: t('ui.msg.savedInvalidVisibility', locale) };
     }
@@ -43615,7 +43619,8 @@ const ConditionTrackerMod = (() => {
             })
           ),
         ],
-        ['', buildButtonGrid(buttons, 2)],
+        // Stacked: the Value column is too narrow for two buttons side by side
+        ['', buildButtonGrid(buttons, 1)],
       ]
     );
   }
@@ -44163,7 +44168,7 @@ const ConditionTrackerMod = (() => {
     }
     removeTokenRow(tokenId);
     syncSavedEffects();
-    token.set('layer', 'map');
+    moveToMapLayer(token);
     whisperGms(t('ui.title.npcDefeated', locale, { name: targetName }), [
       t('ui.msg.npcDefeatedAuto', locale, {
         name: targetName,
@@ -44258,6 +44263,18 @@ const ConditionTrackerMod = (() => {
   }
 
   /**
+   * Puts a token on the map layer, in front of the page's own map images.
+   * Without toFront it lands behind the background and looks as if it had gone.
+   *
+   * @param {object} token Roll20 graphic object.
+   * @returns {void}
+   */
+  function moveToMapLayer(token) {
+    token.set('layer', 'map');
+    if (typeof toFront === 'function') toFront(token);
+  }
+
+  /**
    * Moves a token to the map layer so it stays visible but is no longer interactive.
    *
    * @param {string} playerId GM player id.
@@ -44273,7 +44290,7 @@ const ConditionTrackerMod = (() => {
     }
 
     const targetName = getTokenName(token);
-    token.set('layer', 'map');
+    moveToMapLayer(token);
     whisper(playerId, t('ui.title.tokenMoved', locale), [
       t('ui.msg.tokenMoved', locale, { name: targetName }),
     ]);
