@@ -69,6 +69,8 @@ test('an NPC at 0 HP can be taken out of the Turn Tracker and moved to the map l
   assert.ok(!g.turnorder().some((r) => r.id === g.gob.token.id));
   await g.command(`${C} --zero-hp-to-map ${g.gob.token.id}`);
   assert.equal(g.gob.token.attrs.layer, 'map');
+  // In front of the map images, or it hides behind the page background
+  assert.ok(g.fronted.includes(g.gob.token.id));
 });
 
 test('deleting a token removes the conditions it is part of', async () => {
@@ -141,6 +143,7 @@ test('with moveDefeatedNpcsToMap on, an NPC at 0 HP leaves the Turn Tracker and 
   const before = g.chat.length;
   await g.edit(g.gob.token, { bar1_value: 0 });
   assert.equal(g.gob.token.attrs.layer, 'map');
+  assert.ok(g.fronted.includes(g.gob.token.id));
   assert.ok(!g.turnorder().some((r) => r.id === g.gob.token.id));
   assert.equal(g.ctState().active.length, 0);
   const said = g.chatSince(before);

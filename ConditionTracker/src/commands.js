@@ -3130,7 +3130,7 @@ function defeatNpc(token, targetName) {
   }
   removeTokenRow(tokenId);
   syncSavedEffects();
-  token.set('layer', 'map');
+  moveToMapLayer(token);
   whisperGms(t('ui.title.npcDefeated', locale, { name: targetName }), [
     t('ui.msg.npcDefeatedAuto', locale, { name: targetName, count: active.length }),
     buildButton(
@@ -3222,6 +3222,18 @@ export function handleZeroHpRemoveFromTurnOrder(playerId, tokenId) {
 }
 
 /**
+/**
+ * Puts a token on the map layer, in front of the page's own map images.
+ * Without toFront it lands behind the background and looks as if it had gone.
+ *
+ * @param {object} token Roll20 graphic object.
+ * @returns {void}
+ */
+function moveToMapLayer(token) {
+  token.set('layer', 'map');
+  if (typeof toFront === 'function') toFront(token);
+}
+
  * Moves a token to the map layer so it stays visible but is no longer interactive.
  *
  * @param {string} playerId GM player id.
@@ -3237,7 +3249,7 @@ export function handleZeroHpToMapLayer(playerId, tokenId) {
   }
 
   const targetName = getTokenName(token);
-  token.set('layer', 'map');
+  moveToMapLayer(token);
   whisper(playerId, t('ui.title.tokenMoved', locale), [
     t('ui.msg.tokenMoved', locale, { name: targetName }),
   ]);

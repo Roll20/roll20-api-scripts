@@ -59,6 +59,7 @@ export function createSandbox({ state = {}, useroptions, setup } = {}) {
   const objects = new Map();
   const handlers = new Map();
   const chat = [];
+  const fronted = [];
   const logs = [];
 
   const fire = (event, ...args) => {
@@ -152,6 +153,7 @@ export function createSandbox({ state = {}, useroptions, setup } = {}) {
       chat.push({ who, text, options });
     },
     playerIsGM: (id) => objects.get(id)?.attrs.gm === true,
+    toFront: (obj) => fronted.push(obj.id),
     Campaign: () => campaign,
     getAttrByName: () => undefined,
     setTimeout,
@@ -162,6 +164,7 @@ export function createSandbox({ state = {}, useroptions, setup } = {}) {
 
   const api = {
     sandbox,
+    fronted,
     objects,
     chat,
     logs,

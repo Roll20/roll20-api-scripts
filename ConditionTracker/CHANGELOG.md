@@ -29,6 +29,7 @@ Condition Tracker can now run other Mods' commands when conditions start, change
 
 ### Fixed
 
+- A defeated NPC moved to the map layer, by **Move to Map Layer** or `moveDefeatedNpcsToMap`, now comes to the front of that layer. Before, it could land behind the page's map image and seem to vanish, as if it had gone to the GM layer.
 - A saved effect's `--marker` given when adding it is now kept.
 
 ## [1.4.0] - 2026-12-13
