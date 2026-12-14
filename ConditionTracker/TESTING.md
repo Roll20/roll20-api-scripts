@@ -143,8 +143,52 @@ This checklist validates `ConditionTracker.js` in a live Roll20 VTT game before 
    - Expected: GM reminder whisper appears for `gm`/`masked` effects with action buttons.
 7. Use snooze actions (turn, rounds, combat), then advance turns.
    - Expected: Reminders are suppressed for the selected scope and resume when scope expires or snooze is cleared.
-8. Delete a token that has only saved effects and no active tracked conditions.
-   - Expected: Its saved effects are removed immediately.
+8. Delete a token that has only token-scoped saved effects and no active tracked conditions.
+   - Expected: Its saved effects end immediately. Effects on its character stay.
+
+## Persistent Saved Effects
+
+1. Add a saved effect to a player character's token without `--scope`.
+   - Expected: The card shows it on the character. On an NPC's token it is on the token.
+2. With combat running, add a public effect to a creature in the Turn Tracker.
+   - Expected: A row appears under the creature and the GM is whispered a summary of the rows added.
+3. Empty the Turn Tracker, then add the creatures back.
+   - Expected: The rows leave with the combat and come back; the effect is unchanged. Rerolling initiative keeps one row per effect and token.
+4. Delete a saved effect's row by hand, change the Turn Tracker, then run `--saved sync`.
+   - Expected: The row stays away for the combat until Sync brings it back. No end trigger runs.
+5. Drop a character's token on another page and add it to the Turn Tracker.
+   - Expected: The character's effect comes with it.
+6. Add an effect with `--outside on --marker <marker>` outside combat.
+   - Expected: The marker goes on the token and comes off when the effect ends. A condition that uses the same marker keeps it.
+7. Add a GM-only effect with a marker.
+   - Expected: No row and no marker.
+8. In D&D 5e, add Exhaustion twice, then use `--saved level <id> -1` and `0`.
+   - Expected: One record, level 1 then 2, then 1; the row and a numbered marker show the level; the card shows the 2024 rules. Level 0 ends it as recovered.
+9. Set `--config exhaustionRules 2014`, then `homebrew` with `--config exhaustionHomebrew "Level {level}: ..."`.
+   - Expected: The card shows the matching rules.
+10. Restart the sandbox during combat.
+    - Expected: Still one row per effect and token.
+
+## Triggers
+
+1. Install, then open the **Condition Tracker: Triggers** handout.
+   - Expected: GM-only, with commented-out examples that do nothing.
+2. Run `!condition-tracker --triggers`, add a trigger for Prone with a start and an end line (for example `!token-mod --api-as {gm} --ids {target.token} --set tooltip|Prone`).
+   - Expected: The lines appear in the handout; applying and removing Prone runs them, with the placeholders filled in.
+3. Use **Test** on a selected token.
+   - Expected: The commands run on that token and the GM sees what was sent.
+4. Add `[Spell: Bless]` lines that tick Bless with ChatSetAttr, then cast Bless twice on one creature and end them one at a time.
+   - Expected: The box is ticked once and unticked when the second ends (`triggersLastOut`).
+5. Write a line that is not a trigger, an unknown condition and a chat line (not `!`).
+   - Expected: The GM is told each line and why it was not read.
+6. Share the handout with players.
+   - Expected: It is not read, and the GM is told why. Unshare it and the triggers work again.
+7. Delete a token with a condition whose end line needs `{target.token}`.
+   - Expected: That line is skipped and the GM is told; lines using `{target.char}` still run.
+8. Write a trigger that applies a condition which triggers again, in a loop.
+   - Expected: The chain stops after 3 steps and the GM is told once.
+9. Run `--config triggers off`.
+   - Expected: Nothing runs until it is turned on again.
 
 ## Config and Cleanup
 

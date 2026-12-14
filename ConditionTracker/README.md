@@ -12,7 +12,9 @@
 - Supports custom effect types: **Spell**, **Ability**, **Advantage**, **Disadvantage**, and **Other** (Booming Blade, Hunter's Mark, Hex, concentration effects, homebrew conditions, etc.).
 - Multi-target wizard (`--multi-target`): select tokens on the board before running the macro to apply a condition to all of them at once.
 - Token report (`--report-token`): select one or more tokens and receive a GM-only summary of conditions applied to and by each token.
-- Saved effects (`--saved`): manage persistent long-term effects (curses, diseases, hidden debuffs) with public, masked, and GM-only visibility.
+- Saved effects (`--saved`): manage persistent long-term effects (curses, diseases, poisons, exhaustion, hidden debuffs) with public, masked, and GM-only visibility. An effect stays on the character or on one token, comes into the Turn Tracker with its creature in combat, and can keep its marker on outside combat.
+- Exhaustion in D&D 5e: one levelled saved effect per creature, with the 2024, 2014 or your own homebrew rules for each level.
+- Triggers (`--triggers`): chat commands for other Mods, sent when a condition or saved effect starts, changes or ends. Tick Bless on a character sheet with ChatSetAttr, tint a token with TokenMod, or play a sound. They are kept in a GM-only handout and added with a wizard.
 - Adds custom Turn Tracker rows directly beneath the affected target token when possible.
 - Applies and safely removes configured token markers.
 - Refreshes an identical condition when it is re-applied, while allowing the same condition from different sources.
@@ -255,6 +257,10 @@ Use `!condition-tracker --config reset` to restore all configurable settings and
 | `healthBar`                   | `bar1_value` / `bar2_value` / `bar3_value` | Token bar to watch; when it reaches 0 the GM is prompted to clean up conditions                                                                                                                                                                                                                     |
 | `language`                    | Any supported locale                       | Output language for chat messages and the help handout                                                                                                                                                                                                                                              |
 | `showReadyMessage`            | `true` / `false`                           | Whisper a ready message with **Menu**, **Help** and **Settings** buttons each time the sandbox starts. Default: `false`. A welcome message shows once after installing either way.                                                                                                                  |
+| `triggers`                    | `true` / `false`                           | Send the commands in the Triggers handout when conditions start, change and end. Default: `true`.                                                                                                                                                                                                   |
+| `triggersLastOut`             | `true` / `false`                           | Send a condition's end lines only when the last of the same condition on that creature ends, so two Bless spells untick the box once. Default: `true`.                                                                                                                                              |
+| `exhaustionRules`             | `2024` / `2014` / `homebrew`               | The rules the saved-effect card shows for each level of Exhaustion (D&D 5e). Default: `2024`.                                                                                                                                                                                                       |
+| `exhaustionHomebrew`          | Text                                       | Your own Exhaustion rules when `exhaustionRules` is `homebrew`. `{level}` is replaced by the level.                                                                                                                                                                                                 |
 | `marker`                      | `<Condition>=<marker name>`                | Override the status marker for a specific condition (e.g. `marker Grappled=grab`)                                                                                                                                                                                                                   |
 | `marker-pick`                 | `<Condition>`                              | Open a visual marker picker for the given condition. Displays all campaign token markers as clickable icon buttons — click a button to set that marker for the condition.                                                                                                                           |
 | `marker-clear`                | `<Condition>`                              | Clear the status marker for the given condition, so it puts no marker on the token. Use `marker` or `marker-pick` to set it again.                                                                                                                                                                  |
@@ -276,15 +282,79 @@ Use `--lang <locale>` on any apply command to emit a second announcement in an a
 
 ## Saved Effects
 
-Saved effects let you track long-term status outside normal combat rows while still keeping a token-linked record.
+Saved effects keep long-term conditions outside the Turn Tracker: curses, diseases, poisons, exhaustion, hidden debuffs and anything else that lasts between sessions. They stay in script state until they are removed or recovered from.
 
-- `public`: full label is visible in Turn Tracker and public chat when promoted.
-- `masked`: a vague public label is visible; full details remain GM-only.
-- `gm`: no Turn Tracker row is created; reminders are whispered to the GM when that token reaches the top of initiative.
+Who can see an effect:
 
-Use `!condition-tracker --saved add` to create effects and `!condition-tracker --saved promote <saved_id> --visibility ...` to copy one into active tracking. Promotions copy saved effects; they do not remove the saved record.
+- `public`: its label shows in the Turn Tracker and in public chat.
+- `masked`: players see a vague public label; the details stay GM-only.
+- `gm`: no Turn Tracker row and no marker; the GM is reminded when the token reaches the top of initiative.
 
-Use `!condition-tracker --saved snooze ...` to suppress GM reminders for a turn, a number of rounds, or the current combat.
+Where an effect is kept (`--scope`):
+
+- `character`: on the character, so it follows the hero to every map and every new token. The default when a player controls the character.
+- `token`: on this token only, so creatures that share one sheet stay apart. The default for other creatures. The effect ends when its token is deleted.
+
+**In combat.** An effect set to show in combat (`--combat on`, the default for new effects) gets a row under each of its tokens whenever they are in the Turn Tracker. The rows go when the Turn Tracker is emptied; the effects stay, and come back with the next combat. The rows follow the creatures when the Turn Tracker is rerolled, reopened or the sandbox restarts. Delete a row by hand to hide that effect for the rest of the combat; `--saved sync` brings it back. The GM is whispered a summary when rows are added. Effects saved before 1.5.0 are not shown in combat until you turn it on, and `--saved party-combat on` turns it on for every player character's effects at once.
+
+**Outside combat.** `--outside on` keeps the effect's marker on its tokens between fights. A marker that a condition also needs stays until both have ended.
+
+**Exhaustion.** In D&D 5e, Exhaustion is a saved effect with a level from 1 to 6, one per creature: adding it again raises the level of the one there is. The card and the row show the level, and a marker set with `--marker` shows the level as a number. Set `exhaustionRules` to `2024` (the default), `2014` or `homebrew` to choose the rules the card shows. `--saved level <id> +1|-1|<n>` changes it, and level 0 ends it as recovered.
+
+| Command                                 | What it does                                                                                                                                                                                                                            |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--saved`                               | Show the saved effects of the selected token and its character.                                                                                                                                                                         |
+| `--saved add`                           | Add a saved effect with the wizard. Options: `--condition`, `--other`, `--visibility`, `--scope`, `--gm-label`, `--public-label`, `--summary`, `--recovery`, `--notes`, `--marker`, `--level`, `--combat on\|off`, `--outside on\|off`. |
+| `--saved edit <id>`                     | Change any of those options. Changing the text (`--other`) or level runs the change triggers.                                                                                                                                           |
+| `--saved recover <id>`                  | End an effect as recovered: cured, rested off or broken.                                                                                                                                                                                |
+| `--saved remove <id>`                   | End an effect as removed.                                                                                                                                                                                                               |
+| `--saved level <id> +1\|-1\|<n>`        | Change the level of Exhaustion.                                                                                                                                                                                                         |
+| `--saved announce <id>`                 | Tell the players about a public or masked effect, with its rules summary when it is public.                                                                                                                                             |
+| `--saved promote <id> --visibility ...` | Show the effect to the players in the Turn Tracker now, as public or masked, or mark it GM-only.                                                                                                                                        |
+| `--saved sync`                          | Bring the rows in the Turn Tracker up to date, rows deleted by hand included, and show what changed.                                                                                                                                    |
+| `--saved party-combat on\|off`          | Show every player character's saved effects in combat, or stop.                                                                                                                                                                         |
+| `--saved snooze <id> ...`               | Snooze the GM reminder for a turn, a number of rounds or the current combat.                                                                                                                                                            |
+
+## Triggers
+
+Triggers send chat commands to other Mods when a condition or saved effect starts, changes or ends. They live in the GM-only handout **Condition Tracker: Triggers**, which the Mod makes at start-up with commented-out examples. Open `!condition-tracker --triggers` to add, test and delete them with a wizard, or edit the handout yourself. The Mod reads the handout again whenever it changes.
+
+```text
+[Spell: Bless]
+start: !setattr --charid {target.char} --bless|1 --silent
+end: !setattr --charid {target.char} --bless|0 --silent
+
+[Prone]
+start: !token-mod --api-as {gm} --ids {target.token} --set tint_color|#996633
+end: !token-mod --api-as {gm} --ids {target.token} --set tint_color|transparent
+```
+
+| Line                          | Meaning                                                                            |
+| ----------------------------- | ---------------------------------------------------------------------------------- |
+| `[Prone]`                     | A condition by name, in any language Condition Tracker speaks.                     |
+| `[Spell: Bless]`              | A Spell, Ability or Other effect with this text.                                   |
+| `[*]`                         | Every condition.                                                                   |
+| `start:` / `change:` / `end:` | When the command runs. `change` is for a saved effect whose text or level changed. |
+| `# ...`                       | A note. Commented lines do nothing.                                                |
+
+| Placeholder                                      | Filled with                                                                                                                                                                          |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `{target.token}` `{target.char}` `{target.name}` | The creature with the condition: its token id, character id and name. The same for `source` and `subject`.                                                                           |
+| `{condition}` `{text}`                           | The condition, and the text of a Spell, Ability or Other effect.                                                                                                                     |
+| `{id}` `{reason}`                                | The condition id, and why it started, changed or ended: `applied`, `api`, `expired`, `removed`, `used`, `zeroHp`, `rowDeleted`, `tokenDeleted`, `cleanup`, `recovered` or `updated`. |
+| `{duration}` `{level}` `{previousLevel}`         | The duration, the level of Exhaustion, and its level before a change.                                                                                                                |
+| `{gm}`                                           | The GM's player id. TokenMod ignores `--ids` in a command from another Mod, so TokenMod lines need `--api-as {gm}`.                                                                  |
+
+Write placeholders in curly brackets, never as `@{...}` references, which Roll20 fills in as you type. A line whose placeholder is empty is not sent: when a token is deleted, lines that need `{target.token}` are skipped and the GM is told.
+
+Rules triggers follow:
+
+- Only API commands (lines starting with `!`) are sent, as the Mod.
+- The handout is not read while players can see or edit it. The GM is told why.
+- Applying the same condition again sends nothing: neither its end nor its start.
+- With `triggersLastOut` on, end lines wait until the last of the same condition on a creature ends.
+- A chain of triggers that set off further triggers stops after 3 steps, and the GM is told.
+- `--config triggers off` stops all of them.
 
 ## Supported Game Systems
 
@@ -433,13 +503,13 @@ Re-applying an identical effect refreshes it: the existing row is replaced and i
 
 `!condition-tracker --cleanup` removes state entries whose source or target token no longer exists, removes orphaned Turn Tracker rows created by Condition Tracker, reconciles active state with the current Turn Tracker, and removes unused markers where safe. Cleanup details are whispered to the GM.
 
-Token deletion is also handled proactively: when a tracked source or target token is deleted, related active conditions are immediately pruned from state, related custom Turn Tracker rows are removed, and any saved effects for that token are removed.
+Token deletion is also handled proactively: when a tracked source or target token is deleted, related active conditions are immediately pruned from state, related custom Turn Tracker rows are removed, and the saved effects kept on that token end. Saved effects kept on its character stay.
 
 When the configured health bar reaches 0 or below for a tracked target, all active conditions on that target are removed, public removal messages are announced, Turn Tracker rows are removed, markers are removed when safe, and cleanup details are whispered to the GM.
 
 ## For Mod Authors
 
-Other Mods can add and remove conditions through the `ConditionTracker` object. It is there as soon as Condition Tracker loads; call it after `ready`.
+Other Mods can add and remove conditions and saved effects through the `ConditionTracker` object, and observe them starting, changing and ending. It is there as soon as Condition Tracker loads; call it after `ready`. `ConditionTracker.apiVersion` is `2` from 1.5.0.
 
 ```js
 const result = ConditionTracker.apply({
@@ -454,14 +524,34 @@ const result = ConditionTracker.apply({
 
 ConditionTracker.remove({ reference: 'MyMod:42' }); // { ok, removed }
 ConditionTracker.getConditions(victim.id); // copies of the records
+
+const stop = ConditionTracker.observe(({ type, reason, kind, condition }) => {
+  if (type === 'end' && condition.reference === 'MyMod:42') log(`Ended: ${reason}`);
+});
+
+ConditionTracker.applySaved({
+  targetId: victim.id,
+  condition: 'Poisoned',
+  other: 'Wyvern venom',
+  visibility: 'public',
+  recovery: 'Long rest',
+  origin: 'MyMod',
+});
+ConditionTracker.removeSaved({ origin: 'MyMod' }, { reason: 'recovered' });
 ```
 
-| Function                    | What it does                                                                                                                                                                                                                                                                                     |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `apply(spec)`               | Adds a condition, announces it, adds its Turn Tracker row and marker. `spec`: `sourceId`, `targetId`, `condition`, and optionally `duration`, `other` (custom effect details), `reference`, `origin`, `announce` (default `true`). The same condition from the same source replaces the old one. |
-| `remove(which, {announce})` | Removes conditions. `which` is a condition ID, or a filter of `reference`, `targetId`, `condition` and `origin`; every field given must match. No chat message unless `announce` is `true`.                                                                                                      |
-| `getConditions(tokenId)`    | The conditions on a token, or every condition when no ID is given.                                                                                                                                                                                                                               |
-| `addCondition(spec)`        | The same as `apply`, the name It's a Trap! 4.0 uses.                                                                                                                                                                                                                                             |
+| Function                       | What it does                                                                                                                                                                                                                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `apply(spec)`                  | Adds a condition, announces it, adds its Turn Tracker row and marker. `spec`: `sourceId`, `targetId`, `condition`, and optionally `duration`, `other` (custom effect details), `reference`, `origin`, `announce` (default `true`). The same condition from the same source replaces the old one.             |
+| `remove(which, {announce})`    | Removes conditions. `which` is a condition ID, or a filter of `reference`, `targetId`, `condition` and `origin`; every field given must match. No chat message unless `announce` is `true`.                                                                                                                  |
+| `getConditions(tokenId)`       | The conditions on a token, or every condition when no ID is given.                                                                                                                                                                                                                                           |
+| `observe(handler)`             | Calls `handler` with `{type, reason, kind, condition, previous, origin}` when a condition (`kind: 'condition'`) or saved effect (`kind: 'saved'`) starts, changes or ends. `type` is `start`, `change` or `end`. Returns a function that stops it. A handler that throws is logged and the others still run. |
+| `applySaved(spec)`             | Records a saved effect. `spec`: `targetId`, `condition`, and optionally `sourceId`, `other`, `visibility`, `scope`, `level`, `summary`, `recovery`, `gmNotes`, `showInCombat`, `showMarkerOutside`, `marker`, `reference`, `origin`. Returns `{ok, id, effect}`.                                             |
+| `updateSaved(id, changes)`     | Changes a saved effect. Changing its text or level runs the change triggers; level 0 ends it as recovered. Returns `{ok, effect}`.                                                                                                                                                                           |
+| `getSaved(filter)`             | Copies of the saved effects: all of them, or by `id`, `targetId`, `characterId`, `condition`, `reference` or `origin`.                                                                                                                                                                                       |
+| `removeSaved(which, {reason})` | Ends saved effects by id or filter, `reason` `removed` (default) or `recovered`. Returns `{ok, removed}`.                                                                                                                                                                                                    |
+| `refreshSavedEffects()`        | Brings the saved effects rows in the Turn Tracker up to date. Returns `{ok, added, removed}`.                                                                                                                                                                                                                |
+| `addCondition(spec)`           | The same as `apply`, the name It's a Trap! 4.0 uses.                                                                                                                                                                                                                                                         |
 
 ## Known Limitations
 

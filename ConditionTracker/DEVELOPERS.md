@@ -120,7 +120,7 @@ The saved-effects feature is split into two source files to keep state CRUD sepa
 
 ### `src/savedEffects.js` — State layer
 
-Owns all reads and writes to `state.ConditionTracker.savedEffects`, which is a plain object keyed by `targetTokenId`. Each value is an array of saved-effect records with this shape:
+Owns all reads and writes to `state.ConditionTracker.savedEffects`, a plain object of buckets: a token-scoped effect is kept under its `targetTokenId`, a character-scoped one under `char:<targetCharacterId>` (`bucketKey`). `migrateSavedEffects()` runs at start-up: it gives effects saved before 1.5.0 the new fields (token scope, not shown in combat) and moves any effect to the bucket its scope says. Each value is an array of saved-effect records with this shape:
 
 ```js
 {
@@ -131,8 +131,20 @@ Owns all reads and writes to `state.ConditionTracker.savedEffects`, which is a p
   targetTokenId,    // Roll20 token id of the affected token
   targetCharacterId,
   sourceTokenId,
+  scope,            // "character" | "token"
+  sourceCharacterId,
   publicLabel,      // shown to players in masked mode
   gmLabel,          // full GM-only description
+  summary,          // rules summary shown on the card (Exhaustion has its own)
+  recovery,         // how it ends, for the GM
+  gmNotes,
+  level,            // 0, or 1-6 for Exhaustion
+  showInCombat,     // carried into the Turn Tracker in combat
+  showMarkerOutside,
+  marker,           // overrides the condition's marker; "@level" is added
+  ownedMarkerTokens, // tokens whose marker this effect put on outside combat
+  reference,        // another Mod's own reference
+  origin,           // the Mod that added it
   snooze,           // null | { scope, snoozedOnTurnKey, roundsRemaining }
   lastReminderTurnKey,
   createdAt,
@@ -140,7 +152,7 @@ Owns all reads and writes to `state.ConditionTracker.savedEffects`, which is a p
 }
 ```
 
-Key exported functions: `createSavedEffect`, `getSavedEffectsForToken`, `getAllSavedEffects`, `findSavedEffect`, `addSavedEffect`, `updateSavedEffect`, `removeSavedEffect`, `removeSavedEffectsForToken`, `clearCombatSnoozes`.
+Key exported functions: `createSavedEffect`, `getSavedEffectsForToken` (its token's effects and its character's), `getSavedEffectsForCharacter`, `getTokenScopedEffects`, `getAllSavedEffects`, `findSavedEffect`, `addSavedEffect`, `updateSavedEffect` (moves the record when its scope changes), `removeSavedEffect`, `removeSavedEffectsForToken` (token scope only), `effectMarker`, `isMarkerNeededBySavedEffect`, `migrateSavedEffects`, `clearCombatSnoozes`.
 
 ### `src/savedEffectsCommands.js` — Command and UI layer
 
@@ -150,7 +162,21 @@ Handles all `--saved` sub-commands and the GM reminder system.
 - `showSavedMenu(playerId, tokenId, tokenName)` — lists saved effects with inline action buttons
 - `processSavedEffectReminders(tokenId, tokenName, turnKey)` — called from `handleTurnOrderChange()` in `index.js` each time a new token reaches the top of initiative; suppresses duplicates via `shouldShowReminder()`
 
-**Promotion** copies a saved effect into the Turn Tracker by calling `buildActiveConditionFromSaved()`, which mirrors `buildConditionRecord()` in `commands.js` but is local to `savedEffectsCommands.js` to avoid a circular import (`commands.js` imports `handleSaved`; `savedEffectsCommands.js` must not import back into `commands.js`).
+- `addSaved(spec, {fromApi})`, `updateSaved(id, changes)`, `setSavedLevel`, `endSaved(id, reason)` and `findSavedFor(filter)` — the operations the wizard and the API share. Adding Exhaustion to a creature that has it raises its level. A change to `other` or `level` sends a `change` event; level 0 ends the effect as `recovered`.
+
+**Promotion** shows a saved effect in the Turn Tracker now, through `promoteSaved()` in `savedSync.js`, which reuses the effect's carried row when it has one. `savedEffectsCommands.js` must not import `commands.js` (which imports `handleSaved`).
+
+### `src/savedSync.js` — Turn Tracker rows and markers
+
+A saved effect shown in combat gets a **carried** row under each of its tokens in the Turn Tracker: an active record with `carried: true`, `savedEffectId` and `markerOwned`, which sends no lifecycle events and which 0 HP handling leaves alone. `syncSavedEffects({report, restoreHidden})` works out the rows there should be (`wantedRows`), drops the carried rows that should not be there, refreshes the rest, adds the missing ones and removes duplicates, so it can run at any time: at start-up, after any change to who is in the Turn Tracker, and after every saved-effect operation. It whispers the GM a summary when rows are added.
+
+Two runtime maps, keyed `effectId|tokenId`, hold what lasts only for the combat: `hiddenSavedRows` (rows the GM deleted by hand; `--saved sync` clears it) and `promotedSavedRows` (rows shown with another visibility). `endCombat()` clears both and drops every carried row when the Turn Tracker is emptied.
+
+`updateOutsideMarkers(effect)` puts an effect's marker on its tokens outside combat, or takes it away, and keeps `ownedMarkerTokens` so a marker the token already had is never removed. `markers.js` compares markers without their `@number`, so a numbered Exhaustion marker and a condition's marker of the same base are shared.
+
+### `src/exhaustion.js`
+
+`exhaustionSummary(level, locale)` returns what a level of Exhaustion does under `config.exhaustionRules` (2024: D20 tests and Speed fall by 2 and 5 per level; 2014: the six steps; homebrew: `config.exhaustionHomebrew` with `{level}` filled in). `effectSummary(effect, locale)` is the text a card shows.
 
 **Snooze logic** (`shouldShowReminder`):
 
@@ -164,10 +190,30 @@ Handles all `--saved` sub-commands and the GM reminder system.
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `src/state.js` `ensureState()`           | Initializes `savedEffects: {}` on first run                                                            |
 | `src/index.js` `handleTurnOrderChange()` | Calls `processSavedEffectReminders` on new-first-turn; calls `clearCombatSnoozes` when tracker empties |
-| `src/index.js` `handleTokenDestroy()`    | Calls `removeSavedEffectsForToken`                                                                     |
+| `src/index.js` `handleTokenDestroy()`    | Ends the token-scoped effects (`tokenDeleted`) and drops the token's carried rows                      |
+| `src/index.js` `checkInstall()`          | Runs `migrateSavedEffects`, `loadTriggers`, `syncSavedEffects` and `refreshOutsideMarkers`             |
 | `src/commands.js` `routeCommand()`       | Routes `args.saved` to `handleSaved`                                                                   |
 | `src/commands.js` `showMenu()`           | Adds Saved Effects button to the main menu                                                             |
 | `src/macros.js`                          | Adds `ConditionTrackerSaved` to `MACRO_DEFINITIONS`                                                    |
+
+## Lifecycle, Triggers and Observers
+
+Every way a condition or saved effect starts, changes or ends calls `conditionStarted`, `conditionChanged` or `conditionEnded` in `src/lifecycle.js`, with a `reason` (`applied`, `api`, `reapplied`, `replaced`, `expired`, `removed`, `used`, `zeroHp`, `rowDeleted`, `tokenDeleted`, `cleanup`, `recovered`, `updated`). Carried rows send nothing: their saved effect does.
+
+Events are queued, not sent at once. Each chat message and Roll20 event handler runs inside `runBatch()`, and `flushEvents()` sends the queue when the handler is done, so triggers and observers see the final state (for example, after a reapply has ended the old record and started the new one). Each event goes first to `runTriggers()` in `src/triggers.js`, then to every `observe()` handler, each in its own `try`/`catch`, with a frozen payload `{type, reason, kind, condition, previous?, origin}`.
+
+**Loop guard.** Each event carries a depth. An event raised while a trigger or observer is running is one step deeper than the event being sent, and so is one raised within `TRIGGER_CHAIN_MS` (3 s) after triggers sent commands, since those reach other Mods as later chat messages, unless the GM's own command started the batch. Past `MAX_TRIGGER_DEPTH` (3) the event's triggers and observers are not run and the GM is told once per GM command.
+
+### `src/triggers.js`
+
+- The handout is `Condition Tracker: Triggers` (kept in English in every language; found by stored id, then by name). It is made at start-up with commented-out examples, and read again on `change:handout`. `notesToLines` turns its HTML into lines and `linesToNotes` writes one `<p>` per line.
+- `parseTriggerLines` groups lines into blocks under `[Condition]` headers (`resolveHeader` accepts condition names in every locale, `Name: text` and `*`), and reports lines it cannot read (`unknownCondition`, `notTrigger`, `noHeader`, `notApiCommand`). A block's key is a hash of its header (`blockKey`), which the wizard's buttons use.
+- `loadTriggers()` refuses a handout players can see or edit (`isPlayerVisible`) and whispers why.
+- `runTriggers(event)` skips everything when `config.triggers` is off, the handout was refused, or the reason is `replaced` or `reapplied`. End lines wait for the last of the same condition on the same creature when `triggersLastOut` is on. `fillPlaceholders` fills in only the known placeholders, and a line with an empty one is not sent (`whisperSkipped`). Commands are sent as the Mod with `noarchive`.
+
+### `src/triggersCommands.js`
+
+The wizard: `--triggers` shows the status and one card per block; `--trigger new|delete|delete-line|test|placeholders|reload` and the GM-only `--trigger-line <key> <event> <command>` (read from the raw message, so the command keeps its own `--options`) change the handout through `editLines()`, which reads it, changes its lines, writes it back and shows the wizard again.
 
 ## Updating Version Metadata
 

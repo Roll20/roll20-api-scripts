@@ -4,6 +4,33 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - Unreleased
+
+Condition Tracker can now run other Mods' commands when conditions start, change and end, and saved effects last between sessions: on the character or on one token, in and out of combat, with Exhaustion levels in D&D 5e.
+
+### Added
+
+- **Triggers.** Chat commands for other Mods, sent when a condition or saved effect starts, changes or ends: tick Bless on a character sheet with ChatSetAttr, tint a token with TokenMod, or play a sound. They are kept in the GM-only **Condition Tracker: Triggers** handout, one `[Condition]` block each, and filled in with placeholders such as `{target.char}` and `{reason}`. `{gm}` is the GM's player id, for TokenMod, which ignores `--ids` in another Mod's command unless it has `--api-as {gm}`. `--triggers` opens a wizard to add, test and delete them. End lines wait for the last of the same condition on a creature (`triggersLastOut`), reapplying a condition sends nothing, and a chain of triggers stops after 3 steps. The handout is not read while players can see or edit it. New settings `triggers` and `triggersLastOut`, both on by default and One-Click options too.
+- **Saved effects that last.** A saved effect is kept on the character, so it follows the hero to every map and token, or on one token. New effects go on the character when a player controls it, otherwise on the token.
+- Saved effects show in combat: each one set to do so gets a row under each of its tokens while they are in the Turn Tracker. The rows leave when combat ends and come back with the next one, and survive rerolls, reopening the Turn Tracker and sandbox restarts. A row deleted by hand hides that effect for the rest of the combat. `--saved sync` brings everything up to date and shows what changed, and `--saved party-combat on|off` shows every player character's effects at once.
+- A saved effect can keep its marker on its tokens outside combat (`--outside on`).
+- A rules summary, a recovery note and GM notes on each saved effect, shown on its card. `--saved announce` tells the players about a public or masked one.
+- **Exhaustion** in D&D 5e: one levelled saved effect per creature, from 1 to 6. Adding it again raises the level; `--saved level` raises, lowers or sets it, and level 0 ends it as recovered. Its card shows the 2024, 2014 or homebrew rules for its level (new settings `exhaustionRules`, a One-Click option, and `exhaustionHomebrew`), and a marker set for it shows the level as a number.
+- `--saved recover` ends a saved effect as recovered, so triggers can tell a cure from a removal.
+- For Mod authors: `observe(handler)` for start, change and end events of conditions and saved effects, and `applySaved`, `updateSaved`, `getSaved`, `removeSaved` and `refreshSavedEffects`. `apiVersion` is now 2. Records carry the character ids of their source, subject and target.
+- The Help handout has new Saved Effects and Triggers sections, and the settings card shows the triggers.
+
+### Changed
+
+- Every way a condition starts or ends now goes through one place, so triggers and observers see each of them: applied, expired, removed, used, replaced, 0 HP, its row deleted, its token deleted and cleanup.
+- Deleting a token ends the saved effects kept on it. Saved effects kept on its character stay.
+- Promoting a saved effect reuses its row in the Turn Tracker when it already has one.
+- Clearing conditions at 0 HP leaves saved effects' rows alone.
+
+### Fixed
+
+- A saved effect's `--marker` given when adding it is now kept.
+
 ## [1.4.0] - 2026-12-13
 
 Condition Tracker gets the house look shared by MidNiteShadow7's Mods, an optional ready message, language buttons in the Help handout, translations corrected in all 23 languages, and can move defeated NPCs to the map layer by itself.
