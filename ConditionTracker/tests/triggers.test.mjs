@@ -302,6 +302,9 @@ test('the settings card shows the triggers and links to the wizard', async () =>
   const card = await say(g, '--config');
   assert.match(card, /On, 1 trigger\(s\)/);
   assert.match(card, /!condition-tracker --triggers/);
+  // The Value column is narrow, so its two buttons are stacked: the outer row ends between them
+  const between = card.slice(card.indexOf('>Triggers</a>'), card.indexOf('>Open Handout</a>'));
+  assert.match(between, /<\/table><\/td><\/tr><tr>/);
   assert.match(await say(g, '--menu main'), /--saved sync/);
 });
 

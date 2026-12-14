@@ -2581,7 +2581,8 @@ function triggersConfigRow(locale) {
           })
         ),
       ],
-      ['', buildButtonGrid(buttons, 2)],
+      // Stacked: the Value column is too narrow for two buttons side by side
+      ['', buildButtonGrid(buttons, 1)],
     ]
   );
 }
@@ -3222,7 +3223,6 @@ export function handleZeroHpRemoveFromTurnOrder(playerId, tokenId) {
 }
 
 /**
-/**
  * Puts a token on the map layer, in front of the page's own map images.
  * Without toFront it lands behind the background and looks as if it had gone.
  *
@@ -3234,6 +3234,7 @@ function moveToMapLayer(token) {
   if (typeof toFront === 'function') toFront(token);
 }
 
+/**
  * Moves a token to the map layer so it stays visible but is no longer interactive.
  *
  * @param {string} playerId GM player id.
