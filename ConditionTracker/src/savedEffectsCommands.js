@@ -744,7 +744,10 @@ function checkNewSaved(spec, token) {
   if (!token) return { error: t('ui.msg.tokenNotFound', locale) };
   const condition = savedCondition(spec.condition);
   if (!condition) return { error: t('ui.msg.invalidCondition', locale) };
-  const visibility = toText(spec.visibility) || SAVED_VISIBILITY_GM;
+  // Exhaustion is plain to see at the table, so it is public unless the GM says otherwise
+  const visibility =
+    toText(spec.visibility) ||
+    (condition === CONDITION_EXHAUSTION ? SAVED_VISIBILITY_PUBLIC : SAVED_VISIBILITY_GM);
   if (!VALID_SAVED_VISIBILITIES.has(visibility)) {
     return { error: t('ui.msg.savedInvalidVisibility', locale) };
   }

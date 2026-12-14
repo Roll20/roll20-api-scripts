@@ -287,6 +287,17 @@ test('Exhaustion has one levelled record per creature, with its rules', async ()
   assert.equal(rowsWith(g, 'Weary').length, 0);
 });
 
+test('Exhaustion from the wizard is public, with its own numbered marker', async () => {
+  const g = await game();
+  g.turn([{ id: g.gob.token.id, pr: 10 }]);
+  await say(g, `--saved add --token ${g.gob.token.id} --condition Exhaustion`);
+  const [effect] = allSaved(g);
+  assert.equal(effect.visibility, 'public');
+  assert.equal(effect.level, 1);
+  assert.match(g.gob.token.get('statusmarkers'), /snail@1/);
+  assert.equal(rowsWith(g, 'Exhaustion 1').length, 1);
+});
+
 test('only levelled effects take a level, and Exhaustion is a D&D 5e effect', async () => {
   const g = await game();
   const plague = await addSaved(g, g.gob.token, '--condition Poisoned --visibility gm');

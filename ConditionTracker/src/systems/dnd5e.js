@@ -88,6 +88,7 @@ export const dnd5eProfile = Object.freeze({
     Ability: 'fist',
     Advantage: 'three-leaves',
     Disadvantage: 'broken-heart',
+    Exhaustion: 'snail',
   }),
 
   CUSTOM_EFFECT_TYPES: Object.freeze(['Spell', 'Ability', 'Advantage', 'Disadvantage', 'Other']),

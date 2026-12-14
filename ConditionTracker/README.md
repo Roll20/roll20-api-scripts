@@ -299,7 +299,7 @@ Where an effect is kept (`--scope`):
 
 **Outside combat.** `--outside on` keeps the effect's marker on its tokens between fights. A marker that a condition also needs stays until both have ended.
 
-**Exhaustion.** In D&D 5e, Exhaustion is a saved effect with a level from 1 to 6, one per creature: adding it again raises the level of the one there is. The card and the row show the level, and a marker set with `--marker` shows the level as a number. Set `exhaustionRules` to `2024` (the default), `2014` or `homebrew` to choose the rules the card shows. `--saved level <id> +1|-1|<n>` changes it, and level 0 ends it as recovered.
+**Exhaustion.** In D&D 5e, Exhaustion is a saved effect with a level from 1 to 6, one per creature: adding it again raises the level of the one there is. It is public unless you choose otherwise. The card and the row show the level, and its marker (`snail`, or one set with `--marker`) shows the level as a number. Set `exhaustionRules` to `2024` (the default), `2014` or `homebrew` to choose the rules the card shows. `--saved level <id> +1|-1|<n>` changes it, and level 0 ends it as recovered.
 
 | Command                                 | What it does                                                                                                                                                                                                                            |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
