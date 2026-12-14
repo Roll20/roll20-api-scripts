@@ -201,6 +201,7 @@ const TRANSLATION = {
     Skill: 'Dovednost',
     Sphere: 'Sféra',
     Talent: 'Talent',
+    Exhaustion: 'Vyčerpání',
   },
   templates: {
     display: {
@@ -313,6 +314,13 @@ const TRANSLATION = {
       scenario: 'Scénář',
       gameSystem: 'Herní systém',
       duration: 'Trvání',
+      line: 'Řádek',
+      problem: 'Problém',
+      trigger: 'Spouštěč',
+      event: 'Událost',
+      placeholder: 'Proměnná',
+      token: 'Žeton',
+      effect: 'Efekt',
     },
     dur: {
       untilRemoved: 'Do odebrání',
@@ -358,9 +366,43 @@ const TRANSLATION = {
       hideReady: 'Skrýt při načtení',
       stopMovingDefeated: 'Vypnout',
       removeCondition: 'Odebrat: {name}',
+      announceSaved: 'Říct hráčům',
+      backToTriggers: 'Zpět na spouštěče',
+      combatOn: 'Zobrazit v boji',
+      combatOff: 'Skrýt v boji',
+      deleteTrigger: 'Smazat spouštěč',
+      editTriggers: 'Spouštěče',
+      levelUp: 'Stupeň +1',
+      levelDown: 'Stupeň −1',
+      newTrigger: 'Nový spouštěč',
+      openHandout: 'Otevřít podklad',
+      outsideOn: 'Značka mimo boj',
+      outsideOff: 'Bez značky mimo boj',
+      placeholders: 'Proměnné',
+      recoverSaved: 'Zotavil se',
+      reloadTriggers: 'Znovu načíst podklad',
+      syncSaved: 'Obnovit uložené efekty',
+      triggersOn: 'Zapnout spouštěče',
+      triggersOff: 'Vypnout spouštěče',
+      scopeTo: {
+        character: 'Přesunout na postavu',
+        token: 'Přesunout na žeton',
+      },
+      addTrigger: {
+        start: 'Přidat začátek',
+        change: 'Přidat změnu',
+        end: 'Přidat konec',
+      },
+      testTrigger: {
+        start: 'Zkusit začátek',
+        change: 'Zkusit změnu',
+        end: 'Zkusit konec',
+      },
     },
     title: {
       menu: 'Nabídka',
+      triggers: 'Spouštěče',
+      savedSync: 'Uložené efekty v boji',
       removalMenu: 'Odebrání stavů',
       config: 'Konfigurace',
       configTracker: 'Konfigurace Condition Trackeru',
@@ -395,6 +437,8 @@ const TRANSLATION = {
       npcDefeated: 'Poraženo: {name}',
     },
     heading: {
+      triggers: 'Spouštěče',
+      savedOptions: 'Možnosti',
       quickActions: 'Rychlé akce',
       settings: 'Nastavení',
       markerMappings: 'Mapování značek',
@@ -530,6 +574,16 @@ const TRANSLATION = {
       unknownPreset: 'Neznámá předvolba. Dostupné předvolby: {presets}.',
       npcDefeatedAuto:
         'Žeton {name} klesl na 0 životů, proto byl odebrán z pořadí tahů a přesunut na vrstvu mapy. Ukončené stavy: {count}.',
+      invalidExhaustionRules: 'Pravidla vyčerpání musí mít jednu z hodnot: {rules}.',
+      partyCombatOn: 'Uložené efekty družiny se nyní zobrazují v boji: {count}.',
+      partyCombatOff: 'Uložené efekty družiny se už v boji nezobrazují: {count}.',
+      savedEffectRecovered: 'Uložený efekt skončil: tvor se zotavil.',
+      savedInvalidLevel: 'Zadejte stupeň od 1 do 6, nebo +1 či -1 pro jeho změnu.',
+      savedInvalidScope:
+        'Rozsah musí být --scope character nebo --scope token. --scope character vyžaduje žeton, který představuje postavu.',
+      savedLevelChanged: '{name} už tento efekt má, proto se jeho stupeň zvýšil: {label}.',
+      savedNotLevelled: 'Tento uložený efekt nemá stupeň.',
+      savedTokenGone: 'Jeho žeton už neexistuje, proto efekt nelze přesunout na --scope token.',
     },
     removal: {
       conditionField: 'Stav',
@@ -562,12 +616,33 @@ const TRANSLATION = {
         visibility: 'Viditelnost',
         source: 'Zdroj',
         condition: 'Stav',
+        scope: 'Rozsah',
+        showInCombat: 'Zobrazit v boji',
+        showMarkerOutside: 'Značka mimo boj',
+        summary: 'Shrnutí pravidel',
+        recovery: 'Ukončení',
+        gmNotes: 'Poznámky PJ',
       },
       prompt: {
         enterGmLabel: 'Úplný popis efektu (pouze pro PJ)',
         enterPublicLabel: 'Neurčitý popisek zobrazený hráčům',
+        enterSummary: 'Shrnutí pravidel pro hráče',
+        enterRecovery: 'Jak to skončí',
+        enterNotes: 'Poznámky PJ',
       },
       snoozed: 'odloženo',
+      on: 'Zap.',
+      off: 'Vyp.',
+      announce: '{name} je pod vlivem efektu {label}.',
+      scope: {
+        character: 'Postava (všechny její žetony)',
+        token: 'Pouze tento žeton',
+      },
+      sync: {
+        added: 'Uložené efekty přidané do Turn Trackeru: {count}.',
+        nothing: 'Turn Tracker už zobrazuje všechny uložené efekty, které má.',
+        removed: 'Odebrané řádky: {count}.',
+      },
     },
     classify: {
       title: 'Klasifikace postav',
@@ -623,6 +698,79 @@ const TRANSLATION = {
       turnAppended: 'Cíl nebyl v pořadí tahů; řádek stavu byl připojen na konec.',
       turnInserted: 'Řádek stavu vložen pod cílový žeton.',
       usesField: 'Použití',
+      triggersField: 'Spuštěné spouštěče',
+    },
+    exhaustion: {
+      rules2024: 'Testy k20 −{d20}; rychlost −{speed} st. Dlouhý odpočinek odebere jeden stupeň.',
+      death: 'Stupeň 6: tvor zemře.',
+      noHomebrew:
+        'Vyčerpání, stupeň {level}. Napište vlastní pravidla příkazem !condition-tracker --config exhaustionHomebrew s textem.',
+      rules2014: {
+        l1: 'Nevýhoda k ověřením vlastností',
+        l2: 'Rychlost snížena na polovinu',
+        l3: 'Nevýhoda k hodům na útok a záchranným hodům',
+        l4: 'Maximum životů sníženo na polovinu',
+        l5: 'Rychlost snížena na 0',
+      },
+    },
+    triggers: {
+      intro:
+        'Spouštěče jsou příkazy API, které se spustí, když stav začne, změní se nebo skončí. Jsou uložené v podkladu {handout}, který můžete upravovat i ručně.',
+      count: 'Spouštěče',
+      statusOn: 'Zap., spouštěče: {count}',
+      statusOff: 'Vyp., spouštěče: {count}',
+      none: 'Zatím žádné spouštěče. Klikněte na Nový spouštěč, nebo je napište do podkladu.',
+      found: 'Spouštěče načtené z podkladu: {count}.',
+      unread: 'Řádky, které nešlo přečíst: {count}.',
+      refused:
+        'Podklad {handout} se nenačítá, protože ho hráči mohou vidět nebo upravovat. Odeberte ho z jejich deníků a práv k úpravám, pak klikněte na Znovu načíst podklad.',
+      skipped: 'Neodeslané řádky spouštěčů ({event}):',
+      emptyPlaceholder: 'Neodesláno: {names} je prázdné.',
+      loopStopped:
+        'Spouštěče spustily další spouštěče {depth}krát za sebou, proto se další už neprovedly. Zkontrolujte spouštěče, které přidávají nebo odebírají stavy.',
+      notFound: 'Tento spouštěč už v podkladu není. Otevřete znovu seznam spouštěčů.',
+      exists: 'Takový spouštěč už existuje.',
+      pickCondition: 'Pro který stav je spouštěč?',
+      everyCondition: 'Každý stav',
+      tested: 'Vyzkoušeno: {event} pro [{header}] na {name}:',
+      noLines: 'Tento spouštěč nemá pro tuto událost žádné řádky.',
+      sent: 'Odesláno',
+      placeholdersIntro:
+        'Řádky spouštěčů používají tyto proměnné, které se vyplní při spuštění. Proměnné pište do složených závorek, nikdy jako odkazy @, které Roll20 vyplní už při psaní. Řádek s prázdnou proměnnou se neodešle.',
+      prompt: {
+        command: 'Příkaz API (viz Proměnné)',
+        text: 'Text efektu, např. Požehnání',
+      },
+      event: {
+        start: 'Začátek',
+        change: 'Změna',
+        end: 'Konec',
+      },
+      problem: {
+        unknownCondition: 'Žádný stav nemá tento název.',
+        notTrigger: 'Není to záhlaví [Condition], řádek start:, change: ani end:, ani poznámka #.',
+        noHeader: 'Tento řádek není pod záhlavím [Condition].',
+        notApiCommand: 'Řádek spouštěče musí být příkaz API začínající znakem !.',
+      },
+      placeholder: {
+        target_token: 'ID žetonu cíle (prázdné, když žeton už není)',
+        target_char: 'ID postavy cíle',
+        target_name: 'Jméno cíle',
+        source_token: 'ID žetonu zdroje',
+        source_char: 'ID postavy zdroje',
+        source_name: 'Jméno zdroje',
+        subject_token: 'ID žetonu subjektu',
+        subject_char: 'ID postavy subjektu',
+        subject_name: 'Jméno subjektu',
+        condition: 'Název stavu v angličtině',
+        text: 'Text efektu typu Kouzlo, Schopnost nebo Jiné',
+        id: 'ID stavu nebo uloženého efektu',
+        reason: 'Proč efekt začal, změnil se nebo skončil: applied, expired, removed, zeroHp atd.',
+        duration: 'Trvání',
+        level: 'Stupeň, například stupeň vyčerpání',
+        previousLevel: 'Stupeň před změnou',
+        gm: 'ID hráče PJ. TokenMod ignoruje --ids v příkazu od jiného Modu, pokud nemá --api-as {gm}',
+      },
     },
     ready: {
       welcome:
@@ -638,6 +786,15 @@ const TRANSLATION = {
       generic: 'Obecný / jiný',
       noMarker: '(žádná)',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. Tento podklad by měl vidět a upravovat jen PJ.',
+      'Každé [Header] pojmenovává stav. U typů Kouzlo, Schopnost a Jiné připište ": text", aby odpovídal efektu, a [*] platí pro každý stav.',
+      'Pod ním začínají řádky slovem start:, change: nebo end: a za ním následuje příkaz API. Řádky začínající znakem # jsou poznámky.',
+      'Proměnné: target.token, target.char a target.name, totéž pro source a subject, a také {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}, vše ve složených závorkách.',
+      'Chcete-li příklad použít, odstraňte před ním #. Průvodce spouštěči otevřete příkazem !condition-tracker --triggers.',
+    ],
   },
   handout: {
     versionLabel: 'Verze',
@@ -666,7 +823,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          'Nejprve vyberte žeton a poté tímto příkazem zobrazte a spravujte jeho uložené dlouhodobé efekty (kletby, nemoci, skryté postihy atd.). Dostupné také jako makro ConditionTrackerSaved.',
+          'Nejprve vyberte žeton a pak spusťte tento příkaz, abyste mohli prohlížet a spravovat uložené dlouhodobé efekty (kletby, nemoci, vyčerpání, skryté postihy atd.) tohoto žetonu nebo jeho postavy. V boji se dostanou do Turn Trackeru spolu s tvorem. K dispozici také jako makro ConditionTrackerSaved.',
+        ],
+        [
+          '!condition-tracker --triggers',
+          'Otevře průvodce spouštěči: příkazy do chatu, které se spustí, když stav začne, změní se nebo skončí, například zaškrtnutí Požehnání na deníku postavy. Jsou uložené v podkladu Condition Tracker: Triggers, který vidí jen PJ.',
         ],
         [
           '!condition-tracker --classify show',
@@ -771,6 +932,36 @@ const TRANSLATION = {
         ],
         ['--saved snooze-clear &lt;id&gt;', 'Zrušit odložení uloženého efektu'],
         [
+          '--saved add --scope character|token',
+          'Ponechat efekt na postavě (všechny její žetony, na jakékoli stránce), nebo jen na tomto žetonu. Výchozí: postava, když ji ovládá hráč, jinak žeton',
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          'Zobrazit řádek efektu v Turn Trackeru v boji; ponechat jeho značku na žetonu mimo boj',
+        ],
+        [
+          '--saved recover &lt;id&gt;',
+          'Ukončit uložený efekt, protože se tvor zotavil (vyléčen, odpočinkem)',
+        ],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          'Zvýšit, snížit nebo nastavit stupeň vyčerpání; stupeň 0 efekt ukončí, protože se tvor zotavil',
+        ],
+        ['--saved announce &lt;id&gt;', 'Oznámit hráčům uložený efekt public nebo masked'],
+        [
+          '--saved sync',
+          'Aktualizovat řádky uložených efektů v Turn Trackeru, včetně ručně smazaných',
+        ],
+        [
+          '--saved party-combat on|off',
+          'Zobrazovat v boji uložené efekty všech hráčských postav, nebo je přestat zobrazovat',
+        ],
+        ['--triggers', 'Otevřít průvodce spouštěči'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          'Akce průvodce spouštěči: přidat spouštěč, smazat ho, vyzkoušet ho na vybraném žetonu, vypsat proměnné, znovu načíst podklad',
+        ],
+        [
           '--lang &lt;jazyk&gt;',
           'Zobrazit zprávy tohoto příkazu i v dalším jazyce (dvojjazyčný režim)',
         ],
@@ -858,7 +1049,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Uložené efekty',
       intro:
-        'Uložené efekty umožňují uchovávat dlouhodobé stavy mimo Turn Tracker — kletby, nemoci, jedy, skryté postihy a další stavy mimo boj. Zůstávají uložené ve stavu skriptu a na začátku boje je můžete zkopírovat do Turn Trackeru.',
+        'Uložené efekty uchovávají dlouhodobé stavy mimo Turn Tracker: kletby, nemoci, jedy, vyčerpání, skryté postihy a další stavy, které trvají mezi sezeními. Zůstávají ve stavu skriptu, dokud nejsou odebrány nebo dokud se tvor nezotaví. Efekt nastavený pro zobrazení v boji dostane řádek pod svým tvorem vždy, když je tento tvor v Turn Trackeru; po skončení boje řádek zmizí a efekt zůstane.',
+      scope: {
+        heading: 'Postava, nebo žeton',
+        rows: [
+          [
+            'character',
+            'Efekt je na postavě: provází hrdinu na každou mapu a na každý nový žeton. Výchozí, když postavu ovládá hráč.',
+          ],
+          [
+            'token',
+            'Efekt je jen na tomto žetonu, takže tvorové se společným deníkem zůstanou oddělení. Výchozí pro ostatní tvory. Efekt skončí, když je jeho žeton smazán.',
+          ],
+        ],
+      },
+      combat: {
+        heading: 'V boji i mimo něj',
+        body: 'Zobrazit v boji přidá řádek efektu pod každý jeho žeton v Turn Trackeru. Smažte řádek ručně, chcete-li efekt skrýt do konce tohoto boje; Obnovit uložené efekty ho vrátí. Značka mimo boj nechá značku efektu na jeho žetonech i mezi boji. Efekt pouze pro PJ nikdy nedostane řádek ani značku.',
+      },
+      exhaustion: {
+        heading: 'Vyčerpání',
+        body: 'V D&amp;D 5e je Vyčerpání uložený efekt se stupněm od 1 do 6, jeden na tvora: opětovné přidání stupeň zvýší. Karta i řádek ukazují stupeň a značka, která je mu nastavená, ukazuje stupeň jako číslo. Nastavte exhaustionRules na 2024 (výchozí), 2014 nebo homebrew a vyberte tak shrnutí pravidel na kartě. Stupeň 0 efekt ukončí, protože se tvor zotavil.',
+      },
       visibility: {
         heading: 'Režimy viditelnosti',
         rows: [
@@ -897,12 +1109,78 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             'Zrušit odložení, aby se připomenutí okamžitě obnovila.',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            'Ukončit uložený efekt, protože se tvor zotavil: vyléčen, odpočinkem nebo zlomením kouzla.',
+          ],
+          [
+            '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            'Změnit stupeň vyčerpání.',
+          ],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            'Oznámit hráčům veřejný nebo maskovaný efekt.',
+          ],
+          [
+            '!condition-tracker --saved sync',
+            'Aktualizovat řádky v Turn Trackeru a ukázat, co se změnilo.',
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            'Zobrazovat v boji uložené efekty všech hráčských postav, nebo přestat.',
+          ],
         ],
       },
       reminders: {
         heading: 'Připomenutí pro PJ',
         body: 'Když se žeton s uloženými efekty typu gm nebo masked dostane na začátek Turn Trackeru, PJ obdrží šepot se seznamem skrytých efektů a tlačítky akcí. Opakovaná připomenutí ve stejném tahu se nezobrazují. Tlačítky Odložit můžete připomenutí potlačit na tah, na určitý počet kol nebo do konce aktuálního boje.',
       },
+    },
+    triggers: {
+      heading: 'Spouštěče',
+      intro:
+        'Spouštěče posílají příkazy do chatu jiným Modům, když stav nebo uložený efekt začne, změní se nebo skončí: zaškrtnou Požehnání na deníku postavy pomocí ChatSetAttr, obarví žeton pomocí TokenMod nebo přehrají zvuk. Jsou uložené v podkladu Condition Tracker: Triggers, který vidí jen PJ, s jedním blokem pro každý stav. Přidávejte je průvodcem přes !condition-tracker --triggers, nebo podklad upravte sami.',
+      example: {
+        heading: 'Příklad',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: 'Řádek',
+      colMeaning: 'Význam',
+      rows: [
+        ['[Prone]', 'Stav podle názvu v kterémkoli jazyce, který Condition Tracker umí.'],
+        ['[Spell: Bless]', 'Efekt typu Kouzlo, Schopnost nebo Jiné s tímto textem.'],
+        ['[*]', 'Každý stav.'],
+        [
+          'start: / change: / end:',
+          'Kdy se příkaz spustí. change platí pro uložený efekt, kterému se změnil text nebo stupeň.',
+        ],
+        ['# ...', 'Poznámka. Zakomentované řádky nic nedělají.'],
+      ],
+      placeholders: {
+        heading: 'Proměnné',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            'Tvor se stavem: ID jeho žetonu, ID postavy a jméno. Totéž pro source a subject.',
+          ],
+          ['{condition} {text}', 'Stav a text efektu typu Kouzlo, Schopnost nebo Jiné.'],
+          ['{id} {reason}', 'ID stavu a důvod, proč začal, změnil se nebo skončil.'],
+          [
+            '{duration} {level} {previousLevel}',
+            'Trvání, stupeň vyčerpání a jeho stupeň před změnou.',
+          ],
+          [
+            '{gm}',
+            'ID hráče PJ. TokenMod ignoruje --ids v příkazu od jiného Modu, proto řádky pro TokenMod potřebují --api-as {gm}.',
+          ],
+        ],
+      },
+      notes:
+        'Odesílají se jen příkazy API (řádky začínající znakem !). Podklad se nenačítá, dokud ho hráči mohou vidět nebo upravovat. Opětovné uplatnění stejného stavu nic neodešle. Je-li zapnuté triggersLastOut, řádky end čekají, až na tvorovi skončí poslední stejný stav. Řetězec spouštěčů, které spouštějí další spouštěče, se zastaví po 3 krocích. HealthColors v režimu tint přebarví odstín nastavený spouštěčem: použijte místo toho Aura 2 (aura2_radius a aura2_color), na kterou HealthColors nikdy nesahá.',
     },
     actorClassification: {
       heading: 'Klasifikace postav',
@@ -1035,6 +1313,26 @@ const TRANSLATION = {
           'Při každém spuštění sandboxu zobrazí zprávu o připravenosti s tlačítky Nabídka, Nápověda a Nastavení. Ve výchozím stavu vypnuto; uvítací zpráva se po instalaci přesto zobrazí jednou.',
         ],
         [
+          'triggers',
+          'true / false',
+          'Odesílat příkazy z podkladu spouštěčů, když stavy začínají, mění se a končí. Ve výchozím nastavení zapnuto.',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          'Odesílat řádky end až tehdy, když na tvorovi skončí poslední stejný stav, takže dvě kouzla Požehnání odškrtnou políčko jen jednou. Ve výchozím nastavení zapnuto.',
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          'Pravidla, která karta ukazuje pro každý stupeň vyčerpání (D&amp;D 5e). Výchozí je 2024.',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;text&gt;',
+          'Vaše vlastní pravidla vyčerpání, když má exhaustionRules hodnotu homebrew. {level} se nahradí stupněm.',
+        ],
+        [
           'marker',
           '&lt;Stav&gt;=&lt;název značky&gt;',
           'Přepsat stavovou značku použitou pro konkrétní stav (např. marker Grappled=grab)',
@@ -1067,7 +1365,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'Pro autory Modů',
       intro:
-        'Jiné Mody (pasti, úkoly, karty) mohou přidávat a odebírat stavy prostřednictvím objektu ConditionTracker. Stavy, které přidají, se zobrazí v chatu a v Turn Trackeru stejně jako ty vaše.',
+        'Jiné Mody (pasti, úkoly, karty) mohou přidávat a odebírat stavy a uložené efekty prostřednictvím objektu ConditionTracker a také sledovat, jak začínají, mění se a končí. Stavy, které přidají, se zobrazí v chatu a v Turn Trackeru stejně jako ty vaše.',
       colFunction: 'Funkce',
       colDesc: 'Co dělá',
       rows: [
@@ -1080,6 +1378,30 @@ const TRANSLATION = {
           'Odebere stavy bez zprávy v chatu. which: ID stavu, nebo kterékoli z reference, targetId, condition a origin. Vrací {ok, removed}.',
         ],
         ['getConditions(tokenId)', 'Vypíše stavy na žetonu, nebo všechny stavy.'],
+        [
+          'observe(handler)',
+          'Volá handler s {type, reason, kind, condition, previous, origin}, když stav nebo uložený efekt začne, změní se nebo skončí. Vrací funkci, která sledování zastaví. apiVersion je 2.',
+        ],
+        [
+          'applySaved(spec)',
+          'Vytvoří uložený efekt. spec: targetId, condition a volitelně sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference a origin. Vrací {ok, id, effect}.',
+        ],
+        [
+          'updateSaved(id, changes)',
+          'Změní uložený efekt. Změna jeho textu nebo stupně spustí spouštěče change; stupeň 0 efekt ukončí, protože se tvor zotavil.',
+        ],
+        [
+          'getSaved(filter)',
+          'Vypíše uložené efekty: všechny, nebo podle id, targetId, characterId, condition, reference či origin.',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'Ukončí uložené efekty podle id nebo filtru s důvodem removed nebo recovered. Vrací {ok, removed}.',
+        ],
+        [
+          'refreshSavedEffects()',
+          'Aktualizuje řádky uložených efektů v Turn Trackeru. Vrací {ok, added, removed}.',
+        ],
       ],
     },
     availableLocales: {

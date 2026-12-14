@@ -205,6 +205,7 @@ const TRANSLATION = {
     Skill: 'Vaardigheid',
     Sphere: 'Sfeer',
     Talent: 'Talent',
+    Exhaustion: 'Uitputting',
   },
   templates: {
     display: {
@@ -317,6 +318,13 @@ const TRANSLATION = {
       scenario: 'Scenario',
       gameSystem: 'Spelstelsel',
       duration: 'Duur',
+      line: 'Reël',
+      problem: 'Probleem',
+      trigger: 'Sneller',
+      event: 'Gebeurtenis',
+      placeholder: 'Plekhouer',
+      token: 'Token',
+      effect: 'Effek',
     },
     dur: {
       untilRemoved: 'Tot verwydering',
@@ -362,9 +370,43 @@ const TRANSLATION = {
       hideReady: 'Versteek by laai',
       stopMovingDefeated: 'Skakel dit af',
       removeCondition: 'Verwyder: {name}',
+      announceSaved: 'Sê vir spelers',
+      backToTriggers: 'Terug na snellers',
+      combatOn: 'Wys in geveg',
+      combatOff: 'Versteek in geveg',
+      deleteTrigger: 'Skrap sneller',
+      editTriggers: 'Snellers',
+      levelUp: 'Vlak +1',
+      levelDown: 'Vlak −1',
+      newTrigger: 'Nuwe sneller',
+      openHandout: 'Maak uitdeelstuk oop',
+      outsideOn: 'Merker buite geveg',
+      outsideOff: 'Geen merker buite geveg',
+      placeholders: 'Plekhouers',
+      recoverSaved: 'Het herstel',
+      reloadTriggers: 'Lees uitdeelstuk weer',
+      syncSaved: 'Sinkroniseer gestoorde effekte',
+      triggersOn: 'Skakel snellers aan',
+      triggersOff: 'Skakel snellers af',
+      scopeTo: {
+        character: 'Skuif na karakter',
+        token: 'Skuif na token',
+      },
+      addTrigger: {
+        start: 'Voeg begin by',
+        change: 'Voeg verandering by',
+        end: 'Voeg einde by',
+      },
+      testTrigger: {
+        start: 'Toets begin',
+        change: 'Toets verandering',
+        end: 'Toets einde',
+      },
     },
     title: {
       menu: 'Kieslys',
+      triggers: 'Snellers',
+      savedSync: 'Gestoorde effekte in geveg',
       removalMenu: 'Condition Tracker — Verwydering',
       config: 'Konfigurasie',
       configTracker: 'Condition Tracker — Konfigurasie',
@@ -399,6 +441,8 @@ const TRANSLATION = {
       npcDefeated: '{name} is verslaan',
     },
     heading: {
+      triggers: 'Snellers',
+      savedOptions: 'Opsies',
       quickActions: 'Vinnige aksies',
       settings: 'Instellings',
       markerMappings: 'Toegewysde merkers',
@@ -536,6 +580,18 @@ const TRANSLATION = {
       unknownPreset: 'Onbekende voorinstelling. Beskikbare voorinstellings: {presets}.',
       npcDefeatedAuto:
         '{name} het 0 LP bereik en is dus uit die beurtorde gehaal en na die kaartlaag geskuif. Toestande beëindig: {count}.',
+      invalidExhaustionRules: 'Die reëls vir uitputting moet een van hierdie wees: {rules}.',
+      partyCombatOn: 'Gestoorde effekte van die groep wat nou in geveg gewys word: {count}.',
+      partyCombatOff:
+        'Gestoorde effekte van die groep wat nie meer in geveg gewys word nie: {count}.',
+      savedEffectRecovered: 'Gestoorde effek beëindig: die wese het herstel.',
+      savedInvalidLevel: "Gee 'n vlak van 1 tot 6, of +1 of -1 om dit te verander.",
+      savedInvalidScope:
+        "Die omvang moet --scope character of --scope token wees. --scope character het 'n token nodig wat 'n karakter verteenwoordig.",
+      savedLevelChanged: '{name} het hierdie effek reeds gehad, dus het die vlak gestyg: {label}.',
+      savedNotLevelled: 'Hierdie gestoorde effek het geen vlak nie.',
+      savedTokenGone:
+        'Sy token bestaan nie meer nie, dus kan dit nie na --scope token geskuif word nie.',
     },
     removal: {
       conditionField: 'Toestand',
@@ -568,12 +624,33 @@ const TRANSLATION = {
         visibility: 'Sigbaarheid',
         source: 'Bron',
         condition: 'Toestand',
+        scope: 'Omvang',
+        showInCombat: 'Gewys in geveg',
+        showMarkerOutside: 'Merker buite geveg',
+        summary: 'Reëlsopsomming',
+        recovery: 'Herstel',
+        gmNotes: 'GM-notas',
       },
       prompt: {
         enterGmLabel: 'Volledige effekbeskrywing (slegs GM)',
         enterPublicLabel: 'Vae etiket vir spelers',
+        enterSummary: 'Reëlsopsomming vir die spelers',
+        enterRecovery: 'Hoe dit eindig',
+        enterNotes: 'GM-notas',
       },
       snoozed: 'sluimer',
+      on: 'Aan',
+      off: 'Af',
+      announce: '{name} word deur {label} geraak.',
+      scope: {
+        character: 'Karakter (elke token daarvan)',
+        token: 'Slegs hierdie token',
+      },
+      sync: {
+        added: 'Gestoorde effekte na die Turn Tracker gebring: {count}.',
+        nothing: 'Die Turn Tracker wys reeds elke gestoorde effek wat dit moet wys.',
+        removed: 'Rye uitgehaal: {count}.',
+      },
     },
     classify: {
       title: 'Klassifikasie van akteurs',
@@ -631,6 +708,82 @@ const TRANSLATION = {
         'Die teiken was nie in die beurtorde nie; die toestandry is aan die einde bygevoeg.',
       turnInserted: 'Toestandry onder die teiken-token ingevoeg.',
       usesField: 'Geld vir',
+      triggersField: 'Snellers uitgevoer',
+    },
+    exhaustion: {
+      rules2024: "d20-toetse −{d20}; spoed −{speed} voet. 'n Lang rus verwyder een vlak.",
+      death: 'Vlak 6: die wese sterf.',
+      noHomebrew:
+        "Uitputting vlak {level}. Skryf jou eie reëls met !condition-tracker --config exhaustionHomebrew en 'n teks.",
+      rules2014: {
+        l1: 'Nadeel op vermoëtoetse',
+        l2: 'Spoed gehalveer',
+        l3: 'Nadeel op aanvalsgooie en reddingsgooie',
+        l4: 'Maksimum lewenspunte gehalveer',
+        l5: 'Spoed tot 0 verminder',
+      },
+    },
+    triggers: {
+      intro:
+        "Snellers is API-opdragte wat uitgevoer word wanneer 'n toestand begin, verander of eindig. Hulle word in die uitdeelstuk {handout} bewaar, wat jy ook self kan wysig.",
+      count: 'Snellers',
+      statusOn: 'Aan, {count} sneller(s)',
+      statusOff: 'Af, {count} sneller(s)',
+      none: 'Nog geen snellers nie. Klik op Nuwe sneller, of skryf hulle in die uitdeelstuk.',
+      found: 'Snellers uit die uitdeelstuk gelees: {count}.',
+      unread: 'Reëls wat nie gelees kon word nie: {count}.',
+      refused:
+        'Die uitdeelstuk {handout} word nie gelees nie, omdat spelers dit kan sien of wysig. Haal dit uit hul joernale en wysigingsregte, en klik dan op Lees uitdeelstuk weer.',
+      skipped: 'Snellerreëls nie gestuur nie ({event}):',
+      emptyPlaceholder: 'Nie gestuur nie: {names} is leeg.',
+      loopStopped:
+        'Snellers het {depth} keer agtereenvolgens verdere snellers aan die gang gesit, dus is die volgendes nie uitgevoer nie. Kyk vir snellers wat toestande byvoeg of verwyder.',
+      notFound:
+        'Daardie sneller is nie meer in die uitdeelstuk nie. Maak die Snellers-lys weer oop.',
+      exists: "Daar is reeds 'n sneller daarvoor.",
+      pickCondition: 'Vir watter toestand is die sneller?',
+      everyCondition: 'Elke toestand',
+      tested: '{event} van [{header}] getoets op {name}:',
+      noLines: 'Hierdie sneller het geen reëls vir daardie gebeurtenis nie.',
+      sent: 'Gestuur',
+      placeholdersIntro:
+        "Snellerreëls gebruik hierdie plekhouers, wat ingevul word wanneer hulle uitgevoer word. Skryf plekhouers tussen krulhakies, nooit as @-verwysings nie, want dié vul Roll20 in terwyl jy tik. 'n Reël waarvan die plekhouer leeg is, word nie gestuur nie.",
+      prompt: {
+        command: 'API-opdrag om uit te voer (sien Plekhouers)',
+        text: 'Effekteks, soos Bless',
+      },
+      event: {
+        start: 'Begin',
+        change: 'Verandering',
+        end: 'Einde',
+      },
+      problem: {
+        unknownCondition: 'Geen toestand het hierdie naam nie.',
+        notTrigger:
+          "Nie 'n [Condition]-opskrif, 'n start:-, change:- of end:-reël, of 'n #-nota nie.",
+        noHeader: "Hierdie reël staan nie onder 'n [Condition]-opskrif nie.",
+        notApiCommand: "'n Snellerreël moet 'n API-opdrag wees wat met ! begin.",
+      },
+      placeholder: {
+        target_token: 'Token-ID van die teiken (leeg as die token weg is)',
+        target_char: 'Karakter-ID van die teiken',
+        target_name: 'Naam van die teiken',
+        source_token: 'Token-ID van die bron',
+        source_char: 'Karakter-ID van die bron',
+        source_name: 'Naam van die bron',
+        subject_token: 'Token-ID van die onderwerp',
+        subject_char: 'Karakter-ID van die onderwerp',
+        subject_name: 'Naam van die onderwerp',
+        condition: 'Naam van die toestand, in Engels',
+        text: "Effekteks van 'n Towerspreuk, Vermoë of Ander",
+        id: 'ID van die toestand of gestoorde effek',
+        reason:
+          'Waarom dit begin, verander of geëindig het: applied, expired, removed, zeroHp ensovoorts',
+        duration: 'Duur',
+        level: "Vlak, soos 'n uitputtingsvlak",
+        previousLevel: "Vlak voor 'n verandering",
+        gm: "Die GM se speler-ID. TokenMod ignoreer --ids in 'n opdrag van 'n ander Mod, tensy dit --api-as {gm} het",
+      },
     },
     ready: {
       welcome:
@@ -646,6 +799,15 @@ const TRANSLATION = {
       generic: 'Algemeen / Ander',
       noMarker: '(geen)',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. Slegs die GM behoort hierdie uitdeelstuk te kan sien of wysig.',
+      'Elke [Header] noem \'n toestand. Towerspreuk, Vermoë en Ander kry ": teks" agteraan om by die effek te pas, en [*] pas by elke toestand.',
+      "Daaronder begin reëls met start:, change: of end:, gevolg deur 'n API-opdrag. Reëls wat met # begin, is notas.",
+      'Plekhouers: target.token, target.char en target.name, dieselfde vir source en subject, plus {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}, almal tussen krulhakies.',
+      "Verwyder die # voor 'n voorbeeld om dit te gebruik. Die snellerassistent gaan oop met !condition-tracker --triggers.",
+    ],
   },
   handout: {
     versionLabel: 'Weergawe',
@@ -675,7 +837,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          "Kies eers 'n token en voer dan hierdie opdrag uit om gestoorde langtermyn-effekte (vloeke, siektes, verborge nadele, ens.) vir daardie token te bekyk en te bestuur. Ook beskikbaar as die ConditionTrackerSaved-makro.",
+          "Kies eers 'n token en voer dan hierdie opdrag uit om gestoorde langtermyn-effekte (vloeke, siektes, uitputting, verborge nadele, ens.) vir daardie token of sy karakter te bekyk en te bestuur. Hulle kom saam met die wese in die Turn Tracker wanneer daar 'n geveg is. Ook beskikbaar as die ConditionTrackerSaved-makro.",
+        ],
+        [
+          '!condition-tracker --triggers',
+          "Maak die snellerassistent oop: kletsopdragte wat uitgevoer word wanneer 'n toestand begin, verander of eindig, soos om Bless op 'n karakterblad af te merk. Hulle word bewaar in die uitdeelstuk Condition Tracker: Triggers, wat slegs die GM sien.",
         ],
         [
           '!condition-tracker --classify show',
@@ -780,6 +946,36 @@ const TRANSLATION = {
         ],
         ['--saved snooze-clear &lt;id&gt;', "Kanselleer 'n aktiewe sluimer op 'n gestoorde effek"],
         [
+          '--saved add --scope character|token',
+          "Hou die effek op die karakter (elke token daarvan, op enige bladsy) of slegs op hierdie token. Verstek: die karakter wanneer 'n speler dit beheer, anders die token",
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          "Wys 'n ry vir die effek in die Turn Tracker tydens 'n geveg; hou sy merker buite gevegte op die token",
+        ],
+        ['--saved recover &lt;id&gt;', "Beëindig 'n gestoorde effek as herstel (genees, weggerus)"],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          'Verhoog, verlaag of stel die vlak van uitputting; vlak 0 beëindig dit as herstel',
+        ],
+        [
+          '--saved announce &lt;id&gt;',
+          "Sê vir die spelers van 'n openbare of gemaskerde gestoorde effek",
+        ],
+        [
+          '--saved sync',
+          'Bring die rye vir gestoorde effekte in die Turn Tracker op datum, insluitend rye wat met die hand geskrap is',
+        ],
+        [
+          '--saved party-combat on|off',
+          'Wys, of hou op om te wys, elke spelerkarakter se gestoorde effekte in gevegte',
+        ],
+        ['--triggers', 'Maak die snellerassistent oop'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          "Aksies van die snellerassistent: voeg 'n sneller by, skrap een, toets een op die gekose token, lys die plekhouers, lees die uitdeelstuk weer",
+        ],
+        [
           '--lang &lt;taalkode&gt;',
           "Wys hierdie opdrag se boodskappe ook in 'n bykomende taal (tweetalige modus)",
         ],
@@ -873,7 +1069,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Gestoorde effekte',
       intro:
-        "Met gestoorde effekte kan jy langtermyntoestande buite die Turn Tracker bewaar — vloeke, siektes, gif, verborge nadele en ander toestande buite gevegte. Hulle bly in die skripstoor en kan na die Turn Tracker gekopieer word wanneer 'n geveg begin.",
+        "Gestoorde effekte hou langtermyntoestande buite die Turn Tracker: vloeke, siektes, gif, uitputting, verborge nadele en ander toestande wat van sessie tot sessie duur. Hulle bly in die skripstoor totdat hulle verwyder word of die wese daarvan herstel. 'n Effek wat gestel is om in gevegte gewys te word, kry 'n ry onder sy wese wanneer daardie wese in die Turn Tracker is; die ry verdwyn wanneer die geveg eindig, maar die effek bly.",
+      scope: {
+        heading: 'Karakter of token',
+        rows: [
+          [
+            'character',
+            "Die effek is op die karakter: dit volg die held na elke kaart en elke nuwe token. Die verstek wanneer 'n speler die karakter beheer.",
+          ],
+          [
+            'token',
+            'Die effek is slegs op hierdie token, sodat wesens wat een blad deel, apart bly. Die verstek vir ander wesens. Die effek eindig wanneer sy token geskrap word.',
+          ],
+        ],
+      },
+      combat: {
+        heading: 'In en buite gevegte',
+        body: "Wys in geveg plaas 'n ry vir die effek onder elk van sy tokens in die Turn Tracker. Skrap 'n ry met die hand om die effek vir die res van daardie geveg te versteek; Sinkroniseer bring dit terug. Merker buite geveg hou die effek se merker tussen gevegte op sy tokens. 'n Effek wat slegs vir die GM is, kry nooit 'n ry of 'n merker nie.",
+      },
+      exhaustion: {
+        heading: 'Uitputting',
+        body: "In D&amp;D 5e is uitputting 'n gestoorde effek met 'n vlak van 1 tot 6, een per wese: as jy dit weer byvoeg, styg die vlak. Die kaart en die ry wys die vlak, en 'n merker wat daarvoor gestel is, wys die vlak as 'n getal. Stel exhaustionRules op 2024 (die verstek), 2014 of homebrew om te kies watter reëlsopsomming die kaart wys. Vlak 0 beëindig dit as herstel.",
+      },
       visibility: {
         heading: 'Sigbaarheidsmodusse',
         rows: [
@@ -921,12 +1138,81 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             "Kanselleer 'n aktiewe sluimer sodat herinnerings dadelik weer verskyn.",
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            "Beëindig 'n gestoorde effek as herstel: genees, weggerus of gebreek.",
+          ],
+          [
+            '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            'Verander die vlak van uitputting.',
+          ],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            "Sê vir die spelers van 'n openbare of gemaskerde effek.",
+          ],
+          [
+            '!condition-tracker --saved sync',
+            'Bring die rye in die Turn Tracker op datum en wys wat verander het.',
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            'Wys elke spelerkarakter se gestoorde effekte in gevegte, of hou op.',
+          ],
         ],
       },
       reminders: {
         heading: 'GM-herinnerings',
         body: "Wanneer 'n token met gestoorde effekte met sigbaarheid gm of masked die bokant van die Turn Tracker bereik, kry die GM 'n fluistering met die verborge effekte en aksieknoppies. Duplikaatherinnerings binne dieselfde beurt word onderdruk. Gebruik die Sluimer-knoppies om herinnerings vir 'n beurt, 'n aantal rondtes of die res van die huidige geveg te onderdruk.",
       },
+    },
+    triggers: {
+      heading: 'Snellers',
+      intro:
+        "Snellers stuur kletsopdragte na ander Mods wanneer 'n toestand of gestoorde effek begin, verander of eindig: merk Bless op 'n karakterblad af met ChatSetAttr, kleur 'n token met TokenMod, of speel 'n klank. Hulle word bewaar in die uitdeelstuk Condition Tracker: Triggers, wat slegs die GM sien, met een blok vir elke toestand. Gebruik !condition-tracker --triggers om hulle met die assistent by te voeg, of wysig die uitdeelstuk self.",
+      example: {
+        heading: 'Voorbeeld',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: 'Reël',
+      colMeaning: 'Betekenis',
+      rows: [
+        ['[Prone]', "'n Toestand by name, in enige taal wat Condition Tracker praat."],
+        ['[Spell: Bless]', "'n Towerspreuk-, Vermoë- of Ander-effek met hierdie teks."],
+        ['[*]', 'Elke toestand.'],
+        [
+          'start: / change: / end:',
+          "Wanneer die opdrag uitgevoer word. Change is vir 'n gestoorde effek waarvan die teks of vlak verander het.",
+        ],
+        ['# ...', "'n Nota. Uitgekommentarieerde reëls doen niks."],
+      ],
+      placeholders: {
+        heading: 'Plekhouers',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            'Die wese met die toestand: sy token-ID, karakter-ID en naam. Dieselfde vir source en subject.',
+          ],
+          [
+            '{condition} {text}',
+            "Die toestand, en die teks van 'n Towerspreuk-, Vermoë- of Ander-effek.",
+          ],
+          ['{id} {reason}', 'Die toestand se ID, en waarom dit begin, verander of geëindig het.'],
+          [
+            '{duration} {level} {previousLevel}',
+            "Die duur, die vlak van uitputting, en die vlak voor 'n verandering.",
+          ],
+          [
+            '{gm}',
+            "Die GM se speler-ID. TokenMod ignoreer --ids in 'n opdrag van 'n ander Mod, dus het TokenMod-reëls --api-as {gm} nodig.",
+          ],
+        ],
+      },
+      notes:
+        "Slegs API-opdragte (reëls wat met ! begin) word gestuur. Die uitdeelstuk word nie gelees solank spelers dit kan sien of wysig nie. As jy dieselfde toestand weer toepas, word niks gestuur nie. Met triggersLastOut aan wag die end-reëls totdat die laaste van dieselfde toestand op 'n wese eindig. 'n Ketting van snellers wat verdere snellers aan die gang sit, stop ná 3 stappe. HealthColors in tint-modus verf oor 'n sneller se kleurtint: gebruik eerder Aura 2 (aura2_radius en aura2_color), wat HealthColors nooit aanraak nie.",
     },
     actorClassification: {
       heading: 'Klassifikasie van akteurs',
@@ -1060,6 +1346,26 @@ const TRANSLATION = {
           "Wys 'n gereed-boodskap met Kieslys-, Hulp- en Instellings-knoppies elke keer as die sandbox begin. By verstek af; die welkomsboodskap verskyn steeds een keer ná installering.",
         ],
         [
+          'triggers',
+          'true / false',
+          'Stuur die opdragte in die sneller-uitdeelstuk wanneer toestande begin, verander en eindig. By verstek aan.',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          "Stuur end-reëls eers wanneer die laaste van dieselfde toestand op 'n wese eindig, sodat twee Bless-towerspreuke die blokkie net een keer ontmerk. By verstek aan.",
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          'Die reëls wat die kaart vir elke vlak van uitputting wys (D&amp;D 5e). By verstek 2024.',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;teks&gt;',
+          'Jou eie uitputtingsreëls wanneer exhaustionRules homebrew is. {level} word deur die vlak vervang.',
+        ],
+        [
           'marker',
           '&lt;Toestand&gt;=&lt;merkernaam&gt;',
           "Oorskryf die statusmerker wat gebruik word vir 'n spesifieke toestand (bv. marker Grappled=grab)",
@@ -1092,7 +1398,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'Vir Mod-outeurs',
       intro:
-        'Ander Mods (lokvalle, take, kaarte) kan toestande deur die ConditionTracker-objek byvoeg en verwyder. Toestande wat hulle byvoeg, verskyn in die klets en die Turn Tracker net soos joune.',
+        'Ander Mods (lokvalle, take, kaarte) kan toestande en gestoorde effekte deur die ConditionTracker-objek byvoeg en verwyder, en dophou wanneer hulle begin, verander en eindig. Toestande wat hulle byvoeg, verskyn in die klets en die Turn Tracker net soos joune.',
       colFunction: 'Funksie',
       colDesc: 'Wat dit doen',
       rows: [
@@ -1105,6 +1411,30 @@ const TRANSLATION = {
           "Verwyder toestande sonder 'n kletsboodskap. which: 'n toestand-ID, of enige van reference, targetId, condition en origin. Gee {ok, removed} terug.",
         ],
         ['getConditions(tokenId)', "Lys die toestande op 'n token, of elke toestand."],
+        [
+          'observe(handler)',
+          "Roep handler met {type, reason, kind, condition, previous, origin} wanneer 'n toestand of gestoorde effek begin, verander of eindig. Gee 'n funksie terug wat dit stop. apiVersion is 2.",
+        ],
+        [
+          'applySaved(spec)',
+          "Teken 'n gestoorde effek aan. spec: targetId, condition, en opsioneel sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference en origin. Gee {ok, id, effect} terug.",
+        ],
+        [
+          'updateSaved(id, changes)',
+          "Verander 'n gestoorde effek. As sy teks of vlak verander, word die change-snellers uitgevoer; vlak 0 beëindig dit as herstel.",
+        ],
+        [
+          'getSaved(filter)',
+          'Lys gestoorde effekte: almal, of volgens id, targetId, characterId, condition, reference of origin.',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'Beëindig gestoorde effekte volgens ID of filter, as verwyder of herstel. Gee {ok, removed} terug.',
+        ],
+        [
+          'refreshSavedEffects()',
+          'Bring die rye vir gestoorde effekte in die Turn Tracker op datum. Gee {ok, added, removed} terug.',
+        ],
       ],
     },
     availableLocales: {

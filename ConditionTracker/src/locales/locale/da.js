@@ -201,6 +201,7 @@ const TRANSLATION = {
     Skill: 'Færdighed',
     Sphere: 'Sfære',
     Talent: 'Talent',
+    Exhaustion: 'Udmattelse',
   },
   templates: {
     display: {
@@ -313,6 +314,13 @@ const TRANSLATION = {
       scenario: 'Scenarie',
       gameSystem: 'Spilsystem',
       duration: 'Varighed',
+      line: 'Linje',
+      problem: 'Problem',
+      trigger: 'Udløser',
+      event: 'Hændelse',
+      placeholder: 'Pladsholder',
+      token: 'Token',
+      effect: 'Effekt',
     },
     dur: {
       untilRemoved: 'Indtil fjernet',
@@ -358,9 +366,43 @@ const TRANSLATION = {
       hideReady: 'Skjul ved start',
       stopMovingDefeated: 'Slå dette fra',
       removeCondition: 'Fjern: {name}',
+      announceSaved: 'Fortæl spillerne',
+      backToTriggers: 'Tilbage til udløsere',
+      combatOn: 'Vis i kamp',
+      combatOff: 'Skjul i kamp',
+      deleteTrigger: 'Slet udløser',
+      editTriggers: 'Udløsere',
+      levelUp: 'Niveau +1',
+      levelDown: 'Niveau −1',
+      newTrigger: 'Ny udløser',
+      openHandout: 'Åbn handout',
+      outsideOn: 'Markør uden for kamp',
+      outsideOff: 'Ingen markør uden for kamp',
+      placeholders: 'Pladsholdere',
+      recoverSaved: 'Kommet sig',
+      reloadTriggers: 'Læs handout igen',
+      syncSaved: 'Synk gemte effekter',
+      triggersOn: 'Slå udløsere til',
+      triggersOff: 'Slå udløsere fra',
+      scopeTo: {
+        character: 'Flyt til karakter',
+        token: 'Flyt til token',
+      },
+      addTrigger: {
+        start: 'Tilføj start',
+        change: 'Tilføj ændring',
+        end: 'Tilføj slut',
+      },
+      testTrigger: {
+        start: 'Test start',
+        change: 'Test ændring',
+        end: 'Test slut',
+      },
     },
     title: {
       menu: 'Menu',
+      triggers: 'Udløsere',
+      savedSync: 'Gemte effekter i kamp',
       removalMenu: 'Condition Tracker — fjernelse',
       config: 'Konfiguration',
       configTracker: 'Condition Tracker — konfiguration',
@@ -395,6 +437,8 @@ const TRANSLATION = {
       npcDefeated: '{name} er besejret',
     },
     heading: {
+      triggers: 'Udløsere',
+      savedOptions: 'Indstillinger',
       quickActions: 'Hurtighandlinger',
       settings: 'Indstillinger',
       markerMappings: 'Markørtilknytninger',
@@ -530,6 +574,16 @@ const TRANSLATION = {
       unknownPreset: 'Ukendt forudindstilling. Tilgængelige forudindstillinger: {presets}.',
       npcDefeatedAuto:
         '{name} faldt til 0 HP, så den blev taget ud af turrækkefølgen og flyttet til kortlaget. Afsluttede tilstande: {count}.',
+      invalidExhaustionRules: 'Reglerne for udmattelse skal være en af: {rules}.',
+      partyCombatOn: 'Gruppens gemte effekter, der nu vises i kamp: {count}.',
+      partyCombatOff: 'Gruppens gemte effekter, der ikke længere vises i kamp: {count}.',
+      savedEffectRecovered: 'Den gemte effekt er ophørt: væsenet er kommet sig.',
+      savedInvalidLevel: 'Angiv et niveau fra 1 til 6, eller +1 eller -1 for at ændre det.',
+      savedInvalidScope:
+        'Omfanget skal være --scope character eller --scope token. --scope character kræver et token, der repræsenterer en karakter.',
+      savedLevelChanged: '{name} havde allerede denne effekt, så niveauet steg: {label}.',
+      savedNotLevelled: 'Denne gemte effekt har intet niveau.',
+      savedTokenGone: 'Dens token findes ikke længere, så den kan ikke flyttes til --scope token.',
     },
     removal: {
       conditionField: 'Tilstand',
@@ -562,12 +616,33 @@ const TRANSLATION = {
         visibility: 'Synlighed',
         source: 'Kilde',
         condition: 'Tilstand',
+        scope: 'Omfang',
+        showInCombat: 'Vises i kamp',
+        showMarkerOutside: 'Markør uden for kamp',
+        summary: 'Regelresumé',
+        recovery: 'Bedring',
+        gmNotes: 'GM-noter',
       },
       prompt: {
         enterGmLabel: 'Fuld effektbeskrivelse (kun GM)',
         enterPublicLabel: 'Vag etiket, som spillerne ser',
+        enterSummary: 'Regelresumé til spillerne',
+        enterRecovery: 'Hvordan den ophører',
+        enterNotes: 'GM-noter',
       },
       snoozed: 'udsat',
+      on: 'Til',
+      off: 'Fra',
+      announce: '{name} er påvirket af {label}.',
+      scope: {
+        character: 'Karakter (alle dens tokens)',
+        token: 'Kun dette token',
+      },
+      sync: {
+        added: 'Gemte effekter føjet til Turn Tracker: {count}.',
+        nothing: 'Turn Tracker viser allerede alle de gemte effekter, den skal.',
+        removed: 'Fjernede rækker: {count}.',
+      },
     },
     classify: {
       title: 'Klassificering af aktører',
@@ -624,6 +699,81 @@ const TRANSLATION = {
       turnAppended: 'Målet var ikke i turrækkefølgen; tilstandsrækken blev tilføjet til sidst.',
       turnInserted: 'Tilstandsrække indsat under måltokenet.',
       usesField: 'Anvendelser',
+      triggersField: 'Kørte udløsere',
+    },
+    exhaustion: {
+      rules2024: 'd20-slag −{d20}; hastighed −{speed} fod. Et langt hvil fjerner ét niveau.',
+      death: 'Niveau 6: væsenet dør.',
+      noHomebrew:
+        'Udmattelse niveau {level}. Skriv dine egne regler med !condition-tracker --config exhaustionHomebrew og en tekst.',
+      rules2014: {
+        l1: 'Ulempe på evneslag',
+        l2: 'Halveret hastighed',
+        l3: 'Ulempe på angrebsslag og redningsslag',
+        l4: 'Maksimale livspoint halveret',
+        l5: 'Hastighed sat ned til 0',
+      },
+    },
+    triggers: {
+      intro:
+        'Udløsere er API-kommandoer, der køres, når en tilstand begynder, ændres eller ophører. De gemmes i handouttet {handout}, som du også kan redigere i hånden.',
+      count: 'Udløsere',
+      statusOn: 'Til, {count} udløser(e)',
+      statusOff: 'Fra, {count} udløser(e)',
+      none: 'Ingen udløsere endnu. Klik på Ny udløser, eller skriv dem i handouttet.',
+      found: 'Udløsere læst fra handouttet: {count}.',
+      unread: 'Linjer, der ikke kunne læses: {count}.',
+      refused:
+        'Handouttet {handout} bliver ikke læst, fordi spillerne kan se eller redigere det. Fjern det fra deres journaler og redigeringsrettigheder, og klik derefter på Læs handout igen.',
+      skipped: 'Udløserlinjer, der ikke blev sendt ({event}):',
+      emptyPlaceholder: 'Ikke sendt: {names} er tom.',
+      loopStopped:
+        'Udløsere satte nye udløsere i gang {depth} gange i træk, så de næste blev ikke kørt. Se efter udløsere, der tilføjer eller fjerner tilstande.',
+      notFound: 'Den udløser er ikke længere i handouttet. Åbn listen Udløsere igen.',
+      exists: 'Der findes allerede en udløser til det.',
+      pickCondition: 'Hvilken tilstand er udløseren til?',
+      everyCondition: 'Alle tilstande',
+      tested: 'Testede {event} af [{header}] på {name}:',
+      noLines: 'Denne udløser har ingen linjer til den hændelse.',
+      sent: 'Sendt',
+      placeholdersIntro:
+        'Udløserlinjer bruger disse pladsholdere, som udfyldes, når linjerne køres. Skriv pladsholdere i krøllede parenteser, aldrig som @-referencer, for dem udfylder Roll20, mens du skriver. En linje, hvis pladsholder er tom, bliver ikke sendt.',
+      prompt: {
+        command: 'API-kommando der skal køres (se Pladsholdere)',
+        text: 'Effekttekst, f.eks. Bless',
+      },
+      event: {
+        start: 'Start',
+        change: 'Ændring',
+        end: 'Slut',
+      },
+      problem: {
+        unknownCondition: 'Ingen tilstand har dette navn.',
+        notTrigger:
+          'Hverken en [Condition]-overskrift, en linje med start:, change: eller end: eller en note med #.',
+        noHeader: 'Denne linje står ikke under en [Condition]-overskrift.',
+        notApiCommand: 'En udløserlinje skal være en API-kommando, der begynder med !.',
+      },
+      placeholder: {
+        target_token: 'Målets token-id (tomt, når tokenet er væk)',
+        target_char: 'Målets karakter-id',
+        target_name: 'Målets navn',
+        source_token: 'Kildens token-id',
+        source_char: 'Kildens karakter-id',
+        source_name: 'Kildens navn',
+        subject_token: 'Subjektets token-id',
+        subject_char: 'Subjektets karakter-id',
+        subject_name: 'Subjektets navn',
+        condition: 'Tilstandens navn, på engelsk',
+        text: 'Effektteksten for en Besværgelse, Evne eller Andet',
+        id: 'Id for tilstanden eller den gemte effekt',
+        reason:
+          'Hvorfor den begyndte, ændrede sig eller ophørte: applied, expired, removed, zeroHp og så videre',
+        duration: 'Varighed',
+        level: 'Niveau, f.eks. et udmattelsesniveau',
+        previousLevel: 'Niveau før en ændring',
+        gm: "GM's spiller-id. TokenMod ignorerer --ids i en kommando fra en anden Mod, medmindre den har --api-as {gm}",
+      },
     },
     ready: {
       welcome:
@@ -639,6 +789,15 @@ const TRANSLATION = {
       generic: 'Generisk / andet',
       noMarker: '(ingen)',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. Kun GM bør kunne se eller redigere dette handout.',
+      'Hver [Header] navngiver en tilstand. Besværgelse, Evne og Andet får ": tekst" tilføjet for at matche effekten, og [*] matcher alle tilstande.',
+      'Under overskriften begynder linjerne med start:, change: eller end: efterfulgt af en API-kommando. Linjer, der begynder med #, er noter.',
+      'Pladsholdere: target.token, target.char og target.name, det samme for source og subject, samt {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}, alle i krøllede parenteser.',
+      'Fjern # foran et eksempel for at bruge det. Guiden til udløsere åbnes med !condition-tracker --triggers.',
+    ],
   },
   handout: {
     versionLabel: 'Version',
@@ -667,7 +826,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          'Vælg først et token, og kør derefter denne kommando for at se og administrere gemte langtidseffekter (forbandelser, sygdomme, skjulte svækkelser osv.) for det token. Også tilgængelig som makroen ConditionTrackerSaved.',
+          'Vælg først et token, og kør derefter denne kommando for at se og administrere gemte langtidseffekter (forbandelser, sygdomme, udmattelse, skjulte svækkelser osv.) for det token eller dets karakter. De kommer ind i Turn Tracker sammen med væsenet i kamp. Også tilgængelig som makroen ConditionTrackerSaved.',
+        ],
+        [
+          '!condition-tracker --triggers',
+          'Åbn guiden til udløsere: chatkommandoer, der køres, når en tilstand begynder, ændres eller ophører, f.eks. for at sætte flueben ved Bless på et karakterark. De gemmes i handouttet Condition Tracker: Triggers, som kun GM ser.',
         ],
         [
           '!condition-tracker --classify show',
@@ -772,6 +935,39 @@ const TRANSLATION = {
         ],
         ['--saved snooze-clear &lt;id&gt;', 'Annullér en aktiv udsættelse af en gemt effekt'],
         [
+          '--saved add --scope character|token',
+          'Behold effekten på karakteren (alle dens tokens, på enhver side) eller kun på dette token. Standard: karakteren, når en spiller styrer den, ellers tokenet',
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          'Vis en række for effekten i Turn Tracker i kamp; behold dens markør på tokenet uden for kamp',
+        ],
+        [
+          '--saved recover &lt;id&gt;',
+          'Afslut en gemt effekt, fordi væsenet er kommet sig (helbredt, sovet af sig)',
+        ],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          'Hæv, sænk eller angiv udmattelsesniveauet; niveau 0 afslutter den, fordi væsenet er kommet sig',
+        ],
+        [
+          '--saved announce &lt;id&gt;',
+          'Fortæl spillerne om en offentlig eller maskeret gemt effekt',
+        ],
+        [
+          '--saved sync',
+          'Opdater rækkerne for gemte effekter i Turn Tracker, også rækker, der er slettet i hånden',
+        ],
+        [
+          '--saved party-combat on|off',
+          'Vis, eller hold op med at vise, alle spillerkarakterers gemte effekter i kamp',
+        ],
+        ['--triggers', 'Åbn guiden til udløsere'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          'Handlinger i guiden til udløsere: tilføj en udløser, slet en, test en på det valgte token, vis pladsholderne, læs handouttet igen',
+        ],
+        [
           '--lang &lt;sprogkode&gt;',
           'Vis denne kommandos beskeder på endnu et sprog (tosproget tilstand)',
         ],
@@ -862,7 +1058,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Gemte effekter',
       intro:
-        'Med gemte effekter kan du holde styr på langvarige tilstande uden for Turn Tracker — forbandelser, sygdomme, gifte, skjulte svækkelser og andre tilstande uden for kamp. De gemmes i scriptets tilstand og kan kopieres til Turn Tracker, når kampen begynder.',
+        'Gemte effekter holder styr på langvarige tilstande uden for Turn Tracker: forbandelser, sygdomme, gifte, udmattelse, skjulte svækkelser og andre tilstande, der varer fra spilgang til spilgang. De bliver i scriptets tilstand, indtil de fjernes, eller væsenet kommer sig. En effekt, der er sat til at blive vist i kamp, får en række under sit væsen, hver gang væsenet er i Turn Tracker; rækken forsvinder, når kampen slutter, men effekten bliver.',
+      scope: {
+        heading: 'Karakter eller token',
+        rows: [
+          [
+            'character',
+            'Effekten ligger på karakteren: den følger helten til hvert kort og hvert nyt token. Standard, når en spiller styrer karakteren.',
+          ],
+          [
+            'token',
+            'Effekten ligger kun på dette token, så væsener, der deler samme ark, holdes adskilt. Standard for andre væsener. Effekten ophører, når dens token slettes.',
+          ],
+        ],
+      },
+      combat: {
+        heading: 'I kamp og uden for kamp',
+        body: 'Vis i kamp giver effekten en række under hvert af dens tokens i Turn Tracker. Slet en række i hånden for at skjule effekten resten af kampen; Synk henter den tilbage. Markør uden for kamp beholder effektens markør på dens tokens mellem kampene. En effekt, der kun er for GM, får aldrig en række eller en markør.',
+      },
+      exhaustion: {
+        heading: 'Udmattelse',
+        body: 'I D&amp;D 5e er udmattelse en gemt effekt med et niveau fra 1 til 6, én pr. væsen: tilføjer du den igen, stiger niveauet. Kortet og rækken viser niveauet, og en markør, der er sat op til den, viser niveauet som et tal. Sæt exhaustionRules til 2024 (standard), 2014 eller homebrew for at vælge, hvilket regelresumé kortet viser. Niveau 0 afslutter den, fordi væsenet er kommet sig.',
+      },
       visibility: {
         heading: 'Synlighedsniveauer',
         rows: [
@@ -898,12 +1115,84 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             'Annullér en aktiv udsættelse, så påmindelserne kommer igen med det samme.',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            'Afslut en gemt effekt, fordi væsenet er kommet sig: helbredt, sovet af sig eller brudt.',
+          ],
+          [
+            '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            'Skift udmattelsesniveauet.',
+          ],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            'Fortæl spillerne om en offentlig eller maskeret effekt.',
+          ],
+          [
+            '!condition-tracker --saved sync',
+            'Opdater rækkerne i Turn Tracker, og vis, hvad der er ændret.',
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            'Vis alle spillerkarakterers gemte effekter i kamp, eller hold op med det.',
+          ],
         ],
       },
       reminders: {
         heading: 'GM-påmindelser',
         body: 'Når et token med gemte effekter af typen gm eller masked kommer øverst i Turn Tracker, får GM en hvisken med de skjulte effekter og knapper til at håndtere dem. Den samme påmindelse vises kun én gang pr. tur. Med knapperne Udsæt kan du udsætte påmindelser i en tur, et antal runder eller resten af den aktuelle kamp.',
       },
+    },
+    triggers: {
+      heading: 'Udløsere',
+      intro:
+        'Udløsere sender chatkommandoer til andre Mods, når en tilstand eller en gemt effekt begynder, ændres eller ophører: sæt flueben ved Bless på et karakterark med ChatSetAttr, farv et token med TokenMod, eller afspil en lyd. De gemmes i handouttet Condition Tracker: Triggers, som kun GM ser, med én blok for hver tilstand. Brug !condition-tracker --triggers for at tilføje dem med guiden, eller rediger selv handouttet.',
+      example: {
+        heading: 'Eksempel',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: 'Linje',
+      colMeaning: 'Betydning',
+      rows: [
+        [
+          '[Prone]',
+          'En tilstand ved navn, på et hvilket som helst sprog, Condition Tracker taler.',
+        ],
+        ['[Spell: Bless]', 'En effekt af typen Besværgelse, Evne eller Andet med denne tekst.'],
+        ['[*]', 'Alle tilstande.'],
+        [
+          'start: / change: / end:',
+          'Hvornår kommandoen køres. Change gælder en gemt effekt, hvis tekst eller niveau er ændret.',
+        ],
+        ['# ...', 'En note. Udkommenterede linjer gør ingenting.'],
+      ],
+      placeholders: {
+        heading: 'Pladsholdere',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            'Væsenet med tilstanden: dets token-id, karakter-id og navn. Det samme for source og subject.',
+          ],
+          [
+            '{condition} {text}',
+            'Tilstanden og teksten for en effekt af typen Besværgelse, Evne eller Andet.',
+          ],
+          ['{id} {reason}', 'Tilstandens id, og hvorfor den begyndte, ændrede sig eller ophørte.'],
+          [
+            '{duration} {level} {previousLevel}',
+            'Varigheden, udmattelsesniveauet og niveauet før en ændring.',
+          ],
+          [
+            '{gm}',
+            "GM's spiller-id. TokenMod ignorerer --ids i en kommando fra en anden Mod, så TokenMod-linjer kræver --api-as {gm}.",
+          ],
+        ],
+      },
+      notes:
+        'Kun API-kommandoer (linjer, der begynder med !) bliver sendt. Handouttet læses ikke, så længe spillerne kan se eller redigere det. Anvender du den samme tilstand igen, sendes intet. Når triggersLastOut er slået til, venter end-linjerne, til den sidste af samme tilstand på et væsen ophører. En kæde af udløsere, der sætter nye udløsere i gang, stopper efter 3 trin. HealthColors i tint-tilstand maler oven på en udløsers farvetone: brug i stedet Aura 2 (aura2_radius og aura2_color), som HealthColors aldrig rører.',
     },
     actorClassification: {
       heading: 'Klassificering af aktører',
@@ -1037,6 +1326,26 @@ const TRANSLATION = {
           'Vis en klar-besked med knapperne Menu, Hjælp og Indstillinger, hver gang sandkassen starter. Slået fra som standard; velkomstbeskeden vises stadig én gang efter installation.',
         ],
         [
+          'triggers',
+          'true / false',
+          'Send kommandoerne i udløser-handouttet, når tilstande begynder, ændres og ophører. Slået til som standard.',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          'Send først end-linjer, når den sidste af samme tilstand på et væsen ophører, så to Bless-besværgelser kun fjerner fluebenet én gang. Slået til som standard.',
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          'De regler, kortet viser for hvert udmattelsesniveau (D&amp;D 5e). 2024 som standard.',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;tekst&gt;',
+          'Dine egne udmattelsesregler, når exhaustionRules er homebrew. {level} erstattes af niveauet.',
+        ],
+        [
           'marker',
           '&lt;Tilstand&gt;=&lt;markørnavn&gt;',
           'Tilsidesæt statusmarkøren for en bestemt tilstand (f.eks. marker Grappled=grab)',
@@ -1069,7 +1378,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'For Mod-forfattere',
       intro:
-        'Andre Mods (fælder, opgaver, kort) kan tilføje og fjerne tilstande via ConditionTracker-objektet. Tilstande, de tilføjer, vises i chatten og i Turn Tracker ligesom dine.',
+        'Andre Mods (fælder, opgaver, kort) kan tilføje og fjerne tilstande og gemte effekter via ConditionTracker-objektet og følge med, når de begynder, ændres og ophører. Tilstande, de tilføjer, vises i chatten og i Turn Tracker ligesom dine.',
       colFunction: 'Funktion',
       colDesc: 'Hvad den gør',
       rows: [
@@ -1082,6 +1391,30 @@ const TRANSLATION = {
           'Fjerner tilstande uden en chatbesked. which: et tilstands-id, eller en hvilken som helst af reference, targetId, condition og origin. Returnerer {ok, removed}.',
         ],
         ['getConditions(tokenId)', 'Viser tilstandene på et token, eller alle tilstande.'],
+        [
+          'observe(handler)',
+          'Kalder handler med {type, reason, kind, condition, previous, origin}, når en tilstand eller en gemt effekt begynder, ændres eller ophører. Returnerer en funktion, der stopper det. apiVersion er 2.',
+        ],
+        [
+          'applySaved(spec)',
+          'Registrerer en gemt effekt. spec: targetId, condition og eventuelt sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference og origin. Returnerer {ok, id, effect}.',
+        ],
+        [
+          'updateSaved(id, changes)',
+          'Ændrer en gemt effekt. Ændres dens tekst eller niveau, køres change-udløserne; niveau 0 afslutter den, fordi væsenet er kommet sig.',
+        ],
+        [
+          'getSaved(filter)',
+          'Viser gemte effekter: dem alle, eller efter id, targetId, characterId, condition, reference eller origin.',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'Afslutter gemte effekter efter id eller filter, som fjernet eller kommet sig. Returnerer {ok, removed}.',
+        ],
+        [
+          'refreshSavedEffects()',
+          'Opdaterer rækkerne for gemte effekter i Turn Tracker. Returnerer {ok, added, removed}.',
+        ],
       ],
     },
     availableLocales: {

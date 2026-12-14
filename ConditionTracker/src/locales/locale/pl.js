@@ -201,6 +201,7 @@ const TRANSLATION = {
     Skill: 'Umiejętność',
     Sphere: 'Sfera',
     Talent: 'Talent',
+    Exhaustion: 'Wyczerpanie',
   },
   templates: {
     display: {
@@ -314,6 +315,13 @@ const TRANSLATION = {
       scenario: 'Sytuacja',
       gameSystem: 'System gry',
       duration: 'Czas trwania',
+      line: 'Wiersz',
+      problem: 'Problem',
+      trigger: 'Wyzwalacz',
+      event: 'Zdarzenie',
+      placeholder: 'Zmienna',
+      token: 'Żeton',
+      effect: 'Efekt',
     },
     dur: {
       untilRemoved: 'Do usunięcia',
@@ -359,9 +367,43 @@ const TRANSLATION = {
       hideReady: 'Ukryj przy wczytaniu',
       stopMovingDefeated: 'Wyłącz to',
       removeCondition: 'Usuń: {name}',
+      announceSaved: 'Powiedz graczom',
+      backToTriggers: 'Wróć do wyzwalaczy',
+      combatOn: 'Pokaż w walce',
+      combatOff: 'Ukryj w walce',
+      deleteTrigger: 'Usuń wyzwalacz',
+      editTriggers: 'Wyzwalacze',
+      levelUp: 'Poziom +1',
+      levelDown: 'Poziom −1',
+      newTrigger: 'Nowy wyzwalacz',
+      openHandout: 'Otwórz materiał',
+      outsideOn: 'Znacznik poza walką',
+      outsideOff: 'Bez znacznika poza walką',
+      placeholders: 'Zmienne',
+      recoverSaved: 'Wyzdrowiał',
+      reloadTriggers: 'Wczytaj materiał ponownie',
+      syncSaved: 'Odśwież zapisane efekty',
+      triggersOn: 'Włącz wyzwalacze',
+      triggersOff: 'Wyłącz wyzwalacze',
+      scopeTo: {
+        character: 'Przenieś na postać',
+        token: 'Przenieś na żeton',
+      },
+      addTrigger: {
+        start: 'Dodaj początek',
+        change: 'Dodaj zmianę',
+        end: 'Dodaj koniec',
+      },
+      testTrigger: {
+        start: 'Testuj początek',
+        change: 'Testuj zmianę',
+        end: 'Testuj koniec',
+      },
     },
     title: {
       menu: 'Menu',
+      triggers: 'Wyzwalacze',
+      savedSync: 'Zapisane efekty w walce',
       removalMenu: 'Usuwanie stanów',
       config: 'Konfiguracja',
       configTracker: 'Konfiguracja Condition Trackera',
@@ -396,6 +438,8 @@ const TRANSLATION = {
       npcDefeated: 'Pokonany: {name}',
     },
     heading: {
+      triggers: 'Wyzwalacze',
+      savedOptions: 'Opcje',
       quickActions: 'Szybkie akcje',
       settings: 'Ustawienia',
       markerMappings: 'Mapowania znaczników',
@@ -532,6 +576,16 @@ const TRANSLATION = {
       unknownPreset: 'Nieznane ustawienie wstępne. Dostępne ustawienia wstępne: {presets}.',
       npcDefeatedAuto:
         'Żeton {name} spadł do 0 PW, więc został usunięty z kolejności tur i przeniesiony na warstwę mapy. Zakończone stany: {count}.',
+      invalidExhaustionRules: 'Zasady wyczerpania muszą mieć jedną z wartości: {rules}.',
+      partyCombatOn: 'Zapisane efekty drużyny są teraz widoczne w walce: {count}.',
+      partyCombatOff: 'Zapisane efekty drużyny nie są już widoczne w walce: {count}.',
+      savedEffectRecovered: 'Zapisany efekt zakończony: istota wyzdrowiała.',
+      savedInvalidLevel: 'Podaj poziom od 1 do 6 albo +1 lub -1, aby go zmienić.',
+      savedInvalidScope:
+        'Zakres musi mieć wartość --scope character lub --scope token. --scope character wymaga żetonu, który reprezentuje postać.',
+      savedLevelChanged: '{name} ma już ten efekt, więc jego poziom wzrósł: {label}.',
+      savedNotLevelled: 'Ten zapisany efekt nie ma poziomu.',
+      savedTokenGone: 'Jego żeton już nie istnieje, więc nie można przenieść efektu na --scope token.',
     },
     removal: {
       conditionField: 'Stan',
@@ -564,12 +618,33 @@ const TRANSLATION = {
         visibility: 'Widoczność',
         source: 'Źródło',
         condition: 'Stan',
+        scope: 'Zakres',
+        showInCombat: 'Widoczny w walce',
+        showMarkerOutside: 'Znacznik poza walką',
+        summary: 'Skrót zasad',
+        recovery: 'Zakończenie',
+        gmNotes: 'Notatki MG',
       },
       prompt: {
         enterGmLabel: 'Pełny opis efektu (tylko dla MG)',
         enterPublicLabel: 'Ogólnikowa etykieta widoczna dla graczy',
+        enterSummary: 'Skrót zasad dla graczy',
+        enterRecovery: 'Jak to się kończy',
+        enterNotes: 'Notatki MG',
       },
       snoozed: 'odłożono',
+      on: 'Wł.',
+      off: 'Wył.',
+      announce: '{name} jest pod wpływem efektu {label}.',
+      scope: {
+        character: 'Postać (każdy jej żeton)',
+        token: 'Tylko ten żeton',
+      },
+      sync: {
+        added: 'Zapisane efekty dodane do Turn Trackera: {count}.',
+        nothing: 'Turn Tracker pokazuje już wszystkie zapisane efekty, które powinien.',
+        removed: 'Usunięte wiersze: {count}.',
+      },
     },
     classify: {
       title: 'Klasyfikacja postaci',
@@ -627,6 +702,81 @@ const TRANSLATION = {
       turnAppended: 'Celu nie było w kolejności tur; wiersz stanu dodano na końcu.',
       turnInserted: 'Wiersz stanu wstawiono pod żetonem celu.',
       usesField: 'Użycia',
+      triggersField: 'Uruchomione wyzwalacze',
+    },
+    exhaustion: {
+      rules2024: 'Testy k20 −{d20}; Szybkość −{speed} st. Długi odpoczynek usuwa jeden poziom.',
+      death: 'Poziom 6: istota umiera.',
+      noHomebrew:
+        'Wyczerpanie, poziom {level}. Wpisz własne zasady poleceniem !condition-tracker --config exhaustionHomebrew z tekstem.',
+      rules2014: {
+        l1: 'Utrudnienie w testach atrybutów',
+        l2: 'Szybkość zmniejszona o połowę',
+        l3: 'Utrudnienie w rzutach ataku i rzutach obronnych',
+        l4: 'Maksymalna liczba PW zmniejszona o połowę',
+        l5: 'Szybkość spada do 0',
+      },
+    },
+    triggers: {
+      intro:
+        'Wyzwalacze to polecenia API uruchamiane, gdy stan się zaczyna, zmienia lub kończy. Są przechowywane w materiale {handout}, który możesz też edytować ręcznie.',
+      count: 'Wyzwalacze',
+      statusOn: 'Wł., wyzwalacze: {count}',
+      statusOff: 'Wył., wyzwalacze: {count}',
+      none: 'Nie ma jeszcze wyzwalaczy. Kliknij Nowy wyzwalacz albo wpisz je w materiale.',
+      found: 'Wyzwalacze wczytane z materiału: {count}.',
+      unread: 'Wiersze, których nie udało się odczytać: {count}.',
+      refused:
+        'Materiał {handout} nie jest wczytywany, bo gracze mogą go widzieć lub edytować. Usuń go z ich dzienników i odbierz im prawo edycji, a potem kliknij Wczytaj materiał ponownie.',
+      skipped: 'Niewysłane wiersze wyzwalaczy ({event}):',
+      emptyPlaceholder: 'Nie wysłano: {names} jest puste.',
+      loopStopped:
+        'Wyzwalacze uruchamiały kolejne wyzwalacze {depth} razy z rzędu, więc następne nie zostały wykonane. Sprawdź wyzwalacze, które dodają lub usuwają stany.',
+      notFound: 'Tego wyzwalacza nie ma już w materiale. Otwórz ponownie listę wyzwalaczy.',
+      exists: 'Taki wyzwalacz już istnieje.',
+      pickCondition: 'Dla którego stanu jest wyzwalacz?',
+      everyCondition: 'Każdy stan',
+      tested: 'Test: {event} dla [{header}] na {name}:',
+      noLines: 'Ten wyzwalacz nie ma wierszy dla tego zdarzenia.',
+      sent: 'Wysłano',
+      placeholdersIntro:
+        'Wiersze wyzwalaczy używają tych zmiennych, wypełnianych w chwili uruchomienia. Pisz zmienne w nawiasach klamrowych, nigdy jako odwołania @, które Roll20 wypełnia już podczas pisania. Wiersz z pustą zmienną nie jest wysyłany.',
+      prompt: {
+        command: 'Polecenie API (zobacz Zmienne)',
+        text: 'Tekst efektu, np. Błogosławieństwo',
+      },
+      event: {
+        start: 'Początek',
+        change: 'Zmiana',
+        end: 'Koniec',
+      },
+      problem: {
+        unknownCondition: 'Żaden stan nie ma takiej nazwy.',
+        notTrigger:
+          'To nie jest nagłówek [Condition], wiersz start:, change: lub end: ani notatka #.',
+        noHeader: 'Ten wiersz nie stoi pod nagłówkiem [Condition].',
+        notApiCommand: 'Wiersz wyzwalacza musi być poleceniem API zaczynającym się od !.',
+      },
+      placeholder: {
+        target_token: 'ID żetonu celu (puste, gdy żetonu już nie ma)',
+        target_char: 'ID postaci celu',
+        target_name: 'Nazwa celu',
+        source_token: 'ID żetonu źródła',
+        source_char: 'ID postaci źródła',
+        source_name: 'Nazwa źródła',
+        subject_token: 'ID żetonu podmiotu',
+        subject_char: 'ID postaci podmiotu',
+        subject_name: 'Nazwa podmiotu',
+        condition: 'Nazwa stanu po angielsku',
+        text: 'Tekst efektu typu Zaklęcie, Zdolność lub Inne',
+        id: 'ID stanu lub zapisanego efektu',
+        reason:
+          'Dlaczego efekt się zaczął, zmienił lub skończył: applied, expired, removed, zeroHp itd.',
+        duration: 'Czas trwania',
+        level: 'Poziom, np. poziom wyczerpania',
+        previousLevel: 'Poziom przed zmianą',
+        gm: 'ID gracza MG. TokenMod ignoruje --ids w poleceniu od innego Moda, chyba że ma ono --api-as {gm}',
+      },
     },
     ready: {
       welcome:
@@ -642,6 +792,15 @@ const TRANSLATION = {
       generic: 'Ogólny / inny',
       noMarker: '(brak)',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. Tylko MG powinien móc widzieć i edytować ten materiał.',
+      'Każdy [Header] nazywa stan. Przy typach Zaklęcie, Zdolność i Inne dopisz ": tekst", by wskazać efekt, a [*] pasuje do każdego stanu.',
+      'Pod nim wiersze zaczynają się od start:, change: lub end:, a po nich jest polecenie API. Wiersze zaczynające się od # to notatki.',
+      'Zmienne: target.token, target.char i target.name, to samo dla source i subject, a także {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}, wszystkie w nawiasach klamrowych.',
+      'Usuń # przed przykładem, aby go użyć. Kreator wyzwalaczy otworzysz poleceniem !condition-tracker --triggers.',
+    ],
   },
   handout: {
     versionLabel: 'Wersja',
@@ -671,7 +830,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          'Najpierw wybierz żeton, a następnie uruchom to polecenie, aby wyświetlić jego zapisane długotrwałe efekty (klątwy, choroby, ukryte osłabienia itp.) i nimi zarządzać. Dostępne również jako makro ConditionTrackerSaved.',
+          'Najpierw wybierz żeton, a potem uruchom to polecenie, aby przeglądać zapisane długotrwałe efekty (klątwy, choroby, wyczerpanie, ukryte osłabienia itp.) tego żetonu lub jego postaci i nimi zarządzać. W walce trafiają do Turn Trackera razem z istotą. Dostępne też jako makro ConditionTrackerSaved.',
+        ],
+        [
+          '!condition-tracker --triggers',
+          'Otwiera kreator wyzwalaczy: polecenia czatu uruchamiane, gdy stan się zaczyna, zmienia lub kończy, na przykład zaznaczenie Błogosławieństwa na karcie postaci. Są przechowywane w materiale Condition Tracker: Triggers, dostępnym tylko dla MG.',
         ],
         [
           '!condition-tracker --classify show',
@@ -782,6 +945,36 @@ const TRANSLATION = {
         ],
         ['--saved snooze-clear &lt;id&gt;', 'Anuluj odłożenie przypomnienia o zapisanym efekcie'],
         [
+          '--saved add --scope character|token',
+          'Trzymaj efekt na postaci (każdy jej żeton, na dowolnej stronie) lub tylko na tym żetonie. Domyślnie: postać, gdy kieruje nią gracz, w przeciwnym razie żeton',
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          'Pokazuj wiersz efektu w Turn Trackerze w walce; zostawiaj jego znacznik na żetonie poza walką',
+        ],
+        [
+          '--saved recover &lt;id&gt;',
+          'Zakończ zapisany efekt, bo istota wyzdrowiała (wyleczona, odpoczęła)',
+        ],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          'Podnieś, obniż lub ustaw poziom wyczerpania; poziom 0 kończy efekt, bo istota wyzdrowiała',
+        ],
+        ['--saved announce &lt;id&gt;', 'Poinformuj graczy o zapisanym efekcie public lub masked'],
+        [
+          '--saved sync',
+          'Odśwież wiersze zapisanych efektów w Turn Trackerze, łącznie z usuniętymi ręcznie',
+        ],
+        [
+          '--saved party-combat on|off',
+          'Pokazuj w walce zapisane efekty wszystkich postaci graczy lub przestań je pokazywać',
+        ],
+        ['--triggers', 'Otwórz kreator wyzwalaczy'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          'Działania kreatora wyzwalaczy: dodaj wyzwalacz, usuń go, wypróbuj na wybranym żetonie, pokaż zmienne, wczytaj materiał ponownie',
+        ],
+        [
           '--lang &lt;język&gt;',
           'Wyświetl wiadomości tego polecenia w dodatkowym języku (tryb dwujęzyczny)',
         ],
@@ -875,7 +1068,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Zapisane efekty',
       intro:
-        'Zapisane efekty pozwalają przechowywać długotrwałe stany poza Turn Trackerem — klątwy, choroby, trucizny, ukryte osłabienia i inne stany niezwiązane z walką. Pozostają w stanie skryptu i można je skopiować do Turn Trackera, gdy zacznie się walka.',
+        'Zapisane efekty przechowują długotrwałe stany poza Turn Trackerem: klątwy, choroby, trucizny, wyczerpanie, ukryte osłabienia i inne stany trwające między sesjami. Pozostają w stanie skryptu, dopóki nie zostaną usunięte albo istota nie wyzdrowieje. Efekt ustawiony jako widoczny w walce dostaje wiersz pod swoją istotą zawsze, gdy ta istota jest w Turn Trackerze; wiersz znika po walce, a efekt zostaje.',
+      scope: {
+        heading: 'Postać czy żeton',
+        rows: [
+          [
+            'character',
+            'Efekt jest na postaci: towarzyszy bohaterowi na każdej mapie i na każdym nowym żetonie. Domyślnie, gdy postacią kieruje gracz.',
+          ],
+          [
+            'token',
+            'Efekt jest tylko na tym żetonie, więc istoty korzystające z jednej karty pozostają rozdzielone. Domyślnie dla pozostałych istot. Efekt kończy się, gdy jego żeton zostanie usunięty.',
+          ],
+        ],
+      },
+      combat: {
+        heading: 'W walce i poza nią',
+        body: 'Pokaż w walce dodaje wiersz efektu pod każdym jego żetonem w Turn Trackerze. Usuń wiersz ręcznie, aby ukryć efekt do końca tej walki; Odśwież zapisane efekty przywraca go. Znacznik poza walką zostawia znacznik efektu na jego żetonach między starciami. Efekt tylko dla MG nigdy nie dostaje wiersza ani znacznika.',
+      },
+      exhaustion: {
+        heading: 'Wyczerpanie',
+        body: 'W D&amp;D 5e Wyczerpanie jest zapisanym efektem z poziomem od 1 do 6, jednym na istotę: ponowne dodanie podnosi poziom. Karta i wiersz pokazują poziom, a przypisany mu znacznik pokazuje poziom jako liczbę. Ustaw exhaustionRules na 2024 (domyślnie), 2014 lub homebrew, aby wybrać skrót zasad pokazywany na karcie. Poziom 0 kończy efekt, bo istota wyzdrowiała.',
+      },
       visibility: {
         heading: 'Tryby widoczności',
         rows: [
@@ -914,12 +1128,78 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             'Anuluj odłożenie, aby natychmiast wznowić przypomnienia.',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            'Zakończ zapisany efekt, bo istota wyzdrowiała: wyleczona, odpoczęła lub czar przełamany.',
+          ],
+          [
+            '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            'Zmień poziom wyczerpania.',
+          ],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            'Poinformuj graczy o efekcie publicznym lub zamaskowanym.',
+          ],
+          [
+            '!condition-tracker --saved sync',
+            'Odśwież wiersze w Turn Trackerze i pokaż, co się zmieniło.',
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            'Pokazuj w walce zapisane efekty wszystkich postaci graczy albo przestań.',
+          ],
         ],
       },
       reminders: {
         heading: 'Przypomnienia dla MG',
         body: 'Gdy żeton z zapisanymi efektami gm lub masked dotrze na początek Turn Trackera, MG otrzymuje szept z listą ukrytych efektów i przyciskami akcji. Powtórne przypomnienia w tej samej turze są pomijane. Przyciskami Odłóż możesz wyciszyć przypomnienia na turę, na określoną liczbę rund lub do końca bieżącej walki.',
       },
+    },
+    triggers: {
+      heading: 'Wyzwalacze',
+      intro:
+        'Wyzwalacze wysyłają polecenia czatu do innych Modów, gdy stan lub zapisany efekt się zaczyna, zmienia lub kończy: zaznaczają Błogosławieństwo na karcie postaci przez ChatSetAttr, barwią żeton przez TokenMod albo odtwarzają dźwięk. Są przechowywane w materiale Condition Tracker: Triggers, dostępnym tylko dla MG, po jednym bloku na stan. Dodawaj je kreatorem przez !condition-tracker --triggers albo edytuj materiał samodzielnie.',
+      example: {
+        heading: 'Przykład',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: 'Wiersz',
+      colMeaning: 'Znaczenie',
+      rows: [
+        ['[Prone]', 'Stan wskazany nazwą w dowolnym języku, który zna Condition Tracker.'],
+        ['[Spell: Bless]', 'Efekt typu Zaklęcie, Zdolność lub Inne z tym tekstem.'],
+        ['[*]', 'Każdy stan.'],
+        [
+          'start: / change: / end:',
+          'Kiedy polecenie się uruchamia. change dotyczy zapisanego efektu, którego tekst lub poziom się zmienił.',
+        ],
+        ['# ...', 'Notatka. Zakomentowane wiersze nic nie robią.'],
+      ],
+      placeholders: {
+        heading: 'Zmienne',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            'Istota ze stanem: ID jej żetonu, ID postaci i nazwa. To samo dla source i subject.',
+          ],
+          ['{condition} {text}', 'Stan oraz tekst efektu typu Zaklęcie, Zdolność lub Inne.'],
+          ['{id} {reason}', 'ID stanu oraz powód, dla którego się zaczął, zmienił lub skończył.'],
+          [
+            '{duration} {level} {previousLevel}',
+            'Czas trwania, poziom wyczerpania i jego poziom przed zmianą.',
+          ],
+          [
+            '{gm}',
+            'ID gracza MG. TokenMod ignoruje --ids w poleceniu od innego Moda, więc wiersze dla TokenMod potrzebują --api-as {gm}.',
+          ],
+        ],
+      },
+      notes:
+        'Wysyłane są tylko polecenia API (wiersze zaczynające się od !). Materiał nie jest wczytywany, dopóki gracze mogą go widzieć lub edytować. Ponowne nałożenie tego samego stanu niczego nie wysyła. Gdy triggersLastOut jest włączone, wiersze end czekają, aż skończy się ostatni taki sam stan na istocie. Łańcuch wyzwalaczy uruchamiających kolejne wyzwalacze zatrzymuje się po 3 krokach. HealthColors w trybie tint zamalowuje barwę nadaną przez wyzwalacz: zamiast niej użyj Aura 2 (aura2_radius i aura2_color), której HealthColors nigdy nie rusza.',
     },
     actorClassification: {
       heading: 'Klasyfikacja postaci',
@@ -1055,6 +1335,26 @@ const TRANSLATION = {
           'Pokazuje komunikat gotowości z przyciskami Menu, Pomoc i Ustawienia przy każdym starcie sandboxa. Domyślnie wyłączone; wiadomość powitalna i tak pojawia się raz po instalacji.',
         ],
         [
+          'triggers',
+          'true / false',
+          'Wysyłaj polecenia z materiału wyzwalaczy, gdy stany się zaczynają, zmieniają i kończą. Domyślnie włączone.',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          'Wysyłaj wiersze end dopiero, gdy na istocie kończy się ostatni taki sam stan, aby dwa zaklęcia Błogosławieństwo odznaczyły pole tylko raz. Domyślnie włączone.',
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          'Zasady pokazywane na karcie dla każdego poziomu wyczerpania (D&amp;D 5e). Domyślnie 2024.',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;text&gt;',
+          'Twoje własne zasady wyczerpania, gdy exhaustionRules ma wartość homebrew. {level} zostaje zastąpione poziomem.',
+        ],
+        [
           'marker',
           '&lt;Stan&gt;=&lt;nazwa znacznika&gt;',
           'Nadpisz znacznik statusu używany dla konkretnego stanu (np. marker Grappled=grab)',
@@ -1087,7 +1387,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'Dla autorów Modów',
       intro:
-        'Inne Mody (pułapki, zadania, karty) mogą dodawać i usuwać stany za pomocą obiektu ConditionTracker. Dodane przez nie stany pojawiają się na czacie i w Turn Trackerze tak samo jak Twoje.',
+        'Inne Mody (pułapki, zadania, karty) mogą dodawać i usuwać stany oraz zapisane efekty za pomocą obiektu ConditionTracker, a także obserwować, jak się zaczynają, zmieniają i kończą. Dodane przez nie stany pojawiają się na czacie i w Turn Trackerze tak samo jak Twoje.',
       colFunction: 'Funkcja',
       colDesc: 'Co robi',
       rows: [
@@ -1100,6 +1400,30 @@ const TRANSLATION = {
           'Usuwa stany bez wiadomości na czacie. which: ID stanu lub dowolne z reference, targetId, condition i origin. Zwraca {ok, removed}.',
         ],
         ['getConditions(tokenId)', 'Wyświetla stany na żetonie lub wszystkie stany.'],
+        [
+          'observe(handler)',
+          'Wywołuje handler z {type, reason, kind, condition, previous, origin}, gdy stan lub zapisany efekt się zaczyna, zmienia lub kończy. Zwraca funkcję, która kończy obserwację. apiVersion wynosi 2.',
+        ],
+        [
+          'applySaved(spec)',
+          'Tworzy zapisany efekt. spec: targetId, condition oraz opcjonalnie sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference i origin. Zwraca {ok, id, effect}.',
+        ],
+        [
+          'updateSaved(id, changes)',
+          'Zmienia zapisany efekt. Zmiana jego tekstu lub poziomu uruchamia wyzwalacze change; poziom 0 kończy efekt, bo istota wyzdrowiała.',
+        ],
+        [
+          'getSaved(filter)',
+          'Wypisuje zapisane efekty: wszystkie albo według id, targetId, characterId, condition, reference lub origin.',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'Kończy zapisane efekty według id lub filtra z powodem removed lub recovered. Zwraca {ok, removed}.',
+        ],
+        [
+          'refreshSavedEffects()',
+          'Odświeża wiersze zapisanych efektów w Turn Trackerze. Zwraca {ok, added, removed}.',
+        ],
       ],
     },
     availableLocales: {

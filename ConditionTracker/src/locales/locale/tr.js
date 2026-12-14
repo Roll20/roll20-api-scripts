@@ -197,6 +197,7 @@ const TRANSLATION = {
     Skill: 'Beceri',
     Sphere: 'Küre',
     Talent: 'Kabiliyet',
+    Exhaustion: 'Bitkinlik',
   },
   templates: {
     display: {
@@ -317,6 +318,13 @@ const TRANSLATION = {
       scenario: 'Senaryo',
       gameSystem: 'Oyun Sistemi',
       duration: 'Süre',
+      line: 'Satır',
+      problem: 'Sorun',
+      trigger: 'Tetikleyici',
+      event: 'Olay',
+      placeholder: 'Yer Tutucu',
+      token: 'Token',
+      effect: 'Etki',
     },
     dur: {
       untilRemoved: 'Kaldırılana kadar',
@@ -362,9 +370,43 @@ const TRANSLATION = {
       hideReady: 'Yüklemede Gizle',
       stopMovingDefeated: 'Bunu Kapat',
       removeCondition: 'Kaldır: {name}',
+      announceSaved: 'Oyunculara Bildir',
+      backToTriggers: 'Tetikleyicilere Dön',
+      combatOn: 'Savaşta Göster',
+      combatOff: 'Savaşta Gizle',
+      deleteTrigger: 'Tetikleyiciyi Sil',
+      editTriggers: 'Tetikleyiciler',
+      levelUp: 'Seviye +1',
+      levelDown: 'Seviye −1',
+      newTrigger: 'Yeni Tetikleyici',
+      openHandout: 'Belgeyi Aç',
+      outsideOn: 'Savaş Dışında İşaretçi',
+      outsideOff: 'Savaş Dışında İşaretçi Yok',
+      placeholders: 'Yer Tutucular',
+      recoverSaved: 'İyileşti',
+      reloadTriggers: 'Belgeyi Yeniden Oku',
+      syncSaved: 'Kayıtlı Etkileri Eşitle',
+      triggersOn: 'Tetikleyicileri Aç',
+      triggersOff: 'Tetikleyicileri Kapat',
+      scopeTo: {
+        character: 'Karaktere Taşı',
+        token: 'Tokena Taşı',
+      },
+      addTrigger: {
+        start: 'Başlangıç Ekle',
+        change: 'Değişim Ekle',
+        end: 'Bitiş Ekle',
+      },
+      testTrigger: {
+        start: 'Başlangıcı Dene',
+        change: 'Değişimi Dene',
+        end: 'Bitişi Dene',
+      },
     },
     title: {
       menu: 'Menü',
+      triggers: 'Tetikleyiciler',
+      savedSync: 'Savaşta Kayıtlı Etkiler',
       removalMenu: 'Condition Tracker — Kaldırma',
       config: 'Yapılandırma',
       configTracker: 'Condition Tracker yapılandırması',
@@ -399,6 +441,8 @@ const TRANSLATION = {
       npcDefeated: '{name} Yenildi',
     },
     heading: {
+      triggers: 'Tetikleyiciler',
+      savedOptions: 'Seçenekler',
       quickActions: 'Hızlı İşlemler',
       settings: 'Ayarlar',
       markerMappings: 'İşaretçi Eşlemeleri',
@@ -537,6 +581,17 @@ const TRANSLATION = {
       unknownPreset: 'Bilinmeyen ön ayar. Mevcut ön ayarlar: {presets}.',
       npcDefeatedAuto:
         '{name} 0 can puanına düştü; bu yüzden tur sırasından çıkarıldı ve harita katmanına taşındı. Sona eren durumlar: {count}.',
+      invalidExhaustionRules: 'Bitkinlik kuralları şunlardan biri olmalıdır: {rules}.',
+      partyCombatOn: 'Grubun artık savaşta gösterilen kayıtlı etkileri: {count}.',
+      partyCombatOff: 'Grubun artık savaşta gösterilmeyen kayıtlı etkileri: {count}.',
+      savedEffectRecovered: 'Kayıtlı etki sona erdi: yaratık iyileşti.',
+      savedInvalidLevel:
+        '1 ile 6 arasında bir seviye girin ya da değiştirmek için +1 veya -1 girin.',
+      savedInvalidScope:
+        'Kapsam --scope character veya --scope token olmalıdır. --scope character kapsamı, bir karakteri temsil eden bir token gerektirir.',
+      savedLevelChanged: '{name} bu etkiye zaten sahipti, bu yüzden seviyesi arttı: {label}.',
+      savedNotLevelled: 'Bu kayıtlı etkinin seviyesi yok.',
+      savedTokenGone: 'Etkinin tokenı artık yok, bu yüzden --scope token kapsamına taşınamaz.',
     },
     removal: {
       conditionField: 'Durum',
@@ -569,12 +624,33 @@ const TRANSLATION = {
         visibility: 'Görünürlük',
         source: 'Kaynak',
         condition: 'Durum',
+        scope: 'Kapsam',
+        showInCombat: 'Savaşta gösterilir',
+        showMarkerOutside: 'Savaş dışında işaretçi',
+        summary: 'Kural özeti',
+        recovery: 'İyileşme',
+        gmNotes: 'GM notları',
       },
       prompt: {
         enterGmLabel: 'Tam etki açıklaması (yalnızca GM)',
         enterPublicLabel: 'Oyunculara gösterilen belirsiz etiket',
+        enterSummary: 'Oyuncular için kural özeti',
+        enterRecovery: 'Nasıl sona erer',
+        enterNotes: 'GM notları',
       },
       snoozed: 'ertelendi',
+      on: 'Açık',
+      off: 'Kapalı',
+      announce: '{name}, {label} etkisi altında.',
+      scope: {
+        character: 'Karakter (tüm tokenları)',
+        token: 'Yalnızca bu token',
+      },
+      sync: {
+        added: "Turn Tracker'a eklenen kayıtlı etkiler: {count}.",
+        nothing: 'Turn Tracker, göstermesi gereken tüm kayıtlı etkileri zaten gösteriyor.',
+        removed: 'Çıkarılan satırlar: {count}.',
+      },
     },
     classify: {
       title: 'Karakter Sınıflandırması',
@@ -633,6 +709,80 @@ const TRANSLATION = {
       turnAppended: 'Hedef tur sırasında değildi; durum satırı sona eklendi.',
       turnInserted: 'Durum satırı hedef tokenın altına eklendi.',
       usesField: 'Kullanım',
+      triggersField: 'Çalışan tetikleyiciler',
+    },
+    exhaustion: {
+      rules2024: 'D20 Testleri −{d20}; Hız −{speed} fit. Uzun dinlenme bir seviyeyi kaldırır.',
+      death: 'Seviye 6: yaratık ölür.',
+      noHomebrew:
+        'Bitkinlik seviyesi {level}. Kendi kurallarınızı !condition-tracker --config exhaustionHomebrew ve bir metinle yazın.',
+      rules2014: {
+        l1: 'Yetenek kontrollerinde dezavantaj',
+        l2: 'Hız yarıya iner',
+        l3: 'Saldırı zarlarında ve kurtarma zarlarında dezavantaj',
+        l4: 'Maksimum can puanı yarıya iner',
+        l5: "Hız 0'a düşer",
+      },
+    },
+    triggers: {
+      intro:
+        'Tetikleyiciler, bir durum başladığında, değiştiğinde veya sona erdiğinde çalışan API komutlarıdır. Elle de düzenleyebileceğiniz {handout} belgesinde saklanırlar.',
+      count: 'Tetikleyiciler',
+      statusOn: 'Açık, {count} tetikleyici',
+      statusOff: 'Kapalı, {count} tetikleyici',
+      none: 'Henüz tetikleyici yok. Yeni Tetikleyici düğmesine tıklayın ya da tetikleyicileri belgeye yazın.',
+      found: 'Belgeden okunan tetikleyiciler: {count}.',
+      unread: 'Okunamayan satırlar: {count}.',
+      refused:
+        '{handout} belgesi okunmadı, çünkü oyuncular onu görebiliyor veya düzenleyebiliyor. Belgeyi oyuncuların günlüklerinden ve düzenleme izinlerinden çıkarın, ardından Belgeyi Yeniden Oku düğmesine tıklayın.',
+      skipped: 'Gönderilmeyen tetikleyici satırları ({event}):',
+      emptyPlaceholder: 'Gönderilmedi: {names} boş.',
+      loopStopped:
+        'Tetikleyiciler art arda {depth} kez başka tetikleyicileri çalıştırdı, bu yüzden sonrakiler çalıştırılmadı. Durum ekleyen veya kaldıran tetikleyicileri kontrol edin.',
+      notFound: 'Bu tetikleyici artık belgede yok. Tetikleyiciler listesini yeniden açın.',
+      exists: 'Bunun için zaten bir tetikleyici var.',
+      pickCondition: 'Tetikleyici hangi durum için?',
+      everyCondition: 'Her Durum',
+      tested: '{name} üzerinde [{header}] için {event} denendi:',
+      noLines: 'Bu tetikleyicinin o olay için satırı yok.',
+      sent: 'Gönderildi',
+      placeholdersIntro:
+        'Tetikleyici satırları, çalıştıklarında doldurulan bu yer tutucuları kullanır. Yer tutucuları süslü parantez içinde yazın; @ referansı asla kullanmayın, çünkü Roll20 onları siz yazarken doldurur. Yer tutucusu boş olan bir satır gönderilmez.',
+      prompt: {
+        command: 'Çalıştırılacak API komutu (bkz. Yer Tutucular)',
+        text: 'Etki metni, örneğin Bless',
+      },
+      event: {
+        start: 'Başlangıç',
+        change: 'Değişim',
+        end: 'Bitiş',
+      },
+      problem: {
+        unknownCondition: 'Bu adda bir durum yok.',
+        notTrigger: 'Bir [Condition] başlığı, start:, change: veya end: satırı ya da # notu değil.',
+        noHeader: 'Bu satır bir [Condition] başlığının altında değil.',
+        notApiCommand: 'Tetikleyici satırı ! ile başlayan bir API komutu olmalıdır.',
+      },
+      placeholder: {
+        target_token: 'Hedefin token kimliği (token yoksa boş)',
+        target_char: 'Hedefin karakter kimliği',
+        target_name: 'Hedefin adı',
+        source_token: 'Kaynağın token kimliği',
+        source_char: 'Kaynağın karakter kimliği',
+        source_name: 'Kaynağın adı',
+        subject_token: 'Aracının token kimliği',
+        subject_char: 'Aracının karakter kimliği',
+        subject_name: 'Aracının adı',
+        condition: 'Durumun adı, İngilizce olarak',
+        text: 'Büyü, Yetenek veya Diğer etkisinin metni',
+        id: 'Durumun veya kayıtlı etkinin kimliği',
+        reason:
+          'Neden başladığı, değiştiği veya sona erdiği: applied, expired, removed, zeroHp vb.',
+        duration: 'Süre',
+        level: 'Seviye, örneğin Bitkinlik seviyesi',
+        previousLevel: 'Değişiklikten önceki seviye',
+        gm: "GM'in oyuncu kimliği. TokenMod, başka bir Mod'dan gelen komuttaki --ids seçeneğini, komutta --api-as {gm} yoksa yok sayar",
+      },
     },
     ready: {
       welcome:
@@ -648,6 +798,15 @@ const TRANSLATION = {
       generic: 'Genel / Diğer',
       noMarker: '(yok)',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. Bu belgeyi yalnızca GM görebilmeli ve düzenleyebilmelidir.',
+      'Her [Header] bir durumu adlandırır. Spell, Ability ve Other, etkiyle eşleşmek için ": metin" ekler; [*] ise her durumla eşleşir.',
+      'Altındaki satırlar start:, change: veya end: ile başlar, ardından bir API komutu gelir. # ile başlayan satırlar nottur.',
+      'Yer tutucular: target.token, target.char ve target.name, source ve subject için de aynıları, ayrıca {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}; hepsi süslü parantez içinde.',
+      'Bir örneği kullanmak için önündeki # işaretini silin. Tetikleyiciler sihirbazı !condition-tracker --triggers ile açılır.',
+    ],
   },
   handout: {
     versionLabel: 'Sürüm',
@@ -676,7 +835,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          'Önce bir token seçin, ardından o tokenın uzun süreli kayıtlı etkilerini (lanetler, hastalıklar, gizli olumsuz etkiler vb.) görüntülemek ve yönetmek için bu komutu çalıştırın. ConditionTrackerSaved makrosu olarak da kullanılabilir.',
+          "Önce bir token seçin, ardından o tokenın veya karakterinin uzun süreli kayıtlı etkilerini (lanetler, hastalıklar, bitkinlik, gizli olumsuz etkiler vb.) görüntülemek ve yönetmek için bu komutu çalıştırın. Savaşta yaratıkla birlikte Turn Tracker'a girerler. ConditionTrackerSaved makrosu olarak da kullanılabilir.",
+        ],
+        [
+          '!condition-tracker --triggers',
+          "Tetikleyiciler sihirbazını açın: bir durum başladığında, değiştiğinde veya sona erdiğinde çalışan sohbet komutları; örneğin karakter sayfasındaki Bless kutusunu işaretlemek. Yalnızca GM'e açık Condition Tracker: Triggers belgesinde saklanırlar.",
         ],
         [
           '!condition-tracker --classify show',
@@ -781,6 +944,39 @@ const TRANSLATION = {
         ],
         ['--saved snooze-clear &lt;id&gt;', 'Kayıtlı bir etkideki etkin ertelemeyi kaldır'],
         [
+          '--saved add --scope character|token',
+          'Etkiyi karakterde (tüm tokenlarında, herhangi bir sayfada) veya yalnızca bu tokenda tut. Varsayılan: bir oyuncu kontrol ediyorsa karakter, değilse token',
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          "Savaşta etki için Turn Tracker'da bir satır göster; savaş dışında işaretçisini tokenda tut",
+        ],
+        [
+          '--saved recover &lt;id&gt;',
+          'Kayıtlı bir etkiyi iyileşmiş olarak sonlandır (tedavi edildi, dinlenerek geçti)',
+        ],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          'Bitkinlik seviyesini artır, azalt veya ayarla; seviye 0 etkiyi iyileşmiş olarak sonlandırır',
+        ],
+        [
+          '--saved announce &lt;id&gt;',
+          'Herkese açık veya maskeli bir kayıtlı etkiyi oyunculara bildir',
+        ],
+        [
+          '--saved sync',
+          "Turn Tracker'daki kayıtlı etki satırlarını, elle silinen satırlar dahil, güncelle",
+        ],
+        [
+          '--saved party-combat on|off',
+          'Tüm oyuncu karakterlerinin kayıtlı etkilerini savaşta göster veya göstermeyi bırak',
+        ],
+        ['--triggers', 'Tetikleyiciler sihirbazını aç'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          'Tetikleyiciler sihirbazı işlemleri: tetikleyici ekle, birini sil, birini seçili token üzerinde dene, yer tutucuları listele, belgeyi yeniden oku',
+        ],
+        [
           '--lang &lt;dil-kodu&gt;',
           'Bu komutun mesajlarını ek bir dilde de göster (iki dilli mod)',
         ],
@@ -874,7 +1070,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Kayıtlı Etkiler',
       intro:
-        "Kayıtlı etkiler, uzun süreli durumları (lanetler, hastalıklar, zehirler, gizli olumsuz etkiler ve savaş dışı diğer durumlar) Turn Tracker dışında saklamanızı sağlar. Betik verilerinde kalırlar ve istenirse savaş başladığında Turn Tracker'a kopyalanabilirler.",
+        "Kayıtlı etkiler, uzun süreli durumları Turn Tracker dışında tutar: lanetler, hastalıklar, zehirler, bitkinlik, gizli olumsuz etkiler ve oturumlar arasında süren diğer durumlar. Kaldırılana veya yaratık iyileşene kadar betik verilerinde kalırlar. Savaşta gösterilecek şekilde ayarlanan bir etki, yaratığı Turn Tracker'da olduğu her seferde onun altında bir satır alır; savaş bitince satır kalkar, etki kalır.",
+      scope: {
+        heading: 'Karakter veya Token',
+        rows: [
+          [
+            'character',
+            'Etki karakterin üzerindedir: kahramanı her haritaya ve her yeni tokena takip eder. Karakteri bir oyuncu kontrol ediyorsa varsayılan budur.',
+          ],
+          [
+            'token',
+            'Etki yalnızca bu tokenın üzerindedir, böylece aynı karakter sayfasını paylaşan yaratıklar birbirinden ayrı kalır. Diğer yaratıklar için varsayılan budur. Tokenı silindiğinde etki sona erer.',
+          ],
+        ],
+      },
+      combat: {
+        heading: 'Savaşta ve Savaş Dışında',
+        body: "Savaşta Göster, Turn Tracker'da etkinin her tokenının altına bir satır koyar. O savaşın geri kalanında etkiyi gizlemek için satırı elle silin; Eşitle onu geri getirir. Savaş Dışında İşaretçi, etkinin işaretçisini çarpışmalar arasında da tokenlarında tutar. Yalnızca GM'e açık bir etki asla satır veya işaretçi almaz.",
+      },
+      exhaustion: {
+        heading: 'Bitkinlik',
+        body: "D&amp;D 5e'de Bitkinlik, 1'den 6'ya kadar seviyesi olan ve yaratık başına bir tane bulunan kayıtlı bir etkidir: yeniden eklemek seviyeyi artırır. Kart ve satır seviyeyi gösterir; bunun için ayarlanmış bir işaretçi de seviyeyi sayı olarak gösterir. Kartın gösterdiği kural özetini seçmek için exhaustionRules ayarını 2024 (varsayılan), 2014 veya homebrew yapın. Seviye 0, etkiyi iyileşmiş olarak sona erdirir.",
+      },
       visibility: {
         heading: 'Görünürlük Modları',
         rows: [
@@ -916,12 +1133,84 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             'Hatırlatıcıların hemen devam etmesi için etkin ertelemeyi kaldırın.',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            'Kayıtlı bir etkiyi iyileşmiş olarak sonlandırın: tedavi edildi, dinlenerek geçti veya bozuldu.',
+          ],
+          [
+            '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            'Bitkinlik seviyesini değiştirin.',
+          ],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            'Herkese açık veya maskeli bir etkiyi oyunculara bildirin.',
+          ],
+          [
+            '!condition-tracker --saved sync',
+            "Turn Tracker'daki satırları güncelleyin ve neyin değiştiğini gösterin.",
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            'Tüm oyuncu karakterlerinin kayıtlı etkilerini savaşta gösterin ya da göstermeyi bırakın.',
+          ],
         ],
       },
       reminders: {
         heading: 'GM Hatırlatıcıları',
         body: "gm veya masked görünürlüğünde kayıtlı etkileri olan bir token Turn Tracker'ın başına geldiğinde, GM gizli etkileri işlem düğmeleriyle birlikte listeleyen bir fısıltı alır. Aynı tur içinde yinelenen hatırlatıcılar gösterilmez. Hatırlatıcıları bir tur, birkaç raunt veya mevcut savaşın geri kalanı boyunca susturmak için “Ertele” düğmelerini kullanın.",
       },
+    },
+    triggers: {
+      heading: 'Tetikleyiciler',
+      intro:
+        "Tetikleyiciler, bir durum veya kayıtlı etki başladığında, değiştiğinde ya da sona erdiğinde diğer Mod'lara sohbet komutları gönderir: ChatSetAttr ile karakter sayfasındaki Bless kutusunu işaretleyebilir, TokenMod ile bir tokenı renklendirebilir ya da bir ses çalabilirsiniz. Yalnızca GM'e açık Condition Tracker: Triggers belgesinde, her durum için bir blok olarak saklanırlar. Sihirbazla eklemek için !condition-tracker --triggers kullanın ya da belgeyi kendiniz düzenleyin.",
+      example: {
+        heading: 'Örnek',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: 'Satır',
+      colMeaning: 'Anlamı',
+      rows: [
+        [
+          '[Prone]',
+          "Condition Tracker'ın desteklediği herhangi bir dilde, adıyla belirtilen bir durum.",
+        ],
+        ['[Spell: Bless]', 'Bu metne sahip bir Büyü, Yetenek veya Diğer etkisi.'],
+        ['[*]', 'Her durum.'],
+        [
+          'start: / change: / end:',
+          'Komutun ne zaman çalışacağı. change, metni veya seviyesi değişen kayıtlı bir etki içindir.',
+        ],
+        ['# ...', 'Bir not. Yorum satırları hiçbir şey yapmaz.'],
+      ],
+      placeholders: {
+        heading: 'Yer Tutucular',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            'Durumu taşıyan yaratık: token kimliği, karakter kimliği ve adı. Kaynak (source) ve aracı (subject) için de aynısı geçerlidir.',
+          ],
+          ['{condition} {text}', 'Durum ve bir Büyü, Yetenek veya Diğer etkisinin metni.'],
+          [
+            '{id} {reason}',
+            'Durum kimliği ve durumun neden başladığı, değiştiği veya sona erdiği.',
+          ],
+          [
+            '{duration} {level} {previousLevel}',
+            'Süre, Bitkinlik seviyesi ve değişiklikten önceki seviyesi.',
+          ],
+          [
+            '{gm}',
+            "GM'in oyuncu kimliği. TokenMod, başka bir Mod'dan gelen komuttaki --ids seçeneğini yok sayar; bu yüzden TokenMod satırlarına --api-as {gm} gerekir.",
+          ],
+        ],
+      },
+      notes:
+        "Yalnızca API komutları (! ile başlayan satırlar) gönderilir. Oyuncular belgeyi görebildiği veya düzenleyebildiği sürece belge okunmaz. Aynı durumu yeniden uygulamak hiçbir şey göndermez. triggersLastOut açıkken end satırları, bir yaratık üzerindeki aynı durumun sonuncusu sona erene kadar bekler. Başka tetikleyicileri çalıştıran bir tetikleyici zinciri 3 adımdan sonra durur. Renklendirme modundaki HealthColors, bir tetikleyicinin renklendirmesini boyayarak örter: bunun yerine HealthColors'ın asla dokunmadığı Aura 2'yi (aura2_radius ve aura2_color) kullanın.",
     },
     actorClassification: {
       heading: 'Karakter Sınıflandırması',
@@ -1058,6 +1347,26 @@ const TRANSLATION = {
           'Sandbox her başladığında Menü, Yardım ve Ayarlar düğmeleriyle bir hazır mesajı gösterir. Varsayılan olarak kapalıdır; hoş geldin mesajı kurulumdan sonra yine bir kez gösterilir.',
         ],
         [
+          'triggers',
+          'true / false',
+          'Durumlar başladığında, değiştiğinde ve sona erdiğinde Tetikleyiciler belgesindeki komutları gönder. Varsayılan olarak açık.',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          'end satırlarını yalnızca bir yaratık üzerindeki aynı durumun sonuncusu sona erdiğinde gönder; böylece iki Bless büyüsü kutunun işaretini yalnızca bir kez kaldırır. Varsayılan olarak açık.',
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          'Kartın her Bitkinlik seviyesi için gösterdiği kurallar (D&amp;D 5e). Varsayılan: 2024.',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;metin&gt;',
+          'exhaustionRules homebrew olduğunda kullanılan kendi Bitkinlik kurallarınız. {level} yerine seviye yazılır.',
+        ],
+        [
           'marker',
           '&lt;Condition&gt;=&lt;marker name&gt;',
           'Belirli bir durum için kullanılan durum işaretçisini geçersiz kıl (örn. marker Grappled=grab)',
@@ -1090,7 +1399,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'Mod Yazarları İçin',
       intro:
-        "Diğer Mod'lar (tuzaklar, görevler, kartlar) ConditionTracker nesnesi aracılığıyla durum ekleyip kaldırabilir. Ekledikleri durumlar, sizin ekledikleriniz gibi sohbette ve Turn Tracker'da görünür.",
+        "Diğer Mod'lar (tuzaklar, görevler, kartlar) ConditionTracker nesnesi aracılığıyla durum ve kayıtlı etki ekleyip kaldırabilir, bunların başlamasını, değişmesini ve sona ermesini izleyebilir. Ekledikleri durumlar, sizin ekledikleriniz gibi sohbette ve Turn Tracker'da görünür.",
       colFunction: 'Fonksiyon',
       colDesc: 'Ne yapar',
       rows: [
@@ -1103,6 +1412,30 @@ const TRANSLATION = {
           "Sohbet mesajı olmadan durumları kaldırır. which: bir durum kimliği ya da reference, targetId, condition ve origin'den herhangi biri. {ok, removed} döndürür.",
         ],
         ['getConditions(tokenId)', 'Bir token üzerindeki durumları veya tüm durumları listeler.'],
+        [
+          'observe(handler)',
+          "Bir durum veya kayıtlı etki başladığında, değiştiğinde ya da sona erdiğinde handler'ı {type, reason, kind, condition, previous, origin} ile çağırır. İzlemeyi durduran bir fonksiyon döndürür. apiVersion değeri 2'dir.",
+        ],
+        [
+          'applySaved(spec)',
+          'Kayıtlı bir etkiyi kaydeder. spec: targetId, condition ve isteğe bağlı olarak sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference ve origin. {ok, id, effect} döndürür.',
+        ],
+        [
+          'updateSaved(id, changes)',
+          'Kayıtlı bir etkiyi değiştirir. Metnini veya seviyesini değiştirmek change tetikleyicilerini çalıştırır; seviye 0 etkiyi iyileşmiş olarak sonlandırır.',
+        ],
+        [
+          'getSaved(filter)',
+          "Kayıtlı etkileri listeler: hepsini ya da id, targetId, characterId, condition, reference veya origin'e göre.",
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'Kayıtlı etkileri id veya filtreye göre, kaldırılmış ya da iyileşmiş olarak sonlandırır. {ok, removed} döndürür.',
+        ],
+        [
+          'refreshSavedEffects()',
+          "Turn Tracker'daki kayıtlı etki satırlarını günceller. {ok, added, removed} döndürür.",
+        ],
       ],
     },
     availableLocales: {

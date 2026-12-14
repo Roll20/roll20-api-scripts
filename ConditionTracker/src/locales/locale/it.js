@@ -200,6 +200,7 @@ const TRANSLATION = {
     Skill: 'Abilità',
     Sphere: 'Sfera',
     Talent: 'Talento',
+    Exhaustion: 'Indebolimento',
   },
   templates: {
     display: {
@@ -314,6 +315,13 @@ const TRANSLATION = {
       scenario: 'Scenario',
       gameSystem: 'Sistema di gioco',
       duration: 'Durata',
+      line: 'Riga',
+      problem: 'Problema',
+      trigger: 'Trigger',
+      event: 'Evento',
+      placeholder: 'Segnaposto',
+      token: 'Token',
+      effect: 'Effetto',
     },
     dur: {
       untilRemoved: 'Fino alla rimozione',
@@ -359,9 +367,43 @@ const TRANSLATION = {
       hideReady: 'Nascondi al caricamento',
       stopMovingDefeated: 'Disattiva',
       removeCondition: 'Rimuovi: {name}',
+      announceSaved: 'Avvisa i giocatori',
+      backToTriggers: 'Torna ai trigger',
+      combatOn: 'Mostra in combattimento',
+      combatOff: 'Nascondi in combattimento',
+      deleteTrigger: 'Elimina trigger',
+      editTriggers: 'Trigger',
+      levelUp: 'Livello +1',
+      levelDown: 'Livello −1',
+      newTrigger: 'Nuovo trigger',
+      openHandout: 'Apri la dispensa',
+      outsideOn: 'Indicatore fuori combattimento',
+      outsideOff: 'Indicatore solo in combattimento',
+      placeholders: 'Segnaposto',
+      recoverSaved: 'Ristabilito',
+      reloadTriggers: 'Rileggi la dispensa',
+      syncSaved: 'Sincronizza effetti salvati',
+      triggersOn: 'Attiva i trigger',
+      triggersOff: 'Disattiva i trigger',
+      scopeTo: {
+        character: 'Sposta sul personaggio',
+        token: 'Sposta sul token',
+      },
+      addTrigger: {
+        start: 'Aggiungi inizio',
+        change: 'Aggiungi modifica',
+        end: 'Aggiungi fine',
+      },
+      testTrigger: {
+        start: 'Prova inizio',
+        change: 'Prova modifica',
+        end: 'Prova fine',
+      },
     },
     title: {
       menu: 'Menu',
+      triggers: 'Trigger',
+      savedSync: 'Effetti salvati in combattimento',
       removalMenu: 'Rimozione — Condition Tracker',
       config: 'Configurazione',
       configTracker: 'Configurazione — Condition Tracker',
@@ -396,6 +438,8 @@ const TRANSLATION = {
       npcDefeated: '{name} sconfitto',
     },
     heading: {
+      triggers: 'Trigger',
+      savedOptions: 'Opzioni',
       quickActions: 'Azioni rapide',
       settings: 'Impostazioni',
       markerMappings: 'Mappatura indicatori',
@@ -537,6 +581,18 @@ const TRANSLATION = {
       unknownPreset: 'Preimpostazione sconosciuta. Preimpostazioni disponibili: {presets}.',
       npcDefeatedAuto:
         "{name} è sceso a 0 PF, quindi è stato tolto dall'ordine di iniziativa e spostato al livello mappa. Condizioni terminate: {count}.",
+      invalidExhaustionRules: "Le regole dell'indebolimento devono essere una di queste: {rules}.",
+      partyCombatOn: 'Effetti salvati del gruppo ora mostrati in combattimento: {count}.',
+      partyCombatOff: 'Effetti salvati del gruppo non più mostrati in combattimento: {count}.',
+      savedEffectRecovered: 'Effetto salvato terminato: la creatura si è ristabilita.',
+      savedInvalidLevel: 'Indica un livello da 1 a 6, oppure +1 o -1 per cambiarlo.',
+      savedInvalidScope:
+        "L'ambito deve essere --scope character o --scope token. --scope character richiede un token che rappresenti un personaggio.",
+      savedLevelChanged:
+        '{name} aveva già questo effetto, quindi il suo livello è salito: {label}.',
+      savedNotLevelled: 'Questo effetto salvato non ha un livello.',
+      savedTokenGone:
+        'Il suo token non esiste più, quindi non può essere spostato in --scope token.',
     },
     removal: {
       conditionField: 'Condizione',
@@ -569,12 +625,33 @@ const TRANSLATION = {
         visibility: 'Visibilità',
         source: 'Fonte',
         condition: 'Condizione',
+        scope: 'Ambito',
+        showInCombat: 'Mostrato in combattimento',
+        showMarkerOutside: 'Indicatore fuori combattimento',
+        summary: 'Riepilogo delle regole',
+        recovery: 'Recupero',
+        gmNotes: 'Note del GM',
       },
       prompt: {
         enterGmLabel: "Descrizione completa dell'effetto (solo GM)",
         enterPublicLabel: 'Etichetta vaga mostrata ai giocatori',
+        enterSummary: 'Riepilogo delle regole per i giocatori',
+        enterRecovery: 'Come finisce',
+        enterNotes: 'Note del GM',
       },
       snoozed: 'posticipato',
+      on: 'Sì',
+      off: 'No',
+      announce: '{name} subisce {label}.',
+      scope: {
+        character: 'Personaggio (tutti i suoi token)',
+        token: 'Solo questo token',
+      },
+      sync: {
+        added: 'Effetti salvati portati nel Turn Tracker: {count}.',
+        nothing: 'Il Turn Tracker mostra già tutti gli effetti salvati previsti.',
+        removed: 'Righe tolte: {count}.',
+      },
     },
     classify: {
       title: 'Classificazione degli attori',
@@ -634,6 +711,82 @@ const TRANSLATION = {
         "Il bersaglio non era nell'ordine di iniziativa; la riga della condizione è stata aggiunta in fondo.",
       turnInserted: 'Riga della condizione inserita sotto il token bersaglio.',
       usesField: 'Usi',
+      triggersField: 'Trigger eseguiti',
+    },
+    exhaustion: {
+      rules2024:
+        'Prove del d20 −{d20}; Velocità −{speed} piedi. Un riposo lungo rimuove un livello.',
+      death: 'Livello 6: la creatura muore.',
+      noHomebrew:
+        'Livello di indebolimento {level}. Scrivi le tue regole con !condition-tracker --config exhaustionHomebrew seguito da un testo.',
+      rules2014: {
+        l1: 'Svantaggio alle prove di caratteristica',
+        l2: 'Velocità dimezzata',
+        l3: 'Svantaggio ai tiri per colpire e ai tiri salvezza',
+        l4: 'Massimo dei punti ferita dimezzato',
+        l5: 'Velocità ridotta a 0',
+      },
+    },
+    triggers: {
+      intro:
+        'I trigger sono comandi API eseguiti quando una condizione inizia, cambia o finisce. Sono conservati nella dispensa {handout}, che puoi anche modificare a mano.',
+      count: 'Trigger',
+      statusOn: 'Attivi, {count} trigger',
+      statusOff: 'Disattivi, {count} trigger',
+      none: 'Ancora nessun trigger. Fai clic su Nuovo trigger o scrivili nella dispensa.',
+      found: 'Trigger letti dalla dispensa: {count}.',
+      unread: 'Righe che non è stato possibile leggere: {count}.',
+      refused:
+        'La dispensa {handout} non viene letta, perché i giocatori possono vederla o modificarla. Toglila dai loro diari e dai permessi di modifica, poi fai clic su Rileggi la dispensa.',
+      skipped: 'Righe di trigger non inviate ({event}):',
+      emptyPlaceholder: 'Non inviato: {names} è vuoto.',
+      loopStopped:
+        'I trigger ne hanno attivati altri {depth} volte di seguito, quindi i successivi non sono stati eseguiti. Controlla i trigger che aggiungono o rimuovono condizioni.',
+      notFound: "Quel trigger non è più nella dispensa. Riapri l'elenco dei trigger.",
+      exists: 'Esiste già un trigger per questo.',
+      pickCondition: 'Per quale condizione è il trigger?',
+      everyCondition: 'Tutte le condizioni',
+      tested: 'Prova di {event} di [{header}] su {name}:',
+      noLines: "Questo trigger non ha righe per quell'evento.",
+      sent: 'Inviato',
+      placeholdersIntro:
+        'Le righe dei trigger usano questi segnaposto, compilati quando vengono eseguite. Scrivi i segnaposto tra parentesi graffe, mai come riferimenti @, che Roll20 compila mentre scrivi. Una riga con un segnaposto vuoto non viene inviata.',
+      prompt: {
+        command: 'Comando API da eseguire (vedi Segnaposto)',
+        text: "Testo dell'effetto, ad esempio Benedizione",
+      },
+      event: {
+        start: 'Inizio',
+        change: 'Modifica',
+        end: 'Fine',
+      },
+      problem: {
+        unknownCondition: 'Nessuna condizione ha questo nome.',
+        notTrigger:
+          "Non è un'intestazione [Condition], né una riga start:, change: o end:, né una nota #.",
+        noHeader: "Questa riga non si trova sotto un'intestazione [Condition].",
+        notApiCommand: 'Una riga di trigger deve essere un comando API che inizia con !.',
+      },
+      placeholder: {
+        target_token: 'Id del token bersaglio (vuoto se il token non esiste più)',
+        target_char: 'Id del personaggio bersaglio',
+        target_name: 'Nome del bersaglio',
+        source_token: 'Id del token fonte',
+        source_char: 'Id del personaggio fonte',
+        source_name: 'Nome della fonte',
+        subject_token: 'Id del token soggetto',
+        subject_char: 'Id del personaggio soggetto',
+        subject_name: 'Nome del soggetto',
+        condition: 'Nome della condizione, in inglese',
+        text: "Testo dell'effetto di un Incantesimo, Abilità o Altro",
+        id: "Id della condizione o dell'effetto salvato",
+        reason:
+          'Perché è iniziata, cambiata o finita: applied, expired, removed, zeroHp e così via',
+        duration: 'Durata',
+        level: 'Livello, ad esempio un livello di indebolimento',
+        previousLevel: 'Livello prima di una modifica',
+        gm: "Id giocatore del GM. TokenMod ignora --ids in un comando di un'altra Mod, a meno che non contenga --api-as {gm}",
+      },
     },
     ready: {
       welcome:
@@ -649,6 +802,15 @@ const TRANSLATION = {
       generic: 'Generico / Altro',
       noMarker: '(nessuno)',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. Solo il GM dovrebbe poter vedere o modificare questa dispensa.',
+      'Ogni [Header] indica una condizione. Incantesimo, Abilità e Altro aggiungono ": testo" per corrispondere all\'effetto, e [*] corrisponde a tutte le condizioni.',
+      'Sotto, le righe iniziano con start:, change: o end:, seguito da un comando API. Le righe che iniziano con # sono note.',
+      'Segnaposto: target.token, target.char e target.name, lo stesso per source e subject, più {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}, tutti tra parentesi graffe.',
+      'Togli il # davanti a un esempio per usarlo. La procedura guidata dei trigger si apre con !condition-tracker --triggers.',
+    ],
   },
   handout: {
     versionLabel: 'Versione',
@@ -678,7 +840,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          'Seleziona prima un token, quindi esegui questo comando per visualizzare e gestire gli effetti salvati a lungo termine (maledizioni, malattie, penalità nascoste, ecc.) di quel token. Disponibile anche come macro ConditionTrackerSaved.',
+          'Seleziona prima un token, quindi esegui questo comando per visualizzare e gestire gli effetti salvati a lungo termine (maledizioni, malattie, indebolimento, penalità nascoste, ecc.) di quel token o del suo personaggio. In combattimento entrano nel Turn Tracker insieme alla creatura. Disponibile anche come macro ConditionTrackerSaved.',
+        ],
+        [
+          '!condition-tracker --triggers',
+          'Apri la procedura guidata dei trigger: comandi di chat eseguiti quando una condizione inizia, cambia o finisce, come spuntare Benedizione su una scheda del personaggio. Sono conservati nella dispensa Condition Tracker: Triggers, riservata al GM.',
         ],
         [
           '!condition-tracker --classify show',
@@ -798,6 +964,39 @@ const TRANSLATION = {
         ],
         ['--saved snooze-clear &lt;id&gt;', 'Annulla il posticipo attivo di un effetto salvato'],
         [
+          '--saved add --scope character|token',
+          "Tieni l'effetto sul personaggio (tutti i suoi token, su qualsiasi pagina) o solo su questo token. Predefinito: il personaggio se lo controlla un giocatore, altrimenti il token",
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          "Mostra una riga per l'effetto nel Turn Tracker in combattimento; lascia il suo indicatore sul token fuori combattimento",
+        ],
+        [
+          '--saved recover &lt;id&gt;',
+          'Termina un effetto salvato come ristabilito (curato, smaltito col riposo)',
+        ],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          'Alza, abbassa o imposta il livello di indebolimento; il livello 0 lo termina come ristabilito',
+        ],
+        [
+          '--saved announce &lt;id&gt;',
+          'Avvisa i giocatori di un effetto salvato pubblico o mascherato',
+        ],
+        [
+          '--saved sync',
+          'Aggiorna le righe degli effetti salvati nel Turn Tracker, comprese quelle eliminate a mano',
+        ],
+        [
+          '--saved party-combat on|off',
+          'Mostra, o smetti di mostrare, in combattimento gli effetti salvati di tutti i personaggi giocanti',
+        ],
+        ['--triggers', 'Apri la procedura guidata dei trigger'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          'Azioni della procedura guidata dei trigger: aggiungi un trigger, eliminane uno, provane uno sul token selezionato, elenca i segnaposto, rileggi la dispensa',
+        ],
+        [
           '--lang &lt;lingua&gt;',
           'Mostra i messaggi di questo comando in una lingua aggiuntiva (modalità bilingue)',
         ],
@@ -894,7 +1093,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Effetti salvati',
       intro:
-        'Gli effetti salvati ti consentono di conservare condizioni a lungo termine al di fuori del Turn Tracker: maledizioni, malattie, veleni, penalità nascoste e altre condizioni non legate al combattimento. Restano nei dati dello script e possono essere copiati nel Turn Tracker quando inizia il combattimento.',
+        "Gli effetti salvati conservano condizioni a lungo termine al di fuori del Turn Tracker: maledizioni, malattie, veleni, indebolimento, penalità nascoste e altre condizioni che durano da una sessione all'altra. Restano nei dati dello script finché non vengono rimossi o la creatura non si ristabilisce. Un effetto impostato per comparire in combattimento riceve una riga sotto la sua creatura ogni volta che quella creatura è nel Turn Tracker; la riga sparisce alla fine del combattimento, e l'effetto resta.",
+      scope: {
+        heading: 'Personaggio o token',
+        rows: [
+          [
+            'character',
+            "L'effetto è sul personaggio: segue l'eroe su ogni mappa e su ogni nuovo token. È l'impostazione predefinita quando un giocatore controlla il personaggio.",
+          ],
+          [
+            'token',
+            "L'effetto è solo su questo token, così le creature che condividono la stessa scheda del personaggio restano separate. È l'impostazione predefinita per le altre creature. L'effetto finisce quando il suo token viene eliminato.",
+          ],
+        ],
+      },
+      combat: {
+        heading: 'In combattimento e fuori',
+        body: "Mostra in combattimento aggiunge una riga per l'effetto sotto ciascuno dei suoi token nel Turn Tracker. Elimina una riga a mano per nascondere l'effetto per il resto di quel combattimento; Sincronizza la riporta. Indicatore fuori combattimento lascia l'indicatore dell'effetto sui suoi token tra un combattimento e l'altro. Un effetto solo per il GM non riceve mai né una riga né un indicatore.",
+      },
+      exhaustion: {
+        heading: 'Indebolimento',
+        body: "In D&amp;D 5e, l'Indebolimento è un effetto salvato con un livello da 1 a 6, uno per creatura: aggiungerlo di nuovo alza il livello. Il riquadro in chat e la riga mostrano il livello, e un indicatore assegnato a esso mostra il livello come numero. Imposta exhaustionRules su 2024 (predefinito), 2014 o homebrew per scegliere il riepilogo delle regole mostrato nel riquadro. Il livello 0 lo termina come ristabilito.",
+      },
       visibility: {
         heading: 'Modalità di visibilità',
         rows: [
@@ -945,12 +1165,81 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             'Annulla un posticipo attivo in modo che i promemoria riprendano immediatamente.',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            'Termina un effetto salvato come ristabilito: curato, smaltito col riposo o spezzato.',
+          ],
+          [
+            '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            'Cambia il livello di indebolimento.',
+          ],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            'Avvisa i giocatori di un effetto pubblico o mascherato.',
+          ],
+          [
+            '!condition-tracker --saved sync',
+            'Aggiorna le righe nel Turn Tracker e mostra cosa è cambiato.',
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            'Mostra in combattimento gli effetti salvati di tutti i personaggi giocanti, o smetti di farlo.',
+          ],
         ],
       },
       reminders: {
         heading: 'Promemoria per il GM',
         body: 'Quando un token con effetti salvati gm o masked arriva in cima al Turn Tracker, il GM riceve un sussurro che elenca gli effetti nascosti, con pulsanti di azione. Lo stesso promemoria viene inviato una sola volta per turno. Con i pulsanti Posticipa puoi sospendere i promemoria per un turno, per un certo numero di round o fino alla fine del combattimento in corso.',
       },
+    },
+    triggers: {
+      heading: 'Trigger',
+      intro:
+        'I trigger inviano comandi di chat ad altre Mod quando una condizione o un effetto salvato inizia, cambia o finisce: spuntare Benedizione su una scheda del personaggio con ChatSetAttr, colorare un token con TokenMod o riprodurre un suono. Sono conservati nella dispensa Condition Tracker: Triggers, riservata al GM, con un blocco per ogni condizione. Usa !condition-tracker --triggers per aggiungerli con la procedura guidata, oppure modifica tu stesso la dispensa.',
+      example: {
+        heading: 'Esempio',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: 'Riga',
+      colMeaning: 'Significato',
+      rows: [
+        ['[Prone]', 'Una condizione per nome, in qualsiasi lingua parlata da Condition Tracker.'],
+        ['[Spell: Bless]', 'Un effetto Incantesimo, Abilità o Altro con questo testo.'],
+        ['[*]', 'Tutte le condizioni.'],
+        [
+          'start: / change: / end:',
+          'Quando viene eseguito il comando. change serve per un effetto salvato il cui testo o livello è cambiato.',
+        ],
+        ['# ...', 'Una nota. Le righe commentate non fanno nulla.'],
+      ],
+      placeholders: {
+        heading: 'Segnaposto',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            'La creatura con la condizione: id del suo token, id del personaggio e nome. Lo stesso vale per source e subject.',
+          ],
+          [
+            '{condition} {text}',
+            'La condizione, e il testo di un effetto Incantesimo, Abilità o Altro.',
+          ],
+          ['{id} {reason}', "L'id della condizione, e perché è iniziata, cambiata o finita."],
+          [
+            '{duration} {level} {previousLevel}',
+            'La durata, il livello di indebolimento e il livello prima di una modifica.',
+          ],
+          [
+            '{gm}',
+            "L'id giocatore del GM. TokenMod ignora --ids in un comando di un'altra Mod, quindi le righe per TokenMod richiedono --api-as {gm}.",
+          ],
+        ],
+      },
+      notes:
+        "Vengono inviati solo i comandi API (righe che iniziano con !). La dispensa non viene letta finché i giocatori possono vederla o modificarla. Applicare di nuovo la stessa condizione non invia nulla. Con triggersLastOut attivo, le righe end aspettano che finisca l'ultima condizione uguale su una creatura. Una catena di trigger che ne attivano altri si ferma dopo 3 passaggi. HealthColors in modalità tinta dipinge sopra la tinta di un trigger: usa invece l'Aura 2 (aura2_radius e aura2_color), che HealthColors non tocca mai.",
     },
     actorClassification: {
       heading: 'Classificazione degli attori',
@@ -1097,6 +1386,26 @@ const TRANSLATION = {
           "Mostra un messaggio di avvio con i pulsanti Menu, Aiuto e Impostazioni a ogni avvio della sandbox. Disattivato per impostazione predefinita; il messaggio di benvenuto compare comunque una volta dopo l'installazione.",
         ],
         [
+          'triggers',
+          'true / false',
+          'Invia i comandi della dispensa dei trigger quando le condizioni iniziano, cambiano e finiscono. Attivo per impostazione predefinita.',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          "Invia le righe end solo quando finisce l'ultima condizione uguale su una creatura, così due incantesimi Benedizione tolgono la spunta una sola volta. Attivo per impostazione predefinita.",
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          'Le regole che il riquadro in chat mostra per ogni livello di indebolimento (D&amp;D 5e). 2024 per impostazione predefinita.',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;testo&gt;',
+          "Le tue regole per l'indebolimento quando exhaustionRules è homebrew. {level} viene sostituito dal livello.",
+        ],
+        [
           'marker',
           '&lt;Condizione&gt;=&lt;nome indicatore&gt;',
           "Sostituisci l'indicatore di stato usato per una condizione specifica (es. marker Grappled=grab)",
@@ -1129,7 +1438,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'Per gli autori di Mod',
       intro:
-        "Altre Mod (trappole, attività, carte) possono aggiungere e rimuovere condizioni tramite l'oggetto ConditionTracker. Le condizioni che aggiungono compaiono in chat e nel Turn Tracker proprio come le tue.",
+        "Altre Mod (trappole, attività, carte) possono aggiungere e rimuovere condizioni ed effetti salvati tramite l'oggetto ConditionTracker, e osservarne l'inizio, i cambiamenti e la fine. Le condizioni che aggiungono compaiono in chat e nel Turn Tracker proprio come le tue.",
       colFunction: 'Funzione',
       colDesc: 'Cosa fa',
       rows: [
@@ -1142,6 +1451,30 @@ const TRANSLATION = {
           'Rimuove condizioni senza un messaggio in chat. which: un ID di condizione, oppure uno qualsiasi tra reference, targetId, condition e origin. Restituisce {ok, removed}.',
         ],
         ['getConditions(tokenId)', 'Elenca le condizioni su un token, oppure tutte le condizioni.'],
+        [
+          'observe(handler)',
+          "Chiama handler con {type, reason, kind, condition, previous, origin} quando una condizione o un effetto salvato inizia, cambia o finisce. Restituisce una funzione che interrompe l'osservazione. apiVersion vale 2.",
+        ],
+        [
+          'applySaved(spec)',
+          'Registra un effetto salvato. spec: targetId, condition e, facoltativamente, sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference e origin. Restituisce {ok, id, effect}.',
+        ],
+        [
+          'updateSaved(id, changes)',
+          'Modifica un effetto salvato. Cambiarne il testo o il livello esegue i trigger change; il livello 0 lo termina come ristabilito.',
+        ],
+        [
+          'getSaved(filter)',
+          'Elenca gli effetti salvati: tutti, oppure per id, targetId, characterId, condition, reference o origin.',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'Termina effetti salvati per id o filtro, come removed o recovered. Restituisce {ok, removed}.',
+        ],
+        [
+          'refreshSavedEffects()',
+          'Aggiorna le righe degli effetti salvati nel Turn Tracker. Restituisce {ok, added, removed}.',
+        ],
       ],
     },
     availableLocales: {

@@ -200,6 +200,7 @@ const TRANSLATION = {
     Skill: 'Compétence',
     Sphere: 'Sphère',
     Talent: 'Talent',
+    Exhaustion: 'Épuisement',
   },
   templates: {
     display: {
@@ -315,6 +316,13 @@ const TRANSLATION = {
       scenario: 'Scénario',
       gameSystem: 'Système de jeu',
       duration: 'Durée',
+      line: 'Ligne',
+      problem: 'Problème',
+      trigger: 'Déclencheur',
+      event: 'Événement',
+      placeholder: 'Variable',
+      token: 'Jeton',
+      effect: 'Effet',
     },
     dur: {
       untilRemoved: 'Jusqu’à suppression',
@@ -360,9 +368,43 @@ const TRANSLATION = {
       hideReady: 'Masquer au chargement',
       stopMovingDefeated: 'Désactiver',
       removeCondition: 'Retirer : {name}',
+      announceSaved: 'Prévenir les joueurs',
+      backToTriggers: 'Retour aux déclencheurs',
+      combatOn: 'Afficher en combat',
+      combatOff: 'Masquer en combat',
+      deleteTrigger: 'Supprimer le déclencheur',
+      editTriggers: 'Déclencheurs',
+      levelUp: 'Niveau +1',
+      levelDown: 'Niveau −1',
+      newTrigger: 'Nouveau déclencheur',
+      openHandout: 'Ouvrir le document',
+      outsideOn: 'Marqueur hors combat',
+      outsideOff: 'Pas de marqueur hors combat',
+      placeholders: 'Variables',
+      recoverSaved: 'Rétabli',
+      reloadTriggers: 'Relire le document',
+      syncSaved: 'Synchroniser les effets enregistrés',
+      triggersOn: 'Activer les déclencheurs',
+      triggersOff: 'Désactiver les déclencheurs',
+      scopeTo: {
+        character: 'Passer au personnage',
+        token: 'Passer au jeton',
+      },
+      addTrigger: {
+        start: 'Ajouter le début',
+        change: 'Ajouter le changement',
+        end: 'Ajouter la fin',
+      },
+      testTrigger: {
+        start: 'Tester le début',
+        change: 'Tester le changement',
+        end: 'Tester la fin',
+      },
     },
     title: {
       menu: 'Menu',
+      triggers: 'Déclencheurs',
+      savedSync: 'Effets enregistrés en combat',
       removalMenu: 'Suppression — Condition Tracker',
       config: 'Configuration',
       configTracker: 'Configuration — Condition Tracker',
@@ -397,6 +439,8 @@ const TRANSLATION = {
       npcDefeated: '{name} vaincu',
     },
     heading: {
+      triggers: 'Déclencheurs',
+      savedOptions: 'Options',
       quickActions: 'Actions rapides',
       settings: 'Paramètres',
       markerMappings: 'Correspondances des marqueurs',
@@ -534,6 +578,17 @@ const TRANSLATION = {
       unknownPreset: 'Préréglage inconnu. Préréglages disponibles : {presets}.',
       npcDefeatedAuto:
         '{name} est tombé à 0 PV : il a été retiré de l’ordre d’initiative et déplacé vers le calque carte. États terminés : {count}.',
+      invalidExhaustionRules:
+        'Les règles d’épuisement doivent être l’une des valeurs suivantes : {rules}.',
+      partyCombatOn: 'Effets enregistrés du groupe désormais affichés en combat : {count}.',
+      partyCombatOff: 'Effets enregistrés du groupe qui ne sont plus affichés en combat : {count}.',
+      savedEffectRecovered: 'Effet enregistré terminé : la créature s’est rétablie.',
+      savedInvalidLevel: 'Indiquez un niveau de 1 à 6, ou +1 ou -1 pour le modifier.',
+      savedInvalidScope:
+        'La portée doit être --scope character ou --scope token. --scope character exige un jeton qui représente un personnage.',
+      savedLevelChanged: '{name} avait déjà cet effet, son niveau augmente donc : {label}.',
+      savedNotLevelled: 'Cet effet enregistré n’a pas de niveau.',
+      savedTokenGone: 'Son jeton n’existe plus, il ne peut donc pas passer en --scope token.',
     },
     removal: {
       conditionField: 'État',
@@ -566,12 +621,33 @@ const TRANSLATION = {
         visibility: 'Visibilité',
         source: 'Source',
         condition: 'État',
+        scope: 'Portée',
+        showInCombat: 'Affiché en combat',
+        showMarkerOutside: 'Marqueur hors combat',
+        summary: 'Résumé des règles',
+        recovery: 'Fin de l’effet',
+        gmNotes: 'Notes du MJ',
       },
       prompt: {
         enterGmLabel: 'Description complète de l’effet (MJ uniquement)',
         enterPublicLabel: 'Étiquette vague montrée aux joueurs',
+        enterSummary: 'Résumé des règles pour les joueurs',
+        enterRecovery: 'Comment l’effet prend fin',
+        enterNotes: 'Notes du MJ',
       },
       snoozed: 'reporté',
+      on: 'Oui',
+      off: 'Non',
+      announce: '{name} subit {label}.',
+      scope: {
+        character: 'Personnage (tous ses jetons)',
+        token: 'Ce jeton uniquement',
+      },
+      sync: {
+        added: 'Effets enregistrés ajoutés au Turn Tracker : {count}.',
+        nothing: 'Le Turn Tracker affiche déjà tous les effets enregistrés attendus.',
+        removed: 'Lignes retirées : {count}.',
+      },
     },
     classify: {
       title: 'Classification des acteurs',
@@ -631,6 +707,81 @@ const TRANSLATION = {
         'La cible n’était pas dans l’ordre d’initiative ; la ligne d’état a été ajoutée.',
       turnInserted: 'Ligne d’état insérée sous le jeton cible.',
       usesField: 'Utilisations',
+      triggersField: 'Déclencheurs exécutés',
+    },
+    exhaustion: {
+      rules2024: 'Tests de d20 −{d20} ; Vitesse −{speed} pieds. Un repos long retire un niveau.',
+      death: 'Niveau 6 : la créature meurt.',
+      noHomebrew:
+        'Niveau d’épuisement {level}. Écrivez vos règles avec !condition-tracker --config exhaustionHomebrew suivi d’un texte.',
+      rules2014: {
+        l1: 'Désavantage aux tests de caractéristique',
+        l2: 'Vitesse réduite de moitié',
+        l3: 'Désavantage aux jets d’attaque et aux jets de sauvegarde',
+        l4: 'Maximum de points de vie réduit de moitié',
+        l5: 'Vitesse réduite à 0',
+      },
+    },
+    triggers: {
+      intro:
+        'Les déclencheurs sont des commandes API exécutées quand un état commence, change ou prend fin. Ils sont conservés dans le document {handout}, que vous pouvez aussi modifier à la main.',
+      count: 'Déclencheurs',
+      statusOn: 'Activés, {count} déclencheur(s)',
+      statusOff: 'Désactivés, {count} déclencheur(s)',
+      none: 'Aucun déclencheur pour l’instant. Cliquez sur Nouveau déclencheur ou écrivez-les dans le document.',
+      found: 'Déclencheurs lus dans le document : {count}.',
+      unread: 'Lignes illisibles : {count}.',
+      refused:
+        'Le document {handout} n’est pas lu, car des joueurs peuvent le voir ou le modifier. Retirez-le de leurs journaux et de leurs droits de modification, puis cliquez sur Relire le document.',
+      skipped: 'Lignes de déclencheur non envoyées ({event}) :',
+      emptyPlaceholder: 'Non envoyé : {names} est vide.',
+      loopStopped:
+        'Des déclencheurs en ont lancé d’autres {depth} fois de suite, les suivants n’ont donc pas été exécutés. Vérifiez les déclencheurs qui ajoutent ou retirent des états.',
+      notFound: 'Ce déclencheur n’est plus dans le document. Rouvrez la liste des déclencheurs.',
+      exists: 'Il existe déjà un déclencheur pour cela.',
+      pickCondition: 'Pour quel état est ce déclencheur ?',
+      everyCondition: 'Tous les états',
+      tested: 'Test de {event} de [{header}] sur {name} :',
+      noLines: 'Ce déclencheur n’a aucune ligne pour cet événement.',
+      sent: 'Envoyé',
+      placeholdersIntro:
+        'Les lignes de déclencheur utilisent ces variables, remplies au moment de l’exécution. Écrivez-les entre accolades, jamais sous forme de références @, que Roll20 remplit pendant la saisie. Une ligne dont une variable est vide n’est pas envoyée.',
+      prompt: {
+        command: 'Commande API à exécuter (voir Variables)',
+        text: 'Texte de l’effet, par exemple Bénédiction',
+      },
+      event: {
+        start: 'Début',
+        change: 'Changement',
+        end: 'Fin',
+      },
+      problem: {
+        unknownCondition: 'Aucun état ne porte ce nom.',
+        notTrigger:
+          'Ni un en-tête [Condition], ni une ligne start:, change: ou end:, ni une note #.',
+        noHeader: 'Cette ligne ne se trouve sous aucun en-tête [Condition].',
+        notApiCommand: 'Une ligne de déclencheur doit être une commande API commençant par !.',
+      },
+      placeholder: {
+        target_token: 'Identifiant du jeton cible (vide si le jeton n’existe plus)',
+        target_char: 'Identifiant du personnage de la cible',
+        target_name: 'Nom de la cible',
+        source_token: 'Identifiant du jeton source',
+        source_char: 'Identifiant du personnage de la source',
+        source_name: 'Nom de la source',
+        subject_token: 'Identifiant du jeton sujet',
+        subject_char: 'Identifiant du personnage du sujet',
+        subject_name: 'Nom du sujet',
+        condition: 'Nom de l’état, en anglais',
+        text: 'Texte d’un effet Sort, Capacité ou Autre',
+        id: 'Identifiant de l’état ou de l’effet enregistré',
+        reason:
+          'Pourquoi il a commencé, changé ou pris fin : applied, expired, removed, zeroHp, etc.',
+        duration: 'Durée',
+        level: 'Niveau, par exemple un niveau d’épuisement',
+        previousLevel: 'Niveau avant un changement',
+        gm: 'Identifiant de joueur du MJ. TokenMod ignore --ids dans une commande venant d’un autre Mod, sauf si elle contient --api-as {gm}',
+      },
     },
     ready: {
       welcome:
@@ -646,6 +797,15 @@ const TRANSLATION = {
       generic: 'Générique / Autre',
       noMarker: '(aucun)',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. Seul le MJ doit pouvoir voir ou modifier ce document.',
+      'Chaque [Header] nomme un état. Sort, Capacité et Autre ajoutent ": texte" pour cibler l’effet, et [*] correspond à tous les états.',
+      'En dessous, chaque ligne commence par start:, change: ou end:, suivi d’une commande API. Les lignes commençant par # sont des notes.',
+      'Variables : target.token, target.char et target.name, de même pour source et subject, ainsi que {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}, toujours entre accolades.',
+      'Retirez le # devant un exemple pour l’utiliser. L’assistant des déclencheurs s’ouvre avec !condition-tracker --triggers.',
+    ],
   },
   handout: {
     versionLabel: 'Version',
@@ -674,7 +834,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          'Sélectionnez d’abord un jeton, puis exécutez cette commande pour afficher et gérer les effets enregistrés de longue durée (malédictions, maladies, malus cachés, etc.) de ce jeton. Disponible aussi via la macro ConditionTrackerSaved.',
+          'Sélectionnez d’abord un jeton, puis exécutez cette commande pour afficher et gérer les effets enregistrés de longue durée (malédictions, maladies, épuisement, malus cachés, etc.) de ce jeton ou de son personnage. En combat, ils entrent dans le Turn Tracker avec la créature. Disponible aussi via la macro ConditionTrackerSaved.',
+        ],
+        [
+          '!condition-tracker --triggers',
+          'Ouvrir l’assistant des déclencheurs : des commandes de chat exécutées quand un état commence, change ou prend fin, par exemple cocher Bénédiction sur une fiche de personnage. Ils sont conservés dans le document Condition Tracker: Triggers, réservé au MJ.',
         ],
         [
           '!condition-tracker --classify show',
@@ -791,6 +955,39 @@ const TRANSLATION = {
         ],
         ['--saved snooze-clear &lt;id&gt;', 'Annuler un report actif sur un effet enregistré'],
         [
+          '--saved add --scope character|token',
+          'Garder l’effet sur le personnage (tous ses jetons, sur n’importe quelle page) ou uniquement sur ce jeton. Par défaut : le personnage si un joueur le contrôle, sinon le jeton',
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          'Afficher une ligne pour l’effet dans le Turn Tracker en combat ; garder son marqueur sur le jeton hors combat',
+        ],
+        [
+          '--saved recover &lt;id&gt;',
+          'Mettre fin à un effet enregistré, la créature étant rétablie (soignée, reposée)',
+        ],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          'Augmenter, réduire ou fixer le niveau d’épuisement ; le niveau 0 met fin à l’effet, la créature étant rétablie',
+        ],
+        [
+          '--saved announce &lt;id&gt;',
+          'Informer les joueurs d’un effet enregistré public ou masqué',
+        ],
+        [
+          '--saved sync',
+          'Mettre à jour les lignes d’effets enregistrés dans le Turn Tracker, y compris celles supprimées à la main',
+        ],
+        [
+          '--saved party-combat on|off',
+          'Afficher, ou ne plus afficher, les effets enregistrés de tous les personnages joueurs en combat',
+        ],
+        ['--triggers', 'Ouvrir l’assistant des déclencheurs'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          'Actions de l’assistant des déclencheurs : ajouter un déclencheur, en supprimer un, en tester un sur le jeton sélectionné, lister les variables, relire le document',
+        ],
+        [
           '--lang &lt;langue&gt;',
           'Afficher les messages de cette commande dans une langue supplémentaire (mode bilingue)',
         ],
@@ -887,7 +1084,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Effets enregistrés',
       intro:
-        'Les effets enregistrés permettent de conserver des états de longue durée en dehors du Turn Tracker : malédictions, maladies, poisons, malus cachés et autres états hors combat. Ils sont conservés dans les données du script et peuvent être copiés dans le Turn Tracker au début du combat.',
+        'Les effets enregistrés conservent des états de longue durée en dehors du Turn Tracker : malédictions, maladies, poisons, épuisement, malus cachés et autres états qui durent d’une séance à l’autre. Ils restent dans les données du script jusqu’à leur suppression ou au rétablissement de la créature. Un effet réglé pour s’afficher en combat obtient une ligne sous sa créature chaque fois que celle-ci est dans le Turn Tracker ; la ligne disparaît à la fin du combat, et l’effet reste.',
+      scope: {
+        heading: 'Personnage ou jeton',
+        rows: [
+          [
+            'character',
+            'L’effet porte sur le personnage : il suit le héros sur chaque page et sur chaque nouveau jeton. C’est le choix par défaut quand un joueur contrôle le personnage.',
+          ],
+          [
+            'token',
+            'L’effet porte uniquement sur ce jeton, ce qui sépare les créatures partageant une même fiche. C’est le choix par défaut pour les autres créatures. L’effet prend fin quand son jeton est supprimé.',
+          ],
+        ],
+      },
+      combat: {
+        heading: 'En combat et hors combat',
+        body: 'Afficher en combat ajoute une ligne pour l’effet sous chacun de ses jetons dans le Turn Tracker. Supprimez une ligne à la main pour masquer l’effet jusqu’à la fin de ce combat ; Synchroniser la fait revenir. Marqueur hors combat laisse le marqueur de l’effet sur ses jetons entre les combats. Un effet réservé au MJ n’a jamais ni ligne ni marqueur.',
+      },
+      exhaustion: {
+        heading: 'Épuisement',
+        body: 'Dans D&amp;D 5e, l’Épuisement est un effet enregistré avec un niveau de 1 à 6, un seul par créature : l’ajouter de nouveau augmente le niveau. La carte et la ligne affichent le niveau, et un marqueur défini pour lui affiche le niveau sous forme de nombre. Réglez exhaustionRules sur 2024 (par défaut), 2014 ou homebrew pour choisir le résumé des règles affiché sur la carte. Le niveau 0 met fin à l’effet, la créature étant rétablie.',
+      },
       visibility: {
         heading: 'Modes de visibilité',
         rows: [
@@ -935,12 +1153,84 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             'Annuler un report actif pour que les rappels reprennent immédiatement.',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            'Mettre fin à un effet enregistré, la créature étant rétablie : soignée, reposée ou libérée.',
+          ],
+          [
+            '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            'Modifier le niveau d’épuisement.',
+          ],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            'Informer les joueurs d’un effet public ou masqué.',
+          ],
+          [
+            '!condition-tracker --saved sync',
+            'Mettre à jour les lignes du Turn Tracker et afficher ce qui a changé.',
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            'Afficher en combat les effets enregistrés de tous les personnages joueurs, ou arrêter.',
+          ],
         ],
       },
       reminders: {
         heading: 'Rappels au MJ',
         body: 'Lorsqu’un jeton ayant des effets enregistrés gm ou masked arrive en tête du Turn Tracker, le MJ reçoit un murmure qui répertorie les effets cachés, avec des boutons d’action. Un même rappel n’est envoyé qu’une fois par tour. Les boutons Reporter suspendent les rappels pendant un tour, un certain nombre de rounds ou jusqu’à la fin du combat en cours.',
       },
+    },
+    triggers: {
+      heading: 'Déclencheurs',
+      intro:
+        'Les déclencheurs envoient des commandes de chat à d’autres Mods quand un état ou un effet enregistré commence, change ou prend fin : cocher Bénédiction sur une fiche de personnage avec ChatSetAttr, teinter un jeton avec TokenMod ou jouer un son. Ils sont conservés dans le document Condition Tracker: Triggers, réservé au MJ, avec un bloc par état. Utilisez !condition-tracker --triggers pour les ajouter avec l’assistant, ou modifiez le document vous-même.',
+      example: {
+        heading: 'Exemple',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: 'Ligne',
+      colMeaning: 'Signification',
+      rows: [
+        [
+          '[Prone]',
+          'Un état désigné par son nom, dans n’importe quelle langue de Condition Tracker.',
+        ],
+        ['[Spell: Bless]', 'Un effet Sort, Capacité ou Autre avec ce texte.'],
+        ['[*]', 'Tous les états.'],
+        [
+          'start: / change: / end:',
+          'Moment où la commande s’exécute. change sert pour un effet enregistré dont le texte ou le niveau a changé.',
+        ],
+        ['# ...', 'Une note. Les lignes commentées n’ont aucun effet.'],
+      ],
+      placeholders: {
+        heading: 'Variables',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            'La créature qui subit l’état : identifiant de son jeton, identifiant de son personnage et nom. Idem pour source et subject.',
+          ],
+          ['{condition} {text}', 'L’état, et le texte d’un effet Sort, Capacité ou Autre.'],
+          [
+            '{id} {reason}',
+            'L’identifiant de l’état, et pourquoi il a commencé, changé ou pris fin.',
+          ],
+          [
+            '{duration} {level} {previousLevel}',
+            'La durée, le niveau d’épuisement et le niveau avant un changement.',
+          ],
+          [
+            '{gm}',
+            'L’identifiant de joueur du MJ. TokenMod ignore --ids dans une commande venant d’un autre Mod, donc les lignes pour TokenMod ont besoin de --api-as {gm}.',
+          ],
+        ],
+      },
+      notes:
+        'Seules les commandes API (lignes commençant par !) sont envoyées. Le document n’est pas lu tant que des joueurs peuvent le voir ou le modifier. Appliquer de nouveau le même état n’envoie rien. Avec triggersLastOut activé, les lignes end attendent que le dernier état identique d’une créature prenne fin. Une chaîne de déclencheurs qui en lancent d’autres s’arrête après 3 étapes. HealthColors en mode teinte recouvre la teinte d’un déclencheur : utilisez plutôt l’Aura 2 (aura2_radius et aura2_color), à laquelle HealthColors ne touche jamais.',
     },
     actorClassification: {
       heading: 'Classification des acteurs',
@@ -1077,6 +1367,26 @@ const TRANSLATION = {
           'Afficher un message de démarrage avec les boutons Menu, Aide et Paramètres à chaque démarrage du sandbox. Désactivé par défaut ; le message de bienvenue s’affiche tout de même une fois après l’installation.',
         ],
         [
+          'triggers',
+          'true / false',
+          'Envoyer les commandes du document des déclencheurs quand des états commencent, changent ou prennent fin. Activé par défaut.',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          'N’envoyer les lignes end que lorsque le dernier état identique d’une créature prend fin, pour que deux sorts de Bénédiction ne décochent la case qu’une fois. Activé par défaut.',
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          'Les règles affichées sur la carte pour chaque niveau d’épuisement (D&amp;D 5e). 2024 par défaut.',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;texte&gt;',
+          'Vos propres règles d’épuisement quand exhaustionRules vaut homebrew. {level} est remplacé par le niveau.',
+        ],
+        [
           'marker',
           '&lt;Condition&gt;=&lt;nom du marqueur&gt;',
           'Remplacer le marqueur de statut utilisé pour un état précis (ex. marker Grappled=grab)',
@@ -1109,7 +1419,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'Pour les auteurs de Mods',
       intro:
-        'D’autres Mods (pièges, tâches, cartes) peuvent ajouter et retirer des états via l’objet ConditionTracker. Les états qu’ils ajoutent apparaissent dans le chat et dans le Turn Tracker exactement comme les vôtres.',
+        'D’autres Mods (pièges, tâches, cartes) peuvent ajouter et retirer des états et des effets enregistrés via l’objet ConditionTracker, et observer leur début, leurs changements et leur fin. Les états qu’ils ajoutent apparaissent dans le chat et dans le Turn Tracker exactement comme les vôtres.',
       colFunction: 'Fonction',
       colDesc: 'Ce qu’elle fait',
       rows: [
@@ -1122,6 +1432,30 @@ const TRANSLATION = {
           'Retire des états sans message dans le chat. which : un ID d’état, ou l’un quelconque de reference, targetId, condition et origin. Renvoie {ok, removed}.',
         ],
         ['getConditions(tokenId)', 'Liste les états d’un jeton, ou tous les états.'],
+        [
+          'observe(handler)',
+          'Appelle handler avec {type, reason, kind, condition, previous, origin} quand un état ou un effet enregistré commence, change ou prend fin. Renvoie une fonction qui arrête l’observation. apiVersion vaut 2.',
+        ],
+        [
+          'applySaved(spec)',
+          'Enregistre un effet. spec : targetId, condition et, en option, sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference et origin. Renvoie {ok, id, effect}.',
+        ],
+        [
+          'updateSaved(id, changes)',
+          'Modifie un effet enregistré. Changer son texte ou son niveau exécute les déclencheurs change ; le niveau 0 met fin à l’effet, la créature étant rétablie.',
+        ],
+        [
+          'getSaved(filter)',
+          'Liste les effets enregistrés : tous, ou par id, targetId, characterId, condition, reference ou origin.',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'Met fin à des effets enregistrés par id ou par filtre, comme removed ou recovered. Renvoie {ok, removed}.',
+        ],
+        [
+          'refreshSavedEffects()',
+          'Met à jour les lignes d’effets enregistrés dans le Turn Tracker. Renvoie {ok, added, removed}.',
+        ],
       ],
     },
     availableLocales: {

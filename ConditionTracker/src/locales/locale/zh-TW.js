@@ -197,6 +197,7 @@ const TRANSLATION = {
     Skill: '技能',
     Sphere: '領域',
     Talent: '天賦',
+    Exhaustion: '力竭',
   },
   templates: {
     display: {
@@ -308,6 +309,13 @@ const TRANSLATION = {
       scenario: '情境',
       gameSystem: '遊戲系統',
       duration: '持續時間',
+      line: '行',
+      problem: '問題',
+      trigger: '觸發器',
+      event: '事件',
+      placeholder: '預留位置',
+      token: '指示物',
+      effect: '效果',
     },
     dur: {
       untilRemoved: '直到移除',
@@ -353,9 +361,43 @@ const TRANSLATION = {
       hideReady: '載入時隱藏',
       stopMovingDefeated: '關閉此功能',
       removeCondition: '移除：{name}',
+      announceSaved: '告知玩家',
+      backToTriggers: '返回觸發器',
+      combatOn: '戰鬥中顯示',
+      combatOff: '戰鬥中隱藏',
+      deleteTrigger: '刪除觸發器',
+      editTriggers: '觸發器',
+      levelUp: '等級 +1',
+      levelDown: '等級 −1',
+      newTrigger: '新增觸發器',
+      openHandout: '開啟講義',
+      outsideOn: '戰鬥外也顯示標記',
+      outsideOff: '戰鬥外不顯示標記',
+      placeholders: '預留位置',
+      recoverSaved: '已恢復',
+      reloadTriggers: '重新讀取講義',
+      syncSaved: '同步已儲存的效果',
+      triggersOn: '開啟觸發器',
+      triggersOff: '關閉觸發器',
+      scopeTo: {
+        character: '移到角色',
+        token: '移到指示物',
+      },
+      addTrigger: {
+        start: '新增開始',
+        change: '新增變更',
+        end: '新增結束',
+      },
+      testTrigger: {
+        start: '測試開始',
+        change: '測試變更',
+        end: '測試結束',
+      },
     },
     title: {
       menu: '選單',
+      triggers: '觸發器',
+      savedSync: '戰鬥中的已儲存效果',
       removalMenu: 'Condition Tracker 移除',
       config: '設定',
       configTracker: 'Condition Tracker 設定',
@@ -390,6 +432,8 @@ const TRANSLATION = {
       npcDefeated: '{name} 已被擊敗',
     },
     heading: {
+      triggers: '觸發器',
+      savedOptions: '選項',
       quickActions: '快速動作',
       settings: '設定',
       markerMappings: '標記對應',
@@ -513,6 +557,16 @@ const TRANSLATION = {
       unknownPreset: '未知的預設。可用的預設：{presets}。',
       npcDefeatedAuto:
         '{name} 已降至 0 HP，因此已從回合順序移除並移至地圖圖層。結束的狀態：{count}。',
+      invalidExhaustionRules: '力竭規則必須是下列其中之一：{rules}。',
+      partyCombatOn: '隊伍中現在於戰鬥中顯示的已儲存效果：{count}。',
+      partyCombatOff: '隊伍中不再於戰鬥中顯示的已儲存效果：{count}。',
+      savedEffectRecovered: '已儲存的效果已結束：該生物已恢復。',
+      savedInvalidLevel: '請輸入 1 到 6 的等級，或用 +1 或 -1 來調整等級。',
+      savedInvalidScope:
+        '範圍必須是 --scope character 或 --scope token。--scope character 範圍需要一個代表角色的指示物。',
+      savedLevelChanged: '{name} 已經有這個效果，因此等級提高了：{label}。',
+      savedNotLevelled: '這個已儲存的效果沒有等級。',
+      savedTokenGone: '它的指示物已不存在，因此無法移到 --scope token 範圍。',
     },
     removal: {
       conditionField: '狀態',
@@ -545,12 +599,33 @@ const TRANSLATION = {
         visibility: '可見性',
         source: '來源',
         condition: '狀態',
+        scope: '範圍',
+        showInCombat: '戰鬥中顯示',
+        showMarkerOutside: '戰鬥外的標記',
+        summary: '規則摘要',
+        recovery: '恢復條件',
+        gmNotes: 'GM 筆記',
       },
       prompt: {
         enterGmLabel: '完整效果說明（僅限 GM）',
         enterPublicLabel: '向玩家顯示的模糊標籤',
+        enterSummary: '給玩家看的規則摘要',
+        enterRecovery: '如何結束',
+        enterNotes: 'GM 筆記',
       },
       snoozed: '已延後',
+      on: '開',
+      off: '關',
+      announce: '{name} 正受到{label}的影響。',
+      scope: {
+        character: '角色（它的每個指示物）',
+        token: '僅此指示物',
+      },
+      sync: {
+        added: '加入回合追蹤器的已儲存效果：{count}。',
+        nothing: '回合追蹤器已顯示所有應顯示的已儲存效果。',
+        removed: '移除的列：{count}。',
+      },
     },
     classify: {
       title: '角色分類',
@@ -606,6 +681,79 @@ const TRANSLATION = {
       turnAppended: '目標不在回合順序中；狀態列已加到最後。',
       turnInserted: '狀態列已插入目標指示物下方。',
       usesField: '使用次數',
+      triggersField: '已執行的觸發器',
+    },
+    exhaustion: {
+      rules2024: 'd20 檢定 −{d20}；速度 −{speed} 呎。完成一次長休可移除一級。',
+      death: '第 6 級：該生物死亡。',
+      noHomebrew:
+        '力竭等級 {level}。請用 !condition-tracker --config exhaustionHomebrew 加上一段文字來撰寫你的規則。',
+      rules2014: {
+        l1: '屬性檢定具有劣勢',
+        l2: '速度減半',
+        l3: '攻擊檢定與豁免檢定具有劣勢',
+        l4: '生命值上限減半',
+        l5: '速度降為 0',
+      },
+    },
+    triggers: {
+      intro:
+        '觸發器是在狀態開始、變更或結束時執行的 API 指令。它們保存在 {handout} 講義中，你也可以直接編輯該講義。',
+      count: '觸發器',
+      statusOn: '開，{count} 個觸發器',
+      statusOff: '關，{count} 個觸發器',
+      none: '尚無觸發器。請點擊「新增觸發器」，或直接寫在講義中。',
+      found: '從講義讀取的觸發器：{count}。',
+      unread: '無法讀取的行：{count}。',
+      refused:
+        '{handout} 講義不會被讀取，因為玩家可以查看或編輯它。請將它從玩家的日誌和編輯權限中移除，然後點擊「重新讀取講義」。',
+      skipped: '未送出的觸發器行（{event}）：',
+      emptyPlaceholder: '未送出：{names} 為空。',
+      loopStopped:
+        '觸發器連續 {depth} 次引發其他觸發器，因此後續的觸發器沒有執行。請檢查是否有會新增或移除狀態的觸發器。',
+      notFound: '該觸發器已不在講義中。請重新開啟觸發器清單。',
+      exists: '這已經有一個觸發器了。',
+      pickCondition: '這個觸發器用於哪個狀態？',
+      everyCondition: '所有狀態',
+      tested: '已在 {name} 上測試 [{header}] 的{event}：',
+      noLines: '這個觸發器沒有該事件的行。',
+      sent: '已送出',
+      placeholdersIntro:
+        '觸發器行可使用以下預留位置，執行時會填入實際值。預留位置請用大括號書寫，切勿使用 @ 參照，因為 Roll20 會在你輸入時就將其填入。預留位置為空的行不會送出。',
+      prompt: {
+        command: '要執行的 API 指令（見預留位置）',
+        text: '效果文字，例如祝福術',
+      },
+      event: {
+        start: '開始',
+        change: '變更',
+        end: '結束',
+      },
+      problem: {
+        unknownCondition: '沒有這個名稱的狀態。',
+        notTrigger: '不是 [Condition] 標頭、start:、change: 或 end: 行，也不是 # 註記。',
+        noHeader: '這一行不在任何 [Condition] 標頭之下。',
+        notApiCommand: '觸發器行必須是以 ! 開頭的 API 指令。',
+      },
+      placeholder: {
+        target_token: '目標指示物 id（指示物已不存在時為空）',
+        target_char: '目標的角色 id',
+        target_name: '目標名稱',
+        source_token: '來源指示物 id',
+        source_char: '來源的角色 id',
+        source_name: '來源名稱',
+        subject_token: '主體指示物 id',
+        subject_char: '主體的角色 id',
+        subject_name: '主體名稱',
+        condition: '狀態名稱（英文）',
+        text: '法術、能力或其他的效果文字',
+        id: '狀態或已儲存效果的 id',
+        reason: '開始、變更或結束的原因：applied、expired、removed、zeroHp 等',
+        duration: '持續時間',
+        level: '等級，例如力竭等級',
+        previousLevel: '變更前的等級',
+        gm: 'GM 的玩家 id。TokenMod 會忽略其他 Mod 送來的指令中的 --ids，除非指令帶有 --api-as {gm}',
+      },
     },
     ready: {
       welcome:
@@ -621,6 +769,15 @@ const TRANSLATION = {
       generic: '通用／其他',
       noMarker: '（無）',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers。只有 GM 應該能查看或編輯此講義。',
+      '每個 [Header] 指定一個狀態。法術、能力和其他需加上「: 文字」來對應效果，[*] 則對應所有狀態。',
+      '其下的每一行以 start:、change: 或 end: 開頭，後接一個 API 指令。以 # 開頭的行是註記。',
+      '預留位置：target.token、target.char 和 target.name，source 和 subject 亦同，另有 {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}，全部以大括號書寫。',
+      '刪除範例前面的 # 即可使用。用 !condition-tracker --triggers 開啟觸發器精靈。',
+    ],
   },
   handout: {
     versionLabel: '版本',
@@ -649,7 +806,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          '請先選取一個指示物，然後執行此指令，即可檢視並管理該指示物已儲存的長期效果（詛咒、疾病、隱藏的減益等）。也可使用 ConditionTrackerSaved 巨集。',
+          '請先選取一個指示物，再執行此指令，即可查看並管理該指示物或其角色的已儲存長期效果（詛咒、疾病、力竭、隱藏的減益效果等）。戰鬥中，這些效果會隨生物一起進入回合追蹤器。也可透過 ConditionTrackerSaved 巨集使用。',
+        ],
+        [
+          '!condition-tracker --triggers',
+          '開啟觸發器精靈：在狀態開始、變更或結束時執行的聊天指令，例如在角色卡上勾選祝福術。它們保存在僅限 GM 的 Condition Tracker: Triggers 講義中。',
         ],
         [
           '!condition-tracker --classify show',
@@ -738,6 +899,27 @@ const TRANSLATION = {
           '將已儲存效果的提醒延後本回合、N 輪或本次戰鬥',
         ],
         ['--saved snooze-clear &lt;id&gt;', '取消已儲存效果的延後提醒'],
+        [
+          '--saved add --scope character|token',
+          '將效果放在角色上（其每個指示物，在任何頁面）或僅放在此指示物上。預設：玩家控制的角色放在角色上，否則放在指示物上',
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          '戰鬥中在回合追蹤器顯示此效果的列；戰鬥外在指示物上保留其標記',
+        ],
+        ['--saved recover &lt;id&gt;', '以已恢復結束已儲存的效果（已治癒、休息後消除）'],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          '提高、降低或設定力竭等級；等級 0 會以已恢復結束',
+        ],
+        ['--saved announce &lt;id&gt;', '將公開或遮蔽的已儲存效果告知玩家'],
+        ['--saved sync', '更新回合追蹤器中的已儲存效果列，包含被手動刪除的列'],
+        ['--saved party-combat on|off', '在戰鬥中顯示或停止顯示每個玩家角色的已儲存效果'],
+        ['--triggers', '開啟觸發器精靈'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          '觸發器精靈操作：新增觸發器、刪除觸發器、在選取的指示物上測試、列出預留位置、重新讀取講義',
+        ],
         ['--lang &lt;語系&gt;', '以額外的語系輸出此指令的訊息（雙語模式）'],
         [
           '--classify pc|npc|ignored',
@@ -799,7 +981,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: '已儲存的效果',
       intro:
-        '已儲存的效果可讓你在回合追蹤器之外保存長期狀態 — 詛咒、疾病、毒素、隱藏的減益和其他非戰鬥狀態。它們會保留在腳本狀態中，戰鬥開始時可視需要複製到回合追蹤器。',
+        '已儲存的效果讓你在回合追蹤器之外記錄長期狀態：詛咒、疾病、毒素、力竭、隱藏的減益效果，以及其他跨越多次遊戲的狀態。它們會保留在腳本狀態中，直到被移除或恢復為止。設為戰鬥中顯示的效果，只要其生物位於回合追蹤器中，就會在該生物下方出現一列；戰鬥結束時該列會消失，但效果仍會保留。',
+      scope: {
+        heading: '角色或指示物',
+        rows: [
+          [
+            'character',
+            '效果作用於角色：無論到哪張地圖、換成哪個新指示物，都會跟著這位英雄。玩家控制角色時，這是預設值。',
+          ],
+          [
+            'token',
+            '效果只作用於這個指示物，因此共用同一張角色卡的生物能各自區分。其他生物以此為預設值。指示物被刪除時，效果隨之結束。',
+          ],
+        ],
+      },
+      combat: {
+        heading: '戰鬥中與戰鬥外',
+        body: '開啟「戰鬥中顯示」後，回合追蹤器中該效果的每個指示物下方都會出現一列效果。手動刪除該列，可在本場戰鬥剩餘時間內隱藏此效果；同步後會再出現。開啟「戰鬥外的標記」後，兩場戰鬥之間指示物上仍會保留效果的標記。僅限 GM 的效果不會有列，也不會有標記。',
+      },
+      exhaustion: {
+        heading: '力竭',
+        body: '在 D&amp;D 5e 中，力竭是一個等級 1 到 6 的已儲存效果，每個生物只會有一個：再次加入時會提高等級。卡片和列會顯示等級，若為它設定了標記，標記上會以數字顯示等級。將 exhaustionRules 設為 2024（預設）、2014 或 homebrew，即可選擇卡片顯示的規則摘要。等級 0 會以已恢復結束。',
+      },
       visibility: {
         heading: '可見性模式',
         rows: [
@@ -829,12 +1032,63 @@ const TRANSLATION = {
             '將 GM 提醒延後本回合、N 輪或本次戰鬥。',
           ],
           ['!condition-tracker --saved snooze-clear &lt;id&gt;', '取消延後，立即恢復提醒。'],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            '以已恢復結束已儲存的效果：已治癒、休息後消除或已破解。',
+          ],
+          ['!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;', '變更力竭等級。'],
+          ['!condition-tracker --saved announce &lt;id&gt;', '將公開或遮蔽的效果告知玩家。'],
+          ['!condition-tracker --saved sync', '更新回合追蹤器中的列，並顯示有哪些變更。'],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            '在戰鬥中顯示每個玩家角色的已儲存效果，或停止顯示。',
+          ],
         ],
       },
       reminders: {
         heading: 'GM 提醒',
         body: '當帶有 gm 或 masked 已儲存效果的指示物輪到回合追蹤器最前面時，GM 會收到私訊，列出隱藏效果並附上操作按鈕。同一回合內不會重複提醒。使用延後提醒按鈕，可將提醒延後一回合、數輪或到本次戰鬥結束。',
       },
+    },
+    triggers: {
+      heading: '觸發器',
+      intro:
+        '當狀態或已儲存的效果開始、變更或結束時，觸發器會向其他 Mod 送出聊天指令：例如用 ChatSetAttr 在角色卡上勾選祝福術、用 TokenMod 為指示物染色，或播放音效。觸發器保存在僅限 GM 的 Condition Tracker: Triggers 講義中，每個狀態一個區塊。用 !condition-tracker --triggers 透過精靈新增，或自行編輯講義。',
+      example: {
+        heading: '範例',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: '行',
+      colMeaning: '含義',
+      rows: [
+        ['[Prone]', '以名稱指定的狀態，可用 Condition Tracker 支援的任何語言書寫。'],
+        ['[Spell: Bless]', '具有此文字的法術、能力或其他效果。'],
+        ['[*]', '所有狀態。'],
+        ['start: / change: / end:', '指令執行的時機。change: 用於文字或等級有變更的已儲存效果。'],
+        ['# ...', '註記。被註解掉的行不會有任何作用。'],
+      ],
+      placeholders: {
+        heading: '預留位置',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            '受到狀態影響的生物：其指示物 id、角色 id 和名稱。source 和 subject 亦同。',
+          ],
+          ['{condition} {text}', '狀態，以及法術、能力或其他效果的文字。'],
+          ['{id} {reason}', '狀態 id，以及開始、變更或結束的原因。'],
+          ['{duration} {level} {previousLevel}', '持續時間、力竭等級，以及變更前的等級。'],
+          [
+            '{gm}',
+            'GM 的玩家 id。TokenMod 會忽略其他 Mod 送來的指令中的 --ids，因此 TokenMod 的行需要加上 --api-as {gm}。',
+          ],
+        ],
+      },
+      notes:
+        '只會送出 API 指令（以 ! 開頭的行）。玩家能查看或編輯講義時，講義不會被讀取。再次套用相同的狀態不會送出任何指令。開啟 triggersLastOut 時，end: 行會等到生物身上最後一個相同狀態結束才送出。觸發器引發其他觸發器的連鎖會在 3 步後停止。HealthColors 的 tint 模式會蓋過觸發器的染色：請改用光環 2（aura2_radius 和 aura2_color），HealthColors 從不更動它。',
     },
     actorClassification: {
       heading: '角色分類',
@@ -942,6 +1196,26 @@ const TRANSLATION = {
           '每次沙盒啟動時，顯示附有選單、說明與設定按鈕的就緒訊息。預設關閉；歡迎訊息仍會在安裝後顯示一次。',
         ],
         [
+          'triggers',
+          'true / false',
+          '在狀態開始、變更和結束時，送出觸發器講義中的指令。預設為開。',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          '只在生物身上最後一個相同狀態結束時才送出 end: 行，因此兩個祝福術只會取消勾選一次。預設為開。',
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          '卡片為每個力竭等級顯示的規則（D&amp;D 5e）。預設為 2024。',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;文字&gt;',
+          '當 exhaustionRules 為 homebrew 時使用的自訂力竭規則。{level} 會被替換為等級。',
+        ],
+        [
           'marker',
           '&lt;狀態&gt;=&lt;標記名稱&gt;',
           '覆寫特定狀態使用的狀態標記（例如 marker Grappled=grab）',
@@ -974,7 +1248,7 @@ const TRANSLATION = {
     modApi: {
       heading: '給 Mod 作者',
       intro:
-        '其他 Mod（陷阱、任務、卡牌）可以透過 ConditionTracker 物件新增和移除狀態。它們新增的狀態會像你新增的一樣出現在聊天和回合追蹤器中。',
+        '其他 Mod（陷阱、任務、卡牌）可以透過 ConditionTracker 物件新增和移除狀態與已儲存的效果，並觀察它們的開始、變更與結束。它們新增的狀態會像你新增的一樣出現在聊天和回合追蹤器中。',
       colFunction: '函式',
       colDesc: '功能',
       rows: [
@@ -987,6 +1261,27 @@ const TRANSLATION = {
           '移除狀態，不發送聊天訊息。which：狀態 ID，或 reference、targetId、condition 和 origin 中的任意項。回傳 {ok, removed}。',
         ],
         ['getConditions(tokenId)', '列出指示物上的狀態，或所有狀態。'],
+        [
+          'observe(handler)',
+          '當狀態或已儲存的效果開始、變更或結束時，以 {type, reason, kind, condition, previous, origin} 呼叫 handler。回傳一個用來停止觀察的函式。apiVersion 為 2。',
+        ],
+        [
+          'applySaved(spec)',
+          '記錄一個已儲存的效果。spec：targetId、condition，以及選用的 sourceId、other、visibility、scope、level、summary、recovery、showInCombat、showMarkerOutside、marker、reference 和 origin。回傳 {ok, id, effect}。',
+        ],
+        [
+          'updateSaved(id, changes)',
+          '變更已儲存的效果。變更其文字或等級會執行 change: 觸發器；等級 0 會以已恢復結束。',
+        ],
+        [
+          'getSaved(filter)',
+          '列出已儲存的效果：全部，或依 id、targetId、characterId、condition、reference 或 origin 篩選。',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          '依 id 或篩選條件結束已儲存的效果，記為已移除或已恢復。回傳 {ok, removed}。',
+        ],
+        ['refreshSavedEffects()', '更新回合追蹤器中的已儲存效果列。回傳 {ok, added, removed}。'],
       ],
     },
     availableLocales: {

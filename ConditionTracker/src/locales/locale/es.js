@@ -199,6 +199,7 @@ const TRANSLATION = {
     Skill: 'Habilidad',
     Sphere: 'Esfera',
     Talent: 'Talento',
+    Exhaustion: 'Agotamiento',
   },
   templates: {
     display: {
@@ -313,6 +314,13 @@ const TRANSLATION = {
       scenario: 'Situación',
       gameSystem: 'Sistema de juego',
       duration: 'Duración',
+      line: 'Línea',
+      problem: 'Problema',
+      trigger: 'Disparador',
+      event: 'Evento',
+      placeholder: 'Variable',
+      token: 'Ficha',
+      effect: 'Efecto',
     },
     dur: {
       untilRemoved: 'Hasta que se retire',
@@ -358,9 +366,43 @@ const TRANSLATION = {
       hideReady: 'Ocultar al cargar',
       stopMovingDefeated: 'Desactivar esto',
       removeCondition: 'Quitar: {name}',
+      announceSaved: 'Avisar a los jugadores',
+      backToTriggers: 'Volver a disparadores',
+      combatOn: 'Mostrar en combate',
+      combatOff: 'Ocultar en combate',
+      deleteTrigger: 'Borrar disparador',
+      editTriggers: 'Disparadores',
+      levelUp: 'Nivel +1',
+      levelDown: 'Nivel −1',
+      newTrigger: 'Nuevo disparador',
+      openHandout: 'Abrir documento',
+      outsideOn: 'Marcador fuera de combate',
+      outsideOff: 'Sin marcador fuera de combate',
+      placeholders: 'Variables',
+      recoverSaved: 'Recuperado',
+      reloadTriggers: 'Releer documento',
+      syncSaved: 'Sincronizar efectos guardados',
+      triggersOn: 'Activar disparadores',
+      triggersOff: 'Desactivar disparadores',
+      scopeTo: {
+        character: 'Pasar al personaje',
+        token: 'Pasar a la ficha',
+      },
+      addTrigger: {
+        start: 'Añadir inicio',
+        change: 'Añadir cambio',
+        end: 'Añadir fin',
+      },
+      testTrigger: {
+        start: 'Probar inicio',
+        change: 'Probar cambio',
+        end: 'Probar fin',
+      },
     },
     title: {
       menu: 'Menú',
+      triggers: 'Disparadores',
+      savedSync: 'Efectos guardados en combate',
       removalMenu: 'Eliminación — Condition Tracker',
       config: 'Configuración',
       configTracker: 'Configuración — Condition Tracker',
@@ -395,6 +437,8 @@ const TRANSLATION = {
       npcDefeated: '{name} derrotado',
     },
     heading: {
+      triggers: 'Disparadores',
+      savedOptions: 'Opciones',
       quickActions: 'Acciones rápidas',
       settings: 'Ajustes',
       markerMappings: 'Asignación de marcadores',
@@ -536,6 +580,16 @@ const TRANSLATION = {
       unknownPreset: 'Preajuste desconocido. Preajustes disponibles: {presets}.',
       npcDefeatedAuto:
         '{name} llegó a 0 PV, así que se quitó del orden de iniciativa y se movió a la capa del mapa. Condiciones terminadas: {count}.',
+      invalidExhaustionRules: 'Las reglas de agotamiento deben ser una de estas: {rules}.',
+      partyCombatOn: 'Efectos guardados del grupo que ahora se muestran en combate: {count}.',
+      partyCombatOff: 'Efectos guardados del grupo que ya no se muestran en combate: {count}.',
+      savedEffectRecovered: 'Efecto guardado terminado: la criatura se ha recuperado.',
+      savedInvalidLevel: 'Indica un nivel del 1 al 6, o +1 o -1 para cambiarlo.',
+      savedInvalidScope:
+        'El alcance debe ser --scope character o --scope token. --scope character necesita una ficha que represente a un personaje.',
+      savedLevelChanged: '{name} ya tenía este efecto, así que su nivel ha subido: {label}.',
+      savedNotLevelled: 'Este efecto guardado no tiene nivel.',
+      savedTokenGone: 'Su ficha ya no existe, así que no se puede pasar a --scope token.',
     },
     removal: {
       conditionField: 'Condición',
@@ -568,12 +622,33 @@ const TRANSLATION = {
         visibility: 'Visibilidad',
         source: 'Origen',
         condition: 'Condición',
+        scope: 'Alcance',
+        showInCombat: 'Visible en combate',
+        showMarkerOutside: 'Marcador fuera de combate',
+        summary: 'Resumen de reglas',
+        recovery: 'Recuperación',
+        gmNotes: 'Notas del DJ',
       },
       prompt: {
         enterGmLabel: 'Descripción completa del efecto (solo DJ)',
         enterPublicLabel: 'Etiqueta vaga mostrada a los jugadores',
+        enterSummary: 'Resumen de reglas para los jugadores',
+        enterRecovery: 'Cómo termina',
+        enterNotes: 'Notas del DJ',
       },
       snoozed: 'pospuesto',
+      on: 'Sí',
+      off: 'No',
+      announce: '{name} sufre {label}.',
+      scope: {
+        character: 'Personaje (todas sus fichas)',
+        token: 'Solo esta ficha',
+      },
+      sync: {
+        added: 'Efectos guardados añadidos al Turn Tracker: {count}.',
+        nothing: 'El Turn Tracker ya muestra todos los efectos guardados que debe mostrar.',
+        removed: 'Filas quitadas: {count}.',
+      },
     },
     classify: {
       title: 'Clasificación de actores',
@@ -633,6 +708,82 @@ const TRANSLATION = {
         'El objetivo no estaba en el orden de iniciativa; la fila de condición se añadió al final.',
       turnInserted: 'Fila de condición insertada debajo de la ficha objetivo.',
       usesField: 'Usos',
+      triggersField: 'Disparadores ejecutados',
+    },
+    exhaustion: {
+      rules2024:
+        'Pruebas de d20 −{d20}; Velocidad −{speed} pies. Un descanso largo quita un nivel.',
+      death: 'Nivel 6: la criatura muere.',
+      noHomebrew:
+        'Nivel de agotamiento {level}. Escribe tus reglas con !condition-tracker --config exhaustionHomebrew y un texto.',
+      rules2014: {
+        l1: 'Desventaja en las pruebas de característica',
+        l2: 'Velocidad reducida a la mitad',
+        l3: 'Desventaja en las tiradas de ataque y de salvación',
+        l4: 'Máximo de puntos de golpe reducido a la mitad',
+        l5: 'Velocidad reducida a 0',
+      },
+    },
+    triggers: {
+      intro:
+        'Los disparadores son comandos de API que se ejecutan cuando una condición empieza, cambia o termina. Se guardan en el documento {handout}, que también puedes editar a mano.',
+      count: 'Disparadores',
+      statusOn: 'Activados, {count} disparador(es)',
+      statusOff: 'Desactivados, {count} disparador(es)',
+      none: 'Aún no hay disparadores. Haz clic en Nuevo disparador o escríbelos en el documento.',
+      found: 'Disparadores leídos del documento: {count}.',
+      unread: 'Líneas que no se pudieron leer: {count}.',
+      refused:
+        'El documento {handout} no se lee porque los jugadores pueden verlo o editarlo. Quítalo de sus diarios y de sus permisos de edición, y luego haz clic en Releer documento.',
+      skipped: 'Líneas de disparador no enviadas ({event}):',
+      emptyPlaceholder: 'No enviado: {names} está vacío.',
+      loopStopped:
+        'Los disparadores activaron otros disparadores {depth} veces seguidas, así que los siguientes no se ejecutaron. Revisa los disparadores que añaden o quitan condiciones.',
+      notFound:
+        'Ese disparador ya no está en el documento. Vuelve a abrir la lista de disparadores.',
+      exists: 'Ya hay un disparador para eso.',
+      pickCondition: '¿Para qué condición es el disparador?',
+      everyCondition: 'Todas las condiciones',
+      tested: 'Prueba de {event} de [{header}] en {name}:',
+      noLines: 'Este disparador no tiene líneas para ese evento.',
+      sent: 'Enviado',
+      placeholdersIntro:
+        'Las líneas de disparador usan estas variables, que se rellenan al ejecutarse. Escríbelas entre llaves, nunca como referencias @, que Roll20 rellena mientras escribes. Una línea con una variable vacía no se envía.',
+      prompt: {
+        command: 'Comando de API que ejecutar (ver Variables)',
+        text: 'Texto del efecto, como Bendición',
+      },
+      event: {
+        start: 'Inicio',
+        change: 'Cambio',
+        end: 'Fin',
+      },
+      problem: {
+        unknownCondition: 'Ninguna condición tiene este nombre.',
+        notTrigger:
+          'No es un encabezado [Condition], ni una línea start:, change: o end:, ni una nota #.',
+        noHeader: 'Esta línea no está bajo ningún encabezado [Condition].',
+        notApiCommand: 'Una línea de disparador debe ser un comando de API que empiece por !.',
+      },
+      placeholder: {
+        target_token: 'Id de la ficha objetivo (vacío si la ficha ya no existe)',
+        target_char: 'Id del personaje objetivo',
+        target_name: 'Nombre del objetivo',
+        source_token: 'Id de la ficha de origen',
+        source_char: 'Id del personaje de origen',
+        source_name: 'Nombre del origen',
+        subject_token: 'Id de la ficha del sujeto',
+        subject_char: 'Id del personaje del sujeto',
+        subject_name: 'Nombre del sujeto',
+        condition: 'Nombre de la condición, en inglés',
+        text: 'Texto del efecto de un Conjuro, Habilidad u Otro',
+        id: 'Id de la condición o del efecto guardado',
+        reason: 'Por qué empezó, cambió o terminó: applied, expired, removed, zeroHp, etc.',
+        duration: 'Duración',
+        level: 'Nivel, como un nivel de agotamiento',
+        previousLevel: 'Nivel antes de un cambio',
+        gm: 'Id de jugador del DJ. TokenMod ignora --ids en un comando de otro Mod salvo que lleve --api-as {gm}',
+      },
     },
     ready: {
       welcome:
@@ -648,6 +799,15 @@ const TRANSLATION = {
       generic: 'Genérico / Otro',
       noMarker: '(ninguno)',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. Solo el DJ debería poder ver o editar este documento.',
+      'Cada [Header] nombra una condición. Conjuro, Habilidad y Otro añaden ": texto" para coincidir con el efecto, y [*] coincide con todas las condiciones.',
+      'Debajo, las líneas empiezan por start:, change: o end:, seguido de un comando de API. Las líneas que empiezan por # son notas.',
+      'Variables: target.token, target.char y target.name, igual para source y subject, y además {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}, todas entre llaves.',
+      'Quita el # delante de un ejemplo para usarlo. El asistente de disparadores se abre con !condition-tracker --triggers.',
+    ],
   },
   handout: {
     versionLabel: 'Versión',
@@ -677,7 +837,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          'Selecciona primero una ficha y luego ejecuta este comando para ver y gestionar los efectos guardados a largo plazo (maldiciones, enfermedades, penalizaciones ocultas, etc.) de esa ficha. También disponible como macro ConditionTrackerSaved.',
+          'Selecciona primero una ficha y luego ejecuta este comando para ver y gestionar los efectos guardados a largo plazo (maldiciones, enfermedades, agotamiento, penalizaciones ocultas, etc.) de esa ficha o de su personaje. En combate entran en el Turn Tracker con la criatura. También disponible como macro ConditionTrackerSaved.',
+        ],
+        [
+          '!condition-tracker --triggers',
+          'Abre el asistente de disparadores: comandos de chat que se ejecutan cuando una condición empieza, cambia o termina, como marcar Bendición en una hoja de personaje. Se guardan en el documento Condition Tracker: Triggers, solo para el DJ.',
         ],
         [
           '!condition-tracker --classify show',
@@ -794,6 +958,39 @@ const TRANSLATION = {
           'Cancelar un aplazamiento activo de un efecto guardado',
         ],
         [
+          '--saved add --scope character|token',
+          'Mantener el efecto en el personaje (todas sus fichas, en cualquier página) o solo en esta ficha. Por defecto: el personaje si lo controla un jugador; si no, la ficha',
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          'Mostrar una fila para el efecto en el Turn Tracker en combate; mantener su marcador en la ficha fuera de combate',
+        ],
+        [
+          '--saved recover &lt;id&gt;',
+          'Terminar un efecto guardado como recuperado (curado, eliminado con un descanso)',
+        ],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          'Subir, bajar o fijar el nivel de agotamiento; el nivel 0 lo termina como recuperado',
+        ],
+        [
+          '--saved announce &lt;id&gt;',
+          'Avisar a los jugadores de un efecto guardado público o enmascarado',
+        ],
+        [
+          '--saved sync',
+          'Actualizar las filas de efectos guardados en el Turn Tracker, incluidas las borradas a mano',
+        ],
+        [
+          '--saved party-combat on|off',
+          'Mostrar, o dejar de mostrar, en combate los efectos guardados de todos los personajes jugadores',
+        ],
+        ['--triggers', 'Abrir el asistente de disparadores'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          'Acciones del asistente de disparadores: añadir un disparador, borrar uno, probar uno en la ficha seleccionada, listar las variables, releer el documento',
+        ],
+        [
           '--lang &lt;locale&gt;',
           'Mostrar los mensajes de este comando en un idioma adicional (modo bilingüe)',
         ],
@@ -893,7 +1090,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Efectos guardados',
       intro:
-        'Los efectos guardados te permiten almacenar condiciones a largo plazo fuera del Turn Tracker: maldiciones, enfermedades, venenos, penalizaciones ocultas y otras condiciones ajenas al combate. Se conservan en el estado del script y, opcionalmente, se pueden copiar en el Turn Tracker cuando comienza el combate.',
+        'Los efectos guardados conservan condiciones a largo plazo fuera del Turn Tracker: maldiciones, enfermedades, venenos, agotamiento, penalizaciones ocultas y otras condiciones que duran de una sesión a otra. Permanecen en el estado del script hasta que se quitan o la criatura se recupera. Un efecto configurado para mostrarse en combate recibe una fila bajo su criatura siempre que esa criatura esté en el Turn Tracker; la fila desaparece al acabar el combate y el efecto se mantiene.',
+      scope: {
+        heading: 'Personaje o ficha',
+        rows: [
+          [
+            'character',
+            'El efecto está en el personaje: sigue al héroe a cada mapa y a cada ficha nueva. Es el valor por defecto cuando un jugador controla al personaje.',
+          ],
+          [
+            'token',
+            'El efecto está solo en esta ficha, así que las criaturas que comparten una misma hoja de personaje se mantienen separadas. Es el valor por defecto para las demás criaturas. El efecto termina cuando se borra su ficha.',
+          ],
+        ],
+      },
+      combat: {
+        heading: 'En combate y fuera de él',
+        body: 'Mostrar en combate pone una fila para el efecto bajo cada una de sus fichas en el Turn Tracker. Borra una fila a mano para ocultar el efecto durante el resto de ese combate; Sincronizar la recupera. Marcador fuera de combate mantiene el marcador del efecto en sus fichas entre combates. Un efecto solo para el DJ nunca recibe fila ni marcador.',
+      },
+      exhaustion: {
+        heading: 'Agotamiento',
+        body: 'En D&amp;D 5e, el Agotamiento es un efecto guardado con un nivel del 1 al 6, uno por criatura: añadirlo otra vez sube el nivel. La tarjeta y la fila muestran el nivel, y un marcador asignado a él muestra el nivel como número. Pon exhaustionRules en 2024 (por defecto), 2014 o homebrew para elegir el resumen de reglas que muestra la tarjeta. El nivel 0 lo termina como recuperado.',
+      },
       visibility: {
         heading: 'Modos de visibilidad',
         rows: [
@@ -938,12 +1156,84 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             'Cancelar un aplazamiento activo para que los recordatorios se reanuden de inmediato.',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            'Terminar un efecto guardado como recuperado: curado, eliminado con un descanso o roto.',
+          ],
+          [
+            '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            'Cambiar el nivel de agotamiento.',
+          ],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            'Avisar a los jugadores de un efecto público o enmascarado.',
+          ],
+          [
+            '!condition-tracker --saved sync',
+            'Actualizar las filas del Turn Tracker y mostrar qué ha cambiado.',
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            'Mostrar en combate los efectos guardados de todos los personajes jugadores, o dejar de hacerlo.',
+          ],
         ],
       },
       reminders: {
         heading: 'Recordatorios del DJ',
         body: 'Cuando una ficha con efectos guardados gm o masked llega al primer puesto del Turn Tracker, el DJ recibe un susurro con la lista de efectos ocultos y botones de acción. Los recordatorios duplicados dentro del mismo turno se suprimen. Usa los botones Posponer para suprimir los recordatorios durante un turno, varias rondas o el resto del combate actual.',
       },
+    },
+    triggers: {
+      heading: 'Disparadores',
+      intro:
+        'Los disparadores envían comandos de chat a otros Mods cuando una condición o un efecto guardado empieza, cambia o termina: marcar Bendición en una hoja de personaje con ChatSetAttr, teñir una ficha con TokenMod o reproducir un sonido. Se guardan en el documento Condition Tracker: Triggers, solo para el DJ, con un bloque por condición. Usa !condition-tracker --triggers para añadirlos con el asistente, o edita tú mismo el documento.',
+      example: {
+        heading: 'Ejemplo',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: 'Línea',
+      colMeaning: 'Significado',
+      rows: [
+        [
+          '[Prone]',
+          'Una condición por su nombre, en cualquier idioma que hable Condition Tracker.',
+        ],
+        ['[Spell: Bless]', 'Un efecto de Conjuro, Habilidad u Otro con este texto.'],
+        ['[*]', 'Todas las condiciones.'],
+        [
+          'start: / change: / end:',
+          'Cuándo se ejecuta el comando. change es para un efecto guardado cuyo texto o nivel ha cambiado.',
+        ],
+        ['# ...', 'Una nota. Las líneas comentadas no hacen nada.'],
+      ],
+      placeholders: {
+        heading: 'Variables',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            'La criatura con la condición: id de su ficha, id de su personaje y nombre. Igual para source y subject.',
+          ],
+          [
+            '{condition} {text}',
+            'La condición, y el texto de un efecto de Conjuro, Habilidad u Otro.',
+          ],
+          ['{id} {reason}', 'El id de la condición, y por qué empezó, cambió o terminó.'],
+          [
+            '{duration} {level} {previousLevel}',
+            'La duración, el nivel de agotamiento y su nivel antes de un cambio.',
+          ],
+          [
+            '{gm}',
+            'El id de jugador del DJ. TokenMod ignora --ids en un comando de otro Mod, así que las líneas de TokenMod necesitan --api-as {gm}.',
+          ],
+        ],
+      },
+      notes:
+        'Solo se envían comandos de API (líneas que empiezan por !). El documento no se lee mientras los jugadores puedan verlo o editarlo. Aplicar otra vez la misma condición no envía nada. Con triggersLastOut activado, las líneas end esperan a que termine la última condición igual de una criatura. Una cadena de disparadores que activan otros se detiene tras 3 pasos. HealthColors en modo tinte pinta encima del tinte de un disparador: usa en su lugar el Aura 2 (aura2_radius y aura2_color), que HealthColors nunca toca.',
     },
     actorClassification: {
       heading: 'Clasificación de actores',
@@ -1083,6 +1373,26 @@ const TRANSLATION = {
           'Muestra un mensaje de «listo» con los botones Menú, Ayuda y Configuración cada vez que se inicia el sandbox. Desactivado por defecto; el mensaje de bienvenida se sigue mostrando una vez tras la instalación.',
         ],
         [
+          'triggers',
+          'true / false',
+          'Enviar los comandos del documento de disparadores cuando las condiciones empiezan, cambian y terminan. Activado por defecto.',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          'Enviar las líneas end solo cuando termina la última condición igual de una criatura, para que dos conjuros de Bendición desmarquen la casilla una sola vez. Activado por defecto.',
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          'Las reglas que muestra la tarjeta para cada nivel de agotamiento (D&amp;D 5e). 2024 por defecto.',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;texto&gt;',
+          'Tus propias reglas de agotamiento cuando exhaustionRules es homebrew. {level} se sustituye por el nivel.',
+        ],
+        [
           'marker',
           '&lt;Condición&gt;=&lt;nombre del marcador&gt;',
           'Reemplazar el marcador de estado usado para una condición específica (p. ej. marker Grappled=grab)',
@@ -1115,7 +1425,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'Para autores de Mods',
       intro:
-        'Otros Mods (trampas, tareas, cartas) pueden añadir y quitar condiciones a través del objeto ConditionTracker. Las condiciones que añaden aparecen en el chat y en el Turn Tracker igual que las tuyas.',
+        'Otros Mods (trampas, tareas, cartas) pueden añadir y quitar condiciones y efectos guardados a través del objeto ConditionTracker, y observar cuándo empiezan, cambian y terminan. Las condiciones que añaden aparecen en el chat y en el Turn Tracker igual que las tuyas.',
       colFunction: 'Función',
       colDesc: 'Qué hace',
       rows: [
@@ -1130,6 +1440,30 @@ const TRANSLATION = {
         [
           'getConditions(tokenId)',
           'Enumera las condiciones de una ficha, o todas las condiciones.',
+        ],
+        [
+          'observe(handler)',
+          'Llama a handler con {type, reason, kind, condition, previous, origin} cuando una condición o un efecto guardado empieza, cambia o termina. Devuelve una función que detiene la observación. apiVersion es 2.',
+        ],
+        [
+          'applySaved(spec)',
+          'Registra un efecto guardado. spec: targetId, condition y, opcionalmente, sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference y origin. Devuelve {ok, id, effect}.',
+        ],
+        [
+          'updateSaved(id, changes)',
+          'Cambia un efecto guardado. Cambiar su texto o su nivel ejecuta los disparadores change; el nivel 0 lo termina como recuperado.',
+        ],
+        [
+          'getSaved(filter)',
+          'Lista los efectos guardados: todos, o por id, targetId, characterId, condition, reference u origin.',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'Termina efectos guardados por id o por filtro, como removed o recovered. Devuelve {ok, removed}.',
+        ],
+        [
+          'refreshSavedEffects()',
+          'Actualiza las filas de efectos guardados en el Turn Tracker. Devuelve {ok, added, removed}.',
         ],
       ],
     },

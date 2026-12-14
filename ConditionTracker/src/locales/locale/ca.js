@@ -200,6 +200,7 @@ const TRANSLATION = {
     Skill: 'Habilitat',
     Sphere: 'Esfera',
     Talent: 'Talent',
+    Exhaustion: 'Esgotament',
   },
   templates: {
     display: {
@@ -311,6 +312,13 @@ const TRANSLATION = {
       scenario: 'Escenari',
       gameSystem: 'Sistema de joc',
       duration: 'Durada',
+      line: 'Línia',
+      problem: 'Problema',
+      trigger: 'Disparador',
+      event: 'Esdeveniment',
+      placeholder: 'Variable',
+      token: 'Fitxa',
+      effect: 'Efecte',
     },
     dur: {
       untilRemoved: "Fins que s'elimini",
@@ -356,9 +364,43 @@ const TRANSLATION = {
       hideReady: 'Amaga en carregar',
       stopMovingDefeated: 'Desactiva-ho',
       removeCondition: 'Elimina: {name}',
+      announceSaved: 'Avisa els jugadors',
+      backToTriggers: 'Torna als disparadors',
+      combatOn: 'Mostra en combat',
+      combatOff: 'Amaga en combat',
+      deleteTrigger: 'Elimina el disparador',
+      editTriggers: 'Disparadors',
+      levelUp: 'Nivell +1',
+      levelDown: 'Nivell −1',
+      newTrigger: 'Nou disparador',
+      openHandout: 'Obre el document',
+      outsideOn: 'Marcador fora de combat',
+      outsideOff: 'Sense marcador fora de combat',
+      placeholders: 'Variables',
+      recoverSaved: 'Recuperat',
+      reloadTriggers: 'Torna a llegir el document',
+      syncSaved: 'Sincronitza els efectes desats',
+      triggersOn: 'Activa els disparadors',
+      triggersOff: 'Desactiva els disparadors',
+      scopeTo: {
+        character: 'Passa al personatge',
+        token: 'Passa a la fitxa',
+      },
+      addTrigger: {
+        start: 'Afegeix inici',
+        change: 'Afegeix canvi',
+        end: 'Afegeix final',
+      },
+      testTrigger: {
+        start: "Prova l'inici",
+        change: 'Prova el canvi',
+        end: 'Prova el final',
+      },
     },
     title: {
       menu: 'Menú',
+      triggers: 'Disparadors',
+      savedSync: 'Efectes desats en combat',
       removalMenu: 'Eliminació — Condition Tracker',
       config: 'Configuració',
       configTracker: 'Configuració — Condition Tracker',
@@ -393,6 +435,8 @@ const TRANSLATION = {
       npcDefeated: '{name} derrotat',
     },
     heading: {
+      triggers: 'Disparadors',
+      savedOptions: 'Opcions',
       quickActions: 'Accions ràpides',
       settings: 'Paràmetres',
       markerMappings: 'Correspondències dels marcadors',
@@ -532,6 +576,17 @@ const TRANSLATION = {
       unknownPreset: 'Predefinit desconegut. Predefinits disponibles: {presets}.',
       npcDefeatedAuto:
         "{name} ha arribat a 0 PV, així que s'ha tret de l'ordre d'iniciativa i s'ha mogut a la capa del mapa. Condicions acabades: {count}.",
+      invalidExhaustionRules: "Les regles d'Esgotament han de ser una d'aquestes: {rules}.",
+      partyCombatOn: 'Efectes desats del grup que ara es mostren en combat: {count}.',
+      partyCombatOff: 'Efectes desats del grup que ja no es mostren en combat: {count}.',
+      savedEffectRecovered: "Efecte desat acabat: la criatura s'ha recuperat.",
+      savedInvalidLevel: "Indica un nivell de l'1 al 6, o +1 o -1 per canviar-lo.",
+      savedInvalidScope:
+        "L'àmbit ha de ser --scope character o --scope token. --scope character necessita una fitxa que representi un personatge.",
+      savedLevelChanged: "{name} ja tenia aquest efecte, així que n'ha pujat el nivell: {label}.",
+      savedNotLevelled: 'Aquest efecte desat no té nivell.',
+      savedTokenGone:
+        "La seva fitxa ja no existeix, així que no es pot passar a l'àmbit --scope token.",
     },
     removal: {
       conditionField: 'Condició',
@@ -564,12 +619,33 @@ const TRANSLATION = {
         visibility: 'Visibilitat',
         source: 'Origen',
         condition: 'Condició',
+        scope: 'Àmbit',
+        showInCombat: 'Es mostra en combat',
+        showMarkerOutside: 'Marcador fora de combat',
+        summary: 'Resum de regles',
+        recovery: 'Recuperació',
+        gmNotes: 'Notes del DJ',
       },
       prompt: {
         enterGmLabel: "Descripció completa de l'efecte (només DJ)",
         enterPublicLabel: 'Etiqueta vaga que veuen els jugadors',
+        enterSummary: 'Resum de regles per als jugadors',
+        enterRecovery: "Com s'acaba",
+        enterNotes: 'Notes del DJ',
       },
       snoozed: 'ajornat',
+      on: 'Activat',
+      off: 'Desactivat',
+      announce: "{name} està sota l'efecte de {label}.",
+      scope: {
+        character: 'Personatge (totes les seves fitxes)',
+        token: 'Només aquesta fitxa',
+      },
+      sync: {
+        added: 'Efectes desats afegits al Turn Tracker: {count}.',
+        nothing: 'El Turn Tracker ja mostra tots els efectes desats que hi han de ser.',
+        removed: 'Files retirades: {count}.',
+      },
     },
     classify: {
       title: "Classificació d'actors",
@@ -627,6 +703,81 @@ const TRANSLATION = {
         "L'objectiu no era a l'ordre d'iniciativa; la fila de condició s'ha afegit al final.",
       turnInserted: 'Fila de condició inserida sota la fitxa objectiu.',
       usesField: 'Usos',
+      triggersField: 'Disparadors executats',
+    },
+    exhaustion: {
+      rules2024:
+        'Proves de D20 −{d20}; Velocitat −{speed} peus. Un descans llarg elimina un nivell.',
+      death: 'Nivell 6: la criatura mor.',
+      noHomebrew:
+        'Esgotament de nivell {level}. Escriu les teves regles amb !condition-tracker --config exhaustionHomebrew i un text.',
+      rules2014: {
+        l1: 'Desavantatge a les proves de característica',
+        l2: 'Velocitat reduïda a la meitat',
+        l3: "Desavantatge a les tirades d'atac i de salvació",
+        l4: 'Màxim de punts de vida reduït a la meitat',
+        l5: 'Velocitat reduïda a 0',
+      },
+    },
+    triggers: {
+      intro:
+        "Els disparadors són ordres de l'API que s'executen quan una condició comença, canvia o s'acaba. Es guarden al document {handout}, que també pots editar a mà.",
+      count: 'Disparadors',
+      statusOn: 'Activats, {count} disparador(s)',
+      statusOff: 'Desactivats, {count} disparador(s)',
+      none: 'Encara no hi ha disparadors. Fes clic a Nou disparador o escriu-los al document.',
+      found: 'Disparadors llegits del document: {count}.',
+      unread: "Línies que no s'han pogut llegir: {count}.",
+      refused:
+        "El document {handout} no es llegeix perquè els jugadors el poden veure o editar. Treu-lo dels seus diaris i dels seus permisos d'edició i fes clic a Torna a llegir el document.",
+      skipped: 'Línies de disparador no enviades ({event}):',
+      emptyPlaceholder: "No s'ha enviat: {names} és buit.",
+      loopStopped:
+        "Els disparadors n'han activat d'altres {depth} vegades seguides, així que els següents no s'han executat. Revisa els disparadors que afegeixen o eliminen condicions.",
+      notFound: 'Aquest disparador ja no és al document. Torna a obrir la llista de disparadors.',
+      exists: 'Ja hi ha un disparador per a això.',
+      pickCondition: 'Per a quina condició és el disparador?',
+      everyCondition: 'Totes les condicions',
+      tested: '{event} de [{header}] provat a {name}:',
+      noLines: 'Aquest disparador no té línies per a aquest esdeveniment.',
+      sent: 'Enviat',
+      placeholdersIntro:
+        "Les línies de disparador fan servir aquestes variables, que s'omplen en executar-se. Escriu les variables entre claus, mai referències amb @, que Roll20 omple mentre escrius. Una línia amb una variable buida no s'envia.",
+      prompt: {
+        command: "Ordre de l'API per executar (consulta Variables)",
+        text: "Text de l'efecte, com ara Benedicció",
+      },
+      event: {
+        start: 'Inici',
+        change: 'Canvi',
+        end: 'Final',
+      },
+      problem: {
+        unknownCondition: 'Cap condició no té aquest nom.',
+        notTrigger:
+          'No és una capçalera [Condition], una línia start:, change: o end:, ni una nota #.',
+        noHeader: 'Aquesta línia no és sota cap capçalera [Condition].',
+        notApiCommand: "Una línia de disparador ha de ser una ordre de l'API que comenci per !.",
+      },
+      placeholder: {
+        target_token: 'ID de la fitxa objectiu (buit si la fitxa ja no existeix)',
+        target_char: "ID del personatge de l'objectiu",
+        target_name: "Nom de l'objectiu",
+        source_token: "ID de la fitxa d'origen",
+        source_char: "ID del personatge de l'origen",
+        source_name: "Nom de l'origen",
+        subject_token: 'ID de la fitxa del subjecte',
+        subject_char: 'ID del personatge del subjecte',
+        subject_name: 'Nom del subjecte',
+        condition: 'Nom de la condició, en anglès',
+        text: "Text de l'efecte d'un Encanteri, Habilitat o Altres",
+        id: "ID de la condició o de l'efecte desat",
+        reason: 'Per què ha començat, canviat o acabat: applied, expired, removed, zeroHp, etc.',
+        duration: 'Durada',
+        level: "Nivell, com ara un nivell d'Esgotament",
+        previousLevel: "Nivell abans d'un canvi",
+        gm: "ID de jugador del DJ. TokenMod ignora --ids en una ordre que ve d'un altre Mod, tret que porti --api-as {gm}",
+      },
     },
     ready: {
       welcome:
@@ -642,6 +793,15 @@ const TRANSLATION = {
       generic: 'Genèric / Altres',
       noMarker: '(cap)',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. Només el DJ ha de poder veure o editar aquest document.',
+      'Cada [Header] indica una condició. Encanteri, Habilitat i Altres hi afegeixen ": text" per identificar l\'efecte, i [*] correspon a totes les condicions.',
+      "A sota, les línies comencen per start:, change: o end:, seguit d'una ordre de l'API. Les línies que comencen per # són notes.",
+      'Variables: target.token, target.char i target.name, el mateix per a source i subject, i {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}, totes entre claus.',
+      "Treu el # del davant d'un exemple per fer-lo servir. L'assistent de disparadors s'obre amb !condition-tracker --triggers.",
+    ],
   },
   handout: {
     versionLabel: 'Versió',
@@ -671,7 +831,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          "Selecciona primer una fitxa i executa aquesta ordre per veure i gestionar els efectes desats de llarga durada (malediccions, malalties, penalitzacions ocultes, etc.) d'aquesta fitxa. També disponible com a macro ConditionTrackerSaved.",
+          "Selecciona primer una fitxa i executa aquesta ordre per veure i gestionar els efectes desats de llarga durada (malediccions, malalties, esgotament, penalitzacions ocultes, etc.) d'aquesta fitxa o del seu personatge. Entren al Turn Tracker amb la criatura quan és en combat. També disponible com a macro ConditionTrackerSaved.",
+        ],
+        [
+          '!condition-tracker --triggers',
+          "Obre l'assistent de disparadors: ordres de xat que s'executen quan una condició comença, canvia o s'acaba, com ara marcar Benedicció en un full de personatge. Es guarden al document Condition Tracker: Triggers, només per al DJ.",
         ],
         [
           '!condition-tracker --classify show',
@@ -791,6 +955,36 @@ const TRANSLATION = {
         ],
         ['--saved snooze-clear &lt;id&gt;', "Cancel·la un ajornament actiu d'un efecte desat"],
         [
+          '--saved add --scope character|token',
+          "Manté l'efecte al personatge (totes les seves fitxes, a qualsevol pàgina) o només a aquesta fitxa. Per defecte: el personatge si el controla un jugador; si no, la fitxa",
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          "Mostra una fila de l'efecte al Turn Tracker en combat; manté el seu marcador a la fitxa fora de combat",
+        ],
+        [
+          '--saved recover &lt;id&gt;',
+          'Acaba un efecte desat com a recuperat (guarit, superat amb descans)',
+        ],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          "Puja, baixa o defineix el nivell d'Esgotament; el nivell 0 l'acaba com a recuperat",
+        ],
+        ['--saved announce &lt;id&gt;', "Avisa els jugadors d'un efecte desat public o masked"],
+        [
+          '--saved sync',
+          "Actualitza les files d'efectes desats al Turn Tracker, incloses les eliminades a mà",
+        ],
+        [
+          '--saved party-combat on|off',
+          'Mostra, o deixa de mostrar, en combat els efectes desats de tots els personatges dels jugadors',
+        ],
+        ['--triggers', "Obre l'assistent de disparadors"],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          "Accions de l'assistent de disparadors: afegir un disparador, eliminar-ne un, provar-ne un a la fitxa seleccionada, llistar les variables, tornar a llegir el document",
+        ],
+        [
           '--lang &lt;idioma&gt;',
           "Mostra els missatges d'aquesta ordre en un idioma addicional (mode bilingüe)",
         ],
@@ -887,7 +1081,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Efectes desats',
       intro:
-        "Els efectes desats et permeten guardar condicions a llarg termini fora del Turn Tracker: malediccions, malalties, verins, penalitzacions ocultes i altres condicions que no són de combat. Es conserven a les dades de l'script i es poden copiar al Turn Tracker quan comença el combat.",
+        "Els efectes desats guarden condicions de llarga durada fora del Turn Tracker: malediccions, malalties, verins, esgotament, penalitzacions ocultes i altres condicions que duren d'una sessió a l'altra. Es conserven a les dades de l'script fins que s'eliminen o la criatura se'n recupera. Un efecte configurat per mostrar-se en combat rep una fila sota la seva criatura sempre que aquesta és al Turn Tracker; la fila desapareix quan s'acaba el combat, i l'efecte es manté.",
+      scope: {
+        heading: 'Personatge o fitxa',
+        rows: [
+          [
+            'character',
+            "L'efecte és al personatge: segueix l'heroi a tots els mapes i a cada fitxa nova. És el valor per defecte quan un jugador controla el personatge.",
+          ],
+          [
+            'token',
+            "L'efecte és només a aquesta fitxa, de manera que les criatures que comparteixen un mateix full es mantenen separades. És el valor per defecte per a les altres criatures. L'efecte s'acaba quan se n'elimina la fitxa.",
+          ],
+        ],
+      },
+      combat: {
+        heading: 'En combat i fora de combat',
+        body: "Mostra en combat posa una fila de l'efecte sota cadascuna de les seves fitxes al Turn Tracker. Elimina una fila a mà per amagar l'efecte la resta d'aquell combat; Sincronitza la torna a posar. Marcador fora de combat manté el marcador de l'efecte a les seves fitxes entre combats. Un efecte només per al DJ no rep mai ni fila ni marcador.",
+      },
+      exhaustion: {
+        heading: 'Esgotament',
+        body: "A D&amp;D 5e, l'Esgotament és un efecte desat amb un nivell de l'1 al 6, un per criatura: afegir-lo de nou n'apuja el nivell. La targeta i la fila mostren el nivell, i un marcador definit per a l'Esgotament mostra el nivell com a número. Posa exhaustionRules a 2024 (el valor per defecte), 2014 o homebrew per triar el resum de regles que mostra la targeta. El nivell 0 l'acaba com a recuperat.",
+      },
       visibility: {
         heading: 'Modes de visibilitat',
         rows: [
@@ -929,12 +1144,81 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             'Cancel·la un ajornament actiu perquè els recordatoris es reprenguin immediatament.',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            'Acaba un efecte desat com a recuperat: guarit, superat amb descans o trencat.',
+          ],
+          [
+            '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            "Canvia el nivell d'Esgotament.",
+          ],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            "Avisa els jugadors d'un efecte public o masked.",
+          ],
+          [
+            '!condition-tracker --saved sync',
+            'Actualitza les files del Turn Tracker i mostra què ha canviat.',
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            'Mostra en combat els efectes desats de tots els personatges dels jugadors, o deixa de fer-ho.',
+          ],
         ],
       },
       reminders: {
         heading: 'Recordatoris per al DJ',
         body: "Quan una fitxa amb efectes desats gm o masked arriba al capdamunt del Turn Tracker, el DJ rep un xiuxiueig amb els efectes ocults i botons d'acció. Cada recordatori només s'envia un cop per torn. Amb els botons Ajorna pots aturar els recordatoris durant un torn, un nombre de rondes o fins al final del combat actual.",
       },
+    },
+    triggers: {
+      heading: 'Disparadors',
+      intro:
+        "Els disparadors envien ordres de xat a altres Mods quan una condició o un efecte desat comença, canvia o s'acaba: marcar Benedicció en un full de personatge amb ChatSetAttr, tenyir una fitxa amb TokenMod o fer sonar un so. Es guarden al document Condition Tracker: Triggers, només per al DJ, amb un bloc per a cada condició. Fes servir !condition-tracker --triggers per afegir-los amb l'assistent, o edita tu mateix el document.",
+      example: {
+        heading: 'Exemple',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: 'Línia',
+      colMeaning: 'Significat',
+      rows: [
+        ['[Prone]', 'Una condició pel seu nom, en qualsevol idioma que parli Condition Tracker.'],
+        ['[Spell: Bless]', "Un efecte d'Encanteri, Habilitat o Altres amb aquest text."],
+        ['[*]', 'Totes les condicions.'],
+        [
+          'start: / change: / end:',
+          "Quan s'executa l'ordre. change: és per a un efecte desat al qual ha canviat el text o el nivell.",
+        ],
+        ['# ...', 'Una nota. Les línies comentades no fan res.'],
+      ],
+      placeholders: {
+        heading: 'Variables',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            "La criatura amb la condició: l'ID de la fitxa, l'ID del personatge i el nom. El mateix per a source i subject.",
+          ],
+          [
+            '{condition} {text}',
+            "La condició, i el text d'un efecte d'Encanteri, Habilitat o Altres.",
+          ],
+          ['{id} {reason}', "L'ID de la condició, i per què ha començat, canviat o acabat."],
+          [
+            '{duration} {level} {previousLevel}',
+            "La durada, el nivell d'Esgotament i el nivell abans d'un canvi.",
+          ],
+          [
+            '{gm}',
+            "L'ID de jugador del DJ. TokenMod ignora --ids en una ordre que ve d'un altre Mod, així que les línies de TokenMod necessiten --api-as {gm}.",
+          ],
+        ],
+      },
+      notes:
+        "Només s'envien ordres de l'API (línies que comencen per !). El document no es llegeix mentre els jugadors el puguin veure o editar. Tornar a aplicar la mateixa condició no envia res. Amb triggersLastOut activat, les línies end: esperen que s'acabi l'última condició igual d'una criatura. Una cadena de disparadors que n'activen d'altres s'atura després de 3 passos. HealthColors en mode de tint pinta per sobre del tint d'un disparador: fes servir l'Aura 2 (aura2_radius i aura2_color), que HealthColors no toca mai.",
     },
     actorClassification: {
       heading: "Classificació d'actors",
@@ -1074,6 +1358,26 @@ const TRANSLATION = {
           "Mostra un missatge d'inici amb els botons Menú, Ajuda i Paràmetres cada vegada que s'inicia el sandbox. Desactivat per defecte; el missatge de benvinguda es mostra igualment una vegada després d'instal·lar.",
         ],
         [
+          'triggers',
+          'true / false',
+          "Envia les ordres del document de disparadors quan les condicions comencen, canvien i s'acaben. Activat per defecte.",
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          "Envia les línies end: només quan s'acaba l'última condició igual d'una criatura, de manera que dos encanteris Benedicció desmarquen la casella una sola vegada. Activat per defecte.",
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          "Les regles que mostra la targeta per a cada nivell d'Esgotament (D&amp;D 5e). 2024 per defecte.",
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;text&gt;',
+          "Les teves pròpies regles d'Esgotament quan exhaustionRules és homebrew. {level} se substitueix pel nivell.",
+        ],
+        [
           'marker',
           '&lt;Condició&gt;=&lt;nom del marcador&gt;',
           "Substitueix el marcador d'estat usat per a una condició específica (p. ex. marker Grappled=grab)",
@@ -1106,7 +1410,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'Per a autors de Mods',
       intro:
-        "Altres Mods (trampes, tasques, cartes) poden afegir i eliminar condicions mitjançant l'objecte ConditionTracker. Les condicions que afegeixen apareixen al xat i al Turn Tracker igual que les teves.",
+        "Altres Mods (trampes, tasques, cartes) poden afegir i eliminar condicions i efectes desats mitjançant l'objecte ConditionTracker, i observar quan comencen, canvien i s'acaben. Les condicions que afegeixen apareixen al xat i al Turn Tracker igual que les teves.",
       colFunction: 'Funció',
       colDesc: 'Què fa',
       rows: [
@@ -1119,6 +1423,30 @@ const TRANSLATION = {
           'Elimina condicions sense missatge al xat. which: un ID de condició, o qualsevol de reference, targetId, condition i origin. Retorna {ok, removed}.',
         ],
         ['getConditions(tokenId)', "Llista les condicions d'una fitxa, o totes les condicions."],
+        [
+          'observe(handler)',
+          "Crida handler amb {type, reason, kind, condition, previous, origin} quan una condició o un efecte desat comença, canvia o s'acaba. Retorna una funció que atura l'observació. apiVersion és 2.",
+        ],
+        [
+          'applySaved(spec)',
+          'Registra un efecte desat. spec: targetId, condition i, opcionalment, sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference i origin. Retorna {ok, id, effect}.',
+        ],
+        [
+          'updateSaved(id, changes)',
+          "Modifica un efecte desat. Canviar-ne el text o el nivell executa els disparadors change:; el nivell 0 l'acaba com a recuperat.",
+        ],
+        [
+          'getSaved(filter)',
+          'Llista els efectes desats: tots, o per id, targetId, characterId, condition, reference o origin.',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'Acaba efectes desats per id o per filtre, com a eliminats o recuperats. Retorna {ok, removed}.',
+        ],
+        [
+          'refreshSavedEffects()',
+          "Actualitza les files d'efectes desats al Turn Tracker. Retorna {ok, added, removed}.",
+        ],
       ],
     },
     availableLocales: {

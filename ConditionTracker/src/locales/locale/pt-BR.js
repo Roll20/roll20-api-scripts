@@ -200,6 +200,7 @@ const TRANSLATION = {
     Skill: 'Perícia',
     Sphere: 'Esfera',
     Talent: 'Talento',
+    Exhaustion: 'Exaustão',
   },
   templates: {
     display: {
@@ -312,6 +313,13 @@ const TRANSLATION = {
       scenario: 'Situação',
       gameSystem: 'Sistema de jogo',
       duration: 'Duração',
+      line: 'Linha',
+      problem: 'Problema',
+      trigger: 'Gatilho',
+      event: 'Evento',
+      placeholder: 'Variável',
+      token: 'Token',
+      effect: 'Efeito',
     },
     dur: {
       untilRemoved: 'Até ser removido',
@@ -357,9 +365,43 @@ const TRANSLATION = {
       hideReady: 'Ocultar ao carregar',
       stopMovingDefeated: 'Desativar isto',
       removeCondition: 'Remover: {name}',
+      announceSaved: 'Avisar jogadores',
+      backToTriggers: 'Voltar aos gatilhos',
+      combatOn: 'Mostrar em combate',
+      combatOff: 'Ocultar em combate',
+      deleteTrigger: 'Excluir gatilho',
+      editTriggers: 'Gatilhos',
+      levelUp: 'Nível +1',
+      levelDown: 'Nível −1',
+      newTrigger: 'Novo gatilho',
+      openHandout: 'Abrir folheto',
+      outsideOn: 'Marcador fora de combate',
+      outsideOff: 'Sem marcador fora de combate',
+      placeholders: 'Variáveis',
+      recoverSaved: 'Recuperado',
+      reloadTriggers: 'Reler o folheto',
+      syncSaved: 'Sincronizar efeitos salvos',
+      triggersOn: 'Ativar gatilhos',
+      triggersOff: 'Desativar gatilhos',
+      scopeTo: {
+        character: 'Mover para personagem',
+        token: 'Mover para token',
+      },
+      addTrigger: {
+        start: 'Adicionar início',
+        change: 'Adicionar mudança',
+        end: 'Adicionar fim',
+      },
+      testTrigger: {
+        start: 'Testar início',
+        change: 'Testar mudança',
+        end: 'Testar fim',
+      },
     },
     title: {
       menu: 'Menu',
+      triggers: 'Gatilhos',
+      savedSync: 'Efeitos salvos em combate',
       removalMenu: 'Remoção — Condition Tracker',
       config: 'Configuração',
       configTracker: 'Configuração — Condition Tracker',
@@ -394,6 +436,8 @@ const TRANSLATION = {
       npcDefeated: '{name} derrotado',
     },
     heading: {
+      triggers: 'Gatilhos',
+      savedOptions: 'Opções',
       quickActions: 'Ações rápidas',
       settings: 'Configurações',
       markerMappings: 'Mapeamento de marcadores',
@@ -534,6 +578,16 @@ const TRANSLATION = {
       unknownPreset: 'Predefinição desconhecida. Predefinições disponíveis: {presets}.',
       npcDefeatedAuto:
         '{name} chegou a 0 PV, então foi retirado da ordem de iniciativa e movido para a camada do mapa. Condições encerradas: {count}.',
+      invalidExhaustionRules: 'As regras de Exaustão devem ser uma destas: {rules}.',
+      partyCombatOn: 'Efeitos salvos do grupo agora mostrados em combate: {count}.',
+      partyCombatOff: 'Efeitos salvos do grupo que deixaram de aparecer em combate: {count}.',
+      savedEffectRecovered: 'Efeito salvo encerrado: a criatura se recuperou.',
+      savedInvalidLevel: 'Informe um nível de 1 a 6, ou +1 ou -1 para alterá-lo.',
+      savedInvalidScope:
+        'O escopo deve ser --scope character ou --scope token. --scope character exige um token que represente um personagem.',
+      savedLevelChanged: '{name} já tinha este efeito, então o nível subiu: {label}.',
+      savedNotLevelled: 'Este efeito salvo não tem nível.',
+      savedTokenGone: 'O token dele não existe mais, então ele não pode passar para --scope token.',
     },
     removal: {
       conditionField: 'Condição',
@@ -566,12 +620,33 @@ const TRANSLATION = {
         visibility: 'Visibilidade',
         source: 'Origem',
         condition: 'Condição',
+        scope: 'Escopo',
+        showInCombat: 'Mostrado em combate',
+        showMarkerOutside: 'Marcador fora de combate',
+        summary: 'Resumo das regras',
+        recovery: 'Recuperação',
+        gmNotes: 'Notas do Mestre',
       },
       prompt: {
         enterGmLabel: 'Descrição completa do efeito (somente Mestre)',
         enterPublicLabel: 'Rótulo vago mostrado aos jogadores',
+        enterSummary: 'Resumo das regras para os jogadores',
+        enterRecovery: 'Como termina',
+        enterNotes: 'Notas do Mestre',
       },
       snoozed: 'adiado',
+      on: 'Ativado',
+      off: 'Desativado',
+      announce: '{name} está sob o efeito de {label}.',
+      scope: {
+        character: 'Personagem (todos os seus tokens)',
+        token: 'Somente este token',
+      },
+      sync: {
+        added: 'Efeitos salvos trazidos para o Turn Tracker: {count}.',
+        nothing: 'O Turn Tracker já mostra todos os efeitos salvos que deveria.',
+        removed: 'Linhas retiradas: {count}.',
+      },
     },
     classify: {
       title: 'Classificação de atores',
@@ -631,6 +706,81 @@ const TRANSLATION = {
         'O alvo não estava na ordem de iniciativa; a linha de condição foi adicionada ao final.',
       turnInserted: 'Linha de condição inserida abaixo do token alvo.',
       usesField: 'Usos',
+      triggersField: 'Gatilhos executados',
+    },
+    exhaustion: {
+      rules2024:
+        'Testes de D20 −{d20}; Deslocamento −{speed} pés. Um descanso longo remove um nível.',
+      death: 'Nível 6: a criatura morre.',
+      noHomebrew:
+        'Exaustão de nível {level}. Escreva suas regras com !condition-tracker --config exhaustionHomebrew e um texto.',
+      rules2014: {
+        l1: 'Desvantagem em testes de atributo',
+        l2: 'Deslocamento reduzido à metade',
+        l3: 'Desvantagem em jogadas de ataque e testes de resistência',
+        l4: 'Máximo de pontos de vida reduzido à metade',
+        l5: 'Deslocamento reduzido a 0',
+      },
+    },
+    triggers: {
+      intro:
+        'Gatilhos são comandos de API executados quando uma condição começa, muda ou termina. Eles ficam no folheto {handout}, que você também pode editar à mão.',
+      count: 'Gatilhos',
+      statusOn: 'Ativados, {count} gatilho(s)',
+      statusOff: 'Desativados, {count} gatilho(s)',
+      none: 'Nenhum gatilho ainda. Clique em Novo gatilho ou escreva-os no folheto.',
+      found: 'Gatilhos lidos do folheto: {count}.',
+      unread: 'Linhas que não puderam ser lidas: {count}.',
+      refused:
+        'O folheto {handout} não é lido porque os jogadores podem vê-lo ou editá-lo. Tire-o dos diários e das permissões de edição deles e clique em Reler o folheto.',
+      skipped: 'Linhas de gatilho não enviadas ({event}):',
+      emptyPlaceholder: 'Não enviado: {names} está vazio.',
+      loopStopped:
+        'Gatilhos dispararam outros gatilhos {depth} vezes seguidas, então os próximos não foram executados. Verifique os gatilhos que adicionam ou removem condições.',
+      notFound: 'Esse gatilho não está mais no folheto. Abra a lista de gatilhos de novo.',
+      exists: 'Já existe um gatilho para isso.',
+      pickCondition: 'Para qual condição é o gatilho?',
+      everyCondition: 'Todas as condições',
+      tested: '{event} de [{header}] testado em {name}:',
+      noLines: 'Este gatilho não tem linhas para esse evento.',
+      sent: 'Enviado',
+      placeholdersIntro:
+        'As linhas de gatilho usam estas variáveis, preenchidas na hora da execução. Escreva as variáveis entre chaves, nunca referências com @, que o Roll20 preenche enquanto você digita. Uma linha com variável vazia não é enviada.',
+      prompt: {
+        command: 'Comando de API a executar (veja Variáveis)',
+        text: 'Texto do efeito, como Bênção',
+      },
+      event: {
+        start: 'Início',
+        change: 'Mudança',
+        end: 'Fim',
+      },
+      problem: {
+        unknownCondition: 'Nenhuma condição tem este nome.',
+        notTrigger:
+          'Não é um cabeçalho [Condition], uma linha start:, change: ou end:, nem uma nota #.',
+        noHeader: 'Esta linha não está sob um cabeçalho [Condition].',
+        notApiCommand: 'Uma linha de gatilho deve ser um comando de API, começando com !.',
+      },
+      placeholder: {
+        target_token: 'ID do token alvo (vazio quando o token não existe mais)',
+        target_char: 'ID do personagem do alvo',
+        target_name: 'Nome do alvo',
+        source_token: 'ID do token de origem',
+        source_char: 'ID do personagem da origem',
+        source_name: 'Nome da origem',
+        subject_token: 'ID do token sujeito',
+        subject_char: 'ID do personagem do sujeito',
+        subject_name: 'Nome do sujeito',
+        condition: 'Nome da condição, em inglês',
+        text: 'Texto do efeito de Magia, Habilidade ou Outro',
+        id: 'ID da condição ou do efeito salvo',
+        reason: 'Por que começou, mudou ou terminou: applied, expired, removed, zeroHp etc.',
+        duration: 'Duração',
+        level: 'Nível, como um nível de Exaustão',
+        previousLevel: 'Nível antes de uma mudança',
+        gm: 'ID de jogador do Mestre. O TokenMod ignora --ids em um comando vindo de outro Mod, a menos que ele tenha --api-as {gm}',
+      },
     },
     ready: {
       welcome:
@@ -646,6 +796,15 @@ const TRANSLATION = {
       generic: 'Genérico / Outro',
       noMarker: '(nenhum)',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. Só o Mestre deve poder ver ou editar este folheto.',
+      'Cada [Header] nomeia uma condição. Magia, Habilidade e Outro acrescentam ": texto" para identificar o efeito, e [*] vale para todas as condições.',
+      'Abaixo dele, as linhas começam com start:, change: ou end:, seguido de um comando de API. Linhas que começam com # são notas.',
+      'Variáveis: target.token, target.char e target.name, o mesmo para source e subject, e {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}, todas entre chaves.',
+      'Remova o # na frente de um exemplo para usá-lo. O assistente de gatilhos abre com !condition-tracker --triggers.',
+    ],
   },
   handout: {
     versionLabel: 'Versão',
@@ -675,7 +834,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          'Selecione um token primeiro e, em seguida, execute este comando para ver e gerenciar os efeitos salvos de longo prazo (maldições, doenças, penalidades ocultas etc.) desse token. Também disponível como macro ConditionTrackerSaved.',
+          'Selecione um token primeiro e, em seguida, execute este comando para ver e gerenciar os efeitos salvos de longo prazo (maldições, doenças, exaustão, penalidades ocultas etc.) desse token ou do seu personagem. Eles entram no Turn Tracker junto com a criatura em combate. Também disponível como macro ConditionTrackerSaved.',
+        ],
+        [
+          '!condition-tracker --triggers',
+          'Abra o assistente de gatilhos: comandos de chat executados quando uma condição começa, muda ou termina, como marcar Bênção numa ficha de personagem. Eles ficam no folheto Condition Tracker: Triggers, só do Mestre.',
         ],
         [
           '!condition-tracker --classify show',
@@ -783,6 +946,39 @@ const TRANSLATION = {
         ],
         ['--saved snooze-clear &lt;id&gt;', 'Cancelar um adiamento ativo de um efeito salvo'],
         [
+          '--saved add --scope character|token',
+          'Manter o efeito no personagem (todos os seus tokens, em qualquer página) ou só neste token. Padrão: o personagem quando um jogador o controla, senão o token',
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          'Mostrar uma linha do efeito no Turn Tracker em combate; manter o marcador no token fora de combate',
+        ],
+        [
+          '--saved recover &lt;id&gt;',
+          'Encerrar um efeito salvo como recuperado (curado, eliminado com descanso)',
+        ],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          'Aumentar, diminuir ou definir o nível de Exaustão; o nível 0 a encerra como recuperada',
+        ],
+        [
+          '--saved announce &lt;id&gt;',
+          'Avisar os jogadores sobre um efeito salvo public ou masked',
+        ],
+        [
+          '--saved sync',
+          'Atualizar as linhas de efeitos salvos no Turn Tracker, incluindo as excluídas à mão',
+        ],
+        [
+          '--saved party-combat on|off',
+          'Mostrar, ou deixar de mostrar, os efeitos salvos de todos os personagens dos jogadores em combate',
+        ],
+        ['--triggers', 'Abrir o assistente de gatilhos'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          'Ações do assistente de gatilhos: adicionar um gatilho, excluir um, testá-lo no token selecionado, listar as variáveis, reler o folheto',
+        ],
+        [
           '--lang &lt;locale&gt;',
           'Mostrar as mensagens deste comando em um idioma adicional (modo bilíngue)',
         ],
@@ -873,7 +1069,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Efeitos salvos',
       intro:
-        'Os efeitos salvos permitem armazenar condições de longo prazo fora do Turn Tracker — maldições, doenças, venenos, penalidades ocultas e outras condições que não sejam de combate. Eles persistem no estado do script e podem ser copiados para o Turn Tracker quando o combate começa.',
+        'Os efeitos salvos guardam condições de longo prazo fora do Turn Tracker: maldições, doenças, venenos, exaustão, penalidades ocultas e outras condições que duram de uma sessão para outra. Eles ficam no estado do script até serem removidos ou até a criatura se recuperar. Um efeito definido para aparecer em combate ganha uma linha abaixo da sua criatura sempre que ela está no Turn Tracker; a linha some quando o combate termina, e o efeito continua.',
+      scope: {
+        heading: 'Personagem ou token',
+        rows: [
+          [
+            'character',
+            'O efeito fica no personagem: acompanha o herói em todos os mapas e em cada token novo. É o padrão quando um jogador controla o personagem.',
+          ],
+          [
+            'token',
+            'O efeito fica só neste token, então criaturas que compartilham a mesma ficha ficam separadas. É o padrão para as demais criaturas. O efeito termina quando o token é excluído.',
+          ],
+        ],
+      },
+      combat: {
+        heading: 'Em combate e fora dele',
+        body: 'Mostrar em combate coloca uma linha do efeito abaixo de cada um dos seus tokens no Turn Tracker. Exclua uma linha à mão para ocultar o efeito pelo resto daquele combate; Sincronizar a traz de volta. Marcador fora de combate mantém o marcador do efeito nos tokens entre as lutas. Um efeito só do Mestre nunca recebe linha nem marcador.',
+      },
+      exhaustion: {
+        heading: 'Exaustão',
+        body: 'No D&amp;D 5e, Exaustão é um efeito salvo com nível de 1 a 6, um por criatura: adicioná-la de novo aumenta o nível. O cartão e a linha mostram o nível, e um marcador definido para ela mostra o nível como número. Defina exhaustionRules como 2024 (o padrão), 2014 ou homebrew para escolher o resumo de regras que o cartão mostra. O nível 0 a encerra como recuperada.',
+      },
       visibility: {
         heading: 'Modos de visibilidade',
         rows: [
@@ -915,12 +1132,84 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             'Cancelar um adiamento ativo para que os lembretes voltem imediatamente.',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            'Encerrar um efeito salvo como recuperado: curado, eliminado com descanso ou quebrado.',
+          ],
+          [
+            '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            'Alterar o nível de Exaustão.',
+          ],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            'Avisar os jogadores sobre um efeito public ou masked.',
+          ],
+          [
+            '!condition-tracker --saved sync',
+            'Atualizar as linhas no Turn Tracker e mostrar o que mudou.',
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            'Mostrar em combate os efeitos salvos de todos os personagens dos jogadores, ou parar de mostrar.',
+          ],
         ],
       },
       reminders: {
         heading: 'Lembretes do Mestre',
         body: 'Quando um token com efeitos salvos gm ou masked chega ao topo do Turn Tracker, o Mestre recebe um sussurro listando os efeitos ocultos com botões de ação. Lembretes duplicados no mesmo turno são suprimidos. Use os botões Adiar para suprimir lembretes por um turno, por algumas rodadas ou pelo restante do combate atual.',
       },
+    },
+    triggers: {
+      heading: 'Gatilhos',
+      intro:
+        'Os gatilhos enviam comandos de chat para outros Mods quando uma condição ou um efeito salvo começa, muda ou termina: marcar Bênção numa ficha de personagem com o ChatSetAttr, tingir um token com o TokenMod ou tocar um som. Eles ficam no folheto Condition Tracker: Triggers, só do Mestre, com um bloco para cada condição. Use !condition-tracker --triggers para adicioná-los com o assistente, ou edite o folheto você mesmo.',
+      example: {
+        heading: 'Exemplo',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: 'Linha',
+      colMeaning: 'Significado',
+      rows: [
+        ['[Prone]', 'Uma condição pelo nome, em qualquer idioma que o Condition Tracker fala.'],
+        ['[Spell: Bless]', 'Um efeito de Magia, Habilidade ou Outro com este texto.'],
+        ['[*]', 'Todas as condições.'],
+        [
+          'start: / change: / end:',
+          'Quando o comando é executado. change: serve para um efeito salvo cujo texto ou nível mudou.',
+        ],
+        ['# ...', 'Uma nota. Linhas comentadas não fazem nada.'],
+      ],
+      placeholders: {
+        heading: 'Variáveis',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            'A criatura com a condição: ID do token, ID do personagem e nome. O mesmo vale para source e subject.',
+          ],
+          [
+            '{condition} {text}',
+            'A condição e o texto de um efeito de Magia, Habilidade ou Outro.',
+          ],
+          [
+            '{id} {reason}',
+            'O ID da condição e o motivo pelo qual ela começou, mudou ou terminou.',
+          ],
+          [
+            '{duration} {level} {previousLevel}',
+            'A duração, o nível de Exaustão e o nível antes de uma mudança.',
+          ],
+          [
+            '{gm}',
+            'O ID de jogador do Mestre. O TokenMod ignora --ids em um comando vindo de outro Mod, então as linhas do TokenMod precisam de --api-as {gm}.',
+          ],
+        ],
+      },
+      notes:
+        'Só comandos de API (linhas que começam com !) são enviados. O folheto não é lido enquanto os jogadores puderem vê-lo ou editá-lo. Aplicar a mesma condição de novo não envia nada. Com triggersLastOut ativado, as linhas end: esperam até que termine a última condição igual numa criatura. Uma cadeia de gatilhos que disparam outros gatilhos para após 3 passos. O HealthColors no modo de tingimento pinta por cima da cor de um gatilho: use a Aura 2 (aura2_radius e aura2_color), que o HealthColors nunca altera.',
     },
     actorClassification: {
       heading: 'Classificação de atores',
@@ -1053,6 +1342,26 @@ const TRANSLATION = {
           'Mostra uma mensagem de “pronto” com os botões Menu, Ajuda e Configuração sempre que o sandbox inicia. Desativado por padrão; a mensagem de boas-vindas ainda aparece uma vez após a instalação.',
         ],
         [
+          'triggers',
+          'true / false',
+          'Enviar os comandos do folheto de gatilhos quando condições começam, mudam e terminam. Ativado por padrão.',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          'Enviar as linhas end: só quando termina a última condição igual numa criatura, para que duas magias Bênção desmarquem a caixa uma única vez. Ativado por padrão.',
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          'As regras que o cartão mostra para cada nível de Exaustão (D&amp;D 5e). 2024 por padrão.',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;texto&gt;',
+          'Suas próprias regras de Exaustão quando exhaustionRules é homebrew. {level} é substituído pelo nível.',
+        ],
+        [
           'marker',
           '&lt;Condição&gt;=&lt;nome do marcador&gt;',
           'Substituir o marcador de status usado para uma condição específica (ex. marker Grappled=grab)',
@@ -1085,7 +1394,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'Para autores de Mods',
       intro:
-        'Outros Mods (armadilhas, tarefas, cartas) podem adicionar e remover condições pelo objeto ConditionTracker. As condições que eles adicionam aparecem no chat e no Turn Tracker assim como as suas.',
+        'Outros Mods (armadilhas, tarefas, cartas) podem adicionar e remover condições e efeitos salvos pelo objeto ConditionTracker, e observar quando eles começam, mudam e terminam. As condições que eles adicionam aparecem no chat e no Turn Tracker assim como as suas.',
       colFunction: 'Função',
       colDesc: 'O que faz',
       rows: [
@@ -1098,6 +1407,30 @@ const TRANSLATION = {
           'Remove condições sem mensagem no chat. which: um ID de condição, ou qualquer um de reference, targetId, condition e origin. Retorna {ok, removed}.',
         ],
         ['getConditions(tokenId)', 'Lista as condições de um token, ou todas as condições.'],
+        [
+          'observe(handler)',
+          'Chama handler com {type, reason, kind, condition, previous, origin} quando uma condição ou um efeito salvo começa, muda ou termina. Retorna uma função que interrompe a observação. apiVersion é 2.',
+        ],
+        [
+          'applySaved(spec)',
+          'Registra um efeito salvo. spec: targetId, condition e, opcionalmente, sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference e origin. Retorna {ok, id, effect}.',
+        ],
+        [
+          'updateSaved(id, changes)',
+          'Altera um efeito salvo. Mudar o texto ou o nível executa os gatilhos change:; o nível 0 o encerra como recuperado.',
+        ],
+        [
+          'getSaved(filter)',
+          'Lista efeitos salvos: todos, ou por id, targetId, characterId, condition, reference ou origin.',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'Encerra efeitos salvos por id ou filtro, como removidos ou recuperados. Retorna {ok, removed}.',
+        ],
+        [
+          'refreshSavedEffects()',
+          'Atualiza as linhas de efeitos salvos no Turn Tracker. Retorna {ok, added, removed}.',
+        ],
       ],
     },
     availableLocales: {

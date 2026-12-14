@@ -205,6 +205,7 @@ const TRANSLATION = {
     Skill: 'Vaardigheid',
     Sphere: 'Sfeer',
     Talent: 'Talent',
+    Exhaustion: 'Uitputting',
   },
   templates: {
     display: {
@@ -317,6 +318,13 @@ const TRANSLATION = {
       scenario: 'Scenario',
       gameSystem: 'Spelsysteem',
       duration: 'Duur',
+      line: 'Regel',
+      problem: 'Probleem',
+      trigger: 'Trigger',
+      event: 'Gebeurtenis',
+      placeholder: 'Plaatshouder',
+      token: 'Token',
+      effect: 'Effect',
     },
     dur: {
       untilRemoved: 'Tot verwijdering',
@@ -362,9 +370,43 @@ const TRANSLATION = {
       hideReady: 'Verbergen bij laden',
       stopMovingDefeated: 'Dit uitzetten',
       removeCondition: 'Verwijderen: {name}',
+      announceSaved: 'Spelers inlichten',
+      backToTriggers: 'Terug naar triggers',
+      combatOn: 'Tonen in gevecht',
+      combatOff: 'Verbergen in gevecht',
+      deleteTrigger: 'Trigger verwijderen',
+      editTriggers: 'Triggers',
+      levelUp: 'Niveau +1',
+      levelDown: 'Niveau −1',
+      newTrigger: 'Nieuwe trigger',
+      openHandout: 'Handout openen',
+      outsideOn: 'Markering buiten gevecht',
+      outsideOff: 'Geen markering buiten gevecht',
+      placeholders: 'Plaatshouders',
+      recoverSaved: 'Hersteld',
+      reloadTriggers: 'Handout opnieuw lezen',
+      syncSaved: 'Opgeslagen effecten bijwerken',
+      triggersOn: 'Triggers aanzetten',
+      triggersOff: 'Triggers uitzetten',
+      scopeTo: {
+        character: 'Naar personage',
+        token: 'Naar token',
+      },
+      addTrigger: {
+        start: 'Start toevoegen',
+        change: 'Wijziging toevoegen',
+        end: 'Einde toevoegen',
+      },
+      testTrigger: {
+        start: 'Start testen',
+        change: 'Wijziging testen',
+        end: 'Einde testen',
+      },
     },
     title: {
       menu: 'Menu',
+      triggers: 'Triggers',
+      savedSync: 'Opgeslagen effecten in gevecht',
       removalMenu: 'Condition Tracker — Verwijdering',
       config: 'Configuratie',
       configTracker: 'Condition Tracker — Configuratie',
@@ -399,6 +441,8 @@ const TRANSLATION = {
       npcDefeated: '{name} verslagen',
     },
     heading: {
+      triggers: 'Triggers',
+      savedOptions: 'Opties',
       quickActions: 'Snelle acties',
       settings: 'Instellingen',
       markerMappings: 'Toegewezen markeringen',
@@ -538,6 +582,17 @@ const TRANSLATION = {
       unknownPreset: 'Onbekende voorinstelling. Beschikbare voorinstellingen: {presets}.',
       npcDefeatedAuto:
         '{name} zakte naar 0 LP en is daarom uit de beurtvolgorde gehaald en naar de kaartlaag verplaatst. Beëindigde condities: {count}.',
+      invalidExhaustionRules: 'De regels voor Uitputting moeten een van deze zijn: {rules}.',
+      partyCombatOn: 'Opgeslagen effecten van de groep die nu in gevecht worden getoond: {count}.',
+      partyCombatOff:
+        'Opgeslagen effecten van de groep die niet meer in gevecht worden getoond: {count}.',
+      savedEffectRecovered: 'Opgeslagen effect beëindigd: het wezen is hersteld.',
+      savedInvalidLevel: 'Geef een niveau van 1 tot 6, of +1 of -1 om het te wijzigen.',
+      savedInvalidScope:
+        'Het bereik moet --scope character of --scope token zijn. --scope character vereist een token dat een personage voorstelt.',
+      savedLevelChanged: '{name} had dit effect al, dus het niveau is verhoogd: {label}.',
+      savedNotLevelled: 'Dit opgeslagen effect heeft geen niveau.',
+      savedTokenGone: 'Het token bestaat niet meer, dus het kan niet naar --scope token.',
     },
     removal: {
       conditionField: 'Conditie',
@@ -570,12 +625,33 @@ const TRANSLATION = {
         visibility: 'Zichtbaarheid',
         source: 'Bron',
         condition: 'Conditie',
+        scope: 'Bereik',
+        showInCombat: 'Getoond in gevecht',
+        showMarkerOutside: 'Markering buiten gevecht',
+        summary: 'Samenvatting van de regels',
+        recovery: 'Herstel',
+        gmNotes: 'GM-notities',
       },
       prompt: {
         enterGmLabel: 'Volledige effectbeschrijving (alleen GM)',
         enterPublicLabel: 'Vaag label voor de spelers',
+        enterSummary: 'Samenvatting van de regels voor de spelers',
+        enterRecovery: 'Hoe het eindigt',
+        enterNotes: 'GM-notities',
       },
       snoozed: 'gesnoozed',
+      on: 'Aan',
+      off: 'Uit',
+      announce: '{name} ondergaat {label}.',
+      scope: {
+        character: 'Personage (al zijn tokens)',
+        token: 'Alleen dit token',
+      },
+      sync: {
+        added: 'Opgeslagen effecten in de Turn Tracker gezet: {count}.',
+        nothing: 'De Turn Tracker toont al elk opgeslagen effect dat erin hoort.',
+        removed: 'Rijen weggehaald: {count}.',
+      },
     },
     classify: {
       title: 'Classificatie van actoren',
@@ -634,6 +710,80 @@ const TRANSLATION = {
         'Het doel stond niet in de beurtvolgorde; de conditierij is achteraan toegevoegd.',
       turnInserted: 'Conditierij ingevoegd onder het doel-token.',
       usesField: 'Geldt voor',
+      triggersField: 'Uitgevoerde triggers',
+    },
+    exhaustion: {
+      rules2024: 'D20-tests −{d20}; Snelheid −{speed} voet. Een lange rust haalt één niveau weg.',
+      death: 'Niveau 6: het wezen sterft.',
+      noHomebrew:
+        'Uitputting niveau {level}. Schrijf je eigen regels met !condition-tracker --config exhaustionHomebrew en een tekst.',
+      rules2014: {
+        l1: 'Nadeel op eigenschapstests',
+        l2: 'Snelheid gehalveerd',
+        l3: 'Nadeel op aanvalsworpen en reddingsworpen',
+        l4: 'Maximum aantal levenspunten gehalveerd',
+        l5: 'Snelheid verlaagd tot 0',
+      },
+    },
+    triggers: {
+      intro:
+        'Triggers zijn API-opdrachten die worden uitgevoerd als een conditie begint, verandert of eindigt. Ze staan in de handout {handout}, die je ook zelf kunt bewerken.',
+      count: 'Triggers',
+      statusOn: 'Aan, {count} trigger(s)',
+      statusOff: 'Uit, {count} trigger(s)',
+      none: 'Nog geen triggers. Klik op Nieuwe trigger, of schrijf ze in de handout.',
+      found: 'Triggers gelezen uit de handout: {count}.',
+      unread: 'Regels die niet gelezen konden worden: {count}.',
+      refused:
+        'De handout {handout} wordt niet gelezen, omdat spelers hem kunnen zien of bewerken. Haal hem uit hun journaal en hun bewerkrechten en klik dan op Handout opnieuw lezen.',
+      skipped: 'Triggerregels niet verstuurd ({event}):',
+      emptyPlaceholder: 'Niet verstuurd: {names} is leeg.',
+      loopStopped:
+        'Triggers hebben {depth} keer achter elkaar nieuwe triggers in gang gezet, dus de volgende zijn niet uitgevoerd. Controleer triggers die condities toevoegen of verwijderen.',
+      notFound: 'Die trigger staat niet meer in de handout. Open de lijst met triggers opnieuw.',
+      exists: 'Daar is al een trigger voor.',
+      pickCondition: 'Voor welke conditie is de trigger?',
+      everyCondition: 'Elke conditie',
+      tested: '{event} van [{header}] getest op {name}:',
+      noLines: 'Deze trigger heeft geen regels voor die gebeurtenis.',
+      sent: 'Verstuurd',
+      placeholdersIntro:
+        'Triggerregels gebruiken deze plaatshouders, die bij het uitvoeren worden ingevuld. Zet plaatshouders tussen accolades, nooit @-verwijzingen: die vult Roll20 al in terwijl je typt. Een regel met een lege plaatshouder wordt niet verstuurd.',
+      prompt: {
+        command: 'Uit te voeren API-opdracht (zie Plaatshouders)',
+        text: 'Effecttekst, zoals Bless',
+      },
+      event: {
+        start: 'Start',
+        change: 'Wijziging',
+        end: 'Einde',
+      },
+      problem: {
+        unknownCondition: 'Geen enkele conditie heeft deze naam.',
+        notTrigger: 'Geen [Condition]-kop, geen start:-, change:- of end:-regel en geen #-notitie.',
+        noHeader: 'Deze regel staat niet onder een [Condition]-kop.',
+        notApiCommand: 'Een triggerregel moet een API-opdracht zijn die met ! begint.',
+      },
+      placeholder: {
+        target_token: 'Token-ID van het doel (leeg als het token weg is)',
+        target_char: 'Personage-ID van het doel',
+        target_name: 'Naam van het doel',
+        source_token: 'Token-ID van de bron',
+        source_char: 'Personage-ID van de bron',
+        source_name: 'Naam van de bron',
+        subject_token: 'Token-ID van het onderwerp',
+        subject_char: 'Personage-ID van het onderwerp',
+        subject_name: 'Naam van het onderwerp',
+        condition: 'Naam van de conditie, in het Engels',
+        text: 'Effecttekst van een Spreuk, Vaardigheid of Overig',
+        id: 'ID van de conditie of het opgeslagen effect',
+        reason:
+          'Waarom het begon, veranderde of eindigde: applied, expired, removed, zeroHp enzovoort',
+        duration: 'Duur',
+        level: 'Niveau, zoals een niveau van Uitputting',
+        previousLevel: 'Niveau vóór een wijziging',
+        gm: 'Speler-ID van de GM. TokenMod negeert --ids in een opdracht van een andere Mod, tenzij die --api-as {gm} bevat',
+      },
     },
     ready: {
       welcome:
@@ -649,6 +799,15 @@ const TRANSLATION = {
       generic: 'Algemeen / Overig',
       noMarker: '(geen)',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. Alleen de GM mag deze handout kunnen zien of bewerken.',
+      'Elke [Header] noemt een conditie. Spreuk, Vaardigheid en Overig krijgen er ": tekst" bij om het effect te herkennen, en [*] geldt voor elke conditie.',
+      'Daaronder beginnen regels met start:, change: of end:, gevolgd door een API-opdracht. Regels die met # beginnen, zijn notities.',
+      'Plaatshouders: target.token, target.char en target.name, hetzelfde voor source en subject, en {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}, allemaal tussen accolades.',
+      'Haal het # voor een voorbeeld weg om het te gebruiken. De triggerwizard open je met !condition-tracker --triggers.',
+    ],
   },
   handout: {
     versionLabel: 'Versie',
@@ -678,7 +837,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          'Selecteer eerst een token en voer dan deze opdracht uit om opgeslagen langetermijneffecten (vloeken, ziektes, verborgen nadelen enz.) van dat token te bekijken en te beheren. Ook beschikbaar als de ConditionTrackerSaved-macro.',
+          'Selecteer eerst een token en voer dan deze opdracht uit om opgeslagen langetermijneffecten (vloeken, ziektes, uitputting, verborgen nadelen enz.) van dat token of zijn personage te bekijken en te beheren. Ze komen in gevecht samen met het wezen in de Turn Tracker. Ook beschikbaar als de ConditionTrackerSaved-macro.',
+        ],
+        [
+          '!condition-tracker --triggers',
+          'Open de triggerwizard: chatopdrachten die worden uitgevoerd als een conditie begint, verandert of eindigt, zoals Bless aanvinken op een personageblad. Ze staan in de handout Condition Tracker: Triggers, die alleen de GM ziet.',
         ],
         [
           '!condition-tracker --classify show',
@@ -792,6 +955,39 @@ const TRANSLATION = {
         ],
         ['--saved snooze-clear &lt;id&gt;', 'Wis een actieve snooze voor een opgeslagen effect'],
         [
+          '--saved add --scope character|token',
+          'Houd het effect op het personage (al zijn tokens, op elke pagina) of alleen op dit token. Standaard: het personage als een speler het bestuurt, anders het token',
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          'Toon in gevecht een rij voor het effect in de Turn Tracker; houd buiten gevecht de markering op het token',
+        ],
+        [
+          '--saved recover &lt;id&gt;',
+          'Beëindig een opgeslagen effect als hersteld (genezen, uitgerust)',
+        ],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          'Verhoog, verlaag of stel het niveau van Uitputting in; niveau 0 beëindigt het als hersteld',
+        ],
+        [
+          '--saved announce &lt;id&gt;',
+          'Licht de spelers in over een opgeslagen effect dat public of masked is',
+        ],
+        [
+          '--saved sync',
+          'Werk de rijen van opgeslagen effecten in de Turn Tracker bij, ook rijen die met de hand zijn verwijderd',
+        ],
+        [
+          '--saved party-combat on|off',
+          'Toon de opgeslagen effecten van alle spelerspersonages in gevecht, of stop daarmee',
+        ],
+        ['--triggers', 'Open de triggerwizard'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          'Acties van de triggerwizard: een trigger toevoegen, er een verwijderen, er een testen op het geselecteerde token, de plaatshouders tonen, de handout opnieuw lezen',
+        ],
+        [
           '--lang &lt;taalcode&gt;',
           'Toon de berichten van deze opdracht ook in een extra taal (tweetalige modus)',
         ],
@@ -888,7 +1084,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Opgeslagen effecten',
       intro:
-        'Met opgeslagen effecten bewaar je langdurige condities buiten de Turn Tracker — vloeken, ziekten, vergiften, verborgen nadelen en andere condities buiten het gevecht. Ze blijven in de scriptopslag bewaard en kunnen bij het begin van een gevecht naar de Turn Tracker worden gekopieerd.',
+        'Met opgeslagen effecten houd je langdurige condities buiten de Turn Tracker bij: vloeken, ziekten, vergiften, uitputting, verborgen nadelen en andere condities die van sessie tot sessie blijven. Ze blijven in de scriptopslag tot ze worden verwijderd of het wezen ervan herstelt. Een effect dat in gevecht getoond moet worden, krijgt een rij onder zijn wezen zodra dat wezen in de Turn Tracker staat; de rij verdwijnt als het gevecht eindigt, en het effect blijft.',
+      scope: {
+        heading: 'Personage of token',
+        rows: [
+          [
+            'character',
+            'Het effect zit op het personage: het volgt de held naar elke kaart en elk nieuw token. Standaard als een speler het personage bestuurt.',
+          ],
+          [
+            'token',
+            'Het effect zit alleen op dit token, zodat wezens die één blad delen gescheiden blijven. Standaard voor andere wezens. Het effect eindigt als het token wordt verwijderd.',
+          ],
+        ],
+      },
+      combat: {
+        heading: 'In en buiten gevecht',
+        body: 'Tonen in gevecht zet een rij voor het effect onder elk van zijn tokens in de Turn Tracker. Verwijder een rij met de hand om het effect voor de rest van dat gevecht te verbergen; Opgeslagen effecten bijwerken brengt hem terug. Markering buiten gevecht houdt de markering van het effect tussen gevechten op zijn tokens. Een effect dat alleen voor de GM is, krijgt nooit een rij of markering.',
+      },
+      exhaustion: {
+        heading: 'Uitputting',
+        body: 'In D&amp;D 5e is Uitputting een opgeslagen effect met een niveau van 1 tot 6, één per wezen: opnieuw toevoegen verhoogt het niveau. De kaart en de rij tonen het niveau, en een markering die ervoor is ingesteld toont het niveau als getal. Zet exhaustionRules op 2024 (standaard), 2014 of homebrew om te kiezen welke regelsamenvatting de kaart toont. Niveau 0 beëindigt het als hersteld.',
+      },
       visibility: {
         heading: 'Zichtbaarheidsmodi',
         rows: [
@@ -936,12 +1153,81 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             'Wis een actieve snooze zodat herinneringen meteen weer verschijnen.',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            'Beëindig een opgeslagen effect als hersteld: genezen, uitgerust of verbroken.',
+          ],
+          [
+            '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            'Wijzig het niveau van Uitputting.',
+          ],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            'Licht de spelers in over een effect dat public of masked is.',
+          ],
+          [
+            '!condition-tracker --saved sync',
+            'Werk de rijen in de Turn Tracker bij en toon wat er veranderd is.',
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            'Toon de opgeslagen effecten van alle spelerspersonages in gevecht, of stop daarmee.',
+          ],
         ],
       },
       reminders: {
         heading: 'GM-herinneringen',
         body: 'Wanneer een token met opgeslagen effecten met zichtbaarheid gm of masked bovenaan de Turn Tracker komt, krijgt de GM een fluisterbericht met de verborgen effecten en actieknoppen. Dubbele herinneringen binnen dezelfde beurt worden onderdrukt. Gebruik de snooze-knoppen om herinneringen te onderdrukken voor een beurt, een aantal rondes of de rest van het huidige gevecht.',
       },
+    },
+    triggers: {
+      heading: 'Triggers',
+      intro:
+        'Triggers sturen chatopdrachten naar andere Mods als een conditie of opgeslagen effect begint, verandert of eindigt: Bless aanvinken op een personageblad met ChatSetAttr, een token kleuren met TokenMod of een geluid afspelen. Ze staan in de handout Condition Tracker: Triggers, die alleen de GM ziet, met één blok per conditie. Gebruik !condition-tracker --triggers om ze met de wizard toe te voegen, of bewerk de handout zelf.',
+      example: {
+        heading: 'Voorbeeld',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: 'Regel',
+      colMeaning: 'Betekenis',
+      rows: [
+        ['[Prone]', 'Een conditie bij naam, in elke taal die Condition Tracker spreekt.'],
+        ['[Spell: Bless]', 'Een Spreuk-, Vaardigheid- of Overig-effect met deze tekst.'],
+        ['[*]', 'Elke conditie.'],
+        [
+          'start: / change: / end:',
+          'Wanneer de opdracht wordt uitgevoerd. change: is voor een opgeslagen effect waarvan de tekst of het niveau is veranderd.',
+        ],
+        ['# ...', 'Een notitie. Uitgecommentarieerde regels doen niets.'],
+      ],
+      placeholders: {
+        heading: 'Plaatshouders',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            'Het wezen met de conditie: token-ID, personage-ID en naam. Hetzelfde voor source en subject.',
+          ],
+          [
+            '{condition} {text}',
+            'De conditie, en de tekst van een Spreuk-, Vaardigheid- of Overig-effect.',
+          ],
+          ['{id} {reason}', 'De conditie-ID, en waarom die begon, veranderde of eindigde.'],
+          [
+            '{duration} {level} {previousLevel}',
+            'De duur, het niveau van Uitputting, en het niveau vóór een wijziging.',
+          ],
+          [
+            '{gm}',
+            'De speler-ID van de GM. TokenMod negeert --ids in een opdracht van een andere Mod, dus TokenMod-regels hebben --api-as {gm} nodig.',
+          ],
+        ],
+      },
+      notes:
+        'Alleen API-opdrachten (regels die met ! beginnen) worden verstuurd. De handout wordt niet gelezen zolang spelers hem kunnen zien of bewerken. Dezelfde conditie opnieuw toepassen verstuurt niets. Met triggersLastOut aan wachten de end:-regels tot de laatste van dezelfde conditie op een wezen eindigt. Een keten van triggers die nieuwe triggers in gang zetten, stopt na 3 stappen. HealthColors in tintmodus kleurt over de tint van een trigger heen: gebruik in plaats daarvan Aura 2 (aura2_radius en aura2_color), waar HealthColors nooit aan komt.',
     },
     actorClassification: {
       heading: 'Classificatie van actoren',
@@ -1078,6 +1364,26 @@ const TRANSLATION = {
           'Toon bij elke start van de sandbox een startbericht met de knoppen Menu, Help en Instellingen. Standaard uit; het welkomstbericht verschijnt na installatie nog steeds één keer.',
         ],
         [
+          'triggers',
+          'true / false',
+          'Verstuur de opdrachten uit de triggerhandout als condities beginnen, veranderen en eindigen. Standaard aan.',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          'Verstuur end:-regels pas als de laatste van dezelfde conditie op een wezen eindigt, zodat twee keer Bless het vakje maar één keer uitvinkt. Standaard aan.',
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          'De regels die de kaart toont voor elk niveau van Uitputting (D&amp;D 5e). Standaard 2024.',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;tekst&gt;',
+          'Je eigen regels voor Uitputting als exhaustionRules homebrew is. {level} wordt vervangen door het niveau.',
+        ],
+        [
           'marker',
           '&lt;Conditie&gt;=&lt;markeringsnaam&gt;',
           'Overschrijf de statusmarkering voor een specifieke conditie (bijv. marker Grappled=grab)',
@@ -1110,7 +1416,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'Voor Mod-auteurs',
       intro:
-        'Andere Mods (vallen, taken, kaarten) kunnen condities toevoegen en verwijderen via het ConditionTracker-object. Condities die zij toevoegen, verschijnen net als de jouwe in de chat en in de Turn Tracker.',
+        'Andere Mods (vallen, taken, kaarten) kunnen via het ConditionTracker-object condities en opgeslagen effecten toevoegen en verwijderen, en volgen wanneer die beginnen, veranderen en eindigen. Condities die zij toevoegen, verschijnen net als de jouwe in de chat en in de Turn Tracker.',
       colFunction: 'Functie',
       colDesc: 'Wat het doet',
       rows: [
@@ -1123,6 +1429,30 @@ const TRANSLATION = {
           'Verwijdert condities zonder chatbericht. which: een conditie-ID, of een van reference, targetId, condition en origin. Geeft {ok, removed} terug.',
         ],
         ['getConditions(tokenId)', 'Toont de condities op een token, of alle condities.'],
+        [
+          'observe(handler)',
+          'Roept handler aan met {type, reason, kind, condition, previous, origin} als een conditie of opgeslagen effect begint, verandert of eindigt. Geeft een functie terug die het volgen stopt. apiVersion is 2.',
+        ],
+        [
+          'applySaved(spec)',
+          'Legt een opgeslagen effect vast. spec: targetId, condition en optioneel sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference en origin. Geeft {ok, id, effect} terug.',
+        ],
+        [
+          'updateSaved(id, changes)',
+          'Wijzigt een opgeslagen effect. Een andere tekst of een ander niveau voert de change:-triggers uit; niveau 0 beëindigt het als hersteld.',
+        ],
+        [
+          'getSaved(filter)',
+          'Toont opgeslagen effecten: allemaal, of op id, targetId, characterId, condition, reference of origin.',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'Beëindigt opgeslagen effecten op id of filter, als verwijderd of hersteld. Geeft {ok, removed} terug.',
+        ],
+        [
+          'refreshSavedEffects()',
+          'Werkt de rijen van opgeslagen effecten in de Turn Tracker bij. Geeft {ok, added, removed} terug.',
+        ],
       ],
     },
     availableLocales: {

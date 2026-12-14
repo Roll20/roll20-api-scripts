@@ -200,6 +200,7 @@ const TRANSLATION = {
     Skill: 'מיומנות',
     Sphere: 'ספירה',
     Talent: 'כישרון',
+    Exhaustion: 'תשישות',
   },
   templates: {
     display: {
@@ -311,6 +312,13 @@ const TRANSLATION = {
       scenario: 'תרחיש',
       gameSystem: 'מערכת משחק',
       duration: 'משך',
+      line: 'שורה',
+      problem: 'בעיה',
+      trigger: 'טריגר',
+      event: 'אירוע',
+      placeholder: 'מציין מיקום',
+      token: 'אסימון',
+      effect: 'אפקט',
     },
     dur: {
       untilRemoved: 'עד להסרה',
@@ -356,9 +364,43 @@ const TRANSLATION = {
       hideReady: 'הסתר בטעינה',
       stopMovingDefeated: 'כבה אפשרות זו',
       removeCondition: 'הסר: {name}',
+      announceSaved: 'ספר לשחקנים',
+      backToTriggers: 'חזרה לטריגרים',
+      combatOn: 'הצג בקרב',
+      combatOff: 'הסתר בקרב',
+      deleteTrigger: 'מחק טריגר',
+      editTriggers: 'טריגרים',
+      levelUp: 'רמה +1',
+      levelDown: 'רמה −1',
+      newTrigger: 'טריגר חדש',
+      openHandout: 'פתח דף מידע',
+      outsideOn: 'סמן גם מחוץ לקרב',
+      outsideOff: 'בלי סמן מחוץ לקרב',
+      placeholders: 'מצייני מיקום',
+      recoverSaved: 'החלים',
+      reloadTriggers: 'קרא שוב את דף המידע',
+      syncSaved: 'סנכרן אפקטים שמורים',
+      triggersOn: 'הפעל טריגרים',
+      triggersOff: 'כבה טריגרים',
+      scopeTo: {
+        character: 'העבר לדמות',
+        token: 'העבר לאסימון',
+      },
+      addTrigger: {
+        start: 'הוסף התחלה',
+        change: 'הוסף שינוי',
+        end: 'הוסף סיום',
+      },
+      testTrigger: {
+        start: 'בדוק התחלה',
+        change: 'בדוק שינוי',
+        end: 'בדוק סיום',
+      },
     },
     title: {
       menu: 'תפריט',
+      triggers: 'טריגרים',
+      savedSync: 'אפקטים שמורים בקרב',
       removalMenu: 'הסרת מצבים של Condition Tracker',
       config: 'הגדרות',
       configTracker: 'הגדרות Condition Tracker',
@@ -393,6 +435,8 @@ const TRANSLATION = {
       npcDefeated: '{name} הובס',
     },
     heading: {
+      triggers: 'טריגרים',
+      savedOptions: 'אפשרויות',
       quickActions: 'פעולות מהירות',
       settings: 'הגדרות',
       markerMappings: 'מיפוי סמנים',
@@ -517,6 +561,16 @@ const TRANSLATION = {
       unknownPreset: 'ערכה מוכנה לא מוכרת. ערכות זמינות: {presets}.',
       npcDefeatedAuto:
         '{name} ירד ל־0 נקודות פגיעה, ולכן הוצא מסדר התורות והועבר לשכבת המפה. מצבים שהסתיימו: {count}.',
+      invalidExhaustionRules: 'חוקי התשישות חייבים להיות אחד מאלה: {rules}.',
+      partyCombatOn: 'אפקטים שמורים של החבורה שמוצגים עכשיו בקרב: {count}.',
+      partyCombatOff: 'אפקטים שמורים של החבורה שכבר לא מוצגים בקרב: {count}.',
+      savedEffectRecovered: 'האפקט השמור הסתיים: היצור החלים.',
+      savedInvalidLevel: 'ציין רמה מ־1 עד 6, או +1 או -1 כדי לשנות אותה.',
+      savedInvalidScope:
+        'התחום חייב להיות --scope character או --scope token. --scope character דורש אסימון שמייצג דמות.',
+      savedLevelChanged: 'האפקט כבר היה על {name}, ולכן הרמה שלו עלתה: {label}.',
+      savedNotLevelled: 'לאפקט השמור הזה אין רמה.',
+      savedTokenGone: 'האסימון שלו כבר לא קיים, ולכן אי אפשר להעביר אותו אל --scope token.',
     },
     removal: {
       conditionField: 'מצב',
@@ -549,12 +603,33 @@ const TRANSLATION = {
         visibility: 'נראות',
         source: 'מקור',
         condition: 'מצב',
+        scope: 'תחום',
+        showInCombat: 'מוצג בקרב',
+        showMarkerOutside: 'סמן מחוץ לקרב',
+        summary: 'תקציר החוקים',
+        recovery: 'החלמה',
+        gmNotes: 'הערות מנחה',
       },
       prompt: {
         enterGmLabel: 'תיאור האפקט המלא (למנחה בלבד)',
         enterPublicLabel: 'תווית מעורפלת שמוצגת לשחקנים',
+        enterSummary: 'תקציר החוקים לשחקנים',
+        enterRecovery: 'איך זה מסתיים',
+        enterNotes: 'הערות מנחה',
       },
       snoozed: 'נדחתה',
+      on: 'פועל',
+      off: 'כבוי',
+      announce: '{name} נתון להשפעת {label}.',
+      scope: {
+        character: 'דמות (כל האסימונים שלה)',
+        token: 'האסימון הזה בלבד',
+      },
+      sync: {
+        added: 'אפקטים שמורים שהוכנסו ל־Turn Tracker: {count}.',
+        nothing: 'ה־Turn Tracker כבר מציג כל אפקט שמור שהוא צריך להציג.',
+        removed: 'שורות שהוצאו: {count}.',
+      },
     },
     classify: {
       title: 'סיווג דמויות',
@@ -610,6 +685,79 @@ const TRANSLATION = {
       turnAppended: 'היעד לא היה בסדר התורות; שורת המצב נוספה.',
       turnInserted: 'שורת המצב נוספה מתחת לאסימון היעד.',
       usesField: 'שימושים',
+      triggersField: 'טריגרים שהופעלו',
+    },
+    exhaustion: {
+      rules2024: 'בדיקות d20 −{d20}; מהירות −{speed} רגל. מנוחה ארוכה מורידה רמה אחת.',
+      death: 'רמה 6: היצור מת.',
+      noHomebrew:
+        'רמת תשישות {level}. כתוב את החוקים שלך עם !condition-tracker --config exhaustionHomebrew ואחריו טקסט.',
+      rules2014: {
+        l1: 'חיסרון בבדיקות יכולת',
+        l2: 'המהירות מצטמצמת בחצי',
+        l3: 'חיסרון בגלגולי התקפה ובגלגולי הצלה',
+        l4: 'מקסימום נקודות הפגיעה מצטמצם בחצי',
+        l5: 'המהירות יורדת ל־0',
+      },
+    },
+    triggers: {
+      intro:
+        'טריגרים הם פקודות API שרצות כשמצב מתחיל, משתנה או מסתיים. הם נשמרים בדף המידע {handout}, שאפשר גם לערוך ידנית.',
+      count: 'טריגרים',
+      statusOn: 'פועל, טריגרים: {count}',
+      statusOff: 'כבוי, טריגרים: {count}',
+      none: 'עדיין אין טריגרים. לחץ על ״טריגר חדש״, או כתוב אותם בדף המידע.',
+      found: 'טריגרים שנקראו מדף המידע: {count}.',
+      unread: 'שורות שלא ניתן היה לקרוא: {count}.',
+      refused:
+        'דף המידע {handout} לא נקרא, כי שחקנים יכולים לראות או לערוך אותו. הוצא אותו מהיומנים שלהם ומהרשאות העריכה שלהם, ואז לחץ על ״קרא שוב את דף המידע״.',
+      skipped: 'שורות טריגר שלא נשלחו ({event}):',
+      emptyPlaceholder: 'לא נשלח: {names} ריק.',
+      loopStopped:
+        'טריגרים הפעילו טריגרים נוספים {depth} פעמים ברציפות, ולכן הבאים לא הופעלו. בדוק אם יש טריגרים שמוסיפים או מסירים מצבים.',
+      notFound: 'הטריגר הזה כבר לא נמצא בדף המידע. פתח שוב את רשימת הטריגרים.',
+      exists: 'כבר יש טריגר לזה.',
+      pickCondition: 'לאיזה מצב הטריגר?',
+      everyCondition: 'כל מצב',
+      tested: 'נבדק {event} של [{header}] על {name}:',
+      noLines: 'לטריגר הזה אין שורות לאירוע הזה.',
+      sent: 'נשלח',
+      placeholdersIntro:
+        'שורות טריגר משתמשות במצייני המיקום האלה, שמתמלאים כשהן רצות. כתוב מצייני מיקום בסוגריים מסולסלים, ולעולם לא הפניות @, ש־Roll20 ממלא כבר בזמן ההקלדה. שורה שמציין המיקום שלה ריק לא נשלחת.',
+      prompt: {
+        command: 'פקודת API להרצה (ראה מצייני מיקום)',
+        text: 'טקסט האפקט, למשל ברכה',
+      },
+      event: {
+        start: 'התחלה',
+        change: 'שינוי',
+        end: 'סיום',
+      },
+      problem: {
+        unknownCondition: 'אין מצב בשם הזה.',
+        notTrigger: 'זו לא כותרת [Condition], לא שורת start:, change: או end:, וגם לא הערת #.',
+        noHeader: 'השורה הזו לא נמצאת תחת כותרת [Condition].',
+        notApiCommand: 'שורת טריגר חייבת להיות פקודת API שמתחילה ב־!.',
+      },
+      placeholder: {
+        target_token: 'מזהה אסימון היעד (ריק כשהאסימון כבר לא קיים)',
+        target_char: 'מזהה הדמות של היעד',
+        target_name: 'שם היעד',
+        source_token: 'מזהה אסימון המקור',
+        source_char: 'מזהה הדמות של המקור',
+        source_name: 'שם המקור',
+        subject_token: 'מזהה אסימון המתווך',
+        subject_char: 'מזהה הדמות של המתווך',
+        subject_name: 'שם המתווך',
+        condition: 'שם המצב, באנגלית',
+        text: 'טקסט האפקט של לחש, יכולת או אחר',
+        id: 'מזהה המצב או האפקט השמור',
+        reason: 'למה הוא התחיל, השתנה או הסתיים: applied, expired, removed, zeroHp וכדומה',
+        duration: 'משך',
+        level: 'רמה, למשל רמת תשישות',
+        previousLevel: 'הרמה לפני השינוי',
+        gm: 'מזהה השחקן של המנחה. TokenMod מתעלם מ־--ids בפקודה שמגיעה מ־Mod אחר, אלא אם יש בה --api-as {gm}',
+      },
     },
     ready: {
       welcome:
@@ -625,6 +773,15 @@ const TRANSLATION = {
       generic: 'כללי / אחר',
       noMarker: '(ללא)',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. רק המנחה צריך להיות מסוגל לראות או לערוך את דף המידע הזה.',
+      'כל [Header] מציין מצב. לחש, יכולת ואחר מוסיפים ": טקסט" כדי להתאים לאפקט, ו־[*] מתאים לכל מצב.',
+      'מתחתיו, כל שורה מתחילה ב־start:, change: או end:, ואחריה פקודת API. שורות שמתחילות ב־# הן הערות.',
+      'מצייני מיקום: target.token, target.char ו־target.name, וכך גם ל־source ול־subject, וגם {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}, כולם בסוגריים מסולסלים.',
+      'הסר את ה־# שלפני דוגמה כדי להשתמש בה. אשף הטריגרים נפתח עם !condition-tracker --triggers.',
+    ],
   },
   handout: {
     versionLabel: 'גרסה',
@@ -653,7 +810,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          "בחר תחילה אסימון, ולאחר מכן הפעל פקודה זו כדי להציג ולנהל אפקטים שמורים ארוכי טווח (קללות, מחלות, חולשות נסתרות וכו') של אותו אסימון. זמין גם כמאקרו ConditionTrackerSaved.",
+          'בחר קודם אסימון, ואז הפעל את הפקודה הזו כדי להציג ולנהל אפקטים שמורים ארוכי טווח (קללות, מחלות, תשישות, חולשות נסתרות וכו׳) עבור האסימון או הדמות שלו. בקרב הם נכנסים ל־Turn Tracker יחד עם היצור. זמין גם כמאקרו ConditionTrackerSaved.',
+        ],
+        [
+          '!condition-tracker --triggers',
+          "פתח את אשף הטריגרים: פקודות צ'אט שרצות כשמצב מתחיל, משתנה או מסתיים, כמו סימון ברכה בגיליון דמות. הן נשמרות בדף המידע Condition Tracker: Triggers, שמיועד למנחה בלבד.",
         ],
         [
           '!condition-tracker --classify show',
@@ -748,6 +909,30 @@ const TRANSLATION = {
           'דחיית תזכורת של אפקט שמור לתור הנוכחי, ל־N סיבובים או לקרב הזה',
         ],
         ['--saved snooze-clear &lt;id&gt;', 'ביטול דחייה פעילה של אפקט שמור'],
+        [
+          '--saved add --scope character|token',
+          'שמירת האפקט על הדמות (כל האסימונים שלה, בכל עמוד) או על האסימון הזה בלבד. ברירת מחדל: הדמות כששחקן שולט בה, אחרת האסימון',
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          'הצגת שורה לאפקט ב־Turn Tracker בקרב; השארת הסמן שלו על האסימון מחוץ לקרב',
+        ],
+        ['--saved recover &lt;id&gt;', 'סיום אפקט שמור כהחלמה (נרפא, חלף במנוחה)'],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          'העלאה, הורדה או קביעה של רמת התשישות; רמה 0 מסיימת אותה כהחלמה',
+        ],
+        ['--saved announce &lt;id&gt;', 'הודעה לשחקנים על אפקט שמור ציבורי או מוסווה'],
+        ['--saved sync', 'עדכון שורות האפקטים השמורים ב־Turn Tracker, כולל שורות שנמחקו ידנית'],
+        [
+          '--saved party-combat on|off',
+          'הצגה, או הפסקת הצגה, של האפקטים השמורים של כל דמויות השחקנים בקרב',
+        ],
+        ['--triggers', 'פתיחת אשף הטריגרים'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          'פעולות באשף הטריגרים: הוספת טריגר, מחיקת טריגר, בדיקת טריגר על האסימון שנבחר, הצגת מצייני המיקום, קריאה חוזרת של דף המידע',
+        ],
         ['--lang &lt;locale&gt;', 'הצגת הודעות הפקודה הזו גם בשפה נוספת (מצב דו־לשוני)'],
         [
           '--classify pc|npc|ignored',
@@ -821,7 +1006,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'אפקטים שמורים',
       intro:
-        'אפקטים שמורים מאפשרים לאחסן מצבים ארוכי טווח מחוץ ל־Turn Tracker — קללות, מחלות, רעלים, חולשות נסתרות ומצבים אחרים שאינם קשורים לקרב. הם נשמרים בנתוני הסקריפט וניתן להעתיק אותם ל־Turn Tracker כשהקרב מתחיל.',
+        'אפקטים שמורים מחזיקים מצבים ארוכי טווח מחוץ ל־Turn Tracker: קללות, מחלות, רעלים, תשישות, חולשות נסתרות ומצבים אחרים שנמשכים בין מפגשים. הם נשארים בנתוני הסקריפט עד שהם מוסרים או עד שהיצור מחלים מהם. אפקט שהוגדר להופיע בקרב מקבל שורה מתחת ליצור שלו בכל פעם שהיצור נמצא ב־Turn Tracker; השורה נעלמת כשהקרב נגמר, והאפקט נשאר.',
+      scope: {
+        heading: 'דמות או אסימון',
+        rows: [
+          [
+            'character',
+            'האפקט נמצא על הדמות: הוא מלווה את הגיבור לכל מפה ולכל אסימון חדש. ברירת המחדל כששחקן שולט בדמות.',
+          ],
+          [
+            'token',
+            'האפקט נמצא על האסימון הזה בלבד, כך שיצורים שחולקים גיליון אחד נשארים נפרדים. ברירת המחדל ליצורים אחרים. האפקט מסתיים כשהאסימון שלו נמחק.',
+          ],
+        ],
+      },
+      combat: {
+        heading: 'בקרב ומחוץ לו',
+        body: '״הצג בקרב״ מוסיף ב־Turn Tracker שורה לאפקט מתחת לכל אחד מהאסימונים שלו. מחק שורה ידנית כדי להסתיר את האפקט עד סוף אותו קרב; סנכרון מחזיר אותה. ״סמן מחוץ לקרב״ משאיר את סמן האפקט על האסימונים שלו בין הקרבות. אפקט למנחה בלבד לעולם לא מקבל שורה או סמן.',
+      },
+      exhaustion: {
+        heading: 'תשישות',
+        body: 'ב־D&amp;D 5e, תשישות היא אפקט שמור עם רמה מ־1 עד 6, אחד לכל יצור: הוספה נוספת מעלה את הרמה. הכרטיס והשורה מציגים את הרמה, וסמן שהוגדר לתשישות מציג את הרמה כמספר. הגדר את exhaustionRules ל־2024 (ברירת המחדל), 2014 או homebrew כדי לבחור את תקציר החוקים שהכרטיס מציג. רמה 0 מסיימת את האפקט כהחלמה.',
+      },
       visibility: {
         heading: 'אפשרויות נראות',
         rows: [
@@ -857,12 +1063,69 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             'בטל דחייה פעילה כדי שהתזכורות יתחדשו מיד.',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            'סיים אפקט שמור כהחלמה: נרפא, חלף במנוחה או נשבר.',
+          ],
+          ['!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;', 'שנה את רמת התשישות.'],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            'ספר לשחקנים על אפקט ציבורי או מוסווה.',
+          ],
+          ['!condition-tracker --saved sync', 'עדכן את השורות ב־Turn Tracker והצג מה השתנה.'],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            'הצג בקרב את האפקטים השמורים של כל דמויות השחקנים, או הפסק להציג אותם.',
+          ],
         ],
       },
       reminders: {
         heading: 'תזכורות למנחה',
         body: 'כאשר אסימון עם אפקטים שמורים מסוג gm או masked מגיע לראש ה־Turn Tracker, המנחה מקבל לחישה המפרטת את האפקטים הנסתרים עם כפתורי פעולה. תזכורות כפולות באותו תור אינן מוצגות. השתמש בכפתורי ״דחה״ כדי להשתיק תזכורות לתור אחד, למספר סיבובים או עד סוף הקרב הנוכחי.',
       },
+    },
+    triggers: {
+      heading: 'טריגרים',
+      intro:
+        "טריגרים שולחים פקודות צ'אט ל־Mods אחרים כשמצב או אפקט שמור מתחיל, משתנה או מסתיים: סימון ברכה בגיליון דמות עם ChatSetAttr, צביעת אסימון עם TokenMod או השמעת צליל. הם נשמרים בדף המידע Condition Tracker: Triggers, שמיועד למנחה בלבד, בבלוק אחד לכל מצב. השתמש ב־!condition-tracker --triggers כדי להוסיף אותם בעזרת האשף, או ערוך את דף המידע בעצמך.",
+      example: {
+        heading: 'דוגמה',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: 'שורה',
+      colMeaning: 'משמעות',
+      rows: [
+        ['[Prone]', 'מצב לפי שמו, בכל שפה ש־Condition Tracker מדבר.'],
+        ['[Spell: Bless]', 'אפקט מסוג לחש, יכולת או אחר עם הטקסט הזה.'],
+        ['[*]', 'כל מצב.'],
+        [
+          'start: / change: / end:',
+          'מתי הפקודה רצה. change: מיועד לאפקט שמור שהטקסט או הרמה שלו השתנו.',
+        ],
+        ['# ...', 'הערה. שורות מוערות לא עושות דבר.'],
+      ],
+      placeholders: {
+        heading: 'מצייני מיקום',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            'היצור שעליו המצב: מזהה האסימון, מזהה הדמות והשם שלו. וכך גם ל־source ול־subject.',
+          ],
+          ['{condition} {text}', 'המצב, והטקסט של אפקט מסוג לחש, יכולת או אחר.'],
+          ['{id} {reason}', 'מזהה המצב, ולמה הוא התחיל, השתנה או הסתיים.'],
+          ['{duration} {level} {previousLevel}', 'המשך, רמת התשישות, והרמה שלה לפני השינוי.'],
+          [
+            '{gm}',
+            'מזהה השחקן של המנחה. TokenMod מתעלם מ־--ids בפקודה שמגיעה מ־Mod אחר, ולכן שורות TokenMod צריכות --api-as {gm}.',
+          ],
+        ],
+      },
+      notes:
+        'נשלחות רק פקודות API (שורות שמתחילות ב־!). דף המידע לא נקרא כל עוד שחקנים יכולים לראות או לערוך אותו. החלה חוזרת של אותו מצב לא שולחת דבר. כש־triggersLastOut פועל, שורות end: ממתינות עד שהאחרון מאותו מצב על יצור מסתיים. שרשרת של טריגרים שמפעילים טריגרים נוספים נעצרת אחרי 3 שלבים. HealthColors במצב tint צובע מעל הצבע של טריגר: השתמש במקום זאת בהילה 2 (aura2_radius ו־aura2_color), ש־HealthColors לעולם לא נוגע בה.',
     },
     actorClassification: {
       heading: 'סיווג דמויות',
@@ -975,6 +1238,26 @@ const TRANSLATION = {
           'הצגת הודעת מוכנות עם הכפתורים תפריט, עזרה והגדרות בכל הפעלה של ה־sandbox. כבוי כברירת מחדל; הודעת הפתיחה עדיין מוצגת פעם אחת אחרי ההתקנה.',
         ],
         [
+          'triggers',
+          'true / false',
+          'שליחת הפקודות שבדף המידע של הטריגרים כשמצבים מתחילים, משתנים ומסתיימים. פועל כברירת מחדל.',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          'שליחת שורות end: רק כשהאחרון מאותו מצב על יצור מסתיים, כך ששני לחשי ברכה מבטלים את הסימון פעם אחת. פועל כברירת מחדל.',
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          'החוקים שהכרטיס מציג לכל רמת תשישות (D&amp;D 5e). 2024 כברירת מחדל.',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;טקסט&gt;',
+          'חוקי התשישות שלך כש־exhaustionRules הוא homebrew. {level} מוחלף ברמה.',
+        ],
+        [
           'marker',
           '&lt;Condition&gt;=&lt;marker name&gt;',
           'החלפת סמן הסטטוס של מצב מסוים (לדוגמה marker Grappled=grab)',
@@ -1007,7 +1290,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'למפתחי Mods',
       intro:
-        "Mods אחרים (מלכודות, משימות, קלפים) יכולים להוסיף ולהסיר מצבים באמצעות האובייקט ConditionTracker. מצבים שהם מוסיפים מופיעים בצ'אט וב־Turn Tracker בדיוק כמו אלה שאתה מוסיף.",
+        "Mods אחרים (מלכודות, משימות, קלפים) יכולים להוסיף ולהסיר מצבים ואפקטים שמורים באמצעות האובייקט ConditionTracker, ולעקוב אחריהם כשהם מתחילים, משתנים ומסתיימים. מצבים שהם מוסיפים מופיעים בצ'אט וב־Turn Tracker בדיוק כמו אלה שאתה מוסיף.",
       colFunction: 'פונקציה',
       colDesc: 'מה היא עושה',
       rows: [
@@ -1020,6 +1303,30 @@ const TRANSLATION = {
           "מסירה מצבים ללא הודעת צ'אט. which: מזהה מצב, או כל אחד מ־reference, targetId, condition ו־origin. מחזירה {ok, removed}.",
         ],
         ['getConditions(tokenId)', 'מציגה את המצבים על אסימון, או את כל המצבים.'],
+        [
+          'observe(handler)',
+          'קוראת ל־handler עם {type, reason, kind, condition, previous, origin} כשמצב או אפקט שמור מתחיל, משתנה או מסתיים. מחזירה פונקציה שמפסיקה את המעקב. apiVersion הוא 2.',
+        ],
+        [
+          'applySaved(spec)',
+          'רושמת אפקט שמור. spec: targetId, condition, ובאופן אופציונלי sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference ו־origin. מחזירה {ok, id, effect}.',
+        ],
+        [
+          'updateSaved(id, changes)',
+          'משנה אפקט שמור. שינוי הטקסט או הרמה שלו מפעיל את טריגרי ה־change; רמה 0 מסיימת אותו כהחלמה.',
+        ],
+        [
+          'getSaved(filter)',
+          'מציגה אפקטים שמורים: את כולם, או לפי id, targetId, characterId, condition, reference או origin.',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'מסיימת אפקטים שמורים לפי id או מסנן, כהסרה או כהחלמה. מחזירה {ok, removed}.',
+        ],
+        [
+          'refreshSavedEffects()',
+          'מעדכנת את שורות האפקטים השמורים ב־Turn Tracker. מחזירה {ok, added, removed}.',
+        ],
       ],
     },
     availableLocales: {

@@ -197,6 +197,7 @@ const TRANSLATION = {
     Skill: '技能',
     Sphere: 'スフィア',
     Talent: 'タレント',
+    Exhaustion: '消耗',
   },
   templates: {
     display: {
@@ -308,6 +309,13 @@ const TRANSLATION = {
       scenario: '場面',
       gameSystem: 'ゲームシステム',
       duration: '継続時間',
+      line: '行',
+      problem: '問題',
+      trigger: 'トリガー',
+      event: 'イベント',
+      placeholder: 'プレースホルダー',
+      token: 'トークン',
+      effect: '効果',
     },
     dur: {
       untilRemoved: '削除されるまで',
@@ -353,9 +361,43 @@ const TRANSLATION = {
       hideReady: '起動時に表示しない',
       stopMovingDefeated: 'この機能をオフにする',
       removeCondition: '削除: {name}',
+      announceSaved: 'プレイヤーに告知',
+      backToTriggers: 'トリガーに戻る',
+      combatOn: '戦闘中に表示',
+      combatOff: '戦闘中は非表示',
+      deleteTrigger: 'トリガーを削除',
+      editTriggers: 'トリガー',
+      levelUp: 'レベル +1',
+      levelDown: 'レベル −1',
+      newTrigger: '新しいトリガー',
+      openHandout: 'ハンドアウトを開く',
+      outsideOn: '戦闘外もマーカー表示',
+      outsideOff: '戦闘外はマーカーなし',
+      placeholders: 'プレースホルダー',
+      recoverSaved: '回復した',
+      reloadTriggers: 'ハンドアウトを再読込',
+      syncSaved: '保存済み効果を同期',
+      triggersOn: 'トリガーをオン',
+      triggersOff: 'トリガーをオフ',
+      scopeTo: {
+        character: 'キャラクターに移す',
+        token: 'トークンに移す',
+      },
+      addTrigger: {
+        start: '開始を追加',
+        change: '変化を追加',
+        end: '終了を追加',
+      },
+      testTrigger: {
+        start: '開始をテスト',
+        change: '変化をテスト',
+        end: '終了をテスト',
+      },
     },
     title: {
       menu: 'メニュー',
+      triggers: 'トリガー',
+      savedSync: '戦闘中の保存済み効果',
       removalMenu: 'Condition Tracker — 削除',
       config: '設定',
       configTracker: 'Condition Tracker 設定',
@@ -390,6 +432,8 @@ const TRANSLATION = {
       npcDefeated: '{name}を撃破',
     },
     heading: {
+      triggers: 'トリガー',
+      savedOptions: 'オプション',
       quickActions: 'クイックアクション',
       settings: '設定',
       markerMappings: 'マーカーの割り当て',
@@ -529,6 +573,16 @@ const TRANSLATION = {
       unknownPreset: '不明なプリセットです。使用可能なプリセット：{presets}。',
       npcDefeatedAuto:
         '{name}のHPが0になったため、ターン順序から外し、マップレイヤーに移動しました。終了した状態: {count}。',
+      invalidExhaustionRules: '消耗のルールは次のいずれかにしてください：{rules}。',
+      partyCombatOn: '戦闘中に表示するようにしたパーティの保存済み効果：{count}。',
+      partyCombatOff: '戦闘中に表示しないようにしたパーティの保存済み効果：{count}。',
+      savedEffectRecovered: '保存済み効果が終了しました：クリーチャーは回復しました。',
+      savedInvalidLevel: '1～6のレベルを指定するか、+1または-1で変更してください。',
+      savedInvalidScope:
+        'スコープは --scope character か --scope token にしてください。--scope character には、キャラクターを表すトークンが必要です。',
+      savedLevelChanged: '{name}はすでにこの効果を受けていたため、レベルが上がりました：{label}。',
+      savedNotLevelled: 'この保存済み効果にはレベルがありません。',
+      savedTokenGone: 'トークンがもう存在しないため、--scope token に移せません。',
     },
     removal: {
       conditionField: '状態',
@@ -561,12 +615,33 @@ const TRANSLATION = {
         visibility: '公開範囲',
         source: 'ソース',
         condition: '状態',
+        scope: 'スコープ',
+        showInCombat: '戦闘中に表示',
+        showMarkerOutside: '戦闘外のマーカー',
+        summary: 'ルールの要約',
+        recovery: '回復条件',
+        gmNotes: 'GMメモ',
       },
       prompt: {
         enterGmLabel: '効果の完全な説明（GMのみ）',
         enterPublicLabel: 'プレイヤーに表示される曖昧なラベル',
+        enterSummary: 'プレイヤー向けのルールの要約',
+        enterRecovery: '終了する条件',
+        enterNotes: 'GMメモ',
       },
       snoozed: 'スヌーズ中',
+      on: 'オン',
+      off: 'オフ',
+      announce: '{name}は{label}の影響を受けている。',
+      scope: {
+        character: 'キャラクター（そのすべてのトークン）',
+        token: 'このトークンのみ',
+      },
+      sync: {
+        added: 'ターントラッカーに入れた保存済み効果：{count}。',
+        nothing: '表示すべき保存済み効果は、すでにすべてターントラッカーに表示されています。',
+        removed: '取り除いた行：{count}。',
+      },
     },
     classify: {
       title: 'アクター分類',
@@ -622,6 +697,79 @@ const TRANSLATION = {
       turnAppended: 'ターゲットはターン順序にありませんでした。状態行を末尾に追加しました。',
       turnInserted: 'ターゲットトークンの下に状態行を挿入しました。',
       usesField: '使用回数',
+      triggersField: '実行したトリガー',
+    },
+    exhaustion: {
+      rules2024: 'd20テスト −{d20}、移動速度 −{speed}フィート。大休憩を終えるとレベルが1下がる。',
+      death: 'レベル6：クリーチャーは死亡する。',
+      noHomebrew:
+        '消耗レベル{level}。!condition-tracker --config exhaustionHomebrew にテキストを付けて、独自のルールを書いてください。',
+      rules2014: {
+        l1: '能力値判定に不利',
+        l2: '移動速度が半分',
+        l3: '攻撃ロールとセーヴィング・スローに不利',
+        l4: 'ヒット・ポイント最大値が半分',
+        l5: '移動速度が0',
+      },
+    },
+    triggers: {
+      intro:
+        'トリガーとは、状態が始まったとき、変化したとき、終わったときに実行されるAPIコマンドです。{handout}ハンドアウトに保存され、直接編集することもできます。',
+      count: 'トリガー',
+      statusOn: 'オン（トリガー{count}件）',
+      statusOff: 'オフ（トリガー{count}件）',
+      none: 'トリガーはまだありません。「新しいトリガー」をクリックするか、ハンドアウトに書き込んでください。',
+      found: 'ハンドアウトから読み込んだトリガー：{count}。',
+      unread: '読み込めなかった行：{count}。',
+      refused:
+        '{handout}ハンドアウトはプレイヤーが閲覧または編集できるため、読み込みません。プレイヤーのジャーナルと編集権限から外してから、「ハンドアウトを再読込」をクリックしてください。',
+      skipped: '送信しなかったトリガー行（{event}）：',
+      emptyPlaceholder: '未送信：{names}が空です。',
+      loopStopped:
+        'トリガーがさらにトリガーを{depth}回続けて呼び出したため、それ以降は実行しませんでした。状態を追加・削除するトリガーがないか確認してください。',
+      notFound: 'そのトリガーはもうハンドアウトにありません。トリガーの一覧を開き直してください。',
+      exists: 'それにはすでにトリガーがあります。',
+      pickCondition: 'どの状態のトリガーですか？',
+      everyCondition: 'すべての状態',
+      tested: '{name}で[{header}]の{event}をテストしました：',
+      noLines: 'このトリガーには、そのイベントの行がありません。',
+      sent: '送信済み',
+      placeholdersIntro:
+        'トリガー行では次のプレースホルダーを使え、実行時に値が入ります。プレースホルダーは波括弧で書き、@参照は使わないでください。@参照は入力した時点でRoll20が置き換えてしまいます。プレースホルダーが空の行は送信されません。',
+      prompt: {
+        command: '実行するAPIコマンド（プレースホルダーを参照）',
+        text: '効果のテキスト（例：ブレス）',
+      },
+      event: {
+        start: '開始',
+        change: '変化',
+        end: '終了',
+      },
+      problem: {
+        unknownCondition: 'この名前の状態はありません。',
+        notTrigger: '[Condition]見出し、start:・change:・end:の行、#の注記のいずれでもありません。',
+        noHeader: 'この行は[Condition]見出しの下にありません。',
+        notApiCommand: 'トリガー行は、!で始まるAPIコマンドでなければなりません。',
+      },
+      placeholder: {
+        target_token: 'ターゲットのトークンid（トークンがなくなった場合は空）',
+        target_char: 'ターゲットのキャラクターid',
+        target_name: 'ターゲットの名前',
+        source_token: 'ソースのトークンid',
+        source_char: 'ソースのキャラクターid',
+        source_name: 'ソースの名前',
+        subject_token: '主体のトークンid',
+        subject_char: '主体のキャラクターid',
+        subject_name: '主体の名前',
+        condition: '状態名（英語）',
+        text: '呪文・能力・その他の効果テキスト',
+        id: '状態または保存済み効果のid',
+        reason: '開始・変化・終了の理由：applied、expired、removed、zeroHpなど',
+        duration: '継続時間',
+        level: 'レベル（消耗レベルなど）',
+        previousLevel: '変化前のレベル',
+        gm: 'GMのプレイヤーid。TokenModは、ほかのModから届いたコマンドの--idsを、--api-as {gm}がない限り無視します',
+      },
     },
     ready: {
       welcome:
@@ -637,6 +785,15 @@ const TRANSLATION = {
       generic: '汎用／その他',
       noMarker: '（なし）',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers。このハンドアウトを閲覧・編集できるのはGMだけにしてください。',
+      '各[Header]で状態を指定します。呪文・能力・その他は効果に合わせて「: テキスト」を付け、[*]はすべての状態に一致します。',
+      'その下の行は start:、change:、end: のいずれかで始め、続けてAPIコマンドを書きます。#で始まる行は注記です。',
+      'プレースホルダー：target.token、target.char、target.name（sourceとsubjectも同様）、および{condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}。すべて波括弧で囲みます。',
+      '例を使うには、先頭の#を削除してください。トリガーのウィザードは !condition-tracker --triggers で開きます。',
+    ],
   },
   handout: {
     versionLabel: 'バージョン',
@@ -665,7 +822,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          'まずトークンを選択してからこのコマンドを実行すると、そのトークンの保存済みの長期効果（呪い、病気、隠れたデバフなど）を確認・管理できます。ConditionTrackerSavedマクロとしても利用できます。',
+          'まずトークンを選択してからこのコマンドを実行すると、そのトークンまたはそのキャラクターの保存済みの長期効果（呪い、病気、消耗、隠れたデバフなど）を確認・管理できます。戦闘になると、クリーチャーと一緒にターントラッカーに入ります。ConditionTrackerSavedマクロとしても利用できます。',
+        ],
+        [
+          '!condition-tracker --triggers',
+          'トリガーのウィザードを開きます。トリガーとは、状態が始まったとき、変化したとき、終わったときに実行されるチャットコマンドで、たとえばキャラクターシートのブレスにチェックを入れられます。GM専用のCondition Tracker: Triggersハンドアウトに保存されます。',
         ],
         [
           '!condition-tracker --classify show',
@@ -767,6 +928,33 @@ const TRANSLATION = {
         ],
         ['--saved snooze-clear &lt;id&gt;', '保存済み効果の有効なスヌーズを解除'],
         [
+          '--saved add --scope character|token',
+          '効果をキャラクター（そのすべてのトークン、どのページでも）か、このトークンだけに付けておく。既定：プレイヤーが操作するキャラクターならキャラクター、それ以外はトークン',
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          '戦闘中はターントラッカーに効果の行を表示し、戦闘外もトークンにマーカーを残す',
+        ],
+        ['--saved recover &lt;id&gt;', '保存済み効果を回復として終了（治癒、休息で解消など）'],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          '消耗のレベルを上げる、下げる、または設定する。レベル0で回復として終了',
+        ],
+        ['--saved announce &lt;id&gt;', 'publicまたはmaskedの保存済み効果をプレイヤーに告知'],
+        [
+          '--saved sync',
+          'ターントラッカーの保存済み効果の行を最新の状態にする（手動で削除した行も含む）',
+        ],
+        [
+          '--saved party-combat on|off',
+          'すべてのプレイヤーキャラクターの保存済み効果を戦闘中に表示する、または表示をやめる',
+        ],
+        ['--triggers', 'トリガーのウィザードを開く'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          'トリガーのウィザードの操作：トリガーの追加、削除、選択したトークンでのテスト、プレースホルダーの一覧表示、ハンドアウトの再読込',
+        ],
+        [
           '--lang &lt;ロケール&gt;',
           'このコマンドのメッセージを追加のロケールで出力（バイリンガルモード）',
         ],
@@ -851,7 +1039,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: '保存済み効果',
       intro:
-        '保存済み効果を使用すると、呪い、病気、毒、隠れたデバフ、その他の非戦闘状態など、長期的な状態をターントラッカーの外に保存できます。スクリプト状態に保持され、戦闘開始時に必要に応じてターントラッカーにコピーできます。',
+        '保存済み効果は、呪い、病気、毒、消耗、隠れたデバフなど、セッションをまたいで続く長期的な状態をターントラッカーの外で管理します。削除されるか回復するまで、スクリプト状態に保持されます。「戦闘中に表示」に設定した効果は、そのクリーチャーがターントラッカーにいる間、クリーチャーの下に行が入ります。行は戦闘が終わると消えますが、効果は残ります。',
+      scope: {
+        heading: 'キャラクターかトークンか',
+        rows: [
+          [
+            'character',
+            '効果はキャラクターにかかります。どのマップでも、新しいトークンでも、そのヒーローについて回ります。プレイヤーがキャラクターを操作している場合の既定値です。',
+          ],
+          [
+            'token',
+            '効果はこのトークンだけにかかるため、1枚のシートを共有するクリーチャーどうしでも別々に扱えます。それ以外のクリーチャーの既定値です。トークンを削除すると効果は終了します。',
+          ],
+        ],
+      },
+      combat: {
+        heading: '戦闘中と戦闘外',
+        body: '「戦闘中に表示」をオンにすると、ターントラッカーで効果のかかった各トークンの下に効果の行が入ります。行を手動で削除すると、その戦闘の残りの間は効果が非表示になり、同期すると元に戻ります。「戦闘外のマーカー」をオンにすると、戦闘と戦闘の間もトークンに効果のマーカーが残ります。GMのみの効果には、行もマーカーも付きません。',
+      },
+      exhaustion: {
+        heading: '消耗',
+        body: 'D&amp;D 5eでは、消耗はレベル1～6を持つ保存済み効果で、クリーチャーごとに1つだけです。もう一度追加するとレベルが上がります。カードと行にはレベルが表示され、消耗にマーカーを設定すると、マーカーにレベルが数字で表示されます。exhaustionRulesを2024（既定）、2014、homebrewのいずれかに設定して、カードに表示するルールの要約を選びます。レベル0にすると、回復として終了します。',
+      },
       visibility: {
         heading: '公開範囲モード',
         rows: [
@@ -887,12 +1096,78 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             '有効なスヌーズを解除し、リマインダーをすぐに再開します。',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            '保存済み効果を回復として終了します（治癒、休息で解消、呪いが解けたなど）。',
+          ],
+          [
+            '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            '消耗のレベルを変更します。',
+          ],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            'publicまたはmaskedの効果をプレイヤーに告知します。',
+          ],
+          [
+            '!condition-tracker --saved sync',
+            'ターントラッカーの行を最新の状態にし、変わった内容を表示します。',
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            'すべてのプレイヤーキャラクターの保存済み効果を戦闘中に表示します。または表示をやめます。',
+          ],
         ],
       },
       reminders: {
         heading: 'GM リマインダー',
         body: 'gmまたはmaskedの保存済み効果を持つトークンがターントラッカーの先頭に来ると、隠し効果の一覧と操作ボタンがGMにウィスパーされます。同じターン内の重複したリマインダーは表示されません。スヌーズボタンを使うと、1ターン、指定したラウンド数、または現在の戦闘が終わるまでリマインダーを止められます。',
       },
+    },
+    triggers: {
+      heading: 'トリガー',
+      intro:
+        'トリガーは、状態や保存済み効果が始まったとき、変化したとき、終わったときに、ほかのModへチャットコマンドを送ります。たとえば、ChatSetAttrでキャラクターシートのブレスにチェックを入れたり、TokenModでトークンに色を付けたり、サウンドを鳴らしたりできます。トリガーはGM専用のCondition Tracker: Triggersハンドアウトに、状態ごとに1つのブロックとして保存されます。!condition-tracker --triggers でウィザードから追加するか、ハンドアウトを直接編集してください。',
+      example: {
+        heading: '例',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: '行',
+      colMeaning: '意味',
+      rows: [
+        [
+          '[Prone]',
+          '名前で指定した状態。Condition Trackerが対応するどの言語で書いてもかまいません。',
+        ],
+        ['[Spell: Bless]', 'このテキストを持つ呪文・能力・その他の効果。'],
+        ['[*]', 'すべての状態。'],
+        [
+          'start: / change: / end:',
+          'コマンドを実行するタイミング。change:は、テキストまたはレベルが変わった保存済み効果に使います。',
+        ],
+        ['# ...', '注記。コメントにした行は何もしません。'],
+      ],
+      placeholders: {
+        heading: 'プレースホルダー',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            '状態を受けているクリーチャーのトークンid、キャラクターid、名前。sourceとsubjectも同様です。',
+          ],
+          ['{condition} {text}', '状態と、呪文・能力・その他の効果のテキスト。'],
+          ['{id} {reason}', '状態のidと、開始・変化・終了の理由。'],
+          ['{duration} {level} {previousLevel}', '継続時間、消耗のレベル、変化前のレベル。'],
+          [
+            '{gm}',
+            'GMのプレイヤーid。TokenModはほかのModから届いたコマンドの--idsを無視するため、TokenModの行には--api-as {gm}が必要です。',
+          ],
+        ],
+      },
+      notes:
+        '送信されるのはAPIコマンド（!で始まる行）だけです。プレイヤーが閲覧・編集できる間は、ハンドアウトは読み込まれません。同じ状態をもう一度適用しても、何も送信されません。triggersLastOutがオンの場合、end:の行は、クリーチャーにかかっている同じ状態の最後の1つが終わるまで待ちます。トリガーがさらにトリガーを呼び出す連鎖は、3段階で止まります。HealthColorsのtintモードはトリガーで付けた色を上書きしてしまうため、代わりにオーラ2（aura2_radiusとaura2_color）を使ってください。HealthColorsはオーラ2には手を触れません。',
     },
     actorClassification: {
       heading: 'アクター分類',
@@ -1018,6 +1293,26 @@ const TRANSLATION = {
           'サンドボックスの起動ごとに、メニュー・ヘルプ・設定ボタン付きの準備完了メッセージを表示します。既定ではオフです。ようこそメッセージはインストール後に一度だけ表示されます。',
         ],
         [
+          'triggers',
+          'true / false',
+          '状態が始まったとき、変化したとき、終わったときに、トリガーのハンドアウトにあるコマンドを送信します。既定ではオンです。',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          'クリーチャーにかかっている同じ状態の最後の1つが終わったときにだけ、end:の行を送信します。そのため、ブレスが2つかかっていても、チェックが外れるのは1回だけです。既定ではオンです。',
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          '消耗の各レベルについてカードに表示するルール（D&amp;D 5e）。既定は2024です。',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;テキスト&gt;',
+          'exhaustionRulesがhomebrewのときに使う、独自の消耗ルール。{level}はレベルに置き換えられます。',
+        ],
+        [
           'marker',
           '&lt;状態&gt;=&lt;マーカー名&gt;',
           '特定の状態に使用するステータスマーカーを上書き（例：marker Grappled=grab）',
@@ -1050,7 +1345,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'Mod 作者向け',
       intro:
-        '他のMod（罠、タスク、カードなど）は、ConditionTracker オブジェクトを通じて状態を追加・削除できます。それらが追加した状態も、GMが追加した状態と同じようにチャットとターントラッカーに表示されます。',
+        '他のMod（罠、タスク、カードなど）は、ConditionTracker オブジェクトを通じて状態や保存済み効果を追加・削除し、それらの開始・変化・終了を監視できます。それらが追加した状態も、GMが追加した状態と同じようにチャットとターントラッカーに表示されます。',
       colFunction: '関数',
       colDesc: '機能',
       rows: [
@@ -1063,6 +1358,30 @@ const TRANSLATION = {
           'チャットメッセージなしで状態を削除します。which: 状態 ID、または reference、targetId、condition、origin のいずれか。{ok, removed}を返します。',
         ],
         ['getConditions(tokenId)', 'トークン上の状態、またはすべての状態を一覧表示します。'],
+        [
+          'observe(handler)',
+          '状態または保存済み効果が開始・変化・終了したときに、{type, reason, kind, condition, previous, origin} を渡して handler を呼び出します。監視を止める関数を返します。apiVersion は 2 です。',
+        ],
+        [
+          'applySaved(spec)',
+          '保存済み効果を記録します。spec: targetId、condition、および任意で sourceId、other、visibility、scope、level、summary、recovery、showInCombat、showMarkerOutside、marker、reference、origin。{ok, id, effect} を返します。',
+        ],
+        [
+          'updateSaved(id, changes)',
+          '保存済み効果を変更します。テキストまたはレベルを変えると、change:のトリガーが実行されます。レベル0にすると回復として終了します。',
+        ],
+        [
+          'getSaved(filter)',
+          '保存済み効果を一覧表示します。すべて、または id、targetId、characterId、condition、reference、origin で絞り込みます。',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'idまたはフィルターで指定した保存済み効果を、削除または回復として終了します。{ok, removed} を返します。',
+        ],
+        [
+          'refreshSavedEffects()',
+          'ターントラッカーの保存済み効果の行を最新の状態にします。{ok, added, removed} を返します。',
+        ],
       ],
     },
     availableLocales: {

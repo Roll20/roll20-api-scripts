@@ -197,6 +197,7 @@ const TRANSLATION = {
     Skill: '기술',
     Sphere: '스피어',
     Talent: '재능',
+    Exhaustion: '탈진',
   },
   templates: {
     display: {
@@ -308,6 +309,13 @@ const TRANSLATION = {
       scenario: '상황',
       gameSystem: '게임 시스템',
       duration: '지속 시간',
+      line: '줄',
+      problem: '문제',
+      trigger: '트리거',
+      event: '이벤트',
+      placeholder: '자리표시자',
+      token: '토큰',
+      effect: '효과',
     },
     dur: {
       untilRemoved: '제거될 때까지',
@@ -353,9 +361,43 @@ const TRANSLATION = {
       hideReady: '시작할 때 숨기기',
       stopMovingDefeated: '이 기능 끄기',
       removeCondition: '제거: {name}',
+      announceSaved: '플레이어에게 알리기',
+      backToTriggers: '트리거로 돌아가기',
+      combatOn: '전투 중 표시',
+      combatOff: '전투 중 숨기기',
+      deleteTrigger: '트리거 삭제',
+      editTriggers: '트리거',
+      levelUp: '단계 +1',
+      levelDown: '단계 −1',
+      newTrigger: '새 트리거',
+      openHandout: '핸드아웃 열기',
+      outsideOn: '전투 밖에서도 마커',
+      outsideOff: '전투 밖에서는 마커 없음',
+      placeholders: '자리표시자',
+      recoverSaved: '회복함',
+      reloadTriggers: '핸드아웃 다시 읽기',
+      syncSaved: '저장된 효과 동기화',
+      triggersOn: '트리거 켜기',
+      triggersOff: '트리거 끄기',
+      scopeTo: {
+        character: '캐릭터로 옮기기',
+        token: '토큰으로 옮기기',
+      },
+      addTrigger: {
+        start: '시작 추가',
+        change: '변경 추가',
+        end: '종료 추가',
+      },
+      testTrigger: {
+        start: '시작 테스트',
+        change: '변경 테스트',
+        end: '종료 테스트',
+      },
     },
     title: {
       menu: '메뉴',
+      triggers: '트리거',
+      savedSync: '전투 중 저장된 효과',
       removalMenu: 'Condition Tracker 상태 제거',
       config: '설정',
       configTracker: 'Condition Tracker 설정',
@@ -390,6 +432,8 @@ const TRANSLATION = {
       npcDefeated: '{name} 쓰러짐',
     },
     heading: {
+      triggers: '트리거',
+      savedOptions: '옵션',
       quickActions: '빠른 작업',
       settings: '설정',
       markerMappings: '마커 매핑',
@@ -521,6 +565,16 @@ const TRANSLATION = {
       unknownPreset: '알 수 없는 사전 설정입니다. 사용 가능한 사전 설정: {presets}.',
       npcDefeatedAuto:
         '{name}의 HP가 0이 되어 턴 순서에서 빠지고 지도 레이어로 이동했습니다. 종료된 상태: {count}.',
+      invalidExhaustionRules: '탈진 규칙은 다음 중 하나여야 합니다: {rules}.',
+      partyCombatOn: '이제 전투 중에 표시되는 파티의 저장된 효과: {count}.',
+      partyCombatOff: '더 이상 전투 중에 표시되지 않는 파티의 저장된 효과: {count}.',
+      savedEffectRecovered: '저장된 효과가 끝났습니다: 크리처가 회복했습니다.',
+      savedInvalidLevel: '1에서 6 사이의 단계를 입력하거나, +1 또는 -1로 단계를 바꾸세요.',
+      savedInvalidScope:
+        '범위는 --scope character 또는 --scope token이어야 합니다. --scope character 범위에는 캐릭터를 나타내는 토큰이 필요합니다.',
+      savedLevelChanged: '{name}에게 이미 이 효과가 있어서 단계가 올라갔습니다: {label}.',
+      savedNotLevelled: '이 저장된 효과에는 단계가 없습니다.',
+      savedTokenGone: '토큰이 더 이상 없으므로 --scope token 범위로 옮길 수 없습니다.',
     },
     removal: {
       conditionField: '상태',
@@ -553,12 +607,33 @@ const TRANSLATION = {
         visibility: '공개 범위',
         source: '근원',
         condition: '상태',
+        scope: '범위',
+        showInCombat: '전투 중 표시',
+        showMarkerOutside: '전투 밖 마커',
+        summary: '규칙 요약',
+        recovery: '회복 조건',
+        gmNotes: 'GM 메모',
       },
       prompt: {
         enterGmLabel: '전체 효과 설명 (GM 전용)',
         enterPublicLabel: '플레이어에게 표시되는 모호한 라벨',
+        enterSummary: '플레이어에게 보여 줄 규칙 요약',
+        enterRecovery: '끝나는 조건',
+        enterNotes: 'GM 메모',
       },
       snoozed: '스누즈 중',
+      on: '켜짐',
+      off: '꺼짐',
+      announce: '{name}은(는) {label}의 영향을 받고 있습니다.',
+      scope: {
+        character: '캐릭터 (그 캐릭터의 모든 토큰)',
+        token: '이 토큰만',
+      },
+      sync: {
+        added: '턴 트래커에 넣은 저장된 효과: {count}.',
+        nothing: '턴 트래커에 표시해야 할 저장된 효과가 이미 모두 표시되어 있습니다.',
+        removed: '뺀 행: {count}.',
+      },
     },
     classify: {
       title: '액터 분류',
@@ -614,6 +689,79 @@ const TRANSLATION = {
       turnAppended: '대상이 턴 순서에 없어 상태 행을 맨 끝에 추가했습니다.',
       turnInserted: '대상 토큰 아래에 상태 행이 삽입되었습니다.',
       usesField: '사용 횟수',
+      triggersField: '실행된 트리거',
+    },
+    exhaustion: {
+      rules2024: 'd20 판정 −{d20}, 이동속도 −{speed}피트. 긴 휴식을 마치면 1단계가 줄어듭니다.',
+      death: '6단계: 크리처가 사망합니다.',
+      noHomebrew:
+        '탈진 {level}단계. !condition-tracker --config exhaustionHomebrew 뒤에 텍스트를 붙여 직접 규칙을 작성하세요.',
+      rules2014: {
+        l1: '능력 판정에 불리점',
+        l2: '이동속도 절반',
+        l3: '명중 굴림과 내성 굴림에 불리점',
+        l4: '최대 hp 절반',
+        l5: '이동속도 0',
+      },
+    },
+    triggers: {
+      intro:
+        '트리거는 상태가 시작되거나 바뀌거나 끝날 때 실행되는 API 명령어입니다. {handout} 핸드아웃에 보관되며, 핸드아웃을 직접 편집해도 됩니다.',
+      count: '트리거',
+      statusOn: '켜짐, 트리거 {count}개',
+      statusOff: '꺼짐, 트리거 {count}개',
+      none: '아직 트리거가 없습니다. 새 트리거를 누르거나 핸드아웃에 직접 작성하세요.',
+      found: '핸드아웃에서 읽은 트리거: {count}.',
+      unread: '읽을 수 없었던 줄: {count}.',
+      refused:
+        '{handout} 핸드아웃은 플레이어가 보거나 편집할 수 있어서 읽지 않습니다. 플레이어의 저널과 편집 권한에서 핸드아웃을 뺀 다음 핸드아웃 다시 읽기를 누르세요.',
+      skipped: '보내지 않은 트리거 줄 ({event}):',
+      emptyPlaceholder: '보내지 않음: {names}이(가) 비어 있습니다.',
+      loopStopped:
+        '트리거가 다른 트리거를 연달아 {depth}번 일으켜서 다음 트리거는 실행하지 않았습니다. 상태를 추가하거나 제거하는 트리거가 있는지 확인하세요.',
+      notFound: '그 트리거는 더 이상 핸드아웃에 없습니다. 트리거 목록을 다시 여세요.',
+      exists: '이미 그에 대한 트리거가 있습니다.',
+      pickCondition: '어떤 상태에 대한 트리거입니까?',
+      everyCondition: '모든 상태',
+      tested: '{name}에서 [{header}]의 {event}을(를) 테스트했습니다:',
+      noLines: '이 트리거에는 해당 이벤트의 줄이 없습니다.',
+      sent: '보냄',
+      placeholdersIntro:
+        '트리거 줄에서는 아래 자리표시자를 쓸 수 있으며, 실행될 때 값이 채워집니다. 자리표시자는 중괄호로 쓰고 @-참조는 쓰지 마세요. @-참조는 입력하는 순간 Roll20이 채워 버립니다. 자리표시자가 비어 있는 줄은 보내지 않습니다.',
+      prompt: {
+        command: '실행할 API 명령어 (자리표시자 참고)',
+        text: '효과 텍스트 (예: 축복)',
+      },
+      event: {
+        start: '시작',
+        change: '변경',
+        end: '종료',
+      },
+      problem: {
+        unknownCondition: '이 이름의 상태가 없습니다.',
+        notTrigger: '[Condition] 머리글도, start:·change:·end: 줄도, # 메모도 아닙니다.',
+        noHeader: '이 줄은 [Condition] 머리글 아래에 있지 않습니다.',
+        notApiCommand: '트리거 줄은 !로 시작하는 API 명령어여야 합니다.',
+      },
+      placeholder: {
+        target_token: '대상 토큰 id (토큰이 없어지면 빈 값)',
+        target_char: '대상의 캐릭터 id',
+        target_name: '대상 이름',
+        source_token: '근원 토큰 id',
+        source_char: '근원의 캐릭터 id',
+        source_name: '근원 이름',
+        subject_token: '주체 토큰 id',
+        subject_char: '주체의 캐릭터 id',
+        subject_name: '주체 이름',
+        condition: '상태 이름 (영어)',
+        text: '주문, 능력, 기타의 효과 텍스트',
+        id: '상태 또는 저장된 효과의 id',
+        reason: '시작, 변경, 종료된 이유: applied, expired, removed, zeroHp 등',
+        duration: '지속 시간',
+        level: '단계 (예: 탈진 단계)',
+        previousLevel: '바뀌기 전 단계',
+        gm: 'GM의 플레이어 id. TokenMod는 다른 Mod가 보낸 명령어의 --ids를 무시하며, --api-as {gm}이 있을 때만 따릅니다',
+      },
     },
     ready: {
       welcome:
@@ -629,6 +777,15 @@ const TRANSLATION = {
       generic: '일반 / 기타',
       noMarker: '(없음)',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. 이 핸드아웃은 GM만 보고 편집할 수 있어야 합니다.',
+      '각 [Header]는 상태를 가리킵니다. 주문, 능력, 기타는 효과와 맞추기 위해 ": 텍스트"를 붙이고, [*]는 모든 상태에 해당합니다.',
+      '그 아래 줄은 start:, change:, end: 중 하나로 시작하고 API 명령어를 이어서 씁니다. #으로 시작하는 줄은 메모입니다.',
+      '자리표시자: target.token, target.char, target.name, source와 subject도 같은 방식이며, {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}도 있습니다. 모두 중괄호로 씁니다.',
+      '예시를 쓰려면 앞의 #을 지우세요. 트리거 위저드는 !condition-tracker --triggers로 엽니다.',
+    ],
   },
   handout: {
     versionLabel: '버전',
@@ -657,7 +814,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          '먼저 토큰을 선택한 다음 이 명령을 실행하면 해당 토큰의 저장된 장기 효과(저주, 질병, 숨겨진 디버프 등)를 보고 관리할 수 있습니다. ConditionTrackerSaved 매크로로도 사용할 수 있습니다.',
+          '먼저 토큰을 선택한 다음 이 명령어를 실행하면, 그 토큰이나 그 캐릭터의 저장된 장기 효과(저주, 질병, 탈진, 숨겨진 디버프 등)를 보고 관리할 수 있습니다. 전투가 되면 크리처와 함께 턴 트래커에 들어갑니다. ConditionTrackerSaved 매크로로도 사용할 수 있습니다.',
+        ],
+        [
+          '!condition-tracker --triggers',
+          '트리거 위저드를 엽니다. 트리거는 상태가 시작되거나 바뀌거나 끝날 때 실행되는 채팅 명령어로, 예를 들어 캐릭터 시트의 축복에 체크할 수 있습니다. GM 전용 Condition Tracker: Triggers 핸드아웃에 보관됩니다.',
         ],
         [
           '!condition-tracker --classify show',
@@ -755,6 +916,33 @@ const TRANSLATION = {
           '저장된 효과 알림을 현재 턴, N라운드 또는 이번 전투 동안 스누즈합니다',
         ],
         ['--saved snooze-clear &lt;id&gt;', '저장된 효과의 스누즈를 해제합니다'],
+        [
+          '--saved add --scope character|token',
+          '효과를 캐릭터(모든 페이지에 있는 그 캐릭터의 모든 토큰) 또는 이 토큰에만 둡니다. 기본값: 플레이어가 조종하는 캐릭터면 캐릭터, 아니면 토큰',
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          '전투 중에는 턴 트래커에 효과 행을 표시하고, 전투 밖에서는 토큰에 마커를 남겨 둡니다',
+        ],
+        [
+          '--saved recover &lt;id&gt;',
+          '저장된 효과를 회복한 것으로 끝냅니다(치료됨, 휴식으로 사라짐)',
+        ],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          '탈진 단계를 올리거나 내리거나 지정합니다. 0단계가 되면 회복한 것으로 끝납니다',
+        ],
+        ['--saved announce &lt;id&gt;', 'public 또는 masked 저장된 효과를 플레이어에게 알립니다'],
+        ['--saved sync', '턴 트래커의 저장된 효과 행을 최신 상태로 맞춥니다(직접 삭제한 행 포함)'],
+        [
+          '--saved party-combat on|off',
+          '모든 플레이어 캐릭터의 저장된 효과를 전투 중에 표시하거나, 표시를 멈춥니다',
+        ],
+        ['--triggers', '트리거 위저드 열기'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          '트리거 위저드 동작: 트리거 추가, 삭제, 선택한 토큰에서 테스트, 자리표시자 목록 보기, 핸드아웃 다시 읽기',
+        ],
         ['--lang &lt;로케일&gt;', '이 명령어의 메시지를 추가 로케일로 출력 (이중 언어 모드)'],
         [
           '--classify pc|npc|ignored',
@@ -828,7 +1016,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: '저장된 효과',
       intro:
-        '저장된 효과를 사용하면 저주, 질병, 독, 숨겨진 디버프 및 기타 비전투 상태처럼 오래가는 상태를 턴 트래커 밖에 저장할 수 있습니다. 스크립트 상태에 유지되며, 전투가 시작될 때 원하면 턴 트래커에 복사할 수 있습니다.',
+        '저장된 효과는 저주, 질병, 독, 탈진, 숨겨진 디버프처럼 세션을 넘어 이어지는 장기 상태를 턴 트래커 밖에서 관리합니다. 제거되거나 회복할 때까지 스크립트 상태에 남아 있습니다. 전투 중 표시로 설정한 효과는 그 크리처가 턴 트래커에 있을 때마다 크리처 아래에 행이 생깁니다. 전투가 끝나면 행은 사라지지만 효과는 남습니다.',
+      scope: {
+        heading: '캐릭터 또는 토큰',
+        rows: [
+          [
+            'character',
+            '효과가 캐릭터에 걸립니다. 어느 지도로 가든, 새 토큰을 만들든 영웅을 따라다닙니다. 플레이어가 조종하는 캐릭터의 기본값입니다.',
+          ],
+          [
+            'token',
+            '효과가 이 토큰에만 걸리므로, 시트 하나를 함께 쓰는 크리처들도 따로따로 관리됩니다. 그 밖의 크리처의 기본값입니다. 토큰이 삭제되면 효과도 끝납니다.',
+          ],
+        ],
+      },
+      combat: {
+        heading: '전투 중과 전투 밖',
+        body: '전투 중 표시를 켜면 턴 트래커에서 효과가 걸린 각 토큰 아래에 효과 행이 들어갑니다. 행을 직접 삭제하면 그 전투가 끝날 때까지 효과가 숨겨지며, 동기화하면 다시 나타납니다. 전투 밖 마커를 켜면 전투와 전투 사이에도 토큰에 효과의 마커가 남습니다. GM 전용 효과에는 행도 마커도 생기지 않습니다.',
+      },
+      exhaustion: {
+        heading: '탈진',
+        body: 'D&amp;D 5e에서 탈진은 1~6단계가 있는 저장된 효과이며, 크리처마다 하나만 있습니다. 다시 추가하면 단계가 올라갑니다. 카드와 행에 단계가 표시되고, 탈진에 마커를 지정하면 마커에 단계가 숫자로 표시됩니다. exhaustionRules를 2024(기본값), 2014, homebrew 중 하나로 설정하여 카드에 표시할 규칙 요약을 고르세요. 0단계가 되면 회복한 것으로 끝납니다.',
+      },
       visibility: {
         heading: '공개 범위 모드',
         rows: [
@@ -867,12 +1076,75 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             '스누즈를 해제하여 알림을 즉시 다시 시작합니다.',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            '저장된 효과를 회복한 것으로 끝냅니다: 치료됨, 휴식으로 사라짐, 깨짐.',
+          ],
+          ['!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;', '탈진 단계를 바꿉니다.'],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            'public 또는 masked 효과를 플레이어에게 알립니다.',
+          ],
+          [
+            '!condition-tracker --saved sync',
+            '턴 트래커의 행을 최신 상태로 맞추고 바뀐 내용을 보여 줍니다.',
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            '모든 플레이어 캐릭터의 저장된 효과를 전투 중에 표시하거나, 표시를 멈춥니다.',
+          ],
         ],
       },
       reminders: {
         heading: 'GM 알림',
         body: 'gm 또는 masked 저장된 효과가 있는 토큰이 턴 트래커의 맨 위에 오면, GM은 숨겨진 효과 목록과 작업 버튼이 담긴 귓속말을 받습니다. 같은 턴에 중복된 알림은 표시되지 않습니다. 스누즈 버튼을 사용하면 한 턴, 몇 라운드 또는 현재 전투가 끝날 때까지 알림을 멈출 수 있습니다.',
       },
+    },
+    triggers: {
+      heading: '트리거',
+      intro:
+        '트리거는 상태나 저장된 효과가 시작되거나 바뀌거나 끝날 때 다른 Mod에 채팅 명령어를 보냅니다. 예를 들어 ChatSetAttr로 캐릭터 시트의 축복에 체크하거나, TokenMod로 토큰에 색을 입히거나, 소리를 재생할 수 있습니다. 트리거는 GM 전용 Condition Tracker: Triggers 핸드아웃에 상태마다 한 블록씩 보관됩니다. !condition-tracker --triggers로 위저드를 열어 추가하거나, 핸드아웃을 직접 편집하세요.',
+      example: {
+        heading: '예시',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: '줄',
+      colMeaning: '의미',
+      rows: [
+        [
+          '[Prone]',
+          '이름으로 지정한 상태입니다. Condition Tracker가 지원하는 어느 언어로 써도 됩니다.',
+        ],
+        ['[Spell: Bless]', '이 텍스트를 가진 주문, 능력, 기타 효과입니다.'],
+        ['[*]', '모든 상태입니다.'],
+        [
+          'start: / change: / end:',
+          '명령어가 실행되는 때입니다. change:는 텍스트나 단계가 바뀐 저장된 효과에 쓰입니다.',
+        ],
+        ['# ...', '메모입니다. 주석 처리한 줄은 아무 일도 하지 않습니다.'],
+      ],
+      placeholders: {
+        heading: '자리표시자',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            '상태가 걸린 크리처의 토큰 id, 캐릭터 id, 이름입니다. source와 subject도 같습니다.',
+          ],
+          ['{condition} {text}', '상태, 그리고 주문, 능력, 기타 효과의 텍스트입니다.'],
+          ['{id} {reason}', '상태 id, 그리고 시작, 변경, 종료된 이유입니다.'],
+          ['{duration} {level} {previousLevel}', '지속 시간, 탈진 단계, 바뀌기 전 단계입니다.'],
+          [
+            '{gm}',
+            'GM의 플레이어 id입니다. TokenMod는 다른 Mod가 보낸 명령어의 --ids를 무시하므로, TokenMod 줄에는 --api-as {gm}이 필요합니다.',
+          ],
+        ],
+      },
+      notes:
+        'API 명령어(!로 시작하는 줄)만 보냅니다. 플레이어가 핸드아웃을 보거나 편집할 수 있는 동안에는 읽지 않습니다. 같은 상태를 다시 적용하면 아무것도 보내지 않습니다. triggersLastOut이 켜져 있으면, end: 줄은 크리처에 걸린 같은 상태 중 마지막 것이 끝날 때까지 기다립니다. 트리거가 다른 트리거를 일으키는 연쇄는 3단계에서 멈춥니다. HealthColors의 tint 모드는 트리거가 입힌 색을 덮어쓰므로, 대신 오라 2(aura2_radius와 aura2_color)를 쓰세요. HealthColors는 오라 2를 건드리지 않습니다.',
     },
     actorClassification: {
       heading: '액터 분류',
@@ -995,6 +1267,26 @@ const TRANSLATION = {
           '샌드박스가 시작될 때마다 메뉴, 도움말, 설정 버튼이 있는 준비 메시지를 표시합니다. 기본값은 꺼짐이며, 환영 메시지는 설치 후 한 번 표시됩니다.',
         ],
         [
+          'triggers',
+          'true / false',
+          '상태가 시작되거나 바뀌거나 끝날 때 트리거 핸드아웃의 명령어를 보냅니다. 기본값은 켜짐입니다.',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          '크리처에 걸린 같은 상태 중 마지막 것이 끝날 때만 end: 줄을 보냅니다. 그래서 축복이 두 번 걸려 있어도 체크는 한 번만 해제됩니다. 기본값은 켜짐입니다.',
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          '탈진 단계마다 카드에 표시할 규칙(D&amp;D 5e). 기본값은 2024입니다.',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;텍스트&gt;',
+          'exhaustionRules가 homebrew일 때 쓰는 직접 만든 탈진 규칙. {level}은 단계로 바뀝니다.',
+        ],
+        [
           'marker',
           '&lt;상태&gt;=&lt;마커 이름&gt;',
           '특정 상태에 사용되는 상태 마커를 재정의합니다 (예: marker Grappled=grab)',
@@ -1027,7 +1319,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'Mod 제작자용',
       intro:
-        '다른 Mod(함정, 작업, 카드)는 ConditionTracker 객체를 통해 상태를 추가하고 제거할 수 있습니다. 이들이 추가한 상태는 직접 추가한 상태와 마찬가지로 채팅과 턴 트래커에 표시됩니다.',
+        '다른 Mod(함정, 작업, 카드 등)는 ConditionTracker 객체를 통해 상태와 저장된 효과를 추가하거나 제거하고, 그것들이 시작되고 바뀌고 끝나는 것을 지켜볼 수 있습니다. 다른 Mod가 추가한 상태도 직접 추가한 상태와 똑같이 채팅과 턴 트래커에 표시됩니다.',
       colFunction: '함수',
       colDesc: '기능',
       rows: [
@@ -1040,6 +1332,30 @@ const TRANSLATION = {
           '채팅 메시지 없이 상태를 제거합니다. which: 상태 ID, 또는 reference, targetId, condition, origin 중 하나 이상. {ok, removed}를 반환합니다.',
         ],
         ['getConditions(tokenId)', '토큰의 상태 또는 모든 상태를 나열합니다.'],
+        [
+          'observe(handler)',
+          '상태나 저장된 효과가 시작되거나 바뀌거나 끝날 때 {type, reason, kind, condition, previous, origin}으로 handler를 호출합니다. 관찰을 멈추는 함수를 반환합니다. apiVersion은 2입니다.',
+        ],
+        [
+          'applySaved(spec)',
+          '저장된 효과를 기록합니다. spec: targetId, condition, 그리고 선택적으로 sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference, origin. {ok, id, effect}를 반환합니다.',
+        ],
+        [
+          'updateSaved(id, changes)',
+          '저장된 효과를 바꿉니다. 텍스트나 단계를 바꾸면 change: 트리거가 실행되고, 0단계가 되면 회복한 것으로 끝납니다.',
+        ],
+        [
+          'getSaved(filter)',
+          '저장된 효과를 나열합니다. 전부, 또는 id, targetId, characterId, condition, reference, origin으로 걸러서 나열합니다.',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'id나 필터로 고른 저장된 효과를 제거됨 또는 회복함으로 끝냅니다. {ok, removed}를 반환합니다.',
+        ],
+        [
+          'refreshSavedEffects()',
+          '턴 트래커의 저장된 효과 행을 최신 상태로 맞춥니다. {ok, added, removed}를 반환합니다.',
+        ],
       ],
     },
     availableLocales: {

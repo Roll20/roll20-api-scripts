@@ -201,6 +201,7 @@ const TRANSLATION = {
     Skill: 'Färdighet',
     Sphere: 'Sfär',
     Talent: 'Talang',
+    Exhaustion: 'Utmattning',
   },
   templates: {
     display: {
@@ -313,6 +314,13 @@ const TRANSLATION = {
       scenario: 'Scenario',
       gameSystem: 'Spelsystem',
       duration: 'Varaktighet',
+      line: 'Rad',
+      problem: 'Problem',
+      trigger: 'Utlösare',
+      event: 'Händelse',
+      placeholder: 'Platshållare',
+      token: 'Token',
+      effect: 'Effekt',
     },
     dur: {
       untilRemoved: 'Tills borttagen',
@@ -358,9 +366,43 @@ const TRANSLATION = {
       hideReady: 'Dölj vid start',
       stopMovingDefeated: 'Stäng av detta',
       removeCondition: 'Ta bort: {name}',
+      announceSaved: 'Berätta för spelarna',
+      backToTriggers: 'Tillbaka till utlösare',
+      combatOn: 'Visa i strid',
+      combatOff: 'Dölj i strid',
+      deleteTrigger: 'Ta bort utlösare',
+      editTriggers: 'Utlösare',
+      levelUp: 'Nivå +1',
+      levelDown: 'Nivå −1',
+      newTrigger: 'Ny utlösare',
+      openHandout: 'Öppna handout',
+      outsideOn: 'Markör utanför strid',
+      outsideOff: 'Ingen markör utanför strid',
+      placeholders: 'Platshållare',
+      recoverSaved: 'Återhämtad',
+      reloadTriggers: 'Läs handouten igen',
+      syncSaved: 'Synka sparade effekter',
+      triggersOn: 'Slå på utlösare',
+      triggersOff: 'Stäng av utlösare',
+      scopeTo: {
+        character: 'Flytta till karaktär',
+        token: 'Flytta till token',
+      },
+      addTrigger: {
+        start: 'Lägg till start',
+        change: 'Lägg till ändring',
+        end: 'Lägg till slut',
+      },
+      testTrigger: {
+        start: 'Testa start',
+        change: 'Testa ändring',
+        end: 'Testa slut',
+      },
     },
     title: {
       menu: 'Meny',
+      triggers: 'Utlösare',
+      savedSync: 'Sparade effekter i strid',
       removalMenu: 'Condition Tracker — borttagning',
       config: 'Konfiguration',
       configTracker: 'Condition Tracker — konfiguration',
@@ -395,6 +437,8 @@ const TRANSLATION = {
       npcDefeated: '{name} är besegrad',
     },
     heading: {
+      triggers: 'Utlösare',
+      savedOptions: 'Alternativ',
       quickActions: 'Snabbåtgärder',
       settings: 'Inställningar',
       markerMappings: 'Markörkopplingar',
@@ -530,6 +574,16 @@ const TRANSLATION = {
       unknownPreset: 'Okänd förinställning. Tillgängliga förinställningar: {presets}.',
       npcDefeatedAuto:
         '{name} föll till 0 HP och togs därför bort från turordningen och flyttades till kartlagret. Avslutade tillstånd: {count}.',
+      invalidExhaustionRules: 'Reglerna för utmattning måste vara en av: {rules}.',
+      partyCombatOn: 'Gruppens sparade effekter som nu visas i strid: {count}.',
+      partyCombatOff: 'Gruppens sparade effekter som inte längre visas i strid: {count}.',
+      savedEffectRecovered: 'Den sparade effekten har upphört: varelsen har återhämtat sig.',
+      savedInvalidLevel: 'Ange en nivå från 1 till 6, eller +1 eller -1 för att ändra den.',
+      savedInvalidScope:
+        'Omfånget måste vara --scope character eller --scope token. --scope character kräver en token som representerar en karaktär.',
+      savedLevelChanged: '{name} hade redan den här effekten, så nivån höjdes: {label}.',
+      savedNotLevelled: 'Den här sparade effekten har ingen nivå.',
+      savedTokenGone: 'Dess token finns inte längre, så den kan inte flyttas till --scope token.',
     },
     removal: {
       conditionField: 'Tillstånd',
@@ -562,12 +616,33 @@ const TRANSLATION = {
         visibility: 'Synlighet',
         source: 'Källa',
         condition: 'Tillstånd',
+        scope: 'Omfång',
+        showInCombat: 'Visas i strid',
+        showMarkerOutside: 'Markör utanför strid',
+        summary: 'Regelsammanfattning',
+        recovery: 'Återhämtning',
+        gmNotes: 'SL-anteckningar',
       },
       prompt: {
         enterGmLabel: 'Fullständig effektbeskrivning (endast SL)',
         enterPublicLabel: 'Vag etikett som spelarna ser',
+        enterSummary: 'Regelsammanfattning för spelarna',
+        enterRecovery: 'Hur det upphör',
+        enterNotes: 'SL-anteckningar',
       },
       snoozed: 'uppskjuten',
+      on: 'På',
+      off: 'Av',
+      announce: '{name} påverkas av {label}.',
+      scope: {
+        character: 'Karaktär (alla dess tokens)',
+        token: 'Endast denna token',
+      },
+      sync: {
+        added: 'Sparade effekter som lagts in i Turn Tracker: {count}.',
+        nothing: 'Turn Tracker visar redan alla sparade effekter som den ska.',
+        removed: 'Borttagna rader: {count}.',
+      },
     },
     classify: {
       title: 'Klassificering av aktörer',
@@ -625,6 +700,81 @@ const TRANSLATION = {
       turnAppended: 'Målet fanns inte i turordningen; tillståndsraden lades till sist.',
       turnInserted: 'Tillståndsrad infogad under måltoken.',
       usesField: 'Användning',
+      triggersField: 'Körda utlösare',
+    },
+    exhaustion: {
+      rules2024: 'd20-slag −{d20}; hastighet −{speed} fot. En lång vila tar bort en nivå.',
+      death: 'Nivå 6: varelsen dör.',
+      noHomebrew:
+        'Utmattning nivå {level}. Skriv dina egna regler med !condition-tracker --config exhaustionHomebrew och en text.',
+      rules2014: {
+        l1: 'Nackdel på egenskapsslag',
+        l2: 'Halverad hastighet',
+        l3: 'Nackdel på attackslag och räddningsslag',
+        l4: 'Maximala träffpoäng halveras',
+        l5: 'Hastigheten sänks till 0',
+      },
+    },
+    triggers: {
+      intro:
+        'Utlösare är API-kommandon som körs när ett tillstånd börjar, ändras eller upphör. De sparas i handouten {handout}, som du också kan redigera för hand.',
+      count: 'Utlösare',
+      statusOn: 'På, {count} utlösare',
+      statusOff: 'Av, {count} utlösare',
+      none: 'Inga utlösare än. Klicka på Ny utlösare, eller skriv dem i handouten.',
+      found: 'Utlösare inlästa från handouten: {count}.',
+      unread: 'Rader som inte kunde läsas: {count}.',
+      refused:
+        'Handouten {handout} läses inte, eftersom spelarna kan se eller redigera den. Ta bort den från deras journaler och redigeringsrättigheter och klicka sedan på Läs handouten igen.',
+      skipped: 'Utlösarrader som inte skickades ({event}):',
+      emptyPlaceholder: 'Skickades inte: {names} är tom.',
+      loopStopped:
+        'Utlösare har startat nya utlösare {depth} gånger i rad, så nästa kördes inte. Leta efter utlösare som lägger till eller tar bort tillstånd.',
+      notFound: 'Den utlösaren finns inte längre i handouten. Öppna listan Utlösare igen.',
+      exists: 'Det finns redan en utlösare för det.',
+      pickCondition: 'Vilket tillstånd gäller utlösaren?',
+      everyCondition: 'Alla tillstånd',
+      tested: 'Testade {event} för [{header}] på {name}:',
+      noLines: 'Den här utlösaren har inga rader för den händelsen.',
+      sent: 'Skickad',
+      placeholdersIntro:
+        'Utlösarrader använder de här platshållarna, som fylls i när raderna körs. Skriv platshållare inom klammerparenteser, aldrig som @-referenser, eftersom Roll20 fyller i dem medan du skriver. En rad med en tom platshållare skickas inte.',
+      prompt: {
+        command: 'API-kommando att köra (se Platshållare)',
+        text: 'Effekttext, till exempel Bless',
+      },
+      event: {
+        start: 'Start',
+        change: 'Ändring',
+        end: 'Slut',
+      },
+      problem: {
+        unknownCondition: 'Inget tillstånd har det här namnet.',
+        notTrigger:
+          'Varken en [Condition]-rubrik, en rad med start:, change: eller end: eller en anteckning med #.',
+        noHeader: 'Den här raden står inte under en [Condition]-rubrik.',
+        notApiCommand: 'En utlösarrad måste vara ett API-kommando som börjar med !.',
+      },
+      placeholder: {
+        target_token: 'Målets token-id (tomt när token är borta)',
+        target_char: 'Målets karaktärs-id',
+        target_name: 'Målets namn',
+        source_token: 'Källans token-id',
+        source_char: 'Källans karaktärs-id',
+        source_name: 'Källans namn',
+        subject_token: 'Subjektets token-id',
+        subject_char: 'Subjektets karaktärs-id',
+        subject_name: 'Subjektets namn',
+        condition: 'Tillståndets namn, på engelska',
+        text: 'Effekttexten för en Besvärjelse, Förmåga eller Annat',
+        id: 'Id för tillståndet eller den sparade effekten',
+        reason:
+          'Varför det började, ändrades eller upphörde: applied, expired, removed, zeroHp och så vidare',
+        duration: 'Varaktighet',
+        level: 'Nivå, till exempel en utmattningsnivå',
+        previousLevel: 'Nivå före en ändring',
+        gm: 'SL:s spelar-id. TokenMod ignorerar --ids i ett kommando från en annan Mod om det inte har --api-as {gm}',
+      },
     },
     ready: {
       welcome:
@@ -640,6 +790,15 @@ const TRANSLATION = {
       generic: 'Generiskt / annat',
       noMarker: '(ingen)',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. Endast SL ska kunna se eller redigera denna handout.',
+      'Varje [Header] namnger ett tillstånd. Besvärjelse, Förmåga och Annat får ": text" tillagt för att matcha effekten, och [*] matchar alla tillstånd.',
+      'Under rubriken börjar raderna med start:, change: eller end:, följt av ett API-kommando. Rader som börjar med # är anteckningar.',
+      'Platshållare: target.token, target.char och target.name, likadant för source och subject, samt {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}, alla inom klammerparenteser.',
+      'Ta bort # framför ett exempel för att använda det. Guiden för utlösare öppnas med !condition-tracker --triggers.',
+    ],
   },
   handout: {
     versionLabel: 'Version',
@@ -668,7 +827,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          'Välj först en token och kör sedan det här kommandot för att visa och hantera sparade långtidseffekter (förbannelser, sjukdomar, dolda försvagningar osv.) för den token. Finns även som makrot ConditionTrackerSaved.',
+          'Välj först en token och kör sedan det här kommandot för att visa och hantera sparade långtidseffekter (förbannelser, sjukdomar, utmattning, dolda försvagningar osv.) för den token eller dess karaktär. De kommer in i Turn Tracker tillsammans med varelsen i strid. Finns även som makrot ConditionTrackerSaved.',
+        ],
+        [
+          '!condition-tracker --triggers',
+          'Öppna guiden för utlösare: chattkommandon som körs när ett tillstånd börjar, ändras eller upphör, till exempel för att kryssa i Bless på ett karaktärsblad. De sparas i handouten Condition Tracker: Triggers, som bara SL ser.',
         ],
         [
           '!condition-tracker --classify show',
@@ -776,6 +939,39 @@ const TRANSLATION = {
         ],
         ['--saved snooze-clear &lt;id&gt;', 'Ångra en aktiv uppskjutning av en sparad effekt'],
         [
+          '--saved add --scope character|token',
+          'Behåll effekten på karaktären (alla dess tokens, på vilken sida som helst) eller bara på denna token. Standard: karaktären när en spelare styr den, annars token',
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          'Visa en rad för effekten i Turn Tracker i strid; behåll dess markör på token utanför strid',
+        ],
+        [
+          '--saved recover &lt;id&gt;',
+          'Avsluta en sparad effekt som återhämtad (botad, bortvilad)',
+        ],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          'Höj, sänk eller ställ in utmattningsnivån; nivå 0 avslutar den som återhämtad',
+        ],
+        [
+          '--saved announce &lt;id&gt;',
+          'Berätta för spelarna om en offentlig eller maskerad sparad effekt',
+        ],
+        [
+          '--saved sync',
+          'Uppdatera raderna för sparade effekter i Turn Tracker, även rader som raderats för hand',
+        ],
+        [
+          '--saved party-combat on|off',
+          'Visa, eller sluta visa, alla spelarkaraktärers sparade effekter i strid',
+        ],
+        ['--triggers', 'Öppna guiden för utlösare'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          'Åtgärder i guiden för utlösare: lägg till en utlösare, ta bort en, testa en på den valda token, lista platshållarna, läs handouten igen',
+        ],
+        [
           '--lang &lt;locale&gt;',
           'Visa det här kommandots meddelanden på ytterligare ett språk (tvåspråkigt läge)',
         ],
@@ -860,7 +1056,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Sparade effekter',
       intro:
-        'Med sparade effekter kan du lagra långvariga tillstånd utanför Turn Tracker — förbannelser, sjukdomar, gifter, dolda försvagningar och andra tillstånd utanför strid. De finns kvar i skriptets tillstånd och kan vid behov kopieras till Turn Tracker när striden börjar.',
+        'Sparade effekter håller långvariga tillstånd utanför Turn Tracker: förbannelser, sjukdomar, gifter, utmattning, dolda försvagningar och andra tillstånd som varar mellan spelmötena. De ligger kvar i skriptets tillstånd tills de tas bort eller varelsen återhämtar sig. En effekt som är inställd att visas i strid får en rad under sin varelse så snart varelsen finns i Turn Tracker; raden försvinner när striden slutar, men effekten finns kvar.',
+      scope: {
+        heading: 'Karaktär eller token',
+        rows: [
+          [
+            'character',
+            'Effekten ligger på karaktären: den följer hjälten till varje karta och varje ny token. Standard när en spelare styr karaktären.',
+          ],
+          [
+            'token',
+            'Effekten ligger bara på denna token, så varelser som delar samma blad hålls isär. Standard för andra varelser. Effekten upphör när dess token raderas.',
+          ],
+        ],
+      },
+      combat: {
+        heading: 'I strid och utanför',
+        body: 'Visa i strid lägger en rad för effekten under var och en av dess tokens i Turn Tracker. Radera en rad för hand för att dölja effekten resten av striden; Synka tar tillbaka den. Markör utanför strid behåller effektens markör på dess tokens mellan striderna. En effekt som endast är för SL får aldrig någon rad eller markör.',
+      },
+      exhaustion: {
+        heading: 'Utmattning',
+        body: 'I D&amp;D 5e är utmattning en sparad effekt med en nivå från 1 till 6, en per varelse: lägger du till den igen höjs nivån. Kortet och raden visar nivån, och en markör som är inställd för den visar nivån som en siffra. Sätt exhaustionRules till 2024 (standard), 2014 eller homebrew för att välja vilken regelsammanfattning kortet visar. Nivå 0 avslutar den som återhämtad.',
+      },
       visibility: {
         heading: 'Synlighetslägen',
         rows: [
@@ -899,12 +1116,87 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             'Ångra en aktiv uppskjutning så att påminnelserna kommer igen direkt.',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            'Avsluta en sparad effekt som återhämtad: botad, bortvilad eller bruten.',
+          ],
+          [
+            '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            'Ändra utmattningsnivån.',
+          ],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            'Berätta för spelarna om en offentlig eller maskerad effekt.',
+          ],
+          [
+            '!condition-tracker --saved sync',
+            'Uppdatera raderna i Turn Tracker och visa vad som har ändrats.',
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            'Visa alla spelarkaraktärers sparade effekter i strid, eller sluta visa dem.',
+          ],
         ],
       },
       reminders: {
         heading: 'SL-påminnelser',
         body: 'När en token med sparade effekter av typen gm eller masked kommer överst i Turn Tracker får SL en viskning med de dolda effekterna och knappar för att hantera dem. Samma påminnelse visas bara en gång per tur. Med knapparna Skjut upp kan du skjuta upp påminnelser en tur, ett antal rundor eller resten av den pågående striden.',
       },
+    },
+    triggers: {
+      heading: 'Utlösare',
+      intro:
+        'Utlösare skickar chattkommandon till andra Mods när ett tillstånd eller en sparad effekt börjar, ändras eller upphör: kryssa i Bless på ett karaktärsblad med ChatSetAttr, färga en token med TokenMod eller spela upp ett ljud. De sparas i handouten Condition Tracker: Triggers, som bara SL ser, med ett block för varje tillstånd. Använd !condition-tracker --triggers för att lägga till dem med guiden, eller redigera handouten själv.',
+      example: {
+        heading: 'Exempel',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: 'Rad',
+      colMeaning: 'Betydelse',
+      rows: [
+        [
+          '[Prone]',
+          'Ett tillstånd med namn, på vilket som helst av de språk som Condition Tracker talar.',
+        ],
+        [
+          '[Spell: Bless]',
+          'En effekt av typen Besvärjelse, Förmåga eller Annat med den här texten.',
+        ],
+        ['[*]', 'Alla tillstånd.'],
+        [
+          'start: / change: / end:',
+          'När kommandot körs. Change gäller en sparad effekt vars text eller nivå har ändrats.',
+        ],
+        ['# ...', 'En anteckning. Utkommenterade rader gör ingenting.'],
+      ],
+      placeholders: {
+        heading: 'Platshållare',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            'Varelsen med tillståndet: dess token-id, karaktärs-id och namn. Likadant för source och subject.',
+          ],
+          [
+            '{condition} {text}',
+            'Tillståndet och texten för en effekt av typen Besvärjelse, Förmåga eller Annat.',
+          ],
+          ['{id} {reason}', 'Tillståndets id och varför det började, ändrades eller upphörde.'],
+          [
+            '{duration} {level} {previousLevel}',
+            'Varaktigheten, utmattningsnivån och nivån före en ändring.',
+          ],
+          [
+            '{gm}',
+            'SL:s spelar-id. TokenMod ignorerar --ids i ett kommando från en annan Mod, så TokenMod-rader behöver --api-as {gm}.',
+          ],
+        ],
+      },
+      notes:
+        'Endast API-kommandon (rader som börjar med !) skickas. Handouten läses inte så länge spelarna kan se eller redigera den. Att applicera samma tillstånd igen skickar ingenting. När triggersLastOut är på väntar end-raderna tills det sista av samma tillstånd på en varelse upphör. En kedja av utlösare som startar nya utlösare stoppas efter 3 steg. HealthColors i tint-läge målar över en utlösares färgton: använd Aura 2 i stället (aura2_radius och aura2_color), som HealthColors aldrig rör.',
     },
     actorClassification: {
       heading: 'Klassificering av aktörer',
@@ -1034,6 +1326,26 @@ const TRANSLATION = {
           'Visa ett klar-meddelande med knapparna Meny, Hjälp och Inställningar varje gång sandlådan startar. Av som standard; välkomstmeddelandet visas ändå en gång efter installationen.',
         ],
         [
+          'triggers',
+          'true / false',
+          'Skicka kommandona i utlösarhandouten när tillstånd börjar, ändras och upphör. På som standard.',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          'Skicka end-rader först när det sista av samma tillstånd på en varelse upphör, så att två Bless-besvärjelser kryssar ur rutan bara en gång. På som standard.',
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          'Reglerna som kortet visar för varje utmattningsnivå (D&amp;D 5e). 2024 som standard.',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;text&gt;',
+          'Dina egna utmattningsregler när exhaustionRules är homebrew. {level} ersätts med nivån.',
+        ],
+        [
           'marker',
           '&lt;Tillstånd&gt;=&lt;markörnamn&gt;',
           'Åsidosätt statusmarkören för ett specifikt tillstånd (t.ex. marker Grappled=grab)',
@@ -1066,7 +1378,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'För Mod-författare',
       intro:
-        'Andra Mods (fällor, uppgifter, kort) kan lägga till och ta bort tillstånd via ConditionTracker-objektet. Tillstånd som de lägger till visas i chatten och i Turn Tracker precis som dina.',
+        'Andra Mods (fällor, uppgifter, kort) kan lägga till och ta bort tillstånd och sparade effekter via ConditionTracker-objektet och följa när de börjar, ändras och upphör. Tillstånd som de lägger till visas i chatten och i Turn Tracker precis som dina.',
       colFunction: 'Funktion',
       colDesc: 'Vad den gör',
       rows: [
@@ -1079,6 +1391,30 @@ const TRANSLATION = {
           'Tar bort tillstånd utan chattmeddelande. which: ett tillstånds-id, eller något av reference, targetId, condition och origin. Returnerar {ok, removed}.',
         ],
         ['getConditions(tokenId)', 'Listar tillstånden på en token, eller alla tillstånd.'],
+        [
+          'observe(handler)',
+          'Anropar handler med {type, reason, kind, condition, previous, origin} när ett tillstånd eller en sparad effekt börjar, ändras eller upphör. Returnerar en funktion som stoppar bevakningen. apiVersion är 2.',
+        ],
+        [
+          'applySaved(spec)',
+          'Registrerar en sparad effekt. spec: targetId, condition och valfritt sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference och origin. Returnerar {ok, id, effect}.',
+        ],
+        [
+          'updateSaved(id, changes)',
+          'Ändrar en sparad effekt. Ändras dess text eller nivå körs change-utlösarna; nivå 0 avslutar den som återhämtad.',
+        ],
+        [
+          'getSaved(filter)',
+          'Listar sparade effekter: alla, eller efter id, targetId, characterId, condition, reference eller origin.',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'Avslutar sparade effekter via id eller filter, som borttagna eller återhämtade. Returnerar {ok, removed}.',
+        ],
+        [
+          'refreshSavedEffects()',
+          'Uppdaterar raderna för sparade effekter i Turn Tracker. Returnerar {ok, added, removed}.',
+        ],
       ],
     },
     availableLocales: {

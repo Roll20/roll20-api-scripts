@@ -202,6 +202,7 @@ const TRANSLATION = {
     Skill: 'Taito',
     Sphere: 'Sfääri',
     Talent: 'Lahjakkuus',
+    Exhaustion: 'Uupumus',
   },
   templates: {
     display: {
@@ -320,6 +321,13 @@ const TRANSLATION = {
       scenario: 'Tilanne',
       gameSystem: 'Pelijärjestelmä',
       duration: 'Kesto',
+      line: 'Rivi',
+      problem: 'Ongelma',
+      trigger: 'Laukaisin',
+      event: 'Tapahtuma',
+      placeholder: 'Paikkamerkki',
+      token: 'Token',
+      effect: 'Vaikutus',
     },
     dur: {
       untilRemoved: 'Kunnes poistetaan',
@@ -365,9 +373,43 @@ const TRANSLATION = {
       hideReady: 'Älä näytä enää',
       stopMovingDefeated: 'Poista tämä käytöstä',
       removeCondition: 'Poista: {name}',
+      announceSaved: 'Kerro pelaajille',
+      backToTriggers: 'Takaisin laukaisimiin',
+      combatOn: 'Näytä taistelussa',
+      combatOff: 'Piilota taistelussa',
+      deleteTrigger: 'Poista laukaisin',
+      editTriggers: 'Laukaisimet',
+      levelUp: 'Taso +1',
+      levelDown: 'Taso −1',
+      newTrigger: 'Uusi laukaisin',
+      openHandout: 'Avaa moniste',
+      outsideOn: 'Merkki myös taistelun ulkopuolella',
+      outsideOff: 'Ei merkkiä taistelun ulkopuolella',
+      placeholders: 'Paikkamerkit',
+      recoverSaved: 'Toipunut',
+      reloadTriggers: 'Lue moniste uudelleen',
+      syncSaved: 'Synkronoi tallennetut vaikutukset',
+      triggersOn: 'Laukaisimet päälle',
+      triggersOff: 'Laukaisimet pois',
+      scopeTo: {
+        character: 'Siirrä hahmolle',
+        token: 'Siirrä tokenille',
+      },
+      addTrigger: {
+        start: 'Lisää alku',
+        change: 'Lisää muutos',
+        end: 'Lisää loppu',
+      },
+      testTrigger: {
+        start: 'Testaa alku',
+        change: 'Testaa muutos',
+        end: 'Testaa loppu',
+      },
     },
     title: {
       menu: 'Valikko',
+      triggers: 'Laukaisimet',
+      savedSync: 'Tallennetut vaikutukset taistelussa',
       removalMenu: 'Condition Tracker — poisto',
       config: 'Asetukset',
       configTracker: 'Condition Tracker — asetukset',
@@ -402,6 +444,8 @@ const TRANSLATION = {
       npcDefeated: '{name} kukistettu',
     },
     heading: {
+      triggers: 'Laukaisimet',
+      savedOptions: 'Valinnat',
       quickActions: 'Pikatoiminnot',
       settings: 'Asetukset',
       markerMappings: 'Merkkimääritykset',
@@ -537,6 +581,17 @@ const TRANSLATION = {
       unknownPreset: 'Tuntematon esiasetus. Saatavilla olevat esiasetukset: {presets}.',
       npcDefeatedAuto:
         '{name} putosi 0 HP:hen, joten se poistettiin vuorojärjestyksestä ja siirrettiin karttatasolle. Päättyneet tilat: {count}.',
+      invalidExhaustionRules: 'Uupumuksen säännöt on valittava näistä: {rules}.',
+      partyCombatOn: 'Seurueen tallennettuja vaikutuksia näytetään nyt taistelussa: {count}.',
+      partyCombatOff: 'Seurueen tallennettuja vaikutuksia ei enää näytetä taistelussa: {count}.',
+      savedEffectRecovered: 'Tallennettu vaikutus päättyi: olento on toipunut.',
+      savedInvalidLevel: 'Anna taso väliltä 1–6, tai muuta sitä arvolla +1 tai -1.',
+      savedInvalidScope:
+        'Laajuuden on oltava --scope character tai --scope token. --scope character vaatii tokenin, joka edustaa hahmoa.',
+      savedLevelChanged: '{name} oli jo tämän vaikutuksen alaisena, joten sen taso nousi: {label}.',
+      savedNotLevelled: 'Tällä tallennetulla vaikutuksella ei ole tasoa.',
+      savedTokenGone:
+        'Sen tokenia ei enää ole, joten sitä ei voi siirtää laajuuteen --scope token.',
     },
     removal: {
       conditionField: 'Tila',
@@ -569,12 +624,34 @@ const TRANSLATION = {
         visibility: 'Näkyvyys',
         source: 'Lähde',
         condition: 'Tila',
+        scope: 'Laajuus',
+        showInCombat: 'Näytetään taistelussa',
+        showMarkerOutside: 'Merkki taistelun ulkopuolella',
+        summary: 'Sääntöjen tiivistelmä',
+        recovery: 'Toipuminen',
+        gmNotes: 'Pelinjohtajan muistiinpanot',
       },
       prompt: {
         enterGmLabel: 'Vaikutuksen täydellinen kuvaus (vain pelinjohtaja)',
         enterPublicLabel: 'Pelaajille näkyvä epämääräinen selite',
+        enterSummary: 'Sääntöjen tiivistelmä pelaajille',
+        enterRecovery: 'Miten vaikutus päättyy',
+        enterNotes: 'Pelinjohtajan muistiinpanot',
       },
       snoozed: 'torkutettu',
+      on: 'Päällä',
+      off: 'Pois',
+      announce: '{name} on vaikutuksen {label} alaisena.',
+      scope: {
+        character: 'Hahmo (sen jokainen token)',
+        token: 'Vain tämä token',
+      },
+      sync: {
+        added: 'Turn Trackeriin tuodut tallennetut vaikutukset: {count}.',
+        nothing:
+          'Turn Tracker näyttää jo kaikki tallennetut vaikutukset, jotka siinä kuuluu näkyä.',
+        removed: 'Poistetut rivit: {count}.',
+      },
     },
     classify: {
       title: 'Toimijoiden luokittelu',
@@ -631,6 +708,80 @@ const TRANSLATION = {
       turnAppended: 'Kohde ei ollut vuorojärjestyksessä; tilarivi lisättiin loppuun.',
       turnInserted: 'Tilarivi lisätty kohde-tokenin alapuolelle.',
       usesField: 'Käyttö',
+      triggersField: 'Suoritetut laukaisimet',
+    },
+    exhaustion: {
+      rules2024: 'd20-heitot −{d20}; nopeus −{speed} jalkaa. Pitkä lepo poistaa yhden tason.',
+      death: 'Taso 6: olento kuolee.',
+      noHomebrew:
+        'Uupumuksen taso {level}. Kirjoita omat sääntösi komennolla !condition-tracker --config exhaustionHomebrew ja tekstillä.',
+      rules2014: {
+        l1: 'Haitta ominaisuusheittoihin',
+        l2: 'Nopeus puolittuu',
+        l3: 'Haitta hyökkäysheittoihin ja pelastusheittoihin',
+        l4: 'Osumapisteiden enimmäismäärä puolittuu',
+        l5: 'Nopeus laskee nollaan',
+      },
+    },
+    triggers: {
+      intro:
+        'Laukaisimet ovat API-komentoja, jotka suoritetaan, kun tila alkaa, muuttuu tai päättyy. Ne säilytetään monisteessa {handout}, jota voit muokata myös käsin.',
+      count: 'Laukaisimet',
+      statusOn: 'Päällä, laukaisimia {count}',
+      statusOff: 'Pois, laukaisimia {count}',
+      none: 'Laukaisimia ei vielä ole. Napsauta Uusi laukaisin tai kirjoita ne monisteeseen.',
+      found: 'Monisteesta luetut laukaisimet: {count}.',
+      unread: 'Rivit, joita ei voitu lukea: {count}.',
+      refused:
+        'Monistetta {handout} ei lueta, koska pelaajat voivat nähdä tai muokata sitä. Poista se heidän päiväkirjoistaan ja muokkausoikeuksistaan ja napsauta sitten Lue moniste uudelleen.',
+      skipped: 'Lähettämättä jääneet laukaisinrivit ({event}):',
+      emptyPlaceholder: 'Ei lähetetty: {names} on tyhjä.',
+      loopStopped:
+        'Laukaisimet käynnistivät uusia laukaisimia {depth} kertaa peräkkäin, joten seuraavia ei suoritettu. Tarkista laukaisimet, jotka lisäävät tai poistavat tiloja.',
+      notFound: 'Laukaisinta ei enää ole monisteessa. Avaa Laukaisimet-luettelo uudelleen.',
+      exists: 'Sille on jo laukaisin.',
+      pickCondition: 'Mille tilalle laukaisin tehdään?',
+      everyCondition: 'Kaikki tilat',
+      tested: 'Testattiin [{header}], {event}, kohteena {name}:',
+      noLines: 'Tällä laukaisimella ei ole rivejä tälle tapahtumalle.',
+      sent: 'Lähetetty',
+      placeholdersIntro:
+        'Laukaisinrivit käyttävät näitä paikkamerkkejä, jotka täytetään rivejä suoritettaessa. Kirjoita paikkamerkit aaltosulkeisiin, älä koskaan @-viittauksina, sillä Roll20 täyttää ne jo kirjoittaessasi. Riviä, jonka paikkamerkki on tyhjä, ei lähetetä.',
+      prompt: {
+        command: 'Suoritettava API-komento (katso Paikkamerkit)',
+        text: 'Vaikutuksen teksti, esim. Bless',
+      },
+      event: {
+        start: 'Alku',
+        change: 'Muutos',
+        end: 'Loppu',
+      },
+      problem: {
+        unknownCondition: 'Tämännimistä tilaa ei ole.',
+        notTrigger: 'Ei [Condition]-otsikko, start:-, change:- tai end:-rivi eikä #-merkintä.',
+        noHeader: 'Tämä rivi ei ole minkään [Condition]-otsikon alla.',
+        notApiCommand: 'Laukaisinrivin on oltava API-komento, joka alkaa merkillä !.',
+      },
+      placeholder: {
+        target_token: 'Kohteen token-tunnus (tyhjä, kun tokenia ei enää ole)',
+        target_char: 'Kohteen hahmotunnus',
+        target_name: 'Kohteen nimi',
+        source_token: 'Lähteen token-tunnus',
+        source_char: 'Lähteen hahmotunnus',
+        source_name: 'Lähteen nimi',
+        subject_token: 'Välittäjän token-tunnus',
+        subject_char: 'Välittäjän hahmotunnus',
+        subject_name: 'Välittäjän nimi',
+        condition: 'Tilan nimi englanniksi',
+        text: 'Loitsun, Kyvyn tai Muun vaikutuksen teksti',
+        id: 'Tilan tai tallennetun vaikutuksen tunnus',
+        reason:
+          'Miksi se alkoi, muuttui tai päättyi: applied, expired, removed, zeroHp ja niin edelleen',
+        duration: 'Kesto',
+        level: 'Taso, esimerkiksi uupumuksen taso',
+        previousLevel: 'Taso ennen muutosta',
+        gm: 'Pelinjohtajan pelaajatunnus. TokenMod ohittaa toisen Modin komennossa olevan valinnan --ids, ellei komennossa ole --api-as {gm}',
+      },
     },
     ready: {
       welcome:
@@ -646,6 +797,15 @@ const TRANSLATION = {
       generic: 'Yleinen / muu',
       noMarker: '(ei merkkiä)',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. Vain pelinjohtajan pitäisi voida nähdä tai muokata tätä monistetta.',
+      'Jokainen [Header] nimeää tilan. Loitsu, Kyky ja Muu saavat perään ": teksti" vaikutuksen tunnistamiseksi, ja [*] sopii jokaiseen tilaan.',
+      'Otsikon alla rivit alkavat sanalla start:, change: tai end:, ja sen jälkeen tulee API-komento. Merkillä # alkavat rivit ovat huomautuksia.',
+      'Paikkamerkit: target.token, target.char ja target.name, samoin source ja subject, sekä {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}, kaikki aaltosulkeissa.',
+      'Poista # esimerkin edestä, niin voit käyttää sitä. Laukaisimien ohjattu toiminto avautuu komennolla !condition-tracker --triggers.',
+    ],
   },
   handout: {
     versionLabel: 'Versio',
@@ -674,7 +834,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          'Valitse ensin token ja suorita sitten tämä komento nähdäksesi ja hallitaksesi kyseisen tokenin tallennettuja pitkäaikaisia vaikutuksia (kirouksia, sairauksia, piilotettuja heikennyksiä jne.). Saatavilla myös ConditionTrackerSaved-makrona.',
+          'Valitse ensin token ja suorita sitten tämä komento nähdäksesi ja hallitaksesi kyseisen tokenin tai sen hahmon tallennettuja pitkäaikaisia vaikutuksia (kirouksia, sairauksia, uupumusta, piilotettuja heikennyksiä jne.). Ne tulevat Turn Trackeriin olennon mukana taistelussa. Saatavilla myös ConditionTrackerSaved-makrona.',
+        ],
+        [
+          '!condition-tracker --triggers',
+          'Avaa laukaisimien ohjattu toiminto: chat-komennot, jotka suoritetaan, kun tila alkaa, muuttuu tai päättyy, esimerkiksi Bless-ruudun rastittamiseksi hahmolomakkeelta. Ne säilytetään vain pelinjohtajalle näkyvässä Condition Tracker: Triggers -monisteessa.',
         ],
         [
           '!condition-tracker --classify show',
@@ -785,6 +949,39 @@ const TRANSLATION = {
         ],
         ['--saved snooze-clear &lt;id&gt;', 'Poista tallennetun vaikutuksen aktiivinen torkutus'],
         [
+          '--saved add --scope character|token',
+          'Pidä vaikutus hahmossa (sen jokaisessa tokenissa millä tahansa sivulla) tai vain tässä tokenissa. Oletus: hahmo, kun pelaaja ohjaa sitä, muuten token',
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          'Näytä vaikutukselle rivi Turn Trackerissa taistelussa; pidä sen merkki tokenissa taistelun ulkopuolella',
+        ],
+        [
+          '--saved recover &lt;id&gt;',
+          'Päätä tallennettu vaikutus toipumisena (parannettu, levätty pois)',
+        ],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          'Nosta, laske tai aseta uupumuksen taso; taso 0 päättää sen toipumisena',
+        ],
+        [
+          '--saved announce &lt;id&gt;',
+          'Kerro pelaajille julkisesta tai peitetystä tallennetusta vaikutuksesta',
+        ],
+        [
+          '--saved sync',
+          'Päivitä tallennettujen vaikutusten rivit Turn Trackerissa, myös käsin poistetut rivit',
+        ],
+        [
+          '--saved party-combat on|off',
+          'Näytä kaikkien pelaajahahmojen tallennetut vaikutukset taistelussa, tai lopeta niiden näyttäminen',
+        ],
+        ['--triggers', 'Avaa laukaisimien ohjattu toiminto'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          'Laukaisimien ohjatun toiminnon toiminnot: lisää laukaisin, poista laukaisin, kokeile laukaisinta valitulla tokenilla, luettele paikkamerkit, lue moniste uudelleen',
+        ],
+        [
           '--lang &lt;kielikoodi&gt;',
           'Näytä tämän komennon viestit myös toisella kielellä (kaksikielinen tila)',
         ],
@@ -872,7 +1069,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Tallennetut vaikutukset',
       intro:
-        'Tallennettujen vaikutusten avulla voit säilyttää pitkäaikaisia tiloja Turn Trackerin ulkopuolella — kirouksia, sairauksia, myrkkyjä, piilotettuja heikennyksiä ja muita taistelun ulkopuolisia tiloja. Ne säilyvät skriptin tilassa, ja ne voi halutessaan kopioida Turn Trackeriin taistelun alkaessa.',
+        'Tallennetut vaikutukset säilyttävät pitkäaikaisia tiloja Turn Trackerin ulkopuolella: kirouksia, sairauksia, myrkkyjä, uupumusta, piilotettuja heikennyksiä ja muita tiloja, jotka kestävät pelikerrasta toiseen. Ne pysyvät skriptin tilassa, kunnes ne poistetaan tai olento toipuu niistä. Taistelussa näytettäväksi asetettu vaikutus saa rivin olentonsa alle aina, kun olento on Turn Trackerissa; rivi poistuu taistelun päättyessä, mutta vaikutus säilyy.',
+      scope: {
+        heading: 'Hahmo vai token',
+        rows: [
+          [
+            'character',
+            'Vaikutus on hahmossa: se seuraa sankaria jokaiselle kartalle ja jokaiseen uuteen tokeniin. Oletus, kun pelaaja ohjaa hahmoa.',
+          ],
+          [
+            'token',
+            'Vaikutus on vain tässä tokenissa, joten samaa hahmolomaketta käyttävät olennot pysyvät erillään. Oletus muille olennoille. Vaikutus päättyy, kun sen token poistetaan.',
+          ],
+        ],
+      },
+      combat: {
+        heading: 'Taistelussa ja sen ulkopuolella',
+        body: 'Näytä taistelussa lisää vaikutukselle rivin jokaisen sen tokenin alle Turn Trackerissa. Poista rivi käsin, niin vaikutus piilotetaan taistelun loppuun asti; Synkronoi tuo sen takaisin. Merkki taistelun ulkopuolella pitää vaikutuksen merkin sen tokeneissa taisteluiden välilläkin. Vain pelinjohtajalle näkyvä vaikutus ei koskaan saa riviä eikä merkkiä.',
+      },
+      exhaustion: {
+        heading: 'Uupumus',
+        body: 'D&amp;D 5e:ssä uupumus on tallennettu vaikutus, jolla on taso 1–6, yksi kullakin olennolla: kun se lisätään uudelleen, taso nousee. Kortti ja rivi näyttävät tason, ja sille asetettu merkki näyttää tason numerona. Aseta exhaustionRules arvoon 2024 (oletus), 2014 tai homebrew valitaksesi, minkä sääntöjen tiivistelmän kortti näyttää. Taso 0 päättää sen toipumisena.',
+      },
       visibility: {
         heading: 'Näkyvyystilat',
         rows: [
@@ -917,12 +1135,75 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             'Poista aktiivinen torkutus, jolloin muistutukset alkavat taas heti.',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            'Päätä tallennettu vaikutus toipumisena: parannettu, levätty pois tai murrettu.',
+          ],
+          [
+            '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            'Muuta uupumuksen tasoa.',
+          ],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            'Kerro pelaajille julkisesta tai peitetystä vaikutuksesta.',
+          ],
+          [
+            '!condition-tracker --saved sync',
+            'Päivitä Turn Trackerin rivit ja näytä, mikä muuttui.',
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            'Näytä kaikkien pelaajahahmojen tallennetut vaikutukset taistelussa, tai lopeta.',
+          ],
         ],
       },
       reminders: {
         heading: 'Pelinjohtajan muistutukset',
         body: 'Kun token, jolla on gm- tai masked-tyyppisiä tallennettuja vaikutuksia, nousee Turn Trackerin kärkeen, pelinjohtaja saa kuiskauksen, jossa näkyvät piilotetut vaikutukset ja niiden toimintopainikkeet. Sama muistutus näytetään vain kerran vuoron aikana. Torkuta-painikkeilla voit lykätä muistutuksia yhden vuoron, useamman kierroksen tai nykyisen taistelun loppuun asti.',
       },
+    },
+    triggers: {
+      heading: 'Laukaisimet',
+      intro:
+        'Laukaisimet lähettävät chat-komentoja muille Modeille, kun tila tai tallennettu vaikutus alkaa, muuttuu tai päättyy: rastita Bless hahmolomakkeelta ChatSetAttrilla, sävytä token TokenModilla tai soita ääni. Ne säilytetään vain pelinjohtajalle näkyvässä Condition Tracker: Triggers -monisteessa, yksi lohko kullekin tilalle. Lisää niitä ohjatulla toiminnolla komennolla !condition-tracker --triggers tai muokkaa monistetta itse.',
+      example: {
+        heading: 'Esimerkki',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: 'Rivi',
+      colMeaning: 'Merkitys',
+      rows: [
+        ['[Prone]', 'Tila nimeltä millä tahansa kielellä, jota Condition Tracker osaa.'],
+        ['[Spell: Bless]', 'Loitsu-, Kyky- tai Muu-vaikutus, jolla on tämä teksti.'],
+        ['[*]', 'Jokainen tila.'],
+        [
+          'start: / change: / end:',
+          'Milloin komento suoritetaan. Change koskee tallennettua vaikutusta, jonka teksti tai taso muuttui.',
+        ],
+        ['# ...', 'Huomautus. Kommentoidut rivit eivät tee mitään.'],
+      ],
+      placeholders: {
+        heading: 'Paikkamerkit',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            'Olento, jolla tila on: sen token-tunnus, hahmotunnus ja nimi. Samoin source ja subject.',
+          ],
+          ['{condition} {text}', 'Tila sekä Loitsu-, Kyky- tai Muu-vaikutuksen teksti.'],
+          ['{id} {reason}', 'Tilan tunnus ja syy, miksi se alkoi, muuttui tai päättyi.'],
+          ['{duration} {level} {previousLevel}', 'Kesto, uupumuksen taso ja taso ennen muutosta.'],
+          [
+            '{gm}',
+            'Pelinjohtajan pelaajatunnus. TokenMod ohittaa toisen Modin komennossa olevan valinnan --ids, joten TokenMod-rivit tarvitsevat --api-as {gm}.',
+          ],
+        ],
+      },
+      notes:
+        'Vain API-komennot (merkillä ! alkavat rivit) lähetetään. Monistetta ei lueta, niin kauan kuin pelaajat voivat nähdä tai muokata sitä. Saman tilan asettaminen uudelleen ei lähetä mitään. Kun triggersLastOut on päällä, end-rivit odottavat, kunnes olennon viimeinen samanlainen tila päättyy. Ketju, jossa laukaisimet käynnistävät uusia laukaisimia, pysähtyy 3 askeleen jälkeen. Sävytystilassa HealthColors maalaa laukaisimen sävytyksen päälle: käytä sen sijaan Aura 2:ta (aura2_radius ja aura2_color), johon HealthColors ei koskaan koske.',
     },
     actorClassification: {
       heading: 'Toimijoiden luokittelu',
@@ -1050,6 +1331,26 @@ const TRANSLATION = {
           'Näytä valmis-viesti Valikko-, Ohje- ja Asetukset-painikkeineen aina, kun hiekkalaatikko käynnistyy. Oletuksena pois päältä; tervetuloviesti näytetään silti kerran asennuksen jälkeen.',
         ],
         [
+          'triggers',
+          'true / false',
+          'Lähetä laukaisinmonisteen komennot, kun tilat alkavat, muuttuvat ja päättyvät. Oletuksena päällä.',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          'Lähetä end-rivit vasta, kun olennon viimeinen samanlainen tila päättyy, jolloin kaksi Bless-loitsua poistaa rastin vain kerran. Oletuksena päällä.',
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          'Säännöt, jotka kortti näyttää kullekin uupumuksen tasolle (D&amp;D 5e). Oletuksena 2024.',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;teksti&gt;',
+          'Omat uupumussääntösi, kun exhaustionRules on homebrew. {level} korvataan tasolla.',
+        ],
+        [
           'marker',
           '&lt;Tila&gt;=&lt;merkin nimi&gt;',
           'Korvaa tietyn tilan tilamerkki (esim. marker Grappled=grab)',
@@ -1082,7 +1383,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'Mod-tekijöille',
       intro:
-        'Muut Modit (ansat, tehtävät, kortit) voivat lisätä ja poistaa tiloja ConditionTracker-objektin kautta. Niiden lisäämät tilat näkyvät chatissa ja Turn Trackerissa aivan kuten omasi.',
+        'Muut Modit (ansat, tehtävät, kortit) voivat lisätä ja poistaa tiloja ja tallennettuja vaikutuksia ConditionTracker-objektin kautta sekä seurata niiden alkamista, muuttumista ja päättymistä. Niiden lisäämät tilat näkyvät chatissa ja Turn Trackerissa aivan kuten omasi.',
       colFunction: 'Funktio',
       colDesc: 'Mitä se tekee',
       rows: [
@@ -1095,6 +1396,30 @@ const TRANSLATION = {
           'Poistaa tiloja ilman chat-viestiä. which: tilan tunnus tai mikä tahansa seuraavista: reference, targetId, condition ja origin. Palauttaa {ok, removed}.',
         ],
         ['getConditions(tokenId)', 'Luettelee tokenin tilat tai kaikki tilat.'],
+        [
+          'observe(handler)',
+          'Kutsuu handleria arvolla {type, reason, kind, condition, previous, origin}, kun tila tai tallennettu vaikutus alkaa, muuttuu tai päättyy. Palauttaa funktion, joka lopettaa seurannan. apiVersion on 2.',
+        ],
+        [
+          'applySaved(spec)',
+          'Kirjaa tallennetun vaikutuksen. spec: targetId, condition ja valinnaisesti sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference ja origin. Palauttaa {ok, id, effect}.',
+        ],
+        [
+          'updateSaved(id, changes)',
+          'Muuttaa tallennettua vaikutusta. Tekstin tai tason muuttaminen suorittaa change-laukaisimet; taso 0 päättää sen toipumisena.',
+        ],
+        [
+          'getSaved(filter)',
+          'Luettelee tallennetut vaikutukset: kaikki tai suodatettuina tunnisteilla id, targetId, characterId, condition, reference tai origin.',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'Päättää tallennetut vaikutukset tunnuksen tai suodattimen perusteella, poistettuina tai toipumisena. Palauttaa {ok, removed}.',
+        ],
+        [
+          'refreshSavedEffects()',
+          'Päivittää tallennettujen vaikutusten rivit Turn Trackerissa. Palauttaa {ok, added, removed}.',
+        ],
       ],
     },
     availableLocales: {

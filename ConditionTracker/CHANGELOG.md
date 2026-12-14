@@ -19,6 +19,7 @@ Condition Tracker can now run other Mods' commands when conditions start, change
 - `--saved recover` ends a saved effect as recovered, so triggers can tell a cure from a removal.
 - For Mod authors: `observe(handler)` for start, change and end events of conditions and saved effects, and `applySaved`, `updateSaved`, `getSaved`, `removeSaved` and `refreshSavedEffects`. `apiVersion` is now 2. Records carry the character ids of their source, subject and target.
 - The Help handout has new Saved Effects and Triggers sections, and the settings card shows the triggers.
+- Everything new in 1.5.0 (triggers, saved effects, Exhaustion and the Help handout's new sections) is translated into all 23 languages.
 
 ### Changed
 

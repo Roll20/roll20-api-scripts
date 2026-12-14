@@ -203,6 +203,7 @@ const TRANSLATION = {
     Skill: 'Fertigkeit',
     Sphere: 'Sphäre',
     Talent: 'Talent',
+    Exhaustion: 'Erschöpfung',
   },
   templates: {
     display: {
@@ -317,6 +318,13 @@ const TRANSLATION = {
       scenario: 'Szenario',
       gameSystem: 'Spielsystem',
       duration: 'Dauer',
+      line: 'Zeile',
+      problem: 'Problem',
+      trigger: 'Auslöser',
+      event: 'Ereignis',
+      placeholder: 'Platzhalter',
+      token: 'Token',
+      effect: 'Effekt',
     },
     dur: {
       untilRemoved: 'Bis zur Entfernung',
@@ -362,9 +370,43 @@ const TRANSLATION = {
       hideReady: 'Beim Laden ausblenden',
       stopMovingDefeated: 'Ausschalten',
       removeCondition: 'Entfernen: {name}',
+      announceSaved: 'Spieler informieren',
+      backToTriggers: 'Zurück zu den Auslösern',
+      combatOn: 'Im Kampf zeigen',
+      combatOff: 'Im Kampf verbergen',
+      deleteTrigger: 'Auslöser löschen',
+      editTriggers: 'Auslöser',
+      levelUp: 'Stufe +1',
+      levelDown: 'Stufe −1',
+      newTrigger: 'Neuer Auslöser',
+      openHandout: 'Handout öffnen',
+      outsideOn: 'Marker auch ohne Kampf',
+      outsideOff: 'Marker nur im Kampf',
+      placeholders: 'Platzhalter',
+      recoverSaved: 'Überstanden',
+      reloadTriggers: 'Handout neu einlesen',
+      syncSaved: 'Gespeicherte Effekte abgleichen',
+      triggersOn: 'Auslöser einschalten',
+      triggersOff: 'Auslöser ausschalten',
+      scopeTo: {
+        character: 'Zum Charakter verschieben',
+        token: 'Zum Token verschieben',
+      },
+      addTrigger: {
+        start: 'Beginn hinzufügen',
+        change: 'Änderung hinzufügen',
+        end: 'Ende hinzufügen',
+      },
+      testTrigger: {
+        start: 'Beginn testen',
+        change: 'Änderung testen',
+        end: 'Ende testen',
+      },
     },
     title: {
       menu: 'Menü',
+      triggers: 'Auslöser',
+      savedSync: 'Gespeicherte Effekte im Kampf',
       removalMenu: 'Condition Tracker — Entfernen',
       config: 'Konfiguration',
       configTracker: 'Condition Tracker — Konfiguration',
@@ -399,6 +441,8 @@ const TRANSLATION = {
       npcDefeated: '{name} besiegt',
     },
     heading: {
+      triggers: 'Auslöser',
+      savedOptions: 'Optionen',
       quickActions: 'Schnellaktionen',
       settings: 'Einstellungen',
       markerMappings: 'Markerzuordnungen',
@@ -538,6 +582,20 @@ const TRANSLATION = {
       unknownPreset: 'Unbekannte Voreinstellung. Verfügbare Voreinstellungen: {presets}.',
       npcDefeatedAuto:
         '{name} ist auf 0 TP gefallen und wurde deshalb aus der Zugreihenfolge genommen und auf die Kartenebene verschoben. Beendete Zustände: {count}.',
+      invalidExhaustionRules:
+        'Für die Erschöpfungsregeln ist nur einer dieser Werte erlaubt: {rules}.',
+      partyCombatOn: 'Gespeicherte Effekte der Gruppe, die jetzt im Kampf gezeigt werden: {count}.',
+      partyCombatOff:
+        'Gespeicherte Effekte der Gruppe, die nicht mehr im Kampf gezeigt werden: {count}.',
+      savedEffectRecovered: 'Gespeicherter Effekt beendet: Die Kreatur hat ihn überstanden.',
+      savedInvalidLevel: 'Gib eine Stufe von 1 bis 6 an oder +1 bzw. -1, um sie zu ändern.',
+      savedInvalidScope:
+        'Der Bereich muss --scope character oder --scope token sein. --scope character braucht ein Token, das einen Charakter darstellt.',
+      savedLevelChanged:
+        '{name} hatte diesen Effekt bereits, daher ist seine Stufe gestiegen: {label}.',
+      savedNotLevelled: 'Dieser gespeicherte Effekt hat keine Stufe.',
+      savedTokenGone:
+        'Sein Token existiert nicht mehr, daher kann er nicht nach --scope token verschoben werden.',
     },
     removal: {
       conditionField: 'Zustand',
@@ -570,12 +628,33 @@ const TRANSLATION = {
         visibility: 'Sichtbarkeit',
         source: 'Quelle',
         condition: 'Zustand',
+        scope: 'Bereich',
+        showInCombat: 'Im Kampf gezeigt',
+        showMarkerOutside: 'Marker außerhalb des Kampfes',
+        summary: 'Regelzusammenfassung',
+        recovery: 'Aufhebung',
+        gmNotes: 'SL-Notizen',
       },
       prompt: {
         enterGmLabel: 'Vollständige Effektbeschreibung (nur SL)',
         enterPublicLabel: 'Vage Beschriftung für die Spieler',
+        enterSummary: 'Regelzusammenfassung für die Spieler',
+        enterRecovery: 'Wie der Effekt endet',
+        enterNotes: 'SL-Notizen',
       },
       snoozed: 'zurückgestellt',
+      on: 'Ja',
+      off: 'Nein',
+      announce: '{name} ist betroffen von {label}.',
+      scope: {
+        character: 'Charakter (jedes seiner Tokens)',
+        token: 'Nur dieses Token',
+      },
+      sync: {
+        added: 'In den Turn Tracker übernommene gespeicherte Effekte: {count}.',
+        nothing: 'Der Turn Tracker zeigt bereits alle gespeicherten Effekte, die er zeigen soll.',
+        removed: 'Entfernte Zeilen: {count}.',
+      },
     },
     classify: {
       title: 'Klassifizierung der Akteure',
@@ -633,6 +712,81 @@ const TRANSLATION = {
       turnAppended: 'Das Ziel war nicht in der Zugreihenfolge; die Zustandszeile wurde angehängt.',
       turnInserted: 'Zustandszeile unter dem Ziel-Token eingefügt.',
       usesField: 'Gilt für',
+      triggersField: 'Ausgeführte Auslöser',
+    },
+    exhaustion: {
+      rules2024:
+        'W20-Tests −{d20}; Bewegungsrate −{speed} Fuß. Eine lange Rast entfernt eine Stufe.',
+      death: 'Stufe 6: Die Kreatur stirbt.',
+      noHomebrew:
+        'Erschöpfungsstufe {level}. Lege deine eigenen Regeln mit !condition-tracker --config exhaustionHomebrew und einem Text fest.',
+      rules2014: {
+        l1: 'Nachteil bei Attributswürfen',
+        l2: 'Bewegungsrate halbiert',
+        l3: 'Nachteil bei Angriffs- und Rettungswürfen',
+        l4: 'Trefferpunktemaximum halbiert',
+        l5: 'Bewegungsrate auf 0 reduziert',
+      },
+    },
+    triggers: {
+      intro:
+        'Auslöser sind API-Befehle, die ausgeführt werden, wenn ein Zustand beginnt, sich ändert oder endet. Sie stehen im Handout {handout}, das du auch von Hand bearbeiten kannst.',
+      count: 'Auslöser',
+      statusOn: 'An, {count} Auslöser',
+      statusOff: 'Aus, {count} Auslöser',
+      none: 'Noch keine Auslöser. Klicke auf „Neuer Auslöser“ oder schreibe sie ins Handout.',
+      found: 'Aus dem Handout gelesene Auslöser: {count}.',
+      unread: 'Zeilen, die nicht gelesen werden konnten: {count}.',
+      refused:
+        'Das Handout {handout} wird nicht gelesen, weil Spieler es sehen oder bearbeiten können. Nimm es aus ihren Journalen und Bearbeitungsrechten heraus und klicke dann auf „Handout neu einlesen“.',
+      skipped: 'Nicht gesendete Auslöserzeilen ({event}):',
+      emptyPlaceholder: 'Nicht gesendet: {names} ist leer.',
+      loopStopped:
+        'Auslöser haben {depth}-mal hintereinander weitere Auslöser ausgelöst, daher wurden die nächsten nicht ausgeführt. Prüfe, ob Auslöser Zustände hinzufügen oder entfernen.',
+      notFound: 'Dieser Auslöser steht nicht mehr im Handout. Öffne die Liste der Auslöser erneut.',
+      exists: 'Dafür gibt es bereits einen Auslöser.',
+      pickCondition: 'Für welchen Zustand ist der Auslöser?',
+      everyCondition: 'Jeder Zustand',
+      tested: '{event} von [{header}] an {name} getestet:',
+      noLines: 'Dieser Auslöser hat keine Zeilen für dieses Ereignis.',
+      sent: 'Gesendet',
+      placeholdersIntro:
+        'Auslöserzeilen verwenden diese Platzhalter, die beim Ausführen gefüllt werden. Schreibe Platzhalter in geschweifte Klammern, nie als @-Verweise, denn die füllt Roll20 schon beim Tippen aus. Eine Zeile mit leerem Platzhalter wird nicht gesendet.',
+      prompt: {
+        command: 'Auszuführender API-Befehl (siehe Platzhalter)',
+        text: 'Effekttext, etwa Segnen',
+      },
+      event: {
+        start: 'Beginn',
+        change: 'Änderung',
+        end: 'Ende',
+      },
+      problem: {
+        unknownCondition: 'Kein Zustand heißt so.',
+        notTrigger:
+          'Weder eine [Condition]-Überschrift noch eine Zeile mit start:, change: oder end: noch eine Notiz mit #.',
+        noHeader: 'Diese Zeile steht unter keiner [Condition]-Überschrift.',
+        notApiCommand: 'Eine Auslöserzeile muss ein API-Befehl sein, der mit ! beginnt.',
+      },
+      placeholder: {
+        target_token: 'Token-ID des Ziels (leer, wenn das Token nicht mehr existiert)',
+        target_char: 'Charakter-ID des Ziels',
+        target_name: 'Name des Ziels',
+        source_token: 'Token-ID der Quelle',
+        source_char: 'Charakter-ID der Quelle',
+        source_name: 'Name der Quelle',
+        subject_token: 'Token-ID des Subjekts',
+        subject_char: 'Charakter-ID des Subjekts',
+        subject_name: 'Name des Subjekts',
+        condition: 'Name des Zustands, auf Englisch',
+        text: 'Effekttext eines Zaubers, einer Fähigkeit oder von Sonstiges',
+        id: 'ID des Zustands oder gespeicherten Effekts',
+        reason: 'Warum er begann, sich änderte oder endete: applied, expired, removed, zeroHp usw.',
+        duration: 'Dauer',
+        level: 'Stufe, etwa eine Erschöpfungsstufe',
+        previousLevel: 'Stufe vor einer Änderung',
+        gm: 'Spieler-ID des SL. TokenMod ignoriert --ids in einem Befehl eines anderen Mods, außer er enthält --api-as {gm}',
+      },
     },
     ready: {
       welcome:
@@ -648,6 +802,15 @@ const TRANSLATION = {
       generic: 'Allgemein / Sonstige',
       noMarker: '(keiner)',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. Nur der SL sollte dieses Handout sehen oder bearbeiten können.',
+      'Jeder [Header] nennt einen Zustand. Bei Zauber, Fähigkeit und Sonstiges folgt ": Text" passend zum Effekt, und [*] passt auf jeden Zustand.',
+      'Darunter beginnen Zeilen mit start:, change: oder end:, gefolgt von einem API-Befehl. Zeilen, die mit # beginnen, sind Notizen.',
+      'Platzhalter: target.token, target.char und target.name, dasselbe für source und subject, sowie {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}, alle in geschweiften Klammern.',
+      'Entferne das # vor einem Beispiel, um es zu verwenden. Der Auslöser-Assistent öffnet sich mit !condition-tracker --triggers.',
+    ],
   },
   handout: {
     versionLabel: 'Version',
@@ -676,7 +839,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          'Wähle zuerst ein Token aus und führe dann diesen Befehl aus, um gespeicherte Langzeiteffekte (Flüche, Krankheiten, verborgene Nachteile usw.) dieses Tokens anzusehen und zu verwalten. Auch als Makro ConditionTrackerSaved verfügbar.',
+          'Wähle zuerst ein Token aus und führe dann diesen Befehl aus, um gespeicherte Langzeiteffekte (Flüche, Krankheiten, Erschöpfung, verborgene Nachteile usw.) dieses Tokens oder seines Charakters anzusehen und zu verwalten. Im Kampf kommen sie mit der Kreatur in den Turn Tracker. Auch als Makro ConditionTrackerSaved verfügbar.',
+        ],
+        [
+          '!condition-tracker --triggers',
+          'Den Auslöser-Assistenten öffnen: Chatbefehle, die ausgeführt werden, wenn ein Zustand beginnt, sich ändert oder endet, etwa Segnen auf einem Charakterbogen ankreuzen. Sie stehen im Handout Condition Tracker: Triggers, das nur der SL sieht.',
         ],
         [
           '!condition-tracker --classify show',
@@ -793,6 +960,39 @@ const TRANSLATION = {
           'Eine aktive Zurückstellung eines gespeicherten Effekts aufheben',
         ],
         [
+          '--saved add --scope character|token',
+          'Den Effekt auf dem Charakter (jedes seiner Tokens, auf jeder Seite) oder nur auf diesem Token halten. Standard: der Charakter, wenn ein Spieler ihn steuert, sonst das Token',
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          'Im Kampf eine Zeile für den Effekt im Turn Tracker zeigen; seinen Marker außerhalb des Kampfes auf dem Token lassen',
+        ],
+        [
+          '--saved recover &lt;id&gt;',
+          'Einen gespeicherten Effekt als überstanden beenden (geheilt, durch Rast beseitigt)',
+        ],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          'Die Erschöpfungsstufe erhöhen, senken oder festlegen; Stufe 0 beendet die Erschöpfung als überstanden',
+        ],
+        [
+          '--saved announce &lt;id&gt;',
+          'Die Spieler über einen öffentlichen oder maskierten gespeicherten Effekt informieren',
+        ],
+        [
+          '--saved sync',
+          'Die Zeilen gespeicherter Effekte im Turn Tracker auf den neuesten Stand bringen, auch von Hand gelöschte',
+        ],
+        [
+          '--saved party-combat on|off',
+          'Die gespeicherten Effekte aller Spielercharaktere im Kampf zeigen oder nicht mehr zeigen',
+        ],
+        ['--triggers', 'Den Auslöser-Assistenten öffnen'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          'Aktionen des Auslöser-Assistenten: einen Auslöser hinzufügen, einen löschen, einen am ausgewählten Token testen, die Platzhalter auflisten, das Handout neu einlesen',
+        ],
+        [
           '--lang &lt;Sprachcode&gt;',
           'Die Meldungen dieses Befehls zusätzlich in einer weiteren Sprache ausgeben (zweisprachiger Modus)',
         ],
@@ -892,7 +1092,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Gespeicherte Effekte',
       intro:
-        'Mit gespeicherten Effekten hältst du langfristige Zustände außerhalb des Turn Trackers fest — Flüche, Krankheiten, Gifte, verborgene Nachteile und andere Zustände außerhalb des Kampfes. Sie bleiben im Skriptspeicher erhalten und lassen sich bei Kampfbeginn in den Turn Tracker kopieren.',
+        'Gespeicherte Effekte halten langfristige Zustände außerhalb des Turn Trackers fest: Flüche, Krankheiten, Gifte, Erschöpfung, verborgene Nachteile und andere Zustände, die über mehrere Sitzungen anhalten. Sie bleiben im Skriptspeicher, bis sie entfernt oder überstanden sind. Ein Effekt, der im Kampf gezeigt werden soll, erhält eine Zeile unter seiner Kreatur, sobald diese im Turn Tracker steht; die Zeile verschwindet mit dem Ende des Kampfes, der Effekt bleibt.',
+      scope: {
+        heading: 'Charakter oder Token',
+        rows: [
+          [
+            'character',
+            'Der Effekt liegt auf dem Charakter: Er folgt dem Helden auf jede Seite und zu jedem neuen Token. Standard, wenn ein Spieler den Charakter steuert.',
+          ],
+          [
+            'token',
+            'Der Effekt liegt nur auf diesem Token, sodass Kreaturen mit demselben Charakterbogen getrennt bleiben. Standard für andere Kreaturen. Der Effekt endet, wenn sein Token gelöscht wird.',
+          ],
+        ],
+      },
+      combat: {
+        heading: 'Im Kampf und außerhalb',
+        body: '„Im Kampf zeigen“ fügt für den Effekt unter jedem seiner Tokens eine Zeile in den Turn Tracker ein. Lösche eine Zeile von Hand, um den Effekt für den Rest dieses Kampfes auszublenden; Abgleichen holt sie zurück. „Marker außerhalb des Kampfes“ lässt den Marker des Effekts zwischen den Kämpfen auf seinen Tokens. Ein Effekt nur für den SL erhält nie eine Zeile oder einen Marker.',
+      },
+      exhaustion: {
+        heading: 'Erschöpfung',
+        body: 'In D&amp;D 5e ist Erschöpfung ein gespeicherter Effekt mit einer Stufe von 1 bis 6, einer pro Kreatur: Wird er erneut hinzugefügt, steigt die Stufe. Karte und Zeile zeigen die Stufe, und ein dafür festgelegter Marker zeigt die Stufe als Zahl. Setze exhaustionRules auf 2024 (Standard), 2014 oder homebrew, um die Regelzusammenfassung auf der Karte zu wählen. Stufe 0 beendet die Erschöpfung als überstanden.',
+      },
       visibility: {
         heading: 'Sichtbarkeitsmodi',
         rows: [
@@ -940,12 +1161,84 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             'Eine aktive Zurückstellung aufheben, damit die Erinnerungen sofort wieder erscheinen.',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            'Einen gespeicherten Effekt als überstanden beenden: geheilt, durch Rast beseitigt oder gebrochen.',
+          ],
+          [
+            '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            'Die Erschöpfungsstufe ändern.',
+          ],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            'Die Spieler über einen öffentlichen oder maskierten Effekt informieren.',
+          ],
+          [
+            '!condition-tracker --saved sync',
+            'Die Zeilen im Turn Tracker auf den neuesten Stand bringen und zeigen, was sich geändert hat.',
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            'Die gespeicherten Effekte aller Spielercharaktere im Kampf zeigen oder damit aufhören.',
+          ],
         ],
       },
       reminders: {
         heading: 'SL-Erinnerungen',
         body: 'Wenn ein Token mit gespeicherten Effekten der Sichtbarkeit gm oder masked die Spitze des Turn Trackers erreicht, erhält der SL eine geflüsterte Liste der verborgenen Effekte mit Aktionsschaltflächen. Doppelte Erinnerungen im selben Zug werden unterdrückt. Mit den Schaltflächen zum Zurückstellen unterdrückst du Erinnerungen für einen Zug, mehrere Runden oder den Rest des aktuellen Kampfes.',
       },
+    },
+    triggers: {
+      heading: 'Auslöser',
+      intro:
+        'Auslöser senden Chatbefehle an andere Mods, wenn ein Zustand oder gespeicherter Effekt beginnt, sich ändert oder endet: Segnen mit ChatSetAttr auf dem Charakterbogen ankreuzen, ein Token mit TokenMod einfärben oder einen Klang abspielen. Sie stehen im Handout Condition Tracker: Triggers, das nur der SL sieht, ein Block pro Zustand. Füge sie mit !condition-tracker --triggers über den Assistenten hinzu oder bearbeite das Handout selbst.',
+      example: {
+        heading: 'Beispiel',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: 'Zeile',
+      colMeaning: 'Bedeutung',
+      rows: [
+        [
+          '[Prone]',
+          'Ein Zustand mit seinem Namen, in jeder Sprache, die Condition Tracker spricht.',
+        ],
+        ['[Spell: Bless]', 'Ein Effekt vom Typ Zauber, Fähigkeit oder Sonstiges mit diesem Text.'],
+        ['[*]', 'Jeder Zustand.'],
+        [
+          'start: / change: / end:',
+          'Wann der Befehl ausgeführt wird. change gilt für einen gespeicherten Effekt, dessen Text oder Stufe sich geändert hat.',
+        ],
+        ['# ...', 'Eine Notiz. Auskommentierte Zeilen bewirken nichts.'],
+      ],
+      placeholders: {
+        heading: 'Platzhalter',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            'Die Kreatur mit dem Zustand: ihre Token-ID, ihre Charakter-ID und ihr Name. Dasselbe gilt für source und subject.',
+          ],
+          [
+            '{condition} {text}',
+            'Der Zustand und der Text eines Effekts vom Typ Zauber, Fähigkeit oder Sonstiges.',
+          ],
+          ['{id} {reason}', 'Die ID des Zustands und warum er begann, sich änderte oder endete.'],
+          [
+            '{duration} {level} {previousLevel}',
+            'Die Dauer, die Erschöpfungsstufe und die Stufe vor einer Änderung.',
+          ],
+          [
+            '{gm}',
+            'Die Spieler-ID des SL. TokenMod ignoriert --ids in einem Befehl eines anderen Mods, daher brauchen TokenMod-Zeilen --api-as {gm}.',
+          ],
+        ],
+      },
+      notes:
+        'Nur API-Befehle (Zeilen, die mit ! beginnen) werden gesendet. Solange Spieler das Handout sehen oder bearbeiten können, wird es nicht gelesen. Wird derselbe Zustand erneut angewendet, wird nichts gesendet. Ist triggersLastOut an, warten die end-Zeilen, bis der letzte gleiche Zustand auf einer Kreatur endet. Eine Kette von Auslösern, die weitere Auslöser auslösen, stoppt nach 3 Schritten. HealthColors im Tönungsmodus übermalt die Tönung eines Auslösers: Verwende stattdessen Aura 2 (aura2_radius und aura2_color), die HealthColors nie anrührt.',
     },
     actorClassification: {
       heading: 'Klassifizierung der Akteure',
@@ -1085,6 +1378,26 @@ const TRANSLATION = {
           'Bei jedem Start der Sandbox eine Bereit-Meldung mit den Schaltflächen Menü, Hilfe und Einstellungen zeigen. Standardmäßig aus; die Willkommensmeldung erscheint nach der Installation trotzdem einmal.',
         ],
         [
+          'triggers',
+          'true / false',
+          'Die Befehle im Auslöser-Handout senden, wenn Zustände beginnen, sich ändern und enden. Standardmäßig an.',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          'end-Zeilen erst senden, wenn der letzte gleiche Zustand auf einer Kreatur endet, sodass zwei Segnen-Zauber das Häkchen nur einmal entfernen. Standardmäßig an.',
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          'Die Regeln, die die Karte für jede Erschöpfungsstufe zeigt (D&amp;D 5e). Standardmäßig 2024.',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;Text&gt;',
+          'Deine eigenen Erschöpfungsregeln, wenn exhaustionRules auf homebrew steht. {level} wird durch die Stufe ersetzt.',
+        ],
+        [
           'marker',
           '&lt;Zustand&gt;=&lt;Markername&gt;',
           'Den Marker für einen bestimmten Zustand überschreiben (z. B. marker Grappled=grab)',
@@ -1117,7 +1430,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'Für Mod-Autoren',
       intro:
-        'Andere Mods (Fallen, Aufgaben, Karten) können über das ConditionTracker-Objekt Zustände hinzufügen und entfernen. Von ihnen hinzugefügte Zustände erscheinen im Chat und im Turn Tracker genau wie deine.',
+        'Andere Mods (Fallen, Aufgaben, Karten) können über das ConditionTracker-Objekt Zustände und gespeicherte Effekte hinzufügen und entfernen und beobachten, wie sie beginnen, sich ändern und enden. Von ihnen hinzugefügte Zustände erscheinen im Chat und im Turn Tracker genau wie deine.',
       colFunction: 'Funktion',
       colDesc: 'Was sie tut',
       rows: [
@@ -1130,6 +1443,30 @@ const TRANSLATION = {
           'Entfernt Zustände ohne Chat-Nachricht. which: eine Zustands-ID oder beliebige Angaben aus reference, targetId, condition und origin. Gibt {ok, removed} zurück.',
         ],
         ['getConditions(tokenId)', 'Listet die Zustände auf einem Token oder alle Zustände auf.'],
+        [
+          'observe(handler)',
+          'Ruft handler mit {type, reason, kind, condition, previous, origin} auf, wenn ein Zustand oder gespeicherter Effekt beginnt, sich ändert oder endet. Gibt eine Funktion zurück, die das Beobachten beendet. apiVersion ist 2.',
+        ],
+        [
+          'applySaved(spec)',
+          'Legt einen gespeicherten Effekt an. spec: targetId, condition und optional sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference und origin. Gibt {ok, id, effect} zurück.',
+        ],
+        [
+          'updateSaved(id, changes)',
+          'Ändert einen gespeicherten Effekt. Eine Änderung von Text oder Stufe führt die change-Auslöser aus; Stufe 0 beendet ihn als überstanden.',
+        ],
+        [
+          'getSaved(filter)',
+          'Listet gespeicherte Effekte auf: alle oder nach id, targetId, characterId, condition, reference oder origin.',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'Beendet gespeicherte Effekte nach id oder Filter, als removed oder recovered. Gibt {ok, removed} zurück.',
+        ],
+        [
+          'refreshSavedEffects()',
+          'Bringt die Zeilen gespeicherter Effekte im Turn Tracker auf den neuesten Stand. Gibt {ok, added, removed} zurück.',
+        ],
       ],
     },
     availableLocales: {

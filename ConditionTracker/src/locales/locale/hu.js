@@ -197,6 +197,7 @@ const TRANSLATION = {
     Skill: 'Képzettség',
     Sphere: 'Szféra',
     Talent: 'Tehetség',
+    Exhaustion: 'Kimerültség',
   },
   templates: {
     display: {
@@ -312,6 +313,13 @@ const TRANSLATION = {
       scenario: 'Helyzet',
       gameSystem: 'Játékrendszer',
       duration: 'Időtartam',
+      line: 'Sor',
+      problem: 'Probléma',
+      trigger: 'Kiváltó',
+      event: 'Esemény',
+      placeholder: 'Helyőrző',
+      token: 'Token',
+      effect: 'Hatás',
     },
     dur: {
       untilRemoved: 'Eltávolításig',
@@ -357,9 +365,43 @@ const TRANSLATION = {
       hideReady: 'Elrejtés indításkor',
       stopMovingDefeated: 'Kikapcsolás',
       removeCondition: 'Eltávolítás: {name}',
+      announceSaved: 'Közlés a játékosokkal',
+      backToTriggers: 'Vissza a kiváltókhoz',
+      combatOn: 'Megjelenítés harcban',
+      combatOff: 'Elrejtés harcban',
+      deleteTrigger: 'Kiváltó törlése',
+      editTriggers: 'Kiváltók',
+      levelUp: 'Szint +1',
+      levelDown: 'Szint −1',
+      newTrigger: 'Új kiváltó',
+      openHandout: 'Segédanyag megnyitása',
+      outsideOn: 'Jelölő harcon kívül',
+      outsideOff: 'Nincs jelölő harcon kívül',
+      placeholders: 'Helyőrzők',
+      recoverSaved: 'Felépült',
+      reloadTriggers: 'Segédanyag újraolvasása',
+      syncSaved: 'Mentett hatások szinkronizálása',
+      triggersOn: 'Kiváltók bekapcsolása',
+      triggersOff: 'Kiváltók kikapcsolása',
+      scopeTo: {
+        character: 'Áthelyezés a karakterre',
+        token: 'Áthelyezés a tokenre',
+      },
+      addTrigger: {
+        start: 'Kezdés hozzáadása',
+        change: 'Változás hozzáadása',
+        end: 'Befejezés hozzáadása',
+      },
+      testTrigger: {
+        start: 'Kezdés tesztelése',
+        change: 'Változás tesztelése',
+        end: 'Befejezés tesztelése',
+      },
     },
     title: {
       menu: 'Menü',
+      triggers: 'Kiváltók',
+      savedSync: 'Mentett hatások harcban',
       removalMenu: 'Condition Tracker — eltávolítás',
       config: 'Beállítások',
       configTracker: 'Condition Tracker — beállítások',
@@ -394,6 +436,8 @@ const TRANSLATION = {
       npcDefeated: '{name} legyőzve',
     },
     heading: {
+      triggers: 'Kiváltók',
+      savedOptions: 'Beállítások',
       quickActions: 'Gyorsműveletek',
       settings: 'Beállítások',
       markerMappings: 'Jelölő-hozzárendelések',
@@ -536,6 +580,18 @@ const TRANSLATION = {
       unknownPreset: 'Ismeretlen előbeállítás. Elérhető előbeállítások: {presets}.',
       npcDefeatedAuto:
         '{name} 0 ÉP-re esett, ezért kikerült a fordulósorrendből, és átkerült a térképrétegre. Megszűnt állapotok: {count}.',
+      invalidExhaustionRules: 'A kimerültségi szabályok értéke csak ezek egyike lehet: {rules}.',
+      partyCombatOn: 'A csapat mentett hatásai közül mostantól harcban is látszik: {count}.',
+      partyCombatOff: 'A csapat mentett hatásai közül harcban már nem látszik: {count}.',
+      savedEffectRecovered: 'A mentett hatás véget ért: a lény felépült.',
+      savedInvalidLevel:
+        'Adjon meg egy szintet 1 és 6 között, vagy +1-et, illetve -1-et a módosításhoz.',
+      savedInvalidScope:
+        'A hatókör --scope character vagy --scope token lehet. A --scope character hatókörhöz olyan token kell, amely egy karaktert jelenít meg.',
+      savedLevelChanged: '{name} már e hatás alatt állt, ezért a szintje nőtt: {label}.',
+      savedNotLevelled: 'Ennek a mentett hatásnak nincs szintje.',
+      savedTokenGone:
+        'A hatás tokenje már nem létezik, ezért nem helyezhető át a --scope token hatókörbe.',
     },
     removal: {
       conditionField: 'Állapot',
@@ -568,12 +624,33 @@ const TRANSLATION = {
         visibility: 'Láthatóság',
         source: 'Forrás',
         condition: 'Állapot',
+        scope: 'Hatókör',
+        showInCombat: 'Látszik harcban',
+        showMarkerOutside: 'Jelölő harcon kívül',
+        summary: 'Szabályösszefoglaló',
+        recovery: 'Felépülés',
+        gmNotes: 'KM-megjegyzések',
       },
       prompt: {
         enterGmLabel: 'A hatás teljes leírása (csak a KM-nek)',
         enterPublicLabel: 'A játékosoknak látható homályos címke',
+        enterSummary: 'Szabályösszefoglaló a játékosoknak',
+        enterRecovery: 'Hogyan ér véget',
+        enterNotes: 'KM-megjegyzések',
       },
       snoozed: 'elhalasztva',
+      on: 'Be',
+      off: 'Ki',
+      announce: '{name} hatás alatt áll: {label}.',
+      scope: {
+        character: 'Karakter (minden tokenje)',
+        token: 'Csak ez a token',
+      },
+      sync: {
+        added: 'A Turn Trackerbe bekerült mentett hatások: {count}.',
+        nothing: 'A Turn Tracker már minden szükséges mentett hatást mutat.',
+        removed: 'Kivett sorok: {count}.',
+      },
     },
     classify: {
       title: 'Szereplők besorolása',
@@ -632,6 +709,81 @@ const TRANSLATION = {
       turnAppended: 'A célpont nem volt a fordulósorrendben; az állapotsor a végére került.',
       turnInserted: 'Az állapotsor a céltoken alá került.',
       usesField: 'Felhasználás',
+      triggersField: 'Lefutott kiváltók',
+    },
+    exhaustion: {
+      rules2024:
+        'D20-próbák −{d20}; Sebesség −{speed} láb. Egy hosszú pihenő egy szintet megszüntet.',
+      death: '6. szint: a lény meghal.',
+      noHomebrew:
+        'Kimerültség, {level}. szint. Saját szabályait a !condition-tracker --config exhaustionHomebrew paranccsal és egy szöveggel adhatja meg.',
+      rules2014: {
+        l1: 'Hátrány a képességpróbákra',
+        l2: 'A Sebesség felére csökken',
+        l3: 'Hátrány a támadódobásokra és a mentődobásokra',
+        l4: 'Az ÉP-maximum felére csökken',
+        l5: 'A Sebesség 0-ra csökken',
+      },
+    },
+    triggers: {
+      intro:
+        'A kiváltók olyan API-parancsok, amelyek egy állapot kezdetekor, változásakor vagy végén futnak le. A(z) {handout} segédanyag tárolja őket, amelyet kézzel is szerkeszthet.',
+      count: 'Kiváltók',
+      statusOn: 'Be, {count} kiváltó',
+      statusOff: 'Ki, {count} kiváltó',
+      none: 'Még nincs kiváltó. Kattintson az Új kiváltó gombra, vagy írja be őket a segédanyagba.',
+      found: 'A segédanyagból beolvasott kiváltók: {count}.',
+      unread: 'Be nem olvasható sorok: {count}.',
+      refused:
+        'A(z) {handout} segédanyagot a Mod nem olvassa be, mert a játékosok láthatják vagy szerkeszthetik. Vegye ki a naplójukból és a szerkesztési jogaik közül, majd kattintson a Segédanyag újraolvasása gombra.',
+      skipped: 'El nem küldött kiváltósorok ({event}):',
+      emptyPlaceholder: 'Nincs elküldve: {names} üres.',
+      loopStopped:
+        'A kiváltók egymás után {depth} alkalommal indítottak újabb kiváltókat, ezért a következők nem futottak le. Keressen olyan kiváltókat, amelyek állapotokat adnak hozzá vagy távolítanak el.',
+      notFound: 'Ez a kiváltó már nincs a segédanyagban. Nyissa meg újra a Kiváltók listát.',
+      exists: 'Erre már van kiváltó.',
+      pickCondition: 'Melyik állapothoz tartozik a kiváltó?',
+      everyCondition: 'Minden állapot',
+      tested: 'Tesztelve: {event}, [{header}], {name}:',
+      noLines: 'Ennek a kiváltónak nincs sora ehhez az eseményhez.',
+      sent: 'Elküldve',
+      placeholdersIntro:
+        'A kiváltósorok ezeket a helyőrzőket használják, amelyek futáskor kapnak értéket. A helyőrzőket kapcsos zárójelbe írja, soha ne @-hivatkozásként, mert azokat a Roll20 már gépelés közben kitölti. Az a sor, amelynek a helyőrzője üres, nem kerül elküldésre.',
+      prompt: {
+        command: 'Futtatandó API-parancs (lásd Helyőrzők)',
+        text: 'A hatás szövege, például Bless',
+      },
+      event: {
+        start: 'Kezdés',
+        change: 'Változás',
+        end: 'Befejezés',
+      },
+      problem: {
+        unknownCondition: 'Nincs ilyen nevű állapot.',
+        notTrigger:
+          'Nem [Condition] fejléc, nem start:, change: vagy end: sor, és nem is # megjegyzés.',
+        noHeader: 'Ez a sor nem [Condition] fejléc alatt áll.',
+        notApiCommand: 'A kiváltósornak !-lel kezdődő API-parancsnak kell lennie.',
+      },
+      placeholder: {
+        target_token: 'A célpont tokenazonosítója (üres, ha a token már nincs meg)',
+        target_char: 'A célpont karakterazonosítója',
+        target_name: 'A célpont neve',
+        source_token: 'A forrás tokenazonosítója',
+        source_char: 'A forrás karakterazonosítója',
+        source_name: 'A forrás neve',
+        subject_token: 'Az alany tokenazonosítója',
+        subject_char: 'Az alany karakterazonosítója',
+        subject_name: 'Az alany neve',
+        condition: 'Az állapot neve, angolul',
+        text: 'Varázslat, Képesség vagy Egyéb hatás szövege',
+        id: 'Az állapot vagy a mentett hatás azonosítója',
+        reason: 'Miért kezdődött, változott vagy ért véget: applied, expired, removed, zeroHp stb.',
+        duration: 'Időtartam',
+        level: 'Szint, például a kimerültség szintje',
+        previousLevel: 'A változás előtti szint',
+        gm: 'A KM játékosazonosítója. A TokenMod egy másik Mod parancsában figyelmen kívül hagyja a --ids kapcsolót, hacsak nincs benne --api-as {gm}',
+      },
     },
     ready: {
       welcome:
@@ -647,6 +799,15 @@ const TRANSLATION = {
       generic: 'Általános / egyéb',
       noMarker: '(nincs)',
     },
+  },
+  triggers: {
+    handoutComments: [
+      'Condition Tracker: Triggers. Ezt a segédanyagot csak a KM láthassa és szerkeszthesse.',
+      'Minden [Header] egy állapotot nevez meg. A Spell, Ability és Other után ": szöveg" áll, ez választja ki a hatást, a [*] pedig minden állapotra érvényes.',
+      'Alatta a sorok start:, change: vagy end: szóval kezdődnek, ezt egy API-parancs követi. A #-tel kezdődő sorok megjegyzések.',
+      'Helyőrzők: target.token, target.char és target.name, ugyanígy source és subject esetén, továbbá {condition} {text} {id} {reason} {duration} {level} {previousLevel} {gm}, mind kapcsos zárójelben.',
+      'Egy példa használatához törölje előle a #-et. A Kiváltók varázsló a !condition-tracker --triggers paranccsal nyílik meg.',
+    ],
   },
   handout: {
     versionLabel: 'Verzió',
@@ -676,7 +837,11 @@ const TRANSLATION = {
         ],
         [
           '!condition-tracker --saved',
-          'Először jelöljön ki egy tokent, majd ezzel a paranccsal megtekintheti és kezelheti a token mentett, hosszú távú hatásait (átkok, betegségek, rejtett hátrányok stb.). Elérhető ConditionTrackerSaved makróként is.',
+          'Először jelöljön ki egy tokent, majd ezzel a paranccsal megtekintheti és kezelheti a token vagy a karaktere mentett, hosszú távú hatásait (átkok, betegségek, kimerültség, rejtett hátrányok stb.). Harcban a lénnyel együtt bekerülnek a Turn Trackerbe. Elérhető ConditionTrackerSaved makróként is.',
+        ],
+        [
+          '!condition-tracker --triggers',
+          'Megnyitja a Kiváltók varázslót: chatparancsok, amelyek egy állapot kezdetekor, változásakor vagy végén futnak le, például bejelölik a Bless mezőt a karakterlapon. A csak KM számára látható Condition Tracker: Triggers segédanyag tárolja őket.',
         ],
         [
           '!condition-tracker --classify show',
@@ -787,6 +952,39 @@ const TRANSLATION = {
         ],
         ['--saved snooze-clear &lt;id&gt;', 'Mentett hatás elhalasztásának törlése'],
         [
+          '--saved add --scope character|token',
+          'A hatás a karakteren (annak minden tokenjén, bármelyik oldalon) vagy csak ezen a tokenen marad. Alapértelmezés: a karakter, ha játékos irányítja, egyébként a token',
+        ],
+        [
+          '--saved add --combat on|off --outside on|off',
+          'Sor megjelenítése a hatáshoz a Turn Trackerben harc közben; a jelölő harcon kívül is a tokenen marad',
+        ],
+        [
+          '--saved recover &lt;id&gt;',
+          'Mentett hatás lezárása felépültként (meggyógyult, kipihente)',
+        ],
+        [
+          '--saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+          'A kimerültség szintjének növelése, csökkentése vagy beállítása; a 0. szint felépültként zárja le',
+        ],
+        [
+          '--saved announce &lt;id&gt;',
+          'Nyilvános vagy rejtett részletű mentett hatás közlése a játékosokkal',
+        ],
+        [
+          '--saved sync',
+          'A Turn Tracker mentett hatásokhoz tartozó sorainak frissítése, a kézzel törölt sorokat is beleértve',
+        ],
+        [
+          '--saved party-combat on|off',
+          'Minden játékos karakter mentett hatásainak megjelenítése harcban, vagy ennek leállítása',
+        ],
+        ['--triggers', 'A Kiváltók varázsló megnyitása'],
+        [
+          '--trigger new|delete|test|placeholders|reload',
+          'A Kiváltók varázsló műveletei: kiváltó hozzáadása, törlése, kipróbálása a kijelölt tokenen, a helyőrzők listázása, a segédanyag újraolvasása',
+        ],
+        [
           '--lang &lt;nyelv&gt;',
           'A parancs üzeneteinek megjelenítése egy további nyelven is (kétnyelvű mód)',
         ],
@@ -886,7 +1084,28 @@ const TRANSLATION = {
     savedEffects: {
       heading: 'Mentett hatások',
       intro:
-        'A mentett hatásokkal hosszú távú állapotokat tárolhat a Turn Trackeren kívül — átkokat, betegségeket, mérgeket, rejtett hátrányokat és más, harcon kívüli állapotokat. Ezek a szkript állapotában megmaradnak, és a harc kezdetén átmásolhatók a Turn Trackerbe.',
+        'A mentett hatások a hosszú távú állapotokat a Turn Trackeren kívül tartják: átkokat, betegségeket, mérgeket, kimerültséget, rejtett hátrányokat és más, játékalkalmakon átívelő állapotokat. A szkript állapotában maradnak, amíg el nem távolítják őket, vagy a lény fel nem épül belőlük. A harcban megjelenítésre állított hatás sort kap a lénye alatt, valahányszor az a lény a Turn Trackerben van; a harc végén a sor eltűnik, a hatás megmarad.',
+      scope: {
+        heading: 'Karakter vagy token',
+        rows: [
+          [
+            'character',
+            'A hatás a karakteren van: a hőssel tart minden térképre és minden új tokenre. Ez az alapértelmezés, ha a karaktert játékos irányítja.',
+          ],
+          [
+            'token',
+            'A hatás csak ezen a tokenen van, így az egy karakterlapon osztozó lények elkülönülnek. Más lényeknél ez az alapértelmezés. A hatás megszűnik, ha a tokenjét törlik.',
+          ],
+        ],
+      },
+      combat: {
+        heading: 'Harcban és harcon kívül',
+        body: 'A Megjelenítés harcban beállítás a hatás minden tokenje alá egy sort tesz a Turn Trackerben. Ha kézzel töröl egy sort, a hatás a harc hátralevő részében rejtve marad; a szinkronizálás visszahozza. A Jelölő harcon kívül beállítás a harcok között is a tokeneken tartja a hatás jelölőjét. A csak KM-nek szóló hatás soha nem kap sort vagy jelölőt.',
+      },
+      exhaustion: {
+        heading: 'Kimerültség',
+        body: 'A D&amp;D 5e-ben a Kimerültség egy 1-től 6-ig terjedő szintű mentett hatás, lényenként egy: ha újra hozzáadja, a szint nő. A kártya és a sor mutatja a szintet, a hozzá beállított jelölő pedig számként jeleníti meg. Az exhaustionRules értéke 2024 (alapértelmezés), 2014 vagy homebrew lehet; ez dönti el, melyik szabályösszefoglalót mutatja a kártya. A 0. szint felépültként zárja le a hatást.',
+      },
       visibility: {
         heading: 'Láthatósági módok',
         rows: [
@@ -928,12 +1147,84 @@ const TRANSLATION = {
             '!condition-tracker --saved snooze-clear &lt;id&gt;',
             'Az elhalasztás törlése, hogy az emlékeztetők azonnal folytatódjanak.',
           ],
+          [
+            '!condition-tracker --saved recover &lt;id&gt;',
+            'Mentett hatás lezárása felépültként: meggyógyult, kipihente, vagy megtört az átok.',
+          ],
+          [
+            '!condition-tracker --saved level &lt;id&gt; +1|-1|&lt;n&gt;',
+            'A kimerültség szintjének módosítása.',
+          ],
+          [
+            '!condition-tracker --saved announce &lt;id&gt;',
+            'Nyilvános vagy rejtett részletű hatás közlése a játékosokkal.',
+          ],
+          [
+            '!condition-tracker --saved sync',
+            'A Turn Tracker sorainak frissítése és a változások megjelenítése.',
+          ],
+          [
+            '!condition-tracker --saved party-combat on|off',
+            'Minden játékos karakter mentett hatásainak megjelenítése harcban, vagy ennek leállítása.',
+          ],
         ],
       },
       reminders: {
         heading: 'KM-emlékeztetők',
         body: 'Amikor egy gm vagy masked láthatóságú mentett hatással rendelkező token a Turn Tracker elejére ér, a KM suttogásban megkapja a rejtett hatások listáját műveletgombokkal. Ugyanabban a fordulóban az emlékeztető nem ismétlődik. Az Elhalasztás gombokkal az emlékeztetők elnémíthatók egy fordulóra, több körre vagy az aktuális harc végéig.',
       },
+    },
+    triggers: {
+      heading: 'Kiváltók',
+      intro:
+        'A kiváltók chatparancsokat küldenek más Modoknak, amikor egy állapot vagy mentett hatás kezdődik, változik vagy véget ér: a ChatSetAttr segítségével bejelölhetik a Bless mezőt a karakterlapon, a TokenMod segítségével átszínezhetnek egy tokent, vagy lejátszhatnak egy hangot. A csak KM számára látható Condition Tracker: Triggers segédanyag tárolja őket, állapotonként egy blokkban. A !condition-tracker --triggers paranccsal a varázslóval adhatja hozzá őket, vagy maga is szerkesztheti a segédanyagot.',
+      example: {
+        heading: 'Példa',
+        lines: [
+          '[Spell: Bless]',
+          'start: !setattr --charid {target.char} --bless|1 --silent',
+          'end: !setattr --charid {target.char} --bless|0 --silent',
+        ],
+      },
+      colLine: 'Sor',
+      colMeaning: 'Jelentés',
+      rows: [
+        ['[Prone]', 'Egy állapot a nevével, a Condition Tracker bármelyik nyelvén.'],
+        ['[Spell: Bless]', 'Varázslat, Képesség vagy Egyéb hatás ezzel a szöveggel.'],
+        ['[*]', 'Minden állapot.'],
+        [
+          'start: / change: / end:',
+          'Mikor fut le a parancs. A change olyan mentett hatásra vonatkozik, amelynek megváltozott a szövege vagy a szintje.',
+        ],
+        ['# ...', 'Megjegyzés. A kikommentelt sorok semmit sem csinálnak.'],
+      ],
+      placeholders: {
+        heading: 'Helyőrzők',
+        rows: [
+          [
+            '{target.token} {target.char} {target.name}',
+            'Az állapot alatt álló lény: tokenazonosítója, karakterazonosítója és neve. Ugyanígy a forrásra (source) és az alanyra (subject).',
+          ],
+          [
+            '{condition} {text}',
+            'Az állapot, valamint egy Varázslat, Képesség vagy Egyéb hatás szövege.',
+          ],
+          [
+            '{id} {reason}',
+            'Az állapot azonosítója, és hogy miért kezdődött, változott vagy ért véget.',
+          ],
+          [
+            '{duration} {level} {previousLevel}',
+            'Az időtartam, a kimerültség szintje és a változás előtti szint.',
+          ],
+          [
+            '{gm}',
+            'A KM játékosazonosítója. A TokenMod egy másik Mod parancsában figyelmen kívül hagyja a --ids kapcsolót, ezért a TokenMod-sorokba --api-as {gm} kell.',
+          ],
+        ],
+      },
+      notes:
+        'Csak az API-parancsok (a !-lel kezdődő sorok) kerülnek elküldésre. A Mod nem olvassa be a segédanyagot, amíg a játékosok láthatják vagy szerkeszthetik. Ugyanannak az állapotnak az újbóli alkalmazása nem küld semmit. Bekapcsolt triggersLastOut mellett az end sorok megvárják, amíg egy lényen ugyanabból az állapotból az utolsó is véget ér. Az egymást indító kiváltók láncolata 3 lépés után leáll. A színező módban futó HealthColors felülfesti a kiváltó színezését: használja helyette a 2. aurát (aura2_radius és aura2_color), amelyhez a HealthColors sosem nyúl.',
     },
     actorClassification: {
       heading: 'Szereplők besorolása',
@@ -1069,6 +1360,26 @@ const TRANSLATION = {
           'A sandbox minden indulásakor üzenetet mutat Menü, Súgó és Beállítások gombokkal. Alapból ki van kapcsolva; az üdvözlő üzenet telepítés után egyszer így is megjelenik.',
         ],
         [
+          'triggers',
+          'true / false',
+          'A Kiváltók segédanyagban lévő parancsok elküldése, amikor állapotok kezdődnek, változnak és véget érnek. Alapból be van kapcsolva.',
+        ],
+        [
+          'triggersLastOut',
+          'true / false',
+          'Az end sorok csak akkor mennek el, ha egy lényen ugyanabból az állapotból az utolsó is véget ér, így két Bless varázslat után is csak egyszer kerül ki a pipa. Alapból be van kapcsolva.',
+        ],
+        [
+          'exhaustionRules',
+          '2024 / 2014 / homebrew',
+          'A kártyán a kimerültség egyes szintjeihez mutatott szabályok (D&amp;D 5e). Alapértéke 2024.',
+        ],
+        [
+          'exhaustionHomebrew',
+          '&lt;szöveg&gt;',
+          'Saját kimerültségi szabályok arra az esetre, ha az exhaustionRules értéke homebrew. A {level} helyére a szint kerül.',
+        ],
+        [
           'marker',
           '&lt;Állapot&gt;=&lt;jelölő neve&gt;',
           'Egy adott állapot jelölőjének felülírása (pl. marker Grappled=grab)',
@@ -1101,7 +1412,7 @@ const TRANSLATION = {
     modApi: {
       heading: 'Mod-szerzőknek',
       intro:
-        'Más Modok (csapdák, feladatok, kártyák) a ConditionTracker objektumon keresztül adhatnak hozzá és távolíthatnak el állapotokat. Az általuk hozzáadott állapotok ugyanúgy megjelennek a chatben és a Turn Trackerben, mint a sajátjai.',
+        'Más Modok (csapdák, feladatok, kártyák) a ConditionTracker objektumon keresztül adhatnak hozzá és távolíthatnak el állapotokat és mentett hatásokat, és figyelhetik azok kezdetét, változását és végét. Az általuk hozzáadott állapotok ugyanúgy megjelennek a chatben és a Turn Trackerben, mint a sajátjai.',
       colFunction: 'Függvény',
       colDesc: 'Mit csinál',
       rows: [
@@ -1114,6 +1425,30 @@ const TRANSLATION = {
           'Állapotokat távolít el chatüzenet nélkül. which: egy állapotazonosító, vagy a reference, targetId, condition és origin bármelyike. Visszatérési érték: {ok, removed}.',
         ],
         ['getConditions(tokenId)', 'Felsorolja egy token állapotait, vagy az összes állapotot.'],
+        [
+          'observe(handler)',
+          'Meghívja a handlert a {type, reason, kind, condition, previous, origin} objektummal, amikor egy állapot vagy mentett hatás kezdődik, változik vagy véget ér. Egy függvényt ad vissza, amely leállítja a figyelést. Az apiVersion értéke 2.',
+        ],
+        [
+          'applySaved(spec)',
+          'Rögzít egy mentett hatást. spec: targetId, condition, és opcionálisan sourceId, other, visibility, scope, level, summary, recovery, showInCombat, showMarkerOutside, marker, reference és origin. Visszatérési érték: {ok, id, effect}.',
+        ],
+        [
+          'updateSaved(id, changes)',
+          'Módosít egy mentett hatást. A szöveg vagy a szint módosítása lefuttatja a change kiváltókat; a 0. szint felépültként zárja le.',
+        ],
+        [
+          'getSaved(filter)',
+          'Felsorolja a mentett hatásokat: mindet, vagy id, targetId, characterId, condition, reference vagy origin szerint.',
+        ],
+        [
+          'removeSaved(which, {reason})',
+          'Lezárja a mentett hatásokat azonosító vagy szűrő alapján, eltávolítottként vagy felépültként. Visszatérési érték: {ok, removed}.',
+        ],
+        [
+          'refreshSavedEffects()',
+          'Frissíti a Turn Tracker mentett hatásokhoz tartozó sorait. Visszatérési érték: {ok, added, removed}.',
+        ],
       ],
     },
     availableLocales: {
