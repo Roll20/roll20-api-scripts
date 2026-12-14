@@ -48,6 +48,15 @@ export function releaseTint(obj) {
   obj.set({ tint_color: 'transparent' });
 }
 /**
+ * Takes HealthColors' colour off a token: the tint in tint mode, Aura 1 in aura mode.
+ *
+ * @param {object} obj - Roll20 token graphic object.
+ */
+export function releaseColours(obj) {
+  if (state.HealthColors.auraTint) releaseTint(obj);
+  else releaseAura1(obj);
+}
+/**
  * Hands Aura 1 back to the GM when the script stops managing it (switching to tint mode):
  * clears the ring, restores Roll20's default circle shape (unless Shape is Keep) and lets
  * controlling players edit it again.

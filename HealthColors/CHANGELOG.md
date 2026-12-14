@@ -8,6 +8,11 @@ Dates for 1.2.0 to 1.6.1 are the dates of the commits that added each version to
 
 ## [2.6.1] - Unreleased
 
+### Changed
+
+- `!aura off` takes HealthColors' aura or tint off every token, and `!aura on` puts the health colours back straight away. Before, turning it off left the last colours on every token.
+- **Refresh All** (`!aura forceall`) while HealthColors is off takes its colours off every token. Before, it did nothing.
+
 ### Fixed
 
 - In aura mode, HealthColors no longer clears the token tint. Before, it set the tint to transparent each time it drew Aura 1 and whenever the tint changed, so a tint from the GM, TokenMod or a Condition Tracker trigger vanished at once. Switching from tint mode to aura mode still clears the tint HealthColors had set.

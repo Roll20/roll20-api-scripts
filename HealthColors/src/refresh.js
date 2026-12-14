@@ -1,6 +1,6 @@
 import { gmLine, gmWhisper } from './chat.js';
 import { handleToken } from './health.js';
-import { releaseAura1, releaseTint } from './tokens.js';
+import { releaseAura1, releaseColours, releaseTint } from './tokens.js';
 import { rich, tr } from './text.js';
 import { deepClone, escapeForChat } from './utils.js';
 
@@ -33,7 +33,8 @@ export function modeSwitch(toTint) {
 /**
  * Forces a re-evaluation of every token on the objects layer,
  * processing them one at a time via a setTimeout drain queue to avoid
- * blocking the Roll20 sandbox event loop.
+ * blocking the Roll20 sandbox event loop. While HealthColors is off it takes its colours
+ * off every token instead, so turning it off and refreshing leaves the tokens plain.
  */
 export function menuForceUpdate() {
   const workQueue = findObjs({
@@ -42,11 +43,12 @@ export function menuForceUpdate() {
     layer: 'objects',
   });
   gmLine(rich('refresh.start', { count: workQueue.length }));
+  const enabled = state.HealthColors.auraColorOn === true;
   const drainQueue = () => {
     const token = workQueue.shift();
     if (token) {
-      const prev = deepClone(token);
-      handleToken(token, prev, 'YES');
+      if (enabled) handleToken(token, deepClone(token), 'YES');
+      else releaseColours(token);
       setTimeout(drainQueue, 0);
     } else {
       gmLine(rich('refresh.done'));
