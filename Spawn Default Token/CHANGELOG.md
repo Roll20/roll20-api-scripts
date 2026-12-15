@@ -7,6 +7,47 @@ Versions use David M.'s two-part `0.x` numbering, not Semantic Versioning: each 
 
 Dates for 0.0 to 0.26 are the dates of the commits that added each version to the Roll20 Mod repository. Several versions were released in one pull request, so some share a date. Entries for 0.0 to 0.26 come from David M.'s commit messages and the code in each version's folder.
 
+## [0.28] - 2026-12-13
+
+Spawning works on pages without a grid, Updated Dynamic Lighting tokens show their light, and many placement and option bugs are fixed. The script was reworked into small functions and is now covered by automated tests.
+
+### Added
+
+- **`!Spawn --help`** whispers a short card with the common options and links to the README and the forum thread. It needs no selected token.
+- **`!Spawn --settings`** (GM only) shows and changes Spawn's one setting, **Show the ready message at load** (off by default, kept in the game's state). `--settings|showReadyMessage on` or `off` changes it directly.
+- **A welcome card** for the GM the first time the API sandbox starts after installing or upgrading, with Help and Settings buttons. With the setting on, a short ready card with Help, Settings and Hide at load buttons follows every start.
+- **The Mod's icon** at the left of every card's header.
+
+### Changed
+
+- Errors and warnings are whispered in coloured boxes, red for errors and amber for warnings, in the same style as MidNiteShadow7's other Mods. They read the same in Roll20's light and dark themes.
+- Text typed into a command, such as a character's name, is shown as written in Spawn's replies: HTML in it is no longer run.
+- Tokens that would be off the page are no longer skipped silently: the caller is told how many were not spawned.
+- `--placement` names may be written in any case (`Row`, `GRID 3`).
+- Error messages name the right option and list every option and placement.
+
+### Fixed
+
+- **Pages without a grid:** tokens spawned on top of each other, and `--size` made them 0 by 0. A page with its grid turned off now uses 70-pixel squares, one Roll20 unit.
+- **Updated Dynamic Lighting:** spawned tokens could stay dark until a light or vision setting was changed by hand. After each spawn, Spawn turns the token's light and vision switches off and on again so that Roll20 draws them.
+- The edge of the page was worked out from the grid size, so on a page with a 2-unit grid tokens could not spawn in its right or bottom half, and on a half-unit grid they could spawn off it.
+- An `--offset` from a non-square origin token (for example 1×3) moved the spawn point by the token's width instead of its height.
+- With two or more origin tokens of different sizes and no `--force`, the later tokens were placed using another token's size.
+- `--placement|Row` and other placement names in capitals were treated as `stack`.
+- `--placement|grid 0` stopped the Mod sandbox.
+- `--rotation|0` was rejected.
+- `--resizeSource` and `--resizeTarget` did nothing when only the width or only the height changed, stopped the sandbox when a size was not a number, and deleted the resized token when `--expand` was told to delete the spawned tokens.
+- `--side` with a side the token does not have gave an unhandled exception. It now says how many sides the token has. Sides stored URL-encoded are read correctly.
+- A character with no default token gave "Unexpected end of JSON input" once for every token. Spawn now says the character has no default token.
+- An option with no value, such as `--name` on its own, gave an unhandled exception.
+- An unknown option named like a built-in JavaScript property, such as `--constructor`, was not reported.
+- "Cannot re-use the api chat button" was whispered twice.
+- `{{` and `}}` were left in commands whose lines were separated by plain line breaks.
+- Other commands starting with `!Spawn`, such as `!SpawnSomething`, were treated as Spawn commands.
+- `--offset` accepted up to 3,500 squares, although its error message gives 50 as the most. A larger offset is now refused.
+- A command with the word `memento` in it, such as `!Spawn --name|memento`, gave an unhandled exception when no token was selected. It now asks for a token.
+- The line offset recorded in `API_Meta` was wrong.
+
 ## [0.27] - 2026-12-07
 
 Other Mods can run Spawn, and the bugs reported on the forum since 0.26 are fixed. Maintained by MidNiteShadow7 from this version on.

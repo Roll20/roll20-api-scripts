@@ -1,0 +1,8 @@
+node_modules
+package-lock.json
+
+# Version snapshot folders are kept exactly as released.
+0.*/
+
+# Written by scripts/set-version.mjs.
+script.json

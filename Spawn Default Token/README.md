@@ -4,12 +4,13 @@ Spawn Default Token places one or more copies of a character's **default token**
 
 Uses include summoning creatures and conjured objects, filling a room with monsters, dropping spell effects (a Flaming Sphere or Dancing Lights) next to the caster, and letting a trap from It's a Trap! release its guardians.
 
-Written by **David M.** (versions 0.0 to 0.26). Maintained by **MidNiteShadow7** from 0.27.
+Written by **David M.** (versions 0.0 to 0.26). Maintained by **MidNiteShadow7** from 0.27. This README describes version 0.28.
 
 ## Contents
 
 - [Installation](#installation)
 - [Quick start](#quick-start)
+- [Help, settings and the ready message](#help-settings-and-the-ready-message)
 - [How it works](#how-it-works)
 - [Options](#options)
 - [Placement](#placement)
@@ -26,7 +27,7 @@ Written by **David M.** (versions 0.0 to 0.26). Maintained by **MidNiteShadow7**
 1. In your game, open **Settings → Mod (API) Scripts**.
 2. Pick **Spawn Default Token** from the Roll20 Mod library and click **Add script**.
 
-Spawn has no settings and needs no other Mods.
+Spawn needs no other Mods. Its one setting is described in [Help, settings and the ready message](#help-settings-and-the-ready-message).
 
 To install by hand, copy `SpawnDefaultToken.js` into a new script tab and save.
 
@@ -41,6 +42,13 @@ To install by hand, copy `SpawnDefaultToken.js` into a new script tab and save.
    ```
 
 A Goblin token appears on each selected token.
+
+## Help, settings and the ready message
+
+- `!Spawn --help` whispers a short card with the common options and links to this README and the forum thread. It needs no selected token, and players can use it too.
+- `!Spawn --settings` (GM only) shows Spawn's one setting, **Show the ready message at load**, with a button to turn it on or off. `!Spawn --settings|showReadyMessage on` or `off` changes it directly. The setting is kept in the game's state.
+- The first time the API sandbox starts after Spawn is installed (or upgraded from 0.27 or earlier), the GM is whispered a welcome card with **Help** and **Settings** buttons. After that Spawn stays quiet at start-up, unless the setting is on: then the GM gets a short ready card with **Help**, **Settings** and **Hide at load** buttons.
+- Errors are whispered in a red box and warnings (such as two characters with the same name) in an amber one. Every card and box has its own colours, so it reads the same in Roll20's light and dark themes.
 
 ## How it works
 
@@ -73,7 +81,7 @@ Write each option as `--option|value`. Only `--name` is required. Values shown i
 | `--ids\|<tokenID,tokenID…>` | | GM and other Mods only. Spawn at these tokens instead of the selected ones. Separate IDs with commas or spaces. See [Using Spawn from other Mods](#using-spawn-from-other-mods). |
 | `--targets\|<#>, <text>` | | Spawn at # target tokens instead of the selected ones. The text is optional and shown on the button. See [Spawning at targets](#spawning-at-targets). |
 | `--qty\|<#>` | 1 | How many tokens to spawn at each origin token. Inline rolls work: `[[1d6]]`, or `[[1t[TableName]]]` for a rollable table. |
-| `--offset\|<x,y>` | 0,0 | Move the spawn point this many squares from the origin token. A positive y is further down the map. Ignored by `surround`. |
+| `--offset\|<x,y>` | 0,0 | Move the spawn point this many squares from the origin token, 50 at most. A positive y is further down the map. Ignored by `surround`. |
 | `--placement\|<option>` | stack | How the tokens are arranged. See [Placement](#placement). |
 | `--force\|<true or false>` | false | Spawn in a whole square. Origin tokens bigger than 1×1 can otherwise put tokens between squares. |
 | `--layer\|<objects, map or gm>` | origin's layer | The layer to spawn on. |
@@ -178,7 +186,7 @@ A message from another Mod has no selected tokens. Use `--ids` to say where to s
 
 Properties that can be set:
 
-`name`, `statusmarkers`, `bar1_value`, `bar1_max`, `bar2_value`, `bar2_max`, `bar3_value`, `bar3_max`, `top`, `left`, `width`, `height`, `rotation`, `layer`, `aura1_radius`, `aura1_color`, `aura2_radius`, `aura2_color`, `aura1_square`, `aura2_square`, `tint_color`, `light_radius`, `light_dimradius`, `light_angle`, `light_losangle`, `light_multiplier`, `light_otherplayers`, `light_hassight`, `flipv`, `fliph`, `bar1_link`, `bar2_link`, `bar3_link`, `isdrawing`, `gmnotes`, `showname`, `showplayers_name`, `showplayers_bar1`, `showplayers_bar2`, `showplayers_bar3`, `showplayers_aura1`, `showplayers_aura2`, `playersedit_name`, `playersedit_bar1`, `playersedit_bar2`, `playersedit_bar3`, `playersedit_aura1`, `playersedit_aura2`, `lastmove`, `tooltip`, `show_tooltip`, `adv_fow_view_distance`, `has_bright_light_vision`, `has_night_vision`, `night_vision_distance`, `emits_bright_light`, `bright_light_distance`, `emits_low_light`, `low_light_distance`, `has_limit_field_of_vision`, `limit_field_of_vision_center`, `limit_field_of_vision_total`, `has_limit_field_of_night_vision`, `limit_field_of_night_vision_center`, `limit_field_of_night_vision_total`, `has_directional_bright_light`, `directional_bright_light_center`, `directional_bright_light_total`, `has_directional_dim_light`, `directional_dim_light_center`, `directional_dim_light_total`, `bar_location`, `compact_bar`, `light_sensitivity_multiplier`, `night_vision_effect`, `lightColor`.
+`name`, `statusmarkers`, `bar1_value`, `bar1_max`, `bar2_value`, `bar2_max`, `bar3_value`, `bar3_max`, `top`, `left`, `width`, `height`, `rotation`, `layer`, `aura1_radius`, `aura1_color`, `aura2_radius`, `aura2_color`, `aura1_square`, `aura2_square`, `tint_color`, `light_radius`, `light_dimradius`, `light_angle`, `light_losangle`, `light_multiplier`, `light_otherplayers`, `light_hassight`, `flipv`, `fliph`, `bar1_link`, `bar2_link`, `bar3_link`, `represents`, `isdrawing`, `gmnotes`, `showname`, `showplayers_name`, `showplayers_bar1`, `showplayers_bar2`, `showplayers_bar3`, `showplayers_aura1`, `showplayers_aura2`, `playersedit_name`, `playersedit_bar1`, `playersedit_bar2`, `playersedit_bar3`, `playersedit_aura1`, `playersedit_aura2`, `lastmove`, `tooltip`, `show_tooltip`, `adv_fow_view_distance`, `has_bright_light_vision`, `has_night_vision`, `night_vision_distance`, `emits_bright_light`, `bright_light_distance`, `emits_low_light`, `low_light_distance`, `has_limit_field_of_vision`, `limit_field_of_vision_center`, `limit_field_of_vision_total`, `has_limit_field_of_night_vision`, `limit_field_of_night_vision_center`, `limit_field_of_night_vision_total`, `has_directional_bright_light`, `directional_bright_light_center`, `directional_bright_light_total`, `has_directional_dim_light`, `directional_dim_light_center`, `directional_dim_light_total`, `bar_location`, `compact_bar`, `light_sensitivity_multiplier`, `night_vision_effect`, `lightColor`.
 
 ## Examples
 
@@ -240,8 +248,9 @@ More examples are in the [forum thread](https://app.roll20.net/forum/post/964989
 ## Tips and known limitations
 
 - **Upgrading from 0.26 or earlier:** tokens now spawn at the default token's size. Add `--size|1` to commands that relied on the old 1×1 size.
-- **The page needs a grid.** Placement is measured in grid squares, so pages with the grid turned off do not place tokens correctly.
-- **Updated Dynamic Lighting:** `--light` sets the correct light values on the token. Some players have reported that the light does not show until the token is moved; this looks like a Roll20 display problem.
+- **Pages without a grid** use 70-pixel squares (one Roll20 unit) for offsets, sizes and placement.
+- **Tokens off the page** are not spawned; Spawn tells you how many were left out.
+- **Updated Dynamic Lighting:** Roll20 does not always draw the light or vision of a token made by a Mod. After each spawn, Spawn turns the token's light and vision switches off and on again, which makes Roll20 draw them; you may see the light flicker once.
 - **No default token:** Spawn tells you if the character has no default token, or if its image is not in a Roll20 library.
 - **Linked bars:** without `--mook` or a `--bar` override, spawned tokens keep their links to the sheet, so damage to one changes them all. Use `--mook|true` for monsters that each need their own hit points.
 - **Errors** are whispered to whoever ran the command, or to the GM for commands from other Mods.
@@ -249,6 +258,19 @@ More examples are in the [forum thread](https://app.roll20.net/forum/post/964989
 ## Version history
 
 See [CHANGELOG.md](CHANGELOG.md).
+
+## Development
+
+Spawn is a single file, `SpawnDefaultToken.js`. Its tests run it in Node against a stub of the Roll20 Mod API, so no game is needed. The tests of the build scripts run them in a temporary folder, so they change nothing in the Mod.
+
+```
+npm install            # once, for Prettier, which the coverage report and formatting use
+npm test               # run the tests
+npm run coverage       # run the tests and write coverage/lcov.info for SonarQube
+npm run build          # set the next version and copy the script into its version folder
+npm run build -- --no-bump   # copy without changing the version
+npm run format         # format with Prettier (run npm install first)
+```
 
 ## Credits
 
