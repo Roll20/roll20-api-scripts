@@ -1,0 +1,419 @@
+// Danish text for SmartAoE (translated from en-US).
+const TRANSLATION = {
+  titles: {
+    menu: 'SmartAoE',
+    settings: 'SmartAoE-indstillinger',
+    spells: 'Besværgelsesskabeloner',
+    spell: '{name}',
+    macro: 'Makro til besværgelsesskabeloner',
+  },
+  welcome: {
+    body: '**SmartAoE {version}** er klar. Markér besværgerens token, og vælg en besværgelsesskabelon, eller åbn hjælpe-handoutet for alle muligheder.',
+  },
+  ready: {
+    body: '**SmartAoE {version}** er klar.',
+    hint: 'Slå "{setting}" til i Indstillinger for at få et lille klar-kort, hver gang API-sandkassen starter.',
+  },
+  buttons: {
+    menu: 'Menu',
+    help: 'Hjælp',
+    settings: 'Indstillinger',
+    hideReady: 'Skjul ved start',
+    spells: 'Besværgelser',
+    generator: 'Formmenu',
+    macro: 'Lav makro',
+    clearCache: 'Glem AoE-links',
+    allBooks: 'Alle bøger',
+    rules2014: 'Liste 2014',
+    rules2024: 'Liste 2024',
+  },
+  values: {
+    on: 'Til',
+    off: 'Fra',
+  },
+  menu: {
+    body: 'Markér først besværgerens token, og vælg så, hvad der skal tegnes.',
+    tools: 'Værktøjer',
+    clearConfirm: 'Skriv YES for at glemme alle AoE-links',
+  },
+  shapesMenu: {
+    body: 'Markér først besværgerens token, og vælg derefter en form og størrelse.',
+    atRange: 'På afstand',
+    fromCaster: 'Fra besværgeren',
+    square: 'Kvadrat / terning',
+    circle: 'Cirkel / kugle',
+    pfCircle: 'PF-cirkel / kugle',
+    line: 'Linje',
+    cone: 'Kegle (spørger om vinklen)',
+    cone5e: '5e-kegle',
+    conePF: 'PF-kegle',
+    variable: 'Valgfri',
+    size: '{size} ft',
+  },
+  settings: {
+    language: {
+      label: 'Sprog',
+      desc: 'Sprog for menuer, beskeder, chatkort og hjælpe-handoutet.',
+    },
+    spellRules: {
+      label: 'Besværgelsesregler',
+      desc: 'Hvilken Player’s Handbook besværgelsesskabelonerne følger: besværgelseslisten, størrelser der er ændret, og gitterreglen (2024: et felt tæller, når mindst halvdelen af det er dækket; 2014: den regel kun for cirkulære områder).',
+      options: {
+        2014: '2014-regler',
+        2024: '2024-regler',
+      },
+    },
+    showReadyMessage: {
+      label: 'Vis klar-beskeden ved start',
+      desc: 'Hvisk et lille kort med knapperne Menu, Hjælp og Indstillinger til GM, hver gang API-sandkassen starter.',
+    },
+  },
+  spells: {
+    intro:
+      'Markér besværgerens token, og klik så på en besværgelse. Besværgelser mærket ⟳ varer ved: udløs dem med Trigger-Target for et væsen.',
+    listFor: 'Viser: {list}.',
+    lists: {
+      2014: 'Player’s Handbook fra 2014 og Tasha’s',
+      2024: 'Player’s Handbook fra 2024 og Tasha’s',
+      all: 'alle bøger',
+    },
+    extra: 'Tilføj redningskast, skade og markører ved at skrive --parameters efter navnet, for eksempel: {example}',
+    unknown:
+      'Der findes ingen besværgelsesskabelon, der hedder "{name}". Åbn menuen med besværgelsesskabeloner for at se listen.',
+    macroMade:
+      'Makroen {macro} er klar: den åbner menuen med besværgelsesskabeloner. Sæt flueben i "In Bar" på makroen for at vise den.',
+    macroUpdated: 'Makroen {macro} er opdateret.',
+    shapes: {
+      sphere: '{size} ft radius',
+      cube: '{size} ft terning',
+      cone: '{size} ft kegle',
+      line: '{size} ft linje',
+      wideLine: '{size} ft linje, {width} ft bred',
+      emanation: '{size} ft omkring besværgeren',
+    },
+    books: {
+      2014: 'PHB 2014',
+      2024: 'PHB 2024',
+      tce: 'Tasha’s',
+    },
+  },
+  messages: {
+    helpLink: 'Åbn hjælpe-handoutet til SmartAoE',
+    helpMissing: 'Kunne ikke oprette hjælpe-handoutet; se API-konsollen.',
+    cacheCleared:
+      'SmartAoE-cachen er ryddet, og alle AoE er koblet fra. AoE, der stadig ligger på kortet, skal slettes i hånden.',
+    characterMade: 'SmartAoE lavede figuren {name} (en standardtoken og evner) til brug som kontroltoken.',
+    macroMade:
+      'SmartAoE lavede samlemakroen {name}. Du vil måske skære ned på dens muligheder, så de passer til dit spilsystem.',
+    macroFailed: 'SmartAoE kunne ikke lave samlemakroen {name}.',
+    damageApplied: '{name} tog {amount} skade',
+    healed: 'Helede {name} med {amount}',
+    healedMax: 'Helede {name} med {amount} (på maksimum)',
+    resourceSpentUp: '{alias}: {cost} brugt. Nu {value} af {limit} brugt.',
+    resourceSpentDown: '{alias} reduceret med {cost}. Nuværende værdi = {value}',
+    coneWidth: 'Kunne ikke regne keglens bredde ud, så der bruges en kegle på 90°.',
+    playerColour: 'Kunne ikke bruge spillerens farve til {key}, så standardfarven bruges.',
+    gridlessUnits:
+      'Enheden "u" på et kort uden gitter: radius regnes ud i pixels og bliver sandsynligvis meget mindre end ventet.',
+    moveFirst: 'Flyt AoE’ens kontroltoken for at tegne området, før du udløser det.',
+  },
+  errors: {
+    gmOnly: 'Kun GM kan gøre det.',
+    badSetting: '"{value}" er ikke en værdi for indstillingen {key}.',
+    badSettingHint: 'Åbn Indstillinger og vælg en værdi fra listen.',
+    selectToken: 'Markér en token, eller angiv et token-id for at fortsætte.',
+    selectCaster: 'Markér besværgerens token, eller angiv dens id med --selectedID.',
+    selectTokenToPing: 'Markér en token, eller angiv dens token-id, for at pinge den.',
+    selectTokenToRotate: 'Markér en token for at fortsætte.',
+    selectControlToken: 'Markér en AoE-kontroltoken (eller dens besværger) at udløse, eller angiv dens token-id.',
+    notAnAoE: 'Den token er ikke en del af en SmartAoE. Markér en AoE-kontroltoken (eller dens besværger).',
+    noToken: 'Der findes ingen token med id {id}.',
+    noTokenMaybeDeleted: 'Der findes ingen token med id {id}. Den kan være slettet, eller id’et er forkert.',
+    apiNeedsIds: 'Når SmartAoE kaldes af en anden Mod, skal den sende både --selectedID og --playerID.',
+    noOrigin:
+      'Kunne ikke finde besværgeren ud fra --selectedID. Hvis der blev sendt et figur-id, så tjek, hvilken side spillerbåndet er på.',
+    resourceMissing: 'Ressourcen "{name}" blev ikke fundet.',
+    resourceNotNumber: 'Den nuværende værdi af {name} er ikke et tal ({value}).',
+    resourceLimit: 'Grænsen for {alias} ("{limit}") blev ikke fundet eller er ikke et tal{shown}.',
+    resourceWrite:
+      'Kunne ikke opdatere {alias} ("{name}") på arket, så AoE’en blev ikke lavet. Arket tillader måske ikke, at Mods ændrer det.',
+    notEnoughUp: 'Ikke nok {alias}! {alias} brugt = {current} af {limit}, pris = {cost}',
+    notEnoughDown: 'Ikke nok {alias}! Nuværende {alias} = {current}, pris = {cost}',
+    createFailed: 'Roll20 kunne ikke lave AoE-tegningen, så AoE’en blev ikke lavet.',
+    offMap: 'Den angivne --offset ville placere kontroltokenen uden for kortet.',
+    selfShape:
+      'Kun en svævende cirkel eller firkant med fast radius kan bruge --controlTokName|self (for eksempel --aoeType|circle, float med --radius|15ft).',
+    noControlCharacter: 'Figuren "{name}" skal være i journalen med en standardtoken.',
+    noControlSide: 'Kontroltokenen har ingen side {side} (den har {count}).',
+    noImage:
+      'Kunne ikke finde billedet til standardtokenen for {name}. Billedet skal være uploadet til dit Roll20-bibliotek.',
+    unexpected: 'Noget gik galt: {message}',
+    rollsFailed: 'Noget gik galt under behandlingen af slagene. Roll20 sagde: {message}',
+    jukebox: 'Der findes intet jukeboks-nummer, der hedder {name}, i dette spil.',
+    offsetNotNumber: '--offset er ikke et tal. Skriv det som --offset|x,y i felter.',
+    offsetRange: '--offset er for langt væk. Skriv det som --offset|x,y i felter (højst 50).',
+    resourceCost: 'Prisen for --resource er ikke et tal ({value}).',
+    turnValue: 'Værdien for --turnorder er ikke et tal, så 0 bruges.',
+    turnFormula: 'Formlen for --turnorder er ikke et tal, så den udelades.',
+    blockedBy: 'Ukendt værdi for --blockedBy. Brug walls, "walls, spread" eller none.',
+    layer: 'Ukendt værdi for --aoeLayer. Brug objects, token, gm eller map.',
+    ignore: 'Skriv --ignore som --ignore|attributnavn,værdi.',
+    unknownParameter: 'Ukendt parameter: --{name}.',
+    inlineRoll:
+      'Inline-slag {index} har intet resultat. En anden Mod har sandsynligvis sendt kommandoen videre uden dens slag, som SelectManagers !forselected gør. Skriv slaget som <<formel>> i stedet for [[formel]], for eksempel --damageFormula1|<<8d6>>, så SmartAoE selv slår det.',
+  },
+  card: {
+    target: 'Mål',
+    roll: 'Slag',
+    passFail: 'B/D?',
+    damage: 'Skade',
+    dmg: 'Skade:',
+    pass: 'B',
+    fail: 'D',
+    unnamed: 'Mål_{n}',
+  },
+  handout: {
+    versionLabel: 'Version',
+    subtitle: 'Hjælp og reference',
+    overview: {
+      heading: 'Oversigt',
+      body: 'SmartAoE tegner virkningsområder på kort med gitter og afgør konsekvent, hvilke felter og væsner der er inden for. Den kan slå redningskast, give skade (med modstand, sårbarheder og immuniteter), tilføje tilstandsmarkører og sende et resultatkort i chatten. Dette handout er kun for GM og bygges igen, hver gang Mod’en indlæses.',
+    },
+    quickStart: {
+      heading: 'Kom hurtigt i gang',
+      steps: [
+        'Markér besværgerens token, kør `!smartaoe menu`, og vælg en besværgelsesskabelon (eller kør din egen `!smartaoe`-makro; makroen `AoEGenerator` hvisker en menu med simple former).',
+        'Flyt kontroltokenen (sigtet) for at sigte; kegler og linjer går fra besværgeren hen mod den.',
+        'Markér kontroltokenen og kør `!smarttrigger` (tokenhandlingen Trigger-ALL). Redningskast slås, og et resultatkort vises i chatten.',
+        'Med `--autoApply|true` gives skade og markører med det samme; ellers bruges knapperne på kortet.',
+        'Slet kontroltokenen (eller brug `--instant|true`) for at fjerne AoE’en.',
+      ],
+    },
+    spells: {
+      heading: 'Besværgelsesskabeloner',
+      intro:
+        'Færdige former til almindelige områdebesværgelser og angreb fra Player’s Handbook fra 2014 og 2024 og Tasha’s Cauldron of Everything. Kun navn, form og størrelse er givet: tilføj de redningskast, den skade og de markører, dit spil har brug for, som ekstra parametre. Indstillingen Besværgelsesregler vælger listen og gitterreglen.',
+      usage: [
+        'Menu: `!smartaoe spells` (tilføj `2014`, `2024`, `tce` eller `all` for en anden liste), eller makroen AoESpells, som laves af `!smartaoe spells macro`.',
+        'Én besværgelse: `!smartaoe spell fireball`, med dine egne parametre efter, for eksempel `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Besværgelser mærket ⟳ laver et område, der varer ved: udløs det for et væsen, der går ind i det eller starter sin tur i det, med Trigger-Target (`!smartquery`). De andre fjernes, når de er udløst.',
+        'Terninger og kugler svæver: flyt kontroltokenen for at placere dem. Udstrålinger flytter sig med besværgeren.',
+      ],
+      colSpell: 'Besværgelse',
+      colShape: 'Form',
+      colBooks: 'Bøger',
+      colCommand: 'Kommando',
+    },
+    commands: {
+      heading: 'Kommandoer',
+      colCommand: 'Kommando',
+      colDesc: 'Beskrivelse',
+      create: 'Lav en AoE for den markerede token (eller --selectedID). Se Parametre nedenfor.',
+      menu: 'Hvisk menuen: besværgelsesskabeloner, former, indstillinger og hjælp.',
+      spells:
+        'Hvisk menuen med besværgelsesskabeloner; tilføj 2014, 2024, tce eller all for en anden liste, eller macro for at lave makroen AoESpells.',
+      spell: 'Lav AoE’en for én besværgelsesskabelon for den markerede token; ekstra parametre tilføjes efter.',
+      set: 'Vis indstillingerne, eller ændr en (kun GM).',
+      help: 'Byg dette hjælpe-handout igen, og hvisk et link til det.',
+      trigger:
+        'Udløs den markerede kontroltokens AoE (eller den, hvis id er angivet) på alt inden for den. Det virker også at markere et af AoE’ens felter.',
+      query:
+        'Udløs kun de AoE, der overlapper en tokens felt, f.eks. `!smartquery @{target|Choose a Target|token_id}` til effekter i starten eller slutningen af en tur.',
+      rotate: 'Flyt en kegles udgangspunkt til næste hjørne eller side af besværgeren.',
+      remove: 'Fjern alle AoE og kontroltokens, der er knyttet til den markerede token.',
+      clearCache: 'Glem alle gemte AoE-links i spillet (tokens og tegninger bliver). Brug kun, hvis links er ødelagte.',
+      apply: 'Bruges af chatkortets anvend-knapper. Skrives normalt ikke i hånden.',
+    },
+    params: {
+      heading: 'Parametre til !smartaoe',
+      intro:
+        'Parametre skelner ikke mellem store og små bogstaver. Ja/nej-muligheder accepterer true/yes/1 og false/no/0.',
+      colParameter: 'Parameter',
+      colValues: 'Værdier',
+      colDefault: 'Standard',
+      groups: {
+        shape: 'Form og placering',
+        control: 'Kontroltoken og udseende',
+        saves: 'Redningskast, skade og markører',
+        card: 'Chatkort',
+      },
+      rows: {
+        aoeType: {
+          values:
+            'line, square, circle, PFcircle, wall, cone[, vinkel], PFcone, 5econe; tilføj ", float" til firkanter og cirkler for at løsne dem',
+          def: 'line',
+        },
+        radius: { values: 'tal med enhed (30ft, 6u), tal uden enhed = pixels, eller variable', def: 'variable' },
+        width: { values: 'væggens tykkelse (kun wall)', def: '1 felt' },
+        origin: { values: 'center, nearest, eller "nearest, face"', def: 'center' },
+        offset: { values: 'x, y-forskydning af udgangspunktet fra besværgeren, i felter', def: '0, 0' },
+        forceIntersection: { values: 'fastgør kontroltokenen til gitterets skæringspunkter', def: 'auto' },
+        minArea: { values: 'andel (0–1) af et felt / en token, der skal være dækket', def: '0.01' },
+        instant: { values: 'slet kontroltokenen, når den er udløst', def: 'false' },
+        affectsCaster: { values: 'besværgeren kan blive påvirket', def: 'false' },
+        blockedBy: {
+          values:
+            'walls (stopper ved vægge og lukkede døre), "walls, spread" (flyder også rundt om hjørner) eller none',
+          def: 'none',
+        },
+        aoeLayer: { values: 'objects/token, gm eller map (map undgår lagproblemet i Jumpgate)', def: 'objects' },
+        ids: {
+          values: 'besværgerens token-id / den styrende spillers id (til kald fra andre Mods)',
+          def: 'markeringen',
+        },
+        controlTokName: { values: 'figur, hvis standardtoken bruges, eller self', def: 'AoEControlToken' },
+        controlTokSize: { values: 'størrelse i felter / side af en token med flere sider', def: '1 / standard' },
+        isDrawing: { values: 'tegneflag for kontroltokenen / værktøjstip-tekst', def: 'false / ingen' },
+        aoeColor: { values: '#RRGGBBAA udfyldning / #RRGGBB omrids, eller player', def: '#ff000050 / #ff0000' },
+        gridColor: {
+          values: 'farve på gitterlinjer (alfa 00 skjuler) / omrids uden udfyldning',
+          def: '#000000 / false',
+        },
+        fx: { values: 'Roll20-effekt <type>-<farve> på hvert påvirket felt', def: 'ingen' },
+        sounds: { values: 'navne på jukeboks-numre', def: 'ingen' },
+        turnorder: { values: 'navn, værdi, formel, linked', def: 'linked' },
+        dc: {
+          values: 'redningskastets DC / 5eSTR…5eCHA eller en formel (<<…>> og a{…} slås pr. mål)',
+          def: '0 / ingen',
+        },
+        noSave: {
+          values:
+            'intet redningskast (antages, når der ikke er nogen --saveFormula) / attributnavn, værdi for at udelade figurer',
+          def: 'false / ingen',
+        },
+        damageFormula: { values: 'tal eller slag for hver; negativ heler; formel 2 kan bruges alene', def: 'ingen' },
+        damageType: { values: 'skadetype for hver formel', def: 'ingen' },
+        damageSaveRule: { values: 'operation ved et vellykket redningskast', def: '*0.5' },
+        bar: { values: 'bjælke(r) der skal ændres, f.eks. 3,1 / anvend uden chatknapperne', def: '1 / false' },
+        defences: {
+          values:
+            'attributter, der viser målets forsvar; AoE tæller som magiske, så typer, der kun modstås fra ikke-magiske angreb, ignoreres',
+          def: 'npc_resistances …',
+        },
+        rules: { values: 'operation for modstand / sårbarhed (immunitet er *0)', def: '*0.5 / *2' },
+        resource: {
+          values:
+            'attributnavn, pris, alias, grænse: en ressource (f.eks. en besværgelsesplads), som besværgeren bruger. Den tæller ned til 0, eller med en grænse (et tal, max eller en attribut) tæller den op til den. Besværgelsespladser på 2024-arket (lvlN_slots_expended) tæller op til lvlN_slots_total uden en grænse',
+          def: 'pris 1',
+        },
+        conditions: { values: 'markør(er) ved mislykket / vellykket redningskast (@# tilføjer et tal)', def: 'ingen' },
+        zeroHP: { values: 'markør, når den sidste bjælke når 0 / fjern tokenen ved 0', def: 'ingen / false' },
+        casterCondition: { values: 'markør på besværgeren, eller "markør, onFail"', def: 'ingen' },
+        cardText: { values: 'kortets titel, undertitler og beskrivelse (%br% = linjeskift)', def: 'SmartAoE' },
+        hideNames: { values: 'vis mål som Mål_1, Mål_2…', def: 'false' },
+        whisper: { values: 'hvisk hele kortet / kun resultaterne', def: 'false' },
+        chatAvatars: { values: 'false, hvis chat-avatarer er slået fra', def: 'true' },
+        styling: {
+          values:
+            '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
+          def: 'se README',
+        },
+      },
+    },
+    examples: {
+      heading: 'Eksempler',
+      cube: 'Terning på 20 ft, der svæver frit',
+      cone: '5e-kegle, der drejer rundt om besværgeren',
+      fireball: 'Fireball: DEX-redningskast, halv skade, markør ved 0 HP',
+      healing: 'Heling uden redningskast',
+    },
+    grid: {
+      heading: 'Gitterregler efter spilsystem',
+      intro:
+        'To indstillinger afgør, hvilke felter og væsner en AoE rammer: `--minGridArea` (hvor meget af et felt der skal være dækket, for at det tæller) og `--minTokArea` (hvor meget af en token der skal ligge i de talte felter). Begge er som standard `0.01`, så næsten ethvert overlap tæller. Indstil dem efter dit spils regler:',
+      colRules: 'Regler',
+      colSettings: 'Indstillinger',
+      rows: [
+        [
+          'D&D 5e 2024: et område, der dækker mindst halvdelen af et felt, påvirker hele feltet',
+          '`--minGridArea|0.5`; kegler med `--aoeType|5econe`',
+        ],
+        [
+          'D&D 5e 2014, DMG: halvfelt-reglen gives for cirkulære områder (kugler, cylindre)',
+          '`--minGridArea|0.5` på cirkler; standardværdierne på andre former',
+        ],
+        [
+          'D&D 5e 2014, Xanathar’s skabelonmetode: et felt tæller, hvis nogen del af det er under skabelonen',
+          'Standardværdierne (`0.01` / `0.01`); kegler med `5econe`',
+        ],
+        [
+          'Pathfinder 1e, D&D 3.5, Starfinder 1e: udbrud og kegler starter i et skæringspunkt i gitteret, hver anden diagonal tæller dobbelt, og et felt er i området, hvis dets fjerneste kant er',
+          '`--aoeType|PFcircle, float` eller `PFcone` med `--forceIntersection|1` (tester hvert felts fjerneste hjørne)',
+        ],
+        [
+          'Pathfinder 2e, Starfinder 2e: udbrud starter i et hjørne i gitteret og måles som bevægelse; et væsen rammes, hvis et hvilket som helst felt af dets plads er i området',
+          '`PFcircle` med `--forceIntersection|1` til udbrud, `PFcone` til kegler, `line` til linjer; behold `--minTokArea` på `0.01`. Udstrålinger (fra siderne af et væsens plads) modelleres ikke præcist: en `PFcircle` fra midten af et mellemstort (Medium) væsen er tættest på',
+        ],
+        ['Skabeloner, hvor ethvert væsen, skabelonen rører, påvirkes', 'Standardværdierne (`0.01` / `0.01`)'],
+        [
+          'Et felt tæller kun, hvis dets midte er i området',
+          'Ingen præcis indstilling; `--minGridArea|0.5` er tættest på for cirkler',
+        ],
+      ],
+      ruling:
+        '**De tegnede felter afgør sagen.** SmartAoE regner ud, hvor meget af hvert felt formen dækker, og tegner kun de felter, der tæller, så der er ingen skabelonkant at bedømme med øjet, uanset hvilken regel du bruger.',
+      size: '**Væsnets størrelse.** Om noget rammes, afgøres af felterne, ikke af hvor meget af et væsen området dækker. En token rammes, når mindst `--minTokArea` af den ligger i talte felter. Med standardværdien `0.01` rammes et lillebitte (Tiny) væsen i et talt felt, uanset hvor lille dets token er, og en token, der ligger hen over flere felter, rammes, hvis nogen del af den er i et talt felt. Hæv kun `--minTokArea` (f.eks. `0.5`), hvis jeres bord vil have, at det meste af et væsens plads skal være inden for.',
+      note: 'SmartAoE kræver en side med gitter. Dette er vejledninger: tjek din regelbog, da spillegrupper ofte har husregler for virkningsområder.',
+    },
+    integration: {
+      heading: 'Andre Mods',
+      body: 'Mods kan reagere på SmartAoEs tokenændringer med `SmartAoE.ObserveTokenChange(fn)`, og læse de 0 HP-markører, den har brugt, med `SmartAoE.ZeroHPMarkers()`. HealthColors bruger begge.',
+    },
+    tips: {
+      heading: 'Tips og kendte begrænsninger',
+      rows: [
+        [
+          'Lag i Jumpgate',
+          'I Jumpgate kan AoE-felterne dække tokens (et problem i Roll20). Tilføj `--aoeLayer|map`, eller genindlæs browseren. Et klik på kontroltokenen kan markere et felt i stedet; Trigger virker stadig.',
+        ],
+        [
+          'Fastgjorte firkanter og cirkler',
+          'Firkanter og cirkler med fast radius uden `float` passer kun til besværgere, der fylder ét felt.',
+        ],
+        [
+          'Linjelængder',
+          'Linjer bruger reel afstand, så diagonaler bliver kortere end med 5e’s gittertælling. Udelad `--radius`, og placer tokenen i hånden for en præcis optælling.',
+        ],
+        [
+          'Kaldt fra andre Mods',
+          'Send `--selectedID` og `--playerID`, eller installer SelectManager og kør `!smconfig +playerid` én gang.',
+        ],
+        [
+          '!forselected og inline-slag',
+          'SelectManagers `!forselected` smider inline-slag væk, så skriv slag som `<<…>>` i stedet for `[[…]]`, f.eks. `--damageFormula1|<<8d6>>`.',
+        ],
+        [
+          '2024-ark (Beacon)',
+          'Brug Mod Script Sandbox v1.5. Redningskast, skadetype-attributter, `--ignore` og `--resource` læser 2024-arket; besværgelsespladser (`lvlN_slots_expended`) tæller op til `lvlN_slots_total`. Magic Resistance kommer fra en egenskab med det navn.',
+        ],
+        [
+          'Forældede links',
+          'Hvis AoE holder op med at passe til kortet (f.eks. efter kopiering af sider), så kør `!smartclearcache`.',
+        ],
+      ],
+    },
+    settings: {
+      heading: 'Indstillinger',
+      intro: 'Ændr dem med `!smartaoe set`, eller på Mod’ens side på skærmen API Scripts.',
+      colKey: 'Indstilling',
+      colName: 'Navn',
+      colDesc: 'Beskrivelse',
+    },
+    languages: {
+      heading: 'Sprog',
+      body: 'SmartAoEs menuer, beskeder, chatkort og dette handout kan vises på disse sprog. Besværgelsesnavne og --parameters forbliver på engelsk.',
+      switch: 'Klik på en kode for at skifte til det sprog.',
+      colCode: 'Kode',
+      colName: 'Sprog',
+      colNative: 'Eget navn',
+    },
+    credits: {
+      heading: 'Tak til',
+      original: 'Oprindelig forfatter:',
+      maintainer: 'Vedligeholdt af',
+    },
+    footer: 'Fuld dokumentation: wiki.roll20.net/SmartAoE',
+  },
+};
+
+export default TRANSLATION;

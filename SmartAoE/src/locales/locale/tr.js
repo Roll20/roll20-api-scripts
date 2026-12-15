@@ -1,0 +1,419 @@
+// Turkish text for SmartAoE (translated from en-US).
+const TRANSLATION = {
+  titles: {
+    menu: 'SmartAoE',
+    settings: 'SmartAoE Ayarları',
+    spells: 'Büyü Şablonları',
+    spell: '{name}',
+    macro: 'Büyü Şablonları Makrosu',
+  },
+  welcome: {
+    body: '**SmartAoE {version}** hazır. Büyücünün token’ını seçip bir büyü şablonuna tıklayın ya da tüm seçenekler için Yardım belgesini açın.',
+  },
+  ready: {
+    body: '**SmartAoE {version}** hazır.',
+    hint: 'API sandbox her başladığında Mod’un hazır olduğunu bildiren kısa bir kart görmek için Ayarlar’da "{setting}" seçeneğini açın.',
+  },
+  buttons: {
+    menu: 'Menü',
+    help: 'Yardım',
+    settings: 'Ayarlar',
+    hideReady: 'Yüklemede gizle',
+    spells: 'Büyü şablonları',
+    generator: 'Şekiller menüsü',
+    macro: 'Makro oluştur',
+    clearCache: 'AoE bağlantılarını unut',
+    allBooks: 'Tümü',
+    rules2014: '2014 listesi',
+    rules2024: '2024 listesi',
+  },
+  values: {
+    on: 'Açık',
+    off: 'Kapalı',
+  },
+  menu: {
+    body: 'Önce büyücünün token’ını seçin, sonra ne çizeceğinizi belirleyin.',
+    tools: 'Araçlar',
+    clearConfirm: 'Tüm AoE bağlantılarını unutmak için YES yazın',
+  },
+  shapesMenu: {
+    body: 'Önce büyücünün token’ını seçin, ardından bir şekil ve boyut seçin.',
+    atRange: 'Menzilde',
+    fromCaster: 'Büyücüden',
+    square: 'Kare / küp',
+    circle: 'Daire / küre',
+    pfCircle: 'PF daire / küre',
+    line: 'Çizgi',
+    cone: 'Koni (açıyı sorar)',
+    cone5e: '5e koni',
+    conePF: 'PF koni',
+    variable: 'Serbest',
+    size: '{size} ft',
+  },
+  settings: {
+    language: {
+      label: 'Dil',
+      desc: 'Menüler, mesajlar, sohbet kartları ve Yardım belgesi için dil.',
+    },
+    spellRules: {
+      label: 'Büyü kuralları',
+      desc: 'Büyü şablonlarının hangi Player’s Handbook’u izlediği: büyü listesi, değişen boyutlar ve ızgara kuralı (2024: bir kare en az yarısı kaplandığında sayılır; 2014: bu kural yalnızca dairesel alanlarda).',
+      options: {
+        2014: '2014 kuralları',
+        2024: '2024 kuralları',
+      },
+    },
+    showReadyMessage: {
+      label: 'Yüklemede hazır mesajını göster',
+      desc: 'API sandbox her başladığında GM’e Menü, Yardım ve Ayarlar düğmeleri olan kısa bir kart fısıldar.',
+    },
+  },
+  spells: {
+    intro:
+      'Büyücünün token’ını seçin, sonra bir büyüye tıklayın. ⟳ işaretli büyüler bir süre devam eder: bir yaratık için Trigger-Target ile tetikleyin.',
+    listFor: 'Gösterilen: {list}.',
+    lists: {
+      2014: '2014 Player’s Handbook ve Tasha’s',
+      2024: '2024 Player’s Handbook ve Tasha’s',
+      all: 'tüm kitaplar',
+    },
+    extra: 'Adın ardından --parameters ekleyerek kurtarma zarı, hasar ve işaretçiler ekleyin, örneğin: {example}',
+    unknown: '"{name}" adında bir büyü şablonu yok. Listeyi görmek için büyü şablonları menüsünü açın.',
+    macroMade:
+      '{macro} makrosu hazır: büyü şablonları menüsünü açar. Göstermek için makroda "In Bar" seçeneğini işaretleyin.',
+    macroUpdated: '{macro} makrosu güncellendi.',
+    shapes: {
+      sphere: '{size} ft yarıçap',
+      cube: '{size} ft küp',
+      cone: '{size} ft koni',
+      line: '{size} ft çizgi',
+      wideLine: '{size} ft çizgi, {width} ft genişlik',
+      emanation: 'büyücünün çevresinde {size} ft',
+    },
+    books: {
+      2014: 'PHB 2014',
+      2024: 'PHB 2024',
+      tce: 'Tasha’s',
+    },
+  },
+  messages: {
+    helpLink: 'SmartAoE yardım belgesini aç',
+    helpMissing: 'Yardım belgesi oluşturulamadı; API konsoluna bakın.',
+    cacheCleared:
+      'SmartAoE önbelleği temizlendi ve tüm AoE’lerin bağlantısı kaldırıldı. Haritada kalan AoE’lerin elle silinmesi gerekir.',
+    characterMade:
+      'SmartAoE, kontrol token’ı olarak kullanılmak üzere {name} karakterini (varsayılan token ve yeteneklerle) oluşturdu.',
+    macroMade:
+      'SmartAoE, {name} koleksiyon makrosunu oluşturdu. Seçeneklerini oyun sisteminize göre kısaltmak isteyebilirsiniz.',
+    macroFailed: 'SmartAoE, {name} koleksiyon makrosunu oluşturamadı.',
+    damageApplied: '{name} hedefine {amount} hasar uygulandı',
+    healed: '{name}, {amount} can puanı iyileştirildi',
+    healedMax: '{name}, {amount} can puanı iyileştirildi (en yüksek değerde)',
+    resourceSpentUp: '{alias}: {cost} kullanıldı. Şu an {limit} içinden {value} kullanıldı.',
+    resourceSpentDown: '{alias} {cost} kadar azaldı. Güncel değer = {value}',
+    coneWidth: 'Koni genişliği hesaplanamadı, bu yüzden 90° koni kullanılıyor.',
+    playerColour: '{key} için oyuncu rengi kullanılamadı, bu yüzden varsayılan renk kullanılıyor.',
+    gridlessUnits:
+      'Izgarasız haritada "u" birimi: yarıçap piksel olarak hesaplanır ve büyük olasılıkla beklenenden çok daha küçük olur.',
+    moveFirst: 'Tetiklemeden önce alanı çizmek için AoE’nin kontrol token’ını hareket ettirin.',
+  },
+  errors: {
+    gmOnly: 'Bunu yalnızca GM yapabilir.',
+    badSetting: '"{value}", {key} ayarı için geçerli bir değer değil.',
+    badSettingHint: 'Ayarlar’ı açın ve listeden bir değer seçin.',
+    selectToken: 'Devam etmek için bir token seçin ya da bir token kimliği (id) verin.',
+    selectCaster: 'Büyücünün token’ını seçin ya da kimliğini --selectedID ile verin.',
+    selectTokenToPing: 'Ping atmak için bir token seçin ya da token kimliğini verin.',
+    selectTokenToRotate: 'Devam etmek için bir token seçin.',
+    selectControlToken: 'Tetiklemek için bir AoE kontrol token’ı (ya da büyücüsünü) seçin veya token kimliğini verin.',
+    notAnAoE: 'Bu token bir SmartAoE’nin parçası değil. Bir AoE kontrol token’ı (ya da büyücüsünü) seçin.',
+    noToken: '{id} kimlikli bir token yok.',
+    noTokenMaybeDeleted: '{id} kimlikli bir token yok. Silinmiş olabilir ya da kimlik yanlış olabilir.',
+    apiNeedsIds: 'SmartAoE başka bir Mod tarafından çağrıldığında hem --selectedID hem de --playerID verilmelidir.',
+    noOrigin:
+      '--selectedID ile büyücü bulunamadı. Bir karakter kimliği verildiyse oyuncu şeridinin hangi sayfada olduğunu kontrol edin.',
+    resourceMissing: '"{name}" kaynağı bulunamadı.',
+    resourceNotNumber: '{name} için güncel değer bir sayı değil ({value}).',
+    resourceLimit: '{alias} için sınır ("{limit}") bulunamadı ya da bir sayı değil{shown}.',
+    resourceWrite:
+      'Karakter sayfasındaki {alias} ("{name}") güncellenemedi, bu yüzden AoE oluşturulmadı. Sayfa, Mod’ların bunu değiştirmesine izin vermiyor olabilir.',
+    notEnoughUp: 'Yeterli {alias} yok! Kullanılan {alias} = {limit} içinden {current}, maliyet = {cost}',
+    notEnoughDown: 'Yeterli {alias} yok! Güncel {alias} = {current}, maliyet = {cost}',
+    createFailed: 'Roll20 AoE çizimini oluşturamadı, bu yüzden AoE oluşturulmadı.',
+    offMap: 'Verilen --offset, kontrol token’ını haritanın dışına çıkarır.',
+    selfShape:
+      'Yalnızca sabit yarıçaplı yüzen bir daire ya da kare --controlTokName|self kullanabilir (örneğin --radius|15ft ile --aoeType|circle, float).',
+    noControlCharacter: '"{name}" karakteri, varsayılan token’ı ile journal’da bulunmalıdır.',
+    noControlSide: 'Kontrol token’ının {side}. yüzü yok ({count} yüzü var).',
+    noImage: '{name} varsayılan token’ının resmi bulunamadı. Resmin Roll20 kitaplığınıza yüklenmiş olması gerekir.',
+    unexpected: 'Bir şeyler ters gitti: {message}',
+    rollsFailed: 'Zarlar işlenirken bir şeyler ters gitti. Roll20’nin yanıtı: {message}',
+    jukebox: 'Bu oyunda {name} adında bir jukebox parçası yok.',
+    offsetNotNumber: '--offset bir sayı değil. Kare cinsinden --offset|x,y olarak yazın.',
+    offsetRange: '--offset çok uzak. Kare cinsinden --offset|x,y olarak yazın (en fazla 50).',
+    resourceCost: '--resource maliyeti bir sayı değil ({value}).',
+    turnValue: '--turnorder değeri bir sayı değil, bu yüzden 0 kullanılıyor.',
+    turnFormula: '--turnorder formülü bir sayı değil, bu yüzden dışarıda bırakılıyor.',
+    blockedBy: 'Bilinmeyen --blockedBy değeri. walls, "walls, spread" ya da none kullanın.',
+    layer: 'Bilinmeyen --aoeLayer değeri. objects, token, gm ya da map kullanın.',
+    ignore: '--ignore değerini --ignore|attributeName,value olarak yazın.',
+    unknownParameter: 'Bilinmeyen parametre: --{name}.',
+    inlineRoll:
+      '{index}. satır içi zarın sonucu yok. Muhtemelen başka bir Mod bu komutu zarları olmadan iletti; SelectManager’ın !forselected komutu bunu yapar. Zarı [[formula]] yerine <<formula>> olarak yazın, örneğin --damageFormula1|<<8d6>>; böylece SmartAoE zarı kendisi atar.',
+  },
+  card: {
+    target: 'Hedef',
+    roll: 'Zar',
+    passFail: 'G/K?',
+    damage: 'Hsr.',
+    dmg: 'Hsr:',
+    pass: 'G',
+    fail: 'K',
+    unnamed: 'Hedef_{n}',
+  },
+  handout: {
+    versionLabel: 'Sürüm',
+    subtitle: 'Yardım ve Başvuru',
+    overview: {
+      heading: 'Genel bakış',
+      body: 'SmartAoE, ızgaralı haritalarda etki alanları çizer ve hangi karelerin ve yaratıkların içeride olduğuna tutarlı biçimde karar verir. Kurtarma zarları atabilir, hasar uygulayabilir (dirençler, zayıflıklar ve bağışıklıklarla), durum işaretçileri ekleyebilir ve bir sonuç kartı paylaşabilir. Bu belge yalnızca GM içindir ve Mod her yüklendiğinde yeniden oluşturulur.',
+    },
+    quickStart: {
+      heading: 'Hızlı başlangıç',
+      steps: [
+        'Büyücünün token’ını seçin ve `!smartaoe menu` çalıştırın, sonra bir büyü şablonu seçin (ya da kendi `!smartaoe` makronuzu çalıştırın; `AoEGenerator` makrosu basit şekillerden oluşan bir menü fısıldar).',
+        'Nişan almak için kontrol token’ını (nişangâhı) hareket ettirin; koniler ve çizgiler büyücüden ona doğru uzanır.',
+        'Kontrol token’ını seçin ve `!smarttrigger` çalıştırın (Trigger-ALL token eylemi). Kurtarma zarları atılır ve bir sonuç kartı paylaşılır.',
+        '`--autoApply|true` ile hasar ve işaretçiler hemen uygulanır; aksi halde karttaki düğmeleri kullanın.',
+        'AoE’yi kaldırmak için kontrol token’ını silin (ya da `--instant|true` kullanın).',
+      ],
+    },
+    spells: {
+      heading: 'Büyü şablonları',
+      intro:
+        '2014 ve 2024 Player’s Handbook’ları ile Tasha’s Cauldron of Everything’deki yaygın alan büyüleri ve saldırıları için hazır şekiller. Yalnızca ad, şekil ve boyut verilir: oyununuzun ihtiyaç duyduğu kurtarma zarını, hasarı ve işaretçileri ek parametre olarak ekleyin. Büyü kuralları ayarı listeyi ve ızgara kuralını seçer.',
+      usage: [
+        'Menü: `!smartaoe spells` (başka bir liste için `2014`, `2024`, `tce` ya da `all` ekleyin) ya da `!smartaoe spells macro` ile oluşturulan AoESpells makrosu.',
+        'Tek büyü: `!smartaoe spell fireball`, ardından kendi parametreleriniz, örneğin `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        '⟳ işaretli büyüler bir süre kalan bir alan oluşturur: alana giren ya da turuna orada başlayan bir yaratık için Trigger-Target (`!smartquery`) ile tetikleyin. Diğerleri tetiklendikten sonra kaldırılır.',
+        'Küpler ve küreler yüzer: yerleştirmek için kontrol token’ını hareket ettirin. Yayılımlar büyücüyle birlikte hareket eder.',
+      ],
+      colSpell: 'Büyü',
+      colShape: 'Şekil',
+      colBooks: 'Kitaplar',
+      colCommand: 'Komut',
+    },
+    commands: {
+      heading: 'Komutlar',
+      colCommand: 'Komut',
+      colDesc: 'Açıklama',
+      create: 'Seçili token (ya da --selectedID) için bir AoE oluşturur. Aşağıdaki Parametreler’e bakın.',
+      menu: 'Menüyü fısıldar: büyü şablonları, şekiller, ayarlar ve yardım.',
+      spells:
+        'Büyü şablonları menüsünü fısıldar; başka bir liste için 2014, 2024, tce ya da all, AoESpells makrosunu oluşturmak için macro ekleyin.',
+      spell: 'Seçili token için tek bir büyü şablonunun AoE’sini oluşturur; ek parametreler ardından eklenir.',
+      set: 'Ayarları gösterir ya da birini değiştirir (yalnızca GM).',
+      help: 'Bu yardım belgesini yeniden oluşturur ve ona bir bağlantı fısıldar.',
+      trigger:
+        'Seçili kontrol token’ının (ya da kimliği verilenin) AoE’sini içindeki her şey üzerinde tetikler. AoE karelerinden birini seçmek de işe yarar.',
+      query:
+        'Yalnızca bir token’ın karesiyle çakışan AoE’leri tetikler, örn. tur başı/sonu etkileri için `!smartquery @{target|Choose a Target|token_id}`.',
+      rotate: 'Bir koninin başlangıç noktasını büyücünün bir sonraki köşesine ya da kenarına taşır.',
+      remove: 'Seçili token’a bağlı tüm AoE’leri ve kontrol token’larını kaldırır.',
+      clearCache:
+        'Oyunda kayıtlı tüm AoE bağlantılarını unutur (token’lar ve çizimler kalır). Yalnızca bağlantılar bozulduysa kullanın.',
+      apply: 'Sohbet kartındaki uygula düğmeleri tarafından kullanılır. Normalde elle yazılmaz.',
+    },
+    params: {
+      heading: '!smartaoe parametreleri',
+      intro:
+        'Parametreler büyük/küçük harfe duyarlı değildir. Evet/hayır seçenekleri true/yes/1 ve false/no/0 kabul eder.',
+      colParameter: 'Parametre',
+      colValues: 'Değerler',
+      colDefault: 'Varsayılan',
+      groups: {
+        shape: 'Şekil ve yerleşim',
+        control: 'Kontrol token’ı ve görünüm',
+        saves: 'Kurtarma zarları, hasar ve işaretçiler',
+        card: 'Sohbet kartı',
+      },
+      rows: {
+        aoeType: {
+          values:
+            'line, square, circle, PFcircle, wall, cone[, açı], PFcone, 5econe; kareleri ve daireleri ayırmak için ", float" ekleyin',
+          def: 'line',
+        },
+        radius: { values: 'birimli sayı (30ft, 6u), yalın sayı = piksel ya da variable', def: 'variable' },
+        width: { values: 'duvar kalınlığı (yalnızca wall)', def: '1 kare' },
+        origin: { values: 'center, nearest ya da "nearest, face"', def: 'center' },
+        offset: { values: 'başlangıç noktasının büyücüden x, y kayması, ızgara karesi cinsinden', def: '0, 0' },
+        forceIntersection: { values: 'kontrol token’ını ızgara kesişimlerine oturtur', def: 'auto' },
+        minArea: { values: 'bir karenin / token’ın kaplanması gereken oranı (0–1)', def: '0.01' },
+        instant: { values: 'tetiklendikten sonra kontrol token’ını sil', def: 'false' },
+        affectsCaster: { values: 'büyücü de etkilenebilir', def: 'false' },
+        blockedBy: {
+          values:
+            'walls (duvarlarda ve kapalı kapılarda durur), "walls, spread" (köşelerin etrafından da dolanır) ya da none',
+          def: 'none',
+        },
+        aoeLayer: { values: 'objects/token, gm ya da map (map, Jumpgate katman sorununu önler)', def: 'objects' },
+        ids: {
+          values: 'büyücü token kimliği / kontrol eden oyuncu kimliği (başka Mod’lardan çağrılar için)',
+          def: 'seçim',
+        },
+        controlTokName: { values: 'varsayılan token’ı kullanılan karakter ya da self', def: 'AoEControlToken' },
+        controlTokSize: { values: 'kare cinsinden boyut / çok yüzlü token’ın yüzü', def: '1 / varsayılan' },
+        isDrawing: { values: 'kontrol token’ı çizim bayrağı / ipucu (tooltip) metni', def: 'false / yok' },
+        aoeColor: { values: '#RRGGBBAA dolgu / #RRGGBB kontur ya da player', def: '#ff000050 / #ff0000' },
+        gridColor: { values: 'ızgara çizgisi rengi (alfa 00 gizler) / dolgusuz kontur', def: '#000000 / false' },
+        fx: { values: 'etkilenen her karede Roll20 efekti <tür>-<renk>', def: 'yok' },
+        sounds: { values: 'jukebox parça adları', def: 'yok' },
+        turnorder: { values: 'ad, değer, formül, linked', def: 'linked' },
+        dc: {
+          values: 'kurtarma DC’si / 5eSTR…5eCHA ya da formül (<<…>> ve a{…} her hedef için atılır)',
+          def: '0 / yok',
+        },
+        noSave: {
+          values:
+            'kurtarma zarı yok (--saveFormula yoksa varsayılır) / karakterleri dışarıda bırakmak için attrName, value',
+          def: 'false / yok',
+        },
+        damageFormula: {
+          values: 'her biri için sayı ya da zar; negatif iyileştirir; 2. formül tek başına kullanılabilir',
+          def: 'yok',
+        },
+        damageType: { values: 'her formülün hasar türü', def: 'yok' },
+        damageSaveRule: { values: 'başarılı kurtarma zarında uygulanacak işlem', def: '*0.5' },
+        bar: { values: 'değişecek çubuk(lar), örn. 3,1 / sohbet düğmeleri olmadan uygula', def: '1 / false' },
+        defences: {
+          values:
+            'hedefin savunmalarını listeleyen nitelikler; AoE’ler büyülü sayılır, bu yüzden yalnızca büyülü olmayan saldırılara karşı direnilen türler yok sayılır',
+          def: 'npc_resistances …',
+        },
+        rules: { values: 'direnç / zayıflık için işlem (bağışıklık *0)', def: '*0.5 / *2' },
+        resource: {
+          values:
+            'attrName, cost, alias, limit: büyücünün harcadığı bir kaynak (örn. büyü yuvası). 0’a doğru geri sayar ya da bir sınırla (sayı, max ya da nitelik) ona kadar ileri sayar. 2024 sayfasının büyü yuvaları (lvlN_slots_expended) sınır olmadan lvlN_slots_total’a kadar ileri sayar',
+          def: 'maliyet 1',
+        },
+        conditions: { values: 'başarısız / başarılı kurtarmada işaretçi(ler) (@# bir sayı ekler)', def: 'yok' },
+        zeroHP: { values: 'son çubuk 0’a ulaştığında işaretçi / 0’da token’ı kaldır', def: 'yok / false' },
+        casterCondition: { values: 'büyücü üzerinde işaretçi ya da "işaretçi, onFail"', def: 'yok' },
+        cardText: { values: 'kart başlığı, alt başlıklar ve açıklama (%br% = satır sonu)', def: 'SmartAoE' },
+        hideNames: { values: 'hedefleri Hedef_1, Hedef_2… olarak göster', def: 'false' },
+        whisper: { values: 'tüm kartı / yalnızca sonuçları fısılda', def: 'false' },
+        chatAvatars: { values: 'sohbet avatarları kapalıysa false', def: 'true' },
+        styling: {
+          values:
+            '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
+          def: 'README’ye bakın',
+        },
+      },
+    },
+    examples: {
+      heading: 'Örnekler',
+      cube: 'Serbestçe yüzen 20 ft küp',
+      cone: 'Büyücünün çevresinde dönen 5e konisi',
+      fireball: 'Fireball: DEX kurtarma zarı, yarım hasar, 0 HP işaretçisi',
+      healing: 'Kurtarma zarı olmadan iyileştirme',
+    },
+    grid: {
+      heading: 'Oyun sistemine göre ızgara kuralları',
+      intro:
+        'Bir AoE’nin hangi karelere ve yaratıklara isabet edeceğini iki ayar belirler: `--minGridArea` (bir karenin sayılması için ne kadarının kaplanması gerektiği) ve `--minTokArea` (bir token’ın ne kadarının sayılan karelerde olması gerektiği). İkisinin de varsayılanı `0.01`’dir, yani neredeyse her çakışma sayılır. Bunları oyununuzun kurallarına göre ayarlayın:',
+      colRules: 'Kurallar',
+      colSettings: 'Ayarlar',
+      rows: [
+        [
+          'D&D 5e 2024: bir karenin en az yarısını kaplayan alan tüm kareyi etkiler',
+          '`--minGridArea|0.5`; koniler için `--aoeType|5econe`',
+        ],
+        [
+          'D&D 5e 2014, DMG: yarım kare kuralı dairesel alanlar (küreler, silindirler) için verilir',
+          'Dairelerde `--minGridArea|0.5`; diğer şekillerde varsayılanlar',
+        ],
+        [
+          'D&D 5e 2014, Xanathar’s şablon yöntemi: bir karenin herhangi bir kısmı şablonun altındaysa kare sayılır',
+          'Varsayılanlar (`0.01` / `0.01`); koniler için `5econe`',
+        ],
+        [
+          'Pathfinder 1e, D&D 3.5, Starfinder 1e: patlamalar ve koniler bir ızgara kesişiminden başlar, her ikinci çapraz iki kat sayılır ve uzak kenarı alandaysa kare alandadır',
+          '`--forceIntersection|1` ile `--aoeType|PFcircle, float` ya da `PFcone` (her karenin en uzak köşesini sınar)',
+        ],
+        [
+          'Pathfinder 2e, Starfinder 2e: patlamalar bir ızgara köşesinden başlar ve hareket gibi ölçülür; bir yaratığın kapladığı alandaki herhangi bir kare alandaysa yaratık etkilenir',
+          'Patlamalar için `--forceIntersection|1` ile `PFcircle`, koniler için `PFcone`, çizgiler için `line`; `--minTokArea` değerini `0.01` bırakın. Yayılımlar (bir yaratığın alanının kenarlarından) tam olarak modellenmez: orta boy (Medium) bir yaratığın merkezinden çizilen bir `PFcircle` en yakın sonucu verir',
+        ],
+        ['Şablonun dokunduğu her yaratığın etkilendiği şablonlar', 'Varsayılanlar (`0.01` / `0.01`)'],
+        [
+          'Bir kare yalnızca merkezi alandaysa sayılır',
+          'Tam karşılığı olan bir ayar yok; daireler için en yakını `--minGridArea|0.5`',
+        ],
+      ],
+      ruling:
+        '**Son sözü çizilen kareler söyler.** SmartAoE şeklin her kareyi ne kadar kapladığını hesaplar ve yalnızca sayılan kareleri çizer; böylece hangi kuralı kullanırsanız kullanın gözle değerlendirilecek bir şablon kenarı kalmaz.',
+      size: '**Yaratık boyutu.** İsabetler, alanın bir yaratığın ne kadarını kapladığına göre değil, karelere göre belirlenir. Bir token’ın en az `--minTokArea` kadarı sayılan karelerdeyse token etkilenir. Varsayılan `0.01` ile sayılan bir karedeki minik (Tiny) bir yaratık, token’ı ne kadar küçük olursa olsun etkilenir; birden fazla kareye taşan bir token da herhangi bir kısmı sayılan bir karedeyse etkilenir. `--minTokArea` değerini (örn. `0.5`) yalnızca grubunuz bir yaratığın alanının çoğunun içeride olmasını istiyorsa yükseltin.',
+      note: 'SmartAoE ızgaralı bir sayfa gerektirir. Bunlar yalnızca rehberdir: kural kitabınıza bakın, çünkü oyun grupları etki alanları için sık sık ev kuralları kullanır.',
+    },
+    integration: {
+      heading: 'Diğer Mod’lar',
+      body: 'Mod’lar, SmartAoE’nin token değişikliklerine `SmartAoE.ObserveTokenChange(fn)` ile tepki verebilir ve kullandığı 0 HP işaretçi etiketlerini `SmartAoE.ZeroHPMarkers()` ile okuyabilir. HealthColors ikisini de kullanır.',
+    },
+    tips: {
+      heading: 'İpuçları ve bilinen sınırlamalar',
+      rows: [
+        [
+          'Jumpgate katmanları',
+          'Jumpgate’te AoE kareleri token’ları örtebilir (bir Roll20 sorunu). `--aoeLayer|map` ekleyin ya da tarayıcıyı yenileyin. Kontrol token’ına tıklamak onun yerine bir kare seçebilir; tetikleme yine çalışır.',
+        ],
+        [
+          'Bağlı kareler ve daireler',
+          '`float` olmadan sabit yarıçaplı kareler ve daireler yalnızca tek karelik büyücülere uyar.',
+        ],
+        [
+          'Çizgi uzunlukları',
+          'Çizgiler gerçek mesafeyi kullanır, bu yüzden çaprazlar 5e ızgara sayımından kısadır. Tam sayım için `--radius` vermeyin ve token’ı elle yerleştirin.',
+        ],
+        [
+          'Başka Mod’lardan çağrılma',
+          '`--selectedID` ve `--playerID` verin ya da SelectManager’ı kurup bir kez `!smconfig +playerid` çalıştırın.',
+        ],
+        [
+          '!forselected ve satır içi zarlar',
+          'SelectManager’ın `!forselected` komutu satır içi zarları düşürür, bu yüzden zarları `[[…]]` yerine `<<…>>` olarak yazın, örn. `--damageFormula1|<<8d6>>`.',
+        ],
+        [
+          '2024 (Beacon) sayfaları',
+          'Mod Script Sandbox v1.5 kullanın. Kurtarma zarları, hasar türü nitelikleri, `--ignore` ve `--resource` 2024 sayfasını okur; büyü yuvaları (`lvlN_slots_expended`) `lvlN_slots_total` değerine kadar sayar. Magic Resistance bu addaki bir özellikten gelir.',
+        ],
+        [
+          'Eskimiş bağlantılar',
+          'AoE’ler haritayla artık eşleşmiyorsa (örn. sayfalar kopyalandıktan sonra) `!smartclearcache` çalıştırın.',
+        ],
+      ],
+    },
+    settings: {
+      heading: 'Ayarlar',
+      intro: 'Bunları `!smartaoe set` ile ya da API Scripts ekranında Mod’un sayfasından değiştirin.',
+      colKey: 'Ayar',
+      colName: 'Ad',
+      colDesc: 'Açıklama',
+    },
+    languages: {
+      heading: 'Diller',
+      body: 'SmartAoE’nin menüleri, mesajları, sohbet kartları ve bu belge bu dillerde gösterilebilir. Büyü adları ve --parameters İngilizce kalır.',
+      switch: 'O dile geçmek için bir koda tıklayın.',
+      colCode: 'Kod',
+      colName: 'Dil',
+      colNative: 'Yerel ad',
+    },
+    credits: {
+      heading: 'Emeği geçenler',
+      original: 'Özgün yazar:',
+      maintainer: 'Bakımını yapan',
+    },
+    footer: 'Tam belgeler: wiki.roll20.net/SmartAoE',
+  },
+};
+
+export default TRANSLATION;

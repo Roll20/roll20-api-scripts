@@ -8,6 +8,7 @@ Full original documentation: [Roll20 wiki – SmartAoE](https://wiki.roll20.net/
 
 ## Features
 
+- **Spell templates**: ready-made shapes for about 60 common area spells and attacks from the 2014 and 2024 _Player's Handbooks_ and _Tasha's Cauldron of Everything_, from a chat menu or an **AoESpells** macro. See [Spell templates](#spell-templates).
 - **Shapes**: line, square, circle, wall and cones (any angle, Pathfinder `PFcone`, or the 5e triangle `5econe`), plus Pathfinder-style `PFcircle`. Squares and circles can be attached to the caster or float freely.
 - **Consistent coverage rules**: a grid square counts when at least `--minGridArea` of it is covered, and a token counts when at least `--minTokArea` of it is inside the AoE. See [Grid rules by game system](#grid-rules-by-game-system) for D&D 2014 and 2024, Pathfinder and other systems.
 - **Walls**: with `--blockedBy|walls` an AoE stops at dynamic lighting walls and closed doors and windows, so a fireball no longer reaches the next room; `--blockedBy|walls, spread` also lets it flow round corners.
@@ -16,6 +17,7 @@ Full original documentation: [Roll20 wiki – SmartAoE](https://wiki.roll20.net/
 - **Markers**: status markers for passed saves, failed saves, 0 HP and the caster.
 - **Apply now or later**: apply damage and markers automatically, or from buttons on the chat card.
 - **Extras**: particle FX on affected squares, jukebox sounds, turn-order entries, tooltips, resource (spell slot) costs, whisper options and a fully styleable results card.
+- **Menu, settings and 24 languages**: `!smartaoe menu`, a settings card, and menus, messages, cards and the Help handout in your language. See [Settings](#settings) and [Languages](#languages).
 - **Other scripts**: exposes `SmartAoE.ObserveTokenChange` so scripts such as HealthColors can react to the token changes SmartAoE makes.
 
 ---
@@ -27,9 +29,143 @@ Full original documentation: [Roll20 wiki – SmartAoE](https://wiki.roll20.net/
    - an **`AoEControlToken`** character with a reticle token and a set of ready-made abilities (squares, circles, PF circles, cones, lines and walls of common sizes, plus caster-centred versions);
    - token actions on that character: **CW**, **CCW**, **Trigger-ALL** and **Trigger-Target**;
    - a GM collection macro **`AoEGenerator`** that whispers a chat menu of those abilities;
-   - a GM-only **SmartAoE — Help & Reference** handout in the Journal (rebuilt on every start; `!smarthelp` rebuilds it and whispers a link).
+   - a GM-only **SmartAoE — Help & Reference** handout in the Journal (its name is in your language; rebuilt on every start; `!smarthelp` rebuilds it and whispers a link).
+3. SmartAoE whispers the GM a welcome card the first time it starts. After that it says nothing at start-up unless **Show the ready message at load** is on; the ready card's **Hide at load** button turns it off again.
 
 To use your own control token image, edit the `AoEControlToken` character's default token, or create another character and pass its name with `--controlTokName`.
+
+---
+
+## Spell templates
+
+Spell templates are ready-made shapes for common area spells and attacks from the 2014 and 2024 _Player's Handbooks_ and _Tasha's Cauldron of Everything_. They give only the name, shape and size: add the save, damage and markers your game needs as parameters after the name.
+
+- Select the caster's token and run `!smartaoe spells` (or click **Spell templates** in `!smartaoe menu`) for a menu of the spells in the **Spell rules** setting's book, with Tasha's. `!smartaoe spells 2014`, `2024`, `tce` or `all` shows another list.
+- `!smartaoe spells macro` makes an **AoESpells** macro for you, shown as a token action, that opens the menu.
+- `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire` draws one with your own parameters. Names are matched without spaces or case, so `!smartaoe spell cone of cold` works too.
+- With **Spell rules** set to 2024, every template uses `--minGridArea|0.5` (a square counts when half of it is covered); with 2014 only spheres do, as in the 2014 _Dungeon Master's Guide_. Sizes that changed between the books, such as _Sleep_, follow the setting.
+- Areas marked ⟳ last: their control token stays after a trigger so you can use Trigger-Target (`!smartquery`) for a creature that enters the area or starts its turn there. Others use `--instant|true` and are removed once triggered; add `--instant|false` to keep one.
+- Spheres and cubes float (move the control token to place them). Emanations, such as _Spirit Guardians_, move with the caster.
+
+Fireball as a template is the same as:
+
+```
+!smartaoe {{
+  --aoeType|circle, float
+  --radius|20ft
+  --minGridArea|0.5
+  --fx|burst-fire
+  --title|Fireball
+  --instant|true
+}}
+```
+
+| Spell                           | Shape                     | Books              | Command                                  |
+| :------------------------------ | :------------------------ | :----------------- | :--------------------------------------- |
+| Sword Burst                     | 5 ft around the caster    | Tasha’s            | `!smartaoe spell swordBurst`             |
+| Word of Radiance                | 5 ft around the caster    | PHB 2024           | `!smartaoe spell wordOfRadiance`         |
+| Dragonborn Breath Weapon (cone) | 15-ft cone                | PHB 2014, PHB 2024 | `!smartaoe spell breathCone`             |
+| Dragonborn Breath Weapon (line) | 30-ft line                | PHB 2014, PHB 2024 | `!smartaoe spell breathLine`             |
+| Burning Hands                   | 15-ft cone                | PHB 2014, PHB 2024 | `!smartaoe spell burningHands`           |
+| Color Spray                     | 15-ft cone                | PHB 2014, PHB 2024 | `!smartaoe spell colorSpray`             |
+| Thunderwave                     | 15-ft cube                | PHB 2014, PHB 2024 | `!smartaoe spell thunderwave`            |
+| Faerie Fire                     | 20-ft cube                | PHB 2014, PHB 2024 | `!smartaoe spell faerieFire`             |
+| Entangle ⟳                      | 20-ft cube                | PHB 2014, PHB 2024 | `!smartaoe spell entangle`               |
+| Grease ⟳                        | 10-ft cube                | PHB 2014, PHB 2024 | `!smartaoe spell grease`                 |
+| Fog Cloud ⟳                     | 20-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell fogCloud`               |
+| Sleep                           | 5-ft radius (2014: 20 ft) | PHB 2014, PHB 2024 | `!smartaoe spell sleep`                  |
+| Arms of Hadar                   | 10 ft around the caster   | PHB 2014, PHB 2024 | `!smartaoe spell armsOfHadar`            |
+| Shatter                         | 10-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell shatter`                |
+| Darkness ⟳                      | 15-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell darkness`               |
+| Silence ⟳                       | 20-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell silence`                |
+| Spike Growth ⟳                  | 20-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell spikeGrowth`            |
+| Web ⟳                           | 20-ft cube                | PHB 2014, PHB 2024 | `!smartaoe spell web`                    |
+| Cloud of Daggers ⟳              | 5-ft cube                 | PHB 2014, PHB 2024 | `!smartaoe spell cloudOfDaggers`         |
+| Moonbeam ⟳                      | 5-ft radius               | PHB 2014, PHB 2024 | `!smartaoe spell moonbeam`               |
+| Gust of Wind ⟳                  | 60-ft line, 10 ft wide    | PHB 2014, PHB 2024 | `!smartaoe spell gustOfWind`             |
+| Calm Emotions                   | 20-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell calmEmotions`           |
+| Dragon's Breath                 | 15-ft cone                | PHB 2024           | `!smartaoe spell dragonsBreath`          |
+| Tasha's Caustic Brew            | 30-ft line                | Tasha’s            | `!smartaoe spell causticBrew`            |
+| Fireball                        | 20-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell fireball`               |
+| Lightning Bolt                  | 100-ft line               | PHB 2014, PHB 2024 | `!smartaoe spell lightningBolt`          |
+| Hypnotic Pattern                | 30-ft cube                | PHB 2014, PHB 2024 | `!smartaoe spell hypnoticPattern`        |
+| Fear                            | 30-ft cone                | PHB 2014, PHB 2024 | `!smartaoe spell fear`                   |
+| Slow                            | 40-ft cube                | PHB 2014, PHB 2024 | `!smartaoe spell slow`                   |
+| Stinking Cloud ⟳                | 20-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell stinkingCloud`          |
+| Spirit Guardians ⟳              | 15 ft around the caster   | PHB 2014, PHB 2024 | `!smartaoe spell spiritGuardians`        |
+| Sleet Storm ⟳                   | 40-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell sleetStorm`             |
+| Hunger of Hadar ⟳               | 20-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell hungerOfHadar`          |
+| Call Lightning ⟳                | 5-ft radius               | PHB 2014           | `!smartaoe spell callLightning`          |
+| Conjure Barrage                 | 60-ft cone                | PHB 2014           | `!smartaoe spell conjureBarrage`         |
+| Spirit Shroud ⟳                 | 10 ft around the caster   | Tasha’s            | `!smartaoe spell spiritShroud`           |
+| Eldritch Cannon: Flamethrower   | 15-ft cone                | Tasha’s            | `!smartaoe spell eldritchCannonFlame`    |
+| Explosive Cannon: Detonate      | 20-ft radius              | Tasha’s            | `!smartaoe spell eldritchCannonDetonate` |
+| Ice Storm                       | 20-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell iceStorm`               |
+| Evard's Black Tentacles ⟳       | 20-ft cube                | PHB 2014, PHB 2024 | `!smartaoe spell blackTentacles`         |
+| Confusion                       | 10-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell confusion`              |
+| Vitriolic Sphere                | 20-ft radius              | PHB 2024           | `!smartaoe spell vitriolicSphere`        |
+| Synaptic Static                 | 20-ft radius              | PHB 2024           | `!smartaoe spell synapticStatic`         |
+| Cloudkill ⟳                     | 20-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell cloudkill`              |
+| Cone of Cold                    | 60-ft cone                | PHB 2014, PHB 2024 | `!smartaoe spell coneOfCold`             |
+| Insect Plague ⟳                 | 20-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell insectPlague`           |
+| Flame Strike                    | 10-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell flameStrike`            |
+| Mass Cure Wounds                | 30-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell massCureWounds`         |
+| Destructive Wave                | 30 ft around the caster   | PHB 2014, PHB 2024 | `!smartaoe spell destructiveWave`        |
+| Conjure Volley                  | 40-ft radius              | PHB 2014           | `!smartaoe spell conjureVolley`          |
+| Jallarzi's Storm of Radiance ⟳  | 10-ft radius              | PHB 2024           | `!smartaoe spell jallarzisStorm`         |
+| Yolande's Regal Presence ⟳      | 10 ft around the caster   | PHB 2024           | `!smartaoe spell yolandesPresence`       |
+| Circle of Death                 | 60-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell circleOfDeath`          |
+| Sunbeam                         | 60-ft line                | PHB 2014, PHB 2024 | `!smartaoe spell sunbeam`                |
+| Prismatic Spray                 | 60-ft cone                | PHB 2014, PHB 2024 | `!smartaoe spell prismaticSpray`         |
+| Incendiary Cloud ⟳              | 20-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell incendiaryCloud`        |
+| Sunburst                        | 60-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell sunburst`               |
+| Earthquake ⟳                    | 100-ft radius             | PHB 2014, PHB 2024 | `!smartaoe spell earthquake`             |
+| Meteor Swarm                    | 40-ft radius              | PHB 2014, PHB 2024 | `!smartaoe spell meteorSwarm`            |
+
+---
+
+## Settings
+
+| Setting                        | Default | What it does                                                                                         |
+| :----------------------------- | :------ | :--------------------------------------------------------------------------------------------------- |
+| Language                       | en-US   | Menus, messages, chat cards and the Help handout (24 languages)                                      |
+| Spell rules                    | 2024    | Which _Player's Handbook_ the spell templates follow: the list, sizes that changed and the grid rule |
+| Show the ready message at load | Off     | A short GM card with Menu, Help and Settings at each start                                           |
+
+Change them with `!smartaoe set` (a card with a button for each), `!smartaoe set <setting> <value>`, or on the Mod's page in the API Scripts screen. Only the GM can change them.
+
+---
+
+## Languages
+
+Menus, messages, chat cards and the Help handout come in 24 languages. Choose one with **Language** in the settings, `!smartaoe set language <code>`, or by clicking its code in the Languages table of the **SmartAoE — Help & Reference** handout. Switching renames the handout into the new language rather than making another. Hebrew cards, messages and the handout read from right to left. Commands, `--parameters` and spell names stay in English.
+
+| Code       | Language              | Native name          |
+| ---------- | --------------------- | -------------------- |
+| 🇿🇦 `af`    | Afrikaans             | Afrikaans            |
+| 🇪🇸 `ca`    | Catalan               | Català               |
+| 🇹🇼 `zh-TW` | Chinese (Traditional) | 正體中文             |
+| 🇨🇿 `cs`    | Czech                 | Čeština              |
+| 🇩🇰 `da`    | Danish                | Dansk                |
+| 🇳🇱 `nl`    | Dutch                 | Nederlands           |
+| 🇺🇸 `en-US` | English               | English              |
+| 🇫🇮 `fi`    | Finnish               | Suomeksi             |
+| 🇫🇷 `fr`    | French                | Français             |
+| 🇩🇪 `de`    | German                | Deutsch              |
+| 🇬🇷 `el`    | Greek                 | Ελληνικά             |
+| 🇮🇱 `he`    | Hebrew                | עברית                |
+| 🇭🇺 `hu`    | Hungarian             | Magyar               |
+| 🇮🇹 `it`    | Italian               | Italiano             |
+| 🇯🇵 `ja`    | Japanese              | 日本語               |
+| 🇰🇷 `ko`    | Korean                | 한국어               |
+| 🇵🇱 `pl`    | Polish                | Polski               |
+| 🇵🇹 `pt-PT` | Portuguese (Portugal) | Português - Portugal |
+| 🇧🇷 `pt-BR` | Portuguese (Brazil)   | Português - Brasil   |
+| 🇷🇺 `ru`    | Russian               | Русский              |
+| 🇪🇸 `es`    | Spanish               | Español              |
+| 🇸🇪 `sv`    | Swedish               | Svenska              |
+| 🇹🇷 `tr`    | Turkish               | Türkçe               |
+| 🇺🇦 `uk`    | Ukrainian             | Українська           |
 
 ---
 
@@ -47,16 +183,23 @@ Results for tokens on the GM layer are always whispered to the GM.
 
 ## Commands
 
-| Command | Description |
-| :------ | :---------- |
-| `!smartaoe {{ --param\|value … }}` | Create an AoE for the selected token (or `--selectedID`). Parameters are listed below. |
-| `!smarttrigger [controlTokenID]` | Trigger the selected control token's AoE (or the one whose id is given) on everything inside it. Selecting one of the AoE's squares instead of the control token also works. |
-| `!smartquery <token_id>` | Trigger only the AoEs that overlap the given token's square, e.g. `!smartquery @{target\|Choose a Target\|token_id}` for start/end-of-turn effects. |
-| `!smartrotateorigin cw\|ccw` | Move a cone's origin to the next corner/face of the caster, clockwise or anticlockwise. |
-| `!smartremove` | Remove all AoEs and control tokens linked to the selected token. |
-| `!smartclearcache` | Clear every AoE link stored for the campaign (tokens and drawings are left in place). Use only if the stored links are corrupted. |
-| `!smarthelp` | Rebuild the GM-only **SmartAoE — Help & Reference** handout and whisper a link to it. |
-| `!smartapply --args\|…` | Used by the chat card's apply buttons to apply damage and markers to one target. Not normally typed by hand. |
+| Command                                              | Description                                                                                                                                                                                        |
+| :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `!smartaoe {{ --param\|value … }}`                   | Create an AoE for the selected token (or `--selectedID`). Parameters are listed below.                                                                                                             |
+| `!smartaoe menu`                                     | Whisper the menu: spell templates, plain shapes, Help and Settings, and for the GM, buttons to make the AoESpells macro and to clear the AoE links.                                                |
+| `!smartaoe spells [2014\|2024\|tce\|all\|macro]`     | Whisper the spell templates menu for the Spell rules setting (or another list). `macro` makes or updates the **AoESpells** macro that opens it.                                                    |
+| `!smartaoe spell <name> [--param\|value …]`          | Draw a spell template for the selected token. Parameters after the name are added to it, and can change its own.                                                                                   |
+| `!smartaoe shapes`                                   | Whisper the plain shapes menu (the same as the AoEGenerator macro).                                                                                                                                |
+| `!smartaoe set [setting value]`                      | Whisper the settings card, or change a setting (GM only). `!smartaoe set reset` puts every setting back to its default.                                                                            |
+| `!smartaoe help`                                     | The same as `!smarthelp`.                                                                                                                                                                          |
+| `!smarttrigger [controlTokenID]`                     | Trigger the selected control token's AoE (or the one whose id is given) on everything inside it. Selecting one of the AoE's squares instead of the control token also works.                       |
+| `!smartquery <token_id>`                             | Trigger only the AoEs that overlap the given token's square, e.g. `!smartquery @{target\|Choose a Target\|token_id}` for start/end-of-turn effects.                                                |
+| `!smartrotateorigin cw\|ccw`                         | Move a cone's origin to the next corner/face of the caster, clockwise or anticlockwise.                                                                                                            |
+| `!smartremove`                                       | Remove all AoEs and control tokens linked to the selected token.                                                                                                                                   |
+| `!smartclearcache`                                   | Clear every AoE link stored for the campaign (tokens and drawings are left in place; settings are kept). Use only if the stored links are corrupted. The menu's button asks you to type YES first. |
+| `!smarthelp`                                         | Rebuild the GM-only **SmartAoE — Help & Reference** handout and whisper a link to it.                                                                                                              |
+| `!smartapply --args\|…`                              | Used by the chat card's apply buttons to apply damage and markers to one target. Not normally typed by hand.                                                                                       |
+| `!smartpingall <tokenID>` / `!smartpinggm <tokenID>` | Used by the results card's token pictures: ping the token and move the view there, for everyone or (on the GM layer) for the GM only. With a token selected, the id can be left out.               |
 
 ---
 
@@ -66,90 +209,90 @@ Parameters are case-insensitive. Boolean options accept `true`/`yes`/`1` (and `f
 
 ### Shape and placement
 
-| Parameter | Values | Default |
-| :-------- | :----- | :------ |
-| `--aoeType` | `line`, `square`, `circle`, `PFcircle`, `wall`, `cone[, angle]`, `PFcone`, `5econe`. Add `, float` to squares and circles to detach them from the caster. | `line` |
-| `--radius` | Number with units (`30ft`, `6u`), a bare number for pixels, or `variable` (no fixed size: the AoE reaches to wherever the control token is). | `variable` |
-| `--width` | Wall thickness, in units or pixels (`wall` only). | 1 square |
-| `--origin` | `center`, `nearest` (closest corner) or `nearest, face` (corners and sides). | `center` |
-| `--offset` | `x, y` offset of the AoE origin from the caster, in grid squares (used for effects that start away from the caster, e.g. a wall). | `0, 0` |
-| `--forceIntersection` | Snap the control token to grid intersections. | Automatic for large floating squares/circles |
-| `--minGridArea` | Fraction (0–1) of a grid square that must be covered for it to count. | `0.01` |
-| `--minTokArea` | Fraction (0–1) of a token that must be inside for it to count. | `0.01` |
-| `--instant` | Delete the control token as soon as the AoE is triggered. | `false` |
-| `--affectsCaster` | Let the caster's own token be affected. | `false` |
-| `--blockedBy` | `walls`: squares that no straight line from the point of origin can reach past a dynamic lighting wall, or a closed door or window, are left out (open doors and windows let the AoE through). `walls, spread`: the AoE also flows round corners, as far as its reach. `none`: walls are ignored. | `none` |
-| `--aoeLayer` | Layer to draw on: `objects`/`token`, `gm` or `map`. | `objects` |
-| `--selectedID` | Token or character id of the caster, when nothing is selected (e.g. called from another script). | Selected token |
-| `--playerID` | Player who may control the control token (for calls from other scripts). | Calling player |
+| Parameter             | Values                                                                                                                                                                                                                                                                                            | Default                                      |
+| :-------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------- |
+| `--aoeType`           | `line`, `square`, `circle`, `PFcircle`, `wall`, `cone[, angle]`, `PFcone`, `5econe`. Add `, float` to squares and circles to detach them from the caster.                                                                                                                                         | `line`                                       |
+| `--radius`            | Number with units (`30ft`, `6u`), a bare number for pixels, or `variable` (no fixed size: the AoE reaches to wherever the control token is).                                                                                                                                                      | `variable`                                   |
+| `--width`             | Wall thickness, in units or pixels (`wall` only).                                                                                                                                                                                                                                                 | 1 square                                     |
+| `--origin`            | `center`, `nearest` (closest corner) or `nearest, face` (corners and sides).                                                                                                                                                                                                                      | `center`                                     |
+| `--offset`            | `x, y` offset of the AoE origin from the caster, in grid squares (used for effects that start away from the caster, e.g. a wall).                                                                                                                                                                 | `0, 0`                                       |
+| `--forceIntersection` | Snap the control token to grid intersections.                                                                                                                                                                                                                                                     | Automatic for large floating squares/circles |
+| `--minGridArea`       | Fraction (0–1) of a grid square that must be covered for it to count.                                                                                                                                                                                                                             | `0.01`                                       |
+| `--minTokArea`        | Fraction (0–1) of a token that must be inside for it to count.                                                                                                                                                                                                                                    | `0.01`                                       |
+| `--instant`           | Delete the control token as soon as the AoE is triggered.                                                                                                                                                                                                                                         | `false`                                      |
+| `--affectsCaster`     | Let the caster's own token be affected.                                                                                                                                                                                                                                                           | `false`                                      |
+| `--blockedBy`         | `walls`: squares that no straight line from the point of origin can reach past a dynamic lighting wall, or a closed door or window, are left out (open doors and windows let the AoE through). `walls, spread`: the AoE also flows round corners, as far as its reach. `none`: walls are ignored. | `none`                                       |
+| `--aoeLayer`          | Layer to draw on: `objects`/`token`, `gm` or `map`.                                                                                                                                                                                                                                               | `objects`                                    |
+| `--selectedID`        | Token or character id of the caster, when nothing is selected (e.g. called from another script).                                                                                                                                                                                                  | Selected token                               |
+| `--playerID`          | Player who may control the control token (for calls from other scripts).                                                                                                                                                                                                                          | Calling player                               |
 
 ### Control token
 
-| Parameter | Values | Default |
-| :-------- | :----- | :------ |
+| Parameter          | Values                                                                                   | Default           |
+| :----------------- | :--------------------------------------------------------------------------------------- | :---------------- |
 | `--controlTokName` | Character whose default token is used, or `self` to use the caster as the control token. | `AoEControlToken` |
-| `--controlTokSize` | Control token size in squares. | `1` |
-| `--controlTokSide` | Side number for a multi-sided (rollable table) token. | Default side |
-| `--isDrawing` | Set the control token's *is drawing* flag (also set by `--forceIntersection`). | `false` |
-| `--tooltip` | Tooltip text for the control token. | None |
+| `--controlTokSize` | Control token size in squares.                                                           | `1`               |
+| `--controlTokSide` | Side number for a multi-sided (rollable table) token.                                    | Default side      |
+| `--isDrawing`      | Set the control token's _is drawing_ flag (also set by `--forceIntersection`).           | `false`           |
+| `--tooltip`        | Tooltip text for the control token.                                                      | None              |
 
 ### Appearance and sound
 
-| Parameter | Values | Default |
-| :-------- | :----- | :------ |
-| `--aoeColor` | Fill colour `#RRGGBBAA`, or `player` for the player's colour. | `#ff000050` |
-| `--aoeOutlineColor` | Outline colour `#RRGGBB`, or `player`. | `#ff0000` |
-| `--gridColor` | Grid-line colour `#RRGGBBAA` (alpha `00` hides the lines). | `#000000` |
-| `--outlineOnly` | Draw only the outline, without a fill. | `false` |
-| `--fx` | Roll20 effect `<type>-<colour>` (e.g. `burn-fire`) spawned on each affected square when triggered. | None |
-| `--spawnSound`, `--moveSound`, `--triggerSound`, `--deleteSound` | Jukebox track names played on spawn, move, trigger and delete. | None |
-| `--turnorder` | `name, value, formula, linked` — add a turn-order entry, optionally linked to the control token. | Linked |
+| Parameter                                                        | Values                                                                                             | Default     |
+| :--------------------------------------------------------------- | :------------------------------------------------------------------------------------------------- | :---------- |
+| `--aoeColor`                                                     | Fill colour `#RRGGBBAA`, or `player` for the player's colour.                                      | `#ff000050` |
+| `--aoeOutlineColor`                                              | Outline colour `#RRGGBB`, or `player`.                                                             | `#ff0000`   |
+| `--gridColor`                                                    | Grid-line colour `#RRGGBBAA` (alpha `00` hides the lines).                                         | `#000000`   |
+| `--outlineOnly`                                                  | Draw only the outline, without a fill.                                                             | `false`     |
+| `--fx`                                                           | Roll20 effect `<type>-<colour>` (e.g. `burn-fire`) spawned on each affected square when triggered. | None        |
+| `--spawnSound`, `--moveSound`, `--triggerSound`, `--deleteSound` | Jukebox track names played on spawn, move, trigger and delete.                                     | None        |
+| `--turnorder`                                                    | `name, value, formula, linked` — add a turn-order entry, optionally linked to the control token.   | Linked      |
 
 ### Saves
 
-| Parameter | Values | Default |
-| :-------- | :----- | :------ |
-| `--dc` | Save DC; a roll equal to or above it succeeds. Accepts an inline roll or attribute. | `0` |
-| `--saveFormula` | `5eSTR`, `5eDEX`, `5eCON`, `5eINT`, `5eWIS`, `5eCHA`, or a custom formula. For a roll per target use `<<…>>` instead of `[[…]]` and `a{…}` instead of `@{…}`, e.g. `<<1d20 + a{dexterity_save_bonus}>>`. | None |
-| `--noSave` | No saving throw (for healing or unavoidable effects). If neither `--saveFormula` nor `--noSave` is given, the AoE is treated as no save. | `false` |
-| `--ignore` | `attrName, value` — characters whose attribute has that value are left out of the results. | None |
+| Parameter       | Values                                                                                                                                                                                                   | Default |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| `--dc`          | Save DC; a roll equal to or above it succeeds. Accepts an inline roll or attribute.                                                                                                                      | `0`     |
+| `--saveFormula` | `5eSTR`, `5eDEX`, `5eCON`, `5eINT`, `5eWIS`, `5eCHA`, or a custom formula. For a roll per target use `<<…>>` instead of `[[…]]` and `a{…}` instead of `@{…}`, e.g. `<<1d20 + a{dexterity_save_bonus}>>`. | None    |
+| `--noSave`      | No saving throw (for healing or unavoidable effects). If neither `--saveFormula` nor `--noSave` is given, the AoE is treated as no save.                                                                 | `false` |
+| `--ignore`      | `attrName, value` — characters whose attribute has that value are left out of the results.                                                                                                               | None    |
 
 ### Damage and healing
 
-| Parameter | Values | Default |
-| :-------- | :----- | :------ |
-| `--damageFormula1`, `--damageFormula2` | A number, an inline roll (rolled once for all targets) or `<<…>>` (rolled per target). Each formula can be a number or a roll independently; formula 2 can be used on its own. Negative damage heals (a plain negative number such as `-5` is fine). | None |
-| `--damageType1`, `--damageType2` | Damage type of each formula, checked against resistances etc. | None |
-| `--damageSaveRule` | Operation applied to damage on a successful save. | `*0.5` |
-| `--bar` | Bar(s) to change, e.g. `1` or `3,1` (temporary HP in bar 3 first, then bar 1). Damage left over on one bar carries to the next; healing fills each bar to its max before moving on. | `1` |
-| `--autoApply` | Apply damage and markers immediately instead of from the chat buttons. | `false` |
-| `--resistAttr`, `--vulnerableAttr`, `--immunityAttr` | Attribute(s) listing the target's resistances, vulnerabilities and immunities. AoEs count as magical, so damage types only resisted "from nonmagical attacks" (2014 stat blocks) are ignored. | `npc_resistances`, `npc_vulnerabilities`, `npc_immunities` |
-| `--resistanceRule`, `--vulnerableRule` | Operation applied for a resistance / vulnerability. Immunity always applies `*0`. | `*0.5`, `*2` |
-| `--resource` | `attrName, cost, alias, limit` — spend a resource (e.g. a spell slot) of the caster; the AoE is blocked if there is not enough. Without a limit the value counts **down** (slots left, as on the 2014 sheet). With a limit it counts **up** (slots used) and may not pass the limit: a number, `max` (the resource's own max) or another attribute, e.g. `lvl3_slots_expended, 1, Level 3 slots, lvl3_slots_total` on the 2024 sheet. 2024-sheet spell slots (`lvlN_slots_expended`) use `lvlN_slots_total` as the limit when none is given. | Cost `1` |
+| Parameter                                            | Values                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Default                                                    |
+| :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------- |
+| `--damageFormula1`, `--damageFormula2`               | A number, an inline roll (rolled once for all targets) or `<<…>>` (rolled per target). Each formula can be a number or a roll independently; formula 2 can be used on its own. Negative damage heals (a plain negative number such as `-5` is fine).                                                                                                                                                                                                                                                                                         | None                                                       |
+| `--damageType1`, `--damageType2`                     | Damage type of each formula, checked against resistances etc.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | None                                                       |
+| `--damageSaveRule`                                   | Operation applied to damage on a successful save.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `*0.5`                                                     |
+| `--bar`                                              | Bar(s) to change, e.g. `1` or `3,1` (temporary HP in bar 3 first, then bar 1). Damage left over on one bar carries to the next; healing fills each bar to its max before moving on.                                                                                                                                                                                                                                                                                                                                                          | `1`                                                        |
+| `--autoApply`                                        | Apply damage and markers immediately instead of from the chat buttons.                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `false`                                                    |
+| `--resistAttr`, `--vulnerableAttr`, `--immunityAttr` | Attribute(s) listing the target's resistances, vulnerabilities and immunities. AoEs count as magical, so damage types only resisted "from nonmagical attacks" (2014 stat blocks) are ignored.                                                                                                                                                                                                                                                                                                                                                | `npc_resistances`, `npc_vulnerabilities`, `npc_immunities` |
+| `--resistanceRule`, `--vulnerableRule`               | Operation applied for a resistance / vulnerability. Immunity always applies `*0`.                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `*0.5`, `*2`                                               |
+| `--resource`                                         | `attrName, cost, alias, limit` — spend a resource (e.g. a spell slot) of the caster; the AoE is blocked if there is not enough. Without a limit the value counts **down** (slots left, as on the 2014 sheet). With a limit it counts **up** (slots used) and may not pass the limit: a number, `max` (the resource's own max) or another attribute, e.g. `lvl3_slots_expended, 1, Level 3 slots, lvl3_slots_total` on the 2024 sheet. 2024-sheet spell slots (`lvlN_slots_expended`) use `lvlN_slots_total` as the limit when none is given. | Cost `1`                                                   |
 
 ### Markers
 
-| Parameter | Values | Default |
-| :-------- | :----- | :------ |
-| `--conditionFail` | Marker(s) added to targets that fail their save. `@#` adds a number badge. | None |
-| `--conditionPass` | Marker(s) added to targets that pass their save. | None |
-| `--zeroHPmarker` | Marker(s) added when the last bar in `--bar` reaches 0, and removed when it is healed above 0. | None |
-| `--removeAtZero` | Remove the token from the map when the last bar in `--bar` reaches 0. | `false` |
-| `--casterCondition` | `marker` (always) or `marker, onFail` (only if at least one target fails) — added to the caster. | None |
+| Parameter           | Values                                                                                           | Default |
+| :------------------ | :----------------------------------------------------------------------------------------------- | :------ |
+| `--conditionFail`   | Marker(s) added to targets that fail their save. `@#` adds a number badge.                       | None    |
+| `--conditionPass`   | Marker(s) added to targets that pass their save.                                                 | None    |
+| `--zeroHPmarker`    | Marker(s) added when the last bar in `--bar` reaches 0, and removed when it is healed above 0.   | None    |
+| `--removeAtZero`    | Remove the token from the map when the last bar in `--bar` reaches 0.                            | `false` |
+| `--casterCondition` | `marker` (always) or `marker, onFail` (only if at least one target fails) — added to the caster. | None    |
 
 Default Roll20 markers are referenced by name (`dead`, `skull`, `red`). Custom token markers need their full `name::id` tag (TokenMod's help handout lists them).
 
 ### Chat card
 
-| Parameter | Values | Default |
-| :-------- | :----- | :------ |
-| `--title`, `--leftSub`, `--rightSub` | Card title and subtitles. | `SmartAoE` |
-| `--desc` | Description at the bottom; `%br%` makes a line break. | None |
-| `--hideNames` | Show targets as `Target_1`, `Target_2`… | `false` |
-| `--whisperAll` | Whisper the whole card (to the player who cast it). | `false` |
-| `--whisperResults` | Whisper only the save and damage results. | `false` |
-| `--chatAvatarsEnabled` | Set `false` if chat avatars are turned off, to fix the card margin. | `true` |
-| Styling | `--titleCardBackground`, `--titleFontFace`, `--titleFontColor`, `--titleFontSize`, `--titleFontLineHeight`, `--titleCardBottomBorder`, `--subtitleFontFace`, `--subtitleFontColor`, `--subtitleFontSize`, `--bodyFontFace`, `--bodyFontSize`, `--tableBGColor`, `--tableBorder`, `--tableBorderRadius`, `--tableShadow`, `--evenRowBackground`, `--oddRowBackground`, `--evenRowFontColor`, `--oddRowFontColor` | See the wiki |
+| Parameter                            | Values                                                                                                                                                                                                                                                                                                                                                                                                          | Default      |
+| :----------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------- |
+| `--title`, `--leftSub`, `--rightSub` | Card title and subtitles.                                                                                                                                                                                                                                                                                                                                                                                       | `SmartAoE`   |
+| `--desc`                             | Description at the bottom; `%br%` makes a line break.                                                                                                                                                                                                                                                                                                                                                           | None         |
+| `--hideNames`                        | Show targets as `Target_1`, `Target_2`…                                                                                                                                                                                                                                                                                                                                                                         | `false`      |
+| `--whisperAll`                       | Whisper the whole card (to the player who cast it).                                                                                                                                                                                                                                                                                                                                                             | `false`      |
+| `--whisperResults`                   | Whisper only the save and damage results.                                                                                                                                                                                                                                                                                                                                                                       | `false`      |
+| `--chatAvatarsEnabled`               | Set `false` if chat avatars are turned off, to fix the card margin.                                                                                                                                                                                                                                                                                                                                             | `true`       |
+| Styling                              | `--titleCardBackground`, `--titleFontFace`, `--titleFontColor`, `--titleFontSize`, `--titleFontLineHeight`, `--titleCardBottomBorder`, `--subtitleFontFace`, `--subtitleFontColor`, `--subtitleFontSize`, `--bodyFontFace`, `--bodyFontSize`, `--tableBGColor`, `--tableBorder`, `--tableBorderRadius`, `--tableShadow`, `--evenRowBackground`, `--oddRowBackground`, `--evenRowFontColor`, `--oddRowFontColor` | See the wiki |
 
 ---
 
@@ -241,7 +384,7 @@ When SmartAoE applies damage with a 0 HP marker, it adds the marker first and th
 `SmartAoE.ZeroHPMarkers()` returns the marker tags SmartAoE has used as `--zeroHPmarker` since the sandbox started, including those of `--instant` AoEs (which are deleted before their damage is applied):
 
 ```js
-const smartAoeZeroHpTags = (typeof SmartAoE !== 'undefined' && SmartAoE.ZeroHPMarkers) ? SmartAoE.ZeroHPMarkers() : [];
+const smartAoeZeroHpTags = typeof SmartAoE !== 'undefined' && SmartAoE.ZeroHPMarkers ? SmartAoE.ZeroHPMarkers() : [];
 ```
 
 **HealthColors** (2.4.0+) uses both: the observer hook to re-colour tokens, and `ZeroHPMarkers()` to leave the 0 HP marker to SmartAoE instead of adding its own.
@@ -257,15 +400,15 @@ SmartAoE doesn't build in one game's rule for which squares an area hits. Two se
 
 The shape and origin matter too: `5econe` is the D&D cone (a triangle as wide as it is long), `PFcircle` and `PFcone` measure with Pathfinder's alternating diagonals, and `--forceIntersection|1` puts the origin on a grid intersection (automatic for large floating squares and circles).
 
-| Rules | Settings |
-| :---- | :------- |
-| **D&D 5e 2024** — an area that covers at least half a square affects the whole square | `--minGridArea\|0.5`; cones with `--aoeType\|5econe`. |
-| **D&D 5e 2014, DMG** — the half-square rule is given for circular areas (spheres, cylinders) | `--minGridArea\|0.5` on circles; the defaults on other shapes. |
-| **D&D 5e 2014, Xanathar's template method** — a square counts if any part of it is under the template | The defaults (`0.01` / `0.01`); cones with `5econe`. |
-| **Pathfinder 1e, D&D 3.5 and Starfinder 1e** — bursts and cones start at a grid intersection, distance counts every second diagonal as two squares, and a square is in the area if its far edge is | `--aoeType\|PFcircle, float` or `PFcone` with `--forceIntersection\|1`, which tests each square's farthest corner against the radius. |
-| **Pathfinder 2e and Starfinder 2e** — bursts start at a grid corner and are measured like movement; a creature is affected if any square of its space is in the area | `PFcircle` with `--forceIntersection\|1` for bursts, `PFcone` for cones, `line` for lines; keep `--minTokArea` at `0.01`. Emanations spread from the sides of the creature's space, which SmartAoE doesn't model exactly: a `PFcircle` from a Medium creature's centre is the closest match. |
-| **Template rules where any creature the template touches is affected** | The defaults (`0.01` / `0.01`). |
-| **Rules that count a square only if its centre is in the area** | No exact setting; `--minGridArea\|0.5` is the closest for circles. |
+| Rules                                                                                                                                                                                              | Settings                                                                                                                                                                                                                                                                                     |
+| :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **D&D 5e 2024** — an area that covers at least half a square affects the whole square                                                                                                              | `--minGridArea\|0.5`; cones with `--aoeType\|5econe`.                                                                                                                                                                                                                                        |
+| **D&D 5e 2014, DMG** — the half-square rule is given for circular areas (spheres, cylinders)                                                                                                       | `--minGridArea\|0.5` on circles; the defaults on other shapes.                                                                                                                                                                                                                               |
+| **D&D 5e 2014, Xanathar's template method** — a square counts if any part of it is under the template                                                                                              | The defaults (`0.01` / `0.01`); cones with `5econe`.                                                                                                                                                                                                                                         |
+| **Pathfinder 1e, D&D 3.5 and Starfinder 1e** — bursts and cones start at a grid intersection, distance counts every second diagonal as two squares, and a square is in the area if its far edge is | `--aoeType\|PFcircle, float` or `PFcone` with `--forceIntersection\|1`, which tests each square's farthest corner against the radius.                                                                                                                                                        |
+| **Pathfinder 2e and Starfinder 2e** — bursts start at a grid corner and are measured like movement; a creature is affected if any square of its space is in the area                               | `PFcircle` with `--forceIntersection\|1` for bursts, `PFcone` for cones, `line` for lines; keep `--minTokArea` at `0.01`. Emanations spread from the sides of the creature's space, which SmartAoE doesn't model exactly: a `PFcircle` from a Medium creature's centre is the closest match. |
+| **Template rules where any creature the template touches is affected**                                                                                                                             | The defaults (`0.01` / `0.01`).                                                                                                                                                                                                                                                              |
+| **Rules that count a square only if its centre is in the area**                                                                                                                                    | No exact setting; `--minGridArea\|0.5` is the closest for circles.                                                                                                                                                                                                                           |
 
 **The drawn squares are the ruling.** SmartAoE works out how much of each square the shape covers and draws only the squares that count, so there is no template edge to judge by eye, whichever rule you use.
 
@@ -282,7 +425,7 @@ SmartAoE's saves, damage and markers work in Jumpgate games, but there is a know
 Workarounds reported on the forums:
 
 - **Draw the AoE on the map layer:** add `--aoeLayer|map` to your `!smartaoe` macros. The squares then sit below all tokens. Players confirmed this works for circles and lines ([forum thread](https://app.roll20.net/forum/post/12349884/smartaoe-controltoken-spawns-behind-its-colored-squares)). In a legacy (non-Jumpgate) game, test it first: the AoE may end up behind the map image.
-- **Refresh the browser**, or select the squares and use *To Back*, after the AoE is placed.
+- **Refresh the browser**, or select the squares and use _To Back_, after the AoE is placed.
 - **Triggering:** clicking the control token often selects one of the squares on top of it instead. `!smarttrigger` (and the **Trigger-ALL** token action) now accepts that: a selected square triggers its own AoE.
 
 ### D&D 2024 (Beacon) sheets
@@ -290,7 +433,7 @@ Workarounds reported on the forums:
 The 2024 (Beacon) D&D sheet doesn't store its data as attribute objects. When SmartAoE can't find an attribute the 2014 way, it reads the sheet with Roll20's `getSheetItem`, then tries the custom-attribute form `user.<name>`. This covers `--resource`, `a{…}` references in `--saveFormula` (and the `5eSTR`…`5eCHA` shorthands), `--resistAttr` / `--vulnerableAttr` / `--immunityAttr` and `--ignore`. A 2024 character can also carry leftover attribute objects with the same names (for example after a 2014 character is moved to the 2024 sheet, or when another mod creates them); an empty one is skipped and the sheet's value is used.
 
 - Use the **Mod Script Sandbox v1.5** (the current default). On v1.0, `getSheetItem` can't see Beacon values.
-- **Spell slots count up on the 2024 sheet.** `lvl3_slots_expended` holds slots *used* (on the 2014 sheet it holds slots left). From 1.0.1, `--resource|lvl3_slots_expended` on a 2024 sheet counts up to `lvl3_slots_total` automatically; you can also give the limit yourself: `--resource|lvl3_slots_expended, 1, Level 3 slots, lvl3_slots_total`.
+- **Spell slots count up on the 2024 sheet.** `lvl3_slots_expended` holds slots _used_ (on the 2014 sheet it holds slots left). From 1.0.1, `--resource|lvl3_slots_expended` on a 2024 sheet counts up to `lvl3_slots_total` automatically; you can also give the limit yourself: `--resource|lvl3_slots_expended, 1, Level 3 slots, lvl3_slots_total`.
 - A `--resource` on a Beacon sheet is spent with `setSheetItem`. If the sheet doesn't let scripts change that value, the AoE isn't created and the GM is told why.
 - From 1.0.1, 5e Magic Resistance (save rolled twice, shown as **A**) is detected on 2024 sheets from a feature named Magic Resistance. Text elsewhere on the sheet, such as an item's description, doesn't count.
 - The names must exist on the 2024 sheet. If a value still comes out empty, check the name with a chat roll such as `[[@{selected|dexterity_save_bonus}]]`.
@@ -315,7 +458,8 @@ The 2024 (Beacon) D&D sheet doesn't store its data as attribute objects. When Sm
 ## Development
 
 - The code follows conventions such as: `'use strict'`, section headers, a JSDoc block on every function, one handler per chat command (see `COMMAND_HANDLERS`), and Prettier formatting with the bundled `.prettierrc`.
-- Run through [TESTING.md](TESTING.md) in a live game before a release, and copy the root `SmartAoE.js` into the matching version folder (e.g. `1.0.0/`).
+- `npm run build` builds `SmartAoE.js` from `src/` and the same file into the version folder (e.g. `1.1.0/`); `npm test` runs the Node tests (a Roll20 stub with recorded golden scenarios). The text of every message is in `src/locales/locale/en-US.js`; `node scripts/check-locale.mjs` checks the other languages against it, and `tests/locales.test.mjs` checks the translations' words. See [DEVELOPERS.md](DEVELOPERS.md) and [MOD_FILE_MAP.md](MOD_FILE_MAP.md).
+- Run through [TESTING.md](TESTING.md) in a live game before a release.
 
 ---
 

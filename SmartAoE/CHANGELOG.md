@@ -1,9 +1,48 @@
-# SmartAoE Changelog
+# Changelog
 
-All notable changes to this project will be documented in this file.  
-Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Dates for 0.25–0.30 are the dates each version was added to the Roll20 One-Click repository.
+All notable changes to this project will be documented in this file.
 
-## [1.0.3] – 2026-11-02
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Dates for 0.25–0.30 are the dates each version was added to the Roll20 One-Click repository.
+
+## [1.1.0] - 2026-12-13
+
+SmartAoE gets spell templates for common area spells, the house look shared by MidNiteShadow7's Mods, settings, a menu and 24 languages.
+
+### Added
+
+- **Spell templates.** Ready-made shapes for common area spells and attacks from the 2014 and 2024 _Player's Handbooks_ and _Tasha's Cauldron of Everything_ (names, shapes and sizes only; you add the save, damage and markers). `!smartaoe spells` whispers a menu (`2014`, `2024`, `tce` or `all` for another list), `!smartaoe spell <name> [--param|value …]` draws one for the selected token with your own parameters after it, and `!smartaoe spells macro` makes an **AoESpells** macro that opens the menu. Areas that last, such as _Spirit Guardians_ or _Cloudkill_, keep their control token for Trigger-Target; the others are removed once triggered.
+- **Settings** (`!smartaoe set`, or the Mod's page in the API Scripts screen): **Language**, **Spell rules** (which _Player's Handbook_ the templates follow: its list, the sizes that changed, such as _Sleep_, and the grid rule) and **Show the ready message at load**.
+- **`!smartaoe menu`**: spell templates, the plain shapes menu (`!smartaoe shapes`, the same shapes as the AoEGenerator macro, as a card of equal buttons in your language), Help and Settings, and for the GM a button to make the AoESpells macro and one to clear the AoE links (it asks you to type YES).
+- **A welcome card** the first time SmartAoE starts, and an optional **ready card** at every start with Menu, Help, Settings and Hide at load buttons. It is off by default.
+- **Languages.** Menus, messages, chat cards and the Help handout can be shown in 24 languages. Click a language's code in the Help handout's Languages table to switch; the handout's name follows the language. Every translation was read through and corrected: official game terms where a translation of the rules exists, one word for each thing, natural handout paragraphs, and labels short enough that no button breaks inside a word. Each language uses the same words for token, handout and GM as MidNiteShadow7's other Mods. Spell names, typed words and `--parameters` stay in English.
+
+### Changed
+
+- **Messages and chat cards use the house style**: dark slate with light text, so they read the same in Roll20's light and dark themes, SmartAoE's orange accent and the SmartAoE icon in the card header. Problems show in a red box. The results card's `--titleCardBackground`, `--tableBGColor` and other style parameters still work.
+- **Buttons line up.** In every card and the Help handout, buttons in a grid or a column are the same width and height, whatever their label or language: long labels wrap inside the button, the settings buttons share one column, and the results card's P/F buttons fill their column. The results card's Roll, P/F and Damage columns are a little wider, taken from the name column, so their headings fit in every language.
+- **The Help handout** is rebuilt in the same style and in the chosen language, with the spell templates, settings and languages.
+- `--instant|false` now turns `--instant` off, so it can undo a template's `--instant|true`.
+- Applying damage reads each bar with `forEach` instead of a `map` whose result was thrown away.
+- A line with a fixed length no longer passes an extra, unused argument when placing its end point.
+- **The script is now built from modules** in `src/` with Rollup (`npm run build`), like the other MidNiteShadow7 Mods, with `npm test` for the Node tests. The Mod still installs as one `SmartAoE.js`. Its public API (`SmartAoE.ObserveTokenChange`, `SmartAoE.ZeroHPMarkers`) is unchanged.
+- Working variables that every function shared are now declared where they are used, so two AoEs redrawn at the same time can no longer mix up each other's squares.
+
+### Fixed
+
+- **Another AoE's control token is no longer a target.** An AoE whose caster is its own control token (`--controlTokName|self`, such as Spirit Guardians) used to list and damage a nearby AoE's reticle as if it were a creature.
+- **A drawing in the selection** (such as an earlier AoE's template) is no longer taken for the caster. SmartAoE uses the first token selected; with none it whispers to select the caster, where it used to tell everyone in chat that it could not find the caster from `--selectedID`.
+- **A plain `--aoeType|cone`** no longer whispers "Unable to determine cone width" every time. A cone with no width is a 90° cone, as documented; the warning is kept for a width that cannot be read, such as `cone, abc`.
+- **`!smartpinggm` and `!smartpingall` typed with a token selected** ping that token instead of saying "TokenID undefined does not exist". With nothing selected and no id they say what to do.
+- **`--offset` with a negative y value on a large token.** On a token bigger than one square, the y offset was moved by half the token's height in the direction of the x offset, not its own. An AoE offset straight up from a large token (`--offset|0,-2`) started half a token too low.
+- **`--controlTokName|self` with a cone, line or wall** is now refused with the "Config Error" message, as documented. The check never looked at the shape, so any floating AoE with a radius was let through and drawn around the caster.
+- **Triggering a caster with two or more AoEs** counts each AoE's cover on its own. The second AoE used to add its squares to the first one's total, so a token only partly in each could pass `--minTokArea` for the second AoE when it should not.
+- **Nothing is left behind when Roll20 will not make the AoE drawing.** The control token stayed on the map and the AoE's turn stayed in the turn tracker, although the message said the AoE was not made.
+- **An AoE that cannot be made costs nothing.** If Roll20 will not make the drawing, or the control token cannot be placed, the `--resource` (such as a spell slot) is no longer spent, the `--casterCondition` is not added and the `--spawnSound` does not play.
+- **Two AoEs cast at the same moment cannot both use a resource's last use.** The second is told there is not enough, and its AoE is not made.
+- **`!smartaoe set language` refuses built-in JavaScript names.** A word such as `constructor` used to be saved as the language, and menus and messages could then fail.
+- **Hebrew reads from right to left** in every chat card, message and results card, as it already did in the Help handout. Commands, `--parameters`, names and damage such as `12 / 6` keep their own order inside it.
+
+## [1.0.3] - 2026-11-02
 
 A crash fix from user feedback. There are no breaking changes.
 
@@ -16,16 +55,16 @@ A crash fix from user feedback. There are no breaking changes.
 - **Inline rolls lost by another Mod no longer crash SmartAoE.** SelectManager's `!forselected` sends the command on with `sendChat` but without the original message's inline rolls, so a roll such as `--damageFormula1|[[(5+?{Cast at what level?})d6]]` reached SmartAoE as `$[[0]]` with no result, and SmartAoE stopped with "Cannot read properties of undefined (reading 'total')". SmartAoE now whispers which roll has no result and suggests `<<…>>`, which SmartAoE rolls itself.
 - **An argument with no `|value`**, such as a bare `--instant`, no longer stops with "Cannot read properties of undefined (reading 'match')". It is read as an empty value.
 
-## [1.0.2] – 2026-10-31
+## [1.0.2] - 2026-10-31
 
 AoEs can stop at walls, from user feedback. There are no breaking changes.
 
 ### Added
 
 - **`--blockedBy|walls`** stops an AoE at dynamic lighting walls (Jumpgate `pathv2` and Legacy `path` drawings on the walls layer) and at closed doors and windows, so a fireball no longer reaches tokens in the next room just because they are inside its radius. A square is left out when no straight line from the point of origin reaches it past a wall, as the D&D 5e rules say; its centre and four points near its corners are tried, so a square seen through a doorway still counts. Open doors and windows let the AoE through. An origin on the caster's edge is measured from just inside the caster, so a caster standing against a wall is not blocked by it.
-- **`--blockedBy|walls, spread`** also lets the AoE flow round corners from square to square, as the 2014 *Fireball* does, as far as its reach. Without `--blockedBy`, walls are ignored as before.
+- **`--blockedBy|walls, spread`** also lets the AoE flow round corners from square to square, as the 2014 _Fireball_ does, as far as its reach. Without `--blockedBy`, walls are ignored as before.
 
-## [1.0.1] – 2026-10-28
+## [1.0.1] - 2026-10-28
 
 Further D&D 2024 (Beacon) sheet fixes from the [forum report](https://app.roll20.net/forum/post/12842711/script-update-smartaoe/?pageforid=12843906#post-12843906). There are no breaking changes.
 
@@ -45,7 +84,7 @@ Further D&D 2024 (Beacon) sheet fixes from the [forum report](https://app.roll20
 - **Resistances to nonmagical attacks no longer apply to AoEs.** The damage-type check was a plain text search, so a 2014 stat block's "bludgeoning, piercing, and slashing from nonmagical attacks" (a Gargoyle, many devils and lycanthropes) halved or cancelled a bludgeoning AoE. AoEs count as magical, as they already did for Magic Resistance, so these damage types are now ignored. Other damage types on the same line still apply.
 - **Magic Resistance is detected on 2024 sheets.** A creature with a Magic Resistance feature, such as a Yuan-ti, now rolls its save twice and keeps the higher, shown as **A** on the card, as on the 2014 sheet. The 2024 sheet keeps its features in one `store` object, which SmartAoE read as "[object Object]". Only feature names are checked, so text elsewhere on the sheet, such as an item's description, doesn't count.
 
-## [1.0.0] – 2026-10-25
+## [1.0.0] - 2026-10-25
 
 First 1.0 release: SmartAoE has been stable on the One-Click library since 0.25, so this version marks it as released. There are no breaking changes; existing macros and AoEs work as before.
 
@@ -89,6 +128,7 @@ The author's GitHub repository also has an unreleased **0.31 "Jumpgate compatibi
   - `--ignore` never matched.
 
   These now fall back to Roll20's `getSheetItem` (and `user.<name>` for custom attributes) when no legacy attribute is found, and a Beacon resource is spent with `setSheetItem`. If the sheet refuses the change, the AoE isn't created and the GM is told why. 2014-sheet games keep using the attribute objects as before. Magic Resistance detection still needs legacy attributes.
+
 - **Commands with nothing selected (or the wrong thing selected) no longer throw.** `!smarttrigger` on a token that isn't part of an AoE, `!smartquery` and `!smartrotateorigin` with nothing selected, and `!smartremove` with an unknown id now whisper what to do instead of "Cannot read properties of undefined". A target whose character no longer exists is skipped instead of breaking the whole trigger.
 - **An AoE with no `--saveFormula` and no `--noSave` no longer does nothing when triggered.** Each target sent an empty roll that Roll20 never answered, so no card was posted and no damage applied, with no error. It is now treated as no save: every target takes full damage. Found during live testing.
 - **`--noSave|false` no longer breaks saves.** The `noSave` option had no `break`, so it fell through into `saveFormula` and set the save formula to the text `false`.
@@ -96,7 +136,7 @@ The author's GitHub repository also has an unreleased **0.31 "Jumpgate compatibi
 - Names containing a backtick no longer break the chat-card apply buttons (the escape used a regular expression as the replacement text).
 - A zero-length wall segment no longer produces `NaN` distances (a lowercase `p` was used for the point `P`).
 - `applyMathRule` with an unknown operator returns the value unchanged instead of the previous call's result.
-- **`--damageFormula2` now works with plain numbers and in every combination.** A plain number in formula 2 overwrote formula 1's damage, and formula 2 was only rolled when *both* formulas were inline rolls, so a number + roll, roll + number or number + number pair silently lost formula 2. Each formula is now rolled independently, whether it is a number or a roll.
+- **`--damageFormula2` now works with plain numbers and in every combination.** A plain number in formula 2 overwrote formula 1's damage, and formula 2 was only rolled when _both_ formulas were inline rolls, so a number + roll, roll + number or number + number pair silently lost formula 2. Each formula is now rolled independently, whether it is a number or a roll.
 - **Formula 2 shows on the chat card without formula 1.** The card only showed damage when formula 1 had a result; it now shows every damage roll with a non-zero result.
 - **Negative plain-number damage (healing)**, e.g. `--damageFormula1|-5`, is now rolled as `[[0 - 5]]`, because Roll20 can't start an inline roll with a negative number. A non-numeric plain value counts as 0 instead of producing a broken `[[NaN]]` roll.
 - **Arithmetic and grouping in inline damage rolls**, e.g. `--damageFormula1|[[2*13d6]]` ([forum report](https://app.roll20.net/forum/post/11924759/help-smartaoe-refuses-to-recognise-star-as-a-multiplier-any-ideas)). libInline HTML-encodes roll expressions, and SmartAoE only decoded `[` and `]`, so the formula was re-rolled as `[[2&#42;13d6]]` and dealt `2` damage. `*`, `{…}` groups, `>`/`<` comparisons and quotes now survive.
@@ -125,13 +165,17 @@ The author's GitHub repository also has an unreleased **0.31 "Jumpgate compatibi
 - Smaller fixes: a direction between two identical points is 0 instead of `NaN`; control points at angles outside 0–360° are calculated instead of undefined; colours have every non-hex character stripped, not just the first; the collections macro is skipped with a log line if no GM is found, instead of throwing; whispers from token spawning quote the player's name; `&` used where `&&` was meant; and more variables are now local to their functions instead of shared.
 - **Startup error reporting:** if creating the default `AoEControlToken` character or `AoEGenerator` macro failed, the error handler itself threw a `ReferenceError` (`charName` was declared inside the `try` block), hiding the real error. The real error is now logged.
 
-## [0.30] – 2024-04-12
+## [0.30] - 2024-04-12
+
+A fix to the names of two default control token abilities.
 
 ### Fixed
 
 - Corrected the names of the `15ft-PF-Circle-Caster` and `20ft-PF-Circle-Caster` abilities on the default `AoEControlToken` character (previously `…-PF-PF-Circle-Caster`).
 
-## [0.29] – 2023-11-20
+## [0.29] - 2023-11-20
+
+New options for the AoE layer, the caster and an outline-only AoE.
 
 ### Added
 
@@ -140,7 +184,9 @@ The author's GitHub repository also has an unreleased **0.31 "Jumpgate compatibi
 - `--affectsCaster` — allow the caster's own token to be affected by the AoE.
 - `--outlineOnly` — draw the AoE outline without a fill.
 
-## [0.28] – 2022-11-21
+## [0.28] - 2022-11-21
+
+Sound effects, whisper options, turn order entries and control token tooltips.
 
 ### Added
 
@@ -153,7 +199,9 @@ The author's GitHub repository also has an unreleased **0.31 "Jumpgate compatibi
 
 - Bug fixes (not itemised in the release).
 
-## [0.25] – 2022-02-14
+## [0.25] - 2022-02-14
+
+First release on the Roll20 One-Click library.
 
 ### Added
 

@@ -1,0 +1,439 @@
+// Catalan text for SmartAoE (translated from en-US).
+const TRANSLATION = {
+  titles: {
+    menu: 'SmartAoE',
+    settings: 'Configuració de SmartAoE',
+    spells: 'Plantilles d’encanteri',
+    spell: '{name}',
+    macro: 'Macro de plantilles d’encanteri',
+  },
+  welcome: {
+    body: '**SmartAoE {version}** està a punt. Selecciona la fitxa del llançador i tria una plantilla d’encanteri, o obre el document d’Ajuda per veure totes les opcions.',
+  },
+  ready: {
+    body: '**SmartAoE {version}** està a punt.',
+    hint: 'Per veure una targeta breu d’inici cada vegada que s’iniciï el sandbox de l’API, activa "{setting}" a la Configuració.',
+  },
+  buttons: {
+    menu: 'Menú',
+    help: 'Ajuda',
+    settings: 'Configuració',
+    hideReady: 'Amaga en carregar',
+    spells: 'Plantilles d’encanteri',
+    generator: 'Menú de formes',
+    macro: 'Crea la macro',
+    clearCache: 'Oblida els vincles d’AoE',
+    allBooks: 'Tots els llibres',
+    rules2014: 'Llista 2014',
+    rules2024: 'Llista 2024',
+  },
+  values: {
+    on: 'Activat',
+    off: 'Desactivat',
+  },
+  menu: {
+    body: 'Primer selecciona la fitxa del llançador i després tria què vols dibuixar.',
+    tools: 'Eines',
+    clearConfirm: 'Escriu YES per oblidar tots els vincles d’AoE',
+  },
+  shapesMenu: {
+    body: 'Primer selecciona la fitxa del llançador i després tria una forma i una mida.',
+    atRange: 'A distància',
+    fromCaster: 'Des del llançador',
+    square: 'Quadrat / cub',
+    circle: 'Cercle / esfera',
+    pfCircle: 'Cercle / esfera PF',
+    line: 'Línia',
+    cone: 'Con (demana l’angle)',
+    cone5e: 'Con 5e',
+    conePF: 'Con PF',
+    variable: 'Variable',
+    size: '{size} ft',
+  },
+  settings: {
+    language: {
+      label: 'Idioma',
+      desc: 'Idioma dels menús, missatges, targetes de xat i del document d’Ajuda.',
+    },
+    spellRules: {
+      label: 'Regles d’encanteris',
+      desc: 'Quin Player’s Handbook segueixen les plantilles d’encanteri: la llista d’encanteris, les mides que han canviat i la regla de la quadrícula (2024: una casella compta quan almenys la meitat està coberta; 2014: aquesta regla només en àrees circulars).',
+      options: {
+        2014: 'Regles de 2014',
+        2024: 'Regles de 2024',
+      },
+    },
+    showReadyMessage: {
+      label: 'Mostra el missatge d’inici en carregar',
+      desc: 'Xiuxiueja al DJ una targeta breu amb els botons Menú, Ajuda i Configuració cada vegada que s’iniciï el sandbox de l’API.',
+    },
+  },
+  spells: {
+    intro:
+      'Selecciona la fitxa del llançador i fes clic en un encanteri. Els encanteris marcats amb ⟳ perduren: activa’ls per a una criatura amb Trigger-Target.',
+    listFor: 'Es mostra: {list}.',
+    lists: {
+      2014: 'Player’s Handbook de 2014 i Tasha’s',
+      2024: 'Player’s Handbook de 2024 i Tasha’s',
+      all: 'tots els llibres',
+    },
+    extra:
+      'Afegeix una tirada de salvació, dany i marcadors posant --parameters després del nom, per exemple: {example}',
+    unknown:
+      'No hi ha cap plantilla d’encanteri anomenada "{name}". Obre el menú de plantilles d’encanteri per veure la llista.',
+    macroMade:
+      'La macro {macro} està a punt: obre el menú de plantilles d’encanteri. Marca "In Bar" a la macro per mostrar-la.',
+    macroUpdated: 'S’ha actualitzat la macro {macro}.',
+    shapes: {
+      sphere: 'radi de {size} ft',
+      cube: 'cub de {size} ft',
+      cone: 'con de {size} ft',
+      line: 'línia de {size} ft',
+      wideLine: 'línia de {size} ft, {width} ft d’amplada',
+      emanation: '{size} ft al voltant del llançador',
+    },
+    books: {
+      2014: 'PHB 2014',
+      2024: 'PHB 2024',
+      tce: 'Tasha’s',
+    },
+  },
+  messages: {
+    helpLink: 'Obre el document d’ajuda de SmartAoE',
+    helpMissing: 'No s’ha pogut crear el document d’ajuda; mira la consola de l’API.',
+    cacheCleared:
+      'S’ha buidat la memòria cau de SmartAoE i s’han desvinculat totes les AoE. Les AoE que encara siguin al mapa s’han d’esborrar a mà.',
+    characterMade:
+      'SmartAoE ha creat el personatge {name} (amb una fitxa per defecte i habilitats) per fer-lo servir com a fitxa de control.',
+    macroMade:
+      'SmartAoE ha creat la macro de col·lecció {name}. Potser en voldràs retallar les opcions perquè s’adeqüin al teu sistema de joc.',
+    macroFailed: 'SmartAoE no ha pogut crear la macro de col·lecció {name}.',
+    damageApplied: 'S’han aplicat {amount} punts de dany a {name}',
+    healed: 'S’han curat {amount} punts a {name}',
+    healedMax: 'S’han curat {amount} punts a {name} (al màxim)',
+    resourceSpentUp: '{alias}: {cost} gastat(s). Ara {value} de {limit} gastats.',
+    resourceSpentDown: '{alias} reduït en {cost}. Valor actual = {value}',
+    coneWidth: 'No s’ha pogut calcular l’amplada del con, així que es fa servir un con de 90°.',
+    playerColour:
+      'No s’ha pogut fer servir el color del jugador per a {key}, així que es fa servir el color per defecte.',
+    gridlessUnits:
+      'Unitats "u" en un mapa sense quadrícula: el radi es calcula en píxels i probablement serà molt més petit del que esperes.',
+    moveFirst: 'Mou la fitxa de control de l’AoE per dibuixar l’àrea abans d’activar-la.',
+  },
+  errors: {
+    gmOnly: 'Només el DJ pot fer això.',
+    badSetting: '"{value}" no és un valor vàlid per a l’opció {key}.',
+    badSettingHint: 'Obre la Configuració i tria un valor de la llista.',
+    selectToken: 'Selecciona una fitxa o indica l’id d’una fitxa per continuar.',
+    selectCaster: 'Selecciona la fitxa del llançador, o indica’n l’id amb --selectedID.',
+    selectTokenToPing: 'Selecciona una fitxa, o indica’n l’id, per assenyalar-la.',
+    selectTokenToRotate: 'Selecciona una fitxa per continuar.',
+    selectControlToken:
+      'Selecciona una fitxa de control d’AoE (o el seu llançador) per activar-la, o indica l’id de la fitxa.',
+    notAnAoE:
+      'Aquesta fitxa no forma part de cap SmartAoE. Selecciona una fitxa de control d’AoE (o el seu llançador).',
+    noToken: 'No hi ha cap fitxa amb l’id {id}.',
+    noTokenMaybeDeleted: 'No hi ha cap fitxa amb l’id {id}. Potser s’ha esborrat, o l’id és incorrecte.',
+    apiNeedsIds: 'Quan un altre Mod crida SmartAoE, ha de passar tant --selectedID com --playerID.',
+    noOrigin:
+      'No s’ha pogut trobar el llançador a partir de --selectedID. Si s’ha passat l’id d’un personatge, comprova a quina pàgina és la cinta dels jugadors.',
+    resourceMissing: 'No s’ha trobat el recurs "{name}".',
+    resourceNotNumber: 'El valor actual de {name} no és un nombre ({value}).',
+    resourceLimit: 'No s’ha trobat el límit de {alias} ("{limit}") o no és un nombre{shown}.',
+    resourceWrite:
+      'No s’ha pogut actualitzar {alias} ("{name}") al full de personatge, així que no s’ha creat l’AoE. Pot ser que el full de personatge no deixi que els Mods el canviïn.',
+    notEnoughUp: 'No hi ha prou {alias}! {alias} gastat = {current} de {limit}, cost = {cost}',
+    notEnoughDown: 'No hi ha prou {alias}! {alias} actual = {current}, cost = {cost}',
+    createFailed: 'Roll20 no ha pogut crear el dibuix de l’AoE, així que no s’ha creat l’AoE.',
+    offMap: 'El --offset indicat deixaria la fitxa de control fora del mapa.',
+    selfShape:
+      'Només un cercle o quadrat flotant amb un radi fix pot fer servir --controlTokName|self (per exemple --aoeType|circle, float amb --radius|15ft).',
+    noControlCharacter: 'El personatge "{name}" ha de ser al diari amb una fitxa per defecte.',
+    noControlSide: 'La fitxa de control no té la cara {side} (en té {count}).',
+    noImage:
+      'No s’ha pogut trobar la imatge de la fitxa per defecte de {name}. La imatge ha d’estar pujada a la teva biblioteca de Roll20.',
+    unexpected: 'Alguna cosa ha anat malament: {message}',
+    rollsFailed: 'Alguna cosa ha anat malament en processar les tirades. Roll20 ha dit: {message}',
+    jukebox: 'No hi ha cap pista de la jukebox anomenada {name} en aquesta partida.',
+    offsetNotNumber: 'El --offset no és un nombre. Escriu-lo com --offset|x,y en caselles.',
+    offsetRange: 'El --offset és massa gran. Escriu-lo com --offset|x,y en caselles (50 com a màxim).',
+    resourceCost: 'El cost de --resource no és un nombre ({value}).',
+    turnValue: 'El valor de --turnorder no és un nombre, així que es fa servir 0.',
+    turnFormula: 'La fórmula de --turnorder no és un nombre, així que es deixa de banda.',
+    blockedBy: 'Valor de --blockedBy desconegut. Fes servir walls, "walls, spread" o none.',
+    layer: 'Valor de --aoeLayer desconegut. Fes servir objects, token, gm o map.',
+    ignore: 'Escriu --ignore com --ignore|nomAtribut,valor.',
+    unknownParameter: 'Paràmetre desconegut: --{name}.',
+    inlineRoll:
+      'La tirada en línia {index} no té resultat. Probablement un altre Mod ha reenviat aquesta ordre sense les tirades, com fa el !forselected de SelectManager. Escriu la tirada com <<fórmula>> en lloc de [[fórmula]], per exemple --damageFormula1|<<8d6>>, perquè SmartAoE la tiri ell mateix.',
+  },
+  card: {
+    target: 'Objectiu',
+    roll: 'Tir.',
+    passFail: 'E/F?',
+    damage: 'Dany',
+    dmg: 'Dany:',
+    pass: 'E',
+    fail: 'F',
+    unnamed: 'Objectiu_{n}',
+  },
+  handout: {
+    versionLabel: 'Versió',
+    subtitle: 'Ajuda i referència',
+    overview: {
+      heading: 'Visió general',
+      body: 'SmartAoE dibuixa àrees d’efecte en mapes amb quadrícula i decideix de manera coherent quines caselles i criatures hi queden dins. Pot fer les tirades de salvació, aplicar dany (amb resistències, vulnerabilitats i immunitats), afegir marcadors d’estat i publicar una targeta de resultats. Aquest document és només per al DJ i es refà cada vegada que el Mod es carrega.',
+    },
+    quickStart: {
+      heading: 'Inici ràpid',
+      steps: [
+        'Selecciona la fitxa del llançador i executa `!smartaoe menu`, després tria una plantilla d’encanteri (o executa una macro `!smartaoe` teva; la macro `AoEGenerator` xiuxiueja un menú de formes simples).',
+        'Mou la fitxa de control (el punt de mira) per apuntar; els cons i les línies van del llançador cap a ella.',
+        'Selecciona la fitxa de control i executa `!smarttrigger` (acció de fitxa Trigger-ALL). Es fan les tirades de salvació i es publica una targeta de resultats.',
+        'Amb `--autoApply|true` el dany i els marcadors s’apliquen de seguida; si no, fes servir els botons de la targeta.',
+        'Esborra la fitxa de control (o fes servir `--instant|true`) per treure l’AoE.',
+      ],
+    },
+    spells: {
+      heading: 'Plantilles d’encanteri',
+      intro:
+        'Formes ja fetes per a encanteris d’àrea i atacs habituals dels Player’s Handbook de 2014 i 2024 i del Tasha’s Cauldron of Everything. Només se’n donen el nom, la forma i la mida: afegeix la salvació, el dany i els marcadors que necessiti la teva partida com a paràmetres extra. L’opció Regles d’encanteris tria la llista i la regla de la quadrícula.',
+      usage: [
+        'Menú: `!smartaoe spells` (afegeix `2014`, `2024`, `tce` o `all` per a una altra llista), o la macro AoESpells creada amb `!smartaoe spells macro`.',
+        'Un encanteri: `!smartaoe spell fireball`, amb els teus paràmetres al darrere, per exemple `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Els encanteris marcats amb ⟳ creen una àrea que perdura: activa-la per a una criatura que hi entri o hi comenci el torn amb Trigger-Target (`!smartquery`). Els altres es treuen un cop activats.',
+        'Els cubs i les esferes floten: mou la fitxa de control per col·locar-los. Les emanacions es mouen amb el llançador.',
+      ],
+      colSpell: 'Encanteri',
+      colShape: 'Forma',
+      colBooks: 'Llibres',
+      colCommand: 'Ordre',
+    },
+    commands: {
+      heading: 'Ordres',
+      colCommand: 'Ordre',
+      colDesc: 'Descripció',
+      create: 'Crea una AoE per a la fitxa seleccionada (o --selectedID). Mira Paràmetres més avall.',
+      menu: 'Xiuxiueja el menú: plantilles d’encanteri, formes, configuració i ajuda.',
+      spells:
+        'Xiuxiueja el menú de plantilles d’encanteri; afegeix 2014, 2024, tce o all per a una altra llista, o macro per crear la macro AoESpells.',
+      spell: 'Crea l’AoE d’una plantilla d’encanteri per a la fitxa seleccionada; els paràmetres extra van al darrere.',
+      set: 'Mostra la configuració, o en canvia una opció (només el DJ).',
+      help: 'Refà aquest document d’ajuda i xiuxiueja’n un enllaç.',
+      trigger:
+        'Activa l’AoE de la fitxa de control seleccionada (o la de la fitxa amb l’id indicat) sobre tot el que hi hagi a dins. També funciona seleccionar una de les caselles de l’AoE.',
+      query:
+        'Activa només les AoE que se superposen a la casella d’una fitxa, p. ex. `!smartquery @{target|Choose a Target|token_id}` per a efectes d’inici/final de torn.',
+      rotate: 'Mou l’origen d’un con a la cantonada o cara següent del llançador.',
+      remove: 'Treu totes les AoE i les fitxes de control vinculades a la fitxa seleccionada.',
+      clearCache:
+        'Oblida tots els vincles d’AoE desats a la partida (les fitxes i els dibuixos es queden). Fes-ho servir només si els vincles estan malmesos.',
+      apply: 'La fan servir els botons Aplica de la targeta de xat. Normalment no s’escriu a mà.',
+    },
+    params: {
+      heading: 'Paràmetres de !smartaoe',
+      intro:
+        'Els paràmetres no distingeixen majúscules de minúscules. Les opcions de sí/no accepten true/yes/1 i false/no/0.',
+      colParameter: 'Paràmetre',
+      colValues: 'Valors',
+      colDefault: 'Per defecte',
+      groups: {
+        shape: 'Forma i col·locació',
+        control: 'Fitxa de control i aspecte',
+        saves: 'Salvacions, dany i marcadors',
+        card: 'Targeta de xat',
+      },
+      rows: {
+        aoeType: {
+          values:
+            'line, square, circle, PFcircle, wall, cone[, angle], PFcone, 5econe; afegeix ", float" als quadrats i cercles per deslligar-los',
+          def: 'line',
+        },
+        radius: { values: 'nombre amb unitats (30ft, 6u), nombre sol = píxels, o variable', def: 'variable' },
+        width: { values: 'gruix del mur (només wall)', def: '1 casella' },
+        origin: { values: 'center, nearest, o "nearest, face"', def: 'center' },
+        offset: {
+          values: 'desplaçament x, y de l’origen respecte al llançador, en caselles de la quadrícula',
+          def: '0, 0',
+        },
+        forceIntersection: { values: 'ajusta la fitxa de control a les interseccions de la quadrícula', def: 'auto' },
+        minArea: { values: 'fracció (0–1) d’una casella / fitxa que ha d’estar coberta', def: '0.01' },
+        instant: { values: 'esborra la fitxa de control un cop activada', def: 'false' },
+        affectsCaster: { values: 'el llançador pot quedar afectat', def: 'false' },
+        blockedBy: {
+          values: 'walls (s’atura als murs i portes tancades), "walls, spread" (també gira les cantonades) o none',
+          def: 'none',
+        },
+        aoeLayer: { values: 'objects/token, gm o map (map evita el problema de capes de Jumpgate)', def: 'objects' },
+        ids: {
+          values: 'id de la fitxa del llançador / id del jugador que el controla (per a crides d’altres Mods)',
+          def: 'selecció',
+        },
+        controlTokName: {
+          values: 'personatge del qual es fa servir la fitxa per defecte, o self',
+          def: 'AoEControlToken',
+        },
+        controlTokSize: { values: 'mida en caselles / cara d’una fitxa de diverses cares', def: '1 / per defecte' },
+        isDrawing: { values: 'indicador de dibuix de la fitxa de control / text de l’indicació', def: 'false / cap' },
+        aoeColor: { values: '#RRGGBBAA farciment / #RRGGBB contorn, o player', def: '#ff000050 / #ff0000' },
+        gridColor: {
+          values: 'color de les línies de la quadrícula (alfa 00 les amaga) / contorn sense farciment',
+          def: '#000000 / false',
+        },
+        fx: { values: 'efecte de Roll20 <tipus>-<color> a cada casella afectada', def: 'cap' },
+        sounds: { values: 'noms de pistes de la jukebox', def: 'cap' },
+        turnorder: { values: 'nom, valor, fórmula, linked', def: 'linked' },
+        dc: {
+          values: 'CD de la salvació / 5eSTR…5eCHA o una fórmula (<<…>> i a{…} es tiren per objectiu)',
+          def: '0 / cap',
+        },
+        noSave: {
+          values:
+            'sense salvació (se suposa si no hi ha --saveFormula) / nomAtribut, valor per deixar fora personatges',
+          def: 'false / cap',
+        },
+        damageFormula: {
+          values: 'nombre o tirada de cadascuna; negatiu cura; la fórmula 2 es pot fer servir sola',
+          def: 'cap',
+        },
+        damageType: { values: 'tipus de dany de cada fórmula', def: 'cap' },
+        damageSaveRule: { values: 'operació en una salvació superada', def: '*0.5' },
+        bar: {
+          values: 'barra o barres que cal canviar, p. ex. 3,1 / aplica sense els botons del xat',
+          def: '1 / false',
+        },
+        defences: {
+          values:
+            'atributs que llisten les defenses de l’objectiu; les AoE compten com a màgiques, així que s’ignoren els tipus resistits només contra atacs no màgics',
+          def: 'npc_resistances …',
+        },
+        rules: { values: 'operació per a resistència / vulnerabilitat (la immunitat és *0)', def: '*0.5 / *2' },
+        resource: {
+          values:
+            'nomAtribut, cost, àlies, límit: un recurs (p. ex. un espai d’encanteri) que gasta el llançador. Baixa fins a 0 o, amb un límit (un nombre, max o un atribut), puja fins a aquest límit. Els espais d’encanteri del full de personatge 2024 (lvlN_slots_expended) pugen fins a lvlN_slots_total sense límit',
+          def: 'cost 1',
+        },
+        conditions: { values: 'marcador(s) en una salvació fallada / superada (@# afegeix un nombre)', def: 'cap' },
+        zeroHP: { values: 'marcador quan l’última barra arriba a 0 / treu la fitxa a 0', def: 'cap / false' },
+        casterCondition: { values: 'marcador al llançador, o "marcador, onFail"', def: 'cap' },
+        cardText: { values: 'títol, subtítols i descripció de la targeta (%br% = salt de línia)', def: 'SmartAoE' },
+        hideNames: { values: 'mostra els objectius com a Target_1, Target_2…', def: 'false' },
+        whisper: { values: 'xiuxiueja tota la targeta / només els resultats', def: 'false' },
+        chatAvatars: { values: 'false si els avatars del xat estan desactivats', def: 'true' },
+        styling: {
+          values:
+            '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
+          def: 'mira el README',
+        },
+      },
+    },
+    examples: {
+      heading: 'Exemples',
+      cube: 'Cub de 20 ft que flota lliurement',
+      cone: 'Con 5e que gira al voltant del llançador',
+      fireball: 'Fireball: salvació de DES, meitat de dany, marcador de 0 PV',
+      healing: 'Curació sense salvació',
+    },
+    grid: {
+      heading: 'Regles de quadrícula per sistema de joc',
+      intro:
+        'Dues opcions decideixen quines caselles i criatures afecta una AoE: `--minGridArea` (quina part d’una casella ha d’estar coberta perquè compti) i `--minTokArea` (quina part d’una fitxa ha de ser a les caselles comptades). Totes dues valen `0.01` per defecte, així que gairebé qualsevol superposició compta. Ajusta-les a les regles de la teva partida:',
+      colRules: 'Regles',
+      colSettings: 'Opcions',
+      rows: [
+        [
+          'D&D 5e 2024: una àrea que cobreix almenys mitja casella afecta tota la casella',
+          '`--minGridArea|0.5`; cons amb `--aoeType|5econe`',
+        ],
+        [
+          'D&D 5e 2014, Dungeon Master’s Guide: la regla de mitja casella s’aplica a les àrees circulars (esferes, cilindres)',
+          '`--minGridArea|0.5` en cercles; els valors per defecte en les altres formes',
+        ],
+        [
+          'D&D 5e 2014, mètode de plantilla de Xanathar’s Guide to Everything: una casella compta si qualsevol part queda sota la plantilla',
+          'Els valors per defecte (`0.01` / `0.01`); cons amb `5econe`',
+        ],
+        [
+          'Pathfinder 1e, D&D 3.5, Starfinder 1e: les explosions i els cons comencen en una intersecció de la quadrícula, una de cada dues diagonals compta doble, i una casella és dins l’àrea si ho és la seva vora més llunyana',
+          '`--aoeType|PFcircle, float` o `PFcone` amb `--forceIntersection|1` (comprova la cantonada més llunyana de cada casella)',
+        ],
+        [
+          'Pathfinder 2e, Starfinder 2e: les explosions comencen en una cantonada de la quadrícula i es mesuren com el moviment; una criatura queda afectada si qualsevol casella del seu espai és dins l’àrea',
+          '`PFcircle` amb `--forceIntersection|1` per a explosions, `PFcone` per a cons, `line` per a línies; deixa `--minTokArea` a `0.01`. Les emanacions (des dels costats de l’espai d’una criatura) no es modelen exactament: un `PFcircle` des del centre d’una criatura Mitjana és el més proper',
+        ],
+        [
+          'Plantilles en què qualsevol criatura que toqui la plantilla queda afectada',
+          'Els valors per defecte (`0.01` / `0.01`)',
+        ],
+        [
+          'Una casella només compta si el seu centre és dins l’àrea',
+          'No hi ha cap opció exacta; `--minGridArea|0.5` és el més proper per a cercles',
+        ],
+      ],
+      ruling:
+        '**Les caselles dibuixades són les que manen.** SmartAoE calcula quina part de cada casella cobreix la forma i només dibuixa les caselles que compten, així que no cal jutjar a ull la vora de cap plantilla, sigui quina sigui la regla que facis servir.',
+      size: '**Mida de la criatura.** Són les caselles les que decideixen qui queda afectat, no la part de la criatura que cobreix l’àrea. Una fitxa queda afectada quan almenys una fracció `--minTokArea` de la seva superfície és en caselles comptades. Amb el valor per defecte `0.01`, una criatura Diminuta en una casella comptada queda afectada per petita que sigui la fitxa, i una fitxa que ocupa més d’una casella queda afectada si qualsevol part seva és en una casella comptada. Puja `--minTokArea` (p. ex. `0.5`) només si la teva taula vol que la major part de l’espai de la criatura sigui a dins.',
+      note: 'SmartAoE necessita una pàgina amb quadrícula. Només són orientacions: consulta el teu llibre de regles, ja que les taules sovint tenen regles de la casa per a les àrees d’efecte.',
+    },
+    integration: {
+      heading: 'Altres Mods',
+      body: 'Els Mods poden reaccionar als canvis de fitxes de SmartAoE amb `SmartAoE.ObserveTokenChange(fn)`, i llegir les etiquetes de marcador de 0 PV que ha fet servir amb `SmartAoE.ZeroHPMarkers()`. HealthColors fa servir totes dues coses.',
+    },
+    tips: {
+      heading: 'Consells i limitacions conegudes',
+      rows: [
+        [
+          'Capes a Jumpgate',
+          'A Jumpgate les caselles de l’AoE poden tapar les fitxes (un problema de Roll20). Afegeix `--aoeLayer|map`, o actualitza el navegador. En fer clic a la fitxa de control pot ser que se seleccioni una casella; l’activació continua funcionant.',
+        ],
+        [
+          'Quadrats i cercles units',
+          'Els quadrats i cercles de radi fix sense `float` només encaixen amb llançadors d’una casella.',
+        ],
+        [
+          'Llargada de les línies',
+          'Les línies fan servir la distància real, així que les diagonals són més curtes que si comptes caselles com a 5e. Deixa de banda `--radius` i col·loca la fitxa a mà per a un recompte exacte.',
+        ],
+        [
+          'Crides des d’altres Mods',
+          'Passa `--selectedID` i `--playerID`, o instal·la SelectManager i executa `!smconfig +playerid` una vegada.',
+        ],
+        [
+          '!forselected i tirades en línia',
+          'El `!forselected` de SelectManager descarta les tirades en línia, així que escriu les tirades com `<<…>>` en lloc de `[[…]]`, p. ex. `--damageFormula1|<<8d6>>`.',
+        ],
+        [
+          'Fulls de personatge 2024 (Beacon)',
+          'Fes servir el Mod Script Sandbox v1.5. Les salvacions, els atributs de tipus de dany, `--ignore` i `--resource` llegeixen el full de personatge 2024; els espais d’encanteri (`lvlN_slots_expended`) pugen fins a `lvlN_slots_total`. La Resistència a la màgia surt d’una aptitud amb aquest nom.',
+        ],
+        [
+          'Vincles obsolets',
+          'Si les AoE deixen de coincidir amb el mapa (p. ex. després de copiar pàgines), executa `!smartclearcache`.',
+        ],
+      ],
+    },
+    settings: {
+      heading: 'Configuració',
+      intro: 'Canvia-les amb `!smartaoe set`, o a la pàgina del Mod a la pantalla API Scripts.',
+      colKey: 'Opció',
+      colName: 'Nom',
+      colDesc: 'Descripció',
+    },
+    languages: {
+      heading: 'Idiomes',
+      body: 'Els menús, missatges, targetes de xat i aquest document de SmartAoE es poden mostrar en aquests idiomes. Els noms dels encanteris i els --parameters es queden en anglès.',
+      switch: 'Fes clic en un codi per canviar a aquell idioma.',
+      colCode: 'Codi',
+      colName: 'Idioma',
+      colNative: 'Nom original',
+    },
+    credits: {
+      heading: 'Crèdits',
+      original: 'Autor original:',
+      maintainer: 'Mantingut per',
+    },
+    footer: 'Documentació completa: wiki.roll20.net/SmartAoE',
+  },
+};
+
+export default TRANSLATION;

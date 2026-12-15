@@ -1,0 +1,6 @@
+node_modules
+package-lock.json
+
+# Written by scripts/bump-version.mjs.
+script.json
+tests/golden/

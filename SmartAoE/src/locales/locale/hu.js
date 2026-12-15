@@ -1,0 +1,424 @@
+// Hungarian text for SmartAoE (translated from en-US).
+const TRANSLATION = {
+  titles: {
+    menu: 'SmartAoE',
+    settings: 'SmartAoE-beállítások',
+    spells: 'Varázslatsablonok',
+    spell: '{name}',
+    macro: 'Varázslatsablon-makró',
+  },
+  welcome: {
+    body: 'A **SmartAoE {version}** kész. Jelöld ki a varázsló tokenjét, és válassz egy varázslatsablont, vagy nyisd meg a Súgó segédanyagot az összes lehetőségért.',
+  },
+  ready: {
+    body: 'A **SmartAoE {version}** kész.',
+    hint: 'Ha az API sandbox minden indulásakor látni szeretnél egy rövid „kész” kártyát, kapcsold be a „{setting}” beállítást.',
+  },
+  buttons: {
+    menu: 'Menü',
+    help: 'Súgó',
+    settings: 'Beállítások',
+    hideReady: 'Elrejtés betöltéskor',
+    spells: 'Varázslatok sablonjai',
+    generator: 'Alakzatmenü',
+    macro: 'Makró készítése',
+    clearCache: 'Kapcsolatok törlése',
+    allBooks: 'Minden könyv',
+    rules2014: '2014-es lista',
+    rules2024: '2024-es lista',
+  },
+  values: {
+    on: 'Be',
+    off: 'Ki',
+  },
+  menu: {
+    body: 'Először jelöld ki a varázsló tokenjét, aztán válaszd ki, mit szeretnél rajzolni.',
+    tools: 'Eszközök',
+    clearConfirm: 'Írd be: YES az összes AoE-kapcsolat elfelejtéséhez',
+  },
+  shapesMenu: {
+    body: 'Először jelöld ki a varázsló tokenjét, majd válassz formát és méretet.',
+    atRange: 'Távolról',
+    fromCaster: 'A varázslótól',
+    square: 'Négyzet / kocka',
+    circle: 'Kör / gömb',
+    pfCircle: 'PF kör / gömb',
+    line: 'Vonal',
+    cone: 'Kúp (rákérdez a szögre)',
+    cone5e: '5e kúp',
+    conePF: 'PF kúp',
+    variable: 'Változó',
+    size: '{size} láb',
+  },
+  settings: {
+    language: {
+      label: 'Nyelv',
+      desc: 'A menük, üzenetek, csevegőkártyák és a Súgó segédanyag nyelve.',
+    },
+    spellRules: {
+      label: 'Varázslatszabályok',
+      desc: 'Melyik Player’s Handbookot követik a varázslatsablonok: a varázslatlistát, a megváltozott méreteket és a rácsszabályt (2024: egy mező akkor számít, ha legalább a fele le van fedve; 2014: ez a szabály csak kör alakú területekre).',
+      options: {
+        2014: '2014-es szabályok',
+        2024: '2024-es szabályok',
+      },
+    },
+    showReadyMessage: {
+      label: 'A „kész” üzenet megjelenítése betöltéskor',
+      desc: 'Az API sandbox minden indulásakor egy rövid kártyát suttog a KM-nek Menü, Súgó és Beállítások gombokkal.',
+    },
+  },
+  spells: {
+    intro:
+      'Jelöld ki a varázsló tokenjét, majd kattints egy varázslatra. A ⟳ jelű varázslatok tartósak: egy lényre a Trigger-Target segítségével váltsd ki őket.',
+    listFor: 'Megjelenítve: {list}.',
+    lists: {
+      2014: '2014-es Player’s Handbook és Tasha’s',
+      2024: '2024-es Player’s Handbook és Tasha’s',
+      all: 'minden könyv',
+    },
+    extra:
+      'Mentődobást, sebzést és jelölőket a név után írt --parameters segítségével adhatsz hozzá, például: {example}',
+    unknown: 'Nincs „{name}” nevű varázslatsablon. Nyisd meg a varázslatsablonok menüt a listához.',
+    macroMade:
+      'A(z) {macro} makró kész: megnyitja a varázslatsablonok menüt. Jelöld be az „In Bar” opciót a makrón, hogy megjelenjen.',
+    macroUpdated: 'A(z) {macro} makró frissült.',
+    shapes: {
+      sphere: '{size} láb sugarú',
+      cube: '{size} láb élű kocka',
+      cone: '{size} láb hosszú kúp',
+      line: '{size} láb hosszú vonal',
+      wideLine: '{size} láb hosszú, {width} láb széles vonal',
+      emanation: '{size} láb a varázsló körül',
+    },
+    books: {
+      2014: 'PHB 2014',
+      2024: 'PHB 2024',
+      tce: 'Tasha’s',
+    },
+  },
+  messages: {
+    helpLink: 'A SmartAoE súgó segédanyag megnyitása',
+    helpMissing: 'Nem sikerült létrehozni a súgó segédanyagot; lásd az API konzolt.',
+    cacheCleared:
+      'A SmartAoE gyorsítótára törölve, és minden AoE kapcsolata megszűnt. A térképen maradt AoE-ket kézzel kell törölni.',
+    characterMade:
+      'A SmartAoE létrehozta a(z) {name} karaktert (alapértelmezett tokennel és képességekkel) vezérlőtokennek.',
+    macroMade:
+      'A SmartAoE létrehozta a(z) {name} gyűjtő makrót. Érdemes lehet a beállításait a játékrendszeredhez szabni.',
+    macroFailed: 'A SmartAoE nem tudta létrehozni a(z) {name} gyűjtő makrót.',
+    damageApplied: '{name}: {amount} sebzés',
+    healed: '{name}: {amount} gyógyulás',
+    healedMax: '{name}: {amount} gyógyulás (elérte a maximumot)',
+    resourceSpentUp: '{alias}: {cost} felhasználva. Most {value} / {limit} felhasználva.',
+    resourceSpentDown: '{alias}: {cost} levonva. Jelenlegi érték = {value}',
+    coneWidth: 'Nem sikerült kiszámítani a kúp szélességét, ezért 90°-os kúpot használ.',
+    playerColour: 'Nem sikerült a játékos színét használni ({key}), ezért az alapértelmezett szín marad.',
+    gridlessUnits:
+      '„u” egység rács nélküli térképen: a sugár pixelben számolódik, és valószínűleg jóval kisebb lesz a vártnál.',
+    moveFirst: 'Mozgasd az AoE vezérlőtokenjét, hogy kirajzolódjon a terület, mielőtt kiváltod.',
+  },
+  errors: {
+    gmOnly: 'Ezt csak a KM teheti meg.',
+    badSetting: '„{value}” nem érvényes érték a(z) {key} beállításhoz.',
+    badSettingHint: 'Nyisd meg a Beállításokat, és válassz egy értéket a listából.',
+    selectToken: 'A folytatáshoz jelölj ki egy tokent, vagy add meg egy token azonosítóját.',
+    selectCaster: 'Jelöld ki a varázsló tokenjét, vagy add meg az azonosítóját a --selectedID segítségével.',
+    selectTokenToPing: 'Jelölj ki egy tokent, vagy add meg az azonosítóját a pingeléshez.',
+    selectTokenToRotate: 'A folytatáshoz jelölj ki egy tokent.',
+    selectControlToken:
+      'Jelölj ki egy AoE vezérlőtokent (vagy a varázslóját) a kiváltáshoz, vagy add meg az azonosítóját.',
+    notAnAoE: 'Ez a token nem része egy SmartAoE-nek. Jelölj ki egy AoE vezérlőtokent (vagy a varázslóját).',
+    noToken: 'Nincs token ezzel az azonosítóval: {id}.',
+    noTokenMaybeDeleted: 'Nincs token ezzel az azonosítóval: {id}. Lehet, hogy törölték, vagy hibás az azonosító.',
+    apiNeedsIds: 'Ha egy másik Mod hívja a SmartAoE-t, át kell adnia a --selectedID és a --playerID értékét is.',
+    noOrigin:
+      'A --selectedID alapján nem található a varázsló. Ha karakterazonosítót adtál át, ellenőrizd, melyik oldalon van a játékosszalag.',
+    resourceMissing: 'A(z) „{name}” erőforrás nem található.',
+    resourceNotNumber: 'A(z) {name} jelenlegi értéke nem szám ({value}).',
+    resourceLimit: 'A(z) {alias} korlátja („{limit}”) nem található, vagy nem szám{shown}.',
+    resourceWrite:
+      'Nem sikerült frissíteni a(z) {alias} („{name}”) értékét a lapon, ezért az AoE nem jött létre. Lehet, hogy a lap nem engedi, hogy Modok módosítsák.',
+    notEnoughUp: 'Nincs elég {alias}! Felhasznált {alias} = {current} / {limit}, költség = {cost}',
+    notEnoughDown: 'Nincs elég {alias}! Jelenlegi {alias} = {current}, költség = {cost}',
+    createFailed: 'A Roll20 nem tudta létrehozni az AoE rajzát, ezért az AoE nem jött létre.',
+    offMap: 'A megadott --offset a térképen kívülre tenné a vezérlőtokent.',
+    selfShape:
+      'Csak rögzített sugarú lebegő kör vagy négyzet használhatja a --controlTokName|self beállítást (például --aoeType|circle, float és --radius|15ft).',
+    noControlCharacter: 'A(z) „{name}” karakternek alapértelmezett tokennel a journalban kell lennie.',
+    noControlSide: 'A vezérlőtokennek nincs {side}. oldala (ennyi van: {count}).',
+    noImage:
+      'Nem található {name} alapértelmezett tokenjének képe. A képnek a Roll20 könyvtáradba feltöltve kell lennie.',
+    unexpected: 'Valami hiba történt: {message}',
+    rollsFailed: 'Valami hiba történt a dobások feldolgozása közben. A Roll20 válasza: {message}',
+    jukebox: 'Nincs {name} nevű jukebox szám ebben a játékban.',
+    offsetNotNumber: 'A --offset nem szám. Így írd: --offset|x,y mezőkben.',
+    offsetRange: 'A --offset túl messze van. Így írd: --offset|x,y mezőkben (legfeljebb 50).',
+    resourceCost: 'A --resource költsége nem szám ({value}).',
+    turnValue: 'A --turnorder értéke nem szám, ezért 0-t használ.',
+    turnFormula: 'A --turnorder képlete nem szám, ezért kimarad.',
+    blockedBy: 'Ismeretlen --blockedBy érték. Használd: walls, "walls, spread" vagy none.',
+    layer: 'Ismeretlen --aoeLayer érték. Használd: objects, token, gm vagy map.',
+    ignore: 'A --ignore formája: --ignore|attributeName,value.',
+    unknownParameter: 'Ismeretlen paraméter: --{name}.',
+    inlineRoll:
+      'A(z) {index}. beágyazott dobásnak nincs eredménye. Valószínűleg egy másik Mod a dobások nélkül továbbította ezt a parancsot, ahogy a SelectManager !forselected parancsa teszi. Írd a dobást <<formula>> alakban [[formula]] helyett, például --damageFormula1|<<8d6>>, így a SmartAoE maga dobja.',
+  },
+  card: {
+    target: 'Célpont',
+    roll: 'Dob.',
+    passFail: 'S/B?',
+    damage: 'Sebz.',
+    dmg: 'Sebz.:',
+    pass: 'S',
+    fail: 'B',
+    unnamed: 'Célpont_{n}',
+  },
+  handout: {
+    versionLabel: 'Verzió',
+    subtitle: 'Súgó és referencia',
+    overview: {
+      heading: 'Áttekintés',
+      body: 'A SmartAoE hatásterületeket rajzol rácsos térképekre, és következetesen eldönti, mely mezők és lények vannak benne. Képes mentődobásokat dobni, sebzést alkalmazni (ellenállásokkal, sebezhetőségekkel és immunitásokkal), állapotjelölőket hozzáadni és eredménykártyát közzétenni. Ez a segédanyag csak a KM számára látható, és a Mod minden betöltésekor újraépül.',
+    },
+    quickStart: {
+      heading: 'Gyors kezdés',
+      steps: [
+        'Jelöld ki a varázsló tokenjét, és futtasd a `!smartaoe menu` parancsot, majd válassz egy varázslatsablont (vagy futtasd egy saját `!smartaoe` makródat; az `AoEGenerator` makró egyszerű alakzatok menüjét suttogja).',
+        'Mozgasd a vezérlőtokent (a célkeresztet) a célzáshoz; a kúpok és vonalak a varázslótól a vezérlőtoken felé haladnak.',
+        'Jelöld ki a vezérlőtokent, és futtasd a `!smarttrigger` parancsot (Trigger-ALL tokenművelet). A SmartAoE elvégzi a mentődobásokat, és kiír egy eredménykártyát.',
+        '`--autoApply|true` esetén a sebzés és a jelölők azonnal érvényesülnek; különben használd a kártya gombjait.',
+        'Töröld a vezérlőtokent (vagy használd a `--instant|true` paramétert) az AoE eltávolításához.',
+      ],
+    },
+    spells: {
+      heading: 'Varázslatsablonok',
+      intro:
+        'Kész alakzatok gyakori területi varázslatokhoz és támadásokhoz a 2014-es és 2024-es Player’s Handbookból és a Tasha’s Cauldron of Everythingből. Csak a név, az alak és a méret adott: a játékodhoz szükséges mentődobást, sebzést és jelölőket extra paraméterként add hozzá. A Varázslatszabályok beállítás választja ki a listát és a rácsszabályt.',
+      usage: [
+        'Menü: `!smartaoe spells` (más listához írd hozzá: `2014`, `2024`, `tce` vagy `all`), vagy a `!smartaoe spells macro` által készített AoESpells makró.',
+        'Egy varázslat: `!smartaoe spell fireball`, utána a saját paramétereiddel, például `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'A ⟳ jelű varázslatok tartós területet hoznak létre: váltsd ki egy lényre, amely belép vagy ott kezdi a körét, a Trigger-Target segítségével (`!smartquery`). A többi kiváltás után eltűnik.',
+        'A kockák és gömbök lebegnek: a vezérlőtoken mozgatásával helyezd el őket. A kisugárzások (emanations) a varázslóval együtt mozognak.',
+      ],
+      colSpell: 'Varázslat',
+      colShape: 'Alak',
+      colBooks: 'Könyvek',
+      colCommand: 'Parancs',
+    },
+    commands: {
+      heading: 'Parancsok',
+      colCommand: 'Parancs',
+      colDesc: 'Leírás',
+      create: 'AoE létrehozása a kijelölt tokenhez (vagy a --selectedID-hez). Lásd lent a Paramétereket.',
+      menu: 'A menü suttogása: varázslatsablonok, alakzatok, beállítások és súgó.',
+      spells:
+        'A varázslatsablonok menü suttogása; más listához add hozzá: 2014, 2024, tce vagy all, illetve macro az AoESpells makró elkészítéséhez.',
+      spell: 'Egy varázslatsablon AoE-jének létrehozása a kijelölt tokenhez; az extra paraméterek utána jönnek.',
+      set: 'A beállítások megjelenítése vagy egy módosítása (csak KM).',
+      help: 'Ennek a súgó segédanyagnak az újraépítése és egy rá mutató link suttogása.',
+      trigger:
+        'A kijelölt vezérlőtoken AoE-jének (vagy a megadott azonosítójúnak) kiváltása mindenre, ami benne van. Az AoE egyik mezőjének kijelölése is működik.',
+      query:
+        'Csak azokat az AoE-ket váltja ki, amelyek átfedik egy token mezőjét, pl. `!smartquery @{target|Choose a Target|token_id}` kör eleji/végi hatásokhoz.',
+      rotate: 'A kúp kiindulópontjának áthelyezése a varázsló következő sarkára vagy oldalára.',
+      remove: 'A kijelölt tokenhez kapcsolt összes AoE és vezérlőtoken eltávolítása.',
+      clearCache:
+        'A játékban tárolt összes AoE-kapcsolat elfelejtése (a tokenek és rajzok megmaradnak). Csak akkor használd, ha a kapcsolatok sérültek.',
+      apply: 'A csevegőkártya alkalmazás gombjai használják. Általában nem kézzel írjuk be.',
+    },
+    params: {
+      heading: '!smartaoe paraméterek',
+      intro:
+        'A paraméterek nem érzékenyek a kis- és nagybetűkre. Az igen/nem opciók elfogadják a true/yes/1 és false/no/0 értékeket.',
+      colParameter: 'Paraméter',
+      colValues: 'Értékek',
+      colDefault: 'Alapérték',
+      groups: {
+        shape: 'Alak és elhelyezés',
+        control: 'Vezérlőtoken és megjelenés',
+        saves: 'Mentődobások, sebzés és jelölők',
+        card: 'Csevegőkártya',
+      },
+      rows: {
+        aoeType: {
+          values:
+            'line, square, circle, PFcircle, wall, cone[, szög], PFcone, 5econe; négyzetekhez és körökhöz írd hozzá: ", float" a leválasztáshoz',
+          def: 'line',
+        },
+        radius: { values: 'szám mértékegységgel (30ft, 6u), puszta szám = pixel, vagy variable', def: 'variable' },
+        width: { values: 'falvastagság (csak wall)', def: '1 mező' },
+        origin: { values: 'center, nearest vagy "nearest, face"', def: 'center' },
+        offset: { values: 'a kiindulópont x, y eltolása a varázslótól, rácsmezőkben', def: '0, 0' },
+        forceIntersection: { values: 'a vezérlőtoken rácsmetszéspontokra illesztése', def: 'auto' },
+        minArea: { values: 'egy mező / token lefedendő hányada (0–1)', def: '0.01' },
+        instant: { values: 'a vezérlőtoken törlése kiváltás után', def: 'false' },
+        affectsCaster: { values: 'a varázslóra is hathat', def: 'false' },
+        blockedBy: {
+          values: 'walls (falaknál és zárt ajtóknál megáll), "walls, spread" (sarkok körül is szétterjed) vagy none',
+          def: 'none',
+        },
+        aoeLayer: {
+          values: 'objects/token, gm vagy map (a map elkerüli a Jumpgate rétegezési hibáját)',
+          def: 'objects',
+        },
+        ids: {
+          values: 'varázsló tokenazonosítója / irányító játékos azonosítója (más Modok hívásaihoz)',
+          def: 'kijelölés',
+        },
+        controlTokName: {
+          values: 'karakter, akinek alapértelmezett tokenje használatos, vagy self',
+          def: 'AoEControlToken',
+        },
+        controlTokSize: { values: 'méret mezőkben / többoldalú token oldala', def: '1 / alapértelmezett' },
+        isDrawing: { values: 'vezérlőtoken rajz jelzője / tooltip szöveg', def: 'false / nincs' },
+        aoeColor: { values: '#RRGGBBAA kitöltés / #RRGGBB körvonal, vagy player', def: '#ff000050 / #ff0000' },
+        gridColor: { values: 'rácsvonal színe (alpha 00 elrejti) / körvonal kitöltés nélkül', def: '#000000 / false' },
+        fx: { values: 'Roll20 effekt <típus>-<szín> minden érintett mezőn', def: 'nincs' },
+        sounds: { values: 'jukebox számok nevei', def: 'nincs' },
+        turnorder: { values: 'név, érték, képlet, linked', def: 'linked' },
+        dc: { values: 'mentődobás DC / 5eSTR…5eCHA vagy képlet (a <<…>> és a{…} célpontonként dob)', def: '0 / nincs' },
+        noSave: {
+          values:
+            'nincs mentődobás (ezt feltételezi, ha nincs --saveFormula) / attrName, value karakterek kihagyásához',
+          def: 'false / nincs',
+        },
+        damageFormula: {
+          values: 'szám vagy dobás mindegyikhez; a negatív gyógyít; a 2. képlet önmagában is használható',
+          def: 'nincs',
+        },
+        damageType: { values: 'az egyes képletek sebzéstípusa', def: 'nincs' },
+        damageSaveRule: { values: 'művelet sikeres mentődobásnál', def: '*0.5' },
+        bar: { values: 'módosítandó sáv(ok), pl. 3,1 / alkalmazás a csevegőgombok nélkül', def: '1 / false' },
+        defences: {
+          values:
+            'a célpont védelmeit felsoroló attribútumok; az AoE-k mágikusnak számítanak, ezért a csak nem mágikus támadások elleni ellenállások figyelmen kívül maradnak',
+          def: 'npc_resistances …',
+        },
+        rules: { values: 'művelet ellenállásnál / sebezhetőségnél (az immunitás *0)', def: '*0.5 / *2' },
+        resource: {
+          values:
+            'attrName, cost, alias, limit: a varázsló által elköltött erőforrás (pl. varázslathely). 0-ig számol lefelé, vagy korláttal (szám, max vagy attribútum) felfelé addig. A 2024-es lap varázslathelyei (lvlN_slots_expended) korlát nélkül is lvlN_slots_total-ig számolnak felfelé',
+          def: 'költség 1',
+        },
+        conditions: { values: 'jelölő(k) sikertelen / sikeres mentődobásnál (a @# számot ad hozzá)', def: 'nincs' },
+        zeroHP: { values: 'jelölő, amikor az utolsó sáv 0-ra ér / a token eltávolítása 0-nál', def: 'nincs / false' },
+        casterCondition: { values: 'jelölő a varázslón, vagy "marker, onFail"', def: 'nincs' },
+        cardText: { values: 'kártyacím, alcímek és leírás (%br% = sortörés)', def: 'SmartAoE' },
+        hideNames: { values: 'célpontok megjelenítése így: Target_1, Target_2…', def: 'false' },
+        whisper: { values: 'az egész kártya / csak az eredmények suttogása', def: 'false' },
+        chatAvatars: { values: 'false, ha a csevegő avatarjai ki vannak kapcsolva', def: 'true' },
+        styling: {
+          values:
+            '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
+          def: 'lásd README',
+        },
+      },
+    },
+    examples: {
+      heading: 'Példák',
+      cube: 'Szabadon lebegő, 20 láb élű kocka',
+      cone: 'A varázsló körül forduló 5e kúp',
+      fireball: 'Fireball: Ügyesség-mentődobás, fél sebzés, jelölő 0 ÉP-nál',
+      healing: 'Gyógyítás mentődobás nélkül',
+    },
+    grid: {
+      heading: 'Rácsszabályok játékrendszerenként',
+      intro:
+        'Két beállítás dönti el, mely mezőket és lényeket éri egy AoE: a `--minGridArea` (egy mező mekkora részét kell lefedni, hogy számítson) és a `--minTokArea` (egy token mekkora részének kell a számító mezőkben lennie). Mindkettő alapértéke `0.01`, így szinte bármilyen átfedés számít. Állítsd be őket a játékod szabályai szerint:',
+      colRules: 'Szabályok',
+      colSettings: 'Beállítások',
+      rows: [
+        [
+          'D&D 5e 2024: a mező legalább felét lefedő terület az egész mezőre hat',
+          '`--minGridArea|0.5`; kúpok: `--aoeType|5econe`',
+        ],
+        [
+          'D&D 5e 2014, DMG: a félmezős szabály kör alakú területekre (gömbök, hengerek) vonatkozik',
+          '`--minGridArea|0.5` köröknél; a többi alakzatnál az alapértékek',
+        ],
+        [
+          'D&D 5e 2014, a Xanathar’s sablonmódszere: egy mező számít, ha bármely része a sablon alatt van',
+          'Az alapértékek (`0.01` / `0.01`); kúpok: `5econe`',
+        ],
+        [
+          'Pathfinder 1e, D&D 3.5, Starfinder 1e: a kitörések és kúpok rácsmetszéspontból indulnak, minden második átló duplán számít, és egy mező a területen van, ha a túlsó széle ott van',
+          '`--aoeType|PFcircle, float` vagy `PFcone` a `--forceIntersection|1` beállítással (minden mező legtávolabbi sarkát vizsgálja)',
+        ],
+        [
+          'Pathfinder 2e, Starfinder 2e: a kitörések rácssarokból indulnak, és úgy mérjük őket, mint a mozgást; egy lényt akkor ér, ha a helyének bármely mezője a területen van',
+          '`PFcircle` a `--forceIntersection|1` beállítással kitörésekhez, `PFcone` kúpokhoz, `line` vonalakhoz; a `--minTokArea` maradjon `0.01`. A kisugárzások (egy lény helyének oldalairól) nincsenek pontosan modellezve: egy Közepes méretű lény közepéből induló `PFcircle` áll hozzá a legközelebb',
+        ],
+        ['Sablonok, ahol minden lényre hat, amelyhez a sablon hozzáér', 'Az alapértékek (`0.01` / `0.01`)'],
+        [
+          'Egy mező csak akkor számít, ha a közepe a területen van',
+          'Nincs pontos beállítás; köröknél a `--minGridArea|0.5` áll hozzá a legközelebb',
+        ],
+      ],
+      ruling:
+        '**A kirajzolt mezők döntenek.** A SmartAoE kiszámítja, hogy az alakzat mennyit fed le az egyes mezőkből, és csak a számító mezőket rajzolja ki, így nincs sablonszél, amit szemre kellene megítélni, bármelyik szabályt használod is.',
+      size: '**Lényméret.** A találatot a mezők döntik el, nem az, hogy a terület mennyit fed le egy lényből. Egy tokent akkor ér, ha legalább `--minTokArea` része számító mezőkben van. Az alapértelmezett `0.01` mellett egy számító mezőben lévő Apró lényt eltalál, bármilyen kicsi is a tokenje, és a több mezőre átnyúló tokent is eltalál, ha bármely része számító mezőben van. Csak akkor növeld a `--minTokArea` értékét (pl. `0.5`), ha az asztalotok azt szeretné, hogy egy lény helyének nagy része bent legyen.',
+      note: 'A SmartAoE-nek rácsos oldalra van szüksége. Ezek iránymutatások: nézd meg a szabálykönyvedet, mert az asztalok gyakran saját szabályokat használnak a hatásterületekre.',
+    },
+    integration: {
+      heading: 'Más Modok',
+      body: 'A Modok reagálhatnak a SmartAoE tokenváltozásaira a `SmartAoE.ObserveTokenChange(fn)` segítségével, és kiolvashatják az általa használt 0 ÉP-jelölők címkéit a `SmartAoE.ZeroHPMarkers()` segítségével. A HealthColors mindkettőt használja.',
+    },
+    tips: {
+      heading: 'Tippek és ismert korlátok',
+      rows: [
+        [
+          'Jumpgate rétegezés',
+          'Jumpgate-ben az AoE mezői eltakarhatják a tokeneket (Roll20 hiba). Add hozzá a `--aoeLayer|map` paramétert, vagy frissítsd a böngészőt. A vezérlőtokenre kattintva helyette egy mező jelölődhet ki; a Trigger ettől még működik.',
+        ],
+        [
+          'Csatolt négyzetek és körök',
+          'A `float` nélküli rögzített sugarú négyzetek és körök csak egymezős varázslókhoz illeszkednek.',
+        ],
+        [
+          'Vonalhosszak',
+          'A vonalak valódi távolságot használnak, ezért az átlók rövidebbek, mint az 5e rácsszámolásnál. Pontos számoláshoz hagyd el a `--radius` paramétert, és helyezd el kézzel a tokent.',
+        ],
+        [
+          'Hívás más Modokból',
+          'Add át a `--selectedID` és `--playerID` értéket, vagy telepítsd a SelectManagert, és futtasd egyszer a `!smconfig +playerid` parancsot.',
+        ],
+        [
+          '!forselected és beágyazott dobások',
+          'A SelectManager `!forselected` parancsa elhagyja a beágyazott dobásokat, ezért a dobásokat `<<…>>` alakban írd `[[…]]` helyett, pl. `--damageFormula1|<<8d6>>`.',
+        ],
+        [
+          '2024-es (Beacon) lapok',
+          'Használd a Mod Script Sandbox v1.5-öt. A mentődobások, a sebzéstípus-attribútumok, a `--ignore` és a `--resource` a 2024-es lapról olvas; a varázslathelyek (`lvlN_slots_expended`) `lvlN_slots_total`-ig számolnak. A Magic Resistance az ilyen nevű képességből jön.',
+        ],
+        [
+          'Elavult kapcsolatok',
+          'Ha az AoE-k már nem egyeznek a térképpel (pl. oldalak másolása után), futtasd a `!smartclearcache` parancsot.',
+        ],
+      ],
+    },
+    settings: {
+      heading: 'Beállítások',
+      intro: 'Ezeket a `!smartaoe set` paranccsal, vagy a Mod oldalán az API Scripts képernyőn módosíthatod.',
+      colKey: 'Beállítás',
+      colName: 'Név',
+      colDesc: 'Leírás',
+    },
+    languages: {
+      heading: 'Nyelvek',
+      body: 'A SmartAoE menüi, üzenetei, csevegőkártyái és ez a segédanyag ezeken a nyelveken jeleníthetők meg. A varázslatnevek és a --parameters angolul maradnak.',
+      switch: 'Kattints egy kódra az adott nyelvre váltáshoz.',
+      colCode: 'Kód',
+      colName: 'Nyelv',
+      colNative: 'Saját nyelvén',
+    },
+    credits: {
+      heading: 'Közreműködők',
+      original: 'Eredeti szerző:',
+      maintainer: 'Karbantartó:',
+    },
+    footer: 'Teljes dokumentáció: wiki.roll20.net/SmartAoE',
+  },
+};
+
+export default TRANSLATION;

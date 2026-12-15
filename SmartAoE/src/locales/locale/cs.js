@@ -1,0 +1,417 @@
+// Czech text for SmartAoE (translated from en-US).
+const TRANSLATION = {
+  titles: {
+    menu: 'SmartAoE',
+    settings: 'Nastavení SmartAoE',
+    spells: 'Šablony kouzel',
+    spell: '{name}',
+    macro: 'Makro šablon kouzel',
+  },
+  welcome: {
+    body: '**SmartAoE {version}** je připraven. Vyber žeton sesilatele a zvol šablonu kouzla, nebo otevři podklad s nápovědou, kde najdeš všechny možnosti.',
+  },
+  ready: {
+    body: '**SmartAoE {version}** je připraven.',
+    hint: 'Chceš-li při každém spuštění API sandboxu vidět krátkou kartu připravenosti, zapni v Nastavení „{setting}“.',
+  },
+  buttons: {
+    menu: 'Menu',
+    help: 'Nápověda',
+    settings: 'Nastavení',
+    hideReady: 'Skrýt při načtení',
+    spells: 'Šablony kouzel',
+    generator: 'Menu tvarů',
+    macro: 'Vytvořit makro',
+    clearCache: 'Smazat vazby AoE',
+    allBooks: 'Všechny knihy',
+    rules2014: 'Seznam 2014',
+    rules2024: 'Seznam 2024',
+  },
+  values: {
+    on: 'Zap.',
+    off: 'Vyp.',
+  },
+  menu: {
+    body: 'Nejdřív vyber žeton sesilatele a pak zvol, co nakreslit.',
+    tools: 'Nástroje',
+    clearConfirm: 'Napiš YES, chceš-li zapomenout všechny vazby AoE',
+  },
+  shapesMenu: {
+    body: 'Nejdřív vyber žeton sesilatele a pak zvol tvar a velikost.',
+    atRange: 'Na dálku',
+    fromCaster: 'Od sesilatele',
+    square: 'Čtverec / krychle',
+    circle: 'Kruh / koule',
+    pfCircle: 'PF kruh / koule',
+    line: 'Čára',
+    cone: 'Kužel (zeptá se na úhel)',
+    cone5e: 'Kužel 5e',
+    conePF: 'Kužel PF',
+    variable: 'Vlastní',
+    size: '{size} stop',
+  },
+  settings: {
+    language: {
+      label: 'Jazyk',
+      desc: 'Jazyk nabídek, zpráv, karet v chatu a podkladu s nápovědou.',
+    },
+    spellRules: {
+      label: 'Pravidla kouzel',
+      desc: 'Kterou Příručku hráče šablony kouzel následují: seznam kouzel, změněné velikosti a pravidlo mřížky (2024: pole se počítá, když je pokryto aspoň z poloviny; 2014: toto pravidlo jen u kruhových oblastí).',
+      options: {
+        2014: 'Pravidla 2014',
+        2024: 'Pravidla 2024',
+      },
+    },
+    showReadyMessage: {
+      label: 'Zobrazit zprávu o připravenosti při načtení',
+      desc: 'Pošeptá PJ krátkou kartu s tlačítky Menu, Nápověda a Nastavení při každém spuštění API sandboxu.',
+    },
+  },
+  spells: {
+    intro:
+      'Vyber žeton sesilatele a klikni na kouzlo. Kouzla označená ⟳ trvají: spouštěj je pro tvora pomocí Trigger-Target.',
+    listFor: 'Zobrazeno: {list}.',
+    lists: {
+      2014: 'Příručka hráče 2014 a Tasha’s',
+      2024: 'Příručka hráče 2024 a Tasha’s',
+      all: 'všechny knihy',
+    },
+    extra: 'Záchranný hod, zranění a značky přidáš, když za název napíšeš --parameters, například: {example}',
+    unknown: 'Šablona kouzla „{name}“ neexistuje. Otevři menu šablon kouzel a podívej se na seznam.',
+    macroMade: 'Makro {macro} je připraveno: otevírá menu šablon kouzel. Zaškrtni u makra „In Bar“, aby se zobrazilo.',
+    macroUpdated: 'Makro {macro} bylo aktualizováno.',
+    shapes: {
+      sphere: 'poloměr {size} stop',
+      cube: 'krychle {size} stop',
+      cone: 'kužel {size} stop',
+      line: 'čára {size} stop',
+      wideLine: 'čára {size} stop, šířka {width} stop',
+      emanation: '{size} stop kolem sesilatele',
+    },
+    books: {
+      2014: 'PHB 2014',
+      2024: 'PHB 2024',
+      tce: 'Tasha’s',
+    },
+  },
+  messages: {
+    helpLink: 'Otevřít podklad s nápovědou SmartAoE',
+    helpMissing: 'Podklad s nápovědou se nepodařilo vytvořit; viz konzole API.',
+    cacheCleared:
+      'Mezipaměť SmartAoE byla vymazána a všechny AoE byly odpojeny. AoE, které zůstaly na mapě, je třeba smazat ručně.',
+    characterMade: 'SmartAoE vytvořil postavu {name} (výchozí žeton a schopnosti), která slouží jako ovládací žeton.',
+    macroMade: 'SmartAoE vytvořil sběrné makro {name}. Možná budeš chtít jeho volby zúžit pro svůj herní systém.',
+    macroFailed: 'SmartAoE nemohl vytvořit sběrné makro {name}.',
+    damageApplied: '{name}: uděleno zranění {amount}',
+    healed: '{name}: vyléčeno {amount}',
+    healedMax: '{name}: vyléčeno {amount} (na maximum)',
+    resourceSpentUp: '{alias}: použito {cost}. Nyní použito {value} z {limit}.',
+    resourceSpentDown: '{alias} sníženo o {cost}. Současná hodnota = {value}',
+    coneWidth: 'Šířku kuželu nebylo možné zjistit, proto je použit kužel 90°.',
+    playerColour: 'Barvu hráče pro {key} nebylo možné použít, proto je použita výchozí barva.',
+    gridlessUnits:
+      'Jednotky „u“ na mapě bez mřížky: poloměr se počítá v pixelech a nejspíš bude mnohem menší, než čekáš.',
+    moveFirst: 'Než AoE spustíš, posuň jeho ovládací žeton, aby se oblast nakreslila.',
+  },
+  errors: {
+    gmOnly: 'To může udělat jen PJ.',
+    badSetting: '„{value}“ není hodnota pro nastavení {key}.',
+    badSettingHint: 'Otevři Nastavení a vyber hodnotu ze seznamu.',
+    selectToken: 'Pro pokračování vyber žeton nebo zadej id žetonu.',
+    selectCaster: 'Vyber žeton sesilatele, nebo zadej jeho id pomocí --selectedID.',
+    selectTokenToPing: 'Vyber žeton nebo zadej jeho id, abys ho označil na mapě.',
+    selectTokenToRotate: 'Pro pokračování vyber žeton.',
+    selectControlToken: 'Vyber ovládací žeton AoE (nebo jeho sesilatele), který chceš spustit, nebo zadej id žetonu.',
+    notAnAoE: 'Tento žeton nepatří k žádnému SmartAoE. Vyber ovládací žeton AoE (nebo jeho sesilatele).',
+    noToken: 'Žeton s id {id} neexistuje.',
+    noTokenMaybeDeleted: 'Žeton s id {id} neexistuje. Možná byl smazán, nebo je id špatně.',
+    apiNeedsIds: 'Když SmartAoE volá jiný Mod, musí předat --selectedID i --playerID.',
+    noOrigin:
+      'Sesilatele z --selectedID se nepodařilo najít. Pokud bylo předáno id postavy, zkontroluj, na které stránce je pruh hráčů.',
+    resourceMissing: 'Zdroj „{name}“ nebyl nalezen.',
+    resourceNotNumber: 'Současná hodnota {name} není číslo ({value}).',
+    resourceLimit: 'Limit pro {alias} („{limit}“) nebyl nalezen nebo není číslo{shown}.',
+    resourceWrite:
+      '{alias} („{name}“) se na deníku postavy nepodařilo aktualizovat, proto AoE nebylo vytvořeno. Deník možná Modům změnu nedovolí.',
+    notEnoughUp: 'Nedostatek {alias}! Použito {alias} = {current} z {limit}, cena = {cost}',
+    notEnoughDown: 'Nedostatek {alias}! Současně {alias} = {current}, cena = {cost}',
+    createFailed: 'Roll20 nemohl vytvořit kresbu AoE, proto AoE nebylo vytvořeno.',
+    offMap: 'Zadaný --offset by umístil ovládací žeton mimo mapu.',
+    selfShape:
+      'Jen plovoucí kruh nebo čtverec s pevným poloměrem může použít --controlTokName|self (například --aoeType|circle, float s --radius|15ft).',
+    noControlCharacter: 'Postava „{name}“ musí být v Journalu a mít výchozí žeton.',
+    noControlSide: 'Ovládací žeton nemá stranu {side} (má jich {count}).',
+    noImage: 'Obrázek výchozího žetonu postavy {name} nebyl nalezen. Obrázek musí být nahraný do tvé knihovny Roll20.',
+    unexpected: 'Něco se pokazilo: {message}',
+    rollsFailed: 'Při zpracování hodů se něco pokazilo. Roll20 hlásí: {message}',
+    jukebox: 'V této hře není žádná skladba jukeboxu s názvem {name}.',
+    offsetNotNumber: '--offset není číslo. Zapiš ho jako --offset|x,y v polích.',
+    offsetRange: '--offset je příliš daleko. Zapiš ho jako --offset|x,y v polích (nejvýše 50).',
+    resourceCost: 'Cena --resource není číslo ({value}).',
+    turnValue: 'Hodnota --turnorder není číslo, proto je použita 0.',
+    turnFormula: 'Vzorec --turnorder není číslo, proto je vynechán.',
+    blockedBy: 'Neznámá hodnota --blockedBy. Použij walls, „walls, spread“ nebo none.',
+    layer: 'Neznámá hodnota --aoeLayer. Použij objects, token, gm nebo map.',
+    ignore: 'Zapiš --ignore jako --ignore|attributeName,value.',
+    unknownParameter: 'Neznámý parametr: --{name}.',
+    inlineRoll:
+      'Vložený hod {index} nemá výsledek. Jiný Mod nejspíš poslal tento příkaz dál bez jeho hodů, jako to dělá !forselected ze SelectManager. Zapiš hod jako <<formula>> místo [[formula]], například --damageFormula1|<<8d6>>, aby si ho SmartAoE hodil sám.',
+  },
+  card: {
+    target: 'Cíl',
+    roll: 'Hod',
+    passFail: 'Ú/N?',
+    damage: 'Zran.',
+    dmg: 'Zr.:',
+    pass: 'Ú',
+    fail: 'N',
+    unnamed: 'Cíl_{n}',
+  },
+  handout: {
+    versionLabel: 'Verze',
+    subtitle: 'Nápověda a přehled',
+    overview: {
+      heading: 'Přehled',
+      body: 'SmartAoE kreslí oblasti účinku na mapách s mřížkou a jednotně určuje, která pole a kteří tvorové jsou uvnitř. Umí házet záchranné hody, udělovat zranění (s odolnostmi, zranitelnostmi a imunitami), přidávat značky stavů a zveřejnit kartu s výsledky. Tento podklad vidí jen PJ a při každém načtení Modu se vytvoří znovu.',
+    },
+    quickStart: {
+      heading: 'Rychlý start',
+      steps: [
+        'Vyber žeton sesilatele a spusť `!smartaoe menu`, pak zvol šablonu kouzla (nebo spusť vlastní makro `!smartaoe`; makro `AoEGenerator` pošeptá menu jednoduchých tvarů).',
+        'Míř posouváním ovládacího žetonu (zaměřovače); kužely a čáry vedou od sesilatele k němu.',
+        'Vyber ovládací žeton a spusť `!smarttrigger` (akce žetonu Trigger-ALL). Provedou se záchranné hody a zveřejní se karta s výsledky.',
+        'S `--autoApply|true` se zranění a značky použijí hned; jinak použij tlačítka na kartě.',
+        'AoE odstraníš smazáním ovládacího žetonu (nebo použij `--instant|true`).',
+      ],
+    },
+    spells: {
+      heading: 'Šablony kouzel',
+      intro:
+        'Hotové tvary pro běžná plošná kouzla a útoky z Příručky hráče 2014 a 2024 a z Tasha’s Cauldron of Everything. Uvedeny jsou jen název, tvar a velikost: záchranný hod, zranění a značky, které tvá hra potřebuje, přidej jako další parametry. Nastavení Pravidla kouzel volí seznam a pravidlo mřížky.',
+      usage: [
+        'Menu: `!smartaoe spells` (pro jiný seznam přidej `2014`, `2024`, `tce` nebo `all`), nebo makro AoESpells vytvořené příkazem `!smartaoe spells macro`.',
+        'Jedno kouzlo: `!smartaoe spell fireball`, s vlastními parametry za ním, například `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Kouzla označená ⟳ vytvářejí trvající oblast: spouštěj ji pro tvora, který do ní vstoupí nebo v ní začne tah, pomocí Trigger-Target (`!smartquery`). Ostatní po spuštění zmizí.',
+        'Krychle a koule plovou: umísti je posunutím ovládacího žetonu. Emanace se pohybují se sesilatelem.',
+      ],
+      colSpell: 'Kouzlo',
+      colShape: 'Tvar',
+      colBooks: 'Knihy',
+      colCommand: 'Příkaz',
+    },
+    commands: {
+      heading: 'Příkazy',
+      colCommand: 'Příkaz',
+      colDesc: 'Popis',
+      create: 'Vytvoří AoE pro vybraný žeton (nebo --selectedID). Viz Parametry níže.',
+      menu: 'Pošeptá menu: šablony kouzel, tvary, nastavení a nápověda.',
+      spells:
+        'Pošeptá menu šablon kouzel; pro jiný seznam přidej 2014, 2024, tce nebo all, nebo macro pro vytvoření makra AoESpells.',
+      spell: 'Vytvoří AoE jedné šablony kouzla pro vybraný žeton; další parametry se přidávají za ni.',
+      set: 'Zobrazí nastavení nebo jedno změní (jen PJ).',
+      help: 'Znovu vytvoří tento podklad s nápovědou a pošeptá na něj odkaz.',
+      trigger:
+        'Spustí AoE vybraného ovládacího žetonu (nebo toho se zadaným id) na všechno uvnitř. Funguje i výběr jednoho z polí AoE.',
+      query:
+        'Spustí jen ta AoE, která překrývají pole žetonu, např. `!smartquery @{target|Choose a Target|token_id}` pro efekty na začátku/konci tahu.',
+      rotate: 'Přesune počátek kuželu na další roh nebo stranu sesilatele.',
+      remove: 'Odstraní všechna AoE a ovládací žetony propojené s vybraným žetonem.',
+      clearCache:
+        'Zapomene všechny uložené vazby AoE ve hře (žetony a kresby zůstanou). Použij jen při poškozených vazbách.',
+      apply: 'Používají ho tlačítka pro použití na kartě v chatu. Ručně se obvykle nezadává.',
+    },
+    params: {
+      heading: 'Parametry !smartaoe',
+      intro: 'U parametrů nezáleží na velikosti písmen. Volby ano/ne přijímají true/yes/1 a false/no/0.',
+      colParameter: 'Parametr',
+      colValues: 'Hodnoty',
+      colDefault: 'Výchozí',
+      groups: {
+        shape: 'Tvar a umístění',
+        control: 'Ovládací žeton a vzhled',
+        saves: 'Záchranné hody, zranění a značky',
+        card: 'Karta v chatu',
+      },
+      rows: {
+        aoeType: {
+          values:
+            'line, square, circle, PFcircle, wall, cone[, úhel], PFcone, 5econe; přidej „, float“ ke čtvercům a kruhům, aby se odpojily',
+          def: 'line',
+        },
+        radius: { values: 'číslo s jednotkami (30ft, 6u), samotné číslo = pixely, nebo variable', def: 'variable' },
+        width: { values: 'tloušťka zdi (jen wall)', def: '1 pole' },
+        origin: { values: 'center, nearest nebo „nearest, face“', def: 'center' },
+        offset: { values: 'posun x, y počátku od sesilatele v polích mřížky', def: '0, 0' },
+        forceIntersection: { values: 'přichytit ovládací žeton k průsečíkům mřížky', def: 'auto' },
+        minArea: { values: 'podíl (0–1) pole / žetonu, který musí být pokryt', def: '0.01' },
+        instant: { values: 'po spuštění smazat ovládací žeton', def: 'false' },
+        affectsCaster: { values: 'účinek může zasáhnout i sesilatele', def: 'false' },
+        blockedBy: {
+          values: 'walls (zastaví se o zdi a zavřené dveře), „walls, spread“ (navíc obtéká rohy) nebo none',
+          def: 'none',
+        },
+        aoeLayer: { values: 'objects/token, gm nebo map (map obchází problém vrstev v Jumpgate)', def: 'objects' },
+        ids: {
+          values: 'id žetonu sesilatele / id ovládajícího hráče (pro volání z jiných Modů)',
+          def: 'výběr',
+        },
+        controlTokName: { values: 'postava, jejíž výchozí žeton se použije, nebo self', def: 'AoEControlToken' },
+        controlTokSize: { values: 'velikost v polích / strana vícestranného žetonu', def: '1 / výchozí' },
+        isDrawing: { values: 'příznak kresby ovládacího žetonu / text nápovědy', def: 'false / žádný' },
+        aoeColor: { values: '#RRGGBBAA výplň / #RRGGBB obrys, nebo player', def: '#ff000050 / #ff0000' },
+        gridColor: { values: 'barva čar mřížky (alfa 00 skryje) / obrys bez výplně', def: '#000000 / false' },
+        fx: { values: 'efekt Roll20 <typ>-<barva> na každém zasaženém poli', def: 'žádný' },
+        sounds: { values: 'názvy skladeb jukeboxu', def: 'žádné' },
+        turnorder: { values: 'name, value, formula, linked', def: 'linked' },
+        dc: {
+          values: 'SO záchranného hodu / 5eSTR…5eCHA nebo vzorec (<<…>> a a{…} se hází pro každý cíl)',
+          def: '0 / žádný',
+        },
+        noSave: {
+          values:
+            'bez záchranného hodu (předpokládá se, když chybí --saveFormula) / attrName, value pro vynechání postav',
+          def: 'false / žádný',
+        },
+        damageFormula: {
+          values: 'číslo nebo hod pro každý; záporná hodnota léčí; vzorec 2 lze použít samostatně',
+          def: 'žádný',
+        },
+        damageType: { values: 'typ zranění každého vzorce', def: 'žádný' },
+        damageSaveRule: { values: 'operace při úspěšném záchranném hodu', def: '*0.5' },
+        bar: { values: 'ukazatel(e) ke změně, např. 3,1 / použít bez tlačítek v chatu', def: '1 / false' },
+        defences: {
+          values:
+            'atributy se seznamem obran cíle; AoE se počítají jako magická, takže typy, vůči nimž je odolnost jen proti nemagickým útokům, se ignorují',
+          def: 'npc_resistances …',
+        },
+        rules: { values: 'operace pro odolnost / zranitelnost (imunita je *0)', def: '*0.5 / *2' },
+        resource: {
+          values:
+            'attrName, cost, alias, limit: zdroj (např. pozice kouzla), který sesilatel utrácí. Odpočítává se k 0, nebo s limitem (číslo, max nebo atribut) přičítá až k němu. Pozice kouzel deníku 2024 (lvlN_slots_expended) přičítají až k lvlN_slots_total bez limitu',
+          def: 'cena 1',
+        },
+        conditions: {
+          values: 'značka/značky při neúspěšném / úspěšném záchranném hodu (@# přidá číslo)',
+          def: 'žádné',
+        },
+        zeroHP: { values: 'značka, když poslední ukazatel dosáhne 0 / odstranit žeton při 0', def: 'žádná / false' },
+        casterCondition: { values: 'značka na sesilateli, nebo „marker, onFail“', def: 'žádná' },
+        cardText: { values: 'nadpis, podnadpisy a popis karty (%br% = nový řádek)', def: 'SmartAoE' },
+        hideNames: { values: 'zobrazit cíle jako Target_1, Target_2…', def: 'false' },
+        whisper: { values: 'pošeptat celou kartu / jen výsledky', def: 'false' },
+        chatAvatars: { values: 'false, pokud jsou avatary v chatu vypnuté', def: 'true' },
+        styling: {
+          values:
+            '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
+          def: 'viz README',
+        },
+      },
+    },
+    examples: {
+      heading: 'Příklady',
+      cube: 'Volně plovoucí krychle 20 stop',
+      cone: 'Kužel 5e, který se otáčí kolem sesilatele',
+      fireball: 'Fireball: záchranný hod na OBR, poloviční zranění, značka 0 životů',
+      healing: 'Léčení bez záchranného hodu',
+    },
+    grid: {
+      heading: 'Pravidla mřížky podle herního systému',
+      intro:
+        'O tom, která pole a které tvory AoE zasáhne, rozhodují dvě nastavení: `--minGridArea` (kolik pole musí být pokryto, aby se počítalo) a `--minTokArea` (kolik žetonu musí ležet v počítaných polích). Obě mají výchozí hodnotu `0.01`, takže se počítá skoro jakýkoli přesah. Nastav je podle pravidel své hry:',
+      colRules: 'Pravidla',
+      colSettings: 'Nastavení',
+      rows: [
+        [
+          'D&D 5e 2024: oblast, která pokrývá aspoň polovinu pole, působí na celé pole',
+          '`--minGridArea|0.5`; kužely s `--aoeType|5econe`',
+        ],
+        [
+          'D&D 5e 2014, DMG: pravidlo poloviny pole je uvedeno pro kruhové oblasti (koule, válce)',
+          '`--minGridArea|0.5` u kruhů; výchozí hodnoty u ostatních tvarů',
+        ],
+        [
+          'D&D 5e 2014, metoda šablon z Xanathar’s: pole se počítá, pokud je pod šablonou jakákoli jeho část',
+          'Výchozí hodnoty (`0.01` / `0.01`); kužely s `5econe`',
+        ],
+        [
+          'Pathfinder 1e, D&D 3.5, Starfinder 1e: výbuchy a kužely začínají na průsečíku mřížky, každá druhá úhlopříčka se počítá dvojnásobně a pole je v oblasti, pokud je v ní jeho vzdálenější okraj',
+          '`--aoeType|PFcircle, float` nebo `PFcone` s `--forceIntersection|1` (testuje nejvzdálenější roh každého pole)',
+        ],
+        [
+          'Pathfinder 2e, Starfinder 2e: výbuchy začínají v rohu mřížky a měří se jako pohyb; tvor je zasažen, pokud je v oblasti jakékoli pole jeho prostoru',
+          '`PFcircle` s `--forceIntersection|1` pro výbuchy, `PFcone` pro kužely, `line` pro čáry; ponech `--minTokArea` na `0.01`. Emanace (ze stran prostoru tvora) nejsou modelovány přesně: nejblíž je `PFcircle` ze středu Středního tvora',
+        ],
+        ['Šablony, kdy je zasažen každý tvor, kterého se šablona dotkne', 'Výchozí hodnoty (`0.01` / `0.01`)'],
+        [
+          'Pole se počítá jen tehdy, je-li jeho střed v oblasti',
+          'Přesné nastavení neexistuje; u kruhů je nejblíž `--minGridArea|0.5`',
+        ],
+      ],
+      ruling:
+        '**Rozhodují nakreslená pole.** SmartAoE spočítá, kolik z každého pole tvar pokrývá, a nakreslí jen pole, která se počítají, takže nemusíš od oka posuzovat okraj šablony, ať používáš jakékoli pravidlo.',
+      size: '**Velikost tvora.** O zásahu rozhodují pole, ne to, kolik z tvora oblast pokrývá. Žeton je zasažen, když aspoň `--minTokArea` z něj leží v počítaných polích. S výchozí hodnotou `0.01` je Drobný tvor v počítaném poli zasažen bez ohledu na to, jak malý je jeho žeton, a žeton, který leží přes více polí, je zasažen, pokud je jakákoli jeho část v počítaném poli. `--minTokArea` zvyš (např. na `0.5`) jen tehdy, když u tvého stolu má být uvnitř většina prostoru tvora.',
+      note: 'SmartAoE potřebuje stránku s mřížkou. Jde jen o vodítka: ověř si to v pravidlech, protože stoly mají pro oblasti účinku často domácí pravidla.',
+    },
+    integration: {
+      heading: 'Jiné Mody',
+      body: 'Mody mohou reagovat na změny žetonů provedené SmartAoE pomocí `SmartAoE.ObserveTokenChange(fn)` a číst jím použité tagy značky 0 životů pomocí `SmartAoE.ZeroHPMarkers()`. HealthColors používá obojí.',
+    },
+    tips: {
+      heading: 'Tipy a známá omezení',
+      rows: [
+        [
+          'Vrstvy v Jumpgate',
+          'V Jumpgate mohou pole AoE zakrývat žetony (chyba Roll20). Přidej `--aoeLayer|map`, nebo obnov prohlížeč. Kliknutí na ovládací žeton může místo něj vybrat pole; spuštění přesto funguje.',
+        ],
+        [
+          'Připojené čtverce a kruhy',
+          'Čtverce a kruhy s pevným poloměrem bez `float` se hodí jen pro sesilatele velké jedno pole.',
+        ],
+        [
+          'Délka čar',
+          'Čáry používají skutečnou vzdálenost, takže úhlopříčky jsou kratší než při počítání polí v 5e. Pro přesný počet vynech `--radius` a umísti žeton ručně.',
+        ],
+        [
+          'Volání z jiných Modů',
+          'Předej `--selectedID` a `--playerID`, nebo nainstaluj SelectManager a jednou spusť `!smconfig +playerid`.',
+        ],
+        [
+          '!forselected a vložené hody',
+          '`!forselected` ze SelectManager zahazuje vložené hody, takže hody zapisuj jako `<<…>>` místo `[[…]]`, např. `--damageFormula1|<<8d6>>`.',
+        ],
+        [
+          'Deníky 2024 (Beacon)',
+          'Použij Mod Script Sandbox v1.5. Záchranné hody, atributy typů zranění, `--ignore` a `--resource` čtou deník 2024; pozice kouzel (`lvlN_slots_expended`) přičítají až k `lvlN_slots_total`. Odolnost vůči magii pochází ze schopnosti toho názvu.',
+        ],
+        [
+          'Zastaralé vazby',
+          'Pokud AoE přestanou odpovídat mapě (např. po kopírování stránek), spusť `!smartclearcache`.',
+        ],
+      ],
+    },
+    settings: {
+      heading: 'Nastavení',
+      intro: 'Měň je pomocí `!smartaoe set`, nebo na stránce Modu na obrazovce API Scripts.',
+      colKey: 'Nastavení',
+      colName: 'Název',
+      colDesc: 'Popis',
+    },
+    languages: {
+      heading: 'Jazyky',
+      body: 'Nabídky, zprávy, karty v chatu SmartAoE a tento podklad lze zobrazit v těchto jazycích. Názvy kouzel a --parameters zůstávají anglicky.',
+      switch: 'Kliknutím na kód přepneš na daný jazyk.',
+      colCode: 'Kód',
+      colName: 'Jazyk',
+      colNative: 'Původní název',
+    },
+    credits: {
+      heading: 'Autoři',
+      original: 'Původní autor:',
+      maintainer: 'Spravuje',
+    },
+    footer: 'Úplná dokumentace: wiki.roll20.net/SmartAoE',
+  },
+};
+
+export default TRANSLATION;

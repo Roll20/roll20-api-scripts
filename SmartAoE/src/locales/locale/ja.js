@@ -1,0 +1,413 @@
+// Japanese text for SmartAoE (translated from en-US).
+const TRANSLATION = {
+  titles: {
+    menu: 'SmartAoE',
+    settings: 'SmartAoE 設定',
+    spells: '呪文テンプレート',
+    spell: '{name}',
+    macro: '呪文テンプレート・マクロ',
+  },
+  welcome: {
+    body: '**SmartAoE {version}** の準備ができました。術者のトークンを選択して呪文テンプレートを選ぶか、ヘルプ・ハンドアウトですべてのオプションを確認してください。',
+  },
+  ready: {
+    body: '**SmartAoE {version}** の準備ができました。',
+    hint: 'API サンドボックスの起動時に毎回短い準備完了カードを表示するには、設定で「{setting}」をオンにしてください。',
+  },
+  buttons: {
+    menu: 'メニュー',
+    help: 'ヘルプ',
+    settings: '設定',
+    hideReady: '起動時は非表示',
+    spells: '呪文テンプレート',
+    generator: '図形メニュー',
+    macro: 'マクロを作成',
+    clearCache: 'AoEリンクを破棄',
+    allBooks: '全書籍',
+    rules2014: '2014版',
+    rules2024: '2024版',
+  },
+  values: {
+    on: 'オン',
+    off: 'オフ',
+  },
+  menu: {
+    body: 'まず術者のトークンを選択し、それから描くものを選んでください。',
+    tools: 'ツール',
+    clearConfirm: 'すべての AoE リンクを破棄するには YES と入力してください',
+  },
+  shapesMenu: {
+    body: 'まず術者のトークンを選び、次に形と大きさを選んでください。',
+    atRange: '離れた地点に',
+    fromCaster: '術者を起点に',
+    square: '正方形 / 立方体',
+    circle: '円 / 球形',
+    pfCircle: 'PF 円 / 球形',
+    line: '直線',
+    cone: '円錐形（角度を指定）',
+    cone5e: '5e 円錐形',
+    conePF: 'PF 円錐形',
+    variable: '可変',
+    size: '{size} ft',
+  },
+  settings: {
+    language: {
+      label: '言語',
+      desc: 'メニュー、メッセージ、チャット・カード、ヘルプ・ハンドアウトの言語です。',
+    },
+    spellRules: {
+      label: '呪文ルール',
+      desc: '呪文テンプレートが従う『プレイヤーズ・ハンドブック』の版です。呪文リスト、変更されたサイズ、グリッドのルールが変わります（2024：マスの半分以上が覆われていればそのマスを数える。2014：そのルールを円形の範囲にだけ使う）。',
+      options: {
+        2014: '2014 ルール',
+        2024: '2024 ルール',
+      },
+    },
+    showReadyMessage: {
+      label: '起動時に準備完了メッセージを表示',
+      desc: 'API サンドボックスの起動時に毎回、メニュー・ヘルプ・設定ボタン付きの短いカードを GM にささやきます。',
+    },
+  },
+  spells: {
+    intro:
+      '術者のトークンを選択し、呪文をクリックしてください。⟳ の付いた呪文は持続します。クリーチャーに対しては Trigger-Target で発動させてください。',
+    listFor: '表示中：{list}。',
+    lists: {
+      2014: '2014年版『プレイヤーズ・ハンドブック』と『ターシャの万物の大釜』',
+      2024: '2024年版『プレイヤーズ・ハンドブック』と『ターシャの万物の大釜』',
+      all: 'すべての書籍',
+    },
+    extra: '名前の後に --parameters を付けると、セーヴ、ダメージ、マーカーを追加できます。例：{example}',
+    unknown: '「{name}」という呪文テンプレートはありません。呪文テンプレート・メニューを開いて一覧を確認してください。',
+    macroMade:
+      '{macro} マクロの準備ができました。呪文テンプレート・メニューを開きます。マクロの「In Bar」にチェックを入れると表示されます。',
+    macroUpdated: '{macro} マクロを更新しました。',
+    shapes: {
+      sphere: '半径{size}フィート',
+      cube: '{size}フィートの立方体',
+      cone: '{size}フィートの円錐形',
+      line: '長さ{size}フィートの直線',
+      wideLine: '長さ{size}フィート、幅{width}フィートの直線',
+      emanation: '術者の周囲{size}フィート',
+    },
+    books: {
+      2014: 'PHB 2014',
+      2024: 'PHB 2024',
+      tce: 'ターシャ',
+    },
+  },
+  messages: {
+    helpLink: 'SmartAoE ヘルプ・ハンドアウトを開く',
+    helpMissing: 'ヘルプ・ハンドアウトを作成できませんでした。API コンソールを確認してください。',
+    cacheCleared:
+      'SmartAoE のキャッシュを消去し、すべての AoE のリンクを解除しました。マップに残っている AoE は手作業で削除してください。',
+    characterMade:
+      'SmartAoE はコントロール・トークン用にキャラクター {name}（デフォルト・トークンとアビリティ付き）を作成しました。',
+    macroMade:
+      'SmartAoE はコレクション・マクロ {name} を作成しました。ゲーム・システムに合わせてオプションを減らすとよいでしょう。',
+    macroFailed: 'SmartAoE はコレクション・マクロ {name} を作成できませんでした。',
+    damageApplied: '{name} に {amount} ダメージを与えました',
+    healed: '{name} を {amount} 回復しました',
+    healedMax: '{name} を {amount} 回復しました（最大値）',
+    resourceSpentUp: '{alias}：{cost} 使用。現在 {limit} 中 {value} 使用済み。',
+    resourceSpentDown: '{alias} が {cost} 減りました。現在の値 = {value}',
+    coneWidth: '円錐形の幅を求められなかったため、90°の円錐形を使います。',
+    playerColour: '{key} にプレイヤーの色を使えなかったため、デフォルトの色を使います。',
+    gridlessUnits:
+      'グリッドのないマップで単位「u」が使われています。半径はピクセルで計算されるため、予想よりかなり小さくなるでしょう。',
+    moveFirst: '発動させる前に、AoE のコントロール・トークンを動かして範囲を描いてください。',
+  },
+  errors: {
+    gmOnly: 'それができるのは GM だけです。',
+    badSetting: '「{value}」は設定 {key} の値ではありません。',
+    badSettingHint: '設定を開いて、一覧から値を選んでください。',
+    selectToken: '続けるには、トークンを選択するかトークン ID を指定してください。',
+    selectCaster: '術者のトークンを選択するか、--selectedID でその ID を指定してください。',
+    selectTokenToPing: 'ピンを打つには、トークンを選択するかそのトークン ID を指定してください。',
+    selectTokenToRotate: '続けるにはトークンを選択してください。',
+    selectControlToken:
+      '発動させる AoE コントロール・トークン（またはその術者）を選択するか、そのトークン ID を指定してください。',
+    notAnAoE:
+      'そのトークンは SmartAoE の一部ではありません。AoE コントロール・トークン（またはその術者）を選択してください。',
+    noToken: 'ID {id} のトークンはありません。',
+    noTokenMaybeDeleted: 'ID {id} のトークンはありません。削除されたか、ID が間違っている可能性があります。',
+    apiNeedsIds: '他の Mod から SmartAoE を呼び出すときは、--selectedID と --playerID の両方を渡す必要があります。',
+    noOrigin:
+      '--selectedID から術者が見つかりませんでした。キャラクター ID を渡した場合は、プレイヤー・リボンがどのページにあるか確認してください。',
+    resourceMissing: 'リソース「{name}」が見つかりませんでした。',
+    resourceNotNumber: '{name} の現在の値が数値ではありません（{value}）。',
+    resourceLimit: '{alias} の上限（「{limit}」）が見つからないか、数値ではありません{shown}。',
+    resourceWrite:
+      'シートの {alias}（「{name}」）を更新できなかったため、AoE は作成されませんでした。シートが Mod による変更を許可していない可能性があります。',
+    notEnoughUp: '{alias} が足りません！ {alias} 使用済み = {limit} 中 {current}、コスト = {cost}',
+    notEnoughDown: '{alias} が足りません！ 現在の {alias} = {current}、コスト = {cost}',
+    createFailed: 'Roll20 が AoE の図形を作成できなかったため、AoE は作成されませんでした。',
+    offMap: '指定された --offset ではコントロール・トークンがマップの外に出てしまいます。',
+    selfShape:
+      '--controlTokName|self を使えるのは、半径が決まった浮動する円か正方形だけです（例：--aoeType|circle, float と --radius|15ft）。',
+    noControlCharacter: 'キャラクター「{name}」がデフォルト・トークン付きでジャーナルにある必要があります。',
+    noControlSide: 'コントロール・トークンに面 {side} はありません（面は {count} 個です）。',
+    noImage:
+      '{name} のデフォルト・トークンの画像が見つかりませんでした。画像は Roll20 ライブラリにアップロードされている必要があります。',
+    unexpected: '問題が発生しました：{message}',
+    rollsFailed: 'ロールの処理中に問題が発生しました。Roll20 のメッセージ：{message}',
+    jukebox: 'このゲームには {name} というジュークボックスのトラックはありません。',
+    offsetNotNumber: '--offset が数値ではありません。マス単位で --offset|x,y と書いてください。',
+    offsetRange: '--offset が遠すぎます。マス単位で --offset|x,y と書いてください（最大 50）。',
+    resourceCost: '--resource のコストが数値ではありません（{value}）。',
+    turnValue: '--turnorder の値が数値ではないため、0 を使います。',
+    turnFormula: '--turnorder の式が数値ではないため、省略します。',
+    blockedBy: '不明な --blockedBy の値です。walls、"walls, spread" または none を使ってください。',
+    layer: '不明な --aoeLayer の値です。objects、token、gm または map を使ってください。',
+    ignore: '--ignore は --ignore|attributeName,value の形で書いてください。',
+    unknownParameter: '不明なパラメーター：--{name}。',
+    inlineRoll:
+      'インライン・ロール {index} に結果がありません。SelectManager の !forselected のように、別の Mod がロールなしでこのコマンドを渡した可能性があります。ロールを [[formula]] ではなく <<formula>> と書くと（例：--damageFormula1|<<8d6>>）、SmartAoE が自分でロールします。',
+  },
+  card: {
+    target: '対象',
+    roll: '出目',
+    passFail: '成/失',
+    damage: 'ダメージ',
+    dmg: 'ダメージ：',
+    pass: '成',
+    fail: '失',
+    unnamed: '対象_{n}',
+  },
+  handout: {
+    versionLabel: 'バージョン',
+    subtitle: 'ヘルプとリファレンス',
+    overview: {
+      heading: '概要',
+      body: 'SmartAoE はグリッドのあるマップに効果範囲を描き、どのマスとクリーチャーが範囲内かを一貫したルールで判定します。セーヴィング・スローのロール、ダメージの適用（抵抗、脆弱性、完全耐性を含む）、状態マーカーの追加、結果カードの投稿ができます。このハンドアウトは GM 専用で、Mod が読み込まれるたびに作り直されます。',
+    },
+    quickStart: {
+      heading: 'クイック・スタート',
+      steps: [
+        '術者のトークンを選択して `!smartaoe menu` を実行し、呪文テンプレートを選びます（または自作の `!smartaoe` マクロを実行します。`AoEGenerator` マクロは基本図形のメニューをささやきます）。',
+        'コントロール・トークン（照準）を動かして狙います。円錐形と直線は術者からその方向へ伸びます。',
+        'コントロール・トークンを選択して `!smarttrigger`（トークン・アクション Trigger-ALL）を実行します。セーヴがロールされ、結果カードが投稿されます。',
+        '`--autoApply|true` を付けるとダメージとマーカーがすぐに適用されます。付けない場合はカードのボタンを使います。',
+        'コントロール・トークンを削除する（または `--instant|true` を使う）と AoE が消えます。',
+      ],
+    },
+    spells: {
+      heading: '呪文テンプレート',
+      intro:
+        '2014年版と2024年版の『プレイヤーズ・ハンドブック』および『ターシャの万物の大釜』にある、よく使う範囲呪文や攻撃の既成の図形です。名前、形、サイズだけが決まっています。ゲームに必要なセーヴ、ダメージ、マーカーは追加のパラメーターで加えてください。呪文ルールの設定で、リストとグリッドのルールが決まります。',
+      usage: [
+        'メニュー：`!smartaoe spells`（別のリストには `2014`、`2024`、`tce` または `all` を付けます）、または `!smartaoe spells macro` で作られる AoESpells マクロ。',
+        '1 つの呪文：`!smartaoe spell fireball` の後に自分のパラメーターを付けます。例：`!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`。',
+        '⟳ の付いた呪文は持続する範囲を作ります。範囲に入ったクリーチャーや範囲内でターンを開始したクリーチャーに対して、Trigger-Target（`!smartquery`）で発動させてください。それ以外は発動すると消えます。',
+        '立方体と球形は浮動します。コントロール・トークンを動かして配置してください。放射は術者と一緒に動きます。',
+      ],
+      colSpell: '呪文',
+      colShape: '形',
+      colBooks: '書籍',
+      colCommand: 'コマンド',
+    },
+    commands: {
+      heading: 'コマンド',
+      colCommand: 'コマンド',
+      colDesc: '説明',
+      create: '選択したトークン（または --selectedID）の AoE を作成します。下の「パラメーター」を参照してください。',
+      menu: 'メニューをささやきます：呪文テンプレート、図形、設定、ヘルプ。',
+      spells:
+        '呪文テンプレート・メニューをささやきます。別のリストには 2014、2024、tce または all を、AoESpells マクロを作るには macro を付けます。',
+      spell: '選択したトークンに 1 つの呪文テンプレートの AoE を作成します。追加のパラメーターはその後に付けます。',
+      set: '設定を表示するか、1 つを変更します（GM のみ）。',
+      help: 'このヘルプ・ハンドアウトを作り直し、そのリンクをささやきます。',
+      trigger:
+        '選択したコントロール・トークンの AoE（または ID を指定したもの）を、範囲内のすべてに対して発動させます。AoE のマスの 1 つを選択しても動作します。',
+      query:
+        'トークンのマスに重なる AoE だけを発動させます。例：ターン開始時・終了時の効果には `!smartquery @{target|Choose a Target|token_id}`。',
+      rotate: '円錐形の起点を術者の次の角または辺に移します。',
+      remove: '選択したトークンにリンクされたすべての AoE とコントロール・トークンを削除します。',
+      clearCache:
+        'ゲームに保存されたすべての AoE リンクを消去します（トークンと図形は残ります）。リンクが壊れた場合にだけ使ってください。',
+      apply: 'チャット・カードの適用ボタンが使います。通常は手で入力しません。',
+    },
+    params: {
+      heading: '!smartaoe のパラメーター',
+      intro:
+        'パラメーターは大文字と小文字を区別しません。はい／いいえのオプションには true/yes/1 と false/no/0 が使えます。',
+      colParameter: 'パラメーター',
+      colValues: '値',
+      colDefault: 'デフォルト',
+      groups: {
+        shape: '形と配置',
+        control: 'コントロール・トークンと外観',
+        saves: 'セーヴ、ダメージ、マーカー',
+        card: 'チャット・カード',
+      },
+      rows: {
+        aoeType: {
+          values:
+            'line、square、circle、PFcircle、wall、cone[, angle]、PFcone、5econe。正方形と円に ", float" を付けると術者から切り離されます',
+          def: 'line',
+        },
+        radius: { values: '単位付きの数値（30ft、6u）、単位なしの数値 = ピクセル、または variable', def: 'variable' },
+        width: { values: '壁の厚さ（wall のみ）', def: '1 マス' },
+        origin: { values: 'center、nearest、または "nearest, face"', def: 'center' },
+        offset: { values: '術者からの起点の x, y オフセット（グリッドのマス単位）', def: '0, 0' },
+        forceIntersection: { values: 'コントロール・トークンをグリッドの交点に吸着させる', def: 'auto' },
+        minArea: { values: '覆われる必要があるマス／トークンの割合（0–1）', def: '0.01' },
+        instant: { values: '発動したらコントロール・トークンを削除する', def: 'false' },
+        affectsCaster: { values: '術者も影響を受ける', def: 'false' },
+        blockedBy: {
+          values: 'walls（壁と閉じた扉で止まる）、"walls, spread"（角を回り込んで広がる）または none',
+          def: 'none',
+        },
+        aoeLayer: {
+          values: 'objects/token、gm または map（map なら Jumpgate の重なり順の問題を避けられる）',
+          def: 'objects',
+        },
+        ids: {
+          values: '術者のトークン ID ／操作するプレイヤーの ID（他の Mod からの呼び出し用）',
+          def: '選択',
+        },
+        controlTokName: { values: 'デフォルト・トークンを使うキャラクター、または self', def: 'AoEControlToken' },
+        controlTokSize: { values: 'マス単位のサイズ／多面トークンの面', def: '1 ／ デフォルト' },
+        isDrawing: { values: 'コントロール・トークンの描画フラグ／ツールチップの文', def: 'false ／ none' },
+        aoeColor: { values: '#RRGGBBAA の塗り／#RRGGBB の輪郭、または player', def: '#ff000050 / #ff0000' },
+        gridColor: { values: 'グリッド線の色（アルファ 00 で非表示）／塗りなしの輪郭', def: '#000000 / false' },
+        fx: { values: '影響を受ける各マスに Roll20 のエフェクト <type>-<colour>', def: 'none' },
+        sounds: { values: 'ジュークボックスのトラック名', def: 'none' },
+        turnorder: { values: '名前、値、式、linked', def: 'linked' },
+        dc: { values: 'セーヴ DC ／ 5eSTR…5eCHA または式（<<…>> と a{…} は対象ごとにロール）', def: '0 ／ none' },
+        noSave: {
+          values: 'セーヴなし（--saveFormula がないときはこれとみなす）／除外するキャラクターの attrName, value',
+          def: 'false ／ none',
+        },
+        damageFormula: { values: 'それぞれ数値またはロール。負の値は回復。式 2 は単独でも使える', def: 'none' },
+        damageType: { values: '各式のダメージ種別', def: 'none' },
+        damageSaveRule: { values: 'セーヴ成功時の演算', def: '*0.5' },
+        bar: { values: '変更するバー（例：3,1）／チャットのボタンなしで適用', def: '1 / false' },
+        defences: {
+          values: '対象の防御を列挙する属性。AoE は魔法として扱うため、非魔法の攻撃にだけ抵抗する種別は無視されます',
+          def: 'npc_resistances …',
+        },
+        rules: { values: '抵抗／脆弱性の演算（完全耐性は *0）', def: '*0.5 / *2' },
+        resource: {
+          values:
+            'attrName, cost, alias, limit：術者が消費するリソース（例：呪文スロット）。0 まで減っていくか、上限（数値、max または属性）があればそこまで増えていきます。2024 シートの呪文スロット（lvlN_slots_expended）は上限なしで lvlN_slots_total まで増えます',
+          def: 'コスト 1',
+        },
+        conditions: { values: 'セーヴ失敗時／成功時のマーカー（@# で数値を付ける）', def: 'none' },
+        zeroHP: { values: '最後のバーが 0 になったときのマーカー／0 でトークンを削除', def: 'none / false' },
+        casterCondition: { values: '術者へのマーカー、または "marker, onFail"', def: 'none' },
+        cardText: { values: 'カードのタイトル、サブタイトル、説明（%br% = 改行）', def: 'SmartAoE' },
+        hideNames: { values: '対象を「対象_1」「対象_2」…と表示する', def: 'false' },
+        whisper: { values: 'カード全体／結果だけをささやく', def: 'false' },
+        chatAvatars: { values: 'チャット・アバターをオフにしている場合は false', def: 'true' },
+        styling: {
+          values:
+            '--titleCardBackground、--titleFontFace/Color/Size、--bodyFontFace/Size、--tableBGColor、--evenRowBackground、…',
+          def: 'README を参照',
+        },
+      },
+    },
+    examples: {
+      heading: '例',
+      cube: '自由に浮動する20フィートの立方体',
+      cone: '術者の周りを回る5eの円錐形',
+      fireball: 'Fireball：【敏捷力】セーヴ、半減ダメージ、HP 0 マーカー',
+      healing: 'セーヴなしの回復',
+    },
+    grid: {
+      heading: 'ゲーム・システム別のグリッド・ルール',
+      intro:
+        'AoE がどのマスとクリーチャーに当たるかは 2 つの設定で決まります。`--minGridArea`（マスがどれだけ覆われれば数えるか）と `--minTokArea`（トークンのどれだけが数えたマスに入っている必要があるか）です。どちらもデフォルトは `0.01` なので、ほとんどどんな重なりでも数えます。ゲームのルールに合わせて設定してください：',
+      colRules: 'ルール',
+      colSettings: '設定',
+      rows: [
+        [
+          'D&D 5e 2024：マスの半分以上を覆う範囲は、そのマス全体に効果がある',
+          '`--minGridArea|0.5`。円錐形には `--aoeType|5econe`',
+        ],
+        [
+          'D&D 5e 2014、『ダンジョン・マスターズ・ガイド』：半マス・ルールは円形の範囲（球形、円柱形）について示されている',
+          '円には `--minGridArea|0.5`。他の形にはデフォルト',
+        ],
+        [
+          'D&D 5e 2014、『ザナサーの百科全書』のテンプレート方式：テンプレートの下に少しでも入っているマスは数える',
+          'デフォルト（`0.01` / `0.01`）。円錐形には `5econe`',
+        ],
+        [
+          'Pathfinder 1e、D&D 3.5、Starfinder 1e：爆発と円錐形はグリッドの交点から始まり、斜めは 2 回目ごとに 2 倍に数え、マスの遠い側の辺が範囲内ならそのマスは範囲内',
+          '`--aoeType|PFcircle, float` または `PFcone` と `--forceIntersection|1`（各マスの最も遠い角を調べる）',
+        ],
+        [
+          'Pathfinder 2e、Starfinder 2e：爆発はグリッドの角から始まり移動と同じように測る。クリーチャーの占有空間のどれか 1 マスが範囲内なら当たる',
+          '爆発には `PFcircle` と `--forceIntersection|1`、円錐形には `PFcone`、直線には `line`。`--minTokArea` は `0.01` のままにします。放射（クリーチャーの占有空間の辺から）は正確には再現できません。中型クリーチャーの中心からの `PFcircle` が最も近くなります',
+        ],
+        ['テンプレートが触れたクリーチャーすべてに効果があるテンプレート', 'デフォルト（`0.01` / `0.01`）'],
+        [
+          'マスの中心が範囲内にあるときだけそのマスを数える',
+          '正確な設定はありません。円には `--minGridArea|0.5` が最も近くなります',
+        ],
+      ],
+      ruling:
+        '**描かれたマスがそのまま裁定です。** SmartAoE は形が各マスをどれだけ覆うかを計算し、数えるマスだけを描きます。どのルールを使っても、テンプレートの縁を目で判断する必要はありません。',
+      size: '**クリーチャーのサイズ。** 当たりはマスで決まり、範囲がクリーチャーをどれだけ覆うかでは決まりません。トークンの `--minTokArea` 以上が数えたマスにあれば当たります。デフォルトの `0.01` では、数えたマスにいる超小型クリーチャーはトークンがどれだけ小さくても当たり、複数のマスにまたがるトークンは、どこか一部が数えたマスにあれば当たります。クリーチャーの占有空間の大部分が範囲内であることを求める場合にだけ、`--minTokArea` を上げてください（例：`0.5`）。',
+      note: 'SmartAoE にはグリッドのあるページが必要です。これらは目安です。卓では効果範囲にハウス・ルールを使うことが多いので、ルールブックを確認してください。',
+    },
+    integration: {
+      heading: '他の Mod',
+      body: 'Mod は `SmartAoE.ObserveTokenChange(fn)` で SmartAoE によるトークンの変更に反応でき、`SmartAoE.ZeroHPMarkers()` で SmartAoE が使った HP 0 マーカーのタグを読めます。HealthColors は両方を使います。',
+    },
+    tips: {
+      heading: 'ヒントと既知の制限',
+      rows: [
+        [
+          'Jumpgate の重なり順',
+          'Jumpgate では AoE のマスがトークンを覆うことがあります（Roll20 の問題）。`--aoeLayer|map` を付けるか、ブラウザーを再読み込みしてください。コントロール・トークンをクリックすると代わりにマスが選択されることがありますが、Trigger は動作します。',
+        ],
+        ['術者に固定された正方形と円', '`float` なしの半径固定の正方形と円は、1 マスの術者にしか合いません。'],
+        [
+          '直線の長さ',
+          '直線は実際の距離を使うため、斜めは 5e のグリッドの数え方より短くなります。正確に数えるには `--radius` を省き、トークンを手で置いてください。',
+        ],
+        [
+          '他の Mod からの呼び出し',
+          '`--selectedID` と `--playerID` を渡すか、SelectManager をインストールして `!smconfig +playerid` を一度実行してください。',
+        ],
+        [
+          '!forselected とインライン・ロール',
+          'SelectManager の `!forselected` はインライン・ロールを落とすので、ロールは `[[…]]` ではなく `<<…>>` と書いてください。例：`--damageFormula1|<<8d6>>`。',
+        ],
+        [
+          '2024（Beacon）シート',
+          'Mod Script Sandbox v1.5 を使ってください。セーヴ、ダメージ種別の属性、`--ignore` と `--resource` は 2024 シートを読みます。呪文スロット（`lvlN_slots_expended`）は `lvlN_slots_total` まで増えます。魔法抵抗は同じ名前の特徴から取得します。',
+        ],
+        [
+          '古いリンク',
+          'AoE がマップと合わなくなったら（例：ページをコピーした後）、`!smartclearcache` を実行してください。',
+        ],
+      ],
+    },
+    settings: {
+      heading: '設定',
+      intro: '`!smartaoe set` で、または API Scripts 画面の Mod のページで変更します。',
+      colKey: '設定',
+      colName: '名前',
+      colDesc: '説明',
+    },
+    languages: {
+      heading: '言語',
+      body: 'SmartAoE のメニュー、メッセージ、チャット・カード、このハンドアウトは次の言語で表示できます。呪文名と --parameters は英語のままです。',
+      switch: 'コードをクリックすると、その言語に切り替わります。',
+      colCode: 'コード',
+      colName: '言語',
+      colNative: '現地語での名前',
+    },
+    credits: {
+      heading: 'クレジット',
+      original: 'オリジナルの作者：',
+      maintainer: 'メンテナンス：',
+    },
+    footer: '完全なドキュメント：wiki.roll20.net/SmartAoE',
+  },
+};
+
+export default TRANSLATION;

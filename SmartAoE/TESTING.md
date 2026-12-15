@@ -2,7 +2,7 @@
 
 This checklist validates `SmartAoE.js` in a live Roll20 game before release. Run it after every change to the root script; the `X.Y.Z/SmartAoE.js` snapshot must be byte-identical to the root copy before you start. Test in a **Jumpgate** game and, if possible, a **legacy** game.
 
-Before the live checks, run the Node tests, which need nothing but Node.js: `node --test SmartAoE/tests/inline-rolls.test.cjs`.
+Before the live checks, build and run the Node tests in the SmartAoE folder: `npm install`, `npm run build -- --no-bump`, then `npm test`.
 
 ## Setup
 
@@ -17,11 +17,31 @@ Before the live checks, run the Node tests, which need nothing but Node.js: `nod
 ## Install and handout
 
 1. Restart the sandbox.
-   - Expected: The console logs `SmartAoE v1.0.3 initialized.` and no errors. On a fresh game an `AoEControlToken` character (with CW, CCW, Trigger-ALL, Trigger-Target token actions) and a GM `AoEGenerator` macro are created.
+   - Expected: The console logs `SmartAoE v1.1.0 initialized.` and no errors. On a fresh game an `AoEControlToken` character (with CW, CCW, Trigger-ALL, Trigger-Target token actions) and a GM `AoEGenerator` macro are created.
 2. Open the Journal.
-   - Expected: A **SmartAoE — Help & Reference** handout exists, is not shown to players, shows v1.0.3, and has these sections: Overview, Quick start, Commands, !smartaoe parameters (four groups), Examples, Grid rules by game system, Other scripts, Tips & known limitations.
+   - Expected: A **SmartAoE — Help & Reference** handout exists, is not shown to players, shows v1.1.0, has the SmartAoE icon as its journal avatar (once, not in the notes) and these sections: Overview, Quick start, Spell templates, Commands, !smartaoe parameters, Examples, Grid rules by game system, Other scripts, Tips & known limitations, Settings, Languages, Credits.
 3. Run `!smarthelp`.
    - Expected: A whisper with a link that opens the handout; no second handout is created.
+4. On a fresh game, the first start whispers the GM a welcome card; a second restart says nothing. Run `!smartaoe set showReadyMessage on` and restart: a ready card with Menu, Help, Settings and Hide at load. Check both cards in Roll20's light and dark themes.
+5. Run `!smartaoe set language fr`.
+   - Expected: The handout is rebuilt in French and `fr` is highlighted in its Languages table; clicking `en-US` there switches back. As a player, `!smartaoe set language de` is refused.
+6. Run `!smartaoe set language he`, then `!smartaoe menu`, `!smartaoe set`, a trigger and `!smarthelp`.
+   - Expected: Cards, messages, the results card and the handout read from right to left; commands, `--parameters` and damage such as `12 / 6` keep their own order. The handout is renamed into Hebrew, not doubled. `!smartaoe set language constructor` is refused. Set the language back to `en-US`.
+
+## Spell templates
+
+1. Run `!smartaoe spells`.
+   - Expected: A menu of the 2024 spells with Tasha's. `!smartaoe spells 2014` lists Call Lightning and not Word of Radiance.
+2. Select the PC and click Fireball.
+   - Expected: A floating 20-ft circle with Fireball as the card title. Trigger it on the NPC: it is removed after the trigger.
+3. Run `!smartaoe spell spiritGuardians --dc|13 --saveFormula|5eWIS` with the PC selected.
+   - Expected: A 15-ft area round the PC that follows it and stays after a trigger.
+4. Run `!smartaoe spells macro`.
+   - Expected: An AoESpells token action that opens the menu; running it again updates it.
+5. From the menu, click Clear links and answer NO, then again with YES.
+   - Expected: NO leaves the AoEs linked; YES clears them.
+6. Run `!smartaoe shapes`.
+   - Expected: A card of equal buttons, four to a row, for the same shapes as the AoEGenerator macro; each draws its shape for the selected token.
 
 ## Creating and triggering AoEs
 

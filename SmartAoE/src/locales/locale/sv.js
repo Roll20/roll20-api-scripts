@@ -1,0 +1,422 @@
+// Swedish text for SmartAoE (translated from en-US).
+const TRANSLATION = {
+  titles: {
+    menu: 'SmartAoE',
+    settings: 'SmartAoE-inställningar',
+    spells: 'Besvärjelsemallar',
+    spell: '{name}',
+    macro: 'Makro för besvärjelsemallar',
+  },
+  welcome: {
+    body: '**SmartAoE {version}** är redo. Markera besvärjarens token och välj en besvärjelsemall, eller öppna hjälp-handouten för alla alternativ.',
+  },
+  ready: {
+    body: '**SmartAoE {version}** är redo.',
+    hint: 'Slå på "{setting}" i Inställningar för att få ett litet startkort varje gång API-sandlådan startar.',
+  },
+  buttons: {
+    menu: 'Meny',
+    help: 'Hjälp',
+    settings: 'Inställningar',
+    hideReady: 'Dölj vid start',
+    spells: 'Besvärjelser',
+    generator: 'Formmeny',
+    macro: 'Skapa makro',
+    clearCache: 'Glöm AoE-länkar',
+    allBooks: 'Alla böcker',
+    rules2014: 'Lista 2014',
+    rules2024: 'Lista 2024',
+  },
+  values: {
+    on: 'På',
+    off: 'Av',
+  },
+  menu: {
+    body: 'Markera besvärjarens token först och välj sedan vad som ska ritas.',
+    tools: 'Verktyg',
+    clearConfirm: 'Skriv YES för att glömma alla AoE-länkar',
+  },
+  shapesMenu: {
+    body: 'Markera först besvärjarens token och välj sedan en form och storlek.',
+    atRange: 'På avstånd',
+    fromCaster: 'Från besvärjaren',
+    square: 'Kvadrat / kub',
+    circle: 'Cirkel / sfär',
+    pfCircle: 'PF-cirkel / sfär',
+    line: 'Linje',
+    cone: 'Kon (frågar efter vinkeln)',
+    cone5e: '5e-kon',
+    conePF: 'PF-kon',
+    variable: 'Valfri',
+    size: '{size} ft',
+  },
+  settings: {
+    language: {
+      label: 'Språk',
+      desc: 'Språk för menyer, meddelanden, chattkort och hjälp-handouten.',
+    },
+    spellRules: {
+      label: 'Besvärjelseregler',
+      desc: 'Vilken Player’s Handbook besvärjelsemallarna följer: besvärjelselistan, storlekar som har ändrats och rutnätsregeln (2024: en ruta räknas när minst hälften av den är täckt; 2014: den regeln bara för cirkulära områden).',
+      options: {
+        2014: '2014 års regler',
+        2024: '2024 års regler',
+      },
+    },
+    showReadyMessage: {
+      label: 'Visa startkortet vid laddning',
+      desc: 'Viska ett litet kort med knapparna Meny, Hjälp och Inställningar till SL varje gång API-sandlådan startar.',
+    },
+  },
+  spells: {
+    intro:
+      'Markera besvärjarens token och klicka sedan på en besvärjelse. Besvärjelser märkta ⟳ ligger kvar: utlös dem med Trigger-Target för en varelse.',
+    listFor: 'Visar: {list}.',
+    lists: {
+      2014: '2014 års Player’s Handbook och Tasha’s',
+      2024: '2024 års Player’s Handbook och Tasha’s',
+      all: 'alla böcker',
+    },
+    extra:
+      'Lägg till räddningsslag, skada och markörer genom att skriva --parameters efter namnet, till exempel: {example}',
+    unknown: 'Det finns ingen besvärjelsemall som heter "{name}". Öppna menyn med besvärjelsemallar för att se listan.',
+    macroMade:
+      'Makrot {macro} är klart: det öppnar menyn med besvärjelsemallar. Kryssa i "In Bar" på makrot för att visa det.',
+    macroUpdated: 'Makrot {macro} har uppdaterats.',
+    shapes: {
+      sphere: '{size} ft radie',
+      cube: '{size} ft kub',
+      cone: '{size} ft kon',
+      line: '{size} ft linje',
+      wideLine: '{size} ft linje, {width} ft bred',
+      emanation: '{size} ft runt besvärjaren',
+    },
+    books: {
+      2014: 'PHB 2014',
+      2024: 'PHB 2024',
+      tce: 'Tasha’s',
+    },
+  },
+  messages: {
+    helpLink: 'Öppna hjälp-handouten för SmartAoE',
+    helpMissing: 'Kunde inte skapa hjälp-handouten; se API-konsolen.',
+    cacheCleared:
+      'SmartAoE-cachen har rensats och alla AoE har kopplats loss. AoE som fortfarande ligger på kartan måste tas bort för hand.',
+    characterMade:
+      'SmartAoE skapade rollpersonen {name} (en standardtoken och förmågor) att använda som kontrolltoken.',
+    macroMade:
+      'SmartAoE skapade samlingsmakrot {name}. Du kan vilja skala ner dess alternativ så att de passar ditt spelsystem.',
+    macroFailed: 'SmartAoE kunde inte skapa samlingsmakrot {name}.',
+    damageApplied: '{name} tog {amount} i skada',
+    healed: 'Läkte {name} med {amount}',
+    healedMax: 'Läkte {name} med {amount} (på max)',
+    resourceSpentUp: '{alias}: {cost} använt. Nu {value} av {limit} använt.',
+    resourceSpentDown: '{alias} minskat med {cost}. Nuvarande värde = {value}',
+    coneWidth: 'Kunde inte räkna ut konens bredd, så en kon på 90° används.',
+    playerColour: 'Kunde inte använda spelarens färg för {key}, så standardfärgen används.',
+    gridlessUnits:
+      'Enheten "u" på en karta utan rutnät: radien räknas ut i pixlar och blir troligen mycket mindre än väntat.',
+    moveFirst: 'Flytta AoE:ns kontrolltoken för att rita området innan du utlöser det.',
+  },
+  errors: {
+    gmOnly: 'Bara SL kan göra det.',
+    badSetting: '"{value}" är inte ett värde för inställningen {key}.',
+    badSettingHint: 'Öppna Inställningar och välj ett värde i listan.',
+    selectToken: 'Markera en token eller ange ett token-id för att fortsätta.',
+    selectCaster: 'Markera besvärjarens token, eller ange dess id med --selectedID.',
+    selectTokenToPing: 'Markera en token, eller ange dess token-id, för att pinga den.',
+    selectTokenToRotate: 'Markera en token för att fortsätta.',
+    selectControlToken: 'Markera en AoE-kontrolltoken (eller dess besvärjare) att utlösa, eller ange dess token-id.',
+    notAnAoE: 'Den token är inte en del av en SmartAoE. Markera en AoE-kontrolltoken (eller dess besvärjare).',
+    noToken: 'Det finns ingen token med id {id}.',
+    noTokenMaybeDeleted: 'Det finns ingen token med id {id}. Den kan ha tagits bort, eller så är id:t fel.',
+    apiNeedsIds: 'När SmartAoE anropas av en annan Mod måste den skicka både --selectedID och --playerID.',
+    noOrigin:
+      'Kunde inte hitta besvärjaren utifrån --selectedID. Om ett rollperson-id skickades, kontrollera vilken sida spelarbandet står på.',
+    resourceMissing: 'Resursen "{name}" hittades inte.',
+    resourceNotNumber: 'Det nuvarande värdet för {name} är inte ett tal ({value}).',
+    resourceLimit: 'Gränsen för {alias} ("{limit}") hittades inte eller är inte ett tal{shown}.',
+    resourceWrite:
+      'Kunde inte uppdatera {alias} ("{name}") på bladet, så AoE:n skapades inte. Bladet kanske inte låter Mods ändra det.',
+    notEnoughUp: 'Inte tillräckligt med {alias}! {alias} använt = {current} av {limit}, kostnad = {cost}',
+    notEnoughDown: 'Inte tillräckligt med {alias}! Nuvarande {alias} = {current}, kostnad = {cost}',
+    createFailed: 'Roll20 kunde inte skapa AoE-ritningen, så AoE:n skapades inte.',
+    offMap: 'Angiven --offset skulle placera kontrolltoken utanför kartan.',
+    selfShape:
+      'Bara en flytande cirkel eller kvadrat med fast radie kan använda --controlTokName|self (till exempel --aoeType|circle, float med --radius|15ft).',
+    noControlCharacter: 'Rollpersonen "{name}" måste finnas i journalen med en standardtoken.',
+    noControlSide: 'Kontrolltoken har ingen sida {side} (den har {count}).',
+    noImage:
+      'Kunde inte hitta bilden för standardtoken för {name}. Bilden måste vara uppladdad till ditt Roll20-bibliotek.',
+    unexpected: 'Något gick fel: {message}',
+    rollsFailed: 'Något gick fel när slagen behandlades. Roll20 sa: {message}',
+    jukebox: 'Det finns inget jukeboxspår som heter {name} i det här spelet.',
+    offsetNotNumber: '--offset är inte ett tal. Skriv det som --offset|x,y i rutor.',
+    offsetRange: '--offset är för långt. Skriv det som --offset|x,y i rutor (högst 50).',
+    resourceCost: 'Kostnaden för --resource är inte ett tal ({value}).',
+    turnValue: 'Värdet för --turnorder är inte ett tal, så 0 används.',
+    turnFormula: 'Formeln för --turnorder är inte ett tal, så den utelämnas.',
+    blockedBy: 'Okänt värde för --blockedBy. Använd walls, "walls, spread" eller none.',
+    layer: 'Okänt värde för --aoeLayer. Använd objects, token, gm eller map.',
+    ignore: 'Skriv --ignore som --ignore|attributnamn,värde.',
+    unknownParameter: 'Okänd parameter: --{name}.',
+    inlineRoll:
+      'Inline-slag {index} har inget resultat. En annan Mod skickade troligen vidare kommandot utan dess slag, som SelectManagers !forselected gör. Skriv slaget som <<formel>> i stället för [[formel]], till exempel --damageFormula1|<<8d6>>, så att SmartAoE slår det själv.',
+  },
+  card: {
+    target: 'Mål',
+    roll: 'Slag',
+    passFail: 'L/M?',
+    damage: 'Skada',
+    dmg: 'Skada:',
+    pass: 'L',
+    fail: 'M',
+    unnamed: 'Mål_{n}',
+  },
+  handout: {
+    versionLabel: 'Version',
+    subtitle: 'Hjälp och referens',
+    overview: {
+      heading: 'Översikt',
+      body: 'SmartAoE ritar verkansområden på kartor med rutnät och avgör konsekvent vilka rutor och varelser som är innanför. Den kan slå räddningsslag, ge skada (med motstånd, sårbarheter och immuniteter), lägga till tillståndsmarkörer och skicka ett resultatkort till chatten. Den här handouten är bara för SL och byggs om varje gång Moden laddas.',
+    },
+    quickStart: {
+      heading: 'Snabbstart',
+      steps: [
+        'Markera besvärjarens token, kör `!smartaoe menu` och välj en besvärjelsemall (eller kör ett eget `!smartaoe`-makro; makrot `AoEGenerator` viskar en meny med enkla former).',
+        'Flytta kontrolltoken (siktet) för att sikta; koner och linjer går från besvärjaren mot den.',
+        'Markera kontrolltoken och kör `!smarttrigger` (tokenhandlingen Trigger-ALL). Räddningsslag slås och ett resultatkort visas i chatten.',
+        'Med `--autoApply|true` ges skada och markörer direkt; annars används knapparna på kortet.',
+        'Ta bort kontrolltoken (eller använd `--instant|true`) för att ta bort AoE:n.',
+      ],
+    },
+    spells: {
+      heading: 'Besvärjelsemallar',
+      intro:
+        'Färdiga former för vanliga områdesbesvärjelser och attacker från 2014 och 2024 års Player’s Handbook och Tasha’s Cauldron of Everything. Bara namn, form och storlek anges: lägg till räddningsslag, skada och markörer som ditt spel behöver som extra parametrar. Inställningen Besvärjelseregler väljer listan och rutnätsregeln.',
+      usage: [
+        'Meny: `!smartaoe spells` (lägg till `2014`, `2024`, `tce` eller `all` för en annan lista), eller makrot AoESpells som skapas av `!smartaoe spells macro`.',
+        'En besvärjelse: `!smartaoe spell fireball`, med egna parametrar efter, till exempel `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Besvärjelser märkta ⟳ skapar ett område som ligger kvar: utlös det för en varelse som går in i det eller börjar sin tur i det med Trigger-Target (`!smartquery`). De andra tas bort när de har utlösts.',
+        'Kuber och sfärer flyter: flytta kontrolltoken för att placera dem. Utstrålningar följer med besvärjaren.',
+      ],
+      colSpell: 'Besvärjelse',
+      colShape: 'Form',
+      colBooks: 'Böcker',
+      colCommand: 'Kommando',
+    },
+    commands: {
+      heading: 'Kommandon',
+      colCommand: 'Kommando',
+      colDesc: 'Beskrivning',
+      create: 'Skapa en AoE för den markerade token (eller --selectedID). Se Parametrar nedan.',
+      menu: 'Viska menyn: besvärjelsemallar, former, inställningar och hjälp.',
+      spells:
+        'Viska menyn med besvärjelsemallar; lägg till 2014, 2024, tce eller all för en annan lista, eller macro för att skapa makrot AoESpells.',
+      spell: 'Skapa AoE:n för en besvärjelsemall för den markerade token; extra parametrar läggs till efter.',
+      set: 'Visa inställningarna, eller ändra en (bara SL).',
+      help: 'Bygg om den här hjälp-handouten och viska en länk till den.',
+      trigger:
+        'Utlös AoE:n för den markerade kontrolltoken (eller den vars id anges) på allt som är innanför. Det går också att markera en av AoE:ns rutor.',
+      query:
+        'Utlös bara de AoE som överlappar en tokens ruta, t.ex. `!smartquery @{target|Choose a Target|token_id}` för effekter i början eller slutet av en tur.',
+      rotate: 'Flytta en kons utgångspunkt till nästa hörn eller sida av besvärjaren.',
+      remove: 'Ta bort alla AoE och kontrolltokens som är länkade till den markerade token.',
+      clearCache:
+        'Glöm alla sparade AoE-länkar i spelet (tokens och ritningar finns kvar). Använd bara om länkarna är trasiga.',
+      apply: 'Används av chattkortets knappar för att ge skada. Skrivs normalt inte för hand.',
+    },
+    params: {
+      heading: 'Parametrar för !smartaoe',
+      intro: 'Parametrar är skiftlägesokänsliga. Ja/nej-alternativ godtar true/yes/1 och false/no/0.',
+      colParameter: 'Parameter',
+      colValues: 'Värden',
+      colDefault: 'Standard',
+      groups: {
+        shape: 'Form och placering',
+        control: 'Kontrolltoken och utseende',
+        saves: 'Räddningsslag, skada och markörer',
+        card: 'Chattkort',
+      },
+      rows: {
+        aoeType: {
+          values:
+            'line, square, circle, PFcircle, wall, cone[, vinkel], PFcone, 5econe; lägg till ", float" på kvadrater och cirklar för att lösgöra dem',
+          def: 'line',
+        },
+        radius: { values: 'tal med enhet (30ft, 6u), tal utan enhet = pixlar, eller variable', def: 'variable' },
+        width: { values: 'väggens tjocklek (bara wall)', def: '1 ruta' },
+        origin: { values: 'center, nearest, eller "nearest, face"', def: 'center' },
+        offset: { values: 'x, y-förskjutning av utgångspunkten från besvärjaren, i rutor', def: '0, 0' },
+        forceIntersection: { values: 'fäst kontrolltoken vid rutnätets skärningspunkter', def: 'auto' },
+        minArea: { values: 'andel (0–1) av en ruta / token som måste vara täckt', def: '0.01' },
+        instant: { values: 'ta bort kontrolltoken när den har utlösts', def: 'false' },
+        affectsCaster: { values: 'besvärjaren kan påverkas', def: 'false' },
+        blockedBy: {
+          values: 'walls (stannar vid väggar och stängda dörrar), "walls, spread" (flyter även runt hörn) eller none',
+          def: 'none',
+        },
+        aoeLayer: { values: 'objects/token, gm eller map (map undviker lagerproblemet i Jumpgate)', def: 'objects' },
+        ids: {
+          values: 'besvärjarens token-id / kontrollerande spelares id (för anrop från andra Mods)',
+          def: 'markering',
+        },
+        controlTokName: { values: 'rollperson vars standardtoken används, eller self', def: 'AoEControlToken' },
+        controlTokSize: { values: 'storlek i rutor / sida av en token med flera sidor', def: '1 / standard' },
+        isDrawing: { values: 'ritningsflagga för kontrolltoken / verktygstipstext', def: 'false / ingen' },
+        aoeColor: { values: '#RRGGBBAA fyllning / #RRGGBB kontur, eller player', def: '#ff000050 / #ff0000' },
+        gridColor: { values: 'rutnätslinjens färg (alfa 00 döljer) / kontur utan fyllning', def: '#000000 / false' },
+        fx: { values: 'Roll20-effekt <typ>-<färg> på varje påverkad ruta', def: 'ingen' },
+        sounds: { values: 'namn på jukeboxspår', def: 'inga' },
+        turnorder: { values: 'namn, värde, formel, linked', def: 'linked' },
+        dc: {
+          values: 'räddningsslagets DC / 5eSTR…5eCHA eller en formel (<<…>> och a{…} slås per mål)',
+          def: '0 / ingen',
+        },
+        noSave: {
+          values:
+            'inget räddningsslag (antas när --saveFormula saknas) / attributnamn, värde för att utesluta rollpersoner',
+          def: 'false / ingen',
+        },
+        damageFormula: {
+          values: 'tal eller slag för varje; negativt läker; formel 2 kan användas ensam',
+          def: 'ingen',
+        },
+        damageType: { values: 'skadetyp för varje formel', def: 'ingen' },
+        damageSaveRule: { values: 'operation vid lyckat räddningsslag', def: '*0.5' },
+        bar: { values: 'mätare att ändra, t.ex. 3,1 / ge utan chattknapparna', def: '1 / false' },
+        defences: {
+          values:
+            'attribut som listar målets försvar; AoE räknas som magiska, så typer som bara motstås från icke-magiska attacker ignoreras',
+          def: 'npc_resistances …',
+        },
+        rules: { values: 'operation för motstånd / sårbarhet (immunitet är *0)', def: '*0.5 / *2' },
+        resource: {
+          values:
+            'attributnamn, kostnad, alias, gräns: en resurs (t.ex. en besvärjelseplats) som besvärjaren förbrukar. Den räknar ner till 0, eller med en gräns (ett tal, max eller ett attribut) räknar upp till den. Besvärjelseplatser på 2024-bladet (lvlN_slots_expended) räknar upp till lvlN_slots_total utan gräns',
+          def: 'kostnad 1',
+        },
+        conditions: {
+          values: 'markör(er) vid misslyckat / lyckat räddningsslag (@# lägger till ett tal)',
+          def: 'ingen',
+        },
+        zeroHP: { values: 'markör när sista mätaren når 0 / ta bort token vid 0', def: 'ingen / false' },
+        casterCondition: { values: 'markör på besvärjaren, eller "markör, onFail"', def: 'ingen' },
+        cardText: { values: 'kortets rubrik, underrubriker och beskrivning (%br% = radbrytning)', def: 'SmartAoE' },
+        hideNames: { values: 'visa mål som Mål_1, Mål_2…', def: 'false' },
+        whisper: { values: 'viska hela kortet / bara resultaten', def: 'false' },
+        chatAvatars: { values: 'false om chattavatarer är avstängda', def: 'true' },
+        styling: {
+          values:
+            '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
+          def: 'se README',
+        },
+      },
+    },
+    examples: {
+      heading: 'Exempel',
+      cube: 'Kub på 20 ft som flyter fritt',
+      cone: '5e-kon som vrids runt besvärjaren',
+      fireball: 'Fireball: DEX-räddningsslag, halv skada, markör vid 0 HP',
+      healing: 'Läkning utan räddningsslag',
+    },
+    grid: {
+      heading: 'Rutnätsregler per spelsystem',
+      intro:
+        'Två inställningar avgör vilka rutor och varelser en AoE träffar: `--minGridArea` (hur mycket av en ruta som måste vara täckt för att den ska räknas) och `--minTokArea` (hur mycket av en token som måste ligga i de räknade rutorna). Båda är `0.01` som standard, så nästan all överlappning räknas. Ställ in dem efter ditt spels regler:',
+      colRules: 'Regler',
+      colSettings: 'Inställningar',
+      rows: [
+        [
+          'D&D 5e 2024: ett område som täcker minst halva rutan påverkar hela rutan',
+          '`--minGridArea|0.5`; koner med `--aoeType|5econe`',
+        ],
+        [
+          'D&D 5e 2014, DMG: halvrutsregeln anges för cirkulära områden (sfärer, cylindrar)',
+          '`--minGridArea|0.5` på cirklar; standardvärdena på andra former',
+        ],
+        [
+          'D&D 5e 2014, Xanathar’s mallmetod: en ruta räknas om någon del av den är under mallen',
+          'Standardvärdena (`0.01` / `0.01`); koner med `5econe`',
+        ],
+        [
+          'Pathfinder 1e, D&D 3.5, Starfinder 1e: utbrott och koner börjar i en skärningspunkt i rutnätet, varannan diagonal räknas dubbelt, och en ruta är i området om dess bortre kant är det',
+          '`--aoeType|PFcircle, float` eller `PFcone` med `--forceIntersection|1` (testar varje rutas bortersta hörn)',
+        ],
+        [
+          'Pathfinder 2e, Starfinder 2e: utbrott börjar i ett hörn i rutnätet och mäts som förflyttning; en varelse träffas om någon ruta av dess utrymme är i området',
+          '`PFcircle` med `--forceIntersection|1` för utbrott, `PFcone` för koner, `line` för linjer; behåll `--minTokArea` på `0.01`. Utstrålningar (från sidorna av en varelses utrymme) modelleras inte exakt: en `PFcircle` från mitten av en medelstor (Medium) varelse är närmast',
+        ],
+        ['Mallar där varje varelse som mallen rör påverkas', 'Standardvärdena (`0.01` / `0.01`)'],
+        [
+          'En ruta räknas bara om dess mitt är i området',
+          'Ingen exakt inställning; `--minGridArea|0.5` är närmast för cirklar',
+        ],
+      ],
+      ruling:
+        '**De ritade rutorna avgör.** SmartAoE räknar ut hur mycket av varje ruta formen täcker och ritar bara de rutor som räknas, så det finns ingen mallkant att bedöma med ögat, vilken regel du än använder.',
+      size: '**Varelsens storlek.** Vad som träffas avgörs av rutorna, inte av hur mycket av en varelse området täcker. En token träffas när minst `--minTokArea` av den ligger i räknade rutor. Med standardvärdet `0.01` träffas en pytteliten (Tiny) varelse i en räknad ruta hur liten dess token än är, och en token som ligger över flera rutor träffas om någon del av den är i en räknad ruta. Höj `--minTokArea` (t.ex. `0.5`) bara om ert bord vill att det mesta av en varelses utrymme ska vara innanför.',
+      note: 'SmartAoE behöver en sida med rutnät. Det här är riktlinjer: kontrollera din regelbok, eftersom spelbord ofta har husregler för verkansområden.',
+    },
+    integration: {
+      heading: 'Andra Mods',
+      body: 'Mods kan reagera på SmartAoEs tokenändringar med `SmartAoE.ObserveTokenChange(fn)`, och läsa de 0 HP-markörer den har använt med `SmartAoE.ZeroHPMarkers()`. HealthColors använder båda.',
+    },
+    tips: {
+      heading: 'Tips och kända begränsningar',
+      rows: [
+        [
+          'Lager i Jumpgate',
+          'I Jumpgate kan AoE-rutorna täcka tokens (ett problem i Roll20). Lägg till `--aoeLayer|map`, eller uppdatera webbläsaren. Ett klick på kontrolltoken kan markera en ruta i stället; Trigger fungerar ändå.',
+        ],
+        [
+          'Fästa kvadrater och cirklar',
+          'Kvadrater och cirklar med fast radie utan `float` passar bara besvärjare som tar upp en ruta.',
+        ],
+        [
+          'Linjelängder',
+          'Linjer använder verkligt avstånd, så diagonaler blir kortare än med 5e:s rutnätsräkning. Utelämna `--radius` och placera token för hand för en exakt räkning.',
+        ],
+        [
+          'Anrop från andra Mods',
+          'Skicka `--selectedID` och `--playerID`, eller installera SelectManager och kör `!smconfig +playerid` en gång.',
+        ],
+        [
+          '!forselected och inline-slag',
+          'SelectManagers `!forselected` tappar inline-slag, så skriv slag som `<<…>>` i stället för `[[…]]`, t.ex. `--damageFormula1|<<8d6>>`.',
+        ],
+        [
+          '2024-blad (Beacon)',
+          'Använd Mod Script Sandbox v1.5. Räddningsslag, skadetypsattribut, `--ignore` och `--resource` läser 2024-bladet; besvärjelseplatser (`lvlN_slots_expended`) räknar upp till `lvlN_slots_total`. Magic Resistance kommer från en förmåga med det namnet.',
+        ],
+        [
+          'Inaktuella länkar',
+          'Om AoE slutar stämma med kartan (t.ex. efter att sidor har kopierats), kör `!smartclearcache`.',
+        ],
+      ],
+    },
+    settings: {
+      heading: 'Inställningar',
+      intro: 'Ändra dessa med `!smartaoe set`, eller på Modens sida på skärmen API Scripts.',
+      colKey: 'Inställning',
+      colName: 'Namn',
+      colDesc: 'Beskrivning',
+    },
+    languages: {
+      heading: 'Språk',
+      body: 'SmartAoEs menyer, meddelanden, chattkort och den här handouten kan visas på dessa språk. Besvärjelsenamn och --parameters förblir på engelska.',
+      switch: 'Klicka på en kod för att byta till det språket.',
+      colCode: 'Kod',
+      colName: 'Språk',
+      colNative: 'Eget namn',
+    },
+    credits: {
+      heading: 'Tack',
+      original: 'Ursprunglig upphovsperson:',
+      maintainer: 'Underhålls av',
+    },
+    footer: 'Fullständig dokumentation: wiki.roll20.net/SmartAoE',
+  },
+};
+
+export default TRANSLATION;

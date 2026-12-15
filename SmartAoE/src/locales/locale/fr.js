@@ -1,0 +1,426 @@
+// French text for SmartAoE (translated from en-US).
+const TRANSLATION = {
+  titles: {
+    menu: 'SmartAoE',
+    settings: 'Paramètres SmartAoE',
+    spells: 'Modèles de sorts',
+    spell: '{name}',
+    macro: 'Macro des modèles de sorts',
+  },
+  welcome: {
+    body: '**SmartAoE {version}** est prêt. Sélectionnez le jeton d’un lanceur de sorts et choisissez un modèle de sort, ou ouvrez le document d’aide pour voir toutes les options.',
+  },
+  ready: {
+    body: '**SmartAoE {version}** est prêt.',
+    hint: 'Pour voir une courte carte de démarrage à chaque lancement du bac à sable API, activez « {setting} » dans les paramètres.',
+  },
+  buttons: {
+    menu: 'Menu',
+    help: 'Aide',
+    settings: 'Paramètres',
+    hideReady: 'Masquer au chargement',
+    spells: 'Modèles de sorts',
+    generator: 'Menu des formes',
+    macro: 'Créer la macro',
+    clearCache: 'Oublier les liens de zone',
+    allBooks: 'Tous les livres',
+    rules2014: 'Liste 2014',
+    rules2024: 'Liste 2024',
+  },
+  values: {
+    on: 'Activé',
+    off: 'Désactivé',
+  },
+  menu: {
+    body: 'Sélectionnez d’abord le jeton du lanceur de sorts, puis choisissez quoi dessiner.',
+    tools: 'Outils',
+    clearConfirm: 'Tapez YES pour oublier tous les liens de zone d’effet',
+  },
+  shapesMenu: {
+    body: 'Sélectionnez d’abord le jeton du lanceur de sorts, puis choisissez une forme et une taille.',
+    atRange: 'À distance',
+    fromCaster: 'Depuis le lanceur',
+    square: 'Carré / cube',
+    circle: 'Cercle / sphère',
+    pfCircle: 'Cercle / sphère PF',
+    line: 'Ligne',
+    cone: 'Cône (demande l’angle)',
+    cone5e: 'Cône 5e',
+    conePF: 'Cône PF',
+    variable: 'Variable',
+    size: '{size} ft',
+  },
+  settings: {
+    language: {
+      label: 'Langue',
+      desc: 'Langue des menus, des messages, des cartes de chat et du document d’aide.',
+    },
+    spellRules: {
+      label: 'Règles des sorts',
+      desc: 'Le Manuel des joueurs suivi par les modèles de sorts : la liste des sorts, les tailles qui ont changé et la règle de la grille (2024 : une case compte si au moins la moitié est couverte ; 2014 : cette règle pour les zones circulaires seulement).',
+      options: {
+        2014: 'Règles 2014',
+        2024: 'Règles 2024',
+      },
+    },
+    showReadyMessage: {
+      label: 'Afficher le message de démarrage au chargement',
+      desc: 'Chuchote au MJ une courte carte avec les boutons Menu, Aide et Paramètres à chaque lancement du bac à sable API.',
+    },
+  },
+  spells: {
+    intro:
+      'Sélectionnez le jeton du lanceur de sorts, puis cliquez sur un sort. Les sorts marqués ⟳ durent : déclenchez-les pour une créature avec Trigger-Target.',
+    listFor: 'Affichage : {list}.',
+    lists: {
+      2014: 'Manuel des joueurs 2014 et Tasha',
+      2024: 'Manuel des joueurs 2024 et Tasha',
+      all: 'tous les livres',
+    },
+    extra:
+      'Ajoutez un jet de sauvegarde, des dégâts et des marqueurs en mettant des --parameters après le nom, par exemple : {example}',
+    unknown:
+      'Il n’existe aucun modèle de sort appelé « {name} ». Ouvrez le menu des modèles de sorts pour voir la liste.',
+    macroMade:
+      'La macro {macro} est prête : elle ouvre le menu des modèles de sorts. Cochez "In Bar" sur la macro pour l’afficher.',
+    macroUpdated: 'La macro {macro} a été mise à jour.',
+    shapes: {
+      sphere: 'rayon de {size} ft',
+      cube: 'cube de {size} ft',
+      cone: 'cône de {size} ft',
+      line: 'ligne de {size} ft',
+      wideLine: 'ligne de {size} ft, {width} ft de large',
+      emanation: '{size} ft autour du lanceur',
+    },
+    books: {
+      2014: 'MdJ 2014',
+      2024: 'MdJ 2024',
+      tce: 'Tasha',
+    },
+  },
+  messages: {
+    helpLink: 'Ouvrir le document d’aide de SmartAoE',
+    helpMissing: 'Impossible de créer le document d’aide ; voir la console API.',
+    cacheCleared:
+      'Le cache de SmartAoE a été vidé et toutes les zones d’effet ont été déliées. Les zones encore sur la carte doivent être supprimées à la main.',
+    characterMade:
+      'SmartAoE a créé le personnage {name} (un jeton par défaut et des capacités) pour servir de jeton de contrôle.',
+    macroMade:
+      'SmartAoE a créé la macro de collection {name}. Vous pouvez réduire ses options pour les adapter à votre système de jeu.',
+    macroFailed: 'SmartAoE n’a pas pu créer la macro de collection {name}.',
+    damageApplied: '{amount} dégâts appliqués à {name}',
+    healed: '{name} soigné de {amount}',
+    healedMax: '{name} soigné de {amount} (au maximum)',
+    resourceSpentUp: '{alias} : {cost} utilisé(s). Désormais {value} sur {limit} utilisé(s).',
+    resourceSpentDown: '{alias} réduit de {cost}. Valeur actuelle = {value}',
+    coneWidth: 'Impossible de déterminer la largeur du cône : un cône de 90° est utilisé.',
+    playerColour: 'Impossible d’utiliser la couleur du joueur pour {key} : la couleur par défaut est utilisée.',
+    gridlessUnits:
+      'Unités « u » sur une carte sans grille : le rayon est calculé en pixels et sera sans doute bien plus petit que prévu.',
+    moveFirst: 'Déplacez le jeton de contrôle pour tracer la zone avant de la déclencher.',
+  },
+  errors: {
+    gmOnly: 'Seul le MJ peut faire cela.',
+    badSetting: '« {value} » n’est pas une valeur du paramètre {key}.',
+    badSettingHint: 'Ouvrez les paramètres et choisissez une valeur dans la liste.',
+    selectToken: 'Sélectionnez un jeton ou donnez un id de jeton pour continuer.',
+    selectCaster: 'Sélectionnez le jeton du lanceur de sorts, ou donnez son id avec --selectedID.',
+    selectTokenToPing: 'Sélectionnez un jeton, ou donnez son id, pour le signaler.',
+    selectTokenToRotate: 'Sélectionnez un jeton pour continuer.',
+    selectControlToken: 'Sélectionnez un jeton de contrôle de zone (ou son lanceur) à déclencher, ou donnez son id.',
+    notAnAoE:
+      'Ce jeton ne fait partie d’aucune zone SmartAoE. Sélectionnez un jeton de contrôle de zone (ou son lanceur).',
+    noToken: 'Il n’y a aucun jeton avec l’id {id}.',
+    noTokenMaybeDeleted: 'Il n’y a aucun jeton avec l’id {id}. Il a peut-être été supprimé, ou l’id est erroné.',
+    apiNeedsIds: 'Quand SmartAoE est appelé par un autre Mod, celui-ci doit passer --selectedID et --playerID.',
+    noOrigin:
+      'Impossible de trouver le lanceur à partir de --selectedID. Si un id de personnage a été passé, vérifiez sur quelle page se trouve le ruban des joueurs.',
+    resourceMissing: 'La ressource « {name} » est introuvable.',
+    resourceNotNumber: 'La valeur actuelle de {name} n’est pas un nombre ({value}).',
+    resourceLimit: 'La limite de {alias} (« {limit} ») est introuvable ou n’est pas un nombre{shown}.',
+    resourceWrite:
+      'Impossible de mettre à jour {alias} (« {name} ») sur la fiche : la zone n’a pas été créée. La fiche ne laisse peut-être pas les Mods la modifier.',
+    notEnoughUp: 'Pas assez de {alias} ! {alias} utilisé = {current} sur {limit}, coût = {cost}',
+    notEnoughDown: 'Pas assez de {alias} ! {alias} actuel = {current}, coût = {cost}',
+    createFailed: 'Roll20 n’a pas pu créer le dessin de la zone : la zone n’a pas été créée.',
+    offMap: 'Le --offset donné placerait le jeton de contrôle hors de la carte.',
+    selfShape:
+      'Seuls un cercle ou un carré flottant avec un rayon fixe peuvent utiliser --controlTokName|self (par exemple --aoeType|circle, float avec --radius|15ft).',
+    noControlCharacter: 'Le personnage « {name} » doit être dans le journal avec un jeton par défaut.',
+    noControlSide: 'Le jeton de contrôle n’a pas de face {side} (il en a {count}).',
+    noImage:
+      'Impossible de trouver l’image du jeton par défaut de {name}. L’image doit être importée dans votre bibliothèque Roll20.',
+    unexpected: 'Un problème est survenu : {message}',
+    rollsFailed: 'Un problème est survenu pendant le traitement des jets. Roll20 a répondu : {message}',
+    jukebox: 'Il n’y a aucune piste de juke-box appelée {name} dans cette partie.',
+    offsetNotNumber: 'Le --offset n’est pas un nombre. Écrivez-le --offset|x,y en cases.',
+    offsetRange: 'Le --offset est trop grand. Écrivez-le --offset|x,y en cases (50 au maximum).',
+    resourceCost: 'Le coût de --resource n’est pas un nombre ({value}).',
+    turnValue: 'La valeur de --turnorder n’est pas un nombre : 0 est utilisé.',
+    turnFormula: 'La formule de --turnorder n’est pas un nombre : elle est ignorée.',
+    blockedBy: 'Valeur de --blockedBy inconnue. Utilisez walls, "walls, spread" ou none.',
+    layer: 'Valeur de --aoeLayer inconnue. Utilisez objects, token, gm ou map.',
+    ignore: 'Écrivez --ignore sous la forme --ignore|nomAttribut,valeur.',
+    unknownParameter: 'Paramètre inconnu : --{name}.',
+    inlineRoll:
+      'Le jet en ligne {index} n’a pas de résultat. Un autre Mod a sans doute transmis cette commande sans ses jets, comme le fait !forselected de SelectManager. Écrivez le jet <<formule>> au lieu de [[formule]], par exemple --damageFormula1|<<8d6>>, pour que SmartAoE le lance lui-même.',
+  },
+  card: {
+    target: 'Cible',
+    roll: 'Jet',
+    passFail: 'R/É ?',
+    damage: 'Dég.',
+    dmg: 'Dég. :',
+    pass: 'R',
+    fail: 'É',
+    unnamed: 'Cible_{n}',
+  },
+  handout: {
+    versionLabel: 'Version',
+    subtitle: 'Aide et référence',
+    overview: {
+      heading: 'Présentation',
+      body: 'SmartAoE dessine des zones d’effet sur les cartes quadrillées et décide de façon cohérente quelles cases et quelles créatures sont dedans. Il peut lancer les jets de sauvegarde, appliquer les dégâts (avec résistances, vulnérabilités et immunités), ajouter des marqueurs d’état et publier une carte de résultats. Ce document est réservé au MJ et il est reconstruit à chaque chargement du Mod.',
+    },
+    quickStart: {
+      heading: 'Démarrage rapide',
+      steps: [
+        'Sélectionnez le jeton du lanceur de sorts et lancez `!smartaoe menu`, puis choisissez un modèle de sort (ou lancez une macro `!smartaoe` de votre cru ; la macro `AoEGenerator` chuchote un menu de formes simples).',
+        'Déplacez le jeton de contrôle (le réticule) pour viser ; les cônes et les lignes partent du lanceur vers lui.',
+        'Sélectionnez le jeton de contrôle et lancez `!smarttrigger` (action de jeton Trigger-ALL). Les jets de sauvegarde sont lancés et une carte de résultats est publiée.',
+        'Avec `--autoApply|true`, les dégâts et les marqueurs sont appliqués tout de suite ; sinon, utilisez les boutons de la carte.',
+        'Supprimez le jeton de contrôle (ou utilisez `--instant|true`) pour retirer la zone d’effet.',
+      ],
+    },
+    spells: {
+      heading: 'Modèles de sorts',
+      intro:
+        'Des formes toutes prêtes pour les sorts et attaques de zone courants du Manuel des joueurs 2014 et 2024 et du Chaudron des merveilles de Tasha. Seuls le nom, la forme et la taille sont donnés : ajoutez le jet de sauvegarde, les dégâts et les marqueurs dont votre partie a besoin en paramètres supplémentaires. Le paramètre Règles des sorts choisit la liste et la règle de la grille.',
+      usage: [
+        'Menu : `!smartaoe spells` (ajoutez `2014`, `2024`, `tce` ou `all` pour une autre liste), ou la macro AoESpells créée par `!smartaoe spells macro`.',
+        'Un sort : `!smartaoe spell fireball`, suivi de vos propres paramètres, par exemple `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Les sorts marqués ⟳ créent une zone qui dure : déclenchez-la pour une créature qui y entre ou y commence son tour avec Trigger-Target (`!smartquery`). Les autres sont retirés une fois déclenchés.',
+        'Les cubes et les sphères flottent : déplacez le jeton de contrôle pour les placer. Les émanations se déplacent avec le lanceur.',
+      ],
+      colSpell: 'Sort',
+      colShape: 'Forme',
+      colBooks: 'Livres',
+      colCommand: 'Commande',
+    },
+    commands: {
+      heading: 'Commandes',
+      colCommand: 'Commande',
+      colDesc: 'Description',
+      create: 'Crée une zone d’effet pour le jeton sélectionné (ou --selectedID). Voir les paramètres plus bas.',
+      menu: 'Chuchote le menu : modèles de sorts, formes, paramètres et aide.',
+      spells:
+        'Chuchote le menu des modèles de sorts ; ajoutez 2014, 2024, tce ou all pour une autre liste, ou macro pour créer la macro AoESpells.',
+      spell:
+        'Crée la zone d’un modèle de sort pour le jeton sélectionné ; les paramètres supplémentaires viennent après.',
+      set: 'Affiche les paramètres, ou en modifie un (MJ seulement).',
+      help: 'Reconstruit ce document d’aide et chuchote un lien vers lui.',
+      trigger:
+        'Déclenche la zone du jeton de contrôle sélectionné (ou celle dont l’id est donné) sur tout ce qu’elle contient. Sélectionner une des cases de la zone fonctionne aussi.',
+      query:
+        'Déclenche seulement les zones qui recouvrent la case d’un jeton, par ex. `!smartquery @{target|Choose a Target|token_id}` pour les effets de début ou de fin de tour.',
+      rotate: 'Déplace l’origine d’un cône vers le coin ou la face suivante du lanceur.',
+      remove: 'Retire toutes les zones et tous les jetons de contrôle liés au jeton sélectionné.',
+      clearCache:
+        'Oublie tous les liens de zone enregistrés dans la partie (les jetons et les dessins restent). À n’utiliser que si les liens sont corrompus.',
+      apply: 'Utilisée par les boutons Appliquer de la carte de chat. On ne la tape normalement pas à la main.',
+    },
+    params: {
+      heading: 'Paramètres de !smartaoe',
+      intro:
+        'Les paramètres ne tiennent pas compte de la casse. Les options oui/non acceptent true/yes/1 et false/no/0.',
+      colParameter: 'Paramètre',
+      colValues: 'Valeurs',
+      colDefault: 'Par défaut',
+      groups: {
+        shape: 'Forme et placement',
+        control: 'Jeton de contrôle et apparence',
+        saves: 'Jets de sauvegarde, dégâts et marqueurs',
+        card: 'Carte de chat',
+      },
+      rows: {
+        aoeType: {
+          values:
+            'line, square, circle, PFcircle, wall, cone[, angle], PFcone, 5econe ; ajoutez ", float" aux carrés et aux cercles pour les détacher',
+          def: 'line',
+        },
+        radius: { values: 'nombre avec unités (30ft, 6u), nombre seul = pixels, ou variable', def: 'variable' },
+        width: { values: 'épaisseur du mur (wall seulement)', def: '1 case' },
+        origin: { values: 'center, nearest, ou "nearest, face"', def: 'center' },
+        offset: { values: 'décalage x, y de l’origine par rapport au lanceur, en cases', def: '0, 0' },
+        forceIntersection: { values: 'aligne le jeton de contrôle sur les intersections de la grille', def: 'auto' },
+        minArea: { values: 'fraction (0–1) d’une case / d’un jeton qui doit être couverte', def: '0.01' },
+        instant: { values: 'supprime le jeton de contrôle une fois déclenché', def: 'false' },
+        affectsCaster: { values: 'le lanceur peut être affecté', def: 'false' },
+        blockedBy: {
+          values:
+            'walls (s’arrête aux murs et aux portes fermées), "walls, spread" (contourne aussi les angles) ou none',
+          def: 'none',
+        },
+        aoeLayer: { values: 'objects/token, gm ou map (map évite le problème de calques de Jumpgate)', def: 'objects' },
+        ids: {
+          values: 'id du jeton du lanceur / id du joueur qui contrôle (pour les appels depuis d’autres Mods)',
+          def: 'sélection',
+        },
+        controlTokName: { values: 'personnage dont le jeton par défaut est utilisé, ou self', def: 'AoEControlToken' },
+        controlTokSize: { values: 'taille en cases / face d’un jeton à plusieurs faces', def: '1 / par défaut' },
+        isDrawing: { values: 'indicateur de dessin du jeton de contrôle / texte d’infobulle', def: 'false / aucun' },
+        aoeColor: { values: 'remplissage #RRGGBBAA / contour #RRGGBB, ou player', def: '#ff000050 / #ff0000' },
+        gridColor: {
+          values: 'couleur des lignes de grille (alpha 00 les masque) / contour sans remplissage',
+          def: '#000000 / false',
+        },
+        fx: { values: 'effet Roll20 <type>-<couleur> sur chaque case affectée', def: 'aucun' },
+        sounds: { values: 'noms de pistes du juke-box', def: 'aucun' },
+        turnorder: { values: 'nom, valeur, formule, linked', def: 'linked' },
+        dc: {
+          values: 'DD de sauvegarde / 5eSTR…5eCHA ou une formule (<<…>> et a{…} lancent par cible)',
+          def: '0 / aucun',
+        },
+        noSave: {
+          values: 'pas de sauvegarde (supposé sans --saveFormula) / nomAttribut, valeur pour exclure des personnages',
+          def: 'false / aucun',
+        },
+        damageFormula: {
+          values: 'nombre ou jet pour chacune ; négatif soigne ; la formule 2 peut être utilisée seule',
+          def: 'aucun',
+        },
+        damageType: { values: 'type de dégâts de chaque formule', def: 'aucun' },
+        damageSaveRule: { values: 'opération en cas de sauvegarde réussie', def: '*0.5' },
+        bar: { values: 'barre(s) à modifier, par ex. 3,1 / appliquer sans les boutons du chat', def: '1 / false' },
+        defences: {
+          values:
+            'attributs listant les défenses de la cible ; les zones d’effet comptent comme magiques, donc les types résistés seulement contre les attaques non magiques sont ignorés',
+          def: 'npc_resistances …',
+        },
+        rules: { values: 'opération pour la résistance / la vulnérabilité (l’immunité est *0)', def: '*0.5 / *2' },
+        resource: {
+          values:
+            'nomAttribut, coût, alias, limite : une ressource (par ex. un emplacement de sort) que le lanceur dépense. Elle descend jusqu’à 0 ou, avec une limite (un nombre, max ou un attribut), monte jusqu’à cette limite. Les emplacements de sorts de la fiche 2024 (lvlN_slots_expended) montent jusqu’à lvlN_slots_total sans limite',
+          def: 'coût 1',
+        },
+        conditions: { values: 'marqueur(s) sur une sauvegarde ratée / réussie (@# ajoute un nombre)', def: 'aucun' },
+        zeroHP: { values: 'marqueur quand la dernière barre atteint 0 / retirer le jeton à 0', def: 'aucun / false' },
+        casterCondition: { values: 'marqueur sur le lanceur, ou "marqueur, onFail"', def: 'aucun' },
+        cardText: { values: 'titre, sous-titres et description de la carte (%br% = saut de ligne)', def: 'SmartAoE' },
+        hideNames: { values: 'affiche les cibles comme Target_1, Target_2…', def: 'false' },
+        whisper: { values: 'chuchote toute la carte / seulement les résultats', def: 'false' },
+        chatAvatars: { values: 'false si les avatars du chat sont désactivés', def: 'true' },
+        styling: {
+          values:
+            '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
+          def: 'voir le README',
+        },
+      },
+    },
+    examples: {
+      heading: 'Exemples',
+      cube: 'Cube de 20 ft qui flotte librement',
+      cone: 'Cône 5e qui tourne autour du lanceur',
+      fireball: 'Fireball : sauvegarde de DEX, moitié des dégâts, marqueur à 0 PV',
+      healing: 'Soins sans sauvegarde',
+    },
+    grid: {
+      heading: 'Règles de grille par système de jeu',
+      intro:
+        'Deux paramètres décident quelles cases et quelles créatures une zone touche : `--minGridArea` (quelle part d’une case doit être couverte pour qu’elle compte) et `--minTokArea` (quelle part d’un jeton doit être dans les cases comptées). Les deux valent `0.01` par défaut, donc presque tout chevauchement compte. Réglez-les selon les règles de votre jeu :',
+      colRules: 'Règles',
+      colSettings: 'Paramètres',
+      rows: [
+        [
+          'D&D 5e 2024 : une zone qui couvre au moins la moitié d’une case affecte toute la case',
+          '`--minGridArea|0.5` ; les cônes avec `--aoeType|5econe`',
+        ],
+        [
+          'D&D 5e 2014, Guide du Maître : la règle de la demi-case est donnée pour les zones circulaires (sphères, cylindres)',
+          '`--minGridArea|0.5` sur les cercles ; les valeurs par défaut sur les autres formes',
+        ],
+        [
+          'D&D 5e 2014, méthode des gabarits du Guide complet de Xanathar : une case compte si une partie quelconque est sous le gabarit',
+          'Les valeurs par défaut (`0.01` / `0.01`) ; les cônes avec `5econe`',
+        ],
+        [
+          'Pathfinder 1e, D&D 3.5, Starfinder 1e : les explosions et les cônes partent d’une intersection de la grille, une diagonale sur deux compte double, et une case est dans la zone si son bord le plus éloigné l’est',
+          '`--aoeType|PFcircle, float` ou `PFcone` avec `--forceIntersection|1` (teste le coin le plus éloigné de chaque case)',
+        ],
+        [
+          'Pathfinder 2e, Starfinder 2e : les explosions partent d’un coin de la grille et se mesurent comme le déplacement ; une créature est touchée si une case de son espace est dans la zone',
+          '`PFcircle` avec `--forceIntersection|1` pour les explosions, `PFcone` pour les cônes, `line` pour les lignes ; laissez `--minTokArea` à `0.01`. Les émanations (depuis les côtés de l’espace d’une créature) ne sont pas modélisées exactement : un `PFcircle` depuis le centre d’une créature de taille Moyenne est ce qui s’en rapproche le plus',
+        ],
+        ['Gabarits où toute créature touchée par le gabarit est affectée', 'Les valeurs par défaut (`0.01` / `0.01`)'],
+        [
+          'Une case ne compte que si son centre est dans la zone',
+          'Pas de paramètre exact ; `--minGridArea|0.5` est le plus proche pour les cercles',
+        ],
+      ],
+      ruling:
+        '**Les cases dessinées font foi.** SmartAoE calcule quelle part de chaque case la forme couvre et ne dessine que les cases qui comptent : il n’y a donc pas de bord de gabarit à juger à l’œil, quelle que soit la règle utilisée.',
+      size: '**Taille des créatures.** Ce sont les cases qui décident qui est touché, pas la part de la créature que couvre la zone. Un jeton est touché quand une part d’au moins `--minTokArea` de sa surface se trouve dans des cases comptées. Avec la valeur par défaut `0.01`, une créature de taille Très petite dans une case comptée est touchée quelle que soit la taille de son jeton, et un jeton à cheval sur plusieurs cases est touché dès qu’une partie se trouve dans une case comptée. N’augmentez `--minTokArea` (par ex. `0.5`) que si votre table veut que la plus grande partie de l’espace d’une créature soit dedans.',
+      note: 'SmartAoE a besoin d’une page quadrillée. Ce sont des repères : vérifiez votre livre de règles, car les tables adaptent souvent les zones d’effet à leur façon.',
+    },
+    integration: {
+      heading: 'Autres Mods',
+      body: 'Les Mods peuvent réagir aux changements de jetons faits par SmartAoE avec `SmartAoE.ObserveTokenChange(fn)`, et lire les marqueurs de 0 PV qu’il a utilisés avec `SmartAoE.ZeroHPMarkers()`. HealthColors utilise les deux.',
+    },
+    tips: {
+      heading: 'Conseils et limites connues',
+      rows: [
+        [
+          'Calques dans Jumpgate',
+          'Dans Jumpgate, les cases de la zone peuvent couvrir les jetons (un problème de Roll20). Ajoutez `--aoeLayer|map`, ou actualisez le navigateur. Cliquer sur le jeton de contrôle peut sélectionner une case à la place ; le déclenchement fonctionne quand même.',
+        ],
+        [
+          'Carrés et cercles attachés',
+          'Les carrés et les cercles à rayon fixe sans `float` ne conviennent qu’aux lanceurs d’une seule case.',
+        ],
+        [
+          'Longueur des lignes',
+          'Les lignes utilisent la distance réelle, donc les diagonales sont plus courtes que le décompte de la grille en 5e. Omettez `--radius` et placez le jeton à la main pour un décompte exact.',
+        ],
+        [
+          'Appel depuis d’autres Mods',
+          'Passez `--selectedID` et `--playerID`, ou installez SelectManager et lancez `!smconfig +playerid` une fois.',
+        ],
+        [
+          '!forselected et jets en ligne',
+          'Le `!forselected` de SelectManager supprime les jets en ligne : écrivez donc les jets `<<…>>` au lieu de `[[…]]`, par ex. `--damageFormula1|<<8d6>>`.',
+        ],
+        [
+          'Fiches 2024 (Beacon)',
+          'Utilisez le Mod Script Sandbox v1.5. Les sauvegardes, les attributs de types de dégâts, `--ignore` et `--resource` lisent la fiche 2024 ; les emplacements de sorts (`lvlN_slots_expended`) montent jusqu’à `lvlN_slots_total`. La Résistance à la magie vient d’une aptitude de ce nom.',
+        ],
+        [
+          'Liens périmés',
+          'Si les zones ne correspondent plus à la carte (par ex. après avoir copié des pages), lancez `!smartclearcache`.',
+        ],
+      ],
+    },
+    settings: {
+      heading: 'Paramètres',
+      intro: 'Modifiez-les avec `!smartaoe set`, ou sur la page du Mod dans l’écran API Scripts.',
+      colKey: 'Paramètre',
+      colName: 'Nom',
+      colDesc: 'Description',
+    },
+    languages: {
+      heading: 'Langues',
+      body: 'Les menus, les messages, les cartes de chat de SmartAoE et ce document peuvent être affichés dans ces langues. Les noms des sorts et les --parameters restent en anglais.',
+      switch: 'Cliquez sur un code pour passer à cette langue.',
+      colCode: 'Code',
+      colName: 'Langue',
+      colNative: 'Nom natif',
+    },
+    credits: {
+      heading: 'Crédits',
+      original: 'Auteur d’origine :',
+      maintainer: 'Maintenu par',
+    },
+    footer: 'Documentation complète : wiki.roll20.net/SmartAoE',
+  },
+};
+
+export default TRANSLATION;

@@ -5,7 +5,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const SCRIPT = fs.readFileSync(path.join(__dirname, '..', 'SmartAoE.js'), 'utf8');
+const { pathToFileURL } = require('node:url');
+// scripts/coverage.mjs points this at a bundle with a source map
+const SCRIPT_FILE = process.env.SMARTAOE_TEST_BUNDLE || path.join(__dirname, '..', 'SmartAoE.js');
+const SCRIPT = fs.readFileSync(SCRIPT_FILE, 'utf8');
 
 /** Loads SmartAoE with stubbed Roll20 globals, fires ready, and returns a function that sends a chat message */
 function sandbox() {
@@ -56,7 +59,7 @@ function sandbox() {
       getRollData: (msg) => (msg.inlinerolls || []).map((r) => ({ total: r.results.total, expression: r.expression })),
     },
   });
-  vm.runInContext(SCRIPT, context);
+  vm.runInContext(SCRIPT, context, { filename: pathToFileURL(SCRIPT_FILE).href });
   (events.ready || []).forEach((fn) => fn());
   const send = async (content, extra = {}) => {
     messages.length = 0;
@@ -73,7 +76,8 @@ test('a $[[n]] with no roll data whispers how to fix it instead of crashing', as
     '!smartaoe {{ --title|Fireball --radius|20ft --damageFormula1|$[[0]] --damageType1|fire }}',
   );
   assert.equal(messages.length, 1);
-  assert.match(messages[0], /^\/w "Pak" Error: Inline roll 1 has no result/);
+  assert.match(messages[0], /^\/w "Pak" <div style="background:#fee2e2[^"]*">Inline roll 1 has no result/);
+  assert.match(messages[0], /&#91;&#91;formula&#93;&#93;/); // never a literal [[…]]: Roll20 would try to roll it
   assert.match(messages[0], /&lt;&lt;formula&gt;&gt;/);
   assert.doesNotMatch(logs.join('\n'), /reading 'total'/);
 });

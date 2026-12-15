@@ -1,0 +1,406 @@
+// English (US) text for SmartAoE: the source for every other language. Text in `backticks` is shown as code in
+// the Help handout; **bold** is bold in chat. Keep {placeholders}, `code`, --parameters and commands unchanged.
+const TRANSLATION = {
+  titles: {
+    menu: 'SmartAoE',
+    settings: 'SmartAoE Settings',
+    spells: 'Spell Templates',
+    spell: '{name}',
+    macro: 'Spell Templates Macro',
+  },
+  welcome: {
+    body: '**SmartAoE {version}** is ready. Select a caster’s token and pick a spell template, or open the Help handout for every option.',
+  },
+  ready: {
+    body: '**SmartAoE {version}** is ready.',
+    hint: 'To see a short ready card each time the API sandbox starts, turn on "{setting}" in Settings.',
+  },
+  buttons: {
+    menu: 'Menu',
+    help: 'Help',
+    settings: 'Settings',
+    hideReady: 'Hide at load',
+    spells: 'Spell templates',
+    generator: 'Shapes menu',
+    macro: 'Make macro',
+    clearCache: 'Clear AoE links',
+    allBooks: 'All books',
+    rules2014: '2014 list',
+    rules2024: '2024 list',
+  },
+  values: {
+    on: 'On',
+    off: 'Off',
+  },
+  menu: {
+    body: 'Select the caster’s token first, then choose what to draw.',
+    tools: 'Tools',
+    clearConfirm: 'Type YES to forget every AoE link',
+  },
+  shapesMenu: {
+    body: 'Select the caster’s token first, then pick a shape and size.',
+    atRange: 'Cast at range',
+    fromCaster: 'From the caster',
+    square: 'Square / cube',
+    circle: 'Circle / sphere',
+    pfCircle: 'PF circle / sphere',
+    line: 'Line',
+    cone: 'Cone (asks the angle)',
+    cone5e: '5e cone',
+    conePF: 'PF cone',
+    variable: 'Variable',
+    size: '{size} ft',
+  },
+  settings: {
+    language: {
+      label: 'Language',
+      desc: 'Language for menus, messages, chat cards and the Help handout.',
+    },
+    spellRules: {
+      label: 'Spell rules',
+      desc: 'Which Player’s Handbook the spell templates follow: the spell list, sizes that changed, and the grid rule (2024: a square counts when at least half of it is covered; 2014: that rule on circular areas only).',
+      options: {
+        2014: '2014 rules',
+        2024: '2024 rules',
+      },
+    },
+    showReadyMessage: {
+      label: 'Show the ready message at load',
+      desc: 'Whisper the GM a short card with Menu, Help and Settings buttons each time the API sandbox starts.',
+    },
+  },
+  spells: {
+    intro:
+      'Select the caster’s token, then click a spell. Spells marked ⟳ last: trigger them for a creature with Trigger-Target.',
+    listFor: 'Showing: {list}.',
+    lists: {
+      2014: '2014 Player’s Handbook and Tasha’s',
+      2024: '2024 Player’s Handbook and Tasha’s',
+      all: 'every book',
+    },
+    extra: 'Add a save, damage and markers by putting --parameters after the name, for example: {example}',
+    unknown: 'There is no spell template called "{name}". Open the spell templates menu to see the list.',
+    macroMade: 'The {macro} macro is ready: it opens the spell templates menu. Tick "In Bar" on the macro to show it.',
+    macroUpdated: 'The {macro} macro was updated.',
+    shapes: {
+      sphere: '{size}-ft radius',
+      cube: '{size}-ft cube',
+      cone: '{size}-ft cone',
+      line: '{size}-ft line',
+      wideLine: '{size}-ft line, {width} ft wide',
+      emanation: '{size} ft around the caster',
+    },
+    books: {
+      2014: 'PHB 2014',
+      2024: 'PHB 2024',
+      tce: 'Tasha’s',
+    },
+  },
+  messages: {
+    helpLink: 'Open the SmartAoE help handout',
+    helpMissing: 'Could not create the help handout; see the API console.',
+    cacheCleared:
+      'The SmartAoE cache has been cleared and all AoEs have been unlinked. Any AoEs still on the map have to be deleted by hand.',
+    characterMade: 'SmartAoE made the character {name} (a default token and abilities) to use as the control token.',
+    macroMade: 'SmartAoE made the collection macro {name}. You may want to trim its options to suit your game system.',
+    macroFailed: 'SmartAoE could not make the collection macro {name}.',
+    damageApplied: 'Applied {amount} damage to {name}',
+    healed: 'Healed {name} by {amount}',
+    healedMax: 'Healed {name} by {amount} (at maximum)',
+    resourceSpentUp: '{alias}: {cost} used. Now {value} of {limit} used.',
+    resourceSpentDown: '{alias} reduced by {cost}. Current value = {value}',
+    coneWidth: 'Unable to work out the cone width, so a 90° cone is used.',
+    playerColour: 'Could not use the player colour for {key}, so the default colour is used.',
+    gridlessUnits:
+      'Units "u" on a gridless map: the radius is worked out in pixels and will probably be much smaller than expected.',
+    moveFirst: "Move the AoE's control token to draw the area before triggering it.",
+  },
+  errors: {
+    gmOnly: 'Only the GM can do that.',
+    badSetting: '"{value}" is not a value for the setting {key}.',
+    badSettingHint: 'Open Settings and pick a value from the list.',
+    selectToken: 'Select a token or give a token id to go on.',
+    selectCaster: 'Select the caster’s token, or give its id with --selectedID.',
+    selectTokenToPing: 'Select a token, or give its token id, to ping it.',
+    selectTokenToRotate: 'Select a token to go on.',
+    selectControlToken: 'Select an AoE control token (or its caster) to trigger, or give its token id.',
+    notAnAoE: 'That token is not part of a SmartAoE. Select an AoE control token (or its caster).',
+    noToken: 'There is no token with the id {id}.',
+    noTokenMaybeDeleted: 'There is no token with the id {id}. It may have been deleted, or the id is wrong.',
+    apiNeedsIds: 'When SmartAoE is called by another Mod, it must pass both --selectedID and --playerID.',
+    noOrigin:
+      'Could not find the caster from --selectedID. If a character id was passed, check which page the player ribbon is on.',
+    resourceMissing: 'Resource "{name}" was not found.',
+    resourceNotNumber: 'The current value of {name} is not a number ({value}).',
+    resourceLimit: 'The limit for {alias} ("{limit}") was not found or is not a number{shown}.',
+    resourceWrite:
+      'Could not update {alias} ("{name}") on the sheet, so the AoE was not made. The sheet may not let Mods change it.',
+    notEnoughUp: 'Not enough {alias}! {alias} used = {current} of {limit}, cost = {cost}',
+    notEnoughDown: 'Not enough {alias}! Current {alias} = {current}, cost = {cost}',
+    createFailed: 'Roll20 could not make the AoE drawing, so the AoE was not made.',
+    offMap: 'The --offset given would put the control token off the map.',
+    selfShape:
+      'Only a floating circle or square with a set radius can use --controlTokName|self (for example --aoeType|circle, float with --radius|15ft).',
+    noControlCharacter: 'The character "{name}" must be in the journal with a default token.',
+    noControlSide: 'The control token has no side {side} (it has {count}).',
+    noImage:
+      'Could not find the image of the default token of {name}. The image must be uploaded to your Roll20 library.',
+    unexpected: 'Something went wrong: {message}',
+    rollsFailed: 'Something went wrong while processing the rolls. Roll20 said: {message}',
+    jukebox: 'There is no jukebox track called {name} in this game.',
+    offsetNotNumber: 'The --offset is not a number. Write it as --offset|x,y in squares.',
+    offsetRange: 'The --offset is too far. Write it as --offset|x,y in squares (50 at most).',
+    resourceCost: 'The --resource cost is not a number ({value}).',
+    turnValue: 'The --turnorder value is not a number, so 0 is used.',
+    turnFormula: 'The --turnorder formula is not a number, so it is left out.',
+    blockedBy: 'Unknown --blockedBy value. Use walls, "walls, spread" or none.',
+    layer: 'Unknown --aoeLayer value. Use objects, token, gm or map.',
+    ignore: 'Write --ignore as --ignore|attributeName,value.',
+    unknownParameter: 'Unknown parameter: --{name}.',
+    inlineRoll:
+      'Inline roll {index} has no result. Another Mod probably sent this command on without its rolls, as SelectManager’s !forselected does. Write the roll as <<formula>> instead of [[formula]], for example --damageFormula1|<<8d6>>, so SmartAoE rolls it itself.',
+  },
+  card: {
+    target: 'Target',
+    roll: 'Roll',
+    passFail: 'P/F?',
+    damage: 'Dam.',
+    dmg: 'Dmg:',
+    pass: 'P',
+    fail: 'F',
+    unnamed: 'Target_{n}',
+  },
+  handout: {
+    versionLabel: 'Version',
+    subtitle: 'Help & Reference',
+    overview: {
+      heading: 'Overview',
+      body: 'SmartAoE draws areas of effect on gridded maps and decides consistently which squares and creatures are inside. It can roll saving throws, apply damage (with resistances, vulnerabilities and immunities), add condition markers and post a results card. This handout is GM-only and is rebuilt every time the Mod loads.',
+    },
+    quickStart: {
+      heading: 'Quick start',
+      steps: [
+        'Select the caster’s token and run `!smartaoe menu`, then pick a spell template (or run a `!smartaoe` macro of your own; the `AoEGenerator` macro whispers a menu of plain shapes).',
+        'Move the control token (the reticle) to aim; cones and lines run from the caster towards it.',
+        'Select the control token and run `!smarttrigger` (token action Trigger-ALL). Saves are rolled and a results card is posted.',
+        'With `--autoApply|true` damage and markers are applied at once; otherwise use the buttons on the card.',
+        'Delete the control token (or use `--instant|true`) to remove the AoE.',
+      ],
+    },
+    spells: {
+      heading: 'Spell templates',
+      intro:
+        'Ready-made shapes for common area spells and attacks from the 2014 and 2024 Player’s Handbooks and Tasha’s Cauldron of Everything. Only the name, shape and size are given: add the save, damage and markers your game needs as extra parameters. The Spell rules setting picks the list and the grid rule.',
+      usage: [
+        'Menu: `!smartaoe spells` (add `2014`, `2024`, `tce` or `all` for another list), or the AoESpells macro made by `!smartaoe spells macro`.',
+        'One spell: `!smartaoe spell fireball`, with your own parameters after it, for example `!smartaoe spell fireball --dc|15 --saveFormula|5eDEX --damageFormula1|[[8d6]] --damageType1|fire`.',
+        'Spells marked ⟳ make an area that lasts: trigger it for a creature that enters it or starts its turn in it with Trigger-Target (`!smartquery`). The others are removed once triggered.',
+        'Cubes and spheres float: move the control token to place them. Emanations move with the caster.',
+      ],
+      colSpell: 'Spell',
+      colShape: 'Shape',
+      colBooks: 'Books',
+      colCommand: 'Command',
+    },
+    commands: {
+      heading: 'Commands',
+      colCommand: 'Command',
+      colDesc: 'Description',
+      create: 'Create an AoE for the selected token (or --selectedID). See Parameters below.',
+      menu: 'Whisper the menu: spell templates, shapes, settings and help.',
+      spells:
+        'Whisper the spell templates menu; add 2014, 2024, tce or all for another list, or macro to make the AoESpells macro.',
+      spell: 'Create the AoE of one spell template for the selected token; extra parameters are added after it.',
+      set: 'Show the settings, or change one (GM only).',
+      help: 'Rebuild this help handout and whisper a link to it.',
+      trigger:
+        'Trigger the selected control token’s AoE (or the one whose id is given) on everything inside it. Selecting one of the AoE squares also works.',
+      query:
+        'Trigger only the AoEs that overlap a token’s square, e.g. `!smartquery @{target|Choose a Target|token_id}` for start/end-of-turn effects.',
+      rotate: 'Move a cone’s origin to the next corner or face of the caster.',
+      remove: 'Remove all AoEs and control tokens linked to the selected token.',
+      clearCache:
+        'Forget every stored AoE link in the game (tokens and drawings stay). Use only if links are corrupted.',
+      apply: 'Used by the chat card’s apply buttons. Not normally typed by hand.',
+    },
+    params: {
+      heading: '!smartaoe parameters',
+      intro: 'Parameters are case-insensitive. Yes/no options accept true/yes/1 and false/no/0.',
+      colParameter: 'Parameter',
+      colValues: 'Values',
+      colDefault: 'Default',
+      groups: {
+        shape: 'Shape and placement',
+        control: 'Control token and appearance',
+        saves: 'Saves, damage and markers',
+        card: 'Chat card',
+      },
+      rows: {
+        aoeType: {
+          values:
+            'line, square, circle, PFcircle, wall, cone[, angle], PFcone, 5econe; add ", float" to squares and circles to detach them',
+          def: 'line',
+        },
+        radius: { values: 'number with units (30ft, 6u), bare number = pixels, or variable', def: 'variable' },
+        width: { values: 'wall thickness (wall only)', def: '1 square' },
+        origin: { values: 'center, nearest, or "nearest, face"', def: 'center' },
+        offset: { values: 'x, y offset of the origin from the caster, in grid squares', def: '0, 0' },
+        forceIntersection: { values: 'snap the control token to grid intersections', def: 'auto' },
+        minArea: { values: 'fraction (0–1) of a square / token that must be covered', def: '0.01' },
+        instant: { values: 'delete the control token once triggered', def: 'false' },
+        affectsCaster: { values: 'the caster can be affected', def: 'false' },
+        blockedBy: {
+          values: 'walls (stop at walls and closed doors), "walls, spread" (also flow round corners) or none',
+          def: 'none',
+        },
+        aoeLayer: { values: 'objects/token, gm or map (map avoids the Jumpgate layering issue)', def: 'objects' },
+        ids: {
+          values: 'caster token id / controlling player id (for calls from other Mods)',
+          def: 'selection',
+        },
+        controlTokName: { values: 'character whose default token is used, or self', def: 'AoEControlToken' },
+        controlTokSize: { values: 'size in squares / side of a multi-sided token', def: '1 / default' },
+        isDrawing: { values: 'control token drawing flag / tooltip text', def: 'false / none' },
+        aoeColor: { values: '#RRGGBBAA fill / #RRGGBB outline, or player', def: '#ff000050 / #ff0000' },
+        gridColor: { values: 'grid-line colour (alpha 00 hides) / outline without fill', def: '#000000 / false' },
+        fx: { values: 'Roll20 effect <type>-<colour> on each affected square', def: 'none' },
+        sounds: { values: 'jukebox track names', def: 'none' },
+        turnorder: { values: 'name, value, formula, linked', def: 'linked' },
+        dc: { values: 'save DC / 5eSTR…5eCHA or a formula (<<…>> and a{…} roll per target)', def: '0 / none' },
+        noSave: {
+          values: 'no save (assumed when there is no --saveFormula) / attrName, value to leave characters out',
+          def: 'false / none',
+        },
+        damageFormula: { values: 'number or roll each; negative heals; formula 2 can be used alone', def: 'none' },
+        damageType: { values: 'damage type of each formula', def: 'none' },
+        damageSaveRule: { values: 'operation on a successful save', def: '*0.5' },
+        bar: { values: 'bar(s) to change, e.g. 3,1 / apply without the chat buttons', def: '1 / false' },
+        defences: {
+          values:
+            'attributes listing the target’s defences; AoEs count as magical, so types resisted only from nonmagical attacks are ignored',
+          def: 'npc_resistances …',
+        },
+        rules: { values: 'operation for resistance / vulnerability (immunity is *0)', def: '*0.5 / *2' },
+        resource: {
+          values:
+            'attrName, cost, alias, limit: a resource (e.g. a spell slot) the caster spends. It counts down to 0, or with a limit (a number, max or an attribute) counts up to it. 2024-sheet spell slots (lvlN_slots_expended) count up to lvlN_slots_total without a limit',
+          def: 'cost 1',
+        },
+        conditions: { values: 'marker(s) on a failed / passed save (@# adds a number)', def: 'none' },
+        zeroHP: { values: 'marker when the last bar reaches 0 / remove the token at 0', def: 'none / false' },
+        casterCondition: { values: 'marker on the caster, or "marker, onFail"', def: 'none' },
+        cardText: { values: 'card title, subtitles and description (%br% = line break)', def: 'SmartAoE' },
+        hideNames: { values: 'show targets as Target_1, Target_2…', def: 'false' },
+        whisper: { values: 'whisper the whole card / only the results', def: 'false' },
+        chatAvatars: { values: 'false if chat avatars are turned off', def: 'true' },
+        styling: {
+          values:
+            '--titleCardBackground, --titleFontFace/Color/Size, --bodyFontFace/Size, --tableBGColor, --evenRowBackground, …',
+          def: 'see README',
+        },
+      },
+    },
+    examples: {
+      heading: 'Examples',
+      cube: '20 ft cube that floats freely',
+      cone: '5e cone that turns round the caster',
+      fireball: 'Fireball: DEX save, half damage, 0 HP marker',
+      healing: 'Healing with no save',
+    },
+    grid: {
+      heading: 'Grid rules by game system',
+      intro:
+        'Two settings decide which squares and creatures an AoE hits: `--minGridArea` (how much of a square must be covered for it to count) and `--minTokArea` (how much of a token must be in the counted squares). Both default to `0.01`, so almost any overlap counts. Set them to match your game’s rules:',
+      colRules: 'Rules',
+      colSettings: 'Settings',
+      rows: [
+        [
+          'D&D 5e 2024: an area covering at least half a square affects the whole square',
+          '`--minGridArea|0.5`; cones with `--aoeType|5econe`',
+        ],
+        [
+          'D&D 5e 2014, DMG: the half-square rule is given for circular areas (spheres, cylinders)',
+          '`--minGridArea|0.5` on circles; the defaults on other shapes',
+        ],
+        [
+          'D&D 5e 2014, Xanathar’s template method: a square counts if any part of it is under the template',
+          'The defaults (`0.01` / `0.01`); cones with `5econe`',
+        ],
+        [
+          'Pathfinder 1e, D&D 3.5, Starfinder 1e: bursts and cones start at a grid intersection, every second diagonal counts double, and a square is in the area if its far edge is',
+          '`--aoeType|PFcircle, float` or `PFcone` with `--forceIntersection|1` (tests each square’s farthest corner)',
+        ],
+        [
+          'Pathfinder 2e, Starfinder 2e: bursts start at a grid corner and are measured like movement; a creature is hit if any square of its space is in the area',
+          '`PFcircle` with `--forceIntersection|1` for bursts, `PFcone` for cones, `line` for lines; keep `--minTokArea` at `0.01`. Emanations (from the sides of a creature’s space) aren’t modelled exactly: a `PFcircle` from a Medium creature’s centre is closest',
+        ],
+        ['Templates where any creature the template touches is affected', 'The defaults (`0.01` / `0.01`)'],
+        [
+          'A square counts only if its centre is in the area',
+          'No exact setting; `--minGridArea|0.5` is closest for circles',
+        ],
+      ],
+      ruling:
+        '**The drawn squares are the ruling.** SmartAoE works out how much of each square the shape covers and draws only the squares that count, so there is no template edge to judge by eye, whichever rule you use.',
+      size: '**Creature size.** Hits are decided by squares, not by how much of a creature the area covers. A token is hit when at least `--minTokArea` of it lies in counted squares. With the default `0.01`, a Tiny creature in a counted square is hit however small its token, and a token that straddles squares is hit if any part of it is in a counted square. Raise `--minTokArea` (e.g. `0.5`) only if your table wants most of a creature’s space to be inside.',
+      note: 'SmartAoE needs a gridded page. These are guides: check your rulebook, as tables often house-rule areas of effect.',
+    },
+    integration: {
+      heading: 'Other Mods',
+      body: 'Mods can react to SmartAoE’s token changes with `SmartAoE.ObserveTokenChange(fn)`, and read the 0 HP marker tags it has used with `SmartAoE.ZeroHPMarkers()`. HealthColors uses both.',
+    },
+    tips: {
+      heading: 'Tips and known limitations',
+      rows: [
+        [
+          'Jumpgate layering',
+          'In Jumpgate the AoE squares can cover tokens (a Roll20 issue). Add `--aoeLayer|map`, or refresh the browser. Clicking the control token may select a square instead; Trigger still works.',
+        ],
+        [
+          'Attached squares and circles',
+          'Fixed-radius squares and circles without `float` only fit one-square casters.',
+        ],
+        [
+          'Line lengths',
+          'Lines use true distance, so diagonals are shorter than 5e grid counting. Leave out `--radius` and place the token by hand for an exact count.',
+        ],
+        [
+          'Called from other Mods',
+          'Pass `--selectedID` and `--playerID`, or install SelectManager and run `!smconfig +playerid` once.',
+        ],
+        [
+          '!forselected and inline rolls',
+          'SelectManager’s `!forselected` drops inline rolls, so write rolls as `<<…>>` instead of `[[…]]`, e.g. `--damageFormula1|<<8d6>>`.',
+        ],
+        [
+          '2024 (Beacon) sheets',
+          'Use the Mod Script Sandbox v1.5. Saves, damage-type attributes, `--ignore` and `--resource` read the 2024 sheet; spell slots (`lvlN_slots_expended`) count up to `lvlN_slots_total`. Magic Resistance comes from a feature of that name.',
+        ],
+        ['Stale links', 'If AoEs stop matching the map (e.g. after copying pages), run `!smartclearcache`.'],
+      ],
+    },
+    settings: {
+      heading: 'Settings',
+      intro: 'Change these with `!smartaoe set`, or on the Mod’s page in the API Scripts screen.',
+      colKey: 'Setting',
+      colName: 'Name',
+      colDesc: 'Description',
+    },
+    languages: {
+      heading: 'Languages',
+      body: 'SmartAoE’s menus, messages, chat cards and this handout can be shown in these languages. Spell names and --parameters stay in English.',
+      switch: 'Click a code to switch to that language.',
+      colCode: 'Code',
+      colName: 'Language',
+      colNative: 'Native name',
+    },
+    credits: {
+      heading: 'Credits',
+      original: 'Original author:',
+      maintainer: 'Maintained by',
+    },
+    footer: 'Full documentation: wiki.roll20.net/SmartAoE',
+  },
+};
+
+export default TRANSLATION;
