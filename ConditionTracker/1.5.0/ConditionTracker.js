@@ -5,7 +5,7 @@
  * Name: Condition Tracker
  * Script: ConditionTracker.js
  * Version: 1.5.0
- * Built: 2026-12-14T22:37:57.789Z
+ * Built: 2026-12-15T01:06:12.062Z
  */
 const ConditionTrackerMod = (() => {
   'use strict';
@@ -256,7 +256,7 @@ const ConditionTrackerMod = (() => {
 
   const SCRIPT_NAME = 'Condition Tracker';
   const SCRIPT_VERSION = '1.5.0';
-  const SCRIPT_LAST_UPDATED = '2026-12-14T22:37:57.789Z';
+  const SCRIPT_LAST_UPDATED = '2026-12-15T01:06:12.062Z';
 
   // House colours shared by MidNiteShadow7's Mods (see GMEyesOnly): the same
   // dark slate card, header, border and text everywhere; only the accent and
@@ -44991,6 +44991,28 @@ const ConditionTrackerMod = (() => {
   }
 
   /**
+   * Gives a token its character's saved-effect markers shown outside combat,
+   * when it is placed (dragged in from the Journal on a new map) or linked to
+   * the character. In combat the Turn Tracker brings the rows and markers.
+   *
+   * @param {Graphic} token Token.
+   * @returns {void}
+   */
+  function markNewToken(token) {
+    const characterId = toText(token?.get?.('represents'));
+    if (!characterId) return;
+    for (const effect of getAllSavedEffects()) {
+      if (
+        effect.showMarkerOutside &&
+        effect.scope === SAVED_SCOPE_CHARACTER &&
+        effect.targetCharacterId === characterId
+      ) {
+        updateOutsideMarkers(effect);
+      }
+    }
+  }
+
+  /**
    * Takes an effect's marker off the tokens where Condition Tracker put it,
    * unless something else still needs it there.
    *
@@ -52390,6 +52412,7 @@ const ConditionTrackerMod = (() => {
     // Rows of Saved Effects come back as they were before the restart.
     syncSavedEffects();
     refreshOutsideMarkers();
+    started = true;
     log(`-=> ${SCRIPT_NAME} v${SCRIPT_VERSION} [Updated: ${SCRIPT_LAST_UPDATED}] <=-`);
     sendStartMessage();
   }
@@ -52403,6 +52426,12 @@ const ConditionTrackerMod = (() => {
    */
   function handleTokenChange(token, previous) {
     try {
+      if (
+        previous.represents !== undefined &&
+        toText(token.get('represents')) !== toText(previous.represents)
+      ) {
+        markNewToken(token);
+      }
       if (previous.statusmarkers !== undefined) {
         const prevMarkers = toText(previous.statusmarkers)
           .split(TOKEN_MARKER_SEPARATOR)
@@ -52433,6 +52462,25 @@ const ConditionTrackerMod = (() => {
       promptZeroHpConditionRemoval(token, targetName, isPlayerToken(token));
     } catch (error) {
       log(`${SCRIPT_NAME} HP cleanup error: ${error.message}`);
+    }
+  }
+
+  /** True once the ready handler has run */
+  let started = false;
+
+  /**
+   * Gives a placed token its character's saved-effect markers.
+   *
+   * @param {Graphic} token Token that was added.
+   * @returns {void}
+   */
+  function handleTokenAdd(token) {
+    // Roll20 announces every token already in the game while the sandbox starts; ready covers those
+    if (!started) return;
+    try {
+      markNewToken(getGraphicToken(token?.id) || token);
+    } catch (error) {
+      log(`${SCRIPT_NAME}: could not mark a new token: ${error?.message || error}`);
     }
   }
 
@@ -52756,6 +52804,10 @@ const ConditionTrackerMod = (() => {
     on('ready', batched(checkInstall));
     on('chat:message', handleInput);
     on('change:graphic', batched(handleTokenChange));
+    on('add:graphic', (token) => {
+      // A token dragged from the Journal gets its character link just after it is made
+      setTimeout(() => runBatch(() => handleTokenAdd(token)), 100);
+    });
     on('destroy:graphic', batched(handleTokenDestroy));
     on('change:campaign:turnorder', batched(handleTurnOrderChange));
     on('change:handout', batched(handleTriggerHandoutChange));
